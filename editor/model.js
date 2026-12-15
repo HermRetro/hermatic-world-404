@@ -5,16 +5,11 @@ import { buildAtlas } from '../src/build-atlas.js'
 import { compose } from '../src/design.js'
 import { column } from '@hermretro/hermatic-engine/core/geometry'
 import { contour } from '@hermretro/hermatic-engine/physics/collision'
-import {
-  bank,
-  eastPoints,
-  vinePositions,
-  mechanisms,
-  positions,
-} from '../src/regions/hollow-layout.js'
+import { bank, eastPoints, vinePositions, mechanisms, positions } from '../src/regions/hollow-layout.js'
 import { hollow, floors, east } from '../src/regions/lantern-hollow.js'
 import { lakeStart, lakeEnd } from '../src/regions/sunset-lake.js'
 import { entrances } from '../src/interiors/places.js'
+import { thresholds } from '../src/nature/secrets.js'
 
 export const base = buildAtlas(regions)
 export const styles = base.trails.map((t) => t.id)
@@ -143,10 +138,12 @@ export function compile(doc) {
       integer(p.from, -24, 87) && integer(p.to, -24, 87) && typeof p.trail === 'string',
       'Select a main point and a side trail',
     )
-    valid(
-      !entrances.some((e) => Math.abs(e.outside - (p.from + 0.5) * column) < 50),
-      'Passage overlaps a doorway',
-    )
+    const x = (p.from + 0.5) * column
+    valid(!entrances.some((e) => Math.abs(e.outside - x) < 50), 'Passage overlaps a doorway')
+    // Ladders have dedicated up/down controls. Two doorways share Use.
+    const gate = thresholds.find(({ place, outside }) => !place.trail && Math.abs(outside - x) < 32 + 22)
+    if (gate)
+      throw Error('Move passage from column ' + p.from + ' to avoid the entrance to ' + gate.place.name)
   }
   for (const p of doc.props) {
     fields(p, ['id', 'x', 'path', 'size', 'kind'])

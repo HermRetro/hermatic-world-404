@@ -1,3 +1,4 @@
+import { fixedClock } from '@hermretro/hermatic-engine/core/clock'
 import { setTime } from './nature/simulation.js'
 import { sunsetHour } from './nature/climate.js'
 import { preview } from './design.js'
@@ -15,14 +16,13 @@ const scene = $('#scene'),
   dialog = $('#journal')
 const input = controls(reset, pause, map)
 const storage = preview?.storage
+const clock = fixedClock(1 / step, 250)
 let game = preview?.game ?? loadProgress(storage),
-  previous,
-  accumulator = 0,
   panel = ''
 function show(mode) {
   panel = mode
   input.clear()
-  previous = undefined
+  clock.reset()
   const won = mode === 'won',
     confirm = mode === 'confirm'
   scene.classList.toggle('won', won)
@@ -49,7 +49,7 @@ function close() {
   dialog.close()
   scene.classList.remove('won')
   input.clear()
-  previous = undefined
+  clock.reset()
   update()
 }
 function pause() {
@@ -64,7 +64,7 @@ function reset() {
   if (panel || !game.started) return
   input.clear()
   respawn(game)
-  previous = undefined
+  clock.reset()
   refresh()
 }
 function update() {
@@ -105,19 +105,16 @@ function refresh(resetView = false) {
   update()
 }
 function loop(ms) {
-  const dt = previous === undefined ? 0 : Math.min(0.25, (ms - previous) / 1000)
-  previous = ms
   if (!document.hidden && (!panel || panel === 'won')) {
     game.world.reduced = motion.matches
     let event
-    accumulator += dt
-    while (accumulator + 1e-9 >= step) {
+    const steps = clock.advance(ms)
+    for (let i = 0; i < steps; i++) {
       const result = advance(game, input.read())
       if (result === 'camp') game.saveAge = saveProgress(game, storage) ? 0 : Infinity
       event = result ?? event
-      accumulator -= step
     }
-    if (!motion.matches || game.started || event) paint(game, dt, event)
+    if (!motion.matches || game.started || event) paint(game, clock.elapsed, event)
     if (event === 'win') show('won')
     update()
   }
@@ -126,7 +123,7 @@ function loop(ms) {
 function leave() {
   input.clear()
   if (game.started && !panel) show('paused')
-  previous = undefined
+  clock.reset()
 }
 window.addEventListener('blur', leave)
 // History navigation can restore the entire running page from the back/forward cache.
@@ -160,7 +157,6 @@ $('#again').onclick = () => {
 }
 function restart(next) {
   game = next
-  accumulator = 0
   close()
   refresh(true)
 }

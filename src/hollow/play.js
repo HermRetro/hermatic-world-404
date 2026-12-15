@@ -1,6 +1,11 @@
 import { spatialIndex } from '@hermretro/hermatic-engine/physics/chunks'
 import { integrate } from '@hermretro/hermatic-engine/physics/collision'
-import { liftAction, machines, updateCrate, updateLift } from '@hermretro/hermatic-engine/physics/entities'
+import {
+  liftAction,
+  machines,
+  updateCrate,
+  updateLift,
+} from '@hermretro/hermatic-engine/physics/entities'
 import {
   hollow,
   objects,
@@ -48,28 +53,29 @@ export function mechanism(g) {
   }
   if (h.ground === bridge) return { label: 'Drop', id: bridge.id }
 }
-export function operate(g, input) {
+export function deviceFor(g, input) {
   const link = connection(g)
+  if (link && (input.use || (link.down ? input.drop : input.upTap))) return link
+  const device = mechanism(g)
+  if (device && (input.use || (device.id === bridge.id ? input.drop : input.upTap))) return device
+}
+
+export function operate(g, device) {
   const h = g.hero
-  if (link && (input.use || (link.down ? input.drop : input.upTap))) {
+  if (device.goal) {
     h.swimming = false
-    h.climbing = { ...link.goal, via: link.id }
-    h.x = link.x
+    h.climbing = { ...device.goal, via: device.id }
+    h.x = device.x
     h.vx = h.buffer = 0
     h.ground = null
     return 'climb'
   }
-  const device = mechanism(g)
-  if (!device) return
   if (device.id === bridge.id) {
-    if (!input.use && !input.drop) return
     h.ground = null
     h.vy = 90
     h.y += 3
-  } else if (input.use || input.upTap) {
-    if ('y' in device) g.machines[device.id].target = device.y
-    else g.discoveries.add(device.id)
-  } else return
+  } else if ('y' in device) g.machines[device.id].target = device.y
+  else g.discoveries.add(device.id)
   return 'operate'
 }
 

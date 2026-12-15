@@ -1,6 +1,5 @@
-import { nearbySecret } from './nature/secrets.js'
 import { worldState, advanceWorld } from './nature/simulation.js'
-import { connection, mechanism, operate, explore, createMachines } from './hollow/play.js'
+import { deviceFor, operate, explore, createMachines } from './hollow/play.js'
 import { hollow, chamber } from './regions/lantern-hollow.js'
 import { moveOnTerrain } from './physics.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
@@ -105,57 +104,69 @@ export function nearbyLadder(h) {
     (s) => Math.abs(s.x - h.x) < 23 && (h.ground === s.top || h.ground === s.bottom),
   )
 }
-function feature(g) {
-  const p = g.hero.ground
-  if (!p || Math.abs(g.hero.x - p.x) > 32) return null
-  return p
-}
+const useButton = { use: true }
 export function action(g) {
   if (g.room) return fixture(g)?.label ?? null
-  const device = connection(g) ?? mechanism(g)
-  if (device) return device.label
-  if (entrance(g)) return 'Enter'
-  if (g.trail === hollow) return null
-  const p = feature(g)
-  if (!p) return null
-  if (p === summit) return g.carts.size < 3 ? 'Check' : g.restored ? 'Finish' : 'Restore'
-  if (p.bell) return g.bells & p.bell ? null : 'Ring'
-  if (p.requiresBells && g.bells !== 3) return 'Check'
-  if (p.door !== null) return 'Enter'
-
-  return null
+  return outdoorAction(g, useButton)?.label ?? null
 }
-function interact(g) {
+
+// Resolve the prompt and its effect together. Directional controls can still
+// reach a ladder while Use enters an overlapping seasonal doorway.
+function outdoorAction(g, input) {
+  const pressed = input.use || input.drop || input.upTap
+  const device = pressed && deviceFor(g, input)
+  if (device) return { label: device.label, run: () => operate(g, device) }
+  const shaft = g.trail !== hollow && nearbyLadder(g.hero)
+  if (shaft && !input.use && (g.hero.ground === shaft.top ? input.drop : input.upTap || input.up))
+    return { label: null, run: () => climb(g.hero, shaft) }
+  if (!pressed || (g.trail === hollow && !input.use && !input.upTap)) return
   const gate = entrance(g)
-  if (gate) return enter(g, gate)
-  const p = feature(g)
-  if (!p) return
-  if (p.id === summit.id && g.carts.size < 3) {
-    announce(g, 'Cartridges ' + g.carts.size + '/3')
-    return 'locked'
+  if (gate) return { label: 'Enter', run: () => enter(g, gate) }
+  if (g.trail === hollow) return
+  if (shaft && input.use) return { label: null, run: () => climb(g.hero, shaft) }
+
+  const p = g.hero.ground
+  if (!p || Math.abs(g.hero.x - p.x) > 32) return
+  if (p === summit && g.carts.size < 3) return check(g, 'Cartridges ' + g.carts.size + '/3')
+  if (p.requiresBells && g.bells !== 3) return check(g, 'Bells ' + Number(!!g.bells) + '/2')
+  if (p === summit) return { label: g.restored ? 'Finish' : 'Restore', run: () => finish(g) }
+  if (p.bell && !(g.bells & p.bell))
+    return {
+      label: 'Ring',
+      run() {
+        g.bells |= p.bell
+        announce(g, g.bells === 3 ? 'Bell Tower unlocked' : 'Bells 1/2')
+        return 'bell'
+      },
+    }
+  if (p.door !== null)
+    return {
+      label: 'Enter',
+      run() {
+        arrive(g, ledges[p.door])
+        announce(g, g.trail || 'Underground passage')
+        return 'passage'
+      },
+    }
+}
+
+function check(g, message) {
+  return {
+    label: 'Check',
+    run() {
+      announce(g, message)
+      return 'locked'
+    },
   }
-  if (p.requiresBells && g.bells !== 3) {
-    announce(g, 'Bells ' + Number(!!g.bells) + '/2')
-    return 'locked'
-  }
-  if (p.id === summit.id && g.carts.size >= 3) {
-    g.restored = true
-    g.secret = complete(g) && g.fires.size === camps.length
-    g.phase = 'won'
-    g.hero.vx = g.hero.landing = 0
-    g.hero.dir = -1
-    return 'win'
-  }
-  if (p.bell) {
-    g.bells |= p.bell
-    announce(g, g.bells === 3 ? 'Bell Tower unlocked' : 'Bells 1/2')
-    return 'bell'
-  }
-  if (p.door !== null) {
-    arrive(g, ledges[p.door])
-    announce(g, g.trail || 'Underground passage')
-    return 'passage'
-  }
+}
+
+function finish(g) {
+  g.restored = true
+  g.secret = complete(g) && g.fires.size === camps.length
+  g.phase = 'won'
+  g.hero.vx = g.hero.landing = 0
+  g.hero.dir = -1
+  return 'win'
 }
 
 export { speed } from '@hermretro/hermatic-engine/physics/collision'
@@ -249,9 +260,12 @@ function discover(g) {
 }
 export function advance(g, input) {
   if (g.phase === 'won') return
+  // Resolve before the world clock can change a conditional entrance.
+  const requested = input.use || input.drop || input.upTap || input.up
+  const target = !g.room && requested ? outdoorAction(g, input) : null
   if (!g.started) {
     const moving = input.left || input.right || input.jump || input.drop || input.upTap || input.up
-    if (!moving && !(input.use && (action(g) || nearbyLadder(g.hero)))) return
+    if (!moving && !(input.use && (g.room ? fixture(g) : target))) return
     g.started = true
   }
   advanceWorld(g)
@@ -266,29 +280,11 @@ export function advance(g, input) {
     move(g, input)
     return
   }
-  if (input.use || input.drop || input.upTap) {
-    const event = operate(g, input)
-    if (event) return event
-    if (g.trail === hollow && (input.use || input.upTap)) {
-      const gate = nearbySecret(g)
-      if (gate) return enter(g, gate)
-    }
-  }
+  const event = target?.run()
+  if (event) return event
   if (g.trail === hollow) {
     if (g.hero.climbing) return move(g, input)
     return explore(g, input, step)
-  }
-  const shaft = nearbyLadder(g.hero)
-  if (
-    shaft &&
-    (input.use ||
-      (input.drop && g.hero.ground === shaft.top) ||
-      ((input.upTap || input.up) && g.hero.ground === shaft.bottom))
-  ) {
-    climb(g.hero, shaft)
-  } else if (input.use || input.upTap || input.drop) {
-    const event = interact(g)
-    if (event) return event
   }
   move(g, input)
   if (g.trail !== hollow && !g.hero.climbing?.via) return discover(g)

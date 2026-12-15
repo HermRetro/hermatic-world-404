@@ -1,3 +1,4 @@
+import { engineArchive } from './engine-package.mjs'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -18,17 +19,7 @@ if (manifest.name !== name || git('cat-file', '-t', revision).toString().trim() 
 }
 
 // Package a tested commit without requiring a token or a second checkout during CI.
-const archive = git(
-  'archive',
-  '--format=tar.gz',
-  '--prefix=package/',
-  revision,
-  '--',
-  'package.json',
-  'engine',
-  'editor',
-  'tools',
-)
+const archive = engineArchive(git, revision, manifest)
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json')))
 const previous = pkg.dependencies?.[name]
 const file = 'vendor/hermatic-engine-' + revision + '.tgz'

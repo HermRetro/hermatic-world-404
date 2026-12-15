@@ -55,6 +55,53 @@ test('New trails, scenery and paired passages survive a JSON round trip and dele
   removeTrail(doc, id)
   assert.deepEqual(doc, blank())
 })
+test('An editor ladder at Moonstep Pool keeps the displayed entrance and directional climb usable', async (t) => {
+  // Load the draft in a fresh module graph before the atlas is built, like an editor frame.
+  const vite = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+  })
+  t.after(() => vite.close())
+  const { design } = await vite.ssrLoadModule('/src/design.js')
+  addTrail(design, base.byKey.get('main:0'), base.byKey.get('main:2'), true)
+  compile(design)
+  const { newGame, action, advance, nearbyLadder } = await vite.ssrLoadModule('/src/game.js')
+  const { setTime } = await vite.ssrLoadModule('/src/nature/simulation.js')
+  const { thresholds } = await vite.ssrLoadModule('/src/nature/secrets.js')
+  const { nearest } = await vite.ssrLoadModule('/src/atlas.js')
+  const { outside: x, altitude: y } = thresholds.find((gate) => gate.place.kind === 'tide')
+  function arrive(hour) {
+    const game = newGame()
+    Object.assign(game.hero, { x, y, lastFloor: y, ground: nearest(x) })
+    setTime(game.world, { hour, weather: 'clear' })
+    assert.ok(nearbyLadder(game.hero))
+    return game
+  }
+  const night = arrive(22)
+  assert.equal(action(night), 'Enter')
+  assert.equal(advance(night, { use: true }), 'nature:tide')
+  assert.equal(action(night), 'Leave')
+  assert.equal(advance(night, { use: true }), 'leave')
+  assert.equal(action(night), 'Enter')
+  advance(night, { upTap: true, up: true })
+  assert.equal(night.hero.climbing.trail, design.trails[0].name)
+  for (let i = 0; i < 300 && night.hero.climbing; i++) advance(night, {})
+  assert.equal(night.trail, design.trails[0].name)
+  advance(night, { drop: true })
+  assert.equal(night.hero.climbing, nearest(x))
+  const day = arrive(13)
+  assert.equal(action(day), null)
+  advance(day, { use: true })
+  assert.equal(day.hero.climbing.trail, design.trails[0].name)
+})
+
+test('The editor identifies a passage competing with a conditional entrance', () => {
+  const doc = blank()
+  doc.links.push({ from: 2, to: 6, trail: 'sunken-wharf' })
+  assert.throws(() => compile(doc), /column 2.*Moonstep Pool/)
+})
+
 test('Terrain, crates, vines and collectibles enforce the authored boundaries', () => {
   const doc = blank()
   doc.vines.ivy = 265

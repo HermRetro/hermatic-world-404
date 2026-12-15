@@ -4,7 +4,7 @@ A hidden exploration game for HermRetro’s missing pages. The game owns its art
 
 ## Development
 
-Use Node.js 22.18 or newer and npm.
+Develop on macOS or Linux with Node.js 22.18 or newer and npm. See [agent tools](AGENT-TOOLS.md) for the opt-in MCP adapter.
 
 ```sh
 npm ci
