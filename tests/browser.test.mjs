@@ -64,7 +64,7 @@ test('World 4-04 keeps progress through map, focus and viewport changes until Ne
   const page = await openSite(t, 1280, 800, 1, true)
   await page.goto('https://site.test/404.html')
   assert.equal(await page.getByRole('link', { name: 'HermRetro home' }).count(), 1)
-  assert.equal(await page.getByRole('button', { name: 'Jump (Space)' }).count(), 1)
+  assert.equal(await page.getByRole('button', { name: 'Space to jump' }).count(), 1)
   const scene = page.locator('#scene')
   const steps = (n) =>
     page.evaluate((n) => {
