@@ -1,4 +1,4 @@
-import { editorServer } from './tools/world-file.mjs'
+import { editorServer } from './tools/editor.mjs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'

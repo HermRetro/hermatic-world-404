@@ -1,5 +1,5 @@
-import { regions } from '../games/world-404/regions/index.js'
-import { weatherTypes, phenomena, sunsetHour } from '../games/world-404/nature/climate.js'
+import { regions } from '../src/regions/index.js'
+import { weatherTypes, phenomena, sunsetHour } from '../src/nature/climate.js'
 import { view } from './canvas.js'
 
 const $ = (id) => document.getElementById(id)

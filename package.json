@@ -1,0 +1,25 @@
+{
+  "name": "@hermretro/hermatic-world-404",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "apply-world": "node tools/apply-world.mjs",
+    "build": "tsc --noEmit && node tools/export-web.mjs",
+    "preview": "vite preview",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "export:web": "npm run build",
+    "pin-engine": "node tools/pin-engine.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.63.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.4"
+  },
+  "repository": "https://github.com/HermRetro/hermatic-world-404.git",
+  "dependencies": {
+    "@hermretro/hermatic-engine": "file:vendor/hermatic-engine-0de5a578d98210c4192e58a0fe95547e33bd6320.tgz"
+  }
+}

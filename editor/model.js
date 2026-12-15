@@ -1,20 +1,20 @@
-import { weatherTypes, phenomena } from '../games/world-404/nature/climate.js'
-import { habitatSizes } from '../games/world-404/nature/simulation.js'
-import { regions } from '../games/world-404/regions/index.js'
-import { buildAtlas } from '../games/world-404/build-atlas.js'
-import { compose } from '../games/world-404/design.js'
-import { column } from '../engine/core/geometry.js'
-import { contour } from '../engine/physics/collision.js'
+import { weatherTypes, phenomena } from '../src/nature/climate.js'
+import { habitatSizes } from '../src/nature/simulation.js'
+import { regions } from '../src/regions/index.js'
+import { buildAtlas } from '../src/build-atlas.js'
+import { compose } from '../src/design.js'
+import { column } from '@hermretro/hermatic-engine/core/geometry'
+import { contour } from '@hermretro/hermatic-engine/physics/collision'
 import {
   bank,
   eastPoints,
   vinePositions,
   mechanisms,
   positions,
-} from '../games/world-404/regions/hollow-layout.js'
-import { hollow, floors, east } from '../games/world-404/regions/lantern-hollow.js'
-import { lakeStart, lakeEnd } from '../games/world-404/regions/sunset-lake.js'
-import { entrances } from '../games/world-404/interiors/places.js'
+} from '../src/regions/hollow-layout.js'
+import { hollow, floors, east } from '../src/regions/lantern-hollow.js'
+import { lakeStart, lakeEnd } from '../src/regions/sunset-lake.js'
+import { entrances } from '../src/interiors/places.js'
 
 export const base = buildAtlas(regions)
 export const styles = base.trails.map((t) => t.id)

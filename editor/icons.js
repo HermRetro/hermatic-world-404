@@ -1,9 +1,9 @@
-import { critter } from '../games/world-404/nature/fauna.js'
-import { habitatSizes } from '../games/world-404/nature/simulation.js'
-import { brush, ink, peach, cream } from '../games/world-404/brush.js'
-import { drawProp } from '../games/world-404/scenery.js'
-import { stag, kingfisher } from '../games/world-404/wildlife.js'
-import { coinsArt } from '../games/world-404/scene/coins.js'
+import { critter } from '../src/nature/fauna.js'
+import { habitatSizes } from '../src/nature/simulation.js'
+import { brush, ink, peach, cream } from '../src/brush.js'
+import { drawProp } from '../src/scenery.js'
+import { stag, kingfisher } from '../src/wildlife.js'
+import { coinsArt } from '../src/scene/coins.js'
 
 const paths = {
   undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',

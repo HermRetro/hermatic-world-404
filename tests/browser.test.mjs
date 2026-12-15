@@ -359,8 +359,8 @@ test('Touch actions replace the down arrow only beside an object and scenery tap
 
 test('Every camp renders and lights in one uninterrupted walk across the world', async (t) => {
   const page = await openSite(t, 844, 390, 1, true)
-  const { camps, left, right, start } = await import('../games/world-404/atlas.js')
-  const { speed } = await import('../games/world-404/game.js')
+  const { camps, left, right, start } = await import('../src/atlas.js')
+  const { speed } = await import('../src/game.js')
   await page.goto('https://site.test/404.html')
   await page.evaluate(() => window.advance())
   for (const [key, distance] of [
@@ -433,8 +433,8 @@ test('Touch interior controls open the bookcase, descend and return without a sa
 test('All interiors render from the trail and the telescope pans, pauses and closes', async (t) => {
   const page = await openSite(t, 1280, 720, 1, true)
   const { move, press, tick } = await playRoom(page)
-  const { places } = await import('../games/world-404/interiors/places.js')
-  const { spawnX } = await import('../games/world-404/atlas.js')
+  const { places } = await import('../src/interiors/places.js')
+  const { spawnX } = await import('../src/atlas.js')
   const area = page.locator('#area')
   let position = spawnX
   for (const place of places.toSorted((a, b) => a.doors[0].outside - b.doors[0].outside)) {

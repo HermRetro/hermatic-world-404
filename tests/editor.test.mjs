@@ -15,8 +15,9 @@ import { tmpdir } from 'node:os'
 import { build, createServer } from 'vite'
 import { chromium, firefox, webkit } from 'playwright-core'
 import { addLink, addTrail, base, compile, removeTrail } from '../editor/model.js'
-import { editorServer, localRequest, writeMap } from '../tools/world-file.mjs'
-import saved from '../games/world-404/design.json' with { type: 'json' }
+import { editorServer } from '../tools/editor.mjs'
+import { localRequest, writeMap } from '@hermretro/hermatic-engine/editor/server'
+import saved from '../src/design.json' with { type: 'json' }
 
 const blank = () => ({
   version: 1,
@@ -97,14 +98,13 @@ test('Only same-origin loopback saves can replace a valid, unchanged project doc
     false,
   )
   const dir = mkdtempSync(join(tmpdir(), 'world-editor-'))
-  const folder = join(dir, 'games/world-404')
+  const folder = join(dir, 'src')
   mkdirSync(folder, { recursive: true })
   const file = join(folder, 'design.json')
   t.after(() => {
     assert.deepEqual(readdirSync(folder), ['design.json'])
     unlinkSync(file)
     rmdirSync(folder)
-    rmdirSync(join(dir, 'games'))
     rmdirSync(dir)
   })
   const doc = blank()
@@ -142,9 +142,9 @@ test('Only same-origin loopback saves can replace a valid, unchanged project doc
 })
 test('The production build excludes the editor and playtest bridge', () => {
   assert.ok(!readdirSync('dist').includes('editor'))
-  for (const file of readdirSync('dist/assets').filter((s) => s.endsWith('.js'))) {
+  for (const file of readdirSync('dist/assets/world-404').filter((s) => s.endsWith('.js'))) {
     assert.doesNotMatch(
-      readFileSync('dist/assets/' + file, 'utf8'),
+      readFileSync('dist/assets/world-404/' + file, 'utf8'),
       /worldPreview|__world\/save|hermretro\.editor|editor\/frame/,
     )
   }
