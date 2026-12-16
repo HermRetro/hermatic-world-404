@@ -83,3 +83,22 @@ test('Capture renders a phone PNG from a playtest in memory', async () => {
   assert.equal(data.readUInt32BE(16), 390)
   assert.equal(data.readUInt32BE(20), 844)
 })
+
+test('Read-only agents can find the jetty, inspect connections and verify a crossing', async () => {
+  const api = tools()
+  const { entrance, regions } = api.world404_routes()
+  assert.equal(regions.length, 12)
+  const route = [
+    ...entrance,
+    { ticks: 205, right: true },
+    { ticks: 1, use: true },
+    { ticks: 510, right: true },
+    { ticks: 1, use: true },
+  ]
+  const { final } = await api.world404_playtest({ route })
+  assert.equal(final.region, 'coast')
+  assert.equal(final.ride, null)
+  assert.equal(final.x, 1036)
+  const { png } = await api.world404_landscape_capture({ id: 'rail', x: 720, hour: 21, restored: true })
+  assert.equal(Buffer.from(png, 'base64').readUInt32BE(16), 1280)
+})

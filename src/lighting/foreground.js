@@ -1,12 +1,46 @@
+import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { floorAt, regions, regionAt } from '../atlas.js'
 import { brush, ink } from '../brush.js'
 import { noise } from './air.js'
 import { east, west, basin, pool } from '../regions/lantern-hollow.js'
 
 const S = Math.sin
+// The native canvas crosses the script boundary on every brush stroke.
+// Reuse a small ring of wind poses there, keeping the original continuous
+// animation on the browser canvas. Camera position and fading stay live.
+function plant(draw, width, height, limit) {
+  const cache = new Map()
+  const cx = width / 2
+  const base = height - 8
+  return (b, x, y, size, tint, wind) => {
+    if (!b.ctx.canvas?.dispose) return draw(b, x, y, size, tint, wind)
+    const shift = Math.round(wind * 2)
+    const key = size + '/' + Number(tint) + '/' + shift
+    let image = cache.get(key)
+    if (!image) {
+      if (cache.size === limit) {
+        const oldest = cache.keys().next().value
+        image = cache.get(oldest)
+        cache.delete(oldest)
+        image.getContext('2d').clearRect(0, 0, width, height)
+      } else image = canvas(width, height)
+      draw(brush(image.getContext('2d')), cx, base, size, tint, shift / 2)
+      cache.set(key, image)
+    }
+    b.ctx.drawImage(image, Math.round(x) - cx, Math.round(y) - base)
+  }
+}
+
+const fronds = plant(drawFern, 100, 36, 96)
+const pine = plant(drawTree, 88, 172, 24)
+
 function fern(b, x, y, size, t, blue, bend = 0) {
+  fronds(b, x, y, size, blue, S(t * 1.6 + size) * 1.4 + bend)
+}
+
+function drawFern(b, x, y, size, blue, wind) {
   for (let i = -3; i <= 3; i++) {
-    const dx = i * size * 0.36 + S(t * 1.6 + size) * 1.4 + bend
+    const dx = i * size * 0.36 + wind
     const h = size * (1 - Math.abs(i) * 0.16)
     b.line(ink, x, y, x + dx, y - h, 2)
     b.line(blue ? '#337286' : '#3a6262', x, y - 1, x + dx, y - h - 1)
@@ -20,8 +54,11 @@ function fern(b, x, y, size, t, blue, bend = 0) {
 }
 
 function tree(b, x, y, h, t, snow, gust) {
+  pine(b, x, y, h, snow, 2.5 * S(h + t * 0.87) + gust * 3)
+}
+
+function drawTree(b, x, y, h, snow, wind) {
   const { d } = b
-  const wind = 2.5 * S(h + t * 0.87) + gust * 3
   d('#0d142b', x - 3, y - h, 7, h + 6)
   d('#292340', x + 1, y - h, 2, h + 4)
   for (const sign of [-1, 1]) {

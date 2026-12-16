@@ -582,7 +582,17 @@ test('Canvas renderer keeps water moving, cellar lights hidden and the ladder cl
     .evaluate((el) => Math.round(parseFloat(el.style.left) * 9.6) + 514 - 68)
   assert.ok((await pixels(x - 40, 254, 20, 34)) > 0)
   assert.equal(await pixels(x - 11, 254, 22, 34), 0)
+  // WebKit can deliver the media-query change after emulateMedia resolves.
+  // Let the game's listener repaint before advancing our synthetic clock.
+  await page.evaluate(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    window.motionReady = new Promise((resolve) => {
+      if (media.matches) resolve()
+      else media.addEventListener('change', () => resolve(), { once: true })
+    })
+  })
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.evaluate(() => window.motionReady)
   await tick(100)
   const quiet = await pixels(0, 0, 960, 320)
   await tick(1200)
@@ -668,4 +678,53 @@ test('Moonstep Pool on touch keeps its exit at sunset and only persists at a cam
   await move(183)
   assert.equal(await page.locator('#scene.night').count(), 0)
   assert.equal(await page.locator(use).textContent(), 'Enter')
+})
+
+test('The Sunset Lake voyage plays from the real page and saves a repair through reload', async (t) => {
+  const page = await openSite(t, 960, 540, 1, true)
+  await page.goto('https://site.test/404.html')
+  const scene = page.locator('#scene')
+  const button = page.locator('[data-key="use"]')
+  async function frames(n = 1) {
+    await page.evaluate((n) => {
+      for (let i = 0; i < n; i++) window.advance()
+    }, n)
+  }
+  async function move(key, n) {
+    await page.keyboard.down(key)
+    await frames(n)
+    await page.keyboard.up(key)
+    await frames(1)
+  }
+  async function use(label) {
+    assert.equal(await button.textContent(), label)
+    assert.ok(await button.isVisible())
+    await page.keyboard.press('e')
+    await frames()
+  }
+  await frames()
+  await move('a', 32)
+  await use('Voyage')
+  assert.equal(await scene.getAttribute('data-region'), 'Forgotten Coast')
+  await move('d', 21)
+  await use('Take wick')
+  await move('d', 10)
+  await use('Set sail')
+  await move('d', 85)
+  await use('Dismount')
+  await move('d', 8)
+  await use('Light lamp')
+  await page.keyboard.press('m')
+  assert.match(await page.locator('#stats').textContent(), /1\/12 signals/)
+  await page.reload()
+  await frames()
+  await move('a', 32)
+  await use('Voyage')
+  await move('d', 21)
+  assert.equal(await button.textContent(), 'Taken')
+  await page.keyboard.press('m')
+  assert.match(await page.locator('#stats').textContent(), /1\/12 signals/)
+  await page.keyboard.press('m')
+  await page.keyboard.press('r')
+  assert.equal(await scene.getAttribute('data-region'), 'Sunset Lake')
 })

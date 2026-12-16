@@ -10,4 +10,11 @@ const [, engineRevision] = /^file:vendor\/hermatic-engine-([0-9a-f]{40})\.tgz$/.
 let revision = null
 if (existsSync(new URL('../.git', import.meta.url)) && !git('status', '--porcelain'))
   revision = git('rev-parse', 'HEAD')
-await exportWeb({ id: 'world-404', entry: '404.html', revision, engineRevision })
+await exportWeb({
+  target: process.argv[2] ?? 'web',
+  wasm: process.argv.includes('--wasm'),
+  id: 'world-404',
+  entry: '404.html',
+  revision,
+  engineRevision,
+})

@@ -1,0 +1,117 @@
+import { brush, ink, cream, peach } from '../brush.js'
+import { constellation } from './puzzles/details.js'
+
+// Crossings have their own constellations. The lamps and markers stay in
+// world space so a player can turn back to pick up a missed part of a route.
+const trials = {
+  coast: {
+    points: [
+      [546, 236],
+      [711, 236],
+      [890, 236],
+    ],
+    label: 'Haul net',
+    stars: [-23, 2, -10, 12, 10, 12, 22, 2, 0, 2, 0, -20, 14, -5, 0, 2, -23, 2],
+  },
+  rail: {
+    points: [
+      [492, 188],
+      [691, 188],
+      [897, 188],
+    ],
+    label: 'Whistle',
+    stars: [-23, 0, -12, -13, 6, -13, 20, 0, 6, 13, -12, 13, -23, 0],
+  },
+  ember: {
+    points: [
+      [598, 216],
+      [842, 216],
+    ],
+    stars: [-20, -16, -12, 0, 0, 8, 12, 0, 20, -16],
+  },
+  cloud: {
+    points: [
+      [552, 181],
+      [724, 127],
+      [923, 88],
+    ],
+    stars: [-22, 7, 0, -9, 22, 7, 0, 1, -22, 7],
+  },
+}
+export function createTrials(saved) {
+  const masks = {}
+  for (const [id, trial] of Object.entries(trials)) {
+    const v = saved?.[id]
+    masks[id] = Number.isInteger(v) && v >= 0 && v < 2 ** trial.points.length ? v : 0
+  }
+  const solved = (id) => !!trials[id] && masks[id] === 2 ** trials[id].points.length - 1
+  function target(a, manual) {
+    const id = a.zone.id
+    const trial = trials[id]
+    if (!a.ride || !trial || manual !== !!trial.label) return -1
+    const { x, y } = a.hero
+    return trial.points.findIndex(
+      ([u, v], i) =>
+        !(masks[id] & (1 << i)) &&
+        Math.abs(x - u) < (manual ? 46 : 22) &&
+        (manual || Math.abs(y - v) < 23),
+    )
+  }
+  function collect(a, manual) {
+    const i = target(a, manual)
+    if (i < 0) return
+    const id = a.zone.id
+    masks[id] |= 1 << i
+    if (solved(id)) return 'Constellation found'
+    const count = trials[id].points.filter((_, j) => masks[id] & (1 << j)).length
+    return (
+      (id === 'coast' ? 'Pearl' : id === 'rail' ? 'Echo' : 'Firefly') +
+      ' ' +
+      count +
+      '/' +
+      trials[id].points.length
+    )
+  }
+  function paint(ctx, f) {
+    const trial = trials[f.id]
+    if (!trial) return
+    const b = brush(ctx),
+      { d, disk } = b
+    if (solved(f.id)) constellation(b, 720 - f.ox, 95, trial.stars, f.t)
+    trial.points.forEach(([u, v], i) => {
+      const x = u - f.ox,
+        lit = masks[f.id] & (1 << i)
+      if (x < -20 || x > f.W + 20) return
+      let y = v
+      if (f.id === 'coast') {
+        y += Math.round(1.4 * Math.sin(f.t * 2 + i))
+        d(ink, x - 2, y - 17, 5, 19)
+        d(peach, x - 1, y - 15, 2, 12)
+        disk(ink, x, y, 8, 4)
+        disk('#bc4d4d', x, y - 1, 6, 2)
+        d('#85c5cb', x - 10, y + 3, 20)
+        y -= 16
+      } else if (f.id === 'rail') {
+        d(ink, x - 2, y, 5, 52)
+        d('#9a5e5a', x - 1, y, 1, 48)
+        d(ink, x - 8, y - 9, 17, 19)
+        d(peach, x - 9, y - 10, 19, 2)
+      } else {
+        if (lit) return
+        y -= 21
+        for (let j = 0; j < 5; j++)
+          d(peach, x + Math.cos(j * 1.25 + f.t) * 9, y + Math.sin(j * 1.25 + f.t) * 9, 2)
+      }
+      disk(lit ? '#77ffd52e' : '#ffd16649', x, y, 10)
+      disk(lit ? '#7dfccd' : cream, x, y, 3)
+      d('#fff', x - 1, y - 1, 2, 2)
+    })
+  }
+  return {
+    save: () => ({ ...masks }),
+    label: (a) => (target(a, true) >= 0 ? trials[a.zone.id].label : null),
+    collect,
+    paint,
+    solved,
+  }
+}

@@ -1,3 +1,4 @@
+import { paintFrontier, landing } from './frontier/paint.js'
 import { skyFor } from './nature/sky.js'
 import { setTime, forecastAt } from './nature/simulation.js'
 import { lighting } from './lighting/index.js'
@@ -59,13 +60,35 @@ export function paint(g, dt, event) {
   layout.night = g.world.zones[g.region].night > 0.5
   scene.classList.toggle('night', layout.night)
   const { W, H, phone } = layout
-  const h = g.hero,
+  const h = g.away?.hero ?? g.hero,
     reduced = motion.matches
   time += dt
   const t = reduced ? 0 : time
   const moving = Math.abs(h.vx) > 1 || !h.ground
   still = moving ? 0 : still + dt
   avatar.hidden = !!g.room && g.room.scope !== null
+  if (g.away) {
+    scene.classList.remove('at-bridge')
+    ctx.clearRect(0, 0, W, H)
+    shiftSky(
+      0,
+      t,
+      h.x,
+      skyFor(
+        g.world.zones[g.region],
+        reduced,
+        ['silent', 'shore', 'basin'].includes(g.away.zone.id) ? 65 : 24,
+      ),
+    )
+    if (view.warp !== g.warp) {
+      optics.clear(layout)
+      view.warp = g.warp
+    }
+    prepareHero(h, dt, moving, event, t)
+    const pos = paintFrontier(ctx, g, layout, t, reduced)
+    positionHero(h, pos.x, pos.y)
+    return
+  }
   const baseline = phone ? 248 : 239
   const edge = crossDoor(g, view, baseline, dt, reduced, event)
   ctx.clearRect(0, 0, W, H)
@@ -166,6 +189,7 @@ function paintOutside(g, view, t, event, reduced, visible = true) {
   lakeDepths(ctx, g, t, ox, oy, W, H)
   decorations(ctx, ox, oy, W, H, t)
   trailDoors(ctx, g, t, ox, oy, W)
+  landing(ctx, ox, oy, floorAt, t)
   const platforms = []
   for (const s of sceneryLocations(ox - 114, ox + W + 114)) {
     if (visibleCoin(g, s)) {
@@ -201,7 +225,7 @@ function prepareHero(h, dt, moving, event, t) {
     ink.drawImage(image, 0, 0)
     frame = image
     submerged = !!h.swimming
-    if (submerged) {
+    if (submerged && !activeGame.away) {
       const top = Math.max(0, Math.round(94 + (pool.top - h.y) / (layout.phone ? 0.42 : 0.5)))
       ink.save()
       ink.globalCompositeOperation = 'source-atop'

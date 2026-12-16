@@ -1,3 +1,4 @@
+import { chartRoutes } from './frontier/map.js'
 import { thresholds } from './nature/secrets.js'
 import { vines, floors, chamber, marks, hollow, rock } from './regions/lantern-hollow.js'
 import { roomName } from './interiors/visit.js'
@@ -20,6 +21,7 @@ import { $ } from './shared.js'
 import { pixels } from '@hermretro/hermatic-engine/core/pixels'
 
 export function chart(g) {
+  if (g.away) return chartRoutes(g, $('#chart'), $('#stats'), $('#location'))
   const cv = $('#chart'),
     ctx = cv.getContext('2d'),
     dot = pixels(ctx)

@@ -3,7 +3,7 @@ import { regions, totalCoins } from '../../src/atlas.js'
 import { setTime } from '../../src/nature/simulation.js'
 
 function snapshot(game, tick) {
-  const h = game.hero
+  const h = game.away?.hero ?? game.hero
   return {
     tick,
     x: h.x,
@@ -13,7 +13,16 @@ function snapshot(game, tick) {
     ground: h.ground?.key ?? h.ground?.id ?? null,
     climbing: !!h.climbing,
     swimming: !!h.swimming,
-    region: regions[game.region].id,
+    region: game.away?.zone.id ?? regions[game.region].id,
+    ...(game.away
+      ? {
+          ride: game.away.ride || null,
+          signals: game.journey.tales.state(game.away.zone.id),
+          star:
+            game.journey.puzzles.solved(game.away.zone.id) ||
+            game.journey.trials.solved(game.away.zone.id),
+        }
+      : {}),
     trail: game.trail,
     room: game.room?.place.id ?? null,
     action: action(game),

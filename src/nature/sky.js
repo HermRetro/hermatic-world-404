@@ -99,7 +99,7 @@ function phenomena(ctx, c, t, W, y0, reduced) {
   ctx.restore()
 }
 
-export function skyFor(c, reduced) {
+export function skyFor(c, reduced, horizonLift = 0) {
   let body
   return {
     paint(ctx, { W, H, y0, sz }, t) {
@@ -109,7 +109,7 @@ export function skyFor(c, reduced) {
       const p = moon ? ((c.hour + 5.1) % 24) / 10.25 : (c.hour - 5.15) / 13.75
       const x = R(W / 2 + (p - 0.5) * Math.min(W * 0.8, 366))
       const altitude = Math.max(0, S(p * Math.PI))
-      const y = R(y0 + sz + 5 - (y0 + sz - 92) * altitude ** 0.41)
+      const y = R(y0 + sz + 5 - horizonLift * (1 - altitude) - (y0 + sz - 92) * altitude ** 0.41)
       const r = moon ? R(sz * 0.72) : sz
       const color = moon ? (c.event === 'lunar-eclipse' ? '#ff9a76' : '#fff8da') : '#ffdb91'
       body = { x, y, r, color, moon }

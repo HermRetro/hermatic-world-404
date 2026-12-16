@@ -1,3 +1,4 @@
+import { soundtrack } from './frontier/audio.js'
 import { fixedClock } from '@hermretro/hermatic-engine/core/clock'
 import { setTime } from './nature/simulation.js'
 import { sunsetHour } from './nature/climate.js'
@@ -10,8 +11,14 @@ import { regions, totalCoins } from './atlas.js'
 import { controls } from './controls.js'
 import { paint, resize } from './render.js'
 import { chart } from './map.js'
-import { clearProgress, loadProgress, saveProgress } from './progress.js'
+import { clearProgress, loadProgress, recordEvent } from './progress.js'
 
+const sound = soundtrack()
+function activate() {
+  if (!panel) sound.resume()
+}
+window.addEventListener('pointerdown', activate, { capture: true })
+window.addEventListener('keydown', activate, { capture: true })
 const scene = $('#scene'),
   dialog = $('#journal')
 const input = controls(reset, pause, map)
@@ -20,6 +27,7 @@ const clock = fixedClock(1 / step, 250)
 let game = preview?.game ?? loadProgress(storage),
   panel = ''
 function show(mode) {
+  if (mode !== 'won') sound.stop()
   panel = mode
   input.clear()
   clock.reset()
@@ -47,6 +55,7 @@ function close() {
   if (game.phase === 'won') game.phase = 'playing'
   panel = ''
   dialog.close()
+  if (game.started) sound.resume()
   scene.classList.remove('won')
   input.clear()
   clock.reset()
@@ -71,8 +80,9 @@ function update() {
   const h = game.hero
   const status = panel || game.phase
   if (scene.dataset.phase !== status) scene.dataset.phase = status
-  if (scene.dataset.region !== regions[game.region].name)
-    scene.dataset.region = regions[game.region].name
+  const region = game.away?.zone.name ?? regions[game.region].name
+  if (scene.dataset.region !== region) scene.dataset.region = region
+  scene.classList.toggle('voyage', !!game.away)
   scene.classList.toggle('playing', game.started)
   const atBridge = scene.classList.contains('at-bridge')
   $('#message').hidden = !atBridge || !!panel
@@ -82,16 +92,19 @@ function update() {
       ? game.notice
       : game.trail === hollow
         ? (chamber(h)?.name ?? hollow)
-        : game.trail || regions[game.region].name
+        : game.trail || region
   const label = game.started && !panel && !atBridge ? text : ''
   if ($('#area').textContent !== label) $('#area').textContent = label
   const count = game.coins.size + '/' + totalCoins
   if ($('#counter').textContent !== count) $('#counter').textContent = count
   const use = panel ? null : action(game)
   const button = $('[data-key="use"]')
+  scene.classList.toggle('expedition', !!game.away || use === 'Voyage')
   button.hidden = !use
   if (use && button.textContent !== use) button.textContent = use
-  $('.climb').hidden = !!game.room || !nearbyLadder(h) || !h.ground?.ladder
+  $('.climb').hidden = game.away
+    ? game.away.zone.id !== 'drowned'
+    : !!game.room || !nearbyLadder(h) || !h.ground?.ladder
   const night = $('#night')
   const title = scene.classList.contains('night') ? 'Sunset' : 'Moonlight'
   if (night.title !== title) {
@@ -111,16 +124,18 @@ function loop(ms) {
     const steps = clock.advance(ms)
     for (let i = 0; i < steps; i++) {
       const result = advance(game, input.read())
-      if (result === 'camp') game.saveAge = saveProgress(game, storage) ? 0 : Infinity
+      recordEvent(game, result, storage)
       event = result ?? event
     }
     if (!motion.matches || game.started || event) paint(game, clock.elapsed, event)
+    sound.update(game, clock.elapsed, event)
     if (event === 'win') show('won')
     update()
   }
   requestAnimationFrame(loop)
 }
 function leave() {
+  sound.stop()
   input.clear()
   if (game.started && !panel) show('paused')
   clock.reset()

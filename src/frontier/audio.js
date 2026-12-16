@@ -1,0 +1,190 @@
+import { createSoundscape } from '@hermretro/hermatic-engine/core/soundscape'
+import { createClimate } from '@hermretro/hermatic-engine/ecology'
+import { speed } from '@hermretro/hermatic-engine/physics/collision'
+import { lakeOrigin, poolX, regions } from '../atlas.js'
+import { forecastAt } from '../nature/simulation.js'
+import { bridge, hollow, pool, wharf } from '../regions/lantern-hollow.js'
+import { puzzleStops } from './routes.js'
+import { hz, score, signal, themes } from './audio/score.js'
+
+const bridgeX = lakeOrigin + 473
+const climate = createClimate(404, { seasonDays: 1 })
+const phrases = {
+  coin: [81, 86],
+  cart: [74, 78, 81, 86],
+  camp: [57, 62, 66],
+  relic: [71, 78, 83, 86],
+  unlock: [62, 69, 78],
+  win: [62, 69, 66, 64, 69, 74, 81, 86],
+  join: [62, 69, 74],
+  gather: [74, 78],
+  ride: [57, 64, 69],
+  talk: [66, 64],
+  leave: [69, 62],
+  scope: [74, 81],
+  back: [69, 64],
+}
+
+function chimeKey(g) {
+  // The three submerged bells sound low to high in order of decreasing size.
+  const index = puzzleStops.findIndex((x) => Math.abs(g.away.hero.x - x) < 50)
+  const keys = g.away.zone.id === 'drowned' ? [57, 62, 50] : [62, 69, 74]
+  return keys[index] ?? 74
+}
+
+function cue(sound, g, event) {
+  if (event === 'bell' || event === 'chime') {
+    const key = event === 'chime' && g.away ? chimeKey(g) : g.bells === 3 ? 57 : 50
+    for (const [partial, gain] of [
+      [0, 0.105],
+      [12, 0.044],
+      [19, 0.023],
+    ])
+      sound.note({ hz: hz(key + partial), gain, duration: partial ? 1.4 : 2.7 })
+  } else if (event === 'repair' || event === 'friend') {
+    for (const note of signal(event === 'repair' ? 62 : 74, 0.16, 0.085)) sound.note(note)
+  } else if (event === 'passage' || event === g.room?.place.id) sound.play('door')
+  else if (event === 'locked') sound.play('locked')
+  else if (event === 'turn' || event === 'operate' || event === 'climb')
+    sound.step(event === 'climb' ? 'wood' : 'metal', { volume: 0.62 })
+  else if (Object.hasOwn(phrases, event)) {
+    const long = event === 'win' || event === 'camp'
+    phrases[event].forEach((key, index) =>
+      sound.note({
+        wave: 'triangle',
+        hz: hz(key),
+        delay: index * (long ? 0.15 : 0.082),
+        duration: long ? 0.74 : 0.28,
+        gain: 0.082,
+        cutoff: 3500,
+      }),
+    )
+  }
+}
+
+// The voyage shares the mainland clock, but its skies use the seasonal
+// forecast from the frontier renderer. Frostveil turns all rain to snow.
+function weatherAt(g) {
+  if (!g.away) return forecastAt(g.world, g.room?.outside ?? g.hero.x)
+  const clock = g.world.zones[g.region]
+  const { id } = g.away.zone
+  const sky = climate(clock)
+  const sheltered = id === 'root' || id === 'drowned'
+  return {
+    darkness: clock.darkness,
+    wind: sheltered ? 0 : sky.wind,
+    rain: sheltered || id === 'frost' ? 0 : sky.rainIntensity,
+  }
+}
+
+function waterAt(g, theme) {
+  if (g.away) return theme.water
+  if (g.room) return 0
+  if (g.trail === hollow)
+    return { x: (pool.left + pool.right) / 2, y: pool.top, range: 400, volume: 0.9 }
+  if (g.trail === wharf) return 0.52
+  if (theme !== themes['sunset-lake']) return theme.water
+  const x = Math.abs(g.hero.x - bridgeX) < Math.abs(g.hero.x - poolX) ? bridgeX : poolX
+  return { x, range: 440, volume: 0.6 }
+}
+
+function surfaceAt(g, theme, weather) {
+  if (g.away) return theme.surface
+  if (g.room) return ['mill', 'cabin', 'pines'].includes(g.room.place.id) ? 'wood' : 'stone'
+  if (g.trail === wharf || g.hero.ground === bridge) return 'wood'
+  if (!g.trail && Math.abs(g.hero.x - bridgeX) < 94) return 'wood'
+  if (weather.cover > 0.4) return 'snow'
+  if (weather.wet > 0.5 && theme.surface === 'grass') return 'mud'
+  return theme.surface
+}
+
+export function soundtrack() {
+  let sound, context, previous
+  let active = false
+  let stride = 0
+  let intensity = 0
+
+  function resume() {
+    try {
+      const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext
+      if (!Audio && typeof globalThis.__hermaticAudio !== 'function') return
+      if (Audio && !context) context = new Audio()
+      if (context && context.state !== 'running') context.resume().catch(() => {})
+      sound ??= createSoundscape({ context, bpm: 82, score })
+      active = true
+    } catch {
+      // A browser may deny audio entirely. The game still runs without it.
+      active = false
+    }
+  }
+
+  function stop() {
+    active = false
+    sound?.stop()
+    previous = undefined
+    stride = intensity = 0
+  }
+
+  function update(g, dt, event) {
+    if (!active) return
+    const h = g.away?.hero ?? g.hero
+    const riding = !!g.away?.ride
+    const below = !g.away && g.trail === hollow
+    const id = g.away?.zone.id ?? (below ? 'hollow' : regions[g.region].id)
+    const theme = themes[id]
+    const weather = weatherAt(g)
+    const velocity = riding || h.swimming ? Math.hypot(h.vx, h.vy) : Math.abs(h.climbing ? h.vy : h.vx)
+    const motion = Math.min(1, velocity / speed)
+    intensity += (motion - intensity) * (1 - Math.exp(-dt * (motion > intensity ? 5 : 2)))
+    sound.update(dt, {
+      x: h.x,
+      y: h.y,
+      theme,
+      intensity,
+      ride: g.away?.ride,
+      night: weather.darkness,
+      wind: weather.wind * theme.wind,
+      rain: weather.rain,
+      water: waterAt(g, theme),
+      interior: g.room ? 1 : below || id === 'root' || id === 'drowned' ? 0.6 : 0,
+      volume: 0.52,
+      music: 0.76,
+      ambience: 0.53,
+      effects: 0.8,
+    })
+    if (event) cue(sound, g, event)
+
+    // Measure actual travel, ignoring changes of coordinate system at doors,
+    // checkpoints and crossings. Rides carry the listener without footfalls.
+    const grounded = !!h.ground
+    if (previous?.hero !== h || previous.warp !== g.warp || riding || previous.riding) stride = 0
+    else if (h.swimming || h.climbing || grounded) {
+      const surface = h.swimming ? 'water' : h.climbing ? 'wood' : surfaceAt(g, theme, weather)
+      const dx = h.x - previous.x
+      const dy = h.y - previous.y
+      const distance = h.swimming ? Math.hypot(dx, dy) : Math.abs(h.climbing ? dy : dx)
+      const interval = h.swimming ? 64 : 44
+      stride += distance
+      if (grounded && previous.airborne) {
+        sound.step(surface, { volume: 0.83 })
+        stride = 0
+      } else if (stride >= interval) {
+        sound.step(surface, { volume: 0.43 })
+        stride %= interval
+      }
+    } else if (previous.grounded && h.vy < -150) {
+      sound.note({ wave: 'triangle', hz: 247, to: 440, gain: 0.052, duration: 0.14 })
+    }
+    previous = {
+      hero: h,
+      warp: g.warp,
+      x: h.x,
+      y: h.y,
+      grounded,
+      riding,
+      airborne: !grounded && !h.climbing && !h.swimming,
+    }
+  }
+
+  return { resume, stop, update }
+}

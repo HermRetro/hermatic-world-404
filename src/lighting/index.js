@@ -17,6 +17,10 @@ export function lighting(ctx, avatar, redraw) {
     shadow = shadows(),
     events = particles()
   return {
+    clear(layout) {
+      batch.reset(layout.W, layout.H)
+      draw(batch, null, null, layout.map).restore()
+    },
     begin() {
       beginLights(ctx, lights)
     },

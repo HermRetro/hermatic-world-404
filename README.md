@@ -1,6 +1,6 @@
 # World 4-04
 
-A hidden exploration game for HermRetro’s missing pages. The game owns its art, map, simulation, saves, visual editor integration and tests. [Hermatic Engine](https://github.com/HermRetro/hermatic-engine) provides the runtime, shared editor tools and web exporter.
+A hidden exploration game for HermRetro’s missing pages. The game owns its art, map, simulation, saves, visual editor integration and tests. [Hermatic Engine](https://github.com/HermRetro/hermatic-engine) provides the runtime, shared editor tools, desktop player and web exporter.
 
 ## Development
 
@@ -16,6 +16,16 @@ npm run dev
 Open [the game](http://localhost:5174/404.html) or [the editor](http://localhost:5174/editor/). To run browser checks on another installed browser, use `BROWSER=firefox node --test tests/browser.test.mjs tests/editor.test.mjs` or set `BROWSER=webkit`.
 
 The source package in `vendor/` pins one full engine commit. It lets local and CI builds run without credentials for another private repository. To adopt a tested engine revision, run `npm run pin-engine -- <full-engine-commit-id>` with the engine checked out beside this repository, then test and commit the archive change with both package files.
+
+## Desktop and browser builds
+
+Each build replaces `dist/`. Copy out the edition you want to keep before building another.
+
+- `npm run build:native` compiles the desktop player and packages World 4-04. Install stable Rust and a C compiler first. On Linux install pkg-config and the ALSA and udev development headers. On macOS install the Xcode Command Line Tools. On Linux run `dist/world-404` with `game.hpk` beside it. On macOS open the unsigned app bundle. The game runs locally without a browser or development server.
+- `npm run test:native` builds the desktop edition and replays a circuit of all twelve voyage regions using the exported game. It checks the return route, a restored signal, a friendship, the map and the surface memory budget. The replay leaves player saves alone.
+- `npm run build:portable` produces a single `dist/404.html` for offline play. Browser storage for local files varies, so use a hosted build or desktop app for longer adventures.
+- `npm run build:pwa` adds installable offline play when hosted over HTTPS or localhost. Open the game online first so its service worker can cache the files. `npm run build:webview` produces relative assets for an app shell that serves modules from a local origin.
+- `npm run build:wasm` uses the Rust traversal code for browser rides. Install the target with `rustup target add wasm32-unknown-unknown`. The default web build has matching JavaScript physics.
 
 ## Web export
 
@@ -33,15 +43,25 @@ Walk with A and D or the on-screen arrows. Hold Space for higher jumps, use S to
 
 Collect any three cartridges and interact at the summit to finish. Keep exploring for all 100 coins, five cartridges and 14 campfires, then return to the Observatory for the secret ending. Switching tabs pauses the game.
 
-Reaching any campfire, including a previously lit one, saves discoveries in this browser. Every visit starts at Sunset Lake with the coins, cartridges, map, lit fires, bells and Observatory progress from the last save. Leaving before reaching another fire loses discoveries made since that save. During a visit, R returns to the last checkpoint without saving. Confirming New game clears the save. If browser storage is unavailable, checkpoints still work for the current visit.
+Campfires and voyage milestones save the whole adventure, including mainland discoveries. Every visit starts at Sunset Lake. Use the voyage sign to return to your most recent expedition region. Browser and desktop saves are separate. Leaving before another save loses only discoveries made since that save. During a visit, R returns to the last checkpoint without saving. Confirming New game clears the save. If browser storage is unavailable, checkpoints still work for the current visit.
 
 Vite builds `404.html` as the game entry point. The dev and preview servers return it with status 404 for missing page requests. The page includes a static landscape and home link if JavaScript is unavailable.
+
+### The voyage
+
+From Sunset Lake, walk left past the cabin to the teal sign. Press E or tap **Voyage**. The first crossing starts at the Forgotten Coast. The signs at the two ends of each region lead around a loop. The teal sign returns to Sunset Lake.
+
+Talk to a resident, find the local material and repair the signal to change the landscape and open a shortcut. Make friends with the animal on the far side. Rest to switch between morning and night. After all twelve signals are lit, visit the Starfall Basin astronomer to call Pip home. The Observatory ending remains independent.
+
+There are twelve optional constellations. Eight use three puzzle stations each. The others involve hauling nets at buoys, whistling at railway signals and catching fireflies on the swing and glider. Steer with A and D, use S to brake or dive, and press E to dismount at a bank. Jump to release the swing, hold jump for lift on the glider, or swim up from the seabed. M shows signals, stars and friends. R returns to the mainland checkpoint.
+
+Entering a region, talking, gathering, making friends, restoring signals, solving puzzle steps, collecting ride markers and resting all save progress. The game keeps the hand-painted routes, stories, art and score in `src/frontier/`. The browser and desktop hosts share these modules.
 
 ### Living world
 
 The clock starts at 17:30 when play begins. A day takes 30 minutes of active play. A map, pause or hidden tab stops the simulation. The moon and sun button jumps to 23:30 or sunset, then time continues. Weather fronts move east, turning to snow at altitude. The current time, forecast and animal positions are local to this visit.
 
-Seven optional entrances respond to the time, weather or a celestial event. Entering one keeps it open even after conditions change. Climb to its upper floor to awaken a shrine. The map marks discovered entrances with a star, which brightens when the shrine is awake. These discoveries follow the existing campfire rules and leave the original completion requirements unchanged.
+Seven optional entrances respond to the time, weather or a celestial event. Entering one keeps it open even after conditions change. Climb to its upper floor to awaken a shrine. The map marks discovered entrances with a star, which brightens when the shrine is awake. These discoveries use the same save points and leave the original completion requirements unchanged.
 
 The fixed-step loop updates nearby wildlife at 30 Hz and distant habitats at 1 Hz. `src/nature/` owns the clock, forecast sampling, habitats, sky, weather and optional rooms. Use `forecastAt` for location-specific conditions so a door, its artwork and the weather use the same front. Run `node --test tests/nature.test.mjs` to exercise the cycles and play through each optional route.
 
@@ -71,7 +91,7 @@ Keep World 4-04 on the missing-page response. The homepage and sitemap omit it. 
 
 - Edit a region in `src/regions/`. Register new regions west to east in `index.js`. Each profile row spans 440 world pixels with four elevation samples. Column `i` is centered at `110 * i + 55`. Regions must join without gaps. The original lake has a hand-drawn floor curve in `sunset-lake.js`.
 - Give each side trail a permanent lowercase ID, a display name, two unused main-trail columns (`from`, `to`), a signed `rise` and one elevation offset per interior column. Negative rises lead up. The optional `style` can reuse an existing trail's artwork, such as `pine-crown`. A pair of `stops` sets the number of discovery points on the two ladders. Passage destinations use a trail ID and a world column.
-- Preserve existing main-trail column numbers, trail IDs and point order. Save keys use main columns, offsets from the start of a side trail, and ladder side and stop numbers. Runtime array indices may change. The original save order is frozen in `legacy.js`. Loading is read-only until the next campfire.
+- Preserve existing main-trail column numbers, trail IDs and point order. Save keys use main columns, offsets from the start of a side trail, and ladder side and stop numbers. Runtime array indices may change. The original save order is frozen in `legacy.js`. Loading is read-only until the next save point.
 - `build-atlas.js` checks links, geometry and collectibles. Hermatic’s `core/stream` module indexes locations by strip and caches nearby scenery. Keep rendering in world coordinates so returning to a trail lines up with its neighbors.
 - For stacked paths, see `src/regions/lantern-hollow.js`. Define slopes, boxes, water and connections in world coordinates. Give each persistent discovery a permanent ID. Rebuild latched mechanisms from those IDs when loading a campfire save. Motion restarts on each visit.
 - The shared physics in Hermatic Engine runs at 120 steps per second. `hollow/play.js` queries nearby terrain and actors. `hollow/stone.js` paints static scenery into 256 × 192 cells as the camera approaches, and `hollow/life.js` draws the moving parts each frame.

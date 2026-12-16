@@ -44,6 +44,27 @@ using the game renderer. It renders a single frame with a settled camera, withou
 the full animation history. The default viewport is 1280 × 720. Pass `"phone": true` for
 390 × 844. The capture build stays in memory and opens no listening port.
 
+## Explore the voyage
+
+Call `world404_routes` with `{}` to read the jetty entrance sequence, terrain, interaction sites, transport and shortcut destinations. Use the following route with `world404_playtest` or `world404_capture` to reach the Forgotten Coast and disembark on the far bank.
+
+```json
+{
+  "route": [
+    { "ticks": 194, "left": true },
+    { "ticks": 1, "use": true },
+    { "ticks": 205, "right": true },
+    { "ticks": 1, "use": true },
+    { "ticks": 510, "right": true },
+    { "ticks": 1, "use": true }
+  ]
+}
+```
+
+Use `world404_landscape_capture` with `{"id":"coast","x":720,"restored":true,"hour":22}` for a camera study. Set `phone` to true to check the narrow view. A study positions the camera and sets the local repair state directly. Use an input replay to prove a route is playable. These tools work in read-only mode.
+
+The voyage is authored in `src/frontier/`. The editor and `world404_write` change the mainland design document only.
+
 ## Save an approved draft
 
 Omit `--read-only` at launch to enable `world404_write`. Supply the complete `document`

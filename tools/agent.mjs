@@ -1,3 +1,4 @@
+import { guide } from './agent/frontier.mjs'
 import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -116,6 +117,27 @@ export function register(tool, { z, readOnly }) {
   const run = (args, capture) =>
     playtest({ ...args, document: args.document ?? store.read().document }, capture)
 
+  tool(
+    'world404_routes',
+    'Inspect the expedition entrance, regional terrain, transport, puzzles and signals.',
+    {},
+    guide,
+  )
+  tool(
+    'world404_landscape_capture',
+    'Preview a hand-painted expedition location. This camera study is separate from a route playtest.',
+    {
+      id: z.enum(guide().regions.map((zone) => zone.id)),
+      x: z.number().min(0).max(1440).optional(),
+      hour: z.number().gte(0).lt(24).optional(),
+      restored: z.boolean().optional(),
+      phone: z.boolean().optional(),
+    },
+    async ({ hour, phone, ...region }) => {
+      const { screenshot } = await import('./agent/capture.mjs')
+      return screenshot(store.read().document, { route: [], hour, region }, phone)
+    },
+  )
   tool('world404_inspect', 'Read the map, revision, progression and available scenery.', {}, () => {
     const current = store.read()
     return {

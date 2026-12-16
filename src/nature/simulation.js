@@ -194,7 +194,7 @@ export function advanceWorld(g) {
   w.ticks++
   if (w.ticks % 4) return
   if (w.ticks % 12 === 0) updateClimate(w)
-  const visitor = g.room ? null : g.hero
+  const visitor = g.room || g.away ? null : g.hero
   for (let i = 0; i < w.animals.length; i++) {
     for (const a of w.animals[i]) {
       const near = visitor && Math.abs(visitor.x - a.home) < 1200

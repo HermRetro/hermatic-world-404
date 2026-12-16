@@ -1,9 +1,11 @@
+import { study } from './frontier.mjs'
 import { paint, resize } from '../../src/render.js'
-import { nearbyLadder } from '../../src/game.js'
+import { action, nearbyLadder } from '../../src/game.js'
 import { replay } from './replay.mjs'
 
 window.drawFrame = (options) => {
   const { game, report } = replay(options)
+  if (options.region) study(game, options.region)
   const scene = document.querySelector('#scene')
   scene.hidden = false
   document.querySelector('#fallback').hidden = true
@@ -14,8 +16,15 @@ window.drawFrame = (options) => {
   document.querySelector('#message').hidden = !scene.classList.contains('at-bridge')
   document.querySelector('.climb').hidden =
     !!game.room || !nearbyLadder(game.hero) || !game.hero.ground?.ladder
+  scene.classList.toggle('voyage', !!game.away)
+  scene.classList.toggle('expedition', !!game.away || report.final.action === 'Voyage')
+  if (game.away) {
+    document.querySelector('#area').textContent = game.duration > 0 ? game.notice : game.away.zone.name
+    document.querySelector('.climb').hidden = game.away.zone.id !== 'drowned'
+  }
   const use = document.querySelector('[data-key="use"]')
-  use.hidden = !report.final.action
-  use.textContent = report.final.action
+  const label = action(game)
+  use.hidden = !label
+  use.textContent = label
   return document.fonts.ready.then(() => undefined)
 }

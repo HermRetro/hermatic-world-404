@@ -1,3 +1,4 @@
+import { departure, prompt, exploreFrontier } from './frontier/journey.js'
 import { worldState, advanceWorld } from './nature/simulation.js'
 import { deviceFor, operate, explore, createMachines } from './hollow/play.js'
 import { hollow, chamber } from './regions/lantern-hollow.js'
@@ -60,6 +61,8 @@ export function newGame() {
         .map((p) => p.id),
     ),
     room: null,
+    away: null,
+    journey: null,
     machines: createMachines(),
     discoveries: new Set(),
     dials: combination.map((v, i) => (v + 1 + (i % 2)) % 3),
@@ -85,6 +88,7 @@ function announce(g, label) {
   g.duration = 1.7
 }
 function arrive(g, p) {
+  g.away = null
   g.room = null
   g.quiet = 0
   g.hero = spawn(p)
@@ -106,6 +110,7 @@ export function nearbyLadder(h) {
 }
 const useButton = { use: true }
 export function action(g) {
+  if (g.away) return prompt(g)
   if (g.room) return fixture(g)?.label ?? null
   return outdoorAction(g, useButton)?.label ?? null
 }
@@ -120,6 +125,8 @@ function outdoorAction(g, input) {
   if (shaft && !input.use && (g.hero.ground === shaft.top ? input.drop : input.upTap || input.up))
     return { label: null, run: () => climb(g.hero, shaft) }
   if (!pressed || (g.trail === hollow && !input.use && !input.upTap)) return
+  const boat = input.use && departure(g)
+  if (boat) return boat
   const gate = entrance(g)
   if (gate) return { label: 'Enter', run: () => enter(g, gate) }
   if (g.trail === hollow) return
@@ -262,7 +269,7 @@ export function advance(g, input) {
   if (g.phase === 'won') return
   // Resolve before the world clock can change a conditional entrance.
   const requested = input.use || input.drop || input.upTap || input.up
-  const target = !g.room && requested ? outdoorAction(g, input) : null
+  const target = !g.room && !g.away && requested ? outdoorAction(g, input) : null
   if (!g.started) {
     const moving = input.left || input.right || input.jump || input.drop || input.upTap || input.up
     if (!moving && !(input.use && (g.room ? fixture(g) : target))) return
@@ -271,6 +278,7 @@ export function advance(g, input) {
   advanceWorld(g)
   g.duration = Math.max(0, g.duration - step)
   g.saveAge += step
+  if (g.away) return exploreFrontier(g, input)
   if (g.room) {
     if (g.room.scope !== null) return panScope(g, input, step)
     if (input.use || input.upTap || input.drop) {

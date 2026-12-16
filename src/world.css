@@ -264,7 +264,7 @@ svg {
     min-width: 56px;
     font-size: clamp(12px, min(3cqw, 1.9cqh), 16px);
   }
-  .pad [data-key='use']:not([hidden]) + [data-key='drop'] {
+  #scene:not(.voyage) .pad [data-key='use']:not([hidden]) + [data-key='drop'] {
     display: none;
   }
 }
@@ -445,4 +445,33 @@ svg {
 }
 #scene > .foreground {
   z-index: 1;
+}
+#scene.voyage #area {
+  white-space: normal;
+  width: max-content;
+  max-width: 86%;
+  line-height: 1.18;
+  font-size: min(3.15cqh, 4cqw);
+}
+#scene.expedition .pad [data-key='use']:not([hidden]) {
+  display: flex;
+  width: auto;
+  min-width: 10cqh;
+  padding: 0 0.8em;
+  color: var(--amber);
+  border-color: currentColor;
+  font-size: min(2.45cqh, 3.1cqw);
+}
+@media (any-pointer: fine) {
+  #scene.expedition [data-key='use']::before {
+    content: 'E';
+    color: white;
+  }
+}
+#scene.expedition.phone .pad [data-key='use']:not([hidden]) {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 2cqh);
+  min-width: 20cqw;
+  font-size: 3.5cqw;
 }

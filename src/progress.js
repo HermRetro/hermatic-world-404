@@ -1,3 +1,4 @@
+import { journey, journal } from './frontier/journey.js'
 import { createMachines } from './hollow/play.js'
 import { hollowKeys } from './regions/lantern-hollow.js'
 import { combination, discoveryKeys } from './interiors/places.js'
@@ -5,11 +6,20 @@ import { byKey, cartridges, ledges } from './atlas.js'
 import { upgradeCamp } from './legacy.js'
 import { newGame } from './game.js'
 
-// Only campfire discoveries belong here. Every visit starts on the shore.
+// Campfires and voyage milestones share a save. Every visit starts on the shore.
 const key = 'hermretro.world404.camp.v2'
 const previousKey = 'hermretro.world404.camp.v1'
 const cartIds = new Map(cartridges.map((cart, index) => [cart.id, index]))
 const locationKeys = (ids) => Array.from(ids, (id) => ledges[id].key)
+
+const milestones = new Set(['repair', 'gather', 'talk', 'friend', 'join', 'chime'])
+export function recordEvent(g, event, storage) {
+  if (!event) return
+  if (event === 'camp' && !g.away) g.saveAge = saveProgress(g, storage) ? 0 : Infinity
+  else if (g.away && (event === 'camp' || milestones.has(event))) {
+    g.journey.saved = saveProgress(g, storage)
+  }
+}
 
 export function saveProgress(g, storage) {
   try {
@@ -22,6 +32,7 @@ export function saveProgress(g, storage) {
         fires: locationKeys(g.fires),
         seen: locationKeys(g.seen),
         discoveries: [...g.discoveries],
+        journey: journal(g.journey),
         dials: g.dials,
         bells: g.bells,
         restored: g.restored,
@@ -39,7 +50,7 @@ export function loadProgress(storage) {
   const g = newGame()
   try {
     storage ??= window.localStorage
-    // Reading old saves never writes to storage. The next campfire upgrades the format.
+    // Reading old saves never writes to storage. The next save point upgrades the format.
     const current = storage.getItem(key)
     let data
     if (current == null) {
@@ -76,6 +87,7 @@ export function loadProgress(storage) {
     g.bells = data.bells & 3
     g.restored = data.restored === true && g.carts.size >= 3
     g.secret = g.restored && data.secret === true
+    if (data.journey) g.journey = journey(data.journey)
   } catch {
     // Ignore unreadable or malformed saves.
   }

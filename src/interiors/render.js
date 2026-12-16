@@ -10,7 +10,7 @@ import { forest, forestLife, hollow, fireflies, caverns, lakeLife, shard } from 
 import { ruins, ruinsLife } from './ruins.js'
 import { observatory, observatoryLife, lens } from './observatory.js'
 
-const touch = matchMedia('(any-pointer: coarse)')
+const touch = globalThis.matchMedia?.('(any-pointer: coarse)') ?? { matches: false }
 const R = Math.round,
   S = Math.sin
 const bonus = [sanctuary, sanctuaryLife]

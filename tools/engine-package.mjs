@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url)
 // when the sibling checkout contains a different build or uncommitted edits.
 export function engineArchive(git, revision, manifest) {
   const paths = ['package.json', 'engine', 'editor', 'tools']
+  if (manifest.exports?.['./export/native']) paths.push('Cargo.toml', 'Cargo.lock', 'native')
   const archive = (...extra) =>
     git('archive', '--format=tar.gz', ...extra, '--prefix=package/', revision, '--', ...paths)
   if (!manifest.exports?.['./world']) return archive()
