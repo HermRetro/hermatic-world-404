@@ -63,6 +63,7 @@ async function openSite(t, width, height, dpr = 1, controlTime = false, touch = 
 test('World 4-04 keeps progress through map, focus and viewport changes until New game', async (t) => {
   const page = await openSite(t, 1280, 800, 1, true)
   await page.goto('https://site.test/404.html')
+  assert.equal(await page.title(), 'Page not found – HermRetro')
   assert.equal(await page.getByRole('link', { name: 'HermRetro home' }).count(), 1)
   assert.equal(await page.getByRole('button', { name: 'Space to jump' }).count(), 1)
   const scene = page.locator('#scene')

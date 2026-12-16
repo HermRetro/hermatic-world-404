@@ -13,6 +13,10 @@ import { paint, resize } from './render.js'
 import { chart } from './map.js'
 import { clearProgress, loadProgress, recordEvent } from './progress.js'
 
+// Relative builds run outside the website. The host root may even be file:///.
+if (import.meta.env.BASE_URL === './') $('#home').removeAttribute('href')
+else document.title = 'Page not found – HermRetro'
+
 const sound = soundtrack()
 function activate() {
   if (!panel) sound.resume()
