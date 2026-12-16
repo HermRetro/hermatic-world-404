@@ -1,6 +1,7 @@
 import { $, motion } from '../shared.js'
 import { clamp, lerp, ease } from '@hermretro/hermatic-engine/core/math'
-import { canvas, sprite, outlined } from '@hermretro/hermatic-engine/core/pixels'
+import { outlinedSprite } from '../outlined-sprite.js'
+import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import motionRows from './movement.json'
 import faceRows from './portrait.json'
 
@@ -299,7 +300,7 @@ function frameFor(act, tick, blink) {
 function movementFrame(rows) {
   const left = rows.map((row) => [...row].reverse().join(''))
   const padded = ['.'.repeat(32), ...left.map((row) => '.' + row + '.'), '.'.repeat(32)]
-  const pose = outlined(sprite(padded, { K: '#000', W: '#fff' }), '#fff')
+  const pose = outlinedSprite(padded, { K: '#000', W: '#fff' }, '#fff')
   const out = canvas(104, 104),
     ctx = out.getContext('2d')
   ctx.imageSmoothingEnabled = false

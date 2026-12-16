@@ -205,6 +205,22 @@ test('Revisiting the starting camp saves the cabin coin, while pausing and respa
   assert.equal(await counter.textContent(), '1/100')
 })
 
+test('The hidden game starts and opens the map without canvas readback', async (t) => {
+  const page = await openSite(t, 960, 540, 1, true)
+  await page.addInitScript(() => {
+    CanvasRenderingContext2D.prototype.getImageData = () => {
+      throw new DOMException('Canvas readback unavailable', 'InvalidStateError')
+    }
+  })
+  const { move } = await playRoom(page)
+  const scene = page.locator('#scene')
+  assert.equal(await scene.getAttribute('data-region'), 'Sunset Lake')
+  await move(115)
+  await page.locator('#map').click()
+  assert.equal(await scene.getAttribute('data-phase'), 'map')
+  assert.ok(await page.locator('#journal').isVisible())
+})
+
 test('Campfire confirmation rises and expires, stays still with reduced motion and requires a save', async (t) => {
   const page = await openSite(t, 390, 844, 2, true, true)
   const sample = (ms) =>

@@ -1,26 +1,25 @@
 import { emit } from './lighting/lights.js'
-import { outlined, pixels, sprite } from '@hermretro/hermatic-engine/core/pixels'
+import { outlinedSprite } from './outlined-sprite.js'
+import { pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { floorAt } from './atlas.js'
 import { clamp, ease } from '@hermretro/hermatic-engine/core/math'
 
-const check = outlined(
-  sprite(
-    [
-      '...............',
-      '............WW.',
-      '...........WGG.',
-      '..........WGGD.',
-      '..WW.....WGGD..',
-      '.WGGW...WGGD...',
-      '.DGGGW.WGGD....',
-      '..DGGGWGGD.....',
-      '...DGGGGD......',
-      '....DGGD.......',
-      '.....DD........',
-      '...............',
-    ],
-    { W: '#fff9bf', G: '#ffda56', D: '#ed903c' },
-  ),
+const check = outlinedSprite(
+  [
+    '...............',
+    '............WW.',
+    '...........WGG.',
+    '..........WGGD.',
+    '..WW.....WGGD..',
+    '.WGGW...WGGD...',
+    '.DGGGW.WGGD....',
+    '..DGGGWGGD.....',
+    '...DGGGGD......',
+    '....DGGD.......',
+    '.....DD........',
+    '...............',
+  ],
+  { W: '#fff9bf', G: '#ffda56', D: '#ed903c' },
   '#332039',
 )
 
