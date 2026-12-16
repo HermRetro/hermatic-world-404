@@ -1,3 +1,4 @@
+import { owlPerch } from './perches.js'
 import { ink, cream, peach } from '../brush.js'
 import { floorAt, regionAt } from '../atlas.js'
 import { emit } from '../lighting/lights.js'
@@ -48,7 +49,7 @@ export function critter(b, kind, t, mode = 'rest', moving = false) {
     d(ink, -5, -7, 2, 2)
     d('#406d6b', 3, -3, 4, 3)
   } else if (kind === 'owl') {
-    const flap = mode === 'hunt' || mode === 'scatter'
+    const flap = mode === 'hunt' || mode === 'scatter' || mode === 'return'
     for (const i of [-1, 1]) {
       if (flap) line('#866075', i * 3, -8, i * 14, -8 + S(t * 12) * 8, 4)
       d(peach, i * 3 - 1, -2, 3, 2)
@@ -92,6 +93,15 @@ export function wildlifeArt(b, g, t, ox, oy, W, H, stag, kingfisher) {
   for (const group of g.world.animals)
     for (const a of group) {
       const { kind, mode, x, home, dir, speed } = a
+      // The support stays in the landscape when the owl sleeps or flies away.
+      if (
+        kind === 'owl' &&
+        home >= ox - 16 &&
+        home <= ox + W + 20 &&
+        a.perch.y >= oy - 100 &&
+        a.perch.y <= oy + H + 12
+      )
+        owlPerch(b, a.perch)
       if (Math.abs(x - ox - W / 2) > W / 2 + 165 || a.y < oy - 50 || a.y > oy + H + 136) continue
       if (kind === 'rabbit' || kind === 'fox') {
         const ground = floorAt(home)
@@ -107,9 +117,20 @@ export function wildlifeArt(b, g, t, ox, oy, W, H, stag, kingfisher) {
       ctx.translate(Math.round(x), Math.round(y))
       ctx.scale(-dir, 1)
       if (kind === 'stag' || kind === 'white-stag') {
-        stag(b, -14, 0, cycle, mode === 'graze' ? 400 : 0, speed, kind === 'white-stag')
-      } else if (kind === 'bird') kingfisher(b, 0, 0, cycle, { x: 500 }, mode === 'scatter' || speed > 8)
-      else critter(b, kind, cycle, mode, speed > 2)
+        stag(
+          b,
+          -14,
+          0,
+          cycle,
+          mode === 'graze' ? 400 : 0,
+          speed,
+          kind === 'white-stag',
+          (u) => floorAt(Math.round(x) - dir * (Math.round(u) + 1)) - Math.round(y),
+        )
+      } else if (kind === 'bird') {
+        if (mode === 'perch') d(peach, -3, -1, 4)
+        kingfisher(b, 0, 0, cycle, { x: 500 }, mode !== 'perch')
+      } else critter(b, kind, cycle, mode, speed > 2)
       ctx.restore()
       if (kind === 'white-stag') emit(ctx, x, y - 21, 56, 0xb0e9ff, 0.94)
       if (kind === 'fireflies') emit(ctx, x, y, 34, gold, 0.48)

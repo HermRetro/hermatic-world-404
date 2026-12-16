@@ -1,6 +1,8 @@
+import { exterior } from '../interiors/exteriors.js'
+import { east } from '../regions/lantern-hollow.js'
 import { forecastAt } from './simulation.js'
 import { cream, peach, rose, violet, brush } from '../brush.js'
-import { walkway, star, arch } from '../interiors/details.js'
+import { walkway, star } from '../interiors/details.js'
 import { shard, fireflies } from '../interiors/wilds.js'
 import { emit } from '../lighting/lights.js'
 import { thresholds, revealed, nearbySecret } from './secrets.js'
@@ -32,12 +34,17 @@ export function hiddenDoors(ctx, g, t, ox, oy, W, marker) {
         d(color, x + 23 * C(a), y - 7 - 47 * S(a), 2, 2)
       }
     } else if (kind === 'spring') {
+      const water = Math.round(forecastAt(g.world, outside).wet * 28)
       for (let i = -2; i <= 2; i++) {
         const u = x + i * 10
-        d('#1d3650', u, y - 32, 10, 32)
-        const h = forecastAt(g.world, outside).wet * 28
-        if (h) d('#398798', u, y - h, 10, h)
-        d('#6296a0', u, y - 33, 9, 3)
+        const base = Math.round(east.surface(outside + i * 10 + 5)) - oy
+        const top = base - 32
+        for (let j = 0; j < 10; j++) {
+          const floor = Math.round(east.surface(outside + i * 10 + j)) - oy
+          d('#1d3650', u + j, top, 1, floor - top)
+          if (water) d('#398798', u + j, base - water, 1, Math.max(0, floor - base + water))
+        }
+        d('#6296a0', u, base - 33, 9, 3)
       }
     } else if (kind === 'glade') {
       if (active) for (let j = -2; j <= 2; j++) fireflies(b, x + j * 44, y - 21 + 7 * S(j), t + j, 9, 27)
@@ -49,9 +56,9 @@ export function hiddenDoors(ctx, g, t, ox, oy, W, marker) {
           d('#b4cfeb', x + j * 13 + 4, v - 4, 2, 2)
         }
     } else if (kind === 'prism') {
-      for (const i of [-1, 1]) shard(b, x + i * 22, y, 38, active, i * 8)
+      for (const i of [-1, 1]) shard(b, x + i * 22, floorAt(outside + i * 22) - oy, 38, active, i * 8)
     } else if (kind === 'dial') {
-      line(violet, x - 26, y, x - 26, y - 74, 7)
+      for (let i = -26; i < -19; i++) d(violet, x + i, y - 74, 1, floorAt(outside + i) - altitude + 74)
       disk(rose, x - 23, y - 77, 9)
       if (active) line(cream, x - 22, y - 78, x + 12, y - 12, 2)
     } else {
@@ -59,14 +66,7 @@ export function hiddenDoors(ctx, g, t, ox, oy, W, marker) {
         star(b, x + 29 * C(i * 0.7), y - 39 + 25 * S(i * 0.7), 1, active ? color : violet)
     }
     if (!active) continue
-    if (kind !== 'tide') {
-      if (!place.trail)
-        for (let i = -24; i <= 24; i++) {
-          const drop = floorAt(outside + i) - altitude
-          if (drop > 0) d('#43334e', x + i, y, 1, drop)
-        }
-      arch(b, x, y, true)
-    }
+    if (kind !== 'tide') exterior(ctx, gate, ox, oy)
     const lit = g.discoveries.has(place.id + ':lit')
     star(b, x, y - 28, lit ? 6 : 3, lit ? cream : color)
     emit(ctx, x, y - 27, 57, parseInt(color.slice(1), 16), lit ? 1.4 : 0.85)

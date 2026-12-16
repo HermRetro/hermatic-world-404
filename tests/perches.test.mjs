@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { floorAt } from '../src/atlas.js'
+import { brush } from '../src/brush.js'
+import { newGame } from '../src/game.js'
+import { wildlifeArt, critter } from '../src/nature/fauna.js'
+import { advanceWorld, setTime } from '../src/nature/simulation.js'
+
+function pixels() {
+  const mask = new Set()
+  const art = brush({
+    fillRect(x, y, w, h) {
+      for (let i = x; i < x + w; i++) for (let j = y; j < y + h; j++) mask.add(i + ',' + j)
+    },
+  })
+  return { art, has: (x, y) => mask.has(x + ',' + y) }
+}
+
+test('Every owl has a permanent ledge or rooted branch, including while asleep', () => {
+  const g = newGame()
+  const owls = g.world.animals.flat().filter((a) => a.kind === 'owl')
+  assert.equal(owls.length, 4)
+  setTime(g.world, { hour: 12 })
+  for (const owl of owls) {
+    assert.equal(owl.mode, 'sleep')
+    // Isolate this habitat so unrelated background pixels cannot support it.
+    g.world.animals = [[owl]]
+    const x = owl.home
+    const y = floorAt(x) - 54
+    const { art, has } = pixels()
+    wildlifeArt(art, g, 0, x - 48, y - 24, 96, 110)
+    for (let u = x - 5; u <= x + 5; u++) assert.ok(has(u, y), 'feet at ' + u)
+    if (x === 3320) {
+      for (let u = 3310; u <= 3334; u++) assert.ok(has(u, y), 'corbel at ' + u)
+      for (let i = 0; i < 20; i++) assert.ok(has(3314, y + i))
+    } else {
+      for (let u = x - 20; u <= x - 12; u++)
+        for (let v = y; v < floorAt(u); v++) assert.ok(has(u, v), 'root at ' + u)
+    }
+  }
+})
+
+test('The owl keeps its wings extended until it reaches the ledge on both axes', () => {
+  const g = newGame()
+  const owl = g.world.animals.flat().find((a) => a.home === 3320)
+  setTime(g.world, { hour: 20 })
+  assert.equal(owl.mode, 'perch')
+  Object.assign(g.hero, { x: owl.home + 300, y: floorAt(owl.home) })
+  Object.assign(owl, { x: owl.home + 8, y: owl.perch.y - 35, mode: 'scatter' })
+  for (let i = 0; i < 16; i++) advanceWorld(g)
+  assert.equal(owl.x, owl.home)
+  assert.ok(owl.y < owl.perch.y)
+  assert.equal(owl.mode, 'return')
+  const { art, has } = pixels()
+  critter(art, 'owl', 0, owl.mode)
+  assert.ok(has(14, -8))
+  for (let i = 0; i < 28; i++) advanceWorld(g)
+  assert.equal(owl.mode, 'perch')
+  assert.equal(owl.y, owl.perch.y)
+})
+
+test('Reduced motion brings hunting owls and startled kingfishers to their supports', () => {
+  const g = newGame()
+  g.world.reduced = true
+  for (const [kind, hour] of [
+    ['owl', 22],
+    ['bird', 10],
+  ]) {
+    const birds = g.world.animals.flat().filter((a) => a.kind === kind)
+    for (const a of birds) Object.assign(a, { mode: 'scatter', x: a.home - 12, alarm: 1 })
+    setTime(g.world, { hour })
+    for (const a of birds) {
+      assert.equal(a.mode, 'perch')
+      assert.equal(a.x, a.home)
+      const height = kind === 'owl' ? 54 : a.home === 168 ? 44 : 0
+      assert.equal(a.y, floorAt(a.home) - height)
+    }
+  }
+})
+
+test('Hooves and the bases of placed scenery follow individual ground heights', async () => {
+  const { stag } = await import('../src/wildlife.js')
+  const { drawProp } = await import('../src/scenery.js')
+  for (const sign of [-1, 1]) {
+    const ground = (x) => Math.round(sign * x * 0.6)
+    const deer = pixels()
+    stag(deer.art, -14, 0, 0, 0, 0, false, ground)
+    for (const x of [-13, 4, -4, 13]) assert.ok(deer.has(x, ground(x) - 1))
+    for (const kind of ['flowers', 'boulder', 'lantern', 'mushroom']) {
+      const { art, has } = pixels()
+      drawProp(art, kind, 0, 0, 20, 0, ground)
+      const supports =
+        kind === 'flowers'
+          ? [-10, -5, 0, 5, 10]
+          : kind === 'boulder'
+            ? [-14, -10, 0, 10, 14]
+            : [-2, 0, 2]
+      for (const dx of supports) {
+        // The wide, tapered base of a boulder can be embedded in the uphill bank.
+        const contact = kind === 'boulder' ? Math.max(0, ground(dx) - 1) : ground(dx) - 1
+        assert.ok(has(dx, contact), kind + ' at ' + dx)
+      }
+    }
+  }
+})

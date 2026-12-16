@@ -1,12 +1,13 @@
+import { exterior } from './exteriors.js'
 import { sanctuary, sanctuaryLife, hiddenDoors } from '../nature/sanctuary-art.js'
 import { clamp, lerp } from '@hermretro/hermatic-engine/core/math'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush, ink, violet, peach, cream } from '../brush.js'
+import { brush, ink, peach, cream } from '../brush.js'
 import { floorAt } from '../atlas.js'
 import { entrance, entrances, fixture, fixtures, open } from './places.js'
-import { arch, glow, lamp, staircase, star, tent } from './details.js'
+import { arch, glow, lamp, staircase } from './details.js'
 import { buildings, buildingLife } from './buildings.js'
-import { forest, forestLife, hollow, fireflies, caverns, lakeLife, shard } from './wilds.js'
+import { forest, forestLife, fireflies, caverns, lakeLife, shard } from './wilds.js'
 import { ruins, ruinsLife } from './ruins.js'
 import { observatory, observatoryLife, lens } from './observatory.js'
 
@@ -43,59 +44,21 @@ export function trailDoors(ctx, g, t, ox, oy, W) {
   const nearby = entrance(g)
   for (const gate of entrances) {
     const x = gate.outside - ox
-    if (x < -130 || x > W + 130 || !open(g, gate)) continue
+    if (x < -130 || x > W + 134 || !open(g, gate)) continue
     const y = floorAt(gate.outside) - oy
     const b = brush(ctx, gate.outside + 5000)
-    const { d, rock, hanging, line } = b
-    switch (gate.place.id) {
-      case 'pines':
-        for (let j = -44; j <= 44; j++) {
-          const depth = floorAt(gate.outside + j) - oy - y
-          if (depth > 0) d(ink, x + j, y, 1, depth)
-        }
-        hollow(b, x, y, 149)
-        fireflies(b, x, y - 34, t)
-        if (g.discoveries.has('beacon')) lamp(b, x + 36, y - 69, t)
-        if (gate.outside === -1100) tent(b, x - 98, floorAt(gate.outside - 98) - oy)
-        break
-      case 'mill':
-        if (gate.needs) {
-          for (let i = -2; i <= 2; i++) rock(x + i * 14, y + 2, 21, 70 - i * i * 9)
-          arch(b, x, y, true)
-        } else {
-          d(ink, x - 42, y - 47, 14, 47)
-          d('#864551', x - 41, y - 44, 10, 44)
-          d(ink, x - 35, y - 65, 69, 65)
-          d('#824353', x - 32, y - 61, 62, 61)
-          for (let i = 0; i < 6; i++) d('#603546', x - 32, y - 60 + i * 10, 62, 2)
-          for (let i = 0; i < 11; i++)
-            d(i % 3 === 0 ? '#ad5960' : '#592e45', x - 34 - i, y - 76 + i, 60 + i * 2)
-          line(peach, x - 44, y - 66, x + 35, y - 66, 2)
-          arch(b, x, y)
-        }
-        break
-      case 'ruins':
-        for (const dir of [-1, 1]) {
-          const a = x + dir * 32
-          for (let j = 0; j < 7; j++) rock(a, y - j * 11, 11, 14)
-          hanging(a, y - 86, 35)
-        }
-        arch(b, x, y, true)
-        star(b, x, y - 50, 4)
-        break
-      case 'caverns':
-        for (let i = -2; i <= 2; i++) rock(x + i * 15, y, 22, 83 - i * i * 9)
-        b.disk(ink, x, y - 34, 23, 32)
-        d(ink, x - 22, y - 34, 45, 34)
-        for (let j of [-1, 1]) shard(b, x + j * 29, y, 40, Math.abs(g.hero.x - gate.outside) < 67, j * 9)
-        glow(b, x, y - 23, 23, true)
-        break
-      case 'observatory':
-        d(ink, x - 33, y - 69, 68, 69)
-        d(violet, x - 31, y - 67, 63, 67)
-        for (let j of [-67, -61, -8]) d(peach, x - 33, y + j, 67, 2)
-        arch(b, x, y, true)
-        break
+    const id = gate.place.id
+    // The cabin is already painted into the lake panorama.
+    if (id !== 'cabin') exterior(ctx, gate, ox, oy)
+    if (id === 'pines') {
+      fireflies(b, x, y - 34, t)
+      if (g.discoveries.has('beacon')) lamp(b, x + 36, y - 69, t)
+    } else if (id === 'caverns') {
+      for (const side of [-1, 1]) {
+        const u = gate.outside + side * 29
+        shard(b, u - ox, floorAt(u) - oy, 40, Math.abs(g.hero.x - gate.outside) < 67, side * 9)
+      }
+      glow(b, x, y - 23, 23, true)
     }
     if (!g.trail && !g.hero.climbing) marker(b, x, y - 76, t, nearby === gate)
   }

@@ -5,15 +5,24 @@ import { floorAt, paths } from './atlas.js'
 import { floors } from './regions/lantern-hollow.js'
 import { indexBySpan } from '@hermretro/hermatic-engine/core/stream'
 
-export function drawProp(b, kind, x, y, size, t) {
+export function drawProp(b, kind, x, y, size, t, ground = null) {
   const { d, disk, line } = b
   if (kind === 'pine') b.pine(x, y, size, '#26484d', '#75bb97')
-  if (kind === 'boulder') b.rock(x, y, size * 0.7, size)
+  if (kind === 'boulder') {
+    const radius = Math.round(size * 0.7)
+    if (ground)
+      for (let dx = -radius; dx <= radius; dx++) {
+        const drop = ground(dx) - y
+        if (drop > 0) d(ink, x + dx, y, 1, drop)
+      }
+    b.rock(x, y, size * 0.7, size)
+  }
   if (kind === 'flowers') {
     for (let i = -2; i <= 2; i++) {
       const dx = x + i * 5,
-        top = y - size * (0.8 + 0.2 * Math.cos(i * 4))
-      line('#45897e', dx, y, dx, top)
+        root = ground ? ground(i * 5) : y,
+        top = root - size * (0.8 + 0.2 * Math.cos(i * 4))
+      line('#45897e', dx, root, dx, top)
       d('#76c796', dx - 2, top + 6, 3, 2)
       disk(i % 2 ? '#ff8b7e' : peach, dx, top, 2)
       d('#ffedab', dx, top)
@@ -22,13 +31,19 @@ export function drawProp(b, kind, x, y, size, t) {
   if (kind === 'crystal')
     for (let i = -1; i <= 1; i++) {
       const h = i ? size * 0.63 : size,
-        u = x + i * h * 0.34
+        u = x + i * h * 0.34,
+        root = ground ? ground(Math.round(u - x)) : y
       for (let j = 0; j < h; j++) {
         const w = Math.min(j * 0.54, h * 0.17, (h - j) * 0.84)
-        d('#315977', u - w, y - h + j, 2 * w + 1)
-        d('#49b7c8', u - w * 0.7, y - h + j, w)
-        d('#97f5e7', u - w * 0.7, y - h + j)
+        d('#315977', u - w, root - h + j, 2 * w + 1)
+        d('#49b7c8', u - w * 0.7, root - h + j, w)
+        d('#97f5e7', u - w * 0.7, root - h + j)
       }
+    }
+  if (ground && (kind === 'lantern' || kind === 'mushroom'))
+    for (let dx = -2; dx <= 2; dx++) {
+      const drop = ground(dx) - y
+      if (drop > 0) d(kind === 'lantern' ? ink : '#c18a94', x + dx, y, 1, drop)
     }
   if (kind === 'lantern') {
     d(ink, x - 2, y - size, 5, size)
@@ -54,10 +69,12 @@ const nearby = indexBySpan(
 export function decorations(ctx, x, y, W, H, t) {
   const b = brush(ctx)
   for (const p of nearby(x, x + W)) {
-    const ground = routes.has(p.path)
-      ? floorAt(p.x, routes.get(p.path))
-      : surfaces.find((f) => f.id === p.path)?.surface(p.x)
-    if (ground == null || ground < y - 30 || ground > y + H + p.size + 30) continue
-    drawProp(b, p.kind, p.x - x, Math.round(ground) - y, p.size, t)
+    const trail = routes.get(p.path)
+    const surface = trail === undefined ? surfaces.find((f) => f.id === p.path) : undefined
+    if (trail === undefined && !surface) continue
+    const ground = (dx) => Math.round(surface ? surface.surface(p.x + dx) : floorAt(p.x + dx, trail)) - y
+    const anchor = ground(0)
+    if (anchor < -30 || anchor > H + p.size + 30) continue
+    drawProp(b, p.kind, p.x - x, anchor, p.size, t, ground)
   }
 }

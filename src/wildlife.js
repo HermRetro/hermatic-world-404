@@ -9,15 +9,17 @@ const R = Math.round,
   C = Math.cos,
   abs = Math.abs
 // World coordinates also drive the phases so revisiting a clearing never restarts it.
-export function stag({ line, disk, d }, x, y, time, visitor, speed = 0, white = false) {
+export function stag({ line, disk, d }, x, y, time, visitor, speed = 0, white = false, ground = null) {
   const coat = white ? '#e4f5f8' : '#c37859',
     shade = white ? '#88a5c2' : '#8e4d50'
   const bend = clamp((abs(visitor - x) - 54) / 55, 0, 1) * (0.5 + 0.5 * S(time * 0.89))
   for (let j = 0; j < 4; j++) {
     const a = x + 4 + (j % 2) * 17 + Math.floor(j / 2) * 4
     const stride = S(time * 17 + j * 3) * Math.min(5, speed * 0.08)
-    line(j < 2 ? shade : coat, a, y - 19, a + (j < 2 ? -3 : 2) + stride, y - 3, 2)
-    d(ink, a + (j < 2 ? -3 : 2) + stride, y - 1, 3)
+    const hoof = Math.round(a + (j < 2 ? -3 : 2) + stride)
+    const foot = ground ? ground(hoof) : y
+    line(j < 2 ? shade : coat, a, y - 19, hoof, foot - 3, 2)
+    d(ink, hoof, foot - 1, 3)
   }
   disk(shade, x + 15, y - 20, 15, 7)
   disk(coat, x + 15, y - 22, 15, 5)
@@ -146,8 +148,9 @@ export function wildlife(ctx, g, t, x, y, W, H) {
     } else {
       const wind = S(t * 1.8 + a * 0.04) * 2 + c.wind * 3 + reach * hero.dir * 4
       for (let j = 0; j < 3; j++) {
-        const v = b - 6 - 5 * S(j + a)
-        line('#a36361', a + j * 3, b, a + j * 3 + wind, v)
+        const root = floorAt(a + j * 3)
+        const v = root - 6 - 5 * S(j + a)
+        line('#a36361', a + j * 3, root, a + j * 3 + wind, v)
         d(j % 2 ? peach : '#f98c79', a + j * 3 + wind - 1, v - 1, 3 - c.night * 2, 2 + c.night)
       }
       const leaf = b - 210 + Math.min(209, (((t * 22 + a * 31) % 261) + 261) % 261)

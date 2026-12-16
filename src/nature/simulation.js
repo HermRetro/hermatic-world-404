@@ -1,3 +1,4 @@
+import { perchFor } from './perches.js'
 import { design } from '../design.js'
 import { regions, regionAt, floorAt, left, right } from '../atlas.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
@@ -60,6 +61,7 @@ function population() {
     groups[regionAt(home)].push({
       kind,
       home,
+      perch: perchFor(kind, home),
       x: home,
       y: floorAt(home),
       dir: -1,
@@ -97,7 +99,7 @@ export function setTime(w, { hour = sunsetHour, weather = 'auto', event = 'auto'
   w.preview = { weather, event }
   updateClimate(w)
   for (const [i, animals] of w.animals.entries())
-    for (const a of animals) routine(a, w.zones[i], null, w.seconds, 0)
+    for (const a of animals) routine(a, w.zones[i], null, w.seconds, 0, w.reduced)
 }
 
 function awake(kind, c) {
@@ -120,7 +122,7 @@ function awake(kind, c) {
       return true
   }
 }
-function routine(a, c, visitor, t, dt) {
+function routine(a, c, visitor, t, dt, reduced = false) {
   const { kind, home } = a
   const phase = t + home * 2
   const distance = visitor ? Math.hypot(visitor.x - a.x, visitor.y - a.y) : Infinity
@@ -130,7 +132,7 @@ function routine(a, c, visitor, t, dt) {
   if (!awake(kind, c)) {
     a.mode = 'sleep'
     a.x = home
-    a.y = floorAt(home)
+    a.y = a.perch?.y ?? floorAt(home)
     a.alarm = 0
     return
   }
@@ -150,11 +152,13 @@ function routine(a, c, visitor, t, dt) {
     altitude = kind === 'bat' ? 89 + Math.sin(phase * 2) * 26 : 21 + Math.sin(phase * 2) * 10
     pace = 95
   } else if (flying) {
-    a.mode = a.alarm ? 'scatter' : kind === 'owl' && Math.sin(phase * 0.24) > 0.12 ? 'hunt' : 'perch'
-    altitude = kind === 'owl' ? 54 : home === 168 ? 44 : 0
+    if (reduced) a.alarm = 0
+    const hunting = !reduced && kind === 'owl' && Math.sin(phase * 0.24) > 0.12
+    a.mode = a.alarm ? 'scatter' : hunting ? 'hunt' : 'perch'
+    if (!dt && a.mode === 'perch') a.x = home
     if (a.mode === 'scatter') {
       target += a.dir * 72
-      altitude += 60
+      altitude = floorAt(home) - a.perch.y + 60
     } else if (a.mode === 'hunt') {
       target += Math.sin(phase * 0.65) * 96
       altitude = 30 + Math.sin(phase * 1.3) * 22
@@ -181,10 +185,16 @@ function routine(a, c, visitor, t, dt) {
   if (!a.alarm && Math.abs(dx) > 0.015) a.dir = Math.sign(dx)
   a.x += dx
   a.speed = dt ? Math.abs(dx) / dt : 0
-  if (previous !== a.mode) a.age = 0
   const floor = floorAt(a.x)
-  const goal = floor - altitude
+  // Approach the fixed landing point with wings open, even after horizontal
+  // travel ends. An owl can still have several wingbeats of descent left.
+  const goal =
+    a.mode === 'perch'
+      ? Math.min(a.perch.y, floor - Math.min(18, Math.abs(a.x - home)))
+      : floor - altitude
   a.y = flying && dt ? Math.min(floor, a.y + clamp(goal - a.y, -dt * 120, dt * 120)) : goal
+  if (a.mode === 'perch' && (a.x !== home || a.y !== a.perch.y)) a.mode = 'return'
+  if (previous !== a.mode) a.age = 0
 }
 
 // Nearby wildlife runs at 30 Hz. Distant habitats still follow the same clock
@@ -200,7 +210,7 @@ export function advanceWorld(g) {
       const near = visitor && Math.abs(visitor.x - a.home) < 1200
       if ((!near || w.reduced) && w.ticks % 120) continue
       if (w.reduced) {
-        routine(a, w.zones[i], null, w.seconds, 0)
+        routine(a, w.zones[i], null, w.seconds, 0, w.reduced)
         continue
       }
       routine(

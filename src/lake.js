@@ -211,6 +211,7 @@ export function lake() {
     }
     for (let x of [1092, 1170, 1645, 1730, 1801]) {
       post(x, ground(x), 30)
+      d(ink, x - 2, ground(x) - 29, 5, 4)
       lanterns.push([x, ground(x) - 34])
     }
   }

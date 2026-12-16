@@ -11,6 +11,7 @@ import {
   span,
 } from './atlas.js'
 import { brush, ink, plum, violet, peach, rose } from './brush.js'
+import { paintPiers } from './aqueduct.js'
 import { lake } from './lake.js'
 import { wildlife } from './wildlife.js'
 import { sceneryWindow } from '@hermretro/hermatic-engine/core/stream'
@@ -22,7 +23,9 @@ function hillside(a) {
   const layer = canvas(span, 990),
     ctx = layer.getContext('2d')
   ctx.translate(-a, -top)
-  const { d, pine, rock, rnd, tuft, hanging } = brush(ctx, 9000 + a)
+  const art = brush(ctx, 9000 + a)
+  const { d, pine, rock, rnd, tuft } = art
+  paintPiers(art, a, a + span)
   for (let x = a; x < a + span; x++) {
     const y = floorAt(x),
       terrain = regions[regionAt(x)].terrain
@@ -66,57 +69,13 @@ function hillside(a) {
     if (!snow && !cave && rnd() < 0.095) tuft(x, y)
     if (rnd() < 0.022) rock(x, y + 33, 7 + rnd() * 9, 6 + rnd() * 9)
   }
-  // Ancient aqueduct, with broken parapets and hanging roots.
   for (let x = a - 110; x <= a + span + 110; x += 110) {
-    const y = floorAt(x)
-    if (x > 2350 && x < 3760) {
-      const n = R(91 + 28 * S(x))
-      for (let j = 0; j < n; j += 11) {
-        d('#1d213c', x - 15, y - j - 12, 31, 12)
-        d('#483954', x - 14, y - j - 11, 19, 10)
-        d('#835367', x - 14, y - j - 11, 4, 9)
-        d('#c47469', x - 14, y - j - 11, 10)
-      }
-      d(ink, x - 19, y - n - 12, 40, 12)
-      d('#955e67', x - 18, y - n - 11, 38, 4)
-      d(peach, x - 18, y - n - 11, 30)
-      if (x % 330 !== 0)
-        for (let i = 0; i < 110; i++) {
-          const u = i / 110
-          const h = R(
-            y -
-              n -
-              5 +
-              (floorAt(x + 110) - y + n - R(91 + 28 * S(x + 110))) * u -
-              42 * Math.sqrt(4 * u * (1 - u)),
-          )
-          d(ink, x + i, h, 1, 17)
-          d(i % 11 ? plum : ink, x + i, h, 1, 13)
-          d('#a16673', x + i, h, 1, 4)
-          d('#ffb377', x + i, h)
-        }
-      hanging(x + 12, y - n - 5, 36)
-    }
     if (x < -170 || (x > 6080 && x < 8500)) {
       const snow = x > 0
       for (let j = 0; j < 4; j++) {
         const ax = x + j * 27
         pine(ax, floorAt(ax) + 2, 62 + Math.abs(S(ax * 19)) * 115, ink, snow ? '#91a8c6' : '#454569')
       }
-    }
-    if (x >= 8490) {
-      // Ribbed piers and a copper orrery along the summit.
-      const h = 36 + R(Math.abs(S(x)) * 61)
-      d(ink, x - 9, y - h, 19, h + 1)
-      d(plum, x - 7, y - h, 7, h)
-      d('#9d728a', x - 8, y - h, 2, h)
-      d(peach, x - 10, y - h, 21, 2)
-      for (let i = 0; i < 64; i++) {
-        const angle = (i * Math.PI) / 32
-        d('#e59870', x + 13 * Math.cos(angle), y - h - 14 + 13 * S(angle), 2, 2)
-      }
-      d(ink, x - 2, y - h - 29, 4, 29)
-      d('#ffdb97', x - 1, y - h - 16, 3, 4)
     }
   }
   return { layer, top }
@@ -136,7 +95,7 @@ function branch({ name, route, left: start, right: end }) {
   ctx.translate(-start, -top)
   const { d, disk, pine, rock, hanging, tuft, post } = brush(ctx, 10670 + start)
   const wood = ['sunken-wharf', 'pine-crown', 'star-rail'].includes(style)
-  // Tall supports are painted behind the deck. Their bases follow the slope underneath.
+  // Match both ends of each post to the deck above and the hillside below.
   if (!below)
     for (let x = start + 40; x < end; x += 113) {
       const y = floorAt(x, name),
@@ -148,7 +107,8 @@ function branch({ name, route, left: start, right: end }) {
       const tower = style === 'bell-tower'
       for (let j = -10; j <= 10; j++) {
         const shade = tower ? (j < -6 ? '#9e6264' : j < -1 ? '#53364a' : '#2e233b') : j < -7 ? plum : ink
-        d(shade, x + j, y, 1, floorAt(x + j) - y)
+        const deck = floorAt(x + j, name)
+        d(shade, x + j, deck, 1, floorAt(x + j) - deck)
       }
       for (let b = y + 7; b < base - 7; b += tower ? 17 : 53) {
         d(ink, x - 11, b, 23, 3)

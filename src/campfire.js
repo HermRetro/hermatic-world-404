@@ -1,6 +1,6 @@
 import { emit } from './lighting/lights.js'
 import { outlined, pixels, sprite } from '@hermretro/hermatic-engine/core/pixels'
-import { start } from './atlas.js'
+import { start, floorAt } from './atlas.js'
 import { clamp, ease } from '@hermretro/hermatic-engine/core/math'
 
 const check = outlined(
@@ -44,13 +44,16 @@ function confirmation(ctx, dot, x, y, age, animate) {
 
 export function campfire(ctx, p, g, t, animate) {
   const dot = pixels(ctx)
-  const { source, y } = p
+  const { source } = p
   const x = source === start ? p.left + 18 : p.x
+  const center = source.x + x - p.x
+  const y = p.y + floorAt(center, source.trail) - source.y
   const lit = g.fires.has(source.id)
   const age = source === g.checkpoint ? g.saveAge : Infinity
   const flare = animate && age < 0.65 ? Math.sin(Math.PI * Math.sqrt(age / 0.65)) : 0
   for (let j = 0; j < 5; j++) {
-    dot('#2f2137', x - 10 + j * 4, y - 4, 5, 5)
+    const foot = p.y + floorAt(center - 8 + j * 4, source.trail) - source.y
+    dot('#2f2137', x - 10 + j * 4, y - 4, 5, Math.max(4, foot - y + 5))
     dot('#ac6550', x - 9 + j * 4, y - 3, 4, 2)
   }
   for (let j = -6; j <= 6; j++) {

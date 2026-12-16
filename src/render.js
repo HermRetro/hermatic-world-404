@@ -201,12 +201,13 @@ function paintOutside(g, view, t, event, reduced, visible = true) {
       X(s.x) < -114 ||
       X(s.x) > W + 114 ||
       Y(s.y) < -30 ||
-      Y(s.y) > H + Math.max(225, s.ladder)
+      Y(s.y) > H + Math.max(s.door !== null ? 256 : 225, s.ladder)
     )
       continue
     const p = { source: s, x: X(s.x), left: X(s.left), w: s.right - s.left, y: Y(s.y) }
     objects(ctx, p, g, t, !reduced)
-    if (s.flag) platforms.push({ flag: X(s.right - 22), y: p.y, coin: null })
+    if (s.flag)
+      platforms.push({ flag: X(s.right - 22), y: Y(floorAt(s.right - 22, s.trail)), coin: null })
   }
   if ((event === 'coin' || event === 'cart' || event === 'relic') && !reduced)
     spark = { x: h.x, y: h.y - 25, at: time }
