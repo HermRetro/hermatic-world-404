@@ -57,8 +57,10 @@ function paint(x0, y0) {
   const { d, line, hanging } = b
   const visible = (x, y, w, h) => x + w >= x0 && x <= x0 + width && y + h >= y0 && y <= y0 + height
   for (let x = Math.max(x0, -730); x < Math.min(1260, x0 + width); x++) {
-    const y = roof(x),
-      depth = x < 452 ? 972 : 514
+    const y = roof(x)
+    // Taper the underside of the Mistway into the wharf ceiling below.
+    const shoulder = Math.max(0, x - east.right)
+    const depth = x < 452 ? 972 : 514 - R(0.027 * shoulder ** 2 + 3 * S(x * 0.31) + 2 * S(x * 0.14))
     if (x >= 157 && x <= 345) {
       d('#222842', x, 304, 1, y - 303)
       for (let n = 0; n < 6; n++)

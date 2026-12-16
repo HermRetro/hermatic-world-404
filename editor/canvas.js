@@ -82,7 +82,10 @@ export function hit(nodes, p, tool) {
       const base = node.y - (node.p.kind === 'bird' && node.x < 400 ? 44 : 0)
       y = Math.max(base - node.p.size, Math.min(base, p.y))
     }
-    const d = Math.hypot(node.x - p.x, p.y - y)
+    const fire = tool === 'camp' && node.p?.fire
+    const d = fire
+      ? Math.min(Math.hypot(fire.x - p.x, p.y - fire.y), Math.hypot(node.x - p.x, p.y - y))
+      : Math.hypot(node.x - p.x, p.y - y)
     if (d <= distance) {
       distance = d
       best = node
@@ -139,7 +142,7 @@ function overview(map) {
     if (f.id.includes(':') || f.id === 'rope-bridge')
       ctx.fillRect(X(f.left), Y(f.top), X(f.right) - X(f.left), 2)
   ctx.fillStyle = amber
-  for (const p of map.camps) ctx.fillRect(X(p.x) - 1, Y(p.y) - 4, 3, 4)
+  for (const { fire } of map.camps) ctx.fillRect(X(fire.x) - 1, Y(fire.y) - 4, 3, 4)
   const frame = [
     X(view.x),
     Y(view.y),

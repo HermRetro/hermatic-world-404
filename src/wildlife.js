@@ -2,7 +2,8 @@ import { wildlifeArt } from './nature/fauna.js'
 import { emit } from './lighting/lights.js'
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
 import { brush, ink, cream, peach } from './brush.js'
-import { floorAt, regionAt, nearbyBranches, nearbyShafts, lakeStart, lakeEnd } from './atlas.js'
+import { floorAt, regionAt, nearbyShafts, lakeStart, lakeEnd } from './atlas.js'
+import { crystalRoof, spike, sheltered } from './cave-mouths.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 const R = Math.round,
   S = Math.sin,
@@ -12,21 +13,27 @@ const R = Math.round,
 export function stag({ line, disk, d }, x, y, time, visitor, speed = 0, white = false, ground = null) {
   const coat = white ? '#e4f5f8' : '#c37859',
     shade = white ? '#88a5c2' : '#8e4d50'
+  const pace = clamp(speed / 119, 0, 1)
+  const stride = time * (pace > 0.5 ? 17 : 7)
   const bend = clamp((abs(visitor - x) - 54) / 55, 0, 1) * (0.5 + 0.5 * S(time * 0.89))
+  const lift = R(3 * pace * Math.max(0, S(stride)))
   for (let j = 0; j < 4; j++) {
     const a = x + 4 + (j % 2) * 17 + Math.floor(j / 2) * 4
-    const stride = S(time * 17 + j * 3) * Math.min(5, speed * 0.08)
-    const hoof = Math.round(a + (j < 2 ? -3 : 2) + stride)
-    const foot = ground ? ground(hoof) : y
-    line(j < 2 ? shade : coat, a, y - 19, hoof, foot - 3, 2)
+    // Diagonal pairs alternate contact. Plant each hoof on its own slope.
+    const step = stride + (j === 1 || j === 2 ? Math.PI : 0)
+    const hoof = R(a + (j < 2 ? -3 : 2) + S(step) * Math.min(6, speed * 0.11))
+    const foot = (ground ? ground(hoof) : y) - R(Math.max(0, C(step)) * 5 * pace)
+    line(j < 2 ? shade : coat, a, y - 19 - lift, hoof, foot - 3, 2)
     d(ink, hoof, foot - 1, 3)
   }
+  y -= lift
   disk(shade, x + 15, y - 20, 15, 7)
   disk(coat, x + 15, y - 22, 15, 5)
   for (let i = 0; i < 6; i++) d(peach, x + 5 + i * 3, y - 24 + (i % 2) * 2, 2)
-  line(cream, x + 27, y - 21, x + 31, y - 25, 2)
-  const u = x - 5 - 9 * bend,
-    v = y - 36 + 30 * bend
+  line(cream, x + 27, y - 21, x + 31, y - 25 - 3 * pace, 2)
+  const u = x - 5 - 9 * bend - 6 * pace
+  const grass = ground && bend ? ground(R(u) - 6) : y
+  const v = y - 36 + (30 + grass - y) * bend + 5 * pace
   line(shade, x + 1, y - 21, u - 1, v, 5)
   line(coat, x + 2, y - 22, u, v, 4)
   disk(coat, u, v, 6, 4)
@@ -40,9 +47,10 @@ export function stag({ line, disk, d }, x, y, time, visitor, speed = 0, white = 
   }
 }
 export function kingfisher({ d }, x, y, t, h, flying = false) {
-  const alarm = clamp((72 - abs(h.x - x)) / 55, 0, 1)
+  const distance = Math.hypot(h.x - x, (h.y ?? y) - y)
+  const alarm = clamp((72 - distance) / 55, 0, 1)
   const wing = Math.round(S(t * 24) * 5)
-  const a = x - alarm * 39,
+  const a = x + (h.x < x ? 1 : -1) * alarm * 39,
     b = y - alarm * (44 + S(t * 5) * 8)
   d('#142044', a - 5, b - 9, 10, 8)
   d('#53bdc7', a - 5, b - 11, 8, 4)
@@ -53,12 +61,60 @@ export function kingfisher({ d }, x, y, t, h, flying = false) {
   d('#244568', a + 5, b - 4, 5, 2)
   if (alarm || flying) for (let j = 0; j < 8; j++) d('#63dceb', a + j, b - 7 + (j * wing) / 6, 2, 3)
 }
+// A pair of finches forage on the canopy walk. Keep the escape direction
+// through a pass, then wait for the deck to clear before coming back.
+const flights = new WeakMap()
+function finches({ d, line }, { hero, world }, t) {
+  const home = -1945
+  const now = world.ticks / 120
+  const distance = Math.hypot(hero.x - home, hero.y - floorAt(home, 'Pine Crown'))
+  let flight = flights.get(world)
+  if (world.reduced) {
+    flights.delete(world)
+    flight = undefined
+  } else if (!flight && distance < 56 + Math.min(25, abs(hero.vx) * 0.14)) {
+    flight = { start: now, side: hero.x < home ? 1 : -1, back: Infinity }
+    flights.set(world, flight)
+  } else if (flight && now - flight.start > 1.6 && distance > 108 && !Number.isFinite(flight.back)) {
+    flight.back = now
+  }
+  if (flight && now - flight.back > 1.1) {
+    flights.delete(world)
+    flight = undefined
+  }
+  for (let i = 0; i < 2; i++) {
+    const perch = home + 22 * i
+    const side = flight?.side ?? (i ? -1 : 1)
+    const refuge = perch + side * (109 + 13 * i)
+    const returning = flight && now >= flight.back
+    const age = flight ? now - (returning ? flight.back : flight.start) - i * 0.12 : 0
+    const p = clamp(age / (returning ? 0.94 : 0.68), 0, 1)
+    const progress = returning ? 1 - p : p
+    const hop = S(Math.PI * progress)
+    const x = R(perch + (refuge - perch) * progress)
+    const y = floorAt(x, 'Pine Crown') - R((65 + 12 * i) * hop)
+    const dir = returning ? -side : side
+    const phase = t + i * 2
+    const peck = hop < 0.01 ? R(Math.max(0, S(phase * 3)) ** 5 * 3) : 0
+    d(ink, x - 2, y - 3, 1, 3)
+    d(ink, x + 2, y - 3, 1, 3)
+    d('#9e4b45', x - dir * 7 - 2, y - 6, 6, 2)
+    d('#bb5a4d', x - 5, y - 8, 10, 7)
+    d(peach, x - 4, y - 6, 8, 5)
+    d('#d64d44', x + dir * 3 - 3, y - 11 + peck, 6, 6)
+    d(ink, x + dir * 4, y - 10 + peck, 2, 2)
+    d(cream, x + dir * 7 - 1, y - 8 + peck, 3, 2)
+    if (hop > 0.01) line('#ffae6c', x, y - 6, x - dir * 6, y - 8 + 6 * S(phase * 31), 3)
+  }
+}
+
 export function wildlife(ctx, g, t, x, y, W, H) {
   const art = brush(ctx),
     { d, line, disk } = art
   const visible = (a) => a > x - 65 && a < x + W + 65
   const hero = g.hero
   wildlifeArt(art, g, t, x, y, W, H, stag, kingfisher)
+  if (x < -1760 && x + W > -2100 && y < -210 && y + H > -420) finches(art, g, t)
   if (visible(260)) {
     const u = t % 7.3
     if (u < 0.84) {
@@ -75,45 +131,13 @@ export function wildlife(ctx, g, t, x, y, W, H) {
     }
   }
   for (const s of nearbyShafts(x - 65, x + W + 65)) {
-    if (!visible(s.x)) continue
+    // The old submerged wharf shaft is lined all the way to the lake.
+    if (s.kind !== 'ladder' || s.bottom.style !== 'sunken-wharf' || !visible(s.x)) continue
     const n = s.bottom.y - s.top.y
     d('#101630', s.x - 11, s.top.y + 1, 22, n - 2)
     for (let j = 10; j < n; j += 58) {
       d('#d59367', s.x - 15, s.top.y + j, 3, 4)
       disk('#ffb55926', s.x - 14, s.top.y + j, 6)
-    }
-  }
-  for (const { name, route } of nearbyBranches(x, x + W)) {
-    const style = route[0].style
-    if (route[0].x > x + W || route.at(-1).x < x) continue
-    for (let a = route[0].x + 12; a < route.at(-1).x; a += 17) {
-      if (!visible(a)) continue
-      const b = floorAt(a, name)
-      if (b < y - 30 || b > y + H + 160) continue
-      if (style === 'sunken-wharf') {
-        const phase = S(t * 0.75 + a)
-        d('#6179a2', a + 3 * phase, b + 22 + S(a) * 6, 6 + 3 * phase)
-        if (a % 3 === 0) {
-          line(ink, a, b - 132, a, b - 88)
-          emit(ctx, a, b - 85, 53)
-          disk('#ffb35621', a, b - 85, 12)
-          d('#f19257', a - 3, b - 89, 7, 8)
-          d(cream, a - 2, b - 88, 5, 5)
-        }
-      }
-      if (style === 'star-rail') {
-        const pulse = S(a * 0.027 - t * 3)
-        d(pulse > 0.6 ? cream : '#a0748d', a, b + 6, 9, 2)
-      } else if (style === 'mirror-grotto' || style === 'sunken-wharf') {
-        d('#6db6be', a + 4 * S(t + a), b - 18 + S(a) * 4, 6 + 5 * S(t * 2 + a))
-      } else {
-        const u = a + S(t + a) * 6,
-          v = b - 55 + 21 * S(a + t * 0.74)
-        if (S(t * 2 + a) > 0.15) {
-          disk('#fff59720', u, v, 3)
-          d(style === 'crystal-deep' ? '#89fff2' : peach, u, v, 2, 2)
-        }
-      }
     }
   }
   for (let a = Math.floor(x / 20) * 20; a < x + W + 15; a += 20) {
@@ -129,15 +153,18 @@ export function wildlife(ctx, g, t, x, y, W, H) {
       if (a % 60 === 0) emit(ctx, a, y - height, 46, cool, bright)
     }
     const b = floorAt(a),
-      reach = clamp(1 - abs(hero.x - a) / 35, 0, 1)
+      reach = clamp(1 - Math.hypot(hero.x - a, hero.y - b) / 35, 0, 1)
     if (a > 3920 && a < 6150) {
       const k = (1 + S(t * 2.1 + a)) * (c.event === 'bloom' ? 2.4 : 1)
       if (a % 60 === 0) emit(ctx, a, b - 8, 48, cool, 0.38 + k * 0.21)
       disk('rgba(77,209,222,' + 0.07 * k + ')', a, b - 9, 9)
       d('#86d4dc', a, b - 8, 2, 8)
       d('#a7fff4', a - 2, b - 10, 6, 3)
-      const p = (((t * 0.48 + a * 0.77) % 1) + 1) % 1
-      d('#84cde1', a, b - 154 + 145 * p * p, 1, 4)
+      if (a % 80 === 0 && !g.world.reduced) {
+        const p = (t * 0.29 + a * 0.017) % 1
+        const top = crystalRoof(a, b) + spike(a)
+        if (p < 0.35) d('#84cde1', a, top + (b - top - 12) * (p / 0.35) ** 2, 1, 3)
+      }
     } else if (a > 6240) {
       if (g.restored && a > 8240)
         for (let j = 0; j < 4; j++) {
@@ -153,6 +180,7 @@ export function wildlife(ctx, g, t, x, y, W, H) {
         line('#a36361', a + j * 3, root, a + j * 3 + wind, v)
         d(j % 2 ? peach : '#f98c79', a + j * 3 + wind - 1, v - 1, 3 - c.night * 2, 2 + c.night)
       }
+      if (sheltered(a)) continue
       const leaf = b - 210 + Math.min(209, (((t * 22 + a * 31) % 261) + 261) % 261)
       d('#da8569', a + (leaf < b - 1 ? 9 * S(t + a) + c.wind * 7 : 0), leaf, 3, 1)
     }

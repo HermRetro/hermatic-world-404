@@ -1,3 +1,4 @@
+import { ageOf } from './play.js'
 import { sampleFooting, trimFooting } from '@hermretro/hermatic-engine/art'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { floorAt, span } from '../atlas.js'
@@ -91,6 +92,7 @@ export function settlements() {
         hour,
         ground: floorAt,
         done: (id) => g.errands.has(id),
+        age: (id) => ageOf(g, id),
       })
       ctx.restore()
     }

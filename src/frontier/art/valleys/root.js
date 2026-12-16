@@ -1,6 +1,5 @@
-import { ink, plum, rose, peach } from '../../../brush.js'
-import { pattern } from '../actors/pattern.js'
-import { bark, halo, footing } from './detail.js'
+import { ink } from '../../../brush.js'
+import { bark, halo } from './detail.js'
 
 const S = Math.sin,
   R = Math.round
@@ -101,60 +100,6 @@ function fungus(b, x, y, r, h, p) {
   if (p !== dormant) halo(b, x, y, r * 1.43, p[2])
 }
 
-const vial = pattern(-6, -17, [
-  '...KRRRRRK...',
-  '...KYYYYYK...',
-  '....KVBVK....',
-  '....KMKPK....',
-  '...KMTKPtK...',
-  '..KMTKKKPtK..',
-  '.KMTKKKKKPtK.',
-  '.KMTTTTMMTtK.',
-  '.KMTMwMTMTtK.',
-  '.KMTTMMMtttK.',
-  '.KMTMMTtMTtK.',
-  '.KTTTMMTTttK.',
-  '.KTTMMTttttK.',
-  '.KtTTTttttPK.',
-  '..KMMTttttK..',
-  '...KKKKKKK...',
-])
-
-function fieldLab(b, ground) {
-  const { d, line, disk } = b,
-    y = R(ground(258)) - 3
-  for (const x of [218, 254]) {
-    d(ink, x - 2, y - 42, 6, 42)
-    d(rose, x - 1, y - 42, 1, 42)
-  }
-  for (const v of [y - 42, y - 21]) {
-    d(ink, 214, v, 45, 6)
-    d(rose, 214, v, 45)
-    d('#61405b', 215, v + 1, 43, 2)
-  }
-  for (const x of [222, 236, 251]) vial(b, x, y - 41)
-  for (const x of [228, 244]) vial(b, x, y - 20)
-  // The folding lens at the opposite end of the bench inspects a living sample.
-  d(ink, 328, y - 20, 59, 6)
-  d(rose, 328, y - 20, 59)
-  for (const x of [333, 379]) {
-    d(ink, x - 2, y - 17, 6, ground(x) - y + 18)
-    d('#75536c', x - 1, y - 17, 2, ground(x) - y + 18)
-  }
-  line(ink, 339, y - 21, 345, y - 49, 4)
-  line(rose, 340, y - 21, 346, y - 49, 2)
-  line(ink, 345, y - 48, 361, y - 38, 5)
-  line(rose, 346, y - 47, 362, y - 37, 2)
-  disk(ink, 362, y - 38, 9)
-  disk(peach, 362, y - 38, 7)
-  disk('#264463', 362, y - 38, 6)
-  disk('#448d95', 361, y - 39, 5)
-  d('#baffee', 358, y - 42, 4, 2)
-  fungus(b, 362, y - 25, 5, 6, lilac)
-  vial(b, 382, y - 19)
-  footing(b, ground, 214, 258, y)
-}
-
 function cord({ d }, left, top, right, bottom, sag, c) {
   for (let i = 0; i <= right - left; i++) {
     const k = i / (right - left)
@@ -164,26 +109,6 @@ function cord({ d }, left, top, right, bottom, sag, c) {
   }
 }
 
-function dryingLine(b, left, top, right, bottom) {
-  const sag = 23
-  cord(b, left, top, right, bottom, sag, '#987481')
-  for (const [x, y] of [
-    [left, top],
-    [right, bottom],
-  ]) {
-    b.disk(ink, x, y, 3)
-    b.disk('#ba827b', x, y, 2)
-    b.d(ink, x, y)
-  }
-  for (let x = left + 24; x < right - 9; x += 33) {
-    const f = (x - left) / (right - left),
-      y = R(top + (bottom - top) * f + 4 * f * (1 - f) * sag)
-    b.d(ink, x - 1, y, 3, 10)
-    b.d(rose, x, y, 1, 9)
-    vial(b, x, y + 25)
-    halo(b, x, y + 18, 14, '#94ffd7')
-  }
-}
 function tendril({ d, rnd }, x, y, n) {
   for (let j = 0; j < n; j++) {
     const u = x + R(2 * S(j * 0.14 + x))
@@ -274,7 +199,7 @@ function roots(b) {
       [1295, 57, 18],
       [1330, 101, 10],
       [1380, 153, 5],
-      [1431, 157, 1],
+      [1431, 180, 1],
     ],
     [
       [1436, 0, 35],
@@ -297,8 +222,6 @@ function roots(b) {
     [1340, 110, 42],
   ])
     tendril(b, x, y, h)
-  dryingLine(b, 44, 91, 279, 72)
-  dryingLine(b, 312, 129, 458, 95)
 }
 
 function motherTree(b, y, restored) {
@@ -406,9 +329,7 @@ export function mycelium(b, { ground, restored }) {
   ]) {
     fungus(b, x, ground(x) - h, r, h + 5, x % 3 ? turquoise : lilac)
   }
-  fieldLab(b, ground)
   motherTree(b, ground(1120), restored)
-  dryingLine(b, 1151, 20, 1295, 59)
   for (const x of [
     6, 75, 218, 389, 441, 516, 614, 668, 766, 809, 940, 1014, 1056, 1174, 1234, 1349, 1403,
   ]) {

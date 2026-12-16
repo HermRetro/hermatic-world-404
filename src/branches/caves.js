@@ -1,5 +1,5 @@
 import { ink, peach, cream, rose } from '../brush.js'
-import { upright, beam } from './builders.js'
+import { upright, pool } from './builders.js'
 
 const S = Math.sin,
   R = Math.round
@@ -48,6 +48,28 @@ export function cavern(b) {
   }
 }
 
+// Fold the painted ceiling and pool into the cut rock at either end.
+// Keep the walking surface and the return steps clear of the rock face.
+export function caveEdges(b) {
+  const { d, left, right, bottom, top, floor, style } = b
+  const seam = style === 'root-hollow' ? '#533044' : style === 'crystal-deep' ? '#46426b' : '#29405b'
+  for (const side of [-1, 1]) {
+    const edge = side < 0 ? left : right
+    const y = floor(edge)
+    for (let v = top; v < bottom; v++) {
+      const z = Math.abs(v - y)
+      const ledge = R(2 * S(v * 0.15) + 2 * S(v * 0.38 + side))
+      const w = Math.max(4, Math.min(65, 8 + Math.floor(z / 13) * 3 + ledge))
+      const x = edge - side * w
+      d(ink, Math.min(x, edge), v, w + 1)
+      if (z < 130) {
+        d('#1d233c', x + side * 3, v, 4)
+        d(seam, x, v, side === 1 ? 3 : 2)
+      }
+    }
+  }
+}
+
 function cap({ d, disk }, x, y, h, w, color) {
   d('#5b3748', x - 3, y - h, 7, h)
   d('#cb9071', x - 2, y - h, 3, h)
@@ -59,8 +81,8 @@ function cap({ d, disk }, x, y, h, w, color) {
 }
 
 export function roots(b) {
-  const { d, disk, line, live, site, left, right, floor, rnd } = b
-  for (let x = left + 18; x < right - 15; x += 72 + R(28 * rnd())) {
+  const { d, disk, line, live, left, right, floor, rnd } = b
+  for (let x = left + 18; x < right - 15; x += 91 + R(74 * rnd())) {
     const roof = ceiling(b, x) + 1
     for (let i = 0; i < 3; i++) {
       const side = (i % 2 ? 1 : -1) * (x % 2 ? -1 : 1)
@@ -87,7 +109,7 @@ export function roots(b) {
     }
   }
   // The fine roots remain visible in the cut bank below the moss.
-  for (let x = left + 22; x < right - 26; x += 43) {
+  for (let x = left + 22; x < right - 26; x += 19 + R(87 * rnd())) {
     const y = floor(x) + 10
     const h = R(36 + rnd() * 34)
     line('#763c4c', x, y, x - 13, y + 35, 4)
@@ -95,20 +117,16 @@ export function roots(b) {
     line(rose, x - 9, y + 26, x + 12, y + 38)
     line('#9e5452', x - 10, y + 34, x - 21, y + h - 4)
   }
-  const x = site('path-spores'),
+  const x = left + 203,
     y = floor(x)
   cap(b, x, y, 46, 23, '#e44848')
-  live(x, y - 56, 39, ({ d, disk }, t, done) => {
-    if (done.has('path-spores')) {
-      disk('#994055', x, y - 46, 19, 10)
-      return
-    }
+  live(x, y - 56, 39, ({ d }, t) => {
     for (let j = 0; j < 7; j++) {
       const v = (j * 7 + t * 8) % 31
       d(peach, x + 14 * S(j * 5 + t), y - 54 - v, 2, 2)
     }
   })
-  const u = site('path-log'),
+  const u = left + 386,
     v = floor(u)
   for (let i = -36; i < 37; i++) {
     d('#301e35', u + i, v - 24, 1, floor(u + i) - v + 24)
@@ -118,8 +136,7 @@ export function roots(b) {
   disk('#cd7656', u + 30, v - 13, 8, 11)
   disk('#6d3446', u + 30, v - 13, 5, 8)
   disk('#e09962', u + 30, v - 13, 3, 5)
-  live(u, v - 27, 45, (art, t, done) => {
-    if (!done.has('path-log')) return
+  live(u, v - 27, 45, (art, t) => {
     for (const i of [-24, -8, 9, 21]) {
       const n = R(18 + 7 * S(i))
       art.disk('#ffb25b28', u + i, v - 24 - n, 14 + S(t + i) * 3)
@@ -128,87 +145,45 @@ export function roots(b) {
   })
 }
 
-function pool(b) {
-  const { d, floor, left, right, rnd, live } = b
-  for (let x = left; x <= right; x++) {
-    const y = floor(x)
-    d('#203e60', x, y - 22, 1, 95)
-    d('#326684', x, y - 22, 1, 8)
-    d('#6ea8b9', x, y - 22)
-    d('#182d50', x, y + 50 + 9 * S(x * 0.03), 1, 26)
-    if (rnd() < 0.28) d('#4a7794', x, y + 16 + rnd() * 43, 3 + rnd() * 13)
-  }
-  for (let x = left + 26; x < right - 19; x += 55) {
-    const y = floor(x)
-    for (let i = -7; i <= 7; i++) {
-      d(ink, x + i, floor(x + i), 1, 82)
-      d('#344267', x + i, y + 14, 1, 39 + R(3 * S(i)))
-      if (i < -5) d(teal, x + i, y + 15, 1, 34)
-    }
-    live(x, y + 30, 45, ({ d }, t) => {
-      for (let j = 0; j < 4; j++)
-        d(j % 2 ? teal : '#98e7de', x - 10 + 9 * S(t + j + x), y + 19 + j * 9, 9 + 6 * S(x - j + t))
-    })
-  }
-}
-
 export function mirrors(b) {
-  const { d, disk, left, site, live, floor } = b
-  pool(b)
-  // Successive phases of the moon appear above their rippled reflections.
-  for (const [offset, phase] of [
-    [91, 4],
-    [258, 10],
-    [374, 23],
-    [537, 42],
-    [700, -21],
-    [827, -8],
-  ]) {
-    const x = left + offset
-    const y = floor(x) - 39
-    for (let i = -40; i <= 40; i++) {
-      const h = R(48 + 46 * Math.sqrt(1 - (i / 40) ** 2))
-      d(ink, x + i, y - h, 1, h + 17)
-      d('#365276', x + i, y - h + 4, 1, h + 12)
-      d('#4f83a1', x + i, y - h + 4, 1, 4)
-      if (i % 14 === 0) d('#243354', x + i, y - h + 3, 2, h + 14)
-    }
-    disk('#96d5da', x, y - 46, 21)
-    if (phase !== 42) disk('#365276', x + phase, y - 50, 20)
-    for (let j = 0; j < 8; j++) {
-      const u = x + Math.sign(S(j * 7)) * R(24 + 7 * S(j * 5))
-      d('#93bcc7', u, y - 67 + j * 7, 2)
-    }
-    live(x, y + 28, 38, ({ d }, t) => {
-      for (let j = 0; j < 6; j++)
-        d('#7eb8ce', x - 15 + 6 * S(j + t * 1.5 + x), y + 20 + j * 3, 29 - j * 3)
-    })
-    for (const i of [-39, 39]) upright(b, x + i, y - 57, 5, teal, '#283959')
-  }
-  const x = site('path-mirror'),
+  const { d, disk, site, live, floor } = b
+  const water = pool(b)
+  const x = site.x,
     y = floor(x) - 49
+  // A split in the roof admits one shaft of light. Turning the glass sends
+  // the reflection across the pool below the walkway.
+  const roof = ceiling(b, x - 36)
+  disk(ink, x - 36, roof, 17, 6)
+  disk(aqua, x - 36, roof, 13, 3)
+  disk(mint, x - 35, roof, 8, 2)
+  for (let j = 0; j < y - roof; j++) {
+    const u = x - 36 + (36 * j) / (y - roof)
+    d('#88ebe926', u - 10, roof + j, 21)
+    d('#c5fff54d', u - 4, roof + j, 5)
+  }
   upright(b, x, y, 5, peach, teal)
   disk(ink, x, y, 22, 29)
   disk(peach, x, y, 20, 27)
   disk('#355877', x, y, 17, 24)
-  live(x, y, 30, ({ line, disk }, t, done) => {
-    const side = done.has('path-mirror') ? 1 : -1
-    disk(side === 1 ? aqua : teal, x, y, 15, 22)
+  live(x + 28, y + 49, 88, ({ d, line, disk }, t, elapsed) => {
+    const turn = Math.min(1, elapsed / 0.72)
+    const side = 2 * turn - 1
+    disk(turn > 0.5 ? aqua : teal, x, y, 15, 22)
     for (let j = -1; j <= 1; j++)
       line(mint, x - 9, y + side * 11 + j * 4, x + 9, y - side * 11 + j * 4, 2)
-  })
-  const u = site('path-moon'),
-    v = floor(u) - 32
-  upright(b, u, v, 7, aqua, teal)
-  disk(ink, u, v, 26, 9)
-  disk(teal, u, v - 1, 24, 7)
-  beam(b, u - 25, v - 6, 51, aqua)
-  live(u, v - 18, 34, ({ disk, d }, t, done) => {
-    if (done.has('path-mirror')) d(mint, u - 19, v - 7, 38, 2)
-    if (done.has('path-moon')) {
-      disk('#95fef62b', u, v - 20, 22 + S(t) * 2)
-      disk(mint, u, v - 19, 13)
-      disk(cream, u - 3, v - 21, 8)
+    if (!turn) return
+    const hit = x + R(59 * turn)
+    for (let v = y; v <= water; v++) {
+      const u = x + ((hit - x) * (v - y)) / (water - y)
+      const deck = floor(R(u))
+      if (v >= deck && v < deck + 15) continue
+      d('#88ebe936', u - 7, v, 15)
+      d('#adf8f49c', u - 2, v, 4)
+    }
+    disk('#95fef62b', hit, water + 6, 32, 13)
+    for (let j = 0; j < 8; j++) {
+      const r = R(3 + 12 * S(((j + 1) * Math.PI) / 9))
+      d(j % 3 ? mint : aqua, hit - r + 4 * S(t * 2 + j), water + j * 2, 2 * r)
     }
   })
 }
@@ -233,17 +208,18 @@ function prism({ d }, x, y, h, w, side, color) {
 }
 
 export function crystals(b) {
-  const { left, right, floor, d, site, live, rnd } = b
-  for (let x = left + 45; x < right - 32; x += 63 + R(53 * rnd())) {
+  const { left, right, floor, live, rnd } = b
+  for (let x = left + 45; x < right - 32; x += 65 + R(122 * rnd())) {
     const y = floor(x)
-    for (const side of [-1, 0, 1]) {
+    const cluster = rnd()
+    for (const side of cluster < 0.35 ? [-1] : cluster < 0.7 ? [0, 1] : [-1, 0, 1]) {
       const u = x + side * 12
       prism(
         b,
         u,
         floor(u) + 11,
-        side ? 53 + R(31 * rnd()) : 89 + R(34 * rnd()),
-        12,
+        side ? 37 + R(41 * rnd()) : 59 + R(63 * rnd()),
+        7 + R(rnd() * 7),
         side,
         side ? '#635896' : '#4768a0',
       )
@@ -252,6 +228,7 @@ export function crystals(b) {
       const a = x + R(rnd() * 45) - 23
       prism(b, a, floor(a) + 4, 10 + R(rnd() * 21), 4, (j % 3) - 1, j % 2 ? lilac : aqua)
     }
+    if (rnd() < 0.45) continue
     const h = R(14 + 42 * rnd())
     prism(b, x, ceiling(b, x) - 9, -h, 9, 1, lilac)
     const tip = ceiling(b, x) - 10 + h
@@ -263,44 +240,7 @@ export function crystals(b) {
         d(mint, u, tip - r, 1, r * 2 + 1)
       }
     })
-    prism(b, x - 17, y + 11, -28, 6, -1, teal)
-    prism(b, x - 5, y + 8, -53, 8, 0, lilac)
-    prism(b, x + 7, y + 9, -37, 7, 1, aqua)
+    prism(b, x - 5, y + 8, -R(23 + 33 * rnd()), 8, 0, lilac)
+    if (cluster > 0.4) prism(b, x + 7, y + 9, -37, 7, 1, aqua)
   }
-  const x = site('path-fork'),
-    y = floor(x) - 24
-  upright(b, x, y, 4, mint, teal)
-  beam(b, x - 15, y - 3, 31, aqua)
-  for (const s of [-1, 1]) {
-    d(ink, x + s * 11 - 4, y - 36, 9, 34)
-    d(aqua, x + s * 11 - 3, y - 35, 6, 32)
-    d(mint, x + s * 11 - 2, y - 34, 2, 31)
-  }
-  live(x, y - 28, 32, ({ disk, d }, t, done) => {
-    if (!done.has('path-fork')) return
-    for (const side of [-1, 1]) {
-      disk(cream, x + side * 11, y - 35, 4)
-      d(mint, x + side * (17 + 4 * S(7 * t)), y - 33, 1, 18)
-    }
-  })
-  const u = site('path-organ'),
-    v = floor(u)
-  upright(b, u, v - 27, 35, lilac, '#4d385b')
-  for (let j = -3; j <= 3; j++) {
-    const a = u + j * 10
-    prism(b, a, v - 23, 61 - Math.abs(j) * 11, 4, 0, j % 2 ? aqua : lilac)
-    d(cream, a - 4, v - 19, 8, 12)
-    if (j % 3) d(ink, a - 6, v - 19, 4, 8)
-  }
-  live(u, v - 45, 53, ({ d, disk }, t, done) => {
-    if (!done.has('path-organ')) return
-    for (let j = -3; j <= 3; j++) {
-      const a = u + j * 10
-      const h = 56 - Math.abs(j) * 11
-      if (S(t * 3 + j) > 0) {
-        d(mint, a - 1, v - 23 - h, 3, h)
-        disk(cream, a, v - 24 - h, 3)
-      }
-    }
-  })
 }

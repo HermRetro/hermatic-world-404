@@ -25,37 +25,49 @@ function masonry(start, end, step = end - start) {
 }
 
 test('Every aqueduct and summit pier meets both sides of its slope across the full footprint', () => {
-  for (const [first, last, radius] of [
-    [2420, 3850, 15],
-    [8580, 9680, 9],
-  ]) {
-    const stone = masonry(first - 20, last + 20)
-    for (let x = first; x <= last; x += 110) {
-      for (let u = x - radius; u <= x + radius; u++) {
-        const ground = floorAt(u)
-        for (let y = ground - 24; y < ground; y++) {
-          assert.ok(stone.get(u)?.has(y), 'Gap under pier ' + x + ' at ' + u + ', ' + y)
-        }
+  const stone = masonry(2700, 9060)
+  for (const x of [2740, 2855, 2978, 3544, 3630, 9020]) {
+    const radius = x === 9020 ? 9 : 15
+    for (let u = x - radius; u <= x + radius; u++) {
+      const ground = floorAt(u)
+      for (let y = ground - 24; y < ground; y++) {
+        assert.ok(stone.get(u)?.has(y), 'Gap under pier ' + x + ' at ' + u + ', ' + y)
       }
     }
   }
 })
 
-test('Each intact arch has continuous stone from cap to cap, including the final cave span', () => {
+test('The race intake lands on its pier and the surviving arches carry a level channel', () => {
   const stone = masonry(2390, 3880)
-  for (let start = 2420; start < 3850; start += 110) {
-    if (start % 330 === 0) {
-      assert.equal(stone.has(start + 55), false, 'Preserve the collapsed span')
-      continue
-    }
-    for (let x = start; x < start + 110; x++) {
+  assert.ok(stone.get(3630).has(floorAt(3647) - 60))
+  for (const [start, end] of [
+    [2740, 2978],
+    [3544, 3630],
+  ]) {
+    const crown = Math.min(...stone.get(start).keys())
+    for (let x = start; x < end; x++) {
       const column = stone.get(x)
       const next = stone.get(x + 1)
+      assert.equal(Math.min(...column.keys()), crown)
       assert.ok(
         column && next && [...column.keys()].some((y) => next.has(y)),
         'Disconnected arch at ' + x,
       )
     }
+  }
+})
+
+test('The collapsed spans leave the bells, gates, ladders and summit clear', () => {
+  const stone = masonry(1780, 9690)
+  for (const [start, end] of [
+    [1830, 2050],
+    [2520, 2650],
+    [3010, 3040],
+    [3170, 3523],
+    [3810, 3980],
+    [9100, 9680],
+  ]) {
+    for (let x = start; x <= end; x++) assert.ok(!stone.has(x), 'Masonry behind landmark at ' + x)
   }
 })
 
@@ -65,5 +77,6 @@ test('Chunk boundaries preserve the same silhouettes and stone courses as a sing
     [19 * span, 22 * span],
   ]) {
     assert.deepEqual(masonry(start, end, span), masonry(start, end))
+    assert.deepEqual(masonry(start, end, 53), masonry(start, end))
   }
 })

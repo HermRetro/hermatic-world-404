@@ -16,10 +16,15 @@ export function lighting(ctx, avatar, redraw) {
   const reflect = water(),
     shadow = shadows(),
     events = particles()
+  let overlay
   return {
+    get overlay() {
+      return overlay
+    },
     clear(layout) {
       batch.reset(layout.W, layout.H)
-      draw(batch, null, null, layout.map).restore()
+      overlay = draw(batch, null, null, layout.map)
+      overlay.restore()
     },
     begin() {
       beginLights(ctx, lights)
@@ -54,6 +59,7 @@ export function lighting(ctx, avatar, redraw) {
         if (hero) events(batch, scene)
       }
       const near = draw(batch, source, clip, layout.map)
+      overlay = near
       foreground(near, scene)
       near.restore()
     },

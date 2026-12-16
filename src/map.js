@@ -63,12 +63,14 @@ export function chart(g) {
       if (!p.trail) dot('#667199', x, y, 5, 2)
       continue
     }
-    if (p.ladder) dot('#837492', x, Y(p.y - p.ladder), 2, p.ladder * 0.102)
+    if (p.ascent) dot('#837492', x, Y(p.y - p.ascent), 2, p.ascent * 0.102)
     dot(regions[p.region].accent, X(p.left), y, X(p.right) - X(p.left) + 1, 3)
     if (visibleCoin(g, p)) dot('#ffcf57', X(coinX(p)), Y(coinY(p)) - 4, 3, 3)
     if (p.cart >= 0 && !g.carts.has(p.cart)) dot(cartridges[p.cart].color, x - 2, y - 8, 6, 6)
     if (p.door != null) dot('#3de0ed', x - 2, y - 7, 5, 6)
     if (p.camp) {
+      const x = X(p.fire.x),
+        y = Y(p.fire.y)
       dot(g.fires.has(p.id) ? '#fa9964' : '#5c6382', x - 2, y - 6, 5, 6)
       if (p.id === g.checkpoint.id) dot('#ffefaf', x - 1, y - 4, 3, 3)
     }
@@ -136,8 +138,6 @@ export function chart(g) {
       : g.trail === hollow
         ? (chamber(g.hero)?.name ?? hollow)
         : g.trail || regions[g.region].name) +
-    ' · ' +
-    percent(g) +
-    '%' +
-    (g.errands.size ? ' · ' + g.errands.size + '/' + sites.length + ' errands' : '')
+    (g.logbook ? '' : ' · ' + percent(g) + '%') +
+    (g.errands.size ? ' · ' + g.errands.size + '/' + sites.length + ' works' : '')
 }

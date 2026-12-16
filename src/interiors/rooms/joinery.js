@@ -71,6 +71,7 @@ export function windowPane(b, x, y, night, sun = true) {
       d(night ? '#91b8d4' : '#ffb77c', x + 7 + rnd() * 9, y - 17 + rnd() * 13, 2 + rnd() * 4)
   for (let i of sun ? [-18, -12, -6, 20] : [-17, -9, 3, 10, 17])
     pine(x + i, y - 4, 15 + rnd() * (sun ? 19 : 38), plum)
+  b.view?.(x - 23, y - 61, 47, 57)
   d(ink, x - 1, y - 62, 3, 60)
   d(ink, x - 24, y - 34, 49, 3)
   d(rose, x - 24, y - 31, 49)

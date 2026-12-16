@@ -1,6 +1,6 @@
 import { perchFor } from './perches.js'
 import { design } from '../design.js'
-import { regions, regionAt, floorAt, left, right } from '../atlas.js'
+import { regions, regionAt, floorAt, left, right, camps } from '../atlas.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { span } from '@hermretro/hermatic-engine/core/geometry'
 import { climate, dayLength, sunsetHour } from './climate.js'
@@ -19,14 +19,14 @@ const homes = [
   ...regions.flatMap((r) => r.kingfishers.map((x) => ['bird', x])),
   ...design.props.filter((p) => Object.hasOwn(habitatSizes, p.kind)).map((p) => [p.kind, p.x]),
   ['fox', -1910],
-  ['fox', -955],
+  ['fox', -596],
   ['fox', 6630],
   ['fox', 2840],
   ['rabbit', -2200],
   ['rabbit', -1280],
   ['rabbit', -325],
-  ['rabbit', 750],
-  ['rabbit', 2730],
+  ['rabbit', 677],
+  ['rabbit', 2792],
   ['rabbit', 7170],
   ['owl', -1430],
   ['owl', -720],
@@ -58,7 +58,19 @@ const homes = [
 function population() {
   const groups = regions.map(() => [])
   for (const [kind, home] of homes) {
+    // Ground animals turn at a clearing instead of fleeing into a fire.
+    let west = left + 64,
+      east = right - 64
+    if (['fox', 'stag', 'white-stag', 'rabbit', 'frog'].includes(kind)) {
+      const gap = kind.endsWith('stag') ? 48 : 31
+      for (const { fire } of camps) {
+        if (fire.x < home) west = Math.max(west, Math.min(home, fire.x + gap))
+        else east = Math.min(east, Math.max(home, fire.x - gap))
+      }
+    }
     groups[regionAt(home)].push({
+      west,
+      east,
       kind,
       home,
       perch: perchFor(kind, home),
@@ -182,7 +194,7 @@ function routine(a, c, visitor, t, dt, reduced = false) {
     pace = deer ? 15 : 18
   }
   const range = deer ? 205 : 125
-  target = clamp(target, Math.max(left + 64, home - range), Math.min(right - 64, home + range))
+  target = clamp(target, Math.max(a.west, home - range), Math.min(a.east, home + range))
   const dx = clamp(target - a.x, -pace * dt, pace * dt)
   if (!a.alarm && Math.abs(dx) > 0.015) a.dir = Math.sign(dx)
   a.x += dx

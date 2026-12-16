@@ -98,6 +98,12 @@ test('Hooves and the bases of placed scenery follow individual ground heights', 
     const deer = pixels()
     stag(deer.art, -14, 0, 0, 0, 0, false, ground)
     for (const x of [-13, 4, -4, 13]) assert.ok(deer.has(x, ground(x) - 1))
+    const pine = pixels()
+    drawProp(pine.art, 'pine', 0, 0, 117, 0, ground)
+    for (let dx = -1; dx <= 1; dx++) assert.ok(pine.has(dx, ground(dx) - 1))
+    const grazing = pixels()
+    stag(grazing.art, -14, 0, Math.PI / (2 * 0.89), 400, 0, false, ground)
+    assert.ok(grazing.has(-34, ground(-34) - 5), 'nose tracks the grass on both slopes')
     for (const kind of ['flowers', 'boulder', 'lantern', 'mushroom']) {
       const { art, has } = pixels()
       drawProp(art, kind, 0, 0, 20, 0, ground)
@@ -114,4 +120,46 @@ test('Hooves and the bases of placed scenery follow individual ground heights', 
       }
     }
   }
+})
+
+test('Canopy finches react to nearby footsteps, settle, then return after the walk clears', async () => {
+  const { wildlife } = await import('../src/wildlife.js')
+  const g = newGame()
+  g.world.animals = []
+  const home = -1945
+  const deck = floorAt(home, 'Pine Crown')
+  function frame(tick) {
+    g.world.ticks = tick
+    const birds = []
+    const ctx = {
+      fillRect(x, y) {
+        if (this.fillStyle === '#bb5a4d') birds.push([x + 5, y + 8])
+      },
+    }
+    wildlife(ctx, g, tick / 120, home - 190, deck - 125, 380, 210)
+    return birds
+  }
+  Object.assign(g.hero, { x: home - 25, y: floorAt(home), vx: 120 })
+  const resting = frame(0)
+  assert.deepEqual(resting[0], [home, deck], 'footsteps below the bridge do not startle birds')
+  g.hero.y = deck
+  assert.deepEqual(frame(4), resting)
+  const flying = frame(44)
+  assert.equal(flying.length, 2)
+  assert.ok(flying.every(([x, y]) => x > home && y < deck - 35))
+  const landed = frame(180)
+  for (const [x, y] of landed) {
+    assert.ok(x > home + 90)
+    assert.equal(y, floorAt(x, 'Pine Crown'))
+  }
+  assert.deepEqual(frame(300), landed, 'birds keep their distance while the player lingers')
+  g.hero.x = home + 250
+  assert.deepEqual(frame(304), landed)
+  assert.deepEqual(frame(450), resting)
+  g.hero.x = home + 25
+  frame(454)
+  assert.ok(frame(494)[0][0] < home, 'approaching from the other side reverses the flight')
+  g.world.reduced = true
+  assert.deepEqual(frame(498), resting)
+  assert.deepEqual(frame(560), resting)
 })

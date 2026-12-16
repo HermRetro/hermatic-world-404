@@ -1,4 +1,4 @@
-import { ink, plum, rose, red, peach, cream } from '../../../brush.js'
+import { ink, rose, red, peach, cream } from '../../../brush.js'
 import { anchor } from '../../travel.js'
 import { pattern } from '../actors/pattern.js'
 import { bark, casement, roof, foliage, footing, halo } from './detail.js'
@@ -61,38 +61,6 @@ const bucket = pattern(-8, -17, [
   '...KBBBBBBBK....',
   '....KKKKKKK.....',
 ])
-
-const pines = [129, 463, 895, 1312]
-
-function tap(b, x, y) {
-  bark(
-    b,
-    [
-      [x - 1, y - 68, 4],
-      [x, y - 38, 9],
-      [x + 1, y + 20, 10],
-      [x - 2, y + 35, 16],
-    ],
-    [ink, '#49293b', '#773948', '#b05948'],
-  )
-  b.line(ink, x - 4, y - 50, x - 19, y - 63, 4)
-  b.line(rose, x - 4, y - 50, x - 19, y - 63)
-  b.line(ink, x + 4, y - 44, x + 16, y - 52, 4)
-  b.line(rose, x + 4, y - 44, x + 16, y - 52)
-
-  const { d, line } = b
-  for (let j = 0; j < 3; j++) {
-    line('#9b4d41', x - 6, y - 36 + j * 3, x, y - 32 + j * 3, 2)
-    line('#9b4d41', x, y - 32 + j * 3, x + 7, y - 36 + j * 3, 2)
-    d(peach, x + j - 1, y - 31 + j * 3, 2, 2)
-  }
-  d(ink, x - 3, y - 26, 7, 3)
-  d(rose, x - 2, y - 26, 5)
-  d('#fc953d', x, y - 24, 2, 5)
-  d(ink, x - 9, y - 13, 17, 4)
-  d(rose, x - 9, y - 13, 17)
-  bucket(b, x, y)
-}
 
 function maple(b, x, y, h, side, wood, leaves) {
   const { disk, d, hanging } = b
@@ -174,82 +142,33 @@ function oak(b, ground, wood, leaves) {
   maple(b, 551, ground(551), 201, 1, wood, leaves)
 }
 
+const bend = (j) => R(722 + 26 * S(j / 16))
 function brook(b, ground, night) {
   const { d, disk, rnd, rock } = b
   const water = night
     ? ['#25233f', '#34365b', '#4b4561', '#70495e']
-    : ['#30213d', '#49334e', '#6b4157', '#a75e57']
-  for (let x = 542; x < 894; x++) {
-    const y = 198 + R(S(x * 0.046) * 4 + rnd() * 3)
-    d(water[0], x, y, 1, 72)
-    d(water[1], x, y + 5, 1, rnd() * 38)
-    d(water[2], x, y + 6, 1, rnd() * 12)
-    if (x % 5 === 0) d(water[3], x, y + 8, 4 + rnd() * 9)
+    : ['#24203e', '#344262', '#5b5b76', '#a56369']
+  // The shaded channel opens toward the low bank beneath the swing.
+  for (let j = 0; j < 79; j++) {
+    const width = R(6 + 1.68 * j + 3 * S(j / 3))
+    const center = bend(j)
+    const y = 188 + j
+    d(water[0], center - width, y, width * 2)
+    for (let i = 0; i < 2 + j / 10; i++) {
+      const x = center + (rnd() * 2 - 1) * Math.max(0, width - 13)
+      d(water[(i % 3) + 1], x, y, 2 + rnd() * 12)
+    }
+    for (const sign of [-1, 1]) {
+      const x = center + width * sign
+      d('#231e36', x - 6, y, 12)
+      if (j % 4 === 0) disk('#5a3446', x, y, 6, 2)
+    }
   }
-  for (let i = 0; i < 190; i++) d(water[i % 4], 556 + rnd() * 318, 208 + rnd() * 51, 3 + rnd() * 22)
   for (const x of [575, 594, 606, 628, 658, 711, 755, 778, 801, 810, 823, 842]) {
     const y = ground(x) - rnd() * 8
     disk(ink, x, y + 5, 22, 7)
     rock(x, y + 3, rnd() * 11 + 7, rnd() * 8 + 6, [ink, '#302440', '#644252', '#a64d46'])
   }
-}
-
-function woodpile(b, ground, x, count) {
-  const { d, disk } = b
-  const y = R(ground(x + 9 * (count - 1))) - 1
-  footing(b, ground, x - 5, x + 9 * (count - 1) + 5, y)
-  for (let row = 0; row < count - 2; row++) {
-    for (let j = 0; j < count - row; j++) {
-      const u = x + 9 * j + row * 4,
-        v = y - 4 - row * 8
-      disk(ink, u, v, 5)
-      disk('#a95045', u, v, 4)
-      disk('#dd8352', u - 1, v - 1, 3)
-      disk('#8b4644', u, v, 2)
-      d(peach, u, v)
-    }
-  }
-}
-
-// A resin boiling pan on the forester's trestle. The spare pails dry on pegs.
-function still(b, ground) {
-  const { d, disk, line } = b
-  const y = R(ground(254)) - 4
-  for (const u of [219, 254]) {
-    d(ink, u - 2, y - 57, 6, 57)
-    d(rose, u - 1, y - 57, 2, 54)
-  }
-  d(ink, 214, y - 57, 45, 6)
-  d(rose, 215, y - 57, 43)
-  for (const u of [229, 246]) {
-    d(rose, u - 1, y - 54, 1, 9)
-    bucket(b, u, y - 30)
-  }
-  d(ink, 217, y - 17, 41, 6)
-  d(rose, 217, y - 17, 41)
-  bucket(b, 229, y)
-  bucket(b, 244, y)
-  footing(b, ground, 217, 258, y)
-  const c = R(ground(364)) - 4
-  for (const u of [329, 364]) {
-    d(ink, u - 2, c - 50, 6, 54)
-    d(rose, u - 1, c - 49, 2, 51)
-  }
-  d(ink, 321, c - 51, 51, 5)
-  d(peach, 322, c - 51, 48)
-  line(ink, 347, c - 50, 334, c - 30, 2)
-  line(ink, 347, c - 50, 359, c - 30, 2)
-  line(rose, 347, c - 48, 335, c - 30)
-  line(rose, 347, c - 48, 359, c - 30)
-  disk(ink, 347, c - 24, 14, 12)
-  disk(plum, 346, c - 24, 11, 10)
-  disk('#d1603f', 347, c - 30, 14, 3)
-  d(peach, 337, c - 31, 17)
-  d(ink, 331, c - 28, 32, 3)
-  for (let i = 0; i < 6; i++) disk('#af4240', 337 + i * 4, c - 7, 3, 4 + (i % 3))
-  d(ink, 331, c - 7, 32, 7)
-  d(rose, 333, c - 6, 28)
-  footing(b, ground, 327, 367, c)
 }
 
 const kettle = pattern(-10, -17, [
@@ -361,7 +280,7 @@ export function woodland(b, { ground, night, restored, season }) {
     [170, 96],
     [293, 195],
     [463, 143],
-    [800, 136],
+    [833, 136],
     [895, 161],
     [1044, 192],
     [1193, 132],
@@ -388,10 +307,6 @@ export function woodland(b, { ground, night, restored, season }) {
     1427,
   ])
     foliage(b, x, ground(x) + 1, 14 + R(b.rnd() * 16), shrubs)
-  for (const x of pines) tap(b, x, R(ground(x)) - 31)
-  still(b, ground)
-  woodpile(b, ground, 389, 6)
-  woodpile(b, ground, 986, 5)
   const y = ground(1120)
   cabin(b, y, restored, snow)
   porch(b, y, restored)
@@ -415,21 +330,10 @@ export function hearth({ ctx, d, disk }, { t, ox, W, restored, ground, season })
     }
     ctx.globalAlpha = alpha
   }
-  if (ox < 367 && ox + W > 330) {
-    for (let i = 0; i < 6; i++) {
-      const age = (i / 6 + t * 0.48) % 1
-      d('#efd09480', 344 - ox + S(i + age * 6) * 5, ground(364) - 36 - age * 23, 2, 3)
-      d(i % 2 ? peach : '#fc603a', 336 - ox + i * 4, ground(364) - 15 - 2 * S(i + t * 9), 2, 4)
-    }
-  }
-  for (const u of pines) {
-    if (u < ox || u > ox + W) continue
-    const p = (u * 0.09 + t * 0.71) % 1
-    if (p < 0.63) d(peach, u - ox, ground(u) - 50 + 18 * p * p, 1, 2)
-  }
   for (let i = 0; i < 19; i++) {
-    const x = 590 + i * 13 - ox
-    if (x >= 0 && x < W) d('#cf827354', x + 6 * S(i + t), 216 + ((i * 11) % 36), 4 + 4 * S(t + i * 3))
+    const j = 25 + ((i * 11) % 48)
+    const x = bend(j) + j * S(i * 7) - ox
+    if (x >= -14 && x < W + 6) d('#daac9d87', x + 6 * S(i + t), 188 + j, 4 + 4 * S(t + i * 3))
   }
   for (let j = 0; j < 60; j++) {
     const u = ((j * 113) % 1440) - ox

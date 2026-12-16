@@ -18,3 +18,5 @@ export const pack = (id) => modules[id]
 export function prepare(game, width) {
   return undefined
 }
+
+export const requestJournal = () => Promise.resolve()

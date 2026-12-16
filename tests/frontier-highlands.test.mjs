@@ -52,7 +52,7 @@ for (const id of ['rail', 'frost', 'cloud', 'glass']) {
     const wide = { ...frame, layer: 'live', t: 1.25 }
     const whole = study(wide, 0, width)
     assert.ok(whole.length)
-    for (const ox of [0, 300, 882, 1099]) {
+    for (const ox of [0, 300, 540, 843, 882, 1099]) {
       const W = 304
       const camera = { ...wide, W, ox }
       assert.deepEqual(study(camera, ox, ox + W), study(wide, ox, ox + W))
@@ -61,3 +61,33 @@ for (const id of ['rail', 'frost', 'cloud', 'glass']) {
     assert.ok(west.length < whole.length)
   })
 }
+
+test('Cloudreach water falls from the rock face into a level pool between the banks', () => {
+  const { id, ground } = byId.get('cloud')
+  const frame = { id, ground, W: width, H: 370, ox: 0, t: 0, restored: false, layer: 'land' }
+  const land = study(frame, 0, width)
+  const pool = land.filter(([color]) => color === '#28516c')
+  const falls = land.filter(([color]) => color === '#61afbf')
+  assert.ok(pool.length && falls.length)
+  const [, left, level] = pool[0]
+  const right = pool.at(-1)[1]
+  assert.ok(Math.round(ground(left - 1)) <= level && Math.round(ground(right + 1)) <= level)
+  for (const [, x, y, , h] of pool) {
+    assert.equal(y, level)
+    assert.equal(y + h - 1, Math.round(ground(x)))
+  }
+  for (const [, x, y, , h] of falls) {
+    assert.ok(x > left && x < right)
+    assert.equal(y + h, level)
+    assert.ok(land.some(([, u, top, w, depth]) => u <= x && x < u + w && top < y && top + depth >= y))
+  }
+})
+
+test('The viaduct carries the rail bed across the entire gap', () => {
+  const { id, ground } = byId.get('rail')
+  const spans = study({ id, ground, W: width, H: 370, ox: 0, layer: 'land' }, 400, 1031)
+  for (let x = 400; x <= 1030; x++) {
+    const y = ground(x)
+    assert.ok(spans.some(([, left, top, w, h]) => left <= x && x < left + w && top <= y && y < top + h))
+  }
+})

@@ -1,12 +1,12 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, plum, red, rose, peach, cream } from '../../../brush.js'
 import { pattern } from '../actors/pattern.js'
-import { roof, casement, foliage, footing } from './detail.js'
+import { casement, foliage, footing } from './detail.js'
 
 const S = Math.sin,
   R = Math.round
 
-// Tiny farmsteads on the shoulders of the downs, with poplars along the tracks.
+// Narrow stands of poplar follow the folds in the downs.
 export function downs({ d, disk, rnd }, { W, H, night }) {
   const hills = night ? ['#343c60', '#292f54', '#202644'] : ['#995a70', '#754860', '#503755']
   for (const [i, c] of hills.entries()) {
@@ -15,42 +15,15 @@ export function downs({ d, disk, rnd }, { W, H, night }) {
       const y = ridge(x)
       d(c, x, y, 1, H - y)
       if (rnd() < 0.38) d(c, x, y - rnd() * 4, 2, 5)
-      if (x % 109 < 31 && x % 8 === 0) {
+      if (S(x / 38 + i) + S(x / 13) > 0.9 && x % 7 === 0) {
         const h = R(5 + rnd() * (9 + i * 4))
         disk(c, x, y - h / 2, 2 + i, h * 0.7)
       }
       if (i === 1 && x % 28 === 0) d(hills[0], x, y + 3 + rnd() * 15, rnd() * 13)
     }
-    if (i === 0) continue
-    for (const x of i === 1
-      ? [44, 61, 86, 383, 409, 624, 657, 1053, 1259]
-      : [156, 178, 203, 510, 755, 773, 953, 1326]) {
-      const y = ridge(x) - 10
-      d(c, x, y, 19, 18)
-      d(c, x + 13, y - 9, 3, 10)
-      for (let j = 0; j < 7; j++) d(c, x + 5 - j, y - 7 + j, 10 + 2 * j)
-      for (const u of [3, 8, 14]) d(night && u === 3 ? peach : hills[i - 1], x + u, y + 1, 2, 3)
-    }
   }
 }
 
-const basket = pattern(-10, -15, [
-  '......tt...t.........',
-  '...Gt.tY..YGt.G......',
-  '..YGG.GYG.YGoGYG.G...',
-  '.GYGoGGGoGoGooGoGYG..',
-  'KYYYYYYYYYYYYYYRRRRK.',
-  'KRGLLLLLLLGLLLLBRBLK.',
-  'KRRRRRRRRRRRRRRBBBBK.',
-  '.KGLBLLLLLLGLBLBRLK..',
-  '.KRRRRRRRRRRRRRBBBK..',
-  '.KGLBLLLLLLGLBLBRLK..',
-  '..KRRRRRRRRRRRBBBK...',
-  '..KLBLLLLLLGLBLRLK...',
-  '..KRRRRRRRRRRRBBBK...',
-  '..KLLLBBBBBRBBBBBK...',
-  '...KKKKKKKKKKKKKK....',
-])
 const sack = pattern(-7, -19, [
   '....KCCKYK....',
   '.....KYYK.....',
@@ -73,7 +46,7 @@ const sack = pattern(-7, -19, [
   '..KKKKKKKKKK..',
 ])
 
-function pears(b, x, y, side, leaves) {
+function pears(b, x, y, side, leaves, season) {
   const { d, line, rnd, disk } = b
   for (const [i, w] of [10, 6, 2].entries()) {
     const c = [ink, '#61334a', rose][i]
@@ -94,96 +67,21 @@ function pears(b, x, y, side, leaves) {
     for (let j = 0; j < 4; j++) {
       const a = u + (rnd() - 0.5) * r * 1.7,
         h = y - v + rnd() * r * 0.48
+      if (season === 'winter') {
+        d('#abbbd6', a - 2, h - 4, 5)
+        continue
+      }
+      if (season === 'spring') {
+        disk('#f5988d', a, h - 2, 2)
+        d(cream, a, h - 2)
+        continue
+      }
       d('#612e47', a, h - 3, 1, 6)
       disk('#bc5744', a, h + 3, 2, 2)
       d('#ed9543', a - 1, h, 3, 4)
       d(peach, a - 1, h + 1, 1, 2)
       d(leaves[3], a + 1, h - 2, 2)
     }
-  }
-}
-
-function barn(b, ground, snow, restored) {
-  const { d, line, disk } = b,
-    x = 337,
-    y = R(ground(308)) - 4
-  // Stone silo, iron hoops and a ladder up to the drying vent.
-  disk(ink, 411, y - 72, 19, 18)
-  disk(plum, 411, y - 72, 17, 16)
-  d(ink, 392, y - 73, 38, 112)
-  for (let i = 0; i < 7; i++) {
-    const v = y - 71 + i * 13
-    d('#714257', 394, v, 34, 11)
-    d('#9f605e', 395, v, 19, 11)
-    d('#d68962', 395, v, 5, 11)
-    d(rose, 394, v, 34)
-  }
-  footing(b, ground, 392, 429, y + 17)
-  for (let i = 0; i < 15; i++) d('#825a65', 420, y - 70 + i * 5, 7)
-  for (const a of [419, 427]) d(ink, a, y - 73, 1, 83)
-  d(ink, 405, y - 96, 12, 10)
-  d(rose, 404, y - 96, 14, 2)
-  for (const u of [407, 410, 413]) d('#ed9662', u, y - 93, 1, 4)
-  d(ink, x - 25, y - 49, 86, 51)
-  for (let i = 0; i < 17; i++) {
-    d(i < 10 ? '#a34446' : '#69354d', x - 24 + 5 * i, y - 49, 5, 49)
-    d(i < 10 ? rose : '#86455a', x - 24 + 5 * i, y - 48, 1, 47)
-  }
-  roof(b, x, y - 80, 30, 32, 38, snow)
-  d(ink, x - 8, y - 64, 17, 14)
-  d('#482842', x - 6, y - 63, 13, 11)
-  for (let i = -5; i < 7; i += 4) d(rose, x + i, y - 62, 2, 10)
-  d(ink, x - 18, y - 41, 38, 43)
-  for (const u of [x - 16, x + 1]) {
-    d('#673148', u, y - 38, 15, 38)
-    for (const a of [0, 4, 8, 12]) d('#883e4e', u + a, y - 38, 2, 38)
-    line(rose, u, y - 37, u + 14, y - 5, 2)
-    line(rose, u + 14, y - 37, u, y - 5, 2)
-  }
-  d(peach, x - 20, y - 42, 41, 2)
-  // Loft pulley over the side door and the flour sling below.
-  casement(b, x + 42, y - 24, restored)
-  d(ink, x + 55, y - 54, 25, 5)
-  d(rose, x + 56, y - 54, 23)
-  line(ink, x + 56, y - 32, x + 72, y - 51, 3)
-  disk(ink, x + 76, y - 49, 4)
-  disk(peach, x + 76, y - 49, 2)
-  d(red, x + 76, y - 47, 1, 20)
-  sack(b, x + 76, y - 10)
-  footing(b, ground, x - 25, x + 60, y - 2)
-  basket(b, 377, R(ground(377)))
-  basket(b, 397, R(ground(397)))
-}
-
-function haycart(b, ground) {
-  const { d, disk, line, rnd } = b,
-    x = 934,
-    y = R(ground(x))
-  line(ink, x + 21, y - 14, x + 57, y - 12, 3)
-  line(rose, x + 21, y - 14, x + 57, y - 12)
-  for (const [u, h] of [
-    [-12, 26],
-    [11, 26],
-    [0, 39],
-  ]) {
-    disk('#883e49', x + u, y - h, 14, 10)
-    disk('#e99447', x + u - 1, y - h - 2, 13, 9)
-    for (let i = 0; i < 36; i++)
-      d(i % 3 ? peach : red, x + u - 11 + rnd() * 19, y - h - 8 + rnd() * 13, 2 + rnd() * 3)
-    for (const a of [-6, 6]) d('#7c4050', x + u + a, y - h - 10, 2, 17)
-  }
-  d(ink, x - 30, y - 25, 60, 13)
-  for (const a of [-23, -18]) d('#a24f4a', x - 29, y + a, 58, 4)
-  for (const a of [-26, -8, 7, 24]) d(rose, x + a, y - 29, 2, 15)
-  for (const u of [x - 19, x + 19]) {
-    const v = R(ground(u)) - 10
-    disk(ink, u, v, 11)
-    disk(rose, u, v, 9)
-    disk('#442c49', u, v, 8)
-    for (let j = 0; j < 8; j++)
-      line(rose, u, v, u + 9 * Math.cos((j * Math.PI) / 4), v + 9 * S((j * Math.PI) / 4))
-    disk(ink, u, v, 3)
-    disk(peach, u, v, 1)
   }
 }
 
@@ -281,7 +179,7 @@ function mill(b, y, restored, snow) {
   }
 }
 
-const flock = [233, 477, 505, 637, 668, 786, 817, 1247, 1276]
+const flock = [428, 466, 495]
 const hub = 117
 
 export function farms(b, { W, ground, night, season, restored }) {
@@ -297,7 +195,7 @@ export function farms(b, { W, ground, night, season, restored }) {
   const hedge = night
     ? [ink, '#202342', '#313350', '#804657']
     : ['#291d34', '#41334b', '#6a4650', '#c37746']
-  // A patchwork of terraces. The pasture under the rails follows the road.
+  // A patchwork of terraces with an open pasture below the orchard.
   for (let x = 0; x < W; x++) {
     const y = R(174 + S(x / 70) * 9 + S(x / 29) * 4)
     const field = R(192 + S(x / 51) * 10)
@@ -317,7 +215,7 @@ export function farms(b, { W, ground, night, season, restored }) {
     [29, 85],
     [49, 64],
     [279, 64],
-    [449, 73],
+    [390, 73],
     [529, 91],
     [546, 68],
     [767, 57],
@@ -348,29 +246,13 @@ export function farms(b, { W, ground, night, season, restored }) {
     disk('#ad7468', x, y - 7, 9, 5)
     for (const u of [-5, 0, 5]) disk(night ? '#b298a6' : '#ffd992', x + u, y - (u ? 9 : 10), 4, 4)
   }
-  for (const [start, end] of [
-    [115, 269],
-    [451, 535],
-    [600, 690],
-    [767, 839],
-    [1202, 1310],
-  ]) {
-    for (let x = start; x <= end; x += 19) {
-      if (x + 19 <= end)
-        for (const h of [6, 12]) {
-          line(ink, x, ground(x) - h, x + 19, ground(x + 19) - h, 3)
-          line('#9a5150', x, ground(x) - h, x + 19, ground(x + 19) - h)
-        }
-      d(ink, x - 1, ground(x) - 16, 4, 18)
-      d(rose, x, ground(x) - 16, 1, 15)
-      d(snow ? cream : peach, x - 1, ground(x) - 16, 4)
-    }
-  }
   for (const [a, z] of [
     [0, 109],
     [259, 293],
+    [329, 411],
     [517, 575],
     [751, 792],
+    [882, 947],
     [972, 1061],
     [1299, 1440],
   ]) {
@@ -383,19 +265,13 @@ export function farms(b, { W, ground, night, season, restored }) {
         d(j === 3 && !night ? peach : grain[3], x + (j % 2) - j * 0.6, y - j * 2, 1, 2)
     }
   }
-  pears(b, 116, ground(116), -1, hedge)
-  pears(b, 264, ground(264), 1, hedge)
-  pears(b, 1390, ground(1390), -1, hedge)
-  for (const offset of [-7, 7])
-    line(ink, 132 + offset, ground(132 + offset), 114 + offset, ground(132) - 56, 3)
-  for (let j = 0; j < 8; j++) d(rose, 125 - 2 * j, ground(132) - 6 - j * 6, 15, 2)
-  basket(b, 287, R(ground(287)))
-  barn(b, ground, snow, restored)
-  haycart(b, ground)
+  pears(b, 161, ground(161), -1, hedge, season)
+  pears(b, 264, ground(264), 1, hedge, season)
+  pears(b, 944, ground(944), 1, hedge, season)
+  pears(b, 1390, ground(1390), -1, hedge, season)
   const y = ground(1120)
   mill(b, y - hub, restored, snow)
   footing(b, ground, 1088, 1152, y - 3)
-  for (const x of [1140, 1154, 1186]) sack(b, x, R(ground(x)))
   sack(b, 1170, y)
   d(ink, 1164, y - 19, 12, 4)
   d(peach, 1164, y - 16, 12)

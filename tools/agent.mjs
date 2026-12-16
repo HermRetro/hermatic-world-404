@@ -63,6 +63,7 @@ function query(doc, { x, radius = 220 }) {
       requires,
       kind,
     })),
+    fires: map.camps.filter((p) => inside(p.fire)).map((p) => ({ key: p.key, ...p.fire })),
     points: map.ledges.filter(inside).map((p) => ({
       key: p.key,
       region: regions[p.region].id,
@@ -71,6 +72,7 @@ function query(doc, { x, radius = 220 }) {
       y: p.y,
       coin: p.coin,
       camp: p.camp,
+      access: p.access || null,
       passage: p.door === null ? null : map.ledges[p.door].key,
       editable: {
         y: canShape(p, map),

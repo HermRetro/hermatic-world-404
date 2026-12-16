@@ -1,18 +1,19 @@
 import { createTrials } from './trials.js'
-import { createPost, mailbox } from './post/round.js'
 import { createTales } from './story.js'
 import { createPuzzles } from './puzzles.js'
-import { byId, markers, neighbor } from './routes.js'
+import { byId, markers, neighbor, relayAt, routes } from './routes.js'
 import { onFoot, move, board, canLand, land } from './travel.js'
 import { setTime } from '../nature/simulation.js'
 
 export function journey(saved = null) {
   const seen = Array.isArray(saved?.seen) ? saved.seen.filter((id) => byId.has(id)) : []
+  const puzzles = createPuzzles(saved?.puzzles)
+  const trials = createTrials(saved?.trials)
+  const hasStar = (id) => puzzles.solved(id) || trials.solved(id)
   return {
-    trials: createTrials(saved?.trials),
-    tales: createTales(saved?.tales),
-    puzzles: createPuzzles(saved?.puzzles),
-    post: createPost(saved?.post),
+    trials,
+    puzzles,
+    tales: createTales(saved?.tales, hasStar),
     seen: new Set(seen),
     last: byId.has(saved?.last) ? saved.last : 'coast',
   }
@@ -23,14 +24,30 @@ export function journal(j) {
     trials: j.trials.save(),
     tales: j.tales.save(),
     puzzles: j.puzzles.save(),
-    post: j.post.save(),
     seen: [...j.seen],
     last: j.last,
   }
 }
+// Decode a deferred journal with the same validators used when embarking.
+// Completion is derived, never trusted from a flag in an old save.
+export function journeyCounts(j) {
+  const counts = { stars: 0, signals: 0 }
+  if (!j) return counts
+  const live = typeof j.tales?.state === 'function' ? j : journey(j)
+  for (const { id } of routes) {
+    if (!live.puzzles.solved(id) && !live.trials.solved(id)) continue
+    counts.stars++
+    if (live.tales.state(id).restored) counts.signals++
+  }
+  return counts
+}
+export function journeyComplete(j) {
+  return journeyCounts(j).signals === routes.length
+}
+
 function say(g, notice, event) {
   g.notice = notice
-  g.duration = event === 'talk' || notice.length > 22 ? 3.8 : 1.85
+  g.duration = notice.length > 22 ? 3.8 : 1.85
   return event
 }
 function visit(g, zone, x, dir = 1) {
@@ -38,64 +55,29 @@ function visit(g, zone, x, dir = 1) {
   g.journey.last = zone.id
   g.away = { zone, hero: onFoot(zone, x, dir), ride: '', sites: markers(zone) }
   g.warp++
-  const post = g.journey.post
-  const arrival =
-    post.destination() === zone ? zone.name + ' - ' + post.name(zone.id) + "'s mail" : zone.name
-  return say(g, arrival, 'join')
+  return say(g, zone.name, 'join')
 }
 export function embark(g) {
   g.journey ??= journey()
   return visit(g, byId.get(g.journey.last), 103)
 }
 
-// Residents move between the workbench and their evening stop. Companions
-// keep close to the path after the player earns their trust.
-export function locals(g) {
-  const c = g.world.zones[g.region]
-  const t = g.world.reduced ? 0 : g.world.ticks / 120
-  const dx = Math.sin(t / 5)
-  const { zone } = g.away
-  const { post } = g.journey
-  // Pause beside the box while wrapping a reply, or visit the keepsake
-  // on its stand. Stay within reach of the original daytime and night stops.
-  const work = post.wrapping(zone) ? 1 : post.received(zone.id) ? -1 : 0
-  const npc = 190 + 29 * c.night + (work ? 9 * work + dx * 8 : dx * 17)
-  const pet = 1211 + 23 * Math.sin(t / 3)
-  const follower = g.journey.tales.state(g.away.zone.id).friendly
-  const approach = follower ? Math.max(-16, Math.min(16, (g.away.hero.x - pet) / 4)) : 0
-  return [
-    { kind: 'talk', x: npc, dir: work || (Math.cos(t / 5) > 0 ? 1 : -1) },
-    {
-      kind: 'friend',
-      x: pet + approach,
-      dir: approach ? Math.sign(approach) : Math.cos(t / 3) > 0 ? 1 : -1,
-    },
-  ]
-}
 export function nearestSite(g) {
   const { zone, sites, hero } = g.away
   if (!hero.ground && !hero.swimming) return
   let result,
     best = 27
-  for (const site of sites.concat(locals(g))) {
+  for (const site of sites) {
     const d = Math.abs(hero.x - site.x)
     if (d >= best) continue
     if (hero.swimming && Math.abs(hero.y - zone.ground(site.x)) > 43) continue
+    const { tales, puzzles } = g.journey
+    if (site.kind === 'puzzle' && puzzles.solved(zone.id)) continue
+    if ((site.kind === 'gather' || site.kind === 'repair') && !tales.label(zone.id, site.kind)) continue
     best = d
     result = site
   }
-  // Keep every existing prompt's full reach. A moving resident and the
-  // chest always leave at least twenty pixels of clear path at the box.
-  if (
-    !result &&
-    Math.abs(hero.x - mailbox.x) < 21 &&
-    (!hero.swimming || Math.abs(hero.y - zone.ground(mailbox.x)) <= 43)
-  )
-    return mailbox
   return result
-}
-function askAboutGift(g) {
-  return g.away.ask && g.journey.tales.label(g.away.zone.id, 'talk') === 'Talk'
 }
 const boardLabels = { boat: 'Set sail', train: 'Drive', glider: 'Glide', rope: 'Swing' }
 export function prompt(g) {
@@ -106,10 +88,6 @@ export function prompt(g) {
   const site = nearestSite(g)
   if (!site) return null
   switch (site.kind) {
-    case 'post':
-      return g.journey.post.label(a)
-    case 'talk':
-      return askAboutGift(g) ? 'Ask ' + g.journey.post.name(zone.id) : tales.label(zone.id, 'talk')
     case 'board':
       return boardLabels[zone.ride]
     case 'home':
@@ -145,19 +123,6 @@ function interact(g) {
   if (!site) return
   const { id } = zone
   switch (site.kind) {
-    case 'post': {
-      const result = g.journey.post.act(a)
-      return say(g, result.notice, result.event)
-    }
-    case 'talk': {
-      if (askAboutGift(g)) {
-        a.ask = false
-        return say(g, g.journey.post.news(id, g.world.zones[g.region].night > 0.5), 'talk')
-      }
-      a.ask = g.journey.post.received(id)
-      const result = tales.act(id, 'talk')
-      return say(g, result.notice, result.event)
-    }
     case 'home':
       g.away = null
       g.warp++
@@ -167,9 +132,11 @@ function interact(g) {
       return visit(g, neighbor(zone, 1), 65)
     case 'west':
       return visit(g, neighbor(zone, -1), 1380, -1)
-    case 'cross':
+    case 'cross': {
       if (!tales.state(id).restored) return say(g, 'Light the local signal first', 'locked')
-      return visit(g, byId.get(zone.shortcut), 1320, -1)
+      const destination = byId.get(zone.shortcut)
+      return visit(g, destination, relayAt(destination) - 29, -1)
+    }
     case 'board':
       board(a, site.x)
       return say(
@@ -183,14 +150,18 @@ function interact(g) {
       )
     case 'rest': {
       const clock = g.world.zones[g.region]
-      setTime(g.world, { ...g.world.preview, hour: clock.hour >= 6 && clock.hour < 18 ? 21 : 8 })
-      return say(g, clock.hour >= 6 && clock.hour < 18 ? 'Night watch' : 'Daybreak', 'camp')
+      const dusk = clock.hour >= 6 && clock.hour < 18
+      setTime(g.world, { ...g.world.preview, hour: dusk ? 21 : 8 })
+      return say(g, dusk ? 'Night watch' : 'Daybreak', 'camp')
     }
-    case 'puzzle':
-      return say(g, puzzles.act(id, site.index), 'chime')
+    case 'puzzle': {
+      const notice = puzzles.act(id, site.index)
+      if (notice) return say(g, notice, 'chime')
+      return
+    }
     default: {
       const result = tales.act(id, site.kind)
-      return say(g, result.notice, result.event)
+      if (result) return say(g, result.notice, result.event)
     }
   }
 }

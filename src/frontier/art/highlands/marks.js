@@ -124,14 +124,3 @@ export function wheel(b, x, y, r, metal, light) {
   d(light, x - 1, y - 2, 2, 2)
   d(ink, x, y)
 }
-
-export function crate(b, x, y, w, h) {
-  const { d, line } = b
-  d(ink, x - 1, y - h - 1, w + 2, h + 3)
-  d('#673a4b', x, y - h, w, h)
-  for (let i = 2; i < w; i += 4) d('#482c42', x + i, y - h, 1, h)
-  line('#b16a53', x + 1, y - 2, x + w - 3, y - h + 1, 2)
-  for (const u of [x, x + w - 2]) d('#d48255', u, y - h, 2, h)
-  d(peach, x, y - h, w)
-  d('#a0554e', x, y - 1, w)
-}

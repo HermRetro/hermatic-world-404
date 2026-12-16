@@ -1,5 +1,5 @@
 import { ink, plum, rose, peach, cream } from '../../../brush.js'
-import { cable, crate, glow, near, pane, path, pennant, shape, wheel } from './marks.js'
+import { cable, glow, near, path, pennant, shape, wheel } from './marks.js'
 
 const timber = '#743e50',
   brass = '#d68559',
@@ -32,7 +32,7 @@ function bank(b, x, y, w, h, colors) {
 }
 
 function back(b, { W, H, night }) {
-  const { d, disk, line } = b
+  const { d } = b
   const far = night
     ? ['#394777', '#495583', '#646b98', '#9b9ebe']
     : ['#906680', '#bb767f', '#e48d80', '#ffd09a']
@@ -51,7 +51,7 @@ function back(b, { W, H, night }) {
     [1350, 186, 137, 60],
   ])
     bank(b, x, y, w, h, far)
-  // The far landing stages are cut into the pinnacles, above the fog.
+  // Narrow basalt pinnacles rise out of the fog.
   for (const [x, y, w] of [
     [42, 117, 31],
     [314, 144, 25],
@@ -83,30 +83,6 @@ function back(b, { W, H, night }) {
       d(close[0], x + u, y + 2, 3, 6 + Math.round((w - Math.abs(u)) * 0.7))
       if (u < 0) b.pine(x + u, y, 10 + ((w + u) % 13), close[1])
     }
-    d(close[0], x + 5, y - 9, 11, 9)
-    d(close[0], x + 13, y - 17, 4, 17)
-    d(far[3], x + 7, y - 7, 2, 3)
-    d(far[3], x + 14, y - 15, 2, 2)
-  }
-  cable(b, 314, 143, 547, -12, 36, close[1])
-  cable(b, 644, 97, 811, 41, 41, close[1])
-  cable(b, 1027, 115, 1240, 19, 27, close[1])
-  for (const [x, y, r] of [
-    [178, 80, 21],
-    [556, 87, 13],
-    [792, 81, 18],
-    [984, 75, 29],
-    [1373, 61, 15],
-  ]) {
-    const shade = night ? '#303961' : '#623f60'
-    line(shade, x - r + 4, y, x - r - 7, y - 7, 3)
-    line(shade, x - r + 4, y, x - r - 6, y + 6, 2)
-    disk(shade, x, y, r, r * 0.4)
-    disk(close[3], x + 1, y - r * 0.11, r * 0.88, r * 0.23)
-    d(shade, x - r, y, r * 2, 2)
-    for (const s of [-1, 1]) line(shade, x + s * r * 0.47, y + 3, x + s * r * 0.31, y + r * 0.66)
-    d(shade, x - r * 0.42, y + r * 0.59, r * 0.85, 4)
-    d(peach, x - 3, y + r * 0.64, 4)
   }
   d(close[0], 0, 232, W, H - 232)
   for (const [x, y, w, h] of [
@@ -179,33 +155,39 @@ function summit(b, f, x, y, w) {
   b.pine(x - w * 0.21, y - 3, w * 0.81, '#242640', leaf)
 }
 
-const falls = [
-  [135, 138, 12],
-  [512, 126, 13],
-  [889, 121, 17],
-  [1321, 155, 9],
-]
-function waterfall(b, ground, x, y, w) {
-  const { d, rnd } = b
-  for (let i = -1; i <= w; i++) {
-    const h = ground(x + i) - y + 2
-    d(i < 0 || i === w ? '#376383' : i % 4 ? '#61afbf' : '#5192ac', x + i, y - 4, 1, h + 4)
-    d('#cefafa', x + i, y - 4, 1, 3 + rnd() * 5)
-    for (let j = 7; j < h - 14; j += 19)
+// A spring emerges from a joint below the cap rock. Its pool fills the
+// saddle to a single horizontal waterline where it meets both banks.
+const spring = { x: 837, y: 168, width: 12, level: 248 }
+
+function waterfall(b, ground) {
+  const { d, rnd, disk } = b
+  const { x, y, width, level } = spring
+  const center = x + width / 2
+  disk(ink, center - 6, y - 3, 19, 9)
+  disk('#295062', center - 6, y - 1, 16, 5)
+  d('#5496a5', x - 13, y - 3, width + 16, 4)
+  d('#8de2e4', x - 9, y - 3, width + 9)
+  for (let i = -1; i <= width; i++) {
+    const color = i < 0 || i === width ? '#376383' : i % 4 ? '#61afbf' : '#5192ac'
+    d(color, x + i, y, 1, level - y)
+    d('#cefafa', x + i, y, 1, 2 + rnd() * 5)
+    for (let j = 9; j < level - y - 15; j += 19)
       d(rnd() < 0.4 ? '#cbffff' : '#90dfde', x + i, y + j + rnd() * 8, 1, 3 + rnd() * 7)
   }
-  for (let u = -23; u <= 23; u++) {
-    const a = x + Math.round(w / 2) + u
-    const top = ground(a) - Math.round(8 * (1 - (u / 24) ** 2))
-    d('#386483', a, top, 1, 12)
-    d('#8de2e4', a, top, 1, 2)
+  for (let u = 765; u <= 952; u++) {
+    const depth = Math.round(ground(u)) - level
+    if (depth <= 0) continue
+    d('#28516c', u, level, 1, depth + 1)
+    d('#5996a7', u, level, 1, Math.min(depth, 2 + rnd() * 4))
+    d('#90dfde', u, level)
+    if (depth > 8 && rnd() < 0.35) d('#6cb7be', u, level + rnd() * (depth - 5), 3 + rnd() * 6)
   }
-  for (const u of [0, 5, w - 1]) {
-    b.disk('#89e1ea75', x + u, ground(x + u) - 8, 9, 5)
-    b.disk('#d7ffff83', x + u, ground(x + u) - 7, 6, 4)
+  for (const u of [0, 5, width - 1]) {
+    disk('#89e1ea75', x + u, level, 9, 5)
+    disk('#d7ffff83', x + u, level, 6, 4)
   }
-  for (const u of [-14, -8, w + 7, w + 13])
-    b.rock(x + u, ground(x + u) + 3, 7, 11, [ink, plum, '#476482', '#87bfcb'])
+  for (const u of [786, 799, 874, 890, 903])
+    b.rock(u, ground(u) + 4, 11, 18 + rnd() * 9, [ink, plum, '#476482', '#87bfcb'])
 }
 
 function mast(b, x, top, ground) {
@@ -221,56 +203,6 @@ function mast(b, x, top, ground) {
   for (const s of [-1, 1]) line(ink, x + s * 13, top + 6, x, top + 20, 2)
   d(ink, x - 16, top + 4, 33, 4)
   d(peach, x - 15, top + 4, 31)
-}
-
-function loft(b, ground, on) {
-  const { d, line } = b
-  // A half-rigged wing rests over the sailmaker's open workshop.
-  const x = 212
-  for (const u of [174, 245]) mast(b, u, 168, ground)
-  d(ink, 173, 165, 73, 31)
-  for (let i = 176; i < 243; i += 5) d(timber, i, 166, 4, 28)
-  for (const u of [181, 218]) pane(b, u, 174, 20, 14, on)
-  for (let j = 0; j <= 40; j++) {
-    const w = Math.round(52 * Math.sqrt(1 - ((40 - j) / 40) ** 2))
-    d(ink, x - w, 126 + j, w * 2 + 1)
-    for (let i = -3; i < 3; i++) {
-      const left = Math.round(w * Math.sin((i * Math.PI) / 6)),
-        right = Math.round(w * Math.sin(((i + 1) * Math.PI) / 6))
-      if (right > left + 2) d(i % 2 ? '#ad4e4d' : '#d68b5c', x + left + 1, 126 + j, right - left - 1)
-      if (j === 22 || j === 23) d(cream, x + left, 126 + j, right - left)
-    }
-  }
-  d(ink, 155, 163, 114, 7)
-  d(peach, 156, 163, 112)
-  for (const u of [183, 198, 213]) {
-    d(ink, u, 195, 2, 21)
-    d(u === 198 ? '#bc4b4e' : teal, u - 4, 196, 10, 17)
-    d(peach, u - 3, 211, 8)
-  }
-  line(ink, 174, 197, 190, 181, 3)
-  line(ink, 245, 197, 229, 181, 3)
-  for (const u of [175, 194, 215, 233]) {
-    const foot = Math.max(ground(u), ground(u + 15))
-    crate(b, u, foot, 15, 15)
-  }
-  // Haul a basket up to the launch point.
-  mast(b, 334, 98, ground)
-  d(ink, 277, 105, 65, 6)
-  d(rose, 277, 106, 65)
-  line(ink, 334, 141, 305, 109, 4)
-  line(rose, 335, 141, 306, 109)
-  wheel(b, 284, 107, 7, brass, peach)
-  wheel(b, 333, 166, 14, rose, peach)
-  d(ink, 330, 110, 2, 43)
-  const y = on ? 118 : 132
-  d(ink, 284, 109, 2, y - 108)
-  for (const s of [-1, 1]) line(ink, 284, y, 284 + s * 10, y + 10)
-  crate(b, 273, y + 26, 23, 16)
-  for (let i = 0; i < 3; i++) {
-    d(ink, 324, 181 + i * 4, 18, 4)
-    d(peach, 325, 182 + i * 4, 16)
-  }
 }
 
 function mooring(b, on) {
@@ -389,39 +321,38 @@ function airship(b, on, ground) {
 function land(b, f) {
   const { ground, restored } = f
   for (const [x, y, w] of [
-    [105, 138, 53],
-    [490, 126, 48],
-    [683, 193, 30],
-    [857, 121, 57],
-    [1305, 155, 37],
-    [1421, 120, 23],
+    [58, 141, 54],
+    [116, 173, 29],
+    [265, 151, 40],
+    [654, 209, 31],
+    [853, 112, 66],
+    [906, 152, 39],
+    [1421, 120, 33],
   ])
     summit(b, f, x, y, w)
-  for (const [x, y, w] of falls) waterfall(b, ground, x, y, w)
-  loft(b, ground, restored)
+  waterfall(b, ground)
   for (const [x, h] of [
-    [39, 126],
-    [377, 114],
-    [607, 177],
-    [754, 161],
-    [969, 129],
-    [1025, 160],
-  ])
-    mast(b, x, h, ground)
-  for (const [x, y, end, v, depth] of [
-    [39, 136, 104, 137, 15],
-    [334, 107, 377, 122, 8],
-    [491, 124, 607, 185, 24],
-    [607, 186, 754, 169, 28],
-    [754, 169, 856, 121, 28],
-    [969, 138, 1025, 169, 13],
-    [1025, 169, 1086, 175, 12],
+    [145, 72],
+    [172, 54],
+    [242, 83],
+    [333, 37],
+    [482, 46],
+    [554, 60],
+    [574, 43],
+    [681, 56],
+    [721, 49],
+    [964, 103],
+    [983, 84],
+    [1033, 45],
+    [1190, 48],
+    [1282, 74],
+    [1325, 49],
+    [1388, 101],
   ]) {
-    cable(b, x, y, end, v - y, depth)
-    cable(b, x, y + 1, end, v - y, depth, '#8f5154')
+    b.pine(x, ground(x) + 2, h, '#242640', '#45616b')
   }
   for (const x of [
-    26, 59, 269, 356, 448, 556, 604, 613, 759, 778, 815, 927, 969, 1039, 1168, 1205, 1273, 1356, 1391,
+    26, 59, 269, 356, 448, 556, 604, 613, 759, 778, 927, 969, 1039, 1168, 1205, 1273, 1356, 1391,
   ]) {
     b.rock(x, ground(x) + 2, 7 + (x % 5), 7 + (x % 9), [ink, plum, teal, '#90be97'])
     b.tuft(x + 6, ground(x + 6))
@@ -430,30 +361,24 @@ function land(b, f) {
   airship(b, restored, ground)
 }
 
-const flags = [
-  [334, 99],
-  [607, 177],
-  [969, 129],
-  [1370, 141],
-]
 function live(b, f) {
   const { d } = b
-  for (const [x, y, w] of falls) {
-    if (!near(f, x)) continue
-    const foot = f.ground(x + w / 2)
+  const { x, y, width, level } = spring
+  if (near(f, x)) {
     for (let j = 0; j < 7; j++) {
-      const u = x + ((j * 7) % w)
-      d('#d3ffff', u, y + ((f.t * 40 + j * 17) % (foot - y - 12)), 1, 5)
+      const u = x + ((j * 7) % width)
+      const drop = (f.t * 0.94 + j / 7) % 1
+      d('#d3ffff', u, y + drop ** 2 * (level - y - 5), 1, 2 + drop * 3)
       const a = (f.t * 1.8 + j * 0.37) % 1
-      const v = x + w / 2 + (j % 2 ? 1 : -1) * a * (11 + j)
-      d('#d3ffff', v, f.ground(v) - 5 - 36 * a * (1 - a), 2, 2)
+      const v = x + width / 2 + (j % 2 ? 1 : -1) * a * (11 + j)
+      d('#d3ffff', v, level - 36 * a * (1 - a), 2, 2)
     }
     for (let j = -3; j <= 3; j++) {
-      const u = x + w / 2 + j * 4
-      d('#c7ffff', u - 2, f.ground(u) - 5 + Math.sin(f.t * 6 + j), 5, 3)
+      const u = x + width / 2 + j * 4
+      d('#c7ffff', u - 2, level + Math.sin(f.t * 6 + j), 5, 3)
     }
   }
-  for (const [x, y] of flags) if (near(f, x)) pennant(b, x + 2, y, f.t + x)
+  if (near(f, 1370)) pennant(b, 1372, 141, f.t)
   if (!f.restored || !near(f, 1120, 130)) return
   const turn = Math.cos(f.t * 1.3)
   for (let j = 0; j < Math.abs(turn) * 124; j += 4) {

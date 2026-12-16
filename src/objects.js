@@ -1,12 +1,12 @@
-import { waterfall } from './waterfall.js'
-import { runoff } from './scenery/runoff.js'
+import { passage } from './waterfall.js'
 import { emit } from './lighting/lights.js'
 import { cool, gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { pixels } from '@hermretro/hermatic-engine/core/pixels'
-import { campfire } from './campfire.js'
-import { cartridges, regions, summit, floorAt } from './atlas.js'
+import { rigging } from './scene/rigging.js'
+import { cartridges, summit, floorAt, ledges } from './atlas.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 const S = Math.sin
+const seams = new Set(['main:37', 'main:39', 'main:44', 'main:50', 'main:53'])
 function crystal(dot, x, y, n) {
   for (let j = 0; j < n; j++) {
     const w = Math.min(j * 0.68, n * 0.18, (n - j) * 0.55)
@@ -50,7 +50,67 @@ function observatory(dot, x, y, on) {
   dot(amber, x - 3, y - 121, 7, 4)
 }
 
-export function objects(ctx, p, g, t, animate) {
+// On buried routes the ladder needs an opening in the cut bank. Shore
+// ladders already have open water or a painted cavern behind them.
+function shaft(dot, x, top, depth) {
+  const height = depth - 62
+  dot('#090e22', x - 17, top, 35, height)
+  dot('#12122a', x - 12, top + 4, 25, height - 4)
+  for (const side of [-1, 1]) {
+    const wall = x + side * 17
+    dot('#2c223d', wall - 2, top, 5, height)
+    for (let j = 0; j < height; j += 18) {
+      const w = 3 + Math.round(2 * S(j * side))
+      dot('#483146', wall - 2, top + j, w + 1, 12)
+      dot('#674252', wall - 2, top + j, w + 1, 2)
+    }
+    dot('#281a32', wall - 5, top - 7, 10, 14)
+    dot('#995754', wall - 3, top - 6, 6, 11)
+    dot('#ffc688', wall - 3, top - 6, 6, 2)
+  }
+  for (let j = 10; j < height; j += 56) {
+    dot('#493342', x - 16, top + j, 33, 4)
+    dot('#80534d', x - 16, top + j, 33, 1)
+    dot('#ce8554', x - 14, top + j + 4, 3, 5)
+    dot('#ffe3a2', x - 13, top + j + 5, 2, 3)
+  }
+}
+
+// Foreshortened steps disappear into the bank. The open lip is flush
+// with the trail above and the last tread meets the cave floor below.
+function steps(dot, x, base, below, style) {
+  const timber = style === 'sunken-wharf' || style === 'root-hollow'
+  const edge = timber ? '#ce8a61' : '#8993ae'
+  const wall = timber ? '#693d44' : '#474363'
+  const y = base(0)
+  if (below) {
+    for (let i = -21; i <= 21; i++) {
+      const h = Math.round(Math.sqrt(441 - i * i) * 1.6) + 4
+      dot(wall, x + i, y - h, 1, base(i) - y + h)
+      if (Math.abs(i) < 17) dot('#101328', x + i, y - h + 5, 1, base(i) - y + h - 5)
+      if (i < 1) dot(edge, x + i, y - h, 1, 2)
+    }
+  } else {
+    for (let i = -19; i <= 19; i++) {
+      const lip = base(i)
+      dot('#11142b', x + i, lip - 1, 1, Math.max(2, y + 17 - lip))
+      if (Math.abs(i) > 14) {
+        dot(wall, x + i, lip - 4, 1, Math.max(6, y + 18 - lip))
+        dot(edge, x + i, lip - 4, 1, 2)
+      }
+    }
+  }
+  for (let j = 0; j < 5; j++) {
+    const a = below ? j : 4 - j
+    const v = y + (below ? j - 4 : j) * 4
+    const w = 7 + 2 * a
+    dot(wall, x - w, v, 2 * w + 1, 4)
+    dot(a === 4 ? edge : '#805e60', x - w, v, 2 * w + 1)
+    dot('#292139', x - w, v + 3, 2 * w + 1)
+  }
+}
+
+export function objects(ctx, p, g, t, animate, trip = null) {
   const dot = pixels(ctx)
   const { source: s, x, y } = p
   // A fixture can sit well away from the center of its discovery point.
@@ -60,19 +120,9 @@ export function objects(ctx, p, g, t, animate) {
     for (const side of [-1, 1]) emit(ctx, x + side * 29, y - 30, 46, gold, g.restored ? 1 : 0.45)
     if (g.restored) emit(ctx, x, y - 118, 87, gold, 1.25)
   }
-  if (s.style === 'star-rail') {
-    // A suspended rail with a bright, moving trolley under each carriage.
-    const anchor = x - (((s.x % 110) - 55) * p.w) / (s.right - s.left)
-    emit(ctx, x, y - 71, 41, gold, 0.75)
-    dot('#8c78a9', anchor - p.w * 0.83, y - 71, p.w * 1.66, 2)
-    dot('#ffe4af', x - 4, y - 74, 9, 6)
-    for (const side of [-1, 1]) {
-      for (let j = 0; j < 69; j++) dot('#655b85', x + side * j * p.w * 0.005, y - 69 + j, 1)
-    }
-  }
   if (s.style === 'sky-garden' || s.style === 'pine-crown') {
     for (let j = 0; j < 4; j++) {
-      const stem = p.left + 4 + j * 4
+      const stem = (s.access ? x - 31 : p.left + 4) + j * 4
       const root = base(stem - x)
       const height = 11 + 6 * S(s.id + j)
       dot('#3c816b', stem, root - height, 2, height)
@@ -84,7 +134,9 @@ export function objects(ctx, p, g, t, animate) {
     }
   }
   if (s.style === 'sunken-wharf') {
-    for (const j of [p.left + 3, p.left + p.w - 7]) {
+    // The last dock section ends 38 px from its centre, inside the survey column.
+    const posts = s.access ? [x - 32, x + 26] : [p.left + 3, p.left + p.w - 7]
+    for (const j of posts) {
       const foot = base(j + 3 - x)
       for (let i = 0; i < 6; i++)
         dot(i > 0 && i < 4 ? '#b57250' : '#432e43', j + i, foot - 14, 1, base(j + i - x) - foot + 14)
@@ -92,64 +144,84 @@ export function objects(ctx, p, g, t, animate) {
     }
   }
   if (s.style === 'bell-tower' && s.requiresBells) {
-    for (let i = -1; i <= 1; i += 2) {
-      for (let j = -4; j <= 4; j++) {
-        const dx = i * 23 + j
-        dot(j < -2 ? '#f3a76c' : '#423359', x + dx, y - 73, 1, base(dx) - y + 73)
-      }
-      const lit = g.bells & (i === -1 ? 1 : 2)
-      dot(lit ? '#9bffda' : '#493449', x + i * 23 - 3, y - 82, 7, 9)
-      if (lit) emit(ctx, x + i * 23, y - 78, 35, cool)
+    // The belfry already has two columns. Inlay each with its own bell light
+    // and leave the central clapper room to swing above the cartridge.
+    for (const side of [-1, 1]) {
+      const u = x + side * 58
+      const lit = g.bells & (side === -1 ? 1 : 2)
+      dot('#241c37', u - 5, y - 60, 11, 15)
+      dot(lit ? '#9bffda' : '#704252', u - 3, y - 58, 7, 11)
+      if (lit) emit(ctx, u, y - 53, 35, cool)
     }
-    dot('#603554', x - 28, y - 73, 57, 5)
-    dot('#ffbc79', x - 28, y - 73, 57, 1)
   }
-  if (s.ladder) {
+  if (s.tunnel != null) {
+    steps(dot, x, base, s.ascent > 0, s.style || ledges[s.tunnel].style)
+  } else if (s.ascent && s.access !== 'ladder') {
+    const h = g.hero
+    const riding = h.climbing?.access === 'lift' && h.x === s.x
+    const travel = riding ? clamp(s.y - h.y, 0, s.ascent) : g.trail === s.liftTrail ? s.ascent : 0
+    rigging(dot, x, y, s.ascent, s.access, travel)
+  } else if (s.ascent) {
+    if (s.trail && s.style !== 'sunken-wharf' && s.ascent > 80) shaft(dot, x, y - s.ascent, s.ascent)
     for (const i of [-7, 6]) {
-      dot('#231e35', x + i - 1, y - s.ladder, 4, s.ladder)
-      dot('#e89b65', x + i, y - s.ladder, 2, s.ladder)
+      dot('#231e35', x + i - 1, y - s.ascent, 4, s.ascent)
+      dot('#e89b65', x + i, y - s.ascent, 2, s.ascent)
     }
-    for (let j = 5; j < s.ladder; j += 9) {
+    for (let j = 5; j < s.ascent; j += 9) {
       dot('#623948', x - 6, y - j, 13, 3)
       dot('#ffd599', x - 6, y - j, 13)
     }
   }
-  if ((!s.trail && regions[s.region].terrain === 'cave') || s.style === 'crystal-deep') {
+  // Small seams between the cavern mouths. Crystal Deep already paints its
+  // own mineral beds and the gate and prism have their own flanking shards.
+  if (seams.has(s.key) && s.door === null) {
     for (let j = 0; j < 3; j++) {
       const u = p.left + 5 + j * 4
       crystal(dot, u, base(u - x), 12 + 12 * Math.abs(S(s.id + j)))
     }
   }
   if (s.door !== null) {
-    waterfall(ctx, dot, s, x, y, t, Math.abs(s.x - g.hero.x) < 33)
-    if (!s.trail) runoff(ctx, dot, s, x, y, t)
+    const reach = trip?.anchor.x === s.x && trip.anchor.y === s.y ? trip.reach : 0
+    passage(ctx, dot, s, x, y, animate ? t : 0, g.hero, reach)
   }
-  if (s.camp) campfire(ctx, p, g, t, animate)
   if (s.bell) {
-    ctx.save()
-    const offset = s.bell === 1 ? -38 : 30
-    ctx.translate(offset, 0)
-    const ink = g.bells & s.bell ? '#a3ffe5' : '#ffc576'
-    for (let i = -20; i < -16; i++) {
-      const foot = base(offset + i)
-      dot('#24233f', x + i, y - 66, 1, foot - y + 66)
-      if (i === -19) dot('#734557', x + i, y - 62, 1, foot - y + 61)
+    // A low pull cord brings the mill bell within reach without putting the
+    // bracket in the sweep of the sails. The east bell faces the sundial.
+    const mill = s.bell === 1
+    const side = mill ? -1 : 1
+    const center = x + (mill ? -66 : 26)
+    const post = center - x + side * 18
+    const top = y - (mill ? 42 : 68)
+    const lit = g.bells & s.bell
+    const metal = lit ? '#a3ffe5' : '#ffc576'
+    for (let i = -3; i <= 3; i++) {
+      const dx = post + i
+      dot(
+        i === -2 ? '#bf7161' : Math.abs(i) === 3 ? '#24233f' : '#734557',
+        x + dx,
+        top,
+        1,
+        base(dx) - top,
+      )
     }
-    dot('#342441', x - 20, y - 66, 26, 4)
-    dot(ink, x, y - 63, 1, 12)
-    dot('#452f42', x - 7, y - 52, 15, 15)
-    dot(ink, x - 5, y - 53, 11, 13)
-    dot(ink, x - 8, y - 42, 17, 3)
-    dot(ink, x - 1, y - 38, 3, 3)
-    if (g.bells & s.bell) {
-      emit(ctx, x, y - 46, 47, cool)
-      for (const side of [-1, 1]) {
-        const wave = 10 + Math.round((t * 16) % 12)
-        dot('#a3ffe5', x + wave * side, y - 51, 1, 8)
-        dot('#a3ffe5', x + (wave - 1) * side, y - 53, 1, 2)
-      }
+    const left = center + (side === 1 ? -5 : -23)
+    dot('#24233f', left, top, 29, 6)
+    dot('#bf7161', left + 1, top + 1, 27, 2)
+    for (let j = 0; j < 13; j++) dot('#734557', x + post - side * j - 1, top + 17 - j, 3, 3)
+    dot(metal, center, top + 6, 1, 7)
+    for (let j = 0; j < 14; j++) {
+      const r = j < 3 ? 3 + j : j < 10 ? 6 : 6 + Math.floor((j - 9) / 2)
+      dot('#342441', center - r - 1, top + 13 + j, 2 * r + 3)
+      dot(metal, center - r, top + 13 + j, 2 * r + 1)
+      dot(lit ? '#429c97' : '#b3654e', center + 1, top + 13 + j, r)
     }
-    ctx.restore()
+    dot(metal, center - 9, top + 26, 19, 3)
+    dot(metal, center - 1, top + 29, 3, 3)
+    if (mill) {
+      for (let j = 0; j < 39; j++) dot('#734557', center + j, y - 11 + S((j * Math.PI) / 38) * 3, 1, 2)
+      dot(metal, x - 29, y - 14, 4, 9)
+    }
+    if (lit) emit(ctx, center, top + 21, 39, cool)
   }
   if ((s.cart >= 0 && !g.carts.has(s.cart)) || (s.id === summit.id && !g.restored)) {
     const a = y - 38 + S(t * 3) * 2
@@ -164,7 +236,7 @@ export function objects(ctx, p, g, t, animate) {
     if (s.requiresBells && g.bells !== 3) dot('#82425b', x - 12, a + 11, 25, 3)
     if (s.id === summit.id) for (let j = 0; j < 16; j++) dot('#332039', x + S(j * 0.6) * 2, a + j, 2)
   }
-  if (!animate || s.door !== null || s.camp || s.ladder || s.cart >= 0 || !s.trail) return
+  if (!animate || s.door !== null || s.camp || s.access || s.cart >= 0 || !s.trail) return
   const d = Math.hypot(g.hero.x - s.x, g.hero.y - s.y)
   const near = clamp((85 - d) / 60, 0, 1)
   const a = p.left + 9

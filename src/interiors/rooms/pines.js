@@ -61,6 +61,7 @@ function lookout(b, floor, night) {
   d(night ? '#333c69' : '#c56c68', 271, y - 69, 80, 42)
   d(night ? '#595882' : '#ffb86f', 271, y - 48, 80, 21)
   for (let i = 0; i < 9; i++) pine(275 + 9 * i, y - 27, 15 + rnd() * 24, '#263044')
+  b.view?.(271, y - 69, 80, 42)
   for (let x of [287, 311, 335]) d(ink, x, y - 69, 3, 44)
   beam(b, 265, y - 28, 93)
   for (let x of [252, 371, 437, 497, 562]) post(b, x, y - 38, y)

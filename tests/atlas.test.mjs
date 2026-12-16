@@ -1,16 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { buildAtlas } from '../src/build-atlas.js'
-import {
-  regions,
-  ledges,
-  byKey,
-  start,
-  branches,
-  nearbyLocations,
-  coinX,
-  span,
-} from '../src/atlas.js'
+import { regions, ledges, byKey, start, branches, nearbyLocations, coinX, span } from '../src/atlas.js'
 import { loadProgress, saveProgress, clearProgress } from '../src/progress.js'
 import { upgradeCamp } from '../src/legacy.js'
 import { sceneryWindow } from '@hermretro/hermatic-engine/core/stream'
@@ -34,7 +25,7 @@ test('A new trail can precede the current trails without moving their discoverie
     entrances.map((s) => s.top),
     [route[0], route.at(-1)],
   )
-  assert.ok(entrances.every((s) => !s.bottom.trail && s.bottom.ladder > 0))
+  assert.ok(entrances.every((s) => !s.bottom.trail && s.bottom.ascent > 0))
   assert.equal(next.floorAt(route[1].x, 'Test Canopy'), route[1].y)
   assert.notEqual(next.byKey.get('pine-crown:0').id, byKey.get('pine-crown:0').id)
   for (const p of ledges) {

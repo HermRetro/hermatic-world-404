@@ -17,6 +17,7 @@ export default {
   trails: [
     {
       id: 'sky-garden',
+      access: ['vine', 'rope'],
       name: 'Sky Garden',
       offsets: [-47, -62, -35, -35, -73, -46],
       from: 58,
@@ -27,6 +28,7 @@ export default {
     },
     {
       id: 'star-rail',
+      access: ['lift', 'lift'],
       name: 'Star Rail',
       offsets: [12, 10, -38, -44, -44, -44, -11],
       from: 70,

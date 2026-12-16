@@ -1,4 +1,3 @@
-import { mailbox } from '../../src/frontier/post/round.js'
 import { routes, markers, jetty } from '../../src/frontier/routes.js'
 import { journey } from '../../src/frontier/journey.js'
 import { onFoot, board, crossing } from '../../src/frontier/travel.js'
@@ -16,9 +15,7 @@ export function guide() {
       ride: zone.ride || null,
       shortcut: zone.shortcut,
       terrain: zone.terrain.points,
-      sites: [...markers(zone), mailbox],
-      resident: [170, 238],
-      companion: [1188, 1234],
+      sites: markers(zone),
     })),
   }
 }
@@ -32,8 +29,5 @@ export function study(game, { id, x = 720, restored = false }) {
   game.journey = journey()
   game.away = { zone, hero: onFoot(zone, x), ride: '', sites: markers(zone) }
   if (crossing(zone) && x > 394 && x < 1036) board(game.away, x)
-  if (restored) {
-    game.journey.tales.act(id, 'gather')
-    game.journey.tales.act(id, 'repair')
-  }
+  game.away.previewRestored = restored
 }

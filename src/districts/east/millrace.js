@@ -1,11 +1,10 @@
 import { ink, plum, rose, peach, cream } from '../../brush.js'
 import { sites } from '../east-sites.js'
-import { beam, brass, glint, leaves, mint, post, R, S, sea, sill, timber } from './craft.js'
+import { beam, brass, leaves, mint, post, R, S, sea, sill, timber } from './craft.js'
 
-const beds = sites.find((s) => s.id === 'east-lotus').x
-const inlet = sites.find((s) => s.id === 'east-sluice').x - 13
+const inlet = sites.find((s) => s.id === 'race-open').x - 13
 const bay = 15
-const count = Math.ceil((beds + 36 - inlet) / bay)
+const count = 10
 
 // A run of level troughs steps downhill to the lotus terraces. Use the same
 // waterline for the stonework, spillways and plants, including across slabs.
@@ -14,7 +13,7 @@ function level(f, i) {
   return sill(f, u + 7, 7) - 5
 }
 
-function channel({ d }, f, open) {
+function channel({ d }, f, filled) {
   let previous = level(f, 0)
   for (let i = 0; i < count; i++) {
     const u = inlet + i * bay,
@@ -26,7 +25,7 @@ function channel({ d }, f, open) {
       d(rose, u, y + 3, bay, 1)
       d('#685067', u + 2, y + 5, 3, 2)
       if (i === 0 || i === count - 1) d(timber, u + (i === 0 ? 0 : 12), y - 6, 3, 10)
-    } else if (open) {
+    } else if (i < filled) {
       d(sea, u, y - 1, bay, 4)
       if (i && previous < y) {
         d(sea, u, previous - 1, 3, y - previous + 2)
@@ -40,39 +39,51 @@ function channel({ d }, f, open) {
 }
 
 function intake({ d, disk, line }, f, x, y, open) {
-  // The pipe taps the last intact aqueduct pier. Its gate lifts clear of
+  // The inlet rises out of a buried culvert. The brake lifts clear of
   // the lip, sending water down the left-hand paddles into the first bay.
   if (f.layer === 'land') {
+    const foot = f.ground(x - 30)
+    d(ink, x - 34, y - 3, 9, foot - y + 11)
+    d(timber, x - 32, y - 3, 5, foot - y + 11)
+    d(brass, x - 32, y - 3, 1, foot - y + 11)
+    for (let j = y + 7; j < foot; j += 14) d(rose, x - 34, j, 9, 2)
     post(d, x - 17, y + 1, f.ground(x - 17) + 3)
     line(timber, x - 17, y + 13, x - 29, y + 1, 3)
     beam(d, x - 32, y - 1, 26)
     disk(ink, x - 30, y - 3, 8)
     disk(brass, x - 30, y - 3, 6)
     disk(ink, x - 30, y - 3, 4)
-    d(sea, x - 31, y - 4, 17, 4)
-    d(mint, x - 30, y - 4, 15)
     d(ink, x - 18, y - 14, 4, 20)
     d(brass, x - 18, y - 14, 1, 18)
     return
   }
-  const gate = y - (open ? 13 : 5)
+  if (f.done('race-gate')) {
+    d(sea, x - 31, y - 4, 17, 4)
+    d(mint, x - 30, y - 4, 15)
+  }
+  const gate = y - 5 - (open ? Math.min(8, R(f.age('race-open') * 40)) : 0)
   d(timber, x - 16, gate, 6, 8)
   d(peach, x - 15, gate, 4, 2)
   if (!open) return
   const bottom = level(f, 0)
+  const drop = R((bottom - y) * Math.min(1, f.age('race-open') * 5))
+  if (!drop) return
   d(sea, x - 15, y - 4, 7, 4)
-  d(sea, inlet, y - 3, 5, bottom - y + 4)
-  for (let i = 0; i < 7; i++)
-    d(mint, inlet + (i % 4), y - 4 + ((i * 31 + f.t * 59) % (bottom - y)), 2, 4)
+  d(sea, inlet, y - 3, 5, drop + 4)
+  for (let i = 0; i < 7; i++) d(mint, inlet + (i % 4), y - 4 + ((i * 31 + f.t * 59) % drop), 2, 4)
+  if (drop < bottom - y) return
   for (let i = 0; i < 5; i++) d(mint, inlet + i * 2, bottom - 3 + S(i + f.t * 6) * 3, 2, 2)
 }
 
 export function sluice(b, f, x) {
   const { d, disk, line } = b
-  const open = f.done('east-sluice')
+  const open = f.done('race-open')
   const u = x + 14,
     v = level(f, 0) - 23
-  channel(b, f, open)
+  // First lift the brake, then let the surge reach each bay in turn.
+  const filled = open ? Math.min(count, Math.max(0, Math.ceil((f.age('race-open') - 0.2) * 7))) : 0
+  channel(b, f, filled)
+  lotusBeds(b, f, filled)
   intake(b, f, x, v - 29, open)
   if (f.layer === 'land') {
     for (const side of [-1, 1]) {
@@ -101,18 +112,17 @@ export function sluice(b, f, x) {
   disk(cream, u - 1, v - 1, 2)
 }
 
-export function lotusBeds(b, f, x, y) {
+function lotusBeds(b, f, filled) {
   if (f.layer === 'land') return
-  const wet = f.done('east-sluice')
   for (let i = count - 4; i < count; i++) {
     const u = inlet + i * bay + 7,
       h = level(f, i)
+    const wet = i < filled
     leaves(b, u, h, wet ? 2 : 1)
-    if (wet && !f.done('east-lotus')) {
+    if (wet) {
       b.d('#ff99a2', u - 5, h - 9, 11, 4)
       b.d(cream, u - 2, h - 12, 5, 6)
       b.d(peach, u - 1, h - 8, 3, 3)
     }
   }
-  if (f.done('east-lotus')) glint(b, x, y - 21, f.t)
 }

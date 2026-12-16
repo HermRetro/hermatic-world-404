@@ -1,32 +1,46 @@
-import { ink, rose, peach, red } from '../../../brush.js'
-import { timber, brass, dark, shape } from './details.js'
+import { ink, peach } from '../../../brush.js'
+import { shape } from './details.js'
 
-export function cask({ d, disk }, x, y) {
-  d(ink, x - 9, y - 16, 19, 16)
-  d(timber, x - 8, y - 16, 16, 14)
-  for (let i = -7; i < 7; i += 3) d(i < 0 ? red : '#7e4154', x + i, y - 16, 2, 15)
-  for (const h of [5, 13]) {
-    d(dark, x - 9, y - h, 19, 3)
-    d('#85959c', x - 8, y - h, 9)
+// The ridges share a waterline. Only the exposed headlands carry trees.
+export function headlands(b, f, level, islands) {
+  const far = f.night ? '#343b62' : '#8c566f'
+  const mid = f.night ? '#242d50' : '#53415f'
+  for (const [x, h, w, near] of islands) {
+    const c = near ? mid : far
+    for (let j = -w; j <= w; j += 3) {
+      const slope = 0.67 + 0.12 * Math.sin(j / 23) + 0.08 * Math.sin(j / 9)
+      const height = Math.round(h * Math.sqrt(1 - (j / w) ** 2) * slope)
+      b.d(c, x + j, level - height, 3, height)
+      if (height > 6) {
+        const tree = 4 + b.rnd() * 13
+        b.d(c, x + j, level - height - tree, 1, tree + 1)
+        b.d(c, x + j - 1, level - height - tree * 0.68, 3, tree)
+        b.d(c, x + j - 2, level - height - tree * 0.38, 5, tree)
+      }
+    }
   }
-  disk(ink, x, y - 16, 9, 3)
-  disk(rose, x, y - 17, 7, 2)
-  d(peach, x - 5, y - 18, 7)
-  d(timber, x + 2, y - 17, 3, 2)
 }
 
-export function lifering({ disk, d }, x, y) {
-  for (const [r, c] of [
-    [10, ink],
-    [9, brass],
-    [8, '#d05a52'],
-    [5, ink],
-    [4, timber],
-  ])
-    disk(c, x, y, r)
-  for (const i of [-1, 1]) {
-    d(peach, x - 2, y + i * 7 - 1, 5, 3)
-    d(peach, x + i * 7 - 1, y - 2, 3, 5)
+// A broken ledge with grass rooting in the cracks on its sheltered side.
+export function outcrop(b, f, x, w, h) {
+  const { d, rnd } = b
+  for (let i = -w; i <= w; i++) {
+    const rise = Math.sqrt(1 - (i / w) ** 2)
+    const foot = Math.round(f.ground(x + i))
+    const y = Math.round(foot - (h + 4 * Math.sin(i / 9) + rnd() * 2) * rise)
+    d('#202440', x + i, y, 1, foot - y + 2)
+    const lip = Math.min(foot - y, 3 + rise * 6 + Math.sin(i / 8) * 2)
+    d('#55435d', x + i, y, 1, lip)
+    d('#936070', x + i, y, 1, Math.min(2, lip))
+    if (foot - y > 16 && rnd() < 0.18) {
+      d('#332f4e', x + i, y + lip + 2, 2, rnd() * (foot - y - lip))
+    }
+    if (rnd() > 0.11 || i > w * 0.4 || lip < 3) continue
+    for (let j = 0; j < 6; j++) {
+      const length = 4 + rnd() * 14
+      b.line(j % 2 ? '#447173' : '#274760', x + i, y + 1, x + i + rnd() * 11 - 3, y - length, 2)
+    }
+    d(f.season === 'winter' ? '#b6dae6' : peach, x + i, y, 3)
   }
 }
 

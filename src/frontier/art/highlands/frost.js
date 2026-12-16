@@ -1,5 +1,5 @@
 import { ink, peach, cream, rose } from '../../../brush.js'
-import { cable, forest, glow, near, pane, path, shape, smoke, wheel } from './marks.js'
+import { forest, glow, near, pane, path, shape } from './marks.js'
 
 const snow = '#dceef4',
   ice = '#82a8ce',
@@ -207,44 +207,13 @@ function back(b, { W, H, night }) {
   )
   d(night ? '#35537c' : '#718bb0', 0, 213, W, H - 213)
   for (let i = 0; i < 175; i++) d('#cbe5fc4a', rnd() * W, 213 + rnd() * 41, 3 + rnd() * 22)
-  // Warm windows of the hamlet on the opposite shore.
-  for (const [x, w, h] of [
-    [289, 15, 10],
-    [312, 11, 13],
-    [338, 17, 8],
-    [363, 12, 14],
-    [382, 9, 29],
-    [404, 13, 11],
-    [429, 15, 12],
-    [635, 16, 9],
-    [654, 11, 16],
-    [895, 14, 12],
-    [918, 11, 17],
-    [947, 16, 14],
-    [970, 12, 29],
-    [992, 15, 10],
-  ]) {
-    const y = 213 - h
-    d('#293653', x - w, y, w * 2, h)
-    shape(b, '#293653', [
-      [x - w - 2, y],
-      [x, y - h * 0.8],
-      [x + w + 3, y],
-    ])
-    path(
-      b,
-      pale,
-      [
-        [x - w - 2, y],
-        [x, y - h * 0.8],
-        [x + w + 3, y],
-      ],
-      2,
-    )
-    for (let u = -w + 3; u < w - 2; u += 5) {
-      d(rnd() < 0.7 ? peach : ice, x + u, y + 3, 2, 3)
-      d('#ffcd7950', x + u, 215, 1, rnd() * 10)
-    }
+  // Thin ice at the edge of the lake reflects the distant snow line.
+  for (let i = 0; i < 43; i++) {
+    const x = rnd() * W,
+      y = 214 + rnd() * 26
+    const w = 8 + rnd() * 22
+    d(ice, x, y, w, 2)
+    d(snow, x + 2, y, w * 0.7)
   }
   forest(
     b,
@@ -295,206 +264,6 @@ function fir(b, x, y, h) {
     }
   }
   drift(b, x, y + 3, 19)
-}
-
-function foundation(b, left, right, y, ground) {
-  const { d } = b
-  let floor = y
-  for (let u = left; u <= right; u++) floor = Math.max(floor, Math.round(ground(u)))
-  d(ink, left, y - 2, right - left, floor - y + 7)
-  for (let v = y; v < floor + 5; v += 5) {
-    for (let x = left + (v % 2) * 4; x < right - 8; x += 10) {
-      d(slate, x, v, 9, 4)
-      d('#64789c', x, v, 8)
-    }
-  }
-  d(ice, left - 2, y - 3, right - left + 4, 3)
-  d(snow, left - 1, y - 3, right - left + 2)
-}
-
-function roof(b, x, y, w, h) {
-  const { line, d, rnd } = b
-  shape(b, ink, [
-    [x - w, y + 4],
-    [x, y - h - 5],
-    [x + w + 1, y + 4],
-  ])
-  shape(b, '#442e46', [
-    [x - w + 6, y],
-    [x, y - h + 1],
-    [x + w - 5, y],
-  ])
-  for (let j = -w + 8; j < w - 5; j += 5) {
-    const v = y - Math.round((1 - Math.abs(j) / w) * h)
-    d('#724556', x + j, v, 3, y - v)
-  }
-  for (const s of [-1, 1]) {
-    line(ink, x, y - h + 2, x + s * w, y, 5)
-    line('#5b7baa', x - 2, y - h - 2, x + s * w - 2, y - 4, 6)
-    line(ice, x - 2, y - h - 4, x + s * w - 2, y - 6, 5)
-    line(snow, x - 2, y - h - 5, x + s * w - 2, y - 7, 4)
-    line('#fff3da', x, y - h - 5, x + s * w, y - 7)
-    for (let j = 8; j < w - 1; j += 4) {
-      const v = y - h + Math.round((j * (h - 2)) / w)
-      const len = Math.round(rnd() * 9)
-      d(ice, x + j * s, v, 1, len + 1)
-      d(snow, x + j * s, v, 1, Math.min(len, 3))
-    }
-    line(ink, x, y - 4, x + s * (w * 0.52), y - h * 0.45, 3)
-  }
-  d(ink, x - w, y, w * 2 + 1, 5)
-  d(rose, x - w + 1, y + 1, w * 2 - 1)
-}
-
-// The inn and way houses have a steep front gable and a long, low side roof.
-const homes = [
-  { x: 145, w: 28, h: 41, rise: 22, lit: true },
-  { x: 232, w: 48, h: 72, rise: 40, balcony: true },
-  { x: 794, w: 39, h: 60, rise: 34, balcony: true },
-  { x: 1044, w: 47, h: 50, rise: 28, dormers: true },
-  { x: 1181, w: 35, h: 46, rise: 38 },
-  { x: 1342, w: 42, h: 61, rise: 28, lit: true, dormers: true },
-]
-function cottage(b, home, f) {
-  const { d, line } = b
-  const { x, w, h, rise, balcony } = home
-  const lit = home.lit || f.restored
-  const y = Math.round(f.ground(x)),
-    top = y - h
-  const chimney = x + Math.floor(w * 0.56)
-  foundation(b, x - w - 1, x + w + 2, y - 2, f.ground)
-  d(ink, x - w, top, w * 2 + 1, h)
-  for (let j = 0; j < h - 4; j += 5) {
-    d(log, x - w + 2, top + j, w * 2 - 3, 4)
-    d('#945054', x - w + 2, top + j, w * 2 - 3)
-    d('#432b43', x - w + 1, top + j + 2, 6, 2)
-    d('#432b43', x + w - 8, top + j + 2, 6, 2)
-  }
-  d(ink, x - 10, y - 36, 21, 35)
-  d('#974e4b', x - 8, y - 33, 17, 29)
-  for (let u = -6; u <= 6; u += 4) d(log, x + u, y - 30, 2, 25)
-  pane(b, x - 5, y - 30, 10, 8, lit)
-  d(peach, x + 5, y - 15, 2, 2)
-  for (const s of [-1, 1]) {
-    const u = x + s * Math.round(w * 0.65)
-    pane(b, u - 5, y - 30, 10, 15, lit)
-    d('#38223a', u - 9, y - 11, 18, 3)
-    d(snow, u - 8, y - 12, 15, 2)
-    if (h > 56) pane(b, u - 6, y - 54, 12, 11, lit)
-  }
-  if (balcony) {
-    for (const s of [-1, 1]) {
-      d(ink, x + s * (w - 3) - 2, y - 45, 5, 48)
-      line(ink, x + s * (w - 3), y - 21, x + s * (w - 16), y - 38, 3)
-    }
-    d(ink, x - w - 4, y - 39, w * 2 + 9, 6)
-    for (let u = 2 - w; u < w; u += 6) d(ink, x + u, y - 47, 2, 10)
-    d(ink, x - w - 4, y - 48, w * 2 + 9, 3)
-    d(snow, x - w - 4, y - 50, w * 2 + 9, 2)
-    d('#b54649', x - 7, y - 49, 15, 15)
-    d('#ee8555', x - 6, y - 48, 13, 2)
-    path(b, cream, [
-      [x, y - 46],
-      [x + 4, y - 41],
-      [x, y - 36],
-      [x - 4, y - 41],
-      [x, y - 46],
-    ])
-    d(peach, x - 1, y - 42, 3, 3)
-  }
-  d(ink, chimney - 5, top - rise - 6, 11, rise + 10)
-  d('#854f5a', chimney - 3, top - rise - 5, 5, rise + 6)
-  d(ink, chimney - 7, top - rise - 7, 15, 5)
-  d(snow, chimney - 7, top - rise - 9, 15, 3)
-  if (home.dormers) {
-    for (let j = 0; j < rise; j++) {
-      const span = w - 17 + Math.round((24 * j) / rise)
-      d(ink, x - span, top - rise + j, 2 * span + 1)
-      d(j % 5 === 0 ? '#6d85af' : '#486087', x - span + 1, top - rise + j, 2 * span - 1)
-      if (j < 6 || j > rise - 4) d(snow, x - span, top - rise + j, 2 * span + 1)
-    }
-    for (const u of [-17, 17]) {
-      roof(b, x + u, top - 6, 14, 14)
-      pane(b, x + u - 4, top - 13, 8, 8, lit)
-    }
-    d(ink, x - w - 6, top, w * 2 + 13, 4)
-    for (let u = -24; u < 24; u += 6) {
-      d(u % 12 ? '#b44851' : '#d8775b', x + u, y - 40, 6, u % 12 ? 8 : 6)
-      d(snow, x + u, y - 42, 6, 3)
-    }
-  } else {
-    roof(b, x, top, w + 8, rise)
-    pane(b, x - 5, top - rise * 0.57, 10, 9, lit)
-  }
-  for (const s of [-1, 1]) {
-    const u = x + s * w
-    drift(b, u, Math.round(f.ground(u)) + 1, 12)
-  }
-}
-
-// Split logs under a lean-to with a pair of red socks drying by the stove.
-function woodStore(b, ground) {
-  const { d, line, disk } = b
-  for (const x of [328, 389]) b.post(x, ground(x), ground(x) - (x === 328 ? 184 : 193))
-  line(ink, 320, 182, 399, 193, 6)
-  line(ice, 320, 180, 399, 191, 4)
-  line(snow, 320, 178, 399, 189, 3)
-  for (let i = 0; i < 9; i++) {
-    const x = 333 + i * 6
-    for (let j = 0; j < 4 - Math.floor(i / 3); j++) {
-      const y = ground(x) - 2 - j * 6
-      disk(ink, x, y, 4)
-      disk(j % 2 ? rose : '#9a5350', x, y, 3)
-      d(peach, x - 2, y - 1, 3)
-      d(log, x, y)
-    }
-  }
-  cable(b, 276, 148, 329, 37, 4)
-  for (const u of [295, 310]) {
-    const v = 148 + ((u - 276) * 37) / 53 + 4
-    d('#a4394b', u, v, 6, 11)
-    d('#e8614d', u, v + 7, 10, 5)
-    d(snow, u, v, 6, 2)
-    d(peach, u + 8, v + 8, 2, 3)
-  }
-}
-
-function iceYard(b, ground) {
-  const { d, line } = b
-  // Tongs hang under the winch. Cut blocks are stacked on a runner sled.
-  for (const x of [438, 489]) {
-    b.post(x, ground(x), ground(x) - 167)
-    line(ink, x, 187, x + 15, 170, 3)
-  }
-  d(ink, 429, 164, 96, 7)
-  d(rose, 430, 165, 94, 2)
-  d(snow, 429, 161, 96, 4)
-  line(ink, 439, 171, 515, 158, 2)
-  wheel(b, 440, 204, 12, rose, peach)
-  d(ink, 440, 166, 2, 27)
-  d(ink, 512, 163, 2, 38)
-  wheel(b, 513, 165, 6, rose, peach)
-  for (const s of [-1, 1]) {
-    line(ink, 512, 198, 512 + s * 9, 208, 3)
-    d(ink, 512 + s * 9, 208, 3, 7)
-  }
-  foundation(b, 440, 513, 252, ground)
-  for (let i = 0; i < 3; i++) {
-    for (let j = 0; j < 3 - i; j++) {
-      const x = 450 + i * 8 + j * 16,
-        y = 229 - i * 13
-      d(ink, x, y, 17, 15)
-      d('#5382a8', x + 1, y + 1, 15, 13)
-      d('#8fcfdc', x + 2, y + 2, 12, 9)
-      d(snow, x + 1, y + 1, 14, 2)
-      line('#bbe8ed', x + 3, y + 8, x + 8, y + 3, 2)
-    }
-  }
-  for (const x of [456, 486]) d(ink, x, 243, 4, 8)
-  d(ink, 444, 243, 58, 3)
-  d(rose, 443, 249, 67, 3)
-  line(rose, 508, 249, 514, 242, 3)
-  drift(b, 528, ground(528) + 1, 17)
 }
 
 function beacon(b, y, on) {
@@ -551,13 +320,18 @@ function land(b, f) {
     [8, 100],
     [52, 160],
     [94, 96],
+    [183, 127],
+    [224, 86],
+    [257, 106],
     [297, 144],
     [371, 100],
-    [403, 129],
+    [406, 63],
     [534, 93],
     [628, 123],
     [663, 93],
     [756, 138],
+    [786, 97],
+    [817, 60],
     [928, 112],
     [961, 148],
     [992, 91],
@@ -567,22 +341,30 @@ function land(b, f) {
     [1423, 147],
   ])
     fir(b, x, Math.round(ground(x)), h)
-  for (const home of homes) cottage(b, home, f)
-  woodStore(b, ground)
-  iceYard(b, ground)
-  foundation(b, 834, 886, Math.floor(ground(860)) - 4, ground)
-  // The string of lights spans the valley between two actual eaves.
-  const y = ground(794) - 57
-  cable(b, 831, y, 1003, ground(1044) - 48 - y, 26)
-  for (let i = 1; i < 12; i++) {
-    const a = i / 12,
-      x = 831 + 172 * a,
-      v = y + (ground(1044) - 48 - y) * a + 104 * a * (1 - a)
-    d(ink, x - 2, v, 5, 8)
-    d(restored ? peach : slate, x - 1, v + 3, 3, 4)
-    if (restored) glow(b, x, v + 4, 9)
+  // Snow collects on the uphill faces of the boulder fields.
+  for (const [x, w, h] of [
+    [20, 24, 24],
+    [126, 28, 21],
+    [178, 32, 39],
+    [224, 19, 27],
+    [285, 28, 26],
+    [358, 24, 19],
+    [384, 28, 17],
+    [521, 24, 20],
+    [622, 17, 17],
+    [770, 30, 26],
+    [808, 17, 19],
+    [986, 32, 28],
+    [1031, 26, 33],
+    [1194, 26, 19],
+    [1243, 30, 35],
+    [1372, 26, 21],
+  ]) {
+    const foot = Math.round(ground(x)) + 7
+    b.rock(x, foot, w, h, [ink, '#24355a', slate, '#6584ab'])
+    drift(b, x - 1, foot - h + 2, Math.round(w * 0.65))
   }
-  beacon(b, 211, restored)
+  beacon(b, ground(1120), restored)
   for (const x of [22, 62, 167, 288, 397, 535, 671, 892, 950, 989, 1096, 1141, 1229, 1264, 1393]) {
     drift(b, x, ground(x) + 1, 12 + (x % 8))
   }
@@ -602,15 +384,10 @@ function land(b, f) {
 }
 
 function live(b, f) {
-  for (const home of homes) {
-    const x = home.x + Math.floor(home.w * 0.56)
-    if ((home.lit || f.restored) && near(f, x))
-      smoke(b, x, Math.round(f.ground(home.x)) - home.h - home.rise - 10, f.t + x)
-  }
   if (!f.restored || !near(f, 1120)) return
   for (let i = -3; i <= 3; i++) {
     const h = 13 + Math.sin(f.t * 5 + i * 2) * 4 - Math.abs(i) * 2
-    b.d(i % 2 ? cream : '#fff7d5', 1119 + i * 2, 100 - h, 2, h)
+    b.d(i % 2 ? cream : '#fff7d5', 1119 + i * 2, f.ground(1120) - 111 - h, 2, h)
   }
 }
 

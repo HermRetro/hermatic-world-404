@@ -2,9 +2,11 @@ import { marker, touch } from './trail.js'
 import { sanctuary, sanctuaryLife } from '../nature/sanctuary-art.js'
 import { clamp, lerp } from '@hermretro/hermatic-engine/core/math'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush, ink, peach, cream } from '../brush.js'
-import { fixture, fixtures, open } from './places.js'
-import { arch, glow, lamp, staircase } from './details.js'
+import { brush, ink, cream } from '../brush.js'
+import { fixture, open } from './places.js'
+import { arch, staircase, stonePassage } from './details.js'
+import { cleft, outcrop } from './recess.js'
+import { windowViews } from './windows.js'
 import { buildings, buildingLife } from './buildings.js'
 import { forest, forestLife, caverns, lakeLife } from './wilds.js'
 import { ruins, ruinsLife } from './ruins.js'
@@ -28,13 +30,28 @@ function build(place, night) {
   const layer = canvas(1040, 850),
     ctx = layer.getContext('2d')
   ctx.translate(180, 400)
-  const b = brush(ctx)
+  const windows = windowViews(ctx)
+  const b = { ...brush(ctx), view: windows.capture }
   const artist = place.kind ? bonus : artists[place.id]
   artist[0](b, place, night)
   for (const gate of place.doors) {
-    if (place.id !== 'pines') arch(b, gate.x, gate.floor.y, place.id !== 'cabin' && place.id !== 'mill')
+    const {
+      x,
+      floor: { y },
+    } = gate
+    if (place.kind && place.kind !== 'tide') {
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(x - 105, y - 150, 211, 150)
+      ctx.clip()
+      outcrop(b, x, () => y, place.kind, true)
+      ctx.restore()
+    } else if (place.kind === 'tide' || place.id === 'caverns') cleft(b, x, y, place.kind ?? place.id)
+    else if (gate.needs) stonePassage(b, x, y)
+    else if (place.id === 'mill' || place.id === 'cabin' || place.id === 'observatory')
+      arch(b, x, y, place.id === 'observatory')
   }
-  return { layer, place, night, artist }
+  return { layer, place, night, artist, windows }
 }
 export function followRoom(view, g, dt, layout, reduce) {
   const { W, H } = layout,
@@ -76,9 +93,9 @@ export function paintInterior(ctx, view, g, layout, t) {
   ctx.save()
   ctx.translate(-ox, -oy)
   if (place.id !== 'caverns') d(ink, ox, 0, W, 600)
+  interior.windows.paint(b, g, t, ox, oy, W, H)
   ctx.drawImage(interior.layer, -180, -400)
   interior.artist[1](b, g, t)
-  for (const gate of place.doors) glow(b, gate.x, gate.floor.y - 34, 31)
   for (const link of place.links) {
     if (open(g, link)) staircase(b, link)
     else {
@@ -93,18 +110,10 @@ export function paintInterior(ctx, view, g, layout, t) {
       for (let i = 0; i < 16; i++) b.hanging(24 + i * 36, y, 5 + ((i * 13) % 24))
     }
   }
-  for (let i = 0; i < 34; i++) {
-    const x = 32 + ((i * 71) % 540) + S(t + i) * 6,
-      y = ((i * 31 - t * 5) % 420) - 190
-    d('#ffe4ad75', x, y)
-  }
   const target = fixture(g)
-  if (!g.hero.climbing) {
-    for (const p of fixtures(g)) {
-      const active = target?.x === p.x
-      const y = g.room.floor.y - (active ? 69 : p.label === 'Down' ? 24 : p.label === 'Pull' ? 91 : 80)
-      marker(b, p.x, y, t, active)
-    }
+  if (target && !g.hero.climbing) {
+    const height = target.dial === undefined ? 69 : 86
+    marker(b, target.x, g.room.floor.y - height, t, true)
   }
   ctx.restore()
   return { x: R(g.hero.x) - ox, y: R(g.hero.y) - oy }

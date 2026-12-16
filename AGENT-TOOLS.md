@@ -65,9 +65,9 @@ Call `world404_routes` with `{}` to read the jetty entrance sequence, terrain, i
 }
 ```
 
-Use `world404_landscape_capture` with `{"id":"coast","x":720,"restored":true,"hour":22}` for a camera study. Set `phone` to true to check the narrow view. A study positions the camera and sets the local repair state directly. Use an input replay to prove a route is playable. These tools work in read-only mode.
+Use `world404_landscape_capture` with `{"id":"coast","x":720,"restored":true,"hour":22}` for a camera study. Set `phone` to true to check the narrow view. A study positions the camera and previews the repaired landscape. It leaves the signal, inventory and prompt unchanged. Use an input replay to prove a route is playable. These tools work in read-only mode.
 
-The route guide includes mailboxes. A voyage replay reports the current destination in `mailTo` when carrying post. The voyage is authored in `src/frontier/`. The editor and `world404_write` change the mainland design document only.
+The route guide lists salvage, stations, crossings and signals. Complete the local constellation before repairing each landmark. The voyage is authored in `src/frontier/`. The editor and `world404_write` change the mainland design document only.
 
 ## Save an approved draft
 

@@ -1,6 +1,6 @@
 // Scene modules cache their drawing surfaces at import time.
 import { compose, scene } from './native/layers.mjs'
-import { paint, resize } from './render.js'
+import { paint, resize, crossing, facing } from './render.js'
 import { action, advance, newGame, percent, respawn } from './game.js'
 import { clearProgress, loadProgress, recordEvent } from './progress.js'
 import { setTime } from './nature/simulation.js'
@@ -56,6 +56,7 @@ export default function create({ canvas }) {
     if (press.pause || press.map) return show(panel ? '' : press.map ? 'map' : 'paused')
     if (panel) return choose(press)
     if (press.reset && game.started) {
+      crossing.reset()
       respawn(game)
       return
     }
@@ -65,7 +66,7 @@ export default function create({ canvas }) {
       resize(game)
     }
     const started = game.started
-    const result = advance(game, input.read(held, press))
+    const result = advance(game, crossing.filter(input.read(held, press)))
     if (!started && game.started) sound.resume()
     recordEvent(game, result, storage)
     if (result === 'win') show('won')
@@ -79,7 +80,7 @@ export default function create({ canvas }) {
       paint(game, dt, event)
     } else if (!game.started) paint(game, 0, null)
     event = undefined
-    compose(ctx, game.away?.hero ?? game.hero)
+    compose(ctx, facing)
     if (panel) journal(ctx, game, panel, choice, dirty)
     else hud(ctx, game)
     dirty = false
@@ -93,7 +94,6 @@ export default function create({ canvas }) {
       room: game.room?.place.id ?? null,
       ride: game.away?.ride || null,
       errands: game.errands.size,
-      mailTo: game.journey?.post.destination()?.id ?? null,
       visited: game.journey?.seen.size ?? 0,
       star: game.away
         ? game.journey.puzzles.solved(game.away.zone.id) || game.journey.trials.solved(game.away.zone.id)

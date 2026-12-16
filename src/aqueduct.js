@@ -2,47 +2,31 @@ import { sampleFooting } from '@hermretro/hermatic-engine/art'
 import { floorAt } from './atlas.js'
 import { ink, peach, plum } from './brush.js'
 
-const spacing = 110
-const first = 2420
-const last = 3850
-const capital = (x) => floorAt(x) - Math.round(91 + 28 * Math.sin(x)) - 12
+// Two level sections survive the collapse. The spring and chain sit inside
+// the western arches. At the wheel the intake taps the last eastern shaft.
+const sections = [
+  [2740, 2855, 2978],
+  [3544, 3630],
+]
+const meridian = 9020
 
-// Draw the entire footing behind the hillside. The trail then cuts a precise
-// silhouette through the lowest course, including its grass and snow.
-function footing(x, radius) {
-  return sampleFooting(x - radius, x + radius, floorAt).bottom
-}
-
-function arch(x, left, right, rise, width) {
-  const u = x / width
-  return Math.round(left + (right - left) * u - rise * Math.sqrt(4 * u * (1 - u)))
-}
-
-function vault({ d }, x) {
-  const left = capital(x)
-  const right = capital(x + spacing)
-  // The outer curve straddles the shafts. The smaller opening leaves a
-  // broad, solid springer resting on each cap, even on the steepest span.
-  const inset = 14
-  for (let i = 0; i <= spacing; i++) {
-    const top = arch(i, left, right, 35, spacing)
-    const bottom =
-      i < inset
-        ? left
-        : i > spacing - inset
-          ? right
-          : arch(i - inset, left, right, 18, spacing - 2 * inset)
-    const h = bottom - top + 1
-    d(ink, x + i, top, 1, h)
-    if (h > 4 && i % 11) d(plum, x + i, top, 1, h - 4)
-    d('#a16673', x + i, top, 1, 4)
-    d('#ffb377', x + i, top)
+function vault({ d }, x, end, top) {
+  const span = end - x
+  const radius = span / 2 - 14
+  for (let i = 0; i <= span; i++) {
+    const u = (i - span / 2) / radius
+    const rise = Math.round(35 * Math.sqrt(Math.max(0, 1 - u * u)))
+    const height = 49 - rise
+    d(ink, x + i, top - 48, 1, height)
+    if (i % 13) d(plum, x + i, top - 43, 1, height - 9)
+    d('#9a5964', x + i, top - 47, 1, 4)
+    d('#e5936c', x + i, top - 47)
+    if (Math.abs(u) <= 1 && i % 9) d('#805068', x + i, top - rise - 5, 1, 3)
   }
 }
 
-function pier({ d, hanging }, x) {
-  const top = capital(x)
-  const base = footing(x, 15)
+function pier({ d, hanging }, x, top) {
+  const base = sampleFooting(x - 15, x + 15, floorAt).bottom
   for (let y = top + 10; y < base; y += 11) {
     d('#1d213c', x - 15, y, 31, 11)
     d('#483954', x - 14, y + 1, 19, 10)
@@ -56,8 +40,8 @@ function pier({ d, hanging }, x) {
 }
 
 function orrery({ d }, x) {
-  const top = floorAt(x) - 36 - Math.round(Math.abs(Math.sin(x)) * 61)
-  const height = footing(x, 9) - top
+  const top = floorAt(x) - 64
+  const height = sampleFooting(x - 9, x + 9, floorAt).bottom - top
   d(ink, x - 9, top, 19, height)
   d(plum, x - 7, top, 7, height)
   d('#9d728a', x - 8, top, 2, height)
@@ -70,14 +54,13 @@ function orrery({ d }, x) {
   d('#ffdb97', x - 1, top - 16, 3, 4)
 }
 
-// Absolute coordinates and a shared paint order keep a cap or arch identical
-// in both chunks. Every third span has fallen away in the Twilight Ruins.
+// Use the same datum and paint order on both sides of a strip boundary.
 export function paintPiers(b, left, right) {
-  const start = Math.floor((left - 20) / spacing) * spacing
-  for (let x = start; x < right; x += spacing)
-    if (x >= first && x < last && x % (3 * spacing)) vault(b, x)
-  for (let x = start; x < right + 20; x += spacing) {
-    if (x >= first && x <= last) pier(b, x)
-    if (x >= 8490) orrery(b, x)
+  for (const piers of sections) {
+    if (piers.at(-1) + 19 < left || piers[0] - 19 >= right) continue
+    const top = Math.min(...piers.map((x) => floorAt(x))) - 78
+    for (let i = 1; i < piers.length; i++) vault(b, piers[i - 1], piers[i], top)
+    for (const x of piers) pier(b, x, top)
   }
+  if (left <= meridian + 14 && right > meridian - 13) orrery(b, meridian)
 }

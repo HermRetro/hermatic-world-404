@@ -178,6 +178,23 @@ export function compile(doc) {
     if ('coin' in change) valid(!lockedCoin(p), 'Reserved pickup')
     if ('camp' in change) valid(!p.trail && p !== map.start && !p.flag, 'Reserved camp')
   }
+  for (const camp of map.camps) {
+    const x = camp.fire.x
+    // The original 404 clearing also contains the spawn. A draft may
+    // attach a climb at its far edge, but never a passage onto the fire.
+    valid(
+      !map.shafts.some((s) => Math.abs(s.x - x) < (camp === map.start ? 35 : 55)),
+      'Trail access overlaps fire ' + camp.key,
+    )
+    valid(
+      !map.mainTrail.some((p) => p.door !== null && Math.abs(p.x - x) < 55),
+      'Passage overlaps fire ' + camp.key,
+    )
+    valid(
+      !map.camps.some((p) => p !== camp && Math.abs(p.fire.x - x) < 56),
+      'Campfires overlap at ' + camp.key,
+    )
+  }
   for (const site of sites) {
     const name = site.trail ?? ''
     const path = map.paths.get(name)
@@ -190,7 +207,7 @@ export function compile(doc) {
     )
     valid(
       !map.ledges.some(
-        (p) => p.trail === name && Math.abs(site.x - p.x) <= 23 && (p.door !== null || p.ladder),
+        (p) => p.trail === name && Math.abs(site.x - p.x) <= 23 && (p.door !== null || p.access),
       ),
       'Entrance overlaps ' + site.label,
     )

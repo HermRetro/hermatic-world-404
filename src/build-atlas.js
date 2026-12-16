@@ -127,13 +127,23 @@ function buildBranches(trails, trunk, paths, place) {
       requireMap(!junctions.has(i) && !main.bell && !main.flag, 'Blocked ladder at column ' + i)
       junctions.add(i)
       const [top, bottom] = main.y < y ? [main, p] : [p, main]
-      bottom.ladder = bottom.y - top.y
-      shafts.push({ x: main.x, top, bottom })
+      bottom.ascent = bottom.y - top.y
       const side = i === from ? 0 : 1
-      const stops = trail.stops?.[side] ?? Math.floor(bottom.ladder / 153)
+      const kind = trail.access?.[side] ?? 'ladder'
+      requireMap(['ladder', 'rope', 'vine', 'lift', 'tunnel'].includes(kind), 'Invalid access for ' + id)
+      top.access = bottom.access = kind
+      if (kind === 'lift') bottom.liftTrail = top.trail
+      if (kind === 'tunnel') {
+        // Only bypass a return shaft. The west climb carries a collectible.
+        requireMap(side === 1 && bottom === p, 'Invalid return tunnel for ' + id)
+        top.tunnel = bottom.id
+        bottom.tunnel = top.id
+      }
+      shafts.push({ x: main.x, top, bottom, kind })
+      const stops = trail.stops?.[side] ?? Math.floor(bottom.ascent / 153)
       requireMap(Number.isInteger(stops) && stops >= 0, 'Invalid shaft stops for ' + id)
       for (let j = 1; j <= stops; j++) {
-        const height = bottom.y - Math.round((bottom.ladder * j) / (stops + 1))
+        const height = bottom.y - Math.round((bottom.ascent * j) / (stops + 1))
         place(id + ':shaft:' + side + ':' + j, i, height, {
           shaft: true,
           trail: name,
@@ -201,7 +211,10 @@ export function buildAtlas(regions, points = {}) {
       cart: -1,
       requiresBells: false,
       camp: false,
-      ladder: 0,
+      ascent: 0,
+      access: '',
+      tunnel: null,
+      fire: null,
       door: null,
       bell: 0,
       trail: '',
@@ -229,6 +242,13 @@ export function buildAtlas(regions, points = {}) {
     p.camp = change.camp ?? p.camp
   }
 
+  // Save keys identify the original survey columns. Each hearth can move
+  // independently to a flat shelf without moving the path or its pickups.
+  const camps = ledges.filter((p) => p.camp)
+  for (const p of camps) {
+    const x = regions[p.region].hearths?.[p.key] ?? p.x
+    p.fire = { x, y: floorAt(x, p.trail) }
+  }
   const coinPositions = new Map()
   for (const [col, x] of relocated) coinPositions.set(trunk.get(col), x)
   const coinX = (p) => coinPositions.get(p) ?? p.x
@@ -252,7 +272,7 @@ export function buildAtlas(regions, points = {}) {
     start,
     summit,
     totalCoins: ledges.filter((p) => p.coin).length,
-    camps: ledges.filter((p) => p.camp),
+    camps,
     coinX,
     coinY,
     nearest,

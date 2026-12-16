@@ -1,4 +1,5 @@
 import { createModuleStream } from '@hermretro/hermatic-engine/streaming'
+import { summit, ledges } from '../atlas.js'
 import { jetty, neighbor } from '../frontier/routes.js'
 import { entrances } from '../interiors/places.js'
 import { thresholds } from '../nature/secrets.js'
@@ -32,6 +33,7 @@ const stream = createModuleStream(catalog, {
 })
 export const pack = stream.get
 export const rules = () => pack('voyage')
+export const requestJournal = () => stream.require(['voyage'])
 const warmed = new Set()
 const retried = new Set()
 function approach(id) {
@@ -40,6 +42,7 @@ function approach(id) {
   stream.warm([id])
 }
 
+const passages = ledges.filter((p) => p.door !== null)
 const doors = [...entrances, ...thresholds].map((p) => p.outside)
 export function prepare(g, width) {
   if (g.away) {
@@ -55,6 +58,10 @@ export function prepare(g, width) {
     return
   }
   if (!g.started) return
+  if (g.logbook && !pack('voyage')) {
+    approach('voyage')
+    if (g.hero.x > summit.x - 380) return stream.require(['voyage'])
+  }
   const x = g.hero.x
   if (Math.abs(x - jetty) < 270) {
     approach('voyage')
@@ -63,6 +70,13 @@ export function prepare(g, width) {
   if (g.sailing && !pack('voyage')) return stream.require(['voyage', province(g.logbook?.last)])
   if (!warmed.has('rooms') && doors.some((door) => Math.abs(x - door) < 200)) approach('rooms')
   const reach = width / 2 + 36
+  for (const mouth of passages) {
+    if (mouth.trail !== g.trail || Math.abs(mouth.x - x) > 240) continue
+    const destination = ledges[mouth.door]
+    if (destination.trail) approach('paths')
+    for (const { id, start, end } of districts)
+      if (destination.x + reach >= start && destination.x - reach <= end) approach(id)
+  }
   if (!pack('paths')) {
     if (g.trail || g.hero.climbing || g.hero.y > 315 || x + reach > 1940 || x - reach < -734)
       return stream.require(['paths'])

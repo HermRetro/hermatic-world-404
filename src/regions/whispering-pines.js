@@ -12,11 +12,13 @@ export default {
     [190, 167, 167, 200],
     [209, 221, 184, 196],
   ],
+  hearths: { 'main:-16': -1674, 'main:-8': -904 },
   camps: [-24, -16, -8],
   extraCoins: [-21],
   trails: [
     {
       id: 'pine-crown',
+      access: ['vine', 'rope'],
       name: 'Pine Crown',
       offsets: [-12, -65, -93, -93, -43, -50],
       from: -22,
@@ -27,6 +29,7 @@ export default {
     },
     {
       id: 'root-hollow',
+      access: ['ladder', 'tunnel'],
       name: 'Root Hollow',
       offsets: [14, 59, 64, 37, 42],
       from: -14,

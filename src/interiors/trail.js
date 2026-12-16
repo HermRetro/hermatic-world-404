@@ -1,5 +1,5 @@
 import { exterior } from './exteriors.js'
-import { hiddenDoors } from '../nature/sanctuary-art.js'
+import { hiddenDoors } from '../nature/hidden-doors.js'
 import { brush, ink, peach, cream } from '../brush.js'
 import { floorAt } from '../atlas.js'
 import { entrance, entrances, open } from './places.js'
@@ -8,7 +8,8 @@ import { fireflies, shard } from './rooms/trail-art.js'
 export const touch = globalThis.matchMedia?.('(any-pointer: coarse)') ?? { matches: false }
 const R = Math.round,
   S = Math.sin
-export function marker(b, x, y, t, active) {
+export function marker(b, x, y, t, active, opening = false) {
+  if (!active && !opening) return
   const { d } = b
   y += R(1.5 * S(t * 3))
   if (!active || touch.matches) {
@@ -28,12 +29,12 @@ export function trailDoors(ctx, g, t, ox, oy, W) {
   const nearby = entrance(g)
   for (const gate of entrances) {
     const x = gate.outside - ox
-    if (x < -130 || x > W + 134 || !open(g, gate)) continue
+    if (x < -130 || x > W + 134) continue
     const y = floorAt(gate.outside) - oy
     const b = brush(ctx, gate.outside + 5000)
     const id = gate.place.id
     // The cabin is already painted into the lake panorama.
-    if (id !== 'cabin') exterior(ctx, gate, ox, oy)
+    if (id !== 'cabin') exterior(ctx, gate, ox, oy, open(g, gate))
     if (id === 'pines') {
       fireflies(b, x, y - 34, t)
       if (g.discoveries.has('beacon')) lamp(b, x + 36, y - 69, t)
@@ -44,6 +45,7 @@ export function trailDoors(ctx, g, t, ox, oy, W) {
       }
       glow(b, x, y - 23, 23, true)
     }
-    if (!g.trail && !g.hero.climbing) marker(b, x, y - 76, t, nearby === gate)
+    if (!g.trail && !g.hero.climbing)
+      marker(b, x, y - 76, t, nearby === gate, !g.started && id === 'cabin')
   }
 }

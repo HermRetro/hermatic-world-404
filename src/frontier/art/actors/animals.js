@@ -52,9 +52,9 @@ const claw = pattern(-14, -13, [
   '..KrrrK.',
   '...KKK..',
 ])
-function crab(b, t, friendly) {
+function crab(b, t) {
   for (const side of [-1, 1]) {
-    const lift = side === 1 && friendly ? 4 : R(1.5 * S(t * 4 + side))
+    const lift = R(1.5 * S(t * 4 + side))
     b.ctx.save()
     b.ctx.scale(side, 1)
     b.line(ink, -11, -8 - lift, -7, -4, 4)
@@ -107,7 +107,7 @@ const squirrel = pattern(-6, -15, [
   '.KLLLooKKooK....',
   '..KKKKKKKKKK....',
 ])
-function chipmunk(b, t, friendly) {
+function chipmunk(b, t) {
   const x = R(1.5 * S(t * 3))
   for (const [i, color] of [ink, dyes.L, dyes.o].entries()) {
     const r = 5 - i
@@ -117,31 +117,11 @@ function chipmunk(b, t, friendly) {
   b.d(peach, -11 + x, -14, 4)
   b.d(peach, -12 + x, -13, 2, 3)
   squirrel(b)
-  if (friendly) {
+  if (S(t * 2) > 0) {
     b.disk('#553361', 9, -6, 2)
     b.d('#b69bd1', 8, -7, 2)
     b.d(dyes.M, 9, -9, 2)
   }
-}
-const lizard = pattern(-9, -10, [
-  '...........KKK..KK..',
-  '..........KYooKKYoK.',
-  '.........KGoKKooKKGK',
-  '.......KKKooKKooKKrK',
-  '....KKKGGNrrooGoooNK',
-  '..KKGoNNNNoNNNNNNNK.',
-  'KKNNNNNGoNNoYYYYYK..',
-  'KPNNGoNNNNNNGGGKK...',
-  '.KKKKooKKKKooKK.....',
-  '.....KKK...KKK......',
-])
-function salamander(b, t) {
-  for (let i = 0; i < 10; i++) {
-    const y = -4 + R(i * 0.23 * S(t * 3 - i * 0.5))
-    b.d(ink, -8 - i, y, 1, i < 6 ? 3 : 2)
-    b.d(i % 4 < 2 ? dyes.o : plum, -8 - i, y + 1)
-  }
-  lizard(b)
 }
 const molehill = pattern(-9, -12, [
   '......KKKKKK....',
@@ -166,61 +146,6 @@ function mole(b, t) {
   b.d(dyes.M, -5, -12, 1, 4)
   b.disk(dyes.T, -5, -13, 3, 2)
   b.d(cream, -6, -15, 3)
-}
-const stowaway = pattern(-7, -13, [
-  '......KKKK..KKK.',
-  '.....KsssgKKsggK',
-  '.....KsRRsgsgRgK',
-  '.....KsRRsggggK.',
-  '....KKgssgggggK.',
-  '...KsgggggsKsggK',
-  '..KsggggggsKsCsKK',
-  '.KsgggggggsCCCCBK',
-  'KgggggVgggsCCCK..',
-  'KggggVVggsCCCK...',
-  '.KVVVVVggssKK....',
-  '..KRRRKKKRRK.....',
-  '...KKK...KKK.....',
-])
-function mouse(b, t, friendly) {
-  for (let i = 0; i < 9; i++) {
-    const y = -4 + Math.sin(i * 0.58 + t * 2) * i * 0.3
-    b.d(ink, -7 - i, y, 1, 2)
-    b.d('#fd9b90', -7 - i, y)
-  }
-  stowaway(b)
-  if (friendly && t % 2.5 > 2.15) {
-    b.d(dyes.s, 4, -8)
-    b.d(ink, 3, -7, 3)
-  }
-}
-const husky = pattern(-9, -17, [
-  '........KK.....KK..',
-  '.......KgVK...KVgK.',
-  '.......KsgVKKKVgsK.',
-  '.......KsRgggggRsK.',
-  '.......KVgssgsVggK.',
-  '......KVgVswsgVVggK',
-  '......KgCKKwwsKKwsK',
-  '...KKKKsCKKwwCKKwsK',
-  '..KssggswwwwKKwwwK.',
-  '.KgggVVgswwwwwwsK..',
-  '.KVVVVVVgssssssK...',
-  'KgVVVVVVgswwwwwK...',
-  'KssVVVggsswwwwsK...',
-  'KssgggsssswwssK....',
-  '.KsgsKKKKssKsK.....',
-  '.KwwsK..KwwKsK.....',
-  '.KKKKK..KKKKKK.....',
-])
-function dog(b, t) {
-  const y = R(2 * S(t * 6))
-  b.line(ink, -10, -7, -13, -12 + y, 5)
-  b.line(dyes.s, -9, -6, -12, -11 + y, 3)
-  b.d(cream, -12, -11 + y, 3, 2)
-  husky(b)
-  b.d(dyes.o, -2, -7, 8, 2)
-  b.d(peach, 4, -6, 2, 2)
 }
 const jay = pattern(-10, -16, [
   '.......KKK.........',
@@ -271,36 +196,6 @@ function fennec(b, t) {
   b.d(cream, -14, -8 + y, 3, 3)
   kit(b)
 }
-const tom = pattern(-7, -16, [
-  '......KK.....KK.',
-  '......KgK...KgK.',
-  '......KVRKKKRVK.',
-  '......KPPVgVPPK.',
-  '.....KPPPVgVPPPK',
-  '.....KPPYYgPYYPK',
-  '.....KPPKYCgKYVK',
-  '.....KPgCCrCCgPK',
-  '....KKPVgCCCgVK.',
-  '...KVPVPPgCgPK..',
-  '..KVPPPPPgCgPK..',
-  '.KVPVPPPPgCgPK..',
-  '.KVPPPPPPPgPPK..',
-  '.KPPPPPPPKPPPK..',
-  '..KggggPKssKssK.',
-  '...KKKKKKKKKKKK.',
-])
-function cat(b, t) {
-  for (let i = 0; i < 11; i++) {
-    const x = -6 - 4 * Math.sin(i * 0.19) + i * 0.24 * S(t * 2)
-    b.d(ink, x, -4 - i, 4, 3)
-    b.d(i > 7 ? dyes.s : dyes.V, x + 1, -3 - i, 2)
-  }
-  tom(b)
-  if (S(t * 1.7) > 0.92) {
-    b.d(plum, 1, -11, 6, 2)
-    for (const x of [1, 5]) b.d(peach, x, -10, 2)
-  }
-}
 const owl = pattern(-7, -16, [
   '.KK..........KK.',
   '.KVKKKKKKKKKKVK.',
@@ -320,31 +215,20 @@ const owl = pattern(-7, -16, [
   '....KKKKKKKK....',
 ])
 function owlet(b, t) {
-  owl(b, 0, -R(1 + S(t * 3)))
+  owl(b)
   const x = -10 + R(2 * S(t * 2)),
     y = -15 + R(3 * S(t * 3))
   b.d(peach, x - 1, y, 3)
   b.d(cream, x, y - 1, 1, 3)
 }
 
-const heart = pattern(-3, -25, ['.KK.KK.', 'KYoKooK', 'KoooooK', '.KoooK.', '..KoK..', '...K...'])
-function companion(paint) {
-  return (b, t, friendly) => {
-    paint(b, t, friendly)
-    if (friendly) heart(b, 0, R(S(t * 3)))
-  }
-}
 export const animals = {
-  coast: companion(seal),
-  shore: companion(crab),
-  drowned: companion(axolotl),
-  amber: companion(chipmunk),
-  ember: companion(salamander),
-  root: companion(mole),
-  rail: companion(mouse),
-  frost: companion(dog),
-  cloud: companion(bluejay),
-  glass: companion(fennec),
-  silent: companion(cat),
-  basin: companion(owlet),
+  coast: seal,
+  shore: crab,
+  drowned: axolotl,
+  amber: chipmunk,
+  root: mole,
+  cloud: bluejay,
+  glass: fennec,
+  basin: owlet,
 }

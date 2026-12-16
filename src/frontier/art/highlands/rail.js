@@ -1,12 +1,12 @@
 import { ink, plum, violet, rose, peach, cream } from '../../../brush.js'
-import { cable, crate, forest, glow, near, pane, path, pennant, shape, smoke, wheel } from './marks.js'
+import { forest, glow, near, pane, path, pennant, shape, smoke, wheel } from './marks.js'
 
 const patina = '#437179',
   copper = '#a6524f',
   brass = '#da8957'
 
 function back(b, { night, H, W }) {
-  const { d, disk, rnd } = b
+  const { d, rnd } = b
   const far = night ? '#3d4a74' : '#956078'
   const light = night ? '#6979a0' : '#ec9779'
   const ridge = [
@@ -60,35 +60,6 @@ function back(b, { night, H, W }) {
       [x - 24, y + 40],
     ])
   }
-  // The high line vanishes into two tunnel mouths across the gorge.
-  const stone = night ? '#2a355a' : '#574061'
-  for (let x = 255; x < 1015; x += 38) {
-    d(stone, x, 174, 7, H - 174)
-    for (let j = 0; j < 16; j++) {
-      const h = 17 - Math.round(Math.sqrt(256 - (j - 16) ** 2))
-      d(stone, x + 6 + j, 174, 1, h)
-      d(stone, x + 38 - j, 174, 1, h)
-    }
-  }
-  d(stone, 255, 169, 767, 6)
-  d(light, 255, 169, 767)
-  for (const [x, y, side] of [
-    [260, 167, -1],
-    [1016, 167, 1],
-  ]) {
-    shape(b, stone, [
-      [x - side * 15, H],
-      [x - side * 15, y - 6],
-      [x + side * 18, y - 30],
-      [x + side * 74, y - 4],
-      [x + side * 129, H],
-    ])
-    disk(stone, x, y - 4, 14)
-    disk(light, x, y - 4, 10)
-    disk(ink, x, y - 4, 8)
-    d(ink, x - 8, y - 4, 17, 6)
-    d(peach, x - 4, y - 6, 2, 2)
-  }
   forest(
     b,
     [
@@ -115,42 +86,17 @@ function back(b, { night, H, W }) {
     far,
     25,
   )
-  // A cluster of switchbacks and signal boxes beyond the far bridge.
-  for (const [x, y] of [
-    [306, 167],
-    [332, 164],
-    [538, 163],
-    [557, 165],
-    [725, 165],
-    [740, 165],
-    [757, 164],
-    [941, 165],
-  ]) {
-    d(stone, x - 7, y - 6, 15, 170 - y + 6)
-    shape(b, stone, [
-      [x - 10, y - 6],
-      [x, y - 13],
-      [x + 11, y - 6],
-    ])
-    b.line(light, x - 10, y - 6, x, y - 13)
-    for (let u = -4; u <= 4; u += 4) d(night ? peach : light, x + u, y - 4, 1, 2)
-  }
-  // Below the high line, the river splits over the lip of the basalt.
-  for (const [x, y, w] of [
-    [330, 209, 11],
-    [455, 228, 19],
-    [487, 230, 7],
-    [650, 237, 21],
-    [688, 232, 9],
-    [865, 214, 16],
-    [890, 217, 6],
-  ]) {
-    d(night ? '#384e72' : '#646887', x, y, w, H - y)
-    d(night ? '#567399' : '#a794a1', x, y, w, 2)
-    for (let i = 1; i < w; i += 3) {
-      d('#adc8df52', x + i, y + 2, 1, 11 + rnd() * 45)
-      for (let j = 0; j < 4; j++) d('#aacae73b', x + i, y + 8 + rnd() * 86, 2, 4 + rnd() * 15)
-    }
+  // The river widens into a quiet reach at the bottom of the gorge.
+  const level = 291
+  d(night ? '#2a405e' : '#514761', 0, level, W, H - level)
+  for (let j = 0; j < 340; j++) {
+    const depth = rnd()
+    d(
+      j % 3 ? '#1d2b5366' : '#b899a66b',
+      rnd() * W,
+      level + depth * Math.max(0, H - level),
+      3 + depth * 19,
+    )
   }
   forest(
     b,
@@ -161,12 +107,12 @@ function back(b, { night, H, W }) {
       [252, 178],
       [316, 263],
       [390, 236],
-      [456, 338],
-      [603, 256],
-      [672, 342],
-      [733, 279],
-      [815, 258],
-      [865, 325],
+      [456, 358],
+      [566, 324],
+      [672, 351],
+      [733, 330],
+      [815, 318],
+      [865, 357],
       [947, 212],
       [988, 233],
       [1090, 165],
@@ -174,7 +120,7 @@ function back(b, { night, H, W }) {
       [1319, 168],
       [W, 175],
     ],
-    Math.max(H, 343),
+    Math.max(H, 358),
     '#212744',
     '#47405a',
     32,
@@ -250,69 +196,6 @@ function signal(b, x, y, open) {
   disk(open ? '#78ebc8' : '#f9715b', x, y - 70, 4)
   d(cream, x - 2, y - 72, 2, 2)
   glow(b, x, y - 70, 15, open ? '#27ffe01c' : '#ff653d20')
-}
-
-function waterTower(b, x, y, on) {
-  const { d, line, disk } = b
-  for (const s of [-1, 1]) {
-    const u = x + s * 22
-    d(ink, u - 4, y - 86, 9, 91)
-    d('#63354a', u - 2, y - 81, 4, 82)
-    d(rose, u - 3, y - 81, 1, 82)
-    line(ink, u, y - 77, x - s * 22, y - 13, 4)
-    line('#814451', u + 1, y - 77, x - s * 22 + 1, y - 13, 2)
-    d(ink, u - 7, y - 10, 15, 15)
-    d(violet, u - 6, y - 9, 13, 2)
-  }
-  d(ink, x - 31, y - 134, 63, 59)
-  for (let j = -28; j <= 28; j += 5) {
-    d(j < 11 ? '#7c3e48' : '#482b42', x + j, y - 131, 4, 54)
-    d(j < 11 ? '#c46351' : '#69394c', x + j, y - 131, 1, 54)
-  }
-  for (const h of [128, 111, 88, 79]) {
-    d(ink, x - 33, y - h, 67, 5)
-    d('#41455e', x - 32, y - h + 1, 65, 2)
-    d(rose, x - 31, y - h + 1, 35)
-    for (let j = -28; j < 32; j += 8) d(brass, x + j, y - h + 2)
-  }
-  shape(b, ink, [
-    [x - 38, y - 132],
-    [x, y - 155],
-    [x + 39, y - 132],
-  ])
-  shape(b, patina, [
-    [x - 36, y - 132],
-    [x, y - 154],
-    [x + 9, y - 132],
-  ])
-  path(b, peach, [
-    [x - 38, y - 132],
-    [x, y - 155],
-    [x + 39, y - 132],
-  ])
-  for (let j = -2; j < 3; j++) line('#27334b', x, y - 153, x + j * 11, y - 132)
-  d(ink, x - 39, y - 133, 79, 5)
-  d(rose, x - 38, y - 133, 77)
-  d(ink, x - 1, y - 164, 3, 10)
-  disk(ink, x, y - 164, 3)
-  d(peach, x - 1, y - 166, 2, 2)
-  // Gauge, ladder, swinging delivery pipe and the hoist chain.
-  d(ink, x - 9, y - 119, 8, 40)
-  d('#657e94', x - 7, y - 117, 4, 36)
-  d('#76d1d1', x - 7, y - (on ? 111 : 89), 4, on ? 30 : 8)
-  for (let h = 86; h < 117; h += 6) d(cream, x - 7, y - h, 2)
-  for (const u of [x + 18, x + 27]) d(ink, u, y - 132, 2, 123)
-  for (let h = 15; h < 132; h += 6) d('#bb8675', x + 19, y - h, 9)
-  d(ink, x + 32, y - 98, 7, 52)
-  line(ink, x + 34, y - 91, x + 68, y - 68, 2)
-  for (let i = 0; i < 11; i++) d(brass, x + 35 + i * 3, y - 91 + i * 2, 2)
-  d(ink, x + 32, y - 70, 41, 7)
-  d(rose, x + 34, y - 69, 36, 2)
-  d(ink, x + 67, y - 69, 7, 17)
-  d('#986061', x + 68, y - 67, 2, 14)
-  d(ink, x + 65, y - 56, 11, 5)
-  d(rose, x + 65, y - 56, 11)
-  wheel(b, x + 35, y - 66, 7, brass, cream)
 }
 
 function clockHouse(b, x, y, lit) {
@@ -407,11 +290,13 @@ function clockHouse(b, x, y, lit) {
 
 function land(b, f) {
   const { ground, restored, H } = f
-  const { d, line } = b
   for (const [x, h] of [
     [4, 144],
     [56, 108],
     [76, 82],
+    [127, 64],
+    [159, 123],
+    [184, 90],
     [230, 111],
     [279, 154],
     [306, 99],
@@ -422,59 +307,24 @@ function land(b, f) {
     [1432, 116],
   ])
     b.pine(x, ground(x) + 4, h, '#1a1d38', '#544260')
-  waterTower(b, 128, 221, restored)
-  // The coal merchant's scales and stacked ties at the west siding.
-  for (let i = 0; i < 12; i++) {
-    const x = 211 + i * 5
-    b.rock(x, ground(x), 7, 13 + Math.min(i, 12 - i) * 4, [ink, '#21203a', plum, violet])
-  }
-  d(ink, 205, 211, 65, 29)
-  for (let j = 0; j < 4; j++) {
-    d(ink, 205, 208 + j * 7, 65, 8)
-    d('#77404d', 206, 209 + j * 7, 63, 4)
-    d(rose, 206, 209 + j * 7, 63)
-  }
-  for (const x of [208, 236, 264]) b.post(x, ground(x), 24)
-  for (const x of [289, 319]) crate(b, x, Math.round(ground(x)), 12, 12)
-  wheel(b, 241, ground(241) - 14, 12, copper, peach)
-  signal(b, 354, 239, restored)
-  signal(b, 951, 239, restored)
-  const poles = [425, 591, 799, 982]
-  for (const [i, x] of poles.entries()) {
-    d(ink, x - 2, 128, 5, 113)
-    d('#8f535b', x - 1, 129, 1, 110)
-    d(ink, x - 5, 227, 11, 13)
-    for (const offset of [-7, 7]) {
-      const y = offset < 0 ? 134 : 143
-      if (i > 0) cable(b, poles[i - 1] + offset, y, x + offset, 0, 14, '#292038')
-      d(ink, x - 11, y + 2, 23, 3)
-      d(rose, x - 10, y + 2, 20)
-      d(ink, x + offset - 1, y - 2, 3, 5)
-      d('#b5b2ba', x + offset - 1, y - 2, 2)
-    }
-  }
-  viaduct(b, H)
-  clockHouse(b, 1120, 239, restored)
-  // Two strapped trunks wait on the porter's cart beside the bench.
-  line(ink, 1256, 222, 1269, 204, 3)
-  d(ink, 1265, 204, 10, 3)
-  d(ink, 1226, 220, 35, 5)
-  for (const x of [1234, 1254]) wheel(b, x, 229, 6, rose, peach)
-  for (const [x, y, w] of [
-    [1229, 219, 27],
-    [1233, 206, 19],
+  for (const [x, w, h] of [
+    [10, 30, 32],
+    [59, 19, 20],
+    [134, 23, 24],
+    [157, 28, 39],
+    [201, 22, 18],
+    [248, 32, 23],
+    [275, 19, 14],
+    [1247, 18, 16],
+    [1372, 33, 27],
+    [1420, 32, 35],
   ]) {
-    d(ink, x, y - 12, w, 14)
-    d('#984549', x + 1, y - 11, w - 2, 10)
-    d(peach, x + 1, y - 10, w - 2)
-    for (const u of [3, w - 6]) d(brass, x + u, y - 11, 2, 10)
-    d(ink, x + w / 2 - 3, y - 14, 6, 3)
+    b.rock(x, ground(x) + 6, w, h, [ink, '#282742', plum, violet])
   }
-  for (let x = 1330; x <= 1390; x += 20) b.post(x, ground(x), 23)
-  for (const h of [9, 21]) {
-    line(ink, 1330, ground(1330) - h, 1390, 225 - h, 3)
-    line(rose, 1330, ground(1330) - h, 1390, 225 - h)
-  }
+  signal(b, 354, ground(354), restored)
+  signal(b, 977, ground(977), restored)
+  viaduct(b, H)
+  clockHouse(b, 1120, ground(1120), restored)
   for (const x of [20, 63, 165, 179, 272, 1321, 1360, 1394]) b.tuft(x, ground(x))
 }
 
@@ -489,7 +339,6 @@ function live(b, f) {
     b.line(ink, 1120, 107, 1120 + 6 * swing, 110)
     b.d(peach, 1119 + 6 * swing, 110, 3, 2)
   }
-  if (near(f, 198)) b.d('#99d1e0', 197, 170 + ((f.t * 30) % 48), 2, 3)
 }
 
 export const rail = { back, land, live }

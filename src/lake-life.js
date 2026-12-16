@@ -1,3 +1,4 @@
+import { springs } from './cave-mouths.js'
 import { emit } from './lighting/lights.js'
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
@@ -7,7 +8,7 @@ const R = Math.round,
   S = Math.sin,
   C = Math.cos,
   abs = Math.abs
-export function lakeLife(lanterns, grass, flowers) {
+export function lakeLife(lanterns, grass, flowers, drips = []) {
   return (ctx, g, t, x, W) => {
     const { d, line, disk } = brush(ctx)
     const right = x + W
@@ -129,11 +130,7 @@ export function lakeLife(lanterns, grass, flowers) {
         if (x < left - 13 || x > right + 6) continue
         d(j % 4 ? '#41406a' : '#75769a', x + S(j + t) * 5, 310 + ((j * 13) % 38), 4 + S(t * 2 + j) * 3)
       }
-      for (let [x, w, start] of [
-        [1356, 24, 154],
-        [1391, 8, 157],
-        [1488, 12, 178],
-      ]) {
+      for (const [x, w, start] of springs) {
         if (x + w < left - 20 || x > right + 20) continue
         for (let i = 0; i < w; i++) {
           d(['#485783', '#6785ad', '#82a7c0', '#649abd'][(i * 7) % 4], x + i, start, 1, 308 - start)
@@ -150,12 +147,12 @@ export function lakeLife(lanterns, grass, flowers) {
         for (let j = 0; j < 7; j++)
           d('#799aba', x - 8 + 4 * S(t * 2 + j), 309 + j * 4, w + 13 + S(t + j) * 9)
       }
-      for (let i = 0; i < 10; i++) {
-        let x = 1220 + i * 39,
-          u = (i * 4.122 + t * 0.53) % 1
-        if (u < 0.83) d('#abcadd', x, 176 + 132 * (u / 0.83) ** 2, 1, 3)
-        else d('#849fbc', x - 50 * (u - 0.83), 308, 100 * (u - 0.83))
-      }
+      if (!g.world.reduced)
+        for (const [x, top] of drips) {
+          const p = (x * 0.013 + t * 0.24) % 1
+          if (p < 0.27) d('#abcadd', x, top + (305 - top) * (p / 0.27) ** 2, 1, 3)
+          else if (p < 0.38) d('#849fbc', x - 72 * (p - 0.27), 308, 144 * (p - 0.27))
+        }
       for (let j = 0; j < 18; j++) {
         let x = 1306 + j * 10,
           y = ground(x) - 4,

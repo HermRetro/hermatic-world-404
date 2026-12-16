@@ -3,6 +3,7 @@ import test from 'node:test'
 import { branches, coinX, floorAt, spawnY } from '../src/atlas.js'
 import { branch, branchBounds } from '../src/branches.js'
 import { sites } from '../src/districts/path-sites.js'
+import { interact, restoreErrands } from '../src/districts/play.js'
 import { opening } from '../src/camera.js'
 import { vines } from '../src/regions/lantern-hollow.js'
 
@@ -83,23 +84,27 @@ function checkSupports(layer, b, top) {
   }
 }
 
-test('Each path has its own instructions and room to interact on foot', () => {
+test('Three independent mechanisms leave the other side paths quiet', () => {
+  const ids = ['path-winch', 'path-mirror', 'path-signal']
+  assert.deepEqual(
+    sites.map((s) => s.id),
+    ids,
+  )
+  assert.deepEqual(restoreErrands(['path-skipper', ...ids, 'path-porter']), new Set(ids))
   assert.equal(new Set(sites.map((s) => s.id)).size, sites.length)
   assert.equal(new Set(sites.map((s) => s.notice)).size, sites.length)
   for (const { name, route } of branches) {
     const points = sites.filter((s) => s.trail === name)
-    assert.ok(points.length >= 2, name)
-    const occupied = route.filter((p) => p.ladder || p.cart >= 0 || p.door !== null || p.coin).map(coinX)
+    assert.ok(points.length <= 1, name)
+    const occupied = route.filter((p) => p.ascent || p.cart >= 0 || p.door !== null || p.coin).map(coinX)
     occupied.push(route[0].x, route.at(-1).x)
     for (const vine of vines) if (vine.bottom.trail === name) occupied.push(vine.x)
     for (const s of points) {
       assert.match(s.id, /^path-/)
       assert.ok(s.label.length <= 12 && s.notice.length <= 30 && s.after.length <= 30, s.id)
       assert.ok(s.x > route[0].x && s.x < route.at(-1).x)
-      if (s.requires) {
-        assert.ok(points.some((p) => p.id === s.requires && !p.requires))
-        assert.ok(s.hint.length <= 30)
-      }
+      assert.equal(s.kind, 'repair')
+      assert.equal(s.requires, undefined)
       assert.ok(
         occupied.every((x) => Math.abs(x - s.x) > 46),
         s.id,
@@ -118,7 +123,7 @@ test('All branch layers clear the widest opening, including the taller phone vie
 })
 
 for (const b of branches) {
-  test(b.name + ' uses the same deck and supports before and after each errand', (t) => {
+  test(b.name + ' has a continuous deck and grounded supports', (t) => {
     const original = globalThis.OffscreenCanvas
     globalThis.OffscreenCanvas = Layer
     t.after(() => {
@@ -128,7 +133,7 @@ for (const b of branches) {
     const draw = branch(b)
     const layer = new Layer(b.right - b.left + 1, bottom - top)
     const ctx = layer.getContext()
-    const game = { errands: new Set() }
+    const game = { errands: new Set(), trail: b.name, world: { ticks: 0, reduced: false }, hero: {} }
     const paint = () => draw(ctx, game, 1, b.left, top)
     paint()
     const initial = layer.pixels.slice()
@@ -138,22 +143,75 @@ for (const b of branches) {
       for (let j = 0; j < 15; j++) assert.ok(pixel(x, y + j), 'deck gap at ' + x)
       if (!below) assert.ok(!pixel(x, floorAt(x)), 'pier extends over ground at ' + x)
     }
+    if (b.name === 'Sunken Wharf' || b.name === 'Mirror Grotto') {
+      const water = Math.max(...b.route.map((p) => p.y)) + 17
+      let surface = 0
+      for (let x = b.left; x <= b.right; x++) {
+        assert.ok(water > floorAt(x, b.name) + 14, 'deck lies below the waterline')
+        if (pixel(x, water) === 0x6ea8b9) surface++
+      }
+      assert.ok(surface > layer.width * 0.6, 'water must stay level across the whole cave')
+    }
     if (!below) {
       checkSupports(layer, b, top)
-      for (const { x } of b.route.slice(1, -1)) {
+      const supports = b.route.map(({ x }, i) =>
+        i === 0 ? x - 21 : i === b.route.length - 1 ? x + 21 : x,
+      )
+      if (b.name === 'Bell Tower') {
+        supports.splice(1, supports.length - 2, 2415, 2679)
+        // Keep the lakeshore, the millrace entrance and the aqueduct in silhouette.
+        for (const [from, to] of [
+          [2160, 2370],
+          [2480, 2660],
+          [2715, 3000],
+        ])
+          for (let x = from; x <= to; x++)
+            for (let y = floorAt(x) - 240; y < floorAt(x); y++)
+              assert.equal(pixel(x, y), 0, 'obstructed view at ' + x)
+      }
+      for (const x of supports) {
+        if (b.name === 'Sky Garden') {
+          // The lit rock must reach the snow, even at the ends of the garden.
+          const foot = floorAt(x)
+          const face = Array.from({ length: 14 }, (_, i) => pixel(x, foot - i - 4))
+          assert.ok(
+            face.some((color) => color && color !== 0x11172f),
+            'unlit spur at ' + x,
+          )
+        }
         for (let u = x - 6; u <= x + 6; u++)
           for (let y = floorAt(u, b.name); y < floorAt(u); y++)
             assert.ok(pixel(u, y), 'gap at ' + u + ', ' + y)
       }
     }
     for (const s of sites.filter((s) => s.trail === b.name)) {
-      const before = layer.pixels.slice()
-      game.errands.add(s.id)
+      Object.assign(game.hero, { x: s.x, y: floorAt(s.x, b.name), ground: true })
+      assert.equal(interact(game).run(), 'repair')
       paint()
+      assert.deepEqual(layer.pixels, initial, 'the moving part starts where the player found it')
+      game.world.ticks = 54
+      paint()
+      const moving = layer.pixels.slice()
       assert.ok(
-        layer.pixels.some((v, i) => v !== before[i]),
+        moving.some((v, i) => v !== initial[i]),
         s.id,
       )
+      game.world.ticks = 240
+      paint()
+      assert.ok(
+        layer.pixels.some((v, i) => v !== moving[i]),
+        'mechanism must continue moving',
+      )
+      game.world.ticks = 0
+      game.world.reduced = true
+      paint()
+      const settled = layer.pixels.slice()
+      assert.ok(
+        settled.some((v, i) => v !== initial[i]),
+        'reduced motion shows the result',
+      )
+      draw(ctx, { errands: new Set([s.id]) }, 1, b.left, top)
+      assert.deepEqual(layer.pixels, settled, 'reopening a save should skip the movement')
     }
     if (!below) checkSupports(layer, b, top)
     game.errands.clear()

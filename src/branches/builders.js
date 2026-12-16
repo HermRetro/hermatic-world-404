@@ -1,5 +1,5 @@
 import { floorAt } from '../atlas.js'
-import { ink, peach, rose, cream } from '../brush.js'
+import { ink, peach, rose } from '../brush.js'
 
 const R = Math.round
 // Sample the entire footprint, including the downhill edge.
@@ -19,141 +19,198 @@ export function beam({ d }, x, y, w, c = rose) {
   d(peach, x + w - 6, y + 1, 4)
 }
 
-export function lamp({ d, disk }, x, y, n, color = peach) {
-  d(ink, x, y, 1, n)
-  d(ink, x - 4, y + n, 9, 10)
-  d(color, x - 3, y + n + 1, 7, 7)
-  d(cream, x - 2, y + n + 2, 3, 4)
-  d('#754155', x - 5, y + n - 1, 11, 2)
-  disk(color + '24', x, y + n + 4, 11)
+// Leave the ladder itself clear on either bank.
+export function anchors(route) {
+  return route.map(({ x }, i) => (i === 0 ? x - 21 : i === route.length - 1 ? x + 21 : x))
 }
 
-// The walking surface follows a curve. Each pier meets that curve at its own
-// cap, and flares at the foot without painting over the mainland trail.
-export function supports(b) {
-  const { d, line, disk, route, style, floor } = b
-  const wood = style === 'pine-crown',
-    rail = style === 'star-rail',
-    garden = style === 'sky-garden'
-  const shade = wood ? '#4c2b40' : rail ? '#323551' : garden ? '#414064' : '#553049'
-  const light = wood ? '#985054' : rail ? '#83789d' : garden ? '#827897' : '#b35d5a'
-  const r = wood ? 12 : rail ? 7 : 16
-  const piers = route.map(({ x }, i) => (i === 0 ? x - 21 : i === route.length - 1 ? x + 21 : x))
-  for (const [i, x] of piers.entries()) {
-    const y = floor(x),
+// The rope walk sits on living trunks. Roots taper into each bank instead
+// of ending on a straight cut across a slope.
+function trunk({ d, line, floor, rnd }, x) {
+  const r = 8 + R(5 * rnd())
+  for (let j = -r - 14; j <= r + 14; j++) {
+    const u = x + j,
+      root = floorAt(u),
+      edge = Math.abs(j) - r
+    const top = edge > 0 ? Math.max(floor(u), root - R((15 - edge) ** 1.45)) : floor(u)
+    d(edge >= 0 || j > r / 2 ? ink : j < -r + 3 ? '#915153' : '#4c2b40', u, top, 1, root - top)
+    if (edge < 0) {
+      for (let v = top + R(rnd() * 41); v < root - 24; v += 53 + R(rnd() * 64))
+        d(j < 0 ? '#713948' : '#372237', u, v, 1, 8 + R(14 * rnd()))
+    }
+  }
+  for (const side of [-1, 1]) {
+    const u = x + side * 31
+    line(ink, x, floor(x) + 56, u, floor(u) + 8, 6)
+    line('#794250', x, floor(x) + 56, u, floor(u) + 8, 2)
+  }
+}
+
+// Frost-split outcrops carry the alpine turf. Offset the long facets so
+// successive spurs have different silhouettes and a few deep gaps.
+function spur({ d, floor, rnd, left, right }, x) {
+  const west = 9 + R(23 * rnd()),
+    east = 8 + R(20 * rnd())
+  const slope = 4 + R(6 * rnd()),
+    slant = rnd() * 0.62 - 0.41
+  for (let j = -west - 39; j <= east + 39; j++) {
+    const u = x + j,
+      ground = floorAt(u),
+      top = floor(u)
+    // Even the narrow end spurs flare into the snow beside the ladders.
+    const width = j < 0 ? x - left : right - x
+    const edge = Math.max(0, -j - west, j - east, Math.abs(j) - width + 10)
+    const shelf = Math.floor(edge / 8)
+    const v = top + shelf * 41 + edge * slope + R(4 * rnd())
+    if (v >= ground) continue
+    d(ink, u, v, 1, ground - v)
+    // Each fracture offsets the lit face of the stone beneath it.
+    let y = top + 9
+    for (let i = 0; y < ground; i++) {
+      const cut = floor(x) + 55 + i * 69 + R(19 * Math.sin(i + x) + j * slant)
+      const face = Math.sin(u * 0.18 + i) + Math.sin(u * 0.076)
+      const shade = face > 1 ? '#505c80' : face > 0 ? '#3f486c' : '#262b4d'
+      const start = Math.max(y, v)
+      const end = Math.min(cut, ground - 3)
+      if (end > start) {
+        d(shade, u, start, 1, end - start)
+        if (y > v && rnd() < 0.7) d('#677690', u, y)
+      }
+      y = cut + 2
+    }
+    if (shelf) d('#acccdb', u, v, 1, Math.min(3, ground - v))
+  }
+}
+
+function viaduct({ d, floor }, a, x) {
+  for (let u = a; u < x; u++) {
+    const t = (u - a) / (x - a)
+    const y = floor(u)
+    // Spring a single curve between the capitals, independent of the deck.
+    const chord = floor(a) + t * (floor(x) - floor(a))
+    const h = Math.max(20, R(chord + 132 - 76 * Math.sqrt(4 * t * (1 - t))) - y)
+    d(ink, u, y, 1, h)
+    d('#392c48', u, y + 9, 1, h - 13)
+    const first = Math.floor((y + 13) / 9) * 9
+    for (let v = first; v < y + h - 7; v += 9) {
+      if ((u + v) % 19) d('#51314b', u, v, 1, Math.min(8, y + h - 7 - v))
+    }
+    if (u % 10) d('#a25b60', u, y + h - 6, 1, 3)
+  }
+}
+
+// The belfry spans the lake and the millrace. The two interior footings
+// stand on bare rock either side of the entrance, west of the old aqueduct.
+function belfryBridge(b, banks) {
+  const { d, floor, rnd } = b
+  const piers = b.route[0].key === 'bell-tower:0' ? [banks[0], 2415, 2679, banks.at(-1)] : banks
+  for (let i = 1; i < piers.length; i++) viaduct(b, piers[i - 1], piers[i])
+  for (const x of piers) {
+    const top = floor(x),
       base = floorAt(x)
+    const foot = 33 + R(rnd() * 31)
+    // Taper the buttresses into the slope under each pier.
+    for (let j = -17; j <= 17; j++) {
+      const u = x + j,
+        ground = floorAt(u),
+        edge = Math.max(0, Math.abs(j) - 7)
+      const start = edge ? ground - R(foot * (1 - edge / 11)) : floor(u)
+      d(ink, u, start, 1, ground - start)
+      d(j <= -5 ? '#69415a' : j < 3 ? '#392c48' : '#211e38', u, start + 1, 1, ground - start - 3)
+      if (edge) d(j < 0 ? '#a86664' : '#57344c', u, start, 1, 2)
+      if (edge && j % 4 === 0) d(ink, u, start + 1, 1, ground - start - 1)
+    }
+    for (let y = top + 27; y < base - foot; y += 14 + R(13 * rnd())) {
+      d('#211e38', x - 7, y, 15)
+      d('#a86664', x - 6, y + 1, 2 + R(rnd() * 4))
+      if (rnd() < 0.45) d('#211e38', x - 3 + R(rnd() * 6), y, 1, 8)
+    }
+    beam(b, x - 12, top + 110, 25, '#a86664')
+  }
+}
+
+function railBridge(b, piers) {
+  const { d, floor, line } = b
+  const light = '#83789d',
+    shade = '#323551'
+  for (const [i, x] of piers.entries()) {
     if (i) {
       const a = piers[i - 1]
-      if (wood || rail) {
-        for (const [u, v] of [
-          [a, x],
-          [x, a],
-        ]) {
-          line(ink, u - 2, floor(u) + 93, v - 2, floor(v) + 6, 6)
-          line(light, u - 1, floor(u) + 93, v - 1, floor(v) + 6, 2)
-        }
-        if (rail) {
-          for (let j = a; j < x; j++) {
-            const t = (j - a) / (x - a)
-            const y = R(floor(a) * (1 - t) + floor(x) * t + 116 + 125 * t * (1 - t))
-            d(ink, j, y, 1, 3)
-            d('#826586', j, y)
-            if (j === R((a + x) / 2)) lamp(b, j, y, 12, i % 2 ? '#7ce5ca' : peach)
-          }
-        }
-      } else {
-        for (let j = a; j < x; j++) {
-          const t = (j - a) / (x - a)
-          const h = R(78 - 54 * Math.sqrt(4 * t * (1 - t)))
-          d(ink, j, floor(j), 1, h)
-          d(j % 12 ? shade : ink, j, floor(j) + 9, 1, h - 13)
-          d(light, j, floor(j) + h - 5, 1, 2)
-        }
+      for (const [u, v] of [
+        [a, x],
+        [x, a],
+      ]) {
+        line(ink, u - 2, floor(u) + 93, v - 2, floor(v) + 6, 6)
+        line('#786b90', u - 1, floor(u) + 93, v - 1, floor(v) + 6, 2)
       }
     }
-    for (let j = -r - 4; j <= r + 4; j++) {
+    for (let j = -12; j <= 12; j++) {
       const deck = floor(x + j),
         ground = floorAt(x + j)
-      const edge = Math.abs(j) > r
-      const c = j <= -r + 1 || j >= r - 2 ? ink : j <= -r + 4 ? light : j < r / 2 ? shade : '#221d38'
-      if (!edge) d(c, x + j, deck, 1, ground - deck)
-      if (!rail && !wood && !edge) {
-        for (let v = y + 28; v < ground - 15; v += 16) {
-          d(ink, x + j, v, 1, 2)
-          if (j < 3) d(light, x + j, v + 2)
-        }
+      if (Math.abs(j) <= 7) {
+        const c = Math.abs(j) >= 6 ? ink : j <= -3 ? light : j < 4 ? shade : '#221d38'
+        d(c, x + j, deck, 1, ground - deck)
       }
       d(ink, x + j, ground - 13, 1, 13)
       d(shade, x + j, ground - 11, 1, 5)
       if (j < 0) d(light, x + j, ground - 12, 1, 2)
     }
-    const side = i % 2 ? -1 : 1
-    for (let v = y + 26; v < base - 31; v += wood ? 97 : 80) {
-      beam(b, x - r - 3, v, r * 2 + 7, light)
-      if (wood && v + 66 < base) {
-        // Strips of bark and little shelves of bracket fungi.
-        d('#754153', x - 5, v + 12, 2, 28 + i * 2)
-        d(ink, x + 3, v + 25, 1, 24)
-        if ((v - y) % 3)
-          for (let j = 0; j < 3; j++) {
-            const u = x + side * (r - 2 + (j % 2) * 4),
-              a = v + 18 + j * 8
-            disk('#542b40', u, a, 7 - j, 3)
-            disk('#ab5450', u, a - 1, 6 - j, 2)
-            d(peach, u - 4 + j, a - 2, 8 - 2 * j)
-          }
-      }
-      if (rail && v + 61 < base) {
-        // A riveted web runs down the centre of each iron stanchion.
-        for (let j = 0; j < 3; j++) {
-          const u = x + (j % 2 ? 3 : -4)
-          line('#766889', u, v + 7 + j * 17, 2 * x - u - 1, v + 24 + j * 17, 2)
-          d('#cbc3cb', u, v + 7 + j * 17, 2, 2)
-        }
-      }
-      if (garden && v + 75 < base && i > 0 && i < piers.length - 1) {
-        for (let j = 0; j < 17; j++) {
-          const u = x + side * R(r * Math.cos(j * 0.15)),
-            a = v + 6 + j * 4
-          disk('#28505c', u, a, 6, 4)
-          disk('#518572', u - 2, a, 4, 2)
-          if (j % 5 === 2) d('#e498a4', u + 3, a, 3, 3)
-        }
-      }
-      if (!wood && !rail && v + 38 < Math.min(floorAt(x - 4), floorAt(x + 4)) - 13) {
-        d(ink, x - 4, v + 15, 9, 23)
-        d('#342641', x - 3, v + 16, 7, 20)
-        d(i % 3 ? '#9b575c' : peach, x - 2, v + 17, 2, 16)
-      }
+    beam(b, x - 10, floor(x) + 20, 21, light)
+    for (let v = floor(x) + 28; v < floorAt(x) - 56; v += 36) {
+      line('#635b7d', x - 4, v, x + 3, v + 17, 2)
+      line('#635b7d', x + 3, v + 17, x - 4, v + 36, 2)
     }
   }
 }
 
-// A cap, uniform, boots and one hand on the brim.
-export function attendant(b, x, coat, id) {
-  const { d, disk, floor, live } = b
-  const y = floor(x)
-  for (const dx of [-5, 3]) {
-    d(ink, x + dx, y - 11, 4, floor(x + dx) - y + 11)
-    d('#7a4b58', x + dx - 1, floor(x + dx) - 3, 5, 2)
+export function supports(b) {
+  const piers = anchors(b.route)
+  if (b.style === 'star-rail') return railBridge(b, piers)
+  if (b.style === 'pine-crown') return piers.forEach((x) => trunk(b, x))
+  if (b.style === 'sky-garden') return piers.forEach((x) => spur(b, x))
+  belfryBridge(b, piers)
+}
+
+// The water stays level under a sloping deck. Sink each pile into the
+// streambed, with an exposed length determined by the clearance above it.
+export function pool(b) {
+  const { d, floor, route, left, right, rnd, live } = b
+  const stone = b.style === 'mirror-grotto'
+  const water = Math.max(...route.map((p) => p.y)) + 17
+  const bed = (x) => water + R(57 + 6 * Math.sin(x * 0.037) + 3 * Math.sin(x * 0.12))
+  for (let u = left; u <= right; u++) {
+    const h = bed(u) - water
+    d('#193554', u, water, 1, h)
+    d('#295974', u, water, 1, R(h * 0.61))
+    d('#377885', u, water, 1, 7)
+    d('#6ea8b9', u, water)
+    if (rnd() < 0.13) d('#47758a', u, water + 7 + rnd() * 31, 3 + rnd() * 9)
   }
-  d(ink, x - 8, y - 23, 17, 16)
-  d(coat, x - 7, y - 22, 14, 13)
-  d(peach, x - 7, y - 12, 14, 2)
-  d(cream, x, y - 21, 1, 9)
-  disk(ink, x, y - 28, 8, 8)
-  d('#d68362', x - 6, y - 31, 12, 8)
-  d(peach, x - 6, y - 30, 9, 6)
-  d(cream, x - 7, y - 25, 10, 4)
-  d(ink, x - 9, y - 38, 17, 8)
-  d(coat, x - 8, y - 37, 15, 5)
-  d(peach, x - 10, y - 33, 17, 2)
-  d(cream, x - 3, y - 36, 3, 3)
-  live(x, y - 20, 25, ({ d, line }, t, done) => {
-    for (const dx of [-5, 0]) d(ink, x + dx, y - 29, 2, Math.sin(t * 2.9) > 0.96 ? 1 : 3)
-    const hand = y - (done.has(id) ? 30 + R(Math.sin(t * 4) * 2) : 14)
-    line(ink, x + 6, y - 20, x + 10, hand, 5)
-    line(coat, x + 7, y - 19, x + 11, hand, 3)
-    d(peach, x + 10, hand - 1, 4, 4)
-  })
+  const start = left + 20
+  const count = stone ? 8 : 12
+  for (let i = 0; i <= count; i++) {
+    const x = start + R((i * (right - start - 20)) / count)
+    if (stone && i) {
+      const a = start + R(((i - 1) * (right - start - 20)) / count)
+      for (let u = a; u < x; u++) {
+        const f = (u - a) / (x - a)
+        const h = R((water - floor(u) - 14) * (1 - Math.sqrt(4 * f * (1 - f))))
+        d('#253750', u, floor(u) + 13, 1, h + 3)
+        d('#3c617e', u, floor(u) + 13 + h, 1, 2)
+      }
+    }
+    for (let j = -6; j <= 6; j++) {
+      const u = x + j,
+        top = floor(u)
+      d(ink, u, top, 1, bed(u) - top)
+      const color = stone ? (j < -2 ? '#3c617e' : '#253750') : j < -2 ? '#925456' : '#4f3449'
+      d(Math.abs(j) >= 5 ? ink : color, u, top, 1, water - top)
+      d('#203652', u, water, 1, bed(u) - water - 8)
+    }
+    live(x, water, 26, ({ d }, t) => {
+      for (let j = 0; j < 3; j++)
+        d(j ? '#4b8e9a' : '#9de4db', x - 10 + 5 * Math.sin(t + j + x), water + j * 4, 17 - j * 3)
+    })
+  }
+  return water
 }

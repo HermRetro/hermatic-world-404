@@ -12,11 +12,13 @@ export default {
     [254, 227, 190, 158],
     [180, 212, 181, 144],
   ],
+  hearths: { 'main:0': 18, 'main:8': 752 },
   camps: [0, 8],
   extraCoins: [3, 15],
   trails: [
     {
       id: 'sunken-wharf',
+      access: ['ladder', 'tunnel'],
       name: 'Sunken Wharf',
       offsets: [12, 0, 34, 65, 34, 4, 14],
       from: 4,

@@ -1,3 +1,4 @@
+import { places } from '../src/interiors/places.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { regions, poolX } from '../src/atlas.js'
@@ -67,7 +68,7 @@ test('Pool water pans across the path and the cabin muffles the same rainstorm',
   sound.update(g, 0)
   g.hero.x = poolX + 95
   sound.update(g, 0)
-  g.room = { place: { id: 'cabin' }, outside: -100 }
+  g.room = { place: places.find((p) => p.id === 'cabin'), outside: -100 }
   sound.update(g, 0, 'cabin')
   const [west, east, inside] = messages.filter((m) => m.type === 'mix')
   assert.ok(west.beds[2].pan > 0 && east.beds[2].pan < 0)
@@ -164,11 +165,10 @@ test('Voyage interactions play once, Pip answers the signal and bigger bells sou
     assert.equal(notes('effects').length, tones.length)
     return tones
   }
-  for (const event of ['join', 'gather', 'talk', 'ride', 'leave']) play(event)
+  for (const event of ['join', 'gather', 'ride', 'leave']) play(event)
   const signal = play('repair')
   assert.equal(signal[0].duration, signal[1].duration)
   assert.ok(signal[2].duration > signal[1].duration)
-  assert.ok(play('friend')[0].hz > signal[0].hz)
   const [medium, small, large] = puzzleStops.map((x) => {
     g.away.hero = onFoot(zone, x)
     return play('chime')[0].hz

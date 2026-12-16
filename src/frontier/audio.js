@@ -1,12 +1,14 @@
 import { createSoundscape } from '@hermretro/hermatic-engine/core/soundscape'
 import { createClimate } from '@hermretro/hermatic-engine/ecology'
 import { speed } from '@hermretro/hermatic-engine/physics/collision'
-import { lakeOrigin, poolX, regions } from '../atlas.js'
+import { doorKind, passageKind } from '../scene/entrances.js'
+import { lakeOrigin, poolX, regions, ledges } from '../atlas.js'
 import { forecastAt } from '../nature/simulation.js'
 import { bridge, hollow, pool, wharf } from '../regions/lantern-hollow.js'
 import { puzzleStops } from './routes.js'
 import { hz, score, signal, themes } from './audio/score.js'
 
+const spring = ledges.find((site) => site.door !== null && passageKind(site) === 'waterfall')
 const bridgeX = lakeOrigin + 473
 const climate = createClimate(404, { seasonDays: 1 })
 const phrases = {
@@ -19,7 +21,6 @@ const phrases = {
   join: [62, 69, 74],
   gather: [74, 78],
   ride: [57, 64, 69],
-  talk: [66, 64],
   leave: [69, 62],
   scope: [74, 81],
   back: [69, 64],
@@ -32,7 +33,21 @@ function chimeKey(g) {
   return keys[index] ?? 74
 }
 
-function cue(sound, g, event) {
+function passageSound(g, previous) {
+  const room = g.room ?? previous?.room
+  if (room) {
+    const gate = room.place.doors.find((d) =>
+      g.room ? d.outside === room.outside : d.floor === room.floor,
+    )
+    if (gate) return doorKind(room.place, gate)
+  }
+  const ground = g.hero.ground
+  if (ground?.door == null) return 'cave'
+  const kinds = [passageKind(ground), passageKind(ledges[ground.door])]
+  return kinds.find((kind) => kind !== 'cave') ?? 'cave'
+}
+
+function cue(sound, g, event, previous) {
   if (event === 'bell' || event === 'chime') {
     const key = event === 'chime' && g.away ? chimeKey(g) : g.bells === 3 ? 57 : 50
     for (const [partial, gain] of [
@@ -41,10 +56,27 @@ function cue(sound, g, event) {
       [19, 0.023],
     ])
       sound.note({ hz: hz(key + partial), gain, duration: partial ? 1.4 : 2.7 })
-  } else if (event === 'repair' || event === 'friend') {
-    for (const note of signal(event === 'repair' ? 62 : 74, 0.16, 0.085)) sound.note(note)
-  } else if (event === 'passage' || event === g.room?.place.id) sound.play('door')
-  else if (event === 'locked') sound.play('locked')
+  } else if (event === 'repair') {
+    for (const note of signal(62, 0.16, 0.085)) sound.note(note)
+  } else if (
+    event === 'passage' ||
+    event === g.room?.place.id ||
+    (event === 'leave' && previous?.room)
+  ) {
+    const kind = passageSound(g, previous)
+    if (kind === 'waterfall') {
+      sound.step('water', { volume: 0.9 })
+      sound.note({ wave: 'noise', hz: 148, cutoff: 1250, duration: 0.68, gain: 0.065 })
+    } else if (kind === 'secret') {
+      for (const key of [62, 69, 76])
+        sound.note({ hz: hz(key), gain: 0.048, duration: 1.1, delay: (key - 62) / 45 })
+    } else if (kind === 'door') {
+      sound.play('door')
+    } else {
+      sound.step('stone', { volume: 0.56 })
+      sound.note({ wave: 'noise', hz: 84, cutoff: 340, duration: 0.65, gain: 0.05 })
+    }
+  } else if (event === 'locked') sound.play('locked')
   else if (event === 'turn' || event === 'operate' || event === 'climb')
     sound.step(event === 'climb' ? 'wood' : 'metal', { volume: 0.62 })
   else if (Object.hasOwn(phrases, event)) {
@@ -84,6 +116,8 @@ function waterAt(g, theme) {
     return { x: (pool.left + pool.right) / 2, y: pool.top, range: 400, volume: 0.9 }
   if (g.trail === wharf) return 0.52
   if (theme !== themes['sunset-lake']) return theme.water
+  if (spring && Math.abs(g.hero.x - spring.x) < 265)
+    return { x: spring.x, y: spring.y, range: 330, volume: 0.95 }
   const x = Math.abs(g.hero.x - bridgeX) < Math.abs(g.hero.x - poolX) ? bridgeX : poolX
   return { x, range: 440, volume: 0.6 }
 }
@@ -152,7 +186,7 @@ export function soundtrack() {
       ambience: 0.53,
       effects: 0.8,
     })
-    if (event) cue(sound, g, event)
+    if (event) cue(sound, g, event, previous)
 
     // Measure actual travel, ignoring changes of coordinate system at doors,
     // checkpoints and crossings. Rides carry the listener without footfalls.
@@ -176,6 +210,7 @@ export function soundtrack() {
       sound.note({ wave: 'triangle', hz: 247, to: 440, gain: 0.052, duration: 0.14 })
     }
     previous = {
+      room: g.room,
       hero: h,
       warp: g.warp,
       x: h.x,

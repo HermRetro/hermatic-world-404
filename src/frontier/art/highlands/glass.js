@@ -1,5 +1,5 @@
 import { ink, plum, peach, rose, cream } from '../../../brush.js'
-import { cable, crate, glow, glint, near, path, shape, smoke, wheel } from './marks.js'
+import { glow, glint, near, path, shape, wheel } from './marks.js'
 
 const shade = '#48283f',
   clay = '#88404e',
@@ -15,56 +15,26 @@ function back(b, { W, H, night }) {
   const [sky, haze, red, violet, deep] = night
     ? ['#636a98', '#475280', '#383f6d', '#292d51', '#21213e']
     : ['#f19a72', '#c5736b', '#994f5e', '#6d3752', '#402847']
-  // The old stepped city, half submerged on the far side of the dunes.
+  // Wind strips the soft beds away below a harder cap of sandstone.
   for (const [x, y, w] of [
-    [54, 134, 28],
-    [108, 147, 39],
-    [275, 132, 41],
-    [342, 103, 33],
-    [435, 154, 25],
-    [531, 120, 37],
-    [625, 141, 54],
-    [683, 106, 25],
-    [721, 119, 20],
-    [784, 129, 38],
-    [956, 117, 29],
-    [1035, 146, 32],
-    [1235, 117, 44],
-    [1298, 92, 26],
-    [1377, 148, 58],
+    [6, 116, 45],
+    [68, 134, 29],
+    [308, 105, 41],
+    [367, 124, 18],
+    [677, 102, 31],
+    [699, 110, 20],
+    [739, 127, 26],
+    [1013, 134, 35],
+    [1301, 103, 48],
   ]) {
-    for (let i = 0; i < 5; i++) {
-      const a = Math.round(w * (0.37 + i * 0.18)),
-        v = y + i * 12
-      d(haze, x - a, v, a * 2, 225 - v)
-      d(sky, x - a, v, a * 0.6, 225 - v)
-      d(i ? sky : sun, x - a, v, a * 2)
-      for (let u = 1; u < 4; u++) d(red, x + u * 3, v + 3, 1, 5)
-    }
-    if (w >= 35) {
-      const peak = y - 7
-      d(haze, x - 7, peak, 15, 8)
-      d(sky, x - 7, peak, 4, 8)
-      d(sun, x - 8, peak, 16)
-      d(red, x - 1, peak + 3, 4, 4)
-      for (const u of [-1, 1]) {
-        const side = x + u * Math.round(w * 0.62)
-        d(haze, side - 4, y + 9, 9, 20)
-        d(sky, side - 4, y + 9, 3, 20)
-        d(sun, side - 5, y + 9, 11)
-      }
-    } else {
-      shape(b, haze, [
-        [x - 8, y],
-        [x, y - 30],
-        [x + 8, y],
-      ])
-      shape(b, sky, [
-        [x - 8, y],
-        [x, y - 30],
-        [x - 1, y],
-      ])
-      d(sun, x - 1, y - 19, 1, 7)
+    for (let j = 0; j < 86; j++) {
+      const spread = j < 8 ? 0.55 + (x % 5) / 12 : 0.41 + (j / 80) ** 2
+      const half = Math.round(w * spread + Math.sin(j / 4 + x) * 2)
+      const left = x - half - Math.round(j * Math.sin(x) * 0.16)
+      d(haze, left, y + j, half * 2)
+      d(sky, left, y + j, half * 0.82)
+      if (j === 0 || j === 8 || j === 29 || j === 44) d(sun, left, y + j, half * 1.1)
+      if (j % 12 < 2) d(red + '64', left + half, y + j, half * 0.66)
     }
   }
   // A lit slip face and a longer windward slope for each crest.
@@ -280,66 +250,6 @@ function ring(b, x, y, r, on) {
   }
 }
 
-function kiln(b, ground, on) {
-  const { d, disk, line } = b
-  // Bricked firebox, a narrowing flue and shelves of cooling bottles.
-  const x = 146,
-    y = 242
-  for (let j = 0; j <= 107; j++) {
-    const w = 10 + Math.round(19 * Math.min(1, Math.max(0, (j - 28) / 36)) ** 1.5)
-    d(ink, x - w, y - 102 + j, 2 * w + 1)
-    if (j % 7 === 0) continue
-    d(clay, x - w + 2, y - 102 + j, w * 1.6)
-    d(ochre, x - w + 2, y - 102 + j, w * 0.41)
-    for (let u = 6; u < w * 2; u += 13)
-      d(shade, x - w + u + (Math.floor(j / 7) % 2) * 4 - 3, y - 102 + j)
-  }
-  for (const [v, w] of [
-    [139, 14],
-    [164, 13],
-    [203, 32],
-  ]) {
-    d(ink, x - w, v, w * 2 + 1, 6)
-    d(gold, x - w + 1, v + 1, w * 2 - 1)
-    d(rose, x - w + 1, v + 2, w * 2 - 1, 2)
-  }
-  disk(ink, x, 224, 15)
-  d(ink, x - 15, 224, 31, 28)
-  disk('#c34e45', x, 224, 11)
-  d('#d65341', x - 11, 224, 23, 14)
-  for (let i = -8; i < 9; i += 4) {
-    d(gold, x + i, 222 + (i % 3), 3, 14)
-    d(cream, x + i, 230 + (i % 3), 3, 7)
-  }
-  glow(b, x, 228, 25, '#ff932a25')
-  for (let u = -24; u <= 24; u += 8) d(ink, x + u, 236, 5, 18)
-  d(ink, 116, 238, 61, 19)
-  d(rose, 117, 238, 59)
-  for (const u of [180, 241]) b.post(u, ground(u), ground(u) - 178)
-  line(ink, 178, 179, 242, 175, 4)
-  for (let j = 0; j < 70; j++) {
-    const v = 175 + Math.round(7 * Math.sin((j * Math.PI) / 69))
-    const stripe = Math.floor(j / 10)
-    d(ink, 175 + j, v, 1, 13 - (j % 2))
-    d(stripe % 2 ? '#347c82' : '#ad524f', 175 + j, v + 1, 1, 10)
-    d(stripe % 2 ? '#88c2ac' : gold, 175 + j, v + 1, 1, 2)
-  }
-  for (const v of [210, 232]) {
-    d(ink, 178, v, 67, 5)
-    d(rose, 179, v, 65, 2)
-    for (let u = 188; u < 239; u += 10) {
-      const color = [on ? aqua : '#6aaca9', gold, '#b6799e'][(u + v) % 3]
-      d(ink, u - 2, v - 14, 5, 8)
-      d(color, u - 1, v - 13, 3, 8)
-      disk(ink, u, v - 5, 4, 5)
-      disk(color, u, v - 5, 3, 4)
-      d(cream, u - 1, v - 7, 1, 3)
-    }
-  }
-  crate(b, 219, ground(219), 20, 15)
-  crate(b, 201, ground(201), 15, 19)
-}
-
 function engine(b, on) {
   const { d, line, disk } = b
   const x = 1120,
@@ -435,6 +345,8 @@ function engine(b, on) {
 const crystals = [
   [50, 13, 59, -12],
   [77, 7, 32, 8],
+  [176, 15, 71, 18],
+  [200, 10, 38, 17],
   [326, 9, 27, -5],
   [414, 12, 49, 11],
   [454, 17, 91, 19],
@@ -453,47 +365,20 @@ const crystals = [
 
 function land(b, { ground, restored }) {
   const { d, line } = b
-  for (const [x, h, w, lean] of [
-    [14, 106, 15, -8],
-    [297, 43, 11, 7],
-    [369, 91, 13, -14],
-    [515, 39, 14, 7],
-    [625, 24, 8, -6],
-    [813, 38, 10, -4],
-    [990, 74, 12, 9],
-    [1337, 43, 13, -9],
-    [1420, 105, 14, 4],
-  ])
-    pillar(b, x, Math.round(ground(x)), w, h, lean, restored)
-  ring(b, 252, Math.round(ground(252)) - 17, 57, false)
-  kiln(b, ground, restored)
+  // Only two tilted gateposts remain above the drifts.
+  pillar(b, 297, Math.round(ground(297)), 11, 43, 7, restored)
+  pillar(b, 369, Math.round(ground(369)), 13, 81, -14, restored)
   for (const [x, w, h, lean] of crystals) shard(b, x, Math.round(ground(x)) + 2, w, h, lean, restored)
-  // The surveyor's sighting mast and the last torn strips of the shade cloth.
-  cable(b, 355, 115, 443, 79, 12)
-  b.post(443, ground(443), ground(443) - 190)
-  for (let j = 0; j < 53; j++) {
-    const a = j / 88
-    const v = 115 + a * 79 + 48 * a * (1 - a)
-    const h = 26 - j * 0.37 + (j % 8)
-    d(j % 12 < 6 ? '#90394c' : '#b74850', 355 + j, v + 1, 1, h)
-    d(gold, 355 + j, v + h - 3, 1, 2)
-  }
-  for (const x of [412, 434, 967, 1007, 1316, 1399]) {
+  for (const x of [19, 118, 146, 257, 384, 489, 638, 743, 905, 992, 1232, 1320, 1419]) {
     const y = ground(x)
-    line(ink, x, y - 1, x - 7, y - 20, 3)
-    line(ochre, x + 1, y - 1, x - 6, y - 20)
-    d(ink, x - 9, y - 21, 8, 5)
-    d(gold, x - 9, y - 21, 8)
+    for (let i = -3; i <= 3; i++) {
+      const h = 7 + b.rnd() * 18 - Math.abs(i)
+      line('#28213e', x, y, x + i * 4, y - h, 3)
+      line(i < 0 ? '#69706b' : '#554660', x, y, x + i * 4, y - h)
+      d(gold, x + i * 4, y - h)
+    }
   }
   engine(b, restored)
-  // The kiln's blue channel runs just behind the walking surface.
-  for (let x = 527; x < 1001; x++) {
-    const y = ground(x)
-    d(shade, x, y - 5, 1, 6)
-    d(restored ? blue : ochre, x, y - 4, 1, 2)
-    if (x % 16 < 4) d(ink, x, y - 8, 1, 8)
-    if (x % 16 === 1) d(gold, x - 1, y - 8, 4)
-  }
   for (const x of [
     26, 72, 109, 172, 267, 284, 341, 377, 397, 441, 469, 486, 521, 609, 638, 662, 755, 790, 837, 912,
     944, 971, 1002, 1046, 1194, 1241, 1268, 1315, 1370, 1404,
@@ -511,10 +396,6 @@ function land(b, { ground, restored }) {
 }
 
 function live(b, f) {
-  if (near(f, 146)) {
-    smoke(b, 146, 139, f.t)
-    for (let j = 0; j < 4; j++) b.d(cream, 138 + j * 5, 231 + Math.sin(f.t * 5 + j) * 3, 2, 4)
-  }
   for (const [x, , h, lean] of crystals) {
     if (!near(f, x)) continue
     const amount = Math.sin(f.t * 1.8 + x)

@@ -1,3 +1,4 @@
+import { trueEnding } from './completion.js'
 import { restoreErrands } from './districts/play.js'
 import { readJournal, writeJournal } from './stream/crossing.js'
 import { createMachines } from './hollow/play.js'
@@ -13,7 +14,7 @@ const previousKey = 'hermretro.world404.camp.v1'
 const cartIds = new Map(cartridges.map((cart, index) => [cart.id, index]))
 const locationKeys = (ids) => Array.from(ids, (id) => ledges[id].key)
 
-const milestones = new Set(['repair', 'gather', 'talk', 'friend', 'join', 'chime'])
+const milestones = new Set(['repair', 'gather', 'join', 'chime'])
 export function recordEvent(g, event, storage) {
   if (!event) return
   if (g.errandChanged) {
@@ -22,6 +23,9 @@ export function recordEvent(g, event, storage) {
       g.notice = 'Progress in memory only'
       g.duration = 3.6
     }
+  } else if (event === 'win') {
+    const saved = saveProgress(g, storage)
+    if (g.away) g.journey.saved = saved
   } else if (event === 'camp' && !g.away) g.saveAge = saveProgress(g, storage) ? 0 : Infinity
   else if (g.away && (event === 'camp' || milestones.has(event))) {
     g.journey.saved = saveProgress(g, storage)
@@ -50,7 +54,6 @@ export function saveProgress(g, storage, errandsOnly = false) {
         dials: g.dials,
         bells: g.bells,
         restored: g.restored,
-        secret: g.secret,
       }),
     )
     return true
@@ -101,8 +104,8 @@ export function loadProgress(storage) {
     }
     g.bells = data.bells & 3
     g.restored = data.restored === true && g.carts.size >= 3
-    g.secret = g.restored && data.secret === true
     if (data.journey) readJournal(g, data.journey)
+    g.secret = trueEnding(g)
   } catch {
     // Ignore unreadable or malformed saves.
   }

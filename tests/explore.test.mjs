@@ -60,8 +60,8 @@ test('The entire world and both ends of every side trail are connected on foot',
   for (const p of mainTrail) walk(p.x)
   assert.equal(action(g), 'Restore')
   assert.equal(advance(g, { use: true }), 'win')
-  assert.equal(percent(g), 100)
-  assert.ok(g.secret)
+  assert.ok(percent(g) < 100)
+  assert.equal(g.secret, false)
 
   // Continue after winning and walk back to the last fire with the final four coins.
   g.phase = 'playing'
@@ -80,8 +80,8 @@ test('The entire world and both ends of every side trail are connected on foot',
   assert.equal(next.started, false)
   assert.equal(next.phase, 'playing')
   assert.equal(next.bells, 3)
-  assert.ok(next.secret && next.restored)
-  assert.equal(percent(next), 100)
+  assert.ok(!next.secret && next.restored)
+  assert.equal(percent(next), percent(g))
   for (const field of ['fires', 'seen', 'coins', 'carts']) assert.deepEqual(next[field], g[field])
   clearProgress(local)
   assert.deepEqual(loadProgress(local), newGame())
@@ -156,7 +156,9 @@ test('Only reaching a fire on foot, including the same fire again, triggers a sa
   respawn(g)
   run({}, 120)
   assert.equal(arrivals, 0)
-  run({ right: true }, 535)
+  const first = camps.find((p) => p.fire.x > start.x)
+  for (let i = 0; i < 800 && g.hero.x < first.fire.x; i++) run({ right: true }, 1)
+  assert.equal(g.atCamp, first)
   assert.equal(arrivals, 1)
   const camp = g.checkpoint
   assert.notEqual(camp, start)
@@ -184,4 +186,58 @@ test('Missing, damaged or blocked campfire storage leaves a playable game', () =
   clearProgress(storage)
   advance(g, { right: true })
   assert.ok(g.hero.vx > 0)
+})
+
+test('The 14 original save keys follow the fire rings, including respawn and return visits', async () => {
+  const { floorAt, nearest } = await import('../src/atlas.js')
+  assert.equal(camps.length, 14)
+  const g = newGame()
+  const storage = new Map()
+  const local = { setItem: (k, v) => storage.set(k, v), getItem: (k) => storage.get(k) }
+  for (const camp of camps) {
+    const { x, y } = camp.fire
+    const ground = nearest(x)
+    const heights = Array.from({ length: 21 }, (_, i) => floorAt(x - 10 + i))
+    assert.ok(Math.max(...heights) - Math.min(...heights) <= 3, camp.key)
+    assert.ok(
+      shafts.every((s) => Math.abs(s.x - x) > 55),
+      camp.key,
+    )
+    Object.assign(g.hero, { x, y, ground })
+    g.atCamp = null
+    g.started = true
+    assert.equal(advance(g, {}), 'camp', camp.key)
+    assert.equal(g.checkpoint, camp)
+    respawn(g)
+    if (camp !== start) assert.deepEqual([g.hero.x, g.hero.y, g.hero.ground], [x, y, ground])
+    for (let t = 0; t < 60; t++) assert.notEqual(advance(g, {}), 'camp')
+    assert.equal(saveProgress(g, local), true)
+    assert.equal(loadProgress(local).fires.has(camp.id), true)
+  }
+  assert.equal(g.fires.size, 14)
+  for (const shaft of shafts) {
+    const ground = shaft.top.trail ? shaft.bottom : shaft.top
+    Object.assign(g.hero, { ground, x: ground.x, y: ground.y })
+    assert.notEqual(advance(g, {}), 'camp')
+  }
+})
+
+test('Each return tunnel skips only empty stops and all west shaft pickups still require traversal', () => {
+  assert.equal(shafts.filter((s) => s.kind === 'ladder').length, 5)
+  assert.equal(shafts.filter((s) => s.kind === 'tunnel').length, 4)
+  for (const s of shafts) {
+    const stops = ledges.filter((p) => p.shaft && p.x === s.x)
+    if (s.kind === 'tunnel') assert.ok(stops.every((p) => !p.coin && p.cart < 0))
+    const g = newGame()
+    const from = s.top.trail ? s.bottom : s.top
+    Object.assign(g.hero, { x: from.x, y: from.y, ground: from })
+    advance(g, { use: true })
+    if (s.kind === 'tunnel') assert.equal(g.hero.ground, s.bottom)
+    else {
+      assert.ok(g.hero.climbing)
+      for (let i = 0; i < 600 && g.hero.climbing; i++) advance(g, {})
+      assert.equal(g.hero.ground, from === s.top ? s.bottom : s.top)
+    }
+    for (const stop of stops) assert.equal(g.coins.has(stop.id), stop.coin)
+  }
 })

@@ -1,3 +1,6 @@
+import { crossings } from './scene/crossing.js'
+import { gestures } from './scene/gestures.js'
+import { threshold, veil } from './scene/threshold.js'
 import { landing } from './frontier/landing.js'
 import { pack } from './stream/library.js'
 import { province } from './stream/regions.js'
@@ -8,15 +11,17 @@ import { pool } from './regions/lantern-hollow.js'
 import { decorations } from './scenery.js'
 import { underLake } from './hollow/life.js'
 import { doorway, cutaway } from '@hermretro/hermatic-engine/physics/doorway'
-import { trailDoors } from './interiors/trail.js'
+import { brush } from './brush.js'
+import { marker, trailDoors } from './interiors/trail.js'
 import { $, motion } from './shared.js'
 import { currentFrame, idleUpdate } from './character/girl.js'
 import { sunset, shiftSky } from './scene/sunset.js'
-import { floorAt, sceneryLocations, coinX, coinY, spawnX, regionAt } from './atlas.js'
+import { floorAt, camps, sceneryLocations, coinX, coinY, spawnX, regionAt } from './atlas.js'
 import { visibleCoin } from './game.js'
 import { terrain } from './terrain.js'
 import { effects } from './effects.js'
 import { landscape } from './landscape.js'
+import { campfire } from './campfire.js'
 import { air, objects } from './objects.js'
 import { follow, opening } from './camera.js'
 
@@ -26,10 +31,14 @@ const scene = $('#scene'),
 const avatar = $('#avatar'),
   ink = avatar.getContext('2d')
 const lakeDepths = underLake()
+export const crossing = crossings()
+export let facing = 1
+const gesture = gestures()
 const crossDoor = doorway(floorAt)
 const view = { x: 0, y: 239, warp: -1 }
 let layout, title, background, frame, spark
-let activeGame,
+let clearVeil = false,
+  activeGame,
   submerged = false
 const optics = lighting(ctx, avatar, () => {
   if (activeGame && !scene.dataset?.stream) paint(activeGame, 0, null)
@@ -37,6 +46,7 @@ const optics = lighting(ctx, avatar, () => {
 let time = 0,
   still = 0
 export function resize(game, reset = false) {
+  crossing.reset()
   if (reset) idleUpdate(0, 1, false, time, false)
   const ratio = scene.clientWidth / scene.clientHeight
   const phone = ratio < 1,
@@ -57,8 +67,10 @@ export function resize(game, reset = false) {
   frame = spark = null
   view.warp = -1
 }
-export function paint(g, dt, event) {
-  activeGame = g
+export function paint(game, dt, event) {
+  activeGame = game
+  const exit = crossing.frame(game, dt, motion.matches)
+  const g = exit?.scene ?? game
   layout.night = g.world.zones[g.region].night > 0.5
   scene.classList.toggle('night', layout.night)
   const { W, H, phone } = layout
@@ -82,20 +94,32 @@ export function paint(g, dt, event) {
         ['silent', 'shore', 'basin'].includes(g.away.zone.id) ? 65 : 24,
       ),
     )
-    if (view.warp !== g.warp) {
+    if (view.warp !== g.warp || exit || clearVeil) {
       optics.clear(layout)
+      clearVeil = !!exit
       view.warp = g.warp
     }
-    prepareHero(h, dt, moving, event, t)
+    prepareHero(g, h, dt, moving, event, t, exit)
     const area = province(g.away.zone.id)
     const pos = pack('voyage').paintFrontier(ctx, g, layout, t, reduced, pack(area)[area])
-    positionHero(h, pos.x, pos.y)
+    present(h, pos, exit, t)
     return
   }
   const baseline = phone ? 248 : 239
-  const edge = crossDoor(g, view, baseline, dt, reduced, event)
+  // Anchor a cutaway to the actual exit, even when the player has started
+  // walking during the first destination frame.
+  const doorScene =
+    exit?.cutaway && !exit.departing && !g.room ? { ...g, hero: { ...h, x: exit.anchor.x } } : g
+  const edge = crossDoor(
+    doorScene,
+    view,
+    baseline,
+    exit?.delta ?? dt,
+    reduced || !!(exit && !exit.cutaway),
+    exit?.cutaway ? 'leave' : event,
+  )
   ctx.clearRect(0, 0, W, H)
-  prepareHero(h, dt, moving, event, t)
+  prepareHero(g, h, dt, moving, event, t, exit)
   let pos,
     clip = null
   if (g.room) {
@@ -117,7 +141,7 @@ export function paint(g, dt, event) {
     pos = paintInside(view, g, t, reduced, true, clip)
   } else {
     follow(view, g, dt, W, reduced)
-    pos = paintOutside(g, view, t, event, reduced)
+    pos = paintOutside(g, view, t, event, reduced, true, exit)
     if (edge) {
       const local = { x: view.x - edge.dx, y: view.y - baseline - edge.dy }
       const inside = { ...g, room: edge.room, hero: { ...h, x: h.x - edge.dx, y: h.y - edge.dy } }
@@ -126,7 +150,7 @@ export function paint(g, dt, event) {
     }
   }
   if (edge) ctx.restore()
-  if (pos) positionHero(h, pos.x, pos.y)
+  if (pos) present(h, pos, exit, t)
 }
 function paintInside(view, g, t, reduced, visible, clip) {
   optics.begin()
@@ -160,7 +184,7 @@ export function paintMap(g, ox, oy, W, H, settings) {
   paintOutside(g, { x: ox, y: oy + 239 }, 1.2, null, true, false)
 }
 
-function paintOutside(g, view, t, event, reduced, visible = true) {
+function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   optics.begin()
   const { W, H, phone } = layout
   const h = g.hero
@@ -194,23 +218,30 @@ function paintOutside(g, view, t, event, reduced, visible = true) {
   trailDoors(ctx, g, t, ox, oy, W)
   landing(ctx, ox, oy, floorAt, t)
   const platforms = []
-  for (const s of sceneryLocations(ox - 114, ox + W + 114)) {
+  for (const s of sceneryLocations(ox - 188, ox + W + 188)) {
     if (visibleCoin(g, s)) {
       const cx = X(coinX(s))
       if (cx > -14 && cx < W + 14) platforms.push({ coin: cx, y: Y(coinY(s)), flag: null })
     }
     if (
       s.shaft ||
-      X(s.x) < -114 ||
-      X(s.x) > W + 114 ||
+      X(s.x) < -188 ||
+      X(s.x) > W + 188 ||
       Y(s.y) < -30 ||
-      Y(s.y) > H + Math.max(s.door !== null ? 256 : 225, s.ladder)
+      Y(s.y) > H + Math.max(s.door !== null ? 256 : 225, s.ascent + 20)
     )
       continue
     const p = { source: s, x: X(s.x), left: X(s.left), w: s.right - s.left, y: Y(s.y) }
-    objects(ctx, p, g, t, !reduced)
+    objects(ctx, p, g, t, !reduced, exit)
+    if (!exit && s.door !== null && h.ground === s && Math.abs(h.x - s.x) <= 32)
+      marker(brush(ctx), p.x, p.y - 76, t, true)
     if (s.flag)
       platforms.push({ flag: X(s.right - 22), y: Y(floorAt(s.right - 22, s.trail)), coin: null })
+  }
+  for (const camp of camps) {
+    const { x, y } = camp.fire
+    if (x >= ox - 100 && x <= ox + W + 100 && y >= oy - 100 && y <= oy + H + 100)
+      campfire(ctx, camp, g, t, !reduced, ox, oy)
   }
   if ((event === 'coin' || event === 'cart' || event === 'relic') && !reduced)
     spark = { x: h.x, y: h.y - 25, at: time }
@@ -220,16 +251,17 @@ function paintOutside(g, view, t, event, reduced, visible = true) {
   optics.finish(g, layout, ox, oy, t, reduced, visible ? { x, y } : null, frame)
   return { x, y }
 }
-function prepareHero(h, dt, moving, event, t) {
-  const walk = moving || event === 'win' ? 1 : 0
+function prepareHero(g, h, dt, moving, event, t, exit) {
+  const walk = (moving && h.climbing?.access !== 'lift') || event === 'win' ? 1 : 0
   idleUpdate(dt, walk, event === 'win', time, false)
-  const image = currentFrame({ jump: !h.ground && !h.climbing, dy: h.vy }, walk, h.landing, time)
+  const base = currentFrame({ jump: !h.ground && !h.climbing, dy: h.vy }, walk, h.landing, time)
+  const image = gesture(base, g, h, event, t, exit)
   if (frame !== image || submerged || h.swimming) {
     ink.clearRect(0, 0, 104, 104)
     ink.drawImage(image, 0, 0)
     frame = image
     submerged = !!h.swimming
-    if (submerged && !activeGame.away) {
+    if (submerged && !g.away) {
       const top = Math.max(0, Math.round(94 + (pool.top - h.y) / (layout.phone ? 0.42 : 0.5)))
       ink.save()
       ink.globalCompositeOperation = 'source-atop'
@@ -242,7 +274,20 @@ function prepareHero(h, dt, moving, event, t) {
     }
   }
 }
-function positionHero(h, x, y) {
+function present(h, pos, exit, t) {
+  facing = h.dir
+  let { x, y } = pos
+  if (exit) {
+    const u = Math.round(x + exit.anchor.x - h.x)
+    const v = Math.round(y + exit.anchor.y - h.y)
+    threshold(ctx, exit, u, v)
+    veil(optics.overlay, layout, exit, u, v, t)
+    if (exit.departing || exit.cutaway) {
+      const weight = exit.departing ? exit.reach : Math.max(0, 1 - (exit.p - 0.32) / 0.18)
+      x = Math.round(x + (u - x) * weight)
+      y = Math.round(y + (v - y) * weight)
+    }
+  }
   const { W, H } = layout
   avatar.style.left = (x / W) * 100 + '%'
   avatar.style.top = (y / H) * 100 + '%'

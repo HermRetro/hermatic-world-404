@@ -1,10 +1,11 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { floorAt } from './atlas.js'
 import { brush, ink, peach, plum, violet } from './brush.js'
+import { ageOf } from './districts/play.js'
 import { sites } from './districts/path-sites.js'
 import { crown, garden } from './branches/canopy.js'
 import { tower, railway } from './branches/heights.js'
-import { cavern, roots, mirrors, crystals } from './branches/caves.js'
+import { cavern, caveEdges, roots, mirrors, crystals } from './branches/caves.js'
 import { wharf } from './branches/wharf.js'
 import { supports } from './branches/builders.js'
 
@@ -55,7 +56,7 @@ export function branch({ name, route, left, right }) {
   ctx.translate(-left, -top)
   const floor = (x) => floorAt(x, name)
   const moving = []
-  const stops = sites.filter((s) => s.trail === name)
+  const site = sites.find((s) => s.trail === name)
   const art = {
     ...brush(ctx, 10670 + left),
     left,
@@ -63,8 +64,9 @@ export function branch({ name, route, left, right }) {
     floor,
     style,
     route,
+    top,
     bottom,
-    site: (id) => stops.find((s) => s.id === id).x,
+    site,
     live(x, y, radius, paint) {
       moving.push({ x, y, radius, paint })
     },
@@ -72,11 +74,13 @@ export function branch({ name, route, left, right }) {
   if (below) cavern(art)
   else supports(art)
   // Editor-created routes can reuse a deck style without inheriting its landmarks.
-  if (stops.length) painters[style](art)
+  if (route[0].key === style + ':0') painters[style](art)
+  if (below) caveEdges(art)
   surface(art)
 
   // Keep animated details in the same world coordinates as their cached anchors.
   return (ctx, g, t, x, y, width = ctx.canvas.width) => {
+    const elapsed = site && g.errands.has(site.id) ? ageOf(g, site.id) : 0
     ctx.drawImage(image, left - x, top - y)
     ctx.save()
     ctx.translate(-x, -y)
@@ -90,7 +94,7 @@ export function branch({ name, route, left, right }) {
         part.y - r >= y + ctx.canvas.height
       )
         continue
-      part.paint(b, t, g.errands)
+      part.paint(b, t, elapsed)
     }
     ctx.restore()
   }

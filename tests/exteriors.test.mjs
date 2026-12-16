@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { poolLevel } from '../src/scenery/runoff.js'
 import { buildCliff } from '../src/waterfall.js'
 import { floorAt, ledges } from '../src/atlas.js'
 import { east } from '../src/regions/lantern-hollow.js'
@@ -56,14 +57,16 @@ test('Waterfalls run down solid cliffs to the actual ground of each passage', (t
   const sites = ledges.filter((p) => p.door !== null)
   assert.ok(sites.length > 1)
   for (const site of sites) {
-    const { image, depths } = buildCliff(site)
+    const { image, depths, height } = buildCliff(site)
+    const lip = height - poolLevel(site)
+    assert.ok(lip > 100)
     for (let x = -42; x <= 42; x++) {
       const floor = floorAt(site.x + x, site.trail) - site.y
       assert.ok(image.has(x, floor - 1))
       assert.ok(!image.has(x, floor))
       if (x < -20 || x >= 20) continue
-      if (x % 2 === 0) assert.equal(depths[(x + 20) / 2], 220 + floor)
-      for (let row = -220; row < floor; row++) assert.ok(image.has(x, row))
+      if (x % 2 === 0) assert.equal(depths[(x + 20) / 2], lip + floor)
+      for (let row = -lip; row < floor; row++) assert.ok(image.has(x, row))
     }
   }
 })

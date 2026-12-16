@@ -105,7 +105,7 @@ test('Walking across both bridge seams, riding the lift, pushing a crate and sav
   assert.equal(g.hero.ground, bridge)
   walk(g, 386)
   assert.equal(g.hero.y, 477)
-  assert.equal(percent(g), oldPercent)
+  assert.ok(percent(g) > oldPercent)
   use(g, 'Climb')
   assert.ok(walk(g, 55).includes('camp'))
   let data

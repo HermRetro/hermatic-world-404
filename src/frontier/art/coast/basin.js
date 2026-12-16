@@ -1,5 +1,5 @@
 import { cream, ink, peach, plum, red, rose, violet } from '../../../brush.js'
-import { brass, dark, glass, foundation, glow, rim, spark, timber, shape, panes } from './details.js'
+import { brass, dark, glass, foundation, glow, rim, spark, timber, shape } from './details.js'
 
 const S = Math.sin,
   C = Math.cos,
@@ -195,37 +195,6 @@ function impact(b, x, y) {
     b.rock(x + dx, y + 3, 9 + rnd() * 12, 5 + rnd() * 14, [ink, dark, scar, fire])
 }
 
-function armillary(b, x, y, r, lit) {
-  const { d, disk, line } = b
-  line(ink, x - r * 0.65, y + r, x + r * 0.44, y - r, 4)
-  line(brass, x - r * 0.65, y + r, x + r * 0.44, y - r)
-  // Trace the outline before the brass so successive points do not erase the highlight.
-  const steps = R(r * 7)
-  for (let j = 0; j < 3; j++) {
-    for (const outline of [true, false]) {
-      for (let i = 0; i < steps; i++) {
-        const a = (i * Math.PI * 2) / steps
-        const u = r * C(a),
-          v = r * S(a)
-        const bx = x + (j === 1 ? u * 0.52 + v * 0.2 : u)
-        const by = y + (j === 2 ? v * 0.34 - u * 0.4 : v)
-        if (outline) d(timber, bx - 1, by - 1, 3, 3)
-        else d(i > steps / 2 ? brass : rose, bx, by)
-      }
-    }
-  }
-  for (let i = 0; i < 12; i++) {
-    const a = (i * Math.PI) / 6
-    d(peach, x + r * C(a), y + r * S(a), 2, 2)
-  }
-  disk(ink, x, y, 7)
-  disk(lit ? peach : violet, x, y, 5)
-  if (lit) {
-    spark(b, x, y)
-    glow(b, x, y, 19)
-  }
-}
-
 function scope(b, x, y, lit) {
   const { d, disk } = b
   // Pivot the tube up from its service cradle when the lens is fitted.
@@ -269,29 +238,15 @@ function observatory(b, f) {
   const x = 1120,
     y = f.ground(x)
 
-  // Outbuildings share a copper service rail around the drum.
-  for (const sign of [-1, 1]) {
-    const u = x + sign * 96
-    d(ink, u - 31, y - 47, 63, 70)
-    for (let j = 0; j < 9; j++) d(j % 2 ? '#553550' : '#684056', u - 29, y - 45 + j * 6, 59, 5)
-    for (const v of [-14, 12]) panes(b, u + v - 8, y - 36, 15, 19, f.restored)
-    rim(b, u, y - 49, 33)
-    for (let j = -29; j <= 30; j += 6) d(ink, u + j, y - 62, 2, 14)
-    d(ink, u - 31, y - 62, 63, 3)
-    d(brass, u - 30, y - 62, 61)
-    if (sign > 0) {
-      d(timber, u - 3, y - 103, 7, 54)
-      armillary(b, u, y - 86, 30, f.restored)
-    } else {
-      const support = mount - 102
-      d(ink, support - 3, y - 106, 7, 58)
-      d(brass, support - 2, y - 106, 2, 57)
-      for (const side of [-1, 1]) {
-        line(ink, support + side * 13, y - 116, support, y - 106, 4)
-        line(brass, support + side * 13, y - 116, support, y - 106)
-      }
-    }
+  // The resting telescope seats on a fork bolted to the western buttress.
+  const support = mount - 102
+  d(ink, support - 4, y - 106, 9, 110)
+  d(brass, support - 2, y - 106, 2, 106)
+  for (const side of [-1, 1]) {
+    line(ink, support + side * 13, y - 116, support, y - 106, 4)
+    line(brass, support + side * 13, y - 116, support, y - 106)
   }
+  rim(b, support, y - 6, 11)
   d(ink, x - 74, y - 87, 149, 95)
   d(plum, x - 70, y - 86, 141, 92)
   for (let i = -3; i <= 3; i++) {
@@ -350,49 +305,6 @@ function observatory(b, f) {
   scope(b, mount, y - 109, f.restored)
 }
 
-function survey(b, f) {
-  const { d, line, disk } = b
-  // An open canvas field station, held by a pair of guy lines.
-  for (const [u, v] of [
-    [35, 107],
-    [208, 185],
-  ]) {
-    line(ink, u, 215, v, 122, 2)
-    d(ink, u - 3, 204, 5, 14)
-    d(rose, u - 3, 204, 5)
-  }
-  shape(b, ink, 0, 0, [56, 216, 67, 162, 108, 114, 181, 119, 206, 166, 208, 216])
-  shape(b, '#844256', 0, 0, [66, 210, 75, 162, 177, 131, 203, 166, 205, 216])
-  shape(b, '#be6361', 0, 0, [66, 165, 108, 115, 180, 120, 201, 165])
-  shape(b, '#e39168', 0, 0, [66, 165, 108, 115, 86, 159, 156, 165])
-  shape(b, '#592e4b', 0, 0, [109, 116, 149, 162, 194, 165, 178, 122])
-  shape(b, '#26213f', 0, 0, [72, 215, 108, 121, 146, 216])
-  for (const u of [68, 148, 203]) b.post(u, 216, 57)
-  d(timber, 108, 103, 3, 25)
-  shape(b, brass, 108, 103, [0, 0, 27, 3, 0, 8])
-  panes(b, 162, 173, 24, 17, true)
-  // Telescope maker's bench with a polishing wheel, glass and rolled chart.
-  for (const u of [206, 271]) b.post(u, f.ground(u), f.ground(u) - 195)
-  rim(b, 238, 193, 42)
-  disk(ink, 255, 175, 18)
-  disk(brass, 255, 175, 16)
-  disk(timber, 255, 175, 13)
-  for (let j = 0; j < 6; j++)
-    line(rose, 255, 175, 255 + C((j * Math.PI) / 3) * 15, 175 + S((j * Math.PI) / 3) * 15, 2)
-  disk(peach, 255, 175, 4)
-  line(ink, 255, 175, 266, 186, 2)
-  disk(glass, 222, 186, 11, 5)
-  d(cream, 219, 183, 9)
-  d(brass, 209, 189, 26, 4)
-  d('#efc585', 201, 186, 8, 7)
-  disk(timber, 204, 187, 3)
-  // A storage chest protects the astronomer's instruments near the rim.
-  d(ink, 335, 223, 37, 26)
-  for (let j = 0; j < 4; j++) d(timber, 337, 226 + j * 4, 33, 3)
-  d(brass, 336, 225, 35, 2)
-  d(brass, 352, 226, 3, 6)
-}
-
 export function crater(b, f) {
   const { ground } = f
   for (let x = 475; x <= 935; x++) {
@@ -404,6 +316,9 @@ export function crater(b, f) {
   for (const [x, h, w] of [
     [8, 65, 32],
     [46, 26, 20],
+    [136, 28, 21],
+    [173, 46, 33],
+    [219, 19, 25],
     [328, 16, 18],
     [370, 46, 23],
     [389, 31, 27],
@@ -433,18 +348,6 @@ export function crater(b, f) {
       const u = x - w + Math.max(tilt, 0) + b.rnd() * w
       b.d(i % 2 ? dark : scar, u, y - h + 15 + b.rnd() * (h - 14), 2 + b.rnd() * 4, 1 + b.rnd() * 2)
     }
-  }
-  survey(b, f)
-  for (const [x, h, r] of [
-    [414, 81, 44],
-    [1314, 61, 32],
-  ]) {
-    const y = ground(x)
-    foundation(b, ground, x, 25, y - 4)
-    for (let j = 0; j < 3; j++) rim(b, x, y - j * 6 - 4, 24 - j * 4)
-    b.d(dark, x - 5, y - h, 11, h - 16)
-    b.d(rose, x - 4, y - h, 2, h - 16)
-    armillary(b, x, y - h, r, f.restored)
   }
   observatory(b, f)
 }

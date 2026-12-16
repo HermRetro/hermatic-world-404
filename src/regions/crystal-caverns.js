@@ -12,11 +12,13 @@ export default {
     [380, 325, 310, 332],
     [284, 236, 225, 175],
   ],
+  hearths: { 'main:40': 4335 },
   camps: [40, 48],
   extraCoins: [],
   trails: [
     {
       id: 'crystal-deep',
+      access: ['ladder', 'tunnel'],
       name: 'Crystal Deep',
       offsets: [8, 63, 114, 114, 114, 59, 46],
       from: 42,

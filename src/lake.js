@@ -2,14 +2,15 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { ramp, lakeFloor as ground, lakeOrigin } from './atlas.js'
 import { brush, ink, plum, violet, rose, red, peach, cream } from './brush.js'
 import { lakeLife } from './lake-life.js'
-import { lakeWest, lakeEast } from './cave-mouths.js'
+import { lakeWest, lakeEast, springs } from './cave-mouths.js'
 const R = Math.round,
   S = Math.sin,
   abs = Math.abs
 export function lake() {
   const lanterns = [],
     grass = [],
-    flowers = []
+    flowers = [],
+    drips = []
   const trail = canvas(2480, 510)
   const { d, rnd, between, line, pine, rock, tuft, hanging, post } = brush(trail.getContext('2d'))
   function bridge() {
@@ -112,9 +113,6 @@ export function lake() {
       d(j % 5 ? '#4a3656' : red, x - j + 2, y - 126 + j, j * 1.4)
       d(rose, x - j, y - 126 + j, 2)
     }
-    d(ink, x - 10, y - 38, 21, 38)
-    d('#602c43', x - 8, y - 35, 17, 35)
-    d(peach, x + 5, y - 18, 2, 2)
     for (const k of [-1, 1]) {
       d(plum, x + k * 20 - 4, y - 48, 10, 17)
       d('#ffd584', x + k * 20 - 2, y - 46, 6, 12)
@@ -174,6 +172,7 @@ export function lake() {
       d(violet, x, rim + 2)
       if (x % 7 === 0) {
         let l = R(between(6, 16) + m * between(0, 34))
+        if ([1281, 1337, 1428, 1463, 1554].includes(x)) drips.push([x, rim + l])
         for (let j = 0; j < l; j++) {
           let w = R((1 - j / l) * 5)
           d('#191d38', x - w, rim + j, 2 * w + 1)
@@ -201,15 +200,24 @@ export function lake() {
       d('#232b4c', x + 2, 124 + j, 1511 - x)
       if (j % 11) d('#31365b', x + 3, 124 + j, 5)
     }
-    for (const [x, y, w] of [
-      [1356, 154, 24],
-      [1391, 157, 8],
-      [1488, 178, 12],
-    ]) {
-      d(ink, x - 2, y - 4, w + 4, 6)
-      d('#427987', x, y - 2, w, 3)
-      d('#82a7c0', x + 1, y - 2, w - 3)
-      d('#91c5ce', x + w - 4, y - 1, 2)
+    // Torn edges around the darker fissures. The water fans out over the
+    // lip, meeting the moving sheets at their full width.
+    for (const [x, w, y] of springs) {
+      for (let j = -9; j < w + 9; j++) {
+        const edge = Math.min(j, w - 1 - j)
+        const h = R(12 + edge * 0.56 + 2 * S(j * 0.72))
+        const foot = y + R(5 + S(j * 0.83) * 3 + edge * 0.4)
+        d('#161c38', x + j, y - h - 2, 1, foot - y + h + 2)
+        d('#303858', x + j, y - h, 1, foot - y + h - 2)
+        d('#475177', x + j, y - h, 1, 2)
+        if (edge < -4) continue
+        d('#0b132b', x + j, y - h + 3, 1, h + 2)
+        if (edge < 0) continue
+        const wet = R(2 + Math.min(7, edge * 1.7) + S(j * 1.9))
+        d('#32607b', x + j, y - wet, 1, wet)
+        d(j % 5 ? '#669eb8' : '#a9dfd8', x + j, y - wet + 1, 1, wet - 1)
+        if (j % 7 < 5) d('#b8e9e4', x + j, y - 1 - (j % 4 === 0 ? 1 : 0))
+      }
     }
     for (const a of [1017, 1050, 1810, 1849]) {
       let y = ground(a)
@@ -227,7 +235,7 @@ export function lake() {
         d('#b4ebd6', a - 1, y - h - 1, 3)
       }
     }
-    for (let x of [1092, 1170, 1645, 1730, 1801]) {
+    for (let x of [1092, 1170]) {
       post(x, ground(x), 30)
       d(ink, x - 2, ground(x) - 29, 5, 4)
       lanterns.push([x, ground(x) - 34])
@@ -298,7 +306,7 @@ export function lake() {
     d(peach, a - 2, b - 103, 6, 6)
     hanging(a - 17, b - 11, 9)
   }
-  const animate = lakeLife(lanterns, grass, flowers)
+  const animate = lakeLife(lanterns, grass, flowers, drips)
   return (ctx, g, t, x, y, W) => {
     const dx = lakeOrigin - x
     if (dx > W || dx + 2477 < 0) return

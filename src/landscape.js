@@ -17,11 +17,73 @@ import {
 import { brush, ink, plum, violet, peach, rose } from './brush.js'
 import { paintPiers } from './aqueduct.js'
 import { lake } from './lake.js'
-import { crystalWest, crystalEast } from './cave-mouths.js'
+import { crystalWest, crystalEast, crystalDepth, crystalRoof, spike } from './cave-mouths.js'
 import { wildlife } from './wildlife.js'
 import { sceneryWindow } from '@hermretro/hermatic-engine/core/stream'
 const S = Math.sin,
   R = Math.round
+// Each section runs from a weathered outer lip to the underside of the arch.
+// The lower shoulder sits behind the old railway door. The high end narrows
+// into the ridge, with the same bedding exposed on the snowy side.
+function arch(ctx, edge) {
+  const { d, hanging, tuft, rnd, rock } = brush(ctx, edge)
+  const west = edge === crystalWest
+  const dir = west ? 1 : -1
+  const y = floorAt(edge)
+  const sections = [
+    [-112, 18, -60],
+    [-83, 57, -60],
+    [-68, 61, -60],
+    [-53, 109, -60],
+    [-30, 115, -60],
+    [-16, 157, -60],
+    [-6, 161, -60],
+    [8, 195, -60],
+    [35, 201, -60],
+    [53, 222, -36],
+    [79, 225, -11],
+    [88, 243, 39],
+    [117, 251, 57],
+    [140, 262, 69],
+    [163, 285, 98],
+    [180, 286, 137],
+    [209, 312, 196],
+    [231, 316, 247],
+    [253, 334, 334],
+  ]
+  for (let i = 1; i < sections.length; i++) {
+    const [a, top, base] = sections[i - 1]
+    const [end, peak, lip] = sections[i]
+    for (let u = a; u < end; u++) {
+      const p = (u - a) / (end - a)
+      const x = edge + dir * u
+      const cap = y - R(top + (peak - top) * p + S(u * 0.47) + rnd() * 2)
+      const h = y - R(base + (lip - base) * p + 3 * S(u * 0.29) + rnd() * 2) - cap
+      d(ink, x, cap, 1, h)
+      const slope = cap + R(h * 0.76)
+      const fault = R(7 * S(u * 0.053) + 3 * S(u * 0.17) + rnd() * 2)
+      d('#212742', x, cap, 1, h * 0.89 + fault)
+      d('#343651', x, cap, 1, slope - cap + fault)
+      d('#484966', x, cap, 1, 9 + fault)
+      d(west ? '#57736a' : '#819bb6', x, cap, 1, 4 + rnd() * 4)
+      d(west ? '#97af80' : '#d2e6ea', x, cap, 1, 1 + rnd())
+      for (let j = 0; j < 11; j++) {
+        const v = y + 7 - j * 23 - R(u * 0.38 + 5 * S(u * 0.08 + j) + 2 * S(u * 0.24))
+        if (v < cap + 6 || v >= slope - 3 || S(u * 0.083 + j * 15) > 0.76) continue
+        d('#292e4b', x, v, 1, 3 + 2 * S(u * 0.17))
+        if (u % 9) d('#53506b', x, v)
+        if (u % 27 === 0) d('#292e4b', x, v - 7, 1, 9)
+      }
+      if (west && u % 13 === 0) tuft(x, cap, 4)
+      if (west && [-74, -45, 10, 19, 62, 133].includes(u)) hanging(x, cap + 2, 16 + rnd() * 27)
+    }
+  }
+  for (let u = -92; u < 91; u += R(7 + rnd() * 20)) {
+    const x = edge + dir * u
+    rock(x, floorAt(x) + 19, 10 + rnd() * 17, 24 + rnd() * 34, [ink, '#262942', '#3d405d', '#76728b'])
+  }
+}
+
 // Paint in world space. Adjacent chunks draw the same overhanging silhouettes.
 function hillside(a) {
   const top = Math.min(...[0, 110, 220, 330, 440].map((i) => floorAt(a + i))) - 398
@@ -31,13 +93,16 @@ function hillside(a) {
   const art = brush(ctx, 9000 + a)
   const { d, pine, rock, rnd, tuft } = art
   paintPiers(art, a, a + span)
-  for (let x = Math.max(a - 34, crystalWest); x < Math.min(a + span + 34, crystalEast); x++) {
+  const points = []
+  // Start inside the solid shoulder so no vertical wall protrudes above the arch.
+  for (let x = Math.max(a - 34, crystalWest + 48); x < Math.min(a + span + 34, crystalEast - 48); x++) {
     const y = floorAt(x)
-    const depth = ramp(x, crystalWest, 4380) * (1 - ramp(x, 5680, crystalEast))
-    const roof = y - R(84 + depth * 142 + 16 * S(x * 0.024) + 5 * S(x * 0.13))
+    const depth = crystalDepth(x)
+    const roof = crystalRoof(x, y, depth)
     const crest = roof - R(96 + depth * 184 + 12 * S(x * 0.06))
-    if (x % 35 === 0) brush(ctx, x).pine(x, crest + 5, 120 + 42 * (1 + S(x)), ink)
-    if (x < a - 6 || x >= a + span + 6) continue
+    if (x % 35 === 0 && x > crystalWest + 66 && x < crystalEast - 66)
+      brush(ctx, x).pine(x, crest + 5, 120 + 42 * (1 + S(x)), ink)
+    if (x < a - 8 || x >= a + span + 8) continue
     d('#10152f', x, crest, 1, roof - crest + 1)
     d('#17213e', x, roof, 1, y - roof + 2)
     for (let j = 0; j < 3; j++) {
@@ -46,39 +111,19 @@ function hillside(a) {
     }
     d('#1e2847', x, roof - 12, 1, 19)
     d('#344469', x, roof + 4, 1, 4 + 4 * S(x * 0.38))
-    if (x % 8 === 0) {
-      let len = 10 + R(26 * Math.abs(S(x * 0.02)))
-      for (let j = 0; j < len; j++) {
-        let w = R(6 * (1 - j / len))
-        d('#18203d', x - w, roof + j, 2 * w + 1)
-        d('#405479', x, roof + j, w)
-      }
+    if (x % 8 === 0) points.push([x, roof])
+  }
+  // Draw both facets after the wall, so the next column cannot erase one.
+  for (const [x, roof] of points) {
+    const len = spike(x)
+    for (let j = 0; j < len; j++) {
+      const w = R(6 * (1 - j / len) ** 1.6)
+      d('#18203d', x - w, roof + j, 2 * w + 1)
+      d('#405479', x, roof + j, w)
     }
   }
-  // Overlapping slabs carry the cut ends of the roof down into the banks.
-  // Paint across strip seams, before the path cuts the rock to its contour.
   for (const edge of [crystalWest, crystalEast]) {
-    if (edge < a - 84 || edge > a + span + 84) continue
-    const dir = edge === crystalWest ? 1 : -1
-    const y = floorAt(edge)
-    for (const [offset, width, height] of [
-      [24, 50, 165],
-      [-6, 34, 196],
-      [8, 27, 137],
-      [-30, 27, 117],
-      [-47, 25, 84],
-      [36, 20, 72],
-      [6, 29, 56],
-      [-64, 19, 43],
-    ]) {
-      const x = edge + dir * offset
-      const cap = y - height
-      rock(x, y + 54, width, height + 54, [ink, '#202945', '#303957', '#51617c'])
-      d(dir === 1 ? '#668e82' : '#9dbcd5', x - width / 2, cap, width)
-      if (offset % 3) art.hanging(x - 5, cap + 1, 13 + (height % 22))
-      if (dir > 0) brush(ctx, x).tuft(x + 4, cap, 5)
-      else for (let j = -7; j <= 8; j += 6) d('#6988aa', x + j, cap + 1, 2, 4 + 4 * S(x + j))
-    }
+    if (edge > a - 254 && edge < a + span + 254) arch(ctx, edge)
   }
   for (let x = a; x < a + span; x++) {
     const y = floorAt(x),
@@ -189,6 +234,12 @@ export function landscape() {
       if (!cached.has(a)) cached.set(a, hillside(a))
       const { layer, top } = cached.get(a)
       ctx.drawImage(layer, a - x, top - y)
+      // Deep shafts can carry the camera below the cached hillside.
+      const bottom = Math.max(0, top - y + layer.height)
+      if (bottom < H) {
+        ctx.fillStyle = ink
+        ctx.fillRect(a - x, bottom, span, H - bottom)
+      }
     }
     for (const draw of scenery(x, x + W, y, y + H)) draw(ctx, g, t, x, y, W)
     const pathsModule = pack('paths')

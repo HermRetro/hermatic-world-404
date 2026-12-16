@@ -187,6 +187,9 @@ test('Revisiting the starting camp saves the cabin coin, while pausing and respa
   await page.keyboard.press('m')
   await page.keyboard.press('Escape')
   assert.equal(await page.evaluate(() => localStorage.length), 0)
+  await page.evaluate(async () => {
+    for (let i = 0; i < 4; i++) await window.advance(250)
+  })
   await page.keyboard.press('e')
   await page.evaluate(() => window.advance())
   await page.keyboard.down('d')
@@ -220,11 +223,15 @@ test('Campfire confirmation rises and expires, stays still with reduced motion a
       }
       return { checkY, flare }
     }, ms)
+  const { camps, spawnX } = await import('../src/atlas.js')
+  const { speed } = await import('../src/game.js')
+  const travel = ((camps.find((p) => p.fire.x > spawnX).fire.x - spawnX) / speed) * 1000
   const arrive = async () => {
     await page.keyboard.down('d')
-    await page.evaluate(async () => {
-      for (let i = 0; i < 17; i++) await window.advance(250)
-    })
+    await page.evaluate(async (ms) => {
+      for (; ms > 250; ms -= 250) await window.advance(250)
+      await window.advance(ms)
+    }, travel)
     await page.keyboard.up('d')
     return sample(200)
   }
@@ -313,6 +320,9 @@ test('World 4-04 ignores scenery clicks and E only interacts in range', async (t
   await page.keyboard.press('e')
   await page.evaluate(() => window.advance())
   assert.equal(await page.locator('#counter').textContent(), '1/100')
+  await page.evaluate(async () => {
+    for (let i = 0; i < 4; i++) await window.advance(250)
+  })
   await page.keyboard.press('e')
   await page.evaluate(() => window.advance())
   // The camera tracks the player. The next coin marks the crossing back to the bridge.
@@ -463,7 +473,12 @@ test('All interiors render from the trail and the telescope pans, pauses and clo
     assert.equal(await area.textContent(), door.floor.name)
     assert.ok(await page.locator('#avatar').isVisible())
     if (place.id === 'observatory') break
+    // Another tap while the original entrance is still in view cannot undo the crossing.
     await press()
+    assert.equal(await area.textContent(), door.floor.name)
+    await tick(800)
+    await press()
+    await tick(800)
     position = door.outside
   }
   await move(263)
@@ -505,7 +520,9 @@ test('Lantern Hollow streams between the lake, waterfall and wharf without a war
   await press('w', 1400)
   assert.equal(await area.textContent(), 'Sunset Lake')
   assert.equal(await page.evaluate(() => localStorage.length), 0)
-  await move(-211)
+  const { byKey } = await import('../src/atlas.js')
+  const { vines } = await import('../src/regions/lantern-hollow.js')
+  await move(byKey.get('main:8').fire.x - vines.find((v) => v.id === 'hollow:falls').x)
   await tick(100)
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('hermretro.world404.camp.v2')))
   for (const id of ['roots', 'boards', 'well', 'falls'])
@@ -727,7 +744,17 @@ test('The Sunset Lake voyage plays from the real page and saves a repair through
   await use('Take wick')
   await move('d', 10)
   await use('Set sail')
-  await move('d', 85)
+  await page.keyboard.down('d')
+  let marks = 0
+  for (let i = 0; i < 85; i++) {
+    await frames()
+    if ((await button.isVisible()) && (await button.textContent()) === 'Haul net') {
+      await use('Haul net')
+      marks++
+    }
+  }
+  await page.keyboard.up('d')
+  assert.equal(marks, 3)
   await use('Dismount')
   await move('d', 8)
   await use('Light lamp')
@@ -735,13 +762,114 @@ test('The Sunset Lake voyage plays from the real page and saves a repair through
   assert.match(await page.locator('#stats').textContent(), /1\/12 signals/)
   await page.reload()
   await frames()
+  // Opening the journal before walking must validate the unloaded voyage
+  // rather than briefly reporting a mainland-only completion percentage.
+  const { loadProgress } = await import('../src/progress.js')
+  const { percent } = await import('../src/game.js')
+  const saved = await page.evaluate(() => localStorage.getItem('hermretro.world404.camp.v2'))
+  const expected = percent(loadProgress({ getItem: () => saved }))
+  await page.keyboard.press('m')
+  await page
+    .locator('#location')
+    .filter({ hasText: expected + '%' })
+    .waitFor()
+  await page.keyboard.press('m')
+  await frames()
   await move('a', 32)
   await use('Voyage')
   await move('d', 21)
-  assert.equal(await button.textContent(), 'Taken')
+  assert.ok(await button.isHidden())
   await page.keyboard.press('m')
   assert.match(await page.locator('#stats').textContent(), /1\/12 signals/)
   await page.keyboard.press('m')
   await page.keyboard.press('r')
   assert.equal(await scene.getAttribute('data-region'), 'Sunset Lake')
+})
+
+test(
+  'Forest, waterfall and railway passages work in both directions with repeated and reduced-motion input',
+  { timeout: 30000 },
+  async (t) => {
+    const page = await openSite(t, 960, 540, 1, true)
+    const { move, press, tick } = await playRoom(page)
+    const { ledges, spawnX, regions } = await import('../src/atlas.js')
+    const scene = page.locator('#scene')
+    // WebKit applies the preference on the next media-query change event.
+    // Wait for the same event as the renderer before injecting rapid taps.
+    async function preference(reducedMotion) {
+      const change = await page.evaluateHandle(() => {
+        const media = matchMedia('(prefers-reduced-motion: reduce)')
+        return {
+          ready: new Promise((resolve) =>
+            media.addEventListener('change', () => resolve(true), { once: true }),
+          ),
+        }
+      })
+      await page.emulateMedia({ reducedMotion })
+      await change.evaluate((state) => state.ready)
+      await change.dispose()
+    }
+    let x = spawnX
+    for (const site of ledges.filter((s) => !s.trail && s.door !== null)) {
+      await move(site.x - x)
+      x = site.x
+      const other = ledges[site.door]
+      await press()
+      await press()
+      assert.equal(await scene.getAttribute('data-region'), regions[other.region].name)
+      // A cartridge found on arrival briefly takes priority over the trail name.
+      await tick(2100)
+      assert.equal(await page.locator('#area').textContent(), other.trail)
+      await preference('reduce')
+      await press()
+      assert.equal(await scene.getAttribute('data-region'), regions[site.region].name)
+      await press()
+      assert.equal(await scene.getAttribute('data-region'), regions[other.region].name)
+      await press()
+      await preference('no-preference')
+      await tick(300)
+    }
+  },
+)
+
+test('A touch descent through the wharf steps and a tower lift ride work in both directions', async (t) => {
+  const page = await openSite(t, 844, 390, 1, true, true)
+  const { move, tick } = await playRoom(page)
+  const { spawnX, shafts } = await import('../src/atlas.js')
+  const steps = shafts.find((s) => s.kind === 'tunnel' && s.bottom.trail === 'Sunken Wharf')
+  const tower = shafts.find((s) => s.kind === 'lift' && s.top.trail === 'Bell Tower')
+  const area = page.locator('#area')
+  const use = async (label, ms) => {
+    const button = page.locator('[data-key=use]')
+    assert.equal(await button.textContent(), label)
+    await button.tap()
+    await tick(ms)
+  }
+  await move(steps.x - spawnX)
+  await use('Down', 1000)
+  assert.equal(await area.textContent(), steps.bottom.trail)
+  await use('Climb', 1000)
+  assert.equal(await area.textContent(), 'Sunset Lake')
+  await move(tower.x - steps.x)
+  await use('Ride', 4000)
+  assert.equal(await area.textContent(), tower.top.trail)
+  await use('Ride', 4000)
+  assert.equal(await area.textContent(), 'Twilight Ruins')
+})
+
+test('Crystal Deep keeps solid rock below the cached hillside', async (t) => {
+  const page = await openSite(t, 960, 540, 1, true)
+  const { move, press } = await playRoom(page)
+  const { spawnX, shafts } = await import('../src/atlas.js')
+  const stairs = shafts.find((s) => s.kind === 'tunnel' && s.bottom.trail === 'Crystal Deep')
+  await move(stairs.x - spawnX)
+  await press('e', 1200)
+  assert.equal(await page.locator('#area').textContent(), 'Crystal Deep')
+  const rock = await page.locator('#game').evaluate((canvas) => {
+    const ctx = canvas.getContext('2d')
+    const right = canvas.width - 15
+    const sample = (y) => Array.from(ctx.getImageData(right, y, 1, 1).data)
+    return [sample(70), sample(canvas.height - 20)]
+  })
+  assert.deepEqual(rock[1], rock[0])
 })

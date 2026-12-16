@@ -43,7 +43,7 @@ function column(b, x, top, y) {
   }
 }
 
-function alcove(b, x, y, night) {
+function alcove(b, x, y, night, passage) {
   const { d, pine, disk, rnd } = b
   function arch(r, color) {
     disk(color, x, y - 65, r)
@@ -64,8 +64,15 @@ function alcove(b, x, y, night) {
     d('#503454', x + i, y - 12 - rise, 1, rise + 13)
   }
   for (let j = 0; j < 6; j++) pine(x - 22 + j * 9, y, 15 + rnd() * 26, '#292239')
+  b.view?.(x - 27, y - 92, 55, 92, (j) =>
+    j >= 27 ? 0 : 27 - Math.floor(Math.sqrt(729 - (j - 27) ** 2)),
+  )
   for (let i = 0; i < 13; i++)
     d('#a97370', x - 35 * C((i * Math.PI) / 12), y - 65 - 35 * S((i * Math.PI) / 12), 2, 3)
+  if (passage) {
+    for (let i = 0; i < 3; i++) d('#ac7769', x - 17 + i * 3, y - 3 - i * 3, 35 - i * 6, 2)
+    return
+  }
   for (let i = -1; i <= 1; i++) d('#242039', x + i * 13, y - 86, 3, 85)
   d('#35223b', x - 27, y - 62, 55, 3)
 }
@@ -107,7 +114,8 @@ function hall(b, place, night) {
   const { d, rnd, hanging, rock } = b
   const [floor] = place.floors
   blocks(b, 12, -137, 515, 137, ['#482744', '#53304b', '#804253', '#97505d'])
-  for (const x of [79, 190, 278, 366, 465]) alcove(b, x, 0, night)
+  alcove(b, place.doors[0].x, 0, night, true)
+  for (const x of [190, 278, 366, 465]) alcove(b, x, 0, night, false)
   for (const x of [27, 134, 234, 322, 418, 512]) column(b, x, -135, 0)
   blocks(b, 10, -151, 520, 18)
   for (let i = 0; i < 22; i++) {

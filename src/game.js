@@ -1,3 +1,4 @@
+import { trueEnding } from './completion.js'
 import { interact } from './districts/play.js'
 import { rules } from './stream/rules.js'
 import { sail } from './stream/crossing.js'
@@ -8,13 +9,13 @@ import { moveOnTerrain } from './physics.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import {
   ledges,
+  camps,
+  nearest,
   start,
   summit,
   regionAt,
   regions,
   cartridges,
-  totalCoins,
-  camps,
   nearbyShafts,
   nearbyLocations,
   spawnX,
@@ -30,11 +31,7 @@ import { entrance, fixture, combination } from './interiors/places.js'
 import { enter, useFixture, panScope } from './interiors/visit.js'
 
 export const step = 1 / 120
-export const complete = (g) => g.coins.size === totalCoins && g.carts.size === cartridges.length
-export function percent(g) {
-  const total = totalCoins + cartridges.length + camps.length + 1
-  return Math.floor((100 * (g.coins.size + g.carts.size + g.fires.size + Number(g.restored))) / total)
-}
+export { complete, percent } from './completion.js'
 function spawn(ground) {
   return {
     x: ground === start ? spawnX : ground.x,
@@ -99,7 +96,7 @@ function arrive(g, p) {
   g.room = null
   g.quiet = 0
   g.hero = spawn(p)
-  g.atCamp = p.camp ? p : null
+  g.atCamp = null
   g.saveAge = Infinity
   g.warp++
   g.region = p.region
@@ -107,9 +104,15 @@ function arrive(g, p) {
   g.phase = 'playing'
 }
 export function respawn(g) {
-  arrive(g, g.checkpoint)
+  const camp = g.checkpoint
+  arrive(g, camp)
+  g.atCamp = camp
+  if (camp !== start) {
+    const { x, y } = camp.fire
+    Object.assign(g.hero, { x, y, lastFloor: y, ground: nearest(x, camp.trail) })
+  }
 }
-export function nearbyLadder(h) {
+export function nearbyAccess(h) {
   if (!h.ground) return null
   return nearbyShafts(h.x - 23, h.x + 23).find(
     (s) => Math.abs(s.x - h.x) < 23 && (h.ground === s.top || h.ground === s.bottom),
@@ -123,21 +126,21 @@ export function action(g) {
 }
 
 // Resolve the prompt and its effect together. Directional controls can still
-// reach a ladder while Use enters an overlapping seasonal doorway.
+// reach a side trail while Use enters an overlapping seasonal doorway.
 function outdoorAction(g, input) {
   const pressed = input.use || input.drop || input.upTap
   const device = pressed && deviceFor(g, input)
   if (device) return { label: device.label, run: () => operate(g, device) }
-  const shaft = g.trail !== hollow && nearbyLadder(g.hero)
+  const shaft = g.trail !== hollow && nearbyAccess(g.hero)
   if (shaft && !input.use && (g.hero.ground === shaft.top ? input.drop : input.upTap || input.up))
-    return { label: null, run: () => climb(g.hero, shaft) }
+    return access(g, shaft)
   if (!pressed || (g.trail === hollow && !input.use && !input.upTap)) return
   const boat = input.use && sail(g)
   if (boat) return boat
   const gate = entrance(g)
   if (gate) return { label: 'Enter', run: () => enter(g, gate) }
   if (g.trail === hollow) return
-  if (shaft && input.use) return { label: null, run: () => climb(g.hero, shaft) }
+  if (shaft && input.use) return access(g, shaft)
 
   const work = input.use && interact(g)
   if (work) return work
@@ -178,7 +181,7 @@ function check(g, message) {
 
 function finish(g) {
   g.restored = true
-  g.secret = complete(g) && g.fires.size === camps.length
+  g.secret = trueEnding(g)
   g.phase = 'won'
   g.hero.vx = g.hero.landing = 0
   g.hero.dir = -1
@@ -187,6 +190,19 @@ function finish(g) {
 
 export { speed } from '@hermretro/hermatic-engine/physics/collision'
 
+function access(g, shaft) {
+  const h = g.hero
+  if (shaft.kind === 'tunnel')
+    return {
+      label: h.ground === shaft.top ? 'Down' : 'Climb',
+      run() {
+        arrive(g, ledges[h.ground.tunnel])
+        announce(g, g.trail || regions[g.region].name)
+        return 'passage'
+      },
+    }
+  return { label: shaft.kind === 'lift' ? 'Ride' : null, run: () => climb(h, shaft) }
+}
 function climb(h, shaft) {
   h.x = shaft.x
   h.climbing = h.ground === shaft.top ? shaft.bottom : shaft.top
@@ -230,6 +246,13 @@ export function visibleCoin(g, item) {
     item.coin && !g.coins.has(item.id) && item !== cabinCoin && (item !== poolCoin || g.quiet >= 1.25)
   )
 }
+function atFire(camp, trail, x) {
+  // The original lakeside clearing includes the 404 spawn beside the fire.
+  return (
+    camp.trail === trail &&
+    (camp === start ? x >= start.left && x < start.x + 35 : Math.abs(x - camp.fire.x) < 28)
+  )
+}
 function discover(g) {
   const h = g.hero
   const still = h.ground && !g.trail && Math.abs(h.x - poolX) < 100 && !h.vx
@@ -263,9 +286,10 @@ function discover(g) {
     }
   }
   // Leaving the fire arms a new visit. Spawning, waiting or jumping in place doesn't save.
-  if (g.atCamp && (g.trail !== g.atCamp.trail || Math.abs(h.x - g.atCamp.x) >= 35)) g.atCamp = null
-  const p = h.ground
-  if (p?.camp && p !== g.atCamp && Math.abs(h.x - p.x) < 35) {
+  if (g.atCamp && !atFire(g.atCamp, g.trail, h.x)) g.atCamp = null
+  const p = h.ground && !g.atCamp && camps.find((camp) => atFire(camp, g.trail, h.x))
+  if (p) {
+    g.seen.add(p.id)
     g.atCamp = p
     g.checkpoint = p
     g.fires.add(p.id)
@@ -288,7 +312,15 @@ export function advance(g, input) {
   advanceWorld(g)
   g.duration = Math.max(0, g.duration - step)
   g.saveAge += step
-  if (g.away) return rules().exploreFrontier(g, input)
+  if (g.away) {
+    const event = rules().exploreFrontier(g, input)
+    if (event === 'repair' && trueEnding(g)) {
+      g.secret = true
+      g.phase = 'won'
+      return 'win'
+    }
+    return event
+  }
   if (g.room) {
     if (g.room.scope !== null) return panScope(g, input, step)
     if (input.use || input.upTap || input.drop) {

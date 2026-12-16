@@ -1,6 +1,6 @@
 import { emit } from './lighting/lights.js'
 import { outlined, pixels, sprite } from '@hermretro/hermatic-engine/core/pixels'
-import { start, floorAt } from './atlas.js'
+import { floorAt } from './atlas.js'
 import { clamp, ease } from '@hermretro/hermatic-engine/core/math'
 
 const check = outlined(
@@ -42,29 +42,36 @@ function confirmation(ctx, dot, x, y, age, animate) {
   ctx.globalAlpha = 1
 }
 
-export function campfire(ctx, p, g, t, animate) {
+export function campfire(ctx, source, g, t, animate, ox, oy) {
   const dot = pixels(ctx)
-  const { source } = p
-  const x = source === start ? p.left + 18 : p.x
-  const center = source.x + x - p.x
-  const y = p.y + floorAt(center, source.trail) - source.y
+  const { x: center, y: floor } = source.fire
+  const x = center - ox,
+    y = floor - oy
   const lit = g.fires.has(source.id)
   const age = source === g.checkpoint ? g.saveAge : Infinity
   const flare = animate && age < 0.65 ? Math.sin(Math.PI * Math.sqrt(age / 0.65)) : 0
   for (let j = 0; j < 5; j++) {
-    const foot = p.y + floorAt(center - 8 + j * 4, source.trail) - source.y
+    const foot = floorAt(center - 8 + j * 4, source.trail) - oy
     dot('#2f2137', x - 10 + j * 4, y - 4, 5, Math.max(4, foot - y + 5))
     dot('#ac6550', x - 9 + j * 4, y - 3, 4, 2)
   }
+  if (!lit) {
+    // A cold ring holds kindling. The flame appears only when the save lights.
+    for (const side of [-1, 1])
+      for (let i = 0; i < 6; i++) {
+        const u = x + side * (2 * i - 5)
+        dot('#392338', u - 1, y - 6 - i, 4, 3)
+        dot('#ce835b', u, y - 6 - i, 2)
+      }
+    return
+  }
   for (let j = -6; j <= 6; j++) {
-    const h = (7 - Math.abs(j)) * (lit ? 2 + 1.25 * flare : 0.65) + 2 * Math.sin(t * 11 + j)
-    dot(lit ? '#ff8051' : '#d0a585', x + j, y - 4 - h, 1, h)
-    if (!lit) continue
+    const h = (7 - Math.abs(j)) * (2 + 1.25 * flare) + 2 * Math.sin(t * 11 + j)
+    dot('#ff8051', x + j, y - 4 - h, 1, h)
     const core = h * (0.61 + 0.25 * flare)
     dot('#ffe78e', x + j, y - 4 - core, 1, core)
     if (flare) dot('#fff8bc', x + j, y - 4 - core * flare * 0.64, 1, core * flare * 0.64)
   }
-  if (!lit) return
   emit(ctx, x, y - 11, 70 + flare * 27, undefined, 1.26 + flare * 0.45)
   for (let j = 0; j < 5; j++) dot('#ffdd87', x + Math.sin(t + j) * 6, y - 6 - ((t * 15 + j * 5) % 26))
   if (age < 1.2) confirmation(ctx, dot, x, y, age, animate)

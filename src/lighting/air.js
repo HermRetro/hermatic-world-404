@@ -1,4 +1,5 @@
-import { floorAt, regionAt, regions } from '../atlas.js'
+import { springs } from '../cave-mouths.js'
+import { floorAt, regionAt, regions, lakeOrigin } from '../atlas.js'
 import { roof } from '../hollow/stone.js'
 import { cool, gold, moon, warm } from '@hermretro/hermatic-engine/rendering/batch'
 
@@ -36,7 +37,8 @@ export function atmosphere(batch, scene) {
   const { t, night, ox, oy, W, H, room } = scene
   const light = night ? moon : gold
   if (!room && ox < 1320 && ox + W > 1070 && oy < 322 && oy + H > 276) {
-    for (const u of [1146, 1173, 1272]) {
+    for (const [left, width] of springs) {
+      const u = lakeOrigin + left + width / 2
       const x = u - ox,
         y = 308 - oy
       batch.glow(x, y - 4, 44, 14, 0xbef3ef, 0.23)

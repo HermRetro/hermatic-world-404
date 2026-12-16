@@ -33,7 +33,7 @@ bindLayers({
   '#location': location,
 })
 
-export function compose(ctx, hero) {
+export function compose(ctx, facing) {
   const [light, foreground] = world.overlays
   ctx.globalCompositeOperation = 'copy'
   ctx.drawImage(sky, 0, 0)
@@ -45,7 +45,7 @@ export function compose(ctx, hero) {
     const y = Math.round((parseFloat(avatar.style.top) * world.height) / 100)
     ctx.save()
     ctx.translate(x, y)
-    ctx.scale(-hero.dir, 1)
+    ctx.scale(-facing, 1)
     ctx.drawImage(avatar, -26, -47, 52, 52)
     ctx.restore()
   }

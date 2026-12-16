@@ -1,3 +1,6 @@
+import { requestJournal } from './stream/library.js'
+import { readJournal } from './stream/crossing.js'
+import { trueEnding } from './completion.js'
 import { sceneGate } from './stream/gate.js'
 import { soundtrack } from './frontier/audio.js'
 import { fixedClock } from '@hermretro/hermatic-engine/core/clock'
@@ -7,10 +10,10 @@ import { preview } from './design.js'
 import { hollow, chamber } from './regions/lantern-hollow.js'
 import { roomName } from './interiors/visit.js'
 import { $, all, motion } from './shared.js'
-import { newGame, advance, action, respawn, step, nearbyLadder } from './game.js'
+import { newGame, advance, action, respawn, step, nearbyAccess } from './game.js'
 import { regions, totalCoins } from './atlas.js'
 import { controls } from './controls.js'
-import { paint, resize } from './render.js'
+import { paint, resize, crossing } from './render.js'
 import { chart } from './map.js'
 import { clearProgress, loadProgress, recordEvent } from './progress.js'
 
@@ -72,6 +75,21 @@ function show(mode) {
   $('#resume').textContent = confirm ? 'Cancel' : 'Continue'
   $('#again').textContent = confirm ? 'Reset' : 'New game'
   chart(game)
+  // Old journals are validated only once their rules arrive. A late response
+  // must never replace a new game or a journal already opened at the jetty.
+  if (game.logbook) {
+    const journal = game.logbook
+    requestJournal().then(
+      () => {
+        if (game.logbook !== journal) return
+        readJournal(game, journal)
+        game.logbook = undefined
+        game.secret = trueEnding(game)
+        if (panel) chart(game)
+      },
+      () => {},
+    ) // Keep the original save intact for retry on the next visit.
+  }
   if (!dialog.open) dialog.showModal()
   $('#resume').focus({ preventScroll: true })
   update()
@@ -98,6 +116,7 @@ function reset() {
   if (panel || !game.started) return
   input.clear()
   gate.clear()
+  crossing.reset()
   respawn(game)
   clock.reset()
   refresh()
@@ -149,7 +168,7 @@ function update() {
   if (use && button.textContent !== use) button.textContent = use
   $('.climb').hidden = game.away
     ? game.away.zone.id !== 'drowned'
-    : !!game.room || !nearbyLadder(h) || !h.ground?.ladder
+    : !!game.room || !nearbyAccess(h) || !h.ground?.ascent
   const night = $('#night')
   const title = scene.classList.contains('night') ? 'Sunset' : 'Moonlight'
   if (night.title !== title) {
@@ -183,7 +202,7 @@ function loop(ms) {
     let event
     const steps = clock.advance(ms)
     for (let i = 0; i < steps; i++) {
-      const result = advance(game, input.read())
+      const result = advance(game, crossing.filter(input.read()))
       recordEvent(game, result, storage)
       event = result ?? event
       if (game.sailing) break

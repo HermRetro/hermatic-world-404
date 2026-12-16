@@ -66,7 +66,7 @@ test('An editor ladder at Moonstep Pool keeps the displayed entrance and directi
   const { design } = await vite.ssrLoadModule('/src/design.js')
   addTrail(design, base.byKey.get('main:0'), base.byKey.get('main:2'), true)
   compile(design)
-  const { newGame, action, advance, nearbyLadder } = await vite.ssrLoadModule('/src/game.js')
+  const { newGame, action, advance, nearbyAccess } = await vite.ssrLoadModule('/src/game.js')
   const { setTime } = await vite.ssrLoadModule('/src/nature/simulation.js')
   const { thresholds } = await vite.ssrLoadModule('/src/nature/secrets.js')
   const { nearest } = await vite.ssrLoadModule('/src/atlas.js')
@@ -75,7 +75,7 @@ test('An editor ladder at Moonstep Pool keeps the displayed entrance and directi
     const game = newGame()
     Object.assign(game.hero, { x, y, lastFloor: y, ground: nearest(x) })
     setTime(game.world, { hour, weather: 'clear' })
-    assert.ok(nearbyLadder(game.hero))
+    assert.ok(nearbyAccess(game.hero))
     return game
   }
   const night = arrive(22)
@@ -361,4 +361,13 @@ test('Living world previews stay temporary and habitat and zone edits reach the 
   assert.equal(await page.locator('#front').inputValue(), 'fog')
   await page.locator('#undo').click()
   assert.equal((await draft()).props.length, 0)
+})
+
+test('Editor rejects a passage or second camp on the wharf fire shelf', () => {
+  const doc = blank()
+  doc.links.push({ from: 6, to: 7, trail: 'sunken-wharf' })
+  assert.throws(() => compile(doc), /Passage overlaps fire main:8/)
+  const duplicate = blank()
+  duplicate.points['main:6'] = { camp: true }
+  assert.throws(() => compile(duplicate), /Campfires overlap/)
 })

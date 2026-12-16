@@ -34,6 +34,7 @@ function porthole(b, x, y, night) {
     if (depth > ridge + 3) d('#394062', x + i, y + ridge + 3, 1, depth - ridge - 3)
   }
   for (let i of [-11, -3, 9]) pine(x + i, y + 16, 11 + 5 * S(i + x), ink)
+  b.view?.(x - 23, y - 23, 47, 47, (j) => 23 - R(Math.sqrt(529 - (j - 23) ** 2)))
   for (let i = 0; i < 12; i++) d(peach, x + 28 * S(i * 0.524) - 1, y + 28 * C(i * 0.524) - 1, 2, 2)
   line(ink, x - 24, y, x + 22, y, 2)
   line(ink, x, y - 24, x, y + 22, 2)
@@ -101,6 +102,7 @@ function glass(b, night) {
     if (i % 23 === 0) star(b, x, y, 2, '#ebe7f0')
     else d(i % 3 ? '#8996c0' : cream, x, y)
   }
+  b.view?.(29, -318, 429, 174, (j) => 214 - R(214 * Math.sqrt(1 - ((174 - j) / 174) ** 2)))
   for (let i = 0; i <= 174; i++) {
     const w = 214 * Math.sqrt(1 - (i * i) / (174 * 174)),
       y = -144 - i

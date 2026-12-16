@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { floorAt, regions, regionAt } from '../atlas.js'
+import { floorAt, regions, regionAt, camps } from '../atlas.js'
 import { brush, ink } from '../brush.js'
 import { noise } from './air.js'
 import { east, west, basin, pool } from '../regions/lantern-hollow.js'
@@ -81,17 +81,15 @@ function drawTree(b, x, y, h, snow, wind) {
 // Tall silhouettes frame clearings. Keep the approaches to the doors, the
 // race loft, the greenhouse pipe and the moving freight car in clear view.
 export const foregroundPines = [
-  [-2398, 113],
-  [-2072, 142],
-  [-1608, 121],
-  [-1470, 108],
+  [-2430, 113],
+  [-1552, 121],
   [-987, 137],
   [-758, 131],
   [-462, 105 + noise(-8) * 52],
   [6271, 118],
   [6736, 146],
   [7034, 102],
-  [7180, 129],
+  [7150, 129],
   [7677, 116],
   [7840, 138],
 ]
@@ -127,7 +125,7 @@ export function foreground(ctx, scene) {
     }
     const forest = type === 'forest'
     const near = hero && Math.abs(x - hero.x) < 32 && hero.y <= y + 34 && hero.y > y - 158
-    if (y > 0 && y < H + 178) {
+    if (y > 0 && y < H + 178 && !camps.some((p) => Math.abs(p.fire.x - u) < 32)) {
       if (forest || type === 'cave' || (u > 416 && u < 808)) {
         fern(
           b,

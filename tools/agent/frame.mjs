@@ -1,6 +1,6 @@
 import { study } from './frontier.mjs'
 import { paint, resize } from '../../src/render.js'
-import { action, nearbyLadder } from '../../src/game.js'
+import { action, nearbyAccess } from '../../src/game.js'
 import { replay } from './replay.mjs'
 
 window.drawFrame = (options) => {
@@ -15,7 +15,7 @@ window.drawFrame = (options) => {
   paint(game, 0, null)
   document.querySelector('#message').hidden = !scene.classList.contains('at-bridge')
   document.querySelector('.climb').hidden =
-    !!game.room || !nearbyLadder(game.hero) || !game.hero.ground?.ladder
+    !!game.room || !nearbyAccess(game.hero) || !game.hero.ground?.ascent
   scene.classList.toggle('voyage', !!game.away)
   scene.classList.toggle('expedition', !!game.away || report.final.action === 'Voyage')
   if (game.away) {

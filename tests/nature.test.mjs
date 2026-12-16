@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { action, advance, newGame, respawn, step } from '../src/game.js'
-import { floorAt, nearest, regionAt, spawnX } from '../src/atlas.js'
+import { crystalEast, crystalWest, lakeEast, lakeWest } from '../src/cave-mouths.js'
+import { floorAt, nearest, regionAt, spawnX, lakeOrigin } from '../src/atlas.js'
 import { east, hollow } from '../src/regions/lantern-hollow.js'
 import { setTime, advanceWorld, forecastAt } from '../src/nature/simulation.js'
 import { dayLength, sunsetHour, climate, phenomena } from '../src/nature/climate.js'
@@ -64,6 +65,36 @@ test('Rain and snow stay above ground and out of interiors, including on ultrawi
     assert.equal(b.count, 0)
     weather(b, { ...scene, oy: 670, underground: true })
     assert.equal(b.count, 0)
+  }
+})
+
+test('Windblown precipitation and splashes stop at both ends of each cave', () => {
+  const g = newGame()
+  const b = new Batch()
+  const W = 480,
+    H = 480
+  for (const type of ['storm', 'snow', 'wind']) {
+    setTime(g.world, { hour: 10, weather: type })
+    for (const [west, east] of [
+      [lakeOrigin + lakeWest, lakeOrigin + lakeEast],
+      [crystalWest, crystalEast],
+    ]) {
+      for (const edge of [west, east]) {
+        const ox = edge - W / 2
+        b.reset(W, H)
+        weather(b, { g, ox, oy: -50, W, H, t: 3 })
+        let outside = 0
+        for (let i = 0; i < b.count * stride; i += stride) {
+          // Fog and full-screen shading stay visible from the cave mouth.
+          const width = b.data[i + 2]
+          if (b.data[i + 8] || width === W) continue
+          const left = b.data[i] + ox
+          assert.ok(left + width <= west || left >= east, type + ' crosses the roof at ' + edge)
+          outside++
+        }
+        assert.ok(outside > 0, type + ' missing outside ' + edge)
+      }
+    }
   }
 })
 

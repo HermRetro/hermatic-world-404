@@ -1,5 +1,6 @@
 import { ink, violet } from '../../../brush.js'
-import { glass, foundation, glow, spark, shape, brass, timber } from './details.js'
+import { glass, foundation, glow, spark, shape, brass } from './details.js'
+import { headlands } from './quay.js'
 
 const tide = 145
 const shadow = '#14263e',
@@ -12,77 +13,24 @@ const S = Math.sin
 export function skyline(b, f) {
   const { d, rnd } = b
 
-  const haze = f.night ? '#3c4166' : '#7a536f'
-  const roof = f.night ? '#2d365b' : '#5c4568'
+  headlands(b, f, tide, [
+    [62, 53, 222, 0],
+    [444, 32, 132, 0],
+    [795, 47, 204, 0],
+    [1263, 65, 278, 0],
+    [157, 26, 195, 1],
+    [886, 19, 127, 1],
+  ])
+  // Two surviving bays of the drowned causeway. Both ends trail into the water.
   const stone = f.night ? '#1e2b50' : '#383657'
-  for (let i = 0; i < 2; i++) {
-    const c = i ? stone : haze
-    const trim = i ? '#202640' : roof
-    for (const [x, w, h] of [
-      [12, 23, 68],
-      [57, 14, 76],
-      [109, 35, 54],
-      [163, 21, 87],
-      [217, 33, 69],
-      [278, 19, 58],
-      [309, 15, 61],
-      [405, 21, 52],
-      [465, 35, 63],
-      [518, 13, 85],
-      [563, 22, 67],
-      [603, 9, 100],
-      [646, 19, 55],
-      [699, 21, 40],
-      [767, 26, 32],
-      [805, 13, 60],
-      [910, 27, 47],
-      [956, 13, 63],
-      [1007, 36, 85],
-      [1060, 18, 44],
-      [1155, 29, 79],
-      [1225, 21, 65],
-      [1283, 13, 94],
-      [1336, 28, 56],
-      [1410, 35, 69],
-    ]) {
-      const u = x + 39 * i
-      const top = 190 - h + i * 38
-      d(c, u - w, top, w * 2 + 1, 275 - top)
-      d(trim, u - w, top + 3, 2 * w, 2)
-      if (w > 24) {
-        b.disk(c, u, top - 8, w - 4, w * 0.91)
-        d(c, u - 2, top - w - 19, 5, 15)
-        b.disk(c, u, top - w - 21, 4)
-        d(trim, u - w - 2, top - 6, w * 2 + 5, 4)
-        for (let j = -3; j <= 3; j++) b.line(trim, u, top - w - 6, u + j * 7, top - 6)
-        d(trim, u - 6, top - w - 8, 13, 4)
-      } else {
-        shape(b, c, u, top, [-w, 0, -5, -20, 0, -h + 31, 6, -17, w, 0])
-        d(c, u, top - h + 26, 1, h - 21)
-        d(trim, u - w - 1, top, 2 * w + 3, 3)
-        d(trim, u - 4, top - 20, 10, 2)
-        d(trim, u - 2, top - 14, 5, 10)
-      }
-      for (let j = top + 9; j < 233; j += 21)
-        for (let k = -w + 5; k < w - 3; k += 8) {
-          d(trim, u + k - 2, j, 5, 13)
-          d(trim, u + k - 1, j - 2, 3, 3)
-          if (rnd() < 0.17) d(f.night ? '#9187af' : '#c28587', u + k, j + 2, 1, 6)
-        }
+  for (const x of [388, 492]) {
+    for (let j = -52; j <= 52; j++) {
+      const h = R(7 + 41 * (1 - Math.sqrt(1 - (j / 52) ** 2)))
+      d(stone, x + j, 120, 1, h)
+      d('#242744', x + j, 120 + h, 1, 4)
     }
-  }
-  // Paired ribs of the old viaduct recede below the surface.
-  for (let i = 0; i < 12; i++) {
-    const x = 41 + i * 126
-    for (let j = -63; j <= 63; j++) {
-      const y = R(131 + 34 * (1 - Math.sqrt(1 - (j / 63) ** 2)))
-      d(stone, x + j, 126, 1, y - 126)
-      d('#242744', x + j, y, 1, 4)
-    }
-    d(stone, x + 57, 150, 14, 108)
-    d(roof, x - 63, 126, 126, 2)
-    for (let j = -62; j < 63; j += 7) d(stone, x + j, 119, 2, 7)
-    d(stone, x - 63, 118, 126, 2)
+    for (const u of [x - 52, x + 52]) d(stone, u - 6, 141, 13, f.H - 141)
+    d('#665475', x - 52, 120, 104, 2)
   }
   d(f.night ? '#103049a9' : '#285371bb', 0, tide, f.W, f.H - tide)
   for (let j = 1; j < 6; j++) d('#10274324', 0, tide + j * 13, f.W, f.H - tide - j * 13)
@@ -259,42 +207,6 @@ function bellTower(b, f) {
   lancet(b, x, y, 11, 29, lit)
 }
 
-function divingBell(b, f) {
-  const { d, line, disk } = b
-  const x = 158,
-    y = R(f.ground(x)) - 4
-  // A winch in the east spandrel lowers the diver's copper air chamber.
-  d(ink, x - 7, 108, 47, 6)
-  d(brass, x - 6, 108, 45)
-  disk(ink, x, 112, 7)
-  disk(brass, x, 112, 5)
-  disk(timber, x, 112, 3)
-  for (let j = 115; j < y - 56; j += 4) {
-    d(ink, x - 1, j, 3, 5)
-    d(brass, x - 1, j, 2)
-  }
-  for (const s of [-1, 1]) {
-    line(ink, x, y - 57, x + s * 11, y - 43, 2)
-    d(ink, x + s * 14 - 2, y - 14, 5, 23)
-  }
-  disk(ink, x, y - 30, 23, 19)
-  disk('#874b58', x, y - 30, 21, 17)
-  disk(brass, x - 6, y - 30, 15, 16)
-  d(ink, x - 23, y - 31, 47, 24)
-  d('#985a60', x - 21, y - 31, 43, 21)
-  d(brass, x - 21, y - 31, 23, 20)
-  for (const h of [10, 34]) {
-    d(ink, x - 26, y - h, 53, 5)
-    d('#da966e', x - 25, y - h, 51, 2)
-    for (let j = -23; j < 24; j += 6) d(timber, x + j, y - h + 1, 2)
-  }
-  disk(ink, x, y - 24, 12)
-  disk('#416d76', x, y - 24, 10)
-  disk('#8ccbbd', x - 3, y - 27, 5)
-  d(glass, x - 6, y - 30, 4)
-  for (const s of [-1, 1]) d(timber, x + 16 * s, y - 29, 2, 16)
-}
-
 function coral(b, x, y) {
   const { line, disk } = b
   const width = x % 2 ? 1 : -0.63,
@@ -322,38 +234,24 @@ export function cathedral(b, f) {
   // Match each arch's springing line to a capital. The column below
   // terminates in solid stone even on the deepest part of the seabed.
   for (const [x, cap, w] of [
-    [20, 150, 13],
-    [204, 150, 12],
-    [382, 150, 12],
+    [204, 166, 12],
+    [382, 166, 12],
     [475, 201, 14],
-    [641, 168, 11],
-    [799, 168, 11],
     [953, 193, 14],
-    [1284, 158, 13],
-    [1424, 158, 15],
+    [1284, 174, 13],
+    [1424, 174, 15],
   ]) {
     const base = Math.round(f.ground(x)) + 11
     buttress(b, x, base, base - cap, w)
     weeds(b, x - 8, cap + 4, 25)
   }
-
-  span(b, 112, 150, 92, 82)
-  span(b, 293, 150, 89, 68, true)
-  span(b, 720, 168, 79, 63)
-  span(b, 1354, 158, 70, 54, true)
-  for (const x of [20, 204, 641, 799, 1284]) {
-    const cap = x < 300 ? 150 : x < 900 ? 168 : 158
-    const h = x === 204 ? 72 : 38
-    buttress(b, x, cap, h, 8)
-    finial(b, x, cap - h, 23)
-    lancet(b, x, cap - 6, 6, h - 7, f.restored)
-  }
+  span(b, 293, 166, 89, 64)
+  span(b, 1354, 174, 70, 45, true)
   // A fallen section of fluted column lies partly buried on the slope.
   shape(b, shadow, 420, 240, [-14, -48, 8, -53, 52, 12, 20, 12])
   for (let j = 0; j < 4; j++) b.line(j % 2 ? face : wall, 409 + j * 5, 192 - j, 442 + j * 6, 248, 4)
   b.line(ink, 399, 194, 431, 183, 6)
   b.line(edge, 400, 194, 430, 183, 2)
-  divingBell(b, f)
   for (const x of [22, 88, 173, 245, 361, 442, 490, 557, 666, 793, 920, 1001, 1051, 1196, 1230, 1383]) {
     const y = f.ground(x)
     const radius = 8 + rnd() * 21
@@ -366,6 +264,24 @@ export function cathedral(b, f) {
       for (let k = 0; k < height; k++) {
         d(j % 2 ? '#318481' : '#1e5c66', bx + 2 * S(k * 0.25 + j), stem - k, 2)
         if (k > height - 2) d(j % 2 ? glass : '#69b5a2', bx + 2 * S(k * 0.25 + j), stem - k)
+      }
+    }
+  }
+  // Kelp forests occupy the sheltered hollows between the masonry.
+  for (const x of [13, 35, 153, 187, 516, 535, 647, 672, 786, 804, 925, 1215, 1241, 1405]) {
+    for (let i = -2; i <= 2; i++) {
+      const u = x + i * 6 + R(rnd() * 5)
+      const lean = rnd() * 0.24 - 0.12
+      const height = R((f.ground(u) - tide - 8) * (0.42 + rnd() * 0.55))
+      for (let j = 0; j < height; j++) {
+        const stem = u + j * (lean + S(j / 12 + i) * 0.06)
+        const y = f.ground(u) - j
+        d('#1d555e', stem, y, 2)
+        if (j % 9 === 0) {
+          const side = j % 18 ? 1 : -1
+          b.line('#26716c', stem, y, stem + side * 5, y - 6, 3)
+          b.line('#62b091', stem, y, stem + side * 5, y - 6)
+        }
       }
     }
   }
@@ -383,7 +299,7 @@ export function cathedral(b, f) {
   foundation(b, f.ground, 1120, 47, f.ground(1120) - 1)
   bellTower(b, f)
   for (const x of [54, 246, 394, 510, 674, 785, 923, 1001, 1251, 1381]) coral(b, x, f.ground(x) + 3)
-  for (const x of [385, 644, 800, 1284]) {
+  for (const x of [385, 475, 953, 1284]) {
     const y = f.ground(x) - 44
     for (const s of [-1, 1]) weeds(b, x + s * 7, y, 36)
   }

@@ -7,7 +7,16 @@ import { indexBySpan } from '@hermretro/hermatic-engine/core/stream'
 
 export function drawProp(b, kind, x, y, size, t, ground = null) {
   const { d, disk, line } = b
-  if (kind === 'pine') b.pine(x, y, size, '#26484d', '#75bb97')
+  if (kind === 'pine') {
+    b.pine(x, y, size, '#26484d', '#75bb97')
+    // Follow the trunk's footprint as the bank falls away on either side.
+    if (ground) {
+      for (let dx = -1; dx < Math.round(size / 39) - 1; dx++) {
+        const drop = ground(dx) - y
+        if (drop > 0) d('#26484d', x + dx, y, 1, drop)
+      }
+    }
+  }
   if (kind === 'boulder') {
     const radius = Math.round(size * 0.7)
     if (ground)

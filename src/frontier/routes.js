@@ -57,7 +57,8 @@ export const routes = [
     [984, 258],
     [1058, 230],
     [1188, 230],
-    [1235, 217],
+    [1219, 217],
+    [1251, 217],
     [1276, 238],
     [1310, 238],
     [1334, 242],
@@ -81,7 +82,7 @@ export const routes = [
     [829, 248],
     [888, 248],
     [940, 275],
-    [979, 275],
+    [982, 275],
     [1060, 238],
     [1216, 238],
     [1260, 230],
@@ -133,8 +134,8 @@ export const routes = [
       [223, 256],
       [278, 241],
       [334, 241],
-      [414, 207],
-      [452, 207],
+      [413, 207],
+      [453, 207],
       [515, 227],
       [570, 227],
       [635, 266],
@@ -192,8 +193,8 @@ export const routes = [
       [16, 221],
       [158, 221],
       [181, 214],
-      [215, 227],
-      [242, 227],
+      [213, 227],
+      [245, 227],
       [273, 239],
       [1216, 239],
       [1230, 235],
@@ -229,7 +230,7 @@ export const routes = [
     [964, 252],
     [1054, 211],
     [1189, 211],
-    [1237, 228],
+    [1207, 225],
     [1271, 225],
     [1314, 225],
     [1334, 232],
@@ -327,8 +328,8 @@ export const routes = [
   route('basin', 'Starfall Basin', 'root', [
     [0, 216],
     [153, 216],
-    [198, 202],
-    [222, 202],
+    [190, 202],
+    [230, 202],
     [286, 237],
     [338, 237],
     [400, 217],
@@ -354,16 +355,39 @@ export function neighbor(zone, dir) {
   return routes[(routes.indexOf(zone) + dir + routes.length) % routes.length]
 }
 
+// Material sources sit on specific shelves, wrecks and outcrops. The
+// signal position is the working face of the local landmark. Reserve a
+// rest stop only where the landscape actually affords shelter.
+const terrainSites = {
+  coast: { relay: 1350, gather: 310, repair: 1120, rest: 1292 },
+  shore: { relay: 1235, gather: 421, repair: 1106 },
+  drowned: { relay: 1286, gather: 962, repair: 1125, rest: 261 },
+  amber: { relay: 1312, gather: 294, repair: 1100 },
+  ember: { relay: 1288, gather: 433, repair: 1140 },
+  root: { relay: 1291, gather: 432, repair: 1096 },
+  rail: { relay: 1292, gather: 297, repair: 1130, rest: 229 },
+  frost: { relay: 1225, gather: 192, repair: 1108, rest: 1292 },
+  cloud: { relay: 1296, gather: 315, repair: 1138 },
+  glass: { relay: 1294, gather: 311, repair: 1105 },
+  silent: { relay: 1270, gather: 446, repair: 1116 },
+  basin: { relay: 1330, gather: 210, repair: 1120, rest: 1214 },
+}
+
+export function relayAt(zone) {
+  return terrainSites[zone.id].relay
+}
+
 export function markers(zone) {
+  const { gather, repair, rest } = terrainSites[zone.id]
   const sites = [
     [32, 'west'],
     [103, 'home'],
-    [310, 'gather'],
-    [1120, 'repair'],
-    [1292, 'rest'],
-    [1350, 'cross'],
+    [gather, 'gather'],
+    [repair, 'repair'],
+    [relayAt(zone), 'cross'],
     [1410, 'east'],
   ]
+  if (rest) sites.push([rest, 'rest'])
   if (!zone.ride) puzzleStops.forEach((x, i) => sites.push([x, 'puzzle', i]))
   if (zone.ride === 'boat' || zone.ride === 'train') sites.push([394, 'board'], [1036, 'board'])
   if (zone.ride === 'glider') sites.push([422, 'board'])

@@ -47,6 +47,44 @@ export function arch({ d, disk }, x, y, stone = false) {
   d('#ad6e62', x - 22, y - 3, 45, 3)
   d(peach, x - 22, y - 3, 45)
 }
+export function stonePassage(b, x, y, open = true) {
+  const { d, disk } = b
+  /** @type {Array<[number, string]>} */
+  const layers = [
+    [30, ink],
+    [28, '#764458'],
+    [26, '#ae6b63'],
+    [22, '#4e354a'],
+    [20, ink],
+  ]
+  for (const [r, color] of layers) {
+    disk(color, x, y - 38, r)
+    d(color, x - r, y - 38, 2 * r + 1, 38)
+  }
+  // The millrace grille withdraws into the existing masonry.
+  if (!open) {
+    for (let i = -16; i <= 16; i += 8) {
+      const h = 38 + Math.floor(Math.sqrt(400 - i * i))
+      d('#51465b', x + i - 1, y - h, 3, h)
+      d('#ad8480', x + i - 1, y - h, 1, h)
+    }
+    for (const h of [11, 34]) d('#756079', x - 20, y - h, 41, 3)
+  }
+  for (let i = 0; i <= 10; i++) {
+    const a = (Math.PI * i) / 10
+    b.line('#492f46', x + 22 * C(a), y - 38 - 22 * S(a), x + 28 * C(a), y - 38 - 28 * S(a))
+  }
+  for (const side of [-1, 1]) {
+    const u = x + side * 26
+    for (let j = 0; j < 3; j++) {
+      d('#402b44', u - 4, y - 12 * j - 1, 9, 2)
+      d('#e69470', u - 4, y - 12 * j - 11, 6)
+    }
+    d(ink, u - 6, y - 42, 13, 7)
+    d('#b6756c', u - 5, y - 41, 11, 4)
+    d(peach, u - 5, y - 41, 8)
+  }
+}
 export function walkway({ d, rnd }, floor, stone = false) {
   const x = floor.left - 20,
     y = floor.y,

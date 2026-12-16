@@ -13,11 +13,13 @@ export default {
     [105, 114, 130, 130],
     [147, 199, 234, 245],
   ],
+  hearths: { 'main:24': 2708, 'main:32': 3825 },
   camps: [16, 24, 32],
   extraCoins: [31],
   trails: [
     {
       id: 'bell-tower',
+      access: ['lift', 'ladder'],
       name: 'Bell Tower',
       offsets: [-16, -71, -121, -131, -131, -81, -27],
       from: 19,
@@ -29,6 +31,7 @@ export default {
     },
     {
       id: 'mirror-grotto',
+      access: ['ladder', 'tunnel'],
       name: 'Mirror Grotto',
       offsets: [15, 66, 84, 33, 33, 33, -7],
       from: 32,
