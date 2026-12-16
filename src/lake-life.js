@@ -10,6 +10,7 @@ const R = Math.round,
 export function lakeLife(lanterns, grass, flowers) {
   return (ctx, g, t, x, W) => {
     const { d, line, disk } = brush(ctx)
+    const right = x + W
     const c = g.world.zones[1]
     const lit = c.hour >= 17 || c.hour < 7 || c.darkness > 0.5
     const player = g.hero.x - lakeOrigin,
@@ -88,6 +89,7 @@ export function lakeLife(lanterns, grass, flowers) {
     }
     function butterflies(t) {
       for (let p of [254, 605, 692, 806, 929, 1953, 2061, 2250, 2485]) {
+        if (p < x - 22 || p > right + 22) continue
         let a = p + S(t * 1.1 + p) * 12 + 5 * C(t * 2.5),
           b = ground(p) - 23 + S(t * 1.49 + p) * 7 + 4 * C(t * 2)
         let h = 1 + R(1.8 * abs(C(t * 9 + p)))
@@ -121,8 +123,10 @@ export function lakeLife(lanterns, grass, flowers) {
       d(rose, x - 3, y - 5, 7)
     }
     function water(t) {
+      const left = x
       for (let j = 0; j < 92; j++) {
         let x = 1211 + ((j * 73) % 411)
+        if (x < left - 13 || x > right + 6) continue
         d(j % 4 ? '#41406a' : '#75769a', x + S(j + t) * 5, 310 + ((j * 13) % 38), 4 + S(t * 2 + j) * 3)
       }
       for (let [x, w, start] of [
@@ -130,6 +134,7 @@ export function lakeLife(lanterns, grass, flowers) {
         [1391, 8, 157],
         [1488, 12, 178],
       ]) {
+        if (x + w < left - 20 || x > right + 20) continue
         for (let i = 0; i < w; i++) {
           d(['#485783', '#6785ad', '#82a7c0', '#649abd'][(i * 7) % 4], x + i, start, 1, 308 - start)
           for (let j = 0; j < 3; j++) {
@@ -155,7 +160,8 @@ export function lakeLife(lanterns, grass, flowers) {
         let x = 1306 + j * 10,
           y = ground(x) - 4,
           h = Math.max(curveRest(j), c.event === 'bloom' ? c.power : c.night * 0.46)
-        disk('rgba(94,222,212,' + h * 0.18 + ')', x, y - 6, 9)
+        if (x < left - 45 || x > right + 45) continue
+        if (h > 0) disk('rgba(94,222,212,' + h * 0.18 + ')', x, y - 6, 9)
         d('#587797', x, y - 5 - h * 6, 1, 8 + 6 * h)
         disk(h > 0.5 ? '#7af0d2' : '#83afbe', x, y - 6 - h * 6, 2 + 2 * h, 1 + h)
         d('#fffdd8', x - 1, y - 7 - 7 * h, 3)
@@ -182,9 +188,9 @@ export function lakeLife(lanterns, grass, flowers) {
         )
       }
     }
-    if (x + W > 2060) sails(t)
-    if (x + W > 2300) flag(t)
-    fox(2260, ground(2260), t)
+    if (right > 2060 && x < 2240) sails(t)
+    if (right > 2400 && x < 2441) flag(t)
+    if (x < 2290 && right > 2258) fox(2260, ground(2260), t)
     if (c.night < 0.5 && c.rain < 0.2) butterflies(t)
     if (x < 1750 && x + W > 1100) water(t)
     for (const [a, y] of lanterns) if (a > x - 18 && a < x + W + 18) lantern(a, y, t)
@@ -204,15 +210,16 @@ export function lakeLife(lanterns, grass, flowers) {
     for (let j = 0; j < 40; j++) {
       let a = 592 + j * 12 + S(t * 0.7 + j * 7) * 29,
         b = ((t * 17 + j * 71) % 267) - 28
-      if (b > ground(a)) continue
+      if (a < x - 5 || a > right + 1 || b > ground(a)) continue
       d(j % 2 ? '#e18b66' : '#ad6670', a, b, 2 + S(t * 3 + j), 1)
       d('#ffce84', a + 1, b + 1)
     }
-    for (let j = 0; j < 110; j++) {
+    if (!lit) return
+    for (let j = Math.max(0, Math.floor((x - 14) / 24)); j < 110 && j * 24 < right + 14; j++) {
       let a = 24 * j + 8 * S(t * 0.85 + j),
         b = ground(a) - 32 - 22 * S(j * 7 + t * 0.5) + 6 * S(t + j)
       let k = S(t * 2 + j * 4)
-      if (!lit || k < 0.05 || a < x - 5 || a > x + W + 5) continue
+      if (k < 0.05 || a < x - 5 || a > x + W + 5) continue
       d('#ffbf5933', a - 1, b - 1, 3, 3)
       d(k > 0.78 ? '#fff3a5' : '#f7af61', a, b)
     }

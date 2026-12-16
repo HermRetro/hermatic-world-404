@@ -60,7 +60,10 @@ export function water() {
       ctx.clip()
       ctx.translate(-x, row)
       ctx.scale(1, -0.6)
-      ctx.drawImage(layer, 0, -y)
+      // Restrict the source as well as the clip. A small reflection should
+      // never have to resample the entire scene. Keep the flip origin exact.
+      const sample = Math.min(y, Math.ceil(depth / 0.6))
+      ctx.drawImage(layer, x, y - sample, width, sample, x, -sample, width, sample)
       if (hero && hero.y < y + 18 && hero.y > y - depth * 1.7) {
         const size = phone ? 44 : 52
         ctx.translate(hero.x, hero.y - y)

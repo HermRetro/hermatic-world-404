@@ -144,12 +144,21 @@ function forest(rate, far) {
     const from = R(x * rate - Math.max(0, ctx.canvas.width - 460) * 0.5 * (1 - rate))
     for (const a of strips.keys())
       if (a < from - 2 * width || a > from + ctx.canvas.width + width) strips.delete(a)
+    const wind = S(t * 1.5) + 0.65 * S(t * 0.71)
     for (let a = Math.floor((from - 3) / width) * width; a < from + ctx.canvas.width + 3; a += width) {
       if (!strips.has(a)) strips.set(a, strip(a))
       const image = strips.get(a)
-      for (let j = 0; j < 249; j += 14) {
-        const gust = R((S(t * 1.5) + 0.65 * S(t * 0.71)) * Math.max(0, (209 - j) / 136))
-        ctx.drawImage(image, 0, j, width, 14, a - from + gust, j - y, width, 14)
+      // Adjacent bands usually have the same whole-pixel displacement.
+      // Blit them together without changing the wind animation.
+      let top = 0
+      let shift = R(wind * (209 / 136))
+      for (let j = 14; top < image.height; j += 14) {
+        const gust = R(wind * Math.max(0, (209 - j) / 136))
+        if (gust === shift && j < image.height) continue
+        const height = Math.min(j, image.height) - top
+        ctx.drawImage(image, 0, top, width, height, a - from + shift, top - y, width, height)
+        shift = gust
+        top = j
       }
     }
   }
