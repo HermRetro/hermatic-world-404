@@ -37,10 +37,13 @@ export function controls(restart, pause, map) {
     if (active('left') || active('right')) frames = 0
     highlight()
   }
-  function clear() {
-    held.clear()
+  function discardTaps() {
     frames = 0
     taps.clear()
+  }
+  function clear() {
+    held.clear()
+    discardTaps()
     highlight()
   }
   document.addEventListener('keydown', (e) => {
@@ -80,6 +83,7 @@ export function controls(restart, pause, map) {
   }
   return {
     clear,
+    discardTaps,
     read() {
       let move = frames > 0 ? direction : null
       for (const key of held.values()) if (key === 'left' || key === 'right') move = key

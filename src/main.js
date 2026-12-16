@@ -31,6 +31,9 @@ const storage = preview?.storage
 const clock = fixedClock(1 / step, 250)
 let deferredResize = false
 const gate = sceneGate(scene, clock, () => {
+  // Keep held directions across a crossing. A tap made while loading must
+  // never confirm a retry, reload the page or activate the next doorway.
+  input.discardTaps()
   if (!scene.dataset.stream) {
     if (deferredResize) {
       deferredResize = false
