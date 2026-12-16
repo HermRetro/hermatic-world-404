@@ -17,34 +17,6 @@ const moss = {
 }
 export function edge(ctx, zone, H, night) {
   const { d, rnd, tuft } = brush(ctx, 492)
-  // A living oak spans the stream. Its fork carries the swing pivot.
-  if (zone.ride === 'rope') {
-    const { line, disk } = brush(ctx)
-    for (const [color, w] of Object.entries({ [ink]: 15, '#4b2b42': 10, '#814256': 4, '#bc6753': 1 })) {
-      line(color, 554, zone.ground(554) + 5, 568, 109, w)
-      line(color, 568, 109, 644, 76, w)
-      line(color, 644, 76, 720, 88, w)
-      line(color, 641, 80, 612, 50, w / 2)
-    }
-    for (const [x, y, r] of [
-      [590, 57, 43],
-      [631, 35, 35],
-      [666, 52, 25],
-      [692, 64, 21],
-      [540, 73, 45],
-    ]) {
-      disk(night ? '#291c35' : '#67283f', x, y, r, r * 0.56)
-      disk(night ? '#52233e' : '#ae3946', x - 2, y - 4, r - 3, r * 0.47)
-      for (let i = 0; i < 54; i++)
-        d(
-          night ? (i % 4 ? '#76344a' : '#ae5360') : i % 4 ? '#de6344' : peach,
-          x + (rnd() * 1.7 - 0.85) * r,
-          y - rnd() * r * 0.42,
-          2 + rnd() * 3,
-          2,
-        )
-    }
-  }
   const [rim, earth] = moss[zone.id]
   for (let x = 0; x < 1440; x++) {
     if (crossing(zone) && x >= 400 && x <= 1030) continue

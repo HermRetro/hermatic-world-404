@@ -1,0 +1,76 @@
+import { createModuleStream } from '@hermretro/hermatic-engine/streaming'
+import { jetty, neighbor } from '../frontier/routes.js'
+import { entrances } from '../interiors/places.js'
+import { thresholds } from '../nature/secrets.js'
+import { province, districts } from './regions.js'
+
+/** @type {Record<string,()=>Promise<unknown>>} */
+const catalog = {
+  paths: () => import('../branches.js'),
+  lake: () => import('../districts/lake.js'),
+  west: () => import('../districts/west.js'),
+  east: () => import('../districts/east.js'),
+  north: () => import('../districts/north.js'),
+  voyage: () => import('./voyage.js'),
+  coast: () => import('../frontier/art/coast.js'),
+  valleys: () => import('../frontier/art/valleys.js'),
+  highlands: () => import('../frontier/art/highlands.js'),
+  rooms: () => import('../interiors/render.js'),
+}
+// Background failures should be retried at most once automatically.
+// A required failure pauses at the last complete frame until retry or reset.
+const stream = createModuleStream(catalog, {
+  concurrency: 3,
+  timeoutMs: 90000,
+  onError: (_error, id) => {
+    if (warmed.has(id) && !retried.has(id)) {
+      retried.add(id)
+      warmed.delete(id)
+    }
+    console.warn('Scene unavailable', id)
+  },
+})
+export const pack = stream.get
+export const rules = () => pack('voyage')
+const warmed = new Set()
+const retried = new Set()
+function approach(id) {
+  if (warmed.has(id)) return
+  warmed.add(id)
+  stream.warm([id])
+}
+
+const doors = [...entrances, ...thresholds].map((p) => p.outside)
+export function prepare(g, width) {
+  if (g.away) {
+    const { zone, hero } = g.away
+    if (hero.x < 175 || hero.x > 1200) approach(province(neighbor(zone, hero.x < 175 ? -1 : 1).id))
+    if (hero.x > 950) approach(province(zone.shortcut))
+    const id = province(zone.id)
+    if (!pack(id)) return stream.require([id])
+    return
+  }
+  if (g.room) {
+    if (!pack('rooms')) return stream.require(['rooms'])
+    return
+  }
+  if (!g.started) return
+  const x = g.hero.x
+  if (Math.abs(x - jetty) < 270) {
+    approach('voyage')
+    approach(province(g.journey?.last ?? g.logbook?.last))
+  }
+  if (g.sailing && !pack('voyage')) return stream.require(['voyage', province(g.logbook?.last)])
+  if (!warmed.has('rooms') && doors.some((door) => Math.abs(x - door) < 200)) approach('rooms')
+  const reach = width / 2 + 36
+  if (!pack('paths')) {
+    if (g.trail || g.hero.climbing || g.hero.y > 315 || x + reach > 1940 || x - reach < -734)
+      return stream.require(['paths'])
+    if (x > 350 || x < -120) approach('paths')
+  }
+  for (const { id, start, end } of districts) {
+    if (x + reach + 260 < start || x - reach - 260 > end || pack(id)) continue
+    if (x + reach >= start && x - reach <= end) return stream.require([id])
+    approach(id)
+  }
+}

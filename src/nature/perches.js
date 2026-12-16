@@ -13,18 +13,26 @@ export function perchFor(kind, x) {
 }
 
 function corbel({ d }, x, y) {
-  // The three courses key into the right face of the ruined aqueduct.
+  // Run a narrow buttress from the ledge down the right face of the pier.
+  const base = floorAt(x - 6)
+  d(ink, x - 11, y, 12, base - y)
+  for (let v = y + 19; v < base; v += 8) {
+    const h = Math.min(7, base - v)
+    d('#74475a', x - 10, v, 9, h)
+    d('#c47469', x - 10, v, 3, h)
+    d('#e89975', x - 10, v, 7)
+  }
   for (let i = 0; i < 3; i++) {
     const w = 21 - i * 5
     const v = y + 5 + i * 5
     d(ink, x - 10, v, w, 6)
-    d('#483954', x - 9, v, w - 5, 4)
-    d('#835367', x - 9, v, 3, 4)
-    d('#a16673', x - 9, v, w - 8)
+    d('#74475a', x - 9, v, w - 3, 4)
+    d('#de816d', x - 9, v, 3, 4)
+    d('#f6a07a', x - 9, v, w - 6)
   }
   d(ink, x - 10, y, 25, 6)
-  d('#955e67', x - 9, y + 1, 22, 3)
-  d(peach, x - 9, y, 20)
+  d('#ce7b62', x - 9, y + 1, 22, 3)
+  d(peach, x - 9, y, 22, 2)
   d('#483954', x + 6, y + 1, 2, 2)
   d('#835367', x + 11, y + 6, 1, 7)
   d('#c47469', x + 10, y + 9, 2, 2)

@@ -85,3 +85,27 @@ export function foundation({ d }, ground, x, half, top) {
     if (height > 0) d(i % 10 === 0 ? ink : dark, i, start, 1, height)
   }
 }
+
+// Scan horizontal runs so painted facets have hard edges on both renderers.
+// Vertices are local to the object. Only cached scenery uses this brush.
+export function shape({ d }, color, x, y, points) {
+  let first = Infinity,
+    last = -Infinity
+  for (let i = 1; i < points.length; i += 2) {
+    first = Math.min(first, points[i])
+    last = Math.max(last, points[i])
+  }
+  const cuts = []
+  for (let row = first; row < last; row++) {
+    cuts.length = 0
+    for (let i = 0, j = points.length - 2; i < points.length; j = i, i += 2) {
+      const a = points[i + 1],
+        z = points[j + 1]
+      if (row < Math.min(a, z) || row >= Math.max(a, z)) continue
+      cuts.push(Math.round(points[i] + ((points[j] - points[i]) * (row - a)) / (z - a)))
+    }
+    cuts.sort((a, b) => a - b)
+    for (let i = 1; i < cuts.length; i += 2)
+      d(color, x + cuts[i - 1], y + row, cuts[i] - cuts[i - 1] + 1)
+  }
+}

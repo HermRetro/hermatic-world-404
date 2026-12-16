@@ -78,10 +78,43 @@ function drawTree(b, x, y, h, snow, wind) {
   }
 }
 
+// Tall silhouettes frame clearings. Keep the approaches to the doors, the
+// race loft, the greenhouse pipe and the moving freight car in clear view.
+export const foregroundPines = [
+  [-2398, 113],
+  [-2072, 142],
+  [-1608, 121],
+  [-1470, 108],
+  [-987, 137],
+  [-758, 131],
+  [-462, 105 + noise(-8) * 52],
+  [6271, 118],
+  [6736, 146],
+  [7034, 102],
+  [7180, 129],
+  [7677, 116],
+  [7840, 138],
+]
+
+function trees(ctx, b, { ox, oy, W, H, t, hero, g }) {
+  for (const [u, h] of foregroundPines) {
+    const x = u - ox
+    if (x < -35 || x > W + 35) continue
+    const y = floorAt(u) - oy
+    if (y <= 0 || y >= H + h + 8) continue
+    const i = regionAt(u)
+    if (hero && hero.y <= y + 34 && hero.y > y - h)
+      ctx.globalAlpha = Math.max(0.25, Math.min(1, Math.abs(x - hero.x) / 32))
+    tree(b, x, y + 4, h, t, regions[i].terrain === 'snow', g.world.zones[i].wind)
+    ctx.globalAlpha = 1
+  }
+}
+
 export function foreground(ctx, scene) {
   const { ox, oy, W, H, t, hero, room } = scene
   if (room) return
   const b = brush(ctx)
+  trees(ctx, b, scene)
   for (let i = Math.floor((ox - 40) / 61); i * 61 < ox + W + 35; i++) {
     const u = i * 61 + Math.round(noise(i * 23) * 28),
       x = u - ox
@@ -92,16 +125,9 @@ export function foreground(ctx, scene) {
     for (const a of scene.g.world.animals[regionAt(u)]) {
       if (a.mode !== 'sleep' && Math.abs(a.x - u) < 16 && Math.abs(a.y - oy - y) < 20) bend += a.dir * 3
     }
-    const forest = type === 'forest',
-      snow = type === 'snow' && u < 8450
+    const forest = type === 'forest'
     const near = hero && Math.abs(x - hero.x) < 32 && hero.y <= y + 34 && hero.y > y - 158
     if (y > 0 && y < H + 178) {
-      if ((forest || snow) && i % 4 === 0) {
-        const alpha = near ? Math.max(0.25, Math.abs(x - hero.x) / 32) : 1
-        ctx.globalAlpha = alpha
-        tree(b, x, y + 4, 105 + noise(i) * 52, t, snow, c.wind)
-        ctx.globalAlpha = 1
-      }
       if (forest || type === 'cave' || (u > 416 && u < 808)) {
         fern(
           b,

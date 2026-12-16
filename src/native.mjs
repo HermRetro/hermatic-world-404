@@ -92,6 +92,8 @@ export default function create({ canvas }) {
       trail: game.trail,
       room: game.room?.place.id ?? null,
       ride: game.away?.ride || null,
+      errands: game.errands.size,
+      mailTo: game.journey?.post.destination()?.id ?? null,
       visited: game.journey?.seen.size ?? 0,
       star: game.away
         ? game.journey.puzzles.solved(game.away.zone.id) || game.journey.trials.solved(game.away.zone.id)

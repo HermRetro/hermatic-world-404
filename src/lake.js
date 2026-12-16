@@ -2,6 +2,7 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { ramp, lakeFloor as ground, lakeOrigin } from './atlas.js'
 import { brush, ink, plum, violet, rose, red, peach, cream } from './brush.js'
 import { lakeLife } from './lake-life.js'
+import { lakeWest, lakeEast } from './cave-mouths.js'
 const R = Math.round,
   S = Math.sin,
   abs = Math.abs
@@ -154,9 +155,9 @@ export function lake() {
   }
   function cave() {
     // Overhanging rock, a sheltered lake and a continuous descending path.
-    for (let x = 1003; x < 1860; x++) {
+    for (let x = lakeWest; x < lakeEast; x++) {
       let y = ground(x),
-        m = ramp(x, 1003, 1240) * (1 - ramp(x, 1580, 1860))
+        m = ramp(x, lakeWest, 1240) * (1 - ramp(x, 1580, lakeEast))
       let top = R(156 - 136 * m + 8 * S(x * 0.038) + S(x * 0.13) * 2)
       let rim = R(y - 63 - 151 * m + 14 * S(x * 0.028) + 4 * S(x * 0.096))
       top = Math.min(top, rim - 21)
@@ -192,6 +193,23 @@ export function lake() {
         d('#2a3154', a - w, 138 + j, w * 0.7)
         if (j % 13 == 0) d('#161c38', a - w, 138 + j, w * 1.5)
       }
+    }
+    // A rib of stone carries the eastern spring out over the lake.
+    for (let j = 0; j < 61; j++) {
+      const x = 1476 + R(8 * S(j * 0.04) + 2 * S(j * 0.26))
+      d('#161c38', x, 124 + j, 1514 - x)
+      d('#232b4c', x + 2, 124 + j, 1511 - x)
+      if (j % 11) d('#31365b', x + 3, 124 + j, 5)
+    }
+    for (const [x, y, w] of [
+      [1356, 154, 24],
+      [1391, 157, 8],
+      [1488, 178, 12],
+    ]) {
+      d(ink, x - 2, y - 4, w + 4, 6)
+      d('#427987', x, y - 2, w, 3)
+      d('#82a7c0', x + 1, y - 2, w - 3)
+      d('#91c5ce', x + w - 4, y - 1, 2)
     }
     for (const a of [1017, 1050, 1810, 1849]) {
       let y = ground(a)

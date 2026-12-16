@@ -4,12 +4,14 @@ export default {
   start: 4,
   accent: '#ff98aa',
   terrain: 'ruins',
+  // The lake sets the floor through column 20. Climb from its lip in three
+  // spans to the millrace, then cross the belfry ridge to the level court.
   profile: [
     [116, 83, 105, 140],
-    [112, 84, 51, 75],
-    [102, 125, 88, 48],
-    [83, 114, 146, 113],
-    [147, 185, 210, 245],
+    [112, 164, 100, 75],
+    [102, 108, 57, 48],
+    [105, 114, 130, 130],
+    [147, 199, 234, 245],
   ],
   camps: [16, 24, 32],
   extraCoins: [31],
@@ -17,7 +19,7 @@ export default {
     {
       id: 'bell-tower',
       name: 'Bell Tower',
-      offsets: [-35, -66, -102, -131, -98, -65, -34],
+      offsets: [-16, -71, -121, -131, -131, -81, -27],
       from: 19,
       to: 27,
       rise: -372,
@@ -28,7 +30,7 @@ export default {
     {
       id: 'mirror-grotto',
       name: 'Mirror Grotto',
-      offsets: [32, 60, 33, 0, 33, 60, 32],
+      offsets: [15, 66, 84, 33, 33, 33, -7],
       from: 32,
       to: 40,
       rise: 334,
@@ -37,6 +39,6 @@ export default {
   ],
   passages: [{ from: 35, trail: 'star-rail', to: 75 }],
   bells: [17, 29],
-  stags: [2995],
+  stags: [2965],
   kingfishers: [2520, 3140],
 }

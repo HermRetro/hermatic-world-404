@@ -77,13 +77,61 @@ export function cable({ d }, x, y, end, drop, depth, color = ink) {
 }
 
 export function pennant({ d }, x, y, t, cloth = '#bd5050', seam = peach) {
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 16; i += 2) {
     const v = y + Math.sin((i - t * 18) * 0.42) * i * 0.16 + i * 0.12
-    d(cloth, x + i, v, 1, 8 - i * 0.44)
-    d(seam, x + i, v)
+    d(cloth, x + i, v, 2, 8 - i * 0.44)
+    d(seam, x + i, v, 2)
   }
 }
 
 export function near({ ox, W }, x, margin = 48) {
   return x >= ox - margin && x < ox + W + margin
+}
+
+// A sawtooth treeline follows the individual saddles of the ridge behind it.
+export function forest(b, points, bottom, shade, edge, height) {
+  const { d, rnd } = b
+  for (let i = 1; i < points.length; i++) {
+    const [left, y] = points[i - 1],
+      [right, v] = points[i]
+    for (let x = left; x < right; x += 4) {
+      const foot = Math.round(y + ((v - y) * (x - left)) / (right - left))
+      const h = Math.round(height * (0.18 + rnd() * 0.82))
+      d(shade, x, foot, 4, bottom - foot)
+      d(shade, x + 1, foot - h, 1, h + 2)
+      for (let j = 1; j <= 3; j++) {
+        const top = foot - Math.round(h * (1 - j * 0.24))
+        d(shade, x + 1 - j, top, 2 * j + 1, foot - top + 2)
+        if (j === 2 && rnd() < 0.45) d(edge, x + 3, top, 1, 2)
+      }
+    }
+  }
+}
+
+export function wheel(b, x, y, r, metal, light) {
+  const { disk, line, d } = b
+  disk(ink, x, y, r + 2)
+  disk(metal, x, y, r)
+  disk(ink, x, y, r - 2)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4
+    const u = Math.round(x + (r - 1) * Math.cos(a)),
+      v = Math.round(y + (r - 1) * Math.sin(a))
+    line(metal, x, y, u, v)
+    d(light, u, v)
+  }
+  disk(metal, x, y, 3)
+  d(light, x - 1, y - 2, 2, 2)
+  d(ink, x, y)
+}
+
+export function crate(b, x, y, w, h) {
+  const { d, line } = b
+  d(ink, x - 1, y - h - 1, w + 2, h + 3)
+  d('#673a4b', x, y - h, w, h)
+  for (let i = 2; i < w; i += 4) d('#482c42', x + i, y - h, 1, h)
+  line('#b16a53', x + 1, y - 2, x + w - 3, y - h + 1, 2)
+  for (const u of [x, x + w - 2]) d('#d48255', u, y - h, 2, h)
+  d(peach, x, y - h, w)
+  d('#a0554e', x, y - 1, w)
 }

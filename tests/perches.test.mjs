@@ -32,12 +32,24 @@ test('Every owl has a permanent ledge or rooted branch, including while asleep',
     for (let u = x - 5; u <= x + 5; u++) assert.ok(has(u, y), 'feet at ' + u)
     if (x === 3320) {
       for (let u = 3310; u <= 3334; u++) assert.ok(has(u, y), 'corbel at ' + u)
-      for (let i = 0; i < 20; i++) assert.ok(has(3314, y + i))
+      for (let v = y; v < floorAt(3314); v++) assert.ok(has(3314, v), 'buttress at ' + v)
     } else {
       for (let u = x - 20; u <= x - 12; u++)
         for (let v = y; v < floorAt(u); v++) assert.ok(has(u, v), 'root at ' + u)
     }
   }
+})
+
+test('At dusk the owl takes off from its ledge before hunting over the path', () => {
+  const g = newGame()
+  const owl = g.world.animals.flat().find((a) => a.home === 3320)
+  setTime(g.world, { hour: 19.5 })
+  assert.equal(owl.mode, 'perch')
+  assert.equal(owl.y, owl.perch.y)
+  Object.assign(g.hero, { x: owl.home + 300, y: floorAt(owl.home) })
+  for (let i = 0; i < 4; i++) advanceWorld(g)
+  assert.equal(owl.mode, 'hunt')
+  assert.ok(Math.abs(owl.y - owl.perch.y) <= 4)
 })
 
 test('The owl keeps its wings extended until it reaches the ledge on both axes', () => {

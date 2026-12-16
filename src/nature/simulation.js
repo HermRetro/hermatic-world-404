@@ -153,7 +153,8 @@ function routine(a, c, visitor, t, dt, reduced = false) {
     pace = 95
   } else if (flying) {
     if (reduced) a.alarm = 0
-    const hunting = !reduced && kind === 'owl' && Math.sin(phase * 0.24) > 0.12
+    // A clock jump starts each owl on its ledge. Take flight on the next motion step.
+    const hunting = dt > 0 && !reduced && kind === 'owl' && Math.sin(phase * 0.24) > 0.12
     a.mode = a.alarm ? 'scatter' : hunting ? 'hunt' : 'perch'
     if (!dt && a.mode === 'perch') a.x = home
     if (a.mode === 'scatter') {
@@ -175,7 +176,8 @@ function routine(a, c, visitor, t, dt, reduced = false) {
     pace = 41
   } else {
     const roam = Math.sin(phase * 0.19)
-    target += roam * (deer ? 62 : kind === 'rabbit' ? 34 : 14)
+    // Village stags graze in a small clearing but can still bolt along the trail.
+    target += roam * (kind === 'white-stag' ? 62 : kind === 'rabbit' ? 34 : 14)
     a.mode = deer && Math.abs(roam) > 0.68 ? 'graze' : 'wander'
     pace = deer ? 15 : 18
   }

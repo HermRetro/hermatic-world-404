@@ -1,5 +1,6 @@
 import { forecastAt } from './simulation.js'
-import { floorAt, regionAt } from '../atlas.js'
+import { floorAt } from '../atlas.js'
+import { sheltered } from '../cave-mouths.js'
 import { noise } from '../lighting/air.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 const S = Math.sin
@@ -13,6 +14,8 @@ export function weather(batch, scene) {
   if (!scene.underground) batch.rect(0, 0, W, H, 0x101937, shade)
   for (let cell = Math.floor((ox - 40) / 64); cell * 64 < ox + W + 40; cell++) {
     const origin = cell * 64
+    // A whole covered strip can be skipped, allowing room for wind drift.
+    if (sheltered(origin - 64) && sheltered(origin + 128)) continue
     const c = forecastAt(g.world, origin + 32)
     const ground = floorAt(origin + 32)
     const height = ground - oy
@@ -32,21 +35,25 @@ export function weather(batch, scene) {
     const snow = c.snow > 0
     if (c.wet || c.cover) {
       for (let j = 0; j < 64; j += 3) {
-        const u = origin + j,
-          y = floorAt(u) - oy
+        const u = origin + j
+        if (sheltered(u, u + 2)) continue
+        const y = floorAt(u) - oy
         if (c.cover) batch.rect(u - ox, y - 1, 3, 1 + noise(u) * 3, 0xd8e7ff, 0.94 * c.cover)
         else if (noise(u) > 0.56) batch.rect(u - ox, y, 3, 1, 0x86cce6, c.wet * 0.75)
       }
     }
     if (!c.rain && !snow && !c.gust) continue
-    if (regionAt(origin) === 3 || (origin >= 960 && origin < 1390)) continue
-    const density = (phone ? 30 : 44) * (c.weather === 'storm' ? 1.65 : 1)
+    const windOnly = !c.rain && !snow
+    const density = windOnly ? 6 : (phone ? 30 : 44) * (c.weather === 'storm' ? 1.65 : 1)
     for (let i = 0; i < density; i++) {
       const seed = cell * 71 + i
       const p =
         (noise(seed) + t * (snow ? 0.24 + noise(seed + 66) * 0.12 : 1.52 + noise(seed + 32) * 0.43)) % 1
       const dx = c.wind * (p - 0.5) * 32
       const u = origin + noise(seed + 11) * 64 + dx + (snow ? S(t + seed + p * 5) * 8 : 0)
+      // Include the trailing stroke and the width of the ground splash.
+      const edge = Math.round(windOnly ? u + p * 79 : u)
+      if (sheltered(edge - 3, edge + (windOnly ? 16 : 4))) continue
       const impact = floorAt(u)
       const x = u - ox,
         y = impact - oy - (1 - p) * 395
@@ -60,12 +67,13 @@ export function weather(batch, scene) {
           batch.rect(x + c.wind, y + 4, 1, 3, 0xb8def1, a)
         }
       } else if (snow) batch.rect(x, y, i % 3 ? 1 : 2, i % 3 ? 1 : 2, 0xf4fcff, a)
-      else if (i < 6) batch.rect(x + p * 79, y, 11 + S(i) * 5, 1, 0xc6e1d3, a * 0.43)
+      else batch.rect(x + p * 79, y, 11 + S(i) * 5, 1, 0xc6e1d3, a * 0.43)
     }
     if (c.rain)
       for (let j = 0; j < 4; j++) {
-        const u = origin + j * 17,
-          x = u - ox,
+        const u = origin + j * 17
+        if (sheltered(u)) continue
+        const x = u - ox,
           y = floorAt(u) - oy
         const p = (t * 1.9 + noise(u)) % 1
         batch.rect(x, y - 64 + 56 * p * p, 1, 3, 0xcde3ff, c.rain * 0.6)

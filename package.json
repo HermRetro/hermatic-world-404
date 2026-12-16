@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && node tools/export-web.mjs",
     "preview": "vite preview",
     "test": "npm run build && node --test tests/*.test.mjs",
+    "measure:web": "node tools/measure-web.mjs",
     "export:web": "npm run build",
     "pin-engine": "node tools/pin-engine.mjs",
     "build:native": "node node_modules/@hermretro/hermatic-engine/tools/native/build.mjs && node tools/export-native.mjs",
@@ -26,6 +27,6 @@
   },
   "repository": "https://github.com/HermRetro/hermatic-world-404.git",
   "dependencies": {
-    "@hermretro/hermatic-engine": "file:vendor/hermatic-engine-5fded5ab03920be8d7813e9fb1af1360c5c97615.tgz"
+    "@hermretro/hermatic-engine": "file:vendor/hermatic-engine-990b4940f3212c1c63169405f289ac795bf47624.tgz"
   }
 }

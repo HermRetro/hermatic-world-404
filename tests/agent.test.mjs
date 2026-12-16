@@ -102,3 +102,13 @@ test('Read-only agents can find the jetty, inspect connections and verify a cros
   const { png } = await api.world404_landscape_capture({ id: 'rail', x: 720, hour: 21, restored: true })
   assert.equal(Buffer.from(png, 'base64').readUInt32BE(16), 1280)
 })
+
+test('District queries locate the next errand and its prerequisite on the edited terrain', () => {
+  const api = tools()
+  const { document } = api.world404_inspect()
+  const { errands } = api.world404_query({ document, x: 1220, radius: 1 })
+  assert.equal(errands.length, 1)
+  assert.equal(errands[0].id, 'lake-skiff')
+  assert.equal(errands[0].requires, 'lake-reeds')
+  assert.ok(Number.isFinite(errands[0].y))
+})

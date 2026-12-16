@@ -4,7 +4,7 @@ import { floorAt } from '../atlas.js'
 import { brush, ink, peach, violet } from '../brush.js'
 import { east } from '../regions/lantern-hollow.js'
 import { arch, star, tent } from './details.js'
-import { hollow } from './wilds.js'
+import { hollow } from './rooms/trail-art.js'
 
 const masonry = { deep: ink, soil: '#37304a', stone: '#70506a' }
 const earth = { deep: ink, soil: '#3c2838', stone: '#693942' }

@@ -1,53 +1,76 @@
 import { cream, ink, peach, red, rose } from '../../../brush.js'
-import { brass, cable, dark, flue, foundation, glow, panes, rim, timber } from './details.js'
-import { sea, shimmer } from './inlet.js'
+import { brass, cable, dark, flue, foundation, glow, panes, rim, timber, shape } from './details.js'
+import { cask, fish, lifering, sea, shimmer } from './quay.js'
 
 const R = Math.round
 
 export function port(b, f) {
   const { d, rnd, line } = b
-  for (let row = 0; row < 2; row++) {
-    const wall = row ? (f.night ? '#252d52' : '#584866') : f.night ? '#404870' : '#925c73'
-    const roof = row ? (f.night ? '#19223e' : '#443b5a') : f.night ? '#363a63' : '#7d5068'
-    for (let x = -17; x < f.W; x += 15 + Math.floor(rnd() * 21)) {
-      const w = 12 + Math.floor(rnd() * 11)
-      const top = 152 + row * 29 + Math.sin(x * 0.022) * 14 + Math.sin(x * 0.043) * 9 - rnd() * 20
-      d(wall, x - w, top, w * 2, 96)
-      for (let j = 0; j < w; j++) d(roof, x - j, top - w + j, 2 * j + 1)
-      d(roof, x + 4, top - w, 3, w)
-      for (let j = 0; j < 4; j++)
-        for (let i = -w + 3; i < w - 3; i += 6)
-          d(rnd() < (f.night ? 0.32 : 0.06) ? '#e2a780' : roof, i + x, top + 4 + j * 8, 2, 4)
+
+  const stone = f.night ? '#373958' : '#814f68'
+  const tile = f.night ? '#292f51' : '#68455f'
+  const shadow = f.night ? '#1c2543' : '#423853'
+  const glow = f.night ? '#ffb173' : '#b66d68'
+  // The upper town is built on a saddle between two tide mills.
+  for (const [x, y] of [
+    [83, 108],
+    [352, 121],
+    [963, 109],
+    [1320, 114],
+  ]) {
+    shape(b, stone, x, y, [-14, 50, -9, 0, 10, 0, 15, 50])
+    shape(b, tile, x, y, [-13, 1, 1, -15, 14, 1])
+    d(glow, x - 3, y + 19, 4, 7)
+    for (const sign of [-1, 1]) {
+      line(tile, x, y + 6, x + sign * 33, y + 6 + sign * 24, 2)
+      line(tile, x, y + 6, x + sign * 24, y + 6 - sign * 33, 2)
+      line(tile, x + sign * 13 - 3, y + 6 + sign * 9 - 3, x + sign * 32 - 3, y + 6 + sign * 23 - 3, 5)
+      line(tile, x + sign * 10 - 3, y + 6 - sign * 13 - 3, x + sign * 23 - 3, y + 6 - sign * 32 - 3, 5)
     }
   }
-  sea(b, f, 192)
-  for (const x of [27, 58, 190, 289, 300, 450, 472, 511, 664, 795, 804, 974, 1172, 1264, 1368]) {
-    const h = 24 + rnd() * 61
-    d(dark, x, 205 - h, 2, h)
-    line(dark, x, 205 - h, x + 21, 206)
-    line(dark, x, 209 - h, x - 23, 204)
-    d(dark, x - 16, 222 - h, 33, 2)
-    d(red, x + 2, 208 - h, 9, 4)
-    d(peach, x + 2, 208 - h, 7)
-    for (let j = 0; j < 6; j++) d('#352c4659', x - rnd() * 4, 209 + j * 3, 3 + rnd() * 7)
+  for (let x = -20; x < f.W; x += R(13 + rnd() * 12)) {
+    const top = R(155 - 21 * Math.cos(x / 60) - rnd() * 15)
+    const wall = x % 3 ? stone : tile
+    d(wall, x - 12, top, 31, 195 - top)
+    shape(b, tile, x, top, [-14, 0, 0, -12, 16, -12, 21, 0])
+    d(tile, x + 7, top - 16, 3, 12)
+    for (let i = -8; i < 13; i += 6)
+      for (let j = 5; j + top < 192; j += 9) d(rnd() < 0.15 ? glow : shadow + '77', x + i, top + j, 2, 4)
   }
-  d(dark, 0, 204, f.W, 3)
-  for (let x = 0; x < f.W; x += 13) d(dark, x, 204, 3, 7 + rnd() * 5)
+  d(shadow, 0, 182, f.W, 12)
+  sea(b, f, 192)
+  for (const [x, h] of [
+    [34, 48],
+    [194, 31],
+    [236, 61],
+    [474, 39],
+    [604, 52],
+    [648, 74],
+    [775, 42],
+    [926, 67],
+    [1020, 49],
+    [1195, 64],
+    [1335, 43],
+  ]) {
+    const top = 204 - h
+    d(shadow, x, top, 2, h)
+    line(shadow, x, top, x + 26, 204)
+    line(shadow, x, top + 7, x - 28, 204)
+    shape(b, x % 3 ? '#874f62' : '#bb756b', x, top, [3, 10, 19, h - 9, 3, h - 11])
+    shape(b, shadow, x, 204, [-32, -10, 21, -6, 33, -9, 19, 0, -17, 0])
+    d(rose, x, top + 2, 11, 3)
+    for (let j = 0; j < 17; j++) d('#352c4674', x - 17 + rnd() * 26, 204 + rnd() * 9, 4 + rnd() * 16)
+  }
 }
 
+/** @type {[number, number, number, number, number, string][]} */
 const rowhouses = [
-  // Axis, width, wall height, roof pitch, paint.
-  [47, 83, 69, 34, 0],
-  [132, 72, 51, 26, 1],
-  [212, 85, 88, 39, 2],
-  [468, 99, 57, 29, 1],
-  [554, 75, 87, 42, 0],
-  [643, 93, 71, 27, 2],
-  [880, 101, 68, 32, 2],
-  [975, 71, 46, 37, 1],
-  [1260, 86, 50, 32, 0],
-  [1356, 98, 82, 34, 1],
-  [1432, 53, 55, 29, 2],
+  // Center, width, wall height, roof rise, paint, trade.
+  [72, 103, 92, 36, 0, 'inn'],
+  [205, 75, 65, 47, 1, 'smoker'],
+  [454, 118, 56, 25, 2, 'cooper'],
+  [961, 78, 77, 41, 0, 'loft'],
+  [1318, 132, 60, 29, 1, 'tailor'],
 ]
 const paints = [
   ['#6c334f', '#9f4754', '#d5775d', '#432f4a'],
@@ -88,7 +111,7 @@ function stonework({ d }, f, left, w, y, door) {
   }
 }
 
-function house(b, f, x, w, h, rise, dye) {
+function house(b, f, x, w, h, rise, dye, trade) {
   const { d, line, rnd } = b
   const [shade, wall, edge, roof] = paints[dye]
   const ground = sill(f, x, w),
@@ -98,11 +121,12 @@ function house(b, f, x, w, h, rise, dye) {
   stonework(b, f, left - 2, w + 4, ground + 2, dx)
   d(ink, left - 2, top, w + 4, h + 2)
   d(wall, left, top, w, h - 1)
-  for (let i = 0; i < w; i += 6) {
-    d(shade, left + i, top, 1, h)
-    d(edge, left + i + 1, top, 1, h)
-    for (let j = 0; j < 5; j++)
-      d(shade, left + i + 2 + rnd() * 3, top + 3 + rnd() * (h - 9), 1, 2 + rnd() * 4)
+
+  const gable = trade === 'smoker' || trade === 'loft'
+  for (let j = 0; j < h - 4; j += 5) {
+    d(shade, left, top + j, w)
+    if (j % 10 === 0) d(edge, left, top + j + 1, w * 0.53)
+    d(shade, left + rnd() * (w - 18), top + j + 3, 7 + rnd() * 9)
   }
   for (let i = 0; i < 3; i++) {
     const bx = left + (i * (w - 4)) / 2
@@ -127,22 +151,89 @@ function house(b, f, x, w, h, rise, dye) {
   d(rose, chimney - 3, top - rise, 2, rise)
   d(ink, chimney - 7, top - rise - 3, 15, 5)
   d(peach, chimney - 6, top - rise - 2, 13)
+  const peak = gable ? 0 : R(w / 3)
   for (let j = 0; j < rise; j++) {
-    const half = Math.round(((w / 2 + 7) * j) / rise)
+    const half = peak + R(((w / 2 + 7 - peak) * j) / rise)
     d(ink, x - half - 2, top - rise + j, 2 * half + 5, 6)
     d(j % 5 ? roof : shade, x - half, top - rise + j, half * 2 + 1)
-    d(shade, x - half * 0.65, top - rise + j, half * 1.3)
+    if (gable) d(shade, x - half * 0.65, top - rise + j, half * 1.3)
+    else for (let i = -peak + 6; i < peak; i += 13) d(j % 5 ? edge : ink, x + i, top - rise + j)
     d(peach, x - half - 1, top - rise + j, 2)
     d(edge, x + half - 1, top - rise + j, 2)
   }
-  for (const side of [-1, 1]) line(ink, x, top - rise + 10, x + side * (w / 2 - 12), top, 2)
-  panes(b, x - 5, top - 12, 10, 10, f.night)
+  if (gable) {
+    for (const side of [-1, 1]) line(ink, x, top - rise + 10, x + side * (w / 2 - 12), top, 2)
+    panes(b, x - 7, top - 19, 14, 15, f.night)
+  } else {
+    d(ink, x - peak - 2, top - rise - 2, peak * 2 + 5, 4)
+    d(brass, x - peak - 2, top - rise - 2, peak * 2 + 5)
+  }
   d(ink, left - 6, top, w + 12, 5)
   d(edge, left - 5, top, w + 10)
   d(ink, left - 4, ground - 2, w + 8, 5)
   d(rose, left - 4, ground - 2, w + 8)
-  if (f.season === 'winter')
-    for (const side of [-1, 1]) line('#ced7e9', x, top - rise - 1, x + side * (w / 2 + 6), top - 1, 2)
+
+  if (f.season === 'winter') {
+    for (const sign of [-1, 1])
+      line('#d3dded', x + sign * peak, top - rise - 2, x + sign * (w / 2 + 6), top - 2, 2)
+    d('#d3dded', x - peak, top - rise - 2, peak * 2, 2)
+  }
+  if (trade === 'inn') {
+    // Loft balcony, potted geraniums and the sign of the silver herring.
+    rim(b, x, ground - 39, 56, rose)
+    for (let i = -52; i <= 52; i += 8) d(ink, x + i, ground - 52, 2, 13)
+    d(timber, x - 55, ground - 52, 111, 3)
+    d(brass, x - 55, ground - 52, 111)
+    for (const u of [31, 74, 109]) {
+      d('#8c4851', u - 6, ground - 45, 14, 6)
+      d(brass, u - 7, ground - 46, 16, 2)
+      for (let j = 0; j < 6; j++) {
+        const h = ground - 47 - rnd() * 6
+        d('#417064', u - 6 + j * 2, h, 3, ground - 46 - h)
+        d(j % 2 ? '#ec674e' : peach, u - 6 + j * 2, h - 2, 3, 2)
+      }
+    }
+    line(ink, 119, top + 23, 146, top + 8, 3)
+    d(ink, 117, top + 7, 42, 4)
+    d(brass, 117, top + 7, 41)
+    for (const a of [136, 150]) d(ink, a, top + 10, 1, 9)
+    b.disk(ink, 143, top + 26, 16, 11)
+    b.disk('#375161', 143, top + 26, 14, 9)
+    fish(b, 142, top + 26, '#9ccaba')
+  } else if (trade === 'loft') {
+    d(ink, x - 14, top + 7, 29, 29)
+    d('#69374d', x - 12, top + 10, 25, 26)
+    d(ink, x - 19, top + 7, 67, 4)
+    d(brass, x - 19, top + 7, 67)
+    b.disk(timber, x + 44, top + 10, 5)
+    d(ink, x + 44, top + 11, 1, 33)
+    line(ink, x + 44, top + 42, x + 34, top + 51)
+    line(ink, x + 44, top + 42, x + 54, top + 51)
+    cask(b, x + 44, top + 68)
+  } else if (trade === 'cooper') {
+    d(dark, 405, top + 8, 57, 45)
+    for (const u of [412, 431, 450]) cask(b, u, ground - 2)
+    for (const u of [422, 441]) cask(b, u, ground - 21)
+    lifering(b, 495, top + 20)
+  } else if (trade === 'smoker') {
+    d(ink, 152, top + 15, 30, 3)
+    for (let i = 0; i < 3; i++) {
+      const u = 156 + i * 7
+      d(timber, u, top + 17, 1, 11)
+      b.disk(i % 2 ? rose : brass, u, top + 33, 3, 9)
+      d(ink, u, top + 37)
+    }
+  } else {
+    // Striped bolts of sailcloth hung over the cutter's counter.
+    d(dark, 1320, top + 6, 56, 37)
+    for (let i = 0; i < 6; i++) {
+      const u = 1324 + i * 8
+      d(i % 2 ? red : '#5b9194', u, top + 10, 7, 22 + (i % 3) * 3)
+      d(peach, u, top + 27 + (i % 3) * 3, 7, 2)
+      d(brass, u, top + 10, 7, 2)
+    }
+    rim(b, 1348, top + 42, 29)
+  }
 }
 
 function fishMarket(b, f) {
@@ -150,22 +241,44 @@ function fishMarket(b, f) {
   const x = 1120,
     y = f.ground(x),
     lit = f.restored
-  // A square timber guildhall with a copper bell cupola and a fish weather vane.
-  for (let i = -3; i <= 3; i++) {
-    b.post(x + i * 23, y + 20, 97)
-    if (i < 3) line(timber, x + i * 23, y - 55, x + i * 23 + 23, y - 75, 4)
+  // The guild built the hall out of a ship. Its stern gallery still has
+  // the captain's round windows and a carved fish at either end.
+  d(dark, 1033, y - 72, 175, 65)
+  for (const u of [1033, 1093, 1147, 1207]) {
+    b.post(u, y + 12, 90)
+    for (const sign of [-1, 1]) line(timber, u, y - 33, u + sign * 16, y - 64, 4)
   }
-  d(ink, x - 76, y - 105, 153, 45)
-  d('#854353', x - 73, y - 102, 147, 38)
-  for (let i = -2; i <= 2; i++) panes(b, x + 29 * i - 7, y - 95, 14, 22, lit)
-  for (let i = 0; i < 23; i++) {
-    const half = 48 + i * 1.7
-    d(ink, x - half, y - 126 + i, half * 2, 6)
-    d(i % 4 ? '#336370' : '#254253', x - half + 1, y - 126 + i, half * 2 - 2)
-    d('#76a999', x - half + 1, y - 126 + i, 3)
+  shape(b, ink, x, y, [-103, -122, -68, -109, 68, -109, 103, -122, 79, -64, -79, -64])
+  for (let j = 0; j < 10; j++) {
+    const w = R(79 + j * 1.45)
+    d(j % 3 ? '#873c4d' : '#a64f50', x - w, y - 67 - j * 4, 2 * w, 3)
+    d(timber, x - w, y - 68 - j * 4, 2 * w)
   }
-  rim(b, x, y - 104, 86)
-  for (const a of [-16, -10, 9, 15]) b.post(x + a, y - 124, 29)
+  for (let i = -2; i <= 2; i++) {
+    const u = x + i * 32
+    disk(ink, u, y - 86, 14)
+    disk(brass, u, y - 86, 12)
+    disk(dark, u, y - 86, 10)
+    disk(lit ? peach : '#457181', u, y - 86, 9)
+    d(timber, u, y - 96, 2, 20)
+    d(timber, u - 10, y - 86, 20, 2)
+    if (lit) glow(b, u, y - 86, 21)
+  }
+  for (const sign of [-1, 1]) {
+    line(brass, x + sign * 79, y - 68, x + sign * 102, y - 121, 2)
+    fish(b, x + sign * 94, y - 112, peach)
+  }
+  for (let j = 0; j < 22; j++) {
+    const w = R(44 + j * 1.85)
+    const h = y - 127 + j
+    d(ink, x - w - 2, h, 2 * w + 5, 4)
+    d(j % 4 ? '#386970' : '#1d394d', x - w, h, 2 * w)
+    d('#6bb3a1', x - w, h, 4)
+    for (const u of [-38, -27, 27, 38]) d('#649493', x + u * (1 + j / 34), h, 2)
+  }
+  rim(b, x, y - 106, 89)
+  rim(b, x, y - 128, 46)
+  for (const a of [-16, -11, 11, 16]) b.post(x + a, y - 124, 29)
   d(ink, x - 20, y - 158, 41, 7)
   disk('#35717a', x, y - 157, 17, 13)
   for (let j = 0; j < 6; j++) d('#67aa9c', x - 11 + j, y - 165 - j * 0.6, 2, 9)
@@ -189,11 +302,14 @@ function fishMarket(b, f) {
   for (let j = 0; j < 18; j++) {
     const w = 75 + j * 0.5
     d(ink, x - w, y - 66 + j, w * 2 + 1, 4)
-    for (let i = -6; i <= 6; i++) d(i % 2 ? '#bd5353' : '#f4b879', x + i * 12 - 6, y - 66 + j, 12)
+    for (let i = -6; i <= 6; i++) {
+      d(i % 2 ? '#bd5353' : '#f4b879', x + i * 12 - 6, y - 66 + j, 12)
+      d(i % 2 ? rose : peach, x + i * 12 - 5, y - 66 + j, 2)
+    }
   }
   for (let i = -6; i <= 6; i++) disk(i % 2 ? '#91384b' : '#c48665', x + i * 12, y - 48, 6, 4)
   for (const side of [-1, 1]) {
-    const bx = x + side * 47
+    const bx = x + side * 58
     foundation(b, f.ground, bx, 21, y - 1)
     d(ink, bx - 21, y - 19, 43, 20)
     d(timber, bx - 19, y - 18, 39, 16)
@@ -201,48 +317,77 @@ function fishMarket(b, f) {
     for (let j = 0; j < 4; j++) {
       const u = bx - 14 + j * 9
       d(rose, u - 1, y - 15, 2, 11)
+      if (j % 2 === 0) fish(b, u + 4, y - 22, side === 1 ? rose : '#558790')
       if (lit) {
-        disk('#558790', u, y - 22, 5, 3)
-        d('#aee4d4', u - 2, y - 24, 5)
-        d(ink, u + 3, y - 22)
+        d(timber, u, y - 46, 1, 7)
+        disk(peach, u, y - 38, 3, 4)
+        d(cream, u - 1, y - 40, 2, 4)
       }
     }
   }
 }
 export function village(b, f) {
-  const eaves = new Map([[1120, f.ground(1120) - 66]])
-  for (const [x, w, h, rise, dye] of rowhouses) {
-    house(b, f, x, w, h, rise, dye)
-    eaves.set(x, sill(f, x, w) - h + 2)
+  for (const housePlan of rowhouses) house(b, f, ...housePlan)
+  // Hang the festival pennants behind the gallery, clear of the bell.
+  if (f.restored) {
+    cable(b, 971, 114, 1105, 94, 12, true)
+    cable(b, 1134, 94, 1281, 145, 16, true)
   }
   fishMarket(b, f)
-  for (const [start, end] of [
-    [212, 468],
-    [643, 880],
-    [975, 1120],
-    [1120, 1260],
-  ]) {
-    cable(b, start, eaves.get(start), end, eaves.get(end), 21, true)
+  const { d, line, post } = b
+  // A sailmaker's washing line between the inn and the smokehouse.
+  cable(b, 110, 114, 198, 132, 12)
+  for (let i = 0; i < 5; i++) {
+    const a = 13 + i * 13,
+      u = 110 + a
+    const y = R(114 + (18 * a) / 88 + ((48 * a) / 88) * (1 - a / 88))
+    d(i % 2 ? '#d27968' : '#e9b88b', u, y, 10, 13 + i * 2)
+    d(timber, u, y - 2, 2, 5)
+    d(brass, u + 2, y + 10 + i * 2, 7)
   }
-  // Nets hung from the landing dry over the water.
-  for (const x of [292, 763]) {
-    const h = f.ground(x) - 43
-    b.post(x, h + 56, 65)
-    const end = f.ground(x + 73) + 3
-    b.post(x + 73, end, end - h + 9)
-    for (let i = 0; i <= 68; i += 6) {
-      const y = h + 6 * Math.sin(i / 22)
-      for (let j = 0; j < 4; j++) {
-        b.line('#a6857b', x + i, y + j * 6, x + i + 6, y + j * 6 + 6)
-        b.line('#7b7076', x + i, y + j * 6 + 6, x + i + 6, y + j * 6)
+  cable(b, 242, 168, 397, 189, 16, true)
+  cable(b, 1001, 142, 1038, 166, 9)
+  cable(b, 1201, 166, 1257, 167, 19, true)
+  cask(b, 260, f.ground(260))
+  cask(b, 1225, f.ground(1225))
+  lifering(b, 1262, 210)
+  // The three pumps sit on the open side of the quay, above an old
+  // slipway. The measuring rail and its braces follow the rising bank.
+  for (let x = 506; x <= 918; x += 23) {
+    const y = f.ground(x)
+    post(x, y, 23)
+    if (x < 906) line(timber, x, y - 18, x + 23, f.ground(x + 23) - 3, 2)
+  }
+  for (let x = 506; x < 920; x++) {
+    const y = f.ground(x)
+    d(ink, x, y - 20, 1, 4)
+    d(brass, x, y - 20)
+  }
+  for (const x of [617, 759]) {
+    const h = R(f.ground(x)) - 47
+    post(x, f.ground(x), f.ground(x) - h + 5)
+    post(x + 57, f.ground(x + 57), f.ground(x + 57) - h + 5)
+    for (let i = 0; i < 54; i += 7) {
+      const v = h + 6 * Math.sin(i / 18)
+      for (let j = 0; j < 3; j++) {
+        line('#9a7e77', x + i, v + j * 6, x + i + 7, v + j * 6 + 6)
+        line('#726677', x + i, v + j * 6 + 6, x + i + 7, v + j * 6)
       }
     }
-    cable(b, x, h, x + 73, h, 6)
-    for (let j = 0; j < 6; j++)
-      b.disk(j % 2 ? peach : red, x + j * 12 + 7, h + 3 + 5 * Math.sin(j / 1.75), 2)
+    cable(b, x, h, x + 57, h, 6)
+    for (let j = 0; j < 5; j++)
+      b.disk(j % 2 ? peach : red, x + j * 11 + 5, h + 3 + 5 * Math.sin(j / 1.75), 2)
   }
+  // A block and tackle lifts the next cask onto the stone landing.
+  post(365, 251, 101)
+  line(ink, 365, 177, 345, 157, 4)
+  d(ink, 329, 154, 52, 6)
+  d(rose, 330, 154, 50, 2)
+  b.disk(timber, 337, 157, 5)
+  d(ink, 337, 159, 1, 40)
+  for (const s of [-1, 1]) line(timber, 337, 198, 337 + s * 8, 208)
+  cask(b, 337, 224)
 }
-
 export function harborLights(b, f) {
   const { t, ox, W } = f
   for (const [x, w, h, rise, dye] of rowhouses) {
@@ -250,8 +395,8 @@ export function harborLights(b, f) {
     if (dx < -64 || dx > W + 10 || dye === 2) continue
     flue(b, dx, sill(f, x, w) - h - rise - 4, t, f.night, x)
   }
-  shimmer(b, f, 262, 409, 207)
-  shimmer(b, f, 700, 815, 207)
+  shimmer(b, f, 271, 325, 207)
+  shimmer(b, f, 510, 910, 197)
   if (f.restored && 1120 - ox >= -25 && 1120 - ox < W + 25) {
     const y = f.ground(1120) - 140
     for (let i = 0; i < 5; i++) {

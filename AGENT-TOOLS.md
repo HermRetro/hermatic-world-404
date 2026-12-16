@@ -44,6 +44,10 @@ using the game renderer. It renders a single frame with a settled camera, withou
 the full animation history. The default viewport is 1280 × 720. Pass `"phone": true` for
 390 × 844. The capture build stays in memory and opens no listening port.
 
+## Follow a village errand
+
+Call `world404_query` with `{"x":1220,"radius":160}` to find Osa and the reed bed. Each result in `errands` gives a site ID, trail, terrain coordinates, interaction label, kind and any prerequisite. Follow the prerequisite first and use the action button while grounded on the named trail. Check the replay’s `errands` for completed IDs. The editor protects routes needed by these sites. The authored chains and their art live in `src/districts/`.
+
 ## Explore the voyage
 
 Call `world404_routes` with `{}` to read the jetty entrance sequence, terrain, interaction sites, transport and shortcut destinations. Use the following route with `world404_playtest` or `world404_capture` to reach the Forgotten Coast and disembark on the far bank.
@@ -63,7 +67,7 @@ Call `world404_routes` with `{}` to read the jetty entrance sequence, terrain, i
 
 Use `world404_landscape_capture` with `{"id":"coast","x":720,"restored":true,"hour":22}` for a camera study. Set `phone` to true to check the narrow view. A study positions the camera and sets the local repair state directly. Use an input replay to prove a route is playable. These tools work in read-only mode.
 
-The voyage is authored in `src/frontier/`. The editor and `world404_write` change the mainland design document only.
+The route guide includes mailboxes. A voyage replay reports the current destination in `mailTo` when carrying post. The voyage is authored in `src/frontier/`. The editor and `world404_write` change the mainland design document only.
 
 ## Save an approved draft
 

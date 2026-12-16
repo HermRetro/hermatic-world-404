@@ -1,87 +1,97 @@
 import { cream, ink, peach, red, rose } from '../../../brush.js'
-import { brass, cable, dark, flue, foundation, glow, panes, rim, spark, timber } from './details.js'
+import {
+  brass,
+  cable,
+  dark,
+  flue,
+  foundation,
+  glow,
+  panes,
+  rim,
+  spark,
+  timber,
+  shape,
+} from './details.js'
+import { cask, lifering, sea, shimmer } from './quay.js'
 
 const S = Math.sin
 const R = Math.round
 
-export function sea({ d, rnd }, f, level) {
-  const colors = f.night
-    ? ['#464e75', '#353f61', '#2b3453', '#212a47', '#1b2340']
-    : ['#b86e72', '#7e566c', '#595072', '#3b4163', '#2b3453']
-  for (const [i, c] of colors.entries()) {
-    const y = level + [0, 4, 11, 21, 37][i]
-    d(c, 0, y, f.W, f.H - y)
-    for (let j = 0; j < f.W / 5; j++)
-      d(colors[Math.max(0, i - 1)], rnd() * f.W, y + rnd() * (3 + i * 3), 2 + rnd() * 11)
+// Sandstone shelves, visible on the west face where the sea has cut away the cliff.
+function stack(b, f, x, y, h, w) {
+  const { d, rnd } = b
+  const [shade, wall, sun] = f.night
+    ? ['#222944', '#393957', '#504d70']
+    : ['#39344f', '#634961', '#965a69']
+  for (let j = 0; j < h; j++) {
+    const a = j / h
+    const half = R(w * (0.56 + 0.36 * a + 0.09 * S(j * 0.21) + rnd() * 0.04))
+    const left = x - half - R((1 - a) * w * 0.2)
+    d(shade, left, y - h + j, half * 2)
+    d(wall, left, y - h + j, R(half * (0.75 + S(j * 0.09) * 0.15)))
+    d(sun, left, y - h + j, j % 13 < 2 ? half * 0.72 : 1 + rnd() * 2)
+    if (j % 17 === 0) d(shade, left + 3, y - h + j, half * 1.2)
   }
-  for (let j = 0; j < f.W * 0.6; j++) {
-    const depth = rnd() ** 2
-    d(
-      j % 4 ? '#18274545' : '#e79fa63d',
-      rnd() * f.W,
-      level + depth * (f.H - level),
-      2 + depth * 17 + rnd() * 9,
-    )
-  }
-  // Broken metallic reflections recede into a fine line at the horizon.
-  for (const axis of [242, 705, 1138]) {
-    for (let i = 0; i < 125; i++) {
-      const z = rnd()
-      const x = axis + (rnd() - 0.5) * (30 + z * 107) + S(z * 16) * 5
-      d(f.night ? '#b3cdea63' : '#ffd39374', x, level + z * (60 + (axis % 32)), 2 + z * 10)
-    }
-  }
-}
-
-function headland({ d, rnd, pine }, x, y, span, rise, shade, edge) {
-  for (let i = -span; i <= span; i++) {
-    const h = R(rise * (1 - Math.abs(i / span) ** 1.7) * (0.76 + 0.16 * S(i * 0.072) + rnd() * 0.08))
-    d(shade, x + i, y - h, 1, h + 1)
-    if (i % 4 === 0 && h > 7) pine(x + i, y - h + 2, 4 + rnd() * 20, shade)
-    if (rnd() < 0.3) d(edge, x + i, y - h, 1, 1 + rnd() * 4)
-  }
+  for (let i = -w * 0.68; i < w * 0.28; i += 3) b.pine(x + i, y - h + 2, 7 + rnd() * 16, shade)
+  for (let j = 0; j < 24; j++)
+    d(shade + '93', x - w + rnd() * w * 1.7, y + rnd() * 7, 2 + rnd() * w * 0.6)
 }
 
 export function inlet(b, f) {
-  const { d } = b
-  const far = f.night ? '#3a4165' : '#985d71'
-  for (const [x, w, h] of [
-    [28, 168, 62],
-    [316, 131, 28],
-    [494, 58, 17],
-    [787, 156, 47],
-    [920, 88, 24],
-    [1262, 224, 53],
-  ])
-    headland(b, x, 177, w, h, far, f.night ? '#555781' : '#bf7479')
+  const { d, rnd } = b
+  const far = f.night ? '#343b62' : '#8c566f'
+  const mid = f.night ? '#242d50' : '#53415f'
+  for (const [x, h, w, near] of [
+    [15, 56, 214, 0],
+    [312, 22, 99, 0],
+    [526, 29, 131, 0],
+    [714, 15, 95, 0],
+    [1210, 60, 288, 0],
+    [78, 31, 118, 1],
+    [1228, 30, 207, 1],
+  ]) {
+    const c = near ? mid : far,
+      y = 177
+    for (let j = -w; j <= w; j += 3) {
+      const height = R(h * Math.sqrt(1 - (j / w) ** 2) * (0.67 + 0.12 * S(j / 23) + 0.08 * S(j / 9)))
+      d(c, x + j, y - height, 3, height)
+      if (height > 6) {
+        const h = R(4 + rnd() * 13)
+        d(c, x + j, y - height - h, 1, h)
+        d(c, x + j - 1, y - height - h * 0.68, 3, h)
+        d(c, x + j - 2, y - height - h * 0.38, 5, h)
+      }
+    }
+  }
   sea(b, f, 177)
-  for (const [x, w, h] of [
-    [24, 119, 38],
-    [175, 94, 28],
-    [599, 69, 11],
-    [714, 104, 23],
-    [1004, 83, 25],
-    [1240, 123, 31],
-    [1431, 199, 61],
+  for (const [x, h, w] of [
+    [234, 30, 11],
+    [259, 48, 17],
+    [310, 21, 12],
+    [475, 23, 16],
+    [517, 35, 33],
+    [558, 24, 14],
+    [955, 13, 11],
+    [986, 42, 17],
+    [1404, 62, 35],
+  ])
+    stack(b, f, x, 186, h, w)
+  // Roofless watch keep. The last occupied room looks out over the channel.
+  const stone = f.night ? '#212541' : '#403550'
+  d(stone, 494, 129, 46, 30)
+  for (const [x, y, w] of [
+    [493, 119, 12],
+    [505, 123, 17],
+    [521, 102, 15],
+    [534, 126, 7],
   ]) {
-    const rock = f.night ? '#222c51' : '#484364'
-    headland(b, x, 187, w, h, rock, f.night ? '#424a71' : '#675373')
-    for (let i = 0; i < 33; i++)
-      d(rock + '82', x + (b.rnd() * 2 - 1) * w, 188 + b.rnd() * 6, b.rnd() * 16)
+    d(stone, x, y, w, 152 - y)
+    d('#cc82904d', x, y, 3, 147 - y)
+    for (let j = 0; j < w - 1; j += 4) d(stone, x + j, y - 3, 2, 4)
+    d(f.night ? peach : '#b57983', x + 4, y + 6, 2, 4)
   }
-  // A tiny ruined fort occupies the largest island.
-  for (const [x, h] of [
-    [678, 23],
-    [690, 15],
-    [702, 30],
-    [716, 18],
-    [725, 23],
-  ]) {
-    const top = 169 - h
-    d('#373755', x, top, 11, h + 15)
-    for (let j = 0; j < 3; j++) d('#373755', x + j * 4, top - 3, 3, 4)
-    d(f.night ? '#ffc076' : '#ab7481', x + 4, top + 3, 2, 4)
-  }
+  d(stone, 523, 89, 1, 14)
+  shape(b, red, 523, 89, [0, 0, 17, 3, 0, 5])
 }
 
 function derrick(b, x, y) {
@@ -108,43 +118,119 @@ function derrick(b, x, y) {
   for (let i = 0; i < 5; i++) d(i % 2 ? red : timber, x - 49, y - 56 + i * 3, 16, 3)
 }
 
-function dryDock(b, x, y, night) {
+function loft(b, f) {
   const { d, line, post } = b
-  for (const i of [-62, -26, 19, 62]) post(x + i, y + 18, 72)
-  for (let i = 0; i < 11; i++) {
-    const top = y - 49 + i * 4
-    const half = 67 - R(i * 1.6)
-    d(ink, x - half, top, 2 * half + 1, 5)
-    d(i % 3 ? '#644056' : '#724258', x - half + 1, top, 2 * half - 1, 3)
-    d(red, x - half + 2, top, half + 19)
+  // Open lower bay with a hull on stocks, sail cloth curing in the loft.
+  foundation(b, f.ground, 134, 77, 227)
+  d(ink, 51, 128, 166, 104)
+  d('#482b44', 53, 130, 162, 49)
+  for (let i = 54; i < 214; i += 5) {
+    d(i < 147 ? '#914555' : '#68364b', i, 130, 4, 46)
+    d(i < 147 ? rose : '#974854', i, 130, 1, 46)
   }
-  for (const i of [-56, 52]) line(timber, x + i, y - 2, x + i + (i < 0 ? 19 : -19), y - 47, 3)
-  panes(b, x - 41, y - 38, 13, 16, night)
-  panes(b, x - 16, y - 38, 13, 16, night)
-  d(ink, x + 12, y - 36, 30, 39)
-  for (let j = 0; j < 5; j++) d('#674054', x + 15 + j * 5, y - 33, 4, 33)
-  line(red, x + 14, y - 5, x + 38, y - 31, 2)
-  for (let j = 0; j < 23; j++) {
-    const half = 32 + 2 * j
-    d(ink, x - half - 1, y - 74 + j, 2 * half + 3, 4)
-    d(j % 4 ? '#3d3b58' : '#252842', x - half, y - 74 + j, 2 * half + 1)
-    d(rose, x - half, y - 74 + j, 3)
-    d(peach, x + half - 2, y - 74 + j, 3)
+  d(dark, 53, 179, 161, 50)
+  for (let i = 58; i < 216; i += 13) d('#372639', i, 178, 5, 50)
+  for (const x of [55, 145, 213]) {
+    post(x, 231, 102)
+    for (const sign of [-1, 1])
+      if (x + sign * 16 > 50 && x + sign * 16 < 216) line(timber, x, 198, x + sign * 16, 179, 4)
   }
-  d(ink, x - 77, y - 50, 155, 4)
-  d(brass, x - 77, y - 50, 155)
-  for (let j = 0; j < 4; j++) d('#5b324a', x + 5, y - 60 + j * 3, 47, 2)
-  // Hand-painted anchor crest on the boathouse.
-  d(ink, x - 13, y - 65, 27, 25)
-  d('#344e65', x - 12, y - 64, 25, 23)
-  b.disk(peach, x, y - 60, 3)
-  b.disk(timber, x, y - 60, 1)
-  d(peach, x - 1, y - 57, 3, 13)
-  d(peach, x - 5, y - 55, 11)
-  for (const s of [-1, 1]) {
-    line(peach, x, y - 44, x + s * 8, y - 49, 2)
-    d(peach, x + s * 8, y - 51, 2, 4)
+  for (const x of [68, 91, 163, 188]) panes(b, x, 145, 13, 20, f.night || x === 163)
+  for (let i = 0; i < 36; i++) {
+    const left = 73 - R(i * 0.84),
+      top = 95 + i
+    d(ink, left - 2, top, 152 + R(i * 0.77), 4)
+    d(i % 5 ? '#3e3b58' : dark, left, top, 149 + R(i * 0.77))
+    d(i % 5 ? '#655068' : dark, left, top, 53)
+    d(rose, left, top, 3)
+    for (let j = 0; j < 4; j++) d('#937080', left + 13 + j * 32, top, 2)
   }
+  shape(b, ink, 121, 130, [-39, 3, 0, -41, 39, 3])
+  shape(b, '#854153', 121, 130, [-32, 3, 0, -36, 32, 3])
+  for (const sign of [-1, 1]) {
+    line(peach, 121, 89, 121 + sign * 39, 132)
+    line(timber, 121, 103, 121 + sign * 25, 131, 2)
+  }
+  rim(b, 133, 132, 89)
+  rim(b, 133, 174, 87, '#a56058')
+  d(ink, 109, 106, 25, 66)
+  for (let j = 0; j < 4; j++) {
+    d(j % 2 ? '#bf805f' : '#d79466', 111 + j * 5, 115, 5, 54 - j * 3)
+    d('#784454', 111 + j * 5, 124, 5)
+  }
+  d(ink, 103, 111, 37, 4)
+  d(brass, 104, 111, 36)
+  // An anchor sewn into the long canvas advertises the sail loft.
+  b.disk(timber, 121, 123, 4)
+  b.disk(peach, 121, 123, 2)
+  d(timber, 120, 126, 3, 20)
+  d(timber, 115, 131, 13, 2)
+  for (const side of [-1, 1]) {
+    line(timber, 121, 147, 121 + side * 7, 142, 2)
+    d(timber, 121 + side * 7, 139, 2, 5)
+  }
+  // Rail, two brace feet, clinker planking and exposed ribs.
+  for (const x of [67, 126]) {
+    d(timber, x - 5, 221, 12, 10)
+    line(rose, x, 227, x + (x < 100 ? 9 : -9), 218, 3)
+  }
+  for (let i = 0; i < 10; i++) {
+    const x = 62 + i * 8
+    line(red, x, 206, x - 3, 193 + R(S(i / 3) * 4), 3)
+    d(peach, x - 3, 193 + R(S(i / 3) * 4), 2)
+  }
+  shape(b, '#8e4652', 97, 206, [-43, -8, 45, -5, 34, 9, 19, 15, -24, 14, -35, 6])
+  for (let i = 0; i < 4; i++) {
+    const y = 199 + i * 5
+    line(i ? timber : peach, 55 + i * 5, y, 85, y + 4, 2)
+    line(i ? timber : peach, 85, y + 4, 141 - i * 5, y + 2, 2)
+  }
+  for (let i = 0; i < 5; i++) d(i % 2 ? '#904759' : '#713a4e', 153, 188 + i * 8, 48, 7)
+  line(rose, 153, 225, 198, 188, 3)
+  lifering(b, 181, 200)
+  cask(b, 48, 231)
+  cask(b, 223, 235)
+}
+
+function wreck(b) {
+  const { line, d, rnd } = b
+  const ribs = '#272740'
+  // The broken masts and ragged sail lean together. The forward rail
+  // disappears below the waterline, leaving the net buoys in clear water.
+  shape(b, ribs, 681, 211, [-92, -30, -59, -22, -56, -13, 28, -4, 86, -15, 71, 0, -74, 1])
+  shape(b, '#653952', 681, 211, [-87, -26, -61, -19, -57, -11, -4, -4, -69, -7])
+  for (let i = 0; i < 8; i++) {
+    const x = 608 + i * 17
+    d('#976064', x, 193 + R(S(i / 3) * 9), 4, 5)
+    line(ribs, x, 209, x - 5, 184 + R(S(i / 3) * 15), 3)
+  }
+  for (const [x, y, u] of [
+    [662, 98, 692],
+    [609, 151, 634],
+  ]) {
+    line(ribs, x, y, u, 210, 4)
+    line('#9e6070', x, y, u, 206)
+    line(ribs, x - 24, y + 31, x + 41, y + 12, 3)
+    line(rose, x - 24, y + 31, x + 41, y + 12)
+    line(ribs, x, y + 3, x - 45, 189)
+  }
+  cable(b, 663, 103, 757, 197, 26)
+  cable(b, 611, 153, 664, 107, 17)
+  shape(
+    b,
+    '#874757',
+    663,
+    99,
+    [6, 25, 39, 14, 34, 34, 38, 52, 32, 41, 31, 58, 26, 54, 24, 61, 21, 40, 18, 51, 12, 45],
+  )
+  shape(b, '#ca7966', 663, 99, [7, 26, 37, 16, 33, 24, 11, 33])
+  shape(b, '#b3585c', 663, 99, [0, 0, 21, -3, 34, 1, 17, 2, 12, 6, 2, 6])
+  line(ribs, 745, 204, 789, 176, 3)
+  line(rose, 745, 204, 789, 176)
+  for (let j = 0; j < 95; j++) {
+    d(j % 4 ? '#221e3d88' : '#c57f8559', 590 + rnd() * 177, 211 + rnd() * 16, 3 + rnd() * 19)
+  }
+  for (let j = 0; j < 30; j++) d('#c8948d', 586 + rnd() * 175, 211 + rnd() * 2, 4 + rnd() * 13)
 }
 
 function keeperHouse(b, x, y, lit) {
@@ -253,11 +339,20 @@ export function shipyard(b, f) {
   const g = f.ground
   for (const x of [17, 54, 70, 179, 211, 1249, 1276, 1386, 1422])
     pine(x, g(x), 48 + rnd() * 60, '#1b253e', '#5a586b')
-  foundation(b, g, 133, 53, g(133) - 8)
-  dryDock(b, 133, g(133), f.night)
-  derrick(b, 295, g(295))
-  cable(b, 198, g(133) - 51, 295, g(295) - 79, 27, true)
-  for (const x of [360, 380, 1040, 1059]) {
+
+  loft(b, f)
+  foundation(b, g, 281, 22, g(281) - 8)
+  derrick(b, 281, g(281))
+  cable(b, 219, 134, 281, 154, 17, true)
+  // Rope sling wrapped around new spars on the crane hook.
+  for (const side of [-1, 1]) b.line(timber, 352, 204, 352 + side * 14, 213)
+  for (let i = 0; i < 3; i++) {
+    d(ink, 328, 212 + i * 3, 50, 4)
+    d(i % 2 ? red : brass, 329, 212 + i * 3, 48, 2)
+  }
+  for (const x of [338, 366]) d(timber, x, 212, 2, 9)
+  cask(b, 248, 238)
+  for (const x of [323, 382, 1040, 1059]) {
     b.post(x, g(x) + 29, 55)
     for (let j = 0; j < 4; j++) d(j % 2 ? brass : timber, x - 4, g(x) - 20 + j * 2, 9, 2)
   }
@@ -284,34 +379,41 @@ export function shipyard(b, f) {
   }
   foundation(b, g, 1297, 53, g(1297) - 2)
   keeperHouse(b, 1297, g(1297), f.restored)
-  // Slanted ribs and the last bit of rigging of a submerged wreck.
-  for (let i = 0; i < 9; i++) {
-    const x = 645 + i * 11
-    b.line(dark, x, 215, x - 6, 211 - i * 0.75 + S(i) * 4, 3)
-    d(rose, x - 6, 211 - i * 0.75 + S(i) * 4, 2)
-    d('#ba8c904d', x - 4, 219 + rnd() * 4, 8)
+
+  wreck(b)
+  // A projecting gallery brings the keeper down the slope to the cottage.
+  for (let i = 0; i < 10; i++) {
+    const x = 1152 + i * 10,
+      y = 210 + i * 2
+    d(ink, x, y, 11, 35)
+    d('#494058', x, y, 9, 15)
+    d(rose, x, y, 10, 2)
+    if (i % 2 === 0) b.post(x, y, 17)
   }
-  d(dark, 642, 214, 95, 3)
-  b.line(dark, 691, 215, 670, 158, 3)
-  b.line(rose, 691, 215, 670, 158)
-  b.line(dark, 652, 188, 704, 170, 2)
-  cable(b, 671, 161, 728, 209, 19)
-  for (let j = 0; j < 17; j++) d('#7e708d', 637 + rnd() * 108, 216 + rnd() * 2, 9 + rnd() * 8)
+  b.line(ink, 1150, 194, 1247, 213, 3)
+  b.line(brass, 1150, 194, 1247, 213)
   cable(b, 1120, g(1120) - 129, 1247, g(1297) - 44, 35, true)
   foundation(b, g, 1120, 35, g(1120) - 2)
-  lighthouse(b, 1120, g(1120), f.restored, f.season)
-}
-
-export function shimmer(b, f, first, last, level) {
-  const { t, ox, W, night } = f
-  const color = night ? '#dce4ff91' : '#ffd799a3'
-  for (let i = 0; i < Math.min(92, (last - first) / 4); i++) {
-    const x = first + ((i * 179) % (last - first)) - ox + S(i * 16 + t) * 3
-    if (x < 0 || x > W || S(i * 37 + t * 1.7) < 0.1) continue
-    const y = level + ((i * 29) % 47) + S(t * 2 + i)
-    if (f.id === 'shore' && y > f.ground(x + ox) - 6) continue
-    b.d(color, x, y, 2 + R(S(t * 1.8 + i) * 2) + (i % 6))
-    if (i % 11 === 0) spark(b, x, y, cream)
+  const y = g(1120)
+  lighthouse(b, 1120, y, f.restored, f.season)
+  // Battered base, rain hood, exterior ladder and copper lens housing.
+  for (let i = 0; i < 3; i++) rim(b, 1120, y - 9 + i * 4, 30 + i * 3, '#856070')
+  for (let i = 0; i < 2; i++) {
+    const u = 1137 + i * 6
+    b.line(ink, u, 97, u + 9, 211, 2)
+    b.line('#a4686a', u, 97, u + 9, 211)
+  }
+  for (let j = 0; j < 22; j++) d(timber, 1137 + j * 0.4, 100 + j * 5, 7)
+  for (const side of [-1, 1]) {
+    b.line(dark, 1120 + side * 26, 92, 1120 + side * 18, 111, 3)
+    d(ink, 1120 + side * 22, 67, 2, 13)
+    d(brass, 1120 + side * 22, 69, 2, 6)
+  }
+  shape(b, f.restored ? peach : red, 1120, 32, [0, 1, 13, -2, 30, 4, 19, 3, 9, 7, 0, 6])
+  lifering(b, 1159, 209)
+  if (f.restored) {
+    glow(b, 1120, 74, 50)
+    for (let i = 0; i < 50; i++) d('#ffd68c59', 991 + rnd() * 39, 195 + rnd() * 91, 3 + rnd() * 6)
   }
 }
 

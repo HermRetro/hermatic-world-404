@@ -1,3 +1,4 @@
+import { sceneGate } from './stream/gate.js'
 import { soundtrack } from './frontier/audio.js'
 import { fixedClock } from '@hermretro/hermatic-engine/core/clock'
 import { setTime } from './nature/simulation.js'
@@ -28,6 +29,23 @@ const scene = $('#scene'),
 const input = controls(reset, pause, map)
 const storage = preview?.storage
 const clock = fixedClock(1 / step, 250)
+let deferredResize = false
+const gate = sceneGate(scene, clock, () => {
+  if (!scene.dataset.stream) {
+    if (deferredResize) {
+      deferredResize = false
+      resize(game)
+    }
+    if (game.sailing && !panel) {
+      const event = advance(game, {})
+      recordEvent(game, event, storage)
+      sound.update(game, 0, event)
+    }
+    if (ready()) paint(game, 0, null)
+  }
+  update()
+})
+const ready = () => gate.check(game, $('#game').width)
 let game = preview?.game ?? loadProgress(storage),
   panel = ''
 function show(mode) {
@@ -76,6 +94,7 @@ function map() {
 function reset() {
   if (panel || !game.started) return
   input.clear()
+  gate.clear()
   respawn(game)
   clock.reset()
   refresh()
@@ -97,11 +116,30 @@ function update() {
       : game.trail === hollow
         ? (chamber(h)?.name ?? hollow)
         : game.trail || region
-  const label = game.started && !panel && !atBridge ? text : ''
+  const waiting = scene.dataset.stream
+  const label = panel
+    ? ''
+    : waiting === 'reload'
+      ? 'Reload from last save?'
+      : waiting === 'failed'
+        ? 'Download failed · Retry'
+        : waiting
+          ? 'Loading…'
+          : game.started && !atBridge
+            ? text
+            : ''
   if ($('#area').textContent !== label) $('#area').textContent = label
   const count = game.coins.size + '/' + totalCoins
   if ($('#counter').textContent !== count) $('#counter').textContent = count
-  const use = panel ? null : action(game)
+  const use = panel
+    ? null
+    : waiting === 'reload'
+      ? 'Reload'
+      : waiting === 'failed'
+        ? 'Retry'
+        : waiting
+          ? null
+          : action(game)
   const button = $('[data-key="use"]')
   scene.classList.toggle('expedition', !!game.away || use === 'Voyage')
   button.hidden = !use
@@ -117,12 +155,27 @@ function update() {
   }
 }
 function refresh(resetView = false) {
+  if (scene.dataset.stream) {
+    deferredResize = true
+    return
+  }
+  deferredResize = false
   resize(game, resetView)
-  paint(game, 0, null)
+  if (ready()) paint(game, 0, null)
   update()
 }
 function loop(ms) {
   if (!document.hidden && (!panel || panel === 'won')) {
+    if (scene.dataset.stream) {
+      if (scene.dataset.stream !== 'loading' && input.read().use) {
+        if (scene.dataset.stream === 'reload') return window.location.reload()
+        gate.clear(true)
+        if (ready()) paint(game, 0, null)
+        update()
+      }
+      requestAnimationFrame(loop)
+      return
+    }
     game.world.reduced = motion.matches
     let event
     const steps = clock.advance(ms)
@@ -130,8 +183,9 @@ function loop(ms) {
       const result = advance(game, input.read())
       recordEvent(game, result, storage)
       event = result ?? event
+      if (game.sailing) break
     }
-    if (!motion.matches || game.started || event) paint(game, clock.elapsed, event)
+    if (ready() && (!motion.matches || game.started || event)) paint(game, clock.elapsed, event)
     sound.update(game, clock.elapsed, event)
     if (event === 'win') show('won')
     update()
@@ -175,6 +229,7 @@ $('#again').onclick = () => {
   restart(newGame())
 }
 function restart(next) {
+  gate.clear()
   game = next
   close()
   refresh(true)

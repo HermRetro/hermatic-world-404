@@ -1,4 +1,5 @@
-import { journey, journal } from './frontier/journey.js'
+import { restoreErrands } from './districts/play.js'
+import { readJournal, writeJournal } from './stream/crossing.js'
 import { createMachines } from './hollow/play.js'
 import { hollowKeys } from './regions/lantern-hollow.js'
 import { combination, discoveryKeys } from './interiors/places.js'
@@ -15,24 +16,37 @@ const locationKeys = (ids) => Array.from(ids, (id) => ledges[id].key)
 const milestones = new Set(['repair', 'gather', 'talk', 'friend', 'join', 'chime'])
 export function recordEvent(g, event, storage) {
   if (!event) return
-  if (event === 'camp' && !g.away) g.saveAge = saveProgress(g, storage) ? 0 : Infinity
+  if (g.errandChanged) {
+    g.errandChanged = false
+    if (!saveProgress(g, storage, true)) {
+      g.notice = 'Progress in memory only'
+      g.duration = 3.6
+    }
+  } else if (event === 'camp' && !g.away) g.saveAge = saveProgress(g, storage) ? 0 : Infinity
   else if (g.away && (event === 'camp' || milestones.has(event))) {
     g.journey.saved = saveProgress(g, storage)
   }
 }
 
-export function saveProgress(g, storage) {
+export function saveProgress(g, storage, errandsOnly = false) {
   try {
     storage ??= window.localStorage
+    if (errandsOnly) {
+      // Preserve the mainland camp contract even when an errand auto-saves.
+      const saved = loadProgress(storage)
+      saved.errands = g.errands
+      g = saved
+    }
     storage.setItem(
       key,
       JSON.stringify({
+        errands: [...g.errands],
         coins: locationKeys(g.coins),
         carts: Array.from(g.carts, (id) => cartridges[id].id),
         fires: locationKeys(g.fires),
         seen: locationKeys(g.seen),
         discoveries: [...g.discoveries],
-        journey: journal(g.journey),
+        journey: writeJournal(g),
         dials: g.dials,
         bells: g.bells,
         restored: g.restored,
@@ -67,6 +81,7 @@ export function loadProgress(storage) {
       .filter((p) => p.camp)
       .map((p) => p.id)
     const seen = locations(data.seen).map((p) => p.id)
+    g.errands = restoreErrands(data.errands)
     g.coins = new Set(coins)
     g.carts = new Set(carts)
     g.fires = new Set([...g.fires, ...fires])
@@ -87,7 +102,7 @@ export function loadProgress(storage) {
     g.bells = data.bells & 3
     g.restored = data.restored === true && g.carts.size >= 3
     g.secret = g.restored && data.secret === true
-    if (data.journey) g.journey = journey(data.journey)
+    if (data.journey) readJournal(g, data.journey)
   } catch {
     // Ignore unreadable or malformed saves.
   }

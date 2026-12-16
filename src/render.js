@@ -1,4 +1,6 @@
-import { paintFrontier, landing } from './frontier/paint.js'
+import { landing } from './frontier/landing.js'
+import { pack } from './stream/library.js'
+import { province } from './stream/regions.js'
 import { skyFor } from './nature/sky.js'
 import { setTime, forecastAt } from './nature/simulation.js'
 import { lighting } from './lighting/index.js'
@@ -6,7 +8,7 @@ import { pool } from './regions/lantern-hollow.js'
 import { decorations } from './scenery.js'
 import { underLake } from './hollow/life.js'
 import { doorway, cutaway } from '@hermretro/hermatic-engine/physics/doorway'
-import { followRoom, paintInterior, trailDoors } from './interiors/render.js'
+import { trailDoors } from './interiors/trail.js'
 import { $, motion } from './shared.js'
 import { currentFrame, idleUpdate } from './character/girl.js'
 import { sunset, shiftSky } from './scene/sunset.js'
@@ -30,7 +32,7 @@ let layout, title, background, frame, spark
 let activeGame,
   submerged = false
 const optics = lighting(ctx, avatar, () => {
-  if (activeGame) paint(activeGame, 0, null)
+  if (activeGame && !scene.dataset?.stream) paint(activeGame, 0, null)
 })
 let time = 0,
   still = 0
@@ -85,7 +87,8 @@ export function paint(g, dt, event) {
       view.warp = g.warp
     }
     prepareHero(h, dt, moving, event, t)
-    const pos = paintFrontier(ctx, g, layout, t, reduced)
+    const area = province(g.away.zone.id)
+    const pos = pack('voyage').paintFrontier(ctx, g, layout, t, reduced, pack(area)[area])
     positionHero(h, pos.x, pos.y)
     return
   }
@@ -97,7 +100,7 @@ export function paint(g, dt, event) {
     clip = null
   if (g.room) {
     scene.classList.remove('at-bridge')
-    followRoom(view, g, dt, layout, reduced)
+    pack('rooms').followRoom(view, g, dt, layout, reduced)
     if (edge) {
       const outside = { ...g, room: null, hero: { ...h, x: h.x + edge.dx, y: h.y + edge.dy } }
       paintOutside(
@@ -127,7 +130,7 @@ export function paint(g, dt, event) {
 }
 function paintInside(view, g, t, reduced, visible, clip) {
   optics.begin()
-  const pos = paintInterior(ctx, view, g, layout, t)
+  const pos = pack('rooms').paintInterior(ctx, view, g, layout, t)
   optics.finish(
     g,
     layout,
@@ -171,7 +174,7 @@ function paintOutside(g, view, t, event, reduced, visible = true) {
   const offset = Math.round((opening(W) - view.x) * 1.55 + (spawnX - h.x) * 1.44)
   const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W
   scene.classList.toggle('at-bridge', atBridge && Math.abs(offset) < W * 0.52)
-  if (atBridge) ctx.drawImage(title, offset, 0)
+  if (atBridge && title) ctx.drawImage(title, offset, 0)
   $('#message').style.left = 50 + (offset * 100) / W + '%'
   // The lake stays under the bridge as the camera descends below the horizon.
   if ((oy > 0 || layout.map) && oy < 304 && ox < 345 && ox + W > 157) {

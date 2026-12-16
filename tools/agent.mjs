@@ -1,3 +1,4 @@
+import { sites } from '../src/districts/play.js'
 import { guide } from './agent/frontier.mjs'
 import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync, statSync } from 'node:fs'
@@ -53,6 +54,15 @@ function query(doc, { x, radius = 220 }) {
   const map = validate(doc)
   const inside = (p) => Math.abs(p.x - x) <= radius
   return {
+    errands: sites.filter(inside).map(({ id, trail, x, label, requires, kind }) => ({
+      id,
+      trail: trail ?? '',
+      x,
+      y: map.floorAt(x, trail),
+      label,
+      requires,
+      kind,
+    })),
     points: map.ledges.filter(inside).map((p) => ({
       key: p.key,
       region: regions[p.region].id,
@@ -150,7 +160,7 @@ export function register(tool, { z, readOnly }) {
   })
   tool(
     'world404_query',
-    'Inspect points and props near a horizontal pixel coordinate on disk or in a draft.',
+    'Inspect errands, points and props near a horizontal pixel coordinate on disk or in a draft.',
     { document: draft, x: z.number(), radius: z.number().min(0).max(2200).optional() },
     (args) => query(args.document ?? store.read().document, args),
   )

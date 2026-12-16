@@ -4,11 +4,12 @@ export default {
   start: -6,
   accent: '#85e0ae',
   terrain: 'forest',
+  // A high clearing west of the falls, then two sheltered treehouse terraces.
   profile: [
-    [132, 165, 140, 107],
-    [125, 157, 190, 162],
-    [133, 121, 150, 183],
-    [214, 185, 149, 177],
+    [132, 130, 140, 92],
+    [126, 157, 170, 170],
+    [133, 121, 150, 190],
+    [190, 167, 167, 200],
     [209, 221, 184, 196],
   ],
   camps: [-24, -16, -8],
@@ -17,7 +18,7 @@ export default {
     {
       id: 'pine-crown',
       name: 'Pine Crown',
-      offsets: [-37, -62, -93, -78, -42, -24],
+      offsets: [-12, -65, -93, -93, -43, -50],
       from: -22,
       to: -15,
       rise: -330,
@@ -27,7 +28,7 @@ export default {
     {
       id: 'root-hollow',
       name: 'Root Hollow',
-      offsets: [23, 47, 79, 49, 17],
+      offsets: [14, 59, 64, 37, 42],
       from: -14,
       to: -8,
       rise: 288,
@@ -36,6 +37,6 @@ export default {
   ],
   passages: [{ from: -19, trail: 'mirror-grotto', to: 37 }],
   bells: [],
-  stags: [-2298, -1340, -626],
+  stags: [-2129, -1340, -1032],
   kingfishers: [],
 }

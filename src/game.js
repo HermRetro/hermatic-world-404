@@ -1,4 +1,6 @@
-import { departure, prompt, exploreFrontier } from './frontier/journey.js'
+import { interact } from './districts/play.js'
+import { rules } from './stream/rules.js'
+import { sail } from './stream/crossing.js'
 import { worldState, advanceWorld } from './nature/simulation.js'
 import { deviceFor, operate, explore, createMachines } from './hollow/play.js'
 import { hollow, chamber } from './regions/lantern-hollow.js'
@@ -63,7 +65,11 @@ export function newGame() {
     room: null,
     away: null,
     journey: null,
+    logbook: undefined,
+    sailing: false,
     machines: createMachines(),
+    errands: new Set(),
+    errandChanged: false,
     discoveries: new Set(),
     dials: combination.map((v, i) => (v + 1 + (i % 2)) % 3),
     quiet: 0,
@@ -88,6 +94,7 @@ function announce(g, label) {
   g.duration = 1.7
 }
 function arrive(g, p) {
+  g.sailing = false
   g.away = null
   g.room = null
   g.quiet = 0
@@ -110,7 +117,7 @@ export function nearbyLadder(h) {
 }
 const useButton = { use: true }
 export function action(g) {
-  if (g.away) return prompt(g)
+  if (g.away) return rules().prompt(g)
   if (g.room) return fixture(g)?.label ?? null
   return outdoorAction(g, useButton)?.label ?? null
 }
@@ -125,13 +132,15 @@ function outdoorAction(g, input) {
   if (shaft && !input.use && (g.hero.ground === shaft.top ? input.drop : input.upTap || input.up))
     return { label: null, run: () => climb(g.hero, shaft) }
   if (!pressed || (g.trail === hollow && !input.use && !input.upTap)) return
-  const boat = input.use && departure(g)
+  const boat = input.use && sail(g)
   if (boat) return boat
   const gate = entrance(g)
   if (gate) return { label: 'Enter', run: () => enter(g, gate) }
   if (g.trail === hollow) return
   if (shaft && input.use) return { label: null, run: () => climb(g.hero, shaft) }
 
+  const work = input.use && interact(g)
+  if (work) return work
   const p = g.hero.ground
   if (!p || Math.abs(g.hero.x - p.x) > 32) return
   if (p === summit && g.carts.size < 3) return check(g, 'Cartridges ' + g.carts.size + '/3')
@@ -267,6 +276,7 @@ function discover(g) {
 }
 export function advance(g, input) {
   if (g.phase === 'won') return
+  if (g.sailing) return sail(g).run()
   // Resolve before the world clock can change a conditional entrance.
   const requested = input.use || input.drop || input.upTap || input.up
   const target = !g.room && !g.away && requested ? outdoorAction(g, input) : null
@@ -278,7 +288,7 @@ export function advance(g, input) {
   advanceWorld(g)
   g.duration = Math.max(0, g.duration - step)
   g.saveAge += step
-  if (g.away) return exploreFrontier(g, input)
+  if (g.away) return rules().exploreFrontier(g, input)
   if (g.room) {
     if (g.room.scope !== null) return panScope(g, input, step)
     if (input.use || input.upTap || input.drop) {

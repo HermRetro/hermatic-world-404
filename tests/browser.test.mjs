@@ -52,7 +52,23 @@ async function openSite(t, width, height, dpr = 1, controlTime = false, touch = 
         frame = callback
         return 1
       }
-      window.advance = (ms = 50) => frame((now += ms))
+      // Disk responses are asynchronous even when the test clock is stepped
+      // synchronously. Simulate the first frame after a blocked transition.
+      window.advance = async (ms = 50) => {
+        frame((now += ms))
+        const scene = document.querySelector('#scene')
+        if (!scene.dataset.stream) return
+        await new Promise((resolve, reject) => {
+          const observer = new MutationObserver(() => {
+            if (scene.dataset.stream === 'loading') return
+            observer.disconnect()
+            if (scene.dataset.stream) reject(Error('Scene import failed'))
+            else resolve()
+          })
+          observer.observe(scene, { attributes: true, attributeFilter: ['data-stream'] })
+        })
+        frame(now)
+      }
     })
   await page.goto('https://site.test/')
   await page.evaluate(() => document.fonts.ready)
@@ -68,8 +84,8 @@ test('World 4-04 keeps progress through map, focus and viewport changes until Ne
   assert.equal(await page.getByRole('button', { name: 'Space to jump' }).count(), 1)
   const scene = page.locator('#scene')
   const steps = (n) =>
-    page.evaluate((n) => {
-      for (let i = 0; i < n; i++) window.advance()
+    page.evaluate(async (n) => {
+      for (let i = 0; i < n; i++) await window.advance()
     }, n)
   await steps(1)
   await page.keyboard.down('d')
@@ -118,14 +134,14 @@ test('World 4-04 returns to Sunset Lake with only campfire discoveries on reload
   async function walk() {
     await page.evaluate(() => window.advance())
     await page.keyboard.down('d')
-    await page.evaluate(() => {
-      for (let i = 0; i < 36; i++) window.advance(250)
+    await page.evaluate(async () => {
+      for (let i = 0; i < 36; i++) await window.advance(250)
     })
     assert.equal(await scene.getAttribute('data-region'), 'Twilight Ruins')
     const atFire = await counter.textContent()
     assert.notEqual(atFire, '0/100')
-    await page.evaluate(() => {
-      for (let i = 0; i < 4; i++) window.advance(250)
+    await page.evaluate(async () => {
+      for (let i = 0; i < 4; i++) await window.advance(250)
     })
     await page.keyboard.up('d')
     assert.notEqual(await counter.textContent(), atFire)
@@ -174,8 +190,8 @@ test('Revisiting the starting camp saves the cabin coin, while pausing and respa
   await page.keyboard.press('e')
   await page.evaluate(() => window.advance())
   await page.keyboard.down('d')
-  await page.evaluate(() => {
-    for (let i = 0; i < 37; i++) window.advance()
+  await page.evaluate(async () => {
+    for (let i = 0; i < 37; i++) await window.advance()
   })
   await page.keyboard.up('d')
   assert.equal(await counter.textContent(), '2/100')
@@ -189,8 +205,8 @@ test('Revisiting the starting camp saves the cabin coin, while pausing and respa
 test('Campfire confirmation rises and expires, stays still with reduced motion and requires a save', async (t) => {
   const page = await openSite(t, 390, 844, 2, true, true)
   const sample = (ms) =>
-    page.evaluate((ms) => {
-      window.advance(ms)
+    page.evaluate(async (ms) => {
+      await window.advance(ms)
       const canvas = document.querySelector('#game')
       const { width, height } = canvas
       const { data } = canvas.getContext('2d').getImageData(0, 0, width, height)
@@ -206,8 +222,8 @@ test('Campfire confirmation rises and expires, stays still with reduced motion a
     }, ms)
   const arrive = async () => {
     await page.keyboard.down('d')
-    await page.evaluate(() => {
-      for (let i = 0; i < 17; i++) window.advance(250)
+    await page.evaluate(async () => {
+      for (let i = 0; i < 17; i++) await window.advance(250)
     })
     await page.keyboard.up('d')
     return sample(200)
@@ -256,14 +272,14 @@ test('World 4-04 can run and jump with two independent touches', async (t) => {
   await page.evaluate(() => window.advance())
   await touch('touchStart', right)
   await touch('touchStart', right, jump)
-  await page.evaluate(() => {
-    for (let i = 0; i < 18; i++) window.advance()
+  await page.evaluate(async () => {
+    for (let i = 0; i < 18; i++) await window.advance()
   })
   await touch('touchEnd', jump)
   assert.equal(await page.locator('.down').getAttribute('data-key'), 'right')
   await touch('touchEnd', right)
-  await page.evaluate(() => {
-    for (let i = 0; i < 6; i++) window.advance()
+  await page.evaluate(async () => {
+    for (let i = 0; i < 6; i++) await window.advance()
   })
   assert.equal(await page.locator('.down').count(), 0)
   assert.equal(await page.locator('#counter').textContent(), '1/100')
@@ -274,8 +290,8 @@ test('World 4-04 can run and jump with two independent touches', async (t) => {
 
 async function reachCabin(page) {
   await page.keyboard.down('a')
-  await page.evaluate(() => {
-    for (let i = 0; i < 18; i++) window.advance()
+  await page.evaluate(async () => {
+    for (let i = 0; i < 18; i++) await window.advance()
   })
   await page.keyboard.up('a')
   await page.evaluate(() => window.advance())
@@ -288,8 +304,8 @@ test('World 4-04 ignores scenery clicks and E only interacts in range', async (t
   assert.equal(await page.getByRole('button', { name: 'Explore' }).count(), 0)
   await page.mouse.click(980, 470)
   await page.keyboard.press('e')
-  await page.evaluate(() => {
-    for (let i = 0; i < 10; i++) window.advance()
+  await page.evaluate(async () => {
+    for (let i = 0; i < 10; i++) await window.advance()
   })
   assert.equal(await page.locator('#scene.playing').count(), 0)
   await reachCabin(page)
@@ -301,8 +317,8 @@ test('World 4-04 ignores scenery clicks and E only interacts in range', async (t
   await page.evaluate(() => window.advance())
   // The camera tracks the player. The next coin marks the crossing back to the bridge.
   await page.keyboard.down('d')
-  await page.evaluate(() => {
-    for (let i = 0; i < 36; i++) window.advance()
+  await page.evaluate(async () => {
+    for (let i = 0; i < 36; i++) await window.advance()
   })
   await page.keyboard.up('d')
   assert.equal(await page.locator('#counter').textContent(), '2/100')
@@ -372,8 +388,8 @@ test('Every camp renders and lights in one uninterrupted walk across the world',
   ]) {
     await page.keyboard.down(key)
     await page.evaluate(
-      (frames) => {
-        for (let i = 0; i < frames; i++) window.advance(250)
+      async (frames) => {
+        for (let i = 0; i < frames; i++) await window.advance(250)
       },
       Math.ceil((distance * 4) / speed) + 1,
     )
@@ -390,9 +406,9 @@ test('Every camp renders and lights in one uninterrupted walk across the world',
 
 async function playRoom(page) {
   const tick = (ms = 50) =>
-    page.evaluate((ms) => {
-      for (; ms > 250; ms -= 250) window.advance(250)
-      window.advance(ms)
+    page.evaluate(async (ms) => {
+      for (; ms > 250; ms -= 250) await window.advance(250)
+      await window.advance(ms)
     }, ms)
   const move = async (distance) => {
     const key = distance > 0 ? 'd' : 'a'
@@ -687,8 +703,8 @@ test('The Sunset Lake voyage plays from the real page and saves a repair through
   const scene = page.locator('#scene')
   const button = page.locator('[data-key="use"]')
   async function frames(n = 1) {
-    await page.evaluate((n) => {
-      for (let i = 0; i < n; i++) window.advance()
+    await page.evaluate(async (n) => {
+      for (let i = 0; i < n; i++) await window.advance()
     }, n)
   }
   async function move(key, n) {

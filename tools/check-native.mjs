@@ -62,10 +62,15 @@ hold(2, 128)
 const scratch = mkdtempSync(join(tmpdir(), 'world404-replay-'))
 try {
   const file = join(scratch, 'route.json')
-  writeFileSync(file, JSON.stringify(route))
-  const report = JSON.parse(
-    execFileSync(resolve('dist', manifest.entry), ['--replay', file], { timeout: 240000 }),
-  )
+  function replay(steps) {
+    writeFileSync(file, JSON.stringify(steps))
+    return JSON.parse(
+      execFileSync(resolve('dist', manifest.entry), ['--replay', file], { timeout: 240000 }),
+    )
+  }
+  const lake = replay([{ keys: 2, frames: 304 }, { frames: 5 }, { keys: 32, frames: 1 }, { frames: 1 }])
+  assert.equal(lake.checkpoints.at(-1).errands, 1)
+  const report = replay(route)
   const { checkpoints, ...stats } = report
   const last = checkpoints.at(-1)
   assert.equal(last.visited, 12)

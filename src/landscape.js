@@ -1,3 +1,7 @@
+import { pack } from './stream/library.js'
+import { settlements } from './districts/paint.js'
+import { signals } from './districts/play.js'
+import { marker } from './interiors/trail.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import {
   branches,
@@ -13,6 +17,7 @@ import {
 import { brush, ink, plum, violet, peach, rose } from './brush.js'
 import { paintPiers } from './aqueduct.js'
 import { lake } from './lake.js'
+import { crystalWest, crystalEast } from './cave-mouths.js'
 import { wildlife } from './wildlife.js'
 import { sceneryWindow } from '@hermretro/hermatic-engine/core/stream'
 const S = Math.sin,
@@ -26,32 +31,58 @@ function hillside(a) {
   const art = brush(ctx, 9000 + a)
   const { d, pine, rock, rnd, tuft } = art
   paintPiers(art, a, a + span)
+  for (let x = Math.max(a - 34, crystalWest); x < Math.min(a + span + 34, crystalEast); x++) {
+    const y = floorAt(x)
+    const depth = ramp(x, crystalWest, 4380) * (1 - ramp(x, 5680, crystalEast))
+    const roof = y - R(84 + depth * 142 + 16 * S(x * 0.024) + 5 * S(x * 0.13))
+    const crest = roof - R(96 + depth * 184 + 12 * S(x * 0.06))
+    if (x % 35 === 0) brush(ctx, x).pine(x, crest + 5, 120 + 42 * (1 + S(x)), ink)
+    if (x < a - 6 || x >= a + span + 6) continue
+    d('#10152f', x, crest, 1, roof - crest + 1)
+    d('#17213e', x, roof, 1, y - roof + 2)
+    for (let j = 0; j < 3; j++) {
+      const r = y - R(126 - j * 34 + 12 * S(x * 0.034 + j) + 6 * S(x * 0.083))
+      d(['#243151', '#22435d', '#1a304c'][j], x, Math.max(roof, r), 1, 150)
+    }
+    d('#1e2847', x, roof - 12, 1, 19)
+    d('#344469', x, roof + 4, 1, 4 + 4 * S(x * 0.38))
+    if (x % 8 === 0) {
+      let len = 10 + R(26 * Math.abs(S(x * 0.02)))
+      for (let j = 0; j < len; j++) {
+        let w = R(6 * (1 - j / len))
+        d('#18203d', x - w, roof + j, 2 * w + 1)
+        d('#405479', x, roof + j, w)
+      }
+    }
+  }
+  // Overlapping slabs carry the cut ends of the roof down into the banks.
+  // Paint across strip seams, before the path cuts the rock to its contour.
+  for (const edge of [crystalWest, crystalEast]) {
+    if (edge < a - 84 || edge > a + span + 84) continue
+    const dir = edge === crystalWest ? 1 : -1
+    const y = floorAt(edge)
+    for (const [offset, width, height] of [
+      [24, 50, 165],
+      [-6, 34, 196],
+      [8, 27, 137],
+      [-30, 27, 117],
+      [-47, 25, 84],
+      [36, 20, 72],
+      [6, 29, 56],
+      [-64, 19, 43],
+    ]) {
+      const x = edge + dir * offset
+      const cap = y - height
+      rock(x, y + 54, width, height + 54, [ink, '#202945', '#303957', '#51617c'])
+      d(dir === 1 ? '#668e82' : '#9dbcd5', x - width / 2, cap, width)
+      if (offset % 3) art.hanging(x - 5, cap + 1, 13 + (height % 22))
+      if (dir > 0) brush(ctx, x).tuft(x + 4, cap, 5)
+      else for (let j = -7; j <= 8; j += 6) d('#6988aa', x + j, cap + 1, 2, 4 + 4 * S(x + j))
+    }
+  }
   for (let x = a; x < a + span; x++) {
     const y = floorAt(x),
       terrain = regions[regionAt(x)].terrain
-    // The roof rises out of the ravine and joins the next bank without a scene transition.
-    if (x >= 3790 && x < 6200) {
-      const depth = ramp(x, 3790, 4380) * (1 - ramp(x, 5680, 6200))
-      const roof = y - R(84 + depth * 142 + 16 * S(x * 0.024) + 5 * S(x * 0.13))
-      const crest = roof - R(depth * 280)
-      d('#10152f', x, crest, 1, roof - crest + 1)
-      d('#17213e', x, roof, 1, y - roof + 2)
-      for (let j = 0; j < 3; j++) {
-        const r = y - R(126 - j * 34 + 12 * S(x * 0.034 + j) + 6 * S(x * 0.083))
-        d(['#243151', '#22435d', '#1a304c'][j], x, Math.max(roof, r), 1, 150)
-      }
-      d('#1e2847', x, roof - 12, 1, 19)
-      d('#344469', x, roof + 4, 1, 4 + 4 * S(x * 0.38))
-      if (x % 8 === 0) {
-        let len = 10 + R(26 * Math.abs(S(x * 0.02)))
-        for (let j = 0; j < len; j++) {
-          let w = R(6 * (1 - j / len))
-          d('#18203d', x - w, roof + j, 2 * w + 1)
-          d('#405479', x, roof + j, w)
-        }
-      }
-      if (x % 35 === 0) pine(x, crest + 5, 120 + rnd() * 84, ink)
-    }
     if (x >= lakeStart && x < lakeEnd) {
       d(ink, x, 508, 1, 470)
       continue
@@ -79,107 +110,6 @@ function hillside(a) {
     }
   }
   return { layer, top }
-}
-function branchBounds({ route }) {
-  const low = Math.max(...route.map((p) => p.y))
-  const top = Math.min(...route.map((p) => p.y)) - 235
-  const below = route[0].y > floorAt(route[0].x)
-  const bottom = below ? low + 265 : Math.max(...route.map((p) => floorAt(p.x))) + 36
-  return { top, bottom, below }
-}
-function branch({ name, route, left: start, right: end }) {
-  const style = route[0].style
-  const { top, bottom, below } = branchBounds({ route })
-  const image = canvas(end - start + 1, bottom - top)
-  const ctx = image.getContext('2d')
-  ctx.translate(-start, -top)
-  const { d, disk, pine, rock, hanging, tuft, post } = brush(ctx, 10670 + start)
-  const wood = ['sunken-wharf', 'pine-crown', 'star-rail'].includes(style)
-  // Match both ends of each post to the deck above and the hillside below.
-  if (!below)
-    for (let x = start + 40; x < end; x += 113) {
-      const y = floorAt(x, name),
-        base = floorAt(x)
-      if (style === 'pine-crown') {
-        pine(x, base, base - y + 65, ink, '#434258')
-        pine(x + 15, y + 6, 100 + R(30 * S(x)), '#191f3d', '#595379')
-      }
-      const tower = style === 'bell-tower'
-      for (let j = -10; j <= 10; j++) {
-        const shade = tower ? (j < -6 ? '#9e6264' : j < -1 ? '#53364a' : '#2e233b') : j < -7 ? plum : ink
-        const deck = floorAt(x + j, name)
-        d(shade, x + j, deck, 1, floorAt(x + j) - deck)
-      }
-      for (let b = y + 7; b < base - 7; b += tower ? 17 : 53) {
-        d(ink, x - 11, b, 23, 3)
-        d(tower ? '#9d5761' : violet, x - 11, b, 17)
-      }
-      if (style === 'sky-garden') {
-        for (let j = -40; j <= 40; j++) {
-          const height = R(Math.sqrt(1600 - j * j) * 0.63)
-          d('#292640', x + j, y - 21 - height, 1, height + 19)
-          d('#674065', x + j, y - 21 - height, 1, 5 + 4 * S(j * 0.39))
-          if (j % 6 === 0) d('#f69597', x + j, y - 21 - height, 3, 2)
-        }
-        d(ink, x - 4, y - 28, 8, 29)
-      }
-    }
-  for (let x = start; x <= end; x++) {
-    const y = floorAt(x, name),
-      v = x - start
-    if (below) {
-      const roof = R(
-        y - 154 + 12 * S(x * 0.027) + 6 * S(x * 0.081) + 32 * Math.exp(-Math.min(v, end - x) / 26),
-      )
-      d('#19203e', x, roof, 1, y - roof + 55)
-      d('#343456', x, roof, 1, 6 + 5 * S(x * 0.12))
-      d(style === 'root-hollow' ? '#38283e' : '#243353', x, y - 84 + S(x * 0.04) * 13, 1, 110)
-      d('#263955', x, y - 23, 1, 60)
-      const ridge = R(31 + 22 * S(x * 0.031) + 6 * S(x * 0.113))
-      d('#1c2545', x, y - ridge, 1, ridge - 16)
-      if (style === 'root-hollow') {
-        const curl = S(x * 0.04) * 12
-        d('#663d4f', x, roof + curl, 1, 8)
-        d('#bc7061', x, roof + curl + 6)
-      }
-      if (style === 'sunken-wharf') {
-        d('#172039', x, y + 14, 1, 90)
-        const q = v % 138
-        if (q < 8) {
-          d('#35223c', x, roof, 1, y - roof + 45)
-          if (q < 2) d('#b26454', x, roof + 3, 1, y - roof - 6)
-        }
-        if (q > 30 && q < 112) {
-          const hull = R(6 + Math.sqrt(1 - ((q - 71) / 41) ** 2) * 17)
-          d('#121936', x, y - 55, 1, hull)
-          d('#995962', x, y - 55, 1, 2)
-          if (q === 66) d('#181733', x, y - 111, 3, 58)
-          if (q > 67 && q < 100) d('#694661', x, y - 110 + (q - 67) * 1.3, 1, 46 - (q - 67) * 1.3)
-        }
-      }
-      if (x % 13 === 0) hanging(x, roof + 2, 15 + R(25 * Math.abs(S(x))))
-      if (x % 41 === 0) rock(x, y, 15, 21)
-    }
-    d(ink, x, y, 1, below && !wood ? 256 : 14)
-    d(wood ? '#804653' : plum, x, y + 2, 1, 8)
-    if (x % 9 !== 0) d(wood ? '#bb7262' : violet, x, y + 1, 1, 5)
-    d(style === 'crystal-deep' ? '#83ece8' : peach, x, y, 1, 2)
-    if (style === 'sky-garden' && v % 5 === 0) {
-      tuft(x, y)
-      if (v % 25 === 0) hanging(x, y + 10, 25 + R(15 * S(x)))
-    }
-    if (wood && v % 55 === 0) post(x, y, 21)
-    if (wood && v % 55 !== 0) d(rose, x, y - 17 + S((v * Math.PI) / 55) ** 2 * 5, 1, 2)
-  }
-  if (style === 'mirror-grotto' || style === 'crystal-deep') {
-    for (let j = 0; j < 22; j++) {
-      const x = start + 19 + j * 40,
-        y = floorAt(x, name)
-      disk('#385a7b', x, y - 106, 3)
-      disk('#9aeade', x, y - 106, 1)
-    }
-  }
-  return (ctx, g, t, x, y) => ctx.drawImage(image, start - x, top - y)
 }
 // Keep only the strips visible through this camera, including the wind margin.
 function forest(rate, far) {
@@ -226,15 +156,19 @@ function forest(rate, far) {
 }
 export function landscape() {
   const cached = new Map()
-  const scenery = sceneryWindow([
-    { left: lakeOrigin, right: lakeEnd, top: 0, bottom: 510, build: lake },
-    ...branches.map((b) => ({
-      left: b.left,
-      right: b.right,
-      ...branchBounds(b),
-      build: () => branch(b),
-    })),
-  ])
+  const drawSettlements = settlements()
+  let paths
+  const scenery = sceneryWindow([{ left: lakeOrigin, right: lakeEnd, top: 0, bottom: 510, build: lake }])
+  function pathsFor({ branch, branchBounds }) {
+    return sceneryWindow(
+      branches.map((b) => ({
+        left: b.left,
+        right: b.right,
+        ...branchBounds(b),
+        build: () => branch(b),
+      })),
+    )
+  }
   const far = forest(0.57, true),
     near = forest(0.79, false)
   return (ctx, g, t, x, y, W, H) => {
@@ -248,9 +182,17 @@ export function landscape() {
       ctx.drawImage(layer, a - x, top - y)
     }
     for (const draw of scenery(x, x + W, y, y + H)) draw(ctx, g, t, x, y, W)
+    const pathsModule = pack('paths')
+    if (pathsModule) {
+      paths ??= pathsFor(pathsModule)
+      for (const draw of paths(x, x + W, y, y + H)) draw(ctx, g, t, x, y, W)
+    }
+    // Taller branch piers pass behind the buildings at street level.
+    drawSettlements(ctx, g, t, x, y, W, H)
     ctx.save()
     ctx.translate(-x, -y)
     wildlife(ctx, g, t, x, y, W, H)
+    signals(g, brush(ctx), x, x + W, y, y + H, t, marker)
     ctx.restore()
   }
 }

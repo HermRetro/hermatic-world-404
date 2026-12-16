@@ -19,6 +19,8 @@ The source package in `vendor/` pins one full engine commit. It lets local and C
 
 ## Desktop and browser builds
 
+The default browser game loads the opening scene first. As you move, it downloads nearby districts, alternate paths, interiors and voyage regions. The native player and offline editions carry the whole world locally. All editions share movement, interactions and progression. Saves stay on the device and in the application or browser profile where you played.
+
 Each build replaces `dist/`. Copy out the edition you want to keep before building another.
 
 - `npm run build:native` compiles the desktop player and packages World 4-04. Install stable Rust and a C compiler first. On Linux install pkg-config and the ALSA and udev development headers. On macOS install the Xcode Command Line Tools. On Linux run `dist/world-404` with `game.hpk` beside it. On macOS open the unsigned app bundle. The game runs locally without a browser or development server.
@@ -31,6 +33,10 @@ Each build replaces `dist/`. Copy out the edition you want to keep before buildi
 
 Run `npm run export:web` to build the game or `npm test` to build and verify it. The exporter writes `404.html`, fingerprinted files in `assets/world-404/` and a checksum manifest under `dist/`. It excludes development tools and source maps. The manifest records the game commit for a clean working tree. Uncommitted builds work locally but cannot be installed on the website.
 
+Deploy the complete export together. Serve the missing-page entry at any depth and keep the assets at their exported root paths. Retain the previous fingerprinted assets during updates if possible so open tabs can finish their journeys. If a download fails, retry with E or the action button. A second failure offers a reload from the last save.
+
+Run `npm run measure:web` against the finished export for startup bytes, gzip estimates and Chromium frame timings. Use `npm run measure:web -- dist .hermatic/measure previous-opening.png` to save the report and check the opening against a reference captured with the same browser and display settings.
+
 The [website](https://github.com/HermRetro/hermretro-site) imports a verified export with `npm run import-game -- ../hermatic-world-404/dist`. Test the website separately. Ordinary work and pull requests target `dev`. Only explicit approval for a release allows a change to `main`.
 
 Game history was extracted from HermRetro/hermatic-engine at `ae5aee2ef6cd22b294f6998369a6b223a22f2cad`.
@@ -40,6 +46,10 @@ Game history was extracted from HermRetro/hermatic-engine at `ae5aee2ef6cd22b294
 Open `/404.html` or a missing path to play. Travel left into the pines or right toward the Observatory. Follow the rope bridge into the woods or visit the cabin behind you. Eight side routes connect the central trail to the canopy, caves, submerged wharf and sky gardens. Waterfall passages link distant areas.
 
 Walk with A and D or the on-screen arrows. Hold Space for higher jumps, use S to descend and W to climb. E activates the current action, including entering the cabin, ringing bells and restoring the Observatory. On touchscreens, nearby actions appear in place of the down arrow. In Lantern Hollow, hold S to dive and Space to swim up. M opens the map, Esc pauses and R returns to the last camp. The on-screen buttons support simultaneous touches.
+
+There are 68 errands across the mainland and its trails. Cut reeds on the east bank, ask Osa to bind them into a skiff and launch it from the little pier. Visit the same spot later to see what changed. Errands save immediately while campfires still bank mainland finds.
+
+Board at the jetty west of the opening to explore twelve more regions. Look for mailboxes to carry letters and replies between residents. The 24 deliveries unlock twelve keepsakes. Repairs, puzzles and riding challenges have their own routes, so you can leave the post for another visit.
 
 Collect any three cartridges and interact at the summit to finish. Keep exploring for all 100 coins, five cartridges and 14 campfires, then return to the Observatory for the secret ending. Switching tabs pauses the game.
 

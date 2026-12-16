@@ -1,25 +1,14 @@
-import { brush, ink, plum, violet, rose, peach, cream } from '../brush.js'
-import { glow, star, lamp, gear } from '../interiors/details.js'
-import { marker } from '../interiors/render.js'
+import { machinery } from './details/works.js'
+import { cistern, mistwayLife } from './details/reef.js'
+import { brush, ink, violet, rose, peach, cream } from '../brush.js'
+import { glow, star, lamp } from '../interiors/details.js'
+import { marker } from '../interiors/trail.js'
 import { connection, mechanism } from './play.js'
-import {
-  vines,
-  lift,
-  gate,
-  crates,
-  boards,
-  plate,
-  basin,
-  pool,
-  lamp as beacon,
-  relic,
-  hollow,
-} from '../regions/lantern-hollow.js'
+import { vines, crates, boards, east, lamp as beacon, relic, hollow } from '../regions/lantern-hollow.js'
 import { stone, roof } from './stone.js'
 
-const S = Math.sin,
-  R = Math.round
-function crate(b, actor, state) {
+const S = Math.sin
+function crate(b, actor, state, locked) {
   const { d, line } = b
   const x = state.x - actor.half,
     y = state.y - actor.height,
@@ -36,52 +25,18 @@ function crate(b, actor, state) {
   line('#462943', x + 4, y + 5, x + w - 7, y + w - 6, 3)
   line(peach, x + 4, y + 4, x + w - 6, y + w - 6, 2)
   line(rose, x + 4, y + w - 6, x + w - 6, y + 4, 2)
-}
-function works(b, g, t) {
-  const { d, line, disk } = b
-  const on = g.discoveries.has(beacon.id)
-  const open = g.discoveries.has(plate.id)
-  const state = g.machines[lift.id]
-  for (const x of [lift.left + 9, lift.right - 9]) {
-    line(ink, x, 362, x, state.y - 16, 3)
-    for (let j = 0; j < state.y - 365; j += 6) d(rose, x, state.y - 18 - j, 2, 4)
-    gear(b, x, 365, 17, state.y * 0.055)
+  if (actor.buoyant) {
+    d(ink, x + 1, y + w - 8, w - 2, 5)
+    d('#54bfc1', x + 2, y + w - 7, w - 4, 3)
+    d(cream, x + 3, y + w - 7, 5)
+  } else {
+    b.disk(ink, state.x, y + 15, 7)
+    b.disk(locked ? '#86ffdc' : peach, state.x, y + 15, 5)
+    d(ink, state.x - 2, y + 13, 5, 5)
   }
-  d(ink, lift.left, state.y, 72, 10)
-  d(rose, lift.left, state.y, 72, 5)
-  d(peach, lift.left, state.y, 72, 2)
-  for (let j = 0; j < 5; j++) d(ink, lift.left + j * 15 + 4, state.y + 3, 3, 3)
-  for (const y of [468, 697]) {
-    for (const x of [lift.left - 15, lift.right + 15]) {
-      b.post(x, y, 25)
-      disk(ink, x, y - 29, 6)
-      disk(state.y === y ? '#84fdda' : peach, x, y - 29, 4)
-    }
-  }
-  for (let i = 0; i < 3; i++) {
-    const x = gate.left + 3 + i * 7
-    d(ink, x - 1, gate.top, 6, open ? 14 : 108)
-    d(rose, x, gate.top, 3, open ? 12 : 105)
-    d(peach, x, gate.top, 1, open ? 11 : 105)
-  }
-  gear(b, -564, 361, 14, open ? 0.45 : 0)
-  d(ink, plate.left, 463, 34, 6)
-  d(open ? '#8affe2' : peach, plate.left + 1, open ? 466 : 464, 32, 3)
-  d(ink, -646, 440, 37, 28)
-  d(violet, -644, 443, 33, 9)
-  disk('#342c4c', -627, 420, 22)
-  disk(on ? '#ffc161' : '#387181', -627, 420, 16)
-  star(b, -627, 420, 9)
-  if (on) glow(b, -627, 420, 54)
-  for (let i = 0; i < 5; i++) {
-    const x = -610 + i * 45
-    gear(b, x, 615 + (i % 2) * 30, i % 2 ? 20 : 32, on ? t * (i % 2 ? -1.6 : 1) : 0, i % 2 === 0)
-  }
-  for (let x = -616; x < -372; x += 13) d(on ? peach : violet, x, 577, 11, 3)
-  for (let x of [-643, -379]) lamp(b, x, 596, t, 44)
 }
 function vinesAndFalls(b, g, t, left, right, top, bottom) {
-  const { d, line, disk } = b
+  const { d, disk } = b
   const target = connection(g)
   for (const v of vines) {
     const { x, top: a, bottom: z } = v
@@ -97,8 +52,8 @@ function vinesAndFalls(b, g, t, left, right, top, bottom) {
     }
     d(ink, x - 12, a.y, 25, 9)
     for (const k of [-7, 7]) {
-      line('#162739', x + k - 2, a.y - 4, x + k - 2, z.y - 2, 5)
-      line('#589480', x + k, a.y - 4, x + k, z.y - 2, 2)
+      d('#162739', x + k - 2, a.y - 4, 5, z.y - a.y + 7)
+      d('#589480', x + k, a.y - 4, 2, z.y - a.y + 4)
       for (let j = a.y + 3; j < z.y - 6; j += 9) {
         d('#86cd9b', x - 7, j, 15, 2)
         if (j % 4 < 2) {
@@ -120,45 +75,6 @@ function vinesAndFalls(b, g, t, left, right, top, bottom) {
     }
   }
 }
-function cistern(b, g, t) {
-  const { d, disk, line } = b
-  const { top } = pool
-  for (let x = pool.left; x <= pool.right; x++) {
-    const depth = Math.max(0, basin.surface(x) - top)
-    d('#1872a76b', x, top, 1, depth)
-    d('#78d6ce', x, top + S(t * 2 + x * 0.1), 1, 2)
-  }
-  for (let i = 0; i < 83; i++) {
-    const x = -155 + ((i * 61) % 294)
-    const y = top + 4 + ((i * 17) % 85)
-    if (y >= basin.surface(x) - 5) continue
-    d(i % 5 ? '#356c8a' : '#5e9caf', x + S(t + i) * 5, y, 3 + S(t * 1.5 + i) * 3)
-  }
-  for (let i = 0; i < 7; i++) {
-    const x = 64 * S(t * 0.43 + i) + i * 9 - 27,
-      y = 747 + S(t + i * 7) * 11
-    const dir = Math.cos(t * 0.43 + i) > 0 ? 1 : -1
-    disk('#81cfbb', x, y, 5, 2)
-    line('#5cd6dc', x - 4 * dir, y, x - 7 * dir, y - 3)
-    line('#5cd6dc', x - 4 * dir, y, x - 7 * dir, y + 3)
-    d(ink, x + 2 * dir, y)
-  }
-  const taken = g.discoveries.has(relic.id)
-  const pearlX = (relic.left + relic.right) / 2
-  for (let i = -3; i <= 3; i++) line('#b8769d', pearlX, 803, pearlX + i * 5, 800 - Math.abs(i) * 2, 3)
-  if (!taken) {
-    glow(b, pearlX, 782, 33, true)
-    disk('#50c6da', pearlX, 782, 9)
-    disk('#b2fbea', pearlX, 781, 7)
-    star(b, pearlX - 2, 779, 3)
-  }
-  if (g.hero.swimming)
-    for (let i = 0; i < 8; i++) {
-      const u = (t * 0.93 + i / 8) % 1,
-        y = g.hero.y - 15 - 52 * u
-      if (y > top) disk('#a3ffef', g.hero.x + S(t * 2 + i) * 8, y, 1 + (i % 2))
-    }
-}
 function barrier(b) {
   const { d, line } = b
   for (let x of [boards.left, boards.right - 7]) {
@@ -177,19 +93,31 @@ function barrier(b) {
 export function underLake() {
   const drawStone = stone()
   return (ctx, g, t, x, y, W, H) => {
+    if (x > 1380 || x + W < -850 || y > 1020 || y + H < 100) return
     ctx.save()
     ctx.translate(-x, -y)
     drawStone(ctx, x, y, W, H)
     const b = brush(ctx)
     const visible = (a, z, w, h) => a + w >= x && a <= x + W && z + h >= y && z <= y + H
     const on = g.discoveries.has(beacon.id)
-    if (visible(-680, 330, 454, 390)) works(b, g, t)
-    if (visible(-230, 652, 458, 158)) cistern(b, g, t)
+    if (visible(-680, 330, 454, 390)) machinery(b, g, t, visible)
+    if (visible(-230, 580, 458, 244)) cistern(b, g, t)
+    if (visible(703, 369, 265, 143)) mistwayLife(b, t, g.discoveries.has(boards.id), visible)
     for (const a of crates) {
       const state = g.machines[a.id]
-      if (visible(state.x - 18, state.y - 36, 36, 36)) crate(b, a, state)
+      if (visible(state.x - 18, state.y - 36, 36, 36))
+        crate(b, a, state, a.plate && g.discoveries.has(a.plate))
     }
-    if (visible(boards.left - 16, 382, 48, 111) && !g.discoveries.has(boards.id)) barrier(b)
+    if (visible(boards.left - 19, 382, 57, 110)) {
+      if (!g.discoveries.has(boards.id)) barrier(b)
+      else
+        for (const x of [boards.left - 9, boards.right + 7]) {
+          const y = Math.round(east.surface(x))
+          b.line(ink, x - 7, y - 5, x + 2, y - 10, 6)
+          b.line(rose, x - 6, y - 5, x + 2, y - 9, 3)
+          b.d(peach, x + 3, y - 9, 3, 2)
+        }
+    }
     for (let u = -480; u < 1200; u += 126) {
       const v = roof(u) + 36
       if (!visible(u - 42, v - 42, 84, 90)) continue

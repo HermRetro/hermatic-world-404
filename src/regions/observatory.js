@@ -4,10 +4,11 @@ export default {
   start: 19,
   accent: '#ffe2a0',
   terrain: 'snow',
+  // The rail dips into a saddle before the long climb past the Star Chamber.
   profile: [
-    [-350, -381, -346, -383],
-    [-416, -455, -489, -525],
-    [-563, -596, -633, -633],
+    [-365, -375, -346, -400],
+    [-416, -469, -481, -530],
+    [-530, -589, -633, -633],
   ],
   camps: [80],
   extraCoins: [],

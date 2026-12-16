@@ -1,54 +1,21 @@
+import { paintPost } from './post/art.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { paintClimate } from '@hermretro/hermatic-engine/rendering/climate'
 import { createClimate } from '@hermretro/hermatic-engine/ecology'
 import { brush, cream, peach, ink } from '../brush.js'
-import { width, jetty } from './routes.js'
+import { width } from './routes.js'
 import { locals, nearestSite } from './journey.js'
-import { coast } from './art/coast.js'
-import { highlands } from './art/highlands.js'
-import { valleys } from './art/valleys.js'
 import { resident, companion, transport } from './art/actors.js'
 import { edge, lamp, waymark, fireplace, bench } from './art/ground.js'
 import { anchor, berth } from './travel.js'
 
 const climate = createClimate(404, { seasonDays: 1 })
-const painters = {
-  coast,
-  shore: coast,
-  drowned: coast,
-  basin: coast,
-  rail: highlands,
-  frost: highlands,
-  cloud: highlands,
-  glass: highlands,
-  amber: valleys,
-  ember: valleys,
-  root: valleys,
-  silent: valleys,
-}
-
-export function landing(ctx, ox, oy, ground, t) {
-  const x = jetty - ox
-  if (x < -60 || x > ctx.canvas.width + 60) return
-  const b = brush(ctx),
-    left = ground(jetty - 12) - oy,
-    right = ground(jetty + 9) - oy
-  lamp(b, x - 12, left, true, t)
-  waymark(b, x + 9, right, -1, true)
-  b.line('#ffb96f', x - 11, left - 44, x + 8, right - 33)
-  for (let i = 0; i < 3; i++) {
-    const rise = (i * 6 + 3) / 19
-    b.d(i === 1 ? cream : '#ff8452', x - 8 + i * 6, left - 44 + (right - left + 11) * rise, 4, 6)
-  }
-}
-
 // At most four 1440 x 370 surfaces (8.2 MiB). A repair repaints the
 // buildings without touching the skyline. Backtracking reuses both layers.
 const panoramas = new Map()
-function landscape(ctx, zone, f) {
+function landscape(ctx, zone, f, paint) {
   const key = [zone.id, f.H, f.night, f.season].join('/')
-  const paint = painters[zone.id]
   let pages = panoramas.get(key)
   function render(page, layer) {
     const c = page.getContext('2d')
@@ -169,6 +136,7 @@ function stations(ctx, g, f, state) {
         break
     }
   }
+  paintPost(b, g, f)
   g.journey.trials.paint(ctx, f)
   if (ride) transport(ctx, ride, hero.x - ox, hero.y, hero.dir, t)
   for (const actor of locals(g)) {
@@ -187,7 +155,7 @@ function stations(ctx, g, f, state) {
     for (let i = 0; i < 4; i++) d(cream, x - 3 + i, y + i, 7 - i * 2)
   }
 }
-export function paintFrontier(ctx, g, layout, t, reduced) {
+export function paintFrontier(ctx, g, layout, t, reduced, paint) {
   const { zone, hero } = g.away,
     { id, ground } = zone
   const W = Math.min(width, layout.W),
@@ -217,7 +185,7 @@ export function paintFrontier(ctx, g, layout, t, reduced) {
     ctx.rect(0, 0, W, H)
     ctx.clip()
   }
-  landscape(ctx, zone, f)
+  landscape(ctx, zone, f, paint)
   stations(ctx, g, f, state)
   if (id !== 'root' && id !== 'drowned') {
     const frost = id === 'frost'

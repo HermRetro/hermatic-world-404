@@ -1,395 +1,465 @@
-import { ink, plum, violet, rose, peach, cream } from '../../../brush.js'
-import { cable, glow, glint, near, pennant, path, shape } from './marks.js'
+import { ink, plum, rose, peach, cream } from '../../../brush.js'
+import { cable, crate, glow, near, pane, path, pennant, shape, wheel } from './marks.js'
 
-function cloudbank(b, x, y, w, h, colors) {
-  const { d, disk } = b
-  const [shade, body, rim] = colors
-  // Each bank has sharp horizontal trailing edges and a sunlit crest.
+const timber = '#743e50',
+  brass = '#d68559',
+  teal = '#477e83'
+
+function bank(b, x, y, w, h, colors) {
+  const { disk, d } = b
+  const [dark, shade, body, rim] = colors
   for (const [u, v, r] of [
-    [-0.35, 0.06, 0.31],
-    [-0.15, -0.17, 0.34],
-    [0.04, -0.39, 0.43],
-    [0.24, -0.14, 0.33],
-    [0.39, 0.02, 0.19],
+    [-0.75, 0.15, 0.31],
+    [-0.44, 0.4, 0.46],
+    [0.52, 0.3, 0.54],
+    [0.05, 0.55, 0.64],
+    [-0.24, 0.11, 0.29],
+    [0.34, 0, 0.33],
   ]) {
-    const cx = x + w * u,
-      cy = y + h * v
-    disk(rim, cx, cy, w * r * 0.48, h * r)
-    disk(body, cx - 2, cy + 3, w * r * 0.48, h * r)
+    const cx = x + u * w,
+      cy = y - v * h
+    disk(rim, cx, cy, w * r, h * r)
+    disk(body, cx - 1, cy + 3, w * r, h * r)
+    disk(shade, cx - 3, cy + h * r * 0.54, w * r * 0.92, h * r * 0.73)
   }
-  d(body, x - w * 0.55, y, w * 1.08, 6)
-  d(shade, x - w * 0.43, y + 5, w * 0.95, 5)
-  d(shade, x - w * 0.31, y + 10, w * 0.56, 3)
-  d(rim, x - w * 0.62, y, w * 0.25)
-  d(rim, x + w * 0.31, y + 3, w * 0.31)
-  d(body, x - w * 0.59, y + 10, w * 0.16)
-  d(shade, x - w * 0.24, y + 18, w * 0.32)
+  d(shade, x - w, y, w * 2, 10)
+  d(dark, x - w * 0.8, y + 8, w * 1.65, 6)
+  d(dark, x - w * 0.54, y + 14, w * 0.92, 3)
+  d(rim, x - w * 1.18, y, w * 0.38)
+  d(rim, x + w * 0.5, y - 3, w * 0.7)
+  d(body, x - w * 0.87, y + 4, w * 0.43)
+  d(shade, x + w * 0.14, y + 20, w * 0.25)
 }
 
-function back(b, { night, W, H }) {
+function back(b, { W, H, night }) {
   const { d, disk, line } = b
-  const distance = night ? ['#404b78', '#566291', '#9d9fbe'] : ['#9a6680', '#d78883', '#ffc391']
-  const nearColors = night ? ['#273157', '#343f69', '#7482a7'] : ['#584569', '#91637c', '#ef9d82']
-  d(nearColors[0], 0, 206, W, H - 206)
+  const far = night
+    ? ['#394777', '#495583', '#646b98', '#9b9ebe']
+    : ['#906680', '#bb767f', '#e48d80', '#ffd09a']
+  const close = night
+    ? ['#252f55', '#303d66', '#47537b', '#747faa']
+    : ['#503e63', '#6e5173', '#99637c', '#eca385']
+  d(far[0], 0, 181, W, H - 181)
   for (const [x, y, w, h] of [
-    [70, 164, 130, 27],
-    [229, 202, 216, 59],
-    [422, 182, 128, 33],
-    [510, 205, 196, 36],
-    [747, 160, 144, 39],
-    [823, 206, 239, 58],
-    [1006, 180, 170, 40],
-    [1265, 202, 315, 72],
+    [35, 172, 128, 29],
+    [216, 183, 131, 54],
+    [412, 177, 103, 27],
+    [580, 193, 118, 38],
+    [771, 172, 159, 36],
+    [940, 185, 107, 62],
+    [1157, 176, 188, 38],
+    [1350, 186, 137, 60],
   ])
-    cloudbank(b, x, y, w, h, distance)
+    bank(b, x, y, w, h, far)
+  // The far landing stages are cut into the pinnacles, above the fog.
   for (const [x, y, w] of [
-    [82, 125, 36],
-    [257, 155, 15],
-    [496, 113, 28],
-    [733, 164, 32],
-    [990, 101, 29],
-    [1293, 152, 41],
+    [42, 117, 31],
+    [314, 144, 25],
+    [547, 132, 28],
+    [644, 98, 40],
+    [811, 139, 14],
+    [1027, 116, 43],
+    [1240, 135, 19],
+    [1391, 99, 28],
   ]) {
-    const c = night ? '#424974' : '#835c7d'
-    shape(b, c, [
+    shape(b, close[1], [
       [x - w, y],
       [x + w, y],
-      [x + w * 0.62, y + 14],
-      [x + w * 0.85, 192],
-      [x + 2 * w, 221],
-      [x - 1.3 * w, 221],
-      [x - 0.42 * w, y + 27],
-      [x - 0.6 * w, y + 11],
+      [x + w * 0.62, y + 22],
+      [x + w * 0.57, 183],
+      [x + w * 1.5, 240],
+      [x - w * 1.38, 240],
+      [x - w * 0.56, y + 18],
     ])
-    // The capstone overhangs columns of split basalt. Keep the far face
-    // in shadow and let the evening light catch the broken west edge.
-    const shadow = night ? '#353f68' : '#6b506e'
-    const sun = night ? '#53618c' : '#ad7282'
-    shape(b, shadow, [
+    shape(b, close[2], [
       [x - w, y],
-      [x + w, y],
-      [x + w * 0.6, y + 14],
-      [x + w * 0.25, y + 17],
-      [x + w * 0.46, 203],
-      [x, 203],
-      [x - w * 0.13, y + 14],
-      [x - w * 0.62, y + 11],
+      [x - w * 0.35, y],
+      [x - w * 0.16, 183],
+      [x - w * 0.86, 215],
+      [x - w * 0.56, y + 18],
     ])
-    shape(b, sun, [
-      [x - w, y],
-      [x - w * 0.24, y],
-      [x - w * 0.38, y + 21],
-      [x - w * 0.31, y + 27],
-      [x - w * 0.68, 204],
-      [x - w * 0.42, y + 27],
-    ])
-    for (let i = -2; i <= 2; i++) {
-      const u = x + i * (w * 0.16)
-      const h = 15 + ((x + i * 17) % 32)
-      d(i % 2 ? shadow : sun, u, y + 6, 2, h)
-      d(distance[1], u, y + 6, 1, h * 0.32)
-      d(shadow, u - 2, y + h + 7, 5, 2)
+    d(close[3], x - w, y, w * 2, 2)
+    for (let u = -w + 4; u < w; u += 8) {
+      d(close[0], x + u, y + 2, 3, 6 + Math.round((w - Math.abs(u)) * 0.7))
+      if (u < 0) b.pine(x + u, y, 10 + ((w + u) % 13), close[1])
     }
-    d(distance[2], x - w, y, 2 * w, 2)
-    d(sun, x - w + 3, y + 2, w * 1.8, 2)
-    for (let i = -1; i < 2; i++) b.pine(x + i * 8, y, w * 0.85 - Math.abs(i) * 9, c)
+    d(close[0], x + 5, y - 9, 11, 9)
+    d(close[0], x + 13, y - 17, 4, 17)
+    d(far[3], x + 7, y - 7, 2, 3)
+    d(far[3], x + 14, y - 15, 2, 2)
   }
-  // Two mooring ropes tie each hull to a rocky outcrop above the cloud bank.
+  cable(b, 314, 143, 547, -12, 36, close[1])
+  cable(b, 644, 97, 811, 41, 41, close[1])
+  cable(b, 1027, 115, 1240, 19, 27, close[1])
   for (const [x, y, r] of [
-    [303, 84, 17],
-    [361, 108, 10],
-    [854, 78, 23],
-    [1210, 118, 12],
+    [178, 80, 21],
+    [556, 87, 13],
+    [792, 81, 18],
+    [984, 75, 29],
+    [1373, 61, 15],
   ]) {
-    const col = night ? '#233053' : '#4a3658'
-    const pier = x + r * 1.35
-    for (const side of [-1, 1]) line(col, x + side * r * 0.31, y + r * 0.35, pier + side * 4, y + 49)
-    shape(b, col, [
-      [pier - 7, y + 48],
-      [pier + 9, y + 48],
-      [pier + 21, H],
-      [pier - 17, H],
-    ])
-    d(distance[2], pier - 7, y + 48, 16)
-    line(col, x - r * 0.8, y, x - r * 1.24, y - 5, 2)
-    disk(col, x, y, r, r * 0.35)
-    disk(night ? '#6874a0' : '#cc8278', x, y - r * 0.14, r * 0.85, r * 0.16)
-    d(col, x - r * 0.43, y + r * 0.46, r * 0.8, 3)
-    d(peach, x, y + r * 0.46, 3)
-    d(col, x - r * 0.29, y + r * 0.2, 1, r * 0.3 + 2)
-    d(col, x + r * 0.25, y + r * 0.2, 1, r * 0.3 + 2)
+    const shade = night ? '#303961' : '#623f60'
+    line(shade, x - r + 4, y, x - r - 7, y - 7, 3)
+    line(shade, x - r + 4, y, x - r - 6, y + 6, 2)
+    disk(shade, x, y, r, r * 0.4)
+    disk(close[3], x + 1, y - r * 0.11, r * 0.88, r * 0.23)
+    d(shade, x - r, y, r * 2, 2)
+    for (const s of [-1, 1]) line(shade, x + s * r * 0.47, y + 3, x + s * r * 0.31, y + r * 0.66)
+    d(shade, x - r * 0.42, y + r * 0.59, r * 0.85, 4)
+    d(peach, x - 3, y + r * 0.64, 4)
   }
-  for (let x = 15; x < W + 80; x += 129)
-    cloudbank(b, x, 211 + 10 * Math.cos(x), 182, 57 + 18 * Math.sin(x), nearColors)
-  for (let x = 0; x < W; x += 154) cloudbank(b, x, 235 + 7 * Math.cos(x), 193, 44, nearColors)
+  d(close[0], 0, 232, W, H - 232)
+  for (const [x, y, w, h] of [
+    [33, 223, 143, 51],
+    [260, 231, 154, 55],
+    [433, 227, 101, 45],
+    [645, 227, 163, 42],
+    [848, 233, 119, 56],
+    [1023, 219, 148, 27],
+    [1208, 228, 121, 52],
+    [1393, 225, 116, 40],
+    [530, 263, 196, 37],
+    [811, 269, 137, 32],
+  ])
+    bank(b, x, y, w, h, close)
 }
 
-function summit(b, x, y, w, h, autumn, ground) {
-  const { d, pine, hanging } = b
-  // The narrow volcanic neck flares into the valley floor. Extend its
-  // foundation below the highest and lowest points of the foothill.
-  const base = Math.max(ground(x - w), ground(x), ground(x + w)) + 24
-  shape(b, '#202340', [
-    [x - w * 0.58, y + 3],
-    [x + w * 0.65, y + 3],
-    [x + w * 0.45, y + 29],
-    [x + w * 0.5, base - 42],
-    [x + w * 1.08, base],
-    [x - w * 1.35, base],
-    [x - w * 0.65, base - 46],
-    [x - w * 0.42, y + h * 0.9],
-  ])
-  shape(b, '#383454', [
-    [x - w * 0.4, y + 13],
-    [x - w * 0.19, y + 34],
-    [x - w * 0.25, base - 54],
-    [x - w * 0.75, base],
-    [x - w, base],
-  ])
-  shape(b, '#564060', [
-    [x + w * 0.4, y + 15],
-    [x + w * 0.33, base - 44],
-    [x + w * 0.79, base],
-    [x + w * 0.12, base],
-  ])
-  for (let i = -3; i <= 3; i++) {
-    const u = x + Math.floor(w * i * 0.125)
-    d(violet, u, y + h * 0.8 + Math.abs(i) * 3, 1, 6 + ((i * i) % 13))
-    d('#323054', u, y + 4, 2, h + ((i * i) % 11))
-  }
-  const silhouette = [
+function summit(b, f, x, y, w) {
+  const { d, rnd } = b
+  const foot = Math.ceil(Math.max(f.ground(x - w), f.ground(x), f.ground(x + w))) + 20
+  const leaf = f.season === 'autumn' ? '#b96151' : '#3d7376'
+  const light = f.season === 'autumn' ? peach : '#9aca9c'
+  // Vertical joints open into a fan of scree at the foot of each ledge.
+  shape(b, '#212442', [
     [x - w, y],
     [x + w, y],
-    [x + w * 0.7, y + h * 0.48],
-    [x + w * 0.29, y + h * 0.61],
-    [x + w * 0.18, y + h * 0.94],
-    [x, y + h],
-    [x - w * 0.34, y + h * 0.63],
-    [x - w * 0.76, y + h * 0.38],
-  ]
-  shape(b, ink, silhouette)
-  shape(b, plum, [
-    [x - w + 1, y + 3],
-    [x - w * 0.4, y + 3],
-    [x - w * 0.13, y + h * 0.69],
-    [x - w * 0.67, y + h * 0.34],
+    [x + w * 0.68, y + 19],
+    [x + w * 0.6, foot - 44],
+    [x + w * 1.3, foot],
+    [x - w * 1.33, foot],
+    [x - w * 0.62, foot - 54],
+    [x - w * 0.54, y + 24],
   ])
-  shape(b, '#70445c', [
-    [x + w * 0.25, y],
-    [x + w - 1, y],
-    [x + w * 0.63, y + h * 0.36],
-    [x + w * 0.42, y + h * 0.42],
+  shape(b, '#3a3657', [
+    [x - w + 4, y + 1],
+    [x - w * 0.2, y + 1],
+    [x - w * 0.35, foot - 48],
+    [x - w * 0.89, foot],
+    [x - w * 1.24, foot],
+    [x - w * 0.54, foot - 55],
+    [x - w * 0.54, y + 24],
   ])
-  for (let i = 0; i < 6; i++) {
-    const j = x - w + i * w * 0.32
-    d('#414568', j, y + 1, w * 0.24, 4 + (i % 3))
-    d(violet, j + 1, y + 3, 1, 4)
-  }
-  const foliage = autumn ? '#cf6954' : '#3c7374'
-  d(foliage, x - w - 1, y - 2, 2 * w + 3, 5)
-  d(autumn ? '#ffbe66' : '#88c997', x - w - 1, y - 2, 2 * w + 3)
-  for (let j = -w; j <= w; j += 6) {
-    const amount = Math.abs(Math.sin(j * 3 + x))
-    d(foliage, x + j, y - 3 - amount * 3, 4, 3 + amount * 3)
-    d(peach, x + j, y - 3 - amount * 3, 2)
-    if (j % 7 === 0) hanging(x + j, y + 2, 11 + amount * 30)
-  }
-  pine(x - w * 0.24, y - 1, h * 0.97, '#242844', foliage)
-  pine(x - w * 0.56, y - 1, h * 0.71, '#242844', foliage)
-}
-
-function stream({ d }, x, y, h) {
-  d('#8094d3', x, y, 7, h)
-  d('#aae5f0', x + 1, y, 3, h - 4)
-  d('#e8ffff', x + 2, y, 1, h - 12)
-  d('#5573a4', x + 7, y + 6, 1, h - 16)
-  d('#ddffff', x - 2, y, 13)
-}
-
-function basin(b, x, ground) {
-  // Follow the walking surface, including the steep run below the glider.
-  // The path's grass edge is painted later, so reserve a lip for the foam.
-  for (let u = -23; u <= 23; u++) {
-    const y = Math.round(ground(x + u))
-    const depth = Math.round(7 * (1 - (u / 24) ** 2))
-    b.d('#384871', x + u, y - depth - 2, 1, depth + 4)
-    b.d('#4d87b4', x + u, y - depth, 1, depth + 1)
-    if (depth > 1) b.d('#91dfe1', x + u, y - depth, 1, 2)
-  }
-  for (const u of [-24, -17, 15, 21]) {
-    const y = ground(x + u)
-    const r = 3 + Math.abs(u % 5)
-    b.rock(x + u, y + 2, r, r + 2, [ink, plum, '#476482', '#87bfcb'])
-  }
-  for (const u of [-7, 0, 5]) {
-    b.disk('#95e2f747', x + u, ground(x + u) - 8, 9, 5)
-    b.disk('#c8ffff7d', x + u, ground(x + u) - 6, 6, 3)
-  }
-}
-
-function spray({ d }, x, ground, t) {
-  for (let i = 0; i < 10; i++) {
-    const age = (t * 1.75 + i * 0.37) % 1
-    const u = x + (i % 2 ? -1 : 1) * age * (8 + i)
-    const y = ground(u) - 4 - (31 + i * 1.5) * age * (1 - age)
-    d(i % 3 ? '#e5fffb' : '#89cee9', u, y, 1 + (i % 2), 2)
-  }
-  for (let i = -3; i <= 3; i++) {
-    const u = x + 4 * i
-    d('#7bbbd4', u - 2, ground(u) - 2, 5, 3)
-    d('#e9ffff', u - 2, ground(u) - 3 + Math.sin(t * 6 + i), 4, 2)
-  }
-}
-
-function post(b, x, y, h) {
-  const { d, line } = b
-  d(ink, x - 5, y - h, 11, h + 10)
-  d('#654159', x - 3, y - h + 4, 4, h - 5)
-  d('#bd6a54', x - 3, y - h + 4, 1, h - 5)
-  for (let i = 8; i < h; i += 24) {
-    d('#2a2041', x - 7, y - i, 15, 5)
-    d(rose, x - 6, y - i, 12)
-    d(peach, x - 4, y - i + 2)
-  }
-  d(ink, x - 14, y - h, 29, 5)
-  d(peach, x - 13, y - h, 27)
-  for (const side of [-1, 1]) line(ink, x + side * 13, y - h + 2, x, y - h + 17, 2)
-}
-
-function lighthouse(b, x, y, on) {
-  const { d, disk, line } = b
-  for (const side of [-1, 1]) {
-    line(ink, x + side * 39, y + 4, x + side * 16, y - 98, 7)
-    line('#85505a', x + side * 39 + 1, y + 4, x + side * 16 + 1, y - 98, 2)
-    line(ink, x + side * 14, y, x + side * 17, y - 100, 5)
-    line(violet, x + side * 14, y, x + side * 17, y - 100)
-    line(ink, x + side * 29, y - 39, x - side * 16, y - 96, 4)
-    line(rose, x + side * 29, y - 39, x - side * 16, y - 96)
-    for (const offset of [14, 39]) {
-      const foot = x + side * offset
-      d(ink, foot - 6, y - 9, 16, 25)
-      d(violet, foot - 5, y - 7, 14, 2)
-      d(rose, foot - 4, y - 8, 11)
-    }
-  }
-  for (const h of [44, 81, 98]) {
-    const w = h === 44 ? 38 : 29
-    d(ink, x - w, y - h, w * 2, 7)
-    d(rose, x - w + 1, y - h + 2, w * 2 - 2, 2)
-    d(peach, x - w, y - h, w * 2)
-  }
-  d(ink, x - 21, y - 138, 43, 40)
-  d(on ? '#bf6548' : '#37385e', x - 18, y - 136, 37, 35)
-  for (let i = -17; i <= 17; i += 6) {
-    d(on ? peach : '#53668a', x + i, y - 133, 4, 26)
-    d(on ? cream : '#7887a5', x + i, y - 130, 4, 13)
-  }
-  d(ink, x - 23, y - 110, 47, 3)
-  d(ink, x - 25, y - 140, 51, 6)
-  shape(b, '#20314a', [
-    [x - 26, y - 140],
-    [x, y - 165],
-    [x + 26, y - 140],
+  shape(b, '#5a425f', [
+    [x + w * 0.21, y],
+    [x + w * 0.74, y],
+    [x + w * 0.52, foot - 46],
+    [x + w * 0.99, foot],
+    [x + w * 0.27, foot],
   ])
-  shape(b, '#4b8b89', [
-    [x - 26, y - 140],
-    [x, y - 165],
-    [x - 3, y - 140],
-  ])
-  path(b, peach, [
-    [x - 26, y - 140],
-    [x, y - 165],
-    [x + 26, y - 140],
-  ])
-  d(ink, x - 1, y - 178, 3, 17)
-  disk(ink, x, y - 178, 3)
-  disk(peach, x, y - 178, 1)
-  if (on) glow(b, x, y - 120, 47, '#ffbc501e')
+  for (let u = -w; u < w; u += 6) {
+    const h = 8 + Math.round(rnd() * (w - Math.abs(u)))
+    d(ink, x + u, y, 6, h)
+    d(plum, x + u, y, 4, h - 4)
+    d('#786184', x + u, y + 2, 1, h - 5)
+    d(leaf, x + u, y - 3, 7, 5 + Math.round(rnd() * 4))
+    d(light, x + u, y - 4, 7, 2)
+    if (rnd() < 0.46) b.tuft(x + u, y - 4, 4)
+  }
+  for (const u of [-0.42, -0.27, 0.05, 0.31]) {
+    const a = x + Math.round(u * w),
+      v = y + Math.round((foot - y) * (0.48 + u * 0.31))
+    d('#191d38', a, v, 3, foot - v)
+    d('#64506d', a + 3, v, 1, Math.round((foot - v) * 0.45))
+    d(ink, a - 5, v, 13, 5)
+    d(leaf, a - 5, v, 12, 2)
+    d(light, a - 5, v, 7)
+  }
+  for (const u of [-w + 6, -w + 13, w - 5]) b.hanging(x + u, y, 13 + Math.floor(rnd() * 25))
+  b.pine(x - w * 0.54, y - 3, w * 1.26, '#242640', leaf)
+  b.pine(x - w * 0.21, y - 3, w * 0.81, '#242640', leaf)
 }
 
 const falls = [
-  [135, 138],
-  [512, 126],
-  [889, 121],
-  [1321, 155],
+  [135, 138, 12],
+  [512, 126, 13],
+  [889, 121, 17],
+  [1321, 155, 9],
 ]
-
-function land(b, { ground, season, restored }) {
-  for (const [x, y, w, h] of [
-    [115, 138, 43, 41],
-    [390, 172, 24, 29],
-    [493, 126, 51, 51],
-    [719, 143, 33, 33],
-    [869, 121, 48, 44],
-    [1309, 155, 35, 37],
-    [1419, 109, 22, 24],
-  ])
-    summit(b, x, y, w, h, season === 'autumn', ground)
-  for (const [x, y] of falls) {
-    stream(b, x, y, ground(x) - y + 6)
-    basin(b, x + 3, ground)
+function waterfall(b, ground, x, y, w) {
+  const { d, rnd } = b
+  for (let i = -1; i <= w; i++) {
+    const h = ground(x + i) - y + 2
+    d(i < 0 || i === w ? '#376383' : i % 4 ? '#61afbf' : '#5192ac', x + i, y - 4, 1, h + 4)
+    d('#cefafa', x + i, y - 4, 1, 3 + rnd() * 5)
+    for (let j = 7; j < h - 14; j += 19)
+      d(rnd() < 0.4 ? '#cbffff' : '#90dfde', x + i, y + j + rnd() * 8, 1, 3 + rnd() * 7)
   }
-  for (const [x, h] of [
-    [36, 99],
-    [251, 75],
-    [334, 49],
-    [601, 122],
-    [769, 57],
-    [950, 84],
-    [1000, 59],
-    [1204, 63],
-    [1283, 50],
-    [1381, 44],
-  ])
-    post(b, x, ground(x), h)
-  for (const [x, y, end, drop, depth] of [
-    [36, ground(36) - 87, 115, 133, 36],
-    [251, ground(251) - 64, 334, ground(334) - 40, 17],
-    [335, ground(335) - 32, 495, 126, 55],
-    [601, ground(601) - 110, 719, 143, 46],
-    [770, ground(770) - 48, 868, 121, 39],
-    [950, ground(950) - 73, 1000, ground(1000) - 50, 12],
-    [1000, ground(1000) - 48, 1120, ground(1120) - 80, 29],
-    [1204, ground(1204) - 54, 1309, 155, 22],
-  ]) {
-    cable(b, x, y, end, drop - y, depth)
-    cable(b, x, y + 1, end, drop - y, depth, '#784452')
+  for (let u = -23; u <= 23; u++) {
+    const a = x + Math.round(w / 2) + u
+    const top = ground(a) - Math.round(8 * (1 - (u / 24) ** 2))
+    d('#386483', a, top, 1, 12)
+    d('#8de2e4', a, top, 1, 2)
   }
-  lighthouse(b, 1120, ground(1120), restored)
+  for (const u of [0, 5, w - 1]) {
+    b.disk('#89e1ea75', x + u, ground(x + u) - 8, 9, 5)
+    b.disk('#d7ffff83', x + u, ground(x + u) - 7, 6, 4)
+  }
+  for (const u of [-14, -8, w + 7, w + 13])
+    b.rock(x + u, ground(x + u) + 3, 7, 11, [ink, plum, '#476482', '#87bfcb'])
 }
 
-function live(b, f) {
-  for (const [x, y] of falls) {
-    if (!near(f, x)) continue
-    const h = f.ground(x) - y - 10
-    spray(b, x + 3, f.ground, f.t)
-    for (let j = 0; j < 5; j++) b.d('#f4ffff', x + ((j * 9) % 7), y + ((f.t * 38 + j * 21) % h), 1, 4)
+function mast(b, x, top, ground) {
+  const { d, line } = b
+  const h = ground(x) - top
+  d(ink, x - 4, top, 9, h + 6)
+  d(timber, x - 2, top + 1, 4, h)
+  d(rose, x - 2, top + 1, 1, h - 1)
+  for (const v of [top + 5, top + 21, top + h - 13]) {
+    d(ink, x - 7, v, 15, 5)
+    d(brass, x - 6, v + 1, 13)
   }
-  for (const [x, h] of [
-    [36, 99],
-    [251, 75],
-    [601, 122],
-    [950, 84],
-    [1381, 44],
-  ]) {
-    if (near(f, x)) pennant(b, x + 2, f.ground(x) - h + 4, f.t + x)
-  }
-  if (f.restored && near(f, 1120, 160)) {
-    const y = f.ground(1120)
-    const turn = Math.sin(f.t * 1.3)
-    const reach = Math.round(Math.abs(turn) * 116)
-    for (let i = 0; i < reach; i += 3) {
-      const extent = 4 + Math.floor(i * 0.07)
-      b.d(
-        i < 55 ? '#ffdb8733' : '#ffdb871c',
-        1120 + Math.sign(turn) * i,
-        y - 121 - extent,
-        3,
-        2 * extent,
-      )
+  for (const s of [-1, 1]) line(ink, x + s * 13, top + 6, x, top + 20, 2)
+  d(ink, x - 16, top + 4, 33, 4)
+  d(peach, x - 15, top + 4, 31)
+}
+
+function loft(b, ground, on) {
+  const { d, line } = b
+  // A half-rigged wing rests over the sailmaker's open workshop.
+  const x = 212
+  for (const u of [174, 245]) mast(b, u, 168, ground)
+  d(ink, 173, 165, 73, 31)
+  for (let i = 176; i < 243; i += 5) d(timber, i, 166, 4, 28)
+  for (const u of [181, 218]) pane(b, u, 174, 20, 14, on)
+  for (let j = 0; j <= 40; j++) {
+    const w = Math.round(52 * Math.sqrt(1 - ((40 - j) / 40) ** 2))
+    d(ink, x - w, 126 + j, w * 2 + 1)
+    for (let i = -3; i < 3; i++) {
+      const left = Math.round(w * Math.sin((i * Math.PI) / 6)),
+        right = Math.round(w * Math.sin(((i + 1) * Math.PI) / 6))
+      if (right > left + 2) d(i % 2 ? '#ad4e4d' : '#d68b5c', x + left + 1, 126 + j, right - left - 1)
+      if (j === 22 || j === 23) d(cream, x + left, 126 + j, right - left)
     }
-    glint(b, 1120 + Math.round(turn * 12), y - 120, 4, cream)
+  }
+  d(ink, 155, 163, 114, 7)
+  d(peach, 156, 163, 112)
+  for (const u of [183, 198, 213]) {
+    d(ink, u, 195, 2, 21)
+    d(u === 198 ? '#bc4b4e' : teal, u - 4, 196, 10, 17)
+    d(peach, u - 3, 211, 8)
+  }
+  line(ink, 174, 197, 190, 181, 3)
+  line(ink, 245, 197, 229, 181, 3)
+  for (const u of [175, 194, 215, 233]) {
+    const foot = Math.max(ground(u), ground(u + 15))
+    crate(b, u, foot, 15, 15)
+  }
+  // Haul a basket up to the launch point.
+  mast(b, 334, 98, ground)
+  d(ink, 277, 105, 65, 6)
+  d(rose, 277, 106, 65)
+  line(ink, 334, 141, 305, 109, 4)
+  line(rose, 335, 141, 306, 109)
+  wheel(b, 284, 107, 7, brass, peach)
+  wheel(b, 333, 166, 14, rose, peach)
+  d(ink, 330, 110, 2, 43)
+  const y = on ? 118 : 132
+  d(ink, 284, 109, 2, y - 108)
+  for (const s of [-1, 1]) line(ink, 284, y, 284 + s * 10, y + 10)
+  crate(b, 273, y + 26, 23, 16)
+  for (let i = 0; i < 3; i++) {
+    d(ink, 324, 181 + i * 4, 18, 4)
+    d(peach, 325, 182 + i * 4, 16)
   }
 }
 
+function mooring(b, on) {
+  const { d, line, disk } = b
+  const x = 1120
+  for (const s of [-1, 1]) {
+    line(ink, x + s * 36, 223, x + s * 16, 118, 8)
+    line(timber, x + s * 36 + 1, 223, x + s * 16 + 1, 118, 4)
+    line(rose, x + s * 36 + 1, 223, x + s * 16 + 1, 118)
+    line(ink, x + s * 27, 177, x - s * 15, 124, 4)
+    line(brass, x + s * 27 + 1, 177, x - s * 15 + 1, 124)
+    d(ink, x + s * 36 - 4, 212, 16, 16)
+    d(rose, x + s * 36 - 3, 213, 14, 2)
+  }
+  for (const u of [1109, 1119]) d(ink, u, 121, 3, 106)
+  for (let v = 125; v < 224; v += 7) d(rose, 1110, v, 11, 2)
+  for (const v of [121, 174, 210]) {
+    d(ink, x - 41, v, 83, 8)
+    d(timber, x - 40, v + 1, 81, 4)
+    d(peach, x - 40, v + 1, 81)
+    for (let u = -37; u < 40; u += 7) d(ink, x + u, v - 10, 2, 10)
+    d(ink, x - 37, v - 12, 76, 3)
+    d(rose, x - 37, v - 12, 76)
+  }
+  d(ink, x - 22, 71, 45, 51)
+  d(on ? '#f28a50' : '#39476c', x - 19, 74, 39, 43)
+  disk(on ? peach : '#7186a8', x, 94, 17)
+  disk(on ? cream : '#9caac3', x, 94, 9, 15)
+  for (const u of [-16, -10, 9, 15]) d(ink, x + u, 71, 2, 48)
+  for (const v of [77, 108]) d(ink, x - 22, v, 45, 3)
+  shape(b, ink, [
+    [x - 30, 72],
+    [x, 44],
+    [x + 31, 72],
+  ])
+  shape(b, teal, [
+    [x - 28, 72],
+    [x, 45],
+    [x - 5, 72],
+  ])
+  path(b, peach, [
+    [x - 30, 72],
+    [x, 44],
+    [x + 30, 72],
+  ])
+  d(ink, x - 31, 70, 63, 5)
+  d(rose, x - 30, 70, 61)
+  d(ink, x - 1, 34, 3, 13)
+  disk(ink, x, 34, 3)
+  wheel(b, 1138, 151, 12, brass, peach)
+  if (on) glow(b, x, 94, 53, '#ffbd5621')
+}
+
+function airship(b, on, ground) {
+  const { d, disk, line } = b
+  const x = 1252,
+    y = 84
+  // The stern line stays fast while the bow line waits for its double knot.
+  mast(b, 1370, 141, ground)
+  line(ink, 1292, 101, 1370, 152, 2)
+  line(rose, 1292, 101, 1370, 152)
+  mast(b, 1236, 190, ground)
+  line(ink, 1242, 136, 1236, 197, 2)
+  line(brass, 1242, 136, 1236, 197)
+  if (on) {
+    cable(b, 1138, 151, 1210, -54, 10)
+    cable(b, 1138, 152, 1210, -54, 10, peach)
+    for (let i = 0; i < 2; i++) {
+      disk(ink, 1151 + i * 5, 147 - i * 2, 4)
+      disk(peach, 1151 + i * 5, 147 - i * 2, 3)
+      disk(timber, 1151 + i * 5, 147 - i * 2, 1)
+    }
+  }
+  shape(b, ink, [
+    [1293, 70],
+    [1326, 55],
+    [1322, 83],
+    [1328, 111],
+    [1295, 96],
+  ])
+  shape(b, '#bd5250', [
+    [1299, 72],
+    [1323, 60],
+    [1319, 83],
+    [1324, 106],
+    [1295, 94],
+  ])
+  for (const s of [-1, 1]) {
+    line(ink, x + s * 45, y + 13, x + s * 18, y + 48, 2)
+    line(ink, x + s * 20, y + 15, x + s * 12, y + 49)
+  }
+  disk(ink, x, y, 61, 30)
+  disk('#773e53', x, y, 59, 28)
+  disk('#cf6956', x, y - 5, 57, 22)
+  disk('#f4ae70', x - 3, y - 11, 50, 15)
+  disk('#ffdb98', x - 8, y - 17, 38, 8)
+  for (const u of [-47, -29, -10, 10, 29, 47]) {
+    const h = Math.round(29 * Math.sqrt(1 - (u / 60) ** 2))
+    for (let j = -h; j <= h; j++) {
+      const a = x + u + (1 - (j / h) ** 2) * u * 0.15
+      d(j < 0 ? '#a25a53' : '#573249', a, y + j, 2)
+    }
+  }
+  d(ink, x - 59, y, 120, 4)
+  d(brass, x - 58, y + 1, 118)
+  line(ink, x + 42, y, x + 75, y - 5, 3)
+  d(ink, x - 24, 122, 49, 17)
+  d(timber, x - 22, 124, 45, 12)
+  for (let u = -18; u < 19; u += 8) d(on ? peach : '#6a7493', x + u, 125, 5, 6)
+  d(rose, x - 22, 134, 45, 2)
+  d(ink, x - 17, 139, 35, 3)
+  d(ink, x + 24, 130, 10, 3)
+  d(ink, x + 32, 124, 2, 15)
+}
+
+function land(b, f) {
+  const { ground, restored } = f
+  for (const [x, y, w] of [
+    [105, 138, 53],
+    [490, 126, 48],
+    [683, 193, 30],
+    [857, 121, 57],
+    [1305, 155, 37],
+    [1421, 120, 23],
+  ])
+    summit(b, f, x, y, w)
+  for (const [x, y, w] of falls) waterfall(b, ground, x, y, w)
+  loft(b, ground, restored)
+  for (const [x, h] of [
+    [39, 126],
+    [377, 114],
+    [607, 177],
+    [754, 161],
+    [969, 129],
+    [1025, 160],
+  ])
+    mast(b, x, h, ground)
+  for (const [x, y, end, v, depth] of [
+    [39, 136, 104, 137, 15],
+    [334, 107, 377, 122, 8],
+    [491, 124, 607, 185, 24],
+    [607, 186, 754, 169, 28],
+    [754, 169, 856, 121, 28],
+    [969, 138, 1025, 169, 13],
+    [1025, 169, 1086, 175, 12],
+  ]) {
+    cable(b, x, y, end, v - y, depth)
+    cable(b, x, y + 1, end, v - y, depth, '#8f5154')
+  }
+  for (const x of [
+    26, 59, 269, 356, 448, 556, 604, 613, 759, 778, 815, 927, 969, 1039, 1168, 1205, 1273, 1356, 1391,
+  ]) {
+    b.rock(x, ground(x) + 2, 7 + (x % 5), 7 + (x % 9), [ink, plum, teal, '#90be97'])
+    b.tuft(x + 6, ground(x + 6))
+  }
+  mooring(b, restored)
+  airship(b, restored, ground)
+}
+
+const flags = [
+  [334, 99],
+  [607, 177],
+  [969, 129],
+  [1370, 141],
+]
+function live(b, f) {
+  const { d } = b
+  for (const [x, y, w] of falls) {
+    if (!near(f, x)) continue
+    const foot = f.ground(x + w / 2)
+    for (let j = 0; j < 7; j++) {
+      const u = x + ((j * 7) % w)
+      d('#d3ffff', u, y + ((f.t * 40 + j * 17) % (foot - y - 12)), 1, 5)
+      const a = (f.t * 1.8 + j * 0.37) % 1
+      const v = x + w / 2 + (j % 2 ? 1 : -1) * a * (11 + j)
+      d('#d3ffff', v, f.ground(v) - 5 - 36 * a * (1 - a), 2, 2)
+    }
+    for (let j = -3; j <= 3; j++) {
+      const u = x + w / 2 + j * 4
+      d('#c7ffff', u - 2, f.ground(u) - 5 + Math.sin(f.t * 6 + j), 5, 3)
+    }
+  }
+  for (const [x, y] of flags) if (near(f, x)) pennant(b, x + 2, y, f.t + x)
+  if (!f.restored || !near(f, 1120, 130)) return
+  const turn = Math.cos(f.t * 1.3)
+  for (let j = 0; j < Math.abs(turn) * 124; j += 4) {
+    const h = 4 + Math.round(j * 0.076)
+    d(j < 60 ? '#ffdb8733' : '#ffdb871c', 1120 + Math.sign(turn) * j, 94 - h, 4, h * 2)
+  }
+  d(cream, 1119 + 10 * turn, 86, 3, 16)
+}
 export const cloud = { back, land, live }

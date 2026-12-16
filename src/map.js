@@ -1,9 +1,11 @@
+import { sites } from './districts/play.js'
 import { chartRoutes } from './frontier/map.js'
 import { thresholds } from './nature/secrets.js'
 import { vines, floors, chamber, marks, hollow, rock } from './regions/lantern-hollow.js'
 import { roomName } from './interiors/visit.js'
 import { entrances, open } from './interiors/places.js'
 import {
+  paths,
   ledges,
   floorAt,
   regions,
@@ -106,6 +108,15 @@ export function chart(g) {
     dot(color, u, v - 3, 1, 7)
     dot(color, u - 1, v - 1, 3, 3)
   }
+  for (const site of sites) {
+    if (site.trail && !paths.has(site.trail)) continue
+    if (!g.errands.has(site.id) && !(site.requires && g.errands.has(site.requires))) continue
+    const u = X(site.x),
+      v = Y(floorAt(site.x, site.trail)) - 12
+    const c = g.errands.has(site.id) ? '#83e2cb' : '#ffdc9b'
+    dot(c, u - 2, v, 5)
+    dot(c, u, v - 2, 1, 5)
+  }
   const x = X(g.room?.outside ?? g.hero.x),
     y = Y(g.room ? (g.room.place.altitude ?? floorAt(g.room.outside)) : g.hero.y)
   for (let j = 0; j < 7; j++) dot('#ffffff', x - 6 + j, y - 10 + j, 13 - 2 * j, 1)
@@ -127,5 +138,6 @@ export function chart(g) {
         : g.trail || regions[g.region].name) +
     ' · ' +
     percent(g) +
-    '%'
+    '%' +
+    (g.errands.size ? ' · ' + g.errands.size + '/' + sites.length + ' errands' : '')
 }

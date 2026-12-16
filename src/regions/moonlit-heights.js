@@ -4,12 +4,13 @@ export default {
   start: 14,
   accent: '#9dd5ff',
   terrain: 'snow',
+  // A lee valley below the garden, a shelf at the den, then the rail ascent.
   profile: [
-    [152, 117, 85, 51],
-    [14, -15, 14, -16],
-    [-48, -87, -120, -96],
-    [-132, -167, -137, -171],
-    [-210, -244, -282, -317],
+    [152, 101, 85, 33],
+    [0, 4, 31, -21],
+    [-48, -87, -128, -119],
+    [-119, -162, -137, -192],
+    [-210, -226, -280, -317],
   ],
   camps: [56, 64, 72],
   extraCoins: [],
@@ -17,7 +18,7 @@ export default {
     {
       id: 'sky-garden',
       name: 'Sky Garden',
-      offsets: [-29, -57, -35, -16, -47, -30],
+      offsets: [-47, -62, -35, -35, -73, -46],
       from: 58,
       to: 65,
       rise: -368,
@@ -27,7 +28,7 @@ export default {
     {
       id: 'star-rail',
       name: 'Star Rail',
-      offsets: [0, -15, -15, -44, -44, -28, 0],
+      offsets: [12, 10, -38, -44, -44, -44, -11],
       from: 70,
       to: 78,
       rise: -350,

@@ -1,4 +1,5 @@
 import { waterfall } from './waterfall.js'
+import { runoff } from './scenery/runoff.js'
 import { emit } from './lighting/lights.js'
 import { cool, gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { pixels } from '@hermretro/hermatic-engine/core/pixels'
@@ -119,11 +120,14 @@ export function objects(ctx, p, g, t, animate) {
       crystal(dot, u, base(u - x), 12 + 12 * Math.abs(S(s.id + j)))
     }
   }
-  if (s.door !== null) waterfall(ctx, dot, s, x, y, t, Math.abs(s.x - g.hero.x) < 33)
+  if (s.door !== null) {
+    waterfall(ctx, dot, s, x, y, t, Math.abs(s.x - g.hero.x) < 33)
+    if (!s.trail) runoff(ctx, dot, s, x, y, t)
+  }
   if (s.camp) campfire(ctx, p, g, t, animate)
   if (s.bell) {
     ctx.save()
-    const offset = s.bell === 1 ? -38 : 18
+    const offset = s.bell === 1 ? -38 : 30
     ctx.translate(offset, 0)
     const ink = g.bells & s.bell ? '#a3ffe5' : '#ffc576'
     for (let i = -20; i < -16; i++) {

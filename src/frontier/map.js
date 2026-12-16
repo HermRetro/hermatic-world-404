@@ -4,7 +4,7 @@ import { brush, cream, peach } from '../brush.js'
 export function chartRoutes(g, cv, stats, location) {
   const ctx = cv.getContext('2d'),
     { d, disk, line } = brush(ctx)
-  const { tales, puzzles, trials, seen } = g.journey
+  const { tales, puzzles, trials, seen, post } = g.journey
   const { width: W, height: H } = cv
   const step = W / 6
   let lit = 0,
@@ -48,11 +48,24 @@ export function chartRoutes(g, cv, stats, location) {
       d(peach, x + 11, y - 6, 7)
       d(peach, x + 14, y - 9, 1, 7)
     }
+    if (post.received(zone.id) || post.destination() === zone) {
+      const color = post.received(zone.id) ? '#98ebc6' : cream
+      d('#101831', x - 23, y + 3, 11, 8)
+      d(color, x - 22, y + 4, 9, 6)
+      for (let j = 0; j < 4; j++) {
+        d('#563a55', x - 22 + j, y + 4 + j)
+        d('#563a55', x - 14 - j, y + 4 + j)
+      }
+    }
     if (friendly) d('#98ebc6', x - 15, y - 4, 4, 4)
     ctx.fillStyle = here ? cream : seen.has(zone.id) ? peach : '#9b9cb5'
     ctx.fillText(zone.name.split(' ')[0].toUpperCase(), x, y + 22, step - 3)
   }
   stats.textContent = lit + '/12 signals · ' + stars + '/12 stars · ' + friends + '/12 friends'
-  location.textContent = g.away.zone.name
+  const destination = post.destination()
+  const returned = routes.filter((zone) => post.received(zone.id)).length
+  location.textContent =
+    g.away.zone.name +
+    (destination ? ' · Mail to ' + destination.name : returned ? ' · ' + returned + '/12 parcels' : '')
   cv.setAttribute('aria-label', location.textContent + ', ' + stats.textContent)
 }

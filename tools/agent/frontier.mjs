@@ -1,3 +1,4 @@
+import { mailbox } from '../../src/frontier/post/round.js'
 import { routes, markers, jetty } from '../../src/frontier/routes.js'
 import { journey } from '../../src/frontier/journey.js'
 import { onFoot, board, crossing } from '../../src/frontier/travel.js'
@@ -15,7 +16,7 @@ export function guide() {
       ride: zone.ride || null,
       shortcut: zone.shortcut,
       terrain: zone.terrain.points,
-      sites: markers(zone),
+      sites: [...markers(zone), mailbox],
       resident: [170, 238],
       companion: [1188, 1234],
     })),

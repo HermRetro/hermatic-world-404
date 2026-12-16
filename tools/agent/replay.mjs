@@ -16,6 +16,7 @@ function snapshot(game, tick) {
     region: game.away?.zone.id ?? regions[game.region].id,
     ...(game.away
       ? {
+          mailTo: game.journey.post.destination()?.id ?? null,
           ride: game.away.ride || null,
           signals: game.journey.tales.state(game.away.zone.id),
           star:
@@ -56,6 +57,7 @@ export function replay({ route, hour }) {
       totalCoins,
       checkpoints,
       events,
+      errands: [...game.errands],
       discoveries: [...game.discoveries],
       final: checkpoints.at(-1),
     },

@@ -1,3 +1,4 @@
+import { sites } from '../src/districts/play.js'
 import { weatherTypes, phenomena } from '../src/nature/climate.js'
 import { habitatSizes } from '../src/nature/simulation.js'
 import { regions } from '../src/regions/index.js'
@@ -176,6 +177,23 @@ export function compile(doc) {
     if ('y' in change) valid(canShape(p, map), 'Fixed elevation')
     if ('coin' in change) valid(!lockedCoin(p), 'Reserved pickup')
     if ('camp' in change) valid(!p.trail && p !== map.start && !p.flag, 'Reserved camp')
+  }
+  for (const site of sites) {
+    const name = site.trail ?? ''
+    const path = map.paths.get(name)
+    valid(
+      path &&
+        path[0].style === base.paths.get(name)[0].style &&
+        path[0].x <= site.x &&
+        site.x <= path.at(-1).x,
+      'Missing path for ' + site.label,
+    )
+    valid(
+      !map.ledges.some(
+        (p) => p.trail === name && Math.abs(site.x - p.x) <= 23 && (p.door !== null || p.ladder),
+      ),
+      'Entrance overlaps ' + site.label,
+    )
   }
   const surfaces = new Map()
   for (const [name, route] of map.paths) {

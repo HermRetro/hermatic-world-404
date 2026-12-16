@@ -4,12 +4,13 @@ export default {
   start: 9,
   accent: '#80eee6',
   terrain: 'cave',
+  // Two fault bowls separated by the camp spur. Leave a shelf over Echo Lake.
   profile: [
-    [279, 312, 342, 309],
-    [328, 364, 398, 422],
-    [389, 357, 382, 412],
-    [380, 341, 310, 335],
-    [301, 265, 227, 191],
+    [264, 315, 367, 362],
+    [328, 342, 398, 442],
+    [421, 370, 370, 394],
+    [380, 325, 310, 332],
+    [284, 236, 225, 175],
   ],
   camps: [40, 48],
   extraCoins: [],
@@ -17,7 +18,7 @@ export default {
     {
       id: 'crystal-deep',
       name: 'Crystal Deep',
-      offsets: [31, 65, 79, 114, 85, 51, 27],
+      offsets: [8, 63, 114, 114, 114, 59, 46],
       from: 42,
       to: 50,
       rise: 404,

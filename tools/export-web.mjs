@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { exportWeb } from '@hermretro/hermatic-engine/export/web'
@@ -10,11 +11,23 @@ const [, engineRevision] = /^file:vendor\/hermatic-engine-([0-9a-f]{40})\.tgz$/.
 let revision = null
 if (existsSync(new URL('../.git', import.meta.url)) && !git('status', '--porcelain'))
   revision = git('rev-parse', 'HEAD')
-await exportWeb({
-  target: process.argv[2] ?? 'web',
+const target = process.argv[2] ?? 'web'
+const streaming = target === 'web' || target === 'webview'
+const { stats } = await exportWeb({
+  target,
+  streaming,
+  alias: streaming
+    ? [
+        {
+          find: /^(\.\.?\/)stream\/(?:library|rules)\.js$/,
+          replacement: fileURLToPath(new URL('../src/stream/browser.js', import.meta.url)),
+        },
+      ]
+    : undefined,
   wasm: process.argv.includes('--wasm'),
   id: 'world-404',
   entry: '404.html',
   revision,
   engineRevision,
 })
+if (stats) console.log('Startup bytes', stats.startupBytes, 'Deferred bytes', stats.deferredBytes)
