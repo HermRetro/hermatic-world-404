@@ -1,43 +1,56 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { dirname, join, relative } from 'node:path'
-import { createRequire } from 'node:module'
+import { readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { asset, digest, latest, preparePin } from '../scripts/release/upstream.mjs'
 
-const require = createRequire(import.meta.url)
+const name = '@hermretro/hermatic-engine'
+const fileFor = (revision) => 'vendor/hermatic-engine-' + revision + '.tgz'
+const dependency = () => JSON.parse(readFileSync('package.json')).dependencies[name].slice(5)
 
-// Keep git-archive's revision comment. Compile only the selected commit, even
-// when the sibling checkout contains a different build or uncommitted edits.
-export function engineArchive(git, revision, manifest) {
-  const paths = ['package.json', 'engine', 'editor', 'tools']
-  if (manifest.exports?.['./export/native']) paths.push('Cargo.toml', 'Cargo.lock', 'native')
-  const archive = (...extra) =>
-    git('archive', '--format=tar.gz', ...extra, '--prefix=package/', revision, '--', ...paths)
-  if (!manifest.exports?.['./world']) return archive()
-  if (require('typescript/package.json').version !== manifest.devDependencies.typescript)
-    throw Error('Install the engine’s pinned TypeScript version before pinning this revision')
+export function verifyEngine(bytes, release) {
+  const pkg = JSON.parse(execFileSync('tar', ['-xOzf', '-', 'package/package.json'], { input: bytes }))
+  if (pkg.name !== name || pkg.version !== release.version || pkg.hermaticRevision !== release.revision)
+    throw Error('Engine package does not match the release tag and commit')
+  return pkg
+}
 
-  const scratch = mkdtempSync(join(tmpdir(), 'hermatic-source-'))
-  try {
-    const source = git('archive', revision, '--', 'engine', 'sdk', 'tsconfig.sdk.json')
-    execFileSync('tar', ['-xf', '-'], { input: source, cwd: scratch })
-    execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'), '-p', 'tsconfig.sdk.json'], {
-      cwd: scratch,
-      stdio: 'inherit',
-    })
-    const extra = []
-    const lib = join(scratch, 'lib')
-    for (const file of readdirSync(lib, { recursive: true, withFileTypes: true })
-      .filter((file) => file.isFile())
-      .map((file) => join(file.parentPath, file.name))
-      .sort()) {
-      extra.push('--prefix=package/' + relative(scratch, dirname(file)) + '/', '--add-file=' + file)
-    }
-    paths.push('docs')
-    return archive(...extra)
-  } finally {
-    const files = readdirSync(scratch)
-    if (files.every((name) => ['engine', 'sdk', 'lib', 'tsconfig.sdk.json'].includes(name)))
-      rmSync(scratch, { recursive: true })
+export function installEngine(release, bytes) {
+  verifyEngine(bytes, release)
+  const previous = dependency()
+  const file = fileFor(release.revision)
+  if (file === previous) {
+    if (digest(readFileSync(file)) !== digest(bytes))
+      throw Error('The pinned engine archive has changed')
+    return false
   }
+  writeFileSync(file, bytes, { flag: 'wx' })
+  execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', 'file:' + file], {
+    stdio: 'inherit',
+  })
+  if (dependency() !== file) throw Error('Failed to update engine dependency')
+  if (/^vendor\/hermatic-engine-[a-f0-9]{40}\.tgz$/.test(previous)) {
+    readFileSync(previous)
+    unlinkSync(previous)
+  }
+  return true
+}
+
+export function enginePin(write, commit = true) {
+  const release = latest('HermRetro/hermatic-engine')
+  if (!release) {
+    const message = 'Waiting for the first stable Hermatic Engine release'
+    if (write) throw Error(message)
+    console.log(message)
+    return null
+  }
+  const { version, revision } = release
+  const message = 'Use Hermatic Engine ' + version
+  console.log(message, revision)
+  if (write) {
+    const bytes = asset(release, 'hermatic-engine.tgz', 32 * 1024 * 1024)
+    if (installEngine(release, bytes) && commit) {
+      preparePin(message, ['vendor', 'package.json', 'package-lock.json'])
+      return null
+    }
+  }
+  return release
 }

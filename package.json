@@ -1,9 +1,10 @@
 {
   "name": "@hermretro/hermatic-world-404",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "release": "node scripts/release/game.mjs",
     "dev": "vite",
     "apply-world": "node tools/apply-world.mjs",
     "build": "tsc --noEmit && node tools/export-web.mjs",

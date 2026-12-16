@@ -15,7 +15,7 @@ npm run dev
 
 Open [the game](http://localhost:5174/404.html) or [the editor](http://localhost:5174/editor/). To run browser checks on another installed browser, use `BROWSER=firefox node --test tests/browser.test.mjs tests/editor.test.mjs` or set `BROWSER=webkit`.
 
-The source package in `vendor/` pins one full engine commit. It lets local and CI builds run without credentials for another private repository. To adopt a tested engine revision, run `npm run pin-engine -- <full-engine-commit-id>` with the engine checked out beside this repository, then test and commit the archive change with both package files.
+The verified engine package in `vendor/` keeps ordinary builds independent of private GitHub access. To test an upgrade locally, run `npm run pin-engine` with the GitHub CLI signed in. It takes the latest stable engine release. Test and commit the archive and both package files together.
 
 ## Desktop and browser builds
 
@@ -37,7 +37,11 @@ Deploy the complete export together. Serve the missing-page entry at any depth a
 
 Run `npm run measure:web` against the finished export for startup bytes, gzip estimates and Chromium frame timings. Use `npm run measure:web -- dist .hermatic/measure previous-opening.png` to save the report and check the opening against a reference captured with the same browser and display settings.
 
-The [website](https://github.com/HermRetro/hermretro-site) imports a verified export with `npm run import-game -- ../hermatic-world-404/dist`. Test the website separately. Ordinary work and pull requests target `dev`. Only explicit approval for a release allows a change to `main`.
+Develop and target pull requests on `main`. Pushes run checks only. With the GitHub CLI signed in, `npm run release` previews the next stable tag. Tags start at `0.0.1` and increment the highest `0.0.x` patch. The source package uses `0.0.0` for development. Only override the tag when requested with `--version 1.0.0`.
+
+Run `npm run release -- --prepare` to adopt the latest stable engine. Preparation verifies the GitHub asset digest and package metadata, runs tests and pushes a candidate commit to `main` if the pin changed. Wait for the Linux and macOS checks. An initial stable engine release is required.
+
+When explicitly approved, run `npm run release -- --publish`. It also prepares a changed engine and stops for checks in that case. Run the same command again once green. The only uploaded assets are `world-404-web.tar.gz` (the hosted browser game) and `manifest.json` (versions, commits and SHA-256 checksums). Desktop and offline builds remain available locally. The [website](https://github.com/HermRetro/hermretro-site) takes the latest stable game at its own release preparation. Publishing this game never deploys the website.
 
 Game history was extracted from HermRetro/hermatic-engine at `ae5aee2ef6cd22b294f6998369a6b223a22f2cad`.
 
