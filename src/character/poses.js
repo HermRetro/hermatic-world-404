@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import portrait from './portrait.json' with { type: 'json' }
+import { drawHead, drawShirt, strideArms } from './outfit.js'
 
 // Coordinates in the portrait's two-pixel grid. The soles end at row 38.
 // Each pair of legs starts at the hem, so lowering the hips keeps the boots planted.
@@ -82,68 +82,8 @@ const kneeling = [
   'WKKKKW..WKKKKKKKW',
   '.WWWW....WWWWWWW.',
 ]
-const shirt = [
-  'WKKKKKKKKKW',
-  'WKKKKKKKKKW',
-  'WKKWWWWWKKW',
-  'WKKKKKKKKKW',
-  'WKKWWWWWWKW',
-  '.WKKKKKKKW.',
-  'WKKKKKKKKKW',
-  'WKKKKKKKKKW',
-  'WKKKKKKKKKW',
-]
-const skirt = ['WKKKKKKKKKKKW', 'WKWKKKKKKKKKW']
-
-// Sleeves include the little white cuff and hand. The root overlaps the shoulder.
-const relaxed = ['..WKK', '.WKKK', 'WKKKW', 'WKKW', 'WKWW', '.WW']
-const bent = ['....WKK', '...WKKK', 'WW.WKKW', 'WKWWKKW', 'WKKKKW', '.WWWW']
-const extended = ['.WW', 'WKKWWWWWW', 'WKWWKKKKKK', 'WKKKKKKKKK', '.WWWWWWKKW', '.......WW']
-const palm = ['.WW', 'WKKW', 'WKWKWWWWWW', 'WKWWKKKKKKK', 'WKKKKKKKKKK', '.WWWWWWWWW']
-const warming = ['.......WKK', '.....WWKKK', '...WWKKKKW', '.WWKKKKWW', 'WKWWKWW', 'WKKKW', '.WWW']
-const grip = [
-  '.WWW',
-  'WKKKW',
-  'WKWWKW',
-  'WKKKKW',
-  '.WKKW',
-  '.WKKW',
-  '.WKKW',
-  '..WKKW',
-  '..WKKKW',
-  '...WKKKW',
-  '....WKKKK',
-  '.....WWKKK',
-  '.......WWW',
-]
-const raised = [
-  '.WW',
-  'WKKW',
-  'WKWW',
-  'WKKW',
-  '.WKKW',
-  '.WKKKW',
-  '..WKKKW',
-  '...WKKKK',
-  '....WWKK',
-  '......WW',
-]
-const shade = [
-  '..WWWW',
-  '.WKKKKW',
-  'WKWWWW',
-  'WKKW',
-  'WKKW',
-  'WKKW',
-  'WKKW',
-  'WKKW',
-  '.WKKW',
-  '.WKKKW',
-  '..WKKKK',
-  '...WKKKK',
-  '....WWKK',
-  '......WW',
-]
+const skirt = ['.WKKKKKKKKKW.', 'WKKKKKKKKKKKW', 'WKWKKKKKKKKKW']
+const grip = ['low', 'reach', 'lift', 'hold', 'high']
 
 // Looping actions use signed beats for the two sides of a stride. For gestures,
 // a zero beat hands control back to the exact incoming movement or idle frame.
@@ -178,26 +118,15 @@ function draw(kind, beat) {
     }
   }
 
-  function body(legs, lean, nod = 0, flip = false) {
+  function body(legs, lean, nod, flip, left = 'rest', right = 'rest') {
     const drop = 9 - legs.length
     stamp(legs, 2, 29 + drop, flip)
-    for (const [i, row] of shirt.entries())
-      stamp([row], 5 + Math.round((lean * (8 - i)) / 8), 20 + drop + i)
-    stamp(skirt, 4, 27 + drop)
-
-    // Keep the original one-pixel face detail, including the asymmetric fringe.
+    stamp(skirt, 4, 26 + drop)
     const x = lean * 2
-    const y = (drop + nod) * 2
-    for (let j = 0; j < 46; j++) {
-      const row = portrait[j]
-      for (let i = 0; i < row.length;) {
-        const start = i
-        const color = row[i++]
-        while (row[i] === color) i++
-        if (color !== '.') block(x + start, y + j, i - start, 1, color === 'K' ? '#000' : '#fff')
-      }
-    }
-    block(x + 16, y + 32, 2, 2, '#000')
+    const y = drop * 2 + nod
+    drawHead(ctx, 28 + x, 18 + y)
+    // The shoulders lean less than the head and stay above the hips.
+    drawShirt(ctx, 28 + lean, 18 + drop * 2, left, right)
     if (kind === 'shake' || kind === 'look' || kind === 'kneel') {
       block(x + 11, y + 24, 15, 6, '#fff')
       for (const eye of [12, 20]) {
@@ -209,37 +138,32 @@ function draw(kind, beat) {
 
   switch (kind) {
     case 'climb':
-      body([standing, toeOff, rung][n], -side, 0, beat < 0)
-      stamp(beat > 0 ? grip : raised, -2, 14 - 2 * beat)
-      stamp(beat < 0 ? grip : raised, beat < 0 ? 14 : 13, 14 + 2 * beat, true)
+      body([standing, toeOff, rung][n], -side, 0, beat < 0, grip[2 + beat], grip[2 - beat])
       break
     case 'push':
-      body(n === 1 ? stride : toeOff, -2 - n, n > 1 ? 2 : 1, beat < 0)
-      stamp(palm, -8, 18)
-      stamp(extended, -8, 23)
+      body(n === 1 ? stride : toeOff, -2 - n, n > 1 ? 2 : 1, beat < 0, 'reach', 'bent')
       break
     case 'step':
-      body([stride, toeOff, passing, toeOff][n - 1], -1, 0, n === 4)
-      stamp(beat > 0 ? bent : relaxed, beat > 0 ? n - 2 : 4 - n, n === 3 ? 21 : 22)
+      body(
+        [stride, toeOff, passing, toeOff][n - 1],
+        -1,
+        0,
+        n === 4,
+        ...strideArms(n - 1 + (beat < 0 ? 4 : 0)),
+      )
       break
     case 'kneel':
-      body([standing, bend, crouch, kneeling][n - 1], -n, n >= 3 ? 2 : 1)
-      stamp(n >= 3 ? warming : bent, n >= 3 ? -5 : 0, 21 + n)
+      body([standing, bend, crouch, kneeling][n - 1], -n, n >= 3 ? 2 : 1, false, n >= 3 ? 'low' : 'bent')
       break
     case 'reach':
-      body(standing, -Math.ceil(n / 2))
-      if (n === 1) stamp(bent, 0, 21)
-      else stamp(extended, 1 - 2 * n, 24 - n)
+      body(standing, -Math.ceil(n / 2), 0, false, ['back', 'bent', 'low', 'reach'][n - 1])
       break
     case 'duck':
-      body([stride, bend, crouch][n - 1], -n, n)
-      stamp(bent, 1 - n, 22 + n)
+      body([stride, bend, crouch][n - 1], -n, n, false, 'bent', 'bent')
       break
     case 'shake': {
       const sway = [1, -2, -3, 1, 3, 1, -2, -1][n - 1]
-      body(standing, sway, Math.abs(sway) === 3 ? 0 : 1)
-      stamp(relaxed, 3 + sway, 22)
-      stamp(relaxed, 13 + sway, 22, true)
+      body(standing, sway, Math.abs(sway) === 3 ? 0 : 1, false)
       // The second spray leaves the hair on the return shake.
       for (const dir of [-1, 1]) {
         const age = dir === -1 ? n - 2 : n - 4
@@ -251,10 +175,7 @@ function draw(kind, beat) {
       break
     }
     case 'look':
-      body(standing, -1, n >= 3 ? -1 : 0)
-      if (n === 1) stamp(bent, 0, 20)
-      else if (n === 2) stamp(raised, -1, 14)
-      else stamp(shade, -2, 13 - n)
+      body(standing, -1, n >= 3 ? -1 : 0, false, ['bent', 'lift', 'hold', 'high'][n - 1])
       break
   }
   return image

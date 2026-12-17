@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { drawShirt } from '../src/character/outfit.js'
+import portrait from '../src/character/portrait.json' with { type: 'json' }
 import { pose } from '../src/character/poses.js'
 
 const gestures = ['kneel', 'reach', 'duck', 'shake', 'look']
@@ -26,6 +28,41 @@ class Frame {
     }
   }
 }
+
+test('The narrow cuffs stay inside the hair silhouette and clear both shirt stripes', () => {
+  const cuffs = {
+    rest: [10, 54],
+    back: [8, 52],
+    bent: [8, 50],
+    low: [8, 48],
+    reach: [7, 46],
+    lift: [8, 45],
+    hold: [8, 43],
+    high: [8, 41],
+  }
+  for (const [sleeve, [cx, cy]] of Object.entries(cuffs)) {
+    const frame = new Frame(48, 76)
+    drawShirt(frame, 0, 0, sleeve, sleeve)
+    for (let y = 0; y < frame.height; y++) {
+      const row = frame.pixels.subarray(y * frame.width, (y + 1) * frame.width)
+      if (!row.some(Boolean)) continue
+      assert.ok(row.findIndex(Boolean) >= 2 && row.findLastIndex(Boolean) < 40, sleeve)
+      assert.ok(y >= 36 && y < 59, sleeve)
+    }
+    for (let y = 44; y < 52; y++) {
+      for (let x = 14; x < 28; x++) {
+        assert.equal(frame.pixels[y * frame.width + x], portrait[y][x] === 'K' ? 1 : 2, sleeve)
+      }
+    }
+    // Each hand has one uninterrupted two-by-four white mark inside a black rim.
+    for (const x of [cx, 42 - cx]) {
+      for (let y = cy - 2; y < cy + 2; y++) {
+        const at = y * frame.width + x
+        assert.deepEqual([...frame.pixels.slice(at - 2, at + 2)], [1, 2, 2, 1], sleeve)
+      }
+    }
+  }
+})
 
 test('Inactive poses and the ends of gestures preserve the incoming hero frame', () => {
   const base = Object.freeze({})
