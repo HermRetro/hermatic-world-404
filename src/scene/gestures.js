@@ -24,7 +24,8 @@ export function gestures() {
     warp,
     owner
   return (base, g, h, event, t, exit) => {
-    if (!t || !g.started) return base
+    if (!g.started) return base
+    if (!t) return h.ladderStart ? pose('climb', 0.25, base) : base
     if (owner !== g || warp !== g.warp) {
       owner = g
       kind = ''
@@ -41,7 +42,16 @@ export function gestures() {
     if (exit && (exit.departing || (h.ground && Math.abs(h.vx) < 2)))
       return pose(exit.pace, exit.progress, base)
     if (h.climbing?.access === 'lift') return base
-    if (h.climbing) return pose(g.room?.slope ? 'step' : 'climb', Math.abs(h.y / 36) % 1, base)
+    if (h.climbing) {
+      if (g.room?.slope) return pose('step', Math.abs(h.y / 36) % 1, base)
+      // Four nine-pixel gaps per step give each hand 232 ms at 155 px/s.
+      // Use a signed distance so descending reverses the same sequence,
+      // including on ladders that cross world height zero.
+      const start = h.ladderStart
+      const phase = ((start?.rungY ?? 0) - h.y) / 72
+      const edge = start ? Math.min(Math.abs(h.y - start.y), Math.abs(h.climbing.y - h.y)) : Infinity
+      return pose('climb', phase - Math.floor(phase), base, edge)
+    }
     if (!h.ground && !g.away?.ride) return base
     if (g.trail === hollow && !g.room && !g.away && Math.abs(h.vx) > 1) {
       for (const c of crates) {

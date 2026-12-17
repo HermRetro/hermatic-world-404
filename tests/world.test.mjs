@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { floorAt, start } from '../src/atlas.js'
+import { follow, ladderX } from '../src/camera.js'
+import { floorAt, shafts, start } from '../src/atlas.js'
 import { advance, newGame, step } from '../src/game.js'
 
 function run(game, count, keys = {}) {
@@ -72,4 +73,37 @@ test('The opening trail is safe in either direction even during a buffered jump'
   run(g, 100, { left: true })
   assert.equal(g.hero.y, floorAt(g.hero.x))
   assert.equal(g.phase, 'playing')
+})
+
+test('Outdoor climbs keep their travel time and a steady screen position between landings', () => {
+  for (const { top, bottom, x } of shafts.filter((s) => s.kind === 'ladder')) {
+    const game = newGame()
+    const h = game.hero
+    game.trail = top.trail
+    Object.assign(h, { x, y: top.y, lastFloor: top.y, ground: top })
+    const view = { x: 0, y: top.y, warp: game.warp }
+    const ticks = Math.ceil((bottom.y - top.y) / (155 * step))
+    for (const down of [true, false]) {
+      const goal = down ? bottom : top
+      const input = down ? { drop: true } : { upTap: true }
+      h.x = x - 12
+      for (let i = 0; i < ticks; i++) {
+        advance(game, i === 0 ? input : {})
+        follow(view, game, step, 512, false)
+        if (i === 0) {
+          assert.ok(ladderX(h, false) < x)
+          assert.equal(ladderX(h, true), x)
+          assert.equal(h.ladderStart.rungY, bottom.y - 5)
+        }
+        if (i === ticks - 1) break
+        assert.equal(h.climbing, goal)
+        if (Math.abs(h.y - h.ladderStart.y) >= 18) {
+          assert.equal(ladderX(h, false), x)
+          assert.equal(Math.round(h.y) - Math.round(view.y - 239), down ? 248 : 230)
+        }
+      }
+      assert.equal(h.ground, goal)
+      assert.equal(h.ladderStart, null)
+    }
+  }
 })

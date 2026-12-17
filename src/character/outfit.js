@@ -1,11 +1,9 @@
 import portrait from './portrait.json' with { type: 'json' }
 
 // Two tips of hair share the first rows of the shirt in the source portrait.
-export const baseRows = portrait.map((row, y) => {
-  if (y < 44 || y >= 52) return row
-  if (y < 46) return row.slice(0, 12) + '.'.repeat(24) + row.slice(36)
-  return '.'.repeat(row.length)
-})
+const headRows = portrait
+  .slice(0, 46)
+  .map((row, y) => (y < 44 ? row : row.slice(0, 12) + '.'.repeat(24) + row.slice(36)))
 
 // Each path starts at the shoulder. Offsets are outward and down in portrait
 // pixels, so the same small set of bends works on both sides of the shirt.
@@ -31,6 +29,11 @@ const sleeves = {
     [4, 4],
     [6, 2],
   ],
+  rail: [
+    [2, 2],
+    [4, 2],
+    [6, 0],
+  ],
   reach: [
     [2, 2],
     [4, 2],
@@ -55,11 +58,6 @@ const sleeves = {
     [6, -2],
     [6, -5],
   ],
-}
-
-const swing = ['reach', 'bent', 'rest', 'back', 'back', 'back', 'rest', 'bent']
-export function strideArms(frame) {
-  return [swing[frame], swing[(frame + 4) % 8]]
 }
 
 function arm(ctx, x, y, side, pose) {
@@ -102,12 +100,13 @@ function artwork(ctx, rows, x, y, top, bottom, left, right) {
 }
 
 export function drawHead(ctx, x, y) {
-  artwork(ctx, baseRows, x, y, 0, 46, 0, 48)
+  artwork(ctx, headRows, x, y, 0, 46, 0, 48)
   ctx.fillStyle = '#000'
   ctx.fillRect(x + 16, y + 32, 2, 2)
 }
 
-export function drawShirt(ctx, x, y, left = 'rest', right = 'rest') {
+export function drawShirt(ctx, x, y, left, right) {
+  if (!left && !right) return artwork(ctx, portrait, x, y, 44, 52, 10, 32)
   arm(ctx, x + 14, y + 46, -1, left)
   arm(ctx, x + 28, y + 46, 1, right)
   // Keep both original stripes intact even when the elbows turn inward.

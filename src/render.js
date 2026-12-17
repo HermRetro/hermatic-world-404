@@ -23,7 +23,7 @@ import { effects } from './effects.js'
 import { landscape } from './landscape.js'
 import { campfire } from './campfire.js'
 import { air, objects } from './objects.js'
-import { follow, opening } from './camera.js'
+import { follow, ladderX, opening } from './camera.js'
 
 const scene = $('#scene'),
   layer = $('#game'),
@@ -192,7 +192,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     oy = Math.round(view.y - (phone ? 248 : 239))
   const X = (x) => Math.round(x) - ox,
     Y = (y) => Math.round(y) - oy
-  const x = X(h.x),
+  const x = X(ladderX(h, reduced)),
     y = Y(h.y)
   shiftSky(0, t, ox - opening(W), skyFor(forecastAt(g.world, ox + W / 2), reduced && !layout.map))
   const offset = Math.round((opening(W) - view.x) * 1.55 + (spawnX - h.x) * 1.44)

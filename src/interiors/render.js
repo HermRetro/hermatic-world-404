@@ -1,3 +1,4 @@
+import { ladderCamera, ladderX } from '../camera.js'
 import { marker, touch } from './trail.js'
 import { sanctuary, sanctuaryLife } from '../nature/sanctuary-art.js'
 import { clamp, lerp } from '@hermretro/hermatic-engine/core/math'
@@ -66,7 +67,9 @@ export function followRoom(view, g, dt, layout, reduce) {
       ? (left + right - W) / 2
       : clamp(h.x - W / 2 + (reduce ? 0 : h.vx * 0.1), left, right - W)
   view.x = clamp(lerp(view.x, target, blend), h.x - W + 28, h.x - 28)
-  view.y = lerp(view.y, h.lastFloor - H * 0.69, blend)
+  view.y = h.ladderStart
+    ? ladderCamera(h, H * 0.69, reduce)
+    : lerp(view.y, h.lastFloor - H * 0.69, blend)
   view.warp = g.warp
 }
 export function paintInterior(ctx, view, g, layout, t) {
@@ -116,5 +119,5 @@ export function paintInterior(ctx, view, g, layout, t) {
     marker(b, target.x, g.room.floor.y - height, t, true)
   }
   ctx.restore()
-  return { x: R(g.hero.x) - ox, y: R(g.hero.y) - oy }
+  return { x: R(ladderX(g.hero, !t)) - ox, y: R(g.hero.y) - oy }
 }

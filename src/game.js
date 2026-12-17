@@ -44,6 +44,7 @@ function spawn(ground) {
     buffer: 0,
     landing: 0,
     climbing: null,
+    ladderStart: null,
     lastFloor: ground === start ? spawnY : ground.y,
   }
 }
@@ -204,6 +205,7 @@ function access(g, shaft) {
   return { label: shaft.kind === 'lift' ? 'Ride' : null, run: () => climb(h, shaft) }
 }
 function climb(h, shaft) {
+  if (shaft.kind === 'ladder') h.ladderStart = { x: h.x, y: h.y, rungY: shaft.bottom.y - 5 }
   h.x = shaft.x
   h.climbing = h.ground === shaft.top ? shaft.bottom : shaft.top
   h.ground = null
@@ -221,6 +223,7 @@ function move(g, input) {
     if (h.y === goal.y) {
       h.ground = goal.ground ?? goal
       h.climbing = null
+      h.ladderStart = null
       h.vy = 0
       if (g.room) {
         g.room.floor = goal

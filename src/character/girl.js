@@ -2,8 +2,8 @@ import { $, motion } from '../shared.js'
 import { clamp, lerp, ease } from '@hermretro/hermatic-engine/core/math'
 import { outlinedSprite } from '../outlined-sprite.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { baseRows, drawHead, drawShirt, strideArms } from './outfit.js'
-import motionRows from './movement.json' with { type: 'json' }
+import motionRows from './movement.json'
+import faceRows from './portrait.json'
 
 const idles = [
   { name: 'Music bob', duration: 3, cooldown: 10, weight: 5 },
@@ -20,7 +20,7 @@ const idles = [
 function celebrationFrame(side, level) {
   const pic = canvas(104, 104),
     c = pic.getContext('2d'),
-    g = baseRows.map((r) => [...r])
+    g = faceRows.map((r) => [...r])
   const step = Math.abs(side),
     dx = side * 2,
     lift = level * 2
@@ -57,20 +57,17 @@ function celebrationFrame(side, level) {
   if (step === 2) stamp(feet, side < 0 ? 8 : 2, 56, side > 0)
   for (let y = 0; y < (step === 2 ? 58 : 76); y++) {
     const sy = y < 58 ? y + lift : y
-    const sx = y < 46 ? dx : 0
+    const sx = y < 44 ? dx : y < 52 ? Math.sign(side) * 2 : 0
     for (let x = 0; x < 48; x++) {
       const col = g[y][x]
       if (col !== '.') block(x + sx, sy, 1, 1, col)
     }
   }
-  const raised = ['rest', 'bent', 'lift'][step]
-  drawShirt(
-    c,
-    28 + Math.sign(side) * 2,
-    18 + lift,
-    side < 0 ? raised : 'rest',
-    side > 0 ? raised : 'rest',
-  )
+  if (step === 2) {
+    block(12, 56 + lift, 2, 2, 'K')
+    const sleeve = ['...WWK', '..WKKK', '.WWKKK', '.WKKKK', '..WWWK']
+    stamp(sleeve, side < 0 ? 0 : 30, 48 + lift, side > 0)
+  }
   return pic
 }
 // Two side steps, repeated once. Keep this arrival pose out of the idle rotation.
@@ -92,14 +89,22 @@ const celebration = idles.length
 const watching = celebration + 1
 const loops = [...idles.map((idle) => idle.duration), celebrationFrames.length / 10, 2.2]
 const firefly = idles.findIndex((idle) => idle.name === 'Firefly')
-const fireflyArm = ['rest', 'back', 'bent', 'reach', 'hold', 'high']
+/** @type {Array<[number, number, ...string[]] | null>} */
+const sleeveFrames = [
+  null,
+  [6, 46, '..WKK', '..WKK', '.WKKK', '.WKKK', '.WKKW', '.WWK', '.WWW'],
+  [4, 46, '...WKK', '..WWKK', '..WKKK', '.WKKKW', '.WWWW', '.WW'],
+  [2, 44, '....WKK', '.WWWWKK', '.WWKKKK', '..WKKKW', '...WWW'],
+  [0, 42, '..W', '..WWWWK', '..WKKWKK', '...WKKKK', '....WWW'],
+  [0, 38, '..WW', '.WWW', '.WKKW', '..WKKWW', '...WKKKK', '....WWKK', '......WW'],
+]
 const fireflyPath = [
   [0, -24, 29],
   [4, -13, 34],
   [8, -10, 29],
   [12, -1, 30],
-  [16, 7, 34],
-  [24, 7, 34],
+  [16, 2, 36],
+  [24, 2, 36],
   [28, -6, 32],
   [33, -14, 34],
   [38, -22, 20],
@@ -115,7 +120,20 @@ function tuckHair(g, lift) {
     }
   }
 }
-function fireflyGesture(tick, block, ctx) {
+function fireflyGesture(tick, lift, block, ctx) {
+  if (lift) {
+    block(12, 56, 2, 2, 'black')
+    if (lift > 1) {
+      block(8, 44, 6, 2, 'black')
+      block(8, 44, 2, 2, 'white')
+    }
+    const [x0, y0, ...rows] = sleeveFrames[lift]
+    rows.forEach((row, y) =>
+      [...row].forEach((pixel, x) => {
+        if (pixel !== '.') block(x0 + x * 2, y0 + y * 2, 2, 2, pixel === 'W' ? 'white' : 'black')
+      }),
+    )
+  }
   if (tick <= 0 || tick >= 38) return
   const i = fireflyPath.findIndex(([t]) => t >= tick)
   const [a, x1, y1] = fireflyPath[i - 1],
@@ -178,7 +196,7 @@ function frameFor(act, tick, blink) {
   if (cache.has(key)) return cache.get(key)
   const out = canvas(104, 104),
     c = out.getContext('2d'),
-    g = baseRows.map((r) => [...r])
+    g = faceRows.map((r) => [...r])
   const pi = Math.PI,
     round = Math.round,
     sin = Math.sin
@@ -242,7 +260,7 @@ function frameFor(act, tick, blink) {
   }
   for (let y = 0; y < 76; y++) {
     const move = round(sway * clamp((58 - y) / 16, 0, 1)),
-      Y = y < 46 ? y + nod : y
+      Y = y < 44 ? y + nod : y
     for (let x = 0; x < 48; x++) {
       const ch = g[y][x]
       if (ch === '.') continue
@@ -251,11 +269,11 @@ function frameFor(act, tick, blink) {
         name === 'Foot tap' && x < 22 && y > 65
           ? round((3 * Math.max(0, sin(u * 8 * pi)) * v * (y - 65)) / 10)
           : 0
-      block(x + move + flutter + (y < 46 ? tilt : 0), Y - tap, 1, 1, ch === 'W' ? 'white' : 'black')
+      block(x + move + flutter + (y < 44 ? tilt : 0), Y - tap, 1, 1, ch === 'W' ? 'white' : 'black')
     }
   }
-  drawShirt(c, 28 + round(sway * 0.75), 18, fireflyArm[lift])
-  if (act === firefly) fireflyGesture(tick, block, c)
+  if (nod < 0) block(13 + sway, 44 + nod, 16, -nod, 'black')
+  if (act === firefly) fireflyGesture(tick, lift, block, c)
   if (sleep && v > 0.8)
     for (let j = 0; j < 2; j++) {
       const z = (u * 3.5 + j * 0.5) % 1,
@@ -279,31 +297,31 @@ function frameFor(act, tick, blink) {
 }
 // The original Sunset poses face right. Mirror once into the idle sprite's
 // coordinate system, keeping the shoes on the same baseline in every frame.
-function movementFrame(rows, arms, compression = 0) {
+function movementFrame(rows) {
   const left = rows.map((row) => [...row].reverse().join(''))
   const padded = ['.'.repeat(32), ...left.map((row) => '.' + row + '.'), '.'.repeat(32)]
   const pose = outlinedSprite(padded, { K: '#000', W: '#fff' }, '#fff')
   const out = canvas(104, 104),
     ctx = out.getContext('2d')
   ctx.imageSmoothingEnabled = false
-  // Keep the original skirt and legs below the waist. The crown tracks the
-  // running bob, and landing compresses the space above the knees.
+  ctx.drawImage(pose, 16, 12, 64, 84)
+  // Follow the crown through the original bob and landing compression.
+  // Keep the source arms and lower hair in front of the moving body.
   const crown = left.findIndex((row) => row.includes('K'))
   const x = 18 + 2 * (left[crown].indexOf('K') - 10),
-    y = 12 + 2 * crown - compression
-  const waist = y + 52
-  ctx.drawImage(pose, 0, (waist - 12) / 2, 32, (96 - waist) / 2, 16, waist, 64, 96 - waist)
-  drawHead(ctx, x, y)
-  drawShirt(ctx, x, y, ...arms)
+    y = 12 + 2 * crown
+  const portrait = frameFor(-1, 0, false)
+  ctx.clearRect(x, y, 48, 34)
+  ctx.drawImage(portrait, 28, 18, 48, 34, x, y, 48, 34)
+  ctx.drawImage(portrait, 38, 52, 18, 6, x + 10, y + 34, 18, 6)
   return out
 }
 const movement = {
-  // The source run starts with the feet passing, two beats after full stride.
-  run: motionRows.run.map((rows, i) => movementFrame(rows, strideArms((i + 2) % 8))),
-  jumpUp: movementFrame(motionRows.jumpUp, ['bent', 'back']),
-  jumpTop: movementFrame(motionRows.jumpTop, ['lift', 'lift']),
-  fall: motionRows.fall.map((rows, i) => movementFrame(rows, i ? ['lift', 'reach'] : ['reach', 'lift'])),
-  land: movementFrame(motionRows.land, ['bent', 'bent'], 2),
+  run: motionRows.run.map(movementFrame),
+  jumpUp: movementFrame(motionRows.jumpUp),
+  jumpTop: movementFrame(motionRows.jumpTop),
+  fall: motionRows.fall.map(movementFrame),
+  land: movementFrame(motionRows.land),
 }
 export function currentFrame(p, walk, landing, tm) {
   if (choice === celebration) return celebrationFrames[Math.floor(idleAge * 10)]

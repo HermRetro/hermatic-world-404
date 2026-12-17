@@ -26,8 +26,9 @@ export function useFixture(g, input) {
   if (p.goal) {
     const down = p.goal.y > h.y
     if (!input.use && !(down ? input.drop : input.upTap)) return
-    h.x = p.x
     room.slope = (p.end - p.x) / (p.goal.y - h.y)
+    if (!room.slope) h.ladderStart = { x: h.x, y: h.y, rungY: Math.min(h.y, p.goal.y) }
+    h.x = p.x
     h.climbing = p.goal
     h.ground = null
     h.vx = h.buffer = 0
