@@ -28,6 +28,6 @@
   },
   "repository": "https://github.com/HermRetro/hermatic-world-404.git",
   "dependencies": {
-    "@hermretro/hermatic-engine": "file:vendor/hermatic-engine-c19ea43504975486ac92e2cf7a4dbe2f1a3f996d.tgz"
+    "@hermretro/hermatic-engine": "file:vendor/hermatic-engine-be3d62c3b441f78b053a5915747f750cea936c69.tgz"
   }
 }
