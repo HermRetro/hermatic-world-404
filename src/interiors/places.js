@@ -1,9 +1,20 @@
 import { sanctuaries, nearbySecret } from '../nature/secrets.js'
-import { cabinX, summit } from '../atlas.js'
+import { byKey, cabinX, floorAt, summit } from '../atlas.js'
 
 // Decks use local coordinates. Only the doors need to know where the trail is.
+// The lower floors also open onto the caves that run beneath the same building.
 const deck = (id, name, level, left, right) => ({ id, name, y: level * 144, left, right })
-const door = (outside, floor, x, needs = '') => ({ outside, floor, x, needs, label: 'Leave' })
+const door = (outside, floor, x, needs = '', site = null) => ({
+  outside,
+  trail: site?.trail ?? '',
+  altitude: site?.y ?? floorAt(outside),
+  site,
+  floor,
+  x,
+  needs,
+  label: 'Leave',
+})
+const outlet = (site, floor, x, needs) => door(site.x, floor, x, needs, site)
 const passage = (top, bottom, x, needs = '', run = 0) => ({ top, bottom, x, needs, run })
 const switchAt = (floor, x, label, unlock) => ({ floor, x, label, unlock })
 
@@ -29,14 +40,14 @@ export const places = [
     id: 'cabin',
     floors: [home, attic, cellar],
     doors: [door(cabinX, home, 204)],
-    links: [passage(attic, home, 398), passage(home, cellar, 86, 'bookcase')],
+    links: [passage(attic, home, 376, '', 60), passage(home, cellar, 86, 'bookcase', 80)],
     devices: [switchAt(home, 86, 'Pull', 'bookcase')],
   },
   {
     id: 'mill',
     floors: [mill, drive, tunnel],
     doors: [door(1996, mill, 196), door(2585, tunnel, 600, 'millrace')],
-    links: [passage(drive, mill, 350), passage(mill, tunnel, 105, 'millrace')],
+    links: [passage(drive, mill, 350, '', -62), passage(mill, tunnel, 105, 'millrace', 80)],
     devices: [switchAt(drive, 135, 'Pull', 'millrace')],
   },
   {
@@ -49,7 +60,7 @@ export const places = [
   {
     id: 'ruins',
     floors: [hall, crypt, vault],
-    doors: [door(3410, hall, 79)],
+    doors: [door(3410, hall, 79), outlet(byKey.get('mirror-grotto:5'), vault, 407, 'weight')],
     links: [passage(hall, crypt, 460, 'dials', -92), passage(crypt, vault, 105, 'weight', 92)],
     devices: [
       ...combination.map((_, dial) => ({ ...switchAt(hall, 190 + dial * 88, 'Turn', 'dials'), dial })),
@@ -59,15 +70,15 @@ export const places = [
   {
     id: 'caverns',
     floors: [lake, deep],
-    doors: [door(5060, lake, 68)],
-    links: [passage(lake, deep, 514)],
+    doors: [door(5060, lake, 68), outlet(byKey.get('crystal-deep:4'), deep, 72)],
+    links: [passage(lake, deep, 514, '', -80)],
     devices: [],
   },
   {
     id: 'observatory',
     floors: [lobby, dome],
     doors: [door(summit.x - 86, lobby, 132)],
-    links: [passage(dome, lobby, 395)],
+    links: [passage(dome, lobby, 395, '', -70)],
     devices: [{ floor: dome, x: 190, label: 'Look', unlock: '' }],
   },
 ]
@@ -84,8 +95,10 @@ export const open = (g, gate) => !gate.needs || g.discoveries.has(gate.needs)
 export function entrance(g) {
   const secret = nearbySecret(g)
   if (secret) return secret
-  if (g.room || g.trail || !g.hero.ground) return
-  return entrances.find((gate) => Math.abs(g.hero.x - gate.outside) < 28 && open(g, gate))
+  if (g.room || !g.hero.ground) return
+  return entrances.find(
+    (gate) => gate.trail === g.trail && Math.abs(g.hero.x - gate.outside) < 28 && open(g, gate),
+  )
 }
 
 // Both ends of a staircase are usable, even where the steps run diagonally.

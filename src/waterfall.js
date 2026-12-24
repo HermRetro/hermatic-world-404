@@ -229,7 +229,7 @@ export function passage(ctx, d, site, x, y, t, hero, reach = 0) {
   const kind = passageKind(site)
   let bank = banks.get(site)
   if (!bank) {
-    bank = kind === 'waterfall' ? buildCliff(site) : buildMouth(site, kind)
+    bank = kind === 'waterfall' ? buildCliff(site) : buildMouth(site)
     banks.set(site, bank)
   }
   ctx.drawImage(bank.image, x + bank.left, y + bank.top)

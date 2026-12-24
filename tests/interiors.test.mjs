@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bridgeCoin, cabinCoin, poolCoin, floorAt, nearest, start, summit } from '../src/atlas.js'
+import { bridgeCoin, byKey, cabinCoin, poolCoin, floorAt, nearest, start, summit } from '../src/atlas.js'
 import { action, advance, newGame, respawn } from '../src/game.js'
 import { lakeLife } from '../src/lake-life.js'
 import { entrances, places, combination } from '../src/interiors/places.js'
@@ -81,7 +81,7 @@ test('Every interior can be left by its entry, without awarding outdoor discover
 })
 test('Cabin attic, bookcase and cellar are connected and persist only on reaching camp', () => {
   const g = visit('cabin')
-  walk(g, 398)
+  walk(g, 436)
   use(g, 'Climb', { upTap: true })
   assert.equal(g.room.floor.id, 'attic')
   use(g, 'Down', { drop: true })
@@ -119,7 +119,7 @@ test('The millrace opens from inside and the second door works in reverse', () =
   const g = visit('mill')
   walk(g, 105)
   assert.equal(action(g), null)
-  walk(g, 350)
+  walk(g, 288)
   use(g, 'Climb')
   walk(g, 135)
   use(g, 'Pull')
@@ -132,7 +132,7 @@ test('The millrace opens from inside and the second door works in reverse', () =
   assert.equal(g.hero.x, 2585)
   use(g, 'Enter')
   assert.equal(g.room.floor.id, 'tunnel')
-  walk(g, 105)
+  walk(g, 185)
   use(g, 'Climb')
   assert.equal(g.room.floor.id, 'mill')
 })
@@ -153,11 +153,45 @@ test('The pine hollows join the camp and treehouse, and Echo Lake returns to the
   use(c, 'Down')
   walk(c, 54)
   assert.equal(c.room.floor.id, 'deep')
-  walk(c, 514)
+  walk(c, 434)
   use(c, 'Climb')
   walk(c, 68)
   use(c, 'Leave')
   assert.equal(c.hero.x, 5060)
+})
+test('Echo Lake opens onto Crystal Deep and either door leads back to its own trail', () => {
+  const g = visit('caverns')
+  walk(g, 514)
+  use(g, 'Down')
+  walk(g, 72)
+  use(g, 'Leave')
+  const mouth = byKey.get('crystal-deep:4')
+  assert.deepEqual([g.trail, g.hero.x, g.hero.y], [mouth.trail, mouth.x, mouth.y])
+  assert.equal(g.hero.ground, mouth)
+  use(g, 'Enter')
+  assert.equal(g.room.floor.id, 'deep')
+  walk(g, 434)
+  use(g, 'Climb')
+  walk(g, 68)
+  use(g, 'Leave')
+  assert.deepEqual([g.trail, g.hero.x, g.hero.y], ['', 5060, floorAt(5060)])
+})
+test('The Sun Vault stays sealed from Mirror Grotto until the pendulum is raised', () => {
+  const g = newGame()
+  const mouth = byKey.get('mirror-grotto:5')
+  g.trail = mouth.trail
+  Object.assign(g.hero, { x: mouth.x, y: mouth.y, ground: mouth })
+  assert.equal(action(g), null)
+  g.discoveries = new Set(['dials', 'weight'])
+  assert.equal(use(g, 'Enter'), 'ruins')
+  assert.equal(g.room.floor.id, 'vault')
+  walk(g, 197)
+  use(g, 'Climb')
+  walk(g, 368)
+  use(g, 'Climb')
+  walk(g, 79)
+  use(g, 'Leave')
+  assert.deepEqual([g.trail, g.hero.x], ['', 3410])
 })
 test('Each ruin mechanism reveals reversible stairs, with no way to descend while locked', () => {
   const g = visit('ruins')
@@ -185,7 +219,7 @@ test('Each ruin mechanism reveals reversible stairs, with no way to descend whil
 })
 test('Looking through the telescope never moves the hero or triggers the summit ending', () => {
   const g = visit('observatory')
-  walk(g, 395)
+  walk(g, 325)
   use(g, 'Climb')
   walk(g, 190)
   use(g, 'Look')

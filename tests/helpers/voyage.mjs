@@ -98,7 +98,7 @@ export async function openVoyage(t) {
     if (reload) await page.reload()
     await tick()
     assert.equal(await region(), 'Sunset Lake')
-    await seek('Voyage', 'a')
+    await seek('Voyage')
     await use('Voyage')
     await tick(900)
   }

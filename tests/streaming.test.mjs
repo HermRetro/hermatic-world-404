@@ -61,10 +61,15 @@ async function open(t) {
   assert.ok(scripts.length - opening.length >= 8)
   const bytes = opening.reduce((n, f) => n + statSync('dist/' + f).size, 0)
   assert.ok(bytes < 255 * 1024, 'Opening JavaScript exceeded budget: ' + bytes)
+  // The lake arrives on the way to the jetty. Only the voyage is left to stall.
+  await page.keyboard.down('d')
+  for (let i = 0; i < 80; i++) {
+    await run(1)
+    await page.locator('#scene:not([data-stream])').waitFor()
+  }
   late = true
-  await page.keyboard.down('a')
-  await run(32)
-  await page.keyboard.up('a')
+  await run(42)
+  await page.keyboard.up('d')
   await run(1)
   const use = async () => {
     await page.keyboard.press('e')

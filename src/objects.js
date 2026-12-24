@@ -5,7 +5,10 @@ import { pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { rigging } from './scene/rigging.js'
 import { cartridges, summit, floorAt, ledges } from './atlas.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
+import { entrances } from './interiors/places.js'
 const S = Math.sin
+// These locations are taken up by the mouth of a cave that leads indoors.
+const outlets = new Set(entrances.map((gate) => gate.site))
 const seams = new Set(['main:37', 'main:39', 'main:44', 'main:50', 'main:53'])
 function crystal(dot, x, y, n) {
   for (let j = 0; j < n; j++) {
@@ -236,7 +239,8 @@ export function objects(ctx, p, g, t, animate, trip = null) {
     if (s.requiresBells && g.bells !== 3) dot('#82425b', x - 12, a + 11, 25, 3)
     if (s.id === summit.id) for (let j = 0; j < 16; j++) dot('#332039', x + S(j * 0.6) * 2, a + j, 2)
   }
-  if (!animate || s.door !== null || s.camp || s.access || s.cart >= 0 || !s.trail) return
+  if (!animate || s.door !== null || outlets.has(s) || s.camp || s.access || s.cart >= 0 || !s.trail)
+    return
   const d = Math.hypot(g.hero.x - s.x, g.hero.y - s.y)
   const near = clamp((85 - d) / 60, 0, 1)
   const a = p.left + 9

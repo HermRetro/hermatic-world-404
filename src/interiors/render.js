@@ -40,14 +40,16 @@ function build(place, night) {
       x,
       floor: { y },
     } = gate
-    if (place.kind && place.kind !== 'tide') {
+    // The pool room paints its own pagoda door.
+    if (place.kind === 'tide') continue
+    if (place.kind) {
       ctx.save()
       ctx.beginPath()
       ctx.rect(x - 105, y - 150, 211, 150)
       ctx.clip()
       outcrop(b, x, () => y, place.kind, true)
       ctx.restore()
-    } else if (place.kind === 'tide' || place.id === 'caverns') cleft(b, x, y, place.kind ?? place.id)
+    } else if (place.id === 'caverns') cleft(b, x, y, place.id)
     else if (gate.needs) stonePassage(b, x, y)
     else if (place.id === 'mill' || place.id === 'cabin' || place.id === 'observatory')
       arch(b, x, y, place.id === 'observatory')

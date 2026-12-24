@@ -6,7 +6,7 @@ export function guide() {
   return {
     jetty,
     entrance: [
-      { ticks: 194, left: true },
+      { ticks: 731, right: true },
       { ticks: 1, use: true },
     ],
     regions: routes.map((zone) => ({

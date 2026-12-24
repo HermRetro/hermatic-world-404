@@ -20,12 +20,15 @@ const painters = {
   'star-rail': railway,
 }
 
-export function branchBounds({ route }) {
+// The firs of the rope walk spread wider than its deck.
+const boughs = 60
+export function branchBounds({ route, left, right }) {
+  const margin = route[0].style === 'pine-crown' ? boughs : 0
   const low = Math.max(...route.map((p) => p.y))
   const top = Math.min(...route.map((p) => p.y)) - 235
   const below = route[0].y > floorAt(route[0].x)
   const bottom = below ? low + 265 : Math.max(...route.map((p) => floorAt(p.x))) + 36
-  return { top, bottom, below }
+  return { left: left - margin, right: right + margin, top, bottom, below }
 }
 
 function surface({ d, left, right, floor, style, rnd }) {
@@ -50,10 +53,10 @@ function surface({ d, left, right, floor, style, rnd }) {
 
 export function branch({ name, route, left, right }) {
   const style = route[0].style
-  const { top, bottom, below } = branchBounds({ route })
-  const image = canvas(right - left + 1, bottom - top)
+  const { top, bottom, below, ...edge } = branchBounds({ route, left, right })
+  const image = canvas(edge.right - edge.left + 1, bottom - top)
   const ctx = image.getContext('2d')
-  ctx.translate(-left, -top)
+  ctx.translate(-edge.left, -top)
   const floor = (x) => floorAt(x, name)
   const moving = []
   const site = sites.find((s) => s.trail === name)
@@ -75,13 +78,14 @@ export function branch({ name, route, left, right }) {
   else supports(art)
   // Editor-created routes can reuse a deck style without inheriting its landmarks.
   if (route[0].key === style + ':0') painters[style](art)
-  if (below) caveEdges(art)
   surface(art)
+  // The rock closes over both ends of the walkway.
+  if (below) caveEdges(art)
 
   // Keep animated details in the same world coordinates as their cached anchors.
   return (ctx, g, t, x, y, width = ctx.canvas.width) => {
     const elapsed = site && g.errands.has(site.id) ? ageOf(g, site.id) : 0
-    ctx.drawImage(image, left - x, top - y)
+    ctx.drawImage(image, edge.left - x, top - y)
     ctx.save()
     ctx.translate(-x, -y)
     const b = brush(ctx)

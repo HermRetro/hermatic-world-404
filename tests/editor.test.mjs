@@ -55,7 +55,7 @@ test('New trails, scenery and paired passages survive a JSON round trip and dele
   removeTrail(doc, id)
   assert.deepEqual(doc, blank())
 })
-test('An editor ladder at Moonstep Pool keeps the displayed entrance and directional climb usable', async (t) => {
+test('An editor climb at Moonstep Pool keeps the displayed entrance and directional climb usable', async (t) => {
   // Load the draft in a fresh module graph before the atlas is built, like an editor frame.
   const vite = await createServer({
     configFile: false,
@@ -100,6 +100,15 @@ test('The editor identifies a passage competing with a conditional entrance', ()
   const doc = blank()
   doc.links.push({ from: 2, to: 6, trail: 'sunken-wharf' })
   assert.throws(() => compile(doc), /column 2.*Moonstep Pool/)
+})
+
+test('A doorway on a side trail keeps passages off its own point and leaves the main trail free', () => {
+  const doc = blank()
+  doc.links.push({ from: 37, to: 46, trail: 'crystal-deep' })
+  assert.throws(() => compile(doc), /overlaps a doorway/)
+  doc.links[0].to = 45
+  const map = compile(doc)
+  assert.equal(map.ledges[map.byKey.get('main:37').door].key, 'crystal-deep:3')
 })
 
 test('Terrain, crates, vines and collectibles enforce the authored boundaries', () => {

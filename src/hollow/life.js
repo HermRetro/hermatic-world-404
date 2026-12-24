@@ -1,10 +1,11 @@
 import { machinery } from './details/works.js'
 import { cistern, mistwayLife } from './details/reef.js'
-import { brush, ink, violet, rose, peach, cream } from '../brush.js'
+import { brush, ink, rose, peach, cream } from '../brush.js'
 import { glow, star, lamp } from '../interiors/details.js'
 import { marker } from '../interiors/trail.js'
 import { connection, mechanism } from './play.js'
 import { vines, crates, boards, east, lamp as beacon, relic, hollow } from '../regions/lantern-hollow.js'
+import { vine } from '../scene/rigging.js'
 import { stone, roof } from './stone.js'
 
 const S = Math.sin
@@ -50,24 +51,7 @@ function vinesAndFalls(b, g, t, left, right, top, bottom) {
         disk('#89d7dd', x + i, z.y - 3 - 3 * S(t * 5 + i), 2)
       }
     }
-    d(ink, x - 12, a.y, 25, 9)
-    for (const k of [-7, 7]) {
-      d('#162739', x + k - 2, a.y - 4, 5, z.y - a.y + 7)
-      d('#589480', x + k, a.y - 4, 2, z.y - a.y + 4)
-      for (let j = a.y + 3; j < z.y - 6; j += 9) {
-        d('#86cd9b', x - 7, j, 15, 2)
-        if (j % 4 < 2) {
-          const tug =
-            g.hero.climbing && Math.abs(x - g.hero.x) < 10
-              ? 5 * Math.max(0, 1 - Math.abs(j - g.hero.y) / 90)
-              : 0
-          const u =
-            x + k * 1.8 + S(t * 2 + j) * (1 + tug) + S(t * 2 + j * 0.03) * g.world.zones[1].wind * 2
-          disk('#316465', u, j + 1, 5, 3)
-          d('#9edb92', u - 3, j - 1, 4)
-        }
-      }
-    }
+    vine(d, x, a.y, z.y - 5)
     for (const point of [a, z]) {
       if (g.trail !== point.trail || g.hero.climbing) continue
       const near = target?.id === v.id
@@ -90,6 +74,8 @@ function barrier(b) {
     d(ink, boards.left, y + 1, 2, 2)
   }
 }
+// Between the gauge, the vines and the falls, so each lantern hangs in the clear.
+const lanterns = [-480, -354, -172, -54, 58, 150, 276, 402, 528, 654, 780, 906, 1032, 1114]
 export function underLake() {
   const drawStone = stone()
   return (ctx, g, t, x, y, W, H) => {
@@ -118,11 +104,10 @@ export function underLake() {
           b.d(peach, x + 3, y - 9, 3, 2)
         }
     }
-    for (let u = -480; u < 1200; u += 126) {
+    for (const u of lanterns) {
       const v = roof(u) + 36
       if (!visible(u - 42, v - 42, 84, 90)) continue
-      if (on || u > 200) lamp(b, u, v, t, 37)
-      else b.d(violet, u - 4, v, 9, 11)
+      lamp(b, u, v, t, 37, on || u > 200)
       if (on) glow(b, u, v + 6, 42)
     }
     for (let i = 0; i < 94; i++) {

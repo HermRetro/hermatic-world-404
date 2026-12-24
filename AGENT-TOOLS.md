@@ -55,7 +55,7 @@ Call `world404_routes` with `{}` to read the jetty entrance sequence, terrain, i
 ```json
 {
   "route": [
-    { "ticks": 194, "left": true },
+    { "ticks": 731, "right": true },
     { "ticks": 1, "use": true },
     { "ticks": 205, "right": true },
     { "ticks": 1, "use": true },

@@ -216,8 +216,6 @@ export function landscape() {
   function pathsFor({ branch, branchBounds }) {
     return sceneryWindow(
       branches.map((b) => ({
-        left: b.left,
-        right: b.right,
         ...branchBounds(b),
         build: () => branch(b),
       })),

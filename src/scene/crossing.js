@@ -1,4 +1,4 @@
-import { floorAt, ledges } from '../atlas.js'
+import { ledges } from '../atlas.js'
 import { passageKind, doorKind } from './entrances.js'
 import { ease, clamp } from '@hermretro/hermatic-engine/core/math'
 
@@ -10,13 +10,13 @@ function path(from, game) {
     const gate = game.room
       ? room.place.doors.find((d) => d.outside === room.outside)
       : (room.place.doors.find((d) => d.floor === room.floor && Math.abs(d.x - from.hero.x) < 28) ??
-        room.place.doors.find((d) => Math.abs(d.outside - game.hero.x) < 65))
+        room.place.doors.find((d) => d.trail === game.trail && Math.abs(d.outside - game.hero.x) < 65))
     if (!gate) return
-    const { outside } = gate
+    const { outside, altitude } = gate
     const id = room.place.id
     const kind = doorKind(room.place, gate)
     const inside = { x: gate.x, y: gate.floor.y, kind }
-    const trail = { x: outside, y: gate.altitude ?? floorAt(outside), kind, cabin: id === 'cabin' }
+    const trail = { x: outside, y: altitude, kind, cabin: id === 'cabin' }
     return {
       source: game.room ? trail : inside,
       target: game.room ? inside : trail,

@@ -42,7 +42,7 @@ export const sanctuaries = sites.map(([kind, name, upperName, outside, color, co
   const device = { floor: upper, x: upper.left + 50, label: 'Awaken', unlock: id + ':lit' }
   const trail = kind === 'spring' ? hollow : ''
   const altitude = trail ? east.surface(outside) : floorAt(outside)
-  const gate = { outside, altitude, floor, x: 62, label: 'Leave' }
+  const gate = { outside, trail, altitude, floor, x: 62, label: 'Leave' }
   return {
     id,
     kind,
@@ -55,7 +55,7 @@ export const sanctuaries = sites.map(([kind, name, upperName, outside, color, co
     floors: [floor, upper],
     doors: [gate],
     devices: [device],
-    links: [{ top: upper, bottom: floor, x: down, run: i % 2 ? -70 : 0 }],
+    links: [{ top: upper, bottom: floor, x: down, run: -70 }],
   }
 })
 export const thresholds = sanctuaries.map((place) => ({ ...place.doors[0], place }))

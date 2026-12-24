@@ -26,7 +26,7 @@ export function anchors(route) {
 
 // The rope walk sits on living trunks. Roots taper into each bank instead
 // of ending on a straight cut across a slope.
-function trunk({ d, line, floor, rnd }, x) {
+function trunk({ d, line, floor, rnd, left, right }, x) {
   const r = 8 + R(5 * rnd())
   for (let j = -r - 14; j <= r + 14; j++) {
     const u = x + j,
@@ -41,6 +41,8 @@ function trunk({ d, line, floor, rnd }, x) {
   }
   for (const side of [-1, 1]) {
     const u = x + side * 31
+    // The last trees have no deck to hold on their far side.
+    if (u < left || u > right) continue
     line(ink, x, floor(x) + 56, u, floor(u) + 8, 6)
     line('#794250', x, floor(x) + 56, u, floor(u) + 8, 2)
   }
@@ -207,6 +209,8 @@ export function pool(b) {
       d(Math.abs(j) >= 5 ? ink : color, u, top, 1, water - top)
       d('#203652', u, water, 1, bed(u) - water - 8)
     }
+    // The cave walls close over the end posts, so the water laps only the open ones.
+    if (i % count === 0) continue
     live(x, water, 26, ({ d }, t) => {
       for (let j = 0; j < 3; j++)
         d(j ? '#4b8e9a' : '#9de4db', x - 10 + 5 * Math.sin(t + j + x), water + j * 4, 17 - j * 3)

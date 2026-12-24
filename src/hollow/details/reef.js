@@ -94,8 +94,26 @@ export function mistwayLife({ d, ctx }, t, open, visible) {
   }
 }
 
+// Stone piers carry the lintel from the pool floor, behind the way through.
+function piers({ d }) {
+  for (const x of [rock.left + 14, rock.right - 14]) {
+    for (let j = -14; j <= 14; j++) {
+      const foot = R(basin.surface(x + j))
+      const top = Math.abs(j) > 10 ? foot - 13 : rock.bottom
+      d(ink, x + j, top, 1, foot - top)
+      if (Math.abs(j) < 9) d(j < -3 ? '#8993aa' : '#45496b', x + j, top, 1, foot - top)
+    }
+    for (let y = rock.bottom + 17; y < basin.surface(x) - 13; y += 19) {
+      d(ink, x - 9, y, 19, 2)
+      d('#8993aa', x - 8, y + 2, 14)
+    }
+    d('#8993aa', x - 13, R(basin.surface(x)) - 12, 27, 2)
+  }
+}
+
 // A flooded lintel. Its vertical faces and underside use the collision box.
 function idol(b) {
+  piers(b)
   const { d, disk, hanging, line } = b
   const { left, right, top, bottom } = rock
   const w = right - left
@@ -138,7 +156,7 @@ function idol(b) {
 
 export function reef(b, visible) {
   const { d, disk, line } = b
-  if (visible(-167, 372, 300, 394)) {
+  if (visible(-167, 372, 300, 434)) {
     for (let x = -161; x < 130; x += 25) {
       const y = 508 + 67 * S(x * 0.023) + 53 * Math.abs(S(x))
       d('#223150', x, y, 23, 710 - y)

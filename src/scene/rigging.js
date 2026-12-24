@@ -1,6 +1,6 @@
 import { ink, peach, rose, plum } from '../brush.js'
 
-function vine(dot, x, top, end) {
+export function vine(dot, x, top, end) {
   const moss = '#32706a'
   let y = top - 2
   for (let i = 0; y < end; i++) {

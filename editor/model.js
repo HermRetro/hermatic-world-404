@@ -13,6 +13,8 @@ import { entrances } from '../src/interiors/places.js'
 import { thresholds } from '../src/nature/secrets.js'
 
 export const base = buildAtlas(regions)
+const doorways = entrances.filter((e) => !e.site)
+const outlets = entrances.filter((e) => e.site)
 export const styles = base.trails.map((t) => t.id)
 export const sizes = {
   pine: 84,
@@ -128,7 +130,7 @@ export function compile(doc) {
     valid(t.rise < 0 || t.to < -6 || t.from > 11, 'Lantern Hollow occupies the lower lake')
     for (const col of [t.from, t.to])
       valid(
-        !entrances.some((e) => Math.abs(e.outside - (col + 0.5) * column) < 50),
+        !doorways.some((e) => Math.abs(e.outside - (col + 0.5) * column) < 50),
         'Ladder overlaps an entrance',
       )
     keys.add(t.id)
@@ -140,7 +142,11 @@ export function compile(doc) {
       'Select a main point and a side trail',
     )
     const x = (p.from + 0.5) * column
-    valid(!entrances.some((e) => Math.abs(e.outside - x) < 50), 'Passage overlaps a doorway')
+    valid(
+      !doorways.some((e) => Math.abs(e.outside - x) < 50) &&
+        !outlets.some(({ site }) => pathOf(site) === p.trail && columnOf(site) === p.to),
+      'Passage overlaps a doorway',
+    )
     // Ladders have dedicated up/down controls. Two doorways share Use.
     const gate = thresholds.find(({ place, outside }) => !place.trail && Math.abs(outside - x) < 32 + 22)
     if (gate)

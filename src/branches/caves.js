@@ -1,4 +1,5 @@
 import { ink, peach, cream, rose } from '../brush.js'
+import { underside } from '../regions/lantern-hollow.js'
 import { upright, pool } from './builders.js'
 
 const S = Math.sin,
@@ -8,17 +9,33 @@ const aqua = '#75dad5',
   teal = '#42778a',
   lilac = '#b791e3'
 
-function ceiling({ floor, left, right }, x) {
+function ceiling({ floor, left, right, route }, x) {
   const edge = Math.max(0, 50 - Math.min(x - left, right - x))
-  return floor(x) - R(165 + 13 * S(x * 0.036) + 6 * S(x * 0.11) - edge * 1.6)
+  const y = floor(x) - R(165 + 13 * S(x * 0.036) + 6 * S(x * 0.11) - edge * 1.6)
+  if (route[0].key !== 'sunken-wharf:0') return y
+  // The rock under the Mistway presses down on the west end of the wharf.
+  return Math.max(y, R(underside(x) + 33 + 6 * S(x * 0.07) + 2 * S(x * 0.19)))
+}
+
+function rockface(style) {
+  if (style === 'root-hollow') return ['#44293e', '#69374a', rose]
+  return [...(style === 'crystal-deep' ? ['#2f2751', '#443667'] : ['#213855', '#2a5069']), '#5982a1']
+}
+
+function overhang(b, x) {
+  const { d, style } = b
+  const [far, ridge, light] = rockface(style)
+  const roof = ceiling(b, x)
+  d(far, x, roof - 9, 1, 18 + S(x * 0.17) * 5)
+  d(ridge, x, roof, 1, 7 + S(x * 0.17) * 4)
+  d(light, x, roof + 2, 1, 2)
 }
 
 export function cavern(b) {
   const { d, floor, style, left, right, bottom, rnd } = b
   const root = style === 'root-hollow',
     deep = style === 'crystal-deep'
-  const far = root ? '#44293e' : deep ? '#2f2751' : '#213855'
-  const ridge = root ? '#69374a' : deep ? '#443667' : '#2a5069'
+  const [far, ridge] = rockface(style)
   for (let x = left; x <= right; x++) {
     const y = floor(x),
       roof = ceiling(b, x)
@@ -29,9 +46,7 @@ export function cavern(b) {
     const h = R(44 + 27 * S(x * 0.037) + 6 * S(x * 0.22))
     d(ridge, x, y - h, 1, h)
     d('#1c2641', x, y - h * 0.53, 1, h * 0.54)
-    d(far, x, roof - 9, 1, 18 + S(x * 0.17) * 5)
-    d(ridge, x, roof, 1, 7 + S(x * 0.17) * 4)
-    d(root ? rose : '#5982a1', x, roof + 2, 1, 2)
+    overhang(b, x)
     if (root || deep) {
       d(far, x, y + 10, 1, 30 + R(S(x * 0.06) * 12))
       d(ridge, x, y + 10, 1, 10 + R(6 * rnd()))
@@ -231,6 +246,12 @@ export function crystals(b) {
     if (rnd() < 0.45) continue
     const h = R(14 + 42 * rnd())
     prism(b, x, ceiling(b, x) - 9, -h, 9, 1, lilac)
+    // The roof closes over the root of the crystal.
+    for (let u = x - 10; u < x + R(h * 0.26) + 12; u++) {
+      const roof = ceiling(b, u)
+      b.d(ink, u, roof - 40, 1, 31)
+      overhang(b, u)
+    }
     const tip = ceiling(b, x) - 10 + h
     live(x, tip, 32, ({ d }, t) => {
       const r = R(3 * S(t * 2 + x))

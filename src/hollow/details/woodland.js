@@ -115,6 +115,14 @@ export function glade(b, { floors: [low, high] }) {
     mushroom(b, x + 11, y, 5)
     mushroom(b, x - 9, y, 4)
   }
+  // The outer trunks branch under the bank. The old oak carries its middle.
+  for (const x of [147, 474])
+    for (const s of [-1, 1]) {
+      const end = Math.max(high.left + 14, Math.min(high.right - 14, x + s * 68))
+      line('#211c33', x, high.y + 82, end, high.y + 17, 15)
+      line('#643443', x, high.y + 80, end, high.y + 17, 9)
+      line('#995344', x, high.y + 78, end, high.y + 15, 3)
+    }
   for (const floor of [low, high]) bank(b, floor, false)
 }
 

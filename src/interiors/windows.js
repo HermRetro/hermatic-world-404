@@ -2,26 +2,32 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { noise } from '../lighting/air.js'
 import { forecastAt } from '../nature/simulation.js'
 
+// The desktop player has no Path2D, so each clip traces its pane again.
+function clipPane(ctx, { x, y, w, h, inset }) {
+  ctx.beginPath()
+  if (inset) {
+    for (let row = 0; row < h; row++) {
+      const margin = inset(row)
+      ctx.rect(x + margin, y + row, w - 2 * margin, 1)
+    }
+  } else ctx.rect(x, y, w, h)
+  ctx.clip()
+}
+
 // Lift the landscape out of the wall before painting sash bars, furnishings
 // and mechanisms. Only the moving weather goes between these two layers.
 export function windowViews(ctx) {
   const views = []
   function capture(x, y, w, h, inset = null) {
-    const shape = new Path2D()
-    if (inset) {
-      for (let row = 0; row < h; row++) {
-        const margin = inset(row)
-        shape.rect(x + margin, y + row, w - 2 * margin, 1)
-      }
-    } else shape.rect(x, y, w, h)
     const image = canvas(w, h)
+    const view = { x, y, w, h, inset, image }
     const { e, f } = ctx.getTransform()
     image.getContext('2d').drawImage(ctx.canvas, x + e, y + f, w, h, 0, 0, w, h)
     ctx.save()
-    ctx.clip(shape)
+    clipPane(ctx, view)
     ctx.clearRect(x, y, w, h)
     ctx.restore()
-    views.push({ x, y, w, h, image, shape })
+    views.push(view)
   }
   function paint(b, g, t, ox, oy, W, H) {
     if (!views.length) return
@@ -29,10 +35,10 @@ export function windowViews(ctx) {
     // The mill's windows face its tower even when entered from the millrace.
     const c = forecastAt(g.world, place.id === 'mill' ? place.doors[0].outside : outside)
     for (const view of views) {
-      const { x, y, w, h, image, shape } = view
+      const { x, y, w, h, image } = view
       if (x + w < ox || x > ox + W || y + h < oy || y > oy + H) continue
       b.ctx.save()
-      b.ctx.clip(shape)
+      clipPane(b.ctx, view)
       b.ctx.drawImage(image, x, y)
       weather(b, c, view, t)
       b.ctx.restore()

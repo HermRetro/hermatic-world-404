@@ -6,7 +6,7 @@ import { pier, tiles, rim } from './craft.js'
 const S = Math.sin,
   C = Math.cos
 function dais(b, { floors: [low, high] }, palette) {
-  for (const x of [high.left + 28, high.right - 25]) pier(b, x, high.y, low.y, ...palette)
+  for (const x of [high.left + 45, high.right - 42]) pier(b, x, high.y, low.y, ...palette)
   for (const floor of [low, high]) tiles(b, floor, palette)
   for (let j = 0; j < 6; j++) {
     for (let x = low.left + 1; x < low.right - 20; x += 33) {
@@ -152,9 +152,12 @@ export function prism(b, place) {
   }
   for (let i = 0; i < 3; i++) {
     const x = 160 + i * 8
-    d(ink, x, -336, 6, 97)
-    d('#776198', x + 1, -336, 2, 90)
+    d(ink, x, -400, 6, 161)
+    d('#776198', x + 1, -400, 2, 154)
   }
+  // The chime hangs from the roof through the head of its frame.
+  d(ink, 316, -400, 7, 126)
+  d('#776198', 318, -400, 2, 124)
   b.disk(ink, 170, -242, 15)
   b.disk('#7261a0', 170, -242, 12)
   star(b, 170, -242, 7)

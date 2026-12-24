@@ -1,6 +1,6 @@
 import { east, hollow } from '../regions/lantern-hollow.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { cabinCoin, floorAt, nearest, regionAt } from '../atlas.js'
+import { cabinCoin, nearest, regionAt } from '../atlas.js'
 import { combination, fixture } from './places.js'
 
 function throughDoor(g, x, ground, y = ground.y) {
@@ -11,8 +11,8 @@ function throughDoor(g, x, ground, y = ground.y) {
 }
 
 export function enter(g, gate) {
-  const { place, floor, x, outside } = gate
-  g.room = { place, outside, floor, scope: null, slope: 0 }
+  const { place, floor, x, outside, altitude } = gate
+  g.room = { place, outside, altitude, floor, scope: null, slope: 0 }
   g.discoveries.add(floor.id)
   if (place.id === 'cabin') g.coins.add(cabinCoin.id)
   throughDoor(g, x, floor)
@@ -38,12 +38,8 @@ export function useFixture(g, input) {
   if (!input.use && !input.upTap) return
   if (p.outside !== undefined) {
     g.room = null
-    throughDoor(
-      g,
-      p.outside,
-      g.trail === hollow ? east : nearest(p.outside),
-      p.altitude ?? floorAt(p.outside),
-    )
+    g.trail = p.trail
+    throughDoor(g, p.outside, p.trail === hollow ? east : nearest(p.outside, p.trail), p.altitude)
     return 'leave'
   }
   if (p.dial !== undefined) {

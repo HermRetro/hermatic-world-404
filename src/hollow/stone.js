@@ -4,17 +4,32 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, plum, violet, rose, peach, cream } from '../brush.js'
 import { floorAt } from '../atlas.js'
 import { width, height, chunkWindow } from '@hermretro/hermatic-engine/physics/chunks'
-import { west, east, gallery, basin, lift, bridge } from '../regions/lantern-hollow.js'
+import {
+  west,
+  east,
+  gallery,
+  basin,
+  lift,
+  bridge,
+  lakebed,
+  underside,
+} from '../regions/lantern-hollow.js'
 
 const S = Math.sin,
   R = Math.round
 const moss = '#52b19b',
   mint = '#a8f4cb'
+const flooded = (x) => x >= 157 && x <= 345
+// The roof curves down to meet the walls at both ends.
+const corner = (x) => 0.06 * Math.min(24, Math.max(0, west.left + 9 - x, x - east.right + 9)) ** 2
 export const roof = (x) =>
-  Math.max(
-    floorAt(x) + 48,
-    x >= 156 && x <= 345 ? 359 + R(5 * S(x * 0.09)) : 0,
-    R(330 + 15 * S(x * 0.021) + 7 * S(x * 0.048) + 4 * S(x * 0.19)),
+  R(
+    corner(x) +
+      Math.max(
+        floorAt(x) + 48,
+        flooded(x) ? lakebed(x) : 0,
+        330 + 15 * S(x * 0.021) + 7 * S(x * 0.048) + 4 * S(x * 0.19),
+      ),
   )
 const high = (x) =>
   x < lift.left
@@ -26,6 +41,28 @@ const high = (x) =>
         : x <= bridge.right
           ? bridge
           : east
+// The underside of the walkways, and of the rock over the cistern.
+const bank = (x) => R(high(x).surface(x)) + 15
+const cap = (x) => R(547 + 7 * S(x * 0.08) + 14 * S(x * 0.023))
+const fractures = [
+  { x: west.left - 14, y: roof(west.left - 14), end: 720, inward: 25, over: roof },
+  { x: bridge.left, y: 525, end: 690, over: bank },
+  { x: bridge.right, y: 525, end: 690, over: bank },
+  {
+    x: basin.right + 6,
+    y: 525,
+    end: R(basin.surface(basin.right)) + 24,
+    inward: -25,
+    over: cap,
+  },
+  {
+    x: east.right + 17,
+    y: roof(east.right + 17),
+    end: R(underside(east.right + 17)),
+    inward: -25,
+    over: roof,
+  },
+]
 
 function lip(b, x, y, deep) {
   const { d } = b
@@ -58,36 +95,37 @@ function paint(x0, y0) {
   const visible = (x, y, w, h) => x + w >= x0 && x <= x0 + width && y + h >= y0 && y <= y0 + height
   for (let x = Math.max(x0, -730); x < Math.min(1260, x0 + width); x++) {
     const y = roof(x)
-    // Taper the underside of the Mistway into the wharf ceiling below.
-    const shoulder = Math.max(0, x - east.right)
-    const depth = x < 452 ? 972 : 514 - R(0.027 * shoulder ** 2 + 3 * S(x * 0.31) + 2 * S(x * 0.14))
-    if (x >= 157 && x <= 345) {
-      d('#222842', x, 304, 1, y - 303)
+    const depth = x < 452 ? 972 : R(underside(x) - 3 * S(x * 0.31) - 2 * S(x * 0.14))
+    let top = y - 12
+    if (flooded(x)) {
+      // The lake art paints the bank above this row.
+      top = Math.max(304, R(lakebed(x)) - 12)
+      d('#222842', x, 304, 1, top - 304)
       for (let n = 0; n < 6; n++)
         if ((x + n * 17) % 39 < 11) d(n % 2 ? '#353854' : '#464865', x, 309 + n * 6)
     }
-    d(ink, x, y - 12, 1, depth - y + 12)
+    d(ink, x, top, 1, depth - top)
     if (x < west.left - 15 || x > east.right + 15) continue
     const base = high(x)
     const a = base ? R(base.surface(x)) : 468
     const bottom = x <= basin.right ? R(basin.surface(x)) : a
     const low = x < basin.right && ((x >= bridge.left && x <= bridge.right) || !base)
-    const bank = low ? bottom : a
-    d('#191f3e', x, y, 1, bank - y)
-    d(x < -172 ? '#30223e' : '#253458', x, y + 21, 1, bank - y - 21)
+    const ground = low ? bottom : a
+    d('#191f3e', x, y, 1, ground - y)
+    d(x < -172 ? '#30223e' : '#253458', x, y + 21, 1, ground - y - 21)
     const far = R(42 + 21 * S(x * 0.026) + 8 * S(x * 0.11))
-    d(x < -172 ? '#463049' : '#2c4963', x, bank - far, 1, far)
-    d('#18243f', x, bank - far * 0.5, 1, far * 0.5)
+    d(x < -172 ? '#463049' : '#2c4963', x, ground - far, 1, far)
+    d('#18243f', x, ground - far * 0.5, 1, far * 0.5)
     d('#302743', x, y - 9, 1, 14 + 4 * S(x * 0.067))
     d('#533951', x, y - 4, 1, 6 + 2 * S(x * 0.14))
     d(x < -172 ? '#a25e56' : '#5b687d', x, y, 1, 2)
     if (x <= basin.right && !low) {
-      const cap = R(547 + 7 * S(x * 0.08) + 14 * S(x * 0.023))
-      d('#18223c', x, cap, 1, bottom - cap)
-      d('#243e59', x, cap + 18, 1, bottom - cap - 18)
+      const top = cap(x)
+      d('#18223c', x, top, 1, bottom - top)
+      d('#243e59', x, top + 18, 1, bottom - top - 18)
       d('#21506a', x, bottom - 61 + 15 * S(x * 0.03), 1, 61 - 15 * S(x * 0.03))
-      d('#3a3656', x, cap - 5, 1, 8)
-      d('#59607f', x, cap, 1, 2)
+      d('#3a3656', x, top - 5, 1, 8)
+      d('#59607f', x, top, 1, 2)
     }
   }
   // Background mineral seams run beneath the galleries and break up the cut face.
@@ -118,20 +156,25 @@ function paint(x0, y0) {
       }
     }
   }
-  // Fractures and hanging roots soften the openings where the layers meet.
-  for (let x of [west.left - 20, bridge.left, bridge.right, basin.right + 18, east.right + 17]) {
-    const outer = x < west.left || x > east.right
-    const y = outer ? roof(x) : 525
-    const end = x > east.right ? 501 : 690
-    if (!visible(x - 24, y, 48, end - y + 68)) continue
+  // Fractures close the cut ends of each layer. Roots hang from the rock over the opening.
+  for (const { x, y, end, inward = 0, over } of fractures) {
+    if (!visible(x - 40, y - 60, 80, end - y + 128)) continue
     for (let j = y; j < end; j++) {
       const w = R(8 + 3 * S(j * 0.08) + 2 * S(j * 0.39))
+      const back = R(2 + 2 * S(j * 0.13) + 2 * S(j * 0.31))
+      // The lit edge faces into the cave from either end.
+      const side = inward > 0 ? -1 : 1
       d(ink, x - w, j, w * 2)
-      d('#3a3455', x - w + 1, j, w)
-      d('#654257', x - w + 1, j, 2)
+      d('#3a3455', side > 0 ? x - w + 1 : x - back, j, w + back)
+      d('#654257', side > 0 ? x - w + 1 : x + w - 2, j, 2)
     }
-    for (let i = -2; i < 3; i++) hanging(x + i * 7, y, 28 + (i + 2) * 9)
+    for (let i = -2; i < 3; i++) {
+      const u = x + inward + i * 7
+      hanging(u, over(u), 28 + (i + 2) * 9)
+    }
   }
+  // The brickwork of the Lantern Works ends in a pillar at the bridge.
+  if (visible(-196, 300, 31, 168)) masonry(b, -181, 468, 453 - roof(-181))
   for (let x = Math.floor((x0 - 74) / 72) * 72; x < x0 + width + 74; x += 72) {
     if (x < -650 || x > 1190) continue
     const y = roof(x)
@@ -162,18 +205,25 @@ function paint(x0, y0) {
   engineRoom(b, visible)
   mistway(b, visible)
   reef(b, visible)
-  for (let x = Math.max(west.left, x0); x <= Math.min(east.right, x0 + width - 1); x++) {
+  // Floors run into the fractures at both ends.
+  for (let x = Math.max(west.left - 15, x0); x <= Math.min(east.right + 15, x0 + width - 1); x++) {
     const floor = high(x)
-    if (floor && floor !== bridge) lip(b, x, R(floor.surface(x)), x > 859)
-    if (x <= basin.right) lip(b, x, R(basin.surface(x)), true)
+    const edge = Math.max(west.left, Math.min(east.right, x))
+    if (floor && floor !== bridge) {
+      const y = R(floor.surface(edge))
+      lip(b, x, y, x > 859)
+      // Round the cut foot of the floor into the wall.
+      d(ink, x, y + 19 - Math.abs(x - edge), 1, Math.abs(x - edge))
+    }
+    if (x <= basin.right) lip(b, x, R(basin.surface(edge)), true)
   }
   if (visible(bridge.left - 12, 360, 326, 180)) {
     for (const x of [-105, 9, 108]) {
       for (let j = 0; j < 4; j++) {
         const a = x + S(j * 2.7) * 16
-        const v = roof(a) + 24
+        const v = roof(a)
         line('#263c56', a, v, a + S(j) * 4, 438 + j * 18, 4)
-        hanging(a, v, 30 + j * 9)
+        hanging(a, v, 54 + j * 9)
       }
     }
     for (let x = bridge.left; x <= bridge.right; x++) {

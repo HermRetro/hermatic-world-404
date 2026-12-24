@@ -6,6 +6,7 @@ import { east } from '../regions/lantern-hollow.js'
 import { arch, stonePassage } from './details.js'
 import { hollow } from './rooms/trail-art.js'
 import { outcrop } from './recess.js'
+import { buildMouth } from '../passage-art.js'
 
 const masonry = { deep: ink, soil: '#37304a', stone: '#70506a' }
 const facades = new WeakMap()
@@ -106,7 +107,11 @@ function vestibule(b, x, y) {
 // Paint below the lowest point, then cut the whole silhouette along the
 // collision contour. There is no flat platform between a slope and its rock.
 export function buildExterior(gate, active = true) {
-  const { outside: x, place } = gate
+  const { outside: x, place, site } = gate
+  if (site) {
+    const mouth = buildMouth(site, active)
+    return { image: mouth.image, left: x + mouth.left, top: site.y + mouth.top }
+  }
   const tree = place.id === 'pines'
   const ground = place.kind === 'spring' ? (x) => east.surface(x) : floorAt
   const left = x - (tree ? 133 : 112)

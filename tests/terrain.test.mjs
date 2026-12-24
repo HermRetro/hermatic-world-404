@@ -5,6 +5,7 @@ import { markers, routes } from '../src/frontier/routes.js'
 import { anchor } from '../src/frontier/travel.js'
 import { entrances } from '../src/interiors/places.js'
 import { thresholds } from '../src/nature/secrets.js'
+import { hollow } from '../src/regions/lantern-hollow.js'
 import { regions } from '../src/regions/index.js'
 
 test('The mainland and side trails have continuous footing through every span', () => {
@@ -18,13 +19,13 @@ test('The mainland and side trails have continuous footing through every span', 
   }
 })
 
-test('Mainland doorways have a gentle approach on both sides of the sill', () => {
+test('Doorways have a gentle approach on both sides of the sill', () => {
   const { floorAt } = buildAtlas(regions)
-  for (const { outside, place } of [...entrances, ...thresholds]) {
-    if (place.trail) continue
-    const sill = floorAt(outside)
+  for (const { outside, trail, place } of [...entrances, ...thresholds]) {
+    if (trail === hollow) continue
+    const sill = floorAt(outside, trail)
     for (let x = outside - 22; x <= outside + 22; x++) {
-      assert.ok(Math.abs(floorAt(x) - sill) <= 4, `${place.id} at ${x}`)
+      assert.ok(Math.abs(floorAt(x, trail) - sill) <= 4, `${place.id} at ${x}`)
     }
   }
 })

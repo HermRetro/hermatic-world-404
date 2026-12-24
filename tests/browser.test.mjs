@@ -497,7 +497,7 @@ test('All interiors render from the trail and the telescope pans, pauses and clo
     await tick(800)
     position = door.outside
   }
-  await move(263)
+  await move(193)
   await press('w', 1200)
   assert.equal(await area.textContent(), 'Star Dome')
   await move(-205)
@@ -753,7 +753,7 @@ test('The Sunset Lake voyage plays from the real page and saves a repair through
     await frames()
   }
   await frames()
-  await move('a', 32)
+  await move('d', 122)
   await use('Voyage')
   assert.equal(await scene.getAttribute('data-region'), 'Forgotten Coast')
   await move('d', 21)
@@ -791,7 +791,7 @@ test('The Sunset Lake voyage plays from the real page and saves a repair through
     .waitFor()
   await page.keyboard.press('m')
   await frames()
-  await move('a', 32)
+  await move('d', 122)
   await use('Voyage')
   await move('d', 21)
   assert.ok(await button.isHidden())
@@ -835,7 +835,7 @@ test(
       assert.equal(await scene.getAttribute('data-region'), regions[other.region].name)
       // A cartridge found on arrival briefly takes priority over the trail name.
       await tick(2100)
-      assert.equal(await page.locator('#area').textContent(), other.trail)
+      assert.equal(await page.locator('#area').textContent(), other.trail || regions[other.region].name)
       await preference('reduce')
       await press()
       assert.equal(await scene.getAttribute('data-region'), regions[site.region].name)
@@ -877,7 +877,8 @@ test('Crystal Deep keeps solid rock below the cached hillside', async (t) => {
   const page = await openSite(t, 960, 540, 1, true)
   const { move, press } = await playRoom(page)
   const { spawnX, shafts } = await import('../src/atlas.js')
-  const stairs = shafts.find((s) => s.kind === 'tunnel' && s.bottom.trail === 'Crystal Deep')
+  // The rock past the east wall fills the right of the view from floor to roof.
+  const stairs = shafts.findLast((s) => s.bottom.trail === 'Crystal Deep')
   await move(stairs.x - spawnX)
   await press('e', 1200)
   assert.equal(await page.locator('#area').textContent(), 'Crystal Deep')

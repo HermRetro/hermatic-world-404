@@ -49,11 +49,11 @@ Game history was extracted from HermRetro/hermatic-engine at `ae5aee2ef6cd22b294
 
 Open `/404.html` or a missing path to play. Travel left into the pines or right toward the Observatory. Follow the rope bridge into the woods or visit the cabin behind you. Eight side routes connect the central trail to the canopy, caves, submerged wharf and sky gardens. A spring-fed waterfall, a tunnel and a forest cave link distant areas.
 
-Walk with A and D or the on-screen arrows. Hold Space for higher jumps, use S to descend and W to climb. Follow vines into the canopy, ride the counterweighted lifts at the tower and railway, or take the steps at the far end of each underground trail. E activates the current action, including entering the cabin, ringing bells and restoring the Observatory. On touchscreens, nearby actions appear in place of the down arrow. In Lantern Hollow, hold S to dive and Space to swim up. M opens the map, Esc pauses and R returns to the last camp. The on-screen buttons support simultaneous touches.
+Walk with A and D or the on-screen arrows. Hold Space for higher jumps, use S to descend and W to climb. Follow vines into the canopy, ride the counterweighted lifts at the tower and railway, or take the steps at either end of each underground trail. E activates the current action, including entering the cabin, ringing bells and restoring the Observatory. On touchscreens, nearby actions appear in place of the down arrow. In Lantern Hollow, hold S to dive and Space to swim up. M opens the map, Esc pauses and R returns to the last camp. The on-screen buttons support simultaneous touches.
 
 Sixteen mechanisms and discoveries are spread across the mainland and side trails. Cut reeds, bind a skiff and launch it from the little pier. Follow the water in the ruins to bring the lotus terraces back to life. These changes save immediately, while campfires still bank mainland finds.
 
-Board at the jetty west of the opening to explore twelve more regions. Each has a constellation, a source of salvage and a landmark to restore. The routes can be completed without talking to anyone.
+Board at the jetty by the little pier, east of the opening, to explore twelve more regions. Each has a constellation, a source of salvage and a landmark to restore. The routes can be completed without talking to anyone.
 
 Collect any three cartridges and restore the Observatory to finish. Restore all twelve signals as well to see the star ending, in either order. For 100%, also find all 100 coins, five cartridges, 14 campfires, both bells, the mainland mechanisms, rooms and hidden discoveries. Switching tabs pauses the game.
 
@@ -65,7 +65,7 @@ Vite builds `404.html` as the game entry point. The dev and preview servers retu
 
 ### The voyage
 
-From Sunset Lake, walk left past the cabin to the teal sign. Press E or tap **Voyage**. The first crossing starts at the Forgotten Coast. The signs at the two ends of each region lead around a loop. The teal sign returns to Sunset Lake.
+From Sunset Lake, walk right along the shore to the teal sign by the little pier. Press E or tap **Voyage**. The first crossing starts at the Forgotten Coast. The signs at the two ends of each region lead around a loop. The teal sign returns to Sunset Lake.
 
 Find the local material, earn the constellation and repair the signal to change the landscape and open an outward shortcut. Rest at a sheltered stop to switch between morning and night. The last signal guides Pip home.
 
@@ -106,7 +106,7 @@ On localhost, Save validates and replaces only `src/design.json`. If the file ha
 Keep World 4-04 on the missing-page response. The homepage and sitemap omit it. The build needs no separate game route.
 
 - Edit a region in `src/regions/`. Register new regions west to east in `index.js`. Each profile row spans 440 world pixels with four elevation samples. Column `i` is centered at `110 * i + 55`. Regions must join without gaps. The original lake has a hand-drawn floor curve in `sunset-lake.js`.
-- Give each side trail a permanent lowercase ID, a display name, two unused main-trail columns (`from`, `to`), a signed `rise` and one elevation offset per interior column. Negative rises lead up. The optional `style` can reuse an existing trail's artwork, such as `pine-crown`. A pair of `stops` sets the discovery points along each vertical route. Regional definitions can set `access` for each end to `ladder`, `rope`, `vine` or `lift`. Reserve `tunnel` for the east return of an underground trail, where there are no collectibles on the ascent. Passage destinations use a trail ID and a world column.
+- Give each side trail a permanent lowercase ID, a display name, two unused main-trail columns (`from`, `to`), a signed `rise` and one elevation offset per interior column. Negative rises lead up. The optional `style` can reuse an existing trail's artwork, such as `pine-crown`. A pair of `stops` sets the discovery points along each vertical route. Regional definitions can set `access` for each end to `tunnel`, `lift`, `vine`, `rope` or `ladder`. Use `tunnel` for steps cut down to an underground trail. The coin of the old climb then waits beside the lower arch. Keep `ladder` for places where a real one would stand. Passage destinations use a trail ID and a world column. Leave the trail out to bore through a hill to another main column, and set `mouths` to choose the art at each end.
 - Preserve existing main-trail column numbers, trail IDs and point order. Save keys use main columns, offsets from the start of a side trail, and shaft side and stop numbers. Runtime array indices may change. The original save order is frozen in `legacy.js`. Loading is read-only until the next save point.
 - `build-atlas.js` checks links, geometry and collectibles. Hermatic’s `core/stream` module indexes locations by strip and caches nearby scenery. Keep rendering in world coordinates so returning to a trail lines up with its neighbors.
 - For stacked paths, see `src/regions/lantern-hollow.js`. Define slopes, boxes, water and connections in world coordinates. Give each persistent discovery a permanent ID. Rebuild latched mechanisms from those IDs when loading a campfire save. Motion restarts on each visit.

@@ -154,7 +154,7 @@ function pineBank(b) {
   hanging(25, -62, 24)
 }
 
-function grotto(b, deep) {
+function grotto(b, deep, open) {
   const { layer, d, ground, rock } = b
   const face = deep ? '#302853' : '#193653'
   const ledge = deep ? '#64578f' : '#376889'
@@ -193,7 +193,7 @@ function grotto(b, deep) {
     ledge,
     rim,
   )
-  cleft(b, ledge)
+  if (open) cleft(b, ledge)
   for (const [x, y, length] of deep
     ? [
         [-27, -56, 6],
@@ -256,7 +256,7 @@ function grotto(b, deep) {
 }
 
 // The disused line climbs from a stone-lined cut in the ruins to a snow shed
-// on the trestle. The same keystone and iron bands survive at both ends.
+// above the hill. The same keystone and iron bands survive at both ends.
 function portal(b, rail) {
   const { layer, d, disk, line, hanging } = b
   if (rail) {
@@ -373,9 +373,12 @@ function portal(b, rail) {
   }
 }
 
-export function buildMouth(site, kind) {
-  if (kind === 'door') return outcrop(site, 88, 90, (b) => portal(b, false))
-  if (site.style === 'star-rail') return outcrop(site, 56, 67, (b) => portal(b, true))
-  if (!site.trail) return outcrop(site, 94, 102, pineBank)
-  return outcrop(site, 79, 108, (b) => grotto(b, site.style === 'crystal-deep'))
+// Without an authored mouth, the passage opens in the local rock. A mouth
+// that leads into a room stays sealed until it has been opened from inside.
+export function buildMouth(site, open = true) {
+  if (site.mouth === 'gate') return outcrop(site, 88, 90, (b) => portal(b, false))
+  if (site.mouth === 'snowshed' || site.style === 'star-rail')
+    return outcrop(site, 56, 67, (b) => portal(b, true))
+  if (!site.trail || site.style === 'root-hollow') return outcrop(site, 94, 102, pineBank)
+  return outcrop(site, 79, 108, (b) => grotto(b, site.style === 'crystal-deep', open))
 }

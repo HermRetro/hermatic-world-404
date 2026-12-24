@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { crossings } from '../src/scene/crossing.js'
 import { advance, newGame } from '../src/game.js'
-import { ledges, floorAt, nearest } from '../src/atlas.js'
+import { ledges, nearest } from '../src/atlas.js'
 import { entrances } from '../src/interiors/places.js'
 import { passageKind } from '../src/waterfall.js'
 
@@ -44,7 +44,9 @@ test('room exits keep the correct door while moving, and reduced motion cancels 
     const g = newGame()
     if (gate.needs) g.discoveries.add(gate.needs)
     const crossing = crossings()
-    Object.assign(g.hero, { x: gate.outside, y: floorAt(gate.outside), ground: nearest(gate.outside) })
+    const { outside: x, altitude: y, trail } = gate
+    g.trail = trail
+    Object.assign(g.hero, { x, y, ground: nearest(x, trail) })
     crossing.frame(g, 0, false)
     assert.equal(advance(g, { use: true }), gate.place.id)
     assert.equal(crossing.frame(g, 0.1, false).anchor.x, gate.outside)

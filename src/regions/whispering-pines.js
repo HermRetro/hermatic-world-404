@@ -29,7 +29,7 @@ export default {
     },
     {
       id: 'root-hollow',
-      access: ['ladder', 'tunnel'],
+      access: ['tunnel', 'tunnel'],
       name: 'Root Hollow',
       offsets: [14, 59, 64, 37, 42],
       from: -14,
@@ -38,7 +38,7 @@ export default {
       stops: [2, 1],
     },
   ],
-  passages: [{ from: -19, trail: 'mirror-grotto', to: 37 }],
+  passages: [{ from: -19, trail: 'root-hollow', to: -9 }],
   bells: [],
   stags: [-2129, -1340, -1032],
   kingfishers: [],

@@ -21,7 +21,7 @@ const sources = {
   },
   shore({ d, line }, x, y, taken) {
     for (let j = -1; j <= 1; j++) {
-      line(plum, x + j * 7, y, x + j * 12, y - 8, 2)
+      line('#32706a', x + j * 7, y, x + j * 12, y - 8, 2)
       d('#569783', x + j * 12, y - 10, 3, 5)
     }
     if (taken) return

@@ -119,9 +119,9 @@ async function measure(voyage) {
   }
   if (voyage) {
     await page.evaluate(() => window.sample(1))
-    await page.keyboard.down('a')
-    report.west = await sample(96)
-    await page.keyboard.up('a')
+    await page.keyboard.down('d')
+    report.lakeside = await sample(366)
+    await page.keyboard.up('d')
     assert.equal(await page.locator('[data-key="use"]:visible').textContent(), 'Voyage')
     await page.keyboard.press('e')
     report.coast = await sample(60)

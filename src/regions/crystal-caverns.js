@@ -18,7 +18,7 @@ export default {
   trails: [
     {
       id: 'crystal-deep',
-      access: ['ladder', 'tunnel'],
+      access: ['tunnel', 'tunnel'],
       name: 'Crystal Deep',
       offsets: [8, 63, 114, 114, 114, 59, 46],
       from: 42,

@@ -10,17 +10,17 @@ export function glow({ ctx, disk }, x, y, radius, cool = false) {
     disk(cool ? '#62faff13' : '#ffac4814', x, y, radius * size)
   }
 }
-export function lamp(b, x, y, t, length = 22) {
+export function lamp(b, x, y, t, length = 22, lit = true) {
   const { d, line } = b
   line(ink, x, y - length, x, y, 2)
-  for (let i = 0; i < length; i += 5) d(rose, x, y - i, 1, 2)
+  for (let i = 0; i < length; i += 5) d(lit ? rose : violet, x, y - i, 1, 2)
   d(ink, x - 6, y - 3, 13, 18)
-  d(red, x - 5, y - 2, 11, 16)
-  d(peach, x - 4, y, 9, 11)
-  d(cream, x - 2, y + 1, 5, 8)
+  d(lit ? red : violet, x - 5, y - 2, 11, 16)
+  d(lit ? peach : plum, x - 4, y, 9, 11)
+  if (lit) d(cream, x - 2, y + 1, 5, 8)
   d(ink, x - 7, y - 2, 15, 2)
   d(ink, x - 6, y + 11, 13, 2)
-  glow(b, x, y + 5, 23 + S(4 * t + x) * 2)
+  if (lit) glow(b, x, y + 5, 23 + S(4 * t + x) * 2)
 }
 export function star({ d }, x, y, size = 3, color = cream) {
   d(color, x - size, y, 2 * size + 1)

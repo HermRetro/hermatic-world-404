@@ -104,8 +104,8 @@ function attic(b, upper, night) {
   beam(b, 97, y - 12, 85)
   const cord = lineBetween(b, 105, y - 81, 177, 9)
   for (const i of [113, 138, 161]) herbs(b, i, cord(i))
-  trunk(b, 348, y)
-  pot(b, 348, y - 24)
+  trunk(b, 335, y)
+  pot(b, 335, y - 24)
   lantern(b, 192, y - 95, y - 64)
   lantern(b, 371, y - 95, y - 64)
 }
@@ -127,7 +127,7 @@ function cellar(b, lower) {
   for (let i = 294; i < 370; i += 22) herbs(b, i, cord(i))
   for (let i of [303, 338]) barrel(b, i, y)
   barrel(b, 321, y - 35)
-  trunk(b, 171, y)
+  trunk(b, 98, y)
   for (let i = 0; i < 15; i++) {
     const x = 209 + (i % 5) * 10,
       v = y - 17 - Math.floor(i / 5) * 8
@@ -170,7 +170,7 @@ export function cabin(b, place, night) {
   }
   hearth(b, 300)
   desk(b, 144, 0)
-  pot(b, 451, 0)
+  pot(b, 465, 0)
   lantern(b, 56, -127, -94)
   lantern(b, 365, -127, -92)
   const cord = lineBetween(b, 182, -121, 256, 11)
@@ -180,7 +180,6 @@ export function cabin(b, place, night) {
   for (let i of [10, 111]) line(ink, i, -87, i, -76, 3)
   for (let i of [71, 101]) post(b, i, -79, 0)
   d('#19172d', 76, -78, 21, 78)
-  for (let i = 0; i < 6; i++) d('#623847', 77, -70 + i * 12, 19, 2)
   d('#d77850', 119, -40, 9, 10)
   d(cream, 119, -41, 9, 2)
   d('#eaa25b', 116, -38, 4, 5)

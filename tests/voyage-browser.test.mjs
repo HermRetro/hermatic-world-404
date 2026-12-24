@@ -5,8 +5,8 @@ import { openVoyage } from './helpers/voyage.mjs'
 // One fresh voyage in road order. Digits identify stations from left to right.
 const voyage = [
   ['Forgotten Coast', 'wick', 'Light lamp', 'Set sail', 'Haul net'],
-  ['Far Shore', 'bell', 'Hang bell', 'Pump water', '001112'],
   ['Drowned City', 'pearl', 'Set pearl', 'Ring bell', '20102'],
+  ['Far Shore', 'bell', 'Hang bell', 'Pump water', '001112'],
   ['Amberfield Valley', 'sail', 'Mend mill', 'Turn sails', '011122'],
   ['Emberwood', 'resin', 'Seal roof', 'Swing'],
   ['Underroot', 'spores', 'Sow spores', 'Feed roots', '011222'],
@@ -55,7 +55,7 @@ test('The shipped voyage gates all twelve signals on playable constellations and
       if (label === 'Pump water' && i === 2) {
         await enter(true)
         assert.equal(await region(), 'Far Shore')
-        await progress(1)
+        await progress(2)
         current = -1
       }
     }

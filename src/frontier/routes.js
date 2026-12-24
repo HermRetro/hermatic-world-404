@@ -1,6 +1,6 @@
 import { contour } from '@hermretro/hermatic-engine/physics/collision'
 
-export const jetty = -235
+export const jetty = 1272
 export const width = 1440
 export const puzzleStops = [580, 720, 860]
 
@@ -35,7 +35,35 @@ export const routes = [
     ],
     'boat',
   ),
-  route('shore', 'Far Shore', 'frost', [
+  route('drowned', 'Drowned City', 'frost', [
+    [0, 215],
+    [54, 215],
+    [84, 222],
+    [124, 222],
+    [176, 241],
+    [354, 241],
+    [406, 219],
+    [448, 219],
+    [530, 263],
+    [610, 263],
+    [655, 282],
+    [694, 262],
+    [746, 262],
+    [786, 244],
+    [829, 248],
+    [888, 248],
+    [940, 275],
+    [982, 275],
+    [1060, 238],
+    [1216, 238],
+    [1260, 230],
+    [1310, 230],
+    [1334, 222],
+    [1368, 222],
+    [1394, 213],
+    [1440, 213],
+  ]),
+  route('shore', 'Far Shore', 'cloud', [
     [0, 238],
     [139, 238],
     [185, 227],
@@ -63,34 +91,6 @@ export const routes = [
     [1310, 238],
     [1334, 242],
     [1440, 242],
-  ]),
-  route('drowned', 'Drowned City', 'cloud', [
-    [0, 215],
-    [54, 215],
-    [84, 222],
-    [124, 222],
-    [176, 241],
-    [354, 241],
-    [406, 219],
-    [448, 219],
-    [530, 263],
-    [610, 263],
-    [655, 282],
-    [694, 262],
-    [746, 262],
-    [786, 244],
-    [829, 248],
-    [888, 248],
-    [940, 275],
-    [982, 275],
-    [1060, 238],
-    [1216, 238],
-    [1260, 230],
-    [1310, 230],
-    [1334, 222],
-    [1368, 222],
-    [1394, 213],
-    [1440, 213],
   ]),
   route('amber', 'Amberfield Valley', 'glass', [
     [0, 250],
@@ -206,7 +206,7 @@ export const routes = [
     ],
     'train',
   ),
-  route('frost', 'Frostveil', 'shore', [
+  route('frost', 'Frostveil', 'drowned', [
     [0, 231],
     [49, 231],
     [83, 219],
@@ -239,7 +239,7 @@ export const routes = [
   route(
     'cloud',
     'Cloudreach',
-    'drowned',
+    'shore',
     [
       [0, 238],
       [49, 238],

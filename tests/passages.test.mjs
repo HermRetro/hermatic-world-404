@@ -67,6 +67,16 @@ function frame(site, { time = 0, animate = true, trip = null, bells = 0 } = {}) 
 }
 
 const sites = ledges.filter((s) => s.door !== null)
+test('Side passages stay beneath their own region and the rail tunnel comes out past the hill', () => {
+  for (const site of sites) {
+    const end = ledges[site.door]
+    if (site.trail || end.trail) assert.equal(site.region, end.region, site.key)
+    else assert.deepEqual([site.key, end.key].sort(), ['main:35', 'main:57'])
+    const sill = (dx) => Math.abs(floorAt(site.x + dx, site.trail) - site.y)
+    for (let dx = -16; dx <= 16; dx++) assert.ok(sill(dx) <= 6, site.key + ' tilts at ' + dx)
+  }
+})
+
 test('Each shortcut chooses its own approach and only Sunset Lake has a pool', () => {
   assert.deepEqual(
     sites.map((s) => [s.key, passageKind(s)]),
@@ -74,9 +84,9 @@ test('Each shortcut chooses its own approach and only Sunset Lake has a pool', (
       ['main:-19', 'cave'],
       ['main:14', 'waterfall'],
       ['main:35', 'door'],
-      ['mirror-grotto:5', 'cave'],
-      ['crystal-deep:4', 'cave'],
-      ['star-rail:5', 'cave'],
+      ['main:57', 'cave'],
+      ['root-hollow:5', 'cave'],
+      ['sunken-wharf:7', 'cave'],
     ],
   )
   const silhouettes = new Set()
@@ -85,7 +95,6 @@ test('Each shortcut chooses its own approach and only Sunset Lake has a pool', (
     assert.equal(layers.length, site.key === 'main:14' ? 2 : 1, site.key)
     const { image, x: left, y: top } = layers[0]
     assert.equal(frame(site).layers[0].image, image)
-    if (site.style === 'star-rail') assert.ok(top > -70, 'Keep the low rail clear')
     const skyline = []
     for (let u = 0; u < image.width; u++) {
       const dx = left + u

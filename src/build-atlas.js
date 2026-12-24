@@ -129,13 +129,12 @@ function buildBranches(trails, trunk, paths, place) {
       const [top, bottom] = main.y < y ? [main, p] : [p, main]
       bottom.ascent = bottom.y - top.y
       const side = i === from ? 0 : 1
-      const kind = trail.access?.[side] ?? 'ladder'
+      const kind = trail.access?.[side] ?? (bottom === p ? 'rope' : 'vine')
       requireMap(['ladder', 'rope', 'vine', 'lift', 'tunnel'].includes(kind), 'Invalid access for ' + id)
       top.access = bottom.access = kind
       if (kind === 'lift') bottom.liftTrail = top.trail
       if (kind === 'tunnel') {
-        // Only bypass a return shaft. The west climb carries a collectible.
-        requireMap(side === 1 && bottom === p, 'Invalid return tunnel for ' + id)
+        requireMap(bottom === p, 'Invalid steps for ' + id)
         top.tunnel = bottom.id
         bottom.tunnel = top.id
       }
@@ -154,31 +153,25 @@ function buildBranches(trails, trunk, paths, place) {
     }
   }
   requireMap(placed.size === cartridges.length, 'Missing cartridge')
-  return { shafts, routes, junctions }
+  return { shafts, routes }
 }
 
-// Connect only after all regions exist. A waterfall can cross the whole map.
-function linkPassages(regions, trunk, routes, junctions) {
+const clear = (p) => p && p.door === null && !p.access && !p.bell && !p.flag && !p.requiresBells
+
+// Connect only after all regions exist. A passage drops to a side trail, or
+// without one bores through the hill to a later column of the main trail.
+function linkPassages(regions, trunk, routes) {
   for (const region of regions) {
-    for (const { from, trail, to } of region.passages) {
+    for (const { from, trail, to, mouths: [near = '', far = ''] = [] } of region.passages) {
       const a = trunk.get(from),
         target = routes.get(trail)
-      const b = target?.route[to - target.from]
+      const b = trail ? target?.route[to - target.from] : trunk.get(to)
       requireMap(
-        a &&
-          b &&
-          a.door === null &&
-          !a.bell &&
-          !a.flag &&
-          !b.requiresBells &&
-          b.door === null &&
-          !junctions.has(from) &&
-          b !== target.route[0] &&
-          b !== target.route.at(-1),
-        'Invalid passage to ' + trail + ' at ' + to,
+        clear(a) && clear(b) && a !== b,
+        'Invalid passage to ' + (trail ?? 'main') + ' at ' + to,
       )
-      a.door = b.id
-      b.door = a.id
+      Object.assign(a, { door: b.id, mouth: near })
+      Object.assign(b, { door: a.id, mouth: far })
     }
   }
 }
@@ -216,6 +209,7 @@ export function buildAtlas(regions, points = {}) {
       tunnel: null,
       fire: null,
       door: null,
+      mouth: '',
       bell: 0,
       trail: '',
       style: '',
@@ -233,8 +227,8 @@ export function buildAtlas(regions, points = {}) {
   const mainTrail = [...trunk.values()]
   const paths = new Map([['', mainTrail]])
   const trails = regions.flatMap((region) => region.trails)
-  const { shafts, routes, junctions } = buildBranches(trails, trunk, paths, place)
-  linkPassages(regions, trunk, routes, junctions)
+  const { shafts, routes } = buildBranches(trails, trunk, paths, place)
+  linkPassages(regions, trunk, routes)
   for (const [key, change] of Object.entries(points)) {
     const p = byKey.get(key)
     requireMap(p, 'Unknown point ' + key)
@@ -251,13 +245,19 @@ export function buildAtlas(regions, points = {}) {
   }
   const coinPositions = new Map()
   for (const [col, x] of relocated) coinPositions.set(trunk.get(col), x)
+  // Steps pass the stops of the old climb. Its coin waits just beyond the arch.
+  for (const { kind, x, bottom } of shafts) {
+    if (kind !== 'tunnel') continue
+    const coin = ledges.find((p) => p.shaft && p.coin && p.x === x && p.trail === bottom.trail)
+    if (coin) coinPositions.set(coin, x + column / 2)
+  }
   const coinX = (p) => coinPositions.get(p) ?? p.x
   const nearest = (x, trail = '') => nearestOn(paths.get(trail), x)
   function floorAt(x, trail = '') {
     if (!trail && x >= lakeStart && x <= lakeEnd) return lakeFloor(x - lakeOrigin)
     return heightOn(paths.get(trail), x)
   }
-  const coinY = (p) => (p.shaft ? p.y : floorAt(coinX(p), p.trail))
+  const coinY = (p) => (p.shaft && !coinPositions.has(p) ? p.y : floorAt(coinX(p), p.trail))
   return {
     left,
     right,

@@ -75,8 +75,11 @@ test('The opening trail is safe in either direction even during a buffered jump'
   assert.equal(g.phase, 'playing')
 })
 
-test('Outdoor climbs keep their travel time and a steady screen position between landings', () => {
-  for (const { top, bottom, x } of shafts.filter((s) => s.kind === 'ladder')) {
+test('Outdoor climbs keep their travel time and a steady screen position between landings', (t) => {
+  // The shipped trail rides lifts. An edited one can still ask for a ladder.
+  for (const shaft of shafts.filter((s) => s.kind === 'lift')) {
+    t.mock.property(shaft, 'kind', 'ladder')
+    const { top, bottom, x } = shaft
     const game = newGame()
     const h = game.hero
     game.trail = top.trail

@@ -2,10 +2,14 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { ramp, lakeFloor as ground, lakeOrigin } from './atlas.js'
 import { brush, ink, plum, violet, rose, red, peach, cream } from './brush.js'
 import { lakeLife } from './lake-life.js'
+import { lakebed } from './regions/lantern-hollow.js'
 import { lakeWest, lakeEast, springs } from './cave-mouths.js'
 const R = Math.round,
   S = Math.sin,
   abs = Math.abs
+// The panorama shows this span of its canvas. The west cut clears the cabin eaves.
+const west = 48,
+  east = 2477
 export function lake() {
   const lanterns = [],
     grass = [],
@@ -25,8 +29,10 @@ export function lake() {
       d(ink, p - 3, y, 7, 92)
       d(plum, p - 2, y + 3, 3, 89)
     }
+    // The banks shelve down to the lakebed, which is also the roof of the hollow.
     for (let x = 379; x <= 567; x++) {
       let y = ground(x)
+      d(ink, x, Math.max(y, lakebed(x + lakeOrigin) - 12), 1, 510)
       d(ink, x, y, 1, 7)
       d('#704053', x, y + 1, 1, 4)
       d(x % 8 ? peach : rose, x, y)
@@ -152,13 +158,16 @@ export function lake() {
     hanging(x + 23, y - 105, 21)
   }
   function cave() {
+    const shelter = (x) => ramp(x, lakeWest, 1240) * (1 - ramp(x, 1580, lakeEast))
+    const overhang = (x) => R(ground(x) - 63 - 151 * shelter(x) + 14 * S(x * 0.028) + 4 * S(x * 0.096))
+    const caprock = (x) =>
+      Math.min(R(156 - 136 * shelter(x) + 8 * S(x * 0.038) + S(x * 0.13) * 2), overhang(x) - 21)
     // Overhanging rock, a sheltered lake and a continuous descending path.
     for (let x = lakeWest; x < lakeEast; x++) {
       let y = ground(x),
-        m = ramp(x, lakeWest, 1240) * (1 - ramp(x, 1580, lakeEast))
-      let top = R(156 - 136 * m + 8 * S(x * 0.038) + S(x * 0.13) * 2)
-      let rim = R(y - 63 - 151 * m + 14 * S(x * 0.028) + 4 * S(x * 0.096))
-      top = Math.min(top, rim - 21)
+        m = shelter(x),
+        top = caprock(x),
+        rim = overhang(x)
       d(ink, x, top, 1, y - top + 10)
       d('#222848', x, rim, 1, y - rim + 5)
       d('#383555', x, rim + 16, 1, y - rim + 5)
@@ -167,23 +176,6 @@ export function lake() {
         d(['#41406a', '#2a3154', '#1c244a'][i], x, v, 1, y - v + 10)
       }
       if (x > 1172 && x < 1700) d('#202841', x, 308, 1, 62)
-      d('#1b1e3a', x, rim - 19, 1, 21)
-      d(plum, x, rim - 5, 1, 8)
-      d(violet, x, rim + 2)
-      if (x % 7 === 0) {
-        let l = R(between(6, 16) + m * between(0, 34))
-        if ([1281, 1337, 1428, 1463, 1554].includes(x)) drips.push([x, rim + l])
-        for (let j = 0; j < l; j++) {
-          let w = R((1 - j / l) * 5)
-          d('#191d38', x - w, rim + j, 2 * w + 1)
-          d('#3a3656', x, rim + j, w)
-        }
-      }
-      if (x % 5 === 0) pine(x, top + 10, between(50, 149), '#141a34')
-    }
-    for (let j = 0; j < 27; j++) {
-      let a = 1216 + j * 16
-      rock(a, 310, between(6, 19), between(7, 20))
     }
     for (const a of [1252, 1313, 1511, 1585]) {
       for (let j = 0; j < 175; j++) {
@@ -196,9 +188,32 @@ export function lake() {
     // A rib of stone carries the eastern spring out over the lake.
     for (let j = 0; j < 61; j++) {
       const x = 1476 + R(8 * S(j * 0.04) + 2 * S(j * 0.26))
-      d('#161c38', x, 124 + j, 1514 - x)
-      d('#232b4c', x + 2, 124 + j, 1511 - x)
+      const end = 1514 + R(5 * S(j * 0.07 + 1) + 2 * S(j * 0.31))
+      d('#161c38', x, 124 + j, end - x)
+      d('#232b4c', x + 2, 124 + j, end - x - 3)
       if (j % 11) d('#31365b', x + 3, 124 + j, 5)
+    }
+    // The roof closes over the tops of the pillars and the rib.
+    for (let x = lakeWest; x < lakeEast; x++) {
+      const rim = overhang(x),
+        m = shelter(x)
+      d('#1b1e3a', x, rim - 19, 1, 21)
+      d(plum, x, rim - 5, 1, 8)
+      d(violet, x, rim + 2)
+      if (x % 7 === 0) {
+        let l = R(between(6, 16) + m * between(0, 34))
+        if ([1281, 1337, 1428, 1463, 1554].includes(x)) drips.push([x, rim + l])
+        for (let j = 0; j < l; j++) {
+          let w = R((1 - j / l) * 5)
+          d('#191d38', x - w, rim + j, 2 * w + 1)
+          d('#3a3656', x, rim + j, w)
+        }
+      }
+      if (x % 5 === 0) pine(x, caprock(x) + 10, between(50, 149), '#141a34')
+    }
+    for (let j = 0; j < 27; j++) {
+      let a = 1216 + j * 16
+      rock(a, 310, between(6, 19), between(7, 20))
     }
     // Torn edges around the darker fissures. The water fans out over the
     // lip, meeting the moving sheets at their full width.
@@ -241,20 +256,24 @@ export function lake() {
       lanterns.push([x, ground(x) - 34])
     }
   }
-  for (let x = 0; x < 2477; x += between(13, 32)) {
-    const f = Math.max(
-      1 - ramp(x, 186, 275),
-      ramp(x, 617, 732) * (1 - ramp(x, 915, 1020)),
-      ramp(x, 1795, 1870) * (1 - ramp(x, 1890, 2040)),
-      ramp(x, 2290, 2410),
-    )
+  // The end pines shrink so that every bough stays inside the panorama.
+  for (let x = 0; x < east; x += between(13, 32)) {
+    const end = ramp(x, west, west + 43) * (1 - ramp(x, east - 43, east))
+    const f =
+      end *
+      Math.max(
+        1 - ramp(x, 186, 275),
+        ramp(x, 617, 732) * (1 - ramp(x, 915, 1020)),
+        ramp(x, 1795, 1870) * (1 - ramp(x, 1890, 2040)),
+        ramp(x, 2290, 2410),
+      )
     if (f > 0) pine(x, ground(x) + 4, between(65, 203) * f, ink, '#393453')
   }
   cabin()
   mill()
   arch(849, ground(849))
   cave()
-  for (let x = 0; x < 2477; x++) {
+  for (let x = 0; x < east; x++) {
     if (x >= 379 && x <= 567) continue
     let y = ground(x),
       c = x > 1034 && x < 1840
@@ -271,7 +290,7 @@ export function lake() {
     d(c ? '#77698a' : rose, x, y + 1, 1, 2)
     d(c ? '#a6c6c9' : peach, x, y, 1, 1 + Number(rnd() > 0.6))
     if (rnd() > 0.83) d(c ? '#77698a' : rose, x, y + 2, 1, 2)
-    if (!c && rnd() > 0.87 && abs(x - 122) > 16) {
+    if (!c && x > west + 5 && rnd() > 0.87 && abs(x - 122) > 16) {
       tuft(x, y, 4)
       grass.push([x, y, between(4, 10)])
       if (rnd() > 0.75) flowers.push([x, y, between(7, 12)])
@@ -309,8 +328,8 @@ export function lake() {
   const animate = lakeLife(lanterns, grass, flowers, drips)
   return (ctx, g, t, x, y, W) => {
     const dx = lakeOrigin - x
-    if (dx > W || dx + 2477 < 0) return
-    ctx.drawImage(trail, 57, 0, 2420, 510, dx + 57, -y, 2420, 510)
+    if (dx > W || dx + east < 0) return
+    ctx.drawImage(trail, west, 0, east - west, 510, dx + west, -y, east - west, 510)
     ctx.save()
     ctx.translate(dx, -y)
     animate(ctx, g, t, -dx, W)

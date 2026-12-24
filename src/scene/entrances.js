@@ -1,8 +1,7 @@
 // Audio and movement follow the same type at each end of a passage.
-export function passageKind(site) {
-  if (site.key === 'main:14') return 'waterfall'
-  if (site.key === 'main:35') return 'door'
-  return 'cave'
+export function passageKind({ mouth }) {
+  if (mouth === 'waterfall') return 'waterfall'
+  return mouth === 'gate' ? 'door' : 'cave'
 }
 
 export function doorKind(place, gate) {

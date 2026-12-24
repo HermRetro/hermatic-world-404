@@ -22,7 +22,10 @@ const rooms = {
 }
 
 export function sanctuary(b, place) {
-  rooms[place.kind][0](b, place)
+  // The rock around the way out needs ground beneath its whole base.
+  const [low, high] = place.floors
+  const ground = place.kind === 'tide' ? low : { ...low, left: place.doors[0].x - 104 }
+  rooms[place.kind][0](b, { ...place, floors: [ground, high] })
   const { d, disk } = b
   const { x, floor } = place.devices[0],
     y = floor.y

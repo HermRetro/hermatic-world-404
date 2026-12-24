@@ -85,7 +85,7 @@ export function chart(g) {
   for (const gate of entrances) {
     if (!g.discoveries.has(gate.floor.id) || !open(g, gate)) continue
     const x = X(gate.outside),
-      y = Y(floorAt(gate.outside))
+      y = Y(gate.altitude)
     dot('#ffdc9b', x - 2, y - 10, 5, 7)
     dot('#ffdc9b', x - 1, y - 11, 3)
     dot('#372946', x - 1, y - 8, 3, 5)
@@ -120,7 +120,7 @@ export function chart(g) {
     dot(c, u, v - 2, 1, 5)
   }
   const x = X(g.room?.outside ?? g.hero.x),
-    y = Y(g.room ? (g.room.place.altitude ?? floorAt(g.room.outside)) : g.hero.y)
+    y = Y(g.room ? g.room.altitude : g.hero.y)
   for (let j = 0; j < 7; j++) dot('#ffffff', x - 6 + j, y - 10 + j, 13 - 2 * j, 1)
   dot('#fff', x - 1, y, 4, 4)
   cv.setAttribute(

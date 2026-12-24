@@ -5,7 +5,7 @@ import { branch, branchBounds } from '../src/branches.js'
 import { sites } from '../src/districts/path-sites.js'
 import { interact, restoreErrands } from '../src/districts/play.js'
 import { opening } from '../src/camera.js'
-import { vines } from '../src/regions/lantern-hollow.js'
+import { east, vines } from '../src/regions/lantern-hollow.js'
 
 // Raster just the branch, without the opaque hillside masking gaps between piers.
 class Layer {
@@ -49,7 +49,7 @@ class Layer {
 
 // Count diagonal braces and thin chains as connections. A bee or a few
 // drifting particles can be airborne; every larger shape must meet the deck.
-function checkSupports(layer, b, top) {
+function checkSupports(layer, b, left, top) {
   const pixels = layer.pixels.slice(),
     width = layer.width
   const queue = new Int32Array(pixels.length)
@@ -63,7 +63,7 @@ function checkSupports(layer, b, top) {
     for (let i = 0; i < size; i++) {
       const p = queue[i],
         x = p % width
-      if (!grounded && top + Math.floor(p / width) === floorAt(b.left + x, b.name)) grounded = true
+      if (!grounded && top + Math.floor(p / width) === floorAt(left + x, b.name)) grounded = true
       for (const delta of neighbors) {
         const j = p + delta
         if (!pixels[j] || Math.abs((j % width) - x) > 1) continue
@@ -77,7 +77,7 @@ function checkSupports(layer, b, top) {
         'detached shape of ' +
           size +
           ' pixels at ' +
-          (b.left + (start % width)) +
+          (left + (start % width)) +
           ', ' +
           (top + Math.floor(start / width)),
       )
@@ -117,8 +117,8 @@ test('Three independent mechanisms leave the other side paths quiet', () => {
 test('All branch layers clear the widest opening, including the taller phone view', () => {
   const x = opening(1560)
   for (const b of branches) {
-    const { top, bottom } = branchBounds(b)
-    assert.ok(b.right < x || b.left >= x + 1560 || top >= spawnY + 122 || bottom < spawnY - 248, b.name)
+    const { left, right, top, bottom } = branchBounds(b)
+    assert.ok(right < x || left >= x + 1560 || top >= spawnY + 122 || bottom < spawnY - 248, b.name)
   }
 })
 
@@ -129,15 +129,15 @@ for (const b of branches) {
     t.after(() => {
       globalThis.OffscreenCanvas = original
     })
-    const { top, bottom, below } = branchBounds(b)
+    const { left, right, top, bottom, below } = branchBounds(b)
     const draw = branch(b)
-    const layer = new Layer(b.right - b.left + 1, bottom - top)
+    const layer = new Layer(right - left + 1, bottom - top)
     const ctx = layer.getContext()
     const game = { errands: new Set(), trail: b.name, world: { ticks: 0, reduced: false }, hero: {} }
-    const paint = () => draw(ctx, game, 1, b.left, top)
+    const paint = () => draw(ctx, game, 1, left, top)
     paint()
     const initial = layer.pixels.slice()
-    const pixel = (x, y) => layer.pixels[(y - top) * layer.width + x - b.left]
+    const pixel = (x, y) => layer.pixels[(y - top) * layer.width + x - left]
     for (let x = b.left; x <= b.right; x++) {
       const y = floorAt(x, b.name)
       for (let j = 0; j < 15; j++) assert.ok(pixel(x, y + j), 'deck gap at ' + x)
@@ -152,8 +152,36 @@ for (const b of branches) {
       }
       assert.ok(surface > layer.width * 0.6, 'water must stay level across the whole cave')
     }
+    if (b.name === 'Pine Crown') {
+      for (const x of [left, right])
+        for (let y = top; y < bottom; y++) assert.ok(!pixel(x, y), 'bough cut off at ' + x + ', ' + y)
+      for (let x = left; x <= right; x++) {
+        if (x >= b.left - 2 && x <= b.right + 2) continue
+        for (let y = top; y < bottom; y++)
+          assert.notEqual(pixel(x, y), 0x794250, 'brace past the deck at ' + x + ', ' + y)
+      }
+      for (const [from, to] of [
+        [left, b.left - 5],
+        [b.right + 5, right],
+      ]) {
+        let boughs = 0
+        for (let x = from; x <= to; x++) for (let y = top; y < bottom; y++) if (pixel(x, y)) boughs++
+        assert.ok(boughs > 300, 'end tree trimmed to the deck at ' + from)
+      }
+    }
+    // Rock closes the roof, over the crystals and under the chamber above.
+    const roofs = { 'Crystal Deep': [0x2f2751, 0x443667], 'Sunken Wharf': [0x213855, 0x2a5069] }
+    if (roofs[b.name]) {
+      for (let x = b.left + 70; x <= b.right - 70; x++) {
+        let y = top
+        while (!pixel(x, y) || pixel(x, y) === 0x11172f) y++
+        assert.ok(roofs[b.name].includes(pixel(x, y)), 'open roof at ' + x)
+        if (b.name === 'Sunken Wharf' && x <= east.right)
+          assert.ok(y > east.surface(x) + 19, 'roof cuts into the Mistway at ' + x)
+      }
+    }
     if (!below) {
-      checkSupports(layer, b, top)
+      checkSupports(layer, b, left, top)
       const supports = b.route.map(({ x }, i) =>
         i === 0 ? x - 21 : i === b.route.length - 1 ? x + 21 : x,
       )
@@ -210,10 +238,10 @@ for (const b of branches) {
         settled.some((v, i) => v !== initial[i]),
         'reduced motion shows the result',
       )
-      draw(ctx, { errands: new Set([s.id]) }, 1, b.left, top)
+      draw(ctx, { errands: new Set([s.id]) }, 1, left, top)
       assert.deepEqual(layer.pixels, settled, 'reopening a save should skip the movement')
     }
-    if (!below) checkSupports(layer, b, top)
+    if (!below) checkSupports(layer, b, left, top)
     game.errands.clear()
     paint()
     assert.deepEqual(layer.pixels, initial)

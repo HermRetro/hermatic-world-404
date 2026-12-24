@@ -18,7 +18,7 @@ export default {
   trails: [
     {
       id: 'sunken-wharf',
-      access: ['ladder', 'tunnel'],
+      access: ['tunnel', 'tunnel'],
       name: 'Sunken Wharf',
       offsets: [12, 0, 34, 65, 34, 4, 14],
       from: 4,
@@ -28,7 +28,7 @@ export default {
       stops: [2, 2],
     },
   ],
-  passages: [{ from: 14, trail: 'crystal-deep', to: 46 }],
+  passages: [{ from: 14, trail: 'sunken-wharf', to: 11, mouths: ['waterfall'] }],
   bells: [],
   stags: [],
   kingfishers: [168],
@@ -62,5 +62,5 @@ export const relocated = new Map([
   [1, 474 + lakeOrigin],
   [3, cabinX],
   [2, poolX],
-  [10, 1288],
+  [10, 1248],
 ])

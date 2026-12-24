@@ -70,18 +70,11 @@ function grotto(b, y, lower, night) {
       d(palette[i], x, y - v, 1, v)
     }
   }
+  const roof = lower ? ['#102542', '#1b3557', '#324675'] : ['#131b39', '#262a51', '#443965']
   for (let i = 0; i < 64; i++) {
     const x = -120 + i * 14,
       v = lower ? 17 : y - ceiling(x) - 3
-    tooth(
-      b,
-      x,
-      v,
-      9 + rnd() * 13,
-      15 + rnd() * (lower ? 45 : 62),
-      1,
-      lower ? ['#102542', '#1b3557', '#324675'] : ['#131b39', '#262a51', '#443965'],
-    )
+    tooth(b, x, v, 9 + rnd() * 13, 15 + rnd() * (lower ? 45 : 62), 1, roof)
     tooth(
       b,
       x,
@@ -111,6 +104,15 @@ function grotto(b, y, lower, night) {
       d('#75babb', x + i, y - h, 1, 4 + rnd() * 18)
     }
     for (let j = 0; j < 9; j++) disk('#97d5d44f', x + (rnd() - 0.5) * 45, y - 5 - rnd() * 6, 13, 7)
+    // The water breaks out between the teeth of the roof.
+    tooth(b, x, y - h - 2, 19, 12, 1, roof)
+    for (const [offset, length] of [
+      [-15, 37],
+      [14, 29],
+      [-5, 17],
+      [6, 14],
+    ])
+      tooth(b, x + offset, y - h - 2, offset % 5 ? 7 : 10, length, 1, roof)
   }
   for (let i = 0; i < 31; i++)
     b.rock(-75 + i * 26, y - 1, 19, 9 + rnd() * 17, [ink, '#19274a', '#334576', '#57739b'])

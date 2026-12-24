@@ -28,9 +28,9 @@ export function trailDoors(ctx, g, t, ox, oy, W) {
   hiddenDoors(ctx, g, t, ox, oy, W, marker)
   const nearby = entrance(g)
   for (const gate of entrances) {
-    const x = gate.outside - ox
-    if (x < -130 || x > W + 134) continue
-    const y = floorAt(gate.outside) - oy
+    const x = gate.outside - ox,
+      y = Math.round(gate.altitude) - oy
+    if (x < -130 || x > W + 134 || (gate.site && (y < -32 || y > ctx.canvas.height + 151))) continue
     const b = brush(ctx, gate.outside + 5000)
     const id = gate.place.id
     // The cabin is already painted into the lake panorama.
@@ -38,14 +38,14 @@ export function trailDoors(ctx, g, t, ox, oy, W) {
     if (id === 'pines') {
       fireflies(b, x, y - 34, t)
       if (g.discoveries.has('beacon')) lamp(b, x + 36, y - 69, t)
-    } else if (id === 'caverns') {
+    } else if (id === 'caverns' && !gate.site) {
       for (const side of [-1, 1]) {
         const u = gate.outside + side * 29
         shard(b, u - ox, floorAt(u) - oy, 40, Math.abs(g.hero.x - gate.outside) < 67, side * 9)
       }
       glow(b, x, y - 23, 23, true)
     }
-    if (!g.trail && !g.hero.climbing)
+    if (g.trail === gate.trail && !g.hero.climbing)
       marker(b, x, y - 76, t, nearby === gate, !g.started && id === 'cabin')
   }
 }

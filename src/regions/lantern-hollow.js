@@ -51,6 +51,13 @@ export const basin = contour(
   ],
   { id: 'hollow:basin', trail: hollow },
 )
+// The lake above the cave shelves up to the bank at each end of the lake bridge.
+export function lakebed(x) {
+  const shore = Math.max(0, 34 - Math.min(x - 157, 345 - x))
+  return 359 + 5 * Math.sin(x * 0.09) - 0.1 * shore ** 2
+}
+// The rock under the Mistway, which tapers past its end into the wharf ceiling.
+export const underside = (x) => 514 - 0.027 * Math.max(0, x - east.right) ** 2
 export const rock = box(-47, 557, 65, 720, { trail: hollow, id: 'keel' })
 const device = positions(design)
 export const boards = box(device.boards - 8, 390, device.boards + 8, 475, {

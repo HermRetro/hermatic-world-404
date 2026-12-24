@@ -6,6 +6,7 @@ import { loadProgress, recordEvent, saveProgress } from '../src/progress.js'
 import { floorAt, nearest, ledges, shafts } from '../src/atlas.js'
 import { entrances } from '../src/interiors/places.js'
 import { thresholds } from '../src/nature/secrets.js'
+import { jetty } from '../src/frontier/routes.js'
 
 function memory() {
   const files = new Map()
@@ -35,9 +36,9 @@ test('Sparse discoveries are accessible without conversations, overlap or cycles
       if (site !== other && site.trail === other.trail)
         assert.ok(Math.abs(site.x - other.x) > 46, site.id)
     }
-    if (!site.trail)
-      for (const gate of [...entrances, ...thresholds])
-        assert.ok(Math.abs(gate.outside - site.x) > 50, site.id)
+    if (!site.trail) assert.ok(Math.abs(jetty - site.x) > 50, site.id)
+    for (const gate of [...entrances, ...thresholds])
+      if (gate.trail === (site.trail ?? '')) assert.ok(Math.abs(gate.outside - site.x) > 50, site.id)
     for (const p of ledges) {
       if (p.trail !== (site.trail ?? '')) continue
       if (p.camp) assert.ok(Math.abs(p.fire.x - site.x) > 46, site.id)

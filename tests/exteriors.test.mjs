@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { poolLevel } from '../src/scenery/runoff.js'
+import { lake } from '../src/lake.js'
 import { buildCliff } from '../src/waterfall.js'
-import { floorAt, ledges } from '../src/atlas.js'
-import { east } from '../src/regions/lantern-hollow.js'
+import { floorAt, lakeFloor, ledges } from '../src/atlas.js'
+import { east, hollow } from '../src/regions/lantern-hollow.js'
 import { entrances } from '../src/interiors/places.js'
 import { thresholds } from '../src/nature/secrets.js'
 import { buildExterior, exterior } from '../src/interiors/exteriors.js'
@@ -71,6 +72,21 @@ test('Waterfalls run down solid cliffs to the actual ground of each passage', (t
   }
 })
 
+test('Nothing crosses either cut end of the lake panorama', (t) => {
+  useMask(t)
+  let panorama
+  const Panorama = class extends Mask {
+    constructor(width, height) {
+      super(width, height)
+      if (width === 2480) panorama = this
+    }
+  }
+  globalThis.OffscreenCanvas = Panorama
+  lake()
+  for (const x of [48, 2476])
+    for (let y = 0; y < lakeFloor(x) - 20; y++) assert.ok(!panorama.has(x, y), 'cut at ' + x + ', ' + y)
+})
+
 test('Exterior silhouettes meet the path across their bases without covering the uphill trail', (t) => {
   useMask(t)
   const bounds = new Map([
@@ -80,25 +96,31 @@ test('Exterior silhouettes meet the path across their bases without covering the
     [-1100, [-52, 52]],
     [3410, [-43, 43]],
     [5060, [-52, 52]],
+    [4125, [-42, 42]],
+    [5115, [-42, 42]],
     [9539, [-33, 34]],
   ])
   for (const gate of [...entrances, ...thresholds]) {
     if (gate.place.id === 'cabin' || gate.place.kind === 'tide') continue
     const { image } = buildExterior(gate)
-    const ground = gate.place.kind === 'spring' ? (x) => Math.round(east.surface(x)) : floorAt
+    // A mouth on a side trail is drawn around its own site.
+    const [ox, oy] = gate.site ? [gate.outside, gate.altitude] : [0, 0]
+    const painted = (x, y) => image.has(x - ox, y - oy)
+    const ground =
+      gate.trail === hollow ? (x) => Math.round(east.surface(x)) : (x) => floorAt(x, gate.trail)
     function check(origin, [a, b]) {
       for (let x = origin + a; x <= origin + b; x++) {
         const y = ground(x)
-        assert.ok(image.has(x, y - 1), gate.place.id + ' floats at ' + x)
-        assert.ok(!image.has(x, y), gate.place.id + ' buries the path at ' + x)
+        assert.ok(painted(x, y - 1), gate.place.id + ' floats at ' + x)
+        assert.ok(!painted(x, y), gate.place.id + ' buries the path at ' + x)
         const sill = ground(origin) - (gate.place.id === 'ruins' ? 4 : 0)
         for (let row = sill - 1; row < y; row++)
-          assert.ok(image.has(x, row), 'Gap under ' + gate.place.id + ' at ' + x + ',' + row)
+          assert.ok(painted(x, row), 'Gap under ' + gate.place.id + ' at ' + x + ',' + row)
         // A decorative border along the ground cannot support a detached facade.
         if (Math.abs(x - origin) < 18)
           for (let row = Math.min(sill, y) - 10; row < y; row++)
             assert.ok(
-              image.has(x, row),
+              painted(x, row),
               'Disconnected entrance for ' + gate.place.id + ' at ' + x + ',' + row,
             )
       }

@@ -19,7 +19,7 @@ export default {
   trails: [
     {
       id: 'bell-tower',
-      access: ['lift', 'ladder'],
+      access: ['lift', 'lift'],
       name: 'Bell Tower',
       offsets: [-16, -71, -121, -131, -131, -81, -27],
       from: 19,
@@ -31,7 +31,7 @@ export default {
     },
     {
       id: 'mirror-grotto',
-      access: ['ladder', 'tunnel'],
+      access: ['tunnel', 'tunnel'],
       name: 'Mirror Grotto',
       offsets: [15, 66, 84, 33, 33, 33, -7],
       from: 32,
@@ -40,7 +40,8 @@ export default {
       stops: [3, 2],
     },
   ],
-  passages: [{ from: 35, trail: 'star-rail', to: 75 }],
+  // The disused line runs under the crystal hill and out into the snow.
+  passages: [{ from: 35, to: 57, mouths: ['gate', 'snowshed'] }],
   bells: [17, 29],
   stags: [2965],
   kingfishers: [2520, 3140],

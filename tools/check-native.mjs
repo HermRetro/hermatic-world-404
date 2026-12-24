@@ -15,7 +15,7 @@ for (const path of Object.keys(manifest.files)) {
 const route = []
 const hold = (frames, keys = 0) => route.push({ frames, keys })
 const use = () => hold(1, 32)
-hold(96, 1)
+hold(366, 2)
 hold(3)
 use()
 hold(2)
@@ -36,8 +36,8 @@ use()
 hold(90, 2)
 use()
 for (const region of [
-  'shore',
   'drowned',
+  'shore',
   'amber',
   'ember',
   'root',
@@ -70,6 +70,8 @@ try {
   }
   const lake = replay([{ keys: 2, frames: 304 }, { frames: 5 }, { keys: 32, frames: 1 }, { frames: 1 }])
   assert.equal(lake.checkpoints.at(-1).errands, 1)
+  const cabin = replay([{ keys: 1, frames: 54 }, { frames: 4 }, { keys: 32, frames: 1 }, { frames: 30 }])
+  assert.equal(cabin.checkpoints.at(-1).room, 'cabin')
   const report = replay(route)
   const { checkpoints, ...stats } = report
   const last = checkpoints.at(-1)

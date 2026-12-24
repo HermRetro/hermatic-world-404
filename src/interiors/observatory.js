@@ -61,8 +61,8 @@ function lobby(b, floor, night) {
   porthole(b, 433, -74, night)
   mural(b, 229, -79)
   desk(b, 229, 0)
-  shelf(b, 330, 0, 2)
-  pot(b, 439, 0)
+  shelf(b, 402, 0, 2)
+  pot(b, 446, 0)
   beam(b, 30, -23, 58)
   for (let i of [37, 79]) post(b, i, -19, 0)
   for (let i = 0; i < 4; i++) {

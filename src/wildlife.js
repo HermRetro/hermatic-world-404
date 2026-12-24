@@ -2,7 +2,7 @@ import { wildlifeArt } from './nature/fauna.js'
 import { emit } from './lighting/lights.js'
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
 import { brush, ink, cream, peach } from './brush.js'
-import { floorAt, regionAt, nearbyShafts, lakeStart, lakeEnd } from './atlas.js'
+import { floorAt, regionAt, lakeStart, lakeEnd } from './atlas.js'
 import { crystalRoof, spike, sheltered } from './cave-mouths.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 const R = Math.round,
@@ -128,16 +128,6 @@ export function wildlife(ctx, g, t, x, y, W, H) {
       const w = (u - 0.84) * 15
       d('#e7ad91', 247 - w, 288 + w * 0.23, w * 2)
       d('#a48494', 247 - w * 0.64, 290 + w * 0.27, w * 1.28)
-    }
-  }
-  for (const s of nearbyShafts(x - 65, x + W + 65)) {
-    // The old submerged wharf shaft is lined all the way to the lake.
-    if (s.kind !== 'ladder' || s.bottom.style !== 'sunken-wharf' || !visible(s.x)) continue
-    const n = s.bottom.y - s.top.y
-    d('#101630', s.x - 11, s.top.y + 1, 22, n - 2)
-    for (let j = 10; j < n; j += 58) {
-      d('#d59367', s.x - 15, s.top.y + j, 3, 4)
-      disk('#ffb55926', s.x - 14, s.top.y + j, 6)
     }
   }
   for (let a = Math.floor(x / 20) * 20; a < x + W + 15; a += 20) {

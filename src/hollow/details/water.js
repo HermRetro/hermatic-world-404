@@ -49,7 +49,7 @@ export function tide(b, { floors: [low, high] }) {
     const levels = x === 63 ? 3 : 5
     for (let j = levels - 1; j >= 0; j--) {
       const y = -81 - 35 * j
-      d('#141f3e', x - 23, y, 47, 88)
+      d('#141f3e', x - 23, y, 47, 102)
       for (let a = -2; a <= 2; a++) {
         d('#76435c', x + a * 8, y + 14, 5, 13)
         if ((j + a) % 3) d('#d58975', x + a * 8, y + 14, 3, 9)
@@ -59,13 +59,26 @@ export function tide(b, { floors: [low, high] }) {
     d(ink, x - 1, -82 - 35 * levels, 3, 36)
     disk(peach, x, -82 - 35 * levels, 2)
   }
+  // The gate pagoda opens onto the moonlit water that led here from the bridge.
+  d(ink, 45, -47, 35, 47)
+  d('#a84d52', 47, -45, 31, 45)
+  d('#eb9568', 47, -45, 3, 45)
+  d(rose, 46, -46, 33, 3)
+  d('#0f1a36', 51, -41, 23, 41)
+  disk('#d2f5f0', 62, -33, 5)
+  for (let i = 0; i < 8; i++) {
+    const w = 3 + i
+    d(i % 3 ? '#74a9bf' : '#93e6fb', 62 - w, -24 + i * 3, w * 2, (i % 2) + 1)
+  }
   pool(b, '#193558', '#355a82')
-  for (const x of [153, 391]) {
+  for (const x of [169, 375]) {
     pier(b, x, high.y, 23, '#522e4a', '#a24e52', peach)
     d(ink, x - 9, -244, 19, 100)
     d('#a84d52', x - 7, -244, 14, 100)
     d('#eb9568', x - 6, -244, 3, 100)
     d(ink, x - 13, -161, 27, 17)
+    d('#73435a', x - 11, -157, 23, 12)
+    d('#a84d52', x - 11, -157, 8, 12)
     d(rose, x - 12, -160, 25, 3)
   }
   eaves(b, 272, -243, 157)
@@ -92,15 +105,19 @@ export function tide(b, { floors: [low, high] }) {
     for (const a of [-12, 10]) d(ink, x - 8, y + a, 17, 3)
     d(rose, x - 1, y + 12, 3, 9)
   }
-  for (const x of [-10, 96, 380, 520]) {
-    const y = x === 96 || x === 380 ? 0 : 22
+  // Cattails root in the pool. The two behind the deck grow tall enough to see over it.
+  for (const [x, rise] of [
+    [-10, 0],
+    [96, 22],
+    [380, 22],
+    [520, 0],
+  ])
     for (let j = -4; j <= 4; j++) {
-      const h = 23 + 12 * S(x + j)
-      line('#20414a', x, y - 3, x + j * 4, y - h, 3)
-      line('#4a8376', x, y - 3, x + j * 4, y - h)
-      if (j % 2) d('#cf7863', x + j * 4 - 1, y - h, 3, 7)
+      const h = rise + 23 + 12 * S(x + j)
+      line('#20414a', x, 19, x + j * 4, 22 - h, 3)
+      line('#4a8376', x, 19, x + j * 4, 22 - h)
+      if (j % 2) d('#cf7863', x + j * 4 - 1, 22 - h, 3, 7)
     }
-  }
   for (const floor of [low, high]) tiles(b, floor, ['#492c48', '#9d515c', '#ffc283'], 29)
 }
 
@@ -148,7 +165,14 @@ export function spring(b, { floors: [low, high] }) {
     hanging(x + 14, -303, 37 + rnd() * 54)
   }
   pool(b, '#133846', '#276375')
-  for (const x of [160, 405]) pier(b, x, high.y, 22, '#2b3651', '#527185', '#83c4b2')
+  for (const x of [179, 405]) pier(b, x, high.y, 22, '#2b3651', '#527185', '#83c4b2')
+  // Footings carry the lower deck out of the pool, beneath the rock and both piers.
+  for (const x of [-14, 179, 405]) {
+    d(ink, x - 14, low.y + 12, 29, 42)
+    d('#2b3651', x - 12, low.y + 12, 25, 40)
+    d('#527185', x - 11, low.y + 12, 6, 40)
+    d('#83c4b2', x - 16, 53, 33, 2)
+  }
   for (const x of [18, 307, 547]) {
     pipe(b, x, -400, 136, true)
     d(ink, x - 25, -280, 51, 43)
@@ -173,7 +197,7 @@ export function spring(b, { floors: [low, high] }) {
     d(ink, x - 14, y - 31, 29, 31)
     d('#714151', x - 12, y - 29, 25, 27)
     for (let j = -1; j <= 1; j++) d('#be6d53', x + j * 7 - 3, y - 27, 5, 24)
-    for (const z of [y - 28, y - 9]) {
+    for (const z of [y - 28, y - 7]) {
       d('#30314d', x - 13, z, 27, 6)
       d('#9aa29a', x - 12, z, 24, 2)
     }

@@ -25,7 +25,7 @@ function fir(b, x, h) {
     const v = top + R((i * (h - 34)) / layers),
       w = 7 + i * (1.8 + 1.9 * rnd())
     for (const side of [-1, 1]) {
-      const reach = Math.min(R(w + rnd() * 13), side < 0 ? x - b.left : b.right - x)
+      const reach = R(w + rnd() * 13)
       line(ink, x, v, x + side * reach, v + 15, 3)
       for (let j = 0; j <= reach; j++) {
         const a = x + side * j,

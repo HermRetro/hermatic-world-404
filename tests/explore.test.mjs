@@ -222,18 +222,20 @@ test('The 14 original save keys follow the fire rings, including respawn and ret
   }
 })
 
-test('Each return tunnel skips only empty stops and all west shaft pickups still require traversal', () => {
-  assert.equal(shafts.filter((s) => s.kind === 'ladder').length, 5)
-  assert.equal(shafts.filter((s) => s.kind === 'tunnel').length, 4)
+test('Steps leave the coin of an old climb beside the arch and every other way up collects it in passing', () => {
+  assert.ok(shafts.every((s) => s.kind !== 'ladder'))
   for (const s of shafts) {
     const stops = ledges.filter((p) => p.shaft && p.x === s.x)
-    if (s.kind === 'tunnel') assert.ok(stops.every((p) => !p.coin && p.cart < 0))
+    assert.ok(stops.every((p) => p.cart < 0))
     const g = newGame()
     const from = s.top.trail ? s.bottom : s.top
     Object.assign(g.hero, { x: from.x, y: from.y, ground: from })
     advance(g, { use: true })
-    if (s.kind === 'tunnel') assert.equal(g.hero.ground, s.bottom)
-    else {
+    if (s.kind === 'tunnel') {
+      assert.equal(g.hero.ground, s.bottom)
+      const coin = stops.find((p) => p.coin)
+      for (let i = 0; coin && i < 90; i++) advance(g, { right: true })
+    } else {
       assert.ok(g.hero.climbing)
       for (let i = 0; i < 600 && g.hero.climbing; i++) advance(g, {})
       assert.equal(g.hero.ground, from === s.top ? s.bottom : s.top)
