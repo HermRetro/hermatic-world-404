@@ -290,7 +290,8 @@ export function stances() {
   function heightOf(w, h) {
     const it = w?.target(h)?.it
     if (!it) return 22
-    const y = it.mouth ? it.y + it.mouth[1] : it.y - it.h * 0.6
+    // A socket says where its mouth is. For an outline the word only tells that it has one.
+    const y = Array.isArray(it.mouth) ? it.y + it.mouth[1] : it.y - it.h * 0.6
     return clamp(R(ground - (h.y - y) * sense(h)), -5, 34)
   }
 

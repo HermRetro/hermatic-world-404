@@ -155,7 +155,8 @@ export const kind = {
     const landed = h.landing > 0.06 && h.impact > 190 && h.ground !== it
     if (landed && !it.trusts && it.mode !== 'faint')
       if (Math.abs(h.x - it.x) < 40 && Math.abs(h.y - it.y) < 24) return startle(it, w)
-    moods[it.mode](it, w)
+    // One may take some things differently from all the others.
+    ;(it.moods?.[it.mode] ?? moods[it.mode])(it, w)
   },
 
   hear(it, w, { name, by }) {
