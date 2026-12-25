@@ -1,7 +1,9 @@
 import { paint, resize } from '../../src/render.js'
 import { newGame, advance, step } from '../../src/game.js'
 import { lands, landPack } from '../../src/stream/rules.js'
+import { pack } from '../../src/stream/library.js'
 import { setTime } from '../../src/nature/simulation.js'
+import bench from 'virtual:bench'
 
 // The workshop page: the real game with a hand on the clock and the camera.
 let game
@@ -14,7 +16,7 @@ window.studio = {
     game.world.reduced = false
     setTime(game.world, { hour })
     const w = lands().wake(game, { found: [...found, ...gear.map((one) => 'gear:' + one)] })
-    w.raise(landPack(land).default)
+    w.raise(bench?.id === land ? bench : landPack(land).default)
     lands().visit(game, { land, x, y })
     scene.hidden = false
     document.querySelector('#fallback').hidden = true
@@ -52,7 +54,7 @@ window.studio = {
   /** The whole land on one sheet, without her in it. */
   sheet(id, scale = 0.5, area = null) {
     const land = game.wild.lands.get(id)
-    const view = lands().landView()
+    const view = pack('lands').landView()
     const left = area ? area[0] : land.left
     const top = area ? area[1] : land.top
     const right = area ? area[2] : land.right
@@ -67,7 +69,9 @@ window.studio = {
     part.width = 640
     part.height = 320
     const ctx = part.getContext('2d')
-    for (const it of land.things) game.wild.awake.push(it)
+    const w = game.wild
+    w.dark = 0
+    w.awake = land.things.filter((it) => !it.gone)
     for (let y = top; y < bottom; y += 320)
       for (let x = left; x < right; x += 640) {
         ctx.clearRect(0, 0, 640, 320)

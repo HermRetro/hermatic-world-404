@@ -1,9 +1,10 @@
 // Pictures of the lands from the real game.
 //
-//   node tools/lands/shoot.mjs out.png --land burrows --at 400,900 [--keys "right:60 right+jump:40 :30"]
+//   node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:60 right+jump:40 :30"
 //        [--size 1280x720] [--hour 19.4] [--gear handheld,cable] [--found a,b] [--every 20]
-//   node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 [--area x0,y0,x1,y1]
+//   node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 [--area=x0,y0,x1,y1]
 //
+// `--bench name` takes the land from tests/lands/benches/name.js instead.
 // `--keys` runs held keys for a number of steps (120 a second). With `--every n` a picture is
 // taken every n steps and all of them are laid out on one sheet, three to a row.
 import { fileURLToPath } from 'node:url'
@@ -14,7 +15,9 @@ import { chromium } from 'playwright-core'
 
 const root = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
 
-export async function studio(viewport = { width: 1280, height: 720 }) {
+const empty = '\0bench'
+
+export async function studio({ viewport = { width: 1280, height: 720 }, bench = '' } = {}) {
   const result = await build({
     root: root(''),
     configFile: false,
@@ -25,7 +28,12 @@ export async function studio(viewport = { width: 1280, height: 720 }) {
       {
         name: 'lands-studio',
         enforce: 'pre',
+        resolveId(id) {
+          if (id === 'virtual:bench') return bench ? root('tests/lands/benches/' + bench + '.js') : empty
+        },
         load(id) {
+          if (id === empty) return 'export default null'
+
           if (id === root('src/main.js')) return "import '../tools/lands/studio.mjs'"
         },
       },
@@ -113,6 +121,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     allowPositionals: true,
     options: {
       land: { type: 'string' },
+      bench: { type: 'string', default: '' },
       at: { type: 'string' },
       keys: { type: 'string' },
       size: { type: 'string', default: '1280x720' },
@@ -126,11 +135,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   })
   const [width, height] = values.size.split('x').map(Number)
   const list = (text) => text.split(',').filter(Boolean)
-  const desk = await studio({ width, height })
+  const desk = await studio({ viewport: { width, height }, bench: values.bench })
+  const land = values.land ?? values.bench
   try {
     const [x, y] = (values.at ?? '0,0').split(',').map(Number)
     await desk.open({
-      land: values.land,
+      land,
       x,
       y,
       hour: Number(values.hour),
@@ -139,11 +149,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     })
     let png
     if (values.sheet)
-      png = await desk.sheet(
-        values.land,
-        Number(values.sheet),
-        values.area && list(values.area).map(Number),
-      )
+      png = await desk.sheet(land, Number(values.sheet), values.area && list(values.area).map(Number))
     else {
       const every = Number(values.every ?? 0)
       const shots = every ? [await desk.picture()] : []

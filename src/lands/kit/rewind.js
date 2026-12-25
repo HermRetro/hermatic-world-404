@@ -17,8 +17,9 @@ export function remember(w, h) {
 export function rewind(w, h, why) {
   const trail = h.trail ?? []
   let last = trail.length - 1
-  // Skip the brink itself: stand her where she had both feet down for a while.
-  while (last > 3 && !(trail[last].steady && trail[last - 3].steady)) last--
+  // Not on the brink itself, but a few steps before it, where she stood firmly.
+  const firm = (p) => p.steady && Math.hypot(p.x - h.x, p.y - h.y) > 34
+  while (last > 3 && !(firm(trail[last]) && trail[last - 3].steady)) last--
   const target = trail[Math.max(0, last - 3)]
   if (!target) return
   const start = trail.length - 1

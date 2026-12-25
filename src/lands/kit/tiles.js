@@ -111,8 +111,11 @@ export function sheetOf(rooms, id) {
     const width = map[0].length
     if (width % wide || map.length % tall)
       throw Error(where + ' is ' + width + ' by ' + map.length + ' squares')
-    for (const [j, row] of map.entries())
-      if (row.length !== width) throw Error(where + ' row ' + j + ' has ' + row.length + ' squares')
+    const uneven = map.flatMap((row, j) =>
+      row.length === width ? [] : ['row ' + j + ' has ' + row.length],
+    )
+    if (uneven.length)
+      throw Error(where + ' should be ' + width + ' squares wide, but ' + uneven.join(', '))
     const col = room.at[0] * wide
     const row = room.at[1] * tall
     cols = Math.max(cols, col + width)

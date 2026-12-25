@@ -28,21 +28,21 @@ One square is 16 px. A room is 40 by 20 squares (640 by 320 px), which is one sc
 
 Rooms are text:
 
-| sign | meaning |
-| --- | --- |
-| `.` | open, with this land's wall behind it |
-| `:` | open air: the backdrop (or the sky) shows through |
-| `#` `&` `@` | solid, natural (material 1, 4, 5): steps of one square become rolling slopes |
-| `=` `%` `+` | solid, built (material 2, 3, 6): keeps its corners |
-| `/` `\` | a natural slope, up to the right and up to the left |
-| `[` `]` | the same, built |
-| `-` `_` | boards she can jump up through and drop down from (`_` in open air) |
-| `\|` `!` | rope or vine to climb (`!` in open air) |
-| `$` | ladder |
-| `~` | still water |
-| `^` | thorns: they wind her back |
-| `?` | looks solid, but she can walk into it |
-| `,` | open, but covered until the `?` it touches has been entered |
+| sign            | meaning                                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `.`             | open, with this land's wall behind it                                                                                       |
+| `:`             | open air: the backdrop (or the sky) shows through                                                                           |
+| `#` `&` `@`     | solid, natural (material 1, 4, 5): steps of one square become rolling slopes                                                |
+| `=` `%` `+`     | solid, built (material 2, 3, 6): keeps its corners                                                                          |
+| `/` `\`         | a natural slope, up to the right and up to the left                                                                         |
+| `[` `]`         | the same, built                                                                                                             |
+| `-` `_`         | boards she can jump up through and drop down from (`_` in open air)                                                         |
+| `\|` `!`        | rope or vine to climb (`!` in open air)                                                                                     |
+| `$`             | ladder                                                                                                                      |
+| `~`             | still water                                                                                                                 |
+| `^`             | thorns: they wind her back                                                                                                  |
+| `?`             | looks solid, but she can walk into it                                                                                       |
+| `,`             | open, but covered until the `?` it touches has been entered                                                                 |
 | letters, digits | things, named in the room's `things`; the square itself is open and takes water, air or a hidden corner from its neighbours |
 
 Squares that no room mentions are solid and are not painted.
@@ -50,13 +50,13 @@ Squares that no room mentions are solid and are not painted.
 ```js
 export const rooms = [
   {
-    at: [0, 1],            // column and row of rooms; a map may be several rooms large
-    name: 'The Pantry',    // optional
-    map: `...`,            // rows of 40, 80, 120 … signs, 20, 40 … rows
+    at: [0, 1], // column and row of rooms; a map may be several rooms large
+    name: 'The Pantry', // optional
+    map: `...`, // rows of 40, 80, 120 … signs, 20, 40 … rows
     things: { a: lever({ sets: 'gate' }), b: [spec, spec], c: (n) => spec },
     then: [{ at: [4, 6], map: ` ... ` }], // the old page: only what differs, a space means unchanged
-    back: 'pantry',        // optional, a wall from look.backs
-    dark: 0.85,            // optional, 0..1 or (w, h) => 0..1
+    back: 'pantry', // optional, a wall from look.backs
+    dark: 0.85, // optional, 0..1 or (w, h) => 0..1
   },
 ]
 ```
@@ -83,44 +83,44 @@ A thing is `{ kind, ...options }`. `x` is its middle, `y` its foot. It is set do
 
 A kind is an object with any of these:
 
-| hook | called |
-| --- | --- |
-| `start(it, w)` | when the land is raised, a game is loaded or the thing goes home |
-| `step(it, w, dt)` | 120 times a second while it is awake (within 900 by 620 px of her) |
-| `use(it, w, h)` | E; may return an event name for the sound and her gesture |
-| `prompt(it, w)` | the word on the use button, or null when it does not answer |
-| `touch(it, w, h)` | she overlaps it (`margin` widens it) |
-| `hear(it, w, { name, x, y, by })` | something called out near it |
-| `box(it, w)` | `{ left, top, right, bottom, ledge? }` or a list: solid ground that can move |
-| `push(it, w, h, input, dt)` | change `h.vx`, `h.vy` before she moves: wind, belts, springs |
-| `pool(it, w)` | `{ left, top, right, bottom }` of water |
-| `light(it, w)` | `{ x, y, radius, hot? }` or a list, for the rules; painting uses `emit` |
-| `paint(it, b, w, t)` | in world coordinates, behind her, sorted by `layer` |
-| `over(it, b, w, t)` | after the water |
-| `near(it, b, w, t)` | before her |
+| hook                              | called                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| `start(it, w)`                    | when the land is raised, a game is loaded or the thing goes home             |
+| `step(it, w, dt)`                 | 120 times a second while it is awake (within 900 by 620 px of her)           |
+| `use(it, w, h)`                   | E; may return an event name for the sound and her gesture                    |
+| `prompt(it, w)`                   | the word on the use button, or null when it does not answer                  |
+| `touch(it, w, h)`                 | she overlaps it (`margin` widens it)                                         |
+| `hear(it, w, { name, x, y, by })` | something called out near it                                                 |
+| `box(it, w)`                      | `{ left, top, right, bottom, ledge? }` or a list: solid ground that can move |
+| `push(it, w, h, input, dt)`       | change `h.vx`, `h.vy` before she moves: wind, belts, springs                 |
+| `pool(it, w)`                     | `{ left, top, right, bottom }` of water                                      |
+| `light(it, w)`                    | `{ x, y, radius, hot? }` or a list, for the rules; painting uses `emit`      |
+| `paint(it, b, w, t)`              | in world coordinates, behind her, sorted by `layer`                          |
+| `over(it, b, w, t)`               | after the water                                                              |
+| `near(it, b, w, t)`               | before her                                                                   |
 
 Flags on a kind: `always` (awake everywhere), `returns` (goes home after a while out of sight), `grip` (0..1, how well feet hold), `reach`, `layer`, `sign: { x, y }` for the E marker, `paintsWater`.
 
 `w` is the world:
 
-| | |
-| --- | --- |
-| `w.on(land, name)`, `w.set(land, name, value, keep)` | signals; `'other/name'` reaches another land; `keep` saves it |
-| `w.meets(it)` | whether its `when` holds |
-| `w.keep(it)`, `w.kept(it)`, `w.found` | what is remembered for good, by name |
-| `w.glide(it, x, y)` | moves a box and whoever stands on it; false if that would squeeze her |
-| `w.add(land, spec)`, `w.remove(it)` | things that come and go |
-| `w.call(name, x, y, by, range)` | a sound that creatures hear and she sees as a ring when quiet |
-| `w.noise(name, x, y, more)` | a sound only |
-| `w.quiet`, `w.dark`, `w.lit(x, y, hot?)` | how still she is, how dark it is, how much light falls somewhere |
-| `w.load(it)` | the weight resting on a thing; she is 1 |
-| `w.levelAt(x, y)` | the surface of the water there, or null |
-| `w.hurt(h, why)` | winds her back to safe ground |
-| `w.puff({...})` | dust, sparks, drops |
-| `w.glance(x, y, seconds)` | lets the camera look at what just happened elsewhere |
-| `w.say(text, it)`, `w.read(paper)` | speech, and something to read |
-| `w.time`, `w.ticks`, `w.hero`, `w.reduced`, `w.sky` | the clock, her, reduced motion, weather and hour |
-| `w.plane.filled(x, y0, y1)`, `.boards`, `.wet`, `.rope`, `.landAt` | the ground itself |
+|                                                                    |                                                                       |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `w.on(land, name)`, `w.set(land, name, value, keep)`               | signals; `'other/name'` reaches another land; `keep` saves it         |
+| `w.meets(it)`                                                      | whether its `when` holds                                              |
+| `w.keep(it)`, `w.kept(it)`, `w.found`                              | what is remembered for good, by name                                  |
+| `w.glide(it, x, y)`                                                | moves a box and whoever stands on it; false if that would squeeze her |
+| `w.add(land, spec)`, `w.remove(it)`                                | things that come and go                                               |
+| `w.call(name, x, y, by, range)`                                    | a sound that creatures hear and she sees as a ring when quiet         |
+| `w.noise(name, x, y, more)`                                        | a sound only                                                          |
+| `w.quiet`, `w.dark`, `w.lit(x, y, hot?)`                           | how still she is, how dark it is, how much light falls somewhere      |
+| `w.load(it)`                                                       | the weight resting on a thing; she is 1                               |
+| `w.levelAt(x, y)`                                                  | the surface of the water there, or null                               |
+| `w.hurt(h, why)`                                                   | winds her back to safe ground                                         |
+| `w.puff({...})`                                                    | dust, sparks, drops                                                   |
+| `w.glance(x, y, seconds)`                                          | lets the camera look at what just happened elsewhere                  |
+| `w.say(text, it)`, `w.read(paper)`                                 | speech, and something to read                                         |
+| `w.time`, `w.ticks`, `w.hero`, `w.reduced`, `w.sky`                | the clock, her, reduced motion, weather and hour                      |
+| `w.plane.filled(x, y0, y1)`, `.boards`, `.wet`, `.rope`, `.landAt` | the ground itself                                                     |
 
 `shove(w, it, dx, dy)` in `body.js` moves a box until something stops it. `h.ride = { land, step(h, input, dt) }` takes her over completely; `h.hold = { kind, step(h, input, dt) }` while she hangs from something; when a ride ends on an old trail, set `w.arrived = { trail }`.
 

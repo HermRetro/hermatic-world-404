@@ -61,6 +61,29 @@ export function footingAt(w, h, x, y) {
   return null
 }
 
+// Should the ground ever close around her, she comes out at the nearest gap.
+export function loosen(w, h, reach = 40) {
+  const x = Math.round(h.x)
+  const y = Math.round(h.y)
+  if (fits(w, h, x, y)) return true
+  for (let n = 1; n <= reach; n++) {
+    for (let i = -n; i <= n; i++) {
+      for (const [dx, dy] of [
+        [i, -n],
+        [n, i],
+        [-n, i],
+        [i, n],
+      ]) {
+        if (!fits(w, h, x + dx, y + dy)) continue
+        h.x = x + dx
+        h.y = y + dy
+        return true
+      }
+    }
+  }
+  return false
+}
+
 /** Moves sideways a pixel at a time, following slopes up and down. */
 export function shiftX(w, h, dx) {
   const s = sense(h)
@@ -195,19 +218,28 @@ function hang(w, h, input, dt) {
   if (!way) return
   const x = Math.round(h.x)
   const hands = h.y - s * 26
-  if (way < 0 && !w.plane.rope(x, hands - s * 2, h.old) && !w.plane.rope(x, h.y - s, h.old)) return
-  if (way > 0 && !w.plane.rope(x, hands + s * 2, h.old)) return
+  if (way < 0 && !w.plane.rope(x, hands - s * 2, h.old) && !w.plane.rope(x, h.y - s, h.old))
+    return stepOff(w, h, x, 3)
+  if (way > 0 && !w.plane.rope(x, hands + s * 2, h.old) && !w.plane.rope(x, h.y + s * 2, h.old)) return
   h.vy = way * s * climbing
   h.dropping = way > 0 ? 0.05 : 0
   shiftY(w, h, h.vy * dt)
   h.hold.travel += way * climbing * dt
-  // Off the bottom onto the ground, or over the top onto whatever is there.
-  const support = footingAt(w, h, x, Math.round(h.y))
-  if (support && (way > 0 || !w.plane.rope(x, h.y - s * 12, h.old))) {
-    h.y = Math.round(h.y)
+  if (way > 0 || !w.plane.rope(x, h.y - s * 12, h.old)) stepOff(w, h, x, 0)
+}
+
+// Off the bottom onto the ground, or over the top onto whatever is there.
+function stepOff(w, h, x, reach) {
+  const s = sense(h)
+  for (let n = 0; n <= reach; n++) {
+    const y = Math.round(h.y) - s * n
+    const support = footingAt(w, h, x, y)
+    if (!support || !fits(w, h, x, y)) continue
+    h.y = y
     h.hold = null
     h.ground = support
     h.vy = 0
+    return
   }
 }
 
@@ -247,6 +279,7 @@ function posture(w, h, input, dt, direction) {
  */
 export function walk(w, h, input, dt) {
   const s = sense(h)
+  loosen(w, h)
   const wasGrounded = !!h.ground
   h.grip = Math.max(0, (h.grip ?? 0) - dt)
   h.dropping = Math.max(0, (h.dropping ?? 0) - dt)

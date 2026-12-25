@@ -1,0 +1,41 @@
+import { newGame, advance } from '../../src/game.js'
+import { lands, landPack } from '../../src/stream/rules.js'
+
+/**
+ * A land with her in it and nobody drawing. `def` is a land or the name of one.
+ * Keys are written as `'right+jump'`; the first step of a run presses, the rest hold.
+ */
+export function open(def, { x, y, gear = [], found = [] }) {
+  const g = newGame()
+  g.started = true
+  const w = lands().wake(g, { found: [...found, ...gear.map((name) => 'gear:' + name)] })
+  const land = w.raise(typeof def === 'string' ? landPack(def).default : def)
+  lands().visit(g, { land: land.id, x, y })
+  const h = g.hero
+  const events = []
+  function run(keys = '', ticks = 1, until = null) {
+    const on = new Set(keys.split('+').filter(Boolean))
+    for (let i = 0; i < ticks; i++) {
+      const first = i === 0
+      const event = advance(g, {
+        left: on.has('left'),
+        right: on.has('right'),
+        up: on.has('up'),
+        down: on.has('down'),
+        held: on.has('jump'),
+        holdUse: on.has('use'),
+        jump: first && on.has('jump'),
+        use: first && on.has('use'),
+        upTap: first && on.has('up'),
+        drop: first && on.has('down'),
+      })
+      if (event) events.push(event)
+      if (until?.()) return true
+    }
+    return !until
+  }
+  /** The thing with this id or letter. */
+  const thing = (name) =>
+    land.things.find((it) => !it.gone && (it.name === name || it.name.endsWith('/' + name)))
+  return { g, w, h, land, events, run, thing }
+}
