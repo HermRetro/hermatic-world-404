@@ -16,7 +16,9 @@ function bounds(it) {
 
 function free(it, w) {
   const { left, top, right, bottom } = bounds(it)
-  const [h] = [w.hero]
+  const h = w.hero
+  // The big one is on its way through.
+  if (it.land.state.crossing) return false
   if (h.x + 10 > left && h.x - 10 < right && h.y > top && h.y - 36 < bottom) return false
   return !w.boxes.some(
     (o) => o.thing !== it && o.left < right && o.right > left && o.top < bottom && o.bottom > top,
@@ -103,7 +105,8 @@ const kind = {
   },
   box: (it) => (it.solid ? bounds(it) : null),
   step(it, w, dt) {
-    const goal = gives(it.eye, it.land.kept)
+    // While water runs nothing has been decided yet.
+    const goal = it.land.state.moving ? it.goal : gives(it.eye, it.land.kept)
     if (goal !== it.goal) {
       it.goal = goal
       if (goal) reveal(w, it)
