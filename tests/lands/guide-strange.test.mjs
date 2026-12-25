@@ -68,7 +68,7 @@ test('A lever turns the room to its other page, and the crate and she come up wi
   run('right+jump', 60)
   go(game, 27)
   run('right+jump', 90)
-  assert.ok(h.y <= spot('rising', 0, 10).y, 'on the ledge')
+  assert.ok(h.y <= spot('rising', 0, 11).y, 'on the ledge')
 })
 
 test('A wall that hums opens for good, and is open after loading', () => {

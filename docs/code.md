@@ -97,11 +97,12 @@ src/lands/kit/
 ## Around it
 
 ```
-docs/                  lands.md the rules for a land, parts.md every ready part, parts/ a chapter for each family
+docs/                  lands.md the rules for a land, tools.md how to try it out, parts.md every ready part, parts/ a chapter for each
 editor/                the map editor of the old trails (development only)
 tools/                 builds, exports and checks
   agent/               the adapter for agents
   lands/               pictures, checks and plans of lands; agreed.mjs is what they promised each other
+    faults/            what check.mjs looks for, one file for each kind of fault
 tests/                 the same folders as src/: character/, frontier/, interiors/, nature/, page/, scene/, trails/
   helpers/             land.mjs opens a land, lane.mjs a bare one to measure her in, site.mjs the built page
   lands/               lands and their tools; kit/ the kit; benches/ small lands only for tests

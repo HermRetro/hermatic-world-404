@@ -4,20 +4,21 @@ How a land gets its own face and voice: its rock, its walls, what hangs and stan
 
 Everything shown here stands in `tests/lands/benches/guide-look-and-sound.js`, a land called the dye works that is not in the game. Paths in the examples are as seen from `src/lands/<land>/`.
 
-| you want                                          | take                                                                                                                                            |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| another rock or wall                              | [`earth`](#earth), [`masonry`](#masonry), [`timber`](#timber), [`plate`](#plate), [`backing`](#backing), or [your own](#a-material-of-your-own) |
-| boards, ropes, ladders, thorns to be seen at all  | [`fittings`](#fittings)                                                                                                                         |
-| grass, spikes and stones along natural rock       | [`growth`](#growth)                                                                                                                             |
-| something repeated along the ground               | [a pass of your own](#a-pass-of-your-own)                                                                                                       |
-| one piece of furniture                            | [`decor`](#decor)                                                                                                                               |
-| a painted detail inside `life` or a kind          | [`still`](#still)                                                                                                                               |
-| something nearer than she is                      | `near` of a thing, or [`look.front`](#looklife-and-lookfront)                                                                                   |
-| a thing that makes a noise when something happens | [`w.noise`](#wnoise)                                                                                                                            |
-| … that creatures and listening things must hear   | [`w.call`](#wcall)                                                                                                                              |
-| … with a pitch that belongs to a riddle           | [`w.play`](#wplay)                                                                                                                              |
-| … that goes on as long as it runs                 | [`w.hold`](#whold)                                                                                                                              |
-| … again and again by itself                       | [`source`](#source)                                                                                                                             |
+| you want                                           | take                                                                                                                                            |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| another rock or wall                               | [`earth`](#earth), [`masonry`](#masonry), [`timber`](#timber), [`plate`](#plate), [`backing`](#backing), or [your own](#a-material-of-your-own) |
+| boards, ropes, ladders, thorns to be seen at all   | [`fittings`](#fittings)                                                                                                                         |
+| grass, spikes and stones along natural rock        | [`growth`](#growth)                                                                                                                             |
+| something repeated along the ground                | [a pass of your own](#a-pass-of-your-own)                                                                                                       |
+| one piece of furniture                             | [`decor`](#decor)                                                                                                                               |
+| a picture of a place: a map, a model, a television | [`small`](#small)                                                                                                                               |
+| a painted detail inside `life` or a kind           | [`still`](#still)                                                                                                                               |
+| something nearer than she is                       | `near` of a thing, or [`look.front`](#looklife-and-lookfront)                                                                                   |
+| a thing that makes a noise when something happens  | [`w.noise`](#wnoise)                                                                                                                            |
+| … that creatures and listening things must hear    | [`w.call`](#wcall)                                                                                                                              |
+| … with a pitch that belongs to a riddle            | [`w.play`](#wplay)                                                                                                                              |
+| … that goes on as long as it runs                  | [`w.hold`](#whold)                                                                                                                              |
+| … again and again by itself                        | [`source`](#source)                                                                                                                             |
 
 ## The order of a picture
 
@@ -223,6 +224,7 @@ Draws the squares `-` `_` boards, `|` `!` ropes, `$` ladders and `^` thorns. **W
 | `plank`  | `['#c57351', '#9f514b', '#6d3945']` | light to dark                                             |
 | `rim`    | `'#ffcc87'`                         | the edge she stands on                                    |
 | `cord`   | `'#d48a59'`                         | ropes, ladders                                            |
+| `prop`   | `['#694459', '#bf7161']`            | the posts and brackets that carry the boards              |
 | `vine`   | none                                | `(b, s, k) => void`, draws `\|` and `!` instead of a rope |
 | `thorns` | `['#2b1b33', '#7a3a4c', '#ffb27e']` | inside, middle, tips                                      |
 
@@ -318,6 +320,30 @@ const pegs = still(60, 14, ({ d }) => {
 // in life(ctx) or in paint of a kind
 pegs(ctx, x, y)
 ```
+
+### `small`
+
+`import { small } from '../kit/parts/views/small.js'`
+
+A small picture of a place **as it is now**: a map on the wall, a model on a table, a window into another land. Gates that have opened, pieces that were moved, another page and she herself are on it. It is painted from the squares, so it shows rock, water, boards, ropes and thorns, but no things.
+
+| option        | default            |                                                                                                                                  |
+| ------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `at`          | `[0, 0, 40, 20]`   | the part it shows: column, row, columns, rows, in squares from the corner of its land                                            |
+| `scale`       | `1`                | pixels a square: `0.5`, `1`, `2` or `4`. A room at 1 is 40 by 20 px, she is a dot of 2 px on it; from 4 on a room can be planned |
+| `land`, `map` | its own            | the id of another land; while that is not loaded it shows `map`, written like the map of a room, or only its frame               |
+| `page`        | the one that shows | always this page of the land                                                                                                     |
+| `frame`       | `'wood'`           | `none wood glass brass`                                                                                                          |
+| `mount`       | `'post'`           | `post` stands, `lift` (16) px above the ground; `wall`; `cord` hangs, `cord` (24) px long                                        |
+| `marks(w)`    | none               | more dots: `[{ x, y, color }]`, places in the world                                                                              |
+| `shows`       | `true`             | `false` leaves her out                                                                                                           |
+| `inks`        | dusk colours       | `{ sky, wall, rock, edge, boards, water, thorn, rope, her }`                                                                     |
+
+```js
+at(20, 16, small({ at: [0, 0, 80, 40], scale: 1, frame: 'brass', mount: 'wall', dy: -24 })),
+```
+
+Its square is the middle of its foot; with `wall` and `cord` that is the lower edge of the frame. It looks again every 20 steps, so a third of a second passes before a change is on it. `at` is the option for the part: to set it down by square use the function `at(col, row, …)` around it, as here.
 
 ### `look.life` and `look.front`
 
