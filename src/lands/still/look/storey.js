@@ -43,11 +43,14 @@ export function lamp({ d, ctx }, x, y, long, t) {
   emit(ctx, x, top + 8, 130, warm, 0.8)
 }
 
-/** Beams, a chain and roots of plaster under a storey that has been pulled off the one below. */
-export function torn({ d }, x, y, w, t) {
+/**
+ * Beams and a chain under a storey that has been pulled off the one below. They give way when there is less than
+ * `room` pixels under them.
+ */
+export function torn({ d }, x, y, w, t, room) {
   for (let n = 0; n < 9; n++) {
     const u = R(8 + ((n + speck(n, 4, 91) * 0.7) * (w - 20)) / 9)
-    const long = 4 + R(speck(n, 5, 91) * 15)
+    const long = Math.min(room, 4 + R(speck(n, 5, 91) * 15))
     const wide = 5 + R(speck(n, 6, 91) * 5)
     d(ink, x + u - 1, y, wide + 2, long + 1)
     d(dark, x + u, y, wide, long)
@@ -55,7 +58,7 @@ export function torn({ d }, x, y, w, t) {
   }
   // The chain lags a little behind.
   const lean = Math.sin(t * 1.4) * 5
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < Math.min(room, 34); i++) {
     const u = x + 60 + R(lean * (i / 34) ** 2)
     d(ink, u - 1, y + i, 3)
     if (i % 4 < 2) d('#c99e78', u, y + i)

@@ -18,7 +18,7 @@ export function chimes(it, b, w) {
   works(b, x + 17.5 * 16, y + 5.5 * 16, shown(it.land, w))
   rod(b, x + 14 * 16 + 8, y)
   lamp(b, x + 11 * 16 + 8, y + 16, 26, t)
-  if (t > broken.workshop && t < 34.5) torn(b, x, y + it.h, it.w, t)
+  if (t > broken.workshop && t < 35) torn(b, x, y + it.h, it.w, t, (35 - t) * 42)
 }
 
 function works(b, x, y, t) {

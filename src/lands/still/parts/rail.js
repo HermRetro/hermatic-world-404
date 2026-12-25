@@ -14,12 +14,12 @@ const kind = {
     const y = topOf(land.row0 + it.row)
     Object.assign(it, { x: (x0 + x1) / 2, y, w: x1 - x0, h: 6, x0, x1 })
     it.gap = it.cut.map((col) => leftOf(land.col0 + col))
-    // Hangers wherever the roof is near enough.
+    // Hangers wherever the roof is near enough. That of the attic is not, seen through its hole.
     it.hangers = []
     for (let x = x0 + 24; x < x1; x += 4 * size) {
       if (x > it.gap[0] - 6 && x < it.gap[1] + 6) continue
       let top = y - 4
-      while (top > y - 7 * size && !w.plane.filled(x, top - 4, top)) top -= 4
+      while (top > y - 4.5 * size && !w.plane.filled(x, top - 4, top)) top -= 4
       if (w.plane.filled(x, top - 4, top)) it.hangers.push([x, top - 4])
     }
   },

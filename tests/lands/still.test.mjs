@@ -127,23 +127,31 @@ test('Running straight in from the shaft she meets the belfry at the edge', () =
   assert.ok(118 - colOf(belfry.x + belfry.w / 2) < 3)
 })
 
-test('Sitting in the fallen belfry takes her up to the Lip, and further to the top of the tower', () => {
-  const world = open('still', at(99, 63.9, 40))
+/** From the Porch into the belfry that lies before it: up its step, no farther. */
+function boarded() {
+  const world = open('still', at(120, 66, 40))
   const { h, run } = world
-  assert.ok(sitTo(world, 23.4), where(world))
   run('', 20)
-  const belfry = world.thing('belfry')
-  assert.ok(run('right', 400, () => h.x > belfry.x + belfry.w / 2 - 12))
-  run('right+jump', 60, () => h.ground && colOf(h.x) > 118)
-  assert.ok(
-    run('right', 60, () => h.ground?.name !== 'belfry' && colOf(h.x) > 118.3),
-    where(world),
-  )
-  assert.ok(rowOf(h.y) < 35, where(world))
+  run('left+jump', 200, () => colOf(h.x) < 117)
+  run('', 60)
+  assert.equal(h.ground?.name, 'belfry', where(world))
+  return world
+}
 
-  const other = open('still', at(98, 63.9, 40))
+test('Sitting in the fallen belfry takes her up to the Lip, and further to the top of the tower', () => {
+  const world = boarded()
+  const { h, run } = world
+  assert.ok(sitTo(world, 24.2), where(world))
+  run('', 20)
+  run('right+jump', 90, () => h.ground && colOf(h.x) > 118)
+  run('right', 30)
+  run('', 60)
+  assert.ok(colOf(h.x) > 118 && rowOf(h.y) < 34.5, where(world))
+
+  const other = boarded()
   assert.ok(sitTo(other, 0), where(other))
   assert.equal(Math.round(rowOf(other.h.y)), 24)
+  assert.equal(other.h.ground?.name, 'belfry')
 })
 
 test('The stump closes round her, and from its floor she runs up to the belfry before it leaves', () => {
@@ -159,6 +167,27 @@ test('The stump closes round her, and from its floor she runs up to the belfry b
   assert.ok(rowOf(h.y) < 24.5, where(world) + ' after ' + hops)
   assert.equal(hops, 14)
   assert.ok(land.kept.t < 9, where(world))
+})
+
+test('On the mountain she rises to the ceiling, sits down on it and is taken home', () => {
+  const world = open('still', at(34, 24, 9))
+  const { h, w, land, run, thing } = world
+  const mountain = thing('mountain')
+  Object.assign(h, { x: mountain.x, y: mountain.y - 81, vx: 0, vy: 0, ground: null })
+  run('', 60)
+  assert.equal(h.ground?.name, 'mountain', where(world))
+  assert.notEqual(w.target(h)?.label, 'Sit on it')
+  assert.ok(sitTo(world, 2.5), where(world))
+  run('', 30)
+  assert.equal(w.target(h)?.label, 'Sit on it')
+  run('use', 1)
+  assert.ok(h.ride)
+  run('', 10)
+  assert.equal(mountain.empty, true)
+  assert.ok(run('', 6000, () => thing('big').done))
+  assert.ok(w.on(land, 'road/home-still'))
+  assert.ok(Math.abs(thing('big').x - 8195) < 2 && Math.abs(thing('big').y + 360) < 2)
+  assert.equal(mountain.empty, true)
 })
 
 test('In a dent she stops the stone that belongs there, and with it everything', () => {

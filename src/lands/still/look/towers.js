@@ -1,4 +1,4 @@
-import { once } from '../../kit/behind/marks.js'
+import { once, rolling } from '../../kit/behind/marks.js'
 import { speck } from '../../kit/paint/raster.js'
 import { between } from '../tower/times.js'
 
@@ -94,15 +94,31 @@ function tower(ctx, s, one, t) {
   }
 }
 
+const [plain, fold, rim] = ['#b8917c', '#a98277', '#ead09f']
+const wide = 1280
+
 export function towers() {
+  const line = rolling(wide, [
+    [2, 3],
+    [5, 2],
+  ])
   return {
-    period: 1280,
-    up: 1,
-    down: 1,
+    period: wide,
+    up: 24,
+    down: 240,
     over: null,
-    under: null,
+    under: plain,
     ground: () => 0,
-    paint() {},
+    // The plain they stand on.
+    paint({ d }) {
+      for (let x = 0; x < wide; x += 2) {
+        const y = R(line(x)) - 9
+        d(plain, x, y, 2, 240 - y)
+        d(rim, x, y, 2, 1)
+        for (let n = 1; n < 5; n++)
+          if ((x + n * 130) % 330 < 210) d(fold, x, R(y * 0.5 + n * n * 9 + line(x * 2 + n * 90)), 2, n)
+      }
+    },
     live(b, s) {
       const { t } = s.w.lands.get('still').kept
       // With reduced motion it is one of nine still pictures.
