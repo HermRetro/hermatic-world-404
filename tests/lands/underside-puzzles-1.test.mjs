@@ -515,6 +515,7 @@ test('Ren has noticed that a wall of the bath house went home', () => {
     found: ['on:underside/door', 'on:underside/moon', 'on:road/home-underside'],
   })
   const man = thing('ren')
+  w.hero.dir = -1
   const said = new Set()
   for (let n = 0; n < 40 && ![...said].some((text) => text.startsWith("They've taken the wall")); n++) {
     if (w.target(w.hero)?.it === man) run('use', 2)
