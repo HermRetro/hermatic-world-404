@@ -11,7 +11,7 @@ const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 
 // Until the puzzles are there, three signals have nobody who sets them.
-const later = ['free', 'map', 'nobody']
+const later = ['map', 'nobody']
 
 test('Its maps have no faults but the signals its puzzles will set', () => {
   const faults = check(def).filter((one) => one.level === 'error')

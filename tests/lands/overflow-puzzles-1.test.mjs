@@ -4,6 +4,7 @@ import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/overflow/index.js'
 import { less, number, write } from '../../src/lands/overflow/parts/number.js'
 import { dot } from '../../src/lands/overflow/parts/dot.js'
+import { lay } from '../../src/lands/overflow/parts/cabinet.js'
 
 // Puzzles 1 to 5. Columns and rows are the land's, a row is that of a floor.
 const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row })
@@ -465,7 +466,7 @@ test('5: in the Margin she lays the sock on the shelf of the cliff, goes away, a
   assert.ok(run('', 6000, () => mouse.mood === 'sleep'))
   assert.equal(colOf(one.x), 142)
   // Loaded again it lies there still, and she can sit down on it.
-  const next = open('overflow', { ...at(44, 35), found: [...w.found, 'overflow/free'], kept: land.kept })
+  const next = open('overflow', { ...at(44, 35), found: [...w.found], kept: land.kept })
   next.run('', 30)
   assert.equal(colOf(next.thing('big').x), 46)
 })
@@ -575,4 +576,58 @@ test('8: with the crumb on the flat stone and the sock on the step it takes whoe
   assert.ok(!again.thing('arrow').held)
   again.run('', 2400)
   assert.equal(again.land.kept.crumb, 5, 'and it can be done once more')
+})
+
+test('5: a sock moved while the mouse is on its way changes where it goes, and nothing is left hanging', () => {
+  const { w, h, run, thing, land } = start(100, 53)
+  const [mouse, one, line] = [thing('mouse'), thing('arrow'), thing('dashed-line')]
+  assert.ok(run('', 1200, () => one.held))
+  run('', 700)
+  lay(w, land, 'sock', 3)
+  assert.ok(run('', 4000, () => w.on(land, 'free')))
+  assert.equal(rowOf(thing('big').y), 35)
+  // And back again after it is over: it looks at the tin, finds nothing to do and goes to sleep.
+  lay(w, land, 'sock', 5)
+  assert.ok(run('', 6000, () => mouse.mood === 'sleep'))
+  assert.equal(line.phase, 'free')
+  assert.ok(h.ground)
+})
+
+test('5: whoever sits where the lake is to be set down is not crushed', () => {
+  const { w, h, run, thing, land } = start(46, 35, { kept: { ...def.fresh, sock: 3 } })
+  run('down', 3000)
+  assert.ok(!h.rewound && h.ground, where(h))
+  assert.ok(rowOf(h.y) <= 38, where(h))
+  run('right', 200)
+  assert.ok(run('', 6000, () => w.on(land, 'free')), thing('mouse').mood + ' ' + where(h))
+})
+
+test('5: with the letter it stops all by itself', () => {
+  const { w, run, land, thing } = start(100, 53, { found: ['sent:arrow'] })
+  assert.ok(run('', 6000, () => w.on(land, 'free')))
+  assert.deepEqual(lying(land), [1, 3])
+  assert.equal(colOf(thing('big').x), 46)
+})
+
+test('5: free, she sits down on the lake and it takes her home', () => {
+  const found = ['on:overflow/free']
+  const { w, h, run, thing } = start(43, 35, { kept: { ...def.fresh, sock: 3 }, found })
+  const piece = thing('big')
+  assert.equal(colOf(piece.x), 46)
+  run('right', 40, () => w.target(h)?.it === piece)
+  assert.ok(w.target(h)?.it === piece, where(h))
+  run('use', 1)
+  assert.ok(run('', 600, () => h.ride), 'she is on her way')
+})
+
+test('5: small things that lie about are taken as well, and are not lost', () => {
+  const world = start(100, 53, { kept: { ...def.fresh, crumb: 5, sock: 4 } })
+  const { run, thing } = world
+  const ball = throwIn(world, dot({ id: 'ball' }), 83, 50)
+  const one = thing('arrow')
+  assert.ok(run('', 3000, () => one.held === ball))
+  assert.ok(run('', 3000, () => !one.held))
+  run('', 60)
+  assert.equal(rowOf(ball.y), 26)
+  assert.ok(colOf(ball.x) >= 76 && colOf(ball.x) <= 81)
 })

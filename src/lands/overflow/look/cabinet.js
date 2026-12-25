@@ -47,6 +47,15 @@ function hills(b) {
       b.disk('#e4e0ea', u + du, v + dv, r)
 }
 
+// It has painted what it saw from here as well, and everybody took that for a bird with a parcel.
+function seen(b, x, y) {
+  b.d('#30546a', x - 5, y + 1, 9, 9)
+  b.d('#4a9392', x - 4, y + 2, 7, 7)
+  b.d('#99e3ca', x - 4, y + 2, 7, 1)
+  for (let v = 0; v < 11; v++) b.d('#fff3d6', x, y + v, v < 8 ? 1 + v * 0.8 : 11 - v, 1)
+  b.line('#fff3d6', x + 3, y + 8, x + 5, y + 13, 2)
+}
+
 // The shelves: wherever the valley is filled there is wood, with the light on what lies upwards.
 function shelves(b, w) {
   const filled = (u, v) => {
@@ -91,6 +100,7 @@ export function drawn(w, at, ways) {
   const b = brush(image.getContext('2d'))
   b.ctx.translate(edge + 2, edge + 2)
   hills(b)
+  seen(b, 57, 25)
   shelves(b, w)
   for (const [[u0, v0], [u1, v1]] of ways) {
     const many = Math.max(1, Math.round(Math.hypot(u1 - u0, v1 - v0) / 7))
