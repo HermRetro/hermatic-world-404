@@ -33,26 +33,50 @@ const sand = earth({
 })
 
 // Fired tiles, one square each, laid in a straight grid. The upper edge of everything is glazed.
-const glaze = inks(['#cfeadb', '#5fb7a2', '#2f7f7a', '#1f5c5f', '#1a4d53', '#16414a', '#0f2a33'])
 const [joint, mortar, dark] = inks(['#0a1a26', '#12303c', deep])
-const tile = {
-  soft: false,
-  deep,
-  tone(x, y, up, down, across) {
-    if (up < 3) return glaze[up === 0 ? 0 : 1]
-    const [u, v] = [mod(x, 16), mod(y - 4, 16)]
-    if (u === 15 || v === 15) return joint
-    const inside = Math.min(up, down, across)
-    const which = speck(Math.floor(x / 16), Math.floor((y - 4) / 16), 7)
-    if (inside > 22 + 14 * which) return dark
-    // One in forty has come off.
-    if (which < 0.03) return u === 0 || v === 0 ? joint : mortar
-    const far = inside > 17 ? 2 : 0
-    if (v === 0) return glaze[2 + far]
-    if (u === 0 || (v < 3 && u < 7 && which > 0.5)) return glaze[2 + far]
-    if (v > 12 || u > 13) return glaze[4 + far]
-    return glaze[(which > 0.75 ? 4 : 3) + far]
-  },
+/** `tones` from the glazed edge inwards; with `other` every second tile has the tones of that. */
+function tiles(tones, other = tones) {
+  const [one, two] = [inks(tones), inks(other)]
+  return {
+    soft: false,
+    deep,
+    tone(x, y, up, down, across) {
+      const [col, row] = [Math.floor(x / 16), Math.floor((y - 4) / 16)]
+      const glaze = (col + row) & 1 ? two : one
+      if (up < 3) return glaze[up === 0 ? 0 : 1]
+      const [u, v] = [mod(x, 16), mod(y - 4, 16)]
+      if (u === 15 || v === 15) return joint
+      const inside = Math.min(up, down, across)
+      const which = speck(col, row, 7)
+      if (inside > 22 + 14 * which) return dark
+      // One in forty has come off.
+      if (which < 0.03) return u === 0 || v === 0 ? joint : mortar
+      const far = inside > 17 ? 2 : 0
+      if (v === 0) return glaze[2 + far]
+      if (u === 0 || (v < 3 && u < 7 && which > 0.5)) return glaze[2 + far]
+      if (v > 12 || u > 13) return glaze[4 + far]
+      return glaze[(which > 0.75 ? 4 : 3) + far]
+    },
+  }
+}
+const tile = tiles(['#cfeadb', '#5fb7a2', '#2f7f7a', '#1f5c5f', '#1a4d53', '#16414a', '#0f2a33'])
+/** For rooms that were laid by somebody else, or for somebody else: `materials` beside their map. */
+export const floors = {
+  // Night blue and plum, for the quiet room of the model.
+  night: tiles(
+    ['#e3e0f4', '#a09bd0', '#565a93', '#3c4274', '#333867', '#2b2f58', '#1d2142'],
+    ['#e3e0f4', '#a58cc0', '#6b4f7f', '#50396a', '#45315d', '#382a50', '#231c3a'],
+  ),
+  // Where one arrives from the undercroft and is meant to wipe her feet.
+  lilac: tiles(
+    ['#efe4f2', '#b59cc4', '#7d6691', '#5a4a72', '#4f4166', '#443859', '#2c2542'],
+    ['#efe4f2', '#9fb6c9', '#5f7f94', '#456277', '#3b5569', '#33475c', '#222f44'],
+  ),
+  // Scrubbed every day for years.
+  mint: tiles(
+    ['#f3fbe9', '#a9d8c0', '#6fa99a', '#4f877f', '#467a73', '#396762', '#1f423f'],
+    ['#f3fbe9', '#c4dccb', '#8fb8a8', '#6d968b', '#608880', '#4e736c', '#294a49'],
+  ),
 }
 
 // Brass, and the floor of glass that lies in brass ribs over the Tank.

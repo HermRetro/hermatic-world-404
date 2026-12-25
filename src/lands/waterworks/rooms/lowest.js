@@ -1,8 +1,11 @@
+import { floors } from '../look/matter.js'
+
 export const lowest = [
   // A soft landing. The crack in the west wall is the burrows' to open.
   {
     at: [0, 3],
     name: 'Laundry',
+    materials: { 2: floors.mint },
     map: `
 ########============##==================
 ########========..==###=================

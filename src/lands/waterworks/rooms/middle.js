@@ -1,3 +1,5 @@
+import { floors } from '../look/matter.js'
+
 export const middle = [
   // Two cellars in one: the laundry chute in the west, the boilers in the middle. The pipe comes in high up, and three gratings lead down from it.
   {
@@ -115,6 +117,7 @@ export const middle = [
   {
     at: [4, 1],
     name: 'East Gate',
+    materials: { 2: floors.lilac },
     map: `
 #######################+.........+######
 ######################++........++######

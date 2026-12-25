@@ -1,3 +1,5 @@
+import { floors } from '../look/matter.js'
+
 export const upper = [
   // The way in from the burrows. Rock overhead, and from the third column on a tiled floor. The hole is the pipe to the boilers.
   {
@@ -110,6 +112,7 @@ export const upper = [
   {
     at: [3, 0],
     name: 'Table',
+    materials: { 2: floors.night },
     fine: ['pocket', 'edge'],
     map: `
 ############==================##########

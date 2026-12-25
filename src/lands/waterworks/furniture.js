@@ -1,10 +1,12 @@
 import { at } from '../kit/place.js'
 import { campfire } from '../kit/parts/fire/campfire.js'
 import { bell } from './parts/bell.js'
+import { bones } from './parts/bones.js'
 import { cage } from './parts/cage.js'
 import { glimmer } from './parts/glimmer.js'
 import { leaks, tangle } from './parts/leaks.js'
 import { stars } from './parts/stars.js'
+import { vein } from './parts/veins.js'
 import { weed } from './parts/weed.js'
 import { cabins, chair, curtain, gate, mirror, newtling } from './pieces/bathing.js'
 import { boiler, chainWheel, pump, strainer } from './pieces/engines.js'
@@ -71,6 +73,17 @@ const light = [
   at(125, 66, glimmer({ wide: 20, tall: 3, while: wet('w'), tone: '#1b4460', bright: '#2f6b80' })),
 ]
 
+// The rock between the rooms is not empty either.
+const veins = [
+  [[139, 18.5], [161, 18.5], [161, 22.5]],
+  [[170.5, 17.5], [183.5, 17.5], [183.5, 22.5], [171.5, 22.5]],
+  [[170, 39.5], [181.5, 39.5], [181.5, 43], [173, 43]],
+  [[162, 58.4], [173.5, 58.4]],
+  [[157, 76.8], [197.5, 76.8]],
+  [[20.5, 1.2], [37, 1.2]],
+  [[9.5, 19.5], [9.5, 27.5], [2.5, 27.5]],
+] // prettier-ignore
+
 export const furniture = [
   at(94, 15, campfire({ n: 1 })),
   at(180, 35, campfire({ n: 2 })),
@@ -78,4 +91,6 @@ export const furniture = [
   ...lamps.map(([col, row]) => at(col, row, cage())),
   built,
   light,
+  veins.map((path, from) => at(...path[0].map(Math.floor), vein({ path, from }))),
+  at(21, 79, bones()),
 ]

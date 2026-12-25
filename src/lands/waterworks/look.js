@@ -3,6 +3,7 @@ import { growth } from '../kit/paint/fittings.js'
 import { hanging } from './look/hanging.js'
 import { pipes } from './look/inside.js'
 import { materials } from './look/matter.js'
+import { sunken } from './look/sunken.js'
 import { chains, columns, frames, limed, treads } from './look/stone.js'
 import { back } from './look/walls.js'
 
@@ -17,6 +18,7 @@ export const look = {
     // Rock and sand lie over the edge of whatever was built into them.
     seams({ over: (above, below) => natural.has(above) && !natural.has(below), edge: '#0a1222' }),
     pipes(),
+    sunken(),
     columns(),
     limed(),
     frames(),

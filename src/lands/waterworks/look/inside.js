@@ -1,5 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { speck } from '../../kit/paint/raster.js'
+import { colAt, rowAt } from './places.js'
+import { groundAt } from './regions.js'
 
 // What lies in the solid ground here: pipes that lead from one wet room to the next. They run level or
 // upright, each keeps to its line, and by the collars one can tell them apart: one, two or three.
@@ -43,6 +45,7 @@ function flange(b, x, y, upright, way) {
 export function pipes() {
   function pass(b, s, k) {
     if (!(s.flags & k.solid) || s.stuff !== 1 || !buried(s)) return
+    if (groundAt(colAt(s.x), rowAt(s.y)) !== 'pipes') return
     const [c, r] = [s.col + 4096, s.row + 4096]
     const y = s.y + 8
     const level = Math.floor(r / rowsApart)
