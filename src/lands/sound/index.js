@@ -240,14 +240,14 @@ export function landSound({ sound, context }) {
       const w = g.wild
       time += dt
       land = null
-      sky = near(sky, 1, dt, 0.8)
+      look(w, g.hero, dt)
+      sky = near(sky, room.sky, dt, 0.8)
       if (!w.noises.length && !gestures.has(event)) return
-      room = { size: 0, sky: 1, tail: 0 }
-      levels(w, 0)
+      levels(w, room.size)
       const noises = listen(w, g.hero, event)
       if (gestures.has(event)) gesture(g.hero, event, noises)
     },
-    /** How closed in it still sounds just after she came out of a land. */
+    /** How closed in it sounds: in the caves of the old trails, or just after she came out of a land. */
     shelter: () => 1 - sky,
     stop() {
       out.stop()

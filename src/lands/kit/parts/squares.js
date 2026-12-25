@@ -318,8 +318,6 @@ const onBoards = (w, x, y) => {
 
 // Where it would come to rest near a height: up a step, down a small drop, or nowhere.
 function groundAt(w, it, x, y, up = 20, down = 52) {
-  // Beside an old trail there are no squares to ask.
-  if (it.floor && !w.plane.landAt(x, y - 8)) return R(it.floor(x))
   for (let v = R(y) - up; v <= y + down; v++)
     if (fits(w, it, x, v) && (!fits(w, it, x, v + 1) || onBoards(w, x, v))) return v
   return null
@@ -488,7 +486,7 @@ const distance = (it, h) => Math.hypot(h.x - it.x, h.y - 10 - (it.y - 8))
 // Is the floor under it made of what it is made of itself?
 function matches(it, w) {
   const land = w.plane.landAt(it.x, it.y + 8)
-  if (!land) return !!it.floor && earthy.has(it.from)
+  if (!land) return earthy.has(it.from)
   const { sheet, col0, row0, look } = land
   const under = sheet.stuff[(rowOf(it.y + 8) - row0) * sheet.cols + colOf(it.x) - col0]
   return look.materials[under]?.soft ? earthy.has(it.from) : it.from === 'brick'
@@ -736,8 +734,6 @@ const kind = {
   // Those in line behind her do not ask to be lifted until she turns round to them.
   prompt(it, w) {
     if (!it.trusts || w.hero.sit || it.mode === 'home' || it.mode === 'leap') return null
-    // On an old trail there is no ground to set it down on.
-    if (!w.plane.landAt(w.hero.x, w.hero.y - 8)) return null
     return it.mode === 'put' || (it.x - w.hero.x) * w.hero.dir > -10 ? 'Lift' : null
   },
   use: (it, w) => w.gear.tools.carry.lift(it),
@@ -826,7 +822,7 @@ function show(it, ctx, x, y, w) {
 function work(it, w) {
   if (it.from !== 'water' || w.ticks % 8 !== it.count % 8) return
   it.fall = 0
-  if (it.move || it.floor || it.mode === 'follow') return
+  if (it.move || it.mode === 'follow') return
   while (it.fall < 160 && !w.plane.filled(R(it.x) - 5, R(it.y) + it.fall, R(it.y) + it.fall + 1))
     it.fall++
 }
@@ -931,7 +927,6 @@ const noteOf = (id = '') => Math.floor(speck(id.length, id.charCodeAt(id.length 
  * - `roam` how far it potters about by itself, in pixels; with 0 it only hops where it is
  * - `tame` comes at once, without her sitting down
  * - `trust` signals or `(w, it) => bool`: until then it never comes, however still she sits
- * - `floor` `(x) => y` for a square beside an old trail, where there are no rooms
  * - `note` 0 to 4, its own note of the five
  */
 export const square = (own) => ({

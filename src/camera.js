@@ -19,6 +19,18 @@ export function ladderX(h, reduce) {
   return lerp(h.ladderStart.x, h.x, ease(t))
 }
 
+// Whatever just happened somewhere else holds the camera for a moment.
+function elsewhere(view, g, dx, dy, weight) {
+  const gaze = g.wild?.gaze
+  if (!gaze) return false
+  view.far = 1600
+  view.x = lerp(view.x, gaze.x - dx, weight)
+  view.y = lerp(view.y, gaze.y - dy, weight)
+  return true
+}
+// Afterwards it travels back to her instead of jumping.
+const back = (view, dt) => (view.far = Math.max(0, (view.far ?? 0) - dt * 900))
+
 // In the lands the ground lies in every direction, so she stands nearer the
 // middle of the view, and the camera waits until she has really left a floor.
 export function followLand(view, g, dt, { W, H }, reduce) {
@@ -32,34 +44,30 @@ export function followLand(view, g, dt, { W, H }, reduce) {
   const settled = h.ground || h.hold || h.swimming || h.ride
   const level = settled ? h.y : h.lastFloor
   view.warp = g.warp
-  const { gaze } = g.wild
-  if (gaze) {
-    view.far = 1600
-    view.x = lerp(view.x, gaze.x - W / 2, blend(5))
-    view.y = lerp(view.y, gaze.y - H / 2, blend(5))
-    return
-  }
+  if (elsewhere(view, g, W / 2, H / 2, blend(5))) return
   view.x = lerp(view.x, target, blend(7))
   view.y = lerp(view.y, level - base + glance, blend(settled ? 6 : 9))
-  // After a look elsewhere the camera travels back instead of jumping.
-  const slack = Math.max(0, (view.far ?? 0) - dt * 900)
-  view.far = slack
+  const slack = back(view, dt)
   view.x = clamp(view.x, h.x - W + 40 - slack, h.x - 40 + slack)
   view.y = clamp(view.y, h.y - H + 46 - slack, h.y - 62 + slack)
 }
 
-export function follow(view, g, dt, width, reduce) {
+// Along the old trails the view keeps the line of the ground, `baseline` below its upper edge.
+export function follow(view, g, dt, { W: width, H }, reduce, baseline) {
   const h = g.hero
   const lead = reduce ? 0 : h.vx * 0.15
   const leftView = g.trail || h.climbing ? left : opening(width) + Math.min(0, h.x - spawnX) * 1.45
   const target = clamp(Math.max(leftView, h.x - width / 2 + lead), left, right - width)
   const snap = view.warp !== g.warp || reduce
   const blend = (rate) => (snap ? 1 : 1 - Math.exp(-dt * rate))
-  view.x = clamp(lerp(view.x, target, blend(10)), h.x - width + 26, h.x - 26)
+  const sudden = view.warp !== g.warp
+  view.warp = g.warp
+  if (!sudden && elsewhere(view, g, width / 2, H / 2 - baseline, blend(5))) return
+  const slack = sudden ? (view.far = 0) : back(view, dt)
+  view.x = clamp(lerp(view.x, target, blend(10)), h.x - width + 26 - slack, h.x - 26 + slack)
   view.y = h.ladderStart
     ? ladderCamera(h, 0, reduce)
     : lerp(view.y, h.lastFloor, blend(h.climbing ? 16 : 11))
   // Keep the landing visible when dropping through a long shaft.
-  view.y = Math.max(h.y - 19, view.y)
-  view.warp = g.warp
+  view.y = Math.max(h.y - 19 - slack, view.y)
 }

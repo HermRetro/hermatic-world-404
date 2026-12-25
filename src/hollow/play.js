@@ -1,11 +1,5 @@
 import { spatialIndex } from '@hermretro/hermatic-engine/physics/chunks'
-import { integrate } from '@hermretro/hermatic-engine/physics/collision'
-import {
-  liftAction,
-  machines,
-  updateCrate,
-  updateLift,
-} from '@hermretro/hermatic-engine/physics/entities'
+import { liftAction, machines } from '@hermretro/hermatic-engine/physics/entities'
 import {
   hollow,
   objects,
@@ -17,13 +11,9 @@ import {
   plate,
   relic,
   bridge,
-  basin,
-  west,
-  east,
 } from '../regions/lantern-hollow.js'
 
 const geometry = spatialIndex([...floors, ...objects])
-const actors = spatialIndex(crates.map((c) => ({ ...c, top: c.y - 70, bottom: c.y + 70 })))
 export const createMachines = (signals) => machines([...crates, lift, plate], signals)
 
 export function connection(g) {
@@ -79,23 +69,9 @@ export function operate(g, device) {
   return 'operate'
 }
 
-export function explore(g, input, dt) {
+/** What she comes across down there without pressing anything. */
+export function search(g) {
   const h = g.hero
-  const nearby = geometry(h.x - 210, h.y - 122, h.x + 210, h.y + 122)
-  const water = nearby.find((p) => p.kind === 'water')
-  const solids = nearby.filter((p) => !p.kind || (p.solid && !g.discoveries.has(p.signal ?? p.id)))
-  const platform = nearby.find((p) => p.kind === 'lift')
-  if (platform) solids.push(updateLift(platform, g.machines[platform.id], h, dt))
-  const plates = nearby.filter((p) => p.kind === 'plate')
-  for (const actor of actors(h.x - 128, h.y - 100, h.x + 128, h.y + 100)) {
-    const crate = g.machines[actor.id]
-    const base = geometry(crate.x - 22, crate.y - 35, crate.x + 22, crate.y + 12).filter((p) => !p.kind)
-    solids.push(updateCrate(actor, crate, h, input, dt, base, water, plates, g.discoveries))
-  }
-  h.swimming =
-    !!water && h.x >= water.left && h.x <= water.right && h.y > water.top + 5 && h.y <= water.bottom
-  const right = h.y > 540 ? basin.right : east.right
-  integrate(h, input, dt, solids, { left: west.left, right }, h.swimming ? water : null)
   const area = chamber(h)
   if (area) g.discoveries.add(area.id)
   if (h.x >= relic.left && h.x <= relic.right && h.y >= relic.top && !g.discoveries.has(relic.id)) {

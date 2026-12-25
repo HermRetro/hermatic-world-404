@@ -1,5 +1,3 @@
-import { floorAt, branches } from '../../../atlas.js'
-
 // The lines rides run along, and what lies above and below them.
 const grain = 4
 
@@ -101,20 +99,8 @@ function hung(points, sag) {
   })
 }
 
-/** The floor of an old trail under a place in its open space, or null inside the rock. */
-export function trailAt(x, y) {
-  for (const { name, left, right } of branches) {
-    if (x < left || x > right) continue
-    const floor = floorAt(x, name)
-    if (y <= floor + 1 && y > floor - 130) return { trail: name, floor }
-  }
-  const floor = floorAt(x, '')
-  return y <= floor + 1 ? { trail: '', floor } : null
-}
-
-/** Is there open space here, in a land or along an old trail? */
-export const openAt = (w, x, y) =>
-  w.plane.landAt(x, y) ? !w.plane.filled(x, y, y + 1) : !!trailAt(x, y)
+/** Is there open space here? */
+export const openAt = (w, x, y) => !w.plane.filled(x, y, y + 1)
 
 /** The ground below a place, or the roof above it with `way` -1, or null if it is farther than `far`. */
 export function surfaceFrom(w, x, y, far, way = 1) {
@@ -132,9 +118,8 @@ export function surfaceFrom(w, x, y, far, way = 1) {
   return null
 }
 
-/** The painted floor of a land near a height, so nothing hovers over a rolling line. */
+/** The painted floor near a height, so nothing hovers over a rolling line. */
 export function footAt(w, x, y, far = 14) {
-  if (!w.plane.landAt(x, y - 8)) return null
   for (let n = 0; n <= far; n++)
     for (const v of [y + n, y - n]) {
       const carried = w.plane.filled(x, v, v + 1) || w.plane.boards(x, v)

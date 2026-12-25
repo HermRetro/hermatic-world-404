@@ -396,7 +396,6 @@ const ways = {
   },
 }
 function restAt(it, w, x) {
-  if (it.floor && !w.plane.landAt(x, it.y - 8)) return R(it.floor(x))
   const free = (y) => boxFits(w, it, R(x) - 4, y - 8, R(x) + 4, y)
   for (let y = R(it.y) - 3; y <= it.y + 8; y++) if (free(y) && !free(y + 1)) return y
   return null
@@ -465,7 +464,7 @@ function lying(it, b, w, way) {
  * - `name` is written over it for a moment
  * - `way` how it is taken, if not in its own way: `take` by touching it, `pull` out of the ground with three
  *   tugs, `roll` away from quick feet, `drift` up when she runs past, `listen` to it first
- * - `sets` a signal kept for good, `range` how far it rolls, `floor` `(x) => y` beside an old trail
+ * - `sets` a signal kept for good, `range` how far it rolls
  */
 export function find({ id, look = lookOf(id), name = '', way, ...own }) {
   const drawing = drawingOf(look)

@@ -3,7 +3,7 @@ import { interact } from './districts/play.js'
 import { rules, lands, landPack } from './stream/rules.js'
 import { sail } from './stream/crossing.js'
 import { worldState, advanceWorld } from './nature/simulation.js'
-import { deviceFor, operate, explore, createMachines } from './hollow/play.js'
+import { deviceFor, operate, search, createMachines } from './hollow/play.js'
 import { hollow, chamber } from './regions/lantern-hollow.js'
 import { moveOnTerrain } from './physics.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
@@ -130,18 +130,20 @@ export function nearbyAccess(h) {
   )
 }
 const useButton = { use: true }
+// What a press has done already is not for her hands and feet as well.
+const answered = { use: false, drop: false, upTap: false }
 export function action(g) {
   if (g.away) return rules().prompt(g)
-  if (g.land) return lands().prompt(g)
   if (g.room) return fixture(g)?.label ?? null
-  return outdoorAction(g, useButton)?.label ?? null
+  const label = g.land ? null : outdoorAction(g, useButton)?.label
+  return label ?? (g.wild ? lands().prompt(g) : null)
 }
 
 // Resolve the prompt and its effect together. Directional controls can still
 // reach a side trail while Use enters an overlapping seasonal doorway.
 function outdoorAction(g, input) {
   const pressed = input.use || input.drop || input.upTap
-  const thing = input.use && lands()?.offer(g)
+  const thing = lands()?.offer(g, input)
   if (thing) return thing
   const device = pressed && deviceFor(g, input)
   if (device) return { label: device.label, run: () => operate(g, device) }
@@ -159,7 +161,8 @@ function outdoorAction(g, input) {
   const work = input.use && interact(g)
   if (work) return work
   const p = g.hero.ground
-  if (!p || Math.abs(g.hero.x - p.x) > 32) return
+  // On a crate or a cart she is not at any of these places.
+  if (!p || p.land || Math.abs(g.hero.x - p.x) > 32) return
   if (p === summit && g.carts.size < 3) return check(g, 'Cartridges ' + g.carts.size + '/3')
   if (p.requiresBells && g.bells !== 3) return check(g, 'Bells ' + Number(!!g.bells) + '/2')
   if (p === summit) return { label: g.restored ? 'Finish' : 'Restore', run: () => finish(g) }
@@ -338,11 +341,7 @@ export function advance(g, input) {
     }
     return event
   }
-  if (g.land) {
-    const event = lands().explore(g, input, step)
-    lands().cross(g)
-    return event
-  }
+  if (g.land) return lands().explore(g, input, step)
   if (g.room) {
     if (g.room.scope !== null) return panScope(g, input, step)
     if (input.use || input.upTap || input.drop) {
@@ -352,15 +351,16 @@ export function advance(g, input) {
     move(g, input)
     return
   }
-  const nearby = g.wild && lands().mingle(g, input, step)
-  const event = target?.run()
+  const event = target?.run?.()
   if (event) return event
-  if (g.land) return nearby
-  if (g.trail === hollow) {
-    if (g.hero.climbing) return move(g, input)
-    return explore(g, input, step) ?? nearby
+  // Until the lands have arrived she walks along the old lines.
+  if (!g.wild) {
+    move(g, input)
+    return discover(g)
   }
-  move(g, input)
-  if (g.wild && lands().cross(g)) return
-  if (g.trail !== hollow && !g.hero.climbing?.via) return discover(g) ?? nearby
+  const happened = lands().explore(g, target?.run ? { ...input, ...answered } : input, step)
+  if (g.land) return happened
+  if (g.hero.climbing) move(g, input)
+  if (g.trail === hollow) return search(g) ?? happened
+  return (!g.hero.climbing?.via && discover(g)) || happened
 }

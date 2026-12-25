@@ -1,5 +1,5 @@
 import { ink, peach, cream, rose } from '../brush.js'
-import { underside } from '../regions/lantern-hollow.js'
+import { ceiling, cutRock } from './rock.js'
 import { upright, pool } from './builders.js'
 
 const S = Math.sin,
@@ -8,14 +8,6 @@ const aqua = '#75dad5',
   mint = '#c6fff1',
   teal = '#42778a',
   lilac = '#b791e3'
-
-function ceiling({ floor, left, right, route }, x) {
-  const edge = Math.max(0, 50 - Math.min(x - left, right - x))
-  const y = floor(x) - R(165 + 13 * S(x * 0.036) + 6 * S(x * 0.11) - edge * 1.6)
-  if (route[0].key !== 'sunken-wharf:0') return y
-  // The rock under the Mistway presses down on the west end of the wharf.
-  return Math.max(y, R(underside(x) + 33 + 6 * S(x * 0.07) + 2 * S(x * 0.19)))
-}
 
 function rockface(style) {
   if (style === 'root-hollow') return ['#44293e', '#69374a', rose]
@@ -73,8 +65,7 @@ export function caveEdges(b) {
     const y = floor(edge)
     for (let v = top; v < bottom; v++) {
       const z = Math.abs(v - y)
-      const ledge = R(2 * S(v * 0.15) + 2 * S(v * 0.38 + side))
-      const w = Math.max(4, Math.min(65, 8 + Math.floor(z / 13) * 3 + ledge))
+      const w = cutRock(side, y, v)
       const x = edge - side * w
       d(ink, Math.min(x, edge), v, w + 1)
       if (z < 130) {

@@ -20,9 +20,10 @@ function linked(it, links) {
   return it
 }
 
-export function createWorld() {
+/** `outside` is what lies wherever no land has a room, see `plane`. */
+export function createWorld(outside) {
   const w = {
-    plane: plane(),
+    plane: plane(outside),
     lands: new Map(),
     // Everything found, opened or mended for good, by name.
     found: new Set(),
@@ -439,6 +440,9 @@ export function createWorld() {
     rewind(w, h, why)
   }
 
+  /** Whose place this is: a land's where one of its rooms lies, the old road's everywhere else. */
+  w.landOf = (x, y) => w.plane.landAt(x, y) ?? w.lands.get('road')
+
   w.room = (h) => {
     const land = w.plane.landAt(h.x, h.y - 8)
     if (!land) return null
@@ -471,20 +475,6 @@ export function createWorld() {
     for (const it of w.awake) it.kind.step?.(it, w, dt)
   }
 
-  /** The old trails keep their own feet. Everything else near her lives on. */
-  w.mingle = (h, input, dt) => {
-    tick(h, dt)
-    waken(h)
-    dusk(h, dt)
-    if (w.paper) leaf(w, input)
-    else {
-      stir(dt)
-      for (const it of w.awake)
-        if (it.kind.touch && w.here(it) && w.touching(it, h, it.margin ?? 0)) it.kind.touch(it, w, h)
-    }
-    return w.event
-  }
-
   /** One fixed step of everything near her. */
   w.step = (h, input, dt) => {
     tick(h, dt)
@@ -506,7 +496,8 @@ export function createWorld() {
     }
     stir(dt)
     if (h.ride) h.ride.step(h, input, dt)
-    else {
+    // The ropes and vines of the old trails take her up by themselves.
+    else if (!h.climbing) {
       walk(w, h, input, dt)
       w.gear.after(h, input, dt)
     }
@@ -616,6 +607,12 @@ export function createWorld() {
   w.begin = begin
   w.danger = danger
   w.footing = (h) => footingAt(w, h, Math.round(h.x), Math.round(h.y))
+  /** How far the ground lies from her feet: it can be anything, or nothing at all. */
+  w.drop = (h) => {
+    const [x, y, s] = [Math.round(h.x), Math.round(h.y), sense(h)]
+    for (let n = 0; n <= 64; n++) if (footingAt(w, h, x, y + s * n)) return n
+    return Infinity
+  }
   return w
 }
 

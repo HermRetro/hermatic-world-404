@@ -10,7 +10,6 @@ const earOf = (h) => h.y - sense(h) * (h.low ? 14 : 27)
 
 /** How much ground lies between her and a place, from 0 to 1. About five squares are all of it. */
 export function wallBetween(w, h, x, y) {
-  if (!w.plane.landAt(h.x, h.y - 8)) return 0
   const ear = earOf(h)
   const steps = Math.floor(Math.hypot(x - h.x, y - ear) / grain)
   let rock = 0
@@ -48,7 +47,6 @@ export function arrive(w, h, { x = h.x, y = h.y, range = usual, volume = 1, dept
 /** The room around her: how large it is, how much sky it has and whether it rings. */
 export function roomAround(w, h) {
   const { plane } = w
-  if (!plane.landAt(h.x, h.y - 8)) return { size: 0, sky: 1, tail: 0 }
   const x = Math.round(h.x)
   const y = Math.round(earOf(h))
   const s = sense(h)

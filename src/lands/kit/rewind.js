@@ -8,12 +8,8 @@ const length = 240
 export function remember(w, h) {
   const trail = (h.trail ??= [])
   if (w.ticks % spacing) return
-  const steady =
-    h.ground &&
-    !h.old &&
-    !h.swimming &&
-    !h.ride &&
-    (h.ground.kind === 'ground' || h.ground.kind === 'boards')
+  // Things move and break, so only ground and boards count.
+  const steady = h.ground && !h.ground.land && !h.old && !h.swimming && !h.ride
   trail.push({ x: h.x, y: h.y, dir: h.dir, steady: !!steady, turned: h.turned })
   // What held her on the old page is no ground to come back to.
   if (steady && trail.at(-4)?.steady) h.firm = trail.at(-4)

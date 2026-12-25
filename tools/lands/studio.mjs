@@ -16,7 +16,7 @@ window.studio = {
     game.world.reduced = false
     setTime(game.world, { hour })
     const w = lands().wake(game, { found: [...found, ...gear.map((one) => 'gear:' + one)] })
-    w.raise(bench?.id === land ? bench : landPack(land).default)
+    if (!w.lands.has(land)) w.raise(bench?.id === land ? bench : landPack(land).default)
     lands().visit(game, { land, x, y })
     scene.hidden = false
     document.querySelector('#fallback').hidden = true

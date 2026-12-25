@@ -43,9 +43,8 @@ function plate(w, h, paint) {
   }
 }
 
-// The painted ground near a height, also beside an old trail.
-function groundAt(it, w, x, y) {
-  if (it.floor && !w.plane.landAt(x, y - 8)) return R(it.floor(x))
+// The painted ground near a height.
+function groundAt(w, x, y) {
   for (let v = R(y) - 10; v < y + 16; v++)
     if (w.plane.filled(R(x), v, v + 1) || w.plane.boards(R(x), v)) return v
   return null
@@ -415,7 +414,7 @@ const cat = {
       if (step > 0.01) it.dir = Math.sign(gap)
       it.x += it.dir * step
       it.went += step
-      it.y = groundAt(it, w, it.x, it.y) ?? it.y
+      it.y = groundAt(w, it.x, it.y) ?? it.y
       if (Math.abs(gap) > 1) return
       it.mode = w.quiet > 0.9 && Math.abs(h.x - it.x) < 30 ? 'curl' : 'sit'
       it.wait = 2.5 + 4 * speck(it.count, 3)
@@ -521,7 +520,7 @@ const prints = {
   step(it, w) {
     it.old ??= Array.from({ length: 6 }, (_, i) => {
       const x = it.x - it.w / 2 + 6 + Math.min(i, 4.35) * 15
-      return { x, y: groundAt(it, w, x, it.y) }
+      return { x, y: groundAt(w, x, it.y) }
     }).filter(({ y }) => y !== null)
     const { hero: h } = w
     while (it.steps.length && w.time - it.steps[0].at > 14) it.steps.shift()

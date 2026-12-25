@@ -1,21 +1,25 @@
 import { createWorld } from './kit/world.js'
-import { rowOf, topOf } from './kit/tiles.js'
 import { regionAt } from '../atlas.js'
-import { borders, landsNear } from './places.js'
+import { landsNear } from './places.js'
+import road from './road/index.js'
+import { outdoors } from './road/ground.js'
 
 export { landSound } from './sound/index.js'
 
 // Rooms are read a good way before she can see them.
 const early = { x: 1500, y: 1000 }
 
-/** The living part of a game: everything outside the old trails, and what was added to them. */
+/** The living part of a game: everything outside the houses. */
 export function wake(g, saved) {
-  const w = createWorld()
+  const w = createWorld(outdoors())
+  // What stands beside the old trails belongs to the old game as well.
+  Object.defineProperty(w, 'game', { value: g })
   g.wild = w
   const names = (list) => (Array.isArray(list) ? list.filter((one) => typeof one === 'string') : [])
   w.restore(names(saved?.found))
   w.seen = new Set(names(saved?.seen))
   w.rest = saved?.rest ?? null
+  w.raise(road)
   return w
 }
 
@@ -37,46 +41,20 @@ export function near(g, packOf) {
   }
 }
 
-// Between an old trail and a land the ground is the same height on both sides.
-export function cross(g) {
-  const h = g.hero
-  if (h.ride) return
-  if (g.land) {
-    for (const border of borders) {
-      if (border.land !== g.land || (h.x - border.x) * border.way >= 0) continue
-      if (Math.abs(h.y - border.y) > 70) continue
-      leave(g, border.trail)
-      return border
-    }
-    return
-  }
-  for (const border of borders) {
-    if (border.trail !== g.trail || Math.abs(h.y - border.y) > 70) continue
-    if ((h.x - border.x) * border.way < 0) continue
-    enter(g, border.land)
-    return border
-  }
-}
-
+/** She is in a land from here on. */
 export function enter(g, id) {
   g.land = id
   g.trail = ''
   g.duration = 0
-  g.hero.ground = g.hero.climbing = null
 }
 
+// Out on the old trails again, or on the way there.
 function leave(g, trail) {
-  g.wild.gear.tools.handheld.drop(g.hero)
-  g.wild.gear.tools.carry.drop(g.hero)
-  g.wild.gear.tools.stick.drop(g.hero)
   g.land = null
   g.trail = trail
-  g.region = regionAt(g.hero.x)
-  g.hero.ground = g.hero.hold = null
-  g.hero.low = false
 }
 
-/** What the use button says while she is in a land. */
+/** What the use button says when nothing on the old trails answers. */
 export function prompt(g) {
   const w = g.wild
   if (w.paper) return 'Turn'
@@ -84,14 +62,16 @@ export function prompt(g) {
   return w.target(g.hero)?.label ?? w.gear.prompt(g.hero) ?? null
 }
 
-/** The same question on the old trails, where only things answer. */
-export function offer(g) {
+/** What comes before doors, bells and ropes on the old trails: a thing in reach, or whatever fills her hands. */
+export function offer(g, input) {
   const w = g.wild
-  const found = w && !w.paper && w.target(g.hero)
-  return found && { label: found.label, run: () => w.operate(found.it) }
+  const h = g.hero
+  if (!w || h.climbing) return null
+  const busy = w.paper || w.carried || w.rewinding || w.reeling || h.hold || h.looking || h.ride
+  return busy || (input.use && w.target(h)) ? { label: prompt(g) } : null
 }
 
-/** One step of a land with her in it, or of a ride between two places. */
+/** One step of everything outside the houses, wherever she is. */
 export function explore(g, input, dt) {
   const w = g.wild
   const h = g.hero
@@ -100,42 +80,35 @@ export function explore(g, input, dt) {
   w.carts = g.carts
   const event = w.step(h, input, dt)
   g.region = regionAt(h.x)
-  if (w.arrived) {
-    const { trail } = w.arrived
-    w.arrived = null
-    if (trail !== undefined) {
-      leave(g, trail)
-      return event
-    }
-  }
-  const at = w.room(h)
-  if (at) {
-    g.land = at.land.id
-    w.seen.add(at.key)
-  }
+  whereabouts(g)
   if (event === 'camp') g.checkpoint = w.rest
   return event
 }
 
-/** One step of what lives beside an old trail. */
-export function mingle(g, input, dt) {
+// A land is where its rooms are. Everywhere else she is on the old trails,
+// and on the one whose ground last held her.
+function whereabouts(g) {
   const w = g.wild
-  w.reduced = g.world.reduced
-  w.sky = g.world
-  const event = w.mingle(g.hero, input, dt)
-  if (g.hero.ride) enter(g, g.hero.ride.land)
-  return event
+  const h = g.hero
+  if (h.ride && h.ride.land !== 'road') return enter(g, h.ride.land)
+  const at = w.room(h)
+  if (at) {
+    if (g.land !== at.land.id) enter(g, at.land.id)
+    w.seen.add(at.key)
+  } else if (g.land) leave(g, w.plane.ledge(Math.round(h.x), Math.round(h.y))?.trail ?? '')
+  if (!g.land && h.ground && 'trail' in h.ground) g.trail = h.ground.trail
 }
 
-/** Sets her down in a land: by a fire she rested at, or for the workshop tools. */
+/** Sets her down on the ground below a place: by a fire she rested at, or for the workshop tools. */
 export function visit(g, { land: id, x, y }) {
-  enter(g, id)
   const { plane, lands } = g.wild
   Object.assign(g.hero, { x, y, vx: 0, vy: 0, hold: null, ride: null, trail: [], lastFloor: y })
   for (let v = y; v < lands.get(id).bottom; v++) {
-    if (!plane.filled(x, v, v + 1) && !(plane.boards(x, v) && topOf(rowOf(v)) === v)) continue
+    if (!plane.filled(x, v, v + 1) && !plane.boards(x, v)) continue
     g.hero.y = g.hero.lastFloor = v
     break
   }
+  if (plane.landAt(x, g.hero.y - 8)) enter(g, id)
+  else leave(g, plane.ledge(x, g.hero.y)?.trail ?? '')
   g.warp++
 }

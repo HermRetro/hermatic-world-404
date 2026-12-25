@@ -376,8 +376,7 @@ export function load({
       const top = it.y - (seat || it.h) + sunk(it)
       return { left: it.x - it.w / 2, right: it.x + it.w / 2, top, bottom: it.y, ledge: !!seat }
     },
-    prompt: (it, world) =>
-      !it.broken && !holderOf(it)?.kind.fast && world.plane.landAt(it.x, it.y - 4) ? 'Lift' : null,
+    prompt: (it) => (!it.broken && !holderOf(it)?.kind.fast ? 'Lift' : null),
     use: (it, world) => world.gear.tools.carry.lift(it),
     light: more.light && ((it, world) => (it.broken ? null : more.light(it, world))),
     paint(it, b, world, t) {
@@ -403,7 +402,7 @@ export function hand(w, it, x, y) {
   it.vx = it.vy = it.restX = it.restY = it.leanA = it.leanB = 0
   it.under = null
   it.wet = false
-  if (w.plane.landAt(x, y - 4)) rehome(it, w.plane.landAt(x, y - 4))
+  rehome(it, w.landOf(x, y - 4))
 }
 
 /** Takes a load out of the hook or niche it was in, and says which one that was. */

@@ -31,7 +31,8 @@ export const roof = (x) =>
         330 + 15 * S(x * 0.021) + 7 * S(x * 0.048) + 4 * S(x * 0.19),
       ),
   )
-const high = (x) =>
+// What she walks on in the upper half of the hollow, which the lift shaft interrupts.
+export const high = (x) =>
   x < lift.left
     ? west
     : x < lift.right
@@ -43,7 +44,7 @@ const high = (x) =>
           : east
 // The underside of the walkways, and of the rock over the cistern.
 const bank = (x) => R(high(x).surface(x)) + 15
-const cap = (x) => R(547 + 7 * S(x * 0.08) + 14 * S(x * 0.023))
+export const cap = (x) => R(547 + 7 * S(x * 0.08) + 14 * S(x * 0.023))
 const fractures = [
   { x: west.left - 14, y: roof(west.left - 14), end: 720, inward: 25, over: roof },
   { x: bridge.left, y: 525, end: 690, over: bank },

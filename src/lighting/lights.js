@@ -1,5 +1,4 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { footingAt } from '../lands/kit/body.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { warm, cool, moon } from '@hermretro/hermatic-engine/rendering/batch'
 
@@ -57,14 +56,6 @@ export function illuminate(batch, lights, scene) {
   return { key, peak }
 }
 
-// In the lands the ground under her can be anything, or nothing at all.
-function dropUnder(w, h) {
-  const s = h.turned ? -1 : 1
-  const y = Math.round(h.y)
-  for (let n = 0; n <= 64; n++) if (footingAt(w, h, Math.round(h.x), y + s * n)) return n
-  return Infinity
-}
-
 export function shadows() {
   const mask = canvas(104, 104),
     ink = mask.getContext('2d')
@@ -72,10 +63,11 @@ export function shadows() {
   return (ctx, scene, avatar, image, key, peak) => {
     const { hero, night, g } = scene
     const h = g.hero
-    if (!hero || h.climbing || h.swimming || h.hold || (h.gliding && !g.land)) return
+    if (!hero || h.climbing || h.swimming || h.hold || (h.gliding && g.away)) return
     // Out of sight in a tube or in the earth she throws none.
     if (h.ride?.hidden) return
-    const height = h.ground ? 0 : g.land ? dropUnder(g.wild, h) : h.lastFloor - h.y
+    const free = g.wild && !g.room && !g.away
+    const height = h.ground ? 0 : free ? g.wild.drop(h) : h.lastFloor - h.y
     if (height < 0 || height > 64) return
     const { x, y } = hero
     // Where the world has turned over, all of it lies on the roof.

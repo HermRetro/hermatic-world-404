@@ -1,6 +1,5 @@
 import { crossings } from './scene/crossing.js'
 import { gestures } from './scene/gestures.js'
-import { stances } from './lands/stance.js'
 import { threshold, veil } from './scene/threshold.js'
 import { landing } from './frontier/landing.js'
 import { pack } from './stream/library.js'
@@ -37,11 +36,11 @@ export let facing = 1
 // Below zero where the world has turned over and she walks along the roof.
 export let upright = 1
 const gesture = gestures()
-const stance = stances()
 const crossDoor = doorway(floorAt)
 const view = { x: 0, y: 239, warp: -1 }
 let layout, title, background, frame, spark
-let country
+// Both arrive with the lands.
+let country, stance
 let clearVeil = false,
   activeGame,
   submerged = false
@@ -150,7 +149,7 @@ export function paint(game, dt, event) {
       view.y -= baseline
       followLand(view, g, dt, layout, reduced)
       view.y += baseline
-    } else follow(view, g, dt, W, reduced)
+    } else follow(view, g, dt, layout, reduced, baseline)
     pos = paintOutside(g, view, t, event, reduced, true, exit)
     if (edge) {
       const local = { x: view.x - edge.dx, y: view.y - baseline - edge.dy }
@@ -272,14 +271,15 @@ function prepareHero(g, h, dt, moving, event, t, exit) {
   const base = currentFrame({ jump: !h.ground && !h.climbing, dy: h.vy }, walk, h.landing, time)
   const acted = gesture(base, g, h, event, t, exit)
   const away = !!(g.away || g.room || exit)
-  const image = stance(acted, g, h, event, { dt, time, still: motion.matches, away })
+  if (g.wild) stance ??= pack('lands').stances()
+  const image = stance?.(acted, g, h, event, { dt, time, still: motion.matches, away }) ?? acted
   if (frame !== image || submerged || h.swimming) {
     ink.clearRect(0, 0, 104, 104)
     ink.drawImage(image, 0, 0)
     frame = image
     submerged = !!h.swimming
     if (submerged && !g.away) {
-      const surface = g.land ? (g.wild.surface(h) ?? h.y) : pool.top
+      const surface = g.wild.surface(h) ?? h.y
       const depth = Math.abs(h.y - surface)
       const top = Math.max(0, Math.round(94 - depth / (layout.phone ? 0.42 : 0.5)))
       ink.save()

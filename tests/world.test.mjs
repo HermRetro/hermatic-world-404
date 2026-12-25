@@ -92,7 +92,7 @@ test('Outdoor climbs keep their travel time and a steady screen position between
       h.x = x - 12
       for (let i = 0; i < ticks; i++) {
         advance(game, i === 0 ? input : {})
-        follow(view, game, step, 512, false)
+        follow(view, game, step, { W: 512, H: 320 }, false, 239)
         if (i === 0) {
           assert.ok(ladderX(h, false) < x)
           assert.equal(ladderX(h, true), x)

@@ -2,7 +2,7 @@ import { floorAt } from '../../atlas.js'
 import { fits, footingAt, stature } from './body.js'
 import { size, topOf } from './tiles.js'
 import { entrust, release } from './parts/loads.js'
-import { track, trailAt, footAt } from './parts/ride-path.js'
+import { track, footAt } from './parts/ride-path.js'
 import { lined } from './parts/ride-way.js'
 
 // A ride is a thing in the world that carries her along a line, through the
@@ -15,8 +15,8 @@ const hop = 0.3
 
 function endOf(w, { x, y, trail }) {
   x = Math.round(x)
-  if (trail !== undefined) return { x, y: Math.round(floorAt(x, trail)), trail }
-  return { x, y: footAt(w, x, Math.round(y)) ?? Math.round(y) }
+  y = Math.round(trail === undefined ? y : floorAt(x, trail))
+  return { x, y: footAt(w, x, y) ?? y }
 }
 
 function plan(it, w) {
@@ -28,7 +28,7 @@ function plan(it, w) {
     Array.isArray(p)
       ? { x: base.x + p[0] * size, y: base.y + p[1] * size, bend: p[2] && p[2] * size }
       : p.trail !== undefined
-        ? { x: p.x, y: floorAt(p.x, p.trail), trail: p.trail }
+        ? { x: p.x, y: floorAt(p.x, p.trail) }
         : p
   const listed = Array.isArray(it.to) && typeof it.to[0] !== 'number' ? it.to : [it.to]
   const points = listed.map(place)
@@ -414,16 +414,12 @@ function groundBy(it, w, h, which) {
     (it.art.w / 2 + 9) * (it.way * it.tx < -0.2 || (Math.abs(it.tx) <= 0.2 && h.dir < 0) ? -1 : 1)
   for (const dx of it.art.rooted ? [0, ahead, -ahead] : [ahead, -ahead, ahead * 1.6, -ahead * 1.6, 0]) {
     const x = Math.round(end.x + dx)
-    if (end.trail !== undefined) {
-      const y = Math.round(floorAt(x, end.trail))
-      if (Math.abs(y - end.y) < 24) return { x, y, trail: end.trail }
-      continue
-    }
-    const y = footAt(w, x, end.y, 20)
+    const y = footAt(w, x, end.y, 24)
     if (y !== null && fits(w, h, x, y, stature)) return { x, y }
   }
   // Her side has not been read yet: she waits in her seat.
-  return end.trail === undefined && !w.plane.landAt(end.x, end.y - 8) ? null : end
+  const read = w.plane.landAt(end.x, end.y - 8) || footAt(w, end.x, end.y) !== null
+  return read ? end : null
 }
 
 function getOut(it, w, h, trip) {
@@ -450,8 +446,7 @@ function finish(w, h, { ride: it, spot }) {
   h.trail = []
   // Left at a halfway, it runs on to where it was going.
   if (spot.halfway) roll(it)
-  if (spot.trail !== undefined) w.arrived = { trail: spot.trail }
-  else h.ground = footingAt(w, h, h.x, h.y)
+  h.ground = footingAt(w, h, h.x, h.y)
 }
 
 function roll(it) {
@@ -481,10 +476,8 @@ function letGo(it, w, h) {
     Object.assign(trip, { phase: 'out', spent: 0, x: h.x, y: h.y, spot, stance: 'stand', hidden: false })
     return
   }
-  const inside = w.plane.landAt(x, y - 8)
-  const below = inside ? null : trailAt(x, y - 4)
   h.low = false
-  if (it.art.clings || !(inside ? fits(w, h, x, y, stature) : below)) {
+  if (it.art.clings || !fits(w, h, x, y, stature)) {
     it.jolt = 0.25
     w.noise('knock', it.x, it.y)
     return
@@ -497,7 +490,6 @@ function letGo(it, w, h) {
   h.trail = []
   it.shed = 0.7
   roll(it)
-  if (below) w.arrived = { trail: below.trail }
 }
 
 // While she is wound back, her ride is wound back with her.

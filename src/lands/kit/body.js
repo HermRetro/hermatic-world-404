@@ -51,6 +51,10 @@ export function fits(w, h, x, y, tall = heightOf(w, h)) {
 
 const ground = { kind: 'ground' }
 const boards = { kind: 'boards' }
+// Down lets go of boards, never of solid ground.
+const loose = (support) => support === boards || !!support?.drop
+/** Whether she stands on the ground itself: not on boards, nor on a thing that may move away. */
+export const firm = (support) => !!support && !support.land && !loose(support)
 
 // What would carry her with her feet at this height?
 export function footingAt(w, h, x, y) {
@@ -62,10 +66,40 @@ export function footingAt(w, h, x, y) {
     return b.thing ?? ground
   }
   for (const d of footing) {
-    if (w.plane.filled(x + d, s > 0 ? y : y - 1, s > 0 ? y + 1 : y, h.old)) return ground
-    if (s > 0 && !(h.dropping > 0) && w.plane.boards(x + d, y, h.old)) return boards
+    if (w.plane.filled(x + d, s > 0 ? y : y - 1, s > 0 ? y + 1 : y, h.old))
+      return w.plane.ledge(x, y) ?? ground
+    if (s > 0 && !(h.dropping > 0) && w.plane.boards(x + d, y, h.old))
+      return w.plane.ledge(x, y) ?? boards
   }
   return null
+}
+
+// Whether the middle of her feet touches something at this height.
+function centred(w, h, x, y) {
+  const s = sense(h)
+  for (const d of [0, -1]) {
+    if (w.plane.filled(x + d, s > 0 ? y : y - 1, s > 0 ? y + 1 : y, h.old)) return true
+    if (s > 0 && !(h.dropping > 0) && w.plane.boards(x + d, y, h.old)) return true
+  }
+  return w.boxes.some(
+    (b) => !away(b, h.old) && b.left <= x && b.right >= x && (s > 0 ? b.top : b.bottom) === y,
+  )
+}
+
+const stepping = [0, -1, -2, 1, 2]
+const landing = [0, 1, 2, 3, 4, 5, 6]
+
+// On a slope the ground carries her under the middle of her feet, a little above
+// or below the height she comes from. On an edge half a foot keeps her level.
+function settle(w, h, x, y, heights = stepping) {
+  const s = sense(h)
+  for (const holds of [centred, footingAt]) {
+    for (const u of heights) {
+      const feet = y + s * u
+      if (holds(w, h, x, feet) && (!u || fits(w, h, x, feet))) return feet
+    }
+  }
+  return y
 }
 
 // Should the ground ever close around her, she comes out at the nearest gap.
@@ -116,13 +150,7 @@ export function shiftX(w, h, dx) {
         if (moved) h.y = y
         return false
       }
-    } else if (h.ground && !footingAt(w, h, next, y)) {
-      for (let u = 1; u <= 2; u++) {
-        if (!footingAt(w, h, next, y + s * u)) continue
-        feet = y + s * u
-        break
-      }
-    }
+    } else if (h.ground) feet = settle(w, h, next, y)
     moved ||= feet !== y
     x = next
     y = feet
@@ -145,13 +173,17 @@ export function shiftY(w, h, dy) {
     x += n
     h.x = x
   }
+  // Out of the air she comes to rest under the middle of her feet.
+  const land = () => {
+    const support = footingAt(w, h, x, y)
+    if (!support || h.ground || !fits(w, h, x, y)) return support
+    h.y = settle(w, h, x, y, landing)
+    return footingAt(w, h, x, h.y)
+  }
   outer: while (y !== goal) {
-    if (falling) {
-      const support = footingAt(w, h, x, y)
-      if (support && fits(w, h, x, y)) {
-        h.y = y
-        return support
-      }
+    if (falling && footingAt(w, h, x, y) && fits(w, h, x, y)) {
+      h.y = y
+      return land()
     }
     const next = y + step
     if (!fits(w, h, x, next)) {
@@ -176,7 +208,7 @@ export function shiftY(w, h, dy) {
     y = next
   }
   h.y = target
-  return falling || step === 0 ? footingAt(w, h, x, y) : null
+  return falling || step === 0 ? land() : null
 }
 
 // Thrown (h.aloft) or hanging from a canopy (h.gliding) the air carries her:
@@ -287,7 +319,7 @@ function grab(w, h, input) {
 
 function posture(w, h, input, dt, direction) {
   const down = (input.down || input.drop) && h.ground && !h.swimming && !h.looking
-  if (down && h.ground !== boards) h.low = true
+  if (down && !loose(h.ground)) h.low = true
   else if (h.low && fits(w, h, Math.round(h.x), Math.round(h.y), laden(w, stature))) h.low = false
   // Holding still with Down pressed, she sits and lets the headphones slip.
   h.sit = down && h.low && !direction && Math.abs(h.vx) < 1 ? (h.sit ?? 0) + dt : 0
@@ -327,8 +359,7 @@ export function walk(w, h, input, dt) {
     const direction = sideways(h, input, dt, slow, h.ground ? w.grip(h) : 1)
     if (!direction) h.against = 0
     posture(w, h, input, dt, direction)
-    // Down lets go of boards, never of solid ground.
-    if (input.drop && h.ground === boards && !h.looking) {
+    if (input.drop && loose(h.ground) && !h.looking) {
       h.dropping = 0.12
       h.ground = null
     }

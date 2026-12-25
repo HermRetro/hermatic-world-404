@@ -2,7 +2,7 @@ import { clamp, ease } from '@hermretro/hermatic-engine/core/math'
 import { pose } from '../character/poses.js'
 import { figure, picture, ground, middle } from '../character/figure.js'
 import * as as from '../character/stances.js'
-import { fits, sense, stature } from './kit/body.js'
+import { firm, fits, sense, stature } from './kit/body.js'
 
 // How she looks follows from what she does. Nothing here changes the game: it
 // reads her state once for every picture and picks the drawing that belongs to
@@ -151,7 +151,7 @@ export function stances() {
 
   // Nothing before her feet: then her legs hang over the edge.
   function atEdge(w, h) {
-    if (h.ground?.kind !== 'ground') return false
+    if (!firm(h.ground)) return false
     const s = sense(h)
     const y = R(h.y)
     return [8, 15].every((d) => {
@@ -285,7 +285,7 @@ export function stances() {
         front: [0, 23],
         back: [14, 24],
       })
-    if (!hold && !(slow && g.land)) return plain
+    if (!hold && !(slow && w)) return plain
     const strolls = h.ground && Math.abs(h.vx) < 145 && (hold === 'look' || slow > 0.12)
     if (Math.abs(h.vx) > 1 && strolls)
       return { name: 'walk', pose: as.walking(hold, still ? 0 : cycle(46, 12)) }

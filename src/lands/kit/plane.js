@@ -1,29 +1,40 @@
 import { contours } from './ground.js'
-import { size, solid, ledge, water, climb, thorn, colOf, rowOf, leftOf, topOf } from './tiles.js'
+import { size, solid, ledge, water, climb, thorn, air, colOf, rowOf, leftOf, topOf } from './tiles.js'
 
-// Every loaded land lies in one plane, so a walk from one to the next is only
-// a walk. Pixels are the unit of collision: the painted edge and the edge she
-// stands on come from the same lines.
-export function plane() {
+/**
+ * What lies around the lands: `filled` and `sky` as for their own ground, `boards` hold only from
+ * above, and `ledge` names the ground at a height.
+ * @typedef {{
+ *   filled(x: number, from: number, to: number): boolean,
+ *   sky(x: number, y: number): boolean,
+ *   boards(x: number, y: number): boolean,
+ *   ledge(x: number, y: number): any,
+ * }} Outside
+ */
+
+// What nobody has drawn is rock.
+/** @type {Outside} */
+const nowhere = { filled: () => true, sky: () => false, boards: () => false, ledge: () => null }
+
+function owns({ sheet, col0, row0 }, col, row) {
+  const c = col - col0
+  const r = row - row0
+  return c >= 0 && c < sheet.cols && r >= 0 && r < sheet.rows && sheet.owner[r * sheet.cols + c] >= 0
+}
+
+/**
+ * Every loaded land lies in one plane, so a walk from one to the next is only
+ * a walk. Pixels are the unit of collision: the painted edge and the edge she
+ * stands on come from the same lines. Wherever no land has a room lies what is
+ * `outside`: the old trails, with the sky above them and the rock below.
+ */
+export function plane(outside = nowhere) {
   const lands = []
   let last = null
 
   function under(col, row) {
-    if (
-      last &&
-      col >= last.col0 &&
-      col < last.col0 + last.sheet.cols &&
-      row >= last.row0 &&
-      row < last.row0 + last.sheet.rows
-    )
-      return last
-    for (const land of lands) {
-      const { col0, row0, sheet } = land
-      if (col >= col0 && col < col0 + sheet.cols && row >= row0 && row < row0 + sheet.rows) {
-        last = land
-        return land
-      }
-    }
+    if (last && owns(last, col, row)) return last
+    for (const land of lands) if (owns(land, col, row)) return (last = land)
   }
 
   function lay(land, natural) {
@@ -39,7 +50,11 @@ export function plane() {
 
   function bitsAt(col, row, old = false) {
     const land = under(col, row)
-    if (!land) return solid
+    if (!land) {
+      const x = leftOf(col) + size / 2
+      const y = topOf(row) + size / 2
+      return outside.filled(x, y - 1, y + 1) ? solid : outside.sky(x, y) ? air : 0
+    }
     const { sheet, col0, row0 } = land
     const page = sheet.then && pageAt(land, leftOf(col) + 8, topOf(row) + 8, old) ? sheet.then : sheet
     return page.bits[(row - row0) * sheet.cols + col - col0]
@@ -52,7 +67,10 @@ export function plane() {
     const end = rowOf(to - 1)
     for (let row = rowOf(from); row <= end; row++) {
       const land = under(col, row)
-      if (!land) return true
+      if (!land) {
+        if (outside.filled(px, Math.max(from, topOf(row)), Math.min(to, topOf(row + 1)))) return true
+        continue
+      }
       const { sheet, col0, row0 } = land
       const turned = sheet.then && pageAt(land, px, Math.max(from, topOf(row)), old)
       const page = turned ? sheet.then : sheet
@@ -89,7 +107,12 @@ export function plane() {
     bitsAt,
     filled,
     // Boards hold her only from above, at the very top of their square.
-    boards: (px, y, old) => topOf(rowOf(y)) === y && has(px, y, ledge, old),
+    boards: (px, y, old) =>
+      under(colOf(px), rowOf(y))
+        ? topOf(rowOf(y)) === y && has(px, y, ledge, old)
+        : outside.boards(px, y),
+    // The part of an old trail at this height, or null in the lands.
+    ledge: (px, y) => (under(colOf(px), rowOf(y)) ? null : outside.ledge(px, y)),
     wet: (px, py, old) => has(px, py, water, old),
     sharp: (px, py, old) => has(px, py, thorn, old),
     rope: (px, py, old) => has(px, py, climb, old),

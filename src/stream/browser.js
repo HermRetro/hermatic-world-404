@@ -1,5 +1,5 @@
 import { createModuleStream } from '@hermretro/hermatic-engine/streaming'
-import { summit, ledges } from '../atlas.js'
+import { spawnX, summit, ledges } from '../atlas.js'
 import { jetty, neighbor } from '../frontier/routes.js'
 import { entrances } from '../interiors/places.js'
 import { thresholds } from '../nature/secrets.js'
@@ -64,11 +64,14 @@ export function prepare(g, width) {
   }
   if (!g.started) return
   const { x, y } = g.hero
-  for (const { id } of landsNear(x, y, 1500, 1000)) {
-    approach('lands')
-    approach(id)
-  }
-  if (g.land && !(pack('lands') && pack(g.land))) return stream.require(['lands', g.land])
+  approach('lands')
+  // Only the first few steps can be walked without them.
+  const farther = g.trail || g.land || Math.abs(x - spawnX) > 240
+  if (farther && !pack('lands')) return stream.require(['lands'])
+  for (const { id } of landsNear(x, y, 1500, 1000)) approach(id)
+  // Neither a room nor a wall of it may be missing once it can be seen.
+  const seen = landsNear(x, y, width / 2 + 60, 260).filter(({ id }) => !pack(id))
+  if (seen.length) return stream.require(seen.map(({ id }) => id))
   if (g.logbook && !pack('voyage')) {
     approach('voyage')
     if (x > summit.x - 380) return stream.require(['voyage'])

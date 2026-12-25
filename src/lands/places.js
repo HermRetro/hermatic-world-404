@@ -13,14 +13,6 @@ const land = (id, name, left, top, cols, rows, tint) => ({
 
 export const lands = [land('burrows', 'The Burrows', -3280, 644, 4, 5, '#8c5a5c')]
 
-/**
- * Where an old trail runs straight on into a land. Walking past `x` in the
- * direction of `way` changes nothing she can see: only the ground beneath her
- * is now made of squares. Everywhere else a ride carries her across.
- * @type {{ land: string, trail: string, x: number, y: number, way: 1 | -1 }[]}
- */
-export const borders = []
-
 export const landNamed = (id) => lands.find((one) => one.id === id)
 export const landsNear = (x, y, across, along) =>
   lands.filter(
