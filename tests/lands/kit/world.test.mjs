@@ -140,3 +140,22 @@ test('What is put over a pool stands in the air, and what stands in it in the wa
   assert.deepEqual(wet, [false, false, false, true, true, true])
 })
 
+test('What came while playing and is gone again is forgotten, and no two have the same name', () => {
+  const { w, h, land, run } = open(field('tidy'), { x: -3000, y: 900 })
+  run('', 30)
+  const before = land.things.length
+  for (let i = 0; i < 300; i++) {
+    ring(w, land, h.x, h.y)
+    if (i % 30 === 29) run('', 130)
+  }
+  run('', 300)
+  assert.equal(land.things.length, before)
+  const [a, b] = [0, 1].map(() => w.add(land, { kind: {}, x: h.x, y: h.y }))
+  w.remove(a)
+  run('')
+  const c = w.add(land, { kind: {}, x: h.x, y: h.y })
+  assert.equal(new Set([a.id, b.id, c.id]).size, 3)
+  assert.equal(land.things.includes(a), false)
+  assert.equal(land.things.includes(b), true)
+})
+

@@ -203,6 +203,7 @@ export function createWorld(outside) {
     dusk(w, h, dt)
     w.sky.wait(h, input, dt)
     remember(w, h)
+    w.sweep()
     return w.event
   }
   return w

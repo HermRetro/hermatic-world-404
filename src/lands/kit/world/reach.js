@@ -62,14 +62,17 @@ export function reach(w) {
     }
   }
 
-  /** The solid boxes of a thing, as long as it is here at all. */
-  w.boxesOf = (it) => {
+  function addBoxes(it, list) {
     const side = it.kind.box && w.sideOf(it)
     const box = side && it.kind.box(it, w)
-    if (!box) return none
+    if (!box) return list
     const era = side === 'both' ? undefined : side
-    return [box].flat().map((one) => ({ ...one, thing: it, era }))
+    if (Array.isArray(box)) for (const one of box) list.push({ ...one, thing: it, era })
+    else list.push({ ...box, thing: it, era })
+    return list
   }
+  /** The solid boxes of a thing, as long as it is here at all. */
+  w.boxesOf = (it) => addBoxes(it, [])
 
   /** Collects everything that can carry or stop her and may move. */
   w.gather = () => {
@@ -83,7 +86,7 @@ export function reach(w) {
         if (floor) w.floors.push(it)
         if (rope) w.ropes.push(it)
       }
-      w.boxes.push(...w.boxesOf(it))
+      addBoxes(it, w.boxes)
     }
   }
 

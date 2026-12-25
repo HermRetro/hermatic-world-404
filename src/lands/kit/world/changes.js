@@ -267,7 +267,9 @@ export function changes(w) {
   /** Lets go of every place that nobody is in the way of any more, and draws lines nobody has needed yet. */
   w.settle = () => {
     w.plane.ripen()
-    for (const land of w.lands.values()) for (const squares of [...land.places]) release(land, squares)
+    let all = null
+    for (const land of w.lands.values())
+      for (const squares of [...land.places]) release(land, squares, (all ??= bodies()))
   }
 
   function touches(land, squares, body) {
@@ -281,8 +283,22 @@ export function changes(w) {
     return false
   }
 
-  function release(land, squares) {
-    const free = bodies().filter((body) => touches(land, squares, body) && clear(body))
+  // Trying costs as much as several steps, so it is not done again before somebody there has moved, or
+  // something else may have.
+  const patience = 15
+  const tried = new WeakMap()
+  function waits(squares, near) {
+    const where = near.map(({ x, y, low }) => [x, y, low]).join()
+    const last = tried.get(squares)
+    if (last?.where === where && w.ticks - last.at < patience) return true
+    tried.set(squares, { where, at: w.ticks })
+    return false
+  }
+
+  function release(land, squares, all) {
+    const near = all.filter((body) => touches(land, squares, body))
+    if (waits(squares, near)) return
+    const free = near.filter((body) => clear(body))
     letGo(land, squares)
     const inside = () => free.some((body) => !clear(body))
     if (!inside()) {
