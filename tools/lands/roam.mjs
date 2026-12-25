@@ -12,7 +12,8 @@
 //
 // The world goes on from room to room, so what she broke in one is still broken in the next. In the middle
 // of every room the game is saved, thrown away and loaded again. Being stuck is only a hint: she may have
-// been set down in a place that nobody can reach, and in a closed room the hint says so. The exit code is 1 if there were errors.
+// been set down in a place that nobody can reach, and in a closed room the hint says so. The exit code is 1 if
+// there were errors.
 import { parseArgs } from 'node:util'
 import { newGame, advance, step } from '../../src/game/index.js'
 import { lands } from '../../src/stream/rules.js'
