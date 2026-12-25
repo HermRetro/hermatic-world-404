@@ -1,9 +1,11 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { clamp, lerp } from '@hermretro/hermatic-engine/core/math'
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
-import { fits, footingAt, sense, shiftX, shiftY, stature } from '../body.js'
-import { hands } from '../../stance.js'
-import { windAt } from '../parts/winds.js'
+import { wayOf } from '../keys.js'
+import { fits, footingAt, shiftX, shiftY, stature } from '../body.js'
+import { sense } from '../sense.js'
+import { hands } from '../stance.js'
+import { windAt } from '../parts/currents/winds.js'
 import { air, colOf, rowOf } from '../tiles.js'
 
 // A black umbrella with stars on it. Open it slows her fall and gives the wind
@@ -135,7 +137,7 @@ export function umbrella(w) {
   }
 
   function sail(h, input, dt) {
-    const direction = Number(!!input.right) - Number(!!input.left)
+    const direction = wayOf(input)
     turned = Math.min(1, turned + dt / 0.22)
     open = 1
     if (input.jump && fits(w, h, R(h.x), R(h.y) - 2, stature)) {
@@ -258,8 +260,9 @@ export function umbrella(w) {
     // Turned out by a gale it flaps between two shapes, slowly enough to see.
     const shape =
       inside > 0 ? (w.reduced || inside % 0.36 > 0.18 ? 5 : 6) : billow > 0 ? 4 : Math.ceil(open * 3)
-    // On her feet she leans it back over her head.
-    const angle = h.ground ? -h.dir * 0.33 : slant(h)
+    // On her feet she leans it back over her head, or the wind leans it.
+    const air = h.ground ? windAt(w, h.x, h.y - 40) : 0
+    const angle = h.ground ? (Math.abs(air) < 90 ? -h.dir : Math.sign(air)) * 0.33 : slant(h)
     draw(b.ctx, x, y, shape, 'all', angle, sense(h))
   }
 

@@ -1,6 +1,8 @@
-import { sense } from '../body.js'
+import { sense } from '../sense.js'
 import { gripAt } from '../boxes.js'
-import { lightens } from '../parts/loads/side.js'
+
+/** Whether what she carries falls the other way than she does. Such a load bears her up. */
+export const lightens = (w, h) => !!w.carried && sense(w.carried) !== sense(h)
 
 const rough = { grip: 1, slide: 0 }
 

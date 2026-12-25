@@ -1,6 +1,6 @@
 import { ink, plum, violet, peach } from '../../../../art/brush.js'
 import { still } from '../../paint/decor.js'
-import { mouthX, mouthY } from '../../gear/cable.js'
+import { mouthX, mouthY } from '../../gear/plugs.js'
 import { brass } from './tones.js'
 import { jack, settle, follow } from './flow.js'
 

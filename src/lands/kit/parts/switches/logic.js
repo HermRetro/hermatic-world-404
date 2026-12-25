@@ -1,5 +1,5 @@
 import { ink } from '../../../../art/brush.js'
-import { casing, reveal } from '../machinery.js'
+import { casing, reveal } from '../movers/machinery.js'
 
 const R = Math.round
 const mint = '#86ffdc'
@@ -9,8 +9,10 @@ const orderKind = {
   layer: -2,
   start(it, w) {
     it.done = !!w.on(it.land, it.sets)
-    it.count = it.done ? it.of.length : 0
     it.last = it.of.map((name) => !!w.on(it.land, name))
+    // Switches that are kept are still thrown after loading: she goes on from there.
+    const first = it.last.indexOf(false)
+    it.count = it.done || first < 0 ? it.of.length : first
     it.sorry = 0
   },
   step(it, w, dt) {
@@ -25,16 +27,16 @@ const orderKind = {
         it.count++
         w.noise('right', it.x, it.y, { step: it.count })
       } else {
-        // Everything falls back, the switches too, and the wrong one may be the first.
+        // Everything falls back, the switches too, for good, and the wrong one may be the first.
         it.count = name === it.of[0] ? 1 : 0
         it.sorry = 0.5
         w.noise('wrong', it.x, it.y)
         for (const [i, other] of it.of.entries()) {
           if (other === name) continue
-          w.set(it.land, other, false)
+          w.set(it.land, other, false, true)
           it.last[i] = false
         }
-        if (!it.count) w.set(it.land, name, false)
+        if (!it.count) w.set(it.land, name, false, true)
         if (!it.count) it.last[n] = false
       }
     }

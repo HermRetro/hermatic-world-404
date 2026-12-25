@@ -2,6 +2,7 @@ import { ink, plum, violet, rose, peach, cream } from '../../../../../art/brush.
 import { emit } from '../../../../../lighting/lights.js'
 import { still } from '../../../paint/decor.js'
 import { colorOf } from '../../../tunes.js'
+import { prompts } from '../../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -39,7 +40,7 @@ function paint(it, b, w, t) {
   boulder(b.ctx, it.x, it.y + 2)
   const wide = R(5 * Math.min(1, it.open * 2))
   const blink = it.open === 1 && !w.reduced && (t + it.x) % 5 < 0.14
-  const look = it.look ?? 0
+  const look = it.gaze ?? 0
   for (const u of [-9, 9]) {
     d(ink, x + u - 5, y + 23, 10, 4)
     if (!wide || blink) {
@@ -60,4 +61,4 @@ function paint(it, b, w, t) {
   if (it.open > 0.2) emit(b.ctx, x, y + 32, 52 * it.open, color, 0.7 * it.open)
 }
 
-export const face = { w: 44, h: 50, says: 'Touch', paint }
+export const face = { w: 44, h: 50, says: prompts.touch, paint }

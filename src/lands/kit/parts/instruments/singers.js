@@ -1,5 +1,5 @@
 import { ink, cream, peach } from '../../../../art/brush.js'
-import { looks, shelf, sheet, bar } from '../machinery.js'
+import { looks, shelf, sheet, bar } from '../movers/machinery.js'
 
 // What a tuning fork can bring to hum. Each is drawn as the glass or wire that it is; the dashes round
 // it are drawn by `rings`, the same for all.
@@ -111,6 +111,7 @@ export const singers = {
         gravity: 130,
         life: 1.1,
         size: 2,
+        floor: it.y,
         colors: glass.slice(0, 3),
       })
     },

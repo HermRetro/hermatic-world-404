@@ -1,28 +1,39 @@
 // Somebody is there: voices, breath and steps.
 import { hit, grit, breath, tone, row, tune, click, squeak, keyOf, hz } from './shapes.js'
 
+// One throat, a vowel closing over it, and air through the lips. Keep the
+// pitch of the speaker between syllables. Let the last one lose its breath.
+function murmur({ r, n }, many) {
+  const root = hz(keyOf(n - 4))
+  const count = many ? (r() < 0.5 ? 2 : 3) : 1
+  let at = 0
+  return Array.from({ length: count }, (_, i) => {
+    const delay = at
+    const duration = (many ? 0.108 : 0.077) * (0.82 + r() * 0.55)
+    const start = root * (0.97 + 0.07 * r())
+    const end = start * (i === count - 1 ? 0.91 : 1.08)
+    const open = r()
+    const gain = i === 0 ? 0.045 : 0.034
+    at += duration * (0.96 + 0.34 * r())
+    return [
+      { hz: start, to: end, wave: 'triangle', gain, duration, attack: 0.018, cutoff: 800, delay },
+      {
+        hz: start * 2,
+        to: end * 2,
+        gain: gain * (0.18 + 0.24 * open),
+        duration: duration * 0.9,
+        attack: 0.023,
+        delay,
+      },
+      breath(590 + 680 * open, duration, 0.012, { to: 540, delay, band: 2.7 }),
+    ]
+  }).flat()
+}
+
 export const people = {
   voices: {
-    talk: ({ r, n }) =>
-      row(3, 0.085, () => ({
-        wave: 'triangle',
-        hz: hz(keyOf(n + Math.floor(r() * 4) - 3)),
-        duration: 0.075,
-        gain: 0.042,
-        attack: 0.01,
-        cutoff: 1700,
-      })),
-    // Somebody speaks: one syllable at a time.
-    voice: ({ r, n }) => [
-      {
-        wave: 'triangle',
-        hz: hz(keyOf(n - 2 + Math.floor(r() * 3))),
-        duration: 0.07,
-        gain: 0.034,
-        attack: 0.012,
-        cutoff: 1500,
-      },
-    ],
+    talk: (note) => murmur(note, true),
+    voice: (note) => murmur(note, false),
     snore: () => [
       { wave: 'sawtooth', hz: 72, to: 88, duration: 0.95, gain: 0.05, attack: 0.55, cutoff: 260 },
       breath(480, 0.9, 0.026, { delay: 1.15, to: 300 }),
@@ -31,7 +42,10 @@ export const people = {
       tone(keyOf(n - 2), long, 0.034, { wave: 'triangle', attack: long * 0.3, cutoff: 900 }),
     ],
     giggle: ({ r }) =>
-      row(4, 0.09, (i) => squeak(hz(keyOf(6 - i)) * (0.98 + r() * 0.04), hz(keyOf(5 - i)), 0.07, 0.028)),
+      row(3, 0.112 + r() * 0.018, (i) => [
+        squeak(360 + r() * 56 - i * 28, 312 - i * 25, 0.094, 0.03 - i * 0.005, { cutoff: 1100 }),
+        breath(1240, 0.075, 0.015, { to: 740 }),
+      ]),
     sigh: () => [breath(900, 0.8, 0.035, { to: 420, attack: 0.25 })],
     hiccup: () => [squeak(300, 520, 0.07, 0.045), grit(900, 0.05, 0.03, { delay: 0.09 })],
     noticed: () => tune([3, 5], 0.09, 0.14, 0.03),
@@ -62,11 +76,15 @@ export const people = {
     ],
     cough: () =>
       row(2, 0.24, () => [grit(620, 0.1, 0.055), hit(190, 0.08, 0.05, { wave: 'triangle', to: 130 })]),
+    sip: () => [
+      breath(1500, 0.2, 0.026, { to: 2500, attack: 0.15 }),
+      { hz: 250, to: 160, duration: 0.07, gain: 0.03, attack: 0.012, delay: 0.32 },
+    ],
     kiss: () => [squeak(900, 1500, 0.05, 0.03), click(1500, 0.02)],
   },
   loud: {
-    talk: 2.1,
-    voice: 2.7,
+    talk: 1.85,
+    voice: 1.95,
     snore: 1.6,
     hum: 2,
     giggle: 2.3,
@@ -82,6 +100,7 @@ export const people = {
     clap: 1.8,
     sneeze: 1.1,
     cough: 1.8,
+    sip: 1.8,
     kiss: 1.6,
   },
   same: {
@@ -97,6 +116,7 @@ export const people = {
     clap: 'handclap',
     sneeze: 'atchoo sniff',
     cough: 'ahem throat',
+    sip: 'slurp',
     kiss: 'smooch',
   },
 }

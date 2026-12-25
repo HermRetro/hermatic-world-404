@@ -1,4 +1,5 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
+import { toward } from '../kit/numbers.js'
 import { quoted } from './phrases.js'
 import { tunes } from '../kit/tunes.js'
 
@@ -18,7 +19,8 @@ import { tunes } from '../kit/tunes.js'
 // A room overrules its land, and the land its place in places.js. Whatever can
 // be louder or softer glides there within a second, so nothing ever jumps.
 const parts = ['lead', 'second', 'floor', 'beat', 'run']
-const rooms = {
+/** What music can be heard through. */
+export const heardThrough = {
   near: { dull: 1, loud: 1, echo: 0, speaker: 0 },
   hall: { dull: 0.8, loud: 0.9, echo: 0.35, speaker: 0 },
   far: { dull: 0.4, loud: 0.45, echo: 0.25, speaker: 0 },
@@ -29,8 +31,6 @@ const rooms = {
 const allOf = (level) => Object.fromEntries(parts.map((part) => [part, level]))
 const mixOf = (mix) => (typeof mix === 'number' ? allOf(mix) : mix)
 const askedOf = (music, w, land) => (typeof music === 'function' ? music(w, land) : music) ?? {}
-const toward = (from, to, most) => from + clamp(to - from, -most, most)
-
 const known = new Map()
 // The same notes always are the same list, so that a tune that goes on is not begun again
 // because a land wrote it down anew.
@@ -49,7 +49,7 @@ export const calm = (place) => ({
   rate: 1,
   shift: 0,
   tune: null,
-  ...rooms.near,
+  ...heardThrough.near,
 })
 
 /** Keeps the mood of the music. Every step returns the same object, a little further on. */
@@ -69,7 +69,7 @@ export function moods() {
     for (const part of parts) mood.mix[part] = toward(mood.mix[part], clamp(mix[part], 0, 1), most)
     mood.whole = toward(mood.whole, clamp(asked.whole, 0, 1), most)
     mood.swap = toward(mood.swap, clamp(Number(asked.swap), 0, 1), most)
-    for (const [name, value] of Object.entries(rooms[asked.room] ?? rooms.near))
+    for (const [name, value] of Object.entries(heardThrough[asked.room] ?? heardThrough.near))
       mood[name] = toward(mood[name], value, most)
     mood.rate = clamp(asked.rate, 0.5, 1.25)
     mood.shift = Math.round(asked.shift)

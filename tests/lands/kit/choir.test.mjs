@@ -172,7 +172,7 @@ test('Horn, shell and cone turn to her while her headphones play, nod in the bar
 
 test('The land is loaded with its open ears', () => {
   const { thing, land, w } = place(18, { found: ['ears/shell'] })
-  const shell = land.things.find((it) => it.form === 'shell')
+  const shell = land.things.find((it) => it.look === 'shell')
   assert.equal(w.kept(shell), shell.open === 1)
   assert.equal(thing('horn').open, 0)
 })
@@ -216,6 +216,20 @@ test('A held sound follows its value without a jump and is gone when nobody asks
   w.hold('drone', {})
   sound.update({ wild: w }, step)
   assert.equal(messages.length, 0)
+})
+
+test('The two falls sound an octave apart and no high glass keeps ringing', () => {
+  const falling = (pitch) => holds.glass({ pitch, at: 0 }).map((one) => one.hz)
+  assert.deepEqual(
+    falling(9),
+    falling(4).map((hz) => hz * 2),
+  )
+  for (const name of ['glass', 'chord', 'organ', 'wire', 'thread', 'hum', 'radio'])
+    for (let at = 0; at < 8; at += 0.25) {
+      const pitch = name === 'glass' ? 9 : 5
+      const sounding = holds[name]({ pitch, at }).filter((one) => one.wave !== 'noise' && one.gain)
+      assert.ok(sounding.length && sounding.every((one) => one.hz <= 700), name)
+    }
 })
 
 test('The chord goes from one to eight and the same way back', () => {

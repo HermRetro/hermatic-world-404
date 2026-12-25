@@ -19,10 +19,11 @@ export const waiting = (land) =>
 /**
  * @param {any} w
  * @param {any} land
- * @param {{ scene: any, probe: any, missing: any, walked: any, late: () => boolean, spent: () => number, patience: number }} on
+ * @param {{ scene: any, probe: any, missing: any, walked: any, late: () => boolean, spent: () => number, patience: number,
+ *   tally: { steps: number } }} on
  *   `walked` is the search she made with empty hands
  */
-export function hauling(w, land, { scene, probe, missing, walked, late, patience, spent }) {
+export function hauling(w, land, { scene, probe, missing, walked, late, patience, spent, tally }) {
   const searches = new Map()
   // What has been laid down where, and stays there: `[load, place]`.
   const laid = []
@@ -54,6 +55,7 @@ export function hauling(w, land, { scene, probe, missing, walked, late, patience
         missing: (i) => missing(i) && walked.reached[i],
         late,
         far,
+        tally,
       })
       // Only where she has been herself is it worth trying with something on her head.
       searches.set(sort, { ...one, targets })
@@ -107,6 +109,7 @@ export function hauling(w, land, { scene, probe, missing, walked, late, patience
     for (const node of from.slice(0, 6)) one.begin(node)
     const got = () =>
       list.map((it) => [it, one.nodes.find((node) => nextTo(node, it))]).filter(([, node]) => node)
+    probe.calm()
     const begun = spent()
     // All of it together takes at most six times that long.
     const until = begun + Math.min(patience, Math.max(0.2, 6 * patience - used))

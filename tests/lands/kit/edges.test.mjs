@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { seams, torn } from '../../../src/lands/kit/paint/edges.js'
-import { fittings } from '../../../src/lands/kit/paint/fittings.js'
+import { fittings, growth } from '../../../src/lands/kit/paint/fittings.js'
 import { air, ledge, solid, water, climb } from '../../../src/lands/kit/tiles.js'
 import { open } from '../../helpers/land.mjs'
 
@@ -42,6 +42,7 @@ function drawn(pass, c, r) {
     flags: bits[at(0, 0)],
     stuff: stuff[at(0, 0)] || 1,
     chance: () => 0.5,
+    matter: (dc = 0, dr = 0) => land.look.materials[stuff[at(dc, dr)] || 1],
     open: (dc, dr) => !(bits[at(dc, dr)] & solid),
     is: (dc, dr, bit) => (bits[at(dc, dr)] & bit) > 0,
     floor: () => land.top + r * 16,
@@ -85,6 +86,7 @@ test('Short boards on a wall are held by one long strut if the land wants that',
     y: 100,
     flags: ledge,
     chance: () => 0.5,
+    matter: (dc = 0, dr = 0) => land.look.materials[stuff[at(dc, dr)] || 1],
     open: (dc) => n + dc >= 0,
     is: (dc, dr, bit) => bit === ledge && !dr && n + dc >= 0 && n + dc < 4,
     ...flags,
@@ -99,6 +101,37 @@ test('Short boards on a wall are held by one long strut if the land wants that',
   assert.equal(long.length, 2, 'from the wall to the free end, with its outline')
   assert.equal(struts({ arms: 3 }).filter(([from]) => from === 92).length, 0)
   assert.equal(struts({}).filter(([from]) => from === 92).length, 0)
+})
+
+test('What hangs from a roof leaves room for her below it', () => {
+  const natural = { soft: true, stones: null }
+  /** How far below a roof roots and stalactites end in a passage so many squares high. */
+  const longest = (high, plenty) => {
+    let most = 0
+    const reach = (y, h) => (most = Math.max(most, y + h))
+    const b = { d: (_, x, y, w, h = 1) => reach(y, h), hanging: (x, y, long) => reach(y, long) }
+    for (let n = 0; n < 40; n++) {
+      let turn = n
+      const spot = {
+        x: 0,
+        y: -16,
+        flags: solid,
+        stuff: 1,
+        chance: () => (((turn += 0.377) * 7.3) % 1) * 0.999,
+        matter: () => natural,
+        open: (_, dr) => dr > 0 && dr <= high,
+        is: () => false,
+        floor: () => -16,
+        roof: () => 0,
+      }
+      growth({ roots: 1, spikes: 1, stones: 0, ...plenty })(b, spot, k, { land })
+    }
+    return most
+  }
+  assert.ok(longest(2) <= 8, `just a stub where she has to bend down, not ${longest(2)}`)
+  assert.ok(longest(3) <= 3 * 16 - 38, `${longest(3)} with three squares`)
+  assert.ok(longest(4) <= 4 * 16 - 38, `${longest(4)} with four squares`)
+  assert.ok(longest(8) > 30, 'and as long as they like in a high room')
 })
 
 test('A bracket shows its wood, and there is none where a strut already holds the boards', () => {

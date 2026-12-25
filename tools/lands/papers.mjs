@@ -15,7 +15,7 @@ import { Sheet } from './sheet.mjs'
 
 globalThis.OffscreenCanvas ??= /** @type {any} */ (Sheet)
 const lands = new URL('../../src/lands/', import.meta.url)
-const { drawing, unfold } = await import(new URL('kit/text/paper.js', lands).href)
+const { cutFor, drawing, unfold } = await import(new URL('kit/text/paper.js', lands).href)
 const { drawn, paperOf } = await import(new URL('kit/text/pages.js', lands).href)
 await import(new URL('books/index.js', lands).href)
 const books = await import(new URL('books/texts.js', lands).href)
@@ -48,6 +48,7 @@ export function sheet(papers, { view = 570, across = 4, look = '' } = {}) {
       /** @type {any} */ ({ time: 0, found: new Set() }),
       look ? { ...paper, look } : paper,
     )
+    cutFor(open, view)
     return open.leaves.map((leaf, n) => ({ name: n ? '' : name, ...drawing(leaf, open.look, view) }))
   })
   const rows = []

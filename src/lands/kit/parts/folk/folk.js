@@ -2,7 +2,10 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../../art/brush.js'
 import { roomy, shape } from './poses.js'
 
-const limit = 160
+// The frames of everybody together: as many people as there are looks may be about.
+const frames = new Map()
+const limit = 320
+let looks = 0
 const foot = 6
 // What an own drawing knows how to do. Everything else is done by everybody in the same way.
 const usual = new Set(['idle', 'ask', 'walk', 'work'])
@@ -20,10 +23,11 @@ const usual = new Set(['idle', 'ask', 'walk', 'work'])
  *   come sitting, lying and every kind of work, and the whole figure when there is no `draw`.
  */
 export function folk({ size = [72, 64], steps = 8, pace = 6, tall = 36, draw, parts, ...look }) {
-  const frames = new Map()
+  const mine = ++looks + '/'
   const own = (p) => draw && (!parts || (usual.has(p.act) && !p.job && !p.seat && !p.holds))
   function frame(p, dir) {
     const key =
+      mine +
       p.act +
       (p.job ?? '') +
       (p.n ?? 0) +

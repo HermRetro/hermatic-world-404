@@ -17,13 +17,13 @@ Contents: [people](#people), [animals](#animals), [behind and in front](#behind-
 ## People
 
 ```js
-import { person, letterFor, keepsakeFor, bagOf, handOver } from '../kit/parts/people.js'
+import { person, letterFor, keepsakeFor, bagOf, handOver } from '../kit/parts/folk/person.js'
 import { folk } from '../kit/parts/folk/folk.js'
 ```
 
 ### `person`
 
-Somebody who stands where their square is, does their work, talks when she presses E, and may have a whole day of their own. 20 px wide, as tall as their look (28 to 46 px); needs a floor and three open rows. She can walk through them. Reach 22 px.
+Somebody who stands where their square is, does their work, talks when she presses E, and may have a whole day of their own. 16 px wide, as tall as their look (28 to 46 px); stands on a floor with three open rows over it, and gets through two on the way. She can walk through them. Reach 22 px.
 
 | option                   | default                        | meaning                                                                                                                                                                                 |
 | ------------------------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -50,9 +50,10 @@ at(8, 35, person({ id: 'toma', look: 'toma', says: ['Text one.', ['Text two.', '
 ```
 
 - **On the button** stands Talk, Wake while they sleep, Give when she carries what they want or owes them a letter.
-- **Keeps** `<land>/<id>/met`, `/has/<load>` and `/gave/<n>`; `n` is the beat's place in `says`, so do not put new beats before one that `gives` once somebody has saves.
+- **Keeps** `<land>/<id>/met`, `/has/<load>`, `/thanked/<load>` once the answer to it was heard, and `/gave/<gift>`: the name she got, or the `id` of the thing or paper (a thing without one is known by what it is). So beats may change places. Two things under one name throw: give each an `id`.
+- **Owes** the answer to what it took until that was heard to the end, also after loading: it begins again by itself when she comes near, or with E. `sets`, `gives` and `then` come then.
 - **Wakes** from `thud crack roar bell whistle pop` for 14 s, from E for 20 s.
-- **`at`**: `[{ when: 'gate', hour: [22, 6], to: [12, 0], face: -1, act: 'sit' }]`. The first entry that holds counts, `to` in squares from the letter, with any of `act job seat on holds up`. They walk there at 34 px/s; where the way is longer than 150 px, more than 40 px up or down, or blocked, they are moved while nobody sees it.
+- **`at`**: `[{ when: 'gate', hour: [22, 6], to: [12, 0], face: -1, act: 'sit' }]`. The first entry that holds counts, `to` in squares from the letter, with any of `act job seat on holds up`. They walk there at 34 px/s, through whatever is two rows high and past what she left lying; a wall stops them, a door that is shut they open. Where the way is longer than 150 px, more than 40 px up or down, or blocked, they are moved while nobody sees it.
 - **Cannot**: swim, jump, open anything but doors, follow her, be pushed or hurt. No bed is drawn for `lie`: put something under them. Do not lead a route through a bolted `door` that is a puzzle, they open it from either side.
 
 #### Beats
@@ -69,7 +70,7 @@ A beat is a text, a list of texts for one E after another, or an object. In a li
 | `hour`                                     | 2      | `[22, 5]`                                                                                                             |
 | `again`                                    | 1      | after so many talks                                                                                                   |
 
-`say` (or `line`, a name in the land's `texts`) is the text. These happen once it was heard to the end: `sets` (kept, unless `keep: false`), `gives`, `feels`, `then(w, it)`. `gives` is a name with a colon (`'item:flag'`, added to the save), the name of a tool, a paper with `leaves`, or a thing, which lies down at her feet. `hail: true` they say it themselves when she is within 96 px; `once: true` never again.
+`say` (or `line`, a name in the land's `texts`) is the text. These happen once it was heard to the end: `sets` (kept, unless `keep: false`), `gives`, `feels`, `then(w, it)`. `gives` is a name with a colon (`'item:flag'`, added to the save), the name of a tool, a paper with `leaves`, or a thing, which lies down at her feet. After loading a thing lies beside the giver again, unless she gave it to somebody or put it into a `rest` that keeps it, in whatever land. `hail: true` they say it themselves when she comes within 96 px, `hail: 'now'` also as soon as it holds while she is there already; `once: true` never again.
 
 All conditions of a beat have to hold. Of the beats not said yet the heaviest comes first, then the first in the list. When all was said the oldest comes again, but never the same twice within 25 s: then they only nod. She can leave in the middle; what hangs on the beat then waits until it was heard. An unknown word in a beat throws when the land is read.
 
@@ -89,12 +90,12 @@ All conditions of a beat have to hold. Of the beats not said yet the heaviest co
 
 A stop is `{ at: 12, to: [21, -3] }`: **when they set out** for it, not when they are there, and squares from the letter. Beside that `act job seat on holds up face`, `name` (for `stop` in a beat), `when`, `carries` (in the hands on the way there), `gone: true` (not to be seen) and `by`, the way there:
 
-- nothing: they walk. Steps up to one square, natural or built, are walked, lone crates are climbed
+- nothing: they walk. Steps up to one square, natural or built, are walked, lone crates are climbed, a floor that bends (a bough, a hanging bridge) carries them too. Where a page has just taken the ground away they wait until it is back
 - `[c, r]` a place to pass first
 - `{ straight: [c, r] }` a ladder, a rope or stairs of boards, straight to that place
 - `{ lift: 'id' }` a lift of the kit, taken to its other end
 
-`at` has to rise from stop to stop, or it throws. So does a way that cannot be walked: "does not find the way", when the land is entered. A person with a `route` is awake wherever she is. If a `when` changes in her sight they may simply be elsewhere.
+`at` has to rise from stop to stop, or it throws. So does a way that cannot be walked: "does not find the way", when the land is entered. A person with a `route` is awake wherever she is. Its ways are looked up one in a step: just after loading they are at the stop of the hour. If a `when` changes in her sight they may simply be elsewhere.
 
 #### Looks
 
@@ -118,7 +119,7 @@ The place where a letter to somebody ends up: on the wall, folded on a table. Sh
 | `up`                            | `0`        | pixels over the ground                                                                 |
 | `says`, `mumbles`               | none       | after reading; asleep                                                                  |
 | `reads`                         | `2`        | seconds                                                                                |
-| `reward`                        | none       | a name for the save, `'item:lamp'`                                                     |
+| `reward`                        | none       | like `gives` of a beat: a name for the save, `'item:lamp'`, a tool, a paper, a thing   |
 | `then(w, it)`, `wears`, `feels` | none       | what else happens; what they put on; a mood                                            |
 | `asks`                          | `'Post'`   | the word on the button where nobody is                                                 |
 | `open`                          | `true`     | `false`: she may not read it where it hangs                                            |
@@ -149,7 +150,7 @@ at(18, 35, keepsakeFor({ who: 'sol', item: 'nightcap', says: 'Text one.' })),
 
 ### `bagOf` and `handOver`
 
-`bagOf(w)` lists the letters the postman could give her now, `handOver(w)` puts them into her bag and says which. There are more after 0, 2, 6, 15 and 16 letters she has brought round; the last is his own. Only for the postman: `{ test: (w) => bagOf(w).length > 0, say: 'Text.', then: (w) => void handOver(w) }`.
+`bagOf(w)` lists the letters the postman could give her now, `handOver(w)` puts them into her bag and says which. There are more after 0, 2, 6, 15 and 16 letters she has brought round, see `src/lands/letters.js`; the last is his own. Only for the postman: `{ test: (w) => bagOf(w).length > 0, say: 'Text.', then: (w) => void handOver(w) }`.
 
 ### `folk`
 
@@ -306,7 +307,7 @@ b: life.boar({ id: 'boar' }),
 
 Hangs from the roof and comes down on its thread in the dark. With her on its back it bows and climbs again, at 52 px/s. 22 by 14 px.
 
-`drop: 96` how far below the roof it comes, in pixels; `shy: 56`. **Only where the light on it is under 0.3**: `dark: 0.8` or more, no lamp, no lantern in her hands. **She has to get on softly**: crawling, from a ledge level with its back; whoever runs or jumps at it within `shy` pixels sends it up without her. `shy: 0` allows a jump. Its back is 13 px over the end of `drop`; with a step of one square beside it, let it end 3 px over the lower floor. The edge she leaves it at has to lie three squares or more below the roof. `far.spider` is another one, close in front of the picture, that does nothing.
+`drop: 96` how far below the roof it comes, in pixels; `shy: 56`. **Only where the light on it is under 0.3**: `dark: 0.8` or more, no lamp, no lantern in her hands. **She has to get on softly**: crawling, from a ledge level with its back, or with a leap straight up beside it; whoever runs at it within `shy` pixels, or leaps with a run, sends it up without her. `shy: 0` allows that too. Its back is 13 px over the end of `drop`; with a step of one square beside it, let it end 3 px over the lower floor. The edge she leaves it at has to lie three squares or more below the roof. `far.spider` is another one, close in front of the picture, that does nothing.
 
 ```js
 s: life.spider({ id: 'spider', dx: 4, drop: 205 }),
@@ -416,7 +417,7 @@ p: skip({ id: 'skip', over: [128, 0] }), // bench creatures
 
 Made of squares: a bridge that travels along a path. Its square is where its head begins; every square of it is solid, 16 by 16 px, but it does not carry her along.
 
-`path: [[8, 0]]` corners in **squares**; `loop: false`; `length: 5`; `pace: 0.5` seconds a square; `tune: 'lullaby'`; `made` where its squares are from, see [strange](strange.md). It eats loads of 0.5 or less before its head and is one longer for each. Awake wherever she is.
+`path: [[8, 0]]` corners in **squares**; `loop: false`; `length: 5`; `period: 0.5` seconds a square; `tune: 'lullaby'`; `made` where its squares are from, see [strange](strange.md). It eats loads of 0.5 or less before its head and is one longer for each. Awake wherever she is.
 
 ```js
 q: snake({ id: 'snake', path: [[0, -2], [4, -2], [4, 0]] }), // bench creatures
@@ -519,12 +520,12 @@ export default far.withBackdrop(land, {
 })
 ```
 
-| of the plan | default |                                  |
-| ----------- | ------- | -------------------------------- |
-| `layers`    | needed  | the farthest first               |
-| `actors`    | `[]`    | who lives in them                |
-| `front`     | `[]`    | actors nearer than she is        |
-| `silence`   | `45`    | seconds between two large things |
+| of the plan | default |                                                |
+| ----------- | ------- | ---------------------------------------------- |
+| `layers`    | needed  | the farthest first                             |
+| `actors`    | `[]`    | who lives in them                              |
+| `front`     | `[]`    | actors nearer than she is, as dark as the room |
+| `silence`   | `45`    | seconds between two large things               |
 
 | of a layer      | default    |                                                                                                                                                                                            |
 | --------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -575,7 +576,7 @@ Everything of an actor's place is in **world pixels** (`x`, `y`, `hint`, `to`, `
 | `rooms`       | everywhere        | for those that pass                                                                                      |
 | `comes`       | see below         | when a passing one appears                                                                               |
 
-`comes: { rooms, quiet, dark, hour, weather, when, facing: 'away', visit, from, every, perVisit, hears, still, after: 1, chance: 1, rest: 90, once }`. All of it has to hold for `after` seconds, then it comes with this `chance`, and not again for `rest` seconds. `visit: 3` counts her visits near the actor, `from`, `every`, `perVisit` those to the land. `once: true` once in a save. Something with `when` or `hears` comes at once, everything else waits for the silence. Left alone, large things have `{ after: 6, chance: 0.4, rest: 150 }`: often nobody sees them, so nothing may depend on one.
+`comes: { rooms, quiet, dark, hour, weather, when, facing: 'away', from, every, perVisit, hears, still, after: 1, chance: 1, rest: 90, once }`. All of it has to hold for `after` seconds, then it comes with this `chance`, and not again for `rest` seconds. `from: 3` waits for her third visit to the land, `every: 2` takes every second one, `perVisit` once in each. `once: true` once in a save. Something with `when` or `hears` comes at once, everything else waits for the silence. Left alone, large things have `{ after: 6, chance: 0.4, rest: 150 }`: often nobody sees them, so nothing may depend on one.
 
 `sets` of a passing actor is only kept with `once: true`.
 
@@ -591,7 +592,7 @@ Always there: `sleeper eyes copycat wanderer lanternFar perchers flock gardener 
 
 ### `copycat`
 
-`far.copycat({ on, x, span: 90, late: 0.5, until: 26, hint })`: does what she does, half a second late.
+`far.copycat({ on, x, span: 90, late: 0.5, until: 26, hint })`: does what she does, half a second late. With `late: 0` it is a reflection. With `wall: 1` it stands on a wall to its left, with `-1` on one to its right, and goes up and down there; give it a `y`.
 
 ### `wanderer`
 
@@ -613,15 +614,15 @@ far.lanternFar({ on: 'far', id: 'lamp', from: ledge, hint: { x: ledge.x + 200, y
 
 ### `far.flock`
 
-`far.flock({ on, x, y, kind: 'fish', many: 54, span: [190, 44], pace: 1, hint })`: a shoal; `fish`, `birds` or `moths`.
+`far.flock({ on, x, y, kind: 'fish', many: 54, span: [190, 44], brisk: 1, hint })`: a shoal; `fish`, `birds` or `moths`.
 
 ### `gardener`
 
-`far.gardener({ on, x, id, grows: 4, high: 74, hint })`: a window whose plant grows with every visit.
+`far.gardener({ on, x, id, grows: 4, high: 74, hint })`: a window whose plant grows with every visit to the land.
 
 ### `far.door`
 
-`far.door({ on, x, id, stages: 4, sets })`: a little wider open at each visit; at the last somebody stands in it and `sets` is on. Needs four visits: only for something nobody has to have.
+`far.door({ on, x, id, stages: 4, sets })`: a little wider open at each visit to the land; at the last somebody stands in it and `sets` is on. Needs four visits: only for something nobody has to have.
 
 ### `signaller`
 
@@ -694,17 +695,16 @@ In `front`, always there: `far.bough({ x, y, way, long: 190 })`, `far.spider({ x
 ```js
 import { sign } from '../kit/parts/notes/sign.js' // label, carving, poster, blackboard, note, book: each in its file
 import { heightMarks } from '../kit/parts/notes/heights.js'
-import { page } from '../kit/parts/finds/page.js'
 import { journal, paperOf } from '../kit/text/pages.js'
 ```
 
-What can be read is a paper: `leaves`, one after the other, turned with left and right. A leaf is a text or `{ title, text, by, art(pen, w, h), tall: 60, shows }`. `shows` says in a sentence, with a capital and a full stop, what is drawn; `art` without it throws. [What the pen can do](#drawings-on-paper) stands below. A text too long for a phone goes on over the page by itself.
+What can be read is a paper: `leaves`, one after the other, turned with left and right. A leaf is a text or `{ title, text, by, art(pen, w, h), tall: 60, shows }`. `shows` says in a sentence, with a capital and a full stop, what is drawn; `art` without it throws. [What the pen can do](#drawings-on-paper) stands below. A text too long for the view goes on over the page by itself, on a phone sooner than on a wide screen, so nothing may depend on where the page is turned. `w.read({ leaves, leaf: 3 })` opens it at the fourth of `leaves`, wherever that one has come to lie.
 
-`look`: `letter torn postcard map tape ledger child slate night cookery notice blue old`.
+`look`: `letter torn postcard map tape ledger child slate night cookery notice blue old`. A `postcard` has been through the post; `stamp: 'fresh'` on its leaf leaves the postmark away, `stamp: false` the stamp as well.
 
-What she has read is in her book for good, as `page:<id>`. **Something with `leaves` needs an `id`, or it can be read but is never in her book.**
+What she has read is in her book for good, as `page:<id>`. **Something with `leaves` needs an `id`, or it can be read but is never in her book.** `check.mjs` says so.
 
-Which: a few words on the way `sign`; the name of a thing `label`; words in the rock `carving`; large and coloured `poster`; something to take along `note` or `page`; many pages in one place `book`.
+Which: a few words on the way `sign`; the name of a thing `label`; words in the rock `carving`; large and coloured `poster`; something to take along `note`; many pages in one place `book`.
 
 ### Drawings on paper
 
@@ -805,16 +805,16 @@ at(37, 75, blackboard({ id: 'sums', text: 'ONE AND ONE', leaves: 'Text one.' }))
 
 ### `note`
 
-A paper of this land that she picks up with E. While she sits still it glints, from up to two screens away.
+A paper that she picks up with E. While she sits still it glints, from up to two screens away.
 
-| option          | default          |                                                                                              |
-| --------------- | ---------------- | -------------------------------------------------------------------------------------------- |
-| `id`, `leaves`  | needed           | `leaves` also as one text                                                                    |
-| `title`, `look` | none, `'letter'` |                                                                                              |
-| `lies`          | `'flat'`         | `flat pinned crack bottle boat`: 9, 46, 38, 10, 15 px high; `pinned` and `crack` want a wall |
-| `stays`         | `false`          | it is left there and can be read again                                                       |
-| `sets`          | none             | kept                                                                                         |
-| `when`          | always           |                                                                                              |
+| option          | default          |                                                                                                          |
+| --------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| `id`, `leaves`  | needed           | `leaves` also as one text; without them it is a paper of the world, see below                            |
+| `title`, `look` | none, `'letter'` |                                                                                                          |
+| `lies`          | `'flat'`         | `flat leaning pinned crack bottle boat`: 9, 11, 46, 38, 10, 15 px high; `pinned` and `crack` want a wall |
+| `stays`         | `false`          | it is left there and can be read again                                                                   |
+| `sets`          | none             | kept                                                                                                     |
+| `when`          | always           |                                                                                                          |
 
 ```js
 q: note({ id: 'note', title: 'Title', leaves: 'Text one.', sets: 'read' }),
@@ -822,19 +822,15 @@ q: note({ id: 'note', title: 'Title', leaves: 'Text one.', sets: 'read' }),
 
 Behind a `?` it does not glint before that was entered.
 
-### `page`
-
-The same for a paper that belongs to the world: the five books, loose notes and letters in `src/lands/books/texts.js`. The words may still be on their way when she picks it up.
-
-`id: 'page:nell-7'`; `pinned: false`, on the wall with its lower edge exactly at its square, so give it a square two rows above the floor (a pinned `note` climbs up there by itself); `stays: false`; `sets`, kept; `when`; `look`; `paper: { look, title, text }` for one of its own. For a land's own paper take [`note`](#note).
+A page of the five books, a loose note or a letter in `src/lands/books/texts.js` has its words and its look there: only say which, as `'page:nell-7'`. The words may still be on their way when she picks it up; it opens as soon as they have come.
 
 ```js
-at(70, 73, page({ id: 'page:nell-1', pinned: true })),
+at(70, 73, note({ id: 'page:nell-1', lies: 'pinned' })),
 ```
 
 ### `journal`
 
-`journal(id, { title, look, pages: { first: 'Text.' } })` gives papers by name, to be laid down with `note(log.first)`. Their ids are `<journal>-<name>`. In her book they are bound together as soon as she has one. Call it once, outside the land.
+`journal(id, { title, look, pages: { first: 'Text.' } })` gives papers by name, to be laid down with `note(log.first)`. Their ids are `<journal>-<name>`. In her book they are bound together as soon as she has one. Call it once, outside the land. A page that somebody goes on writing on is `(w) => leaves`.
 
 `paperOf(id)` is a paper by its id, `has(w, id)` whether she has read it, `collected(w)` all of them.
 
@@ -848,7 +844,7 @@ at(45, 75, book({ id: 'guests', title: 'Guests', on: 'lectern', cover: 'teal', l
 
 ### `heightMarks`
 
-`heightMarks({ id, from: 6, to: 9, last, says })`: a doorpost with a stroke for each year, 14 by 52 px. Where the last is hers a new one appears once she stands against it for 1.2 s; kept.
+`heightMarks({ id, from: 6, to: 9, last, says })`: a doorpost with a stroke for each year, 14 by 52 px, and the first and last age on small boards at its left side. Where the last is hers a new one appears once she stands against it for 1.2 s; kept.
 
 ```js
 at(51, 75, heightMarks({ id: 'marks', from: 6, to: 9 })),
@@ -896,10 +892,10 @@ Shows an odd thing under glass once she has it, with a card that is wrong and on
 
 A shelf on the wall that fills with what she has found. **Its square is the middle of its lower edge**, and it hangs exactly there: two rows above the floor.
 
-`ids` the finds as `'<land>/<id>'`, **with the land, also for its own**; `'edge/old:key'` if the id does not say the look; `across: 6`; `sets` once it is full, kept. Only for [`find`](#find), not for odd things.
+`ids` the finds: `'spoon'` of this land, `'edge/spoon'` of another, `'edge/old:key'` if the id does not say the look; `across: 6`; `sets` once it is full, kept. Only for [`find`](#find), not for odd things.
 
 ```js
-s: shelf({ id: 'board', ids: ['guide-life/spoon', 'guide-life/button'], sets: 'complete' }),
+s: shelf({ id: 'board', ids: ['spoon', 'guide-life/button'], sets: 'complete' }),
 ```
 
 ### `skySquare`
@@ -946,7 +942,7 @@ at(88, 75, girlThen({ id: 'girl:guide', does: 'look' })),
 
 `done(w, it, { x, y, sets })` in a part of your own: something is finished for good. One ring, one sound, the animals near it look up. Paint it changed by `w.kept(it)`. Kept; a second call does nothing and returns false. Needs an `id`.
 
-`ring(w, land, x, y, { from: 5, to: 46, lasts: 0.9 })` in `rings.js` is the ring alone. For notes to hear take `w.play`, see [look-and-sound](look-and-sound.md); `note` in `rings.js` is an older one.
+`ring(w, land, x, y, { from: 5, to: 46, lasts: 0.9 })` in `kit/ring.js` is the ring alone. For notes to hear take `w.play`, see [look-and-sound](look-and-sound.md).
 
 ## Rides
 
@@ -962,13 +958,15 @@ A ride carries her along a line through the space in between. It waits where it 
 | `from`           | its square      | another start                                                                                                                                                                            |
 | `far`            | `false`         | waits at the other end at first                                                                                                                                                          |
 | `when`           | always          | stuck until then                                                                                                                                                                         |
-| `halfway`        | none            | `[right, down]`: a ledge where she can jump off and call it again                                                                                                                        |
+| `halfway`        | none            | `[right, down]`: a ledge where she can jump off and call it again; as `{ x, y, when }` only there once its signals are on                                                                |
+| `held`           | none            | a signal: until then it stays at its first end and does not come when she rings; on for good once she has set out from there                                                             |
 | `sets`           | none            | once she has ridden from one end to the other, kept                                                                                                                                      |
 | `into`           | none            | the land its other end lies in                                                                                                                                                           |
 | `bore`           | `true`          | `false` draws no tunnel                                                                                                                                                                  |
-| `speed`, `calls` | `1`, the ride's |                                                                                                                                                                                          |
+| `trestles`       | 58 or 66        | pixels between what holds the rails of a `cart` or the trough of a `slide` or `flume` up in the open; `false` for none, where the land shows what does it                                |
+| `brisk`, `calls` | `1`, the ride's |                                                                                                                                                                                          |
 
-Holding the way makes it faster, the other way turns it round, Jump lets go in the open. In rock it draws its own tunnel, so nobody has to dig one in the map. Both ends need floor and three open rows. Never past a [bolted](moving.md) gate: a ride ignores gates. `summon(it, 0)` or `(it, 1)` sends an empty one to an end. For a vehicle of your own see `ride` in `kit/ride.js`.
+Without a key a ride goes at 0.6 of its speed: holding the way makes it faster, the other way turns it round, Jump lets go in the open. In rock it draws its own tunnel, so nobody has to dig one in the map. Both ends need floor and three open rows. Never past a [bolted](moving.md) gate: a ride ignores gates. `summon(it, 0)` or `(it, 1)` sends an empty one to an end. For a vehicle of your own see `ride` in `kit/parts/rides/ride.js`. With `even: true`, there or in the options of one ride, it keeps its full speed whether she pushes or not.
 
 | wanted                                  | take                                                                                                                           |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -977,6 +975,8 @@ Holding the way makes it faster, the other way turns it round, Jump lets go in t
 | only down                               | `slide`, `flume`                                                                                                               |
 
 From `tube` and `tunnel` she cannot jump off on the way.
+
+For a vehicle of your own, `ride` in `kit/parts/rides/ride.js` lists every hook of a drawing. Among them: `ledge(b, halt, it, w, t)` draws what stands at a halfway instead of the post with a lamp, `bore.look` says what it is dug through (`materials` and `back`), `atop: true` draws the vehicle before the old doors and arches of the road, and whoever writes one of `it.halts` into `it.trip.stopAt` has it stop there and let her off.
 
 ### `cart`
 
@@ -1044,7 +1044,7 @@ A mole's way through the earth between two hills; she crawls in and is a bulge u
 import { flagpole, moleStop, platform } from '../kit/parts/travel/index.js'
 ```
 
-Three nets that cross the whole world. A land only sets the pole, the hill or the platform; every stop is written down once in `src/lands/stops/index.js`, with its land, the place she stands and its picture. **A stop that is not in that list throws; the lists are full, so take the names from there**: `moles` stops at `burrows waterworks undercroft mines clockwork marsh road`, `balloon` at `harbour marsh canopy edge burrows`, `coach` at `rail veranda harbour edge`. The thing has to stand at the place the list gives.
+Three nets that cross the whole world. A land only sets the pole, the hill or the platform; every stop is written down once in `src/lands/stops/index.js`, with its land, the place she stands, its picture and its name, which is shown and said when it is chosen. **A stop that is not in that list throws; the lists are full, so take the names from there**: `moles` stops at `burrows waterworks undercroft mines clockwork marsh road`, `balloon` at `harbour marsh canopy edge burrows`, `coach` at `rail veranda harbour edge`. The thing has to stand at the place the list gives.
 
 She learns a stop by coming within 40 px of it, and may go there from any other of the same net. Left and Right choose, E goes, Down gets out. `sets` on all three: a signal of its land, kept, once she has **come** by it.
 
@@ -1411,7 +1411,7 @@ things: {
   a: find({ id: 'spoon', name: 'a spoon' }),
   b: find({ id: 'button', name: 'a button' }),
   c: odd(odds.edge),
-  s: shelf({ id: 'board', ids: ['guide-life/spoon', 'guide-life/button'], sets: 'complete' }),
+  s: shelf({ id: 'board', ids: ['spoon', 'guide-life/button'], sets: 'complete' }),
   p: plinth(odds.edge),
 },
 ```
@@ -1473,9 +1473,6 @@ things: {
 - `console.log(it)` prints the whole world, for minutes. Print `it.x`, `it.name`.
 - `at` of a stop is the hour somebody **sets out**. At 12 sharp he is still at work.
 - Things animals and `moths` set are gone when they leave. A gate behind such a signal shuts again, behind her as well: leave a way back, or let the gate lead to something that is kept.
-- `shelf` wants `'<land>/<id>'`, everything else the bare `id`.
-- `note` and `page` are nearly the same: `note` for a land's paper, `page` for the world's.
-- `sign`, `poster` and `blackboard` with `leaves` but no `id` can be read and are never in her book.
 - `letterFor` finds its person by `id`. A person with the look `fen` and the id `keeper` never gets a letter for `fen`, unless `by: 'keeper'`.
 - `hint`, `x`, `to` of actors are world pixels, `at` and `path` of animals are pixels from their square, `to` of rides and people are squares from theirs.
 - A `flock` without a `goal` never sits, and without `sets` nobody knows.

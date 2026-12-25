@@ -2,7 +2,7 @@ import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { pattern } from '../folk/figure.js'
 import { known, weatherIn } from '../finds/weathers.js'
-import { dust, looks, sheet, spring } from '../machinery.js'
+import { dust, looks, sheet, spring } from '../movers/machinery.js'
 
 const R = Math.round
 
