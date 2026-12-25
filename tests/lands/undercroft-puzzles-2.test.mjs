@@ -340,3 +340,54 @@ test('8: Without the small screen the fifth is missing, and looking the other wa
   turned.more('use+left:4 use:200')
   assert.ok(turned.on('stage'), where(turned.h))
 })
+
+// ---- 9. The last shelf
+
+const carries = (world) => world.w.carried?.name
+/** Takes up what lies at a column of this floor and brings it to the lift. */
+function bring(world, col, name) {
+  world.run(
+    world.h.x < at(col, 0).x ? 'right' : 'left',
+    600,
+    () => Math.abs(world.h.x - at(col, 0).x) < 6,
+  )
+  world.more(':10 use:2 :30')
+  assert.equal(carries(world), name)
+  world.run('left', 600, () => world.h.x < at(92, 0).x + 10)
+  assert.equal(world.w.target(world.h)?.label, 'Put in')
+  return world.more('use:2 :10')
+}
+
+test('9: A dry book is too light and slides out again, a wet one holds the lift down for good', () => {
+  const world = play(97, 96)
+  bring(world, 97, 'dry-1')
+  assert.ok(!world.on('lift'))
+  world.more(':300')
+  const dry = world.thing('dry-1')
+  assert.ok(!world.on('lift') && !carries(world) && !dry.gone && rowOf(dry.y) === 96)
+  assert.ok(Math.abs(dry.x - at(96, 0).x) < 64, 'it lies beside the lift')
+  bring(world, 103, 'wet-1')
+  world.more(':300')
+  assert.ok(world.on('lift'))
+  assert.equal(world.w.target(world.h)?.label, 'Get in')
+  world.more('use:2 :200')
+  assert.ok(world.h.y > at(0, 97).y, where(world.h))
+  const later = again(world, 92, 96)
+  assert.ok(later.on('lift') && later.thing('book-gap').up === 1)
+  assert.equal(later.w.target(later.h)?.label, 'Get in')
+})
+
+test('9: Two dry ones do no more than one, and saving in the middle loses nothing', () => {
+  const world = play(97, 96)
+  bring(world, 97, 'dry-1')
+  const later = again(world, 100, 93)
+  later.more('use:2 :30')
+  assert.equal(carries(later), 'dry-2')
+  later.run('left', 600, () => later.h.x < at(92, 0).x + 10)
+  later.more('use:2 :300')
+  assert.ok(!later.on('lift'))
+  for (const id of ['dry-1', 'dry-2', 'wet-1', 'wet-2']) assert.ok(!later.thing(id).gone, id)
+  // The wet one still does it.
+  bring(later, 103, 'wet-1')
+  assert.ok(later.more(':300').on('lift'))
+})
