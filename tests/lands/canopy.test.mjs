@@ -30,10 +30,11 @@ const shut = {
   "the finches' cellar": [94, 39, 103, 42],
 }
 // Squares that could hold her and lie where nobody is meant to come: outside the leaves
-// and in a crack of the bark.
+// and in a crack of the bark. Where the goat stands she stands on its back.
 const nobodys = [
   [184, 0, 199, 6],
   [186, 21, 186, 21],
+  [111, 11, 111, 11],
 ]
 const within = ([l, t, r, b], c, line) => c >= l && c <= r && line >= t && line <= b
 /** Which of the shut places nobody got to, and what else was not reached. */

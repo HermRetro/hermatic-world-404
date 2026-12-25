@@ -112,7 +112,7 @@ const kind = {
     it.shaken = Math.max(0, it.shaken - dt)
     if (it.lying && it.flap) it.flap = held
     it.flap = Math.max(0, it.flap - dt)
-    w.set(it.land, it.opens, it.flap > 0)
+    w.set(it.land, it.dial, it.flap > 0)
     const sits = it.guest > guest.in && it.guest < guest.weighed && !it.scared
     // The needle overshoots, and shivers at the end of the scale.
     const goal = Math.min(1.08, (sits ? 0.25 : it.lying) / full)
@@ -214,5 +214,12 @@ function small({ x, y, locked, ajar }, b) {
   if (!locked) emit(b.ctx, l + 7, y - 9, 18 + 14 * ajar, undefined, 0.5 + 0.4 * ajar)
 }
 
-/** Its square is the one of the saucer; the scales and the door stand to the right of it. `opens` moves the flap. */
-export const finchGate = ({ opens, ...more }) => ({ kind, opens, w: 16, h: 40, reach: 0, ...more })
+/** Its square is the one of the saucer; the scales and the door stand to the right of it. `dial` is the signal that opens the flap. */
+export const finchGate = ({ dial: signal, ...more }) => ({
+  kind,
+  dial: signal,
+  w: 16,
+  h: 40,
+  reach: 0,
+  ...more,
+})

@@ -84,7 +84,7 @@ export const street = [
     at: [2, 1],
     name: 'Big Aunt',
     // Held by limbs and slings that look/ paints, or open over nothing.
-    fine: ['island 14,4', 'island 14,9', 'island 5,16', 'boards 5,16'],
+    fine: ['island 14,4', 'island 14,9', 'island 5,16', 'island 14,16', 'boards 5,16'],
     map: `
       ::::::::::::&&............&:::::::::::::
       ::::::::::::::............::::::::::::::

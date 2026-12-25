@@ -22,7 +22,7 @@ export default [
   {
     does: 'puzzle 7: bread for the goat up in the apple tree, then sitting still at the tip of the Great Bough',
     at: [122, 11],
-    gives: ['umbrella'],
+    gives: ['umbrella', 'gear:umbrella'],
   },
   { enters: 'puzzle 7: thrown up into the highest nest', at: [131, 8] },
   {
