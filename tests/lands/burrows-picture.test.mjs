@@ -185,3 +185,16 @@ test('Where nobody touches anything, no noise comes more than twice a second', (
       assert.ok(times <= 40, name + ' at ' + col + ',' + floor + ' came ' + times + ' times')
   }
 })
+
+test('Whoever walks by before the picture stays in his hall', () => {
+  const game = at(108, 56)
+  const one = game.w.lands.get('burrows').state.behind.close.find((it) => it.act.name === 'passing')
+  assert.ok(
+    game.run('down', 4000, () => one.gone > 300),
+    'he comes',
+  )
+  assert.equal(one.clear, 1)
+  go(game, 128, 56)
+  game.run('', 80)
+  assert.ok(one.shown === 0 || one.clear === 0)
+})
