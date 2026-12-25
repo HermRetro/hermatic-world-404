@@ -374,9 +374,9 @@ export const looks = {
   // Whatever is said to one of these comes out of the other.
   horn: {
     ...plain(hornArt, 32, 50, [0, -18]),
-    voice(it, w, { name }) {
+    voice(it, w, { name, call: after }) {
       it.spoke = w.time
-      w.call(name, it.x - 4, it.y - 48, it, 300)
+      w.call(name, it.x - 4, it.y - 48, it, 300, { after })
     },
     paint(it, b, w) {
       hornArt(b.ctx, it.x, it.y)
