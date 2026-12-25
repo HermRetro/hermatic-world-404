@@ -68,7 +68,7 @@ export const furniture = [
   hang(168, 48, 24),
   hang(193, 46, 34),
   hang(166, 67, 60),
-  hang(181, 60, 14),
+  hang(187, 60, 74),
   hang(195, 59, 40),
   // The shop: over the door, over the counter and at the far end.
   hang(163, 24, 60),

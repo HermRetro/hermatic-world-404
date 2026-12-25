@@ -57,13 +57,19 @@ const trestle = still(64, 104, ({ d }) => {
   }
 })
 
-// Nineteen teeth, the longest on the left.
+// Nineteen teeth, the longest on the left. Six in the middle have been taken out for the shaft from the room above.
 const comb = still(232, 86, ({ d }) => {
-  d(ink, 0, 0, 232, 15)
-  d('#605878', 1, 1, 230, 12)
-  d('#a9a2c0', 1, 1, 230, 3)
+  for (const [x, w] of [
+    [0, 65],
+    [135, 97],
+  ]) {
+    d(ink, x, 0, w, 15)
+    d('#605878', x + 1, 1, w - 2, 12)
+    d('#a9a2c0', x + 1, 1, w - 2, 3)
+  }
   for (let n = 0; n < 19; n++) {
-    const [x, long] = [4 + n * 12, 70 - n * 2.2]
+    const [x, long] = [4 + n * 12, 56 - n * 1.8]
+    if (x > 60 && x < 135) continue
     d(ink, x, 13, 11, long)
     d('#46506e', x + 1, 13, 9, long - 1)
     d('#8a84a6', x + 1, 13, 6, long - 1)
@@ -100,10 +106,10 @@ const kind = {
     comb(ctx, x, it.roof + 86)
   },
   start(it) {
-    it.roof = it.homeY - 17 * 16
+    it.roof = it.homeY - 16 * 16
     it.turned = 0
   },
 }
 
-/** Its foot is the floor it stands on. The comb hangs 17 squares over that from the roof. */
+/** Its foot is the floor it stands on. The comb hangs 16 squares over that from the roof. */
 export const barrel = (more) => ({ kind, w: wide + 40, h: 2 * radius, free: true, ...more })
