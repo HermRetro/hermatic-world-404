@@ -285,6 +285,13 @@ function drawn(it, w, paint) {
 // Some of those that only run down can be climbed again: always, or once a signal is on.
 const climbable = (it, w) => it.back === true || (it.back !== undefined && w.meets(it, it.back))
 
+// Up held at a mouth of the old road means the ride on every step. Only what comes after a pause is a press.
+function pressed(end, w) {
+  const fresh = w.time - (end.used ?? -9) > 1
+  end.used = w.time
+  return fresh
+}
+
 // Both ends and every halfway answer: the ride itself when it is there, or the call for it.
 const stop = {
   layer: -1,
@@ -310,12 +317,13 @@ const stop = {
   wants: (end, w) => stop.prompt(end, w),
   use(end, w, h) {
     const { ride: it, which, s } = end
+    if (!stuck(it, w) && waits(it, s)) return board(it, w, h, which)
+    if (!pressed(end, w)) return null
     if (stuck(it, w)) {
       it.jolt = 0.3
       w.noise('knock', end.x, end.y)
       return 'locked'
     }
-    if (waits(it, s)) return board(it, w, h, which)
     end.rung = w.time
     w.call(it.art.ring ?? 'bell', end.x, end.y - 30, end, 200)
     if (!withheld(it, w, which)) send(it, s)

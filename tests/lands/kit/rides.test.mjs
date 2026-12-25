@@ -522,6 +522,26 @@ test('A halfway that waits for a signal is not there before, and a ride can be t
   assert.ok(gap(h, it.halts[0]) < 4, `${h.x - x}`)
 })
 
+test('Up held at a mouth of the old road rings once for the ride, and again after a pause', () => {
+  const { w, run, thing } = open('road', { x: 484, y: 669 })
+  const lift = thing('tub')
+  let rings = 0
+  const { call } = w
+  w.call = (name, ...more) => {
+    if (name === 'bell') rings++
+    return call(name, ...more)
+  }
+  run('', 10)
+  assert.equal(lift.s, 0, 'it is at the other end')
+  run('up', 160)
+  assert.equal(rings, 1)
+  assert.ok(lift.s > 0, 'it comes')
+  Object.assign(lift, { s: 0, bound: null })
+  run('', 130)
+  run('up', 1)
+  assert.equal(rings, 2)
+})
+
 test('A ride that is for the old road is drawn after its doors', () => {
   const plain = ride({ w: 40, h: 20, paint() {} })({ to: [4, 0] })
   const before = ride({ w: 40, h: 20, atop: true, paint() {} })({ to: [4, 0] })
