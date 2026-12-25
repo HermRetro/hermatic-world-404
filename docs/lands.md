@@ -226,6 +226,7 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | `follows(it, w)`             | true if it goes with her over a `w.shift`; `shifted(it, w, dx)` moves what it remembers                                    |
 | `paint(it, b, w, t)`         | in paint: behind her, in world pixels, sorted by `layer`                                                                   |
 | `over(it, b, w, t)`          | in paint: after the water; `near(it, b, w, t)` before her, in the dark with `shaded`                                       |
+| `atop(it, b, w, t)`          | in paint, on the old road: after everything the old trails have standing there, and behind her                             |
 | `shade(it, lights, view)`    | in paint: takes light away; `screen(it, w)` answers effects over the picture                                               |
 | `mark(it, w)`                | for the map: `'fire'`, `'stop'`, `'left'` or null                                                                          |
 | `hum(it, w)`                 | what the handheld records there, a name or `{ name, loud }`                                                                |

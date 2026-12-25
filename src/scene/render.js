@@ -300,6 +300,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     if (x >= ox - 100 && x <= ox + W + 100 && y >= oy - 100 && y <= oy + H + 100)
       campfire(ctx, camp, g, t, !reduced, ox, oy)
   }
+  if (g.wild) country.atop(ctx, g, { ox, oy, W, H }, t)
   handOver('things', ctx)
   if ((event === 'coin' || event === 'cart' || event === 'relic') && !reduced)
     spark = { x: h.x, y: h.y - 25, at: time }

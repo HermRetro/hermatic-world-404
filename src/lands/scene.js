@@ -223,6 +223,15 @@ export function landView() {
       ctx.restore()
       cells.tidy(view)
     },
+    /** What stands before the old doors, posts and cliffs of the road, and still behind her. */
+    atop(ctx, g, view, t) {
+      const w = g.wild
+      ctx.save()
+      ctx.translate(-view.ox, -view.oy)
+      const b = brush(ctx)
+      for (const it of near(w, view)) it.kind.atop?.(it, b, w, t)
+      ctx.restore()
+    },
     /** Everything before her: leaves, glass, words. */
     front(ctx, g, view, t) {
       const w = g.wild

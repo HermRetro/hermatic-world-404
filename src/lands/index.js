@@ -1,8 +1,9 @@
 import { createWorld } from './kit/world.js'
-import { camps, regionAt } from '../trails/atlas.js'
+import { camps, ledges, regionAt } from '../trails/atlas.js'
 import { lands as built, landsNear } from './places.js'
 import { notice } from './notices.js'
 import road from './road/index.js'
+import { begin } from './road/blocks/began.js'
 import { outdoors } from './road/ground.js'
 import { rejoin } from './kit/parts/squares/company.js'
 import { square } from './kit/parts/squares/square.js'
@@ -30,6 +31,10 @@ export function wake(g, saved) {
   w.sky.flag = () => w.keptOf('harbour').weather
   const found = new Set(names(saved?.found))
   nameFires({ found }, litFires(g))
+  begin(
+    found,
+    [...g.seen].map((id) => ledges[id].key),
+  )
   w.restore([...found], saved?.kept)
   w.recount(saved?.visits)
   w.raise(road)

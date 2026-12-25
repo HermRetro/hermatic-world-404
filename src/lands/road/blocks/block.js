@@ -1,0 +1,94 @@
+import { floorAt } from '../../../trails/atlas.js'
+import { done } from '../../kit/parts/finds/done.js'
+import { places } from './places.js'
+
+// What all eight have in common: something fills the road from a gap at its foot, through which only a loose
+// square slips, up to a height she cannot reach. From the far side she can open it, once and for good.
+const step = 8
+/** What a loose square needs. She needs 20 even on her knees. */
+export const gap = 16
+const R = Math.round
+
+/** The ground of the road there, as her feet find it. */
+export const ground = (x) => R(floorAt(x))
+
+// The solid part, a strip for every few pixels, because the road under it goes up and down.
+function strips({ left, right }, tall) {
+  const list = []
+  for (let x = left; x < right; x += step) {
+    const to = Math.min(x + step, right)
+    const bottom = Math.max(ground(x), ground(to))
+    list.push({ left: x, right: to, top: Math.min(ground(x), ground(to)) - tall, bottom: bottom - gap })
+  }
+  return list
+}
+
+const opening = (it) => it.since !== null && it.since < it.lasts
+
+/**
+ * How far it is open, 0 to 1. With reduced motion it does not run, it stands still in three places on the way.
+ */
+export function pose(it, w) {
+  if (it.since === null) return 0
+  const u = Math.min(1, it.since / it.lasts)
+  return w.reduced ? Math.floor(u * 4) / 4 : u
+}
+
+/**
+ * One of the eight, by its name in `places`.
+ *
+ * - `tall` how high it is solid
+ * - `lasts` seconds from her act until the way is free
+ * - `step(it, w, dt)` every step, `opens(it, w, u)` while it gives way
+ * - `paint(it, b, w, t, u)`, `near` as for any thing, with `u` how far it is open
+ * - `freed(it, w)` once, when the way is free
+ * - `after` boxes that are there once it is open
+ */
+export function block({ id, tall, lasts, layer = -1, step, opens, freed, paint, near, after, ...more }) {
+  const { left, right } = places[id]
+  const x = (left + right) / 2
+  const shut = strips(places[id], tall)
+  const kind = {
+    layer,
+    name: 'block',
+    mark: (it) => (it.since === null ? 'bar' : null),
+    start(it, w) {
+      it.since = w.kept(it) ? Infinity : null
+      more.start?.(it, w)
+    },
+    box: (it) => (it.since === null || opening(it) ? shut : (after?.(it) ?? null)),
+    step(it, w, dt) {
+      if (opening(it)) {
+        it.since += dt
+        opens?.(it, w, Math.min(1, it.since / lasts))
+        if (it.since >= lasts) {
+          it.since = Infinity
+          done(w, it)
+          freed?.(it, w)
+        }
+      }
+      step?.(it, w, dt)
+    },
+    push: more.push,
+    hear: more.hear,
+    light: more.light,
+    // Over the old cliffs and arches: whatever fell on the road lies before them.
+    atop: (it, b, w, t) => paint(it, b, w, t, pose(it, w)),
+    near: near && ((it, b, w, t) => near(it, b, w, t, pose(it, w))),
+  }
+  return { kind, id, x, y: ground(x), w: right - left, h: tall, lasts }
+}
+
+/** One of the eight as it stands on the road. */
+export const blockOf = (w, id) => w.lands.get('road').things.find((it) => it.name === id)
+
+/** She has done what opens it. False if that had been done before. */
+export function open(w, id) {
+  const it = blockOf(w, id)
+  if (it.since !== null) return false
+  it.since = 0
+  return true
+}
+
+/** Whether nobody has begun to open it. */
+export const isShut = (w, id) => blockOf(w, id).since === null
