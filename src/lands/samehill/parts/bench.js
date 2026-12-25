@@ -179,9 +179,11 @@ function placeFor(it, w, h) {
 
 const seatY = (it) => it.y - seat + 4
 
-/** She sits until she wants to go on. */
+/** She sits until she wants to go on. While `own.step` answers true, only a jump gets her off. */
 export function sitOn(it, w, h, own = {}) {
   const off = own.off ?? placeFor(it, w, h)
+  // Whoever has sat down with Down held does not get up by still holding it.
+  let pressed = true
   Object.assign(h, { vx: 0, vy: 0, low: false, ground: null })
   h.ride = {
     land: it.land.id,
@@ -195,9 +197,10 @@ export function sitOn(it, w, h, own = {}) {
       h.vx = h.vy = 0
       h.lastFloor = h.y
       h.sit = (h.sit ?? 0) + dt
-      own.step?.(h, input, dt)
-      if (h.ride?.bench === it && (input.left || input.right || input.down || input.jump))
-        getUp(it, h, input)
+      const down = input.down && !pressed
+      pressed = input.down
+      if (own.step?.(h, input, dt) && !input.jump) return
+      if (input.left || input.right || down || input.jump) getUp(it, h, input)
     },
   }
 }
@@ -221,12 +224,12 @@ function mount(it, w, h) {
   sitOn(it, w, h, {
     off: 0,
     step(_, input, dt) {
-      if (input.jump) {
-        it.mode = 'stands'
-        return
-      }
       const goal = homeOf(it.land)
       const gap = goal - it.x
+      if (input.jump || it.mode !== 'trots') {
+        it.mode = 'stands'
+        return false
+      }
       speed = Math.min(paces.trots, speed + 260 * dt)
       it.way = Math.sign(gap) || it.way
       h.dir = it.way
@@ -236,13 +239,14 @@ function mount(it, w, h) {
         it.beat = Math.floor(it.gait / 26)
         w.noise('wood', it.x, it.y, { volume: 0.7 })
       }
-      if (it.x !== goal) return
+      if (it.x !== goal) return true
       it.mode = 'stands'
       h.vx = 0
       h.dir = -1
       w.call('thud', it.x, it.y, it, 160)
       if (it.land.kept.hill === 8) settle(it, w)
       else answered(it.land, w, it)
+      return true
     },
   })
 }
@@ -279,6 +283,8 @@ function goAhead(it, far) {
 const kind = {
   always: true,
   ringed: true,
+  // Once it has set out after her it comes over the foldline too, however far behind it is.
+  follows: (it) => it.mode === 'follows' || it.mode === 'comes',
   layer: -1,
   reach: 6,
   start(it) {
