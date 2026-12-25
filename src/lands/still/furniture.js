@@ -1,6 +1,8 @@
 import { at } from '../kit/place.js'
 import { campfire } from '../kit/parts/fire/campfire.js'
+import { source } from '../sound/source.js'
 import { spring } from '../kit/parts/movers/spring.js'
+import { bucket } from './parts/bucket.js'
 import { clock } from './parts/clock.js'
 import { glimpse } from './parts/glimpse.js'
 import { held } from './parts/held.js'
@@ -54,17 +56,17 @@ const inn = [
   at(30, 55, stump.bedstead(), spring({ style: 'mattress', power: 3 })),
   at(33, 55, stump.nightstand()),
   at(28, 55, { ...stump.slippers(), dx: 4 }),
-  at(34, 49, { ...stump.cage({ cord: 14 }), dx: 4 }),
+  at(34, 49, { ...stump.cage({ cord: 14 }), dx: 4, free: true }),
   at(28, 65, { ...stump.umbrellas(), dx: 10 }),
   at(45, 65, { ...stump.counter(), dx: 8 }),
-  at(23, 63, { ...stump.innSign({ text: signs.inn }), dx: 8 }),
+  at(23, 63, { ...stump.innSign({ text: signs.inn }), dx: 8, free: true }),
 ]
 
 const underTheRoad = [
   at(31, 73, { ...cellar.rack(), dx: 8 }),
   at(25, 73, { ...cellar.footprints(), dx: 8 }),
   at(28, 73, cellar.truck()),
-  at(35, 73, cellar.sconce({ lift: 46, power: 0.6 })),
+  at(35, 73, { ...cellar.sconce({ lift: 46, power: 0.6 }), free: true }),
   at(43, 73, cellar.sconce({ lift: 58, out: (t) => t > broken.ground })),
   at(54, 74, cellar.sconce({ lift: 62 })),
   at(49, 74, cellar.tun()),
@@ -72,24 +74,25 @@ const underTheRoad = [
 ]
 
 const lip = [
-  at(145, 32, east.easel()),
+  at(121, 33, bucket()),
+  at(145, 33, east.easel()),
   at(149, 32, east.canvases({ times: [0, 12, 40] })),
   at(133, 32, { ...east.sunkenWheel(), dx: 8 }),
-  at(141, 26, { ...east.plumb({ long: 15 * 16 }), dx: 6 }),
+  at(141, 26, { ...east.plumb({ long: 15 * 16 }), dx: 6, free: true }),
 ]
 
 const stop = [
   at(126, 10, { ...east.bench(), dx: 6 }),
   at(134, 10, { ...east.luggage(), dx: -2 }),
   at(132, 10, { ...east.punch(), dx: 2 }),
-  at(130, 6, east.waiting({ long: 46 })),
+  at(130, 6, { ...east.waiting({ long: 46 }), free: true }),
   east.signals({ cols: [29, 46, 62, 78, 94, 115], row: 6 }),
   at(10, 10, east.luggage({ small: true })),
 ]
 
 const roof = [
-  at(48, 4, west.winding()),
-  at(68, 4, west.signalBox()),
+  at(48, 4, { ...west.winding(), free: true }),
+  at(68, 4, { ...west.signalBox(), free: true }),
   at(110, 4, west.boxes()),
   at(104, 4, west.tinyChairs()),
   at(106, 4, { ...west.scorched(), dx: 8 }),
