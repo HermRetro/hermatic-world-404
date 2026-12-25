@@ -78,7 +78,7 @@ const stones = [
   // The Fifth Cup
   at(136, 73, low()),
   at(148, 62, middle(0, { slung: true, free: true })),
-  at(130, 66, high(0, { slung: true, free: true })),
+  at(130, 66, high(0, { slung: true, free: true, dy: -10 })),
 ]
 
 // Small ones that nobody has ever struck.
@@ -140,8 +140,8 @@ const pieces = [
   // Six chairs before the mouth, and the last looks away
   ...[0, 1, 2, 3, 4].map((n) => at(11, 55, people.choirChair({ turned: true, dx: n * 21 }))),
   at(18, 55, people.choirChair()),
-  at(132, 35, people.turntable({ id: 'turntable', layer: -3 })),
-  at(11, 73, people.bed({ id: 'bed', layer: -3 })),
+  at(132, 35, people.turntable({ id: 'turntable', layer: -3, era: 'now' })),
+  at(11, 73, people.bed({ id: 'bed', layer: -3, era: 'now' })),
   teeth(75, 84, 55),
   at(101, 64, rootTips({ id: 'root-tips', dy: -6 })),
   // Six helmets, each on its own nail in a roof that is not even.

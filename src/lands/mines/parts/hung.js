@@ -77,7 +77,8 @@ const helmets = {
   layer: 1,
   paint(it, b, w) {
     const u = R(pushed(it, w, 4))
-    const [x, y] = [R(it.x), R(it.y) - it.h]
+    // Its foot is where its nail is, in the roof.
+    const [x, y] = [R(it.x), R(it.y) - 2]
     for (let n = 0; n < it.h - 10; n++) b.d('#a9a2c0', x + R((u * n) / it.h), y + n, 1, 1)
     helmet(b, x + u, y + it.h - 10, paints[it.tone % 3])
   },

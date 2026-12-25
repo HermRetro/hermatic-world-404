@@ -224,6 +224,44 @@ test('Whoever lets go of the old page inside the rubble stays on it until she is
   assert.ok(!h.old && colOf(h.x) > 98, where(h))
 })
 
+test('Ore shines when a sound arrives and not before, and in the felt nothing does', () => {
+  const { w, h, run, thing, land } = open('mines', at(52, 75))
+  run('', 200)
+  const vein = thing('vein-73-69')
+  const far = vein.x - h.x
+  w.call('bell', h.x, vein.y - vein.h / 2, null, 480)
+  run('', Math.floor((far / 160) * 120) - 6)
+  assert.ok(w.time - vein.reached > 1, 'too early')
+  run('', 12)
+  assert.ok(w.time - vein.reached < 0.2, 'late')
+  const before = thing('vein-73-20').reached
+  w.call('bell', land.left + 25 * 16, land.top + 64 * 16, null, 480)
+  run('', 240)
+  assert.equal(thing('vein-73-20').reached, before)
+})
+
+test('A stone answers a ring of its own voice only', () => {
+  const { w, run } = open('mines', at(24, 56))
+  run('', 10)
+  const [low] = w.awake.filter(
+    (it) => it.voice === 'low' && it.size === 0 && Math.abs(it.homeY - 2180) < 4,
+  )
+  low.kind.hear(low, w, { voice: 'middle' })
+  assert.equal(low.reached, -99)
+  low.kind.hear(low, w, { voice: 'low' })
+  assert.equal(low.reached, w.time)
+})
+
+test('A lamp under water goes out as she comes near and lights again behind her', () => {
+  const { w, h, run } = open('mines', at(137, 52))
+  const lamp = () => w.awake.find((it) => it.bright !== undefined && colOf(it.x) === 137)
+  run('down', 60)
+  assert.ok(lamp().bright < 0.2)
+  Object.assign(h, { x: at(124, 46).x, y: at(124, 46).y })
+  run('', 240)
+  assert.equal(lamp().bright, 1)
+})
+
 // The bell sounds in one place, and the answers of three stones reach the door after it, at ten squares a second.
 const stones = { low: [136, 72.5], middle: [148, 61], high: [130, 64] }
 const ear = [155, 72]
