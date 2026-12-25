@@ -9,7 +9,7 @@ const r = 54
 const blades = 5
 // Turns in a second: slow enough to be watched.
 const pace = 0.09
-const frames = 24
+const frames = 16
 const [dark, low, face, light, rim] = ['#101833', '#182646', '#24405a', '#33566a', '#4f7f8c']
 
 /** The wheel at one of its positions; after a fifth of a turn it looks the same again. */
@@ -25,14 +25,22 @@ function draw(n) {
     const [x, y] = [c + (r + 2) * Math.cos((a * TAU) / 12), c + (r + 2) * Math.sin((a * TAU) / 12)]
     d(rim, x - 1, y - 1, 2, 2)
   }
+  const toneAt = (x, y) => {
+    const far = Math.hypot(x, y)
+    if (far > r - 5 || far < 9) return null
+    // Blades that lie back like those of a ship.
+    const turn = Math.atan2(y, x) / TAU - n / frames / blades - far * 0.0042
+    const u = (((turn * blades) % 1) + 1) % 1
+    return u < 0.05 ? rim : u < 0.2 ? light : u < 0.36 ? face : u < 0.46 ? low : null
+  }
+  // In runs of one tone: a wheel is drawn while she looks on, and by single pixels one would feel it.
   for (let y = -r; y <= r; y++)
-    for (let x = -r; x <= r; x++) {
-      const far = Math.hypot(x, y)
-      if (far > r - 5 || far < 9) continue
-      // Blades that lie back like those of a ship.
-      const turn = Math.atan2(y, x) / TAU - n / frames / blades - far * 0.0042
-      const u = (((turn * blades) % 1) + 1) % 1
-      if (u < 0.46) d(u < 0.05 ? rim : u < 0.2 ? light : u < 0.36 ? face : low, c + x, c + y)
+    for (let x = -r, from = -r, tone = null; x <= r + 1; x++) {
+      const next = x > r ? null : toneAt(x, y)
+      if (next === tone) continue
+      if (tone) d(tone, c + from, c + y, x - from)
+      from = x
+      tone = next
     }
   disk(ink, c, c, 11)
   disk(light, c, c, 9)
