@@ -112,6 +112,11 @@ test('A signal is set somewhere and waited for somewhere, however deep it is pac
   assert.deepEqual(kinds(one(map([5, 17, 'a..b']), { a: lever, b: bridge })), [])
   assert.deepEqual(places(one(map([5, 17, 'b']), { b: bridge }), 'signal'), [[5, 17, true]])
   assert.deepEqual(places(one(map([5, 17, 'a']), { a: lever }), 'signal'), [[5, 17, false]])
+  // The wall behind a piece is no signal, the way back of a lever is.
+  const back = (more) =>
+    places(one(map([5, 17, 'c']), { c: { kind: lamp, back: 'hall', ...more } }), 'signal')
+  assert.deepEqual(back({ rows: ['==='] }), [])
+  assert.deepEqual(back({}), [[5, 17, true]])
   // Set or waited for in code instead of in a spec.
   const source = `w.on(land, 'gate', () => {})`
   assert.deepEqual(kinds(one(map([5, 17, 'a']), { a: lever }), { source }), [])

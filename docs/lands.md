@@ -184,7 +184,7 @@ node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 --area=-3280,644,-
 node tools/lands/album.mjs folder burrows --hours 12,23
 ```
 
-`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--size 390x844` (a phone) and `--calm` (reduced motion).
+`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--kept` (what the land remembers, as JSON), `--size 390x844` (a phone) and `--calm` (reduced motion).
 
 `whole.mjs` holds finished lands against what they promised each other: loose squares and their holes, leaves, tools, letters, fires, stops, signals and the openings between them, each in its place. The promises stand in `tools/lands/agreed.mjs` and in the lists of the game named there. A finished land is written down in `tests/lands/whole.test.mjs` and keeps its word from then on.
 
