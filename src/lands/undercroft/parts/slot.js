@@ -44,4 +44,12 @@ const kind = {
  * Here something is missing: a brass plate with a hollow in the shape of a small console. It hangs wherever the
  * old page has something to say, and wakes when she comes by with the right thing in her pocket.
  */
-export const slot = (options = {}) => ({ kind, w: 18, h: 23, free: true, era: 'now', dy: -12, ...options })
+export const slot = (options = {}) => ({
+  kind,
+  w: 18,
+  h: 23,
+  free: true,
+  era: 'now',
+  dy: -12,
+  ...options,
+})
