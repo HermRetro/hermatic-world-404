@@ -14,6 +14,13 @@ export function seen({ ctx }) {
   return { left: -e, top: -f, right: ctx.canvas.width - e, bottom: ctx.canvas.height - f }
 }
 
+/** Whether a light over still water has a double in it: only as deep as the reflection goes, and never in rock. */
+export function doubled({ surface }, w, { left, right, deep }, x, y) {
+  const v = 2 * surface - y
+  if (x <= left || x >= right || y >= surface || v >= surface + deep) return false
+  return !w.plane.filled(x, Math.floor(v), Math.floor(v) + 1)
+}
+
 const cut = (a, b) => ({
   left: Math.max(a.left, b.left),
   top: Math.max(a.top, b.top),
