@@ -4,6 +4,8 @@ import { furniture } from './furniture.js'
 import { look } from './look/index.js'
 import { panes } from './look/panes.js'
 import { drums, passages } from './passages.js'
+import { stillness } from './quiet.js'
+import { shed } from './parts/turntable.js'
 import { rooms } from './rooms/index.js'
 
 // A mountain that is a clock, seen from the inside. One swing of its pendulum takes four seconds, and everything
@@ -19,7 +21,7 @@ export default {
     backdrop: (ctx, scene) => ownAir(ctx, scene, () => behind.paint(ctx, scene)),
     front: behind.front,
   },
-  things: [panes, furniture, passages],
+  things: [panes, furniture, passages, shed, stillness],
   // At which quarter the Parlour stands.
   fresh: { parlour: 1 },
   ground: (land, w) => drums.forEach((one) => one.ground(land, w)),

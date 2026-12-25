@@ -45,8 +45,8 @@ const hung = rods({ tones: near })
 
 // The same country, seen from the floor of the Case and from the floor of the Face.
 const [below, above] = [900, 292]
-const country = (floor, rooms, name) => [
-  { name: 'glow' + name, depth: 0.94, y: floor - 60, rooms, art: haze },
+const country = (floor, rooms, name, bright = 60) => [
+  { name: 'glow' + name, depth: 0.94, y: floor - bright, rooms, art: haze },
   { name: 'wheels' + name, depth: 0.84, y: floor - 40, rooms, art: wheels },
   { name: 'town' + name, depth: 0.68, y: floor + 10, rooms, art: town },
   { name: 'rods' + name, depth: 0.42, y: floor, rooms, art: hung },
@@ -78,11 +78,52 @@ const winter = (floor, rooms, name) => [
   { name: 'woods' + name, depth: 0.76, y: floor - 6, rooms, art: woods },
 ]
 
+// Under the Long Quiet lies the same country once more, and there it stands. Nobody has light any more but one.
+const cold = { body: '#3d4b6b', shade: '#313d5b', rim: '#8fa3c4', lamp: '#26304b' }
+const colder = { body: '#26304b', shade: '#1e2740', rim: '#5a6c90', lamp: '#1a2136' }
+const morning = glow({
+  tones: ['#1c2140', '#262e52', '#353f66', '#48567d', '#5f7194', '#7b8fab', '#9db0c0', '#c3d0d3'],
+  every: 34,
+})
+const stopped = range({
+  tones: cold,
+  size: 5,
+  start: [90, -60],
+  chain: [
+    [28, 0],
+    [16, -30],
+    [36, 8],
+    [12, -58],
+    [24, 36],
+  ],
+  long: 1500,
+  seed: 7,
+})
+const dark = range({
+  tones: colder,
+  size: 5,
+  start: [420, 30],
+  chain: [
+    [16, 0],
+    [24, 12],
+    [12, -50],
+  ],
+  long: 1900,
+  lamps: 0,
+  seed: 9,
+})
+const silent = (rooms) => [
+  { name: 'morning', depth: 0.94, y: 1040, rooms, art: morning },
+  { name: 'stopped', depth: 0.86, y: 1150, rooms, pace: Infinity, art: stopped },
+  { name: 'dark', depth: 0.7, y: 1200, rooms, pace: Infinity, art: dark },
+]
+
 export const layers = [
-  ...country(below, [[2, 2]], ''),
+  ...country(below, [[2, 2]], '', 220),
   ...country(above, [[2, 0], [0, 1]], ' above'), // prettier-ignore
   ...winter(580, [[0, 2]], ''),
   ...winter(-28, [[4, 0]], ' above'),
+  ...silent([[3, 4], [4, 4], [5, 4]]), // prettier-ignore
 ]
 
 // Rock is rounded off at its edges, and there what lies behind has to go on.

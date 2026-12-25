@@ -40,21 +40,21 @@ export const drums = [parlourDrum, cuckooDrum]
 
 // Under Mott's floor and up to the end of the line.
 const tubeUp = [
-  [4, 0, 1.5],
-  [4, 5, 2],
-  [-25, 5, 2],
-  [-25, -36, 1.5],
-  [-30, -36],
+  [2.6, 0, 1.3],
+  [2.6, 5, 2],
+  [-24, 5, 2],
+  [-24, -36, 1.5],
+  [-29, -36],
 ]
 // Under the Case and up behind its right wall.
 const tubeOver = [
-  [4, 0, 1.5],
-  [4, 7.6, 2],
-  [89, 7.6, 2],
-  [89, -31, 2],
-  [106, -31, 2],
-  [106, -36, 1.5],
-  [101, -36],
+  [-2.6, 0, 1.3],
+  [-2.6, 7.6, 2],
+  [87, 7.6, 2],
+  [87, -31, 2],
+  [104, -31, 2],
+  [104, -36, 1.5],
+  [99, -36],
 ]
 
 export const passages = [
@@ -94,6 +94,6 @@ export const passages = [
   at(185, 17, weatherDoor({ id: 'snow-door', sky: 'snow', inside: 'left', also: 'snow-door' })),
 
   // The post goes by tube, and so does she once she knows how to ask: to the Turntable, and to the shop.
-  at(64, 71, tube({ id: 'tube-line', buried: true, when: 'errand', to: tubeUp })),
-  at(67, 71, tube({ id: 'tube-shop', buried: true, when: 'errand', to: tubeOver })),
+  at(63, 71, tube({ id: 'tube-line', buried: true, when: 'errand', to: tubeUp })),
+  at(69, 71, tube({ id: 'tube-shop', buried: true, when: 'errand', to: tubeOver })),
 ]

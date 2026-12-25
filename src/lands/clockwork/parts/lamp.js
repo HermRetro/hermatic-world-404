@@ -2,7 +2,8 @@ import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
 
 // A lamp under a green tin shade on a long cord, as they hang over every bench here. On each full second it is a
-// little brighter. Its square is the one under the roof.
+// little brighter. Its square is the one under the roof. One that is `still` has no beat, and `lean` is how many
+// pixels aside it has stopped.
 const ink = '#17101c'
 const shade = still(30, 16, ({ d }) => {
   d(ink, 12, 0, 6, 3)
@@ -20,23 +21,26 @@ const shade = still(30, 16, ({ d }) => {
 
 const kind = {
   layer: 1,
-  light: (it) => ({ x: it.x, y: it.y + it.cord + 6, radius: it.radius }),
+  light: (it) => ({ x: it.x + it.lean, y: it.y + it.cord + 6, radius: it.radius }),
   paint(it, b, w) {
-    const { x, y, cord } = it
+    const { y, cord, lean } = it
+    const x = it.x + lean
     const foot = y + cord
-    b.d(ink, x - 1, y - 20, 2, cord + 6)
+    if (lean) b.line(ink, it.x, y - 20, x, foot - 14, 2)
+    else b.d(ink, x - 1, y - 20, 2, cord + 6)
     shade(b.ctx, x, foot)
-    const on = w.time % 1 < 0.2 && !w.reduced ? 1 : 0.9
+    const on = !it.still && w.time % 1 < 0.2 && !w.reduced ? 1 : 0.9
     emit(b.ctx, x, foot + 6, it.radius, 0xffb35c, on)
   },
 }
 
-export const lamp = ({ cord = 40, radius = 118, ...more } = {}) => ({
+export const lamp = ({ cord = 40, radius = 118, lean = 0, ...more } = {}) => ({
   kind,
   w: 30,
   h: 16,
   free: true,
   cord,
   radius,
+  lean,
   ...more,
 })

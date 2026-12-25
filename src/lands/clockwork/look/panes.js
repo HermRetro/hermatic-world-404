@@ -1,5 +1,6 @@
 import { decor } from '../../kit/paint/decor.js'
 import { at } from '../../kit/place.js'
+import { backs } from './walls.js'
 
 // The windows. Each lies over a piece of open squares and has a frame of its own.
 const ink = '#17101c'
@@ -11,6 +12,12 @@ export const windows = [
   [21, 43, 32, 50],
   [187, 9, 198, 15],
 ]
+
+// The colour of the wall of the cold room, for a place in the picture of the round window.
+const wallAt = (x, y) => {
+  const tone = backs.frost.tone(6664 + x, 380 + y, 60)
+  return '#' + [0, 8, 16].map((by) => ((tone >>> by) & 255).toString(16).padStart(2, '0')).join('')
+}
 
 // A round window as large as a house: what the squares have too much at the corners is wall again.
 const round = decor({
@@ -27,7 +34,7 @@ const round = decor({
         if (edge < 0) continue
         if (edge > 8) {
           // Only over the squares themselves: beside them the wall is there already.
-          if (Math.abs(u) <= 80 && Math.abs(v) <= 48) d('#203153', x, y)
+          if (Math.abs(u) <= 80 && Math.abs(v) <= 48) d(wallAt(x, y), x, y)
           continue
         }
         const lit = u + 2 * v < 0

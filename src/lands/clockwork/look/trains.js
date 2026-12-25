@@ -1,6 +1,7 @@
 import { solid, hidden, veil, size, leftOf, topOf } from '../../kit/tiles.js'
 import { speck } from '../../kit/paint/raster.js'
 import { beaten, gear, meshed } from './gear.js'
+import { quiet } from './quiet.js'
 
 // What lies in the ground of this land: wheels, one driving the next. They have been found by nobody, they are
 // dark, and all of them keep the beat of the great clock. The same wheels show on some walls, a little lighter.
@@ -89,7 +90,8 @@ function trainsOf(land, walls) {
   for (const one of rock) {
     const col = Math.floor((one.x - land.left) / size)
     const row = Math.floor((one.y - topOf(land.row0)) / size)
-    one.show = shown(tonesOf[stuff[row * cols + col]] ?? inRock, one)
+    const tones = quiet(one.x, one.y) > 0.6 ? inFrost : tonesOf[stuff[row * cols + col]]
+    one.show = shown(tones ?? inRock, one)
   }
   const inside = (i) => {
     const [col, row] = [i % cols, Math.floor(i / cols)]

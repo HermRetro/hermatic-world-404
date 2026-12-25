@@ -2,6 +2,8 @@ import { earth, plate, timber } from '../../kit/paint/matter.js'
 import { fittings, growth } from '../../kit/paint/fittings.js'
 import { cabinet } from './cabinet.js'
 import { chain, dropped, ice, jambs, loose } from './joinery.js'
+import { overhead } from './overhead.js'
+import { dusted, quiet } from './quiet.js'
 import { trains } from './trains.js'
 import { back, backs } from './walls.js'
 import { windows } from './panes.js'
@@ -15,25 +17,29 @@ const deep = '#191420'
  * @returns {number}
  */
 const slowed = (x, y, _w) => {
-  if (y < 964 || x < 8224) return 1
-  return [1, 2, 3, 5, 8][Math.floor((x - 8224) / 280)] ?? Infinity
+  const far = quiet(x, y)
+  return far < 1 ? [1, 2, 3, 5, 8][Math.floor(far * 5)] : Infinity
 }
 
 export const look = {
   materials: {
     // The mountain.
-    1: earth({
-      floor: ['#ffe3a0', '#d9a45c', '#8a6040', '#5a4034', '#3b2c2c'],
-      floorDepths: [2, 4, 9, 17, 28],
-      roof: ['#7a5a40', '#4d3a32', '#2f2529'],
-      roofDepths: [2, 7, 15],
-      side: ['#a8744a', '#5a4034', '#33282b'],
-      sideDepths: [2, 7, 15],
-      deep,
-      joint: '#3b2c2c',
-      fleck: '#fff6cf',
-    }),
-    2: cabinet({ deep }),
+    1: overhead(
+      dusted(
+        earth({
+          floor: ['#ffe3a0', '#d9a45c', '#8a6040', '#5a4034', '#3b2c2c'],
+          floorDepths: [2, 4, 9, 17, 28],
+          roof: ['#7a5a40', '#4d3a32', '#2f2529'],
+          roofDepths: [2, 7, 15],
+          side: ['#a8744a', '#5a4034', '#33282b'],
+          sideDepths: [2, 7, 15],
+          deep,
+          joint: '#3b2c2c',
+          fleck: '#fff6cf',
+        }),
+      ),
+    ),
+    2: overhead(cabinet({ deep })),
     // Floors that are walked on, laid lengthwise.
     3: timber({
       face: '#6b4238',
@@ -107,11 +113,11 @@ export const look = {
       [40, 21, 79, 30],
       [51, 31, 52, 35],
       [1, 60, 39, 73],
-      [42, 63, 79, 71],
-      [1, 82, 39, 91],
-      [40, 78, 79, 93],
-      [101, 81, 217, 92],
-      [161, 59, 197, 74],
+      [59, 63, 79, 71],
+      [24, 82, 39, 91],
+      [40, 78, 58, 93],
+      [101, 81, 135, 92],
+      [161, 66, 172, 74],
     ],
     pace: slowed,
   }),
