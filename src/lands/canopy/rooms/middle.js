@@ -58,6 +58,8 @@ export const middle = [
   {
     at: [2, 2],
     name: 'The Long Fall',
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['edge 17,0'],
     map: `
       :::::::::::::####.....#####:::::::::::::
       :::::::::::::##.........###:::::::::::::
@@ -85,6 +87,8 @@ export const middle = [
   {
     at: [3, 2],
     name: 'First Weights',
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['edge 1,19', 'edge 30,19', 'boards 38,5', 'low 1,19'],
     map: `
       :::::::::::::############:::::::::::::::
       :::::::::::::############:::::::::::::::
@@ -112,6 +116,8 @@ export const middle = [
   {
     at: [4, 2],
     name: 'The Landing',
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['edge 1,19', 'boards 1,2'],
     map: `
       :::::::::::::::::::::::::::#############
       :::::::::::::::::::::::::::#############

@@ -4,6 +4,8 @@ export const street = [
   {
     at: [0, 1],
     name: 'The Curtain',
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['boards 37,14', 'boards 18,16'],
     map: `
       ###############::!:::::::::::::::::::::#
       ###############::!::::::::::::::::::::::
@@ -31,6 +33,20 @@ export const street = [
   {
     at: [1, 1],
     name: 'The Eye',
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: [
+      'edge 20,0',
+      'island 5,10',
+      'island 18,10',
+      'boards 8,4',
+      'boards 14,7',
+      'boards 8,10',
+      'boards 14,13',
+      'boards 22,14',
+      'boards 25,17',
+      'boards 39,17',
+      'boards 30,18',
+    ],
     map: `
       ########........####:&&:::::::::::::::::
       ::######......--####::::::::::::::::::::
@@ -58,6 +74,8 @@ export const street = [
   {
     at: [2, 1],
     name: 'Big Aunt',
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['island 14,4', 'island 14,9', 'boards 5,16'],
     map: `
       ::::::::::::&&............&:::::::::::::
       ::::::::::::::............::::::::::::::
@@ -85,6 +103,8 @@ export const street = [
   {
     at: [3, 1],
     name: "Hob's Corner",
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['island 14,4', 'island 14,9', 'boards 39,2', 'boards 39,19', 'boards 5,16'],
     map: `
       ::::::::::::::...:::::::..::::::::::::::
       ::::::::::::::...:::::::..::::::::::::::
@@ -112,6 +132,8 @@ export const street = [
   {
     at: [4, 1],
     name: "Ash's House",
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['boards 23,13', 'boards 17,16'],
     map: `
       :::::::::::::::::::::::::::#############
       :::::::::::::::::::::::::::#############

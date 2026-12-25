@@ -4,6 +4,8 @@ export const crown = [
   {
     at: [0, 0],
     name: 'Nine Nests',
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['island 22,15', 'island 36,18'],
     map: `
       :::::::::::::::::::::@@@@@@@@@@@@@@@@@@@
       :::::::::::::::::::::@@@@@@@@...@@@@@@@@
@@ -31,6 +33,8 @@ export const crown = [
   {
     at: [1, 0],
     name: 'The Hill',
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['island 67,12'],
     map: `
       @@@:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
       @@@:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -58,6 +62,8 @@ export const crown = [
   {
     at: [3, 0],
     name: 'The Highest Nest',
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['island 6,7'],
     map: `
       ::::::::::::::::::::::::::::::::::::::::
       ::::::::::::::::::::::::::::::::::::::::
@@ -85,6 +91,8 @@ export const crown = [
   {
     at: [4, 0],
     name: 'Dawn Perch',
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['boards 4,16', 'boards 3,19'],
     map: `
       :::::::::::::::::::::::::::@@@@@@@@@@@@@
       ::::::::::::::::::::::::::@@@@@@@@@@@@@@

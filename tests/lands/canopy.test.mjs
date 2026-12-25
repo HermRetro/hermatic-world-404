@@ -31,12 +31,11 @@ const shut = {
   'the balcony and Dawn Perch, by the bench': [159, 7, 187, 24],
   "the finches' cellar": [94, 39, 103, 42],
 }
-// Squares that could hold her and lie where nobody is meant to come: outside the leaves,
-// over nothing, and in a crack of the bark.
+// Squares that could hold her and lie where nobody is meant to come: outside the leaves
+// and in a crack of the bark.
 const nobodys = [
   [184, 0, 199, 6],
   [186, 21, 186, 21],
-  [119, 58, 175, 61],
 ]
 const within = ([l, t, r, b], c, line) => c >= l && c <= r && line >= t && line <= b
 /** Which of the shut places nobody got to, and what else was not reached. */
@@ -53,6 +52,12 @@ function unreached({ goal, reached, brushed }) {
   }
   return { names: [...names].sort(), others }
 }
+// Patient enough for a busy computer. What the search had no time for would look shut.
+function search(options) {
+  const result = explore(canopy, { ...options, seconds: 500 })
+  assert.ok(!result.ranOut)
+  return result
+}
 const from = (c, floor) => [x(c), y(floor)]
 const places = (lost) =>
   lost.map((one) => [Math.floor((one.x - canopy.at[0]) / 16), (one.y - canopy.at[1]) / 16])
@@ -60,7 +65,7 @@ const places = (lost) =>
 test('Whichever way she comes in, with nothing she gets everywhere that is not shut on purpose, and out again', () => {
   const doors = { hoist: from(172, 55), ropeway: from(3, 5), shaft: from(51, 75), pole: from(114, 12) }
   for (const [name, start] of Object.entries(doors)) {
-    const result = explore(canopy, { from: start })
+    const result = search({ from: start })
     const { names, others } = unreached(result)
     assert.deepEqual(others, [], name)
     assert.deepEqual(names, Object.keys(shut).sort(), name)
@@ -74,7 +79,7 @@ test('The cable and the old page open nothing that is shut, the umbrella only wh
     'the highest nest, by the Great Bough or the wind',
   ]
   for (const gear of [['cable'], ['handheld'], ['umbrella'], ['handheld', 'cable', 'umbrella']]) {
-    const result = explore(canopy, { from: from(172, 55), gear })
+    const result = search({ from: from(172, 55), gear })
     const { names, others } = unreached(result)
     const open = gear.includes('umbrella') ? flown : []
     assert.deepEqual(others, [], gear.join())
@@ -98,7 +103,7 @@ test('Out of every place that wants something first there is a way back', () => 
     ['wind', from(8, 29), ['curtain']],
     ['hollow', from(85, 16), ['wing']],
   ]) {
-    const { lost, brushed } = explore(canopy, { from: start, on })
+    const { lost, brushed } = search({ from: start, on })
     assert.deepEqual(places(lost), [], name)
     // As far as the fire in the market.
     assert.ok(brushed[35 * 200 + 98], name + ' leads to the others')

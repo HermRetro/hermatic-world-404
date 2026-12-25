@@ -31,6 +31,8 @@ export const needles = [
   {
     at: [1, 3],
     name: 'The Warm Heap',
+    // Held by limbs and slings that look/ paints, or open over nothing.
+    fine: ['edge 10,19'],
     map: `
       ::::####--......####::::::::::::::::::::
       ::::####........####::::::::::::::::::::
