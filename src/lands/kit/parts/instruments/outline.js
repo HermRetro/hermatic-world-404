@@ -333,10 +333,12 @@ function drops(one, b, w, age) {
 }
 
 function blot(b, { x, y, at }, w) {
-  const wide = w.reduced ? 11 : Math.min(11, 5 + (w.time - at) * 30)
-  b.disk(black, x, y, wide, 2)
-  b.disk('#234a83', x, y, wide - 2, 1)
-  b.d(cream, x - wide / 2, y - 1, 3, 1)
+  const wide = w.reduced ? 13 : Math.round(Math.min(13, 4 + (w.time - at) * 24))
+  b.disk(black, x, y, wide, 3)
+  b.disk('#2f649c', x, y, wide - 1, 2)
+  b.disk('#234a83', x + 1, y, wide - 4, 1)
+  b.d('#8fc4ee', x - wide + 4, y - 2, wide - 3, 1)
+  b.d(cream, x - wide + 5, y - 1, 3, 1)
   b.d(black, x + wide + 3, y, 2, 1)
 }
 
