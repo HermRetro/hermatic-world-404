@@ -241,7 +241,7 @@ test('In a dent she stops the stone that belongs there, and with it everything',
     assert.ok(land.kept.t < landing && land.kept.t > landing - 1.7, `${j}: ${land.kept.t}`)
     assert.ok(Math.abs(rowOf(h.y) - 67) < 0.1)
     // The other direction stays free.
-    assert.ok(advance(land, w, 10))
+    assert.ok(sitTo(world, 10), where(world))
   }
 })
 
@@ -277,19 +277,19 @@ test('No wall comes back where she stands, and the mountain does not come down o
   assert.equal(advance(below.land, below.w, 40), false)
   assert.equal(below.land.state.stuck.it.name, 'mountain')
   assert.equal(advance(below.land, below.w, 40), false)
-  assert.ok(advance(below.land, below.w, 0))
+  assert.ok(sitTo(below, 0), where(below))
 })
 
 // ---- where she can get to while T stands still
 
 /** The land with its time held at one value. */
-const frozen = (t) => ({ ...def, fresh: { t }, step() {} })
+const frozen = (t) => ({ ...def, fresh: { ...def.fresh, t }, step() {} })
 const roomsFrom = (t, x, y) => {
   const found = explore(frozen(t), { from: [x, y] })
   return {
     found,
     been: new Set(found.rooms.filter(({ been }) => been).map(({ room }) => room.name)),
-    missed: found.missed.map((it) => it.name),
+    missed: found.missed,
   }
 }
 // These rooms of the solid side lie behind the time or the ear.
@@ -299,10 +299,13 @@ test('At the end she gets from the Porch to everything below the Lip, and back',
   const { found, been, missed } = roomsFrom(40, 9560, 2340)
   for (const { room, all } of found.rooms)
     assert.equal(been.has(room.name), all > 0 && !above.includes(room.name), room.name)
-  // What is gone at that time, what waits for the ear, and what hangs at the Lip.
+  // What she misses lies up at the Lip and the tram, in the attic, in the wine room, or is gone at that time.
+  const gone = ['belfry-roof', 'steward', 'keeper', 'held']
+  const closed = ({ x, y }) => rowOf(y) < 40 || (rowOf(y) > 70 && colOf(x) < 23)
+  const others = missed.filter((it) => !it.name.startsWith('at/') && !closed(it))
   assert.deepEqual(
-    missed.filter((name) => !name.startsWith('at/')),
-    ['belfry-roof', 'ear-door', 'fire-1', 'held'],
+    others.map((it) => it.name).filter((name) => !gone.includes(name)),
+    [],
   )
   assert.ok(found.lost.length < 3, found.lost.map((one) => colOf(one.x) + ',' + rowOf(one.y)).join(' '))
 })

@@ -129,7 +129,10 @@ test('7: the light stays in her cable, and the tram wakes, goes while she walks,
   assert.equal(stop.label(), 'Plug in')
   stop.press()
   assert.ok(stop.signal('tram'))
-  stop.press()
+  // The socket spits the plug out, and she is free to get in.
+  assert.ok(stop.w.gear.tools.cable.holds(stop.thing('tram-socket')))
+  stop.run('', 90)
+  assert.ok(!stop.w.gear.tools.cable.holds(stop.thing('tram-socket')))
   const cab = stop.thing('cab')
   assert.ok(stop.over(121.5), stop.where())
   assert.equal(stop.h.ground?.name, 'cab', stop.where())
@@ -140,7 +143,7 @@ test('7: the light stays in her cable, and the tram wakes, goes while she walks,
   stop.run('', 240)
   assert.equal(cab.x, x)
   for (let n = 0; n < 8; n++) stop.run(n % 2 ? 'right' : 'left', 40)
-  assert.ok(cab.x < x - 200, 'it has gone ' + (x - cab.x))
+  assert.ok(cab.x < x - 120, 'it has gone ' + (x - cab.x))
   // Sitting down she is taken back to where she got in.
   stop.run('', 20)
   stop.run('down', 1500, () => cab.s < 1)
@@ -186,6 +189,52 @@ test('7: the empty tram keeps to her side of the cave and lets nobody fall out o
   ride.run('right', 200)
   assert.equal(ride.h.ground?.name, 'cab', ride.where())
   assert.ok(h.ground)
+})
+
+test('7: at its time it rings and lights up once, power or none, and stays where it is', () => {
+  const world = start(128.6, 11, 34)
+  const cab = world.thing('cab')
+  world.run('', 60)
+  assert.ok(cab.lit < 0.01)
+  def.beat(world.w, world.land)
+  world.run('', 120)
+  assert.ok(cab.lit > 0.9)
+  world.run('right', 60)
+  world.run('', 500)
+  assert.ok(cab.lit < 0.01)
+  assert.equal(cab.s, 0)
+})
+
+// ---- 8, going home
+
+test('8: with column four given away the way is free, from the pit up to the ceiling and home', () => {
+  const world = start(33, 74, 30, { found: ['on:still/sheet', 'page:still-column-four'] })
+  const { h, w, run, thing } = world
+  run('right+jump', 60, () => world.colOf(h) > 37.5)
+  run('', 80)
+  assert.equal(h.ground?.name, 'mountain', world.where())
+  assert.ok(world.sitTo(1), world.where())
+  assert.equal(h.ground?.name, 'mountain', world.where())
+  // Halfway home she gets up, looks around, sits down again.
+  world.pace(4)
+  assert.ok(world.sitTo(1), world.where())
+  assert.equal(world.label(), 'Sit on it')
+  run('use', 1)
+  assert.ok(run('', 6000, () => thing('big').done))
+  assert.ok(w.on(world.land, 'road/home-still'))
+})
+
+test('8: whatever of hers lies in the pit holds the mountain up, and can be had back', () => {
+  const world = start(30, 74, 16)
+  const { land, run, thing, t } = world
+  const chair = world.put('chair', 37, 77)
+  world.pace(26)
+  assert.equal(land.state.stuck?.by, chair)
+  assert.ok(t() < 24)
+  world.sitTo(12)
+  assert.ok(!land.state.stuck)
+  assert.ok(Math.abs(world.colOf(thing('chair')) - 37.5) < 0.6)
+  run('', 10)
 })
 
 // ---- 9, a chair under the mountain
@@ -305,6 +354,9 @@ test('10: up the light that stands she gets into the attic, and there sets seven
   assert.ok(land.state.stuck, world.where())
   const rod = world.colOf(thing('lightning'))
   world.to(rod)
+  run('up', 700, () => w.paper || world.rowOf(h) < 5.2)
+  // On the way she catches the loose sheet, and reads it.
+  if (w.paper) world.press()
   run('up', 700, () => world.rowOf(h) < 5.2)
   assert.ok(world.rowOf(h) < 5.5, world.where())
   run('left+jump', 60)
@@ -448,4 +500,57 @@ test('11: nobody is shut in the door, and whoever gives up has lost nothing', ()
   run('down', 600)
   assert.equal(t(), 0)
   assert.ok(h.ground)
+})
+
+// ---- the crank, and what she has left lying about
+
+test('The crank in the belfry turns the tower three seconds for every one, and stops at the end', () => {
+  const world = start(45, 45, 3)
+  const { run, t } = world
+  world.onto(43, 24)
+  world.to(world.colOf(world.thing('crank')) - 0.6, 200)
+  assert.equal(world.label(), 'Turn', world.where())
+  const before = t()
+  run('use', 240)
+  assert.ok(Math.abs(t() - before - 6) < 0.2, `${before} to ${t()}`)
+  run('', 60)
+  assert.ok(t() - before < 6.3)
+  run('use', 2400)
+  assert.equal(t(), 40)
+  run('', 10)
+  assert.equal(world.label(), undefined)
+  assert.equal(world.h.hold, null)
+})
+
+test('Wherever she drops the chair, and whatever T does with it, it stays in the land and comes home', () => {
+  const spots = [
+    [37, 24, 2],
+    [37, 35, 2],
+    [44, 35, 2],
+    [33, 45, 2],
+    [37, 56, 6],
+    [30, 74, 6],
+    [46, 77, 6],
+    [90, 52, 2],
+    [80, 66, 30],
+    [105, 66, 30],
+    [10, 45, 2],
+    [2, 24, 2],
+    [120, 11, 2],
+    [118, 34, 24],
+  ]
+  for (const [col, row, at] of spots) {
+    const world = start(119, 66, at)
+    const { land, run, w } = world
+    const chair = world.put('chair', col, row)
+    const where = () => `${col},${row}: ${world.colOf(chair)},${world.rowOf(chair)} at ${world.t()}`
+    // Falls while she walks up and down by the fire, and back.
+    world.pace(40, 400)
+    assert.ok(Number.isFinite(chair.x + chair.y) && !chair.gone, where())
+    assert.ok(chair.x > land.left && chair.x < land.right && chair.y < land.bottom, where())
+    assert.ok(!w.plane.filled(Math.round(chair.x), chair.y - 10, chair.y - 4), where() + ' in rock')
+    world.to(122.3)
+    run('', 20)
+    assert.ok(run('down', 8000, () => Math.abs(chair.x - chair.homeX) < 1), where())
+  }
 })

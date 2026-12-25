@@ -5,7 +5,7 @@ import { falls } from './times.js'
 // Five by five squares of the icefall. They sat in the ceiling, too square to be rock, and went down through
 // everything into the pit in the cellar. Nobody says so. Once it has gone home (`road/home-still`) an empty
 // square of the same size falls in its place, and everything breaks as before.
-export const mountain = piece({
+const [it, ...crew] = piece({
   id: 'mountain',
   corner: [35, 1],
   map: Array(5).fill('====='),
@@ -20,3 +20,5 @@ export const mountain = piece({
     ],
   ),
 })
+// It goes through the storeys, so it is seen in front of their walls.
+export const mountain = [{ ...it, kind: { ...it.kind, layer: -3.5 } }, ...crew]

@@ -55,6 +55,8 @@ function home(land, w) {
   for (const one of all(land)) {
     if (one.gone || one === w.carried || holderOf(one) || atHome(one)) continue
     w.puff({ x: one.x, y: one.y - 8, count: 8, spread: 26, life: 0.5, colors: ['#ffe3a3', '#c99e78'] })
+    // Even what stands on a piece of the tower and is held there.
+    one.placed = null
     w.begin(one)
     w.puff({ x: one.x, y: one.y - 8, count: 8, spread: 26, life: 0.5, colors: ['#ffe3a3', '#c99e78'] })
     w.noise('rustle', w.hero.x, w.hero.y - 20)

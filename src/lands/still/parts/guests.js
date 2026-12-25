@@ -65,47 +65,60 @@ export const guests = () => ({ kind, id: 'table', w: 220, h: 60, free: true })
 
 // ---- the one who fetched the wine
 
-// Up from the cellar with two bottles, over the boards to the hall, and out by the west door.
+// Up from the cellar with two bottles, from board to board as she would do it, and out by the west door. A place with
+// a third number is where he comes down after a leap so many pixels high.
 const way = [
   [-8, 14.5, 74],
   [-2.6, 20.5, 74],
-  [-1.9, 26, 74],
-  [-1.55, 28, 71],
-  [-1.2, 32, 68],
-  [-0.9, 34.5, 66],
-  [-0.2, 27.5, 66],
-  [0.1, 25, 66],
+  [-1.9, 25, 74],
+  [-1.65, 27.2, 71, 14],
+  [-1.5, 28.6, 71],
+  [-1.25, 31, 68, 14],
+  [-1.15, 31, 68],
+  [-0.9, 28.6, 66, 14],
+  [0.7, 16.4, 66],
 ]
+// Out there stands a pier, and he goes round behind it.
+const pier = 18
+const gone = way.at(-1)[0]
+
+/** Where he is at a time: column, row, and how far off the floor. */
+function stewardAt(t) {
+  const n = way.findIndex(([at]) => at > t)
+  if (n < 1) return [...way.at(n).slice(1, 3), 0]
+  const [[t0, c0, r0], [t1, c1, r1, leap = 0]] = [way[n - 1], way[n]]
+  const u = (t - t0) / (t1 - t0)
+  return [c0 + (c1 - c0) * u, r0 + (r1 - r0) * u, leap * 4 * u * (1 - u)]
+}
+
 const steward = {
   always: true,
   layer: 1,
   step(it, w) {
     const { t } = it.land.kept
     const { land } = it
-    if (t > 0.6) return
-    const [col, row] = [1, 2].map((n) =>
-      between(
-        way.map((one) => [one[0], one[n]]),
-        t,
-      ),
-    )
+    const [col, row, off] = stewardAt(t)
     const before = it.x
-    ;[it.x, it.y] = [leftOf(land.col0) + 16 * col, topOf(land.row0) + 16 * row]
-    if (Math.abs(it.x - before) > 0.2) it.dir = it.x > before === land.state.goes > 0 ? 1 : -1
+    ;[it.x, it.y] = [leftOf(land.col0) + 16 * col, topOf(land.row0) + 16 * row - off]
+    it.dir = t < -1.15 ? 1 : -1
     if (t > -2.6 && Math.floor(it.x / 40) !== Math.floor(before / 40))
       w.noise('glass', it.x, it.y - 20, { quiet: true })
   },
   start: (it) => (it.dir = 1),
   paint(it, b) {
     const { t } = it.land.kept
-    if (t > 0.1) return
+    if (t >= gone) return
     const goes = t > -2.6
     const p = goes
       ? { act: 'walk', step: ((Math.floor(t * 9) % 4) + 4) % 4, n: 0, gaze: 0 }
       : { act: 'idle', n: 0, gaze: 1 }
+    b.ctx.save()
+    b.ctx.beginPath()
+    if (t > -0.9) b.ctx.rect(leftOf(it.land.col0 + pier), R(it.y) - 60, 400, 70)
+    else b.ctx.rect(R(it.x) - 60, R(it.y) - 60, 120, 70)
+    b.ctx.clip()
     looks.station.show(b.ctx, it.x, it.y, p, it.dir)
-    if (!goes) return
-    for (const u of [-9, 8]) {
+    for (const u of goes ? [-9, 8] : []) {
       const [x, y] = [R(it.x) + u, R(it.y) - 9]
       b.d('#2a2440', x - 3, y - 9, 6, 10)
       b.d('#2a2440', x - 2, y - 13, 4, 4)
@@ -113,6 +126,7 @@ const steward = {
       b.d('#ffcc87', x - 2, y - 8, 1, 6)
       b.d('#f6e7bd', x - 1, y - 12, 2, 2)
     }
+    b.ctx.restore()
   },
 }
 export const cellarman = () => ({ kind: steward, id: 'steward', x: 0, y: 0, w: 60, h: 60, free: true })

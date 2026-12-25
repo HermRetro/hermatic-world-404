@@ -4,14 +4,16 @@ import { done } from '../../kit/parts/finds/done.js'
 import { strikes } from './lightning.js'
 
 // A moment can be carried in something of hers. A cable that sits in the rod while the light stands there fills with
-// it, and keeps it, for time does not concern what she has with her. The next plug it goes into takes it.
+// it, and keeps it, for time does not concern what she has with her. The next socket it goes into takes it, and
+// spits out the plug, so that nobody rides off tied to the platform.
+const swallows = 0.7
 const R = Math.round
 const [core, edge, halo] = ['#fff3bb', '#ffcc87', '#8cc6d0']
 
 const kind = {
   always: true,
   layer: 6,
-  start: (it) => (it.at = -9),
+  start: (it) => (it.at = null),
   step(it, w) {
     const { land } = it
     const h = w.hero
@@ -20,11 +22,17 @@ const kind = {
     it.rod ??= find('rod')
     it.end ??= find('tram-socket')
     const { cable } = w.gear.tools
+    if (it.at !== null && w.time - it.at > swallows) {
+      it.at = null
+      if (!cable.holds(it.end)) return
+      cable.drop(h)
+      w.noise('spark', it.end.x, it.end.y - 20)
+      w.noise('clack', it.end.x, it.end.y - 20)
+    }
     if (w.on(land, 'tram')) return
     if (!w.on(land, 'spark')) {
       if (!strikes(land.kept.t) || !cable.holds(it.rod)) return
       w.set(land, 'spark', true, true)
-      it.at = w.time
       w.noise('spark', it.rod.x, it.rod.y)
       w.noise('hum', h.x, h.y - 14)
       w.puff({
@@ -50,6 +58,7 @@ const kind = {
       glow: true,
       colors: [core, edge, halo],
     })
+    it.at = w.time
     done(w, it.end, { sets: 'tram' })
   },
   near(it, b, w) {
