@@ -1,10 +1,12 @@
 import { floors } from '../look/matter.js'
+import { airs } from '../sound.js'
 
 export const upper = [
   // The way in from the burrows. Rock overhead, and from the third column on a tiled floor. The hole is the pipe to the boilers.
   {
     at: [0, 0],
     name: 'Damp Door',
+    air: airs.door,
     map: `
 ########################################
 ########################################
@@ -32,6 +34,7 @@ export const upper = [
   {
     at: [1, 0],
     name: 'Baths',
+    air: airs.pool,
     fine: ['island', 'edge'],
     map: `
 ##########==================############
@@ -84,6 +87,7 @@ export const upper = [
   {
     at: [2, 0],
     name: 'Landing',
+    air: airs.hall,
     fine: ['island', 'edge'],
     map: `
 ########################################
@@ -112,6 +116,7 @@ export const upper = [
   {
     at: [3, 0],
     name: 'Table',
+    air: airs.table,
     materials: { 2: floors.night },
     fine: ['pocket', 'edge'],
     map: `
@@ -141,6 +146,7 @@ export const upper = [
   {
     at: [4, 0],
     name: 'Rain Room',
+    air: airs.door,
     map: `
 #===####################################
 ===========###============##############

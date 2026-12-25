@@ -1,8 +1,11 @@
+import { airs } from '../sound.js'
+
 export const water = [
   // Somebody's room. Its roof is the glass floor above.
   {
     at: [0, 2],
     name: 'Tank',
+    air: airs.under,
     dark: 0.3,
     fine: ['edge 24,19'],
     map: `
@@ -32,6 +35,7 @@ export const water = [
   {
     at: [1, 2],
     name: 'Drowned Stair',
+    air: airs.under,
     dark: 0.2,
     fine: ['edge 26,0', 'pocket 26,0', 'pit 26,5'],
     map: `
@@ -61,6 +65,7 @@ export const water = [
   {
     at: [2, 2],
     name: 'Nave Floor',
+    air: airs.nave,
     dark: 0.15,
     fine: ['island 14,14'],
     map: `
@@ -98,6 +103,7 @@ export const water = [
   {
     at: [3, 2],
     name: 'Main Valve',
+    air: airs.nave,
     dark: 0.15,
     fine: ['edge 0,19'],
     map: `
@@ -135,6 +141,7 @@ export const water = [
   {
     at: [4, 2],
     name: 'Pump House',
+    air: airs.pumps,
     fine: ['edge 0,0'],
     map: `
 .....==################+........+#######

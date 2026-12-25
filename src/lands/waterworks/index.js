@@ -9,6 +9,7 @@ import { inhabitants } from './people.js'
 import { first } from './puzzles/first.js'
 import { second } from './puzzles/second.js'
 import { rooms } from './rooms/index.js'
+import { music, sound, voices } from './sound.js'
 import { downstairs } from './toys/downstairs.js'
 import { upstairs } from './toys/upstairs.js'
 import { water } from './water.js'
@@ -22,8 +23,10 @@ export default withBackdrop(
     at: [-720, 964],
     rooms,
     look,
+    sound,
+    music,
     fresh,
-    things: [water, passages, furniture, first, second, inhabitants, animals, finds, upstairs, downstairs],
+    things: [water, passages, furniture, voices, first, second, inhabitants, animals, finds, upstairs, downstairs],
   },
   { ...behind, actors: [...(behind.actors ?? []), ...strangers] },
 )

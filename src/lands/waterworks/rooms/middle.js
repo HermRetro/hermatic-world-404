@@ -1,10 +1,12 @@
 import { floors } from '../look/matter.js'
+import { airs } from '../sound.js'
 
 export const middle = [
   // Two cellars in one: the laundry chute in the west, the boilers in the middle. The pipe comes in high up, and three gratings lead down from it.
   {
     at: [0, 1],
     name: 'Boiler Room',
+    air: airs.boilers,
     fine: ['edge'],
     map: `
 ##########==]......==##...#......#######
@@ -33,6 +35,7 @@ export const middle = [
   {
     at: [1, 1],
     name: 'Changing Rooms',
+    air: airs.changing,
     fine: ['island 34,16', 'edge 39,18'],
     map: `
 ###########=======..==================##
@@ -61,6 +64,7 @@ export const middle = [
   {
     at: [2, 1],
     name: 'West Nave',
+    air: airs.nave,
     fine: ['island 36,16', 'edge 39,19'],
     map: `
 ##..........++++++++::::::::::::::::::::
@@ -89,6 +93,7 @@ export const middle = [
   {
     at: [3, 1],
     name: 'East Nave',
+    air: airs.nave,
     fine: ['edge 0,0', 'edge 4,0'],
     map: `
 ::++,?,,,,,,,,,,+++++++#################
@@ -117,6 +122,7 @@ export const middle = [
   {
     at: [4, 1],
     name: 'East Gate',
+    air: airs.gate,
     materials: { 2: floors.lilac },
     map: `
 #######################+.........+######

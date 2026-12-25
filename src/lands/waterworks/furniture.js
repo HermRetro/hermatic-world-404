@@ -61,7 +61,7 @@ const built = [
   at(162, 43, chair()),
   at(173, 55, pump()),
   at(181, 55, strainer({ dx: -10 })),
-  at(46, 71, shelves({ dx: 8 })),
+  at(46, 71, shelves({ dx: 8, era: 'now' })),
   at(62, 73, tallShelves()),
   at(38, 59, keepsakes()),
   at(150, 73, bell({ id: 'bell-shell' })),

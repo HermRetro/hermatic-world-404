@@ -1,10 +1,12 @@
 import { floors } from '../look/matter.js'
+import { airs } from '../sound.js'
 
 export const lowest = [
   // A soft landing. The crack in the west wall is the burrows' to open.
   {
     at: [0, 3],
     name: 'Laundry',
+    air: airs.linen,
     materials: { 2: floors.mint },
     map: `
 ########============##==================
@@ -33,6 +35,7 @@ export const lowest = [
   {
     at: [1, 3],
     name: 'Lost Property',
+    air: airs.shelves,
     map: `
 ============..==========================
 ============..==========================
@@ -60,6 +63,7 @@ export const lowest = [
   {
     at: [2, 3],
     name: 'Crypt',
+    air: airs.crypt,
     dark: 0.35,
     map: `
 ==++++++....++++++++..++++++++++++++++++
@@ -88,6 +92,7 @@ export const lowest = [
   {
     at: [3, 3],
     name: "Ren's Room",
+    air: airs.seabed,
     dark: 0.3,
     fine: ['island', 'pit 16,19'],
     map: `
@@ -117,6 +122,7 @@ export const lowest = [
   {
     at: [4, 3],
     name: 'Well',
+    air: airs.well,
     dark: 0.3,
     map: `
 +######..........................#######

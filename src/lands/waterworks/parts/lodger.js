@@ -232,6 +232,7 @@ const present = gift({ gear: 'cable', from: holds })
 const here = (it) => named(it.land, 'otter').offered > 0
 /** What it pushes over: the box with the cable round it. It lies wherever the two of them sat. */
 export const lunchBox = (more = {}) => ({
+  id: 'gear:cable',
   ...present,
   free: true,
   when: (w, it) => here(it),

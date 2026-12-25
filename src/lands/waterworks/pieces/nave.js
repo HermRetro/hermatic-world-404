@@ -1,5 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { decor, still } from '../../kit/paint/decor.js'
+import { levelOf, named } from '../parts/house.js'
+import { held } from '../parts/pulse.js'
 import { brass, drum, flange, green, iron } from './metal.js'
 
 // The three great things in the Nave: the wheel of the main, the organ and the hoops of lamps over the water.
@@ -91,14 +93,36 @@ const mane = still(64, 64, ({ d, disk, line }) => {
 const main = {
   // Behind the rope of the coat hanger.
   layer: -8,
-  start(it) {
-    it.turned = 0
+  always: true,
+  start(it, w) {
+    it.turned = it.shakes = 0
     it.axle = it.y - it.hub
+    // How fast it goes round and how much comes out of the lion, 0 to 1: at once if it was long ago.
+    it.pours = w.meets(it) ? 1 : 0
   },
   step(it, w, dt) {
-    if (w.meets(it) && !w.reduced) it.turned = (it.turned + dt * 1.2) % frames
+    const strains = held(named(it.land, 'rod'))
+    it.shakes = strains
+    if (w.reduced) {
+      it.pours = w.meets(it) ? 1 : 0
+      return
+    }
+    // The lime of all those years comes off before it moves.
+    if (strains > 0.4 && w.ticks % 14 === 0) {
+      const a = (w.ticks * 2.399) % 6.28
+      const [x, y] = [it.x + 92 * Math.cos(a), it.axle + 92 * Math.sin(a)]
+      w.puff({ x, y, count: 2, wide: 8, spread: 16, vy: 8, gravity: 90, life: 1.4, colors: ['#f3f7e2', '#93b3ab', '#5fb7a2'] }) // prettier-ignore
+    }
+    if (!w.meets(it)) return
+    it.pours = Math.min(1, it.pours + dt / 5)
+    it.turned = (it.turned + dt * 1.2 * it.pours) % frames
+    const low = levelOf(it.land, 'n')
+    if (it.pours > 0.15)
+      w.hold('water', { id: 'lion', gain: 0.35 * it.pours, x: it.x, y: low, range: 520 })
+    if (it.pours > 0.3 && w.ticks % 9 === 0)
+      w.puff({ x: it.x, y: low, count: 1, wide: 14, vy: -46, spread: 40, life: 0.4, colors: ['#d8f4ff', '#a5f3ee'] }) // prettier-ignore
   },
-  paint(it, b) {
+  paint(it, b, w) {
     const [x, y] = [R(it.x), R(it.y - it.h)]
     // The pipe by which water came in from outside, from the roof to the floor.
     drum(b, x - 28, y, 56, it.h, green)
@@ -111,10 +135,29 @@ const main = {
     }
     b.d('#f3f7e2', x - 29, y + it.dry - 2, 58, 2)
     b.d('#c9d9cc', x - 29, y + it.dry, 58, 3)
-    turning[Math.floor(it.turned)](b.ctx, x, R(it.axle) + round / 2)
+    // Under the strain it gives by a hair and springs back.
+    const gives = it.shakes > 0.3 ? (Math.floor(w.time * 5) % 2) * 1 : 0
+    turning[(Math.floor(it.turned) + gives) % frames](b.ctx, x, R(it.axle) + round / 2)
     mane(b.ctx, x, R(it.axle) + 32)
+    if (it.pours > 0.05) pour(it, b, w, x)
   },
 }
+// Out of the lion's mouth, for good.
+function pour(it, { d }, w, x) {
+  const [from, low] = [R(it.axle) + 17, R(levelOf(it.land, 'n'))]
+  const to = Math.min(low, from + R((low - from) * it.pours * 2.4))
+  const half = 1 + R(3 * it.pours)
+  if (to <= from) return
+  d('#2f7f97', x - half, from, 2 * half + 1, to - from)
+  d('#5fb7c6', x - half + 1, from, half, to - from)
+  const run = w.reduced ? 0 : R(w.time * 190) % 26
+  for (let v = from + run - 26; v < to; v += 26) {
+    const top = Math.max(from, v)
+    if (to > top) d('#d8f4ff', x - half + 1, top, 2, Math.min(10, to - top))
+  }
+  if (to === low) d('#f3f7e2', x - 9, low - 1, 19, 2)
+}
+
 /**
  * The main with its wheel, which turns `when`. Its square is on the floor under its middle, `tall` says how
  * high the pipe goes, `hub` how high the middle of the wheel sits, `dry` how much of it stands over the line of lime.

@@ -82,15 +82,16 @@ function medallion(lid) {
 const mosaic = {
   layer: -5,
   start(it) {
-    it.lid = 0
+    it.lid = it.sat = 0
     it.seen = false
   },
   // Its eyes are shut. Whoever has sat before it for a while finds them open, but never sees them open: only while
   // she looks the other way.
-  step(it, w) {
+  step(it, w, dt) {
     const h = w.hero
     const near = Math.abs(h.x - it.x) < 90 && Math.abs(h.y - it.y) < 130
-    if (near && w.quiet > 14) it.seen = true
+    it.sat = near && w.quiet === 1 ? it.sat + dt : 0
+    if (it.sat > 7) it.seen = true
     const away = (it.x - h.x) * h.dir < 0 || Math.abs(h.x - it.x) > 300
     if (it.seen && !near && away && w.quiet < 1) it.lid = 2
     if (Math.abs(h.x - it.x) > 700) {
