@@ -96,31 +96,51 @@ const letters = {
 
 const small = [24, 34]
 
+// What one letter looks like on its square, without a shadow round it.
+function face(d, sign, turned) {
+  d(turned ? boards[1] : '#5a3350', 0, 0, 16, 16)
+  d(turned ? boards[2] : '#46273f', 0, 13, 16, 3)
+  d(turned ? gold[4] : gold[3], 0, 0, 16, 1)
+  letters[sign].forEach((row, j) =>
+    [...row].forEach((one, i) => {
+      if (one !== '#') return
+      const [u, v] = [3 + (turned ? 4 - i : i) * 2, 2 + j * 2 - (j > 5 ? 1 : 0)]
+      d(turned ? boards[2] : gold[6], u, v + 1, 2, 2)
+      d(turned ? boards[0] : gold[1], u, v, 2, 2)
+    }),
+  )
+}
+
+/** The same as rows of colours, for whoever turns it round. */
+export function blockOf(sign, turned) {
+  const rows = Array.from({ length: 16 }, () => Array(16).fill(''))
+  face(
+    (tone, x, y, w, h) => {
+      for (let v = y; v < y + h; v++) for (let u = x; u < x + w; u++) if (rows[v]) rows[v][u] = tone
+    },
+    sign,
+    turned,
+  )
+  return rows
+}
+
 /** One small letter, a block of one square. `struts` are what holds it to the planks from behind. */
 export const letter = (sign, turned = false, struts = true) =>
   still(...small, (b) => {
     const [x, y] = [4, 2]
     b.d(night, x - 1, y - 1, 18, 18)
-    b.d(turned ? boards[1] : '#5a3350', x, y, 16, 16)
-    b.d(turned ? boards[2] : '#46273f', x, y + 13, 16, 3)
-    b.d(turned ? gold[4] : gold[3], x, y, 16, 1)
-    letters[sign].forEach((row, j) =>
-      [...row].forEach((one, i) => {
-        if (one !== '#') return
-        const u = x + 3 + (turned ? 4 - i : i) * 2
-        b.d(turned ? boards[2] : gold[6], u, y + 2 + j * 2 - (j > 5 ? 1 : 0) + 1, 2, 2)
-        b.d(turned ? boards[0] : gold[1], u, y + 2 + j * 2 - (j > 5 ? 1 : 0), 2, 2)
-      }),
-    )
+    face((tone, u, v, w, h) => b.d(tone, x + u, y + v, w, h), sign, turned)
     if (!struts) return
     b.line(night, x + 3, y + 17, x + 3, y + 31, 4)
     b.line(boards[turned ? 0 : 2], x + 4, y + 17, x + 4, y + 31, 2)
     if (turned) for (const v of [15, 29]) b.d(gold[1], x + 4, y + v, 1, 1)
   })
 
+// Three of them are not nailed, and stand here as things: `parts/letters.js`.
+const loose = [6, 7, 8]
 const words = (text, col, turned) =>
   [...text].flatMap((sign, n) =>
-    sign === ' '
+    sign === ' ' || loose.includes(n)
       ? []
       : [
           {
@@ -128,7 +148,7 @@ const words = (text, col, turned) =>
             row: 40,
             w: 24,
             h: 34,
-            draw: letter(sign, turned, !'NOT'.includes(sign) || n < 6 || n > 8),
+            draw: letter(sign, turned),
           },
         ],
   )

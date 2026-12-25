@@ -3,9 +3,15 @@ import { falling } from './parts/line/strokes.js'
 import { look } from './look/index.js'
 import { natural } from './look/materials.js'
 import { passages } from './passages.js'
+import { readBook } from './parts/book/desk.js'
+import { loosen } from './parts/letters.js'
 import { puddles } from './parts/puddles.js'
+import { windows } from './parts/windows/index.js'
 import { firstStep } from './puzzles/first-step.js'
 import { hooks } from './puzzles/hooks.js'
+import { notNailed } from './puzzles/not-nailed.js'
+import { picture } from './puzzles/picture.js'
+import { rounds } from './puzzles/round.js'
 import { stampKeeps } from './puzzles/stamp.js'
 import { theWardrobe } from './puzzles/wardrobe.js'
 import { back } from './rooms/back.js'
@@ -30,11 +36,28 @@ export default {
   rooms: [...planks, ...front, ...back, ...nought],
   look,
   natural,
-  // Everything drawn so far, as `strokes.js` packs it.
-  fresh: { line: '' },
+  // Everything drawn so far, as `strokes.js` packs it, one bit for every window that has opened, the leaves of
+  // the visitors' book and which of them is open.
+  fresh: { line: '', open: 0, leaves: '', leaf: 0 },
   // Nothing falls on paper.
   sky: () => ({ rain: 0, snow: 0, fog: 0 }),
-  ground: drawing.ground,
+  ground(land, w) {
+    drawing.ground(land)
+    readBook(land)
+    if (w.on(land, 'not')) loosen(land, w)
+  },
   step: drawing.step,
-  things: [passages, drawing.things, puddles, firstStep, stampKeeps, hooks, theWardrobe],
+  things: [
+    passages,
+    drawing.things,
+    puddles,
+    windows,
+    firstStep,
+    stampKeeps,
+    hooks,
+    theWardrobe,
+    picture,
+    notNailed,
+    rounds,
+  ],
 }

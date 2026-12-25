@@ -1,7 +1,6 @@
 // What is on the sheet and never moves: fibres, the fold, the walls of the House, what is printed on the
-// Stamp, the windows that show through, the barrel. Painted once into the ground, square by square.
+// Stamp, the barrel. Painted once into the ground, square by square.
 import { house, opposite, picture, ruled, sheet, stamp } from './places.js'
-import { window } from './frames.js'
 import { pressed as flowers } from './pressed.js'
 import { print, printed } from './print.js'
 import { ink } from '../parts/line/paint.js'
@@ -152,7 +151,7 @@ function knob(b, s, c, r) {
   side('#d48a59', 5, 2, 4, 1)
 }
 
-const today = [window, corners, home, barrel, printing]
+const today = [corners, home, barrel, printing]
 
 function prints(b, spot, kinds, scene) {
   const c = spot.col - col0
