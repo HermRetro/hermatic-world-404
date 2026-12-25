@@ -62,3 +62,53 @@ test('The newt comes through the Throat to the bell only while both waters stand
   assert.equal(marks(land), '1320')
   assert.equal(turn(land.kept, 'tap'), null)
 })
+
+test('The organ sings four verses in their order, and the last only when the newt is at home', () => {
+  const world = stand(119, 36, { kept: { b: 0, n: 3, w: 0, t: 3 } })
+  const { land, run, w } = world
+  const blow = () => {
+    run('use', 1)
+    run('', 10 * second)
+  }
+  const sung = () => [1, 2, 3, 4].filter((n) => w.on(land, 'verse-' + n)).length
+  const state = (b, n, wl, t, newt) => (Object.assign(land.kept, { b, n, w: wl, t, newt }), run('', 4 * second)) // prettier-ignore
+  // Too early: the last one first.
+  state(0, 2, 1, 3, 't')
+  blow()
+  assert.equal(sung(), 0)
+  state(0, 3, 0, 3, 't')
+  blow()
+  assert.equal(sung(), 1)
+  // The same again is not the next one.
+  blow()
+  assert.equal(sung(), 1)
+  state(2, 1, 1, 2, 't')
+  blow()
+  assert.equal(sung(), 2)
+  // Left in the middle and loaded again.
+  const later = world.again()
+  assert.equal(
+    [1, 2].every((n) => later.w.on(later.land, 'verse-' + n)),
+    true,
+  )
+  state(1, 3, 2, 0, 'n')
+  blow()
+  assert.equal(sung(), 3)
+  state(0, 2, 1, 3, 'n')
+  blow()
+  assert.equal(sung(), 3, 'one puff is missing')
+  assert.ok(!w.on(land, 'organ'))
+  state(0, 2, 1, 3, 't')
+  blow()
+  assert.ok(w.on(land, 'organ'))
+  // Then the tallest pipe takes her up to the room behind it.
+  world.put(123, 36)
+  run('use', 1)
+  assert.ok(
+    run('', 10 * second, () => !world.h.ride && rowOf(world.h.y) === 22),
+    where(world.h),
+  )
+  run('right', 60)
+  assert.ok(colOf(world.h.x) > 127, where(world.h))
+  world.run('left', 80)
+})
