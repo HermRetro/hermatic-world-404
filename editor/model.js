@@ -6,7 +6,13 @@ import { buildAtlas } from '../src/trails/build-atlas.js'
 import { compose } from '../src/trails/design.js'
 import { column } from '@hermretro/hermatic-engine/core/geometry'
 import { contour } from '@hermretro/hermatic-engine/physics/collision'
-import { bank, eastPoints, vinePositions, mechanisms, positions } from '../src/trails/regions/hollow-layout.js'
+import {
+  bank,
+  eastPoints,
+  vinePositions,
+  mechanisms,
+  positions,
+} from '../src/trails/regions/hollow-layout.js'
 import { hollow, floors, east } from '../src/trails/regions/lantern-hollow.js'
 import { lakeStart, lakeEnd } from '../src/trails/regions/sunset-lake.js'
 import { entrances } from '../src/interiors/places.js'
