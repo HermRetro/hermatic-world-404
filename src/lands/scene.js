@@ -8,7 +8,7 @@ import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
 import { screens } from './kit/screen/index.js'
 import { air, colOf, rowOf } from './kit/tiles.js'
-import { coverOf } from './kit/world/veils.js'
+import { coverOf, rockAround } from './kit/world/veils.js'
 import { heardRings } from './sound/rings.js'
 
 // Drawings of small things reach out over them, and E stands clear of that.
@@ -56,12 +56,13 @@ export function landView() {
       .sort((a, b) => layer(a) - layer(b))
   }
 
-  function uncover(ctx, land, view, leaves) {
+  // Lays the cover over the hidden places in sight, or with `rockAround` over the rock near them.
+  function uncover(ctx, land, view, leaves, area = coverOf) {
     const { ox, oy, W, H } = view
     for (const v of land.veils) {
       if (v.open >= 1) continue
       const inside = ([x, y, wide, tall]) => x + wide > ox && x < ox + W && y + tall > oy && y < oy + H
-      const rects = coverOf(land, v).filter(inside)
+      const rects = area(land, v).filter(inside)
       if (!rects.length) continue
       ctx.save()
       ctx.beginPath()
@@ -84,6 +85,7 @@ export function landView() {
       ctx.restore()
     }
     cells.show(ctx, land, scene.leaves)
+    uncover(ctx, land, scene, scene.leaves, rockAround)
     cells.expect(land, scene.leaves, scene)
     look.life?.(ctx, scene)
   }

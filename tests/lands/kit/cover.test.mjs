@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { cell, sitting } from '../../../src/lands/kit/paint/ground.js'
 import { earth } from '../../../src/lands/kit/paint/matter.js'
-import { coverOf } from '../../../src/lands/kit/world/veils.js'
+import { coverOf, rockAround } from '../../../src/lands/kit/world/veils.js'
 import { open } from '../../helpers/land.mjs'
 
 // The pocket has a floor, a roof with a niche in it and a step, so that every kind of edge is there.
@@ -67,4 +67,13 @@ test('A cover hides the edges in the rock around it and leaves what is open besi
   assert.ok(over(8, 8), 'the hidden place itself')
   assert.ok(over(10, 7) && over(10, 12) && over(16, 9), 'the rock around it')
   assert.ok(!over(7, 8) && !over(7, 10), 'the open air before it')
+})
+
+test('Light that reaches deep into the rock is covered too, and only in the rock', () => {
+  const { land: raised } = open(land('deep', true, []), { x: 48040, y: 6480 })
+  const rects = rockAround(raised, raised.veils[0])
+  const over = (col, row) => rects.some(([x, y]) => x === 48000 + col * 16 && y === 6404 + row * 16)
+  assert.ok(over(10, 14) && over(18, 9) && over(10, 5), 'three squares away')
+  assert.ok(!over(10, 15) && !over(19, 9), 'not farther')
+  assert.ok(!over(7, 8) && !over(10, 4) && !over(10, 9), 'nothing that is open')
 })

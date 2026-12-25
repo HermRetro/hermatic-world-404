@@ -2,6 +2,8 @@ import { size, colOf, rowOf, leftOf, topOf, hidden, solid } from '../tiles.js'
 
 // The light on an edge reaches this far into the rock behind it.
 const rim = 18
+// And in a land with deep edges as many squares.
+const deepest = 3
 
 // Corners of a land that are covered until she walks into them, as sets of squares.
 export function veilsOf(land, w) {
@@ -48,6 +50,27 @@ export function coverOf(land, { cells }) {
       }
   }
   return rects
+}
+
+/**
+ * The rock farther around a hidden place, which its light may reach in a land with deep edges. This part of the
+ * cover lies under everything that stands there, since nothing but the rock itself could tell of the place.
+ */
+export function rockAround(land, { cells }) {
+  const { bits, cols, rows } = land.sheet
+  const around = new Set()
+  for (const i of cells) {
+    const [c, r] = [i % cols, Math.floor(i / cols)]
+    for (let row = Math.max(0, r - deepest); row <= Math.min(rows - 1, r + deepest); row++)
+      for (let col = Math.max(0, c - deepest); col <= Math.min(cols - 1, c + deepest); col++)
+        if (bits[row * cols + col] & solid) around.add(row * cols + col)
+  }
+  return [...around].map((i) => [
+    leftOf(land.col0 + (i % cols)),
+    topOf(land.row0 + Math.floor(i / cols)),
+    size,
+    size,
+  ])
 }
 
 const indexAt = (land, x, y) => (rowOf(y) - land.row0) * land.sheet.cols + colOf(x) - land.col0
