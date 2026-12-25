@@ -15,6 +15,8 @@ export function sheet(w, h, paint, seed = 71) {
     w,
     h,
     flat: (ctx, x, y) => ctx.drawImage(made(), Math.round(x), Math.round(y)),
+    /** The whole of it as a square of `side` pixels. */
+    small: (ctx, x, y, side) => ctx.drawImage(made(), 0, 0, w, h, x, y, side, side),
     strip: (ctx, u, wide, x, y, shown) => ctx.drawImage(made(), u, 0, wide, h, x, y, shown, h),
   }
 }

@@ -293,7 +293,7 @@ function lake({ d }, c) {
   }
 }
 // The light over the hills, and high up what the night has already made of it.
-const evenings = {
+export const evenings = {
   h: ['#d4744a', '#8a3a5c'],
   s: ['#8a62a0', '#4a3a86'],
   w: ['#3f8a7a', '#1f6a6a'],

@@ -82,7 +82,7 @@ export const works = [
   set(336, 34, 92, 78, easel, { dx: 0 }),
   set(323, 34, 70, 70, rolls, { dx: 8 }),
   set(349, 23, 80, 20, paints, { dx: 8 }),
-  set(344, 25, 80, 20, paints, { dx: 8 }),
+  set(346, 25, 80, 20, paints, { dx: 8 }),
   set(340, 34, 136, 44, washing, { up: 48, dx: 0, layer: -3 }),
 ]
 

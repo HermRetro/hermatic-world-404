@@ -22,7 +22,7 @@ export const lamps = [
   hung('bulb', amber, 4, [243, 29], [257, 29], [270, 29]),
   hung('storm', amber, 12, [309, 21]),
   at(290, 27, lamp({ look: 'candle' })),
-  hung('lantern', green, 14, [327, 21], [348, 24]),
+  hung('lantern', green, 14, [327, 21], [351, 21]),
   hung('lantern', amber, 10, [329, 28], [343, 28]),
   hung('lantern', amber, 10, [366, 21]),
   hung('paper', rose, 4, [382, 27]),
