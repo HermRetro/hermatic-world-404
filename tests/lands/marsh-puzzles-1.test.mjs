@@ -177,6 +177,41 @@ test('Small, Small, Big brings rain, and the other two songs fog and clear weath
   assert.equal(w.weather(), 'clear')
 })
 
+/** From where she stands to the pad or the stump of one of them, by jumps, and E as soon as he is in reach. */
+function hopTo(world, name) {
+  const { h, w, run, thing, where } = world
+  const to = thing(name)
+  const near = () => w.target(h)?.it === to
+  for (let n = 0; n < 8 && !near(); n++) {
+    const way = to.x < h.x ? 'left' : 'right'
+    const edges = way === 'left' ? [312.3, 306.3] : [301.2, 308.2]
+    const past = (col) => (way === 'left' ? colOf(h.x) < col : colOf(h.x) > col)
+    const edge = edges.find((col) => !past(col))
+    if (edge !== undefined) run(way, 60, () => past(edge) || near())
+    if (!near()) run(way + '+jump', 90, () => near() || (!!h.ground && h.vy >= 0))
+  }
+  assert.ok(near(), `at ${name}, she is at ${where()}`)
+  run('use', 1)
+}
+
+test('Every song can be played by jumping from frog to frog in time', () => {
+  const songs = [
+    ['rain', 'small', 'small', 'big'],
+    ['fog', 'big', 'middle', 'small'],
+    ['clear', 'small', 'middle', 'big'],
+  ]
+  for (const [sky, ...names] of songs) {
+    const world = stand(names[0] === 'big' ? 300 : 313, 28, { sky: 'wind' })
+    const { run, w } = world
+    for (const name of names) {
+      hopTo(world, name)
+      run('', 40)
+    }
+    run('', 1200, () => w.weather() === sky)
+    assert.equal(w.weather(), sky)
+  }
+})
+
 // ---- puzzle 1, the nice light
 
 test('The nice light ends over the pool, and the other one goes on to the frogs', () => {
@@ -361,6 +396,7 @@ test('Lamp out in the middle of the lake, hands off: three lights take her down 
   const world = stand(237, 28, { hour: 22 })
   const { h, w, run, where, land } = world
   const boat = embark(world, 229)
+  assert.equal(h.ride.prompt(), 'Put out')
   run('use', 1)
   assert.equal(boat.lit, false)
   run('', 900, () => boat.mode === 'under')
@@ -602,4 +638,37 @@ test('The clapper goes from the pier over the gap to the belfry on her head, and
   const next = open('marsh', { ...place(222, 8), found: [...w.found], kept: { ...land.kept } })
   next.run('', 60)
   assert.ok(!next.thing('clapper') || next.thing('clapper').gone)
+})
+
+test('The square in the cave of the lights runs from her into the water and still comes when she sits', () => {
+  const { h, w, run, thing } = stand(252, 48)
+  const it = thing('marsh-2')
+  Object.assign(h, place(262, 47), { vx: 0, vy: 0 })
+  run('left', 40)
+  run('', 200)
+  Object.assign(it, { x: place(255, 0).x, y: place(0, 50).y, move: null })
+  Object.assign(h, place(259, 48), { vx: 0, vy: 0 })
+  run('down', 4800, () => it.trusts)
+  assert.ok(it.trusts, `it is at ${colOf(it.x)}, ${rowOf(it.y)}`)
+  run('', 20)
+  assert.ok(w.found.has('square:marsh-2'))
+})
+
+test('Behind the lamp she walks onto the lift, and it takes her up to the island and down again', () => {
+  const { h, run, where, thing } = stand(133, 56, { found: ['on:marsh/train'] })
+  const lift = thing('train-lift')
+  const waits = (row) => () => Math.abs(rowOf(lift.y) - 1 - row) < 0.02
+  const between = () => colOf(h.x) > 138.6 && colOf(h.x) < 140.4
+  run('right', 200, () => colOf(h.x) > 136.8)
+  run('', 6000, waits(56))
+  run('right', 200, between)
+  run('', 3000, () => rowOf(h.y) < 28.1)
+  run('left', 200, () => colOf(h.x) < 136.6)
+  assert.ok(colOf(h.x) < 136.6 && Math.abs(rowOf(h.y) - 28) < 0.3, 'on the island: ' + where())
+  run('', 6000, waits(55))
+  run('', 6000, waits(28))
+  run('right', 200, between)
+  run('', 3000, () => rowOf(h.y) > 55.9)
+  run('left', 200, () => colOf(h.x) < 134)
+  assert.ok(colOf(h.x) < 134 && Math.abs(rowOf(h.y) - 56) < 0.3, 'down again: ' + where())
 })

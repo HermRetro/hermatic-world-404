@@ -57,7 +57,8 @@ export const lake = [
       #################=...=##................
     `,
   },
-  // Down through the throat, down the drop, and east along the hall to the lift.
+  // Down through the throat, down the drop, and east along the hall to the lift. Before that lies stone: earth
+  // would sink towards its edge, and she would walk against the platform.
   {
     at: [3, 2],
     // The bed of the lake: she swims up from it.
@@ -81,7 +82,7 @@ export const lake = [
       .....................=##################
       ........++++.........=##################
       +++.....++++.........=##################
-      ##################...=##################
+      ################++...=##################
       ########################################
       ########################################
       ########################################

@@ -159,6 +159,7 @@ function board(it, w, h) {
     x: h.x,
     y: h.y,
     rewound: h.rewound,
+    prompt: () => (it.mode === 'lake' && trip.phase === 'go' ? (it.lit ? 'Put out' : 'Light') : null),
     step: (hero, input, dt) => sails(it, w, hero, input, dt),
   }
   // From the end of the pier there is only one way to go.
