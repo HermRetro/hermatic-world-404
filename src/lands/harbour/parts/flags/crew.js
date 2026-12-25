@@ -1,4 +1,4 @@
-import { toward } from '../../../kit/parts/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { startling } from '../../../kit/parts/creatures/being.js'
 import { prints } from '../../texts.js'
 import { puffin, refusal, telescope } from '../../look/puffins.js'

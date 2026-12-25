@@ -1,5 +1,6 @@
 import { ink } from '../../../../art/brush.js'
-import { spring, toward } from '../../../kit/parts/machinery.js'
+import { spring } from '../../../kit/parts/movers/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { little } from '../../look/flags.js'
 
 // On every mast somebody says again what the two keepers have just said to each other. And because puffins cannot

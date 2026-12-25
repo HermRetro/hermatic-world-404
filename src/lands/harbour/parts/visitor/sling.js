@@ -1,5 +1,6 @@
 import { ink } from '../../../../art/brush.js'
-import { rope, toward } from '../../../kit/parts/machinery.js'
+import { rope } from '../../../kit/parts/movers/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { fits } from '../../../kit/body.js'
 import { size } from '../../../kit/tiles.js'
 

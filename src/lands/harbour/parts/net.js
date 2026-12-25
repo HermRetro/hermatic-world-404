@@ -2,7 +2,7 @@ import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink } from '../../../art/brush.js'
 import { size } from '../../kit/tiles.js'
-import { spring as settle } from '../../kit/parts/machinery.js'
+import { spring as settle } from '../../kit/parts/movers/machinery.js'
 
 const R = Math.round
 const throwOf = (squares) => Math.sqrt(2 * defaultMovement.gravity * squares * size)

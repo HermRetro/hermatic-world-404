@@ -1,6 +1,7 @@
 import { ink } from '../../../../art/brush.js'
 import { done } from '../../../kit/parts/finds/done.js'
-import { bar, dust, roofOver, rope, toward } from '../../../kit/parts/machinery.js'
+import { bar, dust, roofOver, rope } from '../../../kit/parts/movers/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { size } from '../../../kit/tiles.js'
 import { flown } from '../flags/grammar.js'
 import { heap } from './art.js'

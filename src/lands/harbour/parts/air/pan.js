@@ -1,5 +1,5 @@
 import { pan } from '../../../kit/parts/movers/pan.js'
-import { toward } from '../../../kit/parts/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { done } from '../../../kit/parts/finds/done.js'
 import { ink } from '../../../../art/brush.js'
 import { balloon, tarpaulin } from '../../look/silk.js'

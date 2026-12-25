@@ -1,6 +1,6 @@
 import { ink } from '../../../../art/brush.js'
 import { size } from '../../../kit/tiles.js'
-import { toward } from '../../../kit/parts/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { flying, limp, long, pinned, spreadOut, words } from '../../look/flags.js'
 import { prints } from '../../texts.js'
 import { lines, read, weathers } from './grammar.js'

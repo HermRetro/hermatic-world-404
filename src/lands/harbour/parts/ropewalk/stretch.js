@@ -1,7 +1,8 @@
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { shiftX, shiftY } from '../../../kit/body.js'
 import { done } from '../../../kit/parts/finds/done.js'
-import { dust, spring, toward } from '../../../kit/parts/machinery.js'
+import { dust, spring } from '../../../kit/parts/movers/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { size } from '../../../kit/tiles.js'
 import { paintRope, paintShaft } from './art.js'
 

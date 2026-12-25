@@ -1,5 +1,5 @@
 import { hanging, high, long } from '../look/flags.js'
-import { spring as settle } from '../../kit/parts/machinery.js'
+import { spring as settle } from '../../kit/parts/movers/machinery.js'
 
 const clothKind = {
   layer: -3,

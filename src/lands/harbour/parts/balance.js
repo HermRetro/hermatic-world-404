@@ -1,6 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink } from '../../../art/brush.js'
-import { chain, spring as settle } from '../../kit/parts/machinery.js'
+import { chain, spring as settle } from '../../kit/parts/movers/machinery.js'
 import { size } from '../../kit/tiles.js'
 
 // A pair of scales as wide as the hall. It knows where she is: the side she walks on sinks, the more the farther

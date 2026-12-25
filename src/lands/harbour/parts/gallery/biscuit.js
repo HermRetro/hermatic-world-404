@@ -1,5 +1,5 @@
 import { ink } from '../../../../art/brush.js'
-import { roofOver, rope } from '../../../kit/parts/machinery.js'
+import { roofOver, rope } from '../../../kit/parts/movers/machinery.js'
 import { size } from '../../../kit/tiles.js'
 
 // A floor of biscuit, hung from the roof on threads. It bears nobody, however quick: it goes before the foot is

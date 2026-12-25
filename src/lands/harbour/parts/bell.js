@@ -1,7 +1,8 @@
 import { ink } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { ring } from '../../kit/parts/finds/rings.js'
-import { chain, spring, toward } from '../../kit/parts/machinery.js'
+import { ring } from '../../kit/ring.js'
+import { chain, spring } from '../../kit/parts/movers/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { still } from '../../kit/paint/decor.js'
 import { size } from '../../kit/tiles.js'
 

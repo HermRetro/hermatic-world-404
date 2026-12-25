@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { size } from '../../kit/tiles.js'
-import { dust, span } from '../../kit/parts/machinery.js'
+import { dust, span } from '../../kit/parts/movers/machinery.js'
 
 const R = Math.round
 const board = 10

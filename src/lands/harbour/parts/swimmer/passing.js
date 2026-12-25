@@ -1,4 +1,4 @@
-import { toward } from '../../../kit/parts/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { size } from '../../../kit/tiles.js'
 import { tailed } from './body.js'
 

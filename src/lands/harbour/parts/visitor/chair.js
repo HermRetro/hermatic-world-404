@@ -1,6 +1,7 @@
 import { ink } from '../../../../art/brush.js'
 import { done } from '../../../kit/parts/finds/done.js'
-import { rope, toward } from '../../../kit/parts/machinery.js'
+import { rope } from '../../../kit/parts/movers/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { size } from '../../../kit/tiles.js'
 import { answered, wonder } from '../../talk.js'
 import { cover } from './cloth.js'

@@ -1,6 +1,6 @@
 import { ink } from '../../../../art/brush.js'
 import { still } from '../../../kit/paint/decor.js'
-import { shelf } from '../../../kit/parts/machinery.js'
+import { shelf } from '../../../kit/parts/movers/machinery.js'
 
 // Six balloons as large as sheds, each a hand's breadth out of step with its neighbour.
 const R = Math.round

@@ -1,7 +1,7 @@
 import { shove } from '../../../kit/boxes.js'
 import { crate } from '../../../kit/parts/loads/crate.js'
 import { size } from '../../../kit/tiles.js'
-import { toward } from '../../../kit/parts/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { burst, isBalloon, place, tie, tiedTo, untieAll } from './balloon.js'
 
 // A crate to which balloons can be tied. One of them bears it, two carry it up, three carry her up on it.

@@ -1,4 +1,5 @@
-import { roofOver, rope, toward } from '../../../kit/parts/machinery.js'
+import { roofOver, rope } from '../../../kit/parts/movers/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { load } from '../../../kit/parts/loads/load.js'
 import { entrust, holderOf, release } from '../../../kit/parts/loads/holders.js'
 import { shove } from '../../../kit/boxes.js'

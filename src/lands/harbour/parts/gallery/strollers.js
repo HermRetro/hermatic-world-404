@@ -1,4 +1,4 @@
-import { rope } from '../../../kit/parts/machinery.js'
+import { rope } from '../../../kit/parts/movers/machinery.js'
 import { size } from '../../../kit/tiles.js'
 import { puffin } from '../../look/puffins.js'
 import { balloon } from '../../look/silk.js'

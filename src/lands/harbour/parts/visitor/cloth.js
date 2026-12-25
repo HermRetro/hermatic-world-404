@@ -1,5 +1,5 @@
 import { ink } from '../../../../art/brush.js'
-import { toward } from '../../../kit/parts/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 
 // SHE NOT WHERE. Nobody can see her now, and that is a grey cloth with two feet under it. It stays on as long as she
 // crawls or sits, and slides off whoever runs or jumps.

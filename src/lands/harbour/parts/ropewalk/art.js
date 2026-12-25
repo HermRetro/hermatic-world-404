@@ -1,5 +1,5 @@
 import { ink, peach } from '../../../../art/brush.js'
-import { bar, rope } from '../../../kit/parts/machinery.js'
+import { bar, rope } from '../../../kit/parts/movers/machinery.js'
 import { size } from '../../../kit/tiles.js'
 
 // The rope with everything it runs through, the marks of those who went before, and a cat who sleeps at the wrong end.

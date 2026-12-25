@@ -2,7 +2,7 @@ import { ink } from '../../../../art/brush.js'
 import { shiftX, shiftY } from '../../../kit/body.js'
 import { goose } from '../../../kit/parts/creatures/fowl.js'
 import { done } from '../../../kit/parts/finds/done.js'
-import { toward } from '../../../kit/parts/machinery.js'
+import { toward } from '../../../kit/numbers.js'
 import { size } from '../../../kit/tiles.js'
 import { hidden } from '../visitor/cloth.js'
 
