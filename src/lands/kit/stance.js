@@ -3,7 +3,7 @@ import { figure, picture, ground, middle } from '../../character/figure.js'
 import * as as from '../../character/stances.js'
 import { dropping, lifting, tossing } from '../../character/acts.js'
 import { between, loadOf } from '../../character/between.js'
-import { handling, reaching, refused, settling, wanting } from '../../character/handling.js'
+import { handling, kneeling, reaching, refused, settling, wanting } from '../../character/handling.js'
 import { holding } from '../../character/holding.js'
 import { dressed } from '../../character/dressed.js'
 import { cellOf } from './her/cells.js'
@@ -208,6 +208,12 @@ export function stances() {
     return { name, pose: holding(hold, { ...pose, low }) }
   }
 
+  // On her knees she stays there: only the hand goes to it.
+  function lowly(once, next, h) {
+    if (!once?.hands || clock - once.at > once.time / 2) return next
+    return { ...next, pose: kneeling(next.pose, gripOf(once.it, h)) }
+  }
+
   // Her hand on what she uses. In passing only the hand goes there.
   function handed(once, next, h, u) {
     const to = gripOf(once.it, h)
@@ -231,7 +237,7 @@ export function stances() {
     if (h.ride) return postured.aboard(w, h, still)
     if (h.hold) return postured.held(w, h, still)
     if (h.swimming) return postured.afloat(w, h, still)
-    if (h.low) return postured.low(w, h, still, last.name)
+    if (h.low) return lowly(once, postured.low(w, h, still, last.name), h)
     if (h.sliding && h.ground && Math.abs(h.vx) > 40) return postured.slide(h, still)
     if (h.climbing) return { ...plain, at: onRails }
     if (h.gliding && !h.ground) return postured.gliding(still)
@@ -242,7 +248,8 @@ export function stances() {
     if (once.over) return { ...next, name: 'act', pose: once.over(next.pose ?? as.stand(), u) }
     const moving = Math.abs(h.vx) > 6 || !h.ground
     if (!moving && once.keys) return { name: 'clip', pose: as.during(once, u) }
-    clip = null
+    // Coming to a stop she still says it, on her way she does not.
+    if (!h.ground || Math.abs(h.vx) > 90) clip = null
     return next
   }
 

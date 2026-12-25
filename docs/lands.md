@@ -304,8 +304,8 @@ Of the tools, parts use `stick.left` seconds, `stick.lit`, `stick.take(seconds)`
 Rules may change `h.vx`, `h.vy`, `h.flung`, and take her over:
 
 - `h.ride = { land, step(h, input, dt), stance, safe, prompt(), cover }` moves her completely; whoever set it ends it with null. Use `kit/parts/rides/ride.js` for anything on a line. `h.hold = { kind, step(h, input, dt), stance, weight, turn, prompt() }` while she hangs from something; `prompt` is the word on the button meanwhile.
-- `stance`: `stand`, `sit` (on a seat), `rest` (flat on what carries her), `hang`, `climb`, `glide`, `crank` (with `turn`), `lie`, `hold`. `h.wears = 'cloak' | 'coat' | 'boots'` and `h.holds = 'stick' | 'carry' | 'look' | 'read'` dress her until she leaves the land.
-- `act(h, 'nod' | 'tilt' | 'no' | 'startle')` from `kit/stance.js` is a gesture. `hands(h)` gives places of her hands, in paint only.
+- `stance`: `stand`, `sit` (on a seat), `rest` (flat on what carries her), `slide` (down something steep), `gift` (what she has just got sits on her head), `hang`, `climb`, `glide`, `crank` (with `turn`, or with `hands(h)`: where both her hands are, the near one first), `lie`, `hold`. A kind with `use` says with `grip(it, h)` where her hand goes, as `[x, y]`; without it that is where the thing is nearest. `h.wears = 'cloak' | 'coat' | 'boots'` and `h.holds = 'stick' | 'carry' | 'look' | 'read'` dress her until she leaves the land.
+- `act(h, 'nod' | 'tell' | 'tilt' | 'no' | 'startle')` from `kit/stance.js` is a gesture. `hands(h)` gives places of her hands, in paint only.
 - `input` in `push`, `ride` and `hold`: `left right up down`, `held` (Jump), `holdUse` (E) while pressed; `jump use upTap drop` only in the first step.
 
 ## What everybody agreed on

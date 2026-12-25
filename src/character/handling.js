@@ -47,6 +47,16 @@ export function reaching(to, [dx, dy] = wanting(to), also = null) {
   }
 }
 
+/**
+ * Down on the ground, with one hand on `to`.
+ * @param {any} pose
+ * @param {number[]} to
+ */
+export const kneeling = (pose, [x, y]) => ({
+  ...pose,
+  arms: [pose.arms[0], arm([6, 31], [x, Math.max(26, y)])],
+})
+
 /** Something small before her chest, in one hand. */
 export const showing = ([x, y]) => [null, arm([8 + x, 24 + y], [2 + x, 25 + y])]
 
