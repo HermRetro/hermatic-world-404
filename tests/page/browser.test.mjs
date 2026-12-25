@@ -847,9 +847,12 @@ test(
       await change.dispose()
     }
     // The first press may only call what stands at the other end. Aboard, another one changes nothing.
-    const ride = async () => {
+    const ride = async (to) => {
       await press('e', 2200)
       await press('e', 14000)
+      assert.equal(await scene.getAttribute('data-region'), regions[to.region].name)
+      // In the snowshed she gets off past the station, right before the way down into the clockwork.
+      if (to.key === 'main:57') await move(-32)
     }
     const area = page.locator('#area')
     let x = spawnX
@@ -857,15 +860,12 @@ test(
       await move(site.x - x)
       x = site.x
       const other = ledges[site.door]
-      await ride()
-      assert.equal(await scene.getAttribute('data-region'), regions[other.region].name)
+      await ride(other)
       await preference('reduce')
-      await ride()
-      assert.equal(await scene.getAttribute('data-region'), regions[site.region].name)
+      await ride(site)
       assert.equal(await area.textContent(), regions[site.region].name)
-      await ride()
-      assert.equal(await scene.getAttribute('data-region'), regions[other.region].name)
-      await ride()
+      await ride(other)
+      await ride(site)
       await preference('no-preference')
       await tick(300)
     }
