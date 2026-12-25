@@ -41,6 +41,10 @@ test('There is only one last tick in the Watch Room', () => {
   const heard = []
   const w = { hero: { x: 48, y: 388 }, noise: (name) => heard.push(name) }
   it.kind.start(it)
+  w.hero.x = it.x + 64
+  it.kind.step(it, w, 1 / 120)
+  assert.deepEqual(heard, ['tick'])
+  w.hero.x = it.x
   it.ticks = true
   for (let i = 0; i < 480; i++) it.kind.step(it, w, 1 / 120)
   assert.deepEqual(heard, ['tick'])

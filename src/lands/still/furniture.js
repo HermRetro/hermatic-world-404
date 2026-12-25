@@ -112,7 +112,7 @@ const loft = [
       hidden: true,
       range: 300,
       volume: 0.6,
-      when: (_, it) => it.land.kept.t < end && !it.land.state.alone,
+      when: (_, it) => it.land.kept.t < end && !it.land.state.ticking,
     }),
   ),
 ]
