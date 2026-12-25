@@ -7,7 +7,7 @@ export const people = {
     first: ['Rain.', 'Not now, dear. If you asked me I would say rain, so I have.'],
     // First meeting if it is already raining.
     firstRain: ['Rain.', 'You can tell by the bit of me under the roof. That bit is dry.'],
-    again: 'There you are. I knew the wind would bring you back.',
+    again: 'Back on the same wind, are you?',
     // SHE WHERE on the relay, before harbour/answered.
     ears: 'That one up there with the ears. That would be you, dear.',
     // First hoist anywhere.
@@ -113,7 +113,7 @@ export const people = {
     // SHIP UP with the three ropes already off, before harbour/ship.
     untied: 'One square up at the bow. More noise than I can put on the chart.',
     // harbour/ship.
-    ship: 'Late. But well.',
+    ship: "Late by my watch. Early by the ship's.",
     // harbour/arrival, hats on all twelve chairs.
     hats: 'Twelve hats. Full attendance.',
     // Rejected by a crew. Do not have him correct a sentence.
