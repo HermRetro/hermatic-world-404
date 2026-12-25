@@ -37,9 +37,9 @@ const voice = aloud($('#words'))
 const sign = plate($('#area'))
 // What is said while a part of the world is on its way.
 const held = {
-  loading: 'Loading…',
-  failed: 'Download failed · Retry',
-  reload: 'Reload from last save?',
+  loading: 'Loading...',
+  failed: 'Could not load. Retry?',
+  reload: 'Reload the last save?',
 }
 const input = controls(reset, pause, map)
 const storage = preview?.storage

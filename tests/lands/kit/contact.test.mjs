@@ -120,3 +120,19 @@ test('An explicit contact reaches the output once without becoming a call', asyn
   sound.update(g, 1 / 60)
   assert.ok(messages.some((one) => one.bus === 'effects' && one.hz >= 124 && one.hz <= 156))
 })
+
+test('A floor with steps turned off takes her weight without a dirt sound', () => {
+  const heard = []
+  const go = feet((name) => heard.push(name))
+  const ground = { land: {}, kind: {}, steps: false }
+  const h = { x: 0, y: 0, vx: 180, vy: 0, ground }
+  for (const x of [0, 20, 60, 100]) {
+    h.x = x
+    go(null, h, {}, {}, 0.2)
+  }
+  assert.deepEqual(heard, [])
+  delete ground.steps
+  h.x += 50
+  go(null, h, {}, {}, 0.2)
+  assert.deepEqual(heard, ['step wood'])
+})

@@ -23,7 +23,8 @@ function cuts(one) {
   globalThis.document = { createElement: canvasOf }
   try {
     const scene = { w: { lights: [], shifted: 0 }, g: { hero: { x: -999, y: -999 } }, t: 0, level: 1 }
-    fogs()({ width: W, height: H }, one, { ox: 0, oy: 0, W, H }, scene)
+    const box = { x: 0, y: 0, w: W, h: H }
+    fogs()({ width: W, height: H }, one, { ox: 0, oy: 0, W, H }, { ...scene, box })
   } finally {
     globalThis.document = before
   }
