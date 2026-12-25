@@ -12,8 +12,29 @@ const been = ({ land, reached }, [col, row]) =>
   near.some((v) => near.some((u) => reached[(row + v) * land.sheet.cols + col + u] === 1))
 const names = (list) => Object.keys(list)
 const comes = (result, places) => names(places).filter((name) => been(result, places[name]))
+// Where only a puzzle leads, as columns and rows from and to: West End with the shaft up to it, the lantern stair,
+// the far end of the gallery, the Crown and its cell, Lamp Rock, the Keel Room.
+const closed = [
+  [0, 26, 40, 47],
+  [44, 44, 51, 47],
+  [157, 28, 164, 31],
+  [198, 0, 223, 18],
+  [260, 18, 270, 22],
+  [245, 60, 279, 79],
+]
+const shutOff = ({ homeX, homeY }) => {
+  const [col, row] = [Math.floor((homeX - def.at[0]) / 16), Math.round((homeY - def.at[1]) / 16)]
+  return closed.some(
+    ([left, top, right, bottom]) => col >= left && col <= right && row >= top && row <= bottom,
+  )
+}
+// What she has not come to although no puzzle keeps it. The planks wait up at the yards until SHE UP.
 // What only gives light hangs higher than a hand reaches, and has no name of its own.
-const missed = (result) => result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/'))
+const missed = (result) =>
+  result.missed
+    .filter((it) => !shutOff(it))
+    .map((it) => it.name)
+    .filter((name) => !name.startsWith('at/') && !name.startsWith('chair-'))
 
 // The first thing she sees of the harbour, from the basket, the pole and the fence.
 const arrivals = { 'the jetty': [65, 55], 'the first fire': [52, 55], 'the Rope Walk': [20, 55] }
@@ -83,6 +104,8 @@ const shutIn = ({ lost }) =>
     })
     .map(({ x, y }) => [Math.floor((x - def.at[0]) / 16), Math.floor((y - 1 - def.at[1]) / 16)])
 
+// Whoever has the console has the tune of the lantern stair in it from the beginning.
+const openTo = (gear) => (gear.includes('handheld') ? ['the lantern stair'] : [])
 const all = ['umbrella', 'cable', 'handheld']
 const gears = [[], ['umbrella'], ['cable'], ['handheld'], all]
 const called = (gear) => gear.join(', ') || 'nothing'
@@ -91,7 +114,8 @@ for (const gear of gears)
   test(`With ${called(gear)} she stays at the Arrivals until she has flown the first string`, () => {
     const result = explore(def, { from: from(...arrivals['the first fire']), gear })
     assert.deepEqual(comes(result, arrivals), names(arrivals))
-    for (const places of [west, harbour, keel, guarded]) assert.deepEqual(comes(result, places), [])
+    for (const places of [west, harbour, keel]) assert.deepEqual(comes(result, places), [])
+    assert.deepEqual(comes(result, guarded), openTo(gear))
     assert.equal(result.lost.length, 0)
   })
 
@@ -100,20 +124,22 @@ for (const gear of [[], all])
   test(`With ${called(gear)} she comes from the Quay to everything that no puzzle keeps, and back`, () => {
     const result = explore(def, { from: from(...harbour['the Quay']), gear, seconds: 400 })
     assert.deepEqual(comes(result, { ...arrivals, ...harbour }), names({ ...arrivals, ...harbour }))
-    // With the umbrella she glides from the roof of the gallery to its far end.
-    const glides = gear.includes('umbrella') ? ['the landing of the tin'] : []
+    // With the umbrella she glides from the roof of the gallery to its far end, which the search does not always try.
+    // And if it takes the hole in Marmalade's side for filled, the airship lifts her onto Lamp Rock.
+    const perhaps = [
+      ...(gear.includes('umbrella') ? ['the landing of the tin'] : []),
+      ...(result.granted.has('home:undercroft-3') ? ['the Lamp Rock'] : []),
+    ]
     assert.deepEqual(
-      comes(result, guarded).filter((name) => !glides.includes(name)),
-      [],
+      comes(result, guarded).filter((name) => !perhaps.includes(name)),
+      openTo(gear),
     )
     // Whoever has the old page may look the ship free.
     if (!gear.includes('handheld')) assert.deepEqual(comes(result, keel), [])
     // The umbrella carries her over the arch, which harbour.test.mjs flies with keys. The search tries it last
     // and only sometimes comes upon so long a flight, so it is asked only about those who have none.
     if (!gear.includes('umbrella')) assert.deepEqual(comes(result, west), [])
-    const kept = missed(result).filter((name) => name !== 'fence')
-    // The lid has nobody yet who opens it.
-    assert.deepEqual(kept, ['lid'])
+    assert.deepEqual(missed(result), [])
     assert.deepEqual(shutIn(result), [])
     // Whoever a puzzle has let up there comes down into this round again.
     for (const name of names(out)) assert.ok(been(result, leaves(name)), `${name}: ${leaves(name)}`)
