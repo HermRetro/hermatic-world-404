@@ -95,7 +95,7 @@ function whistling(it, w, dt) {
   it.note = beat
   const step = errand[beat]
   if (step === undefined || (!all && beat === last)) return
-  w.noise('whistle', it.pim.x, it.pim.y - 34, { pitch: step, soft: true })
+  w.noise('whistle', it.pim.x, it.pim.y - 34, { note: step, pitch: 0.5, soft: true })
 }
 /** @type {Record<number, number>} */
 const errand = tunes.errand.notes

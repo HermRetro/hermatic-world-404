@@ -49,7 +49,12 @@ const kind = {
     if (now > it.letters) it.sent = w.time
     it.letters = now
     const at = place(it, w)
-    if (!!at !== it.on && at) w.noise('slide', at[0], at[1], { volume: 0.35, range: 300 })
+    if (at && !it.on) w.noise('whoosh', at[0], at[1], { pitch: 0.74, volume: 0.42, range: 380 })
+    if (at) w.hold('rolling', { id: it.id, x: at[0], y: at[1], pitch: 2, gain: 0.32, range: 360 })
+    if (!at && it.on) {
+      const [x, y] = it.route.at(-1)
+      w.noise('brass', x, y, { note: -3, volume: 0.32, range: 360 })
+    }
     it.on = !!at
   },
   paint(it, { d, ctx }, w) {

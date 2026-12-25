@@ -161,7 +161,7 @@ function wander(it, w, dt) {
     const u = back.t / wanders
     const x = back.x + (back.kettle.x - back.x) * u
     const y = back.y + (back.kettle.y - 24 - back.y) * u + 10 * S(knock * 2.4)
-    w.noise('hollow', x, y, { pitch: knock % 3 })
+    w.noise('hollow', x, y, { pitch: 0.8 + (knock % 3) * 0.12 })
     w.puff({ x, y, count: 4, spread: 12, life: 0.4, colors: ['#8f7f8c', '#c5a597'] })
   }
   if (before < wanders && back.t >= wanders) {

@@ -9,7 +9,7 @@ import { passages } from './passages.js'
 import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
 import { secrets } from './secrets.js'
-import { sound, voiced } from './sound.js'
+import { clock, sound, voiced } from './sound.js'
 import { touch } from './touch/index.js'
 
 // A town that fell through the ground. Its houses lie as they landed and kept everything; on the old page its
@@ -20,6 +20,7 @@ export default withBackdrop(
     at: [2480, 964],
     rooms: voiced(rooms),
     sound,
+    step: clock,
     look,
     // `round` is how many houses the round has got to, see puzzles/round.js. The others are visits: the one in which
     // she left a loaf at Number 9, brought the postman his letter and gave the lamp shop its pane. `soups` counts.

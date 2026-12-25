@@ -1,3 +1,5 @@
+import { airs as beds } from '../sound/airs.js'
+
 // What the town sounds like. Its waltz limps: in every second bar a beat is missing. From the floor of the post
 // office, where a clock still goes, the beat is there, and on the old page nothing was ever missing.
 
@@ -43,7 +45,6 @@ const airs = {
   post: {
     breath: [180, 1.2, 0.014],
     small: [
-      ['tick', 1.463, 0.4],
       ['stamp', 13, 0.35],
       ['paper', 7, 0.4],
       ['slide', 37, 0.3],
@@ -67,7 +68,6 @@ const airs = {
       ['porcelain', 8.7, 0.35],
       ['behind:talk', 11, 1],
       ['kettle', 29, 0.4],
-      ['behind:clock', 47, 0.8],
       ['drip', 13, 0.5],
     ],
     music: 0.85,
@@ -127,6 +127,23 @@ const airs = {
   },
 }
 
+// The balcony clock belongs to both pages. Let the waltz count its third beat.
+const street = {
+  ...beds.street,
+  small: beds.street.small.filter(([name]) => name !== 'behind:clock'),
+}
+
+export function clock(land, w) {
+  const beat = Math.floor(w.bar * 3)
+  const last = land.state.clockBeat
+  land.state.clockBeat = beat
+  if (last !== 1 || beat !== 2 || w.time < land.state.nextTick) return
+  land.state.nextTick = w.time + w.barLong * 0.6
+  const x = land.left + 90 * 16
+  const y = land.top + 33 * 16
+  w.noise('tock', x, y, { pitch: 0.74, volume: 0.65, range: 1480, depth: 0.18 })
+}
+
 // By column and row: its air, and how the waltz is heard there.
 const quiet = { beat: 0, run: 0, second: 0 }
 const places = {
@@ -134,12 +151,12 @@ const places = {
   '1,0': [airs.round, { mix: { beat: 0 } }],
   '2,0': [airs.steep, {}],
   '3,0': [airs.school, { room: 'far', mix: { second: 0.4 } }],
-  '0,1': ['street', { room: 'far', mix: { beat: 0.5 } }],
-  '1,1': ['street', { room: 'hall' }],
+  '0,1': [street, { room: 'far', mix: { beat: 0.5 } }],
+  '1,1': [street, { room: 'hall' }],
   '2,1': [airs.post, { whole: 1 }],
   '3,1': [airs.theatre, { room: 'hall' }],
   '0,2': ['cistern', { room: 'wall', mix: { beat: 0 } }],
-  '1,2': ['street', { room: 'hall' }],
+  '1,2': [street, { room: 'hall' }],
   '2,2': [airs.lane, { mix: { beat: 0.7 } }],
   '3,2': [airs.lamps, { room: 'wall', mix: { beat: 0.4 } }],
   '0,3': [airs.tower, { room: 'far', mix: quiet }],

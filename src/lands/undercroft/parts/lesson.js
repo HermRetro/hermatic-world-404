@@ -134,7 +134,7 @@ const pull = {
     if (board.aside < -most) {
       board.aside = most
       w.noise('spring', board.x, board.y - 50)
-    } else w.noise('ratchet', board.x, board.y - 50, { pitch: board.aside })
+    } else w.noise('ratchet', board.x, board.y - 50, { pitch: 0.9 + board.aside * 0.08 })
     return 'operate'
   },
   step(it, w, dt) {

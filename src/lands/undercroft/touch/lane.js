@@ -74,7 +74,7 @@ const pipe = answers({
   goes(it, w) {
     const beat = Math.floor((w.time - it.hit) / 0.3)
     if (beat > 0 && beat < 8 && beat !== it.beat && [0, 1, 1, 0, 1, 0, 1, 1][beat])
-      w.noise(beat % 3 ? 'plip' : 'drip', it.x, it.y - 20, { pitch: beat % 4 })
+      w.noise(beat % 3 ? 'plip' : 'drip', it.x, it.y - 20, { pitch: 0.6 + (beat % 4) * 0.1 })
     it.beat = beat
   },
   shows({ d }, s) {
