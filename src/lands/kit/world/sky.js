@@ -11,6 +11,8 @@ import { nameOf, seenHour } from '../../../nature/air.js'
 import { dayLength, weatherTypes } from '../../../nature/climate.js'
 
 const hourLong = dayLength / 24
+// She has let the hours go by once and knows how.
+const learned = 'road/hours'
 /** By a fire an hour goes by in so many seconds, while she sits there and holds Up. */
 const wound = 3
 const four = 4 + 4 / 60
@@ -32,6 +34,8 @@ export function sky(w) {
   let nature = worldState()
   let order = null
   let last = null
+  // For so many seconds she has let the hours go by.
+  let waited = 0
   // While a land is asked for its sky, it hears of the sky everywhere else.
   let asking = false
   // For how much longer the clock stands still at four minutes past four, and in which night it did so last.
@@ -90,11 +94,15 @@ export function sky(w) {
       w.awake.some(
         (it) => it.kind.rests && w.here(it) && it.kind.rests(it, w) && w.touching(it, h, it.margin ?? 0),
       ),
+    /** Whether she could let the hours go by here with Up and has never done it: then she is shown the key. */
+    untold: (h) => h.sit > 0.4 && !w.found.has(learned) && w.sky.restful(h),
     /** She sits by a fire or on a bed and holds Up: the hours run until she lets go. */
     wait(h, input, dt) {
       if (!input.up || !(h.sit > 0.4) || !w.sky.restful(h)) return
       byHand()
       moveClock(nature, dt * (hourLong / wound - 1))
+      waited += dt
+      if (waited > 1) w.found.add(learned)
       if (w.time < rushing) return
       rushing = w.time + 1
       w.noise('hours', h.x, h.y)

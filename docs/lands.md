@@ -96,7 +96,7 @@ Letters and digits are things from the room's `things`. Their square is open and
 - It is loaded when she comes within 1500 px at the side or 1000 px above or below, or while its name is in `w.wanted`. It stays loaded until the game ends.
 - Things are awake within 900 by 620 px of her. Whatever is `always` never sleeps. A thing that `returns` goes home after two seconds of sleep, on the old road after three minutes, unless `w.kept(it)`.
 - A load taken into another land goes home as soon as she leaves that land, unless something holds it. Loads stay where she left them on lifts, plates and water.
-- **Saved** are `w.found` (every kept name), `land.kept`, rooms seen, visits and where she rested. **Not saved** are `land.state`, signals set without `keep`, and where things lie. After loading, `land.state` is `{}`, `ground` runs, every thing starts at home, then `start` runs. Winding back never changes what is saved. Neither that nor a cut may ever take away a square, a page or a tool.
+- **Saved** are `w.found` (every kept name), `land.kept`, rooms seen, visits and where she rested. A save only writes what has changed on this page since it last looked, name by name and value by value, so two tabs with the same game and an older page with a newer save lose nothing. **Not saved** are `land.state`, signals set without `keep`, and where things lie. After loading, `land.state` is `{}`, `ground` runs, every thing starts at home, then `start` runs. Winding back never changes what is saved. Neither that nor a cut may ever take away a square, a page or a tool.
 
 ### Pages, and ground that changes
 
@@ -278,6 +278,8 @@ All of these may be called from hooks of the rules. **Those marked o only read a
 | o   | `w.gear.has('cable')`: what she owns. `w.gear.lights()`: her own light. `w.gear.tools`: `carry`, `stick`, `handheld`, `cable`, `umbrella`                                              |
 |     | `w.gear.give('cable')`: a tool for good. `w.gear.tools.carry.lift(it)`: a load on her head                                                                                             |
 | o   | `w.travel`: all `stops` and the `legs` between them, for `parts/travel/`. `w.game` is only for journeys between places                                                                 |
+
+Finds, gifts, tapes, letters handed over and squares that come home say through `w.beside` what she has now. A thing of your own does it with `got(w, 'item:key')` or `aloud(w, text)` from `kit/text/gained.js`.
 
 Of the tools, parts use `stick.left` seconds, `stick.lit`, `stick.take(seconds)`, `stick.douse()`, `handheld.sees(x, y)`, `handheld.drop(h)`, `cable.offer(it, h)`, `cable.plug(it, h)`, `cable.far(it)` the socket at the other end, `cable.hanging`, `cable.strain(it)` lets go when pulled too far, `cable.drop(h)`, `umbrella.covers(x, y)`, `umbrella.fill()` lets warm air open it.
 

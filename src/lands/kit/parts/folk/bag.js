@@ -1,3 +1,5 @@
+import { got } from '../../text/gained.js'
+
 // What Pim has in his bag for her: the further she has come round, the more. Sixteen people get a letter
 // from her hand, Cal and Wyn one between them. The last one is his own.
 const rounds = [
@@ -22,5 +24,6 @@ export function bagOf(w) {
 export function handOver(w) {
   const names = bagOf(w)
   for (const name of names) w.found.add('letter:' + name)
+  got(w, ...names.map((name) => 'letter:' + name))
   return names
 }

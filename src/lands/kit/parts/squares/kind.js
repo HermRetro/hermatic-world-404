@@ -1,3 +1,4 @@
+import { aloud } from '../../text/gained.js'
 import { tumble } from '../loads/tumble.js'
 import { rehome } from '../loads/holders.js'
 import { shining } from './faces.js'
@@ -50,6 +51,7 @@ function leap(it, w, dt) {
   it.mode = 'home'
   if (it.art) w.found.add('home:' + it.art).add('square:' + it.art)
   else w.keep(it)
+  aloud(w, 'The square is in its place.')
   fill(hole, w, it.face)
   part(it, w)
   w.event ??= 'square'

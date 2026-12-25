@@ -547,7 +547,7 @@ const bed = {
 }
 ```
 
-Orders of weather go on in real seconds meanwhile. Nothing in the game tells her about Up: the first room that needs it has to say so.
+Orders of weather go on in real seconds meanwhile. The first time she sits at such a place the key Up stands over her with a small sun going round it, until she has held it for a second once (`road/hours` in the save). No room has to say it.
 
 ### What the hour changes
 

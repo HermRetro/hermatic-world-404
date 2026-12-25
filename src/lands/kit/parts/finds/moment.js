@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { speck } from '../../paint/raster.js'
+import { called, got, some } from '../../text/gained.js'
 import { measure, write } from '../../text/write.js'
 
 const R = Math.round
@@ -10,6 +11,7 @@ const shown = 1.7
 /** Hers for good, whatever its name is. */
 export function keep(it, w, sound) {
   w.keep(it)
+  got(w, it.called || called(it.name) || some(it.look))
   found(it, w, sound)
 }
 

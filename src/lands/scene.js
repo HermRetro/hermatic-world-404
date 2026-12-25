@@ -3,6 +3,7 @@ import { marker } from '../interiors/trail.js'
 import { beyond } from '../lighting/air.js'
 import { cover, shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
+import { hoursKey } from './kit/paint/key.js'
 import { leaves } from './kit/paint/leaves.js'
 import { darkness } from './kit/paint/dark.js'
 import { coverOf } from './kit/paint/sealed.js'
@@ -219,6 +220,7 @@ export function landView() {
         const { x = 0, y = Math.min(0, it.h - tiny) } = it.kind.sign ?? {}
         marker(b, it.x + x, it.y - it.h - 14 + y, t, true)
       }
+      if (!w.paper && !w.rewinding && w.sky.untold(g.hero)) hoursKey(b, g.hero.x, g.hero.y - 80, t)
       ctx.restore()
       words(ctx, w, view, t)
     },
