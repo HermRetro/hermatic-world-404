@@ -147,6 +147,7 @@ function go(it, w, h, trip, input, dt) {
     it.way = -1
     it.v = 0
     it.jolt = 0.25
+    trip.toward = null
     w.noise('knock', it.x, it.y)
     return false
   }
@@ -165,6 +166,7 @@ function waitsAt(it, w) {
   const { length } = it.line
   if (!it.into || w.lands.has(it.into)) return length
   w.wanted.add(it.into)
+  it.trip.toward = it.into
   return Math.max(it.s, length / 2, length - margin)
 }
 

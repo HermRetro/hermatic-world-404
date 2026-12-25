@@ -110,6 +110,10 @@ export function prepare(g, width) {
   for (const { id } of landsNear(x, y, 1500, 1000)) approach(id)
   // What the lands ask for themselves, like the words of a page lying near or the land at the end of a line.
   for (const id of g.wild?.wanted ?? []) approach(id)
+  // The land a journey leads to may take its time. What has failed or takes too long holds the picture.
+  const { toward, overdue } = g.hero.ride ?? {}
+  const awaited = Object.hasOwn(catalog, toward ?? '') && !pack(toward)
+  if (awaited && (overdue || warmed.broken(toward))) return stream.require([toward])
   // Neither a room nor a wall of it may be missing once it can be seen.
   const seen = landsNear(x, y, width / 2 + 60, 260).filter(({ id }) => !pack(id))
   if (seen.length) return stream.require(seen.map(({ id }) => id))

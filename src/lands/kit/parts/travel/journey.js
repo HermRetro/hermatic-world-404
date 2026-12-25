@@ -118,7 +118,10 @@ const stages = {
     if (!trip.there) {
       car.open = Math.min(1, spent / dawn)
       // She waits in here until the other land has arrived, or goes home when she has had enough of it.
-      if (input.drop) trip.to = stopNamed(w, car.kind.net, trip.from.stop)
+      if (input.drop) {
+        trip.to = stopNamed(w, car.kind.net, trip.from.stop)
+        trip.toward = trip.to.land
+      }
       if (spent < art.least - calm - dawn || !w.lands.has(trip.to.land)) return
       trip.there = placeOf(w, trip.to) ?? trip.from
       trip.ready = spent
@@ -158,6 +161,7 @@ function shift(car, w, h, move) {
 function setOff(car, w, stop) {
   const { trip, art } = car
   trip.to = stop
+  trip.toward = stop.land
   w.wanted.add(stop.land)
   trip.outward = true
   car.way = 1

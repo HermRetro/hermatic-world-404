@@ -11,6 +11,7 @@ export function patience() {
   const failures = new Map()
   return {
     has: (id) => asked.has(id),
+    broken: (id) => failures.has(id),
     add: (id) => void asked.add(id),
     failed(id) {
       const count = (failures.get(id) ?? 0) + 1

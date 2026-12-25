@@ -6,6 +6,7 @@ import { mount, stand } from '../kit/parts/rides/motion.js'
 const half = 0.8
 const fast = 2600
 // How far the tape has run when the place changes, and how long it runs on for a land that is still on its way.
+// After that the picture stands still until the land is there, see `prepare` in stream/browser.js.
 const run = (fast * half) / 2
 const patience = 8
 const [wide, high] = [2400, 1600]
@@ -47,12 +48,13 @@ export function wind(w, h, to, arrived = () => {}) {
     const land = w.lands.get(place.land)
     reel = w.add(land, { kind: film, x: h.x, y: h.y + high / 2, w: wide, h: high, by: 0, speed: 0 })
     const trip = { land: place.land, stance: 'rest', safe: true, phase: 'go', cover: 0, step }
+    trip.toward = to.land
     reel.trip = trip
     mount(h, trip)
   }
 
   function change() {
-    // What never arrives is left out: the tape runs back to where she sat.
+    // A place that is nowhere is left out: the tape runs back to where she sat.
     const place = w.lands.has(to.land) ? to : from
     w.visit(place)
     h.y = Math.round(h.y)
@@ -67,7 +69,8 @@ export function wind(w, h, to, arrived = () => {}) {
     spent += dt
     h.lastFloor = h.y
     const late = !changed && spent > half
-    if (late && (w.lands.has(to.land) || spent > patience)) change()
+    if (late) hero.ride.overdue = spent > patience
+    if (late && (w.lands.has(to.land) || spent > patience + 1)) change()
     const u = Math.max(0, changed ? 2 - spent / half : Math.min(1, spent / half))
     reel.speed = fast * u
     // What stands before her goes with the picture.
