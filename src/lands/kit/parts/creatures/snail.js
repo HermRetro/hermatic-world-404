@@ -46,6 +46,13 @@ function turned(rows, dir, quarters) {
   if (!drawn.has(key)) drawn.set(key, pose(quarter(dir > 0 ? rows : mirror(rows), quarters)))
   return drawn.get(key)
 }
+/**
+ * The snail alone, for one that goes a way of its own: its middle, which way it creeps, and how many quarters
+ * it is turned.
+ */
+export const drawSnail = (b, x, y, { dir = 1, quarters = 0, shy = false }) =>
+  turned(shy ? tucked : out, dir, quarters)(b, x, y + (quarters % 2 ? 15 : 8), 1)
+
 // Middle of the shell, seen from the middle of the drawing.
 const shell = { u: 4, v: 1 }
 
