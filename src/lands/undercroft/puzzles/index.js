@@ -6,6 +6,7 @@ import { round } from './round.js'
 import { lesson } from './lesson.js'
 import { lowlight } from './lowlight.js'
 import { stall } from './stall.js'
+import { theatre } from './theatre.js'
 
 // What can be found out here. The numbers are those of the plan of this land.
-export const puzzles = [hours, lesson, lowlight, post, stall, round, lantern, cupboard]
+export const puzzles = [hours, lesson, lowlight, post, stall, round, lantern, cupboard, theatre]

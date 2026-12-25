@@ -254,3 +254,89 @@ test('10: Every other floor lets go of whoever stands, never catches her, and co
     assert.equal(floor.state, 'shut')
   }
 })
+
+// ---- 8. A Girl Arrives
+
+/** She walks to the middle of a column and stops there, looking the way she came. */
+function goTo(world, col) {
+  const { h, run } = world
+  const goal = at(col, 0).x
+  if (Math.abs(h.x - goal) > 4) {
+    const right = h.x < goal
+    const ends = () => (right ? h.x > goal - 4 : h.x < goal + 4)
+    assert.ok(run(right ? 'right' : 'left', 900, ends), 'on the way to ' + col + ' at ' + where(h))
+  }
+  return world.more(':12')
+}
+const moments = {
+  rests: (world) => goTo(world, 145).more('down:110 :10'),
+  leaps: (world) => goTo(world, 151).more('jump:20 :80'),
+  looksBack: (world) => goTo(world, 142).more('left:1 :150'),
+  knocks: (world) => goTo(world, 148).more('use:1 :10'),
+  looksAtUs: (world) => goTo(world, 139).more('left:1 use:220'),
+}
+const act = (world, names) => {
+  for (const name of names) moments[name](world)
+  return world
+}
+const told = (world) => world.thing('comedy').n
+const four = ['rests', 'leaps', 'looksBack', 'knocks']
+const screen = { gear: ['handheld'] }
+
+test('8: Five moments in the order of the poster, the last through the screen, and the trap opens for good', () => {
+  const world = play(137, 36, 'right:10 jump+right:40 right:20', screen)
+  assert.equal(rowOf(world.h.y), 33, where(world.h))
+  for (const [n, name] of four.entries()) assert.equal(told(act(world, [name])), n + 1, name)
+  assert.ok(!world.on('stage') && !world.on('supper'))
+  act(world, ['looksAtUs'])
+  assert.ok(world.on('stage'))
+  // The bag comes down only when she looks up from the screen again.
+  assert.equal(world.thing('page:crayon-3')?.gone ?? false, false)
+  world.more(':400')
+  // Down through the trap to the paper, and up the rope of the bag.
+  world.run('right', 400, () => rowOf(world.h.y) === 37)
+  world.more(':60')
+  assert.equal(rowOf(world.h.y), 37, where(world.h))
+  world.run('right', 100)
+  world.more('use:1 :60')
+  assert.ok(world.w.found.has('page:crayon-3'))
+  const later = again(world, 146, 37)
+  goTo(later, 151).more('up:200 jump+left:60 :60')
+  assert.equal(rowOf(later.h.y), 33, where(later.h))
+  assert.equal(told(later), 5)
+})
+
+test('8: A wrong moment gets a cough, and it begins again', () => {
+  const world = play(146, 33, '', screen)
+  for (const [before, wrong] of [
+    [[], 'leaps'],
+    [['rests'], 'knocks'],
+    [['rests', 'leaps'], 'knocks'],
+  ]) {
+    act(world, before)
+    assert.equal(told(world), before.length)
+    act(world, [wrong])
+    assert.equal(told(world), 0, wrong)
+  }
+  // What has been right already may be done again.
+  act(world, ['rests', 'leaps', 'leaps', 'rests'])
+  assert.equal(told(world), 2)
+  act(world, ['knocks'])
+  // Only looking about costs nothing, and neither does the fifth without the four.
+  act(world, ['rests', 'looksBack', 'looksAtUs'])
+  assert.equal(told(world), 1)
+  act(world, ['leaps', 'looksBack', 'knocks', 'looksAtUs'])
+  assert.ok(world.on('stage'))
+})
+
+test('8: Without the small screen the fifth is missing, and looking the other way is not looking at us', () => {
+  const bare = act(play(146, 33), four)
+  goTo(bare, 139).more('left:1 :300')
+  assert.ok(!bare.on('stage') && told(bare) === 4)
+  const turned = act(play(146, 33, '', screen), four)
+  goTo(turned, 139).more('right:1 use:220')
+  assert.ok(!turned.on('stage'))
+  // She turns round without putting it away.
+  turned.more('use+left:4 use:200')
+  assert.ok(turned.on('stage'), where(turned.h))
+})
