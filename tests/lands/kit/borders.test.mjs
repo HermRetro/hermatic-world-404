@@ -214,7 +214,9 @@ test('What hangs under a land hangs only where there is rock above it and open a
     assert.ok(covered(x0 + 150))
     for (let x = x0 - 40; x < x0; x++) assert.equal(covered(x), false, 'past the end of the wood')
     for (let x = x0 + 18 * 16; x < x0 + 22 * 16; x++) assert.equal(covered(x), false, 'in the shaft')
-    for (let x = x0 + 30 * 16; x < x0 + 640; x++) assert.equal(covered(x), false, 'before the wall')
+    // Up to the wall there is no gap, and only a few leaves reach over its edge.
+    for (let x = x0 + 26 * 16; x < x0 + 30 * 16; x++) assert.ok(covered(x), 'beside the wall')
+    for (let x = x0 + 31 * 16; x < x0 + 640; x++) assert.equal(covered(x), false, 'before the wall')
   } finally {
     page.end()
   }

@@ -12,6 +12,9 @@ const [up, down] = [44, 220]
 const tall = up + down
 // So far below the line there has to be nothing but air for something to hang there.
 const deep = 112
+// So far leaves reach over a trunk beside them, and up over the rock above them.
+const lap = 12
+const rise = 30
 
 // Rows of clumps, the farthest first: the height of their middles below the line, how far apart, how large.
 const kinds = {
@@ -19,20 +22,28 @@ const kinds = {
   cloud: { rows: [[2, 40, 34], [16, 46, 32], [34, 38, 26]], lit: true }, // prettier-ignore
 }
 
+const bitsOf = ({ sheet, col0, row0 }, x, y, none) => {
+  const [c, r] = [colOf(x) - col0, rowOf(y) - row0]
+  return c < 0 || c >= sheet.cols || r < 0 || r >= sheet.rows ? none : sheet.bits[r * sheet.cols + c]
+}
+
 /** Whether there is rock above the line and open air under it, so far down. */
 function bare({ first, second: lower, line }, x, far) {
   // Past the end of a land nothing hangs from it, and nothing hangs into what nobody has drawn.
-  const bits = ({ sheet, col0, row0 }, y, none) => {
-    const [c, r] = [colOf(x) - col0, rowOf(y) - row0]
-    return c < 0 || c >= sheet.cols || r < 0 || r >= sheet.rows ? none : sheet.bits[r * sheet.cols + c]
-  }
-  if (!(bits(first, line - 1, air) & solid)) return false
-  for (let y = line; y < line + far; y += size) if (!(bits(lower, y, solid) & air)) return false
+  if (!(bitsOf(first, x, line - 1, air) & solid)) return false
+  for (let y = line; y < line + far; y += size) if (!(bitsOf(lower, x, y, solid) & air)) return false
   return true
 }
 
-const open = (border, from, to, far) => {
-  for (let x = from; x < to + size; x += size) if (!bare(border, Math.min(x, to), far)) return false
+/** Whether rock goes on through the line there, as a trunk does that stands under the wood. */
+const stands = ({ first, second: lower, line }, x) =>
+  (bitsOf(first, x, line - 1, air) & bitsOf(lower, x, line, air) & solid) > 0
+
+const open = (border, from, to, far, trunks = false) => {
+  for (let x = from; x < to + size; x += size) {
+    const u = Math.min(x, to)
+    if (!bare(border, u, far) && !(trunks && stands(border, u))) return false
+  }
   return true
 }
 
@@ -52,6 +63,21 @@ function stems(put, border, x0, tone) {
   }
 }
 
+/** How many pixels a place before a trunk lies from the open air beside it, at most a few. */
+function beside(border, x) {
+  let past = 0
+  while (past <= lap && !bare(border, x - past, deep) && !bare(border, x + past, deep)) past++
+  return past
+}
+
+/** How far leaves reach up there: raggedly, and only over rock. */
+function climbs({ first, line }, x, row) {
+  const high = Math.round(rise * (1.4 * drift(x / 13, row * 9, 75) - 0.2) + 3 * speck(x >> 1, row, 75))
+  let up = 0
+  while (up < high && bitsOf(first, x, line - 1 - up, air) & solid) up++
+  return up
+}
+
 function clumps(put, border, x0, row, [middle, across, radius], { body, rim, leaf }, lit) {
   for (let n = Math.floor((x0 - 60) / across); n * across < x0 + long + 60; n++) {
     const cx = Math.round((n + 0.6 * speck(n, row, 72)) * across)
@@ -59,9 +85,14 @@ function clumps(put, border, x0, row, [middle, across, radius], { body, rim, lea
     const r = radius * (0.7 + 0.5 * speck(n, row, 71))
     // Towards an end the lower ones stay back, so that it comes out round.
     const back = r + 20 * (lit ? row : 2 - row) + 16 * speck(n, row, 70)
-    if (!open(border, cx - back, cx + back, deep)) continue
-    for (let x = Math.ceil(cx - r); x < cx + r; x++)
-      for (let v = lit ? Math.ceil(cy - r) : 0; v < cy + r * (lit ? 1.4 : 1); v++) {
+    // Crowns stand close to a trunk, a few leaves before it.
+    if (!open(border, cx - back, cx + back, deep, !lit)) continue
+    for (let x = Math.ceil(cx - r); x < cx + r; x++) {
+      const past = lit ? 0 : beside(border, x)
+      if (past > lap) continue
+      const top = lit ? Math.ceil(cy - r) : -climbs(border, x, row)
+      for (let v = top; v < cy + r * (lit ? 1.4 : 1); v++) {
+        if (past > lap * drift(v / 6, x / 20, 69)) continue
         const [dx, dy] = [x - cx, (v - cy) * 1.2]
         // Leaves make a scalloped edge, cloud a smooth one.
         const turn = Math.atan2(dy, dx)
@@ -77,6 +108,7 @@ function clumps(put, border, x0, row, [middle, across, radius], { body, rim, lea
         const leafy = !lit && speck((x + (v >> 1) * 3) >> 2, v >> 1, 79) > 0.9
         put(x, v, edge ? rim : leafy ? leaf : body)
       }
+    }
   }
 }
 
