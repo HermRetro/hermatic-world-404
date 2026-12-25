@@ -107,3 +107,31 @@ test('Everybody who comes now and then has a place to come to', () => {
     [],
   )
 })
+
+test('One bar goes quiet before Stilt plants her foot in the mud', () => {
+  const { w, run, land } = stand(187, 28, { sky: 'fog' })
+  const silent = () => land.def.sound.silent(w, land)
+  assert.ok(run('down', seconds(12), silent))
+  const began = w.time
+  const step = () => w.noises.some((n) => n.sound === 'land' && n.material === 'mud' && n.weight === 2)
+  assert.ok(
+    run('down', seconds(6), () => {
+      if (!silent()) return true
+      w.noises.length = 0
+      return false
+    }),
+  )
+  assert.ok(Math.abs(w.time - began - w.barLong) < 0.03)
+  assert.ok(step() || run('down', 6, step))
+})
+
+test('The bell on the lake bed answers once through the water', () => {
+  const { w, run } = stand(169, 28)
+  let bells = 0
+  run('down', seconds(5), () => {
+    bells += w.noises.filter((n) => n.sound === 'behind:bell').length
+    w.noises.length = 0
+    return false
+  })
+  assert.equal(bells, 1)
+})
