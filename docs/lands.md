@@ -2,7 +2,7 @@
 
 The lands are places cut from squares, with solid ground in every direction. Where no land has a room, the old road and its side trails lie. All of it shares one plane, one body, one camera, one light and one save.
 
-This is the book of rules: how a land is written, what her body can do, how things work and what everybody agreed on. Read it once completely. Then look in [every ready part](parts.md), one line for each, and go from there to the chapter that explains it. Build nothing before you have looked there. `docs/code.md` says where every file lies. `tests/lands/book.test.mjs` holds this book against the code: her numbers are played with keys, and a hook or a call that is missing here fails.
+This is the book of rules: how a land is written, what her body can do, how things work and what everybody agreed on. Read it once completely. Then look in [every ready part](parts.md), one line for each, and go from there to the chapter that explains it. Build nothing before you have looked there. `docs/code.md` says where every file lies, and [trying things out](tools.md) which tool says whether a land is in order: `node tools/lands/check.mjs <land>` after every change is the least. `tests/lands/book.test.mjs` holds this book against the code: her numbers are played with keys, and a hook or a call that is missing here fails.
 
 ## A land
 
@@ -257,7 +257,7 @@ All of these may be called from hooks of the rules. **Those marked o only read a
 | o   | `w.carts`, `w.seen`, `w.rest`: old cartridges found, rooms seen, where she rested                                                                                                                                                                                                                                                                               |
 |     | `w.add(land, spec)` with `x`, `y` in the world, `w.remove(it)`: things that come and go. `w.begin(it)`: sends one home                                                                                                                                                                                                                                          |
 |     | `w.wanted.add(id)`: loads a land from afar. `w.missing`: those still on their way                                                                                                                                                                                                                                                                               |
-| o   | `w.awake`, `w.lands`, `w.landOf(x, y)`, `w.room(h)`: things near her, lands by name, whose place it is                                                                                                                                                                                                                                                          |
+| o   | `w.awake`, `w.lands`, `w.landOf(x, y)`, `w.room(h)`: things near her, lands by name, whose place it is. `w.among.loose` are those near her that lie about, `w.rouse(it)` wakes one far away                                                                                                                                                                     |
 | o   | `w.carried`, `w.lifted`, `w.company`: what is on her head, what she ever lifted, who walks with her                                                                                                                                                                                                                                                             |
 |     | `w.target(h)`: what E would take. `w.operate(it)`: presses E on it                                                                                                                                                                                                                                                                                              |
 | o   | `w.touching(it, body, margin)`: whether they overlap. `w.covered(it)`: whether a hidden corner still hides it                                                                                                                                                                                                                                                   |
@@ -344,7 +344,3 @@ export const knob = (options) => ({ kind, ...options })
 ```
 
 **Its test** plays it with keys, `node --test tests/lands/<land>.test.mjs`: that it works, that it still holds after `w.restore`, and that it cannot be spoiled by leaving, by a load or by pressing twice. Compare things with `===` or by name, never with `assert.equal` on a thing, a land or her: printing the difference takes all the memory there is.
-
-## Trying things out
-
-The tools in `tools/lands` say whether a land is in order, draw and print it, find out where she can get and what it looks and sounds like: see [trying things out](tools.md). `node tools/lands/check.mjs <land>` after every change is the least.

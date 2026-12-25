@@ -441,3 +441,15 @@ test('Removing the low tock leaves every other clock stroke where it was', () =>
     full.filter((note) => note.hz !== 620),
   )
 })
+
+test('A room can let the wind die away without cutting the music', () => {
+  const hear = moods()
+  const place = places.edge
+  const lee = { music: { wind: 0 } }
+  assert.equal(hear(0, place, null, null, null).wind, 1)
+  assert.equal(hear(0.5, place, null, null, lee).wind, 0.5)
+  const still = hear(0.5, place, null, null, lee)
+  assert.equal(still.wind, 0)
+  assert.equal(still.mix.lead, 1)
+  assert.equal(hear(1, place, null, null, null).wind, 1)
+})
