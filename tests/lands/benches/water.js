@@ -1,6 +1,8 @@
 import { emit } from '../../../src/lighting/lights.js'
 import { look } from '../../../src/lands/burrows/look.js'
 import { barrel } from '../../../src/lands/kit/parts/loads/barrel.js'
+import { draft } from '../../../src/lands/kit/parts/currents/draft.js'
+import { pour } from '../../../src/lands/kit/parts/currents/pour.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
 import { deck } from '../../../src/lands/kit/parts/machinery.js'
@@ -19,6 +21,35 @@ const plan = (cols, rows, ...areas) => {
 const chained = (it, w) => {
   const lean = it.land.kept.swing ? 0.5 * Math.sin(w.time * 1.4) : 0
   return [it.land.left + 100 * 16 + 112 * Math.sin(lean), it.land.top + 2.5 * 16 + 112 * Math.cos(lean)]
+}
+
+// The chain ends in an iron cup that the ball hangs from by its skin.
+const chain = {
+  id: 'chain',
+  kind: {
+    always: true,
+    layer: 9,
+    paint(it, b) {
+      const [x0, y0] = [it.land.left + 100 * 16, it.land.top + 16]
+      const { ball } = it.land.things.find((one) => one.name === 'moon').all[0]
+      const long = ball.y - ball.r - y0
+      const lean = ((ball.x - x0) * long) / (ball.y - y0)
+      b.d('#11172f', x0 - 6, y0, 12, 6)
+      b.d('#694459', x0 - 5, y0, 10, 5)
+      for (let v = 5; v < long; v += 5)
+        b.d(v % 2 ? '#a45658' : '#ed965b', x0 + (lean * v) / long, y0 + v, 2, 4)
+      for (const [u, v] of [
+        [14, 6],
+        [10, 2],
+        [5, 0],
+      ])
+        b.d('#a45658', x0 + lean - u, ball.y - ball.r + v - 1, 2 * u, 4)
+    },
+  },
+  x: 0,
+  y: 0,
+  w: 16,
+  h: 16,
 }
 
 // A post with a button that changes something about the land.
@@ -167,6 +198,20 @@ export default {
         b: crate({ id: 'box' }),
       },
     },
+    {
+      // Falling water on ground and on a sinking level, and air that lifts.
+      at: [0, 5],
+      map: plan(
+        40,
+        20,
+        [1, 1, 38, 15, '.'],
+        [22, 16, 14, 3, '.'],
+        [8, 1, 1, 1, 'p'],
+        [28, 1, 1, 1, 'q'],
+        [16, 15, 1, 1, 'd'],
+      ),
+      things: { p: pour({ id: 'fall' }), q: pour({ id: 'filler' }), d: draft({ h: 12, power: 130 }) },
+    },
   ],
   things: [
     mirror({ id: 'mirror', from: 84, to: 113, y: 92, twin: (w, land) => !land.state.alone }),
@@ -183,6 +228,7 @@ export default {
     vessel({ id: 'pond', parts: [[16, 27, 23, 30]], two: true }),
     vessel({ id: 'deep', parts: [[56, 39, 63, 42]], two: true }),
     vessel({ id: 'moon', ball: { x: 99.5, y: 9, r: 88 }, two: true, path: chained }),
+    { ...chain, x: 100 * 16, y: 9 * 16 },
     ...[
       [4, 70, 17, 71],
       [24, 70, 41, 77],
@@ -193,6 +239,11 @@ export default {
       parts: [[81, 67, 118, 77]],
       flow: [-150, 0],
       ends: (w, land) => ({ left: land.left + 90 * 16, right: land.left + 108 * 16 }),
+    }),
+    vessel({
+      id: 'tub',
+      parts: [[22, 112, 35, 118]],
+      level: (w, land) => (land.state.full ? 112 : 117),
     }),
   ],
 }

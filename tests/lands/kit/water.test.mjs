@@ -1,0 +1,368 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { open } from '../../helpers/land.mjs'
+import bench from '../benches/water.js'
+import { sheetAt } from '../../../src/lands/kit/paint/water.js'
+import { hand } from '../../../src/lands/kit/parts/loads/load.js'
+import { air } from '../../../src/lands/kit/tiles.js'
+import { windAt } from '../../../src/lands/kit/parts/winds.js'
+
+const [left, top] = bench.at
+const square = 16
+/** She is put into the middle of a square, in the air or in the water, not set down on the ground. */
+function start(col, row, more = {}) {
+  const game = open(bench, { x: left + 8 * square, y: top + 17 * square, ...more })
+  return put(game, col, row)
+}
+function put(game, col, row) {
+  const y = top + row * square
+  Object.assign(game.h, { x: left + col * square, y, vx: 0, vy: 0, ground: null, lastFloor: y })
+  return game
+}
+const colOf = (it) => (it.x - left) / square
+const rowOf = (it) => (it.y - top) / square
+const middle = (h) => h.y - (h.turned ? -17 : 17)
+/** Runs step by step and answers the farthest she was moved in one of them. */
+function farthest({ h, run }, keys, ticks) {
+  let most = 0
+  for (let i = 0; i < ticks; i++) {
+    const [x, y] = [h.x, middle(h)]
+    run(keys)
+    most = Math.max(most, Math.hypot(h.x - x, middle(h) - y))
+  }
+  return most
+}
+const load = ({ w, thing }, name, col, row) => {
+  const it = thing(name)
+  hand(w, it, left + col * square, top + row * square)
+  return it
+}
+
+// ---- One water in several rooms
+
+test('Two waters pass each other in 2.4 s, and she swims where they meet', () => {
+  const game = start(39.4, 6)
+  const { h, run, thing, land } = game
+  run('', 90)
+  assert.ok(h.swimming)
+  const [high, low] = [thing('left'), thing('right')]
+  const [a, b] = [high.level, low.level]
+  land.kept.high = 'right'
+  assert.ok(farthest(game, '', 144) < 2.5, 'nothing throws her')
+  assert.ok(Math.abs(high.level - low.level) < 40, 'halfway they are nearly level')
+  assert.ok(farthest(game, '', 150) < 2.5)
+  assert.equal(high.level, b)
+  assert.equal(low.level, a)
+  assert.ok(h.ground, 'it set her down on the sill')
+  run('right', 90)
+  assert.ok(colOf(h) > 40.5 && h.swimming, 'and on into the other one')
+})
+
+test('A load floats up and down with its water', () => {
+  const game = start(8, 6)
+  const { run, thing, land } = game
+  const raft = load(game, 'raft', 20, 5)
+  run('', 200)
+  const draught = raft.y - thing('left').level
+  land.kept.high = 'right'
+  run('', 500)
+  assert.ok(raft.wet)
+  assert.ok(Math.abs(raft.y - thing('left').level - draught) < 4)
+})
+
+test('A vessel is empty where its floor is above the surface', () => {
+  const { run, thing, w } = start(30, 110)
+  const tub = thing('tub')
+  run('', 2)
+  assert.equal(tub.pools.length, 1)
+  const deep = tub.level
+  assert.equal(w.levelAt(left + 28 * square, deep + 4), deep)
+  assert.equal(w.levelAt(left + 28 * square, deep - 4), null)
+  tub.stands = 119
+  run('', 300)
+  assert.equal(tub.pools.length, 0)
+})
+
+test('A thing may answer with several rectangles, and they share the highest surface', () => {
+  const { w } = start(8, 6)
+  const rooms = [
+    { left: 0, top: 40, right: 50, bottom: 90 },
+    { left: 50, top: 10, right: 99, bottom: 90 },
+  ]
+  const pools = w.poolsOf({ kind: { pool: () => rooms } })
+  assert.deepEqual(
+    pools.map((pool) => pool.level),
+    [10, 10],
+  )
+  assert.equal(w.poolsOf({ kind: { pool: () => rooms[0] } }).length, 1)
+  assert.equal(w.poolsOf({ kind: {} }).length, 0)
+})
+
+test('A current carries her and what floats, and the water ends where it says', () => {
+  const game = start(100, 75)
+  const { h, run, thing } = game
+  const barrel = thing('adrift')
+  const before = [h.x, barrel.x]
+  run('', 60)
+  assert.ok(h.x < before[0] - 40)
+  assert.ok(barrel.x < before[1] - 20)
+  run('', 300)
+  assert.ok(!h.swimming, 'out at the open side')
+  assert.ok(colOf(h) < 90.5)
+})
+
+// ---- Two sides
+
+test('She dives through a pond, stands under it, and comes back', () => {
+  const game = start(20, 26)
+  const { h, run } = game
+  run('', 80)
+  assert.ok(h.swimming && !h.turned)
+  assert.ok(farthest(game, 'down', 150) < 4, 'the turn moves her no further than a stroke')
+  assert.equal(h.turned, true)
+  run('', 60)
+  assert.ok(h.swimming, 'she floats at the lower skin')
+  assert.ok(rowOf(h) > 29.5)
+  run('left', 160)
+  run('jump+left', 40)
+  run('left', 40)
+  assert.ok(h.ground && h.turned, 'and stands on the roof of the lower cave')
+  assert.ok(colOf(h) < 16)
+  run('down', 90)
+  assert.ok(h.low, 'where she can sit down')
+  run('', 20)
+  run('right', 200, () => h.swimming)
+  run('right', 50)
+  run('', 40)
+  run('down', 180)
+  run('', 40)
+  assert.ok(!h.turned && h.swimming)
+})
+
+test('Left stays left while she turns, and a held Down does not turn her back', () => {
+  const { h, run } = start(20, 26)
+  run('', 80)
+  const x = h.x
+  let turns = 0
+  let last = !!h.turned
+  for (let i = 0; i < 260; i++) {
+    run('down' + (i > 30 && i < 90 ? '+left' : ''))
+    if (!!h.turned !== last) turns++
+    last = !!h.turned
+  }
+  assert.equal(turns, 1)
+  assert.ok(h.x < x - 10)
+})
+
+test('A short press of Down does not take her across', () => {
+  const { h, run } = start(20, 27)
+  run('', 60)
+  run('down', 20)
+  run('', 120)
+  assert.ok(!h.turned)
+})
+
+test('A long fall goes right through and comes out one square less high', () => {
+  const heights = [4, 7].map((squares) => {
+    const { h, run } = start(60, 39 + 0.2 - squares)
+    let far = 0
+    run('', 260, () => {
+      if (h.turned && !h.swimming) far = Math.max(far, rowOf(h) - 43)
+      return false
+    })
+    return far
+  })
+  assert.equal(heights[0], 0, 'from four squares she stays in the water')
+  assert.ok(heights[1] > 5.4 && heights[1] < 6.6, 'seven became ' + heights[1])
+})
+
+test('What sinks lies on the middle as on a shelf, what floats stays on its side', () => {
+  const game = start(20, 26)
+  const heavy = load(game, 'heavy', 20, 26)
+  const crate = load(game, 'crate', 22, 26)
+  game.run('', 400)
+  const line =
+    game.thing('pond').level + (game.thing('pond').pools[0].under - game.thing('pond').level) / 2
+  assert.ok(Math.abs(heavy.y - line) <= 1)
+  assert.ok(crate.y < line + 4 && crate.wet)
+})
+
+// ---- A ball
+
+test('She swims in a ball of water while it swings, and it takes her along', () => {
+  const game = start(100, 9)
+  const { h, run, thing, land } = game
+  const { ball } = thing('moon').all[0]
+  run('', 60)
+  assert.ok(h.swimming)
+  land.kept.swing = true
+  let most = 0
+  let far = 0
+  for (let i = 0; i < 900; i++) {
+    most = Math.max(most, farthest(game, i % 400 > 150 && i % 400 < 260 ? 'down' : '', 1))
+    far = Math.max(far, Math.hypot(h.x - ball.x, middle(h) - ball.y))
+  }
+  assert.ok(most < 6, 'one step took her ' + most)
+  assert.ok(far < ball.r + 20, 'she never falls out of it')
+  assert.ok(h.swimming)
+})
+
+// ---- Ice
+
+for (const [name, col, row] of [
+  ['shallow', 10, 71.8],
+  ['deep', 33, 70.5],
+  ['dived', 33, 71.6],
+])
+  test('Ice lifts her out of the water: ' + name, () => {
+    const { h, run, w, land, thing } = start(col, row)
+    run('', 10)
+    w.set(land, 'cold', true)
+    run('', 300)
+    assert.ok(h.ground, 'she stands')
+    assert.equal(Math.round(h.y), thing(col < 20 ? 'ice0' : 'ice1').level - 3)
+    w.set(land, 'cold', false)
+    run('', 260)
+    assert.ok(col < 20 || h.swimming, 'and is back in the water')
+  })
+
+test('Ice is slippery', () => {
+  const { h, run, w, land } = start(29.5, 69)
+  w.set(land, 'cold', true)
+  run('', 300)
+  run('left', 90)
+  const x = h.x
+  run('', 90)
+  assert.ok(x - h.x > 15, 'on stone she stops within two pixels')
+})
+
+test('Under a low roof the ice waits, and she is not caught', () => {
+  const { h, run, w, land, thing } = start(54, 70.8)
+  run('', 20)
+  w.set(land, 'cold', true)
+  run('', 300)
+  const ice = thing('ice2')
+  assert.ok(!ice.floes.some((one) => one.left < h.x && one.right > h.x))
+  run('left', 400)
+  assert.ok(h.x < left + 54 * square, 'she can go')
+})
+
+test('A load is lifted onto the ice and lies on it', () => {
+  const game = start(8, 69)
+  const { run, w, land, thing } = game
+  const barrel = load(game, 'float', 32, 70)
+  run('', 200)
+  w.set(land, 'cold', true)
+  run('', 400)
+  assert.equal(Math.round(barrel.y), thing('ice1').level - 3)
+})
+
+test('A game that opens in the cold finds the ice, and a level where it belongs', () => {
+  const game = start(8, 69)
+  game.land.kept.high = 'right'
+  game.w.set(game.land, 'cold', true)
+  for (const name of ['left', 'ice1']) {
+    const it = game.thing(name)
+    it.kind.start(it, game.w)
+  }
+  assert.ok(game.thing('left').level > top + 13 * square)
+  assert.equal(game.thing('ice1').floes.length, 1)
+})
+
+// ---- The mirror
+
+test('The mirror sets apart what it shows differently, and only that', () => {
+  const { thing, run, land, w } = start(94, 88)
+  run('', 30)
+  assert.ok(thing('false').layer >= 100, 'painted after the picture was taken')
+  assert.ok(!(thing('true').layer >= 100))
+  const mirror = thing('mirror')
+  assert.equal(typeof mirror.apart.get(thing('house')).way, 'function')
+  assert.equal(mirror.twin(w, land), true)
+  land.state.alone = true
+  assert.equal(mirror.twin(w, land), false)
+  thing('false').twin = true
+  run('', 2)
+  assert.ok(!(thing('false').layer >= 100), 'and back in its place')
+})
+
+test('The mirror breaks where something falls into it, for a while', () => {
+  const { thing, run, h } = start(104, 88)
+  run('', 60)
+  const mirror = thing('mirror')
+  assert.ok(mirror.ripples.some((one) => Math.abs(one.x - h.x) < 20))
+  run('', 400)
+  assert.equal(mirror.ripples.length, 0)
+})
+
+// ---- Falling water, air and rain
+
+test('Falling water goes down with the surface it lands on', () => {
+  const { land, run, thing } = start(30, 110)
+  const [fall, tub] = [thing('filler'), thing('tub')]
+  run('', 200)
+  assert.equal(fall.head, tub.level)
+  land.state.full = true
+  run('', 400)
+  assert.equal(fall.head, tub.level)
+  let splashes = 0
+  land.state.full = false
+  run('', 400, () => {
+    if (fall.head < fall.end - 8) splashes++
+    return false
+  })
+  assert.equal(splashes, 0, 'it never lets go of it')
+  assert.equal(fall.head, tub.level)
+})
+
+test('Under her umbrella she stays dry, and the stick goes on burning', () => {
+  const { h, w, run, thing } = start(8.3, 116, { gear: ['umbrella'] })
+  let doused = 0
+  w.gear.tools.stick.douse = () => doused++
+  run('', 60)
+  assert.ok(doused > 0)
+  run('up', 60)
+  doused = 0
+  run('up', 60)
+  assert.equal(doused, 0)
+  assert.ok(thing('fall').head < h.y - 40, 'it ends on the canopy')
+  assert.ok(w.sheltered(h.x, h.y - 20))
+})
+
+test('Rising air tells the umbrella, and a held Jump opens it', () => {
+  const { h, run } = start(16.5, 116, { gear: ['umbrella'] })
+  run('', 20)
+  run('jump', 200)
+  assert.ok(h.gliding)
+  assert.ok(rowOf(h) < 110)
+})
+
+test('The wind of a fan can be asked for like any other', () => {
+  const { w, thing, run } = start(8, 116)
+  const fan = thing('d')
+  run('', 2)
+  assert.equal(windAt(w, fan.x, fan.y - 20), 0, 'straight up is not sideways')
+  fan.way = [1, 0]
+  fan.blow = 1
+  assert.equal(windAt(w, fan.x, fan.y - 20), fan.power)
+})
+
+test('Rain asks whether anything is above a place', () => {
+  const { w } = start(8, 116)
+  assert.ok(w.sheltered(left + 5 * square, top + 115 * square), 'in a cave')
+  Object.assign(w.plane, { bitsAt: () => air, filled: () => false })
+  assert.ok(!w.sheltered(left + 5 * square, top + 115 * square), 'under the sky')
+})
+
+test('The painter takes the squares of the page that shows there', () => {
+  const [now, then] = [{ name: 'now' }, { name: 'then' }]
+  const land = { sheet: now }
+  const w = { plane: { pageAt: (x) => (x > 100 ? 'then' : 'now') } }
+  assert.ok(sheetAt(land, w, 0, 0) === now)
+  land.pages = new Map([
+    ['now', now],
+    ['then', then],
+  ])
+  assert.ok(sheetAt(land, w, 0, 0) === now)
+  assert.ok(sheetAt(land, w, 20, 0) === then)
+})
