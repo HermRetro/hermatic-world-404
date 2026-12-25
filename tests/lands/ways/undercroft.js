@@ -23,7 +23,7 @@ export default [
     needs: ['gear:handheld'],
     gives: ['stage'],
   },
-  { does: 'through the trap under the stage lies a page', at: [148, 36], needs: ['stage'], gives: ['page:crayon-3'] }, // prettier-ignore
+  { does: 'through the trap under the stage lies a page', at: [154, 36], needs: ['stage'], gives: ['page:crayon-3'] }, // prettier-ignore
   { does: 'puzzle 9: a wet book outweighs the stone', at: [94, 95], gives: ['lift'] },
   {
     does: 'puzzle 10: she hangs by the neckties until the floor is a wall',

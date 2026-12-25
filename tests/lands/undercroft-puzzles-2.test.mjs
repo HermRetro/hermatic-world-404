@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
+import ways from './ways/undercroft.js'
 import def from '../../src/lands/undercroft/index.js'
 
 // Puzzles 8 to 14, played with keys. Columns and rows of the land; a row is that of a floor.
@@ -297,9 +298,11 @@ test('8: Five moments in the order of the poster, the last through the screen, a
   world.run('right', 400, () => rowOf(world.h.y) === 37)
   world.more(':60')
   assert.equal(rowOf(world.h.y), 37, where(world.h))
-  world.run('right', 100)
+  const [col, row] = ways.find((way) => way.gives.includes('page:crayon-3')).at
+  goTo(world, col)
+  assert.equal(where(world.h), col + ',' + (row + 1))
   world.more('use:1 :60')
-  assert.ok(world.w.found.has('page:crayon-3'))
+  assert.ok(world.w.found.has('page:crayon-3'), where(world.h))
   const later = again(world, 146, 37)
   goTo(later, 151).more('up:200 jump+left:60 :60')
   assert.equal(rowOf(later.h.y), 33, where(later.h))
