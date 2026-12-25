@@ -113,7 +113,7 @@ const buoy = toy({
   h: 34,
   dy: 36,
   free: true,
-  reach: 44,
+  reach: 8,
   word: prompts.push,
   lasts: 2.6,
   does: (it, w) => void w.play(it, 3, { name: 'clink', sound: 'bell', up: 26, range: 220, pitch: 4 }),
@@ -399,7 +399,7 @@ export const lakeTrifles = [
   at(144, 27, rope),
   at(113, 39, bats({ count: 6, over: [30, 0], w: 30 })),
   // The last boards before the gap stay free: E belongs to the handheld there (puzzle 15).
-  at(188, 27, { ...buoy, reach: 8 }, { ...buoy, id: 'bell-buoy-2', dx: 200 * 16 - 188 * 16 }),
+  at(188, 27, buoy),
   at(209, 27, glass),
   at(212, 27, trap),
   at(230, 29, otter({ range: 50, free: true })),
