@@ -101,11 +101,16 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
       }
       return pen
     },
+    /** A shape with a colour inside and an outline of ink. `round` as in `curve`. */
+    shape(points, inside, round = false) {
+      pen.use(inside).fill(points).use('ink')
+      return pen[round ? 'curve' : 'path']([...points, points[0], points[1]])
+    },
     box(x, y, w, h) {
       return pen.path([x, y, x + w, y, x + w, y + h, x, y + h, x, y])
     },
     ring(x, y, r, ry = r) {
-      const steps = Math.max(10, Math.round(r * 5))
+      const steps = Math.max(10, Math.round(Math.max(r, ry) * 7))
       for (let i = 0; i < steps; i++) {
         const a = (i / steps) * Math.PI * 2
         dab(x + Math.round(Math.cos(a) * r), y + Math.round(Math.sin(a) * ry))
