@@ -848,7 +848,7 @@ at(45, 75, book({ id: 'guests', title: 'Guests', on: 'lectern', cover: 'teal', l
 
 ### `heightMarks`
 
-`heightMarks({ id, from: 6, to: 9, last, says })`: a doorpost with a stroke for each year, 14 by 52 px. Where the last is hers a new one appears once she stands against it for 1.2 s; kept.
+`heightMarks({ id, from: 6, to: 9, last, says })`: a doorpost with a stroke for each year, 14 by 52 px, and the first and last age on small boards at its left side. Where the last is hers a new one appears once she stands against it for 1.2 s; kept.
 
 ```js
 at(51, 75, heightMarks({ id: 'marks', from: 6, to: 9 })),
