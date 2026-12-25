@@ -16,8 +16,10 @@ const aboutOf = (it, w) =>
 function floorOf(it, w) {
   const left = Math.floor(it.x - it.w / 2)
   const heights = []
+  // What sinks under her is where she stands on it, or she would leap from higher than she ever can.
+  const { floor, borne = floor } = it.kind
   for (let x = left; x <= it.x + it.w / 2 + 1; x++)
-    heights.push(Math.abs(x - it.x) > it.w / 2 ? null : (it.kind.floor(it, x, w) ?? null))
+    heights.push(Math.abs(x - it.x) > it.w / 2 ? null : (borne.call(it.kind, it, x, w) ?? null))
   return { left, heights, about: { ...aboutOf(it, w) } }
 }
 
@@ -74,7 +76,8 @@ function standIn(it, pose) {
 
 /** A pose with what stands in for the thing: her own ground, the boxes, floors, ropes and pools for `w`. */
 function ready(it, pose) {
-  const thing = standIn(it, pose)
+  // A floor that is hers alone goes by what she does. No moment of it can stand in for that.
+  const thing = pose.floor?.about.hers ? it : standIn(it, pose)
   pose.thing = thing
   for (const one of [...pose.boxes, ...pose.pools]) one.thing = thing
   return pose

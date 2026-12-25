@@ -78,11 +78,9 @@ export function search(
   const link = (n) => {
     if (self >= 0 && n >= 0) links[self].add(n)
   }
-  const feet = (h) => (h.turned ? h.y : h.y - 1)
-  // Whole pixels. Rounded up, a place in the water could lie in the square she has just come from, and she would
-  // never get any further.
-  const whole = (kind, x) =>
-    kind === swim && colOf(Math.round(x)) > colOf(x) ? Math.floor(x) : Math.round(x)
+  // Whole pixels. Rounded up, a place in the water or on a rope could lie in the square she has just come from,
+  // and she would never get any further.
+  const whole = (v, square) => (square(Math.round(v)) > square(v) ? Math.floor(v) : Math.round(v))
 
   // A leap into the open sky over the land comes down again.
   function leave(h) {
@@ -93,8 +91,10 @@ export function search(
 
   /** Notes a place, new or not, and that there is a way to it from where she set out. */
   function meet(kind, h) {
-    const s = h.turned ? -1 : 1
-    const i = indexAt(h.x, kind === hang ? h.y - s * palms : feet(h))
+    // Her hands say in which square she hangs, her feet everywhere else.
+    const up = kind === hang ? (h.turned ? -palms : palms) : h.turned ? 0 : 1
+    // The body stands on whole pixels, so its square is the one that the rounded place lies in.
+    const i = indexAt(kind === swim ? h.x : Math.round(h.x), h.y - up)
     if (i < 0) {
       leave(h)
       return { n: -1, known: true }
@@ -113,8 +113,9 @@ export function search(
       i,
       kind,
       turned: !!h.turned,
-      x: whole(kind, h.x),
-      y: Math.round(h.y),
+      // On a rope she has hold of it by the rounded pixel.
+      x: kind === swim ? whole(h.x, colOf) : Math.round(h.x),
+      y: kind === stand ? Math.round(h.y) : whole(h.y, (y) => rowOf(y - up)),
       low: h.low,
       ...held(kind, h),
     })
@@ -172,8 +173,9 @@ export function search(
   })
 
   // The open squares that one leap from a place could possibly pass, nearest first. This is what keeps the
-  // search short: nothing is tried from where there is nothing to be had.
-  const passed = new Int32Array(count)
+  // search short: nothing is tried from where there is nothing to be had. Where something turns her over on the
+  // way, the leap goes on the other way up; those squares stand behind all others, `count` further on.
+  const passed = new Int32Array(count * 2)
   let marked = 0
   function envelope(node, far = false) {
     if (far ? node.far : node.envelope) return far ? node.far : node.envelope
@@ -184,24 +186,35 @@ export function search(
         Math.abs(it.y - node.y) < it.h + 260,
     )
     const { up, across, drift } = far || windy ? blown : bare
-    const c0 = node.i % cols
-    const r0 = Math.floor(node.i / cols)
     const s = node.turned ? -1 : 1
     const list = [node.i]
+    // Where she set out, and where she can first have been turned over.
+    const from = [node.i, -1]
     const mark = ++marked
     passed[node.i] = mark
-    for (const i of list) {
+    for (const n of list) {
+      const over = n >= count ? 1 : 0
+      const i = n % count
       const c = i % cols
+      const [c0, r0] = [from[over] % cols, Math.floor(from[over] / cols)]
       for (const next of [c ? i - 1 : -1, c + 1 < cols ? i + 1 : -1, i - cols, i + cols]) {
-        if (next < 0 || next >= count || passed[next] === mark || scene.shut(next)) continue
-        const fallen = (Math.floor(next / cols) - r0) * s
+        const spot = next + over * count
+        if (next < 0 || next >= count || passed[spot] === mark || scene.shut(next)) continue
+        const fallen = (Math.floor(next / cols) - r0) * (over ? -s : s)
         if (fallen < -up || Math.abs((next % cols) - c0) > across + Math.max(0, fallen) * drift) continue
-        passed[next] = mark
-        list.push(next)
+        passed[spot] = mark
+        list.push(spot)
       }
+      const other = over ? i : i + count
+      if (!scene.turns[i] || passed[other] === mark) continue
+      if (!over && from[1] < 0) from[1] = i
+      passed[other] = mark
+      list.push(other)
     }
     return (node[far ? 'far' : 'envelope'] = Int32Array.from(list))
   }
+  // Which way up she is in a square of that list.
+  const turnedIn = (node, n) => node.turned !== n >= count
 
   function enter(one, at) {
     stage = one
@@ -224,7 +237,7 @@ export function search(
     for (const one of own ? [own, ...stages] : stages) {
       // Only where something near her is different is a picture worth another try.
       let sum = 0
-      for (const i of envelope(node, far)) sum = (Math.imul(sum, 31) + one.varied[i]) | 0
+      for (const i of envelope(node, far)) sum = (Math.imul(sum, 31) + one.varied[i % count]) | 0
       if (seen.has(sum) || (one.n && !sum && one !== own)) continue
       seen.add(sum)
       if (node.ride && !seated(one)) carry(node, one)
@@ -259,7 +272,7 @@ export function search(
   const umbrella = gear.includes('umbrella')
   const leap = (at) => legs.leap(at)
   const leapHard = (at) => legs.leap(at, true)
-  const lacks = (node) => (i) => missing(i, node.turned)
+  const lacks = (node) => (n) => missing(n % count, turnedIn(node, n))
   const wanted = (node, want, far = false) => envelope(node, far).some(want)
   // The first in the row, or the one nearest to where it wants to get.
   function next(list) {
@@ -299,23 +312,27 @@ export function search(
   // Whatever is still missing gets a second, stubborn look from the places nearest to it.
   // Not for long where it is only a square or two at the end of a floor.
   const patience = 20
-  const stubborn = new Uint8Array(count)
+  const stubborn = [new Uint8Array(count), new Uint8Array(count)]
   function insist() {
     const before = nodes.length
-    for (const patch of patches(land.sheet, (i) => missing(i, false) && !stubborn[i])) {
-      if (late()) break
-      for (const i of patch) stubborn[i] = 1
-      const inside = new Set(patch)
-      const tries = patch.length > 2 || patch.some((i) => touched?.(i)) ? patience : 4
-      const seats = []
-      for (const node of nodes) {
-        const near = !node.insisted && !node.turned ? envelope(node).findIndex((i) => inside.has(i)) : -1
-        if (near >= 0) seats.push({ node, near })
-      }
-      for (const { node } of seats.sort((a, b) => a.near - b.near).slice(0, tries)) {
-        if (!patch.some((i) => missing(i, false)) || late()) break
-        node.insisted = true
-        expand(node.n, leapHard)
+    for (const turned of [false, true]) {
+      const done = stubborn[+turned]
+      for (const patch of patches(land.sheet, (i) => missing(i, turned) && !done[i])) {
+        if (late()) break
+        for (const i of patch) done[i] = 1
+        const inside = new Set(patch)
+        const tries = patch.length > 2 || patch.some((i) => touched?.(i)) ? patience : 4
+        const seats = []
+        for (const node of nodes) {
+          const within = (n) => inside.has(n % count) && turnedIn(node, n) === turned
+          const near = !node.insisted ? envelope(node).findIndex(within) : -1
+          if (near >= 0) seats.push({ node, near })
+        }
+        for (const { node } of seats.sort((a, b) => a.near - b.near).slice(0, tries)) {
+          if (!patch.some((i) => missing(i, turned)) || late()) break
+          node.insisted = true
+          expand(node.n, leapHard)
+        }
       }
     }
     return nodes.length > before
@@ -326,11 +343,11 @@ export function search(
     for (const node of nodes) {
       // Leaps reach further where the ground itself has opened.
       if (opened) node.envelope = node.far = null
-      if (!wanted(node, (i) => marks[i])) continue
+      if (!wanted(node, (i) => marks[i % count])) continue
       node.leapt = node.glided = node.insisted = false
       fresh.push(node.n)
     }
-    for (const i of marks.keys()) if (marks[i]) stubborn[i] = 0
+    for (const list of stubborn) for (const i of marks.keys()) if (marks[i]) list[i] = 0
   }
 
   /** Sets her down somewhere from outside: at the start, or where a thing took her. Answers with that place. */
@@ -355,6 +372,7 @@ export function search(
     ways,
     legs,
     envelope,
+    turnedIn,
     expand,
     leap,
     leapHard,

@@ -98,7 +98,7 @@ export const squares = {
   // a cream corner of a 3
   'overflow-1': { from: 'letter:3', lies: ['overflow', -1064, 3428], home: ['overflow', -1624, 3684] },
   // water between two glass edges
-  'overflow-2': { from: 'water', lies: ['overflow', -920, 3556], home: ['waterworks', 856, 1156] },
+  'overflow-2': { from: 'water', lies: ['overflow', -920, 3556], home: ['waterworks', 808, 1156] },
   // a small shop pane, a lamp behind it, no cross
   'overflow-3': { from: 'window', lies: ['overflow'], home: ['undercroft', 4536, 1860] },
   // black rock with a violet vein, half a stovepipe
