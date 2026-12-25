@@ -354,3 +354,24 @@ test('Players take turns, leave whole bars empty, and a mended world adds an ans
   assert.notDeepEqual(play({ rain: 1 }), play({}))
   assert.ok(play({ old: true }).every((one) => one.pan === 0 && (one.hz >= 125 || one.gain < 0.02)))
 })
+
+test('A ride in a hall leaves eight voices free, including notes already scheduled', () => {
+  for (const id of lands) {
+    const play = band()
+    const now = stage(id, {
+      ride: true,
+      moving: 1,
+      home: 24,
+      night: 0.9,
+      rain: 1,
+      mood: { mix: everything, whole: 1, echo: 0.35 },
+    })
+    let ends = []
+    for (let tick = 0; tick < 400; tick++) {
+      const at = tick * eighth
+      ends = ends.filter((end) => end > at - 0.075)
+      for (const note of play(tick, now, eighth)) ends.push(at + (note.delay ?? 0) + note.duration)
+      assert.ok(ends.length <= 24, id + ' ' + tick)
+    }
+  }
+})
