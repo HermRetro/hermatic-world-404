@@ -22,7 +22,7 @@ export const people = {
     supper: 'One bowl and a spoon. The spoonful is theirs.',
     dawn: "They've been up since four. I know because they live in my hat.",
     night: 'One stays up to let the late ones in. We take turns.',
-    wind: 'One bee is a rumour. All of them are a coat.',
+    wind: 'All on the same side of my hat again. I have to lean.',
     rain: 'Dry under here. Mind where the wet ones land.',
     snow: "They've put wax round the windows. I was looking out of that one.",
     // She has the loaf from the picnic or has met the goat, before gear:umbrella.
@@ -76,7 +76,7 @@ export const people = {
     evening: 'Two cups. One is for whoever it is.',
     night: 'Moths like a cool lamp. So do I.',
     asleep: 'Leave the leaves.',
-    wind: "I don't fix the wind. We share a wall.",
+    wind: 'I swept your end twice. Now you have my leaves too.',
     rain: 'Dry seat. I was on it.',
     snow: 'Bench to yourself today. Even the little ones have gone under cover.',
     // Before item:hat.
