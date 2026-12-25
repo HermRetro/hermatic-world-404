@@ -206,6 +206,7 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | `prompt(it, w)`              | the word on the button, best one of `prompts` in `src/lands/words.js`, or null when it does not answer now                 |
 | `wants(it, w, load)`         | the word instead of `prompt` while she carries something; without it `prompt` answers then too, except on loads and `both` |
 | `first(it, w)`               | px by which it is preferred when several are in reach                                                                      |
+| `passing`                    | true for a small thing nothing depends on: whoever goes on holding E after it has answered opens her handheld              |
 | `touch(it, w, h)`            | every step in which she overlaps it, after she has moved                                                                   |
 | `hear(it, w, call)`          | something was called near it: `{ name, x, y, by, range, note, voice, sound, after, from, through }`                        |
 | `box(it, w)`                 | `{ left, top, right, bottom, ledge? }` or a list: solid, collected before the step                                         |

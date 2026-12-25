@@ -20,6 +20,7 @@ const order = [
   'tear',
   'ripple',
   'smear',
+  'rush',
   'mosaic',
   'snow',
   'fog',

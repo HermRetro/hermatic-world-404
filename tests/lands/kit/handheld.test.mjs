@@ -20,6 +20,24 @@ test('Nothing happens on E before she owns it', () => {
   assert.equal(w.gear.prompt(h), null)
 })
 
+test('A small thing answers E, and whoever goes on holding it looks at the old page all the same', () => {
+  for (const passing of [true, false]) {
+    const { h, w, land, run } = at(26)
+    let answered = 0
+    const kind = { passing, prompt: () => 'Touch', use: () => (answered++, 'operate') }
+    w.add(land, { kind, x: h.x, y: h.y, w: 20, h: 20 })
+    run('', 10)
+    run('use', 5)
+    run('', 60)
+    assert.ok(!h.looking && answered === 1)
+    run('use', 90)
+    assert.equal(!!h.looking, passing)
+    assert.equal(answered, 2)
+    run('', 60)
+    assert.ok(!h.looking)
+  }
+})
+
 test('The old bridge carries her only as long as the screen is up', () => {
   const { h, run, events } = at(7)
   run('', 10)
