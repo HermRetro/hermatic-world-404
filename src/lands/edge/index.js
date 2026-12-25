@@ -3,6 +3,7 @@ import { actors, layers, ownCountry } from './behind.js'
 import { far, keepStones } from './far.js'
 import { look } from './look/index.js'
 import { passages } from './passages.js'
+import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
 import { slabs } from './slabs.js'
 
@@ -21,7 +22,7 @@ export default {
     backdrop: (ctx, scene) => ownCountry(ctx, scene, () => behind.paint(ctx, scene)),
     front: behind.front,
   },
-  things: [far, slabs, passages],
+  things: [far, slabs, passages, puzzles],
   // It is always evening here, until somebody lets the stars down.
   sky: (w) => (w.hour() >= 22 || w.hour() < 5 ? null : evening),
   start: behind.start,
