@@ -354,7 +354,7 @@ test('Options no part knows and texts nobody wrote are found in the code', () =>
     found(`import { lever } from '../kit/parts/switches/lever.js'
       import { cart } from '../kit/parts/rides/index.js'
       lever({ sets: 'a', id: 'b', dx: 2 })
-      lever({ sest: 'a' })
+      lever({ sest: 'a' }, { Y: '#fff' })
       cart({ to: [2, 0], halfwy: [1, 0], mine: 1 })
       const draw = (it) => it.mine`),
     [
