@@ -163,11 +163,9 @@ export function backing({
   tones = ['#141a36', '#191f3e', '#202a4c', '#253458'],
   reach = 34,
   grain = 1,
-  pattern = null,
 } = {}) {
   const c = tones.map((one) => tint(one))
   return {
-    pattern,
     tone(x, y, gap) {
       const n = drift(x * 0.017, y * 0.023, 21) * 0.62 + drift(x * 0.051, y * 0.063, 22) * 0.38
       const open = Math.min(1, gap / reach)
