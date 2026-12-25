@@ -192,7 +192,8 @@ function snores(it, b, w, t, lies) {
  *     `stop` (the `name` of where they are), `again` (after so many talks), `test(w, it)`
  *   - effects, once it has been heard to the end: `sets` a signal (kept, unless `keep: false`), `gives` a
  *     thing, a paper, the name of a tool or a name with a colon, `feels` a mood, `then(w, it)`
- *   - `hail` they say it themselves when she comes near, `once` never again
+ *   - `hail` they say it themselves when she comes near, or with 'now' also as soon as it holds while she is
+ *     there, `once` never again
  *   The most fitting beat that was not said yet comes first; nothing is repeated before all was heard, and
  *   never twice in a row.
  * - `mutters` what they say to themselves, more often while she sits still; conditions work here too
