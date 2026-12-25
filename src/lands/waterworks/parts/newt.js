@@ -84,6 +84,8 @@ const near = (it, w) => {
     : h.x > px(82) && h.x < px(158) && h.y > py(24) && h.y < py(61)
 }
 
+const busy = (h) => h.ride || h.hold || abs(h.vx) > 20
+
 // Its errands, one after the other: [column, row or null, what then, speed].
 const passage = {
   t: [[mouth.t, throat.middle], [71, throat.middle], [84, throat.middle], [96, 56], [bells.n, 52]], // prettier-ignore
@@ -125,8 +127,11 @@ function knock(it, w) {
     it.gaze = 4
     w.call('newt', it.x0, it.y0, it, 500)
     if (near(it, w)) return
-    // Whoever rang is a long way off, and is shown who came.
-    if (w.time - it.shown > 20) w.glance(px(71), py(57), 2.4)
+    // Whoever rang is a long way off, and is shown who came, unless she has gone on already.
+    if (w.time - it.shown > 20 && !busy(w.hero)) {
+      w.glance(px(71), py(57), 2.4)
+      it.peek = w.gaze
+    }
     it.shown = w.time
     return
   }
@@ -290,6 +295,10 @@ const kind = {
   },
   step(it, w, dt) {
     it.clock += dt
+    if (it.peek && busy(w.hero)) {
+      if (w.gaze === it.peek) w.gaze = null
+      it.peek = null
+    }
     for (const side of ['t', 'n'])
       if (w.on(it.land, 'call-' + side)) {
         if (!it.called) call(it, w, side)

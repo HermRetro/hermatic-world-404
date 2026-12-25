@@ -48,6 +48,10 @@ test('The newt comes through the Throat to the bell only while both waters stand
     run('', 12 * second, () => newt.gaze > 0 && colOf(newt.x0) > 56),
     'it has come to the Throat',
   )
+  assert.ok(world.w.gaze, 'and she is shown it')
+  run('right', 20)
+  assert.ok(!world.w.gaze, 'as soon as she goes on, the picture is hers again')
+  run('left', 20)
   run('', 3 * second)
   assert.equal(land.kept.newt, 't')
   assert.equal(marks(land), '0213')
