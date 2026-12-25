@@ -12,7 +12,21 @@ import * as west from '../trails/districts/west.js'
 import * as east from '../trails/districts/east.js'
 import * as north from '../trails/districts/north.js'
 import * as lands from './country.js'
-const modules = { paths, lake, west, east, north, voyage, coast, valleys, highlands, rooms, lands }
+import * as books from '../lands/books.js'
+const modules = {
+  paths,
+  lake,
+  west,
+  east,
+  north,
+  voyage,
+  coast,
+  valleys,
+  highlands,
+  rooms,
+  lands,
+  books,
+}
 export const pack = (id) => modules[id]
 
 /** @returns {Promise<void> | undefined} */
