@@ -146,3 +146,247 @@ test('2: Whoever pulls too often gets it back from the other side', () => {
   // Left in the middle and loaded again, it hangs as it first did.
   assert.equal(again(world, 138, 17).thing('board').aside, 2)
 })
+
+// ---- 6. Low light
+
+/** She stands on the bob, and with the key along its motion it swings as wide as she wants. */
+function swinging(hour, degrees) {
+  const world = play(65, 14)
+  world.w.sky.setHour(hour)
+  world.run('jump', 66)
+  const bob = world.thing('heavy-bob')
+  world.run('', 60)
+  const on = () => world.w.rests(world.h.ground, bob)
+  assert.ok(on(), where(world.h))
+  const out = () => (bob.angle * 180) / Math.PI
+  for (let n = 0; n < 6000 && bob.width < (degrees * Math.PI) / 180; n++)
+    world.run(Math.cos(bob.turn) >= 0 ? 'right' : 'left')
+  assert.ok(on(), 'pumped away at ' + out())
+  return Object.assign(world, { bob, out, ridden: on, dial: world.thing('dial') })
+}
+/** Off the bob to one side, as far out as it swings. */
+function off(world, side, before = 1.5) {
+  const { bob, out } = world
+  world.run('', 800, () => side * out() > (bob.width * 180) / Math.PI - before && side * Math.cos(bob.turn) > 0) // prettier-ignore
+  const key = side > 0 ? 'right' : 'left'
+  world.run(key, 3)
+  world.run(key + '+jump', 40)
+}
+
+/** Runs into the niche and says how high she stands. */
+function landed(world, side) {
+  const { h } = world
+  world.run(side > 0 ? 'right' : 'left', 60, () => !!h.ground)
+  world.run('', 60)
+  return rowOf(h.y)
+}
+
+/** From where she came down, up the ledges on that side as high as `floor`. */
+function climb(world, side, floor) {
+  const { h, bob } = world
+  const [out, back] = side > 0 ? ['right', 'left'] : ['left', 'right']
+  if (rowOf(h.y) === 10 && floor < 10) world.more(`jump:28 ${out}+jump:40 :60`)
+  if (rowOf(h.y) !== 7 || floor > 4) return
+  world.run(back, 200, () => side * (h.x - bob.homeX) < 194)
+  world.run(back + '+jump', 90)
+  world.run('', 60)
+}
+
+// Swings to the light, leaves the bob alone, is carried over and turns the pointer there.
+for (const [name, hour, degrees, floor, side] of [
+  ['low in the west', 7, 34, 10, -1],
+  ['in the middle of the east', 15, 44, 7, 1],
+  ['at the top of the west', 11, 51.9, 4, -1],
+])
+  test('6: The coin of light lies ' + name, () => {
+    const world = swinging(hour, degrees)
+    const { h, bob, dial, w } = world
+    assert.equal(dial.free, null)
+    off(world, side)
+    landed(world, side)
+    climb(world, side, floor)
+    assert.equal(rowOf(h.y), floor, where(h))
+    assert.equal(dial.free, 5 - dial.lit, 'the lid across stands open')
+    // Even if the hour moves on meanwhile.
+    w.sky.setHour(hour + 3)
+    const back = side > 0 ? 'left' : 'right'
+    const wide = bob.width
+    // The ledge below is the place to get on from.
+    if (floor === 4) world.run(side > 0 ? 'right' : 'left', 60, () => rowOf(h.y) > 4)
+    if (floor < 10) {
+      world.run(back, 60, () => rowOf(h.y) > 7 || side * (h.x - bob.homeX) < 176)
+      world.run('', 60)
+      assert.equal(rowOf(h.y), 10, where(h))
+    }
+    world.run(back, 200, () => side * (h.x - bob.homeX) < 158)
+    // She jumps while it comes towards her.
+    const near = () => side * world.out() > 0 && side * world.out() < 20 && side * Math.cos(bob.turn) > 0
+    world.run('', 700, near)
+    world.run(back + '+jump', 26)
+    world.run(back, 10)
+    world.run('', 80, world.ridden)
+    assert.ok(world.ridden(), 'back on the bob ' + where(h))
+    world.run('', 120)
+    // At its widest her head touches the ledge above, and that costs it a little.
+    assert.ok(bob.width === wide || (floor === 4 && bob.width > 0.84), String(bob.width))
+    off(world, -side)
+    landed(world, -side)
+    climb(world, -side, floor)
+    assert.equal(rowOf(h.y), floor, where(h))
+    assert.ok(dial.free !== null)
+    world.run(-side > 0 ? 'right' : 'left', 200, () => w.target(h)?.label === 'Turn')
+    world.more('use:1 :60')
+    assert.ok(world.on('sundial'))
+    // From now on it swings by itself, and all lids stand open.
+    world.run('', 1200)
+    assert.ok(world.out() < 52.1 && bob.width > 0.9)
+    const after = again(world, 65, 14)
+    assert.ok(after.thing('heavy-bob').width > 0.9)
+  })
+
+test('6: Whoever pushes on the way across shuts the lid, and nobody is shut in', () => {
+  const world = swinging(7, 34)
+  const { h, bob, dial } = world
+  off(world, -1)
+  assert.equal(landed(world, -1), 10)
+  h.x = bob.x
+  h.y = bob.y - bob.h
+  h.vy = 0
+  world.run('', 150)
+  assert.ok(world.ridden() && dial.free !== null)
+  world.run('right', 20)
+  assert.ok(dial.free !== null, 'a touch does nothing')
+  world.run('right', 100)
+  assert.equal(dial.free, null)
+})
+
+test('6: The brake brings the bob to rest', () => {
+  const world = swinging(7, 34)
+  world.h.x = at(68, 16).x
+  world.h.y = at(68, 16).y
+  world.run('', 60)
+  world.run('left', 60, () => world.w.target(world.h)?.label === 'Pull')
+  world.more('use:1 :260')
+  assert.equal(world.bob.width, 0)
+})
+
+test('6: From the low niche she climbs to the middle and to the top, and is let out again', () => {
+  for (const [low, way, back] of [
+    [55, 'left', 'right'],
+    [75, 'right', 'left'],
+  ]) {
+    const world = play(low, 10, 'jump:28')
+    world.run(way + '+jump', 40)
+    world.run('', 60)
+    assert.equal(rowOf(world.h.y), 7, where(world.h))
+    world.run(way, 40)
+    world.run('', 20)
+    world.run(back, 200, () => Math.abs(world.h.x - world.thing('heavy-bob').homeX) < 194)
+    world.run(back + '+jump', 90)
+    world.run('', 60)
+    assert.equal(rowOf(world.h.y), 4, where(world.h))
+  }
+})
+
+// ---- 5. No such address
+
+const mail = () => {
+  const world = play(94, 36, ':30')
+  const { w, h } = world
+  const desk = world.thing('post')
+  const take = () => {
+    world.run(h.x > desk.x ? 'left' : 'right', 200, () => Math.abs(h.x - desk.x) < 14)
+    world.run('', 20)
+    world.run('use', 1)
+    assert.ok(w.paper, 'the front of a letter')
+    world.run('', 30)
+    world.run('use', 1)
+    world.run('', 30)
+    assert.ok(!w.paper)
+    return desk.held
+  }
+  /** Climbs to a hole by the shelves and posts what she has in her hand. */
+  const post = (of) => {
+    const hole = world.land.things.find((one) => one.of === of && one.at === 'post')
+    h.x = hole.x
+    h.y = hole.y
+    world.run('', 10)
+    assert.equal(w.target(h)?.label, 'Post', of + ' ' + where(h))
+    world.run('use', 1)
+    world.run('', 10)
+  }
+  return Object.assign(world, { desk, take, post })
+}
+
+test('5: She climbs the case like a bookcase', () => {
+  const world = play(95, 36)
+  for (const floor of [34, 32, 30, 28, 26]) {
+    world.more('jump:40 :40')
+    assert.equal(rowOf(world.h.y), floor)
+  }
+})
+
+test('5: A letter in its hole is hers to carry, a wrong one comes out of the kettle', () => {
+  const world = mail()
+  const { w, desk, take, post } = world
+  assert.equal(take(), 'toma')
+  post('seam')
+  assert.ok(!desk.held && !w.found.has('letter:toma'))
+  world.run('', 330)
+  assert.equal(desk.misses.toma, 1)
+  // It lies with the others again and says so.
+  world.h.x = desk.x
+  world.h.y = desk.y
+  world.run('', 10)
+  world.run('use', 1)
+  assert.equal(desk.held, 'toma')
+  world.run('', 30)
+  world.run('use', 1)
+  world.run('', 20)
+  post('waterworks')
+  assert.ok(w.found.has('letter:toma'))
+  assert.ok(!world.on('sorted'))
+  const later = again(world, 94, 36)
+  assert.ok(later.land.things.find((one) => one.of === 'waterworks').lit)
+})
+
+test('5: Pressing again leafs on, and nothing leaves the house unsorted', () => {
+  const world = mail()
+  const { desk, take, h } = world
+  assert.equal(take(), 'toma')
+  assert.equal(take(), 'fen')
+  h.x += 60
+  world.run('', 20)
+  assert.equal(take(), 'fen', 'after a look at the case she reads the same one again')
+  Object.assign(h, at(62, 36))
+  world.run('', 20)
+  assert.equal(desk.held, null)
+})
+
+test('5: Six letters make a bag, and the next ones come when two have arrived', () => {
+  const world = mail()
+  const { w, desk, take, post } = world
+  const holes = { toma: 'waterworks', fen: 'burrows', una: 'mines', mott: 'clockwork', ren: 'waterworks', hob: 'canopy' } // prettier-ignore
+  for (const [who, of] of Object.entries(holes)) {
+    Object.assign(world.h, at(93, 36))
+    assert.equal(take(), who)
+    post(of)
+  }
+  assert.ok(world.on('sorted'))
+  assert.equal(w.target(world.h)?.label === 'Take', false)
+  w.found.add('sent:toma')
+  w.found.add('sent:fen')
+  world.run('', 10)
+  Object.assign(world.h, at(93, 36))
+  assert.equal(take(), 'osa')
+  // Sent back twice, a mouse shows where it belongs as soon as she keeps still.
+  for (let n = 0; n < 2; n++) {
+    post('seam')
+    world.run('', 330)
+    Object.assign(world.h, at(93, 36))
+    assert.equal(take(), 'osa')
+  }
+  const mouse = world.thing('mail-mouse')
+  world.run('', 900, () => mouse.goal && mouse.waits > 0.5)
+  assert.equal(mouse.goal?.who, 'osa', String(desk.misses.osa))
+})
