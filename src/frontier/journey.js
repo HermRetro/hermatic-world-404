@@ -5,6 +5,7 @@ import { createPuzzles } from './puzzles.js'
 import { byId, markers, neighbor, relayAt, routes } from './routes.js'
 import { onFoot, move, board, canLand, land } from './travel.js'
 import { setTime } from '../nature/simulation.js'
+import { pickUp } from '../lands/road/keepsakes.js'
 
 export function journey(saved = null) {
   const seen = Array.isArray(saved?.seen) ? saved.seen.filter((id) => byId.has(id)) : []
@@ -191,6 +192,7 @@ export function exploreFrontier(g, input) {
     if (event) return event
   }
   move(g.away, input, g.world.ticks)
+  if (pickUp(g)) return 'found'
   if (g.away.ride) {
     const hit = g.journey.trials.collect(g.away, false)
     if (hit) return say(g, hit, 'chime')

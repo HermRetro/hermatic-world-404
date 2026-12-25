@@ -20,8 +20,6 @@ const off = (w) => w.sky.day() % 5 === 3
 const below = (w) => w.found.has('burrows/giant') && !off(w)
 const works = (w) => !off(w) && !below(w)
 const dry = (w) => !['rain', 'storm'].includes(w.weather())
-// Once the last square is home she waits by the kettle with everybody else.
-const calm = (w) => !allHome(w) || w.found.has('home:gold')
 
 const knots = [186, 230, 274, 318]
 const evening = [
@@ -38,8 +36,8 @@ const route = {
     { at: 13, to: at(3410), act: 'work', face: -1, name: 'ruins', when: works },
     { at: 14.9, to: at(home), gone: true, name: 'home' },
     ...evening,
-    { at: 20.6, to: at(bench), act: 'sit', seat: 7, face: 1, name: 'bench', when: dry },
-    { at: 21.4, to: at(bench), act: 'doze', seat: 7, face: 1, name: 'bench', when: dry },
+    { at: 20.6, to: at(bench), act: 'sit', seat: 9, face: 1, name: 'bench', when: dry },
+    { at: 21.4, to: at(bench), act: 'doze', seat: 9, face: 1, name: 'bench', when: dry },
     { at: 22.6, to: at(home), gone: true },
   ],
   excuse: lines.return,
@@ -84,7 +82,15 @@ const says = [
   ...lines.later.map((say) => ({ say, again: 2 })),
 ]
 
-const nell = person({ id: 'nell', look: 'nell', lines, says, route })
+// In the last scene she is one of those who sit on the bank.
+const nell = person({
+  id: 'nell',
+  look: 'nell',
+  lines,
+  says,
+  route,
+  when: (w) => !w.lands.get('road').state.gathering,
+})
 
 // In the mornings after the giant woke, she stands where the roots end and lends the moles a hand.
 const nellBelow = person({
@@ -100,8 +106,8 @@ const nellBelow = person({
 // Two mugs, once Cal and Wyn have written to her: one is hers.
 function mugs(b, x, y) {
   for (const [dx, color] of [
-    [-9, '#4a9392'],
-    [4, '#d9655a'],
+    [13, '#4a9392'],
+    [21, '#d9655a'],
   ]) {
     b.d(ink, x + dx - 1, y - 6, 7, 6)
     b.d(ink, x + dx + 5, y - 5, 3, 4)
@@ -115,22 +121,22 @@ function mugs(b, x, y) {
 const wood = { layer: -1 }
 wood.paint = (it, b) => {
   const { x, y } = it
-  for (const u of [-13, 10]) b.d(ink, x + u, y - 7, 4, 7)
-  b.d(ink, x - 16, y - 9, 33, 4)
-  b.d('#98544e', x - 15, y - 8, 31, 2)
-  b.d('#e69468', x - 15, y - 8, 31)
+  for (const u of [-20, 19]) b.d(ink, x + u, y - 8, 5, 8)
+  b.d(ink, x - 24, y - 11, 53, 4)
+  b.d('#98544e', x - 23, y - 10, 51, 2)
+  b.d('#e69468', x - 23, y - 10, 51)
 }
 
 const post = letterFor({
   who: 'nell',
   stays: mugs,
   open: false,
-  up: 9,
+  up: 11,
   says: { line: 'letter' },
 })
 
 export const folk = [
-  { kind: wood, id: 'bench', x: bench, y: floorAt(bench), w: 32, h: 9 },
+  { kind: wood, id: 'bench', x: bench, y: floorAt(bench), w: 56, h: 11 },
   { ...post, x: bench, y: floorAt(bench) },
   { ...nell, x: home, y: floorAt(home) },
   { ...nellBelow, x: -1210, y: 557 },

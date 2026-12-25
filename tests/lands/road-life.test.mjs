@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
-import { action } from '../../src/game/index.js'
+import { embark, exploreFrontier, journey } from '../../src/frontier/journey.js'
 import { floorAt } from '../../src/trails/atlas.js'
 import { setTime } from '../../src/nature/simulation.js'
+import { left } from '../../src/lands/road/keepsakes.js'
+import { asleep } from '../../src/lands/road/oddities.js'
 import { people } from '../../src/lands/road/texts.js'
 
 const road = (x, { hour = 17.5, weather = 'clear', ...more } = {}) => {
@@ -40,3 +42,112 @@ test('Nell goes round the road once a day, on the ground, whatever is shut', () 
     assert.ok(Math.abs(nell.y - floorAt(x)) < 4)
   }
 })
+
+test('Nell says one thing when she is spoken to, and it is about where she is', () => {
+  const { thing, on, w, run, h } = road(6000, { hour: 17.6 })
+  const nell = thing('nell')
+  on(21)
+  h.x = nell.x + 14
+  h.y = floorAt(h.x) - 1
+  run('', 60)
+  run('use', 2)
+  assert.equal(w.line?.text, people.nell.first)
+  run('', 900)
+  run('use', 2)
+  assert.ok(w.found.has('road/nell/met'))
+  run('', 900)
+  run('use', 2)
+  run('', 4)
+  assert.equal(w.line?.text, people.nell.evening)
+})
+
+test('The letter of Cal and Wyn ends beside two mugs', () => {
+  const { thing, on, w, run, h } = road(6000, { found: ['letter:nell', 'road/nell/met'] })
+  on(21)
+  h.x = thing('nell').x + 14
+  h.y = floorAt(h.x) - 1
+  run('', 60)
+  run('use', 2)
+  run('', 900)
+  assert.ok(w.found.has('sent:nell'))
+})
+
+test('For every eight squares that are home there is one fewer asleep on the heap', () => {
+  const all = (n) => new Set(Array.from({ length: n }, (_, i) => 'home:some-' + i))
+  assert.deepEqual(
+    [0, 7, 8, 40, 63, 64].map((n) => asleep({ found: all(n) })),
+    [8, 8, 7, 3, 1, 0],
+  )
+})
+
+test('Six keepsakes lie on the old ring, and are hers when she comes by', () => {
+  for (const [zone, { item, x }] of Object.entries(left)) {
+    const { g, w } = road(500)
+    g.journey = journey({ seen: [zone], last: zone })
+    embark(g)
+    assert.equal(g.away.zone.id, zone)
+    const { hero } = g.away
+    hero.x = x + 40
+    hero.y = g.away.zone.ground(hero.x)
+    for (let n = 0; n < 200 && !w.found.has(item); n++) exploreFrontier(g, { left: true })
+    assert.ok(w.found.has(item), item)
+  }
+})
+
+const arts = Object.keys(open('road', { x: 700, y: 200 }).w.squares.loose)
+const others = arts.filter((art) => art !== 'gold').map((art) => 'home:' + art)
+
+for (const [name, people] of Object.entries({
+  nobody: [],
+  everybody: [
+    'burrows/mott/met',
+    'road/nell/met',
+    'sent:calwyn',
+    'sent:fen',
+    'canopy/ash/met',
+    'harbour/una/met',
+  ],
+}))
+  test('The last stone goes home on the bridge, for somebody who has met ' + name, () => {
+    const { w, h, run, thing, on, land } = road(1200, { found: [...others, ...people] })
+    run('', 60)
+    const gold = land.things.find(({ art }) => art === 'gold')
+    // Along the road to the fire, where it lies and does not roll away.
+    h.x = 600
+    h.y = floorAt(600) - 1
+    run('', 200)
+    assert.ok(Math.abs(w.hour() - 17.5) < 0.2, String(w.hour()))
+    h.x = 54
+    h.y = floorAt(54) - 1
+    run('', 60)
+    assert.ok(Math.abs(gold.x - 40) < 4, 'gold at ' + gold.x)
+    run('use', 2)
+    run('', 90)
+    assert.equal(w.carried, gold)
+    assert.ok(
+      run('right', 900, () => h.x > 249),
+      'she is at ' + h.x,
+    )
+    assert.equal(w.carried, gold)
+    run('', 30)
+    const scene = thing('last')
+    assert.ok(
+      run('down', 400, () => scene.since !== null),
+      'it does not begin',
+    )
+    assert.ok(run('down', 120 * 30, () => w.found.has('home:gold')))
+    assert.equal(w.carried, null)
+    assert.equal(scene.guests.length, people.length && people.length + 1)
+    run('', 120 * 14)
+    assert.ok(scene.guests.every((one) => one.x === one.to))
+    // As long as she sits among them, they sit as well.
+    assert.ok(run('left', 900, () => h.x < 86))
+    run('down', 120 * 40)
+    assert.equal(scene.leaving, null)
+    run('', 60)
+    assert.notEqual(scene.leaving, null)
+    run('', 120 * 25)
+    assert.equal(scene.since, null)
+    assert.equal(land.state.gathering, false)
+    assert.ok(w.found.has('home:gold'))
+  })
