@@ -1,3 +1,5 @@
+import { linger } from './linger.js'
+
 // Something small that answers when she presses E, and wants nothing. It has a word, a picture that may move for
 // as long as it `lasts`, and a sound, and in this mine every sound goes on its way as a ring.
 const R = Math.round
@@ -21,7 +23,9 @@ const kind = {
     if (it.note !== undefined)
       w.play(it, it.note, { name: 'chime', range: it.range, up: it.up, over: it.h + 22 })
     if (it.dust) w.puff({ x: it.x, y, count: 7, spread: 34, vy: -14, gravity: 60, ...it.dust })
-    return it.does?.(it, w, h) ?? 'operate'
+    const did = it.does?.(it, w, h) ?? 'operate'
+    if (did === 'operate') linger(w)
+    return did
   },
   // It may know a tune, and moves by a pixel as long as that lasts.
   hear(it, w, { name }) {

@@ -245,6 +245,22 @@ test('Una reads her letter, and from then on a lamp hangs there', () => {
   assert.ok(hook.kind.light(hook, game.w))
 })
 
+test('E held on after something has answered opens the handheld, and a short press does not', () => {
+  for (const [held, looks] of [
+    [0.1, false],
+    [1, true],
+  ]) {
+    const game = begin(85.5, 44, { gear: ['handheld'] })
+    const calls = listen(game)
+    game.run('use', ticks(held))
+    assert.ok(calls.some((call) => call.name === 'chime'))
+    assert.equal(!!game.h.looking, looks)
+    game.wait(1)
+    assert.ok(!game.h.hold && !game.h.looking)
+    game.go(88)
+  }
+})
+
 test('In every room at least three things answer to E without being any use', () => {
   const { land } = begin(8, 16)
   const rooms = new Map()

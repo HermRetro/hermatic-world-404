@@ -1,6 +1,7 @@
 import { emit } from '../../../lighting/lights.js'
 import { act } from '../../stance.js'
 import { face } from '../look/face.js'
+import { linger } from './linger.js'
 import { isBell, isFoot } from './voices.js'
 
 // The two faces in the rock. What a face hears it says again, as many seconds later as there are grooves in
@@ -24,6 +25,7 @@ const kind = {
   use(it, w, h) {
     act(h, 'tilt')
     w.call('shout', h.x, h.y - 28, h, 256, { sound: 'voice', pitch: 1.4 })
+    linger(w)
     return 'operate'
   },
   hear(it, w, call) {

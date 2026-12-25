@@ -4,6 +4,7 @@ import { chain, iron } from '../../kit/parts/rides/art.js'
 import { surfaceFrom } from '../../kit/parts/rides/path.js'
 import { stone as drawing, tones } from '../look/stones.js'
 import { lay } from './cushion.js'
+import { linger } from './linger.js'
 import { bounce, hitBy } from './struck.js'
 import { isBell, ranges, sing } from './voices.js'
 
@@ -88,6 +89,7 @@ export const kind = {
     if (it.has && !w.carried) return w.gear.tools.carry.lift(it.has)
     if (strike(it, w)) chips(it, w)
     if (w.carried?.voice) w.carried.kind.sound(w.carried, w)
+    else linger(w)
     return 'operate'
   },
   hear(it, w, call) {
