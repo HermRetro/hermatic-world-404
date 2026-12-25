@@ -256,8 +256,14 @@ function somebody(b, x, y, age) {
   b.d('#ffffff', x + 3, y - 11, 2, 2)
 }
 
-/** The air over the fire in the hollow, which is warm for a long way up. */
-const warmAir = thermal({ w: 56, h: 356, rise: 96, source: 'none' })
+/** The air over the fire in the hollow, which is warm for a long way up as soon as that burns. */
+const warmAir = thermal({
+  w: 56,
+  h: 356,
+  rise: 96,
+  source: 'none',
+  when: (w) => w.found.has('fire:samehill-2'),
+})
 
 export const nest = [
   at(29, 35, { ...warmAir, id: 'warm-air' }),

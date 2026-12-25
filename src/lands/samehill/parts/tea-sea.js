@@ -1,3 +1,4 @@
+import { heightAt } from '../turf.js'
 import { vessel } from '../../kit/parts/water/vessel.js'
 
 // In the seventh hill the dips are full of tea, up to the terraces. It wells up out of the grass once she has
@@ -19,7 +20,7 @@ const kind = {
     // A little warm steam from all of it.
     if (!flooded(land) || w.reduced || w.ticks % 24) return
     const x = w.hero.x + (((w.ticks / 24) * 137) % 560) - 280
-    if (x < it.frame.left || x > it.frame.right) return
+    if (x < it.frame.left || x > it.frame.right || heightAt(land, x) < it.level + 4) return
     w.puff({
       x,
       y: it.level - 2,

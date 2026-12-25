@@ -3,6 +3,7 @@ import { at } from '../../kit/place.js'
 import { sight } from '../fold.js'
 import { answered } from '../puzzles/answer.js'
 import { seat } from './bench-art.js'
+import { thing } from './find.js'
 
 // Somebody sits in the middle of the bench in the sixth hill, in a big coat and a wide hat, and looks into the
 // fog. There is no face to be seen, from no side. It wants nothing but that nobody wants anything.
@@ -49,8 +50,8 @@ const back = still(wide, high, (b, w, h) => {
     b.d(grey, mid + u, h - v, 1, long)
 })
 
-const benchOf = (it) => (it.bench ??= it.land.things.find((one) => one.name === 'bench'))
-const cupOf = (it) => (it.cup ??= it.land.things.find((one) => one.name === 'cup'))
+const benchOf = (it) => thing(it.land, 'bench')
+const cupOf = (it) => thing(it.land, 'cup')
 export const isThere = (it) => it.land.kept.hill === 6 && !it.gone6
 
 const kind = {
@@ -121,10 +122,11 @@ const kind = {
   },
 }
 
-/** One finger, in a glove too large for it. */
+/** One finger, in a glove too large for it. Then the glove shows where: down there, in the grass beside it. */
 function lifted(it, b, x, y, w) {
   const u = w.time - it.finger
-  if (u > 1.8) return
+  if (u > 4.4) return
+  if (u > 1.9) return points(it, b, x, y, w.reduced ? 1 : Math.abs(Math.sin((u - 1.9) * 4)))
   const up = R(9 * Math.min(1, u * 5, (1.8 - u) * 5))
   const put = (tone, from, v, wide, tall) =>
     b.d(tone, it.hand > 0 ? x + from : x - from - wide, y - up + v, wide, tall)
@@ -133,6 +135,18 @@ function lifted(it, b, x, y, w) {
   put(white, 14, -5, 5, 7)
   put(white, 15, -9, 3, 5)
   put(dark, 16, -8, 1, 4)
+}
+
+/** Flat over the ground, up and down, as one pats a place for somebody. */
+function points(it, { d }, x, y, down) {
+  const put = (tone, from, v, wide, tall) =>
+    d(tone, it.hand > 0 ? x + from : x - from - wide, y + v, wide, tall)
+  const v = 18 + R(6 * down)
+  for (let n = 0; n < 12; n++) put(white, 11 + n, 6 + R((n * v) / 14), 3, 6)
+  for (let n = 0; n < 12; n++) put(dark, 11 + n, 7 + R((n * v) / 14), 2, 4)
+  put(ink, 21, v, 13, 6)
+  put(white, 22, v + 1, 11, 4)
+  put(pale, 25, v + 4, 8, 1)
 }
 
 /** Its own cup, held at its side. It never spills. */

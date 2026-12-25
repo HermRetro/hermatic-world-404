@@ -1,4 +1,4 @@
-import { turf } from '../turf.js'
+import { heightAt, turf } from '../turf.js'
 
 // Where a bench stands that walks over the hill: level on the grass, and in one hop up or down a bank.
 const grain = 4
@@ -20,11 +20,6 @@ function banksOf(land) {
   return list
 }
 
-const ground = (land, x) => {
-  const line = turf(land)
-  return line[Math.max(0, Math.min(line.length - 1, Math.floor((x - land.left) / grain)))]
-}
-
 /** `{ y, hops }`: how high the bench stands with its middle at `x`, and how far it is through a hop, 0 to 1. */
 export function wayOf(land, x) {
   for (const [edge, left, right] of banksOf(land)) {
@@ -37,7 +32,19 @@ export function wayOf(land, x) {
     const y = low + (high - low) * u * u * (3 - 2 * u) - over * Math.sin(Math.PI * u)
     return { y: R(y), hops: u }
   }
-  const level = Math.min(ground(land, x - 19), ground(land, x), ground(land, x + 19))
   // On its way past an edge it still stands on the upper ground.
-  return { y: R(level), hops: 0 }
+  return { y: R(Math.min(...underIt(land, x))), hops: 0 }
+}
+const underIt = (land, x) => [-19, -9, 0, 9, 19].map((u) => heightAt(land, x + u))
+
+const isEven = (land, x) => {
+  const heights = underIt(land, x)
+  return Math.max(...heights) - Math.min(...heights) < 5
+}
+/** On a slope or over an edge its legs would hang in the air: which way it is not far to level ground, or 0. */
+export function toLevel(land, x) {
+  if (isEven(land, x)) return 0
+  for (let away = grain; away < 160; away += grain)
+    for (const way of [-1, 1]) if (isEven(land, x + way * away)) return way
+  return 0
 }

@@ -2,7 +2,7 @@ import { speck } from '../../kit/paint/raster.js'
 import { seen } from '../../kit/paint/flood.js'
 import { east, hillAt, period, sight, west } from '../fold.js'
 import { boughs } from './tree.js'
-import { turf } from '../turf.js'
+import { heightAt } from '../turf.js'
 
 // Snow on the third hill. It keeps every step anybody takes, also of somebody who came the other way, walked up
 // to the tree and did not walk on.
@@ -20,7 +20,6 @@ const [pace, most] = [19, 260]
 const [stranger, trunk] = [2 * size, 33.4 * size]
 
 const lineOf = (land, col) => land.left + col * size
-const heightAt = (land, x) => turf(land)[Math.floor((x - land.left) / grain)]
 
 function due(land, w, stretch) {
   return hillAt(land, stretch) === 3 && !w.on(land, 'warm') ? 1 : 0
@@ -82,7 +81,7 @@ function tread(it, w) {
   it.last = h.x
   it.foot = 1 - it.foot
   const u = (((h.x - lineOf(it.land, west)) % round) + round) % round
-  it.prints.push({ u: R(u) + (it.foot ? 2 : -2), dir: h.dir })
+  it.prints.push({ u: R(u) + (it.foot ? 2 : -2), dir: h.dir, foot: it.foot })
   if (it.prints.length > most) it.prints.shift()
   w.noise('step', h.x, h.y, { material: 'snow', volume: 0.7 })
 }
@@ -119,16 +118,17 @@ function beckon(it, w, dt) {
 
 // ---- how it looks
 
-// A heel, a gap and a longer sole, pressed in to the grass, and before the toes the snow they have pushed up.
-function print({ d }, x, y, dir) {
-  const put = (tone, from, v, wide, tall) =>
-    d(tone, dir > 0 ? x + from : x - from - wide, y + v, wide, tall)
-  put(tones.step, -5, -2, 3, 5)
-  put(tones.step, -1, -2, 5, 5)
-  put(tones.deep, -5, 1, 3, 2)
-  put(tones.deep, -1, 1, 5, 2)
-  put(tones.shade, -2, 0, 1, 3)
-  put(tones.top, 4, -3, 2, 2)
+// A small heel, a gap, and a sole that is broad at the ball and pointed at the toes, with the snow it has pushed
+// up before it. The left foot is farther from us than the right one, and so a little higher.
+function print({ d }, x, y, dir, left) {
+  const put = (tone, from, v, wide, tall = 1) =>
+    d(tone, dir > 0 ? x + from : x - from - wide, y + v - (left ? 2 : 0), wide, tall)
+  put(tones.shade, -6, 0, 3, 2)
+  put(tones.step, -6, 0, 3)
+  put(tones.shade, -2, -1, 6, 3)
+  put(tones.shade, 4, 0, 2)
+  put(tones.step, -2, -1, 6)
+  put(tones.top, 6, -1, 2, 2)
 }
 
 const thick = (x) => 7 + R(1.6 * S(x * 0.037) + 1.2 * S(x * 0.013 + 2) + speck(x >> 3, 4))
@@ -141,7 +141,7 @@ function cover(it, b, from, to) {
     // The same grains on either side of a foldline.
     const n = R(thick((x - land.left) % round) * deep)
     const y = heightAt(land, x + 1)
-    if (n < 1 || y === undefined) continue
+    if (n < 1) continue
     const top = y - n + 2
     b.d(tones.shade, x, y + 1, grain, 2)
     b.d(tones.body, x, top, grain, n + 1)
@@ -154,15 +154,21 @@ export function paint(it, b, w, t) {
   const { land } = it
   const { left, right, top, bottom } = seen(b)
   cover(it, b, left, right)
-  const mark = (u, dir) => {
+  const mark = (u, dir, foot) => {
     for (const n of stretches) {
       const x = lineOf(land, west) + u + n * round
       if (x < left || x > right || depthAt(it, x) < 0.4) continue
-      print(b, R(x), heightAt(land, x) - R(thick((x - land.left) % round) * depthAt(it, x)) + 4, dir)
+      print(
+        b,
+        R(x),
+        heightAt(land, x) - R(thick((x - land.left) % round) * depthAt(it, x)) + 4,
+        dir,
+        foot,
+      )
     }
   }
-  for (const { u, dir } of it.prints) mark(u, dir)
-  for (let u = stranger, n = 0; u < trunk - 6; u += pace, n++) mark(u + (n % 2) * 3, 1)
+  for (const { u, dir, foot } of it.prints) mark(u, dir, foot)
+  for (let u = stranger, n = 0; u < trunk - 6; u += pace, n++) mark(u + (n % 2) * 3, 1, n % 2)
   if (depthAt(it, lineOf(land, 135)) > 0.4) onThings(it, b, w)
   flakes(it, b, w, t, { left, right, top, bottom })
 }
@@ -200,7 +206,7 @@ function flakes(it, b, w, t, { left, right, top, bottom }) {
     const v = speck(n, 3) * 400 + t * fall
     const x = left + ((((u - left) % wide) + wide) % wide)
     const y = top + ((((v - top) % 400) + 400) % 400)
-    if (x > right || y > bottom || y > (heightAt(it.land, x) ?? y) - 2 || depthAt(it, x) < 0.3) continue
+    if (x > right || y > bottom || y > heightAt(it.land, x) - 2 || depthAt(it, x) < 0.3) continue
     b.d(n % 3 ? tones.body : tones.top, x, y, n % 5 ? 1 : 2, n % 5 ? 1 : 2)
   }
 }

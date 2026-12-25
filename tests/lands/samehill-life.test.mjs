@@ -268,7 +268,11 @@ test('Without the handheld nobody gets into the office', () => {
 })
 
 test('The nest: the warm air over the fire carries an umbrella up to it, and the telescope looks back', () => {
-  const world = road(29, 36, { gear: ['umbrella'] })
+  // Over cold ashes nothing rises.
+  const cold = road(29, 36, { gear: ['umbrella'] })
+  cold.run('jump', seconds(6), () => rowOf(cold.h) < 30)
+  assert.ok(rowOf(cold.h) > 30)
+  const world = road(29, 36, { gear: ['umbrella'], found: ['fire:samehill-2'] })
   const { h, run } = world
   run('jump', seconds(6), () => rowOf(h) < 15)
   assert.ok(rowOf(h) < 15.5, 'as high as ' + rowOf(h))
@@ -348,14 +352,12 @@ test('A grasshopper falls silent, jumps, and goes round with the hill', () => {
   assert.ok(it.hop)
   run('', 80)
   assert.equal(it.hop, null)
-  const apart = it.x - h.x
   h.x = left + 100.2 * size
   h.y = top + 28 * size
   it.x = h.x + 60
   run('', 3)
   run('left', 40, () => colOf(h) > 150)
   assert.ok(Math.abs(it.x - h.x) < 120, 'it is still beside her')
-  assert.ok(Number.isFinite(apart))
 })
 
 test('Every day somebody has moved the other cup', () => {

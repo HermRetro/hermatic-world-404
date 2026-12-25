@@ -133,6 +133,10 @@ const own = load({
       b.d(tea[1], x - 5, top, 9, 1)
       b.d(tea[3], x - 4 + (w.reduced ? 0 : R(1.5 + 1.5 * S(t * 2))), top, 3, 1)
       steam(it, b, x, top, w)
+    } else if (it.pose !== 1) {
+      // One looks down to its bottom, where a ring of tea has dried.
+      b.d('#3c2539', x - 4, top + 1, 7, 2)
+      b.d(tea[1], x - 3, top + 2, 5, 1)
     }
     // It stays in its bath, also over the foldline, until the cup is out of sight.
     if (it.dressed === 7) bather(it, b, x, top, w, t)

@@ -75,8 +75,3 @@ export const prints = {
   // odd:samehill, unpunched, in the sealed cave behind the old kiosk.
   ticket: 'SINGLE\nTO SAME HILL',
 }
-
-// Last Post, visitors-6 after hill VIII (samehill/kept). Keep the writing and add the two marks.
-export const keptVisitor = {
-  shows: 'A bench trails four paw prints up a slope. On the last line, two round marks from headphones.',
-}

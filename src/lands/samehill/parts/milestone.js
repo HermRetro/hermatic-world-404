@@ -70,9 +70,12 @@ function face(hill, clean, text = hill === 8 ? '' : signs.milestone[hill]) {
   return image
 }
 
+/** The number she has cut into it stays, also when the hill is open and she still stands before the stone. */
+const carved = ({ land }) => land.state.carved || land.kept.hill !== 8
+
 const says = (it) => {
   if (it.dial !== null) return signs.milestone[it.dial]
-  if (it.hill === 8) return it.land.state.carved ? signs.milestone[1] : ''
+  if (it.hill === 8) return carved(it) ? signs.milestone[1] : ''
   return signs.milestone[it.hill]
 }
 /** Once the hill is as it was, any number can be turned up, as long as she has not begun with the last one. */
@@ -106,7 +109,7 @@ const kind = {
   prompt(it, w) {
     if (it.hill === null) return null
     if (turns(it, w)) return 'Turn'
-    if (it.hill === 8) return it.land.state.carved ? null : 'Carve'
+    if (it.hill === 8) return carved(it) ? null : 'Carve'
     return it.hill && !deed(it, 'clean') ? 'Wipe' : null
   },
   use(it, w) {

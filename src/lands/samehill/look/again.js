@@ -125,7 +125,11 @@ function grown(b, x, y, square, tall) {
     [0, 0.94, 1],
     [0.3, 0.52, 0.6],
   ])
-    if (n > 0.7 || tall > 5) b.disk(tones.tree, x + u * high, y - v * high, r * n, r * n * 0.62)
+    if (n > 0.7 || tall > 5) {
+      // Each clump sits on a bough of its own.
+      b.line(tones.tree, x, y - (v - 0.2) * high, x + u * high, y - v * high, Math.max(1, wide >> 1))
+      b.disk(tones.tree, x + u * high, y - v * high, r * n, r * n * 0.62)
+    }
 }
 
 function post(b, x, y, square, lit) {

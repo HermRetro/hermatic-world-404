@@ -85,7 +85,11 @@ const [paper, folds, stones] = [parlour(), flank(), dry()]
 const fold = (x) => mod(x + 12240, 1280) / 16
 // Columns as the ring repeats them, every eighty. Just inside the round door it is still all stone.
 const throat = (x, y) => y < top + 25 * 16 && fold(x) >= 46 && fold(x) < 48
-const niche = (x, y) => y >= top + 30 * 16 && fold(x) >= 7 && fold(x) < 14
+// The living wall has begun to grow in round its edges.
+const niche = (x, y) => {
+  const col = fold(x + 40 * (drift(3, y * 0.05, 12) - 0.5) + 10 * (drift(5, y * 0.21, 13) - 0.5))
+  return y >= top + 30 * 16 && col >= 7.6 && col < 13.4
+}
 
 /** Behind the room under the hill there is wallpaper, behind everything lower the one who carries it. */
 export const walls = {

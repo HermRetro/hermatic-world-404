@@ -1,7 +1,7 @@
 import { at } from '../../kit/place.js'
 import { grass, lamp, wood } from '../look/colours.js'
 import { boots, picture } from './homely.js'
-import { heightAt } from './small-life.js'
+import { heightAt } from '../turf.js'
 import { fresh, swung, touchable } from './touchable.js'
 
 // What only stands about, and still would rather be asked: the picture and the boots under the hill, the woodpile

@@ -4,7 +4,7 @@ import { pose } from '../../kit/parts/creatures/art.js'
 import { speck } from '../../kit/paint/raster.js'
 import { at } from '../../kit/place.js'
 import { keepNear } from '../fold.js'
-import { turf } from '../turf.js'
+import { heightAt } from '../turf.js'
 import { touchable } from './touchable.js'
 
 // What sits in the grass. In the dips it goes round with the hill like everything else, and must not give away
@@ -21,7 +21,6 @@ const jumps = pose(['K.......k.', '.Kk...KKk.', '..KKKKklwK', '.KkkkkkkK.', 'K.K
   foot: 5,
   colors,
 })
-export const heightAt = (land, x) => turf(land)[Math.max(0, Math.floor((x - land.left) / 4))]
 const [near, dangerous, farthest] = [76, 24, 60]
 
 /** A grasshopper. It sings until somebody comes, is then a blade of grass, and is somewhere else after that. */
@@ -111,7 +110,7 @@ export const smallLife = [
   hopper('hopper-1', 106),
   hopper('hopper-2', 164),
   hopper('hopper-3', 192),
-  at(67, 22, hare({ id: 'hare', den: -40, era: 'now' })),
+  at(67, 21, hare({ id: 'hare', den: -40, era: 'now' })),
   at(48, 35, mouth),
   at(130, 24, mouse({ id: 'cellar-mouse', gathers: false, nest: -30, range: 40, when: 'door' })),
 ]

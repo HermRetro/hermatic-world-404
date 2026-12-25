@@ -50,28 +50,45 @@ function hearts(ctx, { land, t, w }) {
     emit(ctx, land.left + col * 16, land.top + row * 16, r * 1.7, 0xed965b, 0.3 + 0.45 * beat)
 }
 
+const wet = new WeakMap()
+/**
+ * Where water stands in the soft way, for every two pixels: `[x, level, depth]`. Only a hollow that rises again at
+ * both ends holds any. Beside a deeper one it would run out.
+ */
+function hollows(land) {
+  if (wet.has(land)) return wet.get(land)
+  const { cols, bits, floors } = land.sheet
+  const floorAt = (x) => {
+    const col = Math.floor((x - land.left) / 16)
+    let row = 34
+    while (row < 39 && !(bits[row * cols + col] & solid)) row++
+    return floors.get(row * cols + col)?.[(x - land.left) & 15] ?? topOf(land.row0 + row)
+  }
+  const [left, right] = [land.left + from * 16, land.left + (to + 1) * 16]
+  const water = []
+  for (const row of [37, 38]) {
+    const level = topOf(land.row0 + row) - 3
+    for (let x = left; x < right; x += 2) {
+      const pool = []
+      for (; x < right && floorAt(x) > level; x += 2) pool.push([x, level, floorAt(x) - level])
+      if (pool.every(([, , depth]) => depth < 7)) water.push(...pool)
+    }
+  }
+  wet.set(land, water)
+  return water
+}
+
 // In every hollow stands a finger of wet, and the waves of the roof go through it a second time.
 function puddles(ctx, { land, ox, W, t, w }) {
-  const { cols, floors } = land.sheet
   const calm = w.reduced ? 0 : t
-  for (let col = Math.max(from, R((ox - land.left) / 16) - 1); col <= to; col++) {
-    const x = leftOf(land.col0 + col)
-    if (x > ox + W) return
-    for (const row of [37, 38]) {
-      const floor = floors.get(row * cols + col)
-      if (!floor || land.sheet.bits[(row - 1) * cols + col] & solid) continue
-      const level = topOf(land.row0 + row) - 3
-      for (let u = 0; u < 16; u += 2) {
-        // Only as far as the hollow is flat.
-        if (floor[u] <= level || floor[u] > level + 6) continue
-        const v = (((x + u + calm * pace) % long) + long) % long
-        const near = 1 - Math.abs(v - long / 2) / 30
-        ctx.fillStyle = near > 0.5 ? '#fff3bb' : near > 0 ? '#d8c3b4' : '#8fc9d3'
-        ctx.fillRect(x + u, level, 2, 1)
-        ctx.fillStyle = near > 0.3 ? '#a98a94' : '#4d6f8c'
-        ctx.fillRect(x + u, level + 1, 2, Math.max(1, floor[u] - level - 1))
-      }
-    }
+  for (const [x, level, depth] of hollows(land)) {
+    if (x < ox - 2 || x > ox + W) continue
+    const v = (((x + calm * pace) % long) + long) % long
+    const near = 1 - Math.abs(v - long / 2) / 30
+    ctx.fillStyle = near > 0.5 ? '#fff3bb' : near > 0 ? '#d8c3b4' : '#8fc9d3'
+    ctx.fillRect(x, level, 2, 1)
+    ctx.fillStyle = near > 0.3 ? '#a98a94' : '#4d6f8c'
+    ctx.fillRect(x, level + 1, 2, Math.max(1, depth - 1))
   }
 }
 

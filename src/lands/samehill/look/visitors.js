@@ -276,6 +276,8 @@ export const coach = (rest) =>
 
 // ---- a hill that is on its way as well
 
+const sunk = (u) => R(3 + 2 * S(u * 0.09) + 1.5 * S(u * 0.23 + 1))
+
 const wanders = once(300, 190, (b) => {
   const { d, disk } = b
   const [m, base] = [150, 186]
@@ -283,7 +285,8 @@ const wanders = once(300, 190, (b) => {
   // The foot, long and flat, that shows only where it lifts.
   for (let u = 0; u < 276; u++) {
     const high = R(17 * Math.sqrt(1 - ((u - 138) / 138.5) ** 2))
-    d(shade, 12 + u, base - high, 1, high + 4)
+    // Nobody sees where it ends: the fog lies about it, here higher and there lower.
+    d(shade, 12 + u, base - high, 1, Math.max(0, high + 1 - sunk(u - 138)))
   }
   const steps = [
     [48, 62],
@@ -296,7 +299,7 @@ const wanders = once(300, 190, (b) => {
     let sum = 0
     for (let n = -4; n <= 4; n++) sum += steps.find(([to]) => Math.abs(u + n * 2) <= to)?.[1] ?? 12
     const y = base - R(sum / 9)
-    d(body, m + u, y, 1, base - y)
+    d(body, m + u, y, 1, base - y - sunk(u))
     d(rim, m + u, y)
   }
   // Turn within turn, for whoever looks twice.

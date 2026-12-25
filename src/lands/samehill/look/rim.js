@@ -7,6 +7,7 @@ const tones = {
   lip: '#fff3e4',
   wall: '#aebccd',
   shade: '#92a5bd',
+  gleam: '#d5dde0',
   stripe: '#4f79b8',
   dark: '#40639d',
 }
@@ -42,11 +43,14 @@ function live(b, s) {
     b.d(tones.stripe, x, top + hem + 30, 4, 4)
   }
   ctx.globalAlpha = before
-  // The light of a very large window, bent by the glaze.
-  for (let n = 0; n < 9; n++) {
-    const x = R(mid - half * 0.62 + n * 3)
-    const up = R((bend * 0.38) / 2) * 2
-    b.d(tones.lip, x, foot - R(high * part) - up + 14 + n, 3, 22 - n)
+  // The light of a very large window with a cross in it, bent by the glaze.
+  for (let n = 0; n < 15; n++) {
+    if (n === 7) continue
+    const x = R(mid - half * 0.62) + n * 2
+    const u = (x - mid) / half
+    const top = foot - R(high * part) - R(bend * u * u) + 12
+    const round = n < 2 || n > 12 ? 2 : 0
+    for (const v of [0, 11]) b.d(tones.gleam, x, top + v + (v ? 0 : round), 2, 9 - round)
   }
 }
 

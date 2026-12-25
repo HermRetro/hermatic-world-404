@@ -50,6 +50,8 @@ export function unfold(land, w) {
 /** Puts another hill there, 0 for none: for the milestone, once she may turn it. */
 export function become(land, w, hill) {
   if (hill !== land.kept.hill) land.kept.sips = 0
+  // Turned up again, the last hill is as wrong as it was.
+  if (hill === last) land.kept.right = 0
   land.kept.hill = hill
   land.kept.answered = false
   land.state.rounds = 0

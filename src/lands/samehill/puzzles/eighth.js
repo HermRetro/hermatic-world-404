@@ -56,8 +56,6 @@ function back(land, w) {
 function arrived(land, w) {
   land.state.carved = false
   land.state.swell = 1
-  // Turned up again, that hill is as wrong as it was.
-  land.kept.right = 0
   unfold(land, w)
 }
 
@@ -79,7 +77,6 @@ function hang(land, w) {
 }
 
 function setOut(land, w) {
-  land.kept.right = 0
   const snail = thing(land, 'snail')
   if (land.kept.hill !== 8 || w.carried === snail) return
   toRoad(w, snail, nearestOn(roadOf(land), 150 * size, 21 * size, 4 * size) ?? snail.s)
@@ -181,7 +178,7 @@ function sitDown(land, w, bench) {
 export const things = [
   coatAnd,
   at(137, 27, stove),
-  at(145, 24, hooks),
+  at(145, 24, { ...hooks, dx: 7 }),
   at(140, 19, dents),
   at(141, 19, second),
   somebody,

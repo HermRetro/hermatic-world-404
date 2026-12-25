@@ -30,6 +30,7 @@ function met(land, w) {
   land.state.met = w.time
   land.state.nod = w.time
   const h = w.hero
+  w.glance(land.left + 122 * size, h.y - 20, 3.5)
   w.call('hum', h.x - 200, h.y - 20, null, 600, { sound: 'rumble' })
   if (w.on(land, 'clear')) return
   w.set(land, 'clear', true, true)

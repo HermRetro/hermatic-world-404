@@ -65,6 +65,12 @@ function steps(it, w, dt) {
 }
 
 const benchOf = (it) => thing(it.land, 'bench')
+const cupOf = (it) => thing(it.land, 'cup')
+/** Whether there is a cup on the end of the bench where hers has always stood, full or not. */
+const isServed = (it) => {
+  const [cup, bench] = [cupOf(it), benchOf(it)]
+  return cup.under === bench && Math.abs(cup.x - bench.x + size) < 7
+}
 
 /** The first thing on her way, up to where she is, that is not as it was. */
 function mistake(it, x) {
@@ -75,7 +81,8 @@ function mistake(it, x) {
     ['bench', bench.mode === 'lies' ? bench.x - land.left - it.off : 141 * size],
     ['gate', 171 * size],
     ['lamp', 147 * size],
-    ['cup', 140 * size],
+    // An empty place she sees before she sits down, an empty cup only once she has it in her hand.
+    ['cup', isServed(it) && !it.sat ? -size : 141 * size],
     ['arrow', 113 * size],
   ]
   const met = places.filter(([name, at]) => x <= at + 14 && !it.right(land, name))
@@ -108,20 +115,20 @@ function sitDown(it, w, side = null) {
 
 function sits(it, w) {
   const bench = benchOf(it)
-  const cup = thing(it.land, 'cup')
+  const cup = cupOf(it)
   const u = Math.min(1, it.since / 0.3)
   it.x = it.from[0] + (bench.x + it.side - it.from[0]) * u
   it.y = it.from[1] + (bench.y - seat + 4 - it.from[1]) * u - 10 * Math.sin(Math.PI * u)
   it.dir = -1
-  // The tea is hers. It always was.
-  const drinks = it.since > 1 && it.since < 3.6
-  if (drinks && !it.drinks) w.noise('porcelain', it.x, it.y)
-  if (it.drinks && !drinks) {
-    cup.full = 0
-    w.noise('porcelain', it.x, it.y)
+  // The tea is hers. It always was. If there is none, she looks into the cup and turns it over.
+  const holds = it.since > 1 && it.since < 3.6 && (!!it.holds || isServed(it))
+  if (holds !== !!it.holds) w.noise('porcelain', it.x, it.y)
+  if (holds && !it.holds) it.holds = cup.full ? 'tea' : 'nothing'
+  else if (it.holds && !holds) {
+    if (it.holds === 'tea') cup.full = 0
+    it.holds = null
   }
-  it.drinks = drinks
-  cup.hidden = drinks
+  cup.hidden = holds
   if (it.since < resting || it.stays) return
   bench.shared = 0
   // From where she stops her road goes on.
@@ -216,6 +223,7 @@ const kind = {
       u: 0,
       dir: -1,
       stays: false,
+      holds: null,
     })
   },
   // The hill has gone round once more, and she with it.
@@ -232,7 +240,7 @@ const kind = {
     const x = w.reduced && it.phase === 'walks' ? R(it.x / 32) * 32 : it.x
     drawHer(b, x, it.y, it.dir, poseOf(it, w))
     b.ctx.globalAlpha = 1
-    if (it.drinks) sip(b, R(it.x) - 10, R(it.y) - 24, it.since > 2 && it.since < 3)
+    if (it.holds) inHand(b, R(it.x) - 10, R(it.y) - 24, it)
   },
 }
 
@@ -240,7 +248,7 @@ function poseOf(it, w) {
   const breath = w.reduced || Math.sin(w.time * 2.7) < 0.3 ? 0 : 1
   switch (it.phase) {
     case 'sits':
-      return it.drinks ? drinking(it.since > 2 && it.since < 3) : as.ride({ breath, face: 'up' })
+      return it.holds ? holding(isDeep(it), it.holds) : as.ride({ breath, face: 'up' })
     case 'wonders':
     case 'stops':
       return { ...as.stand(breath), tilt: it.since > 0.35 ? 2 : 0 }
@@ -260,15 +268,26 @@ function poseOf(it, w) {
   return as.walking('', (Math.floor(it.x / 4) % 12) / 12)
 }
 
-const drinking = (deep) => {
-  const pose = as.ride({ face: deep ? 'shut' : 'open', lean: deep ? 1 : 0 })
-  return { ...pose, arms: [pose.arms[0], as.arm([12, 26], [5, 27], [1, deep ? 19 : 22], 'palm')] }
+/** In the middle of it she drinks, or holds the cup upside down. */
+const isDeep = ({ since }) => since > 2 && since < 3
+const holding = (deep, what) => {
+  const drinks = deep && what === 'tea'
+  const pose = as.ride({ face: drinks ? 'shut' : 'open', lean: drinks ? 1 : 0 })
+  if (!drinks) return { ...pose, arms: [pose.arms[0], as.arm([12, 26], [5, 27], [1, 22], 'palm')] }
+  return { ...pose, arms: [pose.arms[0], as.arm([12, 26], [5, 27], [1, 19], 'palm')] }
 }
-const sip = ({ d }, x, y, deep) => {
-  const v = y - (deep ? 3 : 0)
+function inHand({ d }, x, y, it) {
+  const deep = isDeep(it)
+  const over = deep && it.holds === 'nothing'
+  const v = y - (deep && !over ? 3 : 0)
   d('#11172f', x - 4, v - 1, 9, 8)
-  d('#fff3e4', x - 3, v, 7, 5)
+  d('#fff3e4', x - 3, v + (over ? 1 : 0), 7, 5)
   d('#4f79b8', x - 3, v + 2, 7, 1)
+  if (!over) return
+  // Its foot is on top now, and out of it falls one drop.
+  d('#a79fb3', x - 2, v, 5, 1)
+  const falls = it.since - 2.25
+  if (falls > 0 && falls < 0.4) d('#9f514b', x, v + 8 + R(90 * falls * falls), 1, 2)
 }
 
 /**

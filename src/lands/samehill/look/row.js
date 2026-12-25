@@ -4,42 +4,54 @@ const S = Math.sin
 // Where the crown of the real tree is, and from which height on she is in it.
 const [crown, above] = [-12240 + 134 * 16, -316 + 12 * 16]
 
+/** She from behind: round hair with the band and the shells of her headphones, a dress, two legs. */
+const standing = [
+  '...www...',
+  '.wwKKKww.',
+  '.wKKKKKw.',
+  'wwKKKKKww',
+  'wWKKKKKWw',
+  'wWKKKKKWw',
+  '.wKKKKKw.',
+  '.wwKKKww.',
+  '..wKKKw..',
+  '.wKKKKKw.',
+  '.wwKwKww.',
+  '..wKwKw..',
+  '..wwwww..',
+]
+const steps = ['..wKwwKw.', '.wKwwKw..'].map((legs) => [...standing.slice(0, 11), legs, standing[12]])
+/** Sitting she has let her legs hang over the edge. */
+const seated = [...standing.slice(0, 10), '.wwwwwww.']
+const tones = { w: '#f3efe6', W: '#ffffff', K: '#0c0c12' }
+
+/** The bough she stands on, over the middle of the crown, as over there where one looks from. */
+const platform = -108
+
+function small({ d }, rows, x, y, scale) {
+  const [wide, high] = [9, rows.length].map((n) => Math.max(1, R(n * scale)))
+  for (let v = 0; v < high; v++)
+    for (let u = 0; u < wide; u++) {
+      const tone =
+        tones[rows[Math.floor(((v + 0.5) * rows.length) / high)][Math.floor(((u + 0.5) * 9) / wide)]]
+      if (tone) d(tone, x - (wide >> 1) + u, y - high + v)
+    }
+}
+
 /**
  * Somebody small, black and white, in the crown of a tree over there. She stands, sits and jumps as the one does
  * who looks at her, and she looks at the next one: all one ever sees is her back.
  */
-function sheIsThere({ d }, x, tall, w) {
+function sheIsThere(b, x, tall, w) {
   const h = w.hero
   if (h.y > above) return
   const unit = tall / 62
-  const high = Math.max(2, R(13 * unit))
-  const low = h.sit > 0 || h.ride ? R(high * 0.35) : 0
+  const sits = h.sit > 0 || h.ride
   const up = h.ground || h.ride ? 0 : R(Math.max(0, Math.min(5, -h.vy / 60)) * unit) + 1
-  const along = R(Math.max(-60, Math.min(60, h.x - crown)) * 0.22 * unit)
-  const [u, v] = [R(x - tall * 0.2) + along, R(-128 * unit) - up]
-  const wide = Math.max(1, R(high * 0.62))
-  const left = u - (wide >> 1)
-  // Paper round her, as round herself; black hair to the shoulders, and under it a little of her dress.
-  const paper = '#f3efe6'
-  const ink = '#0c0c12'
-  const top = v - high + low
-  const hair = Math.max(1, R((high - low) * 0.62))
-  d(paper, left, top - 1, wide, high - low + 1)
-  d(paper, left - 1, top, wide + 2, hair)
-  d(ink, left + (high > 6 ? 1 : 0), top, wide - (high > 6 ? 2 : 0), 1)
-  d(ink, left, top + 1, wide, Math.max(1, hair - 1))
-  if (high < 7) return
-  const slim = Math.max(2, wide - 4)
-  const waist = u - (slim >> 1)
-  // Below the hair she is no wider than her shoulders.
-  d(ink, waist, top + hair, slim, high - low - hair - (low ? 0 : 2))
-  // The band of her headphones, and one foot before the other while she walks.
-  d(paper, left + 1, top + 2, 1, 2)
-  d(paper, left + wide - 2, top + 2, 1, 2)
-  const step = Math.abs(h.vx) > 12 && !w.reduced ? R(S(w.time * 12)) : 0
-  if (low) return
-  d(ink, waist + step, v - 2, 1, 2)
-  d(ink, waist + slim - 1 - step, v - 2, 1, 2)
+  const along = R(Math.max(-60, Math.min(60, h.x - crown)) * 0.15 * unit)
+  const walks = !sits && Math.abs(h.vx) > 12 && !w.reduced
+  const rows = sits ? seated : walks ? steps[Math.floor(w.time * 7) % 2] : standing
+  small(b, rows, R(x - tall * 0.2) + along, R(platform * unit) - up, Math.max(0.24, unit))
 }
 
 /**
@@ -83,7 +95,9 @@ export function hillsInARow({ body, shade, rim, lamp, from, period = 2560, many 
         const [half, high] = [tall * 1.35 + 24, tall + 40]
         for (let u = -R(half); u <= half; u++) {
           const y = R(40 - high * 0.5 * (1 + Math.cos((Math.PI * u) / half)))
-          b.d(u > half * 0.2 ? shade : body, x + u, y, 1, 40 - y)
+          // The dark side begins where the hill turns away, and not along a line.
+          const turn = half * 0.2 + 5 * S(u * 0.9) + (40 - y) * 0.12
+          b.d(u > turn ? shade : body, x + u, y, 1, 40 - y)
           if (tall > 5) b.d(rim, x + u, y, 1, 1)
         }
         const size = tall / 62
@@ -91,12 +105,13 @@ export function hillsInARow({ body, shade, rim, lamp, from, period = 2560, many 
           const u = x - tall * 0.2
           b.d(body, u, -tall * 1.5, Math.max(1, R(4 * size)), tall * 0.6)
           for (const [dx, dy, r] of [
-            [-9, -100, 13],
-            [8, -106, 15],
-            [-2, -118, 12],
-            [16, -92, 9],
+            [-13, -101, 13],
+            [14, -102, 14],
+            [0, -96, 12],
+            [21, -90, 9],
           ])
             b.disk(shade, u + dx * size, dy * size, Math.max(1, r * size))
+          b.d(rim, u - 12 * size, platform * size, 25 * size, 1)
         }
         const [u, v] = lampOf(x, tall)
         if (tall > 9) b.d(body, u, v, Math.max(1, R(2 * size)), -tall - v + 1)

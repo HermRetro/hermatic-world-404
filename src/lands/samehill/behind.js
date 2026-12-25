@@ -69,6 +69,17 @@ const east = [
   [5, 0],
   [5, 1],
 ]
+/** What lies beyond the hill is the same from outside and from the crest once the fog has gone, and painted once. */
+const outdoors = {
+  evening: evening({ bands: dusk, up: 640, stars: 110, seed: 3 }),
+  country: country({ tone: '#776686', shade: '#685c80', light: '#fff3bb' }),
+  sea: sea({
+    tones: ['#8c92ae', '#74839f', '#5f7195', '#506289'],
+    rim: ['#e2c6ae', '#a9b7cc', '#8ea3bd', '#7288a9'],
+    seed: 9,
+    high: 7,
+  }),
+}
 const cloth = { tone: '#4c5880', rim: '#a98a94' }
 const onTheCrest = (w) => w.hero.y > y(15) && w.hero.y < y(29)
 const isKept = (w, { land }) => w.on(land, 'kept') && onTheCrest(w)
@@ -194,7 +205,7 @@ export const behind = {
       y: y(28),
       rooms: inFog,
       shows: clear,
-      art: evening({ bands: dusk, up: 640, stars: 110, seed: 3 }),
+      art: outdoors.evening,
     },
     {
       name: 'country of the ninth',
@@ -203,7 +214,7 @@ export const behind = {
       rooms: inFog,
       shows: clear,
       drift: passing,
-      art: country({ tone: '#776686', shade: '#685c80', light: '#fff3bb' }),
+      art: outdoors.country,
     },
     {
       name: 'sea of the ninth',
@@ -212,12 +223,7 @@ export const behind = {
       rooms: inFog,
       shows: clear,
       drift: (w, t) => 0.7 * passing(w, t),
-      art: sea({
-        tones: ['#8c92ae', '#74839f', '#5f7195', '#506289'],
-        rim: ['#e2c6ae', '#a9b7cc', '#8ea3bd', '#7288a9'],
-        seed: 9,
-        high: 7,
-      }),
+      art: outdoors.sea,
     },
     { name: 'eyes', depth: 0, y: y(28), rooms: inFog, art: eyes() },
     // Only in the second hill, and only in the seventh.
@@ -229,7 +235,7 @@ export const behind = {
       depth: 0.96,
       y: y(28),
       rooms: outside,
-      art: evening({ bands: dusk, up: 640, stars: 110, seed: 3 }),
+      art: outdoors.evening,
     },
     {
       name: 'country',
@@ -237,7 +243,7 @@ export const behind = {
       y: y(24),
       rooms: outside,
       drift: passing,
-      art: country({ tone: '#776686', shade: '#685c80', light: '#fff3bb' }),
+      art: outdoors.country,
     },
     {
       name: 'posts outside',
@@ -261,12 +267,7 @@ export const behind = {
       y: y(24),
       rooms: outside,
       drift: -2,
-      art: sea({
-        tones: ['#8c92ae', '#74839f', '#5f7195', '#506289'],
-        rim: ['#e2c6ae', '#a9b7cc', '#8ea3bd', '#7288a9'],
-        seed: 9,
-        high: 7,
-      }),
+      art: outdoors.sea,
     },
     {
       name: 'near sea outside',

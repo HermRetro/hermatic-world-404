@@ -54,18 +54,25 @@ const kind = {
   start: (it) => (it.poured = -9),
   step(it, w) {
     if (w.ticks % 20 === 0) spread(w, it.x, it.y - 12, 6, it)
-    // When somebody has covered its pipe, it is cross for a while.
-    if (w.ticks % 40 === 0 && w.here(it) && !w.reduced)
-      w.puff({
-        x: it.x - 15,
-        y: it.y - 36,
-        vx: -8,
-        vy: -16,
-        spread: 5,
-        count: 2,
-        life: 1.1,
-        colors: ['#bccbd6', '#8ea3bd'],
-      })
+    // As long as nobody knows of the room, nothing of it is seen through the hill.
+    if (!w.on(it.land, 'door')) return
+    // The kettle sees an empty cup come in.
+    const { carried, hero } = w
+    const near = Math.abs(hero.x - it.x) < 210 && Math.abs(hero.y - it.y) < 60
+    const calls = near && carried?.what === 'cup' && carried.full < 3
+    if (calls && w.ticks % 180 === 0) w.call('hiss', it.x - 14, it.y - 36, it, 130)
+    if (w.ticks % (calls ? 12 : 40) || w.reduced) return
+    w.puff({
+      x: it.x - 15,
+      y: it.y - 36,
+      vx: calls ? -14 : -8,
+      vy: calls ? -30 : -16,
+      spread: 5,
+      count: 2,
+      life: 1.1,
+      size: calls ? 2 : 1,
+      colors: ['#bccbd6', '#8ea3bd'],
+    })
   },
   prompt: (it, w) => (w.gear.tools.stick.left < 9 ? 'Take fire' : null),
   wants(it, w, load) {

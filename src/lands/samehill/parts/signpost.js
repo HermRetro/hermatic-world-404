@@ -4,7 +4,7 @@ import { measure, write } from '../../kit/text/write.js'
 import { pose } from '../../kit/parts/creatures/art.js'
 import { grass, wood } from '../look/colours.js'
 import { touched } from '../puzzles/answer.js'
-import { isRight, righted, unrighted } from '../puzzles/as-it-was.js'
+import { asked, isRight, righted, unrighted } from '../puzzles/as-it-was.js'
 import { signs } from '../texts.js'
 import { thrice } from './thrice.js'
 
@@ -29,12 +29,12 @@ const stake = still(24, tall + 4, (b, w, h) => {
 const print = still(board.w + 4, board.h + 4, (b, w, h) => {
   b.d(ink, 1, 0, w - 2, h - 1)
   b.d(ink, 0, 1, w, h - 3)
-  b.d('#8ea3bd', 2, 1, w - 4, h - 4)
-  b.d('#bccbd6', 2, 1, w - 4, 1)
+  b.d('#a9bacc', 2, 1, w - 4, h - 4)
+  b.d('#dfe8dc', 2, 1, w - 4, 1)
   b.d('#62769a', 2, h - 4, w - 4, 1)
   for (const u of [4, w - 6]) b.d(ink, u, 3, 1, 1)
   // It has been out in the fog for long.
-  for (let n = 0; n < 9; n++) b.d('#a3b4ca', 6 + b.rnd() * (w - 16), 3 + b.rnd() * (h - 8), 5, 1)
+  for (let n = 0; n < 9; n++) b.d('#b8c7d4', 6 + b.rnd() * (w - 16), 3 + b.rnd() * (h - 8), 5, 1)
 })
 
 const words = measure(signs.west) + 12
@@ -90,7 +90,7 @@ const kind = {
   use(it, w) {
     w.call('creak', it.x, it.y - 54, it, 200)
     // Only in the eighth hill it stays where she turns it.
-    if (it.shown === 8) (pointsTo(it) === 'east' ? righted : unrighted)(it.land, w, 'arrow', it)
+    if (asked(it)) (pointsTo(it) === 'east' ? righted : unrighted)(it.land, w, 'arrow', it)
     it.since = 0
     touched(it.land, w, it)
     return 'operate'
@@ -109,7 +109,7 @@ const kind = {
     pointer(b, x, top, facing(it, w, to === 'east' ? 1 : -1))
     print(b.ctx, x, y - board.up + board.h)
     const text = small(it)
-    write(b, text, x, y - board.up - 1, { align: 'center', font: 'small', color: '#2b3756' })
+    write(b, text, x, y - board.up - 1, { align: 'center', font: 'small', color: '#11172f' })
     if (it.hill !== 5) return
     const { circuits = 0, rounds = 0 } = it.land.state
     const many = Math.min(perches.length, Math.max(0, it.round - circuits + rounds))
@@ -121,7 +121,7 @@ const kind = {
 function facing(it, w, goal) {
   const u = Math.min(1, it.since / turning)
   if (u === 1 || w.reduced) return goal
-  if (it.shown === 8) return -goal * Math.cos(Math.PI * Math.min(1, u * 1.8))
+  if (asked(it)) return -goal * Math.cos(Math.PI * Math.min(1, u * 1.8))
   const away = u < 0.4 ? u / 0.4 : 1 - (u - 0.4) / 0.6
   const settling = u > 0.8 ? 0.06 * S((u - 0.8) * 60) : 0
   return goal * Math.cos(Math.PI * away * away * (3 - 2 * away)) + settling

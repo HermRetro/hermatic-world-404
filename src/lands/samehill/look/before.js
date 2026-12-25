@@ -1,4 +1,4 @@
-import { bent, once } from '../../kit/behind/marks.js'
+import { bent, once, smooth } from '../../kit/behind/marks.js'
 import { toward } from '../../kit/numbers.js'
 import { alongOf, seen, sound } from '../../kit/behind/stage.js'
 
@@ -30,12 +30,17 @@ const stem = (wide, tall, seedhead) =>
     }
   })
 const stems = [
-  { x: -58, wide: 34, tall: 330, art: stem(34, 330, false), bends: 60 },
-  { x: 0, wide: 42, tall: 352, art: stem(42, 352, true), bends: 38 },
-  { x: 71, wide: 28, tall: 300, art: stem(28, 300, false), bends: 84 },
+  { x: -58, wide: 34, tall: 330, art: stem(34, 330, false), bends: 60, own: -44 },
+  { x: 0, wide: 42, tall: 352, art: stem(42, 352, true), bends: 38, own: 26 },
+  { x: 71, wide: 28, tall: 300, art: stem(28, 300, false), bends: 84, own: 58 },
 ]
 
-/** Three blades of grass close before our eyes. They bend out of the way of somebody who runs. */
+/** How high above the lower edge of the picture the stems have made way for her: below her feet, all the way up. */
+const parted = 100
+/** So far beside her a stem of this width stands when nothing of it is before her. */
+const clear = (wide) => 26 + wide / 2
+
+/** Three blades of grass close before our eyes. They bend out of the way of somebody who runs, and part before her. */
 export const blades = (rest) => ({
   depth: -0.3,
   act: {
@@ -47,20 +52,24 @@ export const blades = (rest) => ({
       // At the side she is going to.
       it.x = alongOf(it, w) * it.layer.rate + w.hero.dir * 300
       it.lean = 0
+      it.parts = stems.map(() => ({ side: 1, by: 0 }))
     },
-    hold() {},
+    hold(it, w) {
+      part(it, w, Infinity)
+    },
     step(it, w, dt) {
       it.lean = toward(it.lean, Math.max(-1, Math.min(1, w.hero.vx / 196)), dt * 1.8)
+      part(it, w, dt * 260)
       const place = Math.abs(seen(it, w).x)
       if (it.age > 14 || (it.age > 3 && place > 460)) it.over = true
     },
     paint(it, { ctx }, s) {
-      for (const [n, { x, tall, art, bends }] of stems.entries()) {
+      for (const [n, { x, tall, art, bends, own }] of stems.entries()) {
         const air = s.w.reduced ? 0 : 5 * S(s.t * 0.9 + n * 1.9)
-        const own = n === 1 ? 26 : n ? 58 : -44
         bent(ctx, art(), it.x + x - 75, s.bottom - tall, (v) => {
           const up = (1 - v / tall) ** 1.7
-          return up * (own + air + bends * it.lean)
+          const aside = it.parts[n].by * smooth(Math.min(1, (tall - v) / parted))
+          return up * (own + air + bends * it.lean) + aside
         })
       }
     },
@@ -68,6 +77,19 @@ export const blades = (rest) => ({
   comes: { after: 3, chance: 0.8, rest: 80 },
   ...rest,
 })
+
+/** Each stem goes to the side of her on which it is already, `most` pixels nearer to there. */
+function part(it, w, most) {
+  const { x } = seen(it, w)
+  for (const [n, stem] of stems.entries()) {
+    const own = it.parts[n]
+    // Where it would be at the height of her head.
+    const place = x + stem.x + (stem.own + stem.bends * it.lean) * 0.25
+    const room = clear(stem.wide)
+    if (Math.abs(place) > 8) own.side = Math.sign(place)
+    own.by = toward(own.by, Math.abs(place) < room ? own.side * room - place : 0, most)
+  }
+}
 
 const [long, high] = [236, 72]
 const flesh = ['#87697a', '#a98a94', '#b7a09f', '#c6b1aa', '#d5c1b4']

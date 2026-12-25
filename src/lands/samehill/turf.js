@@ -18,3 +18,9 @@ export function turf(land) {
   lines.set(land, line)
   return line
 }
+
+/** The height of the open ground at `x`, in pixels of the world. */
+export const heightAt = (land, x) => {
+  const line = turf(land)
+  return line[Math.max(0, Math.min(line.length - 1, Math.floor((x - land.left) / 4)))]
+}

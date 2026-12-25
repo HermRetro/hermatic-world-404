@@ -11,6 +11,9 @@ import { touched } from '../puzzles/answer.js'
  */
 export function touchable({ word = 'touch', rest = 0.6, answer, start, prompt, ...more }) {
   return {
+    // Whatever matters more in the same place goes first, and with full hands she wants to put something down.
+    first: () => -4,
+    wants: () => null,
     ...more,
     start(it, w) {
       it.since = -9

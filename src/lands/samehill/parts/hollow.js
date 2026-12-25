@@ -159,7 +159,8 @@ const draught = {
         y: it.y - 4 - n * 5,
         vx: -38,
         vy: 2 - n,
-        life: 1.25,
+        life: 0.9,
+        gravity: 0,
         size: n % 2 ? 2 : 1,
         colors: n % 2 ? [grass[4], grass[3]] : ['#c57351', '#9f514b'],
       })

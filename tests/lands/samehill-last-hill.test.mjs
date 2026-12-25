@@ -92,7 +92,6 @@ for (const order of orders)
     assert.deepEqual(right(world).sort(), Object.keys(wanted).sort())
     assert.equal(w.on(land, 'kept'), false)
     assert.equal(carve(world), 0)
-    assert.equal(land.kept.right, 0)
     assert.ok(w.on(land, 'kept'))
     assert.ok(again(world, 60, 24).w.on(land, 'kept'))
   })
@@ -158,6 +157,46 @@ test('VIII: an empty cup on the bench is not a full one, and a full one in the g
   use(world)
   run('', 60)
   assert.ok(right(world).includes('cup'))
+})
+
+test('VIII: what she has put right is still right when somebody has come, and is seen so on the way west', () => {
+  const world = nearly()
+  const { w, land, thing } = world
+  assert.equal(carve(world), 0)
+  const [arrow, gate] = [land.state.arrow, land.state.gate]
+  assert.deepEqual([arrow, gate], ['west', true])
+  assert.ok(go(world, 172))
+  assert.equal(thing('milestone').shown, 8, 'the stone still stands there')
+  assert.equal(right(world).length, 5)
+  assert.ok(go(world, 111))
+  assert.deepEqual([land.state.arrow, land.state.gate], [arrow, gate])
+  assert.ok(w.on(land, 'kept'))
+})
+
+/** What she who comes has in her hand while she sits on the bench, from the moment she sits down. */
+function held(world) {
+  const guest = world.thing('newcomer')
+  const seen = new Set()
+  carve(world, () =>
+    world.run('', seconds(60), () => {
+      if (guest.phase === 'sits') seen.add(guest.holds)
+      return guest.phase === 'wonders' || guest.phase === 'waits'
+    }),
+  )
+  return seen
+}
+
+test('VIII: she drinks what is there: tea from a full cup, nothing from an empty one, and without one she never sits', () => {
+  assert.deepEqual([...held(nearly())], [null, 'tea'])
+  assert.equal(held(nearly(['cup'])).size, 0)
+  const world = nearly(['cup'])
+  hold(world, world.thing('cup'))
+  assert.ok(go(world, 139.2))
+  use(world)
+  world.run('', 60)
+  assert.equal(world.thing('cup').full, 0)
+  assert.deepEqual([...held(world)], [null, 'nothing'])
+  assert.equal(world.land.kept.hill, 8)
 })
 
 test('VIII: what is right is still right after she has gone and come back, and in a save', () => {

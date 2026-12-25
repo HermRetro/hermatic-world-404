@@ -53,11 +53,11 @@ function giant(b) {
     [u(131), v(2.6), 25, -1],
     [u(136.4), v(2.2), 27, 1],
     [u(133.6), v(0.9), 23, 1],
-    [u(139), v(6.6), 17, 1],
-    [u(129.4), v(12.4), 17, -1],
-    [u(138.8), v(15.2), 15, 1],
-    [u(130), v(18.2), 11, -1],
-    [u(138.6), v(9.6), 16, 1],
+    [u(139), v(5.3), 17, 1],
+    [u(129.2), v(11.3), 17, -1],
+    [u(139), v(14.3), 15, 1],
+    [u(130), v(17.4), 11, -1],
+    [u(139), v(8.4), 16, 1],
   ])
     leaves(b, x, y, r, side)
   for (const side of [-1, 1])
@@ -73,6 +73,20 @@ function giant(b) {
   limb(b, ink, trunk, 1.5)
   limb(b, wood[1], trunk)
   limb(b, wood[2], trunk, -3, -1.5)
+  // Three thin arms go up into the leaves of the crown.
+  for (const [col, row, from] of [
+    [131, 2.9, 4.4],
+    [136.2, 2.5, 3.9],
+    [133.8, 1.4, 2.6],
+  ]) {
+    const points = [
+      [middle, v(from), 4],
+      [(middle + u(col)) / 2, v((from + row) / 2 + 0.15), 3],
+      [u(col), v(row), 1.5],
+    ]
+    limb(b, ink, points, 1.5)
+    limb(b, wood[1], points)
+  }
   for (let y = v(3); y < foot; y += 5) {
     const x = middle + 6 * Math.sin(y * 0.05) + (b.rnd() - 0.5) * 10
     b.d(b.rnd() < 0.5 ? wood[1] : wood[3], x, y, 1, 4 + b.rnd() * 9)

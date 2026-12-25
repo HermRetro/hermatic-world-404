@@ -5,7 +5,7 @@ import { answered, touched } from '../puzzles/answer.js'
 import { isRight, righted } from '../puzzles/as-it-was.js'
 import { drawBench, drawFallen, seat, wide } from './bench-art.js'
 import { bring, tread } from './bench-guests.js'
-import { wayOf } from './bench-way.js'
+import { toLevel, wayOf } from './bench-way.js'
 import { placeIn } from './thrice.js'
 
 // The bench. It stands on the crest, and anybody may sit on it. In the fourth hill it is a large dog: it comes
@@ -55,6 +55,7 @@ function goHome(it, hill = it.land.kept.hill, x = placeOf(it.land, hill)) {
     owed: 0,
     faded: 9,
     roused: false,
+    shuffles: false,
     shied: -9,
   })
   it.dressed = hill
@@ -165,8 +166,15 @@ function roam(it, w, dt) {
   if (it.away) return flee(it, w, dt)
   if (it.land.kept.hill === 8 && Math.abs(it.x - homeOf(it.land)) <= size) return settle(it, w)
   const col = (it.x - it.land.left) / size
-  // In the middle of a bank nothing with four legs stands still.
+  // In the middle of a bank nothing with four legs stands still, and on a slope it finishes its step.
   if (it.hops > 0 && it.hops < 1 && it.mode === 'stands') return walk(it, w, it.way * 90 * dt)
+  const way = it.mode === 'stands' && it.roused ? toLevel(it.land, it.x) : 0
+  it.shuffles = !!way
+  if (way) {
+    it.way = way
+    it.raised = false
+    return walk(it, w, way * 90 * dt)
+  }
   if (col > 79 && facing(it, h) && upThere(it.land, h) && !h.ride) {
     const near = Math.abs(it.x - h.x) < close && Math.abs(h.y - it.y) < 50
     // As long as it has not set out after her it is a bench, and lets her go by.
@@ -381,7 +389,7 @@ const kind = {
     const { fright = -9 } = it.land.state
     const since = w.time - fright
     const shaken = since < 0.12 && !w.reduced ? 1 : 0
-    const moving = ['follows', 'comes', 'trots'].includes(it.mode) && !w.reduced
+    const moving = (it.shuffles || ['follows', 'comes', 'trots'].includes(it.mode)) && !w.reduced
     const bob = it.mode === 'trots' && !w.reduced ? R(Math.abs(Math.sin(it.gait * 0.12)) * 2) : 0
     if (w.reduced && it.faded < fading) b.ctx.globalAlpha = clamp(it.faded / fading, 0.2, 1)
     drawBench(b, R(it.x), R(it.y) - shaken, {

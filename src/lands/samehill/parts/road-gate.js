@@ -1,7 +1,7 @@
 import { grass, wood } from '../look/colours.js'
 import { still } from '../../kit/paint/decor.js'
 import { touched } from '../puzzles/answer.js'
-import { isRight, righted, unrighted } from '../puzzles/as-it-was.js'
+import { asked, isRight, righted, unrighted } from '../puzzles/as-it-was.js'
 import { deed, thrice } from './thrice.js'
 
 // A gate across the road, with no fence on either side of it. Open, its leaf stands along the road; shut, one
@@ -23,18 +23,29 @@ const post = still(16, 44, (b, w, h) => {
   b.d(grass[3], 11, h - 5, 2, 5)
 })
 
+/** Shut, it comes towards us: the near end with its latch, and behind it, foreshortened, the bars. */
+function shutLeaf(b, x, top, way) {
+  const put = (tone, from, v, wide, tall) =>
+    b.d(tone, way > 0 ? x + from : x - from - wide, top + v, wide, tall)
+  for (const v of [1, 9, 17, 24]) {
+    put(ink, -10, v - 1, 13, 5)
+    put(wood[2], -9, v, 12, 3)
+    put(v > 1 ? wood[3] : wood[4], -9, v, 12, 1)
+  }
+  put(ink, 1, -3, 9, high + 2)
+  put(wood[3], 2, -2, 7, high)
+  put(wood[2], 7, -2, 2, high)
+  put(wood[4], 2, -2, 7, 1)
+  for (const v of [2, 10, 18, 25]) put(wood[1], 3, v, 3, 1)
+  put(ink, 1, 12, 9, 4)
+  put(grass[5], 2, 13, 5, 1)
+}
+
 /** The leaf, `part` of it open: along the road one sees its bars, across it only its end. */
 function leaf(b, x, y, part, way) {
   const wide = R(long * Math.sin((part * Math.PI) / 2))
   const top = y - high
-  if (wide < 13) {
-    const half = Math.max(2, wide >> 1)
-    b.d(ink, x - half - 1, top - 1, 2 * half + 2, high + 1)
-    b.d(wood[2], x - half, top, 2 * half, high - 1)
-    b.d(wood[3], x - half, top, 1, high - 1)
-    b.d(wood[4], x - half, top, 2 * half, 1)
-    return
-  }
+  if (wide < 13) return shutLeaf(b, x, top, way)
   const left = way < 0 ? x - wide : x
   for (const v of [1, 9, 17, 24]) {
     b.d(ink, left, top + v - 1, wide, 5)
@@ -57,7 +68,10 @@ function leaf(b, x, y, part, way) {
 const closed = (it) => it.open < 0.5
 const inWay = (it, h) => Math.abs(h.x - it.x) < 15 && h.y > it.y - high && h.y < it.y + 20
 
-export const isOpen = (it) => (it.shown === 8 ? isRight(it.land, 'gate') : (deed(it, 'open') ?? true))
+export const isOpen = (it) => {
+  if (asked(it)) return isRight(it.land, 'gate')
+  return deed(it, 'open') ?? (it.shown !== 8 || isRight(it.land, 'gate'))
+}
 
 const kind = {
   layer: -2,
@@ -83,7 +97,7 @@ const kind = {
   prompt: (it) => (it.hill === null ? null : isOpen(it) ? 'Shut' : 'Open'),
   use(it, w) {
     const open = !isOpen(it)
-    if (it.shown !== 8) deed(it, 'open', open)
+    if (!asked(it)) deed(it, 'open', open)
     else (open ? righted : unrighted)(it.land, w, 'gate', it)
     w.call('creak', it.x, it.y - 20, it, 180)
     touched(it.land, w, it)

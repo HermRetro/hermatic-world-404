@@ -13,7 +13,7 @@ export const furniture = [
   at(225, 26, deadPine()),
   at(214, 23, prop()),
   // Under the hill somebody has left the light on.
-  at(143, 22, lamp({ look: 'paper', cord: 14 })),
+  at(142, 22, lamp({ look: 'paper', cord: 14, dx: -3 })),
   // From the canvas, once the post under it is whole. Until then somebody else does the shining up there.
   at(38, 33, lamp({ look: 'lantern', cord: 4, free: true, when: 'home:overflow-5' })),
 ]

@@ -27,16 +27,25 @@ export const finds = [
   at(9, 32, odd(odds.samehill)),
 ]
 
+// While the valley is a cup, nobody goes about on the hill behind it.
+const abroad = (far) => {
+  const { paint } = far.act
+  const dry = (it) => !(it.land.state.tide > 0)
+  return { ...far, act: { ...far.act, paint: (it, b, s) => dry(it) && paint(it, b, s) } }
+}
+
 /** Whoever goes by far behind the smoke stops when she sits down on the crest, and points at the pipe. */
 export const watchers = [
-  lanternFar({
-    id: 'lantern:samehill',
-    on: 'the same hill again',
-    // On the crest of the largest of them. Any nearer to her, her own hill would be in front of it.
-    x: left + 116 * 16,
-    from: { x: left + 144.5 * 16, y: top + 20 * 16 },
-    hint: { x: left + 137.5 * 16, y: top + 20 * 16 },
-  }),
+  abroad(
+    lanternFar({
+      id: 'lantern:samehill',
+      on: 'the same hill again',
+      // On the crest of the largest of them. Any nearer to her, her own hill would be in front of it.
+      x: left + 116 * 16,
+      from: { x: left + 144.5 * 16, y: top + 20 * 16 },
+      hint: { x: left + 137.5 * 16, y: top + 20 * 16 },
+    }),
+  ),
 ]
 
 export const { step } = traces

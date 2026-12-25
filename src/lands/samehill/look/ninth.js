@@ -18,7 +18,7 @@ const mod = (a, n) => ((a % n) + n) % n
 const clamp = (u) => Math.max(0, Math.min(1, u))
 
 const bands = ['#c57351', '#d9925f', '#c57351', '#9f514b', '#8a4650', '#6b3a4c']
-const [line, rimmed, gleam] = ['#41234b', '#ed965b', '#ffcc87']
+const [seam, rimmed, gleam] = ['#41234b', '#ed965b', '#ffcc87']
 const flesh = ['#6f5a78', '#8a7088', '#a98a94', '#c2a6a3', '#d8c3b4']
 
 function tone(x, y) {
@@ -28,7 +28,7 @@ function tone(x, y) {
     // One winding from the middle to the edge, each wider than the one before.
     const turn = Math.log(far / 1.6 + 0.5) * 1.5 - Math.atan2(v, u) / (2 * Math.PI)
     const part = mod(turn, 1)
-    if (part < 0.05) return line
+    if (part < 0.05) return seam
     if (part < 0.1) return rimmed
     // Growth lines across it.
     const across = mod(Math.atan2(v, u) * 13 + turn * 2, 1)
@@ -36,7 +36,7 @@ function tone(x, y) {
     const n = Math.floor(((part - 0.1) / 0.9) * bands.length)
     return across < 0.1 && n < 5 ? bands[n + 1] : bands[n]
   }
-  if (far < 21.7) return line
+  if (far < 21.7) return seam
   // The foot goes on to both sides, in folds that lean the way it is going.
   const fold = 0.5 + 0.5 * S((x + 1.3 * y) * 0.055 + 1.6 * drift(x * 0.01, y * 0.02, 5))
   const down = clamp((y / size + top - 28) / 12)
@@ -51,15 +51,32 @@ function sole(x) {
   return R((picture.height * Math.sqrt(1 - out * out) + 3 * S(x * 0.05)) / grain) * grain
 }
 
+// The walls in the two banks are built, and the round door stands in one of them: they stay as they are, and the
+// shell rises beside them as round as it is everywhere.
+const walls = [
+  [126, 128.6],
+  [151.4, 155],
+]
+const terrace = (25 - top) * size
+const shoulder = 4
+
+/** Where the shell begins under a place, a hand's breadth into the ground. */
+function crustAt(line, x) {
+  const col = x / size + from
+  const ground = line[Math.floor((x + from * size) / 4)]
+  const away = Math.min(...walls.map(([a, z]) => Math.max(a - col, col - z, 0)))
+  if (away >= shoulder || ground > terrace) return ground + 15
+  return terrace - (terrace - ground) * Math.sqrt(1 - (1 - away / shoulder) ** 2) + 15
+}
+
 /** Everything that is rock, from a hand's breadth under the grass. */
 function flank(land) {
   if (picture) return picture
   picture = canvas((to - from) * size, (bottom - top) * size)
   const ctx = picture.getContext('2d')
-  const line4 = turf(land)
+  const line = turf(land).map((y) => y - land.top - top * size)
   for (let x = 0; x < picture.width; x += grain) {
-    const grass = line4[Math.floor((x + from * size) / 4)] - land.top - top * size
-    const first = R((grass + 15 + 3 * S(x * 0.21) + 2 * S(x * 0.57)) / grain) * grain
+    const first = R((crustAt(line, x) + 3 * S(x * 0.21) + 2 * S(x * 0.57)) / grain) * grain
     const deep = Math.min(
       picture.height,
       x / size + from > tail && x / size + from < chin ? 1e4 : sole(x),
@@ -98,8 +115,8 @@ export function shell(b, land, part) {
 // ---- the eyes
 
 const stalks = [
-  { col: 117.4, lean: 1.6, up: 0, late: 0 },
-  { col: 122.6, lean: -1.2, up: 22, late: 0.25 },
+  { col: 119.4, lean: 1.6, up: 0, late: 0 },
+  { col: 124.4, lean: -1.2, up: 22, late: 0.25 },
 ]
 const round = 13
 

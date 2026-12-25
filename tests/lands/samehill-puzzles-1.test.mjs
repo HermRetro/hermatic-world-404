@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { newGame } from '../../src/game/index.js'
 import { open } from '../helpers/land.mjs'
+import { toLevel } from '../../src/lands/samehill/parts/bench-way.js'
 
 // The hills one to seven, played with keys: how each of them is answered, and what does not answer it. There are
 // 120 steps to a second.
@@ -573,6 +574,30 @@ test('IV: with reduced motion it comes in steps, and it carries her home just th
   assert.ok(walk(world, 114))
   world.run('', 900)
   assert.ok(world.run('down', 2400, () => world.land.kept.answered))
+})
+
+test('IV: wherever she turns round to it, it comes to rest with all its legs on the ground', () => {
+  for (const col of [118, 120, 121.5, 122.5, 123.5, 124.5, 125.5, 127, 130]) {
+    const world = hill(4, 140, 20)
+    const bench = world.thing('bench')
+    assert.ok(walk(world, col))
+    world.run('', 1000)
+    world.run('right', 2)
+    world.run('', 400)
+    assert.equal(toLevel(world.land, bench.x), 0, `she at ${col}, the bench at ${colOf(bench)}`)
+  }
+})
+
+test('Between the two walls and in the soft way she has only to hold one key', () => {
+  for (const [key, from, row, to] of [
+    ['right', 126, 22, 154],
+    ['left', 154, 22, 126],
+    ['right', 60, 36, 89],
+  ]) {
+    const world = hill(1, from, row)
+    const there = () => (colOf(world.h) - to) * (key === 'right' ? 1 : -1) > 0
+    assert.ok(world.run(key, 1400, there), `${key} from ${from} she stops at ${colOf(world.h)}`)
+  }
 })
 
 test('IV: it does not leave the ring, and is there again for whoever comes back', () => {
