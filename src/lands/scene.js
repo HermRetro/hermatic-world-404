@@ -25,13 +25,13 @@ export function landView() {
   const pools = new WeakMap()
   let world = null
 
-  // Whether open air shows anywhere on the pages in sight.
+  // Whether open air shows anywhere on the pages in sight, or just beside it: a wall may be broken off there.
   function outdoors({ pages, col0, row0 }, leaves) {
     return leaves.some(({ name, rects }) => {
       const { bits, cols } = pages.get(name)
       return rects.some(([x, y, w, h]) => {
-        for (let r = rowOf(y) - row0; r <= rowOf(y + h - 1) - row0; r++)
-          for (let c = colOf(x) - col0; c <= colOf(x + w - 1) - col0; c++)
+        for (let r = rowOf(y) - row0 - 1; r <= rowOf(y + h - 1) - row0 + 1; r++)
+          for (let c = colOf(x) - col0 - 1; c <= colOf(x + w - 1) - col0 + 1; c++)
             if (c >= 0 && c < cols && bits[r * cols + c] & air) return true
         return false
       })
@@ -219,7 +219,7 @@ export function landView() {
       // Whoever is speaking has the plate over them; E goes on with it.
       if (target && w.line?.it !== target.it) {
         const { it } = target
-        const { x = 0, y = Math.min(0, it.h - tiny) } = it.kind.sign ?? {}
+        const { x = 0, y = Math.min(0, it.h - tiny) } = it.sign ?? it.kind.sign ?? {}
         marker(b, it.x + x, it.y - it.h - 14 + y, t, true)
       }
       ctx.restore()

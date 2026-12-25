@@ -281,7 +281,7 @@ function bear(it, dt) {
 }
 
 function cover(it, dt) {
-  const lamp = it.dims && it.goal === 'lamp' && it.place?.it
+  const lamp = it.dims && it.place?.it
   if (!lamp) return
   const goal = Math.min(1, it.sits / (it.n * 0.7))
   it.cover += Math.max(-dt * 2, Math.min(dt * 2, goal - it.cover))
