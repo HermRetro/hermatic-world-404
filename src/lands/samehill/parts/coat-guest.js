@@ -9,7 +9,9 @@ import { seat } from './bench-art.js'
 const size = 16
 const R = Math.round
 const [ink, dark, grey, pale, white] = ['#0b0c12', '#16171f', '#3c3f4c', '#8b8f9c', '#f4f6f4']
-const [near, needed, along] = [3.6 * size, 3, 13]
+const [near, needed] = [3.6 * size, 3]
+/** So far it moves along, away from her. On the left there is the cup, which stays where it is. */
+const along = { left: -9, right: 13 }
 const [wide, high] = [44, 60]
 
 /** It is white where she is white: an edge round everything, and nothing in between but folds. */
@@ -57,7 +59,16 @@ const kind = {
   reach: 8,
   first: () => 8,
   start: (it) =>
-    Object.assign(it, { off: 0, waited: 0, finger: -9, poured: null, gone6: false, hill: 0 }),
+    Object.assign(it, {
+      off: 0,
+      waited: 0,
+      finger: -9,
+      hand: 1,
+      gives: 'right',
+      poured: null,
+      gone6: false,
+      hill: 0,
+    }),
   step(it, w, dt) {
     const { land } = it
     const bench = benchOf(it)
@@ -73,7 +84,7 @@ const kind = {
     it.y = bench.y
     const h = w.hero
     if (land.kept.answered) {
-      it.off += Math.min(along - it.off, dt * 26)
+      it.off += Math.max(-dt * 26, Math.min(dt * 26, along[it.gives] - it.off))
       pour(it, w, h)
       it.gone6 = Math.abs(h.x - it.x) > sight
       return
@@ -82,6 +93,7 @@ const kind = {
     const beside = h.ground && h.sit > 0.2 && Math.abs(h.x - it.x) < near && Math.abs(h.y - it.y) < 24
     it.waited = beside ? it.waited + dt : Math.max(0, it.waited - 2 * dt)
     if (it.waited < needed) return
+    it.gives = h.x > it.x ? 'left' : 'right'
     w.call('creak', it.x, it.y - 10, it, 200)
     answered(land, w, it)
   },
@@ -89,6 +101,8 @@ const kind = {
   wants: () => null,
   use(it, w) {
     it.finger = w.time
+    // On the side on which she is not in the way.
+    it.hand = w.hero.x > it.x ? -1 : 1
     it.waited = 0
     w.noise('cloth', it.x, it.y - 20)
     return 'operate'
@@ -100,7 +114,10 @@ const kind = {
     back(b.ctx, x, y + breath)
     lifted(it, b, x, y - 28, w)
     own(it, b, x, y, w)
-    pot(it, b, w)
+  },
+  // It reaches across her lap.
+  near(it, b, w) {
+    if (isThere(it)) pot(it, b, w)
   },
 }
 
@@ -109,11 +126,13 @@ function lifted(it, b, x, y, w) {
   const u = w.time - it.finger
   if (u > 1.8) return
   const up = R(9 * Math.min(1, u * 5, (1.8 - u) * 5))
-  b.d(white, x + 14, y - up + 2, 7, 10 + up)
-  b.d(dark, x + 15, y - up + 3, 5, 9 + up)
-  b.d(white, x + 14, y - up - 5, 5, 7)
-  b.d(white, x + 15, y - up - 9, 3, 5)
-  b.d(dark, x + 16, y - up - 8, 1, 4)
+  const put = (tone, from, v, wide, tall) =>
+    b.d(tone, it.hand > 0 ? x + from : x - from - wide, y - up + v, wide, tall)
+  put(white, 14, 2, 7, 10 + up)
+  put(dark, 15, 3, 5, 9 + up)
+  put(white, 14, -5, 5, 7)
+  put(white, 15, -9, 3, 5)
+  put(dark, 16, -8, 1, 4)
 }
 
 /** Its own cup, held at its side. It never spills. */
@@ -129,7 +148,7 @@ function own(it, b, x, y, w) {
 
 /** Once she has sat down, it fills both cups. Nobody says anything. */
 function pour(it, w, h) {
-  const sits = h.ride?.bench === benchOf(it)
+  const sits = h.ride?.bench === benchOf(it) && cupOf(it).under === benchOf(it)
   if (it.poured === null) {
     if (sits && h.sit > 0.9) {
       it.poured = w.time
@@ -148,7 +167,7 @@ function pot(it, b, w) {
   if (it.poured === null) return
   const u = w.time - it.poured
   if (u > 2.4) return
-  const [x, y] = [R(it.x) - 17, R(it.y) - seat - 17]
+  const [x, y] = [R(benchOf(it).x) - 6, R(it.y) - seat - 11]
   b.d(white, x + 6, y + 5, 10, 5)
   b.d(dark, x + 7, y + 6, 10, 3)
   b.d(ink, x - 5, y - 5, 12, 10)
@@ -157,8 +176,8 @@ function pot(it, b, w) {
   b.d(ink, x - 2, y - 7, 5, 2)
   b.d(white, x - 8, y - 2, 4, 2)
   if (u > 0.4 && u < 1.9) {
-    b.d('#9f514b', x - 9, y - 1, 1, 13)
-    b.d('#c57351', x - 8, y - 1, 1, 13)
+    b.d('#9f514b', x - 9, y - 1, 1, 8)
+    b.d('#c57351', x - 8, y - 1, 1, 8)
   }
 }
 

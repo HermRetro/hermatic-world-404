@@ -390,7 +390,15 @@ test('VI: sitting down beside it answers it, asking does not', () => {
   world.run('down', 120)
   assert.deepEqual(state(world), [6, true])
   world.run('', 120)
-  assert.ok(Math.abs(guest.x - bench.x) > 9, 'it has moved along')
+  assert.ok(guest.x < bench.x - 8, 'it has moved along, away from her')
+  const other = hill(6, 138, 20)
+  other.run('down', 460)
+  other.run('', 120)
+  assert.ok(other.thing('guest').x > other.thing('bench').x + 8)
+  other.run('right', 6)
+  other.thing('cup').full = 0
+  other.run('use', 1)
+  assert.ok(other.h.ride || other.w.carried)
   // Now there is room on the bench, and it pours.
   const cup = world.thing('cup')
   cup.full = 0
