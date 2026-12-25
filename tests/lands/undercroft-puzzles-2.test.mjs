@@ -135,3 +135,61 @@ test('13: In Number 4 she lies down as well as at a fire, and finds the letter',
   assert.equal(bed.w.rest?.land, 'undercroft')
   assert.ok(bed.w.sky.restful(bed.h))
 })
+
+// ---- 12. Somebody with a lantern
+
+const wired = { gear: ['handheld', 'cable'], on: ['sundial'] }
+// Plugs in beside her, steps aside, falls through the floor of the Round Room onto the sleeve, and walks along it.
+const toTheGlove = (world) => {
+  world.more('use:1 :20 left:16 :10 use:180')
+  assert.ok(world.h.old && rowOf(world.h.y) === 21, where(world.h))
+  world.run('use+left', 200, () => world.h.x <= at(56, 0).x + 2)
+  return world
+}
+
+test('12: With one end in the dial and the other in the sleeve the lantern burns, for good', () => {
+  const world = toTheGlove(play(60, 17, '', wired))
+  assert.equal(world.w.target(world.h)?.label, 'Join')
+  world.more('use+jump:2 use:60')
+  assert.ok(world.on('statue'), where(world.h))
+  // Letting go is refused in the rock; off the end of the sleeve she comes down on the street.
+  world.more(':60')
+  assert.ok(world.h.old)
+  world.run('left', 300, () => !world.h.old)
+  assert.ok(!world.h.old, where(world.h))
+  assert.ok(world.run('', 400, () => world.h.ground))
+  // The dust has settled some seconds later.
+  world.run('', 1000)
+  assert.ok(world.thing('outline').age >= 5.5)
+  const later = again(world, 63, 56)
+  assert.ok(later.on('statue') && later.thing('outline').age > 5.5)
+  assert.equal(later.thing('dead-lantern').warm, 1)
+})
+
+test('12: Without current, without a cable or from below nothing comes of it', () => {
+  const early = play(60, 17, '', { ...wired, on: [] })
+  toTheGlove(early).more('use+jump:2 use:60')
+  assert.ok(!early.on('statue'))
+  // It is lit as soon as the dial runs.
+  early.w.set(early.land, 'sundial', true, true)
+  early.more('use:20')
+  assert.ok(early.on('statue'))
+  const none = play(60, 17, 'use:180', { gear: ['handheld'], on: ['sundial'] })
+  none.run('use+left', 200, () => none.h.x <= at(56, 0).x + 2)
+  none.more('use+jump:2 use:60')
+  assert.ok(!none.on('statue'))
+  // Today it cannot be reached through the rock.
+  const today = play(56, 17, '', wired)
+  assert.notEqual(today.w.target(today.h)?.label, 'Join')
+})
+
+test('12: Walking off the sleeve with the cable in her hand spoils nothing', () => {
+  const world = toTheGlove(play(60, 17, '', wired))
+  world.run('use+left', 200, () => rowOf(world.h.y) > 22)
+  // It holds her, and she lets go.
+  world.more(':60 jump:10 :400')
+  assert.ok(!world.on('statue') && !world.h.old && world.h.ground, where(world.h))
+  const back = again(world, 60, 17, wired)
+  toTheGlove(back).more('use+jump:2 use:60')
+  assert.ok(back.on('statue'))
+})
