@@ -1,2 +1,38 @@
-// The Unfinished is not built yet: its place is in places.js, its words are in texts.js.
-export default { id: 'unfinished', at: [13520, -1180], rooms: [] }
+import { withBackdrop } from '../kit/behind/index.js'
+import { behind } from './behind.js'
+import { inks } from './ink.js'
+import { look } from './look.js'
+import { col, row } from './look/place.js'
+import { outlines } from './outlines/index.js'
+import { passages } from './passages.js'
+import { rooms } from './rooms/index.js'
+
+// The long side of the set square, from the ruler down to the wall that holds its foot.
+const [left, right, top, foot] = [col(132), col(149), row(10), row(28)]
+
+/** Holes that ink has made are there before she is, or she would fall in when a game is loaded. */
+function ground(land, w) {
+  for (const it of outlines) {
+    if (!it.opens || !land.kept.fills.some((one) => one.startsWith(it.id + '<'))) continue
+    w.plane.put(land, { at: it.opens.at, map: it.opens.open })
+  }
+}
+
+// Blue paper on which everything is only drawn, until somebody pours ink into it.
+export default withBackdrop(
+  {
+    id: 'unfinished',
+    at: [13520, -1180],
+    // What is remembered of the ink: where each pot is, which shelf is home, what is real through which ring,
+    // and what the bottle has filled for good.
+    fresh: { pots: ['', '', '', ''], shelf: 'ink-shelf', fills: [], good: [] },
+    rooms,
+    look,
+    things: [passages, inks, outlines],
+    ground,
+    // Whatever weather is outside, it does not fall on paper.
+    sky: () => ({ rain: 0, snow: 0, fog: 0, wind: 0 }),
+    grip: (x, y) => (x > left && x < right && y > top && y < foot ? { grip: 0, slide: 300 } : null),
+  },
+  behind,
+)

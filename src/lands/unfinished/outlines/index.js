@@ -1,0 +1,7 @@
+import { below } from './below.js'
+import { street } from './street.js'
+import { towers } from './towers.js'
+import { west } from './west.js'
+
+/** @type {any[]} */
+export const outlines = [west, below, towers, street].flat(2)
