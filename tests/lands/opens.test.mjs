@@ -7,6 +7,7 @@ import { hatch } from '../../src/lands/kit/parts/gates/hatch.js'
 import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
+import { ride } from '../../src/lands/kit/parts/rides/ride.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
 import { listener } from '../../src/lands/kit/parts/tapes/listener.js'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
@@ -170,6 +171,20 @@ test('The screen is a way back out of a room that is walled up today', () => {
     seen.lost.map(({ x, y }) => [x, y]),
     [],
   )
+})
+
+test('She gets off a ride at a ledge on its way that no leap reaches', () => {
+  const cart = ride({ w: 40, h: 20, paint() {} })
+  const upon = (options) => {
+    const { nodes, lost } = explore(
+      one(map([18, 13, '#####'], [10, 17, 'c']), { c: cart({ id: 'cart', to: [20, 0], ...options }) }),
+    )
+    assert.deepEqual(lost, [])
+    return nodes.some(({ x, y }) => y === 6404 + 13 * 16 && x > 80000 + 18 * 16 && x < 80000 + 23 * 16)
+  }
+  assert.ok(!upon({}))
+  assert.ok(upon({ halfway: [10, -5] }))
+  assert.ok(!upon({ halfway: { x: 80000 + 20.5 * 16, y: 6404 + 13 * 16, when: 'never' } }))
 })
 
 test('A listener has a word beside E and no list of things to say, and hears the console', () => {

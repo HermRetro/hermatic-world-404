@@ -198,6 +198,8 @@ export function prober(w, land, gear, views, state, tally) {
     if (it.kind.touch) tries.push([it.x, it.y, 'touch'])
     if (it.kind.step && !loose(it)) for (const [x, y] of seats(it, signals)) tries.push([x, y, 'ride'])
     for (const [x, y, how] of tries) attempt(it, Math.round(x), Math.round(y), how, signals, told)
+    if (near && it.kind.use && told.places.length + told.away.length)
+      for (const halt of haltsOf(it)) getOffAt(it, near, halt, signals, told.places)
     over = past = false
     // A thing that asks for more than a push of the button is taken to be solved once she can try it, and
     // people to say in the end what they have to say.
@@ -311,6 +313,35 @@ export function prober(w, land, gear, views, state, tally) {
       if (told.sets.has(name) || told.brief.has(name)) continue
       else if (n < uses) attempt(what, x, y, how, signals, told, n)
       else told.brief.add(name)
+  }
+
+  // The ledges on the way of a ride, from one of its posts. Once she has stood on one it is known.
+  const visited = new Set()
+  const haltsOf = ({ ride, which }) =>
+    which === 2
+      ? []
+      : (ride?.halts ?? []).filter(({ id, when }) => !visited.has(id) && w.meets(ride, when))
+  const besides = 100
+
+  /** She takes a ride from one of its posts and lets go of it as soon as a ledge on its way is close enough. */
+  function getOffAt(post, { x, y }, { id }, signals, places) {
+    set(signals)
+    const it = again(post)
+    const h = herself(Math.round(x), Math.round(y))
+    let left = false
+    for (let n = 0; n < 2400; n++) {
+      const halt = h.ride && it.ride.halts.find((one) => one.id === id)
+      const jump = !!halt && !left && Math.hypot(halt.x - h.x, halt.y - h.y) < besides
+      left ||= jump
+      // It may have to come first.
+      if (!h.ride && !left && n % 60 === 6 && it.kind.prompt(it, w)) w.operate(it)
+      step(h, { jump, held: jump })
+      if (left && !h.ride && h.ground) break
+      if (stung()) return
+    }
+    if (!left || !h.ground || h.ride || w.plane.landAt(h.x, h.y - 8) !== land) return
+    visited.add(id)
+    places.push(landing(h))
   }
 
   // The signals with what they carry: a dial has a different word for each of its faces.
