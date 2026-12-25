@@ -257,7 +257,7 @@ test('Ori says his first words first, works at his bench by day and sleeps under
 })
 
 test('He goes with his house, comes home with it, and says what he thinks of that', () => {
-  const world = stand(119, 50, { on: ['pin', 'hay'], found: ['ori/met'] })
+  const world = stand(119, 50, { on: ['pin', 'hay'], found: ['edge/ori/met'] })
   const { run, thing } = world
   const [house, ori] = [thing('house'), thing('ori')]
   walk(world, 121)
@@ -284,21 +284,25 @@ test('He stands beside the glider wherever it has come down', () => {
 })
 
 test('What she has done he brings up once, and of what he cannot know he says nothing', () => {
-  const asks = (on, more) => {
-    const { w, run } = stand(91, 50, { on, found: ['ori/met', ...(more ?? [])] })
-    const heard = []
+  // Nine times she goes to wherever his day has taken him, and asks.
+  const asks = (on, more = []) => {
+    const { w, h, run, thing } = stand(91, 50, { on, found: ['edge/ori/met', ...more] })
+    const heard = new Set()
     for (let n = 0; n < 9; n++) {
+      Object.assign(h, { x: thing('ori').x - 20, dir: 1 })
       run('use')
-      if (w.line && heard.at(-1) !== w.line.text) heard.push(w.line.text)
-      run('', 500)
+      for (let i = 0; i < 400; i++) {
+        run('')
+        heard.add(w.line?.text)
+      }
     }
     return heard
   }
   const { ori } = people
   const first = (say) => [say].flat()[0]
-  assert.ok(asks(['hay']).includes(first(ori.hay)))
-  assert.ok(!asks([]).includes(first(ori.hay)))
-  assert.ok(asks([], ['home:edge-1']).includes(first(ori.lamp)))
+  assert.ok(asks(['hay']).has(first(ori.hay)))
+  assert.ok(!asks([]).has(first(ori.hay)))
+  assert.ok(asks([], ['home:edge-1']).has(first(ori.lamp)))
 })
 
 // ---- guests, and another day

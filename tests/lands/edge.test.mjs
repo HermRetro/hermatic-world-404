@@ -143,8 +143,8 @@ test('With no tool she gets everywhere from the road, and out again', () => {
     lost.filter(([, row]) => row < 97),
     [],
   )
-  // What stands on the old page only is for the handheld.
-  const missed = result.missed.filter((it) => it.era !== 'then').map((it) => it.name)
+  // What stands on the old page only is for the handheld, and what is hidden only makes a sound.
+  const missed = result.missed.filter((it) => it.era !== 'then' && !it.hidden).map((it) => it.name)
   assert.deepEqual([...new Set(missed)].sort(), [...thrown, ...flownTo, ...starred, ...inAir].sort())
   const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
   assert.deepEqual(

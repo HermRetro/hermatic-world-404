@@ -47,14 +47,13 @@ export default [
     needs: ['hay'],
     gives: ['square:edge-2'],
   },
-  { does: 'off the floor of the hall at the blue nest', at: [72, 49], gives: ['square:edge-3'] },
+  { does: 'off the floor of the hall at the blue nest', at: [65, 44], gives: ['square:edge-3'] },
   { does: 'three seconds on the bench at the end of the road', at: [90, 33], gives: ['lantern:edge'] },
-  { does: 'standing still where no bird sits', at: [22, 45], gives: ['odd:edge', 'edge/lodger'] },
+  { does: 'standing still where no bird sits', at: [22, 33], gives: ['odd:edge', 'edge/lodger'] },
   {
     does: 'behind the star door while stars fall',
-    at: [60, 15],
-    needs: ['star'],
-    gives: ['sky:stars'],
+    at: [62, 11],
+    gives: ['star', 'sky:stars'],
   },
   { does: 'his letter for Ori', at: [94, 49], needs: ['letter:ori'], gives: ['sent:ori'] },
   {
@@ -72,6 +71,16 @@ export default [
     gives: ['edge/ear'],
   },
   { does: 'ink for a hat', at: [63, 87], needs: ['item:ink'], gives: ['hat', 'edge/hat'] },
-  { does: 'the letter that would not come down', at: [146, 61], needs: ['sent:ori'], gives: ['edge/paper'] },
-  { does: 'an umbrella on ground that leaves', at: [78, 11], needs: ['gear:umbrella'], gives: ['edge/sail'] },
+  {
+    does: 'the letter that would not come down',
+    at: [146, 61],
+    needs: ['sent:ori'],
+    gives: ['edge/paper'],
+  },
+  {
+    does: 'an umbrella on ground that leaves',
+    at: [78, 11],
+    needs: ['gear:umbrella'],
+    gives: ['edge/sail'],
+  },
 ]

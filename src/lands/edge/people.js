@@ -48,21 +48,17 @@ const later = [
   { test: since('hatch'), once: true, say: ori.hatch },
   { test: since('ledge'), once: true, say: ori.slab },
   { when: 'orange', once: true, say: ori.paint },
-  { again: 2, when: '!hay', say: ori.wednesday },
   { when: 'hay', once: true, say: ori.hay },
   { when: 'chute', once: true, say: ori.chute },
-  { again: 1, when: '!bridge', say: ori.building },
   { when: 'bridge', once: true, say: ori.bridge },
   { test: (w, it) => it.land.kept.guests >= 5, once: true, say: ori.visitors },
   { test: has('edge/hat'), once: true, say: ori.hat },
-  { again: 2, test: (w) => !w.found.has('home:edge-2'), say: ori.pipe },
   { test: has('home:edge-2'), once: true, say: ori.warm },
   { test: has('home:edge-1'), once: true, say: ori.lamp },
   { when: 'road/home-unfinished', once: true, say: ori.dome },
   { when: 'sleeper/stops', once: true, say: ori.train },
   { test: (w) => w.visits('unfinished') > 0, once: true, say: ori.plane },
   // The house.
-  { again: 3, when: '!pin', say: ori.house },
   { when: ['pin', '!held'], once: true, say: ori.pin },
   { hail: true, test: flies, say: ori.moving },
   { test: (w, it) => it.rounds > 0, when: '!held', once: true, say: ori.missed },
@@ -74,6 +70,11 @@ const later = [
   { when: 'flies', once: true, say: ori.goggles },
   { when: ['flies', 'strip'], found: '!edge/glider', once: true, say: ori.strip },
   { found: 'edge/glider', once: true, say: ori.flown },
+  // What is as it always was comes after everything that is new.
+  { again: 2, when: '!hay', say: ori.wednesday },
+  { again: 1, when: '!bridge', say: ori.building },
+  { again: 2, test: (w) => !w.found.has('home:edge-2'), say: ori.pipe },
+  { again: 3, when: '!pin', say: ori.house },
   ...ori.later.map((say, n) => ({ again: 5 + n, say })),
 ]
 // Whatever has happened before they met can wait until he has said what he says to everybody.
