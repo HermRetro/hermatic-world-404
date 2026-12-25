@@ -43,6 +43,34 @@ test('Separate walks press the grass. A long rest and several short ones in a ro
   assert.ok(!back.thing('bench-' + x))
 })
 
+test('The first crossing waits for camp. Writes for a changed stretch of grass come together', () => {
+  const { run, walk, land, w } = stand(-472)
+  walk(-684)
+  assert.equal(land.state.writeAt, undefined)
+  walk(-472)
+  const due = land.state.writeAt
+  assert.ok(due > w.time)
+  assert.ok(run('', 1500, () => w.time >= due))
+  run()
+  assert.equal(land.state.writeAt, undefined)
+  assert.ok(w.unwritten())
+})
+
+test('An overlong path and a repeated visit in an old record cannot fill the road with benches', () => {
+  const { land } = stand(-472, {
+    paths: 'BA' + '_'.repeat(5000),
+    stops: [
+      [-472, 3],
+      [-472, 3],
+      [-472, 1],
+    ],
+  })
+  assert.equal(land.kept.paths, '')
+  assert.ok(land.state.wear.every((n) => !n))
+  assert.deepEqual(land.kept.stops, [[-472, 3]])
+  assert.equal(land.things.filter((it) => it.name === 'bench--472').length, 1)
+})
+
 test('The third visit leaves a bench out of sight. She can share it on an evening and get up again', () => {
   const { land, run, walk, h, g, w, thing } = stand(-472)
   for (let i = 0; i < 3; i++) {

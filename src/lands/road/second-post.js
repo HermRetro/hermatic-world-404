@@ -11,6 +11,7 @@ const arrived = (w, it) => w.found.has('marsh/lower-ebb') && it.land.kept.delive
 export function secondPost(w) {
   if (!w.found.has('marsh/lower-ebb') || w.found.has('page:lower-ebb')) return
   const { kept, state } = w.lands.get('road')
+  if (![0, 1, 2].includes(kept.deliveries)) kept.deliveries = 0
   if (kept.deliveries >= 2) return
   const today = morning(w)
   state.lastPost ??= today

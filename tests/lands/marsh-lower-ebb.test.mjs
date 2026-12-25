@@ -93,7 +93,12 @@ test('Rain and low water each leave a different trace. Only together do they hol
 })
 
 test('A reply arrives the second morning, even across a save. Its two sides stay on the shelf', () => {
-  const { w, g, run } = open('road', { x: -143, y: 215, found: ['marsh/lower-ebb'] })
+  const { w, g, run } = open('road', {
+    x: -143,
+    y: 215,
+    found: ['marsh/lower-ebb'],
+    kept: { deliveries: -37 },
+  })
   const post = w.lands.get('road')
   const card = post.things.find((it) => it.name === 'page:lower-ebb')
   run('', 3)

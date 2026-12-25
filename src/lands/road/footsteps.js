@@ -11,15 +11,21 @@ const away = 160
 
 export function unpackRoad(land, w) {
   const { state, kept } = land
+  // At most three bits per patch, plus the two characters of the packing.
+  if (kept.paths.length > 2 + Math.ceil(patches / 2)) kept.paths = ''
   state.wear = unpack(kept.paths, patches).map((n) => Math.min(n, 4))
   state.recent = []
   state.stops = new Set()
   state.pending = new Set()
+  const placesSeen = new Set()
   kept.stops = kept.stops
     .filter((row) => {
       if (!Array.isArray(row) || row.length !== 2) return false
       const [x, n] = row
-      return Number.isInteger(x) && x > left && x < right && Number.isInteger(n) && n > 0 && n <= visits
+      if (!Number.isInteger(x) || x <= left || x >= right || placesSeen.has(x)) return false
+      if (!Number.isInteger(n) || n < 1 || n > visits) return false
+      placesSeen.add(x)
+      return true
     })
     .slice(-places)
   for (const [x, n] of kept.stops) if (n === visits) w.add(land, bench(x))
@@ -38,11 +44,9 @@ function stepOn(land, w, h) {
   if (state.wear[n] === 4) return
   state.wear[n]++
   kept.paths = pack(state.wear)
-  // Walking the length of the road needn't write a save for every stride.
-  if (w.time >= (state.writeAt ?? 0)) {
-    w.save()
-    state.writeAt = w.time + 10
-  }
+  // The first crossing goes with the next fire or when she goes away.
+  // Once the grass actually changes, write a stretch of it together.
+  if (state.wear[n] % 2 === 0) state.writeAt ??= w.time + 10
 }
 
 // Look a few steps to either side for room for two, clear of the bridge,
@@ -104,6 +108,10 @@ export function footsteps(land, w) {
   const { state } = land
   const h = w.hero
   if (!h) return
+  if (w.time >= state.writeAt) {
+    w.save()
+    state.writeAt = undefined
+  }
   const far = (x, distance) => Math.abs(h.x - x) > distance || Math.abs(h.y - floorAt(x)) > 240
   for (const x of state.pending)
     if (far(x, 420)) {
