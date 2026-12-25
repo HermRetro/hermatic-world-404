@@ -56,6 +56,25 @@ const wheels = Array.from({ length: poses }, (_, n) =>
   }),
 )
 
+// On its axle sits a small dial that does not turn, for whoever cannot see the great one from in there.
+const face = still(28, 28, ({ d, disk }) => {
+  disk(ink, 14, 14, 13)
+  disk('#d98a52', 14, 14, 12)
+  disk('#fff3bb', 14, 14, 10)
+  for (let k = 0; k < 12; k++) {
+    const a = (k * PI) / 6
+    const long = k % 3 ? 1 : 2
+    d(ink, 14 + 9 * sin(a) - long / 2, 14 - 9 * cos(a) - long / 2, long, long)
+  }
+})
+function hub(b, x, y, hour) {
+  face(b.ctx, x, y + 14)
+  const hand = (part, long, wide) =>
+    b.line(ink, x, y, x + long * sin(part * 2 * PI), y - long * cos(part * 2 * PI), wide)
+  hand((hour / 12) % 1, 5, 2)
+  hand(hour % 1, 8, 1)
+}
+
 const leave = (it, w) => {
   it.inside = false
   w.noise('settle', it.x, it.y)
@@ -126,7 +145,7 @@ const kind = {
     if (stuck && it.goes && w.ticks % 120 === 0) dust(w, it.x + 78, it.y - 50, 20, 4)
     turnHands(it, w, dt)
   },
-  paint(it, b) {
+  paint(it, b, w) {
     const tread = (2 * PI) / treads
     const part = (((it.angle + it.give * 0.012) / tread) % 1) + (it.angle < 0 ? 1 : 0)
     const [x, y] = [R(it.x), R(it.y) - up]
@@ -137,6 +156,7 @@ const kind = {
       bar(b, '#85494a', x - 1, y, x + side * 34 - 1, y + up, 2)
     }
     wheels[Math.floor(part * poses) % poses](b.ctx, x, y + 56)
+    hub(b, x, y, w.sky.clock())
   },
 }
 
