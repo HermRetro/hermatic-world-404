@@ -44,7 +44,7 @@ const kind = {
   },
   step(it, w, dt) {
     const h = w.hero
-    const here = h.sit > 0.25 && Math.abs(h.x - it.x) < 11 && Math.abs(h.y - it.y) < 4
+    const here = h.sit > 0.25 && Math.abs(h.x - it.x) < 24 && Math.abs(h.y - it.y) < 4
     if (here && !it.here) {
       w.noise('paper', it.x, it.y - 16)
       if (!w.kept(it)) {
