@@ -141,13 +141,17 @@ const watching = {
     const [x, y] = [R(it.x), R(it.y) - 40]
     // In the dark the western wall stands a square further in.
     const wall = w.plane.pageAt(x - 40, y - 8) === 'now' || w.on(it.land, 'flue') ? 40 : 24
+    // Only where there is a wall: in the dark it ends higher up.
+    const on = (side, v, long) => w.plane.filled(x + side, y + v, y + v + long)
     for (const [n, v, long] of scratches) {
-      d('#ffcc87', x - wall + (n % 2), y + v, 1 + (n % 3), long)
-      d('#c57351', x - wall + (n % 2) + 1 + (n % 3), y + v + 2, 1, long - 2)
-      d('#ffcc87', x + 39 - (n % 3), y + v + 1, 1 + (n % 3), long)
+      if (on(-wall - 4, v, long)) {
+        d('#ffcc87', x - wall + (n % 2), y + v, 1 + (n % 3), long)
+        d('#c57351', x - wall + (n % 2) + 1 + (n % 3), y + v + 2, 1, long - 2)
+      }
+      if (on(44, v + 1, long)) d('#ffcc87', x + 39 - (n % 3), y + v + 1, 1 + (n % 3), long)
     }
-    d('#fff3bb', x + 37, y + 16, 3, 1)
-    d('#fff3bb', x - wall, y + 19, 3, 1)
+    if (on(44, 16, 1)) d('#fff3bb', x + 37, y + 16, 3, 1)
+    if (on(-wall - 4, 19, 1)) d('#fff3bb', x - wall, y + 19, 3, 1)
   },
 }
 /** Says with `flue` whether the great square fits, and shows where it does not. Stands in row 32. */

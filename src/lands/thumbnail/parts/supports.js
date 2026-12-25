@@ -5,12 +5,25 @@ import { size } from '../../kit/tiles.js'
 
 const iron = { edge: '#11172f', dark: '#343c58', face: '#4f5a72', light: '#8da0c0' }
 
-function beam({ d }, x, y, w) {
-  d(iron.edge, x, y, w, 12)
-  d(iron.face, x, y + 1, w, 10)
-  d(iron.light, x, y + 1, w, 1)
-  d(iron.dark, x, y + 4, w, 4)
-  for (let u = 6; u < w; u += 14) d(iron.light, x + u, y + 9, 2, 1)
+// Two rods across each other: level beams would look like a way over.
+function cross({ d, line }, x, y, w, h) {
+  for (const [from, to] of [
+    [y, y + h],
+    [y + h, y],
+  ]) {
+    line(iron.edge, x, from, x + w, to, 5)
+    line(iron.dark, x, from, x + w, to, 3)
+    for (const [u, v] of [
+      [x, from],
+      [x + w - 5, to],
+    ]) {
+      d(iron.edge, u, v - 4, 6, 9)
+      d(iron.face, u + 1, v - 3, 4, 7)
+    }
+  }
+  const [mid, half] = [x + (w >> 1), y + (h >> 1)]
+  d(iron.edge, mid - 4, half - 4, 9, 9)
+  d(iron.face, mid - 3, half - 3, 7, 7)
 }
 
 const thing = (paint) => ({ layer: -9, paint })
@@ -20,10 +33,9 @@ const girders = thing((it, b, w) => {
   if (w.plane.pageAt(it.x, it.y - size) !== 'now') return
   const left = Math.round(it.x) - 5 * size - size / 2
   const top = Math.round(it.y) - 4 * size
-  for (const y of [top + 4, top + 52]) {
-    beam(b, left, y, 5 * size)
-    beam(b, left + 10 * size, y, 2 * size)
-  }
+  // As far as the rock reaches in the dark.
+  cross(b, left - 20, top + 6, 5 * size + 20, 50)
+  cross(b, left + 10 * size, top + 6, 2 * size, 50)
 })
 
 // One block wide in the dark, and as flat as everything else there.
