@@ -49,7 +49,7 @@ const gulf = [
 ]
 
 const nets = [
-  at(59, 65, net({ id: 'baynet', era: 'now', long: 8, sag: 1.4, power: 3, held: [0, 9] })),
+  at(58, 65, net({ id: 'baynet', era: 'now', long: 9, sag: 1.4, power: 3, held: [0, 9.7] })),
   at(107, 72, net({ id: 'westnet', era: 'now', long: 19, rise: -1, sag: 2.6, hole: [5, 8] })),
   at(137, 71, net({ id: 'eastnet', era: 'now', long: 19, sag: 3 })),
 ]

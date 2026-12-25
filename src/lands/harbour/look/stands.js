@@ -23,13 +23,17 @@ const trestle = (rows) => (b, x, y) => {
   for (const side of [-1, 1]) beam(b, x + side * out(0), y - 4, x + side * out(tall), y + tall + 4, 5)
 }
 
-// A strut from the rock to the boards that reach out from it.
-const strut = (cols, rows) => (b, x, y) => {
-  beam(b, x, y + rows * 16, x + cols * 16, y, 5)
-  const way = Math.sign(cols)
-  b.d(ink, x - (way > 0 ? 6 : 2), y + rows * 16 - 8, 9, 20)
-  b.d('#6b7ba6', x - (way > 0 ? 5 : 1), y + rows * 16 - 7, 7, 18)
-}
+// A strut from the rock to the boards that reach out from it. Under thin boards it goes `thin` pixels further up,
+// and its plate goes `into` the rock where that is uneven.
+const strut =
+  (cols, rows, { thin = 0, into = 0 } = {}) =>
+  (b, x, y) => {
+    const way = Math.sign(cols)
+    const foot = x - way * into
+    beam(b, foot, y + rows * 16, x + cols * 16, y - thin, 5)
+    b.d(ink, foot - (way > 0 ? 6 : 2), y + rows * 16 - 8, 9, 20)
+    b.d('#6b7ba6', foot - (way > 0 ? 5 : 1), y + rows * 16 - 7, 7, 18)
+  }
 
 // A post with an arm that a rope hangs from.
 const gallows = (tall, arm) => (b, x, y) => {
@@ -149,8 +153,8 @@ const stands = [
   { at: [104, 18], draw: strut(8, 8) },
   { at: [156, 22], draw: strut(-4, 5) },
   { at: [156, 22], draw: strut(-7, 8) },
-  { at: [59, 57], draw: strut(4, 4) },
-  { at: [71, 57], draw: strut(-4, 4) },
+  { at: [59, 57], draw: strut(4, 4, { thin: 10, into: 7 }) },
+  { at: [71, 57], draw: strut(-3, 3, { thin: 10, into: 3 }) },
   { at: [104, 55], draw: gallows(4, 2) },
   { at: [184, 21], draw: gallows(5, 3) },
   { at: [210, 11], draw: whistling },
