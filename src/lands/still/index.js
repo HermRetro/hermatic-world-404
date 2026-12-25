@@ -1,2 +1,33 @@
-// The Still is not built yet: its place is in places.js, its words are in texts.js.
-export default { id: 'still', at: [7600, 1284], rooms: [] }
+import { withBackdrop } from '../kit/behind/index.js'
+import { behind } from './behind.js'
+import { furniture } from './furniture.js'
+import { look } from './look.js'
+import { startFall, stepFall } from './parts/fall.js'
+import { passages } from './passages.js'
+import { rooms } from './rooms/index.js'
+import { tower } from './tower/index.js'
+import { firstVisit } from './tower/times.js'
+
+const x = (col) => 7600 + 16 * col
+const y = (row) => 1284 + 16 * row
+
+// A tower that hangs in the air in the middle of falling down. It falls while she walks and rises while she sits.
+export default withBackdrop(
+  {
+    id: 'still',
+    at: [7600, 1284],
+    rooms,
+    look,
+    things: [tower, passages, furniture],
+    fresh: { t: firstVisit },
+    start: startFall,
+    step: stepFall,
+    // The deck chair on the Needle is as good as any chair.
+    seats: [[x(88), x(93), y(53)]],
+    // Always the same low sun. What rains here is the land's own rain.
+    sky: () => evening,
+  },
+  behind,
+)
+
+const evening = { hour: 18.6, fog: 0, rain: 0, snow: 0, wind: 0 }
