@@ -24,6 +24,11 @@ class Frame {
       this.pixels.fill(ink, row * this.width + x, row * this.width + x + w)
   }
 }
+// The roll reads her picture back: black and white with nothing between them.
+Frame.prototype.getImageData = function () {
+  const colors = [0, 0xff000000, 0xffffffff, 0xff808080]
+  return { data: Uint32Array.from(this.pixels, (ink) => colors[ink]) }
+}
 const original = globalThis.OffscreenCanvas
 before(() => (globalThis.OffscreenCanvas = Frame))
 after(() => (globalThis.OffscreenCanvas = original))
@@ -189,6 +194,22 @@ test('Her hands are told in world pixels, mirrored with her and turned over with
   assert.ok(Math.abs(her.h.y - 35 - load.y) <= 1)
   her.h.turned = true
   assert.equal(hands(her.h).load.y - her.h.y, her.h.y - load.y - 1)
+})
+
+test('Turned over, her hair comes after her and settles, with reduced motion it is where it belongs', () => {
+  const pictures = (still) => {
+    const her = watch({ ...floor, still })
+    her.film('', 10)
+    const before = her.look()
+    her.h.turned = true
+    return { before, shown: Array.from({ length: 90 }, () => her.look()) }
+  }
+  const { before, shown } = pictures(false)
+  // Four drawings of the roll, then the hair by itself, and in the end the picture she always has.
+  assert.ok(new Set(shown).size >= 9)
+  assert.ok(shown[24] !== before && shown.at(-1) === before)
+  const calm = pictures(true)
+  assert.ok(calm.shown.every((one) => one === calm.before))
 })
 
 test('Wound back, the tape shows what was shown before, last first', () => {

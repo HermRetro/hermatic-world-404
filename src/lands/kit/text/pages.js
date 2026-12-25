@@ -31,6 +31,8 @@ export function register(paper) {
   return paper
 }
 
+const written = (leaf) => (typeof leaf === 'function' ? leaf : [leaf].flat())
+
 /**
  * A book whose pages lie about one by one. Returns its pages by their names, to be given to `note`.
  *
@@ -42,12 +44,13 @@ export function register(paper) {
  *     things: { n: note(daybook.cabin) }
  *
  * She has `page:daybook-cabin` then. A page is a leaf (`{ title, text, by, art, tall, shows }`) or a list of
- * leaves. The five books of the world stand in `src/lands/books/`.
+ * leaves, or `(w) => leaves` for one that somebody goes on writing on. The five books of the world stand in
+ * `src/lands/books/`.
  */
 export function journal(id, { title = '', look = 'letter', pages: leaves }) {
   const made = {}
   for (const [name, leaf] of Object.entries(leaves))
-    made[name] = register({ id: id + '-' + name, of: id, title, look, leaves: [leaf].flat() })
+    made[name] = register({ id: id + '-' + name, of: id, title, look, leaves: written(leaf) })
   journals.set(id, { id, title, look, pages: Object.values(made) })
   return made
 }

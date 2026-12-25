@@ -15,7 +15,7 @@ import { stand, walker } from '../../tools/lands/walker.mjs'
 import { open } from '../../tools/lands/world.mjs'
 import ground from './benches/ground.js'
 import water from './benches/water.js'
-import { land, map, one } from '../helpers/room.mjs'
+import { lamp, land, map, one } from '../helpers/room.mjs'
 
 test('The counted ground is the same as the real one', () => {
   const w = createWorld()
@@ -46,6 +46,43 @@ test('A spring throws her onto what no jump reaches', () => {
   const upon = ({ land, reached }) => reached[11 * land.sheet.cols + 30] === 1
   assert.ok(!upon(thrown('.', {})))
   assert.ok(upon(thrown('s', { s: spring() })))
+})
+
+test('What moves where no leap of hers comes to is no reason to try them all again', () => {
+  // Wind that does nothing counts her steps while a raft glides to and fro under the roof.
+  const stepsWith = (sway) => {
+    let steps = 0
+    const wind = { kind: { ...lamp, push: () => void steps++ }, w: 900, h: 400 }
+    const kind = {
+      step: (it, w) => void (it.x = it.homeX + Math.round(sway * Math.sin(w.time))),
+      box: ({ x, y }) => ({ left: x - 8, right: x + 8, top: y - 8, bottom: y, ledge: true }),
+    }
+    const raft = { kind, id: 'raft', w: 16, h: 8, free: true, dx: 200 }
+    explore(one(map([4, 3, 'r'], [20, 17, 'w']), { r: raft, w: wind }))
+    return steps
+  }
+  const [still, moving] = [0, 90].map(stepsWith)
+  assert.ok(moving < still * 6, moving + ' steps, and ' + still + ' if it does not move')
+})
+
+test('A leap that works only from the last pixels of the ground is named', () => {
+  // A floor, and across thorns a bridge that begins so many pixels after it.
+  const over = (wide) => {
+    const left = 80000 + 11 * 16 + wide
+    const kind = { box: ({ y }) => ({ left, right: 80000 + 39 * 16, top: y - 8, bottom: y }) }
+    const floors = [15, 16, 17].map((row) => [1, row, '#'.repeat(10)])
+    const { narrow, reached, land } = explore(
+      one(map([11, 17, '^'.repeat(28)], [25, 14, 'b'], ...floors), {
+        b: { kind, id: 'bridge', w: 200, h: 8, free: true, dy: 24 },
+      }),
+      { from: [80056, 6404 + 15 * 16] },
+    )
+    const { cols } = land.sheet
+    return [reached.some((one, i) => one && i % cols > 30), narrow.length]
+  }
+  assert.deepEqual(over(150), [true, 0])
+  assert.deepEqual(over(158), [true, 1])
+  assert.deepEqual(over(166), [false, 0])
 })
 
 test('A gate at the far end of a long floor stops her as well', () => {

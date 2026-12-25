@@ -103,6 +103,17 @@ function wrong({ w, h, land }) {
   return ''
 }
 
+// Where she is inside rock, on which page she stands there, and whose ground it is.
+function buriedAt({ w, h }) {
+  const [x, y] = [Math.round(h.x), Math.round(h.y)]
+  const up = 11 * sense(h)
+  return {
+    at: [x, y],
+    page: w.plane.pageAt(x, y - up, !!h.old),
+    ground: w.plane.landAt(x, y - up, !!h.old)?.id ?? 'the old road',
+  }
+}
+
 /**
  * @param {any} def a land
  * @param {{ seconds?: number, seed?: number, rooms?: string[], from?: number[], gear?: string[], found?: string[] }} options
@@ -121,7 +132,7 @@ export function roam(def, { seconds = 40, seed = 1, rooms, from, gear = [], foun
 
   for (const { name, at, shut } of places) {
     lands().visit(now.g, { land: now.land.id, ...at })
-    const life = { name, shut, wound: 0, stuck: null, rock: 0, milliseconds: 0, steps: 0 }
+    const life = { name, shut, wound: 0, stuck: null, rock: 0, buried: null, milliseconds: 0, steps: 0 }
     const last = []
     let way = 'right'
     let still = { x: at.x, y: at.y, since: 0 }
@@ -142,8 +153,10 @@ export function roam(def, { seconds = 40, seed = 1, rooms, from, gear = [], foun
         const next = w.target(now.h)?.it
         if (said || (next && next !== within)) break
       }
-      if (said === 'rock') life.rock++
-      else if (said) {
+      if (said === 'rock') {
+        life.rock++
+        life.buried ??= buriedAt(now)
+      } else if (said) {
         const known = errors.get(said) ?? { text: said, times: 0, room: name, keys: last.join(' ') }
         known.times++
         errors.set(said, known)
@@ -215,8 +228,19 @@ export function report({ land, lives, errors, visited, never, useful, seed }) {
     'square ' + (colOf(x) - land.col0) + ',' + (rowOf(y - 1) - land.row0) + ' (x ' + x + ', y ' + y + ')'
   for (const { text, times, room, keys } of errors)
     lines.push('ERROR in room ' + room + ', ' + times + ' times: ' + text + '\n    keys: ' + keys)
-  for (const { name, shut, wound, stuck, rock, milliseconds } of lives) {
-    if (rock > 2) lines.push('room ' + name + ': she was inside rock ' + rock + ' times')
+  for (const { name, shut, wound, stuck, rock, buried, milliseconds } of lives) {
+    if (rock > 2)
+      lines.push(
+        'room ' +
+          name +
+          ': she was inside rock ' +
+          rock +
+          ' times, first at ' +
+          place(buried.at) +
+          ', in the ground of ' +
+          buried.ground +
+          (buried.page ? ' on the page ' + buried.page : ''),
+      )
     const why = shut ? ', but she was put into a closed room' : ''
     if (stuck)
       lines.push('room ' + name + ': did not get away from ' + place(stuck) + ' for 25 seconds' + why)
