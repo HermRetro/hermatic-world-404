@@ -1,3 +1,5 @@
+import { vault } from '../sound.js'
+
 // Four places to stand in one great space, and the ways to it from both sides.
 export default [
   // The Gap ends here, and landings of boards lead up in it. A face in the wall, a ledge, a nook behind a door.
@@ -34,6 +36,7 @@ export default [
   {
     at: [1, 1],
     name: 'The West Balcony',
+    air: vault,
     dark: 0.3,
     map: `
 ######################::::::::::::::::::
@@ -62,6 +65,7 @@ export default [
   {
     at: [2, 1],
     name: 'The Heart',
+    air: vault,
     dark: 0.25,
     fine: ['island 22,8'],
     map: `

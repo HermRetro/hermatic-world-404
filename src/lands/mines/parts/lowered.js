@@ -13,8 +13,9 @@ const kind = {
   },
   step(it, w, dt) {
     if (w.meets(it) && it.long < it.full) {
+      const link = Math.floor(it.long / 16)
       it.long = Math.min(it.full, it.long + runs * dt)
-      if (w.ticks % 9 === 0) w.noise('chain', it.x, it.y)
+      if (Math.floor(it.long / 16) !== link) w.noise('chain', it.x, it.y, { volume: 0.55 })
     }
     hangs.step(it, w, dt)
   },

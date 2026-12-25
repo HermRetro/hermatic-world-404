@@ -1,3 +1,5 @@
+import { shaft } from '../sound.js'
+
 // The upper floor, from the cage to the last shift. Sound goes out over every gap in it.
 export default [
   // The cage comes down in the middle of it. Beside its shaft, nine squares up, hangs a shelf for three.
@@ -86,6 +88,7 @@ export default [
   {
     at: [2, 0],
     name: 'The Whistling Shaft',
+    air: shaft,
     back: 'pipes',
     dark: 0.3,
     fine: ['edge 30,0'],

@@ -1,3 +1,4 @@
+import { voices } from './voices.js'
 import { emit } from '../../../lighting/lights.js'
 import { tones as shades } from '../../kit/paint/oldpage.js'
 
@@ -27,7 +28,7 @@ const kind = {
       const at = rests + Math.abs(one.x - first.x) / it.speed
       if (before % every >= at || it.round % every < at) continue
       it.hits[n] = w.time
-      const { note, pitch } = tone[one.voice]
+      const { note, pitch } = voices[one.voice]
       w.play(one, note, { name: 'work', sound: 'crystal', pitch, range: 420, up: 24, over: 66 })
       w.puff({
         x: one.x - 6,
@@ -57,12 +58,6 @@ const kind = {
     }
   },
 }
-const tone = {
-  low: { note: 0, pitch: 0.5 },
-  middle: { note: 2, pitch: 1 },
-  high: { note: 4, pitch: 2 },
-}
-
 // What stops the carts at the end of the deck. The girl sits on it.
 function buffer({ d }, x, y) {
   d(dark, x - 9, y - 9, 19, 9)

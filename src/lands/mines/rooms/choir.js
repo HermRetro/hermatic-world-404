@@ -1,9 +1,12 @@
+import { vault } from '../sound.js'
+
 // Under the trestle, and the two rooms west and east of it.
 export default [
   // A vault with a mouth at one end of it. The plug in its floor lies over the Deaf Room.
   {
     at: [0, 2],
     name: 'The Canon',
+    air: vault,
     back: 'choir',
     dark: 0.4,
     map: `
@@ -61,6 +64,7 @@ export default [
   {
     at: [2, 2],
     name: 'The Root',
+    air: vault,
     dark: 0.35,
     fine: ['edge 39,13', 'boards 9,4'],
     map: `

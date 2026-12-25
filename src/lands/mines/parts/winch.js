@@ -12,8 +12,10 @@ const kind = {
   },
   step(it, w, dt) {
     if (it.out === 1 || !w.meets(it)) return
+    const link = Math.floor((it.out * it.long * size) / 16)
     it.out = Math.min(1, it.out + dt / 1.2)
-    if (w.ticks % 9 === 0) w.noise('chain', it.x, it.y)
+    if (Math.floor((it.out * it.long * size) / 16) !== link)
+      w.noise('chain', it.x, it.y, { volume: 0.55 })
   },
   rope: (it) => (it.out === 1 ? [it.x, it.y - 60, it.y + it.long * size] : null),
   paint(it, b) {
