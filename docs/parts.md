@@ -114,6 +114,7 @@ She carries one thing, on her head. See [loads](parts/moving.md#loads) for what 
 | [`roadsign`](parts/moving.md#roadsign) | a signpost that points home wherever it is                                                       | `parts/loads/roadsign.js`  |
 | [`rest`](parts/moving.md#rest)         | a place that waits for one certain load and sets a signal: a shrine, a niche, a hook, a pedestal | `parts/loads/rest.js`      |
 | [`load`](parts/moving.md#load)         | a load of your own: another look, weight, what it does when it lands                             | `parts/loads/load.js`      |
+| [`lay`](parts/moving.md#load)          | lays a load on a thing from your own rules, also while both are asleep                           | `parts/loads/holders.js`   |
 | [`square`](parts/strange.md#square)    | a loose square of the page that runs after her, and can be carried and thrown as well            | `parts/squares/square.js`  |
 | [`hedgehog`](parts/life.md#hedgehog)   | rolls up, and she rolls it before her onto a light plate                                         | `parts/creatures/index.js` |
 
