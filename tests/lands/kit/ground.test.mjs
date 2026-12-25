@@ -13,17 +13,19 @@ const map = (sign) =>
     Array.from({ length: 40 }, (_, c) => (19 - r <= 4 + steps[c % 16] || r < 1 ? '#' : sign)).join(''),
   ).join('\n') +
   '\n'
+// All rock, of one matter on the left and another on the right.
+const halves = ('\n' + '#'.repeat(14) + '='.repeat(26)).repeat(20) + '\n'
 const plain = { soft: true, tone: () => rock }
-const land = (sign, material) => ({
+const land = (sign, materials) => ({
   id: 'worn',
   at: [-9040, 12164],
-  rooms: [{ at: [0, 0], map: map(sign) }],
-  look: { materials: { 1: material }, back: { tone: () => wall }, passes: [] },
+  rooms: [{ at: [0, 0], map: materials[2] ? halves : map(sign) }],
+  look: { materials, back: { tone: () => wall }, passes: [] },
 })
 
-/** Every colour on a cell of the land, as the painter puts it down. */
-async function painted(sign, material = plain) {
-  const { land: ground } = open(land(sign, material), { x: -8900, y: 12300 })
+/** The pixels of a cell of the land, as the painter puts them down. */
+async function cellOf(sign, materials = { 1: plain }) {
+  const { land: ground } = open(land(sign, materials), { x: -8900, y: 12300 })
   let pixels = null
   const ctx = new Proxy(
     {},
@@ -46,8 +48,9 @@ async function painted(sign, material = plain) {
   } finally {
     globalThis.document = before
   }
-  return new Set(pixels)
+  return pixels
 }
+const painted = async (...all) => new Set(await cellOf(...all))
 
 test('Where rock is worn away under the open sky, the sky shows and not a wall', async () => {
   assert.deepEqual([...(await painted(':'))].sort(), [0, rock])
@@ -60,8 +63,18 @@ test('A round material is told how far the nearest opening is, round a corner as
     seen.push([Math.min(up, down, across), near])
     return rock
   }
-  await painted(':', { soft: true, round: true, tone })
+  await painted(':', { 1: { soft: true, round: true, tone } })
   // It counts two pixels at a time, and the others stop at sixty.
   assert.ok(seen.every(([straight, near]) => straight === 60 || near <= straight + 3))
   assert.ok(seen.some(([straight, near]) => near < straight - 8))
+})
+
+test('Where two round materials meet, the border between them wanders', async () => {
+  const both = (round) => ({ 1: { ...plain, round }, 2: { soft: true, round, tone: () => wall } })
+  const borders = async (round) => {
+    const pixels = await cellOf(':', both(round))
+    return new Set(Array.from({ length: 200 }, (_, y) => pixels.indexOf(wall, y * 256) - y * 256))
+  }
+  assert.equal((await borders(false)).size, 1)
+  assert.ok((await borders(true)).size > 6)
 })
