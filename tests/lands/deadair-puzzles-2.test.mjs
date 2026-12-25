@@ -212,6 +212,15 @@ test('The hatch for two: she sits at the far end of the prints, and somebody lie
   assert.equal(rowOf(h.y), 97, where())
 })
 
+test('The hatch for two: a kitchen chair can take the place of Dot', () => {
+  const props = ['chair-left,' + [16 * 102.5, 16 * 94, 1].join()]
+  const { thing, to, where } = play(107, 94, { kept: { props } })
+  assert.equal(thing('prints').load, 1)
+  assert.ok(thing('two').solid)
+  assert.ok(to(105), where())
+  assert.ok(thing('two').open)
+})
+
 test('10: with the mat of the Serial on the doorstep of Sol somebody comes in who has been there all the time', () => {
   const props = ['mat,' + [16 * 128, 16 * 16, 1].join()]
   const { w, h, land, run, thing, to, where, channel, reload } = play(130, 16, { kept: { props } })
