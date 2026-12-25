@@ -16,7 +16,17 @@
 // cannot leave again orange.
 import { parseArgs } from 'node:util'
 import { lands as places } from '../../src/lands/places.js'
-import { solid, ledge, water, climb, thorn, air, veil, hidden } from '../../src/lands/kit/tiles.js'
+import {
+  solid,
+  ledge,
+  water,
+  climb,
+  thorn,
+  air,
+  veil,
+  hidden,
+  nothing,
+} from '../../src/lands/kit/tiles.js'
 import { size, wide, tall } from '../../src/lands/kit/tiles.js'
 import { left, right, floorAt, paths, shafts, regions, regionAt } from '../../src/trails/atlas.js'
 import { load, loadAll, plansOf, started } from './read.mjs'
@@ -30,6 +40,8 @@ const mint = '#86ffdc'
 const red = '#ff6b6b'
 const gold = '#ffd36b'
 const ground = ['#454a68', '#454a68', '#7a4a52', '#8a5a4a', '#3f6660', '#5d4a78', '#6b6f86']
+// Rock that another land answers for.
+ground[nothing] = '#20263f'
 const empty = '#2a3158'
 
 /**
