@@ -56,10 +56,35 @@ export default [
   },
   // ---- what the line has to be led for. It stands still for whoever only walks and tries; she takes it along by
   // its pull, brings the sea to the first pin and swims up in it to the west gallery. All of this is played with
-  // keys in tests/lands/seam-life.test.mjs.
-  { enters: 'out of the sea to the hall, and with the line back up to the lift', at: [66, 37] },
-  { enters: 'down the well and out of the bottom of the sea', at: [23, 57] },
-  { enters: 'up the stair, whose gate lifts from below for everybody', at: [74, 40] },
+  // keys in tests/lands/seam-life.test.mjs, seam.test.mjs and seam-puzzles-1.test.mjs. None of these is open from
+  // outside: each needs something she only has once she has been in the hall, at the least the cord of its lamp.
+  {
+    enters: 'out of the sea to the hall, and with the line back up to the lift',
+    at: [66, 37],
+    needs: ['seam/night'],
+  },
+  { enters: 'down the well and out of the bottom of the sea', at: [23, 57], needs: ['seam/night'] },
+  {
+    enters: 'up the stair, whose gate lifts from below for everybody',
+    at: [74, 40],
+    needs: ['seam/night'],
+  },
+  {
+    enters: 'out of the sea into the cage, once the line stands beside it',
+    at: [152, 28],
+    needs: ['seam/cage'],
+  },
+  {
+    enters: 'the tunnel, once the sea has gone from it',
+    at: [136, 54],
+    needs: ['seam/pin2', 'seam/fire-door'],
+  },
+  {
+    enters: 'to the case, from the stone below it',
+    at: [143, 51],
+    needs: ['seam/pin2', 'seam/fire-door'],
+  },
+  { enters: 'the Bottom, when it is dry', at: [172, 57], needs: ['seam/pin3'] },
   { does: 'the first pin, from the sea', at: [66, 37], gives: ['pin1'] },
   // ---- what there is to find
   { does: 'sits with seam-1 beside the desk', at: [60, 37], needs: ['moved'], gives: ['square:seam-1'] },
@@ -71,6 +96,12 @@ export default [
   },
   { does: 'sits at the line in the gallery until seam-2 comes', at: [94, 17], gives: ['square:seam-2'] },
   { does: 'opens the cabinet when it is dry', at: [125, 34], needs: ['pin2'], gives: ['page:kit-8'] },
+  {
+    does: 'walks onto the great square that the whale has laid bare',
+    at: [172, 57],
+    needs: ['whale'],
+    gives: ['great square:seam'],
+  },
   { does: 'finds the sign under the gravel', at: [172, 57], needs: ['whale'], gives: ['odd:seam'] },
   {
     does: 'holds the handheld where the two halves of the corner meet',
