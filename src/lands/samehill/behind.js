@@ -1,5 +1,7 @@
 import { again } from './look/again.js'
 import { country } from './look/country.js'
+import { glow } from './look/glow.js'
+import { rim } from './look/rim.js'
 import { body, evening, guessed, hillsInARow, sea, stalks } from './look/far.js'
 import { surface } from './fog.js'
 
@@ -117,6 +119,9 @@ export const behind = {
         ],
       }),
     },
+    // Only in the second hill, and only in the seventh.
+    { name: 'fire behind her', depth: 0.78, y: y(24), rooms: inFog, art: glow() },
+    { name: 'rim', depth: 0.45, y: y(22), rooms: inFog, art: rim() },
     {
       name: 'evening outside',
       depth: 0.96,

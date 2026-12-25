@@ -28,9 +28,8 @@ function stand(col, row, { hill = 1, answered = false, ...more } = {}) {
 
 test('What the checker says about the hill is about what is built later', () => {
   const said = check(hill.def, hill).filter((one) => one.grave)
-  // The door is opened by the function in its `when`; the flower that keeps the tree tall comes later, and so
-  // does whatever makes the lamp hers.
-  const later = /door|evergreen|signal lamp/
+  // The flower that keeps the tree tall comes later.
+  const later = /evergreen/
   assert.deepEqual(
     said.map((one) => one.text).filter((text) => !later.test(text)),
     [],
@@ -60,7 +59,10 @@ for (const gear of [[], ...tools.map((name) => [name]), tools])
   test(`With ${gear.join(' and ') || 'no tool'} she gets everywhere on the ground, and out again`, () => {
     const result = explore(hill.def, { from: 'right', gear })
     assert.equal(result.lost.length, 0)
-    const missed = result.missed.map((it) => [it.name, String(squareOf(it))])
+    // What is only painted over the whole hill has no place of its own.
+    const missed = result.missed
+      .filter((it) => it.x || it.y)
+      .map((it) => [it.name, String(squareOf(it))])
     assert.deepEqual(
       missed.filter(([, square]) => !(square in beyond)),
       [],
@@ -248,12 +250,12 @@ test('The soft way is high enough for her everywhere, and its roof low enough to
   }
 })
 
-test('The lamp is out in the second hill until it is hers, and in the last', () => {
+test('The lamp is out in the second hill until that is answered, and in the last until it is right', () => {
   const { land, w } = stand(143, 20)
   const lit = () => [1, 2, 3, 5, 8, 0].filter((n) => ((land.kept.hill = n), lampLit(w)))
   assert.deepEqual(lit(), [1, 3, 5, 0])
-  w.set(land, 'lamp', true)
-  assert.deepEqual(lit(), [1, 2, 3, 5, 0])
+  Object.assign(land.kept, { answered: true, right: 2 })
+  assert.deepEqual(lit(), [1, 2, 3, 5, 8, 0])
 })
 
 // ---- the far side

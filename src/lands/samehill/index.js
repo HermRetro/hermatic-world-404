@@ -7,6 +7,8 @@ import * as fold from './fold.js'
 import { furniture } from './furniture.js'
 import { look } from './look/index.js'
 import { passages } from './passages.js'
+import { dusk } from './puzzles/hills.js'
+import * as riddles from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
 import { grip, launch } from './slope.js'
 
@@ -19,8 +21,8 @@ export default withEnd(
       at: [-12240, -316],
       rooms,
       look: { ...look, screen: fogs },
-      things: [passages, furniture],
-      fresh: fold.fresh,
+      things: [passages, furniture, riddles.puzzles],
+      fresh: { ...fold.fresh, ...riddles.fresh },
       // Only the tree and what goes with it have more than one page.
       page: (x, y, w, land) => (y < crest && x >= left && x < right ? land.state.tree : 'now'),
       ground: fold.ground,
@@ -28,16 +30,17 @@ export default withEnd(
         fold.start(land, w)
         covers(land, w)
       },
-      step(land, w) {
+      step(land, w, dt) {
         fold.step(land, w)
+        riddles.step(land, w, dt)
         launch(land, w.hero)
         covers(land, w)
       },
       grip,
       // It is always evening here, and whatever falls from the sky falls somewhere else.
       sky: () => evening,
-      // Only the soft way is dark. In the hollow the evening is still bright enough.
-      dark: (w, h) => (h.y > below && h.x > x(46) ? 0.45 : 0),
+      // The soft way is dark, and the crest while the lamp is out. In the hollow the evening is bright enough.
+      dark: (w, h) => (h.y > below ? (h.x > x(46) ? 0.45 : 0) : dusk(w, h)),
     },
     behind,
   ),

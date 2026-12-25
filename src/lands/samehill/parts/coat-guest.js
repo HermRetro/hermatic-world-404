@@ -1,0 +1,165 @@
+import { still } from '../../kit/paint/decor.js'
+import { at } from '../../kit/place.js'
+import { sight } from '../fold.js'
+import { answered } from '../puzzles/answer.js'
+import { seat } from './bench-art.js'
+
+// Somebody sits in the middle of the bench in the sixth hill, in a big coat and a wide hat, and looks into the
+// fog. There is no face to be seen, from no side. It wants nothing but that nobody wants anything.
+const size = 16
+const R = Math.round
+const [ink, dark, grey, pale, white] = ['#0b0c12', '#16171f', '#3c3f4c', '#8b8f9c', '#f4f6f4']
+const [near, needed, along] = [3.6 * size, 3, 13]
+const [wide, high] = [44, 60]
+
+/** It is white where she is white: an edge round everything, and nothing in between but folds. */
+const back = still(wide, high, (b, w, h) => {
+  const mid = w / 2
+  const shape = (grow, tone) => {
+    // Coat, shoulders, collar.
+    for (let v = 0; v < 34; v++) {
+      const u = v / 33
+      const half = R(9 + 5 * Math.min(1, u * 3) + 3 * u * u) + grow
+      b.d(tone, mid - half, h - 34 + v, 2 * half, 1 + grow)
+    }
+    b.d(tone, mid - 7 - grow, h - 41 - grow, 14 + 2 * grow, 9 + grow)
+    // Hat.
+    b.d(tone, mid - 15 - grow, h - 43 - grow, 30 + 2 * grow, 3 + 2 * grow)
+    b.d(tone, mid - 8 - grow, h - 50 - grow, 16 + 2 * grow, 8 + grow)
+    b.d(tone, mid - 6 - grow, h - 52 - grow, 12 + 2 * grow, 3 + grow)
+  }
+  shape(1, white)
+  shape(0, dark)
+  b.d(ink, mid - 8, h - 45, 16, 2)
+  b.d(grey, mid - 7, h - 40, 14, 1)
+  b.d(pale, mid - 6, h - 36, 5, 1)
+  b.d(pale, mid + 1, h - 36, 5, 1)
+  // The seam down the back, a belt with a button too many, folds.
+  for (let v = 0; v < 26; v += 1) if (v % 7 !== 6) b.d(ink, mid, h - 30 + v, 1, 1)
+  b.d(grey, mid - 11, h - 16, 23, 2)
+  for (const u of [-4, 3]) b.d(white, mid + u, h - 16, 1, 1)
+  for (const [u, v, long] of [
+    [-12, 12, 9],
+    [-7, 10, 7],
+    [8, 13, 10],
+    [12, 9, 6],
+  ])
+    b.d(grey, mid + u, h - v, 1, long)
+})
+
+const benchOf = (it) => (it.bench ??= it.land.things.find((one) => one.name === 'bench'))
+const cupOf = (it) => (it.cup ??= it.land.things.find((one) => one.name === 'cup'))
+export const isThere = (it) => it.land.kept.hill === 6 && !it.gone6
+
+const kind = {
+  always: true,
+  layer: 1,
+  reach: 8,
+  first: () => 8,
+  start: (it) =>
+    Object.assign(it, { off: 0, waited: 0, finger: -9, poured: null, gone6: false, hill: 0 }),
+  step(it, w, dt) {
+    const { land } = it
+    const bench = benchOf(it)
+    if (it.hill !== land.kept.hill) {
+      it.hill = land.kept.hill
+      Object.assign(it, { off: 0, waited: 0, poured: null, filled: false, gone6: false })
+    }
+    const there = isThere(it)
+    bench.shared = there ? it.off : null
+    bench.taken = there && !land.kept.answered
+    if (!there) return
+    it.x = bench.x + it.off
+    it.y = bench.y
+    const h = w.hero
+    if (land.kept.answered) {
+      it.off += Math.min(along - it.off, dt * 26)
+      pour(it, w, h)
+      it.gone6 = Math.abs(h.x - it.x) > sight
+      return
+    }
+    // Every haste begins it anew, but not quite from the beginning.
+    const beside = h.ground && h.sit > 0.2 && Math.abs(h.x - it.x) < near && Math.abs(h.y - it.y) < 24
+    it.waited = beside ? it.waited + dt : Math.max(0, it.waited - 2 * dt)
+    if (it.waited < needed) return
+    w.call('creak', it.x, it.y - 10, it, 200)
+    answered(land, w, it)
+  },
+  prompt: (it) => (isThere(it) && !it.land.kept.answered ? 'Talk' : null),
+  wants: () => null,
+  use(it, w) {
+    it.finger = w.time
+    it.waited = 0
+    w.noise('cloth', it.x, it.y - 20)
+    return 'operate'
+  },
+  paint(it, b, w, t) {
+    if (!isThere(it)) return
+    const [x, y] = [R(it.x), R(it.y) - seat + 8]
+    const breath = w.reduced ? 0 : Math.sin(t * 1.5) > 0.5 ? 1 : 0
+    back(b.ctx, x, y + breath)
+    lifted(it, b, x, y - 28, w)
+    own(it, b, x, y, w)
+    pot(it, b, w)
+  },
+}
+
+/** One finger, in a glove too large for it. */
+function lifted(it, b, x, y, w) {
+  const u = w.time - it.finger
+  if (u > 1.8) return
+  const up = R(9 * Math.min(1, u * 5, (1.8 - u) * 5))
+  b.d(white, x + 14, y - up + 2, 7, 10 + up)
+  b.d(dark, x + 15, y - up + 3, 5, 9 + up)
+  b.d(white, x + 14, y - up - 5, 5, 7)
+  b.d(white, x + 15, y - up - 9, 3, 5)
+  b.d(dark, x + 16, y - up - 8, 1, 4)
+}
+
+/** Its own cup, held at its side. It never spills. */
+function own(it, b, x, y, w) {
+  const u = x + 15
+  b.d(ink, u - 1, y - 16, 8, 7)
+  b.d(white, u, y - 16, 6, 5)
+  b.d(pale, u + 4, y - 15, 2, 4)
+  const now = w.reduced ? 0 : w.time
+  for (let v = 0; v < 8; v++)
+    if ((v + R(now * 5)) % 7 < 4) b.d('#a9b4bd', u + 2 + R(Math.sin(v * 0.7 - now * 2)), y - 18 - v)
+}
+
+/** Once she has sat down, it fills both cups. Nobody says anything. */
+function pour(it, w, h) {
+  const sits = h.ride?.bench === benchOf(it)
+  if (it.poured === null) {
+    if (sits && h.sit > 0.9) {
+      it.poured = w.time
+      w.noise('pour', it.x, it.y - 20, { volume: 0.8 })
+    }
+    return
+  }
+  const cup = cupOf(it)
+  if (w.time - it.poured > 1.3 && cup.dressed === 6 && !it.filled) {
+    it.filled = true
+    cup.full = 3
+  }
+}
+
+function pot(it, b, w) {
+  if (it.poured === null) return
+  const u = w.time - it.poured
+  if (u > 2.4) return
+  const [x, y] = [R(it.x) - 17, R(it.y) - seat - 17]
+  b.d(white, x + 6, y + 5, 10, 5)
+  b.d(dark, x + 7, y + 6, 10, 3)
+  b.d(ink, x - 5, y - 5, 12, 10)
+  b.d(white, x - 4, y - 4, 10, 8)
+  b.d(pale, x + 3, y - 3, 3, 6)
+  b.d(ink, x - 2, y - 7, 5, 2)
+  b.d(white, x - 8, y - 2, 4, 2)
+  if (u > 0.4 && u < 1.9) {
+    b.d('#9f514b', x - 9, y - 1, 1, 13)
+    b.d('#c57351', x - 8, y - 1, 1, 13)
+  }
+}
+
+export const guest = at(140, 19, { kind, id: 'guest', w: 26, h: 44 })
