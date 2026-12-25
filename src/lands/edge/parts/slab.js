@@ -1,5 +1,6 @@
 import { half } from '../../kit/body.js'
 import { shove } from '../../kit/boxes.js'
+import { speck } from '../../kit/paint/raster.js'
 import { size } from '../../kit/tiles.js'
 import { body, machine } from '../../kit/parts/movers/shared.js'
 import { toward } from '../../kit/parts/machinery.js'
@@ -17,6 +18,8 @@ const heed = 1.2
 const [slow, fast, gain] = [80, 240, 80]
 const patience = 4
 const lostFor = 2
+// A stone left on it at home sends it down again after so long, or nobody could ever get at either.
+const bears = 8
 // How far a landed slab slides to lie on the grid.
 const snap = 8
 
@@ -36,7 +39,9 @@ function leaning(it, w) {
     it.last = [h.x - it.x, h.weight()]
   }
   if (it.last && w.time - it.trusted < trust) add(it.x + it.last[0], it.last[1])
-  for (const one of it.freight) if (w.rests(one.under, it)) add(one.x, one.weight ?? 1)
+  if (it.minds) for (const one of it.freight) if (w.rests(one.under, it)) add(one.x, one.weight ?? 1)
+  // Whoever has legs or wings says so itself and lets go in its own time: the goat, the swallows.
+  for (const one of it.riders) add(one.x, one.weight)
   return all ? sum / all : null
 }
 
@@ -48,6 +53,12 @@ function leave(it, w) {
   w.puff({ x: it.x, y: it.y, wide: it.w / 2, count: 10, vy: 30, gravity: 160, colors: chalk })
 }
 const chalk = ['#fff3e2', '#ead9d3', '#cfbcc2']
+
+/** While it shakes something comes off below, now here and now there. */
+function crumb(it, w) {
+  const x = it.x + (speck(w.ticks, it.homeX, 3) - 0.5) * (it.w - 6)
+  w.puff({ x, y: it.y, count: 2, spread: 8, vy: 20, gravity: 260, life: 0.7, size: 2, colors: chalk })
+}
 
 function note(it) {
   const [x, y] = it.trail.at(-1)
@@ -88,6 +99,12 @@ function gather(it, w) {
   for (const one of it.freight) if (w.rests(one.under, it)) shove(w, one, inward(one.x, one.w / 2), 0)
 }
 
+/** Between two dots there may be the corner of a rock: past that it goes first to the side and then up, or so. */
+function corner(it, w, x, y) {
+  const [dx, dy] = [x - it.x, y - it.y].map((far) => clamp(far, -1, 1))
+  return (dx !== 0 && w.glide(it, it.x + dx, it.y)) || (dy !== 0 && w.glide(it, it.x, it.y + dy))
+}
+
 /** Along its own dots, towards home with `way` -1 or out again with 1. True once there is nothing left. */
 function retrace(it, w, dt, way) {
   it.speed = Math.min(fast, it.speed + gain * dt)
@@ -98,6 +115,7 @@ function retrace(it, w, dt, way) {
     const far = Math.hypot(x - it.x, y - it.y)
     const part = far > left ? left / far : 1
     if (!w.glide(it, it.x + (x - it.x) * part, it.y + (y - it.y) * part)) {
+      if (corner(it, w, x, y)) return false
       it.speed = slow
       it.held += dt
       gather(it, w)
@@ -112,7 +130,8 @@ function retrace(it, w, dt, way) {
   return false
 }
 
-const called = (it) => {
+/** Calls a slab home as a bell does. */
+export const called = (it) => {
   it.mode = 'heeds'
   it.wait = heed
   it.held = 0
@@ -127,10 +146,12 @@ const modes = {
   home(it, w, dt) {
     const loaded = w.load(it) > 0
     // After a flight everything has to be off it once.
-    if (!loaded) it.tired = false
+    it.borne = onIt(it, w) || it.riders.size ? 0 : it.borne + dt
+    if (!loaded || it.borne > bears) it.tired = false
     const eager = (loaded || (it.sure && it.shaking > 0)) && !it.tired && w.meets(it)
     it.shaking = clamp(it.shaking + (eager ? dt : -calm * dt), 0, it.after)
     if (it.shaking >= it.after) leave(it, w)
+    else if (it.shaking > 0.05 && !w.reduced && w.ticks % 9 === 0) crumb(it, w)
   },
   flies(it, w, dt) {
     fly(it, w, dt)
@@ -148,7 +169,15 @@ const modes = {
   },
   homing(it, w, dt) {
     if (retrace(it, w, dt, -1)) {
-      Object.assign(it, { mode: 'home', trail: [], shaking: 0, lean: 0, tired: true, last: null })
+      Object.assign(it, {
+        mode: 'home',
+        trail: [],
+        shaking: 0,
+        lean: 0,
+        tired: true,
+        borne: 0,
+        last: null,
+      })
       w.call('comes', it.x, it.y, it, 200, { sound: 'wood' })
     } else if (it.held > patience) it.mode = 'back'
   },
@@ -174,6 +203,8 @@ const kind = machine({
       trusted: -9,
       last: null,
       tired: false,
+      borne: 0,
+      riders: new Set(),
     }),
   step: (it, w, dt) => modes[it.mode](it, w, dt),
   // A bell calls whatever lies or flies near it, and whatever belongs near it.
@@ -192,9 +223,6 @@ const kind = machine({
   },
 })
 
-/** Whether a slab has come down somewhere. */
-export const lying = (it) => it.mode === 'lies'
-
 /**
  * A slab. Its square is the middle one of its row, or the one left of the middle: see `slabAt`.
  *
@@ -202,16 +230,26 @@ export const lying = (it) => it.mode === 'lies'
  * - `sink`, `drift` pixels a second down and, fully leant, to the side; `turn` seconds for a full lean
  * - `after` seconds until it leaves; with `when` it only leaves while that holds
  * - `sure` once touched it leaves, whether anybody stays on it or not
+ * - `minds` false for one so large that a stone on it changes nothing, only where she is
  * - `marked` false for the one that has no dark line; `like` `meadow`, `cave` or `key`
  *
  * @param {any} options
  */
-export const slab = ({ sink = 48, drift = 120, turn = 0.6, after = 0.5, marked = true, ...more }) =>
+export const slab = ({
+  sink = 48,
+  drift = 120,
+  turn = 0.6,
+  after = 0.5,
+  minds = true,
+  marked = true,
+  ...more
+}) =>
   body(kind, {
     sink,
     drift,
     turn,
     after,
+    minds,
     marked,
     like: 'meadow',
     era: 'now',

@@ -15,7 +15,7 @@ export const slabs = [
   bell('lodger-bell', 27, 46),
 
   at(49, 34, slab({ id: 'doormat', wide: 5, like: 'road' })),
-  bell('cave-bell', 55, 44),
+  bell('cave-bell', 59, 44),
 
   at(66, 45, slab({ id: 'swallows', wide: 5, like: 'cave' })),
   bell('hall-bell', 72, 58),
@@ -27,7 +27,7 @@ export const slabs = [
   bell('horn-bell', 58, 34),
 
   at(93, 56, slab({ id: 'porch', wide: 7 })),
-  bell('porch-bell', 86, 56),
+  bell('porch-bell', 84, 56),
 
   at(78, 12, slab({ id: 'horn', wide: 7 })),
   bell('top-bell', 69, 12),

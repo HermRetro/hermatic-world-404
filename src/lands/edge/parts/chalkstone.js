@@ -35,15 +35,15 @@ const lump = [
   '.KKPPPDDEEPPPKK.',
   '...KKKKKKKKKK...',
 ]
-const drawBlock = (b) =>
-  plot(b, block, { K: '#2b2b48', L: '#fff3e2', F: '#ead9d3', M: '#cfbcc2', S: '#a998ab' })
-const drawLump = (b) =>
-  plot(b, lump, { K: '#2b2b48', P: '#cfbcc2', W: '#fff3e2', L: '#a998ab', D: '#524d6d', E: '#41395a' })
+const chalk = { K: '#2b2b48', L: '#fff3e2', F: '#ead9d3', M: '#cfbcc2', S: '#a998ab' }
+const dark = { K: '#2b2b48', P: '#cfbcc2', W: '#fff3e2', L: '#a998ab', D: '#524d6d', E: '#41395a' }
 
 const heavy = { w: 16, h: 14, weight: 2, solid: true }
 
 /** One of the six blocks he can use, by its `id`: `stone-horn`, `stone-keys` ... */
-export const chalkstone = (more) => load({ name: 'chalkstone', ...heavy, paint: drawBlock, ...more })
+export const chalkstone = (more) =>
+  load({ name: 'chalkstone', ...heavy, paint: (b) => plot(b, block, chalk), ...more })
 
 /** A lump of flint. */
-export const flint = (more) => load({ name: 'flint', ...heavy, paint: drawLump, ...more })
+export const flint = (more) =>
+  load({ name: 'flint', ...heavy, paint: (b) => plot(b, lump, dark), ...more })

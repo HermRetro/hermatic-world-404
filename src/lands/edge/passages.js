@@ -6,7 +6,6 @@ import { weatherDoor } from '../kit/parts/gates/weatherdoor.js'
 import { bucket, slide } from '../kit/parts/rides/index.js'
 import { flagpole, platform } from '../kit/parts/travel/index.js'
 import { fromBelow } from './parts/frombelow.js'
-import { played } from './parts/keys.js'
 
 const fires = [
   at(57, 43, campfire({ n: 1 })),
@@ -23,11 +22,8 @@ const stops = [
 const lids = [
   // PULL, it says on it. From below it says something else.
   at(41, 34, hatch({ id: 'hatch', wide: 2, when: fromBelow('hatch') })),
-  at(
-    45,
-    73,
-    hatch({ id: 'keys-lid', wide: 3, style: 'stone', when: played('keys', fromBelow('keys')) }),
-  ),
+  // Whoever has played all the keys opens this one from above, see puzzles/keys.js.
+  at(45, 73, hatch({ id: 'keys-lid', wide: 3, style: 'stone', when: fromBelow('keys') })),
   at(60, 12, weatherDoor({ id: 'star-door', sky: 'stars', lies: true, sets: 'star', also: 'star' })),
 ]
 
