@@ -49,7 +49,7 @@ export function groundAt(it, x) {
  * @param {any} it
  * @param {any} w
  * @param {string} name
- * @param {{ dx?: number, volume?: number, range?: number, duration?: number }} [more]
+ * @param {{ dx?: number, volume?: number, range?: number, duration?: number, note?: number }} [more]
  */
 export function sound(it, w, name, more = {}) {
   const at = frontOf(it, w)
