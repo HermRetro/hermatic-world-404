@@ -20,7 +20,7 @@ export const stops = [
   // The moles' cart
   stop('moles', 'burrows', 'burrows', 'burrows/stop-burrows', [-1288, 1220]),
   stop('moles', 'waterworks', 'waterworks', 'burrows/stop-waterworks', [472, 2148]),
-  stop('moles', 'undercroft', 'undercroft', 'burrows/stop-undercroft', [3896, 1860]),
+  stop('moles', 'undercroft', 'undercroft', 'burrows/stop-undercroft', [3736, 1860]),
   stop('moles', 'mines', 'mines', 'burrows/stop-mines', [5128, 1540]),
   stop('moles', 'clockwork', 'clockwork', 'burrows/stop-clockwork', [6456, 1188]),
   stop('moles', 'marsh', 'marsh', 'burrows/stop-marsh', [-4328, 132]),
