@@ -10,7 +10,7 @@ import { onward, endOf } from './route.js'
 import { paper } from './sheet.js'
 import { strands } from './strands.js'
 import { cornerAhead, goesOn } from './surface.js'
-import { behind, depthOf, inFront, level, opposite, sheet, strokes, tiltOf } from './strokes.js'
+import { behind, depthOf, inFront, level, sheet, strokes, tiltOf } from './strokes.js'
 
 /** Down on a slope of the line: so fast she slides, in pixels a second. */
 const slide = 260
@@ -18,7 +18,12 @@ const slide = 260
 const reach = 3
 
 const foothold = {
-  floorAt: { kind: 'boards', slip: slide, firm: true },
+  always: true,
+  floorAt: { kind: 'boards', slip: slide, firm: true, hers: true },
+  start(it) {
+    Object.assign(it, { on: null, next: {} })
+    it.land.state.foot = it
+  },
   floor(it, x, w) {
     const h = w.hero
     const col = colOf(x) - it.land.col0
@@ -29,6 +34,13 @@ const foothold = {
       if (next && next.col === col && (it.on || (x - next.edge) * way >= 0)) return yOf(it, next, x)
     }
     return null
+  },
+  // Decides in the very moment she moves, with the keys she holds now.
+  push(it, w, h, input, dt) {
+    if (!busy(it, w, h)) return
+    look(it, w, h, dt)
+    // What she was told about this column a moment ago may be another now.
+    w.columns?.clear()
   },
 }
 
@@ -153,10 +165,10 @@ function cross(it, h, way, choice, dt) {
   if (other && away >= 0 && away <= Math.abs(h.vx) * dt + 1) it.on = other
 }
 
-/** Puts the floors out for this step. Asking twice is harmless. */
-function lay(it, w) {
-  if (w.floors.includes(it)) return
-  w.floors.push(it, ...it.land.state.threads.all())
+/** Puts out for this step what holds everybody else. Asking twice is harmless. */
+function lay({ land }, w) {
+  const all = land.state.threads.all()
+  if (all.length && !w.floors.includes(all[0])) w.floors.push(...all)
 }
 
 const near = (land, h) => {
@@ -164,31 +176,15 @@ const near = (land, h) => {
   return col >= 2 * sheet.left - sheet.right - 6 && col < sheet.right + 6
 }
 
-function busy(land, w, h) {
-  const { foot } = land.state
-  if (!near(land, h) || h.ride || h.hold) {
-    foot.on = null
-    return null
+function busy(it, w, h) {
+  if (!near(it.land, h) || h.ride || h.hold) {
+    it.on = null
+    return false
   }
-  tend(foot, w, h)
-  lay(foot, w)
-  return foot
+  tend(it, w, h)
+  lay(it, w)
+  return true
 }
-
-// Decides in the very moment she moves, with the keys she holds now. There is one for each side of the
-// sheet, so that one is always near her.
-const hand = {
-  always: true,
-  push(it, w, h, input, dt) {
-    if ((it.side === 'front') !== h.x >= leftOf(it.land.col0 + sheet.left)) return
-    const foot = busy(it.land, w, h)
-    if (!foot) return
-    look(foot, w, h, dt)
-    // What she was told about this column a moment ago may be another now.
-    w.columns?.clear()
-  },
-}
-const middle = { front: (sheet.left + sheet.right) / 2, back: opposite((sheet.left + sheet.right) / 2) }
 
 /**
  * All a land needs for it: `ground` and `step` go into its own, `things` among its things.
@@ -204,17 +200,6 @@ export function line({ at, drawn = [] }) {
       state.threads = strands(land)
       for (const one of state.line.all()) state.threads.add(...one)
       state.wet = []
-      // As wide as the sheet: whoever is set down somewhere on it is held at once.
-      state.foot = {
-        kind: foothold,
-        x: leftOf(land.col0 + sheet.left),
-        y: topOf(land.row0 + sheet.rows),
-        w: 2 * (sheet.right - sheet.left) * size,
-        h: sheet.rows * size,
-        on: null,
-        next: {},
-      }
-      Object.defineProperty(state.foot, 'land', { value: land })
       // Written out only when somebody saves: she draws a stroke every few steps.
       Object.defineProperty(kept, 'line', {
         enumerable: true,
@@ -223,15 +208,16 @@ export function line({ at, drawn = [] }) {
       })
     },
     step(land, w) {
-      if (w.hero) busy(land, w, w.hero)
+      if (w.hero) busy(land.state.foot, w, w.hero)
     },
-    things: ['front', 'back'].map((side) => ({
-      kind: hand,
-      id: 'hand-' + side,
-      side,
-      x: left + middle[side] * size,
-      // On the floor below, where she can always come to them.
-      y: top + 56 * size,
-    })),
+    // As large as the sheet with both its sides: it is always about her.
+    things: {
+      kind: foothold,
+      id: 'line',
+      x: left + sheet.left * size,
+      y: top + sheet.rows * size,
+      w: 2 * (sheet.right - sheet.left) * size,
+      h: sheet.rows * size,
+    },
   }
 }

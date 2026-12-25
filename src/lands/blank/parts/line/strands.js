@@ -20,7 +20,8 @@ const strand = {
 
 /** All of them, growing with every stroke. */
 export function strands(land) {
-  const known = new Map()
+  const known = new Set()
+  const list = []
   const middle = leftOf(land.col0 + sheet.left)
   const wide = 2 * (sheet.right - sheet.left) * size
   function add(col, row, kind) {
@@ -28,10 +29,11 @@ export function strands(land) {
     const key = kind + ' ' + number
     if (known.has(key)) return
     const it = { kind: strand, stroke: kind, number, x: middle, y: land.bottom, w: wide, h: size }
-    known.set(key, Object.defineProperty(it, 'land', { value: land }))
+    known.add(key)
+    list.push(Object.defineProperty(it, 'land', { value: land }))
   }
   return {
-    all: () => known.values(),
+    all: () => list,
     /** A stroke of the front, and with it the one behind. */
     add(col, row, kind) {
       add(col, row, kind)

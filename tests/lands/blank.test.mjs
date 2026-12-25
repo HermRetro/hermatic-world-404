@@ -198,6 +198,24 @@ test('A slope that runs into the Wire leads on both ways', () => {
   }
 })
 
+test('With half a foot past the end of a slope she still stands on it, and can go both ways', () => {
+  for (const [keys, wanted] of [
+    ['left', -1],
+    ['right', 1],
+  ]) {
+    const { h, run, land } = stand(165, 35)
+    Object.assign(h, { ...place(165.5, 35.5), vx: 0, vy: 0 })
+    run('', 10)
+    const { foot } = land.state
+    assert.ok(h.ground === foot)
+    h.x = left + 168 * 16
+    h.y = top + 38 * 16 + 1
+    foot.on = { col: 167, row: 37, kind: falling, tilt: 1 }
+    run(keys, 40)
+    assert.ok(h.ground && (h.x - left - 168 * 16) * wanted > 30, keys)
+  }
+})
+
 test('The Wire holds her and can be drawn over', () => {
   const { h, run, row, to, has } = stand(160, 40)
   Object.assign(h, { ...place(160, 17.8), vx: 0, vy: 0 })
@@ -268,8 +286,9 @@ test('The sheet of paper carries her to the lake, and from then on back as well'
 
 /** Nobody has to stand on them: they keep the wind off the planks. */
 const tops = ['0,0', '4,0']
-// Where a slope runs into the Wire explore.mjs cannot set her down. With keys she walks on, as tested above.
-const atWire = ([c, r]) => r >= 17 && r <= 18 && c >= 140
+// She may stop with half a foot past the end of a slope. Set down there anew, as explore.mjs does it, she has
+// nothing under her; in the game the slope is still hers, and she walks on both ways.
+const atCorner = ({ x }) => (x - left) % 16 === 0
 const squareOf = ({ x, y }) => [Math.floor((x - left) / 16), Math.floor((y - top - 1) / 16)]
 
 for (const [from, where, gear] of [
@@ -284,10 +303,7 @@ for (const [from, where, gear] of [
       result.missed.map((it) => it.name),
       [],
     )
-    assert.deepEqual(
-      result.lost.map(squareOf).filter((square) => !atWire(square)),
-      [],
-    )
+    assert.deepEqual(result.lost.filter((node) => !atCorner(node)).map(squareOf), [])
     const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
     assert.deepEqual(never.sort(), tops)
     // Without the old page the inside of the wardrobe stays shut: four squares, and a few under the roof.
