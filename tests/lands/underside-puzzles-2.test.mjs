@@ -427,3 +427,27 @@ test('The telescope is turned with the arrows and put down with E or with a jump
     assert.ok(!h.hold && glass.open === 0 && row(h) === 34)
   }
 })
+
+test('Whatever is thrown into the sky, the moon, the night water or the well is at home again later', () => {
+  for (const [c, r, turned] of [
+    [40, 38, false],
+    [69, 43, true],
+    [110, 55, false],
+    [18, 3, true],
+  ])
+    for (const name of ['iron', 'stone-1', 'stone-2']) {
+      const { w, h, run, thing } = at(c, r)
+      const it = thing(name)
+      run('', 5)
+      w.gear.tools.carry.lift(it)
+      run('', 5)
+      w.turn(it, turned)
+      run('use', 3)
+      run('', 240)
+      // She has gone far enough to see neither it nor its place.
+      Object.assign(h, { x: -2000, y: 700 })
+      run('', 120 * 6)
+      const away = Math.hypot(it.x - it.homeX, it.y - it.homeY)
+      assert.ok(away < 24, [name, c, r, turned, Math.round(away)].join(' '))
+    }
+})
