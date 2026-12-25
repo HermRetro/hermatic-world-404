@@ -60,7 +60,7 @@ export const museum = [
   at(8, 52, porter('otherPorter', 2)),
   at(8, 52, gift({ id: 'grey', gear: 'handheld', from: cushion })),
   // To the left, down through the floor and into the room without a door.
-  at(8, 52, bell({ id: 'bell', shows: 'grey', to: [[-2.5, 0], [-2.5, 13]] })), // prettier-ignore
+  at(8, 52, bell({ id: 'bell', shows: 'grey', sets: 'caught', to: [[-2.5, 0], [-2.5, 13]] })), // prettier-ignore
   at(15, 65, tidyWall({ dx: 8, era: 'now' })),
   at(12, 65, label({ text: labels.backRoomBricks.join('\n'), look: 'card', width: 90, era: 'now' })),
 ]

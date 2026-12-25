@@ -11,7 +11,6 @@ const [wide, tall] = [44, 56]
 const hangs = 42
 const vault = 64
 const pace = 62
-const caught = 'caught'
 
 const glass = still(wide + 4, tall + 8, (b, w, h) => {
   // A bell of glass with a knob, and everything that is reflected in it.
@@ -87,7 +86,7 @@ const find = (it, name) => it.land.things.find((one) => one.name === name)
 /** Down over her, round her, and away. Nothing of it can go wrong, and keys make it faster. */
 function capture(it, w) {
   const { hero } = w
-  w.set(it.land, caught, true, true)
+  w.set(it.land, it.sets, true, true)
   Object.assign(it, { phase: 'fall', clock: 0, s: 0, ajar: 0, veil: 0, said: null })
   Object.assign(hero, { vx: 0, vy: 0, low: false, sit: 0, hold: null, ground: null })
   hero.ride = {
@@ -277,10 +276,11 @@ function hatch(it, b) {
 
 /**
  * The bell of glass over the best piece of the museum. Whoever takes it (the gift with the id `shows`) without
- * giving anything for it is taken for the piece itself, and goes the way of `to`, squares from here.
- * @param {{ shows: string, to: number[][], [more: string]: any }} options
+ * giving anything for it is taken for the piece itself, and goes the way of `to`, squares from here. `sets` is
+ * on for good from then on.
+ * @param {{ shows: string, sets: string, to: number[][], [more: string]: any }} options
  */
-export const bell = ({ shows, to, ...more }) => ({ kind, shows, to, w: 44, h: 60, ...more })
+export const bell = ({ shows, sets, to, ...more }) => ({ kind, shows, sets, to, w: 44, h: 60, ...more })
 
 const clean = still(34, 66, (b) => {
   // Four bricks that nobody has laid badly.
