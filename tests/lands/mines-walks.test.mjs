@@ -62,21 +62,21 @@ for (const gear of [[], ['umbrella'], ['cable'], ['handheld'], tools])
   test(`With ${gear.join(', ') || 'nothing'} she reaches what is open and is caught nowhere`, () => {
     const result = explore(def, { seconds, from: from(8, 16), gear })
     assert.deepEqual(notIn(result, openly), [])
-    const more = gear.includes('handheld') ? onOldPage : gear.includes('umbrella') ? glided : []
+    const more = gear.includes('handheld') || gear.includes('umbrella') ? overTheGap : []
     const left = Object.keys(guarded).filter((one) => !more.includes(one))
     assert.deepEqual(notIn(result, guarded), left)
     assert.deepEqual(notIn(result, nobody), Object.keys(nobody))
     assert.deepEqual(trapped(result), [])
   })
-// On the old page a bridge lies over the Gap and nothing has come loose. The umbrella gets over the Gap alone.
-const onOldPage = [
+// On the old page a bridge lies over the Gap and nothing has come loose. The umbrella carries her over the Gap,
+// and the low stone behind the Lamp Room, struck once, brings down the slab and the rubble beside it.
+const overTheGap = [
   'the Lamp Room',
   'the shaft, east',
   'the Points',
   'the east balcony',
   'the Drowned Level',
 ]
-const glided = ['the Lamp Room']
 
 test('With every puzzle solved only what is not built yet is left', () => {
   const result = explore(def, {
