@@ -55,8 +55,6 @@ export const lamps = [
   // The lane and Number 9
   at(82, 43, bulb(60, 20)),
   at(97, 44, paper(74, 44)),
-  at(108, 53, bulb(56, 6)),
-  at(118, 53, bulb(56, 6)),
   at(111, 45, paper(74, 12)),
   // The lamp shop
   at(123, 44, bulb(60, 40)),

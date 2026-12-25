@@ -423,3 +423,110 @@ test('11: Up the old stair into the kitchen, down by the back door, and up again
   later.more('jump+up:30 up:160 jump+right:40 :60')
   assert.equal(rowOf(later.h.y), 50, where(later.h))
 })
+
+// ---- 14. The tin man
+
+const key = { found: ['item:key'] }
+const tin = (world) => world.thing('tin-man')
+const burning = (world) => [1, 2, 3, 4].filter((n) => world.thing('lane-' + n).burns).length
+/** She stands behind him and winds him up. */
+const windHim = (world) => {
+  assert.equal(where(world.h).slice(-3), ',56', where(world.h))
+  assert.equal(world.w.target(world.h)?.label, 'Wind', where(world.h))
+  return world.more('use:1 :110')
+}
+/** With a run-up over the hole in the lane, eastwards or, with `dir` -1, westwards. */
+function leaps(world, dir = 1) {
+  const [from, edge] = dir > 0 ? [109, 112] : [119, 116]
+  const way = dir > 0 ? 'right' : 'left'
+  goTo(world, from)
+  world.run(way, 200, () => (world.h.x - at(edge, 0).x) * dir > 2)
+  world.more(way + '+jump:50 ' + way + ':20 :20')
+  assert.equal(rowOf(world.h.y), 56, where(world.h))
+  return world
+}
+/** She comes down with the mail lift and walks east, over the hole, into the lamp shop. */
+function comesDown() {
+  const world = play(98, 36, '', key)
+  Object.assign(world.h, { x: at(101, 0).x, y: at(0, 36).y, vy: 0 })
+  world.more(':900')
+  assert.equal(where(world.h), '101,55')
+  world.more('right:60')
+  return goTo(leaps(world), 125)
+}
+
+test('14: On a free way he lights all four, a kiosk opens, and he does his round by himself ever after', () => {
+  const world = windHim(play(125, 56, '', key))
+  world.run('', 120 * 18)
+  assert.equal(burning(world), 3)
+  assert.ok(!world.on('tin'))
+  world.run('', 120 * 4)
+  assert.ok(world.on('tin') && burning(world) === 4)
+  world.run('', 120 * 14)
+  assert.ok(Math.abs(tin(world).x - tin(world).homeX) < 1, 'he is home again')
+  assert.equal(burning(world), 4)
+  const later = again(world, 110, 56)
+  assert.equal(burning(later), 4)
+  later.run('', 120 * 5)
+  assert.ok(tin(later).x < tin(later).homeX - 40, 'by himself')
+  // The same key fits the booth.
+  const booth = again(world, 92, 56)
+  assert.equal(booth.w.target(booth.h)?.label, 'Wind')
+  booth.more('use:1 :110')
+  assert.ok(booth.on('waltz'))
+})
+
+test('14: The lift she came with sends him home and his lamps go out; sent up empty, it lets him pass', () => {
+  const world = windHim(comesDown())
+  world.run('', 120 * 25)
+  assert.ok(!world.on('tin') && burning(world) === 0, 'all out again: ' + burning(world))
+  // West again: onto the lift, and off it as it starts.
+  leaps(world, -1)
+  goTo(world, 104).more('left:60')
+  world.run('left+jump', 60, () => world.h.x < at(102, 0).x)
+  world.run('', 120, () => world.h.ground)
+  assert.equal(where(world.h).slice(-2), '55', where(world.h))
+  world.more(':50 right:60')
+  assert.equal(rowOf(world.h.y), 56, where(world.h))
+  goTo(leaps(world), 125)
+  windHim(world).run('', 120 * 25)
+  assert.ok(world.on('tin'), 'x ' + colOf(tin(world).x) + ' burning ' + burning(world))
+})
+
+test('14: Without the key he only clicks, and saving on his way loses the round and nothing else', () => {
+  const bare = play(125, 56)
+  assert.equal(bare.w.target(bare.h)?.label, 'Try')
+  bare.more('use:1 :600')
+  assert.ok(tin(bare).x === tin(bare).homeX)
+  const world = windHim(play(125, 56, '', key))
+  world.run('', 120 * 12)
+  assert.ok(burning(world) > 0)
+  const later = again(world, 125, 56)
+  assert.equal(burning(later), 0)
+  assert.equal(tin(later).x, tin(later).homeX)
+  windHim(later).run('', 120 * 25)
+  assert.ok(later.on('tin'))
+})
+
+test('14: Whoever stands in his way is waited for and then turned back from, and his ladder carries her', () => {
+  const world = windHim(play(125, 56, '', key))
+  goTo(world, 118)
+  goTo(world, 117)
+  world.run('', 120 * 8)
+  assert.ok(tin(world).x > world.h.x, 'he has not gone past her')
+  world.run('', 120 * 4)
+  goTo(world, 125)
+  windHim(world)
+  const beside = windHim(play(125, 56, '', key))
+  beside.run('', 120 * 10, () => tin(beside).mood === 'cross')
+  const laid = tin(beside).ladder
+  assert.ok(laid.right - laid.left > 44)
+  Object.assign(beside.h, { x: (laid.left + laid.right) / 2, y: at(0, 56).y - 6, vy: 0 })
+  beside.run('', 60)
+  assert.equal(where(beside.h), '114,56')
+  beside.run('', 240)
+  assert.ok(tin(beside).ladder, 'not taken away under her feet')
+  beside.run('right', 60)
+  beside.run('', 120)
+  assert.ok(!tin(beside).ladder)
+})

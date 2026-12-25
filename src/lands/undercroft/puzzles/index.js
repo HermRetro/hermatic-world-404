@@ -11,6 +11,7 @@ import { lowlight } from './lowlight.js'
 import { shelf } from './shelf.js'
 import { stall } from './stall.js'
 import { theatre } from './theatre.js'
+import { tinman } from './tinman.js'
 
 // What can be found out here. The numbers are those of the plan of this land.
 export const puzzles = [
@@ -27,4 +28,5 @@ export const puzzles = [
   cupboard,
   shelf,
   theatre,
+  tinman,
 ]
