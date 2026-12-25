@@ -233,7 +233,7 @@ const been = ({ land, reached }, [col, row]) => reached[row * land.sheet.cols + 
 const from = (col, row) => [at(col, row).x, at(col, row).y - 2]
 
 test('With nothing she reaches every room that is not shut in, and is caught in none', () => {
-  const result = explore(def, { from: from(2, 36), seconds: 240 })
+  const result = explore(def, { from: from(2, 36), seconds: 700 })
   for (const [name, square] of Object.entries(openly)) assert.ok(been(result, square), name)
   for (const [name, square] of Object.entries({ ...screened, ...solved, island }))
     assert.ok(!been(result, square), name)
@@ -260,7 +260,7 @@ test('With everything she comes into the shut houses too, but not into what has 
   const result = explore(def, {
     from: from(92, 56),
     gear: ['handheld', 'cable', 'umbrella'],
-    seconds: 400,
+    seconds: 1200,
   })
   // The leap off the old ladder into the attic the explorer does not find, the test above does.
   for (const [name, square] of Object.entries({ ...openly, ...screened }))

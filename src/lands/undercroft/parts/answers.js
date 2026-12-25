@@ -45,13 +45,14 @@ const kind = {
   },
   light(it, w) {
     const k = it.glow ? glowing(it, w) : 0
-    return k > 0.1 ? { x: it.x, y: it.y - it.high, radius: it.glow.radius * k } : null
+    return k > 0.1 ? { x: it.x, y: it.y - (it.glow.up ?? it.high), radius: it.glow.radius * k } : null
   },
   paint(it, b, w, t) {
     const age = w.time - it.hit
     const { ctx } = b
     const k = it.glow ? glowing(it, w) : 0
-    if (k > 0.05) emit(ctx, it.x, it.y - it.high, it.glow.radius * k, it.glow.color, 0.8 * k)
+    if (k > 0.05)
+      emit(ctx, it.x, it.y - (it.glow.up ?? it.high), it.glow.radius * k, it.glow.color, 0.8 * k)
     ctx.save()
     ctx.translate(R(it.x), R(it.y))
     it.shows(b, {

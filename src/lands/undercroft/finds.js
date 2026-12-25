@@ -89,13 +89,20 @@ const things = [
 
 // What hangs there only while something is so.
 const hangs = (when, thing) => {
-  const { paint, light } = thing.kind
+  const { kind } = thing
+  const only = (name) =>
+    kind[name] && { [name]: (it, ...more) => (it.shown ? kind[name](it, ...more) : null) }
   return {
     ...thing,
     kind: {
-      ...thing.kind,
-      paint: (it, b, w, t) => w.meets(it, when) && paint(it, b, w, t),
-      ...(light && { light: (it, w) => (w.meets(it, when) ? light(it, w) : null) }),
+      ...kind,
+      ...only('paint'),
+      ...only('light'),
+      ...only('hear'),
+      step(it, w, dt) {
+        it.shown = w.meets(it, when)
+        if (it.shown) kind.step?.(it, w, dt)
+      },
     },
   }
 }
@@ -122,7 +129,7 @@ const plates = [
   ),
   at(88, 76, sign({ text: signs.cupboards, look: 'panel', up: 46, era: 'now' })),
   at(130, 95, sign({ text: signs.doorStore, look: 'panel', up: 62, era: 'now' })),
-  ...[38, 68, 78].map((col) => at(col, 35, sign(shut))),
+  ...[38, 63, 78].map((col) => at(col, 35, sign(shut))),
 ]
 
 // She sits on a stone that sticks out of the arch, low enough to be seen from the street.

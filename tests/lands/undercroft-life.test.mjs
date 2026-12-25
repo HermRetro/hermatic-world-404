@@ -265,3 +265,15 @@ test('Whoever sits down before the case hears every hole once', () => {
   assert.equal(heard.length, 20)
   assert.equal(new Set(heard).size, 20)
 })
+
+test('From the shelves she gets over the stone head, and into its ear all the same', () => {
+  const over = play(74, 96, 'left+jump:30 :20 '.repeat(14))
+  assert.ok(colOf(over.h.x) < 56, where(over.h))
+  const ear = play(67, 86, 'left:150')
+  assert.equal(where(ear.h), '60,89')
+})
+
+test('What looks like a ladder in the tower is one: from its floor she climbs up into the hall', () => {
+  const world = play(57, 73, 'jump+up:30 up:900')
+  assert.ok(rowOf(world.h.y) <= 57, where(world.h))
+})

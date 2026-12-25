@@ -76,7 +76,7 @@ const trunk = answers({
   high: 20,
   w: 32,
   stays: true,
-  glow: { radius: 70, color: 0xfff3bb },
+  glow: { radius: 58, color: 0xfff3bb, up: 48 },
   shows({ d, disk }, s) {
     const { open } = s.it
     if (open > 0.1) {
