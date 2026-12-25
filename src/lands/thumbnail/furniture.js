@@ -1,69 +1,23 @@
 import { at } from '../kit/place.js'
 import { campfire } from '../kit/parts/fire/campfire.js'
-import { decor } from '../kit/paint/decor.js'
 import { lamp } from '../kit/parts/lamps/lamp.js'
 import { lantern } from '../kit/parts/loads/lantern.js'
 import { pullLamp } from './parts/pull-lamp.js'
-
-// The rock between the chimney and the shaft would hang in the air: two iron beams go through it.
-const girders = {
-  kind: decor({
-    w: 208,
-    h: 64,
-    layer: -9,
-    paint({ d }, w) {
-      for (const y of [6, 42]) {
-        d('#11172f', 0, y, w, 12)
-        d('#4f5a72', 0, y + 1, w, 10)
-        d('#8da0c0', 0, y + 1, w, 1)
-        d('#343c58', 0, y + 4, w, 4)
-        for (let x = 6; x < w; x += 14) d('#8da0c0', x, y + 9, 2, 1)
-      }
-    },
-  }),
-  w: 208,
-  h: 64,
-  free: true,
-}
-
-// The pier stands on a pillar painted on the wall behind it. She walks past in front.
-const pillar = {
-  kind: decor({
-    w: 72,
-    h: 224,
-    layer: -9,
-    paint({ d }, w, h) {
-      d('#1a1b38', 4, 0, w - 8, h)
-      for (let y = 0; y < h; y += 8) {
-        const off = (y / 8) % 2 ? 0 : 8
-        for (let x = 5; x < w - 6; x += 16) {
-          d('#4c3f52', Math.max(5, x - off), y, Math.min(15, w - 6 - x + off), 7)
-          d('#5d4a55', Math.max(5, x - off), y, 12, 1)
-        }
-      }
-      d('#84614f', 4, 0, 2, h)
-      for (const y of [0, h - 12]) {
-        d('#1a1b38', 0, y, w, 12)
-        d('#6b4d58', 1, y + 1, w - 2, 10)
-        d('#a97a5b', 1, y + 1, w - 2, 1)
-      }
-    },
-  }),
-  w: 72,
-  h: 224,
-  free: true,
-}
+import { bridgeBracket, pierPillar, shaftBeams } from './parts/supports.js'
 
 // The lights. Every one of them is also a piece of ground: what they reach is sharp. Their radius is what the
 // plan calls reach, divided by one and an eighth.
 export const furniture = [
-  at(103, 45, girders),
-  at(108, 73, { ...pillar, dx: 8 }),
+  at(102, 45, shaftBeams),
+  at(108, 73, pierPillar),
+  at(112, 57, bridgeBracket(-1)),
+  at(123, 57, bridgeBracket(1)),
 
   at(216, 51, campfire({ n: 1 })),
   at(146, 55, campfire({ n: 2 })),
-  // The kiln: until it is built, only its light.
-  at(149, 55, lamp({ id: 'kiln', look: 'storm', radius: 156 })),
+  // The kiln: until it is built, only its light. The light has to stay fifty pixels over the floor, or the
+  // rope in the hole beside it reaches the cellar without anybody having done anything.
+  at(149, 55, pullLamp({ id: 'kiln', radius: 156 })),
 
   at(133, 55, pullLamp({ id: 'lamp-c', letter: 'c', radius: 128 })),
   // Moths sit on it.
@@ -79,5 +33,5 @@ export const furniture = [
   at(178, 39, lamp({ id: 'small-lamp', look: 'storm', radius: 86 })),
 
   at(198, 50, lantern({ id: 'lantern-1' })),
-  at(104, 73, lantern({ id: 'lantern-2' })),
+  at(104, 71, lantern({ id: 'lantern-2' })),
 ]

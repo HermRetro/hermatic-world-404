@@ -6,6 +6,7 @@ import { west } from './west.js'
 
 const drawn = [...west, ...top, ...inside, ...cliff]
 // Air all round the hill: she falls through it past the cliff, and it is seen from every edge.
+// What falls out below lands on the road or in the marsh.
 const names = ['Air', 'Over the Slope', '', 'Over the Path', 'Over the Terrace', 'Over the Jetty']
 const air = [
   [0, 0],
@@ -15,11 +16,10 @@ const air = [
   [5, 0],
   [0, 1],
   [5, 1],
-  [0, 2],
-  [0, 3],
 ].map(([col, row]) => ({
   at: [col, row],
   name: names[col] + (col && !row ? '' : ' ' + (row + 1)),
+  fine: ['edge', 'pit'],
   map: Array(20).fill(':'.repeat(40)),
 }))
 

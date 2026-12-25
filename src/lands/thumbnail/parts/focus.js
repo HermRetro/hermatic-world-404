@@ -82,7 +82,9 @@ export function begin(land) {
 
 /** Puts the light of all lamps in place at once, when the land is raised or loaded. */
 export function settle(land, w) {
-  const lights = land.things.flatMap((it) => (w.sideOf(it) && it.kind.light?.(it, w)) || [])
+  const lights = land.things.flatMap((it) =>
+    !it.cover && w.sideOf(it) ? (it.kind.light?.(it, w) ?? []) : [],
+  )
   land.state.sharp = survey(sources(lights), 0, null)
 }
 
