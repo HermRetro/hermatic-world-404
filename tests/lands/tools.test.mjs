@@ -9,6 +9,9 @@ import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
+import { blackboard } from '../../src/lands/kit/parts/notes/blackboard.js'
+import { poster } from '../../src/lands/kit/parts/notes/poster.js'
+import { sign } from '../../src/lands/kit/parts/notes/sign.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
 import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
@@ -119,6 +122,14 @@ test('Ids are used once, and what is remembered has one', () => {
   assert.deepEqual(places(twice, 'id'), [[8, 17, true]])
   assert.deepEqual(places(one(map([5, 17, 'a']), { a: { kind: kept } }), 'id'), [[5, 17, true]])
   assert.deepEqual(kinds(one(map([5, 17, 'a']), { a: { kind: kept, id: 'x' } })), [])
+  // What she reads on a wall is in her book under its id.
+  const leaves = ['One.', 'Two.']
+  for (const wall of [sign, poster, blackboard]) {
+    const read = (more) => places(one(map([15, 17, 'a']), { a: wall({ text: 'A', ...more }) }), 'id')
+    assert.deepEqual(read({ leaves }), [[15, 17, true]])
+    assert.deepEqual(read({ leaves, id: 'try-wall' }), [])
+    assert.deepEqual(read({}), [])
+  }
 })
 
 test('A signal is set somewhere and waited for somewhere, however deep it is packed', () => {

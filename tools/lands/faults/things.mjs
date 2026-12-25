@@ -14,6 +14,8 @@ export function names({ land }, tell) {
       tell.thing('kind', true, it, 'the thing ' + it.name + ' has no kind')
       continue
     }
+    if (it.kind.paper && !it.kind.paper.id)
+      tell.thing('id', true, it, 'can be read, but without an id it is never in her book')
     if (!Number.isFinite(it.homeX) || !Number.isFinite(it.homeY)) {
       const text = 'has no place: give it a letter, at(column, row, …), or x and y'
       tell.room('place', true, null, 0, 0, 'the thing ' + it.name + ' ' + text)

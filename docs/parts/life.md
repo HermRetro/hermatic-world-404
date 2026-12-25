@@ -702,7 +702,7 @@ What can be read is a paper: `leaves`, one after the other, turned with left and
 
 `look`: `letter torn postcard map tape ledger child slate night cookery notice blue old`.
 
-What she has read is in her book for good, as `page:<id>`. **Something with `leaves` needs an `id`, or it can be read but is never in her book.**
+What she has read is in her book for good, as `page:<id>`. **Something with `leaves` needs an `id`, or it can be read but is never in her book.** `check.mjs` says so.
 
 Which: a few words on the way `sign`; the name of a thing `label`; words in the rock `carving`; large and coloured `poster`; something to take along `note` or `page`; many pages in one place `book`.
 
@@ -1475,7 +1475,6 @@ things: {
 - Things animals and `moths` set are gone when they leave. A gate behind such a signal shuts again, behind her as well: leave a way back, or let the gate lead to something that is kept.
 - `shelf` wants `'<land>/<id>'`, everything else the bare `id`.
 - `note` and `page` are nearly the same: `note` for a land's paper, `page` for the world's.
-- `sign`, `poster` and `blackboard` with `leaves` but no `id` can be read and are never in her book.
 - `letterFor` finds its person by `id`. A person with the look `fen` and the id `keeper` never gets a letter for `fen`, unless `by: 'keeper'`.
 - `hint`, `x`, `to` of actors are world pixels, `at` and `path` of animals are pixels from their square, `to` of rides and people are squares from theirs.
 - A `flock` without a `goal` never sits, and without `sets` nobody knows.
