@@ -10,11 +10,12 @@ import { stops, legs } from './stops/index.js'
  * - `squares` the loose and the great squares, with their pictures
  * - `rounds` the letters the postman brings, one round after the other
  * - `agreed` signals of one land that parts in every land wait for: `knock`, after which doors answer to the
- *   polite knock, and `lens`, a glass that is only lent to her
+ *   polite knock, `lens`, a glass that is only lent to her,
+ *   and `lamp`, after which the postman's spare lamp burns at her cap in the dark
  */
 export const lists = () => ({
   travel: { stops, legs },
   squares: allSquares,
   rounds,
-  agreed: { knock: 'undercroft/warm-door', lens: 'thumbnail/lent' },
+  agreed: { knock: 'undercroft/warm-door', lens: 'thumbnail/lent', lamp: 'undercroft/cap-lamp' },
 })

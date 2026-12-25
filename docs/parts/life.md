@@ -592,7 +592,7 @@ Always there: `sleeper eyes copycat wanderer lanternFar perchers flock gardener 
 
 ### `copycat`
 
-`far.copycat({ on, x, span: 90, late: 0.5, until: 26, hint })`: does what she does, half a second late.
+`far.copycat({ on, x, span: 90, late: 0.5, until: 26, hint })`: does what she does, half a second late. With `late: 0` it is a reflection. With `wall: 1` it stands on a wall to its left, with `-1` on one to its right, and goes up and down there; give it a `y`.
 
 ### `wanderer`
 
@@ -830,7 +830,7 @@ at(70, 73, note({ id: 'page:nell-1', lies: 'pinned' })),
 
 ### `journal`
 
-`journal(id, { title, look, pages: { first: 'Text.' } })` gives papers by name, to be laid down with `note(log.first)`. Their ids are `<journal>-<name>`. In her book they are bound together as soon as she has one. Call it once, outside the land.
+`journal(id, { title, look, pages: { first: 'Text.' } })` gives papers by name, to be laid down with `note(log.first)`. Their ids are `<journal>-<name>`. In her book they are bound together as soon as she has one. Call it once, outside the land. A page that somebody goes on writing on is `(w) => leaves`.
 
 `paperOf(id)` is a paper by its id, `has(w, id)` whether she has read it, `collected(w)` all of them.
 
@@ -958,7 +958,8 @@ A ride carries her along a line through the space in between. It waits where it 
 | `from`           | its square      | another start                                                                                                                                                                            |
 | `far`            | `false`         | waits at the other end at first                                                                                                                                                          |
 | `when`           | always          | stuck until then                                                                                                                                                                         |
-| `halfway`        | none            | `[right, down]`: a ledge where she can jump off and call it again                                                                                                                        |
+| `halfway`        | none            | `[right, down]`: a ledge where she can jump off and call it again; as `{ x, y, when }` only there once its signals are on                                                                |
+| `held`           | none            | a signal: until then it stays at its first end and does not come when she rings; on for good once she has set out from there                                                             |
 | `sets`           | none            | once she has ridden from one end to the other, kept                                                                                                                                      |
 | `into`           | none            | the land its other end lies in                                                                                                                                                           |
 | `bore`           | `true`          | `false` draws no tunnel                                                                                                                                                                  |
@@ -973,6 +974,8 @@ Without a key a ride goes at 0.6 of its speed: holding the way makes it faster, 
 | only down                               | `slide`, `flume`                                                                                                               |
 
 From `tube` and `tunnel` she cannot jump off on the way.
+
+For a vehicle of your own, `ride` in `kit/ride.js` lists every hook of a drawing. Among them: `ledge(b, halt, it, w, t)` draws what stands at a halfway instead of the post with a lamp, `bore.look` says what it is dug through (`materials` and `back`), `atop: true` draws the vehicle before the old doors and arches of the road, and whoever writes one of `it.halts` into `it.trip.stopAt` has it stop there and let her off.
 
 ### `cart`
 

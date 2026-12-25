@@ -3,6 +3,7 @@ import { inspect } from 'node:util'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/behind.js'
+import { Sheet } from '../../../tools/lands/sheet.mjs'
 import * as far from '../../../src/lands/kit/behind/index.js'
 import { look } from '../../helpers/look.js'
 import { slow } from '../../helpers/slow.mjs'
@@ -263,6 +264,37 @@ test('The copycat does what she did half a second ago', () => {
   const later = it.x
   game.run('', 30)
   assert.ok(it.x > later)
+})
+
+test('A copycat that is not late is a reflection', () => {
+  const game = den({ actors: [far.copycat({ x: left + 320, late: 0 })] })
+  const it = game.cast[0]
+  game.run('', second)
+  const start = it.x
+  game.run('right', 6)
+  assert.ok(it.x > start)
+})
+
+test('A copycat on a wall goes down it while she goes right, and keeps to the wall', (t) => {
+  const { OffscreenCanvas: original } = globalThis
+  globalThis.OffscreenCanvas = Sheet
+  t.after(() => (globalThis.OffscreenCanvas = original))
+  for (const wall of [1, -1]) {
+    const game = den({ actors: [far.copycat({ x: left + 320, wall, span: 40 })] })
+    const [it] = game.cast
+    const drawn = () => {
+      let at = null
+      const ctx = { drawImage: (image, x, y) => (at = [x, y]) }
+      it.act.paint(it, { ctx, d() {} }, { w: game.w, foot: floor, shine() {} })
+      return at
+    }
+    game.run('', second)
+    const [x, y] = drawn()
+    game.run('right', second)
+    game.run('', second)
+    assert.equal(drawn()[0], x)
+    assert.equal(Math.sign(drawn()[1] - y), wall)
+  }
 })
 
 test('Eyes shut when something is loud', () => {

@@ -102,6 +102,28 @@ test('Only lands she has been in are on the map, and only they have names', () =
   }
 })
 
+test('A page of a book that somebody goes on writing on shows what stands there by now', () => {
+  const { w } = open(bench, at(12))
+  const longer = (world) =>
+    world.found.has('came-back') ? ['One name.', 'A second name.'] : ['One name.']
+  const log = journal('guests', { title: 'Guests', pages: { a: longer, b: 'Tea at four.' } })
+  const read = () => {
+    w.read(log.a)
+    return w.paper.leaves.map((leaf) => leaf.text)
+  }
+  w.found.add('page:guests-a').add('page:guests-b')
+  const bound = () => shelved(w).find(({ name }) => name === 'Guests').paper
+  const texts = () => {
+    w.read(bound())
+    return w.paper.leaves.map((leaf) => leaf.text)
+  }
+  assert.deepEqual(read(), ['One name.'])
+  assert.deepEqual(texts(), ['One name.', 'Tea at four.'])
+  w.found.add('came-back')
+  assert.deepEqual(read(), ['One name.', 'A second name.'])
+  assert.deepEqual(texts(), ['One name.', 'A second name.', 'Tea at four.'])
+})
+
 test('The shelf binds the pages of a book in their order and shows no gaps', () => {
   const { w } = open(bench, at(12))
   journal('daybook', { title: 'Day Book', look: 'torn', pages: { a: 'Fire: lit.', b: 'Fire: out.' } })
