@@ -96,7 +96,7 @@ test('What later parts are built on has its exact place and size', () => {
     'the eastern boards of the lake': [204, 213, 28],
     'the arch for the boats': [216, 219, 26],
     'the boards from the arch to the yard': [222, 236, 28],
-    'the last boards before the stair': [186, 195, 28],
+    'the last boards before the stair': [188, 195, 28],
     'the western boards of the lake': [169, 172, 28],
     'the floor of the nest': [217, 228, 9],
     'the bench at the hill': [84, 84, 28],

@@ -1,4 +1,5 @@
 import { fogfield } from '../kit/screen/effects.js'
+import { clearing, fogOver } from './parts/sight.js'
 
 // Two places where the fog never lifts, whatever the sky does elsewhere. The weather of the land comes on top.
 const x = (col) => -8400 + col * 16
@@ -8,7 +9,30 @@ const tones = ['#566a6d', '#82948c', '#33454f']
 // Within the walls of the house the air is clear.
 const indoors = (h) => h.x > x(92) && h.x < x(110) && h.y > y(6) && h.y < y(25)
 
-export const fogs = ({ g, land }) => [
+// What comes with a front of fog, or by order. It lies on the air and never on the water: whoever wants to see
+// far looks down. The bell makes a hole in it, which is a row of round ones, one beside the other.
+function front({ w, land }) {
+  const hole = clearing(land, w)
+  const clear = []
+  if (hole)
+    for (let u = -Math.min(hole.reach, 900); u <= Math.min(hole.reach, 900); u += 150)
+      clear.push({ x: hole.x + u, y: y(24), r: 170 })
+  return fogfield({
+    id: 'front',
+    tones,
+    sight: 5,
+    full: 11,
+    thick: 0.93,
+    foot: 28,
+    edge: 160,
+    clear,
+    strength: fogOver(land),
+    area: { left: x(14), top: y(-8), right: x(346), bottom: y(30) + 6 },
+  })
+}
+
+export const fogs = ({ g, w, land }) => [
+  front({ w, land }),
   // Behind the hill, where the road ends. It goes on into Same Hill, so it does not end at the border.
   fogfield({
     id: 'hill',

@@ -32,7 +32,7 @@ export const lake = [
   {
     at: [3, 1],
     // The landings are nailed to the piles of the pier.
-    fine: ['boards 27,10', 'boards 32,10'],
+    fine: ['boards 27,10', 'boards 32,10', 'boards 32,8'],
     name: 'the halt',
     map: `
       ::::::::::::::::::::::::::::::::::::::::
@@ -118,7 +118,7 @@ export const lake = [
   {
     at: [4, 1],
     // The Needle goes on through the open water; the landings are nailed to the piles.
-    fine: ['island 14,8', 'boards 11,10', 'boards 34,10'],
+    fine: ['island 14,8', 'boards 11,10', 'boards 34,10', 'boards 28,8'],
     name: 'the long water',
     dark: below,
     map: `
@@ -130,7 +130,7 @@ export const lake = [
       ::::::::::::::.......:::::::::::::::::::
       ::::::::::::::.......:::::::::::::::::::
       ::::::::::::::.......:::::::::::::::::::
-      ______________&&&&&&&_______________::::
+      ___::::::_____&&&&&&&:::::::________::::
       ::::::::::::::&&&&&&&:::::::::::::::::::
       ...........__.&&&&&&&__...........__....
       ..............&&&&&&&...................

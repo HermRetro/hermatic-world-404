@@ -5,6 +5,8 @@ import { fresh, page, step } from './house.js'
 import { lights } from './lights.js'
 import { look } from './look/index.js'
 import { passages } from './passages.js'
+import { firstKept, firstPuzzles } from './puzzles/index.js'
+import { secondKept, secondPuzzles } from './puzzles/second.js'
 import { inTheWater } from './parts/inthewater.js'
 import { rooms } from './rooms/index.js'
 import { waters } from './water.js'
@@ -21,8 +23,8 @@ export default {
     front: behind.front,
     screen: fogs,
   },
-  things: [waters, passages, lights, inTheWater(-8400 + 87 * 16, -316 + 30 * 16)],
-  fresh,
+  things: [firstPuzzles, secondPuzzles, waters, passages, lights, inTheWater(-8400 + 87 * 16, -316 + 30 * 16)],
+  fresh: { ...fresh, ...firstKept, ...secondKept },
   page,
   start: behind.start,
   step(land, w, dt) {

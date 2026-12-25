@@ -1,0 +1,276 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { open } from '../helpers/land.mjs'
+
+const [left, top] = [-8400, -316]
+const place = (col, row) => ({ x: left + col * 16 + 8, y: top + row * 16 })
+const colOf = (x) => (x - left) / 16
+const rowOf = (y) => (y - top) / 16
+
+/** She stands on the floor of a row, the land has settled, and the sky is as asked. */
+function stand(col, row, { sky = 'clear', hour = null, ...more } = {}) {
+  const world = open('marsh', { ...place(col, row), ...more })
+  const { h, w, run } = world
+  w.sky.setWeather(sky, 9999)
+  if (hour !== null) w.sky.setHour(hour)
+  run('', 20)
+  Object.assign(h, place(col, row), { vx: 0, vy: 0 })
+  run('', 460)
+  world.where = () => `${colOf(h.x).toFixed(1)}, ${rowOf(h.y).toFixed(1)}`
+  world.dry = () => !h.swimming && !!h.ground && rowOf(h.y) < 30
+  return world
+}
+
+// ---- puzzle 3, the other boards
+
+test('In fog the hidden boards bear her, and the ones over the gap do not', () => {
+  for (const [from, to] of [
+    [189.5, 180],
+    [170, 161],
+  ]) {
+    const { h, run, dry, where, thing } = stand(from, 28, { sky: 'fog' })
+    assert.ok(thing(from > 180 ? 'boards-east' : 'boards-west').seen < 0.1, 'they are not to be seen')
+    run('left', 300, () => colOf(h.x) < to)
+    assert.ok(dry() && Math.abs(rowOf(h.y) - 28) < 0.1, 'she is at ' + where())
+  }
+  const { h, run, thing, where } = stand(193, 28, { sky: 'fog' })
+  const boards = thing('boards-of-fog')
+  assert.ok(boards.seen > 0.9)
+  run('right', 160, () => h.swimming)
+  assert.ok(h.swimming, 'she is at ' + where())
+  assert.ok(boards.touched, 'they turned to mist')
+  // Out again by herself, and they are back once she is gone.
+  run('left', 10)
+  for (let n = 0; n < 12 && (h.swimming || !h.ground); n++) run('left+jump', 40)
+  run('left', 90)
+  run('', 500)
+  assert.ok(!boards.touched && boards.seen > 0.9, 'back again, she is at ' + where())
+})
+
+test('In clear weather there is nothing false, and the crossing is a walk with one jump', () => {
+  const { h, run, dry, thing, where } = stand(206, 28)
+  assert.equal(thing('boards-of-fog').seen, 0)
+  run('left', 200, () => colOf(h.x) < 204.4)
+  run('left+jump', 90, () => !!h.ground && h.vy >= 0 && colOf(h.x) < 197)
+  assert.ok(dry(), where())
+  run('left', 500, () => colOf(h.x) < 161)
+  assert.ok(dry() && colOf(h.x) < 161, where())
+})
+
+test('When the fog lifts she still stands on what is there, and falls only from what is not', () => {
+  const { h, w, run, land, dry, where, thing } = stand(184, 28, { sky: 'fog' })
+  w.sky.setWeather('clear', 900)
+  run('', 900)
+  assert.ok(dry(), where())
+  // Without a reflection what is not there bears her as well.
+  land.state.unmirrored = true
+  w.sky.setWeather('fog', 900)
+  run('', 900)
+  run('right', 400, () => colOf(h.x) > 199)
+  assert.ok(dry(), 'on the false boards, she is at ' + where())
+  w.sky.setWeather('clear', 900)
+  run('', 1200)
+  assert.ok(rowOf(h.y) > 29 && !thing('boards-of-fog').bears, 'down at the lake, she is at ' + where())
+})
+
+test('The false stair leads up to the top of the fog for somebody without a reflection, and for nobody else', () => {
+  for (const bare of [true, false]) {
+    const { h, run, land, where } = stand(182.6, 28, { sky: 'fog' })
+    land.state.unmirrored = bare
+    run('', 60)
+    for (const [keys, ticks] of [
+      ['jump', 60],
+      ['', 30],
+      ['right', 6],
+      ['right+jump', 40],
+      ['', 60],
+    ])
+      run(keys, ticks)
+    if (!bare) assert.ok(rowOf(h.y) > 27, where())
+    else assert.ok(rowOf(h.y) < 23, where())
+  }
+})
+
+// ---- puzzle 2, the gentlemen hold
+
+test('Only the pads with a frog on them hold', () => {
+  for (const [name, holds] of [
+    ['pad-small', true],
+    ['pad-middle', true],
+    ['pad-1', false],
+    ['pad-2', false],
+    ['pad-3', false],
+  ]) {
+    const { h, run, thing, where } = stand(318, 28)
+    const pad = thing(name)
+    Object.assign(h, { x: pad.x + 6, y: pad.y - 20, vx: 0, vy: 0 })
+    run('', 400)
+    assert.equal(!h.swimming, holds, `${name}, she is at ${where()}`)
+  }
+})
+
+test('From the boards over the two gentlemen to the stump, by keys', () => {
+  const { h, run, where } = stand(319, 28)
+  const land = () => !!h.ground
+  run('left', 20, () => colOf(h.x) < 318.5)
+  run('left+jump', 60, () => land() && h.vy >= 0 && colOf(h.x) < 316)
+  run('', 40)
+  assert.ok(
+    colOf(h.x) > 311.5 && colOf(h.x) < 315.2 && rowOf(h.y) > 29,
+    'on the pad of Small: ' + where(),
+  )
+  run('left', 30, () => colOf(h.x) < 312.4)
+  run('left+jump', 48)
+  run('', 60)
+  assert.ok(
+    colOf(h.x) > 305.5 && colOf(h.x) < 309.2 && rowOf(h.y) > 29,
+    'on the pad of Middle: ' + where(),
+  )
+  run('left', 30, () => colOf(h.x) < 306.4)
+  run('left+jump', 90, () => land() && colOf(h.x) < 303)
+  assert.ok(colOf(h.x) < 303, 'on the stump, or thrown by Big: ' + where())
+  run('left', 200)
+  run('', 200)
+  assert.ok(!h.swimming, where())
+})
+
+test('The toad throws her up to the high channel', () => {
+  const { h, run, thing, where } = stand(299.4, 28)
+  const big = thing('big')
+  Object.assign(h, { x: big.x, y: big.y - 50, vx: 0, vy: 0 })
+  let high = h.y
+  run('', 170, () => ((high = Math.min(high, h.y)), false))
+  assert.ok(rowOf(high) < 20.6, 'so high: ' + rowOf(high))
+  Object.assign(h, { x: big.x, y: big.y - 50, vx: 0, vy: 0 })
+  run('', 40)
+  run('left', 200, () => !!h.ground && h.ground !== big)
+  assert.ok(Math.abs(rowOf(h.y) - 21) < 0.2, 'she is at ' + where())
+})
+
+// ---- puzzle 5, order, please
+
+/** She pokes the frogs in this order, wherever they are; what counts is the choir's ear. */
+function order(world, names, pause = 90) {
+  const { w, run, thing } = world
+  for (const name of names) {
+    w.operate(thing(name))
+    run('', pause)
+  }
+  run('', 460)
+}
+
+test('Small, Small, Big brings rain, and the other two songs fog and clear weather', () => {
+  const world = stand(311, 26, { sky: 'wind' })
+  const { w, land } = world
+  Object.assign(world.h, place(318.5, 28))
+  order(world, ['small', 'small', 'big'])
+  assert.equal(w.weather(), 'rain')
+  assert.equal(land.kept.concert, 1)
+  order(world, ['big', 'middle', 'small'])
+  assert.equal(w.weather(), 'fog')
+  order(world, ['small', 'middle', 'big'])
+  assert.equal(w.weather(), 'clear')
+  order(world, ['small', 'small', 'small'])
+  assert.equal(w.weather(), 'clear')
+  // Too slow is no song at all.
+  order(world, ['small', 'small', 'big'], 420)
+  assert.equal(w.weather(), 'clear')
+})
+
+// ---- puzzle 1, the nice light
+
+test('The nice light ends over the pool, and the other one goes on to the frogs', () => {
+  const { h, run, thing, where } = stand(338, 28, { sky: 'fog' })
+  const [nice, other, frog] = ['nice-light', 'other-light', 'audience'].map(thing)
+  assert.ok(nice.shine > 0.9 && nice.twin === false, 'it is there and has no picture')
+  assert.ok(colOf(nice.x) < 333, 'it has gone ahead')
+  run('left', 500, () => h.swimming)
+  assert.ok(h.swimming && colOf(h.x) > 319, 'she is at ' + where())
+  run('', 30)
+  assert.ok(frog.away > 0, 'the frog has seen it')
+  run('', 160)
+  assert.equal(frog.dir, 1, 'and looks elsewhere')
+  // Out again, and the honest one waits. It is dry all the way to the hall.
+  for (let n = 0; n < 10 && (h.swimming || !h.ground); n++) run('left+jump', 40)
+  run('left', 300, () => colOf(h.x) < 318.6)
+  run('', 120)
+  assert.ok(colOf(other.x) < 316 && other.shine > 0.9, 'it leads on: ' + colOf(other.x))
+  assert.ok(!h.swimming, where())
+})
+
+test('Nobody who carries fire is led, and in clear daylight there are no lights at all', () => {
+  const day = stand(334, 28, { hour: 12 })
+  assert.equal(day.thing('nice-light').shine, 0)
+  const { h, w, run, thing } = stand(338, 28, { sky: 'fog', gear: ['stick'] })
+  w.gear.tools.stick.take(60)
+  const from = thing('nice-light').x
+  run('', 30)
+  run('left', 60)
+  assert.ok(Math.abs(thing('nice-light').x - from) < 60 && h.ground)
+})
+
+// ---- puzzle 6, the light that is shy
+
+/** Down the ghost train with the light behind her: the road, the slope, the drop, the hall. */
+function lead(world, { turnAt = null } = {}) {
+  const { h, run, thing } = world
+  const light = thing('shy-light')
+  run('left', 200, () => colOf(h.x) < 151.4)
+  run('left+jump', 60, () => h.ground && colOf(h.x) < 148)
+  run('left', 900, () => {
+    if (turnAt && colOf(h.x) < turnAt) return true
+    return colOf(h.x) < 113.4
+  })
+  if (turnAt) return light
+  run('left', 40, () => colOf(h.x) < 111.9)
+  run('', 80, () => !!h.ground)
+  run('left', 30, () => !h.ground || colOf(h.x) < 111.3)
+  run('', 200, () => !!h.ground && rowOf(h.y) > 55)
+  return light
+}
+
+test('Whoever never looks round brings the light to the lamp at the far end', () => {
+  const world = stand(160, 28, { hour: 22 })
+  const { h, run, thing, land, where } = world
+  const light = lead(world)
+  assert.equal(
+    light.shy.mood,
+    'follow',
+    `she is at ${where()}, it at ${colOf(light.x)}, ${rowOf(light.y)}`,
+  )
+  assert.ok(rowOf(h.y) > 55, where())
+  for (let n = 0; n < 30 && colOf(h.x) < 134; n++) {
+    run('right', 40, () => colOf(h.x) > 134)
+    run('right+jump', 30, () => colOf(h.x) > 134)
+  }
+  run('', 240)
+  assert.ok(world.w.on(land, 'train'), `it is ${light.shy.mood}, she at ${where()}`)
+  assert.equal(light.shy.mood, 'in')
+  assert.ok(thing('ghost-train'))
+})
+
+test('Whoever looks round is alone, and the light is back before the mouth', () => {
+  const world = stand(160, 28, { hour: 22 })
+  const { run, w, land } = world
+  const light = lead(world, { turnAt: 124 })
+  assert.equal(light.shy.mood, 'follow')
+  run('right', 70)
+  assert.notEqual(light.shy.mood, 'follow')
+  run('', 200)
+  assert.ok(light.shy.mood === 'home' && Math.abs(colOf(light.x) - 144) < 3)
+  assert.ok(!w.on(land, 'train'))
+})
+
+test('Out of the drop again with ordinary jumps, and up through the boards of the cloakroom as well', () => {
+  const { h, run, where } = stand(116, 56, { hour: 12 })
+  run('left', 60, () => colOf(h.x) < 112.8)
+  run('', 10)
+  for (const row of [53, 50, 47]) {
+    run('jump', 60, () => h.ground && h.vy >= 0 && rowOf(h.y) < row + 0.2)
+    run('', 12)
+    assert.ok(Math.abs(rowOf(h.y) - row) < 0.2, `row ${row}, she is at ${where()}`)
+  }
+  run('right+jump', 60, () => h.ground && h.vy >= 0 && rowOf(h.y) < 44.4)
+  run('right', 200, () => colOf(h.x) > 134)
+  assert.ok(rowOf(h.y) < 29, where())
+})
