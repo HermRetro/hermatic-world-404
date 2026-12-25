@@ -194,7 +194,7 @@ test('Travel does not corrupt existing saves or allow crossing open water on foo
   for (let i = 0; i < 230; i++) advance(g, { right: true, jump: i === 0, held: true })
   assert.equal(g.away.hero.x, 394)
   let data
-  saveProgress(g, { setItem: (_, value) => (data = JSON.parse(value)) })
+  saveProgress(g, { getItem: () => null, setItem: (_, value) => (data = JSON.parse(value)) })
   data.journey = { tales: { id: 'bad' }, seen: ['absent'], last: 'bad', puzzles: false }
   const fresh = loadProgress({ getItem: () => JSON.stringify(data) })
   assert.deepEqual(fresh.coins, g.coins)

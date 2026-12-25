@@ -4,7 +4,7 @@
 //   node tools/lands/tour.mjs marsh canopy   only these, and the old road
 //        [--without gear:umbrella,item:key]  what she never picks up, to see what hangs on it
 //        [--hands 3]                         so many lands are walked through at the same time
-//        [--seconds 100]                     so long each walk may take at most
+//        [--seconds 200]                     so long each walk may take at most
 //
 // She sets out on the old road with nothing in her hands and goes into every land that is open to her, as
 // through.mjs does with one. What she finds, opens or is given there she has from then on. A land is gone through
@@ -17,10 +17,10 @@ import { fork } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { landNamed, lands as built } from '../../src/lands/places.js'
-import { everything, foundOf, gears } from './gear.mjs'
+import { everything, foundOf, gears, savedAs, savedIn } from './gear.mjs'
 import { explore } from './explore.mjs'
 import { load, started } from './read.mjs'
-import { cameTo, foreign, gains, savedAs, shortcomings, waysInto, waysOf } from './through.mjs'
+import { cameTo, foreign, gains, shortcomings, waysInto, waysOf } from './through.mjs'
 import { namesOf, promisesOf } from './whole.mjs'
 import { outside } from './world.mjs'
 
@@ -40,11 +40,12 @@ export function visit(loaded, { deeds = [] }, { doors, save, places, seconds }) 
     on: save.filter((name) => name.startsWith(own)).map((name) => name.slice(own.length)),
     deeds,
     seconds,
+    partly: true,
   })
   const signals = [...walked.signals, ...walked.won]
   const rooms = walked.rooms.filter(({ all }) => all)
   return {
-    gained: [...new Set([...gains(walked), ...signals.map((name) => nameIn(def.id, name))])],
+    gained: [...new Set([...gains(walked), ...signals.map((name) => savedIn(def.id, name))])],
     stood: places.filter(([, x, y]) => cameTo(walked, { x, y }, 2)),
     been: rooms.filter(({ been }) => been).length,
     rooms: rooms.length,
@@ -55,7 +56,6 @@ export function visit(loaded, { deeds = [] }, { doors, save, places, seconds }) 
     ],
   }
 }
-const nameIn = (id, name) => savedAs(/[:/]/.test(name) ? name : id + '/' + name)
 
 /**
  * The whole way. `ways` has a list of all ways into each land, `{ from: [land, x, y], needs, x, y }`; `walk(id, on)`
@@ -87,7 +87,7 @@ export async function tour({
       size = save.size
       gain(road.holds)
       for (const { needs = [], gives } of road.deeds)
-        if (needs.every(has)) gain(gives.map((name) => nameIn('road', name)))
+        if (needs.every(has)) gain(gives.map((name) => savedIn('road', name)))
       for (const name of [...save])
         if (name.startsWith('square:') && save.has('hole:' + name.slice(7)))
           gain(['home:' + name.slice(7)])
@@ -202,7 +202,7 @@ async function main() {
     allowPositionals: true,
     options: {
       hands: { type: 'string', default: '3' },
-      seconds: { type: 'string', default: '100' },
+      seconds: { type: 'string', default: '200' },
       walk: { type: 'boolean' },
       without: { type: 'string', default: '' },
     },

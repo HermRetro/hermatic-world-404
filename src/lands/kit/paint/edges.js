@@ -82,13 +82,13 @@ function depth(s, x, y) {
 export function seams({ over, edge = '#11172f', most = 9 }) {
   function pass(b, s, k, { land }) {
     if (!(s.flags & k.solid)) return
-    const { sheet, look, col0, row0 } = land
+    const { sheet, col0, row0 } = land
     for (const side of sides) {
       const [dc, dr] = side
       if (!s.is(dc, dr, k.solid)) continue
       const stuff = sheet.stuff[(s.row + dr - row0) * sheet.cols + s.col + dc - col0]
       if (!stuff || stuff === s.stuff || !over(stuff, s.stuff)) continue
-      const { tone } = look.materials[stuff]
+      const { tone } = s.matter(dc, dr)
       strip(s.x - 8, s.y, side, most, edge ? 2 : 0, (x, y, inside) =>
         b.d(inside ? css(tone(x, y, ...depth(s, x, y), 40)) : edge, x, y, 1, 1),
       )

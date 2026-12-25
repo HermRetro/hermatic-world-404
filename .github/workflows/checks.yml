@@ -39,8 +39,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
       - run: rustup target add wasm32-unknown-unknown
       - run: npm ci
-      - run: npm run build:portable
-      - run: npm run build:pwa
-      - run: npm run build:webview
-      - run: npm run build:wasm
+      - run: npx --no-install playwright-core install --with-deps chromium --only-shell
+      - run: npm run build:portable && npm run check:web -- portable
+      - run: npm run build:pwa && npm run check:web -- pwa
+      - run: npm run build:webview && npm run check:web -- webview
+      - run: npm run build:wasm && npm run check:web -- wasm
       - run: npm run test:native

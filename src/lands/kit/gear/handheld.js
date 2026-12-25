@@ -2,6 +2,7 @@ import { fits, sense } from '../body.js'
 import { act, hands } from '../../stance.js'
 import { cartridges, callOf, colorOf, eighth, lengthOf } from '../tunes.js'
 import { oldPage, screen, casing, handset, button, ring, rising, label } from '../paint/oldpage.js'
+import { prompts } from '../../words.js'
 
 // A small grey games console. Held to her face it shows this place before the
 // page was deleted, and as long as it does, that is the place she is in. A
@@ -263,7 +264,7 @@ export function handheld(w) {
       since = w.time
       return true
     },
-    prompt: (h) => (owned() ? (h.sit > 0.4 ? 'Record' : 'Look') : null),
+    prompt: (h) => (owned() ? (h.sit > 0.4 ? prompts.record : prompts.look) : null),
     after(h, input, dt) {
       if (h.looking) h.buffer = 0
       const way = Math.abs(h.vx) > 20 ? h.dir * 14 : 0

@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
+import { lane } from '../../helpers/lane.mjs'
+import { at as square } from '../../../src/lands/kit/place.js'
+import { campfire } from '../../../src/lands/kit/parts/fire/campfire.js'
+import { person } from '../../../src/lands/kit/parts/people.js'
+import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 import { fits } from '../../../src/lands/kit/body.js'
+import { prompt } from '../../../src/lands/index.js'
 import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
 import { plate } from '../../../src/lands/kit/parts/switches/plate.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
@@ -532,4 +538,39 @@ test('Loads work with plates and lifts, and she with them', () => {
   assert.ok(h.ground === box)
   assert.equal(lamp.y, box.y)
   assert.ok(w.lit(lamp.x, lamp.y - 6) > 0.95)
+})
+
+test('A load on the same square as a lever, a person or a fire can always be taken away again', () => {
+  const others = {
+    lever: () => lever({ id: 'other', sets: 'on' }),
+    person: () => person({ id: 'other', look: 'fen', says: ['Yes.'] }),
+    fire: () => campfire({ id: 'other' }),
+  }
+  for (const [name, other] of Object.entries(others))
+    for (const turned of [false, true]) {
+      const two = [crate({ id: 'box' }), other()]
+      const { w, h, run, thing, x } = lane((c, r) => (r >= 20 ? '=' : '.'), {
+        things: [square(30, 19, ...(turned ? two.reverse() : two))],
+        col: 28,
+      })
+      run('', 30)
+      for (const col of [29.4, 30.5, 31.6]) {
+        Object.assign(h, { x: x(col), dir: col > 30.5 ? -1 : 1 })
+        run('', 2)
+        assert.equal(w.target(h)?.it === thing('box'), true, name + ' at ' + col)
+      }
+      run('use')
+      assert.equal(w.carried === thing('box'), true)
+      run('', 5)
+      if (name === 'lever') assert.equal(w.target(h)?.label, 'Pull')
+    }
+})
+
+test('What she holds on to says what E does meanwhile, if it knows', () => {
+  const { g, h, run } = open(hands, at(5))
+  run('', 5)
+  h.hold = { kind: 'thread', step: () => {} }
+  assert.equal(prompt(g), null)
+  h.hold.prompt = () => 'Let go'
+  assert.equal(prompt(g), 'Let go')
 })

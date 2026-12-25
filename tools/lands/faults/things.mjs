@@ -1,6 +1,6 @@
 // What stands in the land: under which name, on what ground, and in whose place.
 import { floorUnder, looks, roofOver } from '../../../src/lands/kit/parts/machinery.js'
-import { colOf, rowOf, size } from '../../../src/lands/kit/tiles.js'
+import { colOf, rowOf, size, solid } from '../../../src/lands/kit/tiles.js'
 import { keeps } from '../specs.mjs'
 
 /** Built into something, or put there by something: it has no place of its own that could be wrong. */
@@ -14,6 +14,8 @@ export function names({ land }, tell) {
       tell.thing('kind', true, it, 'the thing ' + it.name + ' has no kind')
       continue
     }
+    if (it.kind.paper && !it.kind.paper.id)
+      tell.thing('id', true, it, 'can be read, but without an id it is never in her book')
     if (!Number.isFinite(it.homeX) || !Number.isFinite(it.homeY)) {
       const text = 'has no place: give it a letter, at(column, row, …), or x and y'
       tell.room('place', true, null, 0, 0, 'the thing ' + it.name + ' ' + text)
@@ -68,7 +70,13 @@ export function loose(site, tell) {
 }
 
 /** A letter leaves its square open, so one that slipped into the ground makes a hole of one square. */
-export function buried({ land, firm, fixed, inside }, tell) {
+export function buried({ land, cols, firm, fixed, inside }, tell) {
+  // A thing of another page stands in the ground of that one.
+  const firmFor = (it) => {
+    const page = land.pages.get(it.era === 'then' ? 'then' : [it.page].flat()[0])
+    if (!page) return firm
+    return (c, r) => inside(c, r) && (!!(page.bits[r * cols + c] & solid) || !!page.lean[r * cols + c])
+  }
   for (const it of land.things) {
     if (it.col === undefined || it.kind?.box || lent(it)) continue
     // Sounds and marks may sit in the ground on purpose.
@@ -79,7 +87,8 @@ export function buried({ land, firm, fixed, inside }, tell) {
       [c + 1, r],
       [c, r + (it.hang ? 1 : -1)],
     ]
-    if (inside(c, r) && around.every((spot) => firm(...spot) && !fixed(...spot)))
+    const full = firmFor(it)
+    if (inside(c, r) && around.every((spot) => full(...spot) && !fixed(...spot)))
       tell.thing('rock', true, it, 'the thing ' + it.name + ' is shut in by rock on all sides')
   }
 }

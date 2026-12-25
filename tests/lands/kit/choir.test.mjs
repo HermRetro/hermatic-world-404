@@ -172,7 +172,7 @@ test('Horn, shell and cone turn to her while her headphones play, nod in the bar
 
 test('The land is loaded with its open ears', () => {
   const { thing, land, w } = place(18, { found: ['ears/shell'] })
-  const shell = land.things.find((it) => it.form === 'shell')
+  const shell = land.things.find((it) => it.look === 'shell')
   assert.equal(w.kept(shell), shell.open === 1)
   assert.equal(thing('horn').open, 0)
 })

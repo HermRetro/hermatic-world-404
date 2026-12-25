@@ -35,10 +35,12 @@ export function reader() {
     open.layout = layoutFor($('#scene'))
     cv.width = open.layout.W
     cv.height = open.layout.H
-    paint()
+    show()
   }
 
   function show() {
+    // Its leaves are cut for the view when it is painted.
+    paint()
     const { paper } = open.taken
     const last = paper.leaves.length - 1
     const held = document.activeElement
@@ -50,7 +52,6 @@ export function reader() {
     if (!$('#leaves').contains(held) || held['disabled'])
       (turn.hidden || turn.disabled ? away : turn).focus({ preventScroll: true })
     $('#told').textContent = pack('satchel').told(paper)
-    paint()
   }
 
   function shut() {
@@ -89,7 +90,6 @@ export function reader() {
       dialog.classList.add('reading')
       $('#leaves').hidden = false
       resize()
-      show()
     },
     shut,
     resize,

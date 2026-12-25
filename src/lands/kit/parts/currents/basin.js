@@ -1,68 +1,47 @@
 import { size } from '../../tiles.js'
-import { flood, stains } from '../../paint/flood.js'
-import { toned, waters } from '../../paint/water.js'
 import { speck } from '../../paint/raster.js'
-import { span, reveal, toward } from '../machinery.js'
+import { renamed } from '../../renamed.js'
+import { span, reveal } from '../machinery.js'
+import { vesselKind, water } from '../water/vessel.js'
 import { drops } from './shared.js'
 
 const R = Math.round
 
-const frameOf = (it) => ({ left: it.x - it.w / 2, right: it.x + it.w / 2 })
-
+// The deepest that is asked for counts.
 function wanted(it, w) {
-  if (it.levels) {
-    let best = it.low
-    for (const [name, squares] of Object.entries(it.levels))
-      if (w.meets(it, name)) best = Math.max(best, squares)
-    return best
-  }
-  return w.meets(it) ? it.full : it.low
+  if (!it.levels) return w.meets(it) ? it.full : it.low
+  const asked = Object.keys(it.levels).filter((name) => w.meets(it, name))
+  return Math.max(it.low, ...asked.map((name) => it.levels[name]))
 }
 
+/** A vessel of one room that stands in a square and listens to signals. */
 const basinKind = {
-  always: true,
-  paintsWater: true,
+  ...vesselKind,
   start(it, w) {
-    it.goal = wanted(it, w)
-    it.deep = it.goal * size
-    it.pace = it.heard = 0
-  },
-  pool(it) {
-    if (it.deep < 5) return null
-    const { left, right } = frameOf(it)
-    // Like still water it lies a little below the edge it is level with.
-    return { left, top: R(it.y - it.deep + 3), right, bottom: it.y }
+    const { x, y, w: wide, h, land } = it
+    const left = (x - wide / 2 - land.left) / size
+    // Its depth is counted from its floor, the level of a vessel from the top of the land.
+    it.floor = (y - land.top) / size
+    it.parts = [[left, it.floor - h / size, left + wide / size - 1, it.floor - 1]]
+    it.marks = it.depths.map((squares) => it.floor - squares)
+    it.deep = wanted(it, w)
+    it.stands = it.floor - it.deep
+    it.heard = 0
+    vesselKind.start(it, w)
   },
   step(it, w, dt) {
-    const goal = wanted(it, w)
-    if (goal !== it.goal) {
-      it.goal = goal
+    const deep = wanted(it, w)
+    if (deep !== it.deep) {
       it.shown = false
-      reveal(w, it, it.x, it.y - (it.deep + goal * size) / 2)
+      reveal(w, it, it.x, it.y - ((it.deep + deep) * size) / 2)
     }
-    const rest = goal * size - it.deep
-    if (rest) {
-      // It swells and settles rather than starting and stopping.
-      const most = Math.min(it.speed, 5 + Math.abs(rest) * 1.6)
-      it.pace = toward(it.pace, Math.sign(rest) * most, it.speed * 1.5 * dt)
-      const next = it.deep + it.pace * dt
-      it.deep = (goal * size - next) * rest <= 0 ? goal * size : next
-      stir(it, w, dt)
-    } else it.pace = 0
-    if (it.sets) {
-      const full = it.deep >= it.full * size - 1
-      if (full !== !!w.on(it.land, it.sets)) w.set(it.land, it.sets, full)
-    }
-  },
-  paint(it, b, w) {
-    const { left, right } = frameOf(it)
-    for (const squares of it.marks) stains(b, w, { left, right }, it.y - squares * size + 3)
-  },
-  over(it, b, w, t) {
-    const pool = basinKind.pool(it)
-    if (!pool) return
-    it.look ??= waters(toned(it.land, it.style))
-    flood(b, w, it.look, pool, t)
+    it.deep = deep
+    it.stands = it.floor - deep
+    vesselKind.step(it, w, dt)
+    if (it.part < 1) stir(it, w, dt)
+    if (!it.sets) return
+    const full = it.deep === it.full && it.part === 1
+    if (full !== !!w.on(it.land, it.sets)) w.set(it.land, it.sets, full)
   },
 }
 
@@ -70,28 +49,27 @@ const basinKind = {
 function stir(it, w, dt) {
   it.heard -= dt
   if (it.heard > 0) return
-  const rising = it.pace > 0
+  const rising = it.goal < it.level
   it.heard = 0.7
-  w.noise(rising ? 'pour' : 'bubble', it.x, it.y - it.deep, { soft: true, range: 420 })
-  const count = Math.max(2, R(it.w / 90))
+  w.noise(rising ? 'pour' : 'bubble', it.x, it.level, { soft: true, range: 420 })
   const x = it.x + (speck(w.ticks, 3) - 0.5) * it.w * 0.8
-  if (it.deep < 6 || w.plane.filled(R(x), R(it.y - it.deep) - 2, R(it.y - it.deep))) return
+  if (w.reduced || !it.pools.length || w.plane.filled(R(x), R(it.level) - 5, R(it.level) - 3)) return
   w.puff({
     x,
-    y: it.y - it.deep + 3,
+    y: it.level,
     vy: rising ? -26 : -10,
     wide: 14,
     spread: 12,
-    count,
+    count: Math.max(2, R(it.w / 90)),
     gravity: 60,
     colors: drops,
   })
 }
 
 /**
- * Water that rises and falls with signals, and everything that floats with it. Its letter is
- * the middle square of its lowest row, or the one left of the middle; the squares it can fill
- * are open ones, not `~`. Marks on the wall show every height it knows.
+ * Water that rises and falls with signals, and everything that floats with it: a `vessel` of one room. Its
+ * letter is the middle square of its lowest row, or the one left of the middle; the squares it can fill are
+ * open ones, not `~`. Marks on the wall show every height it knows.
  *
  * - `w`, `h` its size in squares; it finds the rock inside that frame by itself
  * - `when` fills it to the top while it holds; it is `low` squares deep otherwise (0 is dry)
@@ -99,25 +77,24 @@ function stir(it, w, dt) {
  *   one that is on counts, `low` if none is
  * - `speed` pixels a second
  * - `sets` a signal that is on while it is as deep as it can be
- * - `style` the land's own water, or 'moss', 'rust' or 'moon'
+ * - `tone` and everything else a `vessel` takes: `wave`, `flow`, `ice` …
  *
  * @param {any} options
  */
-export function basin({ w, h, when, levels, low = 0, speed = 30, sets, style, ...more }) {
+export function basin({ w, h, when, levels, low = 0, speed = 30, sets, ...more }) {
+  renamed('basin', more, { style: 'tone' })
   const known = levels ? Object.values(levels) : [h]
   return {
+    ...water({ speed, ...more }),
     kind: basinKind,
     when,
     levels,
     low,
     full: Math.max(...known),
-    marks: [...new Set([low, ...known])].filter((one) => one > 0),
-    speed,
+    depths: [...new Set([low, ...known])].filter((one) => one > 0),
     sets,
-    style,
     h: h * size,
     free: true,
-    ...more,
     ...span(w, more),
   }
 }

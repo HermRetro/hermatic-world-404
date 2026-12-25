@@ -120,7 +120,7 @@ const kind = animal('goat', {
     const h = w.hero
     const left = Math.round(it.x) - 10
     const top = Math.round(it.y) - it.h + it.sunk
-    const inside = h.x + 9 > left && h.x - 9 < left + 20 && h.y > top + 1 && h.y - 34 < it.y
+    const inside = h && h.x + 9 > left && h.x - 9 < left + 20 && h.y > top + 1 && h.y - 34 < it.y
     if (!inside) it.solid = true
     return { left, right: left + 20, top, bottom: Math.round(it.y), ledge: !it.solid }
   },
@@ -287,7 +287,8 @@ const moods = {
       it.meal = null
       return mood(it, 'stand')
     }
-    if (Math.abs(meal.x - it.x) > 19 || Math.abs(meal.y - it.y) > 12) {
+    // On a bough that hangs steeply its meal lies as much lower as it lies farther out.
+    if (Math.abs(meal.x - it.x) > 19 || Math.abs(meal.y - it.y) > 20) {
       it.moodAt = it.clock
       if (go(it, w, meal.x, 70, dt, 16) && Math.abs(meal.x - it.x) > 22) {
         // Out of reach. It will not think of it again.

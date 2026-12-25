@@ -11,6 +11,8 @@ const S = Math.sin
  * thud.
  * `x` and `y` say where the square is cut from: choose a place where the layer has something in it. Only
  * works in a layer with art. `size` is its edge in pixels.
+ *
+ * @param {{ size?: number, after?: number, air?: any, [more: string]: any }} [options]
  */
 export function dropout({ size = 24, after = 9, air = airs.dusk.far, ...rest } = {}) {
   const loose = 1.6

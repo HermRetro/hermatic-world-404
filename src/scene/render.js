@@ -16,13 +16,23 @@ import { marker, trailDoors } from '../interiors/trail.js'
 import { $, motion } from '../page/elements.js'
 import { currentFrame, idleUpdate } from '../character/girl.js'
 import { sunset, shiftSky } from './sunset.js'
-import { floorAt, camps, sceneryLocations, coinX, coinY, spawnX, regionAt } from '../trails/atlas.js'
+import {
+  floorAt,
+  camps,
+  sceneryLocations,
+  coinX,
+  coinY,
+  spawnX,
+  regionAt,
+  span,
+} from '../trails/atlas.js'
 import { visibleCoin } from '../game/index.js'
 import { title as figures } from './title.js'
 import { layoutFor } from './layout.js'
 import { handOver, rejoin, takeApart } from './sheets.js'
 import { effects } from './effects.js'
 import { landscape } from '../trails/scenery/landscape.js'
+import { patience } from '../lands/kit/paint/patience.js'
 import { campfire } from '../trails/scenery/campfire.js'
 import { air, objects } from '../trails/scenery/objects.js'
 import { follow, followLand, ladderX, opening } from './camera.js'
@@ -49,7 +59,9 @@ let clearVeil = false,
 const optics = lighting(ctx, avatar, () => {
   if (activeGame && !scene.dataset?.stream) paint(activeGame, 0, null)
 })
+// Her own time, and that of everything around her, which may stand still.
 let time = 0,
+  outside = 0,
   still = 0
 export function resize(game, reset = false) {
   crossing.reset()
@@ -80,9 +92,11 @@ export function paint(game, dt, event) {
   const h = g.away?.hero ?? g.hero,
     reduced = motion.matches
   time += dt
-  const t = reduced ? 0 : time
+  const passed = game.wild?.stopped ? 0 : dt
+  outside += passed
+  const t = reduced ? 0 : outside
   const moving = Math.abs(h.vx) > 1 || !h.ground
-  still = moving ? 0 : still + dt
+  still = moving ? 0 : still + passed
   avatar.hidden = (!!g.room && g.room.scope !== null) || !!h.ride?.hidden
   if (g.away) {
     scene.classList.remove('at-bridge')
@@ -219,13 +233,19 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   // Where she was moved to a place that looks the same, the sky has not moved.
   const slid = g.wild?.shifted ?? 0
   const sky = skyFor(forecastAt(g.world, ox + W / 2), reduced && !layout.map)
-  shiftSky(0, t, ox - slid - opening(W), sky)
+  // Inside a land there may be nothing to see of the road, or not even of the sky.
+  if (g.wild) country ??= pack('lands').landView()
+  const seen = g.wild ? country.past(g, { ox, oy, W, H }) : { road: true, sky: true }
+  if (seen.sky) shiftSky(0, t, ox - slid - opening(W), sky)
   const offset = Math.round((opening(W) - view.x) * 1.55 + (spawnX - h.x) * 1.44)
-  const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W
+  // Far above the bridge it stays behind like everything else down there.
+  const drop = Math.max(0, -oy - 120)
+  const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W && drop < H
   scene.classList.toggle('at-bridge', atBridge && Math.abs(offset) < W * 0.52)
-  if (atBridge && title) ctx.drawImage(title, offset, 0)
+  if (atBridge && title) ctx.drawImage(title, offset, drop)
   handOver('title', ctx)
   $('#message').style.left = 50 + (offset * 100) / W + '%'
+  $('#message').style.translate = '0 ' + (drop * 100) / H + 'cqh'
   // The lake stays under the bridge as the camera descends below the horizon.
   if ((oy > 0 || layout.map) && oy < 304 && ox < 345 && ox + W > 157) {
     ctx.save()
@@ -238,16 +258,22 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     } else ctx.drawImage($('#F canvas'), 0, -oy)
     ctx.restore()
   }
-  background(ctx, g, t, ox, oy, W, H)
-  lakeDepths(ctx, g, t, ox, oy, W, H)
-  handOver('ground', ctx)
-  decorations(ctx, ox, oy, W, H, t)
-  trailDoors(ctx, g, t, ox, oy, W)
-  landing(ctx, ox, oy, floorAt, t)
-  if (g.wild) {
-    country ??= pack('lands').landView()
-    country.paint(ctx, g, { ox, oy, W, H }, t)
+  // Its country is painted before she comes where it is to be seen. A picture that stays has to have all of it.
+  const near = { ox: ox - span, oy, W: W + 2 * span, H }
+  const stays = !visible || !g.started
+  const time = stays ? Infinity : seen.road ? patience.sight : patience.ahead
+  if (seen.road || country.past(g, near).road) background.soon(ox, W, time)
+  if (seen.road) {
+    background.paint(ctx, g, t, ox, oy, W, H)
+    lakeDepths(ctx, g, t, ox, oy, W, H)
   }
+  handOver('ground', ctx)
+  if (seen.road) {
+    decorations(ctx, ox, oy, W, H, t)
+    trailDoors(ctx, g, t, ox, oy, W)
+    landing(ctx, ox, oy, floorAt, t)
+  }
+  if (g.wild) country.paint(ctx, g, { ox, oy, W, H }, t)
   const platforms = []
   for (const s of sceneryLocations(ox - 188, ox + W + 188)) {
     if (visibleCoin(g, s)) {

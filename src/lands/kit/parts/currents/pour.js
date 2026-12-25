@@ -81,7 +81,8 @@ const pourKind = {
     it.heard -= dt
     if (it.heard <= 0) {
       it.heard = 0.9
-      w.noise('pour', it.x, it.end, { soft: true, range: 300 })
+      const dry = it.end === w.hero.y - canopy && shielded(it, w, w.hero)
+      w.noise(dry ? 'canopy' : 'pour', it.x, it.end, { soft: true, range: 300 })
     }
     if (w.ticks % 14 === 0)
       w.puff({
