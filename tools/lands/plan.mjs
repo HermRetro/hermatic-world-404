@@ -40,6 +40,8 @@ const mint = '#86ffdc'
 const red = '#ff6b6b'
 const gold = '#ffd36b'
 const ground = ['#454a68', '#454a68', '#7a4a52', '#8a5a4a', '#3f6660', '#5d4a78', '#6b6f86']
+// Rock that another land answers for.
+ground[nothing] = '#20263f'
 const empty = '#2a3158'
 
 /**
