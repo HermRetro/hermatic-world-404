@@ -329,3 +329,111 @@ test('A loaf goes in and toast comes out', () => {
   game.run('', 600)
   assert.ok(!one.gone && one.what === 'toast' && near(one, 142, 15), col(one) + ',' + row(one))
 })
+
+test('Anything is odd enough: the bar goes up for a lump of earth, and she may have it back', () => {
+  const game = at(39.5, 44)
+  const bar = () => game.w.on(game.land, 'bar')
+  // With empty hands she gets nowhere.
+  game.run('left', 200)
+  assert.ok(col(game.h) > 35.5 && !bar(), 'before the bar: ' + col(game.h))
+  game.run('right', 60, () => col(game.h) > 38.8)
+  game.run('use', 2)
+  game.run('', 20)
+  const one = game.w.carried
+  assert.ok(one?.what === 'clod', 'lifted')
+  game.run('left', 60, () => col(game.h) < 37.6)
+  game.run('use', 2)
+  assert.ok(bar() && !game.w.carried)
+  game.run('', 300)
+  const loan = game.thing('loan')
+  assert.ok(loan.has === one)
+  // In, down to the first floor, and there it stands under glass.
+  game.run('left', 500, () => col(game.h) < 31.4)
+  game.run('left+jump', 40, () => col(game.h) < 28.8)
+  game.run('', 60)
+  assert.ok(row(game.h) < 48.1, col(game.h) + ',' + row(game.h))
+  game.run('use', 2)
+  game.run('', 30)
+  assert.ok(game.w.carried === one && !loan.has && bar())
+  again(game)
+  assert.ok(bar())
+})
+
+test('Whatever is only set down before the booth will do as well', () => {
+  for (const spec of [stone(), seed({ sort: 'cap' }), crate(), loaf()]) {
+    const game = at(39.5, 44)
+    put(game, spec, 36.6, 44)
+    assert.ok(
+      game.run('', 200, () => game.w.on(game.land, 'bar')),
+      spec.what,
+    )
+    game.run('', 300)
+    assert.ok(game.thing('loan').has?.what === spec.what)
+  }
+})
+
+test('She takes the handheld, is taken for a piece of the museum, and walks out through a wall', () => {
+  const game = at(12, 54)
+  const bell = game.thing('bell')
+  game.run('', 30)
+  // Under the boards and up one square.
+  game.run('left', 60, () => col(game.h) < 10.6)
+  game.run('left+jump', 60, () => col(game.h) < 9.4)
+  game.run('', 60)
+  assert.ok(row(game.h) < 53.1, 'on the dais ' + row(game.h))
+  game.run(col(game.h) > 8.5 ? 'left' : 'right', 60, () => Math.abs(col(game.h) - 8.5) < 0.5)
+  game.run('', 10)
+  game.run('use', 2)
+  assert.ok(game.w.gear.has('handheld'))
+  assert.ok(
+    game.run('', 600, () => bell.phase),
+    'the glass comes down',
+  )
+  assert.ok(
+    game.run('', 9000, () => !game.h.ride),
+    'and up again, phase ' + bell.phase,
+  )
+  assert.ok(game.run('', 900, () => !bell.phase))
+  game.run('', 60)
+  assert.ok(near(game.h, 6, 66, 1), col(game.h) + ',' + row(game.h))
+  assert.ok(!game.h.ride && game.w.on(game.land, 'caught'))
+  // No way out that one could see today.
+  game.run('right', 400)
+  assert.ok(col(game.h) < 15.2, 'shut in: ' + col(game.h))
+  game.run('', 20)
+  game.run('use', 40)
+  assert.ok(game.h.old, 'the old stair')
+  game.run('use+right', 2400, () => col(game.h) > 27)
+  game.run('', 60)
+  assert.ok(col(game.h) > 26 && row(game.h) > 73 && !game.h.old, col(game.h) + ',' + row(game.h))
+})
+
+test('With something in its place the glass stays up', () => {
+  const game = at(12, 54)
+  const bell = game.thing('bell')
+  const one = give(game, loaf())
+  game.run('left', 60, () => col(game.h) < 10.6)
+  game.run('left+jump', 60, () => col(game.h) < 9.4)
+  game.run('', 60)
+  game.run('use', 2)
+  assert.ok(game.w.gear.has('handheld') && bell.bed.has === one, 'changed')
+  game.run('', 900)
+  assert.ok(!bell.phase && !game.h.ride && !game.w.on(game.land, 'caught'))
+  game.run('right', 200)
+  assert.ok(col(game.h) > 12, 'free to go')
+  again(game)
+  assert.ok(game.land.kept.swap === 'loaf' && !bell.phase)
+})
+
+test('Left in the middle of it, she has the handheld and stands where she was saved', () => {
+  const game = at(9, 53)
+  const bell = game.thing('bell')
+  game.run('use', 2)
+  assert.ok(game.run('', 1000, () => bell.phase === 'come'))
+  again(game)
+  game.h.ride = null
+  game.run('', 200)
+  assert.ok(!bell.phase && game.w.gear.has('handheld') && !game.h.ride)
+  game.run('right', 120)
+  assert.ok(col(game.h) > 11)
+})

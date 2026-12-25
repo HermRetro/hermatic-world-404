@@ -90,6 +90,8 @@ export default [
     at: [0, 0],
     name: "Hare's Door",
     back: 'hare',
+    // The stout rabbit and what holds him.
+    fine: ['crowd 38,14'],
     map: `
 ###############:::######################
 ##############::::######################

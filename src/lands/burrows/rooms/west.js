@@ -5,6 +5,8 @@ export default [
     at: [0, 1],
     name: 'The Seed Store',
     back: 'store',
+    // The boot hangs on its peg.
+    fine: ['crowd 22,9'],
     map: `
 ##############################..########
 ##############################..########
@@ -34,7 +36,7 @@ export default [
     name: 'The Museum',
     back: 'museum',
     // Two columns stand under the balcony. The door is as high as the hall's.
-    fine: ['boards', 'edge'],
+    fine: ['boards', 'edge', 'crowd 8,12'],
     map: `
 =====================================...
 ==================......===.....==......
