@@ -32,7 +32,7 @@ export const mug = (more = {}) => ({
       if (w.on(it.land, 'mug')) it.gone = true
     },
     use(it, w) {
-      if (!w.carried && w.levelAt(it.x, it.y - 4) !== null) w.turn(it, w.hero.turned)
+      if (!w.carried && w.levelAt(it.x, it.y - 4) !== null) w.turn(it, !!w.hero.turned)
       return cup.kind.use(it, w)
     },
   },

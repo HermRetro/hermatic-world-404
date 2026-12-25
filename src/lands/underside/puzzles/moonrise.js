@@ -17,7 +17,7 @@ function sunken(one) {
     // One of them lies right under the hatch. Whoever comes down there is not held up by it.
     box: (it, w) => (wet(it, w) ? null : box(it, w)),
     use(it, w) {
-      if (!w.carried && wet(it, w)) w.turn(it, w.hero.turned)
+      if (!w.carried && wet(it, w)) w.turn(it, !!w.hero.turned)
       return use(it, w)
     },
   }

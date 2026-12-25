@@ -322,6 +322,18 @@ test('A stone from the lake, a splash and herself bring up the moon, for good', 
   )
 })
 
+test('Whoever has never been turned over takes a stone of her own side out of the lake', () => {
+  const { h, w, run, thing } = at(115, 24)
+  run('left', 400, () => col(h) < 110.9)
+  run('', 90)
+  run('down', 60)
+  run('use', 2)
+  const stone = thing('stone-2')
+  assert.ok(w.carried === stone && !stone.turned, 'it does not pull her up')
+  run('', 120)
+  assert.ok(!h.turned && Math.abs(row(h) - 28) < 0.1, 'she stands on the middle line: ' + where(h))
+})
+
 const basketWith = (stones, more = {}) => at(85, 15, { kept: { stones }, ...more })
 
 test('Sitting down beside the stone under the bucket she falls into the basket with it, and off they go', () => {
