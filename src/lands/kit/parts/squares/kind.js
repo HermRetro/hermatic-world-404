@@ -1,3 +1,4 @@
+import { speck } from '../../paint/raster.js'
 import { rehome } from '../loads/holders.js'
 import { lent } from '../loads/lent.js'
 import { tumble } from '../loads/tumble.js'
@@ -11,16 +12,15 @@ import { moods, startle } from './moods.js'
 import { rest } from './rest.js'
 import { complete, listed } from './listed.js'
 import { show } from './show.js'
-import { speck } from '../../paint/raster.js'
 
 const R = Math.round
+const side = 16
 
 // Whoever lives in the plain window does not live in every pane that shines.
 function know(it, w) {
   const { from, picture, work = from === 'window' ? null : from } = listed(w, 'loose', it.art)
   complete(it, { from, work, picture, what: 'square:' + from })
 }
-const side = 16
 
 const loud = new Set(['thud', 'crack', 'roar', 'bell', 'knock', 'splash', 'pop', 'whistle'])
 // Neither here nor to be spoken to: at home, on the way there, or with a stand-in in its place.
