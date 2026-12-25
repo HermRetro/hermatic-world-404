@@ -8,7 +8,7 @@ import { x, y, at, col, row, walk, hop, reload, go } from '../helpers/burrows.mj
 test('8: she lights the way for the moths, they cover the lamp, and up the caps she comes to the flap', () => {
   const game = at(133, 55)
   const { h, w, land, run, thing } = game
-  const caps = land.things.filter((it) => it.shy)
+  const caps = land.things.filter((it) => it.shy && it.open !== undefined)
   run('', 60)
   assert.ok(caps.every((one) => one.open < 0.75))
   walk(game, 131)
@@ -65,7 +65,10 @@ test('8: she lights the way for the moths, they cover the lamp, and up the caps 
   }
   reload(game, 146, 56)
   run('', 200)
-  assert.ok(w.on(land, 'moths') && land.things.filter((it) => it.shy).every((one) => one.open === 1))
+  assert.ok(
+    w.on(land, 'moths') &&
+      land.things.filter((it) => it.shy && it.open !== undefined).every((one) => one.open === 1),
+  )
 })
 
 const lift = ({ run, w }, what) => {
@@ -113,12 +116,12 @@ test('9: pots in the wrong order make some tune, five in the right one undo the 
   // One she takes away for good comes home, and nothing is shut again.
   walk(game, 49)
   lift(game, 'pot')
-  Object.assign(h, { x: x(20), y: y(76) - 2 })
+  Object.assign(h, { x: x(22), y: y(76) - 2 })
   run('', 60)
   put(game)
   Object.assign(h, { x: x(140), y: y(15) - 2 })
   run('', 1600)
-  Object.assign(h, { x: x(20), y: y(76) - 2 })
+  Object.assign(h, { x: x(22), y: y(76) - 2 })
   run('', 30)
   Object.assign(h, { x: x(47), y: y(74) - 2 })
   run('', 60)
@@ -146,7 +149,7 @@ test('10: a feather out of the free bed goes up the grey root, he sneezes, the c
   go(game, 107, 72)
   run('', 240)
   put(game)
-  go(game, 20, 76)
+  go(game, 22, 76)
   run('', 400)
   go(game, 102, 72)
   walk(game, 98.5)

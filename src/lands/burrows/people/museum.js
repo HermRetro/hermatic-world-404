@@ -48,12 +48,13 @@ const cases = [25, 23, 21, 19, 17, 15, 13, 11].map((col, n) => ({
   when: 'bar',
   by: n ? undefined : over,
 }))
+const booth = { at: 0, to: [0, 0], act: 'work', job: 'waters', face: 1, name: 'booth' }
 const round = {
   clock: (w) => w.time,
   second: 1,
   every: 190,
   pace: 30,
-  stops: [{ at: 0, to: [0, 0], act: 'work', job: 'waters', face: 1, name: 'booth', by: back }, ...cases],
+  stops: [{ ...booth, when: '!bar' }, { ...booth, when: 'bar', by: back }, ...cases],
 }
 
 export const museumPeople = [
