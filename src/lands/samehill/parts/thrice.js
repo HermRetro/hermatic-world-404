@@ -19,6 +19,8 @@ const seen = (col) => col >= west - 20 && col < east + 20
 export function thrice(name, col, row, spec) {
   const kind = {
     ...spec.kind,
+    // One that comes near by a fold is wanted in the same picture.
+    always: true,
     start(it, w) {
       show(it, due(it.land, it))
       spec.kind.start?.(it, w)
@@ -27,7 +29,7 @@ export function thrice(name, col, row, spec) {
   return stretches.map((stretch) => {
     const cols = [col, 280 - col].map((one) => one + stretch * period)
     const id = name + ['-west', '', '-east'][stretch + 1]
-    return at(cols.find(seen), row, { ...spec, kind, id, of: name, place: col, stretch, always: true })
+    return at(cols.find(seen), row, { ...spec, kind, id, of: name, place: col, stretch })
   })
 }
 

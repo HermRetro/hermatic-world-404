@@ -13,6 +13,8 @@ const hills = [
   [1130, 2.6],
 ]
 const tones = { hill: '#4b5d86', rim: '#7186aa', tree: '#435580' }
+/** Seconds in which a light out there goes out, and in which a tree becomes another. */
+const [dims, turns] = [1.6, 2.5]
 const lamps = ['#6d7596', '#8d8093', '#b98f83', '#ffcc87']
 
 /** Height of the hill over its dips, in squares, so many squares from its middle. */
@@ -25,6 +27,24 @@ const steps = [
   [25.5, 1],
 ]
 const heightAt = (cols) => steps.find(([to]) => Math.abs(cols) <= to)?.[1] ?? 0
+
+const nearer = (a, b, by) => a + Math.max(-by, Math.min(by, b - a))
+
+/**
+ * What is guessed at out there never changes at once, not even when she crosses a foldline: `land.state.again`
+ * is how bright its lamps are, which tree it has and had, and how far the one has become the other. Once a step.
+ */
+export function drift(land, w, dt) {
+  const { tree } = land.state
+  const lit = lampLit(w) ? 1 : 0
+  const { kept } = land
+  const fire = kept.hill === 2 && !kept.answered ? 1 : 0
+  const it = (land.state.again ??= { lit, fire, tree, was: tree, u: 1 })
+  it.lit = nearer(it.lit, lit, dt / dims)
+  it.fire = nearer(it.fire, fire, dt / turns)
+  it.u = Math.min(1, it.u + dt / turns)
+  if (it.tree !== tree) Object.assign(it, { was: it.tree, tree, u: 0 })
+}
 
 /** The hills themselves. Their trees and lamps change, so they are drawn anew every time. */
 export function again() {
@@ -60,19 +80,37 @@ export function again() {
     },
     live(b, s) {
       const land = s.w.lands.get('samehill')
-      const { tree } = land.state
-      const lit = lampLit(s.w)
-      const side = tree === 'turned' ? -1 : 1
+      const { lit = 1, tree, was, u = 1 } = land.state.again ?? {}
+      const trees = [
+        [was, 1 - u],
+        [tree, u],
+      ]
+      // A lamp that stays on its side of the hill stays altogether.
+      const lights = wayOf(was) === wayOf(tree) ? [[tree, 1]] : trees
       for (let from = Math.floor(s.left / period) * period; from < s.right; from += period)
         for (const [middle, square] of hills) {
           const x = from + middle
           if (x + 14 * square < s.left || x - 14 * square > s.right) continue
           const y = s.foot + R(line(middle) - 8 * square)
-          grown(b, x - side * 6 * square, y, square, tree === 'now' ? 3.4 : 16)
-          post(b, x + side * 6 * square, y, square, lit)
+          for (const [name, there] of trees)
+            fade(b, there, () =>
+              grown(b, x - wayOf(name) * 6 * square, y, square, name === 'now' ? 3.4 : 16),
+            )
+          for (const [name, there] of lights)
+            fade(b, there, () => post(b, x + wayOf(name) * 6 * square, y, square, lit))
         }
     },
   }
+}
+
+const wayOf = (tree) => (tree === 'turned' ? -1 : 1)
+
+function fade({ ctx }, much, draw) {
+  if (!much) return
+  const before = ctx.globalAlpha
+  ctx.globalAlpha = before * much
+  draw()
+  ctx.globalAlpha = before
 }
 
 function grown(b, x, y, square, tall) {
@@ -92,13 +130,11 @@ function grown(b, x, y, square, tall) {
 function post(b, x, y, square, lit) {
   b.d(tones.tree, x, y - 4 * square, Math.max(1, R(square * 0.25)), 4 * square + 2)
   const v = y - 4.4 * square
-  if (lit)
+  const pane = [x - square * 0.3, v - square * 0.4, square * 0.7 + 1, square * 0.9 + 1]
+  b.d(tones.tree, ...pane)
+  if (!lit) return
+  fade(b, lit, () => {
     for (const [n, r] of [3.2, 2.1, 1.2].entries()) b.disk(lamps[n], x, v, Math.max(1, r * square))
-  b.d(
-    lit ? lamps[3] : tones.tree,
-    x - square * 0.3,
-    v - square * 0.4,
-    square * 0.7 + 1,
-    square * 0.9 + 1,
-  )
+    b.d(lamps[3], ...pane)
+  })
 }

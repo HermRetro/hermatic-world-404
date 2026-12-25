@@ -14,14 +14,23 @@ const [high, bend, hem] = [140, 46, 40]
 
 function live(b, s) {
   const { w } = s
-  const { tide = 0 } = w.lands.get('samehill').state
+  const land = w.lands.get('samehill')
+  const { tide = 0 } = land.state
   if (tide <= 0.01) return
+  // It goes no farther than the fog it is seen through.
+  const thin = (x) => {
+    const col = (x + s.dx - land.left) / 16
+    return Math.max(0, Math.min(1, (col - 77) / 6, (203 - col) / 6))
+  }
+  const { ctx } = b
+  const before = ctx.globalAlpha
   const mid = (s.left + s.right) / 2
   const half = (s.right - s.left) / 2
   // Its foot is where the crest is, wherever she stands.
   const foot = s.foot
   const part = w.reduced ? Math.ceil(tide * 3) / 3 : tide
   for (let x = R(s.left); x < s.right; x += 4) {
+    ctx.globalAlpha = before * thin(x)
     const u = (x + 2 - mid) / half
     const up = R((bend * u * u) / 2) * 2
     const top = foot - R(high * part) - up
@@ -32,6 +41,7 @@ function live(b, s) {
     b.d(tones.dark, x, top + hem + 21, 4, 3)
     b.d(tones.stripe, x, top + hem + 30, 4, 4)
   }
+  ctx.globalAlpha = before
   // The light of a very large window, bent by the glaze.
   for (let n = 0; n < 9; n++) {
     const x = R(mid - half * 0.62 + n * 3)

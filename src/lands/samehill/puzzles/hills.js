@@ -9,6 +9,7 @@ import { pointsTo, signpost } from '../parts/signpost.js'
 import * as snow from '../parts/snow.js'
 import { teaSea, tideOf } from '../parts/tea-sea.js'
 import { standing } from '../parts/thrice.js'
+import { drift } from '../look/again.js'
 import { indoors } from '../fog.js'
 import { lampLit } from '../fold.js'
 import { answered, sign } from './answer.js'
@@ -54,6 +55,7 @@ export function step(land, w, dt) {
   const h = w.hero
   standing(land, w)
   state.tide = tideOf(land, w, dt)
+  drift(land, w, dt)
   state.gate = isOpen((state.road ??= named(land, 'gate')))
   state.arrow = pointsTo((state.post ??= named(land, 'signpost')))
   // Going back was the answer to the fifth, and one hears it when one is there.

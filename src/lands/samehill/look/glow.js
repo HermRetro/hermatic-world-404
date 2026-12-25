@@ -28,12 +28,13 @@ export const middleOf = (s, land) => (s.left + s.dx + (s.right - s.left) / 2 - l
 function live(b, s) {
   const { w } = s
   const land = w.lands.get('samehill')
-  if (land.kept.hill !== 2 || land.kept.answered) return
+  const { fire: there = 0 } = land.state.again ?? {}
+  if (!there) return
   const col = middleOf(s, land)
   if (col < 80 || col > 206) return
   const from = col < 140 ? col + 80 : col
   const away = fire - from
-  const seen = Math.min(1, Math.max(0, (away - 13) / 8))
+  const seen = there * Math.min(1, Math.max(0, (away - 13) / 8))
   if (!seen) return
   const x = R((s.left + s.right) / 2 + away * rate * size)
   const y = R(land.top + 25 * size - s.dy)
