@@ -17,6 +17,13 @@ function sheet() {
     globalAlpha: 1,
     fillRect: (...box) => marks.push([ctx.fillStyle, ...box].join()),
     drawImage: (image, ...box) => marks.push(['image', ...box].join()),
+    // Tunnels on rides from neighbouring lands are painted one pixel at a time.
+    createImageData: (width, height) => ({
+      width,
+      height,
+      data: new Uint8ClampedArray(width * height * 4),
+    }),
+    putImageData: ({ width, height }, x, y) => marks.push(['pixels', x, y, width, height].join()),
     getTransform: () => ({ a: 1, d: 1, e: -ctx.left, f: -ctx.top }),
     left: 0,
     top: 0,
