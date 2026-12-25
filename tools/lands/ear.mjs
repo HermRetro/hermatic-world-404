@@ -1,6 +1,7 @@
 import { newGame, advance, step } from '../../src/game/index.js'
 import { lands, landPack } from '../../src/stream/rules.js'
 import { setTime } from '../../src/nature/simulation.js'
+import { master } from '../../src/frontier/audio/mix.js'
 import { soundtrack } from '../../src/frontier/audio.js'
 import { voiceOf, voices } from '../../src/lands/sound/voices.js'
 import { output } from '../../src/lands/sound/output.js'
@@ -25,16 +26,23 @@ async function render(seconds, frame) {
   const frames = Math.floor(seconds * 60)
   let spent = 0
   const at = (n) => (Math.round((n * rate) / 60 / block) * block) / rate
+  // A failed frame must reject the render instead of leaving it suspended.
+  let failed
+  const failure = new Promise((_, reject) => (failed = reject))
   const visit = async (n) => {
     const start = performance.now()
     frame(n, context)
     spent += performance.now() - start
-    if (n + 1 < frames) offline.suspend(at(n + 1)).then(() => visit(n + 1))
+    if (n + 1 < frames)
+      offline
+        .suspend(at(n + 1))
+        .then(() => visit(n + 1))
+        .catch(failed)
     if (n) offline.resume()
   }
   await visit(0)
   const start = performance.now()
-  const buffer = await offline.startRendering()
+  const buffer = await Promise.race([offline.startRendering(), failure])
   return { buffer, scripted: spent / seconds, whole: (performance.now() - start) / seconds }
 }
 
@@ -57,7 +65,7 @@ window.ear = {
     let out
     return pack(
       await render(names.length * gap, (n, context) => {
-        out ??= output(null, context)
+        out ??= output(null, master(context))
         out.levels({ effects: 0.416, ambience: 0.32, open: 1, size: 0.5 })
         if (n % (gap * 60)) return
         const name = names[n / (gap * 60)]
@@ -71,7 +79,7 @@ window.ear = {
     g.started = true
     setTime(g.world, { hour })
     const w = lands().wake(g, { found: [...found, ...foundOf(gear)], seen })
-    const def = bench?.id === land ? { ...bench } : land && { ...landPack(land).default }
+    const def = bench && bench.id === land ? { ...bench } : land && { ...landPack(land).default }
     if (like) def.sound = { like }
     if (def) w.raise(def)
     if (def && !trail) lands().visit(g, { land, x, y })

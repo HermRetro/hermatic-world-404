@@ -1,7 +1,9 @@
-import { fits, sense } from '../body.js'
-import { act, hands } from '../../stance.js'
+import { fits } from '../body.js'
+import { sense } from '../sense.js'
+import { act, hands } from '../stance.js'
 import { cartridges, callOf, colorOf, eighth, lengthOf } from '../tunes.js'
-import { oldPage, screen, casing, handset, button, ring, rising, label } from '../paint/oldpage.js'
+import { oldPage, screen } from '../paint/oldpage.js'
+import { casing, handset, button, ring, rising, label } from '../paint/handset.js'
 import { prompts } from '../../words.js'
 
 // A small grey games console. Held to her face it shows this place before the

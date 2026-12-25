@@ -1,5 +1,7 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
-import { sheet, shelf, toward } from '../machinery.js'
+import { wayOf } from '../../keys.js'
+import { sheet, shelf } from '../movers/machinery.js'
+import { toward } from '../../numbers.js'
 import { beam, turnBeam } from './beam.js'
 import { degreesOf } from './ray.js'
 import { follow, inHand, owns, takeOut } from './hand.js'
@@ -48,7 +50,7 @@ function turnTo(it, w, notch) {
 // Held, Up and Down turn it from one notch to the next. A short press goes on by one, round and round.
 function handle(it, w, h, input, dt) {
   const { hold } = h
-  const side = Number(!!input.right) - Number(!!input.left)
+  const side = wayOf(input)
   if (!side) hold.still = true
   hold.wait -= dt
   const way = Number(!!input.down) - Number(!!input.up)

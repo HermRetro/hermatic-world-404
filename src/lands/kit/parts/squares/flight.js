@@ -12,7 +12,7 @@ const amongRooms = 620
 const push = 2400
 const brake = 1300
 /** From here she sees the end of the way, and here it waits when the land below has not arrived. */
-export const lastBit = 600
+const lastBit = 600
 const patience = 12
 const turning = 0.7
 

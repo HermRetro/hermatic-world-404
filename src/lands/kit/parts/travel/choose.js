@@ -1,4 +1,5 @@
 import { ink, plum, violet, peach, cream } from '../../../../art/brush.js'
+import { wayOf } from '../../keys.js'
 import { still } from '../../paint/decor.js'
 import { plate, tail } from '../../text/speech.js'
 import { measure, write } from '../../text/write.js'
@@ -20,8 +21,6 @@ export function card(b, stop, x, y) {
   draw(b.ctx, x + wide / 2, y + tall)
 }
 
-const side = (input) => Number(!!input.right) - Number(!!input.left)
-
 /** The row as she finds it. `before` is where she came from last: most of the time she wants back. */
 export function offer(w, here, before) {
   const list = choices(w, here)
@@ -38,7 +37,7 @@ function tell({ list, n }, w) {
 
 /** Reads her keys: a stop once she has chosen, 'stay' when she gets out again, or null. */
 export function decide(row, w, input) {
-  const way = side(input)
+  const way = wayOf(input)
   // Keys still held from the walk here choose nothing.
   if (row.held === null) row.held = way
   if (way && way !== row.held && row.list.length > 1) {

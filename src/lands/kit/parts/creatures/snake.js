@@ -1,6 +1,7 @@
 import { mood, since, pleases, startling } from './being.js'
 import { animal, blinks } from './manners.js'
 import { ink, peach, cream } from '../../../../art/brush.js'
+import { size } from '../../tiles.js'
 import { drawSquare } from '../squares/faces.js'
 import { pictureOf } from '../squares/listed.js'
 import { loose } from './mouths.js'
@@ -9,7 +10,6 @@ import { renamed } from '../../renamed.js'
 // The oldest game on any telephone, still going. It never slides: a square is
 // taken from its tail and put down before its head, so whoever stands on it stands
 // on something that does not move, until it is the tail.
-const side = 16
 
 const kind = animal('snake', {
   layer: 1,
@@ -31,7 +31,7 @@ const kind = animal('snake', {
     const boxes = []
     for (let n = 0; n < it.long; n++) {
       const [x, y] = body(it, n)
-      boxes.push({ left: x - side / 2, right: x + side / 2, top: y - side, bottom: y })
+      boxes.push({ left: x - size / 2, right: x + size / 2, top: y - size, bottom: y })
     }
     return boxes
   },
@@ -47,11 +47,11 @@ const kind = animal('snake', {
       const [x, y] = body(it, n)
       // The next to go comes loose a moment before.
       const loosened = n === it.long - 1 && it.mood === 'crawl' && since(it) > it.period * 0.6
-      b.d(ink, x - 9, y - side - 1, 18, 18)
+      b.d(ink, x - 9, y - size - 1, 18, 18)
       const face = it.made[n % it.made.length]
-      const top = y - side + (loosened ? 1 : 0)
-      drawSquare(b.ctx, face, x - side / 2, top, pictureOf(w, face))
-      if (loosened) b.d(cream, x - 8, y - side - 1, 16, 1)
+      const top = y - size + (loosened ? 1 : 0)
+      drawSquare(b.ctx, face, x - size / 2, top, pictureOf(w, face))
+      if (loosened) b.d(cream, x - 8, y - size - 1, 16, 1)
     }
     face(it, b, w, t)
   },
@@ -64,7 +64,7 @@ function road({ path, homeX, homeY }) {
     while (c !== C || r !== R) {
       if (c !== C) c += Math.sign(C - c)
       else r += Math.sign(R - r)
-      cells.push([homeX + c * side, homeY + r * side])
+      cells.push([homeX + c * size, homeY + r * size])
     }
   return cells
 }
@@ -82,7 +82,7 @@ function advance(it, w) {
   const [x, y] = it.cells[around(it, next)]
   const h = w.hero
   const inHim = (left, right, top, bottom) =>
-    left < x + 8 && right > x - 8 && top < y && bottom > y - side
+    left < x + 8 && right > x - 8 && top < y && bottom > y - size
   if (inHim(h.x - 9, h.x + 9, h.y - (h.low ? 20 : 34), h.y)) {
     // After you. If nothing comes of it, it goes the other way.
     if (++it.balked > 3 && !it.loop) turn(it, w)
@@ -160,8 +160,8 @@ export const snake = ({
   renamed('snake', options, { pace: 'period' })
   return {
     kind,
-    w: side,
-    h: side,
+    w: size,
+    h: size,
     length: 5,
     period: 0.5,
     path: [[8, 0]],

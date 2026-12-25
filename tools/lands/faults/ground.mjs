@@ -1,20 +1,23 @@
 // The ground: whether it holds together, what boards hang from, and passages she does not fit through.
-import { climb, ledge, solid, thorn, veil, water } from '../../../src/lands/kit/tiles.js'
+import { climb, ledge, leftOf, solid, thorn, topOf, veil, water } from '../../../src/lands/kit/tiles.js'
 import { around, clumps, runs } from './site.mjs'
 import { count } from './text.mjs'
 
 /**
  * Ground has to be part of the world's ground. A rock between two tunnels is an island on paper only: it is
  * large, and other ground is close below it. What a rope, boards or a door hold is a matter of taste. The rocks
- * of a land in the sky go on below its lowest row, where clouds hide them: such a land says `sinks: true`.
+ * of a land in the sky go on below its lowest row, where clouds hide them: such a land says `sinks: true`. What the
+ * look of a land paints under ground to carry it stands in `look.stands`, by the squares it begins in or under.
  */
 export function islands(site, tell) {
   const { land, rows, inside, firm, is, at, fixed } = site
   const ground = (c, r) => firm(c, r) || is(c, r, veil)
   const holder = (c, r) => is(c, r, climb | ledge) || fixed(c, r)
+  const stands = new Set(land.def.look?.stands?.map(String))
   const rooted = (squares) =>
     squares.some(
       (spot) =>
+        [spot, ...around(...spot)].some((one) => stands.has(String(one))) ||
         (land.def.sinks && spot[1] === rows - 1) ||
         around(...spot).some((n) => !inside(...n) && firm(...n)),
     )
@@ -25,7 +28,18 @@ export function islands(site, tell) {
   )
   const kept = new Set(held.filter(rooted).flatMap((list) => list.map(String)))
   for (const own of clumps(site, ground)) {
-    if (rooted(own)) continue
+    if (rooted(own)) {
+      if (adrift(site, own))
+        tell.spot(
+          'island',
+          false,
+          ...own[0],
+          'ground hangs alone at the lower edge of the land, with nothing painted below it (' +
+            count(own.length, 'square') +
+            ')',
+        )
+      continue
+    }
     const part = new Set(own.map(String))
     const near = own.some(([c, r]) =>
       [2, 3, 4, 5].some((n) => !firm(c, r + 1) && firm(c, r + n) && !part.has(c + ',' + (r + n))),
@@ -42,6 +56,27 @@ export function islands(site, tell) {
         'only a rope, boards or a door hold this ground (' + long + ')',
       )
   }
+}
+
+// What is solid below the last row of a land is only never painted. A block that touches the world nowhere else and
+// has open squares on both sides there is seen hanging in the air.
+function adrift({ w, land, rows, inside, open, firm }, own) {
+  if (own.length >= 40 || land.def.sinks) return false
+  const touching = own.filter((spot) => around(...spot).some((n) => !inside(...n) && firm(...n)))
+  const part = new Set(own.map(String))
+  const beside = (c, way) => {
+    while (part.has(c + ',' + (rows - 1))) c += way
+    return inside(c, rows - 1) && open(c, rows - 1)
+  }
+  if (!touching.length) return false
+  return touching.every(
+    ([c, r]) =>
+      r === rows - 1 &&
+      [c - 1, c + 1].every((next) => inside(next, r)) &&
+      !w.plane.landAt(leftOf(land.col0 + c) + 8, topOf(land.row0 + rows) + 8) &&
+      beside(c, -1) &&
+      beside(c, 1),
+  )
 }
 
 /** Boards are drawn with a bracket, a rope or a post at each end, if there is anything to fix them to. */

@@ -1,5 +1,6 @@
 import { ink, red, peach, cream } from '../../../../art/brush.js'
-import { plate, mend, clamp, make } from './shared.js'
+import { plate, mend, make } from './shared.js'
+import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { prompts } from '../../../words.js'
 
 const R = Math.round

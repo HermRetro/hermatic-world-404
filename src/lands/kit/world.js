@@ -1,12 +1,13 @@
 import { plane } from './plane.js'
 import { colOf, rowOf, wide, tall } from './tiles.js'
-import { footingAt, sense } from './body.js'
+import { footingAt } from './body.js'
+import { sense } from './sense.js'
 import { standing } from './floors.js'
 import { walk } from './walk.js'
 import { rewind, remember } from './rewind.js'
 import { createGear } from './gear/index.js'
 import { bits } from './bits.js'
-import { gatherStrays } from './parts/loads/strays.js'
+import { gatherStrays } from './world/strays.js'
 import { bearing, weighted } from './world/bearing.js'
 import { changes } from './world/changes.js'
 import { kept } from './world/kept.js'
@@ -84,6 +85,7 @@ export function createWorld(outside) {
     shake: 0,
     event: undefined,
     reduced: false,
+    inHandheld: false,
   }
   w.plane = plane(w, outside)
   for (const part of parts) part(w)

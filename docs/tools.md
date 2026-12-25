@@ -13,6 +13,7 @@ The tools stand in `tools/lands`. All of them take the name of a land, or `--ben
 | to see and hear it                             | `shoot.mjs`, `album.mjs`, `listen.mjs` | yes             |
 | to play it like a stranger                     | `play/session.mjs`, `play/play.mjs`    | yes             |
 | to be sure that nothing flickers               | `flashes.mjs`                          | yes             |
+| to find floors on which nothing answers        | `barren.mjs`                           | no              |
 
 A browser is Chromium, or the one that `BROWSER` names: `BROWSER=firefox` or `BROWSER=webkit` in front of any of these tools and tests.
 
@@ -23,12 +24,12 @@ node tools/lands/check.mjs burrows
 node tools/lands/check.mjs burrows --quiet
 ```
 
-`check.mjs` takes about a second and finds what can be seen without playing. Every line ends with a word in brackets. If something is meant to be like that, write the word into the room, alone or with a place: `fine: ['pit 12,18', 'gap']`.
+`check.mjs` takes about a second and finds what can be seen without playing. Every line ends with a word in brackets. If something is meant to be like that, write the word into the room, alone or with a place: `fine: ['pit 12,18', 'gap']`. Ground that a painted stand carries needs no such word when the look names the stand, see `stands` in [the rules](lands.md#look).
 
 - the text: `size`, `sign`, `letter`, `overlap`, `grid`, `place`, `matter` (a sign or wall that `look` has no material for), `page` (a page that is drawn wrong, shown by nobody or asked for and never drawn), `text` (too long for its place, or asked of `texts.js` by a name it does not have)
-- the parts: `option` (no part and no thing knows it, or the world uses the name for something else, with the file and line and what was perhaps meant), `kind`, `id` (used twice, or missing where something is kept or can be read), `raise` and `broken` (it cannot be set down or drawn, for example with a `style` that does not exist), `signal` (waited for and never set, or the other way round), `sound` (a voice, a tune, an air or a sound that lasts which does not exist, with what was perhaps meant)
-- where they stand: `float` (no ground, wall or roof that holds it), `rock` (a letter in the rock), `crowd` (two in one place), `top` (a box that ends between two pixels, which carries nobody), `piece` (its window, its chains, its beginning), `water` (a vessel that ends in the open), `ride` (an end in rock or over nothing)
-- the ground: `edge` (rooms and lands that do not meet), `island`, `boards`, `low`, `gap`, `step` (natural ground one square above a built floor: it looks like a slope and is a wall), `thorns`, `shut`, `pocket`, `pit`, `empty`
+- the parts: `when` (it waits for something that is neither a signal, a list of them nor a function), `option` (no part and no thing knows it, or the world uses the name for something else, with the file and line and what was perhaps meant), `kind`, `id` (used twice, or missing where something is kept or can be read), `raise` and `broken` (it cannot be set down or drawn, for example with a `style` that does not exist), `signal` (waited for and never set, or the other way round), `sound` (a voice, a tune, an air or a sound that lasts which does not exist, with what was perhaps meant)
+- where they stand: `float` (no ground, wall or roof that holds it), `rock` (a letter in the rock), `crowd` (two in one place), `top` (a box that ends between two pixels, which carries nobody), `piece` (its window, its chains, its beginning), `under` (it hangs over a floor so low that she has to crawl under it or cannot pass), `today` (a door, a gate or a flap that is only there now, `era: 'now'`, while the old page is open in its place: whoever has the handheld walks through; draw its squares in `then`, or say that it is fine), `water` (a vessel that ends in the open), `ride` (an end in rock or over nothing)
+- the ground: `edge` (rooms and lands that do not meet), `island` (also a block alone at the lower edge, with nothing painted below it), `boards`, `low`, `gap`, `step` (natural ground one square above a built floor: it looks like a slope and is a wall), `thorns`, `shut`, `pocket`, `pit`, `empty`
 
 It looks at the land as it is in the beginning: a piece that runs into something on its way is for the next tools. An option that another part would know is found, a wrong value only if the part refuses it. Of a name that code puts together from pieces, like `'call-' + side`, it knows the beginning or the end, and takes every signal for meant that fits. Posts, strings and walls that are only painted hold nothing for it: that is what `fine` is for, with a note of what holds the place.
 
@@ -70,9 +71,20 @@ node tools/lands/roam.mjs burrows --gear all --seed 7
 node tools/lands/whole.mjs burrows
 ```
 
-`roam.mjs` plays with random keys, forty seconds in every room: she runs, leaps, taps Down to drop and holds it to sit or crawl, lifts, lays, throws, climbs her cable, opens the umbrella, turns the handheld. In the middle of each room the game is saved and loaded. It says what broke and with which keys, where she did not get away, where she was inside rock, on which page and in whose, which rooms are slow, and which things she never used: those nobody has tried. It sets her down in every room, also in those she cannot get to; `explore.mjs` knows which these are. The same `--seed` plays the same way again. It exits with 1 only for errors.
+`roam.mjs` plays with random keys, forty seconds in every room: she runs, leaps, taps Down to drop and holds it to sit or crawl, lifts, lays, throws, climbs her cable, opens the umbrella, turns the handheld. In the middle of each room the game is saved and loaded. It says what broke and with which keys, where she did not get away, where she was inside rock, on which page and in whose, which rooms are slow, and which things she never used: those nobody has tried. It sets her down in every room, also in those she cannot get to: where there is rock all around, it says that the room is closed, and `explore.mjs` knows the others. The same `--seed` plays the same way again. It exits with 1 only for errors.
 
 `whole.mjs` holds finished lands against what they promised each other: loose squares and their holes, leaves, tools, letters, fires, stops, signals and the openings between them, each in its place. The promises stand in `tools/lands/agreed.mjs` and in the lists of the game named there. A finished land is written down in `tests/lands/whole.test.mjs` and keeps its word from then on.
+
+## Is there always something
+
+```
+node tools/lands/barren.mjs burrows
+node tools/lands/barren.mjs burrows --rooms "2,1 3,1" --least 1.5
+```
+
+`barren.mjs` takes a few seconds and finds the floors on which nothing is within reach: no thing that answers E, no find, nobody, no mark and no mechanism. For every room it says how many seconds of floor there are and how many of them lie bare, then every stretch of two seconds or more (`--least`), and the longest one on the way from each entrance to each other one, the dozen worst (`--all`). What only moves or sounds counts half and is said apart. Last come the things that are drawn, at hand from the floor, and have no answer to E, or none now. Nobody has to give all of them one: look whether somebody would try.
+
+It knows things only. A drawing that belongs to `look`, or something happening behind the picture, is no company for it. How the land is when she comes is said as for `explore.mjs` (`--gear`, `--found`, `--on`, `--kept`, `--change`), and `--over` asks the roofs. The ways are reckoned by squares, so it does not know whether a leap is made or a ride comes, and where only a ride could lead on, a stretch ends.
 
 ## From one end to the other
 

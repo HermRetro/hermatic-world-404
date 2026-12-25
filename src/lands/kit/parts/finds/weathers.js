@@ -1,17 +1,16 @@
 import { ink, peach } from '../../../../art/brush.js'
+import { mod } from '../../numbers.js'
 import { speck } from '../../paint/raster.js'
 
 // Six weathers so small that each fits into a square. Doors blow them through a crack, she keeps a square
 // of each, and the house they belong to can show them on its wall.
 
 const R = Math.round
-const wrap = (a, n) => ((a % n) + n) % n
-
 // Something falling through a box, `n` of them: `put(u, v, i)` for each, inside the box.
 function falling(n, w, h, t, speed, slant, put) {
   for (let i = 0; i < n; i++) {
-    const v = wrap(speck(i, 1, 9) * h + t * speed * (0.8 + 0.4 * speck(i, 2, 9)), h)
-    const u = wrap(speck(i, 3, 9) * w - v * slant, w)
+    const v = mod(speck(i, 1, 9) * h + t * speed * (0.8 + 0.4 * speck(i, 2, 9)), h)
+    const u = mod(speck(i, 3, 9) * w - v * slant, w)
     put(Math.floor(u), Math.floor(v), i)
   }
 }
@@ -40,13 +39,13 @@ const kinds = {
         const long = 4 + (i % 3) * 3
         put(
           '#e6f4f0',
-          R(wrap(speck(i, 4) * 60 + t * (18 + 9 * (i % 3)), w + long)) - long,
+          R(mod(speck(i, 4) * 60 + t * (18 + 9 * (i % 3)), w + long)) - long,
           1 + i * 3,
           long,
           1,
         )
       }
-      const u = R(wrap(t * 14, w + 6)) - 3
+      const u = R(mod(t * 14, w + 6)) - 3
       put('#c4545c', u, R(h * 0.55 + 2 * Math.sin(u * 0.7)), 2, 2)
     },
   },
@@ -55,7 +54,7 @@ const kinds = {
     paint(put, w, h, t) {
       for (let v = 1; v < h; v += 3) {
         const long = R(w * (0.45 + 0.4 * speck(v, 6)))
-        const from = R(wrap(speck(v, 5) * w + t * (v % 2 ? 2.5 : -2), w + long)) - long
+        const from = R(mod(speck(v, 5) * w + t * (v % 2 ? 2.5 : -2), w + long)) - long
         put(v % 2 ? '#e6e8e6' : '#c8cfd2', from, v, long, 2)
       }
     },
@@ -65,7 +64,7 @@ const kinds = {
     paint(put, w, h, t) {
       falling(R((w * h) / 22), w, h, t, 60, 0.7, (u, v) => put('#7e8bb3', u, v, 1, 2))
       // One stroke in eight seconds. It always hangs there a little, so it is no flash.
-      const lit = wrap(t, 8) < 0.5 ? '#fff3bb' : '#6a72a8'
+      const lit = mod(t, 8) < 0.5 ? '#fff3bb' : '#6a72a8'
       const x = R(w * 0.45)
       const leg = Math.ceil(h / 3)
       put(lit, x + 1, 1, 2, leg)
@@ -79,7 +78,7 @@ const kinds = {
     paint(put, w, h, t) {
       for (let i = 0; i < (w * h) / 22; i++)
         put(i % 3 ? '#a4aee0' : '#fff3bb', R(speck(i, 7) * (w - 1)), R(speck(i, 8) * (h - 1)), 1, 1)
-      const u = wrap(t, 3.4) * 1.7
+      const u = mod(t, 3.4) * 1.7
       if (u > 1.2) return
       for (let i = 0; i < 5; i++)
         put(i ? '#ffcc87' : '#fff3bb', R(w - u * w + i), R(u * h * 0.8 - i * 0.7), 1, 1)
