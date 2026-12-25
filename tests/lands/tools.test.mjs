@@ -13,6 +13,7 @@ import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
 import { air, sheetOf, turned } from '../../src/lands/kit/tiles.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
+import { listener } from '../../src/lands/kit/parts/tapes/listener.js'
 import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
 import { plate } from '../../src/lands/kit/parts/switches/plate.js'
@@ -627,6 +628,14 @@ test('She carries what a plate waits for, and says what is only open while she s
   assert.match(tell(light), /plate at .*none of the loads/)
   const alone = explore(one(room('p'), things(1)))
   assert.deepEqual([...alone.held.keys()], ['way'])
+})
+
+test('A listener has a word beside E and no list of things to say, and hears the console', () => {
+  const ear = listener({ id: 'ear', tune: 'ember', form: 'horn', sets: 'way' })
+  const things = { g: gate({ id: 'gate', when: 'way', tall: 3 }), e: ear }
+  const room = one(halves([24, 15, '..'], [24, 16, '..'], [24, 17, 'g.'], [6, 17, 'e']), things)
+  assert.ok(across(explore(room, { gear: ['handheld'] })))
+  assert.ok(!across(explore(room)))
 })
 
 test('She climbs what hangs from a thing and walks on floors that bend', () => {
