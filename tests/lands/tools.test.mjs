@@ -344,6 +344,19 @@ test('The umbrella and the cable carry her over the gap, the handheld opens the 
   assert.deepEqual(names(explore(bench, { gear: ['handheld'] })), ['far'])
 })
 
+test('A wall far along a level floor stops her too', () => {
+  const wall = {
+    always: true,
+    paint() {},
+    box: (it) => ({ left: it.x - 90, right: it.x + 90, top: it.y - it.h, bottom: it.y }),
+  }
+  const rooms = [0, 1].map((n) => ({ at: [n, 0], map: map() }))
+  const def = land(rooms, { things: [at(43, 17, { kind: wall, w: 180, h: 288 })] })
+  const from = [def.at[0] + 24, def.at[1] + 16 * 18 - 2]
+  const { nodes } = explore(def, { from })
+  assert.ok(Math.max(...nodes.map((node) => node.x)) < def.at[0] + 43 * 16 + 8 - 90)
+})
+
 test('A stop of the moles is no hindrance to finding out where she can get', () => {
   const halt = land([{ at: [0, 0], map: map() }], {
     look,

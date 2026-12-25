@@ -67,6 +67,9 @@ export function counted(land, filled) {
 
 const copy = (h) => ({ ...h, hold: h.hold && { ...h.hold } })
 const none = {}
+// Only the solid things near a place are known when she sets out from it. Farther than this she does not walk
+// in one go: she goes on from where she has come to, and meets there what stands in her way.
+const stretch = 320
 const side = (d, more) => (d ? { left: d < 0, right: d > 0, ...more } : { ...more })
 
 /**
@@ -195,6 +198,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
     let best = null
     let aloft = !h.ground
     let still = 0
+    const start = h.x
     const settle = () => {
       const known = best && meet(stand, best)
       best = null
@@ -236,7 +240,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
         return
       }
       still = Math.abs(h.x - from) < 0.05 ? still + 1 : 0
-      if (still > 12) break
+      if (still > 12 || Math.abs(h.x - start) > stretch) break
     }
     settle()
   }
