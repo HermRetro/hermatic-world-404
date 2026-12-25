@@ -116,7 +116,8 @@ function* inSound({ like, air, steps = {} } = {}) {
   if (like !== undefined && !has(places, like))
     yield 'no place sounds like ' + like + meant(like, Object.keys(places))
   yield* inAir(air)
-  for (const under of Object.values(steps))
+  const { pages = {}, ...everywhere } = steps
+  for (const under of [everywhere, ...Object.values(pages)].flatMap((one) => Object.values(one)))
     if (!has(voices, 'step ' + under)) yield 'nobody hears steps on ' + under
 }
 

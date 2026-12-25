@@ -448,6 +448,12 @@ test('Sounds nobody can make are found, in the code and in what a land says abou
     ],
   )
   assert.deepEqual(sounds(land([{ at: [0, 0], map: map(), air: 'den' }], { sound: { air: 'fog' } })), [])
+  // Steps may sound different on another page.
+  const pages = { night: { 1: 'ice' }, day: { 1: 'dirtt' } }
+  assert.deepEqual(
+    sounds(land([{ at: [0, 0], map: map() }], { sound: { steps: { 1: 'grass', pages } } })),
+    ['nobody hears steps on dirtt'],
+  )
   assert.deepEqual(
     sounds(
       land([{ at: [0, 0], map: map(), air: 'dne', music: { room: 'walls' } }], {
