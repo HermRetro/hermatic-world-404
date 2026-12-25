@@ -34,8 +34,9 @@ const away = 216
 const toward = (from, to, step) => from + Math.max(-step, Math.min(step, to - from))
 const squares = (land, x) => (x - land.left) / 16
 
-/** What stands in the way of it for good: the rock and the great dead tree. */
+/** What stands in the way of it for good: the hill, the rock and the great dead tree. */
 const blocked = [
+  [-99, 18],
   [172, 183],
   [219, 228],
 ]
@@ -112,7 +113,7 @@ function paint({ land }, b, w, t) {
 // It has to be a thing: only of things the water knows that it must not show them.
 export const farHouse = {
   id: 'far-house',
-  kind: { always: true, layer: 0, step, paint },
+  kind: { always: true, layer: -7, step, paint },
   free: true,
   x: 0,
   y: 0,
