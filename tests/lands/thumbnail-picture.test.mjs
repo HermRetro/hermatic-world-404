@@ -50,14 +50,24 @@ test('Taken down from the wall, both ends of the map fit on even the narrowest p
   run('', 40)
   run('use')
   const strip = thing('world-strip')
-  for (const width of [142, 185, 320, 640]) {
+  for (const [width, height] of [
+    [142, 370],
+    [185, 370],
+    [320, 320],
+    [640, 320],
+  ]) {
     const left = h.x - Math.floor(width / 2) + 16
-    const ctx = { canvas: { width, height: 320 }, getTransform: () => ({ e: -left, f: 200 - h.y }) }
+    const top = h.y - Math.round(height * 0.64)
+    const ctx = { canvas: { width, height }, getTransform: () => ({ e: -left, f: -top }) }
     const edges = []
-    const d = (_, x, y, wide = 1) => edges.push(x - left, x - left + wide)
+    const d = (_, x, y, wide = 1, tall = 1) => {
+      edges.push(x - left, x - left + wide)
+      assert.ok(y - top > height * 0.2, 'below the place name')
+      assert.ok(y + tall < h.y - 61, 'above the key')
+    }
     strip.kind.near(strip, { ctx, d }, w)
     assert.ok(Math.min(...edges) > 0 && Math.max(...edges) < width)
-    assert.ok(Math.max(...edges) - Math.min(...edges) > Math.min(width - 20, 300))
+    assert.ok(Math.max(...edges) - Math.min(...edges) > Math.min(width - 20, strip.w * 1.35))
   }
 })
 
