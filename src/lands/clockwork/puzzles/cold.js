@@ -60,7 +60,7 @@ export const letTheColdIn = [
   at(38, 65, curtain({ id: 'icicles', wide: 3, long: 7 })),
 
   // Another way to wake it: it likes one tune.
-  at(4, 73, listener({ id: 'horn', tune: 'ember', form: 'horn', sets: 'heat' })),
+  at(4, 73, listener({ id: 'horn', tune: 'ember', look: 'horn', sets: 'heat' })),
 
   // Warm as far as the pipes go: down in the Case as well.
   at(86, 51, blowoff({ nth: 0 })),

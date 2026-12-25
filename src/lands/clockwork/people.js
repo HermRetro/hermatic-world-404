@@ -106,7 +106,7 @@ export const mottAndMin = [
   at(42, 71, note({ id: 'mins-hours', leaves: leaves.sketches, look: 'letter', lies: 'pinned', stays: true, when: (w) => w.found.has(sent), dx: 4 })), // prettier-ignore
   at(47, 71, letterFor({ who: 'mott', stays: 'pinned', up: 34, says: { say: says.letter } })),
   // The flaps of the station: they sniff at whoever goes by, and open for somebody who whistles like the post.
-  at(66, 71, listener({ id: 'flaps', tune: 'errand', form: 'horn', sets: 'errand' })),
+  at(66, 71, listener({ id: 'flaps', tune: 'errand', look: 'horn', sets: 'errand' })),
   at(74, 71, bringsLight({ id: 'motts-lamp' })),
   at(120, 60, minsBeat({ id: 'mins-beat', free: true })),
 ]

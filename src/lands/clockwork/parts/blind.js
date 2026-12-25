@@ -20,7 +20,8 @@ const kind = {
   layer: -2,
   reach: 14,
   both: true,
-  first: () => -14,
+  // The free chair stands beside it. Whoever stands before the chair gets that, whoever stands before the blind this.
+  first: () => 3,
   start(it, w) {
     it.pulls = w.kept(it) ? asked : 0
     it.at = -99

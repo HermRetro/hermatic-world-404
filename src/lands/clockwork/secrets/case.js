@@ -3,7 +3,7 @@ import { frog, moths, pigeon } from '../../kit/parts/creatures/index.js'
 import { dove } from '../../kit/parts/creatures/coats.js'
 import { thermal } from '../../kit/parts/currents/winds.js'
 import { odd } from '../../kit/parts/finds/odd.js'
-import { page } from '../../kit/parts/finds/page.js'
+import { note } from '../../kit/parts/notes/note.js'
 import { keyhole } from '../../kit/parts/instruments/keyhole.js'
 import { at } from '../../kit/place.js'
 import { still } from '../../kit/paint/decor.js'
@@ -212,7 +212,7 @@ const hollow = [
 const shelf = [
   at(80, 46, mottsShelf),
   at(82, 46, { ...chipped, dx: -10 }),
-  at(77, 46, page({ id: 'page:nell-6' })),
+  at(77, 46, note({ id: 'page:nell-6' })),
   // Warm air from the pipe carries whoever has something to hold into it.
   at(88, 51, thermal({ id: 'warm-crack', when: 'heat', w: 40, h: 150 })),
 ]

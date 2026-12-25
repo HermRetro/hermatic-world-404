@@ -73,7 +73,7 @@ export const leftHanded = [
     71,
     spring({
       id: 'mattress',
-      style: 'mattress',
+      look: 'mattress',
       power: 4,
       dx: 8,
       // Things do not stay on it.

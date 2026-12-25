@@ -1,6 +1,6 @@
 import { pigeon } from '../../kit/parts/creatures/index.js'
 import { jackdaw } from '../../kit/parts/creatures/coats.js'
-import { page } from '../../kit/parts/finds/page.js'
+import { note } from '../../kit/parts/notes/note.js'
 import { keyhole } from '../../kit/parts/instruments/keyhole.js'
 import { hole } from '../../kit/parts/squares/hole.js'
 import { at } from '../../kit/place.js'
@@ -84,7 +84,8 @@ export const face = [
     y: 276,
     when: (w) => at12(6)(w) || w.found.has('square:still-2'),
   }),
-  { ...page({ id: 'page:visitors-4', pinned: true, when: at12(7), reach: 56 }), ...middle(7, 8) },
+  // A pinned paper hangs 27 px over its foot.
+  { ...note({ id: 'page:visitors-4', lies: 'pinned', when: at12(7), reach: 56 }), ...middle(7, 8 + 27) },
   {
     ...keyhole({
       id: 'dial-key',

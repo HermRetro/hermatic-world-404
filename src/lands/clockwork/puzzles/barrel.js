@@ -41,7 +41,7 @@ export const backwards = [
 
   // On a stand over the counter, in the shop.
   at(192, 29, musicalBox({ id: 'musical-box', ear: 'ear' })),
-  at(189, 29, earOf(listener({ id: 'ear', tune: 'clockwork/tune-back', form: 'horn', sets: 'played' }))),
+  at(189, 29, earOf(listener({ id: 'ear', tune: 'clockwork/tune-back', look: 'horn', sets: 'played' }))),
   at(192, 29, dancers({ id: 'dancers', by: 'dance' })),
   at(192, 29, doors({ id: 'box-doors', of: 'musical-box' })),
   at(192, 29, keyhole({ id: 'dance-key', sets: 'dance', seconds: 13, up: 1, when: 'played' })),
