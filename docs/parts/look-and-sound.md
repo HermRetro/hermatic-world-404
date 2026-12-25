@@ -557,6 +557,7 @@ The last word may also be `'wind'` for an exposed gust. `after: 'behind:steps'` 
 | `tune`  | none     | phrases as above, or the name of [a tune](strange.md#tunes)              |
 | `whole` | `0`      | 1 brings back the notes that `gaps` left out                             |
 | `swap`  | `0`      | 1 lets the bass have the tune                                            |
+| `stays` | `0`      | how much stays while she sits; as a rule nearly all of it goes           |
 
 Levels glide within a second, `rate`, `shift` and `tune` wait for the next bar. So the function only says what should be, never how it gets there. It must not set anything.
 
