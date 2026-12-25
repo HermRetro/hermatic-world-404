@@ -7,6 +7,7 @@
 //        [--weather rain]        in this weather
 //        [--gear ...] [--found ...] [--on ...] [--kept ...] [--change ...]   as in shoot.mjs
 //        [--after 2]             seconds the land has lived when its picture is taken
+//        [--keys "right:12 left:12"]  held at the end of that time, for a land that looks different while she walks
 //        [--size 390x844]        a phone
 //        [--calm]                reduced motion
 //        [--bench name]
@@ -18,7 +19,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { gearIn } from './gear.mjs'
-import { studio } from './shoot.mjs'
+import { keysOf, studio } from './shoot.mjs'
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -32,6 +33,7 @@ const { values, positionals } = parseArgs({
     kept: { type: 'string', default: '{}' },
     change: { type: 'string' },
     after: { type: 'string', default: '2' },
+    keys: { type: 'string', default: '' },
     size: { type: 'string', default: '1280x720' },
     calm: { type: 'boolean' },
     bench: { type: 'string', default: '' },
@@ -68,6 +70,7 @@ try {
     for (const hour of hours) {
       await desk.open({ ...start, x: room.x, y: room.y, hour })
       await desk.run([], Math.round(Number(values.after) * 120))
+      for (const { keys, ticks } of keysOf(values.keys)) await desk.run(keys, ticks)
       await desk.look((room.left + room.right) / 2, (room.top + room.bottom) / 2)
       const name = room.at + (hours.length > 1 ? ' at ' + hour : '')
       const png = await desk.picture()
