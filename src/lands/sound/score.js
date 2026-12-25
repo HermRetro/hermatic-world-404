@@ -65,13 +65,14 @@ function greet(now, first, n, eighth) {
 const louder = (notes, by, pan) => notes.map((one) => ({ pan, ...one, gain: one.gain * by }))
 // Whoever plays the bass can play the tune as well, two octaves down, and the other way round.
 const deep = { wave: 'triangle', cutoff: 620, attack: 0.012, length: 2.6, shift: -10 }
-const raised = (notes, lead) =>
+// Lift the pluck two octaves, the answering strings only one.
+const raised = (notes, lead, beat) =>
   notes.map((one) => ({
     ...one,
-    hz: one.hz * 4,
+    hz: one.hz * (beat ? 2 : 4),
     wave: lead.wave,
     cutoff: lead.cutoff,
-    gain: one.gain * 0.5,
+    gain: one.gain * 0.65,
   }))
 
 // The walls the music comes through: duller, softer, and once more from the far side.
@@ -231,7 +232,7 @@ export function band() {
     if (mix.floor > audible && !(lone && within) && !(verse === 4 && beat)) {
       const low = floor(place.floor, beat, root, eighth, mix.floor * (bare ? 0.7 : 1))
       if (swap < 0.98) notes.push(...louder(low, 1 - swap, 0))
-      if (swap > 0.02) notes.push(...louder(raised(low, place.lead), swap, -0.1))
+      if (swap > 0.02) notes.push(...louder(raised(low, place.lead, beat), swap, -0.1))
     }
 
     if (canAnswer && !thin && within >= bar() && line()[turn] !== null)
@@ -323,6 +324,15 @@ export function band() {
     const notes = opened
       ? through(greet(now, current(), opening - opened, eighth), now.mood, eighth)
       : layers(now, eighth)
+    // The upper notes of a greeting, a ride or a night answer are only a glint.
+    if (!place.longOctaves && !now.mood.tune)
+      for (const note of notes) {
+        if (note.hz > 700 && !note.to && note.wave !== 'noise') {
+          note.duration = Math.min(note.duration, 0.48)
+          note.attack = Math.min(note.attack, 0.08)
+          note.gain *= 0.45
+        }
+      }
     if (opened) opened--
     else within++
     return notes

@@ -13,6 +13,7 @@ The tools stand in `tools/lands`. All of them take the name of a land, or `--ben
 | to see and hear it                             | `shoot.mjs`, `album.mjs`, `listen.mjs` | yes             |
 | to play it like a stranger                     | `play/session.mjs`, `play/play.mjs`    | yes             |
 | to be sure that nothing flickers               | `flashes.mjs`                          | yes             |
+| to find floors on which nothing answers        | `barren.mjs`                           | no              |
 
 A browser is Chromium, or the one that `BROWSER` names: `BROWSER=firefox` or `BROWSER=webkit` in front of any of these tools and tests.
 
@@ -73,6 +74,17 @@ node tools/lands/whole.mjs burrows
 `roam.mjs` plays with random keys, forty seconds in every room: she runs, leaps, taps Down to drop and holds it to sit or crawl, lifts, lays, throws, climbs her cable, opens the umbrella, turns the handheld. In the middle of each room the game is saved and loaded. It says what broke and with which keys, where she did not get away, where she was inside rock, on which page and in whose, which rooms are slow, and which things she never used: those nobody has tried. It sets her down in every room, also in those she cannot get to: where there is rock all around, it says that the room is closed, and `explore.mjs` knows the others. The same `--seed` plays the same way again. It exits with 1 only for errors.
 
 `whole.mjs` holds finished lands against what they promised each other: loose squares and their holes, leaves, tools, letters, fires, stops, signals and the openings between them, each in its place. The promises stand in `tools/lands/agreed.mjs` and in the lists of the game named there. A finished land is written down in `tests/lands/whole.test.mjs` and keeps its word from then on.
+
+## Is there always something
+
+```
+node tools/lands/barren.mjs burrows
+node tools/lands/barren.mjs burrows --rooms "2,1 3,1" --least 1.5
+```
+
+`barren.mjs` takes a few seconds and finds the floors on which nothing is within reach: no thing that answers E, no find, nobody, no mark and no mechanism. For every room it says how many seconds of floor there are and how many of them lie bare, then every stretch of two seconds or more (`--least`), and the longest one on the way from each entrance to each other one, the dozen worst (`--all`). What only moves or sounds counts half and is said apart. Last come the things that are drawn, at hand from the floor, and have no answer to E, or none now. Nobody has to give all of them one: look whether somebody would try.
+
+It knows things only. A drawing that belongs to `look`, or something happening behind the picture, is no company for it. How the land is when she comes is said as for `explore.mjs` (`--gear`, `--found`, `--on`, `--kept`, `--change`), and `--over` asks the roofs. The ways are reckoned by squares, so it does not know whether a leap is made or a ride comes, and where only a ride could lead on, a stretch ends.
 
 ## From one end to the other
 

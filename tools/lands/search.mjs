@@ -1,7 +1,7 @@
 // The search itself: from every place where she can stand, hang or swim she tries short pieces of movement and
 // goes on from wherever that takes her, until nothing is new. Once for herself, and once for every sort of load.
 import { ropeAt } from '../../src/lands/kit/climb.js'
-import { colOf, rowOf } from '../../src/lands/kit/tiles.js'
+import { colOf, rowOf, size } from '../../src/lands/kit/tiles.js'
 import { walker, stand, hang, palms, swim } from './walker.mjs'
 
 // How far one leap can carry her, in squares: up, to each side, and further to the side for every square she
@@ -190,6 +190,14 @@ export function search(
   // way, the leap goes on the other way up; those squares stand behind all others, `count` further on.
   const passed = new Int32Array(count * 2)
   let marked = 0
+  // Warm air under an umbrella carries her as far up as it reaches.
+  const lift = ({ x, y }) =>
+    Math.max(
+      0,
+      ...pushers
+        .filter((it) => Math.abs(it.x - x) < it.w / 2 + 160 && y > it.y - it.h && y < it.y + 160)
+        .map((it) => Math.ceil(it.h / size)),
+    )
   function envelope(node, far = false) {
     if (far ? node.far : node.envelope) return far ? node.far : node.envelope
     const windy = pushers.some(
@@ -198,7 +206,8 @@ export function search(
         Math.abs(it.x - node.x) < it.w / 2 + 260 &&
         Math.abs(it.y - node.y) < it.h + 260,
     )
-    const { up, across, drift } = far || windy ? blown : bare
+    const { up: high, across, drift } = far || windy ? blown : bare
+    const up = far ? Math.max(high, lift(node)) : high
     const s = node.turned ? -1 : 1
     const list = [node.i]
     // Where she set out, and where she can first have been turned over.

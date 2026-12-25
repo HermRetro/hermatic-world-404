@@ -359,6 +359,7 @@ export function explore(
       survey()
     }
     if (!handle() && !think() && !(!shut && carry())) {
+      probe.calm()
       if (seek.insist()) continue
       if (!(!shut && guess())) {
         if (another()) continue

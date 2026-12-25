@@ -8,6 +8,10 @@ const pieces = {
     [2, 0.16],
     [1, 0.39],
   ],
+  following: [
+    [0, 0.09],
+    [3, 0.33],
+  ],
   square: [
     [1, 0.23],
     [3, 0.42],
@@ -55,7 +59,7 @@ export function turn(name) {
   if (!Object.hasOwn(pieces, name)) return []
   return pieces[name].map(([step, delay], i, all) => {
     const last = i === all.length - 1
-    const soft = name === 'making' || name === 'camp'
+    const soft = name === 'making' || name === 'camp' || name === 'following'
     return {
       wave: last ? 'sine' : 'triangle',
       hz: hz(pitch(step)),

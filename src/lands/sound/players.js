@@ -117,6 +117,30 @@ const floors = {
       pan: i ? -0.1 : -0.3,
     }))
   },
+  // A pluck and its hollow body, then the same two strings rolled each way.
+  tide(n, root, eighth) {
+    if (!n)
+      return [
+        {
+          hz: hz(root - 12),
+          wave: 'triangle',
+          cutoff: 460,
+          gain: 0.085,
+          attack: 0.024,
+          duration: 4 * eighth,
+        },
+        { hz: hz(root), gain: 0.045, attack: 0.11, duration: 3 * eighth },
+      ]
+    if (n !== 2 && n !== 4) return []
+    return (n === 2 ? [7, 12] : [12, 7]).map((up, i) => ({
+      hz: hz(root + up),
+      gain: i ? 0.018 : 0.032,
+      attack: 0.048,
+      delay: i * 0.22 * eighth,
+      duration: 1.9 * eighth,
+      pan: up === 7 ? -0.3 : 0.3,
+    }))
+  },
   // A whole chord held by many, an octave under where it would be bright.
   strings(n, root, eighth) {
     if (n) return []

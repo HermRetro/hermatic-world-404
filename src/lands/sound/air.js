@@ -12,8 +12,12 @@ const held = 7.8
 const steady = (every) => Math.abs(every / eighth - Math.round(every / eighth)) < 0.02
 
 /** Whether a small sound belongs to this hour and weather. */
-const now = (when, { night, rain }) =>
-  !when || (when === 'night' ? night > 0.5 : when === 'day' ? night < 0.4 && rain < 0.4 : rain > 0.3)
+function now(when, { night, rain, gust }) {
+  if (when === 'night') return night > 0.5
+  if (when === 'day') return night < 0.4 && rain < 0.4
+  if (when === 'wind') return gust > 0.36
+  return !when || rain > 0.3
+}
 
 /**
  * Keeps the small sounds of a place going. `r` is a little chance.
@@ -27,9 +31,14 @@ export function airAround(out, r) {
   let untilHum = 0
   let untilNote = 0
   let sent = 0
+  let sitting = 0
+  let untilVisitor = 0
+  let space = 0
 
   function enter(next) {
     air = next
+    sitting = space = 0
+    untilVisitor = 9 + 9 * r()
     untilBreath = untilHum = 0
     waits = (air.small ?? []).map(([, every]) => every * (0.25 + 0.75 * r()))
   }
@@ -70,14 +79,15 @@ export function airAround(out, r) {
 
   function little([name, , level = 0.5], around) {
     const far = name.startsWith('behind:')
+    const distance = far ? 0.68 + 0.18 * r() : 0.12 + 0.47 * r()
     const word = far ? name.slice(7) : name
     const tones = voiceOf(word, { r, note: Math.floor(r() * 5) })
     out.play(
       far ? behind(tones) : tones,
       {
-        gain: level * (0.45 + 0.35 * r()),
-        pan: (r() * 2 - 1) * 0.8,
-        cutoff: 3000 + 9000 * r(),
+        gain: level * (0.85 - distance * 0.47),
+        pan: (r() < 0.5 ? -1 : 1) * distance,
+        cutoff: 13000 * 0.18 ** distance,
         tail: around.tail,
       },
       'ambience',
@@ -115,13 +125,29 @@ export function airAround(out, r) {
       untilHum = held / 2
       drone()
     }
+    // Let the small sounds leave space for one another. The train, the
+    // clock and any beat a land has written keep their own time.
+    space -= dt
+    if (around.quiet > 0.96) sitting += dt
+    else if (sitting) {
+      sitting = 0
+      untilVisitor = 9 + 9 * r()
+    }
+    if (air.after && sitting >= untilVisitor && space <= 0) {
+      little([air.after, 0, 0.67], around)
+      untilVisitor = sitting + 38 + 42 * r()
+      space = 1.5
+    }
     for (const [i, one] of (air.small ?? []).entries()) {
       const every = one[1]
       // Whoever sits still is forgotten, and the place goes back to what it was doing.
-      waits[i] -= steady(every) ? dt : dt * (1 + 1.4 * around.quiet)
+      const exact = steady(every)
+      waits[i] -= exact ? dt : dt * (1 + 0.65 * around.quiet)
       if (waits[i] > 0) continue
-      waits[i] = steady(every) ? waits[i] + every : every * (0.55 + 0.9 * r())
-      if (now(one[3], around)) little(one, around)
+      waits[i] = exact ? waits[i] + every : every * (0.55 + 0.9 * r())
+      if (!now(one[3], around) || (!exact && space > 0)) continue
+      little(one, around)
+      if (!exact) space = 0.44 + 0.48 * r()
     }
     if (air === airs.dead) transmit(dt, around)
     return air.music ?? 1

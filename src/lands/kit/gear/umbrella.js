@@ -260,8 +260,9 @@ export function umbrella(w) {
     // Turned out by a gale it flaps between two shapes, slowly enough to see.
     const shape =
       inside > 0 ? (w.reduced || inside % 0.36 > 0.18 ? 5 : 6) : billow > 0 ? 4 : Math.ceil(open * 3)
-    // On her feet she leans it back over her head.
-    const angle = h.ground ? -h.dir * 0.33 : slant(h)
+    // On her feet she leans it back over her head, or the wind leans it.
+    const air = h.ground ? windAt(w, h.x, h.y - 40) : 0
+    const angle = h.ground ? (Math.abs(air) < 90 ? -h.dir : Math.sign(air)) * 0.33 : slant(h)
     draw(b.ctx, x, y, shape, 'all', angle, sense(h))
   }
 
