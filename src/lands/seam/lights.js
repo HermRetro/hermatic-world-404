@@ -33,7 +33,7 @@ export const lights = [
   bulb(168, 23, 30, 10),
   bulb(166, 43, 14, 10),
   at(139, 48, lamp({ look: 'bulb', hang: true, cord: 30 })),
-  ...[61, 80, 104, 116, 146].map((col) => glowing(col, 57)),
+  ...[61, 80, 104, 118, 146].map((col) => glowing(col, 57)),
   ...[66, 92, 118, 136, 169].map((col) => glowing(col, 37)),
   glowing(164, 57),
   glowing(193, 57),

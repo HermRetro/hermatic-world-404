@@ -95,7 +95,7 @@ function flat(it, b, w, t) {
     if (col % 4 === 0) emit(ctx, x + 8, y, 46, 0x93beff, 0.5)
   }
 }
-const hemRight = (land) => land.left + 38 * size
+const hemRight = (land) => land.left + (land.state.low > land.top + 50 * size ? 40 : 38) * size
 
 const kind = {
   always: true,

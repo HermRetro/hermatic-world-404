@@ -173,7 +173,8 @@ test('She drops through the ash room, and its flap does not open from below', ()
   const { run, h } = seam(46, 49, { on: ['hearth'] })
   run('right', 200, () => h.x >= at(48, 0).x + 8)
   run('', 160)
-  assert.equal(rowOf(h.y), 58, where(h))
+  // Onto what has come down here before her.
+  assert.equal(rowOf(h.y), 56, where(h))
 })
 
 test('The river takes her out of the Narrows, whatever she does against it', () => {
@@ -277,6 +278,28 @@ test('From the dry Bottom she comes home on her knees, through the grate and the
     run('', 60)
   }
   assert.equal(rowOf(h.y), 58)
+})
+
+test('The winding stair carries her from the dry Bottom up into the attic', () => {
+  const { run, h } = seam(167, 58, { line: 196 })
+  run('', 20)
+  const treads = [55, 52, 49, 46, 43, 40, 38, 35, 32, 29, 26, 23, 20, 17]
+  for (const row of treads) {
+    // The ones to the west and the ones to the east take turns.
+    const goal = { 40: 162, 38: 165 }[row] ?? ([55, 49, 43, 35, 29, 23, 17].includes(row) ? 166 : 163)
+    const { x } = at(goal, 0)
+    const way = () => (h.x < x - 6 ? 'right' : h.x > x + 6 ? 'left' : '')
+    for (let n = 0; n < 6 && !(h.ground && rowOf(h.y) === row); n++) {
+      run('jump', 1)
+      for (let k = 0; k < 90; k++) run([way(), k < 45 && 'jump'].filter(Boolean).join('+'), 1)
+    }
+    assert.equal(rowOf(h.y), row, where(h))
+  }
+  assert.ok(
+    strides(run, h, 'right', () => colOf(h.x) > 172),
+    where(h),
+  )
+  assert.equal(rowOf(h.y), 18)
 })
 
 test('Where the line stands in the river she is washed out to the dry side of it', () => {

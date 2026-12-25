@@ -12,7 +12,10 @@ import {
   returned,
   rocks,
 } from './look/matter.js'
-import { boards, lattice, legs, lying, plasterwork, pressedIn, rods, windows } from './look/passes.js'
+import { flags, parquet, under } from './look/floors.js'
+import { chute, lattice, legs, lying, plasterwork, pressedIn, rods, windows } from './look/passes.js'
+import { posts, treads } from './look/stairs.js'
+import { sunken } from './look/sunken.js'
 import { water } from './look/tones.js'
 import {
   blank,
@@ -84,11 +87,30 @@ export const panes = [
   [130, 28, 133, 31],
   [173, 12, 178, 15],
   [178, 21, 185, 24],
+  [184, 2, 187, 5],
 ]
+
+// The posts of the winding stairs. The one in the hall has lost most of its treads, and the gallery it led to.
+const stairs = [
+  [60, 17, 37],
+  [73, 40, 57],
+  [165, 16, 57],
+]
+
+const dryRock = sunken(rocks.dry, ['#130f26', '#2a2140', '#362846', '#4d3a55', '#7a5f63'])
+const wetRock = sunken(rocks.wet, ['#0c1430', '#1a2a4c', '#1f3457', '#305a74', '#4f7f8c'])
+// Boards in the rooms people read in, flags in the cellars.
+const floors = placed(dryRock, [
+  [parquet(dryRock), 0, 18, 39, 19],
+  [parquet(dryRock), 40, 38, 171, 39],
+  [parquet(dryRock), 172, 38, 199, 39],
+  [parquet(dryRock), 170, 18, 187, 19],
+  [flags(dryRock), 38, 58, 122, 59],
+])
 
 export const look = {
   materials: {
-    1: rocks.dry,
+    1: floors,
     2: placed(bookcase(), [[rafters(), 160, 0, 189, 17]]),
     3: stone,
     4: returned(),
@@ -107,19 +129,25 @@ export const look = {
     castle: striped(),
     bottom: bricks(),
   },
+  // To the west the Underside lies close by; below it there is room again.
+  beyond: { left: 0, top: 160, right: 480, bottom: 320, rock: true },
+  fringe: [{ at: [-30, 41], size: [30, 39], frays: 'left' }],
   passes: [
     pressedIn,
+    under,
     lattice(151, 22, 159, 28),
     hung,
     stood,
     windows(panes),
-    boards({ tones: ['#a8714f', '#73463f', '#4a2f3a'], rim: '#ffcc87' }),
+    posts(stairs),
+    treads(stairs, { tones: ['#a8714f', '#73463f', '#4a2f3a'], rim: '#ffcc87' }),
     lying,
+    chute(4, 10),
   ],
   pages: {
     wet: {
       materials: {
-        1: rocks.wet,
+        1: wetRock,
         2: cast(),
         3: drowned,
         4: pebbles(),
@@ -140,7 +168,10 @@ export const look = {
       },
       passes: [
         pressedIn,
+        under,
         plasterwork([
+          [84, 24, 1, 14, 'column'],
+          [94, 30, 2, 6, 'bars'],
           [49, 35, 1.5, 2, 'lit'],
           [52, 35, 1.5, 2, 'lit'],
           [55, 35, 1.5, 2, 'lit'],
@@ -148,7 +179,7 @@ export const look = {
           [191, 28, 1, 3, 'slit'],
           [173, 30, 1, 3, 'slit'],
         ]),
-        boards({ tones: ['#a9b5a6', '#6f7c88', '#3c4660'], rim: '#e6ddb8' }),
+        treads(stairs, { tones: ['#a9b5a6', '#6f7c88', '#3c4660'], rim: '#e6ddb8' }),
         lying,
       ],
     },

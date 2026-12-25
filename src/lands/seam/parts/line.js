@@ -32,8 +32,12 @@ export const colAt = (land, x) => (x - land.left) / size
 
 /** `page` of the land. The Returns above the well have only one side. */
 export function sideAt(x, y, w, land) {
-  if (x < land.left + first * size) return y > land.top + 19 * size && y < land.state.low ? wet : dry
-  return x >= land.state.line ? wet : dry
+  const { left, top, state } = land
+  if (x >= left + first * size) return x >= state.line ? wet : dry
+  if (y < top + 19 * size) return dry
+  // The wall between the Hem and the hall goes with the hall, or its edge would be lit by the wrong side.
+  if (x >= left + 38 * size && y < top + 50 * size) return state.line <= left + first * size ? wet : dry
+  return y < state.low ? wet : dry
 }
 export const otherSide = (name) => (name === wet ? dry : wet)
 

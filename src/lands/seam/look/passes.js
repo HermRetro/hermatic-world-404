@@ -1,9 +1,10 @@
 import { colOf, rowOf } from '../place.js'
+import { taken } from './sunken.js'
 import { gravel, ink, mix, paper, plaster, spines, water, weed, wetDeep, wood } from './tones.js'
 
 // What is painted into the ground of both sides, square by square. A pass draws only what lies near its square.
 const R = Math.round
-const iron = ['#3a3048', '#6a5660', '#b98a63']
+export const iron = ['#3a3048', '#6a5660', '#b98a63']
 
 /** Rods from the roof: every shelf that has nothing under it hangs from something. `[page, col, top, bottom]` */
 export function rods(list) {
@@ -55,38 +56,6 @@ export function legs(list) {
   return pass
 }
 
-/**
- * Boards on consoles that are let into the wall behind them: in a hall as high as this one nobody would have
- * hung them up on ropes. `tones` light to dark, `rim` the edge she stands on.
- */
-export function boards({ tones, rim }) {
-  function pass(b, s, k) {
-    if (!(s.flags & k.ledge)) return
-    const [x, y] = [s.x - 8, s.y]
-    b.d(ink, x, y - 1, 16, 8)
-    b.d(tones[1], x, y, 16, 6)
-    b.d(tones[0], x, y, 5 + R(s.chance() * 9), 3)
-    b.d(tones[2], x, y + 5, 16, 1)
-    b.d(rim, x, y, 16, 1)
-    if (s.chance() < 0.4) b.d(ink, x + 4 + R(s.chance() * 8), y + 2, 1, 3)
-    for (const side of [-1, 1]) {
-      if (s.is(side, 0, k.ledge)) continue
-      if (s.open(side, 0)) b.d(ink, side < 0 ? x : x + 15, y - 1, 1, 8)
-      // The console: a curl of wood below the board, with its plate on the wall.
-      const u = side < 0 ? x + 3 : x + 9
-      b.d(ink, u - 1, y + 6, 6, 15)
-      b.d(tones[2], u, y + 6, 4, 13)
-      b.d(tones[1], u, y + 6, 2, 13)
-      b.d(tones[0], u, y + 6, 1, 11)
-      b.d(ink, u - 2, y + 18, 8, 4)
-      b.d(tones[1], u - 1, y + 18, 6, 2)
-    }
-  }
-  pass.along = 2
-  pass.across = 1
-  return pass
-}
-
 /** Iron lattice on the wall behind a cage, so that one sees how far it reaches. */
 export function lattice(c0, r0, c1, r1) {
   function pass(b, s, k, { page }) {
@@ -129,11 +98,11 @@ export function windows(list) {
       b.d(wood.face, x + u, y + v, w, h)
     }
     if (corner) {
-      // The spring of the arch.
+      // The spring of the arch: a corner of wood that the view goes round.
       for (let n = 0; n < 16; n++) {
         const w = R(16 - Math.sqrt(Math.max(0, 256 - (16 - n) * (16 - n))))
         const from = c === c0 ? 0 : 16 - w
-        b.d(wood.face, x + from, y + n, w, 1)
+        b.d(n < 2 ? wood.shade : wood.face, x + from, y + n, w, 1)
         b.d(wood.gold, x + (c === c0 ? w - 1 : 16 - w), y + n, 1, 1)
       }
       return
@@ -174,6 +143,7 @@ const far = (s, c, r) => {
 /** What has been pressed between the leaves of the rock. */
 export function pressedIn(b, s, k, { page }) {
   if (s.stuff !== 1 || !(s.flags & k.solid) || s.chance() > 0.03 || !far(s, 2, 2)) return
+  if (taken(s.x, s.y + 8)) return
   const wet = page === 'wet'
   const { x, y } = s
   const dark = wet ? '#0c1530' : '#140f28'
@@ -313,6 +283,27 @@ export function plasterwork(list) {
       }
       return
     }
+    if (kind === 'bars') {
+      // Two bars of a window without a pane: they carry what is above, and she swims past before them.
+      for (const u of [1, w - 7]) {
+        b.d(ink, x + u - 1, y, 8, h)
+        b.d(plaster[1], x + u, y, 6, h)
+        b.d(plaster[2], x + u, y, 2, h)
+        b.d(plaster[0], x + u + 5, y, 1, h)
+        for (let v = 10; v < h; v += 28) b.d(plaster[0], x + u, y + v, 6, 1)
+      }
+      return
+    }
+    if (kind === 'column') {
+      // A column that stands further back, in the shade of what it carries.
+      b.d('#26385a', x - 2, y, w + 4, 6)
+      b.d('#4f6076', x - 1, y + 1, w + 2, 2)
+      b.d('#26385a', x - 3, y + h - 9, w + 6, 9)
+      b.d('#4f6076', x - 2, y + h - 8, w + 4, 2)
+      for (let u = 0; u < w; u++)
+        b.d(u < 2 ? '#4f6076' : u % 5 === 4 ? '#26385a' : '#354866', x + u, y + 6, 1, h - 15)
+      return
+    }
     // A blind arch, and light behind it if somebody is at home.
     b.d(plaster[0], x, y + 4, w, h - 4)
     b.d(plaster[0], x + 2, y + 1, w - 4, 4)
@@ -320,6 +311,37 @@ export function plasterwork(list) {
     if (kind === 'lit') b.d('#fff3bb', x + 2, y + 6, w - 5, 3)
     b.d(plaster[0], x + w / 2 - 1, y + 4, 2, h - 4)
     b.d(plaster[3], x - 1, y + h, w + 2, 1)
+  }
+  pass.along = 14
+  pass.across = 3
+  return pass
+}
+
+/** The brass mouth through which books come back, let into the wall. It opens to the right. */
+export function chute(col, row) {
+  function pass(b, s) {
+    if (colOf(s.x) !== col || rowOf(s.y) !== row) return
+    const [x, y] = [s.x - 8, s.y]
+    const brass = ['#7d4a45', '#a8714f', '#d6a066', '#ffcc87']
+    b.d(ink, x - 22, y - 3, 52, 38)
+    b.d(brass[0], x - 21, y - 2, 50, 36)
+    b.d(brass[1], x - 21, y - 2, 50, 3)
+    b.d(brass[2], x - 21, y - 2, 50, 1)
+    for (const [u, v] of [
+      [-18, 2],
+      [-18, 28],
+      [2, 2],
+    ])
+      b.d(brass[2], x + u, y + v, 2, 2)
+    // Its throat, dark, and the lip the books slide over.
+    b.d(ink, x + 6, y + 4, 24, 27)
+    for (let n = 0; n < 20; n++) b.d(brass[2], x + 6 + n * 1.5, y + 29 + n * 0.35, 2, 3)
+    b.d(brass[3], x + 5, y + 4, 1, 25)
+    for (const [n, tone] of [spines[1], spines[3], spines[0]].entries()) {
+      b.d(ink, x + 11 + n * 3, y + 24 - n * 6, 19, 6)
+      b.d(tone, x + 12 + n * 3, y + 25 - n * 6, 17, 4)
+      b.d(paper.face, x + 14 + n * 3, y + 26 - n * 6, 15, 2)
+    }
   }
   pass.along = 3
   pass.across = 3

@@ -1,4 +1,5 @@
 import { drift, speck, tint } from '../../kit/paint/raster.js'
+import { left, top } from '../place.js'
 import { mix, paper } from './tones.js'
 
 // What stands behind her in every room. All of it is kept close and dark, so that nothing on it looks like
@@ -148,9 +149,36 @@ export const deepRock = ({
     return a > 0.66 ? 3 : a > 0.5 ? 2 : a > 0.34 ? 1 : 0
   })
 
+// The main of the filter, as thick as a tower: all the other pipes run into it. It has a dial that says how
+// clean the water is, on a scale nobody has marked.
+const riserAt = left + 66 * 16
+const [half, dialAt] = [38, top + 49 * 16]
+function riser(u, y) {
+  const far = Math.abs(u)
+  const v = (((y - top) % 72) + 72) % 72
+  const collar = v < 12
+  if (far > half + (collar ? 6 : 0)) return -1
+  const [a, b] = [u - 2, y - dialAt]
+  const ring = Math.hypot(a, b)
+  if (ring < 23) {
+    if (ring > 20) return 5
+    if (ring > 18) return 0
+    const hand = Math.abs(a * 0.8 + b * 0.6) < 1.1 && a * 0.6 - b * 0.8 > -4
+    const mark = ring > 13 && Math.abs(Math.sin(Math.atan2(b, a) * 4)) < 0.16
+    return hand ? 0 : mark && b < 6 ? 1 : 4
+  }
+  if (collar && (v === 0 || v === 11)) return 0
+  if (collar && v > 4 && v < 8 && (((u + 40) % 13) + 13) % 13 < 3) return v === 5 ? 5 : 1
+  if (far > half + (collar ? 4 : -2)) return 0
+  // Round: the light comes from above on the left.
+  return u < -30 ? 2 : u < -24 ? 4 : u < -10 ? 3 : u < 16 ? 2 : 1
+}
+
 /** Ribbed pipes of the filter, under the gravel. */
 export const filter = () =>
-  shaded(['#121a36', '#182646', '#1f3553', '#2b4a60', '#3d6470'], 46, (x, y) => {
+  shaded(['#121a36', '#182646', '#1f3553', '#2b4a60', '#3d6470', '#5b8c90'], 46, (x, y) => {
+    const main = riser(x - riserAt, y)
+    if (main >= 0) return main
     const row = Math.floor((y + 2) / 46)
     const v = y + 2 - row * 46
     if (v < 22) {

@@ -12,6 +12,7 @@ import { lid } from './parts/lid.js'
 import { dry, pins, wet } from './parts/line.js'
 import { pin } from './parts/pin.js'
 import { pull } from './parts/pull.js'
+import { rotor } from './parts/rotor.js'
 import { sea } from './parts/sea.js'
 import { seam } from './parts/seam.js'
 import { spool } from './parts/spool.js'
@@ -55,7 +56,7 @@ const waters = [
     id: 'hem-sea',
     parts: [
       [28, 19, 31, 21],
-      [2, 22, 37, 57],
+      [2, 22, 39, 57],
     ],
     level: 19,
     pace: 0,
@@ -114,6 +115,7 @@ const inSea = (w, it) =>
   w.on(it.land, 'whale') && w.plane.pageAt(Math.round(it.x), Math.round(it.y) - 40) === wet
 
 export const passages = [
+  at(102, 55, rotor({ page: wet })),
   fires,
   waters,
   at(138, 37, current({ cols: 53, rows: 8 })),

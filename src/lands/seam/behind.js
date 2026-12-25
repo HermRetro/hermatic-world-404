@@ -27,7 +27,7 @@ const library = backdrop({
 })
 
 // Above the edge of the tank there is no water to look into: from there one sees the library on both sides.
-const over = { left: left + 142 * 16, top, right: left + 200 * 16, bottom: top + 6 * 16 }
+const over = { left: left + 141 * 16, top, right: left + 200 * 16, bottom: top + 6 * 16 }
 
 const sides = { sea, library }
 

@@ -90,6 +90,8 @@ export function bookcase() {
         return drift(x * 0.07, y * 0.5, 5) > 0.62 ? shade : face
       }
       if (across < 4) return across === 0 ? light : across === 3 ? dark : face
+      // The bottom board, where one can look under it.
+      if (down < 5) return down < 1 ? dark : down === 4 ? light : face
       const v = (((y - 4) % 20) + 20) % 20
       const shelf = Math.floor((y - 4) / 20)
       if (v > 16) return v === 17 ? light : v === 18 ? face : dark
@@ -219,6 +221,8 @@ export function returned() {
 export function cast() {
   const [dark, shade, face, light] = tones(plaster)
   const inner = tint('#2c3450')
+  const rock = tint(wetDeep)
+  const lost = left + 191 * 16
   return {
     soft: false,
     deep: wetDeep,
@@ -228,7 +232,9 @@ export function cast() {
       if (down < 2) return dark
       const u = ((x % 48) + 48) % 48
       const inside = Math.min(up, down, across)
-      if (u === 20) return light
+      // Its last wall is lost in the rock it was set into.
+      if (x > lost && across > 26 + 20 * drift(x * 0.06, y * 0.05, 24)) return rock
+      if (u === 20) return inside > 24 ? shade : light
       if (u === 21) return shade
       const v = (((y - 4) % 16) + 16) % 16
       const row = Math.floor((y - 4) / 16)
