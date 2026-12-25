@@ -74,10 +74,19 @@ const kind = {
       b.d(lit[3], x - 3, top + 43 - high, 2, high)
       emit(b.ctx, x, top + 40, 26, glow, 0.8 * share)
     }
-    // The drum takes it up from below.
-    const full = R(30 * whole)
-    b.d(lit[0], it.x - 10, top + 47 - full, 20, full)
-    b.d(lit[2], it.x - 10, top + 47 - full, 2, full)
+    // The drum takes it up from below, behind the ring of iron.
+    const full = R(33 * whole)
+    for (const [from, to] of [
+      [15, 24],
+      [35, 48],
+    ]) {
+      const first = Math.max(from, 48 - full)
+      if (first >= to) continue
+      b.d(tones[it.voice].dull[2], it.x - 12, top + first, 24, to - first)
+      b.d(lit[0], it.x - 9, top + first, 15, to - first)
+      b.d(lit[1], it.x - 10, top + first, 2, to - first)
+      b.d(lit[2], it.x - 2, top + first, 4, to - first)
+    }
     emit(b.ctx, it.x, top + 34, 110, glow, 0.7 * whole)
   },
 }

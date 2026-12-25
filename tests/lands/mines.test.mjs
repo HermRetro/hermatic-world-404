@@ -11,14 +11,13 @@ const colOf = (x) => Math.floor((x - def.at[0]) / 16)
 const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 
-// Until the puzzles are there, these signals have nobody who sets them.
-const later = ['heart', 'slab', 'plug', 'tuesday', 'canon', 'grate', 'ledger', 'cup']
+// What the puzzles set. The walks below take them as solved or not, for nobody finds that out by trying.
+const solved = ['heart', 'slab', 'plug', 'tuesday', 'canon', 'grate', 'ledger', 'cup']
 
-test('Its maps have no faults but the signals its puzzles will set', () => {
+test('Its maps have no faults', () => {
   const faults = check(def).filter((one) => one.level === 'error')
-  const left = faults.filter((one) => !later.some((name) => one.text.includes(`signal ${name},`)))
   assert.deepEqual(
-    left.map((one) => one.text),
+    faults.map((one) => one.text),
     [],
   )
 })
@@ -86,7 +85,7 @@ const onOldPage = [
 const glided = ['the Lamp Room']
 
 test('With every puzzle solved only what is not built yet is left', () => {
-  const result = explore(def, { from: from(8, 16), on: later.filter((name) => name !== 'cup') })
+  const result = explore(def, { from: from(8, 16), on: solved.filter((name) => name !== 'cup') })
   assert.deepEqual(notIn(result, openly), [])
   assert.deepEqual(notIn(result, guarded), [])
   assert.deepEqual(notIn(result, nobody), Object.keys(nobody))

@@ -56,6 +56,7 @@ const kind = {
     for (const one of it.due) if (!one.over && w.time >= one.at) play(it, w, one)
     it.due = it.due.filter((one) => !one.over)
     if (it.sungAt !== null) return part(it, w)
+    it.opened = w.meets(it)
     if (!it.opened || w.time < it.next || !near(it, w)) return
     // It has sung once, and the mountain has not forgotten: far to near, every two minutes.
     it.next = w.time + rest
