@@ -120,7 +120,7 @@ function lying(b, p, me) {
   const { ctx } = b
   ctx.save()
   ctx.translate(-14, -3 - (me.chin ?? me.face.chin))
-  me.face(b, { ...p, gaze: 0, turn: false, blink: true })
+  me.face(b, { ...p, gaze: 0, turn: false })
   ctx.restore()
   const y = -10 - breath
   if (!me.armless) arm(b, [-4, -8], [0, y + 1], [5, y], me.sleeve, me.skin ?? skins.tan, me.cuff)

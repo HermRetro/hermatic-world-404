@@ -37,7 +37,7 @@ export const una = folk({
   // Where she has been sitting for thirty years.
   stays: stool,
   draw(b, p) {
-    if (p.act === 'walk' || p.act === 'stand') return walks(b, p)
+    if (p.act === 'walk' || p.home === false) return walks(b, p)
     shawl(b)
     list(b, p.act === 'work' ? p.n : 0)
     lit(b, p.act === 'work' && !p.seen ? { ...p, gaze: Math.max(-1, p.gaze - 1) } : p)

@@ -36,6 +36,7 @@ export function folk({ size = [72, 64], steps = 8, pace = 6, tall = 36, draw, pa
       (p.holds ?? '') +
       (p.up ?? '') +
       (p.wears ?? '') +
+      (p.home === false ? 'o' : '') +
       dir
     let image = frames.get(key)
     if (!image) {

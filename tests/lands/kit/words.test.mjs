@@ -351,7 +351,7 @@ test('Asleep, only noise or a hand on the sleeve wakes them', () => {
   w.call('bell', h.x, h.y)
   run('', 2)
   assert.equal(w.target(h).label, 'Talk')
-  assert.ok(!thing('a').asleep)
+  assert.ok(!thing('a').sleeping)
 })
 
 test('A person of the old page is not there today', () => {
