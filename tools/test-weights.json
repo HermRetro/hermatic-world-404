@@ -47,7 +47,7 @@
   "tests/lands/mines-puzzles-2-wrong.test.mjs": 74,
   "tests/lands/mines-puzzles-2.test.mjs": 31,
   "tests/lands/mines-secrets.test.mjs": 16,
-  "tests/lands/mines-walks.test.mjs": 2447,
+  "tests/lands/mines-walks.test.mjs": 780,
   "tests/lands/mines.test.mjs": 100,
   "tests/lands/opens.test.mjs": 42,
   "tests/lands/overflow-life.test.mjs": 26,
@@ -106,5 +106,7 @@
   "tests/page/streaming.test.mjs": 16,
   "tests/tools/agent.test.mjs": 42,
   "tests/tools/editor.test.mjs": 18,
-  "tests/tools/studio.test.mjs": 12
+  "tests/tools/studio.test.mjs": 12,
+  "tests/lands/mines-ways-in.test.mjs": 640,
+  "tests/lands/mines-ways-back.test.mjs": 490
 }
