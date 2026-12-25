@@ -1,3 +1,4 @@
+import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { look } from '../../helpers/look.js'
 import { looks } from '../../../src/lands/kit/parts/folk/index.js'
 
@@ -37,9 +38,7 @@ const step = 50
 const all = [...Object.values(looks), ...dressed]
 
 function shadow(draw) {
-  const page = document.createElement('canvas')
-  page.width = 120
-  page.height = 90
+  const page = canvas(120, 90)
   const ctx = page.getContext('2d')
   draw(ctx, 60, 80)
   ctx.globalCompositeOperation = 'source-in'

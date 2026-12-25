@@ -7,15 +7,14 @@ const bench = JSON.stringify(root('tests/lands/benches/interface.js'))
 
 // What is added to the end of a file of the game. Nothing in it is replaced.
 const additions = {
-  'src/lands/places.js': `
-import own, { country } from ${bench}
-lands.push(...country.map((one) => one.sight).filter((one) => !landNamed(one.id)))
-lands.push({ id: own.id, name: 'The Bench', tint: '#8c5a5c', left: own.at[0], top: own.at[1],
-  right: own.at[0] + 1280, bottom: own.at[1] + 320 })`,
   'src/stream/rules.js': `
+import { lands as near, places } from '../lands/places.js'
 import own, { country as more } from ${bench}
-for (const { land } of more) content[land.id] ??= { default: land }
-content[own.id] = { default: own }`,
+for (const { land } of more) content[land.id] = { default: land }
+content[own.id] = { default: own }
+places.push({ id: own.id, name: 'The Bench', tint: '#8c5a5c', left: own.at[0], top: own.at[1],
+  right: own.at[0] + 1280, bottom: own.at[1] + 320, ends: [] })
+near.splice(0, near.length, ...places)`,
   'src/page/play.js': `
 import { lands as rulesOfLands } from '../stream/rules.js'
 window.bench = {

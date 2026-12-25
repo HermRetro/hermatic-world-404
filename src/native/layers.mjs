@@ -19,6 +19,8 @@ const avatar = canvas(104, 104)
 export const map = canvas(504, 192)
 export const stats = { textContent: '' }
 export const location = { textContent: '' }
+// What the map answers to: closer, farther, and back to her.
+export const lenses = [{}, {}, {}]
 
 sky.closest = () => null
 map.setAttribute = () => {}
@@ -31,6 +33,9 @@ bindLayers({
   '#chart': map,
   '#stats': stats,
   '#location': location,
+  '#nearer': lenses[0],
+  '#farther': lenses[1],
+  '#here': lenses[2],
 })
 
 export function compose(ctx, facing, upright) {

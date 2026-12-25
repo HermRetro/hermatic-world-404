@@ -103,7 +103,10 @@ function fingers(cv) {
   }
 }
 
-/** Moves the map with a key. True if the key was meant for it. */
+/**
+ * Moves the map with a key. True if the key was meant for it.
+ * @param {{ code?: string, key?: string }} press
+ */
 export function chartKey({ code, key }) {
   if (steps[code]) move(steps[code][0] * 60, steps[code][1] * 60)
   else if (key === '+' || key === '=') zoom(step + 1)
@@ -113,7 +116,7 @@ export function chartKey({ code, key }) {
   return true
 }
 
-/** Lays the map out around her. Without a page around it, it is only drawn. */
+/** Lays the map out around her. The desktop has a canvas of its own size for it, and no fingers. */
 export function worldChart(g) {
   const cv = $('#chart')
   const { afresh, herPlace, placeAt } = pack('satchel')
@@ -125,10 +128,10 @@ export function worldChart(g) {
   if (cv.isConnected) {
     fit(cv)
     fingers(cv)
-    $('#nearer').onclick = () => zoom(step + 1)
-    $('#farther').onclick = () => zoom(step - 1)
-    $('#here').onclick = home
   }
+  $('#nearer').onclick = () => zoom(step + 1)
+  $('#farther').onclick = () => zoom(step - 1)
+  $('#here').onclick = home
   draw()
   return g.land ? placeAt(g, x, y) : ''
 }

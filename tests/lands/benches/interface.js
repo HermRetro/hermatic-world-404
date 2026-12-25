@@ -1,4 +1,5 @@
 import { look } from '../../helpers/look.js'
+import { places } from '../../../src/lands/places.js'
 import { campfire } from '../../../src/lands/kit/parts/fire/campfire.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { door } from '../../../src/lands/kit/parts/gates/door.js'
@@ -46,28 +47,6 @@ const second = {
 /** The land she stands in. */
 export default { id: 'interface', at: [48000, 6404], look, rooms: [first, second] }
 
-// id, left, top, columns and rows of rooms, tint: about where the lands will lie.
-const places = [
-  ['waterworks', -720, 964, 5, 4, '#4a7f8c'],
-  ['undercroft', 2480, 964, 4, 5, '#7a5a78'],
-  ['mines', 5040, 1284, 4, 4, '#8a6a4a'],
-  ['clockwork', 6320, -316, 6, 5, '#98744e'],
-  ['canopy', -4560, -1596, 5, 4, '#5a8a62'],
-  ['marsh', -8400, -316, 9, 3, '#6a8060'],
-  ['harbour', 1840, -1916, 7, 4, '#5a78a0'],
-  ['edge', 9680, -1180, 6, 5, '#a07880'],
-  ['sleeper', 6960, -2236, 10, 2, '#8a5068'],
-  ['overflow', -2640, 2564, 6, 4, '#4a6aa0'],
-  ['underside', 1200, 2564, 4, 3, '#5a5aa0'],
-  ['seam', 3760, 2884, 5, 3, '#a05a5a'],
-  ['still', 7600, 1284, 4, 4, '#7a88a0'],
-  ['unfinished', 13520, -1180, 6, 4, '#3a68a8'],
-  ['samehill', -12240, -316, 6, 2, '#88986a'],
-  ['thumbnail', -9680, -1916, 6, 4, '#a08a5a'],
-  ['deadair', 3120, -3516, 4, 5, '#6a6a78'],
-  ['blank', -1360, -1916, 5, 3, '#a8a4a0'],
-]
-
 // Caves of nobody in particular: every room differs, and all of them lead on.
 function cave(cols, lines, seed) {
   const wide = cols * 40
@@ -96,19 +75,14 @@ function cave(cols, lines, seed) {
   })
 }
 
-/** Eighteen lands of the size and at the places of the real ones, for the map. */
-export const country = places.map(([id, left, top, cols, lines, tint], seed) => ({
-  sight: {
-    id,
-    name: 'The ' + id[0].toUpperCase() + id.slice(1),
-    tint,
-    left,
-    top,
-    right: left + cols * 640,
-    bottom: top + lines * 320,
-  },
-  land: { id, at: [left, top], look, rooms: cave(cols, lines, seed) },
-}))
+/** The lands of the world but the Burrows, each filled with caves, for the map. */
+export const country = places
+  .filter(({ id }) => id !== 'burrows')
+  .map((sight, seed) => {
+    const { id, left, top, right, bottom } = sight
+    const rooms = cave((right - left) / 640, (bottom - top) / 320, seed)
+    return { sight, land: { id, at: [left, top], look, rooms } }
+  })
 
 /** Every room of all of them, as a save remembers it. */
 export const everywhere = country.flatMap(({ land }) => land.rooms.map(({ at }) => land.id + ':' + at))

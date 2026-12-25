@@ -370,6 +370,32 @@ test('A ride of ones own needs a drawing and nothing else', () => {
   assert.ok(world.h.ground && world.h.x > at(28, 0).x)
 })
 
+test('One that only runs up waits at its halfway when called, then goes on, and home at last', () => {
+  const post = ride({ w: 40, h: 20, oneway: true, lingers: 2, paint() {} })
+  const world = open(
+    spread({ a: post({ id: 'a', to: [20, 0], halfway: [10, 0] }) }, { a: 10 }),
+    at(10, 16),
+  )
+  const { h, run } = world
+  const it = world.thing('a')
+  const [halt] = it.halts
+  run('', 10)
+  run('use', 1)
+  assert.ok(run('', 1200, () => it.s > halt.s - 20))
+  run('jump', 1)
+  assert.ok(run('', 120, () => !h.ride))
+  // It has gone on to its end without her and is called back from there.
+  assert.ok(run('', 900, () => it.s > it.line.length - 1))
+  run('use', 1)
+  assert.ok(run('', 900, () => it.bound === null && Math.abs(it.s - halt.s) < 1))
+  run('', 120)
+  assert.ok(Math.abs(it.s - halt.s) < 1, 'it has left without her')
+  run('use', 1)
+  assert.ok(run('', 1200, () => !h.ride))
+  assert.ok(gap(h, it.ends[1]) < 90, `${h.x - it.ends[1].x}`)
+  assert.ok(run('', 900, () => it.s < 1))
+})
+
 test('A boat follows its water and lies stuck without any', () => {
   const pool = {
     always: true,

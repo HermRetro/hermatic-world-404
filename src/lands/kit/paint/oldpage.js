@@ -61,10 +61,13 @@ function aged(material, ease) {
   }
 }
 
+// Kept for every land by itself: two of them may share a look, and after a new game it is another land.
 const former = new WeakMap()
 function before(land, name) {
   const look = lookOf(land, name)
-  if (former.has(look)) return former.get(look)
+  if (!former.has(land)) former.set(land, new Map())
+  const known = former.get(land)
+  if (known.has(look)) return known.get(look)
   const all = (list, ease) =>
     Object.fromEntries(Object.entries(list ?? {}).map(([name, one]) => [name, aged(one, ease)]))
   const old = Object.create(land)
@@ -75,7 +78,7 @@ function before(land, name) {
     back: aged(look.back, wall),
     backs: all(look.backs, wall),
   }
-  former.set(look, old)
+  known.set(look, old)
   return old
 }
 
