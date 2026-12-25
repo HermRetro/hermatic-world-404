@@ -96,7 +96,8 @@ export function poseOf(it, w) {
   }
   const look = eyes(it, w)
   if (it.paper) return { ...look, turn: false, ...receiving(it, seat ?? (lies ? 0 : undefined)), ...all }
-  const holds = spot.carries
+  // Set down on arriving.
+  const holds = spot.at === undefined ? spot.carries : undefined
   if (it.climbing)
     return { ...look, gaze: 0, turn: false, act: 'climb', step: Math.floor(it.y / 7) & 1, ...all }
   if (it.walking) {

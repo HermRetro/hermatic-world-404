@@ -194,6 +194,54 @@ test('A crate is climbed, and where the bridge is missing they wait for it', () 
   assert.ok(run('', second * 9, () => it.spot === errand.stops[1]))
 })
 
+test('What is carried is set down on arriving, and without a chair nobody sits', () => {
+  const game = street(17.02, at(60, 0, 7))
+  const { thing, run, w } = game
+  const toma = thing('toma')
+  assert.equal(poseOf(toma, w).act, 'carry')
+  assert.equal(poseOf(toma, w).holds, 'parcel')
+  const sitting = street(19, at(60, 0, 7))
+  const him = sitting.thing('toma')
+  const pose = poseOf(him, sitting.w)
+  assert.ok(pose.seat > 5 && pose.seat < 14 && pose.job === 'drinks')
+  sitting.w.remove(sitting.thing('chair'))
+  sitting.run('', 2)
+  assert.equal(poseOf(him, sitting.w).seat, undefined)
+  run()
+})
+
+test('A ladder is climbed hand over hand, up and down', () => {
+  const route = {
+    clock: (w) => w.time % 40,
+    every: 40,
+    stops: [
+      { at: 0 },
+      { at: 1, to: [10, -5], by: [[8, 0], { straight: [8, -5] }] },
+      { at: 20, by: [[8, -5], { straight: [8, 0] }] },
+    ],
+  }
+  const den = lane({ a: person({ id: 'fen', look: 'fen', route }) })
+  den.rooms[0].map = den.rooms[0].map
+    .split('\n')
+    .map((one, n) =>
+      n === 11
+        ? one.slice(0, 10) + '$===' + one.slice(14)
+        : n > 11 && n < 16
+          ? one.slice(0, 10) + '|' + one.slice(11)
+          : one,
+    )
+    .join('\n')
+  const { thing, run, w } = open(den, spot(20))
+  const it = thing('fen')
+  const seen = new Set()
+  const watch = () => void seen.add(poseOf(it, w).act)
+  assert.ok(run('', second * 15, () => (watch(), it.spot === route.stops[1])))
+  assert.ok(it.y <= spot(0).y - 78, String(it.y))
+  assert.ok(seen.has('climb'))
+  assert.ok(run('', second * 30, () => it.spot === route.stops[2]))
+  assert.equal(it.y, spot(0).y)
+})
+
 test('A clock that runs backwards takes them back along the same places', () => {
   const { thing, run, w } = open(bench, at(20, 2))
   const otis = thing('otis')

@@ -99,7 +99,7 @@ export function inHand(it, b, w) {
   if (!h || w.carried || h.hold || h.ride) return
   const parcel = owed(it, w)
   if (!parcel || Math.abs(h.x - it.x) > near || Math.abs(h.y - it.y) > 40) return
-  const x = Math.round(h.x) + (Math.sign(it.x - h.x) || 1) * 9
+  const x = Math.round(h.x) + (Math.sign(it.x - h.x) || 1) * 12
   const y = Math.round(h.y) - (h.low ? 9 : 15)
   if (parcel.paper) envelope(b, x, y, seedOf(parcel.needs))
   else parcel.shows?.(b, x, y + 3)

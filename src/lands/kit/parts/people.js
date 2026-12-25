@@ -16,21 +16,24 @@ export { bagOf, handOver } from './folk/bag.js'
 // when she comes, say a line or two, and notice more than they let on.
 const seedOf = (text) => [...text].reduce((n, char) => (n * 31 + char.charCodeAt(0)) % 9973, 7)
 
+// Days, letters and thanks lead to other things, and printing somebody should not print them all.
+function apart(it, links) {
+  for (const [name, value] of Object.entries(links))
+    Object.defineProperty(it, name, { value, writable: true, configurable: true })
+}
+
 function begin(it, w) {
   it.seed = seedOf(it.id)
   it.dir = it.face
   it.mood = it.feels
   it.said = new Map()
   it.seen = {}
-  it.plans = new Map()
-  it.trip = setOut()
-  it.post = []
-  it.thanks = []
+  apart(it, { plans: new Map(), trip: setOut(), post: [], thanks: [], paper: null, latest: null })
   Object.assign(it, { clock: 0, talks: 0, turn: 0, stride: 0, since: 0, next: 6, spoken: 0, vy: 0 })
   Object.assign(it, { glance: 0, nod: 0, greeted: -1, stuck: 0, woken: -1, last: -9, hour: 18 })
   Object.assign(it, { murmured: 0, chatted: 0, again: 0, holding: 0, struck: 0 })
-  Object.assign(it, { telling: null, heed: null, under: null, weather: 'clear', paper: null })
-  Object.assign(it, { spot: null, latest: null, muttered: null })
+  Object.assign(it, { telling: null, heed: null, under: null, weather: 'clear' })
+  Object.assign(it, { spot: null, muttered: null })
   it.close = it.walking = it.climbing = it.sleeping = it.ready = it.busy = false
   it.away = !w.meets(it)
 }

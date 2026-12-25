@@ -119,6 +119,9 @@ function lying(b, p, me) {
   }
   const { ctx } = b
   ctx.save()
+  ctx.beginPath()
+  ctx.rect(-roomy[0], -roomy[1], 2 * roomy[0], roomy[1])
+  ctx.clip()
   ctx.translate(-14, -3 - (me.chin ?? me.face.chin))
   me.face(b, { ...p, gaze: 0, turn: false })
   ctx.restore()
@@ -127,10 +130,10 @@ function lying(b, p, me) {
 }
 
 // Under a coat that goes down to the ground only the tips of the shoes come and go.
-function tips(b, p, { boot = ['#98544e', '#603449'] } = {}) {
+function tips(b, p, dx, { boot = ['#98544e', '#603449'] } = {}) {
   const step = p.act === 'walk' || p.act === 'carry' ? [-2, 0, 2, 0][p.step ?? 1] : 0
   for (const i of [0, 1]) {
-    const x = i ? 1 + step : -6 - step
+    const x = dx + (i ? 1 + step : -6 - step)
     b.d(ink, x, -5, 8, 5)
     b.d(boot[1 - i], x + 1, -4, 6, 3)
   }
@@ -186,7 +189,7 @@ export function shape(b, p, me) {
     me.behind?.(b, p)
     if (!crosses) reachFor([farX, farY], deed.far ?? acts.idle(p).far)
   })
-  if (!sits && me.long) tips(b, p, me.legs)
+  if (!sits && me.long) tips(b, p, dx, me.legs)
   else if (!sits) legs(b, p, { ...me.legs, x: dx + (me.legs?.x ?? 0) })
   above(() => {
     me.body(b, 0, 0, sits ? hip : Infinity)

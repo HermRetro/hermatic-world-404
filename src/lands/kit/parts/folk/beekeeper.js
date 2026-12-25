@@ -133,10 +133,12 @@ const working = {
 export const beekeeper = folk(working)
 
 // Hob has put a chimney on his: a hat that is lit keeps the ones off that did not read the sign.
-const chimney = pattern(-3, -12, [
+const chimney = pattern(-3, -19, [
   '.KKKKKK.',
   'KgsssgVK',
   'KKKKKKKK',
+  '.KgsgVK.',
+  '.KgsgVK.',
   '.KgsgVK.',
   '.KgsgVK.',
   '.KoGooK.',
@@ -162,7 +164,7 @@ export const hob = folk({
       const u = w.reduced ? i / 4 : (t * 0.3 + i / 4) % 1
       const size = u < 0.3 ? 2 : u < 0.75 ? 4 : 3
       const x = 1 - u * 13 + Math.sin(u * 6 + i) * 2
-      b.d(u < 0.5 ? '#c5b6b1' : '#857d96', x, -40 - u * 18 + low, size, size)
+      b.d(u < 0.5 ? '#c5b6b1' : '#857d96', x, -46 - u * 18 + low, size, size)
     }
   },
 })

@@ -19,9 +19,22 @@ const poses = [
   { act: 'carry', step: 2 },
   { act: 'climb', step: 1 },
 ]
+// Some of them in what else they can have on.
+const dressed = [
+  ['ash', 'hat'],
+  ['sol', 'nightcap'],
+  ['etta', 'wet'],
+  ['maybe', 'nose'],
+  ['maybe', 'full'],
+  ['hodge', 'scarf'],
+  ['stranger', 'hat'],
+  ['burl', 'bare alone'],
+].map(([name, wears]) => ({
+  show: (ctx, x, y, pose, dir) => looks[name].show(ctx, x, y, { ...pose, wears }, dir),
+}))
 const row = 60
 const step = 50
-const all = Object.values(looks)
+const all = [...Object.values(looks), ...dressed]
 
 function shadow(draw) {
   const page = document.createElement('canvas')
@@ -41,7 +54,7 @@ const gallery = {
     b.d('#8a86a0', x, y - 54, 640, row)
     b.d('#5d5878', x, y, 640, 1)
     // Two of them are as long as two others.
-    const long = one === looks.etta || one === looks.dot
+    const long = one === looks.etta || one === looks.dot || one === dressed[2]
     for (const [i, pose] of poses.entries())
       if (!long || i % 2) one.show(b.ctx, x + 26 + i * step, y, { ...still, act: 'idle', ...pose }, 1)
     const dark = shadow((ctx, u, v) => one.show(ctx, u, v, { ...still, act: 'work', n: 1 }, 1))
