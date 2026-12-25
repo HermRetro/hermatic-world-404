@@ -84,7 +84,9 @@ export function lined(art, it, w) {
         back(b, it, w)
         for (const one of lamps) if (one.lit) lamp(b, one.x, one.y, true)
         for (const door of doors) trapdoor(b, door.x + size.x, door.y, size.w / 2 + 1, door.open)
-        for (const halt of it.halts) standing(b, halt.x, halt.y, w.found.has(halt.id))
+        if (!art.ledge)
+          for (const halt of it.halts)
+            if (w.meets(it, halt.when)) standing(b, halt.x, halt.y, w.found.has(halt.id))
         for (const { x, y } of shining()) emit(b.ctx, x, y, 58, undefined, 0.8)
         art.live?.(it, b, w, t)
       },
@@ -98,7 +100,8 @@ export function lined(art, it, w) {
 
   function shining() {
     const list = lamps.filter((one) => one.lit).map(({ x, y }) => ({ x, y: y + 8 }))
-    for (const halt of it.halts) if (w.found.has(halt.id)) list.push({ x: halt.x + 8, y: halt.y - 28 })
+    for (const halt of art.ledge ? [] : it.halts)
+      if (w.found.has(halt.id)) list.push({ x: halt.x + 8, y: halt.y - 28 })
     return list
   }
 }
@@ -142,7 +145,7 @@ function sheet(paint) {
 }
 
 // How far around the line its drawing may reach.
-const [aside, over] = [70, 130]
+const [aside, over] = [70, 200]
 
 function piece(paint, line, x, y) {
   let from = Infinity
@@ -244,7 +247,7 @@ function dig(ctx, it, w, size, holes, doors, from, to, x0, y0) {
   measure()
   const image = ctx.createImageData(cell, cell)
   const out = new Uint32Array(image.data.buffer)
-  const look = it.land.look
+  const { look } = it.land
   // Not where a trapdoor closes it already.
   const hinged = (px, py) =>
     doors.some((one) => Math.abs(px - one.x - size.x) <= size.w / 2 + 2 && Math.abs(py - one.y) < 12)
@@ -262,7 +265,7 @@ function dig(ctx, it, w, size, holes, doors, from, to, x0, y0) {
         out[y * cell + x] = wx % 13 ? planks[deep] : planks.at(-1)
         continue
       }
-      const here = w.plane.landAt(wx, wy)?.look ?? look
+      const here = size.look ?? w.plane.landAt(wx, wy)?.look ?? look
       out[y * cell + x] = inside
         ? (here?.back ?? clay).tone(wx, wy, Math.min(above[i], below[i], beside[i]) * 1.5)
         : natural(here).tone(wx, wy, above[i], below[i], beside[i])
