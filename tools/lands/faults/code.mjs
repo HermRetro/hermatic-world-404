@@ -221,3 +221,9 @@ function optional(node) {
     )
   return false
 }
+
+/** Every option that a part of the kit may be given, as far as its code tells: its own and those of all things. */
+export function optionsOf(name, file) {
+  const home = homeOf(name, file)
+  return home && new Set([...namesIn(home), ...general()])
+}

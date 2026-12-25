@@ -102,6 +102,8 @@ A stop is `{ at: 12, to: [21, -3] }`: **when they set out** for it, not when the
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | only a few drawings: no chair, nothing in the hands | `counter keeper stranger etta dot`                                                                                                                                                                                                                                                                                                              |
 
+Some have a second name for the same drawing: `station` is the conductor, `osa` = `ferryman`, `ada` = `vane`, `bram` = `gauge`, `ren` = `diver`, `nell` = `mender`, `pim` = `postman`.
+
 `wears`: `ash` hat, `cal` cap, `sol` nightcap, `maybe` nose, ink, full, `stranger` hat, `etta` wet, `burl` alone, bare, `hodge` scarf. For who belongs to which land, see the plan of the land.
 
 ### `letterFor`
@@ -168,7 +170,7 @@ What all of them take:
 | `tune`   | any tune        | the name of the only tune it answers                                                                                                       |
 | `naps`   | none            | hours it sleeps, `[22, 6]`                                                                                                                 |
 | `when`   | always          | it is only there while the signal holds, and lets go of what it had                                                                        |
-| `dye`    | its own         | other colours; ready ones are `coats jay jackdaw snowy rabbit dove`                                                                        |
+| `dye`    | its own         | other colours; ready ones are `coats`, `jay`, `jackdaw`, `snowy`, `rabbit`, `dove`                                                         |
 | `turned` | `false`         | it lives on the ceiling                                                                                                                    |
 | `minds`  | `true`          | `false`: does not look up when something is finished                                                                                       |
 | `face`   |                 | the way it looks first                                                                                                                     |
@@ -223,6 +225,8 @@ m: life.magpie({ id: 'magpie', nest: [0, 0] }),
 Size 1 (12 by 7 px, weight 0.4) leaps to a tune and away from her; size 2 is a toad (22 by 14 px, weight 0.8) whose back throws her up 128 px, eight squares.
 
 `size: 1`; `range: 60`; `shy: 46`. A frog falls silent near a heron.
+
+It **calls `croak`** every few seconds, heard 160 px away, but only while she sits still or is more than 90 px off. A [`listener`](strange.md#listener) with `tune: 'croak'` that near hears it. `when` makes it be there only at times: `when: (w) => w.weather() === 'rain'`. For a frog she records with a tape, or one that has to croak right beside her, take [`humming`](strange.md#humming).
 
 ```js
 at(20, 55, life.frog({ id: 'toad', size: 2 })),
@@ -643,6 +647,8 @@ far.lanternFar({ on: 'far', id: 'lamp', from: ledge, hint: { x: ledge.x + 200, y
 
 `far.stilt({ on, tall: 210, pace: 21, hint, stands })` is the heron, large; `far.strider({ on, way: 1, pace: 30, tall: 176, hint })` only its legs. It is one animal: within one hour it is in one land only.
 
+A land with a heron of its own asks `far.taken('stilt', w, land)` whether it is somewhere else, and calls `far.apart('stilt', w, land)` in every step it is seen.
+
 ### `leviathan`
 
 `far.leviathan({ on, y, way: -1, pace: 17 })`: a village swimming by. Needs a high open room.
@@ -692,13 +698,58 @@ import { page } from '../kit/parts/finds/page.js'
 import { journal, paperOf } from '../kit/text/pages.js'
 ```
 
-What can be read is a paper: `leaves`, one after the other, turned with left and right. A leaf is a text or `{ title, text, by, art(pen, w, h), tall: 60, shows }`. `shows` says in a sentence, with a capital and a full stop, what is drawn; `art` without it throws. The pen has `line dot path box ring hatch arrow words girl crumb tree house water star clock` and `use('faint' | 'second' | 'ink')`. A text too long for a phone goes on over the page by itself.
+What can be read is a paper: `leaves`, one after the other, turned with left and right. A leaf is a text or `{ title, text, by, art(pen, w, h), tall: 60, shows }`. `shows` says in a sentence, with a capital and a full stop, what is drawn; `art` without it throws. [What the pen can do](#drawings-on-paper) stands below. A text too long for a phone goes on over the page by itself.
 
 `look`: `letter torn postcard map tape ledger child slate night cookery notice blue old`.
 
 What she has read is in her book for good, as `page:<id>`. **Something with `leaves` needs an `id`, or it can be read but is never in her book.**
 
 Which: a few words on the way `sign`; the name of a thing `label`; words in the rock `carving`; large and coloured `poster`; something to take along `note` or `page`; many pages in one place `book`.
+
+### Drawings on paper
+
+The words of a land stand in its `texts.js`, what is drawn beside them in its `drawings.js`, by the same names. `papers` in `texts.js` says with `shows` what a drawing is of; whoever draws adds `tall` and `art`:
+
+```js
+// texts.js
+export const papers = {
+  plums: { title: 'Plums', look: 'cookery', text: 'Text one.', shows: 'A bowl of plums on a cloth.' },
+}
+// drawings.js
+import { cream } from '../kit/text/tints.js'
+export default {
+  plums: {
+    tall: 60,
+    art(pen, width) {
+      pen.from(width >> 1).ring(0, 30, 24, 10).use(cream).disk(-8, 28, 5).disk(6, 27, 5)
+    },
+  },
+}
+// where the things stand
+import { drawn } from '../kit/text/pages.js'
+const leaves = drawn(papers, drawings)
+at(40, 75, note({ id: 'plums', look: papers.plums.look, leaves: leaves.plums })),
+```
+
+`tests/lands/drawings.test.mjs` finds both files by itself: every drawing needs a paper of that name with `shows`, and has to stay on its sheet.
+
+All strokes return the pen, so they can be written one after the other. Coordinates are pixels, whole numbers.
+
+| stroke                                                                |                                                                                                    |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `use('ink' \| 'second' \| 'faint' \| colour)`                         | the colour from now on, `use()` is ink again; papers have three of their own, more in `tints.js`   |
+| `from(x, y)`                                                          | moves the zero: after `from(width >> 1)` a drawing lies round its middle on narrow sheets and wide |
+| `ruler(true)`                                                         | straight lines, `ruler(false)` by hand again                                                       |
+| `line(x, y, X, Y)`, `arrow(…)`, `dot(x, y, r)`                        |                                                                                                    |
+| `path([x, y, x, y, …])`, `curve([…])`, `dotted([…], gap)`             | through many points: with corners, round, as dots                                                  |
+| `fill([…])`, `shape([…], inside, round)`                              | a filled outline; the same with a line of ink round it                                             |
+| `box(x, y, w, h)`, `ring(x, y, r, ry)`, `disk(x, y, r, ry)`, `arc(…)` | `ry` for an ellipse                                                                                |
+| `hatch(x, y, w, h, gap)`                                              | shade                                                                                              |
+| `words(text, x, y, options)`                                          | small letters                                                                                      |
+| `glue(x, y, (b) => …)`                                                | a painted picture, with a brush                                                                    |
+| `girl crumb tree house water star clock`                              | ready ones: she, a loose square, …; `(x, y, …)` is the foot                                        |
+
+`mirrored(points)` and `placed(points, x, y, turn, large)` from `kit/text/sketch.js` make a whole outline of half a one, and turn and move one. Look at papers with `node tools/lands/papers.mjs out.png seam unfinished/jugs`, and with `--view 171` as on a phone.
 
 ### `sign`
 

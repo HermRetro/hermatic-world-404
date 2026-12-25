@@ -45,17 +45,19 @@ All paths are below `src/lands/kit/`. `parts/loads/crate.js` means `import { cra
 
 **Measures you need all the time**
 
-|                                                                     | squares                                                    |
-| ------------------------------------------------------------------- | ---------------------------------------------------------- |
-| ledge she reaches with a jump, empty-handed, with a crate or a loaf | 4                                                          |
-| … with a stone on her head                                          | 3                                                          |
-| … from the top of a crate, a barrel or a stone                      | 5                                                          |
-| … from a chair 4, from a ball                                       | 7                                                          |
-| ledge that stops her for certain                                    | 5, or 6 if there is a crate about                          |
-| gap she jumps, safe                                                 | 8                                                          |
-| opening for her                                                     | 3 high                                                     |
-| … with a crate, stone, jar, lantern, loaf or hatbox                 | 3 high                                                     |
-| … with a barrel, chair, gnome or roadsign                           | 4 high; in a lower one she is stuck until she sets it down |
+|                                                                                                 | squares                                                                          |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| highest ledge above the floor she reaches with a jump, also with a crate or a stone on her head | 3                                                                                |
+| … when a crate or a stone lies about to climb on                                                | 4                                                                                |
+| … with two crates to put on top of each other, or a barrel                                      | 5                                                                                |
+| … with a ball                                                                                   | 6                                                                                |
+| wall that stops her for certain                                                                 | 4; 5 with a crate or a stone about, 6 with two crates or a barrel, 7 with a ball |
+| gap she jumps, safe                                                                             | 8                                                                                |
+| opening for her                                                                                 | 3 high                                                                           |
+| … with a crate, stone, jar, lantern, loaf or hatbox                                             | 3 high                                                                           |
+| … with a barrel, chair, gnome or roadsign                                                       | 4 high; in a lower one she is stuck until she sets it down                       |
+
+Ledges and walls are counted from the floor she stood on at first, not from the top of the load. The measures are the same as in the table of [her body](../lands.md#her-body), which also has the gaps for every height.
 
 A throw while running lands a loaf or a crate 19 squares on and a stone 12. While jumping it is 26 and 16. Up + E throws a crate 9 squares up and a stone 7.
 
@@ -139,7 +141,7 @@ It breaks from 285 px/s on: a fall of about three squares, or any throw. From co
 const things = [at(8, 16, crate({ id: 'box' })), at(9, 16, crate({ id: 'box2' }))]
 ```
 
-It has no options of its own. Two on top of each other are a step of two squares. A jump from the upper one reaches 5. It stops a `draft` when it stands on its mouth and holds a `gate` open. It does not break anything. Not beside a wall of 4 squares that shall stop her: she climbs it from the crate.
+It has no options of its own. Two on top of each other are a step of two squares. A jump from one reaches a ledge of 4, from the upper one of two 5. It stops a `draft` when it stands on its mouth and holds a `gate` open. It does not break anything. A wall that shall stop her is 5 high where a crate is about, 6 where there are two.
 
 ### `barrel`
 
@@ -165,11 +167,11 @@ It does not stay on a plate that it rolls over. Set down by hand it stands still
 const things = [at(8, 16, ball({ id: 'ball' })), at(24, 16, plate({ sets: 'open', weight: 2 }))]
 ```
 
-Its square is the middle, and it needs three free squares in width and height. She reaches a ledge of 7 from it. It does not pass an opening of 3 squares; make it 4. It cannot be lifted, and nothing brings it back out of a pit until it goes home.
+Its square is the middle, and it needs three free squares in width and height. She reaches a ledge of 6 from it. It does not pass an opening of 3 squares; make it 4. It cannot be lifted, and nothing brings it back out of a pit until it goes home.
 
 ### `stone`
 
-`parts/loads/stone.js`. A squared stone that weighs 2. She walks slower with it, jumps only 3 squares and goes to the bottom in water. No options of its own.
+`parts/loads/stone.js`. A squared stone that weighs 2. She walks slower with it, jumps shorter (gaps of 5 instead of 8) and goes to the bottom in water. No options of its own.
 
 ```js
 const things = [at(8, 16, stone({ id: 'stone' })), at(14, 16, plate({ sets: 'open', weight: 2 }))]
@@ -199,7 +201,7 @@ Use `(load) => load.what === 'hatbox' && load.awake` in `takes` for a rest that 
 at(8, 16, chair({ id: 'chair', left: true }))
 ```
 
-As a step it is worth nothing: a jump from it reaches 4, as from the ground.
+As a step it is worth nothing: a jump from it reaches 3, as from the ground.
 
 ### `gnome`
 
@@ -1107,7 +1109,7 @@ The tools are found in the world. A thing with `gear: 'cable'` is only there for
 
 **Cable.** Between 24 and 144 px long, for sockets and rings. A joined wire is saved.
 
-**Umbrella.** Held Jump opens it while she falls. A leap with it crosses 14 squares, a glide goes 2.3 squares for each square she falls. It needs 68 px free above her feet. Upside down it is a boat on still water. Of the parts here `draft`, `gust` and `thermal` answer to it.
+**Umbrella.** Held Jump opens it once she falls fast. For a leap she lets go and presses Jump again near the top: 13 squares are easy, a glide goes 2.3 squares for each square she falls. It needs 68 px free above her feet. Upside down it is a boat on still water. Of the parts here `draft`, `gust` and `thermal` answer to it.
 
 ## Making a machine of your own
 

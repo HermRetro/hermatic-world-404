@@ -193,6 +193,7 @@ test('under: down through one pond and up through the other', () => {
   assert.ok(h.turned)
   run('right', 1.6 * second)
   run('right+jump', 40)
+  run('', second, () => h.ground)
   until('right', 20)
   assert.ok(h.ground && Math.round(down()) === 9, 'she walks along the roof')
   until('right', 27)

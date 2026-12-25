@@ -373,26 +373,26 @@ at(124, 15, square({ id: 'moss', from: 'grass', home: 'gap' })),
 at(134, 13, hole({ id: 'gap', keep: 'whole', view: 'stars' })),
 ```
 
-| Option    | Default    |                                                                                                                        |
-| --------- | ---------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `art`     |            | one of the sixty-four in `squares/list.js`, such as `'marsh-2'`. Gives picture, habits and hole. An unknown one throws |
-| `id`      |            | needed without `art`                                                                                                   |
-| `from`    | `'ground'` | `ground grass brick water sea night snow window fire coin wheat dusk gold blank letter:W`                              |
-| `home`    |            | the `id` of its hole, `'land/id'` in another land                                                                      |
-| `roam`    | 40         | pixels it potters about; 0: it stays                                                                                   |
-| `place`   |            | `(w, it) => [x, y]` holds it on something that moves until she has it                                                  |
-| `runsOff` |            | `{ way: 1, speed: 230 }`: it only runs that way, faster than she (196 px/s), until it is stopped                       |
-| `tame`    | false      | comes without her sitting                                                                                              |
-| `trust`   |            | signals or `(w, it) => bool`: until then it never comes                                                                |
-| `note`    | its own    | 0 to 4                                                                                                                 |
+| Option    | Default    |                                                                                                                              |
+| --------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `art`     |            | one of the sixty-four in `parts/squares/list.js`, such as `'marsh-2'`. Gives picture, habits and hole. An unknown one throws |
+| `id`      |            | needed without `art`                                                                                                         |
+| `from`    | `'ground'` | `ground grass brick water sea night snow window fire coin wheat dusk gold blank letter:W`                                    |
+| `home`    |            | the `id` of its hole, `'land/id'` in another land                                                                            |
+| `roam`    | 40         | pixels it potters about; 0: it stays                                                                                         |
+| `place`   |            | `(w, it) => [x, y]` holds it on something that moves until she has it                                                        |
+| `runsOff` |            | `{ way: 1, speed: 230 }`: it only runs that way, faster than she (196 px/s), until it is stopped                             |
+| `tame`    | false      | comes without her sitting                                                                                                    |
+| `trust`   |            | signals or `(w, it) => bool`: until then it never comes                                                                      |
+| `note`    | its own    | 0 to 4                                                                                                                       |
 
 Sets `square:<art>` once she has it, `home:<art>` once it is home; both are for the whole world. Without `art` only its hole remembers. With `art` it follows her into other lands and through a saved game (`with:<art>`), without `art` it does neither.
 
 It goes on doing its work: `fire` is hot light, `window` light, `night` dark, `water` pours. It keeps 92 px from her when she runs. It leaps through walls, so do not hang a hole within 104 px of a place she should not solve it from.
 
-To ask: `squareAt(w, x, y, from)` from `square.js` finds one that lies or is carried near a place, `isWithHer(w, art)` and `deliver(w, art)` are in `squares/company.js`.
+To ask: `squareAt(w, x, y, from)` from `square.js` finds one that lies or is carried near a place, `isWithHer(w, art)` and `deliver(w, art)` are in `parts/squares/company.js`.
 
-Each of the sixty-four is in one place only. If you move one, change `squares/list.js` too.
+Each of the sixty-four is in one place only. If you move one, change `parts/squares/list.js` too.
 
 ### `hole`
 
@@ -417,7 +417,7 @@ Something that mends waits for `home:<art>` or for the signal of `keep`. The hol
 
 | Option   | Default            |                                                                                   |
 | -------- | ------------------ | --------------------------------------------------------------------------------- |
-| `art`    |                    | one of the eight in `squares/list.js`, by its land. Gives all below               |
+| `art`    |                    | one of the eight in `parts/squares/list.js`, by its land. Gives all below         |
 | `to`     | from `art`         | `[[x, y], ...]` the corners of its way, world pixels, its middle                  |
 | `home`   | from `art`         | `{ x, y }` middle of the lower edge of its hole, world pixels                     |
 | `speed`  | 900                | px/s in open sky and rock; past rooms never over 620                              |
@@ -667,7 +667,7 @@ at(116, 15, sings({ id: 'glasses', order: [0, 2, 4], songs: { sung: [4, 2, 0] },
 | `pause` | 3           | seconds of silence after which it answers                                      |
 | `does`  |             | `(name, it, w)`, name null for a wrong one                                     |
 
-Its square is the middle of the row. It answers 0.8 s after as many notes as the song has, and shows with small lights how many were in their place.
+Its square is the middle of the row. How many notes were right is counted by `judge(songs, sung)` in the same file, for a part of your own. It answers 0.8 s after as many notes as the song has, and shows with small lights how many were in their place.
 
 ### `bygone`
 
@@ -733,7 +733,7 @@ This part shows what was there `by` (0.5) s ago, with her in it. For mirrors, wi
 
 ### `elsewhere`
 
-Shows the part of the picture whose middle foot is at `from: { x, y }`. That place has to be on the screen; when it is not, the last picture stays. For a place that is far take `small` (`parts/views/small.js`, look-and-sound).
+Shows the part of the picture whose middle foot is at `from: { x, y }`. That place has to be on the screen; when it is not, the last picture stays. For a place that is far take [`small`](look-and-sound.md#small).
 
 ### `mosaic`
 
@@ -841,7 +841,7 @@ The ground on the right rises two squares, with her, the crate and a lamp that i
 const rising = {
   map: `
 #......................................#
-#............................###########
+#......................................#
 #............................###########
 #............................###########
 #...............m............###########

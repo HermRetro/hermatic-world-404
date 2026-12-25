@@ -375,7 +375,7 @@ test('the book names every call and field of the world, of her and of her tools 
 test('the book names nothing that is not there', () => {
   const { w } = lane(level)
   // Set by whoever needs them, so they are not there from the beginning.
-  const later = new Set(['beside', 'game', 'reeling'])
+  const later = new Set(['beside', 'game'])
   for (const name of inBook(/\bw\.(\w+)/g))
     assert.ok(later.has(name) || name in w, 'there is no w.' + name)
   for (const [, part, name] of book.matchAll(/\bw\.(plane|sky|gear)\.(\w+)/g))
