@@ -7,6 +7,7 @@ import { mood } from '../../kit/parts/creatures/being.js'
 import { footing } from '../../kit/steer.js'
 import { across, down, fold, house, wire } from '../look/places.js'
 import { falling } from './line/strokes.js'
+import { prompts } from '../../words.js'
 
 /** Where it sits first, where its slope meets the Wire, and where on that it sits down. */
 export const perches = { first: [164, 34], corner: [148, wire.row], last: 146.2 }
@@ -155,7 +156,7 @@ const kind = animal('cat', {
     settle(it, w.on(it.land, 'cat-up') ? whole : 0)
   },
   hum: () => 'cat',
-  prompt: (it) => (it.way < whole || it.in || it.pace ? null : 'Stroke'),
+  prompt: (it) => (it.way < whole || it.in || it.pace ? null : prompts.touch),
   // It leans on her hand, once. Then it remembers that it is a cat.
   use(it, w, h) {
     if (it.fond > 0) {

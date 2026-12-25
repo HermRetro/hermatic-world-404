@@ -4,13 +4,14 @@ import { at } from '../../kit/place.js'
 import { across, down, house, kite, stamp, wire } from '../look/places.js'
 import { print } from '../look/print.js'
 import { swing, touch } from './touch.js'
+import { prompts } from '../../words.js'
 
 const ink = '#11172f'
 
 // It hangs beside the door. Somebody in there has one as well.
 const bell = touch({
   id: 'house-bell',
-  verb: 'Ring',
+  verb: prompts.ring,
   sound: 'chime',
   lasts: 1.6,
   after(it, w) {
@@ -31,7 +32,7 @@ const bell = touch({
 const answers = 3.4
 const barrel = touch({
   id: 'barrel',
-  verb: 'Knock',
+  verb: prompts.knock,
   sound: 'knock',
   lasts: answers,
   w: 32,
@@ -59,7 +60,7 @@ const barrel = touch({
 const rises = 5
 const chimney = touch({
   id: 'chimney',
-  verb: 'Blow',
+  verb: prompts.blow,
   sound: 'fizzle',
   lasts: rises,
   h: 22,
@@ -85,7 +86,7 @@ const chimney = touch({
 const corner = touch({
   id: 'loose-corner',
   reach: 8,
-  verb: 'Lift',
+  verb: prompts.lift,
   sound: 'paper',
   lasts: 1.5,
   after: (it, w) => w.noise('flap', it.x, it.y, { volume: 0.4 }),
@@ -108,7 +109,7 @@ const lake = [across(stamp.left) + print.dx, down(stamp.top) + print.dy]
 const fish = touch({
   id: 'printed-fish',
   reach: 6,
-  verb: 'Tap',
+  verb: prompts.tap,
   sound: 'plate',
   lasts: 1.3,
   w: 30,
@@ -134,7 +135,7 @@ const fish = touch({
 // Somebody's washing. One of two.
 const sock = touch({
   id: 'sock',
-  verb: 'Pull',
+  verb: prompts.pull,
   sound: 'line-twang',
   lasts: 1.4,
   paint(b, x, y, u, w, it, t) {
@@ -153,7 +154,7 @@ const sock = touch({
 
 const string = touch({
   id: 'kite-string',
-  verb: 'Pull',
+  verb: prompts.pull,
   sound: 'line-twang',
   lasts: 1.8,
   h: 90,

@@ -1,6 +1,6 @@
 // Small things that answer a hand. Each is told only how long ago she touched it, and paints itself by that.
 //
-//   touch({ verb: 'Ring', sound: 'chime', lasts: 1.2, paint(b, x, y, u, w) { ... } })
+//   touch({ verb: prompts.ring, sound: 'chime', lasts: 1.2, paint(b, x, y, u, w) { ... } })
 //
 // `u` runs from 0 to 1 while it answers and is null at rest. `then(it, w, h)` is what else happens at once,
 // `during(it, w, age, dt)` in every step of the answer, `after(it, w)` at its end; `reach` how near she has to be. With reduced motion it goes straight to what it looks like in the middle.

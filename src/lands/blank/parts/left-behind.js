@@ -3,6 +3,7 @@
 import { at } from '../../kit/place.js'
 import { emit } from '../../../lighting/lights.js'
 import { touch } from './touch.js'
+import { prompts } from '../../words.js'
 
 const ink = '#1b1430'
 const sky = ['#ffbf73', '#c76a5e', '#5c354a']
@@ -18,7 +19,7 @@ function star(b, x, y, power) {
 // The half gilded letter is still wet at the edge: a light runs over it, and flakes of gold come down.
 const letter = touch({
   id: 'gilded',
-  verb: 'Tap',
+  verb: prompts.tap,
   sound: 'chime',
   lasts: 1.4,
   w: 28,
@@ -39,7 +40,7 @@ const letter = touch({
 // Out of each pot, one after the other, comes a bubble with a small square of evening in it.
 const pots = touch({
   id: 'pots',
-  verb: 'Dip',
+  verb: prompts.touch,
   sound: 'ink-bubble',
   lasts: 2,
   w: 50,
@@ -63,7 +64,7 @@ const pots = touch({
 // One of the squares that were swept up does not want to lie in a heap. It hops away, looks, and comes back.
 const swept = touch({
   id: 'swept',
-  verb: 'Push',
+  verb: prompts.push,
   sound: 'hop',
   lasts: 1.8,
   w: 40,
@@ -84,7 +85,7 @@ const swept = touch({
 // Dust, and somebody who has slept in the sleeve.
 const coat = touch({
   id: 'coat',
-  verb: 'Tap',
+  verb: prompts.tap,
   sound: 'settle',
   lasts: 1.8,
   w: 20,
@@ -110,7 +111,7 @@ const coat = touch({
 // Somebody lives in the lunch tin. The bread is long gone.
 const tin = touch({
   id: 'lunch-tin',
-  verb: 'Tap',
+  verb: prompts.tap,
   sound: 'plate',
   lasts: 2.2,
   layer: -1,
@@ -130,7 +131,7 @@ const tin = touch({
 // One star of the crate tries how high it can. It does not hold yet.
 const crate = touch({
   id: 'crate-star',
-  verb: 'Tap',
+  verb: prompts.tap,
   sound: 'glass-note',
   lasts: 2.4,
   w: 40,
@@ -149,7 +150,7 @@ const crate = touch({
 const open = 4
 const cloth = touch({
   id: 'stitches',
-  verb: 'Pull',
+  verb: prompts.pull,
   sound: 'thread',
   lasts: 0.8,
   w: 40,
@@ -175,7 +176,7 @@ const cloth = touch({
 // Sand that has kept the big words upright for years.
 const sand = touch({
   id: 'sand',
-  verb: 'Push',
+  verb: prompts.push,
   sound: 'settle',
   lasts: 1.3,
   w: 40,
@@ -196,7 +197,7 @@ const sand = touch({
 /** A star nobody has hung yet, on a thread from the rock above the picture. It has a face when it is near. */
 const single = touch({
   id: 'low-star',
-  verb: 'Tap',
+  verb: prompts.tap,
   sound: 'glass-note',
   lasts: 2,
   h: 12,

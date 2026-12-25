@@ -3,7 +3,6 @@
 import { at } from '../kit/place.js'
 import { girlThen } from '../kit/parts/finds/girl.js'
 import { odd } from '../kit/parts/finds/odd.js'
-import { page } from '../kit/parts/finds/page.js'
 import { note } from '../kit/parts/notes/note.js'
 import { hole } from '../kit/parts/squares/hole.js'
 import { square } from '../kit/parts/squares/square.js'
@@ -60,7 +59,7 @@ export const finds = [
   at(120, 52, hole({ art: 'waterworks-3', view: 'dusk' }), evening({ id: 'evening', free: true })),
   // Something red holds the edge of the sheet.
   at(100, 27, odd({ ...odds.blank, free: true, dx: -4 })),
-  at(115, 53, than(page({ id: 'page:visitors-10', pinned: true, dx: 9, dy: 2, reach: 30 }), -1)),
+  at(115, 55, than(note({ id: 'page:visitors-10', lies: 'pinned', dx: 9 }), -8)),
   at(119, 52, { kind: postman, id: 'postman', free: true }),
   at(119, 53, than(letter, 12)),
   farLantern,

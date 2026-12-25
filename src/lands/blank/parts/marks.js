@@ -5,6 +5,7 @@ import { emit } from '../../../lighting/lights.js'
 import { frames } from '../look/frames.js'
 import { across, down } from '../look/places.js'
 import { tall, wide } from './windows/shutters.js'
+import { prompts } from '../../words.js'
 
 const hears = 0.9
 const answers = [1.3, 1.65]
@@ -19,7 +20,7 @@ const kind = {
   first: () => -50,
   start: (it) => (it.since = null),
   prompt: (it, w) =>
-    it.since === null && !w.hero.old && Math.abs(w.hero.x - it.x) < middle ? 'Knock' : null,
+    it.since === null && !w.hero.old && Math.abs(w.hero.x - it.x) < middle ? prompts.knock : null,
   use(it, w) {
     it.since = 0
     w.call('knock', it.x, it.y - 20, it, 120)

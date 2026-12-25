@@ -3,6 +3,7 @@ import { at } from '../../kit/place.js'
 import { emit } from '../../../lighting/lights.js'
 import { across, down, fold, opposite, stamp } from '../look/places.js'
 import { swing, touch } from './touch.js'
+import { prompts } from '../../words.js'
 
 // ---- the flowers in the thick of the book have lost their colours, but they remember them by lantern light
 
@@ -72,7 +73,7 @@ const daylight = {
 // Behind the Stamp the paper is thin. Tapped from here, whoever lives in the printed lake is a bump in it.
 const bump = touch({
   id: 'back-of-stamp',
-  verb: 'Tap',
+  verb: prompts.tap,
   sound: 'plate',
   lasts: 1.3,
   after: (it, w) => w.noise('drip', it.x, it.y + 40, { volume: 0.4 }),
@@ -90,7 +91,7 @@ const bump = touch({
 const longest = 5
 const thread = touch({
   id: 'thread',
-  verb: 'Pull',
+  verb: prompts.pull,
   sound: 'rope',
   lasts: 0.7,
   h: 40,
@@ -116,7 +117,7 @@ const thread = touch({
 // A tin somebody painted the big words with. It is gold, and it is not dry either.
 const gold = touch({
   id: 'gold-paint',
-  verb: 'Dip',
+  verb: prompts.touch,
   sound: 'ink-bubble',
   lasts: 0.9,
   h: 14,
@@ -152,7 +153,7 @@ const goldSteps = {
 const plumb = (id) =>
   touch({
     id,
-    verb: 'Push',
+    verb: prompts.push,
     sound: 'creak',
     lasts: 5,
     h: 40,

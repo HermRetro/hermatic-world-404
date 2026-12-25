@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import '../../src/lands/books/index.js'
 import { open } from '../helpers/land.mjs'
+import { prompts } from '../../src/lands/words.js'
 import { keep } from '../../src/lands/index.js'
 import { bench } from '../../src/lands/blank/parts/beyond.js'
 
@@ -264,7 +265,7 @@ test('The Cat lets itself be stroked once, and moves into a hat', () => {
   world.put(147.3, 17.8)
   const { run, thing, w } = world
   const cat = thing('cat')
-  assert.equal(w.target(world.h)?.label, 'Stroke')
+  assert.equal(w.target(world.h)?.label, prompts.touch)
   run('use')
   assert.ok(cat.fond > 0)
   const hat = thing('hat')
