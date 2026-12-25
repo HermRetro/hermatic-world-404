@@ -9,6 +9,7 @@ import { light, dusk } from './world/light.js'
 import { moving } from './world/moving.js'
 import { reach } from './world/reach.js'
 import { signals } from './world/signals.js'
+import { sky } from './world/sky.js'
 import { things } from './world/things.js'
 import { veils, unveil } from './world/veils.js'
 import { water } from './world/water.js'
@@ -52,7 +53,7 @@ export function createWorld(outside) {
     event: undefined,
     reduced: false,
   }
-  for (const part of [kept, things, signals, words, water, light, moving, reach, veils]) part(w)
+  for (const part of [kept, things, signals, words, water, light, moving, reach, veils, sky]) part(w)
 
   w.gear = createGear(w)
   const flying = bits()
@@ -115,7 +116,8 @@ export function createWorld(outside) {
     flying.step(dt)
     w.hero = h
     w.event = undefined
-    w.time += dt
+    w.sky.step(dt)
+    if (!w.held) w.time += dt
     w.ticks++
     w.shake = Math.max(0, w.shake - dt)
     w.hush()
@@ -142,8 +144,8 @@ export function createWorld(outside) {
     }
     w.kindle()
     for (const land of w.lands.values()) land.def.step?.(land, w, dt)
-    for (const it of w.awake) it.kind.step?.(it, w, dt)
-    if (h.ride) h.ride.step(h, input, dt)
+    if (!w.held) for (const it of w.awake) it.kind.step?.(it, w, dt)
+    if (h.ride) w.held || h.ride.step(h, input, dt)
     // The ropes and vines of the old trails take her up by themselves.
     else if (!h.climbing) {
       walk(w, h, input, dt)
@@ -155,6 +157,7 @@ export function createWorld(outside) {
     w.danger(h)
     unveil(w, h)
     dusk(w, h, dt)
+    w.sky.wait(h, input, dt)
     remember(w, h)
     return w.event
   }

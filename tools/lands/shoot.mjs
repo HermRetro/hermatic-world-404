@@ -1,8 +1,8 @@
 // Pictures of the lands from the real game.
 //
 //   node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:60 right+jump:40 :30"
-//        [--size 1280x720] [--hour 19.4] [--gear handheld,cable] [--found a,b] [--on signal]
-//        [--calm] [--every 20]
+//        [--size 1280x720] [--hour 19.4] [--weather rain] [--gear handheld,cable] [--found a,b]
+//        [--on signal] [--calm] [--every 20]
 //   node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 [--area=x0,y0,x1,y1]
 //
 // `--bench name` takes the land from tests/lands/benches/name.js instead.
@@ -147,6 +147,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       keys: { type: 'string' },
       size: { type: 'string', default: '1280x720' },
       hour: { type: 'string', default: '19.4' },
+      weather: { type: 'string', default: 'auto' },
       gear: { type: 'string', default: '' },
       found: { type: 'string', default: '' },
       on: { type: 'string', default: '' },
@@ -167,6 +168,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       x,
       y,
       hour: Number(values.hour),
+      weather: values.weather,
       gear: list(values.gear),
       found: list(values.found),
       on: list(values.on),

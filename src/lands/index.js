@@ -1,8 +1,10 @@
 import { createWorld } from './kit/world.js'
-import { regionAt } from '../trails/atlas.js'
+import { camps, regionAt } from '../trails/atlas.js'
+import { stopsAt } from './fires.js'
 import { landsNear } from './places.js'
 import road from './road/index.js'
 import { outdoors } from './road/ground.js'
+import { nameFires } from './road/hearths.js'
 
 export { landSound } from './sound/index.js'
 
@@ -16,38 +18,68 @@ export function wake(g, saved) {
   Object.defineProperty(w, 'game', { value: g })
   g.wild = w
   const names = (list) => (Array.isArray(list) ? list.filter((one) => typeof one === 'string') : [])
-  w.restore(names(saved?.found), saved?.kept)
   w.seen = new Set(names(saved?.seen))
-  w.rest = saved?.rest ?? null
+  w.rest = restOf(saved?.rest)
+  w.sky.over(g.world)
+  // The weather at the harbour's mast hangs over everything until somebody takes it down.
+  w.sky.flag = () => w.keptOf('harbour').weather
+  const found = new Set(names(saved?.found))
+  nameFires({ found }, litFires(g))
+  w.restore([...found], saved?.kept)
+  w.recount(saved?.visits)
   w.raise(road)
+  w.missing = []
+  w.warmed = g.fires.size
+  // On the old road only loading the game counts as coming.
+  w.arrive('road')
   return w
 }
+
+const restOf = (rest) =>
+  typeof rest?.land === 'string' && Number.isFinite(rest.x) && Number.isFinite(rest.y) ? rest : null
+const litFires = (g) => camps.filter((one) => g.fires.has(one.id)).map((one) => one.fire)
 
 /** What a save remembers of it. */
 export const keep = (w) => ({
   found: [...w.found],
   seen: [...w.seen],
   rest: w.rest,
-  kept: w.memories(),
+  ...w.memories(),
 })
 
-/** Raises the lands around her once their rooms have arrived. */
+/** Whether something waits to be written down. */
+export const unwritten = (w) => w.unwritten()
+
+/** Whether she sits where the hours can be let go by with Up, for the buttons on a phone. */
+export const canWait = (g) => !!g.wild && g.hero.sit > 0 && g.wild.sky.restful(g.hero)
+
+/**
+ * Raises the lands around her once their rooms have arrived, and lets the time outside go on, wherever she is.
+ * What has not arrived yet stands in `w.missing`.
+ */
 export function near(g, packOf) {
   const w = g.wild ?? wake(g, g.country)
+  w.elapse(1 / 120)
+  if (g.room || g.away) w.sky.step(1 / 120, true)
   const { x, y } = g.hero
   const last = w.surveyed
-  if (last && Math.abs(x - last.x) < 64 && Math.abs(y - last.y) < 64 && last.whole) return
-  w.surveyed = { x, y, whole: true }
-  for (const { id } of landsNear(x, y, early.x, early.y)) {
-    if (w.lands.has(id)) continue
+  const still = last && Math.abs(x - last.x) < 64 && Math.abs(y - last.y) < 64
+  if (still && !w.missing.length) return
+  w.surveyed = { x, y }
+  w.missing = landsNear(x, y, early.x, early.y).filter(({ id }) => {
+    if (w.lands.has(id)) return false
     const pack = packOf(id)
     if (pack) w.raise(pack.default)
-    else w.surveyed.whole = false
-  }
+    return !pack
+  })
 }
+
+// Whatever she did in the land behind her is written down.
+const parting = (g, id) => g.land && g.land !== id && g.wild?.save()
 
 /** She is in a land from here on. */
 export function enter(g, id) {
+  parting(g, id)
   g.land = id
   g.trail = ''
   g.duration = 0
@@ -55,6 +87,7 @@ export function enter(g, id) {
 
 // Out on the old trails again, or on the way there.
 function leave(g, trail) {
+  parting(g, null)
   g.land = null
   g.trail = trail
 }
@@ -81,13 +114,36 @@ export function explore(g, input, dt) {
   const w = g.wild
   const h = g.hero
   w.reduced = g.world.reduced
-  w.sky = g.world
   w.carts = g.carts
+  const before = { x: h.x, y: h.y, land: w.plane.landAt(h.x, h.y - 8) }
   const event = w.step(h, input, dt)
+  if (w.missing.length) hold(w, h, before)
   g.region = regionAt(h.x)
   whereabouts(g)
+  if (w.ticks % 12 === 0) remarks(g)
   if (event === 'camp') g.checkpoint = w.rest
   return event
+}
+
+// The land behind the border is still on its way: the last step out of this one waits for it. A ride
+// waits by itself at its end, until there is ground to set her down on.
+function hold(w, h, { x, y, land }) {
+  if (!land || h.ride || w.plane.landAt(h.x, h.y - 8)) return
+  const coming = w.missing.some(
+    (one) => h.x >= one.left && h.x < one.right && h.y - 8 >= one.top && h.y - 8 < one.bottom,
+  )
+  if (!coming) return
+  Object.assign(h, { x, y, vx: 0, vy: 0, lastFloor: y })
+}
+
+// Stops and fires she has been at keep their names for good.
+function remarks(g) {
+  const { wild: w, hero: h } = g
+  if (h.ground && !h.ride)
+    for (const { name } of stopsAt(h)) w.set(w.lands.get('road'), name, true, true)
+  if (g.fires.size === w.warmed) return
+  w.warmed = g.fires.size
+  nameFires(w, litFires(g))
 }
 
 // A land is where its rooms are. Everywhere else she is on the old trails,
@@ -98,6 +154,7 @@ function whereabouts(g) {
   if (h.ride && h.ride.land !== 'road') return enter(g, h.ride.land)
   const at = w.room(h)
   if (at) {
+    w.arrive(at.land.id)
     if (g.land !== at.land.id) enter(g, at.land.id)
     w.seen.add(at.key)
   } else if (g.land) leave(g, w.plane.ledge(Math.round(h.x), Math.round(h.y))?.trail ?? '')
@@ -107,6 +164,7 @@ function whereabouts(g) {
 /** Sets her down on the ground below a place: by a fire she rested at, or for the workshop tools. */
 export function visit(g, { land: id, x, y }) {
   const { plane, lands } = g.wild
+  if (!lands.has(id)) return
   Object.assign(g.hero, { x, y, vx: 0, vy: 0, hold: null, ride: null, trail: [], lastFloor: y })
   for (let v = y; v < lands.get(id).bottom; v++) {
     if (!plane.filled(x, v, v + 1) && !plane.boards(x, v)) continue
@@ -115,5 +173,7 @@ export function visit(g, { land: id, x, y }) {
   }
   if (plane.landAt(x, g.hero.y - 8)) enter(g, id)
   else leave(g, plane.ledge(x, g.hero.y)?.trail ?? '')
+  g.wild.hero = g.hero
+  g.wild.sky.settle()
   g.warp++
 }

@@ -167,7 +167,7 @@ node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 --area=-3280,644,-
 node tools/lands/album.mjs folder burrows --hours 12,23
 ```
 
-`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--gear`, `--found`, `--on` (signals), `--size 390x844` (a phone) and `--calm` (reduced motion).
+`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--size 390x844` (a phone) and `--calm` (reduced motion).
 
 `roam.mjs` plays a land with random keys, room after room, saves and loads in the middle, and says what broke, where she got stuck and which rooms are slow. The same `--seed` plays the same way again.
 

@@ -4,6 +4,7 @@
 //   node tools/lands/album.mjs folder burrows
 //        [--rooms "0,0 1,2"]     only these, by column and row
 //        [--hours 12,19.4,23]    each room at each of these hours
+//        [--weather rain]        in this weather
 //        [--gear ...] [--found ...] [--on ...]   as in shoot.mjs
 //        [--after 2]             seconds the land has lived when its picture is taken
 //        [--size 390x844]        a phone
@@ -23,6 +24,7 @@ const { values, positionals } = parseArgs({
   options: {
     rooms: { type: 'string' },
     hours: { type: 'string', default: '19.4' },
+    weather: { type: 'string', default: 'auto' },
     gear: { type: 'string', default: '' },
     found: { type: 'string', default: '' },
     on: { type: 'string', default: '' },
@@ -39,7 +41,13 @@ const list = (text) => text.split(',').filter(Boolean)
 const [width, height] = values.size.split('x').map(Number)
 const hours = list(values.hours).map(Number)
 const wanted = values.rooms?.split(' ').filter(Boolean)
-const start = { land, gear: list(values.gear), found: list(values.found), on: list(values.on) }
+const start = {
+  land,
+  weather: values.weather,
+  gear: list(values.gear),
+  found: list(values.found),
+  on: list(values.on),
+}
 const phone = width < height
 const across = phone ? 6 : 3
 const perSheet = phone ? 12 : 9

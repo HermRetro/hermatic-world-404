@@ -71,7 +71,7 @@ export const vane = folk({
   },
   // Three cups on her beret, and a scarf that knows where the wind is.
   live({ d }, p, t, w) {
-    const wind = 1 + Math.abs(w.sky?.zones?.[0]?.wind ?? 0.3)
+    const wind = 1 + Math.abs(w.sky.at().wind)
     const a = w.reduced ? 0.6 : t * 2.4 * Math.min(2, wind)
     const top = -51 + (p.gaze > 0 ? -1 : p.gaze < 0 ? 1 : 0)
     for (let i = 0; i < 3; i++) {

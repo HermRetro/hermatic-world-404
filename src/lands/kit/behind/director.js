@@ -1,4 +1,3 @@
-import { regionAt } from '../../../trails/atlas.js'
 import { areasOf, inside, seen } from './stage.js'
 
 // Decides when something happens behind her. Most of the time the answer is:
@@ -44,10 +43,8 @@ function meets(it, w) {
   if (comes.facing && (comes.facing === 'away') !== awayFrom(it, w)) return false
   if (it.visits < (comes.visit ?? 0)) return false
   if (!comes.hour && !comes.weather) return true
-  const sky = w.sky?.zones[regionAt(w.hero.x)]
-  if (!sky) return false
-  if (comes.hour && !between(sky.hour, comes.hour)) return false
-  return !comes.weather || [comes.weather].flat().includes(sky.weather)
+  if (comes.hour && !between(w.hour(), comes.hour)) return false
+  return !comes.weather || [comes.weather].flat().includes(w.weather())
 }
 
 /** Everybody behind one land, and when it is whose turn. */
