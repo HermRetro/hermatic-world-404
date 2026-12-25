@@ -35,12 +35,13 @@ export function survey(def, others, tell) {
   const { cols, rows, bits, lean, owner } = land.sheet
   const { col0, row0 } = land
   const inside = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows
-  // Where something falls or rides on through the rock between two lands, the way counts as open.
+  // Where something falls or rides on through what lies between two lands, the way counts as open.
   const ways = passages.filter(({ lands }) => lands.includes(def.id) && lands.includes(null))
-  const goesOn = (x, y) =>
-    ways.some(({ lands: [above], y: edge, from, to }) => {
-      const next = above === null ? edge - size : edge
-      return y === next && x >= from && x < to
+  const goesOn = (px, py) =>
+    ways.some(({ lands: [first], x, floor, y, from, to }) => {
+      const back = first === null ? size : 0
+      if (x === undefined) return py === y - back && px >= from && px < to
+      return px === x - back && py < floor && py >= floor - 4 * size
     })
   const beyond = (c, r) => (goesOn(leftOf(c), topOf(r)) ? 0 : w.plane.bitsAt(c, r))
   const at = (c, r) => (inside(c, r) ? bits[r * cols + c] : beyond(col0 + c, row0 + r))
