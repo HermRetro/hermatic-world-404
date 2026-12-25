@@ -34,24 +34,62 @@ export function links(b, u, from, to, tones = ['#1d2440', '#8f4d63', '#ed965b'])
   }
 }
 
+/** Two of stone and she, and it goes; with less it only gives a little, and far below the moon stirs. */
+const enough = 3
+const sag = 0.013
+const most = pace * way * size
+
+/** What lies on it, without whatever has fallen up against that from below. */
+function burden(it, w) {
+  let sum = w.load(it)
+  for (const one of w.awake)
+    if (one.turned && one.under && w.rests(one.under, it)) sum -= one.weight ?? 1
+  return sum
+}
+
 const bearing = {
   always: true,
   layer: 6,
   start(it, w) {
     it.still = 0
     it.y = it.homeY + gone(it.land)
-    it.run = 0
+    it.speed = it.run = 0
+    it.bound = null
   },
   box: (it) => ({ left: it.x - 40, right: it.x + 40, top: R(it.y), bottom: R(it.y) + 6, ledge: true }),
   step(it, w, dt) {
     const { state } = it.land
-    const goal = w.load(it) >= 3 ? 1 : 0
+    const load = burden(it, w)
+    const goal = load >= enough ? 1 : Math.min(load, enough - 1) * sag
     const part = state.hoist ?? 0
-    it.still = goal === part ? 0 : it.still + dt
-    if (goal === part || it.still < wait) return
-    const next = part + Math.max(-pace * dt, Math.min(pace * dt, goal - part))
-    if (!w.glide(it, it.homeX, it.homeY + next * way * size)) return
+    if (goal !== it.goal) {
+      it.goal = goal
+      it.still = 0
+    }
+    if (goal === part) return void (it.speed = 0)
+    it.still += dt
+    const far = (goal - part) * way * size
+    // Giving way it does at once; before a long way it thinks.
+    const long = Math.abs(far) > 3 * sag * way * size
+    if (long && it.still < wait) return void (it.speed = 0)
+    if (long && !it.speed) w.call('creak', it.x, it.y, it, 300)
+    // It sets off slowly and arrives slowly, as whatever hangs on the other end is heavy.
+    const top = Math.min(long ? most : 40, Math.sqrt(2 * 60 * Math.abs(far)) + 5)
+    const want = Math.sign(far) * top
+    it.speed += Math.max(-110 * dt, Math.min(110 * dt, want - it.speed))
+    const px = Math.abs(it.speed * dt) >= Math.abs(far) ? far : it.speed * dt
+    const next = px === far ? goal : part + px / (way * size)
+    if (!w.glide(it, it.homeX, it.homeY + next * way * size)) return void (it.speed = 0)
     state.hoist = next
+    it.run += Math.abs(px)
+    if (it.run > 26) {
+      it.run = 0
+      w.noise('chain', it.x, it.y, { volume: 0.5 })
+    }
+    if (next === 1 || next === 0) w.call('clank', it.x, it.y, it, 260)
+  },
+  landed(it, w, body, speed) {
+    if (speed > 90) w.noise('creak', it.x, it.y)
   },
   paint(it, b, w) {
     const { land } = it

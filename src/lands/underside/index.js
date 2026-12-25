@@ -4,6 +4,7 @@ import { furniture } from './furniture.js'
 import { look } from './look.js'
 import { passages } from './passages.js'
 import { puzzles } from './puzzles/index.js'
+import { stonesIn, enough } from './parts/ballast.js'
 import { rooms } from './rooms/index.js'
 
 // The pillar between the Plughole and the wood stands open for good once its keystone is in its place.
@@ -18,7 +19,11 @@ export default withBackdrop(
     rooms,
     look,
     things: [passages, furniture, puzzles],
+    // Which of the heavy stones lie in the basket, one bit for each.
+    fresh: { stones: 0 },
     ground(land, w) {
+      // Two of them keep the moon up by themselves.
+      land.state.hoist = stonesIn(land) >= enough ? 1 : 0
       if (w.found.has('home:underside-1')) w.plane.put(land, arch)
     },
     step(land, w) {

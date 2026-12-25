@@ -12,11 +12,23 @@ import { prints } from './parts/prints.js'
 
 const land = { at: [1200, 2564] }
 
+/** A fire that burnt before anybody came. */
+const burning = (fire) => ({
+  ...fire,
+  kind: {
+    ...fire.kind,
+    start(it, w) {
+      fire.kind.start(it, w)
+      it.lit = true
+    },
+  },
+})
+
 export const furniture = [
   // The three fires. Nobody lit the third; its place in the cliff is found and not reached.
   at(24, 42, campfire({ n: 1 })),
   at(155, 33, campfire({ n: 2 })),
-  at(92, 21, campfire({ n: 3 })),
+  at(92, 21, burning(campfire({ n: 3 }))),
 
   // The largest tree of the wood hangs far out into the sky below.
   greatPine({ land, col: 58, row: 13, tall: 330 }),
