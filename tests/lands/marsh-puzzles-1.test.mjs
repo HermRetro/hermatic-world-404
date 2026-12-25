@@ -270,11 +270,13 @@ test('Nobody who carries fire is led, and in clear daylight there are no lights 
 // ---- puzzle 6, the light that is shy
 
 /** Down the ghost train with the light behind her: the road, the slope, the drop, the hall. */
-function lead(world, { turnAt = null } = {}) {
+function lead(world, { turnAt = null, stops = true } = {}) {
   const { h, run, thing } = world
   const light = thing('shy-light')
   run('left', 200, () => colOf(h.x) < 151.4)
   run('left+jump', 60, () => h.ground && colOf(h.x) < 148)
+  run('left', 80, () => colOf(h.x) < 138)
+  if (stops) run('', 60)
   run('left', 900, () => {
     if (turnAt && colOf(h.x) < turnAt) return true
     return colOf(h.x) < 113.4
@@ -305,6 +307,11 @@ test('Whoever never looks round brings the light to the lamp at the far end', ()
   assert.ok(world.w.on(land, 'train'), `it is ${light.shy.mood}, she at ${where()}`)
   assert.equal(light.shy.mood, 'in')
   assert.ok(thing('ghost-train'))
+})
+
+test('Whoever only runs past the light on the way down does not have it behind her', () => {
+  const world = stand(160, 28, { hour: 22 })
+  assert.equal(lead(world, { stops: false }).shy.mood, 'home')
 })
 
 test('Whoever looks round is alone, and the light is back before the mouth', () => {

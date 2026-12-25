@@ -26,7 +26,7 @@ const start = (it, w) => {
   it.room = it.cols?.map((col) => spot(it.land, [col, 0]).x)
   it.s = 0
   it.shine = 0
-  it.shy = { mood: 'home', at: 0, trail: [], looked: 0, leaves: 0, dived: null }
+  it.shy = { mood: 'home', at: 0, trail: [], looked: 0, leaves: 0, dived: null, stood: 0, passed: false }
   it.perched = false
   it.rested = 0
   Object.assign(it, it.way[0])
@@ -148,15 +148,21 @@ function shies(it, w, dt) {
   if (shy.mood === 'home') {
     const near = Math.abs(h.x - it.x) < 190 && level(it, h)
     if (shy.dived) return dives(it, w, dt)
+    // Whoever has only run past it does not lead it: she has to stop once and leave it on purpose.
+    shy.stood = goes ? 0 : shy.stood + dt
+    if (shy.stood > 0.25) shy.passed = false
     if (!near) return void move(it, home.x, home.y, dt, 50)
     const side = sideOf(it, h)
     // Walked at, it backs away as fast as she comes; left alone, it comes along.
     if (goes && goes === side && Math.abs(it.x - h.x) < 120) {
       const x = it.x + goes * Math.abs(h.vx) * dt
       it.x = clamp(x, it.room[0], it.room[1])
-      if (x !== it.x && Math.abs(it.x - h.x) < 46) shy.dived = { from: it.x, side: -side, u: 0 }
+      if (x !== it.x && Math.abs(it.x - h.x) < 46) {
+        shy.dived = { from: it.x, side: -side, u: 0 }
+        shy.passed = true
+      }
       shy.leaves = 0
-    } else if (goes && goes === -side) {
+    } else if (goes && goes === -side && !shy.passed) {
       shy.leaves += dt
       if (shy.leaves > 0.2) {
         shy.mood = 'follow'
