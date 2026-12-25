@@ -67,7 +67,7 @@ const stone = {
     slab(b.ctx, it.x, y)
     if (!it.bit) return
     // A very small moon, worn nearly away. It is sharp again once the other dial has been set.
-    const sharp = w.found.has('undercroft/sundial') || down
+    const sharp = w.on(null, 'undercroft/sundial') || down
     const [x, v] = [R(it.x), y - 5]
     b.d(sharp ? cream : '#76739a', x - 2, v - 1, 4, 1)
     b.d(sharp ? cream : '#76739a', x - 3, v, 3, 2)

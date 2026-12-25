@@ -54,7 +54,7 @@ export const maybe = person({
     { line: 'withoutChair', when: lacks('chair') },
     { line: 'ready', when: [...all, '!supper'] },
     { line: 'loft', when: 'loft', once: true },
-    { line: 'dome', when: 'stall', found: 'road/home-unfinished', once: true },
+    { line: 'dome', when: ['stall', 'road/home-unfinished'], once: true },
     { line: 'letter', test: (w) => [...w.found].some((one) => one.startsWith('letter:')), once: true },
     { line: 'lyingDog', when: 'dog-lies', once: true },
     { line: 'shortDog', when: 'dog-short', once: true },

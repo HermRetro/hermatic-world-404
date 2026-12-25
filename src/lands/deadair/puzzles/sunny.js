@@ -30,7 +30,7 @@ export const sunnySpells = [
         { say: his.noSun, when: 'sun-gone' },
         { say: his.carrier, when: 'carrier', once: true },
         { say: his.cloudNine, when: 'cloud-nine', once: true },
-        { say: his.moon, found: 'road/home-deadair', hour: [20, 5] },
+        { say: his.moon, when: 'road/home-deadair', hour: [20, 5] },
         { say: his.sunnySpells, test: valveLies },
         { say: his.cloud, when: '!colour' },
         his.return,

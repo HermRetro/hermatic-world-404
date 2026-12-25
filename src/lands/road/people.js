@@ -18,7 +18,7 @@ const mill = mended('thumbnail')
 const arches = mended('seam')
 // One day in five she sits on the jetty with her boots off. Nobody is told on which one.
 const off = (w) => w.sky.day() % 5 === 3
-const below = (w) => w.found.has('burrows/giant') && !off(w)
+const below = (w) => w.on(null, 'burrows/giant') && !off(w)
 const works = (w) => !off(w) && !below(w)
 const dry = (w) => !['rain', 'storm'].includes(w.weather())
 

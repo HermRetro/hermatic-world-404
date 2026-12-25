@@ -361,7 +361,7 @@ test('Maybe talks about what has happened: bread with corners, a cat, a tick, so
   assert.match(heard([]), /corners/)
   assert.match(heard(['cat-lines']), /order that/)
   assert.match(heard([], { on: ['checked'] }), /still says maybe/)
-  assert.match(heard([], { found: ['road/home-unfinished'] }), /flour up to my elbows/)
+  assert.match(heard([], { found: ['on:road/home-unfinished'] }), /flour up to my elbows/)
   assert.match(
     heard([], { found: ['home:unfinished-1'], act: (game) => game.bring() }),
     /somebody reading it/,

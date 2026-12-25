@@ -1,5 +1,6 @@
 // The world as one: what the lands promised each other (tools/lands/agreed.mjs) and what of it is there.
 import assert from 'node:assert/strict'
+import { globSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { at } from '../../src/lands/kit/place.js'
 import { hole } from '../../src/lands/kit/parts/squares/hole.js'
@@ -10,6 +11,7 @@ import { squares } from '../../src/lands/squares/list.js'
 import { note } from '../../src/lands/kit/parts/notes/note.js'
 import { places } from '../../src/lands/places.js'
 import { blank, load } from '../../tools/lands/read.mjs'
+import { signals } from '../../tools/lands/agreed.mjs'
 import { faults, promisesOf } from '../../tools/lands/whole.mjs'
 import { lands } from '../../src/lands/places.js'
 import { landPack } from '../../src/stream/rules.js'
@@ -27,6 +29,14 @@ test('Whatever travels finds its pole, molehill or platform at every stop of the
     assert.ok(place, `${stop.land} has nothing for the ${stop.net} at ${stop.id}`)
     assert.ok(Math.hypot(place.x - stop.x, place.y - stop.y) < 160, stop.net + ' ' + stop.id)
   }
+})
+
+// What is solved is kept as `on:name`. Who asks for the bare name waits for ever.
+test('Nobody looks for something solved among the things found', () => {
+  const solved = Object.entries(signals).flatMap(([id, names]) => names.map((name) => id + '/' + name))
+  const wrong = RegExp(`found(\\.has\\(|: \\[?)[^\\])\\n]*'(${solved.join('|')}|road/home-\\w+)'`)
+  for (const path of globSync('src/lands/**/*.js'))
+    assert.equal(readFileSync(path, 'utf8').match(wrong)?.[0], undefined, path)
 })
 
 const everybody = [...places.map(({ id }) => id), 'road']

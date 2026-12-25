@@ -128,7 +128,7 @@ const swimmer = {
   },
   comes: {
     rooms: { left: 8640, right: 9460, top: floorAt(9000) - 200, bottom: floorAt(9000) + 200 },
-    when: (w) => w.found.has('harbour/whale') && within(w.hour(), 23, 3),
+    when: (w) => w.on(null, 'harbour/whale') && within(w.hour(), 23, 3),
     rest: 1500,
   },
 }
@@ -192,7 +192,7 @@ function lay(it, { d, ctx }, w) {
     halo(ctx, x, y - 12, 9, '#ffcc87')
     emit(ctx, x, y - 12, 20, '#ffcc87', 0.5)
   }
-  for (const side of w.found.has('road/table-set') ? [-1, 1] : [-1]) {
+  for (const side of w.found.has('home:gold') ? [-1, 1] : [-1]) {
     d(wood, x + side * 16, y - 6, 1, 6)
     d(wood, x + side * 16 - side * 4, y - 6, 1, 6)
     d(wood, x + side * 16 - (side > 0 ? 4 : 0), y - 6, 5)
