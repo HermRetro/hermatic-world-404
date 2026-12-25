@@ -151,12 +151,14 @@ test('Every room has its own music, and with the nurse it is nothing but the lul
   assert.deepEqual(of(2, 3).music, {
     mix: { lead: 0.7, second: 0, floor: 0, beat: 0, run: 0 },
     tune: 'lullaby',
+    stays: 0.55,
   })
   const land = {}
   const works = of(3, 1).music
   assert.equal(works({ on: () => false }, land).mix.run, 0)
   assert.equal(works({ on: () => true }, land).mix.run, undefined)
-  assert.equal(of(0, 4).air, 'below')
+  assert.deepEqual(of(0, 4).air, {})
+  assert.equal(of(0, 4).music.mix, 0)
   assert.notEqual(of(3, 4).music.room, undefined)
 })
 
