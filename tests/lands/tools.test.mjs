@@ -12,6 +12,9 @@ import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
 import { air, sheetOf, turned } from '../../src/lands/kit/tiles.js'
+import { blackboard } from '../../src/lands/kit/parts/notes/blackboard.js'
+import { poster } from '../../src/lands/kit/parts/notes/poster.js'
+import { sign } from '../../src/lands/kit/parts/notes/sign.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
 import { listener } from '../../src/lands/kit/parts/tapes/listener.js'
 import { spring } from '../../src/lands/kit/parts/movers/spring.js'
@@ -140,6 +143,14 @@ test('Ids are used once, and what is remembered has one', () => {
   assert.deepEqual(places(twice, 'id'), [[8, 17, true]])
   assert.deepEqual(places(one(map([5, 17, 'a']), { a: { kind: kept } }), 'id'), [[5, 17, true]])
   assert.deepEqual(kinds(one(map([5, 17, 'a']), { a: { kind: kept, id: 'x' } })), [])
+  // What she reads on a wall is in her book under its id.
+  const leaves = ['One.', 'Two.']
+  for (const wall of [sign, poster, blackboard]) {
+    const read = (more) => places(one(map([15, 17, 'a']), { a: wall({ text: 'A', ...more }) }), 'id')
+    assert.deepEqual(read({ leaves }), [[15, 17, true]])
+    assert.deepEqual(read({ leaves, id: 'try-wall' }), [])
+    assert.deepEqual(read({}), [])
+  }
 })
 
 test('A signal is set somewhere and waited for somewhere, however deep it is packed', () => {
@@ -388,6 +399,46 @@ test('Options no part knows and texts nobody wrote are found in the code', () =>
       ['text', 2, 'asks texts.js for people.rat, which it does not have'],
       ['text', 4, 'asks texts.js for people.mole.helo, which it does not have'],
       ['text', 5, 'asks texts.js for people.mole.late, which it does not have'],
+    ],
+  )
+})
+
+test('Sounds nobody can make are found, in the code and in what a land says about itself', () => {
+  const file = fileURLToPath(new URL('../../src/lands/burrows/try.js', import.meta.url))
+  const sounds = (def, code) =>
+    check(def, code ? { files: [{ name: 'try.js', file, code }] } : {})
+      .filter(({ kind }) => kind === 'sound')
+      .map(({ text }) => text.replace(/^.*?: /, ''))
+  assert.deepEqual(
+    sounds(
+      one(map()),
+      `w.noise('thud', 1, 2)
+      w.noise('zorble', 1, 2)
+      w.call('knokc', 1, 2, it, 200)
+      w.call('zorble', 1, 2, it, 200, { sound: it.far ? 'behind:knock' : 'tune:tide' })
+      w.hold('moter', { id: it.id })
+      const drip = source({ sound: 'tune:tied' })`,
+    ),
+    [
+      'nothing sounds like zorble',
+      'nothing sounds like knokc, perhaps knock',
+      'no sound that lasts is called moter, perhaps motor',
+      'there is no tune tied, perhaps tide',
+    ],
+  )
+  assert.deepEqual(sounds(land([{ at: [0, 0], map: map(), air: 'den' }], { sound: { air: 'fog' } })), [])
+  assert.deepEqual(
+    sounds(
+      land([{ at: [0, 0], map: map(), air: 'dne', music: { room: 'walls' } }], {
+        sound: { like: 'mine', air: { small: [['zorble', 3, 1]] }, steps: { 1: 'dirtt' } },
+      }),
+    ),
+    [
+      'no place sounds like mine, perhaps mines',
+      'in its air nothing sounds like zorble',
+      'nobody hears steps on dirtt',
+      'there is no air dne, perhaps den',
+      'music is not heard through walls, perhaps wall',
     ],
   )
 })
@@ -656,7 +707,7 @@ test('She carries what a plate waits for, and says what is only open while she s
 })
 
 test('A listener has a word beside E and no list of things to say, and hears the console', () => {
-  const ear = listener({ id: 'ear', tune: 'ember', form: 'horn', sets: 'way' })
+  const ear = listener({ id: 'ear', tune: 'ember', look: 'horn', sets: 'way' })
   const things = { g: gate({ id: 'gate', when: 'way', tall: 3 }), e: ear }
   const room = one(halves([24, 15, '..'], [24, 16, '..'], [24, 17, 'g.'], [6, 17, 'e']), things)
   assert.ok(across(explore(room, { gear: ['handheld'] })))

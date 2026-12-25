@@ -3,7 +3,7 @@ import { size, leftOf, topOf } from '../../tiles.js'
 import { toward, chain } from '../machinery.js'
 import { cut, clipped, framed } from './frame.js'
 import { rowsIn, shapeOf } from './shape.js'
-import { show, showFront } from './picture.js'
+import { show } from './picture.js'
 
 const R = Math.round
 // How fast it makes up for what it lost while something was in its way, in pixels a step.
@@ -61,10 +61,10 @@ const frameOf = ({ col0, row0 }, [col, row, wide, high]) => [
 
 // Where in the piece something stands or hangs, as `place` in world/things.js does it for rooms.
 function berthOf(shape, one) {
-  const { cell, dx = 0, dy = 0 } = one
-  const x = cell[0] * size + size / 2 + dx
-  if (one.hang) return [x, shape.settle(R(x), cell[1] * size + dy, -1)]
-  const y = (cell[1] + 1) * size + dy
+  const { moored, dx = 0, dy = 0 } = one
+  const x = moored[0] * size + size / 2 + dx
+  if (one.hang) return [x, shape.settle(R(x), moored[1] * size + dy, -1)]
+  const y = (moored[1] + 1) * size + dy
   return [x, one.loose ? y : shape.settle(R(x), y, 1)]
 }
 
@@ -126,6 +126,8 @@ export const pieceKind = {
   // It goes on when nobody is near.
   always: true,
   layer: -4,
+  // Its near side stands in the dark like the rest of it.
+  shaded: (it) => !!it.front,
   start(it, w) {
     moor(it, w)
     it.late = false
@@ -170,20 +172,22 @@ export const pieceKind = {
           it.back,
           left + (it.slipX ?? 0),
           top + (it.slipY ?? 0),
-          t,
         )
       it.draw?.(it, b, w, t)
     }
     if (it.frame) clipped(b, it.frame, draw)
     else draw()
   },
-  near(it, b, w, t) {
-    if (!it.front) return
+  near(it, b) {
+    if (!it.front || it.open >= 1) return
+    const { ctx } = b
     const [left, top] = cornerOf(it)
-    const draw = () =>
-      showFront(b.ctx, it.front, it.look ?? it.land.look, it.back, left, top, t, 1 - it.open, w.dark)
+    const { globalAlpha } = ctx
+    ctx.globalAlpha = globalAlpha * (1 - it.open)
+    const draw = () => show(ctx, it.front, it.look ?? it.land.look, it.back, left, top)
     if (it.frame) clipped(b, it.frame, draw)
     else draw()
+    ctx.globalAlpha = globalAlpha
   },
 }
 
@@ -192,7 +196,8 @@ const ropeKind = {
   rope: (it) => [R(it.x), R(it.y) - it.h, R(it.y)],
 }
 
-// Which things stand in the map, by its letters, in the same way as in a room.
+// Which things stand in the map, by its letters, in the same way as in a room. `moored` is their square in
+// the piece; `square` would be one of the land. What stands in another piece belongs to that one.
 function passengers(rows, things, tickets, more) {
   const list = []
   const seen = new Map()
@@ -204,18 +209,10 @@ function passengers(rows, things, tickets, more) {
       const n = seen.get(char) ?? 0
       seen.set(char, n + 1)
       const spec = typeof listed === 'function' ? listed(n) : listed
-      for (const one of [spec].flat(2))
-        list.push({
-          era: more.era,
-          page: more.page,
-          ...one,
-          square: [c, r],
-          // Its square in the map of the piece, wherever `at` sets all of them down.
-          cell: [c, r],
-          loose: !!one.free,
-          free: true,
-          ticket: tickets,
-        })
+      for (const one of [spec].flat(2)) {
+        const { ticket = tickets, moored = [c, r], loose = !!one.free } = one
+        list.push({ era: more.era, page: more.page, ...one, moored, loose, free: true, ticket })
+      }
     }
   return list
 }
@@ -275,8 +272,7 @@ export function piece({ map, things = {}, front, window, blocked = 'stop', ...mo
     kind: ropeKind,
     era,
     page,
-    square: [Math.floor(u / size), bottom / size - 1],
-    cell: [Math.floor(u / size), bottom / size - 1],
+    moored: [Math.floor(u / size), bottom / size - 1],
     loose: true,
     free: true,
     ticket: tickets,

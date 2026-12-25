@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { newGame, step } from '../../../src/game/index.js'
 import { soundtrack } from '../../../src/frontier/audio.js'
 import { airs } from '../../../src/lands/sound/airs.js'
@@ -8,7 +9,7 @@ import { arrive, roomAround } from '../../../src/lands/sound/hearing.js'
 import { played } from '../../../src/lands/sound/played.js'
 import { behind, voiceNamed, voiceOf, voices } from '../../../src/lands/sound/voices.js'
 import { tunes } from '../../../src/lands/kit/tunes.js'
-import { trodden } from '../../../src/lands/kit/world/words.js'
+import { soundsIn, unheard } from '../../../tools/lands/faults/sounds.mjs'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/sound.js'
 
@@ -47,17 +48,16 @@ function listening(t, { x = 16520, y = 6660, def = bench, ...more } = {}) {
 test('Every name that is called out anywhere has a voice', () => {
   const root = new URL('../../../src/lands/', import.meta.url)
   const names = new Set()
-  for (const file of readdirSync(root, { recursive: true })) {
-    if (!String(file).endsWith('.js') || String(file).startsWith('sound')) continue
-    const text = readFileSync(new URL(String(file), root), 'utf8')
-    for (const [, first] of text.matchAll(/\bw(?:orld)?\.(?:noise|call)\(([^,]*),/g))
-      for (const [, name] of first.matchAll(/'([^':]+)'/g)) names.add(name)
+  const missing = []
+  for (const name of readdirSync(root, { recursive: true }).map(String)) {
+    if (!name.endsWith('.js') || name.startsWith('sound')) continue
+    const file = fileURLToPath(new URL(name, root))
+    const one = { file, code: readFileSync(file, 'utf8') }
+    for (const { name: sound } of soundsIn(one)) names.add(sound)
+    for (const { line, text } of unheard(one)) missing.push(name + ':' + line + ' ' + text)
   }
-  assert.ok(names.size > 25)
-  assert.deepEqual(
-    [...names].filter((name) => !trodden.has(name) && !voiceNamed(name)),
-    [],
-  )
+  assert.ok(names.size > 100)
+  assert.equal(missing.join('\n'), '')
 })
 
 test('Words both sides agreed on have their own voice and other words find the nearest one', () => {
@@ -68,6 +68,12 @@ test('Words both sides agreed on have their own voice and other words find the n
   assert.equal(voiceNamed('iron-gate'), 'gate')
   assert.equal(voiceNamed('birdCall'), 'bird')
   assert.equal(voiceNamed('constructor'), null)
+})
+
+test('What the kit does has a voice of its own and does not borrow that of something else', () => {
+  const own =
+    'glass-slide stack turn-over thud-above freeze thaw level canopy great-lift great-slide great-home gold-creak gold-drop ice chain needle envelope sip'
+  for (const name of own.split(' ')) assert.equal(voiceNamed(name), name)
 })
 
 test('A name nobody knows gets two soft notes of its own, in key and always the same', () => {
@@ -113,6 +119,21 @@ test('A tune comes out of a small speaker at its own pace', () => {
   }
   assert.equal(played('tune:tide', 2).length, 2)
   assert.equal(played('thud'), null)
+})
+
+test('A land may bring an air of its own, and a room another', (t) => {
+  const loft = { breath: [700, 1, 0.03], small: [['thud', 0.5, 1]], music: 0.5 }
+  const quiet = { small: [] }
+  const lofty = { ...bench, sound: { like: 'mines', air: loft } }
+  const bed = (air) => {
+    const { live, notes } = listening(t, {
+      def: air ? { ...lofty, rooms: [{ ...bench.rooms[0], air }] } : lofty,
+    })
+    live('', 1200)
+    return notes('effects').filter((one) => one.wave === 'noise' && one.duration === 6).length
+  }
+  assert.ok(bed() > 2)
+  assert.equal(bed(quiet), 0)
 })
 
 test('Sounds come from where they are, and rock makes them dull', () => {

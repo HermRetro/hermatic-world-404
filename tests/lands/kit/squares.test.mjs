@@ -5,18 +5,19 @@ import { newGame } from '../../../src/game/index.js'
 import { lands } from '../../../src/stream/rules.js'
 import { cost } from '../../helpers/cost.mjs'
 import { open } from '../../helpers/land.mjs'
-import { cuttings } from '../../../src/lands/kit/parts/squares/art/index.js'
-import { great } from '../../../src/lands/kit/parts/squares/art/great.js'
+import { allSquares } from '../../../src/lands/squares/index.js'
+import { greats, squares } from '../../../src/lands/squares/list.js'
 import { big } from '../../../src/lands/kit/parts/squares/big.js'
 import { deliver, isWithHer } from '../../../src/lands/kit/parts/squares/company.js'
-import { gridOf } from '../../../src/lands/kit/parts/squares/faces.js'
+import { gridOf, kinds, viewOf } from '../../../src/lands/kit/parts/squares/faces.js'
 import { lineOf } from '../../../src/lands/kit/parts/squares/flight.js'
 import { gold } from '../../../src/lands/kit/parts/squares/gold.js'
 import { greatHole, maskOf } from '../../../src/lands/kit/parts/squares/great-hole.js'
 import { hole } from '../../../src/lands/kit/parts/squares/hole.js'
-import { greats, squares } from '../../../src/lands/kit/parts/squares/list.js'
 import { cells, cellState, painted, paintFrame, paintPicture } from '../../../src/lands/road/picture.js'
 import { square } from '../../../src/lands/kit/parts/squares/square.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { takeFrom } from '../../../src/lands/kit/parts/folk/gifts.js'
 
 const [left, top] = bench.at
 const names = Object.keys(squares)
@@ -33,14 +34,13 @@ const again = (place, own) => {
 
 test('there are sixty-four loose squares, each with a picture, a place and a home of its own', () => {
   assert.equal(names.length, 64)
-  assert.deepEqual(Object.keys(cuttings).sort(), [...names].sort())
   const homes = names.map((art) => squares[art].home.join())
   assert.equal(
     new Set(homes.filter((one) => one.includes(',')).values()).size,
     homes.filter((one) => one.includes(',')).length,
   )
   for (const art of names) {
-    const grid = gridOf(art)
+    const grid = gridOf(art, allSquares.loose[art].picture)
     assert.equal(grid.length, 256, art)
     assert.ok(new Set(grid).size > 1, art + ' shows something')
   }
@@ -49,7 +49,7 @@ test('there are sixty-four loose squares, each with a picture, a place and a hom
 test('no two of the pictures are alike', () => {
   for (const [i, one] of names.entries())
     for (const other of names.slice(i + 1)) {
-      const [a, b] = [gridOf(one), gridOf(other)]
+      const [a, b] = [one, other].map((art) => gridOf(art, allSquares.loose[art].picture))
       const same = a.filter((tone, n) => tone === b[n]).length
       assert.ok(same < 170, one + ' and ' + other + ' share ' + same)
     }
@@ -57,9 +57,9 @@ test('no two of the pictures are alike', () => {
 
 test('there are eight great ones, and each fills its hole but for one corner', () => {
   assert.equal(Object.keys(greats).length, 8)
-  assert.deepEqual(Object.keys(great).sort(), Object.keys(greats).sort())
+  for (const { picture, view } of Object.values(allSquares.great)) assert.ok(picture && view)
   for (const art of Object.keys(greats)) {
-    const area = maskOf(art).reduce((sum, [, , w, h]) => sum + w * h, 0)
+    const area = maskOf(greats[art].gap).reduce((sum, [, , w, h]) => sum + w * h, 0)
     assert.equal(area, 6400 - 256, art)
     const corner = greats[art].gap
     assert.ok(
@@ -83,7 +83,7 @@ const lies = {
 
 test('every way home ends in its hole, and none is much longer than nine seconds', () => {
   for (const [art, [x, y]] of Object.entries(lies)) {
-    const it = { ...big({ art }), x, y: y + 40 }
+    const it = { ...big({ art }), ...greats[art], x, y: y + 40 }
     const line = lineOf(it, null)
     const { home, speed } = greats[art]
     const end = line.at(line.length)
@@ -116,10 +116,27 @@ test('each of the eight flies its real way over the old road and sets her down o
 })
 
 test('a name that is not in the list is refused at once', () => {
-  assert.throws(() => square({ art: 'marsh-9' }))
-  assert.throws(() => hole({ art: 'marsh-9' }))
-  assert.throws(() => big({ art: 'marsh' }))
-  assert.throws(() => greatHole({ art: 'deadair' }))
+  const { w, land } = at(0, 1, 60)
+  const lay = (it) => () => w.add(land, { ...it, x: left + 60, y: floorOf(1) })
+  assert.throws(lay(square({ art: 'marsh-9' })), /marsh-9/)
+  assert.throws(lay(hole({ art: 'marsh-9' })), /marsh-9/)
+  assert.throws(lay(big({ art: 'marsh' })), /marsh/)
+  assert.throws(lay(greatHole({ art: 'deadair' })), /no hole/)
+})
+
+test('the kit takes every square from the world it is in, and knows no list of its own', () => {
+  const { w, land } = at(0, 1, 60)
+  w.squares = {
+    loose: { 'moon-1': { from: 'snow', picture: allSquares.loose['still-1'].picture } },
+    great: { moon: { ...greats.seam, sets: 'moon/whole', picture: () => {}, view: () => {} } },
+  }
+  const place = { x: left + 60, y: floorOf(1) }
+  const it = w.add(land, { ...square({ art: 'moon-1' }), ...place })
+  assert.ok(it.from === 'snow' && it.what === 'square:snow' && it.work === 'snow' && it.picture)
+  const piece = w.add(land, { ...big({ art: 'moon' }), ...place })
+  assert.ok(piece.sets === 'moon/whole' && piece.speed === greats.seam.speed)
+  const wound = w.add(land, greatHole({ art: 'moon' }))
+  assert.ok(wound.x === greats.seam.home.x && wound.y === greats.seam.home.y)
 })
 
 // ---- loose squares ----
@@ -293,6 +310,61 @@ test('one whose home hangs outside the world is handed over', () => {
   assert.ok(!deliver(w, 'marsh-2'), 'only once')
 })
 
+test('two of them never lie in one place, however she chases them', () => {
+  const place = at(0, 1, 120)
+  const { w, h, land, run } = place
+  const loose = [200, 232, 264].map((x, n) =>
+    w.add(land, square({ id: 'loose-' + n, from: 'brick', x: left + x, y: floorOf(1) })),
+  )
+  let least = Infinity
+  for (let n = 0; n < 12; n++)
+    run(h.x > left + 420 || n % 4 === 3 ? 'left' : 'right', 60, () => {
+      for (const [i, one] of loose.entries())
+        for (const other of loose.slice(i + 1))
+          if (!one.move && !other.move && Math.abs(one.y - other.y) < 14)
+            least = Math.min(least, Math.abs(one.x - other.x))
+      return false
+    })
+  assert.ok(least >= 14, 'two of them are ' + least + ' px apart')
+})
+
+test('a hole on the other page is no place to leap into', () => {
+  const { it, run, w, land } = friends()
+  const own = land.things.find((one) => one.name === 'hole-marsh-2')
+  own.era = 'then'
+  Object.assign(it, { x: own.x - 40 })
+  Object.assign(w.hero, { x: own.x - 40, y: floorOf(1) })
+  run('', 120)
+  assert.ok(!own.filled && it.mode === 'follow')
+  own.era = undefined
+  assert.ok(run('', 120, () => !!own.filled))
+})
+
+test('what carries a waiting square takes it along, and without it the square comes down', () => {
+  const { w, land, run } = at(0, 1, 560)
+  const x = left + 300
+  const under = w.add(land, crate({ x, y: floorOf(1) }))
+  const it = w.add(land, square({ id: 'idle', from: 'brick', roam: 0, x, y: floorOf(1) - under.h }))
+  run('', 30)
+  assert.ok(it.mode === 'wait' && it.under === under && it.y === floorOf(1) - under.h)
+  w.remove(under)
+  run('', 90)
+  assert.ok(it.y === floorOf(1), 'it hangs ' + (floorOf(1) - it.y) + ' px high')
+  const held = w.add(land, square({ id: 'held', free: true, roam: 0, x, y: floorOf(1) - 60 }))
+  run('', 10)
+  assert.ok(held.y > floorOf(1) - 80 && held.y <= floorOf(1) - 60, 'one that was put there floats')
+})
+
+test('one that was given away does not lie at its old place again', () => {
+  const place = lifted()
+  takeFrom(place.w, 'squares/somebody/has/marsh-2')
+  place.run('', 10)
+  const later = again(place)
+  later.run('', 60)
+  assert.ok(later.thing('marsh-2').mode === 'away')
+  assert.ok(!isWithHer(later.w, 'marsh-2'), 'nor does one walk in its place')
+})
+
 test('sixty-four of them awake cost less than a tenth of a millisecond each', () => {
   const { run } = at(1, 0, 20)
   run('', 200)
@@ -313,7 +385,7 @@ function aboard(room, row, name, own = {}) {
 test('she sits down on it and it takes her through three halls into its hole', () => {
   const place = aboard(0, 2, 'long')
   const { it, h, w, run, land } = place
-  assert.ok(it.trip && h.ride.stance === 'sit')
+  assert.ok(it.trip && h.ride.stance === 'rest')
   let fastest = 0
   let heard = 0
   const listener = { hear: (one, world, { name }) => (heard += Number(name === 'square')) }
@@ -599,7 +671,7 @@ test('the bench stands on nobody else', () => {
   const g = newGame()
   const w = lands().wake(g, null)
   assert.ok(!w.plane.landAt(left + 10, top + 100))
-  assert.ok(gold().places.length === 8)
+  assert.ok(squares.gold.places.length === 8)
 })
 
 // ---- the picture in the cabin ----
@@ -642,6 +714,14 @@ test('a cell is bare, a line, or painted', () => {
     const [col, row] = [cells.indexOf('marsh-3') % 8, Math.floor(cells.indexOf('marsh-3') / 8)]
     assert.deepEqual(parts, [[col * n, row * n, n, n, 100 + col * n, 50 + row * n, n, n]])
   }
+})
+
+test('views of squares are kept while they are in use, and not every one there ever was', () => {
+  const first = viewOf('grass', undefined, 0, 0)
+  assert.ok(viewOf('grass', undefined, 0, 0) === first)
+  for (const face of kinds)
+    for (let n = 0; n < 32; n++) viewOf(face, undefined, n >> 3, (n >> 1) % 4, n % 2 === 0)
+  assert.ok(viewOf('grass', undefined, 0, 0) !== first)
 })
 
 test('a part that has just come home is painted bit by bit', () => {

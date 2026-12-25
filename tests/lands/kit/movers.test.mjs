@@ -3,6 +3,9 @@ import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/movers.js'
 import { fits } from '../../../src/lands/kit/body.js'
+import { at as set } from '../../../src/lands/kit/place.js'
+import { pendulum } from '../../../src/lands/kit/parts/movers/pendulum.js'
+import { lane } from '../../helpers/lane.mjs'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
 
 const size = 16
@@ -65,7 +68,7 @@ test('A crate left on a pan weighs as much while nobody is near', () => {
   put(game, thing('stone'), pan, -8)
   run('', 60)
   const y = pan.y
-  Object.assign(w.hero, at(70, 60))
+  Object.assign(w.hero, at(76, 70))
   run('', 60)
   assert.ok(!w.awake.includes(thing('stone')), 'the stone sleeps')
   assert.ok(land.things.includes(pan) && w.awake.includes(pan))
@@ -157,8 +160,6 @@ test('She drives the bob with her keys, and without them it swings on as it was'
   const pump = (seconds, way) => {
     for (let n = 0; n < seconds * 120; n++) {
       const going = Math.cos(it.turn) >= 0 ? 1 : -1
-      h.x = it.x
-      h.vx = 0
       run(going * way > 0 ? 'right' : 'left')
       if (h.ground !== it) break
       assert.ok(!squeezed(game))
@@ -168,13 +169,57 @@ test('She drives the bob with her keys, and without them it swings on as it was'
   assert.ok(h.ground === it, 'she still stands on it')
   const wide = (it.width * 180) / Math.PI
   assert.ok(wide > 12 && wide < 20, 'about six degrees a swing: ' + wide)
-  h.x = it.x
   run('', 2)
   const { width } = it
   run('', 500)
   assert.equal(it.width, width)
   pump(3.4, -1)
   assert.ok(it.width < width)
+})
+
+test('The pendulum takes her along in time, and comes to rest when its signal goes off', () => {
+  const map = (col, row) => (row > 16 ? '=' : '.')
+  const things = set(20, 1, pendulum({ id: 'pendulum', long: 13, swing: 4, when: 'clock' }))
+  const { w, h, land, run, thing } = lane(map, { floor: 17, col: 20, things })
+  const it = thing('pendulum')
+  run('', 200)
+  assert.equal(it.x, it.homeX, 'without its signal it hangs still')
+  run('jump', 40)
+  run('', 60)
+  assert.ok(h.ground === it, 'she jumps up through it')
+  w.set(land, 'clock', true)
+  run('', 500)
+  let [left, right, turns] = [0, 0, 0]
+  let way = 0
+  run('', 120 * 10, () => {
+    left = Math.min(left, it.x - it.homeX)
+    right = Math.max(right, it.x - it.homeX)
+    const now = Math.sign(Math.cos(it.turn))
+    if (way && now !== way) turns++
+    way = now
+    assert.ok(h.ground === it && Math.abs(h.x - it.x) < 26, 'she stays on it')
+    return false
+  })
+  assert.ok(Math.abs(left + 64) < 1 && Math.abs(right - 64) < 1, left + ' ' + right)
+  assert.equal(turns, 4, 'five seconds to and fro')
+  w.set(land, 'clock', false)
+  run('', 120 * 5)
+  assert.equal(it.x, it.homeX)
+})
+
+test('What swings knocks against the wall instead of going through it', () => {
+  const map = (col, row) => (row > 21 || (col === 23 && row > 8) ? '=' : '.')
+  const { w, run, thing } = lane(map, {
+    floor: 22,
+    col: 10,
+    things: set(20, 1, pendulum({ id: 'pendulum', long: 13, swing: 4 })),
+  })
+  const it = thing('pendulum')
+  run('', 1200, () => {
+    const right = Math.round(it.x) + it.w / 2 - 1
+    assert.ok(!w.plane.filled(right, Math.round(it.y) - it.h, Math.round(it.y)), 'in the wall')
+    return false
+  })
 })
 
 test('A clock drives the other bob, and she never does; it ticks each time it turns', () => {
@@ -267,6 +312,30 @@ test('Icicles stop her when she comes slowly, and shatter when she runs into the
   run('right', 160)
   assert.ok(it.broken && h.x > it.x)
   assert.ok(w.kept(it))
+})
+
+test('What breaks falls to the ground under it and no farther', () => {
+  const crust = start(38, 54)
+  const slab = crust.thing('crust')
+  board(crust, slab)
+  crust.run('jump', 4)
+  crust.run('', 160, () => slab.state === 'gone')
+  // Its hollow is two squares deep, and it takes up the upper one itself.
+  assert.equal([...new Set(slab.fall)].join(), '16')
+  const ice = start(45, 56)
+  const it = ice.thing('icicles')
+  ice.run('right', 160)
+  assert.equal(it.parts.length, 18, 'six icicles in three pieces')
+  const ends = it.parts.map(({ to, far }) => it.y - it.h + to + far)
+  assert.equal([...new Set(ends)].join(), String(top + 56 * size))
+})
+
+test('Splinters lie on the floor they were told of', () => {
+  const { w, run } = start(45, 56)
+  w.puff({ x: 0, y: 0, count: 5, life: 2, gravity: 300, floor: 40, size: 2, colors: ['#123456'] })
+  run('', 90)
+  const mine = w.bits.list.filter((one) => one.color === '#123456')
+  assert.equal(mine.map((one) => one.y).join(), '38,38,38,38,38')
 })
 
 test('A plate for a finch wants more than nothing and less than her', () => {

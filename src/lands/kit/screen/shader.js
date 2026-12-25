@@ -1,7 +1,8 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { patience } from '../paint/patience.js'
 
-// Snow and colours need every pixel. One small program does both; where there
-// is none, plain.js gives the same idea with whole pictures.
+// Snow and colours need every pixel. One small program does both; where there is none, and where the processor
+// would have to run it for want of a graphics card, plain.js gives the same idea with whole pictures.
 const vertex = `#version 300 es
 void main(){
   gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);
@@ -81,10 +82,10 @@ vec3 without(vec3 c){
   return off<knobs[1]?vec3(light(c)):c;
 }
 void main(){
-  ivec2 size=textureSize(picture,0);
-  ivec2 at=ivec2(int(gl_FragCoord.x),size.y-1-int(gl_FragCoord.y));
-  vec4 c=texelFetch(picture,at,0);
-  vec3 r=c.rgb;
+  ivec2 place=ivec2(gl_FragCoord.xy);
+  ivec2 at=ivec2(place.x,textureSize(picture,0).y-1-place.y);
+  vec4 c=texelFetch(picture,place,0);
+  vec3 r=c.a>0.?c.rgb/c.a:c.rgb;
   if(kind==0)r=toned(r,at+origin);
   else if(kind==1)r=snowed(r,at,at+origin);
   else if(kind==2)r=without(r);
@@ -122,7 +123,14 @@ const settings = {
 }
 
 function build(node) {
-  const gl = node.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false })
+  const gl = node.getContext('webgl2', {
+    alpha: true,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    // Three times as long as plain.js and more, measured. A tool that has the time gets the exact picture all the same.
+    failIfMajorPerformanceCaveat: patience.sight < Infinity,
+  })
   if (!gl) return null
   const program = gl.createProgram()
   for (const [type, source] of [
@@ -141,6 +149,9 @@ function build(node) {
   gl.disable(gl.DITHER)
   gl.enable(gl.SCISSOR_TEST)
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+  // The picture lies in its texture just as it does on this canvas, so that what is drawn here can go back.
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
   for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
     gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
   const at = Object.fromEntries(
@@ -161,8 +172,10 @@ const square = (list) =>
   full(list, 8, ({ left, top, right, bottom }) => [left, top - 4, right, bottom - 4])
 
 /**
- * `(picture, effect, view, snow, reduced, box) => canvas`, painted only inside the box, or null without
- * WebGL2. `snow` is how far that effect has come: `{ hush, moved: [x, y] }`.
+ * `(picture, view, effects, reduced) => canvas`, or null without WebGL2. Every effect is `{ one, come, squares }`
+ * and changes the picture in its squares only, on top of those before it; what is around them on the canvas has no
+ * meaning. The way there and back costs more than all of them, so it is gone once. `come` is how far a snow has
+ * come: `{ hush, moved: [x, y] }`.
  */
 export function shader() {
   let node, program
@@ -173,7 +186,23 @@ export function shader() {
     program = build(node)
     node.addEventListener?.('webglcontextlost', () => (program = null))
   }
-  return (picture, one, { ox, oy }, come, reduced, box) => {
+  function choose({ gl, at }, { one, come }, reduced, height) {
+    const {
+      kind,
+      knobs,
+      inks = [],
+      moved = [0, 0],
+      clear,
+    } = settings[one.kind](one, come, reduced, height)
+    gl.uniform1i(at.kind, kind)
+    gl.uniform2i(at.moved, ...moved)
+    gl.uniform1fv(at.knobs, knobs)
+    if (inks.length) gl.uniform3fv(at.inks, inks.flatMap(rgb))
+    if (!clear) return
+    gl.uniform3fv(at.circles, round(clear.filter((place) => 'r' in place)))
+    gl.uniform4fv(at.plots, square(clear.filter((place) => 'left' in place)))
+  }
+  return (picture, { ox, oy }, effects, reduced) => {
     if (!ready) setup()
     if (!program) return null
     const { gl, at } = program
@@ -183,25 +212,19 @@ export function shader() {
       node.height = height
       gl.viewport(0, 0, width, height)
     }
-    const {
-      kind,
-      knobs,
-      inks = [],
-      moved = [0, 0],
-      clear,
-    } = settings[one.kind](one, come, reduced, height)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture)
-    gl.uniform1i(at.kind, kind)
     gl.uniform2i(at.origin, ox, oy - 4)
-    gl.uniform2i(at.moved, ...moved)
-    gl.uniform1fv(at.knobs, knobs)
-    if (inks.length) gl.uniform3fv(at.inks, inks.flatMap(rgb))
-    if (clear) {
-      gl.uniform3fv(at.circles, round(clear.filter((place) => 'r' in place)))
-      gl.uniform4fv(at.plots, square(clear.filter((place) => 'left' in place)))
+    for (const [n, effect] of effects.entries()) {
+      choose(program, effect, reduced, height)
+      const places = effect.squares.map(([x, y, w, h]) => [x, height - y - h, w, h])
+      for (const place of places) {
+        gl.scissor(...place)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+      // The next one works on what this one has made.
+      if (n + 1 < effects.length)
+        for (const [x, y, w, h] of places) gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, x, y, x, y, w, h)
     }
-    gl.scissor(box.x, height - box.y - box.h, box.w, box.h)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
     return node
   }
 }

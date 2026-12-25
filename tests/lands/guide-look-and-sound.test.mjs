@@ -175,6 +175,14 @@ test('Cloth before her: it thins while she stands behind it', () => {
   assert.equal(cloth.solid, 1)
 })
 
+test('Things in the rock: a way through deep ground, painted with a material of the room', () => {
+  const { go, land, inRoom, w } = enter('Things in the rock', 20)
+  go(6)
+  assert.ok(w.lights.some((lamp) => Math.abs(lamp.x - inRoom('l').x) < 10))
+  const room = land.def.rooms.find(({ name }) => name === 'Things in the rock')
+  assert.notEqual(room.materials[4], land.look.materials[4])
+})
+
 test('Scraps: what is called out is heard, and a tune of its own replaces that of the land', () => {
   const { w, land, run, go, inRoom } = enter('Scraps', 4)
   const room = bench.rooms.find((one) => one.name === 'Scraps')

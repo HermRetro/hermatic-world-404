@@ -1,6 +1,7 @@
 import { ink, cream } from '../../../../art/brush.js'
 import { looks } from '../machinery.js'
 import { butterfly, follow, owns, recall, unsolved } from './hand.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const winding = 0.9
@@ -43,6 +44,8 @@ function run(it, w) {
 
 const keyholes = {
   always: true,
+  runsOn: true,
+  stands: true,
   reach: 15,
   layer: 3,
   mark: (it, w) => unsolved(it, w, 'item:key'),
@@ -55,7 +58,7 @@ const keyholes = {
   },
   prompt(it, w) {
     if (it.done || !w.meets(it) || (it.runs && !it.again)) return null
-    return owns(w, it, 'item:key') ? 'Wind' : 'Try'
+    return owns(w, it, 'item:key') ? prompts.wind : prompts.try
   },
   use(it, w, h) {
     if (!owns(w, it, 'item:key')) {

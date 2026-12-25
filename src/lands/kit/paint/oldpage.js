@@ -4,6 +4,7 @@ import { size, air, water, colOf, rowOf, leftOf, topOf } from '../tiles.js'
 import { notesOf, colorOf, markOf } from '../tunes.js'
 import { sitting, cell } from './ground.js'
 import { cellsIn, lay, leaves, lookOf, outdated } from './leaves.js'
+import { ahead, goOn, patience } from './patience.js'
 import { tint, speck } from './raster.js'
 
 // The page as it was before it was deleted, on the screen of a small console:
@@ -77,6 +78,7 @@ function before(land, name) {
     materials: all(look.materials, matter),
     back: aged(look.back, wall),
     backs: all(look.backs, wall),
+    stuffs: land.def.rooms.map(({ materials }) => materials && all(materials, matter)),
   }
   known.set(look, old)
   return old
@@ -144,8 +146,6 @@ function lattice() {
   return mesh
 }
 
-const clock = () => globalThis.performance?.now?.() ?? globalThis.__now?.() ?? 0
-
 export function oldPage() {
   const cells = new Map()
   let frame = 0
@@ -162,11 +162,6 @@ export function oldPage() {
     entry.used = frame
     return entry
   }
-  function advance(entry) {
-    const { value, done } = entry.job.next()
-    if (done) entry.image = value
-  }
-
   // What the handheld shows of a land in a view: a page and one rectangle of it after the other.
   function* shown(w, land, x, y, wide, tall) {
     for (const { name, rects } of leaves(w, land, { ox: x, oy: y, W: wide, H: tall }, true))
@@ -259,16 +254,13 @@ export function oldPage() {
 
   return {
     /** Paints ahead of her for a few milliseconds, so that the screen never has to wait. */
-    ready(w, x, y, budget = 2) {
+    ready(w, x, y) {
       frame++
-      const limit = clock() + budget
+      const limit = ahead(patience.old)
       for (const land of w.lands.values())
         if (land.sheet)
           for (const { name, rect } of shown(w, land, x - 90, y - 90, 180, 180))
-            cellsIn(land, rect, cell, (u, v) => {
-              const entry = cellAt(land, name, u, v)
-              while (!entry.image && clock() < limit) advance(entry)
-            })
+            cellsIn(land, rect, cell, (u, v) => void goOn(cellAt(land, name, u, v), limit))
       if (cells.size > 24)
         for (const [key, entry] of cells) if (frame - entry.used > 240) cells.delete(key)
     },
@@ -301,8 +293,9 @@ export function oldPage() {
         )
         cellsIn(land, rect, cell, (u, v) => {
           const entry = cellAt(land, name, u, v)
-          while (!entry.image) advance(entry)
-          lay(ctx, entry.image, u, v, cell, rect)
+          // The screen is dark where it is still coming on.
+          goOn(entry)
+          if (entry.image) lay(ctx, entry.image, u, v, cell, rect)
         })
       }
       moving(ctx, w, view, t)

@@ -123,7 +123,7 @@ export function soar(it, w) {
   it.jump = null
   it.solid = false
   it.vy = 0
-  w.noise('land', it.x, it.y)
+  w.noise('hooves', it.x, it.y)
   w.puff({ x: it.x, y: it.y, count: 5, wide: 8 })
   mood(it, 'climb')
 }
