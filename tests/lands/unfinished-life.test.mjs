@@ -334,3 +334,33 @@ test('Everything small answers to E, and none of it opens a sheet to read or loc
   }
   assert.ok(seen.size > 8, seen.size + ' kinds')
 })
+
+test('Maybe talks about what has happened: bread with corners, a cat, a tick, somebody on her hat', () => {
+  const heard = (more, { found = [], on = [], visit = 2, act } = {}) => {
+    const kept = { ...set([...evening, ...more]), stayed: 1 }
+    const met = ['unfinished/maybe/met', 'item:ink', 'on:unfinished/supper', 'unfinished/supper']
+    const game = begin(182, 36, { kept, visit, found: [...met, ...found] })
+    for (const name of on) game.w.set(game.land, name, true)
+    act?.(game)
+    game.run('', 400)
+    // On the other side of the counter: there E takes a slice.
+    game.to(169)
+    const all = new Set()
+    for (let n = 0; n < 30; n++) {
+      game.run('', 60)
+      if (game.w.line) all.add(game.w.line.text)
+      if (!game.w.line && game.w.target(game.h)?.label === 'Talk') game.run('use', 1)
+      game.run('', 40)
+      if (game.w.line) all.add(game.w.line.text)
+    }
+    return [...all].join(' ')
+  }
+  assert.match(heard([]), /corners/)
+  assert.match(heard(['cat-lines']), /order that/)
+  assert.match(heard([], { on: ['checked'] }), /still says maybe/)
+  assert.match(heard([], { found: ['road/home-unfinished'] }), /flour up to my elbows/)
+  assert.match(
+    heard([], { found: ['home:unfinished-1'], act: (game) => game.bring() }),
+    /somebody reading it/,
+  )
+})

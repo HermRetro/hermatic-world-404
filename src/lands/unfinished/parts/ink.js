@@ -151,6 +151,7 @@ const kind = {
   },
   prompt(it, w) {
     if (!it.mouth || it.turn === 'in' || !w.meets(it)) return null
+    if (it.quiet && w.on(it.land, it.quiet)) return null
     if (has(it)) return 'Take'
     if (it.real) return it.source === it || !it.source ? 'Take back' : null
     return owns(w, it, bottle) ? 'Pour' : 'Touch'
@@ -210,6 +211,7 @@ const kind = {
  * - `opens` `{ at: [col, row], hole, whole }` squares that are cut out of the ground while it is real
  * - `along` names of things that are only there while it is real
  * - `seen(it, w)` whether its lines can be seen now. Its ring answers all the same
+ * - `quiet` a signal: while it is on, the ring offers nothing, since somebody else answers there
  * - `last` it answers only where nothing else does
  * - `not` the outline that cannot be real at the same time, unless the same ink has filled both
  */

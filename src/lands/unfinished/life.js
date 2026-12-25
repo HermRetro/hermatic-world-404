@@ -21,12 +21,12 @@ const { shop, water, moons, corridor, angry, ladders, weather, horse, ending, sn
 const [string, other, sandwich, last] = labels.drawers
 
 export const life = [
-  // The Curl: what was not good enough. The large ones throw her.
+  // The Curl: what was not good enough. The large ones throw her. One has its words in the drawing already.
   at(3, 52, crumple({ sheet: shop, r: 7, range: 24, seed: 1 })),
   at(14, 55, crumple({ sheet: water, r: 8, range: 14, seed: 2 })),
   at(16, 55, crumple({ sheet: moons, r: 14, range: 10, seed: 3 })),
   at(18, 55, crumple({ sheet: corridor, r: 7, range: 12, seed: 4 })),
-  at(20, 55, crumple({ sheet: angry, r: 16, range: 8, seed: 5 })),
+  at(20, 55, crumple({ sheet: { ...angry, text: 'no' }, r: 16, range: 8, seed: 5 })),
   at(22, 55, crumple({ sheet: ladders, r: 8, range: 14, seed: 6 })),
   at(24, 55, crumple({ sheet: weather, r: 7, range: 14, seed: 7 })),
   at(26, 55, crumple({ sheet: horse, r: 9, range: 10, seed: 8 })),
@@ -79,7 +79,6 @@ export const life = [
 
   // Dog Room and Rounds.
   at(111, 52, sticky()),
-  at(114, 52, popup({ first: 1 })),
   at(91, 53, fishes({ many: 3, range: 50 })),
   at(118, 53, punch()),
   at(122, 53, top()),

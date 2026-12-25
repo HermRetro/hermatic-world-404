@@ -76,7 +76,7 @@ test('Without ink she walks from the Edge to the last line and back, and is caug
   const { missed, lost } = explore(def, { from: at2(1, 52), seconds: patience })
   const list = names(missed)
   assert.deepEqual(
-    list.filter((name) => ![...behindInk, ...above].includes(name)),
+    list.filter((name) => !behindInk.includes(name)),
     [],
   )
   for (const name of [...never, 'bird', 'plane']) assert.ok(list.includes(name), name)

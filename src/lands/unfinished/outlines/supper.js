@@ -61,6 +61,8 @@ export const supper = [
     id: 'somebody',
     ring: [168, 33],
     sets: 'somebody',
+    // Whoever has a stall is not to be rubbed out by mistake.
+    quiet: 'stall',
     parts: [
       { area: slab(167.1, 35, 167.35, 36), ...wood },
       { area: slab(169.65, 35, 169.9, 36), ...wood },
