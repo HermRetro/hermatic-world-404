@@ -35,15 +35,25 @@ test('The openings of the marsh lie where its neighbours expect them', () => {
 const later = {
   '1,0': 'the roof of the carousel: over the reed heads, or from the house with tools',
   '2,0': 'the attic: only on the page `house`',
-  '4,0': 'the top of the Needle: the horse, or the wheel and the umbrella',
-  '5,0': 'the nest: the heron carries her there',
 }
 /** Things and ground out of reach, by the square they were found in. */
 const beyond = [
   [[107, 13], 'the rope of the attic is on the page `house`'],
   [[93, 40], 'a bulb under the ceiling of the cloakroom'],
   [[299, 41], 'a bulb under the ceiling of the rain cellar'],
+  // A stair of fog bears only somebody without a reflection: marsh-puzzles-1.test.mjs climbs it.
+  [[183, 19], 'the third tread of the false stair'],
+  [[186, 16], 'the fourth'],
+  [[189, 13], 'the fifth'],
+  [[191, 10], 'the top of the fog'],
+  [[80, 18], 'the highest reed head opens only while bees are about'],
+  [[66, 33], 'the shadow of a horse in the peat'],
+  [[525, 19], 'the horse that walks: it is nowhere until the third time round'],
 ]
+/** Ways in that take a thought, such as the beak of the heron. */
+const carried = ways
+  .filter(({ enters }) => enters)
+  .map(({ at: [col, row] }) => Object.values(place(col, row + 1)))
 const strange = (result) =>
   result.missed
     .map((it) => [it.name, squareOf(it)])
@@ -55,7 +65,13 @@ for (const [from, gear] of [
 ])
   test(`From the ${from} with ${gear.length ? 'every' : 'no'} tool she gets everywhere, and out again`, () => {
     // Other work on the computer must not cut the walk short: places not tried yet would count as traps.
-    const result = explore(marsh.def, { from, gear, deeds: ways, seconds: 600 })
+    const result = explore(marsh.def, {
+      from,
+      also: carried,
+      gear,
+      deeds: ways.filter(({ does }) => does),
+      seconds: 1500,
+    })
     assert.equal(result.ranOut, false)
     assert.equal(result.lost.length, 0)
     assert.deepEqual(strange(result), [])
