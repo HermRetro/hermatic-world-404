@@ -1,0 +1,64 @@
+// Thin things printed on the high white: the Wire with its pole, and the Kite on its string.
+import { still } from '../../kit/paint/decor.js'
+import { ink } from '../parts/line/paint.js'
+import { across, down, house, kite, sheet, stamp, wire } from './places.js'
+
+const faint = '#a7a3a0'
+
+// It stands on the Stamp, as if somebody had taken that for a hill.
+const poleFoot = 141.5
+const pole = still(40, 336, (b) => {
+  b.d(ink, 18, 4, 4, 332)
+  b.d('#5a5563', 19, 6, 1, 328)
+  for (const [y, half] of [
+    [15, 15],
+    [27, 11],
+  ]) {
+    b.d(ink, 20 - half, y, 2 * half, 3)
+    for (const side of [-1, 1]) b.d(ink, 20 + side * (half - 3) - 1, y - 5, 3, 5)
+  }
+  for (let y = 48; y < 320; y += 26) b.d(ink, y % 52 ? 14 : 22, y, 4, 2)
+})
+
+const paperKite = still(64, 64, (b) => {
+  for (let v = 0; v < 52; v++) {
+    const half = Math.round(v < 18 ? v * 1.1 : (52 - v) * 0.585)
+    b.d(ink, 32 - half - 1, 6 + v, 2 * half + 3, 1)
+    if (half > 1 && v > 1 && v < 50)
+      b.d(v < 18 ? '#fffdf2' : '#e9e4d4', 32 - half + 1, 6 + v, 2 * half - 1, 1)
+  }
+  b.d(ink, 32, 6, 1, 52)
+  b.d(ink, 12, 24, 41, 1)
+})
+
+function string(b, { ox, oy, W, H }) {
+  const from = [across(house.left + 4), down(house.ridge)]
+  const to = [across(kite.col), down(kite.row)]
+  for (let n = 0; n < to[0] - from[0]; n++) {
+    const [x, y] = [from[0] + n, from[1] - n]
+    if (x >= ox && x < ox + W && y >= oy && y < oy + H && n % 9 < 7) b.d(faint, x, y, 1, 1)
+  }
+  // Its tail, three bows on a bent thread.
+  for (let n = 0; n < 70; n++) {
+    const x = to[0] + 4 + Math.round(5 * Math.sin(n * 0.13))
+    b.d(faint, x, to[1] + 22 + n, 1, 1)
+    if (n % 22 === 16) {
+      b.d(ink, x - 5, to[1] + 21 + n, 4, 3)
+      b.d(ink, x + 2, to[1] + 21 + n, 4, 3)
+    }
+  }
+}
+
+/** The high white, every frame: only what is in sight costs anything. */
+export function paintSights(b, view) {
+  const { ox, oy, W, H } = view
+  const y = down(wire.row)
+  if (y > oy && y < oy + H) {
+    const from = Math.max(ox, across(poleFoot))
+    const to = Math.min(ox + W, across(sheet.right))
+    if (to > from) b.d(ink, from, y, to - from, 1)
+  }
+  string(b, view)
+  pole(b.ctx, across(poleFoot), down(stamp.top))
+  paperKite(b.ctx, across(kite.col), down(kite.row) + 32)
+}
