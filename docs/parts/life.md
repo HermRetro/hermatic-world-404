@@ -975,7 +975,7 @@ Without a key a ride goes at 0.6 of its speed: holding the way makes it faster, 
 
 From `tube` and `tunnel` she cannot jump off on the way.
 
-For a vehicle of your own, `ride` in `kit/ride.js` lists every hook of a drawing. Among them: `ledge(b, halt, it, w, t)` draws what stands at a halfway instead of the post with a lamp, `bore.look` says what it is dug through (`materials` and `back`), `atop: true` draws the vehicle before the old doors and arches of the road, and whoever writes one of `it.halts` into `it.trip.stopAt` has it stop there and let her off.
+For a vehicle of your own, `ride` in `kit/parts/rides/ride.js` lists every hook of a drawing. Among them: `ledge(b, halt, it, w, t)` draws what stands at a halfway instead of the post with a lamp, `bore.look` says what it is dug through (`materials` and `back`), `atop: true` draws the vehicle before the old doors and arches of the road, and whoever writes one of `it.halts` into `it.trip.stopAt` has it stop there and let her off.
 
 ### `cart`
 
