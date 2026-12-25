@@ -2,7 +2,14 @@
 import { compose, scene } from './native/layers.mjs'
 import { paint, resize, crossing, facing, upright } from './scene/render.js'
 import { action, advance, percent, present, respawn } from './game/index.js'
-import { loadProgress, recordEvent, saveUnseen, startOver } from './game/progress.js'
+import {
+  loadProgress,
+  noticeOf,
+  noticeSeen,
+  recordEvent,
+  saveUnseen,
+  startOver,
+} from './game/progress.js'
 import { setTime } from './nature/simulation.js'
 import { sunsetHour } from './nature/sun.js'
 import { regions } from './trails/atlas.js'
@@ -82,7 +89,10 @@ export default function create({ canvas }) {
     event = undefined
     compose(ctx, facing, upright)
     if (panel) inside.draw(ctx, dt)
-    else hud(ctx, game)
+    else {
+      hud(ctx, game)
+      noticeSeen(game, dt)
+    }
   }
 
   function inspect() {
@@ -98,7 +108,7 @@ export default function create({ canvas }) {
         ? game.journey.puzzles.solved(game.away.zone.id) || game.journey.trials.solved(game.away.zone.id)
         : false,
       story: game.away ? game.journey.tales.state(game.away.zone.id) : null,
-      notice: game.duration > 0 ? game.notice : null,
+      notice: noticeOf(game) || null,
       x: hero.x,
       y: hero.y,
       action: action(game),

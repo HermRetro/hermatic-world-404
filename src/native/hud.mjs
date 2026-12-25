@@ -2,13 +2,14 @@ import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { coinsArt } from '../scene/coins.js'
 import { regions, totalCoins } from '../trails/atlas.js'
 import { action } from '../game/index.js'
+import { noticeOf } from '../game/progress.js'
 import { roomName } from '../interiors/visit.js'
 import { landNamed } from '../lands/places.js'
 import { chamber, hollow } from '../trails/regions/lantern-hollow.js'
 import { ice, key, paper, peach, text } from './ink.mjs'
 
+// Where nothing has to be said.
 function place(g) {
-  if (g.duration > 0) return g.notice
   if (g.away) return g.away.zone.name
   if (g.room) return roomName(g.room)
   if (g.trail === hollow) return chamber(g.hero)?.name ?? hollow
@@ -47,8 +48,9 @@ export function hud(ctx, g) {
   const zone = g.world.zones[g.region]
   const minutes = Math.floor(zone.hour * 60)
   const night = zone.night > 0.5
-  const title = place(g)
-  const signature = [g.coins.size, title, g.duration > 0, minutes, night].join('/')
+  const notice = noticeOf(g)
+  const title = notice || place(g)
+  const signature = [g.coins.size, title, !!notice, minutes, night].join('/')
   if (signature !== previous) {
     previous = signature
     const header = strip.getContext('2d')
@@ -62,7 +64,7 @@ export function hud(ctx, g) {
     const time = digits(Math.floor(minutes / 60)) + ':' + digits(minutes % 60)
     text(header, 'HERM', 17, 12)
     text(header, 'RETRO', 41, 12, accent)
-    text(header, title, 284, 12, g.duration > 0 ? accent : paper, true)
+    text(header, title, 284, 12, notice ? accent : paper, true)
     header.drawImage(coinsArt[0], 438, 8, 10, 14)
     text(header, g.coins.size + '/' + totalCoins, 453, 12)
     clock(header, 506, 9, night)

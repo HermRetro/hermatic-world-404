@@ -247,6 +247,73 @@ test('Campfire confirmation rises and expires, stays still with reduced motion a
   assert.deepEqual(await arrive(), idle)
 })
 
+// Two kinds of storage that take nothing, for as long as `window.blocked` says so.
+const blockedStorages = {
+  full: () => {
+    const { setItem } = Storage.prototype
+    Storage.prototype.setItem = function (name, text) {
+      if (window.blocked) throw new DOMException('Full', 'QuotaExceededError')
+      setItem.call(this, name, text)
+    }
+  },
+  forbidden: () => {
+    const { get } = Object.getOwnPropertyDescriptor(window, 'localStorage')
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        if (window.blocked) throw new DOMException('Blocked', 'SecurityError')
+        return get.call(window)
+      },
+    })
+  },
+}
+for (const [kind, block] of Object.entries(blockedStorages))
+  test(`With ${kind} storage a new game says so on the way to the second fire, and saves once it can`, async (t) => {
+    const page = await openSite(t, 960, 540, 1, true)
+    await page.addInitScript(block)
+    await visit(page)
+    await page.evaluate(() => {
+      window.blocked = true
+      window.signs = []
+    })
+    // Notes for how many frames each sign was to be read.
+    const pass = (frames) =>
+      page.evaluate(async (frames) => {
+        for (let i = 0; i < frames; i++) {
+          await window.advance(50)
+          const words = document.querySelector('#area').textContent
+          const last = window.signs.at(-1)
+          if (last?.words === words) last.frames++
+          else window.signs.push({ words, frames: 1 })
+        }
+      }, frames)
+    const walk = async (key, frames) => {
+      await page.keyboard.down(key)
+      await pass(frames)
+      await page.keyboard.up(key)
+      await pass(3)
+    }
+    const signs = () => page.evaluate(() => window.signs.splice(0))
+    const counter = page.locator('#counter')
+    const warnings = (all) => all.filter(({ words }) => words === 'Could not save. Keep this tab open.')
+    // To the first coin and back to the fire on the shore, where the opening still has the picture.
+    await walk('d', 14)
+    await walk('a', 19)
+    await pass(100)
+    assert.deepEqual(warnings(await signs()), [])
+    await walk('d', 79)
+    await pass(80)
+    const seen = await signs()
+    assert.ok(warnings(seen)[0]?.frames >= 70, JSON.stringify(seen))
+    assert.ok(!seen.some(({ words }) => words === 'Checkpoint'), JSON.stringify(seen))
+    const coins = await counter.textContent()
+    assert.notEqual(coins, '0/100')
+
+    await page.evaluate(() => (window.blocked = false))
+    await pass(240)
+    await revisit(page)
+    assert.equal(await counter.textContent(), coins)
+  })
+
 test('World 4-04 can run and jump with two independent touches', async (t) => {
   if (browserName !== 'chromium') return t.skip('Multi-touch injection uses Chromium CDP')
   const page = await openSite(t, 390, 844, 2, true, true)

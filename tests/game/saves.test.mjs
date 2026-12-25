@@ -4,6 +4,8 @@ import { advance } from '../../src/game/index.js'
 import { journey as voyage } from '../../src/frontier/journey.js'
 import {
   loadProgress,
+  noticeOf,
+  noticeSeen,
   recordEvent,
   saveProgress,
   saveUnseen,
@@ -14,6 +16,7 @@ import bench from '../lands/benches/sky.js'
 
 const key = 'hermretro.world404.camp.v2'
 const second = 120
+const unsaved = 'Could not save. Keep this tab open.'
 
 function store(first) {
   const all = new Map(first ? [[key, first]] : [])
@@ -195,13 +198,14 @@ test('She is told once when nothing can be saved, and it is saved as soon as the
   storage.full = true
   w.found.add('gear:cable')
   recordEvent(g, 'gear', storage)
-  assert.equal(g.notice, 'Could not save. Keep this tab open.')
-  assert.ok(g.duration > 0)
+  assert.equal(noticeOf(g), unsaved)
+  play(5)
+  assert.equal(noticeOf(g), unsaved, 'it waits until she has seen it')
+  noticeSeen(g, 4)
   storage.tries = 0
-  g.notice = ''
   play(25)
   assert.equal(storage.tries, 2, 'at a calm pace')
-  assert.equal(g.notice, '', 'told once')
+  assert.notEqual(noticeOf(g), unsaved, 'told once')
   storage.full = false
   play(11)
   assert.ok(storage.has('gear:cable'))
@@ -210,7 +214,35 @@ test('She is told once when nothing can be saved, and it is saved as soon as the
   assert.equal(storage.tries, 0)
   storage.full = true
   recordEvent(g, 'gear', storage)
-  assert.equal(g.notice, 'Could not save. Keep this tab open.', 'and again the next time')
+  assert.equal(noticeOf(g), unsaved, 'and again the next time')
+})
+
+test('What a campfire could not save is saved with the next thing that can be', () => {
+  const storage = store()
+  const { g, w, play } = page(storage)
+  play(1)
+  storage.full = true
+  g.coins.add(1)
+  g.notice = 'Checkpoint'
+  g.duration = 1.7
+  for (const time of ['first', 'second']) {
+    recordEvent(g, 'camp', storage)
+    assert.equal(noticeOf(g), unsaved, time)
+    noticeSeen(g, 4)
+  }
+  storage.full = false
+  w.found.add('gear:cable')
+  recordEvent(g, 'gear', storage)
+  assert.ok(storage.has('gear:cable') && loadProgress(storage).coins.has(1))
+  // Nothing new has to happen for it either.
+  storage.full = true
+  g.coins.add(2)
+  recordEvent(g, 'camp', storage)
+  storage.full = false
+  play(11)
+  assert.ok(loadProgress(storage).coins.has(2))
+  recordEvent(g, 'camp', storage)
+  assert.notEqual(noticeOf(g), unsaved)
 })
 
 test('A name that takes the place of another is news as well', () => {
@@ -257,7 +289,7 @@ test('A new game stays new, whatever another tab still has of the old one', () =
   assert.equal(next.coins.size, 0)
   b.w.found.add('gear:umbrella')
   recordEvent(b.g, 'gear', storage)
-  assert.equal(b.g.notice, 'Could not save. Keep this tab open.')
+  assert.equal(noticeOf(b.g), unsaved)
   const { g, w } = page(storage)
   assert.equal(w.found.has('gear:cable') || w.found.has('gear:umbrella'), false)
   assert.equal(g.round, 1)

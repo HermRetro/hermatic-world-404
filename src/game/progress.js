@@ -23,7 +23,8 @@ const milestones = new Set(['repair', 'gather', 'join', 'chime'])
 const keepsakes = new Set(['secret', 'found', 'gear', 'square', 'mend'])
 export function recordEvent(g, event, storage) {
   // Not everything a land keeps announces itself with an event.
-  if (g.wild && !keepsakes.has(event) && lands().unwritten(g.wild)) write(g, storage, 'country')
+  if (g.wild && !keepsakes.has(event) && lands().unwritten(g.wild, g.unsaved))
+    write(g, storage, 'country')
   if (!event) return
   if (g.errandChanged) {
     g.errandChanged = false
@@ -38,15 +39,23 @@ export function recordEvent(g, event, storage) {
   }
 }
 
-// Saves while she plays. If it does not work she is told once, until it works again.
+// Saves while she plays. If it does not work she is told once, until it works again, and at every campfire.
+// What did not get into the save before goes there with the next thing that does.
 function write(g, storage, only) {
-  const saved = saveProgress(g, storage, only)
-  if (!saved && !g.unsaved) {
-    g.notice = 'Could not save. Keep this tab open.'
-    g.duration = 3.6
-  }
+  const saved = saveProgress(g, storage, g.unsaved ? '' : only)
+  if (saved) g.warning = 0
+  else if (!g.unsaved || !only) g.warning = 3.6
   g.unsaved = !saved
   return saved
+}
+
+/** What is said for a moment. That nothing can be saved goes before everything else. */
+export const noticeOf = (g) =>
+  g.warning > 0 ? 'Could not save. Keep this tab open.' : g.duration > 0 ? g.notice : ''
+
+/** The notice was to be seen for `dt` seconds. Until then a warning waits. */
+export function noticeSeen(g, dt) {
+  g.warning = Math.max(0, g.warning - dt)
 }
 
 /** What of a game goes into a save. */

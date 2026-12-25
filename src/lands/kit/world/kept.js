@@ -129,6 +129,7 @@ export function kept(w) {
     news = true
   }
   const changed = () => w.found.size !== written.size || [...w.found].some((name) => !written.has(name))
-  /** Whether something new is waiting to be written down. Asked every step. */
-  w.unwritten = () => played - tried.at >= (tried.failed ? patience : 1) && (news || changed())
+  /** Whether something new, or what is `due` from the last time, is waiting to be written down. Asked every step. */
+  w.unwritten = (due = false) =>
+    played - tried.at >= (tried.failed ? patience : 1) && (due || news || changed())
 }

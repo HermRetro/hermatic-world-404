@@ -82,6 +82,8 @@ export function newGame() {
     saveAge: Infinity,
     // Whether the last attempt to save failed.
     unsaved: false,
+    // So long she has yet to be shown that, in seconds.
+    warning: 0,
     // How often somebody has started over. A save of an earlier round is given up.
     round: 0,
     phase: 'playing',

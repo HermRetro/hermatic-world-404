@@ -72,8 +72,8 @@ export const written = (w) => w.written()
 export function restAt(g, { x, y }) {
   if (g.wild) g.wild.rest = { land: 'road', x, y }
 }
-/** Whether something waits to be written down. */
-export const unwritten = (w) => w.unwritten()
+/** Whether something waits to be written down, be it only what is `due` from the last time. */
+export const unwritten = (w, due = false) => w.unwritten(due)
 
 /** Whether she has yet to find out that she can. */
 export const canLearnToWait = (g) => !!g.wild && g.wild.sky.untold(g.hero)

@@ -20,7 +20,14 @@ import { chart } from './chart.js'
 import { journal } from './journal.js'
 import { plate } from './plate.js'
 import { aloud } from './aloud.js'
-import { loadProgress, recordEvent, saveUnseen, startOver } from '../game/progress.js'
+import {
+  loadProgress,
+  noticeOf,
+  noticeSeen,
+  recordEvent,
+  saveUnseen,
+  startOver,
+} from '../game/progress.js'
 
 const sound = soundtrack()
 function activate() {
@@ -139,6 +146,8 @@ function reset() {
   clock.reset()
   refresh()
 }
+// At the bridge the opening still has the picture, and a room only says its name.
+const legible = () => game.started && !panel && !game.room && !scene.classList.contains('at-bridge')
 function update() {
   const h = game.hero
   const status = panel || game.phase
@@ -155,7 +164,7 @@ function update() {
       ? (chamber(h)?.name ?? hollow)
       : game.trail || region
   const waiting = scene.dataset.stream
-  const notice = held[waiting] ?? (!game.room && game.duration > 0 ? game.notice : '')
+  const notice = held[waiting] ?? (game.room ? '' : noticeOf(game))
   if (panel || (!waiting && (!game.started || atBridge))) sign.show('')
   else sign.show(place, notice)
   const count = game.coins.size + '/' + totalCoins
@@ -227,6 +236,7 @@ function loop(ms) {
     sound.update(game, clock.elapsed, event)
     if (event === 'win') show('won')
     update()
+    if (legible()) noticeSeen(game, clock.elapsed)
   }
   if (inside.reading) inside.frame(ms)
   requestAnimationFrame(loop)
