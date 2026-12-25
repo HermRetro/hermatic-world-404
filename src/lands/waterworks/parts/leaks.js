@@ -54,7 +54,12 @@ const kind = {
     })
   },
   near(it, b, w, t) {
-    for (const { x, top, floor, late, pace } of it.drops) {
+    const open = w.meets(it)
+    for (const drop of it.drops) {
+      const { x, top, late, pace } = drop
+      const covered = it.glass && Math.abs(x - it.x - it.glass.dx) < 24
+      if (covered && open) continue
+      const floor = covered ? drop.floor - it.glass.tall : drop.floor
       const turn = (t * pace + late * 5) % 1.6
       const tall = floor - top
       if (turn < 0.5) {
@@ -74,7 +79,10 @@ const kind = {
     }
   },
 }
-/** Drops from a pipe down to the ground, `wide` squares of them; its square is the lowest left one. */
+/**
+ * Drops from a pipe down to the ground, `wide` squares of them; its square is the lowest left one. Under `glass`
+ * (`dx` pixels from the middle, `tall`) they fall on that, and once its `when` holds no more at all.
+ */
 export const leaks = ({ wide: squares, count = squares * 5, ...more }) => ({
   kind,
   w: squares * 16,

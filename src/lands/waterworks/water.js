@@ -14,13 +14,9 @@ const pace = running
 
 const old = { skin: '#8fd8c0', glint: '#3f8f86', shallow: '#1c5a62', deep: '#0b1f2c' }
 
-// It lets her sink only when something heavier than water helps. Boots of lead go down by themselves, but whoever
-// swims hard gets up in them as well.
+// It lets her sink only when something heavier than water helps.
+const heavy = (w) => w.hero.wears === 'boots' || (w.carried?.weight ?? 0) > 1
 const lift = 130
-const push = ({ hero, carried }) => {
-  if (hero.wears === 'boots') return hero.vy < -90 ? 0 : 112
-  return (carried?.weight ?? 0) > 1 ? 0 : -lift
-}
 
 export const water = [
   vessel({
@@ -79,6 +75,6 @@ export const water = [
     parts: [[136, 74, 141, 79]],
     level: deeper(74),
     pace,
-    flow: (w) => [0, push(w)],
+    flow: (w) => [0, heavy(w) ? 0 : -lift],
   }),
 ]

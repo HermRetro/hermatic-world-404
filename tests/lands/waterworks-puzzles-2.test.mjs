@@ -112,3 +112,127 @@ test('The organ sings four verses in their order, and the last only when the new
   assert.ok(colOf(world.h.x) > 127, where(world.h))
   world.run('left', 80)
 })
+
+test("One of Ren's stones takes her to the bottom of the Eye, and there are boots for the next time", () => {
+  for (const w of [0, 1, 2]) {
+    const world = stand(142, 74, { kept: { b: 0, n: 2, w, t: 3 } })
+    const { land, h, run, thing } = world
+    run('right', 20)
+    run('down', 2 * second)
+    run('down+use', 1)
+    run('', 60)
+    assert.equal(world.w.carried?.name.startsWith('ballast'), true, w + ' ' + where(h))
+    run('left', 160, () => colOf(h.x) < 140)
+    assert.ok(
+      run('down', 6 * second, () => world.w.on(land, 'ren-down')),
+      w + ' ' + where(h),
+    )
+    assert.ok(rowOf(h.y) >= 78, where(h))
+    // Without the stone it lifts her out again, and the stone is in the row the next time.
+    run('use', 1)
+    run('', 4 * second)
+    assert.ok(rowOf(h.y) <= 76, where(h))
+    world.put(70, 74)
+    run('', 3 * second)
+    world.put(134, 74)
+    const row = ['ballast-1', 'ballast-2', 'ballast-3'].map((id) => colOf(thing(id).x))
+    assert.deepEqual(row, [143, 144, 146])
+    run('use', 1)
+    assert.equal(h.wears, 'boots')
+    run('', 30)
+    run('right', 120, () => colOf(h.x) > 137)
+    run('', 4 * second)
+    assert.ok(rowOf(h.y) >= 78, w + ' ' + where(h))
+    run('jump', 2)
+    run('up', 8 * second, () => rowOf(h.y) <= 75)
+    run('left+jump', 90)
+    assert.ok(colOf(h.x) < 136, 'out of it again with the boots on: ' + where(h))
+    world.put(112, 74)
+    assert.equal(h.wears, null, 'they stay with the Eye')
+  }
+})
+
+test('The fork opens the glass bell, the rain leaves the pine alone and the square comes', () => {
+  const none = stand(170, 15)
+  none.run('use', 1)
+  none.run('', 3 * second)
+  assert.ok(!none.w.on(none.land, 'garden'))
+  const world = stand(170, 15, { found: ['item:fork'] })
+  const { land, run, w, thing } = world
+  run('use', 1)
+  run('', 3 * second)
+  assert.ok(w.on(land, 'garden'))
+  assert.ok(!w.found.has('square:waterworks-3'))
+  run('down', 8 * second, () => w.found.has('square:waterworks-3'))
+  assert.ok(w.found.has('square:waterworks-3'))
+  assert.ok(world.again().w.on(land, 'garden'))
+  assert.equal(thing('glass-bell').open, true)
+})
+
+test('Inked at the line of lime the boat is afloat, and she rows it as far as the water goes', () => {
+  const dry = stand(92, 46, { kept: { n: 2 } })
+  dry.run('up', 2 * second)
+  dry.run('use', 1)
+  dry.run('', 3 * second)
+  assert.ok(!dry.thing('drawn-boat').real, 'without ink the line only gives')
+  const world = stand(92, 46, { kept: { n: 2 }, found: ['item:ink'] })
+  const { land, h, run, thing } = world
+  run('up', 2 * second)
+  run('use', 1)
+  run('', 3 * second)
+  const boat = thing('boat')
+  assert.ok(!boat.gone && !boat.over && !boat.dry)
+  run('right', 30)
+  run('use', 1)
+  assert.ok(h.hold?.of === boat, where(h))
+  run('right', 6 * second)
+  assert.ok(colOf(boat.x) > 125, where(boat))
+  // The water falls and rises with her in it.
+  Object.assign(land.kept, { n: 1, w: 2 })
+  run('', 5 * second)
+  assert.ok(h.hold?.of === boat && rowOf(boat.y) >= 53, where(boat))
+  run('left+jump', 40)
+  assert.ok(!h.hold)
+  // Out of sight it goes home, and it is there after a load as well.
+  world.put(140, 14)
+  run('', 3 * second)
+  world.put(107, 53)
+  run('', 20)
+  assert.equal(colOf(boat.x), 103)
+  const later = world.again()
+  assert.ok(!later.thing('boat').gone && colOf(later.thing('boat').x) === 103)
+})
+
+test('Inked with less water it falls, lies upside down with two crabs, and rights itself with the next mark', () => {
+  for (const n of [0, 1]) {
+    // From the lift, that is, from up here.
+    const world = stand(91, 46, { kept: { n, w: 1 }, found: ['item:ink'] })
+    const { land, h, run, thing, w } = world
+    const outline = thing('drawn-boat')
+    Object.assign(h, { x: outline.x - 20, y: outline.y, vx: 0, vy: 0 })
+    outline.kind.use(outline, w)
+    run('', 4 * second)
+    const boat = thing('boat')
+    assert.ok(boat.over, 'n ' + n)
+    assert.ok(rowOf(boat.y) >= (n ? 53 : 54), where(boat))
+    land.kept.n = n + 1
+    run('', 5 * second)
+    assert.ok(!boat.over && !boat.dry, 'n ' + n + ' ' + where(boat))
+  }
+})
+
+test('In warm steam a finger writes on the long mirror while she stands before it', () => {
+  const cold = stand(50, 36)
+  cold.run('', 9 * second)
+  assert.ok(!cold.w.kept(cold.thing('steam-writing')))
+  const world = stand(50, 36, { found: ['on:clockwork/heat'] })
+  const { run, w, thing } = world
+  run('', 2 * second)
+  assert.ok(!w.kept(thing('steam-writing')), 'it takes its time')
+  run('right', 2 * second)
+  run('', 3 * second)
+  world.put(50, 36)
+  run('', 8 * second)
+  assert.ok(w.kept(thing('steam-writing')))
+  assert.ok(world.again().thing('steam-writing').at > 9)
+})
