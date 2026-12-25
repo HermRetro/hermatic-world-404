@@ -5,8 +5,17 @@ import { within } from './outlines.js'
 // or is just in the air inside of them.
 const R = Math.round
 
+// A loose square that lies in its hole, is on its way there or is still held where somebody put it lies nowhere.
+const nowhere = (it) => ['home', 'leap', 'away'].includes(it.mode) || (!!it.place && !it.trusts)
+
 export const isLoad = (w, it) =>
-  it.what !== undefined && !it.gone && !it.broken && it !== w.carried && !it.land.state.holders?.has(it)
+  it.what !== undefined &&
+  !it.gone &&
+  !it.broken &&
+  it !== w.carried &&
+  !it.land.state.holders?.has(it) &&
+  !!w.sideOf(it) &&
+  !(it.kind.square && nowhere(it))
 // Animals look after themselves.
 export const free = (thing) => !!thing && 'under' in thing
 
