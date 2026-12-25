@@ -1,5 +1,5 @@
 import { emit } from '../../../lighting/lights.js'
-import { act } from '../../stance.js'
+import { act } from '../../kit/stance.js'
 import { ink } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
 import { socket } from '../../kit/parts/sockets/socket.js'

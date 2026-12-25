@@ -1,6 +1,7 @@
 import { ink, cream } from '../../../art/brush.js'
 import { size, topOf } from '../../kit/tiles.js'
-import { reveal, toward } from '../../kit/parts/machinery.js'
+import { reveal } from '../../kit/parts/movers/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { gives, linesOf } from '../doors.js'
 
 // A round door of brass with two panes. In each stands a line, as high as the water on that side, and the

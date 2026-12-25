@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { slide } from '../../kit/parts/machinery.js'
+import { slide } from '../../kit/parts/movers/machinery.js'
 import { size } from '../../kit/tiles.js'
 
 // The rubber plug of the whole bath, as wide as a cart. It hangs on a chain that the lift can pull (`tackle` in

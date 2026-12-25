@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
-import { shelf } from '../../kit/parts/machinery.js'
+import { shelf } from '../../kit/parts/movers/machinery.js'
 
 // The big one: a newt as long as a carriage, put together from round slices, so that it can lie in any bend.
 const R = Math.round

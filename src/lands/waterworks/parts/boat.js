@@ -1,7 +1,7 @@
 import { ink, cream } from '../../../art/brush.js'
 import { fits, footingAt, stature } from '../../kit/body.js'
 import { boundsOf, drawing, filled, pixelsOf } from '../../kit/parts/instruments/line.js'
-import { floorUnder, slide } from '../../kit/parts/machinery.js'
+import { floorUnder, slide } from '../../kit/parts/movers/machinery.js'
 import { size } from '../../kit/tiles.js'
 import { levelOf } from './house.js'
 

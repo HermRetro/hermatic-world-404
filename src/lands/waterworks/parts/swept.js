@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import * as art from '../../kit/parts/rides/art.js'
 import { facing } from '../../kit/parts/rides/rails.js'
 import { blame } from '../waters.js'

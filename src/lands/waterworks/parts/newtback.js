@@ -1,5 +1,5 @@
 import { done } from '../../kit/parts/finds/done.js'
-import { slide } from '../../kit/parts/machinery.js'
+import { slide } from '../../kit/parts/movers/machinery.js'
 import { px, py } from '../look/places.js'
 import { surface } from '../waters.js'
 

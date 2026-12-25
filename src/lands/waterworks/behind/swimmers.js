@@ -1,5 +1,6 @@
 import { alongOf, seen } from '../../kit/behind/stage.js'
-import { smooth, toward } from '../../kit/behind/marks.js'
+import { smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { levelOf } from '../parts/house.js'
 
 // Seven bathers in striped caps swim through the far nave in one line, stroke for stroke. As soon as she stands

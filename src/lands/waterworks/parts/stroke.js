@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { spring as settle } from '../../kit/parts/machinery.js'
+import { spring as settle } from '../../kit/parts/movers/machinery.js'
 import { size } from '../../kit/tiles.js'
 import { brass, iron } from '../pieces/metal.js'
 import { gesture, houseOf, work } from './house.js'

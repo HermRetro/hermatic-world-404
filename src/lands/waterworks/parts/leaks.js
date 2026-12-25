@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { decor } from '../../kit/paint/decor.js'
 import { speck } from '../../kit/paint/raster.js'
-import { floorUnder } from '../../kit/parts/machinery.js'
+import { floorUnder } from '../../kit/parts/movers/machinery.js'
 import { brass, flange, green, iron, lying, drum } from '../pieces/metal.js'
 
 // It always rains in the Rain Room, out of a tangle of pipes under its roof.
