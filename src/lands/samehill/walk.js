@@ -107,8 +107,8 @@ export function listen(land, w) {
   if (col > east + 1) return void (state.walk = null)
   // What she does under the hill nobody has seen.
   if (indoors(h) || w.time < state.walk.next) return
-  note(land, h)
   state.walk.next = w.time + 1 / rate
+  note(land, h)
 }
 
 function note(land, h) {

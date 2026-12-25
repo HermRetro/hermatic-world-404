@@ -225,3 +225,19 @@ test('The Ninth Hill: who knows it only has to come up, and on the bench she is 
   const later = again(world, 130, 22)
   assert.ok(later.w.on(later.land, 'clear') && later.land.state.clear === 0)
 })
+
+test('The Ninth Hill with reduced motion: the fog goes in four steps, and the bench stays where it is', () => {
+  const world = hill(3, 124, 25)
+  const { w, run, land } = world
+  world.g.world.reduced = true
+  takeTheSnail(world)
+  intoTheCrown(world, 8)
+  layIt(world)
+  const steps = new Set()
+  for (let n = 0; n < 90; n++) {
+    run('down', 12)
+    steps.add(land.state.clear)
+  }
+  assert.ok(w.on(land, 'clear'))
+  assert.deepEqual([...steps], [0, 0.25, 0.5, 0.75, 1])
+})

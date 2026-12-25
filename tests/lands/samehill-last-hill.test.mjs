@@ -244,6 +244,21 @@ test('The first way is written down once, short enough for a save, however long 
   assert.equal(world.land.kept.walk, first)
 })
 
+test('Who dawdles on her first way, or falls out of it, has none written down, and somebody still comes', () => {
+  const world = hill(1, 184, 28)
+  assert.ok(go(world, 170))
+  for (let n = 0; n < 16; n++) go(world, n % 2 ? 172 : 158)
+  assert.ok(go(world, 150))
+  // From one place to another in no time, as with a hatch or the line.
+  world.h.x -= 30 * size
+  world.run('left', 60)
+  assert.ok(go(world, 104))
+  world.run('left', 120)
+  assert.ok(!world.land.kept.walk)
+  const last = nearly([], { kept: { walk: '' } })
+  assert.equal(carve(last), 0)
+})
+
 test('VIII: she who comes gets by whoever stands in her way, sits in the crown or has gone', () => {
   for (const [col, floor] of [
     [150, 21],
@@ -296,5 +311,12 @@ test('VIII turned up at the stone is as wrong as it was, and can be put right ag
   assert.ok(go(world, 146))
   assert.ok(world.run('', seconds(12), () => right(world).includes('bench')))
   for (const name of ['gate', 'cup', 'lamp', 'arrow']) fix[name](world)
+  assert.equal(carve(world), 0)
+})
+
+test('VIII with reduced motion: everything can be put right, and she comes and waves', () => {
+  const world = hill(8, 160, 25)
+  world.g.world.reduced = true
+  for (const name of orders[0]) fix[name](world)
   assert.equal(carve(world), 0)
 })
