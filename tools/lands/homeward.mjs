@@ -58,6 +58,8 @@ export function homeward(seek, { count, late }) {
     all('leapt', seek.leap)
     if (seek.umbrella) all('glided', seek.legs.glide, true)
     attempt(waiting('insisted', false).slice(0, seek.patience * 3), 'insisted', seek.leapHard, false)
+    // Behind the place that took some insisting there may be a whole cellar that only needs a hop.
+    all('leapt', seek.leap)
     return nodes.filter((node) => !home[node.n])
   }
 
