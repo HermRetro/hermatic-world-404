@@ -111,6 +111,7 @@ export const singers = {
         gravity: 130,
         life: 1.1,
         size: 2,
+        floor: it.y,
         colors: glass.slice(0, 3),
       })
     },

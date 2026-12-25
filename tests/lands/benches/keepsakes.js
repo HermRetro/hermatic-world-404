@@ -7,9 +7,8 @@ import { cup, setting } from '../../../src/lands/kit/parts/finds/cup.js'
 import { done } from '../../../src/lands/kit/parts/finds/done.js'
 import { girlThen } from '../../../src/lands/kit/parts/finds/girl.js'
 import { odd } from '../../../src/lands/kit/parts/finds/odd.js'
-import { page } from '../../../src/lands/kit/parts/finds/page.js'
+import { note } from '../../../src/lands/kit/parts/notes/note.js'
 import { plinth } from '../../../src/lands/kit/parts/finds/plinth.js'
-import { note as tone } from '../../../src/lands/kit/parts/finds/rings.js'
 import { skySquare } from '../../../src/lands/kit/parts/finds/skysquare.js'
 import { skies } from '../../../src/lands/kit/parts/finds/weathers.js'
 import { door } from '../../../src/lands/kit/parts/gates/door.js'
@@ -27,7 +26,8 @@ const bell = {
   layer: 0,
   prompt: () => 'Ring',
   use(it, w) {
-    tone(w, it, 1 + (it.rung = ((it.rung ?? 0) + 1) % 5))
+    it.rung = ((it.rung ?? 0) + 1) % 5
+    w.play(it, it.rung)
     done(w, it)
     return 'operate'
   },
@@ -165,9 +165,9 @@ const rooms = {
     s: setting({ id: 'two', look: 'second', card: 'YOU' }),
     t: setting({ id: 'left', look: 'gone' }),
     u: setting({ id: 'free', look: 'kept', card: 'PIM' }),
-    p: page({ id: 'page:nell-1' }),
-    q: page({ id: 'page:cal-2', pinned: true }),
-    r: page({ id: 'loose', paper: { title: 'Loose', text: 'A loose leaf. It says nothing yet.' } }),
+    p: note({ id: 'page:nell-1', lies: 'leaning' }),
+    q: note({ id: 'page:cal-2', lies: 'pinned' }),
+    r: note({ id: 'loose', leaves: { title: 'Loose', text: 'A loose leaf. It says nothing yet.' } }),
     v: cat({ id: 'cat' }),
     b: { kind: bell, id: 'bell', w: 14, h: 14, sets: 'rung' },
     f: frog({ id: 'frog' }),

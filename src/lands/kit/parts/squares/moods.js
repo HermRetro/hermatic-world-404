@@ -42,6 +42,8 @@ function coverFrom(it, w) {
     if (one.w < 20 || one.h < 18 || one.w > 120 || Math.abs(one.y - it.y) > 24) continue
     if ((one.layer ?? one.kind.layer ?? 0) > 1) continue
     const far = Math.abs(one.x - it.x)
+    // One of them behind it is enough.
+    if (w.awake.some((other) => other !== it && other.kind.square && other.cover === one)) continue
     // Not past her.
     if (far > 140 || (one.x - it.x) * (w.hero.x - it.x) > 0) continue
     if (!best || far < Math.abs(best.x - it.x)) best = one

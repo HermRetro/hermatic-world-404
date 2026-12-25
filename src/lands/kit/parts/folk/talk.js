@@ -1,6 +1,6 @@
 import { onward, hush, arrived } from '../../text/speech.js'
-import { collect } from '../../text/pages.js'
-import { choose, fits, fresh, is, wordsOf } from './beats.js'
+import { choose, fits, fresh, is, owing, wordsOf } from './beats.js'
+import { give, giveAgain, takeFrom } from './gifts.js'
 
 // Talking, muttering and handing things over. Nobody stops working for it, and nothing here ever holds her.
 const near = 96
@@ -22,24 +22,6 @@ export function tell(it, w, beat) {
   it.telling.line = w.line
 }
 
-/** Hands her something: the name of a tool or of a thing of the world, a paper, or a thing to carry. */
-export function give(it, w, gift) {
-  if (typeof gift === 'string') {
-    if (gift.includes(':')) w.found.add(gift)
-    else w.gear.give(gift)
-    w.event = 'gear'
-  } else if (gift.leaves) {
-    collect(w, gift)
-    w.read(gift)
-    w.event = 'read'
-  } else {
-    const way = Math.sign(w.hero.x - it.x) || it.dir
-    w.add(it.land, { ...gift, x: it.x + way * 14, y: it.y - 16 })
-    w.event = 'drop'
-  }
-  w.puff({ x: it.x, y: it.y - 20, count: 6, colors: ['#fff3bb', '#ffcc87'] })
-}
-
 // Said to the end. Whatever it was good for happens now.
 function conclude(it, w) {
   const { beat } = it.telling
@@ -51,9 +33,9 @@ function conclude(it, w) {
   w.found.add(it.id + '/met')
   if (beat.feels !== undefined) it.mood = beat.feels
   if (beat.sets) w.set(it.land, beat.sets, true, beat.keep ?? true)
+  if (beat.wanted) w.found.add(it.id + '/thanked/' + beat.wanted)
   if (beat.gives) {
-    const n = it.says.indexOf(beat)
-    w.found.add(it.id + (n < 0 ? '/gave/' + beat.name : '/gave/' + n))
+    w.found.add(it.id + '/gave/' + beat.gift)
     give(it, w, beat.gives)
   }
   beat.then?.(w, it)
@@ -78,10 +60,16 @@ export function attend(it, w, dt, gap) {
   const h = w.hero
   const level = Math.abs(h.y - it.y) < 70
   const close = gap < near && level
+  const free = close && !it.sleeping && !w.line && !it.paper
   if (close && !it.close && w.time > it.greeted) {
     it.glance = 1.3
-    const hail = !it.sleeping && !w.line && !it.paper && choose(it, w, (beat) => beat.hail)
+    // Whoever still owes her an answer does not wait to be asked.
+    const hail = free && (owing(it, w) ?? choose(it, w, (beat) => beat.hail))
     if (hail && fresh(it, hail)) tell(it, w, hail)
+  } else if (free && w.ticks % 30 === 0) {
+    // Something may also come to be so while she is there.
+    const now = choose(it, w, (beat) => beat.hail === 'now')
+    if (now && fresh(it, now)) tell(it, w, now)
   }
   if (close) it.greeted = w.time + 9
   it.close = close
@@ -132,22 +120,16 @@ export function mutter(it, w, gap) {
   w.say(turnsOf(it, wordsOf(it, w, line)), it, { murmur: true })
 }
 
-/** What was handed over once stays handed over, and a gift left behind is there again. */
+/** What somebody has given her is there again when the land is raised or loaded. */
 export function recall(it, w) {
+  for (const { gives, gift } of [...it.says, ...Object.values(it.wants)])
+    if (gives && w.found.has(it.id + '/gave/' + gift)) giveAgain(it, w, gives)
+}
+
+/** A name nobody has written down is found when the land is entered, not when somebody opens their mouth. */
+export function rehearse(it, w) {
   it.ready = true
-  for (const name of Object.keys(it.wants)) {
-    if (!w.found.has(it.id + '/has/' + name)) continue
-    const mine = it.land.things.find((one) => !one.gone && one !== w.carried && is(one, name))
-    if (mine) w.remove(mine)
-  }
-  const beats = [...it.says, ...Object.values(it.wants)]
-  for (const [n, beat] of beats.entries()) {
-    const key = it.id + '/gave/' + (beat.name ?? n)
-    if (beat.gives?.kind && w.found.has(key))
-      w.add(it.land, { ...beat.gives, x: it.x + 14, y: it.y - 4 })
-  }
-  // A name nobody has written down is found when the land is entered, not when somebody opens their mouth.
-  for (const beat of [...beats, ...(it.mutters ?? []), ...it.thanks])
+  for (const beat of [...it.says, ...Object.values(it.wants), ...(it.mutters ?? []), ...it.thanks])
     if (beat.line !== undefined) wordsOf(it, w, beat)
 }
 
@@ -170,12 +152,11 @@ export function talk(it, w) {
   }
   const name = wanted(it, w, w.carried)
   if (name) {
-    w.remove(w.carried)
-    w.found.add(it.id + '/has/' + name)
+    takeFrom(w, it.id + '/has/' + name)
     tell(it, w, it.wants[name])
     return 'drop'
   }
-  const beat = choose(it, w)
+  const beat = owing(it, w) ?? choose(it, w)
   if (beat) tell(it, w, beat)
   else it.nod = 0.4
   return 'talk'

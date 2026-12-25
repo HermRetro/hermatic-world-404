@@ -1,13 +1,15 @@
 import { emit } from '../../../lighting/lights.js'
+import { hush } from '../text/speech.js'
 import { write } from '../text/write.js'
 import { inBed, poseOf, sounds } from './folk/attitude.js'
-import { beatOf, choose, fresh } from './folk/beats.js'
+import { apartFrom, beatOf, choose, fresh, owing } from './folk/beats.js'
 import { weathered, within } from './folk/hours.js'
 import { looks } from './folk/index.js'
 import { handle, inHand, owed, receive, sortPost } from './folk/letters.js'
 import { follow, routeOf, setOut } from './folk/route.js'
 import { balance, goTo } from './folk/stroll.js'
-import { attend, hurry, mutter, recall, talk, wanted, watch } from './folk/talk.js'
+import { attend, hurry, mutter, recall, rehearse, talk, wanted, watch } from './folk/talk.js'
+import { prompts } from '../../words.js'
 
 export { letterFor, keepsakeFor } from './folk/letters.js'
 export { bagOf, handOver } from './folk/bag.js'
@@ -29,13 +31,14 @@ function begin(it, w) {
   it.said = new Map()
   it.seen = {}
   apart(it, { plans: new Map(), trip: setOut(), post: [], thanks: [], paper: null, latest: null })
-  Object.assign(it, { clock: 0, talks: 0, turn: 0, stride: 0, since: 0, next: 6, spoken: 0, vy: 0 })
+  Object.assign(it, { clock: 0, talks: 0, turn: 0, since: 0, next: 6, spoken: 0, vy: 0 })
   Object.assign(it, { glance: 0, nod: 0, greeted: -1, stuck: 0, woken: -1, last: -9, hour: 18 })
   Object.assign(it, { murmured: 0, chatted: 0, again: 0, holding: 0, struck: 0 })
   Object.assign(it, { telling: null, heed: null, under: null, weather: 'clear' })
   Object.assign(it, { spot: null, muttered: null })
   it.close = it.walking = it.climbing = it.sleeping = it.ready = it.busy = false
   it.away = !w.meets(it)
+  recall(it, w)
 }
 
 // Where they are and whether they are there at all.
@@ -52,6 +55,9 @@ function wander(it, w, dt) {
 const kind = {
   layer: 1,
   reach: 22,
+  // Whatever is two squares high they get through, tall as they are, and nothing she leaves lying stops them.
+  stoops: 30,
+  sidesteps: true,
   start: begin,
   step(it, w, dt) {
     it.away = !w.meets(it)
@@ -64,7 +70,7 @@ const kind = {
     if (!it.awake) it.paper = null
     if (!it.ready) {
       sortPost(it)
-      recall(it, w)
+      rehearse(it, w)
     }
     it.clock += dt
     weathered(it, w)
@@ -82,6 +88,11 @@ const kind = {
     if (gap < 260) sounds(it, w)
     if (!it.sleeping && !it.paper && Math.abs(h.y - it.y) < 150) mutter(it, w, gap)
   },
+  // What they were saying goes with their page. Whatever hangs on it is still owed, and they begin again.
+  leave(it, w) {
+    if (w.line?.it === it || (it.telling && it.telling.line === w.line)) hush(w)
+    Object.assign(it, { telling: null, paper: null, close: false, greeted: -1 })
+  },
   push: (it, w, h, input, dt) => hurry(it, w, input.holdUse, dt),
   hear(it, w, { name, x, y, by }) {
     it.seen[name] = w.time
@@ -94,18 +105,19 @@ const kind = {
   },
   prompt(it, w) {
     if (it.away || it.paper) return null
-    if (owed(it, w) && !it.telling) return 'Give'
-    return it.sleeping ? 'Wake' : 'Talk'
+    if (owed(it, w) && !it.telling) return prompts.give
+    return it.sleeping ? prompts.wake : prompts.talk
   },
   // With full hands: something for them, or something worth a remark.
   wants(it, w, load) {
     if (it.away || it.paper) return null
-    if (it.telling) return 'Talk'
-    if (owed(it, w)) return 'Give'
+    if (it.telling) return prompts.talk
+    if (owed(it, w)) return prompts.give
     if (it.sleeping) return null
-    if (wanted(it, w, load)) return 'Give'
+    if (wanted(it, w, load)) return prompts.give
+    if (owing(it, w)) return prompts.talk
     const beat = choose(it, w)
-    return beat?.carrying !== undefined && fresh(it, beat) ? 'Talk' : null
+    return beat?.carrying !== undefined && fresh(it, beat) ? prompts.talk : null
   },
   use(it, w) {
     const parcel = !it.telling && owed(it, w)
@@ -180,7 +192,8 @@ function snores(it, b, w, t, lies) {
  *     `stop` (the `name` of where they are), `again` (after so many talks), `test(w, it)`
  *   - effects, once it has been heard to the end: `sets` a signal (kept, unless `keep: false`), `gives` a
  *     thing, a paper, the name of a tool or a name with a colon, `feels` a mood, `then(w, it)`
- *   - `hail` they say it themselves when she comes near, `once` never again
+ *   - `hail` they say it themselves when she comes near, or with 'now' also as soon as it holds while she is
+ *     there, `once` never again
  *   The most fitting beat that was not said yet comes first; nothing is repeated before all was heard, and
  *   never twice in a row.
  * - `mutters` what they say to themselves, more often while she sits still; conditions work here too
@@ -212,6 +225,12 @@ function snores(it, b, w, t, lies) {
 export function person({ id, look, says = [], mutters, wants = {}, route, wears = {}, ...more }) {
   const drawn = typeof look === 'string' ? looks[look] : look
   if (!drawn) throw Error(id + ' has no look called ' + look)
+  const beats = says.map((beat) => beatOf(beat, id))
+  const answers = Object.entries(wants).map(([name, beat]) => [
+    name,
+    { ...beatOf(beat, id), wanted: name },
+  ])
+  apartFrom([...beats, ...answers.map(([, beat]) => beat)], id)
   return {
     voice: drawn.voice,
     face: 1,
@@ -222,12 +241,10 @@ export function person({ id, look, says = [], mutters, wants = {}, route, wears 
     look: drawn,
     wears,
     route: route && routeOf(id, route),
-    w: 20,
+    w: 16,
     h: drawn.tall,
-    says: says.map((beat) => beatOf(beat, id)),
+    says: beats,
     mutters: mutters?.map((beat) => beatOf(beat, id)),
-    wants: Object.fromEntries(
-      Object.entries(wants).map(([name, beat]) => [name, { ...beatOf(beat, id), name }]),
-    ),
+    wants: Object.fromEntries(answers),
   }
 }

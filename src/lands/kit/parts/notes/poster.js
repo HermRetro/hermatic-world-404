@@ -2,8 +2,7 @@ import { ink, red, peach, cream } from '../../../../art/brush.js'
 import { speck } from '../../paint/raster.js'
 import { still } from '../../paint/decor.js'
 import { write } from '../../text/write.js'
-import { collect, register } from '../../text/pages.js'
-import { sizeOfText, mention } from './shared.js'
+import { sizeOfText, mention, readable } from './shared.js'
 
 const R = Math.round
 
@@ -182,8 +181,6 @@ export function poster({
     b.ctx.clearRect(-1, height * 0.6, 3, 4)
     b.d(ink, 2, height * 0.6, 1, 4)
   })
-  const page =
-    leaves && register({ id: more.id, title: title || text, look: paper, leaves: [leaves].flat() })
   return {
     ...more,
     w: width,
@@ -193,12 +190,7 @@ export function poster({
       reach: 4,
       start: (it) => (it.beside = false),
       step: (it, w) => mention(it, w, [title, text].filter(Boolean).join('. ')),
-      prompt: () => (page ? 'Read' : null),
-      use(it, w) {
-        collect(w, page)
-        w.read(page)
-        return 'read'
-      },
+      ...readable({ id: more.id, title: title || text, look: paper, leaves }),
       paint: (it, b) => draw(b.ctx, it.x, it.y - up + 3),
     },
   }

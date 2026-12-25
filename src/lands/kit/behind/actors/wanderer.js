@@ -1,6 +1,7 @@
 import { airs } from '../tones.js'
 import { halo, poses, stamp, toward } from '../marks.js'
 import { behindOf, groundAt, seen, sound } from '../stage.js'
+import { described } from '../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -175,8 +176,7 @@ function show(it, w) {
   const held = sits(it, w.hero)
   if (held && !it.held) {
     sound(it, w, 'lantern-far')
-    const way = it.side < 0 ? 'left' : 'right'
-    w.beside = { text: 'Far away somebody lifts a lamp, to the ' + way + '.', until: w.time + 6 }
+    w.beside = { text: described.lampFar(it.side < 0), until: w.time + 6 }
     if (!it.done && !w.kept(it)) w.event ??= 'found'
     it.done = true
   }

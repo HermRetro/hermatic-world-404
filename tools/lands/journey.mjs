@@ -71,6 +71,13 @@ export function report(result, source = '') {
     clusters(result, lost).map((one) => placeOf(result, one[0]) + ' (' + squares(one) + ')'),
   )
   list(
+    'she gets on only by a leap from the last pixels of the ground:',
+    result.narrow.map(
+      ({ from, to, behind }) =>
+        placeOf(result, from.i) + ' to ' + placeOf(result, to.i) + ' (' + count(behind, 'place') + ')',
+    ),
+  )
+  list(
     'she walks, falls or swims out of the land at:',
     result.ways.slice(0, 12).map((at) => placed(at.x, at.y)),
   )

@@ -376,6 +376,21 @@ test('A crate stays in its seat where the way goes through rock, called or taken
   }
 })
 
+test('A ride that is even needs no pushing, and any other goes slower without a key', () => {
+  const time = (options) => {
+    const land = spread({ a: cart({ id: 'a', to: [30, 0], ...options }) }, { a: 14 })
+    const world = open(land, at(14, 16))
+    const { h, run } = world
+    run('', 20)
+    run('use', 1)
+    let steps = 0
+    run('', 3000, () => (steps++, !h.ride))
+    return steps
+  }
+  const [lazy, even] = [time({}), time({ even: true })]
+  assert.ok(even < lazy * 0.8, even + ' ' + lazy)
+})
+
 test('She gets in with a crate on her head and out with it again', () => {
   const land = spread({ a: cart({ id: 'a', to: [30, 0] }), c: crate({ id: 'c' }) }, { a: 14, c: 8 })
   const world = open(land, at(8, 16))
@@ -426,6 +441,62 @@ test('One that only runs up waits at its halfway when called, then goes on, and 
   assert.ok(run('', 1200, () => !h.ride))
   assert.ok(gap(h, it.ends[1]) < 90, `${h.x - it.ends[1].x}`)
   assert.ok(run('', 900, () => it.s < 1))
+})
+
+test('One that is held stays at its first end until she has used it from there', () => {
+  const sled = ride({ w: 40, h: 20, paint() {} })
+  const held = () => spread({ a: sled({ id: 'a', to: [20, 0], held: 'used' }) }, { a: 10 })
+  const far = open(held(), at(30, 16))
+  const it = far.thing('a')
+  far.run('', 10)
+  assert.ok(far.w.target(far.h), 'the bell at the far end is there all the same')
+  far.run('use', 1)
+  far.run('', 400)
+  assert.ok(it.s === 0 && it.parts.find((one) => one.which === 1).rung > 0, 'it came')
+  Object.assign(far.h, { ...at(10, 16) })
+  far.run('', 10)
+  take({ ...far, it }, 1)
+  assert.ok(far.w.on(far.land, 'used') && far.w.found.has('on:' + far.land.id + '/used'))
+  // From now on it comes to both.
+  far.run('', 60)
+  summon(it, 0)
+  assert.ok(far.run('', 900, () => it.bound === null && it.s < 1))
+  far.run('use', 1)
+  assert.ok(far.run('', 900, () => it.bound === null && it.s > it.line.length - 1))
+})
+
+test('A halfway that waits for a signal is not there before, and a ride can be told to stop at it', () => {
+  const lift = ride({
+    w: 40,
+    h: 20,
+    paint() {},
+    aboard(it, w, h, input) {
+      if (input.use) it.trip.stopAt = it.halts[0]
+    },
+  })
+  const [x, y] = [at(20, 16).x, at(20, 16).y]
+  const land = spread({ a: lift({ id: 'a', to: [20, 0], halfway: { x, y, when: 'dug' } }) }, { a: 10 })
+  const world = open(land, at(20, 16))
+  const { h, w, run, thing } = world
+  const it = thing('a')
+  run('', 10)
+  assert.ok(!w.target(h), 'a bell for a place that is not there yet')
+  w.set(world.land, 'dug', true)
+  assert.ok(w.target(h))
+  Object.assign(h, { ...at(10, 16) })
+  run('', 10)
+  run('use', 1)
+  run('', 40)
+  run('use', 1)
+  assert.ok(run('right', 1200, () => !h.ride))
+  assert.ok(gap(h, it.halts[0]) < 4, `${h.x - x}`)
+})
+
+test('A ride that is for the old road is drawn after its doors', () => {
+  const plain = ride({ w: 40, h: 20, paint() {} })({ to: [4, 0] })
+  const before = ride({ w: 40, h: 20, atop: true, paint() {} })({ to: [4, 0] })
+  assert.ok(plain.kind.paint && !plain.kind.atop)
+  assert.ok(before.kind.atop && !before.kind.paint)
 })
 
 test('A boat follows its water and lies stuck without any', () => {
