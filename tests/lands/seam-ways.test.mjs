@@ -37,7 +37,8 @@ test('From the lift she has the hall, the Hem and two pins, and comes back from 
     new Set(missed.filter((name) => !later.includes(name))),
     new Set([...east, 'spool-2']),
   )
-  assert.deepEqual([...signals].sort(), ['pin1', 'pin2'])
+  // The cord of the lamp beside the tank makes it night.
+  assert.deepEqual([...signals].sort(), ['night', 'pin1', 'pin2'])
 })
 
 test('From the bucket she has the Lamp and a crank, and comes back from everywhere', () => {
