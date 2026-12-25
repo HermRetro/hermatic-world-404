@@ -90,7 +90,8 @@ test('With every puzzle solved only what needs water, a tool, the glass or the c
   ])
   // Out of these it is one jump of two squares or one step over the edge of the tub, which the explorer does not
   // try again: see the tests with keys.
-  const hollows = [[1, 31, 17, 31], [5, 53, 6, 53]] // prettier-ignore
+  // The last is a place on the belt which the explorer takes for a trap because it has looked at the belt twice.
+  const hollows = [[1, 31, 17, 31], [5, 53, 6, 53], [148, 26, 148, 26]] // prettier-ignore
   const caught = fallen(result.lost).filter(
     (i) => !hollows.some((one) => within(one, i % 160, Math.floor(i / 160))),
   )
@@ -114,6 +115,18 @@ test('Where the tub hangs when it is up she falls back to the floor of the works
   assert.ok(Math.abs(row(h) - 36) < 0.2, String(row(h)))
   run('left', 60)
   assert.ok(col(h) < 131)
+})
+
+test('Whichever way the belt runs she walks off it at either end, and down to the floor of the works', () => {
+  for (const round of [[], ['on:burrows/round']]) {
+    const found = ['on:burrows/earth', ...round]
+    const { h, run } = at(148, 27, { found })
+    run('right', 120)
+    assert.ok(h.ground && row(h) === 28 && col(h) > 150, 'right: ' + col(h) + ',' + row(h))
+    run('left+jump', 60)
+    run('left', 300)
+    assert.ok(h.ground && row(h) > 35.8 && col(h) < 134, 'left: ' + col(h) + ',' + row(h))
+  }
 })
 
 test('A shut way is shut on the old page as well', () => {
