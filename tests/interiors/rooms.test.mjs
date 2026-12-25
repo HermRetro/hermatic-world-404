@@ -1,22 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {
-  bridgeCoin,
-  byKey,
-  cabinCoin,
-  poolCoin,
-  floorAt,
-  nearest,
-  start,
-  summit,
-} from '../../src/trails/atlas.js'
+import { byKey, floorAt, nearest, start, summit } from '../../src/trails/atlas.js'
 import { action, advance, newGame, respawn } from '../../src/game/index.js'
 import { lakeLife } from '../../src/trails/scenery/lake-life.js'
 import { entrances, places, combination } from '../../src/interiors/places.js'
 import { roomName, sights, sightsOf, spacing } from '../../src/interiors/visit.js'
 import { loadProgress, saveProgress } from '../../src/game/progress.js'
 
-test('the lookout flag stays red with both hidden coins and turns gold with the bridge coin', () => {
+test('The lookout flag turns gold when the runaway square comes home', () => {
   const g = newGame()
   const draw = lakeLife([], [], [])
   const colors = new Set()
@@ -29,12 +20,11 @@ test('the lookout flag stays red with both hidden coins and turns gold with the 
     translate() {},
     drawImage() {},
   }
-  g.coins.add(cabinCoin.id)
-  g.coins.add(poolCoin.id)
+  g.wild = { found: new Set(['square:gold']) }
   draw(ctx, g, 1, 2200, 230)
   assert.ok(colors.has('#d95f63'))
   colors.clear()
-  g.coins.add(bridgeCoin.id)
+  g.wild.found.add('home:gold')
   draw(ctx, g, 1, 2200, 230)
   assert.ok(colors.has('#ffcd61'))
 })
@@ -84,7 +74,7 @@ test('Every interior can be left by its entry, without awarding outdoor discover
     assert.equal(g.room, null)
     assert.equal(g.checkpoint, start)
     assert.deepEqual(g.seen, seen)
-    assert.equal(g.coins.size, place.id === 'cabin' ? 1 : 0)
+    assert.ok(g.discoveries.has(gate.floor.id))
     assert.equal(g.carts.size, 0)
   }
 })

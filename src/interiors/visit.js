@@ -1,7 +1,7 @@
 import { landNamed } from '../lands/places.js'
 import { east, hollow } from '../trails/regions/lantern-hollow.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { cabinCoin, nearest, regionAt } from '../trails/atlas.js'
+import { nearest, regionAt } from '../trails/atlas.js'
 import { combination, fixture } from './places.js'
 
 function throughDoor(g, x, ground, y = ground.y) {
@@ -15,10 +15,6 @@ export function enter(g, gate) {
   const { place, floor, x, outside, altitude } = gate
   g.room = { place, outside, altitude, floor, scope: null, slope: 0 }
   g.discoveries.add(floor.id)
-  if (place.id === 'cabin' && !g.coins.has(cabinCoin.id)) {
-    g.coins.add(cabinCoin.id)
-    g.coinUntil = g.world.ticks + 360
-  }
   throughDoor(g, x, floor)
   return place.id
 }

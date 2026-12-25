@@ -4,16 +4,7 @@ import { cross as carry, openRoad } from '../helpers/open-road.mjs'
 import { saveProgress, loadProgress, clearProgress } from '../../src/game/progress.js'
 import { prints } from '../../src/lands/road/texts.js'
 import { newGame, advance, respawn, percent, action } from '../../src/game/index.js'
-import {
-  ledges,
-  shafts,
-  mainTrail,
-  camps,
-  start,
-  summit,
-  cabinX,
-  poolX,
-} from '../../src/trails/atlas.js'
+import { ledges, shafts, mainTrail, camps, start, summit, cabinX } from '../../src/trails/atlas.js'
 
 test('The entire world and both ends of every side trail are connected on foot', () => {
   // With everything shut it is walked through in tests/lands/road-blocks.test.mjs.
@@ -49,7 +40,6 @@ test('The entire world and both ends of every side trail are connected on foot',
       // It rings once. What is said there now is about the sails of the mill, which turn past the bell.
       assert.ok([null, prints.holdOn].includes(action(g)), action(g))
     }
-    if (Math.abs(p.x - poolX) < 55) for (let j = 0; j < 270; j++) advance(g, {})
   }
   for (let i = mainTrail.length - 1; i >= 0; i--) {
     const p = mainTrail[i]
@@ -63,11 +53,7 @@ test('The entire world and both ends of every side trail are connected on foot',
     walk(p.x)
     cross(other)
   }
-  assert.deepEqual(
-    ledges.filter((p) => p.coin && !g.coins.has(p.id)).map((p) => p.id),
-    [],
-  )
-  assert.equal(g.coins.size, 100)
+  assert.ok(mainTrail.every((p) => g.seen.has(p.id)))
   assert.equal(g.carts.size, 5)
   assert.equal(g.fires.size, camps.length)
   for (const p of mainTrail) walk(p.x)
@@ -97,7 +83,7 @@ test('The entire world and both ends of every side trail are connected on foot',
   assert.equal(next.bells, 3)
   assert.ok(!next.secret && next.restored)
   assert.equal(percent(next), percent(g))
-  for (const field of ['fires', 'seen', 'coins', 'carts']) assert.deepEqual(next[field], g[field])
+  for (const field of ['fires', 'seen', 'carts']) assert.deepEqual(next[field], g[field])
   clearProgress(local)
   assert.deepEqual(loadProgress(local), newGame())
 })
@@ -247,7 +233,7 @@ test('The 14 original save keys follow the fire rings, including respawn and ret
   }
 })
 
-test('Steps leave the coin of an old climb beside the arch and every other way up collects it in passing', () => {
+test('Steps and climbs still connect the trails and none hides a pickup in its shaft', () => {
   assert.ok(shafts.every((s) => s.kind !== 'ladder'))
   for (const s of shafts) {
     const stops = ledges.filter((p) => p.shaft && p.x === s.x)
@@ -260,14 +246,12 @@ test('Steps leave the coin of an old climb beside the arch and every other way u
       advance(g, {})
       carry(g, (input) => advance(g, input), { use: true })
       assert.equal(g.hero.ground.id, s.bottom.id)
-      const coin = stops.find((p) => p.coin)
-      for (let i = 0; coin && i < 90; i++) advance(g, { right: true })
     } else {
       advance(g, { use: true })
       assert.ok(g.hero.climbing)
       for (let i = 0; i < 600 && g.hero.climbing; i++) advance(g, {})
       assert.equal(g.hero.ground, from === s.top ? s.bottom : s.top)
     }
-    for (const stop of stops) assert.equal(g.coins.has(stop.id), stop.coin)
+    assert.equal(g.carts.size, 0)
   }
 })

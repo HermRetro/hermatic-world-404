@@ -21,10 +21,6 @@ import {
   nearbyLocations,
   spawnX,
   spawnY,
-  coinX,
-  coinY,
-  cabinCoin,
-  poolCoin,
   poolX,
 } from '../trails/atlas.js'
 
@@ -53,8 +49,6 @@ export function newGame() {
   return {
     hero: spawn(start),
     world: worldState(),
-    coins: new Set(),
-    coinUntil: 0,
     carts: new Set(),
     fires: new Set([start.id]),
     seen: new Set(
@@ -298,11 +292,6 @@ function move(g, input) {
   }
   moveOnTerrain(g, input, step)
 }
-export function visibleCoin(g, item) {
-  return (
-    item.coin && !g.coins.has(item.id) && item !== cabinCoin && (item !== poolCoin || g.quiet >= 1.25)
-  )
-}
 function atFire(camp, trail, x) {
   // The original lakeside clearing includes the 404 spawn beside the fire.
   return (
@@ -320,17 +309,6 @@ function discover(g) {
     const dx = Math.abs(h.x - item.x),
       dy = Math.abs(h.y - item.y)
     if (dx < 125 && dy < 130) g.seen.add(item.id)
-    if (visibleCoin(g, item)) {
-      const inReach =
-        item === poolCoin
-          ? still && g.quiet >= 2.1
-          : Math.abs(h.x - coinX(item)) < 21 && Math.abs(h.y - coinY(item) + 15) < 43
-      if (inReach) {
-        g.coins.add(item.id)
-        g.coinUntil = g.world.ticks + 3 / step
-        event = 'coin'
-      }
-    }
     if (
       dx < 21 &&
       dy < 36 &&

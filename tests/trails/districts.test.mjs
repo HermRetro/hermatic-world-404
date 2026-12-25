@@ -107,7 +107,7 @@ test('Follow all four mainland chains and climb to each branch mechanism on foot
   assert.deepEqual(loadProgress(local).errands, g.errands)
 })
 
-test('A discovery autosave preserves the last banked coins and drops unknown entries', () => {
+test('A discovery autosave preserves the last saved cartridges and drops unknown entries', () => {
   const g = newGame(),
     local = memory()
   assert.ok(saveProgress(g, local))
@@ -115,11 +115,11 @@ test('A discovery autosave preserves the last banked coins and drops unknown ent
   g.hero.x = site.x
   g.hero.ground = nearest(site.x)
   g.hero.y = floorAt(site.x)
-  g.coins.add(ledges.find((p) => p.coin).id)
+  g.carts.add(1)
   g.errands.add('lost-district')
   recordEvent(g, advance(g, { use: true }), local)
   const reopened = loadProgress(local)
-  assert.equal(reopened.coins.size, 0)
+  assert.equal(reopened.carts.size, 0)
   assert.deepEqual([...reopened.errands], [site.id])
 })
 

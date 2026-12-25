@@ -11,6 +11,13 @@ const key = 'hermretro.world404.camp.v2'
 // `told` is what 0.0.5 itself read out of `save`.
 const saves = JSON.parse(readFileSync(new URL('./saves/0.0.5.json', import.meta.url), 'utf8'))
 
+// Recount these exact games from the surviving discoveries, excluding retired coins.
+const progress = {
+  'six minutes on its page': 8,
+  'forty minutes with its rules': 23,
+  'all there was to find': 100,
+}
+
 const store = (save) => {
   const all = new Map([[key, JSON.stringify(save)]])
   return {
@@ -28,10 +35,11 @@ for (const [name, { told, save }] of Object.entries(saves))
     const storage = store(save)
     const same = (g) => {
       assert.equal(g.hero.ground, start)
-      const { coins, fires, carts, seen, errands, discoveries } = g
-      for (const [what, found] of Object.entries({ coins, fires, carts, seen, errands, discoveries }))
+      assert.ok(!('coins' in g))
+      const { fires, carts, seen, errands, discoveries } = g
+      for (const [what, found] of Object.entries({ fires, carts, seen, errands, discoveries }))
         assert.equal(found.size, told[what], what)
-      assert.equal(percent(g), told.percent)
+      assert.equal(percent(g), progress[name])
       assert.equal(g.secret, told.secret)
     }
     const g = loadProgress(storage)

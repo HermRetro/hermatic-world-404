@@ -15,13 +15,10 @@ import {
   right,
   camps,
   cartridges,
-  totalCoins,
-  coinX,
-  coinY,
 } from '../trails/atlas.js'
 import { pack } from '../stream/library.js'
 import { journalWords } from '../lands/words.js'
-import { percent, visibleCoin } from '../game/index.js'
+import { percent } from '../game/index.js'
 import { $ } from './elements.js'
 import { wandered, worldChart } from './world-chart.js'
 import { pixels } from '@hermretro/hermatic-engine/core/pixels'
@@ -88,7 +85,6 @@ export function chart(g, waiting = true) {
     }
     if (p.ascent) dot('#837492', x, Y(p.y - p.ascent), 2, p.ascent * 0.102)
     dot(regions[p.region].accent, X(p.left), y, X(p.right) - X(p.left) + 1, 3)
-    if (visibleCoin(g, p)) dot('#ffcf57', X(coinX(p)), Y(coinY(p)) - 4, 3, 3)
     if (p.cart >= 0 && !g.carts.has(p.cart)) dot(cartridges[p.cart].color, x - 2, y - 8, 6, 6)
     if (p.door != null) dot('#3de0ed', x - 2, y - 7, 5, 6)
     if (p.camp) {
@@ -157,7 +153,7 @@ export function chart(g, waiting = true) {
   dot('#fff', x - 1, y, 4, 4)
   cv.setAttribute(
     'aria-label',
-    regions[g.region].name + ', ' + g.coins.size + ' coins, ' + g.carts.size + ' cartridges',
+    regions[g.region].name + ', ' + g.carts.size + ' cartridges, ' + g.fires.size + ' fires',
   )
   tally(g)
 }
@@ -180,7 +176,6 @@ function lay(cv, wide, drawn) {
 
 function tally(g) {
   $('#stats').textContent = [
-    g.coins.size + '/' + totalCoins + ' coins',
     g.carts.size + '/' + cartridges.length + ' cartridges',
     g.fires.size + '/' + camps.length + ' fires',
   ].join(' · ')

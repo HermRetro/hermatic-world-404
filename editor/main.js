@@ -1,6 +1,6 @@
 import { naturePanel } from './nature.js'
 import { Session, local } from './session.js'
-import { closest, addLink, addTrail, animals, lockedCoin, sizes, uid } from './model.js'
+import { closest, addLink, addTrail, animals, sizes, uid } from './model.js'
 import { buildUI, highlight, pointChange } from './inspector.js'
 import { draw, hit, targets, view, world, overviewPoint } from './canvas.js'
 import { refresh, play } from './preview.js'
@@ -136,13 +136,12 @@ function activate(n, p) {
     }
     return
   }
-  if (['camp', 'coin'].includes(name)) {
-    const close = closest(map, p.x, p.y, name === 'camp')
+  if (name === 'camp') {
+    const close = closest(map, p.x, p.y, true)
     if (!n && (close.distance > 64 || !map.paths.has(close.trail))) return error('Select a path point')
     const q = n?.p ?? map.nearest(close.x, close.trail)
-    if (name === 'coin' && lockedCoin(q)) return error('Reserved pickup')
-    if (q[name]) return error('Already placed')
-    if (edit((d) => pointChange(d, q, { [name]: true }), q.key)) tool('select')
+    if (q.camp) return error('Already placed')
+    if (edit((d) => pointChange(d, q, { camp: true }), q.key)) tool('select')
     return
   }
   if (Object.hasOwn(sizes, name)) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { branches, coinX, floorAt, spawnY } from '../../src/trails/atlas.js'
+import { branches, floorAt, spawnY } from '../../src/trails/atlas.js'
 import { branch, branchBounds } from '../../src/trails/branches/index.js'
 import { sites } from '../../src/trails/districts/path-sites.js'
 import { interact, restoreErrands } from '../../src/trails/districts/play.js'
@@ -96,7 +96,7 @@ test('Three independent mechanisms leave the other side paths quiet', () => {
   for (const { name, route } of branches) {
     const points = sites.filter((s) => s.trail === name)
     assert.ok(points.length <= 1, name)
-    const occupied = route.filter((p) => p.ascent || p.cart >= 0 || p.door !== null || p.coin).map(coinX)
+    const occupied = route.filter((p) => p.ascent || p.cart >= 0 || p.door !== null).map((p) => p.x)
     occupied.push(route[0].x, route.at(-1).x)
     for (const vine of vines) if (vine.bottom.trail === name) occupied.push(vine.x)
     for (const s of points) {

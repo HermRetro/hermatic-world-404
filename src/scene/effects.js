@@ -1,12 +1,10 @@
 import { pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { coinsArt } from './coins.js'
 const r = Math.round,
   S = Math.sin
-function finishFlag(G, px, platforms, phone, t, lit) {
-  const p = platforms.find((p) => p.flag != null)
+function summitFlag(G, px, p, phone, t, lit) {
   if (!p) return
-  const x = p.flag,
+  const x = p.x,
     y = p.y - (phone ? 49 : 40)
   px('#12162d', x - 1, y, 4, p.y - y)
   px('#f9d395', x, y, 1, p.y - y)
@@ -25,14 +23,14 @@ function finishFlag(G, px, platforms, phone, t, lit) {
 }
 
 // `open(x, y)` says whether the sky shows at a place in the picture.
-export function effects(G, layout, platforms, fx, spark, age, restored, open = (_x, _y) => true) {
+export function effects(G, layout, flag, fx, spark, age, restored, open = (_x, _y) => true) {
   const { W, H, phone, night } = layout
   const px = pixels(G)
   function fleck(x, y, c) {
     px(c, x - 1, y, 3)
     px(c, x, y - 2, 1, 5)
   }
-  finishFlag(G, px, platforms, phone, fx, restored)
+  summitFlag(G, px, flag, phone, fx, restored)
   if (night) {
     for (let i = 0; i < 56; i++) {
       const x = (i * 61 + 67) % W,
@@ -53,14 +51,6 @@ export function effects(G, layout, platforms, fx, spark, age, restored, open = (
         if (open(x, y)) px('#d5faff', x, y, j ? 1 : 2, j ? 1 : 2)
       }
     G.globalAlpha = 1
-  }
-  for (const [i, p] of platforms.entries()) {
-    if (p.coin == null) continue
-    const x = p.coin,
-      y = p.y - (phone ? 24 : 27) + r(2 * S(fx * 2.5 + i * 1.4))
-    const frame = Math.max(0, Math.floor((fx * 7 + i * 1.6) % 12) - 8)
-    G.drawImage(coinsArt[frame], x - 6, y - 8)
-    if (S(fx * 3 + i * 3) > 0.7) fleck(x + 8, y - 6, '#fff6c2')
   }
   if (spark && age < 0.65) {
     G.globalAlpha = 1 - age / 0.65

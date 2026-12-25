@@ -3,7 +3,7 @@ import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { action, newGame } from '../../src/game/index.js'
 import { loadProgress, saveProgress } from '../../src/game/progress.js'
-import { byKey, coinX, floorAt, ledges, mainTrail } from '../../src/trails/atlas.js'
+import { byKey, floorAt, mainTrail } from '../../src/trails/atlas.js'
 import { fires } from '../../src/lands/fires.js'
 import { noticed } from '../../src/lands/notices.js'
 import { allOpen, begin } from '../../src/lands/road/blocks/began.js'
@@ -375,15 +375,10 @@ test('With everything shut she walks and rides through the whole road, both ways
   assert.ok(farthest() < 24, 'put down somewhere else, ' + farthest() + ' px away')
 })
 
-test('With everything open she walks through the whole road, both ways, and takes the coins that were shut in', () => {
+test('With everything open she walks the whole road both ways, including formerly blocked stretches', () => {
   const { g, walk } = stroller(allOpen)
   walk(ends[1])
   walk(ends[0])
   walk(78)
-  const taken = [...g.coins].map((id) => ledges[id])
-  for (const x of [1485, 5445, 6765, 8195, -1155, -1925])
-    assert.ok(
-      taken.some((p) => !p.trail && Math.abs(coinX(p) - x) < 3),
-      'the coin at ' + x,
-    )
+  for (const p of mainTrail) assert.ok(g.seen.has(p.id), p.key)
 })

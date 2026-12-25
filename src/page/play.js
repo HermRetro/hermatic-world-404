@@ -11,7 +11,7 @@ import { hollow, chamber } from '../trails/regions/lantern-hollow.js'
 import { roomName } from '../interiors/visit.js'
 import { $, all, motion } from './elements.js'
 import { advance, action, pads, present, respawn, step } from '../game/index.js'
-import { regions, totalCoins } from '../trails/atlas.js'
+import { regions } from '../trails/atlas.js'
 import { landNamed } from '../lands/places.js'
 import { journalWords } from '../lands/words.js'
 import { controls } from './controls.js'
@@ -156,9 +156,6 @@ function update() {
   const notice = held[waiting] ?? (game.room ? '' : noticeOf(game))
   if (panel || (!waiting && (!game.started || atBridge))) sign.show('')
   else sign.show(place, notice)
-  $('#score').classList.toggle('picked', game.world.ticks < game.coinUntil)
-  const count = game.coins.size + '/' + totalCoins
-  if ($('#counter').textContent !== count) $('#counter').textContent = count
   const use = panel
     ? null
     : waiting === 'reload'
@@ -293,7 +290,12 @@ for (const button of all('#hud button'))
 
 export { gather }
 /** Somebody rested here before. */
-export const known = game.fires.size > 1 || game.coins.size > 0
+export const known =
+  game.fires.size > 1 ||
+  game.carts.size > 0 ||
+  game.discoveries.size > 0 ||
+  game.notes.entries.length > 0 ||
+  !!game.country?.seen?.length
 /** What the opening puts together: the first picture in layers. */
 export function picture() {
   present(game)

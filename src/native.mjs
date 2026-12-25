@@ -112,7 +112,6 @@ export default function create({ canvas }) {
       action: action(game),
       phase: panel || game.phase,
       hour: game.world.zones[game.region].hour,
-      coins: game.coins.size,
       cartridges: game.carts.size,
       fires: game.fires.size,
       camp: game.checkpoint.key,

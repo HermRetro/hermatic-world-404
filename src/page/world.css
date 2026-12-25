@@ -102,28 +102,6 @@ svg {
   fill: currentColor;
   shape-rendering: crispEdges;
 }
-#score {
-  opacity: 0;
-  display: flex;
-  align-items: center;
-  gap: 1.2cqh;
-  font-size: 3.9cqh;
-}
-#score.picked {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #score {
-    transition: opacity 0.35s;
-  }
-  #score.picked {
-    transition-duration: 0.08s;
-  }
-}
-#score svg {
-  width: 3.6cqh;
-  height: 4.25cqh;
-}
 #night #sun {
   display: none;
 }
@@ -204,14 +182,6 @@ svg {
   font-size: 5.15cqw;
   top: max(3.8%, env(safe-area-inset-top));
   gap: 1.5cqw;
-}
-#scene.phone #score {
-  font-size: 5.5cqw;
-  gap: 1.4cqw;
-}
-#scene.phone #score svg {
-  width: 5.2cqw;
-  height: 6.5cqw;
 }
 #scene.phone #hud button {
   width: 8.5cqw;
@@ -313,10 +283,6 @@ svg {
   font-size: 4.65cqw;
   left: 3%;
   right: 3%;
-}
-#scene.phone #score {
-  font-size: 4.6cqw;
-  gap: 0.6cqw;
 }
 #hud button#map {
   order: 1;

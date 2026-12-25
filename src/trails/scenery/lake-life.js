@@ -3,7 +3,7 @@ import { springs } from '../cave-mouths.js'
 import { emit } from '../../lighting/lights.js'
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { ramp, lakeFloor as ground, lakeOrigin, cabinCoin, poolCoin, bridgeCoin } from '../atlas.js'
+import { ramp, lakeFloor as ground, lakeOrigin } from '../atlas.js'
 import { brush, ink, rose, red, peach, cream } from '../../art/brush.js'
 const R = Math.round,
   S = Math.sin,
@@ -84,7 +84,7 @@ export function lakeLife(lanterns, grass, flowers, drips = []) {
       }
     }
     function flag(t) {
-      const c = [cabinCoin, poolCoin, bridgeCoin].every((p) => g.coins.has(p.id)) ? '#ffcd61' : '#d95f63'
+      const c = g.wild?.found.has('home:gold') ? '#ffcd61' : '#d95f63'
       const a = 2440,
         b = ground(a) - 96
       for (let i = 0; i < 33; i++) {

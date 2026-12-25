@@ -97,9 +97,9 @@ test('A rainy observation keeps the time it was made, its picture and an actual 
 test('A pin never moves a campfire. Moving it, editing and taking it out each have a way back', () => {
   const storage = store()
   const { g, book } = next(storage)
-  g.coins.add(1)
+  g.carts.add(1)
   book.pin()
-  assert.deepEqual(storage.data().coins, [])
+  assert.deepEqual(storage.data().carts, [])
   const before = book.page
   book.edit()
   book.move()

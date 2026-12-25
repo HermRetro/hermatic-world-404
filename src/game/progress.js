@@ -72,7 +72,6 @@ function account(g, only = '') {
   return {
     notes: g.notes,
     errands: [...g.errands],
-    coins: locationKeys(g.coins),
     carts: Array.from(g.carts, (id) => cartridges[id].id),
     fires: locationKeys(g.fires),
     seen: locationKeys(g.seen),
@@ -169,10 +168,6 @@ function restore(g, data) {
       .map((id) => byKey.get(id))
       .filter(Boolean)
   const add = (names, places) => places.forEach((p) => names.add(p.id))
-  add(
-    g.coins,
-    locations(data.coins).filter((p) => p.coin),
-  )
   add(
     g.fires,
     locations(data.fires).filter((p) => p.camp),

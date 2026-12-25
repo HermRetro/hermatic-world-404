@@ -199,7 +199,7 @@ for (const gate of thresholds)
     assert.equal(g.hero.y, place.trail === hollow ? east.surface(outside) : floorAt(outside))
     assert.equal(g.trail, place.trail)
     assert.equal(action(g), 'Enter')
-    assert.equal(g.coins.size, 0)
+    assert.equal(g.carts.size, 0)
     assert.equal(g.fires.size, 1)
     let data
     const store = {

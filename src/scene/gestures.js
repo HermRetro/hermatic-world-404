@@ -14,7 +14,7 @@ import { brace, underBar } from '../character/stances.js'
 const low = 0.55
 const quick = 0.26
 // In a run she catches these with one hand and does not stop for them.
-const caught = new Set(['coin', 'cart', 'relic'])
+const caught = new Set(['cart', 'relic'])
 
 /** The place in the world her hand goes to, and for how long. */
 function goalOf(g, h, event) {
@@ -22,7 +22,6 @@ function goalOf(g, h, event) {
   const at = (x, y, time = quick) => ({ spot: [x, h.y - y], time })
   const site = () => siteAt(g)?.x ?? h.x + 9 * h.dir
   switch (event) {
-    case 'coin':
     case 'cart':
     case 'relic':
       return ahead(18)

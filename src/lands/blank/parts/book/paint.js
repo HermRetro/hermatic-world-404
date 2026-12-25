@@ -62,7 +62,7 @@ function chalked(b, land, u, v, x, y, tones) {
 
 // ---- the leaf
 
-/** So much of the picture's height the bar with the coins takes. */
+/** Leave the top of the picture clear for the map button. */
 const bar = 0.11
 const margin = { side: 12, top: 14, foot: 16 }
 const paper = ['#fffdf2', '#f4efdf', '#d3cdc2']

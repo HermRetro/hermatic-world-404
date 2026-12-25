@@ -53,7 +53,6 @@ const country = (theirs, before, now) => {
 const fields = {
   notes: joinNotes,
   errands: names,
-  coins: names,
   carts: names,
   fires: names,
   seen: names,
