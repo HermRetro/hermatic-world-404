@@ -14,6 +14,7 @@ import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
 import { exchange } from '../../../src/lands/kit/parts/sockets/exchange.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
+import { at } from '../../../src/lands/kit/place.js'
 
 const size = 16
 /** Puts her down in a piece, on a square of its map. */
@@ -561,4 +562,43 @@ test('What consists of several things is on one page and on one side of the hand
     assert.ok(list.length > 1)
     assert.ok(list.every(({ era, page }) => era === 'then' && page === 'night'))
   }
+})
+
+// ---- However it is set down
+
+const rows = ['...|', '.c.|', '====']
+const full = (more) => piece({ id: 'slab', map: rows, things: { c: crate({ id: 'crate' }) }, ...more })
+/** Where the crate and the rope of the piece are, counted from the piece. */
+const inside = ({ land, thing }) => {
+  const it = thing('slab')
+  return [thing('crate'), land.things.find((one) => one.kind.rope)].map((one) => placeIn(it, one).join())
+}
+
+test('What stands in a piece stands there whether it is set down by square, by corner or in a piece', () => {
+  const byCorner = yard(full({ corner: [10, 13] }))
+  const wanted = inside(byCorner)
+  assert.equal(wanted.join(' '), '-8,-16 24,-16')
+  const bySquare = yard(at(11, 15, full()))
+  assert.equal(inside(bySquare).join(), wanted.join())
+  assert.equal(bySquare.thing('slab').x, byCorner.thing('slab').x)
+  const nested = piece({ id: 'outer', corner: [8, 6], map: ['..P...', '======'], things: { P: full() } })
+  const game = yard(nested)
+  assert.equal(inside(game).join(), wanted.join())
+  const [outer, slab] = [game.thing('outer'), game.thing('slab')]
+  const before = placeIn(outer, slab)
+  game.run('', 5)
+  for (let n = 0; n < 40; n++) {
+    outer.go(outer.x + 1, outer.y + 0.5)
+    game.run('')
+  }
+  assert.equal(placeIn(outer, slab).join(), before.join())
+  assert.equal(inside(game).join(), wanted.join(), 'and all of it goes along')
+})
+
+test('A piece with things in it needs no room at the upper left corner of its land', () => {
+  const map = ['#'.repeat(40), ...Array(18).fill('#' + '.'.repeat(38) + '#'), '#'.repeat(40)].join('\n')
+  const things = full({ corner: [50, 13] })
+  const land = { id: 'far', at: [30000, 6404], look: bench.look, rooms: [{ at: [1, 0], map }], things }
+  const game = open(land, { x: 30000 + 45 * size, y: 6404 + 19 * size })
+  assert.equal(inside(game).join(' '), '-8,-16 24,-16')
 })

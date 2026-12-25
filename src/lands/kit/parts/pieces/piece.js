@@ -61,10 +61,10 @@ const frameOf = ({ col0, row0 }, [col, row, wide, high]) => [
 
 // Where in the piece something stands or hangs, as `place` in world/things.js does it for rooms.
 function berthOf(shape, one) {
-  const { square, dx = 0, dy = 0 } = one
-  const x = square[0] * size + size / 2 + dx
-  if (one.hang) return [x, shape.settle(R(x), square[1] * size + dy, -1)]
-  const y = (square[1] + 1) * size + dy
+  const { inside, dx = 0, dy = 0 } = one
+  const x = inside[0] * size + size / 2 + dx
+  if (one.hang) return [x, shape.settle(R(x), inside[1] * size + dy, -1)]
+  const y = (inside[1] + 1) * size + dy
   return [x, one.loose ? y : shape.settle(R(x), y, 1)]
 }
 
@@ -192,7 +192,8 @@ const ropeKind = {
   rope: (it) => [R(it.x), R(it.y) - it.h, R(it.y)],
 }
 
-// Which things stand in the map, by its letters, in the same way as in a room.
+// Which things stand in the map, by its letters, in the same way as in a room. `inside` is their square in
+// the piece; `square` would be one of the land. What stands in another piece belongs to that one.
 function passengers(rows, things, tickets, more) {
   const list = []
   const seen = new Map()
@@ -204,16 +205,10 @@ function passengers(rows, things, tickets, more) {
       const n = seen.get(char) ?? 0
       seen.set(char, n + 1)
       const spec = typeof listed === 'function' ? listed(n) : listed
-      for (const one of [spec].flat(2))
-        list.push({
-          era: more.era,
-          page: more.page,
-          ...one,
-          square: [c, r],
-          loose: !!one.free,
-          free: true,
-          ticket: tickets,
-        })
+      for (const one of [spec].flat(2)) {
+        const { ticket = tickets, inside = [c, r], loose = !!one.free } = one
+        list.push({ era: more.era, page: more.page, ...one, inside, loose, free: true, ticket })
+      }
     }
   return list
 }
@@ -273,7 +268,7 @@ export function piece({ map, things = {}, front, window, blocked = 'stop', ...mo
     kind: ropeKind,
     era,
     page,
-    square: [Math.floor(u / size), bottom / size - 1],
+    inside: [Math.floor(u / size), bottom / size - 1],
     loose: true,
     free: true,
     ticket: tickets,
