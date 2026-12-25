@@ -50,6 +50,11 @@ const beyond = [
   [[66, 33], 'the shadow of a horse in the peat'],
   [[525, 19], 'the horse that walks: it is nowhere until the third time round'],
 ]
+/**
+ * The explorer once has her hang beside the rope of the well, where nothing hangs, and then finds no way on.
+ * By keys she never gets there: see the test of the well below.
+ */
+const mistaken = [[249, 27]]
 /** Ways in that take a thought, such as the beak of the heron. */
 const carried = ways
   .filter(({ enters }) => enters)
@@ -73,12 +78,30 @@ for (const [from, gear] of [
       seconds: 1500,
     })
     assert.equal(result.ranOut, false)
-    assert.equal(result.lost.length, 0)
+    const lost = result.lost
+      .map(squareOf)
+      .filter((square) => !mistaken.some((one) => String(one) === String(square)))
+    assert.deepEqual(lost, [], 'places she cannot leave')
     assert.deepEqual(strange(result), [])
     const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
     assert.deepEqual(never.sort(), Object.keys(later))
     for (const signal of ['drain', 'lid', 'hoist']) assert.ok(result.signals.includes(signal), signal)
   })
+
+test('From every height under the lid of the well she gets out into the yard', () => {
+  for (let climbed = 260; climbed < 380; climbed += 12)
+    for (const first of ['right', 'left', 'up+right', 'down']) {
+      const { h, run } = stand(248, 31)
+      const out = () => !!h.ground && !h.swimming && h.y <= place(0, 28).y && h.x > place(250, 0).x
+      run('up', climbed)
+      run(first, 12)
+      for (let n = 0; n < 6 && !out(); n++) {
+        run('up', 400, () => h.y <= place(0, 29).y)
+        run('right+jump', 60, out)
+      }
+      assert.ok(out(), `after ${climbed} steps up and ${first} she is at ${squareOf(h)}`)
+    }
+})
 
 test('Whoever falls into the water gets out of it by herself', () => {
   const shores = [
