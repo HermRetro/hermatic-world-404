@@ -129,7 +129,7 @@ node tools/play/play.mjs anna --keep anna.json
 node tools/play/play.mjs anna --end
 ```
 
-`session.mjs` holds the finished page open under a name and belongs into the background. `play.mjs` presses keys in it and brings back the picture, and in words what is not in the picture: where she is, the hour and the weather, what E would do, what is said, what she hears and from which side, and the text of an open page. Time passes only while keys are sent, so there is as much of it to think as one likes. This is how somebody who has never seen a land finds out whether it can be understood. Keys are written as for `shoot.mjs`.
+`session.mjs` holds the finished page open under a name of your own, which counts in this checkout only, and belongs into the background. `play.mjs` presses keys in it and brings back the picture, and in words what is not in the picture: where she is, the hour and the weather, what E would do, what is said, what she hears and from which side, and the text of an open page. Time passes only while keys are sent, so there is as much of it to think as one likes. This is how somebody who has never seen a land finds out whether it can be understood. Keys are written as for `shoot.mjs`.
 
 A session begins at the missing page like every visit, or with `--land marsh --at=-4000,500` in the middle of the world, with `--gear` and `--found`, at an `--hour`, in a `--weather`, on a phone with `--size 390x844`, with `--calm`. `--save anna.json` goes on from what `--keep` wrote down.
 
