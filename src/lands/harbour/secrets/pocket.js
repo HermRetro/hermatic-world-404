@@ -27,6 +27,7 @@ const crown = {
 }
 
 // Left gloves on two strings. In the draught all of them wave a little, and when somebody waves first, much more.
+/** @type {[string, string][]} */
 const tones = [
   ['#c57351', '#ffcc87'],
   ['#2f7f97', '#6fa9bd'],

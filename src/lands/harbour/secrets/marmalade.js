@@ -99,7 +99,9 @@ function marmalade() {
     pace: 44,
     chains: null,
     beads: false,
-    lift: (one, w) => (mended(one, w) ? 2 : 1),
+    // The goose goes over the deck all day and is not taken along.
+    lift: (one) => one.load,
+    raise: (w, one) => mended(one, w) && w.rests(w.hero.ground, one),
     lower: (w, one) => one.idle > patience,
   })
   const base = it.kind
@@ -107,13 +109,12 @@ function marmalade() {
     ...base,
     start(one, w) {
       one.idle = patience + 1
-      one.shiver = 0
       one.middle = one.y - one.h - over
       base.start(one, w)
     },
     step(one, w, dt) {
       const h = w.hero
-      const used = w.load(one) > 0 || (h.y < one.y - 60 && Math.abs(h.x - one.x) < 230)
+      const used = w.rests(h.ground, one) || (h.y < one.y - 60 && Math.abs(h.x - one.x) < 230)
       one.idle = used ? 0 : one.idle + dt
       base.step(one, w, dt)
     },

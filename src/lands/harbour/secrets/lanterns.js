@@ -144,7 +144,10 @@ const bench = (b, x, y) => {
   b.d(ink, x - 15, y - 12, 30, 5)
   b.d('#9f514b', x - 14, y - 11, 28, 3)
   b.d('#ed965b', x - 14, y - 11, 28, 1)
-  for (const u of [-12, 9]) b.d(ink, x + u, y - 7, 4, 7)
+  for (const u of [-12, 8]) {
+    b.d(ink, x + u, y - 7, 5, 7)
+    b.d('#6d3945', x + u + 1, y - 7, 3, 6)
+  }
 }
 
 export const stair = [

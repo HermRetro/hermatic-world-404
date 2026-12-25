@@ -132,7 +132,7 @@ const tin = toy({
 export const ledges = [
   at(101, 26, note({ id: 'signals', ...papers.signals, lies: 'pinned', stays: true })),
   at(102, 26, cushions),
-  at(98, 17, { kind: mole, id: 'pot-mole', w: 26, h: 24 }),
+  at(103, 17, { kind: mole, id: 'pot-mole', w: 26, h: 24 }),
   at(8, 45, note({ id: 'cat-list', ...papers.catLedge, lies: 'pinned', stays: true })),
   at(6, 45, tin),
 ]

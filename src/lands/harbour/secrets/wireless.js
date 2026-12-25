@@ -20,7 +20,7 @@ const [ahead, bar] = [140, 35]
 
 const houseOf = (it) => (it.house ??= it.land.things.find((one) => one.name === 'house'))
 /** The floor of the room under the middle of the house, wherever it hangs. */
-const floorOf = (it) => {
+export const floorOf = (it) => {
   const house = houseOf(it)
   return house ? [R(house.x), R(house.y) - 16] : [it.homeX, it.homeY]
 }

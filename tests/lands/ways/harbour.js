@@ -61,4 +61,24 @@ export default [
   { does: 'Ada has sewn her a flag', at: [99, 17], needs: ['answered'], gives: ['item:flag'] },
   { does: 'the letter to Ada', at: [99, 17], needs: ['letter:ada'], gives: ['sent:ada'] },
   { does: 'the letter to Bram', at: [162, 21], needs: ['letter:bram'], gives: ['sent:bram'] },
+  // The secrets.
+  {
+    does: 'starlight in Arrivals raises the paper lanterns',
+    at: [55, 55],
+    needs: ['gear:handheld'],
+    gives: ['lantern-stair'],
+  },
+  { enters: 'over the boards of the lanterns to the nook', at: [47, 46], needs: ['lantern-stair'] },
+  { does: 'a seat on the ledge of the Lee', at: [105, 55], gives: ['lantern:harbour'] },
+  {
+    does: 'the ring before the lamp of Lamp Rock',
+    at: [264, 21],
+    needs: ['item:lens'],
+    gives: ['lens-lamp'],
+  },
+  {
+    enters: 'Marmalade with the orange silk, up to Lamp Rock',
+    at: [262, 21],
+    needs: ['home:undercroft-3'],
+  },
 ]

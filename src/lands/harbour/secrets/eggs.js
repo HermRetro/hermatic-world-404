@@ -46,6 +46,7 @@ const eggs = toy({
     it.answer = w.time + 0.7
   },
   lives(it, w) {
+    it.open = hatched(w)
     if (it.answer && w.time > it.answer) {
       it.answer = 0
       w.noise('tick', it.x, it.y, { pitch: 1.4 })
@@ -55,7 +56,7 @@ const eggs = toy({
     for (let n = 0; n < many; n++) {
       const X = x + left + n * gap
       cup(b, X, y)
-      if (n === 4 && hatched(it.world ?? { visits: () => 0 })) {
+      if (n === 4 && it.open) {
         // Only the lower half is still there.
         b.d(ink, X - 3, y - 7, 6, 4)
         b.d('#ead9b4', X - 2, y - 6, 4, 2)

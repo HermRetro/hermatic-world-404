@@ -68,7 +68,7 @@ const sleeper = toy({
 
 export const row = [
   at(53, 36, square({ art: 'harbour-1', roam: 16, dx: 6 })),
-  at(43, 36, { kind: carcass, w: 26, h: 20, free: true }),
-  at(43, 36, hole({ art: 'harbour-1', solid: true, view: 'dusk' })),
+  at(44, 36, { kind: carcass, w: 26, h: 20, free: true, dx: 4 }),
+  at(44, 36, hole({ art: 'harbour-1', solid: true, view: 'dusk', dx: 4 })),
   at(48, 26, sleeper),
 ]
