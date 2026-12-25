@@ -14,6 +14,7 @@ const cal = person({
     { line: 'front', first: true, when: '!barrier' },
     { line: 'first', first: true },
     { line: 'fits', when: 'fits' },
+    { line: 'round', when: 'round' },
     { line: 'whistle', when: 'whistle' },
     { line: 'arrival', when: 'arrival' },
     { line: 'stops', when: 'stops' },

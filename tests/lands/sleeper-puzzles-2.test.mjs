@@ -424,7 +424,7 @@ test('Compartment 4 opens to the tune that leads home, and to no other', () => {
 test('She lies down in it, gets up again, and wakes there', () => {
   const world = stand(267, 28, { found: ['on:sleeper/four'] })
   const { w, run, h } = world
-  run('', 20)
+  run('', 60, () => h.ground === deck)
   walk(world, world.thing('compartment').x)
   tap(world)
   assert.equal(h.hold?.stance, 'lie')
@@ -478,7 +478,7 @@ test('In bed the whole journey goes by, and somebody waves only once', () => {
   const found = ['on:sleeper/four', 'on:sleeper/whistle']
   const world = stand(267, 28, { found })
   const { land, w, run } = world
-  run('', 20)
+  run('', 60, () => h.ground === deck)
   walk(world, world.thing('compartment').x)
   tap(world)
   run('', 120 * 50)
@@ -486,4 +486,66 @@ test('In bed the whole journey goes by, and somebody waves only once', () => {
   run('', 120 * 14)
   assert.ok(w.on(land, 'waved'))
   assert.ok(world.thing('compartment').met)
+})
+
+test('Puzzle 12: the thirteenth piece has a chair, and whoever takes it goes the long way round', () => {
+  const world = stand(60, 17, { found: ['on:sleeper/fits'] })
+  const { land, h, w, run, thing } = world
+  run('', 5)
+  const deck = thing('gap-deck')
+  country(world, 'x', 40)
+  run('', 3)
+  assert.ok(!deck.away)
+  Object.assign(h, { x: deck.x + 30, y: deck.y, ground: null, vy: 0 })
+  run('', 10)
+  assert.ok(h.ground === deck, 'stands on the deck')
+  assert.ok(run('right', 60, () => Math.abs(h.x - thing('gap-chair').x) < 8))
+  tap(world)
+  assert.equal(h.hold?.kind, 'seat')
+  assert.ok(
+    run('', 1400, () => !!h.ride),
+    'nothing sweeps her off, and she is led away',
+  )
+  assert.ok(land.state.round.wide)
+  const from = w.time
+  run('', 1200)
+  run('use', 1)
+  assert.ok(land.state.round.asked, 'the lamp has asked')
+  assert.ok(
+    run('', 5400, () => !h.ride),
+    'she comes back',
+  )
+  const took = w.time - from
+  assert.ok(took > 36 && took < 44, 'forty seconds, not ' + took)
+  run('', 60, () => h.ground === deck)
+  assert.ok(colOf(h) > 390 && h.ground === deck, 'at the front, on the same deck')
+  assert.ok(w.on(land, 'round'))
+  assert.equal(lineOf(land).rush, 1)
+})
+
+test('Before the hills meet nothing hangs in the gap, and the chair comes in at the front', () => {
+  const world = stand(60, 34)
+  const { land, w, run, thing } = world
+  country(world, 'x', 100)
+  run('', 30)
+  assert.ok(thing('gap-deck').away && thing('gap-chair').away)
+  w.set(land, 'fits', true, true)
+  run('', 200)
+  assert.ok(thing('gap-deck').away, 'it does not appear before her eyes')
+  lineOf(land).rush = 20
+  assert.ok(run('', 900, () => !thing('gap-deck').away))
+  assert.ok(colOf(thing('gap-deck')) > 380)
+})
+
+test('A stroke of the brush on the platform stays in the sky, and the pot is empty after seven', () => {
+  const world = stand(60, 17)
+  const { land, h, run, thing } = world
+  run('', 5)
+  country(world, 'h', 60)
+  run('', 3)
+  Object.assign(h, { x: thing('brush').x, y: thing('halt-deck').y, ground: null, vy: 0 })
+  run('', 12)
+  for (let n = 0; n < 9; n++) tap(world)
+  assert.equal(land.kept.birds, 7)
+  assert.ok(h.ground === thing('halt-deck'), 'she still stands there')
 })

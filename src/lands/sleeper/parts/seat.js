@@ -4,7 +4,8 @@ import { mention } from '../../kit/parts/notes/shared.js'
 // low enough for everything on the line that hangs. She gets up as soon as she wants to be elsewhere.
 const floorOf = (it) => (it.on ? it.on.y : it.y)
 
-function follow(it) {
+/** Keeps a thing where it is on the part of the country it stands on, `rides`, `along` pixels from its left. */
+export function follow(it) {
   if (!it.rides) return
   it.on ??= it.land.things.find((one) => one.name === it.rides)
   it.away = !!it.on.away

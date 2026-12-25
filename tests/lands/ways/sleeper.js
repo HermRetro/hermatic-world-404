@@ -30,4 +30,37 @@ export default [
     at: [111, 25],
     gives: ['cold', 'square:sleeper-2'],
   },
+  {
+    does: 'puzzle 7: the case from the little room to Mr. Delve while the Tunnel passes, and so on round all four',
+    at: [246, 27],
+    gives: ['case-delve', 'case-amble', 'case-hodge', 'case-burl'],
+  },
+  {
+    does: 'puzzle 8: the porch lantern of Upper Lane on the hook over the desk',
+    at: [26, 27],
+    gives: ['hung', 'nap'],
+  },
+  {
+    does: 'puzzle 9: Moon, Halt, Crossing in a row, no Tunnel, the lantern lit, and one long stop',
+    at: [214, 33],
+    needs: ['nap'],
+    gives: ['arrival'],
+  },
+  {
+    does: "puzzle 10: the tune that leads home at the paper cone, then the case that is nobody else's",
+    at: [267, 27],
+    needs: ['tape:homeward'],
+    gives: ['four', 'racked'],
+  },
+  {
+    does: 'puzzle 11: the old cord in the cab on the old page, and then a minute in bed',
+    at: [363, 33],
+    needs: ['gear:handheld'],
+    gives: ['whistle', 'waved'],
+  },
+  {
+    does: 'puzzle 12: twelve slats in the one order in which the hills meet, and once out into the night',
+    at: [334, 27],
+    gives: ['moved', 'fits', 'round'],
+  },
 ]

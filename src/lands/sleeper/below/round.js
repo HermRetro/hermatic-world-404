@@ -3,6 +3,7 @@ import { below, go, leftOf, lineOf, xOf } from '../line.js'
 import { mount, stand } from '../../kit/parts/rides/motion.js'
 import { agnes } from './agnes.js'
 import { back } from './backs.js'
+import { wideView } from './bow.js'
 import { rollers } from './rollers.js'
 
 // The way back of the country, for whoever sits on it: over the roller at the tail, down, forward below the
@@ -14,6 +15,9 @@ const reach = 150
 /** Where the country comes in again, left of the front edge of the land. */
 const inside = 64
 const lap = 8320
+
+/** On the thirteenth piece she goes the long way round, which takes longer: so many pixels a second. */
+const gentle = 48
 
 const smooth = (k) => k * k * (3 - 2 * k)
 const share = 0.1
@@ -63,10 +67,12 @@ function take(w, land, h, part) {
     from: h.x,
     u: 0,
     safe: true,
+    wide: part.of === 'x',
     stance: sits ? 'sit' : hung ? 'hang' : 'stand',
     step(hero, input) {
       if (line.rest !== null && Object.values(input).some((one) => one === true)) go(land)
-      line.rush = input.right ? 2 : 1
+      line.rush = (input.right ? 2 : 1) * (trip.wide ? gentle / line.pace : 1)
+      if (trip.wide && input.use && trip.u > share && trip.u < 1 - share) wave(w, hero, trip)
       const u = shareOf(land, part, dx)
       const before = hero.x
       const [x, y] = wayBelow(land, trip.y, u)
@@ -84,7 +90,15 @@ function take(w, land, h, part) {
   w.call('creak', h.x, h.y, part, 200)
 }
 
+// She dips her lamp, and they answer.
+function wave(w, h, trip) {
+  if (trip.asked !== undefined && w.time - trip.asked < 4) return
+  trip.asked = w.time
+  w.noise('tick', h.x, h.y)
+}
+
 function finish(w, land, h, { part, dx, dy }) {
+  w.set(land, 'round', true, true)
   lineOf(land).rush = 1
   land.state.round = null
   const floor = part.kind.rope && part.rope ? land.top + 12 * 16 : part.y + dy
@@ -115,14 +129,17 @@ const kind = {
     const shown = Math.max(0, Math.min(1, (u - 0.03) / 0.06, (0.985 - u) / 0.06))
     b.ctx.save()
     b.ctx.globalAlpha = shown
-    rollers(b, land, h.x, depth, lineOf(land).phi, w.reduced)
-    back(b, part.of, Math.round(h.x), Math.round(h.y))
-    agnes(b, (land.left + land.right) / 2, depth + 62, w, lineOf(land), t)
+    if (trip.wide) wideView(b, land, trip, w, t, shareOf)
+    else {
+      rollers(b, land, h.x, depth, lineOf(land).phi, w.reduced)
+      back(b, part.of, Math.round(h.x), Math.round(h.y))
+      agnes(b, (land.left + land.right) / 2, depth + 62, w, lineOf(land), t)
+    }
     const [x, y] = [Math.round(h.x) - trip.dx, Math.round(h.y) - trip.dy]
     if (part.art) part.art.flat(b.ctx, x, y - (part.rise ?? 0))
     part.draw(b, x, y, part, w, t)
     b.ctx.restore()
-    emit(b.ctx, h.x, h.y - 60, 130, 0xffb060, 0.5 * shown)
+    if (!trip.wide) emit(b.ctx, h.x, h.y - 60, 130, 0xffb060, 0.5 * shown)
   },
 }
 

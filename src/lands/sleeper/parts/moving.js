@@ -6,13 +6,14 @@ import { bend } from '../country/fold.js'
 const size = 16
 
 const place = (it) => leftOf(it.land, it.hook) + it.col * size
-const there = (it) => !below(it.land, it.hook)
+const there = (it) => !below(it.land, it.hook) && it.hung
 
 const kind = {
   always: true,
   layer: 3,
-  start(it) {
+  start(it, w) {
     it.hook = hookOf(it.land, it.of)
+    it.hung = !it.needs || !!w.on(it.land, it.needs)
     it.away = !there(it)
     it.x = place(it)
     it.y = it.homeY
@@ -20,6 +21,8 @@ const kind = {
   step(it, w) {
     // Hung on another hook, it changes its place while it is below.
     if (it.away) it.hook = hookOf(it.land, it.of)
+    // Nothing appears before her eyes: it is there from the first or comes in at the front.
+    if (!it.hung && below(it.land, it.hook)) it.hung = !!w.on(it.land, it.needs)
     const away = !there(it)
     const goal = place(it)
     if (away || it.away || Math.abs(goal - it.x) > 4 * size) it.x = goal
@@ -57,6 +60,7 @@ const kind = {
  * - `levels` floors: `[from, to, row, solid]`, columns and rows counted from its square, `to` not included
  * - `rope` squares of rope to climb instead
  * - `art` a drawing (`still`), `span` its width, `rise` how far it reaches above its square
+ * - `needs` a signal without which it does not hang there; it first comes in at the front
  * - `draw(b, x, y, it, w, t)` what moves on it
  */
 export const moving = ({ land, col, row, draw = () => {}, ...more }) => ({

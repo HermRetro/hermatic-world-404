@@ -7,14 +7,16 @@ import { lamps } from './lamps.js'
 import { look } from './look/index.js'
 import { belt } from './parts/belt.js'
 import { freight } from './parts/freight.js'
+import { openLoft } from './parts/loft.js'
 import { gauge } from './parts/gauge.js'
 import { holds } from './parts/holds.js'
 import { digOut } from './parts/hole.js'
 import { clearGap } from './parts/jam.js'
-import { openLoft } from './parts/loft.js'
 import { portal } from './parts/portal.js'
 import { rain } from './parts/rain.js'
+import { thirteenth } from './parts/thirteenth.js'
 import { under } from './parts/under.js'
+import { wet } from './parts/wet.js'
 import { passages } from './passages.js'
 import { people } from './people/index.js'
 import { arrival } from './puzzles/wanting.js'
@@ -48,6 +50,8 @@ export default {
     puzzles,
     arrival(at),
     departure(at),
+    thirteenth(at),
+    wet(at),
     people,
   ],
   // Neither snow nor rain gets this far up. What runs down the windows comes from a pipe.
