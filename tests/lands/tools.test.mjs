@@ -485,6 +485,18 @@ test('She walks over ground that bends, and a chain of pails takes her up', () =
   assert.deepEqual(been([at(6, 11, back), pails].flat()), [1, 1])
 })
 
+test('She swims on under a roof that leaves her just enough water', () => {
+  const pool = map([6, 16, '~'.repeat(28)], [6, 17, '~'.repeat(28)]).split('\n')
+  for (let r = 3; r < 15; r++) pool[r] = pool[r].slice(0, 12) + '###' + pool[r].slice(15)
+  const { reached } = explore(land([{ at: [0, 0], map: pool.join('\n') }]), {
+    from: [80000 + 20 * 16, 6404 + 17 * 16],
+  })
+  const dry = Array.from({ length: 28 }, (_, n) => n + 6).filter(
+    (c) => ![15, 16, 17].some((r) => reached[r * 40 + c]),
+  )
+  assert.deepEqual(dry, [])
+})
+
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
   const trap = {
     paint() {},
@@ -501,6 +513,21 @@ test('The random player finds a thing that breaks when it is used, and plays the
   assert.match(errors[0].keys, /use/)
   assert.ok(visited.size > 12)
   assert.deepEqual(tried().errors, errors)
+})
+
+test('The random player does not take walls of today for rock on the old page', () => {
+  const walls = [11, 14, 17].map((row) => [10, row, '#'.repeat(24)])
+  const def = one(
+    map(...walls.map(([col, row, signs]) => [col, row - 1, signs]), ...walls),
+    {},
+    { then: [{ at: [10, 10], map: Array(8).fill('.'.repeat(24)) }] },
+  )
+  const { lives, errors } = roam(def, { seconds: 120, seed: 2, gear: ['handheld'] })
+  assert.deepEqual(errors, [])
+  assert.deepEqual(
+    lives.map(({ rock }) => rock),
+    [0],
+  )
 })
 
 test('The random player says where she cannot get away', () => {

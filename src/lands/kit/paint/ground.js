@@ -16,7 +16,7 @@ import {
   leftOf,
   topOf,
 } from '../tiles.js'
-import { lookOf } from './leaves.js'
+import { extent, lookOf } from './leaves.js'
 import { concealed } from '../world/veils.js'
 import { speck } from './raster.js'
 
@@ -252,14 +252,23 @@ function wallOf(land, x0, y0) {
   }
 }
 
+// Where two materials that mingle meet, the line between them wanders, with crumbs of each in the other.
+function beside(i, x, y) {
+  const dust = speck(x, y, 7) * 8 - 4
+  const across = Math.round(6 * Math.sin(y * 0.083) + 3 * Math.sin(y * 0.23 + 1) + dust)
+  const along = Math.round(6 * Math.sin(x * 0.077) + 3 * Math.sin(x * 0.21 + 2) + dust)
+  return mask[i + along * full + across]
+}
+
 function colour(land, x0, y0, image) {
   const { materials } = land.look
   const wall = wallOf(land, x0, y0)
   const out = new Uint32Array(image.data.buffer)
   const fallback = materials[1]
-  const first = Math.max(0, land.left - x0)
-  const last = Math.min(cell, land.right - x0)
-  for (let y = Math.max(0, land.top - y0); y < Math.min(cell, land.bottom - y0); y++) {
+  const { left, top, right, bottom } = extent(land)
+  const first = Math.max(0, left - x0)
+  const last = Math.min(cell, right - x0)
+  for (let y = Math.max(0, top - y0); y < Math.min(cell, bottom - y0); y++) {
     const wy = y0 + y
     let i = (y + margin) * full + margin + first
     const g = ((y + margin) >> 1) * coarse
@@ -267,9 +276,16 @@ function colour(land, x0, y0, image) {
       const m = mask[i]
       if (m >= foreign) continue
       const wx = same(land, x0 + x)
-      out[y * cell + x] = m
-        ? (materials[m] ?? fallback).tone(wx, wy, up[i], down[i], side[i])
-        : wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
+      if (!m) {
+        out[y * cell + x] = wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
+        continue
+      }
+      let matter = materials[m] ?? fallback
+      if (matter.mingles) {
+        const other = materials[beside(i, wx, wy)]
+        if (other?.mingles) matter = other
+      }
+      out[y * cell + x] = matter.tone(wx, wy, up[i], down[i], side[i])
     }
   }
 }
@@ -341,7 +357,8 @@ export function* sitting(around, x0, y0, { page: name = 'now', old = false, cove
   ctx.putImageData(data, 0, 0)
   ctx.translate(-x0, -y0)
   ctx.beginPath()
-  ctx.rect(land.left, land.top, land.right - land.left, land.bottom - land.top)
+  const { left, top, right, bottom } = extent(land)
+  ctx.rect(left, top, right - left, bottom - top)
   ctx.clip()
   const b = brush(ctx, 9000 + Math.abs(same(land, x0) * 7 + y0 * 13))
   for (const pass of land.look.passes) {
