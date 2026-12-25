@@ -1,6 +1,8 @@
 import { plane } from './plane.js'
 import { colOf, rowOf, wide, tall } from './tiles.js'
-import { walk, footingAt, sense } from './body.js'
+import { footingAt, sense } from './body.js'
+import { standing } from './floors.js'
+import { walk } from './walk.js'
 import { rewind, remember } from './rewind.js'
 import { createGear } from './gear/index.js'
 import { bits } from './bits.js'
@@ -35,6 +37,8 @@ export function createWorld(outside) {
     boxes: [],
     // Curved ground, which only holds from one side. See `floors.js`.
     floors: [],
+    // What she can climb besides the ropes in the map.
+    ropes: [],
     awake: [],
     pools: [],
     noises: [],
@@ -59,7 +63,19 @@ export function createWorld(outside) {
   w.bits = flying
   w.puff = flying.puff
 
-  w.grip = (h) => h.ground?.grip ?? h.ground?.kind?.grip ?? 1
+  // How well feet hold at a place: the thing she stands on knows, then the land, which may also say how
+  // fast its slopes carry her off, as `{ grip, slide }`.
+  const gripAt = (h) => {
+    const own = h.ground?.grip ?? h.ground?.kind?.grip
+    if (own !== undefined) return own
+    const land = w.landOf(h.x, h.y - 8 * sense(h))
+    return land?.def.grip?.(h.x, h.y, w, land) ?? 1
+  }
+  w.grip = (h) => {
+    const found = gripAt(h)
+    return typeof found === 'object' ? (found.grip ?? 1) : found
+  }
+  w.slide = (h) => gripAt(h).slide ?? 0
 
   // Wind, belts, springs and currents act on her speed before she moves.
   w.forces = (h, input, dt) => {
@@ -105,8 +121,10 @@ export function createWorld(outside) {
   /** How far the ground lies from her feet: it can be anything, or nothing at all. */
   w.drop = (h) => {
     const [x, y, s] = [Math.round(h.x), Math.round(h.y), sense(h)]
-    for (let n = 0; n <= 64; n++) if (footingAt(w, h, x, y + s * n)) return n
-    return Infinity
+    return standing(w, () => {
+      for (let n = 0; n <= 64; n++) if (footingAt(w, h, x, y + s * n)) return n
+      return Infinity
+    })
   }
 
   function tick(h, dt) {

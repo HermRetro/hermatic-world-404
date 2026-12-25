@@ -551,6 +551,8 @@ export const voices = {
 
 // Other words for the same things. A name may be several words: `iron gate`, `door-slam`, `birdCall`.
 const same = {
+  // Her feet are heard already, by the ground they walk on.
+  silence: 'step land',
   thud: 'thump bump impact fall slam stomp stamp boulder crate crash heavy',
   crack: 'break broke shatter split crumble smash',
   splash: 'plunge dive splosh',

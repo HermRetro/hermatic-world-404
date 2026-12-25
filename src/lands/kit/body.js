@@ -1,7 +1,5 @@
-import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { defaultMovement, terminalSpeed } from '@hermretro/hermatic-engine/physics/collision'
 import { away } from './boxes.js'
-import { size, leftOf, colOf } from './tiles.js'
+import { floorsUnder, slopeOf, steepest } from './floors.js'
 
 // The same run and jump she has on the old trails, on ground that can be
 // anything. Position is the middle of her feet. Below the knees she narrows to
@@ -12,18 +10,13 @@ export const crouch = 20
 const toes = 5
 const columns = [-8, 7, -6, 5, -4, 3, -2, 1, 0]
 const footing = [0, -1, 2, -3, 4, -5]
-const climbing = 155
-const coyote = 0.085
-const jumpBuffer = 0.115
 
 // Which way is down for her. Some places have turned over.
 export const sense = (h) => (h.turned ? -1 : 1)
 
 // What she carries on her head needs room too, and its weight slows her down.
-const laden = (w, own) => own + Math.max(0, (w.carried?.h ?? 0) - 2)
+export const laden = (w, own) => own + Math.max(0, (w.carried?.h ?? 0) - 2)
 const heightOf = (w, h) => laden(w, h.low ? crouch : stature)
-const pace = (w) => Math.max(0.5, 1 - 0.12 * (w.carried?.weight ?? 0))
-const spring = (w) => Math.max(0.7, Math.min(1, 1.1 - 0.1 * (w.carried?.weight ?? 0)))
 const reachAt = (d) => (d < 0 ? -d - 1 : d)
 
 function clearOfBoxes(boxes, x, y, tall, s, old) {
@@ -49,28 +42,54 @@ export function fits(w, h, x, y, tall = heightOf(w, h)) {
 
 const ground = { kind: 'ground' }
 const boards = { kind: 'boards' }
-// Down lets go of boards, never of solid ground.
-const loose = (support) => support === boards || !!support?.drop
 /** Whether she stands on the ground itself: not on boards, nor on a thing that may move away. */
-export const firm = (support) => !!support && !support.land && !loose(support)
+export const firm = (support) => !!support && !support.land && support !== boards && !support.drop
 
-// What would carry her with her feet at this height?
-export function footingAt(w, h, x, y) {
+// Of several boxes at the same height the one below the middle of her feet counts.
+function boxUnder(w, h, x, y, through) {
   const s = sense(h)
+  let best = null
+  let gap = toes
   for (const b of w.boxes) {
-    if (away(b, h.old) || b.right <= x - toes || b.left >= x + toes) continue
-    if ((s > 0 ? b.top : b.bottom) !== y) continue
-    if (b.ledge && (h.dropping > 0 || s < 0)) continue
-    return b.thing ?? ground
+    if ((s > 0 ? b.top : b.bottom) !== y || away(b, h.old)) continue
+    if (b.ledge && (through || s < 0)) continue
+    const far = Math.max(b.left - x, x - b.right, 0)
+    if (far >= gap) continue
+    gap = far
+    best = b
+    if (!far) break
   }
+  return best && (best.thing ?? ground)
+}
+
+function floorUnder(w, h, x, y) {
+  let best = null
+  for (const { thing, y: height } of floorsUnder(w, h, x)) {
+    if (height !== y) continue
+    // Where two floors cross, the one she stands on wins.
+    if (thing === h.ground) return thing
+    best ??= thing
+  }
+  return best
+}
+
+/** What would carry her with her feet at this height? `through` leaves out all that holds from one side only. */
+export function footingAt(w, h, x, y, through = h.dropping > 0) {
+  const s = sense(h)
+  const floor = through ? null : floorUnder(w, h, x, y)
+  if (floor && floor === h.ground) return floor
+  const support = boxUnder(w, h, x, y, through) ?? floor
+  if (support) return support
   for (const d of footing) {
     if (w.plane.filled(x + d, s > 0 ? y : y - 1, s > 0 ? y + 1 : y, h.old))
       return w.plane.ledge(x, y) ?? ground
-    if (s > 0 && !(h.dropping > 0) && w.plane.boards(x + d, y, h.old))
-      return w.plane.ledge(x, y) ?? boards
+    if (s > 0 && !through && w.plane.boards(x + d, y, h.old)) return w.plane.ledge(x, y) ?? boards
   }
   return null
 }
+
+/** Whether what she stands on holds from above only, so that she can drop through it. */
+export const loose = (w, h) => !!h.ground && !footingAt(w, h, Math.round(h.x), Math.round(h.y), true)
 
 // Whether the middle of her feet touches something at this height.
 function centred(w, h, x, y) {
@@ -123,9 +142,64 @@ export function loosen(w, h, reach = 40) {
   return false
 }
 
+// Up takes the higher of two floors that part, Down the lower, as long as they are this close.
+const parting = 6
+// How far a floor may rise or fall from one column to the next and still take her along.
+const highest = 3
+const deepest = 8
+
+// Which floor has the middle of her feet in this column? The one she is on wins; another one has to rise
+// through the ground she comes from, or to begin there.
+function floorAhead(w, h, from, x, y) {
+  if (h.dropping > 0) return null
+  const s = sense(h)
+  const near = floorsUnder(w, h, x)
+  const rise = (floor) => (y - floor.y) * s
+  let best = near.find((one) => one.thing === h.ground && one.whole) ?? null
+  if (best && (rise(best) > highest || rise(best) < -deepest)) best = null
+  if (h.choice)
+    for (const one of near) {
+      if (!one.whole || Math.abs(rise(one)) > parting) continue
+      if (best ? (rise(one) - rise(best)) * h.choice > 0 : h.choice * rise(one) > 0) best = one
+    }
+  if (best) return best
+  for (const one of near) {
+    if (!one.whole || rise(one) <= 0 || (h.ground && rise(one) > highest)) continue
+    const before = floorsUnder(w, h, from).find(({ thing, whole }) => whole && thing === one.thing)
+    if (before ? rise(before) <= 0 : h.ground && rise(one) <= 2) return one
+  }
+  return null
+}
+
+// How steep a floor gets just ahead of her, up the way she goes.
+const climbAhead = (w, h, it, x, step) => -step * slopeOf(w, h, it, x, x + step * 6)
+
+// The height of her feet in the next column, or undefined where she cannot go.
+function stepTo(w, h, x, y, step) {
+  const s = sense(h)
+  const next = x + step
+  const floor = floorAhead(w, h, x, next, y)
+  if (floor) {
+    const up = (y - floor.y) * s
+    if (h.ground && up > 0 && climbAhead(w, h, floor.thing, next, step) > steepest) return undefined
+    if (fits(w, h, next, floor.y)) {
+      if (h.ground || h.vy * s >= 0) h.ground = floor.thing
+      return floor.y
+    }
+  }
+  if (fits(w, h, next, y)) {
+    if (!h.ground) return y
+    const feet = settle(w, h, next, y)
+    // A roof comes down to the floor she is on: no way through, and none below it either.
+    return floor && floor.thing === h.ground && !footingAt(w, h, next, feet) ? undefined : feet
+  }
+  const rise = h.ground || h.swimming ? 2 : 1
+  for (let u = 1; u <= rise; u++) if (fits(w, h, next, y - s * u)) return y - s * u
+  return undefined
+}
+
 /** Moves sideways a pixel at a time, following slopes up and down. */
 export function shiftX(w, h, dx) {
-  const s = sense(h)
   const target = h.x + dx
   const goal = Math.round(target)
   const step = Math.sign(goal - Math.round(h.x))
@@ -133,29 +207,44 @@ export function shiftX(w, h, dx) {
   let y = Math.round(h.y)
   let moved = false
   while (x !== goal) {
-    const next = x + step
-    let feet = y
-    if (!fits(w, h, next, y)) {
-      const rise = h.ground || h.swimming ? 2 : 1
-      feet = undefined
-      for (let u = 1; u <= rise; u++) {
-        if (!fits(w, h, next, y - s * u)) continue
-        feet = y - s * u
-        break
-      }
-      if (feet === undefined) {
-        h.x = x
-        if (moved) h.y = y
-        return false
-      }
-    } else if (h.ground) feet = settle(w, h, next, y)
+    const feet = stepTo(w, h, x, y, step)
+    if (feet === undefined) {
+      h.x = x
+      if (moved) h.y = y
+      return false
+    }
     moved ||= feet !== y
-    x = next
+    x += step
     y = feet
   }
   h.x = target
   if (moved) h.y = y
   return true
+}
+
+// Slower than this, touching something is no knock.
+const knock = 30
+
+/** Tells a thing how hard she came down on it. */
+export function strike(w, h, speed) {
+  if (speed >= knock) h.ground?.kind?.landed?.(h.ground, w, h, speed)
+}
+
+// Tells whatever is over her head that she jumped against it.
+function bump(w, h, x, y) {
+  const speed = -h.vy * sense(h)
+  if (speed < knock) return
+  const head = y - sense(h) * heightOf(w, h)
+  let best = null
+  let gap = half
+  for (const b of w.boxes) {
+    if (b.ledge || away(b, h.old) || head < b.top || head > b.bottom) continue
+    const far = Math.max(b.left - x, x - b.right, 0)
+    if (far >= gap) continue
+    gap = far
+    best = b.thing
+  }
+  best?.kind.bumped?.(best, w, h, speed)
 }
 
 /** Moves up or down a pixel at a time. Returns what she landed on. */
@@ -174,7 +263,7 @@ export function shiftY(w, h, dy) {
   // Out of the air she comes to rest under the middle of her feet.
   const land = () => {
     const support = footingAt(w, h, x, y)
-    if (!support || h.ground || !fits(w, h, x, y)) return support
+    if (!support || h.ground || support.kind?.floor || !fits(w, h, x, y)) return support
     h.y = settle(w, h, x, y, landing)
     return footingAt(w, h, x, h.y)
   }
@@ -200,6 +289,7 @@ export function shiftY(w, h, dy) {
       }
       h.y = y
       if (falling) return footingAt(w, h, x, y) ?? ground
+      bump(w, h, x, next)
       h.vy = 0
       return null
     }
@@ -209,203 +299,63 @@ export function shiftY(w, h, dy) {
   return falling || step === 0 ? land() : null
 }
 
-// Thrown (h.aloft) or hanging from a canopy (h.gliding) the air carries her:
-// she keeps her speed, leans it her way, and whatever blows takes her along.
-function soar(h, direction, dt) {
-  const goal = direction * (h.gliding ? 160 : defaultMovement.speed)
-  const ahead = direction && h.vx * direction > goal * direction
-  const pull = (ahead ? 60 : h.gliding ? (direction ? 620 : 210) : direction ? 900 : 200) * dt
-  h.vx += clamp(goal - h.vx, -pull, pull)
-}
+// ---- floors that move ----
 
-function sideways(h, input, dt, top, slip) {
-  const direction = Number(!!input.right) - Number(!!input.left)
-  if (direction) h.dir = direction
-  if (!h.ground && !h.swimming && (h.gliding || h.aloft)) {
-    soar(h, direction, dt)
-    return direction
-  }
-  if (direction) {
-    if (h.vx * direction <= 0 && slip === 1) h.vx = direction * Math.min(104, top)
-  }
-  const push = (direction ? 2000 : 4800) * slip * dt
-  h.vx += clamp(direction * top - h.vx, -push, push)
-  return direction
-}
+// A floor keeps her while it sinks no faster than this in one step, and lifts her from this far below.
+const sinking = 3
+const lifting = 8
 
-function swim(h, input, dt, surface) {
-  sideways(h, input, dt, 124, 1)
-  h.buffer = 0
+/** Takes her along with the floor she stands on, and with one that comes up from below her. */
+export function borne(w, h) {
+  if (!w.floors.length || h.dropping > 0) return
   const s = sense(h)
-  const depth = (h.y - surface) * s
-  const dive = input.down || input.drop
-  const target = dive
-    ? 112
-    : input.held || input.up || input.jump
-      ? -142
-      : clamp((19 - depth) * 6, -80, 80)
-  h.vy += clamp(target * s - h.vy, -800 * dt, 800 * dt)
-  if (input.jump && depth <= 23) h.vy = -258 * s
-}
-
-// A rope or a ladder: both hands busy until she jumps or steps off its end.
-function hang(w, h, input, dt) {
-  const s = sense(h)
-  const middle = leftOf(colOf(h.x)) + size / 2
-  h.vx = 0
-  h.x += clamp(middle - h.x, -3, 3)
-  if (input.jump) {
-    const direction = Number(!!input.right) - Number(!!input.left)
-    h.hold = null
-    h.vy = -s * (input.down ? 0 : defaultMovement.jumpSpeed * 0.9)
-    h.vx = direction * 150
-    if (direction) h.dir = direction
-    h.grip = 0.22
-    return
-  }
-  const way = Number(!!(input.down || input.drop)) - Number(!!(input.up || input.upTap))
-  h.vy = 0
-  if (!way) return
+  const near = floorsUnder(w, h, Math.round(h.x))
+  const rise = ({ y }) => (Math.round(h.y) - y) * s
+  let floor = near.find((one) => one.thing === h.ground)
+  if (!floor)
+    for (const one of near)
+      if (h.beneath?.has(one.thing) && rise(one) > (floor ? rise(floor) : 0)) floor = one
+  if (!floor || rise(floor) > lifting || rise(floor) < -sinking) return
+  if (h.choice && floor.thing === h.ground)
+    for (const one of near)
+      if (Math.abs(rise(one)) <= parting && (rise(one) - rise(floor)) * h.choice > 0) floor = one
+  const goal = floor.y
   const x = Math.round(h.x)
-  const hands = h.y - s * 26
-  if (way < 0 && !w.plane.rope(x, hands - s * 2, h.old) && !w.plane.rope(x, h.y - s, h.old))
-    return stepOff(w, h, x, 3)
-  if (way > 0 && !w.plane.rope(x, hands + s * 2, h.old) && !w.plane.rope(x, h.y + s * 2, h.old)) return
-  h.vy = way * s * climbing
-  h.dropping = way > 0 ? 0.05 : 0
-  shiftY(w, h, h.vy * dt)
-  h.hold.travel += way * climbing * dt
-  if (way > 0 || !w.plane.rope(x, h.y - s * 12, h.old)) stepOff(w, h, x, 0)
+  let y = Math.round(h.y)
+  while (y !== goal && fits(w, h, x, y + Math.sign(goal - y))) y += Math.sign(goal - y)
+  // Under a roof the floor goes on without her.
+  if (y !== goal && (y - goal) * s > 0) h.ground = null
+  else if (h.ground && y === goal) h.ground = floor.thing
+  if (y !== Math.round(h.y)) h.y = y
 }
 
-// Off the bottom onto the ground, or over the top onto whatever is there.
-function stepOff(w, h, x, reach) {
+/** Remembers which floors lie below her: only those can lift her in the next step. */
+export function mind(w, h) {
+  h.beneath?.clear()
+  if (!w.floors.length) return
+  h.beneath ??= new Set()
   const s = sense(h)
-  for (let n = 0; n <= reach; n++) {
-    const y = Math.round(h.y) - s * n
-    const support = footingAt(w, h, x, y)
-    if (!support || !fits(w, h, x, y)) continue
-    h.y = y
-    h.hold = null
-    h.ground = support
-    h.vy = 0
-    return
-  }
+  const least = h.dropping > 0 ? lifting : 0
+  for (const { thing, y } of floorsUnder(w, h, Math.round(h.x)))
+    if ((y - Math.round(h.y)) * s >= least) h.beneath.add(thing)
 }
 
-function grab(w, h, input) {
-  if (h.grip > 0 || h.carry || h.low) return
-  const s = sense(h)
-  const up = input.up || input.upTap
-  const down = input.down || input.drop
-  if (!up && !(down && !h.ground)) {
-    // Standing at the top of a ladder: Down begins the climb.
-    if (!(input.drop && h.ground && w.plane.rope(Math.round(h.x), h.y + s * 4, h.old))) return
-  }
+/** How far it falls away under her, down for every pixel to the right, on whatever she stands. */
+export function slopeUnder(w, h) {
+  const { ground } = h
   const x = Math.round(h.x)
-  const below = input.drop && h.ground && !up
-  if (!below && !w.plane.rope(x, h.y - s * 18, h.old)) return
-  h.hold = { kind: 'rope', travel: 0 }
-  h.ground = null
-  h.vx = h.vy = h.buffer = 0
-  if (below) {
-    h.dropping = 0.2
-    h.y += s * 2
+  if (ground?.kind?.floor)
+    return (
+      slopeOf(w, h, ground, x - 4, x + 4) ||
+      slopeOf(w, h, ground, x, x + 4) ||
+      slopeOf(w, h, ground, x - 4, x)
+    )
+  const y = Math.round(h.y)
+  const at = (d) => {
+    for (let u = 0; u <= 6; u++)
+      for (const v of [u, -u]) if (centred(w, h, x + d, y + v)) return sense(h) * v
+    return null
   }
-  return true
-}
-
-function posture(w, h, input, dt, direction) {
-  const down = (input.down || input.drop) && h.ground && !h.swimming && !h.looking
-  if (down && !loose(h.ground)) h.low = true
-  else if (h.low && fits(w, h, Math.round(h.x), Math.round(h.y), laden(w, stature))) h.low = false
-  // Holding still with Down pressed, she sits and lets the headphones slip.
-  h.sit = down && h.low && !direction && Math.abs(h.vx) < 1 ? (h.sit ?? 0) + dt : 0
-}
-
-/**
- * One step of an ordinary walk, swim or climb.
- * `w` holds the plane and the solid boxes near her, and what moves the air.
- */
-export function walk(w, h, input, dt) {
-  const s = sense(h)
-  loosen(w, h)
-  const wasGrounded = !!h.ground
-  h.grip = Math.max(0, (h.grip ?? 0) - dt)
-  h.dropping = Math.max(0, (h.dropping ?? 0) - dt)
-  h.landing = Math.max(0, h.landing - dt)
-
-  if (h.hold) {
-    // Anything she can hang from may move her in its own way.
-    if (h.hold.step) h.hold.step(h, input, dt)
-    else hang(w, h, input, dt)
-    if (h.hold || h.ground) {
-      h.lastFloor = h.y
-      return h.ground
-    }
-  } else if (grab(w, h, input)) return null
-
-  const surface = w.surface(h)
-  const deep = surface !== null && (h.y - surface) * s > 5
-  h.swimming = deep && !(h.ground && (h.y - surface) * s < 16)
-  if (h.swimming) {
-    h.low = h.aloft = false
-    h.sit = 0
-    swim(h, input, dt, surface)
-  } else {
-    const slow = h.low ? 70 : h.looking ? 98 : defaultMovement.speed * (deep ? 0.7 : 1) * pace(w)
-    const direction = sideways(h, input, dt, slow, h.ground ? w.grip(h) : 1)
-    if (!direction) h.against = 0
-    posture(w, h, input, dt, direction)
-    if (input.drop && loose(h.ground) && !h.looking) {
-      h.dropping = 0.12
-      h.ground = null
-    }
-    h.buffer = input.jump ? jumpBuffer : Math.max(0, h.buffer - dt)
-    if (h.buffer > 0 && !h.looking && (h.ground || h.coyote > 0)) {
-      if (!h.low || fits(w, h, Math.round(h.x), Math.round(h.y), laden(w, stature))) {
-        h.low = false
-        h.sit = h.coyote = h.buffer = 0
-        h.leapt = h.ground
-        h.ground = null
-        h.vy = -s * defaultMovement.jumpSpeed * spring(w)
-      }
-    }
-    const rising = h.vy * s < 0
-    const gravity =
-      rising && !input.held && !h.flung
-        ? defaultMovement.gravity * (2100 / 960)
-        : defaultMovement.gravity
-    if (!rising) h.flung = false
-    h.vy += s * gravity * dt
-    if (h.vy * s > terminalSpeed) h.vy = s * terminalSpeed
-  }
-  w.forces?.(h, input, dt)
-
-  const before = h.x
-  if (!shiftX(w, h, h.vx * dt)) {
-    // Remember what stopped her, so pushing and leaning can be drawn.
-    h.against = Math.sign(h.vx)
-    h.vx = 0
-  } else if (h.x !== before) h.against = 0
-  const support = shiftY(w, h, h.vy * dt)
-  const landed = support && h.vy * s >= 0
-  if (landed) {
-    h.ground = support
-    h.y = Math.round(h.y)
-    if (!wasGrounded) {
-      h.landing = 0.08
-      h.impact = h.vy * s
-    }
-    h.vy = 0
-    h.coyote = 0
-    h.flung = h.aloft = false
-  } else {
-    if (wasGrounded && h.vy * s >= 0) h.coyote = coyote
-    else h.coyote = Math.max(0, (h.coyote ?? 0) - dt)
-    h.ground = null
-  }
-  if (h.ground || h.swimming) h.lastFloor = h.y
-  else if ((h.y - h.lastFloor) * s > 12) h.lastFloor = h.y - s * 12
-  return h.ground
+  const [a, b] = [at(-4), at(4)]
+  return a === null || b === null ? 0 : (b - a) / 8
 }

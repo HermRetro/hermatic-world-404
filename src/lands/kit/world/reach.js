@@ -41,9 +41,11 @@ export function reach(w) {
   w.gather = () => {
     w.boxes.length = 0
     w.floors.length = 0
+    w.ropes.length = 0
     for (const it of w.awake) {
-      if (it === w.carried) continue
+      if (it === w.carried || (it.page && !w.here(it))) continue
       if (it.kind.floor) w.floors.push(it)
+      if (it.kind.rope) w.ropes.push(it)
       const box = it.kind.box?.(it, w)
       if (!box) continue
       for (const one of [box].flat()) w.boxes.push({ ...one, thing: it, era: it.era })
