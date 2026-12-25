@@ -48,7 +48,7 @@ export function screens() {
   const exact = shader()
   const simple = plain()
   const foggy = fogs()
-  let sheet, back, apart, reigning
+  let sheet, apart, reigning
 
   const page = (one, { width, height }) => {
     if (one?.width === width && one.height === height) return one
@@ -97,13 +97,9 @@ export function screens() {
   function skyUnder(ctx, boxes) {
     const sky = $('#F canvas')
     if (!sky?.width) return
-    back = page(back, ctx.canvas)
-    const own = back.getContext('2d')
-    own.globalCompositeOperation = 'copy'
-    own.drawImage(sky, 0, 0)
-    own.globalCompositeOperation = 'source-over'
-    own.drawImage(ctx.canvas, 0, 0)
-    for (const { x, y, w, h } of boxes) ctx.drawImage(back, x, y, w, h, x, y, w, h)
+    ctx.globalCompositeOperation = 'destination-over'
+    for (const { x, y, w, h } of boxes) ctx.drawImage(sky, x, y, w, h, x, y, w, h)
+    ctx.globalCompositeOperation = 'source-over'
   }
 
   function within(ctx, squares, draw) {
