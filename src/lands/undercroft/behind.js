@@ -87,11 +87,17 @@ const layers = (rooms, y, name = '') => [
     rooms,
     art: town({ houses: distant, tones: dim, seed: 3 }),
   },
+  ...(name ? [] : [{ name: 'rim', depth: 1 - slower, y, rooms: hall }]),
   { name: 'street' + name, depth: 0.55, y: y - 10, rooms, art: town({ houses: close, tones: mid, seed: 8, burning: 0.1 }) }, // prettier-ignore
 ]
 
 const chimney = { x: xOf(58), y: yOf(35) }
 const deadLantern = { x: xOf(56) + 8, y: yOf(24) }
+// She sits on the doorstep with nothing behind it. Seen from there somebody walks on the broken edge of the wall, on
+// a layer that moves like the town: how far off the place is counts as often as the layer is slower than she is.
+const doorstep = { x: xOf(50) + 8, y: yOf(52) }
+const slower = 0.2
+const rim = { x: doorstep.x + 85 / slower, y: doorstep.y - 75 / slower }
 const statue = (w) => w.on(null, 'undercroft/statue')
 
 export const behind = {
@@ -115,12 +121,11 @@ export const behind = {
       comes: { rooms: hall, when: (w) => w.visits('undercroft') % 3 === 1, after: 3, rest: 20 },
     },
     far.lanternFar({
-      on: 'town',
+      on: 'rim',
       id: 'lantern:undercroft',
-      from: { x: xOf(48) + 8, y: yOf(56) },
+      from: doorstep,
       hint: deadLantern,
-      y: yOf(43),
-      x: xOf(59),
+      ...rim,
     }),
     fallingHouse({
       on: 'gulf',
@@ -132,10 +137,11 @@ export const behind = {
       ],
       comes: { rooms: hall, after: 40, once: true },
     }),
+    // Behind the head, where the wall is open wide enough for a boot.
     coat({
-      on: 'street',
+      on: 'street below',
       id: 'coat',
-      comes: { rooms: hall, when: (w) => statue(w) && w.visits('undercroft') % 5 === 0, rest: 600 },
+      comes: { rooms: [[1, 4]], when: (w) => statue(w) && w.visits('undercroft') % 5 === 0, rest: 600 },
     }),
     {
       ...far.copycat({ wall: 1, span: 52, skin: '#a99bc0' }),

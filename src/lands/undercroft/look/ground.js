@@ -108,6 +108,38 @@ function head() {
   }
 }
 
+/**
+ * The stone over the ear of the head, as large as a mill wheel: turned grooves round its edge, and a cushion under
+ * it. From inside the cave it is a ledge of old masonry. From the other end of the room it is half of a headphone.
+ */
+export const millstone = (() => {
+  const c = tones([
+    '#fbeadb',
+    '#cfc5d2',
+    '#a9a0bd',
+    '#857a9f',
+    '#6c628a',
+    '#544b72',
+    '#2a2544',
+    '#3f6b70',
+  ])
+  return {
+    deep,
+    tone(x, y, up, down, across) {
+      if (up === 0) return c[0]
+      const inset = across + 0.35 * Math.min(up, 24 - up)
+      if (up < 24 && inset < 1) return c[6]
+      if (up < 3) return drift(x * 0.05, 1, 9) > 0.62 ? c[7] : c[1]
+      if (up < 20)
+        return c[
+          up % 7 === 6 ? 5 : up % 7 === 0 ? 1 : speck(x >> 3, y >> 2, 4) < 0.08 ? 4 : across < 5 ? 2 : 3
+        ]
+      if (up < 24) return c[up === 23 ? 6 : 5]
+      return c[mod(x, 9) < 1 || across < 1 ? 6 : 5]
+    },
+  }
+})()
+
 export const materials = {
   1: soil,
   // Plastered stone, the walls of all the houses.

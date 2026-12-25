@@ -1,11 +1,10 @@
 import { warm } from '@hermretro/hermatic-engine/rendering/batch'
-import { speck } from '../../../kit/paint/raster.js'
 import { fuss } from '../../parts/fuss.js'
 import { ink, lying, wood } from '../piece.js'
 
 // What the houses of the top row do when they are touched. In each of them things fall to the floor of the house.
 const R = Math.round
-const { sin, cos, PI } = Math
+const { sin, cos } = Math
 
 const eyes = (d, x, y, wide = 5) => {
   for (const u of [-wide, wide]) d('#fff3bb', x + u - 1, y, 2, 2)
@@ -21,7 +20,7 @@ export const upstairs = [
     8,
     66,
     [20, 34, 56, 30],
-    { word: 'lift', sounds: [['cloth'], ['hush', 0.7, { volume: 0.4 }]] },
+    { word: 'lift', reach: 20, sounds: [['cloth'], ['hush', 0.7, { volume: 0.4 }]] },
     ({ d }, { k, age, w }) => {
       // prettier-ignore
       const mid = w >> 1
@@ -77,46 +76,6 @@ export const upstairs = [
         for (let n = 0; n < 5; n++)
           for (const r of [3, 5, 7])
             d('#cfc5d2', R(c + r * cos(turn + n * 1.2566)), R(10 + r * sin(turn + n * 1.2566)), 1, 1)
-    },
-  ),
-  // It still has water, and the water still knows where the street is.
-  fuss(
-    82,
-    83,
-    7,
-    20,
-    [0, 0, 26, 19],
-    { word: 'turn', lasts: 1.9, sounds: [['valve-creak'], ['pour', 0.2]] },
-    (b, { k, age, w }) => {
-      // prettier-ignore
-      const d = lying(b, w, 'left')
-      for (let n = 0; n < 14 * k; n++) {
-        const u = n / 14
-        const along = -1 - 20 * u
-        d(n % 3 === R(age * 9) % 3 ? '#cfe6ee' : '#6fa0b4', along, 11 - 11 * u * u, 2, 2)
-      }
-      if (k > 0.8)
-        for (let n = 0; n < 4; n++) d('#6fa0b4', -26 + n * 4 + R(speck(n, R(age * 8), 3) * 3), 0, 3, 1)
-    },
-  ),
-  // Somebody sat here with a newspaper. It turns its own page.
-  fuss(
-    82,
-    83,
-    12,
-    52,
-    [0, 6, 26, 40],
-    { word: 'touch', sounds: [['paper'], ['paper', 0.8, { volume: 0.4 }]] },
-    (b, { k, age, w }) => {
-      // prettier-ignore
-      const d = lying(b, w, 'left')
-      const wide = R(9 * k)
-      d(ink, 24 - wide, 18, 2 * wide + 2, 13)
-      d('#cfc5d2', 25 - wide, 19, wide * 2, 11)
-      for (const v of [21, 24, 27]) d('#857a9f', 26 - wide, v, Math.max(0, wide - 3), 1)
-      d('#6c628a', 25, 19, 1, 11)
-      const leaf = R(wide * cos(Math.min(PI, age * 2.6)))
-      d('#fbeadb', leaf > 0 ? 25 : 25 + leaf, 19, Math.abs(leaf), 11)
     },
   ),
   // A moth had taken the lantern for the moon and is a little ashamed.

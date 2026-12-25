@@ -8,7 +8,7 @@ const R = Math.round
 const S = Math.sin
 const [dark, cloth, fold, edge] = ['#1d1838', '#272049', '#322a59', '#6a5d92']
 const stride = 150
-const wings = 420
+const wings = 260
 
 const boot = once(110, 330, ({ d, rnd }) => {
   for (let y = 0; y < 330; y++) {
@@ -109,7 +109,8 @@ export const coat = (options) => ({
     },
     paint(it, b, s) {
       const { ctx, d } = b
-      const foot = s.foot
+      // It walks on the roofs down there, or she would see nothing of its boots over the edge of the wall.
+      const foot = s.foot - 60
       const top = foot - 330
       const p = it.walked / stride / 2
       for (const phase of [0.5, 0]) {

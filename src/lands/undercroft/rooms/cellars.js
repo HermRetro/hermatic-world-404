@@ -1,3 +1,5 @@
+import { millstone } from '../look/ground.js'
+
 export const cellars = [
   // A chair and a reading lamp. Quiet, and it stays so.
   {
@@ -30,6 +32,7 @@ export const cellars = [
   {
     at: [1, 4],
     name: 'The Stone Head',
+    materials: { 6: millstone },
     map: `
 ##############.................#########
 ##########......:::::::::::.......######

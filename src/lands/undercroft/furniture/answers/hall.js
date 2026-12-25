@@ -14,7 +14,12 @@ export const hall = [
     44,
     64,
     [0, 0, 46, 32],
-    { word: 'listen', lasts: 2.8, sounds: [['drip'], ['frog', 1.1, { volume: 0.6 }], ['drip', 2]] },
+    {
+      word: 'listen',
+      reach: 34,
+      lasts: 2.8,
+      sounds: [['drip'], ['frog', 1.1, { volume: 0.6 }], ['drip', 2]],
+    },
     ({ d }, { age, k }) => {
       // prettier-ignore
       if (age > 0.6 && age % 1.3 > 0.14)

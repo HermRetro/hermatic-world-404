@@ -2,7 +2,9 @@ import { at } from '../../kit/place.js'
 import { eye } from '../parts/eye.js'
 import { neighbour } from '../parts/neighbour.js'
 import { outside } from '../parts/outside.js'
+import { painted } from '../parts/painted.js'
 import { piano } from '../parts/piano.js'
+import { swimmer } from '../parts/swimmer.js'
 import { tube } from '../parts/tube.js'
 
 // What moves in the walls and behind the panes: the evening of the fall, the post on its way, whoever lives across.
@@ -21,6 +23,8 @@ export const views = [
   tube(16, [120, 45], [125, 45], [125, 43], [133, 43]),
   tube(26, [39, 31], [29, 31], [29, 29], [10, 29], [10, 27]),
   tube(34, [35, 44], [26, 44], [26, 42], [21, 42]),
+  swimmer(),
+  painted(),
   at(65, 72, piano({ dx: 8 })),
   // The head
   at(54, 94, eye(50, 44, { id: 'lower-eye', when: 'statue', late: 1.6, dx: 11 })),

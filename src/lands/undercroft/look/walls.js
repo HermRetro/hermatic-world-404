@@ -190,24 +190,29 @@ const turnedStone = wall(['#241f3e', '#2c2648', '#352e54', '#413862'], (x, y) =>
       : -1
 })
 
-const tiles = wall(['#28304f', '#2f3a5c', '#38466a', '#46587c'], (x, y, gap) => {
-  if (gap < 4) return 0
-  // Tall windows with round heads. Behind them is earth.
-  const across = Math.abs(mod(x - xOf(10), 128) - 64)
-  const sill = yOf(45.4) - y
-  if (sill > -3 && sill < 62 && y > yOf(40)) {
-    const half = sill < 36 ? 21 : Math.sqrt(Math.max(0, 21 * 21 - (sill - 36) ** 2))
-    if (across < half - 3) return across < 1 || mod(sill, 18) < 1 ? 3 : 0
-    if (across < half || (sill < 0 && across < 25)) return 3
-  }
-  // A frieze of darker tiles where the water once stood.
-  const band = y - yOf(46.5)
-  if (band > 0 && band < 14)
-    return band < 2 || band > 12 ? 3 : mod(x + (band > 7 ? 7 : 0), 14) < 7 ? 0 : 3
-  const missing = speck(Math.floor(x / 10), Math.floor(y / 10), 12)
-  if (missing < 0.05) return 0
-  return mod(x, 10) === 0 || mod(y, 10) === 0 ? 0 : missing > 0.9 ? 3 : -1
-})
+const tiles = wall(
+  ['#28304f', '#2f3a5c', '#38466a', '#46587c'],
+  (x, y, gap) => {
+    if (gap < 4) return 0
+    // Tall windows with round heads. Behind them is earth.
+    const across = Math.abs(mod(x - xOf(10), 128) - 64)
+    const sill = yOf(45.4) - y
+    if (sill > -3 && sill < 62 && y > yOf(40)) {
+      const half = sill < 36 ? 21 : Math.sqrt(Math.max(0, 21 * 21 - (sill - 36) ** 2))
+      if (across < half - 3)
+        return across < 1 || mod(sill, 18) < 1 ? 3 : across + sill * 0.5 < 20 ? 5 : 4
+      if (across < half || (sill < 0 && across < 25)) return 3
+    }
+    // A frieze of darker tiles where the water once stood.
+    const band = y - yOf(46.5)
+    if (band > 0 && band < 14)
+      return band < 2 || band > 12 ? 3 : mod(x + (band > 7 ? 7 : 0), 14) < 7 ? 0 : 3
+    const missing = speck(Math.floor(x / 10), Math.floor(y / 10), 12)
+    if (missing < 0.05) return 0
+    return mod(x, 10) === 0 || mod(y, 10) === 0 ? 0 : missing > 0.9 ? 3 : -1
+  },
+  ['#27495f', '#2f586c'],
+)
 
 // Four hundred empty seats, and over them the painted curtains of the boxes.
 const seats = palette(['#231a38', '#3a2442', '#4d2d4c', '#6d3f56', '#8a5262'])

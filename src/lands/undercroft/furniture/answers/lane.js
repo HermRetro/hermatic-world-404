@@ -70,32 +70,6 @@ const under =
   }
 
 export const lane = [
-  // Something looks over the rim of the bucket.
-  fuss(
-    83,
-    84,
-    49,
-    96,
-    [4, 74, 24, 22],
-    {
-      word: 'look',
-      lasts: 2.2,
-      sounds: [
-        ['wood', 0, { volume: 0.4 }],
-        ['frog', 0.4],
-      ],
-    },
-    ({ d }, { k, age, h }) => {
-      // prettier-ignore
-      const up = R(7 * k)
-      const x = 11
-      d(ink, x, h - 15 - up, 11, up)
-      d('#5f8a5f', x + 1, h - 14 - up, 9, Math.max(0, up - 1))
-      d('#a9d3a0', x + 2, h - 14 - up, 7, 1)
-      if (up > 4 && age % 1.1 > 0.12) for (const u of [2, 7]) d('#fff3bb', x + u, h - 13 - up, 2, 2)
-    },
-  ),
-
   // ---- Number 9
 
   // Plates that know their places. They change them.
