@@ -74,8 +74,12 @@ export function near(g, packOf) {
   })
 }
 
+// Whatever she did in the land behind her is written down.
+const parting = (g, id) => g.land && g.land !== id && g.wild?.save()
+
 /** She is in a land from here on. */
 export function enter(g, id) {
+  parting(g, id)
   g.land = id
   g.trail = ''
   g.duration = 0
@@ -83,6 +87,7 @@ export function enter(g, id) {
 
 // Out on the old trails again, or on the way there.
 function leave(g, trail) {
+  parting(g, null)
   g.land = null
   g.trail = trail
 }
@@ -150,16 +155,9 @@ function whereabouts(g) {
   const at = w.room(h)
   if (at) {
     w.arrive(at.land.id)
-    if (g.land !== at.land.id) {
-      // Whatever she did in the land behind her is written down.
-      if (g.land) w.save()
-      enter(g, at.land.id)
-    }
+    if (g.land !== at.land.id) enter(g, at.land.id)
     w.seen.add(at.key)
-  } else if (g.land) {
-    w.save()
-    leave(g, w.plane.ledge(Math.round(h.x), Math.round(h.y))?.trail ?? '')
-  }
+  } else if (g.land) leave(g, w.plane.ledge(Math.round(h.x), Math.round(h.y))?.trail ?? '')
   if (!g.land && h.ground && 'trail' in h.ground) g.trail = h.ground.trail
 }
 

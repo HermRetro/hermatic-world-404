@@ -5,6 +5,7 @@ import { entrances } from '../interiors/places.js'
 import { thresholds } from '../nature/secrets.js'
 import { province, districts } from './regions.js'
 import { landsNear } from '../lands/places.js'
+import { patience } from './patience.js'
 
 /** @type {Record<string,()=>Promise<unknown>>} */
 const catalog = {
@@ -21,18 +22,14 @@ const catalog = {
   lands: () => import('./country.js'),
   burrows: () => import('../lands/burrows/index.js'),
 }
-const warmed = new Set()
-const retried = new Set()
-// Background failures should be retried at most once automatically.
-// A required failure pauses at the last complete frame until retry or reset.
+const warmed = patience()
+// What fails in the background is asked for again after a while. A required failure
+// pauses at the last complete frame until it arrives, or until retry or reset.
 const stream = createModuleStream(catalog, {
   concurrency: 3,
   timeoutMs: 90000,
   onError: (_error, id) => {
-    if (warmed.has(id) && !retried.has(id)) {
-      retried.add(id)
-      warmed.delete(id)
-    }
+    warmed.failed(id)
     console.warn('Scene unavailable', id)
   },
 })
