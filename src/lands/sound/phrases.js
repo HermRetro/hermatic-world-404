@@ -35,6 +35,7 @@ export const quoted = ({ notes }) => ({
     [0, 8].flatMap((bar) => Object.entries(notes).map(([at, step]) => [+at + bar, step])),
   ),
   roots: [50, 47],
+  long: 16,
 })
 
 /** Changes single notes of a phrase: `changed(phrases[0], { 5: 4, 12: null })`. */

@@ -5,6 +5,7 @@ import { soundtrack } from '../../../src/frontier/audio.js'
 import { tunes } from '../../../src/lands/kit/tunes.js'
 import { airs } from '../../../src/lands/sound/airs.js'
 import { calm, moods } from '../../../src/lands/sound/mood.js'
+import { changed, phrases } from '../../../src/lands/sound/phrases.js'
 import { phraseOf, placeOf, places } from '../../../src/lands/sound/places.js'
 import { band } from '../../../src/lands/sound/score.js'
 import { voices } from '../../../src/lands/sound/voices.js'
@@ -172,6 +173,20 @@ test('A tune by its name, a change of notes and another order wait for the next 
   const one = mood(0.1, placeOf(defs.blank), null, land, null).tune
   assert.equal(one, mood(0.1, placeOf(defs.blank), null, land, null).tune)
   assert.equal(one[0].notes[1], tunes.evergreen.notes[1])
+})
+
+test('A land may change one note of its eight bars', () => {
+  const steps = (mood) => begun(perform('samehill', { mood: { rate: 1 / 0.86, ...mood } }, 64))
+  const plain = steps({})
+  const other = steps({ tune: [changed(phrases[0], { 5: null, 6: 4 }), 1, 2, 3] })
+  assert.deepEqual(
+    plain.filter((n) => !other.includes(n)),
+    [5],
+  )
+  assert.deepEqual(
+    other.filter((n) => !plain.includes(n)),
+    [6],
+  )
 })
 
 test('Levels glide within a second, a room overrules its land, and only the asked voices change', () => {
