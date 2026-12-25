@@ -16,7 +16,7 @@ export default [
   { does: 'puzzle 3: both bells within eight seconds', gives: ['hare'] },
   {
     does: 'puzzle 4: a sail of the mended mill',
-    needs: ['road/home-thumbnail'],
+    needs: ['on:road/home-thumbnail'],
     gives: ['sails', 'dryroom'],
   },
   { does: 'puzzle 5: standing still for the steps in the snow', gives: ['steps'] },

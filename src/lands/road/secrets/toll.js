@@ -1,14 +1,11 @@
 import { ink, rose, peach, cream } from '../../../art/brush.js'
 import { keyhole } from '../../kit/parts/instruments/index.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { load } from '../../kit/parts/loads/load.js'
-import { note } from '../../kit/parts/notes/note.js'
 import { blockOf } from '../blocks/block.js'
-import { papers } from '../texts.js'
 import { at } from './watch.js'
 
 // 20. In the side of the toll booth is a hole like a butterfly. Wound up, the customs house turns out to be an organ,
-// and the gate has waited for that for a long time. And the drawer that opens once the toad sits on his turf again.
+// and the gate has waited for that for a long time.
 const R = Math.round
 const x = 2466
 const seconds = 16
@@ -57,23 +54,6 @@ const organ = {
   },
 }
 
-const drawer = {
-  layer: 1,
-  atop(it, b, w) {
-    if (!w.meets(it)) return
-    const [u, v] = [R(it.x), R(it.y) - 20]
-    b.d(ink, u - 9, v, 18, 7)
-    b.d('#8a5262', u - 8, v + 1, 16, 5)
-    b.d(peach, u - 1, v + 3, 3, 1)
-  },
-}
-const seed = ({ d }) => {
-  d(ink, 2, 1, 6, 8)
-  d(ink, 1, 3, 8, 5)
-  d('#c08a5a', 3, 2, 4, 6)
-  d(peach, 3, 2, 2, 3)
-}
-
 export const tollFinds = [
   keyhole({
     id: 'organ-hole',
@@ -84,17 +64,4 @@ export const tollFinds = [
     y: at(x),
   }),
   { kind: organ, id: 'toadorgan', x: 2450, y: at(2450), w: 60, h: 90 },
-  { kind: drawer, id: 'drawer', when: 'home:overflow-6', x: 2490, y: at(2490), w: 18, h: 20 },
-  note({ id: 'road/change', leaves: papers.change, when: 'home:overflow-6', x: 2490, y: at(2490) }),
-  load({
-    name: 'seed',
-    id: 'change-seed',
-    x: 2532,
-    y: at(2532),
-    w: 10,
-    h: 9,
-    weight: 0.5,
-    paint: seed,
-    when: 'home:overflow-6',
-  }),
 ]

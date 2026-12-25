@@ -4,6 +4,7 @@ import { ink, plum, violet, rose, peach, cream } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { note } from '../../kit/parts/notes/note.js'
 import { still } from '../../kit/paint/decor.js'
+import { homeOf } from '../homes/landmark.js'
 import { papers, prints } from '../texts.js'
 import { at, eased, near, sits } from '../secrets/watch.js'
 
@@ -17,10 +18,10 @@ const arms = 36
 const foot = at(hub.x)
 /** Where she may let go, in degrees past straight down. */
 const [west, over, home] = [92, 134, 250]
-export const shoulder = { left: 1675, right: 1708, top: 139 }
+export const shoulder = { left: 1675, right: 1708, top: 155 }
 export const leanto = { left: 1946, right: 2050, top: 118, slope: 0.2 }
 
-const mended = (w) => w.found.has('road/home-thumbnail')
+const mended = (w) => w.on(null, 'road/' + homeOf('thumbnail'))
 const tipAt = (a) => ({ x: hub.x + long * Math.cos(a), y: hub.y + long * Math.sin(a) })
 const past = (a) => ((((a - Math.PI / 2) % TAU) + TAU + 0.6) % TAU) - 0.6
 

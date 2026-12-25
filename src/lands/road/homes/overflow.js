@@ -65,7 +65,8 @@ const canvas = {
       }
       for (let x = 4; x < wide - 4; x += 9) b.d('#94404f', at + x, top + 6, 4, 1)
       for (const x of [2, 32, 64, 94]) if (x < wide + 2) float(b, at + x, top + 4 + bob(w, x))
-      if (it.off === null) board(b, at + 48, top + 3 + bob(w, 48))
+      // To the right of the middle, where whoever stands on the bridge has her mirror image.
+      if (it.off === null) board(b, at + 79, top + 3 + bob(w, 79))
       art.cord(b, at + wide, top + 4, 340, 246, 3)
     } else roll(b, 334, 252)
   },

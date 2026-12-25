@@ -171,3 +171,24 @@ test('A table is laid in the pines on some nights, and the night train comes on 
   on(22.02)
   assert.ok(run('', 3000, () => train.here))
 })
+
+test('Nell has a word for every landmark that is whole again, and for the far lamp', () => {
+  const { thing, on, w, run, h, land } = road(6000, { found: ['road/nell/met'] })
+  const nell = thing('nell')
+  on(21)
+  h.x = nell.x + 14
+  h.y = floorAt(h.x) - 1
+  run('', 60)
+  const says = (line) => {
+    on(21)
+    run('use', 2)
+    assert.equal(w.line?.text, people.nell[line])
+    run('', 900)
+  }
+  for (const it of ['overflow', 'samehill', 'thumbnail', 'seam', 'underside', 'still', 'unfinished', 'deadair']) {
+    w.set(land, 'home-' + it, true, true)
+    says(it)
+  }
+  w.found.add('road/farlamp')
+  says('farLamp')
+})
