@@ -101,6 +101,17 @@ test('Whoever goes on standing sees the far picture come up, and one step lets i
   assert.equal(land.state.tuned, 0)
 })
 
+test('Whoever pushes against a wall in the snow goes on seeing it', () => {
+  const { w, h, land, run } = open('deadair', at(114, 76))
+  run('right', 400)
+  const { x } = h
+  run('right', 120)
+  assert.ok(Math.abs(h.x - x) < 1, 'the barred door holds her: ' + where(h))
+  assert.ok(!stands(land, w))
+  run('', 60)
+  assert.ok(stands(land, w))
+})
+
 test('Nothing behind a programme is painted so light that the snow would take it for ground', () => {
   const light = (hex) =>
     [0.299, 0.587, 0.114].reduce((sum, part, i) => {
@@ -123,11 +134,13 @@ test('The hatch holds her until there are two, and then lets her down to the hid
   assert.equal(rowOf(h.y), 94)
   w.set(land, 'two', true)
   run('', 120)
+  assert.equal(rowOf(h.y), 97, 'on the cushion: ' + where(h))
+  run('left', 40)
   assert.equal(rowOf(h.y), 98, where(h))
-  for (let n = 0; n < 6 && rowOf(h.y) > 94; n++) {
-    run(n % 2 ? 'left+jump' : 'right+jump', 60)
-    run('', 40)
-  }
+  run('right', 90, () => Math.abs(h.x - middle) < 4)
+  assert.equal(rowOf(h.y), 97, where(h))
+  run('right+jump', 50)
+  run('', 40)
   assert.equal(rowOf(h.y), 94, 'and out again: ' + where(h))
 })
 
@@ -262,7 +275,19 @@ test('With nothing in her hands she comes to what is open, and to nothing else',
   for (const [name, [square]] of Object.entries(guarded)) assert.ok(!found.has(square), name)
   assert.deepEqual(found.never, never)
 })
-const never = ['bell-4', 'big', 'den-cover', 'set-deck', 'store']
+const never = ['bell-4', 'big', 'cradle', 'den-cover', 'set-deck', 'store']
+
+test('On the Quiz the gangway ends at a wall: from the ledge no channel leads over to the balcony', () => {
+  const { x, y } = at(51, 60)
+  for (const n of [0, 2, 3]) {
+    const { reached, land } = explore(showing(n), { from: [x, y - 2], gear: ['umbrella'] })
+    const seen = ([c, r]) =>
+      reached[r * land.sheet.cols + c - land.col0 + Math.floor(def.at[0] / 16)] === 1
+    assert.ok(seen([52, 59]), programmes[n])
+    if (n === 3) assert.ok(seen([98, 53]), 'the end of the gangway')
+    assert.ok(!seen(openly['the balcony']), programmes[n])
+  }
+})
 
 /** What she sees of the sets and of the way out from one place, on one channel. */
 function released(col, row, n, on = []) {

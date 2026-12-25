@@ -31,10 +31,10 @@ export const passages = [
 
   // The hatch for two, and what hides the room under it.
   at(100, 94, hatch({ id: 'two', when: 'two', wide: 2, style: 'wood' })),
-  at(101, 97, cover({ id: 'den-cover', dx: 8, cols: 8, rows: 2, shaft: 2, when: 'two' })),
+  at(101, 97, cover({ id: 'den-cover', dx: 8, cols: 8, rows: 3, shaft: 1, when: 'two' })),
 
   // The store, and the piece of the moon that goes from there to the shore fire.
   at(120, 15, gate({ id: 'store', when: 'carrier', tall: 4, style: 'iron' })),
-  at(113, 15, cradle({ dx: -8 })),
+  at(113, 15, cradle({ id: 'cradle', dx: -8 })),
   at(85, 14, big({ art: 'deadair', when: 'rail', free: true, clears: 58 })),
 ]

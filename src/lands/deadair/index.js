@@ -1,9 +1,11 @@
 import { withBackdrop } from '../kit/behind/index.js'
+import { at } from '../kit/place.js'
 import { behind } from './behind.js'
 import { first, step } from './channels.js'
 import { furniture } from './furniture.js'
 import { look } from './look.js'
 import { footprint } from './look/numerals.js'
+import { effort } from './parts/effort.js'
 import { passages } from './passages.js'
 import { rooms } from './rooms/index.js'
 
@@ -22,7 +24,7 @@ export default withBackdrop(
     at: [3120, -3516],
     rooms,
     look,
-    things: [passages, furniture],
+    things: [passages, furniture, at(130, 95, effort())],
     ground(land) {
       Object.assign(land.state, first)
     },
