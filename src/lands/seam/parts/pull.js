@@ -38,6 +38,7 @@ function lead(it, w, h, input, dt) {
   }
   if (input.jump || again || input.drop) return void (h.hold = null)
   const way = Number(!!input.right) - Number(!!input.left)
+  if (way !== it.snagged) it.snagged = 0
   const [from, to] = limits(w, land).map((col) => lineAt(land, col))
   const pace = w.levelAt(R(h.x) + 1, R(h.y) - 20) === null ? ashore : afloat
   const before = { x: h.x, y: h.y }
@@ -53,10 +54,12 @@ function lead(it, w, h, input, dt) {
     if (!went && w.time - it.told > 0.6) {
       it.told = w.time
       state.snag = { at: w.time, x: state.line, y: h.y - 18 }
-      w.noise('line-twang', h.x, h.y - 18)
+      if (!it.snagged) w.noise('line-twang', h.x, h.y - 18)
+      it.snagged = way
     }
   } else h.vx = h.against = 0
   const speed = Math.min(1, Math.abs(h.x - before.x) / dt / ashore)
+  if (speed) it.snagged = 0
   w.hold('thread', {
     id: it.name,
     x: h.x,
@@ -87,6 +90,7 @@ const kind = {
   layer: 10,
   start(it) {
     it.told = -9
+    it.snagged = 0
     it.idle = 0
     it.ready = false
   },

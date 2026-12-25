@@ -55,6 +55,7 @@ function wind(it, w, h, input, dt) {
     // One tap is one square, however short it was.
     it.goal = clamp(R((state.line - land.left) / size) + way, ...limits(w, land))
   }
+  if (way !== it.way) it.snagged = 0
   it.way = way
   if (way) {
     it.run += dt
@@ -73,13 +74,15 @@ function wind(it, w, h, input, dt) {
   const before = state.line
   const went = leadTo(w, land, to)
   if (state.line === before && !went) {
-    if (it.told + 0.5 < w.time) {
+    if (!it.snagged && it.told + 0.5 < w.time) {
+      it.snagged = 1
       it.told = w.time
       w.noise('line-twang', it.x, it.y - 24)
     }
   } else if (Math.floor(before / size) !== Math.floor(state.line / size))
     w.noise('ratchet', it.x, it.y - 24)
   if (state.line !== before) {
+    it.snagged = 0
     const speed = Math.min(1, Math.abs(state.line - before) / dt / fast)
     w.hold('thread', { id: it.name, x: it.x, y: it.y - 24, pitch: -4 + 5 * speed, gain: 0.32 })
   }
@@ -94,6 +97,7 @@ const kind = {
     it.turn = it.run = it.owed = 0
     it.way = 0
     it.told = -9
+    it.snagged = 0
     it.goal = null
   },
   prompt: (it, w) => (w.hero.hold ? null : 'Wind'),
