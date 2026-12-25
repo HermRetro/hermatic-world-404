@@ -26,6 +26,9 @@ const above = new Uint8Array(count)
 const below = new Uint8Array(count)
 const beside = new Uint8Array(count)
 const room = new Uint8Array(count)
+const corner = new Uint8Array(count)
+// So deep the rock around it is painted anew.
+const reach = 18
 
 // Where the way cuts through a floor, boards close it again: she can walk there.
 // In the order of the pixels in memory, blue first.
@@ -204,6 +207,12 @@ function hatches(it, w) {
 function dig(ctx, it, w, size, holes, doors, from, to, x0, y0) {
   const { line } = it
   const [left, top] = [x0 - margin, y0 - margin]
+  // Where it ends in the middle of the rock its roof comes down in a curve.
+  const vault = (s) => {
+    const rest = s < line.length / 2 ? s : line.length - s
+    if (rest > size.w / 2 || !holes[s < line.length / 2 ? 0 : holes.length - 1]) return 1
+    return Math.sqrt(1 - (1 - (2 * rest) / size.w) ** 2)
+  }
   let any = false
   kindOf.fill(rock)
   room.fill(0)
@@ -219,7 +228,7 @@ function dig(ctx, it, w, size, holes, doors, from, to, x0, y0) {
     const half = size.w / 2 + (Math.abs(at.ty) > 0.5 ? wave * 0.6 : 0)
     const a = Math.round(at.x + size.x - half) - left
     const z = Math.round(at.x + size.x + half) - left
-    const roof = Math.round(at.y - size.h - wave) - top
+    const roof = Math.round(at.y - (size.h + wave) * vault(s)) - top
     const floor = Math.round(at.y) - top
     // `room` marks what lies close enough to need a colour at all.
     stamp(room, a - 19, roof - 34, z + 19, floor + 19, 1)
@@ -245,7 +254,7 @@ function dig(ctx, it, w, size, holes, doors, from, to, x0, y0) {
       if (!room[i] || kindOf[i] === open) continue
       const [wx, wy] = [x0 + x, y0 + y]
       const inside = kindOf[i] === way
-      if (!inside && Math.min(above[i], below[i], beside[i]) > 18) continue
+      if (!inside && Math.min(above[i], below[i], beside[i]) > reach) continue
       // Over the way the floor keeps its own grass and stones.
       if (!inside && above[i] < 12 && kindOf[i - (above[i] + 1) * wide] === open) continue
       const deep = inside && !hinged(wx, wy) ? boardAt(i) : -1
@@ -313,6 +322,28 @@ function measure() {
       beside[i] = Math.min(beside[i], n)
     }
   }
+  round()
+}
+
+// Off a corner of the way nothing open lies straight above, below or beside, yet it is near.
+function round() {
+  const bare = (i) => kindOf[i] === rock && Math.min(above[i], below[i], beside[i]) > reach
+  const across = (i, by) => {
+    const near = Math.min(above[i + by], below[i + by])
+    return near > reach ? 60 : near
+  }
+  for (let i = 0; i < count; i++) {
+    if (!room[i] || !bare(i)) continue
+    const x = i % wide
+    let least = 60
+    for (let n = 1; n <= reach; n++) {
+      if (x >= n) least = Math.min(least, Math.hypot(n, across(i, -n)))
+      if (x + n < wide) least = Math.min(least, Math.hypot(n, across(i, n)))
+    }
+    corner[i] = Math.min(60, Math.round(least))
+  }
+  for (let i = 0; i < count; i++) if (corner[i]) beside[i] = corner[i]
+  corner.fill(0)
 }
 
 // Timber holds the roof up, and the wall keeps what was lost in it.

@@ -8,10 +8,8 @@ const R = Math.round
 const tallest = 24
 
 function bracket(b, x, y, side, tone) {
-  for (let i = 0; i < 9; i++) {
-    b.d(ink, x - side * i - 1, y + 14 - i, 3, 3)
-    b.d(tone, x - side * i, y + 14 - i, 1, 2)
-  }
+  for (let i = 0; i < 9; i++) b.d(ink, x - side * i - 1, y + 14 - i, 3, 3)
+  for (let i = 0; i < 9; i++) b.d(tone, x - side * i, y + 14 - i, 1, 2)
 }
 
 export function sling(b, x, from, to, tone = '#d48a59') {
@@ -46,6 +44,13 @@ export function fittings({
     return long <= arms && !s.open(-side * long, 0) ? long : 0
   }
 
+  // Whether boards that begin at a wall end in the open near by, on the side `way`.
+  function strutted(s, k, way) {
+    let long = 1
+    while (long <= arms && s.is(way * long, 0, k.ledge)) long++
+    return long <= arms && s.open(way * long, 0)
+  }
+
   function boards(b, s, k) {
     const { x, y } = s
     const l = x - 8
@@ -60,6 +65,8 @@ export function fittings({
       if (s.is(side, 0, k.ledge)) continue
       const end = x + side * 7
       if (!s.open(side, 0)) {
+        // The strut from the far end is enough.
+        if (strutted(s, k, -side)) continue
         bracket(b, end, y + 6, side, prop[1])
         continue
       }
