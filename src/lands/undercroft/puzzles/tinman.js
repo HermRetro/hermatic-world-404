@@ -52,7 +52,7 @@ export const tinman = [
       says: report,
       when: ['tin', 'deadair/carrier', '!waltz'],
       near: [110, 60],
-      up: 34,
+      h: 60,
       era: 'now',
     }),
   ),
