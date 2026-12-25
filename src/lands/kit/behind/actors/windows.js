@@ -6,8 +6,9 @@ const R = Math.round
 
 /**
  * Lit windows far away, `at: [[dx, dy], ...]` from the place of the actor. They are those of one long house
- * that stands on the ground of its layer; with `house: false` its layer has to have a wall there. While she runs they go dark one after another, the nearest first, and when she sits they
- * light up again. The one nearest to the `hint` is the last to go and the first to come back.
+ * that stands on the ground of its layer; with `house: false` its layer has to have a wall there. While she
+ * runs they go dark one after another, the nearest first, and when she sits they light up again. The one
+ * nearest to the `hint` is the last to go and the first to come back.
  * With `lit: (w) => how many` the first so many are lit instead, whatever she does, or `(w, n) => true`
  * for each of them with `each: true`. `size` is `[wide, high]`.
  *
