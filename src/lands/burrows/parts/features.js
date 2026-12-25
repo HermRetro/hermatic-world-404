@@ -85,21 +85,47 @@ const parts = {
   },
 }
 
+/** Seen from behind: the hair on the back of his head, combed down by the pillow, and one lock that stands up. */
+function nape(it, b, w) {
+  const x = R(it.x)
+  it.tops ??= Array.from({ length: 27 }, (_, n) => {
+    const at = x + (n - 13) * 5
+    let y = it.y - 90
+    while (y < it.y && !w.plane.filled(at, y, y + 1)) y++
+    return y
+  })
+  for (const [n, y] of it.tops.entries()) {
+    const u = n - 13
+    const long = R(46 - 0.16 * u * u) + ((n * 7) % 5) * 3
+    b.line(hair[n % 2], x + u * 5, y + 3, x + u * 6, y + long, 2)
+    if (n % 2) b.line(hair[n % 4 > 1 ? 3 : 2], x + u * 5 - 1, y + 3, x + u * 5.6, y + long * 0.6, 1)
+  }
+  const top = it.tops[13]
+  const wave = w.reduced ? 0 : R(2 * (breathOf(w)?.level ?? 0))
+  const lock = (tone, thick) => {
+    b.line(tone, x, top + 3, x - 4, top - 8, thick)
+    b.line(tone, x - 4, top - 8, x + 5 + wave, top - 13, thick - 1)
+  }
+  lock(ink, 5)
+  lock(hair[2], 3)
+}
+
 const kind = {
   layer: -3,
   paint(it, b, w) {
     if (!w.meets(it)) return
+    if (it.part === 'nape') return nape(it, b, w)
     parts[it.part]({ x: R(it.x), y: R(it.y) }, b, w.reduced ? 0 : (breathOf(w)?.level ?? 0))
   },
 }
 
-/** `part` 'face', 'ear' or 'mitten'. Gone once he has turned his face to the wall. */
+/** `part` 'face', 'ear' or 'mitten', gone once he has turned to the wall, or the 'nape' that is seen then. */
 export const features = ({ part = 'face', ...more } = {}) => ({
   kind,
   part,
   w: 60,
   h: 60,
-  when: '!giant',
+  when: part === 'nape' ? 'giant' : '!giant',
   era: 'now',
   free: true,
   ...more,

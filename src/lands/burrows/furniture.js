@@ -143,6 +143,7 @@ const him = [
   at(11, 92, features()),
   at(17, 92, features({ part: 'ear' })),
   at(51, 89, features({ part: 'mitten' })),
+  at(11, 92, features({ part: 'nape' })),
 ]
 
 const work = [at(103, 60, needles())]

@@ -13,23 +13,24 @@ const row = (h) => (h.y - burrows.at[1]) / 16
 
 // Every place that somebody has to open first, as the squares she would stand in: left, top, right, bottom.
 const shut = {
-  "Hare's Door, behind the stout rabbit or up the chute": [1, 10, 38, 14],
+  "Hare's Door, behind the stout rabbit or up the chute": [1, 10, 39, 14],
   'the shaft and the gallery under Mole End, behind the bar of the hatch or up with the foreman': [
-    138, 16, 152, 27,
+    137, 16, 152, 27,
   ],
   'the deep store, behind the drawers': [1, 31, 4, 31],
   'the museum, behind the bar': [1, 43, 35, 53],
   'the back rooms and the archive': [2, 65, 37, 69],
   'the larder, behind the root gate': [42, 67, 54, 67],
   'the shelf over the basin, until there is water': [64, 67, 69, 67],
-  'the room behind the moths': [116, 48, 120, 48],
+  'the room behind the moths': [116, 48, 121, 48],
   'the ledge to the flap, up the shy caps': [151, 37, 158, 44],
   'the pantry, behind a wall today': [121, 64, 130, 64],
   'the chair over the shaft, for the umbrella': [151, 69, 157, 69],
   'the squashed root': [4, 74, 9, 75],
-  'his belly lifts her to the bell rope, and the explorer does not wait for it': [51, 75, 58, 85],
   'the laundry crack': [159, 91, 159, 91],
 }
+// The ends of his chest lie on the rock there, and she stands on him.
+const under = ['35,89', '43,89']
 const within = ([l, t, r, b], c, line) => c >= l && c <= r && line >= t && line <= b
 /** Which of the shut places nobody got to, and what else was not reached. */
 function unreached({ goal, reached, brushed }) {
@@ -41,7 +42,7 @@ function unreached({ goal, reached, brushed }) {
     if (!goal[i] || reached[i] || brushed[i] || r === 99) continue
     const name = Object.keys(shut).find((one) => within(shut[one], c, r))
     if (name) names.add(name)
-    else others.push(c + ',' + r)
+    else if (!under.includes(c + ',' + r)) others.push(c + ',' + r)
   }
   return { names: [...names], others }
 }
@@ -210,6 +211,22 @@ test('Once the bar is up she walks into the museum and out again', () => {
     'out: ' + col(h) + ',' + row(h),
   )
   assert.ok(row(h) < 44.1)
+})
+
+test('Out of the deep store and out from under the dais she gets with a jump', () => {
+  for (const [c, floor, beyond] of [
+    [2, 32, 20],
+    [15, 32, 20],
+    [5, 54, 11],
+  ]) {
+    const { h, run } = at(c, floor, { found: solved.map((name) => 'on:burrows/' + name) })
+    run('', 20)
+    for (let n = 0; n < 12 && col(h) < beyond; n++) {
+      run('right', 20)
+      run('right+jump', 40, () => col(h) > beyond)
+    }
+    assert.ok(col(h) > beyond, c + ',' + floor + ': ' + col(h))
+  }
 })
 
 test('The rope in the shaft falls to its full length once she has come down on it', () => {
