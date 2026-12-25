@@ -453,6 +453,21 @@ test('The random player finds a thing that breaks when it is used, and plays the
   assert.deepEqual(tried().errors, errors)
 })
 
+test('The random player does not take walls of today for rock on the old page', () => {
+  const walls = [11, 14, 17].map((row) => [10, row, '#'.repeat(24)])
+  const def = one(
+    map(...walls.map(([col, row, signs]) => [col, row - 1, signs]), ...walls),
+    {},
+    { then: [{ at: [10, 10], map: Array(8).fill('.'.repeat(24)) }] },
+  )
+  const { lives, errors } = roam(def, { seconds: 120, seed: 2, gear: ['handheld'] })
+  assert.deepEqual(errors, [])
+  assert.deepEqual(
+    lives.map(({ rock }) => rock),
+    [0],
+  )
+})
+
 test('The random player says where she cannot get away', () => {
   const rows = blank().map((row) => row.replaceAll('.', '#'))
   for (const r of [15, 16, 17]) rows[r] = rows[r].slice(0, 20) + '.' + rows[r].slice(21)
