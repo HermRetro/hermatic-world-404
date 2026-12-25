@@ -7,10 +7,10 @@ const R = Math.round
 // Enough for a board halfway up a hall two rooms high.
 const tallest = 24
 
-function bracket(b, x, y, side) {
+function bracket(b, x, y, side, tone) {
   for (let i = 0; i < 9; i++) {
     b.d(ink, x - side * i - 1, y + 14 - i, 3, 3)
-    b.d(rose, x - side * i, y + 14 - i, 1, 2)
+    b.d(tone, x - side * i, y + 14 - i, 1, 2)
   }
 }
 
@@ -20,19 +20,20 @@ export function sling(b, x, from, to, tone = '#d48a59') {
   for (let y = to - 12; y > from + 6; y -= 23) b.d(peach, x - 1, y, 3, 1)
 }
 
-function post(b, x, from, to) {
+function post(b, x, from, to, face, light) {
   b.d(ink, x - 3, from, 6, to - from)
-  b.d('#694459', x - 2, from, 4, to - from)
-  b.d(rose, x - 2, from, 1, to - from)
+  b.d(face, x - 2, from, 4, to - from)
+  b.d(light, x - 2, from, 1, to - from)
 }
 
-/** Everything a room's text can ask for besides ground and water. */
+/** Everything a room's text can ask for besides ground and water. `prop` is what boards stand on or lean on. */
 export function fittings({
   plank = ['#c57351', '#9f514b', '#6d3945'],
   rim = peach,
   cord = '#d48a59',
   vine = null,
   thorns = ['#2b1b33', '#7a3a4c', '#ffb27e'],
+  prop = ['#694459', rose],
 } = {}) {
   function boards(b, s, k) {
     const { x, y } = s
@@ -48,7 +49,7 @@ export function fittings({
       if (s.is(side, 0, k.ledge)) continue
       const end = x + side * 7
       if (!s.open(side, 0)) {
-        bracket(b, end, y + 6, side)
+        bracket(b, end, y + 6, side, prop[1])
         continue
       }
       b.d(ink, x + side * 8, y, 1, 7)
@@ -59,7 +60,7 @@ export function fittings({
       const stand = x + side * 4
       // Rope is cheap and wood is heavy: a post has to be much the shorter way.
       if (above <= below + 3 || below > 9) sling(b, stand, y - (above - 1) * 16 - 4, y + 2, cord)
-      else post(b, stand, y + 6, y + below * 16 + 5)
+      else post(b, stand, y + 6, y + below * 16 + 5, prop[0], prop[1])
     }
     b.d(rim, l, y, 16, 1)
   }

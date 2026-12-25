@@ -103,6 +103,10 @@ function carve(land, page, x0, y0, cover) {
       const mound = own ? undefined : page.floors.get(at(c, r + 1))
       const lip = own ? undefined : page.roofs.get(at(c, r - 1))
       const open = !own && bits[i] & air ? sky : 0
+      // Where a square of rock is worn away, what lies beside it shows.
+      const past = (n) => (!isSolid(n) && bits[n] & air ? sky : 0)
+      const [over, under] = own ? [past(at(c, r - 1)), past(at(c, r + 1))] : [0, 0]
+      const [before, behind] = own ? [past(at(c - 1, r)), past(at(c + 1, r))] : [0, 0]
       const west = soft && !isSolid(at(c - 1, r))
       const east = soft && !isSolid(at(c + 1, r))
       // Beside a step the slope has already filled part of the neighbour.
@@ -125,9 +129,9 @@ function carve(land, page, x0, y0, cover) {
           if (py < 0 || py >= full) continue
           let value = open
           if (own) {
-            value = v >= a && v < b ? matter : 0
+            value = v < a ? over : v >= b ? under : matter
             // Weathered cliffs: the painted face wanders a few pixels in.
-            if (value && (west || east)) {
+            if (value === matter && (west || east)) {
               const wy = base + v
               const worn =
                 1.6 +
@@ -136,8 +140,8 @@ function carve(land, page, x0, y0, cover) {
                 speck(like, wy, 1)
               const round = Math.max(cap ? 4 - (v - a) : 0, foot ? 6 - (b - 1 - v) : 0)
               const bite = cap && v - a < 5 ? Math.max(0, round - 1) : Math.max(worn, round)
-              if (west && u < bite && wy < westTo && wy >= westFrom) value = 0
-              else if (east && size - 1 - u < bite && wy < eastTo && wy >= eastFrom) value = 0
+              if (west && u < bite && wy < westTo && wy >= westFrom) value = before
+              else if (east && size - 1 - u < bite && wy < eastTo && wy >= eastFrom) value = behind
             }
           } else if (slope ? v >= slope[u] - base : lean[i] && v >= (lean[i] > 0 ? size - u : u + 1)) {
             value = stuff[i]
