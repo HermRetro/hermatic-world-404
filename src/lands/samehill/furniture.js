@@ -17,5 +17,6 @@ export const furniture = [
   at(214, 23, prop()),
   // Under the hill somebody has left the light on.
   at(143, 22, lamp({ look: 'paper', cord: 14 })),
-  at(38, 33, lamp({ look: 'lantern', cord: 4 })),
+  // From the canvas.
+  at(38, 33, lamp({ look: 'lantern', cord: 4, free: true })),
 ]
