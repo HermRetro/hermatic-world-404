@@ -103,10 +103,13 @@ export const darkOf = (w, h) => {
 }
 
 const still = { fog: 0, rain: 0, snow: 0 }
-/** Always evening, but from ten to five; and stars at any hour for whoever has asked for them. */
+/**
+ * Always evening, but from ten to five; and stars at any hour for whoever has asked for them. It never snows: the
+ * ground that leaves is no roof for the caves below it.
+ */
 export function ownSky(w, land) {
   if ((land.state.asked ?? 0) > w.time) return { ...still, hour: 23.5 }
-  return isNight(w) ? null : { ...still, hour: 18.4 }
+  return isNight(w) ? { snow: 0 } : { ...still, hour: 18.4 }
 }
 
 // So many colours lie between two skies.

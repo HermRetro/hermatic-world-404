@@ -24,7 +24,7 @@ export default [
     needs: ['hay'],
     gives: ['bridge'],
   },
-  { does: 'puzzle 11: the lens for the evening', at: [88, 33], needs: ['item:lens'], gives: ['strip'] },
+  { does: 'puzzle 11: the lens for the evening', at: [84, 33], needs: ['item:lens'], gives: ['strip'] },
   { does: 'puzzle 11: his coat for Ori', at: [90, 49], needs: ['item:coat'], gives: ['flies'] },
   { enters: 'the glider to the Landing', at: [207, 25], needs: ['strip', 'flies'] },
   {

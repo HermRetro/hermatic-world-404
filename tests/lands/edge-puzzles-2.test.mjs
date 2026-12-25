@@ -61,6 +61,16 @@ test('A little left of the middle the goat takes them both to the hay, eats it, 
   }
 })
 
+test('The goat finds the hay from either end of a slab that lies there', () => {
+  for (const side of [-1, 1]) {
+    const { w, land, slab, h, run } = withGoat(-18)
+    // A step before they come down is enough, and she has changed sides.
+    Object.assign(h, { x: slab.x - side * 30, vx: 0 })
+    run('', 1500)
+    assert.ok(w.on(land, 'hay'), 'with the goat on side ' + side)
+  }
+})
+
 test('On the right of the middle it goes into the cliff, and the goat is back on the Porch before she is', () => {
   for (const off of [12, 40]) {
     const { w, land, slab, goat, run, h } = withGoat(off)
@@ -103,6 +113,15 @@ test('Once she has the rock she only comes over when somebody rings for her on t
 })
 
 // ---- 8. Company
+
+test('A slab that has only just caught on the face of the Horn slides off it and goes on', () => {
+  for (const off of [-12, -4, 0]) {
+    const world = stand(74, 12)
+    const it = world.thing('horn')
+    balance(world, it, off, 3000, flown(it))
+    assert.ok(rowOf(it) > 30, `at ${off}: ${at(it)} ${it.mode}`)
+  }
+})
 
 /** From the tip of the Horn, always at the right end; a hop after so many seconds, or none. */
 function fly(off, every) {
@@ -253,7 +272,7 @@ test('Without the handheld a step beside the far walk does the same, and nothing
 // ---- 11. The landing lights
 
 function evening(more) {
-  const world = stand(88, 34, { found: ['item:lens', 'item:coat'], ...more })
+  const world = stand(84, 34, { found: ['item:lens', 'item:coat'], ...more })
   world.run('use', 2)
   world.run('', 420)
   return world

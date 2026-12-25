@@ -161,12 +161,13 @@ const picture = toy({
   },
 })
 
+// What lies under the four squares stays empty.
 export const lodger = [
   at(18, 45, { kind: table, era: 'now', w: 46, h: high }),
   at(18, 45, odd({ ...odds.edge, free: true, dx: -12, dy: -high })),
   at(19, 45, note({ id: 'dinner', leaves: papers.lodger, look: 'letter', stays: true, dx: 14 })),
-  at(22, 45, armchair),
-  at(24, 45, readingLamp),
+  at(14, 44, armchair),
+  at(15, 44, { ...readingLamp, dx: 2 }),
   at(23, 45, { ...picture, dx: 0 }),
   at(25, 45, pendulum),
   at(16, 45, mouse({ id: 'lodger-mouse' })),

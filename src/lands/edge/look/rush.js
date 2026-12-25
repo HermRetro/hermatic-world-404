@@ -1,3 +1,5 @@
+import { air, colOf, rowOf } from '../../kit/tiles.js'
+
 // Whoever falls here falls for a long time, and boards, ledges and edges of rock go past her faster than eyes
 // like it. So the White comes closer while she falls: it takes the difference out of whatever rushes past, and
 // leaves again as soon as she has ground under her or air that carries her.
@@ -10,7 +12,10 @@ const clamp = (v) => Math.max(0, Math.min(1, v))
 /** How close it is, 0 to 1. Winding back goes faster than any fall. */
 export function rushing(land, w, dt) {
   const { state } = land
-  const goal = w.rewinding ? 1 : w.hero.ground ? 0 : clamp((w.hero.vy - slow) / (fast - slow))
+  const h = w.hero
+  // It does not get into the caves, and nobody falls far there.
+  const open = w.plane.bitsAt(colOf(h.x), rowOf(h.y - 10)) & air
+  const goal = w.rewinding ? 1 : h.ground || !open ? 0 : clamp((h.vy - slow) / (fast - slow))
   const now = state.rush ?? 0
   state.rush = goal > now ? Math.min(goal, now + dt * 4) : Math.max(goal, now - dt * 1.6)
 }

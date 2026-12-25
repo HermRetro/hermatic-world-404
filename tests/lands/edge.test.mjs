@@ -48,7 +48,7 @@ const kept = {
   'the milestone': [7, 34],
   'the road sign': [31, 34],
   "the Lodger's table, with odd:edge": [18, 46],
-  'the lens stand': [88, 34],
+  'the lens stand': [84, 34],
   'the night lamp': [93, 34],
   "the seat of the lantern, at the road's end": [90, 34],
   'the chalk stone in the Horn tunnel': [63, 34],

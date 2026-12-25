@@ -10,8 +10,8 @@ const bell = (id, col, floor, more) =>
   at(col, floor - 1, chime({ id, look: 'triangle', range: 256, ...more }))
 
 export const slabs = [
-  // Nobody sits on this one. It has no line round it.
-  at(22, 34, slab({ id: 'lodger', wide: 4, marked: false })),
+  // Nobody sits on this one. It has no line round it, and comes down beside the table wherever she stands.
+  at(22, 34, slab({ id: 'lodger', wide: 4, marked: false, drift: 0 })),
   bell('lodger-bell', 27, 46),
 
   at(49, 34, slab({ id: 'doormat', wide: 5, like: 'road' })),

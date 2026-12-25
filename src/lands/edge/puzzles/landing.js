@@ -11,9 +11,9 @@ const { ori } = people
 
 export const landing = [
   at(
-    88,
+    84,
     33,
-    lensRing({ id: 'lens', aim: [120.5, -7.4], light: 'sky', long: 130, sets: 'strip', keep: true }),
+    lensRing({ id: 'lens', aim: [124.5, -7.4], light: 'sky', long: 134, sets: 'strip', keep: true }),
   ),
   at(209, 25, strip({ when: 'strip' })),
   at(206, 25, cup({ id: 'landing-cup' })),

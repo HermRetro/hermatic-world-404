@@ -149,6 +149,25 @@ test('With one foot on a slab and the other on the rock she goes down with it al
   }
 })
 
+test('A crate laid down at the top of the way into the hall closes it for nobody', () => {
+  const world = stand(73, 45)
+  const { w, h, run, thing } = world
+  const crate = thing('glider-parts')
+  Object.assign(crate, place(75, 46))
+  run('', 60)
+  run('right', 60)
+  run('', 20)
+  run('use', 2)
+  assert.ok(w.carried === crate, 'she lifts it without having to duck')
+  run('', 20)
+  run('use', 2)
+  run('', 40)
+  assert.ok(!w.carried)
+  run('right+jump', 60)
+  run('right', 60)
+  assert.ok(h.x > crate.x + 16, `and gets over it: ${at(h)}, it lies at ${at(crate)}`)
+})
+
 // ---- 4: the keys
 
 const keys = (thing) => Array.from({ length: 8 }, (_, n) => thing('key-' + n))

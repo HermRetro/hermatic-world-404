@@ -18,10 +18,13 @@ export function leaving({ air, ...rest }) {
     d(air.lit, x, y, block.wide, 2)
     d(air.pale, x, y + 2, 3, block.high - 6)
     d(air.shade, x + block.wide - 8, y + 3, 8, block.high - 3)
-    // Somebody had a table there.
-    d(air.shade, x + 6, y - 9, 13, 2)
-    d(air.shade, x + 7, y - 7, 1, 6)
-    d(air.shade, x + 17, y - 7, 1, 6)
+    // Somebody had a table there, and a chair.
+    d(air.shade, x + 9, y - 9, 16, 2)
+    d(air.shade, x + 10, y - 7, 2, 7)
+    d(air.shade, x + 22, y - 7, 2, 7)
+    d(air.shade, x + 1, y - 13, 1, 13)
+    d(air.shade, x + 2, y - 6, 5, 2)
+    d(air.shade, x + 6, y - 4, 1, 4)
   }
   /** How far it has fallen after so many seconds. */
   const fallen = (age) => Math.max(0, age - loose) ** 2 * 11

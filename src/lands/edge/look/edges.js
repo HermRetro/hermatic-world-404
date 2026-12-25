@@ -66,10 +66,10 @@ export function faces(b, s, k) {
       const sway = 3 * S(y * 0.045) + 2 * S(y * 0.13)
       for (const wide of [27, 17, 8]) {
         const from = R(s.x + 8 - (wide + sway) * part)
-        b.d('#524d6d28', from, y, s.x + 8 - from)
+        b.d('#7a566f22', from, y, s.x + 8 - from)
       }
       for (const [u, thick] of flutes)
-        if (u < 30 * part) b.d('#524d6d38', s.x + 8 - u + R(1.5 * S(y * 0.04 + u)), y, thick)
+        if (u < 30 * part) b.d('#7a566f38', s.x + 8 - u + R(1.5 * S(y * 0.04 + u)), y, thick)
     }
     if (s.is(-1, 0, k.air)) {
       const part = grown(s, k, -1, v)

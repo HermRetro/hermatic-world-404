@@ -223,6 +223,19 @@ test('Behind the star door lie the stars, and seven tins that each look at anoth
   assert.equal(world.thing('telescopes').turns, 1)
 })
 
+test('The roof of the Lodger comes down beside his table, wherever she stands on it', () => {
+  for (const col of [21, 24]) {
+    const { h, run, thing } = stand(20, 34)
+    run('', 5)
+    Object.assign(h, place(col, 34), { vx: 0, vy: 0 })
+    const it = thing('lodger')
+    run('', 2400, () => it.mode === 'lies')
+    assert.ok(it.mode === 'lies' && it.x === it.homeX, at(it))
+    for (const one of ['armchair', 'reading-lamp', 'pendulum'].map(thing))
+      assert.ok(Math.abs(one.x - it.x) >= (one.w + it.w) / 2 - 2, one.id)
+  }
+})
+
 // ---- pages, the lantern, the girl
 
 test('On the bench at the end of the road the lantern is lifted, and the book of the visitors lies there', () => {

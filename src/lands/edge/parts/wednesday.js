@@ -13,6 +13,8 @@ const unsure = 1.6
 const trot = 150
 const beside = 10
 const mouthful = 4.2
+// She smells the hay from either end of a slab that has come down on its rock.
+const smells = 240
 
 const top = (slab) => slab.y - slab.h
 const spot = (it, [col, row, dir]) => [it.land.left + col * 16 + 8, it.land.top + row * 16, dir]
@@ -120,7 +122,7 @@ const straw = ['#ffcc87', '#e6b7a4', '#c9a08f']
 /** If they have come down on the rock with the hay, all else can wait. */
 function feeds(it, w) {
   const { rick } = it
-  if (rick.left <= 0 || Math.abs(it.y - rick.y) > 40 || Math.abs(it.x - rick.x) > 170) return false
+  if (rick.left <= 0 || Math.abs(it.y - rick.y) > 40 || Math.abs(it.x - rick.x) > smells) return false
   leap(
     it,
     w,

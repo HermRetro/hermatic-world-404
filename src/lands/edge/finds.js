@@ -5,6 +5,7 @@ import { square } from '../kit/parts/squares/square.js'
 import { thermal } from '../kit/parts/currents/winds.js'
 import { blueNest } from './parts/bluenest.js'
 import { drawnButterfly, pencilMeadow } from './parts/meadow.js'
+import { smudges } from './parts/smudges.js'
 import { nightLamp } from './parts/nightlamp.js'
 import { paperPlane } from './parts/paperplane.js'
 import { pipeEnd } from './look/slabs.js'
@@ -21,7 +22,12 @@ const brick = [
 
 // Soot. It belongs to somebody who has had enough of falling, and only comes to whoever has given away a stone.
 const soot = [
-  at(105, 87, square({ art: 'edge-2', roam: 24, trust: (w, it) => it.land.kept.hung !== '' })),
+  at(
+    105,
+    87,
+    smudges({ of: 'edge-2' }),
+    square({ art: 'edge-2', work: 'smudges', roam: 24, trust: (w, it) => it.land.kept.hung !== '' }),
+  ),
   at(
     105,
     53,
@@ -44,6 +50,6 @@ const pencil = [
   at(12, 33, drawnButterfly()),
 ]
 
-const papers = [at(90, 33, note({ id: 'page:visitors-2' })), at(147, 62, paperPlane())]
+const papers = [at(91, 33, note({ id: 'page:visitors-2' })), at(147, 62, paperPlane())]
 
 export const finds = [brick, soot, blue, pencil, papers]

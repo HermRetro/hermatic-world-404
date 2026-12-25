@@ -5,6 +5,7 @@ import { perched } from '../parts/perched.js'
 import { roller } from '../parts/roller.js'
 import { pulse, swing, toy } from '../parts/toy.js'
 import { labels } from '../texts.js'
+import { homely } from '../look/hut.js'
 
 // Where Ori works, and what is in his house. What stands in the house goes wherever the house goes.
 const R = Math.round
@@ -90,7 +91,7 @@ const kettle = toy({
   h: 24,
   layer: -1,
   rides: 'house',
-  asks: 'Lift the lid',
+  asks: 'Lift lid',
   does(it, w) {
     w.noise('kettle', it.x, it.y - 20)
     w.puff({
@@ -193,6 +194,11 @@ export const terrace = [
   at(94, 49, paint),
   at(82, 49, roller({ id: 'terrace-roller', range: 30 })),
   at(87, 49, perched({ id: 'bench-birds', seats: [1.6, 2.1].map((col) => [col, bench]), shy: 90 })),
+  at(
+    107,
+    49,
+    toy({ id: 'hut-room', w: 80, h: 80, layer: -4, rides: 'house', draw: (b) => homely(b.ctx, 0, 0) }),
+  ),
   at(105, 49, kettle),
   at(100, 49, sock),
   at(108, 43, { kind: sail, id: 'sail', era: 'now', free: true, w: 12, h: 40 }),

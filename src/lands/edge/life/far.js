@@ -161,7 +161,7 @@ const landingKettle = toy({
   id: 'landing-kettle',
   w: 18,
   h: 18,
-  asks: 'Lift the lid',
+  asks: 'Lift lid',
   does(it, w) {
     w.noise('kettle', it.x, it.y - 10)
     w.puff({
@@ -313,8 +313,8 @@ export const far = [
   at(134, 60, seat()),
   // The island.
   at(157, 42, stump),
-  at(162, 42, kerb),
-  at(166, 43, grate),
+  at(162, 42, { ...kerb, dx: -5 }),
+  at(164, 42, { ...grate, dx: 5 }),
   at(170, 44, hare({ id: 'island-hare', den: 24, dye: { h: chalk[2], H: chalk[4], q: chalk[0] } })),
   at(184, 60, moths({ id: 'light-moths', count: 10, keen: 420 })),
   // The Landing.

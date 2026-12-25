@@ -203,11 +203,20 @@ const doorbell = toy({
 const bench = toy({
   id: 'end-bench',
   w: 40,
-  h: 18,
+  h: 28,
   layer: -2,
   asks: 'Knock',
   does: (it, w) => w.noise('wood', it.x, it.y - 10),
   draw({ d }) {
+    // A back to lean on, so that one sees from afar what it is.
+    for (const u of [-17, 13]) {
+      d(ink, u, -27, 5, 16)
+      d(wood[3], u + 1, -26, 3, 14)
+    }
+    d(ink, -21, -26, 42, 9)
+    d(wood[2], -20, -25, 40, 7)
+    d(wood[0], -20, -25, 40, 1)
+    d(ink, -20, -22, 40, 1)
     for (const u of [-17, 13]) {
       d(ink, u, -9, 5, 9)
       d(chalk[3], u + 1, -9, 3, 8)
@@ -296,5 +305,5 @@ export const road = [
     }),
   ),
   at(89, 33, bench),
-  at(91, 33, pebble),
+  at(92, 33, pebble),
 ]

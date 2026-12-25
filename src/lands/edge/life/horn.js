@@ -182,7 +182,7 @@ export const horn = [
   at(60, 15, telescopes),
   at(63, 14, { kind: drawing, era: 'now', free: true, w: 50, h: 30, dx: -16, dy: -2 }),
   at(57, 15, { ...bucket, dx: -6 }),
-  at(63, 11, sign({ id: 'star-stone', text: signs.starStone, look: 'stone', font: 'small' })),
+  at(63, 11, sign({ id: 'star-stone', text: signs.starStone, look: 'stone', font: 'small', width: 34 })),
   at(52, 2, { kind: nest, era: 'now', w: 26, h: 8, dx: 4 }),
   at(52, 2, magpie({ id: 'jackdaw', dye: jackdaw, nest: [0, -4] })),
   at(51, 2, find({ id: 'horn-button', look: 'button', way: 'take' })),

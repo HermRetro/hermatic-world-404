@@ -22,6 +22,8 @@ const lostFor = 2
 const bears = 8
 // How far a landed slab slides to lie on the grid.
 const snap = 8
+// So little ground under one of its ends does not hold it: it slides off sideways and goes on.
+const nub = 20
 
 // Under an open umbrella it comes down more slowly and gets as much further.
 const sail = 0.58
@@ -87,6 +89,15 @@ function gather(it, w) {
 
 const sails = (it, w) => it.minds && onIt(it, w) && w.gear.tools.umbrella.open > 0.5
 
+/** Off a nub of rock that has only just caught one of its ends, a pixel at a time. */
+function slips(it, w) {
+  const [x, y] = [Math.round(it.x - it.w / 2), Math.round(it.y)]
+  const caught = Array.from({ length: it.w }, (_, n) => n).filter((n) => w.plane.filled(x + n, y, y + 2))
+  if (!caught.length) return false
+  const way = caught.at(-1) < nub ? 1 : caught[0] >= it.w - nub ? -1 : 0
+  return way !== 0 && w.glide(it, it.x + way, it.y)
+}
+
 function fly(it, w, dt) {
   const to = leaning(it, w) ?? 0
   it.lean = toward(it.lean, to, dt / it.turn)
@@ -103,6 +114,7 @@ function fly(it, w, dt) {
   if (w.stuck?.by === w.hero && !onIt(it, w)) return
   // With one foot still on the rock she would hold it at its place.
   if (it.y - it.homeY < 2 * size && gather(it, w)) return
+  if (slips(it, w)) return note(it)
   land(it, w)
 }
 
