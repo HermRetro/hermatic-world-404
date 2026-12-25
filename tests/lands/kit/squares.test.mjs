@@ -236,6 +236,24 @@ test('the tune about home calls it from farther off', () => {
   )
 })
 
+test('one that lies two squares below her jumps up to where she sits', () => {
+  // Something firm in the yard, as high as a bank it may drop from and could not step up to.
+  const bank = {
+    kind: { box: (one) => ({ left: one.x - 40, right: one.x + 40, top: one.y - 34, bottom: one.y }) },
+  }
+  const place = at(0, 1, 200)
+  const { w, h, land, run, thing } = place
+  w.add(land, { ...bank, x: left + 200, y: floorOf(1), w: 80, h: 34 })
+  run('', 2)
+  Object.assign(h, { x: left + 200, y: floorOf(1) - 34, vx: 0, vy: 0 })
+  const it = thing('marsh-2')
+  assert.ok(it.y > h.y + 30)
+  assert.ok(
+    run('down', 4800, () => it.trusts),
+    `it is at ${it.x - h.x}, ${it.y - h.y}`,
+  )
+})
+
 test('one that only runs one way gets away from behind and falls flat when met', () => {
   const chase = at(1, 1, 40)
   const it = chase.thing('samehill-1')
