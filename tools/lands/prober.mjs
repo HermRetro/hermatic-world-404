@@ -77,6 +77,9 @@ export function prober(w, land, gear, views) {
     w.restore(found)
     for (const name of signals) w.set(land, name, true)
   }
+  // Which way up she comes to the thing she tries.
+  let over = false
+  const herself = (x, y) => ({ ...body(x, y), turned: over })
   // Carried by nothing: only there so that the things around her are awake.
   function nobody(x, y) {
     const h = body(x, y)
@@ -158,11 +161,13 @@ export function prober(w, land, gear, views) {
     const before = count() + views.list.length
     const tries = []
     const near = at && beside(it, at)
+    over = !!at?.turned
     if (near && it.kind.use && (it.hang || it.mouth)) swings(it, near, signals, told.places)
     if (near && it.kind.use && !loose(it)) tries.push([near.x, near.y, 'use'])
     if (it.kind.touch) tries.push([it.x, it.y, 'touch'])
     if (it.kind.step && !loose(it)) for (const [x, y] of seats(it, signals)) tries.push([x, y, 'ride'])
     for (const [x, y, how] of tries) attempt(it, Math.round(x), Math.round(y), how, signals, told)
+    over = false
     // A thing that asks for more than a push of the button is taken to be solved once she can try it, and
     // people to say in the end what they have to say.
     const open = it.says?.length || !takes(it)
@@ -208,7 +213,7 @@ export function prober(w, land, gear, views) {
   function attempt(what, x, y, how, signals, told, uses = turns) {
     set(signals)
     const it = again(what)
-    const h = body(x, y)
+    const h = herself(x, y)
     // Where she could only have crept she lies down, or she would be pushed out, past a barred door even.
     h.low = !fits(w, h, x, y)
     const watch = nearTo(h)
@@ -318,7 +323,7 @@ export function prober(w, land, gear, views) {
           for (const late of [false, true])
             for (const length of [idle, { up: true }, { down: true }]) {
               set(signals)
-              const h = body(from.x, from.y)
+              const h = herself(from.x, from.y)
               if (!reachFor(it, h, grab)) return
               if (length !== idle && h.hold.long === undefined) continue
               letFly(h, d, wait, late, length)
