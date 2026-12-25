@@ -246,15 +246,25 @@ const kind = {
       it.lastY = it.goal.y
     }
     const out = it.mode !== 'rest'
+    // They are drawn where they are, not where they live.
+    it.x = out ? it.lastX : it.homeX
+    it.y = out ? it.lastY : it.homeY
     if (out !== !!w.on(it.land, it.sets)) w.set(it.land, it.sets, out)
   },
   paint(it, b, w) {
     if (it.leaf) blanket(b, it.leaf)
-    stand(it, b, it.mode === 'rest')
     if (it.mode !== 'rest' && it.goal !== w.hero) shown(it, b, w)
   },
   near(it, b, w) {
     if (it.mode !== 'rest' && it.goal === w.hero) shown(it, b, w)
+  },
+}
+
+// Their hat stand among everything they have found. At home they sit on it.
+const hatStand = {
+  paint(it, b) {
+    it.pair ??= it.land.things.find((one) => one.name === it.of)
+    stand(it, b, it.pair.mode === 'rest')
   },
 }
 
@@ -265,4 +275,7 @@ const kind = {
  *
  * @param {{ id: string, sets: string, perches: any[], leaves?: string[] }} options
  */
-export const pair = ({ leaves = [], ...more }) => ({ kind, w: 40, h: 54, free: false, leaves, ...more })
+export const pair = ({ leaves = [], ...more }) => [
+  { kind, w: 80, h: 90, leaves, ...more },
+  { kind: hatStand, of: more.id, w: 40, h: 54 },
+]

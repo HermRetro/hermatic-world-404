@@ -87,23 +87,34 @@ export function knot(more) {
   }
 }
 
-const cells = still(54, 46, (b) => {
-  for (let v = 0; v < 6; v++)
-    for (let u = 0; u < 7 - (v >> 1); u++) {
-      const x = 4 + u * 7 + (v % 2) * 3 + (v >> 1) * 3
-      const y = 1 + v * 7
-      b.disk(ink, x + 3, y + 3, 4, 4)
-      b.disk((u + v) % 3 ? '#efa855' : '#c57351', x + 3, y + 3, 3, 3)
-      b.d('#fff3bb', x + 1, y + 1, 2, 1)
+// Three tongues of comb, each as wide as the leaves above let it be, and the wax already drips.
+const cells = still(76, 62, (b) => {
+  for (const [x, wide, tall] of [[16, 11, 34], [60, 10, 27], [37, 15, 54]]) {
+    const half = (v) => R(wide * Math.sqrt(Math.max(0, 1 - (v / tall) ** 2.4)))
+    for (let v = 0; v < tall; v++) b.d(ink, x - half(v) - 1, v, half(v) * 2 + 3, 2)
+    for (let v = 0; v < tall - 1; v++) {
+      const far = half(v)
+      b.d('#c57351', x - far, v, far * 2 + 1, 1)
+      b.d('#efa855', x - far, v, R(far * 1.3), 1)
+      b.d('#ffcc87', x - far, v, 2, 1)
     }
-})
+    for (let v = 3; v < tall - 6; v += 5)
+      for (let u = -wide; u < wide; u += 6) {
+        const c = u + (v % 2) * 3
+        if (Math.abs(c) + 4 > half(v + 3)) continue
+        b.d((u + v) % 4 ? '#8d4c47' : '#fff3bb', x + c, v, 3, 3)
+      }
+    b.d('#ffe59a', x, tall, 1, 3)
+  }
+}) // prettier-ignore
 const combs = {
   layer: 2,
-  paint(it, b) {
+  paint(it, b, w) {
+    if (!w.on(it.land, it.since)) return
     const bough = it.land.things.find((one) => one.name === it.on)
     const tip = bough.x + (bough.dir * bough.w) / 2
-    cells(b.ctx, R(tip - bough.dir * 34), R(bough.homeY + hangs(bough) * 0.62) + 52)
+    cells(b.ctx, R(tip - bough.dir * 16), R(bough.homeY + hangs(bough)) + 54 + 31)
   },
 }
-/** Comb under the bough `on`, heavy enough to keep it where it is. */
+/** Comb under the crown of the bough `on` as soon as the signal `since` is there, heavy enough to keep it down. */
 export const comb = (more) => ({ kind: combs, free: true, w: 60, h: 60, ...more })

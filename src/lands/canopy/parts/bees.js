@@ -57,6 +57,7 @@ function haven(it, w) {
   return [boxOf(it).homeX, boxOf(it).homeY]
 }
 
+const held = { fast: true, seat: ({ by }) => [R(by.x), R(by.y) + 6] }
 function fetch(it, w) {
   const box = boxOf(it)
   const hers = w.carried === box
@@ -75,7 +76,8 @@ function fetch(it, w) {
   it.gone = false
   it.went = 0
   it.mode = 'fetch'
-  entrust(w, box, it)
+  // Not the swarm itself holds it: whatever has `sets` and holds something would set that.
+  entrust(w, box, { kind: held, land: it.land, by: it })
   w.call('rustle', it.x, it.y, it, 160)
 }
 
@@ -98,24 +100,29 @@ const modes = {
     // Only a few steps behind her, and never lost altogether.
     drift(it, box.x, box.y - 12, far > 5 * size ? swift + (far - 5 * size) * 3 : swift, dt)
     const air = Math.max(
-      Math.abs(airAt(w, box.x, box.y - 8)),
+      Math.abs(airAt(w, box.x, box.y - 2)),
       far < 80 ? Math.abs(airAt(w, it.x, it.y)) : 0,
     )
+    // Thrown through the wind the box is out of their middle at once.
+    const hard = w.carried === box ? 1 : 4
     const before = it.blown
-    it.blown = Math.max(0, Math.min(patience, it.blown + (air > windy ? dt : -2 * dt)))
+    it.blown = Math.max(0, Math.min(patience, it.blown + (air > windy ? hard : -2) * dt))
     it.gust = Math.sign(airAt(w, it.x, it.y)) * (it.blown / patience)
     if (before < 0.3 && it.blown >= 0.3) w.noise('bees', it.x, it.y)
     if (it.blown >= patience && far < 110) return fetch(it, w)
+    if (atHome(box) && box.under && w.carried !== box && far < 24) {
+      it.mode = 'home'
+      it.blown = it.gust = 0
+      it.land.kept.queen = ''
+      return
+    }
     const down = w.carried !== box && box.under && Math.abs(box.vx) + Math.abs(box.vy) < 5
     it.rest = down && far < 24 ? it.rest + dt : 0
     // Down in the moss or on the needles there is nothing for them.
     if (down && box.y > it.land.top + it.deep * size) {
       if (it.rest > 2.5) fetch(it, w)
     } else if (it.rest > 0.8 && !it.blown) {
-      if (atHome(box)) {
-        it.mode = 'home'
-        it.land.kept.queen = ''
-      } else it.land.kept.queen = R(box.x) + ' ' + R(box.y)
+      it.land.kept.queen = R(box.x) + ' ' + R(box.y)
     }
   },
   fetch(it, w, dt) {
@@ -148,14 +155,12 @@ function drift(it, x, y, speed, dt) {
 const swarmKind = {
   always: true,
   layer: 5,
-  fast: true,
   start(it) {
     it.mode = 'home'
-    it.box = it.has = null
+    it.box = null
     it.clock = it.blown = it.gust = it.rest = 0
     it.wings = wings.bee
   },
-  seat: (it) => [R(it.x), R(it.y) + 6],
   hum: () => 'bees',
   step(it, w, dt) {
     it.clock += dt

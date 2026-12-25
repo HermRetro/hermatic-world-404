@@ -136,7 +136,7 @@ export function blanket(b, { x, y }) {
   b.d('#ffe59a', x - 6, y - 5, 8, 1)
 }
 
-// Their hat stand among everything they have found.
+/** Their hat stand, with both of them on it when they are at home. */
 export function stand(it, b, home) {
   const [x, y] = [R(it.homeX), R(it.homeY)]
   b.d(ink, x - 2, y - 46, 5, 46)

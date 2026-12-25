@@ -33,7 +33,9 @@ const beside = (it, w) => {
 const still = (it, w) => w.quiet === 1 && !w.carried
 
 // In the wind one of them tries all the same, and is blown past.
-const trying = 3.4
+const trying = 4.2
+// From here on it hangs over the bough, and here it gives up.
+const [hangs, gone] = [0.28, 0.66]
 const attempt = {
   layer: 5,
   start(it) {
@@ -51,13 +53,17 @@ const attempt = {
     }
     const before = it.tried
     it.tried += dt / trying
-    if (before < 0.55 && it.tried >= 0.55) w.noise('bird', it.x, it.y)
+    if (before < gone && it.tried >= gone) {
+      w.noise('bird', it.x, it.y)
+      // A few feathers stay behind for a moment and go the same way.
+      w.puff({ x: it.x, y: it.y - 4, vx: it.way * 90, vy: -30, spread: 50, count: 7, life: 1.3, gravity: 30, size: 2, colors: ['#fff3bb', '#ffcc87', '#d48a59'] }) // prettier-ignore
+    }
     if (it.tried >= 1) it.tried = 0
     Object.assign(it, placeOf(it))
   },
   paint(it, b, w) {
     if (!it.tried) return
-    const back = it.tried > 0.55
+    const back = it.tried > gone
     it.wings.draw(
       it,
       b,
@@ -65,7 +71,7 @@ const attempt = {
       0,
       it.x,
       it.y,
-      back && it.tried < 0.72 ? -it.way : it.way * (back ? 1 : -1),
+      back && it.tried < gone + 0.14 ? -it.way : it.way * (back ? 1 : -1),
       'fly',
     )
   },
@@ -74,15 +80,15 @@ const attempt = {
 // It comes against the wind, hangs over the bough with all its might, and is gone sideways.
 function placeOf({ tried, way, fromX, fromY }) {
   const near = [fromX + way * 26, fromY - 14]
-  if (tried < 0.35) {
-    const u = 1 - tried / 0.35
+  if (tried < hangs) {
+    const u = 1 - tried / hangs
     return { x: near[0] + way * 150 * u, y: near[1] - 70 * u * u }
   }
-  if (tried < 0.6) {
-    const u = (tried - 0.35) / 0.25
-    return { x: near[0] + way * 7 * Math.sin(u * 19), y: near[1] - 5 * Math.sin(u * 27) - 5 * u }
+  if (tried < gone) {
+    const u = (tried - hangs) / (gone - hangs)
+    return { x: near[0] + way * 9 * Math.sin(u * 22), y: near[1] - 6 * Math.sin(u * 31) - 5 * u }
   }
-  const u = (tried - 0.6) / 0.4
+  const u = (tried - gone) / (1 - gone)
   return { x: near[0] + way * 420 * u * u, y: near[1] - 5 - 60 * u + 34 * Math.sin(u * 9) * u }
 }
 

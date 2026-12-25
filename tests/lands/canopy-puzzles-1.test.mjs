@@ -181,6 +181,10 @@ test('4. Taken for Lost, wrong: a jump lets go, elsewhere there is only a leaf, 
   const all = enter(80, 73)
   const { h, w, run, thing } = all
   run('down', 700, () => row(h) < 55)
+  assert.ok(
+    Math.hypot(thing('pair').x - h.x, thing('pair').y - h.y) < 30,
+    'they are drawn where they fly',
+  )
   run('jump', 10)
   assert.ok(!h.ride)
   run('', 260)
@@ -341,4 +345,183 @@ test('5. The Move: one stone, two boughs, and the bees live in Old Hollow', () =
   run('', 300)
   assert.ok(thing('draught-2').sunk > 3.9)
   assert.ok(windAt(w, x(70), y(33)) === 0)
+})
+
+/** The game is written down and loaded again, she standing where she stood. */
+function reload({ w, h, run }) {
+  const { x: hx, y: hy } = h
+  w.restore([...w.found], structuredClone(w.memories().kept))
+  Object.assign(h, { x: hx, y: hy, vx: 0, vy: 0, ride: null, hold: null })
+  run('', 5)
+}
+/** Puts the stone of the Street on a bough, where she would have laid it. */
+function laid(all, bough, c) {
+  const [stone, on] = [all.thing('street-stone'), all.thing(bough)]
+  const { x: hx, y: hy } = all.h
+  if (Math.abs(hx - stone.x) > 300) {
+    // Things far away sleep, and wake up where they belong.
+    stand(all, Math.floor(col(stone)) + 1, Math.round(row(stone)))
+    Object.assign(all.h, { x: hx, y: hy - 2, ground: null })
+  }
+  all.w.lifted.add(stone)
+  Object.assign(stone, { x: x(c), y: on.homeY - 4, vx: 0, vy: 0, under: null })
+  all.run('', 260)
+  assert.ok(stone.under === on && on.sunk > 3.4, bough + ' is down: ' + on.sunk)
+}
+const stand = (all, c, floor) => {
+  Object.assign(all.h, { x: x(c), y: y(floor) - 3, vx: 0, vy: 0, ground: null })
+  all.run('', 40)
+}
+/** With the box on her head from where it stands. */
+function takeBox(all) {
+  const box = all.thing('queen')
+  stand(all, Math.floor(col(box)) + 1, Math.round(row(box)))
+  lift(all, 'queen')
+  return box
+}
+
+test('5. The Move, wrong: in the wind the bees take the box home, and off her head as well', () => {
+  const all = enter(144, 36)
+  const { w, run, thing } = all
+  const box = takeBox(all)
+  walk(all, 117.6)
+  run('', 900, () => !w.carried)
+  assert.ok(!w.carried && thing('move').mode === 'fetch', 'taken ' + at(all))
+  run('', 900)
+  assert.ok(Math.abs(box.x - box.homeX) < 20 && thing('move').mode === 'home', 'home: ' + col(box))
+  // Thrown ahead over the gap it does not get there either.
+  takeBox(all)
+  walk(all, 124)
+  run('use')
+  run('', 1400)
+  assert.ok(
+    Math.abs(box.x - box.homeX) < 20,
+    'again ' + [col(box), row(box), thing('move').mode, at(all)],
+  )
+})
+
+test('5. The Move, wrong: who takes the stone away too early finds the box where it last had peace', () => {
+  const all = enter(144, 36)
+  const { w, run, thing } = all
+  laid(all, 'draught', 127)
+  const box = takeBox(all)
+  walk(all, 122)
+  run('use')
+  run('', 300)
+  assert.ok(col(box) < 123 && thing('move').mode === 'follow', 'at rest in the lee')
+  Object.assign(thing('street-stone'), { x: x(136), y: y(36), under: null })
+  run('', 1500)
+  assert.ok(Math.abs(box.x - box.homeX) < 20, 'no peace there any more: ' + [col(box), row(box)])
+  assert.ok(!w.found.has('on:canopy/bees'))
+})
+
+test('5. The Move, wrong: down on the needles or under the Street nobody loses the box', () => {
+  for (const [c, floor] of [
+    [75, 71],
+    [90, 74],
+    [115, 55],
+    [150, 56],
+  ]) {
+    const all = enter(140, 36)
+    const { w, h, run, thing } = all
+    const box = takeBox(all)
+    Object.assign(h, { x: x(c), y: y(floor) - 3, ground: null })
+    run('', 120)
+    if (w.carried) run('down+use', 2)
+    run('', 2200)
+    assert.ok(
+      Math.abs(box.x - box.homeX) < 20 && thing('move').mode === 'home',
+      [c, floor] + ' ' + [col(box), row(box), thing('move').mode],
+    )
+  }
+})
+
+test('5. The Move: a save in the middle keeps stone, box and bees where they were', () => {
+  const all = enter(144, 36)
+  const { w, run, thing } = all
+  laid(all, 'draught', 127)
+  const box = takeBox(all)
+  walk(all, 117.6)
+  run('left+jump', 90)
+  walk(all, 103.4)
+  run('', 60)
+  run('use')
+  run('', 500)
+  const [bx, sx] = [box.x, thing('street-stone').x]
+  reload(all)
+  run('', 200)
+  assert.ok(
+    Math.abs(thing('queen').x - bx) < 3 && Math.abs(row(thing('queen')) - 36) < 0.2,
+    'box ' + col(thing('queen')),
+  )
+  assert.ok(Math.abs(thing('street-stone').x - sx) < 12 && thing('draught').sunk > 3.4, 'stone')
+  // And from there on as if nothing had been.
+  laid(all, 'draught-2', 86)
+  takeBox(all)
+  walk(all, 79.4)
+  run('left+jump', 90)
+  walk(all, 62)
+  run('use')
+  run('', 600)
+  assert.ok(w.found.has('on:canopy/bees'))
+  reload(all)
+  run('', 400)
+  assert.ok(thing('draught-2').sunk > 3.9 && windAt(w, x(70), y(33)) === 0, 'for good')
+})
+
+test('6. Finches of the Eye: nobody can land in the wind; behind the crown they come, and she flies to the shelf', () => {
+  const all = enter(66, 31)
+  const { h, w, run, thing } = all
+  walk(all, 70)
+  run('', 60)
+  let tried = false
+  run('down', 900, () => {
+    tried ||= all.land.things.some((one) => one.on === 'eye' && one.tried > 0.5)
+    return false
+  })
+  assert.ok(tried && thing('eye-finches').sits === 0, 'one tries, nobody stays')
+  run('', 20)
+  laid(all, 'draught-2', 86)
+  run('down', 900)
+  assert.ok(thing('eye-finches').sits === 8, 'now they do: ' + thing('eye-finches').sits)
+  assert.ok(thing('eye').sunk > 5.5)
+  run('', 6)
+  run('right', 260, () => h.ground && row(h) < 28.5)
+  assert.ok(Math.abs(row(h) - 28) < 0.3 && col(h) > 78.5, 'on the shelf ' + at(all))
+  run('', 10)
+  assert.ok(w.found.has('on:canopy/shelf'))
+  reload(all)
+  run('', 60)
+  assert.ok(w.found.has('on:canopy/shelf') && h.ground, 'and stays')
+})
+
+test('The wind is a bother and no wall: every gap of the Street is jumped against it, box or stone on her head', () => {
+  for (const load of ['', 'street-stone', 'queen']) {
+    for (const [from, to, floor] of [
+      [71.6, 82, 38],
+      [112.4, 118, 36],
+    ]) {
+      // Over the old bridge the stone only has to go with the wind.
+      if (load === 'street-stone' && from < 80) continue
+      const all = enter(142, 36)
+      const { h, w, run, thing } = all
+      if (load) lift(all, load)
+      Object.assign(h, { x: x(from - 4), y: y(floor) - 40, ground: null })
+      run('', 60)
+      walk(all, from)
+      run('right+jump', 90)
+      walk(all, to)
+      assert.ok(row(h) < 38.5, (load || 'nothing') + ' from ' + from + ' ' + at(all))
+      assert.ok(load !== 'street-stone' || w.carried === thing(load))
+    }
+  }
+})
+
+test('3. The Bench, wrong: with something on her head she is no company', () => {
+  const all = enter(146, 36)
+  const { h, run, thing } = all
+  lift(all, 'street-stone')
+  stand(all, 175, 29)
+  run('down', 900)
+  assert.ok(thing('bench-finches').sits === 0 && h.ground === thing('bench'))
 })

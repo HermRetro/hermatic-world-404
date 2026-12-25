@@ -31,5 +31,5 @@ export const move = [
   at(130, 33, swarm({ id: 'move', sets: 'bees', deep: 40 })),
   at(102, 35, { kind: worn, w: 34, h: 6, dy: 4 }),
   at(60, 35, knot({ id: 'knot', sets: 'bees', dx: 2, reach: 26 })),
-  at(88, 28, comb({ on: 'draught-2', when: 'bees' })),
+  at(88, 28, comb({ on: 'draught-2', since: 'bees' })),
 ].flat()
