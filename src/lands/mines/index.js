@@ -1,2 +1,41 @@
-// The Echo Mines is not built yet: its place is in places.js, its words are in texts.js.
-export default { id: 'mines', at: [5040, 1284], rooms: [] }
+import { withBackdrop } from '../kit/behind/index.js'
+import { behind } from './behind.js'
+import { furniture } from './furniture.js'
+import { look } from './look.js'
+import { passages } from './passages.js'
+import { inside } from './parts/heart.js'
+import above from './rooms/above.js'
+import choir from './rooms/choir.js'
+import heart from './rooms/heart.js'
+import quiet from './rooms/quiet.js'
+
+const [left, top] = [5040, 1284]
+
+// The felt. No sound begins in it, gets into it or out of it.
+const deaf = (x, y) => x > left + 19 * 16 && x < left + 34 * 16 && y > top + 60 * 16 && y < top + 66 * 16
+
+// A mine in which sound is slower than she is.
+export default withBackdrop(
+  {
+    id: 'mines',
+    at: [left, top],
+    rooms: [...above, ...heart, ...choir, ...quiet],
+    look,
+    things: [passages, furniture],
+    natural: new Set([1, 4, 5]),
+    hears: { speed: 160, wet: 480, rings: 28, deaf },
+    steps: true,
+    ground(land, w) {
+      if (w.on(land, 'heart')) open(land, w)
+    },
+    step(land, w) {
+      if (!land.state.open && w.on(land, 'heart')) open(land, w)
+    },
+  },
+  behind,
+)
+
+/** The front of the heart parts, and what was rock behind it is a room. */
+function open(land, w) {
+  land.state.open = w.plane.put(land, inside)
+}
