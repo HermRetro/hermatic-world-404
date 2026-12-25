@@ -32,13 +32,19 @@ function at(c, r, { turned = false, ...more } = {}) {
 // ---- 5.7
 
 test('With the iron of the other side she reaches the shelf, and turned over by the shower she never gets it there', () => {
-  // She has come up through the bath pool with the iron, and hangs from the ceiling of the showers.
-  const { h, w, run, go, thing } = at(142, 19, { turned: true })
+  // From the board into the bath pool with it, and out of the ceiling below.
+  const { h, w, run, go, thing } = at(145, 14)
   run('', 30)
   const iron = thing('iron')
-  w.turn(iron, true)
-  w.gear.tools.carry.lift(iron)
-  assert.ok(w.carried === iron && h.turned)
+  go(147)
+  run('use', 3)
+  assert.ok(w.carried === iron && !iron.turned)
+  go(133)
+  run('down', 200, () => h.turned)
+  run('', 60)
+  run('right+jump', 200, () => !!h.ground && col(h) > 136.5)
+  go(142)
+  assert.ok(w.carried === iron && h.turned && iron.turned && row(h) === 19, where(h))
   run('down', 30)
   run('down+use', 2)
   run('', 60)
@@ -265,13 +271,21 @@ test('A stone from the lake, a splash and herself bring up the moon, for good', 
   run('down+use', 3)
   run('', 60)
   assert.ok(stone.turned && !w.carried && land.state.hoist === 0, 'nothing lies in the basket')
-  // A bucket out of the bath house, thrown up beside it.
-  const bucket = thing('bucket-ceiling')
-  assert.ok(bucket.turned && bucket.full)
-  w.gear.tools.carry.lift(bucket)
+  // Through the falls to the bath house, upright, and back with a bucket, turned over with it.
+  const bucket = thing('bucket-floor')
+  go(126, 1500)
+  run('use', 3)
+  assert.ok(w.carried === bucket && !h.turned, where(h))
+  go(122)
+  run('left+jump', 60)
+  go(89, 1500)
+  // One step over the edge of the rock, to the stone.
+  run('left+jump', 60, () => col(h) < 87.6)
+  run('', 80)
+  assert.ok(w.carried === bucket && bucket.full && bucket.turned && h.turned)
   run('', 20)
   run('up+use', 3)
-  run('left', 36)
+  run('right', 60)
   run('', 200)
   assert.ok(!stone.turned && stone.under === thing('basket'), 'the stone lies in the basket')
   run('', 120)
