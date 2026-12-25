@@ -3,6 +3,7 @@ import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/deadair/index.js'
 import { channelOf, slip, tune } from '../../src/lands/deadair/channels.js'
+import { prompts } from '../../src/lands/words.js'
 
 // The second half of the puzzles of Dead Air, played with keys: 8 to 13.
 const X = (col) => def.at[0] + 16 * col
@@ -44,7 +45,7 @@ test('11: the piece rolls until a wall holds it, and a pull at the cord turns on
     found: ['on:deadair/carrier'],
   })
   assert.ok(to(116.5), where())
-  assert.equal(label(), 'Sit on it')
+  assert.equal(label(), prompts.sitOnIt)
   use(120)
   const moon = thing('big')
   const rests = () =>

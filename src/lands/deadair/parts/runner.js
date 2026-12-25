@@ -6,6 +6,7 @@ import { footAt } from '../../kit/parts/rides/path.js'
 import { channelOf, tune } from '../channels.js'
 import { xOf, yOf } from '../places.js'
 import { programmes } from '../rooms/programmed.js'
+import { prompts } from '../../words.js'
 
 // The piece of the moon hangs from two wheels on the rail of its store, and the way out to the open roof leads
 // through four walls, each of which belongs to one programme. As soon as she sits on it, it rolls until a wall is in
@@ -106,7 +107,7 @@ const kind = {
     it.trip = null
     it.v = it.bump = it.spent = 0
   },
-  prompt: (it, w) => (it.trip || w.on(it.land, 'rail') || moonOf(it.land).trip ? null : 'Sit on it'),
+  prompt: (it, w) => (it.trip || w.on(it.land, 'rail') || moonOf(it.land).trip ? null : prompts.sitOnIt),
   wants: () => null,
   use(it, w, h) {
     it.trip = { land: it.land.id, stance: 'stand', phase: 'in', spent: 0, x: h.x, y: h.y }
