@@ -3,8 +3,8 @@ import { brush, ink, violet, rose, red, peach, cream } from '../../../../art/bru
 import { emit } from '../../../../lighting/lights.js'
 import { backing, earth } from '../../paint/matter.js'
 import { up as mole } from '../creatures/mole.js'
-import { curio, frame, lamp } from '../rides/art.js'
-import { wood } from '../rides/art.js'
+import { curio, frame, lamp, wood } from '../rides/art.js'
+import { smother } from './cloud.js'
 
 // What passes a cart deep under everything: the moles' own tunnel, with their rooms above and below it.
 // It is painted in six pieces that follow one another in a fixed order. No place of the world is here.
@@ -234,6 +234,7 @@ export function burrow(b, x, y, roll, alpha, t) {
   const floor = R(y)
   // Far enough to the right that nothing is ever counted below zero.
   const start = R(roll) + R(-e - x)
+  if (alpha === 1) smother(ctx)
   ctx.globalAlpha = alpha
   b.d('#11172f', -e, -f, W, H)
   for (let i = Math.floor(start / wide); i * wide < start + W; i++) {

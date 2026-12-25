@@ -48,7 +48,7 @@ export const stops = [
   ['moles', 'reeds', 'garden', [0, 9000], 'marsh'],
   ['moles', 'home', 'travel', at(here, 34, 18), 'undercroft'],
   ['moles', 'cave', 'abroad', at(there, 16, 34), 'mines'],
-  ['moles', 'wall', 'abroad', at(there, 60, 18), 'clockwork'],
+  ['moles', 'wall', 'abroad', at(there, 70, 18), 'clockwork'],
 ].map(([net, id, land, [x, y], picture, opens]) => ({
   net,
   id,
@@ -106,7 +106,7 @@ export const abroad = {
         ['f', 20, 17],
         ['g', 40, 33],
         ['m', 16, 33],
-        ['n', 60, 17],
+        ['n', 70, 17],
         ['p', 30, 17],
       ]),
       things: {
@@ -164,7 +164,8 @@ export default {
   },
   // The other lands arrive a while after somebody has asked for them, as they do over a slow line.
   step(land, w, dt) {
-    // For pictures: a player who wants no motion, and a line that takes very long.
+    // For pictures: the middle of the night, a player who wants no motion, a line that takes very long.
+    if (w.on(null, 'travel/night')) w.hour = () => 23
     if (w.on(null, 'travel/still')) w.game.world.reduced = true
     const slow = w.travel.slow ?? (w.on(null, 'travel/slow') ? 12 : 0.5)
     const late = (land.state.late ??= {})

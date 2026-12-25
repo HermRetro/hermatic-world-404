@@ -1,5 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../../art/brush.js'
+import { shining } from '../../../../lighting/lights.js'
 import { speck } from '../../paint/raster.js'
 
 // A cloud large enough to change the world in: from below a bank with a soft edge, inside nothing but
@@ -82,6 +83,12 @@ function heaps(b, left, wide, y, tone, salt, drop) {
   }
 }
 
+/** Lamps do not shine through what hides them: puts out all light down to `y` pixels in the picture. */
+export function smother(ctx, y = Infinity) {
+  const lights = shining(ctx)
+  for (let i = lights.length - 1; i >= 0; i--) if (lights[i].y < y) lights.splice(i, 1)
+}
+
 /**
  * Covers the picture from above, `veil` from 0 to 1. `roll` is how far whoever is in it has risen, for
  * the shapes inside.
@@ -98,6 +105,7 @@ export function cloud(b, veil, roll, hour) {
     for (const [n, tone] of tones.edge.entries())
       heaps(b, left, W, low + 26 - n * 11, tone, 40 + n, 4 - n)
   b.d(tones.body, left, top, W, Math.max(0, Math.min(H, low - top)))
+  smother(ctx, low - top)
   ctx.save()
   ctx.beginPath()
   ctx.rect(left, top, W, Math.max(0, low - top - 8))
