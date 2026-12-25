@@ -1,4 +1,6 @@
-import { ink } from '../../../art/brush.js'
+import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { brush, ink } from '../../../art/brush.js'
+import { drift } from '../../kit/paint/raster.js'
 import { ride } from '../../kit/parts/rides/ride.js'
 import { peachAt } from '../waters.js'
 
@@ -110,6 +112,32 @@ function up(it, w, h) {
   })
 }
 
+// From the night at the bottom of the Eye down to where the waters meet.
+const depths = ['#0a1230', '#122a48', '#1d4a63', '#2c4a66', '#3a4a68']
+const half = 52
+
+/** The water of the whole way, painted once. One depth goes over into the next in lying banks, as haze does. */
+function column({ ends: [{ y: from }, { y: to }], turning }) {
+  const image = canvas(2 * half, to + 4 - from)
+  const b = brush(image.getContext('2d'))
+  const sinking = (x, v) => {
+    const deep = (v / (turning - from)) * depths.length + 1.6 * (drift(x / 26, v / 5, 53) - 0.5)
+    return depths[Math.max(0, Math.min(depths.length - 1, Math.floor(deep)))]
+  }
+  for (let v = 0; v < image.height; v++) {
+    const y = from + v
+    const edge = R(2.5 * Math.sin(y * 0.09) + 1.6 * Math.sin(y * 0.23 + 1))
+    const [left, right] = [4 + edge, 2 * half - 4 - edge]
+    b.d(ink, edge, v, 2 * half - 2 * edge, 1)
+    b.d('#1b6670', left - 2, v, 2, 1)
+    b.d('#1b6670', right, v, 2, 1)
+    if (y >= turning) b.d(peachAt(Math.min(to - y, y - turning)), left, v, right - left, 1)
+    else for (let x = left; x < right; x += 2) b.d(sinking(x, v & ~1), x, v, Math.min(2, right - x), 1)
+  }
+  b.d('#fff3bb', 7, turning - from, 90, 1)
+  return image
+}
+
 const works = 'waterworks'
 
 const way = ride({
@@ -141,17 +169,8 @@ const way = ride({
     const [y0, y1] = [Math.max(from, -f - 8), Math.min(to + 4, ctx.canvas.height - f + 8)]
     if (y1 <= y0) return
     const time = w.reduced ? 0 : t
-    for (let v = R(y0); v < y1; v++) {
-      const edge = R(2.5 * Math.sin(v * 0.09) + 1.6 * Math.sin(v * 0.23 + 1))
-      const far = Math.abs(v - it.turning) / 160
-      const tone =
-        v < it.turning ? (far > 0.5 ? '#1d4a63' : '#3a4a68') : peachAt(Math.min(to - v, v - it.turning))
-      b.d(ink, x - 52 + edge, v, 104 - 2 * edge, 1)
-      b.d('#1b6670', x - 50 + edge, v, 2, 1)
-      b.d('#1b6670', x + 48 - edge, v, 2, 1)
-      b.d(tone, x - 48 + edge, v, 96 - 2 * edge, 1)
-    }
-    if (it.turning > y0 && it.turning < y1) b.d('#fff3bb', x - 45, it.turning, 90, 1)
+    it.water ??= column(it)
+    ctx.drawImage(it.water, x - half, from)
     for (let n = 0; n < 14; n++) {
       const v = to - (((n * 47 + time * 30) % (to - from)) | 0)
       if (v > y0 && v < y1) b.d('#ffcc87', x - 36 + ((n * 29) % 74), v, 2, 2)

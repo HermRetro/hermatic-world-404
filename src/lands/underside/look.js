@@ -151,7 +151,7 @@ export const look = {
   // Below lies nothing but rock, and above it is the rock the well has been let into. At the sides are neighbours.
   beyond: { left: 0, top: 0, right: 0, bottom: 360, rock: true },
   fringe: [
-    { at: [0, -20], size: [80, 20] },
+    { at: [-6, -20], size: [86, 20], frays: 'left', joins: 'waterworks' },
     { at: [160, 0], size: [40, 20], frays: 'right' },
   ],
   air: false,
