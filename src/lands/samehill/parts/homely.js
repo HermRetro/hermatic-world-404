@@ -41,7 +41,7 @@ const framed = decor({
   },
 })
 /** Hangs on its nail, in the square it is set down in. */
-export const picture = (rest = {}) => ({ kind: framed, w: 38, h: 34, ...rest })
+export const picture = (rest = {}) => ({ kind: framed, w: 38, h: 34, free: true, ...rest })
 
 const boot = ({ d }, x, tone, light) => {
   d(ink, x - 1, 1, 11, 21)
