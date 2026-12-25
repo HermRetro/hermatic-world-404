@@ -4,7 +4,7 @@
 //   node tools/lands/tour.mjs marsh canopy   only these, and the old road
 //        [--without gear:umbrella,item:key]  what she never picks up, to see what hangs on it
 //        [--hands 3]                         so many lands are walked through at the same time
-//        [--seconds 100]                     so long each walk may take at most
+//        [--seconds 200]                     so long each walk may take at most
 //
 // She sets out on the old road with nothing in her hands and goes into every land that is open to her, as
 // through.mjs does with one. What she finds, opens or is given there she has from then on. A land is gone through
@@ -40,6 +40,7 @@ export function visit(loaded, { deeds = [] }, { doors, save, places, seconds }) 
     on: save.filter((name) => name.startsWith(own)).map((name) => name.slice(own.length)),
     deeds,
     seconds,
+    partly: true,
   })
   const signals = [...walked.signals, ...walked.won]
   const rooms = walked.rooms.filter(({ all }) => all)
@@ -202,7 +203,7 @@ async function main() {
     allowPositionals: true,
     options: {
       hands: { type: 'string', default: '3' },
-      seconds: { type: 'string', default: '100' },
+      seconds: { type: 'string', default: '200' },
       walk: { type: 'boolean' },
       without: { type: 'string', default: '' },
     },

@@ -588,6 +588,20 @@ test('A floor that rises into a roof goes on without her', () => {
   assert.equal(h.ground.kind, 'ground')
 })
 
+test('A floor whose height is no number holds nobody, and her fall goes on to the ground', () => {
+  for (const broken of [() => true, (x) => !Number.isInteger(x)]) {
+    const { w, h, land, run } = drop(110, 6)
+    const kind = { floor: (it, x) => (it.old && broken(x) ? NaN : it.y), floorAt: { slip: 60 } }
+    const it = w.add(land, slab({ x: h.x, y: h.y, kind }))
+    run('', 10)
+    assert.ok(h.ground === it)
+    it.old = true
+    run('right', 60)
+    run('left+down', 200)
+    assert.ok(h.ground && h.ground !== it)
+  }
+})
+
 test('Glass that turns coarse holds her', () => {
   const { h, land, run } = drop(166, 6)
   run('', 40)
@@ -602,5 +616,28 @@ test('Glass that turns coarse holds her', () => {
     assert.equal(h.x, x)
   } finally {
     land.def.grip = grip
+  }
+})
+
+test('Shut in on all sides she looks for a gap only now and then, and is out soon after there is one', () => {
+  let shut = true
+  const { w, h, run } = lane((c, r) => (r >= 20 ? '=' : '.'), { col: 30 })
+  run('', 10)
+  const { filled } = w.plane
+  let asked = 0
+  w.plane.filled = (...where) => {
+    asked++
+    return shut || filled(...where)
+  }
+  try {
+    run('', 1)
+    const once = asked
+    run('', 25)
+    assert.ok(asked < once * 1.6, asked + ' against ' + once)
+    shut = false
+    run('', 40)
+    assert.equal(h.ground.kind, 'ground')
+  } finally {
+    w.plane.filled = filled
   }
 })

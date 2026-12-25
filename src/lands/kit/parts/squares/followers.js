@@ -1,3 +1,4 @@
+import { sense } from '../../body.js'
 import { groundAt } from './moves.js'
 
 const side = 16
@@ -24,9 +25,10 @@ function record(w) {
   if (gone > 160) path.length = 0
   if (last && gone < 2 && path.length) {
     last.steady = steady(h)
+    last.turned = !!h.turned
     return line
   }
-  path.push({ x: h.x, y: h.y, s: (path.at(-1)?.s ?? 0) + gone, steady: steady(h) })
+  path.push({ x: h.x, y: h.y, s: (path.at(-1)?.s ?? 0) + gone, steady: steady(h), turned: !!h.turned })
   if (path.length > 700) path.splice(0, 200)
   return line
 }
@@ -94,11 +96,14 @@ export function follow(it, w, dt) {
   if (waiting && Math.abs(it.lift - lift) < 0.6) it.lift = lift
   const x = R(at.x)
   // A slope holds it by its upper corner.
-  if (waiting && !aboard && (it.x !== x || it.floorY === undefined))
+  if (waiting && !aboard && !at.turned && (it.x !== x || it.floorY === undefined))
     it.floorY = groundAt(w, it, x, at.y, 6, 8) ?? at.y
-  if (!waiting) it.floorY = undefined
+  if (!waiting || at.turned) it.floorY = undefined
   it.x = at.x
-  it.y = (it.floorY ?? at.y) - it.lift
+  // Where she went over ceilings it hangs from them as she did, and falls upwards if it is let go there.
+  it.turned = at.turned
+  const s = sense(at)
+  it.y = (it.floorY ?? at.y) - s * it.lift + (s > 0 ? 0 : side)
 }
 
 /** She was moved to a place that looks the same, and the way she came by with her. */

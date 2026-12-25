@@ -1128,7 +1128,7 @@ First try a `piece` with `draw`, or a `load` with `live`. If you still need a ki
 | `carryLoad(w, it, dx)`, `reseat(load, it)`               | moves what lies on it sideways; call `reseat` when you have moved a load yourself |
 | `toward(value, goal, most)`                              | one step towards a goal                                                           |
 | `spring(it, name, goal, dt, stiff, damp)`                | one step that swings a little past it. Not the part [`spring`](#spring)           |
-| `reveal(w, it)`                                          | the camera looks there once if she cannot see it                                  |
+| `reveal(w, it)`                                          | the camera looks there once if she cannot see it and it is within 1600 px         |
 | `dust(w, x, y, wide, count)`                             | dust                                                                              |
 
 `machine(hooks)` and `body(kind, options)` in `parts/movers/shared.js` make a machine out of a piece, as `pan`, `walker` and `bob` do. Ask for the weight on a thing with `w.load(it)`, never add it up yourself.

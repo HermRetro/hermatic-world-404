@@ -429,12 +429,12 @@ Many small ones as one thing: they come one by one, sit down on something, weigh
 | option                 | default          |                                                                                                                         |
 | ---------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `art`, `n`             | `'finch'`, `8`   | `finch sparrow starling swallow gull paper moth mite hawkmoth bee light`                                                |
-| `goal`                 | `null`           | `'her'`, `'lamp'` (the brightest), the `id` of a thing, `[dx, dy]`, `(w, it) => place`. Without one they fly to and fro |
+| `goal`                 | `null`           | `'her'`, `'lamp'` (the brightest), the `id` of a thing, `[dx, dy]`, `(it, w) => place`. Without one they fly to and fro |
 | `near`                 | 160, lamp 230    | how far the goal may be                                                                                                 |
 | `home`                 | its square       | where they come from, `[dx, dy]`; `false`: from beyond the picture                                                      |
 | `each`, `weighs`       | per art          | what one weighs, 0.4 for a bird                                                                                         |
 | `bold`, `timid`, `shy` | 3 s back, 60 px  | `bold` does not mind her. With `goal: 'her'` only a jump sends them off                                                 |
-| `dims`                 | `true` for lamps | they darken the lamp they sit on                                                                                        |
+| `dims`                 | `true` for lamps | they darken what they sit on, also where a function says what that is                                                   |
 | `sets`                 | none             | on while all of them sit. Not kept                                                                                      |
 
 ```js
@@ -533,7 +533,7 @@ export default far.withBackdrop(land, {
 | `y`             |            | the height in the world where its ground meets the picture when she stands level with it. Take the floor of the room, and 40 to 130 px less for far layers, or they hide behind the ground |
 | `art`           | none       | one of [the pictures](#layers)                                                                                                                                                             |
 | `rooms`         | everywhere | the `name` of a room or a list. An unknown one throws                                                                                                                                      |
-| `drift`, `rise` | `0`        | pixels a second to the side; how much it follows her up and down                                                                                                                           |
+| `drift`, `rise` | `0`        | pixels a second to the side, or `(w, t) => pixels` gone so far; how much it follows her up and down                                                                                        |
 | `sways(w, t)`   | none       | pixels up and down                                                                                                                                                                         |
 
 Everything of an actor's place is in **world pixels** (`x`, `y`, `hint`, `to`, `from`), as if it stood in the land. Four full layers in a room are the most a phone should paint. `backdrop(plan)` gives the same as `{ start, step, paint, front }` for a land that calls them itself.
@@ -928,7 +928,7 @@ at(62, 75, setting({ id: 'table', look: 'second', card: 'YOU' })),
 
 ### `gift`
 
-One of her three tools: `gift({ gear: 'umbrella', from: 'case', sets, when })`. She presses Take and holds it up for 2.3 s; `gear:umbrella` in the save. `gear`: `handheld cable umbrella`; `from`: `case nest box hands` (50, 28, 34, 40 px high), reach 16. `sets` is kept. Each tool lies in one land only. If she already has it, it is not there.
+One of her three tools: `gift({ gear: 'umbrella', from: 'case', sets, when })`. She presses Take and holds it up for 2.3 s; `gear:umbrella` in the save. `gear`: `handheld cable umbrella`; `from`: `case nest box hands` (50, 28, 34, 40 px high), or a drawing of your own, `{ h, up, paint(b, x, y, open), glass? }`, on which it lies `up` pixels high; reach 16. `sets` is kept. Each tool lies in one land only. If she already has it, it is not there.
 
 ```js
 g: gift({ gear: 'umbrella', from: 'case', sets: 'taken' }),

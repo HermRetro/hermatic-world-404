@@ -1,13 +1,11 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { chromium, firefox, webkit } from 'playwright-core'
+import { browserName, launch } from '../../tools/browser.mjs'
 import { arrive, holdClock, patience, revisit, serve, visit } from '../helpers/site.mjs'
 
 let browser
 before(async () => {
-  const engine = process.env.BROWSER ?? 'chromium'
-  const type = { chrome: chromium, chromium, firefox, webkit }[engine]
-  browser = await type.launch({ executablePath: process.env[engine.toUpperCase() + '_PATH'] })
+  browser = await launch()
 })
 after(async () => {
   await browser?.close()
@@ -18,7 +16,7 @@ async function openSite(t, width, height, dpr = 1, controlTime = false, touch = 
     viewport: { width, height },
     deviceScaleFactor: dpr,
     hasTouch: touch,
-    isMobile: touch && browser.browserType() !== firefox,
+    isMobile: touch && browserName !== 'firefox',
   })
   const errors = await serve(page)
   t.after(async () => {
@@ -239,7 +237,7 @@ test('Campfire confirmation rises and expires, stays still with reduced motion a
 })
 
 test('World 4-04 can run and jump with two independent touches', async (t) => {
-  if (browser.browserType() !== chromium) return t.skip('Multi-touch injection uses Chromium CDP')
+  if (browserName !== 'chromium') return t.skip('Multi-touch injection uses Chromium CDP')
   const page = await openSite(t, 390, 844, 2, true, true)
   await visit(page)
   const client = await page.context().newCDPSession(page)

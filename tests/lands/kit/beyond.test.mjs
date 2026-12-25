@@ -3,14 +3,18 @@ import test from 'node:test'
 import { landView } from '../../../src/lands/scene.js'
 import { beginLights, emit, shining } from '../../../src/lighting/lights.js'
 import { earth } from '../../../src/lands/kit/paint/matter.js'
+import { around } from '../../../src/lands/kit/paint/leaves.js'
 import { open } from '../../helpers/land.mjs'
 
 const [W, H] = [640, 360]
 const ground = { materials: { 1: earth() }, back: { tone: () => 0 }, passes: [] }
 const map = Array.from({ length: 20 }, (_, r) => (r < 15 ? ':' : '#').repeat(40)).join('\n')
 
-/** Paints a land with a backdrop, she standing at its left end, and tells what shone and where it was cut. */
-function painted(look) {
+/**
+ * Paints a land with a backdrop, she standing at its left end, and tells what shone and where it was cut.
+ * `oy` is the upper end of the picture.
+ */
+function painted(look, oy = 6350) {
   let clip = []
   const calls = []
   const copies = []
@@ -38,7 +42,7 @@ function painted(look) {
       rooms: [{ at: [0, 0], map }],
     }
     const { g } = open(own, { x: 48040, y: 6404 + 15 * 16 })
-    const view = { ox: 47720, oy: 6350, W, H }
+    const view = { ox: 47720, oy, W, H }
     beginLights(ctx, [])
     // One of the old road's lamps beside the land and one behind it.
     emit(ctx, 47900 - view.ox, 6500 - view.oy, 40)
@@ -78,4 +82,33 @@ test('With `rock` it is the rock of its edge that goes on, as far as the picture
   assert.ok(past({ copies }).length > 0)
   for (const [x, y, w, h] of copies)
     assert.ok(x >= 47720 && x + w <= 47720 + W && y >= 6350 && y + h <= 6350 + H, [x, y, w, h].join())
+})
+
+test('The backdrop is there as soon as a wall may be broken off beside the open, and not in the middle of rock', () => {
+  // Her floor is the sixteenth row.
+  const floor = 6404 + 15 * 16
+  assert.equal(painted({}, floor).calls.length, 1)
+  assert.equal(painted({}, floor + 16).calls.length, 0)
+})
+
+test('Around a land with two sides its rock shows the side that lies next to it', () => {
+  const [left, top] = [48000, 6404]
+  const own = {
+    id: 'edge',
+    at: [left, top],
+    look: { ...ground, beyond: { left: 32, top: 64, right: 480, bottom: 48, rock: true } },
+    page: (x) => (x < left + 300 ? 'now' : 'night'),
+    rooms: [{ at: [0, 0], map, pages: { night: [{ at: [0, 0], map: '#' }] } }],
+  }
+  const { w, land } = open(own, { x: 48040, y: top + 15 * 16 })
+  const view = { ox: left - 100, oy: top - 100, W: 1000, H: 1000 }
+  assert.deepEqual(around(w, land, view), [
+    { name: 'now', rects: [[left - 32, top - 64, 332, 64], [left - 32, top + 320, 332, 48], [left - 32, top, 32, 320]] },
+    { name: 'night', rects: [[left + 300, top - 64, 600, 64], [left + 300, top + 320, 600, 48], [left + 640, top, 260, 320]] },
+  ]) // prettier-ignore
+  // Seen from past its corner, where no part of the land is in the picture.
+  const corner = { ox: left + 700, oy: top - 60, W: 100, H: 50 }
+  assert.deepEqual(around(w, land, corner), [
+    { name: 'night', rects: [[left + 700, top - 60, 100, 50]] },
+  ])
 })
