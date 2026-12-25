@@ -20,7 +20,7 @@ const map = `
 `
 const things = {
   // One can ring for home from anywhere up here.
-  b: { ...chime({ form: 'triangle', range: 256 }), id: 'house-bell' },
+  b: { ...chime({ look: 'triangle', range: 256 }), id: 'house-bell' },
 }
 // Seconds she has to sit there, and how far from the end that may be.
 const sits = 2

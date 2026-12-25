@@ -51,7 +51,7 @@ export const passersby = ({ rooms, far, mid }) => [
     kind: 'birds',
     many: 24,
     span: [150, 30],
-    pace: 0.7,
+    brisk: 0.7,
     air: { ...airs.high.far, shade: '#94a6d0', rim: '#e6ecfb' },
     light: '#ffffff',
     ...place(222, 6),

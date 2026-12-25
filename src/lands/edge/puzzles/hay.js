@@ -11,5 +11,5 @@ export const hay = [
   at(88, 55, wednesday({ porch: [89, 56, 1], rock: [112, 72, -1] })),
   // What the hay was hiding.
   at(124, 71, chalkstone({ id: 'stone-hay' })),
-  at(126, 71, { ...chime({ form: 'triangle', range: 256 }), id: 'hay-bell' }),
+  at(126, 71, { ...chime({ look: 'triangle', range: 256 }), id: 'hay-bell' }),
 ]
