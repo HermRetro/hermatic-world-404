@@ -9,6 +9,7 @@ const kind = {
     it.sag = 0
     it.at = it.x
     it.held = 0
+    it.toss = 0
   },
   box: (it) => ({
     left: it.x - it.w / 2,
@@ -17,9 +18,13 @@ const kind = {
     bottom: it.y + 4,
     ledge: true,
   }),
-  push(it, w, h) {
+  push(it, w, h, input) {
     if (h.ground !== it) {
       it.held = 0
+      // Without a hand on the keys she would come down where she went up, again and again.
+      const free = !h.ground && !h.hold && !h.ride && !input.left && !input.right
+      it.toss = free && h.x < it.to ? it.toss : 0
+      if (it.toss) h.vx = it.toss
       return
     }
     it.at = h.x
@@ -28,7 +33,7 @@ const kind = {
     it.sag = 1
     h.vy = -Math.sqrt(2 * defaultMovement.gravity * it.rows * 16)
     // Towards the train, and only as far as its boards.
-    h.vx = Math.max(-130, Math.min(130, (it.to - h.x) * 1.1))
+    h.vx = it.toss = Math.max(-130, Math.min(130, (it.to - h.x) * 1.1))
     h.flung = true
     h.ground = null
     h.coyote = h.buffer = 0

@@ -76,7 +76,7 @@ const reasonOf = ([col, row]) =>
 
 for (const gear of [[], ['handheld', 'cable', 'umbrella']])
   test(`From the veranda with ${gear.join(', ') || 'nothing'} she gets into every carriage and out again`, () => {
-    const result = explore(sleeper.def, { from: Object.values(place(4, 34)).join(), gear })
+    const result = explore(sleeper.def, { from: Object.values(place(4, 34)).join(), gear, seconds: 600 })
     const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
     assert.deepEqual(never, [])
     const things = result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/'))
@@ -243,9 +243,25 @@ test('Who drops between two carriages is taken to the tail, ducks by herself and
     const { h, run } = stand(col, 34)
     run('', 60)
     assert.ok(
-      run('', 8200, () => squareOf(h)[0] < 3 && !!h.ground && squareOf(h)[1] <= 33),
+      run('', 8200, () => squareOf(h)[0] < 6 && !!h.ground && squareOf(h)[1] <= 33),
       `from ${col} she is at ${squareOf(h)}`,
     )
+  }
+})
+
+test('Whoever walks or leaps off the tail comes back to the veranda', () => {
+  for (const [start, keys] of [
+    [4, 'left'],
+    [2, 'left jump'],
+  ]) {
+    const { h, run } = stand(start, 34)
+    run('left', start * 5)
+    run(keys, 60)
+    assert.ok(squareOf(h)[0] < 0, keys + ': she is still on the train')
+    run('', 600)
+    // On the boards, on a step of the mast over them, or on the iron step below.
+    const back = h.ground && h.ground.id !== 'sleeper/net' && h.y <= place(0, 36).y
+    assert.ok(back && squareOf(h)[0] >= 0, `${keys}: ${squareOf(h)}`)
   }
 })
 

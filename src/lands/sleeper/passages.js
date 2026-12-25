@@ -34,13 +34,13 @@ const doors = [
 const nets = [
   net({
     id: 'net',
-    x: left - 88,
+    x: left - 112,
     y: -1612,
-    cols: 13,
+    cols: 16,
     rows: 9,
     to: left + 70,
     irons: [
-      [left - 184, left - 60],
+      [left - 230, left - 74],
       [left - 90, left - 14],
     ],
   }),
