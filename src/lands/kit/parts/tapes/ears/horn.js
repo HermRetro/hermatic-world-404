@@ -2,6 +2,7 @@ import { ink, peach, cream } from '../../../../../art/brush.js'
 import { emit } from '../../../../../lighting/lights.js'
 import { still } from '../../../paint/decor.js'
 import { colorOf } from '../../../tunes.js'
+import { prompts } from '../../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -69,4 +70,4 @@ function paint(it, b, w, t) {
   }
 }
 
-export const horn = { w: 24, h: 44, says: 'Touch', paint }
+export const horn = { w: 24, h: 44, says: prompts.touch, paint }

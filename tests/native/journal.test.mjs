@@ -112,9 +112,10 @@ test('A new game is asked for twice', () => {
   assert.equal(phase(game), 'confirm')
   game.tap('enter')
   assert.notEqual(phase(game), 'confirm')
-  assert.ok(saves.size)
+  const kept = () => [...saves.values()].join().includes('page:nell-1')
+  assert.ok(kept())
   game.tap('pause', 'right', 'enter', 'right', 'enter')
-  assert.equal(saves.size, 0)
+  assert.equal(kept(), false)
 })
 
 test('Papers from the shelf open over the journal and go back to it', () => {

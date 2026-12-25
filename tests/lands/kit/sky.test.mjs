@@ -53,6 +53,48 @@ test('At four minutes past four the world holds one beat, once, and only by itse
   assert.equal(land.kept.beats, 1)
 })
 
+test('It holds its breath once in a night, everything of the lands with it, and a thing may answer', () => {
+  const { w, land, run, events } = at(6)
+  let answered = 0
+  let steps = 0
+  let pushed = 0
+  const step = land.def.step
+  land.def.step = (...all) => {
+    if (w.stopped) steps++
+    step?.(...all)
+  }
+  const kind = {
+    beat: () => answered++,
+    push: () => {
+      if (w.stopped) pushed++
+    },
+  }
+  w.add(land, { kind, x: w.hero.x, y: w.hero.y })
+  w.sky.setHour(4)
+  run('', 10 * second, () => w.stopped > 0)
+  assert.equal(answered, 0)
+  const hour = w.sky.clock()
+  run('', 0.5 * second)
+  assert.ok(Math.abs(w.sky.clock() - hour) < 1e-6, 'the light stands still')
+  run('', second)
+  assert.deepEqual([answered, steps, pushed], [1, 0, 0])
+  w.sky.setHour(4)
+  run('', 8 * second)
+  assert.equal(events.filter((one) => one === 'hour:404').length, 1)
+  land.def.step = step
+})
+
+test('With reduced motion only the light stands still at four minutes past four', () => {
+  const { g, w, run, events } = at(6)
+  g.world.reduced = true
+  w.sky.setHour(4)
+  run('', 10 * second, () => events.includes('hour:404'))
+  const [hour, time] = [w.sky.clock(), w.time]
+  run('', 0.9 * second)
+  assert.ok(Math.abs(w.sky.clock() - hour) < 1e-6)
+  assert.ok(w.time - time > 0.89)
+})
+
 test('An order inside the flag inside the sky of the place', () => {
   const it = at(30)
   const { w, run, g, land } = it

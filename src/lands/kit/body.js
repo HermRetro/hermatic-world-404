@@ -243,6 +243,8 @@ function stepTo(w, h, x, y, step) {
 
 /** Moves sideways a pixel at a time, following slopes up and down. */
 export function shiftX(w, h, dx) {
+  // A number that is none, out of some rule, would have her go on for ever.
+  if (!Number.isFinite(dx)) return false
   const target = h.x + dx
   const goal = Math.round(target)
   const step = Math.sign(goal - Math.round(h.x))
@@ -292,6 +294,7 @@ function bump(w, h, x, y) {
 
 /** Moves up or down a pixel at a time. Returns what she landed on. */
 export function shiftY(w, h, dy) {
+  if (!Number.isFinite(dy)) return (h.vy = 0) || null
   const s = sense(h)
   const target = h.y + dy
   const goal = Math.round(target)

@@ -82,7 +82,7 @@ export default {
         s: stone({ id: 'stone' }),
         2: wire({
           when: 'iron',
-          style: 'pipe',
+          look: 'pipe',
           path: [
             [0, -5],
             [6, -5],
@@ -102,7 +102,7 @@ export default {
         e: cord({ id: 'cord', sets: 'sunk', long: 10 }),
         4: wire({
           when: 'sunk',
-          style: 'rope',
+          look: 'rope',
           path: [
             [7, 0],
             [7, 7],
@@ -112,7 +112,7 @@ export default {
         f: valve({ id: 'valve', sets: 'steam' }),
         5: wire({
           when: 'steam',
-          style: 'pipe',
+          look: 'pipe',
           path: [
             [0, -6],
             [7, -6],
@@ -246,9 +246,9 @@ export default {
           style: 'brass',
         }),
         m: spring({ id: 'mushroom' }),
-        d: spring({ id: 'drum', style: 'drum', power: 5 }),
-        k: spring({ id: 'mattress', style: 'mattress', power: 4 }),
-        h: spring({ id: 'coil', style: 'coil', power: 8 }),
+        d: spring({ id: 'drum', look: 'drum', power: 5 }),
+        k: spring({ id: 'mattress', look: 'mattress', power: 4 }),
+        h: spring({ id: 'coil', look: 'coil', power: 8 }),
         r: swing({ id: 'swing', long: 9 }),
         s: swing({ id: 'chain', long: 8, style: 'iron' }),
         p: pendulum({ id: 'pendulum', long: 11 }),
@@ -328,7 +328,7 @@ export default {
       things: {
         b: belt({ id: 'sunken', wide: 7 }),
         c: crate({ id: 'parcel' }),
-        g: belt({ id: 'high', wide: 8, speed: -90, style: 'wood', back: 'turn' }),
+        g: belt({ id: 'high', wide: 8, speed: -90, style: 'wood', reverse: 'turn' }),
         d: barrel({ id: 'barrel' }),
         h: belt({ id: 'brassy', wide: 5, speed: 110, style: 'brass', when: 'belts' }),
         l: lever({ id: 'belts', sets: 'belts' }),

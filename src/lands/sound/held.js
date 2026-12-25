@@ -74,6 +74,11 @@ export const holds = {
     { wave: 'triangle', hz: height(pitch - 10) * 1.006, cutoff: 700, gain: 0.03 },
     air(700, 0.01, 1.4),
   ],
+  // Something round on hard ground.
+  rolling: ({ pitch }) => [
+    { wave: 'triangle', hz: height(pitch - 14), cutoff: 220, gain: 0.05 },
+    air(height(pitch - 6), 0.045, 1.6),
+  ],
   // Air that moves, water that runs, sand that slides, a set without a programme.
   wind: ({ pitch }) => [air(height(pitch - 2), 0.05, 2), air(height(pitch - 5), 0.03, 1)],
   water: ({ pitch }) => [air(height(pitch + 7), 0.03, 0.7), air(height(pitch - 1), 0.03, 1)],

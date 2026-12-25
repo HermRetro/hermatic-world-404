@@ -3,6 +3,7 @@ import { speck } from '../../paint/raster.js'
 import { measure, write } from '../../text/write.js'
 import { outlook, parallax } from '../squares/hole.js'
 import { plate, clamp, make, mend, frame, away, nail } from './shared.js'
+import { prompts, unsaid } from '../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -34,7 +35,7 @@ const gap = {
   start(it) {
     it.looked = -9
   },
-  prompt: () => 'Look',
+  prompt: () => prompts.look,
   use(it, w) {
     it.looked = w.time
     if (it.to) w.glance(it.x + it.to[0] * 16, it.y + it.to[1] * 16, 2.4)
@@ -101,7 +102,7 @@ const slipped = {
     it.u = w.kept(it) ? 1 : 0
     it.pushed = false
   },
-  prompt: (it) => (it.u || it.pushed ? null : 'Push'),
+  prompt: (it) => (it.u || it.pushed ? null : prompts.push),
   use(it, w) {
     it.pushed = true
     w.noise('scrape', it.x, it.y - 24)
@@ -166,7 +167,7 @@ const sign = {
     it.u = w.kept(it) ? 1 : 0
     it.swaps = false
   },
-  prompt: (it) => (it.u || it.swaps ? null : 'Swap'),
+  prompt: (it) => (it.u || it.swaps ? null : prompts.swap),
   use(it, w) {
     it.swaps = true
     w.noise('creak', it.x, it.y - 40)
@@ -198,7 +199,7 @@ const sign = {
  * A signboard whose halves have changed places, so it reads the wrong way round. E swaps them back.
  * `text`, `points` 1, -1 or 0 for a board without an arrow. `sets`
  */
-export const swappedSign = make(sign, { w: 30, h: 48, text: 'THIS WAY', points: 1 })
+export const swappedSign = make(sign, { w: 30, h: 48, text: unsaid.board, points: 1 })
 
 const nothing = plate(40, 32, ({ d }) => {
   d('#e9e4d4', 0, 0, 40, 32)
@@ -222,7 +223,7 @@ const lost = {
     it.u = w.kept(it) ? 1 : 0
     it.loads = false
   },
-  prompt: (it) => (it.u === 1 || it.loads ? null : 'Look'),
+  prompt: (it) => (it.u === 1 || it.loads ? null : prompts.look),
   use(it) {
     it.loads = true
     return 'read'
@@ -317,7 +318,7 @@ const scroller = {
     it.goal = w.kept(it) ? it.stops : 0
     it.at = it.goal
   },
-  prompt: () => 'Scroll',
+  prompt: () => prompts.scroll,
   use(it, w) {
     it.goal = it.goal === it.stops ? 0 : it.goal + 1
     w.noise('slide', it.x, it.y - 30)

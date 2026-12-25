@@ -208,6 +208,9 @@ export function stances() {
     switch (by.stance) {
       case 'sit':
         return { name: 'ride', pose: as.ride({ breath, sway: wind, grip: wind > 1 }) }
+      // Flat on what carries her, as on the ground.
+      case 'rest':
+        return { name: 'sit', pose: { ...as.sit(rest(w, h, still)), sway: wind } }
       case 'hold':
         return { name: 'brace', pose: as.brace(breath, wind) }
       case 'lie':

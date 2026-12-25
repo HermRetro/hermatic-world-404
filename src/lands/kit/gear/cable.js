@@ -2,6 +2,7 @@ import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ink, peach, cream } from '../../../art/brush.js'
 import { fits, footingAt, shiftX, shiftY, sense } from '../body.js'
 import { hands as handsOf } from '../../stance.js'
+import { prompts } from '../../words.js'
 
 // The kind of cable two handhelds were joined with. She wears it as a belt.
 // One end in a socket and the other at her hip, it is a leash; overhead it is a
@@ -120,12 +121,12 @@ export function cable(w) {
   function offer(it, h) {
     mind()
     if (!w.gear.has('cable') || !h) return null
-    if (it === one || it === two) return 'Unplug'
+    if (it === one || it === two) return prompts.unplug
     if (left.length || two) return null
-    if (one) return it.kind.ring || span(one, it) > longest ? null : 'Join'
+    if (one) return it.kind.ring || span(one, it) > longest ? null : prompts.join
     // Whatever hangs overhead is reached by throwing the plug up to it.
     if (it.hang && (above(h, it) < 10 || !within(h, it) || !clear(h, it))) return null
-    return it.kind.ring ? 'Swing' : 'Plug in'
+    return it.kind.ring ? prompts.swing : prompts.plugIn
   }
   const within = (h, it) =>
     Math.hypot(h.x - mouthX(it), h.y - sense(h) * hands - mouthY(it)) < longest - 2
@@ -172,7 +173,8 @@ export function cable(w) {
     mind()
     const h = w.hero
     if (it !== one || !h) return
-    const torn = one.gone || two?.gone
+    // A wire stays with its sockets and comes back with them. What holds her does not.
+    const torn = one.gone || two?.gone || (!two && !w.sideOf(one))
     if (!torn && (two ? span(one, two) < longest + 10 : away(h, one) < longest + slack)) return
     w.noise('unplug', mouthX(it), mouthY(it))
     w.puff({ x: mouthX(it), y: mouthY(it), count: 6, spread: 40, life: 0.35 })
@@ -416,7 +418,7 @@ export function cable(w) {
     tight: (h) => !!leashed() && away(h, one) > longest - give * 0.7,
     forces,
     after,
-    prompt: () => (w.gear.has('cable') && !wound() && !w.hero?.hold ? 'Whistle' : null),
+    prompt: () => (w.gear.has('cable') && !wound() && !w.hero?.hold ? prompts.whistle : null),
     // It comes along to a place that looks the same if its plug does. A wire was left behind anyway.
     shift(dx, came) {
       if (leashed() && !came.has(one)) whistle(w.hero)
@@ -434,13 +436,13 @@ export function cable(w) {
       if (!h || !w.gear.has('cable')) return
       const ticks = clamp(w.ticks - moved, 0, 12)
       moved = w.ticks
-      if (one && two) {
+      if (one && two && w.sideOf(one) && w.sideOf(two)) {
         line.hang(mouthX(one), mouthY(one), mouthX(two), mouthY(two), ticks, lengthOf(one, two))
         line.paint(b)
         plugIn(b, one)
         plugIn(b, two)
         run(b, one, two)
-      } else if (one) {
+      } else if (one && !two) {
         const [x, y] = gripOf(h)
         const far = Math.hypot(x - mouthX(one), y - mouthY(one))
         const { hold } = h

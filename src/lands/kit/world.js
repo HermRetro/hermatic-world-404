@@ -95,7 +95,7 @@ export function createWorld(outside) {
 
   // Wind, belts, springs and currents act on her speed before she moves.
   w.forces = (h, input, dt) => {
-    for (const it of w.awake) if (w.here(it)) it.kind.push?.(it, w, h, input, dt)
+    if (!w.stopped) for (const it of w.awake) if (w.here(it)) it.kind.push?.(it, w, h, input, dt)
     w.gear.forces(h, input, dt)
   }
 
@@ -146,12 +146,14 @@ export function createWorld(outside) {
   function tick(h, dt) {
     if (w.gaze && w.time > w.gaze.until) w.gaze = null
     w.quiet = Math.max(0, Math.min(1, w.quiet + (h.sit > 0.4 ? dt / 0.9 : -dt * 4)))
-    flying.step(dt)
     w.hero = h
     weighted(w, h)
     w.event = undefined
     w.sky.step(dt)
-    if (!w.stopped) w.time += dt
+    if (!w.stopped) {
+      w.time += dt
+      flying.step(dt)
+    }
     w.ticks++
     w.shake = Math.max(0, w.shake - dt)
     w.hush()
@@ -178,8 +180,10 @@ export function createWorld(outside) {
       else w.gear.use(h)
     }
     w.kindle()
-    for (const land of w.lands.values()) land.def.step?.(land, w, dt)
-    if (!w.stopped) for (const it of w.awake) if (w.sideOf(it)) it.kind.step?.(it, w, dt)
+    if (!w.stopped) {
+      for (const land of w.lands.values()) land.def.step?.(land, w, dt)
+      for (const it of w.awake) w.live(it, dt)
+    }
     if (h.ride) {
       h.downFor = 0
       if (!w.stopped) h.ride.step(h, input, dt)
@@ -199,6 +203,7 @@ export function createWorld(outside) {
     dusk(w, h, dt)
     w.sky.wait(h, input, dt)
     remember(w, h)
+    w.sweep()
     return w.event
   }
   return w

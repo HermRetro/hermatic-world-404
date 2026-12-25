@@ -6,7 +6,7 @@ const journals = new Map()
 const mark = 'page:'
 
 /** The paper each of the five writers used, so that a leaf looks right before anybody has fetched its words. */
-export const hands = {
+const hands = {
   nell: 'ledger',
   cal: 'notice',
   kit: 'torn',
@@ -16,6 +16,9 @@ export const hands = {
 
 /** The name a paper has in the save. `glove` is short for `page:glove`. */
 export const nameOf = (id) => (id.includes(':') ? id : mark + id)
+
+/** What a page of the books is written on, by its id: `page:nell-7` on a sheet of the ledger. */
+export const handOf = (id) => hands[nameOf(id).slice(mark.length).split('-')[0]] ?? 'letter'
 
 /** Makes a paper known by its id, so that her book can show it again later. */
 export function register(paper) {

@@ -104,6 +104,11 @@ export const machines = {
         grit(1500 + r() * 700, 0.022, 0.045 - i * 0.003, { band: 2.4 }),
         hit(330, 0.02, 0.018, { wave: 'triangle' }),
       ]),
+    // The hand of a scale runs against its pin.
+    needle: () => [
+      ...metal(81, 0.2, 0.026, [1, 2.4]),
+      ...row(3, 0.07, (i) => grit(2300, 0.014, 0.03 - i * 0.008, { band: 4 })),
+    ],
     // The same far away over the fields: wheels on joints, and one long call.
     'far-train': (note) => [
       breath(170, 3.4, 0.05, { to: 150 }),
@@ -140,6 +145,7 @@ export const machines = {
     punch: 2.2,
     sewing: 3,
     flaps: 2.6,
+    needle: 1.8,
     'far-train': 1.6,
   },
   same: {

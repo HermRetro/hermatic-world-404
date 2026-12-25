@@ -218,7 +218,7 @@ export function landSound({ sound, context }) {
       })
 
       const music = airs(dt, {
-        name: inside?.air ?? place.air,
+        air: inside?.air ?? place.air,
         night: weather.darkness,
         rain: weather.rain * sky,
         gust: Math.abs(weather.wind) * sky * (place.wind ?? 1),

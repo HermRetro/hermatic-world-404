@@ -13,6 +13,17 @@ const onBoards = (w, x, y) => {
 const step = 20
 const drop = 52
 
+// Two never lie in one place, nor on their way to one. Those behind her keep in line by themselves.
+const gone = new Set(['home', 'away', 'leap', 'follow'])
+function taken(w, it, x, y) {
+  return w.awake.some((one) => {
+    if (one === it || !one.kind.square || gone.has(one.mode) || w.carried === one) return false
+    const toX = one.move?.toX ?? one.x
+    const toY = one.move?.toY ?? one.y
+    return Math.abs(toX - x) < side - 2 && Math.abs(toY - y) < side - 2
+  })
+}
+
 // Where it would come to rest near a height: up a step, down a small drop, or nowhere.
 export function groundAt(w, it, x, y, up = step, down = drop) {
   for (let v = R(y) - up; v <= y + down; v++)
@@ -31,7 +42,7 @@ export function sound(w, it, name = 'roll', loud = 1) {
 export function roll(it, w, way, time, eager = false) {
   const x = it.x + way * side
   const y = groundAt(w, it, x, it.y) ?? (eager ? groundAt(w, it, x, it.y, drop, 0) : null)
-  if (y === null) return false
+  if (y === null || taken(w, it, x, y)) return false
   const steep = Math.abs(y - it.y) > 7
   const leaps = it.y - y > step
   it.move = {
@@ -53,6 +64,7 @@ export function hop(it, toX, toY, time, high, way = Math.sign(toX - it.x) || 1) 
 
 export function travel(it, w, dt) {
   const { move } = it
+  it.under = null
   move.u = Math.min(1, move.u + dt / move.time)
   const { u } = move
   it.x = move.x + (move.toX - move.x) * u

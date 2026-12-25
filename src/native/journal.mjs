@@ -2,6 +2,7 @@ import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../art/brush.js'
 import { reading } from '../lands/kit/text/paper.js'
 import { icon, pictureOf, shelved, take } from '../lands/shelf.js'
+import { journalWords } from '../lands/words.js'
 import { chart } from '../page/chart.js'
 import { chartKey, wandered } from '../page/world-chart.js'
 import { layoutFor } from '../scene/layout.js'
@@ -11,7 +12,6 @@ import { lenses, location, map, scene, stats } from './layers.mjs'
 
 // The journal: the map, under it the shelf with what she can read again, and two choices at the foot. Up
 // and down go from row to row, left and right along one, and what is marked answers to Enter.
-const headings = { won: 'Level found!', confirm: 'Reset adventure?', map: 'World map', paused: 'Paused' }
 const rows = {
   short: { top: 101, bottom: 219, title: 114, place: 135, stats: 176, choices: 195 },
   plain: { top: 14, bottom: 306, title: 27, place: 48, map: 63, stats: 263, choices: 282 },
@@ -147,7 +147,7 @@ export function journal() {
     const place = short() ? rows.short : items.length ? rows.full : rows.plain
     const edge = short() ? 97 : 18
     sheet(d, edge, place.top, 569 - 2 * edge, place.bottom - place.top)
-    const heading = panel === 'won' && game.secret ? 'All stars found!' : headings[panel]
+    const heading = panel === 'won' && game.secret ? journalWords.wonAll : journalWords[panel]
     text(ctx, heading, 284, place.title, peach, true, true)
     const chosen = row === 'shelf' ? items[at.shelf].name : location.textContent
     text(ctx, chosen, 284, place.place, row === 'shelf' ? peach : paper, true)
@@ -158,7 +158,8 @@ export function journal() {
     }
     text(ctx, stats.textContent, 284, place.stats, ice, true)
     const confirm = panel === 'confirm'
-    for (const [i, word] of [confirm ? 'Cancel' : 'Continue', confirm ? 'Reset' : 'New game'].entries())
+    const { cancel, goOn, reset, again } = journalWords
+    for (const [i, word] of (confirm ? [cancel, reset] : [goOn, again]).entries())
       choice(ctx, word, 234 + i * 100, place.choices, row === 'choices' && at.choices === i)
   }
 

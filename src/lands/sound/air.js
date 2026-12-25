@@ -103,9 +103,9 @@ export function airAround(out, r) {
     )
   }
 
-  /** `around` is `{ name, night, rain, gust, quiet, tail }`. Returns how much music is left here. */
+  /** `around` is `{ air, night, rain, gust, quiet, tail }`. Returns how much music is left here. */
   return function step(dt, around) {
-    const next = airs[around.name] ?? airs.cave
+    const next = typeof around.air === 'object' ? around.air : (airs[around.air] ?? airs.cave)
     if (next !== air) enter(next)
     if (air.breath && (untilBreath -= dt) <= 0) {
       untilBreath = swell / 2
