@@ -148,9 +148,11 @@ export function band() {
   const line = () => (tune === place.tune && round % 5 === 2 ? (place.reprise ?? tune) : tune)
   const current = () => phraseOf(place, line()[turn]) ?? nothing
 
-  function long(old) {
+  function long({ old, mood }) {
     const whole = current().long ?? 2 * bar()
-    const missing = (old ? 0 : (place.limp ?? 0)) + (turn === line().length - 1 ? (place.cut ?? 0) : 0)
+    const missing =
+      (old || mood.whole >= 0.5 ? 0 : (place.limp ?? 0)) +
+      (turn === line().length - 1 ? (place.cut ?? 0) : 0)
     return whole - missing
   }
 
@@ -250,7 +252,7 @@ export function band() {
         )
     }
 
-    if (!lone && !thin) notes.push(...drums(place.beat ?? [], within, moving, mix.beat))
+    if (!lone && !thin) notes.push(...drums(place.beat ?? [], within, moving, mix.beat, mood.tock))
     const { run = [] } = place
     if (
       run.length &&
@@ -291,7 +293,7 @@ export function band() {
 
   // One eighth of its own, however long that is.
   function next(now, eighth) {
-    if (within >= long(now.old)) {
+    if (within >= long(now)) {
       within = 0
       turn = (turn + 1) % line().length
       if (!turn) {

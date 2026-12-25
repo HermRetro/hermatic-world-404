@@ -13,6 +13,7 @@ Everything shown here stands in `tests/lands/benches/guide-look-and-sound.js`, a
 | one piece of furniture                             | [`decor`](#decor)                                                                                                                               |
 | a picture of a place: a map, a model, a television | [`small`](#small)                                                                                                                               |
 | a painted detail inside `life` or a kind           | [`still`](#still)                                                                                                                               |
+| somewhere to sit, a voice behind a wall, a drip    | [places](#places-that-are-something-by-themselves)                                                                                              |
 | something nearer than she is                       | `near` of a thing, or [`look.front`](#looklife-and-lookfront)                                                                                   |
 | a thing that makes a noise when something happens  | [`w.noise`](#wnoise)                                                                                                                            |
 | … that creatures and listening things must hear    | [`w.call`](#wcall)                                                                                                                              |
@@ -265,7 +266,7 @@ From `../kit/paint/edges.js`, for `look.passes` before the fittings: nothing end
 
 `torn({ edge, most, straight })` lets the wall behind `.` break off unevenly in the `:` squares beside it. `edge` is the colour of the line along the break (`null` for none), `most` how far it reaches into the open, up to 15 px. `straight(s)` says whether it ends in a frame at this square instead.
 
-`seams({ over, edge, most })` lays one ground unevenly over the other. `over(a, z)` says whether material `a` covers the edge of `z`.
+`seams({ over, edge, most })` lays one ground unevenly over the other. `over(a, z)` says whether material `a` covers the edge of `z`, up to 15 px far and only where the two squares touch. For a wider border mix the two in the `tone` of a material of your own.
 
 ```js
 passes: [torn({ edge: '#0a0e20' }), seams({ over: (a, z) => a > 3 && z === 1 }), fittings(), growth()]
@@ -289,6 +290,8 @@ From `../kit/paint/sunk.js`. Solid ground is a third of most pictures; these fil
 Keep all of it a little lighter than `deep` and no more, or somebody takes it for a way. An example is [recipe 14](#14-things-in-the-rock).
 
 ### A pass of your own
+
+The ground is painted in cells of 256 px, and `b.rnd` begins anew in each: a drawing that reaches over the edge of a cell and asks `b.rnd` for its shape breaks there. Take `s.chance()` of its own square, or `speck` and `drift` of the place in the world (`kit/paint/raster.js`), which are the same from both sides.
 
 `(b, spot, kinds, scene) => void`, run for every square near a cell. It draws once, so nothing in it moves and nothing in it shines.
 
@@ -485,6 +488,80 @@ What the pictures of the bench showed:
 
 Look at it with `node tools/lands/shoot.mjs out.png --land <land> --at=x,y`, and again with `--size 390x844` for a phone and with `--hour 23` if there is sky. Turned small, the way must still be visible.
 
+## Places that are something by themselves
+
+They stand in `parts/places/` and draw little or nothing: the land paints what one sees there.
+
+### `seat`
+
+Somewhere to sit. With E she sits on it and stays, any key gets her up. The world grows quiet round her as when she sits on the ground, so whatever waits for that works here too.
+
+| option                       | default          | meaning                                                                                                              |
+| ---------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `high`                       | 10               | pixels from the ground to the seat                                                                                   |
+| `face`                       | the way she came | -1 or 1, the way she looks from there                                                                                |
+| `on`, `at`                   | none             | the `id` of another thing and where on it, `[dx, dy]` or `(host) => [dx, dy]`: the seat goes along, and she with it  |
+| `draw(b, x, y, w, t)`        | nothing          | paints it, `x`, `y` being the ground under its middle; by itself it lies over a bench or a wall the land has painted |
+| `during(it, w, seconds, dt)` | none             | in every step she sits there                                                                                         |
+| `creaks`                     | `'creak'`        | the sound of sitting down                                                                                            |
+
+```js
+at(20, 15, seat({ high: 11, face: -1 }))
+```
+
+She does not sit down with something on her head. To make her lie, or to take her along a line, build a ride.
+
+### `reached`
+
+A place that is an answer in itself. Once she has stood there it is found for good, with the ring that every finished thing sends out. It draws nothing, so something else has to say why one goes there.
+
+| option         | default | meaning                                                                |
+| -------------- | ------- | ---------------------------------------------------------------------- |
+| `id`           | needed  | its name in the save                                                   |
+| `sets`         | none    | a signal, kept                                                         |
+| `wide`, `tall` | 3, 3    | squares; its own is the middle of the lowest row                       |
+| `sits`         | 0       | she has to sit there for so many seconds, on the ground or on a `seat` |
+
+```js
+at(30, 6, reached({ id: 'roof', sets: 'was-up-there' }))
+```
+
+It wants her feet on the ground, or a seat. A place on the old page needs `era: 'then'`; any other does not count while she looks through the handheld.
+
+### `overheard`
+
+Voices from the other side of a wall, from under a floor, out of a pipe. Whoever stays near hears one line after another. Let a crack, a lit chink or a pipe show where they come from.
+
+| option           | default     | meaning                                                      |
+| ---------------- | ----------- | ------------------------------------------------------------ |
+| `says`           | needed      | a line or a list, out of the texts of the land               |
+| `near`           | `[100, 70]` | pixels to the side, and up or down, in which it is heard     |
+| `first`, `every` | 1, 24       | seconds before the first line, and from one line to the next |
+| `once`           | false       | the list is said to its end and not again                    |
+
+```js
+at(14, 8, overheard({ says: ['He is late again.', 'He always is.'], near: [120, 60] }))
+```
+
+It waits while somebody else is speaking.
+
+### `drip`
+
+Water that drips from the roof over its square, onto the ground or whatever solid thing stands under it: a crate, a lift, a stone.
+
+| option              | default         | meaning                                                                       |
+| ------------------- | --------------- | ----------------------------------------------------------------------------- |
+| `every`, `after`    | 2.6, half of it | seconds from drop to drop, and before the first, so that two do not keep step |
+| `puddle`            | true            | a small puddle under it; false over water, a bucket or grass                  |
+| `onDrop(it, w, on)` | none            | whenever one arrives; `on` is the thing it fell on, or null                   |
+| `tones`             | water           | the colour of the drop, and of the light on it                                |
+
+```js
+at(9, 15, drip({ every: 3, when: 'rain-tank' }))
+```
+
+With `when` it is dry until the signal is on. For the sound alone there is [air](#air).
+
 ## Sound of a land
 
 `sound` in the definition of the land. Without it one of the nineteen lands has the music written for its id; any other gets that of `between`.
@@ -540,6 +617,8 @@ const loft = {
 
 `breath` is moving air (pitch, narrowness, level), `hum` a held note (key, level), `small` what is heard now and then (voice, seconds between, level, and `'day'`, `'night'` or `'rain'`), `music` how much of the music is left. None of them has to be there.
 
+Where a room has several, write `air: (w, land) => …`, asked every frame, and give back a name or one of a few lists that stay the same: a new list begins its small sounds again.
+
 Birds and crickets keep to their hour by themselves. A room without its own `air` has that of the land, also when it lies outdoors: give it `air: 'open'`.
 
 The last word may also be `'wind'` for an exposed gust. `after: 'behind:steps'` gives the room a visitor heard only after 9–18 seconds of uninterrupted listening. Getting up restarts the wait. Its next visit takes 38–80 seconds. Keep clues on visible things. The air never calls a listener or draws a ring.
@@ -557,6 +636,7 @@ The last word may also be `'wind'` for an exposed gust. `after: 'behind:steps'` 
 | `tune`  | none     | phrases as above, or the name of [a tune](strange.md#tunes)              |
 | `whole` | `0`      | 1 brings back the notes that `gaps` left out                             |
 | `swap`  | `0`      | 1 lets the bass have the tune                                            |
+| `stays` | `0`      | how much stays while she sits; as a rule nearly all of it goes           |
 
 Levels glide within a second, `rate`, `shift` and `tune` wait for the next bar. So the function only says what should be, never how it gets there. It must not set anything.
 

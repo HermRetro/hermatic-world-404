@@ -289,7 +289,7 @@ test('The last mark is at her height, and one stroke is added when she stands ag
   assert.ok(post.drawn === null)
   run('', 120)
   assert.ok(post.drawn !== null)
-  assert.ok(w.beside.text.length > 10 && post.says.includes('as tall as you'))
+  assert.ok(w.beside.text.length > 10 && post.says.includes('top of her head'))
   reload(game)
   assert.ok(post.drawn !== null)
   assert.ok(thing('cubby').drawn === null)
@@ -419,6 +419,16 @@ test('The other girl waves once, only on the old page, and only if she is given 
   run('use', 300)
   assert.equal(count(events, 'found'), 1)
   assert.ok(!girl.waving, 'the second time she only looks up')
+})
+
+test('Whoever has met a girl of whom nothing more is told can come back to her', () => {
+  const game = start(110, 55, { gear: ['handheld'] })
+  game.run('use', 400)
+  assert.ok(has(game, 'girl:four'))
+  reload(game)
+  game.w.beside = null
+  game.run('use', 300)
+  assert.ok(game.thing('girl:four').met && !game.w.beside)
 })
 
 test('While she sits still a paper glints, also from beyond the picture, and stops once she has it', () => {

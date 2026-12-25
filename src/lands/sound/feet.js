@@ -61,6 +61,7 @@ export function feet(say) {
     function speak(act, loud, material = groundAt(), weight = 1) {
       stride = since = 0
       side = -side
+      if (material === false) return
       // A landing and a stride have the same floor voice but a different touch.
       const name = ground && !hand && !swimming ? 'step ' + material : act
       say(name, loud * (1 + side * 0.035), { act, material, weight })
