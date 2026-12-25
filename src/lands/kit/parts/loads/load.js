@@ -36,6 +36,19 @@ function touching(it, h, deep = 0) {
   const [top, bottom] = span(h)
   return Math.abs(h.x - it.x) < it.w / 2 + (deep ? 0 : 8) && bottom > it.y - it.h + deep && top < it.y
 }
+
+// Its way over the ground is heard: what is round rumbles for as long as it rolls, the rest scrapes.
+function rub(it, w, dt) {
+  const fast = Math.abs(it.vx)
+  if (fast < 12 || !it.under || it.wet) return
+  const { id, x, y } = it
+  if (it.kind.rolls)
+    return w.hold('rolling', { id, x, y, pitch: fast / 60, gain: Math.min(1, fast / 160) })
+  it.rubbed = (it.rubbed ?? 0) + fast * dt
+  if (it.rubbed < 20) return
+  it.rubbed = 0
+  w.noise(it.slides ?? 'scrape', x, y, { soft: true })
+}
 const middle = (it, h) => touching(it, h, Math.max(0.01, sunk(it)))
 
 /** Whether it was put where it is, instead of being left behind: on a thing, or afloat. */
@@ -91,10 +104,11 @@ const own = new Set('start step light cold kindle hear near over touch landed bu
  * - `returns` goes back to where it belongs when it was left out of sight (true). What stands on a plate or a
  *   lift, floats, hangs on a hook or lies in a niche was put there and stays. In another land only a hook or a
  *   niche keeps it; from everywhere else it goes home once she has left that land
+ * - `slides` the voice of its sliding over the ground ('scrape'); what `rolls` rumbles instead
  * - `onLand(it, w, speed)` whenever it comes down, gently or not
  *
  * `start, step, light, cold, kindle, hear, touch, over, near, landed, bumped` are called as for any kind.
- * Everything else, such as `id`, `dx`, `when`, `n` or `turned` (it falls upwards), stays with the thing itself.
+ * Everything else, such as `id`, `dx`, `when`, `n`, `slides` or `turned` (it falls upwards), stays with the thing itself.
  */
 export function load({
   name,
@@ -170,6 +184,7 @@ export function load({
       else if (world.carried !== it && !it.broken) {
         if (rolls) roll(it, world, dt)
         tumble(it, world, dt)
+        rub(it, world, dt)
         it.placed = put(it) ? { state: it.land.state, x: it.x, y: it.y } : null
       }
       if (!it.broken && !holder && caught(it, world, from, speed)) world.gear.tools.carry.lift(it)

@@ -70,7 +70,7 @@ export function handle(it, w, dt) {
   const before = handling(paper)
   paper.t += dt
   const now = handling(paper)
-  if (now !== before && now !== 'puts') w.noise('paper', it.x, it.y - 20)
+  if (now !== before && now !== 'puts') w.noise(now === 'opens' ? 'envelope' : 'paper', it.x, it.y - 20)
   if (paper.t < takes + puts + (brief ? 0 : opens + parcel.reads)) return
   it.paper = null
   finish(it, w, parcel)

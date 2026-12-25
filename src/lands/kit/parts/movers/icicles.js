@@ -37,7 +37,7 @@ function shatter(it, w, x) {
   it.from = x
   it.floor = floorUnder(w, it.x, it.y - 6, 12) ?? Infinity
   if (!it.back) w.keep(it)
-  w.call('crack', it.x, it.y - it.h / 2, it, 240)
+  w.call('crack', it.x, it.y - it.h / 2, it, 240, { sound: 'ice' })
   w.puff({
     x: it.x,
     y: it.y - it.h * 0.6,

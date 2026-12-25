@@ -44,7 +44,7 @@ export function somersault(w, h) {
     h.x += dx
     h.y = y + dy
     if (w.carried) w.turn(w.carried, h.turned)
-    w.noise('bubble', h.x, h.y)
+    w.noise('turn-over', h.x, h.y)
     w.puff({
       x: h.x,
       y: h.y + s * 17,

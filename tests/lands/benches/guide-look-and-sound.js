@@ -602,7 +602,18 @@ const curtain = {
     b.ctx.globalAlpha = before
   },
 }
+// Under the roof: a little wind, and now and then something settles. The last word says when.
+const loft = {
+  breath: [700, 1, 0.03],
+  small: [
+    ['creak', 9, 0.4],
+    ['pigeon', 14, 0.5, 'day'],
+    ['behind:clock', 41, 0.5],
+  ],
+  music: 0.8,
+}
 const drying = {
+  air: loft,
   map: `
 ########################################
 ########################################

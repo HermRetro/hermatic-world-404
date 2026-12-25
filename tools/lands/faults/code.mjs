@@ -7,7 +7,7 @@ import ts from 'typescript'
 const parsed = new Map()
 
 /** A file of code as a tree. The kit does not change while a tool runs, so each file is read once. */
-function treeOf(file, code = readFileSync(file, 'utf8')) {
+export function treeOf(file, code = readFileSync(file, 'utf8')) {
   const known = parsed.get(file)
   if (known?.text === code) return known
   const tree = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
@@ -15,13 +15,13 @@ function treeOf(file, code = readFileSync(file, 'utf8')) {
   return tree
 }
 
-function each(node, visit) {
+export function each(node, visit) {
   visit(node)
   ts.forEachChild(node, (child) => each(child, visit))
 }
 
 const fileFrom = (name, from) => fileURLToPath(new URL(name, 'file://' + from))
-const near = (tree, node) => tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1
+export const lineOf = (tree, node) => tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1
 
 /** What a file imports from other files here: `{ name, asked, file }` by the name it has in this file. */
 function importsOf(tree) {
@@ -116,7 +116,8 @@ function apart(a, b) {
   }
   return rows[a.length][b.length]
 }
-function closest(name, list) {
+/** The word of a list that was probably meant, or null. */
+export function closest(name, list) {
   const far = (one) => apart(name, one) + Math.abs(one.length - name.length) / 10
   const [best] = [...list].map((one) => [far(one), one]).sort((a, b) => a[0] - b[0])
   return best && best[0] <= Math.max(1, name.length / 3) ? best[1] : null
@@ -143,7 +144,7 @@ export function options({ file, code }, files) {
         if (known.has(key) || general().has(key) || own.has(key)) continue
         const meant = closest(key, known)
         wrong.push({
-          line: near(tree, name),
+          line: lineOf(tree, name),
           text: node.expression.text + ' knows no option ' + key + (meant ? ', perhaps ' + meant : ''),
         })
       }
@@ -181,7 +182,7 @@ export function texts({ file, code }, modules) {
   if (!roots.size) return wrong
   const miss = (node, name, path) =>
     wrong.push({
-      line: near(tree, node),
+      line: lineOf(tree, node),
       text: 'asks texts.js for ' + [name, ...path].join('.') + ', which it does not have',
     })
   each(tree, (node) => {

@@ -444,7 +444,7 @@ sound: { like: 'waterworks', air: 'works', steps: { 1: 'dirt', 2: 'stone', 4: 'm
 | key                                                          | default                                                                                    |                                                                                                                                                                                                |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `like`                                                       | the id                                                                                     | whose music to start from: `burrows waterworks undercroft mines clockwork canopy marsh harbour edge sleeper overflow unfinished samehill still underside deadair thumbnail seam blank between` |
-| `air`                                                        | from `like`                                                                                | a name from [the airs](#air)                                                                                                                                                                   |
+| `air`                                                        | from `like`                                                                                | a name from [the airs](#air), or one of your own                                                                                                                                               |
 | `steps`                                                      | `{ 1: 'dirt', 2: 'stone', 3: 'wood', 4: 'grass', 5: 'stone', 6: 'metal', boards: 'wood' }` | see [steps](#steps)                                                                                                                                                                            |
 | `tune`                                                       | from `like`                                                                                | a list of phrases, two bars each: 0 to 7 of the old song, `own(…)`, `null` for a rest                                                                                                          |
 | `lead`, `second`                                             | from `like`                                                                                | who plays: players from `sound/players.js`                                                                                                                                                     |
@@ -467,7 +467,26 @@ The small sounds that are always there: drips, ticks, somebody snoring far off. 
 | strange      | `heap`, `drawing` paper, `halt` time stands still, `dead` a set without a programme, `coarse`, `between`, `white` nearly nothing |
 | silence      | `hush`: no air and **no music**                                                                                                  |
 
-An unknown name gives `cave`, without a word. A land cannot bring an air of its own: they all stand in `src/lands/sound/airs.js`, so take the nearest one and add [`source`](#source)s. Birds and crickets keep to their hour by themselves. A room without its own `air` has that of the land, also when it lies outdoors: give it `air: 'open'`.
+An unknown name gives `cave`; [`check.mjs`](../tools.md#is-it-in-order) names it.
+
+Take the nearest one and add [`source`](#source)s. If none is near, bring an air of your own instead of a name, written like those in `src/lands/sound/airs.js`:
+
+```js
+// Under the roof: a little wind, and now and then something settles. The last word says when.
+const loft = {
+  breath: [700, 1, 0.03],
+  small: [
+    ['creak', 9, 0.4],
+    ['pigeon', 14, 0.5, 'day'],
+    ['behind:clock', 41, 0.5],
+  ],
+  music: 0.8,
+}
+```
+
+`breath` is moving air (pitch, narrowness, level), `hum` a held note (key, level), `small` what is heard now and then (voice, seconds between, level, and `'day'`, `'night'` or `'rain'`), `music` how much of the music is left. None of them has to be there.
+
+Birds and crickets keep to their hour by themselves. A room without its own `air` has that of the land, also when it lies outdoors: give it `air: 'open'`.
 
 ### Music by place
 
@@ -499,19 +518,19 @@ Phrases come from `../sound/phrases.js`: `own({ 0: 0, 4: 2, 8: 4 }, 50, 47)` put
 
 ## Voices
 
-About 260 names, all in `src/lands/sound/voices/`. A name that contains a known word takes that voice. **Any other is no error: it gives two soft notes.** Listen to yours once with [`listen.mjs`](#listenmjs).
+Nearly 300 names, all in `src/lands/sound/voices/`. A name that contains a known word takes that voice. **Any other gives two soft notes**, and `check.mjs` names it. Listen to yours once with [`listen.mjs`](#listenmjs).
 
-|                |                                                                                                                                                                                                                                                                       |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| stuff          | `thud crack rustle pop wood hollow stone slab rubble iron clank brass chain coin glass cloth flap paper rope twang snap scrape spring creak clack settle knock muffled loosen shut heave porcelain spoon cards chalk pencil scissors bough hull halyard wires thread` |
-| hands          | `operate lift drop throw light camp gear found secret square mend read leaf ride locked plug unplug`                                                                                                                                                                  |
-| machines       | `door gate lever switch plate gears ratchet tick tock steam pump motor wheels brake horn train far-train engine spark fuse slide open close joint kettle puff typewriter stamp punch sewing flaps`                                                                    |
-| water, weather | `splash water drip plip pour bubble swim lapping rain fire flare fizzle wind gust whoosh thunder ice ice-creak sand hours`                                                                                                                                            |
-| animals        | `mouse mole bird crow owl gull heron wings frog cricket bee bat moth cat fox goat fish crab roar growl giant scuttle dig chew lick slither puffin goose duck dog starling swallow pigeon lark cuckoo whale hooves turtle otter newt purr snail`                       |
-| people         | `talk voice snore hum giggle sigh hiccup steps footfall whistle jump land great-breath hush inhale applause clap sneeze cough kiss`                                                                                                                                   |
-| with a pitch   | `bell chime crystal pluck organ clock phone gong great-bell triangle handbell glass-note doubt music-box fiddle right wrong opened fade drum`                                                                                                                         |
-| her tools      | `key-ratchet key-spring key-click key-tick key-tock key-knock fork-hum glass-tap stone-tap wire-tap glass-chime glass-scrape lens-click lens-tap lens-ratchet beam-chime ink-pour ink-bubble ink-drip ink-thud line-twang` and others                                 |
-| the page       | `static glitch tear hop roll copy radio-far tuning`                                                                                                                                                                                                                   |
+|                |                                                                                                                                                                                                                                                                                                                               |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| stuff          | `thud crack rustle pop wood hollow stone slab rubble iron clank brass chain coin glass cloth flap paper rope twang snap scrape spring creak clack settle knock muffled loosen shut heave porcelain spoon cards chalk pencil scissors bough hull halyard wires thread needle glass-slide slide-seat cloak envelope thud-above` |
+| hands          | `operate lift drop throw stack light camp gear found secret square mend read leaf ride locked plug unplug`                                                                                                                                                                                                                    |
+| machines       | `door gate lever switch plate gears ratchet tick tock steam pump motor wheels brake horn train far-train engine spark fuse slide open close joint kettle puff typewriter stamp punch sewing flaps`                                                                                                                            |
+| water, weather | `splash water drip plip pour bubble swim lapping rain fire flare fizzle wind gust whoosh thunder ice ice-creak freeze thaw level canopy turn-over sand hours`                                                                                                                                                                 |
+| animals        | `mouse mole bird crow owl gull heron wings frog cricket bee bat moth cat fox goat fish crab roar growl giant scuttle dig chew lick slither puffin goose duck dog starling swallow pigeon lark cuckoo whale hooves turtle otter newt purr snail heron-step`                                                                    |
+| people         | `talk voice snore hum giggle sigh hiccup steps footfall whistle jump land great-breath hush inhale applause clap sneeze cough kiss sip`                                                                                                                                                                                       |
+| with a pitch   | `bell chime crystal pluck organ clock phone gong great-bell triangle handbell glass-note doubt music-box fiddle right wrong opened fade drum`                                                                                                                                                                                 |
+| her tools      | `key-ratchet key-spring key-click key-tick key-tock key-knock fork-hum glass-tap stone-tap wire-tap glass-chime glass-scrape lens-click lens-tap lens-ratchet beam-chime ink-pour ink-bubble ink-drip ink-thud line-twang` and others                                                                                         |
+| the page       | `static glitch tear hop roll copy radio-far tuning great-lift great-slide great-home gold-creak gold-drop`                                                                                                                                                                                                                    |
 
 `'tune:tide'` plays a tune. `'behind:knock'` is the same voice from far away: it carries 1100 px and no wall muffles it, so take it for the distance, never for something she should find.
 
@@ -584,7 +603,7 @@ w.play(it, note, { name: 'jar', sound: 'glass-note', over: 34 })
 
 `w.hold(name, options)`: a tone that goes on as long as `step` asks for it, and fades within a tenth of a second when it does not. No stop is needed.
 
-Names: `drone chord wire thread glass hum organ motor wind water sand radio strain`. An unknown one is a `drone`.
+Names: `drone chord wire thread glass hum organ motor wind water sand rolling radio strain`. An unknown one is a `drone`, and `check.mjs` names it.
 
 | option            |                                                          |
 | ----------------- | -------------------------------------------------------- |
@@ -1248,6 +1267,8 @@ const curtain = {
   },
 }
 const drying = {
+  // The air of its own that stands under Air above.
+  air: loft,
   map: `
 ########################################
 ########################################
@@ -1277,5 +1298,5 @@ It is thinned with `globalAlpha`, and set back to what it was, not to 1.
 - Squares no room mentions are rock, but not painted. In a land with a backdrop the distance shows there. Fill the map with `#` as far as one can see, about 180 px above and below the way.
 - `withBackdrop` paints its own stars. Without any backdrop `:` shows the sky of the world.
 - A page of the look without a page in a room does nothing: `pages: { dyed: [{ at: [0, 0], map: ' ' }] }` is the least.
-- Unknown voices, airs and tones of `w.hold` are replaced without a word. Unknown rooms and layers of the distance throw.
+- Unknown voices, airs and tones of `w.hold` are replaced without a word while she plays; `check.mjs` finds them. Unknown rooms and layers of the distance throw.
 - `air: 'hush'` takes the music away too.

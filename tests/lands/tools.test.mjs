@@ -353,6 +353,46 @@ test('Options no part knows and texts nobody wrote are found in the code', () =>
   )
 })
 
+test('Sounds nobody can make are found, in the code and in what a land says about itself', () => {
+  const file = fileURLToPath(new URL('../../src/lands/burrows/try.js', import.meta.url))
+  const sounds = (def, code) =>
+    check(def, code ? { files: [{ name: 'try.js', file, code }] } : {})
+      .filter(({ kind }) => kind === 'sound')
+      .map(({ text }) => text.replace(/^.*?: /, ''))
+  assert.deepEqual(
+    sounds(
+      one(map()),
+      `w.noise('thud', 1, 2)
+      w.noise('zorble', 1, 2)
+      w.call('knokc', 1, 2, it, 200)
+      w.call('zorble', 1, 2, it, 200, { sound: it.far ? 'behind:knock' : 'tune:tide' })
+      w.hold('moter', { id: it.id })
+      const drip = source({ sound: 'tune:tied' })`,
+    ),
+    [
+      'nothing sounds like zorble',
+      'nothing sounds like knokc, perhaps knock',
+      'no sound that lasts is called moter, perhaps motor',
+      'there is no tune tied, perhaps tide',
+    ],
+  )
+  assert.deepEqual(sounds(land([{ at: [0, 0], map: map(), air: 'den' }], { sound: { air: 'fog' } })), [])
+  assert.deepEqual(
+    sounds(
+      land([{ at: [0, 0], map: map(), air: 'dne', music: { room: 'walls' } }], {
+        sound: { like: 'mine', air: { small: [['zorble', 3, 1]] }, steps: { 1: 'dirtt' } },
+      }),
+    ),
+    [
+      'no place sounds like mine, perhaps mines',
+      'in its air nothing sounds like zorble',
+      'nobody hears steps on dirtt',
+      'there is no air dne, perhaps den',
+      'music is not heard through walls, perhaps wall',
+    ],
+  )
+})
+
 test('Texts fit where they are shown', () => {
   const says = (text) => one(map([5, 17, 'a']), { a: { kind: lamp, say: text } })
   assert.deepEqual(kinds(says('Good evening, little one.')), [])

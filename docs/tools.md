@@ -24,7 +24,7 @@ node tools/lands/check.mjs burrows --quiet
 `check.mjs` takes about a second and finds what can be seen without playing. Every line ends with a word in brackets. If something is meant to be like that, write the word into the room, alone or with a place: `fine: ['pit 12,18', 'gap']`.
 
 - the text: `size`, `sign`, `letter`, `overlap`, `grid`, `place`, `matter` (a sign or wall that `look` has no material for), `page` (a page that is drawn wrong, shown by nobody or asked for and never drawn), `text` (too long for its place, or asked of `texts.js` by a name it does not have)
-- the parts: `option` (no part and no thing knows it, with the file and line and what was perhaps meant), `kind`, `id` (used twice, or missing where something is kept), `raise` and `broken` (it cannot be set down or drawn, for example with a `style` that does not exist), `signal` (waited for and never set, or the other way round)
+- the parts: `option` (no part and no thing knows it, with the file and line and what was perhaps meant), `kind`, `id` (used twice, or missing where something is kept), `raise` and `broken` (it cannot be set down or drawn, for example with a `style` that does not exist), `signal` (waited for and never set, or the other way round), `sound` (a voice, a tune, an air or a sound that lasts which does not exist, with what was perhaps meant)
 - where they stand: `float` (no ground, wall or roof that holds it), `rock` (a letter in the rock), `crowd` (two in one place), `piece` (its window, its chains, its beginning), `water` (a vessel that ends in the open), `ride` (an end in rock or over nothing)
 - the ground: `edge` (rooms and lands that do not meet), `island`, `boards`, `low`, `gap`, `thorns`, `shut`, `pocket`, `pit`, `empty`
 

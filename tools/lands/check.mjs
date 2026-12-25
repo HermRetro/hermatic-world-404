@@ -22,6 +22,7 @@ import { seams } from './faults/edges.mjs'
 import { brambles, gaps, islands, shelves, squeezes } from './faults/ground.mjs'
 import { basins, pages, pieces } from './faults/shapes.mjs'
 import { survey } from './faults/site.mjs'
+import { airless, unheard } from './faults/sounds.mjs'
 import { count, placed, written } from './faults/text.mjs'
 import { buried, crowds, held, loose, names, rides } from './faults/things.mjs'
 import { pits, pockets } from './faults/ways.mjs'
@@ -90,9 +91,11 @@ export function check(def, { source = '', others = [], files = [], words = new M
   for (const { text, why, plan, at = [0, 0] } of textsOf(def))
     tell.room('text', true, plan, ...at, 'the text "' + text.slice(0, 24) + '" ' + why)
   signals(def, source, others, tell)
+  airless(def, plans, tell)
   for (const one of files) {
     for (const { line, text } of options(one, files)) tell.code('option', one.name, line, text)
     for (const { line, text } of texts(one, words)) tell.code('text', one.name, line, text)
+    for (const { line, text } of unheard(one)) tell.code('sound', one.name, line, text)
   }
   if (!problems.some((one) => one.grave && basics.includes(one.kind))) {
     const site = survey(def, others, tell)

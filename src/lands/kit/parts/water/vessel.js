@@ -110,6 +110,7 @@ function settle(it, w, dt) {
     it.from = it.level
     it.goal = goal
     it.part = 0
+    if (it.pace) w.noise('level', it.x, it.level, { duration: it.pace, range: 700 })
   }
   if (it.part >= 1) return 0
   const before = it.level

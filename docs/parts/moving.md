@@ -97,22 +97,23 @@ What all loads have in common:
 
 `parts/loads/load.js`. The general thing to carry, for one that looks and does as your land needs it. All others on this list are made with it.
 
-| option                               | default   | meaning                                                                                        |
-| ------------------------------------ | --------- | ---------------------------------------------------------------------------------------------- |
-| `name`                               | needed    | what `rest({ takes })` and others know it by                                                   |
-| `w`, `h`                             | needed    | pixels; an odd width is rounded up. Over 16 wide or 16 high it does not go everywhere she does |
-| `paint(b, w, h)`                     | needed    | draws it once, (0, 0) is its upper left corner. A list gives poses, `it.pose` chooses          |
-| `live(it, b, w, t, x, y)`            |           | draws what moves on it, (x, y) is the middle of its foot                                       |
-| `weight`                             | 1         | from 2 on she is slow, jumps lower and sinks                                                   |
-| `floats`, `solid`, `breaks`, `rolls` | false     | swims; can be stood on; goes to pieces when it lands hard; rolls                               |
-| `seat`                               | 0         | with `solid`: only so many pixels from the ground carry her                                    |
-| `rides`, `pace`                      | false, 90 | with `rolls` and `solid`: she stays on top and rolls it, px/s                                  |
-| `lifts`                              | true      | false is too large for her head                                                                |
-| `stacks`, `nest`, `n`                | 1, 0, 1   | how many go on top of each other, how deep in px, how many it begins with                      |
-| `shards`, `holds`                    |           | colours of the pieces; a thing that falls out when it breaks                                   |
-| `returns`                            | true      | goes home when it was left                                                                     |
-| `turned`                             | false     | it falls upwards                                                                               |
-| `onLand(it, w, speed)`               |           | whenever it comes down                                                                         |
+| option                               | default    | meaning                                                                                        |
+| ------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------- |
+| `name`                               | needed     | what `rest({ takes })` and others know it by                                                   |
+| `w`, `h`                             | needed     | pixels; an odd width is rounded up. Over 16 wide or 16 high it does not go everywhere she does |
+| `paint(b, w, h)`                     | needed     | draws it once, (0, 0) is its upper left corner. A list gives poses, `it.pose` chooses          |
+| `live(it, b, w, t, x, y)`            |            | draws what moves on it, (x, y) is the middle of its foot                                       |
+| `weight`                             | 1          | from 2 on she is slow, jumps lower and sinks                                                   |
+| `floats`, `solid`, `breaks`, `rolls` | false      | swims; can be stood on; goes to pieces when it lands hard; rolls                               |
+| `seat`                               | 0          | with `solid`: only so many pixels from the ground carry her                                    |
+| `rides`, `pace`                      | false, 90  | with `rolls` and `solid`: she stays on top and rolls it, px/s                                  |
+| `lifts`                              | true       | false is too large for her head                                                                |
+| `stacks`, `nest`, `n`                | 1, 0, 1    | how many go on top of each other, how deep in px, how many it begins with                      |
+| `shards`, `holds`                    |            | colours of the pieces; a thing that falls out when it breaks                                   |
+| `slides`                             | `'scrape'` | how it sounds when it slides along; what rolls rumbles by itself                               |
+| `returns`                            | true       | goes home when it was left                                                                     |
+| `turned`                             | false      | it falls upwards                                                                               |
+| `onLand(it, w, speed)`               |            | whenever it comes down                                                                         |
 
 It also takes the hooks of a kind: `start, step, light, cold, kindle, hear, touch, over, near, landed, bumped`.
 
