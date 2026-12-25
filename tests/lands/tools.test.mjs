@@ -304,6 +304,15 @@ test('Nothing sits in rock, in something else or without what holds it', () => {
   assert.deepEqual(places(one(map([5, 19, 'a']), { a: { kind: use, id: 'a' } }), 'rock'), [
     [5, 19, true],
   ])
+  // Rock here may be open where another page shows, and there it stands.
+  const cave = map(...[3, 4, 5, 6, 7].flatMap((c) => [15, 16, 17].map((r) => [c, r, '#'])))
+  const pages = { cave: [{ at: [4, 16], map: ['   ', '   '].join('\n').replaceAll(' ', '.') }] }
+  const inside = (page) =>
+    land([{ at: [0, 0], map: cave, pages }], {
+      things: [{ ...at(5, 17, { kind: use, id: 'a', page })[0] }],
+    })
+  assert.deepEqual(places(inside('cave'), 'rock'), [])
+  assert.deepEqual(places(inside(undefined), 'rock'), [[5, 17, true]])
   const stones = one(map([5, 17, 'a'], [6, 17, 'b']), {
     a: { kind: { box: (it) => spanOf(it) }, w: 32, id: 'a' },
     b: { kind: { box: (it) => spanOf(it) }, w: 32, id: 'b' },
