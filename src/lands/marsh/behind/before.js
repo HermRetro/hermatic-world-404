@@ -165,15 +165,22 @@ const trunk = {
   },
 }
 
+const above = ['the hill', 'the reeds', 'the still water', 'the long water', 'the long pier']
 export const before = [
   { act: parting(X(38), X(60)), id: 'parting-west', depth: -0.3, x: 0, rooms: ['the reeds'] },
   { act: parting(X(78), X(82)), id: 'parting-pond', depth: -0.3, x: 0, rooms: ['the still water'] },
-  { act: moth, id: 'moth', depth: -0.3, comes: { hour: [19, 6], after: 14, chance: 0.4, rest: 90 } },
+  {
+    act: moth,
+    id: 'moth',
+    depth: -0.3,
+    rooms: above,
+    comes: { hour: [19, 6], after: 14, chance: 0.4, rest: 90 },
+  },
   {
     act: trunk,
     id: 'grey-trunk',
     depth: -0.3,
-    rooms: ['the hill', 'the reeds', 'the still water', 'the long water', 'the long pier'],
+    rooms: above,
     comes: {
       when: (w, { land }) => foggy(land) && Math.abs(w.hero.vx) > 120,
       once: true,

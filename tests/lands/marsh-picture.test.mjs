@@ -96,3 +96,14 @@ test('Forty lights look up once when she sits down with them', () => {
   run('down', seconds(2))
   assert.ok(home.sat > 0.5)
 })
+
+test('Everybody who comes now and then has a place to come to', () => {
+  const { far, close } = stand(60, 28).land.state.behind
+  const lost = [...far, ...close].filter(
+    (it) => it.comes && !it.areas && !it.anywhere && it.x === undefined,
+  )
+  assert.deepEqual(
+    lost.map((it) => it.name),
+    [],
+  )
+})
