@@ -24,6 +24,7 @@ import { swallowed } from './life/swallowed.js'
 import { eastTrifles } from './life/trifles/east.js'
 import { houseTrifles } from './life/trifles/house.js'
 import { lakeTrifles } from './life/trifles/lake.js'
+import { quietTrifles } from './life/trifles/quiet.js'
 import { westTrifles } from './life/trifles/west.js'
 import { papers, signs } from './texts.js'
 
@@ -86,4 +87,5 @@ export const finds = [
   houseTrifles,
   lakeTrifles,
   eastTrifles,
+  quietTrifles,
 ]
