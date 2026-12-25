@@ -1,8 +1,7 @@
-import { cream } from '../kit/text/sketch.js'
+import { cream, crease, letter } from '../kit/text/tints.js'
 
 // What is drawn beside the papers of texts.js, by the same names. Etta draws the way she sews: one
 // even line and nothing twice. Every fish on a card has an outline of its own.
-const paper = '#f3e0bb'
 
 const steel = '#a9bcc9'
 
@@ -18,9 +17,6 @@ function sew(pen, points, long = 5, gap = 3) {
   }
   return pen
 }
-
-/** The same points from the last to the first. */
-const turned = (all, n, i, points) => (i % 2 ? all : [...all, n, points[i + 1]])
 
 const ground = (pen, width, y) => pen.line(4 - (width >> 1), y, (width >> 1) - 5, y)
 
@@ -40,19 +36,17 @@ export default {
         const far = side * 50
         pen.use('#e2c79d').fill([far, 3, ...edge(side * 2), far, 53])
         // The writing ran across before it was two.
-        for (const y of [15, 40]) pen.use('#cfa982').line(side * 15, y, side * 43, y)
+        for (const y of [15, 40]) pen.use(crease).line(side * 15, y, side * 43, y)
         // Brown first, then black, as paper burns.
-        for (const [tone, near, wide] of [
-          ['#d9a878', 2, 7],
-          ['#8a5a4c', 2, 4],
-          ['ink', 1, 2],
-        ])
+        for (const [n, tone] of ['#d9a878', '#8a5a4c', 'ink'].entries()) {
+          const [near, wide] = [n < 2 ? 2 : 1, [7, 4, 2][n]]
           for (let i = 1; i < torn.length; i++)
             for (let v = 0; v < 5; v++) {
               const x = Math.round(torn[i - 1] + ((torn[i] - torn[i - 1]) * v) / 5) + side * near
               const ragged = (i * 3 + v * 5) % 3
               pen.use(tone).dotted([x, i * 5 + v - 2, x + side * (wide + ragged), i * 5 + v - 2], 1)
             }
+        }
         pen
           .use()
           .ruler()
@@ -73,7 +67,7 @@ export default {
         pen.use().dotted([x, y - 3, x, y + 3], 1)
         pen.use(cream).dotted([x, y - 2, x, y + 2], 1)
         // Two strands, turned about each other.
-        if ((x + 21) % 6 < 3) pen.use('#cfa982').dot(x, y + 1 - ((x + 21) % 6))
+        if ((x + 21) % 6 < 3) pen.use(crease).dot(x, y + 1 - ((x + 21) % 6))
       }
     },
   },
@@ -131,7 +125,7 @@ export default {
         pen.use(cream).fill(wing).use().curve(wing)
         pen
           .disk(side * 35, 20, 5)
-          .use(paper)
+          .use(letter)
           .disk(side * 35, 20, 2)
         pen.use('second').curve(at([12, 40, 24, 38, 37, 31]))
         pen.use().curve(at([2, 34, 5, 29, 9, 27]))
@@ -264,7 +258,7 @@ export default {
       pen.from(width >> 1)
       // Hair, and then the face is left out of it.
       pen.disk(0, 19, 14, 13).fill([-14, 18, -4, 30, -2, 38, -12, 37, -17, 32])
-      pen.use(paper).fill([4, 15, 13, 13, 13, 20, 17, 24, 13, 26, 11, 32, 1, 32])
+      pen.use(letter).fill([4, 15, 13, 13, 13, 20, 17, 24, 13, 26, 11, 32, 1, 32])
       pen.use().line(14, 17, 17, 23).line(17, 24, 13, 25).line(13, 26, 11, 31)
       pen.line(11, 32, 2, 32).dot(9, 21).dot(9, 22).line(10, 28, 12, 28)
       pen.use('second')
@@ -321,7 +315,7 @@ export default {
       pen.line(x - 24, 87, x + 24, 87)
       pen
         .disk(x + 4, 60, 7, 6)
-        .use(paper)
+        .use(letter)
         .disk(x + 3, 62, 5, 4)
       pen
         .use()

@@ -1,5 +1,6 @@
+import { slate } from '../kit/text/tints.js'
+
 // What is drawn beside the papers of texts.js, by the same names. Ren writes on slates, in chalk.
-const board = '#39425c'
 
 export default {
   slate1: {
@@ -14,7 +15,7 @@ export default {
       for (const y of [36, 54]) pen.use().fill(slice(y))
       pen.use('second').curve([-29, 46, -23, 49, -16, 46, -9, 49, -2, 46, 5, 49, 12, 46, 19, 49, 28, 46])
       pen.use('faint').fill([-26, 50, 25, 50, 25, 52, -26, 52])
-      pen.use(board).disk(27, 38, 8).disk(28, 49, 7).disk(21, 45, 5)
+      pen.use(slate).disk(27, 38, 8).disk(28, 49, 7).disk(21, 45, 5)
       pen.ruler()
       for (const [x, y] of [
         [-26, 25],
@@ -42,7 +43,7 @@ export default {
         // Lead soles, straps, and room for thick socks.
         pen.use().fill([x, 4, x + 14, 4, x + 14, 22, x + 25, 27, x + 28, 37, x, 37])
         pen
-          .use(board)
+          .use(slate)
           .fill([x + 2, 10, x + 12, 10, x + 12, 11, x + 2, 11])
           .fill([x + 2, 26, x + 15, 26, x + 15, 27, x + 2, 27])
         pen.use().fill([x - 2, 39, x + 30, 39, x + 30, 42, x - 2, 42])

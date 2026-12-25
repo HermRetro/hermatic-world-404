@@ -1,9 +1,10 @@
+import { letter, slate, straw } from '../kit/text/tints.js'
 import { speck } from '../kit/paint/raster.js'
 
 // What is drawn beside the papers of texts.js, by the same names.
 
 // One pencil, pressed hard and less hard, and a rubber.
-const [dark, soft, light, paper] = ['#7f5f5f', '#ab8570', '#f6dfb1', '#e0bf90']
+const [dark, soft, light, paper] = ['#7f5f5f', '#ab8570', straw, '#e0bf90']
 
 /** A small person all in one shape, from the neck down. They stand on `y`. */
 function gown(pen, x, y, wide = 5) {
@@ -205,7 +206,7 @@ export default {
         const u = x - 42 + i * step
         const y = 34 + (i % 3 === 1 ? 1 : 0)
         pen.use('second').fill([u - 5, y + 5, u + 6, y + 5, u + 6, 48, u - 5, 48])
-        pen.use('#f3e0bb').disk(u, y, 5)
+        pen.use(letter).disk(u, y, 5)
         pen
           .use('ink')
           .dot(u - 2, y - 1)
@@ -254,7 +255,7 @@ export default {
       pen.use('ink')
       // Hair in a knot, a round face, a wide coat.
       pen.disk(her - 2, 5, 5, 4).disk(her, 18, 12, 11)
-      pen.use('#39425c').disk(her + 2, 21, 9, 9)
+      pen.use(slate).disk(her + 2, 21, 9, 9)
       pen
         .use('ink')
         .arc(her - 1, 20, 2, 0, 180)
@@ -292,7 +293,7 @@ export default {
         width - 3,
         92,
       ]
-      pen.use('#39425c').fill([...range, width - 3, 103, 2, 103])
+      pen.use(slate).fill([...range, width - 3, 103, 2, 103])
       pen.use('ink').path(range)
       pen.fill([x + 27, 62, x + 37, 75, x + 32, 74, x + 28, 78, x + 23, 73, x + 16, 76, x + 15, 74])
       pen.fill([x - 8, 70, x - 1, 76, x - 7, 77, x - 14, 77])

@@ -1,4 +1,4 @@
-import { cream } from '../../kit/text/sketch.js'
+import { cream } from '../../kit/text/tints.js'
 
 // Papers of nobody's book: two slates of Sol's, in chalk, and the back of a letter from the train.
 

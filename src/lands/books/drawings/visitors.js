@@ -1,4 +1,4 @@
-import { cream } from '../../kit/text/sketch.js'
+import { cream, letter } from '../../kit/text/tints.js'
 
 // A book on a string and whatever pen lay beside it. Everybody who signs it brings a hand of their own.
 const blue = '#3b569c'
@@ -279,7 +279,7 @@ export default {
         for (const [n, one] of [...share].entries()) {
           if (one === '.') continue
           const [u, v] = [x - 18 + n * 6, y - 18 + row * 6]
-          pen.use(pens[one - 1]).fill([u, v, u + 5, v, u + 5, v + 5, u, v + 5])
+          pen.use(pens[Number(one) - 1]).fill([u, v, u + 5, v, u + 5, v + 5, u, v + 5])
         }
     },
   },
@@ -356,7 +356,7 @@ export default {
       // Gerald.
       const [x, y] = [to - 12, 33]
       const round = [-9, -6, 0, -11, 9, -6, 10, 5, 4, 10, -4, 10, -10, 5]
-      pen.use('#f3e0bb').fill(round.map((v, n) => (n % 2 ? y : x) + v))
+      pen.use(letter).fill(round.map((v, n) => (n % 2 ? y : x) + v))
       pen
         .use(blue)
         .ring(x, y, 10)
@@ -364,7 +364,7 @@ export default {
         .dot(x + 3, y - 5)
       pen.fill([x - 8, y - 1, x + 8, y - 1, x + 5, y + 5, x + 2, y + 7, x - 2, y + 7, x - 5, y + 5])
       pen.fill([x + 3, y + 11, x + 9, y + 7, to, y + 10, to, y + 36, x + 6, y + 24])
-      pen.use('#f3e0bb').fill([x - 6, y, x + 7, y, x + 6, y + 2, x - 5, y + 2])
+      pen.use(letter).fill([x - 6, y, x + 7, y, x + 6, y + 2, x - 5, y + 2])
     },
   },
   10: {

@@ -1,4 +1,4 @@
-import { cream } from '../kit/text/sketch.js'
+import { cream, crease, letter } from '../kit/text/tints.js'
 
 // What is drawn beside the papers of texts.js, by the same names.
 export default {
@@ -13,7 +13,7 @@ export default {
           for (let u = 0; u < width; u++) {
             const far = Math.hypot(u - x, (v - y) * 1.1) / (r + 5)
             const sag = far < 1 ? Math.round(5 * (1 - far * far)) : 0
-            b.d('#cfa982', u, v + (v > y ? -sag : sag) * (v === y ? 0.6 : 1))
+            b.d(crease, u, v + (v > y ? -sag : sag) * (v === y ? 0.6 : 1))
           }
         // Light comes from above on the left, so that side lies in the shade.
         for (let v = -r; v <= r; v++)
@@ -43,9 +43,8 @@ export default {
       // The stove stands before the wall on three feet.
       const stove = x - 26
       const solid = (tone, points) => pen.use(tone).fill(points)
-      const paper = '#f3e0bb'
       solid('ink', [stove - 4, 1, stove + 5, 1, stove + 5, 24, stove - 4, 24])
-      solid(paper, [stove - 3, 1, stove + 4, 1, stove + 4, 24, stove - 3, 24])
+      solid(letter, [stove - 3, 1, stove + 4, 1, stove + 4, 24, stove - 3, 24])
       solid('ink', [stove - 5, 12, stove + 6, 12, stove + 6, 14, stove - 5, 14])
       pen.use('ink').arc(stove, 48, 17, 0, 360, 22)
       solid('ink', [stove - 13, 24, stove + 14, 24, stove + 14, 29, stove - 13, 29])
@@ -66,7 +65,7 @@ export default {
           .dot(u - 6, 78)
         solid('ink', [u - 4, 78, u - 4, 12, u, 3, u + 1, 3, u + 5, 12, u + 5, 78])
         solid('second', [u - 3, 77, u - 3, 13, u, 5, u + 1, 5, u + 4, 13, u + 4, 77])
-        pen.use(paper).dotted([u, 12, u, 40], 1).dotted([u, 52, u, 75], 1)
+        pen.use(letter).dotted([u, 12, u, 40], 1).dotted([u, 52, u, 75], 1)
         solid('ink', [u - 5, 43, u + 6, 43, u + 6, 49, u - 5, 49])
       }
     },

@@ -309,13 +309,13 @@ export default {
       const step = (width - 108) / 6
       const floor = 58
       const bowls = [
-        [12 + step, 11, 'S'],
-        [47 + step * 2, 19, 'M'],
-        [width - 8, 32, 'L'],
-      ].map(([x, r, size]) => [Math.round(x), r, size])
+        [12 + step, 11],
+        [47 + step * 2, 19],
+        [width - 8, 32],
+      ].map(([x, r]) => [Math.round(x), r])
       pen.line(0, floor, width - 1, floor)
       smudge(pen, bowls[0][0] + 6, floor + 2, 18, 4)
-      for (const [x, r, size] of bowls) {
+      for (const [n, [x, r]] of bowls.entries()) {
         const y = floor - r
         // The largest goes on where the paper does not.
         const cut = x + r >= width ? (Math.acos((width - 1 - x) / r) * 180) / Math.PI : -48
@@ -328,7 +328,7 @@ export default {
           .use(blue)
           .line(x - wide, y - (r >> 2), Math.min(width - 1, x + wide), y - (r >> 2))
           .use()
-        pen.words(size, Math.min(x, width - 12), floor + 5, { align: 'center' })
+        pen.words('SML'[n], Math.min(x, width - 12), floor + 5, { align: 'center' })
       }
       fish(pen, bowls[0][0] - 5, floor - 8, 0.7)
       fish(pen, bowls[1][0] - 12, floor - 14, 1.6)

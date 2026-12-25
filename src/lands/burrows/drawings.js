@@ -1,4 +1,4 @@
-import { cream } from '../kit/text/sketch.js'
+import { cream } from '../kit/text/tints.js'
 
 // What is drawn beside the papers of texts.js, by the same names.
 
@@ -25,7 +25,8 @@ export default {
     art(pen, width) {
       const x = Math.round(width / 2)
       const shelf = 50
-      for (const [at, pears] of [[-42], [-20], [2, true]]) {
+      for (const at of [-42, -20, 2]) {
+        const pears = at > 0
         jar(pen, x + at, shelf)
         if (pears)
           for (const [u, v] of [

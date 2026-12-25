@@ -1,9 +1,6 @@
 import { speck } from '../paint/raster.js'
 import { write } from './write.js'
 
-/** Paper that is whiter than the leaf it lies on. */
-export const cream = '#fff6dc'
-
 /** The right half of an outline, from top to bottom, and its mirror image on the left of zero. */
 export const mirrored = (points) => [
   ...points,

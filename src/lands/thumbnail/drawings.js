@@ -1,5 +1,6 @@
+import { letter } from '../kit/text/tints.js'
+
 // What is drawn beside the papers of texts.js, by the same names.
-const paper = '#f3e0bb'
 const blue = '#3b6ea5'
 
 export default {
@@ -9,7 +10,7 @@ export default {
     art(pen, width) {
       const apart = Math.min(44, (width >> 1) - 19)
       pen.from(width >> 1).use(blue)
-      pen.disk(-apart, 22, 15).use(paper).disk(-apart, 22, 11).use(blue)
+      pen.disk(-apart, 22, 15).use(letter).disk(-apart, 22, 11).use(blue)
       pen.ring(0, 22, 13)
       const crack = [3, -14, -2, -8, 3, -2, -3, 5, 2, 9, -1, 14]
       for (const [side, y] of [

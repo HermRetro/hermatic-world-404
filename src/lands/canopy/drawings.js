@@ -1,3 +1,5 @@
+import { straw } from '../kit/text/tints.js'
+
 // What is drawn beside the papers of texts.js, by the same names.
 export default {
   // Luz, some years after the first crayon pages.
@@ -65,7 +67,7 @@ export default {
       // The tape goes round in front. One end hangs, and the other is a hand away from it.
       const low = (u) => 44 + Math.round(9 * Math.sqrt(1 - (u / half) ** 2))
       const band = (u, y) => {
-        pen.use('#f6dfb1').line(u, y, u, y + 9)
+        pen.use(straw).line(u, y, u, y + 9)
         return pen
           .use('ink')
           .dot(u, y)

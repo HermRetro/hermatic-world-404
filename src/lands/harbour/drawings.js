@@ -1,4 +1,5 @@
-import { cream, placed } from '../kit/text/sketch.js'
+import { placed } from '../kit/text/sketch.js'
+import { cream, slate } from '../kit/text/tints.js'
 
 // What is drawn beside the papers of texts.js, by the same names.
 
@@ -195,7 +196,6 @@ export default {
     art(pen, width) {
       const x = Math.round(width / 2)
       const y = 97
-      const slate = '#39425c'
       // A rock for two small feet.
       pen.use('ink').curve([x - 50, 104, x - 32, 99, x - 14, y, x + 14, y, x + 34, 100, x + 50, 104])
       for (const side of [-1, 1]) {

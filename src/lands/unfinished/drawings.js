@@ -1,6 +1,7 @@
+import { cream } from '../kit/text/tints.js'
+
 // Drafts by a hand that gave up on most of them. What was thrown away is pencil on cream paper, what was
 // kept lies on the desk in white on blue. Guide lines run on past the thing, dotted.
-import { cream } from '../kit/text/sketch.js'
 import portrait from '../../character/portrait.json' with { type: 'json' }
 
 const guide = '#7fb0de'
@@ -608,15 +609,17 @@ export default {
         .ruler()
         .line(from - 4, foot, from + 6 * w + 4, foot)
       // One line, six fronts, and six ideas about roofs.
+      const heights = [30, 22, 34, 26, 40, 24]
       const roofs = [
-        [30, [0, 0, w >> 1, -12, w, 0]],
-        [22, [0, 0, 0, -3, w, -3, w, 0]],
-        [34, [0, 0, 4, -6, 12, -6, w, 0]],
-        [26, [0, 0, 0, -4, 4, -4, 4, -8, 12, -8, 12, -4, w, -4, w, 0]],
-        [40, [0, 0, w >> 1, -8, w, 0]],
-        [24, [0, 0, w, -10, w, 0]],
+        [0, 0, w >> 1, -12, w, 0],
+        [0, 0, 0, -3, w, -3, w, 0],
+        [0, 0, 4, -6, 12, -6, w, 0],
+        [0, 0, 0, -4, 4, -4, 4, -8, 12, -8, 12, -4, w, -4, w, 0],
+        [0, 0, w >> 1, -8, w, 0],
+        [0, 0, w, -10, w, 0],
       ]
-      for (const [n, [h, roof]] of roofs.entries()) {
+      for (const [n, roof] of roofs.entries()) {
+        const h = heights[n]
         const x = from + n * w
         pen
           .use()

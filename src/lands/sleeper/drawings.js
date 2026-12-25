@@ -1,4 +1,5 @@
-import { cream, mirrored, placed } from '../kit/text/sketch.js'
+import { mirrored, placed } from '../kit/text/sketch.js'
+import { cream } from '../kit/text/tints.js'
 
 // What is drawn beside the papers of texts.js, by the same names.
 const yellow = '#edb64c'
