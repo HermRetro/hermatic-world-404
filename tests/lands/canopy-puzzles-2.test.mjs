@@ -118,3 +118,86 @@ test('The bed ladder leads from the awning into the last house, and comes home w
     'it lies before the house again: ' + [ladder.x - x(0), ladder.y - y(0)],
   )
 })
+
+/** Where the pieces of the Pair's pile are, by column and row. */
+const pileOf = ({ thing }) =>
+  ['stone', 'crate', 'anvil'].map((name) => {
+    const it = thing('pile-' + name)
+    return [(it.x - canopy.at[0]) / 16, (it.y - canopy.at[1]) / 16]
+  })
+/** She steps onto the bough beside a piece, lifts it, runs two steps outwards and throws it to the west. */
+function hurl({ place, run, thing, w }, name) {
+  const it = thing('pile-' + name)
+  const bough = thing('curtain')
+  place((it.x - canopy.at[0]) / 16, (bough.kind.floor(bough, it.x) - canopy.at[1]) / 16 - 0.3)
+  run('', 40)
+  run('use')
+  run('', 50)
+  assert.ok(w.carried === it, name + ' is on her head')
+  run('left', 8)
+  run('left+use')
+  run('', 260)
+}
+
+test('The Curtain: with the pile gone from the bough the wind reaches the round door, for good', () => {
+  const game = enter(38, 10)
+  const { run, thing, on, land, w } = game
+  run('', 300)
+  const door = thing('wind-door')
+  assert.deepEqual(
+    pileOf(game).map(([c]) => Math.round(c - 0.5)),
+    [37, 36, 34],
+    'it lies where they put it',
+  )
+  assert.ok(
+    thing('curtain').sunk > 5.9 && door.lift.every((one) => Math.abs(one) < 0.1),
+    'no ribbon stirs',
+  )
+  hurl(game, 'stone')
+  hurl(game, 'anvil')
+  assert.ok(!on('curtain'))
+  game.place(20, 36)
+  run('', 150)
+  assert.ok(door.lift[0] < -0.05 && door.lift[0] > -0.6, 'with the crate alone the ribbons only stir')
+  for (const [c, r] of [pileOf(game)[0], pileOf(game)[2]])
+    assert.ok(c > 15 && c < 31 && r < 38, 'west of it, on a limb or on the boards: ' + [c, r])
+  const lay = pileOf(game)
+  game.reload()
+  run('', 200)
+  assert.deepEqual(pileOf(game)[0].map(Math.round), lay[0].map(Math.round))
+  game.place(20, 36)
+  run('', 100)
+  assert.ok(Math.abs(thing('curtain').sunk - 2) < 0.3, 'what is gone stays gone through a save')
+  hurl(game, 'crate')
+  assert.ok(!on('curtain'), 'she is a weight herself')
+  run('left', 120)
+  // Whoever has fallen down to the needles sees it on coming back to the Street.
+  game.place(20, 36)
+  run('', 500)
+  assert.ok(on('curtain') && w.kept(door) && door.open === 1)
+  assert.ok(land.kept.pile.every(Boolean))
+  game.reload()
+  run('', 60)
+  assert.ok(on('curtain') && door.open === 1)
+  // In to the maker of the wind.
+  game.place(18, 29)
+  run('left', 300, () => game.col() < 6.8)
+  run('use')
+  assert.ok(w.found.has('sky:wind'), 'at ' + [game.col(), game.row()])
+})
+
+test('The Curtain: what falls straight down is tidied up again, and nothing opens on the way', () => {
+  const game = enter(38, 10)
+  const { run, thing, on } = game
+  run('', 200)
+  // Her own jump off the end, with all of it still there, and one piece kicked down after her.
+  const stone = thing('pile-stone')
+  Object.assign(stone, { x: x(33), y: y(60), under: null })
+  game.place(38, 71)
+  run('', 200)
+  assert.ok(pileOf(game)[0][1] > 69, 'on the needles')
+  run('', 2400)
+  const bough = thing('curtain')
+  assert.ok(stone.under === bough, 'the two have put it back: ' + pileOf(game)[0])
+  assert.ok(!on('curtain') && bough.sunk > 5.5)
+})

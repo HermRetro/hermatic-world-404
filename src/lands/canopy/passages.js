@@ -1,7 +1,6 @@
 import { landNamed } from '../places.js'
 import { at } from '../kit/place.js'
 import { campfire } from '../kit/parts/fire/campfire.js'
-import { gate } from '../kit/parts/gates/gate.js'
 import { ropeway } from '../kit/parts/rides/index.js'
 import { flagpole } from '../kit/parts/travel/index.js'
 import { bracket } from './parts/bracket.js'
@@ -40,9 +39,4 @@ const brackets = [71, 62, 53, 44].map((row, n) =>
   at(42, row, bracket({ id: 'bracket-' + (n + 1), dx: 8 })),
 )
 
-// The Wind Door. It wants wind; what lets the wind through is puzzle 8.
-const doors = [
-  at(15, 28, gate({ id: 'wind-door', era: 'now', when: 'curtain', tall: 4, style: 'wood' })),
-]
-
-export const passages = [fires, rides, ropes, brackets, doors].flat(2)
+export const passages = [fires, rides, ropes, brackets].flat(2)
