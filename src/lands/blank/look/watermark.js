@@ -2,7 +2,7 @@
 // front it is a little darker than the white, behind a little of the light comes through it.
 import { across, down } from './places.js'
 
-const middle = { x: across(122), y: down(25.7) }
+const middle = { x: across(122), y: down(26) }
 const [half, above, under] = [124, 78, 78]
 const tall = above + under
 

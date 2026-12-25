@@ -124,9 +124,9 @@ function sign(b, tone, cut, x, y, size, turned = false) {
 // What the frame ends in above, `n` rows of pixels over it.
 const heads = {
   flat(b, x, y) {
-    b.d(wood[3], x - 7, y - 7, wide + 14, 5)
-    b.d(wood[1], x - 6, y - 6, wide + 12, 3)
-    b.d(wood[0], x - 6, y - 6, wide + 12, 1)
+    b.d(wood[3], x - 5, y - 7, wide + 10, 5)
+    b.d(wood[1], x - 4, y - 6, wide + 8, 3)
+    b.d(wood[0], x - 4, y - 6, wide + 8, 1)
   },
   gable(b, x, y) {
     for (let n = 0; n < 14; n++) {

@@ -12,8 +12,8 @@ const col0 = -85
 const row0 = -120
 
 // A few hairs in the paper, one for every few squares, and none where anything else is.
-function fibre(b, s, c) {
-  if (!inFront(c) || !s.open(0, 0) || s.chance() > 0.16) return
+function fibre(b, s, c, r) {
+  if (!inFront(c) || r < 3 || !s.open(0, 0) || s.chance() > 0.16) return
   const x = s.x - 8 + Math.floor(s.chance() * 12)
   const y = s.y + 2 + Math.floor(s.chance() * 12)
   const long = 2 + Math.floor(s.chance() * 4)
@@ -213,7 +213,7 @@ const today = [wardrobe, pressed, window, corners, home, barrel, printing]
 function prints(b, spot, kinds, scene) {
   const c = spot.col - col0
   const r = spot.row - row0
-  fibre(b, spot, c)
+  fibre(b, spot, c, r)
   if (scene.page === 'then') rules(b, spot, c, r)
   else for (const one of today) one(b, spot, c, r)
   edge(b, spot, c, r)
