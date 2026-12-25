@@ -395,6 +395,7 @@ Every lamp of the kit. It is there to be seen by; she can only bump into it, whi
 | `'paper'`    | 20 by 24   | 78          | hangs                        |
 | `'bulb'`     | 12 by 16   | 74          | hangs                        |
 | `'lantern'`  | 18 by 22   | 82          | hangs                        |
+| `'jar'`      | 16 by 22   | 70          | hangs, a candle in a jam jar |
 | `'storm'`    | 18 by 22   | 90          | stands                       |
 | `'candle'`   | 16 by 14   | 56          | stands, hot                  |
 | `'street'`   | 30 by 66   | 104         | stands                       |
@@ -508,7 +509,7 @@ sky: (w) => (w.hour() >= 22 ? null : { hour: 18.5, fog: 1 }),
 
 It is asked every step: keep it cheap, no lists, no search. To give single rooms a sky, ask `w.hero.x` and `w.hero.y`. Inside it `w.hour()` and `w.weather()` answer without its own values. It comes and goes within 1.5 s, and fills the whole picture, also what is seen of the land next door.
 
-Rain, snow and fog are only painted where open air (`:`) reaches up to the sky without rock or boards between, and only in a land whose upper edge lies above the old road. A land above another keeps the rain from it. Drops end at ground, boards and `~`, but fall through the water of a basin or a vessel down to its floor. A thing that is a roof does not count. In a cave a `sky` with rain changes the word and the sound, but no drop falls: for dripping rooms take [`pour`](#pour). The weather wets nothing, fills nothing and puts out nothing, unless a part asks `w.weather()`.
+Rain, snow and fog are only painted where open air (`:`) reaches up to the sky without rock or boards between, and only in a land whose upper edge lies above the old road. A land above another keeps the rain from it. Drops end at ground, boards and water, also on that of a basin or a vessel, as high as it stands. A thing that is a roof does not count. In a cave a `sky` with rain changes the word and the sound, but no drop falls: for dripping rooms take [`pour`](#pour). The weather wets nothing, fills nothing and puts out nothing, unless a part asks `w.weather()`.
 
 ### `w.sky`
 

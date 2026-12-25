@@ -25,7 +25,7 @@ Everything shown here stands in `tests/lands/benches/guide-look-and-sound.js`, a
 From the back to the front:
 
 1. `look.backdrop`, only seen through `:` squares
-2. the ground: `look.back`, the rock, all `passes`. Painted once in cells of 256 px and kept
+2. the ground: `look.back`, the rock, all `passes`. Painted once in cells of 256 px and kept. A cell is made in many short sittings, ahead of her; one that is in sight before it is done shows in plain squares of its colours until then
 3. `look.life`
 4. `paint` of all things, by `layer`, low first; 0 if it says nothing
 5. water, then `over` of all things
@@ -37,33 +37,38 @@ From the back to the front:
 What follows from it:
 
 - Nothing drawn in `paint` can ever be before her, whatever its `layer`. For that there is `near`.
-- She is never darkened. Neither is anything in `near` or `front`: in a dark room it is as bright as by day. Paint it nearly black (`#0a0e20`), or leave it out where it is dark.
-- `emit` in `near` glows, but cuts no hole into the dark. Emit in `paint`.
+- She is never darkened. What `near` and `front` draw is not either, so that signs and words over her head stay readable. A thing that belongs to the room says `shaded: true` on its kind (or `shaded: (it) => …`), and its `near` lies in the same dark with the same holes. In `front` it is `scene.shade((ctx) => …)`: what is drawn on that `ctx` is darkened. Whatever passes in the `front` of `withBackdrop` is.
+- `emit` in `near` glows, but cuts no hole into the dark behind her. Emit in `paint`.
 - Light goes through rock. A lamp close to a wall lights the room behind it as well.
 
 ## `look`
 
 What `<land>/look.js` exports and the land names as `look`.
 
-| key                         | default |                                                                                                                                                                                        |
-| --------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `materials`                 | needed  | `{ 1: …, 2: … }` up to 6. One that is missing looks like 1                                                                                                                             |
-| `back`                      | needed  | the wall behind `.`                                                                                                                                                                    |
-| `backs`                     | none    | walls by name, for rooms with `back: 'name'`                                                                                                                                           |
-| `passes`                    | `[]`    | what is painted into the ground, in this order                                                                                                                                         |
-| `backdrop`, `front`, `life` | none    | `(ctx, scene) => void`, every frame                                                                                                                                                    |
-| `beyond`                    | none    | `{ left, top, right, bottom }`: the backdrop goes on so many pixels past the land, or the woods of the old road begin there. With `rock: true` it is the rock of its edge that goes on |
-| `air`                       | `true`  | `false`: no beams, mist and motes of the old road's woods                                                                                                                              |
-| `reach`                     | 32      | how many pixels deep the light on edges goes into the rock, so that covers hide all of it                                                                                              |
-| `pages`                     | none    | `{ night: { materials, back, backs, passes } }`, only what differs                                                                                                                     |
-| `water`                     | blue    | see [water](water-light-sky.md#still-water)                                                                                                                                            |
-| `wave`, `screen`            | none    | see [strange](strange.md#effects-on-the-picture)                                                                                                                                       |
+| key                         | default |                                                                                                                                                                                                                                                                                                    |
+| --------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `materials`                 | needed  | `{ 1: …, 2: … }` up to 6. One that is missing looks like 1                                                                                                                                                                                                                                         |
+| `back`                      | needed  | the wall behind `.`                                                                                                                                                                                                                                                                                |
+| `backs`                     | none    | walls by name, for rooms with `back: 'name'`                                                                                                                                                                                                                                                       |
+| `passes`                    | `[]`    | what is painted into the ground, in this order                                                                                                                                                                                                                                                     |
+| `country`                   | `false` | `true`: the woods and hills of the old road stay behind the open air of the land                                                                                                                                                                                                                   |
+| `repeats`                   | none    | every so many px ground and wall look the same again, see [shift](strange.md#shift)                                                                                                                                                                                                                |
+| `backdrop`, `front`, `life` | none    | `(ctx, scene) => void`, every frame                                                                                                                                                                                                                                                                |
+| `beyond`                    | none    | `{ left, top, right, bottom }`: the backdrop goes on so many pixels past the land. Without it the land and the woods of the old road mingle in patches there, 330 px deep at its sides, as far as it stands over the ground of the road. With `rock: true` it is the rock of its edge that goes on |
+| `fringe`                    | none    | `[{ at, size, frays: 'left top' }]`: single pieces of the land's rock past its edge, in its squares, where the old road or a neighbour leaves no room for `beyond`. They crumble away on the sides that `frays` names                                                                              |
+| `air`                       | `true`  | `false`: no beams, mist and motes of the old road's woods                                                                                                                                                                                                                                          |
+| `reach`                     | 32      | how many pixels deep the light on edges goes into the rock, so that covers hide all of it                                                                                                                                                                                                          |
+| `pages`                     | none    | `{ night: { materials, back, backs, passes } }`, only what differs                                                                                                                                                                                                                                 |
+| `water`                     | blue    | see [water](water-light-sky.md#still-water)                                                                                                                                                                                                                                                        |
+| `wave`, `screen`            | none    | see [strange](strange.md#effects-on-the-picture)                                                                                                                                                                                                                                                   |
 
 Signs in the map and their material: `#` 1, `=` 2, `%` 3, `&` 4, `@` 5, `+` 6. 1, 4 and 5 are natural and roll, 2, 3 and 6 keep their corners. That is a matter of the sign, not of the paint: `masonry` on `#` gives rolling bricks.
 
 - Give all materials of a land the same `deep`. Where two meet inside the rock, two different ones show as a hard edge.
 - Where two rooms with different `back` meet, the line between the walls wanders a little. A door or a pillar there hides it.
 - `.` beside `:` is a hard edge in steps of 16 px. It needs a frame ([recipe 3](#3-a-window)) or rock between them.
+- Six are not enough for a large land: a room may name its own for the same signs, `materials: { 4: … }` beside its `map`. They hold for the squares of that room, and what it does not name it takes from the look. A [piece](moving.md#piece) keeps those of the look.
+- The woods of the old road are never seen behind the open air of a land. Where it has no `backdrop` the sky of the world shows.
 - A page of the look cannot change `backdrop`, `life`, `front` or `water`. Ask `w.plane.pageAt` in them instead.
 
 ### A complete look
@@ -100,8 +105,8 @@ const tiled = (wall, joint) => ({
 })
 
 // Strips of cloth hung up to dry under a natural roof, one in seven squares.
-function washing(b, s, k, { land }) {
-  if (!land.look.materials[s.stuff]?.soft) return
+function washing(b, s, k) {
+  if (!s.matter().soft) return
   if (!(s.flags & k.solid) || !s.open(0, 1) || !s.open(0, 2) || !s.open(0, 3)) return
   if (s.is(0, 1, k.air | k.water) || s.chance() > 0.15) return
   const top = s.roof(8) - 2
@@ -250,7 +255,7 @@ Spikes, roots and stones on natural rock. Only on materials that are `soft`; sto
 growth({ roots: 0.12, floor: (b, s) => s.chance() < 0.3 && b.tuft(s.x, s.floor(8), 4) })
 ```
 
-If something of your own hangs from the roof as well, take `roots: 0.12` or less.
+Spikes and roots end over her head, 38 px above the floor; where the passage is lower than that they are 6 px stubs. If something of your own hangs from the roof as well, take `roots: 0.12` or less.
 
 ### `torn` and `seams`
 
@@ -264,6 +269,23 @@ From `../kit/paint/edges.js`, for `look.passes` before the fittings: nothing end
 passes: [torn({ edge: '#0a0e20' }), seams({ over: (a, z) => a > 3 && z === 1 }), fittings(), growth()]
 ```
 
+### `layered` and `buried`
+
+From `../kit/paint/sunk.js`. Solid ground is a third of most pictures; these fill it with something that belongs to the land.
+
+`layered(stone, { seam, bed, thick })` is a material: `stone` as it was, and where the light of its edges ends it lies in wavy layers `thick` (37) px high. `seam` (`'#1b2449'`) is the line between them, `bed` (`'#161e40'`) every third layer.
+
+`buried({ things, often, tones, stuff })` is a pass that lays drawings into the rock, as large as the rock around allows, up to 64 px; never at an edge and never two over each other.
+
+| option   | default                             |                                                                                                                                                      |
+| -------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `things` | needed                              | a list of `(b, { x, y, size, turn, tones }) => void`, drawn around `x`, `y`, no farther than `size / 2` away. `turn` is 0 to 1, for a lean or a kind |
+| `often`  | `0.7`                               | share of the places that have something in them                                                                                                      |
+| `tones`  | `['#1b2449', '#161d3e', '#2a3666']` | what they are drawn with                                                                                                                             |
+| `stuff`  | `[1]`                               | the materials they lie in, by number                                                                                                                 |
+
+Keep all of it a little lighter than `deep` and no more, or somebody takes it for a way. An example is [recipe 14](#14-things-in-the-rock).
+
 ### A pass of your own
 
 `(b, spot, kinds, scene) => void`, run for every square near a cell. It draws once, so nothing in it moves and nothing in it shines.
@@ -272,6 +294,7 @@ passes: [torn({ edge: '#0a0e20' }), seams({ over: (a, z) => a > 3 && z === 1 }),
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `x`, `y`                          | middle and top of the square in world px                                                                      |
 | `col`, `row`, `flags`, `stuff`    | the square; `flags & kinds.solid`; its material 1 to 6                                                        |
+| `matter(dc = 0, dr = 0)`          | the material itself, of this square or a neighbour, with that of its room: `s.matter().soft`                  |
 | `chance()`                        | a number from 0 to 1, another for each call, the same whenever it is painted again                            |
 | `open(dc, dr)`, `is(dc, dr, bit)` | about a neighbour                                                                                             |
 | `floor(u)`, `roof(u)`             | the height of the painted line, `u` px from the left of the square. Never take `y` for that on natural ground |
@@ -364,13 +387,13 @@ Its square is the middle of its foot; with `wall` and `cord` that is the lower e
 
 ### `look.life` and `look.front`
 
-Drawn every frame for the whole land: `life(ctx, scene)` on the wall and the rock but behind all things, `front(ctx, scene)` before her. Both draw in world pixels. `scene` has `ox`, `oy`, `W`, `H` (what is in sight), `t`, `land`, `w`. Leave out what is not in sight yourself. For one object a thing with `near` is simpler ([recipe 13](#13-cloth-before-her)).
+Drawn every frame for the whole land: `life(ctx, scene)` on the wall and the rock but behind all things, `front(ctx, scene)` before her. Both draw in world pixels. `scene` has `ox`, `oy`, `W`, `H` (what is in sight), `t`, `land`, `w`, and in `front` also `shade` ([the dark](#the-order-of-a-picture)). Leave out what is not in sight yourself. For one object a thing with `near` is simpler ([recipe 13](#13-cloth-before-her)).
 
 What moves nearer to the eye than the land, with its own shift: leaves, a bough, legs, a beast. They go into `front` of [`withBackdrop`](life.md#withbackdrop). `withBackdrop` keeps your `look.front` and replaces your `look.backdrop`.
 
 Rules for everything before her:
 
-- nearly black or thin. A lit thing in front looks like a thing she can use
+- nearly black or thin, and `shaded` where the room is dark. A lit thing in front looks like a thing she can use
 - never over a jump, a lever or something that hurts. A beast covers her for about 2 s
 - if it is wider than she is, let it thin while she is behind it
 
@@ -1224,6 +1247,8 @@ It hangs nearer than she is and thins while she stands behind it.
 
 ```js
 const curtain = {
+  // Its room may be dark, and then so is the cloth.
+  shaded: true,
   start(it) {
     it.solid = 1
   },
@@ -1267,6 +1292,70 @@ const drying = {
 ```
 
 It is thinned with `globalAlpha`, and set back to what it was, not to 1.
+
+### 14. Things in the rock
+
+A way through deep ground that has swallowed a workshop. The room has a material of its own for `&`, in layers, and `heap` stands in the `passes` of the look.
+
+```js
+// Each draws itself around `x`, `y`, no farther than half of `size` away. `tones` are body, shade, light.
+const hoop = (b, { x, y, size, tones: [body, shade, light] }) => {
+  b.disk(body, x, y, size / 2)
+  b.disk(shade, x, y, size / 2 - 3)
+  b.d(light, x - 4, y - Math.round(size / 2) + 1, 8, 1)
+  for (const [w, h] of [
+    [size - 6, 2],
+    [2, size - 6],
+  ])
+    b.d(body, x - w / 2, y - h / 2, w, h)
+}
+const crate = (b, { x, y, size, turn, tones: [body, shade, light] }) => {
+  const [w, h] = [Math.round(size * 0.8), Math.round(size * (0.4 + 0.3 * turn))]
+  b.d(body, x - w / 2, y - h / 2, w, h)
+  for (let v = 5; v < h; v += 6) b.d(shade, x - w / 2, y - h / 2 + v, w, 1)
+  b.d(light, x - w / 2, y - h / 2, w, 1)
+}
+const jug = (b, { x, y, size, turn, tones: [body, shade, light] }) => {
+  const [w, h] = [Math.round(size * 0.6), Math.round(size * 0.9)]
+  const leans = turn < 0.5 ? -1 : 1
+  for (let v = 0; v < h; v++) {
+    const u = x - w / 2 + Math.round((leans * (v - h / 2)) / 4)
+    b.d(v % 9 === 4 ? shade : body, u, y - h / 2 + v, w, 1)
+    b.d(light, u, y - h / 2 + v, 1, 1)
+  }
+}
+export const heap = buried({
+  things: [hoop, crate, jug],
+  often: 0.8,
+  stuff: [4],
+  tones: ['#241f40', '#1c1833', '#332b52'],
+})
+
+const below = {
+  materials: { 4: layered(earth({ deep: '#17142b' }), { seam: '#241f40', bed: '#1c1833' }) },
+  map: `
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&.....l........&&&&&&&&&&&&&&&&&&&&
+&&&&..................&&&&&&&&&&&&&&&&&&
+&&&&..................&&&&&&&&&&&&&&&&&&
+&&&&..................&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+`,
+  things: { l: lamp() },
+}
+```
+
+The drawings are large and simple on purpose: at two tones above the dark nobody sees more than an outline.
 
 ## What surprises
 

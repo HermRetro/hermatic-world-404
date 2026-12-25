@@ -8,10 +8,8 @@ const R = Math.round
 const tallest = 24
 
 function bracket(b, x, y, side, tone) {
-  for (let i = 0; i < 9; i++) {
-    b.d(ink, x - side * i - 1, y + 14 - i, 3, 3)
-    b.d(tone, x - side * i, y + 14 - i, 1, 2)
-  }
+  for (let i = 0; i < 9; i++) b.d(ink, x - side * i - 1, y + 14 - i, 3, 3)
+  for (let i = 0; i < 9; i++) b.d(tone, x - side * i, y + 14 - i, 1, 2)
 }
 
 export function sling(b, x, from, to, tone = '#d48a59') {
@@ -46,6 +44,13 @@ export function fittings({
     return long <= arms && !s.open(-side * long, 0) ? long : 0
   }
 
+  // Whether boards that begin at a wall end in the open near by, on the side `way`.
+  function strutted(s, k, way) {
+    let long = 1
+    while (long <= arms && s.is(way * long, 0, k.ledge)) long++
+    return long <= arms && s.open(way * long, 0)
+  }
+
   function boards(b, s, k) {
     const { x, y } = s
     const l = x - 8
@@ -60,6 +65,8 @@ export function fittings({
       if (s.is(side, 0, k.ledge)) continue
       const end = x + side * 7
       if (!s.open(side, 0)) {
+        // The strut from the far end is enough.
+        if (strutted(s, k, -side)) continue
         bracket(b, end, y + 6, side, prop[1])
         continue
       }
@@ -165,6 +172,17 @@ export function fittings({
   return pass
 }
 
+// She is so tall, and what hangs from a roof stays over her head. In a passage too low for that it is only short.
+const her = 38
+const shortest = 6
+/** How long something may be that hangs into the open below a square, `most` rows at the farthest. */
+function hanging(s, most) {
+  let rows = 1
+  while (rows <= most && s.open(0, rows + 1)) rows++
+  return rows > most ? Infinity : Math.max(shortest, rows * 16 - her)
+}
+const below = 5
+
 /** Roots, stalactites, tufts and small growth on natural floors and roofs. */
 export function growth({
   floor = null,
@@ -176,16 +194,17 @@ export function growth({
 } = {}) {
   function pass(b, s, k, scene) {
     if (!(s.flags & k.solid)) return
-    const material = scene.land.look.materials[s.stuff] ?? scene.land.look.materials[1]
+    const material = s.matter()
     if (stones && s.chance() < stones && deepIn(s) && material.stones) {
       b.rock(s.x + s.chance() * 8 - 4, s.y + 12, 5 + s.chance() * 8, 5 + s.chance() * 7, material.stones)
     }
     if (!material.soft) return
     if (s.open(0, 1) && !s.is(0, 1, k.climb | k.water)) {
+      const room = hanging(s, below)
       if (s.chance() < spikes) {
         for (let n = 0; n < 2; n++) {
           const u = s.chance() * 15
-          const long = 6 + s.chance() * 19
+          const long = Math.min(room, 6 + s.chance() * 19)
           const start = s.roof(u) - 2
           for (let j = 0; j < long; j++) {
             const w = R(5 * (1 - j / long) ** 1.3)
@@ -196,13 +215,13 @@ export function growth({
       }
       if (s.chance() < roots) {
         const u = s.chance() * 14
-        b.hanging(s.x - 8 + u, s.roof(u) - 1, 12 + s.chance() * 34)
+        b.hanging(s.x - 8 + u, s.roof(u) - 1, Math.min(room, 12 + s.chance() * 34))
       }
       roof?.(b, s, k, scene)
     }
     if (s.open(0, -1) && !s.is(0, -1, k.water | k.thorn)) floor?.(b, s, k, scene)
   }
-  pass.along = 5
+  pass.along = below
   pass.across = 3
   return pass
 }

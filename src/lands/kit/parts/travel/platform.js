@@ -23,6 +23,7 @@ const kind = {
   net: 'coach',
   mark: () => 'stop',
   layer: -2,
+  shaded: true,
   reach: 14,
   box: boardsOf,
   start(it, w) {

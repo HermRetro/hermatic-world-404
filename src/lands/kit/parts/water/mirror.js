@@ -126,12 +126,6 @@ function take(it, b, w, t) {
   ink.imageSmoothingEnabled = false
   ink.clearRect(0, 0, it.sheet.width, it.sheet.height)
   ink.save()
-  // Posts and banks stand in it.
-  ink.beginPath()
-  openings(w, { left, right, top: surface, bottom: surface + deep }, (x, y, u, v) =>
-    ink.rect(x - left, y - surface, u - x, v - y),
-  )
-  ink.clip()
   // From here on the world is painted upside down, with the water line along the upper edge.
   ink.setTransform(1, 0, 0, -1, -left, surface)
   const top = surface - deep
@@ -195,6 +189,13 @@ function lay(it, b, w, t) {
     ctx.drawImage(sheet, from - left, j, to - from, tall, from + shift, surface + j, to - from, tall)
   const fading = Math.min(40, whole / 3)
   const part = (j) => Math.max(1, Math.min(4, Math.ceil(((whole - j) / fading) * 4))) / 4
+  ctx.save()
+  // Posts and banks stand in it.
+  ctx.beginPath()
+  openings(w, { left, right, top: surface, bottom: surface + deep }, (x, y, u, v) =>
+    ctx.rect(x, y, u - x, v - y),
+  )
+  ctx.clip()
   for (let j = shore; j < deep;) {
     const from = j
     const [shift, bright] = [shiftAt(j, t), part(j)]
@@ -212,7 +213,7 @@ function lay(it, b, w, t) {
     ctx.globalAlpha = 0.3 * part(j)
     if (bright) ctx.fillRect(from, surface + j, to - from, 1)
   }
-  ctx.globalAlpha = 1
+  ctx.restore()
   const { e, f } = ctx.getTransform()
   for (const { x, y, radius, color, power } of it.shine)
     emit(ctx, x - e, 2 * surface - (y - f), radius * 0.6, color, power * 0.45)

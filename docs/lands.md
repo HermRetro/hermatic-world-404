@@ -60,6 +60,7 @@ One square is 16 px. A room is 40 by 20 squares, one screen, or a multiple of it
   then: [{ at: [4, 6], map: `...` }],              // the old page: only what differs, a space changes nothing
   pages: { night: [{ at: [4, 6], map: `...` }] },  // any number of others; no letters on any of them
   back: 'pantry', dark: 0.85, music: ['...'],      // a wall from look.backs, darkness, tunes
+  materials: { 4: earth({}) },                     // other materials for the same signs, only in this room
   fine: ['pit 12,18'],           // what tools/lands/check.mjs complains about and is meant so
 }
 ```
@@ -77,6 +78,7 @@ One square is 16 px. A room is 40 by 20 squares, one screen, or a multiple of it
 | `-` `_`     | boards · boards air          | she jumps up through them and drops down from them; `_` in open air                  |
 | `\|` `!`    | climb · climb air            | rope or vine; `!` in open air                                                        |
 | `$`         | climb boards                 | ladder; its top carries her                                                          |
+| `;`         | climb boards air             | the same ladder in open air                                                          |
 | `~`         | water                        | still water, its skin 3 px below the top of the row                                  |
 | `^`         | thorn                        | winds her back                                                                       |
 | `*`         | solid nothing                | nothing of this land: whoever lies below answers, another land, the old road or rock |
@@ -87,7 +89,7 @@ Letters and digits are things from the room's `things`. Their square is open and
 
 ### Look
 
-`look` holds `materials: { 1: earth({}), 2: masonry({}), 3: timber({}) }`, `back: backing({})` and `backs` for the walls, `passes: [fittings(), growth({})]` (needed, painted into the ground once), `water`, `air: false` for no beams, mist and motes of the old road's woods, `backdrop(ctx, scene)` behind open air, `life(ctx, scene)` on the ground, `front(ctx, scene)` before her, `screen(scene)` for effects, `wave(call, w)` for the colour of rings and `pages: { night: { ... } }` for what differs on a page. `burrows/look.js` is a short example; the chapter look-and-sound explains each of them, the brush and the lamps.
+`look` holds `materials: { 1: earth({}), 2: masonry({}), 3: timber({}) }`, `back: backing({})` and `backs` for the walls, `passes: [fittings(), growth({})]` (needed, painted into the ground once), `water`, `air: false` for no beams, mist and motes of the old road's woods, `backdrop(ctx, scene)` behind open air, `country: true` for the old road's woods there, `life(ctx, scene)` on the ground, `front(ctx, scene)` before her, `screen(scene)` for effects, `wave(call, w)` for the colour of rings and `pages: { night: { ... } }` for what differs on a page. `burrows/look.js` is a short example; the chapter look-and-sound explains each of them, the brush and the lamps.
 
 ### Switched on, loaded, left
 
@@ -223,12 +225,12 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | `given(it, w)`               | somebody has taken it out of her hands for good, just before it is gone                                                    |
 | `follows(it, w)`             | true if it goes with her over a `w.shift`; `shifted(it, w, dx)` moves what it remembers                                    |
 | `paint(it, b, w, t)`         | in paint: behind her, in world pixels, sorted by `layer`                                                                   |
-| `over(it, b, w, t)`          | in paint: after the water; `near(it, b, w, t)` before her                                                                  |
+| `over(it, b, w, t)`          | in paint: after the water; `near(it, b, w, t)` before her, in the dark with `shaded`                                       |
 | `shade(it, lights, view)`    | in paint: takes light away; `screen(it, w)` answers effects over the picture                                               |
 | `mark(it, w)`                | for the map: `'fire'`, `'stop'`, `'left'` or null                                                                          |
 | `hum(it, w)`                 | what the handheld records there, a name or `{ name, loud }`                                                                |
 
-Flags: `always`, `returns`, `reach`, `layer`, `grip`, `steps`, `sign: { x, y }` (place of the E mark), `both` (needs both hands), `stands` (not from a rope), `runsOn` (a clock in it: it steps while its page is gone), `paintsWater`, `floats`, `animal`, `sound`, `name`. Only their own families of parts read `hole`, `net`, `plugs`, `ring`, `shapes`, `tall`, `nest`, `breaks`, `shards`, `buried`, `rolls`, `pace`, `lifts`, `naps`, `place`, `square`.
+Flags: `always`, `returns`, `shaded`, `reach`, `layer`, `grip`, `steps`, `sign: { x, y }` (place of the E mark), `both` (needs both hands), `stands` (not from a rope), `runsOn` (a clock in it: it steps while its page is gone), `paintsWater`, `floats`, `animal`, `sound`, `name`. Only their own families of parts read `hole`, `net`, `plugs`, `ring`, `outline`, `shapes`, `tall`, `nest`, `breaks`, `shards`, `buried`, `rolls`, `pace`, `lifts`, `naps`, `place`, `square`.
 
 **One step** goes in this order: time, sky, sounds arriving (`hear`) · waking and sleeping, `pool` · `box`, `floor`, `rope` · held places let go · her hands, then E (`use`) · `light` · `step` of the lands · `step` of the things · `push`, her body, `landed` and `bumped` · `touch` · thorns · hidden corners, darkness. So a thing that moves solid ground uses `w.glide`; setting `it.x` alone counts one step later. While she is wound back everything after the held places rests, while she reads a paper everything rests. During `w.stopped` only she moves: no `step` and no `push` is called. A `w.call` out of a step is heard at once.
 
@@ -264,7 +266,7 @@ All of these may be called from hooks of the rules. **Those marked o only read a
 | o   | `w.plane.filled(x, from, to, old)`, `w.plane.boards(x, y, old)`, `w.plane.wet(x, y, old)`, `w.plane.sharp(x, y, old)`, `w.plane.rope(x, y, old)`: the squares                                                                                                                                                                                                   |
 | o   | `w.plane.landAt(x, y)`, `w.plane.pageAt(x, y, old)`, `w.plane.stuffAt(x, y, old)`, `w.plane.bitsAt(col, row)`: land, page, material, flags there                                                                                                                                                                                                                |
 |     | **water, light, sky, sound, words**                                                                                                                                                                                                                                                                                                                             |
-| o   | `w.levelAt(x, y)`: height of the water there or null. `w.surface(h)`: of the water she is in                                                                                                                                                                                                                                                                    |
+| o   | `w.levelAt(x, y)`: height of the water there or null; `w.skinBetween(x, from, to)`: the highest of a basin between two heights. `w.surface(h)`: of the water she is in                                                                                                                                                                                          |
 | o   | `w.lit(x, y, hot)`: light there, 0 to 1; `w.lights` all of it. `w.dark`, `w.quiet`: how dark and how still it is round her. `w.starry(x, y)`: whether stars show                                                                                                                                                                                                |
 | o   | `w.hour()`: 0 to 24. `w.weather()`: `clear rain storm fog snow wind stars`. `w.sheltered(x, y)`: whether rain keeps out                                                                                                                                                                                                                                         |
 | o   | `w.sky.at(x)`: amounts of rain, wind, night. `w.sky.clock()`, `w.sky.day()`: the clock outside. `w.sky.struck`: the hour that strikes now. `w.sky.asked()`: a weather that was ordered                                                                                                                                                                          |

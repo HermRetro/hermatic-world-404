@@ -696,3 +696,15 @@ test('A floor that is only for others holds a stone and lets her fall through', 
   assert.equal(it.y, thread.y)
   assert.equal(h.y, floor)
 })
+
+test('A floor that is only for her holds her and lets a stone fall through', () => {
+  const { w, h, land, run } = open(bench, at(70))
+  const sheet = { floorAt: { kind: 'boards', hers: true }, floor: (it) => it.y }
+  const thread = w.add(land, { kind: sheet, w: 160, h: 6, ...at(70, 13) })
+  const it = w.add(land, { ...stone({ id: 'held' }), ...at(68, 12) })
+  place(h, at(72, 12))
+  run('', 200)
+  assert.ok(h.ground === thread)
+  assert.equal(h.y, thread.y)
+  assert.ok(it.under !== thread && it.y > thread.y)
+})

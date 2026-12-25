@@ -32,14 +32,19 @@ function tunnel(it, w) {
   const [x, y] = [it.x + side * seat, it.y]
   const at = (dx, dy, bend) => ({ x: x + side * dx, y: y + dy, bend })
   const wall = [130, 180, 230].every((dx) => !openAt(w, x + side * dx, y - 20))
-  if (wall) return [at(0, 0), at(350, 0)]
-  return [at(0, 0), at(96, 0, 40), at(226, 76, 50), at(350, 76)]
+  const down = wall ? 0 : 76
+  // Water or a cave behind the hill: the dug part ends with a square of earth before it.
+  const buried = (dx) => !openAt(w, x + side * (dx + 48), y + down - 20)
+  const end = [350, 330, 310].find(buried) ?? 290
+  if (wall) return [at(0, 0), at(end, 0)]
+  return [at(0, 0), at(96, 0, 40), at(226, 76, 50), at(end, 76)]
 }
 
 const kind = {
   net: 'moles',
   mark: () => 'stop',
   layer: -2,
+  shaded: true,
   reach: 30,
   sign: { x: 0, y: -14 },
   box: boardsOf,

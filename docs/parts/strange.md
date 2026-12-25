@@ -114,7 +114,7 @@ It is real for her only: loads stay on the plain page unless they have `era: 'th
 `?` looks solid and lets her in. `,` is open but painted over until she has been in the `?` it touches. All hidden squares that touch, side by side or one above the other, are one veil and open together in a third of a second, with the event `secret`. It is kept for good.
 
 - Three rows high, or two if she has to crawl.
-- A letter among them is hidden too, and its thing is not painted before. A rope or a ladder right beside one of them is hidden with it. Boards and water are not.
+- A letter among them is hidden too, and its thing is not painted before. A rope or a ladder right beside one of them is hidden with it, and so are boards, water and thorns with nothing but hidden squares and rock around them.
 - From outside nothing at all shows that it is there, not even an edge.
 - At least one `?` has to be where she can walk in. A `,` alone is an open place nobody can see into, for her as well.
 - The name in the save is made of the place of the veil. Do not move it once somebody has played.
@@ -180,11 +180,10 @@ function again(land, w) {
 ```
 
 - Call it from the `step` of the land, never of a thing.
-- `dx` is a multiple of 16, or it throws. Set `look.repeats` to the period, a multiple of 256, so that ground and wall are painted the same.
+- `dx` is a multiple of 16, or it throws. Set `look.repeats` to the period, a multiple of 256, so that ground and wall are painted the same. Their patterns close: over the last 112 px of a period they go over into the first, patch by patch.
 - False, and nothing moves, while she rides, is wound back, hangs from something that stays, or if there is no room and no ground over there. Ask again in the next step.
 - Loads she carries, squares that follow and sounds come along. A loose crate stays, unless it is named in `also`.
 - She sees half a screen to each side, and more on a wide one: keep a whole stretch that looks the same on both sides of the line, with the same things in it. Three stretches are enough; she is always in the middle one.
-- The wall behind has a straight edge where one period ends and the next begins, because its pattern does not close. Put a pillar, a door frame or an opening there.
 - Levers in all stretches need the same signal, or she sees one change.
 - `w.shifted` is how far she has been moved in all, `land.shifted` in this land: drift and patterns that must not jump add it.
 
@@ -564,7 +563,7 @@ at(
 | `onReal`  |                  | `(it, w)`                                                                                                                                          |
 | `dries`   | 8                | seconds until a blot is gone                                                                                                                       |
 
-It cannot be a wall. For rock that comes from ink, use `sets` and [put](#put). `pour(it, w)` and `drain(it, w)` do the same without her. A shelf 40 px up can be reached with a jump from the floor (63 px), 64 px cannot.
+It cannot be a wall. For rock that comes from ink, use `sets` and [put](#put). `pour(it, w)` and `drain(it, w)` do the same without her. If ink comes from something else than the bottle, spread `outlined` into a kind of its own with another `prompt` and `use`. A shelf 40 px up can be reached with a jump from the floor (63 px), 64 px cannot.
 
 ## The handheld, tapes and tunes
 
@@ -704,7 +703,7 @@ Every effect takes `area` (`{ left, top, right, bottom }` or `{ x, y, radius }` 
 
 She is drawn on a sheet of her own and is never touched, except that [late](#late) and [trails](#trails) show her too.
 
-[mosaic](#mosaic), [snow](#snow), [smear](#smear) and [tear](#tear) are large: if they cover more than a quarter of the picture only one of them shows, and the next waits until it has gone. One effect at a time is enough for the eye too. Snow costs about 9 ms a frame without a graphics chip, fog and mosaic about 3.
+[mosaic](#mosaic), [snow](#snow), [smear](#smear) and [tear](#tear) are large: if they cover more than a quarter of the picture only one of them shows, and the next waits until it has gone. One effect at a time is enough for the eye too. `snow`, `tones`, `missing` and `swapped` go through the graphics chip together, so several of them cost little more than one. Without a chip they are rougher, tints and ready-made noise, and take a third of the time; fog and mosaic take about 3 ms.
 
 "Calm" below is reduced motion (`w.reduced`), and `--calm` in `tools/lands/shoot.mjs`.
 
@@ -734,11 +733,11 @@ Rows in the wrong order. `band` (16) px, `every` (1.6) s two change places. She 
 
 ### `trails`
 
-What moves leaves `count` (3) pictures behind, `every` (0.13) s apart. Fits any room. Calm: the same; it has no calm version, so leave it out with `w.reduced ? [] : [trails()]`.
+What moves leaves `count` (3) pictures behind, `every` (0.13) s apart. Fits any room. Calm: one faint copy of her that stands where she was a step ago.
 
 ### `late`
 
-This part shows what was there `by` (0.5) s ago, with her in it. For mirrors, windows and screens in a room, not for ground. Calm: the same; it has no calm version.
+This part shows what was there `by` (0.5) s ago, with her in it. For mirrors, windows and screens in a room, not for ground. Calm: it shows what is there now.
 
 ### `elsewhere`
 
@@ -768,7 +767,11 @@ A dead channel: everything painted brighter than `cut` is noise that stays, the 
 | `drift`                 | 11       | px/s down, or `[across, down]`                                                                                     |
 | `grain`                 | 2        | px, or `[wide, high]`                                                                                              |
 | `hush`                  | 0        | 0 to 1: so much of the ground is gone from the picture. Only what lives stays to be seen. `w.quiet` is made for it |
-| `clear`                 | `[]`     | up to 8 circles `{ x, y, r }` without snow                                                                         |
+| `clear`                 | `[]`     | up to 12 circles `{ x, y, r }` and 8 plots `{ left, top, right, bottom }` without snow                             |
+| `fray`                  | 0        | px by which the edge of a plot is frayed                                                                           |
+| `shade`                 | 0        | 0 to 1: light and shade of the picture as more or fewer light grains; from `bright` on it comes out plain          |
+| `stays`                 | 0        | 0 to 1: how much of that is left in the air while the ground is hushed                                             |
+| `written`               | 1        | 0 to 1: a new picture is written from top to bottom                                                                |
 | `tones`                 | `living` | the two colours of what lives                                                                                      |
 | `air`, `ground`, `life` | blues    | colours                                                                                                            |
 

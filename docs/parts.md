@@ -326,18 +326,18 @@ Words are written by the writer into `texts.js`, never by you.
 
 ## Secrets, and ground that changes
 
-| part                                                                    | what it is for                                                                 | from                         |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------- |
-| [hidden corners](parts/strange.md#veils)                                | secret rooms and secret passages behind rock that looks solid                  |                              |
-| [pages](parts/strange.md#pages)                                         | another version of a room: the lever that turns it, day and night, dream       |                              |
-| [to change a page](parts/strange.md#change)                             | `w.change` writes what pages read and keeps her out of the rock                |                              |
-| [to rewrite squares](parts/strange.md#put)                              | `w.plane.put` changes squares for good: a wall that opens, a bridge that stays |                              |
-| [the old page](parts/strange.md#the-old-page)                           | what was here once, seen and walked on through the handheld                    |                              |
-| [`hole`](parts/strange.md#hole)                                         | the clean cut a loose square is missing from; opens things when it is filled   | `parts/squares/hole.js`      |
-| [`outline`](parts/strange.md#outline)                                   | a white line that is there once she pours ink into it: a step, a bridge        | `parts/instruments/index.js` |
-| [`pour`](parts/strange.md#outline), [`drain`](parts/strange.md#outline) | fills or empties an outline from a rule                                        | `parts/instruments/index.js` |
-| [upside down](parts/strange.md#turn)                                    | `w.turn` lets her, a load or an animal fall the other way: walking on the roof |                              |
-| [places that look the same](parts/strange.md#shift)                     | `w.shift` moves her unseen to a place that looks the same                      |                              |
+| part                                                                          | what it is for                                                                 | from                         |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------- |
+| [hidden corners](parts/strange.md#veils)                                      | secret rooms and secret passages behind rock that looks solid                  |                              |
+| [pages](parts/strange.md#pages)                                               | another version of a room: the lever that turns it, day and night, dream       |                              |
+| [to change a page](parts/strange.md#change)                                   | `w.change` writes what pages read and keeps her out of the rock                |                              |
+| [to rewrite squares](parts/strange.md#put)                                    | `w.plane.put` changes squares for good: a wall that opens, a bridge that stays |                              |
+| [the old page](parts/strange.md#the-old-page)                                 | what was here once, seen and walked on through the handheld                    |                              |
+| [`hole`](parts/strange.md#hole)                                               | the clean cut a loose square is missing from; opens things when it is filled   | `parts/squares/hole.js`      |
+| [`outline`](parts/strange.md#outline), [`outlined`](parts/strange.md#outline) | a white line that is there once she pours ink into it: a step, a bridge        | `parts/instruments/index.js` |
+| [`pour`](parts/strange.md#outline), [`drain`](parts/strange.md#outline)       | fills or empties an outline from a rule                                        | `parts/instruments/index.js` |
+| [upside down](parts/strange.md#turn)                                          | `w.turn` lets her, a load or an animal fall the other way: walking on the roof |                              |
+| [places that look the same](parts/strange.md#shift)                           | `w.shift` moves her unseen to a place that looks the same                      |                              |
 
 ## Something that is wrong with the world
 
@@ -404,6 +404,7 @@ Never let the only way out need a tool she may not have, see [what her tools do]
 | [`fittings`](parts/look-and-sound.md#fittings)                                                                                                                               | makes boards, ropes, ladders and thorns visible: every look needs it  | `paint/fittings.js`    |
 | [`growth`](parts/look-and-sound.md#growth)                                                                                                                                   | grass, roots, spikes and stones along the rock                        | `paint/fittings.js`    |
 | [`torn`](parts/look-and-sound.md#torn-and-seams), [`seams`](parts/look-and-sound.md#torn-and-seams)                                                                          | uneven ends of walls in the open, and of one ground on another        | `paint/edges.js`       |
+| [`layered`](parts/look-and-sound.md#layered-and-buried), [`buried`](parts/look-and-sound.md#layered-and-buried)                                                              | layers in deep rock, and things that lie in it                        | `paint/sunk.js`        |
 | [`sling`](parts/look-and-sound.md#fittings)                                                                                                                                  | draws a rope in a pass of your own                                    | `paint/fittings.js`    |
 | [`decor`](parts/look-and-sound.md#decor)                                                                                                                                     | furniture, a machine, a tree: anything that only stands there         | `paint/decor.js`       |
 | [`still`](parts/look-and-sound.md#still)                                                                                                                                     | a drawing made once, for use in `paint`                               | `paint/decor.js`       |

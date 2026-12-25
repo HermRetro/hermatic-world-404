@@ -122,6 +122,7 @@ export function ride(art) {
     },
     light: art.light,
     paint: art.paint && ((it, b, w, t) => drawn(it, w, () => art.paint(it, b, w, t))),
+    shaded: true,
     near: art.near && ((it, b, w, t) => drawn(it, w, () => art.near(it, b, w, t))),
   }
   return (options) => {
