@@ -217,6 +217,21 @@ test('She is told once when nothing can be saved, and it is saved as soon as the
   assert.equal(noticeOf(g), unsaved, 'and again the next time')
 })
 
+test('On the voyage the warning does not take the place of every answer', () => {
+  const storage = store()
+  const { g } = page(storage)
+  g.away = true
+  g.journey = {}
+  storage.full = true
+  recordEvent(g, 'repair', storage)
+  assert.equal(noticeOf(g), unsaved)
+  noticeSeen(g, 4)
+  recordEvent(g, 'gather', storage)
+  assert.notEqual(noticeOf(g), unsaved)
+  recordEvent(g, 'camp', storage)
+  assert.equal(noticeOf(g), unsaved)
+})
+
 test('What a campfire could not save is saved with the next thing that can be', () => {
   const storage = store()
   const { g, w, play } = page(storage)

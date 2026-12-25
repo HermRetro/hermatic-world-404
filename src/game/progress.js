@@ -33,18 +33,19 @@ export function recordEvent(g, event, storage) {
   else if (event === 'win') {
     const saved = write(g, storage)
     if (g.away) g.journey.saved = saved
-  } else if (event === 'camp' && !g.away) g.saveAge = write(g, storage) ? 0 : Infinity
+  } else if (event === 'camp' && !g.away) g.saveAge = write(g, storage, '', true) ? 0 : Infinity
   else if (g.away && (event === 'camp' || milestones.has(event))) {
-    g.journey.saved = write(g, storage)
+    g.journey.saved = write(g, storage, '', event === 'camp')
   }
 }
 
 // Saves while she plays. If it does not work she is told once, until it works again, and at every campfire.
 // What did not get into the save before goes there with the next thing that does.
-function write(g, storage, only) {
+/** @param {'' | 'errands' | 'country'} only */
+function write(g, storage, only = '', atFire = false) {
   const saved = saveProgress(g, storage, g.unsaved ? '' : only)
   if (saved) g.warning = 0
-  else if (!g.unsaved || !only) g.warning = 3.6
+  else if (!g.unsaved || atFire) g.warning = 3.6
   g.unsaved = !saved
   return saved
 }

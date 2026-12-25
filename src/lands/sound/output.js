@@ -283,6 +283,7 @@ function sane(way, tones, place) {
 
 /** Opens the way out: the given audio context, or the bridge of the desktop player. */
 export function output(sound, context) {
+  /** @type {ReturnType<typeof browserOutput> & { step?: (dt: number) => void }} */
   const out = context ? browserOutput(context) : bridgeOutput(sound)
   return {
     ...out,
