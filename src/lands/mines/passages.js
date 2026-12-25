@@ -1,5 +1,4 @@
 import { at } from '../kit/place.js'
-import { cart } from '../kit/parts/rides/index.js'
 import { gate } from '../kit/parts/gates/gate.js'
 import { hatch } from '../kit/parts/gates/hatch.js'
 import { moleStop } from '../kit/parts/travel/index.js'
@@ -39,22 +38,6 @@ const rides = [
     }),
   ),
   at(5, 15, moleStop({ stop: 'mines', side: -1 })),
-  // The Round: level to the fork at column 128, then down over the fire.
-  at(
-    102,
-    15,
-    cart({
-      id: 'cart',
-      to: [
-        [15, 0, 2],
-        [25, 5, 2],
-        [28, 5.6, 2],
-        [37, 19, 3],
-        [40, 20],
-      ],
-      calls: 'bell',
-    }),
-  ),
 ]
 
 // Three over the Gap, four in the shaft to the clockwork.

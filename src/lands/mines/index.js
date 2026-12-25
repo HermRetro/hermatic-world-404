@@ -27,6 +27,8 @@ export default withBackdrop(
     natural: new Set([1, 4, 5]),
     hears: { speed: 160, wet: 480, rings: 28, deaf },
     steps: true,
+    // How the points of the Round lie.
+    fresh: { points: 0 },
     ground(land, w) {
       if (w.on(land, 'heart')) open(land, w)
     },

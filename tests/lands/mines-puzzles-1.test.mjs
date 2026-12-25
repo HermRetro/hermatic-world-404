@@ -477,3 +477,141 @@ test('She keeps it: after loading it is on the desk, and the fork can still be a
   }
   assert.ok(w.found.has('item:fork'))
 })
+
+// 7, Behind You.
+
+/** At one of the three stations, with the cart waiting there. */
+const station = { shaft: [102, 16], points: [142, 36], watch: [140, 14] }
+const atThe = (name, more) => {
+  const all = begin(...station[name], more)
+  const { h, run, use, thing, land } = all
+  all.cart = thing('cart')
+  all.lies = () => land.kept.points
+  all.near = () =>
+    Object.keys(station).find((one) => {
+      const { x, y } = at(...station[one])
+      return Math.abs(h.x - x) < 60 && Math.abs(h.y - y) < 24
+    })
+  /** Rides to the other end, and rings after so many steps on the way. */
+  all.ride = (rings = [], keys = '') => {
+    use()
+    assert.ok(
+      run('', 90, () => h.ride?.phase === 'go'),
+      'she is in it',
+    )
+    let n = 0
+    for (; h.ride && n < 1500; n++) run(keys + (rings.includes(n) ? '+use' : ''), 1)
+    assert.ok(!h.ride, 'it arrives')
+    run('', 6)
+    return all.near()
+  }
+  /** Goes to the middle of a station, where the cart is. */
+  all.back = (name) => {
+    Object.assign(h, { ...at(...station[name]), vx: 0, vy: 0 })
+    run('', 6)
+  }
+  return all
+}
+
+test('Her bell is always behind her: rung anywhere before the fork it turns the points for the next ride', () => {
+  for (const keys of ['', 'right'])
+    for (const n of [0, 6, 20, 45, 80, 110]) {
+      const all = atThe('shaft')
+      assert.equal(all.ride([n], keys), 'points', `${keys} rung after ${n}`)
+      all.run('', 300)
+      assert.equal(all.lies(), 1, `${keys} rung after ${n}`)
+    }
+})
+
+test('Rung once and gone back in silence, the next ride goes up to the Night Watch, and from there home', () => {
+  const { w, land, run, ride, back, lies, cart } = atThe('shaft')
+  assert.equal(ride([60]), 'points')
+  run('', 300)
+  assert.equal(lies(), 1)
+  back('points')
+  assert.equal(ride(), 'shaft')
+  back('shaft')
+  assert.equal(ride(), 'watch')
+  assert.equal(cart.on, 1)
+  back('watch')
+  assert.equal(ride([10]), 'shaft')
+  run('', 400)
+  assert.equal(lies(), 0, 'on the way back a bell turns them as well')
+  back('shaft')
+  assert.equal(ride(), 'points')
+  assert.ok(w.on(land, 'heart') === false)
+})
+
+test('Two rings undo each other, and the arm shows it a moment after the points', () => {
+  const { w, land, run, ride, lies, thing } = atThe('shaft')
+  assert.equal(ride([20, 90]), 'points')
+  run('', 500)
+  assert.equal(lies(), 0)
+  assert.ok(land.state.turned > 0)
+  assert.ok(thing('arm-points') && w.time > land.state.turned)
+})
+
+test('Whoever turns round before the fork and waits for her bell is up there at once', () => {
+  const { h, run, use, cart, near, lies } = atThe('shaft')
+  use()
+  run('', 60, () => h.ride)
+  run('', 60, () => h.ride.phase === 'go')
+  run('use', 2)
+  // Pumping back and forth in front of the points until the ring has come by.
+  for (let n = 0; n < 40 && !lies(); n++) {
+    run('right', 200, () => cart.s > 200)
+    run('left', 200, () => cart.s < 140)
+  }
+  run('right', 1500, () => !h.ride)
+  assert.equal(near(), 'watch')
+})
+
+test('From every station the cart comes when it is called, from wherever it is', () => {
+  for (const from of Object.keys(station))
+    for (const to of Object.keys(station)) {
+      if (from === to) continue
+      const all = atThe(from)
+      const { cart, run, use, back } = all
+      // First it is fetched here, and then from there.
+      if (from !== 'shaft') {
+        use()
+        run(
+          '',
+          1500,
+          () =>
+            cart.bound === null && cart.next === null && Math.abs(cart.x - at(...station[from]).x) < 4,
+        )
+      }
+      back(to)
+      use()
+      run('', 60)
+      assert.ok(cart.bound !== null || cart.next !== null, `${from} to ${to}: it has heard her`)
+      run('', 1500, () => cart.bound === null && cart.next === null)
+      const { x, y } = at(...station[to])
+      assert.ok(
+        Math.abs(cart.x - x) < 10 && Math.abs(cart.y - y) < 10,
+        `${from} to ${to}: ${where(cart)}`,
+      )
+    }
+})
+
+test('Let go on the way it rolls on, and loaded in the middle of it the points lie as they lay', () => {
+  const one = atThe('shaft', { kept: { points: 1 } })
+  one.use()
+  one.run('', 60, () => one.h.ride)
+  one.run('', 100)
+  one.run('jump', 2)
+  assert.ok(!one.h.ride)
+  one.run('', 1500)
+  assert.ok(one.cart.bound === null && one.cart.trip === null)
+  assert.equal(where(one.cart), '140,14')
+  const two = atThe('shaft', { kept: { points: 1 } })
+  assert.equal(two.ride(), 'watch')
+  // Wound back on the way she stands where she got in, or arrives.
+  const three = atThe('points', { kept: { points: 1 } })
+  three.use()
+  assert.ok(
+    three.run('', 1500, () => three.cart.bound === null && Math.abs(three.cart.x - at(142, 0).x) < 4),
+  )
+  assert.equal(three.ride(), 'shaft')
+})

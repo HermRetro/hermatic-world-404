@@ -6,6 +6,7 @@ import { knock } from './knock.js'
 import { lampRoom } from './lamp-room.js'
 import { points } from './points.js'
 import { pool } from './pool.js'
+import { theRound } from './round.js'
 import { shiftChange } from './shift-change.js'
 import { watch } from './watch.js'
 
@@ -14,6 +15,7 @@ export const puzzles = [
   shiftChange,
   adit,
   lampRoom,
+  theRound,
   hall,
   causeway,
   fifthCup,
