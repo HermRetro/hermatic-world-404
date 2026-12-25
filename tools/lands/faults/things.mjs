@@ -2,6 +2,7 @@
 import { floorUnder, looks, roofOver } from '../../../src/lands/kit/parts/movers/machinery.js'
 import { colOf, rowOf, size, solid } from '../../../src/lands/kit/tiles.js'
 import { keeps } from '../specs.mjs'
+import { body } from '../world.mjs'
 
 /** Built into something, or put there by something: it has no place of its own that could be wrong. */
 const lent = (it) => !!it.aboard || !!it.fresh
@@ -93,6 +94,30 @@ export function buried({ land, cols, firm, fixed, inside }, tell) {
   }
 }
 
+/**
+ * She stands on whole pixels, so on a box that ends between two of them she finds no hold. This lets everything
+ * that carries her move for a moment with her beside it.
+ */
+export function uneven({ w, land }, tell) {
+  const rests = { land: land.id, step: () => null }
+  for (const it of [...land.things]) {
+    if (!it.kind?.box || it.gone || !Number.isFinite(it.x)) continue
+    w.hero = { ...body(it.x, it.y), ride: rests }
+    let off = null
+    try {
+      for (let n = 0; n < 48 && !off; n++) {
+        w.step(w.hero, {}, 1 / 120)
+        off = w.boxesOf(it).find(({ top }) => top % 1)
+      }
+    } catch {}
+    if (off) {
+      const text =
+        'the top of ' + it.name + ' lies between two pixels (' + off.top + '), so she cannot stand on it'
+      tell.thing('top', false, it, text)
+    }
+  }
+}
+
 const overlap = (a, b) =>
   Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 &&
   Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4
@@ -100,6 +125,8 @@ const apart = (a, b) =>
   (a.era && b.era && a.era !== b.era) ||
   (a.page && b.page && ![a.page].flat().some((name) => [b.page].flat().includes(name)))
 const used = ({ kind }) => !!kind?.use
+// A load that hangs on its hook or lies in its bowl is taken from there and put back.
+const holds = (it, load) => load.weight !== undefined && !!it.kind.wants
 
 /** Two things in one place: solid ones inside each other, or two of which E finds only one. */
 export function crowds({ land, poses }, tell) {
@@ -113,6 +140,8 @@ export function crowds({ land, poses }, tell) {
       else if (
         used(it) &&
         used(other) &&
+        !holds(it, other) &&
+        !holds(other, it) &&
         Math.abs(it.homeX - other.homeX) < 6 &&
         Math.abs(it.homeY - other.homeY) < 6
       )

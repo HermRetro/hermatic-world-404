@@ -1,5 +1,5 @@
 // The ground: whether it holds together, what boards hang from, and passages she does not fit through.
-import { climb, ledge, thorn, veil, water } from '../../../src/lands/kit/tiles.js'
+import { climb, ledge, solid, thorn, veil, water } from '../../../src/lands/kit/tiles.js'
 import { around, clumps, runs } from './site.mjs'
 import { count } from './text.mjs'
 
@@ -105,6 +105,34 @@ export function gaps({ rows, cols, open, firm, is }, tell) {
       const level = open(c, r - 1) && open(c - 1, r - 1) && open(c + 1, r - 1)
       if (hole && level && !is(c, r, climb | water | ledge) && !is(c, r + 1, climb | ledge))
         tell.spot('gap', false, c, r, 'a gap one square wide in the floor')
+    }
+}
+
+/**
+ * Natural ground rises gently, but only out of natural ground. Beside a built floor a single square of it looks
+ * like a slope and stops her.
+ */
+export function steps({ land, rows, cols, open, firm, inside }, tell) {
+  const { stuff, bits, lean } = land.sheet
+  const rock = (c, r, natural) => {
+    const i = r * cols + c
+    return inside(c, r) && !lean[i] && (bits[i] & solid) > 0 && land.natural(stuff[i]) === natural
+  }
+  for (let r = 2; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      if (!rock(c, r, true) || [1, 2].some((up) => !open(c, r - up))) continue
+      for (const [side, word] of [
+        [-1, 'left'],
+        [1, 'right'],
+      ])
+        if ([0, 1].every((up) => open(c + side, r - up)) && rock(c + side, r + 1, false))
+          tell.spot(
+            'step',
+            false,
+            c,
+            r,
+            'a natural step looks like a slope, but the built floor on its ' + word + ' makes it a wall',
+          )
     }
 }
 
