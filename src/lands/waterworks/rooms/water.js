@@ -33,7 +33,7 @@ export const water = [
     at: [1, 2],
     name: 'Drowned Stair',
     dark: 0.2,
-    fine: ['edge 26,0', 'pocket 26,0'],
+    fine: ['edge 26,0', 'pocket 26,0', 'pit 26,5'],
     map: `
 ................########++.++]..........
 ..................######++..++].........

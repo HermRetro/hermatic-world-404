@@ -39,15 +39,67 @@ function rivets(b, x, y, wide, tall) {
   for (const u of [2, wide - 3]) for (const v of [2, tall - 3]) b.d(brass.rim, x + u, y + v)
 }
 
+function leaf(it, b, w) {
+  const { left, top } = bounds(it)
+  const { d } = b
+  const [wide, tall] = [it.w, it.h]
+  const [x, y] = [R(left), R(top)]
+  const open = w.reduced ? Number(!it.solid) : it.open
+  const parts = linesOf(it.eye, it.land.kept).map((row) =>
+    row === null ? null : (topOf(it.land.row0 + row) + 3 - top) / tall,
+  )
+  // The frame is let into the wall and stays; the leaf goes back into it.
+  for (const [u, v, w1, h1] of [
+    [x - 3, y - 2, wide + 6, 4],
+    [x - 3, y + tall - 2, wide + 6, 4],
+    [x - 3, y - 2, 4, tall + 4],
+    [x + wide - 1, y - 2, 4, tall + 4],
+  ]) {
+    d(ink, u, v, w1, h1)
+    d(brass.base, u + 1, v + 1, w1 - 2, h1 - 2)
+  }
+  d(brass.light, x - 2, y - 1, wide + 4, 1)
+  if (it.lies) {
+    const long = Math.max(3, R((wide / 2 - 1) * (1 - open)))
+    for (const [n, u] of [x + 1, x + wide - 1 - long].entries()) {
+      d(brass.mid, u, y + 1, long, 11)
+      d(brass.light, u, y + 1, long, 2)
+      d(brass.dark, u, y + 10, long, 2)
+      if (long > 8) pane(b, u + 3, y + 4, long - 6, 5, parts[0] === null ? null : n ? null : 0.2)
+    }
+    rivets(b, x - 2, y - 1, wide + 4, 14)
+    return
+  }
+  const long = Math.max(5, R((wide - 2) * (1 - open)))
+  const [u, v] = [x + 1, y + 1]
+  d(ink, u, v, long, tall - 2)
+  d(brass.mid, u, v, long - 1, tall - 2)
+  d(brass.light, u, v, 2, tall - 2)
+  d(brass.dark, u + long - 3, v, 2, tall - 2)
+  for (const at of [0.06, 0.5, 0.92]) {
+    d(ink, u, v + R((tall - 4) * at), long, 3)
+    d(brass.rim, u, v + R((tall - 4) * at), long, 1)
+  }
+  if (long > 20) {
+    const half = R((long - 9) / 2)
+    pane(b, u + 3, v + 7, half, tall - 16, parts[0])
+    pane(b, u + 5 + half, v + 7, half, tall - 16, parts[1])
+    if (!it.solid) d(cream, u + long / 2, v + 3, 2, 2)
+  }
+}
+
+// Shut it stands before the water on both sides, so that its panes alone say how high that is.
+const place = (it) => (it.solid ? 6 : -1)
+
 const kind = {
   returns: true,
   always: true,
-  layer: -1,
   mark: (it) => (it.solid ? 'left' : null),
   start(it, w) {
     it.goal = gives(it.eye, it.land.kept)
     it.open = it.goal ? 1 : 0
     it.solid = !it.goal
+    it.layer = place(it)
   },
   box: (it) => (it.solid ? bounds(it) : null),
   step(it, w, dt) {
@@ -63,55 +115,14 @@ const kind = {
       it.solid = true
       w.call('thud', it.x, it.y - it.h / 2, it, 160)
     }
+    it.layer = place(it)
     it.open = toward(it.open, it.solid ? 0 : 1, dt / 0.5)
   },
   paint(it, b, w) {
-    const { left, top } = bounds(it)
-    const { d } = b
-    const [wide, tall] = [it.w, it.h]
-    const [x, y] = [R(left), R(top)]
-    const open = w.reduced ? Number(!it.solid) : it.open
-    const parts = linesOf(it.eye, it.land.kept).map((row) =>
-      row === null ? null : (topOf(it.land.row0 + row) + 3 - top) / tall,
-    )
-    // The frame is let into the wall and stays; the leaf goes back into it.
-    for (const [u, v, w1, h1] of [
-      [x - 3, y - 2, wide + 6, 4],
-      [x - 3, y + tall - 2, wide + 6, 4],
-      [x - 3, y - 2, 4, tall + 4],
-      [x + wide - 1, y - 2, 4, tall + 4],
-    ]) {
-      d(ink, u, v, w1, h1)
-      d(brass.base, u + 1, v + 1, w1 - 2, h1 - 2)
-    }
-    d(brass.light, x - 2, y - 1, wide + 4, 1)
-    if (it.lies) {
-      const long = Math.max(3, R((wide / 2 - 1) * (1 - open)))
-      for (const [n, u] of [x + 1, x + wide - 1 - long].entries()) {
-        d(brass.mid, u, y + 1, long, 11)
-        d(brass.light, u, y + 1, long, 2)
-        d(brass.dark, u, y + 10, long, 2)
-        if (long > 8) pane(b, u + 3, y + 4, long - 6, 5, parts[0] === null ? null : n ? null : 0.2)
-      }
-      rivets(b, x - 2, y - 1, wide + 4, 14)
-      return
-    }
-    const long = Math.max(5, R((wide - 2) * (1 - open)))
-    const [u, v] = [x + 1, y + 1]
-    d(ink, u, v, long, tall - 2)
-    d(brass.mid, u, v, long - 1, tall - 2)
-    d(brass.light, u, v, 2, tall - 2)
-    d(brass.dark, u + long - 3, v, 2, tall - 2)
-    for (const at of [0.06, 0.5, 0.92]) {
-      d(ink, u, v + R((tall - 4) * at), long, 3)
-      d(brass.rim, u, v + R((tall - 4) * at), long, 1)
-    }
-    if (long > 20) {
-      const half = R((long - 9) / 2)
-      pane(b, u + 3, v + 7, half, tall - 16, parts[0])
-      pane(b, u + 5 + half, v + 7, half, tall - 16, parts[1])
-      if (!it.solid) d(cream, u + long / 2, v + 3, 2, 2)
-    }
+    if (!it.solid) leaf(it, b, w)
+  },
+  over(it, b, w) {
+    if (it.solid) leaf(it, b, w)
   },
 }
 
