@@ -152,6 +152,20 @@ test("One of Ren's stones takes her to the bottom of the Eye, and there are boot
   }
 })
 
+test("With the farthest stone on her head she goes past the others of Ren's row", () => {
+  const world = stand(149, 74, { kept: { b: 0, n: 2, w: 1, t: 3 } })
+  const { land, h, run } = world
+  run('down', second)
+  run('left+down', 90, () => colOf(h.x) <= 146)
+  run('use', 1)
+  run('', 60)
+  assert.equal(world.w.carried?.name, 'ballast-3')
+  assert.ok(
+    run('left', 8 * second, () => world.w.on(land, 'ren-down')),
+    where(h),
+  )
+})
+
 test('The fork opens the glass bell, the rain leaves the pine alone and the square comes', () => {
   const none = stand(170, 15)
   none.run('use', 1)
