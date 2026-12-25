@@ -1,4 +1,4 @@
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import { sprite } from '../../kit/parts/rides/art.js'
 import { along } from '../../kit/parts/rides/rails.js'
 import { sway } from '../../kit/parts/rides/ropeway.js'

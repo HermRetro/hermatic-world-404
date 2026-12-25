@@ -1,4 +1,5 @@
-import { halo, once, smooth, toward } from '../../kit/behind/marks.js'
+import { halo, once, smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { passing } from '../../kit/behind/actors/passing.js'
 import { alongOf, groundAt, seen, sound } from '../../kit/behind/stage.js'
 

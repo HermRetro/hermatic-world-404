@@ -1,4 +1,5 @@
-import { bent, once, toward } from '../../kit/behind/marks.js'
+import { bent, once } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { alongOf, seen, sound } from '../../kit/behind/stage.js'
 
 // What comes between her and whoever is watching: stems of grass as thick as trunks, and once in a while

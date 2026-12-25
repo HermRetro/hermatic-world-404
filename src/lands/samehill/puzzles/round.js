@@ -1,4 +1,4 @@
-import { act } from '../../stance.js'
+import { act } from '../../kit/stance.js'
 import { at } from '../../kit/place.js'
 import { enter, startle } from '../../kit/parts/squares/moods.js'
 import { groundAt, hop, travel } from '../../kit/parts/squares/moves.js'

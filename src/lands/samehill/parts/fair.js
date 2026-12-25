@@ -4,7 +4,7 @@ import { tones } from '../../kit/paint/oldpage.js'
 import { looks } from '../../kit/parts/folk/index.js'
 import { girlThen } from '../../kit/parts/finds/girl.js'
 import { sign } from '../../kit/parts/notes/sign.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { signs } from '../texts.js'
 
 // The old page. A clear afternoon: this was the halt of the coach to the fair, and a hill for picnics. People in

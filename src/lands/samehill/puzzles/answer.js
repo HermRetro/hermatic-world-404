@@ -1,4 +1,4 @@
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { answer } from '../fold.js'
 
 // Every hill says in the same way that it has been answered: the lamp swells once and settles, a low bell

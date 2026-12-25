@@ -1,4 +1,4 @@
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 
 const size = 16
 

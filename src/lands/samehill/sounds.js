@@ -1,5 +1,5 @@
 import { changed, phrases } from '../sound/phrases.js'
-import { ring } from '../kit/parts/finds/rings.js'
+import { ring } from '../kit/ring.js'
 import { indoors } from './fog.js'
 import { thing } from './parts/find.js'
 

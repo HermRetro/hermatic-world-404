@@ -1,4 +1,4 @@
-import { act } from '../../stance.js'
+import { act } from '../../kit/stance.js'
 import { at } from '../../kit/place.js'
 import { pose } from '../../kit/parts/creatures/art.js'
 import { mention } from '../../kit/parts/notes/shared.js'

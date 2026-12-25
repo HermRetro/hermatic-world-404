@@ -1,8 +1,8 @@
 import { at } from '../../kit/place.js'
 import { still } from '../../kit/paint/decor.js'
-import { thermal } from '../../kit/parts/winds.js'
+import { thermal } from '../../kit/parts/currents/winds.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { grass, lamp, snail, wood } from '../look/colours.js'
 import { fresh, swung, touchable } from './touchable.js'
 

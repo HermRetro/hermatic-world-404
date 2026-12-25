@@ -1,4 +1,4 @@
-import { act } from '../../stance.js'
+import { act } from '../../kit/stance.js'
 import { still } from '../../kit/paint/decor.js'
 import { speck } from '../../kit/paint/raster.js'
 import { done } from '../../kit/parts/finds/done.js'

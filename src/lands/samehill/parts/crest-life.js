@@ -1,7 +1,7 @@
 import { at } from '../../kit/place.js'
 import { moths } from '../../kit/parts/creatures/swarm.js'
 import { still } from '../../kit/paint/decor.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { lampLit, turned } from '../fold.js'
 import { grass, wood } from '../look/colours.js'
 import { birds, scatter } from './birds.js'
