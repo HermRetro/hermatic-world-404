@@ -41,8 +41,8 @@ const cake = {
       [-5, 'kettle', -1],
       [6, 'hold', 1],
     ])) {
-      b.d(ink, x + u, y - 27, 1, 18)
-      little(b, name, x + u, y - 28, way, w.reduced ? 0 : t)
+      b.d('#ffcc87', x + u, y - 21, 1, 12)
+      little(b, name, x + u, y - 21, way, w.reduced ? 0 : t)
     }
   },
 }

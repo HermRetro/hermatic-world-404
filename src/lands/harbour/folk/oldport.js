@@ -240,35 +240,14 @@ const tub = build('old-tub', 178, 39, 52, 34, (b, w, h) => {
   }
 })
 
-// ---- where the masts are now: grass, sheep, and a bench with a telescope that points out to sea
+// ---- where the masts are now: grass and sheep
 
-const bench = build('old-bench', 214, 11, 70, 40, (b, w, h) => {
-  for (const u of [8, 34]) b.d(dark, u, h - 11, 4, 11)
-  b.d(dark, 4, h - 14, 38, 5)
-  b.d(pale, 5, h - 13, 36, 2)
-  b.d(dark, 4, h - 25, 38, 5)
-  b.d(pale, 5, h - 24, 36, 2)
-  for (const u of [-7, 0, 7]) b.line(dark, 55, h - 21, 55 + u, h - 1, 2)
-  b.line(dark, 46, h - 19, 66, h - 27, 6)
-  b.line(light, 47, h - 19, 65, h - 26, 3)
-})
 const meadow = [
-  bench,
-  ...[
-    [247, 32],
-    [253, 32],
-    [259, 32],
-    [223, 33],
-    [231, 33],
-  ].map(([col, row], n) => at(col, row, sheep({ id: 'old-sheep-' + n, era: 'then', range: 40 }))),
-].flat()
+  [250, 32],
+  [253, 32],
+  [259, 32],
+  [223, 33],
+  [231, 33],
+].map(([col, row], n) => at(col, row, sheep({ id: 'old-sheep-' + n, era: 'then', range: 40 })))
 
-export const oldPort = [
-  water('old-bay', 65, 12, 12),
-  queue,
-  lee,
-  loft,
-  garden,
-  tub,
-  meadow,
-].flat()
+export const oldPort = [water('old-bay', 65, 12, 12), queue, lee, loft, garden, tub, meadow].flat(2)

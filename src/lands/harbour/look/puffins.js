@@ -150,9 +150,10 @@ const looks = {
 }
 
 /**
- * `mood` is one of the drawings above, `step` lifts a foot, `hop` the whole bird. `dye` for other scarves.
+ * `mood` is one of the drawings above, `step` lifts a foot, `hop` the whole bird. `dye` for other scarves, `sits` hides its
+ * feet, `vest` is a waistcoat.
  * @param {string} [mood]
- * @param {{ step?: number, hop?: number, dye?: any }} [more]
+ * @param {{ step?: number, hop?: number, dye?: any, sits?: boolean, vest?: boolean }} [more]
  */
 export function puffin(b, x, y, dir, mood = 'stand', more = {}) {
   const { step = 0, hop = 0, dye, sits = false, vest = false } = more

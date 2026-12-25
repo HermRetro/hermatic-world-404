@@ -57,4 +57,8 @@ export default [
     gives: ['weather'],
   },
   { enters: 'KITE UP at the Field, on its tail to Lamp Rock', at: [264, 21] },
+  // Whom she has to talk to.
+  { does: 'Ada has sewn her a flag', at: [99, 17], needs: ['answered'], gives: ['item:flag'] },
+  { does: 'the letter to Ada', at: [99, 17], needs: ['letter:ada'], gives: ['sent:ada'] },
+  { does: 'the letter to Bram', at: [162, 21], needs: ['letter:bram'], gives: ['sent:bram'] },
 ]

@@ -18,7 +18,7 @@ export function station(
   const here = [line({ mast, way, arm: way * arm, top, ...own })]
   const crate = -way * 66
   if (people !== null) {
-    const team = crew({ mast, lineX: way * arm, toyX: crate, ...people })
+    const team = /** @type {any} */ (crew({ mast, lineX: way * arm, toyX: crate, ...people }))
     here.push(team)
     if (team.many > 1) here.push(washing({ mast, side: -Math.sign(team.toyX) }))
   }

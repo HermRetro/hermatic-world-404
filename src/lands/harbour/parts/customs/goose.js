@@ -96,6 +96,7 @@ const customsKind = {
     if (w.kept(it) || it.guest) return nod(it, h, dt)
     if (!here) {
       it.dir = Math.abs(h.x - it.x) < 200 ? Math.sign(h.x - it.x) || -1 : -1
+      if (noon(w) && Math.abs(h.x - it.x) >= 60) return inspect(it, w, dt)
       return walkTo(it, it.homeX, stroll, dt)
     }
     if (hidden(it.land)) return escort(it, w, h, dt)
@@ -104,9 +105,18 @@ const customsKind = {
     if (!h.hold && Math.abs(h.x - it.x) < 26) show(it, w, h)
   },
   paint(it, b, w, t) {
+    if (noon(w)) b.d('#0a1022', R(it.x) - 15, R(it.y), 31, 2)
     made.kind.paint(it, b, w, t)
     cap(it, b, w, t)
   },
+}
+
+// At noon its shadow lies right under it and has no papers. It goes round it, again and again.
+const noon = (w) => Math.abs(w.hour() - 12.4) < 0.7
+function inspect(it, w, dt) {
+  const side = Math.floor(w.time / 4) % 2 ? 1 : -1
+  it.dir = -side
+  walkTo(it, it.homeX + 24 + side * 16, stroll / 2, dt)
 }
 
 // It walks along beside the thing with the feet and looks at it from close by.

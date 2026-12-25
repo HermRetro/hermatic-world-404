@@ -3,7 +3,10 @@ import { within } from '../../../kit/hours.js'
 
 // At noon every crew hangs out what it has washed: scarves, and socks for the winter, which nobody has ever worn.
 const R = Math.round
-const [hours, high, long] = [[11.5, 14], 27, 64]
+/** @type {[number, number]} */
+const hours = [11.5, 14]
+const [high, long] = [27, 64]
+/** @type {[number, string, string, string][]} */
 const rags = [
   [10, 'scarf', '#e17c50', '#b5533f'],
   [21, 'sock', '#6fa9bd', '#2f7f97'],
