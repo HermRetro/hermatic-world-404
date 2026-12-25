@@ -4,10 +4,12 @@ import { open } from '../../helpers/land.mjs'
 import bench from '../benches/pieces.js'
 import { fits } from '../../../src/lands/kit/body.js'
 import { boxFits } from '../../../src/lands/kit/boxes.js'
+import { hand } from '../../../src/lands/kit/parts/loads/load.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { hands, mouthY } from '../../../src/lands/kit/gear/cable.js'
 import { goat } from '../../../src/lands/kit/parts/creatures/goat.js'
 import { socket } from '../../../src/lands/kit/parts/sockets/socket.js'
+import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
 
@@ -437,4 +439,85 @@ test('Animals ride along', () => {
     assert.ok(Math.abs(animal.y - (it.y - it.h)) < 14)
   }
   assert.ok(Math.abs(animal.x - it.x) < it.w / 2 + 8)
+})
+
+test('Two pieces that close on a crate both stop, and neither goes on alone', () => {
+  const game = yard([slab({ corner: [10, 4] }), slab({ id: 'low', corner: [10, 10] }), box(13, 9)])
+  const { w, run, thing } = game
+  const [high, low, load] = [thing('slab'), thing('low'), thing('crate')]
+  run('', 10)
+  assert.ok(load.under === low)
+  let went = 0
+  for (let n = 0; n < 60; n++) {
+    if (
+      w.glide([
+        [high, high.x, high.y + 1],
+        [low, low.x + 1, low.y - 1],
+      ])
+    )
+      went++
+    run('', 1)
+    assert.ok(!crushed(game, load))
+  }
+  // Four squares between them, one of which the crate takes.
+  assert.equal(went, 24)
+  assert.equal(low.x - high.x, went)
+  assert.ok(w.stuck.by === load)
+  assert.ok(load.under === low)
+})
+
+test('Leaping off a piece she takes its speed along', () => {
+  const far = (speed) => {
+    const game = yard([slab({ corner: [4, 10] })])
+    const { h, run, thing } = game
+    const it = thing('slab')
+    board(game, it, 3, 0)
+    run('', 10)
+    const go = (keys, steps) => {
+      for (let n = 0; n < steps; n++) {
+        it.go(it.x + speed, it.y)
+        run(keys, 1)
+      }
+    }
+    go('', 20)
+    go('right', 1)
+    const x = h.x
+    go('right+jump', 30)
+    return h.x - x
+  }
+  assert.ok(far(1) - far(0) > 15, far(1) + ' and ' + far(0))
+})
+
+test('A rope to swing on hangs from the ceiling of a moving room, not from the rock above', () => {
+  const room = piece({
+    id: 'room',
+    corner: [8, 6],
+    map: ['============', '=....r.....=', ...Array(6).fill('............'), '============'],
+    things: { r: swing({ id: 'rope', long: 3 }) },
+  })
+  const game = yard([room], [14, 14])
+  const { h, run, thing } = game
+  const [it, rope] = [thing('room'), thing('rope')]
+  assert.equal(rope.rise, 0)
+  Object.assign(h, { x: rope.x, y: rope.y + 30, vx: 0, vy: 0, ground: null })
+  run('use')
+  assert.equal(h.hold?.kind, 'swing')
+  const gap = rope.homeY - it.y
+  for (let n = 0; n < 60; n++) {
+    it.go(it.x + 1, it.y - 1)
+    run('', 1)
+    assert.ok(!squeezed(game))
+  }
+  assert.equal(rope.homeY - it.y, gap)
+  assert.equal(h.hold?.kind, 'swing')
+  assert.ok(Math.abs(h.x - it.x) < 80)
+})
+
+test('The front of a piece opens while she is inside', () => {
+  const { run, thing, h } = tower(16, 11)
+  run('', 20)
+  assert.equal(thing('belfry').open, 1)
+  Object.assign(h, hall(60, 36), { ground: null })
+  run('', 60)
+  assert.equal(thing('belfry').open, 0)
 })
