@@ -212,7 +212,7 @@ const busy = {
  * - `sits` on the edge of what she stands on, her legs over it; `face` 1 or -1, where she looks meanwhile
  * - `deep` how far under her feet the water is for `fish`
  * - `sets` a signal kept for good once she has waved
- * - `says` what is told to whoever cannot see her
+ * - `says` what is told to whoever cannot see her, once they have met; null for nothing
  * @param {{ id: string, [more: string]: any }} options
  */
 export function girlThen({
