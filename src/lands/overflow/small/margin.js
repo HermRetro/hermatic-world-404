@@ -3,6 +3,7 @@ import { toy } from '../../kit/parts/toy.js'
 import { write } from '../../kit/text/write.js'
 import { signs } from '../texts.js'
 import { lounge } from '../parts/lounge.js'
+import { prompts } from '../../words.js'
 import { box, brass, ink, knob, out, part, R, slate, wobble } from './paints.js'
 
 // Half a bedroom, and somebody who lives under it.
@@ -14,7 +15,7 @@ const bed = lounge({
   dx: 2,
   seat: [-4, 31],
   stance: 'lie',
-  word: 'Lie down',
+  word: prompts.lieDown,
   rests(it, w, still) {
     if (still > 1.2 && !it.yawned) w.noise('yawn', it.x, it.y - 34)
     it.yawned = still > 1.2
@@ -27,7 +28,7 @@ const spring = toy({
   w: 12,
   h: 28,
   dx: -2,
-  word: 'Press',
+  word: prompts.press,
   lasts: 1.4,
   does: (it, w) => {
     w.noise('spring', it.x, it.y - 16)
@@ -50,7 +51,7 @@ const molehill = toy({
   id: 'molehill',
   w: 24,
   h: 12,
-  word: 'Knock',
+  word: prompts.knock,
   lasts: 4,
   busy: 0.9,
   does: (it, w) => {
@@ -96,7 +97,7 @@ const pencil = toy({
   w: 14,
   h: 40,
   dx: 12,
-  word: 'Push',
+  word: prompts.push,
   lasts: 3,
   does: (it, w) => void w.noise('chalk', it.x, it.y - 30),
   paint(b, x, y, u, it) {
@@ -124,7 +125,7 @@ const tube = toy({
   w: 14,
   h: 30,
   dx: -8,
-  word: 'Call',
+  word: prompts.call,
   lasts: 2.6,
   busy: 0.95,
   does: (it, w) => {
@@ -158,7 +159,7 @@ const pull = toy({
   w: 10,
   h: 36,
   dx: 2,
-  word: 'Pull',
+  word: prompts.pull,
   lasts: 2.4,
   does: (it, w) => {
     it.rung = 0

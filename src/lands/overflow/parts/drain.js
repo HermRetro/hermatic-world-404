@@ -11,7 +11,7 @@ const apart = 56
 // It falls as far as the water stands in the basin, and that far the chain hangs too.
 function drops(it) {
   const [{ x, y }] = it.ends
-  const foot = it.bath ? Math.max(y, it.bath.y - it.bath.deep + 3) : y
+  const foot = it.bath ? Math.max(y, it.bath.level + 3) : y
   return { x, foot, head: it.head }
 }
 

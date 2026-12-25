@@ -1,5 +1,6 @@
 import { at } from '../../kit/place.js'
 import { toy } from '../../kit/parts/toy.js'
+import { prompts } from '../../words.js'
 import { box, brass, ink, knob, out, part, R, red, slate, teal, wood } from './paints.js'
 
 // Round the great counter: what a booking office needs, and nobody to need it. Below, in the brick cellar, what
@@ -10,7 +11,7 @@ const service = toy({
   id: 'service-bell',
   w: 26,
   h: 30,
-  word: 'Ring',
+  word: prompts.ring,
   lasts: 3.6,
   busy: 0.9,
   does: (it, w) => {
@@ -42,6 +43,37 @@ const service = toy({
   },
 })
 
+// Somebody was painting up here and has gone for more. The brush does one stroke by itself, looks at it, and
+// the wall takes it back.
+const whitewash = toy({
+  id: 'whitewash',
+  w: 44,
+  h: 40,
+  lasts: 3.4,
+  busy: 0.9,
+  does: (it, w) => w.noise('scrape', it.x + 8, it.y - 24, { volume: 0.5 }),
+  paint(b, x, y, u) {
+    const stroke = part(u, 0.08, 0.36)
+    const dry = part(u, 0.62, 0.95)
+    for (let n = 0; n < R(26 * stroke); n++) {
+      // It goes away where it is thinnest first, and it was never quite even.
+      if ((n * 7) % 13 < 13 * dry) continue
+      b.d('#d9d3e6', x + 10 + n, y - 28 - (n % 5 === 0 ? 1 : 0), 1, 7 + (n % 3))
+      if (n % 9 === 4) b.d('#d9d3e6', x + 10 + n, y - 20, 1, R(6 * part(u, 0.36, 0.62)))
+    }
+    box(b, x - 9, y - 13, 18, 13, slate)
+    b.d('#e4f0f5', x - 8, y - 13, 16, 2)
+    b.d('#e4f0f5', x - 6, y - 11, 2, 5)
+    // The brush leans in the pot, and is at the wall while it paints.
+    const away = Math.min(part(u, 0, 0.08), 1 - part(u, 0.4, 0.5))
+    const [p, q] = [x + R((12 + 26 * stroke) * away), y - 14 - R(10 * away)]
+    b.line(ink, p - 1, q - 1, p + 5, q - 17, 4)
+    b.line('#c9a08a', p, q, p + 6, q - 16, 2)
+    b.d(ink, p - 4, q - 3, 9, 6)
+    b.d('#e4f0f5', p - 3, q - 2, 7, 4)
+  },
+})
+
 // ---- the cellar
 
 // A mop. It falls over and gets up again. It is not proud of it.
@@ -49,7 +81,7 @@ const mop = toy({
   id: 'mop',
   w: 14,
   h: 38,
-  word: 'Push',
+  word: prompts.push,
   lasts: 2.8,
   does: (it, w, h) => {
     it.way = Math.sign(it.x - h.x) || 1
@@ -82,7 +114,7 @@ const till = toy({
   id: 'till',
   w: 26,
   h: 28,
-  word: 'Open',
+  word: prompts.open,
   lasts: 3,
   does: (it, w) => {
     w.noise('coin', it.x, it.y - 20)
@@ -120,7 +152,7 @@ const hat = toy({
   id: 'nobodys-hat',
   w: 14,
   h: 38,
-  word: 'Greet',
+  word: prompts.tap,
   lasts: 1.8,
   does: (it, w) => void w.noise('cloth', it.x, it.y - 36),
   paint(b, x, y, u) {
@@ -140,7 +172,7 @@ const plug = toy({
   id: 'plug',
   w: 14,
   h: 20,
-  word: 'Pull',
+  word: prompts.pull,
   lasts: 3,
   does: (it, w) => {
     it.spoke = false
@@ -179,7 +211,7 @@ const side = toy({
   id: 'sea-side',
   w: 12,
   h: 60,
-  word: 'Poke',
+  word: prompts.poke,
   lasts: 1.6,
   busy: 0.3,
   layer: 6,
@@ -208,7 +240,7 @@ const side = toy({
   },
 })
 
-export const booking = [at(71, 66, service)]
+export const booking = [at(71, 66, service), at(37, 66, whitewash)]
 export const cellar = [at(64, 75, mop), at(50, 75, till)]
 export const nobodys = [at(28, 74, hat)]
 export const seaside = [at(91, 73, side), at(114, 74, plug)]

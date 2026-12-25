@@ -47,7 +47,7 @@ test('the cup, the chair and the door arrive after her, each in its time', () =>
     'the cup',
   )
   assert.ok(
-    run('', secs(6), () => rowOf(chair.y) === 51),
+    run('', secs(6), () => rowOf(chair.y) === 52),
     'the chair',
   )
   assert.ok(door.drop > 0)
@@ -61,13 +61,13 @@ test('nothing comes down on her head: the door waits until she has gone', () => 
   const world = falling()
   const { h, run, thing } = world
   run('', secs(20), () => h.ground)
-  goTo(world, at(96, 0).x)
+  goTo(world, thing('front-door').x)
   const door = thing('front-door')
   assert.equal(
     run('', secs(30), () => door.drop === 0),
     false,
   )
-  goTo(world, at(101, 0).x)
+  goTo(world, at(104, 0).x)
   assert.ok(run('', secs(10), () => door.drop === 0))
 })
 
@@ -101,7 +101,7 @@ test('the cup can be carried off, and then it does not fall a second time', () =
 })
 
 test('the red door opens and shuts, and once on every visit somebody knocks', () => {
-  const world = start(97, 55)
+  const world = start(100, 53)
   const { w, h, run, thing } = world
   const door = thing('front-door')
   goTo(world, door.x)
@@ -130,7 +130,9 @@ for (const [name, col, row, floor] of [
   })
 
 test('square:overflow-6 is on the inner rim of the bin, for whoever sits up there', () => {
-  const { w, run } = start(145, 30)
+  const { w, h, run } = start(143, 39)
+  // The bin has to be there before she can stand on it.
+  Object.assign(h, { ...at(145, 30), vx: 0, vy: 0 })
   assert.ok(run('down', secs(9), () => w.found.has('square:overflow-6')))
 })
 

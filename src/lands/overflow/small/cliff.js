@@ -1,5 +1,6 @@
 import { at } from '../../kit/place.js'
 import { toy } from '../../kit/parts/toy.js'
+import { prompts } from '../../words.js'
 import { box, brass, cream, ink, knob, letterTones, out, part, R, red, slate, wobble } from './paints.js'
 
 // On the lines of text that are the cliff: what somebody needs who wants to write a page. One thing on every line.
@@ -9,7 +10,7 @@ const quill = toy({
   id: 'quill',
   w: 16,
   h: 24,
-  word: 'Dip',
+  word: prompts.touch,
   lasts: 2.6,
   does: (it, w) => void w.noise('pencil', it.x, it.y - 20),
   paint(b, x, y, u) {
@@ -39,7 +40,7 @@ const alarm = toy({
   id: 'alarm',
   w: 16,
   h: 20,
-  word: 'Wind',
+  word: prompts.wind,
   lasts: 2.2,
   does: (it, w) => void w.call('bell', it.x, it.y - 10, it, 200, { sound: 'handbell' }),
   paint(b, x, y, u, it, t) {
@@ -67,7 +68,7 @@ const typewriter = toy({
   id: 'typewriter',
   w: 26,
   h: 22,
-  word: 'Type',
+  word: prompts.press,
   lasts: 0.7,
   busy: 0.4,
   does: (it, w) => {
@@ -97,7 +98,7 @@ const receiver = toy({
   id: 'receiver',
   w: 18,
   h: 20,
-  word: 'Listen',
+  word: prompts.listen,
   lasts: 3.4,
   busy: 0.9,
   does: (it, w) => {
@@ -136,7 +137,7 @@ const punch = toy({
   id: 'punch',
   w: 20,
   h: 14,
-  word: 'Press',
+  word: prompts.press,
   lasts: 0.8,
   does: (it, w) => {
     w.noise('punch', it.x, it.y - 8)

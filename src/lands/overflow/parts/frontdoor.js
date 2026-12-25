@@ -1,3 +1,4 @@
+import { prompts } from '../../words.js'
 import { write } from '../../kit/text/write.js'
 import { signs } from '../texts.js'
 
@@ -21,7 +22,7 @@ const kind = {
     it.knocked = false
     it.drop ??= 0
   },
-  prompt: (it) => (it.drop ? null : it.open ? 'Shut' : 'Open'),
+  prompt: (it) => (it.drop ? null : it.open ? prompts.close : prompts.open),
   use(it, w) {
     it.open = !it.open
     it.turned = w.time

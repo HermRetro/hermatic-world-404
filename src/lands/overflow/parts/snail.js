@@ -40,7 +40,7 @@ export const snail = (more = {}) =>
 
 const [wide, tall] = [36, 20]
 const opening = 1.2
-const holder = rest({ takes: 'snail', keep: true, style: 'shelf', sets: undefined })
+const holder = rest({ takes: 'snail', keep: true, look: 'shelf', sets: undefined })
 
 const picture = {
   ...holder.kind,

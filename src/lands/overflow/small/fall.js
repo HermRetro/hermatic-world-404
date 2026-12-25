@@ -1,5 +1,6 @@
 import { at } from '../../kit/place.js'
 import { toy } from '../../kit/parts/toy.js'
+import { prompts } from '../../words.js'
 import { box, brass, ink, out, part, R, slate } from './paints.js'
 
 // Beside the hole: six coat hooks and one coat. And in the papered room over the roof what a room leaves behind
@@ -12,7 +13,7 @@ const hooks = toy({
   w: 40,
   h: 40,
   dx: -20,
-  word: 'Touch',
+  word: prompts.touch,
   lasts: 1.6,
   does: (it, w) =>
     pegs.slice(0, 5).forEach((n) => w.play(it, n, { name: 'clank', up: 46, over: -18 + n * 13 })),
@@ -31,7 +32,7 @@ const coat = toy({
   w: 16,
   h: 40,
   dx: 11,
-  word: 'Shake',
+  word: prompts.shake,
   lasts: 2,
   does: (it, w, h) => {
     it.side = Math.sign(h.x - it.x) || -1
@@ -56,7 +57,7 @@ const strip = toy({
   id: 'paper-strip',
   w: 14,
   h: 30,
-  word: 'Pull',
+  word: prompts.pull,
   lasts: 2.2,
   does: (it, w) => void w.noise('tear', it.x, it.y - 24),
   paint(b, x, y, u, it) {
@@ -93,7 +94,7 @@ const bulb = toy({
   id: 'room-switch',
   w: 10,
   h: 34,
-  word: 'Press',
+  word: prompts.press,
   lasts: 3,
   busy: 0.95,
   does: (it, w) => void w.noise('switch', it.x, it.y - 24),
@@ -118,7 +119,7 @@ const hole = toy({
   id: 'skirting',
   w: 14,
   h: 12,
-  word: 'Knock',
+  word: prompts.knock,
   lasts: 2.6,
   does: (it, w) => {
     const knock = w.call('knock', it.x, it.y - 6, it, 90)

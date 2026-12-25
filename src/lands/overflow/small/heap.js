@@ -1,5 +1,6 @@
 import { at } from '../../kit/place.js'
 import { toy } from '../../kit/parts/toy.js'
+import { prompts } from '../../words.js'
 import { box, brass, ink, knob, letterTones, out, part, R, red, slate, wobble } from './paints.js'
 
 // What sticks out of the heap, and what the tunnel to the hall has on its walls. All of it still works, only
@@ -10,7 +11,7 @@ const horn = toy({
   id: 'horn',
   w: 24,
   h: 26,
-  word: 'Listen',
+  word: prompts.listen,
   lasts: 3,
   busy: 0.9,
   does: (it) => void (it.sung = 0),
@@ -41,7 +42,7 @@ const toaster = toy({
   id: 'toaster',
   w: 20,
   h: 15,
-  word: 'Press',
+  word: prompts.press,
   lasts: 2,
   does: (it, w) => void w.noise('ratchet', it.x, it.y - 8),
   lives(it, w) {
@@ -77,7 +78,7 @@ const stairSwitch = toy({
   id: 'stair-switch',
   w: 10,
   h: 34,
-  word: 'Press',
+  word: prompts.press,
   lasts: 4.6,
   busy: 0.95,
   does: (it, w) => {
@@ -117,7 +118,7 @@ const tap = toy({
   id: 'tap',
   w: 14,
   h: 28,
-  word: 'Turn',
+  word: prompts.turn,
   lasts: 2.4,
   does: (it, w) => {
     it.sneezed = false
@@ -164,7 +165,7 @@ const telephone = toy({
   id: 'telephone',
   w: 16,
   h: 36,
-  word: 'Lift',
+  word: prompts.lift,
   lasts: 1.4,
   busy: 1,
   does: (it, w) => {

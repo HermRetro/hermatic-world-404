@@ -5,7 +5,6 @@ import { girlThen } from '../kit/parts/finds/girl.js'
 import { note } from '../kit/parts/notes/note.js'
 import { odd } from '../kit/parts/finds/odd.js'
 import { odds } from '../odds.js'
-import { page } from '../kit/parts/finds/page.js'
 import { square } from '../kit/parts/squares/square.js'
 import { arrivals } from './parts/arrivals.js'
 import { frames } from './parts/frames.js'
@@ -40,9 +39,9 @@ const squares = [
 ]
 
 const paper = [
-  at(107, 55, page({ id: 'page:cal-7' })),
-  at(107, 74, page({ id: 'page:kit-7', dx: 4 })),
-  at(118, 12, page({ id: 'page:visitors-5', sets: 'b' })),
+  at(107, 55, note({ id: 'page:cal-7' })),
+  at(107, 74, note({ id: 'page:kit-7', dx: 4 })),
+  at(118, 12, note({ id: 'page:visitors-5', sets: 'b' })),
 ]
 
 // What comes after her. The cup, the chair and the door stay, to be carried about and to be opened.
@@ -57,16 +56,16 @@ const after = [
       door: 'front-door',
       feet: {
         cup: [101, 54],
-        chair: [83, 51],
-        door: [96, 55],
+        chair: [85, 52],
+        door: [99, 54, 8],
         ampersand: [108, 55],
-        saucer: [100, 54, 4],
+        saucer: [97, 54],
       },
     }),
   ),
   at(101, 53, { ...teacup(), id: 'fallen-cup' }),
-  at(83, 50, { ...chair(), id: 'fallen-chair' }),
-  at(96, 54, frontDoor({ id: 'front-door' })),
+  at(85, 51, { ...chair(), id: 'fallen-chair' }),
+  at(99, 53, frontDoor({ id: 'front-door', dx: 8 })),
   at(108, 54, odd({ ...odds.overflow, when: 'landed' })),
 ]
 

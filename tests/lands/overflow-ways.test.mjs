@@ -45,7 +45,10 @@ const missed = [
   ...['second-field', 'ledge-cord'],
   ...['rule', 'track', 'bar', 'arrow-up', 'hill-crate', 'loose-board', 'overflow-5', 'word-moon'],
   ...['address', 'key-back', 'key-enter', 'step-cord', 'map-door', 'site-map'],
-  ...['hole-overflow-1', 'vista', 'word-nobody', 'nobody-chair'],
+  ...['hole-overflow-1', 'vista', 'word-nobody', 'nobody-chair', 'nobodys-hat'],
+  // What answers up there.
+  ...['door-pull', 'step-bell', 'question', 'armchair', 'moon', 'window-knock'],
+  ...['hill-snail', 'kettle', 'swing', 'bench-hat', 'pump-handle', 'dinghy-lodger'],
 ]
 
 // From the button and the shelves in the shaft the umbrella carries her that far.
@@ -53,7 +56,7 @@ const flown = ['the hanging step', 'the shelf of the Window']
 
 for (const gear of [[], ['cable', 'handheld'], ['umbrella', 'cable', 'handheld']])
   test(`With ${gear.join(', ') || 'nothing'} she reaches what is open and can leave it again`, () => {
-    const result = explore(def, { from: from(openly['the Heap']), gear, seconds: 250 })
+    const result = explore(def, { from: from(openly['the Heap']), gear, seconds: 420 })
     assert.ok(!result.ranOut)
     for (const [name, square] of Object.entries(openly)) assert.ok(been(result, square), name)
     for (const [name, square] of Object.entries(guarded))

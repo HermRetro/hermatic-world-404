@@ -1,3 +1,5 @@
+import { prompts } from '../../words.js'
+
 // A paper clip that has learned to walk. It goes as an inchworm goes, there and back along its piece of floor, and
 // whoever picks a quarrel with it sees it straighten out from end to end.
 const R = Math.round
@@ -15,7 +17,7 @@ const kind = {
     it.way = 1
     it.bent = -9
   },
-  prompt: (it, w) => (w.time - it.bent > stiff ? 'Tickle' : null),
+  prompt: (it, w) => (w.time - it.bent > stiff ? prompts.poke : null),
   use(it, w) {
     it.bent = w.time
     w.noise('spring', it.x, it.y - 4, { note: 7 })

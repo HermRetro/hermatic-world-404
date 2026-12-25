@@ -1,5 +1,6 @@
 import { at } from '../../kit/place.js'
 import { toy } from '../../kit/parts/toy.js'
+import { prompts } from '../../words.js'
 import { box, brass, ink, knob, letterTones, out, part, R, red, slate, wobble } from './paints.js'
 
 // Where text is ground its small signs stand about like posts, and in the hall below are the machines of an
@@ -10,7 +11,7 @@ const exclaims = toy({
   id: 'exclamation',
   w: 12,
   h: 40,
-  word: 'Push',
+  word: prompts.push,
   lasts: 1.6,
   does: (it, w, h) => {
     it.way = Math.sign(it.x - h.x) || 1
@@ -86,7 +87,7 @@ const bell = toy({
   id: 'step-bell',
   w: 14,
   h: 34,
-  word: 'Ring',
+  word: prompts.ring,
   lasts: 1.6,
   busy: 0.3,
   does: (it, w) => void w.call('bell', it.x, it.y - 30, it, 260),
@@ -114,7 +115,7 @@ const pigeonhole = toy({
   id: 'pigeonhole',
   w: 22,
   h: 26,
-  word: 'Take',
+  word: prompts.take,
   lasts: 2,
   does: (it, w) => void w.noise('paper-out', it.x, it.y - 24),
   lives(it, w) {
@@ -145,7 +146,7 @@ const stamp = toy({
   id: 'stamp',
   w: 22,
   h: 30,
-  word: 'Press',
+  word: prompts.press,
   lasts: 1,
   does: (it, w) => {
     w.call('thud', it.x, it.y, it, 60, { sound: 'stamp' })
@@ -170,7 +171,7 @@ const tickets = toy({
   id: 'tickets',
   w: 16,
   h: 36,
-  word: 'Pull',
+  word: prompts.pull,
   lasts: 2.2,
   does: (it, w) => void w.noise('ratchet', it.x, it.y - 26),
   lives(it, w) {
@@ -199,7 +200,7 @@ const dig = toy({
   id: 'dig',
   w: 26,
   h: 10,
-  word: 'Dig',
+  word: prompts.pull,
   lasts: 1.3,
   does: (it, w) => {
     w.noise('rubble', it.x, it.y)

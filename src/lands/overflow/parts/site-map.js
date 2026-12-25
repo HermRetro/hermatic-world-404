@@ -1,5 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { drawSquare } from '../../kit/parts/squares/faces.js'
+import { allSquares } from '../../squares/index.js'
 import { squares } from '../../squares/list.js'
 import { still } from '../../kit/paint/decor.js'
 import { write } from '../../kit/text/write.js'
@@ -54,7 +55,7 @@ function half(id) {
   const side = 2 * cell
   const from = canvas(side, side)
   const ctx = from.getContext('2d')
-  drawSquare(ctx, id, 0, 0)
+  drawSquare(ctx, id, 0, 0, allSquares.loose[id].picture)
   const { data } = ctx.getImageData(0, 0, side, side)
   const made = canvas(cell, cell)
   const small = made.getContext('2d')

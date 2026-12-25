@@ -1,6 +1,7 @@
 import { at } from '../../kit/place.js'
 import { toy } from '../../kit/parts/toy.js'
 import { lounge } from '../parts/lounge.js'
+import { prompts } from '../../words.js'
 import { box, ink, out, part, R, wobble } from './paints.js'
 
 // What answers on the hillside. All of it rides along with the hill, so its place is a letter of the hill's map
@@ -11,7 +12,7 @@ export const pumping = toy({
   id: 'pump-handle',
   w: 30,
   h: 40,
-  word: 'Pump',
+  word: prompts.pull,
   lasts: 1.8,
   busy: 0.5,
   does: (it, w) => {
@@ -46,7 +47,7 @@ export const swinging = toy({
   w: 24,
   h: 24,
   dx: 30,
-  word: 'Push',
+  word: prompts.push,
   lasts: 6,
   busy: 0.3,
   does: (it, w, h) => {
@@ -71,7 +72,7 @@ export const lodger = toy({
   id: 'dinghy-lodger',
   w: 40,
   h: 20,
-  word: 'Knock',
+  word: prompts.knock,
   lasts: 2.6,
   does: (it, w) => {
     it.heard = w.call('knock', it.x, it.y - 12, it, 100)
@@ -104,7 +105,7 @@ export const hatOnBench = toy({
   w: 20,
   h: 30,
   dx: -14,
-  word: 'Lift',
+  word: prompts.lift,
   lasts: 2.4,
   does: (it, w) => void w.noise('cloth', it.x, it.y - 22),
   lives(it, w) {
@@ -138,7 +139,7 @@ export const kettle = toy({
   w: 22,
   h: 40,
   dx: 20,
-  word: 'Stoke',
+  word: prompts.poke,
   lasts: 3.4,
   busy: 0.9,
   does: (it, w) => {
@@ -176,7 +177,7 @@ const turnstile = toy({
   id: 'turnstile',
   w: 16,
   h: 24,
-  word: 'Turn',
+  word: prompts.turn,
   lasts: 1.6,
   busy: 0.4,
   does: (it, w, h) => {
@@ -204,7 +205,7 @@ const reading = lounge({
   w: 30,
   dx: -4,
   seat: [0, 12],
-  word: 'Sit',
+  word: prompts.sitOn,
   rests(it, w, still) {
     const leaf = Math.floor(still / 7)
     if (leaf && leaf !== it.leaf) w.noise('paper', it.x, it.y - 16)
@@ -217,7 +218,7 @@ const pane = toy({
   id: 'window-knock',
   w: 40,
   h: 60,
-  word: 'Knock',
+  word: prompts.knock,
   lasts: 2,
   reach: 26,
   does: (it, w) => void w.call('knock', it.x, it.y - 30, it, 160),

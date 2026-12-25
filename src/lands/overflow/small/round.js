@@ -1,5 +1,6 @@
 import { at } from '../../kit/place.js'
 import { toy } from '../../kit/parts/toy.js'
+import { prompts } from '../../words.js'
 import { box, brass, ink, knob, letterTones, out, part, R, red, slate, wobble, wood } from './paints.js'
 
 // On the high ledge, from where one can see nearly everything.
@@ -15,7 +16,7 @@ const spyglass = toy({
   id: 'spyglass',
   w: 18,
   h: 34,
-  word: 'Look',
+  word: prompts.look,
   lasts: 3.2,
   busy: 1,
   does: (it, w) => {
@@ -41,7 +42,7 @@ const scales = toy({
   id: 'scales',
   w: 20,
   h: 42,
-  word: 'Weigh',
+  word: prompts.press,
   lasts: 2.4,
   does: (it, w) => void w.noise('spring', it.x, it.y - 30),
   paint(b, x, y, u) {
@@ -63,7 +64,7 @@ const fan = toy({
   id: 'fan',
   w: 18,
   h: 26,
-  word: 'Switch on',
+  word: prompts.press,
   lasts: 3.4,
   does: (it, w) => void w.noise('draft', it.x, it.y - 16),
   lives(it, w) {
