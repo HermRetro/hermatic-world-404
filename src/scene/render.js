@@ -238,11 +238,14 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   const seen = g.wild ? country.past(g, { ox, oy, W, H }) : { road: true, sky: true }
   if (seen.sky) shiftSky(0, t, ox - slid - opening(W), sky)
   const offset = Math.round((opening(W) - view.x) * 1.55 + (spawnX - h.x) * 1.44)
-  const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W
+  // Far above the bridge it stays behind like everything else down there.
+  const drop = Math.max(0, -oy - 120)
+  const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W && drop < H
   scene.classList.toggle('at-bridge', atBridge && Math.abs(offset) < W * 0.52)
-  if (atBridge && title) ctx.drawImage(title, offset, 0)
+  if (atBridge && title) ctx.drawImage(title, offset, drop)
   handOver('title', ctx)
   $('#message').style.left = 50 + (offset * 100) / W + '%'
+  $('#message').style.translate = '0 ' + (drop * 100) / H + 'cqh'
   // The lake stays under the bridge as the camera descends below the horizon.
   if ((oy > 0 || layout.map) && oy < 304 && ox < 345 && ox + W > 157) {
     ctx.save()

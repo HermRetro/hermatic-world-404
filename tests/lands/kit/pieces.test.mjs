@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/pieces.js'
+import { at } from '../../../src/lands/kit/place.js'
 import { fits } from '../../../src/lands/kit/body.js'
 import { boxFits } from '../../../src/lands/kit/boxes.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
@@ -15,7 +16,6 @@ import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
 import { exchange } from '../../../src/lands/kit/parts/sockets/exchange.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
-import { at } from '../../../src/lands/kit/place.js'
 import { square } from '../../../src/lands/kit/parts/squares/square.js'
 
 const size = 16
@@ -682,4 +682,21 @@ test('A load that falls upwards rests under a piece, goes along with it, and she
   assert.equal(placeIn(it, load).join(), box.join())
   assert.equal(placeIn(it, h).join(), her.join())
   assert.ok(!squeezed(game) && !crushed(game, load))
+})
+
+test('What stands in the map of a piece stands there too when the piece is set down by square', () => {
+  const deck = {
+    map: ['......', '.l....', '======'],
+    things: { l: { ...lever({ sets: 'a' }), id: 'lever' } },
+  }
+  const set = yard([at(20, 15, piece({ id: 'deck', ...deck }))])
+  const lettered = yard([piece({ id: 'deck', ...deck, corner: [17, 13] })])
+  const spots = [set, lettered].map(({ thing }) => placeIn(thing('deck'), thing('lever')))
+  assert.deepEqual(spots, [
+    [-24, -16],
+    [-24, -16],
+  ])
+  const deckAt = set.thing('deck')
+  assert.ok(set.shove(deckAt, 0, -1, 20) > 10)
+  assert.deepEqual(placeIn(deckAt, set.thing('lever')), [-24, -16])
 })
