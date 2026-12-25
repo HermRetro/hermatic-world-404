@@ -1,9 +1,14 @@
 import { still } from '../../kit/paint/decor.js'
+import { topOf } from '../../kit/tiles.js'
+import { rows } from '../tower/supper.js'
+import { between } from '../tower/times.js'
 
 // The west door of the supper. When the floor sank away from behind it it stayed in the air, and it has never been
 // told. Since the supper lies on the stump there is at least a roof under its one beam.
 const R = Math.round
-const from = 11.2
+// Where the roof of the supper is at a time, in rows, and from when on all of the door is over it.
+const roof = (t) => between(rows, t)
+const from = 15.4
 const [ink, dark, wood, face, light, rim] = [
   '#2a2440',
   '#5a3142',
@@ -58,9 +63,16 @@ const kind = {
   },
   start: (it) => (it.real = -9),
   paint(it, b, w) {
-    if (it.land.kept.t <= from) return
     const [x, y] = [R(it.x), R(it.y)]
+    // It comes out from behind the supper as that goes down.
+    const open = topOf(it.land.row0) + 16 * roof(it.land.kept.t) - (y - 60)
+    if (open <= 0) return
+    b.ctx.save()
+    b.ctx.beginPath()
+    b.ctx.rect(x - 40, y - 60, 80, R(open))
+    b.ctx.clip()
     frame(b.ctx, x, y + 16)
+    b.ctx.restore()
     if (w.time - it.real < 1.6 && w.time - it.real > 0.5) b.d(rim, x - 2, y - 42, 14, 41)
   },
 }

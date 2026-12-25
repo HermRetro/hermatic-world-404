@@ -299,16 +299,29 @@ export const reading = () => ({
         d('#c57351', 12 - half, 1 + v, 3, 1)
       }
       d(ink, 6, 0, 13, 1)
-      for (let n = 0; n < 6; n++) {
-        d(ink, 19 - (n % 2), 55 - n * 2, 11, 3)
-        d(n % 2 ? linen : worn, 20 - (n % 2), 56 - n * 2, 9, 1)
-      }
     },
     live(it, { ctx, d }, w) {
       if (!it.land.state.fireside) return
       const [x, y] = [R(it.x) - 3, R(it.y) - 44]
       d(rim, x - 5, y, 11, 2)
-      emit(ctx, x, y + 6, 78, warm, w.reduced ? 0.7 : 0.7)
+      emit(ctx, x, y + 6, 78, warm, 0.7)
+    },
+  }),
+})
+
+/** What he has read, before his chair. */
+export const papers = () => ({
+  w: 12,
+  h: 14,
+  kind: decor({
+    w: 12,
+    h: 14,
+    layer: 0,
+    paint({ d }) {
+      for (let n = 0; n < 6; n++) {
+        d(ink, n % 2, 11 - n * 2, 11, 3)
+        d(n % 2 ? linen : worn, 1 + (n % 2), 12 - n * 2, 9, 1)
+      }
     },
   }),
 })

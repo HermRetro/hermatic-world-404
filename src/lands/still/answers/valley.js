@@ -284,7 +284,7 @@ export const onTheRoad = [
   at(84, 65, thistle(8)),
   at(60, 65, buried),
   at(68, 65, lark),
-  at(91, 52, { ...lemonade, dx: 6 }),
+  at(91, 52, { ...lemonade, dx: 6, sign: { x: 16, y: -8 } }),
   at(88, 52, glasses),
   at(90, 52, butterfly),
   at(94, 65, box),

@@ -28,6 +28,16 @@ function beyond(s, k, side, dr) {
   return reach.find(ends) ?? 0
 }
 
+// Under it the lowest stones hang down as far as each of them likes.
+function hanging(b, s) {
+  for (let u = -8; u < 8; u += 4) {
+    const x = s.x + u
+    const long = Math.round(Math.max(1, 4 + 2.4 * Math.sin(x * 0.13) + 2 * Math.sin(x * 0.41 + 2)))
+    b.d(u % 8 ? wall : worn, x, s.y + 16, 4, long)
+    b.d(lit, x, s.y + 15 + long, 4, 1)
+  }
+}
+
 /** Where the wall behind a cave ends and the open air begins, it is broken and not cut. */
 export function frayed() {
   function pass(b, s, k, scene) {
@@ -36,6 +46,7 @@ export function frayed() {
     const col = s.col - land.col0
     // The tower was built, its windows have straight sides.
     if (land.id !== 'still' || (col > 25 && col < 52)) return
+    if (s.is(0, 1, k.air)) hanging(b, s)
     for (const side of [-1, 1]) {
       if (!s.is(side, 0, k.air)) continue
       const edge = s.x + side * 8

@@ -2,6 +2,7 @@ import { done } from '../../kit/parts/finds/done.js'
 import { person } from '../../kit/parts/folk/person.js'
 import { spring } from '../../kit/parts/movers/spring.js'
 import { still } from '../../kit/paint/decor.js'
+import { prompts } from '../../words.js'
 
 // Somebody lives under the fifth dent. Once in every fall he lifts the stone in it by a hand's breadth, watches the
 // belfry come down, and lets the stone down again. T does not concern him: in his burrow he sweeps at his own pace.
@@ -69,8 +70,32 @@ const hung = {
 }
 export const coilOf = (n) => ({ kind: hung, id: 'spring-' + n, n, w: 16, h: 40, free: true })
 
-export const sweeper = () =>
-  person({ id: 'mole', look: 'digger', job: 'sweeps', strolls: [-1, 1], says: [] })
+/** He has nothing to say. Spoken to he looks up, sniffs, and gives the floor two knocks with his broom. */
+export function sweeper() {
+  /** @type {any} */
+  const it = person({ id: 'mole', look: 'digger', job: 'sweeps', strolls: [-1, 1] })
+  const { kind } = it
+  it.kind = {
+    ...kind,
+    prompt: () => prompts.wave,
+    wants: () => null,
+    use(own, w, h) {
+      own.heed = [h.x, h.y, w.time + 1.8]
+      own.knocks = [w.time + 0.7, w.time + 1]
+      w.noise('mole', own.x, own.y - 20)
+      return 'talk'
+    },
+    step(own, w, dt) {
+      kind.step(own, w, dt)
+      if (!(own.knocks?.[0] <= w.time)) return
+      own.knocks.shift()
+      w.call('knock', own.x + own.dir * 8, own.y, own, 60)
+      const dust = ['#a8937f', '#75636a']
+      w.puff({ x: own.x + own.dir * 8, y: own.y - 1, count: 4, spread: 18, life: 0.5, colors: dust })
+    },
+  }
+  return it
+}
 // The largest of them he sleeps on. The roof is low, so it is not a strong one.
 export const bouncer = () =>
   spring({ id: 'mole-spring', look: 'coil', power: 2.6, then: (w, it) => void done(w, it) })

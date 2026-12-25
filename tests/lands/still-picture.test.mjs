@@ -100,6 +100,42 @@ test('What stands in the rooms looks the same whenever T is the same, and change
   assert.notDeepEqual(seen.get(1.3), seen.get(12.4))
 })
 
+test('Before the beginning everything can be painted: the guests, the steward, the mice and the open door', () => {
+  // In the supper, in the hall over the cellar, and in the wine room.
+  for (const [col, row] of [
+    [33, 35],
+    [43, 66],
+    [16, 74],
+  ]) {
+    const { land, w, run } = open('still', at(col, row, 0))
+    for (const t of [-0.1, -3, -8]) {
+      land.kept.t = t
+      run('', 2)
+      const things = w.awake.filter((it) => it.kind.paint && !it.away && !it.shape)
+      assert.ok(things.length > 20)
+      for (const it of things) {
+        const ctx = Object.assign(sheet(), { left: it.x - 320, top: it.y - 180 })
+        it.kind.paint(it, brush(ctx), w, 0)
+        for (const mark of ctx.marks) assert.ok(!mark.includes('NaN'), `${it.name} at ${t}: ${mark}`)
+      }
+    }
+  }
+})
+
+test('Whoever strokes the cat sees the tag on her collar', () => {
+  const world = open('still', at(124, 66, 39))
+  const cat = world.thing('cat')
+  const tags = () => {
+    const ctx = Object.assign(sheet(), { left: cat.x - 320, top: cat.y - 180 })
+    cat.kind.paint(cat, brush(ctx), world.w, 0)
+    return ctx.marks.filter((one) => one.startsWith('#ffcc87') && one.endsWith('12,9')).length
+  }
+  world.run('', 10)
+  assert.equal(tags(), 0)
+  world.run('use', 2)
+  assert.equal(tags(), 1)
+})
+
 test('It rains from T 26 on, not in the tunnel somebody walks in, and it hangs while she stands', () => {
   const world = open('still', at(100, 66, 25))
   assert.equal(drops(world, 70, 60).length, 0)

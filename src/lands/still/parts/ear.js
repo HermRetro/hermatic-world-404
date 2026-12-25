@@ -53,6 +53,8 @@ const kind = {
   always: true,
   layer: 0,
   reach: 20,
+  // Beside the ear, whose four marks are to be seen.
+  sign: { x: 32 },
   start(it, w) {
     it.left = hears(it)
     it.knocked = -9

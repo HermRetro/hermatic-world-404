@@ -1,3 +1,4 @@
+import { prints } from '../texts.js'
 import { inBelfry } from '../tower/way.js'
 
 // The bell of the belfry. A stroke is remembered by its moment: behind that moment it has been rung, before it it
@@ -49,6 +50,7 @@ const kind = {
     if (kept.t >= drop.at) {
       w.noise('hollow', it.x, it.y)
       it.tocked = w.time
+      w.say([prints.fallenBell], it)
       return 'operate'
     }
     kept.rung = kept.t

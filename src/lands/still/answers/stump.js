@@ -241,7 +241,7 @@ export const underTheTower = [
   at(31, 73, bottles),
   at(28, 73, apron),
   at(35, 73, wick),
-  at(37, 65, runner(37, 46)),
+  at(41, 65, runner(41, 47)),
   at(40, 73, { ...runner(40, 44, 3), cheese: true }),
   at(61, 73, crate),
 ]

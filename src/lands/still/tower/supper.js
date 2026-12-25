@@ -20,6 +20,12 @@ export const supperRows = [
   '=========:::::--------==',
 ]
 
+/** The row of its roof at a time. */
+export const rows = [
+  [11.2, 26],
+  [16, 36],
+]
+
 export const supper = piece({
   id: 'supper',
   corner: [26, 26],
@@ -27,11 +33,5 @@ export const supper = piece({
   map: supperRows,
   things: { c: clock({ lift: 0 }), s: [guests(), sixth()] },
   draw: table,
-  ...falls(
-    [[0, 26]],
-    [
-      [11.2, 26],
-      [16, 36],
-    ],
-  ),
+  ...falls([[0, 26]], rows),
 })

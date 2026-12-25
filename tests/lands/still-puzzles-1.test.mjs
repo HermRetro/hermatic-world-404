@@ -69,6 +69,16 @@ test('Rising on the mountain she runs into his slippers, and he says so', () => 
   }
 })
 
+test('Sitting on the rim of the mountain she comes aside for the floors it rises through', () => {
+  const world = onTheMountain({ found: [sheet] })
+  goTo(world, 39.4)
+  nudge(world, 39.85)
+  assert.equal(world.h.ground?.name, 'mountain', where(world))
+  assert.ok(colOf(world.h.x) > 39.7, where(world))
+  sitTo(world, 14)
+  assert.ok(world.land.kept.t <= 14, where(world) + ' ' + world.land.state.stuck?.it.name)
+})
+
 test('Given column four he makes room, hands over the slip, and lives by the fire from then on', () => {
   const world = onTheMountain({ found: [sheet] })
   const { h, w, land, run, thing } = world

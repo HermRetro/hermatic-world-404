@@ -1,8 +1,11 @@
+import { crouch, stature } from '../../kit/body.js'
+import { wayOf } from '../../kit/keys.js'
 import { size, leftOf, topOf } from '../../kit/tiles.js'
 import { speck } from '../../kit/paint/raster.js'
+import { broken } from '../tower/times.js'
 
 // One of the nine stones: three squares wide and one high, with its lower edges knocked off, so that it fits
-// into a dent as a stopper into a bottle.
+// into a dent as a stopper into a bottle. As long as it is part of a wall nobody sees that.
 const R = Math.round
 const wide = 3 * size
 // From where to where each step of its underside goes, in pixels from its upper edge, and how far in.
@@ -28,10 +31,17 @@ const kind = {
       top: R(it.y) - size + from,
       bottom: R(it.y) - size + to,
     })),
+  // Over her head it stops everything, but it does not pin her down: whoever wants to go on ducks and crawls.
+  push(it, w, h, input) {
+    if (!h.ground || !wayOf(input) || Math.abs(h.x - R(it.x)) > wide / 2) return
+    const room = h.y - R(it.y)
+    if (room >= crouch && room < stature + 3) h.low = true
+  },
   paint(it, b) {
     const [left, top] = [R(it.x) - wide / 2, R(it.y) - size]
+    const walled = it.land.kept.t < broken.workshop
     for (let v = 0; v < size; v++) {
-      const inset = Math.max(0, v - 1)
+      const inset = walled ? 0 : Math.max(0, v - 1)
       b.d(v === size - 1 ? ink : v > 10 ? dark : face, left + inset, top + v, wide - 2 * inset, 1)
       b.d(ink, left + inset, top + v, 1, 1)
       b.d(ink, left + wide - 1 - inset, top + v, 1, 1)

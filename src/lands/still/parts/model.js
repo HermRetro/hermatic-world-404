@@ -35,8 +35,13 @@ const kind = {
     it.u = Math.max(-5, Math.min(5, it.u + (h.x - it.at) / 16))
     it.at = h.x
   },
-  prompt: (it) => (it.land.state.whole > 0 ? null : 'Set up'),
+  // What is scratched into its foot can only be read as long as it stands.
+  prompt: (it) => (it.land.state.whole > 0 ? 'Read' : 'Set up'),
   use(it, w) {
+    if (it.land.state.whole > 0) {
+      w.say([it.text], it)
+      return 'read'
+    }
     it.land.state.whole = stands
     w.noise('wood', it.x, it.y)
     done(w, it, { y: it.y - 20 })
@@ -65,6 +70,13 @@ const kind = {
       b.d(rim, x - 5, y - 42, 10, 1)
       b.d(rim, x - 1, y - 47, 2, 5)
       emit(b.ctx, x, y - 20, 50, warm, 0.8)
+      for (const [u, long] of [
+        [-8, 3],
+        [-4, 5],
+        [2, 2],
+        [5, 3],
+      ])
+        b.d(light, x + u, y - 13, long, 1)
       if (w.kept(it)) candle(b, x, y - 2)
       speck(b, x + R(it.u), y - 1, h)
       return
@@ -98,4 +110,5 @@ function speck(b, x, y, h) {
   b.d(rim, x, y - 2, 1, 1)
 }
 
-export const model = () => ({ kind, id: 'model', w: 30, h: 24, free: false })
+/** `text` is what somebody has scratched into it. */
+export const model = ({ text }) => ({ kind, id: 'model', text, w: 30, h: 24, free: false })

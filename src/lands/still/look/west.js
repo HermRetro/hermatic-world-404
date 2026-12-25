@@ -1,6 +1,7 @@
-import { warm } from '@hermretro/hermatic-engine/rendering/batch'
+import { cool, warm } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../lighting/lights.js'
 import { decor } from '../../kit/paint/decor.js'
+import { inCoats } from './far/coats.js'
 import { company } from './pictures.js'
 import { block, brass, dark, face, gold, ink, light, linen, R, rim, stone, wood, worn } from './tones.js'
 
@@ -185,6 +186,11 @@ export const scorched = () => ({
         d(ink, u, v, w, 2)
       for (const u of [12, 50]) d('#c57351', u, 1, 2, 1)
     },
+    // The storm right under it shines up through the hole, as long as there is light in the clouds.
+    live(it, { ctx }, w) {
+      const much = w.reduced ? 0 : inCoats(it.land.kept.t)
+      if (much > 0.02) emit(ctx, R(it.x), R(it.y) - 6, 110, cool, 0.8 * much)
+    },
   }),
 })
 
@@ -211,6 +217,30 @@ export const stall = ({ tones, wide = 58 }) => ({
   }),
 })
 
+/** The post of a door that went with the wall it was in. Behind it the paper of the room begins. */
+export const jamb = () => ({
+  w: 12,
+  h: 90,
+  kind: decor({
+    w: 12,
+    h: 90,
+    layer: -4,
+    paint({ d }) {
+      d(ink, 1, 0, 10, 90)
+      d(wood, 2, 0, 8, 89)
+      d(face, 2, 0, 2, 89)
+      d(dark, 8, 0, 2, 89)
+      // Two hinges, and nothing that hangs on them.
+      for (const v of [18, 62]) {
+        d(ink, 0, v, 6, 7)
+        d(gold, 1, v + 1, 4, 5)
+      }
+      d(ink, 0, 84, 12, 6)
+      d(face, 1, 85, 10, 4)
+    },
+  }),
+})
+
 /** The painting over the only chair. */
 export const painting = () => ({
   w: 82,
@@ -225,7 +255,7 @@ export const painting = () => ({
       b.d(ink, x - 13, y - 26, 27, 4)
       b.d(gold, x - 12, y - 25, 25, 2)
       b.d(rim, x - 10, y - 23, 21, 1)
-      emit(b.ctx, x, y - 14, 74, warm, 0.8)
+      emit(b.ctx, x, y - 6, 104, warm, 0.9)
     },
   },
 })

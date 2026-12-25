@@ -87,6 +87,60 @@ const things = [
     d(hole, x - 26, y + 21, 52, 2)
     d(edge, x - 3, y + 21, 6, 6)
   },
+  // A door in its frame, and nothing left of the wall it was in.
+  ({ d }, x, y) => {
+    d(edge, x - 17, y - 30, 34, 62)
+    d(rim, x - 17, y - 30, 34, 1)
+    d(face, x - 13, y - 25, 26, 57)
+    for (const [v, h] of [
+      [-21, 18],
+      [2, 24],
+    ])
+      for (const u of [-10, 2]) {
+        d(hole, x + u, y + v, 8, h)
+        d(edge, x + u, y + v, 8, 1)
+      }
+    d(rim, x + 9, y - 1, 2, 3)
+    d(edge, x - 25, y + 32, 50, 3)
+  },
+  // The long hand of some clock, that fell like a spear.
+  ({ d }, x, y) => {
+    for (let i = 0; i < 84; i++) {
+      const u = R(i * 0.62)
+      const half = i < 16 ? i >> 2 : i > 70 ? 1 : 2
+      d(face, x - 26 + u - half, y + 34 - R(i * 0.78), 2 * half + 2, 1)
+      if (i % 9 < 6) d(rim, x - 26 + u - half, y + 34 - R(i * 0.78), 1, 1)
+    }
+    for (let v = -7; v <= 7; v++) {
+      const half = R(Math.sqrt(49 - v * v))
+      d(edge, x - 12 - half, y + 14 + v, 2 * half + 1, 1)
+      if (Math.abs(v) < 4) d(hole, x - 12 - (half >> 1), y + 14 + v, half + 1, 1)
+    }
+  },
+  // Somebody's chair, on its back.
+  ({ d }, x, y) => {
+    d(edge, x - 24, y + 20, 38, 5)
+    d(rim, x - 24, y + 20, 26, 1)
+    for (const u of [-20, -11, -2]) d(face, x + u, y + 12, 4, 8)
+    d(edge, x - 24, y + 8, 30, 4)
+    d(edge, x + 10, y - 6, 5, 30)
+    d(rim, x + 10, y - 6, 1, 24)
+    d(face, x + 15, y - 4, 22, 4)
+    d(face, x + 15, y + 17, 22, 4)
+    d(rim, x + 15, y - 4, 16, 1)
+  },
+  // A lamp post out of some road, bent where it hit the ground.
+  ({ d }, x, y) => {
+    for (let v = 0; v < 62; v++) {
+      const u = v < 26 ? 0 : R(((v - 26) / 36) ** 2 * 18)
+      d(face, x - 9 + u, y + 32 - v, 4, 1)
+      d(edge, x - 9 + u, y + 32 - v, 1, 1)
+    }
+    d(edge, x - 15, y + 28, 16, 5)
+    d(edge, x + 3, y - 32, 20, 4)
+    for (let v = 0; v < 13; v++) d(v % 12 ? hole : rim, x + 14 - (v >> 2), y - 28 + v, 8 + (v >> 1), 1)
+    d(edge, x + 11, y - 15, 15, 2)
+  },
 ]
 
 const mod = (n, m) => ((n % m) + m) % m
@@ -101,14 +155,9 @@ export function sunken() {
     const [c, r] = [Math.floor(speck(i, j, 75) * 4) + 4, Math.floor(speck(i, j, 76) * 2) + 3]
     if (mod(col, wide) !== c || mod(s.row, high) !== r) return
     for (let dr = -4; dr <= 4; dr++) for (let dc = -5; dc <= 5; dc++) if (s.open(dc, dr)) return
-    // One stays away now and then, and two beside each other are never the same.
+    // One stays away now and then, and in one view there are never two of a kind.
     if (speck(i, j, 77) < 0.15) return
-    things[mod(i + 2 * j + (speck(0, j, 78) > 0.5 ? 1 : 0), things.length)](
-      b,
-      R(s.x),
-      R(s.y + 8),
-      i * 31 + j,
-    )
+    things[mod(i + 3 * j, things.length)](b, R(s.x), R(s.y + 8), i * 31 + j)
   }
   pass.across = 6
   pass.along = 4

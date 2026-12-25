@@ -129,6 +129,33 @@ export const sconce = ({ lift = 44, out = null, power = 0.75 } = {}) => ({
   },
 })
 
+/** One pier of rough stone, set here to carry the floor of the hall where the vault has fallen in. */
+export const pier = ({ high }) => ({
+  w: 24,
+  h: high,
+  kind: decor({
+    w: 24,
+    h: high,
+    layer: -4,
+    paint(b) {
+      const { d } = b
+      d(ink, 5, 0, 14, high)
+      d(face, 6, 0, 12, high)
+      d(wood, 9, 0, 9, high)
+      // Courses of two stones, which have settled a little against each other.
+      for (let v = 12, n = 0; v < high - 8; v += 11, n++) {
+        d(ink, 6, v, 12, 1)
+        d(worn, 6, v + 1, n % 2 ? 5 : 8, 1)
+        d(ink, n % 2 ? 11 : 14, v - 10, 1, 10)
+      }
+      // It spreads under what it carries, and stands on a broader stone.
+      block(b, 1, 0, 22, 6, wood, dark, light)
+      block(b, 3, 6, 18, 4, wood, dark, face)
+      block(b, 1, high - 8, 22, 8, wood, dark, face)
+    },
+  }),
+})
+
 /** The steward's hand truck and his apron, hung over its handle. */
 export const truck = () => ({
   w: 34,

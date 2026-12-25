@@ -9,14 +9,21 @@ const [body, shade, fold, gold, lit] = ['#4c4666', '#3d3758', '#5e5470', '#c99e7
 const sewn = (w, h, bright) =>
   once(w, h, ({ d }) => {
     const c = w >> 1
-    const [cloth, under] = bright ? [lit, '#8a7a8c'] : [body, shade]
+    const [cloth, under, fringe] = bright ? [lit, '#8a7a8c', '#c9bdb5'] : [body, shade, fold]
+    const foot = (u) => h - 3 - R(3 + 3 * Math.sin(u * 0.2) + 2 * Math.sin(u * 0.47))
     d(under, c - 1, 0, 2, 12)
     for (let v = 8; v < h; v++) {
       const u = (v - 8) / (h - 8)
       const half = R(Math.min(w * 0.3, 8 + (v - 8) * 1.5) + w * 0.09 * u + 3 * Math.sin(v * 0.13))
+      // The last hand's breadth ends along the hem.
+      if (v > h - 13) {
+        for (let u = -half; u < half; u++)
+          if (v <= foot(u)) d(u < -half + 5 ? fringe : u < half * 0.35 ? cloth : under, c + u, v)
+        continue
+      }
       d(cloth, c - half, v, 2 * half, 1)
       d(under, c + R(half * 0.35), v, half - R(half * 0.35), 1)
-      d(bright ? '#c9bdb5' : fold, c - half, v, 5, 1)
+      d(fringe, c - half, v, 5, 1)
       if (v > 20) d(under, c - 1 - R(5 * u), v, 2, 1)
     }
     // Sleeves that end in the air.
@@ -26,10 +33,7 @@ const sewn = (w, h, bright) =>
         d(side < 0 ? cloth : under, at - 9, v, 18, 1)
         if (v > h * 0.72 - 3) d(gold, at - 9, v, 18, 1)
       }
-    for (let u = -R(w * 0.38); u < R(w * 0.38); u++) {
-      const foot = h - 3 - R(3 + 3 * Math.sin(u * 0.2) + 2 * Math.sin(u * 0.47))
-      d(gold, c + u, foot, 1, 2)
-    }
+    for (let u = -R(w * 0.38); u < R(w * 0.38); u++) d(gold, c + u, foot(u), 1, 2)
   })
 const all = [
   { x: 120, y: 236, w: 150, h: 150, late: 0 },

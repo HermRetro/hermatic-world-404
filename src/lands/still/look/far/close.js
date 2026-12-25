@@ -1,8 +1,10 @@
 import { hull, once } from '../../../kit/behind/marks.js'
 import { speck } from '../../../kit/paint/raster.js'
+import { air, colOf, leftOf, rowOf, topOf } from '../../../kit/tiles.js'
 
 // Now and then something of the tower comes down on this side of the picture, so near that one sees only its shape.
-// It thins as it passes before her, and it goes up again when everything does.
+// It thins as it passes before her, and it goes up again when everything does. It falls through the open air: rock and
+// rooms are nearer still, and hide it.
 const R = Math.round
 const ink = '#1d1730'
 const size = 150
@@ -78,6 +80,23 @@ const all = [4.6, 9.4, 12.2, 15.6, 18.8, 22.9, 25.2, 30.4, 34.6].map((at, n) => 
 }))
 const fall = 330
 
+/** Puts every stretch of open air behind it into the path, a row of squares at a time, and says whether there is one. */
+function openings(ctx, { w, dx, dy }, x, y) {
+  const [left, top] = [x + dx - size / 2, y + dy - size / 2]
+  const [first, last] = [colOf(left), colOf(left + size)]
+  let any = false
+  for (let row = rowOf(top); row <= rowOf(top + size); row++)
+    for (let col = first, from = null; col <= last + 1; col++) {
+      const open = col <= last && (w.plane.bitsAt(col, row) & air) > 0
+      if (open) from ??= col
+      if (open || from === null) continue
+      ctx.rect(R(leftOf(from) - dx), R(topOf(row) - dy), (col - from) * 16, 16)
+      from = null
+      any = true
+    }
+  return any
+}
+
 export const close = {
   name: 'close',
   paint(it, { ctx }, s) {
@@ -95,6 +114,12 @@ export const close = {
       const much = Math.min(0.88, Math.max(0.12, (far - 60) / 110))
       const n = ((R((age * spin * turns) / 6 + which * 3) % turns) + turns) % turns
       ctx.save()
+      ctx.beginPath()
+      if (!openings(ctx, s, R(x), R(y))) {
+        ctx.restore()
+        continue
+      }
+      ctx.clip()
       ctx.globalAlpha *= much
       ctx.drawImage(images[which][n](), R(x) - size / 2, R(y) - size / 2)
       ctx.restore()

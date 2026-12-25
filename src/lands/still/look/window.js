@@ -1,3 +1,4 @@
+import { decor } from '../../kit/paint/decor.js'
 import { dark, face, ink, light, part, R, wood } from './tones.js'
 
 // Windows of the tower are holes in its wall and show what is out there. Their upper corners are walled round and
@@ -30,6 +31,20 @@ export function pane({ d }, x, y, w, h, { wall, bars = 1, cross = 0.45, tone = w
   d(dark, x - 4, y + h, w + 8, 4)
   d(frame, x - 4, y + h, w + 8, 1)
 }
+
+/** The windows of the supper and of the belfry on the old page. It stands with its foot in the middle of the hole. */
+export const oldPane = ({ w, h, bars }) => ({
+  era: 'then',
+  free: true,
+  w,
+  h,
+  kind: decor({
+    w: w + 10,
+    h: h + 6,
+    layer: -5,
+    paint: (b) => pane(b, 5, 0, w, h, { wall: '#5a3142', bars }),
+  }),
+})
 
 /**
  * A curtain at the side of a window, drawn towards `way`. `blown` is how far the wind has it, 0 to 1: it hangs in folds,

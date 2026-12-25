@@ -2,6 +2,7 @@ import { warm } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { still } from '../../kit/paint/decor.js'
+import { answer } from './answer.js'
 
 // The wine door. It has no handle and no keyhole on the cellar side, and it was open once: until half a second before
 // the beginning, when it had finished falling shut behind somebody. Inside there is a latch.
@@ -63,6 +64,21 @@ const latch = {
   },
 }
 export const doorLatch = () => ({ kind: latch, id: 'latch', w: 16, h: 40 })
+
+/** From the cellar one can only knock. Something goes past behind it, through the light under the door. */
+export const wineDoor = () =>
+  answer({
+    w: 16,
+    h: 40,
+    says: 'Knock',
+    voice: ['hollow', 'knock-back'],
+    there: (t, it) => !it.door.away,
+    begins: (it) => (it.door = it.land.things.find((one) => one.name === 'cellar-door')),
+    draw({ d }, x, y, age) {
+      if (age < 0.2 || age > 2) return
+      d(ink, x - 6 + R(9 * age), y - 2, 7, 2)
+    },
+  })
 
 // ---- what lies behind it
 

@@ -265,7 +265,7 @@ const tinBird = answer({
     d(rim, u - 4, v - 8, 9, 1)
     d(ink, u + dir * 5 - 2, v - 13, 6, 6)
     d('#7fa6b4', u + dir * 5 - 1, v - 12, 4, 4)
-    d(light, u + dir * 9 - (dir < 0 ? 0 : 0), v - 10, 2, 1)
+    d(light, u + dir * 9, v - 10, 2, 1)
     d(ink, u - 1, v - 1, 1, 1 + hop)
     d(ink, u + 2, v - 1, 1, 1 + hop)
     // The key turns.

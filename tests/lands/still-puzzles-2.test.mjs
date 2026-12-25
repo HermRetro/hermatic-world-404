@@ -659,7 +659,9 @@ test('11: nobody is shut in the door, and whoever gives up has lost nothing', ()
   assert.ok(t() > 0)
   // Too late: shut, no handle.
   world.to(24.6)
-  assert.equal(world.label(), undefined)
+  assert.equal(world.label(), 'Knock')
+  world.press()
+  assert.ok(!world.w.on(land, 'cellar'))
   world.sitTo(0)
   run('down', 600)
   assert.equal(t(), 0)
@@ -682,7 +684,9 @@ test('The crank in the belfry turns the tower three seconds for every one, and s
   run('use', 2400)
   assert.equal(t(), 40)
   run('', 10)
-  assert.equal(world.label(), undefined)
+  // It knocks against its stop and does not hold her.
+  world.press()
+  assert.equal(t(), 40)
   assert.equal(world.h.hold, null)
 })
 

@@ -11,6 +11,8 @@ import { there } from './timed.js'
 const running = 196
 // So far before a moment it still counts as before it.
 const hair = 1e-4
+// As she comes to a stop the hand may still creep by less than anything moves: what holds it holds it all the same.
+const loose = 0.03
 const settled = 0.4
 const slowly = 0.6
 
@@ -49,7 +51,19 @@ export function stepFall(land, w, dt) {
   const from = kept.t
   advance(land, w, to)
   state.goes = Math.sign(kept.t - from)
-  if (kept.t === to) state.stuck = null
+  if (kept.t !== to) comeAside(state, w)
+  else if (Math.abs(to - state.heldAt) > loose) state.stuck = null
+}
+
+// Sitting on the rim of the mountain she would hold it up under every floor it goes through. She makes herself small:
+// a pixel a step towards the middle, until there is room for her.
+function comeAside({ stuck }, w) {
+  const h = w.hero
+  const under = h.ground
+  if (stuck?.by !== h || under?.name !== 'mountain') return
+  const way = Math.sign(under.x - h.x)
+  if (Math.abs(under.x - h.x) > under.w / 2 - 12 && fits(w, h, Math.round(h.x + way), Math.round(h.y)))
+    h.x += way
 }
 
 /** How fast T goes, in seconds a second, by what she does. */
@@ -89,18 +103,19 @@ export function advance(land, w, to) {
     const aim = moment === undefined ? to : back ? moment : moment - hair
     if (back ? aim < t : aim > t) {
       kept.t = runClock(w, moving(state.pieces, t, aim), t, aim)
-      if (kept.t !== aim) return held(state, w.stuck)
+      if (kept.t !== aim) return held(land, w.stuck)
     }
     if (moment === undefined) return true
     const by = turn(land, w, back ? moment - hair : moment)
-    if (by) return held(state, by)
+    if (by) return held(land, by)
     kept.t = back ? moment - hair : moment
   }
   return true
 }
 
-const held = (state, stuck) => {
+const held = ({ state, kept }, stuck) => {
   state.stuck = stuck
+  state.heldAt = kept.t
   return false
 }
 const moving = (pieces, a, b) =>

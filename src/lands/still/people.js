@@ -48,7 +48,7 @@ export const residents = [
       holds: 'newspaper',
       lines,
       says: [
-        { line: 'slip', gives: steward, found: '!' + steward.id },
+        { line: 'slip', gives: steward, test: (w) => !w.found.has(steward.id) },
         { line: 'fire', first: true },
         { line: 'post', test: carriesPost },
         { line: 'cat', test: (w) => w.lands.get('still').kept.t > catLies },

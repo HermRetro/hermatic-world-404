@@ -5,7 +5,7 @@ import { broken } from './times.js'
 
 // What the mountain went through, and what gave way because of it. Everything here is whole before its moment
 // and gone after it.
-const slab = (id, corner, until, map = ['=====']) => timed({ id, corner, until, map })
+const slab = (id, corner, until, map = ['====='], draw) => timed({ id, corner, until, map, draw })
 
 export const workshopRows = [
   '==............-------   ',
@@ -41,6 +41,10 @@ const cellarDoor = timed({
   map: ['%%', '%%', '%%'],
 })
 
+// The wall goes on above it: until it breaks there is no edge that could catch the light.
+const jointed = (it, { d }) =>
+  d('#b8926f', Math.round(it.x - it.w / 2), Math.round(it.y - it.h), it.w, 3)
+
 const whole = ['=====', '=====']
 export const breaks = [
   slab('belfry-roof', [35, 13], broken.roof),
@@ -50,7 +54,7 @@ export const breaks = [
   workshop,
   slab('stump-roof', [35, 46], broken.stumpRoof),
   slab('stump-floor', [35, 56], broken.stumpFloor),
-  slab('breach', [48, 62], broken.breach, ['====', '====', '====', '====']),
+  slab('breach', [48, 62], broken.breach, ['====', '====', '====', '===='], jointed),
   slab('ground', [35, 66], broken.ground, whole),
   cellarDoor,
 ]

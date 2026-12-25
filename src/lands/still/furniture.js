@@ -10,6 +10,7 @@ import { oneDrop } from './parts/onedrop.js'
 import { oldBell } from './parts/oldbell.js'
 import { lies, trickle } from './parts/sand.js'
 import { score } from './parts/score.js'
+import { shadow } from './parts/shadow.js'
 import * as cellar from './look/cellar.js'
 import * as east from './look/east.js'
 import * as stump from './look/stump.js'
@@ -65,6 +66,7 @@ const inn = [
 const underTheRoad = [
   at(31, 73, { ...cellar.rack(), dx: 8 }),
   at(25, 73, { ...cellar.footprints(), dx: 8 }),
+  at(34, 73, cellar.pier({ high: 6 * 16 })),
   at(28, 73, cellar.truck()),
   at(35, 73, { ...cellar.sconce({ lift: 46, power: 0.6 }), free: true }),
   at(43, 73, cellar.sconce({ lift: 58, out: (t) => t > broken.ground })),
@@ -118,12 +120,15 @@ const loft = [
 ]
 
 const porch = [
-  at(117, 65, east.reading()),
+  at(118, 65, { ...east.reading(), dx: 1 }),
+  at(118, 65, { ...east.papers(), dx: 6 }),
   at(125, 65, east.bowl({ letter: 'M.' })),
+  at(142, 65, { ...west.jamb(), dx: -8 }),
   at(146, 63, { ...west.painting(), dx: 8, dy: -8 }),
 ]
 
 const market = [
+  at(105, 65, shadow()),
   at(100, 65, west.stall({ tones: ['#a45658', '#d5c3a4'] })),
   at(110, 65, west.stall({ tones: ['#5e5470', '#d99a5f'], wide: 50 })),
 ]

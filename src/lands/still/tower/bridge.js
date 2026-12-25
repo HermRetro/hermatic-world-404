@@ -17,5 +17,5 @@ const drop = (n) => {
 }
 
 export const bridge = Array.from({ length: 4 }, (_, n) =>
-  piece({ id: 'board-' + n, corner: [18 + 2 * n, from], map: ['--'], ...drop(n) }),
+  piece({ id: 'board-' + n, corner: [18 + 2 * n, from], map: ['__'], ...drop(n) }),
 )

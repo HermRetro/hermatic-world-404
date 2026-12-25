@@ -11,16 +11,16 @@ import { cloakroom } from './parts/hollow.js'
 import { longTable, ticks } from './parts/longtable.js'
 import { bouncer, coilOf, lookout, sweeper } from './parts/mole.js'
 import { boy, inLine, stalls } from './parts/town.js'
+import { oldPane } from './look/window.js'
 import { columnThree, guestList, sixthPlace } from './papers.js'
 import { signs } from './texts.js'
 import { broken } from './tower/times.js'
 
-// The odd thing stands in the workshop, and the workshop stands until half past ten.
-const timer = at(
-  28,
-  43,
-  odd({ ...odds.still, dy: -16, when: (w, it) => it.land.kept.t < broken.workshop }),
-)
+// The odd thing stands on the low chest of the workshop, and the workshop stands until half past ten.
+const timer = at(28, 43, {
+  ...odd({ ...odds.still, when: (w, it) => it.land.kept.t < broken.workshop }),
+  free: true,
+})
 
 const secrets = [
   // The room behind the flap in the Loft.
@@ -42,7 +42,7 @@ const secrets = [
   at(26, 34, airDoor()),
   at(28, 34, guestList()),
   // On the papers of every Tuesday, once it is Wednesday.
-  at(117, 65, { ...columnThree(), dx: 9, dy: -13 }),
+  at(118, 65, { ...columnThree(), dx: 6, dy: -13 }),
 ]
 
 const girl = girlThen(/** @type {any} */ ({ id: 'girl:still', does: 'look', sits: true, dy: -13 }))
@@ -51,6 +51,8 @@ const girl = girlThen(/** @type {any} */ ({ id: 'girl:still', does: 'look', sits
 const longAgo = [
   at(31, 34, longTable()),
   at(31, 34, girl),
+  at(37, 31, { ...oldPane({ w: 48, h: 64, bars: 1 }), dy: 6 }),
+  [36, 38].map((col) => at(col, 21, { ...oldPane({ w: 16, h: 64, bars: 0 }), dy: 6 })),
   at(33, 29, ticks(0)),
   at(29, 38, ticks(0)),
   at(54, 65, sign({ text: signs.inn, look: 'board', era: 'then' })),

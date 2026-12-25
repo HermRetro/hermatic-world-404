@@ -14,9 +14,15 @@ const kind = {
   both: true,
   reach: 12,
   start: (it) => (it.round = 0),
-  prompt: (it) => (it.land.kept.t < end ? 'Turn' : null),
-  use: (it, w, h) =>
-    wind(it, w, h, (_, dt) => {
+  prompt: () => 'Turn',
+  use(it, w, h) {
+    // When everything lies there is nothing left to turn: it knocks against its stop.
+    if (it.land.kept.t >= end) {
+      it.jolted = w.time
+      w.noise('clank', it.x, it.y - 20, { quiet: true })
+      return 'operate'
+    }
+    return wind(it, w, h, (_, dt) => {
       const { state, kept } = it.land
       if (kept.t >= end) return null
       state.hand = fast
@@ -25,8 +31,9 @@ const kind = {
       it.round += state.stuck ? Math.sin(w.time * 9) * dt * 0.4 : dt * 1.1
       if (Math.floor(before * 8) !== Math.floor(it.round * 8)) w.noise('ratchet', it.x, it.y - 20)
       return it.round
-    }),
-  paint(it, b) {
+    })
+  },
+  paint(it, b, w) {
     const [x, y] = [R(it.x), R(it.y)]
     // A shaft from the works, a foot of iron, and the handle.
     b.d(ink, x - 2, y - 70, 4, 52)
@@ -38,7 +45,8 @@ const kind = {
     b.d(ink, x - 8, y - 5, 16, 5)
     b.d(brass, x - 7, y - 4, 14, 3)
     b.d(light, x - 7, y - 4, 14, 1)
-    const a = it.round * Math.PI * 2 - 0.9
+    const jolt = w.time - (it.jolted ?? -9) < 0.12 ? 0.14 : 0
+    const a = it.round * Math.PI * 2 - 0.9 + jolt
     const [u, v] = [R(x + 13 * Math.cos(a)), R(y - 20 + 13 * Math.sin(a))]
     b.line(ink, x - 2, y - 22, u - 2, v - 2, 5)
     b.line(light, x - 1, y - 21, u - 1, v - 1, 3)
