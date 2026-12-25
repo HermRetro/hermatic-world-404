@@ -215,8 +215,9 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     stands = now
     return marks
   }
+  // As far as one stretch of walking can take her, or she would go through a gate at its end.
   const close = (b, at) =>
-    b.left < at.x + 420 && b.right > at.x - 420 && b.top < at.y + 900 && b.bottom > at.y - 260
+    b.left < at.x + 1000 && b.right > at.x - 1000 && b.top < at.y + 900 && b.bottom > at.y - 260
 
   function enter(one, at) {
     stage = one.n
