@@ -126,8 +126,9 @@ function settle(w, h, x, y, heights = stepping) {
 const reached = (h, y) => h.peak === undefined || (y - h.peak) * sense(h) >= -1
 
 // In the air a corner lifts her a pixel: falling only back to where she has been, rising at the cost of as
-// much swing as the pixel is worth.
+// much swing as the pixel is worth. What she holds on to, a boat for one, lifts her itself.
 function lifted(h, y) {
+  if (h.hold) return true
   const s = sense(h)
   if (h.vy * s >= 0) return reached(h, y)
   const left = h.vy ** 2 - 2 * defaultMovement.gravity
@@ -152,8 +153,11 @@ function holds(w, h, x, y) {
 
 /** Remembers how high she has come since she last stood, swam or held on to something. */
 export function remember(h) {
-  const highest = sense(h) > 0 ? Math.min : Math.max
-  h.peak = h.ground || h.swimming || h.hold ? h.y : highest(h.peak ?? h.y, h.y)
+  const s = sense(h)
+  const highest = s > 0 ? Math.min : Math.max
+  // What she holds on to sways or bobs, and may set her down a little higher than it held her last.
+  if (h.hold) h.peak = h.y - 2 * s
+  else h.peak = h.ground || h.swimming ? h.y : highest(h.peak ?? h.y, h.y)
 }
 
 // Should the ground ever close around her, she comes out at the nearest gap.
