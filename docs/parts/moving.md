@@ -573,8 +573,11 @@ Whatever lies on it falls. Is the floor thicker than one square, leave the squar
 | `tone`   | `'#d48a59'` | the colour of the rope                                                                                                                |
 
 ```js
-// The ground ends at column 13, and the cellar lies eight squares below.
-at(12, 9, coil({ id: 'cellar-rope', long: 8, beside: 1 }))
+// The ground ends after column 12, and the cellar lies seven squares below.
+at(12, 9, coil({ id: 'cellar-rope', long: 6, beside: 1 }))
+```
+
+```js
 // It hangs in the shaft and falls when somebody above has been met.
 at(30, 2, coil({ id: 'shaft-rope', long: 12, hook: true, when: 'friend' }))
 ```

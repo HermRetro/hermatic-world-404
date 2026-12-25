@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import places from '../benches/places.js'
+import { coils, origin } from '../benches/guide-moving.js'
 import { coil } from '../../../src/lands/kit/parts/gates/coil.js'
 import { hatch } from '../../../src/lands/kit/parts/gates/hatch.js'
 import { reached } from '../../../src/lands/kit/parts/places/reached.js'
@@ -79,6 +80,22 @@ test('Hung on a hook it waits for its signal, falls, and is there when the game 
 test('A coil without a name, or one that nothing ever lets down, is a mistake', () => {
   assert.throws(() => coil({ long: 5 }), /needs an id/)
   assert.throws(() => coil({ id: 'lost', long: 5, hook: true }), /waits for nothing/)
+})
+
+test('The ropes of the guide: one is kicked over the edge, the other waits for a friend', () => {
+  const at = (col) => origin[0] + col * size + 8
+  const { h, w, run, thing } = open(coils, { x: at(3), y: origin[1] + 10 * size })
+  const above = h.y
+  run('right', 300, () => h.x >= at(12))
+  run('use')
+  run('', 90)
+  run('right', 120, () => h.x >= at(13))
+  run('', 60)
+  assert.equal(h.y, above + 7 * size, 'in the cellar')
+  run('up', 300)
+  run('left', 60)
+  assert.ok(h.ground && h.y === above, 'and up again')
+  assert.ok(!w.kept(thing('shaft-rope')))
 })
 
 // ---- Hatches by hand
