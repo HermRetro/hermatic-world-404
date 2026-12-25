@@ -1,7 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../art/brush.js'
 import { backdrop } from '../kit/behind/index.js'
-import { drift } from '../kit/paint/raster.js'
 import { hours } from './hours.js'
 import { banks, heap, milk, streaks } from './look/clouds.js'
 
@@ -102,35 +101,13 @@ export const layers = [
 
 export const behind = backdrop({ layers })
 
-// The old road paints its woods behind everything. Here they are taken out down to the sky. Nothing is above this
-// land and clouds are below it, so only past its two sides are the woods let in again, in patches.
-const piece = 4
-const border = 90
+// The old road paints its woods behind everything. Up here there is nothing beside the harbour but sky, so they
+// are taken out, and the clouds go on past its ends as far as anybody sees from there.
+export const beyond = { left: 660, right: 660, top: 340, bottom: 24 }
 
-/** Runs `paint` in what this land has for itself behind it, with nothing but the sky there. */
-export function ownSky(ctx, { ox, oy, W, H, land }, paint) {
-  const [x0, x1] = [Math.max(ox, land.left - border), Math.min(ox + W, land.right + border)]
-  const [y0, y1] = [oy, Math.min(oy + H, land.bottom + border)]
-  if (x1 <= x0 || y1 <= y0) return
-  ctx.save()
-  ctx.beginPath()
-  if (x0 >= land.left && x1 <= land.right) ctx.rect(x0, y0, x1 - x0, y1 - y0)
-  else
-    for (let y = Math.floor(y0 / piece) * piece; y < y1; y += piece) {
-      let start = null
-      for (let x = Math.floor(x0 / piece) * piece; x < x1 + piece; x += piece) {
-        const kept = 1 + Math.min(x - land.left, land.right - x) / border
-        if (x < x1 && drift(x / 70, y / 40, 61) < kept) start ??= x
-        else if (start !== null) {
-          ctx.rect(start, y, x - start, piece)
-          start = null
-        }
-      }
-    }
-  ctx.clip()
-  ctx.clearRect(ox, oy, W, H)
-  paint()
-  ctx.restore()
+export function ownSky(ctx, scene) {
+  ctx.clearRect(scene.ox, scene.oy, scene.W, scene.H)
+  behind.paint(ctx, scene)
 }
 
 // ---- in front: the clouds that the feet of the rocks stand in
@@ -168,7 +145,8 @@ export function feet(ctx, { ox, oy, W, H, w, t, land }) {
     ctx.save()
     ctx.globalAlpha = alpha
     ctx.beginPath()
-    ctx.rect(land.left - 70, y - up, land.right - land.left + 140, up + down)
+    const { left, right } = beyond
+    ctx.rect(land.left - left, y - up, land.right - land.left + left + right, up + down)
     ctx.clip()
     for (let x = Math.floor((ox - slide) / long) * long + slide; x < ox + W; x += long)
       ctx.drawImage(bankOf(part), x, y - up)

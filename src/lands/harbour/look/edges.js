@@ -8,12 +8,13 @@ const near = [-2, -1, 0, 1, 2]
 /** @type {[number, number][]} */
 const around = near.flatMap((dr) => near.map((dc) => /** @type {[number, number]} */ ([dc, dr])))
 
-/** How far a pixel of the middle square is from the nearest of some others. */
-const away = (u, v, squares) => {
+/** How far a pixel of the middle square is from the nearest of some others. What lies below it counts as further
+ * off with `rise`: rock crumbles sideways and down, it does not stand up in the air. */
+const away = (u, v, squares, rise = 1) => {
   let least = 60
   for (const [dc, dr] of squares) {
     const x = Math.max(dc * 16 - u, 0, u - dc * 16 - 15)
-    const y = Math.max(dr * 16 - v, 0, v - dr * 16 - 15)
+    const y = Math.max((dr * 16 - v) * rise, 0, v - dr * 16 - 15)
     least = Math.min(least, Math.hypot(x, y))
   }
   return least
@@ -46,7 +47,7 @@ export function brinks({ wallAt }) {
       for (let u = 0; u < 16; u++) {
         const [x, y] = [left + u, top + v]
         const reach = 17 * drift(x * 0.08, y * 0.06, 91) + 2 * Math.sin(y * 0.4 + x * 0.2) - 1
-        const far = away(u, v, loose)
+        const far = away(u, v, loose, 3)
         if (far > reach + 1.5) continue
         b.d(far > reach ? '#6b7ba6' : css(wall.tone(x, y, away(u, v, rock))), x, y, 1, 1)
       }

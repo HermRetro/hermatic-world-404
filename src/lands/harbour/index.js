@@ -1,4 +1,4 @@
-import { behind, feet, ownSky } from './behind.js'
+import { behind, beyond, feet, ownSky } from './behind.js'
 import { lights } from './lights.js'
 import { look } from './look/index.js'
 import { passages } from './passages.js'
@@ -13,7 +13,8 @@ export default {
   rooms,
   look: {
     ...look,
-    backdrop: (ctx, scene) => ownSky(ctx, scene, () => behind.paint(ctx, scene)),
+    beyond,
+    backdrop: ownSky,
     front(ctx, scene) {
       behind.front(ctx, scene)
       feet(ctx, scene)

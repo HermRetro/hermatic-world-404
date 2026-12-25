@@ -145,6 +145,51 @@ test('The door of the arch opens from the west, the boards of the Lee from the e
   assert.ok(colOf(lee.h.x) < 77, where(lee.h))
 })
 
+test('With the umbrella she flies from the terrace over the arch to West End, and without it falls short', () => {
+  const flight = (gear) => {
+    const { h, run } = open('harbour', { ...at(78, 18), gear })
+    run('', 30)
+    run('left', 20)
+    run('left+jump', 45)
+    run('left', 3)
+    run('left+jump', 2400, () => !!h.ground)
+    // On from the roof of the bunks.
+    for (let n = 0; n < 7 && colOf(h.x) > 24; n++) {
+      run('left', 30)
+      run('left+jump', 44)
+      run('left', 3)
+      run('left+jump', 1200, () => !!h.ground)
+    }
+    return [colOf(h.x), rowOf(h.y)]
+  }
+  const [col, row] = flight(['umbrella'])
+  assert.ok(col < 35 && row <= 40, `${col},${row}`)
+  // She drops through the gap beside the bunks, to the Arrivals.
+  assert.equal(flight([])[1], 56)
+})
+
+test('On the old page she walks over the boats to Bell Rock and back, and over the pontoon without a jump', () => {
+  for (const [from, key, to] of [
+    [103, 'right', 128],
+    [128, 'left', 102],
+  ]) {
+    const { h, run } = open('harbour', { ...at(from, 62), gear: ['handheld'] })
+    run('use', 90)
+    assert.ok(
+      run('use+' + key, 900, () => colOf(h.x) === to),
+      where(h),
+    )
+    assert.equal(rowOf(h.y), 62, where(h))
+  }
+  const { h, run } = open('harbour', { ...at(57, 56), gear: ['handheld'] })
+  run('use', 90)
+  assert.ok(
+    run('use+right', 900, () => colOf(h.x) === 72),
+    where(h),
+  )
+  assert.equal(rowOf(h.y), 56, where(h))
+})
+
 test('The pails carry her from the foot of their shaft up into the Scales', () => {
   const { h, run } = open('harbour', at(163, 72))
   run('left', 20)

@@ -72,12 +72,12 @@ function whistling(b, x, y) {
 function scaffold(b, x, y) {
   for (const [u, up, down] of [
     [0, 9, 5],
-    [58, 7, 3],
-    [112, 5, 2],
+    [58, 7, 5],
+    [98, 5, 1],
   ])
     pole(b, x + u, y - up * 16, y + down * 16 + 4, 5)
   beam(b, x + 2, y + 60, x + 60, y - 40, 2)
-  beam(b, x + 60, y + 26, x + 114, y - 46, 2)
+  beam(b, x + 60, y + 26, x + 100, y - 46, 2)
   for (const [u, v, long] of [
     [-16, -112, 46],
     [44, -86, 40],
