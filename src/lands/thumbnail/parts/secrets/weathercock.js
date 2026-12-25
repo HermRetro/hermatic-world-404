@@ -1,6 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { clear, dotted, last } from '../dotted.js'
-import { windAt } from '../../../kit/parts/winds.js'
+import { windAt } from '../../../kit/parts/currents/winds.js'
 
 // A weathercock on a pole much too high to reach. It wears something over its beak that it did not come with.
 const R = Math.round

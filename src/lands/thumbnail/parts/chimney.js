@@ -1,5 +1,5 @@
 import { cream, peach } from '../../../art/brush.js'
-import { act } from '../../stance.js'
+import { act } from '../../kit/stance.js'
 import { across, corner } from '../lattice.js'
 import { coarse, fine } from '../rooms/index.js'
 

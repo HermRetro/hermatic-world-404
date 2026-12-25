@@ -1,5 +1,5 @@
 import { alongOf, groundAt, seen, sound } from '../../kit/behind/stage.js'
-import { toward } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { dotAt, dotted } from '../look/figure.js'
 
 // Four squares go home over the nearest hills. The last one always climbs over the others and comes down in front.

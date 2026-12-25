@@ -1,5 +1,5 @@
 import { cream, ink, peach } from '../../../art/brush.js'
-import { spring } from '../../kit/parts/machinery.js'
+import { spring } from '../../kit/parts/movers/machinery.js'
 
 // A bell on a bracket of the arm's post, with a cord down to where she reaches it. Whoever sits on a lamp up
 // here leaves it when it rings.

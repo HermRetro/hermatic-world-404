@@ -1,7 +1,7 @@
 import { cream, ink, peach } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
 
-import { circle, ring } from '../../kit/parts/finds/rings.js'
+import { circle, ring } from '../../kit/ring.js'
 import { blockAt, corner } from '../lattice.js'
 import { lit } from './focus.js'
 import { sizeOf, stamp } from '../look/stamps.js'

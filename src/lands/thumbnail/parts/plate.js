@@ -1,6 +1,6 @@
 import { cream, ink, peach } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
-import { spring } from '../../kit/parts/machinery.js'
+import { spring } from '../../kit/parts/movers/machinery.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { shiftLines } from './focus.js'
 

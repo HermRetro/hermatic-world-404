@@ -1,5 +1,5 @@
 import { at } from '../kit/place.js'
-import { letterFor, person } from '../kit/parts/people.js'
+import { letterFor, person } from '../kit/parts/folk/person.js'
 import { note } from '../kit/parts/notes/note.js'
 import { corner } from './lattice.js'
 import { outside } from './parts/errand.js'

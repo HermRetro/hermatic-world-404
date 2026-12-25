@@ -1,7 +1,7 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { done } from '../../../kit/parts/finds/done.js'
-import { ring } from '../../../kit/parts/finds/rings.js'
+import { ring } from '../../../kit/ring.js'
 import { clear, dotted, last } from '../dotted.js'
 
 // Five bottle racks in the cellar. On the post of each is a dot, lower or higher, and that is how high its
