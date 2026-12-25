@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import def from '../../src/lands/harbour/index.js'
+import { hats } from '../../src/lands/harbour/parts/arrival/crowd.js'
 import { open } from '../helpers/land.mjs'
 
 // The second half of the harbour's puzzles, played with keys, also in the ways that do not work.
@@ -525,4 +526,9 @@ test('something large goes by behind the gulf, once in a long while, and shies a
   say(it, { thing: 'she', except: true, act: 'come' })
   hold('', 0.1)
   assert.ok(!it.pass && it.phase === 'comes')
+})
+
+test('one more chair has a hat with every visit after the arrival, up to all twelve', () => {
+  const on = (visit, arrived) => hats({ id: 'harbour', kept: { arrived } }, { visits: () => visit })
+  assert.deepEqual([on(3, 0), on(3, 3), on(4, 3), on(14, 3), on(40, 3)], [0, 1, 2, 12, 12])
 })

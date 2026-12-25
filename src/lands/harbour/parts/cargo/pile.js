@@ -42,7 +42,7 @@ const pileKind = {
     it.high = [-52, 52].map((u) => roofOver(w, it.homeX + u, it.homeY - 7 * size, 12) ?? it.homeY - 240)
     // Lashed for good.
     if (w.kept(it)) it.y = it.homeY - rise
-    it.fresh = true
+    it.woken = true
   },
   obey(it, w, order) {
     if (order.act !== 'up') return false
@@ -54,8 +54,8 @@ const pileKind = {
   box: boxesOf,
   step(it, w, dt) {
     // She woke up where it wants to lie.
-    if (it.fresh && within(it, w.hero)) it.y = it.homeY - rise
-    it.fresh = false
+    if (it.woken && within(it, w.hero)) it.y = it.homeY - rise
+    it.woken = false
     const goal = it.homeY - (it.wish || w.kept(it) ? rise : 0)
     const rest = goal - it.y
     it.speed = toward(it.speed, Math.sign(rest) * Math.min(pace, Math.abs(rest) * 4 + 3), dt * 70)
