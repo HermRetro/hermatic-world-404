@@ -64,7 +64,7 @@ function map(...drawn) {
   return rows.join('\n')
 }
 const land = (rooms, more) => ({ id: 'try', at: [80000, 6404], rooms, ...more })
-const one = (text, things, more) => land([{ at: [0, 0], map: text, things, ...more }])
+const one = (text, things, more, rest) => land([{ at: [0, 0], map: text, things, ...more }], rest)
 const lamp = { paint() {} }
 const kinds = (def, options) => check(def, options).map(({ kind }) => kind)
 /** The problems of one kind, as places and whether they are errors. */
@@ -229,6 +229,10 @@ test('Ground does not hang in the air', () => {
   assert.deepEqual(places(one(map(...block)), 'island'), [[15, 9, true]])
   const rope = [1, 2, 3, 4, 5, 6, 7, 8].map((row) => [16, row, '|'])
   assert.deepEqual(places(one(map(...block, ...rope)), 'island'), [])
+  // The look of a land may paint what carries it, and says so.
+  const look = (stands) => ({ look: { materials: { 1: {} }, stands } })
+  assert.deepEqual(places(one(map(...block), {}, {}, look([[16, 11]])), 'island'), [])
+  assert.deepEqual(places(one(map(...block), {}, {}, look([[30, 11]])), 'island'), [[15, 9, true]])
   // In the sky it may go down into the clouds.
   const rows = Array.from({ length: 20 }, (_, n) =>
     n < 15 ? ':'.repeat(40) : ':'.repeat(12) + '#'.repeat(20) + ':'.repeat(8),
@@ -578,6 +582,18 @@ test('A spring throws her onto what no jump reaches', () => {
   assert.ok(upon(thrown('s', { s: spring() })))
 })
 
+test('Out of reach is only what would answer her, and not what is there to look at', () => {
+  const shelf = [
+    [4, 5, '===='],
+    [5, 4, 'ab'],
+  ]
+  const def = one(map(...shelf), { a: { kind: lamp, id: 'light' }, b: lever({ id: 'high', sets: 'x' }) })
+  const result = explore(def)
+  assert.deepEqual(names(result), ['high', 'light'])
+  const said = tell(result)
+  assert.ok(said.includes('high at') && !said.includes('light at'))
+})
+
 test('With the gate shut she stays before it', () => {
   const result = explore(bench, { shut: true })
   assert.deepEqual(result.signals, [])
@@ -893,11 +909,16 @@ test('The random player does not take walls of today for rock on the old page', 
 test('The random player says where she cannot get away', () => {
   const rows = blank().map((row) => row.replaceAll('.', '#'))
   for (const r of [15, 16, 17]) rows[r] = rows[r].slice(0, 20) + '.' + rows[r].slice(21)
-  const { lives } = roam(one(rows.join('\n')), { seconds: 40 })
+  const result = roam(one(rows.join('\n')), { seconds: 40 })
+  const { lives } = result
   assert.deepEqual(
     lives.map(({ stuck }) => !!stuck),
     [true],
   )
+  // Rock is all around her, so she may only have been put where nobody comes.
+  assert.match(roamed(result).join(), /for 25 seconds, but she was put into a closed room/)
+  const wide = rows.map((row, r) => (r === 17 ? row.replaceAll('#', '.') : row).repeat(2))
+  assert.equal(roam(one(wide.join('\n')), { seconds: 1 }).lives[0].shut, false)
 })
 
 test('The random player has a habit for everything she can do', () => {

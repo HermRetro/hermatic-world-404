@@ -23,7 +23,7 @@ node tools/lands/check.mjs burrows
 node tools/lands/check.mjs burrows --quiet
 ```
 
-`check.mjs` takes about a second and finds what can be seen without playing. Every line ends with a word in brackets. If something is meant to be like that, write the word into the room, alone or with a place: `fine: ['pit 12,18', 'gap']`.
+`check.mjs` takes about a second and finds what can be seen without playing. Every line ends with a word in brackets. If something is meant to be like that, write the word into the room, alone or with a place: `fine: ['pit 12,18', 'gap']`. Ground that a painted stand carries needs no such word when the look names the stand, see `stands` in [the rules](lands.md#look).
 
 - the text: `size`, `sign`, `letter`, `overlap`, `grid`, `place`, `matter` (a sign or wall that `look` has no material for), `page` (a page that is drawn wrong, shown by nobody or asked for and never drawn), `text` (too long for its place, or asked of `texts.js` by a name it does not have)
 - the parts: `option` (no part and no thing knows it, with the file and line and what was perhaps meant), `kind`, `id` (used twice, or missing where something is kept or can be read), `raise` and `broken` (it cannot be set down or drawn, for example with a `style` that does not exist), `signal` (waited for and never set, or the other way round), `sound` (a voice, a tune, an air or a sound that lasts which does not exist, with what was perhaps meant)
@@ -69,7 +69,7 @@ node tools/lands/roam.mjs burrows --gear all --seed 7
 node tools/lands/whole.mjs burrows
 ```
 
-`roam.mjs` plays with random keys, forty seconds in every room: she runs, leaps, taps Down to drop and holds it to sit or crawl, lifts, lays, throws, climbs her cable, opens the umbrella, turns the handheld. In the middle of each room the game is saved and loaded. It says what broke and with which keys, where she did not get away, which rooms are slow, and which things she never used: those nobody has tried. The same `--seed` plays the same way again. It exits with 1 only for errors.
+`roam.mjs` plays with random keys, forty seconds in every room: she runs, leaps, taps Down to drop and holds it to sit or crawl, lifts, lays, throws, climbs her cable, opens the umbrella, turns the handheld. In the middle of each room the game is saved and loaded. It says what broke and with which keys, where she did not get away (and whether it had put her into a closed room), which rooms are slow, and which things she never used: those nobody has tried. The same `--seed` plays the same way again. It exits with 1 only for errors.
 
 `whole.mjs` holds finished lands against what they promised each other: loose squares and their holes, leaves, tools, letters, fires, stops, signals and the openings between them, each in its place. The promises stand in `tools/lands/agreed.mjs` and in the lists of the game named there. A finished land is written down in `tests/lands/whole.test.mjs` and keeps its word from then on.
 

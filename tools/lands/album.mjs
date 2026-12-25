@@ -19,6 +19,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { gearIn } from './gear.mjs'
+import { benchId } from './read.mjs'
 import { keysOf, studio } from './shoot.mjs'
 
 const { values, positionals } = parseArgs({
@@ -39,7 +40,7 @@ const { values, positionals } = parseArgs({
     bench: { type: 'string', default: '' },
   },
 })
-const [folder, land = values.bench] = positionals
+const [folder, land = values.bench && (await benchId(values.bench))] = positionals
 if (!folder || !land) throw Error('node tools/lands/album.mjs <folder> <land>')
 
 const list = (text) => text.split(',').filter(Boolean)

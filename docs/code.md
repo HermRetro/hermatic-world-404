@@ -114,7 +114,7 @@ tools/                 builds, exports and checks
   play/                the finished page held open, for somebody who plays it by hand
 tests/                 the same folders as src/: character/, frontier/, game/, interiors/, nature/, page/, scene/, trails/
   helpers/             land.mjs opens a land, lane.mjs a bare one to measure her in, site.mjs the built page
-  lands/               lands and their tools; kit/ the kit; benches/ small lands only for tests
+  lands/               lands and their tools; kit/ the kit; benches/ small lands only for tests, see below
   tools/               the tools and the adapter
 assets/                pictures and the font of the page
 scripts/               releasing
@@ -131,3 +131,51 @@ Rules that keep it that way:
 - Rules run without a browser: `stream/rules.js` loads them for tests and tools. Painting reads the rules and never changes them.
 - Whatever is not needed at Sunset Lake is imported through `stream/`, never from `main.js` or `page/`.
 - A new folder gets its line here; `tests/lands/book.test.mjs` asks for it.
+
+## The benches
+
+`tests/lands/benches/` holds lands that are only there to try parts on. The page of the game never sees them. `node tools/lands/album.mjs <folder> --bench <name>` and the other tools of [trying things out](tools.md) open one by its name.
+
+| Bench                                                                                          | What it is for                                                                        |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **her**                                                                                        |                                                                                       |
+| `body`                                                                                         | her body on floors that bend, turn over and grow, and what she wears                  |
+| `cable`                                                                                        | sockets, rings and what the cable swings from, pulls and reaches over                 |
+| `ground`                                                                                       | the squares themselves: slopes, boards, a ladder, a rope, a crawl; also for the tools |
+| `hands`                                                                                        | what she lifts, throws and lights: loads, fires and every lamp                        |
+| `handheld`                                                                                     | the old page through the handheld                                                     |
+| `stances`                                                                                      | every stance of her, one after another                                                |
+| **parts**                                                                                      |                                                                                       |
+| `machines`                                                                                     | switches, gates, wires, currents and belts                                            |
+| `movers`                                                                                       | what answers to weight, stillness and a clock, and floors that break                  |
+| `pieces`                                                                                       | rooms and houses that move                                                            |
+| `loads`                                                                                        | loads that fall upwards, lie on each other, roll and break                            |
+| `rides`                                                                                        | boats, balloons, rails, slides and zip lines inside a land                            |
+| `travel`                                                                                       | journeys from one land to another                                                     |
+| `water`                                                                                        | every water, a room for each                                                          |
+| `keepsakes`                                                                                    | what stays done: doors, gates, bells and notes that a save knows                      |
+| `instruments`                                                                                  | keyholes, tuning, beams and boxes to look into                                        |
+| `squares`                                                                                      | the loose squares of the world, on shelves and in yards                               |
+| **who lives there**                                                                            |                                                                                       |
+| `creatures`                                                                                    | the first animals, from the mole to the sea                                           |
+| `animals`                                                                                      | flocks, goats, hares, dogs and others that came later and keep company                |
+| `people`                                                                                       | people with a day, letters, gifts and a clock that runs backwards                     |
+| `faces`                                                                                        | everybody in every pose, only to look at                                              |
+| `words`                                                                                        | whoever has something to say, and whatever is read                                    |
+| **light, sound and picture**                                                                   |                                                                                       |
+| `sound`                                                                                        | places where something sounds, near, behind rock and far off                          |
+| `hearing`                                                                                      | slow sound that has to arrive together, and what swallows it                          |
+| `ears`                                                                                         | listeners, choirs and bells that take notes and give them                             |
+| `behind`                                                                                       | distances behind a room, and who lives in them                                        |
+| `sky`                                                                                          | the open air: hours, rain and fog                                                     |
+| `pages`                                                                                        | other pages of the ground, and squares that are put while she stands there            |
+| `glitch`                                                                                       | every effect of the falling page, oddities and finds                                  |
+| `screen`                                                                                       | effects over the whole picture, and a way without an end                              |
+| **page and tools**                                                                             |                                                                                       |
+| `interface`                                                                                    | the map and the journal                                                               |
+| `explore`                                                                                      | the tools of `tools/lands`: a gate, a lift, a gap, a cellar without a way out         |
+| **the guide**                                                                                  |                                                                                       |
+| `guide`                                                                                        | the room that [every ready part](parts.md) builds step by step                        |
+| `guide-moving`, `guide-life`, `guide-strange`, `guide-look-and-sound`, `guide-water-light-sky` | the rooms of the chapters in `docs/parts/`                                            |
+
+A new part goes on the bench of its neighbours. A new bench gets its line here; `tests/lands/book.test.mjs` asks for it.

@@ -12,7 +12,7 @@
 //
 // The world goes on from room to room, so what she broke in one is still broken in the next. In the middle
 // of every room the game is saved, thrown away and loaded again. Being stuck is only a hint: she may have
-// been set down in a place that nobody can reach. The exit code is 1 if there were errors.
+// been set down in a place that nobody can reach, and in a closed room the hint says so. The exit code is 1 if there were errors.
 import { parseArgs } from 'node:util'
 import { newGame, advance, step } from '../../src/game/index.js'
 import { lands } from '../../src/stream/rules.js'
@@ -55,12 +55,34 @@ function standing({ plane }, land, room) {
   return spots.sort((a, b) => far(a) - far(b))[0]
 }
 
+/** Whether there is rock all around the place where she is set down. Then maybe nobody can come there. */
+function closed({ plane }, { left, top }, { x, y }) {
+  const inside = (px, py) => px >= left && px < left + wide * size && py >= top && py < top + tall * size
+  const spots = [[x, y - size / 2]]
+  const seen = new Set([String(spots[0])])
+  for (const [px, py] of spots) {
+    if (!inside(px, py)) return false
+    for (const [dx, dy] of [
+      [-size, 0],
+      [size, 0],
+      [0, -size],
+      [0, size],
+    ]) {
+      const next = [px + dx, py + dy]
+      if (seen.has(String(next)) || plane.filled(next[0], next[1] - 1, next[1] + 1)) continue
+      seen.add(String(next))
+      spots.push(next)
+    }
+  }
+  return true
+}
+
 function roomsOf(world, land) {
   const list = []
   for (let top = land.top, j = 0; top < land.bottom; top += tall * size, j++)
     for (let left = land.left, i = 0; left < land.right; left += wide * size, i++) {
       const at = standing(world, land, { left, top })
-      if (at) list.push({ name: i + ',' + j, at })
+      if (at) list.push({ name: i + ',' + j, at, shut: closed(world, { left, top }, at) })
     }
   return list
 }
@@ -90,16 +112,16 @@ export function roam(def, { seconds = 40, seed = 1, rooms, from, gear = [], foun
   const first = { found: [...found, ...foundOf(gear)] }
   let now = begin(def, { x: def.at?.[0] ?? 0, y: def.at?.[1] ?? 0 }, first)
   const places = from
-    ? [{ name: 'there', at: { x: from[0], y: from[1] } }]
+    ? [{ name: 'there', at: { x: from[0], y: from[1] }, shut: false }]
     : roomsOf(now.w, now.land).filter(({ name }) => !rooms || rooms.includes(name))
   const errors = new Map()
   const visited = new Set()
   const used = new Set()
   const report = []
 
-  for (const { name, at } of places) {
+  for (const { name, at, shut } of places) {
     lands().visit(now.g, { land: now.land.id, ...at })
-    const life = { name, wound: 0, stuck: null, rock: 0, milliseconds: 0, steps: 0 }
+    const life = { name, shut, wound: 0, stuck: null, rock: 0, milliseconds: 0, steps: 0 }
     const last = []
     let way = 'right'
     let still = { x: at.x, y: at.y, since: 0 }
@@ -193,9 +215,11 @@ export function report({ land, lives, errors, visited, never, useful, seed }) {
     'square ' + (colOf(x) - land.col0) + ',' + (rowOf(y - 1) - land.row0) + ' (x ' + x + ', y ' + y + ')'
   for (const { text, times, room, keys } of errors)
     lines.push('ERROR in room ' + room + ', ' + times + ' times: ' + text + '\n    keys: ' + keys)
-  for (const { name, wound, stuck, rock, milliseconds } of lives) {
+  for (const { name, shut, wound, stuck, rock, milliseconds } of lives) {
     if (rock > 2) lines.push('room ' + name + ': she was inside rock ' + rock + ' times')
-    if (stuck) lines.push('room ' + name + ': did not get away from ' + place(stuck) + ' for 25 seconds')
+    const why = shut ? ', but she was put into a closed room' : ''
+    if (stuck)
+      lines.push('room ' + name + ': did not get away from ' + place(stuck) + ' for 25 seconds' + why)
     if (wound > 12) lines.push('room ' + name + ': wound her back ' + wound + ' times')
     if (milliseconds > 0.6) lines.push('room ' + name + ': ' + milliseconds.toFixed(2) + ' ms a step')
   }

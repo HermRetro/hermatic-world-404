@@ -89,7 +89,7 @@ Letters and digits are things from the room's `things`. Their square is open and
 
 ### Look
 
-`look` holds `materials: { 1: earth({}), 2: masonry({}), 3: timber({}) }`, `back: backing({})` and `backs` for the walls, `passes: [fittings(), growth({})]` (needed, painted into the ground once), `water`, `air: false` for no beams, mist and motes of the old road's woods, `backdrop(ctx, scene)` behind open air, `country: true` for the old road's woods there, `life(ctx, scene)` on the ground, `front(ctx, scene)` before her, `screen(scene)` for effects, `wave(call, w)` for the colour of rings and `pages: { night: { ... } }` for what differs on a page. `burrows/look.js` is a short example; the chapter look-and-sound explains each of them, the brush and the lamps.
+`look` holds `materials: { 1: earth({}), 2: masonry({}), 3: timber({}) }`, `back: backing({})` and `backs` for the walls, `passes: [fittings(), growth({})]` (needed, painted into the ground once), `water`, `air: false` for no beams, mist and motes of the old road's woods, `backdrop(ctx, scene)` behind open air, `country: true` for the old road's woods there, `life(ctx, scene)` on the ground, `front(ctx, scene)` before her, `stands: [[12, 18], ...]` for the squares of the land where painted stands carry ground, so that `check.mjs` does not call it adrift, `screen(scene)` for effects, `wave(call, w)` for the colour of rings and `pages: { night: { ... } }` for what differs on a page. `burrows/look.js` is a short example; the chapter look-and-sound explains each of them, the brush and the lamps.
 
 ### Switched on, loaded, left
 

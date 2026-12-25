@@ -80,7 +80,7 @@ export default {
         s: stone({ id: 'stone' }),
         c: crate({ id: 'crate' }),
         q: pan({ id: 'basket', lift: 3, rise: 8, wait: 0.5, pace: 90, lower: 'down', style: 'iron' }),
-        k: button({ id: 'pull', sets: 'down', hold: 5 }),
+        k: button({ id: 'pull', sets: 'down', seconds: 5 }),
         l: loaf({ id: 'loaf' }),
         w: walker({ id: 'walker', wide: 6, path: [[25, 0]], draw: legs }),
       },

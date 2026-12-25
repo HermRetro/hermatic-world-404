@@ -144,9 +144,10 @@ async function main() {
     },
   })
   const { gearIn } = await import('./gear.mjs')
+  const { benchId } = await import('./read.mjs')
   const { studio } = await import('./shoot.mjs')
   const { bench, calm } = values
-  const land = positionals[0] ?? bench
+  const land = positionals[0] ?? (bench && (await benchId(bench)))
   if (!land) throw Error('node tools/lands/flashes.mjs <land>')
   const list = (text) => text.split(',').filter(Boolean)
   const start = {

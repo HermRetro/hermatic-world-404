@@ -18,6 +18,7 @@ import { parseArgs } from 'node:util'
 import { build } from 'vite'
 import { launch } from '../browser.mjs'
 import { gearIn } from './gear.mjs'
+import { benchId } from './read.mjs'
 
 const root = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
 
@@ -181,7 +182,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [width, height] = values.size.split('x').map(Number)
   const list = (text) => text.split(',').filter(Boolean)
   const desk = await studio({ viewport: { width, height }, bench: values.bench, calm: values.calm })
-  const land = values.land ?? values.bench
+  const land = values.land ?? (values.bench && (await benchId(values.bench)))
   try {
     const [x, y] = (values.at ?? '0,0').split(',').map(Number)
     await desk.open({
