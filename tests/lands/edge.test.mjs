@@ -117,13 +117,22 @@ const thrown = ['guest']
 // What opens from below and stays open; the explorer does not push with her head. Tested by itself further down.
 const pushed = ['hatch', 'keys']
 
+/** Where slabs take her that somebody steers, which the explorer does not: see the flights further down. */
+const flown = [place(156, 43), place(48, 52)].map(({ x, y }) => [x, y])
+// It does not find the first leap from the back in the White either. The test of the White does.
+const onBack = (node) => node.ride?.name === 'holder'
+
 // The same with each tool, with all of them, from the other end and from the ledge in the hall was tried by hand
 // when the ground was made. It takes minutes, for there is a great deal of air to fall through here.
 test('With no tool she gets everywhere from the road, and out again', () => {
-  const result = explore(edge.def, { from: 'left', on: pushed })
+  const result = explore(edge.def, { from: 'left', also: flown, on: pushed, seconds: 600 })
+  assert.ok(result.seconds < 600, 'there was time enough to try everything')
   // Below the last rock is the White, where she is wound back.
-  const lost = result.lost.map(squareOf).filter(([, row]) => row < 97)
-  assert.deepEqual(lost, [])
+  const lost = result.lost.filter((node) => !onBack(node)).map(squareOf)
+  assert.deepEqual(
+    lost.filter(([, row]) => row < 97),
+    [],
+  )
   assert.deepEqual([...new Set(result.missed.map((it) => it.name))], thrown)
   const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
   assert.deepEqual(
@@ -284,6 +293,15 @@ test('Under the island there is something to stand on, and past it whoever falls
   const back = stand(180, 60)
   back.run('', 200)
   assert.ok(back.h.ground && back.h.y < place(0, 66).y, 'she is at ' + squareOf(back.h))
+  // Up the boards in the face of the island, and onto it.
+  back.run('left', 300, () => back.h.x < place(174, 0).x)
+  back.run('', 20)
+  for (let n = 0; n < 6; n++) {
+    back.run('jump', 50)
+    back.run('', 50)
+  }
+  back.run('left+jump', 90)
+  assert.ok(back.h.ground && back.h.y <= place(0, 45).y, 'she is at ' + squareOf(back.h))
   const { h, run } = stand(126, 72)
   run('right', 60, () => !h.ground && h.y > place(0, 74).y)
   assert.ok(!h.ground)
