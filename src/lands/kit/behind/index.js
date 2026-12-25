@@ -1,0 +1,138 @@
+import { director } from './director.js'
+import { areasOf, prepare, show } from './stage.js'
+
+export { airs } from './tones.js'
+export { hollow, cavern, rockface, roots, fog } from './cave.js'
+export { hills, woods, sea, clouds, ruins, viaduct } from './places.js'
+export { works, city, clockwork, shelves } from './built.js'
+export { squares, page, noise } from './odd.js'
+export { strider, leviathan, sleeper, threader } from './giants.js'
+export { eyes, copycat, wanderer, perchers } from './watchers.js'
+export { train, flock, dropout, arrow } from './passing.js'
+export { blackout, gardener, door, signaller, shyworks } from './homes.js'
+export { beast, legs, leaves, bough, spider, drops } from './front.js'
+
+// She has to be this near a land for anything to stir behind it.
+const near = 480
+
+/**
+ * Everything behind a land, and what passes in front of it.
+ *
+ * `withBackdrop(land, { layers, actors, front })` puts it all in place; a land needs nothing else.
+ *
+ * `layers`, the farthest first: `{ name, depth, y, art, rooms?, drift?, rise? }`. Depth 0 is where she
+ * walks and 1 never moves. `y` is the floor she sees the layer from: its own ground lies at the height
+ * of her feet there, a little nearer the middle of the picture the deeper it is. `rooms` are names,
+ * `[column, row]` or rectangles: only there does the layer show, and it takes the place of the last
+ * one as she comes in. `drift` and `rise` move it by itself, in pixels a second. Lift the far ones,
+ * `y` 40 to 130 above the floor, or their ground hides behind the nearer ones.
+ *
+ * `actors` stand in a layer: `{ on: 'name' }`. `x` and `y` are places in the world: the actor is in
+ * the middle of the picture when the camera is there. Without a `y` it stands on the ground of its
+ * layer. Every actor also takes
+ * - `comes`: when it happens. Left out, small ones are always there and large ones come now and then.
+ * - `rooms`: where she has to be for it. Something that passes and has no `x` needs this or its
+ *   layer's.
+ * - `hint: { x, y }`: a place in the world it looks at, walks to or points at.
+ * - `sets`: a signal that is on once it is over; kept for good if it comes only once.
+ * - `id`: its name in a save. Give one to anything that comes once or counts visits.
+ *
+ * `comes: { rooms, quiet, dark, hour: [20, 5], weather: 'rain', when: 'signal', facing: 'away', visit:
+ * 3, after: 1, chance: 1, rest: 90, once }`: every condition named has to hold for `after` seconds,
+ * then it happens with this `chance`. `rest` is the number of seconds before it may happen again. What
+ * has a `when` answers at once; everything else waits for the silence after the last happening to
+ * pass.
+ *
+ * `front` takes actors that are nearer than she is; `depth` is below 0 there. `silence` is how many
+ * seconds pass between two large happenings.
+ *
+ * @param {{ layers: any[], actors?: any[], front?: any[], silence?: number }} plan
+ */
+export function backdrop({ layers, actors = [], front = [], silence }) {
+  const back = layers.map(placed)
+  const fore = front.map((one) => placed({ depth: one.depth ?? -0.35, y: 0 }))
+
+  function cast(land) {
+    const counts = {}
+    const set = (spec, layer) => {
+      const { act } = spec
+      const n = (counts[act.name] = (counts[act.name] ?? 0) + 1)
+      const it = { ...spec, name: spec.id ?? act.name + n, anywhere: act.passes && spec.x === undefined }
+      // Out of sight, as in the world: printing an actor must not print all of it.
+      Object.defineProperties(it, { land: { value: land }, layer: { value: layer } })
+      it.id = land.id + '/behind/' + it.name
+      it.homeX = it.x = (spec.x ?? 0) * layer.rate
+      it.homeY = it.y =
+        spec.y === undefined
+          ? layer.y * layer.rate + (layer.art?.ground?.(it.x - (layer.drift ?? 0)) ?? 0)
+          : spec.y * layer.rate
+      return it
+    }
+    return {
+      back: actors.map((one) => {
+        const layer = one.on ? back.find((l) => l.name === one.on) : back.at(-1)
+        if (!layer) throw Error(land.id + ' has no layer ' + one.on + ' for ' + one.act.name)
+        return set(one, layer)
+      }),
+      front: front.map((one, i) => set(one, fore[i])),
+    }
+  }
+
+  function start(land, w) {
+    for (const layer of [...back, ...fore]) layer.areas = areasOf(land, layer.rooms)
+    const { back: far, front: close } = cast(land)
+    const all = [...far, ...close]
+    for (const it of all) it.act.start?.(it, w)
+    land.state.behind = { far, close, happen: director(land, w, all, { silence }) }
+  }
+
+  return {
+    start,
+    /** One step of everybody behind the land. Goes into the land's own `step`. */
+    step(land, w, dt) {
+      const { x, y } = w.hero
+      if (x < land.left - near || x > land.right + near || y < land.top - near || y > land.bottom + near)
+        return
+      land.state.behind.happen.step(dt)
+    },
+    /** Goes into `look.backdrop`. */
+    paint(ctx, scene) {
+      show(ctx, scene, back, scene.land.state.behind.far)
+    },
+    /** Goes into `look.front`. */
+    front(ctx, scene) {
+      prepare(back, scene)
+      show(ctx, scene, fore, scene.land.state.behind.close)
+    },
+  }
+}
+
+/**
+ * A land with everything behind it in place: `export default withBackdrop({ id, at, rooms, look }, {
+ * layers, actors, front })`. What the land already does in its own `start`, `step` and `look.front`
+ * stays.
+ */
+export function withBackdrop(land, plan) {
+  const behind = backdrop(plan)
+  return {
+    ...land,
+    look: {
+      ...land.look,
+      backdrop: behind.paint,
+      front(ctx, scene) {
+        land.look.front?.(ctx, scene)
+        behind.front(ctx, scene)
+      },
+    },
+    start(own, w) {
+      behind.start(own, w)
+      land.start?.(own, w)
+    },
+    step(own, w, dt) {
+      behind.step(own, w, dt)
+      land.step?.(own, w, dt)
+    },
+  }
+}
+
+const placed = (layer) => ({ ...layer, rate: 1 - layer.depth, alpha: 1 })

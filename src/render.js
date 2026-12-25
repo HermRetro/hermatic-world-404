@@ -1,5 +1,6 @@
 import { crossings } from './scene/crossing.js'
 import { gestures } from './scene/gestures.js'
+import { stances } from './lands/stance.js'
 import { threshold, veil } from './scene/threshold.js'
 import { landing } from './frontier/landing.js'
 import { pack } from './stream/library.js'
@@ -33,7 +34,10 @@ const avatar = $('#avatar'),
 const lakeDepths = underLake()
 export const crossing = crossings()
 export let facing = 1
+// Below zero where the world has turned over and she walks along the roof.
+export let upright = 1
 const gesture = gestures()
+const stance = stances()
 const crossDoor = doorway(floorAt)
 const view = { x: 0, y: 239, warp: -1 }
 let layout, title, background, frame, spark
@@ -81,7 +85,7 @@ export function paint(game, dt, event) {
   const t = reduced ? 0 : time
   const moving = Math.abs(h.vx) > 1 || !h.ground
   still = moving ? 0 : still + dt
-  avatar.hidden = !!g.room && g.room.scope !== null
+  avatar.hidden = (!!g.room && g.room.scope !== null) || !!h.ride?.hidden
   if (g.away) {
     scene.classList.remove('at-bridge')
     ctx.clearRect(0, 0, W, H)
@@ -266,14 +270,18 @@ function prepareHero(g, h, dt, moving, event, t, exit) {
   const walk = (moving && h.climbing?.access !== 'lift') || event === 'win' ? 1 : 0
   idleUpdate(dt, walk, event === 'win', time, false)
   const base = currentFrame({ jump: !h.ground && !h.climbing, dy: h.vy }, walk, h.landing, time)
-  const image = gesture(base, g, h, event, t, exit)
+  const acted = gesture(base, g, h, event, t, exit)
+  const away = !!(g.away || g.room || exit)
+  const image = stance(acted, g, h, event, { dt, time, still: motion.matches, away })
   if (frame !== image || submerged || h.swimming) {
     ink.clearRect(0, 0, 104, 104)
     ink.drawImage(image, 0, 0)
     frame = image
     submerged = !!h.swimming
     if (submerged && !g.away) {
-      const top = Math.max(0, Math.round(94 + (pool.top - h.y) / (layout.phone ? 0.42 : 0.5)))
+      const surface = g.land ? (g.wild.surface(h) ?? h.y) : pool.top
+      const depth = Math.abs(h.y - surface)
+      const top = Math.max(0, Math.round(94 - depth / (layout.phone ? 0.42 : 0.5)))
       ink.save()
       ink.globalCompositeOperation = 'source-atop'
       ink.fillStyle = '#218db547'
@@ -287,6 +295,7 @@ function prepareHero(g, h, dt, moving, event, t, exit) {
 }
 function present(h, pos, exit, t) {
   facing = h.dir
+  upright = h.turned ? -1 : 1
   let { x, y } = pos
   if (exit) {
     const u = Math.round(x + exit.anchor.x - h.x)
@@ -302,5 +311,7 @@ function present(h, pos, exit, t) {
   const { W, H } = layout
   avatar.style.left = (x / W) * 100 + '%'
   avatar.style.top = (y / H) * 100 + '%'
-  avatar.style.transform = 'translate(-50%,-90.385%) scaleX(' + -h.dir + ')'
+  // Her soles are at 94 of the 104 rows, counted from below once she is turned over.
+  const soles = upright > 0 ? '-90.385%' : '-9.615%'
+  avatar.style.transform = 'translate(-50%,' + soles + ') scale(' + -h.dir + ',' + upright + ')'
 }

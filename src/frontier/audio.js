@@ -5,6 +5,7 @@ import { doorKind, passageKind } from '../scene/entrances.js'
 import { lakeOrigin, poolX, regions, ledges } from '../atlas.js'
 import { forecastAt } from '../nature/simulation.js'
 import { bridge, hollow, pool, wharf } from '../regions/lantern-hollow.js'
+import { lands } from '../stream/rules.js'
 import { puzzleStops } from './routes.js'
 import { hz, score, signal, themes } from './audio/score.js'
 
@@ -132,8 +133,12 @@ function surfaceAt(g, theme, weather) {
   return theme.surface
 }
 
+// The lands bring their own music and keep the same clock.
+const play = (tick, state, eighth) =>
+  state.land ? state.land.score(tick, state.land, eighth) : score(tick, state, eighth)
+
 export function soundtrack() {
-  let sound, context, previous
+  let sound, context, previous, wild
   let active = false
   let stride = 0
   let intensity = 0
@@ -144,7 +149,7 @@ export function soundtrack() {
       if (!Audio && typeof globalThis.__hermaticAudio !== 'function') return
       if (Audio && !context) context = new Audio()
       if (context && context.state !== 'running') context.resume().catch(() => {})
-      sound ??= createSoundscape({ context, bpm: 82, score })
+      sound ??= createSoundscape({ context, bpm: 82, score: play })
       active = true
     } catch {
       // A browser may deny audio entirely. The game still runs without it.
@@ -155,12 +160,23 @@ export function soundtrack() {
   function stop() {
     active = false
     sound?.stop()
+    wild?.stop()
     previous = undefined
     stride = intensity = 0
   }
 
   function update(g, dt, event) {
-    if (!active) return
+    if (!active) {
+      // What nobody could hear is not made up for later.
+      if (g.wild) g.wild.noises.length = 0
+      return
+    }
+    if (g.wild && lands()) wild ??= lands().landSound({ sound, context })
+    if (wild && g.land && !g.away && !g.room) {
+      previous = undefined
+      return wild.update(g, dt, event, weatherAt(g))
+    }
+    if (wild && g.wild && !g.away && !g.room) wild.beside(g, dt, event)
     const h = g.away?.hero ?? g.hero
     const riding = !!g.away?.ride
     const below = !g.away && g.trail === hollow
@@ -174,13 +190,14 @@ export function soundtrack() {
       x: h.x,
       y: h.y,
       theme,
+      land: null,
       intensity,
       ride: g.away?.ride,
       night: weather.darkness,
       wind: weather.wind * theme.wind,
       rain: weather.rain,
       water: waterAt(g, theme),
-      interior: g.room ? 1 : below || id === 'root' || id === 'drowned' ? 0.6 : 0,
+      interior: g.room ? 1 : below || id === 'root' || id === 'drowned' ? 0.6 : (wild?.shelter() ?? 0),
       volume: 0.52,
       music: 0.76,
       ambience: 0.53,

@@ -357,6 +357,12 @@ svg {
   margin: 1.8cqh 0;
   background: #080f28;
 }
+#chart.world {
+  height: auto;
+  aspect-ratio: 720 / 340;
+  cursor: grab;
+  touch-action: none;
+}
 #stats,
 #choices {
   font: 600 min(2.7cqh, 3.6cqw)/1.55 system-ui;

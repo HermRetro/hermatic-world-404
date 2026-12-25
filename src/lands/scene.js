@@ -4,13 +4,17 @@ import { shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
 import { darkness } from './kit/paint/dark.js'
 import { waters } from './kit/paint/water.js'
+import { words } from './kit/text/front.js'
+import { screens } from './kit/screen/index.js'
 import { size, air, colOf, rowOf, leftOf, topOf } from './kit/tiles.js'
+import { heardRings } from './sound/rings.js'
 
 // Draws every land the camera can see, in the same coordinates and under the
 // same light as the old trails.
 export function landView() {
   const cells = painted()
   const night = darkness()
+  const wrong = screens()
   const pools = new WeakMap()
 
   function outdoors(land, view) {
@@ -35,6 +39,7 @@ export function landView() {
       .filter(
         (it) =>
           it !== w.carried &&
+          it.era !== 'then' &&
           it.x > ox - 160 - it.w &&
           it.x < ox + W + 160 + it.w &&
           it.y > oy - 120 &&
@@ -112,11 +117,16 @@ export function landView() {
       w.gear.paint(b, t, ctx)
       w.bits.paint(b)
       ctx.restore()
+      wrong(ctx, g, view, lands.map(scene), things)
       if (w.dark > 0.02) {
         // A little of the room answers her wherever she is.
         const own = { x: g.hero.x - ox, y: g.hero.y - 18 - oy, radius: 40, power: 0.5 }
         night(ctx, [own, ...shining(ctx)], w.dark)
       }
+      ctx.save()
+      ctx.translate(-ox, -oy)
+      w.gear.shine(b, t, ctx)
+      ctx.restore()
       cells.tidy()
     },
     /** Everything before her: leaves, glass, words. */
@@ -129,12 +139,16 @@ export function landView() {
       w.gear.front(b, t, ctx)
       for (const land of w.lands.values())
         if (land.look?.front && inView(land, view)) land.look.front(ctx, { ...view, t, land, g, w })
-      const target = !w.paper && !w.rewinding && !g.hero.ride && w.target(g.hero)
-      if (target) {
+      heardRings(b, w, view)
+      w.gear.glass(b, t, ctx)
+      const target = !w.paper && !w.rewinding && !g.hero.ride && !g.hero.looking && w.target(g.hero)
+      // Whoever is speaking has the plate over them; E goes on with it.
+      if (target && w.line?.it !== target.it) {
         const { it } = target
         marker(b, it.x + (it.kind.sign?.x ?? 0), it.y - it.h - 14 + (it.kind.sign?.y ?? 0), t, true)
       }
       ctx.restore()
+      words(ctx, w, view, t)
     },
   }
 }

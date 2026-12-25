@@ -45,6 +45,7 @@ export function lighting(ctx, avatar, redraw) {
         t,
         reduced,
         hero,
+        turned: g.hero.turned,
         room,
         underground: room || g.hero.y > floorAt(g.hero.x) + 100,
       }

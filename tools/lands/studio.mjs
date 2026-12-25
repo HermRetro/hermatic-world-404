@@ -26,11 +26,12 @@ window.studio = {
     resize(game, true)
     paint(game, 0, null)
   },
-  // Runs held keys for a number of steps, drawing at sixty frames a second.
-  run(keys, ticks) {
+  // Runs held keys for a number of steps, drawing at sixty frames a second. With `still` they
+  // were down before and are not pressed again.
+  run(keys, ticks, still = false) {
     let event
     for (let i = 0; i < ticks; i++) {
-      const first = i === 0
+      const first = i === 0 && !still
       const held = {
         left: keys.includes('left'),
         right: keys.includes('right'),

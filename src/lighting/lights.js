@@ -1,4 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { footingAt } from '../lands/kit/body.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { warm, cool, moon } from '@hermretro/hermatic-engine/rendering/batch'
 
@@ -31,6 +32,7 @@ export function illuminate(batch, lights, scene) {
   const { t, night, hero } = scene
   let key,
     peak = 0
+  const middle = hero && hero.y - (scene.turned ? -19 : 19)
   for (const lamp of lights) {
     const { x, y, radius, color, power } = lamp
     const phase = lamp.x + scene.ox
@@ -42,7 +44,7 @@ export function illuminate(batch, lights, scene) {
     batch.glow(x, y, r * 0.44, r * 0.44, color, 0.14 * amount)
     if (!hero) continue
     const dx = hero.x - x,
-      dy = hero.y - 19 - y
+      dy = middle - y
     const energy = (1 - Math.hypot(dx, dy) / (radius * 1.75)) * amount
     if (energy > peak) {
       key = lamp
@@ -50,9 +52,17 @@ export function illuminate(batch, lights, scene) {
     }
   }
   if (hero && scene.underground) {
-    batch.glow(hero.x, hero.y - 19, 48, 44, night ? moon : cool, 0.075)
+    batch.glow(hero.x, middle, 48, 44, night ? moon : cool, 0.075)
   }
   return { key, peak }
+}
+
+// In the lands the ground under her can be anything, or nothing at all.
+function dropUnder(w, h) {
+  const s = h.turned ? -1 : 1
+  const y = Math.round(h.y)
+  for (let n = 0; n <= 64; n++) if (footingAt(w, h, Math.round(h.x), y + s * n)) return n
+  return Infinity
 }
 
 export function shadows() {
@@ -62,15 +72,19 @@ export function shadows() {
   return (ctx, scene, avatar, image, key, peak) => {
     const { hero, night, g } = scene
     const h = g.hero
-    if (!hero || h.climbing || h.swimming) return
-    const height = h.ground ? 0 : h.lastFloor - h.y
+    if (!hero || h.climbing || h.swimming || h.hold || (h.gliding && !g.land)) return
+    // Out of sight in a tube or in the earth she throws none.
+    if (h.ride?.hidden) return
+    const height = h.ground ? 0 : g.land ? dropUnder(g.wild, h) : h.lastFloor - h.y
     if (height < 0 || height > 64) return
     const { x, y } = hero
-    const w = clamp(10 - height * 0.12, 3, 10)
+    // Where the world has turned over, all of it lies on the roof.
+    const s = h.turned ? -1 : 1
+    const w = clamp((h.low ? 15 : 10) - height * 0.12, 3, 15)
     ctx.save()
     ctx.fillStyle = '#090e24'
     ctx.globalAlpha = 0.6 - height * 0.006
-    ctx.fillRect(x - Math.round(w), y + Math.round(height), 2 * Math.round(w), 2)
+    ctx.fillRect(x - Math.round(w), y + s * Math.round(height) - (s < 0 ? 2 : 0), 2 * Math.round(w), 2)
     if (image && h.ground) {
       if (last !== image) {
         ink.clearRect(0, 0, 104, 104)
@@ -87,8 +101,8 @@ export function shadows() {
       const slope = key ? sun + (clamp((x - key.x) / 42, -1, 1) - sun) * Math.min(peak * 1.6, 1) : sun
       ctx.imageSmoothingEnabled = false
       ctx.globalAlpha = 0.22 + Math.min(0.2, peak * 0.22)
-      ctx.translate(x, y + 1)
-      ctx.scale(-h.dir, 1)
+      ctx.translate(x, y + s)
+      ctx.scale(-h.dir, s)
       for (let row = 0; row < 8; row++) {
         const shift = Math.round(-h.dir * slope * row * 3)
         ctx.drawImage(mask, 0, 83 - row * 10, 104, 10, shift - 15, row, 30, 1)

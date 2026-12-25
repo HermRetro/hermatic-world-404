@@ -4,11 +4,21 @@ import { walk, footingAt, fits, shiftX, shiftY, sense } from './body.js'
 import { rewind, remember } from './rewind.js'
 import { createGear } from './gear/index.js'
 import { bits } from './bits.js'
+import { speak, listen } from './text/speech.js'
+import { unfold } from './text/paper.js'
 
 // What is awake: everything within about a screen and a half of her. The rest
 // waits, and what nobody looks at goes back to where it was.
 const near = { x: 900, y: 620 }
 const natural = new Set([1, 4, 5])
+
+// Everything in a land leads back to it. Such links stay out of sight, so a
+// crate can be printed or compared without the whole world coming along.
+function linked(it, links) {
+  for (const [name, value] of Object.entries(links))
+    Object.defineProperty(it, name, { value, writable: true, configurable: true })
+  return it
+}
 
 export function createWorld() {
   const w = {
@@ -22,6 +32,8 @@ export function createWorld() {
     time: 0,
     ticks: 0,
     hero: null,
+    // Which of the old cartridges she has found, by number.
+    carts: new Set(),
     boxes: [],
     awake: [],
     pools: [],
@@ -56,22 +68,20 @@ export function createWorld() {
     const [left, top, right, bottom] = sheet
       ? [...def.at, def.at[0] + sheet.cols * size, def.at[1] + sheet.rows * size]
       : def.bounds
-    const land = {
-      id: def.id,
-      def,
-      look: def.look,
-      sheet,
-      left,
-      top,
-      right,
-      bottom,
-      col0: colOf(left),
-      row0: rowOf(top),
-      split: null,
-      things: [],
-      veils: [],
-      state: {},
-    }
+    const land = linked(
+      {
+        id: def.id,
+        left,
+        top,
+        right,
+        bottom,
+        col0: colOf(left),
+        row0: rowOf(top),
+        split: null,
+        state: {},
+      },
+      { def, look: def.look, sheet, now: null, then: null, things: [], veils: [] },
+    )
     w.lands.set(def.id, land)
     if (sheet) {
       if (leftOf(land.col0) !== left || topOf(land.row0) !== top)
@@ -80,7 +90,7 @@ export function createWorld() {
       land.veils = veilsOf(land)
       plant(land)
     }
-    for (const [n, spec] of (def.things ?? []).entries()) land.things.push(free(land, spec, n))
+    for (const [n, spec] of (def.things ?? []).flat().entries()) land.things.push(free(land, spec, n))
     for (const it of land.things) begin(it)
     def.start?.(land, w)
     return land
@@ -98,7 +108,7 @@ export function createWorld() {
       const n = counts.get(key) ?? 0
       counts.set(key, n + 1)
       const spec = typeof listed === 'function' ? listed(n) : listed
-      for (const [k, one] of [spec].flat().entries())
+      for (const [k, one] of [spec].flat(2).entries())
         land.things.push(place(land, one, spot, key + (n || k ? '/' + n + (k ? '.' + k : '') : '')))
     }
   }
@@ -106,16 +116,16 @@ export function createWorld() {
   // Something that stands at a place in the world instead of in a room's text.
   function free(land, spec, n) {
     const name = spec.id ?? spec.x + ',' + spec.y + '/' + n
-    return {
+    const it = {
       w: size,
       h: size,
       ...spec,
-      land,
       id: land.id + '/' + name,
       name,
       homeX: spec.x,
       homeY: spec.y,
     }
+    return linked(it, { land })
   }
 
   function place(land, spec, spot, key) {
@@ -125,26 +135,26 @@ export function createWorld() {
       w: size,
       h: size,
       ...spec,
-      land,
       id: land.id + '/' + (spec.id ?? key),
       name: spec.id ?? key,
       col,
       row,
-      room: spot.room,
     }
+    linked(it, { land, room: spot.room })
     it.homeX = leftOf(col) + size / 2 + (spec.dx ?? 0)
     it.homeY = topOf(row + 1) + (spec.dy ?? 0)
-    if (it.hang) it.homeY = settle(it.homeX, topOf(row) + (spec.dy ?? 0), -1)
-    else if (!it.free) it.homeY = settle(it.homeX, it.homeY, 1)
+    const old = it.era === 'then'
+    if (it.hang) it.homeY = settle(it.homeX, topOf(row) + (spec.dy ?? 0), -1, old)
+    else if (!it.free) it.homeY = settle(it.homeX, it.homeY, 1, old)
     return it
   }
 
   // Set a thing on the ground as it is painted, not on the corner of a square.
-  function settle(x, y, way) {
+  function settle(x, y, way, old) {
     for (let n = 0; n <= 12; n++) {
       for (const v of [y + n, y - n]) {
-        const inside = way > 0 ? w.plane.filled(x, v, v + 1) : w.plane.filled(x, v - 1, v)
-        const outside = way > 0 ? w.plane.filled(x, v - 1, v) : w.plane.filled(x, v, v + 1)
+        const inside = way > 0 ? w.plane.filled(x, v, v + 1, old) : w.plane.filled(x, v - 1, v, old)
+        const outside = way > 0 ? w.plane.filled(x, v - 1, v, old) : w.plane.filled(x, v, v + 1, old)
         if (inside && !outside) return v
       }
     }
@@ -193,6 +203,9 @@ export function createWorld() {
   w.keep = (it) => w.found.add(it.id)
   w.kept = (it) => w.found.has(it.id)
 
+  /** A thing with `era: 'then'` is only there on the old page, one with `era: 'now'` only outside it. */
+  w.here = (it) => !it.era || (it.era === 'then') === !!w.hero?.old
+
   w.noise = (sound, x, y, more) => {
     if (w.noises.length < 24) w.noises.push({ sound, x, y, ...more })
   }
@@ -208,30 +221,33 @@ export function createWorld() {
   }
   w.rings = []
 
-  w.say = (text, it = null) => {
-    w.line = { text, it, at: w.time, until: w.time + 1.6 + text.length * 0.055 }
+  // A list of texts follow each other. A murmur is not meant for her.
+  w.say = (text, it = null, how) => {
+    if (w.line) w.line.over = true
+    w.line = speak(w, text, it, how)
   }
   w.read = (paper) => {
-    w.paper = { ...paper, leaf: 0 }
+    w.paper = unfold(w, paper)
   }
 
   // Water from the map stands still. Pools rise and fall.
   w.surface = (h) => {
     const s = sense(h)
-    return w.levelAt(Math.round(h.x), Math.round(h.y) - s, s)
+    return w.levelAt(Math.round(h.x), Math.round(h.y) - s, s, !!h.old)
   }
-  w.levelAt = (x, y, s = 1) => {
+  w.levelAt = (x, y, s = 1, old = false) => {
     for (const pool of w.pools) {
+      if (pool.era && (pool.era === 'then') !== old) continue
       if (x < pool.left || x >= pool.right || y < pool.top || y >= pool.bottom) continue
       return s > 0 ? pool.top : pool.bottom
     }
-    if (!w.plane.wet(x, y)) return null
+    if (!w.plane.wet(x, y, old)) return null
     let row = rowOf(y)
     if (s < 0) {
-      while (w.plane.wet(x, topOf(row + 1))) row++
+      while (w.plane.wet(x, topOf(row + 1), old)) row++
       return topOf(row + 1) - 3
     }
-    while (w.plane.wet(x, topOf(row - 1))) row--
+    while (w.plane.wet(x, topOf(row - 1), old)) row--
     return topOf(row) + 3
   }
 
@@ -256,7 +272,7 @@ export function createWorld() {
 
   // Wind, belts, springs and currents act on her speed before she moves.
   w.forces = (h, input, dt) => {
-    for (const it of w.awake) it.kind.push?.(it, w, h, input, dt)
+    for (const it of w.awake) if (w.here(it)) it.kind.push?.(it, w, h, input, dt)
     w.gear.forces(h, input, dt)
   }
 
@@ -265,19 +281,14 @@ export function createWorld() {
     w.gaze = { x, y, until: w.time + seconds }
   }
 
-  /**
-   * Moves a box to a new place and takes along whoever stands on it.
-   * Returns false and stays where it was if that would squeeze her.
-   */
-  w.glide = (it, x, y) => {
-    const h = w.hero
-    const dx = Math.round(x) - Math.round(it.x)
-    const dy = Math.round(y) - Math.round(it.y)
-    const from = [it.x, it.y]
-    it.x = x
-    it.y = y
-    if (!dx && !dy) return true
-    const riding = h && h.ground === it
+  /** Whether something rests on a thing, or on whatever rests on that. */
+  w.rests = (other, it) => {
+    for (let at = other; at; at = at.under) if (at === it) return true
+    return false
+  }
+
+  // Moves the boxes of a thing, and everything piled up on it with them.
+  function tow(it, dx, dy) {
     for (const box of w.boxes) {
       if (box.thing !== it) continue
       box.left += dx
@@ -289,18 +300,29 @@ export function createWorld() {
       if (other.under !== it) continue
       other.x += dx
       other.y += dy
-      for (const box of w.boxes) {
-        if (box.thing !== other) continue
-        box.left += dx
-        box.right += dx
-        box.top += dy
-        box.bottom += dy
-      }
+      tow(other, dx, dy)
     }
+  }
+
+  /**
+   * Moves a box to a new place and takes along whoever stands on it.
+   * Returns false and stays where it was if that would squeeze her.
+   */
+  w.glide = (it, x, y) => {
+    // A ride takes her through rock, so nothing can squeeze her there.
+    const h = w.hero?.ride ? null : w.hero
+    const dx = Math.round(x) - Math.round(it.x)
+    const dy = Math.round(y) - Math.round(it.y)
+    const from = [it.x, it.y]
+    it.x = x
+    it.y = y
+    if (!dx && !dy) return true
+    const riding = h && w.rests(h.ground, it)
+    tow(it, dx, dy)
     if (!h) return true
     if (riding) {
       const own = w.boxes
-      w.boxes = own.filter((b) => b.thing !== it)
+      w.boxes = own.filter((b) => !w.rests(b.thing, it))
       const before = [h.x, h.y]
       if (dy < 0) shiftY(w, h, dy)
       if (dx) shiftX(w, h, dx)
@@ -315,7 +337,7 @@ export function createWorld() {
     if (fits(w, h, Math.round(h.x), Math.round(h.y))) return true
     // She is in the way: move her along, or stop.
     const own = w.boxes
-    w.boxes = own.filter((b) => b.thing !== it)
+    w.boxes = own.filter((b) => !w.rests(b.thing, it))
     const before = [h.x, h.y]
     if (dx) shiftX(w, h, dx)
     if (dy) shiftY(w, h, dy)
@@ -326,13 +348,7 @@ export function createWorld() {
 
     function back() {
       ;[it.x, it.y] = from
-      for (const box of w.boxes) {
-        if (box.thing !== it) continue
-        box.left -= dx
-        box.right -= dx
-        box.top -= dy
-        box.bottom -= dy
-      }
+      tow(it, -dx, -dy)
       return false
     }
   }
@@ -341,12 +357,9 @@ export function createWorld() {
     w.awake.length = 0
     w.pools.length = 0
     for (const land of w.lands.values()) {
-      if (
-        h.x < land.left - near.x ||
-        h.x > land.right + near.x ||
-        h.y < land.top - near.y ||
-        h.y > land.bottom + near.y
-      )
+      // The rides of a land may reach far out of it.
+      const { left, top, right, bottom } = land.around ?? land
+      if (h.x < left - near.x || h.x > right + near.x || h.y < top - near.y || h.y > bottom + near.y)
         continue
       for (const it of land.things) {
         if (it.gone) continue
@@ -360,7 +373,7 @@ export function createWorld() {
         it.asleep = 0
         w.awake.push(it)
         const pool = it.kind.pool?.(it, w)
-        if (pool) w.pools.push(pool)
+        if (pool) w.pools.push(it.era ? { ...pool, era: it.era } : pool)
       }
     }
   }
@@ -371,7 +384,7 @@ export function createWorld() {
       if (it === w.carried) continue
       const box = it.kind.box?.(it, w)
       if (!box) continue
-      for (const one of [box].flat()) w.boxes.push({ ...one, thing: it })
+      for (const one of [box].flat()) w.boxes.push({ ...one, thing: it, era: it.era })
     }
   }
 
@@ -386,16 +399,23 @@ export function createWorld() {
   w.target = (h) => {
     let best = null
     let gap = Infinity
-    if (h.hold || w.carried) return null
+    if (h.hold || h.ride) return null
     for (const it of w.awake) {
-      if (!it.kind.use) continue
+      if (!it.kind.use || !w.here(it)) continue
       const reach = it.reach ?? it.kind.reach ?? 14
       let away = gapTo(it, h)
       if (away > reach) continue
-      const label = it.kind.prompt ? it.kind.prompt(it, w) : 'Use'
+      // With full hands only what takes the load answers.
+      const label = w.carried
+        ? it.kind.wants?.(it, w, w.carried)
+        : it.kind.prompt
+          ? it.kind.prompt(it, w)
+          : 'Use'
       if (!label) continue
       // Prefer what she is looking at.
       if ((it.x - h.x) * h.dir < -4) away += 6
+      // A ride that was just loaded answers before its load does.
+      away -= it.kind.first?.(it, w) ?? 0
       if (away < gap) {
         gap = away
         best = { it, label }
@@ -436,7 +456,7 @@ export function createWorld() {
     w.time += dt
     w.ticks++
     w.shake = Math.max(0, w.shake - dt)
-    if (w.line && w.time > w.line.until) w.line = null
+    listen(w)
     while (w.rings.length && w.time - w.rings[0].at > 1.4) w.rings.shift()
   }
 
@@ -444,7 +464,7 @@ export function createWorld() {
     w.lights.length = 0
     for (const it of w.awake) {
       const light = it.kind.light?.(it, w)
-      if (light) w.lights.push(...[light].flat())
+      if (light && it.era !== 'then') w.lights.push(...[light].flat())
     }
     w.lights.push(...w.gear.lights())
     for (const land of w.lands.values()) land.def.step?.(land, w, dt)
@@ -460,7 +480,7 @@ export function createWorld() {
     else {
       stir(dt)
       for (const it of w.awake)
-        if (it.kind.touch && w.touching(it, h, it.margin ?? 0)) it.kind.touch(it, w, h)
+        if (it.kind.touch && w.here(it) && w.touching(it, h, it.margin ?? 0)) it.kind.touch(it, w, h)
     }
     return w.event
   }
@@ -491,7 +511,8 @@ export function createWorld() {
       w.gear.after(h, input, dt)
     }
     for (const it of w.awake)
-      if (it.kind.touch && it !== w.carried && w.touching(it, h, it.margin ?? 0)) it.kind.touch(it, w, h)
+      if (it.kind.touch && it !== w.carried && w.here(it) && w.touching(it, h, it.margin ?? 0))
+        it.kind.touch(it, w, h)
     danger(h)
     unveil(h)
     dusk(h, dt)
@@ -593,6 +614,7 @@ export function createWorld() {
     }
   }
   w.begin = begin
+  w.danger = danger
   w.footing = (h) => footingAt(w, h, Math.round(h.x), Math.round(h.y))
   return w
 }

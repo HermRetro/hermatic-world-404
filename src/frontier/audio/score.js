@@ -1,14 +1,14 @@
 // A two-bar call crosses the lake. Each place answers in the same D major
 // pentatonic scale, so changing regions needn't interrupt a ringing note.
 const scale = [62, 64, 66, 69, 71]
-function pitch(degree) {
+export function pitch(degree) {
   const octave = Math.floor(degree / scale.length)
   return scale[degree - octave * scale.length] + 12 * octave
 }
 export const hz = (midi) => 440 * 2 ** ((midi - 69) / 12)
 
 // Eighth-note positions within each pair of bars, in scale degrees.
-const melody = [
+export const melody = [
   { 0: 0, 3: 3, 5: 2, 7: 1, 10: 0, 12: -1 },
   { 2: 1, 4: 2, 5: 3, 8: 1, 11: -2 },
   { 0: 0, 3: 3, 5: 2, 7: 1, 10: 4, 12: 3, 14: 2 },
@@ -18,7 +18,7 @@ const melody = [
   { 0: 0, 3: 3, 5: 4, 7: 5, 10: 3, 12: 2 },
   { 1: 1, 3: 2, 5: 1, 8: 0 },
 ]
-const bass = [50, 43, 47, 45, 50, 43, 45, 50, 47, 42, 43, 45, 47, 43, 45, 50]
+export const bass = [50, 43, 47, 45, 50, 43, 45, 50, 47, 42, 43, 45, 47, 43, 45, 50]
 const flute = { wave: 'triangle', cutoff: 1600, attack: 0.11, length: 3.8 }
 const harp = { wave: 'triangle', cutoff: 2900, attack: 0.008, length: 2.6 }
 const reed = { wave: 'square', cutoff: 780, attack: 0.055, length: 1.8 }

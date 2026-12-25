@@ -141,7 +141,13 @@ export function sheetOf(rooms, id) {
   let then = null
   for (const { room, col, row, where } of plans) {
     for (const patch of room.then ?? []) {
-      then ??= { ...now, bits: now.bits.slice(), stuff: now.stuff.slice(), lean: now.lean.slice() }
+      then ??= {
+        ...now,
+        owner,
+        bits: now.bits.slice(),
+        stuff: now.stuff.slice(),
+        lean: now.lean.slice(),
+      }
       const map = patch.map.replace(/^\n/, '').replace(/\n *$/, '').split('\n')
       const [i, j] = patch.at
       if (write(then, map, col + i, row + j, where + ' then').length)

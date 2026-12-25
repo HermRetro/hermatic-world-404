@@ -20,12 +20,22 @@ import {
 } from './atlas.js'
 import { percent, visibleCoin } from './game.js'
 import { $ } from './shared.js'
+import { wandered, worldChart } from './world-chart.js'
 import { pixels } from '@hermretro/hermatic-engine/core/pixels'
 
 export function chart(g) {
-  if (g.away) return chartRoutes(g, $('#chart'), $('#stats'), $('#location'))
-  const cv = $('#chart'),
-    ctx = cv.getContext('2d'),
+  const cv = $('#chart')
+  const wide = !g.away && wandered(g)
+  cv.classList.toggle('world', wide)
+  if (wide) {
+    const place = worldChart(g)
+    tally(g)
+    if (place) $('#location').textContent = place
+    return
+  }
+  cv.height = 192
+  if (g.away) return chartRoutes(g, cv, $('#stats'), $('#location'))
+  const ctx = cv.getContext('2d'),
     dot = pixels(ctx)
   const X = (x) => Math.round(14 + ((x - left) / (right - left)) * (cv.width - 28))
   const Y = (y) => Math.round(93 + y * 0.102)
@@ -127,6 +137,10 @@ export function chart(g) {
     'aria-label',
     regions[g.region].name + ', ' + g.coins.size + ' coins, ' + g.carts.size + ' cartridges',
   )
+  tally(g)
+}
+
+function tally(g) {
   $('#stats').textContent = [
     g.coins.size + '/' + totalCoins + ' coins',
     g.carts.size + '/' + cartridges.length + ' cartridges',

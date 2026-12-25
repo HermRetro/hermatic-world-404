@@ -1,6 +1,6 @@
 // Scene modules cache their drawing surfaces at import time.
 import { compose, scene } from './native/layers.mjs'
-import { paint, resize, crossing, facing } from './render.js'
+import { paint, resize, crossing, facing, upright } from './render.js'
 import { action, advance, newGame, percent, respawn } from './game.js'
 import { clearProgress, loadProgress, recordEvent } from './progress.js'
 import { setTime } from './nature/simulation.js'
@@ -80,7 +80,7 @@ export default function create({ canvas }) {
       paint(game, dt, event)
     } else if (!game.started) paint(game, 0, null)
     event = undefined
-    compose(ctx, facing)
+    compose(ctx, facing, upright)
     if (panel) journal(ctx, game, panel, choice, dirty)
     else hud(ctx, game)
     dirty = false

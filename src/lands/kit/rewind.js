@@ -9,8 +9,14 @@ export function remember(w, h) {
   const trail = (h.trail ??= [])
   if (w.ticks % spacing) return
   const steady =
-    h.ground && !h.swimming && !h.ride && (h.ground.kind === 'ground' || h.ground.kind === 'boards')
+    h.ground &&
+    !h.old &&
+    !h.swimming &&
+    !h.ride &&
+    (h.ground.kind === 'ground' || h.ground.kind === 'boards')
   trail.push({ x: h.x, y: h.y, dir: h.dir, steady: !!steady, turned: h.turned })
+  // What held her on the old page is no ground to come back to.
+  if (steady && trail.at(-4)?.steady) h.firm = trail.at(-4)
   if (trail.length > length) trail.shift()
 }
 
@@ -20,6 +26,7 @@ export function rewind(w, h, why) {
   // Not on the brink itself, but a few steps before it, where she stood firmly.
   const firm = (p) => p.steady && Math.hypot(p.x - h.x, p.y - h.y) > 34
   while (last > 3 && !(firm(trail[last]) && trail[last - 3].steady)) last--
+  if (last <= 3 && h.firm && !trail[0]?.steady) trail.unshift(h.firm)
   const target = trail[Math.max(0, last - 3)]
   if (!target) return
   const start = trail.length - 1

@@ -4,6 +4,8 @@ import { ink, plum, violet, rose, red, peach, cream } from '../../../brush.js'
 // A shelf is never left hanging in the air: it is bracketed to a wall, propped
 // on posts or slung from the roof, whichever is nearest.
 const R = Math.round
+// Enough for a board halfway up a hall two rooms high.
+const tallest = 24
 
 function bracket(b, x, y, side) {
   for (let i = 0; i < 9; i++) {
@@ -51,13 +53,13 @@ export function fittings({
       }
       b.d(ink, x + side * 8, y, 1, 7)
       let above = 1
-      while (above < 13 && s.open(0, -above)) above++
+      while (above < tallest && s.open(0, -above)) above++
       let below = 1
-      while (below < 9 && s.open(0, below)) below++
+      while (below < tallest && s.open(0, below)) below++
       const stand = x + side * 4
-      if (above < 13 && above <= below + 3) sling(b, stand, y - (above - 1) * 16 - 4, y + 2, cord)
-      else if (below < 9) post(b, stand, y + 6, y + below * 16 + 5)
-      else if (above < 13) sling(b, stand, y - (above - 1) * 16 - 4, y + 2, cord)
+      // Rope is cheap and wood is heavy: a post has to be much the shorter way.
+      if (above <= below + 3 || below > 9) sling(b, stand, y - (above - 1) * 16 - 4, y + 2, cord)
+      else post(b, stand, y + 6, y + below * 16 + 5)
     }
     b.d(rim, l, y, 16, 1)
   }
@@ -132,7 +134,7 @@ export function fittings({
     else if (flags & k.climb) rope(b, s, k)
     else if (flags & k.ledge) boards(b, s, k)
   }
-  pass.along = 13
+  pass.along = tallest
   pass.across = 2
   return pass
 }

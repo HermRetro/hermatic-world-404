@@ -1,0 +1,139 @@
+import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+
+// Snow and colours need every pixel. One small program does both; where there
+// is none, plain.js gives the same idea with whole pictures.
+const vertex = `#version 300 es
+void main(){
+  gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);
+}`
+
+const fragment = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D picture;
+uniform int kind;
+uniform ivec2 origin;
+uniform ivec2 moved;
+uniform float knobs[4];
+uniform vec3 inks[8];
+out vec4 pixel;
+const int dots[16]=int[](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
+
+float speck(ivec2 p){
+  uint n=uint(p.x)*374761393u+uint(p.y)*668265263u;
+  n=(n^(n>>13))*1274126177u;
+  return float((n^(n>>16))>>8)/16777216.;
+}
+float light(vec3 c){return dot(c,vec3(.299,.587,.114));}
+
+vec3 toned(vec3 c,ivec2 world){
+  int count=int(knobs[0]);
+  float dot4=(float(dots[(world.y&3)*4+(world.x&3)])+.5)/16.-.5;
+  float level=pow(light(c),knobs[2])*float(count-1)+dot4*knobs[1];
+  return inks[clamp(int(floor(level+.5)),0,count-1)];
+}
+// The noise of the air belongs to the glass, the noise of the ground to the ground.
+vec3 snowed(vec3 c,ivec2 at,ivec2 world){
+  bool ground=light(c)>knobs[0];
+  if(ground&&knobs[1]>0.)return speck(ivec2((world.x+(world.y>>1)*3)>>3,world.y>>1))<.55?inks[3]*1.35:inks[2];
+  if(ground)return speck(world>>1)<.5?inks[2]:inks[3];
+  return speck((at+moved)>>1)<.5?inks[0]:inks[1];
+}
+vec3 without(vec3 c){
+  float high=max(c.r,max(c.g,c.b)),low=min(c.r,min(c.g,c.b)),span=high-low;
+  if(span<.02)return c;
+  float hue=high==c.r?mod((c.g-c.b)/span,6.):high==c.g?(c.b-c.r)/span+2.:(c.r-c.g)/span+4.;
+  float off=abs(mod(hue-knobs[0]+9.,6.)-3.);
+  return off<knobs[1]?vec3(light(c)):c;
+}
+void main(){
+  ivec2 size=textureSize(picture,0);
+  ivec2 at=ivec2(int(gl_FragCoord.x),size.y-1-int(gl_FragCoord.y));
+  vec4 c=texelFetch(picture,at,0);
+  vec3 r=c.rgb;
+  if(kind==0)r=toned(r,at+origin);
+  else if(kind==1)r=snowed(r,at,at+origin);
+  else if(kind==2)r=without(r);
+  else r=vec3(r[int(knobs[0])],r[int(knobs[1])],r[int(knobs[2])]);
+  pixel=vec4(min(r,1.)*c.a,c.a);
+}`
+
+// Middle and half width of a family of colours, in sixths of the colour circle.
+export const hues = { warm: [0.35, 0.95], green: [2.2, 0.95], blue: [3.7, 0.65], violet: [4.9, 0.65] }
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+
+const settings = {
+  tones: ({ inks, dots, lift }) => ({ kind: 0, knobs: [inks.length, dots, lift], inks }),
+  snow: ({ cut, drift, air, ground }, t, reduced) => ({
+    kind: 1,
+    knobs: [cut, Number(reduced)],
+    inks: [...air, ...ground],
+    moved: Math.floor(t * drift),
+  }),
+  missing: ({ hue }) => ({ kind: 2, knobs: hues[hue] }),
+  swapped: ({ order }) => ({ kind: 3, knobs: [...order].map((one) => 'rgb'.indexOf(one)) }),
+}
+
+function build(node) {
+  const gl = node.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false })
+  if (!gl) return null
+  const program = gl.createProgram()
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ]) {
+    const shader = gl.createShader(type)
+    gl.shaderSource(shader, source)
+    gl.compileShader(shader)
+    gl.attachShader(program, shader)
+    gl.deleteShader(shader)
+  }
+  gl.linkProgram(program)
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null
+  gl.useProgram(program)
+  gl.disable(gl.DITHER)
+  gl.enable(gl.SCISSOR_TEST)
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+  for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+    gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
+  const at = Object.fromEntries(
+    ['kind', 'origin', 'moved', 'knobs', 'inks'].map((name) => [
+      name,
+      gl.getUniformLocation(program, name),
+    ]),
+  )
+  return { gl, at }
+}
+
+/** `(picture, effect, view, t, reduced, box) => canvas`, painted only inside the box, or null without WebGL2. */
+export function shader() {
+  let node, program
+  let ready = false
+  function setup() {
+    ready = true
+    node = canvas(1, 1)
+    program = build(node)
+    node.addEventListener?.('webglcontextlost', () => (program = null))
+  }
+  return (picture, one, { ox, oy }, t, reduced, box) => {
+    if (!ready) setup()
+    if (!program) return null
+    const { gl, at } = program
+    const { width, height } = picture
+    if (node.width !== width || node.height !== height) {
+      node.width = width
+      node.height = height
+      gl.viewport(0, 0, width, height)
+    }
+    const { kind, knobs, inks = [], moved = 0 } = settings[one.kind](one, t, reduced)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture)
+    gl.uniform1i(at.kind, kind)
+    gl.uniform2i(at.origin, ox, oy - 4)
+    gl.uniform2i(at.moved, 0, moved)
+    gl.uniform1fv(at.knobs, knobs)
+    if (inks.length) gl.uniform3fv(at.inks, inks.flatMap(rgb))
+    gl.scissor(box.x, height - box.y - box.h, box.w, box.h)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+    return node
+  }
+}

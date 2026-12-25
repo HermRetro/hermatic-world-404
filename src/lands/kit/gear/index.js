@@ -16,6 +16,8 @@ import { umbrella } from './umbrella.js'
  * prompt(h)             what the use button says when nothing else is in reach
  * paint(b, t, ctx)      in the world, behind her
  * front(b, t, ctx)      in the world, before her
+ * shine(b, t, ctx)      behind her, but over the dark: what gives its own light
+ * glass(b, t, ctx)      over everything before her
  * lights()              what it shines on, as `{ x, y, radius, hot }`
  * drop(h, why)          let go of everything, because she is being wound back
  */
@@ -42,6 +44,8 @@ export function createGear(w) {
     after: (h, input, dt) => every('after', h, input, dt),
     paint: (b, t, ctx) => every('paint', b, t, ctx),
     front: (b, t, ctx) => every('front', b, t, ctx),
+    shine: (b, t, ctx) => every('shine', b, t, ctx),
+    glass: (b, t, ctx) => every('glass', b, t, ctx),
     drop: (h, why) => every('drop', h, why),
     lights: () => tools.flatMap((tool) => tool.lights?.() ?? []),
   }

@@ -3,6 +3,8 @@ import { rowOf, topOf } from './kit/tiles.js'
 import { regionAt } from '../atlas.js'
 import { borders, landsNear } from './places.js'
 
+export { landSound } from './sound/index.js'
+
 // Rooms are read a good way before she can see them.
 const early = { x: 1500, y: 1000 }
 
@@ -64,6 +66,9 @@ export function enter(g, id) {
 }
 
 function leave(g, trail) {
+  g.wild.gear.tools.handheld.drop(g.hero)
+  g.wild.gear.tools.carry.drop(g.hero)
+  g.wild.gear.tools.stick.drop(g.hero)
   g.land = null
   g.trail = trail
   g.region = regionAt(g.hero.x)
@@ -92,6 +97,7 @@ export function explore(g, input, dt) {
   const h = g.hero
   w.reduced = g.world.reduced
   w.sky = g.world
+  w.carts = g.carts
   const event = w.step(h, input, dt)
   g.region = regionAt(h.x)
   if (w.arrived) {

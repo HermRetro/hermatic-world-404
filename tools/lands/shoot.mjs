@@ -74,7 +74,8 @@ export async function studio({ viewport = { width: 1280, height: 720 }, bench = 
     page,
     problems,
     open: (options) => page.evaluate((o) => window.studio.open(o), options),
-    run: (keys, ticks) => page.evaluate(([k, n]) => window.studio.run(k, n), [keys, ticks]),
+    run: (keys, ticks, still = false) =>
+      page.evaluate(([k, n, s]) => window.studio.run(k, n, s), [keys, ticks, still]),
     where: () => page.evaluate(() => window.studio.where()),
     picture: () => page.screenshot(),
     async sheet(land, scale, area) {
@@ -155,7 +156,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const shots = every ? [await desk.picture()] : []
       for (const { keys, ticks } of keysOf(values.keys)) {
         for (let left = ticks; left > 0; left -= every || ticks) {
-          await desk.run(keys, Math.min(left, every || ticks))
+          await desk.run(keys, Math.min(left, every || ticks), left < ticks)
           if (every) shots.push(await desk.picture())
         }
       }

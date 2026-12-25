@@ -18,12 +18,19 @@ const jumpBuffer = 0.115
 // Which way is down for her. Some places have turned over.
 export const sense = (h) => (h.turned ? -1 : 1)
 
-const heightOf = (h) => (h.low ? crouch : stature)
+// What she carries on her head needs room too, and its weight slows her down.
+const laden = (w, own) => own + Math.max(0, (w.carried?.h ?? 0) - 2)
+const heightOf = (w, h) => laden(w, h.low ? crouch : stature)
+const pace = (w) => Math.max(0.5, 1 - 0.12 * (w.carried?.weight ?? 0))
+const spring = (w) => Math.max(0.7, Math.min(1, 1.1 - 0.1 * (w.carried?.weight ?? 0)))
 const reachAt = (d) => (d < 0 ? -d - 1 : d)
 
-function clearOfBoxes(boxes, x, y, tall, s) {
+// What stands on one page only is not there for whoever is on the other.
+const away = (b, old) => b.era && (b.era === 'then') !== !!old
+
+function clearOfBoxes(boxes, x, y, tall, s, old) {
   for (const b of boxes) {
-    if (b.ledge || b.right <= x - half || b.left >= x + half) continue
+    if (b.ledge || away(b, old) || b.right <= x - half || b.left >= x + half) continue
     const near = b.left > x ? b.left - x : b.right < x ? x - b.right : 0
     const feet = y - s * near
     const head = y - s * tall
@@ -32,14 +39,14 @@ function clearOfBoxes(boxes, x, y, tall, s) {
   return true
 }
 
-export function fits(w, h, x, y, tall = heightOf(h)) {
+export function fits(w, h, x, y, tall = heightOf(w, h)) {
   const s = sense(h)
   for (const d of columns) {
     const k = reachAt(d)
     const [from, to] = s > 0 ? [y - tall, y - k] : [y + k, y + tall]
     if (w.plane.filled(x + d, from, to, h.old)) return false
   }
-  return clearOfBoxes(w.boxes, x, y, tall, s)
+  return clearOfBoxes(w.boxes, x, y, tall, s, h.old)
 }
 
 const ground = { kind: 'ground' }
@@ -49,7 +56,7 @@ const boards = { kind: 'boards' }
 export function footingAt(w, h, x, y) {
   const s = sense(h)
   for (const b of w.boxes) {
-    if (b.right <= x - toes || b.left >= x + toes) continue
+    if (away(b, h.old) || b.right <= x - toes || b.left >= x + toes) continue
     if ((s > 0 ? b.top : b.bottom) !== y) continue
     if (b.ledge && (h.dropping > 0 || s < 0)) continue
     return b.thing ?? ground
@@ -172,10 +179,23 @@ export function shiftY(w, h, dy) {
   return falling || step === 0 ? footingAt(w, h, x, y) : null
 }
 
+// Thrown (h.aloft) or hanging from a canopy (h.gliding) the air carries her:
+// she keeps her speed, leans it her way, and whatever blows takes her along.
+function soar(h, direction, dt) {
+  const goal = direction * (h.gliding ? 160 : defaultMovement.speed)
+  const ahead = direction && h.vx * direction > goal * direction
+  const pull = (ahead ? 60 : h.gliding ? (direction ? 620 : 210) : direction ? 900 : 200) * dt
+  h.vx += clamp(goal - h.vx, -pull, pull)
+}
+
 function sideways(h, input, dt, top, slip) {
   const direction = Number(!!input.right) - Number(!!input.left)
+  if (direction) h.dir = direction
+  if (!h.ground && !h.swimming && (h.gliding || h.aloft)) {
+    soar(h, direction, dt)
+    return direction
+  }
   if (direction) {
-    h.dir = direction
     if (h.vx * direction <= 0 && slip === 1) h.vx = direction * Math.min(104, top)
   }
   const push = (direction ? 2000 : 4800) * slip * dt
@@ -266,9 +286,9 @@ function grab(w, h, input) {
 }
 
 function posture(w, h, input, dt, direction) {
-  const down = (input.down || input.drop) && h.ground && !h.swimming
+  const down = (input.down || input.drop) && h.ground && !h.swimming && !h.looking
   if (down && h.ground !== boards) h.low = true
-  else if (h.low && fits(w, h, Math.round(h.x), Math.round(h.y), stature)) h.low = false
+  else if (h.low && fits(w, h, Math.round(h.x), Math.round(h.y), laden(w, stature))) h.low = false
   // Holding still with Down pressed, she sits and lets the headphones slip.
   h.sit = down && h.low && !direction && Math.abs(h.vx) < 1 ? (h.sit ?? 0) + dt : 0
 }
@@ -299,26 +319,27 @@ export function walk(w, h, input, dt) {
   const deep = surface !== null && (h.y - surface) * s > 5
   h.swimming = deep && !(h.ground && (h.y - surface) * s < 16)
   if (h.swimming) {
-    h.low = false
+    h.low = h.aloft = false
     h.sit = 0
     swim(h, input, dt, surface)
   } else {
-    const slow = h.low ? 70 : h.looking ? 98 : defaultMovement.speed * (deep ? 0.7 : 1)
+    const slow = h.low ? 70 : h.looking ? 98 : defaultMovement.speed * (deep ? 0.7 : 1) * pace(w)
     const direction = sideways(h, input, dt, slow, h.ground ? w.grip(h) : 1)
+    if (!direction) h.against = 0
     posture(w, h, input, dt, direction)
     // Down lets go of boards, never of solid ground.
-    if (input.drop && h.ground === boards) {
+    if (input.drop && h.ground === boards && !h.looking) {
       h.dropping = 0.12
       h.ground = null
     }
     h.buffer = input.jump ? jumpBuffer : Math.max(0, h.buffer - dt)
     if (h.buffer > 0 && !h.looking && (h.ground || h.coyote > 0)) {
-      if (!h.low || fits(w, h, Math.round(h.x), Math.round(h.y), stature)) {
+      if (!h.low || fits(w, h, Math.round(h.x), Math.round(h.y), laden(w, stature))) {
         h.low = false
         h.sit = h.coyote = h.buffer = 0
         h.leapt = h.ground
         h.ground = null
-        h.vy = -s * defaultMovement.jumpSpeed
+        h.vy = -s * defaultMovement.jumpSpeed * spring(w)
       }
     }
     const rising = h.vy * s < 0
@@ -349,7 +370,7 @@ export function walk(w, h, input, dt) {
     }
     h.vy = 0
     h.coyote = 0
-    h.flung = false
+    h.flung = h.aloft = false
   } else {
     if (wasGrounded && h.vy * s >= 0) h.coyote = coyote
     else h.coyote = Math.max(0, (h.coyote ?? 0) - dt)
@@ -362,12 +383,13 @@ export function walk(w, h, input, dt) {
 
 // Crates, lifts, stones and loose squares are plain boxes.
 export function boxFits(w, self, left, top, right, bottom) {
+  const old = self?.era === 'then'
   for (let x = left; ; x = Math.min(x + 6, right - 1)) {
-    if (w.plane.filled(x, top, bottom)) return false
+    if (w.plane.filled(x, top, bottom, old)) return false
     if (x === right - 1) break
   }
   for (const b of w.boxes) {
-    if (b.thing === self || b.ledge) continue
+    if (b.thing === self || b.ledge || away(b, old)) continue
     if (b.left < right && b.right > left && b.top < bottom && b.bottom > top) return false
   }
   return true
@@ -383,6 +405,7 @@ export function shove(w, it, dx, dy) {
   let hitX = false
   let hitY = false
   const wide = it.w / 2
+  const old = it.era === 'then'
   for (let n = Math.round(it.restX); n; n -= Math.sign(n)) {
     const x = it.x + Math.sign(n)
     if (!boxFits(w, it, x - wide, it.y - it.h, x + wide, it.y)) {
@@ -397,9 +420,9 @@ export function shove(w, it, dx, dy) {
     const y = it.y + Math.sign(n)
     const onBoards =
       n > 0 &&
-      (w.plane.boards(it.x - wide + 1, it.y) ||
-        w.plane.boards(it.x, it.y) ||
-        w.plane.boards(it.x + wide - 1, it.y))
+      (w.plane.boards(it.x - wide + 1, it.y, old) ||
+        w.plane.boards(it.x, it.y, old) ||
+        w.plane.boards(it.x + wide - 1, it.y, old))
     const onLedge =
       n > 0 &&
       w.boxes.some((b) => b.ledge && b.top === it.y && b.left < it.x + wide && b.right > it.x - wide)
