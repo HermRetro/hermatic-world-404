@@ -66,3 +66,16 @@ test('What a land nobody has raised had kept is written back unread', () => {
   const w = lands().wake(newGame(), saved)
   assert.deepEqual(lands().keep(w).kept.faraway, { strokes: 'AAAA' })
 })
+
+test('What belongs to the world is asked for by its bare name', () => {
+  const { w, land } = open(field('shed'), { x: -3000, y: 900 })
+  assert.equal(w.on(land, 'item:key'), false)
+  assert.equal(w.meets({ land }, ['!item:key', '!lamp']), true)
+  w.set(land, 'item:key', true)
+  w.set(land, 'lamp', true, true)
+  assert.ok(w.found.has('item:key'))
+  assert.ok(w.found.has('on:shed/lamp'))
+  assert.equal(w.meets({ land }, ['item:key', 'lamp']), true)
+  w.set(land, 'item:key', false)
+  assert.equal(w.on(land, 'item:key'), true, 'she never loses what she has found')
+})

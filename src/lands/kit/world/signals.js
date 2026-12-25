@@ -1,13 +1,17 @@
-// Signals belong to their land. A kept one is remembered for good.
+// Signals belong to their land, and a kept one is remembered for good. A name with a colon, `item:key`
+// or `home:marsh-2`, belongs to the whole world: it is what she has or has done, and never goes off again.
 const wire = (land, name) => (name.includes('/') ? name : land.id + '/' + name)
+const worldly = (name) => name.includes(':')
 
 /** What is on, what is found, and who waits for it. */
 export function signals(w) {
   w.on = (land, name) => {
+    if (worldly(name)) return w.found.has(name)
     const key = wire(land, name)
     return w.signals.get(key) ?? w.found.has('on:' + key)
   }
   w.set = (land, name, value, keep = false) => {
+    if (worldly(name)) return void (value && w.found.add(name))
     const key = wire(land, name)
     w.signals.set(key, value)
     if (keep && value) w.found.add('on:' + key)
