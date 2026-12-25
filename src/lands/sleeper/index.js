@@ -10,6 +10,7 @@ import { freight } from './parts/freight.js'
 import { gauge } from './parts/gauge.js'
 import { holds } from './parts/holds.js'
 import { digOut } from './parts/hole.js'
+import { clearGap } from './parts/jam.js'
 import { portal } from './parts/portal.js'
 import { rain } from './parts/rain.js'
 import { under } from './parts/under.js'
@@ -46,9 +47,13 @@ export default {
   ],
   // Neither snow nor rain gets this far up. What runs down the windows comes from a pipe.
   sky: () => ({ rain: 0, snow: 0, fog: 0 }),
-  ground: digOut,
+  ground(land, w) {
+    digOut(land, w)
+    clearGap(land, w)
+  },
   step(land, w, dt) {
     stepLine(land, dt)
     digOut(land, w)
+    clearGap(land, w)
   },
 }

@@ -236,3 +236,57 @@ test('2: when the Water comes Burl gets up, his bass leans over, and it shuts no
   run('left', 60)
   assert.ok(colOf(h) > 63.4)
 })
+
+// ---- 3, A Step That Goes By
+
+test('3: from the platform she hops on the heap, and one rope opens the gangway for good', () => {
+  const { h, w, land, run, to, press, thing } = stand(274, 20, { of: 'h', at: 262 })
+  // The deck comes by, she jumps on it, runs against it and hops up.
+  assert.ok(
+    run('jump', 90, () => h.ground?.name === 'halt-deck') ||
+      run('', 90, () => h.ground?.name === 'halt-deck'),
+  )
+  assert.ok(
+    run('right', 700, () => colOf(h) > 280.6),
+    'she gets ahead of it',
+  )
+  run('right+jump', 60)
+  assert.ok(h.y - top <= 16 * 16 && colOf(h) > 282, 'on the heap at ' + colOf(h))
+  assert.notEqual(h.ground?.name, 'halt-deck')
+  // Down the shaft and into the crawl.
+  Object.assign(h, place(299, 34), { vx: 0, vy: 0, ground: null })
+  run('', 20)
+  run('down', 40)
+  run('down+left', 1400, () => colOf(h) < 285.5)
+  assert.ok(h.low, 'it is low in here')
+  press('use')
+  assert.ok(w.on(land, 'gangway'))
+  run('', 60 * 9)
+  for (const col of [278, 279, 280, 281])
+    assert.ok(!w.plane.filled(land.left + col * 16 + 8, top + 21 * 16, top + 27 * 16), 'open at ' + col)
+  // Through it on foot.
+  to(276)
+  assert.ok(colOf(h) < 276.2)
+  again(w)
+  run('', 10)
+  assert.ok(!w.plane.filled(land.left + 279 * 16, top + 21 * 16, top + 27 * 16))
+  assert.equal(thing('gangway').kind.box(thing('gangway')), null)
+  to(279.5)
+  run('jump', 30)
+})
+
+test('3: from the roof alone, and from the wrong side, there is no way', () => {
+  const { h, w, land, run, press } = stand(275, 20, { of: 'g', at: 262 })
+  for (let n = 0; n < 4; n++) {
+    run('right+jump', 60)
+    run('left', 20)
+  }
+  run('right', 120)
+  assert.ok(colOf(h) < 282)
+  assert.ok(h.y - top > 17 * 16)
+  Object.assign(h, place(276, 34), { vx: 0, vy: 0, ground: null })
+  run('right', 200)
+  assert.ok(colOf(h) < 280)
+  press('use')
+  assert.ok(!w.on(land, 'gangway'))
+})

@@ -1,6 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { looks } from '../../kit/parts/folk/index.js'
 import { about } from './leaves.js'
+import { outOf } from './scouts.js'
 
 // Five small mice in one hat box. They take turns looking over the brim, and when the Wood comes by they all
 // stand at the window at once, the smallest on the lid.
@@ -19,7 +20,7 @@ const kind = {
     it.said = 0
   },
   step(it, w, dt) {
-    it.wood = about(it.land, 'w', 1, 0.6, 0.6)
+    it.wood = !outOf(it.land) && about(it.land, 'w', 1, 0.6, 0.6)
     it.hop = Math.max(0, it.hop - dt)
     for (let n = 0; n < 5; n++) {
       // One after another, both ways.
@@ -34,7 +35,7 @@ const kind = {
     w.noise('mouse', it.x + 40, it.y - 20, { note: 3 })
     if (!w.line) w.say(it.says.wood, it, { murmur: true })
   },
-  prompt: () => 'Look',
+  prompt: (it) => (outOf(it.land) ? null : 'Look'),
   use(it, w) {
     it.hop = 0.5
     const { arrival, hats } = it.says
@@ -58,7 +59,7 @@ const kind = {
     ctx.rect(x - 30, y - 60, 60, 60 - brim)
     ctx.clip()
     for (let n = 0; n < 5; n++) {
-      if (it.out[n] > 0.5) continue
+      if (it.out[n] > 0.5 || outOf(it.land)) continue
       const turn = Math.sin(t * 0.5 + n * 2.1)
       const up = it.hop ? 1 : Math.max(0, Math.min(1, (w.reduced ? n % 2 : turn) * 3 - 0.6))
       if (up) mouse(n, x - 10 + n * 5, y - brim + 19 - R(9 * up), side, 0)
