@@ -83,8 +83,8 @@ export const clothesline = ride({
     const y = R(end.y) - grip
     if (end.which) {
       // Wound round the trunk of the pine.
-      for (let u = 0; u < 46; u += 2) rope(b, R(end.x + u), y + R(u * 0.12))
-      for (let i = 0; i < 4; i++) b.d(i % 2 ? cord : shine, end.x + 42, y + i * 3, 12, 2)
+      for (let u = 0; u < 46; u += 2) rope(b, R(end.x + u), y + R(10 * (1 - (1 - u / 46) ** 2)))
+      for (let i = 0; i < 4; i++) b.d(i % 2 ? cord : shine, end.x + 42, y + 5 + i * 3, 12, 2)
       return
     }
     if (it.land.state.tree !== 'tall') return onward(b, end, it.line)

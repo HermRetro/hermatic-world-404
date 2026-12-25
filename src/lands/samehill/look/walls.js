@@ -38,11 +38,31 @@ const flank = () => {
   }
 }
 
-const [paper, folds] = [parlour(), flank()]
+// Stones laid without mortar, by somebody who wanted one dry place on the way.
+const dry = () => {
+  const [joint, ...faces] = ['#141a33', '#222b4d', '#28335a', '#1f2746'].map((one) => tint(one))
+  return (x, y, gap) => {
+    if (gap < 2) return joint
+    const course = Math.floor(y / 7)
+    const u = x + mod(course * 11, 26)
+    if (mod(y, 7) === 0 || mod(u, 13 + mod(course, 3)) === 0) return joint
+    return faces[mod(Math.floor(u / (13 + mod(course, 3))) * 5 + course, 3)]
+  }
+}
+
+const [paper, folds, stones] = [parlour(), flank(), dry()]
+const fold = (x) => mod(x + 12240, 1280) / 16
+// Columns as the ring repeats them, every eighty. Just inside the round door it is still all stone.
+const throat = (x, y) => y < top + 25 * 16 && fold(x) >= 46 && fold(x) < 48
+const niche = (x, y) => y >= top + 30 * 16 && fold(x) >= 7 && fold(x) < 14
 
 /** Behind the room under the hill there is wallpaper, behind everything lower the one who carries it. */
 export const walls = {
-  tone: (x, y, gap) => (y < top + 29 * 16 ? paper(x, y, gap) : folds(x, y, gap)),
+  tone(x, y, gap) {
+    if (throat(x, y)) return stones(x, y, gap)
+    if (y < top + 29 * 16) return paper(x, y, gap)
+    return niche(x, y) ? stones(x, y, gap) : folds(x, y, gap)
+  },
 }
 
 const boards = backing({ tones: ['#1f1b36', '#251f3e', '#2d2547', '#362b4f'], reach: 20, grain: 0.4 })

@@ -1,9 +1,9 @@
 import { at } from '../kit/place.js'
-import { gate } from '../kit/parts/gates/gate.js'
 import { hatch } from '../kit/parts/gates/hatch.js'
 import { big } from '../kit/parts/squares/big.js'
 import { clothesline } from './parts/clothesline.js'
 import { boltedBelow, fromInside } from './parts/latch.js'
+import { roundDoor } from './parts/round-door.js'
 
 const x = (col) => -12240 + col * 16
 const y = (row) => -316 + row * 16
@@ -26,11 +26,7 @@ const line = at(
 
 // `chimney` is set by whoever covers the pipe on the crest.
 const underTheHill = [
-  at(
-    126,
-    24,
-    gate({ id: 'round-door', tall: 2, style: 'wood', when: fromInside('door', ['chimney', 'kept']) }),
-  ),
+  at(126, 24, roundDoor({ id: 'round-door', when: fromInside('door', ['chimney', 'kept']) })),
   at(139, 28, hatch({ id: 'hatch', wide: 2, when: boltedBelow('hatch') })),
 ]
 

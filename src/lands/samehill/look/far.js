@@ -104,10 +104,15 @@ export function hillsInARow({ body, shade, rim, lamp, from, period = 2560, many 
     under: null,
     ground: () => 0,
     *paint(b) {
-      for (const [n, { x, tall }] of hills.entries()) {
-        const half = tall * 1.35
+      // The row is longer than what is left of the sheet, so it goes on at both ends of it.
+      const all = hills.flatMap((hill, n) =>
+        [-period, 0, period].map((on) => ({ ...hill, x: hill.x + on, n })),
+      )
+      for (const { x, tall, n } of all) {
+        // The feet go down behind the sea of fog, wherever its surface is seen from above.
+        const [half, high] = [tall * 1.35 + 24, tall + 40]
         for (let u = -R(half); u <= half; u++) {
-          const y = R(-tall * 0.5 * (1 + Math.cos((Math.PI * u) / half)))
+          const y = R(40 - high * 0.5 * (1 + Math.cos((Math.PI * u) / half)))
           b.d(u > half * 0.2 ? shade : body, x + u, y, 1, 40 - y)
           if (tall > 5) b.d(rim, x + u, y, 1, 1)
         }

@@ -21,8 +21,10 @@ export const fogs = ({ land, w }) => [
     thick: 0.8,
     drift: 4,
     edge: 192,
+    // It lies on the ground. What is under the ground it leaves alone.
+    foot: 120,
     surface: surface + (land.state.sunk ?? 0),
     strength: indoors(w.hero) ? 0 : 1,
-    area: { left: x(62), top: y(0), right: x(206), bottom: y(40) },
+    area: { left: x(62), top: y(0), right: x(206), bottom: y(35) },
   }),
 ]
