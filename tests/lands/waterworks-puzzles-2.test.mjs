@@ -281,3 +281,60 @@ test('A newt that carries her leaves when the water does, and only the full Nave
   assert.equal(back.up, 0)
   assert.ok(h.swimming, where(h))
 })
+
+test('With its mark gone over the Tank runs dry, and the lamp in it is lit for good', () => {
+  // Under water the cord only makes it cough.
+  const wet = stand(28, 60, { kept: { t: 3 } })
+  wet.run('use', 1)
+  wet.run('', 2 * second)
+  assert.ok(!wet.w.on(wet.land, 'lamp'))
+  const world = stand(52, 72, { kept: { b: 1, n: 3, w: 1, t: 1, newt: 'n' } })
+  const { land, h, run, flow, w } = world
+  flow('sluice')
+  run('', second)
+  land.kept.w = 1
+  flow('tap')
+  assert.equal(land.kept.t, 0)
+  run('up', 6 * second, () => rowOf(h.y) <= 58)
+  run('left+jump', 30)
+  run('left', 60)
+  assert.ok(h.ground && rowOf(h.y) === 60 && colOf(h.x) < 52, where(h))
+  world.put(28, 60)
+  run('use', 1)
+  run('', 3 * second)
+  assert.ok(w.on(land, 'lamp'))
+  assert.ok(world.again().w.on(land, 'lamp'))
+})
+
+test('Called again on its way, saved on its way, or called back: the newt and its mark stay together', () => {
+  for (const calm of [false, true]) {
+    const world = stand(151, 36, { kept: { b: 1, n: 2, w: 1, t: 2 } })
+    world.w.reduced = calm
+    const { land, run } = world
+    run('use', 1)
+    run('', 2 * second)
+    run('use', 1)
+    run('', second)
+    run('use', 1)
+    assert.ok(run('', 25 * second, () => land.state.crossing || land.kept.newt === 'n'))
+    // Right in the Throat somebody loads the game.
+    const later = world.again()
+    later.w.reduced = calm
+    later.run('', 2 * second)
+    const sum = ({ b, n, w, t }) => b + n + w + t
+    assert.equal(sum(later.land.kept), 6)
+    assert.equal(!!later.land.state.crossing, false)
+    run('', 14 * second)
+    assert.equal(land.kept.newt, 'n')
+    assert.equal(marks(land), '1311')
+    // It goes home the same way, once both are level again.
+    Object.assign(land.kept, { n: 2, t: 2, w: 1, b: 1 })
+    world.put(63, 36)
+    run('use', 1)
+    assert.ok(
+      run('', 30 * second, () => land.kept.newt === 't'),
+      calm + ' ' + marks(land),
+    )
+    assert.equal(marks(land), '1113')
+  }
+})
