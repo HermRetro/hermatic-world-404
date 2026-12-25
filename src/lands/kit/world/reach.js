@@ -1,9 +1,13 @@
 // What is awake: everything within about a screen and a half of her. The rest
 // waits, and what nobody looks at goes back to where it was.
 const near = { x: 900, y: 620 }
+// The same round a place the camera looks at from afar: a picture and a little more.
+const shown = { x: 520, y: 340 }
 // So many steps it waits for her in a land, and so many beside the old trails, where she may be long away.
 const patience = { land: 240, road: 180 * 120 }
 const none = []
+
+const around = (it, { x, y }, far) => Math.abs(it.x - x) < far.x && Math.abs(it.y - y) < far.y
 
 const gapTo = (it, h) => {
   const x = Math.max(0, Math.abs(it.x - h.x) - it.w / 2)
@@ -33,7 +37,7 @@ export function reach(w) {
 
   function stir(it, h) {
     if (it.gone) return
-    const close = Math.abs(it.x - h.x) < near.x && Math.abs(it.y - h.y) < near.y
+    const close = around(it, h, near) || (w.gaze && around(it, w.gaze, shown))
     if (!close && !it.kind.always && w.carried !== it) {
       it.asleep++
       return
@@ -47,7 +51,7 @@ export function reach(w) {
     for (const pool of w.poolsOf(it)) w.pools.push(Object.assign(pool, { thing: it, era }))
   }
 
-  /** Wakes what is near and lets the rest sleep. */
+  /** Wakes what is near her, and what the camera shows meanwhile, and lets the rest sleep. */
   w.waken = (h) => {
     w.awake.length = 0
     w.pools.length = 0

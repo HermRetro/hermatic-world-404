@@ -50,6 +50,18 @@ function land(w, x) {
   return end === road && !sheltered(x) ? { y: road, wet: false } : null
 }
 
+// A vessel fills squares the map shows as open air. What falls into it ends at its surface.
+function onWater(w, x, place) {
+  if (!place) return null
+  let { y, wet } = place
+  for (const pool of w.pools)
+    if (!pool.ball && pool.era !== 'then' && x >= pool.left && x < pool.right && pool.top < y) {
+      y = pool.top
+      wet = true
+    }
+  return { y, wet }
+}
+
 /** Remembers for a moment what it found, column by column. */
 export function skyline() {
   let known = new Map()
@@ -65,7 +77,7 @@ export function skyline() {
       const x = Math.floor(u)
       const old = known.get(x)
       if (old && Math.abs(t - old.at) < lasting) return old.place
-      const place = land(w, x)
+      const place = onWater(w, x, land(w, x))
       // Not all of them at once, or one frame in every second would do all the work.
       known.set(x, { place, at: t - (((x % 7) + 7) % 7) * 0.1 })
       return place

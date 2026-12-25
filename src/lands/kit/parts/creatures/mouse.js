@@ -38,7 +38,8 @@ const crouch = [
   '.KVgggggggggssK.',
   '..KRRKVVVVKRRK..',
 ]
-const poses = [run, reach, sit, nibble, crouch].map((rows) => pose(rows, { foot: 8 }))
+// Two for running, sitting, washing or eating, and ducking.
+export const mousePoses = [run, reach, sit, nibble, crouch].map((rows) => pose(rows, { foot: 8 }))
 const shut = pose(redraw(sit, 3, '.....KKggggKKK..'), { foot: 8 })
 
 const kind = animal('mouse', {
@@ -78,10 +79,10 @@ const kind = animal('mouse', {
       d('#11172f', rump - i, v, 1, 2)
       d(i > 7 ? '#bf7161' : '#e08a80', rump - i, v)
     }
-    if (it.fear > 0.2 && !running) return poses[4](b, it.x, it.y, it.dir, it.dye)
-    if (running) return poses[Math.floor(it.clock * 14) % 2](b, it.x, it.y, it.dir, it.dye)
+    if (it.fear > 0.2 && !running) return mousePoses[4](b, it.x, it.y, it.dir, it.dye)
+    if (running) return mousePoses[Math.floor(it.clock * 14) % 2](b, it.x, it.y, it.dir, it.dye)
     const busy = !w.reduced && Math.sin(t * 2 + it.homeX) > 0.2 && Math.floor(t * 9) % 2
-    const draw = blinks(it, t) ? shut : poses[busy ? 3 : 2]
+    const draw = blinks(it, t) ? shut : mousePoses[busy ? 3 : 2]
     draw(b, it.x, it.y, it.dir, it.dye)
   },
 })
