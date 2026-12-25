@@ -183,7 +183,6 @@ const kind = {
     onSide(b, it, dry, [it.x - wide / 2, it.x + wide / 2], () => {
       mantel(b.ctx, it.x, it.y)
       if (w.kept(it)) sand(it, b)
-      else crack(it, b)
       if (it.act !== 'falls' && it.act !== 'cracks') return
       const low = it.act === 'falls' ? it.low : lintel
       const top = it.y - lintel
@@ -199,6 +198,10 @@ const kind = {
           if (n < it.for * 60) b.d(ink, it.x + u, it.y - 76 + n * 2, 2, 3)
         }
     })
+  },
+  // On top of the slab, which is a hatch of its own.
+  over(it, b, w) {
+    if (!w.kept(it)) onSide(b, it, dry, [it.x - 40, it.x + 40], () => crack(it, b))
   },
 }
 

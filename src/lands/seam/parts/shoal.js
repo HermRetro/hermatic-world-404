@@ -216,6 +216,10 @@ export function drawFish(ctx, name, x, y, way, frame = 0) {
   ctx.drawImage(one, Math.round(x - one.width / 2), Math.round(y) - one.height)
 }
 
+/** The drawing itself, for whoever needs it in another size. */
+export const fishImage = (name, frame, way) =>
+  image(name, frame % maps[name].frames.length, way < 0 ? -1 : 1)
+
 /** The colours of a binding: leather, its light and its shade. */
 export const binding = (name) => {
   const { B, L, D } = maps[name].tones

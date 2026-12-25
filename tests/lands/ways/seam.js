@@ -19,7 +19,11 @@ export default [
   { does: 'puzzle 6: POTATOES in the pan', at: [20, 57], needs: ['fire-door'], gives: ['niche'] },
   { does: 'HERMITS moves in with the great square', at: [24, 57], needs: ['card'], gives: ['moved'] },
   // ---- puzzles 7 to 11
-  { does: 'puzzle 7: the paperweight, with the lid at its third notch', at: [53, 34], gives: ['castle'] },
+  {
+    does: 'puzzle 7: the paperweight, with the lid at its third notch',
+    at: [53, 34],
+    gives: ['castle'],
+  },
   {
     does: 'puzzle 7: WHALES to the cat, once it can be had from the attic',
     at: [53, 34],
@@ -47,7 +51,7 @@ export default [
   {
     does: 'puzzle 11: the amethyst for the shell',
     at: [162, 4],
-    needs: ['gear:handheld', 'tape:amethyst'],
+    needs: ['gear:handheld'],
     gives: ['rim'],
   },
 ]

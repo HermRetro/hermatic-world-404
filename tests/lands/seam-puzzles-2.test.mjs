@@ -406,3 +406,25 @@ test('Puzzle 11: the shell opens to the amethyst, and the pane shows the order o
   assert.ok(third.thing('pane').open)
   assert.ok(third.go(163))
 })
+
+test('Puzzle 7: any other book is a giant fish for a while, and she gets it back', () => {
+  const world = seam(56, 35, {})
+  const { w, h, thing, land, run, wait, use, go } = world
+  run('', 10)
+  go(50.4)
+  assert.ok(use('paperweight'))
+  run('', 10)
+  go(56)
+  w.gear.tools.carry.lay(h)
+  const balloons = thing('balloons')
+  take(world, balloons)
+  go(52)
+  feed(world, 'balloons')
+  const { giant } = land.state
+  assert.ok(wait(() => giant.wetted) && giant.title === 'balloons')
+  assert.ok(
+    wait(() => !balloons.gone && !giant.title, 40),
+    'the cat keeps it',
+  )
+  assert.ok(!balloons.fish && !land.state.sunk)
+})

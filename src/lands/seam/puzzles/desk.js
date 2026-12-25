@@ -5,6 +5,7 @@ import { ball, sink } from '../parts/ball.js'
 import { book } from '../parts/book.js'
 import { deskCat } from '../parts/deskcat.js'
 import { forms, tall } from '../parts/forms.js'
+import { giant, pass } from '../parts/giant.js'
 import { stand } from '../parts/stand.js'
 import { tank } from '../parts/tank.js'
 import { until } from '../parts/until.js'
@@ -23,7 +24,10 @@ function sinks(w, land, sunk) {
     whaleComes(land, w, notch, load, title === 'sequel')
     // That one is not a book any more.
     land.state.sunk = null
+    return
   }
+  // The other four are fish next door as well, and she has them out again before long.
+  pass(land, sunk)
 }
 
 export const desk = [
@@ -32,6 +36,7 @@ export const desk = [
   at(53, 34, tank()),
   at(54, 34, deskCat({ dx: 14, dy: -tall - 1, sinks })),
   ball(),
+  giant(),
   whale({ id: 'great-whale', sets: 'whale' }),
   whale({ id: 'other-whale', sets: 'whale-two', first: false }),
   at(184, 37, stand({ id: 'stand' }), label({ text: signs.castle, look: 'brass', dx: -44, up: 24 })),
