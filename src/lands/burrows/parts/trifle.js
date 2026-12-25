@@ -15,9 +15,7 @@ const kind = {
         : it.word
       : null,
   use(it, w, h) {
-    it.at = w.time
-    it.n++
-    it.answered = false
+    stirred(it, w)
     if (it.noise) w.noise(it.noise, it.x, it.y - it.up)
     it.does?.(it, w, h)
     return it.event ?? 'operate'
@@ -40,10 +38,15 @@ function alone(it, w, dt) {
   if (it.idle < it.self) return
   it.idle = 0
   if (w.time - it.at < 6) return
-  it.at = w.time
-  it.answered = false
+  stirred(it, w)
   if (it.noise) w.noise(it.noise, it.x, it.y - it.up, { soft: true })
   it.does?.(it, w, hero)
+}
+// Counted by itself as by hand: what sounds a scale goes by the number.
+function stirred(it, w) {
+  it.at = w.time
+  it.n++
+  it.answered = false
 }
 const shown = (it, w) => w.meets(it)
 const state = (it, w, t) => ({ since: w.time - it.at, n: it.n, calm: w.reduced, t, w, it })

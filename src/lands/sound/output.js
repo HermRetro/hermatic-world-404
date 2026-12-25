@@ -121,7 +121,7 @@ function browserOutput(context) {
     const peak = tone.gain * (wave === 'noise' ? lift(hz, band || 0.7) : 1)
     level.gain.setValueAtTime(0, start)
     level.gain.linearRampToValueAtTime(peak, start + attack)
-    if (tone.fall) level.gain.exponentialRampToValueAtTime(peak * 0.004, end - 0.003)
+    if (tone.fall && peak > 0) level.gain.exponentialRampToValueAtTime(peak * 0.004, end - 0.003)
     level.gain.linearRampToValueAtTime(0, end)
     source.onended = () => {
       source.disconnect()
@@ -264,8 +264,32 @@ function bridgeOutput(sound) {
   }
 }
 
+/** What was wrong with the sounds that were left out, for the tests: `play hz`, `hold pan`. */
+export const leftOut = new Set()
+
+// A browser throws at a pitch, a length or a volume that is no number, and the whole game would stand still.
+const heights = ['hz', 'to', 'cutoff', 'band']
+const numbers = [...heights, 'duration', 'attack', 'delay', 'gain', 'pan', 'tail']
+const wrongIn = (part) =>
+  numbers.find((name) => part[name] !== undefined && !Number.isFinite(part[name])) ??
+  heights.find((name) => part[name] < 0) ??
+  ['hz', 'to'].find((name) => part[name] === 0)
+
+function sane(way, tones, place) {
+  const wrong = [...tones, place].map(wrongIn).find(Boolean)
+  if (wrong) leftOut.add(way + ' ' + wrong)
+  return !wrong
+}
+
 /** Opens the way out: the given audio context, or the bridge of the desktop player. */
-export const output = (sound, context) => (context ? browserOutput(context) : bridgeOutput(sound))
+export function output(sound, context) {
+  const out = context ? browserOutput(context) : bridgeOutput(sound)
+  return {
+    ...out,
+    play: (tones, place, bus) => sane('play', tones, place) && out.play(tones, place, bus),
+    hold: (key, tones, place) => sane('hold', tones, place) && out.hold(key, tones, place),
+  }
+}
 
 /** Whether a sound of this strength is worth starting at all. */
 export const audible = (gain) => gain > silent * 10
