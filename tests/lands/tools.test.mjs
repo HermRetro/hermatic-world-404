@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
+import { hatch } from '../../src/lands/kit/parts/gates/hatch.js'
 import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
@@ -528,6 +529,26 @@ test('A stop of the moles is no hindrance to finding out where she can get', () 
     things: [at(12, 17, moleStop({ stop: 'marsh' }))],
   })
   assert.deepEqual(names(explore(halt)), [])
+})
+
+test('With a tool she stays on a trapdoor however far away she set out', () => {
+  const floor = [10, 11, 12, 13].map((row) => [1, row, '#'.repeat(29) + '....' + '#'.repeat(5)])
+  const def = land([{ at: [0, 0], map: map(...floor) }], {
+    look,
+    things: [at(31, 10, hatch({ when: 'never', wide: 4 }))],
+  })
+  const [x, y] = def.at
+  for (const gear of [[], ['cable']]) {
+    const { nodes } = explore(def, { from: [x + 40, y + 160], gear })
+    assert.ok(
+      nodes.some((node) => node.x > x + 35 * 16),
+      'over it',
+    )
+    assert.deepEqual(
+      nodes.filter((node) => node.y > y + 176),
+      [],
+    )
+  }
 })
 
 // Two halves of a room with a wall between them, and something in it that may open.
