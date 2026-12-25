@@ -534,7 +534,7 @@ export default far.withBackdrop(land, {
 | `y`             |            | the height in the world where its ground meets the picture when she stands level with it. Take the floor of the room, and 40 to 130 px less for far layers, or they hide behind the ground |
 | `art`           | none       | one of [the pictures](#layers)                                                                                                                                                             |
 | `rooms`         | everywhere | the `name` of a room or a list. An unknown one throws                                                                                                                                      |
-| `drift`, `rise` | `0`        | pixels a second to the side; how much it follows her up and down                                                                                                                           |
+| `drift`, `rise` | `0`        | pixels a second to the side, or `(w, t) => pixels` gone so far; how much it follows her up and down                                                                                        |
 | `sways(w, t)`   | none       | pixels up and down                                                                                                                                                                         |
 
 Everything of an actor's place is in **world pixels** (`x`, `y`, `hint`, `to`, `from`), as if it stood in the land. Four full layers in a room are the most a phone should paint. `backdrop(plan)` gives the same as `{ start, step, paint, front }` for a land that calls them itself.

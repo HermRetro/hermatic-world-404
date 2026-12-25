@@ -40,8 +40,8 @@ export function frontOf(it, w) {
 
 /** The height of the ground of its layer at `x`, for whatever stands or walks there. */
 export function groundAt(it, x) {
-  const { y, rate, art, drift = 0 } = it.layer
-  return y * rate + (art?.ground?.(x - drift) ?? 0)
+  const { y, rate, art, drift } = it.layer
+  return y * rate + (art?.ground?.(x - (Number(drift) || 0)) ?? 0)
 }
 
 /**
@@ -164,6 +164,10 @@ function shown(strip, { time, reduced }) {
   return part
 }
 
+// How far a layer has gone by itself: so many pixels a second, or as far as the land says.
+/** @param {{ drift?: number | ((w: any, t: number) => number) }} layer */
+const drifted = ({ drift = 0 }, w, t) => R(typeof drift === 'function' ? drift(w, t) : drift * t)
+
 /** What a painter needs to know about the picture, in the pixels of one layer. */
 function frame(ctx, layer, scene, alpha) {
   const { ox, oy, W, H, w } = scene
@@ -194,7 +198,7 @@ function frame(ctx, layer, scene, alpha) {
     piece(x, y, w, h, toX, toY) {
       const { image, job } = stripOf(layer.art)
       if (job) return
-      const from = R(x - (layer.drift ?? 0) * this.t)
+      const from = R(x) - drifted(layer, w, t)
       const u = ((from % image.width) + image.width) % image.width
       const v = R(y - this.foot + layer.art.up)
       const long = Math.min(w, image.width - u)
@@ -210,7 +214,7 @@ function hang(layer, s) {
   const strip = stripOf(art)
   const { image } = strip
   const { width: P, height: tall } = image
-  const shift = R((layer.drift ?? 0) * s.t)
+  const shift = drifted(layer, s.w, s.t)
   const first = Math.floor((left - shift) / P) * P + shift
   const row = (y) => {
     for (let x = first; x < right; x += P) {
