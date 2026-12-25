@@ -163,6 +163,7 @@ export function step(land, w) {
     else focus.went.delete(i)
     if (next[i] === sharp[i]) continue
     changed = true
+    focus.lastTurn = w.time
     focus.turned.set(i, w.time)
   }
   if (changed) w.change(land, { sharp: next }, kindly)

@@ -32,7 +32,7 @@ export const west = [
   {
     at: [1, 2],
     name: 'The Foot of the Slope',
-    air: 'open',
+    air: { breath: [310, 1.2, 0.024], small: [['behind:bird', 31, 0.25, 'day']] },
     music: { mix: { lead: 0.45, run: 0 } },
     fine: ['edge'],
     map: `

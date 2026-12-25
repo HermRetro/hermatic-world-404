@@ -31,13 +31,43 @@ export const music = (w, land) =>
     ? { whole: 1, mix: { second: 0.5, floor: 0.75, run: 0.7 } }
     : { whole: 0, mix: { second: 0, floor: 0, run: 0.35 } }
 
+// The nearest wall that cannot close keeps time with its dotted edge.
+function tick(it, w) {
+  const beat = Math.floor(w.time * 2.5)
+  if (beat === it.beat) return
+  it.beat = beat
+  const { places, sheet } = it.land
+  let close = 196
+  let point
+  for (const squares of places)
+    for (const i of squares.keys()) {
+      const x = corner[0] + (i % sheet.cols) * 16 + 8
+      const y = corner[1] + Math.floor(i / sheet.cols) * 16 + 8
+      const distance = Math.hypot(w.hero.x - x, w.hero.y - y)
+      if (distance >= close) continue
+      close = distance
+      point = { x, y }
+    }
+  if (point) w.noise('tick', point.x, point.y, { pitch: 0.42, volume: 0.28, range: 196 })
+}
+
+// The same draught at the jetty, the terrace and the lip of the chimney.
+const draught = (pitch) => ({
+  free: true,
+  kind: {
+    step(it, w) {
+      w.hold('wind', { id: it.name, x: it.x, y: it.y, range: 480, pitch, gain: 0.23 })
+    },
+  },
+})
+
 // Blocks that turn are dealt out like cards, all of one lamp together.
 const near = 420
 const turning = {
   step(it, w) {
-    const { key, turned } = it.land.state.focus
-    if (key === it.key) return
-    it.key = key
+    tick(it, w)
+    const { lastTurn, turned } = it.land.state.focus
+    if (!lastTurn || lastTurn === it.heard || w.time - (it.heard ?? -1) < 0.3) return
     let [many, x, y] = [0, 0, 0]
     for (const [i, since] of turned) {
       if (since <= (it.heard ?? 0)) continue
@@ -47,9 +77,12 @@ const turning = {
       x += u
       y += v
     }
-    if (!many || w.time - (it.heard ?? 0) < 0.12) return
-    it.heard = w.time
-    w.noise('cards', x / many, y / many, { volume: Math.min(0.55, 0.12 + many * 0.04) })
+    it.heard = lastTurn
+    if (!many) return
+    w.noise('cards', x / many, y / many, {
+      volume: Math.min(0.55, 0.12 + many * 0.04),
+      size: many > 8 ? 2 : 1.25,
+    })
   },
 }
 
@@ -60,7 +93,9 @@ export const heard = [
   at(140, 48, source({ sound: 'glass', every: 11, volume: 0.16, range: 240, free: true })),
   at(146, 66, source({ sound: 'drip', every: 3.7, volume: 0.4, free: true })),
   at(132, 72, source({ sound: 'plip', every: 8.3, volume: 0.35, free: true })),
-  at(99, 40, source({ sound: 'gust', every: 9.1, volume: 0.35, range: 520, free: true })),
+  at(216, 48, draught(0)),
+  at(166, 28, draught(3)),
+  at(99, 20, draught(6)),
   at(166, 25, source({ sound: 'flap', every: 5.3, volume: 0.25, range: 300, free: true })),
   at(178, 48, source({ sound: 'cloth', every: 14, volume: 0.2, range: 220, free: true })),
   at(233, 51, source({ sound: 'rope', every: 7.7, volume: 0.3, range: 260 })),

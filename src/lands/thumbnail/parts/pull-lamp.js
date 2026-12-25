@@ -57,6 +57,7 @@ const kind = {
     if (w.time - it.pulled < rest) return null
     it.pulled = w.time
     it.lit = !it.lit
+    w.noise('chain', it.x + 9, it.y - 22, { pitch: it.lit ? 1 : 0.72, volume: 0.55 })
     const others = it.land.kept.lamps.replace(it.letter, '')
     it.land.kept.lamps = it.lit ? others + it.letter : others
     w.set(it.land, it.name, it.lit)
