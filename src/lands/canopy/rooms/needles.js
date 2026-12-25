@@ -28,7 +28,8 @@ export const needles = [
       ##############++++++++++++++++++++++++++
     `,
   },
-  // Old Hollow stands on its roots here. Between them it goes down to the marsh.
+  // Old Hollow stands on its roots here. Between them it goes down to the marsh, through boards,
+  // so that nobody falls out of the land by accident.
   {
     at: [1, 3],
     name: 'The Warm Heap',
@@ -50,7 +51,7 @@ export const needles = [
       :::..................:::::::::::+++++:::
       ::__....--............::::+++++++++++++:
       +:#...................::++++++++++++++++
-      +++#######..|.#######+++++++++++++++++++
+      +++#######--$-#######+++++++++++++++++++
       ++########--|.########++++++++++++++++++
       ++########..|.########++++++++++++++++++
       +#########..|.#########+++++++++++++++++

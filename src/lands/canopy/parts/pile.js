@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { crate } from '../../kit/parts/loads/crate.js'
 import { load } from '../../kit/parts/loads/load.js'
-import { hand } from '../../kit/parts/loads/holders.js'
+import { hand, lay } from '../../kit/parts/loads/holders.js'
 import { stone } from '../../kit/parts/loads/stone.js'
 import { size } from '../../kit/tiles.js'
 import { left, top, xOf, yOf } from '../squares.js'
@@ -51,8 +51,7 @@ export function piece(what, { on, ...options }) {
         // It has been here for a long time, so the bough hangs already.
         const bough = it.land.things.find((one) => one.name === on)
         bough.sunk = bough.most
-        hand(w, it, it.homeX, Math.round(bough.kind.floor(bough, it.homeX)))
-        it.under = bough
+        lay(w, it, bough, it.homeX)
       }
       it.slipX = it.slipY = 0
     },

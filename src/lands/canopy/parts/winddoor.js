@@ -107,8 +107,7 @@ const kind = {
       if (before < 1 && it.open === 1) w.call('thud', it.x - way, it.y, it, 120)
       return
     }
-    // The bough has to be there too, or it would only seem as if nothing hung in the way.
-    const all = it.lift.every((one) => Math.abs(one) > 0.8) && w.awake.includes(bough(it))
+    const all = it.lift.every((one) => Math.abs(one) > 0.8)
     it.held = all ? it.held + dt : 0
     if (it.held < sure) return
     it.open = 0.01

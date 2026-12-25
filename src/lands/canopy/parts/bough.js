@@ -40,13 +40,16 @@ function sinks(it, h) {
   return gap > -6 && gap < 26
 }
 
-/** Everybody who stands or lies on it, as `[body, weight, place]`. */
+/** Everybody who stands or lies on it, as `[body, weight, place]`. A load that sleeps weighs as much as ever. */
 function guests(it, w) {
   const list = []
+  it.lying ??= new Set(it.land.things.filter((other) => other.under === it))
+  for (const other of w.awake) if (other.under === it) it.lying.add(other)
+  for (const other of it.lying) if (other.under !== it || other.gone) it.lying.delete(other)
   const h = w.hero
   if (h?.ground === it) list.push([h, h.weight(), along(it, h.x)])
-  for (const other of w.awake)
-    if (other.under === it) list.push([other, (other.weight ?? 1) + w.load(other), along(it, other.x)])
+  for (const other of it.lying)
+    list.push([other, (other.weight ?? 1) + w.load(other), along(it, other.x)])
   return list
 }
 
@@ -86,6 +89,9 @@ function snap(it, w, all, goal) {
 
 const kind = {
   layer: 1,
+  // It hangs lower than where it rests. Coming from below she would wake what lies on it first, and that would find
+  // nothing under it.
+  always: true,
   floorAt: { kind: 'wood' },
   floor(it, x) {
     const u = along(it, x)
@@ -101,6 +107,7 @@ const kind = {
     // `extra` is what weighs on its tip without being a load: birds, a goat, bees.
     Object.assign(it, {
       sunk: 0,
+      lying: null,
       extra: 0,
       past: [],
       from: null,

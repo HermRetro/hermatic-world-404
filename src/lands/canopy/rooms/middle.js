@@ -28,7 +28,8 @@ export const middle = [
       #################:::::::::::::::::::::::
     `,
   },
-  // A step every three rows, left and right in turn, round a shaft of warm air.
+  // A step every three rows, left and right in turn, round a shaft of warm air. The uppermost on the right reaches
+  // under the gap in the Street and catches whoever steps short there.
   {
     at: [1, 2],
     name: 'The Inside Stair',
@@ -39,7 +40,7 @@ export const middle = [
       ::::####--......#,,#::::::::::::::::::::
       ::::####........?,,#::::::::::::::::::::
       ::::####........?,,#::::::::::::::::::::
-      ::__####......--####::::::::::::::::::::
+      ::__####..------####::::::::::::::::::::
       ::::####........####::::::::::::::::::::
       ::::####........#####:::::::::::::::::::
       ::::###---......#####:::::::::::::::::::

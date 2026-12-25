@@ -187,6 +187,18 @@ test('The Curtain: with the pile gone from the bough the wind reaches the round 
   assert.ok(w.found.has('sky:wind'), 'at ' + [game.col(), game.row()])
 })
 
+test('The Curtain: whoever is carried up from the needles finds the bough hanging and the door shut', () => {
+  for (const col of [33, 22]) {
+    const { run, thing, on, row } = enter(col, 72)
+    run('down', 1100)
+    assert.ok(row() < 47, 'the Pair have carried her up: ' + row())
+    run('', 400)
+    assert.ok(!on('curtain') && thing('curtain').sunk > 5.9, 'from below at ' + col)
+    for (const name of ['stone', 'crate', 'anvil'])
+      assert.ok(thing('pile-' + name).under === thing('curtain'), name + ' lies where it lay')
+  }
+})
+
 test('The Curtain: what falls straight down is tidied up again, and nothing opens on the way', () => {
   const game = enter(38, 10)
   const { run, thing, on } = game

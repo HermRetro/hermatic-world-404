@@ -361,7 +361,8 @@ function laid(all, bough, c) {
   if (Math.abs(hx - stone.x) > 300) {
     // Things far away sleep, and wake up where they belong.
     stand(all, Math.floor(col(stone)) + 1, Math.round(row(stone)))
-    Object.assign(all.h, { x: hx, y: hy - 2, ground: null })
+    // The bough she stood on has come up without her meanwhile.
+    Object.assign(all.h, { x: hx, y: hy - 34, vy: 0, ground: null })
   }
   all.w.lifted.add(stone)
   Object.assign(stone, { x: x(c), y: on.homeY - 4, vx: 0, vy: 0, under: null })
