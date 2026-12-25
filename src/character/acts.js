@@ -80,18 +80,23 @@ const acting = (time, keys) => ({ time, over: (pose, u) => laid(pose, momentOf(k
 export const dropping = acting(0.3, drop)
 export const tossing = acting(0.36, toss)
 
+const heft = (weight) => clamp((weight - 0.6) * 2.4, 0, 3)
+const liftTime = (weight) => 0.36 + 0.05 * heft(weight)
+const there = 0.62
+
+/** Seconds until a load comes down on her hair. */
+export const caughtAt = (weight = 1) => liftTime(weight) * there
+
 /**
  * Lifting what stands at `from` in her cells. She stoops to it, it hops up before her and comes down on her
  * hair, and her knees give under it. The picture says where it is as `load`.
  */
 export function lifting(from, weight = 1) {
   const deep = clamp((from[1] - 14) / 20, 0, 1)
-  const heavy = clamp((weight - 0.6) * 2.4, 0, 3)
-  const keys = lift(deep, heavy)
+  const keys = lift(deep, heft(weight))
   const start = 0.2
-  const there = 0.62
   return {
-    time: 0.36 + 0.05 * heavy,
+    time: liftTime(weight),
     over(pose, u) {
       const now = laid(pose, momentOf(keys, u))
       if (u >= there) return now

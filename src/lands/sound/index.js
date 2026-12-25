@@ -4,6 +4,7 @@ import { colOf, rowOf } from '../kit/tiles.js'
 import { airAround } from './air.js'
 import { acts, contact } from './contact.js'
 import { feet } from './feet.js'
+import { hands } from './hands.js'
 import { sustain } from './held.js'
 import { arrive, roomAround } from './hearing.js'
 import { audible, output } from './output.js'
@@ -11,7 +12,7 @@ import { calm, moods } from './mood.js'
 import { placeOf } from './places.js'
 import { band } from './score.js'
 import { played, recorded } from './played.js'
-import { behind, voiceOf, voices } from './voices.js'
+import { behind, voiceOf } from './voices.js'
 
 // The sound of everything outside the old trails: what the lands call out, the
 // music of the place she is in, and the small noises that were there all along
@@ -22,13 +23,6 @@ const mix = { music: 0.76, effects: 0.8, ambience: 0.62 }
 const atOnce = 5
 // Four beats of nothing, for whoever recorded it.
 const hush = 2.93
-
-// Gestures the old trails have no sound of their own for.
-const gestures = new Set(
-  'lift drop throw light gear found secret square mend read leaf talk plug unplug play record rewind'.split(
-    ' ',
-  ),
-)
 
 const near = (from, to, dt, rate) => from + clamp(to - from, -dt * rate, dt * rate)
 const ease = (u) => u * u * (3 - 2 * u)
@@ -85,8 +79,7 @@ export function landSound({ sound, context }) {
     mood: calm(null),
   }
 
-  let load
-  let umbrella = false
+  let handle = hands(own)
   let walk = feet(own)
 
   function own(name, loud, more = undefined) {
@@ -94,17 +87,6 @@ export function landSound({ sound, context }) {
     const act = more?.act ?? name
     const tones = acts.has(act) ? contact(act, options) : voiceOf(name, options)
     out.play(tones, { gain: loud, tail: room.tail })
-  }
-
-  function hands(w, h, event, noises) {
-    const open = w.gear?.tools?.umbrella?.open === 1
-    if (open !== umbrella) own(open ? 'umbrella' : 'fold-up', 0.65)
-    umbrella = open
-    if (event && (gestures.has(event) || (land && Object.hasOwn(voices, event)))) {
-      const it = event === 'lift' ? w.carried : load
-      gesture(h, event, noises, it)
-    }
-    load = w.carried
   }
 
   // The same sound again and again wears off, until it has been quiet for a while.
@@ -172,16 +154,6 @@ export function landSound({ sound, context }) {
     for (const { noise, place } of nearby.slice(0, atOnce))
       give(noise, place, event === 'play' && noise.x === h.x)
     return nearby.map(({ noise }) => noise)
-  }
-
-  // What she does has already been heard if the thing itself made a sound.
-  function gesture(h, event, noises, it) {
-    const close = ({ x = h.x, y = h.y }) => Math.hypot(x - h.x, y - h.y) < 90
-    const answered = noises.some(
-      (one) => one.sound === event || (/^(operate|play)$/.test(event) && close(one)),
-    )
-    const material = it?.steps ?? it?.kind?.steps ?? (it?.what === 'stone' ? 'stone' : 'wood')
-    if (!answered) own(event, 0.9, { weight: it?.weight, material })
   }
 
   function headphones(w, dt) {
@@ -289,20 +261,19 @@ export function landSound({ sound, context }) {
         walk(w, h, place.steps, { ...weather, sky }, dt, true)
         slipped = w.quiet > 0.06
         opening = w.quiet
-        load = w.carried
-        umbrella = w.gear?.tools?.umbrella?.open === 1
+        handle(w, h, time, null, [], false, true)
         return
       }
       held(w, h, silent ? 0.04 : 1)
       const noises = listen(w, h, event)
-      hands(w, h, event, noises)
+      handle(w, h, time, event, noises, land)
       walk(w, h, place.steps, { ...weather, sky }, dt, marked(noises, h))
     },
     // In houses and on the voyage there is no plane to look into.
-    travel(h, surface, dt, reset) {
+    travel(h, surface, dt, reset, event) {
       if (reset) walk = feet(own)
       out.levels({ effects: volume * mix.effects, ambience: volume * mix.ambience, open: 0, size: 0 })
-      walk(null, h, surface, null, dt)
+      walk(null, h, surface, null, dt, event === 'climb')
     },
     /** One frame on an old trail, where only what was added to it is heard from here. */
     beside(g, dt, event, surface, reset) {
@@ -315,9 +286,10 @@ export function landSound({ sound, context }) {
       headphones(w, dt)
       held(w, g.hero)
       const noises = listen(w, g.hero, event)
-      hands(w, g.hero, event, noises)
+      handle(w, g.hero, time, event, noises, land)
       if (reset) walk = feet(own)
-      walk(w, g.hero, surface, null, dt, marked(noises, g.hero))
+      // On the old trail the first rung already sounds with the climb event.
+      walk(w, g.hero, surface, null, dt, event === 'climb' || marked(noises, g.hero))
       return through() * (time < hushed ? 0 : 1)
     },
     /** How closed in it sounds: in the caves of the old trails, or just after she came out of a land. */
@@ -325,8 +297,7 @@ export function landSound({ sound, context }) {
     stop() {
       out.stop()
       walk = feet(own)
-      load = null
-      umbrella = false
+      handle = hands(own)
       opening = 0
       slipped = false
       moving = 0

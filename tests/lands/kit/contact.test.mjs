@@ -81,7 +81,11 @@ test('A deep fall, shallows, swimming and climbing have their own contacts', () 
   assert.ok(calls[2].weight > calls[0].weight)
   w.surface = () => -6
   frame({ x: 14, vx: 70 })
-  frame({ ground: false, swimming: true, x: 76 })
+  Object.assign(h, { ground: false, swimming: true, vx: 120 })
+  for (let i = 0; i < 20; i++) {
+    h.x += 2
+    step(w, h, 'stone', null, 1 / 60)
+  }
   frame({ swimming: false, hold: { kind: 'rope' } })
   frame({ hold: { kind: 'cable' } })
   assert.deepEqual(
@@ -126,13 +130,33 @@ test('A floor with steps turned off takes her weight without a dirt sound', () =
   const go = feet((name) => heard.push(name))
   const ground = { land: {}, kind: {}, steps: false }
   const h = { x: 0, y: 0, vx: 180, vy: 0, ground }
-  for (const x of [0, 20, 60, 100]) {
-    h.x = x
-    go(null, h, {}, {}, 0.2)
+  const run = () => {
+    for (let i = 0; i < 14; i++) {
+      h.x += 3
+      go(null, h, {}, {}, 1 / 60)
+    }
   }
+  run()
   assert.deepEqual(heard, [])
   delete ground.steps
-  h.x += 50
-  go(null, h, {}, {}, 0.2)
+  run()
   assert.deepEqual(heard, ['step wood'])
+})
+
+test('No high pitched contact lingers, including a light load or a foot on ice', () => {
+  const floors = Object.keys(voices).filter((name) => name.startsWith('step '))
+  for (const floor of floors) {
+    const material = floor.slice(5)
+    for (const act of acts) {
+      for (const weight of [0.3, 1, 3]) {
+        for (const value of [0, 0.5, 0.999]) {
+          const tones = contact(act, { material, weight, r: () => value })
+          for (const tone of tones) {
+            if (tone.wave === 'noise' || Math.max(tone.hz, tone.to ?? 0) <= 1000) continue
+            assert.ok(tone.duration <= 0.15, act + ' on ' + material)
+          }
+        }
+      }
+    }
+  }
 })

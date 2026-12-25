@@ -3,7 +3,7 @@ import { against, braking, striding, turning } from '../../../character/gait.js'
 import { aloft, balancing, landed, pushing } from '../../../character/leaps.js'
 import { shifted } from '../../../character/limbs.js'
 import { sense } from '../sense.js'
-import { steps } from './steps.js'
+import { fast, onIce, steps } from './steps.js'
 
 // Which drawing her feet ask for: standing, on her way, turning, stopping, at a wall, off the ground and down
 // again. Everything here comes after the rules: she has moved already when it is drawn, and never waits.
@@ -15,11 +15,6 @@ const falling = 430
 const leaving = 16
 const turn = 0.066
 const brake = 0.13
-const fast = 120
-// On ground with less hold than this her feet slip.
-const slick = 0.6
-// So long she has to have run before she needs a foot to stop.
-const run = 0.3
 
 export function feet() {
   const way = steps()
@@ -31,8 +26,7 @@ export function feet() {
   let stopped = { at: -1, x: 0 }
   let wall = { at: 0, hard: false }
   let moving = false
-  let running = 0
-  let slipping = 0
+  let slipping = false
 
   // How far her knees still give after she has come down.
   function dipNow(still) {
@@ -67,26 +61,15 @@ export function feet() {
       const again = was.vy * s > 0 && h.vy * s < -250
       if (!ground && (was.ground || again))
         leapt = h.vy * s < -150 ? { y: was.ground ? was.y : h.y + 4 * s } : null
-      if (ground && h.dir !== was.dir && was.dir) {
-        turned = clock
-        way.rest(h)
-      }
-      const stops = ground && was.ground && !h.against && h.dir === was.dir && !(h.swimming || h.low)
-      if (stops && Math.abs(was.vx) > fast && speed < fast) {
-        if (running > run) stopped = { at: clock, x: R(h.x) + h.dir * 10 }
-        else down = { at: clock, dip: 1, time: 0.12 }
-      }
-      // She slides on although she has let go or wants the other way.
-      const slips = ground && speed > 20 && (speed < Math.abs(was.vx) - 0.1 || h.vx * h.dir < 0)
-      slipping = slips ? slipping + dt : 0
-      running = speed > fast && h.dir === was.dir ? running + dt : 0
+      const step = way.watch(h, was, dt, still)
+      if (step.turned) turned = clock
+      slipping = step.slipping
+      moving = step.moving
+      if (step.brake) stopped = { at: clock, x: R(h.x) + h.dir * 10 }
+      else if (step.slowed) down = { at: clock, dip: 1, time: 0.12 }
       if (speed > fast) stopped.at = -1
       const stuck = ground && speed <= 1 && h.against === h.dir
       if (stuck && !was.against) wall = { at: clock, hard: Math.abs(was.vx) > fast }
-      const goes = ground && speed > 1
-      if (goes) way.go(h, dt, still)
-      else if (moving) way.rest(h)
-      moving = goes
       was = { ground, dir: h.dir, vx: h.vx, vy: h.vy, y: h.y, against: stuck }
     },
     /** The pose, or null where she only stands. */
@@ -100,7 +83,7 @@ export function feet() {
         const beat = still ? 1 : 6
         return { name: 'air', pose: aloft(R((v / (v < 0 ? rising : falling)) * beat) / beat) }
       }
-      if (slipping > 0.05 && w && w.grip(h) < slick) return { name: 'slip', pose: slithering(h, still) }
+      if (slipping && onIce(w, h)) return { name: 'slip', pose: slithering(h, still) }
       if (!still && turned >= 0 && clock - turned < turn) return { name: 'turn', pose: turning }
       if (h.against === h.dir && Math.abs(h.vx) <= 1) return { name: 'wall', pose: leaning(still) }
       if (!still && stopped.at >= 0 && clock - stopped.at < brake) {

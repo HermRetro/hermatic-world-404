@@ -242,7 +242,7 @@ export function soundtrack() {
     const reset = previous?.hero !== h || previous.warp !== g.warp || previous.riding
     let music = 1
     if (wild && g.wild && !g.away && !g.room) music = wild.beside(g, dt, event, surface, reset)
-    else if (!riding) wild?.travel(h, surface, dt, reset)
+    else if (!riding) wild?.travel(h, surface, dt, reset, event)
     const velocity = riding || h.swimming ? Math.hypot(h.vx, h.vy) : Math.abs(h.climbing ? h.vy : h.vx)
     const motion = Math.min(1, velocity / speed)
     intensity += (motion - intensity) * (1 - Math.exp(-dt * (motion > intensity ? 5 : 2)))

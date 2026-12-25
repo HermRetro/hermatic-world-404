@@ -10,6 +10,7 @@ import { cellOf } from './her/cells.js'
 import { feet } from './her/feet.js'
 import { gripOf } from './her/grips.js'
 import { busy, postures } from './her/postures.js'
+import { dripping, seated } from './her/timing.js'
 import { springs } from './her/springs.js'
 import { sense } from './sense.js'
 import { windAt } from './parts/currents/winds.js'
@@ -64,8 +65,8 @@ const into = {
   duck: 0.1,
   crawl: 0.1,
   lie: 0.25,
-  sit: 0.45,
-  dangle: 0.45,
+  sit: seated,
+  dangle: seated,
   record: 0.3,
   plain: 0,
 }
@@ -128,8 +129,6 @@ const touch = handling(0.42)
 const tried = handling(0.6, 0.75)
 // With a fork, a lens or a bottle of ink in it, it stays as long as that is seen.
 const played = handling(0.75, 0.8)
-// So long after a swim she still shakes the water off when she comes to stand.
-const dripping = 2
 
 /** Keeps her picture. Call what it returns once a frame with her ordinary one. */
 export function stances() {

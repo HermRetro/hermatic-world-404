@@ -20,6 +20,11 @@ export function gripOf(it, h) {
 
 const reach = Math.PI / 4
 
+const start = (h, x, radius) => Math.acos(clamp((h.x + h.dir * 11 - x) / radius, -0.6, 0.6)) - reach / 2
+
+// The next hand takes over at each whole number.
+export const eighthsOf = (h, x, radius, turn) => turn * 8 - start(h, x, radius) / reach
+
 /**
  * @param {any} h
  * @param {number[]} middle
@@ -30,9 +35,8 @@ const reach = Math.PI / 4
  * goes back. `turn` counts whole turns, `round` is its middle.
  */
 export function wheeled(h, [x, y], radius, turn) {
-  const before = Math.acos(clamp((h.x + h.dir * 11 - x) / radius, -0.6, 0.6))
-  const from = before - reach / 2
-  const eighths = (turn * 2 * Math.PI - from) / reach
+  const from = start(h, x, radius)
+  const eighths = eighthsOf(h, x, radius, turn)
   const n = Math.floor(eighths)
   const at = (part) => {
     const a = from + part * reach

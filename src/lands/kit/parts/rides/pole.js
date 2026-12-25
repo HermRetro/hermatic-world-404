@@ -19,8 +19,6 @@ export const pole = ride({
   stance: 'climb',
   pull: 0.2,
   bore: { w: 42, h: 46 },
-  run: 'grip',
-  stride: 26,
   pace: (it) => (it.ty * it.way > 0 ? 1.35 : Math.min(1, 210 / it.fast)),
   aboard(it, w, h) {
     if (it.v > 220 && w.ticks % 12 === 0)
