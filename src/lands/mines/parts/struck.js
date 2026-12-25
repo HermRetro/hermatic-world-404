@@ -1,5 +1,7 @@
 // What flies and hits something. Loads know nothing of it, whoever can be hit looks for them.
 const swift = 70
+// What just clears the top has still touched it.
+const spare = 8
 
 /** All loads in the air or rolling fast, once a step. */
 function flying(w, land) {
@@ -18,10 +20,10 @@ function flying(w, land) {
 }
 
 /** The load that has just hit a thing, or null. `slim` is how much of its width can be hit. */
-export function hitBy(it, w, slim = 0.7) {
+export function hitBy(it, w, slim = 1) {
   for (const one of flying(w, it.land)) {
     if (one === it || Math.abs(one.x - it.x) > (it.w * slim + one.w) / 2) continue
-    if (one.y > it.y - it.h && one.y - one.h < it.y) return one
+    if (one.y > it.y - it.h - spare && one.y - one.h < it.y) return one
   }
   return null
 }

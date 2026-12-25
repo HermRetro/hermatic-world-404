@@ -111,3 +111,252 @@ test('Whoever runs through the stalagmites plays them, and crawling she does not
     )
   }
 })
+
+// 1, the frog.
+
+test('The frog falls off its shelf when the sound gets there, a second after it was made, and climbs back', () => {
+  const { w, h, use, run, thing } = begin(22, 14)
+  const frog = thing('shelf-frog')
+  run('', 240)
+  assert.equal(frog.does, 'sit')
+  use()
+  const began = w.time
+  assert.ok(run('', 300, () => frog.does === 'fright'))
+  near(w.time - began, 1.2, 0.25, 'the ring takes its time')
+  assert.ok(run('', 300, () => frog.does === 'flat'))
+  assert.ok(rowOf(frog.y) === 32, where(frog))
+  assert.ok(run('', 1800, () => frog.does === 'sit'))
+  near(w.time - began, 12, 3, 'and it is back')
+  assert.equal(frog.x, frog.homeX)
+  // It never learns.
+  use()
+  assert.ok(run('', 300, () => frog.does === 'fright'))
+  assert.ok(h.ground)
+})
+
+test('Walking along under the needles plays them, and the frog hears that too', () => {
+  const { w, thing, go, run } = begin(20, 14)
+  const [needles, frog] = [thing('needles'), thing('shelf-frog')]
+  go(25)
+  run('right', 3)
+  run('', 10)
+  assert.deepEqual(
+    needles.rung.map((at) => at > 0),
+    [true, true, true, true, false, true],
+  )
+  assert.ok(run('', 300, () => frog.does === 'fright'))
+  assert.ok(w.time > 1)
+})
+
+test('With the missing needle home the frog waits for the tune, and bows when it was played in order', () => {
+  const { thing, go, run } = begin(21, 14, { found: ['home:mines-1'] })
+  const [needles, frog] = [thing('needles'), thing('shelf-frog')]
+  go(25)
+  run('right', 3)
+  assert.ok(needles.rung.every((at) => at > 0))
+  assert.ok(
+    run('', 400, () => frog.does === 'bow'),
+    frog.does,
+  )
+  run('', 300)
+  go(22)
+  assert.ok(
+    run('', 600, () => frog.does === 'fright'),
+    'backwards is no tune',
+  )
+})
+
+// 2, the Gap.
+
+const overTheGap = (late) => {
+  const all = begin(22, 14)
+  const { h, run, use } = all
+  use()
+  run('', Math.round(late * 120))
+  run('right', 200, () => h.x > at(26, 0).x - 14)
+  // Three leaves, and a leap from each.
+  for (const edge of [28, 32, 36]) {
+    run('right+jump', 26)
+    run('right', 60, () => h.ground && h.x > at(edge, 0).x)
+    if (rowOf(h.y) > 15) break
+    run('right', 60, () => h.x > at(edge + 1, 0).x + 4 || h.y > at(0, 15).y)
+  }
+  run('right', 50)
+  return all
+}
+
+test('Whoever runs into the Gap at once is too early; whoever goes with the ring comes over', () => {
+  for (const late of [0]) assert.ok(rowOf(overTheGap(late).h.y) > 15, 'at once')
+  for (const late of [0.3, 0.6, 1]) {
+    const { h } = overTheGap(late)
+    assert.ok(rowOf(h.y) === 14 && colOf(h.x) >= 37, `${late} seconds later: ${where(h)}`)
+  }
+})
+
+test('She falls softly, and from the other bank it works as well', () => {
+  const { h, run } = begin(22, 14)
+  run('right', 200)
+  run('', 200)
+  assert.ok(rowOf(h.y) > 20 && !h.rewound, where(h))
+  const { h: back, use, run: go, thing } = begin(39, 14)
+  use()
+  assert.ok(go('', 200, () => thing('leaf-gap-3').open === 1))
+  assert.ok(go('', 200, () => thing('leaf-gap-1').open === 1))
+  assert.equal(rowOf(back.y), 14)
+})
+
+// 3, the Shy Door.
+
+test('Her steps shut the Shy Door before her, and three quiet seconds open it again', () => {
+  const { h, run, thing } = begin(28, 36)
+  const door = thing('shy-door')
+  run('right', 200)
+  assert.equal(door.shut, 1)
+  assert.ok(colOf(h.x) < 36, where(h))
+  run('', 60)
+  run('', 420)
+  assert.equal(door.shut, 0)
+})
+
+test('Whoever crawls gets through from both sides, with a load on her head as well', () => {
+  for (const [from, to, way] of [
+    [30, 40, 'right'],
+    [42, 33, 'left'],
+  ]) {
+    const { h, run, thing } = begin(from, 36)
+    run('down+' + way, 1200, () => (way === 'right' ? h.x > at(to, 0).x : h.x < at(to, 0).x))
+    assert.equal(colOf(h.x), to, where(h))
+    assert.equal(thing('shy-door').shut, 0)
+  }
+})
+
+test('It never shuts on her, and lets her out on either side', () => {
+  const { w, h, run, thing } = begin(30, 36)
+  const door = thing('shy-door')
+  run('down+right', 1200, () => colOf(h.x) >= 37)
+  w.call('bell', h.x, h.y - 20, null, 256)
+  run('', 120)
+  assert.ok(door.shut < 1)
+  run('right', 30)
+  run('', 60)
+  assert.ok(colOf(h.x) > 37)
+  assert.equal(door.shut, 1)
+})
+
+// 4, What You Are Standing On.
+
+test('The stump brings down the slab with her on it and the rubble behind it, and the way stays open', () => {
+  const { w, h, use, run, on, go, thing } = begin(86, 16)
+  assert.ok(!on('slab'))
+  go(88)
+  use()
+  run('right', 30)
+  assert.ok(run('', 240, () => on('slab')))
+  assert.ok(
+    run('', 240, () => rowOf(h.y) === 44 && h.ground),
+    where(h),
+  )
+  run('', 240)
+  assert.ok(thing('rubble').fallen && thing('slab').fallen)
+  assert.equal(thing('slab').pieces.length, 0)
+  w.restore?.(w.found)
+  const again = begin(98, 16, { found: [...w.found] })
+  again.go(103)
+  assert.ok(again.on('slab') && again.thing('rubble').fallen)
+})
+
+test('Whoever stands on the other side of the stump stays up', () => {
+  const { h, use, run, on } = begin(85, 16)
+  use()
+  assert.ok(run('', 240, () => on('slab')))
+  run('', 240)
+  assert.equal(where(h), '85,16')
+})
+
+test('From below the first voice of the causeway brings it all down as well, by itself', () => {
+  const { h, w, use, run, on } = begin(78, 44)
+  use()
+  const began = w.time
+  assert.ok(run('', 900, () => on('slab')))
+  near(w.time - began, 2.5, 1, 'after about three seconds')
+  run('', 300)
+  assert.equal(rowOf(h.y), 44)
+})
+
+// 5, Both at Once.
+
+const withTheStone = () => {
+  const all = begin(65, 56)
+  const { h, w, run, use, thing } = all
+  run('right', 4)
+  use()
+  assert.ok(w.carried === thing('singing-stone'), 'the stone and not the crate under it')
+  run('', 30)
+  return { ...all, w, h }
+}
+
+test('The stump alone lights one half, and that goes out again', () => {
+  const { use, run, on, thing } = begin(57, 56)
+  const twin = thing('twin-hall')
+  use()
+  run('', 200)
+  assert.ok(twin.lit[0] > 0 && twin.lit[1] < 0)
+  assert.ok(!on('canon'))
+})
+
+test('Thrown against the stump, the singing stone rings with it, and the gate opens for good', () => {
+  const { h, w, run, on } = withTheStone()
+  run('right+jump', 60)
+  run('right', 200, () => h.x > at(70, 0).x)
+  run('left', 400, () => h.x < at(67, 0).x + 10)
+  run('left+use', 1)
+  assert.ok(
+    run('', 300, () => on('canon')),
+    'both at once',
+  )
+  const again = begin(43, 56, { found: [...w.found] })
+  again.run('', 200)
+  again.go(37)
+  assert.ok(colOf(again.h.x) <= 37)
+})
+
+test('Knocking one against the other does it, and setting it down and striking at once', () => {
+  const { use, run, on, go } = withTheStone()
+  go(58)
+  use()
+  assert.ok(run('', 300, () => on('canon')))
+  const other = withTheStone()
+  other.go(58)
+  other.run('down+use', 2)
+  other.run('', 3)
+  assert.ok(!other.w.carried)
+  other.use()
+  assert.ok(other.run('', 300, () => other.on('canon')))
+})
+
+test('Too far apart in time both go out, and the line between them says how close it was', () => {
+  const { use, run, on, go, thing } = withTheStone()
+  const twin = thing('twin-hall')
+  go(56)
+  run('down+use', 2)
+  run('', 70)
+  use()
+  run('', 200)
+  assert.ok(!on('canon'))
+  assert.ok(twin.close > 0 && twin.eased > 0)
+})
+
+test('Left behind in the worst place the singing stone is back on its crate when she comes again', () => {
+  const { h, w, run, thing, go } = withTheStone()
+  const stone = thing('singing-stone')
+  go(50)
+  run('left+use', 1)
+  run('', 200)
+  Object.assign(h, { ...at(8, 16), ground: null })
+  run('', 400)
+  assert.ok(!w.carried)
+  Object.assign(h, { ...at(64, 55), ground: null })
+  run('', 100)
+  near(stone.x, stone.homeX, 6, 'home')
+  near(stone.y, thing('crate-hall').y - 16, 4, 'on the crate')
+})

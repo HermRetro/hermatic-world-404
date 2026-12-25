@@ -3,6 +3,7 @@ import { ink } from '../../../art/brush.js'
 import { chain, iron } from '../../kit/parts/rides/art.js'
 import { surfaceFrom } from '../../kit/parts/rides/path.js'
 import { stone as drawing, tones } from '../look/stones.js'
+import { lay } from './cushion.js'
 import { bounce, hitBy } from './struck.js'
 import { isBell, ranges, sing } from './voices.js'
 
@@ -38,8 +39,8 @@ const fillOf = (it, w) => Math.max(0, Math.min(1, (w.time - it.rang - filling) /
  * Rings a stone. `after` is the call it answers. One that is spent or lies under felt only knocks; false then.
  */
 export function strike(it, w, after = null) {
-  if (it.damped || !ready(it, w)) {
-    if (!after) w.noise(it.damped ? 'cloth' : 'stone-tap', it.x, it.y - 12)
+  if (it.has || !ready(it, w)) {
+    if (!after) w.noise(it.has ? 'cloth' : 'stone-tap', it.x, it.y - 12)
     return false
   }
   it.rang = w.time
@@ -63,27 +64,36 @@ function chips(it, w) {
 
 export const kind = {
   layer: -2,
-  reach: 10,
+  reach: 14,
   start(it, w) {
     it.rang = -99
-    it.damped = false
+    it.has = it.answered = null
     it.roof = it.slung ? (surfaceFrom(w, it.x, it.y - it.h - 8, 400, -1) ?? it.y - it.h - 60) : null
   },
-  prompt: () => 'Strike',
+  prompt: (it) => (it.has ? 'Take' : 'Strike'),
   // With a stone that sings on her head she knocks one against the other. Everything else is thrown at it.
-  wants: (it, w, load) => (load.voice ? 'Strike' : null),
+  // Felt is laid on it, and then it is dumb and deaf.
+  wants: (it, w, load) => (load.voice ? 'Strike' : load.soft && !it.has ? 'Lay' : null),
+  seat: (it) => [it.x, it.y - it.h + 3],
   use(it, w) {
+    if (w.carried?.soft) return lay(it, w, w.carried)
+    if (it.has && !w.carried) return w.gear.tools.carry.lift(it.has)
     if (strike(it, w)) chips(it, w)
     if (w.carried?.voice) w.carried.kind.sound(w.carried, w)
     return 'operate'
   },
   hear(it, w, call) {
-    if (call.voice === it.voice || isBell(call)) strike(it, w, call)
+    if (call.voice !== it.voice && !isBell(call)) return
+    // One sound wakes it once, by whatever ways it comes back. Else it is spent when it is wanted.
+    const [first] = call.through
+    if (first === it.answered && call.by !== first && w.time - it.rang < 9) return
+    if (strike(it, w, call)) it.answered = first
   },
   step(it, w) {
     const load = hitBy(it, w)
     if (!load || w.time - (it.hit ?? -9) < 0.5) return
     it.hit = w.time
+    if (load.soft) return void (it.has || lay(it, w, load))
     if (strike(it, w)) chips(it, w)
     load.kind.sound?.(load, w)
     bounce(load, it)
@@ -122,7 +132,7 @@ export function sling({ x, y, w, h, roof }, b) {
 
 /**
  * `voice` low, middle or high; `size` 0 great, 1 middle, 2 small. `slung`: it hangs from the roof on chains.
- * `wet`: it stands under water. While `it.damped` is true it neither hears nor rings.
+ * `wet`: it stands under water. With a felt cushion on it, `it.has`, it neither hears nor rings.
  * @param {{ voice: string, size?: number, slung?: boolean, wet?: boolean, radius?: number, [more: string]: any }} options
  */
 export const stone = ({ voice, size = 0, ...more }) => {

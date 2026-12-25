@@ -89,8 +89,8 @@ const sung = [
 ]
 
 const rock = [
-  at(91, 17, loose({ id: 'slab', when: 'slab', wide: 6, tall: 2 })),
-  at(96, 15, loose({ id: 'rubble', when: 'slab', wide: 2, tall: 7 })),
+  at(91, 17, loose({ id: 'slab', when: 'slab', shakes: true, wide: 6, tall: 2 })),
+  at(96, 15, loose({ id: 'rubble', when: 'slab', shakes: true, wide: 2, tall: 7 })),
   at(92, 15, winch({ id: 'winch', dx: -8, when: 'slab', long: 27.6, era: 'now' })),
   at(27, 57, loose({ id: 'plug', when: 'plug', wide: 4, tall: 2 })),
   at(152, 75, loose({ id: 'clean-slab', when: 'cup', wide: 2, tall: 2, clean: true })),

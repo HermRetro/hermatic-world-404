@@ -19,6 +19,8 @@ const kind = {
     it.spoke = it.heard = -99
   },
   prompt: () => 'Shout',
+  // Whatever stands before it comes first.
+  first: () => -20,
   use(it, w, h) {
     act(h, 'tilt')
     w.call('shout', h.x, h.y - 28, h, 256, { sound: 'voice', pitch: 1.4 })
