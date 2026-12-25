@@ -68,7 +68,7 @@ function hollow(b, open) {
     }
     return
   }
-  // Inside it is lit in broad flat steps.
+  // Inside, every face throws the light on to the next one: warm where she sits, violet down in the root.
   const rows = [
     [38, 102, 105],
     [39, 101, 106],
@@ -78,13 +78,39 @@ function hollow(b, open) {
     [43, 98, 107],
     ...Array.from({ length: 6 }, (_, n) => [44 + n, 104, 105]),
   ]
-  for (const [r, a, z] of rows) {
-    d('#8a4f86', u(a), v(r), (z - a + 1) * size, size)
-    d('#c57aa8', u(a) + 5, v(r), (z - a + 1) * size - 10, size)
-    if (z - a > 2) d('#e8a2c8', u(a) + 16, v(r), (z - a - 1) * size, size)
-    if (z - a > 5) d('#fff3bb', u(102), v(r), 48, size)
-    d(r % 2 ? '#4fb8c9' : '#d8fbff', u(z + 1) - 4, v(r) + 3, 2, 9)
+  for (const [row, first, last] of rows)
+    for (let y = v(row); y < v(row + 1); y++)
+      for (let x = u(first); x < u(last + 1); x++) d(glow(x - u(104), y - v(42)), x, y, 1, 1)
+  // Its floor, and a thin plate of the same crystal over the way down.
+  d('#8f62b8', u(98), v(44), 10 * size, 4)
+  d('#f7dff0', u(98), v(44), 10 * size, 1)
+  // Points grow into it from above and from both sides.
+  for (const [x, y, w, long] of [
+    [u(102), v(38), 13, 17],
+    [u(103) + 2, v(38), 9, 9],
+    [u(105) - 6, v(38), 12, 13],
+    [u(101), v(39), 14, 21],
+    [u(106) + 1, v(39), 14, 24],
+    [u(99), v(41), 12, 8],
+    [u(100) + 2, v(41), 13, 14],
+    [u(98) + 1, v(41), 10, 5],
+    [u(107) + 3, v(41), 12, 12],
+  ])
+    point(b, x, y - 1, w, long, { deep: '#41306e', face: '#694aa0', lit: '#8f62b8', edge: '#d9b8f2' })
+  for (let n = 0; n < 6; n++) {
+    const side = n % 2
+    const x = u(side ? 106 : 104)
+    for (let k = 0; k < 7; k++)
+      d(k ? '#694aa0' : '#d9b8f2', side ? x - 7 + k : x, v(44) + 4 + n * 15 + k, 7 - k, 1)
   }
+}
+
+// How bright a face is at this place: the faces are cut slantwise, and each has one tone.
+const warmth = ['#ffe9c9', '#f3bcd0', '#d88fbb', '#a868a6', '#7a4f96', '#54397c', '#3a2a61']
+function glow(x, y) {
+  const face = Math.floor((x + y * 0.45) / 19) * 7.3 + Math.floor((y - x * 0.6) / 23) * 3.1
+  const near = Math.hypot(x * 0.8, y) / 21 + 0.9 * Math.abs(Math.sin(face))
+  return warmth[Math.min(6, Math.floor(near))]
 }
 
 const drawn = (open) =>
