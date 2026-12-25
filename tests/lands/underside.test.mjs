@@ -95,18 +95,14 @@ test('With nothing in her hands she gets everywhere that is not shut on purpose,
   assert.deepEqual(others, [])
   assert.deepEqual(names, all)
   assert.deepEqual(lostIn(result), [])
-  // The Eye lies in the waterworks, the lamp hangs over her head, the pots and their names stand in the garden,
-  // and the ticket waits for whoever is light.
+  // The Eye is in the waterworks. She misses three garden labels, the birds on the high post
+  // and the ticket on its shelf.
   assert.deepEqual(result.missed.map((it) => it.name).sort(), [
-    'cave-lamp',
     'long-dive',
     'name-1',
-    'name-2',
     'name-3',
     'name-4',
-    'pot-2',
-    'pot-3',
-    'pot-4',
+    'perchers-108',
     'ticket',
   ])
 })
