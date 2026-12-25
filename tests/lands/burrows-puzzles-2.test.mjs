@@ -240,3 +240,107 @@ test('10: the lullaby alone is enough', () => {
   run('', 200)
   assert.ok(land.state.turned && row(h) < 94)
 })
+
+const n = (r, c) => (r - 1) * 8 + c - 1
+
+test('the beans look out of a drawer that was never quite shut, and there is always one more', () => {
+  const game = at(16, 32)
+  const { w, h, land, run, thing } = game
+  run('', 60)
+  walk(game, 7.4)
+  lift(game, 'seed')
+  assert.equal(w.carried.sort, 'bean')
+  walk(game, 14)
+  put(game)
+  run('', 60)
+  walk(game, 7.4)
+  lift(game, 'seed')
+  // Laid back where it was, it is the only one there.
+  put(game)
+  run('', 200)
+  // Down is one row lower than standing.
+  run('down', 40)
+  run('down+use', 4)
+  run('', 60)
+  assert.equal(thing('cabinet').open[n(8, 2)], false)
+  reload(game, 16, 32)
+  assert.equal(thing('cabinet').open[n(8, 2)], false)
+})
+
+/** Shuts or opens one drawer with E, standing, bent down or out of a jump, from the floor or a drawer. */
+function pull(game, r, c) {
+  const { h, run, thing } = game
+  const [box, goal] = [thing('cabinet'), n(r, c)]
+  const there = () => box.aim === goal
+  const edge = box.x - 64 + (c - 0.5) * 16
+  const steer = () => (h.x < edge - 4 ? 'right' : h.x > edge + 4 ? 'left' : '')
+  const before = box.open[goal]
+  const press = (keys) => {
+    run((keys ? keys + '+' : '') + 'use', 2)
+    run('', 50)
+    return box.open[goal] !== before
+  }
+  const leap = () => {
+    let first = true
+    for (let i = 0; i < 80 && !there(); i++) {
+      const way = steer()
+      run(first || h.vy < 0 ? (way ? way + '+jump' : 'jump') : way, 1)
+      first = false
+    }
+    return there() && press('')
+  }
+  // From up here there is no walking to it.
+  if (row(h) < 31.9 && leap()) return true
+  for (let turn = 0; turn < 4; turn++) {
+    for (let i = 0; i < 200 && steer(); i++) run(steer(), 1)
+    run('', 10)
+    if (there()) return press('')
+    run('down', 30)
+    if (there()) return press('down')
+    run('', 8)
+    if (leap()) return true
+    run('', 40)
+  }
+  return false
+}
+/** Taps her down through drawers to the floor. */
+const down = ({ h, run }) => {
+  for (let i = 0; i < 9 && row(h) < 31.9; i++) {
+    run('down', 3)
+    run('', 40)
+  }
+}
+
+/** Up through the open drawers of the middle, as far as they go. */
+const climb = ({ h, run, thing }) => {
+  const middle = thing('cabinet').x - 8
+  for (let turn = 0; turn < 4 && row(h) > 27.1; turn++) {
+    for (let i = 0; i < 100 && Math.abs(h.x - middle) > 4; i++) run(h.x < middle ? 'right' : 'left', 1)
+    run('jump', 60)
+    run('', 60)
+  }
+}
+
+test('14: the band on his foot, turned upright, opens the wall beside the cabinet', () => {
+  const game = at(10, 32, { found: ['on:burrows/giant', 'burrows/sleeper'] })
+  const { w, h, land, run, thing } = game
+  run('', 60)
+  const box = thing('cabinet')
+  assert.ok(pull(game, 8, 2), 'the beans are shut')
+  const wanted = upright.flatMap((line, r) => line.flatMap((on, c) => (on ? [[r + 1, c + 1]] : [])))
+  assert.equal(wanted.length, 26)
+  for (const [r, c] of wanted.toReversed()) {
+    if (r > 2) down(game)
+    else climb(game)
+    assert.ok(!w.on(land, 'sock'))
+    assert.ok(pull(game, r, c), 'R' + r + 'C' + c + ' from ' + col(h) + ',' + row(h))
+  }
+  assert.ok(w.on(land, 'sock'))
+  // Afterwards they are drawers again, and the wall stays open.
+  down(game)
+  assert.ok(pull(game, 7, 3))
+  assert.ok(w.on(land, 'sock'))
+  reload(game, 10, 32)
+  walk(game, 2)
+  assert.ok(col(h) < 3)
+})

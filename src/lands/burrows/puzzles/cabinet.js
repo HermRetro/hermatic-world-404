@@ -71,8 +71,10 @@ const inside = {
   },
 }
 
+const seeds = { [beans]: 'bean', [moonpeas]: 'moonpea', [spores]: 'cap' }
+
 export const drawers = [
-  at(9, 31, cabinet({ sets: 'sock', inside, shows })),
+  at(9, 31, cabinet({ sets: 'sock', inside, shows, seeds, ajar: [beans] })),
   at(9, 24, cloudlet({ of: 'cabinet', drawer: cloud })),
   at(107, 99, footband()),
 ]

@@ -7,6 +7,7 @@ import { broken, seer, write } from '../../kit/text/write.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { signs } from '../texts.js'
 import { band, upright } from './pattern.js'
+import { seed } from './seed.js'
 
 const R = Math.round
 const side = 8
@@ -33,6 +34,31 @@ function aimed(it, h) {
   const row = Math.floor((h.y - (h.low ? hands.low : hands.up) - (it.y - wide)) / size)
   if (row < 0 || row >= side) return null
   return row * side + Math.max(0, Math.min(side - 1, Math.floor(x / size)))
+}
+
+/** The seed that lies on a drawer. */
+function seedOn(it, w, n) {
+  const [left, top] = cornerOf(it, n)
+  const [x, y] = [left + size / 2, top]
+  return w.awake.find(
+    (one) =>
+      one.what === 'seed' &&
+      one !== w.carried &&
+      !one.gone &&
+      Math.abs(one.x - x) < 14 &&
+      Math.abs(one.y - y) < 14,
+  )
+}
+
+/** Lays another seed into every drawer that is out and has none. Each of them always has one more. */
+function refill(it, w) {
+  for (const [n, sort] of Object.entries(it.seeds)) {
+    if (!it.open[n] || it.out[n] < 1) continue
+    if (seedOn(it, w, Number(n)) || w.carried?.sort === sort) continue
+    const [left, top] = cornerOf(it, Number(n))
+    const x = left + size / 2
+    w.add(it.land, { ...seed({ sort }), x, y: top })
+  }
 }
 
 const rowRight = (it, row) =>
@@ -118,11 +144,22 @@ const kind = {
   reach: 16,
   start(it, w) {
     const { land } = it
-    it.open = unpack(land.kept.drawers, cells).map(Boolean)
+    // Somebody was in a hurry the last time, so one or two are not quite shut.
+    it.open = unpack(land.kept.drawers, cells).map((on, n) =>
+      land.kept.drawers ? !!on : it.ajar.includes(n),
+    )
     it.out = it.open.map(Number)
     it.right = upright.map((_, row) => rowRight(it, row))
     it.aim = null
     it.sigh = it.shaken = 0
+  },
+  // What lies on a drawer is nearer to her hand than the drawer, unless she bends down to it.
+  first(it, w) {
+    if (w.hero.low || it.aim === null) return 60
+    const below = it.aim + side
+    if (seedOn(it, w, it.aim) || (below < cells && seedOn(it, w, below))) return -60
+    // One on another drawer is not in the way.
+    return Object.keys(it.seeds).some((n) => it.open[n] && seedOn(it, w, Number(n))) ? 60 : 0
   },
   prompt: (it) => (it.aim === null ? null : it.open[it.aim] ? 'Shut' : 'Open'),
   wants: () => null,
@@ -135,6 +172,11 @@ const kind = {
     const [x, y] = cornerOf(it, n)
     w.noise('drawer', x + 8, y + 8, { pitch: (it.open[n] ? 1.15 : 0.95) + speck(n, 2, 6) * 0.2 })
     if (it.open[n]) it.inside[n]?.(it, w, x + 8, y + 6)
+    else {
+      // What lay on it goes in with it.
+      const one = seedOn(it, w, n)
+      if (one) w.remove(one)
+    }
     const row = Math.floor(n / side)
     const before = it.right[row]
     it.right[row] = rowRight(it, row)
@@ -153,6 +195,7 @@ const kind = {
       const [x, y] = cornerOf(it, it.aim)
       it.kind.sign = { x: x + size / 2 - it.x, y: y - (it.y - it.h) }
     }
+    if (w.ticks % 40 === 0) refill(it, w)
     it.shaken = Math.max(0, it.shaken - dt)
     it.sigh = Math.max(0, it.sigh - dt)
     for (let n = 0; n < cells; n++) {
@@ -218,13 +261,17 @@ function tiny(b, x, y, n, it) {
  *
  * - `sets` the signal that is on, for good, once the drawers are like the band on his foot
  * - `inside` what happens when a drawer comes out: `{ [n]: (it, w, x, y) => {} }`, `n` from the top left
+ * - `seeds` which seed lies in a drawer: `{ [n]: 'bean' }`
+ * - `ajar` which are out before she has touched any
  * - `shows` what is seen in it then: `{ [n]: (b, x, y, n, it, w) => {} }`
  */
-export const cabinet = ({ inside = {}, shows = {}, ...more }) => ({
+export const cabinet = ({ inside = {}, shows = {}, seeds = {}, ajar = [], ...more }) => ({
   // The mark for E goes from drawer to drawer, so it is this one's own.
   kind: { ...kind },
   id: 'cabinet',
   inside,
+  seeds,
+  ajar,
   shows: { 24: tiny, ...shows },
   w: wide,
   h: wide,
