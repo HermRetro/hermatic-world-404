@@ -1,6 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { lineOf } from '../line.js'
 import { bellies, from as inside } from './bellies.js'
+import { dozing } from './dozing.js'
 
 // What the carriages stand on. The wheels rest on the rail and turn with it: it is the rail that moves.
 const size = 16
@@ -36,7 +37,7 @@ const steps = [134, 158, 161, 197, 201]
 const kind = {
   always: true,
   layer: -5,
-  paint(it, b, w) {
+  paint(it, b, w, t) {
     const { land } = it
     const { ctx } = b
     const middle = Math.round(-ctx.getTransform().e + ctx.canvas.width / 2)
@@ -51,6 +52,9 @@ const kind = {
       }
       if (Math.abs(left + 320 - middle) > far + 200) continue
       bellies[n].flat(ctx, left + inside, floor)
+      if (!dozing[n]) continue
+      const [who, x, y] = dozing[n]
+      who(b, left + inside + x, floor + y, { w, t })
     }
     for (const col of steps) {
       const x = land.left + col * size

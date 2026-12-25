@@ -44,7 +44,7 @@ const paint = {
     b.d('#4d5a86', 258, 10, 18, 7)
     for (const x of [196, 244]) b.d('#7c4650', x, 0, 3, 17)
   },
-  // A luggage net for those who have nowhere else to put it, and whoever sleeps in it.
+  // A luggage net for those who have nowhere else to put it, for whoever sleeps in it see `dozing.js`.
   1(b) {
     for (let x = 60; x < 236; x++) {
       const sag = Math.round(23 * Math.sin((Math.PI * (x - 60)) / 176) ** 0.6)
@@ -60,10 +60,6 @@ const paint = {
       b.d(tone, x + 1, 22 - h, w - 2, h - 2)
       b.d('#ffcc87', x + (w >> 1) - 2, 23 - h, 4, 2)
     }
-    b.disk(ink, 168, 14, 13, 7)
-    b.disk('#8a7a88', 168, 14, 12, 6)
-    b.disk('#8a7a88', 157, 11, 4)
-    b.d(ink, 153, 12, 3, 1)
   },
   // Ice as thick as an arm.
   2(b) {
@@ -165,12 +161,6 @@ const paint = {
   9(b) {
     chest(b, 40, 58)
     strapped(b, 124, 64, 20, '#a85c50')
-    b.disk(ink, 154, 15, 21, 7)
-    b.disk('#77708c', 154, 15, 20, 6)
-    b.disk(ink, 139, 11, 7)
-    b.disk('#77708c', 139, 11, 6)
-    for (const x of [134, 142]) b.d('#77708c', x, 3, 3, 4)
-    b.d('#ffcc87', 136, 11, 2, 1)
     b.d('#c57351', 126, 19, 60, 2)
   },
 }
