@@ -1,6 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { ramp, lakeFloor as ground, lakeOrigin } from '../atlas.js'
 import { brush, ink, plum, violet, rose, red, peach, cream } from '../../art/brush.js'
+import { meadow } from './grass.js'
 import { lakeLife } from './lake-life.js'
 import { lakebed } from '../regions/lantern-hollow.js'
 import { lakeWest, lakeEast, springs } from '../cave-mouths.js'
@@ -11,6 +12,7 @@ const R = Math.round,
 const west = 48,
   east = 2477
 export function lake() {
+  const roots = meadow(lakeOrigin)
   const lanterns = [],
     grass = [],
     flowers = [],
@@ -291,7 +293,7 @@ export function lake() {
     d(c ? '#a6c6c9' : peach, x, y, 1, 1 + Number(rnd() > 0.6))
     if (rnd() > 0.83) d(c ? '#77698a' : rose, x, y + 2, 1, 2)
     if (!c && x > west + 5 && rnd() > 0.87 && abs(x - 122) > 16) {
-      tuft(x, y, 4)
+      tuft(x, y, 4, roots.plant)
       grass.push([x, y, between(4, 10)])
       if (rnd() > 0.75) flowers.push([x, y, between(7, 12)])
     }
@@ -301,7 +303,7 @@ export function lake() {
     2221, 2231,
   ]) {
     let y = ground(x)
-    tuft(x, y)
+    tuft(x, y, 7, roots.plant)
     for (let i = 0; i < 3; i++) flowers.push([x + i * 4, y, between(6, 12)])
   }
   lookout()
@@ -331,6 +333,7 @@ export function lake() {
     if (dx > W || dx + east < 0) return
     ctx.drawImage(trail, west, 0, east - west, 510, dx + west, -y, east - west, 510)
     ctx.save()
+    roots.paint(ctx, g, x, y, W)
     ctx.translate(dx, -y)
     animate(ctx, g, t, -dx, W)
     ctx.restore()

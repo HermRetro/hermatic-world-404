@@ -4,6 +4,7 @@ import { animals } from './animals.js'
 import { behind, shows } from './behind.js'
 import { blocks } from './blocks/index.js'
 import { finds } from './finds.js'
+import { footsteps, unpackRoad } from './footsteps.js'
 import { hearths } from './hearths.js'
 import { holes } from './holes.js'
 import { machinery } from './hollow.js'
@@ -25,7 +26,15 @@ const train = platform({ id: 'train', stop: 'rail', x: 7898, y: -686 })
 export default {
   id: 'road',
   // What lives far behind it.
-  ...behind,
+  look: behind.look,
+  start(land, w) {
+    behind.start(land, w)
+    unpackRoad(land, w)
+  },
+  step(land, w, dt) {
+    behind.step(land, w, dt)
+    footsteps(land, w)
+  },
   bounds: [left, -1000, right, 920],
   // The day somebody last saw the great arrow behind a land. There is one sighting a day.
   // And how often she has taken the hedgehog's seat.
@@ -43,6 +52,8 @@ export default {
     moon: 0,
     hung: [],
     deliveries: 0,
+    paths: '',
+    stops: [],
   },
   things: [
     machinery,

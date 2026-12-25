@@ -1,5 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { floorAt, regions, regionAt, camps, left, right } from '../trails/atlas.js'
+import { pressed, wearOf } from '../trails/scenery/grass.js'
 import { brush, ink } from '../art/brush.js'
 import { noise } from './air.js'
 import { east, west, basin, pool } from '../trails/regions/lantern-hollow.js'
@@ -94,12 +95,20 @@ export const foregroundPines = [
   [7840, 138],
 ]
 
-function trees(ctx, b, { ox, oy, W, H, t, hero, g }) {
+function trees(ctx, b, { ox, oy, W, H, t, hero, g }, clearing) {
   for (const [u, h] of foregroundPines) {
     const x = u - ox
     if (x < -35 || x > W + 35) continue
     const y = floorAt(u) - oy
     if (y <= 0 || y >= H + h + 8) continue
+    // A small cut stump tells where the timber for the seat came from.
+    if (clearing?.(u)) {
+      b.d(ink, x - 7, y - 4, 15, 9)
+      b.d('#693945', x - 6, y - 3, 13, 7)
+      b.d('#c57754', x - 5, y - 3, 11, 3)
+      b.d('#f7b372', x - 3, y - 2, 6)
+      continue
+    }
     const i = regionAt(u)
     if (hero && hero.y <= y + 34 && hero.y > y - h)
       ctx.globalAlpha = Math.max(0.25, Math.min(1, Math.abs(x - hero.x) / 32))
@@ -112,7 +121,9 @@ export function foreground(ctx, scene) {
   const { ox, oy, W, H, t, hero, room } = scene
   if (room) return
   const b = brush(ctx)
-  trees(ctx, b, scene)
+  const clearing = scene.g.wild?.lands?.get('road')?.state.clearing
+  const wear = wearOf(scene.g)
+  trees(ctx, b, scene, clearing)
   for (let i = Math.floor((ox - 40) / 61); i * 61 < ox + W + 35; i++) {
     const u = i * 61 + Math.round(noise(i * 23) * 28),
       x = u - ox
@@ -133,7 +144,7 @@ export function foreground(ctx, scene) {
           b,
           x,
           y + 4,
-          12 + Math.floor(noise(i + 9) * 12),
+          clearing?.(u) ? 6 : 12 + Math.floor(noise(i + 9) * 12) - 3 * pressed(wear, u),
           t,
           type === 'cave',
           bend + (near ? (x - hero.x) * 0.25 : 0),

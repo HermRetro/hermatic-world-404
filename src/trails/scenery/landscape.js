@@ -17,6 +17,7 @@ import {
 import { brush, ink, plum, violet, peach, rose } from '../../art/brush.js'
 import { paintPiers } from './aqueduct.js'
 import { lake } from './lake.js'
+import { meadow } from './grass.js'
 import { crystalWest, crystalEast, crystalDepth, crystalRoof, spike } from '../cave-mouths.js'
 import { wildlife } from './wildlife.js'
 import { ahead, goOn } from '../../lands/kit/paint/patience.js'
@@ -88,6 +89,7 @@ function* arch(ctx, edge) {
 
 // Paint in world space. Adjacent chunks draw the same overhanging silhouettes.
 function* hillside(a) {
+  const grass = meadow()
   const top = Math.min(...[0, 110, 220, 330, 440].map((i) => floorAt(a + i))) - 398
   const layer = canvas(span, 990),
     ctx = layer.getContext('2d')
@@ -147,7 +149,7 @@ function* hillside(a) {
     d(snow ? '#7798be' : cave ? '#478994' : rose, x, y, 1, 3 + rnd() * 2)
     d(color, x, y, 1, 1 + rnd())
     if (rnd() < 0.25) d(color, x, y - 1)
-    if (!snow && !cave && rnd() < 0.095) tuft(x, y)
+    if (!snow && !cave && rnd() < 0.095) tuft(x, y, 7, grass.plant)
     if (rnd() < 0.022) rock(x, y + 33, 7 + rnd() * 9, 6 + rnd() * 9)
   }
   for (let x = a - 110; x <= a + span + 110; x += 110) {
@@ -160,7 +162,7 @@ function* hillside(a) {
       }
     }
   }
-  return { layer, top }
+  return { layer, top, grass }
 }
 // How far to both sides of the picture its country is painted before anybody sees it.
 const margin = span
@@ -269,6 +271,7 @@ export function landscape() {
       const { a } = it
       const { layer, top } = it.image
       ctx.drawImage(layer, a - x, top - y)
+      it.image.grass.paint(ctx, g, x, y, W)
       // Deep shafts can carry the camera below the cached hillside.
       const bottom = Math.max(0, top - y + layer.height)
       if (bottom < H) {

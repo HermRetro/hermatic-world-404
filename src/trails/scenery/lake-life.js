@@ -1,3 +1,4 @@
+import { pressed, wearOf } from './grass.js'
 import { springs } from '../cave-mouths.js'
 import { emit } from '../../lighting/lights.js'
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
@@ -202,14 +203,16 @@ export function lakeLife(lanterns, grass, flowers, drips = []) {
     if (c.night < 0.5 && c.rain < 0.2) butterflies(t)
     if (x < 1750 && x + W > 1100) water(t)
     for (const [a, y] of lanterns) if (a > x - 18 && a < x + W + 18) lantern(a, y, t)
-    for (const [a, y, h] of grass) {
+    const wear = wearOf(g)
+    for (const [a, y, tall] of grass) {
       if (a < x - 10 || a > x + W + 10) continue
+      const h = tall / (1 + pressed(wear, a + lakeOrigin) * 1.5)
       let u = c.wind * 3 + S(t * 2 + a * 0.07) * 1.5 + dir * clamp(1 - abs(a - player) / 19, 0, 1) * 4
       line('#b26259', a, y, a + u, y - h)
       d(peach, a + u, y - h, 2)
     }
     for (const [a, y, h] of flowers) {
-      if (a < x - 10 || a > x + W + 10) continue
+      if (a < x - 10 || a > x + W + 10 || (pressed(wear, a + lakeOrigin) >= 2 && a % 3)) continue
       let u = 1.3 * S(t * 1.7 + a * 0.092) + S(t * 3 + a)
       line('#81566b', a, y, a + u, y - h)
       d('#f78678', a + u - 1, y - h - 1, 3 - c.night * 2, 3)
