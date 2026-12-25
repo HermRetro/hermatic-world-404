@@ -177,7 +177,7 @@ export const sound = {
 /** Few notes, and fewer the further out she is. Whoever sits down hears mostly the wind. */
 export function music(w, land) {
   const [col, row] = [(w.hero.x - land.left) / 16, (w.hero.y - land.top) / 16]
-  if (col >= 229) return { mix: 0 }
+  if (col >= 229) return { mix: 0, wind: 0 }
   const sits = w.hero.sit > 4 ? 0.35 : 1
   // While something carries her a long way the harp finds the notes it leaves out otherwise.
   if (w.hero.ground?.mode === 'flies') return { whole: 1, mix: { lead: 1, floor: 1, run: 1 } }
