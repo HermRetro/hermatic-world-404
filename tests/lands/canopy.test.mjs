@@ -31,9 +31,11 @@ const shut = {
   'the balcony and Dawn Perch, by the bench': [159, 7, 187, 24],
   "the finches' cellar": [94, 39, 103, 42],
 }
-// Squares that could hold her and lie where nobody is meant to come: outside the leaves, over nothing.
+// Squares that could hold her and lie where nobody is meant to come: outside the leaves,
+// over nothing, and in a crack of the bark.
 const nobodys = [
-  [184, 0, 199, 9],
+  [184, 0, 199, 6],
+  [186, 21, 186, 21],
   [119, 58, 175, 61],
 ]
 const within = ([l, t, r, b], c, line) => c >= l && c <= r && line >= t && line <= b
@@ -44,9 +46,10 @@ function unreached({ goal, reached, brushed }) {
   for (let i = 0; i < goal.length; i++) {
     if (!goal[i] || reached[i] || brushed[i]) continue
     const [c, r] = [i % 200, Math.floor(i / 200)]
+    if (nobodys.some((one) => within(one, c, r))) continue
     const name = Object.keys(shut).find((one) => within(shut[one], c, r))
     if (name) names.add(name)
-    else if (!nobodys.some((one) => within(one, c, r))) others.push(c + ',' + r)
+    else others.push(c + ',' + r)
   }
   return { names: [...names].sort(), others }
 }
