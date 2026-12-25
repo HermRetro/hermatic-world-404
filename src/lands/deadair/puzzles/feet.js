@@ -70,6 +70,6 @@ export const feet = [
     93,
     plate({ id: 'prints', dx: 8, sets: 'two', weight: 2, wide: 4, keep: true, style: 'iron' }),
   ),
-  at(145, 15, sign({ id: 'wipe', text: signs.solDoor, look: 'panel', up: 34 })),
+  at(145, 15, sign({ id: 'wipe', text: signs.solDoor, look: 'panel', up: 58 })),
   at(147, 15, { kind: dish, id: 'bowl', w: 22, h: 9 }),
 ]
