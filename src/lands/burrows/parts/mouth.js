@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import { bark, lip } from './bark.js'
 
 const R = Math.round

@@ -2,7 +2,8 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { speck } from '../../kit/paint/raster.js'
-import { smooth, toward } from '../../kit/behind/marks.js'
+import { smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 
 // The light that falls down the hare's shaft: a beam that widens and thins out on its way, and a pool of it on the
 // floor. By day it is cold and pale, at night there is only what the moon can spare.

@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { picture } from '../../kit/parts/switches/pictures.js'
 import { plot } from '../../kit/parts/loads/pictures.js'
 import { riddle, scrawl } from './riddles.js'

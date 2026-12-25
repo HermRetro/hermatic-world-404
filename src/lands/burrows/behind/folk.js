@@ -1,5 +1,6 @@
 import { ink } from '../../../art/brush.js'
-import { halo, smooth, stamp, toward } from '../../kit/behind/marks.js'
+import { halo, smooth, stamp } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { behindOf, groundAt, sound } from '../../kit/behind/stage.js'
 import { near, period, windows } from '../look/far.js'
 

@@ -1,6 +1,6 @@
 import { at } from '../../kit/place.js'
 import { oddCount } from '../../kit/parts/finds/plinth.js'
-import { person } from '../../kit/parts/people.js'
+import { person } from '../../kit/parts/folk/person.js'
 import { people } from '../texts.js'
 
 // The curator sits in his booth until somebody has given him something. From then on he goes from case to case all

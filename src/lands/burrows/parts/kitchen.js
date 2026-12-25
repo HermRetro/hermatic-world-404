@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { eighth, tunes } from '../../kit/tunes.js'
 import { size } from '../../kit/tiles.js'
-import { circle } from '../../kit/parts/finds/rings.js'
+import { circle } from '../../kit/ring.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { pots, ring, sill, placeOf } from './pot.js'
 

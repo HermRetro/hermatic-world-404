@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { breathOf } from './breath.js'
 
 const R = Math.round

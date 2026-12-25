@@ -1,5 +1,5 @@
 import { breathOf } from './breath.js'
-import { toward } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 
 // Between the wet stones of the kitchen somebody lives who has never been asked in. What is to be seen of them are
 // their eyes: after her, wherever she goes, and while she sits all of them on one thing.

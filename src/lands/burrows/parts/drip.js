@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { roofOver, floorUnder } from '../../kit/parts/machinery.js'
+import { roofOver, floorUnder } from '../../kit/parts/movers/machinery.js'
 
 const R = Math.round
 const gravity = 700

@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 
 const stool = still(20, 16, (b) => {
   b.d(ink, 0, 2, 20, 5)
