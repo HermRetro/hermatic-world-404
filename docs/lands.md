@@ -121,7 +121,7 @@ Three things that surprise everybody once:
 
 ## Her body
 
-`h.x`, `h.y` is the middle of her feet. She is 16 px wide and 34 tall, 20 when she crawls; below the knees she narrows, so slopes carry her. On her knees she does not get up a step of a whole square: a crawl needs level ground in front of it and all the way. All of this was played with keys.
+`h.x`, `h.y` is the middle of her feet. She is 16 px wide and 34 tall, 20 when she crawls; below the knees she narrows, so slopes carry her. On her knees she gets up a step of one square as well, only slower, where the roof before the step lies three squares over the lower ground. All of this was played with keys.
 
 | her numbers                               |          |
 | ----------------------------------------- | -------- |
