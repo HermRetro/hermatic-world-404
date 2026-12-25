@@ -14,7 +14,8 @@ import { gold } from '../../../src/lands/kit/parts/squares/gold.js'
 import { greatHole, maskOf } from '../../../src/lands/kit/parts/squares/great-hole.js'
 import { hole } from '../../../src/lands/kit/parts/squares/hole.js'
 import { greats, squares } from '../../../src/lands/kit/parts/squares/list.js'
-import { square, squareAt } from '../../../src/lands/kit/parts/squares/square.js'
+import { cells, cellState, painted, paintFrame, paintPicture } from '../../../src/lands/road/picture.js'
+import { square } from '../../../src/lands/kit/parts/squares/square.js'
 
 const [left, top] = bench.at
 const names = Object.keys(squares)
@@ -551,4 +552,61 @@ test('the bench stands on nobody else', () => {
   const w = lands().wake(g, null)
   assert.ok(!w.plane.landAt(left + 10, top + 100))
   assert.ok(gold().places.length === 8)
+})
+
+// ---- the picture in the cabin ----
+
+/** Something to paint on that only remembers which parts of the picture were laid down. */
+function canvasOf() {
+  const parts = []
+  const marks = []
+  const ctx = { drawImage: (image, ...at) => parts.push(at) }
+  return { b: { ctx, d: (...mark) => marks.push(mark) }, parts, marks }
+}
+
+// The painting itself is made once, on a canvas that does nothing here.
+class Blank {
+  getContext() {
+    return new Proxy({}, { get: () => () => {}, set: () => true })
+  }
+}
+test.before(() => (globalThis.OffscreenCanvas = /** @type {any} */ (Blank)))
+test.after(() => delete globalThis.OffscreenCanvas)
+
+test('the picture has a cell for each of the sixty-four, high lands high and deep ones deep', () => {
+  assert.equal(cells.length, 64)
+  assert.deepEqual([...cells].sort(), [...names].sort())
+  assert.equal(cells[0], 'sleeper-1')
+  assert.equal(cells[27], 'gold')
+  assert.equal(cells[63], 'seam-2')
+})
+
+test('a cell is bare, a line, or painted', () => {
+  const found = new Set(['square:marsh-2', 'home:marsh-3', 'square:marsh-3'])
+  assert.equal(cellState(found, 'marsh-1'), 'bare')
+  assert.equal(cellState(found, 'marsh-2'), 'seen')
+  assert.equal(cellState(found, 'marsh-3'), 'home')
+  assert.equal(painted(found), 1)
+  for (const size of [48, 192]) {
+    const { b, parts } = canvasOf()
+    paintPicture(b, 100, 50, found, { size })
+    const n = size / 8
+    const [col, row] = [cells.indexOf('marsh-3') % 8, Math.floor(cells.indexOf('marsh-3') / 8)]
+    assert.deepEqual(parts, [[col * n, row * n, n, n, 100 + col * n, 50 + row * n, n, n]])
+  }
+})
+
+test('a part that has just come home is painted bit by bit', () => {
+  const found = new Set(['home:marsh-3'])
+  const { b, parts } = canvasOf()
+  paintPicture(b, 0, 0, found, { size: 192, fresh: { 'marsh-3': 0.5 } })
+  assert.equal(parts[0][3], 12)
+  const none = canvasOf()
+  paintPicture(none.b, 0, 0, found, { size: 192, fresh: { 'marsh-3': 0 } })
+  assert.equal(none.parts.length, 0)
+})
+
+test('the lamp of the picture burns once the corner of its frame is back', () => {
+  assert.ok(!paintFrame(canvasOf().b, 0, 0, new Set()))
+  assert.ok(paintFrame(canvasOf().b, 0, 0, new Set(['home:blank-2'])))
 })
