@@ -21,7 +21,7 @@ export default [
   { does: 'puzzle 2: the soap from the shelf into the footbath', at: [75, 36], gives: ['cup', 'page:nell-2'] }, // prettier-ignore
   { does: 'puzzle 3: Sluice, Pump, Pump, until the pool runs over', at: [7, 36], needs: ['pumped'], gives: ['chute'] }, // prettier-ignore
   { does: 'puzzle 4: the Well dry under the otter, and three seconds of sitting', at: [176, 74], needs: ['pumped'], gives: ['gear:cable'] }, // prettier-ignore
-  { does: 'puzzle 6: the eel lulled in the Pump House, its pot plugged to the jar', at: [165, 54], needs: ['gear:cable'], gives: ['jar-pump'] }, // prettier-ignore
+  { does: 'puzzle 6: the eel lulled in the Pump House, its pot plugged to the jar', at: [164, 52], needs: ['gear:cable'], gives: ['jar-pump'] }, // prettier-ignore
   { does: 'puzzle 6: the waking eel up into the Nave with the Sluice, lulled, plugged to the jar', at: [86, 36], needs: ['gear:cable'], gives: ['lift'] }, // prettier-ignore
   { does: 'puzzle 6: the waking eel up into the Baths with the Plug, lulled, plugged to the clamp', at: [44, 12], needs: ['gear:cable'], gives: ['jar-table'] }, // prettier-ignore
   { does: 'puzzle 7: the Nave full, the eel asleep in it, its pot plugged to the rod', at: [83, 36], needs: ['gear:cable', 'pumped'], gives: ['main'] }, // prettier-ignore

@@ -274,8 +274,10 @@ function wave(it, b, flow) {
 function follow(it, w, head) {
   const h = w.hero
   if (it.shown === 'seen' || it.land.state.fresh) return
-  if (h.ride || h.hold || Math.abs(h.vx) > 20 || w.lands.get(it.land.id) !== it.land) {
-    if (it.shown) w.gaze = null
+  // What goes on running, like the gutter, is not looked at for ever.
+  const over = it.flow.at >= it.whole + tail
+  if (over || h.ride || h.hold || Math.abs(h.vx) > 20 || w.lands.get(it.land.id) !== it.land) {
+    if (it.shown && !over) w.gaze = null
     it.shown = 'seen'
     return
   }

@@ -12,9 +12,11 @@ const gully = {
   always: true,
   layer: -1,
   start(it) {
-    it.since = null
+    // Loaded with a pool that is too full, it has been running for a long time.
+    const full = it.land.kept.b > 1
+    it.since = full ? -99 : null
     it.lip = it.y + 8
-    it.soaked = it.land.kept.b > 1 ? 1 : 0
+    it.soaked = Number(full)
   },
   step(it, w, dt) {
     const over = brim(it)
@@ -91,7 +93,11 @@ const stuffed = {
     if (!pipe.flow || pipe.flow.at < pipe.whole) return
     // First it swells, then everything goes down with one long slurp.
     it.swells = (it.swells ?? 0) + dt
-    if (it.swells < dt * 1.5) w.call('gurgle', it.x, it.y, it, 160)
+    if (it.swells < dt * 1.5) {
+      w.call('gurgle', it.x, it.y, it, 160)
+      // Whoever has followed the water sees what it does here.
+      if (w.gaze) w.glance(it.x, it.y - 20, 3)
+    }
     if (it.swells < 1.2) return
     it.free = 0.01
     w.call('suck', it.x, it.y - 10, it, 200)

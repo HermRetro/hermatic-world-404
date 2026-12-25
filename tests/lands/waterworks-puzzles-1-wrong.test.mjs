@@ -174,3 +174,18 @@ test('The otter keeps its room over a save, on the dry floor as well as in the w
     assert.ok(world.thing('otter').deep <= 0)
   }
 })
+
+test('The picture follows the water of the gutter once, not for as long as it runs, and never after a load', () => {
+  const world = begin([176, 74], { kept: { b: 1, n: 2, w: 0 } })
+  work(world.w, world.land, 'plug')
+  calm(world)
+  Object.assign(world.land.kept, { b: 1, n: 1, w: 1 })
+  work(world.w, world.land, 'pump')
+  assert.ok(world.run('', 3000, () => world.w.on(world.land, 'chute')))
+  world.run('', 900)
+  assert.ok(!world.w.gaze || world.w.gaze.until < world.w.time)
+  assert.notEqual(world.thing('gutter').since, null, 'though it still runs')
+  const again = loaded(world, [176, 74])
+  again.run('', 300)
+  assert.ok(!again.w.gaze || again.w.gaze.until < again.w.time)
+})
