@@ -23,6 +23,8 @@ export const hang = 1
 export const swim = 2
 // Where her hands are on a rope: the square they are in is the one she hangs at.
 export const palms = 18
+// No stroke of hers is as fast as this.
+const plunging = 160
 // Where the rules look for the rope she hangs from.
 const grips = [26, 18, 1]
 
@@ -183,6 +185,8 @@ export function walker(
       if (h.swimming) {
         settle()
         meet(swim, h)
+        // Faster than she swims, she goes on through water with two sides and out below.
+        if (Math.abs(h.vy) > plunging && w.pools.some((pool) => pool.thing?.two)) continue
         return
       }
       if (h.hold?.kind === 'rope') {
