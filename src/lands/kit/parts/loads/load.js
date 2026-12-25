@@ -38,11 +38,11 @@ function touching(it, h, deep = 0) {
 }
 const middle = (it, h) => touching(it, h, Math.max(0.01, sunk(it)))
 
-/** Whether it was put where it is, instead of being left behind: on a thing, or afloat. */
+/** Whether it was put where it is, instead of being left behind: on a thing that stays (no pail of a chain), or afloat. */
 function put(it) {
   let on = it.under
   while (carries(on) && on.kind.shapes) on = on.under
-  return carries(on) || (!!it.wet && it.kind.floats)
+  return (carries(on) && !on.kind.passes) || (!!it.wet && it.kind.floats)
 }
 
 // It is where it was put, and where that went meanwhile.
@@ -187,7 +187,8 @@ export function load({
       // Fallen onto her or set down at her feet, it lets her out first.
       if (!hero || !touching(it, hero)) it.inside = false
       else if (middle(it, hero)) it.inside = true
-      if (!(solid || seat) || it.inside || it.broken || it.stuck || holderOf(it)) return null
+      // A seat is a ledge: it holds only what comes down on it and never shuts her in.
+      if (!(seat || (solid && !it.inside)) || it.broken || it.stuck || holderOf(it)) return null
       const [left, right] = [it.x - it.w / 2, it.x + it.w / 2]
       if (it.turned) return seat ? null : { left, right, top: it.y - it.h, bottom: it.y + sunk(it) }
       const top = it.y - (seat || it.h) + sunk(it)

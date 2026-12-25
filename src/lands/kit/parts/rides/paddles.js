@@ -50,6 +50,8 @@ const pail = art.sprite(34, 16, (b) => {
 })
 
 const pailKind = {
+  // It only takes along what falls into it: no place to leave something.
+  passes: true,
   layer: 1,
   box(it) {
     const x = R(it.x)

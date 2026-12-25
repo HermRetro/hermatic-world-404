@@ -3,6 +3,7 @@ import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import { keep } from '../../../src/lands/index.js'
 import bench, { bough, far } from '../benches/loads.js'
+import { chair } from '../../../src/lands/kit/parts/loads/chair.js'
 import { lantern } from '../../../src/lands/kit/parts/loads/lantern.js'
 import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
@@ -430,6 +431,31 @@ test('What she left far away is at home before she is, and never comes before he
   assert.equal(w.lifted.size, 0)
 })
 
+test('A pail of a chain takes along what falls into it, but it is no place to leave something', () => {
+  for (const passes of [true, false]) {
+    const { w, h, run, thing, land } = open(bench, at(11))
+    const wheel = thing('wheel')
+    const pail = w.add(land, {
+      ...at(150, 10),
+      w: 60,
+      h: 16,
+      kind: {
+        passes,
+        box: (it) => ({ left: it.x - 30, right: it.x + 30, top: it.y - 8, bottom: it.y }),
+      },
+    })
+    w.gear.tools.carry.lift(wheel)
+    place(h, { x: pail.x, y: pail.y - 8 })
+    run('', 5)
+    run('down+use', 2)
+    run('', 30)
+    assert.ok(wheel.under === pail)
+    place(h, at(75))
+    run('', 400)
+    assert.equal(wheel.x === wheel.homeX, passes)
+  }
+})
+
 test('Put on a bough or afloat it stays, left on the ground it goes home', () => {
   const { w, h, run, thing, branch } = onBough()
   const [box, heavy] = [thing('crate'), thing('dropped')]
@@ -756,4 +782,21 @@ test('A lantern put away for good burns there when the game is loaded', () => {
   later.run('', 4)
   assert.ok(later.thing('shelf').has === later.thing('lantern'))
   assert.ok(later.thing('lantern').lit)
+})
+
+test('The seat of a chair carries her, and she can walk past it as well', () => {
+  const { h, w, land, run } = open(bench, at(2))
+  const it = w.add(land, { ...chair({ id: 'stool' }), ...at(5) })
+  run('', 30)
+  run('right', 200, () => h.x >= it.x)
+  assert.equal(h.y, floor)
+  run('jump', 30)
+  run('', 120)
+  assert.ok(h.ground === it)
+  assert.equal(h.y, it.y - 11)
+  run('', 60)
+  assert.ok(h.ground === it)
+  run('right', 30)
+  run('', 30)
+  assert.equal(h.y, floor)
 })

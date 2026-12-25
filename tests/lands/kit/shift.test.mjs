@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { follow, followLand } from '../../../src/scene/camera.js'
+import { flood } from '../../../src/lands/kit/paint/flood.js'
+import { waters } from '../../../src/lands/kit/paint/water.js'
 import { open } from '../../helpers/land.mjs'
 import screen, { left, period, top } from '../benches/screen.js'
 
@@ -110,4 +112,27 @@ test('The camera keeps the way it still had to go', () => {
     step(moved)
     assert.ok(Math.abs(moved.x - straight.x - period) < 0.001, name + ' ' + (moved.x - straight.x))
   }
+})
+
+test('The waves of a pool go on without a break', () => {
+  const strokes = (shifted) => {
+    const all = []
+    const state = { globalAlpha: 1, fillStyle: '', canvas: { width: 640, height: 320 } }
+    let along = 0
+    const own = {
+      getTransform: () => ({ e: -shifted, f: 0 }),
+      translate: (x) => (along += x),
+      restore: () => (along = 0),
+      fillRect: (x, y, w, h) => all.push([state.fillStyle, x + along - shifted, y, w, h].join()),
+    }
+    const ctx = new Proxy(state, { get: (_, name) => own[name] ?? state[name] ?? (() => {}) })
+    const plane = { filled: () => false, wet: () => false, bitsAt: () => 0 }
+    const w = { plane, pools: [], shifted }
+    const pool = { left: 40 + shifted, top: 100, right: 600 + shifted, bottom: 200, level: 100 }
+    flood({ ctx }, w, waters({}), pool, 1.5)
+    return all
+  }
+  const before = strokes(0)
+  assert.ok(before.length > 20)
+  assert.deepEqual(strokes(1280), before)
 })
