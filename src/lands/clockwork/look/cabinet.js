@@ -14,8 +14,8 @@ export function cabinet({
     ['#65363d', 21],
     ['#2d1828', 23],
   ],
-  wood = ['#4a2838', '#432433', '#3a202f', '#32192b'],
-  ring = '#573241',
+  wood = ['#4a2838', '#432433', '#3a202f', '#32192b', '#291728', '#211624'],
+  ring = ['#573241', '#513040', '#46293a', '#3b2234', '#2f1c2d', '#251828'],
   deep = '#191420',
 } = {}) {
   const lid = cap.map((one) => tint(one))
@@ -25,7 +25,7 @@ export function cabinet({
     while (n < to) edge[n++] = tint(tone)
   const frame = n
   const [grain, dark] = [wood.map((one) => tint(one)), tint(deep)]
-  const lines = tint(ring)
+  const rings = ring.map((one) => tint(one))
   return {
     soft: false,
     deep,
@@ -36,13 +36,14 @@ export function cabinet({
       // Boards stand upright beside each other, each with its own grain.
       const board = Math.floor(x / 48)
       const shade = speck(board, 7, 5)
-      if (inside > 50 + 10 * drift(x * 0.05, y * 0.05, 4)) return dark
       if (((x % 48) + 48) % 48 === 0) return dark
       const flow = drift(x * 0.035 + board * 3, y * 0.012, 6) * 9
       const line = flow - Math.floor(flow)
-      if (line < 0.12) return lines
-      const level = Math.floor((inside - frame) / 9 + shade * 1.4)
-      return grain[Math.min(grain.length - 1, level)]
+      // The farther in, the darker, until it is as dark as the rock beside it.
+      const deeper = 1.5 * drift(x * 0.05, y * 0.05, 4)
+      const level = Math.floor((inside - frame) / 6 + shade * 1.4 + deeper)
+      if (level >= grain.length) return dark
+      return line < 0.12 ? rings[level] : grain[level]
     },
   }
 }

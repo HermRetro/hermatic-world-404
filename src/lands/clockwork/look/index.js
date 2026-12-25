@@ -29,7 +29,9 @@ const works = trains({
     [51, 31, 52, 35],
     [1, 60, 39, 73],
     [59, 63, 79, 71],
-    [24, 82, 39, 91],
+    // Not behind the chain to the mines.
+    [24, 82, 29, 91],
+    [33, 82, 39, 91],
     [40, 78, 58, 93],
     [101, 81, 135, 92],
     [161, 66, 172, 74],
@@ -40,23 +42,26 @@ const works = trains({
 
 export const look = {
   materials: {
-    // The mountain.
-    1: overhead(
-      dusted(
-        earth({
-          floor: ['#ffe3a0', '#d9a45c', '#8a6040', '#5a4034', '#3b2c2c'],
-          floorDepths: [2, 4, 9, 17, 28],
-          roof: ['#7a5a40', '#4d3a32', '#2f2529'],
-          roofDepths: [2, 7, 15],
-          side: ['#a8744a', '#5a4034', '#33282b'],
-          sideDepths: [2, 7, 15],
-          deep,
-          joint: '#3b2c2c',
-          fleck: '#fff6cf',
-        }),
+    // The mountain. Where it meets the wood the line between them wanders.
+    1: {
+      ...overhead(
+        dusted(
+          earth({
+            floor: ['#ffe3a0', '#d9a45c', '#8a6040', '#5a4034', '#3b2c2c'],
+            floorDepths: [2, 4, 9, 17, 28],
+            roof: ['#7a5a40', '#4d3a32', '#2f2529'],
+            roofDepths: [2, 7, 15],
+            side: ['#a8744a', '#5a4034', '#33282b'],
+            sideDepths: [2, 7, 15],
+            deep,
+            joint: '#3b2c2c',
+            fleck: '#fff6cf',
+          }),
+        ),
       ),
-    ),
-    2: overhead(cabinet({ deep })),
+      mingles: true,
+    },
+    2: { ...overhead(cabinet({ deep })), mingles: true },
     // Floors that are walked on, laid lengthwise.
     3: timber({
       face: '#6b4238',
