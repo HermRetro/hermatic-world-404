@@ -1,13 +1,14 @@
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../../lighting/lights.js'
 import { ink, cream } from '../../../../art/brush.js'
-import { being, mood, since, luck, beat, blinks, pleases } from './being.js'
+import { mood, since, luck, beat, pleases } from './being.js'
+import { animal, blinks } from './manners.js'
 import { swim, wet } from '../../steer.js'
 
 const links = 26
 const skin = ['#d9f7c4', '#5fb7a2', '#2f6f7d', '#17304d']
 
-const kind = being('eel', {
+const kind = animal('eel', {
   layer: 1,
   start(it) {
     // Its body goes wherever its head has been.

@@ -116,6 +116,7 @@ export function landView() {
       for (const land of lands) uncover(ctx, land, view)
       w.gear.paint(b, t, ctx)
       w.bits.paint(b)
+      for (const it of things) it.kind.shade?.(it, shining(ctx), view)
       ctx.restore()
       wrong(ctx, g, view, lands.map(scene), things)
       if (w.dark > 0.02) {

@@ -1,4 +1,5 @@
-import { being, mood, since, beat, blinks, breath } from './being.js'
+import { mood, since, beat, breath } from './being.js'
+import { animal, blinks } from './manners.js'
 import { pose, redraw, sided } from './art.js'
 import { stand, walkTo, face, clamber, groundAt, sees } from '../../steer.js'
 import { ink, violet } from '../../../../art/brush.js'
@@ -87,7 +88,7 @@ const turned = pose(back, { foot: 9 })
 const steps = step.map((rows) => pose(rows, { foot: 9 }))
 const sleeps = pose(curled, { foot: 9 })
 
-const kind = being('cat', {
+const kind = animal('cat', {
   layer: 1,
   start(it, w) {
     it.places = [[0, 0], ...(it.spots ?? [])].map(([dx, dy]) => {

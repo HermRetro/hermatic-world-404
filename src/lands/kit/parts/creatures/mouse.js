@@ -1,4 +1,5 @@
-import { being, mood, since, luck, beat, blinks, pleases, kin, nearest } from './being.js'
+import { mood, since, luck, beat, pleases, kin, nearest } from './being.js'
+import { animal, blinks } from './manners.js'
 import { pose, sided, redraw } from './art.js'
 import { stand, walkTo, flee, face, toward, clamber } from '../../steer.js'
 import { small, grab, drop } from './mouths.js'
@@ -40,7 +41,7 @@ const crouch = [
 const poses = [run, reach, sit, nibble, crouch].map((rows) => pose(rows, { foot: 8 }))
 const shut = pose(redraw(sit, 3, '.....KKggggKKK..'), { foot: 8 })
 
-const kind = being('mouse', {
+const kind = animal('mouse', {
   layer: 2,
   start(it) {
     it.goal = it.homeX

@@ -1,4 +1,5 @@
-import { being, mood, since, luck, beat, blinks, breath, pleases, nearest } from './being.js'
+import { mood, since, luck, beat, breath, pleases, nearest } from './being.js'
+import { animal, blinks } from './manners.js'
 import { cast, hull, limb, sided } from './art.js'
 import { ink, plum, rose, cream } from '../../../../art/brush.js'
 import { bring, stand, walkTo, face, clamber, footing, sees } from '../../steer.js'
@@ -84,7 +85,7 @@ const headed = (shut, open) =>
 const heads = [headed(false, false), headed(true, false), headed(false, true)]
 const nods = { stand: [9, -9], walk: [10, -8], lean: [11, -4], eat: [11, 2], full: [9, -9] }
 
-const kind = being('goat', {
+const kind = animal('goat', {
   layer: 2,
   start(it) {
     it.goal = it.homeX

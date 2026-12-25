@@ -1,4 +1,5 @@
-import { being, mood, since, pleases, startling, blinks } from './being.js'
+import { mood, since, pleases, startling } from './being.js'
+import { animal, blinks } from './manners.js'
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { drawSquare } from '../squares/faces.js'
 import { loose } from './mouths.js'
@@ -8,7 +9,7 @@ import { loose } from './mouths.js'
 // on something that does not move, until it is the tail.
 const side = 16
 
-const kind = being('snake', {
+const kind = animal('snake', {
   layer: 1,
   // It is as long as its road, so its own middle says little about where it is.
   always: true,

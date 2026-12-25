@@ -1,4 +1,5 @@
-import { being, mood, since, beat } from './being.js'
+import { mood, since, beat } from './being.js'
+import { animal } from './manners.js'
 import { groundAt } from '../../steer.js'
 import { ink, plum, violet, cream } from '../../../../art/brush.js'
 
@@ -16,7 +17,8 @@ const tones = {
 }
 const heart = ['.RR.RR.', 'RPRRRRR', 'RRRRRRR', '.RRRRR.', '..RRR..', '...R...']
 
-const kind = being('beetles', {
+const kind = animal('beetles', {
+  holds: () => true,
   layer: 1,
   start(it, w) {
     survey(it, w)

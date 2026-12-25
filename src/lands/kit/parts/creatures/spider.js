@@ -1,6 +1,7 @@
 import { emit } from '../../../../lighting/lights.js'
 import { warm } from '@hermretro/hermatic-engine/rendering/batch'
-import { being, mood, since, beat, blinks } from './being.js'
+import { mood, since, beat } from './being.js'
+import { animal, blinks } from './manners.js'
 import { pose, sided, limb } from './art.js'
 
 const body = [
@@ -32,7 +33,7 @@ const shut = pose(
   { colors },
 )
 
-const kind = being('spider', {
+const kind = animal('spider', {
   layer: 2,
   box: (it) => ({
     left: Math.round(it.x) - 11,
@@ -112,7 +113,7 @@ export const spider = (options = {}) => ({
   ...options,
 })
 
-const net = being('web', {
+const net = animal('web', {
   layer: 2,
   start(it, w) {
     it.sag = 0

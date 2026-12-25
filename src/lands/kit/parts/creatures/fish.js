@@ -1,4 +1,5 @@
-import { being, mood, since, beat, kin, luck, pleases } from './being.js'
+import { mood, since, beat, kin, luck, pleases } from './being.js'
+import { animal } from './manners.js'
 import { pose } from './art.js'
 import { swim, wet } from '../../steer.js'
 
@@ -29,7 +30,8 @@ const arrow = [
   [-31, -3],
 ]
 
-const kind = being('fish', {
+const kind = animal('fish', {
+  holds: (it) => it.mood === 'roam',
   layer: 1,
   start(it) {
     it.each = new Float32Array(it.count * 2)
