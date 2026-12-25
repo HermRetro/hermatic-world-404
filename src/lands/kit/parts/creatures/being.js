@@ -21,14 +21,6 @@ const seedOf = (text) => {
   return n
 }
 
-// How long they look at something that was finished.
-const regarding = 1.2
-const standing = (it, w) => {
-  const x = Math.round(it.x)
-  const y = Math.round(it.y)
-  return !!it.under || w.plane.filled(x, y, y + 2) || w.plane.boards(x, y)
-}
-
 /** An animal's kind. `start`, `step`, `hear` and `paint` are its own; the rest is taken care of. */
 export function being(name, hooks) {
   const { start, step, hear, ...rest } = hooks
@@ -50,7 +42,7 @@ export function being(name, hooks) {
     it.clock = 0
     it.moodAt = 0
     it.dir = it.face ?? (it.seed % 2 ? 1 : -1)
-    it.fear = it.regards = 0
+    it.fear = 0
     it.vx = it.vy = 0
     it.under = null
     it.upwards ??= !!it.turned
@@ -70,26 +62,8 @@ export function being(name, hooks) {
     it.gap = Math.hypot(h.x - it.x, h.y - 16 - (it.y - it.h / 2))
     it.fear = Math.max(0, it.fear - dt * 0.6)
     if (it.gap < (it.shy ?? 70) && hasty(h) && !w.reeling) it.fear = Math.min(1, it.fear + dt * 6)
-    if (w.time < it.regards && !it.fear) return
     step(it, w, dt)
   }
-  // Something was finished near it, see `done`. Whatever has its feet on the ground stops and looks.
-  kind.regard = (it, w, x) => {
-    if (it.away || it.fear || !standing(it, w)) return
-    it.regards = w.time + regarding
-    if (Math.abs(x - it.x) > 4) it.dir = Math.sign(x - it.x)
-  }
-  const { paint } = kind
-  if (paint)
-    kind.paint = (it, b, w, t) => {
-      // Its head goes up, and with it everything else, for as long as a hop lasts.
-      const up = !w.reduced && it.regards - w.time > regarding - 0.2
-      if (!up) return paint(it, b, w, t)
-      b.ctx.save()
-      b.ctx.translate(0, -2)
-      paint(it, b, w, t)
-      b.ctx.restore()
-    }
   kind.hear = (it, w, call) => {
     if (it.away) return
     if (startling.has(call.name)) it.fear = 1

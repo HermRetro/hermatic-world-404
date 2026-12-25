@@ -1,4 +1,5 @@
-import { being, startling, mood, since, beat, blinks, hasty, pleases, nearest } from './being.js'
+import { startling, mood, since, beat, hasty, pleases, nearest } from './being.js'
+import { animal, blinks } from './manners.js'
 import { pose, sided } from './art.js'
 import { groundAt } from '../../steer.js'
 import { light, grab, drop } from './mouths.js'
@@ -51,7 +52,8 @@ const hill = pose(
   { foot: 12 },
 )
 
-const kind = being('mole', {
+const kind = animal('mole', {
+  holds: (it) => it.mood === 'up',
   layer: 1,
   start(it, w) {
     it.places = [[0, 0], ...(it.holes ?? [])].map(([dx, dy]) => {

@@ -641,12 +641,13 @@ test('Everybody goes home when she has been away for a while', () => {
 test('The same steps always lead to the same animals, and forty of them cost little', () => {
   const life = () => {
     const { h, w, land, run } = open(bench, { x: bench.at[0] + 700, y: bench.at[1] + 280 })
-    const start = performance.now()
+    // The time of the processor: how busy the machine is with other things says nothing here.
+    const start = process.cpuUsage()
     run('right', 300)
     w.call('tune:tide', h.x, h.y, null, 500)
     run('', 300)
     run('left+jump', 300)
-    return [snapshot(land), (performance.now() - start) / 900, h.x]
+    return [snapshot(land), process.cpuUsage(start).user / 1000 / 900, h.x]
   }
   const [a, , x] = life()
   const [b, cost, y] = life()

@@ -1,5 +1,7 @@
-import { being, mood, since, beat } from './being.js'
+import { mood, since, beat } from './being.js'
+import { animal } from './manners.js'
 import { groundAt } from '../../steer.js'
+import { emit } from '../../../../lighting/lights.js'
 import { ink, plum, violet, cream } from '../../../../art/brush.js'
 
 // Beetles that carry the page away, a pixel at a time, and put it together again
@@ -16,7 +18,8 @@ const tones = {
 }
 const heart = ['.RR.RR.', 'RPRRRRR', 'RRRRRRR', '.RRRRR.', '..RRR..', '...R...']
 
-const kind = being('beetles', {
+const kind = animal('beetles', {
+  holds: () => true,
   layer: 1,
   start(it, w) {
     survey(it, w)
@@ -36,7 +39,7 @@ const kind = being('beetles', {
     if (beat(it, w, 8)) it.stop = blocked(it, w)
     if (it.fear > 0.4) return void mood(it, 'freeze')
     if (it.mood === 'freeze') {
-      if (since(it) < 1.4 || it.fear > 0) return
+      if (since(it) < (it.lamps ? 3 : 1.4) || it.fear > 0) return
       mood(it, 'work')
     }
     if (it.done === it.cells.length) return
@@ -56,6 +59,17 @@ const kind = being('beetles', {
       if (from < long && next >= long) lay(it, w)
       if (next >= 2 * long) it.at[n] = 0
     }
+  },
+  // Frightened, they put out their lamps and hold their breath.
+  light(it) {
+    if (!it.lamps || it.mood === 'freeze') return null
+    const lights = []
+    for (let n = 0; n < it.count; n++) {
+      if (it.at[n] < 0) continue
+      const { x, y } = place(it, it.at[n])
+      lights.push({ x, y: y - 6, radius: 26 })
+    }
+    return lights
   },
   paint(it, b, w, t) {
     burrow(it, b)
@@ -86,10 +100,16 @@ const kind = being('beetles', {
       const s = it.at[n]
       if (s < 0 && !ready) continue
       const out = s < long
-      const { x, y } = spot(it, Math.max(0, out ? s : 2 * long - s))
+      const { x, y } = place(it, s)
       const dir = (out ? 1 : -1) * it.way
       const walks = it.mood === 'work' && !ready && !w.reduced
       one(b, Math.round(x), Math.round(y), dir, walks ? Math.floor(t * 9 + n) % 2 : 0)
+      if (it.lamps) {
+        const lit = it.mood !== 'freeze'
+        b.d(ink, Math.round(x) - dir * 3 - 1, Math.round(y) - 6, 3, 3)
+        b.d(lit ? '#fff5d9' : violet, Math.round(x) - dir * 3, Math.round(y) - 5, 1, 1)
+        if (lit) emit(b.ctx, x, y - 5, 26, '#99e3ca', 0.4)
+      }
       if (!out || ready) continue
       const { tone } = it.cells[(it.done + n) % it.cells.length]
       // Frightened, they lie flat, and only what they carry sticks out.
@@ -99,6 +119,12 @@ const kind = being('beetles', {
     }
   },
 })
+
+// Where the one is that has gone `s` pixels of its round, out and back.
+const place = (it, s) => {
+  const long = it.path.length * 2 - 2
+  return spot(it, Math.max(0, s < long ? s : 2 * long - s))
+}
 
 function one(b, x, y, dir, foot) {
   b.d(ink, x - 3, y - 4, 7, 4)
@@ -176,7 +202,8 @@ function lay(it, w) {
  * Beetles that carry single pixels along the ground to `to: [dx]` and set them up there, row by row, as
  * `picture`: rows of letters (P peach, R rose, T teal, M mint, C cream, V violet), a clue or a sign. Once it is
  * whole, the signal `sets` goes on, for good with `keep` (give it an `id` then). Anything in their road stops
- * them until it is taken away, she included; running feet make them lie flat.
+ * them until it is taken away, she included; running feet make them lie flat. With `lamps: true` each has a
+ * small lamp on its back, and puts it out for three seconds when it is frightened.
  */
 export const beetles = (options = {}) => ({
   kind,

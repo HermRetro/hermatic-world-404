@@ -1,4 +1,5 @@
-import { being, mood, since, luck, beat, blinks, breath, pleases, hasty, startling } from './being.js'
+import { mood, since, luck, beat, breath, pleases, hasty, startling } from './being.js'
+import { animal, blinks } from './manners.js'
 import { cast, hull, limb, sided } from './art.js'
 import { ink, plum, rose, peach, cream } from '../../../../art/brush.js'
 import { bring, heave, stand, stride, walkTo, face, footing } from '../../steer.js'
@@ -75,7 +76,7 @@ const heads = [skull(false), skull(true)]
 // Where the head hangs in each mood, from its foot.
 const nods = { root: [13, 2], sleep: [12, 2], turn: [14, -7], charge: [15, -1], dazed: [12, -2] }
 
-const kind = being('boar', {
+const kind = animal('boar', {
   layer: 2,
   start(it) {
     it.goal = it.homeX

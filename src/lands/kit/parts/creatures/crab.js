@@ -1,4 +1,5 @@
-import { being, mood, since, luck, beat, blinks, nearest } from './being.js'
+import { mood, since, luck, beat, nearest } from './being.js'
+import { animal, blinks } from './manners.js'
 import { pose, redraw, sided, limb } from './art.js'
 import { ink, cream } from '../../../../art/brush.js'
 import { bring, heave, stand, walkTo, footing } from '../../steer.js'
@@ -41,7 +42,7 @@ const housed = (spec) => ({
 // How high it carries its house.
 const legs = 5
 
-const kind = being('crab', {
+const kind = animal('crab', {
   layer: 3,
   start(it, w) {
     it.goal = it.homeX

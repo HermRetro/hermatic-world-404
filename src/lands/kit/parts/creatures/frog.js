@@ -1,4 +1,5 @@
-import { being, mood, since, luck, beat, blinks, pleases, kin, nearest } from './being.js'
+import { mood, since, luck, beat, pleases, kin, nearest } from './being.js'
+import { animal, blinks } from './manners.js'
 import { pose, sided, redraw, limb, blob } from './art.js'
 import { stand, heave, leap, face, footing, room, wet } from '../../steer.js'
 
@@ -110,7 +111,7 @@ const sizes = {
   },
 }
 
-const kind = being('frog', {
+const kind = animal('frog', {
   layer: 2,
   // It gives way under a foot: a small one for a moment, a big one like a spring.
   box: (it) =>

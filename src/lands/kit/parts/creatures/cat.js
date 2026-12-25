@@ -1,4 +1,5 @@
-import { being, mood, since, beat, blinks, breath } from './being.js'
+import { mood, since, beat, breath } from './being.js'
+import { animal, blinks } from './manners.js'
 import { pose, redraw, sided } from './art.js'
 import { stand, walkTo, face, clamber, groundAt, sees } from '../../steer.js'
 import { ink, violet } from '../../../../art/brush.js'
@@ -87,7 +88,7 @@ const turned = pose(back, { foot: 9 })
 const steps = step.map((rows) => pose(rows, { foot: 9 }))
 const sleeps = pose(curled, { foot: 9 })
 
-const kind = being('cat', {
+const kind = animal('cat', {
   layer: 1,
   start(it, w) {
     it.places = [[0, 0], ...(it.spots ?? [])].map(([dx, dy]) => {
@@ -119,21 +120,25 @@ const kind = being('cat', {
     }
     if (it.pace) {
       const sway = w.reduced ? 0 : Math.sin(t * 3) * 1.5
-      tail(d, 9, -7, (i) => -9 - i * 0.35 + (sway * i) / 9)
+      tail(d, 9, -7, (i) => -9 - i * 0.35 + (sway * i) / 9, it.dye)
       return steps[Math.floor(it.clock * (it.pace > 60 ? 11 : 7)) % 2](b, x, y, dir, it.dye)
     }
     // The tail does the talking.
     const sway = w.reduced ? 0 : Math.sin(t * 2)
-    tail(d, 12, -3, (i) => -8 - 4 * Math.sin(i * 0.19) + i * 0.24 * sway)
+    tail(d, 12, -3, (i) => -8 - 4 * Math.sin(i * 0.19) + i * 0.24 * sway, it.dye)
     const bored = it.gap > 60 && since(it) % 11 > 7
     ;(bored ? turned : blinks(it, t, 4) ? slits : sits)(b, x, y, dir, it.dye)
+    if (it.collar && !bored) {
+      d(it.collar, -1, -8, 6, 1)
+      d('#ffcc87', 2, -7, 2, 2)
+    }
     if (it.mood === 'lap' && !w.reduced) purr(b, x, y - 19, t)
   },
 })
 
-function tail(d, long, v, at) {
-  for (let i = 0; i < long; i++) d(ink, at(i), v - i - 1, 4, 3)
-  for (let i = 0; i < long; i++) d(i > long - 4 ? '#c5b6b1' : violet, at(i) + 1, v - i, 2, 1)
+function tail(d, long, v, at, { V = violet, s = '#c5b6b1', K = ink } = {}) {
+  for (let i = 0; i < long; i++) d(K, at(i), v - i - 1, 4, 3)
+  for (let i = 0; i < long; i++) d(i > long - 4 ? s : V, at(i) + 1, v - i, 2, 1)
 }
 
 // Small waves in the air, as wide as it is content.
@@ -229,5 +234,6 @@ const moods = {
  * own, and sits in whichever is farthest from her; it only changes over while she cannot see it. Two
  * things bring it over on foot: her sitting still nearby, and the warmest lamp or fire within `keen` pixels,
  * beside which it falls asleep, even on a plate (it weighs half of her). Mice hide from it unless it sleeps.
+ * There are nine of them, in the `coats` of coats.js; `collar` is a colour.
  */
 export const cat = (options = {}) => ({ kind, w: 14, h: 14, weight: 0.5, keen: 190, shy: 0, ...options })

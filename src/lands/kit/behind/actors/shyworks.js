@@ -49,7 +49,7 @@ export function shyworks({ need = 24, air = airs.ember.mid, lamp = '#ffb46b', ..
         it.done = it.told = w.kept(it)
         it.keeps = true
         it.gauge = it.done ? 1 : 0
-        it.run = it.turned = 0
+        it.run = it.cranked = 0
         it.startled = 9
       },
       hold(it, w, dt) {
@@ -72,22 +72,22 @@ export function shyworks({ need = 24, air = airs.ember.mid, lamp = '#ffb46b', ..
       },
       step(it, w, dt) {
         this.work(it, w, dt)
-        const before = Math.floor(it.turned)
-        it.turned += dt * 1.5 * (it.done ? 0.5 : it.run)
-        if (Math.floor(it.turned) !== before && it.near) sound(it, w, 'gears', { volume: 0.5 })
+        const before = Math.floor(it.cranked)
+        it.cranked += dt * 1.5 * (it.done ? 0.5 : it.run)
+        if (Math.floor(it.cranked) !== before && it.near) sound(it, w, 'gears', { volume: 0.5 })
       },
       paint(it, b, s) {
         const { ctx, d, disk, line } = b
         const x = R(it.x)
         const foot = R(groundAt(it, it.x)) - 3
         const hot = it.run > 0 || it.done
-        const n = Math.floor(it.turned * 8)
+        const n = Math.floor(it.cranked * 8)
         const step = (k) => ((k % 8) + 8) % 8
         ctx.drawImage(frame(), x - 95, foot - 122)
         // What is caught in the middle of a move shivers once and is quiet.
         const caught = !s.w.reduced && it.startled < 0.3 ? 1 : 0
         const y = foot - 44 - caught
-        const crank = it.turned * 0.8
+        const crank = it.cranked * 0.8
         const px = x - 52 + 19 * Math.cos(crank)
         const py = y + 19 * S(crank)
         large(ctx, x - 52, y, step(n))
@@ -117,7 +117,7 @@ export function shyworks({ need = 24, air = airs.ember.mid, lamp = '#ffb46b', ..
         // Smoke that was already out cannot be taken back.
         const smoke = hot ? 1 : Math.max(0, 1 - it.startled / 2.5)
         for (let k = 0; k < 6 && smoke > 0; k++) {
-          const age = hot ? (it.turned * 0.4 + k / 6) % 1 : Math.min(1, k / 6 + it.startled * 0.1)
+          const age = hot ? (it.cranked * 0.4 + k / 6) % 1 : Math.min(1, k / 6 + it.startled * 0.1)
           const tone = age * (2 - smoke) < 0.5 ? '77' : '33'
           disk(
             air.rim + tone,

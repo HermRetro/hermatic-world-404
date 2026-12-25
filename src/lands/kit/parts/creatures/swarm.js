@@ -1,6 +1,7 @@
 import { emit } from '../../../../lighting/lights.js'
 import { gold } from '@hermretro/hermatic-engine/rendering/batch'
-import { being, mood, since, beat, kin, pleases } from './being.js'
+import { mood, since, beat, kin, pleases } from './being.js'
+import { animal } from './manners.js'
 import { sided } from './art.js'
 
 // Moths and fireflies move as one loose cloud. Where the middle of the cloud is
@@ -29,7 +30,7 @@ const home = (it) => {
   return [it.homeX + dx, it.homeY + dy]
 }
 
-const moth = being('moths', {
+const moth = animal('moths', {
   layer: 4,
   start(it) {
     it.open = 1
@@ -108,7 +109,7 @@ export const moths = (options = {}) => ({
   ...options,
 })
 
-const firefly = being('fireflies', {
+const firefly = animal('fireflies', {
   layer: 4,
   start(it) {
     it.glow = 1
