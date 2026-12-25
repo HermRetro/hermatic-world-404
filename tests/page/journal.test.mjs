@@ -432,7 +432,7 @@ test('At a fire the button for Up is lit until she has let the hours go by once'
   await hold('up', true)
   await run(80)
   assert.equal(await lit(), 0)
-  assert.ok(await page.evaluate(() => window.bench.game.wild.found.has('road/hours')))
+  assert.ok(await page.evaluate(() => window.bench.game.wild.found.has('known:hours')))
 })
 
 test('Two tabs with the same game open lose nothing of each other', async (t) => {

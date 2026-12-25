@@ -50,7 +50,7 @@ test('She is shown the key Up at a fire until she has let the hours go by once',
   assert.ok(w.sky.untold(h), 'a short press says nothing yet')
   run('down+up', 60)
   assert.equal(w.sky.untold(h), false)
-  assert.ok(w.found.has('road/hours'))
+  assert.ok(w.found.has('known:hours'))
   assert.ok(land)
 })
 

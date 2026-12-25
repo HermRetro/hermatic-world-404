@@ -54,6 +54,7 @@ When the page of a thing goes while something hangs on it:
 - A plate and a pan let go, and with them their signal. A lever stays as she left it. What was wound or pressed for some seconds (`button`, `cord`, `keyhole`, `chime`) runs down meanwhile.
 - A load in a niche or whatever else holds it goes and comes with that, and the signal of the niche is off as long.
 - A load on her head stays with her. Carried over the border and set down, it belongs to both sides until it goes home; there it has its page or `era` again.
+- Somebody who speaks stops in the middle. What they were about to give her is still owed, and they begin again when they are back.
 - She falls from a ring, a cable or a rope. A ride that carries her stays until she has got out. If its end has closed meanwhile, it takes her back.
 - A kind of your own says what ends with `leave(it, w)`, and with `runsOn: true` that it goes on.
 

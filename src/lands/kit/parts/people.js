@@ -1,4 +1,5 @@
 import { emit } from '../../../lighting/lights.js'
+import { hush } from '../text/speech.js'
 import { write } from '../text/write.js'
 import { inBed, poseOf, sounds } from './folk/attitude.js'
 import { apartFrom, beatOf, choose, fresh, owing } from './folk/beats.js'
@@ -83,6 +84,11 @@ const kind = {
     handle(it, w, dt)
     if (gap < 260) sounds(it, w)
     if (!it.sleeping && !it.paper && Math.abs(h.y - it.y) < 150) mutter(it, w, gap)
+  },
+  // What they were saying goes with their page. Whatever hangs on it is still owed, and they begin again.
+  leave(it, w) {
+    if (w.line?.it === it || (it.telling && it.telling.line === w.line)) hush(w)
+    Object.assign(it, { telling: null, paper: null, close: false, greeted: -1 })
   },
   push: (it, w, h, input, dt) => hurry(it, w, input.holdUse, dt),
   hear(it, w, { name, x, y, by }) {

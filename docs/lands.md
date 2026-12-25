@@ -303,7 +303,7 @@ Rules may change `h.vx`, `h.vy`, `h.flung`, and take her over:
 
 ## What everybody agreed on
 
-**Names.** With a colon they belong to the whole world and are asked for bare: `gear:` `item:` `tape:` `page:` `letter:` `sent:` `sky:` `odd:` `square:` `home:` `fire:` `lantern:` `girl:` `with:` `shelf:`. Everything else belongs to its land and is saved as `<land>/<id>`, a kept signal as `on:<land>/<name>`. No land sets a signal of another; what goes between lands is a name with a colon, listed in `tools/lands/agreed.mjs`. Never rename an `id` that was published.
+**Names.** With a colon they belong to the whole world and are asked for bare: `gear:` `item:` `tape:` `page:` `letter:` `sent:` `sky:` `odd:` `square:` `home:` `fire:` `lantern:` `girl:` `with:` `shelf:` `known:`. Everything else belongs to its land and is saved as `<land>/<id>`, a kept signal as `on:<land>/<name>`. No land sets a signal of another; what goes between lands is a name with a colon, listed in `tools/lands/agreed.mjs`. Never rename an `id` that was published.
 
 **Calls** creatures know: `thud crack splash bell knock whistle creak roar rustle pop clank gust hoot croak step land done hush` and `tune:<name>`. `thud crack roar pop` startle. Every bell calls `bell` and says with `sound` how it rings.
 

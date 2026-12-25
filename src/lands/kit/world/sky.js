@@ -12,7 +12,7 @@ import { dayLength, weatherTypes } from '../../../nature/climate.js'
 
 const hourLong = dayLength / 24
 // She has let the hours go by once and knows how.
-const learned = 'road/hours'
+const learned = 'known:hours'
 /** By a fire an hour goes by in so many seconds, while she sits there and holds Up. */
 const wound = 3
 const four = 4 + 4 / 60

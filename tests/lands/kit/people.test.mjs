@@ -698,7 +698,7 @@ const taker = () => ({
   ...lane(
     {
       p: person({ id: 'taker', look: 'fen', wants: { jar: { say: 'Oh.', sets: 'jammed' } } }),
-      r: rest({ id: 'niche', takes: 'jar', sets: 'full', keep: true, style: 'pedestal' }),
+      r: rest({ id: 'niche', takes: 'jar', sets: 'full', keep: true, look: 'pedestal' }),
     },
     '....p.......r',
   ),
