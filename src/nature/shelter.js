@@ -57,8 +57,9 @@ function land(w, x) {
 /** The same with the water of basins and vessels, as high as it stands now. */
 function down(w, x) {
   const place = land(w, x)
-  const skin = place && w.skinBetween(x, place.from, place.y)
-  return skin === null ? place : { y: skin, wet: true }
+  if (!place) return null
+  const skin = w.skinBetween(x, place.from, place.y)
+  return skin === null ? { y: place.y, wet: place.wet } : { y: skin, wet: true }
 }
 
 /** Remembers for a moment what it found, column by column. */

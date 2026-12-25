@@ -13,8 +13,11 @@ const ground = { materials: { 1: earth() }, back: { tone: () => 0 }, passes: [] 
 const over = -3196
 const map = Array.from({ length: 20 }, (_, r) => (r < 15 ? ':' : '#').repeat(40)).join('\n')
 
-/** Paints a land with a backdrop, she standing at its left end, and tells what shone and where it was cut. */
-function painted(look, { right = 0, rows = map, high = over } = {}) {
+/**
+ * Paints a land with a backdrop, she standing at its left end, and tells what shone and where it was cut.
+ * The picture may lie `right` and `down` from there.
+ */
+function painted(look, { right = 0, down = 0, rows = map, high = over } = {}) {
   let clip = []
   const calls = []
   const copies = []
@@ -44,7 +47,7 @@ function painted(look, { right = 0, rows = map, high = over } = {}) {
       rooms: [0, 1].map((n) => ({ at: [n, 0], map: rows })),
     }
     const { g } = open(own, { x: 48040, y: high + 15 * 16 })
-    const view = { ox: 47720 + right, oy: high - 54, W, H }
+    const view = { ox: 47720 + right, oy: high - 54 + down, W, H }
     beginLights(ctx, [])
     // One of the old road's lamps beside the land and one behind it.
     emit(ctx, 47900 - view.ox, high + 96 - view.oy, 40)
@@ -134,4 +137,11 @@ test('With `rock` it is the rock of its edge that goes on, as far as the picture
       x >= 47720 && x + w <= 47720 + W && y >= over - 54 && y + h <= over - 54 + H,
       [x, y, w, h].join(),
     )
+})
+
+test('The backdrop is there as soon as a wall may be broken off beside the open, and not in the middle of rock', () => {
+  // The picture begins at her floor, the sixteenth row, and then one row below it.
+  const down = 54 + 15 * 16
+  assert.equal(painted({}, { down }).calls.length, 1)
+  assert.equal(painted({}, { down: down + 16 }).calls.length, 0)
 })

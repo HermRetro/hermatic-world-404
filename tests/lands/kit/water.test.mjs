@@ -9,6 +9,7 @@ import { basin } from '../../../src/lands/kit/parts/currents/basin.js'
 import { vessel } from '../../../src/lands/kit/parts/water/vessel.js'
 import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
 import { lane } from '../../helpers/lane.mjs'
+import { doubled } from '../../../src/lands/kit/paint/flood.js'
 import { air } from '../../../src/lands/kit/tiles.js'
 import { skyline } from '../../../src/nature/shelter.js'
 import { look } from '../../helpers/look.js'
@@ -403,6 +404,19 @@ test('Whatever lies on the mirror is cut to where the water is open', () => {
     assert.ok(!w.plane.filled(x + wide / 2, y + 1, y + Math.max(2, tall - 8)), [x, y, wide, tall].join())
 })
 
+test('A lamp has a double in the mirror only where the water shows it, and never inside the rock', () => {
+  const { thing, run, w } = start(94, 88)
+  run('', 2)
+  const mirror = thing('mirror')
+  const view = { left: mirror.left, right: mirror.right, deep: mirror.deep }
+  const x = left + 104 * square
+  assert.equal(doubled(mirror, w, view, x, mirror.surface - 20), true)
+  assert.equal(doubled(mirror, w, view, x, mirror.surface - mirror.deep - 20), false, 'too high over it')
+  assert.equal(doubled(mirror, w, view, x, mirror.surface + 4), false, 'under water itself')
+  const rock = { ...w, plane: { filled: () => true } }
+  assert.equal(doubled(mirror, rock, view, x, mirror.surface - 20), false, 'over a bank')
+})
+
 // ---- Falling water, air and rain
 
 test('Rain ends on the water of a basin, as high as it stands, and not on its floor', () => {
@@ -424,7 +438,7 @@ test('Rain ends on the water of a basin, as high as it stands, and not on its fl
   const view = { ox: 48000, oy: high, W: 640, H: 320 }
   const at = (col) => skyline()(w, view, 0)(48000 + col * square + 8)
   const [skin] = w.poolsOf(land.things[0])
-  assert.deepEqual(at(5), { y: high + 16 * square, wet: false, from: at(5).from })
+  assert.deepEqual(at(5), { y: high + 16 * square, wet: false })
   assert.deepEqual(at(15), { y: skin.level ?? skin.top, wet: true })
   assert.ok(at(15).y < high + 12 * square)
 })

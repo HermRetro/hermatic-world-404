@@ -585,7 +585,7 @@ What can be recorded: [humming](#humming), any thing with `sound: 'name'`, any k
 
 ### Tunes
 
-`tunes.js`. The five cartridges are `evergreen`, `tide`, `ember`, `amethyst`, `starlight`; `lullaby`, `homeward`, `errand`, `nightwatch` are only on tapes and in things. Called out, a tune is `tune:<name>`, and lasts about 2.9 s. Parts take the bare name. Any other word (`bell`, `croak`) is a sound, not a tune. `homeward` calls loose squares. `callOf(name)`, `notesOf(call)`, `lengthOf(call)`, `colorOf(call)`.
+`tunes.js`. The five cartridges are `evergreen`, `tide`, `ember`, `amethyst`, `starlight`; `lullaby`, `homeward`, `errand`, `nightwatch` are only on tapes and in things, `clockwork/tune` and `clockwork/tune-back` (the same from its end) come out of a barrel. Called out, a tune is `tune:<name>`, and lasts about 2.9 s. Parts take the bare name. Any other word (`bell`, `croak`) is a sound, not a tune. `homeward` calls loose squares. `callOf(name)`, `notesOf(call)`, `lengthOf(call)`, `colorOf(call)`.
 
 ### `tape`
 

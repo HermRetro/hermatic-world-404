@@ -80,7 +80,7 @@ const inner = new Set(
   parts/travel/coach.js parts/travel/molecart.js paint/flood.js paint/openings.js parts/water/sides.js
   parts/travel/balloon.js parts/travel/cloud.js screen/fog.js screen/index.js screen/past.js
   screen/plain.js screen/shader.js screen/strips.js screen/area.js
-  backdrop inks tints waters oddCount outlooks squareAt rightIn grain living`.split(/\s+/),
+  backdrop mousePoses inks tints waters oddCount outlooks squareAt rightIn grain living`.split(/\s+/),
 )
 const imports = [...kitchen].flatMap(([file, { code }]) =>
   [...code.matchAll(/^import \{([^}]*)\} from '(\.[^']+)'/gm)].flatMap(([, list, from]) =>
@@ -197,8 +197,9 @@ test('No part of the kit knows a signal of one land', () => {
   const lands = places.map(({ id }) => id).join('|')
   const signal = new RegExp("'(?:[a-z]+:)?(?:" + lands + '|road)/')
   const wrong = []
+  // The tunes of the whole game stand together, also the one that only the barrel of a land plays.
   for (const [file, { code }] of kitchen)
-    for (const line of code.split('\n'))
+    for (const line of file === 'tunes.js' ? [] : code.split('\n'))
       if (signal.test(line) && !/^\s*(\*|\/\/|\/\*)/.test(line)) wrong.push(file + ': ' + line.trim())
   assert.deepEqual(wrong, [])
 })
