@@ -359,6 +359,32 @@ test('World 4-04 can run and jump with two independent touches', async (t) => {
   assert.equal(await page.locator('#scene.playing').count(), 1)
 })
 
+test('A new arrival can take the bucket at the rockfall on a narrow touch screen', async (t) => {
+  const page = await openSite(t, 320, 568, 1, true, true)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await visit(page)
+  await page.evaluate(() => window.advance())
+  const right = await page.locator('[data-key=right]').boundingBox()
+  await page.mouse.move(right.x + right.width / 2, right.y + right.height / 2)
+  await page.mouse.down()
+  await page.evaluate(async () => {
+    for (let i = 0; i < 34; i++) await window.advance(250)
+  })
+  await page.mouse.up()
+  await page.evaluate(() => window.advance(250))
+  const use = page.locator('[data-key=use]')
+  assert.equal(await use.textContent(), 'Down')
+  await use.tap()
+  await page.evaluate(async () => {
+    for (let i = 0; i < 30; i++) await window.advance(250)
+  })
+  await page.locator('#map').tap()
+  await page.locator('#field').tap()
+  await page.locator('#field-action').tap()
+  const { notes } = await campSave(page)
+  assert.equal(notes.entries[0].place, 'Sunken Wharf')
+})
+
 async function reachCabin(page) {
   await page.keyboard.down('a')
   await page.evaluate(async () => {

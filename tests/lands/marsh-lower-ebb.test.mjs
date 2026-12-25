@@ -6,6 +6,7 @@ import { shelved, take } from '../../src/lands/shelf.js'
 import { setTime } from '../../src/nature/simulation.js'
 import { landPack, lands } from '../../src/stream/rules.js'
 import { open } from '../helpers/land.mjs'
+import { hopTo } from '../helpers/marsh.mjs'
 
 const [left, top] = landPack('marsh').default.at
 const pier = (col) => ({ x: left + col * 16 + 8, y: top + 28 * 16 - 4 })
@@ -35,26 +36,34 @@ function cross(world) {
 }
 
 test('Both songs at Frog Hall reach the western pier, without having read the forecasts', () => {
-  const world = open('marsh', pier(320))
+  const world = open('marsh', pier(313))
   const { h, w, run, thing, land } = world
   weather(world, 'clear')
   function sing(...voices) {
     for (const name of voices) {
-      const frog = thing(name)
-      frog.kind.use(frog, w, h)
-      run('', 90)
+      hopTo(world, name)
+      run('', 40)
     }
   }
   sing('small', 'small', 'big')
-  run('', 460)
+  run('', 620)
   assert.equal(w.weather(), 'rain')
   assert.equal(land.state.tide, 0)
   sing('middle', 'big', 'small', 'small', 'big', 'middle', 'big')
   run('', 1000)
   assert.equal(land.state.tide, 1)
   assert.equal(w.weather(), 'rain')
-  Object.assign(h, pier(171), { trail: [] })
-  run('', 60)
+  // From Big's stump over the well and the gap in the boards of fog.
+  function west(col) {
+    assert.ok(run('left', 1300, () => h.x <= left + col * 16))
+  }
+  run('left+jump', 90)
+  west(248.7)
+  run('left+jump', 100)
+  west(204.4)
+  run('left+jump', 90)
+  west(171.5)
+  run('', 20)
   cross(world)
   // The rope still reaches the stranded girl when all the rain goes away.
   weather(world, 'clear')
