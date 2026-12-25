@@ -7,6 +7,10 @@ import { learn, placeOf, stopNamed } from './stops.js'
 const patience = 7
 const far = 120
 
+/** How far a car on rails leans with them. Where nothing but its own picture is to be seen it never does. */
+export const leanOf = (car) =>
+  car.veil === 1 || Math.abs(car.tx) < 0.2 ? 0 : Math.max(-0.6, Math.min(0.6, car.ty / car.tx))
+
 /**
  * Makes the kind of car a net runs. The drawing stands with the middle of its foot at `x, y`.
  *
@@ -17,8 +21,9 @@ const far = 120
  * - `fade` between which pixels of its way the place around it disappears; `least` how many seconds
  *   nothing but its own picture is to be seen; `pace` how fast that seems to pass; `nowhere` 1 under
  *   everything, -1 over everything
- * - `row` how high above its foot the pictures hang while she chooses
+ * - `row` how high above its foot the plate with the pictures ends while she chooses
  * - `legs` it runs on real lines between its stops; `stays` it waits for ever
+ * - `sign` where the E stands beside the usual place
  * - `run` and `stride` its noise and how many pixels lie between two of them; `calls` what it calls out
  * - `stir(car, w, dt)`, `depart(car, w)`, `paint(car, b, w, t)`, `near(car, b, w, t)`, `light(car)`
  */

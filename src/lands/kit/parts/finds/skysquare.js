@@ -2,6 +2,7 @@ import { emit } from '../../../../lighting/lights.js'
 import { aloft, keep } from './moment.js'
 import { overHer } from './find.js'
 import { known, skyTile } from './weathers.js'
+import { prompts } from '../../../words.js'
 
 const patch = {
   layer: 1,
@@ -10,7 +11,7 @@ const patch = {
   start(it, w) {
     it.taken = w.kept(it) ? -9 : null
   },
-  prompt: (it, w) => (it.taken === null && w.meets(it) ? 'Take' : null),
+  prompt: (it, w) => (it.taken === null && w.meets(it) ? prompts.take : null),
   wants: (it, w) => patch.prompt(it, w),
   use(it, w) {
     keep(it, w, 'sky-wind')

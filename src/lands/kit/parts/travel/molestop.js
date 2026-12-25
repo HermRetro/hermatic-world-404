@@ -12,6 +12,7 @@ import { attend, entry, send } from './car.js'
 import { pinned } from './choose.js'
 import { choices } from './stops.js'
 import { moleCart } from './molecart.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 // Where the parts stand, in pixels from the middle of the platform towards the hole.
@@ -46,6 +47,7 @@ const kind = {
   net: 'moles',
   mark: () => 'stop',
   layer: -2,
+  shaded: true,
   reach: 30,
   sign: { x: 0, y: -14 },
   box: boardsOf,
@@ -62,7 +64,7 @@ const kind = {
     const { back } = lined(stub, it, w)
     it.parts = [w.add(it.land, { kind: back, x: (line.left + line.right) / 2, y: line.bottom, ...area })]
   },
-  prompt: (it) => (it.car || it.due !== null ? null : 'Ring'),
+  prompt: (it) => (it.car || it.due !== null ? null : prompts.ring),
   wants: (it) => kind.prompt(it),
   use(it, w) {
     entry(it, w)

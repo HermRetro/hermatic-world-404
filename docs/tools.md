@@ -14,6 +14,8 @@ The tools stand in `tools/lands`. All of them take the name of a land, or `--ben
 | to play it like a stranger                     | `play/session.mjs`, `play/play.mjs`    | yes             |
 | to be sure that nothing flickers               | `flashes.mjs`                          | yes             |
 
+A browser is Chromium, or the one that `BROWSER` names: `BROWSER=firefox` or `BROWSER=webkit` in front of any of these tools and tests.
+
 ## Is it in order
 
 ```
@@ -24,7 +26,7 @@ node tools/lands/check.mjs burrows --quiet
 `check.mjs` takes about a second and finds what can be seen without playing. Every line ends with a word in brackets. If something is meant to be like that, write the word into the room, alone or with a place: `fine: ['pit 12,18', 'gap']`.
 
 - the text: `size`, `sign`, `letter`, `overlap`, `grid`, `place`, `matter` (a sign or wall that `look` has no material for), `page` (a page that is drawn wrong, shown by nobody or asked for and never drawn), `text` (too long for its place, or asked of `texts.js` by a name it does not have)
-- the parts: `option` (no part and no thing knows it, with the file and line and what was perhaps meant), `kind`, `id` (used twice, or missing where something is kept), `raise` and `broken` (it cannot be set down or drawn, for example with a `style` that does not exist), `signal` (waited for and never set, or the other way round)
+- the parts: `option` (no part and no thing knows it, with the file and line and what was perhaps meant), `kind`, `id` (used twice, or missing where something is kept or can be read), `raise` and `broken` (it cannot be set down or drawn, for example with a `style` that does not exist), `signal` (waited for and never set, or the other way round), `sound` (a voice, a tune, an air or a sound that lasts which does not exist, with what was perhaps meant)
 - where they stand: `float` (no ground, wall or roof that holds it), `rock` (a letter in the rock), `crowd` (two in one place), `piece` (its window, its chains, its beginning), `water` (a vessel that ends in the open), `ride` (an end in rock or over nothing)
 - the ground: `edge` (rooms and lands that do not meet), `island`, `boards`, `low`, `gap`, `thorns`, `shut`, `pocket`, `pit`, `empty`
 
@@ -58,7 +60,7 @@ node tools/lands/explore.mjs burrows --each --gear all --picture reached.png
 - `--gear` is what she has: `handheld`, `cable`, `umbrella`, `key`, `fork`, `lens`, `ink`, `flag`, or `all`. Try a land with what she must have when she comes, not with everything.
 - `--on` sets signals from the beginning, `--shut` leaves only those: so one sees what lies behind one door.
 - `--each` goes on from a floor of every room she did not get to.
-- `--seconds` is how long the computer may work on it, 100 if nothing is said. A large land takes one to two minutes and less than half a gigabyte. If the time ran out it says so, and then a room that was not reached means nothing: give it more time, or one part of the land with `--from`.
+- `--seconds` is how long the computer may work on it, 200 if nothing is said. A large land takes one to four minutes and less than half a gigabyte. If the time ran out it says so, and then a room that was not reached means nothing: give it more time, or one part of the land with `--from`. In a test `explore()` throws instead, unless it is asked for what it has so far (`partly: true`).
 
 What it does not know it lists at the end, under "not tried": sounds and tunes, light, the hour, the weather, sitting still, throwing, people who go about. Open what waits for those with `--on`. Under "taken for granted" stands what it believed without having seen it. It does not know about time either: a gate that shuts after two seconds counts as open long enough, and is listed so. What it calls unreachable is nearly always so; whether something reachable is also pleasant only playing tells.
 
@@ -98,13 +100,13 @@ node tools/lands/papers.mjs out.png seam unfinished/jugs
 node tools/lands/listen.mjs out.png --land burrows --at=-3000,850 --keys "right:240 down:600"
 ```
 
-`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). Keys are held for so many steps, 120 a second: `down:3` is a tap that drops her through boards, `down:90` sits her down, `down+use:2` lays a load at her feet. `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet; `--keys "right:20 left:20"` are held just before, for a land that looks different while she walks. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--kept` (what the land remembers, as JSON), `--change` (what changes in it now), `--size 390x844` (a phone) and `--calm` (reduced motion). `papers.mjs` shows papers with their drawings as they lie open, `--view 171` as on a phone. `listen.mjs` writes down what a walk sounds like and draws its pitches.
+`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). The land has lived for half a second before the first picture and the first key, so that its things are there; `--after 3` waits longer, for something that comes. Keys are held for so many steps, 120 a second: `down:3` is a tap that drops her through boards, `down:90` sits her down, `down+use:2` lays a load at her feet. `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet; `--keys "right:20 left:20"` are held just before, for a land that looks different while she walks. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--kept` (what the land remembers, as JSON), `--change` (what changes in it now), `--size 390x844` (a phone) and `--calm` (reduced motion). `papers.mjs` shows papers with their drawings as they lie open, `--view 171` as on a phone. `listen.mjs` writes down what a walk sounds like and draws its pitches.
 
 ```
 node tools/lands/flashes.mjs burrows --weather storm
 ```
 
-`flashes.mjs` lets every room live for a few seconds and counts how often each part of the picture goes bright and dark again. More than three times a second on a large part can bring on a fit: that is DANGER and may never be. A flicker is a weaker change on a smaller part, our own measure. Look at a land with everything switched on (`--on`) and in a storm as well.
+`flashes.mjs` lets every room live for a few seconds and counts how often each part of the picture goes bright and dark again. More than three times a second on a large part can bring on a fit: that is DANGER and may never be. A flicker is a weaker change on a smaller part, our own measure. In a room that is all air the camera goes alone, and she waits on the nearest floor. Look at a land with everything switched on (`--on`) and in a storm as well.
 
 ## Playing by hand
 

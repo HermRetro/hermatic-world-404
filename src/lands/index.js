@@ -7,7 +7,8 @@ import { outdoors } from './road/ground.js'
 import { rejoin } from './kit/parts/squares/company.js'
 import { square } from './kit/parts/squares/square.js'
 import { nameFires } from './road/hearths.js'
-import { stops, legs } from './stops/index.js'
+import { lists } from './lists.js'
+import { prompts } from './words.js'
 
 export { landSound } from './sound/index.js'
 
@@ -19,7 +20,7 @@ export function wake(g, saved) {
   const w = createWorld(outdoors())
   // What stands beside the old trails belongs to the old game as well.
   Object.defineProperty(w, 'game', { value: g })
-  w.travel = { stops, legs }
+  Object.assign(w, lists())
   g.wild = w
   const names = (list) => (Array.isArray(list) ? list.filter((one) => typeof one === 'string') : [])
   w.seen = new Set(names(saved?.seen))
@@ -52,8 +53,15 @@ export const keep = (w) => ({
   ...w.memories(),
 })
 
+/** What the lands raised since the last save began with, as `kept` of a save. */
+export const begun = (w) => w.begun
+/** What `keep` gave has been written down. */
+export const written = (w) => w.written()
 /** Whether something waits to be written down. */
 export const unwritten = (w) => w.unwritten()
+
+/** Whether she has yet to find out that she can. */
+export const canLearnToWait = (g) => !!g.wild && g.wild.sky.untold(g.hero)
 
 /** Whether she sits where the hours can be let go by with Up, for the buttons on a phone. */
 export const canWait = (g) => !!g.wild && g.hero.sit > 0 && g.wild.sky.restful(g.hero)
@@ -110,7 +118,7 @@ function leave(g, trail) {
 /** What the use button says when nothing on the old trails answers. */
 export function prompt(g) {
   const w = g.wild
-  if (w.paper) return 'Turn'
+  if (w.paper) return prompts.turn
   if (w.rewinding) return null
   if (g.hero.ride) return g.hero.ride.prompt?.() ?? null
   if (g.hero.hold?.prompt) return g.hero.hold.prompt()
@@ -185,7 +193,8 @@ function whereabouts(g) {
 export function visit(g, { land: id, x, y }) {
   const { plane, lands } = g.wild
   if (!lands.has(id)) return
-  Object.assign(g.hero, { x, y, vx: 0, vy: 0, hold: null, ride: null, trail: [], lastFloor: y })
+  Object.assign(g.hero, { x, y, vx: 0, vy: 0, hold: null, ride: null, trail: [], firm: null })
+  g.hero.lastFloor = y
   for (let v = y; v < lands.get(id).bottom; v++) {
     if (!plane.filled(x, v, v + 1) && !plane.boards(x, v)) continue
     g.hero.y = g.hero.lastFloor = v
@@ -194,6 +203,7 @@ export function visit(g, { land: id, x, y }) {
   if (plane.landAt(x, g.hero.y - 8)) enter(g, id)
   else leave(g, plane.ledge(x, g.hero.y)?.trail ?? '')
   g.wild.hero = g.hero
+  g.hero.arrived = true
   g.wild.sky.settle()
   g.warp++
 }

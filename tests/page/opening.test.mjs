@@ -1,12 +1,12 @@
 // The world is made in front of her while the game is still on its way.
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright-core'
+import { launch } from '../../tools/browser.mjs'
 import { arrive, holdClock, patience, serve } from '../helpers/site.mjs'
 
 let browser
 before(async () => {
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  browser = await launch()
 })
 after(() => browser?.close())
 

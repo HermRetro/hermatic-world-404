@@ -1,6 +1,7 @@
 import { ink, rose, peach, cream } from '../../../../art/brush.js'
 import { write, measure } from '../../text/write.js'
 import { mention } from '../notes/shared.js'
+import { described } from '../../../words.js'
 
 const R = Math.round
 
@@ -77,7 +78,7 @@ export function cup({ warm = false, glaze = 'white', says, ...own } = {}) {
     h: 9,
     warm,
     glaze,
-    says: says ?? (warm ? 'A cup, still warm.' : 'An empty cup.'),
+    says: says ?? (warm ? described.warmCup : described.cup),
     ...own,
   }
 }
@@ -148,20 +149,20 @@ const kinds = {
       { at: 14, warm: true, glaze: 'white' },
     ],
     chairs: [-1, 1],
-    says: 'A table for two. Two cups, both warm. One chair is still empty.',
+    says: described.tableForTwo,
   },
   // Whoever sat here has only just got up.
   gone: {
     cups: [{ at: 14, warm: true, glaze: 'white' }],
     chairs: [-1, 1],
     pushed: true,
-    says: 'A cup, still warm. A chair pushed back. Nobody there.',
+    says: described.tableLeft,
   },
   // Kept free for somebody, for a long time already.
   kept: {
     cups: [{ at: 14, warm: false, glaze: 'red' }],
     chairs: [1],
-    says: 'A place that has been laid for somebody, a cup and a chair.',
+    says: described.tableKept,
   },
 }
 
@@ -181,6 +182,6 @@ export function setting({ look = 'kept', card: name, ...own } = {}) {
   if (!kinds[look])
     throw Error('A place cannot be laid as ' + look + ', only ' + Object.keys(kinds).join(', '))
   const { pushed = false, ...rest } = kinds[look]
-  const says = kinds[look].says + (name ? ' The card says ' + name + '.' : '')
+  const says = kinds[look].says + (name ? described.tableCard(name) : '')
   return { kind: laid, w: 78, h: 30, pushed, ...rest, card: name, says, ...own }
 }

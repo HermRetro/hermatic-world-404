@@ -14,6 +14,7 @@ import {
   toward,
 } from '../machinery.js'
 import { slab, tell } from './shared.js'
+import { renamed } from '../../renamed.js'
 
 const C = Math.cos
 const S = Math.sin
@@ -92,7 +93,7 @@ const wheelKind = {
     cog(13, style === 'brass' ? 'iron' : 'brass')(b, x, y, angle * 2)
   },
 }
-const turning = (it, w) => whole / (typeof it.speed === 'function' ? it.speed(it, w) : it.speed)
+const turning = (it, w) => whole / (typeof it.period === 'function' ? it.period(it, w) : it.period)
 const ring = shelf((r, style) => {
   const c = looks[style]
   const m = r + 4
@@ -163,7 +164,7 @@ function seatAt({ hub, at, far }) {
  * - `arms` how many platforms, evenly spread; or `seats`, a list of `{ at, far, wide }`: where on the turn
  *   (0 to 1, to the right first and then down), how many squares from the axle, how many squares wide
  * - `when` the signals it waits for
- * - `speed` seconds for one turn, also `(it, w) => seconds`; negative turns to the left
+ * - `period` seconds for one turn, also `(it, w) => seconds`; negative turns to the left
  * - `angle(w, it)` how far it is turned instead, in turns: the hand of a clock is a wheel with its seats in a row
  * - `stop` where on the turn a seat waits, `wait` for how many seconds; 0.25 is at the bottom
  * - `then(w, it, seat)` what happens when one has come there
@@ -180,7 +181,7 @@ export function wheel({
   arms = 4,
   seats = Array.from({ length: arms }, (_, n) => ({ at: n / arms })),
   when,
-  speed = 18,
+  period = 18,
   angle,
   stop,
   wait = 0,
@@ -193,6 +194,7 @@ export function wheel({
   style = 'wood',
   ...more
 } = {}) {
+  renamed('wheel', more, { speed: 'period' })
   const r = radius * size
   const axis = {}
   const { dx = 0, dy = 0 } = more
@@ -203,7 +205,7 @@ export function wheel({
     when,
     radius: r,
     seats,
-    speed,
+    period,
     byClock: angle,
     stop,
     wait,

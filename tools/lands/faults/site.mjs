@@ -3,6 +3,7 @@ import { lands as places } from '../../../src/lands/places.js'
 import { size, colOf, rowOf, leftOf, topOf } from '../../../src/lands/kit/tiles.js'
 import { holds as wets } from '../../../src/lands/kit/world/water.js'
 import { solid, ledge, water, climb, thorn } from '../../../src/lands/kit/tiles.js'
+import { passages } from '../agreed.mjs'
 import { plansOf } from '../read.mjs'
 import { poseOf } from '../poses.mjs'
 import { outside } from '../world.mjs'
@@ -34,7 +35,16 @@ export function survey(def, others, tell) {
   const { cols, rows, bits, lean, owner } = land.sheet
   const { col0, row0 } = land
   const inside = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows
-  const at = (c, r) => (inside(c, r) ? bits[r * cols + c] : w.plane.bitsAt(col0 + c, row0 + r))
+  // Where something falls or rides on through what lies between two lands, the way counts as open.
+  const ways = passages.filter(({ lands }) => lands.includes(def.id) && lands.includes(null))
+  const goesOn = (px, py) =>
+    ways.some(({ lands: [first], x, floor, y, from, to }) => {
+      const back = first === null ? size : 0
+      if (x === undefined) return py === y - back && px >= from && px < to
+      return px === x - back && py < floor && py >= floor - 4 * size
+    })
+  const beyond = (c, r) => (goesOn(leftOf(c), topOf(r)) ? 0 : w.plane.bitsAt(c, r))
+  const at = (c, r) => (inside(c, r) ? bits[r * cols + c] : beyond(col0 + c, row0 + r))
   const firm = (c, r) => (at(c, r) & solid) > 0 || (inside(c, r) && lean[r * cols + c] !== 0)
   const open = (c, r) => !firm(c, r)
   // What is solid now may be open on another page: the old one, through the handheld, or one that comes later.

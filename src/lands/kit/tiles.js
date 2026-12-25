@@ -64,14 +64,16 @@ export function rowsOf(map) {
 }
 
 // A named square is open. It takes water, sky or a hidden corner from the
-// squares around it, so a room never has to say so twice.
+// squares around it, so a room never has to say so twice. Water does not rise
+// into it: what stands just over a pool stands in the air.
 function surroundings(bits, cols, rows, i) {
   const col = i % cols
   const near = []
   if (col) near.push(bits[i - 1])
   if (col + 1 < cols) near.push(bits[i + 1])
   if (i >= cols) near.push(bits[i - cols])
-  if (i < cols * (rows - 1)) near.push(bits[i + cols])
+  const under = i < cols * (rows - 1) ? bits[i + cols] : solid
+  if (!(under & solid)) near.push(under & ~water)
   const open = near.filter((b) => !(b & solid))
   return open.reduce((all, b) => all | (b & (water | air | hidden)), 0)
 }
@@ -160,6 +162,7 @@ export function sheetOf(rooms, id) {
     const beside = [i % cols ? i - 1 : i, (i + 1) % cols ? i + 1 : i]
     if (beside.some((j) => now.bits[j] & hidden)) now.bits[i] |= hidden
   }
+  enclose(now.bits, cols)
 
   // The other pages only need to be drawn where they differ.
   now.owner = owner
@@ -177,6 +180,31 @@ export function sheetOf(rooms, id) {
   }
   for (const page of pages.values()) if (page !== now) skies(page)
   return { ...now, pages, spots }
+}
+
+// So do boards, water and thorns that have nothing but its hidden squares and rock around them.
+function enclose(bits, cols) {
+  const fitted = (i) => bits[i] & (ledge | climb | water | thorn) && !(bits[i] & (solid | hidden))
+  const seen = new Set()
+  for (let first = 0; first < bits.length; first++) {
+    if (!fitted(first) || seen.has(first)) continue
+    const run = [first]
+    seen.add(first)
+    let [corner, open] = [false, false]
+    for (const i of run) {
+      const around = [i - cols, i + cols, i % cols ? i - 1 : -1, (i + 1) % cols ? i + 1 : -1]
+      for (const n of around) {
+        if (n < 0 || n >= bits.length || bits[n] & solid) continue
+        if (bits[n] & hidden) corner = true
+        else if (!fitted(n)) open = true
+        else if (!seen.has(n)) {
+          seen.add(n)
+          run.push(n)
+        }
+      }
+    }
+    if (corner && !open) for (const i of run) bits[i] |= hidden
+  }
 }
 
 export const copyOf = (page, name = page.name) => ({

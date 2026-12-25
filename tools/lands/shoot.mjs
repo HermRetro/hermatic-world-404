@@ -2,20 +2,21 @@
 //
 //   node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:60 right+jump:40 :30"
 //        [--size 1280x720] [--hour 19.4] [--weather rain] [--gear handheld,cable] [--found a,b]
-//        [--on signal] [--kept '{"t":24}'] [--change '{"channel":2}'] [--calm] [--every 20]
+//        [--on signal] [--kept '{"t":24}'] [--change '{"channel":2}'] [--calm] [--every 20] [--after 0.5]
 //   node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 [--area=x0,y0,x1,y1]
 //
 // `--bench name` takes the land from tests/lands/benches/name.js instead.
 // `--keys` runs held keys for a number of steps (120 a second). With `--every n` a picture is
 // taken every n steps and all of them are laid out on one sheet, three to a row. `--on` sets signals of
 // the land, `--kept` what it remembers from before (`land.kept`), `--change` what changes in it now (as
-// w.change does), both as JSON. `--gear all` gives her everything, `--calm` is reduced motion. album.mjs takes
-// every room of a land at once.
+// w.change does), both as JSON. `--gear all` gives her everything, `--calm` is reduced motion. The land has lived
+// for half a second before the first picture and the first key, so that its things are there and its lamps
+// burn; `--after` says how many seconds instead. album.mjs takes every room of a land at once.
 import { fileURLToPath } from 'node:url'
 import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { build } from 'vite'
-import { chromium } from 'playwright-core'
+import { launch } from '../browser.mjs'
 import { gearIn } from './gear.mjs'
 
 const root = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
@@ -52,7 +53,7 @@ export async function studio({
   })
   const { output } = Array.isArray(result) ? result[0] : result
   const files = new Map(output.map((item) => ['/' + item.fileName, item]))
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const browser = await launch()
   const reducedMotion = calm ? 'reduce' : 'no-preference'
   const page = await browser.newPage({ viewport, reducedMotion, serviceWorkers: 'block' })
   const problems = []
@@ -92,7 +93,19 @@ export async function studio({
     run: (keys, ticks, still = false) =>
       page.evaluate(([k, n, s]) => window.studio.run(k, n, s), [keys, ticks, still]),
     where: () => page.evaluate(() => window.studio.where()),
-    picture: () => page.screenshot(),
+    async picture() {
+      // Safari shows the light over the picture only as it was painted within a frame.
+      await page.evaluate(
+        () =>
+          new Promise((done) =>
+            requestAnimationFrame(() => {
+              window.studio.redraw()
+              requestAnimationFrame(done)
+            }),
+          ),
+      )
+      return page.screenshot()
+    },
     async sheet(land, scale, area) {
       const url = await page.evaluate(([l, s, a]) => window.studio.sheet(l, s, a), [land, scale, area])
       return Buffer.from(url.split(',')[1], 'base64')
@@ -160,6 +173,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       change: { type: 'string' },
       calm: { type: 'boolean' },
       every: { type: 'string' },
+      after: { type: 'string', default: '0.5' },
       sheet: { type: 'string' },
       area: { type: 'string' },
     },
@@ -186,6 +200,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (values.sheet)
       png = await desk.sheet(land, Number(values.sheet), values.area && list(values.area).map(Number))
     else {
+      await desk.run([], Math.round(Number(values.after) * 120))
       const every = Number(values.every ?? 0)
       const shots = every ? [await desk.picture()] : []
       for (const { keys, ticks } of keysOf(values.keys)) {

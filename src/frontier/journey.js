@@ -1,5 +1,6 @@
 import { createTrials } from './trials.js'
 import { createTales } from './story.js'
+import { tales } from './story/tales.js'
 import { createPuzzles } from './puzzles.js'
 import { byId, markers, neighbor, relayAt, routes } from './routes.js'
 import { onFoot, move, board, canLand, land } from './travel.js'
@@ -26,6 +27,25 @@ export function journal(j) {
     puzzles: j.puzzles.save(),
     seen: [...j.seen],
     last: j.last,
+  }
+}
+/** Two journals of the same voyage in one: whatever is solved, gathered or repaired in either is so. */
+export function joined(theirs, ours) {
+  const [a, b] = [journey(theirs), journey(ours)]
+  const [one, two] = [journal(a), journal(b)]
+  const restored = [...new Set([...one.tales.restored, ...two.tales.restored])]
+  const items = { ...one.tales.items, ...two.tales.items }
+  // What went into a repair is no longer in her pocket.
+  for (const id of restored) delete items[tales[id].item]
+  const solved = Object.keys(one.puzzles).filter((id) => a.puzzles.solved(id) && !b.puzzles.solved(id))
+  return {
+    trials: Object.fromEntries(
+      Object.entries(two.trials).map(([id, mask]) => [id, mask | one.trials[id]]),
+    ),
+    tales: { ...two.tales, restored, items },
+    puzzles: { ...two.puzzles, ...Object.fromEntries(solved.map((id) => [id, one.puzzles[id]])) },
+    seen: [...new Set([...one.seen, ...two.seen])],
+    last: two.last,
   }
 }
 // Decode a deferred journal with the same validators used when embarking.

@@ -7,6 +7,8 @@ import { boxFits } from '../../../src/lands/kit/boxes.js'
 import { leaves } from '../../../src/lands/kit/paint/leaves.js'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/pages.js'
+import { at as set } from '../../../src/lands/kit/place.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 
 const [left, top] = bench.at
 const x = (col) => left + col * 16
@@ -269,6 +271,7 @@ test('The line passes her column at ten squares a second while she carries a cra
 test('The line snags at her shoulder where a desk would come, and goes on when she has gone', () => {
   const { h, w, land, run } = at(93, 15)
   land.kept.line = x(82)
+  Object.assign(h, { x: x(93), y: y(15) })
   run('down', 200)
   assert.equal(h.y, y(17))
   land.state.wind = 160
@@ -296,6 +299,38 @@ test('The line lifts a crate in its way onto the shelf, or snags on it', () => {
     assert.ok(!stuck(w, table), 'step ' + i)
   }
   assert.ok(land.state.snagged || table.y <= y(8))
+})
+
+test('A line that comes along lifts her and a crate onto the higher floor behind it and sweeps nobody away', () => {
+  const rows = (n, sign) => Array(n).fill(sign.repeat(40))
+  const room = {
+    at: [0, 0],
+    map: [...rows(16, '.'), ...rows(4, '=')].join('\n'),
+    pages: { high: [{ at: [0, 15], map: '='.repeat(40) }] },
+  }
+  const [x0, y0] = [16000, 6404]
+  const swept = {
+    id: 'swept',
+    at: [x0, y0],
+    look: bench.look,
+    rooms: [room],
+    ground: (land) => (land.state.line = 0),
+    page: (u, v, w, land) => (u < land.state.line ? 'high' : 'now'),
+    things: set(14, 15, crate({ id: 'box' })),
+  }
+  for (const pace of [0.5, 4]) {
+    const { h, w, land, run, thing } = open(swept, { x: x0 + 200, y: y0 + 256 })
+    run('', 20)
+    const from = [h.x, thing('box').x]
+    for (let line = x0; line < x0 + 400; line += pace) {
+      w.change(land, { line }, lift)
+      run('')
+    }
+    run('', 60)
+    assert.ok(Math.abs(h.x - from[0]) < 10 && h.y === y0 + 240, pace + ': ' + (h.x - from[0]))
+    const box = thing('box')
+    assert.ok(Math.abs(box.x - from[1]) < 5 && box.y === y0 + 240, pace + ': ' + (box.x - from[1]))
+  }
 })
 
 test('Put waits, lifts or refuses, answers when it is only asked and costs nothing the second time', () => {
