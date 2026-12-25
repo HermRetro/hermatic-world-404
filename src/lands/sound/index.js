@@ -32,6 +32,9 @@ const gestures = new Set(
 const near = (from, to, dt, rate) => from + clamp(to - from, -dt * rate, dt * rate)
 const ease = (u) => u * u * (3 - 2 * u)
 
+// What is in the air may be another thing on the other side of a room.
+const airOf = (air, w, land) => (typeof air === 'function' ? air(w, land) : air)
+
 /**
  * The ears of the lands. `sound` is the soundscape of the page, which keeps the clock and plays the music.
  * @param {{ sound: any, context?: AudioContext }} page
@@ -218,7 +221,7 @@ export function landSound({ sound, context }) {
       })
 
       const music = airs(dt, {
-        air: inside?.air ?? place.air,
+        air: airOf(inside?.air ?? place.air, w, here),
         night: weather.darkness,
         rain: weather.rain * sky,
         gust: Math.abs(weather.wind) * sky * (place.wind ?? 1),

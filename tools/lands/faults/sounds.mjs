@@ -102,6 +102,8 @@ function* inAir(air) {
     if (!has(airs, air)) yield 'there is no air ' + air + meant(air, Object.keys(airs))
     return
   }
+  // What it may say while the game runs is for the ears.
+  if (typeof air === 'function') return
   for (const [name] of air?.small ?? []) if (!sings(name)) yield 'in its air ' + noVoice(name)
 }
 function* inMusic(music) {

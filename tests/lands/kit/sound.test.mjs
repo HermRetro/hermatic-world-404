@@ -136,6 +136,19 @@ test('A land may bring an air of its own, and a room another', (t) => {
   assert.equal(bed(quiet), 0)
 })
 
+test('The air of a room may ask what the land is like now', (t) => {
+  const loft = { small: [['thud', 0.5, 1]] }
+  const still = { small: [] }
+  const air = (w, land) => (w.on(land, 'gale') ? loft : still)
+  const { live, notes, w } = listening(t, { def: { ...bench, rooms: [{ ...bench.rooms[0], air }] } })
+  const thuds = () => notes('effects').length
+  live('', 600)
+  const before = thuds()
+  w.set(w.lands.get(bench.id), 'gale', true)
+  live('', 600)
+  assert.ok(thuds() - before > before + 2)
+})
+
 test('Sounds come from where they are, and rock makes them dull', () => {
   const { w, h, run } = open(bench, { x: 16520, y: 6660 })
   run('', 30)
