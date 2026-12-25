@@ -7,6 +7,7 @@ import { campfire } from '../../../src/lands/kit/parts/fire/campfire.js'
 import { person } from '../../../src/lands/kit/parts/people.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 import { fits } from '../../../src/lands/kit/body.js'
+import { prompt } from '../../../src/lands/index.js'
 import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
 import { plate } from '../../../src/lands/kit/parts/switches/plate.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
@@ -563,4 +564,13 @@ test('A load on the same square as a lever, a person or a fire can always be tak
       run('', 5)
       if (name === 'lever') assert.equal(w.target(h)?.label, 'Pull')
     }
+})
+
+test('What she holds on to says what E does meanwhile, if it knows', () => {
+  const { g, h, run } = open(hands, at(5))
+  run('', 5)
+  h.hold = { kind: 'thread', step: () => {} }
+  assert.equal(prompt(g), null)
+  h.hold.prompt = () => 'Let go'
+  assert.equal(prompt(g), 'Let go')
 })

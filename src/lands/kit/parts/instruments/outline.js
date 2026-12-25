@@ -1,4 +1,5 @@
 import { ink as black, cream } from '../../../../art/brush.js'
+import { emit } from '../../../../lighting/lights.js'
 import { follow, inHand, owns, takeOut } from './hand.js'
 import { reaches, blotUnder } from './flow.js'
 import { boundsOf, drawing, filled, inkOn, pixelsOf } from './line.js'
@@ -19,7 +20,7 @@ export function pour(it, w) {
   const flow = reaches(it, w)
   for (const one of flow.all) {
     one.poured = w.time
-    one.source = it
+    one.source = one.well = it
     one.spill = null
     one.leak = flow.leak
     one.turn = 'in'
@@ -101,7 +102,7 @@ export const outlined = {
   layer: 3,
   mark: (it) => (it.mouth && !it.real ? 'left' : null),
   start(it, w) {
-    it.host = it.shows = it.leak = it.blot = it.turn = null
+    it.host = it.shows = it.leak = it.blot = it.turn = it.well = null
     it.home = { x: it.homeX, y: it.homeY }
     it.x = it.homeX + it.ring[0]
     it.y = it.homeY + it.ring[1] + 5
@@ -250,11 +251,12 @@ const steps = (u, w) => {
 // What it is when it is there: a thing's own hooks, called as if it were one. It knows its land like any thing.
 const face = (one) => Object.assign(Object.create(one), { x: one.home.x, y: one.home.y })
 
-function body(one, b, w, t, from = one.bounds.top, to = one.bounds.bottom) {
+function body(one, b, w, t) {
   const { x, y } = one.home
-  if (typeof one.becomes === 'string') return filled(b, x, y, one.lines, blue, from, to)
+  const { top, bottom } = one.bounds
+  if (typeof one.becomes === 'string') return filled(b, x, y, one.lines, blue, top, bottom)
   if (one.becomes) return one.becomes.paint(face(one), b, w, t)
-  filled(b, x, y, one.lines, one.tone, from, to)
+  filled(b, x, y, one.lines, one.tone, top, bottom)
   one.empty(b.ctx, x, y)
 }
 
@@ -268,20 +270,45 @@ function whole(one, b, w, t) {
   b.ctx.restore()
 }
 
-// Colour climbs from the bottom in rows of four pixels, a darker edge ahead of it.
+// How wide the dark edge is that runs ahead of the colour.
+const edge = 7
+
+/** Everything between two circles round a place, in rows of four pixels. Clips what is drawn from then on. */
+function between(ctx, x, y, inner, outer) {
+  const half = (r, v) => (r > Math.abs(v) ? R(Math.sqrt(r * r - v * v)) : 0)
+  ctx.beginPath()
+  for (let v = -R(outer / 4) * 4; v < outer; v += 4) {
+    const [a, c] = [half(inner, v + 2), half(outer, v + 2)]
+    if (c <= a) continue
+    if (!a) ctx.rect(x - c, y + v, 2 * c, 4)
+    else for (const u of [x - c, x + a]) ctx.rect(u, y + v, c - a, 4)
+  }
+  ctx.clip()
+}
+
+// Colour runs outwards from the ring it was poured into, a dark edge ahead of it, and back into it.
 function rise(one, b, w, t, u) {
   const { left, right, top, bottom } = one.bounds
   const { x, y } = one.home
-  const high = R(((bottom - top) * u) / 4) * 4
-  if (!high) return
-  const from = Math.max(top, bottom - high)
-  b.ctx.save()
-  b.ctx.beginPath()
-  b.ctx.rect(x + left - 8, y + from - (from === top ? 12 : 0), right - left + 16, bottom - from + 16)
-  b.ctx.clip()
-  body(one, b, w, t, from, bottom)
-  b.ctx.restore()
-  if (u < 1) filled(b, x, y, one.lines, blue, from, Math.min(bottom, from + 3))
+  const well = one.well ?? one
+  const [X, Y] = [R(well.x), R(well.y) - 5]
+  const far = Math.hypot(
+    Math.max(X - x - left, x + right - X) + 8,
+    Math.max(Y - y - top, y + bottom - Y) + 12,
+  )
+  const r = far * u
+  if (r < 1) return
+  const { ctx } = b
+  ctx.save()
+  between(ctx, X, Y, 0, r - edge)
+  body(one, b, w, t)
+  ctx.restore()
+  if (u === 1) return
+  ctx.save()
+  between(ctx, X, Y, Math.max(0, r - edge), r)
+  filled(b, x, y, one.lines, blue, Math.max(top, Y - y - R(r)), Math.min(bottom, Y - y + R(r)))
+  ctx.restore()
+  emit(ctx, X, Y, Math.min(110, 20 + r), 0x5b92c4, 0.7 * (1 - u))
 }
 
 // Three dots drawn outwards through a gap, always the way ink would go.
@@ -307,16 +334,18 @@ function drops(one, b, w, age) {
 }
 
 function blot(b, { x, y, at }, w) {
-  const wide = w.reduced ? 11 : Math.min(11, 5 + (w.time - at) * 30)
-  b.disk(black, x, y, wide, 2)
-  b.disk('#234a83', x, y, wide - 2, 1)
-  b.d(cream, x - wide / 2, y - 1, 3, 1)
+  const wide = w.reduced ? 13 : Math.round(Math.min(13, 4 + (w.time - at) * 24))
+  b.disk(black, x, y, wide, 3)
+  b.disk('#2f649c', x, y, wide - 1, 2)
+  b.disk('#234a83', x + 1, y, wide - 4, 1)
+  b.d('#8fc4ee', x - wide + 4, y - 2, wide - 3, 1)
+  b.d(cream, x - wide + 5, y - 1, 3, 1)
   b.d(black, x + wide + 3, y, 2, 1)
 }
 
 /**
  * Something that is only a white line until ink is poured into the small ring on it. The ink runs along
- * the line in 1.2 s, colour climbs behind it, and then the thing is there for good. Without ink the
+ * the line in 1.2 s, colour runs out from the ring behind it, and then the thing is there for good. Without ink the
  * line gives like a string, and an empty drop falls.
  *
  * Its letter stands where the foot of the drawing is; everything is counted from there in pixels.

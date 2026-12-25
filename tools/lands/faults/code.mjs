@@ -141,6 +141,8 @@ export function options({ file, code }, files) {
       for (const { name } of given.properties) {
         if (!name || ts.isComputedPropertyName(name)) continue
         const key = name.text
+        // One capital letter is a colour for a drawing made of letters, no option.
+        if (/^[A-Z]$/.test(key)) continue
         if (known.has(key) || general().has(key) || own.has(key)) continue
         const meant = closest(key, known)
         wrong.push({

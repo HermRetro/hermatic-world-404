@@ -533,7 +533,7 @@ A beam calls `hear(it, w, { name: 'beam' })` on what it touches; the kit has not
 
 ### `outline`
 
-Something that is only a white line until she pours ink into the small ring on it. 1.2 s later it is there for good. Its square is where the foot of the drawing is, all else is in pixels from there, up is negative.
+Something that is only a white line until she pours ink into the small ring on it. The ink runs along the line, colour runs outwards from the ring behind it (in a chain of `joins` from the ring she used), and 1.2 s later it is there for good. Its square is where the foot of the drawing is, all else is in pixels from there, up is negative.
 
 ```js
 at(
