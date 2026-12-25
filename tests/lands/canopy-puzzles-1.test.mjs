@@ -206,6 +206,21 @@ test('4. Taken for Lost, wrong: a jump lets go, elsewhere there is only a leaf, 
   assert.ok(row(stone) < 28.1 && Math.abs(col(stone) - 80.5) < 1.5, 'still ' + [col(stone), row(stone)])
 })
 
+test('4. The Pair put back what has only been pushed aside on the bough of the pile, until its door is open', () => {
+  for (const open of [false, true]) {
+    const all = enter(39, 10, { found: open ? ['on:canopy/curtain'] : [] })
+    const { run, thing } = all
+    const [crate, bough] = [thing('pile-crate'), thing('curtain')]
+    run('', 120)
+    const aside = { x: x(41), y: bough.homeY - 2, under: null, vy: 0 }
+    Object.assign(crate, aside)
+    Object.assign(all.h, { x: x(46), y: y(29), ground: null })
+    run('', 1300)
+    if (!open) assert.ok(['stone', 'crate', 'anvil'].every((n) => thing('pile-' + n).under === bough))
+    assert.ok(col(crate) < 37 === !open, open + ' ' + [col(crate), row(crate), thing('pair').mode])
+  }
+})
+
 /** The stone from the Street on the tip of A or B, with her walking back to the trunk. */
 function layStone(all, bough, out, back) {
   const { h, w, run, thing } = all

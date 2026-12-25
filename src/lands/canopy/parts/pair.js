@@ -1,10 +1,9 @@
-import { ink } from '../../../art/brush.js'
 import { act } from '../../stance.js'
 import { carries } from '../../kit/parts/loads/ground.js'
-import { hand, holderOf } from '../../kit/parts/loads/holders.js'
-import { plot } from '../../kit/parts/loads/pictures.js'
+import { entrust, hand, holderOf, release } from '../../kit/parts/loads/holders.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { xOf, yOf } from '../squares.js'
+import { blanket, ease, shown, stand, wrapping } from './pigeons.js'
 
 // The Pair: two wood pigeons with a checked tablecloth. Whatever lies still on the needles for a while is lost, in
 // their opinion. They take it by the corners and carry it straight up to the first perch above; where there is none
@@ -13,13 +12,15 @@ const R = Math.round
 const floorOf = 70
 const patience = { her: 1.6, load: 4 }
 const swift = 220
-const wrapping = 0.7
-const ease = (u) => u * u * (3 - 2 * u)
 
 const stillThere = (it, w, goal) =>
   goal === w.hero
     ? w.quiet > 0.3 && goal.ground && !goal.ride && !w.carried
-    : goal !== w.carried && !goal.gone && !holderOf(goal) && Math.hypot(goal.vx, goal.vy) < 5
+    : goal !== w.carried &&
+      !goal.gone &&
+      !holderOf(goal) &&
+      Math.abs(goal.vy) < 5 &&
+      (it.goal !== goal || Math.abs(goal.x - it.fromHere) < 6)
 
 /** On the open needles, not in a trunk and not where they keep their own things. */
 function lost(one) {
@@ -28,13 +29,26 @@ function lost(one) {
   return row > floorOf - 0.3 && row < 76.5 && ((col > 18 && col < 44) || (col > 60 && col < 94))
 }
 
+/** What they have arranged themselves, and she has only pushed aside. */
+const tidied = (it, w, one) =>
+  it.perches.find(({ also, ...p }) => {
+    if (!also?.names.includes(one.name) || !w.meets({ ...p, land: it.land })) return false
+    const col = (one.x - xOf(0)) / 16
+    const row = (one.y - yOf(0)) / 16
+    const [c0, r0, c1, r1] = also.area
+    return col >= c0 && col < c1 + 1 && row >= r0 && row < r1 + 1
+  })
+
 function look(it, w) {
   const h = w.hero
   if (h?.sit > patience.her && lost(h) && stillThere(it, w, h) && it.told !== h) return h
   for (const one of w.awake) {
     if (!one.what || one.land !== it.land || it.leaves.includes(one.name)) continue
-    const quiet = lost(one) && stillThere(it, w, one) && !carries(one.under) && !one.stuck
-    const home = Math.abs(one.x - one.homeX) < 24 && Math.abs(one.y - one.homeY) < 24
+    const aside = !!tidied(it, w, one)
+    const fell = lost(one) && !carries(one.under)
+    const quiet = (fell || aside) && stillThere(it, w, one) && !one.stuck
+    const home =
+      Math.abs(one.x - one.homeX) < (aside ? 40 : 24) && (aside || Math.abs(one.y - one.homeY) < 24)
     if (!quiet || home || one.native) {
       it.since.delete(one)
       continue
@@ -48,11 +62,13 @@ function look(it, w) {
 
 const perchFor = (it, w, one) => {
   const col = (one.x - xOf(0)) / 16
-  const spot = it.perches.find((p) => col >= p.cols[0] && col < p.cols[1] + 1 && w.meets({ ...p, land: it.land }))
+  const spot = tidied(it, w, one) ?? it.perches.find((p) => col >= p.cols[0] && col < p.cols[1] + 1 && w.meets({ ...p, land: it.land }))
   if (!spot) return null
   const on = it.land.things.find((other) => other.name === spot.on)
   if (!on) return null
-  const x = R(xOf(spot.x) + 8)
+  // Their own things go back exactly to where they have always lain.
+  const own = one.what && on.kind.floor && Math.abs(one.homeY - on.homeY) < 40 && on.kind.floor(on, one.homeX) !== null
+  const x = own ? one.homeX : R(xOf(spot.x) + 8)
   return { on, x, y: on.kind.floor ? () => R(on.kind.floor(on, x)) : () => on.y - (on.kind.box ? 2 : 0) }
 } // prettier-ignore
 
@@ -64,11 +80,13 @@ function turnTo(it, mode) {
 // They come from wherever they were, or from just outside the picture.
 function set(it, w, goal) {
   it.goal = goal
+  it.fromHere = goal.x
   it.fromX = R(goal.x) + (it.homeX > goal.x ? 330 : -330)
   it.fromY = R(goal.y) - 210
   turnTo(it, 'come')
 }
 
+const inCloth = { seat: (it) => [it.x, it.y] }
 function lift(it, w) {
   const { goal } = it
   it.spot = perchFor(it, w, goal)
@@ -96,7 +114,11 @@ function lift(it, w) {
     }
     goal.vx = goal.vy = 0
     goal.ground = null
-  } else it.since.delete(goal)
+  } else {
+    it.since.delete(goal)
+    it.cloth = { kind: inCloth, land: it.land, x: goal.x, y: goal.y }
+    entrust(w, goal, it.cloth)
+  }
   turnTo(it, 'fly')
 }
 
@@ -127,29 +149,44 @@ function fly(it, w, dt) {
   const { goal, spot } = it
   const her = goal === w.hero
   if (her && goal.ride?.step === undefined) return turnTo(it, 'leave')
-  if (!her && goal === w.carried) return turnTo(it, 'leave')
+  if (!her && holderOf(goal) !== it.cloth) return turnTo(it, 'leave')
   const end = spot.y()
   it.v = Math.min(swift, it.v + 260 * dt)
   const left = goal.y - end
-  const y = goal.y - Math.min(left, it.v * dt * Math.min(1, 0.25 + left / 70))
-  const u = ease(Math.min(1, (it.startY - y) / 160))
+  // Up is by far the longest way; what only lies aside goes over in a low arc.
+  const arc = it.startY - end < 160
+  const v = Math.min(1, it.spent / 1.8)
+  const y = arc
+    ? it.startY + (end - it.startY) * ease(v) - 34 * Math.sin(Math.PI * v)
+    : goal.y - Math.min(left, it.v * dt * Math.min(1, 0.25 + left / 70))
+  const u = arc ? ease(v) : ease(Math.min(1, (it.startY - y) / 160))
   const x = it.startX + (spot.x - it.startX) * u
   if (her) {
     goal.x = x + it.tilt
     goal.y = y
-  } else hand(w, goal, x, y)
-  if (!her) goal.slipX = goal.slipY = goal.vy = 0
+  } else {
+    Object.assign(it.cloth, { x, y })
+    Object.assign(goal, { x, y })
+  }
   if (Math.floor(it.spent * 2.2) !== Math.floor((it.spent - dt) * 2.2))
     w.noise('wings', x, y, { quiet: true })
-  if (y - end > 1) return
+  if (arc ? v < 1 : y - end > 1) return
   if (her) {
     letGo(it, w, goal)
     goal.x = R(spot.x)
     goal.y = end - 1
     act(goal, 'tilt')
   } else {
+    release(w, goal)
     hand(w, goal, spot.x, end)
     goal.slipX = goal.slipY = 0
+    // Nothing moves up there as long as she is far away, so it lies at once.
+    if (spot.on.kind.floor)
+      Object.assign(goal, {
+        under: spot.on,
+        seatX: goal.x - R(spot.on.x),
+        seatY: goal.y - R(spot.on.y),
+      })
     goal.placed = { state: it.land.state, x: goal.x, y: goal.y }
   }
   w.call('pigeon', x, y, it, 90)
@@ -221,153 +258,10 @@ const kind = {
   },
 }
 
-const grey = {
-  K: ink,
-  G: '#8a86a6',
-  L: '#b9b2c9',
-  W: '#fff5d9',
-  P: '#c98a9a',
-  D: '#4d4a68',
-  O: '#efa855',
-  N: '#5fb7a6',
-  R: '#e0483f',
-}
-const sits = [
-  '.....KKKK...',
-  '....KGGGGK..',
-  '....KGKGGKO.',
-  '....KNWGGK..',
-  '...KGNWPPK..',
-  '..KGGLPPPPK.',
-  '.KGLLLGPPPK.',
-  'KDGLLLGPPK..',
-  'KDDGGGGPK...',
-  '.KKDDGKKK...',
-  '....R..R....',
-]
-const up = [
-  '.....KK.......',
-  '....KLWK......',
-  '...KLLWK......',
-  '...KGLWK.KKK..',
-  '..KKGGGKKGGGK.',
-  '.KDGGGGGNWGKGO',
-  'KDDGGGPPNWGGK.',
-  '.KKKPPPPPPPK..',
-  '....KKKKKKK...',
-]
-const down = [
-  '.........KKK..',
-  '..KKKKKKKGGGK.',
-  '.KDGGGGGNWGKGO',
-  'KDDGGGPPNWGGK.',
-  '.KKGGLPPPPPK..',
-  '...KGLWKKKK...',
-  '...KGLWK......',
-  '....KLWK......',
-  '.....KK.......',
-]
-
-function bird(b, x, y, dir, wing) {
-  const rows = wing ? up : down
-  plot(b, rows, grey, R(x) - 7, R(y) - 5, dir < 0)
-}
-
-/** Where the two of them are, and how far the cloth is down. */
-function shown(it, b, w) {
-  const { mode, spent, goal } = it
-  const beat = w.reduced ? 1 : Math.floor(spent * 9) % 2
-  const [x, y] = [it.lastX, it.lastY]
-  const high = goal === w.hero ? 30 : 16
-  const over = [x, y - high - 26]
-  if (mode === 'come' || mode === 'leave') {
-    const u = mode === 'come' ? 1 - ease(Math.min(1, spent / 1.3)) : ease(Math.min(1, spent / 1.4))
-    const away = [over[0] + (it.fromX - x) * u, over[1] - 210 * u]
-    for (const s of [-1, 1])
-      bird(
-        b,
-        away[0] + s * 17,
-        away[1] + s * 3 + (beat ? 1 : 0),
-        it.fromX > x === (mode === 'leave') ? 1 : -1,
-        (beat + s) % 2 !== 0,
-      )
-    if (u < 0.96) folded(b, R(away[0]), R(away[1]) + 8)
-    return
-  }
-  const u = mode === 'wrap' ? ease(Math.min(1, spent / wrapping)) : 1
-  sack(b, R(x), R(y), high, u, it.tilt)
-  for (const s of [-1, 1])
-    bird(
-      b,
-      over[0] + s * (15 + 6 * (1 - u)),
-      over[1] + (beat ? 1 : 0) + s * it.tilt * 0.6,
-      -s,
-      (beat + s) % 2 !== 0,
-    )
-}
-
-const check = (u, v) => (((u >> 2) + (v >> 2)) % 2 ? '#e0483f' : '#fff3bb')
-// Between them on the way it hangs like washing.
-function folded(b, x, y) {
-  for (let u = -14; u < 14; u += 4) {
-    const v = R(5 * (1 - (u / 14) ** 2))
-    b.d(ink, x + u, y + v - 1, 4, 7)
-    b.d(check(u + 16, 0), x + u, y + v, 4, 3)
-    b.d(check(u + 16, 4), x + u, y + v + 3, 4, 2)
-  }
-}
-
-// Round her it reaches to her shoulders, her boots stick out below. Strings go up to the two.
-function sack(b, x, y, high, u, tilt) {
-  const wide = high > 20 ? 17 : 12
-  const top = y - R(high * 0.62)
-  for (const s of [-1, 1])
-    b.line(
-      '#fff3bb',
-      x + s * wide,
-      top + 1,
-      x + s * (15 + 6 * (1 - u)),
-      y - high - 20 + R(s * tilt * 0.6),
-    )
-  const deep = R((high * 0.62 + 4) * u)
-  for (let v = 0; v < deep; v++) {
-    const part = v / Math.max(1, high * 0.62 + 4)
-    const half = R(wide * Math.sqrt(Math.max(0, 1 - part ** 3)))
-    b.d(ink, x - half - 1, top + v, half * 2 + 2, 1)
-    for (let i = -half; i < half;) {
-      const next = Math.min(half, (Math.floor((i + 32) / 4) + 1) * 4 - 32)
-      b.d(check(i + 32, v), x + i, top + v, next - i, 1)
-      i = next
-    }
-  }
-  b.d(ink, x - 6, top + deep, 12, 1)
-}
-
-function blanket(b, { x, y }) {
-  b.disk(ink, x, y - 2, 11, 5)
-  b.disk('#6fa05c', x, y - 2, 10, 4)
-  b.d('#b9c46a', x - 8, y - 3, 16, 1)
-  b.d('#ffe59a', x - 6, y - 5, 8, 1)
-}
-
-// Their hat stand among everything they have found.
-function stand(it, b, home) {
-  const [x, y] = [R(it.homeX), R(it.homeY)]
-  b.d(ink, x - 2, y - 46, 5, 46)
-  b.d('#9f514b', x - 1, y - 45, 3, 45)
-  b.d('#d48a59', x - 1, y - 45, 1, 45)
-  b.d(ink, x - 9, y - 3, 19, 4)
-  b.d('#9f514b', x - 8, y - 2, 17, 2)
-  b.d(ink, x - 19, y - 42, 39, 4)
-  b.d('#d48a59', x - 18, y - 41, 37, 2)
-  if (!home) return
-  plot(b, sits, grey, x - 17, y - 53)
-  plot(b, sits, grey, x + 5, y - 53, true)
-}
-
 /**
  * They live at their square. `perches`: `{ cols: [from, to], on: name of a perch or a bough, x: column, when }`,
- * the lowest first. `leaves` are names of loads they do not touch. `sets` is on while they are out.
+ * the lowest first; with `also: { names, area: [col, row, col, row] }` these loads are put back from there too, once
+ * they have lain there still. `leaves` are names of loads they do not touch. `sets` is on while they are out.
  *
  * @param {{ id: string, sets: string, perches: any[], leaves?: string[] }} options
  */

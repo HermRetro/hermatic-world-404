@@ -17,7 +17,13 @@ export const lost = [
         { cols: [79, 82], x: 80.5, on: 'high-perch' },
         { cols: [20, 24], x: 22, on: 'low-perch' },
         // Puzzle 8 undoes this pile; they put it back until the Wind Door has opened.
-        { cols: [30, 36], x: 34, on: 'curtain', when: '!curtain' },
+        {
+          cols: [30, 36],
+          x: 34,
+          on: 'curtain',
+          when: '!curtain',
+          also: { names: ['pile-stone', 'pile-crate', 'pile-anvil'], area: [35, 8, 43, 19] },
+        },
       ],
     }),
   ),
