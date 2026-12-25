@@ -10,12 +10,10 @@ import { note } from '../../src/lands/kit/parts/notes/note.js'
 import { places } from '../../src/lands/places.js'
 import { blank, load } from '../../tools/lands/read.mjs'
 import { faults, promisesOf } from '../../tools/lands/whole.mjs'
+import { lands } from '../../src/lands/places.js'
 
-// A land is written down here once it is finished. From then on it keeps its word.
-const finished = []
-
-test('Finished lands have everything they promised, where they promised it', async () => {
-  assert.deepEqual(faults(await Promise.all(finished.map((id) => load(id)))), [])
+test('All lands have everything they promised, where they promised it', async () => {
+  assert.deepEqual(faults(await Promise.all(lands.map(({ id }) => load(id)))), [])
 })
 
 const everybody = [...places.map(({ id }) => id), 'road']
