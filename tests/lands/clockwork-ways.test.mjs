@@ -82,15 +82,21 @@ test('With every tool she comes nowhere she should not be, and gets out of every
   const { h, run } = open('clockwork', { x: at(...sill).x + 4, y: at(...sill).y + 2 })
   run('', 120)
   assert.equal(rowOf(h.y), 76)
-  // Where the round room closes the hole over it she stands in there, and the ladder leads out.
-  const hole = [59, 43]
-  const shut = open('clockwork', { ...at(...hole), y: at(...hole).y - 1, kept: { parlour: 1 } })
-  shut.run('', 60)
-  assert.equal(where(shut.h), hole.join())
-  shut.run('right', 9)
-  shut.run('up', 160)
-  assert.equal(rowOf(shut.h.y), 36)
-  const played = [sill.join(), hole.join()]
+  // Where the round room closes the hole over it she stands in there, on either square left of the ladder, and
+  // that leads out.
+  const hole = [
+    [58, 43, 14],
+    [59, 43, 9],
+  ]
+  for (const [col, row, ticks] of hole) {
+    const shut = open('clockwork', { ...at(col, row), y: at(col, row).y - 1, kept: { parlour: 1 } })
+    shut.run('', 60)
+    assert.equal(where(shut.h), [col, row].join())
+    shut.run('right', ticks)
+    shut.run('up', 160)
+    assert.equal(rowOf(shut.h.y), 36)
+  }
+  const played = [sill, ...hole].map(([col, row]) => col + ',' + row)
   assert.deepEqual(
     result.lost.map(where).filter((square) => !played.includes(square)),
     [],
