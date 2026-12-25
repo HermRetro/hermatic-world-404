@@ -32,7 +32,7 @@ const marble = inSea(
     disk('#e8fff0', x - 20, y - 8, 2, 3)
     for (let n = 0; n < 8; n++) d(gravel[1 + (n % 4)], 14 + n * 6, 70 + (n % 2), 6, 4)
   },
-  { light: { x: 0, y: -36, radius: 62, color: 0xffb08a, power: 0.45 } },
+  { glow: { y: -36, radius: 62, color: 0xffb08a, power: 0.45 } },
 )
 
 /** A coin, on its edge. Nobody has ever wished for anything here, it only fell. */
@@ -73,7 +73,7 @@ const thimble = inSea(
     for (const u of [14, 21]) d('#9f514b', u, h - 15, 4, 12)
     d('#73303a', 13, h - 17, 14, 2)
   },
-  { light: { x: 0, y: -8, radius: 26, color: 0xffcc87, power: 0.5 } },
+  { glow: { y: -8, radius: 26, color: 0xffcc87, power: 0.5 } },
 )
 
 /** Half a comb. The small fish use it as a railing. */
@@ -145,7 +145,7 @@ export const sunk = [
   marble(66, 57),
   coin(110, 57),
   thimble(70, 57),
-  comb(87, 57),
+  comb(99, 57),
   rider(162, 57),
   plug(124, 57),
   // One of each upstairs, where the light falls on it.

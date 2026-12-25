@@ -1,3 +1,4 @@
+import { emit } from '../../../lighting/lights.js'
 import { decor } from '../../kit/paint/decor.js'
 import { at } from '../../kit/place.js'
 import { measure, write } from '../../kit/text/write.js'
@@ -13,7 +14,21 @@ export function piece(page, w, h, paint, options = {}) {
   return (col, row, more = {}) => at(col, row, { kind, w, h, page, ...more })
 }
 export const onDry = (...one) => piece(dry, ...one)
-export const inSea = (...one) => piece(wet, ...one)
+/**
+ * `glow` shines for the eye only: in the sea a light that counts would call MOTHS away from where it is going.
+ * @param {number} w
+ * @param {number} h
+ * @param {(b: any, w: number, h: number) => void} paint
+ * @param {any} [options]
+ */
+export const inSea = (w, h, paint, { glow = null, live = null, ...options } = {}) =>
+  piece(wet, w, h, paint, {
+    ...options,
+    live: (it, b, world, t) => {
+      if (glow) emit(b.ctx, it.x, it.y + glow.y, glow.radius, glow.color, glow.power)
+      live?.(it, b, world, t)
+    },
+  })
 
 /** Something screwed to a dry wall: it stays exactly there, whatever the ground below does. */
 export const onWall = (w, h, paint, options) => {
