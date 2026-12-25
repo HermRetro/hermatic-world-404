@@ -96,7 +96,8 @@ function wrong({ w, h, land }) {
   const lost = land.things.find((it) => !Number.isFinite(it.x) || !Number.isFinite(it.y))
   if (lost) return lost.name + ' is nowhere: ' + [lost.x, lost.y]
   const free = h.ride || w.rewinding || w.reeling || h.hold || h.climbing
-  if (!free && w.plane.filled(Math.round(h.x), Math.round(h.y) - 14, Math.round(h.y) - 8)) return 'rock'
+  const y = Math.round(h.y)
+  if (!free && w.plane.filled(Math.round(h.x), y - 14, y - 8, h.old)) return 'rock'
   return ''
 }
 
