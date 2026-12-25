@@ -3,10 +3,14 @@ import { behind } from './behind.js'
 import { furniture } from './furniture.js'
 import { block, corner, down } from './lattice.js'
 import { look } from './look.js'
+import { shine } from './parts/bridge.js'
 import { begin, page, settle, step } from './parts/focus.js'
 import { gripOf, skid } from './parts/glass.js'
 import { ring } from './parts/stair.js'
 import { passages } from './passages.js'
+import { luz } from './people.js'
+import { first } from './puzzles/first.js'
+import { second } from './puzzles/second.js'
 import { rooms } from './rooms/index.js'
 
 // Nothing is under the hill but air. Two squares before it ends the air gives her back.
@@ -24,14 +28,18 @@ export default withBackdrop(
     at: corner,
     rooms,
     look,
-    things: [passages, furniture],
-    // The letters of the lamps that burn.
-    fresh: { lamps: 'acfbn' },
+    things: [passages, furniture, first, luz, second],
+    // The letters of the lamps that burn, what the moths sit on, whether Luz stands outside in the dark, and
+    // which of the stamps have been compared.
+    fresh: { lamps: 'acf', moths: 'lamp-a', luzOut: false, stamps: '' },
     ground(land) {
       begin(land)
       land.state.stair = { on: -1, lit: new Map() }
     },
-    start: settle,
+    start(land, w) {
+      shine(land, w)
+      settle(land, w)
+    },
     step(land, w) {
       step(land, w)
       skid(land, w)

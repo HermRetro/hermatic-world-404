@@ -11,6 +11,14 @@ const album = { left: 60, right: 80, top: 10, bottom: 21 }
 const inAlbum = (col, row) =>
   col >= album.left && col < album.right && row >= album.top && row < album.bottom
 
+// The three thin walls, in blocks: column, first and last row. A wall is one thing. Light on any part of it brings
+// all of it, and whatever keeps it from closing keeps all of it.
+const thin = [
+  [64, 24, 27],
+  [86, 21, 25],
+  [78, 32, 34],
+]
+
 const middle = (n, from, shift = 0) => from + n * block + block / 2 + shift * 16
 
 /** Whether any of these lights reaches the middle of a block. A beam lights all blocks whose middle is in it. */
@@ -70,14 +78,35 @@ function survey(lights, shift, was) {
         if (!map[i] && lit([one], c, r, inAlbum(c, r) ? shift : 0)) map[i] = 1
       }
   }
+  for (const [c, from, to] of thin) {
+    const all = Array.from({ length: to - from + 1 }, (_, n) => (from + n) * across + c)
+    if (all.some((i) => map[i])) for (const i of all) map[i] = 1
+  }
   if (was) for (let i = 0; i < map.length; i++) if (was[i] && !map[i]) map[i] = 2
   return map
 }
 
 /** What the land remembers before anybody moves: everything is coarse. */
 export function begin(land) {
+  land.state.asked = new Map()
   Object.assign(land.state, { sharp: new Uint8Array(across * down), shift: 0 })
   land.state.focus = { key: '', until: Infinity, went: new Map(), turned: new Map() }
+}
+
+/**
+ * A block that somebody who lives here has asked to be as it is drawn, though no light is on it. `who` asks
+ * for as many as it likes, `[col, row]` in blocks, and for none when it has gone on.
+ */
+export function ask(land, who, blocks) {
+  const { asked, focus } = land.state
+  if (!blocks.length === !asked.has(who)) return
+  if (blocks.length)
+    asked.set(
+      who,
+      blocks.map(([col, row]) => row * across + col),
+    )
+  else asked.delete(who)
+  focus.key = ''
 }
 
 /** Puts the light of all lamps in place at once, when the land is raised or loaded. */
@@ -119,6 +148,7 @@ export function step(land, w) {
   if (now !== focus.key) focus.until = Infinity
   focus.key = now
   const next = survey(lights, shift, sharp)
+  for (const blocks of land.state.asked.values()) for (const i of blocks) next[i] = 1
   let changed = false
   for (let i = 0; i < next.length; i++) {
     if (next[i] === 2) {

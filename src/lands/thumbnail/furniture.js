@@ -1,7 +1,7 @@
 import { at } from '../kit/place.js'
 import { campfire } from '../kit/parts/fire/campfire.js'
 import { lamp } from '../kit/parts/lamps/lamp.js'
-import { lantern } from '../kit/parts/loads/lantern.js'
+import { hungLantern } from './parts/lantern-hook.js'
 import { pullLamp } from './parts/pull-lamp.js'
 import { viewFrame } from './parts/view-frame.js'
 import { bridgeBracket, pierPillar, shaftBeams } from './parts/supports.js'
@@ -30,12 +30,13 @@ export const furniture = [
   at(183, 51, pullLamp({ id: 'porch-lamp', letter: 'p', radius: 100 })),
   at(131, 73, pullLamp({ id: 'cellar-lamp', letter: 'k', radius: 114 })),
   at(168, 69, pullLamp({ id: 'nook-lamp', letter: 'n', radius: 100 })),
-  at(170, 32, pullLamp({ id: 'flock-lamp', letter: 'f', radius: 92 })),
-  at(188, 31, pullLamp({ id: 'board-lamp', letter: 'b', radius: 128 })),
+  at(170, 32, pullLamp({ id: 'flock-lamp', letter: 'f', radius: 92, herds: true })),
+  at(188, 31, pullLamp({ id: 'board-lamp', letter: 'b', radius: 128, herds: true })),
   // The last chamber of the album, and the smallest room.
   at(149, 41, lamp({ id: 'album-lamp', look: 'candle', radius: 43 })),
   at(178, 39, lamp({ id: 'small-lamp', look: 'storm', radius: 86 })),
 
-  at(198, 50, lantern({ id: 'lantern-1' })),
-  at(104, 71, lantern({ id: 'lantern-2' })),
+  // Out there it is too windy for moths.
+  at(198, 50, hungLantern({ id: 'lantern-1', windy: true })),
+  at(104, 71, hungLantern({ id: 'lantern-2' })),
 ]

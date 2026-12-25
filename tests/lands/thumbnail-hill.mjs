@@ -36,7 +36,7 @@ export function hill({ out = [], lamps = [], lanterns = [], held = [], shift = 0
   ]
   const map = mapUnder(lights, shift).map((line) => [...line])
   for (const [col, row, sign] of held) map[row][col] = sign
-  const { page, step, ground, start, look, rooms, ...rest } = land
+  const { page, step, start, look, rooms, ...rest } = land
   const { pages, screen, life, ...seen } = look
   return {
     ...rest,
