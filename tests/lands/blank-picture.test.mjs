@@ -5,6 +5,7 @@ import { keep } from '../../src/lands/index.js'
 import { music } from '../../src/lands/blank/music.js'
 import { small } from '../../src/lands/blank/look/one-line.js'
 import { leafAt } from '../../src/lands/blank/parts/behind/leaf.js'
+import { strokes } from '../../src/lands/blank/parts/line/strokes.js'
 import { squareOfEvening } from '../../src/lands/blank/parts/behind/evening-square.js'
 
 // What the sheet does by itself, behind and before it, and most of it only while she keeps still.
@@ -202,4 +203,16 @@ test('A loose leaf falls past at the side, never where she stands', () => {
     assert.ok(Math.abs(leaf.x - 569 / 2) > 90)
   }
   assert.ok(seen > 100 && seen < 400)
+})
+
+test('A sheet full of lines, plants and drawings still fits into the save', () => {
+  const all = strokes()
+  // Down to the floor, below which there is nothing but ground.
+  for (let col = 100; col < 170; col++)
+    for (let row = 0; row < 57; row++) for (const kind of [1, 2, 4]) all.draw(col, row, kind)
+  const text = all.text()
+  assert.ok(text.length < 2010, String(text.length))
+  assert.ok([...strokes(text).all()].length === [...all.all()].length)
+  assert.equal(strokes('').text().length, 2)
+  assert.equal([...strokes(strokes('').text()).all()].length, 0)
 })

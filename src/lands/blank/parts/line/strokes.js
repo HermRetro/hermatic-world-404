@@ -55,6 +55,11 @@ export function strokes(text = '') {
         for (const kind of kinds)
           if (cells[i] & kind) yield [sheet.left + (i % wide), Math.floor(i / wide), kind]
     },
-    text: () => pack(cells),
+    // Reading fills up what is missing at the end, and under the floor nobody ever draws.
+    text() {
+      let end = count
+      while (end && !cells[end - 1]) end--
+      return pack(cells.slice(0, end))
+    },
   }
 }
