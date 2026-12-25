@@ -14,7 +14,7 @@ export const people = {
     // The first falling stars.
     stars: 'There goes one. No bump.',
     // A chime in reach of the terrace.
-    chime: "There goes my bell. I'm here already.",
+    chime: "There goes my triangle. I'm here already.",
     // She comes up from the Doormat.
     doormat: 'Some ground stays, some leaves. You get an ear for it.',
     // edge/hatch, once she has unbolted the plank.
@@ -68,7 +68,7 @@ export const people = {
     // edge/free, on her first return from the White.
     free: 'Soft landing, was it?',
     // Delivery. He folds the unopened letter. Second line when the plane stops.
-    letter: ['Good paper.', 'Huh. Paper knows something.'],
+    letter: ['Light paper.', 'Good lift.'],
     // sent:ori, before she reaches the plane.
     afterLetter: 'Still up there. I only put one fold in each wing.',
     // edge/paper. She read it, he never did.
@@ -103,7 +103,7 @@ export const talks = {}
 export const murmurs = {
   // To the glider as he planes a rib.
   ori: [
-    'Left wing. Other left wing.',
+    'Left wing. Left as I sit in it.',
     'Three bolts over. Again.',
     'Good air here. Never asked why it holds you.',
   ],
@@ -131,7 +131,7 @@ export const signs = {
 
 export const labels = {
   // odd:edge, on the Lodger's table. The bubble always runs right.
-  odd: ['AQUARIUM. BUBBLE STILL ALIVE', 'Finds straight. None here.'],
+  odd: ['AQUARIUM. BUBBLE STILL ALIVE', 'Nothing here sat straight.'],
   // Ori's workbench in order.
   tins: ['Bolts.', 'Other bolts.', 'Tuesday.'],
 }
