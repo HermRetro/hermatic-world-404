@@ -2,41 +2,50 @@
 //
 //   node tools/lands/plan.mjs out.png burrows            one land: rooms, things, signals, openings
 //        [--scale 8]    pixels for a square, 4 to 16     [--bench name]   tests/lands/benches/name.js
+//        [--page then]  another page of it: what is different there has a light edge
 //        [--area 1,0,2,2]   only these rooms: column, row, how many across, how many down
 //   node tools/lands/plan.mjs out.png --world            everything: lands, old trails, rides
 //        [--scale 2]    [--area=-3300,600,0,2300]        only this part, in world coordinates
 //
 // In the plan of a land the seams between rooms are green where both sides are open and red where only
 // one is. Every thing carries its letter, and its id if there is room. A line leads from what sets a
-// signal to what waits for it. A red corner marks what check.mjs calls an error, a yellow one a warning.
+// signal to what waits for it. Blocks that things put there are orange, their floors that bend a line, their
+// ropes green and their water blue. Dots follow a ride or a lift from stop to stop, and whatever moves by
+// itself through its next ten seconds. A red corner marks what check.mjs calls an error, a yellow one a warning.
 // With a result of explore.mjs, squares she reached are green, those she could not red, and those she
 // cannot leave again orange.
 import { parseArgs } from 'node:util'
-import { createWorld } from '../../src/lands/kit/world.js'
 import { lands as places } from '../../src/lands/places.js'
 import { solid, ledge, water, climb, thorn, air, veil, hidden } from '../../src/lands/kit/tiles.js'
 import { size, wide, tall } from '../../src/lands/kit/tiles.js'
 import { left, right, floorAt, paths, shafts, regions, regionAt } from '../../src/trails/atlas.js'
 import { load, loadAll, plansOf, started } from './read.mjs'
 import { check } from './check.mjs'
-import { wiresOf, walk } from './specs.mjs'
+import { things } from './marks.mjs'
 import { picture } from './picture.mjs'
+import { open } from './world.mjs'
 
 const night = '#11172f'
 const mint = '#86ffdc'
 const red = '#ff6b6b'
 const gold = '#ffd36b'
 const ground = ['#454a68', '#454a68', '#7a4a52', '#8a5a4a', '#3f6660', '#5d4a78', '#6b6f86']
-const open = '#2a3158'
-const lines = [mint, gold, '#ff9ecb', '#8fc7ff', '#c9a4ff', '#ffa36b', '#b6e86a', '#f0f0f0']
+const empty = '#2a3158'
 
-/** One land as a picture. `result` comes from explore.mjs, `others` are its neighbours. */
-export function planOf(def, { scale = 8, area = null, source = '', others = [], result = null } = {}) {
-  const problems = check(def, { source, others })
+/**
+ * One land as a picture. `result` comes from explore.mjs, `page` is another page of it than `now`, and the
+ * rest is what check.mjs wants to know.
+ */
+export function planOf(def, options = {}) {
+  const { scale = 8, area = null, page = 'now', result = null, ...loaded } = options
+  const problems = check(def, loaded)
   if (problems.some((one) => ['size', 'sign', 'letter', 'overlap', 'grid', 'raise'].includes(one.kind)))
     throw Error(def.id + ' cannot be drawn yet, run check.mjs first')
-  const land = result?.land ?? createWorld().raise(def)
-  const { sheet, col0, row0 } = land
+  const { w, land } = open(def)
+  const { col0, row0 } = land
+  const sheet = land.pages.get(page)
+  if (!sheet)
+    throw Error(def.id + ' has no page ' + page + ', only ' + [...land.pages.keys()].join(', '))
   const [i0, j0, across, down] = area ?? [0, 0, sheet.cols / wide, sheet.rows / tall]
   const edge = 14
   const view = {
@@ -54,10 +63,10 @@ export function planOf(def, { scale = 8, area = null, source = '', others = [], 
   }
   const p = picture(view.cols * scale + 2 * edge, view.rows * scale + 2 * edge, night)
   squares(p, view)
+  if (page !== 'now') changes(p, view, land.pages.get('now'))
   if (result) tint(p, view, result)
-  things(p, view, land)
   rooms(p, view, def, sheet)
-  wires(p, view, land)
+  things(p, view, w, land)
   const plans = plansOf(def)
   for (const { room, col, row, grave } of problems) {
     const plan = plans.find((one) => one.name === room)
@@ -81,7 +90,7 @@ function squares(p, view) {
     const [x, y] = [view.x(c), view.y(r)]
     const b = bits[i]
     const nobody = owner[i] < 0
-    p.d(nobody ? '#0c1026' : b & solid ? ground[stuff[i]] : b & air ? '#3d5a8a' : open, x, y, s, s)
+    p.d(nobody ? '#0c1026' : b & solid ? ground[stuff[i]] : b & air ? '#3d5a8a' : empty, x, y, s, s)
     if (b & hidden) p.d(night, x, y, s, s, 0.4)
     if (b & veil) for (let n = 0; n < s; n += 2) p.d('#8a7f9a', x + n, y + ((n * 3) % s), 1, 1)
     if (b & water) p.d('#2f86a6', x, y, s, s, 0.8)
@@ -96,6 +105,15 @@ function squares(p, view) {
     if (b & ledge) p.d('#d48a59', x, y, s, Math.max(1, s / 4))
     if (b & climb) p.d('#7fd6a0', x + s / 2 - 1, y, b & ledge ? 3 : 1, s)
     if (b & thorn) for (let n = 1; n < s; n += 3) p.d(red, x + n, y + s / 2 - (n % 2), 1, s / 2)
+  })
+}
+
+// The squares that are not as they are in the map.
+function changes(p, view, now) {
+  const { bits, stuff, lean } = view.sheet
+  each(view, (c, r, i) => {
+    if (bits[i] === now.bits[i] && stuff[i] === now.stuff[i] && lean[i] === now.lean[i]) return
+    p.frame('#fff3bb', view.x(c), view.y(r), view.scale, view.scale)
   })
 }
 
@@ -137,49 +155,6 @@ function rooms(p, view, def, sheet) {
     for (let n = 10; n < plan.rows; n += 10)
       p.text(String(n), view.x(c) + 3, view.y(r + n), { color: '#8b7f97' })
     p.text(plan.name, view.x(c) + 4, view.y(r) + 4, { on: night })
-  }
-}
-
-const letterOf = (it) => /\/([a-zA-Z0-9])(\/|$)/.exec(it.name)?.[1]
-
-function things(p, view, land) {
-  const { scale: s } = view
-  for (const it of land.things) {
-    const [x, y] = [view.px(it.homeX), view.py(it.homeY)]
-    const w = (it.w / size) * s
-    const h = (it.h / size) * s
-    const color = it.kind.use ? gold : it.kind.box ? '#ffa36b' : '#d8d2ff'
-    p.frame(color, x - w / 2, y - h, Math.max(3, w), Math.max(3, h))
-    const lettered = it.room && !it.square
-    const char = lettered && plansOf({ ...land.def, rooms: [it.room] })[0]
-    const sign = char ? char.map[it.row - char.row][it.col - char.col] : (letterOf(it) ?? '')
-    const label = [sign, it.spec?.id ?? (it.name.includes(',') ? '' : it.name)].filter(Boolean).join(' ')
-    p.text(s < 6 ? sign : label, x - 2, y - h - 9, { color, on: night })
-  }
-}
-
-// From everything that sets a signal to everything that waits for it.
-function wires(p, view, land) {
-  const names = new Map()
-  const note = (name, side, it) => {
-    if (!names.has(name)) names.set(name, { sets: [], waits: [] })
-    names.get(name)[side].push([view.px(it.homeX), view.py(it.homeY - it.h / 2)])
-  }
-  for (const it of land.things) {
-    const { sets, waits } = wiresOf(it)
-    for (const name of sets) note(name, 'sets', it)
-    for (const name of waits) note(name, 'waits', it)
-  }
-  for (const [n, [name, { sets, waits }]] of [...names].entries()) {
-    const color = lines[n % lines.length]
-    for (const from of sets)
-      for (const to of waits) {
-        p.line(color, ...from, ...to, 1, 3)
-        p.text(name, (from[0] + to[0]) / 2 - name.length * 3, (from[1] + to[1]) / 2 - 3, {
-          color,
-          on: night,
-        })
-      }
   }
 }
 
@@ -228,7 +203,7 @@ export function worldPlan(loaded, { scale = 2, area = null } = {}) {
 }
 
 function landSquares(p, def, X, Y, s) {
-  const { sheet, left: x0, top: y0 } = createWorld().raise(def)
+  const { sheet, left: x0, top: y0 } = open(def).land
   if (!sheet) return
   for (let r = 0; r < sheet.rows; r++)
     for (let c = 0; c < sheet.cols; c++) {
@@ -270,24 +245,12 @@ function trails(p, X, Y, x0, x1) {
   }
 }
 
-// Whatever says where it leads.
+// Along every ride, from end to end.
 function rides(p, def, X, Y) {
-  const land = createWorld().raise(def)
-  for (const it of land.things) {
-    const ends = []
-    walk({ it: { ...it } }, (key, value) => {
-      if (key !== 'to' && key !== 'path' && key !== 'points') return
-      for (const one of Array.isArray(value?.[0]) || typeof value?.[0] === 'object' ? value : [value]) {
-        const [x, y] = Array.isArray(one) ? one : [one?.x, one?.y]
-        if (typeof x === 'number' && typeof y === 'number') ends.push([x, y])
-      }
-    })
-    let from = [it.homeX, it.homeY]
-    for (const to of ends) {
-      p.line(gold, X(from[0]), Y(from[1]), X(to[0]), Y(to[1]), 1, 3)
-      from = to
-    }
-  }
+  for (const { line } of open(def).land.things)
+    for (let n = 1; n < (line?.xs?.length ?? 0); n++)
+      if (Math.floor(n / 6) % 2)
+        p.line(gold, X(line.xs[n - 1]), Y(line.ys[n - 1]), X(line.xs[n]), Y(line.ys[n]))
 }
 
 async function main() {
@@ -296,6 +259,7 @@ async function main() {
     options: {
       area: { type: 'string' },
       bench: { type: 'string' },
+      page: { type: 'string', default: 'now' },
       scale: { type: 'string' },
       world: { type: 'boolean' },
     },
@@ -305,9 +269,10 @@ async function main() {
   const scale = values.scale && Number(values.scale)
   const all = await loadAll()
   if (values.world) return worldPlan(all, { scale: scale || 2, area }).save(file)
-  const { def, source } = values.bench ? await load(values.bench, true) : await load(id)
+  const loaded = values.bench ? await load(values.bench, true) : await load(id)
+  const { def } = loaded
   const others = all.filter((one) => one.def.id !== def.id)
-  planOf(def, { scale: scale || 8, area, source, others }).save(file)
+  planOf(def, { scale: scale || 8, area, page: values.page, ...loaded, others }).save(file)
 }
 
 if (started(import.meta)) await main()

@@ -121,7 +121,7 @@ export function offer(g, input) {
   const w = g.wild
   const h = g.hero
   if (!w || h.climbing) return null
-  const busy = w.paper || w.rewinding || w.reeling || h.hold || h.looking || h.ride
+  const busy = w.paper || w.rewinding || h.hold || h.looking || h.ride
   // With a load on her head Up and Down are for the load, and with Down so is E.
   const laying = w.gear.full() && (input.down || input.drop)
   const loaded = w.carried && (!input.use || laying || w.target(h)?.it.kind.wants)

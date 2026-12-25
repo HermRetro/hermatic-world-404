@@ -109,7 +109,7 @@ const springKind = {
   }),
   push(it, w, h, input) {
     // Holding Down she can sit on it.
-    if (h.ground !== it || input.down || h.low || h.carried) {
+    if (h.ground !== it || input.down || h.low) {
       it.held = 0
       return
     }

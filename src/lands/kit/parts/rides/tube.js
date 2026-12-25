@@ -1,5 +1,6 @@
 import * as art from './art.js'
 import { ride } from '../../ride.js'
+import { openAt } from './path.js'
 import { along, facing } from './rails.js'
 import { ink, red, rose, cream } from '../../../../art/brush.js'
 import { iron, brass } from './art.js'
@@ -11,7 +12,7 @@ const middle = 17
 const glass = (s, length) => s % 120 > 52 && s % 120 < 100 && s > 40 && s < length - 40
 
 // A pipe is drawn by its cross section: every step along it, a stroke from edge to edge.
-function pipe(b, line, from, to, shade) {
+function pipe(b, line, from, to, shade, open = null) {
   along(
     line,
     from,
@@ -19,7 +20,8 @@ function pipe(b, line, from, to, shade) {
     ({ x, y, tx, ty }, s) => {
       for (let n = -radius; n <= radius; n++) {
         const tone = shade(n, s)
-        if (tone) b.d(tone, x - ty * n, y - middle + tx * n, 2, 2)
+        const [u, v] = [x - ty * n, y - middle + tx * n]
+        if (tone && (!open || open(u, v))) b.d(tone, u, v, 2, 2)
       }
     },
     0.8,
@@ -42,12 +44,26 @@ const capsule = art.sprite(40, 28, (b) => {
   b.d('#5fb7c6', 12, 5, 3, 8)
 })
 
+// Of a buried pipe only what comes out of the ground beside its two mouths is seen.
+const outside = 110
+const above = (it, w) => (it.buried ? (x, y) => openAt(w, x, y) : null)
+const seen = (it, from, to) =>
+  it.buried
+    ? [
+        [from, Math.min(to, outside)],
+        [Math.max(from, it.line.length - outside), to],
+      ]
+    : [[from, to]]
+
 /**
  * A pneumatic tube. She climbs into a capsule and is sucked through the pipe; the glass pieces show her go by.
  * It may turn any way it likes, and it does not let go on the way.
- * Options: `to` (a third number in a point rounds that corner), `from`, `far`, `when`, `halfway`, `sets`.
+ * Options: `to` (a third number in a point rounds that corner), `from`, `far`, `when`, `halfway`, `sets`, `buried`:
+ * its pipe runs unseen between its two mouths, through rock and behind whatever rooms lie on its way.
  */
-export const tube = ride({
+export const tube = (options) => pneumatic({ ...(options.buried && { bore: false }), ...options })
+
+const pneumatic = ride({
   w: 40,
   h: 34,
   word: 'Climb in',
@@ -92,16 +108,18 @@ export const tube = ride({
       from - 60,
       to + 60,
       ({ x, y }, s) =>
-        s > 40 && s < it.line.length - 40 && art.hold(b, w, x, y, { depth: 2, above: 34, tones: brass }),
+        !it.buried &&
+        s > 40 &&
+        s < it.line.length - 40 &&
+        art.hold(b, w, x, y, { depth: 2, above: 34, tones: brass }),
       94,
     )
-    pipe(b, it.line, from, to, (n) =>
-      Math.abs(n) >= radius - 1 ? ink : n < -10 ? '#2b4a68' : '#1b2a4a',
-    )
+    const behind = (n) => (Math.abs(n) >= radius - 1 ? ink : n < -10 ? '#2b4a68' : '#1b2a4a')
+    for (const [a, z] of seen(it, from, to)) pipe(b, it.line, a, z, behind, above(it, w))
   },
-  front(b, it, from, to) {
+  front(b, it, from, to, w) {
     const { length } = it.line
-    pipe(b, it.line, from, to, (n, s) => {
+    const shade = (n, s) => {
       const end = s < 22 || s > length - 22
       if (end) return null
       const band = s % 60
@@ -114,7 +132,8 @@ export const tube = ride({
       if (glass(s, length)) return Math.abs(n) >= radius - 1 ? ink : n > -12 && n < -9 ? '#a5f3ee' : null
       const tone = lit(n)
       return typeof tone === 'string' ? tone : metal[tone]
-    })
+    }
+    for (const [a, z] of seen(it, from, to)) pipe(b, it.line, a, z, shade, above(it, w))
   },
   paint(it, b) {
     const x = R(it.x)
