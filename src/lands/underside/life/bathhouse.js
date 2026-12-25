@@ -151,5 +151,5 @@ export const bathhouse = [
   both('clock', 15, 5, clock),
   trinket({ id: 'towels', col: 153, face: 5, ...towels }),
   seat({ id: 'bath-bench', col: 142, floor: 15, ...stool }),
-  seat({ id: 'bath-bench-over', col: 142, face: 4, ...stool }),
+  seat({ id: 'bath-bench-over', col: 142, face: 5, ...stool }),
 ]

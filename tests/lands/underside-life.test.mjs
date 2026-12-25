@@ -129,6 +129,20 @@ test('The swimmer needs a key; wound up she takes the ducks through, and they st
   assert.ok(later.land.things.find((it) => it.skins && it.met !== undefined).met)
 })
 
+test('She gets up from the upper bench onto the ceiling of the bath house', () => {
+  const game = at(142, 6, { turned: true })
+  assert.equal(near(game), 'bath-bench-over: Sit')
+  game.run('use')
+  game.run('', 24)
+  assert.ok(game.h.hold?.on === game.thing('bath-bench-over'))
+  assert.equal(game.h.y, y(6) + 9)
+  game.run('left')
+  assert.equal(game.h.y, y(6))
+  assert.ok(game.h.turned && game.h.ground)
+  assert.ok(game.run('left', 90, () => game.h.x < x(138)))
+  assert.ok(game.h.turned)
+})
+
 test('On her knees she gets through the low place behind the ground, both ways', () => {
   const game = at(55, 5)
   assert.ok(
