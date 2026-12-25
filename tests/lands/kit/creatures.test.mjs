@@ -507,6 +507,15 @@ test('A goat on its way also walks to a place that lies level with the one befor
   assert.ok(Math.abs(goat.x - goat.homeX + 160) < 7)
 })
 
+test('A goat fills its place as well while nobody is there, as for whoever looks over a land', () => {
+  const { w, thing } = den(flat('#....g.................................#'), {
+    g: life.goat({ id: 'goat' }),
+  })
+  const goat = thing('goat')
+  w.hero = null
+  assert.equal(goat.kind.box(goat, w).right - goat.kind.box(goat, w).left, 20)
+})
+
 test('The cat is always on the other side, and never seen going there', () => {
   const { h, run, thing } = den(
     flat('#....c.................................#'),
