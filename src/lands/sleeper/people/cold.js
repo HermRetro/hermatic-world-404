@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { person } from '../../kit/parts/people.js'
+import { keepsakeFor, person } from '../../kit/parts/people.js'
 import { afloat, iceOf } from '../parts/ice.js'
 import { people } from '../texts.js'
 
@@ -42,4 +42,7 @@ const hodge = person({
 })
 hodge.kind = afloat(hodge.kind)
 
-export const cold = [at(101, 33, hodge)]
+// What Wyn has finished for him. He says nothing about it.
+const scarf = keepsakeFor({ who: 'hodge', item: 'scarf' })
+
+export const cold = [at(101, 33, hodge, scarf)]

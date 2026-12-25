@@ -570,3 +570,16 @@ test('5: Express takes her up to the pigeonholes, where one card tells of Upper 
   press('use')
   assert.ok(thing('card-U').left > 0)
 })
+
+test('Hodge takes the scarf that was knitted for him, and goes on wearing it', () => {
+  const { w, land, run, press } = stand(100, 34, { of: 's', at: 100, found: ['item:scarf'] })
+  run('right', 4)
+  for (let n = 0; n < 6 && !w.on(land, 'given-scarf'); n++) {
+    press('use')
+    run('', 200)
+  }
+  assert.ok(w.on(land, 'given-scarf'))
+  again(w)
+  run('', 5)
+  assert.ok(w.on(land, 'given-scarf'))
+})
