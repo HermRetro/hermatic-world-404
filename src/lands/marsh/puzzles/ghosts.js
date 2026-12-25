@@ -20,10 +20,10 @@ const end = at(135, 55, emptyLamp({ id: 'end-lamp', sets: 'train' }))
 const bulb = (col, row, cord) => at(col, row, lamp({ look: 'bulb', hang: true, cord, when: 'train' }))
 const row = [
   bulb(133, 24, 10),
-  bulb(127, 29, 12),
-  bulb(121, 35, 12),
-  bulb(117, 51, 14),
-  bulb(125, 51, 14),
+  bulb(127, 28, 12),
+  bulb(121, 34, 12),
+  bulb(116, 50, 14),
+  bulb(125, 49, 14),
 ]
 
 // And the train runs again, over every bump of its floor.
