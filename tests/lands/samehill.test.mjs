@@ -5,7 +5,9 @@ import { check } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { load } from '../../tools/lands/read.mjs'
 import { faults } from '../../tools/lands/whole.mjs'
-import { answer, unfold } from '../../src/lands/samehill/fold.js'
+import { newGame } from '../../src/game/index.js'
+import { answer, step, unfold } from '../../src/lands/samehill/fold.js'
+import { lands } from '../../src/stream/rules.js'
 import { climb, ledge, solid } from '../../src/lands/kit/tiles.js'
 
 const hill = await load('samehill')
@@ -122,11 +124,11 @@ test('Once it is as it was, and always in the time before, the road goes on', ()
   assert.equal(walk(solved, 'left', 300), 0)
   assert.ok(colOf(solved.h) < 99)
   const then = stand(104, 28, { gear: ['handheld'] })
-  then.h.old = true
-  const x = then.h.x
-  then.h.x = place(99, 28).x
-  then.run('', 1)
-  assert.ok(then.h.old ? Math.abs(then.h.x - x) < 200 : true)
+  const { h, land, w } = then
+  h.old = true
+  h.x = place(99, 28).x
+  step(land, w)
+  assert.equal(h.x, place(99, 28).x)
 })
 
 test('What is above the crest can be left eastwards from every hill in good time', () => {
@@ -146,11 +148,11 @@ test('What is above the crest can be left eastwards from every hill in good time
 })
 
 test('The hill she has come to is still there on the next day', () => {
-  const { w, land, g } = stand(104, 28, { hill: 4, answered: true })
-  w.save()
-  const again = open('samehill', { ...place(104, 28), found: [...w.found] })
-  assert.ok(g && again.land.kept)
-  assert.deepEqual([land.kept.hill, land.kept.answered], [4, true])
+  const { w } = stand(104, 28, { hill: 4, answered: true })
+  const saved = JSON.parse(JSON.stringify(w.memories()))
+  const next = lands().wake(newGame(), { found: [...w.found], ...saved })
+  const { kept, state } = next.raise(hill.def)
+  assert.deepEqual([kept.hill, kept.answered, state.tree], [4, true, 'tall'])
 })
 
 test('The ground of the ring is the same at both of its ends', () => {
@@ -176,7 +178,7 @@ test('The tree is a way up from the third hill on, and stands on the other side 
   for (const [row, from, to] of boughs)
     for (let col = from; col <= to; col++) {
       assert.ok(at('tall', col, row) && !at('now', col, row), `${col},${row}`)
-      assert.ok((at('turned', 280 - col, row) && !at('tall', 280 - col, row) === true) || col > 139)
+      assert.ok(at('turned', 280 - col, row), `mirrored ${col},${row}`)
     }
   const result = explore({ ...hill.def, fresh: { hill: 3, answered: false } }, { from: 'right' })
   assert.equal(result.lost.length, 0)

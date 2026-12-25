@@ -36,7 +36,8 @@ export default withEnd(
       grip,
       // It is always evening here, and whatever falls from the sky falls somewhere else.
       sky: () => evening,
-      dark: (w, h) => (h.y > below ? 0.45 : 0),
+      // Only the soft way is dark. In the hollow the evening is still bright enough.
+      dark: (w, h) => (h.y > below && h.x > x(46) ? 0.45 : 0),
     },
     behind,
   ),
