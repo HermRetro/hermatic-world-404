@@ -97,6 +97,7 @@ const numbered = (it) =>
  *
  * - `from`, `to` the ages, `last` one more that is fresh and at her height
  * - `says` what is told to whoever cannot see it
+ * @param {Record<string, any>} options
  */
 export function heightMarks({ from, to, last, says, ...own }) {
   if (!(from <= to))
