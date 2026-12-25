@@ -54,6 +54,6 @@ export function trailDoors(ctx, g, t, ox, oy, W) {
 /** The E at the old door she stands at, over whatever a land has put before that door. */
 export function doorSign(b, g, t) {
   const gate = entrance(g)
-  if (entrances.includes(gate) && !g.hero.climbing)
+  if (entrances.some((old) => old === gate) && !g.hero.climbing)
     marker(b, gate.outside, Math.round(gate.altitude) - 76, t, true)
 }
