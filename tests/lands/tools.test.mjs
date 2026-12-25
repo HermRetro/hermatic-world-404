@@ -410,6 +410,18 @@ test('A stop of the moles is no hindrance to finding out where she can get', () 
 
 // ---- somebody who does not know what anything is for
 
+test('She swims on under a roof that leaves her just enough water', () => {
+  const pool = map([6, 16, '~'.repeat(28)], [6, 17, '~'.repeat(28)]).split('\n')
+  for (let r = 3; r < 15; r++) pool[r] = pool[r].slice(0, 12) + '###' + pool[r].slice(15)
+  const { reached } = explore(land([{ at: [0, 0], map: pool.join('\n') }]), {
+    from: [80000 + 20 * 16, 6404 + 17 * 16],
+  })
+  const dry = Array.from({ length: 28 }, (_, n) => n + 6).filter(
+    (c) => ![15, 16, 17].some((r) => reached[r * 40 + c]),
+  )
+  assert.deepEqual(dry, [])
+})
+
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
   const trap = {
     paint() {},

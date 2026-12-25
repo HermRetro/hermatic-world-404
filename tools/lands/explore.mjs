@@ -73,6 +73,10 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     return c < 0 || c >= cols || r < 0 || r >= rows ? -1 : r * cols + c
   }
   const middleOf = (it) => indexAt(it.homeX, it.homeY - it.h / 2)
+  // Whole pixels. Rounded up, a place in the water could lie in the square she has just come from, and she would
+  // never get any further.
+  const whole = (kind, x) =>
+    kind === swim && colOf(Math.round(x)) > colOf(x) ? Math.floor(x) : Math.round(x)
   const link = (n) => {
     if (self >= 0 && n >= 0) links[self].add(n)
   }
@@ -95,7 +99,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
       n: nodes.length,
       i,
       kind,
-      x: Math.round(h.x),
+      x: whole(kind, h.x),
       y: Math.round(h.y),
       low: h.low,
       stage,
