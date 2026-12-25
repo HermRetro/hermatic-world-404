@@ -4,16 +4,22 @@ import test from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
-import { check, circles, report } from '../../tools/lands/check.mjs'
-import { explore } from '../../tools/lands/explore.mjs'
+import { gate } from '../../src/lands/kit/parts/gates/gate.js'
+import { stone } from '../../src/lands/kit/parts/loads/stone.js'
+import { lever } from '../../src/lands/kit/parts/switches/lever.js'
+import { plate } from '../../src/lands/kit/parts/switches/plate.js'
+import { check, report } from '../../tools/lands/check.mjs'
+import { circles } from '../../tools/lands/circles.mjs'
+import { explore, report as tell } from '../../tools/lands/explore.mjs'
 import { blank, frame, loadAll, plansOf, ruled, whereIs } from '../../tools/lands/read.mjs'
 import { picture } from '../../tools/lands/picture.mjs'
 import { planOf, worldPlan } from '../../tools/lands/plan.mjs'
 import { roam } from '../../tools/lands/roam.mjs'
 import { sketch } from '../../tools/lands/sketch.mjs'
-import { counted } from '../../tools/lands/walker.mjs'
+import { counted } from '../../tools/lands/views.mjs'
 import bench from './benches/explore.js'
 import ground from './benches/ground.js'
+import water from './benches/water.js'
 
 const written = await loadAll()
 
@@ -340,6 +346,79 @@ test('The umbrella and the cable carry her over the gap, the handheld opens the 
   assert.deepEqual(names(explore(bench, { gear: ['umbrella'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['cable'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['handheld'] })), ['far'])
+})
+
+// Two halves of a room with a wall between them, and something in it that may open.
+const halves = (...drawn) => map(...Array.from({ length: 17 }, (_, n) => [24, n + 1, '##']), ...drawn)
+const beyond = [32, 17]
+/** Whether she got to the other half. */
+const across = ({ land, reached }) => reached[beyond[1] * land.sheet.cols + beyond[0]] === 1
+
+test('She goes through where a page has turned, and hears of pages that never show', () => {
+  const pages = {
+    ajar: [{ at: [24, 14], map: ['..', '..', '..', '..'] }],
+    lost: [{ at: [2, 2], map: '==' }],
+  }
+  const def = {
+    ...one(halves([8, 17, 'a']), { a: lever({ id: 'crank', sets: 'turned' }) }, { pages }),
+    page: (x, y, w, { state }) => (state.ajar ? 'ajar' : 'now'),
+    step: (land, w) => void w.change(land, { ajar: !!w.on(land, 'turned') }),
+  }
+  const result = explore(def)
+  assert.ok(across(result))
+  assert.deepEqual(result.pages, ['lost'])
+  assert.match(tell(result), /pages that never showed: lost/)
+  assert.ok(!across(explore(def, { shut: true })))
+})
+
+test('She carries what a plate waits for, and says what is only open while she stands on it', () => {
+  const things = (weight, load) => ({
+    p: plate({ id: 'plate', sets: 'way', weight }),
+    g: gate({ id: 'gate', when: 'way', tall: 3 }),
+    ...(load && { c: load }),
+  })
+  const room = (signs) => halves([24, 15, '..'], [24, 16, '..'], [24, 17, 'g.'], [6, 17, signs])
+  const heavy = explore(one(room('p......s'), { ...things(2), s: stone({ id: 'stone', weight: 2 }) }))
+  assert.ok(across(heavy))
+  assert.deepEqual(
+    [...heavy.loads].map(([load, it]) => [load.name, it.name]),
+    [['stone', 'plate']],
+  )
+  const light = explore(one(room('p'), things(2)))
+  assert.ok(!across(light))
+  assert.match(tell(light), /plate at .*none of the loads/)
+  const alone = explore(one(room('p'), things(1)))
+  assert.deepEqual([...alone.held.keys()], ['way'])
+})
+
+test('She climbs what hangs from a thing and walks on floors that bend', () => {
+  const rope = { rope: (it) => [it.x, it.y - 200, it.y] }
+  const bough = { floor: (it, x) => it.y - 8 - Math.abs(x - it.x) / 8 }
+  const high = [12, 5, '========']
+  const def = (things) => one(map(high, [21, 16, 'r'], [30, 13, 'b']), things)
+  const shelf = ({ land, reached }) => reached[4 * land.sheet.cols + 15] === 1
+  const thing = (kind, more) => ({ kind: { ...kind, paint() {} }, free: true, ...more })
+  const both = def({ r: thing(rope, { id: 'vine' }), b: thing(bough, { id: 'bough', w: 96 }) })
+  const result = explore(both)
+  assert.ok(shelf(result))
+  assert.ok(result.nodes.some((node) => node.ride?.name === 'bough'))
+  const nothing = def({ r: thing({}, { id: 'vine' }), b: thing({}, { id: 'bough' }) })
+  assert.ok(!shelf(explore(nothing)))
+})
+
+test('Water with two sides turns her over, and she walks under the roof', () => {
+  const result = explore(water, { from: [120000 + 12 * 16, 6404 + 25 * 16] })
+  assert.ok(result.overhead.some((one) => one))
+  assert.match(tell(result), /turned over, she stood under/)
+})
+
+test('The search ends in time, says so, and names the ways out of the land', () => {
+  const open = [1, 2, 3].map((n) => [39, n + 14, '.'])
+  // High over the old road there is only sky beside it.
+  const result = explore({ ...one(map(...open)), at: [3200, -2396] })
+  assert.ok(result.ways.length > 0 && !result.ranOut)
+  assert.match(tell(result), /out of the land at:/)
+  assert.match(tell(explore(bench, { seconds: 0.01 })), /THE TIME RAN OUT/)
 })
 
 // ---- somebody who does not know what anything is for
