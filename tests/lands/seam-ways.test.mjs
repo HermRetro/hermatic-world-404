@@ -32,7 +32,7 @@ test('From the lift she has the hall, the Hem and two pins, and comes back from 
   const { lost, missed, signals } = ways(64, 24, 18)
   assert.equal(lost.length, 0)
   // The cellar needs the card, the east a way past the river; there the third pin is.
-  const east = ['fire-3', 'spool-4', 'pin-pin3', 'cage-door', 'shell']
+  const east = ['fire-3', 'spool-4', 'pin-pin3', 'cage-door']
   assert.deepEqual(
     new Set(missed.filter((name) => !later.includes(name))),
     new Set([...east, 'spool-2']),
