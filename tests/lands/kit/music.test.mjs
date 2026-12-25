@@ -375,3 +375,34 @@ test('A ride in a hall leaves eight voices free, including notes already schedul
     }
   }
 })
+
+test('A square has a little turn when it first follows, another when it goes home', (t) => {
+  const notes = []
+  globalThis.__hermaticAudio = (json) => {
+    const one = JSON.parse(json)
+    if (one.bus === 'effects') notes.push(one)
+  }
+  t.after(() => delete globalThis.__hermaticAudio)
+  const { g, w } = open(bench, { x: 16520, y: 6660, found: ['square:old'] })
+  const sound = soundtrack()
+  sound.resume()
+  const hear = (event = undefined) => {
+    notes.length = 0
+    sound.update(g, step, event)
+    return notes.filter((one) => one.attack === 0.16).map((one) => one.hz)
+  }
+  w.company.add({ art: 'old', along: true })
+  assert.deepEqual(hear(), [])
+  const square = { art: 'new', along: true }
+  w.company.add(square)
+  w.found.add('square:new')
+  assert.deepEqual(hear(), [hz(pitch(0)), hz(pitch(3))])
+  square.along = false
+  hear()
+  square.along = true
+  assert.deepEqual(hear(), [])
+  w.noise('great-home', g.hero.x, g.hero.y)
+  hear('square')
+  assert.ok(notes.some((one) => one.hz === hz(pitch(0)) && one.delay === 1.21))
+  sound.stop()
+})

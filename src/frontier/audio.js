@@ -140,6 +140,29 @@ export function soundtrack() {
   let intensity = 0
   let made = false
   let found
+  const met = new Set()
+
+  // A loose square joins her without a button press or a game event.
+  // Remember the company she already had when the game opened.
+  function joined(w) {
+    if (!w) {
+      found = null
+      return false
+    }
+    if (found !== w.found) {
+      found = w.found
+      met.clear()
+      for (const name of found) if (name.startsWith('square:')) met.add(name.slice(7))
+    }
+    let first = false
+    for (const it of w.company) {
+      if (!it.along || !it.art || met.has(it.art)) continue
+      met.add(it.art)
+      first = true
+    }
+    return first
+  }
+
   const perform = (name) => {
     for (const note of turn(name)) sound.note(note)
   }
@@ -196,10 +219,13 @@ export function soundtrack() {
   // A great square and a small one share a save event. Listen before the land
   // takes its noises, then play the answer through this frame's levels.
   function update(g, dt, event) {
-    found = g.wild?.found
+    const first = joined(g.wild)
     const big = g.wild?.noises.some((one) => one.sound === 'great-home')
     frame(g, dt, event)
-    if (active && (big || event)) perform(big ? 'great-home' : event)
+    if (!active) return
+    if (big) perform('great-home')
+    else if (first && (!event || event === 'lift')) perform('following')
+    else if (event) perform(event)
   }
 
   function frame(g, dt, event) {
