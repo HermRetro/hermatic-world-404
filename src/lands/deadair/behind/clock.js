@@ -25,7 +25,7 @@ function hand({ d }, x, y, turn, long, wide, tone) {
 
 export const clock = {
   on: 'air',
-  rooms: [names.hall, names.snow, names.store],
+  rooms: [names.hall, names.snow],
   // The first minutes of every hour.
   comes: { when: (w) => w.hour() % 1 < 0.1 && w.quiet < 3, rest: 60 },
   act: {
