@@ -1,0 +1,126 @@
+import { ink, cream } from '../../../art/brush.js'
+import { size, topOf } from '../../kit/tiles.js'
+import { reveal, toward } from '../../kit/parts/machinery.js'
+import { gives, linesOf } from '../doors.js'
+
+// A round door of brass with two panes. In each stands a line, as high as the water on that side, and the
+// door gives only when both are one line. It never closes on anybody.
+const R = Math.round
+const brass = { dark: '#3a2530', base: '#6d3945', mid: '#a85c50', light: '#ed965b', rim: '#ffcc87' }
+const wet = ['#0e2c4a', '#2f7f97', '#a5f3ee']
+
+function bounds(it) {
+  const { w, h } = it
+  return { left: it.x - w / 2, top: it.y - h, right: it.x + w / 2, bottom: it.y }
+}
+
+function free(it, w) {
+  const { left, top, right, bottom } = bounds(it)
+  const [h] = [w.hero]
+  if (h.x + 10 > left && h.x - 10 < right && h.y > top && h.y - 36 < bottom) return false
+  return !w.boxes.some(
+    (o) => o.thing !== it && o.left < right && o.right > left && o.top < bottom && o.bottom > top,
+  )
+}
+
+// One pane: dark glass, and the water behind it up to its line.
+function pane(b, x, y, wide, tall, part) {
+  b.d(ink, x - 1, y - 1, wide + 2, tall + 2)
+  b.d('#0a1a26', x, y, wide, tall)
+  b.d('#16414a', x, y, 1, tall)
+  if (part === null) return
+  const v = y + Math.max(1, Math.min(tall - 2, R(tall * part)))
+  b.d(wet[0], x, v, wide, y + tall - v)
+  b.d(wet[1], x, v, wide, 3)
+  b.d(wet[2], x, v, wide, 1)
+}
+
+function rivets(b, x, y, wide, tall) {
+  for (const u of [2, wide - 3]) for (const v of [2, tall - 3]) b.d(brass.rim, x + u, y + v)
+}
+
+const kind = {
+  returns: true,
+  always: true,
+  layer: -1,
+  mark: (it) => (it.solid ? 'left' : null),
+  start(it, w) {
+    it.goal = gives(it.eye, it.land.kept)
+    it.open = it.goal ? 1 : 0
+    it.solid = !it.goal
+  },
+  box: (it) => (it.solid ? bounds(it) : null),
+  step(it, w, dt) {
+    const goal = gives(it.eye, it.land.kept)
+    if (goal !== it.goal) {
+      it.goal = goal
+      if (goal) reveal(w, it)
+    }
+    if (goal && it.solid) {
+      it.solid = false
+      w.call('creak', it.x, it.y - it.h / 2, it, 160)
+    } else if (!goal && !it.solid && free(it, w)) {
+      it.solid = true
+      w.call('thud', it.x, it.y - it.h / 2, it, 160)
+    }
+    it.open = toward(it.open, it.solid ? 0 : 1, dt / 0.5)
+  },
+  paint(it, b, w) {
+    const { left, top } = bounds(it)
+    const { d } = b
+    const [wide, tall] = [it.w, it.h]
+    const [x, y] = [R(left), R(top)]
+    const open = w.reduced ? Number(!it.solid) : it.open
+    const parts = linesOf(it.eye, it.land.kept).map((row) =>
+      row === null ? null : (topOf(it.land.row0 + row) + 3 - top) / tall,
+    )
+    // The frame is let into the wall and stays; the leaf goes back into it.
+    d(ink, x - 3, y - 2, wide + 6, tall + 4)
+    d(brass.base, x - 2, y - 1, wide + 4, tall + 2)
+    d(brass.light, x - 2, y - 1, wide + 4, 1)
+    d('#0a1524', x + 1, y + 1, wide - 2, tall - 2)
+    if (it.lies) {
+      const long = Math.max(3, R((wide / 2 - 1) * (1 - open)))
+      for (const [n, u] of [x + 1, x + wide - 1 - long].entries()) {
+        d(brass.mid, u, y + 1, long, 11)
+        d(brass.light, u, y + 1, long, 2)
+        d(brass.dark, u, y + 10, long, 2)
+        if (long > 8) pane(b, u + 3, y + 4, long - 6, 5, parts[0] === null ? null : n ? null : 0.2)
+      }
+      rivets(b, x - 2, y - 1, wide + 4, 14)
+      return
+    }
+    const long = Math.max(5, R((wide - 2) * (1 - open)))
+    const [u, v] = [x + 1, y + 1]
+    d(ink, u, v, long, tall - 2)
+    d(brass.mid, u, v, long - 1, tall - 2)
+    d(brass.light, u, v, 2, tall - 2)
+    d(brass.dark, u + long - 3, v, 2, tall - 2)
+    for (const at of [0.06, 0.5, 0.92]) {
+      d(ink, u, v + R((tall - 4) * at), long, 3)
+      d(brass.rim, u, v + R((tall - 4) * at), long, 1)
+    }
+    if (long > 20) {
+      const half = R((long - 9) / 2)
+      pane(b, u + 3, v + 7, half, tall - 16, parts[0])
+      pane(b, u + 5 + half, v + 7, half, tall - 16, parts[1])
+      if (!it.solid) d(cream, u + long / 2, v + 3, 2, 2)
+    }
+  },
+}
+
+/**
+ * An eye door. `eye` is its name in doors.js, `wide` and `tall` its opening in squares. Its square is the
+ * lowest left one of the opening. With `lies` it closes a hole in a floor.
+ */
+export const eyeDoor = ({ eye, wide = 2, tall = 4, ...more }) => ({
+  kind,
+  eye,
+  id: eye,
+  w: wide * size,
+  h: tall * size,
+  dx: ((wide - 1) * size) / 2,
+  lies: false,
+  free: true,
+  ...more,
+})

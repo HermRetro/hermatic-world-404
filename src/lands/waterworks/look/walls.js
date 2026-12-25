@@ -1,0 +1,189 @@
+import { backing } from '../../kit/paint/matter.js'
+import { speck, tint } from '../../kit/paint/raster.js'
+import { colAt, lime, px, py, rowAt } from './places.js'
+import { windowAt } from './window.js'
+
+// The walls behind the rooms. Where one ends and the next begins there is always a doorway or rock.
+const mod = (a, n) => ((a % n) + n) % n
+
+/** Soft shapes with a pattern on top: `mark(x, y, gap)` answers a tone, a colour of `more`, or -1. */
+function wall(tones, mark, options, more = []) {
+  const soft = backing({ tones, ...options })
+  const c = [...tones, ...more].map((one) => tint(one))
+  return (x, y, gap) => {
+    const n = mark(x, y, gap)
+    return n < 0 ? soft.tone(x, y, gap) : c[n]
+  }
+}
+
+// Wet rock: here and there a thread of water has left a paler track.
+const wet = wall(
+  ['#101c33', '#152740', '#1a334b', '#204056'],
+  (x, y) => {
+    const u = x + 5 * Math.sin(y * 0.03) + 2 * Math.sin(y * 0.09)
+    return mod(u, 53) < 1 && speck(Math.floor(u / 53), y >> 6, 5) < 0.4 ? 3 : -1
+  },
+  { reach: 40 },
+)
+
+const foam = ['#cfeadb', '#5fb7a2', '#2f7f7a']
+// A tiled wall with one line of white waves in it, at the height `line`.
+const tiled = (tones, line, seam) =>
+  wall(
+    tones,
+    (x, y) => {
+      const v = mod(y - 4, 16)
+      if (line) {
+        const u = mod(x, 32) - 16
+        const crest = line + 5 - Math.abs(u) * 0.42 + (u > 6 ? (u - 6) * 0.5 : 0)
+        const below = y - crest
+        if (below >= 0 && below < 3) return 5
+        if (below >= 3 && below < 5) return 6
+        if (below >= 7 && below < 8) return 7
+      }
+      if (v === 15 || mod(x, 16) === 15) return 4
+      const which = speck(Math.floor(x / 16), Math.floor((y - 4) / 16), 17)
+      if (which < 0.025) return 0
+      return v === 0 && which > 0.55 ? 3 : -1
+    },
+    { grain: 0.55, reach: 46 },
+    [seam, ...foam],
+  )
+const bottle = ['#10303a', '#143a44', '#19464f', '#1f535a']
+/** Blind arches between flat pillars, on a wall that goes on behind them. */
+function arcaded(wall, { from, bay, half, spring }, colours) {
+  const [reveal, arch, shade] = colours.map((one) => tint(one))
+  return (x, y, gap) => {
+    const u = mod(x - px(from), bay) - bay / 2
+    if (Math.abs(u) > half) return wall(x, y, gap)
+    const top = py(spring) - 0.55 * Math.sqrt(half * half - u * u)
+    if (y < top - 3) return wall(x, y, gap)
+    if (y < top || Math.abs(u) > half - 3) return reveal
+    if (y < top + 6 || u < 6 - half) return shade
+    return mod(y - 4, 16) === 15 || mod(x, 16) === 15 ? shade : arch
+  }
+}
+const waves = tiled(bottle, py(7) + 4, '#0b2430')
+const baths = arcaded(waves, { from: 47, bay: 144, half: 52, spring: 12 }, [
+  '#2f7f7a',
+  '#0d2833',
+  '#0a1f2a',
+])
+const changing = tiled(bottle, py(31) + 4, '#0b2430')
+const plain = tiled(['#0f2734', '#13303e', '#183b49', '#1e4754'], 0, '#0b1f2c')
+// The Tank: the same tiles after years under water.
+// What light there is comes down in slanting bands through the floor of glass.
+const under = tiled(['#0b1f2c', '#0e2934', '#12343c', '#173f45'], lime.tank + 40, '#091824')
+const beam = ['#133843', '#184650', '#1f5560'].map((one) => tint(one))
+const arches = arcaded(under, { from: 9, bay: 176, half: 60, spring: 47 }, [
+  '#1d4f52',
+  '#081724',
+  '#06131f',
+])
+function drowned(x, y, gap) {
+  const v = y - py(37)
+  const u = mod(x - v * 0.55, 176)
+  const reach = 230 + 60 * Math.sin(Math.floor((x - v * 0.55) / 176) * 2.3)
+  const wide = u < 46 || (u > 60 && u < 72)
+  if (v < 0 || v > reach || !wide || mod(y - 4, 16) === 15 || mod(x, 16) === 15) return arches(x, y, gap)
+  // They fade by losing one dot after the other.
+  const thin = (v / reach) * 4
+  const dot = [0, 2, 3, 1][(x & 1) + 2 * (y & 1)]
+  return dot + 0.5 < thin ? arches(x, y, gap) : beam[v < reach * 0.25 ? 2 : v < reach * 0.55 ? 1 : 0]
+}
+
+// Blue paper with a small falling drop on it, and a rail of brass at the height of a chair.
+const quiet = wall(
+  ['#171a38', '#1c2042', '#22274d', '#292f59'],
+  (x, y) => {
+    const rail = y - py(12)
+    if (rail > 0) return rail < 2 ? 5 : rail < 4 ? 4 : mod(x, 48) < 2 ? 0 : -1
+    const row = Math.floor(y / 24)
+    const u = Math.abs(mod(x + (row % 2) * 16, 32) - 16)
+    const v = mod(y, 24) - 8
+    return v >= 0 && v < 8 && u <= Math.min(v * 0.5, 2) ? 3 : v === 10 && u < 3 ? 3 : -1
+  },
+  { grain: 0.7, reach: 50 },
+  ['#6d3945', '#c98446'],
+)
+
+// Blocks as large as wardrobes. Below the line of lime they are green.
+const blocks = (tones, seam) =>
+  wall(
+    tones,
+    (x, y, gap) => {
+      const row = Math.floor((y - 4) / 32)
+      const u = mod(x + (row % 2) * 32, 64)
+      const v = mod(y - 4, 32)
+      if (v === 31 || u === 63) return 4
+      return gap > 4 && v === 0 && speck(Math.floor((x + (row % 2) * 32) / 64), row, 3) < 0.5 ? 3 : -1
+    },
+    { grain: 0.8, reach: 50 },
+    [seam],
+  )
+const dry = blocks(['#1b2a40', '#22344b', '#2a3f57', '#334b63'], '#131f33')
+const mossy = blocks(['#10273a', '#153344', '#1a404e', '#224f5a'], '#0c1c2c')
+const lined = wall(['#f3f7e2', '#c9d9cc', '#93b3ab', '#93b3ab'], () => -1, { grain: 1 })
+
+// Plates riveted to one another, brown as an old kettle.
+const plates = wall(
+  ['#221c33', '#2d233b', '#392a42', '#463348'],
+  (x, y, gap) => {
+    const [u, v] = [mod(x, 48), mod(y - 4, 48)]
+    if (u === 0 || v === 0) return 4
+    if (u === 1 || v === 1) return gap > 6 ? 3 : -1
+    return (u === 5 || u === 44) && v % 11 === 5 ? 5 : -1
+  },
+  { grain: 0.7, reach: 44 },
+  ['#171329', '#7a5358'],
+)
+
+// The bottom of a sea: nothing but blue.
+const seabed = wall(['#0d1f38', '#112a45', '#163752', '#1c4660'], () => -1, { grain: 1.2, reach: 70 })
+
+// Which wall is where: first column and row, last column and row. The first that holds a square wins.
+const places = [
+  [0, 0, 37, 19, wet],
+  [38, 0, 81, 20, baths],
+  [82, 0, 121, 20, dry],
+  [82, 18, 91, 25, dry],
+  [122, 0, 161, 16, quiet],
+  [122, 17, 137, 22, dry],
+  [162, 0, 199, 23, wet],
+  [184, 36, 191, 44, wet],
+  [0, 20, 40, 36, plates],
+  [41, 20, 87, 36, changing],
+  [158, 24, 199, 36, plain],
+  [158, 38, 166, 45, dry],
+  [158, 45, 199, 57, plates],
+  [60, 53, 82, 60, mossy],
+  [8, 37, 59, 60, drowned],
+  [60, 37, 91, 53, mossy],
+  [0, 61, 41, 73, plain],
+  [42, 60, 81, 75, mossy],
+  [82, 60, 121, 78, mossy],
+  [122, 60, 160, 79, seabed],
+  [160, 57, 199, 75, wet],
+]
+const kinds = new Map()
+function wallAt(col, row) {
+  const key = row * 256 + col
+  let one = kinds.get(key)
+  if (!one) {
+    one = places.find(([c0, r0, c1, r1]) => col >= c0 && col <= c1 && row >= r0 && row <= r1)?.[4] ?? wet
+    kinds.set(key, one)
+  }
+  return one
+}
+
+export const back = {
+  tone(x, y, gap) {
+    const seen = windowAt(x, y)
+    if (seen) return seen
+    const [col, row] = [colAt(x), rowAt(y)]
+    // The white line all round the Well and the room beside it.
+    if (row === 67 && col > 122 && Math.abs(y - lime.well - 1.5 * Math.sin(x * 0.06)) < 2)
+      return lined(x, y, gap)
+    return wallAt(col, row)(x, y, gap)
+  },
+}

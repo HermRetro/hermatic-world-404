@@ -1,2 +1,15 @@
-// The Waterworks is not built yet: its place is in places.js, its words are in texts.js.
-export default { id: 'waterworks', at: [-720, 964], rooms: [] }
+import { withBackdrop } from '../kit/behind/index.js'
+import { behind } from './behind.js'
+import { furniture } from './furniture.js'
+import { look } from './look.js'
+import { passages } from './passages.js'
+import { rooms } from './rooms/index.js'
+import { water } from './water.js'
+import { fresh } from './waters.js'
+
+// A bath house under the lake that owns five marks of water. Whatever is let out of one room comes up in
+// another.
+export default withBackdrop(
+  { id: 'waterworks', at: [-720, 964], rooms, look, fresh, things: [water, passages, furniture] },
+  behind,
+)
