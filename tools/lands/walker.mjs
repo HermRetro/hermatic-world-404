@@ -49,6 +49,14 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
     for (const it of w.awake) if (w.here(it)) it.kind.push(it, w, h, input, step)
     if (load) w.gear.tools.carry.forces(h, input, step)
   }
+  // What throws or carries her asks whether she stands on it, not on what stands in for it here.
+  const truly = (push) => (h, input, step) => {
+    const stand = h.ground
+    const real = stand?.real
+    if (real) h.ground = real
+    push(h, input, step)
+    if (real && h.ground === real) h.ground = stand
+  }
   // Two falls that are alike in place, speed and keys end alike. What came of each is remembered.
   let falls = new Map()
   let log = []
@@ -91,7 +99,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
     }
     w.puff = () => null
     w.carried = load
-    w.forces = tools ? forces : wind
+    w.forces = truly(tools ? forces : wind)
   }
   function body(place) {
     const h = { ...at(place.x, place.y), turned: !!place.turned, carry: !!load }

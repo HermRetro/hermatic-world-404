@@ -9,6 +9,7 @@ import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
 import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
+import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
 import { plate } from '../../src/lands/kit/parts/switches/plate.js'
 import { crumble } from '../../src/lands/kit/parts/movers/crumble.js'
@@ -466,6 +467,14 @@ test('She finds the lever, rides the lift and comes to what lies behind the gate
   // Nobody comes out of the cellar.
   const cellar = bench.at[1] + 340 + 200
   assert.ok(result.lost.length > 8 && result.lost.every((node) => node.y > cellar))
+})
+
+test('A spring throws her onto what no jump reaches', () => {
+  const ledge = Array.from({ length: 6 }, (_, n) => [24, n + 12, '#'.repeat(15)])
+  const thrown = (sign, things) => explore(one(map(...ledge, [20, 17, sign]), things))
+  const upon = ({ land, reached }) => reached[11 * land.sheet.cols + 30] === 1
+  assert.ok(!upon(thrown('.', {})))
+  assert.ok(upon(thrown('s', { s: spring() })))
 })
 
 test('With the gate shut she stays before it', () => {
