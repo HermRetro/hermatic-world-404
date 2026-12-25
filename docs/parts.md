@@ -301,8 +301,7 @@ Words are written by the writer into `texts.js`, never by you.
 | [`carving`](parts/life.md#carving)                                       | words cut into the wall, may glow                                          | `parts/notes/carving.js`    |
 | [`poster`](parts/life.md#poster)                                         | large and coloured, with a picture                                         | `parts/notes/poster.js`     |
 | [`blackboard`](parts/life.md#blackboard)                                 | chalk, on a stand or a wall                                                | `parts/notes/blackboard.js` |
-| [`note`](parts/life.md#note)                                             | a paper of this land to take along: a letter, a clue, a diary page         | `parts/notes/note.js`       |
-| [`page`](parts/life.md#page)                                             | a page of one of the five books of the world                               | `parts/finds/page.js`       |
+| [`note`](parts/life.md#note)                                             | a paper to take along: a letter, a clue, a page of a diary or of the books | `parts/notes/note.js`       |
 | [`journal`](parts/life.md#journal)                                       | several papers bound together                                              | `text/pages.js`             |
 | [`book`](parts/life.md#book)                                             | read where it lies, on a stand or a shelf                                  | `parts/notes/book.js`       |
 | [`drawn`](parts/life.md#drawings-on-paper)                               | puts drawings to papers; what the pen can do                               | `text/pages.js`             |

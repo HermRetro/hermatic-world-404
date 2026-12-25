@@ -150,7 +150,7 @@ at(18, 35, keepsakeFor({ who: 'sol', item: 'nightcap', says: 'Text one.' })),
 
 ### `bagOf` and `handOver`
 
-`bagOf(w)` lists the letters the postman could give her now, `handOver(w)` puts them into her bag and says which. There are more after 0, 2, 6, 15 and 16 letters she has brought round; the last is his own. Only for the postman: `{ test: (w) => bagOf(w).length > 0, say: 'Text.', then: (w) => void handOver(w) }`.
+`bagOf(w)` lists the letters the postman could give her now, `handOver(w)` puts them into her bag and says which. There are more after 0, 2, 6, 15 and 16 letters she has brought round, see `src/lands/letters.js`; the last is his own. Only for the postman: `{ test: (w) => bagOf(w).length > 0, say: 'Text.', then: (w) => void handOver(w) }`.
 
 ### `folk`
 
@@ -307,7 +307,7 @@ b: life.boar({ id: 'boar' }),
 
 Hangs from the roof and comes down on its thread in the dark. With her on its back it bows and climbs again, at 52 px/s. 22 by 14 px.
 
-`drop: 96` how far below the roof it comes, in pixels; `shy: 56`. **Only where the light on it is under 0.3**: `dark: 0.8` or more, no lamp, no lantern in her hands. **She has to get on softly**: crawling, from a ledge level with its back; whoever runs or jumps at it within `shy` pixels sends it up without her. `shy: 0` allows a jump. Its back is 13 px over the end of `drop`; with a step of one square beside it, let it end 3 px over the lower floor. The edge she leaves it at has to lie three squares or more below the roof. `far.spider` is another one, close in front of the picture, that does nothing.
+`drop: 96` how far below the roof it comes, in pixels; `shy: 56`. **Only where the light on it is under 0.3**: `dark: 0.8` or more, no lamp, no lantern in her hands. **She has to get on softly**: crawling, from a ledge level with its back, or with a leap straight up beside it; whoever runs at it within `shy` pixels, or leaps with a run, sends it up without her. `shy: 0` allows that too. Its back is 13 px over the end of `drop`; with a step of one square beside it, let it end 3 px over the lower floor. The edge she leaves it at has to lie three squares or more below the roof. `far.spider` is another one, close in front of the picture, that does nothing.
 
 ```js
 s: life.spider({ id: 'spider', dx: 4, drop: 205 }),
@@ -695,7 +695,6 @@ In `front`, always there: `far.bough({ x, y, way, long: 190 })`, `far.spider({ x
 ```js
 import { sign } from '../kit/parts/notes/sign.js' // label, carving, poster, blackboard, note, book: each in its file
 import { heightMarks } from '../kit/parts/notes/heights.js'
-import { page } from '../kit/parts/finds/page.js'
 import { journal, paperOf } from '../kit/text/pages.js'
 ```
 
@@ -705,7 +704,7 @@ What can be read is a paper: `leaves`, one after the other, turned with left and
 
 What she has read is in her book for good, as `page:<id>`. **Something with `leaves` needs an `id`, or it can be read but is never in her book.**
 
-Which: a few words on the way `sign`; the name of a thing `label`; words in the rock `carving`; large and coloured `poster`; something to take along `note` or `page`; many pages in one place `book`.
+Which: a few words on the way `sign`; the name of a thing `label`; words in the rock `carving`; large and coloured `poster`; something to take along `note`; many pages in one place `book`.
 
 ### Drawings on paper
 
@@ -806,16 +805,16 @@ at(37, 75, blackboard({ id: 'sums', text: 'ONE AND ONE', leaves: 'Text one.' }))
 
 ### `note`
 
-A paper of this land that she picks up with E. While she sits still it glints, from up to two screens away.
+A paper that she picks up with E. While she sits still it glints, from up to two screens away.
 
-| option          | default          |                                                                                              |
-| --------------- | ---------------- | -------------------------------------------------------------------------------------------- |
-| `id`, `leaves`  | needed           | `leaves` also as one text                                                                    |
-| `title`, `look` | none, `'letter'` |                                                                                              |
-| `lies`          | `'flat'`         | `flat pinned crack bottle boat`: 9, 46, 38, 10, 15 px high; `pinned` and `crack` want a wall |
-| `stays`         | `false`          | it is left there and can be read again                                                       |
-| `sets`          | none             | kept                                                                                         |
-| `when`          | always           |                                                                                              |
+| option          | default          |                                                                                                          |
+| --------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| `id`, `leaves`  | needed           | `leaves` also as one text; without them it is a paper of the world, see below                            |
+| `title`, `look` | none, `'letter'` |                                                                                                          |
+| `lies`          | `'flat'`         | `flat leaning pinned crack bottle boat`: 9, 11, 46, 38, 10, 15 px high; `pinned` and `crack` want a wall |
+| `stays`         | `false`          | it is left there and can be read again                                                                   |
+| `sets`          | none             | kept                                                                                                     |
+| `when`          | always           |                                                                                                          |
 
 ```js
 q: note({ id: 'note', title: 'Title', leaves: 'Text one.', sets: 'read' }),
@@ -823,14 +822,10 @@ q: note({ id: 'note', title: 'Title', leaves: 'Text one.', sets: 'read' }),
 
 Behind a `?` it does not glint before that was entered.
 
-### `page`
-
-The same for a paper that belongs to the world: the five books, loose notes and letters in `src/lands/books/texts.js`. The words may still be on their way when she picks it up.
-
-`id: 'page:nell-7'`; `pinned: false`, on the wall with its lower edge exactly at its square, so give it a square two rows above the floor (a pinned `note` climbs up there by itself); `stays: false`; `sets`, kept; `when`; `look`; `paper: { look, title, text }` for one of its own. For a land's own paper take [`note`](#note).
+A page of the five books, a loose note or a letter in `src/lands/books/texts.js` has its words and its look there: only say which, as `'page:nell-7'`. The words may still be on their way when she picks it up; it opens as soon as they have come.
 
 ```js
-at(70, 73, page({ id: 'page:nell-1', pinned: true })),
+at(70, 73, note({ id: 'page:nell-1', lies: 'pinned' })),
 ```
 
 ### `journal`
@@ -897,10 +892,10 @@ Shows an odd thing under glass once she has it, with a card that is wrong and on
 
 A shelf on the wall that fills with what she has found. **Its square is the middle of its lower edge**, and it hangs exactly there: two rows above the floor.
 
-`ids` the finds as `'<land>/<id>'`, **with the land, also for its own**; `'edge/old:key'` if the id does not say the look; `across: 6`; `sets` once it is full, kept. Only for [`find`](#find), not for odd things.
+`ids` the finds: `'spoon'` of this land, `'edge/spoon'` of another, `'edge/old:key'` if the id does not say the look; `across: 6`; `sets` once it is full, kept. Only for [`find`](#find), not for odd things.
 
 ```js
-s: shelf({ id: 'board', ids: ['guide-life/spoon', 'guide-life/button'], sets: 'complete' }),
+s: shelf({ id: 'board', ids: ['spoon', 'guide-life/button'], sets: 'complete' }),
 ```
 
 ### `skySquare`
@@ -1412,7 +1407,7 @@ things: {
   a: find({ id: 'spoon', name: 'a spoon' }),
   b: find({ id: 'button', name: 'a button' }),
   c: odd(odds.edge),
-  s: shelf({ id: 'board', ids: ['guide-life/spoon', 'guide-life/button'], sets: 'complete' }),
+  s: shelf({ id: 'board', ids: ['spoon', 'guide-life/button'], sets: 'complete' }),
   p: plinth(odds.edge),
 },
 ```
