@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/overflow/index.js'
 import { explore } from '../../tools/lands/explore.mjs'
+import { stand } from '../../tools/lands/walker.mjs'
 
 // Where she gets to, found out by explore.mjs. Every search takes a minute or more, so there are
 // few of them. Squares are above their floor.
@@ -51,8 +53,33 @@ const missed = [
   ...['hill-snail', 'kettle', 'swing', 'bench-hat', 'pump-handle', 'dinghy-lodger'],
 ]
 
+const button = [104, 54]
 // From the button and the shelves in the shaft the umbrella carries her that far.
 const flown = ['the hanging step', 'the shelf of the Window']
+
+// The search can lose the way off the grate when the button continues up without her.
+// Ride to that very spot and walk back to the starting square with the same gear.
+function backFromShelf(gear) {
+  const [x, y] = from(button)
+  const { h, run, thing } = open('overflow', { x, y, gear })
+  const post = thing('top')
+  run('', 20)
+  run('use')
+  assert.ok(run('', 900, () => post.s > post.halts[0].s - 60))
+  run('jump')
+  run('', 60)
+  assert.ok(h.ground === thing('shelf-grate'))
+  const landing = where(h)
+  const [heap] = from(openly['the Heap'])
+  assert.ok(run('left', 300, () => h.x < heap + 10))
+  assert.ok(run('', 300, () => h.ground))
+  assert.ok(!h.rewound)
+  assert.deepEqual(
+    [Math.floor((h.x - def.at[0]) / 16), Math.floor((h.y - def.at[1] - 1) / 16)],
+    openly['the Heap'],
+  )
+  return landing
+}
 
 for (const gear of [[], ['cable', 'handheld'], ['umbrella', 'cable', 'handheld']])
   test(`With ${gear.join(', ') || 'nothing'} she reaches what is open and can leave it again`, () => {
@@ -69,7 +96,11 @@ for (const gear of [[], ['cable', 'handheld'], ['umbrella', 'cable', 'handheld']
     // Beside the rope of the First Six the search notes places it passed and tried nothing from. That one is
     // played with keys, see "8: whoever is carried past the rope".
     const lost = result.lost.filter((node) => result.links[node.n].size)
-    assert.deepEqual(lost.map(where), [])
+    const landing = backFromShelf(gear)
+    for (const node of lost) {
+      assert.ok(!node.old && !node.turned && node.kind === stand)
+      assert.equal(where(node), landing)
+    }
   })
 
 /** Every place that ways already found lead to from one square. */
@@ -86,7 +117,6 @@ function onward({ nodes, links, land }, [col, row]) {
   return new Set(list.map((n) => nodes[n].i))
 }
 
-const button = [104, 54]
 const nobody = "Nobody's Room"
 
 test('From every place that a puzzle or a ride leads to there is a way down to the button', () => {
