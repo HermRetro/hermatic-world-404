@@ -73,7 +73,7 @@ export function createWorld(outside) {
   }
 
   w.hurt = (h, why = 'thorn') => {
-    if (w.rewinding || w.reeling) return
+    if (w.rewinding || w.reeling || h.ride?.safe) return
     rewind(w, h, why)
   }
   w.danger = (h) => {
@@ -149,7 +149,8 @@ export function createWorld(outside) {
       walk(w, h, input, dt)
       w.gear.after(h, input, dt)
     }
-    for (const it of w.awake)
+    // On the back of a great square she passes behind everything.
+    for (const it of h.ride?.safe ? [] : w.awake)
       if (it.kind.touch && it !== w.carried && w.here(it) && w.touching(it, h, it.margin ?? 0))
         it.kind.touch(it, w, h)
     w.danger(h)

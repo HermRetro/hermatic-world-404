@@ -189,7 +189,7 @@ const hill = `
 ########################################
 `
 const from = 'ground grass brick water sea night snow window fire coin wheat dusk'.split(' ')
-const stay = (kind) => square({ from: kind, roam: 0, trust: 'never' })
+const stay = (kind) => square({ id: 'stays-' + kind, from: kind, roam: 0, trust: 'never' })
 const squares = [
   {
     at: [0, 1],
@@ -226,7 +226,7 @@ const squares = [
     at: [2, 1],
     map: hill,
     things: {
-      b: big({ id: 'big', to: [[12, 0]], home: { x: 58048, y: 6884 } }),
+      b: big({ art: 'seam', to: [[57700, 6760]], home: { x: 57776, y: 6884 }, sets: 'whole' }),
       x: hole({ id: 'tower', size: 80, view: 'dusk', dx: -8, dy: -80 }),
     },
   },

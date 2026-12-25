@@ -66,7 +66,8 @@ function leave(g, trail) {
 export function prompt(g) {
   const w = g.wild
   if (w.paper) return 'Turn'
-  if (w.rewinding || g.hero.ride) return null
+  if (w.rewinding) return null
+  if (g.hero.ride) return g.hero.ride.word ?? null
   return w.target(g.hero)?.label ?? w.gear.prompt(g.hero) ?? null
 }
 
