@@ -65,9 +65,16 @@ const kind = {
       }
       // Where many hands have been the brass is bright.
       const often = w.kept(it) ? 2.6 : 4.2
-      const glints = w.reduced || (t + it.x) % often < 0.5
-      if (glints) b.d(cream, knob[0] - 1, knob[1] - 1, sharp ? 1 : 2, sharp ? 1 : 2)
-      else if (!sharp) b.d(peach, knob[0] - 1, knob[1] - 1, 1, 1)
+      const glints = w.reduced || (t - it.x) % often < 0.5
+      if (sharp) {
+        if (glints) b.d(cream, knob[0] - 1, knob[1] - 1)
+        continue
+      }
+      // Without light it is all there is of the door, so it has to be seen.
+      b.d(peach, knob[0] - 2, knob[1] - 2, 3, 3)
+      if (!glints) continue
+      b.d(cream, knob[0] - 5, knob[1] - 1, 9, 1)
+      b.d(cream, knob[0] - 1, knob[1] - 5, 1, 9)
     }
     if (it.trail && w.kept(it)) silver(it, b, w, t)
   },
