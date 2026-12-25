@@ -39,7 +39,7 @@ const holes = [
   // Boards over the lift's shaft until it runs.
   at(89, 16, hatch({ id: 'lift-boards', when: 'lift', wide: 4 })),
   at(109, 74, plug({ id: 'plug', when: 'drain' })),
-  at(52, 69, through({ id: 'tank-chain', tall: 12 })),
+  at(52, 70, through({ id: 'tank-chain', tall: 13 })),
   at(58, 33, through({ id: 'grate-chain', tall: 16, when: 'cup' })),
 ]
 
