@@ -48,9 +48,12 @@ export const rubber = () => (image ??= block())
 const pencils = (land) => land.things.filter((it) => it.kind.pencil)
 
 function rubNear(it, w, reach) {
+  // A sweep across several lines is one sound. Scrubbing has its own beat.
+  let quiet = it.scrubbed > 0
   for (const one of pencils(it.land))
     if (Math.abs(one.x - it.x) < reach && Math.abs(one.y - it.y) < 24 && rub(one, w)) {
-      if (!it.job) w.noise('scrape', one.x, one.y, { volume: 0.58, pitch: 0.64 })
+      if (!quiet) w.noise('scrape', one.x, one.y, { volume: 0.58, pitch: 0.64 })
+      quiet = true
       shed(it, w, one.x)
       const s = roundAt(one.x, one.y)
       // It rubs a little farther than it goes. Whoever follows has to go there too.
