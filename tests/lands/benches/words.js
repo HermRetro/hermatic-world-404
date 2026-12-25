@@ -11,7 +11,7 @@ import { carving } from '../../../src/lands/kit/parts/notes/carving.js'
 import { poster } from '../../../src/lands/kit/parts/notes/poster.js'
 import { blackboard } from '../../../src/lands/kit/parts/notes/blackboard.js'
 import { label } from '../../../src/lands/kit/parts/notes/label.js'
-import { person } from '../../../src/lands/kit/parts/people.js'
+import { person } from '../../../src/lands/kit/parts/folk/person.js'
 import { broken } from '../../../src/lands/kit/text/write.js'
 import { journal } from '../../../src/lands/kit/text/pages.js'
 

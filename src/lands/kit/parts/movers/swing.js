@@ -1,7 +1,8 @@
 import { ink, peach } from '../../../../art/brush.js'
+import { wayOf } from '../../keys.js'
 import { size } from '../../tiles.js'
 import { shiftX, shiftY } from '../../body.js'
-import { looks, bar } from '../machinery.js'
+import { looks, bar } from './machinery.js'
 import { heldBy } from './shared.js'
 import { prompts } from '../../../words.js'
 
@@ -12,7 +13,7 @@ const reach = 36
 const pullDown = 760
 
 function swinging(it, w, h, input, dt) {
-  const side = Number(!!input.right) - Number(!!input.left)
+  const side = wayOf(input)
   if (side) h.dir = side
   if (input.jump || input.drop) {
     h.hold = null

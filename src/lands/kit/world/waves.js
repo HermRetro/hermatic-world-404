@@ -1,4 +1,4 @@
-import { sense } from '../body.js'
+import { sense } from '../sense.js'
 
 // In a land with `hears: { speed, wet, rings }` a sound needs time. It goes out as
 // a ring, and whatever listens there hears it when the ring arrives, not before.

@@ -1,4 +1,5 @@
-import { smooth, toward } from '../marks.js'
+import { smooth } from '../marks.js'
+import { toward } from '../../numbers.js'
 import { alongOf, groundAt, seen, sound } from '../stage.js'
 import { seldom, wings } from './usual.js'
 

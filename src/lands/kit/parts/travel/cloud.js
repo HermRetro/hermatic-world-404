@@ -1,6 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../../art/brush.js'
 import { shining } from '../../../../lighting/lights.js'
+import { mod } from '../../numbers.js'
 import { speck } from '../../paint/raster.js'
 
 // A cloud large enough to change the world in: from below a bank with a soft edge, inside nothing but
@@ -21,7 +22,7 @@ const night = {
 }
 
 // Evening is as pale as day up here: the sun is still to be seen from a cloud.
-export const tonesAt = (hour) => (hour > 20.5 || hour < 5.5 ? night : day)
+const tonesAt = (hour) => (hour > 20.5 || hour < 5.5 ? night : day)
 
 // What the pale shapes look like, if one looks long enough.
 const shapes = [
@@ -71,7 +72,6 @@ function shape(n, tones) {
   return image
 }
 
-const wrap = (value, long) => ((value % long) + long) % long
 const every = 38
 
 // One row of round heaps along the lower edge, always the same ones at the same place of the world.
@@ -113,8 +113,8 @@ export function cloud(b, veil, roll, hour) {
   const [across, along] = [W + 150, H + 90]
   for (let i = 0; i < 9; i++) {
     const depth = 0.5 + 0.7 * speck(i, 5, 44)
-    const x = wrap(speck(i, 3, 44) * across + i * 61 - roll * 0.06, across) - 140
-    const y = wrap(speck(i, 4, 44) * along + i * 47 + roll * depth, along) - 60
+    const x = mod(speck(i, 3, 44) * across + i * 61 - roll * 0.06, across) - 140
+    const y = mod(speck(i, 4, 44) * along + i * 47 + roll * depth, along) - 60
     ctx.drawImage(shape(i % shapes.length, tones), Math.round(left + x), Math.round(top + y))
   }
   ctx.restore()
@@ -125,7 +125,7 @@ export function wisps(b, x, y, veil, roll, hour) {
   if (veil < 0.6) return
   const tones = tonesAt(hour)
   for (let i = 0; i < 4; i++) {
-    const u = wrap(i * 53 + roll * 0.3, 212) - 106
+    const u = mod(i * 53 + roll * 0.3, 212) - 106
     b.disk(tones.soft, x + u, y + 7 + 4 * speck(i, 6, 45), 20 + 9 * speck(i, 7, 45), 5)
     b.disk(tones.light, x + u - 4, y + 5 + 4 * speck(i, 6, 45), 13, 2)
   }

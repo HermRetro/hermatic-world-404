@@ -1,6 +1,8 @@
 import { ink } from '../../../../art/brush.js'
+import { wayOf } from '../../keys.js'
 import { size } from '../../tiles.js'
-import { looks, bar, casing, toward } from '../machinery.js'
+import { looks, bar, casing } from './machinery.js'
+import { toward } from '../../numbers.js'
 import { pieceKind } from '../pieces/piece.js'
 import { body, machine, tell } from './shared.js'
 
@@ -14,7 +16,7 @@ const spot = (it, angle) => [it.homeX + it.long * S(angle), pivotOf(it) + it.lon
 
 /** Her keys, once she has stood on it for a second: 1 with its motion, -1 against it. */
 function driven(it, w, input) {
-  const side = Number(!!input.right) - Number(!!input.left)
+  const side = wayOf(input)
   if (it.stood < 1 || !side) return 0
   // From rest it sets off to the side she leans to.
   if (it.width < 0.4 * degree) {

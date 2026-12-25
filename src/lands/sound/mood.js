@@ -1,4 +1,5 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
+import { toward } from '../kit/numbers.js'
 import { quoted } from './phrases.js'
 import { tunes } from '../kit/tunes.js'
 
@@ -30,8 +31,6 @@ export const heardThrough = {
 const allOf = (level) => Object.fromEntries(parts.map((part) => [part, level]))
 const mixOf = (mix) => (typeof mix === 'number' ? allOf(mix) : mix)
 const askedOf = (music, w, land) => (typeof music === 'function' ? music(w, land) : music) ?? {}
-const toward = (from, to, most) => from + clamp(to - from, -most, most)
-
 const known = new Map()
 // The same notes always are the same list, so that a tune that goes on is not begun again
 // because a land wrote it down anew.

@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { sense } from '../body.js'
+import { sense } from '../sense.js'
 
 // The postman's spare lamp, once it is hers (`w.agreed.lamp`). It is for the eye only: what waits for light or
 // shuns it does not notice, so it neither solves nor spoils anything. Next to a better light it goes out.

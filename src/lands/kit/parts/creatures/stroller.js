@@ -23,7 +23,7 @@ const afloat = { kind: 'water' }
  *   arrives(it, w)     called while it stands there and is still afraid
  *   swims          true for one that floats wherever there is water at its home
  */
-export function walker(name, hooks) {
+export function stroller(name, hooks) {
   const {
     start,
     pace = 26,

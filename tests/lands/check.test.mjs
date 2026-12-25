@@ -212,6 +212,10 @@ test('Ground does not hang in the air', () => {
   assert.deepEqual(places(one(map(...block)), 'island'), [[15, 9, true]])
   const rope = [1, 2, 3, 4, 5, 6, 7, 8].map((row) => [16, row, '|'])
   assert.deepEqual(places(one(map(...block, ...rope)), 'island'), [])
+  // The look of a land may paint what carries it, and says so.
+  const look = (stands) => ({ look: { materials: { 1: {} }, stands } })
+  assert.deepEqual(places(one(map(...block), {}, {}, look([[16, 11]])), 'island'), [])
+  assert.deepEqual(places(one(map(...block), {}, {}, look([[30, 11]])), 'island'), [[15, 9, true]])
   // In the sky it may go down into the clouds.
   const rows = Array.from({ length: 20 }, (_, n) =>
     n < 15 ? ':'.repeat(40) : ':'.repeat(12) + '#'.repeat(20) + ':'.repeat(8),

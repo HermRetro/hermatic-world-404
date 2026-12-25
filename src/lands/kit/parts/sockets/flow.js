@@ -1,5 +1,5 @@
 import { emit } from '../../../../lighting/lights.js'
-import { mouthX, mouthY, lengthOf, pace } from '../../gear/cable.js'
+import { mouthX, mouthY, lengthOf, pace } from '../../gear/plugs.js'
 import { pipe } from './pipe.js'
 
 // Current from a battery reaches this many sockets on. It counts its steps, so

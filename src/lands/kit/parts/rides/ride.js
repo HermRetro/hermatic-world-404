@@ -1,22 +1,12 @@
-import { floorAt } from '../../trails/atlas.js'
-import { size, topOf } from './tiles.js'
-import { entrust, release } from './parts/loads/load.js'
-import {
-  advance,
-  callOut,
-  clatter,
-  farEnd,
-  loadOf,
-  send,
-  settle,
-  summon,
-  topSpeed,
-} from './parts/rides/motion.js'
-import { track, footAt } from './parts/rides/path.js'
-import { board } from './parts/rides/trip.js'
-import { lined } from './parts/rides/way.js'
-import { renamed } from './renamed.js'
-import { prompts } from '../words.js'
+import { floorAt } from '../../../../trails/atlas.js'
+import { size, topOf } from '../../tiles.js'
+import { entrust, release } from '../loads/load.js'
+import { advance, callOut, clatter, farEnd, loadOf, send, settle, summon, topSpeed } from './motion.js'
+import { track, footAt } from './path.js'
+import { board } from './trip.js'
+import { lined } from './way.js'
+import { renamed } from '../../renamed.js'
+import { prompts } from '../../../words.js'
 
 export { board, summon }
 
@@ -65,7 +55,7 @@ function plan(it, w) {
  *   brisk?: number, even?: boolean, pull?: number, sag?: number | Function, bore?: { w: number, h: number, x?: number, open?: boolean, look?: any } | null,
  *   oneway?: boolean, lingers?: number, twin?: boolean, bare?: boolean, up?: string, clings?: boolean, rooted?: boolean, hidden?: boolean, atop?: boolean, layer?: number,
  *   calls?: string | { name: string, every?: number, range?: number },
- *   cable?: number, run?: string | Function, stuck?: Function, stride?: number, toot?: string, ring?: string,
+ *   run?: string | Function, stuck?: Function, stride?: number, toot?: string, ring?: string,
  *   start?: Function, step?: Function, aboard?: Function, pace?: Function, depart?: Function,
  *   arrive?: Function, lay?: Function, paint?: Function, near?: Function, light?: Function,
  *   track?: Function, live?: Function, front?: Function, post?: Function, ledge?: Function,
@@ -81,7 +71,6 @@ function plan(it, w) {
  * - `oneway` runs only from the first end to the second, and goes back alone after `lingers` seconds (1.5);
  *   `clings` jumping does not let go
  *   (`up` is the word for climbing it again), `twin` a counterweight runs the other way
- * - `cable` how high above the line its rope runs, for the bells that hang from it
  * - `rooted` nothing moves but her, so it is always at both ends (a pole)
  * - `hidden` she cannot be seen while it runs, `atop` it stands before the old doors and arches of the road
  * - `run` a sound made every `stride` pixels (or `(it) => sound`), `toot` what E calls out on the way,
