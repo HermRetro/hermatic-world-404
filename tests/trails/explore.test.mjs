@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { openRoad } from '../helpers/open-road.mjs'
+import { cross as carry, openRoad } from '../helpers/open-road.mjs'
 import { saveProgress, loadProgress, clearProgress } from '../../src/game/progress.js'
 import { newGame, advance, respawn, percent, action } from '../../src/game/index.js'
 import {
@@ -29,15 +29,7 @@ test('The entire world and both ends of every side trail are connected on foot',
     const shaft = shafts.find((s) => s.top === node || s.bottom === node)
     const down = node === shaft.top
     const dest = down ? shaft.bottom : shaft.top
-    const way = down ? { drop: true } : { upTap: true }
-    const under = () => g.hero.climbing || g.hero.ride
-    // What carries her there may be at its other end and has to be called.
-    for (let i = 0; i < 4 && !under(); i++) {
-      advance(g, way)
-      for (let j = 0; j < 1500 && !under(); j++) advance(g, {})
-    }
-    for (let j = 0; j < 6000 && (under() || !g.hero.ground); j++) advance(g, {})
-    for (let j = 0; j < 60; j++) advance(g, {})
+    carry(g, (input) => advance(g, input), down ? { drop: true } : { upTap: true })
     assert.equal(g.hero.ground.id, dest.id)
     assert.equal(g.trail, dest.trail)
     return dest

@@ -154,10 +154,10 @@ test('A stone out of a land comes along to the road, over a crate and back into 
   run('use', 2)
   assert.ok(w.carried === box)
   h.ride = { land: 'road', step: () => {} }
-  Object.assign(h, { x: 1400, y: floorAt(1400) })
+  Object.assign(h, { x: 700, y: floorAt(700) })
   run('', 5)
   h.ride = null
-  const block = w.add(w.lands.get('road'), { ...crate(), x: 1440, y: floorAt(1440) })
+  const block = w.add(w.lands.get('road'), { ...crate(), x: 740, y: floorAt(740) })
   run('', 20)
   assert.ok(w.carried === box)
   run('up+use', 2)
