@@ -66,12 +66,12 @@ const sparrow = ({ d }, x, y) => {
 
 /** What lies in which region of the ring, and where. */
 export const left = {
-  rail: { item: 'item:cap', x: 229, draw: cap },
-  frost: { item: 'item:bowls', x: 1292, draw: bowls },
-  basin: { item: 'item:nightcap', x: 1214, draw: nightcap },
-  cloud: { item: 'item:coat', x: 1296, draw: coat },
-  ember: { item: 'item:hat', x: 1288, draw: hat },
-  glass: { item: 'item:sparrow', x: 1294, draw: sparrow },
+  rail: { item: 'item:cap', x: 203, draw: cap },
+  frost: { item: 'item:bowls', x: 1340, draw: bowls },
+  basin: { item: 'item:nightcap', x: 1240, draw: nightcap },
+  cloud: { item: 'item:coat', x: 1326, draw: coat },
+  ember: { item: 'item:hat', x: 1312, draw: hat },
+  glass: { item: 'item:sparrow', x: 1281, draw: sparrow },
 }
 
 const lies = (g) => {
