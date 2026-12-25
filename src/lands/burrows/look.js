@@ -1,13 +1,27 @@
-import { earth, masonry, timber, backing } from '../kit/paint/matter.js'
-import { fittings, growth } from '../kit/paint/fittings.js'
+import { linen, materials, oldBrick } from './look/matter.js'
+import { walls } from './look/walls.js'
+import { passes } from './look/growth.js'
+
+const { earth, ...backs } = walls
+// Only the hare's cave and what is wet had other walls than the cellars.
+const brick = Object.fromEntries(
+  ['rafters', 'row', 'store', 'bark', 'works', 'cellar', 'blanket', 'sleeper'].map((name) => [
+    name,
+    walls.boots,
+  ]),
+)
 
 export const look = {
-  materials: {
-    1: earth(),
-    2: masonry(),
-    3: timber(),
-    4: earth({ floor: ['#a8f4cb', '#52b19b', '#3d4f6e', '#2c3555'] }),
+  materials,
+  back: earth,
+  backs,
+  passes,
+  // On the old page what the moles have laid is still the brick of the town.
+  pages: {
+    then: {
+      materials: { ...materials, 2: oldBrick, 6: linen },
+      backs: { ...backs, ...brick },
+      back: walls.boots,
+    },
   },
-  back: backing(),
-  passes: [fittings(), growth({ floor: (b, s) => s.chance() < 0.6 && b.tuft(s.x, s.floor(8), 5) })],
 }
