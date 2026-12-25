@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { openRoad } from '../helpers/open-road.mjs'
 import { saveProgress, loadProgress, clearProgress } from '../../src/game/progress.js'
 import { newGame, advance, respawn, percent, action } from '../../src/game/index.js'
 import {
@@ -14,7 +15,8 @@ import {
 } from '../../src/trails/atlas.js'
 
 test('The entire world and both ends of every side trail are connected on foot', () => {
-  const g = newGame()
+  // With everything shut it is walked through in tests/lands/road-blocks.test.mjs.
+  const g = openRoad()
   function walk(x) {
     const input = g.hero.x < x ? { right: true } : { left: true }
     for (let j = 0; j < 2600 && Math.abs(g.hero.x - x) > 4; j++) advance(g, input)
@@ -27,8 +29,15 @@ test('The entire world and both ends of every side trail are connected on foot',
     const shaft = shafts.find((s) => s.top === node || s.bottom === node)
     const down = node === shaft.top
     const dest = down ? shaft.bottom : shaft.top
-    advance(g, down ? { drop: true } : { upTap: true })
-    for (let j = 0; j < 820 && g.hero.climbing; j++) advance(g, {})
+    const way = down ? { drop: true } : { upTap: true }
+    const under = () => g.hero.climbing || g.hero.ride
+    // What carries her there may be at its other end and has to be called.
+    for (let i = 0; i < 4 && !under(); i++) {
+      advance(g, way)
+      for (let j = 0; j < 1500 && !under(); j++) advance(g, {})
+    }
+    for (let j = 0; j < 6000 && (under() || !g.hero.ground); j++) advance(g, {})
+    for (let j = 0; j < 60; j++) advance(g, {})
     assert.equal(g.hero.ground.id, dest.id)
     assert.equal(g.trail, dest.trail)
     return dest

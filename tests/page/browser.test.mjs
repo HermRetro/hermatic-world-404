@@ -411,6 +411,12 @@ test('Every camp renders and lights in one uninterrupted walk across the world',
   const page = await openSite(t, 844, 390, 1, true)
   const { camps, left, right, start } = await import('../../src/trails/atlas.js')
   const { speed } = await import('../../src/game/index.js')
+  const { allOpen } = await import('../../src/lands/road/blocks/began.js')
+  // Whatever the road can be shut with is open.
+  await page.addInitScript(
+    ([key, found]) => localStorage.setItem(key, JSON.stringify({ country: { found } })),
+    [saved, allOpen],
+  )
   await visit(page)
   await page.evaluate(() => window.advance())
   for (const [key, distance] of [
