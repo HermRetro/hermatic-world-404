@@ -16,8 +16,8 @@ export default {
   // Roofs and the dome of the glass house are pitched, so they are smoothed like rock.
   natural: new Set([1, 4, 5, 6]),
   rooms,
-  // The weather that was asked for from the Crown and is up everywhere.
-  fresh: { weather: '' },
+  // The weather that was asked for from the Crown and is up everywhere, and on which visit the ship arrived.
+  fresh: { weather: '', arrived: 0 },
   look: {
     ...look,
     beyond,

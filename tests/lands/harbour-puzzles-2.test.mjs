@@ -382,3 +382,40 @@ test('she can get off it on the way, and it goes home alone', () => {
   assert.ok(!h.ride && h.ground, 'she stands somewhere')
   assert.ok(hold('', 60, () => it.phase === 'rests'))
 })
+
+test('SHIP alone tells the old quay that she is here, and one hat stays in the now', () => {
+  const game = harbour([227, 52], [], { gear: ['handheld'] })
+  const { w, h, land, thing, hold, again } = game
+  const crowd = thing('waiting')
+  // Looking without a flag shows her who sat there, and that is all.
+  hold('use', 5)
+  assert.ok(h.old && crowd.age === 0, 'they wait')
+  hold('', 0.5)
+  hold('right', 4, () => col(h) >= 237)
+  hold('', 0.3)
+  hoist(game, 'dock', 'ship')
+  hold('left', 5, () => col(h) <= 228)
+  assert.ok(!w.on(land, 'arrival'), 'the flag alone is not enough')
+  // Put down too early they are back on their chairs.
+  hold('use', 2)
+  assert.ok(crowd.age > 1)
+  hold('', 0.5)
+  assert.ok(crowd.age === 0 && !w.on(land, 'arrival'))
+  hold('use', 6)
+  assert.ok(!w.on(land, 'arrival'), 'nothing changes while she looks')
+  hold('', 0.5)
+  assert.ok(w.on(land, 'arrival') && land.kept.arrived === w.visits('harbour'))
+  const later = again()
+  assert.ok(later.w.on(later.land, 'arrival') && later.land.kept.arrived === 1)
+})
+
+test('SHIP UP and NOT SHIP are not the arrival', () => {
+  for (const text of ['ship up', 'not ship']) {
+    const game = harbour([237, 52], [], { gear: ['handheld'] })
+    const { h, thing, hold } = game
+    hoist(game, 'dock', text)
+    hold('left', 5, () => col(h) <= 228)
+    hold('use', 6)
+    assert.ok(h.old && thing('waiting').age === 0, text)
+  }
+})
