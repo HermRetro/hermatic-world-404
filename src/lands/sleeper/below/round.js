@@ -32,6 +32,15 @@ export function wayBelow(land, y, u) {
   return [tail + ((front - tail) * (u - share)) / (1 - 2 * share), depth]
 }
 
+/** How much of the way back (0 to 1) lies behind something that stands `dx` pixels from the start of a part. */
+export function shareOf(land, part, dx) {
+  const from = land.right - inside
+  const far = from - (leftOf(land, part.hook) + part.col * 16 + dx)
+  // Counted from where it left the train; it is the same way every time.
+  const beside = from - (land.left - out)
+  return Math.min(1, ((((far - beside) % lap) + lap) % lap) / (lap - beside))
+}
+
 const partOf = (h) => {
   const it = h.ground ?? h.hold?.thing
   return it?.of ? it : null
@@ -57,11 +66,7 @@ function take(w, land, h, part) {
     step(hero, input) {
       if (line.rest !== null && Object.values(input).some((one) => one === true)) go(land)
       line.rush = input.right ? 2 : 1
-      const far = land.right - inside - (leftOf(land, part.hook) + part.col * 16 + dx)
-      // Counted from where her piece left the train; it is the same way every time.
-      const gone = (((far - (land.right - inside - (land.left - out))) % lap) + lap) % lap
-      const whole = lap - (land.right - inside - (land.left - out))
-      const u = Math.min(1, gone / whole)
+      const u = shareOf(land, part, dx)
       const before = hero.x
       const [x, y] = wayBelow(land, trip.y, u)
       const back = u >= 1 || u < trip.u

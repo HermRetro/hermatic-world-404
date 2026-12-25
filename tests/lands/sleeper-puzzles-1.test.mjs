@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { open } from '../helpers/land.mjs'
+import { crate } from '../../src/lands/kit/parts/loads/crate.js'
+import { hookOf, leftOf, lineOf, standing, wide } from '../../src/lands/sleeper/line.js'
+
+// Puzzles 1 to 6 of the Sleeper, played with keys, and what both halves of them need: cords, the Inspector,
+// strips, and things that come round again with their piece of the country.
+const [left, top] = [6960, -2236]
+const place = (col, row) => ({ x: left + col * 16 + 8, y: top + row * 16 })
+const colOf = ({ x }) => (x - left) / 16
+
+/** She stands in a column on the floor of a row. `at` hangs the piece `of` with its left edge at a column. */
+function stand(col, row, { of = 'h', at, ...more } = {}) {
+  const world = open('sleeper', { ...place(col, row), ...more })
+  const { land, h, run } = world
+  const hang = (letter, column) =>
+    (lineOf(land).phi = wide * hookOf(land, letter) + 6400 - Math.round(column * 16))
+  if (at !== undefined) {
+    hang(of, at)
+    run('', 4)
+    hang(of, at)
+    for (let n = 0; n < 2; n++) {
+      Object.assign(h, place(col, row), { vx: 0, vy: 0, ground: null })
+      run('', 1)
+    }
+  }
+  /** Runs until she is at a column. */
+  const to = (column, keys = '') => {
+    const way = colOf(h) < column ? 'right' : 'left'
+    return run([way, keys].filter(Boolean).join('+'), 2400, () =>
+      way === 'right' ? colOf(h) >= column : colOf(h) <= column,
+    )
+  }
+  const press = (keys, ticks = 2) => {
+    run(keys, ticks)
+    run('', 3)
+  }
+  return { ...world, hang, to, press }
+}
+
+// ---- 1, Do Not Pull
+
+test('1: the cord brings the Inspector to it, and the barrier goes up behind his back', () => {
+  const { h, w, land, run, to, press, thing } = stand(14, 34)
+  const owl = thing('inspector')
+  to(33)
+  run('right', 60)
+  assert.ok(colOf(h) < 36, 'the barrier holds her up')
+  assert.ok(!w.on(land, 'barrier'))
+  // By way of the shelf to his desk.
+  to(18)
+  run('jump', 60)
+  run('right+jump', 60)
+  run('right', 20)
+  assert.equal(Math.round((h.y - top) / 16), 28, 'she is upstairs')
+  to(29.6)
+  run('', 10)
+  press('use')
+  assert.ok(land.state.stop?.carriage === 0)
+  const from = owl.x
+  assert.ok(run('', 400, () => standing(land)))
+  assert.ok(run('', 400, () => w.on(land, 'barrier')))
+  assert.ok(Math.abs(owl.x - from) > 40)
+  assert.ok(
+    run('', 900, () => lineOf(land).rest === null),
+    'he lets it go on',
+  )
+  assert.ok(w.on(land, 'inspected'))
+  run('down', 3)
+  run('', 60)
+  assert.ok(to(43), 'and nobody stops her')
+})
+
+test('1: under the barrier she crawls without asking anybody', () => {
+  const { h, w, land, run } = stand(33, 34)
+  run('right+down', 500)
+  assert.ok(colOf(h) > 40)
+  assert.ok(!w.on(land, 'barrier'))
+})
+
+test('1: pulling all evening harms nothing, and a second pull lets the country go', () => {
+  const { land, run, press } = stand(29, 28)
+  run('', 30)
+  for (let n = 0; n < 9; n++) {
+    press('use')
+    run('', 40 + n * 37)
+  }
+  run('', 2400)
+  assert.equal(lineOf(land).rest, null)
+  assert.equal(lineOf(land).speed, 120)
+})
+
+test('A stop is as long as his way, and beyond carriage 4 he does not believe in cords', () => {
+  const times = {}
+  for (const [name, col, floor] of [
+    ['near', 86, 34],
+    ['far', 256, 34],
+    ['beyond', 354, 34],
+  ]) {
+    const { land, run, press, thing } = stand(col, floor, {
+      of: 'a',
+      at: 88,
+      found: ['on:sleeper/barrier', 'on:sleeper/inspected'],
+    })
+    const owl = thing('inspector')
+    Object.assign(owl, { task: 'dark' })
+    run('', 20)
+    assert.ok(Math.abs(colOf(owl) - 147) < 4, 'he is in the dark, at ' + colOf(owl))
+    press('use')
+    let n = 0
+    run('', 3600, () => ++n && lineOf(land).rest === null)
+    times[name] = n / 120
+  }
+  assert.ok(times.near >= 4.5 && times.near < 7.6, `near ${times.near}`)
+  assert.ok(times.far > 8.5 && times.far < 14, `far ${times.far}`)
+  assert.ok(times.beyond >= 30, `beyond ${times.beyond}`)
+})
+
+test('He comes back with the Tunnel, writes at his desk and flies to meet it again', () => {
+  const { land, run, thing } = stand(29, 28, { found: ['on:sleeper/barrier', 'on:sleeper/inspected'] })
+  const owl = thing('inspector')
+  const seen = new Set()
+  let most = 0
+  run('', 120 * 160, () => {
+    seen.add(owl.task)
+    most = Math.max(most, colOf(owl))
+    if (owl.task === 'dark') assert.ok(Math.abs(owl.x - leftOf(land, hookOf(land, 't')) - 320) < 13)
+    return false
+  })
+  assert.deepEqual([...seen].sort(), ['dark', 'desk', 'out'])
+  assert.ok(most > 262 && most < 272, 'as far as ' + most)
+})
+
+// ---- what is left on the country
+
+test('A crate left on the platform comes round with it, and another one lies where it was thrown', () => {
+  const { h, w, land, run } = stand(20, 17, { at: 6 })
+  const box = w.add(land, { ...crate(), id: 'try', ...place(26, 16) })
+  run('', 60)
+  assert.equal(box.under?.name, 'halt-deck')
+  const part = box.under
+  const dx = box.x - part.x
+  Object.assign(h, place(30, 34), { ground: null })
+  let below = 0
+  run('', 120 * 12, () => (below ||= part.away ? 1 : 0))
+  assert.ok(below)
+  // She goes to meet it at the front.
+  Object.assign(h, place(366, 34), { ground: null })
+  assert.ok(run('', 120 * 40, () => !part.away && part.x < land.right - 700))
+  assert.ok(Math.abs(box.x - part.x - dx) < 3, `${box.x - part.x} instead of ${dx}`)
+  assert.equal(box.y, part.y)
+  assert.equal(box.under, part)
+})
+
+test('Beside her on the bench it goes round as well', () => {
+  const { h, w, land, run } = stand(28, 17, { at: 6 })
+  const box = w.add(land, { ...crate(), id: 'try', ...place(24, 16) })
+  run('', 30)
+  run('down', 40)
+  assert.ok(run('down', 1600, () => h.ride))
+  run('down', 600)
+  assert.ok(Math.abs(box.x - h.x) < 120 && Math.abs(box.y - h.y) < 4, 'it rides beside her')
+  assert.ok(run('down', 2400, () => !h.ride))
+  assert.ok(
+    run('', 400, () => box.under?.name === 'halt-deck'),
+    'and stands on the platform again',
+  )
+})
+
+test('What falls on the rails stands before the shelf in the van', () => {
+  const { w, land, run } = stand(21, 34)
+  const box = w.add(land, { ...crate(), id: 'try', ...place(41, 37) })
+  run('', 120 * 9)
+  assert.ok(Math.abs(colOf(box) - 21.5) < 2, 'it is at ' + colOf(box))
+  assert.equal(box.y, place(0, 34).y)
+})

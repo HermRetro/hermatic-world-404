@@ -23,7 +23,7 @@ const kind = {
     it.part -= it.whole
     if (!it.whole) return
     for (const one of w.awake)
-      if (one.weight !== undefined && one !== w.carried && !one.under && on(it, one))
+      if (one.weight !== undefined && one !== w.carried && !one.under?.id && on(it, one))
         shove(w, one, -it.whole, 0)
   },
   push(it, w, h) {

@@ -6,12 +6,15 @@ import { fresh, stepLine } from './line.js'
 import { lamps } from './lamps.js'
 import { look } from './look/index.js'
 import { belt } from './parts/belt.js'
+import { freight } from './parts/freight.js'
 import { gauge } from './parts/gauge.js'
 import { holds } from './parts/holds.js'
 import { portal } from './parts/portal.js'
 import { rain } from './parts/rain.js'
 import { under } from './parts/under.js'
 import { passages } from './passages.js'
+import { people } from './people/index.js'
+import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
 
 const at = [6960, -2236]
@@ -26,6 +29,7 @@ export default {
   things: [
     outside(at),
     solids(at),
+    freight(at, 21),
     belt({ land: at }),
     round(at),
     under(at),
@@ -36,6 +40,8 @@ export default {
     lamps,
     furniture,
     passages,
+    puzzles,
+    people,
   ],
   // Neither snow nor rain gets this far up. What runs down the windows comes from a pipe.
   sky: () => ({ rain: 0, snow: 0, fog: 0 }),

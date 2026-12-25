@@ -77,10 +77,26 @@ export function pieceAt(land, x) {
 
 export const standing = (land) => lineOf(land).speed === 0
 
-/** Brakes the country, so that it stands exactly on the next mark. */
-export function stop(land) {
+const middleOf = (room) => room * wide + wide / 2
+
+/** Whether a piece covers the middle of a carriage: 0 is the van at the tail, 9 the engine. */
+export const beside = (land, letter, room) => passing(land, letter, room, 0)
+
+/** The same, and for `after` seconds more: whoever goes by the country needs a moment to notice. */
+export function passing(land, letter, room, after = 2) {
+  const middle = land.left + middleOf(room)
+  const left = xOf(land, letter)
+  return left <= middle && left + wide + after * usual > middle
+}
+
+/**
+ * Brakes the country, so that it stands exactly on the next mark. `by` is the cord that was pulled,
+ * `{ id, col, carriage, at }`; as long as it stands because of that, it is `land.state.stop`.
+ */
+export function stop(land, by = null) {
   const line = lineOf(land)
   if (line.rest !== null || !line.speed) return
+  land.state.stop = by
   const way = (line.speed * braking) / 2
   line.rest = Math.ceil((line.phi + way) / mark) * mark
   line.slow = line.speed / braking
@@ -90,6 +106,7 @@ export function stop(land) {
 export function go(land) {
   const line = lineOf(land)
   line.rest = null
+  land.state.stop = null
 }
 
 export function stepLine(land, dt) {
