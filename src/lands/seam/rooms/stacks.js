@@ -7,6 +7,8 @@ export const stacks = [
   {
     at: [1, 2],
     name: 'The Low Stacks',
+    // Treads on consoles.
+    fine: ['boards 30,4', 'boards 33,7'],
     back: 'stacks',
     dark: 0.45,
     map: `
@@ -114,6 +116,8 @@ export const stacks = [
   {
     at: [3, 2],
     name: 'The Tunnel',
+    // Between: its case turns aside once the thread is whole.
+    fine: ['pocket 27,8'],
     back: 'stacks',
     dark: 0.55,
     map: `

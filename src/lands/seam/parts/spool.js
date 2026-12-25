@@ -111,6 +111,8 @@ const kind = {
     // The thread to the roof, taut while it is wound.
     let top = y - 40
     while (top > y - 640 && !w.plane.filled(R(x), top - size, top)) top -= size
+    // The rock rolls, so the last square is looked at line by line.
+    for (let n = 0; n < size && !w.plane.filled(R(x), top - 1, top); n++) top--
     d('#8a6a62', x, top, 1, y - 38 - top)
     d(ink, x - 3, top, 7, 4)
     d('#d6a066', x - 2, top, 5, 2)

@@ -3,7 +3,7 @@ import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/seam/index.js'
 import { hangTo } from '../../src/lands/seam/parts/line.js'
-import { check } from '../../tools/lands/check.mjs'
+import { check, sentence } from '../../tools/lands/check.mjs'
 
 // Columns and rows of the land, as in its plan. A row here is that of a floor.
 const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row })
@@ -29,12 +29,9 @@ function afloat(col, row, options) {
 const later = ['card', 'hearth', 'castle', 'whale', 'rim', 'between']
 
 test('Its maps have no faults but the signals its puzzles will set', () => {
-  const faults = check(def).filter((one) => one.level === 'error')
+  const faults = check(def).filter((one) => one.grave)
   const left = faults.filter((one) => !later.some((name) => one.text.includes(`signal ${name},`)))
-  assert.deepEqual(
-    left.map((one) => one.text),
-    [],
-  )
+  assert.deepEqual(left.map(sentence), [])
 })
 
 test('A tap at the crank moves the line by one square, and holding it runs to the pin', () => {

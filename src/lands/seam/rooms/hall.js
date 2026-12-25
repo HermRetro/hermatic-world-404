@@ -62,6 +62,8 @@ export const hall = [
   {
     at: [2, 0],
     name: 'East Gallery',
+    // The rock of the next room closes these.
+    fine: ['edge 39,11', 'edge 39,14'],
     back: 'hall',
     map: `
 ########################################
@@ -117,6 +119,8 @@ export const hall = [
   {
     at: [1, 1],
     name: 'The Reading Room',
+    // The rock of the next room closes these; the boards sit on consoles.
+    fine: ['edge 0,4', 'edge 0,9', 'edge 0,15', 'boards 18,1', 'boards 18,3'],
     back: 'hall',
     map: `
 %%%.....................::::::.......:::
@@ -175,6 +179,8 @@ export const hall = [
   {
     at: [2, 1],
     name: 'The Tables',
+    // The bookcase hangs on two rods.
+    fine: ['island 6,8'],
     back: 'hall',
     map: `
 :::...................................%%

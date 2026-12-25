@@ -36,6 +36,8 @@ export const east = [
   {
     at: [3, 1],
     name: 'The Narrows',
+    // The cabinet stands on legs.
+    fine: ['island 12,12'],
     back: 'narrows',
     map: `
 ########################################
@@ -93,6 +95,8 @@ export const east = [
   {
     at: [4, 0],
     name: 'The Lamp',
+    // The rock of the next room closes this.
+    fine: ['edge 0,9'],
     back: 'attic',
     map: `
 ########################::::############
@@ -150,6 +154,8 @@ export const east = [
   {
     at: [4, 1],
     name: 'The Castle',
+    // The rock above closes this; the boards sit on consoles.
+    fine: ['edge 16,0', 'boards 6,3'],
     back: 'castle',
     map: `
 #----.....######............############

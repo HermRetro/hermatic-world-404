@@ -7,6 +7,8 @@ export const returns = [
   {
     at: [0, 0],
     name: 'The Returns',
+    // The shaft of the lift from the undercroft.
+    fine: ['edge 10,0'],
     back: 'returns',
     map: `
 #########%....%#########################
@@ -36,6 +38,8 @@ export const returns = [
   {
     at: [0, 1],
     name: 'The Hem',
+    // A shelf let into the wall.
+    fine: ['island 3,17'],
     back: 'hem',
     map: `
 ##########################%%....%%######
