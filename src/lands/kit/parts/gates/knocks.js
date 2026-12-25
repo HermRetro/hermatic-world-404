@@ -87,7 +87,7 @@ const wood = {
   wants: (it, w) => (w.hero.low ? null : prompts.knock),
   // What takes her load comes first.
   first: (it, w) => (w.carried ? -6 : 0),
-  grip: (it, h) => [it.x + Math.max(-6, Math.min(6, h.x - it.x)), it.y - 24],
+  grip: (it, h) => [it.x + Math.max(-6, Math.min(6, h.x - it.x)), it.y - 19],
   use: knock,
   step(it, w, dt) {
     const n = counting(it, w, dt)

@@ -255,6 +255,8 @@ const present = {
       const from = 19
       const far = from + (i % 2 ? 5 : 11) * u
       const [c, s] = [Math.cos(a), S(a)]
+      // None of them across her face.
+      if (s > 0.1) continue
       b.line(i % 2 ? '#ffcf6d' : cream, x + from * c, y - 12 + from * s, x + far * c, y - 12 + far * s)
     }
     drawTool(b.ctx, it.gear, x, y, clamp((age - 0.8) / 0.8, 0, 1))

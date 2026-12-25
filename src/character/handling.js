@@ -8,6 +8,8 @@ import { stand } from './stances.js'
 
 const farthest = 9
 const highest = 8
+// Ahead of this column a hand is seen beside her cheek and her shirt.
+const clear = -1
 
 const placed = (path, dx, dy) => path.map(([x, y]) => [x + dx, y + dy])
 
@@ -28,10 +30,14 @@ export const walked = (pose, dx, dy = 0) =>
         ...(pose.load && { load: [pose.load[0] + dx, pose.load[1] + dy] }),
       }
 
-/** What is missing between her hand and `to`: the step and the hop she makes to it. */
+/**
+ * What is missing between her hand and `to`: the step and the hop she makes to it. What is too close to be seen
+ * before her body she makes room for.
+ */
 export function wanting(to) {
-  const [x, y] = touching(to).arms[1].path.at(-1)
-  return [clamp(to[0] - x, -farthest, 3), clamp(to[1] - y, -highest, 0)]
+  const back = clamp(to[0] - clear, 0, 6)
+  const [x, y] = touching([to[0] - back, to[1]]).arms[1].path.at(-1)
+  return [back || clamp(to[0] - x, -farthest, 0), clamp(to[1] - y, -highest, 0)]
 }
 
 /** Her hand on `to`, `gone` being the step she has made for it, and `also` where the other hand is, if it helps. */

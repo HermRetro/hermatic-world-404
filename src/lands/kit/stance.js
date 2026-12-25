@@ -121,6 +121,8 @@ const handled = new Set([
 ])
 const touch = handling(0.42)
 const tried = handling(0.6, 0.75)
+// With a fork, a lens or a bottle of ink in it, it stays as long as that is seen.
+const played = handling(0.75, 0.8)
 // On the old trails these have their own gesture already.
 const known = new Set(['operate', 'locked', 'light'])
 
@@ -176,7 +178,7 @@ export function stances() {
     }
     const own = g.land || !known.has(event)
     const it = did?.it ?? (event ? w?.target(h)?.it : null)
-    const hand = event === 'locked' ? tried : touch
+    const hand = event === 'locked' ? tried : it?.shows?.until > w?.time ? played : touch
     const answer =
       own &&
       (h.ride?.stance === 'gift' && did

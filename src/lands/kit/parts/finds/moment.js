@@ -13,6 +13,7 @@ const shown = 1.7
 /** Hers for good, whatever its name is. */
 export function keep(it, w, sound) {
   w.keep(it)
+  w.hero.shows = w.time + shown
   got(w, it.called || called(it.name) || described.one(it.look))
   found(it, w, sound)
 }
@@ -22,7 +23,6 @@ export function found(it, w, sound) {
   it.taken = w.time
   if (sound) w.noise(sound, it.x, it.y - 6)
   w.event = 'found'
-  w.hero.shows = w.time + shown
   if (it.sets) w.set(it.land, it.sets, true, true)
   w.puff({ x: it.x, y: it.y - 6, count: 9, vy: -34, gravity: 36, colors: [peach, cream] })
 }
