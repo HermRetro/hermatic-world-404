@@ -710,6 +710,15 @@ test('She swims up from the bottom of a well', () => {
   assert.deepEqual(dry, [])
 })
 
+test('She climbs a rope that ends a square over the floor of a shaft', () => {
+  const shaft = map([10, 16, 'r']).split('\n')
+  for (let r = 3; r < 18; r++) shaft[r] = '#'.repeat(10) + shaft[r].slice(10, 12) + '#'.repeat(28)
+  const rope = { rope: (it) => [it.x, it.y - 208, it.y], paint() {} }
+  const things = { r: { kind: rope, id: 'vine', dx: 8, free: true } }
+  const { nodes } = explore(one(shaft.join('\n'), things), { from: [80000 + 11 * 16, 6404 + 18 * 16] })
+  assert.ok(Math.min(...nodes.map((node) => node.y)) < 6404 + 6 * 16)
+})
+
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
   const trap = {
     paint() {},
