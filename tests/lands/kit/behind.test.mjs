@@ -5,6 +5,8 @@ import { open } from '../../helpers/land.mjs'
 import bench from '../benches/behind.js'
 import * as far from '../../../src/lands/kit/behind/index.js'
 import { look } from '../../helpers/look.js'
+import { slow } from '../../helpers/slow.mjs'
+import { begin, patience } from '../../../src/lands/kit/paint/patience.js'
 import { setTime } from '../../../src/nature/simulation.js'
 
 const [left, top] = [48000, 6404]
@@ -174,38 +176,43 @@ test('One comes only behind her back', () => {
   assert.equal(came(diary(away, '', 10 * second), 'back'), 1)
 })
 
-test('The third visit counts from one game to the next, stepping to and fro does not', () => {
-  const plan = { actors: [visitor('third', { visit: 3 }, { x: left + 320 })] }
-  const one = den(plan)
-  one.run('', 2 * second)
-  assert.equal(one.who('third').visits, 1)
-  const gone = (it) => Math.abs(it.h.x - (left + 320)) > 420
-  one.run('right', 9 * second, () => gone(one))
-  one.run('left', 9 * second, () => !gone(one))
-  one.run('left', second)
-  assert.equal(one.who('third').visits, 1)
-  const two = den(plan, { found: [...one.w.found] })
-  two.run('', 5 * second)
-  assert.equal(two.who('third').visits, 2)
-  assert.ok(!two.who('third').here)
-  const three = den(plan, { found: [...two.w.found] })
-  assert.equal(came(diary(three, '', 5 * second), 'third'), 1)
+test('Everybody behind a land goes by the visits of the land, however often she passes them', () => {
+  const plan = { actors: [visitor('third', { from: 3 }, { x: left + 320 })] }
+  const { w, h, run, who } = den(plan)
+  run('', 5)
+  assert.equal(w.visits('den'), 1)
+  const gone = () => Math.abs(h.x - (left + 320)) > 420
+  for (let n = 0; n < 3; n++) {
+    run('right', 9 * second, gone)
+    run('left', 9 * second, () => !gone())
+    run('left', second)
+  }
+  assert.ok(who('third').near && !who('third').shown)
+  w.visits = () => 3
+  run('', 5 * second)
+  assert.ok(who('third').shown > 0 || who('third').again > 0)
+  assert.ok([...w.found].every((name) => !name.includes('#')))
 })
 
 test('The door stands a little wider open each time, and in the end it is open', () => {
-  let found = []
   const stages = []
-  for (let n = 0; n < 4; n++) {
-    const game = den(
-      { actors: [far.door({ x: left + 320, stages: 3, id: 'door', sets: 'opened' })] },
-      { found },
-    )
-    game.run('', second)
-    stages.push(game.who('door').stage)
-    assert.equal(!!game.w.on(game.land, 'opened'), n === 3)
-    found = [...game.w.found]
+  for (let n = 1; n < 5; n++) {
+    const actors = [far.door({ x: left + 320, stages: 3, id: 'door', sets: 'opened' })]
+    const { w, land, run, who } = den({ actors })
+    w.visits = (id) => (id === 'den' ? n : 0)
+    run('', second)
+    stages.push(who('door').stage)
+    assert.equal(!!w.on(land, 'opened'), n === 4)
   }
   assert.deepEqual(stages, [0, 1, 2, 3])
+})
+
+test('What the world has a name for is saved under it, everything else under its land', () => {
+  const once = { once: true, after: 0 }
+  const { w, run } = den({ actors: [visitor('moon:den', once), visitor('one', { ...once, rest: 1 })] })
+  run('', 60 * second)
+  assert.ok(w.found.has('moon:den') && w.found.has('den/behind/one'))
+  assert.ok(!w.found.has('den/behind/moon:den'))
 })
 
 test('The keeper of the lamp answers as many times as she was called, and one number is the right one', () => {
@@ -416,4 +423,41 @@ test('The limb of a bough is not a post through the rooms above it', () => {
   const brush = { ctx: {}, d: (...stroke) => drawn.push(stroke) }
   act.paint({ x: 0, y: 700, homeX: 0 }, brush, { top: 0, bottom: 360, t: 0 })
   assert.equal(drawn.length, 0)
+})
+
+test('A layer that is not painted yet stops no frame, and comes up once it is there', () => {
+  for (const reduced of [false, true]) {
+    const page = slow({ price: 5 })
+    try {
+      const art = {
+        period: 640,
+        up: 100,
+        down: 0,
+        *paint() {
+          for (let n = 0; n < 40; n++) yield page.spend()
+        },
+      }
+      const behind = far.backdrop({ layers: [{ name: 'on', depth: 0.6, y: floor, art }] })
+      const land = { id: 'x', left, top, right: left + 640, bottom: top + 320, rooms: [], state: {} }
+      behind.start(land, { visits: () => 0 })
+      const w = { time: 1, reduced, hero: { x: left, y: floor } }
+      const scene = { ox: left, oy: top, W: 640, H: 320, t: 0, land, w }
+      const strengths = []
+      for (let n = 0; n < 200; n++) {
+        page.copies.length = 0
+        const start = page.now()
+        w.time += 1 / 60
+        begin()
+        behind.paint(page.screen.getContext(), scene)
+        assert.ok(page.now() - start <= patience.sight + 5, 'a sitting at most over the time it has')
+        strengths.push(page.copies[0].at(-1))
+      }
+      assert.equal(strengths[0], 0)
+      assert.equal(strengths.at(-1), 1)
+      const between = strengths.filter((part) => part > 0 && part < 1)
+      assert.ok(reduced ? between.length === 0 : between.length > 20, `${between.length} on the way`)
+    } finally {
+      page.end()
+    }
+  }
 })

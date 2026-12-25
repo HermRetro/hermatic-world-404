@@ -9,7 +9,6 @@ import { find } from '../../../src/lands/kit/parts/finds/find.js'
 import { gift } from '../../../src/lands/kit/parts/finds/gift.js'
 import { girlThen } from '../../../src/lands/kit/parts/finds/girl.js'
 import { odd } from '../../../src/lands/kit/parts/finds/odd.js'
-import { page } from '../../../src/lands/kit/parts/finds/page.js'
 import { plinth } from '../../../src/lands/kit/parts/finds/plinth.js'
 import { shelf } from '../../../src/lands/kit/parts/finds/shelf.js'
 import { skySquare } from '../../../src/lands/kit/parts/finds/skysquare.js'
@@ -309,7 +308,7 @@ export const recipes = {
       a: find({ id: 'spoon', name: 'a spoon' }),
       b: find({ id: 'button', name: 'a button' }),
       c: odd(odds.edge),
-      s: shelf({ id: 'board', ids: ['guide-life/spoon', 'guide-life/button'], sets: 'complete' }),
+      s: shelf({ id: 'board', ids: ['spoon', 'guide-life/button'], sets: 'complete' }),
       p: plinth(odds.edge),
     },
   },
@@ -414,7 +413,7 @@ const papers = [
   at(51, 75, heightMarks({ id: 'marks', from: 6, to: 9 })),
   at(56, 75, cup({ warm: true, glaze: 'green' })),
   at(62, 75, setting({ id: 'table', look: 'second', card: 'YOU' })),
-  at(70, 73, page({ id: 'page:nell-1', pinned: true })),
+  at(70, 73, note({ id: 'page:nell-1', lies: 'pinned' })),
   at(76, 75, find({ id: 'feather', name: 'a feather' })),
   at(82, 75, skySquare({ sky: 'rain' })),
   at(88, 75, girlThen({ id: 'girl:guide', does: 'look' })),

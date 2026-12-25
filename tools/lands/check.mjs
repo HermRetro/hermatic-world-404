@@ -16,14 +16,15 @@ import { parseArgs } from 'node:util'
 import { size, colOf, rowOf } from '../../src/lands/kit/tiles.js'
 import { load, loadAll, placeName, plansOf, planAt, started } from './read.mjs'
 import { textsOf } from './specs.mjs'
-import { options, texts } from './faults/code.mjs'
+import { options, reserved, texts } from './faults/code.mjs'
 import { drawn } from './faults/drawn.mjs'
-import { seams } from './faults/edges.mjs'
-import { brambles, gaps, islands, shelves, squeezes } from './faults/ground.mjs'
+import { seams, shared } from './faults/edges.mjs'
+import { brambles, gaps, islands, shelves, squeezes, steps } from './faults/ground.mjs'
 import { basins, pages, pieces } from './faults/shapes.mjs'
 import { survey } from './faults/site.mjs'
+import { airless, unheard } from './faults/sounds.mjs'
 import { count, placed, written } from './faults/text.mjs'
-import { buried, crowds, held, loose, names, rides } from './faults/things.mjs'
+import { buried, crowds, held, loose, names, rides, uneven } from './faults/things.mjs'
 import { pits, pockets } from './faults/ways.mjs'
 import { signals } from './faults/wires.mjs'
 
@@ -31,11 +32,12 @@ import { signals } from './faults/wires.mjs'
 const basics = ['size', 'sign', 'letter', 'overlap', 'grid']
 const looks = [
   ...[names, pages, pieces, basins, rides],
-  ...[seams, islands, shelves, squeezes, gaps, brambles],
+  ...[seams, shared, islands, shelves, squeezes, gaps, steps, brambles],
   ...[loose, held, buried, crowds],
   ...[pockets, pits],
-  // This one comes last, because it wakes the land up.
+  // These come last, because they wake the land up.
   drawn,
+  uneven,
 ]
 
 /**
@@ -90,9 +92,12 @@ export function check(def, { source = '', others = [], files = [], words = new M
   for (const { text, why, plan, at = [0, 0] } of textsOf(def))
     tell.room('text', true, plan, ...at, 'the text "' + text.slice(0, 24) + '" ' + why)
   signals(def, source, others, tell)
+  airless(def, plans, tell)
   for (const one of files) {
     for (const { line, text } of options(one, files)) tell.code('option', one.name, line, text)
+    for (const { line, text } of reserved(one)) tell.code('option', one.name, line, text)
     for (const { line, text } of texts(one, words)) tell.code('text', one.name, line, text)
+    for (const { line, text } of unheard(one)) tell.code('sound', one.name, line, text)
   }
   if (!problems.some((one) => one.grave && basics.includes(one.kind))) {
     const site = survey(def, others, tell)

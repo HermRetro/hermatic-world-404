@@ -190,12 +190,12 @@ const mirror = {
   start(it) {
     it.seen = []
   },
-  // What stands before it now is seen in it a second later.
+  // What stands before it now is seen in it a second later, or as many as it is `late`.
   step(it, w) {
     if (w.ticks % 4) return
     const { x, y, dir, low } = w.hero
     it.seen.push({ x, y, dir, low })
-    if (it.seen.length > 30) it.seen.shift()
+    if (it.seen.length > 30 * it.late) it.seen.shift()
   },
   paint(it, b, w, t) {
     const { d, ctx } = b
@@ -234,10 +234,10 @@ function likeness(d, x, y, dir, low) {
   d('#ffffff', x + 1, up + 24, 3, 9)
 }
 /**
- * A standing mirror that shows this place as it used to be, and her in it a second late. `view` is one
- * of the `outlooks` in squares.js.
+ * A standing mirror that shows this place as it used to be, and her in it a second late, or `late` seconds.
+ * `view` is one of the `outlooks` in squares.js.
  */
-export const oldMirror = make(mirror, { w: 30, h: 54, view: 'room' })
+export const oldMirror = make(mirror, { w: 30, h: 54, view: 'room', late: 1 })
 
 const prints = {
   layer: 1,

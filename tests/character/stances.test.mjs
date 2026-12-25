@@ -145,6 +145,17 @@ function watch({ still = false, ...where }) {
 }
 const floor = { x: 60850, y: 6676 }
 
+test('Carried on something flat she sits as she does on the ground, and not on a stool over it', () => {
+  const her = watch({ ...floor, still: true })
+  const picture = (keys = '') => her.film(keys, 80).at(-1).pixels.slice()
+  const seated = picture('down')
+  Object.assign(her.h, { sit: 0, low: false })
+  her.h.ride = { land: her.land.id, stance: 'rest', step() {} }
+  assert.ok(same(picture(), seated))
+  her.h.ride.stance = 'sit'
+  assert.ok(!same(picture(), seated))
+})
+
 test('Standing, running and jumping keep the pictures they have', () => {
   const her = watch(floor)
   for (const one of [...her.film('', 20), ...her.film('right', 40), ...her.film('left+jump', 60)])

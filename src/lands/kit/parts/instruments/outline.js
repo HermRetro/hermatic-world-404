@@ -3,6 +3,7 @@ import { emit } from '../../../../lighting/lights.js'
 import { follow, inHand, owns, takeOut } from './hand.js'
 import { reaches, blotUnder } from './flow.js'
 import { boundsOf, drawing, filled, inkOn, pixelsOf } from './line.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const runs = 1.2
@@ -122,8 +123,8 @@ export const outlined = {
   },
   prompt(it, w) {
     if (!it.mouth || it.turn || !w.meets(it)) return null
-    if (it.real) return it.back ? 'Take back' : null
-    return it.ink(w, it) ? 'Pour' : 'Touch'
+    if (it.real) return it.back ? prompts.takeBack : null
+    return it.ink(w, it) ? prompts.pour : prompts.touch
   },
   use(it, w) {
     if (it.real) {
