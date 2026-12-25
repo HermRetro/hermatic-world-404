@@ -32,18 +32,19 @@ const chain = {
     paint(it, b) {
       const [x0, y0] = [it.land.left + 100 * 16, it.land.top + 16]
       const { ball } = it.land.things.find((one) => one.name === 'moon').all[0]
-      const long = ball.y - ball.r - y0
-      const lean = ((ball.x - x0) * long) / (ball.y - y0)
+      const far = Math.hypot(ball.x - x0, ball.y - y0)
+      const [u, v] = [(ball.x - x0) / far, (ball.y - y0) / far]
+      const long = far - ball.r
       b.d('#11172f', x0 - 6, y0, 12, 6)
       b.d('#694459', x0 - 5, y0, 10, 5)
-      for (let v = 5; v < long; v += 5)
-        b.d(v % 2 ? '#a45658' : '#ed965b', x0 + (lean * v) / long, y0 + v, 2, 4)
-      for (const [u, v] of [
-        [14, 6],
-        [10, 2],
-        [5, 0],
-      ])
-        b.d('#a45658', x0 + lean - u, ball.y - ball.r + v - 1, 2 * u, 4)
+      for (let n = 5; n < long; n += 5)
+        b.d(n % 2 ? '#a45658' : '#ed965b', x0 + u * n - 1, y0 + v * n, 2, 4)
+      // The cup follows the curve of the ball.
+      for (let n = -14; n <= 14; n++) {
+        const [i, j] = [u * ball.r + v * n, v * ball.r - u * n]
+        const k = ball.r / Math.hypot(i, j)
+        b.d('#a45658', ball.x - i * k, ball.y - j * k - 2, 2, 4)
+      }
     },
   },
   x: 0,
@@ -228,7 +229,7 @@ export default {
     vessel({ id: 'pond', parts: [[16, 27, 23, 30]], two: true }),
     vessel({ id: 'deep', parts: [[56, 39, 63, 42]], two: true }),
     vessel({ id: 'moon', ball: { x: 99.5, y: 9, r: 88 }, two: true, path: chained }),
-    { ...chain, x: 100 * 16, y: 9 * 16 },
+    { ...chain, x: 120000 + 100 * 16, y: 6404 + 9 * 16 },
     ...[
       [4, 70, 17, 71],
       [24, 70, 41, 77],
