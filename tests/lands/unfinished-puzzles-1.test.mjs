@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
+import { prompts } from '../../src/lands/words.js'
 import def from '../../src/lands/unfinished/index.js'
 import { potsOf } from '../../src/lands/unfinished/parts/pot.js'
 
@@ -358,7 +359,7 @@ test('7. With the dog in the gap the broad tower holds, and from its roof she co
   run('use', 1)
   run('', 200)
   assert.ok(w.on(land, 'pin') && w.found.has('unfinished/pin'))
-  assert.equal(w.target(h)?.label, 'Sit on it')
+  assert.equal(w.target(h)?.label, prompts.sitOnIt)
   run('use', 1)
   assert.ok(h.ride)
   assert.ok(
@@ -374,7 +375,7 @@ test('7. The pin stays out after loading, and before that the square only jolts'
   assert.ok(game.thing('big').kind.use(game.thing('big'), w, h) === 'locked')
   const again = start(128, 4, { found: ['unfinished/pin'] })
   assert.ok(again.w.on(again.land, 'pin'))
-  assert.equal(again.w.target(again.h)?.label, 'Sit on it')
+  assert.equal(again.w.target(again.h)?.label, prompts.sitOnIt)
   assert.ok(land)
 })
 
