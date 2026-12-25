@@ -27,7 +27,7 @@ const build = (id, col, row, w, h, paint, live) => {
   return at(col, row, { id, kind, era: 'then', w, h })
 }
 
-// ---- the sea in the bay, at row 62; out in the gulf it lies with its boats (secrets/old.js)
+// ---- the sea in the bay, at row 62; the one in the gulf stands with its boats (secrets/old.js)
 
 const sea = {
   layer: -4,
@@ -65,7 +65,7 @@ const sea = {
     }
   },
 }
-const water = (id, col, long, deep) => ({
+export const water = (id, col, long, deep) => ({
   ...at(col, 61 + deep, { id, kind: sea, era: 'then', free: true, w: long * size, h: deep * size })[0],
 })
 

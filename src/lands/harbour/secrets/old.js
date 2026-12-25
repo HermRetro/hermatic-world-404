@@ -2,6 +2,7 @@ import { ink } from '../../../art/brush.js'
 import { at } from '../../kit/place.js'
 import { still } from '../../kit/paint/decor.js'
 import { girlThen } from '../../kit/parts/finds/girl.js'
+import { water } from '../folk/oldport.js'
 
 // Secret 17. On the old page there was a sea here, as high as the boards that go across. Boats lie along them, and in
 // the last but one of them somebody is fishing.
@@ -32,6 +33,8 @@ const moored = {
   },
 }
 export const harbourThen = [
+  water('old-gulf-west', 115, 23, 12),
+  water('old-gulf-east', 147, 21, 12),
   [107, 111, 116, 121, 140, 145, 150].map((col) =>
     at(col, 63, { kind: moored, era: 'then', free: true, w: 66, h: 26, shared: col === 116 }),
   ),
