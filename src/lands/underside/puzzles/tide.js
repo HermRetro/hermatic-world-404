@@ -20,7 +20,7 @@ export const tide = [
     50,
     listener({ id: 'shell', tune: 'tide', form: 'shell', sets: 'called', keep: false, stay: 14 }),
   ),
-  tides({ water: 'night', when: 'called', sets: 'tide' }),
+  tides({ water: 'night', when: 'called', sets: 'tide', x: 1200 + 124 * 16, y: 2564 + 50 * 16 }),
   // From the rock outside it hears her sit, and does not come: she has to come to it.
   at(135, 47, square({ art: 'underside-2', trust: (w) => inCave(w), roam: 20 })),
 ]

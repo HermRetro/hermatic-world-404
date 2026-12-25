@@ -86,25 +86,34 @@ const lostIn = ({ lost }) =>
   lost.map(({ i, turned }) => (i % cols) + ',' + Math.floor(i / cols) + (turned ? ' turned' : ''))
 const all = [...Object.keys(shut), ...Object.keys(shutTurned)].sort()
 
+// There is so much to try here that she needs longer. Stopped too early she has not found the way out everywhere.
+const seconds = 900
+
 test('With nothing in her hands she gets everywhere that is not shut on purpose, and home again', () => {
-  const result = explore(underside, { from: [x(19), y(3)] })
+  const result = explore(underside, { from: [x(19), y(3)], seconds })
   const { names, others } = unreached(result)
   assert.deepEqual(others, [])
   assert.deepEqual(names, all)
   assert.deepEqual(lostIn(result), [])
-  // The Eye lies in the waterworks, the lamp hangs over her head, and the pots stand in the garden.
+  // The Eye lies in the waterworks, the lamp hangs over her head, the pots and their names stand in the garden,
+  // and the ticket waits for whoever is light.
   assert.deepEqual(result.missed.map((it) => it.name).sort(), [
     'cave-lamp',
     'long-dive',
+    'name-1',
+    'name-2',
+    'name-3',
+    'name-4',
     'pot-2',
     'pot-3',
     'pot-4',
+    'ticket',
   ])
 })
 
 for (const gear of [['handheld'], ['cable'], ['umbrella'], ['handheld', 'cable', 'umbrella']])
   test('Whoever comes in through the well is caught nowhere with ' + gear.join(', '), () => {
-    const result = explore(underside, { gear, from: [x(19), y(3)] })
+    const result = explore(underside, { gear, from: [x(19), y(3)], seconds })
     assert.deepEqual(lostIn(result), [])
     assert.deepEqual(unreached(result).others, [])
   })

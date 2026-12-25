@@ -49,13 +49,13 @@ function rush(it, w) {
 }
 
 /** Raises `water` while its `when` holds or the moon is up, and `after` seconds longer than the moon. */
-export const tides = ({ water, sets, after = 14, ...more }) => ({
+export const tides = ({ water, sets, x, y, after = 14, ...more }) => ({
   ...more,
   id: 'tides',
   kind,
   water,
   sets,
   after,
-  x: 1200,
-  y: 3524,
+  x,
+  y,
 })
