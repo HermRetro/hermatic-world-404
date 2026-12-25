@@ -26,7 +26,8 @@ jobs:
           - { os: ubuntu-latest, part: walks-7 }
           - { os: ubuntu-latest, part: walks-8 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # The longest walks are one file each and take half an hour or more by themselves.
+    timeout-minutes: ${{ startsWith(matrix.part, 'walks') && 120 || 45 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
