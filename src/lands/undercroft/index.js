@@ -14,6 +14,8 @@ export default withBackdrop(
     at: [2480, 964],
     rooms,
     look,
+    // How many houses the round has got to, see puzzles/round.js.
+    fresh: { round: 0 },
     things: [passages, furniture, puzzles],
   },
   behind,

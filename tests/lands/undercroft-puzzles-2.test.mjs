@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { open } from '../helpers/land.mjs'
+import def from '../../src/lands/undercroft/index.js'
+
+// Puzzles 8 to 14, played with keys. Columns and rows of the land; a row is that of a floor.
+const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row })
+const colOf = (x) => Math.floor((x - def.at[0]) / 16)
+const rowOf = (y) => Math.round((y - def.at[1]) / 16)
+const where = (h) => colOf(h.x) + ',' + rowOf(h.y) + (h.old ? ' then' : '')
+
+/** She stands at a square and does these things: `right:20` holds a key for twenty steps, `:60` waits. */
+function play(col, row, keys = '', { on = [], ...options } = {}) {
+  const world = open('undercroft', { ...at(col, row), ...options })
+  for (const name of on) world.w.set(world.land, name, true, true)
+  world.run('', 20)
+  const more = (text) => {
+    for (const part of text.split(' ').filter(Boolean)) {
+      const [held, steps] = part.split(':')
+      world.run(held, Number(steps))
+    }
+    return world
+  }
+  return Object.assign(more(keys), { more, on: (name) => !!world.w.on(world.land, name) })
+}
+/** The same place in a game that was saved and loaded again. */
+const again = (world, col, row, options = {}) =>
+  play(col, row, '', {
+    found: [...world.w.found],
+    kept: JSON.parse(JSON.stringify(world.w.memories().kept.undercroft)),
+    ...options,
+  })
+
+// ---- 13. Number 4
+
+// Where she stands to knock, in the order of the postman.
+const round = [
+  ['3', 90, 16],
+  ['5', 86, 22],
+  ['7', 149, 17],
+  ['9', 95, 56],
+  ['11', 30, 11],
+  ['12', 124, 76],
+  ['10', 121, 56],
+  ['8', 111, 56],
+  ['6', 60, 73],
+]
+const knockAt = (number, world, options) => {
+  const [, col, row] = round.find(([name]) => name === number)
+  const next = world ? again(world, col, row, options) : play(col, row)
+  assert.equal(next.w.target(next.h)?.label, 'Knock', number)
+  return next.more('use:1 :160')
+}
+const lamps = (world) =>
+  world.land.things.filter((it) => it.number && it.lit(it, world.w)).map((it) => it.number)
+
+test('13: One knock at every house in the order of the round, two at 4 and a wait, and she can go in', () => {
+  let world
+  for (const [n, [number]] of round.entries()) {
+    world = knockAt(number, world)
+    assert.equal(lamps(world).length, n + 1, number)
+  }
+  const four = again(world, 116, 10)
+  four.more('right:8 use:1 :30 use:1 :110')
+  assert.ok(!four.on('four'), 'not before she has waited')
+  four.more('down:400')
+  assert.ok(four.on('four'))
+  // The slab is a step now: down into the house, onto the shelf, and out again the same way.
+  four.more(':240')
+  assert.ok(rowOf(four.h.y) === 16 || rowOf(four.h.y) === 19, where(four.h))
+  const inside = again(four, 118, 19)
+  for (const row of [16, 13, 10]) {
+    inside.run(row === 10 ? 'jump+left' : 'jump', 40)
+    inside.run('', 200, () => inside.h.ground)
+    assert.equal(rowOf(inside.h.y), row, where(inside.h))
+  }
+})
+
+test('13: A knock out of turn puts out the last lamp only, and not where one burns already', () => {
+  let world
+  for (const number of ['3', '5', '7']) world = knockAt(number, world)
+  assert.deepEqual(knockAt('5', world) && lamps(world).sort(), ['3', '5', '7'])
+  const wrong = knockAt('12', world)
+  assert.deepEqual(lamps(wrong).sort(), ['3', '5'])
+  // It goes on from there.
+  assert.deepEqual(lamps(knockAt('7', wrong)).sort(), ['3', '5', '7'])
+  // With nothing lit there is nothing to lose.
+  assert.deepEqual(lamps(knockAt('8')), [])
+})
+
+test('13: Knocking on and on at one door counts once', () => {
+  const world = knockAt('3')
+  world.more('use:1 :30 use:1 :30 use:1 :300 use:1 :200')
+  assert.deepEqual(lamps(world), ['3'])
+})
+
+test('13: Number 4 stays shut to one knock, three, no patience, or a round that is not done', () => {
+  const kept = { round: 9 }
+  for (const [name, keys, options] of [
+    ['one', 'use:1 :110 down:400', { kept }],
+    ['three', 'use:1 :30 use:1 :30 use:1 :110 down:400', { kept }],
+    ['gone', 'use:1 :30 use:1 :110 :60 left:60 down:400', { kept }],
+    ['too early', 'use:1 :30 use:1 :110 down:400', { kept: { round: 8 } }],
+  ]) {
+    const world = play(116, 10, 'right:8 ' + keys, options)
+    assert.ok(!world.on('four'), name)
+    // And it is not spoilt by that.
+    if (options.kept.round < 9) continue
+    const right = again(world, 116, 10).more('right:8 use:1 :30 use:1 :110 down:300')
+    assert.ok(right.on('four'), name)
+  }
+  // Standing still is waiting too.
+  assert.ok(play(116, 10, 'right:8 use:1 :30 use:1 :600', { kept }).on('four'))
+})
+
+test('13: The errand makes every slot clap as often as its place in the round', () => {
+  const world = play(95, 56)
+  const claps = new Map()
+  for (const it of world.land.things.filter((one) => one.number)) claps.set(it.number, 0)
+  const { call } = world.w
+  world.w.call = (name, x, y, by, ...rest) => {
+    if (name === 'flap') claps.set(by.number, claps.get(by.number) + 1)
+    return call(name, x, y, by, ...rest)
+  }
+  call('tune:errand', world.h.x, world.h.y, null, 9000)
+  world.run('', 1200)
+  for (const [n, [number]] of round.entries())
+    if (['9', '10', '8'].includes(number)) assert.equal(claps.get(number), n + 1, number)
+})
+
+test('13: In Number 4 she lies down as well as at a fire, and finds the letter', () => {
+  const world = play(116, 19, 'use:1 :30', { on: ['four'] })
+  assert.ok(world.w.found.has('letter:pim'))
+  const bed = play(120, 19, 'down:300', { on: ['four'] })
+  assert.equal(bed.w.rest?.land, 'undercroft')
+  assert.ok(bed.w.sky.restful(bed.h))
+})

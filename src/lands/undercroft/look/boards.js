@@ -24,6 +24,7 @@ export const pieces = [
   [82, 85, 19, iron], // the street lamp that grows out of a wall
   [91, 94, 13, wood], // the sideboard of Number 3
   [96, 109, 10, wood], // its upper floor
+  [117, 119, 16, wood], // the shelf of Number 4
   [146, 151, 8, pale], // the tall clock of the school
   [148, 151, 11, iron], // a locker
   [146, 151, 14, wood], // the bookcase
