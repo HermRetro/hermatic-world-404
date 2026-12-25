@@ -1,8 +1,8 @@
 import { ink } from '../../../art/brush.js'
 import { at } from '../../kit/place.js'
-import { page } from '../../kit/parts/finds/page.js'
 import { load } from '../../kit/parts/loads/load.js'
 import { label } from '../../kit/parts/notes/label.js'
+import { note } from '../../kit/parts/notes/note.js'
 import { hound, unborn } from '../parts/hound.js'
 import { tick } from '../parts/tick.js'
 import { labels } from '../texts.js'
@@ -42,6 +42,6 @@ export const askHer = [
   at(94, 53, unborn({ id: 'dog-lines', of: 'hound', dog: 'dog' })),
   at(88, 53, { ...book, id: 'perspective' }),
   at(88, 53, label({ text: labels.book, look: 'card', up: 48 })),
-  at(84, 52, page({ id: 'page:crayon-6', pinned: true })),
+  at(84, 54, note({ id: 'page:crayon-6', lies: 'pinned' })),
   at(95, 47, tick({ id: 'legs', once: (w) => w.found.has('unfinished/hound') })),
 ]

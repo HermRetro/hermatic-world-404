@@ -9,7 +9,7 @@ const [lit, mid, low, deep] = [cream, '#c9d4dc', '#8fa9cc', '#4f6b98']
 const opens = 0.35
 const stays = 3.6
 const width = 122
-const made = spring({ style: 'mushroom', power: 5 })
+const made = spring({ look: 'mushroom', power: 5 })
 
 /** A ball seen from the side, `r` pixels large, turned by eighths. Its creases are what one sees turning. */
 function ball({ d, line }, x, y, r, turn, flat) {

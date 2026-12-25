@@ -24,7 +24,7 @@ const kind = {
   start(it, w) {
     it.sat = false
     it.at = -9
-    it.fresh = true
+    it.blank = true
   },
   prompt: (it) => (it.sat ? 'Touch' : null),
   wants: () => null,
@@ -35,7 +35,7 @@ const kind = {
     return 'operate'
   },
   step(it, w) {
-    if (!it.fresh && w.ticks % 30) return
+    if (!it.blank && w.ticks % 30) return
     const all = finished(it.land)
     const pair = [some(it, 'eraser'), some(it, 'pencil')]
     const h = w.hero
@@ -43,12 +43,12 @@ const kind = {
     const away = [it, ...pair.filter((one) => !one.gone)].every(
       (one) => Math.hypot(one.x - h.x, one.y - h.y) > unseen,
     )
-    if (all !== it.sat && (away || it.fresh)) {
+    if (all !== it.sat && (away || it.blank)) {
       it.sat = all
       for (const one of pair) one.gone = all
       if (!all) for (const one of pair) w.begin(one)
     }
-    it.fresh = false
+    it.blank = false
     w.set(it.land, 'all', it.sat)
     if (all && !w.kept(it)) done(w, it, { x: h.x, y: h.y - 20 })
   },

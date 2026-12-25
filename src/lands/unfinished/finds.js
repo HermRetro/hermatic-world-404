@@ -1,6 +1,5 @@
 import { cat } from '../kit/parts/creatures/cat.js'
 import { girlThen } from '../kit/parts/finds/girl.js'
-import { page } from '../kit/parts/finds/page.js'
 import { note } from '../kit/parts/notes/note.js'
 import { socket } from '../kit/parts/sockets/socket.js'
 import { hole } from '../kit/parts/squares/hole.js'
@@ -52,7 +51,7 @@ export const finds = [
   at(236, 35, girlThen({ id: 'girl:unfinished', does: 'draw', sits: true, says: undefined })),
 
   // Too high for the street: the roof of the house is as high as one needs.
-  at(194, 23, page({ id: 'page:visitors-8' })),
+  at(194, 23, note({ id: 'page:visitors-8', lies: 'leaning' })),
 
   at(77, 29, stamp({ id: 'stamp', text: signs.stamp, reply: signs.reply })),
 

@@ -3,7 +3,7 @@ import { spring } from '../../kit/parts/movers/spring.js'
 
 // What the eraser has left behind, swept into a heap. It is soft, and throws whoever lands on it.
 const tones = ['#6b5a78', '#8b8fa8', '#b98a94', '#c9747a']
-const made = spring({ style: 'mattress' })
+const made = spring({ look: 'mattress' })
 const kind = {
   ...made.kind,
   paint(it, { d }) {

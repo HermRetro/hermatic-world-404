@@ -16,12 +16,12 @@ const kind = {
   start(it) {
     it.at = null
     it.out = false
-    it.fresh = true
+    it.blank = true
   },
   step(it, w) {
     const square = squareOf(it)
-    if (it.fresh) {
-      it.fresh = false
+    if (it.blank) {
+      it.blank = false
       // It has its place on the ground under the crown from the moment it is awake.
       Object.assign(square, { homeX: it.homeX + it.to[0], homeY: it.homeY + it.to[1] })
       it.out = w.found.has('square:' + it.art) || !!tree(it)?.real
@@ -40,7 +40,7 @@ const kind = {
     w.call('thud', square.x, square.y, it, 120)
   },
   paint(it, { d }, w, t) {
-    if (it.out || it.fresh) return
+    if (it.out || it.blank) return
     const u = it.at === null ? 0 : Math.max(0, (w.time - it.at - waits) / falls)
     const x = R(it.x + it.to[0] * u) - 8
     const y = R(it.y + it.to[1] * u * u) - 16

@@ -10,7 +10,7 @@ export const plane = ride({
   w: 46,
   h: 18,
   word: 'Fold',
-  call: 'Take a sheet',
+  call: 'Take sheet',
   ring: 'rustle',
   stance: 'sit',
   seat: { y: 5 },

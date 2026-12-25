@@ -2,7 +2,7 @@ import { cream, ink } from '../../../art/brush.js'
 import { spring } from '../../kit/parts/movers/spring.js'
 
 // Where the ground has not been filled in there is only one sheet, held at both ends. It gives and throws her up.
-const made = spring({ style: 'mattress' })
+const made = spring({ look: 'mattress' })
 const R = Math.round
 const kind = {
   ...made.kind,
