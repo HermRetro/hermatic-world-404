@@ -84,6 +84,7 @@ export function createWorld(outside) {
     shake: 0,
     event: undefined,
     reduced: false,
+    inHandheld: false,
   }
   w.plane = plane(w, outside)
   for (const part of parts) part(w)
