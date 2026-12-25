@@ -2,7 +2,6 @@ import { at } from '../kit/place.js'
 import { gate } from '../kit/parts/gates/gate.js'
 import { hatch } from '../kit/parts/gates/hatch.js'
 import { weatherDoor } from '../kit/parts/gates/weatherdoor.js'
-import { lift } from '../kit/parts/movers/lift.js'
 import { paddles } from '../kit/parts/rides/paddles.js'
 import { tube } from '../kit/parts/rides/tube.js'
 import { moleStop } from '../kit/parts/travel/molestop.js'
@@ -13,6 +12,7 @@ import { bellCord, drum } from './parts/drum.js'
 import { lastWheel } from './parts/lastwheel.js'
 import { screw } from './parts/screw.js'
 import { goingWeight } from './parts/weight.js'
+import { parlourWay } from './puzzles/parlour.js'
 
 // Every way in and out, and what closes a way inside the land. World pixels are those of AGREED.md.
 
@@ -64,19 +64,16 @@ export const passages = [
   at(8, 93, moleStop({ stop: 'clockwork', side: -1 })),
   at(25, 93, paddles({ id: 'pails', to: [0, -19], turn: -1, gap: 5, holds: [''] })),
 
-  // Right, Left: what the first two puzzles open.
-  at(50, 35, gate({ id: 'gate', when: 'gate', tall: 5, style: 'iron' })),
-  at(54, 36, lift({ id: 'lift', when: 'lift', path: [[0, -5]], wide: 4, style: 'brass', dx: 8 })),
-
   at(60, 49, parlourDrum.thing),
   at(180, 49, cuckooDrum.thing),
   // Cords: in the middle of the room, in both corridors and above.
-  at(59, 49, bellCord({ id: 'cord', turns: 'parlour', dx: 8, long: 74 })),
-  at(51, 50, bellCord({ id: 'cord-left', turns: 'parlour' })),
-  at(68, 50, bellCord({ id: 'cord-right', turns: 'parlour' })),
-  at(57, 34, bellCord({ id: 'cord-top', turns: 'parlour', long: 64 })),
+  at(59, 49, bellCord({ id: 'cord', turns: 'parlour', way: parlourWay, dx: 8, long: 74 })),
+  at(51, 50, bellCord({ id: 'cord-left', turns: 'parlour', way: parlourWay })),
+  at(68, 50, bellCord({ id: 'cord-right', turns: 'parlour', way: parlourWay })),
+  at(57, 34, bellCord({ id: 'cord-top', turns: 'parlour', way: parlourWay, long: 64 })),
   // The shop's floor opens when the room below is open to it.
-  at(180, 36, hatch({ id: 'trap', when: 'cuckoo-up', wide: 4 })),
+  // Nobody's eyes are drawn to it: it does so three times a day.
+  at(180, 36, hatch({ id: 'trap', when: ['cuckoo-up', '!watch'], wide: 4, shown: true })),
 
   // The pendulum, for ever.
   bob({ id: 'bob', x: 8240, y: 340 }),
@@ -88,8 +85,7 @@ export const passages = [
   // The lowest wheel lets nobody through until it stands.
   lastWheel({ id: 'last-wheel', x: 7792, y: 1188, when: 'beat' }),
 
-  // Doors for two rooms nobody is meant to find at once.
-  at(136, 37, gate({ id: 'green-room', when: 'green-room', tall: 3, style: 'wood' })),
+  // A door for a room nobody is meant to find at once. The Green Room's is in puzzles/four.js.
   at(142, 66, gate({ id: 'hollow', when: 'hollow', tall: 5, style: 'wood' })),
   at(185, 17, weatherDoor({ id: 'snow-door', sky: 'snow', inside: 'left', also: 'snow-door' })),
 
