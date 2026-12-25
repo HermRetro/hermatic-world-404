@@ -16,13 +16,23 @@ import { marker, trailDoors } from '../interiors/trail.js'
 import { $, motion } from '../page/elements.js'
 import { currentFrame, idleUpdate } from '../character/girl.js'
 import { sunset, shiftSky } from './sunset.js'
-import { floorAt, camps, sceneryLocations, coinX, coinY, spawnX, regionAt } from '../trails/atlas.js'
+import {
+  floorAt,
+  camps,
+  sceneryLocations,
+  coinX,
+  coinY,
+  spawnX,
+  regionAt,
+  span,
+} from '../trails/atlas.js'
 import { visibleCoin } from '../game/index.js'
 import { title as figures } from './title.js'
 import { layoutFor } from './layout.js'
 import { handOver, rejoin, takeApart } from './sheets.js'
 import { effects } from './effects.js'
 import { landscape } from '../trails/scenery/landscape.js'
+import { patience } from '../lands/kit/paint/patience.js'
 import { campfire } from '../trails/scenery/campfire.js'
 import { air, objects } from '../trails/scenery/objects.js'
 import { follow, followLand, ladderX, opening } from './camera.js'
@@ -241,8 +251,13 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     } else ctx.drawImage($('#F canvas'), 0, -oy)
     ctx.restore()
   }
+  // Its country is painted before she comes where it is to be seen. A picture that stays has to have all of it.
+  const near = { ox: ox - span, oy, W: W + 2 * span, H }
+  const stays = !visible || !g.started
+  const time = stays ? Infinity : seen.road ? patience.sight : patience.ahead
+  if (seen.road || country.past(g, near).road) background.soon(ox, W, time)
   if (seen.road) {
-    background(ctx, g, t, ox, oy, W, H)
+    background.paint(ctx, g, t, ox, oy, W, H)
     lakeDepths(ctx, g, t, ox, oy, W, H)
   }
   handOver('ground', ctx)
