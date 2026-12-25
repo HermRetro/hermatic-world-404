@@ -343,7 +343,9 @@ export function lift({ path, when, wide = 3, speed = 72, wait, style = 'wood', o
   const across = Math.max(...xs) - Math.min(...xs) + 40
   const down = Math.max(...ys) - Math.min(...ys) + 130
   const at = span(wide, more)
-  const shared = { points, cuts, length, free: true }
+  // Both belong to the same side of the handheld and to the same pages.
+  const { era, page } = more
+  const shared = { points, cuts, length, free: true, era, page }
   return [
     {
       kind: liftKind,

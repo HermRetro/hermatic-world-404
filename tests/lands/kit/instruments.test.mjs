@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { cost } from '../../helpers/cost.mjs'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/instruments.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
@@ -12,6 +13,7 @@ import {
   outline,
   rings,
 } from '../../../src/lands/kit/parts/instruments/index.js'
+import { outlined } from '../../../src/lands/kit/parts/instruments/outline.js'
 
 const [left, top] = bench.at
 /** A spot in the bench: a square, counted from its upper left corner. */
@@ -522,6 +524,19 @@ test('With a line rubbed out, one bottle fills the cupboard and the lid, and bot
   assert.ok(!on(game, 'cupboard') && !on(game, 'lid'))
 })
 
+test('An outline of a kind of its own takes ink from its neighbours and gives it back like all others', () => {
+  const game = start(26, paper)
+  const { w, run, thing } = game
+  thing('lid').kind = { ...outlined, prompt: () => 'Pour' }
+  w.set(game.land, 'rubbed', true)
+  run('use')
+  run('', 200)
+  assert.ok(thing('cupboard').real && thing('lid').real)
+  drain(thing('cupboard'), w)
+  run('', 120)
+  assert.ok(!thing('cupboard').real && !thing('lid').real)
+})
+
 test('A boat is not there before its outline has ink, also after loading', () => {
   const game = start(42, paper)
   const { w, run, thing, land } = game
@@ -668,9 +683,7 @@ test('Nothing here costs more than a tenth of a millisecond in a step', () => {
     game.run('', 120)
     const mine = game.land.things.filter((it) => !it.gone && it.kind.step)
     for (const it of mine) {
-      const begin = performance.now()
-      for (let i = 0; i < 300; i++) it.kind.step(it, game.w, 1 / 120)
-      const each = (performance.now() - begin) / 300
+      const each = cost(() => it.kind.step(it, game.w, 1 / 120))
       assert.ok(each < 0.1, it.name + ' takes ' + each.toFixed(3) + ' ms')
     }
   }

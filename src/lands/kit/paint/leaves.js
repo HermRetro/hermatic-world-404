@@ -1,3 +1,4 @@
+import { beyond } from '../../../lighting/air.js'
 import { ripple } from '../ground.js'
 import { colOf, rowOf, leftOf, topOf } from '../tiles.js'
 
@@ -122,8 +123,11 @@ function first(land, name, squares) {
   return name
 }
 
+/** Where a land's ground is painted: in the land, and past it where `look.beyond` says that its rock goes on. */
+export const extent = (land) => (land.look?.beyond?.rock ? beyond(land) : land)
+
 /**
- * Calls `visit(x, y)` for the cells that touch a rectangle and lie in the land.
+ * Calls `visit(x, y)` for the cells that touch a rectangle and lie where the land's ground is painted.
  * @param {any} land
  * @param {number[]} rect
  * @param {number} cell
@@ -132,9 +136,10 @@ function first(land, name, squares) {
 export function cellsIn(land, rect, cell, visit) {
   const [left, top, wide, tall] = rect
   const shift = topOf(0)
+  const own = extent(land)
   for (let y = Math.floor((top - shift) / cell) * cell + shift; y < top + tall; y += cell)
     for (let x = Math.floor(left / cell) * cell; x < left + wide; x += cell)
-      if (x + cell > land.left && x < land.right && y + cell > land.top && y < land.bottom) visit(x, y)
+      if (x + cell > own.left && x < own.right && y + cell > own.top && y < own.bottom) visit(x, y)
 }
 
 /**
