@@ -111,9 +111,9 @@ const lark = {
         w.noise(beat % 2 ? 'bird' : 'lark', it.x + dx, it.y - 10, { volume: 0.6 })
       }
     }
-    // There it has got to whoever is asked for by the name `calls`.
+    // There it has got to whoever is asked for by the name `asks`.
     if (it.t - dt < song.there && it.t >= song.there) {
-      const great = it.land.things.find((one) => one.name === it.calls)
+      const great = it.land.things.find((one) => one.name === it.asks)
       great?.kind.asks(great, w)
     }
     if (it.t >= song.ends) it.t = -1
@@ -136,7 +136,7 @@ const lark = {
   },
 }
 
-/** The tin lark. `kind.sing` winds it up; `calls` is the name of whoever is asked at the end. */
+/** The tin lark. `kind.sing` winds it up; `asks` is the name of whoever is asked at the end. */
 export const tinLark = (more = {}) => ({ kind: lark, era: 'now', w: 60, h: 56, ...more })
 
 // Tree after tree, all along the crowns: each has a few finches in it that go up as the song reaches them.

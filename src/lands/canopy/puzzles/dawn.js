@@ -23,7 +23,7 @@ function home(it, w) {
 }
 
 export const dawn = [
-  at(181, 8, tinLark({ id: 'lark', calls: 'flown' })),
+  at(181, 8, tinLark({ id: 'lark', asks: 'flown' })),
   at(181, 8, keyhole({ id: 'lark-key', up: 16, dx: 4, seconds: 14, again: false, onWound: sings })),
   at(73, 12, greatBird({ id: 'flown', sets: 'flown', landed: home })),
   at(85, 15, egg({ id: 'egg' })),
