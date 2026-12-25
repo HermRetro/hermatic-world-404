@@ -7,7 +7,7 @@ import { mix, paper } from './tones.js'
 const flat = (list) => Uint32Array.from(list, (one) => tint(one))
 
 // Each drawing knows four tones by number and gets darker towards the rock in three loose steps.
-function shaded(tones, reach, paint) {
+export function shaded(tones, reach, paint) {
   const steps = [0.62, 0.36, 0.14, 0].map((part) => flat(tones.map((one) => mix(one, '#0f1026', part))))
   return {
     tone(x, y, gap) {
@@ -68,22 +68,6 @@ export const quilt = () =>
     const n = speck(c, r, 84)
     const print = n > 0.7 && (u | 0) % 16 < 3 && (v | 0) % 16 < 3
     return print ? 3 : n < 0.35 ? 1 : n < 0.7 ? 2 : 1
-  })
-
-/** Iron shelves, mostly empty, and pipes: under the floor. */
-export const racks = () =>
-  shaded(['#17142b', '#201a35', '#2c223e', '#3b2c46', '#4b3547'], 46, (x, y) => {
-    const u = ((x % 96) + 96) % 96
-    const v = (((y + 4) % 40) + 40) % 40
-    if (u < 5) return u === 0 ? 3 : u === 4 ? 0 : 2
-    if (v > 34) return v === 35 ? 3 : v === 39 ? 0 : 2
-    const [c, r] = [Math.floor(x / 96), Math.floor((y + 4) / 40)]
-    const n = speck(c, r, 85)
-    const box = 14 + Math.floor(n * 40)
-    // A crate here, a few books lying there.
-    if (n > 0.55 && u > 12 && u < 12 + box && v > 14) return v === 15 ? 3 : (u - 12) % 14 === 0 ? 0 : 2
-    if (n < 0.3 && u > 50 && u < 78 && v > 24) return v % 5 === 0 ? 0 : 3
-    return drift(x * 0.05, y * 0.05, 86) > 0.62 ? 1 : 0
   })
 
 /** Panels with sea charts in frames. */

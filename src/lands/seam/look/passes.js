@@ -250,10 +250,14 @@ function wetRoof(b, s) {
   }
 }
 
+// The castle is dry inside, and nothing has been planted there.
+const dryIn = (s) => rowOf(s.y) >= 27 && rowOf(s.y) <= 38 && colOf(s.x) >= 173 && colOf(s.x) <= 190
+
 /** What lies on floors and hangs from roofs, on either side. */
 export function lying(b, s, k, { page }) {
   if (!(s.flags & k.solid)) return
   const wet = page === 'wet'
+  if (wet && dryIn(s)) return
   const soft = s.stuff === 1 || s.stuff === 4 || s.stuff === 5
   if (soft && s.open(0, 1)) (wet ? wetRoof : dryRoof)(b, s)
   if (soft && s.open(0, -1) && !s.is(0, -1, k.ledge)) (wet ? wetFloor : dryFloor)(b, s)

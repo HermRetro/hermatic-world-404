@@ -15,6 +15,7 @@ import {
 import { battlements, pointed, toothpick } from './look/castle.js'
 import { flags, parquet, under } from './look/floors.js'
 import { chute, lattice, legs, lying, plasterwork, pressedIn, rods, windows } from './look/passes.js'
+import { leaf, racks } from './look/low.js'
 import { posts, treads } from './look/stairs.js'
 import { sunken } from './look/sunken.js'
 import { water } from './look/tones.js'
@@ -27,7 +28,6 @@ import {
   hollowCast,
   holes,
   quilt,
-  racks,
   slats,
   stacked,
   striped,
@@ -59,7 +59,7 @@ const between = [147, 48, 152, 51]
 const soot = bricks({ tones: ['#17122a', '#241a32', '#2e2138', '#3b2a40'], reach: 34 })
 const at = (usual, ...places) => walls(usual, [[blank(), ...between], ...places])(left, top)
 
-const dryStacks = at(racks(), [soot, 40, 42, 51, 51], [bricks(), 120, 44, 159, 59])
+const dryStacks = at(racks(), [soot, 40, 42, 51, 51], [leaf(), 120, 44, 159, 59])
 const wetStacks = at(filter(), [deepRock(), 40, 42, 51, 51], [deepRock(), 120, 44, 159, 59])
 
 // Every shelf and every table that has no ground right under it.

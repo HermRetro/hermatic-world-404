@@ -2,6 +2,7 @@ import { behind } from './behind.js'
 import { finds } from './finds.js'
 import { life } from './life.js'
 import { lights } from './lights.js'
+import { furniture } from './furniture.js'
 import { look } from './look.js'
 import { passages } from './passages.js'
 import { folk } from './people.js'
@@ -17,6 +18,7 @@ import { returns } from './rooms/returns.js'
 import { stacks } from './rooms/stacks.js'
 import { people } from './texts.js'
 import { secrets } from './secrets.js'
+import { aired, music, sound, sources } from './sound.js'
 import { touch } from './touch.js'
 
 // A library, and the sea that stands on its front desk. One upright line divides them through all storeys, and
@@ -25,7 +27,9 @@ import { touch } from './touch.js'
 export default {
   id: 'seam',
   at: [3760, 2884],
-  rooms: [returns, hall, stacks, east].flat(),
+  rooms: aired([returns, hall, stacks, east].flat()),
+  sound,
+  music,
   // Where the line rests, how deep the sea hangs in the Hem, and which notch the lid of the tank stands in.
   fresh: { ...fresh, notch: 1, swept: false },
   page: sideAt,
@@ -33,7 +37,20 @@ export default {
   look: { ...look, backdrop: behind.paint, front: behind.front },
   // What is said here is said by Etta.
   texts: people.etta,
-  things: [passages, lights, first, second, gulls, folk, finds, secrets, life, touch],
+  things: [
+    passages,
+    lights,
+    first,
+    second,
+    furniture,
+    gulls,
+    folk,
+    finds,
+    secrets,
+    life,
+    touch,
+    sources,
+  ],
   ground(land, w) {
     lay(land)
     if (land.kept.swept) swept(land, w)
