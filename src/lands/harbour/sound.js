@@ -13,13 +13,18 @@ const air = {
   'The Bilge': shelter(140, ['drip', 5, 0.4], ['behind:hull', 12, 0.6]),
   'The Pocket': shelter(185, ['behind:bell', 19, 0.52], ['cloth', 8, 0.38]),
   'The Nets': shelter(160, ['behind:bell', 17, 0.65], ['rope', 9, 0.3]),
+  'The Quay': shelter(230, ['behind:hull', 11, 0.45], ['rope', 7, 0.32]),
   'The Dock': shelter(300, ['hull', 9, 0.36], ['halyard', 5, 0.4]),
   'The Keel Room': shelter(125, ['hull', 12, 0.38], ['behind:chain', 8, 0.44]),
 }
 
 export const aired = (room) => {
-  if (room.name === 'The Nets') return { ...room, air: air[room.name], music: { room: 'far' } }
-  return air[room.name] ? { ...room, air: air[room.name] } : room
+  const { name } = room
+  if (!air[name]) return room
+  const here = { ...room, air: air[name] }
+  if (name === 'The Nets') return { ...here, music: { room: 'far', wind: 0 } }
+  if (['The Lee', 'The Bilge', 'The Keel Room'].includes(name)) return { ...here, music: { wind: 0 } }
+  return here
 }
 
 // The long ropes at each mast catch the wind a little apart. A note can finish after she passes.
