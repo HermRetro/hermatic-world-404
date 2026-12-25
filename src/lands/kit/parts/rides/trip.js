@@ -21,6 +21,8 @@ import { footAt } from './path.js'
 export function board(it, w, h, which) {
   const { art } = it
   if (which === 0 || which === 1) it.way = which ? -1 : 1
+  // Fetched back down to a halfway, it still goes on to where it was going.
+  else if (which !== null && art.oneway) it.way = 1
   if (art.rooted) it.s = stopsOf(it)[which].s
   it.bound = null
   it.v = which === null ? it.v : 0

@@ -16,6 +16,7 @@ import { parseArgs } from 'node:util'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { lands as places } from '../../src/lands/places.js'
 import { outdoors } from '../../src/lands/road/ground.js'
+import * as travel from '../../src/lands/stops/index.js'
 import { wide, tall, size, colOf, rowOf, leftOf, topOf, patchOf } from '../../src/lands/kit/tiles.js'
 import { solid, ledge, water, climb, thorn, air, veil } from '../../src/lands/kit/tiles.js'
 import { load, loadAll, placeName, plansOf, planAt, started } from './read.mjs'
@@ -253,6 +254,7 @@ function signals(def, source, others, tell) {
 /** The land raised beside its neighbours and the old road, and short questions about its squares. */
 function survey(def, others, tell) {
   const w = createWorld(outdoors())
+  w.travel = travel
   let land
   try {
     land = w.raise(def)
@@ -411,6 +413,8 @@ function seams(site, tell) {
         if (!through) {
           // Open sky needs nothing above it.
           if (side === 'top' && !inside(x, y) && spots.every((n) => is(...spot(n), air))) continue
+          // A floor may as well begin in the first row of the room below.
+          if (side === 'bottom' && roomOf(x, y) >= 0) continue
           const place = !inside(x, y) && placeAt(land, x, y)
           if (place && !w.lands.has(place.id)) {
             tell.spot('edge', false, c, r, what + ', and ' + place.id + ' beyond it is not written yet')
@@ -504,14 +508,19 @@ const around = (c, r) => [
 
 /**
  * Ground has to be part of the world's ground. A rock between two tunnels is an island on paper only: it is
- * large, and other ground is close below it. What a rope, boards or a door hold is a matter of taste.
+ * large, and other ground is close below it. What a rope, boards or a door hold is a matter of taste. The rocks
+ * of a land in the sky go on below its lowest row, where clouds hide them: such a land says `sinks: true`.
  */
 function islands(site, tell) {
-  const { inside, firm, is, at, fixed } = site
+  const { land, rows, inside, firm, is, at, fixed } = site
   const ground = (c, r) => firm(c, r) || is(c, r, veil)
   const holder = (c, r) => is(c, r, climb | ledge) || fixed(c, r)
   const rooted = (squares) =>
-    squares.some((spot) => around(...spot).some((n) => !inside(...n) && firm(...n)))
+    squares.some(
+      (spot) =>
+        (land.def.sinks && spot[1] === rows - 1) ||
+        around(...spot).some((n) => !inside(...n) && firm(...n)),
+    )
   const held = clumps(
     site,
     (c, r) => ground(c, r) || holder(c, r),

@@ -67,6 +67,8 @@ export function guise({ cols, rows, bits, stuff }, i) {
   return 1
 }
 
+const matterOf = (page, i) => page.stuff[i] || (page.bits[i] & solid ? 1 : guise(page, i))
+
 function carve(land, page, x0, y0, cover) {
   const { cols, rows, owner, bits, stuff, lean } = page
   const { materials } = land.look
@@ -92,15 +94,19 @@ function carve(land, page, x0, y0, cover) {
         continue
       }
       const own = isSolid(i)
-      const matter = own ? stuff[i] || (bits[i] & solid ? 1 : guise(page, i)) : 0
+      const matter = own ? matterOf(page, i) : 0
       const soft = own && (materials[matter] ?? materials[1]).soft
-      // Rock under a covered place shows nothing of the floor in there.
+      // Towards a covered place the rock goes on, so there it has neither floor nor roof.
       const floor = own && !covered(at(c, r - 1)) ? page.floors.get(i) : undefined
       const roof = own && !covered(at(c, r + 1)) ? page.roofs.get(i) : undefined
       const slope = !own && lean[i] ? page.floors.get(i) : undefined
       const mound = own ? undefined : page.floors.get(at(c, r + 1))
       const lip = own ? undefined : page.roofs.get(at(c, r - 1))
       const open = !own && bits[i] & air ? sky : 0
+      // Where a square of rock is worn away, what lies beside it shows.
+      const past = (n) => (!isSolid(n) && bits[n] & air ? sky : 0)
+      const [over, under] = own ? [past(at(c, r - 1)), past(at(c, r + 1))] : [0, 0]
+      const [before, behind] = own ? [past(at(c - 1, r)), past(at(c + 1, r))] : [0, 0]
       const west = soft && !isSolid(at(c - 1, r))
       const east = soft && !isSolid(at(c + 1, r))
       // Beside a step the slope has already filled part of the neighbour.
@@ -123,9 +129,9 @@ function carve(land, page, x0, y0, cover) {
           if (py < 0 || py >= full) continue
           let value = open
           if (own) {
-            value = v >= a && v < b ? matter : 0
+            value = v < a ? over : v >= b ? under : matter
             // Weathered cliffs: the painted face wanders a few pixels in.
-            if (value && (west || east)) {
+            if (value === matter && (west || east)) {
               const wy = base + v
               const worn =
                 1.6 +
@@ -134,8 +140,8 @@ function carve(land, page, x0, y0, cover) {
                 speck(like, wy, 1)
               const round = Math.max(cap ? 4 - (v - a) : 0, foot ? 6 - (b - 1 - v) : 0)
               const bite = cap && v - a < 5 ? Math.max(0, round - 1) : Math.max(worn, round)
-              if (west && u < bite && wy < westTo && wy >= westFrom) value = 0
-              else if (east && size - 1 - u < bite && wy < eastTo && wy >= eastFrom) value = 0
+              if (west && u < bite && wy < westTo && wy >= westFrom) value = before
+              else if (east && size - 1 - u < bite && wy < eastTo && wy >= eastFrom) value = behind
             }
           } else if (slope ? v >= slope[u] - base : lean[i] && v >= (lean[i] > 0 ? size - u : u + 1)) {
             value = stuff[i]
@@ -168,6 +174,23 @@ function measure() {
       }
     }
   }
+}
+
+// Beside a step the light and the shadow of an edge do not end in a straight line: they go on into the rock
+// next to it, a pixel weaker with every pixel. Only natural ground does that, what is built keeps its corners.
+// The worn face of a wall has little edges of its own, those stay where they are.
+const face = 8
+function round({ look: { materials } }) {
+  const soft = new Uint8Array(256)
+  for (let m = 1; m < foreign; m++) soft[m] = (materials[m] ?? materials[1]).soft ? 1 : 0
+  const from = (i) => soft[mask[i]] && side[i] >= face
+  for (const far of [up, down])
+    for (let y = 0; y < count; y += full) {
+      for (let i = y + 1; i < y + full; i++)
+        if (soft[mask[i]] && far[i] > far[i - 1] && from(i - 1)) far[i] = far[i - 1] + 1
+      for (let i = y + full - 2; i >= y; i--)
+        if (soft[mask[i]] && far[i] > far[i + 1] && from(i + 1)) far[i] = far[i + 1] + 1
+    }
 }
 
 // How far an open spot is from the nearest rock, two pixels at a time.
@@ -261,13 +284,14 @@ function spots(b, land, page, x0, y0, draw, scene) {
   const c1 = Math.min(cols - 1, colOf(x0 + cell) - land.col0 + across)
   const r0 = Math.max(0, rowOf(y0) - land.row0 - along)
   const r1 = Math.min(rows - 1, rowOf(y0 + cell) - land.row0 + along)
-  const rock = scene.cover ? solid | veil | hidden : solid
-  const full = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (bits[r * cols + c] & rock) > 0
+  // Under its cover a hidden place is rock like all the rest, and nothing grows in it.
+  const flagsOf = (i) => (scene.cover && bits[i] & (veil | hidden) ? solid : bits[i])
+  const full = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (flagsOf(r * cols + c) & solid) > 0
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const i = r * cols + c
       if (owner[i] < 0 || stuff[i] === nothing) continue
-      const flags = bits[i]
+      const flags = flagsOf(i)
       const col = land.col0 + c
       const row = land.row0 + r
       let n = 0
@@ -277,13 +301,13 @@ function spots(b, land, page, x0, y0, draw, scene) {
         col,
         row,
         flags,
-        stuff: stuff[i],
+        stuff: flags & solid ? matterOf(page, i) : stuff[i],
         chance: () => speck(land.col0 + alike(land, c), row, 31 + n++),
         open: (dc, dr) => !full(c + dc, r + dr),
         is: (dc, dr, bit) => {
           const a = c + dc
           const b = r + dr
-          return a >= 0 && b >= 0 && a < cols && b < rows && (bits[b * cols + a] & bit) > 0
+          return a >= 0 && b >= 0 && a < cols && b < rows && (flagsOf(b * cols + a) & bit) > 0
         },
         // The painted height of the ground here, for each pixel of the square.
         floor: (u) => page.floors.get(i)?.[Math.max(0, Math.min(15, Math.round(u)))] ?? topOf(row),
@@ -308,6 +332,7 @@ export function* sitting(around, x0, y0, { page: name = 'now', old = false, cove
   // Shared memory: carve to colour has to happen in one go.
   carve(land, page, x0, y0, cover)
   measure()
+  round(land)
   clearance()
   const data = ctx.createImageData(cell, cell)
   colour(land, x0, y0, data)

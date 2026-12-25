@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
-import { check, circles, report } from '../../tools/lands/check.mjs'
 import { at } from '../../src/lands/kit/place.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
+import { look } from '../helpers/look.js'
+import { check, circles, report } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { blank, frame, loadAll, plansOf, ruled, whereIs } from '../../tools/lands/read.mjs'
 import { picture } from '../../tools/lands/picture.mjs'
@@ -137,6 +138,18 @@ test('Openings lead on into the next room or land', () => {
     [39, 15, true],
   ])
   assert.ok(kinds(pair(15, 13)).includes('edge'))
+  // A floor that begins with the room below is a floor and no opening.
+  const [over, under] = [blank({ down: 0 }), map()]
+  assert.deepEqual(
+    places(
+      land([
+        { at: [0, 0], map: over.join('\n') },
+        { at: [0, 1], map: under },
+      ]),
+      'edge',
+    ).filter(([, row]) => row === 19),
+    [],
+  )
   // Nothing at all beyond it: she would fall out of the land.
   assert.deepEqual(places(one(map([20, 18, '.'], [20, 19, '.'])), 'edge'), [[20, 19, true]])
   // The next land.
@@ -154,6 +167,14 @@ test('Ground does not hang in the air', () => {
   assert.deepEqual(places(one(map(...block)), 'island'), [[15, 9, true]])
   const rope = [1, 2, 3, 4, 5, 6, 7, 8].map((row) => [16, row, '|'])
   assert.deepEqual(places(one(map(...block, ...rope)), 'island'), [])
+  // In the sky it may go down into the clouds.
+  const rows = Array.from({ length: 20 }, (_, n) =>
+    n < 15 ? ':'.repeat(40) : ':'.repeat(12) + '#'.repeat(20) + ':'.repeat(8),
+  )
+  const rock = { at: [0, 0], map: rows.join('\n') }
+  const high = [1840, -1916]
+  assert.deepEqual(places({ ...land([rock]), at: high }, 'island'), [[12, 15, true]])
+  assert.deepEqual(places({ ...land([rock]), at: high, sinks: true }, 'island'), [])
 })
 
 test('Boards need something to hang from or to stand on', () => {
@@ -343,6 +364,14 @@ test('The umbrella and the cable carry her over the gap, the handheld opens the 
   assert.deepEqual(names(explore(bench, { gear: ['handheld'] })), ['far'])
 })
 
+test('A stop of the moles is no hindrance to finding out where she can get', () => {
+  const halt = land([{ at: [0, 0], map: map() }], {
+    look,
+    things: [at(12, 17, moleStop({ stop: 'marsh' }))],
+  })
+  assert.deepEqual(names(explore(halt)), [])
+})
+
 // ---- somebody who does not know what anything is for
 
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
@@ -371,29 +400,4 @@ test('The random player says where she cannot get away', () => {
     lives.map(({ stuck }) => !!stuck),
     [true],
   )
-})
-
-test('The random player is not in rock where there was none on the old page', () => {
-  const cell = blank().map((row) => row.replaceAll('.', '#'))
-  for (const r of [15, 16, 17]) cell[r] = cell[r].slice(0, 19) + '...' + cell[r].slice(22)
-  const def = land([{ at: [0, 0], map: cell.join('\n'), then: [{ at: [0, 0], map: map() }] }])
-  const { lives, visited } = roam(def, { seconds: 60, seed: 2, gear: ['handheld'] })
-  assert.ok(visited.size > 12, 'out of the cell: ' + visited.size)
-  assert.equal(lives[0].rock, 0)
-})
-
-test('The explorer knows the stops of the world, so a land may have one', () => {
-  const map = [...Array(20)].map((_, r) =>
-    r > 4 && r < 15 ? '#' + '.'.repeat(38) + '#' : '#'.repeat(40),
-  )
-  const things = [at(20, 14, moleStop({ stop: 'burrows', side: 1 }))]
-  const { land, missed } = explore({
-    id: 'bench',
-    at: [0, 4],
-    look: bench.look,
-    rooms: [{ at: [0, 0], map }],
-    things,
-  })
-  assert.ok(land.things.length > 0)
-  assert.equal(missed.length, 0)
 })

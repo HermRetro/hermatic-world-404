@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { floorAt, regions, regionAt, camps } from '../trails/atlas.js'
+import { floorAt, regions, regionAt, camps, left, right } from '../trails/atlas.js'
 import { brush, ink } from '../art/brush.js'
 import { noise } from './air.js'
 import { east, west, basin, pool } from '../trails/regions/lantern-hollow.js'
@@ -116,6 +116,8 @@ export function foreground(ctx, scene) {
   for (let i = Math.floor((ox - 40) / 61); i * 61 < ox + W + 35; i++) {
     const u = i * 61 + Math.round(noise(i * 23) * 28),
       x = u - ox
+    // Past its ends the old road has no ground for anything to grow on.
+    if (u < left || u > right) continue
     const y = floorAt(u) - oy
     const type = regions[regionAt(u)].terrain
     const c = scene.g.world.zones[regionAt(u)]
