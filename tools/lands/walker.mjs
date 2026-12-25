@@ -67,20 +67,22 @@ export function counted(land, filled) {
 
 const copy = (h) => ({ ...h, hold: h.hold && { ...h.hold } })
 const none = {}
-// Only the solid things near a place are known when she sets out from it. Farther than this she does not walk
-// in one go: she goes on from where she has come to, and meets there what stands in her way.
-const stretch = 320
 const side = (d, more) => (d ? { left: d < 0, right: d > 0, ...more } : { ...more })
 
 /**
  * @param {any} w the world, with `boxes` and `awake` set to what is near
  * @param {any} land
- * @param {{ meet: Function, link: Function, brush: Function, tools?: boolean, page?: boolean }} on
+ * @param {{ meet: Function, link: Function, brush: Function, gone?: Function, tools?: boolean, page?: boolean }} on
  *   `meet(kind, h)` for a place she can stay in, answered with its number and whether it was `known`;
  *   `link(number)` for a place she would come to as before; `brush(h)` for every step;
+ *   `gone(h)` before every step, to have around her what is there;
  *   `tools` lets what she carries act, `page` lets her walk through the old page
  */
-export function walker(w, land, { meet: found, link, brush, tools = false, page = false }) {
+export function walker(
+  w,
+  land,
+  { meet: found, link, brush, gone = () => {}, tools = false, page = false },
+) {
   const { plane } = w
   const stings = thorny(land)
   const differs = page ? torn(land) : null
@@ -151,6 +153,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
     }
     hurt = false
     w.hero = h
+    gone(h)
     // Whatever her tools were doing in the try before is over.
     if (tools) w.gear.drop(h)
     if (place.kind === hang) {
@@ -177,6 +180,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
   function step(h, input) {
     w.time += dt
     w.ticks++
+    gone(h)
     if (tools && !w.gear.press(h, input, dt) && input.use) w.gear.use(h)
     walk(w, h, input, dt)
     if (tools) w.gear.after(h, input, dt)
@@ -198,7 +202,6 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
     let best = null
     let aloft = !h.ground
     let still = 0
-    const start = h.x
     const settle = () => {
       const known = best && meet(stand, best)
       best = null
@@ -240,7 +243,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
         return
       }
       still = Math.abs(h.x - from) < 0.05 ? still + 1 : 0
-      if (still > 12 || Math.abs(h.x - start) > stretch) break
+      if (still > 12) break
     }
     settle()
   }

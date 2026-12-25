@@ -4,6 +4,8 @@ import test from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
+import { gate } from '../../src/lands/kit/parts/gates/gate.js'
+import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
 import { check, circles, report } from '../../tools/lands/check.mjs'
@@ -111,6 +113,11 @@ test('A signal is set somewhere and waited for somewhere, however deep it is pac
   assert.deepEqual(kinds(one(map([5, 17, 'a..b']), { a: lever, b: bridge })), [])
   assert.deepEqual(places(one(map([5, 17, 'b']), { b: bridge }), 'signal'), [[5, 17, true]])
   assert.deepEqual(places(one(map([5, 17, 'a']), { a: lever }), 'signal'), [[5, 17, false]])
+  // The wall behind a piece is no signal, the way back of a lever is.
+  const back = (more) =>
+    places(one(map([5, 17, 'c']), { c: { kind: lamp, back: 'hall', ...more } }), 'signal')
+  assert.deepEqual(back({ rows: ['==='] }), [])
+  assert.deepEqual(back({}), [[5, 17, true]])
   // Set or waited for in code instead of in a spec.
   const source = `w.on(land, 'gate', () => {})`
   assert.deepEqual(kinds(one(map([5, 17, 'a']), { a: lever }), { source }), [])
@@ -138,6 +145,18 @@ test('Openings lead on into the next room or land', () => {
     [39, 15, true],
   ])
   assert.ok(kinds(pair(15, 13)).includes('edge'))
+  // A floor that begins with the room below is a floor and no opening.
+  const [over, under] = [blank({ down: 0 }), map()]
+  assert.deepEqual(
+    places(
+      land([
+        { at: [0, 0], map: over.join('\n') },
+        { at: [0, 1], map: under },
+      ]),
+      'edge',
+    ).filter(([, row]) => row === 19),
+    [],
+  )
   // Nothing at all beyond it: she would fall out of the land.
   assert.deepEqual(places(one(map([20, 18, '.'], [20, 19, '.'])), 'edge'), [[20, 19, true]])
   // The next land.
@@ -155,6 +174,14 @@ test('Ground does not hang in the air', () => {
   assert.deepEqual(places(one(map(...block)), 'island'), [[15, 9, true]])
   const rope = [1, 2, 3, 4, 5, 6, 7, 8].map((row) => [16, row, '|'])
   assert.deepEqual(places(one(map(...block, ...rope)), 'island'), [])
+  // In the sky it may go down into the clouds.
+  const rows = Array.from({ length: 20 }, (_, n) =>
+    n < 15 ? ':'.repeat(40) : ':'.repeat(12) + '#'.repeat(20) + ':'.repeat(8),
+  )
+  const rock = { at: [0, 0], map: rows.join('\n') }
+  const high = [1840, -1916]
+  assert.deepEqual(places({ ...land([rock]), at: high }, 'island'), [[12, 15, true]])
+  assert.deepEqual(places({ ...land([rock]), at: high, sinks: true }, 'island'), [])
 })
 
 test('Boards need something to hang from or to stand on', () => {
@@ -338,23 +365,46 @@ test('With the gate shut she stays before it', () => {
   assert.ok(explore(bench, { shut: true, on: ['gate'] }).rooms[1].been > 0)
 })
 
+test('A gate at the far end of a long floor stops her as well', () => {
+  const floor = (sign) => ['#'.repeat(80), ...Array(3).fill('#' + sign.repeat(78) + '#'), '#'.repeat(80)]
+  const map = Array(7)
+    .fill('#'.repeat(80))
+    .concat(floor('.'), Array(8).fill('#'.repeat(80)))
+    .join('\n')
+  const hall = {
+    id: 'hall',
+    at: [52000, 6404],
+    rooms: [{ at: [0, 0], map, things: {} }],
+    things: [at(44, 10, gate({ id: 'far', when: 'never' }))],
+  }
+  // Whether she comes to the gate, and past it.
+  const past = (gear) => {
+    const { reached, land } = explore(hall, { from: [52000 + 6 * 16, 6404 + 11 * 16 - 2], gear })
+    return [42, 47].map((c) => [9, 10].some((r) => reached[r * land.sheet.cols + c] === 1))
+  }
+  assert.deepEqual(past([]), [true, false])
+  assert.deepEqual(past(['umbrella']), [true, false])
+  // What is only there now lets her pass on the old page.
+  hall.things = [at(44, 10, gate({ id: 'far', when: 'never', era: 'now' }))]
+  hall.rooms = [{ at: [0, 0], map, things: {}, then: [{ at: [44, 11], map: '=' }] }]
+  assert.ok(past(['handheld'])[1])
+})
+
 test('The umbrella and the cable carry her over the gap, the handheld opens the closet', () => {
   assert.deepEqual(names(explore(bench, { gear: ['umbrella'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['cable'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['handheld'] })), ['far'])
 })
 
-test('A wall far along a level floor stops her too', () => {
-  const wall = {
-    always: true,
-    paint() {},
-    box: (it) => ({ left: it.x - 90, right: it.x + 90, top: it.y - it.h, bottom: it.y }),
-  }
-  const rooms = [0, 1].map((n) => ({ at: [n, 0], map: map() }))
-  const def = land(rooms, { things: [at(43, 17, { kind: wall, w: 180, h: 288 })] })
-  const from = [def.at[0] + 24, def.at[1] + 16 * 18 - 2]
-  const { nodes } = explore(def, { from })
-  assert.ok(Math.max(...nodes.map((node) => node.x)) < def.at[0] + 43 * 16 + 8 - 90)
+test('A shut gate at the end of a long walk stops her', () => {
+  const wall = Array.from({ length: 15 }, (_, row) => [33, row, '#'])
+  const halt = land([{ at: [0, 0], map: map(...wall) }], {
+    look,
+    things: [at(33, 17, gate({ when: 'never' }))],
+  })
+  const result = explore(halt, { from: [80000 + 2 * 16 + 8, 6404 + 18 * 16 - 2] })
+  const furthest = Math.max(...result.nodes.map((node) => node.x))
+  assert.ok(furthest > 80000 + 31 * 16 && furthest < 80000 + 34 * 16)
 })
 
 test('A stop of the moles is no hindrance to finding out where she can get', () => {
@@ -366,6 +416,30 @@ test('A stop of the moles is no hindrance to finding out where she can get', () 
 })
 
 // ---- somebody who does not know what anything is for
+
+test('She walks over ground that bends, and a chain of pails takes her up', () => {
+  // A pit with a back for a bridge, then a chimney with a ledge near its top.
+  const rows = Array.from({ length: 20 }, (_, r) =>
+    [...'.'.repeat(40)]
+      .map((sign, c) => {
+        if (r < 2 || c < 1 || c > 38) return '#'
+        if (c < 24) return r < 8 || (r > 11 && (c < 6 || c > 13 || r > 18)) ? '#' : sign
+        return r > 14 || (c > 32 && r > 4) || (c < 26 && r > 11) ? '#' : sign
+      })
+      .join(''),
+  )
+  const back = { kind: { floor: (it) => it.y }, w: 8 * 16, h: 4, dx: 56 }
+  const def = land([{ at: [0, 0], map: rows.join('\n') }])
+  const start = [80000 + 3 * 16, 6404 + 12 * 16 - 2]
+  const been = (things) => {
+    const { reached } = explore({ ...def, things }, { from: start })
+    return [reached[11 * 40 + 20], reached[4 * 40 + 36]]
+  }
+  assert.deepEqual(been([]), [0, 0])
+  assert.deepEqual(been([at(6, 11, back)].flat()), [1, 0])
+  const pails = at(28, 11, paddles({ id: 'pails', to: [0, -9] }))
+  assert.deepEqual(been([at(6, 11, back), pails].flat()), [1, 1])
+})
 
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
   const trap = {
