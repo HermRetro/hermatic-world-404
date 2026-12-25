@@ -44,7 +44,7 @@ export const people = {
   // Mole Works, puzzle 3.
   foreman: {
     first: 'Down is work. Up is lunch.',
-    return: ['We dig here so we have earth there.', 'And there we need earth here.'],
+    return: ['We dig here so we have earth there.', 'Now they want it back.'],
     // She steps in beside him.
     bucket: 'Foot there. Tea here.',
     // Fourth lump, the bucket starts up.
@@ -73,7 +73,7 @@ export const people = {
     feather: 'One feather out of that pillow and the whole ward is up.',
     sneeze: 'Bless you.',
     // Six seconds sitting by the beds. tape:lullaby
-    lullaby: 'I know it by heart. You take the paper.',
+    lullaby: 'I know it by heart. You take the tape.',
     // Bed four, after the big pot goes to the kitchen.
     pot: 'He turns over on the third drop. I dry the other side.',
     // home:burrows-2
@@ -127,7 +127,7 @@ export const people = {
     bloom: 'The whole root is in flower. How shall I introduce myself to so many?',
     later: [
       'My hat? It joined me.',
-      'That mole and I are not collaborating.',
+      'The curator wants a specimen. I gave him a drawing.',
       'An extra spot since breakfast. Excuse me, sir, that one was tea.',
       'He has my pencil. I can wait.',
     ],
@@ -254,16 +254,16 @@ export const labels = {
   oddCanopy: ['HAT STAND, LYING DOWN', 'Turns a much larger thing.'],
   oddMarsh: ['BIRD, COOKED, SLIGHTLY EARLY', 'You were meant to miss it.'],
   oddHarbour: ['DOUGHNUT. DO NOT ASK AGAIN', "For one who can't swim yet."],
-  oddEdge: ['AQUARIUM. BUBBLE STILL ALIVE', 'Finds straight. None here.'],
+  oddEdge: ['AQUARIUM. BUBBLE STILL ALIVE', 'Nothing here sat straight.'],
   oddSleeper: ['CRAB. DO NOT FEED IT TICKETS', 'One hole lets you stay on.'],
   oddOverflow: ['PRETZEL, OLD. DO NOT LICK', 'Means that there is more.'],
-  oddSamehill: ['MAP, COMPLETE', 'There and back. Half used.'],
+  oddSamehill: ['MAP, COMPLETE', 'One way. Nobody punched it.'],
   oddThumbnail: ['UNICYCLE, FOR THE NOSE', 'Makes half of it all blue.'],
   oddSeam: ['POEM, SHORT. UNSIGNED', 'The sea was asked as well.'],
   oddUnderside: ['CORSET, FOR SAND', 'Counts time you get back.'],
   oddStill: ['BEETLE. DO NOT HATCH INDOORS', 'Rings when done. So can you.'],
   oddUnfinished: ['COMB, FOR THINKING', 'Right in all but one place.'],
-  oddDeadair: ['SOUP. LAUGHS AT THE OPENER', 'Real people. Long home now.'],
+  oddDeadair: ['SOUP. LAUGHS AT THE OPENER', 'Real people. All home now.'],
   oddBlank: ['TROMBONE, FOR A KEEN MOUSE', 'Held two sheets together.'],
   oddRoad: ['NOSE, OF A WALL', 'Somebody still hears it.'],
 }
