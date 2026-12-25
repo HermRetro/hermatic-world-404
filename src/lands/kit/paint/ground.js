@@ -16,7 +16,8 @@ import {
   leftOf,
   topOf,
 } from '../tiles.js'
-import { lookOf } from './leaves.js'
+import { extent, lookOf } from './leaves.js'
+import { concealed } from '../world/veils.js'
 import { speck } from './raster.js'
 
 // One painted square of ground, sixteen squares each way. The margin lets
@@ -79,8 +80,8 @@ function carve(land, page, x0, y0, cover) {
   const span = Math.ceil(full / size) + 1
   // Past its own edge a land carries on as it was, so doorways stay open.
   const at = (c, r) => Math.max(0, Math.min(rows - 1, r)) * cols + Math.max(0, Math.min(cols - 1, c))
-  const covered = (i) => cover && (bits[i] & (veil | hidden)) > 0
-  const isSolid = (i) => (bits[i] & solid) > 0 || covered(i)
+  const masked = (i) => cover && concealed(page, i)
+  const isSolid = (i) => (bits[i] & solid) > 0 || masked(i)
   mask.fill(1)
   for (let r = r0; r < r0 + span; r++) {
     const y = topOf(land.row0 + r) - top
@@ -97,8 +98,8 @@ function carve(land, page, x0, y0, cover) {
       const matter = own ? matterOf(page, i) : 0
       const soft = own && (materials[matter] ?? materials[1]).soft
       // Towards a covered place the rock goes on, so there it has neither floor nor roof.
-      const floor = own && !covered(at(c, r - 1)) ? page.floors.get(i) : undefined
-      const roof = own && !covered(at(c, r + 1)) ? page.roofs.get(i) : undefined
+      const floor = own && !masked(at(c, r - 1)) ? page.floors.get(i) : undefined
+      const roof = own && !masked(at(c, r + 1)) ? page.roofs.get(i) : undefined
       const slope = !own && lean[i] ? page.floors.get(i) : undefined
       const mound = own ? undefined : page.floors.get(at(c, r + 1))
       const lip = own ? undefined : page.roofs.get(at(c, r - 1))
@@ -251,14 +252,23 @@ function wallOf(land, x0, y0) {
   }
 }
 
+// Where two materials that mingle meet, the line between them wanders, with crumbs of each in the other.
+function beside(i, x, y) {
+  const dust = speck(x, y, 7) * 8 - 4
+  const across = Math.round(6 * Math.sin(y * 0.083) + 3 * Math.sin(y * 0.23 + 1) + dust)
+  const along = Math.round(6 * Math.sin(x * 0.077) + 3 * Math.sin(x * 0.21 + 2) + dust)
+  return mask[i + along * full + across]
+}
+
 function colour(land, x0, y0, image) {
   const { materials } = land.look
   const wall = wallOf(land, x0, y0)
   const out = new Uint32Array(image.data.buffer)
   const fallback = materials[1]
-  const first = Math.max(0, land.left - x0)
-  const last = Math.min(cell, land.right - x0)
-  for (let y = Math.max(0, land.top - y0); y < Math.min(cell, land.bottom - y0); y++) {
+  const { left, top, right, bottom } = extent(land)
+  const first = Math.max(0, left - x0)
+  const last = Math.min(cell, right - x0)
+  for (let y = Math.max(0, top - y0); y < Math.min(cell, bottom - y0); y++) {
     const wy = y0 + y
     let i = (y + margin) * full + margin + first
     const g = ((y + margin) >> 1) * coarse
@@ -266,9 +276,16 @@ function colour(land, x0, y0, image) {
       const m = mask[i]
       if (m >= foreign) continue
       const wx = same(land, x0 + x)
-      out[y * cell + x] = m
-        ? (materials[m] ?? fallback).tone(wx, wy, up[i], down[i], side[i])
-        : wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
+      if (!m) {
+        out[y * cell + x] = wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
+        continue
+      }
+      let matter = materials[m] ?? fallback
+      if (matter.mingles) {
+        const other = materials[beside(i, wx, wy)]
+        if (other?.mingles) matter = other
+      }
+      out[y * cell + x] = matter.tone(wx, wy, up[i], down[i], side[i])
     }
   }
 }
@@ -285,7 +302,7 @@ function spots(b, land, page, x0, y0, draw, scene) {
   const r0 = Math.max(0, rowOf(y0) - land.row0 - along)
   const r1 = Math.min(rows - 1, rowOf(y0 + cell) - land.row0 + along)
   // Under its cover a hidden place is rock like all the rest, and nothing grows in it.
-  const flagsOf = (i) => (scene.cover && bits[i] & (veil | hidden) ? solid : bits[i])
+  const flagsOf = (i) => (scene.cover && concealed(page, i) ? solid : bits[i])
   const full = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (flagsOf(r * cols + c) & solid) > 0
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
@@ -340,7 +357,8 @@ export function* sitting(around, x0, y0, { page: name = 'now', old = false, cove
   ctx.putImageData(data, 0, 0)
   ctx.translate(-x0, -y0)
   ctx.beginPath()
-  ctx.rect(land.left, land.top, land.right - land.left, land.bottom - land.top)
+  const { left, top, right, bottom } = extent(land)
+  ctx.rect(left, top, right - left, bottom - top)
   ctx.clip()
   const b = brush(ctx, 9000 + Math.abs(same(land, x0) * 7 + y0 * 13))
   for (const pass of land.look.passes) {
