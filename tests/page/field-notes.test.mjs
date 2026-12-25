@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { launch } from '../../tools/browser.mjs'
+import { browserName, launch } from '../../tools/browser.mjs'
 import { holdClock, patience, revisit, serve, visit } from '../helpers/site.mjs'
 import { unpack } from '../../src/lands/kit/world/pack.js'
 
@@ -11,11 +11,11 @@ before(async () => {
 })
 after(() => browser?.close())
 
-async function start(t, touch = false) {
+async function start(t, touch = false, initial = undefined) {
   const page = await browser.newPage({
     viewport: touch ? { width: 320, height: 568 } : { width: 1280, height: 720 },
     hasTouch: touch,
-    isMobile: touch,
+    isMobile: touch && browserName !== 'firefox',
     reducedMotion: touch ? 'reduce' : 'no-preference',
   })
   page.setDefaultTimeout(patience)
@@ -25,12 +25,12 @@ async function start(t, touch = false) {
     assert.deepEqual(errors, [])
   })
   await page.addInitScript(
-    ([key, touch]) => {
+    ([key, touch, notes]) => {
       if (localStorage.getItem(key)) return
       const country = { found: ['page:nell-2', 'page:lower-ebb'], seen: touch ? ['burrows:0,0'] : [] }
-      localStorage.setItem(key, JSON.stringify({ country }))
+      localStorage.setItem(key, JSON.stringify({ country, notes }))
     },
-    [key, touch],
+    [key, touch, initial],
   )
   await holdClock(page)
   await visit(page)
@@ -108,6 +108,39 @@ test('At the lake her pencil, observation and collected leaf survive closing the
   assert.ok(await page.locator('#field:focus').count())
   await page.keyboard.press('Escape')
   assert.ok(await page.locator('#journal').isHidden())
+})
+
+test('A long thread keeps both pins clear of the zoom buttons when a phone turns', async (t) => {
+  const { page, use } = await start(t, true, {
+    entries: [
+      { id: 'west', x: -7400, y: 225, place: 'Marsh' },
+      { id: 'east', x: 8400, y: 224, place: 'Observatory' },
+    ],
+    threads: ['east/west'],
+  })
+  await page.setViewportSize({ width: 900, height: 412 })
+  await use('#field')
+  const map = page.locator('#pin-map')
+  for (const [width, height] of [
+    [900, 412],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')))
+    const points = await map.evaluate((cv) => {
+      const box = cv.getBoundingClientRect()
+      return cv.pins.map((pin) => ({
+        x: box.left + (pin.x * box.width) / cv.width,
+        y: box.top + (pin.y * box.height) / cv.height,
+        place: pin.entry.place,
+      }))
+    })
+    assert.equal(points.length, 2)
+    for (const point of points) {
+      await page.touchscreen.tap(point.x, point.y)
+      assert.equal(await page.locator('#field-place').textContent(), point.place)
+    }
+  }
 })
 
 test('A finger can draw, move a pin and tie its thread on a turned phone with reduced motion', async (t) => {

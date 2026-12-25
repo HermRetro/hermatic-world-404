@@ -32,7 +32,7 @@ export function fieldNotes(game, save, read, close, id) {
     show()
   }
   const draw = pencil(cv, book, () => ($('#undo').disabled = !book.pen.canUndo))
-  const chart = pinMap(map, book, choose, place)
+  const chart = pinMap(map, $('#map-tools'), book, choose, place)
 
   for (const node of pencils) {
     const i = Number(node.dataset.pencil)
@@ -129,8 +129,7 @@ export function fieldNotes(game, save, read, close, id) {
     chart()
   }
   $('#field-home').onclick = () => {
-    book.focus()
-    book.framed = true
+    book.focus(false)
     chart()
   }
   thread.onclick = () => {

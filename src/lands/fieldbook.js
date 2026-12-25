@@ -32,6 +32,7 @@ export const titleOf = (page) => page.place || [page.x, page.y].join(', ')
 // The same loose sheets in the browser and on the desktop. Only pinned pages
 // go into the game. Editing, placing a pin and trying a thread can all be undone.
 export function fieldBook(g, save) {
+  let fitPins = true
   const book = {
     at: Math.max(0, g.notes.entries.length - 1),
     pen: sketchbook(),
@@ -40,7 +41,6 @@ export function fieldBook(g, save) {
     placing: false,
     removing: false,
     look: { x: 0, y: 0, zoom: 4 },
-    framed: false,
     get page() {
       return book.draft ?? g.notes.entries[book.at]
     },
@@ -57,25 +57,26 @@ export function fieldBook(g, save) {
     get attached() {
       return book.page.paper && book.papers().find((item) => item.id === book.page.paper)
     },
-    focus(page = book.page) {
-      book.look.x = page.x
-      book.look.y = page.y
-      book.framed = false
+    focus(fit = true) {
+      book.look.x = book.page.x
+      book.look.y = book.page.y
+      fitPins = fit
     },
     pan(x, y) {
       const scale = 16 / book.look.zoom
       book.look.x += x * scale
       book.look.y += y * scale
-      book.framed = true
+      fitPins = false
     },
     zoom(by) {
       book.look.zoom = Math.max(1 / 16, Math.min(16, book.look.zoom * (by < 0 ? 0.5 : 2)))
-      book.framed = true
+      fitPins = false
     },
-    drawMap(cv) {
+    drawMap(cv, tools = 0) {
       const { page, look, placing, from } = book
-      if (!book.framed) {
-        // Take in both ends of a thread, even when one is a long way off.
+      if (fitPins) {
+        // Keep both ends of a thread in reach when a phone turns. Leave
+        // space on the right for the buttons until she moves the map herself.
         const first = g.notes.entries.find((item) => item.id === from)
         const points = placing ? [page] : first ? [page, first] : g.notes.entries
         const bounds = (axis) => {
@@ -85,9 +86,9 @@ export function fieldBook(g, save) {
           look[axis] = (max + min) / 2
           return Math.max(1, max - min)
         }
-        const fit = Math.min((cv.width - 58) / bounds('x'), (cv.height - 78) / bounds('y'))
+        const fit = Math.min((cv.width - 58 - tools) / bounds('x'), (cv.height - 78) / bounds('y'))
         look.zoom = Math.max(1 / 16, Math.min(6, 16 * fit))
-        book.framed = true
+        if (!placing) look.x += (tools / 2) * (16 / look.zoom)
       }
       const dots = worldMap(g, cv, look, { big: !placing, selected: page.id, from })
       if (placing) crosshair(cv)

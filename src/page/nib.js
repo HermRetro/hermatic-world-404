@@ -85,8 +85,7 @@ export function pencil(cv, book, painted) {
 
 // Tap a drawing to select it. While placing a pin, tapping centres that
 // place under the crosshair. Dragging always moves the map.
-export function pinMap(cv, book, select, location) {
-  let dots = []
+export function pinMap(cv, tools, book, select, location) {
   const fingers = new Map()
   let tap = null
   let apart = 0
@@ -99,7 +98,7 @@ export function pinMap(cv, book, select, location) {
     const w = Math.round(cv.clientWidth / scale)
     const h = Math.round(cv.clientHeight / scale)
     if (cv.width !== w || cv.height !== h) Object.assign(cv, { width: w, height: h })
-    dots = book.drawMap(cv)
+    cv.pins = book.drawMap(cv, Math.ceil((tools.clientWidth + 8) / scale))
     if (book.placing) location()
   }
 
@@ -140,7 +139,7 @@ export function pinMap(cv, book, select, location) {
       book.pan(x - cv.width / 2, y - cv.height / 2)
       draw()
     } else {
-      const id = closestPin(dots, x, y - 4, 20)
+      const id = closestPin(cv.pins, x, y - 4, 20)
       if (id) select(id)
     }
   }
@@ -157,10 +156,8 @@ export function pinMap(cv, book, select, location) {
       book.pan(n * dir[0], n * dir[1])
     } else if (e.key === '+' || e.key === '=') book.zoom(1)
     else if (e.key === '-') book.zoom(-1)
-    else if (e.code === 'Home') {
-      book.focus()
-      book.framed = true
-    } else return
+    else if (e.code === 'Home') book.focus(false)
+    else return
     e.preventDefault()
     e.stopPropagation()
     draw()
