@@ -56,6 +56,9 @@ const near = 480
  * has a `when` answers at once; everything else waits for the silence after the last happening to
  * pass.
  *
+ * What lies behind her has no end: where `w.shift` moves her to a place that looks the same, it goes on
+ * without a break. A painter of its own has to ask with `x - land.shifted` for that.
+ *
  * `front` takes actors that are nearer than she is; `depth` is below 0 there. `silence` is how many
  * seconds pass between two large happenings.
  *
@@ -92,6 +95,7 @@ export function backdrop({ layers, actors = [], front = [], silence }) {
   }
 
   function start(land, w) {
+    land.shifted = 0
     for (const layer of [...back, ...fore]) layer.areas = areasOf(land, layer.rooms)
     const { back: far, front: close } = cast(land)
     const all = [...far, ...close]
@@ -104,8 +108,16 @@ export function backdrop({ layers, actors = [], front = [], silence }) {
     /** One step of everybody behind the land. Goes into the land's own `step`. */
     step(land, w, dt) {
       const { x, y } = w.hero
-      if (x < land.left - near || x > land.right + near || y < land.top - near || y > land.bottom + near)
+      if (
+        x < land.left - near ||
+        x > land.right + near ||
+        y < land.top - near ||
+        y > land.bottom + near
+      ) {
+        // Nobody sees it now, so it may lie where it was made.
+        land.shifted = 0
         return
+      }
       land.state.behind.happen.step(dt)
     },
     /** Goes into `look.backdrop`. */

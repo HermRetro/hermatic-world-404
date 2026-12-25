@@ -267,6 +267,9 @@ export function handheld(w) {
       h.old = false
       loosen(h)
     },
+    shift(dx) {
+      if (playing) playing.x += dx
+    },
     // A dim grey light. It wakes nobody.
     lights: () => (open === 1 ? [{ x: w.hero.x, y: w.hero.y - 22, radius: 60, hot: false }] : []),
 

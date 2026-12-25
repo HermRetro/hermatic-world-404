@@ -1,7 +1,7 @@
 import { speck } from '../paint/raster.js'
 import { once, poses, stamp, toward } from './marks.js'
 import { seldom, wings } from './actors/usual.js'
-import { seen, sound } from './stage.js'
+import { alongOf, seen, sound } from './stage.js'
 
 // Between her and whoever is watching. Everything here is nearly black, stays
 // at the edges or is soon gone, and never hides her for long.
@@ -70,7 +70,7 @@ export function beast({ way = -1, pace = 105, high = 150, ...rest } = {}) {
       lasts: 6,
       begin(it, w) {
         // With reduced motion it stands behind her, so that it does not hide her.
-        it.x = w.hero.x * it.layer.rate - way * (long / 2 + (w.reduced ? 50 : wings))
+        it.x = alongOf(it, w) * it.layer.rate - way * (long / 2 + (w.reduced ? 50 : wings))
         it.walked = 0
       },
       hold() {},
@@ -152,7 +152,7 @@ export function legs({ way = 1, many = 2, pace = 150, ...rest } = {}) {
       fade: 0.8,
       lasts: 5,
       begin(it, w) {
-        it.x = w.hero.x * it.layer.rate - way * (w.reduced ? 150 : wings + 60)
+        it.x = alongOf(it, w) * it.layer.rate - way * (w.reduced ? 150 : wings + 60)
         it.walked = it.stood = 0
       },
       hold() {},
@@ -246,7 +246,7 @@ export function leaves({ way = -1, many = 13, ...rest } = {}) {
       passes: true,
       lasts,
       begin(it, w) {
-        it.x = w.hero.x * it.layer.rate
+        it.x = alongOf(it, w) * it.layer.rate
         sound(it, w, 'gust', { volume: 0.5 })
       },
       hold() {},

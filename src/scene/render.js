@@ -216,7 +216,10 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     Y = (y) => Math.round(y) - oy
   const x = X(ladderX(h, reduced)),
     y = Y(h.y)
-  shiftSky(0, t, ox - opening(W), skyFor(forecastAt(g.world, ox + W / 2), reduced && !layout.map))
+  // Where she was moved to a place that looks the same, the sky has not moved.
+  const slid = g.wild?.shifted ?? 0
+  const sky = skyFor(forecastAt(g.world, ox + W / 2), reduced && !layout.map)
+  shiftSky(0, t, ox - slid - opening(W), sky)
   const offset = Math.round((opening(W) - view.x) * 1.55 + (spawnX - h.x) * 1.44)
   const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W
   scene.classList.toggle('at-bridge', atBridge && Math.abs(offset) < W * 0.52)

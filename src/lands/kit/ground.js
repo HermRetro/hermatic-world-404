@@ -7,7 +7,7 @@ const reach = 12
 
 function smooth(line, radius) {
   const n = line.length
-  const sum = new Float32Array(n + 1)
+  const sum = new Float64Array(n + 1)
   for (let i = 0; i < n; i++) sum[i + 1] = sum[i] + line[i]
   const result = new Float32Array(n)
   for (let i = 0; i < n; i++) {

@@ -417,6 +417,13 @@ export function cable(w) {
     forces,
     after,
     prompt: () => (w.gear.has('cable') && !wound() && !w.hero?.hold ? 'Whistle' : null),
+    // It comes along to a place that looks the same if its plug does. A wire was left behind anyway.
+    shift(dx, came) {
+      if (leashed() && !came.has(one)) whistle(w.hero)
+      else if (w.hero.hold?.kind === 'cable') w.hero.hold.x += dx
+      if (home) home.x += dx
+      if (!two) line.shift(dx)
+    },
     // Being wound back undoes what she was holding, never what she left behind.
     drop(h) {
       if (leashed()) whistle(h)
@@ -541,12 +548,20 @@ function strand(w) {
   let fresh = true
   let thrown = null
   let bow = 0
-  const self = { long: 0, throw: toss, hang, stretch, paint, light }
+  const self = { long: 0, throw: toss, hang, stretch, paint, light, shift }
 
   // The plug takes a few steps to arrive. She is held at once.
   function toss(it, h) {
     thrown = w.reduced ? null : { at: w.ticks, x: h.x + h.dir * 6, y: h.y - 30 }
     fresh = true
+  }
+
+  function shift(dx) {
+    for (let i = 0; i <= links; i++) {
+      x[i] += dx
+      px[i] += dx
+    }
+    if (thrown) thrown.x += dx
   }
 
   function lay(ax, ay, bx, by) {

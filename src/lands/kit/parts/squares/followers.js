@@ -99,6 +99,14 @@ export function follow(it, w, dt) {
   it.y = (it.floorY ?? at.y) - it.lift
 }
 
+/** She was moved to a place that looks the same, and the way she came by with her. */
+export function shifted(it, w, dx) {
+  const line = lineOf(w)
+  if (line.shifted === w.ticks) return
+  line.shifted = w.ticks
+  for (const at of line.path) at.x += dx
+}
+
 export function join(it, w) {
   const line = record(w)
   it.mode = 'follow'

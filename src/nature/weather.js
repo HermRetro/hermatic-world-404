@@ -7,13 +7,15 @@ const S = Math.sin
 // Sample each strip independently. Drops end on the contour they hit, even
 // when the player is halfway down a shaft or looking across a region border.
 export function weather(batch, scene) {
-  const { g, ox, oy, W, H, room, t, reduced, phone } = scene
+  const { g, ox, oy, W, H, room, t, reduced, phone, slid = 0 } = scene
   if (room) return
   const local = forecastAt(g.world, ox + W / 2)
   const shade = 0.16 * local.darkness + 0.15 * local.rain + 0.11 * local.gust
   if (!scene.underground) batch.rect(0, 0, W, H, 0x101937, shade)
   for (let cell = Math.floor((ox - 40) / 64); cell * 64 < ox + W + 40; cell++) {
     const origin = cell * 64
+    // The same strip of air where she was moved to a place that looks the same.
+    const strip = cell - slid / 64
     // A whole covered strip can be skipped, allowing room for wind drift.
     if (sheltered(origin - 64) && sheltered(origin + 128)) continue
     const c = forecastAt(g.world, origin + 32)
@@ -22,10 +24,10 @@ export function weather(batch, scene) {
     if (height < -80) continue
     if (c.fog > 0)
       for (let i = 0; i < 3; i++) {
-        const x = origin - ox + S(t * 0.22 + i + cell) * 37
+        const x = origin - ox + S(t * 0.22 + i + strip) * 37
         batch.glow(
           x,
-          height - 18 - i * 31 + S(t * 0.48 + cell) * 7,
+          height - 18 - i * 31 + S(t * 0.48 + strip) * 7,
           118,
           18 + i * 7,
           0xa8c3e2,
@@ -46,7 +48,7 @@ export function weather(batch, scene) {
     const windOnly = !c.rain && !snow
     const density = windOnly ? 6 : (phone ? 30 : 44) * (c.weather === 'storm' ? 1.65 : 1)
     for (let i = 0; i < density; i++) {
-      const seed = cell * 71 + i
+      const seed = strip * 71 + i
       const p =
         (noise(seed) + t * (snow ? 0.24 + noise(seed + 66) * 0.12 : 1.52 + noise(seed + 32) * 0.43)) % 1
       const dx = c.wind * (p - 0.5) * 32

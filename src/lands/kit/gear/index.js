@@ -19,6 +19,7 @@ import { umbrella } from './umbrella.js'
  * shine(b, t, ctx)      behind her, but over the dark: what gives its own light
  * glass(b, t, ctx)      over everything before her
  * lights()              what it shines on, as `{ x, y, radius, hot }`
+ * shift(dx, came)       she was moved to a place that looks the same, `came` with her
  * drop(h, why)          let go of everything, because she is being wound back
  */
 export function createGear(w) {
@@ -46,6 +47,7 @@ export function createGear(w) {
     front: (b, t, ctx) => every('front', b, t, ctx),
     shine: (b, t, ctx) => every('shine', b, t, ctx),
     glass: (b, t, ctx) => every('glass', b, t, ctx),
+    shift: (dx, came) => every('shift', dx, came),
     drop: (h, why) => every('drop', h, why),
     lights: () => tools.flatMap((tool) => tool.lights?.() ?? []),
   }

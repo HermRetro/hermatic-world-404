@@ -5,7 +5,7 @@ import { colOf, rowOf } from '../../tiles.js'
 import { tumble } from '../loads/tumble.js'
 import { earthy, shining, viewOf } from './faces.js'
 import { roll, hop, sound, travel } from './moves.js'
-import { join, follow } from './followers.js'
+import { join, follow, shifted } from './followers.js'
 import { work, works } from './habits.js'
 import { cut, fill } from './hole.js'
 
@@ -205,6 +205,9 @@ export const kind = {
     Object.assign(it, { vx: 0, vy: 0, slipX: 0, slipY: 0, loose: 1, under: null, fall: 0, s: null })
     it.mode = w.kept(it) ? 'home' : 'wait'
   },
+
+  follows: (it) => it.mode === 'follow',
+  shifted,
 
   step(it, w, dt) {
     if (it.mode === 'home') return

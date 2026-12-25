@@ -1,7 +1,7 @@
 import { airs } from '../tones.js'
 import { poses, toward } from '../marks.js'
 import { seldom, wings } from './usual.js'
-import { behindOf, seen, sound } from '../stage.js'
+import { alongOf, behindOf, seen, sound } from '../stage.js'
 
 // What passes far away: a train, a shoal, a piece of the hills, an arrow.
 const R = Math.round
@@ -109,8 +109,8 @@ export function train({
       fade: 1.2,
       lasts: 12,
       begin(it, w) {
-        it.x = w.hero.x * it.layer.rate - way * wings
-        if (w.reduced) it.x = it.hint ? halt(it, w) : w.hero.x * it.layer.rate + (way * long) / 2
+        it.x = alongOf(it, w) * it.layer.rate - way * wings
+        if (w.reduced) it.x = it.hint ? halt(it, w) : alongOf(it, w) * it.layer.rate + (way * long) / 2
         it.speed = 1
         it.gone = it.waits = 0
         it.stop = null
