@@ -12,4 +12,31 @@ export default [
   },
   // To the slot in the cliff with a stone in the middle of the floor, and the stone at the wedge.
   { does: 'puzzle 6: ballast', at: [89, 55], gives: ['wedge', 'chute', 'page:cal-5'] },
+  {
+    does: 'puzzle 7: the goat takes them both to the hay',
+    at: [89, 55],
+    needs: [],
+    gives: ['hay', 'stone-hay'],
+  },
+  {
+    does: 'puzzle 9: eight stones laid down for the stranger',
+    at: [94, 33],
+    needs: ['hay'],
+    gives: ['bridge'],
+  },
+  { does: 'puzzle 11: the lens for the evening', at: [88, 33], needs: ['item:lens'], gives: ['strip'] },
+  { does: 'puzzle 11: his coat for Ori', at: [90, 49], needs: ['item:coat'], gives: ['flies'] },
+  { enters: 'the glider to the Landing', at: [207, 25], needs: ['strip', 'flies'] },
+  {
+    does: 'puzzle 12: four swings on the pin',
+    at: [89, 55],
+    needs: ['gear:cable', 'hay'],
+    gives: ['pin'],
+  },
+  {
+    does: 'puzzle 12: the house under the island',
+    at: [121, 49],
+    needs: ['pin'],
+    gives: ['held', 'free'],
+  },
 ]
