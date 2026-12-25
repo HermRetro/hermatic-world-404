@@ -61,8 +61,9 @@ test('Its maps have no faults but the signals its puzzles will set', () => {
 
 test('Without ink she walks from the Edge to the last line and back, and is caught nowhere', () => {
   const { missed, lost } = explore(def, { from: at2(1, 52) })
-  // The plane and the bird are above the cliff, the pots 3 and 4 behind a bookcase and in the cellar.
-  assert.deepEqual(names(missed), ['big', 'bird-ride', 'flap-cord', 'plane', 'pot-3', 'pot-4'])
+  // The plane and the bird are above the cliff, the pots 3 and 4 behind a bookcase and in the cellar, and the
+  // loft is only there once both towers are.
+  assert.deepEqual(names(missed), ['big', 'bird-ride', 'flap-cord', 'loft', 'plane', 'pot-3', 'pot-4'])
   assert.deepEqual(
     lost.map((one) => where(one)),
     [],
@@ -77,7 +78,7 @@ test('Who glides in above comes to everything as well, and the plane is there fo
   for (const gear of [[], ['umbrella'], ['cable'], ['handheld'], ['umbrella', 'cable', 'handheld']]) {
     const { missed, lost } = explore(def, { from: at2(10, 34), gear })
     for (const name of names(missed))
-      assert.ok(['big', 'flap-cord', 'pot-3', 'pot-4'].includes(name), gear + ': ' + name)
+      assert.ok(['big', 'flap-cord', 'loft', 'pot-3', 'pot-4'].includes(name), gear + ': ' + name)
     assert.deepEqual(
       lost.map((one) => where(one)),
       [],
@@ -90,6 +91,7 @@ test('Who glides in above comes to everything as well, and the plane is there fo
 const states = [
   ['a tower and the zip', ['tower-a<tower-a'], [105, 18]],
   ['the other tower', ['tower-b<tower-b'], [116, 13]],
+  ['both towers and the loft', ['tower-a<tower-a', 'tower-b<tower-a'], [111, 17]],
   ['the bookcase', ['bookcase<bookcase'], [110, 46]],
   ['the cellar', ['manhole<manhole'], [168, 48]],
   ['the nest', ['cupboard<cupboard', 'hatch<cupboard'], [130, 57]],
@@ -183,6 +185,7 @@ test('Only one tower stands at a time, unless the same ink is in both', () => {
   run('', 30)
   pourHere(game)
   assert.ok(real(game, 'tower-b') && !real(game, 'tower-a') && gone(game, 'string'))
+  assert.ok(!game.thing('loft').there)
   lift(game.thing('tower-b'), w)
   run('', 120)
   assert.ok(!real(game, 'tower-b') && !real(game, 'tower-a'))
@@ -193,6 +196,14 @@ test('Only one tower stands at a time, unless the same ink is in both', () => {
   run('', 30)
   pourHere(game)
   assert.ok(real(game, 'tower-b') && real(game, 'tower-a'))
+  // Through the door of the one she comes into the room of the other, and its far wall is a wall.
+  Object.assign(h, at(105, 18))
+  run('', 10)
+  run('right+jump', 20)
+  run('right', 200)
+  assert.equal(where(h), '114,17')
+  run('left', 130)
+  assert.ok(colOf(h.x) < 107, where(h))
 })
 
 test('A pot thrown at the ring of the rope pours itself, and the rope is there', () => {
@@ -259,6 +270,24 @@ test('What had ink has it after loading, and nobody falls while it is being reme
   run('use', 1)
   run('', 200)
   assert.ok(!real(game, 'manhole') && w.carried)
+})
+
+test('What ink holds her on is there from the first moment', () => {
+  const kept = {
+    ...def.fresh,
+    fills: ['tower-a<tower-a', 'tower-b<tower-a'],
+    good: ['tower-a', 'tower-b'],
+  }
+  for (const [col, row] of [
+    [105, 18],
+    [118, 16],
+    [111, 17],
+  ]) {
+    const { h, run } = open({ ...def, fresh: kept }, at(col, row))
+    Object.assign(h, at(col, row))
+    run('', 60)
+    assert.equal(where(h), col + ',' + row)
+  }
 })
 
 test('Ink never closes a hole on her', () => {

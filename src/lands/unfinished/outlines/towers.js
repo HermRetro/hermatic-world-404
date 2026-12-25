@@ -1,6 +1,7 @@
 import { at } from '../../kit/place.js'
 import { cream, ink, peach } from '../../../art/brush.js'
 import { drawn } from '../parts/drawn.js'
+import { loft } from '../parts/loft.js'
 import { pencilled } from '../parts/pencil.js'
 
 // Two versions of one tower, line over line. They share the wall at column 108, and its foot is pencil: as long as
@@ -227,6 +228,8 @@ export const towers = [
     gaps: [{ at: [119, 36], wide: 2 }],
   }),
   at(wall, 35, pencilled({ id: 'foot-line', dx: -8, to: [0, -2], until: 'foot' })),
+  // 12. The lit room in the broad tower has its door in the slim one.
+  at(wall, 16, loft({ id: 'loft', between: ['tower-a', 'tower-b'], wide: 7, high: 4 })),
 
   // The steps to the top of the one thing in colour.
   drawn({
