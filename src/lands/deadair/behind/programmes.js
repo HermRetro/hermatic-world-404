@@ -1,5 +1,6 @@
 import { alongOf, behindOf, lift } from '../../kit/behind/stage.js'
-import { smooth, toward } from '../../kit/behind/marks.js'
+import { smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { speck } from '../../kit/paint/raster.js'
 import { noisy } from '../look/ghosts.js'
 import { sun } from '../look/far.js'

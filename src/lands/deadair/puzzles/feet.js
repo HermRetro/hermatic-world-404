@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { decor } from '../../kit/paint/decor.js'
 import { at } from '../../kit/place.js'
-import { act } from '../../stance.js'
+import { act } from '../../kit/stance.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { sign } from '../../kit/parts/notes/sign.js'
 import { plate } from '../../kit/parts/switches/plate.js'

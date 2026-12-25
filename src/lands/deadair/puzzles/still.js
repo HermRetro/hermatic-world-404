@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { person } from '../../kit/parts/people.js'
+import { person } from '../../kit/parts/folk/person.js'
 import { hatched } from '../animals.js'
 import { herd } from '../parts/walkers.js'
 import { brooded, nestling } from '../parts/nest.js'

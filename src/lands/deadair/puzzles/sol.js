@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { keepsakeFor, letterFor, person } from '../../kit/parts/people.js'
+import { keepsakeFor, letterFor, person } from '../../kit/parts/folk/person.js'
 import { loanOf } from '../../kit/parts/loads/lent.js'
 import { ink } from '../../../art/brush.js'
 import { channelOf, tune } from '../channels.js'

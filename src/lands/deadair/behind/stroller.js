@@ -1,5 +1,5 @@
 import { groundAt } from '../../kit/behind/stage.js'
-import { toward } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { noisy } from '../look/ghosts.js'
 import { xOf } from '../places.js'
 import { heard, lookOf, names, stood } from './where.js'

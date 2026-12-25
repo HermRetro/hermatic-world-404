@@ -4,7 +4,7 @@ import { decor } from '../../kit/paint/decor.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { loanOf } from '../../kit/parts/loads/lent.js'
 import { rest } from '../../kit/parts/loads/rest.js'
-import { spring } from '../../kit/parts/machinery.js'
+import { spring } from '../../kit/parts/movers/machinery.js'
 import { channelOf } from '../channels.js'
 import { programmes } from '../rooms/programmed.js'
 

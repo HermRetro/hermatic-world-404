@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { person } from '../../kit/parts/people.js'
+import { person } from '../../kit/parts/folk/person.js'
 import { applauseCord, applauseSign } from '../parts/applause.js'
 import { flock } from '../parts/starlings.js'
 import { valve } from '../parts/valve.js'

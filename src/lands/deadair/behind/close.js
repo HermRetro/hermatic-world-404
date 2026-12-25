@@ -1,5 +1,6 @@
 import { alongOf, behindOf, lift } from '../../kit/behind/stage.js'
-import { hull, limb, once, toward } from '../../kit/behind/marks.js'
+import { hull, limb, once } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { names, stood } from './where.js'
 
 // Between her and whoever is watching works a crew that nobody has told to go home. In the calm rooms one sees

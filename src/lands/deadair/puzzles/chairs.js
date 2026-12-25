@@ -1,6 +1,6 @@
 import { at } from '../../kit/place.js'
 import { chair } from '../../kit/parts/loads/chair.js'
-import { person } from '../../kit/parts/people.js'
+import { person } from '../../kit/parts/folk/person.js'
 import { belongs, untouched } from '../parts/belongs.js'
 import { episode, partOf, roofLamp } from '../parts/episode.js'
 import {
