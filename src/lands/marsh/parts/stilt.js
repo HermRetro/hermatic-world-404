@@ -371,18 +371,22 @@ const kind = {
     openings(w, view, (left, top, right, bottom) => ctx.rect(left, top, right - left, bottom - top))
     ctx.clip()
     const band = [edgeOf(land, 28), edgeOf(land, 28) + 9]
+    // The branches of the nest are painted farther out than its solid squares.
+    const rim = [edgeOf(land, 8) - 2, edgeOf(land, 10) + 4]
     for (const [n, foot] of [legs.up, legs.down].entries()) {
       const lift = bedUnder(it, w, 0) - foot.y
       const raised = !n && legs.u > 0
       // Its knee bends backwards. In the air the leg is folded under her.
       const knee = {
-        x: foot.x - it.side * (raised ? 26 : 5),
+        x: foot.x - it.side * 5,
         y: raised ? Math.min(edgeOf(land, kneeRow), foot.y - 19 * 16) : edgeOf(land, kneeRow),
       }
-      if (raised) knee.y = Math.max(knee.y, hip - 30)
+      // Higher than this the feathers would hide where the leg hangs on.
+      if (raised) knee.y = Math.max(knee.y, hip + 48)
       look.thigh(b, knee, { x: it.mid + (foot.x > it.mid ? 16 : -16), y: hip + 10 }, it.side)
       const boards = w.plane.boards(foot.x, band[0] + 1) || lift === 0
-      look.shank(b, foot.x, knee.y, foot.y, boards ? band : null)
+      const atRim = Math.abs(foot.x - footX(it, nestStand + 1)) < 24
+      look.shank(b, foot.x, knee.y, foot.y, atRim ? rim : boards ? band : null)
     }
     ctx.restore()
     look.body(b, it.mid, hip - 16, it.side)
