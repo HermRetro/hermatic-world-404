@@ -18,7 +18,7 @@ import { paint, resize, crossing, layers } from '../scene/render.js'
 import { chart } from './chart.js'
 import { journal } from './journal.js'
 import { aloud } from './aloud.js'
-import { clearProgress, loadProgress, recordEvent, saveUnseen } from '../game/progress.js'
+import { loadProgress, recordEvent, saveUnseen, startOver } from '../game/progress.js'
 
 const sound = soundtrack()
 function activate() {
@@ -274,8 +274,7 @@ dialog.oncancel = (e) => {
 }
 $('#again').onclick = () => {
   if (panel !== 'confirm') return show('confirm')
-  clearProgress(storage)
-  restart(newGame())
+  restart(startOver(game, storage))
 }
 function restart(next) {
   gate.clear()

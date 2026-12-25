@@ -79,6 +79,10 @@ export function newGame() {
     checkpoint: start,
     atCamp: start,
     saveAge: Infinity,
+    // Whether the last attempt to save failed.
+    unsaved: false,
+    // How often somebody has started over. A save of an earlier round is given up.
+    round: 0,
     phase: 'playing',
     started: false,
     notice: '',

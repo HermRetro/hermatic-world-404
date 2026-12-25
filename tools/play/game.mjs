@@ -73,7 +73,7 @@ function savedWith(found) {
   const kept = {}
   const g = newGame()
   g.country = { found }
-  saveProgress(g, { setItem: (name, text) => (kept[name] = text) })
+  saveProgress(g, { getItem: () => null, setItem: (name, text) => (kept[name] = text) })
   return kept
 }
 

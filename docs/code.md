@@ -11,7 +11,7 @@ src/
   opening/             the world being made while the game downloads, up to its first picture
   page/                the running page: loop, keyboard and touch, journal, maps, shelf, reader, styles
   native/              display, keys and layers of the desktop player
-  game/                one game: rules of a step, saves, what counts as complete
+  game/                one game: rules of a step, saves and how they are joined, what counts as complete
   character/           the girl: figure, poses, stances, clothes, movement of the old trails
   scene/               one picture of the game: camera, title, crossings, order of the layers
   lighting/            lamps, mist, reflections and particles over the picture
@@ -104,7 +104,7 @@ tools/                 builds, exports and checks
   lands/               pictures, checks and plans of lands; agreed.mjs is what they promised each other
     faults/            what check.mjs looks for, one file for each kind of fault
   play/                the finished page held open, for somebody who plays it by hand
-tests/                 the same folders as src/: character/, frontier/, interiors/, nature/, page/, scene/, trails/
+tests/                 the same folders as src/: character/, frontier/, game/, interiors/, nature/, page/, scene/, trails/
   helpers/             land.mjs opens a land, lane.mjs a bare one to measure her in, site.mjs the built page
   lands/               lands and their tools; kit/ the kit; benches/ small lands only for tests
   tools/               the tools and the adapter

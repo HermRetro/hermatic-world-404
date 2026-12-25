@@ -52,6 +52,10 @@ export const keep = (w) => ({
   ...w.memories(),
 })
 
+/** What the lands raised since the last save began with, as `kept` of a save. */
+export const begun = (w) => w.begun
+/** What `keep` gave has been written down. */
+export const written = (w) => w.written()
 /** Whether something waits to be written down. */
 export const unwritten = (w) => w.unwritten()
 

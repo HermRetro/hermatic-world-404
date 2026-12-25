@@ -96,7 +96,7 @@ Letters and digits are things from the room's `things`. Their square is open and
 - It is loaded when she comes within 1500 px at the side or 1000 px above or below, or while its name is in `w.wanted`. It stays loaded until the game ends.
 - Things are awake within 900 by 620 px of her. Whatever is `always` never sleeps. A thing that `returns` goes home after two seconds of sleep, on the old road after three minutes, unless `w.kept(it)`.
 - A load taken into another land goes home as soon as she leaves that land, unless something holds it. Loads stay where she left them on lifts, plates and water.
-- **Saved** are `w.found` (every kept name), `land.kept`, rooms seen, visits and where she rested. **Not saved** are `land.state`, signals set without `keep`, and where things lie. After loading, `land.state` is `{}`, `ground` runs, every thing starts at home, then `start` runs. Winding back never changes what is saved. Neither that nor a cut may ever take away a square, a page or a tool.
+- **Saved** are `w.found` (every kept name), `land.kept`, rooms seen, visits and where she rested. A save only writes what has changed on this page since it last looked, name by name and value by value, so two tabs with the same game and an older page with a newer save lose nothing. **Not saved** are `land.state`, signals set without `keep`, and where things lie. After loading, `land.state` is `{}`, `ground` runs, every thing starts at home, then `start` runs. Winding back never changes what is saved. Neither that nor a cut may ever take away a square, a page or a tool.
 
 ### Pages, and ground that changes
 
