@@ -880,7 +880,7 @@ They do not come back while she or a load is where they were. Three squares or l
 | option         | default | meaning                                                        |
 | -------------- | ------- | -------------------------------------------------------------- |
 | `wide`, `long` | 2, 4    | squares                                                        |
-| `force`        | 150     | px/s it takes. With a stone on her head she only runs 149      |
+| `force`        | 150     | px/s it takes. She runs 196, whatever she has on her head      |
 | `back`         | 0       | seconds until it has grown again; 0: broken for good, and kept |
 
 ```js

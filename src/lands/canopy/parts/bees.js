@@ -17,7 +17,7 @@ const homewards = 250
 const windy = 45
 const patience = 1.3
 
-/** The queen's box. It is so light that it hardly slows her down. */
+/** The queen's box. It is so light that she jumps as high with it as without. */
 export const queen = (more = {}) =>
   load({
     name: 'queen',

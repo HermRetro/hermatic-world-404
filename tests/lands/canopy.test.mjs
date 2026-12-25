@@ -168,7 +168,7 @@ test('First Weights: the stone goes, she flies up to the ledge', () => {
   run('', 60)
   assert.ok(w.carried, 'she has lifted it')
   near(first.sunk, 6, 0.1, 'it weighs as much on her head')
-  run('left', 30)
+  run('left', 60, () => col(h) < 153.5)
   run('right+use')
   let best = Infinity
   const up = run('right', 200, () => {

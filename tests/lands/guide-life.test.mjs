@@ -141,7 +141,7 @@ test('A boar: called against the wall it breaks', () => {
   run('right+jump', 90)
   walk('right', 22)
   run('', 20 * second, () => boar.mood === 'root' && Math.abs(boar.x - boar.homeX) < 9)
-  run('right', 40)
+  run('right', second, () => colOf(thing('stone')) > 24)
   run('right+use')
   assert.ok(run('', 8 * second, () => thing('wall').broken))
   assert.equal(w.carried, null)
