@@ -1,5 +1,6 @@
 // Sets the things of a land going, to see where they end up: gates that open, lifts that travel, levers
 // that change something elsewhere. This runs the real rules of the world, one step after the other.
+import { fits } from '../../src/lands/kit/body.js'
 import { wiresOf } from './specs.mjs'
 
 const dt = 1 / 120
@@ -141,6 +142,8 @@ export function prober(w, land, gear) {
   function attempt(it, x, y, how, signals, sets, places) {
     set(signals)
     const h = body(x, y)
+    // Where she could only have crept she lies down, or she would be pushed out, past a barred door even.
+    h.low = !fits(w, h, x, y)
     const watch = nearTo(h)
     for (let n = 0; n < 6; n++) step(h, idle)
     const known = new Set(signalsOn())

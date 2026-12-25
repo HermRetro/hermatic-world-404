@@ -4,6 +4,7 @@ import test from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
+import { door } from '../../src/lands/kit/parts/gates/door.js'
 import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
@@ -439,6 +440,21 @@ test('She walks over ground that bends, and a chain of pails takes her up', () =
   assert.deepEqual(been([at(6, 11, back)].flat()), [1, 0])
   const pails = at(28, 11, paddles({ id: 'pails', to: [0, -9] }))
   assert.deepEqual(been([at(6, 11, back), pails].flat()), [1, 1])
+})
+
+test('A door that is barred on its other side stays shut for whoever comes creeping', () => {
+  const low = [15, 14, 13].map((row) => [0, row, '#'.repeat(20)])
+  const wall = Array.from({ length: 13 }, (_, row) => [19, row, '#'])
+  const def = land([{ at: [0, 0], map: map(...wall, ...low) }], {
+    look,
+    things: [at(19, 17, door({ side: 'right', tall: 2 }))],
+  })
+  const far = (col) => {
+    const { nodes } = explore(def, { from: [80000 + col * 16 + 8, 6404 + 18 * 16 - 2] })
+    return nodes.map((node) => Math.floor((node.x - 80000) / 16))
+  }
+  assert.ok(Math.max(...far(17)) < 20)
+  assert.ok(Math.min(...far(24)) < 18)
 })
 
 test('A floor that is gone between two tries of a leap ends them, not the search', () => {
