@@ -319,3 +319,32 @@ test('Secret 8: up the stair of the old tower and along the gallery to the progr
   run('use', 1)
   assert.ok(has(world, 'page:programme'), 'she has it in her book')
 })
+
+test('Secret 11: whoever sits three seconds on the east ledge has seen the lamp in the boat', () => {
+  const world = stand(153, 36)
+  const him = world.land.state.behind.far.find((it) => it.name === 'lantern:waterworks')
+  assert.ok(him, 'he is out there')
+  sit(world, 2)
+  assert.ok(!has(world, 'lantern:waterworks'), 'two seconds are too short')
+  sit(world, 2)
+  assert.ok(has(world, 'lantern:waterworks'))
+  assert.ok(has(world.again(), 'lantern:waterworks'), 'and has seen it for good')
+})
+
+test('The great arrow points at the main wheel once in a game, and not before the third visit', () => {
+  const early = stand(136, 60, { visits: 1 })
+  early.run('', 90 * second)
+  assert.ok(!on(early, 'cursor'), 'the second visit is too early')
+  const world = stand(136, 60, { visits: 2 })
+  const arrow = world.land.state.behind.far.find((it) => it.name === 'cursor')
+  let came = 0
+  let was = false
+  const watch = () => {
+    if (arrow.here && !was) came++
+    was = arrow.here
+  }
+  world.run('', 240 * second, watch)
+  assert.equal(came, 1)
+  const later = world.again({ visits: 6 })
+  assert.ok(on(later, 'cursor'), 'it is kept')
+})

@@ -1,4 +1,5 @@
 import * as far from '../kit/behind/index.js'
+import { farBoat } from './parts/farboat.js'
 import { px, py } from './look/places.js'
 import { lower } from './secrets/lower.js'
 import { nave } from './secrets/nave.js'
@@ -10,8 +11,10 @@ export const finds = [upper, nave, lower]
 
 /** Who shows something from far behind the picture: the lantern, and once in a game the great pale arrow. */
 export const strangers = [
-  far.lanternFar({
+  farBoat({
     on: 'nave',
+    up: 74,
+    x: px(146),
     id: 'lantern:waterworks',
     from: { x: px(153) + 8, y: py(36) },
     // The middle of the Nave, where the big one comes up.
