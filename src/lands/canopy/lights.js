@@ -2,9 +2,23 @@ import { at } from '../kit/place.js'
 import { lamp } from '../kit/parts/lamps/lamp.js'
 
 // Every light belongs to somebody: storm lamps to the ways, paper ones to rooms, jars to stalls and moss to nobody.
-const jar = (col, row, more = {}) => at(col, row, lamp({ look: 'paper', hang: true, ...more }))
-const glass = (col, row, more = {}) =>
-  at(col, row, lamp({ look: 'jar', hang: true, radius: 52, ...more }))
+// A jar on a cord taps its hook once when the wind takes it.
+function hanging(options) {
+  const light = lamp({ hang: true, ...options })
+  const swing = light.kind.step
+  light.kind.step = (it, w, dt) => {
+    swing(it, w, dt)
+    const pull = Math.abs(it.air)
+    if (pull < 1) it.taut = false
+    if (pull < 1.15 || it.taut) return
+    it.taut = true
+    w.noise(it.look === 'jar' ? 'glass' : 'paper', it.x, it.y, { range: 180, volume: 0.28 })
+  }
+  return light
+}
+
+const jar = (col, row, more = {}) => at(col, row, hanging({ look: 'paper', ...more }))
+const glass = (col, row, more = {}) => at(col, row, hanging({ look: 'jar', radius: 52, ...more }))
 const moss = (col, row, dx = 0) => at(col, row, lamp({ look: 'moss', dx }))
 const storm = (col, row, more = {}) => at(col, row, lamp({ look: 'storm', ...more }))
 

@@ -57,13 +57,19 @@ const shaft = {
     ['wood', 17, 0.32],
   ],
 }
+// The moving lanes supply the upper wind. Only the loaded branches creak.
+const crowns = {
+  ...airs.treetops,
+  breath: [340, 0.9, 0.02],
+  small: airs.treetops.small.filter(([name]) => !name.includes('bough')),
+}
 const rooms = {
   '0,1': airs.den,
   '2,1': inn,
   '4,1': airs.parlour,
   '2,2': shaft,
 }
-export const voiced = (room) => ({ ...room, air: rooms[room.at.join()] ?? room.air })
+export const voiced = (room) => ({ ...room, air: rooms[room.at.join()] ?? room.air ?? crowns })
 
 export function music(w, land) {
   const { x, y, gliding } = w.hero

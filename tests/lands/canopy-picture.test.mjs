@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { music } from '../../src/lands/canopy/sound.js'
 import def from '../../src/lands/canopy/index.js'
 import { drifters } from '../../src/lands/canopy/behind/drifters.js'
 import { open } from '../helpers/land.mjs'
@@ -62,6 +63,7 @@ test('She tries on a hat, and does not take it', () => {
 })
 
 test('One wind goes through ribbons, wheels and leaves, and none of them moves in the lee', () => {
+  assert.equal(def.sound.wind, 0)
   const { land, run } = stand(121, 36)
   run('', 400)
   const flies = land.things.filter((it) => 'turn' in it && 'air' in it && it.up)
@@ -136,5 +138,14 @@ test('Nothing that was only put there bars a way', () => {
   for (const it of land.things) {
     if (!it.art || !it.word || !it.kind.box) continue
     assert.equal(it.kind.box(it, w), null, it.id + ' is in the way')
+  }
+})
+
+test('Only the finches bring the harp back while she glides', () => {
+  const { land, w } = stand(47, 5)
+  w.hero.gliding = true
+  for (const birds of [0, 1, 4, 8]) {
+    land.state.flyingFinches = birds
+    assert.deepEqual(music(w, land).mix, { lead: 1, second: birds / 8, floor: 0, beat: 0, run: 0 })
   }
 })

@@ -23,6 +23,8 @@ const canopy = {
   // Bark, moss, leaves and needles roll. Boards and the nest keep their edges.
   natural: new Set([1, 4, 5, 6]),
   rooms: rooms.map(voiced),
+  // Only the wind that carries her umbrella.
+  sound: { wind: 0 },
   music,
   look,
   dark,
