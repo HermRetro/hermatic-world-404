@@ -177,9 +177,17 @@ export const parlour = room(
     for (let u = -60; u < 64; u += 12) p.d('#ffcc87', u, 92, 4, 2)
     joined(p, parlourMap, '%', ['#3a1f2f', '#8a4a43', '#b0684c', '#ffcc87'])
     // The cupboard has a glass front, and something red goes round in it.
-    p.d('#23303c', -80, -32, 32, 32)
-    p.d('#3f6670', -78, -30, 2, 26)
-    p.d('#3f6670', -72, -30, 1, 26)
+    p.d('#23303c', -64, -32, 32, 32)
+    p.d('#3f6670', -62, -30, 2, 26)
+    p.d('#3f6670', -56, -30, 1, 26)
+    // What has gone round in it has left a scratch, round to the left and out at the open side.
+    for (let n = 0; n <= 26; n++) {
+      const a = 0.35 + (n / 26) * 3.6
+      p.d(n % 4 ? '#8fb7b4' : '#5f8a90', -48 + 11 * Math.cos(a), -17 + 11 * Math.sin(a), 1, 1)
+    }
+    p.d('#8fb7b4', -55, -28, 22, 1)
+    p.d('#8fb7b4', -55, -27, 1, 2)
+    for (let n = 0; n < 4; n++) p.d('#cfe8e0', -34 + 3 - n, -28 - n, 1, 2 * n + 1)
     for (const u of [8, 60]) p.d('#5c2f38', u + 4, 64, 4, 32)
     for (const [x, y, coat] of sitters) portrait(p, x, y, coat)
   },

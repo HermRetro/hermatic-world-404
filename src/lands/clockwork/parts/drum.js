@@ -11,6 +11,8 @@ const side = 14
 const half = (side * size) / 2
 // So far she and her things may be moved to find a place, in pixels.
 const aside = 24
+// Furniture is less particular.
+const wider = 72
 
 /** The squares of a drum after so many quarters to the right. `ladder` hangs in its upper opening. */
 function sheets(map, ladder) {
@@ -32,10 +34,10 @@ function fits(rows, x, y, w, h) {
   return true
 }
 
-function place(rows, x, y, w, h) {
+function place(rows, x, y, w, h, most = aside) {
   let best = null
-  for (let dy = -aside; dy <= aside; dy += 4)
-    for (let dx = -aside; dx <= aside; dx += 4) {
+  for (let dy = -most; dy <= most; dy += 4)
+    for (let dx = -most; dx <= most; dx += 4) {
       const far = Math.abs(dx) + Math.abs(dy)
       if ((best && far >= best.far) || !fits(rows, x + dx, y + dy, w, h)) continue
       best = { far, x: x + dx, y: y + dy }
@@ -75,7 +77,9 @@ function riders(it, w, way) {
     if (box.right < it.cx - half || box.left > it.cx + half) continue
     if (box.bottom < it.cy - half || box.top > it.cy + half) continue
     const [x, y] = [one.x - it.cx, one.y - tall / 2 - it.cy]
-    const to = place(rows, ...about(x, y, way), wide, tall)
+    const spot = about(x, y, way)
+    const to =
+      place(rows, ...spot, wide, tall) ?? (one === h ? null : place(rows, ...spot, wide, tall, wider))
     if (!to) return null
     found.push({ one, x, y, tall, to })
   }
@@ -149,7 +153,7 @@ function arrive(it, w) {
 
 // `up` is on while its upper opening is at the top and it stands.
 function tell(it, w, on = quarterOf(it) === 0) {
-  if (it.up && w.on(it.land, it.up) !== on) w.set(it.land, it.up, on)
+  if (it.sets && w.on(it.land, it.sets) !== on) w.set(it.land, it.sets, on)
 }
 
 const kind = {
@@ -203,7 +207,7 @@ const kind = {
  * - `keeps` the name in `land.kept` for the quarter it stands at, or `follow(w)`: the quarter it wants to be at
  * - `ladder` a ladder hangs from its upper opening
  * - `shafts` places outside, `[column, row, column, row]`, in which nobody may be when it turns
- * - `up` a signal that is on while it stands at quarter 0
+ * - `sets` a signal that is on while it stands at quarter 0
  * - `art(b, x, y, pose, w)` draws it; a pose is fifteen degrees
  *
  * @param {any} options

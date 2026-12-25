@@ -129,3 +129,120 @@ test('Puzzle 2: the lift is driven down, a longer way round drives it up, and it
   run('', 300)
   assert.equal(lift.along, lift.length)
 })
+
+/** One pull at a cord of the parlour, and the time the room takes for it. */
+function pull({ thing, w, run }) {
+  const cord = thing('cord-left')
+  thing('parlour').rest = 0
+  cord.kind.use(cord, w)
+  run('', 230)
+}
+const cell = (it) => [colOf(it.x) - 53, rowOf(it.y) - 1 - 43].join()
+
+test('Jack goes round in his cupboard to the right for ever, and comes out only to the left', () => {
+  // What is pulled, and with which pull he is out; 0 is never.
+  const strings = {
+    RRRRRRRRR: 0,
+    LLLL: 4,
+    RL: 2,
+    RRLL: 4,
+    RRRLLL: 6,
+    LRLRLLLL: 8,
+    LLRRLLLL: 8,
+    LLLRLL: 6,
+  }
+  for (const [string, last] of Object.entries(strings)) {
+    const world = start(49, 52)
+    const { thing, w, run, land } = world
+    const it = thing('jack')
+    const cord = thing('cord-left')
+    let pulls = 0
+    let out = 0
+    for (const way of string) {
+      cord.way = () => (way === 'R' ? 1 : -1)
+      pull(world)
+      run('', 60)
+      pulls++
+      if (!out && w.on(land, 'jack')) out = pulls
+    }
+    assert.equal(out, last, string)
+    if (!out) assert.ok(it.caged && it.kind.prompt(it) === null, string)
+  }
+})
+
+test('Puzzle 6: with one wheel more the parlour turns to the left, and gives Jack back', () => {
+  const world = start(42, 52)
+  const { w, h, run, thing, land, use, walk, reload } = world
+  const train = thing('parlour-train')
+  const room = thing('parlour')
+  const shaft = () => train.wheels[1].now
+  const wait = () => run('', 330)
+  assert.equal(shaft(), 1)
+  w.gear.tools.carry.lift(thing('wheel-a'))
+  shift(world, null, 'low-1')
+  // Three in a ring: the cord goes, and nothing else does.
+  walk(51)
+  use('Pull')
+  wait()
+  assert.equal(room.quarter, 1)
+  shift(world, 'pin-k', null)
+  walk(51)
+  use('Pull')
+  wait()
+  assert.equal(room.quarter, 1, 'without a wheel between them it stands')
+  // She loads a game with the wheel on her head: it is back on its pin, and the other where she hung it.
+  reload()
+  assert.equal(thing('pin-k').has?.name, 'wheel-k')
+  assert.equal(thing('low-1').has?.name, 'wheel-a')
+  shift(world, 'pin-k', 'low-2')
+  run('', 10)
+  assert.equal(shaft(), -1)
+  walk(51)
+  for (let n = 0; n < 4; n++) {
+    assert.ok(!w.on(land, 'jack'))
+    use('Pull')
+    wait()
+  }
+  assert.equal(room.quarter, 1)
+  assert.ok(w.on(land, 'jack') && w.kept(train))
+  run('', 300)
+  const jack = thing('jack')
+  assert.equal(rowOf(jack.y), 72, where(jack))
+  assert.ok(jack.up > 30, 'he has come up')
+  // She goes down to him the way he went: three quarters on, the room is open to her side and down.
+  for (let n = 0; n < 3; n++) {
+    use('Pull')
+    wait()
+  }
+  assert.ok(run('right', 200, () => rowOf(h.y) > 60) || rowOf(h.y) > 56, where(h))
+  run('', 200)
+  run('right', 60)
+  run('', 200)
+  assert.equal(rowOf(h.y), 72, where(h))
+  // A wheel on his hat turns where it would turn on her head.
+  const wheel = thing('wheel-m') ?? thing('wheel-b')
+  w.gear.tools.carry.lift(wheel)
+  world.to(jack.x)
+  use('Place')
+  assert.ok(jack.has === wheel)
+  assert.equal(jack.y - (wheel.y - 16), 50)
+  use('Lift')
+  assert.ok(w.carried === wheel && !jack.has)
+  run('down+use', 2)
+  run('', 30)
+  // Standing on him she presses him in, and a jump from him goes six squares up.
+  Object.assign(jack, { x: at(110, 0).x, y: at(0, 76).y })
+  Object.assign(h, { x: jack.x, y: jack.y - 20, vx: 0, vy: 0, ground: null })
+  run('', 60)
+  h.y = jack.y - 60
+  run('', 60)
+  assert.ok(h.ground === jack && jack.up < 24)
+  const from = h.y
+  run('jump', 1)
+  let top = h.y
+  run('jump', 120, () => ((top = Math.min(top, h.y)), false))
+  assert.ok(from - top > 88 && from - top < 104, 'she rose ' + (from - top))
+  // From now on his home is down here.
+  reload()
+  assert.equal(where(thing('jack')), '55,72')
+})
