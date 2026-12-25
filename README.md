@@ -64,12 +64,20 @@ There is no fighting, and nobody can lose. Water, thorns and the dark only put h
 | S or down              | sit; with a direction crawl, with Space drop through boards, in water dive |
 | E                      | whatever its button says: take, talk, read, pull, ride                     |
 | R                      | back to the last camp                                                      |
-| M                      | the journal with the map, and with what she has found                      |
+| M                      | the journal, map, field notes and what she has found                       |
 | Esc                    | pause                                                                      |
 
 Touchscreens show buttons for the same keys: the arrows on the left, Down, Jump and E on the right, and a ladder button for Up wherever it is of use. Several can be held at once, and a finger may slide from Down to an arrow, to Jump or to E.
 
-What she finds in the lands is saved within a second. On the old road and its side trails a campfire saves what she has collected, and until then a closed tab loses it. Every visit begins at Sunset Lake. Saves stay in the browser or the desktop application and are not shared between them. Older saves keep everything they hold. Start over asks first and then clears the save. Where the browser allows no storage the game still works until the tab is closed. Another tab in front pauses it.
+What she finds in the lands is saved within a second. On the old road and its side trails a campfire saves her discoveries. Every visit begins at Sunset Lake. Saves stay in the browser or the desktop application and are not shared between them. Older saves keep everything they hold. Start over asks first and then clears the save. Where the browser allows no storage the game still works until the tab is closed. Another tab in front pauses it.
+
+### Field notes
+
+Press M and choose **Field notes**. Each page starts with the place, time and weather. Sketch with a finger or mouse, or hold Space and move with the arrows. On the desktop player choose **Sketch** and press Enter when the drawing is done. You can write an observation and attach a page you have found.
+
+**Pin note** saves the page immediately. Use **Move pin** to mark another spot. To link two notes, choose **Thread**, turn to the other note and choose **Tie thread**. Follow the same steps to cut it. In the browser you can also tap a pin on the map to open its note.
+
+The percentage in the journal covers the old trail and the voyage. You can keep exploring after restoring the Observatory.
 
 The first picture needs only a small part of the game. Each land, each region of the voyage and the larger parts of the old road are downloads of their own and arrive before she gets there.
 
