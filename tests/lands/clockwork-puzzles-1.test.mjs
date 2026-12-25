@@ -226,7 +226,7 @@ test('Puzzle 6: with one wheel more the parlour turns to the left, and gives Jac
   use('Place')
   assert.ok(jack.has === wheel)
   assert.equal(jack.y - (wheel.y - 16), 50)
-  use('Lift')
+  use('Take')
   assert.ok(w.carried === wheel && !jack.has)
   run('down+use', 2)
   run('', 30)
