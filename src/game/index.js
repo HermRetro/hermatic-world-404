@@ -129,10 +129,12 @@ export function respawn(g) {
     Object.assign(g.hero, { x, y, lastFloor: y, ground: nearest(x, camp.trail) })
   }
 }
+// A lift hangs a little before the end of its walk. Whoever has run to the end is still beside it.
+const reaches = ({ kind }) => (kind === 'lift' ? 40 : 23)
 export function nearbyAccess(h) {
   if (!h.ground) return null
-  return nearbyShafts(h.x - 23, h.x + 23).find(
-    (s) => Math.abs(s.x - h.x) < 23 && (h.ground === s.top || h.ground === s.bottom),
+  return nearbyShafts(h.x - 40, h.x + 40).find(
+    (s) => Math.abs(s.x - h.x) < reaches(s) && (h.ground === s.top || h.ground === s.bottom),
   )
 }
 // Down is for sitting as well: it only opens what is right where she stands.

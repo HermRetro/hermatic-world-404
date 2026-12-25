@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { offer } from '../../src/lands/index.js'
+import { nearbyAccess } from '../../src/game/index.js'
 import { floorAt } from '../../src/trails/atlas.js'
 import { places } from '../../src/lands/road/blocks/places.js'
 
@@ -54,6 +55,16 @@ test('Under the wheel at the rockfall E goes down, and the notice about the boat
   run('', 10)
   assert.ok(h.x < 1335 && h.x > 1305)
   assert.equal(offer(g, {}), null)
+})
+
+test('Whoever runs to the end of the high walk can take the lift from there', () => {
+  const [x, y] = [3058, floorAt(3058, 'Bell Tower')]
+  const { h, g, run } = road(78)
+  Object.assign(h, { x, y, lastFloor: y, ground: null })
+  g.trail = 'Bell Tower'
+  run('', 30)
+  assert.ok(h.y === Math.round(y) || Math.abs(h.y - y) < 1)
+  assert.equal(nearbyAccess(h)?.kind, 'lift')
 })
 
 test('She can be as fast as she likes and never has it in her way', () => {
