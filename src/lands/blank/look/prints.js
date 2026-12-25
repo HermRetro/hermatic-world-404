@@ -1,8 +1,9 @@
 // What is on the sheet and never moves: fibres, the fold, the walls of the House, what is printed on the
 // Stamp, the windows that show through, the barrel. Painted once into the ground, square by square.
-import { window } from './frames.js'
 import { house, opposite, picture, ruled, sheet, stamp } from './places.js'
+import { window } from './frames.js'
 import { pressed as flowers } from './pressed.js'
+import { print, printed } from './print.js'
 import { ink } from '../parts/line/paint.js'
 
 const inFront = (col) => col >= sheet.left && col < sheet.right
@@ -94,47 +95,9 @@ function barrel(b, s, c, r) {
   for (const v of [10, 11, 34, 35]) b.d('#e9e4d4', x + 2, s.y + v, 28, 1)
 }
 
-// Small and carefully printed: a lake, a cabin, a fire. Everything in lines that lie one way.
 function printing(b, s, c, r) {
   if (c !== stamp.left || r !== stamp.top) return
-  const x = s.x - 8 + 10
-  const y = s.y + 9
-  const [w, h] = [204, 62]
-  const grey = '#8f8c94'
-  b.d(ink, x, y, w, 1)
-  b.d(ink, x, y + h - 1, w, 1)
-  b.d(ink, x, y, 1, h)
-  b.d(ink, x + w - 1, y, 1, h)
-  const hill = (u) => Math.round(22 + 7 * Math.sin(u * 0.034) + 4 * Math.sin(u * 0.09 + 1))
-  for (let u = 2; u < w - 2; u++) {
-    const top = hill(u)
-    b.d(ink, x + u, y + top, 1, 1)
-    for (let v = top + 2; v < 38; v++) if ((u + v) % 4 === 0) b.d(grey, x + u, y + v, 1, 1)
-    for (let v = 39; v < h - 3; v += 3)
-      if (Math.sin(u * 0.11 + v * 1.7) > -0.35) b.d(v < 45 ? grey : ink, x + u, y + v, 1, 1)
-  }
-  for (let u = 3; u < w - 3; u += 1) if (u % 5) b.d(ink, x + u, y + 38, 1, 1)
-  // The sun above the lake, half down.
-  for (let v = 0; v < 12; v++) {
-    const half = Math.round(Math.sqrt(144 - (11 - v) ** 2))
-    b.d('#f4efdf', x + 60 - half, y + 26 + v, 2 * half, 1)
-    b.d(ink, x + 60 - half, y + 26 + v, 1, 1)
-    b.d(ink, x + 59 + half, y + 26 + v, 1, 1)
-  }
-  // The shore with the cabin and its fire.
-  b.d('#f4efdf', x + 118, y + 38, 80, 5)
-  b.d(ink, x + 116, y + 43, 84, 2)
-  b.d(ink, x + 150, y + 27, 26, 16)
-  for (let n = 0; n < 9; n++) b.d(ink, x + 147 + n * 2, y + 26 - n, 32 - n * 4, 1)
-  b.d('#f4efdf', x + 156, y + 32, 6, 6)
-  b.d('#f4efdf', x + 168, y + 31, 5, 12)
-  b.d(ink, x + 134, y + 41, 8, 2)
-  for (const [u, v, k] of [
-    [136, 36, 5],
-    [138, 32, 8],
-    [140, 37, 4],
-  ])
-    b.d(ink, x + u, y + v, 1, k)
+  printed(b.d, s.x - 8 + print.dx, s.y + print.dy, { ink, grey: '#8f8c94', paper: '#f4efdf' })
 }
 
 // On the old page the sheet was ruled, and somebody had once put a cup down on it.
@@ -177,22 +140,6 @@ function wardrobe(b, s, c, r) {
   b.d('#ed965b', x + 44, s.y + 42, 1, 3)
 }
 
-// Where the Stamp sticks in front, its edge has pressed through.
-function pressed(b, s, c, r) {
-  const { left, right, top, bottom } = stamp
-  const [a, z] = [opposite(right - 1), opposite(left)]
-  if (c < a || c > z || r < top || r >= bottom) return
-  const [x, tone] = [s.x - 8, '#222848']
-  const teeth = (along, at, flat) => {
-    for (let n = 0; n < 16; n += 8)
-      b.d(tone, along ? x + n : at, along ? at : s.y + n, flat ? 5 : 1, flat ? 1 : 5)
-  }
-  if (r === top) teeth(true, s.y, true)
-  if (r === bottom - 1) teeth(true, s.y + 15, true)
-  if (c === a) teeth(false, x, false)
-  if (c === z) teeth(false, x + 15, false)
-}
-
 function peg(b, s, c, r) {
   if (r !== 0 || !pegs.includes(inFront(c) ? c : opposite(c))) return
   const y = s.y + 1
@@ -225,7 +172,7 @@ function knob(b, s, c, r) {
   side('#d48a59', 5, 2, 4, 1)
 }
 
-const today = [wardrobe, pressed, window, corners, home, barrel, printing]
+const today = [wardrobe, window, corners, home, barrel, printing]
 
 function prints(b, spot, kinds, scene) {
   const c = spot.col - col0

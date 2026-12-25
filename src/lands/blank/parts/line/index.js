@@ -21,7 +21,7 @@ const foothold = {
   always: true,
   floorAt: { kind: 'boards', slip: slide, firm: true, hers: true },
   start(it) {
-    Object.assign(it, { on: null, next: {} })
+    Object.assign(it, { on: null, next: {}, left: null })
     it.land.state.foot = it
   },
   floor(it, x, w) {
@@ -119,12 +119,13 @@ function ink(it, w, h) {
 function look(it, w, h, dt) {
   const choice = h.choice ?? 0
   it.next = {}
+  // Half a step off a thing the line already holds her, but it is that thing she comes from.
+  if (it.on) it.left = null
+  else if (h.ground !== it) it.left = h.ground
   for (const way of [-1, 1]) {
     const corner = it.on ? endOf(it.on, way) : h.ground ? cornerAhead(w, h, it.land, it, way) : null
     if (!corner) continue
-    it.next[way] = it.on
-      ? fromLine(it, w, h, corner, way, choice)
-      : offGround(it, h, corner, way, choice)
+    it.next[way] = it.on ? fromLine(it, w, h, corner, way, choice) : offGround(it, corner, way, choice)
   }
   const way = Math.sign(h.vx)
   const next = way && !it.on && it.next[way]
@@ -142,7 +143,7 @@ function fromLine(it, w, h, corner, way, choice) {
   return onward(corner, way, choice, there(it.paper, ground))
 }
 
-function offGround(it, h, corner, way, choice) {
+function offGround(it, corner, way, choice) {
   const { edge, ground, whole } = corner
   if (!whole) {
     // Off a thing in the middle of a square, the line begins right there.
@@ -150,7 +151,7 @@ function offGround(it, h, corner, way, choice) {
     return !corner.tilt && it.paper.free(stroke) ? { ...stroke, edge } : null
   }
   // What only stands about leaves her level, unless she asks for more.
-  const loose = h.ground?.land && h.ground !== it && corner.tilt !== -choice
+  const loose = it.left?.land && corner.tilt !== -choice
   const next = onward(loose ? { ...corner, tilt: 0 } : corner, way, choice, there(it.paper, ground))
   return next && { ...next, edge }
 }

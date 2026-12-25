@@ -31,7 +31,19 @@ const paperKite = still(64, 64, (b) => {
   b.d(ink, 12, 24, 41, 1)
 })
 
-function string(b, { ox, oy, W, H }) {
+// How the kite moves once there is wind: a little to the side and up, and never far from its string.
+function pull({ w, land, t }) {
+  if (w.reduced || !w.on(land, 'wind')) return { x: 0, y: 0, blown: 0 }
+  return {
+    x: Math.round(3 * Math.sin(t * 0.8)),
+    y: Math.round(-3 - 3 * Math.sin(t * 1.3)),
+    blown: t * 3,
+  }
+}
+
+function string(b, view) {
+  const { ox, oy, W, H } = view
+  const { x: aside, y: lift, blown } = pull(view)
   const from = [across(house.left + 4), down(house.ridge)]
   const to = [across(kite.col), down(kite.row)]
   for (let n = 0; n < to[0] - from[0]; n++) {
@@ -40,11 +52,12 @@ function string(b, { ox, oy, W, H }) {
   }
   // Its tail, three bows on a bent thread.
   for (let n = 0; n < 70; n++) {
-    const x = to[0] + 4 + Math.round(5 * Math.sin(n * 0.13))
-    b.d(faint, x, to[1] + 22 + n, 1, 1)
+    const x = to[0] + aside + 4 + Math.round((blown ? 3 + n * 0.09 : 5) * Math.sin(n * 0.13 - blown))
+    const y = to[1] + lift + 22 + n
+    b.d(faint, x, y, 1, 1)
     if (n % 22 === 16) {
-      b.d(ink, x - 5, to[1] + 21 + n, 4, 3)
-      b.d(ink, x + 2, to[1] + 21 + n, 4, 3)
+      b.d(ink, x - 5, y - 1, 4, 3)
+      b.d(ink, x + 2, y - 1, 4, 3)
     }
   }
 }
@@ -60,5 +73,6 @@ export function paintSights(b, view) {
   }
   string(b, view)
   pole(b.ctx, across(poleFoot), down(stamp.top))
-  paperKite(b.ctx, across(kite.col), down(kite.row) + 32)
+  const { x, y: lift } = pull(view)
+  paperKite(b.ctx, across(kite.col) + x, down(kite.row) + 32 + lift)
 }
