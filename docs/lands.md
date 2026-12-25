@@ -102,7 +102,7 @@ Letters and digits are things from the room's `things`. Their square is open and
 
 ### What options are called
 
-One name means one thing in every part, and a part that is given an old name says the new one. `speed` and `pace` are pixels a second, `pace` for whatever walks or follows her. `period` is the seconds of one whole move: a swing to and fro, a turn, water from one level to the next. `brisk` is a factor on the usual speed. `seconds` is how long something stays on, `wait` how long it stands at an end, `after` how long until it begins. `back` is what brings it home, of a room or a piece the wall behind; `reverse` the signal at which it runs the other way. `up` is pixels over the floor, `rise` and `sink` are squares. `style` is what it is made of (`'wood'`, `'iron'`, `'stone'`, `'brass'`), `look` which of its shapes it has, `tone` its colour.
+One name means one thing in every part, and a part that is given an old name says the new one. `speed` and `pace` are pixels a second, `pace` for whatever walks or follows her. `period` is the seconds of one whole move: a swing to and fro, a turn, a snake one square on, water from one level to the next. `brisk` is a factor on the usual speed. `seconds` is how long something stays on, `wait` how long it stands at an end, `after` how long until it begins. `back` is what brings it home, of a room or a piece the wall behind; `reverse` the signal at which it runs the other way. `up` is pixels over the floor, `rise` and `sink` are squares. `style` is what it is made of (`'wood'`, `'iron'`, `'stone'`, `'brass'`), `look` which of its shapes it has, `tone` its colour.
 
 ### Pages, and ground that changes
 
@@ -203,7 +203,7 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | `step(it, w, dt)`            | 120 times a second while it is awake and on a page that shows                                                              |
 | `leave(it, w)`               | its page went; what it still holds for that moment ends here. `beat(it, w)`: the held beat of 4:04 is over                 |
 | `use(it, w, h)`              | E; answers an event for her gesture and the sound (`operate` if nothing)                                                   |
-| `prompt(it, w)`              | the word on the button, or null when it does not answer now                                                                |
+| `prompt(it, w)`              | the word on the button, best one of `prompts` in `src/lands/words.js`, or null when it does not answer now                 |
 | `wants(it, w, load)`         | the word instead of `prompt` while she carries something; without it `prompt` answers then too, except on loads and `both` |
 | `first(it, w)`               | px by which it is preferred when several are in reach                                                                      |
 | `touch(it, w, h)`            | every step in which she overlaps it, after she has moved                                                                   |

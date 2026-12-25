@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { flock } from '../../../src/lands/kit/behind/index.js'
+import { snake } from '../../../src/lands/kit/parts/creatures/index.js'
 import { open } from '../../helpers/land.mjs'
 import { lane } from '../../helpers/lane.mjs'
 import machines from '../benches/machines.js'
@@ -343,7 +345,7 @@ test('Whoever writes an option by its old name is told the new one', () => {
     speed: [() => wheel({ speed: 4 }), () => cart({ to: [9, 0], speed: 2 })],
     back: [() => belt({ back: 'reversed' })],
     up: [() => pan({ up: 3 })],
-    pace: [() => vessel({ w: 4, h: 2, pace: 7 })],
+    pace: [() => vessel({ w: 4, h: 2, pace: 7 }), () => snake({ pace: 0.4 }), () => flock({ pace: 2 })],
     style: [
       () => spring({ style: 'drum' }),
       () => wire({ path: [[0, 0], [2, 0]], style: 'rope' }), // prettier-ignore

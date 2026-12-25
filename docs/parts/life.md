@@ -417,7 +417,7 @@ p: skip({ id: 'skip', over: [128, 0] }), // bench creatures
 
 Made of squares: a bridge that travels along a path. Its square is where its head begins; every square of it is solid, 16 by 16 px, but it does not carry her along.
 
-`path: [[8, 0]]` corners in **squares**; `loop: false`; `length: 5`; `pace: 0.5` seconds a square; `tune: 'lullaby'`; `made` where its squares are from, see [strange](strange.md). It eats loads of 0.5 or less before its head and is one longer for each. Awake wherever she is.
+`path: [[8, 0]]` corners in **squares**; `loop: false`; `length: 5`; `period: 0.5` seconds a square; `tune: 'lullaby'`; `made` where its squares are from, see [strange](strange.md). It eats loads of 0.5 or less before its head and is one longer for each. Awake wherever she is.
 
 ```js
 q: snake({ id: 'snake', path: [[0, -2], [4, -2], [4, 0]] }), // bench creatures
@@ -614,7 +614,7 @@ far.lanternFar({ on: 'far', id: 'lamp', from: ledge, hint: { x: ledge.x + 200, y
 
 ### `far.flock`
 
-`far.flock({ on, x, y, kind: 'fish', many: 54, span: [190, 44], pace: 1, hint })`: a shoal; `fish`, `birds` or `moths`.
+`far.flock({ on, x, y, kind: 'fish', many: 54, span: [190, 44], brisk: 1, hint })`: a shoal; `fish`, `birds` or `moths`.
 
 ### `gardener`
 

@@ -587,7 +587,7 @@ test('The snake of squares is a bridge that moves, grows and falls asleep', () =
   ]
   const { w, h, run, thing } = den(
     rows,
-    { s: life.snake({ id: 'snake', path: [[20, 0]], length: 4, pace: 0.4 }), b: [] },
+    { s: life.snake({ id: 'snake', path: [[20, 0]], length: 4, period: 0.4 }), b: [] },
     {},
     at(30, 17),
   )
