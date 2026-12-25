@@ -10,8 +10,11 @@ import { hands, mouthY } from '../../../src/lands/kit/gear/cable.js'
 import { goat } from '../../../src/lands/kit/parts/creatures/goat.js'
 import { socket } from '../../../src/lands/kit/parts/sockets/socket.js'
 import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
+import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
+import { exchange } from '../../../src/lands/kit/parts/sockets/exchange.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
+import { square } from '../../../src/lands/kit/parts/squares/square.js'
 
 const size = 16
 /** Puts her down in a piece, on a square of its map. */
@@ -398,6 +401,40 @@ test('Things in a room work while it moves, and rooms may lie in rooms', () => {
   assert.ok(land.things.includes(v))
 })
 
+test('What is not there yet, and a square still held in its place, does not hold up a piece', () => {
+  const box = piece({ id: 'box', corner: [8, 12], map: Array(3).fill('====') })
+  const held = square({
+    id: 'held',
+    from: 'brick',
+    place: (w, it) => [it.box.x, it.box.y - 16],
+  })
+  for (const one of [held, { ...crate({ id: 'later' }), when: 'later', square: [10, 13] }]) {
+    const game = yard([box, { ...one, square: [10, 13] }])
+    const it = game.thing('box')
+    game.thing(one.id).box = it
+    game.run('', 4)
+    assert.equal(game.shove(it, 1, 0, 40), 40, one.id)
+  }
+})
+
+test('Behind a window a crate goes out of sight with its piece and comes back with it', () => {
+  const hill = piece({
+    id: 'hill',
+    corner: [8, 1],
+    window: [8, 1, 4, 15],
+    map: ['.c..', '====', ...Array(20).fill('====')],
+    things: { c: crate({ id: 'crate' }) },
+  })
+  const game = yard([hill], [14, 16])
+  const [it, box] = [game.thing('hill'), game.thing('crate')]
+  game.run('', 4)
+  const before = placeIn(it, box)
+  assert.equal(game.shove(it, 0, -1, 60), 60)
+  assert.ok(box.y - box.h < 6404 + size, 'the crate is behind the rock over the window')
+  assert.equal(game.shove(it, 0, 1, 60), 60)
+  assert.deepEqual(placeIn(it, box), before)
+})
+
 test('What was left in a piece comes along while it sleeps', () => {
   const game = yard([piece({ id: 'room', map: cabin, corner: [10, 9] }), box(13, 13)])
   const { w, run, thing } = game
@@ -546,4 +583,17 @@ test('The front of a piece opens while she is inside', () => {
   Object.assign(h, hall(60, 36), { ground: null })
   run('', 60)
   assert.equal(thing('belfry').open, 0)
+})
+
+test('What consists of several things is on one page and on one side of the handheld altogether', () => {
+  const only = { era: 'then', page: 'night' }
+  const lists = [
+    slab({ map: ['=a|', '==='], things: { a: lever({ sets: 'a' }) }, ...only }),
+    lift({ path: [[0, -4]], ...only }),
+    exchange({ lines: [{ label: 'sun' }, { label: 'moon' }], ...only }),
+  ]
+  for (const list of lists) {
+    assert.ok(list.length > 1)
+    assert.ok(list.every(({ era, page }) => era === 'then' && page === 'night'))
+  }
 })

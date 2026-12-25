@@ -98,8 +98,7 @@ const kind = walker('dog', {
   },
   leads(it, w, dt) {
     const h = w.hero
-    if (!it.follows || w.reeling || Math.abs(h.y - it.y) > 80 || Math.abs(h.x - it.homeX) > it.range)
-      return false
+    if (!it.follows || Math.abs(h.y - it.y) > 80 || Math.abs(h.x - it.homeX) > it.range) return false
     const gap = Math.abs(h.x - it.x)
     if (gap > it.sees) return false
     const walks = Math.abs(h.vx) > 12

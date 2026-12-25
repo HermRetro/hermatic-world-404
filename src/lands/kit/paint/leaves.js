@@ -1,5 +1,7 @@
+import { beyond } from '../../../lighting/air.js'
 import { ripple } from '../ground.js'
 import { colOf, rowOf, leftOf, topOf } from '../tiles.js'
+import { fringeOf } from './fringe.js'
 
 // Which page of a land is painted where, and which painted cells a changed square concerns.
 
@@ -8,7 +10,31 @@ import { colOf, rowOf, leftOf, topOf } from '../tiles.js'
  * in world pixels. Eyes ask the same question as feet, for every pixel column of a square; only a strip that lies
  * between two edges of one square, narrower than it, is overlooked.
  */
-export function leaves(w, land, { ox, oy, W, H }, old = false) {
+export function leaves(w, land, view, old = false) {
+  const pages = shown(w, land, view, old)
+  // A piece past the edge shows the page that lies next to it.
+  for (const part of fringeOf(land)) {
+    const [x, y] = [Math.max(view.ox, part.left), Math.max(view.oy, part.top)]
+    const [right, bottom] = [
+      Math.min(view.ox + view.W, part.right),
+      Math.min(view.oy + view.H, part.bottom),
+    ]
+    if (x >= right || y >= bottom) continue
+    const inside = (n, from, to) => Math.max(from, Math.min(to - 1, n))
+    const name = w.plane.showing(
+      land,
+      inside(x, land.left, land.right),
+      inside(y, land.top, land.bottom),
+      old,
+    )
+    const page = pages.find((one) => one.name === name)
+    if (!page) pages.push({ name, rects: [] })
+    ;(page ?? pages.at(-1)).rects.push([x, y, right - x, bottom - y])
+  }
+  return pages
+}
+
+function shown(w, land, { ox, oy, W, H }, old) {
   const x0 = Math.max(ox, land.left)
   const y0 = Math.max(oy, land.top)
   const x1 = Math.min(ox + W, land.right)
@@ -122,8 +148,14 @@ function first(land, name, squares) {
   return name
 }
 
+/** Where a land's ground is painted: in the land, and past it where `look.beyond` says that its rock goes on. */
+const extent = (land) => (land.look?.beyond?.rock ? beyond(land) : land)
+
+/** All of it: the land with what goes on around it first, then the single pieces past its edge. */
+export const grounds = (land) => [extent(land), ...fringeOf(land)]
+
 /**
- * Calls `visit(x, y)` for the cells that touch a rectangle and lie in the land.
+ * Calls `visit(x, y)` for the cells that touch a rectangle and lie where the land's ground is painted.
  * @param {any} land
  * @param {number[]} rect
  * @param {number} cell
@@ -132,9 +164,15 @@ function first(land, name, squares) {
 export function cellsIn(land, rect, cell, visit) {
   const [left, top, wide, tall] = rect
   const shift = topOf(0)
+  const own = grounds(land)
   for (let y = Math.floor((top - shift) / cell) * cell + shift; y < top + tall; y += cell)
     for (let x = Math.floor(left / cell) * cell; x < left + wide; x += cell)
-      if (x + cell > land.left && x < land.right && y + cell > land.top && y < land.bottom) visit(x, y)
+      if (
+        own.some(
+          (part) => x + cell > part.left && x < part.right && y + cell > part.top && y < part.bottom,
+        )
+      )
+        visit(x, y)
 }
 
 /**
