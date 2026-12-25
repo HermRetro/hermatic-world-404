@@ -502,7 +502,9 @@ test('The Hill Gets Up: a crack more after every night at a fire, and after the 
   const fires = [[183, 55], [98, 36], [10, 5], [183, 55], [98, 36]] // prettier-ignore
   for (const [n, [c, floor]] of fires.entries()) {
     place(c, floor)
-    run('', 120 * 45)
+    run('', 120 * 4)
+    // She sits there until it is time to go, and still it is one night.
+    run('down', 120 * 41)
     assert.equal(land.kept.egg, Math.min(4, n + 1), 'night ' + (n + 1))
   }
   const egg = thing('egg')

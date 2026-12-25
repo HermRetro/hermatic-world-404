@@ -204,9 +204,10 @@ function grows(it, w) {
   const rest = w.rest ?? null
   it.rest ??= { was: rest }
   if (rest === it.rest.was) return
+  // As long as she stays at a fire she rests there again and again, and it is one night. At another it is the next.
+  const other = rest?.x !== it.rest.was?.x || rest?.y !== it.rest.was?.y
+  const night = other || w.time - it.slept > 40
   it.rest.was = rest
-  // As long as she stays at a fire she rests there again and again, and it is one night.
-  const night = w.time - it.slept > 40
   it.slept = w.time
   if (!night || !w.on(it.land, 'flown') || kept.egg >= 4) return
   kept.egg++
