@@ -46,6 +46,10 @@ const marks = [
 ]
 const showing = 4
 
+// Since the whole of it was turned on once, the knob has some play: with Up held it is pulled out for the colour of
+// the land, and pushed in again for the snow.
+const pulls = (it, w) => !!w.on(it.land, 'knock') && !!it.land.state.up
+
 const kind = {
   reach: 18,
   layer: -3,
@@ -53,9 +57,12 @@ const kind = {
   start(it) {
     it.near = 0
   },
-  prompt: () => 'Turn',
+  prompt: (it, w) => (pulls(it, w) ? (w.on(it.land, 'colour') ? 'Push' : 'Pull') : 'Turn'),
   use(it, w) {
-    return tune(it.land, w) ? 'operate' : undefined
+    if (!pulls(it, w)) return tune(it.land, w) ? 'operate' : undefined
+    w.set(it.land, 'colour', !w.on(it.land, 'colour'), true)
+    w.noise('switch', it.x + 14, it.y - 38)
+    return 'operate'
   },
   step(it, w, dt) {
     const close = Math.abs(w.hero.x - it.x) < 70 && Math.abs(w.hero.y - it.y) < 60
@@ -69,6 +76,12 @@ const kind = {
     const channel = channelOf(it.land.state)
     b.d('#c57351', x + 36, y + 21, 6, 6)
     b.d('#ffcc87', x + 35 + marks[channel - 1][0], y + 20 + marks[channel - 1][1], 1, 1)
+    if (w.on(it.land, 'colour')) {
+      // Pulled out: one sees its neck, and its rim stands before the box.
+      b.d(ink, x + 44, y + 22, 6, 6)
+      b.d('#c57351', x + 43, y + 21, 6, 6)
+      b.d('#ffcc87', x + 43, y + 21, 6, 1)
+    } else if (w.on(it.land, 'knock')) b.d('#ffcc87', x + 38, y + 17, 2, 2)
     // The picture itself is too small to follow from outside: a light tone, and its number on it.
     b.d('#3f5f7d', x + 7, y + 21, 24, 20)
     for (let v = 0; v < 20; v += 4) b.d('#4d7292', x + 7, y + 21 + v, 24, 1)

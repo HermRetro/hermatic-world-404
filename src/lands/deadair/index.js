@@ -6,15 +6,11 @@ import { furniture } from './furniture.js'
 import { look } from './look.js'
 import { footprint } from './look/numerals.js'
 import { effort } from './parts/effort.js'
+import { keeper } from './parts/belongs.js'
+import { lies } from './parts/runner.js'
 import { passages } from './passages.js'
+import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
-
-// Until its rails are free the piece of the moon lies at the far end of its store.
-const cradle = 3120 + 113 * 16
-function moon(land, w) {
-  const it = land.things.find((one) => one.name === 'big')
-  if (!it.trip && !it.done) it.x = w.on(land, 'rail') ? it.homeX : cradle
-}
 
 // The inside of a television that nobody has switched off. Ground is noise and air is noise: one sees the ground
 // while one walks, and whatever lives while one stands. Four programmes run in the same halls.
@@ -24,14 +20,15 @@ export default withBackdrop(
     at: [3120, -3516],
     rooms,
     look,
-    things: [passages, furniture, at(130, 95, effort())],
+    // Where props were put down, see parts/belongs.js.
+    fresh: { props: [] },
+    things: [passages, furniture, puzzles, at(130, 95, effort(), keeper())],
     ground(land) {
       Object.assign(land.state, first)
     },
     page: (x, y, w, land) => land.state.shown,
-    start: moon,
+    start: lies,
     step(land, w, dt) {
-      moon(land, w)
       step(land, w, dt)
       footprint(land, w)
     },

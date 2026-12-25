@@ -20,6 +20,9 @@ function settle(it, channel, w) {
 }
 
 function channelAt(it, w) {
+  // Whatever it was put into knows better.
+  const holder = holderOf(it)
+  if (holder?.channel) return holder.channel
   if (calmAt(it.x, it.y - 4)) return 0
   return numberOf(w.plane.showing(it.land, it.x, it.y - 4, false))
 }

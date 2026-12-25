@@ -16,12 +16,12 @@ const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 const programmes = ['now', 'serial', 'nature', 'quiz', 'fifth']
 
-// Until the puzzles are there, these signals have nobody who sets them.
-const later = ['cage', 'two', 'carrier', 'rail', 'fifth', 'colour']
+// These are set by the code of a part, where this check does not look.
+const inCode = ['sun-gone', 'answer', 'dot', 'knock', 'cage', 'carrier', 'rail', 'fifth', 'colour']
 
-test('Its maps have no faults but the signals its puzzles will set', () => {
+test('Its maps have no faults', () => {
   const faults = check(def).filter((one) => one.grave)
-  const left = faults.filter((one) => !later.some((name) => one.text.includes(`signal ${name},`)))
+  const left = faults.filter((one) => !inCode.some((name) => one.text.includes(`signal ${name},`)))
   assert.deepEqual(
     left.map((one) => one.text),
     [],
@@ -136,13 +136,14 @@ test('Nothing behind a programme is painted so light that the snow would take it
 })
 
 test('The hatch holds her until there are two, and then lets her down to the hidden room', () => {
-  const { w, h, land, run } = open('deadair', at(103, 94))
+  const { w, h, land, run, thing } = open('deadair', at(103, 94))
   const middle = at(101, 94).x - 8
   run('', 10)
   run('left', 30, () => h.x < middle + 10)
   run('', 60)
   assert.equal(rowOf(h.y), 94)
-  w.set(land, 'two', true)
+  w.set(land, 'two', true, true)
+  thing('prints').on = true
   run('', 120)
   assert.equal(rowOf(h.y), 97, 'on the cushion: ' + where(h))
   run('left', 40)
@@ -303,9 +304,15 @@ test('With nothing in her hands she comes to what is open, and to nothing else',
   const found = ways(entrance)
   for (const [name, square] of Object.entries(openly)) assert.ok(found.has(square), name)
   for (const [name, [square]] of Object.entries(guarded)) assert.ok(!found.has(square), name)
-  assert.deepEqual(found.never, never)
+  // What she never touches lies on the deck, by Sol and in the store, or over the sill where the starlings sit,
+  // or in the alcove, and the third flock hangs under the roof of the hall.
+  const { thing } = open('deadair', at(...entrance))
+  assert.deepEqual(
+    found.never.filter((name) => rowOf(thing(name).homeY) > 28),
+    ['birds-left', 'old-seat', 'page:sol-1', 'star-chart'],
+  )
+  for (const name of ['bell-4', 'set-deck', 'store']) assert.ok(found.never.includes(name), name)
 })
-const never = ['bell-4', 'big', 'cradle', 'set-deck', 'store']
 
 test('On the Quiz the gangway ends at a wall: from the ledge no channel leads over to the balcony', () => {
   const { x, y } = at(51, 60)

@@ -1,7 +1,7 @@
 import { at } from '../../kit/place.js'
 import { chair } from '../../kit/parts/loads/chair.js'
 import { person } from '../../kit/parts/people.js'
-import { belongs } from '../parts/belongs.js'
+import { belongs, untouched } from '../parts/belongs.js'
 import { burns, dancing, evenings, lampOver, sceneOf, seat, stove, table } from '../parts/kitchen.js'
 import { cook, reader } from '../parts/neighbours.js'
 import { valve } from '../parts/valve.js'
@@ -13,6 +13,11 @@ const { reader: his, cook: hers } = people
 const scene = (w) => sceneOf(w.lands.get('deadair'))
 const evening = (w) => scene(w).mode === 'evening'
 const polite = (w) => scene(w).mode === 'polite'
+const matGone = (w) =>
+  !untouched(
+    w.lands.get('deadair').things.find((one) => one.name === 'mat'),
+    w,
+  )
 const there = (w, it) => !dancing(w, it.land)
 
 // By the table for half of the round, by the kettle for the other. It does not boil while one looks at it.
@@ -66,6 +71,7 @@ export const chairs = [
       says: [
         { say: hers.first, first: true },
         { say: hers.chair, carrying: 'chair' },
+        { say: hers.noMat, when: matGone, once: true },
         hers.return,
         ...hers.later,
       ],

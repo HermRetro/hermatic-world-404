@@ -1,6 +1,7 @@
 import { snow } from '../../kit/screen/effects.js'
 import { channelOf, leaving, stands, sweep } from '../channels.js'
-import { aloft, calm, fray, open } from '../places.js'
+import { middle } from '../parts/glass.js'
+import { aloft, calm, calmAt, fray, open } from '../places.js'
 
 // The noise itself. The noise of the ground stays with the ground, the noise of the air drifts against the way
 // she goes, so shapes stand out while she walks. When she stands there is only air, and what lives in it.
@@ -25,6 +26,21 @@ const grains = [
   },
   { grain: 2, air: ['#070a1a', '#44527e'], ground: ['#1d2548', '#4a5a88'], edge: '#8d9cc4' },
 ]
+// Once the mast sends, the reception is better: the noise is finer, and paler where there is ground.
+const paler = [
+  ['#8999cb', '#d9dce5'],
+  ['#a593c0', '#e6dae0'],
+  ['#86aaaf', '#dae6d8'],
+  ['#7a92d2', '#d4dce9'],
+  ['#6574a0', '#c6cad2'],
+]
+const finer = (v) => Math.max(2, v - 1)
+const clean = grains.map(({ grain, ground, ...rest }, n) => ({
+  ...rest,
+  grain: [grain].flat().map(finer),
+  ground: [ground[0], paler[n][0]],
+  edge: paler[n][1],
+}))
 
 const near = ({ ox, oy, W, H }, { x, y, r }) =>
   x + r > ox && x - r < ox + W && y + r > oy && y - r < oy + H
@@ -36,6 +52,28 @@ export const circles = (scene) =>
     .map((it) => ({ x: it.x, y: it.y - it.h / 2, r: it.clears }))
     .filter((one) => near(scene, one))
 
+// As much of the picture as has any snow in it. Every pixel of that is thought about, so in the calm rooms there
+// should be little of it, or none.
+const grid = 8
+function snowed({ ox, oy, W, H }) {
+  const area = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
+  for (let y = Math.floor((oy - 4) / grid) * grid + 4; y < oy + H; y += grid)
+    for (let x = Math.floor(ox / grid) * grid; x < ox + W; x += grid) {
+      if (x >= area.left && x < area.right && y >= area.top && y < area.bottom) continue
+      if (calmAt(x + 4, y + 4)) continue
+      area.left = Math.min(area.left, x)
+      area.top = Math.min(area.top, y)
+      area.right = Math.max(area.right, x + grid)
+      area.bottom = Math.max(area.bottom, y + grid)
+    }
+  return area.left < area.right ? area : { left: ox, top: oy, right: ox, bottom: oy }
+}
+
+// The colour runs out from the middle of the hall until there is no snow left.
+const runs = 190
+const spread = ({ state }, w) =>
+  state.spreads ? [{ x: middle[0], y: middle[1], r: Math.round((w.time - state.spreads) * runs) }] : []
+
 export function noise(scene) {
   const { land, w } = scene
   const { state } = land
@@ -43,9 +81,11 @@ export function noise(scene) {
   const { hero } = w
   const away = (v) => (Math.abs(v) > 20 ? -Math.sign(v) * drifts : 0)
   const still = stands(land, w)
+  const home = leaving(land, w)
   return [
     snow({
-      ...grains[channelOf(state) - 1],
+      ...(home ? {} : { area: snowed(scene) }),
+      ...(w.on(land, 'carrier') ? clean : grains)[channelOf(state) - 1],
       cut,
       bright,
       shade: 1,
@@ -54,7 +94,7 @@ export function noise(scene) {
       stays: w.reduced ? 1 : state.tuned,
       drift: still ? [0, 0] : [away(hero.vx), away(hero.vy)],
       written: w.reduced ? 1 : Math.min(1, (w.time - state.turned) / sweep),
-      clear: [...(leaving(land, w) ? [...aloft, ...open] : calm), ...circles(scene)],
+      clear: [...(home ? [...aloft, ...open] : calm), ...spread(land, w), ...circles(scene)],
     }),
   ]
 }
