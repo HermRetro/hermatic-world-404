@@ -323,7 +323,7 @@ export function stances() {
   function follow(w, h, dt, still) {
     walks.watch(h, dt, still)
     if (!still) loose.step(h, sense(h), w?.carried?.weight ?? 0, dt)
-    postured.follow(h, dt, still)
+    postured.follow(w, h, dt, still)
   }
 
   const placeOf = (g) => g.room ?? g.away?.zone ?? null

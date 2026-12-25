@@ -97,6 +97,14 @@ export const sit = ({ breath = 0, face = 'open', slip = 1, tap = 0, tilt = 0 } =
   legs: [leg([9, 33], [4, 33], [-2 - tap, 33], 'ahead'), leg([9, 34], [4, 34], [1, 34], 'ahead', true)],
 })
 
+/** Down a slope on her seat: knees drawn up, boots before her, a hand behind. */
+export const sledge = (wind = 0) => ({
+  ...sit({ slip: 0, face: 'ahead' }),
+  sway: wind,
+  arms: [arm([15, 29], [20, 33], 'palm', true), arm([10, 28], [5, 30])],
+  legs: [leg([9, 33], [6, 30], [3, 33], 'ahead'), leg([9, 34], [5, 31], [5, 34], 'ahead', true)],
+})
+
 /** Sitting still with a small machine held out, listening with it. */
 export const record = (breath = 0) => ({
   ...sit({ breath, face: 'ahead' }),

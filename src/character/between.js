@@ -3,7 +3,7 @@ import { R, mix } from './limbs.js'
 // Any pose can turn into any other through drawings that lie between them.
 
 const all = (a, b, k) => a.map((one, i) => R(mix(one, b[i], k)))
-const numbers = ['slip', 'tilt', 'sway', 'rise', 'low', 'hem']
+const numbers = ['slip', 'tilt', 'sway', 'rise', 'low', 'hem', 'bank']
 
 /** The middle of the underside of what she carries: on her hair, or where a pose has it. */
 export const loadOf = ({ load, crownAt, low = 0 }) => load ?? [12 + crownAt[0], 4 + low + crownAt[1]]

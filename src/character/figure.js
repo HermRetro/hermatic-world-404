@@ -162,14 +162,20 @@ const trunks = {
   },
 }
 
+// On a slope what is flat on it leans with it (see `leaning`).
+const fall = (x, bank) => Math.max(-6, Math.min(4, Math.round(((middle - x) * bank) / 4)))
+
 // Her skirt is held at the waist. `hem` carries its lower edge back or, below zero, forward.
 const hemmed = { up: 3, full: 3 }
-function skirt(put, trunk, [x, y], hem = 0) {
+function skirt(put, trunk, [x, y], hem = 0, bank = 0) {
   const { at, rows } = trunks[trunk]
   const from = hemmed[trunk] ?? rows.length
   for (const [j, row] of rows.entries()) {
     const far = j < from ? 0 : Math.round((hem * (j - from + 1)) / (rows.length - from))
-    stamp(put, [row], at[0] + x + far, at[1] + y + j)
+    const u = at[0] + x + far
+    if (bank)
+      for (const [i, one] of row.entries()) stamp(put, [[one]], u + i, at[1] + y + j + fall(u + i, bank))
+    else stamp(put, [row], u, at[1] + y + j)
   }
 }
 
@@ -366,7 +372,7 @@ export function figure(pose) {
   const [back, front] = [false, true].map((before) => legs.filter((leg) => !!leg.before === before))
   if (back.length === 2 && !worn.boot && paired(...back)) layer(sheet, (put) => limbs(put, back))
   else for (const leg of back) layer(sheet, (put) => limbs(put, [leg], worn.boot))
-  layer(sheet, (put) => skirt(put, trunk, chest, pose.hem))
+  layer(sheet, (put) => skirt(put, trunk, chest, pose.hem, pose.bank))
   for (const leg of front) layer(sheet, (put) => limbs(put, [leg], worn.boot))
   if (worn.body) layer(sheet, (put) => worn.body(put, pose))
   layer(sheet, (put) => stamp(put, head(pose), crownAt[0] - pad, crownAt[1]))

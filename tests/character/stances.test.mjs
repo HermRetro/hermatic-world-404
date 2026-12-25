@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test, before, after } from 'node:test'
 import { figure, picture } from '../../src/character/figure.js'
 import * as as from '../../src/character/stances.js'
-import { armLength } from '../../src/character/limbs.js'
+import { armLength, leaning } from '../../src/character/limbs.js'
 import {
   against,
   braking,
@@ -70,6 +70,7 @@ const onGround = {
   lie: steps(12, as.lie),
   sit: [as.sit(), as.sit({ breath: 1, face: 'shut', tap: 1, tilt: -1 }), as.sit({ face: 'up' })],
   record: [as.record(), as.record(1)],
+  sledge: [as.sledge(), as.sledge(3)],
   ride: [as.ride(), as.ride({ grip: true, sway: 3 })],
   brace: [as.brace(), as.brace(1, 3)],
   crank: steps(16, as.crank),
@@ -128,6 +129,18 @@ test('Whatever she does on the ground, she touches the line her boots always sto
   for (const [name, poses] of Object.entries(onGround))
     for (const [n, one] of poses.entries())
       assert.equal(rows(picture(figure(one)))[1], 93, name + ' ' + n)
+})
+
+test('On a slope she lies along it: what is ahead comes down with the ground', () => {
+  for (const make of [as.crawl(0.3), as.sit(), as.sledge(2), as.lie()])
+    for (const bank of [-4, -2, 2, 4]) {
+      const pose = leaning(make, bank)
+      const ankle = ({ legs }) => legs[0].path[2][1]
+      const ahead = make.legs[0].path[2][0] < 12
+      assert.equal(Math.sign(ankle(pose) - ankle(make)), ahead ? Math.sign(bank) : -Math.sign(bank))
+      const { pixels } = picture(figure(pose))
+      for (let i = 0; i < 104; i++) assert.ok(!pixels[i] && !pixels[i * 104] && !pixels[i * 104 + 103])
+    }
 })
 
 test('She fits where only she fits when she crawls or lies', () => {
