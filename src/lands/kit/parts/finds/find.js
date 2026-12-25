@@ -4,6 +4,7 @@ import { emit } from '../../../../lighting/lights.js'
 import { boxFits } from '../../boxes.js'
 import { clamp, drawingOf, lookOf } from './treasures.js'
 import { keep, aloft, glint } from './moment.js'
+import { prompts } from '../../../words.js'
 
 const S = Math.sin
 const R = Math.round
@@ -20,7 +21,7 @@ const ways = {
 
   // Deep in the ground: three tugs, and it comes out with a jump.
   pull: {
-    prompt: () => 'Pull',
+    prompt: () => prompts.pull,
     use(it, w) {
       it.out++
       it.tug = w.time
@@ -72,7 +73,7 @@ const ways = {
 
   // She holds it to her ear first.
   listen: {
-    prompt: (it) => (it.out ? 'Take' : 'Listen'),
+    prompt: (it) => (it.out ? prompts.take : prompts.listen),
     use(it, w) {
       if (it.out) {
         keep(it, w, null)

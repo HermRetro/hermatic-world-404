@@ -3,6 +3,7 @@ import { ink, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { follow, inHand, owns, recall, takeOut, unsolved } from './hand.js'
 import { singers } from './singers.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const around = 14
@@ -40,7 +41,7 @@ const ringed = {
   },
   prompt(it, w) {
     if (it.open || busy(it, w) || !w.meets(it)) return null
-    return owns(w, it, 'item:fork') ? 'Strike' : 'Tap'
+    return owns(w, it, 'item:fork') ? prompts.strike : prompts.tap
   },
   use(it, w) {
     if (!owns(w, it, 'item:fork')) {

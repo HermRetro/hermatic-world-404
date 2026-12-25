@@ -3,6 +3,7 @@ import { still } from '../../paint/decor.js'
 import { plate, tail } from '../../text/speech.js'
 import { measure, write } from '../../text/write.js'
 import { choices } from './stops.js'
+import { described } from '../../../words.js'
 
 // How she says where to: the places she knows stand in a row as small pictures, the name of the chosen one
 // under them. Left and Right go from one to the next, E goes there, Down stays. Balloon, cart and coach all
@@ -31,8 +32,8 @@ export function offer(w, here, before) {
 
 // For whoever does not see the pictures.
 function tell({ list, n }, w) {
-  const text = list.length ? `${list[n].name}, ${n + 1} of ${list.length}` : 'No other stop is known yet'
-  w.beside = { text: text + '.', until: w.time + 6 }
+  const text = list.length ? described.stop(list[n].name, n + 1, list.length) : described.noStop
+  w.beside = { text, until: w.time + 6 }
 }
 
 /** Reads her keys: a stop once she has chosen, 'stay' when she gets out again, or null. */

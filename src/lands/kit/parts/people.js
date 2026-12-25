@@ -8,6 +8,7 @@ import { handle, inHand, owed, receive, sortPost } from './folk/letters.js'
 import { follow, routeOf, setOut } from './folk/route.js'
 import { balance, goTo } from './folk/stroll.js'
 import { attend, hurry, mutter, recall, rehearse, talk, wanted, watch } from './folk/talk.js'
+import { prompts } from '../../words.js'
 
 export { letterFor, keepsakeFor } from './folk/letters.js'
 export { bagOf, handOver } from './folk/bag.js'
@@ -95,19 +96,19 @@ const kind = {
   },
   prompt(it, w) {
     if (it.away || it.paper) return null
-    if (owed(it, w) && !it.telling) return 'Give'
-    return it.sleeping ? 'Wake' : 'Talk'
+    if (owed(it, w) && !it.telling) return prompts.give
+    return it.sleeping ? prompts.wake : prompts.talk
   },
   // With full hands: something for them, or something worth a remark.
   wants(it, w, load) {
     if (it.away || it.paper) return null
-    if (it.telling) return 'Talk'
-    if (owed(it, w)) return 'Give'
+    if (it.telling) return prompts.talk
+    if (owed(it, w)) return prompts.give
     if (it.sleeping) return null
-    if (wanted(it, w, load)) return 'Give'
-    if (owing(it, w)) return 'Talk'
+    if (wanted(it, w, load)) return prompts.give
+    if (owing(it, w)) return prompts.talk
     const beat = choose(it, w)
-    return beat?.carrying !== undefined && fresh(it, beat) ? 'Talk' : null
+    return beat?.carrying !== undefined && fresh(it, beat) ? prompts.talk : null
   },
   use(it, w) {
     const parcel = !it.telling && owed(it, w)

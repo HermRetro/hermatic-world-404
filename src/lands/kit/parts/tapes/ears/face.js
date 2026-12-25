@@ -2,6 +2,7 @@ import { ink, plum, violet, rose, peach, cream } from '../../../../../art/brush.
 import { emit } from '../../../../../lighting/lights.js'
 import { still } from '../../../paint/decor.js'
 import { colorOf } from '../../../tunes.js'
+import { prompts } from '../../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -60,4 +61,4 @@ function paint(it, b, w, t) {
   if (it.open > 0.2) emit(b.ctx, x, y + 32, 52 * it.open, color, 0.7 * it.open)
 }
 
-export const face = { w: 44, h: 50, says: 'Touch', paint }
+export const face = { w: 44, h: 50, says: prompts.touch, paint }

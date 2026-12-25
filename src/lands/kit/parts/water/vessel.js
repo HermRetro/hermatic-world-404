@@ -125,11 +125,14 @@ const wantedOf = (it, w) => {
 // Its surface on the way to where it should be, slowly at both ends.
 function settle(it, w, dt) {
   const goal = wantedOf(it, w)
-  if (goal !== it.goal) {
+  const far = Math.abs(goal - it.goal)
+  it.goal = goal
+  // What carries it along leaves a rest of rounding, which is no new level.
+  if (far > 0.01) {
     it.from = it.level
-    it.goal = goal
     it.part = 0
     it.takes = it.speed ? Math.abs(goal - it.level) / it.speed + swell : it.period
+    if (it.takes) w.noise('level', it.x, it.level, { duration: it.takes, range: 700 })
   }
   if (it.part >= 1) return 0
   const before = it.level

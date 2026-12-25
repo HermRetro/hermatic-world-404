@@ -17,7 +17,7 @@ const plateKind = {
   step(it, w, dt) {
     it.load = w.load(it)
     const heavy = it.load > it.most + 1e-6
-    if (heavy && !it.heavy) w.call('creak', it.x, it.y, it, 110)
+    if (heavy && !it.heavy) w.call('creak', it.x, it.y, it, 110, { sound: 'needle' })
     it.heavy = heavy
     if (it.over) w.set(it.land, it.over, heavy)
     // Its hand swings a little before it stands.

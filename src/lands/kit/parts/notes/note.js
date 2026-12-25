@@ -6,6 +6,7 @@ import { collect, handOf, has, paperOf, register, wantBooks } from '../../text/p
 import { tufts } from '../finds/find.js'
 import { found, glint } from '../finds/moment.js'
 import { beckon } from './shared.js'
+import { prompts } from '../../../words.js'
 
 // How a paper lies there. Each is drawn with the middle of its foot at 0, 0; `lift`
 // is a corner that the draught turns up.
@@ -121,7 +122,7 @@ const lying = {
     else if (it.asked) read(it, w)
     if (!it.stays && there(it, w)) beckon(it, w)
   },
-  prompt: (it, w) => (there(it, w) ? 'Read' : null),
+  prompt: (it, w) => (there(it, w) ? prompts.read : null),
   use(it, w) {
     it.asked = true
     return read(it, w)

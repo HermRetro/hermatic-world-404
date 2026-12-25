@@ -5,6 +5,7 @@ import { beatOf } from './beats.js'
 import { stays } from './stays.js'
 import { give, giveAgain } from './gifts.js'
 import { tell } from './talk.js'
+import { described, prompts } from '../../../words.js'
 
 // Letters and keepsakes: she has it, they hold out a hand, it is opened, read and put away in a place where
 // it can be seen ever after. Until it lies there it is still in her bag, so nothing goes missing halfway.
@@ -53,9 +54,8 @@ export function handling({ parcel, t, brief }) {
 }
 
 function handed({ paper, needs, by }) {
-  if (paper) return addressee(needs.slice('letter:'.length)) + ' has the letter.'
-  const what = called(needs) || 'it'
-  return by ? addressee(by[0]) + ' has ' + what + '.' : 'She has given away ' + what + '.'
+  if (paper) return described.letterGiven(addressee(needs.slice('letter:'.length)))
+  return described.thingGiven(called(needs), by && addressee(by[0]))
 }
 
 // The game is saved with an event. Should this step have one already, the place itself brings it next.
@@ -79,7 +79,7 @@ export function handle(it, w, dt) {
   const before = handling(paper)
   paper.t += dt
   const now = handling(paper)
-  if (now !== before && now !== 'puts') w.noise('paper', it.x, it.y - 20)
+  if (now !== before && now !== 'puts') w.noise(now === 'opens' ? 'envelope' : 'paper', it.x, it.y - 20)
   if (paper.t < takes + puts + (brief ? 0 : opens + parcel.reads)) return
   it.paper = null
   finish(it, w, parcel)
@@ -139,7 +139,7 @@ const place = {
   },
   // Where nobody takes it there is a sock, a slot or a drawer.
   prompt(it, w) {
-    if (it.open && w.kept(it)) return paperOf(it.needs) ? 'Read' : null
+    if (it.open && w.kept(it)) return paperOf(it.needs) ? prompts.read : null
     return !it.by && waits(it, w) ? it.asks : null
   },
   wants: (it, w) => place.prompt(it, w),
@@ -190,7 +190,7 @@ function parcelOf({ id, by, stays: look, says, ...more }) {
  * - `wears` what it puts on them, `reads` seconds, `when` a signal before which it is not asked for
  * @param {any} options
  */
-export function letterFor({ who, by = who, stays = 'pinned', asks = 'Post', ...more }) {
+export function letterFor({ who, by = who, stays = 'pinned', asks = prompts.post, ...more }) {
   return parcelOf({
     open: !['none', 'plane', 'boat'].includes(stays),
     id: 'letter-' + who,
@@ -217,7 +217,7 @@ export function keepsakeFor({ who, item, sets = 'given-' + item, stays: look = '
     id: 'keepsake-' + item,
     by: who,
     stays: look,
-    asks: 'Give',
+    asks: prompts.give,
     needs: 'item:' + item,
     gives: sets,
     paper: false,

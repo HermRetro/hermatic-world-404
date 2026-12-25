@@ -13,6 +13,7 @@ import { $, all, motion } from './elements.js'
 import { advance, action, pads, respawn, step } from '../game/index.js'
 import { regions, totalCoins } from '../trails/atlas.js'
 import { landNamed } from '../lands/places.js'
+import { journalWords } from '../lands/words.js'
 import { controls } from './controls.js'
 import { paint, resize, crossing, layers } from '../scene/render.js'
 import { chart } from './chart.js'
@@ -66,17 +67,17 @@ function show(mode) {
     confirm = mode === 'confirm'
   scene.classList.toggle('won', won)
   $('#heading').textContent = confirm
-    ? 'Reset adventure?'
+    ? journalWords.confirm
     : won
       ? game.secret
-        ? 'All stars found!'
-        : 'Level found!'
+        ? journalWords.wonAll
+        : journalWords.won
       : mode === 'map'
-        ? 'World map'
-        : 'Paused'
+        ? journalWords.map
+        : journalWords.paused
   $('#inside').hidden = won || confirm
-  $('#resume').textContent = confirm ? 'Cancel' : 'Continue'
-  $('#again').textContent = confirm ? 'Reset' : 'New game'
+  $('#resume').textContent = confirm ? journalWords.cancel : journalWords.goOn
+  $('#again').textContent = confirm ? journalWords.reset : journalWords.again
   if (!dialog.open) dialog.showModal()
   if (won || confirm) chart(game)
   else inside.open(game)

@@ -1,6 +1,7 @@
 import { still } from '../../paint/decor.js'
 import { emit } from '../../../../lighting/lights.js'
 import { embers, drop, drowned, spread, flame, sparks } from './flames.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -77,8 +78,8 @@ export function campfire({ n, id = 'fire-' + n, cold: waits = false, ...more }) 
         light(it, w)
         return true
       },
-      prompt: (it, w) => (burns(it, w) && w.gear.tools.stick.left < 9 ? 'Take fire' : null),
-      wants: (it, w, load) => (burns(it, w) && load.kind.kindle && !load.lit ? 'Light' : null),
+      prompt: (it, w) => (burns(it, w) && w.gear.tools.stick.left < 9 ? prompts.takeFire : null),
+      wants: (it, w, load) => (burns(it, w) && load.kind.kindle && !load.lit ? prompts.light : null),
       use(it, w) {
         if (w.carried) w.carried.kind.kindle(w.carried, w, it.x, it.y)
         else w.gear.tools.stick.take()

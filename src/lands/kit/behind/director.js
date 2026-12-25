@@ -10,8 +10,6 @@ const view = { x: 340, y: 240 }
 // after anything.
 const calm = 45
 const breath = 7
-// She has to be gone this long before coming back counts as another visit.
-const absence = 12
 // For so long after a sound somebody may still come because of it.
 const listens = 3
 
@@ -54,7 +52,7 @@ function meets(it, w, sat) {
   if (comes.when !== undefined && !w.meets(it, comes.when)) return false
   if (w.quiet < (comes.quiet ?? 0) || w.dark < (comes.dark ?? 0)) return false
   if (comes.facing && (comes.facing === 'away') !== awayFrom(it, w)) return false
-  if (it.visits < (comes.visit ?? 0) || !invited(it, w)) return false
+  if (!invited(it, w)) return false
   if (comes.hears && w.time - it.called > listens) return false
   if (comes.still && sat < comes.still) return false
   if (!comes.hour && !comes.weather) return true
@@ -70,17 +68,12 @@ export function director(land, w, cast, { silence = calm } = {}) {
   let lull = 0
   let sat = 0
 
-  // Visits are only kept as far as somebody counts them.
-  const counted = (it) => Math.max(it.act.visits?.(it) ?? 0, it.comes?.visit ?? 0)
-
   for (const it of cast) {
     it.areas = areasOf(land, it.rooms ?? it.comes?.rooms)
     it.near = it.here = false
-    it.again = it.held = it.shown = it.visits = 0
-    it.left = -absence
+    it.again = it.held = it.shown = 0
     it.called = -Infinity
     it.stay = null
-    while (it.visits < counted(it) && w.found.has(it.id + '#' + it.visits)) it.visits++
     // Something that comes only once may have been cut short by the end of a game.
     if (it.sets && w.kept(it)) w.set(land, it.sets, true, true)
   }
@@ -106,20 +99,10 @@ export function director(land, w, cast, { silence = calm } = {}) {
     if (it.sets) w.set(land, it.sets, true, !!it.comes.once)
   }
 
-  function count(it) {
-    const near = nearby(it, w)
-    if (near && !it.near && w.time - it.left >= absence) {
-      if (it.visits < counted(it)) w.found.add(it.id + '#' + it.visits)
-      it.visits++
-    }
-    if (near) it.left = w.time
-    it.near = near
-  }
-
   function choose() {
     const ready = []
     for (const it of cast) {
-      count(it)
+      it.near = nearby(it, w)
       const { comes } = it
       if (!comes || it.here || it.shown > 0) continue
       if (comes.once && w.kept(it)) continue
@@ -169,7 +152,7 @@ export function director(land, w, cast, { silence = calm } = {}) {
     // Whoever is always there was there before she came.
     if (!it.comes && !it.here) {
       enter(it)
-      count(it)
+      it.near = nearby(it, w)
       it.shown = it.areas && !it.near ? 0 : 1
     }
     const pace = dt / (it.act.fade ?? 0.8)

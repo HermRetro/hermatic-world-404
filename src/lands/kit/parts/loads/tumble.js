@@ -162,7 +162,8 @@ function strike(w, it, speed) {
   it.kind.onLand?.(it, w, speed)
   if (speed < 110) return
   if (it.kind.breaks && speed > 285) return shatter(w, it)
-  w.call('thud', it.x, it.y - it.h / 2, it, 110 + speed * 0.45)
+  const sound = it.turned ? 'thud-above' : 'thud'
+  w.call('thud', it.x, it.y - it.h / 2, it, 110 + speed * 0.45, { sound })
   const s = sense(it)
   w.puff({
     x: it.x,

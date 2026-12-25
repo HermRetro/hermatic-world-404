@@ -10,6 +10,7 @@ import { count, heap, rejoin, restack } from './pile.js'
 import { balance, roll } from './roll.js'
 import { upended } from './side.js'
 import { tumble } from './tumble.js'
+import { prompts } from '../../../words.js'
 
 export { entrust, hand, holderOf, release } from './holders.js'
 
@@ -35,6 +36,19 @@ const span = (h) => {
 function touching(it, h, deep = 0) {
   const [top, bottom] = span(h)
   return Math.abs(h.x - it.x) < it.w / 2 + (deep ? 0 : 8) && bottom > it.y - it.h + deep && top < it.y
+}
+
+// Its way over the ground is heard: what is round rumbles for as long as it rolls, the rest scrapes.
+function rub(it, w, dt) {
+  const fast = Math.abs(it.vx)
+  if (fast < 12 || !it.under || it.wet) return
+  const { id, x, y } = it
+  if (it.kind.rolls)
+    return w.hold('rolling', { id, x, y, pitch: fast / 60, gain: Math.min(1, fast / 160) })
+  it.rubbed = (it.rubbed ?? 0) + fast * dt
+  if (it.rubbed < 20) return
+  it.rubbed = 0
+  w.noise(it.slides ?? 'scrape', x, y, { soft: true })
 }
 const middle = (it, h) => touching(it, h, Math.max(0.01, sunk(it)))
 
@@ -91,10 +105,11 @@ const own = new Set('start step light cold kindle hear near over touch landed bu
  * - `returns` goes back to where it belongs when it was left out of sight (true). What stands on a plate or a
  *   lift, floats, hangs on a hook or lies in a niche was put there and stays. In another land only a hook or a
  *   niche keeps it; from everywhere else it goes home once she has left that land
+ * - `slides` the voice of its sliding over the ground ('scrape'); what `rolls` rumbles instead
  * - `onLand(it, w, speed)` whenever it comes down, gently or not
  *
  * `start, step, light, cold, kindle, hear, touch, over, near, landed, bumped` are called as for any kind.
- * Everything else, such as `id`, `dx`, `when`, `n` or `turned` (it falls upwards), stays with the thing itself.
+ * Everything else, such as `id`, `dx`, `when`, `n`, `slides` or `turned` (it falls upwards), stays with the thing itself.
  */
 export function load({
   name,
@@ -170,6 +185,7 @@ export function load({
       else if (world.carried !== it && !it.broken) {
         if (rolls) roll(it, world, dt)
         tumble(it, world, dt)
+        rub(it, world, dt)
         it.placed = put(it) ? { state: it.land.state, x: it.x, y: it.y } : null
       }
       if (!it.broken && !holder && caught(it, world, from, speed)) world.gear.tools.carry.lift(it)
@@ -192,7 +208,7 @@ export function load({
       const top = it.y - (seat || it.h) + sunk(it)
       return { left, right, top, bottom: it.y, ledge: !!seat }
     },
-    prompt: (it) => (lifts && !it.broken && !it.stuck && !holderOf(it)?.kind.fast ? 'Lift' : null),
+    prompt: (it) => (lifts && !it.broken && !it.stuck && !holderOf(it)?.kind.fast ? prompts.lift : null),
     use(it, world, hero) {
       const { carried } = world
       if (!carried) return world.gear.tools.carry.lift(it)
@@ -207,7 +223,7 @@ export function load({
       // Behind her or with Down held she wants to set one down beside it.
       const { hero } = world
       if (hero.low || (it.x - hero.x) * hero.dir < 0) return null
-      return count(one) + count(it) > stacks ? 'Full' : 'Stack'
+      return count(one) + count(it) > stacks ? prompts.full : prompts.stack
     },
     light: more.light && ((it, world) => (it.broken || it.stuck ? null : more.light(it, world))),
     paint(it, b, world, t) {

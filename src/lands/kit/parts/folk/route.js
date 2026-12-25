@@ -2,6 +2,7 @@ import { floorsAt } from '../../floors.js'
 import { footing, stand } from '../../steer.js'
 import { floorNear, placeOf, pointOn, trace } from './path.js'
 import { timetable } from './timetable.js'
+import { unsaid } from '../../../words.js'
 
 // Somebody on their way through the day. The clock says where they belong; as long as she can see them they
 // walk there, a little faster when they are late, and where nobody looks they simply are.
@@ -25,7 +26,7 @@ export function routeOf(id, given) {
   for (const [n, stop] of stops.entries())
     if (stop.at < (stops[n - 1]?.at ?? -Infinity))
       throw Error(id + ' is told to be somewhere before that')
-  return { pace: 34, excuse: 'Excuse me.', ...known, ...more, stops }
+  return { pace: 34, excuse: unsaid.excuse, ...known, ...more, stops }
 }
 
 // The step in which each world last had a way looked up. That takes a while, so there is only one in a step.

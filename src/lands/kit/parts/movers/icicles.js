@@ -57,7 +57,7 @@ function shatter(it, w, x) {
     return { ...one, far: foot === null ? deep : foot - (it.y - it.h + one.to) }
   })
   if (!it.back) w.keep(it)
-  w.call('crack', it.x, it.y - it.h / 2, it, 240)
+  w.call('crack', it.x, it.y - it.h / 2, it, 240, { sound: 'ice' })
   w.puff({
     x: it.x,
     y: it.y - it.h * 0.6,

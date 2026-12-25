@@ -576,7 +576,7 @@ Everything of an actor's place is in **world pixels** (`x`, `y`, `hint`, `to`, `
 | `rooms`       | everywhere        | for those that pass                                                                                      |
 | `comes`       | see below         | when a passing one appears                                                                               |
 
-`comes: { rooms, quiet, dark, hour, weather, when, facing: 'away', visit, from, every, perVisit, hears, still, after: 1, chance: 1, rest: 90, once }`. All of it has to hold for `after` seconds, then it comes with this `chance`, and not again for `rest` seconds. `visit: 3` counts her visits near the actor, `from`, `every`, `perVisit` those to the land. `once: true` once in a save. Something with `when` or `hears` comes at once, everything else waits for the silence. Left alone, large things have `{ after: 6, chance: 0.4, rest: 150 }`: often nobody sees them, so nothing may depend on one.
+`comes: { rooms, quiet, dark, hour, weather, when, facing: 'away', from, every, perVisit, hears, still, after: 1, chance: 1, rest: 90, once }`. All of it has to hold for `after` seconds, then it comes with this `chance`, and not again for `rest` seconds. `from: 3` waits for her third visit to the land, `every: 2` takes every second one, `perVisit` once in each. `once: true` once in a save. Something with `when` or `hears` comes at once, everything else waits for the silence. Left alone, large things have `{ after: 6, chance: 0.4, rest: 150 }`: often nobody sees them, so nothing may depend on one.
 
 `sets` of a passing actor is only kept with `once: true`.
 
@@ -618,11 +618,11 @@ far.lanternFar({ on: 'far', id: 'lamp', from: ledge, hint: { x: ledge.x + 200, y
 
 ### `gardener`
 
-`far.gardener({ on, x, id, grows: 4, high: 74, hint })`: a window whose plant grows with every visit.
+`far.gardener({ on, x, id, grows: 4, high: 74, hint })`: a window whose plant grows with every visit to the land.
 
 ### `far.door`
 
-`far.door({ on, x, id, stages: 4, sets })`: a little wider open at each visit; at the last somebody stands in it and `sets` is on. Needs four visits: only for something nobody has to have.
+`far.door({ on, x, id, stages: 4, sets })`: a little wider open at each visit to the land; at the last somebody stands in it and `sets` is on. Needs four visits: only for something nobody has to have.
 
 ### `signaller`
 
@@ -698,11 +698,11 @@ import { heightMarks } from '../kit/parts/notes/heights.js'
 import { journal, paperOf } from '../kit/text/pages.js'
 ```
 
-What can be read is a paper: `leaves`, one after the other, turned with left and right. A leaf is a text or `{ title, text, by, art(pen, w, h), tall: 60, shows }`. `shows` says in a sentence, with a capital and a full stop, what is drawn; `art` without it throws. [What the pen can do](#drawings-on-paper) stands below. A text too long for a phone goes on over the page by itself.
+What can be read is a paper: `leaves`, one after the other, turned with left and right. A leaf is a text or `{ title, text, by, art(pen, w, h), tall: 60, shows }`. `shows` says in a sentence, with a capital and a full stop, what is drawn; `art` without it throws. [What the pen can do](#drawings-on-paper) stands below. A text too long for the view goes on over the page by itself, on a phone sooner than on a wide screen, so nothing may depend on where the page is turned.
 
-`look`: `letter torn postcard map tape ledger child slate night cookery notice blue old`.
+`look`: `letter torn postcard map tape ledger child slate night cookery notice blue old`. A `postcard` has been through the post; `stamp: 'fresh'` on its leaf leaves the postmark away, `stamp: false` the stamp as well.
 
-What she has read is in her book for good, as `page:<id>`. **Something with `leaves` needs an `id`, or it can be read but is never in her book.**
+What she has read is in her book for good, as `page:<id>`. **Something with `leaves` needs an `id`, or it can be read but is never in her book.** `check.mjs` says so.
 
 Which: a few words on the way `sign`; the name of a thing `label`; words in the rock `carving`; large and coloured `poster`; something to take along `note`; many pages in one place `book`.
 
@@ -1471,7 +1471,6 @@ things: {
 - Things animals and `moths` set are gone when they leave. A gate behind such a signal shuts again, behind her as well: leave a way back, or let the gate lead to something that is kept.
 - `shelf` wants `'<land>/<id>'`, everything else the bare `id`.
 - `note` and `page` are nearly the same: `note` for a land's paper, `page` for the world's.
-- `sign`, `poster` and `blackboard` with `leaves` but no `id` can be read and are never in her book.
 - `letterFor` finds its person by `id`. A person with the look `fen` and the id `keeper` never gets a letter for `fen`, unless `by: 'keeper'`.
 - `hint`, `x`, `to` of actors are world pixels, `at` and `path` of animals are pixels from their square, `to` of rides and people are squares from theirs.
 - A `flock` without a `goal` never sits, and without `sets` nobody knows.

@@ -3,6 +3,7 @@ import { size } from '../../tiles.js'
 import { shiftX, shiftY } from '../../body.js'
 import { looks, bar } from '../machinery.js'
 import { heldBy } from './shared.js'
+import { prompts } from '../../../words.js'
 
 const C = Math.cos
 const S = Math.sin
@@ -59,7 +60,7 @@ const swingKind = {
   layer: 1,
   reach: 16,
   both: true,
-  prompt: (it) => (it.rider ? null : 'Hold'),
+  prompt: (it) => (it.rider ? null : prompts.hold),
   start(it, w) {
     it.rise = it.homeY - heldBy(it, w)
     it.a = it.v = 0

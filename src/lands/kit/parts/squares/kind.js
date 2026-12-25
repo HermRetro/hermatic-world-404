@@ -13,6 +13,7 @@ import { moods, startle } from './moods.js'
 import { rest } from './rest.js'
 import { complete, listed } from './listed.js'
 import { show } from './show.js'
+import { described, prompts } from '../../../words.js'
 
 const R = Math.round
 const side = 16
@@ -64,7 +65,7 @@ function leap(it, w, dt) {
   it.mode = 'home'
   if (it.art) w.found.add('home:' + it.art).add('square:' + it.art)
   else w.keep(it)
-  aloud(w, 'The square is in its place.')
+  aloud(w, described.squareHome)
   fill(hole, w, it.face)
   part(it, w)
   w.event ??= 'square'
@@ -176,7 +177,7 @@ export const kind = {
   // Those in line behind her do not ask to be lifted until she turns round to them.
   prompt(it, w) {
     if (!it.trusts || w.hero.sit || away.has(it.mode)) return null
-    return it.mode === 'put' || (it.x - w.hero.x) * w.hero.dir > -10 ? 'Lift' : null
+    return it.mode === 'put' || (it.x - w.hero.x) * w.hero.dir > -10 ? prompts.lift : null
   },
   use(it, w) {
     const done = w.gear.tools.carry.lift(it)

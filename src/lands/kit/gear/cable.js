@@ -2,6 +2,7 @@ import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ink, peach, cream } from '../../../art/brush.js'
 import { fits, footingAt, shiftX, shiftY, sense } from '../body.js'
 import { hands as handsOf } from '../../stance.js'
+import { prompts } from '../../words.js'
 
 // The kind of cable two handhelds were joined with. She wears it as a belt.
 // One end in a socket and the other at her hip, it is a leash; overhead it is a
@@ -120,12 +121,12 @@ export function cable(w) {
   function offer(it, h) {
     mind()
     if (!w.gear.has('cable') || !h) return null
-    if (it === one || it === two) return 'Unplug'
+    if (it === one || it === two) return prompts.unplug
     if (left.length || two) return null
-    if (one) return it.kind.ring || span(one, it) > longest ? null : 'Join'
+    if (one) return it.kind.ring || span(one, it) > longest ? null : prompts.join
     // Whatever hangs overhead is reached by throwing the plug up to it.
     if (it.hang && (above(h, it) < 10 || !within(h, it) || !clear(h, it))) return null
-    return it.kind.ring ? 'Swing' : 'Plug in'
+    return it.kind.ring ? prompts.swing : prompts.plugIn
   }
   const within = (h, it) =>
     Math.hypot(h.x - mouthX(it), h.y - sense(h) * hands - mouthY(it)) < longest - 2
@@ -417,7 +418,7 @@ export function cable(w) {
     tight: (h) => !!leashed() && away(h, one) > longest - give * 0.7,
     forces,
     after,
-    prompt: () => (w.gear.has('cable') && !wound() && !w.hero?.hold ? 'Whistle' : null),
+    prompt: () => (w.gear.has('cable') && !wound() && !w.hero?.hold ? prompts.whistle : null),
     // It comes along to a place that looks the same if its plug does. A wire was left behind anyway.
     shift(dx, came) {
       if (leashed() && !came.has(one)) whistle(w.hero)

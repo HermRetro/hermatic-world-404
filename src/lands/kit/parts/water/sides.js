@@ -26,7 +26,7 @@ export function middleOf(it, pool, x) {
 export function somersault(w, h) {
   if (!w.turn(h, !h.turned, { room: true })) return false
   const s = sense(h)
-  w.noise('bubble', h.x, h.y)
+  w.noise('turn-over', h.x, h.y)
   w.puff({
     x: h.x,
     y: h.y - s * 17,

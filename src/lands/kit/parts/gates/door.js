@@ -3,6 +3,7 @@ import { crouch, fits, stature } from '../../body.js'
 import { size } from '../../tiles.js'
 import { looks, sheet, shelf, bar, dust, spring } from '../machinery.js'
 import { counting, knock, polite, showKnocks, silence } from './knocks.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -88,9 +89,9 @@ const knocking = (it, w) => it.shut && (it.replies === 'opens' || kneels(w))
 const barred = (it, w) => (it.side && it.side !== sideOf(it, w)) || !w.meets(it)
 const sideOf = (it, w) => (w.hero.x < it.x ? 'left' : 'right')
 const word = (it, w) => {
-  if (knocking(it, w) || (it.shut && it.held && barred(it, w))) return 'Knock'
-  if (it.shut) return 'Open'
-  return it.keep ? null : 'Close'
+  if (knocking(it, w) || (it.shut && it.held && barred(it, w))) return prompts.knock
+  if (it.shut) return prompts.open
+  return it.keep ? null : prompts.close
 }
 
 // Away from her.

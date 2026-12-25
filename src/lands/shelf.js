@@ -3,9 +3,11 @@ import { brush, ink, peach, cream } from '../art/brush.js'
 import { label } from './kit/paint/oldpage.js'
 import { addressee } from './kit/text/gained.js'
 import { collected, paperOf, shelf } from './kit/text/pages.js'
+import { stoppedAt } from './kit/text/cut.js'
 import { sheets, unfold } from './kit/text/paper.js'
 import { leaf } from './kit/world/words.js'
 import { callOf, colorOf, markOf, notesOf } from './kit/tunes.js'
+import { described } from './words.js'
 
 // Everything she can read again: the journals whose pages lie about the world, letters that are still in her
 // bag, loose notes and tapes. The page puts it in a row, and what she chooses opens as it does in the world.
@@ -59,7 +61,7 @@ function letters(w) {
     const [sort, who] = key.split(':')
     if (sort !== 'letter' || !who || w.found.has('sent:' + who)) return []
     const name = addressee(who)
-    const front = { tall: 78, shows: 'A sealed envelope for ' + name + '.', art: envelope(name) }
+    const front = { tall: 78, shows: described.envelope(name), art: envelope(name) }
     return { id: key, sort: 'letter', name, paper: { id: key, look: 'letter', leaves: [front] } }
   })
 }
@@ -83,7 +85,7 @@ function tapes(w) {
     const paper = paperOf(key) ?? {
       id: key,
       look: 'tape',
-      leaves: [{ tall: 58, shows: 'A tape, ' + name + '.', art: cassette(call) }],
+      leaves: [{ tall: 58, shows: described.tape(name), art: cassette(call) }],
     }
     return { id: key, sort: 'tape', name, call, paper }
   })
@@ -169,7 +171,7 @@ const marks = new WeakMap()
 /** Opens something from the shelf. It lies beside the world, which knows nothing of it and stands still. */
 export function take(w, item) {
   const left = marks.get(w) ?? marks.set(w, new Map()).get(w)
-  const paper = unfold(w, { ...item.paper, leaf: left.get(item.id) ?? 0 })
+  const paper = unfold(w, { ...item.paper, place: left.get(item.id) })
   const open = {
     paper,
     reduced: w.reduced,
@@ -181,8 +183,7 @@ export function take(w, item) {
       return !!open.paper
     },
     away() {
-      // Read to the end, it opens at the beginning again.
-      left.set(item.id, paper.leaf < paper.leaves.length - 1 ? paper.leaf : 0)
+      left.set(item.id, stoppedAt(paper))
     },
   }
   return open

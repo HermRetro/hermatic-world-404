@@ -1,6 +1,7 @@
 import { ink, rose, peach } from '../../../../art/brush.js'
 import { measure, write } from '../../text/write.js'
 import { mention } from './shared.js'
+import { described } from '../../../words.js'
 
 const R = Math.round
 
@@ -100,7 +101,7 @@ const numbered = (it) =>
 export function heightMarks({ from, to, last, says, ...own }) {
   if (!(from <= to))
     throw Error('Height marks go from the smaller age to the larger, not ' + from + ' to ' + to)
-  const more = last === undefined ? '' : ' The last one, ' + last + ', is fresh, and as tall as you are.'
+  const more = last === undefined ? '' : described.heightNow(last)
   return {
     kind: post,
     w: 14,
@@ -108,7 +109,7 @@ export function heightMarks({ from, to, last, says, ...own }) {
     from,
     to,
     last,
-    says: says ?? 'Pencil marks on the door post, from ' + from + ' to ' + to + '.' + more,
+    says: says ?? described.heights(from, to) + more,
     ...own,
   }
 }

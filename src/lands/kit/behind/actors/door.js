@@ -7,7 +7,7 @@ const ink = '#0f1229'
 const R = Math.round
 
 /**
- * A door far away, open a little more each time she comes back. After `stages` visits it stands wide
+ * A door far away, open a little more each time she comes back to the land. After `stages` visits it stands wide
  * open with somebody in it, who looks, and at that moment `sets` is set.
  */
 export function door({ stages = 4, air = airs.dusk.mid, lamp = '#ffcc87', ...rest } = {}) {
@@ -77,13 +77,12 @@ export function door({ stages = 4, air = airs.dusk.mid, lamp = '#ffcc87', ...res
   return {
     act: {
       name: 'door',
-      visits: () => stages + 1,
       start(it) {
         it.stage = 0
       },
       step(it, world) {
         if (!it.near) return
-        const stage = Math.min(stages, it.visits - 1)
+        const stage = Math.min(stages, world.visits(it.land.id) - 1)
         if (stage > it.stage && it.stage) sound(it, world, 'creak', { volume: 0.7 })
         it.stage = Math.max(it.stage, stage)
         it.done = it.stage === stages

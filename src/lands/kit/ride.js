@@ -16,6 +16,7 @@ import { track, footAt } from './parts/rides/path.js'
 import { board } from './parts/rides/trip.js'
 import { lined } from './parts/rides/way.js'
 import { renamed } from './renamed.js'
+import { prompts } from '../words.js'
 
 export { board, summon }
 
@@ -286,9 +287,10 @@ const stop = {
     const { ride: it, which, s } = end
     const { art } = it
     if (art.oneway && which === 1) return climbable(it, w) ? art.up : null
-    if (stuck(it, w)) return 'Stuck'
-    if (waits(it, s)) return typeof art.word === 'function' ? art.word(it, which) : (art.word ?? 'Ride')
-    return it.trip || it.bound === s ? null : (art.call ?? 'Call')
+    if (stuck(it, w)) return prompts.stuck
+    if (waits(it, s))
+      return typeof art.word === 'function' ? art.word(it, which) : (art.word ?? prompts.ride)
+    return it.trip || it.bound === s ? null : (art.call ?? prompts.call)
   },
   // What she has just put in rides with her. What came along is there to be taken out.
   first(end, w) {

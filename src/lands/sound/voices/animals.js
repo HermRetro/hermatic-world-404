@@ -34,6 +34,12 @@ export const animals = {
       { wave: 'sawtooth', hz: 230, to: 170, duration: 0.24, gain: 0.05, attack: 0.03, cutoff: 700 },
       grit(900, 0.2, 0.018),
     ],
+    // One long leg is set down in shallow water.
+    'heron-step': () => [
+      hit(150, 0.08, 0.035, { to: 90 }),
+      breath(900, 0.16, 0.024, { attack: 0.015, to: 520 }),
+      { hz: 420, to: 760, duration: 0.05, gain: 0.018, delay: 0.09 },
+    ],
     wings: () => row(4, 0.075, () => breath(760, 0.065, 0.034, { attack: 0.02, to: 480 })),
     frog: ({ n }) =>
       row(4, 0.055, (i) => ({
@@ -183,6 +189,7 @@ export const animals = {
   },
   loud: {
     mouse: 1.7,
+    'heron-step': 2,
     mole: 1.8,
     bird: 1.4,
     crow: 2.2,

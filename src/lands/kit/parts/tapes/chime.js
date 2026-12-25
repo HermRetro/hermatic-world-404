@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { renamed } from '../../renamed.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -113,7 +114,7 @@ const ringing = {
   start(it) {
     it.rang = -9
   },
-  prompt: () => 'Ring',
+  prompt: () => prompts.ring,
   use(it, w) {
     strike(it, w)
     return 'operate'

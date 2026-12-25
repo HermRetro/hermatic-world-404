@@ -3,6 +3,7 @@ import { floorAt } from '../../../../trails/atlas.js'
 import { fits, footingAt, stature } from '../../body.js'
 import { leap, mount, stand } from '../rides/motion.js'
 import { footAt, surfaceFrom, track } from '../rides/path.js'
+import { prompts } from '../../../words.js'
 
 // How a great square takes her home: along its line, fast where the sky is open, slower past rooms.
 const R = Math.round
@@ -95,7 +96,7 @@ function travel(it, w, h, input, dt) {
 function fly(it, w, h, input, dt) {
   const { line, trip } = it
   const last = line.length - lastBit
-  trip.word = trip.spent > 1 && it.s < last ? 'Straight there' : null
+  trip.word = trip.spent > 1 && it.s < last ? prompts.straightThere : null
   if (trip.word && input.use) {
     it.s = last
     it.v = Math.min(it.v, amongRooms)
