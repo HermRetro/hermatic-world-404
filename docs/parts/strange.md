@@ -285,7 +285,7 @@ at(210, 15, catShadow()),
 
 ### `oldMirror`
 
-`oddities/shadows.js`. A standing mirror with her in it a second late, in another place. 30 by 54 px, on the ground. `view` (`'room'`): `dusk`, `stars`, `sea`, `snow`, `page`, `room`, `eye`. The same names serve all parts here that have a `view`.
+`oddities/shadows.js`. A standing mirror with her in it `late` (1) seconds late, in another place. 30 by 54 px, on the ground. `view` (`'room'`): `dusk`, `stars`, `sea`, `snow`, `page`, `room`, `eye`. The same names serve all parts here that have a `view`.
 
 ```js
 at(217, 15, oldMirror({ view: 'snow' })),
@@ -732,6 +732,10 @@ Below `at` (a height in the world; without it the middle of the area) everything
 ### `shuffled`
 
 Rows in the wrong order. `band` (16) px, `every` (1.6) s two change places. She cannot read ground in it: walls and pictures only. Calm: one order that stays.
+
+### `rush`
+
+The whole picture runs past sideways like a tape, for the moment in which the place changes. `by` px so far, to the right, and `speed` in px/s: from 480 on it is drawn as streaks. End with `by: 0`, and everything is where it belongs. Calm: do without it and let the picture fade, as `src/lands/road/winding.js` does.
 
 ### `trails`
 

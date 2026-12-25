@@ -30,6 +30,9 @@ export const ripple = kind('ripple', { reach: 3, wave: 46, speed: 1.1 })
 /** Columns are pulled down like wet paint, up to `reach` pixels. */
 export const smear = kind('smear', { reach: 44, share: 0.5 })
 
+/** All of it runs past sideways like a tape: `by` pixels so far, at `speed` pixels a second, fast ones as streaks. */
+export const rush = kind('rush', { by: 0, speed: 0 })
+
 /** Everything below `at` (a height in the world; left out, the middle) shows what is above it. */
 export const mirror = kind('mirror', { at: null, dim: 0.22 })
 

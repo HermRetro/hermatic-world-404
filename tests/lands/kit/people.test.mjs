@@ -487,6 +487,27 @@ test('Two of them talk to each other when she sits down near, and stop for her',
   assert.ok(thing('wyn'))
 })
 
+test('Whoever is only there on the old page says nothing to somebody who does not see them', () => {
+  for (const [era, said] of [
+    ['now', 'Oh, it is you.'],
+    ['then', undefined],
+  ]) {
+    const { w, h, land, run } = open(bench, { ...at(4), found: [] })
+    run('', 20)
+    const says = [{ hail: true, say: 'Oh, it is you.' }]
+    w.add(land, {
+      ...person({ id: 'long-ago', look: 'una', says, mutters: ['Tea.'] }),
+      era,
+      x: h.x + 40,
+      y: h.y,
+    })
+    run('', second)
+    assert.equal(w.line?.it.name === 'long-ago' ? w.line.text : undefined, said, era)
+    run('', 40 * second, () => w.line?.murmur && w.line.it.name === 'long-ago')
+    assert.equal(!!w.line, era === 'now')
+  }
+})
+
 test('Every look can do everything, in every pose and with everything on', () => {
   const nothing = new Proxy(() => nothing, {
     get: (_, name) => (name === 'width' ? 1 : nothing),
@@ -774,5 +795,21 @@ test('What was given is known by what it is, wherever its beat stands in the lis
   assert.throws(
     () => person({ id: 'fen', look: 'fen', says: [{ gives: jar() }, { gives: jar() }] }),
     /fen gives "jar" twice/,
+  )
+})
+
+test('Something they say themselves may come to be so while she is there', () => {
+  const says = [
+    { say: 'Now it is on.', hail: 'now', when: 'lamp', once: true },
+    { say: 'It is on.', hail: true, when: 'lamp' },
+  ]
+  const game = open(lane({ a: person({ id: 'fen', look: 'fen', says }) }), spot(3))
+  game.run('', second * 3)
+  assert.equal(game.w.line, null)
+  game.w.set(game.land, 'lamp', true)
+  assert.ok(game.run('', second, () => game.w.line?.text === 'Now it is on.'))
+  assert.ok(
+    !game.run('', second * 12, () => game.w.line?.text === 'It is on.'),
+    'for that she comes again',
   )
 })

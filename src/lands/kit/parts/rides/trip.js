@@ -73,6 +73,8 @@ function travel(it, w, h, input, dt) {
     trip.stance = art.stance ?? 'stand'
     trip.hidden = !!art.hidden
     it.jolt = 0.2
+    // From here on it may be used from both ends.
+    if (it.held && trip.from === 0) w.set(it.land, it.held, true, true)
     h.dir = Math.sign(it.tx * it.way) || h.dir
     art.depart?.(it, w, h)
     callOut(it, w)
@@ -89,7 +91,7 @@ function travel(it, w, h, input, dt) {
   if (Math.abs(it.tx) > 0.2 && it.v > 20) h.dir = Math.sign(it.tx * it.way)
   art.aboard?.(it, w, h, input, dt)
   if (input.use) toot(it, w)
-  if (there) return getOut(it, w, h, trip)
+  if (there) return there === true ? getOut(it, w, h, trip) : stepOff(trip, h, there)
   if (input.jump) letGo(it, w, h)
 }
 
@@ -114,6 +116,7 @@ function will(it, trip, input) {
   return trip.will
 }
 
+// Goes on for one step. True once it is at the end, or the halfway it was to stop at.
 function go(it, w, h, trip, input, dt) {
   const { art } = it
   const want = will(it, trip, input) * it.way
@@ -130,16 +133,16 @@ function go(it, w, h, trip, input, dt) {
   top *= art.pace?.(it, w, h, input) ?? 1
   for (const halt of it.halts) {
     const far = (it.s - halt.s) * it.way
-    if (w.found.has(halt.id)) continue
+    if (w.found.has(halt.id) || !w.meets(it, halt.when)) continue
     if (far > 6) w.found.add(halt.id)
     else if (far > -50) top *= 0.4
   }
-  const goal = it.way > 0 ? waitsAt(it, w) : 0
+  const halt = (trip.stopAt?.s - it.s) * it.way > 0 ? trip.stopAt : null
+  const goal = halt ? halt.s : it.way > 0 ? waitsAt(it, w) : 0
   const stopped = advance(it, dt, Math.max(30, top), it.fast * (pushed ? 2.1 : 1.3), goal)
-  const there = stopped && (it.way < 0 || goal === it.line.length)
   settle(it, w)
   clatter(art, it, w)
-  return there
+  return stopped && (halt ?? (it.way < 0 || goal === it.line.length))
 }
 
 // How far it may go: right up to a land that has not arrived yet, and no farther.
@@ -218,18 +221,20 @@ function wound(it, w, h, trip) {
   finish(w, h, { ride: it, spot })
 }
 
+// Over to a halfway beside her.
+function stepOff(trip, h, halt) {
+  const spot = { ...halt, halfway: true }
+  Object.assign(trip, { phase: 'out', spent: 0, x: h.x, y: h.y, spot, stance: 'stand', hidden: false })
+}
+
 // Lets go where there is room to fall, or over to a halfway that is close.
 // Everywhere else the vehicle only knocks.
 function letGo(it, w, h) {
   const { trip } = it
   const x = Math.round(h.x)
   const y = Math.round(h.y)
-  const halt = it.halts.find((one) => Math.hypot(one.x - x, one.y - y) < 110)
-  if (halt) {
-    const spot = { ...halt, halfway: true }
-    Object.assign(trip, { phase: 'out', spent: 0, x: h.x, y: h.y, spot, stance: 'stand', hidden: false })
-    return
-  }
+  const halt = it.halts.find((one) => w.meets(it, one.when) && Math.hypot(one.x - x, one.y - y) < 110)
+  if (halt) return stepOff(trip, h, halt)
   h.low = false
   if (it.art.clings || !fits(w, h, x, y, stature)) {
     it.jolt = 0.25

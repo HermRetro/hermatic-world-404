@@ -154,6 +154,21 @@ export function options({ file, code }, files) {
   return wrong
 }
 
+/** Where a part keeps something of its own under a name by which the world knows something else. */
+export function reserved({ file, code }) {
+  const tree = treeOf(file, code)
+  const wrong = []
+  each(tree, (node) => {
+    if (!ts.isBinaryExpression(node) || node.operatorToken.kind !== ts.SyntaxKind.EqualsToken) return
+    if (node.left.getText(tree) !== 'it.fresh') return
+    wrong.push({
+      line: lineOf(tree, node),
+      text: 'it.fresh is how the world marks what was added on the way and is dropped on loading; keep this under another name',
+    })
+  })
+  return wrong
+}
+
 // The names after a word in code, as far as they are plain: `people.mole.hello` or `signs['door']`.
 function chainOf(node) {
   const path = []

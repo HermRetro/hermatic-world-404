@@ -222,7 +222,7 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | `rests(it, w)`               | true for a fire or a bed: sitting there with Up held lets hours pass                                                       |
 | `seat(it, load)`             | `[x, y]` for a load it holds; `keeps` holds it for good, `fast` lets nobody take it                                        |
 | `regard(it, w, x)`           | something near it was just mended, look there                                                                              |
-| `summon(it, w, y)`           | somebody calls a lift; `admit(it, w, person)` lets a person on                                                             |
+| `summon(it, w, y)`           | somebody calls a lift; `admit(it, w, person)` lets a person on or through; `it.guest` is whom a door has let in            |
 | `given(it, w)`               | somebody has taken it out of her hands for good, just before it is gone                                                    |
 | `follows(it, w)`             | true if it goes with her over a `w.shift`; `shifted(it, w, dx)` moves what it remembers                                    |
 | `paint(it, b, w, t)`         | in paint: behind her, in world pixels, sorted by `layer`                                                                   |

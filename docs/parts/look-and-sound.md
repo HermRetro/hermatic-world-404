@@ -54,6 +54,7 @@ What `<land>/look.js` exports and the land names as `look`.
 | `country`                   | `false` | `true`: the woods and hills of the old road stay behind the open air of the land                                                                                                                                                                                                                                                             |
 | `repeats`                   | none    | every so many px ground and wall look the same again, see [shift](strange.md#shift)                                                                                                                                                                                                                                                          |
 | `backdrop`, `front`, `life` | none    | `(ctx, scene) => void`, every frame                                                                                                                                                                                                                                                                                                          |
+| `former`                    | none    | `(b, view) => void`: the distance behind the open air of the old page, in the window of the handheld. `view` has `x`, `y`, `w`, `h` of the window in world px, `world`, `land` and `t`. Any colour is sorted into the four `tones` of `paint/oldpage.js`; whoever paints with those gets exactly them. Without it there are only clouds      |
 | `beyond`                    | none    | `{ left, top, right, bottom }`: the backdrop goes on so many pixels past the land. Without it the land and the woods of the old road mingle in patches there, 330 px deep at its sides, as far as it stands over the ground of the road. With `rock: true` it is the rock of its edge that goes on, each side with the page that shows there |
 | `fringe`                    | none    | `[{ at, size, frays: 'left top' }]`: single pieces of the land's rock past its edge, in its squares, where the old road or a neighbour leaves no room for `beyond`. They crumble away on the sides that `frays` names                                                                                                                        |
 | `air`                       | `true`  | `false`: no beams, mist and motes of the old road's woods                                                                                                                                                                                                                                                                                    |
@@ -346,6 +347,35 @@ const post = decor({
 ```
 
 It is no floor, no wall, no weight, and does not wait for a signal. For a table she can stand on write a kind with a `box` ([recipe 8](#8-floors-that-sound)).
+
+### `toy`
+
+`import { toy } from '../kit/parts/toy.js'`
+
+Something small that answers when she presses E and is what it was before. Nothing is kept and nothing hangs on it: for everything in a room that looks as if it would answer. Whatever matters goes before it when both are in reach.
+
+| option             | default    |                                                                                                                                                                                                                          |
+| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `w`, `h`           | needed     | px                                                                                                                                                                                                                       |
+| `paint`            | needed     | `(b, x, y, u, it, t)`, every frame, `x`, `y` its foot. `u` goes from 0 to 1 while it answers and is 0 otherwise; with reduced motion it is 0.5 for as long as that lasts. `it.times` counts, for whatever has two states |
+| `does(it, w, h)`   | none       | once with E: a sound, a call, dust, `w.glance`                                                                                                                                                                           |
+| `word`             | `'Touch'`  | on the button, one of `prompts` in `words.js`                                                                                                                                                                            |
+| `lasts`, `busy`    | `1`, `0.6` | seconds, and the part of them in which it cannot be touched again                                                                                                                                                        |
+| `lives(it, w, dt)` | none       | every step                                                                                                                                                                                                               |
+
+```js
+const drawer = still(20, 16, (b, w, h) => b.d('#9f514b', 0, 0, w, h))
+at(12, 35, toy({
+  w: 20,
+  h: 16,
+  word: 'Open',
+  does: (it, w) => void w.noise('till', it.x, it.y),
+  paint(b, x, y, u) {
+    drawer(b.ctx, x, y)
+    b.d('#fff3bb', x - 7, y - 9, 14, 3 + Math.round(5 * Math.sin(u * Math.PI)))
+  },
+})),
+```
 
 ### `still`
 

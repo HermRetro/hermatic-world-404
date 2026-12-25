@@ -266,6 +266,15 @@ test('The copycat does what she did half a second ago', () => {
   assert.ok(it.x > later)
 })
 
+test('A copycat that is not late is a reflection', () => {
+  const game = den({ actors: [far.copycat({ x: left + 320, late: 0 })] })
+  const it = game.cast[0]
+  game.run('', second)
+  const start = it.x
+  game.run('right', 6)
+  assert.ok(it.x > start)
+})
+
 test('A copycat on a wall goes down it while she goes right, and keeps to the wall', (t) => {
   const { OffscreenCanvas: original } = globalThis
   globalThis.OffscreenCanvas = Sheet

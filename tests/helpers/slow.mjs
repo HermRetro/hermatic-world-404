@@ -1,7 +1,7 @@
 import { mock } from 'node:test'
 
 const canvasOf = (told) => {
-  const image = { width: 1, height: 1, pixels: null, calls: [] }
+  const image = { width: 1, height: 1, pixels: null, calls: [], drawn: [] }
   const ctx = new Proxy(
     { canvas: image },
     {
@@ -10,10 +10,14 @@ const canvasOf = (told) => {
         if (name === 'getTransform') return () => ({ a: 1, d: 1, e: 0, f: 0 })
         if (name === 'createImageData')
           return (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) })
+        if (name === 'getImageData')
+          return (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) })
         if (name === 'putImageData') return ({ data }) => (image.pixels = new Uint32Array(data.buffer))
         return (...call) => {
           image.calls.push([name, ...call].filter((v) => typeof v !== 'object').join())
-          if (name === 'drawImage') told(...call, own.globalAlpha ?? 1)
+          if (name !== 'drawImage') return
+          image.drawn.push(call[0])
+          told(...call, own.globalAlpha ?? 1)
         }
       },
       set: (own, name, value) => ((own[name] = value), true),

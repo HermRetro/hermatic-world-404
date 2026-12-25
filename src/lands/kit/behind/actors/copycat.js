@@ -1,3 +1,4 @@
+import { sense } from '../../body.js'
 import { poses, stamp } from '../marks.js'
 import { behindOf, groundAt } from '../stage.js'
 
@@ -135,7 +136,8 @@ export function copycat({
   )
   const show = (ctx, x, y, n, mirrored) =>
     wall ? lying(ctx, x, y, 2 * n + (mirrored ? 1 : 0)) : upright(ctx, x, y, n, mirrored)
-  const steps = R(late * 120)
+  // Without any delay it is a reflection: what she does now is seen in the next moment.
+  const steps = Math.max(1, R(late * 120))
   return {
     act: {
       name: 'copycat',
@@ -158,7 +160,7 @@ export function copycat({
         // What she did half a second ago comes out where it goes in now.
         const { dx, up, pose, dir } = now
         now.dx = h.vx * dt
-        now.up = h.ground || h.hold || h.swimming ? 0 : Math.max(0, h.lastFloor - h.y)
+        now.up = h.ground || h.hold || h.swimming ? 0 : Math.max(0, (h.lastFloor - h.y) * sense(h))
         now.dir = h.dir
         const walking = Math.abs(h.vx) > 12
         const step = Math.floor(w.time * 7) % 2 ? 'walk' : 'pass'
