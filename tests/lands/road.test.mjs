@@ -5,11 +5,13 @@ import { action } from '../../src/game/index.js'
 import { branches, floorAt } from '../../src/trails/atlas.js'
 import { basin, lift, pool } from '../../src/trails/regions/lantern-hollow.js'
 import { lands } from '../../src/stream/rules.js'
+import { allOpen } from '../../src/lands/road/blocks/began.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
 import bench from './benches/body.js'
 import { crate } from '../../src/lands/kit/parts/loads/crate.js'
 
-const road = (x, more = {}) => open('road', { x, y: floorAt(x, more.trail) - 6, ...more })
+// Everything the road was ever shut with is open: that is tried in road-blocks.test.mjs.
+const road = (x, more = {}) => open('road', { x, y: floorAt(x, more.trail) - 6, found: allOpen, ...more })
 
 test('On every slope of the road the ground carries her under the middle of her feet', () => {
   for (const [from, way] of [

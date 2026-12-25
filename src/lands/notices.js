@@ -1,7 +1,7 @@
 // What she has seen standing somewhere and did not take along. Her map says it for her long after she has
 // gone on, also while the land around it is not here. It is kept among the rooms she has seen, as
 // `left@x,y`: what it is to her and where it belongs.
-const sorts = ['fire', 'stop', 'left']
+const sorts = ['fire', 'stop', 'left', 'bar']
 const sight = { x: 300, y: 165 }
 
 const inSight = (w, it) => {
@@ -12,8 +12,8 @@ const inSight = (w, it) => {
 
 /**
  * Looks round once. A kind says with `mark(it, w)` what of it belongs on the map right now: 'fire' where she
- * can rest, 'stop' where something can be called, 'left' for a loose square or whatever is still shut, or
- * null for nothing.
+ * can rest, 'stop' where something can be called, 'left' for a loose square or whatever is still shut,
+ * 'bar' where the road itself is, or null for nothing.
  */
 export function notice(w) {
   for (const it of w.awake) {

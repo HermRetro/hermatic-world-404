@@ -103,8 +103,12 @@ const kind = {
     it.under = null
   },
   hear: (it, w, call) => (does[it.does] ? null : free.hear(it, w, call)),
-  push: (it, ...more) => (does[it.does] ? null : free.push(it, ...more)),
-  box: (it, w) => (does[it.does] ? null : free.box(it, w)),
+  // On a road one gets past a goat. Its back is a step like any goat's.
+  push: undefined,
+  box(it, w) {
+    const back = does[it.does] ? null : free.box(it, w)
+    return back && { ...back, ledge: true }
+  },
   atop(it, b, w, t) {
     free.paint(it, b, w, t)
     if (it.does !== 'tied') return
