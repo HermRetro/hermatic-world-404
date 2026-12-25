@@ -184,6 +184,41 @@ test('Sent back to the fire she has nothing open in her hands', () => {
   assert.equal(w.paper, null)
 })
 
+test('What somebody is saying stays behind when she goes back to her fire, through a door or far away', () => {
+  const talking = () => {
+    const game = open(field('sheet'), { x: -3000, y: 900 })
+    const it = { x: -2960, y: 900, h: 40 }
+    game.w.say(['One.', 'Two.'], it)
+    game.run('', 5)
+    const { line } = game.w
+    assert.ok(line)
+    return { ...game, it, line }
+  }
+  const over = ({ w, line }) => {
+    assert.equal(w.line, null)
+    assert.ok(line.over)
+  }
+  const home = talking()
+  respawn(home.g)
+  over(home)
+
+  const inside = talking()
+  inside.g.room = {}
+  lands().near(inside.g, () => null)
+  over(inside)
+
+  const gone = talking()
+  gone.h.x += 800
+  gone.run('', 1)
+  over(gone)
+
+  const together = talking()
+  together.h.x += 800
+  together.it.x += 800
+  together.run('', 1)
+  assert.equal(together.w.line, together.line)
+})
+
 test('The camera comes back as soon as she sets off anew, not while she holds the key she already held', () => {
   const { w, run } = open(field('shed'), { x: -3000, y: 900 })
   run('right', 10)

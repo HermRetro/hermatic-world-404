@@ -43,8 +43,14 @@ export function speak(w, text, it = null, { murmur = false } = {}) {
     const said = typeof part === 'string' ? { text: part, it } : part
     return pieces(said.text).map((piece) => ({ text: piece, it: said.it }))
   })
-  return next(w, { murmur, over: false, rest })
+  return next(w, { murmur, over: false, rest, heard: w.hero && { x: w.hero.x, y: w.hero.y } })
 }
+
+// So far a voice carries, in pixels: more than the widest picture shows of either side.
+const carries = 700
+const away = (h, p) => Math.hypot(p.x - h.x, p.y - h.y) > carries
+/** Whether she has left whoever is speaking behind. Somebody who comes along or calls from afar is still heard. */
+const leftBehind = ({ hero }, { it, heard }) => !!(it && heard) && away(hero, heard) && away(hero, it)
 
 /** How many letters of a line can be read by now. */
 export const arrived = (w, line) =>
@@ -68,6 +74,7 @@ export function hush(w) {
 export function listen(w) {
   const { line } = w
   if (!line) return
+  if (leftBehind(w, line)) return hush(w)
   if (w.time > line.until) {
     if (line.rest.length) next(w, line)
     else return hush(w)

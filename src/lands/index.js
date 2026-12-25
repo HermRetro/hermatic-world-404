@@ -1,4 +1,5 @@
 import { createWorld } from './kit/world.js'
+import { hush } from './kit/text/speech.js'
 import { camps, ledges, regionAt } from '../trails/atlas.js'
 import { lands as built, landsNear } from './places.js'
 import { notice } from './notices.js'
@@ -92,7 +93,11 @@ const needed = (w, x, y) => [
 export function near(g, packOf) {
   const w = g.wild ?? wake(g, g.country)
   w.elapse(1 / 120)
-  if (g.room || g.away) w.sky.step(1 / 120, true)
+  if (g.room || g.away) {
+    w.sky.step(1 / 120, true)
+    // Nobody is heard through a door or over the sea.
+    hush(w)
+  }
   const { x, y } = g.hero
   const { surveyed: last, wanted } = w
   const still = last && Math.abs(x - last.x) < 64 && Math.abs(y - last.y) < 64
@@ -134,6 +139,12 @@ export function fallen({ wild: w }) {
       }
     },
   }
+}
+
+/** She goes back to her fire: whatever had her busy is over, the paper she held and what was being said as well. */
+export function interrupt(w) {
+  w.paper = w.rewinding = w.gaze = null
+  hush(w)
 }
 
 // Whatever she did in the land behind her is written down.

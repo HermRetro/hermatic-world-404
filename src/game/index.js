@@ -117,8 +117,7 @@ function arrive(g, p) {
 }
 export function respawn(g) {
   const camp = g.checkpoint
-  // Whatever had her busy is over, the paper she held as well.
-  if (g.wild) g.wild.paper = g.wild.rewinding = null
+  if (g.wild) lands().interrupt(g.wild)
   if (camp.land) {
     arrive(g, start)
     return lands().visit(g, camp)
