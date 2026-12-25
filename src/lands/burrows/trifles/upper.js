@@ -76,11 +76,11 @@ const rafters = [
 ]
 
 const row = [
-  at(41, 14, notes({ id: 'milk', noise: 'glass-tap', count: 3, wide: 12, up: 12, dx: -2, color: '#eef6e6' })), // prettier-ignore
-  at(50, 14, shake({ id: 'letterbox', word: 'Open', noise: 'creak', up: 24, dx: -4, colors: ['#fff3bb', '#eef6e6'], count: 3, gravity: 60 })), // prettier-ignore
+  at(41, 14, notes({ id: 'milk', self: 23, noise: 'glass-tap', count: 3, wide: 12, up: 12, dx: -2, color: '#eef6e6' })), // prettier-ignore
+  at(50, 14, shake({ id: 'letterbox', self: 31, word: 'Open', noise: 'creak', up: 24, dx: -4, colors: ['#fff3bb', '#eef6e6'], count: 3, gravity: 60 })), // prettier-ignore
   at(56, 14, radish()),
   at(70, 9, notes({ id: 'more-milk', noise: 'glass-tap', count: 3, wide: 12, base: 1.2, up: 12, dx: 2, color: '#eef6e6' })), // prettier-ignore
-  at(64, 4, shake({ id: 'greens', up: 20, dx: -4, colors: ['#ffcf6d', '#7d8a63'], vy: -14 })),
+  at(64, 4, shake({ id: 'greens', self: 17, up: 20, dx: -4, colors: ['#ffcf6d', '#7d8a63'], vy: -14 })),
 ]
 
 /** Pulled at, it goes down instead of up. Something under there likes radishes. */

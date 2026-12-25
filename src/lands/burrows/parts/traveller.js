@@ -16,10 +16,12 @@ const kind = {
     const root = it.land.things.find((one) => one.name === it.through)
     if (!root || root.inside) return
     const near = Math.abs(w.hero.x - it.x) < 420 && Math.abs(w.hero.y - it.y) < 200
-    if (it.t < every || near) it.t += dt
+    // It sets off only where she can see it.
+    if (it.t >= every && !near) return
+    it.t += dt
     if (it.t < every) return
     const u = it.t - every
-    if (u < dt * 1.5) w.noise('hop', root.mouths[it.way > 0 ? 0 : 1].u, root.mouths[0].v, { soft: true })
+    if (u < dt) w.noise('hop', root.mouths[it.way > 0 ? 0 : 1].u, root.mouths[0].v, { soft: true })
     if (u >= trip && u - dt < trip) {
       const end = root.mouths[it.way > 0 ? 1 : 0]
       end.puffed = w.time

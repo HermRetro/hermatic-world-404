@@ -30,7 +30,7 @@ const thread = (more) =>
 const him = [
   // He has heard it. It takes its time in there, and comes back as something else.
   at(18, 90, { ...echo({ id: 'ear', noise: 'hum', back: 'hum', times: 3, every: 0.7, pitch: 0.45, up: 8 }), him: true }), // prettier-ignore
-  at(51, 89, { ...shake({ id: 'thumb', noise: 'cloth', up: 6, colors: spores, count: 6, vy: -20, gravity: 10, life: 1.6 }), him: true }), // prettier-ignore
+  at(51, 89, { ...shake({ id: 'thumb', self: 19, noise: 'cloth', up: 6, colors: spores, count: 6, vy: -20, gravity: 10, life: 1.6 }), him: true }), // prettier-ignore
   at(63, 88, { ...peek({ id: 'button-mole', word: 'Touch', noise: 'rustle', n: 0, up: 0 }), him: true }),
   at(82, 88, { ...shake({ id: 'knee', noise: 'moss', up: 4, colors: spores, count: 12, vy: -44, wide: 40, gravity: -4, life: 2.6 }), him: true }), // prettier-ignore
   at(94, 88, { ...glows({ id: 'glow-moss', noise: 'hush', color: '#bfe8a0', up: 4, radius: 60, lasts: 3.5 }), him: true }), // prettier-ignore
@@ -42,6 +42,7 @@ const him = [
 function toes() {
   return trifle({
     id: 'toes',
+    self: 18,
     word: 'Tickle',
     noise: 'rustle',
     after: 0.5,

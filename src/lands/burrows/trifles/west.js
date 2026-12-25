@@ -19,9 +19,9 @@ const cases = [[21, 47], [13, 47], [22, 53]] // prettier-ignore
 const museum = [
   cases.map(
     ([col, row], n) =>
-    at(col, row, notes({ id: 'glass-' + n, noise: 'glass-tap', count: 1, base: 1.5 - 0.25 * n, up: 34, w: 20, h: 40 })), // prettier-ignore
+    at(col, row, notes({ id: 'glass-' + n, self: 19 + 6 * n, noise: 'glass-tap', count: 1, base: 1.5 - 0.25 * n, up: 34, w: 20, h: 40 })), // prettier-ignore
   ),
-  at(33, 44, shake({ id: 'frames', up: 22, colors: ['#c9b3a8', '#857d96'], count: 9, vy: 4, wide: 50, gravity: 20, life: 1.8, w: 30, h: 30 })), // prettier-ignore
+  at(33, 44, shake({ id: 'frames', self: 23, up: 22, colors: ['#c9b3a8', '#857d96'], count: 9, vy: 4, wide: 50, gravity: 20, life: 1.8, w: 30, h: 30 })), // prettier-ignore
 ]
 
 /** Under a sheet: whoever it is, it is not asleep. */
@@ -63,7 +63,7 @@ const lid = trifle({
 })
 
 const back = [
-  at(10, 65, sheet(16, { id: 'slumped', dx: -8 })),
+  at(10, 65, sheet(16, { id: 'slumped', self: 17, dx: -8 })),
   at(22, 75, sheet(26, { id: 'tall-sheet', dx: 4 })),
   at(
     29,

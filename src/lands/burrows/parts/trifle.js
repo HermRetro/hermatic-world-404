@@ -24,12 +24,26 @@ const kind = {
   },
   step(it, w, dt) {
     it.runs?.(it, w, dt)
+    if (it.self) alone(it, w, dt)
     if (it.answered || !it.answer || w.time - it.at < it.after) return
     it.answered = true
     it.answer(it, w)
   },
   paint: (it, b, w, t) => shown(it, w) && it.art?.(b, R(it.x), R(it.y), state(it, w, t)),
   near: (it, b, w, t) => shown(it, w) && it.front?.(b, R(it.x), R(it.y), state(it, w, t)),
+}
+/** What stirs by itself does so every `self` seconds, while she is in the same room. */
+function alone(it, w, dt) {
+  const { hero } = w
+  if (Math.abs(hero.x - it.x) > 330 || Math.abs(hero.y - it.y) > 190 || !w.meets(it)) return
+  it.idle = (it.idle ?? it.self / 2) + dt
+  if (it.idle < it.self) return
+  it.idle = 0
+  if (w.time - it.at < 6) return
+  it.at = w.time
+  it.answered = false
+  if (it.noise) w.noise(it.noise, it.x, it.y - it.up, { soft: true })
+  it.does?.(it, w, hero)
 }
 const shown = (it, w) => w.meets(it)
 const state = (it, w, t) => ({ since: w.time - it.at, n: it.n, calm: w.reduced, t, w, it })
@@ -43,8 +57,9 @@ const state = (it, w, t) => ({ since: w.time - it.at, n: it.n, calm: w.reduced, 
  * - `noise` what is heard at once, `up` pixels over its foot
  * - `does(it, w, h)` whatever else happens at once, `answer(it, w)` what comes `after` seconds
  * - `runs(it, w, dt)` in every step
+ * - `self` it also does all that without her, every so many seconds: for a room that would be silent
  * @param {{ word: string | Function, art?: Function, front?: Function, noise?: string, up?: number, after?: number,
- *   does?: Function, answer?: Function, runs?: Function, event?: string, [more: string]: any }} options
+ *   does?: Function, answer?: Function, runs?: Function, event?: string, self?: number, [more: string]: any }} options
  */
 export const trifle = ({ up = 8, after = 0.7, ...more }) => ({ kind, up, after, ...more })
 
