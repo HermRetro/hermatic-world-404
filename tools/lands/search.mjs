@@ -163,8 +163,11 @@ export function search(
     if (centre && !scene.strayed(centre, h)) return
     centre = { x: h.x, y: h.y, turned: h.turned }
     scene.enter(w, stage, centre)
-    w.awake = pushers.filter(
-      (it) => Math.abs(it.x - h.x) < it.w / 2 + 700 && Math.abs(it.y - it.h / 2 - h.y) < it.h / 2 + 700,
+    w.wakeOnly(
+      pushers.filter(
+        (it) =>
+          Math.abs(it.x - h.x) < it.w / 2 + 700 && Math.abs(it.y - it.h / 2 - h.y) < it.h / 2 + 700,
+      ),
     )
   }
   // Answers with the square of her feet, `count` further on where she walks under the roof.
