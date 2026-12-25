@@ -39,6 +39,20 @@ test('A campfire with a signal is not there before it', () => {
   assert.equal(fire.kind.mark(fire, w), 'fire')
 })
 
+test('She is shown the key Up at a fire until she has let the hours go by once', () => {
+  const { w, land, run, h } = enter([at(5, 9, campfire({ n: 4 }))])
+  run('', 60)
+  assert.equal(w.sky.untold(h), false, 'not while she stands')
+  run('down', 120)
+  assert.ok(w.sky.untold(h))
+  run('down+up', 90)
+  assert.ok(w.sky.untold(h), 'a short press says nothing yet')
+  run('down+up', 60)
+  assert.equal(w.sky.untold(h), false)
+  assert.ok(w.found.has('road/hours'))
+  assert.ok(land)
+})
+
 test('A fuse sets its signal again after a game was loaded', () => {
   const { w, land, run } = enter([
     at(

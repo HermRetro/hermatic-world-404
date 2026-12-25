@@ -10,7 +10,7 @@ import { preview } from '../trails/design.js'
 import { hollow, chamber } from '../trails/regions/lantern-hollow.js'
 import { roomName } from '../interiors/visit.js'
 import { $, all, motion } from './elements.js'
-import { newGame, advance, action, pads, respawn, step } from '../game/index.js'
+import { advance, action, pads, respawn, step } from '../game/index.js'
 import { regions, totalCoins } from '../trails/atlas.js'
 import { landNamed } from '../lands/places.js'
 import { controls } from './controls.js'
@@ -183,6 +183,7 @@ function update() {
     button.setAttribute('aria-disabled', String(!use))
   }
   $('.climb').hidden = !up
+  $('[data-key="up"]').classList.toggle('ready', !!pack('lands')?.canLearnToWait(game))
   if (!panel && game.wild && pack('lands')) voice.tell(game.wild, pack('lands').spoken)
   const night = $('#night')
   const title = scene.classList.contains('night') ? 'Sunset' : 'Moonlight'

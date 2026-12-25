@@ -59,6 +59,9 @@ export const written = (w) => w.written()
 /** Whether something waits to be written down. */
 export const unwritten = (w) => w.unwritten()
 
+/** Whether she has yet to find out that she can. */
+export const canLearnToWait = (g) => !!g.wild && g.wild.sky.untold(g.hero)
+
 /** Whether she sits where the hours can be let go by with Up, for the buttons on a phone. */
 export const canWait = (g) => !!g.wild && g.hero.sit > 0 && g.wild.sky.restful(g.hero)
 
