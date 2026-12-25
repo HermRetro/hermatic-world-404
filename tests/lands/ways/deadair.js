@@ -30,9 +30,15 @@ export default [
     does: 'puzzle 11: a cord before every wall',
     at: [113, 15],
     needs: ['carrier'],
-    gives: ['rail'],
+    gives: ['rail', 'road/home-deadair', 'great square:deadair'],
   },
   { does: 'puzzle 12: a nightcap for Sol', at: [152, 15], needs: ['item:nightcap'], gives: ['fifth'] },
+  {
+    does: 'a letter from Fen for Sol',
+    at: [156, 15],
+    needs: ['letter:sol'],
+    gives: ['sent:sol', 'page:sol-2'],
+  },
   { enters: 'puzzle 12: over four stars to the old seat', at: [50, 49], needs: ['fifth'] },
   { does: 'puzzle 13: three, one, two', at: [106, 35], gives: ['knock', 'colour'] },
 ]

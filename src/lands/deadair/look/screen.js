@@ -28,19 +28,14 @@ const grains = [
 ]
 // Once the mast sends, the reception is better: the noise is finer, and paler where there is ground.
 const paler = [
-  ['#8999cb', '#d9dce5'],
-  ['#a593c0', '#e6dae0'],
-  ['#86aaaf', '#dae6d8'],
-  ['#7a92d2', '#d4dce9'],
-  ['#6574a0', '#c6cad2'],
+  { ground: ['#41507f', '#8293c6'], edge: '#cad2e7' },
+  { ground: ['#574b7a', '#9e8cbb'], edge: '#dccde0' },
+  { ground: ['#3e5e6b', '#7fa3aa'], edge: '#caded5' },
+  { ground: ['#37498b', '#728bcd'], edge: '#c3d1ed' },
+  { ground: ['#2e3960', '#5e6e9a'], edge: '#afb8cc' },
 ]
 const finer = (v) => Math.max(2, v - 1)
-const clean = grains.map(({ grain, ground, ...rest }, n) => ({
-  ...rest,
-  grain: [grain].flat().map(finer),
-  ground: [ground[0], paler[n][0]],
-  edge: paler[n][1],
-}))
+const clean = grains.map((one, n) => ({ ...one, ...paler[n], grain: [one.grain].flat().map(finer) }))
 
 const near = ({ ox, oy, W, H }, { x, y, r }) =>
   x + r > ox && x - r < ox + W && y + r > oy && y - r < oy + H
