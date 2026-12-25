@@ -15,10 +15,12 @@ const lasts = 20
 // Along the beam, seen from the post: the lamp, and the weight out over the drop.
 const [head, weight] = [-38, 64]
 const high = 76
-/** The upper edge of the beam over a place so far from the post: what sits there goes up and down with it. */
+// A swallow is drawn so much above the place it sits on.
+const claws = 3
+/** How high a bird sits on the beam so far from the post: it goes up and down with it. */
 export const beamOver = (u) => (w) => {
   const it = w.awake.find((one) => one.name === 'ear')
-  return high + (it ? R((dips(it) * u) / 50) : 0)
+  return high - claws + (it ? R((dips(it) * u) / 50) : 0)
 }
 const well = (w) => w.found.has('home:edge-1')
 /** How far down the lamp's end of the beam hangs. The other goes up by as much. */
