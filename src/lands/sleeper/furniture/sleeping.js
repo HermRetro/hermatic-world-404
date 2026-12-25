@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../art/brush.js'
 import { drift } from '../../kit/paint/raster.js'
+import { heating } from './pipes.js'
 import { plank, set } from './set.js'
 
 // ---- The Sleeping Car
@@ -32,29 +33,13 @@ const drawn = ({ d }, w, h) => {
   }
 }
 
-// Down the whole corridor goes the heating, and answers whoever knocks.
-const pipe = ({ d, disk }, w, h) => {
-  for (const y of [2, h - 7]) {
-    d(ink, 0, y - 1, w, 6)
-    d('#a5643c', 0, y, w, 4)
-    d('#ffcc87', 0, y, w, 1)
-  }
-  for (let x = 8; x < w; x += 11) {
-    d(ink, x - 1, 0, 8, h - 1)
-    d('#7c4650', x, 1, 6, h - 3)
-    d('#d4825f', x, 1, 2, h - 3)
-  }
-  disk(ink, w - 5, 4, 5)
-  disk('#c75b55', w - 5, 4, 4)
-}
-
 export const sleeping = [
   set(247, 28, 74, 34, berth('#4a4a72', '#77708c'), { top: [21, 2], dx: 0 }),
   set(253, 28, 92, 118, drawn, { dx: 8, layer: 1 }),
   set(260, 28, 74, 34, berth('#4a6a72', '#a9d3d8'), { top: [21, 2], dx: 8 }),
   set(273, 28, 68, 34, berth('#7a4260', '#c57351', true), { top: [21, 2], dx: 0 }),
-  set(249, 34, 78, 26, pipe, { dx: 8 }),
-  set(265, 34, 78, 26, pipe, { dx: 0 }),
+  heating(249, 8),
+  heating(265),
 ]
 
 // ---- Baggage

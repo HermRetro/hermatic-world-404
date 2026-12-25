@@ -1,8 +1,15 @@
+import { blind } from './blinds.js'
 import { cold, mail } from './cold.js'
 import { engine, works } from './front.js'
 import { dining, lane } from './lane.js'
 import { baggage, sleeping } from './sleeping.js'
 import { third, van } from './tail.js'
 
-/** What makes the carriages rooms. Nothing of it has a task; whoever gives one of them a task takes it out here. */
-export const furniture = [van, third, cold, mail, lane, dining, sleeping, baggage, works, engine]
+const blinds = [
+  blind({ from: 65, to: 70, top: 30, sill: 33, floor: 34, view: 'noon' }),
+  blind({ from: 255, to: 259, top: 31, sill: 33, floor: 34, view: 'sea' }),
+  blind({ from: 325, to: 331, top: 30, sill: 33, floor: 34, view: 'wall' }),
+]
+
+/** What makes the carriages rooms. Little of it answers, and nothing has a task; whoever gives one of them a task takes it out here. */
+export const furniture = [van, third, cold, mail, lane, dining, sleeping, baggage, works, engine, blinds]

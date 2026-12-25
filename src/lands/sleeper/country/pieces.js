@@ -58,7 +58,7 @@ const paint = {
     ])
       b.pine(x, at(33), high, c.middle, c.lit)
   },
-  // Telegraph poles, their wires and nine birds.
+  // Telegraph poles and their wires. The nine birds are in `behind/birds.js`.
   p(b, c) {
     base(b, 'p', c)
     for (let n = 0; n < 4; n++) {
@@ -77,14 +77,6 @@ const paint = {
         const u = ((x - 72 + 166 * 4) % 166) / 166
         b.d('#8993ae', x, Math.round(at(r) + 22 * 4 * u * (1 - u) * 0.8), 1, 1)
       }
-    for (let n = 0; n < 9; n++) {
-      const x = 258 + n * 13
-      const u = ((x - 72) % 166) / 166
-      const y = Math.round(at(9.3) + 17.6 * 4 * u * (1 - u))
-      b.disk(ink, x, y - 5, 4, 5)
-      b.disk(ink, x + 2, y - 10, 3)
-      b.d(peach, x + 5, y - 10, 2, 1)
-    }
   },
   // The tank on its iron legs; what pours out of it is in `solids.js`.
   a(b, c) {

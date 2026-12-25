@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../art/brush.js'
 import { drift } from '../../kit/paint/raster.js'
+import { bell } from './bell.js'
 import { plank, set } from './set.js'
 
 const pine = ['#fff3bb', '#c57351']
@@ -156,8 +157,8 @@ const curtains = ({ d }, w, h) => {
   for (const x of [0, w - 9]) d('#ffcc87', x, Math.round(h * 0.68), 9, 3)
 }
 
-// The kitchen is through there. A bell, and eleven plates that have been polished.
-const counter = ({ d, disk }, w, h) => {
+// The kitchen is through there. A bell (`bell.js`), and eleven plates that have been polished.
+const counter = ({ d }, w, h) => {
   plank(d, ink, 1, h - 34, w - 2, 5, ['#ffcc87', '#a85c50'])
   plank(d, ink, 4, h - 28, w - 8, 28, ['#7c4650', '#5c344a'])
   for (let x = 10; x < w - 12; x += 21) {
@@ -165,10 +166,6 @@ const counter = ({ d, disk }, w, h) => {
     d('#6d3f48', x + 1, h - 23, 15, 17)
   }
   for (let n = 0; n < 11; n++) d(n % 2 ? '#c9b8c0' : cream, 12 + (n % 3), h - 36 - n * 2, 24, 2)
-  disk(ink, 60, h - 38, 8, 6)
-  disk('#ffcc87', 60, h - 38, 7, 5)
-  d(ink, 50, h - 36, 21, 2)
-  d(peach, 59, h - 46, 3, 3)
 }
 
 export const dining = [
@@ -177,6 +174,7 @@ export const dining = [
   set(220, 34, 24, 42, chair(1), { top: [17, 2], dx: 8 }),
   set(226, 34, 24, 42, chair(-1), { top: [17, 2] }),
   set(231, 34, 100, 62, counter, { top: [34, 1], dx: 8 }),
+  bell(232, 35, 2),
   ...[211, 218, 225].map((col) => set(col, 34, 92, 62, curtains, { up: 14, layer: -3 })),
   ...[219, 223].map((col) => set(col, 27, 60, 72, curtains, { up: 30, layer: -3, dx: 0 })),
 ]

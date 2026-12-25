@@ -1,4 +1,5 @@
 import { coachwork, floors, luggage, tinwork } from './coachwork.js'
+import { light } from './evening.js'
 import { frames } from './frames.js'
 import { panels } from './panels.js'
 import { shelves } from './shelves.js'
@@ -22,6 +23,7 @@ export const look = {
     6: tinwork,
   },
   back: panels,
+  life: light,
   passes: [
     frames,
     growth({ spikes: 0, roots: 0, stones: 0, floor: (b, s) => b.tuft(s.x, s.floor(8), 5) }),

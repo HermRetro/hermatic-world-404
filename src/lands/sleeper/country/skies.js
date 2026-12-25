@@ -12,14 +12,17 @@ function faint({ ctx }, power, paint) {
   ctx.globalAlpha = before
 }
 
-// A flat cloud: puffs above, straight below, lit from under its belly.
+// A flat cloud: puffs above, nearly straight below and in rags at both ends, lit from under its belly.
 function cloud(b, x, y, long, high, [dark, light], seed) {
   for (let u = 0; u < long; u += 2) {
     const n = u / long
     const swell = Math.sin(Math.PI * n) ** 0.5
     const top = Math.round(high * swell * (0.45 + 0.55 * drift(u * 0.045, seed, 31)))
-    b.d(dark, x + u, y - top, 2, top + 2)
-    if (top > 5) b.d(light, x + u, y - 1, 2, 3)
+    const under = Math.round(5 * drift(u * 0.028, seed + 4, 31) * swell) - 2
+    b.d(dark, x + u, y - top, 2, top + 2 + under)
+    if (top < 6) continue
+    const deep = Math.round(4 * drift(u * 0.07, seed + 9, 31) - 0.6)
+    if (deep > 0) b.d(light, x + u, y + 2 + under - deep, 2, deep)
   }
 }
 

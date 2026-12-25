@@ -105,6 +105,10 @@ export function skyline(letter, x) {
   return Math.round(at(30) - 10 * (between(x, a, b) - 1) - held(x) * bumps)
 }
 
+/** The height of the nearer hills, the ones with fields on them, in the piece that was painted with this seed. */
+export const fields = (seed, x) =>
+  Math.round(at(30.6) - held(x) * 24 * (drift(x * 0.014, seed, 11) - 0.3))
+
 /**
  * The mountains behind the hills, seen over the roofs. They leave a piece as high as the hills do, only that
  * their steps are larger: whoever hangs the hills right has hung the mountains right as well.
@@ -193,7 +197,7 @@ export function base(b, letter, c, { level = 32.6, spruce = false } = {}) {
   }
   // Nearer hills, with fields on them.
   for (let x = 0; x < wide; x++) {
-    const y = Math.round(at(30.6) - held(x) * 24 * (drift(x * 0.014, c.seed, 11) - 0.3))
+    const y = fields(c.seed, x)
     d(c.middle, x, y, 1, at(35) - y)
     d(c.lit, x, y, 1, 1)
     if ((x + Math.round(y * 1.7)) % 9 === 0) d(c.lit, x, y + 6, 1, 3)

@@ -1,6 +1,8 @@
 import { round } from './below/round.js'
-import { backdrop, outside } from './country/view.js'
+import { behind } from './behind/index.js'
+import { backdrop, beyond, outskirts } from './country/view.js'
 import { solids } from './country/solids.js'
+import { finds } from './finds/index.js'
 import { furniture } from './furniture/index.js'
 import { fresh, stepLine } from './line.js'
 import { lamps } from './lamps.js'
@@ -33,10 +35,10 @@ export default {
   id: 'sleeper',
   at,
   rooms,
-  look: { ...look, backdrop },
+  look: { ...look, backdrop: backdrop(behind.far), beyond, front: behind.front },
   fresh,
   things: [
-    outside(at),
+    outskirts(at),
     solids(at),
     freight(at, 21),
     belt({ land: at }),
@@ -49,6 +51,7 @@ export default {
     holds,
     lamps,
     furniture,
+    finds,
     passages,
     puzzles,
     arrival(at),
@@ -65,8 +68,10 @@ export default {
     clearGap(land, w)
     openLoft(land, w)
   },
+  start: behind.start,
   step(land, w, dt) {
     stepLine(land, dt)
+    behind.step(land, w, dt)
     digOut(land, w)
     clearGap(land, w)
     openLoft(land, w)
