@@ -47,10 +47,12 @@ export function readable({ id, title, look, leaves }) {
   }
 }
 
-// Whoever does not see the picture is told what stands beside her, once each time she comes.
+// Whoever does not see the picture is told what stands beside her, once each time she comes. What is only on the
+// old page she hears of in the handheld.
 export function mention(it, w, text) {
   const { hero } = w
   const beside =
+    w.here(it) &&
     Math.abs(hero.x - it.x) < near + it.w / 2 && hero.y > it.y - it.h - 30 && hero.y < it.y + 70
   if (beside && !it.beside) w.beside = { text: whole(text), until: w.time + 6 }
   it.beside = beside
