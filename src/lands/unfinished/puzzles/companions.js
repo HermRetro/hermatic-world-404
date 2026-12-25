@@ -2,6 +2,7 @@ import { at } from '../../kit/place.js'
 import { dog } from '../parts/dog.js'
 import { eraser } from '../parts/eraser.js'
 import { doodle } from '../parts/pencil.js'
+import { scrap } from '../parts/scrap.js'
 import { pencilStub } from '../parts/stub.js'
 import { thought } from '../parts/thought.js'
 import { ideas } from '../look/ideas.js'
@@ -25,4 +26,12 @@ export const companions = [
   at(139, 33, thought({ ideas: [ideas.hills, ideas.ship, ideas.bird] })),
   at(81, 29, thought({ ideas: [ideas.bird, ideas.hills], after: 11 })),
   at(113, 52, thought({ ideas: [ideas.fish, ideas.hills], after: 5 })),
+
+  // What did not turn out well lies on the floor of the Hall, and answers when she walks by.
+  at(98, 35, scrap({ look: 'slip' })),
+  at(123, 35, scrap({ look: 'ball' })),
+  at(129, 35, scrap({ look: 'slip' })),
+  at(137, 35, scrap({ look: 'boat' })),
+  at(142, 35, scrap({ look: 'ball' })),
+  at(116, 53, scrap({ look: 'slip' })),
 ]

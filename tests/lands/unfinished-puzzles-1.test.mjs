@@ -491,3 +491,24 @@ test('Played wrong: a pot is left before the pencil, and it waits there until th
   run('', 200)
   assert.ok(w.carried && !pencil.waits, 'and goes on')
 })
+
+test('What lies about in the Hall answers whoever walks by, and never gets far', () => {
+  const game = start(120, 36)
+  const { run, land } = game
+  const scraps = land.things.filter((it) => it.look && it.range)
+  const [ball] = scraps.filter((it) => it.look === 'ball')
+  const slip = scraps.find((it) => it.look === 'slip' && colOf(it.homeX) === 129)
+  let high = 0
+  let far = 0
+  run('right', 1500, () => {
+    high = Math.max(high, slip.high)
+    far = Math.max(far, Math.abs(ball.x - ball.homeX))
+    return colOf(game.h.x) >= 141
+  })
+  assert.ok(far > 30 && high > 20, far + ', ' + high)
+  run('', 240)
+  for (let n = 0; n < 6; n++) for (const way of ['left', 'right']) run(way, 300)
+  for (const it of scraps) assert.ok(Math.abs(it.x - it.homeX) <= it.range, it.look)
+  run('', 240)
+  assert.equal(slip.high, 0)
+})
