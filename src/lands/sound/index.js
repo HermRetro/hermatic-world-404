@@ -250,11 +250,12 @@ export function landSound({ sound, context }) {
 
       // Felt stops even her own feet. Keep the clock going and discard what she misses.
       const deaf = here?.def.hears?.deaf?.(h.x, h.y - 8, w, here) || here?.def.sound?.silent?.(w, here)
+      const wind = weather.wind * (place.wind ?? 1) * sky * stage.mood.wind
       const music = airs(dt, {
         air: deaf ? 'hush' : (inside?.air ?? place.air),
         night: weather.darkness,
         rain: weather.rain * sky,
-        gust: Math.abs(weather.wind) * sky * (place.wind ?? 1),
+        gust: Math.abs(wind),
         quiet: w.quiet,
         tail: room.tail,
       })
@@ -269,7 +270,7 @@ export function landSound({ sound, context }) {
         land: stage,
         intensity: moving,
         night: weather.darkness,
-        wind: clamp(weather.wind * (place.wind ?? 1) * 0.6 * sky, -1, 1),
+        wind: clamp(wind * 0.6, -1, 1),
         rain: weather.rain,
         water: h.swimming ? 0.35 : (place.water ?? 0),
         interior: 1 - sky,
