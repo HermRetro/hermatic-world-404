@@ -220,8 +220,13 @@ test('Too steep a floor carries her down, and she cannot walk up it', () => {
 test('Glass carries her off its slope without a key', () => {
   const { h, run } = drop(166, 6)
   run('', 40)
-  assert.ok(h.ground && h.sliding)
-  run('', 120)
+  let still = 0
+  run('', 40, () => {
+    if (!h.ground || !h.sliding) still++
+    return false
+  })
+  assert.equal(still, 0)
+  run('', 80)
   assert.ok(h.x > spot(175, 0).x, String((h.x - body.at[0]) / 16))
 })
 
@@ -457,4 +462,17 @@ test('She is wound back onto a stroke that promises to stay, and not onto a boug
     run('', 200)
     assert.equal(h.ground === it, back, id)
   }
+})
+
+test('What a land puts on her comes off at its border', () => {
+  const { g, h, run } = drop(110, 16)
+  h.wears = 'coat'
+  h.holds = 'stick'
+  run('right', 60)
+  assert.equal(h.wears, 'coat')
+  h.y = body.at[1] - 200
+  run('', 2)
+  assert.equal(g.land, null)
+  assert.equal(h.wears, null)
+  assert.equal(h.holds, null)
 })

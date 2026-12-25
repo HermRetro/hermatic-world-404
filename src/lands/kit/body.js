@@ -351,11 +351,14 @@ export function slopeUnder(w, h) {
       slopeOf(w, h, ground, x - 4, x)
     )
   const y = Math.round(h.y)
+  // Where the surface lies four pixels to one side, from above. Higher than this it is a wall.
+  const wall = -7
   const at = (d) => {
-    for (let u = 0; u <= 6; u++)
-      for (const v of [u, -u]) if (centred(w, h, x + d, y + v)) return sense(h) * v
+    for (let v = wall; v <= 6; v++)
+      if (centred(w, h, x + d, y + sense(h) * v)) return v === wall ? null : v
     return null
   }
   const [a, b] = [at(-4), at(4)]
-  return a === null || b === null ? 0 : (b - a) / 8
+  if (a === null || b === null) return ((b ?? 0) - (a ?? 0)) / 4
+  return (b - a) / 8
 }

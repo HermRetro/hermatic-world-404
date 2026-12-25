@@ -10,12 +10,12 @@ const C = Math.cos
 const turn = Math.PI * 2
 const R = Math.round
 
-const leg = (hip, knee, ankle, boot = 'flat', before = false) => ({
+export const leg = (hip, knee, ankle, boot = 'flat', before = false) => ({
   path: [hip, knee, ankle],
   boot,
   before,
 })
-const arm = (shoulder, elbow, wrist, hand = 'fist', behind = false) => ({
+export const arm = (shoulder, elbow, wrist, hand = 'fist', behind = false) => ({
   path: [shoulder, elbow, wrist],
   hand,
   behind,

@@ -48,13 +48,18 @@ export function near(g, packOf) {
 
 /** She is in a land from here on. */
 export function enter(g, id) {
+  if (g.land !== id) undress(g.hero)
   g.land = id
   g.trail = ''
   g.duration = 0
 }
 
+// What a land has put on her, or into her hands, stays there.
+const undress = (h) => Object.assign(h, { wears: null, holds: null })
+
 // Out on the old trails again, or on the way there.
 function leave(g, trail) {
+  undress(g.hero)
   g.land = null
   g.trail = trail
 }

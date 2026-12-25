@@ -1,6 +1,8 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import portrait from './portrait.json' with { type: 'json' }
 import source from './movement.json' with { type: 'json' }
+import { cells, stamp, trace, K, W } from './cells.js'
+import { garment } from './wardrobe.js'
 
 // Everything here is counted in the two-pixel grid of the portrait: her head
 // begins at row 0, the soles end at row 38 and column 12 is the middle of her
@@ -10,11 +12,6 @@ export const middle = 12
 const side = 52
 const left = 14
 const top = 9
-const K = 1
-const W = 2
-const signs = { K, W }
-
-const cells = (rows) => rows.map((row) => [...row].map((sign) => signs[sign] ?? 0))
 const bust = cells(portrait.filter((_, y) => y % 2 === 0).map((row) => row.replace(/(.)./g, '$1')))
 
 /** @typedef {[number, number]} Point */
@@ -35,32 +32,6 @@ function layer(sheet, draw) {
   }
 }
 
-const stamp = (put, rows, x, y, mirrored = false) => {
-  for (const [j, row] of rows.entries())
-    for (const [i, value] of row.entries())
-      if (value) put(x + (mirrored ? row.length - i - 1 : i), y + j, value)
-}
-
-// The whole cells between two points, for a brush two cells wide.
-function trace(path, touch) {
-  for (let n = 1; n < path.length; n++) {
-    const [x0, y0] = path[n - 1]
-    const [x1, y1] = path[n]
-    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)
-    for (let i = 0; i <= steps; i++) {
-      const x = Math.round(x0 + ((x1 - x0) * i) / steps)
-      const y = Math.round(y0 + ((y1 - y0) * i) / steps)
-      for (const [u, v] of [
-        [0, 0],
-        [1, 0],
-        [0, 1],
-        [1, 1],
-      ])
-        touch(x + u, y + v)
-    }
-  }
-}
-
 const boots = {
   flat: cells(['KKKK', 'KKKK']),
   toe: cells(['KKKK.', 'KKKKK', '.KKKK']),
@@ -70,7 +41,7 @@ const boots = {
 }
 const soles = { flat: [-1, 2], toe: [-2, 1], down: [-1, 1], back: [1, -1], ahead: [-3, -1] }
 
-function limbs(put, legs) {
+function limbs(put, legs, shoe) {
   const skin = new Set()
   for (const { path } of legs) trace(path, (x, y) => skin.add(x + ',' + y))
   const spots = [...skin].map((key) => key.split(',').map(Number))
@@ -85,6 +56,10 @@ function limbs(put, legs) {
   for (const [x, y] of spots) put(x, y, W)
   for (const { path, boot } of legs) {
     const [x, y] = path.at(-1)
+    if (shoe) {
+      shoe(put, boot, [x, y])
+      continue
+    }
     const [dx, dy] = soles[boot]
     stamp(put, boots[boot], x + dx, y + dy)
   }
@@ -97,8 +72,19 @@ const paired = (a, b) =>
 const fist = cells(['.K.', 'KWK', 'KWK', '.K.'])
 const palm = cells(['.KK.', 'KWWK', '.KK.'])
 
-function sleeve(put, { path, hand = 'fist' }) {
-  trace(path, (x, y) => put(x, y, K))
+const around = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+]
+function sleeve(put, { path, hand = 'fist' }, color = K) {
+  if (color !== K)
+    trace(path, (x, y) => {
+      // A sleeve that rests on the ground has no lower edge there.
+      for (const [u, v] of around) if (y + v < ground - 1) put(x + u, y + v, K)
+    })
+  trace(path, (x, y) => put(x, y, color))
   const [x, y] = path.at(-1)
   if (hand === 'fist') stamp(put, fist, x - 1, y - 1)
   if (hand === 'palm') stamp(put, palm, x - 1, y - 1)
@@ -329,24 +315,31 @@ const paper = cells(['KKKKKKKK', 'KWWWWWWK', 'KWKKKWWK', 'KWWWWWWK', 'KWKKKKWK',
  */
 export function figure(pose) {
   const sheet = new Uint8Array(side * side)
+  const crown = () => layer(sheet, (put) => stamp(put, head(pose), crownAt[0] - pad, crownAt[1]))
   const { arms, legs, trunk = 'up', chest = [0, 0], crownAt = [0, 0], stride, sheetAt } = pose
-  for (const arm of arms) if (arm.behind) layer(sheet, (put) => sleeve(put, arm))
-  if (stride) lay(sheet, strides[stride[0]][stride[1]].sheet)
-  else {
+  const worn = garment(pose.wears)
+  for (const arm of arms) if (arm.behind) layer(sheet, (put) => sleeve(put, arm, worn.sleeve))
+  if (stride) {
+    lay(sheet, strides[stride[0]][stride[1]].sheet)
+    if (worn.body) layer(sheet, (put) => worn.body(put, pose))
+    if (worn.body) crown()
+  } else {
     const body = trunks[trunk]
     const [back, front] = [false, true].map((before) => legs.filter((leg) => !!leg.before === before))
-    if (back.length === 2 && paired(...back)) layer(sheet, (put) => limbs(put, back))
-    else for (const leg of back) layer(sheet, (put) => limbs(put, [leg]))
+    if (back.length === 2 && !worn.boot && paired(...back)) layer(sheet, (put) => limbs(put, back))
+    else for (const leg of back) layer(sheet, (put) => limbs(put, [leg], worn.boot))
     layer(sheet, (put) => stamp(put, body.rows, body.at[0] + chest[0], body.at[1] + chest[1]))
-    for (const leg of front) layer(sheet, (put) => limbs(put, [leg]))
-    layer(sheet, (put) => stamp(put, head(pose), crownAt[0] - pad, crownAt[1]))
+    for (const leg of front) layer(sheet, (put) => limbs(put, [leg], worn.boot))
+    if (worn.body) layer(sheet, (put) => worn.body(put, pose))
+    crown()
     if (pose.slip)
       layer(sheet, (put) =>
         stamp(put, slipped, crownAt[0] + 2, crownAt[1] + 18 + 2 * pose.slip - (pose.low ?? 0)),
       )
   }
+  if (worn.crown) layer(sheet, (put) => worn.crown(put, { ...pose, crownAt }))
   if (sheetAt) layer(sheet, (put) => stamp(put, paper, ...sheetAt))
-  for (const arm of arms) if (!arm.behind) layer(sheet, (put) => sleeve(put, arm))
+  for (const arm of arms) if (!arm.behind) layer(sheet, (put) => sleeve(put, arm, worn.sleeve))
   return sheet
 }
 
