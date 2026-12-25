@@ -239,7 +239,7 @@ export const atTrunk = [
   at(47, 57, { ...marks(9, 6), free: true, dx: 14 }),
   at(55, 48, { ...marks(15, 4), free: true, dx: -6 }),
   at(55, 52, { ...rest, dx: 0 }),
-  at(46, 72, { ...brooms, dx: 2 }),
+  at(46, 73, { ...brooms, dx: 2 }),
   at(51, 73, { ...damp, free: true, dx: 0, dy: -6 }),
   // The bridge through the Eye.
   at(62, 35, { ...bucket, dx: 6 }),
@@ -249,6 +249,6 @@ export const atTrunk = [
   at(21, 77, { ...sorted, dx: 14 }),
   at(27, 77, { ...chairs, dx: -10 }),
   at(30, 69, { ...piano, dx: 8, dy: 9 }),
-  at(37, 71, { ...stuck, dx: 0 }),
+  at(39, 70, { ...stuck, dx: 4 }),
   at(68, 71, { ...drying, dx: 4 }),
 ].flat()

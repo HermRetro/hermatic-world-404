@@ -46,8 +46,8 @@ test('Every room has something of its own to touch', () => {
 })
 
 test('She tries on a hat, and does not take it', () => {
-  const { run, w, h, thing } = stand(97, 30)
-  const hat = thing('hat-3')
+  const { run, w, h, thing } = stand(96, 30)
+  const hat = thing('hat-1')
   assert.ok(Math.abs(hat.x - h.x) < 14)
   run('use', 1)
   assert.equal(hat.times, 1)

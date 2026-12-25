@@ -257,7 +257,7 @@ const barrow = toy({
 
 export const atAsh = [
   at(194, 35, cooker),
-  at(191, 35, { ...table, dx: 3 }),
+  at(192, 35, { ...table, dx: -19 }),
   at(188, 35, { ...drawer, dx: 11 }),
   at(188, 31, { ...coats, free: true, dx: -2, dy: 2 }),
   at(193, 29, { ...bed, dx: 2 }),

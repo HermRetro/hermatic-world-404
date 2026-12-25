@@ -19,11 +19,11 @@ export const lights = [
   jar(111, 62, { cord: 8 }),
   // Jars at the stalls, and one that Hob forgets every evening.
   glass(141, 28, { cord: 10, dx: 4 }),
-  glass(97, 40, { cord: 5 }),
+  glass(99, 40, { cord: 3 }),
   glass(97, 51, { cord: 12, dx: -8 }),
   glass(142, 51, { cord: 12 }),
   glass(31, 2, { cord: 8 }),
-  at(29, 71, lamp({ look: 'candle', dx: 6 })),
+  at(28, 70, lamp({ look: 'candle' })),
   // Up the inside of Old Hollow, every now and then a shelf that shines.
   moss(48, 71),
   moss(54, 62),

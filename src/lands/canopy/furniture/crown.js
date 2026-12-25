@@ -252,7 +252,7 @@ export const atCrown = [
   at(184, 8, { ...stand, dx: 4 }),
   at(178, 13, { ...bath, dx: 0 }),
   at(174, 13, { ...crate, dx: 4 }),
-  at(187, 11, { ...pots, dx: 0 }),
+  at(183, 12, { ...pots, dx: 4 }),
   at(180, 8, bunting({ w: 88, up: 34, sag: 6, first: 2, dx: 28 })),
   at(171, 14, ribbon({ up: 26, dx: 0 })),
 ].flat()

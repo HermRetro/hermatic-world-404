@@ -210,22 +210,27 @@ const rags = toy({
   },
 })
 
-/** A whole attic the tree has closed over. Knock, and somebody there puts the light out, or on. */
-const attic = toy({
-  id: 'attic',
-  w: 84,
-  h: 96,
-  free: true,
-  reach: 46,
+/**
+ * A whole attic the tree has closed over. Somebody is still at home there: whoever comes running by finds the
+ * light out, and whoever sits still is waved to.
+ */
+const attic = {
   layer: 0,
-  word: prompts.knock,
-  lasts: 0.9,
-  does: (it, w) => void w.noise('knock', it.x, it.y - 20, { volume: 0.6 }),
-  paint(b, x, y, u, it) {
+  start: (it) => (it.fear = 0),
+  light: (it) => (it.fear > 0 ? null : { x: it.x, y: it.y - 24, radius: 46 }),
+  step(it, w, dt) {
+    const h = w.hero
+    const near = Math.abs(h.x - it.x) < 330 && Math.abs(h.y - it.y) < 180
+    if (near && Math.abs(h.vx) > 150) it.fear = 2.5
+    else it.fear = Math.max(0, it.fear - dt)
+  },
+  paint(it, b, w) {
     const { d, disk } = b
+    const [x, y] = [R(it.x), R(it.y)]
     // The gable, with bark round it like lips.
     for (let v = 0; v < 74; v++) {
       const half = v < 44 ? 4 + v * 0.78 : 38 - (v - 44) * 0.25
+      d('#6d3945', x - half - 6, y - 74 + v, half * 2 + 12)
       d(ink, x - half - 3, y - 74 + v, half * 2 + 6)
       d(v < 44 && v % 6 < 4 ? '#8d4c47' : '#573046', x - half, y - 74 + v, half * 2)
       if (v < 44) d(v % 6 ? '#c57351' : '#d48a59', x - half, y - 74 + v, 5)
@@ -233,25 +238,70 @@ const attic = toy({
     }
     disk(ink, x, y - 24, 13, 15)
     disk('#9f514b', x, y - 24, 12, 14)
-    const lit = it.times % 2 === (u && u < 0.4 ? 1 : 0)
+    const lit = it.fear <= 0
     disk(lit ? '#ffbe74' : '#28264a', x, y - 24, 9, 11)
     if (lit) {
       disk('#ffe59a', x - 2, y - 28, 5, 6)
-      // Whoever it is sits with the back to the window.
       d('#6d3945', x + 1, y - 25, 7, 12)
       disk('#6d3945', x + 4, y - 27, 3)
+      if (w.quiet >= 1) d('#6d3945', x - 2 + (w.reduced ? 0 : R(S(w.time * 5))), y - 30, 2, 7)
       emit(b.ctx, x, y - 24, 46, 0xffbe74, 0.8)
     }
     d('#9f514b', x - 1, y - 35, 2, 22)
     d('#9f514b', x - 9, y - 25, 18, 2)
     // A weathercock, half in the wood. It shows the way the wind blew then.
-    d(ink, x - 1, y - 92, 3, 20)
-    d(ink, x - 10, y - 88, 21, 2)
+    d(ink, x - 2, y - 92, 5, 19)
+    d('#d48a59', x - 1, y - 91, 2, 18)
+    d('#d48a59', x - 10, y - 87, 21, 2)
     d('#d99a52', x - 9, y - 92, 7, 5)
     d('#ffe08a', x - 10, y - 95, 4, 4)
     d('#c2453f', x - 9, y - 97, 3, 2)
   },
-})
+}
+
+/**
+ * The last train that came up here. It waited for a while, and the tree was not to blame. Whoever sits in it still
+ * does, and turns a page now and then.
+ */
+const carriage = {
+  layer: 0,
+  light: (it) => ({ x: it.x, y: it.y - 22, radius: 60 }),
+  paint(it, b, w) {
+    const { d, disk } = b
+    const [x, y] = [R(it.x), R(it.y)]
+    const t = w.reduced ? 0 : w.time
+    // The bark has closed over both its ends.
+    for (let u = -64; u <= 64; u++) {
+      const open = 21 * Math.sqrt(Math.max(0, 1 - (u / 65) ** 4)) + 1.6 * S(u * 0.4)
+      d('#6d3945', x + u, y - 22 - open - 3, 1, open * 2 + 6)
+      d(ink, x + u, y - 22 - open, 1, open * 2)
+      const [top, foot] = [Math.max(-20, -open + 2), Math.min(18, open - 2)]
+      if (foot <= top) continue
+      d('#28506e', x + u, y - 22 + top, 1, foot - top)
+      if (top < -13) d('#2f7f97', x + u, y - 22 + top, 1, -13 - top)
+      if (foot > 9) d('#d99a52', x + u, y - 13, 1, 1)
+      if (foot > 14) d('#1f2438', x + u, y - 8, 1, foot - 14)
+    }
+    for (let n = 0; n < 4; n++) {
+      const left = x - 50 + n * 26
+      d(ink, left - 1, y - 34, 21, 18)
+      d(n === 2 ? '#c5743f' : '#ffbe74', left, y - 33, 19, 16)
+      d(n === 2 ? '#d99a52' : '#ffdf9a', left, y - 33, 19, 5)
+      d('#8a2f3c', left, y - 33, 3, 12)
+      d('#c2453f', left, y - 33, 2, 12)
+    }
+    // One with a paper, one asleep against the glass, one who looks out as soon as somebody sits down over there.
+    const page = t % 9 < 0.5 ? 3 : 0
+    disk('#573046', x - 37, y - 27, 3)
+    d('#573046', x - 41, y - 24, 8, 7)
+    d('#fff3bb', x - 46 + page, y - 25, 6 - page, 8)
+    disk('#573046', x - 9, y - 25 + (S(t) > 0.4 ? 1 : 0), 3)
+    d('#573046', x - 15, y - 22, 9, 5)
+    disk('#573046', x + 40 - (w.quiet >= 1 ? 3 : 0), y - 28, 3)
+    d('#573046', x + 36, y - 25, 9, 8)
+    emit(b.ctx, x - 20, y - 24, 60, 0xffbe74, 0.6)
+  },
+}
 
 const underHouse = piece(56, 26, (b, w) => {
   for (let n = 0; n < 3; n++) {
@@ -288,5 +338,6 @@ export const atStation = [
   at(19, 35, { ...rags, dx: 8 }),
   at(27, 35, ribbon({ up: 26, dx: 0 })),
   at(38, 30, { ...underHouse, free: true, dx: 0, dy: 8 }),
-  at(8, 39, attic),
+  at(8, 18, { kind: carriage, id: 'carriage', free: true, w: 132, h: 46 }),
+  at(8, 39, { kind: attic, id: 'attic', free: true, w: 84, h: 96 }),
 ].flat()

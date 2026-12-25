@@ -27,11 +27,11 @@ const voice = {
   },
 }
 
-const hears = (col, row, options) => at(col, row, source({ range: 300, ...options }))
+const hears = (col, row, options) => at(col, row, source({ range: 300, free: true, ...options }))
 export const sounds = [
   at(100, 5, { kind: voice, id: 'wind-voice', free: true }),
   // Under the grass somebody breathes, very slowly.
-  hears(72, 15, { sound: 'great-breath', every: 10, range: 520, when: '!flown' }),
+  hears(72, 21, { sound: 'great-breath', every: 10, range: 520, when: '!flown' }),
   hears(52, 73, { sound: 'frog', every: 7.3, range: 420 }),
   hears(101, 51, { sound: 'tock', every: 2, range: 260 }),
   hears(194, 34, { sound: 'fire', every: 1.9, range: 220 }),

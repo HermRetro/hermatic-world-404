@@ -85,7 +85,7 @@ const outline = toy({
   h: 62,
   word: prompts.listen,
   lasts: 3.4,
-  does: (it, w) => void w.noise('tape', it.x, it.y - 40, { volume: 0.4 }),
+  does: (it, w) => void w.noise('rewind', it.x, it.y - 40, { volume: 0.4 }),
   paint(b, x, y, u, it, t) {
     const glow = u ? S(u * Math.PI) : 0
     const chalk = glow > 0.4 ? '#fff3bb' : '#c08a6a'
@@ -169,5 +169,5 @@ export const atProperty = [
   at(115, 71, { ...rack(182, 62, 2, [blue, steel, green]), free: true, dx: -2, dy: 0 }),
   at(110, 64, { ...rack(183, 84, 2, [brass, wood, pale, green]), dx: 0 }),
   at(116, 73, lamp({ look: 'jar', hang: false, free: true, dx: 6, dy: -22 })),
-  at(105, 66, lamp({ look: 'paper', hang: true, cord: 14 })),
+  at(106, 67, lamp({ look: 'paper', hang: true, cord: 14 })),
 ].flat()

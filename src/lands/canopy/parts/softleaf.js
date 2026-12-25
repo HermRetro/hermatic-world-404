@@ -85,4 +85,11 @@ const kind = {
 }
 
 /** `from` px to the right (or left, if negative) its twig comes out of a trunk. */
-export const softLeaf = ({ from, ...more }) => ({ kind, from, w: Math.abs(from) * 2, h: 40, ...more })
+export const softLeaf = ({ from, ...more }) => ({
+  kind,
+  from,
+  free: true,
+  w: Math.abs(from) * 2,
+  h: 40,
+  ...more,
+})
