@@ -147,6 +147,12 @@ export function sheetOf(rooms, id) {
     for (const spot of write(now, map, col, row, where)) spots.push({ ...spot, room })
   }
   for (const spot of spots) now.bits[spot.index] = surroundings(now.bits, cols, rows, spot.index)
+  // A ladder or a rope beside a hidden corner is hidden with it.
+  for (let i = 0; i < now.bits.length; i++) {
+    if (!(now.bits[i] & climb)) continue
+    const beside = [i % cols ? i - 1 : i, (i + 1) % cols ? i + 1 : i]
+    if (beside.some((j) => now.bits[j] & hidden)) now.bits[i] |= hidden
+  }
 
   // The other pages only need to be drawn where they differ.
   now.owner = owner

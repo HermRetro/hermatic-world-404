@@ -7,6 +7,7 @@
 // slip   px/s along the slope: what she does with Down held, and what always slides on it
 // side   'under' for a floor that holds whoever has been turned over
 // firm   true if it never moves or goes away, so that she may be wound back to it
+// others true for one that holds loads and animals but never her, because something else decides for her
 //
 // `borne(it, x, w)` beside it tells tools/lands/explore.mjs the height of what sinks under her alone.
 
@@ -37,7 +38,7 @@ export function* floorsAt(w, x, old = false, side = 'top') {
 function survey(w, x, old, side) {
   const found = []
   for (const it of w.floors) {
-    if (Math.abs(x - it.x) > it.w / 2 + 5) continue
+    if (Math.abs(x - it.x) > it.w / 2 + 5 || about(it, w).others) continue
     if ((about(it, w).side ?? 'top') !== side || !w.here(it, old)) continue
     for (const d of toes) {
       const y = heightAt(it, x + d, w)
