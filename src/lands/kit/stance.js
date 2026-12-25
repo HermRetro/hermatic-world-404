@@ -201,7 +201,7 @@ export function stances() {
 
   function choose(w, h, event, still, trail) {
     const once = gesture(w, h, event, still, trail?.goal)
-    if (trail?.pose) return trail.pose(walks.pose(w, h, { still, heavy: 0 })?.pose)
+    if (trail?.act) return trail.act
     if (h.ride) return postured.aboard(w, h, still)
     if (h.hold) return postured.held(w, h, still)
     // On the bed of the drowned district she walks in lead boots.
@@ -240,6 +240,7 @@ export function stances() {
     'down',
     'stand',
     'wall',
+    'shove',
     'act',
     'climb',
     'touch',

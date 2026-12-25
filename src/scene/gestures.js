@@ -70,7 +70,9 @@ function through({ pace, progress }) {
 }
 
 function atCrate(g, h) {
-  if (g.trail !== hollow || g.room || g.away || !h.ground || Math.abs(h.vx) <= 1) return null
+  if (g.trail !== hollow || g.room || g.away || !h.ground) return null
+  // It holds her up for a moment in every push.
+  if (slow(h) && h.against !== h.dir) return null
   return crates.find(({ id, half }) => {
     const box = g.machines[id]
     return Math.abs(h.y - box.y) < 8 && Math.abs((box.x - h.x) * h.dir - half - 7) < 6
@@ -78,19 +80,20 @@ function atCrate(g, h) {
 }
 
 /**
- * What `stances` has to know beside her state, or null. `pose` gets the drawing of her feet.
- * @returns {{ goal?: { spot: number[], time: number }, pose?: (walk: any) => { name: string, pose: any } } | null}
+ * What `stances` has to know beside her state, or null: what she does instead of anything else, or where her hand
+ * goes.
+ * @returns {{ goal?: { spot: number[], time: number }, act?: { name: string, pose: any } } | null}
  */
 export function onOldTrails(g, h, event, t, exit) {
-  if (exit && (exit.departing || (h.ground && Math.abs(h.vx) < 2))) return { pose: () => through(exit) }
+  if (exit && (exit.departing || (h.ground && Math.abs(h.vx) < 2))) return { act: through(exit) }
   if (g.land) return null
-  if (g.away?.ride) return { pose: () => aboard(g.away.ride, h, t) }
+  if (g.away?.ride) return { act: aboard(g.away.ride, h, t) }
   if (h.climbing && g.room?.slope) {
     // The stair rises by as much as it leads on.
     const grade = (Math.sign(h.climbing.y - h.y) * -1) / Math.abs(g.room.slope)
-    return { pose: () => ({ name: 'run', pose: pacing(h.x * h.dir, grade) }) }
+    return { act: { name: 'run', pose: pacing(h.x * h.dir, grade) } }
   }
-  if (atCrate(g, h)) return { pose: (walk) => ({ name: 'wall', pose: shoving(walk ?? pacing(0)) }) }
+  if (atCrate(g, h)) return { act: { name: 'shove', pose: shoving(pacing(h.x * h.dir)) } }
   const goal = (slow(h) || caught.has(event)) && goalOf(g, h, event)
   return goal ? { goal } : null
 }
