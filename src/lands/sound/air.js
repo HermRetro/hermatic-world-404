@@ -1,6 +1,7 @@
 import { hz } from '../../frontier/audio/score.js'
 import { airs } from './airs.js'
-import { phrases, places } from './places.js'
+import { phrases } from './phrases.js'
+import { places } from './places.js'
 import { behind, keyOf, voiceOf } from './voices.js'
 
 const eighth = 30 / 82

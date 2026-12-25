@@ -26,7 +26,10 @@ function swims(w, from, x, y) {
   return true
 }
 
-/** What of a call matters to her ears. It carries a little farther than its ring. */
+/**
+ * What of a call matters to her ears. It carries a little farther than its ring.
+ * @param {{ range: number, note?: number, size?: number, pitch?: number }} call
+ */
 export const carried = ({ range, note, size, pitch }) => ({ range: range * 1.4, note, size, pitch })
 
 const small = (call) => (call.name === 'step' || call.name === 'land' ? 0 : call.range)

@@ -5,6 +5,7 @@ import { airAround } from './air.js'
 import { feet } from './feet.js'
 import { arrive, roomAround } from './hearing.js'
 import { audible, output } from './output.js'
+import { calm, moods } from './mood.js'
 import { placeOf } from './places.js'
 import { band } from './score.js'
 import { played, recorded } from './played.js'
@@ -37,6 +38,7 @@ const ease = (u) => u * u * (3 - 2 * u)
 export function landSound({ sound, context }) {
   const out = output(sound, context)
   const score = band()
+  const mood = moods()
   let seed = 4041
   const r = () => {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
@@ -56,17 +58,24 @@ export function landSound({ sound, context }) {
   // The last tune that was heard, and until when a played silence lasts.
   let tune = { name: '', x: 0, at: -9 }
   let hushed = 0
+  // Whoever nods to the music in this world goes by its bar.
+  let world = null
   const stage = {
-    score,
+    score(tick, now, eighth) {
+      const notes = score(tick, now, eighth)
+      const { at, long } = score.bar(eighth)
+      Object.assign(world, { bar: at, barLong: long })
+      return notes
+    },
     place: null,
     dark: 0,
     ride: false,
     moving: 0,
     night: 0,
     under: 0,
-    lit: 0,
     old: false,
     greeting: false,
+    mood: calm(null),
   }
 
   const own = (name, loud, more) =>
@@ -189,6 +198,8 @@ export function landSound({ sound, context }) {
       look(w, h, dt)
       sky = near(sky, room.sky, dt, 0.8)
 
+      world = w
+      const inside = roomOf(here, h)
       const pace = h.swimming ? Math.hypot(h.vx, h.vy) : Math.abs(h.hold ? h.vy : h.vx)
       const pushed = h.ride ? 1 : Math.min(1, pace / speed)
       moving += (pushed - moving) * (1 - Math.exp(-dt * (pushed > moving ? 5 : 2)))
@@ -199,12 +210,12 @@ export function landSound({ sound, context }) {
         ride: !!h.ride,
         night: weather.darkness,
         under: h.swimming ? 1 : 0.3 * (1 - sky),
-        lit: w.lit(h.x, h.y - 17),
         old: !!h.old,
+        mood: mood(dt, place, w, here, inside),
       })
 
       const music = airs(dt, {
-        name: roomOf(here, h)?.air ?? place.air,
+        name: inside?.air ?? place.air,
         night: weather.darkness,
         rain: weather.rain * sky,
         gust: Math.abs(weather.wind) * sky * (place.wind ?? 1),

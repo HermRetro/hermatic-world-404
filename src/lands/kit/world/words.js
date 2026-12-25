@@ -6,7 +6,6 @@ import { travel, carried } from './waves.js'
 // Her feet are heard as what they walk on, not as a word somebody called out.
 const trodden = new Set(['step', 'land'])
 const lingers = 1.4
-const bar = 8 * eighth
 
 /**
  * Something that was called out.
@@ -25,8 +24,10 @@ export function words(w) {
   w.notes = []
   // Sounds that last as long as somebody goes on asking for them, by name.
   w.held = new Map()
-  // How far the music is through its bar, from 0 to 1. Whoever plays the music sets it right.
+  // How far the music is through its bar, from 0 to 1, and how many seconds a bar takes.
+  // Whoever plays the music sets both right.
   w.bar = 0
+  w.barLong = 8 * eighth
 
   let last = 0
   const slow = travel(w)
@@ -85,6 +86,9 @@ export function words(w) {
    * A thing sounds a note, and shows at one of five heights which one it was: low notes low.
    * Everything that has a pitch does it this way, so that nobody needs to hear to follow a tune.
    * Takes `name`, `up` (pixels over its foot), `aside` and `range` besides what `w.call` takes.
+   * @param {any} it
+   * @param {number} note
+   * @param {{ name?: string, up?: number, aside?: number, range?: number, color?: string, [more: string]: any }} [how]
    */
   w.play = (it, note, { name = 'bell', up = it.h, aside = 0, range = 260, color, ...more } = {}) => {
     const x = it.x + aside
@@ -112,7 +116,7 @@ export function words(w) {
   w.hush = () => {
     listen(w)
     slow.step()
-    w.bar = (w.bar + (w.time - last) / bar) % 1
+    w.bar = (w.bar + (w.time - last) / w.barLong) % 1
     last = w.time
     while (w.rings.length && w.time - w.rings[0].at > lingers) w.rings.shift()
     while (w.notes.length && w.time - w.notes[0].at > lingers) w.notes.shift()
