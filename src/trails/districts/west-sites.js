@@ -1,7 +1,7 @@
 export const sites = [
   {
     id: 'pine-tracks',
-    x: -1250,
+    x: -1540,
     kind: 'gather',
     label: 'Read tracks',
     notice: 'Hooves lead west past camp.',
@@ -9,7 +9,8 @@ export const sites = [
   },
   {
     id: 'pine-hart',
-    x: -2214,
+    x: -2236,
+    rise: 76,
     kind: 'chime',
     label: 'Part ivy',
     requires: 'pine-tracks',

@@ -348,7 +348,10 @@ const west = {
 }
 const east = {
   ...handle,
-  reach: 12,
+  // Against the trunk she can tug the saw. One step back, the door into the pines.
+  opens: true,
+  reach: 5,
+  sign: { y: -16 },
   // It takes two, or somebody on the other side.
   use(it, w) {
     blockOf(w, 'sequoia').rings = 0.9
@@ -358,5 +361,5 @@ const east = {
 }
 export const handles = [
   { kind: west, id: 'sequoia-west', x: left - 20, y: ground(left - 20), w: 30, h: 34 },
-  { kind: east, id: 'sequoia-east', x: right + 18, y: ground(right + 18), w: 14, h: 34 },
+  { kind: east, id: 'sequoia-east', x: right + 14, y: ground(right + 14), w: 14, h: 34 },
 ]

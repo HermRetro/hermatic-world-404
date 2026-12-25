@@ -22,15 +22,23 @@ const cabin = {
   },
   light: ({ x, y }) => ({ x: x + 8, y: y - 26, radius: 80 }),
   paint({ x, y }, b) {
-    // It stands on the peak itself: posts go down into the rock on both sides of it.
-    for (const [u, long] of [
-      [-32, 46],
-      [-12, 22],
-      [12, 22],
-      [32, 46],
-    ]) {
-      art.beam(b, x + u, y + 4, y + long, 5)
-      if (Math.abs(u) > 20) b.line(wood.dark, x + u, y + 30, x + u - Math.sign(u) * 16, y + 8, 2)
+    // The inner posts sit on the crown of the arch. The outer pair are
+    // bolted into the shoulders, clear of the crystals on either side.
+    for (const side of [-1, 1]) {
+      const outer = x + side * 32
+      const inner = x + side * 14
+      b.line(ink, outer - 1, y + 32, inner - 1, y + 7, 4)
+      b.line(wood.face, outer, y + 32, inner, y + 7, 2)
+      for (const [u, foot] of [
+        [outer, y + 44],
+        [inner, y + 20],
+      ]) {
+        art.beam(b, u, y + 4, foot, 5)
+        b.rock(u, foot + 6, 9, 8, [ink, '#222944', '#374575', '#7688b2'])
+        b.d(ink, u - 4, foot - 6, 9, 5)
+        b.d(iron.face, u - 3, foot - 5, 7, 3)
+        b.d(iron.light, u - 2, foot - 5, 2, 2)
+      }
     }
     b.d(ink, x - 27, y - 45, 54, 46)
     b.d(wood.dark, x - 26, y - 44, 52, 44)

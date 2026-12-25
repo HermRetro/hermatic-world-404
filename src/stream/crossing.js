@@ -23,6 +23,7 @@ export function sail(g) {
   )
     return
   return {
+    jetty,
     label: 'Voyage',
     run() {
       const voyage = rules()

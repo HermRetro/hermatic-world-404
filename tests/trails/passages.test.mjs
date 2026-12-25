@@ -48,7 +48,7 @@ after(() => {
   else delete globalThis.OffscreenCanvas
 })
 
-function frame(site, { time = 0, animate = true, trip = null, bells = 0 } = {}) {
+function frame(site, { time = 0, animate = true, trip = null, bells = 0, taken = true } = {}) {
   const layers = [],
     marks = []
   const ctx = {
@@ -60,13 +60,25 @@ function frame(site, { time = 0, animate = true, trip = null, bells = 0 } = {}) 
       marks.push({ x, y, w, h, color: this.fillStyle })
     },
   }
-  const g = { hero: site, bells, carts: new Set([site.cart]) }
+  const g = { hero: site, bells, carts: new Set(taken ? [site.cart] : []) }
   objects(ctx, { source: site, x: 0, y: 0, left: -55, w: 110 }, g, time, animate, trip)
   assert.equal(ctx.globalAlpha, 1)
   return { layers, marks }
 }
 
 const sites = ledges.filter((s) => s.door !== null)
+test('Each bell draws back one bolt, and only the free cartridge can rise', () => {
+  const tower = ledges.find((s) => s.requiresBells)
+  const draw = (bells, time) => frame(tower, { time, bells, taken: false }).marks
+  for (const bells of [0, 1, 2]) {
+    assert.deepEqual(draw(bells, 0), draw(bells, 0.5))
+    assert.notDeepEqual(draw(bells, 0), draw(3, 0))
+  }
+  assert.notDeepEqual(draw(1, 0), draw(2, 0))
+  assert.notDeepEqual(draw(3, 0), draw(3, 0.5))
+  assert.notDeepEqual(draw(3, 0), frame(tower, { bells: 3 }).marks)
+})
+
 test('Side passages stay beneath their own region and the rail tunnel comes out past the hill', () => {
   for (const site of sites) {
     const end = ledges[site.door]

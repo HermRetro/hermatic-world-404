@@ -25,8 +25,8 @@ export function marker(b, x, y, t, active, opening = false) {
 }
 
 export function trailDoors(ctx, g, t, ox, oy, W) {
-  hiddenDoors(ctx, g, t, ox, oy, W, marker)
-  const nearby = entrance(g)
+  hiddenDoors(ctx, g, t, ox, oy, W)
+  const nearby = !g.wild && entrance(g)
   for (const gate of entrances) {
     const x = gate.outside - ox,
       y = Math.round(gate.altitude) - oy
@@ -45,15 +45,18 @@ export function trailDoors(ctx, g, t, ox, oy, W) {
       }
       glow(b, x, y - 23, 23, true)
     }
-    // Where the lands are, doorSign paints the E.
-    if (g.trail === gate.trail && !g.hero.climbing && !(g.wild && nearby === gate))
+    if (g.trail === gate.trail && !g.hero.climbing)
       marker(b, x, y - 76, t, nearby === gate, !g.started && id === 'cabin')
   }
 }
 
-/** The E at the old door she stands at, over whatever a land has put before that door. */
-export function doorSign(b, g, t) {
-  const gate = entrance(g)
-  if (entrances.some((old) => old === gate) && !g.hero.climbing)
-    marker(b, gate.outside, Math.round(gate.altitude) - 76, t, true)
+/** Paint only the place that answers, above any scenery in front of it. */
+export function trailSign(b, g, t, { gate, site, device, jetty, rope, tower }) {
+  if (gate) marker(b, gate.outside, Math.round(gate.altitude) - 76, t, true)
+  if (device) marker(b, device.goal ? device.x : g.hero.x, g.hero.y - 62, t, true)
+  if (jetty) marker(b, jetty, floorAt(jetty) - 66, t, true)
+  if (rope) marker(b, rope.x, rope.y - 52, t, true)
+  if (tower) marker(b, tower.x, tower.y - 59, t, true)
+  if (site && g.started && !g.errands.has(site.id))
+    marker(b, site.x, floorAt(site.x, g.trail) - (site.rise ?? 54), t, true)
 }

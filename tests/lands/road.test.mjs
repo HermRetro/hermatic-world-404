@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
-import { action } from '../../src/game/index.js'
+import { action, roadAction } from '../../src/game/index.js'
+import { landView } from '../../src/lands/scene.js'
+import { slow } from '../helpers/slow.mjs'
+import { setTime } from '../../src/nature/simulation.js'
 import { branches, floorAt, mainTrail, shafts } from '../../src/trails/atlas.js'
 import { basin, lift, pool } from '../../src/trails/regions/lantern-hollow.js'
 import { landPack, lands } from '../../src/stream/rules.js'
@@ -15,6 +18,40 @@ import { crate } from '../../src/lands/kit/parts/loads/crate.js'
 const road = (x, more = {}) =>
   open('road', { x, y: floorAt(x, more.trail) - 6, found: allOpen, ...more })
 const tower = shafts.find((s) => s.kind === 'lift' && s.top.trail === 'Bell Tower')
+
+test('At a crowded stop only the thing that answers Use wears the key', () => {
+  const page = slow({ price: 0 })
+  try {
+    for (const [x, label, at] of [
+      [-1540, 'Read tracks', -1540],
+      [-1340, 'Enter', -1340],
+      [-1328, 'Untie', -1290],
+      [1272, 'Voyage', 1272],
+      [1324, 'Inspect', 1324],
+      [1342, 'Down', 1375],
+      [3538, 'Down', 3575],
+      [8416, 'Lift', 8416],
+      [8468, 'Inspect', 8468],
+    ]) {
+      const { g, run } = road(x, { found: [] })
+      setTime(g.world, { hour: 23, weather: 'clear' })
+      run('', 10)
+      assert.equal(action(g), label, String(x))
+      const view = { ox: x - 240, oy: g.hero.y - 220, W: 480, H: 320 }
+      page.screen.calls.length = 0
+      landView().front(page.screen.getContext(), g, view, 0, roadAction(g))
+      // The outer border of the E key, in world coordinates.
+      const keys = page.screen.calls.filter((s) => s.startsWith('fillRect,') && s.endsWith(',19,21'))
+      assert.deepEqual(
+        keys.map((s) => Number(s.split(',')[1]) + 9),
+        [at],
+        String(x),
+      )
+    }
+  } finally {
+    page.end()
+  }
+})
 
 test('On every slope of the road the ground carries her under the middle of her feet', () => {
   for (const [from, way] of [

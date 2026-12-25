@@ -2,6 +2,7 @@ export const sites = [
   {
     id: 'prism-lens',
     x: 7384,
+    rise: 76,
     kind: 'repair',
     label: 'Seat lens',
     requires: 'prism-vein',
@@ -11,7 +12,8 @@ export const sites = [
   },
   {
     id: 'prism-mirror',
-    x: 8448,
+    x: 8468,
+    rise: 76,
     kind: 'chime',
     label: 'Tilt mirror',
     requires: 'prism-lens',

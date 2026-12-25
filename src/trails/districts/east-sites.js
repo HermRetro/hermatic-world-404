@@ -4,6 +4,7 @@ export const sites = [
   {
     id: 'race-spring',
     x: 2871,
+    rise: 76,
     kind: 'repair',
     label: 'Clear intake',
     notice: 'Water rattles in the pipe.',
@@ -22,6 +23,7 @@ export const sites = [
   {
     id: 'race-weight',
     x: 3130,
+    rise: 76,
     kind: 'repair',
     label: 'Load weight',
     requires: 'race-chain',
@@ -32,6 +34,7 @@ export const sites = [
   {
     id: 'race-gate',
     x: 3525,
+    rise: 70,
     kind: 'repair',
     label: 'Lift gate',
     requires: 'race-weight',
@@ -42,6 +45,7 @@ export const sites = [
   {
     id: 'race-open',
     x: 3637,
+    rise: 82,
     kind: 'repair',
     label: 'Free wheel',
     requires: 'race-gate',
@@ -52,6 +56,7 @@ export const sites = [
   {
     id: 'prism-vein',
     x: 4786,
+    rise: 72,
     kind: 'gather',
     label: 'Split seam',
     notice: 'A lens of clear rock crystal.',

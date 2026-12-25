@@ -5,15 +5,14 @@ import { ink, cream, peach, brush } from '../art/brush.js'
 import { star } from '../interiors/details.js'
 import { shard, fireflies } from '../interiors/rooms/trail-art.js'
 import { emit } from '../lighting/lights.js'
-import { thresholds, revealed, nearbySecret } from './secrets.js'
+import { thresholds, revealed } from './secrets.js'
 import { floorAt } from '../trails/atlas.js'
 
 const S = Math.sin,
   C = Math.cos
-export function hiddenDoors(ctx, g, t, ox, oy, W, marker) {
+export function hiddenDoors(ctx, g, t, ox, oy, W) {
   const b = brush(ctx)
   const { d, disk, line } = b
-  const near = nearbySecret(g)
   for (const gate of thresholds) {
     const { place, outside, altitude } = gate
     const { kind, color } = place
@@ -75,6 +74,5 @@ export function hiddenDoors(ctx, g, t, ox, oy, W, marker) {
     const center = kind === 'tide' ? y + 14 : y - 21
     if (lit) star(b, x, center, 3, cream)
     emit(ctx, x, center, 52, parseInt(color.slice(1), 16), lit ? 1.2 : 0.65)
-    if (gate === near) marker(b, x, y - 73, t, true)
   }
 }

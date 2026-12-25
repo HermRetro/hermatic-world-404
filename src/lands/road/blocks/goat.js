@@ -12,7 +12,7 @@ const post = -1290
 const stands = -1270
 const R = Math.round
 const notes = [signs.goat, signs.goatAgain, signs.goatLast].map((text) =>
-  label({ text, width: 64, up: 14 }),
+  label({ text, width: 54, up: 30 }),
 )
 
 /** @type {any} */
@@ -128,6 +128,7 @@ const stake = {
   // The thorns stop her a few steps past the post, and there she has to be able to do something about them.
   reach: 40,
   opens: true,
+  sign: { y: -38 },
   layer: -1,
   start: (it) => (it.beside = false),
   step(it, w) {
@@ -152,7 +153,7 @@ const stake = {
     d('#d9bf9e', x - 4, y - 16, 9, 1)
     if (tied) d('#a88f7f', x - 4, y - 14, 9, 2)
     else for (let v = 0; v < 13; v++) d('#d9bf9e', x + 5 + (v >> 2), y - 15 + v)
-    if (it.land.state.note) notes[it.land.kept.goat].kind.paint({ ...it, x: x - 26 }, b, w)
+    if (it.land.state.note) notes[it.land.kept.goat].kind.paint(it, b, w)
   },
 }
 const goatOf = (w) => w.lands.get('road').things.find((it) => it.name === 'brambles-goat')
