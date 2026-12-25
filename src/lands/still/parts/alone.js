@@ -48,9 +48,12 @@ const kind = {
     const h = w.hero
     const here = inside(it.land, h)
     it.pressed = here && Math.abs(h.x - it.x) < 12 ? 1 : 0
+    const last = here && kept.t >= end
+    if (last && !it.finished) w.noise('tick', it.x, it.y, { volume: 0.6 })
+    it.finished = last
     if (!here) return void (it.ticks = false)
     state.alone = true
-    if (!it.ticks) return
+    if (!it.ticks || last) return
     it.beat += dt
     if (Math.floor(it.beat) > Math.floor(it.beat - dt))
       w.noise(Math.floor(it.beat) % 2 ? 'tick' : 'tock', it.x, it.y, { quiet: true })

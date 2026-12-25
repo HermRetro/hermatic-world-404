@@ -116,7 +116,7 @@ const steward = {
     ;[it.x, it.y] = [leftOf(land.col0) + 16 * col, topOf(land.row0) + 16 * row - off]
     it.dir = t < -1.15 ? 1 : -1
     westDoor(it, w, t)
-    if (t > -2.6 && Math.floor(it.x / 40) !== Math.floor(before / 40))
+    if (t > -2.6 && t < gone && before && Math.floor(it.x / 40) !== Math.floor(before / 40))
       w.noise('glass', it.x, it.y - 20, { quiet: true })
   },
   start: (it) => (it.dir = 1),

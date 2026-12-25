@@ -14,7 +14,7 @@ import * as cellar from './look/cellar.js'
 import * as east from './look/east.js'
 import * as stump from './look/stump.js'
 import * as west from './look/west.js'
-import { broken } from './tower/times.js'
+import { broken, end } from './tower/times.js'
 import { signs } from './texts.js'
 
 // Three fires, and the language of the land: clocks that show how far the tower has fallen, sand, and what trembles
@@ -103,7 +103,18 @@ const loft = [
   at(6, 44, west.cards()),
   at(14, 10, west.telescope()),
   // Behind the flap something goes on, once a second. Only who sits still hears it.
-  at(3, 23, source({ sound: 'tick', every: 1, hidden: true, range: 300, volume: 0.6 })),
+  at(
+    3,
+    23,
+    source({
+      sound: 'tick',
+      every: 1,
+      hidden: true,
+      range: 300,
+      volume: 0.6,
+      when: (_, it) => it.land.kept.t < end && !it.land.state.alone,
+    }),
+  ),
 ]
 
 const porch = [

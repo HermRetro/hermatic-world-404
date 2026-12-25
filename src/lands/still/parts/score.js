@@ -10,11 +10,13 @@ const knocks = [
   ...new Set([broken.roof, broken.supperRoof, broken.workshop, broken.stumpRoof, broken.breach]),
 ]
 
+const landings = Array.from({ length: 9 }, (_, j) => broken.workshop + lasts(j))
+
 /** `[time, voice, column, row, more]`, in the order in which it happens. */
 const events = [
   ...knocks.map((t) => [t, 'knock', 37, 8 + 2.7 * t, { size: 2.4, volume: 1.5, range: 1500 }]),
   [broken.ground, 'knock', 37, 66, { size: 3, volume: 1.5, range: 1500 }],
-  [24, 'thud', 37, 77, { size: 2, volume: 1.3, range: 900 }],
+  [24, 'knock', 37, 77, { size: 3, volume: 1.5, range: 1500 }],
   // The dresser, the workshop, the wall.
   [broken.supperRoof + 0.1, 'porcelain', 42, 34, { range: 500 }],
   [8.15, 'glass', 41, 35, { range: 420, volume: 0.7 }],
@@ -23,8 +25,7 @@ const events = [
   [broken.breach + 0.1, 'rubble', 49, 64, { range: 700 }],
   [16, 'slab', 36, 46, { size: 1.6, range: 900 }],
   // Nine stones, nine dents.
-  ...Array.from({ length: 9 }, (_, j) => {
-    const t = broken.workshop + lasts(j)
+  ...landings.map((t, j) => {
     return [t, 'stone', stoneAt(j, t)[0] + 1.5, 66, { range: 620, pitch: 1.15 - j * 0.04 }]
   }),
   // The belfry works in its joints for as long as it is in the air, and comes down softly.
@@ -57,8 +58,17 @@ const kind = {
     const goes = state.goes !== 0
     // At the end the last of them dies away as well.
     const late = Math.min(1, Math.max(0, (end - t) / 3))
-    w.hold('chord', { id: it.id, at: mod(t, end) / 5, gain: (goes ? 0.5 : 0.34) * (0.25 + 0.75 * late) })
-    if (goes && t > 27 && wet(land, w)) w.hold('water', { id: it.id + '-rain', pitch: 9, gain: 0.16 })
+    if (late) w.hold('chord', { id: it.id, at: mod(t, end) / 5, gain: (goes ? 0.5 : 0.34) * late })
+    // The last stretch of a fall starts at the dent when she winds back.
+    const j = landings.findIndex((at) => t < at && t > at - 1)
+    if (goes && j >= 0) {
+      const near = 1 - (landings[j] - t)
+      const [col, row] = stoneAt(j, t)
+      const [x, y] = place(col + 1.5, row + 1)
+      w.hold('wind', { id: it.id + '-stone', x, y, range: 440, pitch: 3 - 6 * near, gain: 0.5 * near })
+    }
+    if (late && goes && t > 27 && wet(land, w))
+      w.hold('water', { id: it.id + '-rain', pitch: 2, gain: 0.16 * late })
     if (goes && t > 11.5 && t < 34.5) {
       const [x, y] = place(...inBelfry(12, 6, t))
       w.hold('wind', { id: it.id + '-wind', x, y, range: 700, gain: 0.22, pitch: 2 })
@@ -82,8 +92,8 @@ function supper(w, place, from, to) {
     w.noise('fiddle', x, y, { note: step, range: before ? 900 : 620, volume: before ? 0.8 : 0.45 })
   if (!before) return
   if (beat % 5 === 0) w.noise('spoon', x - 40, y, { range: 700 })
-  if (beat % 7 === 3) w.noise('giggle', x + 30, y, { range: 700, volume: 0.7 })
-  if (beat % 6 === 1) w.noise('glass', x - 10, y, { range: 700, volume: 0.5, pitch: 1.5 })
+  if (mod(beat, 7) === 3) w.noise('giggle', x + 30, y, { range: 700, volume: 0.7 })
+  if (mod(beat, 6) === 1) w.noise('glass', x - 10, y, { range: 700, volume: 0.5, pitch: 0.85 })
 }
 
 export const score = () => ({ kind, id: 'score', x: 0, y: 0, free: true })
