@@ -5,6 +5,7 @@ import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
+import { air, sheetOf, turned } from '../../src/lands/kit/tiles.js'
 import { look } from '../helpers/look.js'
 import { check, circles, report } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
@@ -73,11 +74,20 @@ test('Every row of the wrong length is named at once', () => {
 })
 
 test('Signs and letters have to mean something', () => {
-  assert.deepEqual(places(one(map([7, 9, ';'])), 'sign'), [[7, 9, true]])
+  assert.deepEqual(places(one(map([7, 9, '"'])), 'sign'), [[7, 9, true]])
   assert.deepEqual(places(one(map([7, 17, 'a'])), 'letter'), [[7, 17, true]])
   assert.deepEqual(places(one(map(), { a: { kind: lamp } }), 'letter'), [[0, 0, true]])
   const look = { materials: { 1: {} } }
   assert.deepEqual(kinds(land([{ at: [0, 0], map: map([9, 18, '===']) }], { look })), ['matter'])
+})
+
+test('A ladder in open air is a ladder, and boards when the map is laid on its side', () => {
+  const [plain, free] = ['$', ';'].map((sign) =>
+    sheetOf([{ at: [0, 0], map: map([7, 9, sign]) }], 'try'),
+  )
+  const i = 9 * plain.cols + 7
+  assert.equal(free.bits[i], plain.bits[i] | air)
+  assert.deepEqual(turned([';'], 1), ['_'])
 })
 
 test('The old page of a room names no things and stays inside of it', () => {

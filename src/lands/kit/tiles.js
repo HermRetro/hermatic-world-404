@@ -44,6 +44,7 @@ const legend = {
   '|': [climb],
   '!': [climb | air],
   $: [climb | ledge],
+  ';': [climb | ledge | air],
   '^': [thorn],
   '*': [solid, nothing],
   '/': [0, 1, 1],
@@ -214,6 +215,7 @@ const signs = {
   '|': '-|-',
   '!': '_!_',
   $: '-$-',
+  ';': '_;_',
 }
 const signAfter = (sign, turns) => (turns && signs[sign]?.[turns - 1]) || sign
 

@@ -39,7 +39,7 @@ Rooms are text:
 | `[` `]`         | the same, built                                                                                                             |
 | `-` `_`         | boards she can jump up through and drop down from (`_` in open air)                                                         |
 | `\|` `!`        | rope or vine to climb (`!` in open air)                                                                                     |
-| `$`             | ladder                                                                                                                      |
+| `$` `;`         | ladder (`;` in open air)                                                                                                    |
 | `~`             | still water                                                                                                                 |
 | `^`             | thorns: they wind her back                                                                                                  |
 | `?`             | looks solid, but she can walk into it                                                                                       |

@@ -22,7 +22,7 @@ import { solid, ledge, water, climb, thorn, air, veil } from '../../src/lands/ki
 import { load, loadAll, placeName, plansOf, planAt, started } from './read.mjs'
 import { signalsOf, textsOf, keeps } from './specs.mjs'
 
-const signs = /^[.:,?#=%&@+\-_~|!$^*/\\[\]]$/
+const signs = /^[.:,?#=%&@+\-_~|!$;^*/\\[\]]$/
 const letter = /^[a-zA-Z0-9]$/
 const matter = { '#': 1, '/': 1, '\\': 1, '=': 2, '[': 2, ']': 2, '%': 3, '&': 4, '@': 5, '+': 6 }
 const count = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many)
