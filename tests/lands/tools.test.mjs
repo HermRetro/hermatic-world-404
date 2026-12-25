@@ -426,3 +426,12 @@ test('The random player says where she cannot get away', () => {
     [true],
   )
 })
+
+test('The random player is not in rock where there was none on the old page', () => {
+  const cell = blank().map((row) => row.replaceAll('.', '#'))
+  for (const r of [15, 16, 17]) cell[r] = cell[r].slice(0, 19) + '...' + cell[r].slice(22)
+  const def = land([{ at: [0, 0], map: cell.join('\n'), then: [{ at: [0, 0], map: map() }] }])
+  const { lives, visited } = roam(def, { seconds: 60, seed: 2, gear: ['handheld'] })
+  assert.ok(visited.size > 12, 'out of the cell: ' + visited.size)
+  assert.equal(lives[0].rock, 0)
+})
