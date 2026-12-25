@@ -3,6 +3,7 @@ import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/water.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
+import { doubled } from '../../../src/lands/kit/paint/flood.js'
 import { air } from '../../../src/lands/kit/tiles.js'
 import { waters } from '../../../src/lands/kit/paint/water.js'
 import { windAt } from '../../../src/lands/kit/parts/winds.js'
@@ -293,6 +294,19 @@ test('The mirror breaks where something falls into it, for a while', () => {
   assert.ok(mirror.ripples.some((one) => Math.abs(one.x - h.x) < 20))
   run('', 400)
   assert.equal(mirror.ripples.length, 0)
+})
+
+test('A lamp has a double in the mirror only where the water shows it, and never inside the rock', () => {
+  const { thing, run, w } = start(94, 88)
+  run('', 2)
+  const mirror = thing('mirror')
+  const view = { left: mirror.left, right: mirror.right, deep: mirror.deep }
+  const x = left + 104 * square
+  assert.equal(doubled(mirror, w, view, x, mirror.surface - 20), true)
+  assert.equal(doubled(mirror, w, view, x, mirror.surface - mirror.deep - 20), false, 'too high over it')
+  assert.equal(doubled(mirror, w, view, x, mirror.surface + 4), false, 'under water itself')
+  const rock = { ...w, plane: { filled: () => true } }
+  assert.equal(doubled(mirror, rock, view, x, mirror.surface - 20), false, 'over a bank')
 })
 
 // ---- Falling water, air and rain
