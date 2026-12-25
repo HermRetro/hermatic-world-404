@@ -83,6 +83,21 @@ export const tunes = {
     color: '#c9d7e8',
     mark: ['.......', '..###..', '.#...#.', '#..#..#', '.#...#.', '..###..', '.......'],
   },
+  // The barrel in the Clockwork plays one tune, and turned the other way the same one from its end.
+  'clockwork/tune': {
+    voice: 'bell',
+    eighths: 8,
+    notes: { 0: 0, 1: 2, 2: 3, 4: 5, 5: 4, 6: 7 },
+    color: '#e0a35a',
+    mark: ['....###', '....#.#', '..#.###', '..#....', '#.#....', '#.#....', '#......'],
+  },
+  'clockwork/tune-back': {
+    voice: 'bell',
+    eighths: 8,
+    notes: { 0: 7, 2: 4, 3: 5, 4: 3, 6: 2, 7: 0 },
+    color: '#c9a0dc',
+    mark: ['###....', '#.#....', '###.#..', '....#..', '....#.#', '....#.#', '......#'],
+  },
 }
 
 /** The five cartridges of the old trails, in the order the atlas numbers them. */

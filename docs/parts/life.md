@@ -533,7 +533,7 @@ export default far.withBackdrop(land, {
 | `y`             |            | the height in the world where its ground meets the picture when she stands level with it. Take the floor of the room, and 40 to 130 px less for far layers, or they hide behind the ground |
 | `art`           | none       | one of [the pictures](#layers)                                                                                                                                                             |
 | `rooms`         | everywhere | the `name` of a room or a list. An unknown one throws                                                                                                                                      |
-| `drift`, `rise` | `0`        | pixels a second to the side; how much it follows her up and down                                                                                                                           |
+| `drift`, `rise` | `0`        | pixels a second to the side, or `(w, t) => pixels` gone so far; how much it follows her up and down                                                                                        |
 | `sways(w, t)`   | none       | pixels up and down                                                                                                                                                                         |
 
 Everything of an actor's place is in **world pixels** (`x`, `y`, `hint`, `to`, `from`), as if it stood in the land. Four full layers in a room are the most a phone should paint. `backdrop(plan)` gives the same as `{ start, step, paint, front }` for a land that calls them itself.
@@ -928,7 +928,7 @@ at(62, 75, setting({ id: 'table', look: 'second', card: 'YOU' })),
 
 ### `gift`
 
-One of her three tools: `gift({ gear: 'umbrella', from: 'case', sets, when })`. She presses Take and holds it up for 2.3 s; `gear:umbrella` in the save. `gear`: `handheld cable umbrella`; `from`: `case nest box hands` (50, 28, 34, 40 px high), reach 16. `sets` is kept. Each tool lies in one land only. If she already has it, it is not there.
+One of her three tools: `gift({ gear: 'umbrella', from: 'case', sets, when })`. She presses Take and holds it up for 2.3 s; `gear:umbrella` in the save. `gear`: `handheld cable umbrella`; `from`: `case nest box hands` (50, 28, 34, 40 px high), or a drawing of your own, `{ h, up, paint(b, x, y, open), glass? }`, on which it lies `up` pixels high; reach 16. `sets` is kept. Each tool lies in one land only. If she already has it, it is not there.
 
 ```js
 g: gift({ gear: 'umbrella', from: 'case', sets: 'taken' }),

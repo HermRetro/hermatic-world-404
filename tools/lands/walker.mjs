@@ -23,6 +23,8 @@ export const hang = 1
 export const swim = 2
 // Where her hands are on a rope: the square they are in is the one she hangs at.
 export const palms = 18
+// No stroke of hers is as fast as this.
+const plunging = 160
 // Where the rules look for the rope she hangs from.
 const grips = [26, 18, 1]
 
@@ -183,6 +185,8 @@ export function walker(
       if (h.swimming) {
         settle()
         meet(swim, h)
+        // Faster than she swims, she goes on through water with two sides and out below.
+        if (Math.abs(h.vy) > plunging && w.pools.some((pool) => pool.thing?.two)) continue
         return
       }
       if (h.hold?.kind === 'rope') {
@@ -216,7 +220,8 @@ export function walker(
     }
     settle()
   }
-  const spotOf = (h) => colOf(h.x) * 65536 + rowOf(h.turned ? h.y : h.y - 1)
+  const spotOf = (h) =>
+    colOf(h.swimming ? h.x : Math.round(h.x)) * 65536 + rowOf(h.turned ? h.y : h.y - 1)
   const place = (h) => ({ x: h.x, y: h.y, low: h.low, ground: h.ground, turned: h.turned })
   // How far from the middle of its square a place is.
   const offset = (p) => Math.abs(p.x - leftOf(colOf(p.x)) - size / 2)
@@ -276,7 +281,11 @@ export function walker(
         if (!h || h.low) return
         leap(h, steer(d), full, hard ? Infinity : 40)
       }
-      for (const held of hard ? [5, 16, 24] : [10]) leap(body(at), () => d, held)
+      for (const held of hard ? [5, 16, 24] : [10]) {
+        // What moves under her may have left her place between two tries.
+        const h = body(at)
+        if (h) leap(h, () => d, held)
+      }
       if (!hard) continue
       // From the far ends of her square, for whatever is only just in reach.
       for (const u of [-7, 7]) {
