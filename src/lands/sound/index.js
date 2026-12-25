@@ -247,8 +247,10 @@ export function landSound({ sound, context }) {
         mood: mood(dt, place, w, here, inside),
       })
 
+      // Felt stops even her own feet. Keep the clock going and discard what she misses.
+      const deaf = here?.def.hears?.deaf?.(h.x, h.y - 8, w, here) || here?.def.sound?.silent?.(w, here)
       const music = airs(dt, {
-        air: inside?.air ?? place.air,
+        air: deaf ? 'hush' : (inside?.air ?? place.air),
         night: weather.darkness,
         rain: weather.rain * sky,
         gust: Math.abs(weather.wind) * sky * (place.wind ?? 1),
@@ -258,7 +260,8 @@ export function landSound({ sound, context }) {
       const silent = time < hushed
       const wanted = silent ? 0 : music * (w.rewinding ? 0.15 : 1) * (w.paper ? 0.6 : 1)
       left = near(left, wanted, dt, silent || w.rewinding ? 6 : 0.9)
-      headphones(w, dt)
+      if (deaf) left = 0
+      else headphones(w, dt)
       sound.update(dt, {
         x: h.x,
         y: h.y,
@@ -271,9 +274,20 @@ export function landSound({ sound, context }) {
         interior: 1 - sky,
         volume,
         music: mix.music * left * through(stage.mood.stays),
-        ambience: 0.53,
-        effects: mix.effects,
+        ambience: deaf ? 0 : 0.53,
+        effects: deaf ? 0 : mix.effects,
       })
+      if (deaf) {
+        held(w, h, 0)
+        out.stop()
+        w.noises.length = 0
+        walk(w, h, place.steps, { ...weather, sky }, dt, true)
+        slipped = w.quiet > 0.06
+        opening = w.quiet
+        load = w.carried
+        umbrella = w.gear?.tools?.umbrella?.open === 1
+        return
+      }
       held(w, h, silent ? 0.04 : 1)
       const noises = listen(w, h, event)
       hands(w, h, event, noises)

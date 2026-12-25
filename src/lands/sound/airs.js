@@ -11,7 +11,7 @@
 // kept in its own folder. `{ ...airs.den, small: [...] }` changes one that is there.
 
 /**
- * @typedef {{ breath?: number[], hum?: number[], small?: any[][], after?: string, music?: number }} Air
+ * @typedef {{ breath?: number[], hum?: number[], small?: any[][], after?: string, music?: number, transmit?: boolean }} Air
  * @type {Record<string, Air>}
  */
 export const airs = {
@@ -274,6 +274,7 @@ export const airs = {
   },
   // The hum of a set that is on with nothing to show.
   dead: {
+    transmit: true,
     after: 'behind:voice',
     breath: [2600, 0.4, 0.006],
     hum: [45, 0.03],
