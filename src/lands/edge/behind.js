@@ -5,6 +5,7 @@ import { beacon } from './look/beacon.js'
 import { cliffs, leavers, sheet } from './look/distance.js'
 import { household } from './look/household.js'
 import { landed } from './look/landed.js'
+import { close, passersby } from './sky/index.js'
 import { paintEvening } from './look/evening.js'
 
 const far = {
@@ -33,12 +34,23 @@ const east = { left: 9680 + 1700, top: -1180, right: 13520, bottom: 420 }
 // Gone before she comes to the end of the road: from there on nothing lies below.
 const west = { left: 9680, top: -1180, right: 9680 + 1000, bottom: 420 }
 
+// The rooms of a house, one after the other.
+const rooms = {
+  period: 2400,
+  list: [
+    [660, 90, 110, 44, 'door'],
+    [860, 10, 130, 52, 'stairs'],
+    [1070, -90, 128, 46, 'bed'],
+    [1270, 60, 116, 40, 'table'],
+    [1440, -60, 84, 36, 'clock'],
+    [1600, 40, 150, 58, 'chimney'],
+  ],
+}
+
 const below = { left: 9680 + 41 * 16, top: -1180 + 640, right: 13520, bottom: 520 }
 
 export const layers = [
-  { name: 'paper', depth: 0.93, y: -430, rooms: [east], art: sheet({ x: 560 }) },
-  // One more piece, with somebody on it, for whoever sits at the end of the road.
-  { name: 'beacon', depth: 0.8, y: -780, rooms: ["The Road's End"] },
+  { name: 'paper', depth: 0.93, y: -430, rooms: [east], art: sheet() },
   {
     name: 'far',
     depth: 0.84,
@@ -93,29 +105,26 @@ export const layers = [
       ],
     }),
   },
+  // One more piece, with somebody on it, for whoever sits at the end of the road.
+  { name: 'beacon', depth: 0.8, y: -780, rooms: ["The Road's End"] },
   // Where all of it comes down. From the road there is nothing to be seen below: one has to come down as well.
   { name: 'landed', depth: 0.68, y: 420 },
+  // Where somebody with long legs can wade. Half of whoever does is evening already.
+  { name: 'deep', depth: 0.5, y: 650, rooms: [below], shows: () => 0.55 },
   {
     name: 'household',
     depth: 0.52,
     y: -860,
     // High up, for her to look at on the long flight.
-    art: household({
-      period: 2400,
-      list: [
-        [660, 90, 110, 44, 'door'],
-        [860, 10, 130, 52, 'stairs'],
-        [1070, -90, 128, 46, 'bed'],
-        [1270, 60, 116, 40, 'table'],
-        [1440, -60, 84, 36, 'clock'],
-        [1600, 40, 150, 58, 'chimney'],
-      ],
-    }),
+    art: household(rooms),
   },
   { name: 'cliffs', depth: 0.4, y: -560, rooms: [west], art: cliffs({ air: near, seed: 9 }) },
 ]
 
+export const front = close
+
 export const actors = [
+  ...passersby({ rooms, far, mid }),
   { on: 'landed', ...landed({ x: 9680 + 160 * 16 }), rooms: [below] },
   beacon({
     on: 'beacon',

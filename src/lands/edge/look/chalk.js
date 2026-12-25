@@ -12,10 +12,15 @@ const bed = 58
 const slip = 344
 const cracked = (x, y) => x + y * 0.42 + 13 * Math.sin(y * 0.021) + 5 * Math.sin(y * 0.083)
 
+// One of the needles has been folded, several times and neatly, before it was put there.
+const fold = { left: (605 + 128) * 16, right: (605 + 146) * 16, top: (60 - 74) * 16 }
+const folded = (x, y) =>
+  x > fold.left && x < fold.right && y > fold.top ? y + 1.3 * Math.abs(mod(x - y * 0.12, 72) - 36) : y
+
 /** How high a place lies in the old order of things: the same number is the same summer. */
 function layer(x, y) {
   const part = Math.floor(cracked(x, y) / slip)
-  return y + 7 * Math.sin(x * 0.013) + 3 * Math.sin(x * 0.041) + 46 * speck(part, 1, 60)
+  return folded(x, y) + 7 * Math.sin(x * 0.013) + 3 * Math.sin(x * 0.041) + 46 * speck(part, 1, 60)
 }
 
 /**
@@ -76,7 +81,7 @@ function chalk({ body, depths, beds, core, crack, top, flint, line, deep }) {
 }
 
 // Where the chalk of the last step tears off, in pixels of the world. Further down it comes later.
-const torn = (y) => 9680 + 231 * 16 + 14 + Math.max(0, (y + 1180) / 16 - 53) * 5.6
+export const torn = (y) => 9680 + 231 * 16 + 14 + Math.max(0, (y + 1180) / 16 - 53) * 5.6
 
 /** Whether the ground here is paper already. */
 export const onPaper = (x, y) => x > torn(y)

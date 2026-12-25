@@ -1,4 +1,4 @@
-import { hull, rolling } from '../../kit/behind/marks.js'
+import { hull, once, rolling } from '../../kit/behind/marks.js'
 import { speck } from '../../kit/paint/raster.js'
 
 // What is far away here left long ago and stopped somewhere: pieces of the old road, whole meadows, half a
@@ -266,8 +266,13 @@ const band = [
   [58, 48],
 ]
 
-/** Somebody's hand, larger than a house. It has a pencil in it, or something to rub out with. */
-function hand(b, x, y, rubbing) {
+// Where the sheet lies in its strip, and a place on it in the pixels of the strip.
+const [sheetX, sheetTop, wide, tall] = [560, -380, 330, 560]
+export const at = (u, v) => [sheetX + u + v * 0.05, sheetTop + v + u * 0.035]
+export const tone = '#5f78b8'
+
+// Counted from the point of the pencil, which lies at (20, 70) of its sheet.
+function drawHand(b, x, y, rubbing) {
   const at = (points) => points.map(([u, v]) => [x + u, y + v])
   const edged = (points, tone) => {
     hull(
@@ -325,11 +330,12 @@ function hand(b, x, y, rubbing) {
   b.line(fold, x + 44, y + 10, x + 56, y + 18, 2)
 }
 
+const hands = [false, true].map((rubbing) => once(610, 750, (b) => drawHand(b, 20, 70, rubbing)))
+/** Somebody's hand, larger than a house. It has a pencil in it, or something to rub out with. */
+export const hand = ({ ctx }, x, y, rubbing) => ctx.drawImage(hands[Number(!!rubbing)](), x - 20, y - 70)
+
 /** A sheet of ruled paper standing on the sky, higher than anything. Nobody has told it that it is evening. */
-export function sheet({ x = 500, wide = 330, tall = 560, period = 1700, up = 420, down = 300 }) {
-  const left = x
-  const top = -up + 40
-  const at = (u, v) => [left + u + v * 0.05, top + v + u * 0.035]
+export function sheet({ period = 1700, up = 420, down = 300 } = {}) {
   return {
     period,
     up,
@@ -339,7 +345,7 @@ export function sheet({ x = 500, wide = 330, tall = 560, period = 1700, up = 420
     ground: () => 0,
     *paint(b) {
       const { d } = b
-      for (const [tone, off] of [
+      for (const [color, off] of [
         ['#94a6d0', 4],
         ['#b4c4ea', 0],
       ])
@@ -349,7 +355,7 @@ export function sheet({ x = 500, wide = 330, tall = 560, period = 1700, up = 420
           if (v % 9 < gone * 9) continue
           for (let u = 0; u < wide; u += 10) {
             const [px, py] = at(u, v)
-            if (!off || u > wide - 12) d(tone, px + off, py + off, 10, 1)
+            if (!off || u > wide - 12) d(color, px + off, py + off, 10, 1)
           }
         }
       yield
@@ -368,18 +374,19 @@ export function sheet({ x = 500, wide = 330, tall = 560, period = 1700, up = 420
       hull(b, '#e6ecfb', [at(wide - 40, 0), at(wide - 34, 40), at(wide, 46)])
     },
     // Somebody is at work on it.
-    live(b, { t, w, foot, left: from, right }) {
+    live(b, { t, w, foot, left, right }, layer) {
       const now = w.reduced ? strokes + 1 : t % (strokes + look + rub)
       const all = drawing.length
       const first = Math.max(0, R(((now - strokes - look) / rub) * all))
       const last = Math.min(all, R((now / strokes) * all))
-      for (let u = Math.floor((from - left - wide) / period) * period; u < right; u += period) {
+      for (let u = Math.floor((left - sheetX - wide) / period) * period; u < right; u += period) {
         const spot = (point) => {
           const [x, y] = at(point[0], point[1])
           return [x + u, y + foot]
         }
-        for (let n = first; n < last; n++) b.d('#5f78b8', ...spot(drawing[n]), 2, 2)
-        if (w.reduced) continue
+        for (let n = first; n < last; n++) b.d(tone, ...spot(drawing[n]), 2, 2)
+        // There is only one hand, and sometimes it has something else to do.
+        if (w.reduced || layer.taken) continue
         if (last < all) hand(b, ...spot(drawing[last]).map(R), false)
         else if (first && first < all) hand(b, ...spot(drawing[first]).map(R), true)
       }

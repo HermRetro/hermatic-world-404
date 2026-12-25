@@ -1,4 +1,5 @@
 import { drift } from '../../kit/paint/raster.js'
+import { oldRoad, seam, sewnOn } from './relics.js'
 
 // The two large finds in the chalk. Nobody has dug for them, and nobody up there knows what they are walking
 // on. Under the home of the stranger lies somebody long and flat, with five round places along the back.
@@ -59,6 +60,9 @@ const works = (u, v) => wheels.reduce((found, one) => found || one(u, v), 0)
 const finds = [
   [57, 94, 17, 4, swimmer, 0.79],
   [18, 53, 11, 5, works, 0.7],
+  [161, 52, 9, 7, oldRoad, 0.78],
+  [210, 33, 4, 6, seam, 0.92],
+  [209, 65, 3, 13, sewnOn, 0.92],
 ]
 
 /** Whether something large lies here already. */

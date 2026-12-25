@@ -1,10 +1,12 @@
 import { fittings, growth } from '../../kit/paint/fittings.js'
+import { beams } from './beams.js'
 import { bones, taken } from './bones.js'
 import { buried } from './buried.js'
 import { materials } from './chalk.js'
 import { arches, dusk, faces, frames, meadow, mouths, roots, sunk, treads } from './edges.js'
 import { blue } from './evening.js'
 import { clocks, guestRoom, nests, outlines } from './lived.js'
+import { unfinished } from './relics.js'
 import { boarded, bare, walls } from './walls.js'
 
 const wood = fittings({
@@ -32,7 +34,20 @@ const inWalls = buried({
   free: (s) => !bare(s),
 })
 const lived = [outlines, clocks, guestRoom, nests]
-const passes = [mouths, inWalls, inGround, bones, ...lived, faces, edges, treads(wood), sunk, dusk]
+const passes = [
+  mouths,
+  inWalls,
+  inGround,
+  bones,
+  unfinished,
+  ...lived,
+  faces,
+  edges,
+  treads(wood),
+  beams,
+  sunk,
+  dusk,
+]
 
 export const look = {
   materials,

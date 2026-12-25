@@ -190,6 +190,8 @@ const town = places.map(([x, y, lean, what]) => {
 
 // After a bell: up, a while in the air, down again; and how far.
 const [up, stay, down] = [2.2, 2.6, 3.2]
+/** @returns {any} */
+const chord = (dx, n) => ({ dx, note: (n * 2) % 7, volume: 0.3 })
 const soft = (u) => u * u * (3 - 2 * u)
 function risen(since) {
   if (since <= 0) return 0
@@ -214,11 +216,15 @@ export const landed = ({ x }) => ({
       const since = w.time - it.rung
       if (since > 20) return
       const moved = it.lifts.some(Boolean)
+      const was = [...it.lifts]
       // The sound takes its time to get there, and the farther houses hear it later.
       for (const n of town.keys()) it.lifts[n] = risen(since - 1.1 - 0.9 * speck(n, 1, 7))
+      // Every other house has a glass on a shelf that knows its note.
+      for (const [n, [dx]] of town.entries())
+        if (n % 2 === 0 && !was[n] && it.lifts[n]) sound(it, w, 'glass-note', chord(dx, n))
       if (moved && !it.lifts.some(Boolean)) sound(it, w, 'thud', { volume: 0.7 })
     },
-    paint(it, b, { t, w }) {
+    paint(it, b, { t, w, shine }) {
       for (const [n, [dx, dy, what, paint]] of town.entries()) {
         const far = it.lifts[n]
         const hum = far === 1 && !w.reduced ? R(S(w.time * 5 + n)) : 0
@@ -231,6 +237,7 @@ export const landed = ({ x }) => ({
         for (const [i, [u, v]] of what.panes.entries()) {
           const awake = far > 0 || speck(n, i, Math.floor(t / 23 + speck(n, i, 4))) < 0.55
           pane(b, x + R(u), y + R(v), awake)
+          if (awake && i === 0) shine(x + R(u) + 2, y + R(v) + 3, 11, glow, 0.5)
         }
         if (what.smoke)
           for (let i = 0; i < 9; i++) smoke(b, x + what.smoke[0], y + what.smoke[1], i, t + n)

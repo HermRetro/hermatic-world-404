@@ -12,6 +12,8 @@ const at = (col, row) =>
   built.find((one) => one.at[0] === col && one.at[1] === row) ?? {
     at: [col, row],
     map: air,
+    // Down there it is quiet; up here goes the wind.
+    ...(row > 2 && { air: 'white' }),
     // The sky goes on to the right, and below is the White.
     fine: ['edge 39,0', 'edge 0,19'],
   }

@@ -32,6 +32,7 @@ export const milestone = {
 export const lodger = {
   at: [0, 2],
   name: 'The Lodger',
+  air: 'parlour',
   map: `
 ##########&&&&...............&&&&&&&&&&&
 ##########&&&................&&&&&&&&&&&

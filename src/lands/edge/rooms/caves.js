@@ -4,6 +4,7 @@
 export const swallows = {
   at: [1, 2],
   name: 'The Swallow Room',
+  air: 'cave',
   // A crack in the roof, no way.
   fine: ['edge 32,0'],
   map: `
@@ -34,6 +35,7 @@ export const swallows = {
 export const keys = {
   at: [1, 3],
   name: 'The Keys',
+  air: 'cave',
   map: `
 &......&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 &&&....&&&.&&..&&...&&..&&&..&&&&&&&&&&&
@@ -62,6 +64,7 @@ export const keys = {
 export const stranger = {
   at: [1, 4],
   name: "The Stranger's Home",
+  air: 'drawing',
   // Cracks in the roof, no way.
   fine: ['edge 12,0', 'edge 17,0', 'edge 23,0'],
   map: `

@@ -51,8 +51,6 @@ const furniture = {
       d(u % 6 < 3 ? '#cfb0ba' : light, x - 11 + u, y - 14 + R(Math.sin(u * 0.4)), 1, 7)
     d(dark, x + 41, y - 14, 1, 14)
     d(dark, x + 36, y - 15, 12, 2)
-    d(glow, x + 39, y - 24, 6, 6)
-    d('#ffcc8740', x + 32, y - 31, 20, 20)
   },
   table({ d }, x, y) {
     d(dark, x - 16, y - 15, 2, 15)

@@ -34,6 +34,7 @@ export const island = {
 export const fold = {
   at: [3, 3],
   name: 'The Fold',
+  air: 'hush',
   map: `
 ::::::::::::::::::::::::::::::::::######
 ::::::::##################::::::::::###:
@@ -62,6 +63,7 @@ export const fold = {
 export const below = {
   at: [3, 4],
   name: 'Under the Fold',
+  air: 'white',
   // Below is the White.
   fine: ['edge 0,19', 'edge 16,19', 'pit 16,19'],
   map: `
@@ -152,6 +154,7 @@ export const walk = {
 export const step = {
   at: [5, 2],
   name: 'The Last Step',
+  air: 'drawing',
   // It hangs in a loop of the rope, and the sky goes on.
   fine: ['island 17,11', 'edge 39,0'],
   map: `
@@ -182,6 +185,7 @@ export const step = {
 export const paper = {
   at: [5, 3],
   name: 'Under the Last Step',
+  air: 'drawing',
   map: `
 ::::::#######::::::::::#########@@@@@@@@
 ::::::######::::::::::::########@@@@@@@@
@@ -210,6 +214,7 @@ export const paper = {
 export const root = {
   at: [5, 4],
   name: 'The Foot of the Step',
+  air: 'white',
   // Below is the White, and beside it the next land.
   fine: ['edge', 'pit 11,19'],
   map: `
