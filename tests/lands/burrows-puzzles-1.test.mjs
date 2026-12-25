@@ -6,6 +6,7 @@ import { loaf } from '../../src/lands/kit/parts/loads/loaf.js'
 import { crate } from '../../src/lands/kit/parts/loads/crate.js'
 import { sneezeAll } from '../../src/lands/burrows/parts/root.js'
 import { seed } from '../../src/lands/burrows/parts/seed.js'
+import { respawn } from '../../src/game/index.js'
 import { open } from '../helpers/land.mjs'
 
 const x = (col) => burrows.at[0] + 16 * col + 8
@@ -383,7 +384,17 @@ test('Whatever is only set down before the booth will do as well', () => {
   }
 })
 
-test('She takes the handheld, is taken for a piece of the museum, and walks out through a wall', () => {
+test('Whoever goes back to her fire from under the glass leaves no curtain over the cushion', () => {
+  const { game, bell } = caught()
+  assert.ok(game.run('', 6000, () => bell.veil === 1))
+  respawn(game.g)
+  game.run('', 5)
+  assert.equal(bell.phase, null)
+  assert.equal(bell.veil, 0)
+})
+
+/** She takes the handheld from its cushion, and the glass comes down over her. */
+function caught() {
   const game = at(12, 54)
   const bell = game.thing('bell')
   game.run('', 30)
@@ -400,6 +411,11 @@ test('She takes the handheld, is taken for a piece of the museum, and walks out 
     game.run('', 600, () => bell.phase),
     'the glass comes down',
   )
+  return { game, bell }
+}
+
+test('She takes the handheld, is taken for a piece of the museum, and walks out through a wall', () => {
+  const { game, bell } = caught()
   assert.ok(
     game.run('', 9000, () => !game.h.ride),
     'and up again, phase ' + bell.phase,
