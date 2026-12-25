@@ -413,10 +413,10 @@ test('Every camp renders and lights in one uninterrupted walk across the world',
   const { speed } = await import('../../src/game/index.js')
   const { allOpen } = await import('../../src/lands/road/blocks/began.js')
   // Whatever the road can be shut with is open.
-  await page.addInitScript(
-    ([key, found]) => localStorage.setItem(key, JSON.stringify({ country: { found } })),
-    [saved, allOpen],
-  )
+  await page.addInitScript((found) => {
+    const old = { coins: [], carts: [], fires: [], seen: [], errands: [], discoveries: [] }
+    localStorage.setItem('hermretro.world404.camp.v2', JSON.stringify({ ...old, country: { found } }))
+  }, allOpen)
   await visit(page)
   await page.evaluate(() => window.advance())
   for (const [key, distance] of [
