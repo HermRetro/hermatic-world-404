@@ -149,7 +149,7 @@ export function airAround(out, r) {
       little(one, around)
       if (!exact) space = 0.44 + 0.48 * r()
     }
-    if (air === airs.dead) transmit(dt, around)
+    if (air.transmit) transmit(dt, around)
     return air.music ?? 1
   }
 }

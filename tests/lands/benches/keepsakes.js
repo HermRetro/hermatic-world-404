@@ -174,7 +174,7 @@ const rooms = {
     g: girlThen({ id: 'girl:one', does: 'look' }),
     h: girlThen({ id: 'girl:two', does: 'feed' }),
     i: girlThen({ id: 'girl:three', does: 'draw', sets: 'drawn' }),
-    j: girlThen({ id: 'girl:four', does: 'wait', face: -1 }),
+    j: girlThen({ id: 'girl:four', does: 'wait', face: -1, says: null }),
   },
 }
 

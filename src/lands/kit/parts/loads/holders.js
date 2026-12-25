@@ -1,6 +1,8 @@
 import { holderOf, holders, strays } from '../../world/strays.js'
 import { forget, lend } from './lent.js'
 
+const R = Math.round
+
 export { holderOf } from '../../world/strays.js'
 
 // Loads change hands: her head, a hook on the wall, a beak, the floor of a ride. Whoever holds one has a
@@ -18,13 +20,13 @@ export function rehome(it, land) {
 }
 
 /**
- * She has carried a load off its page, or out of its time: from now on it belongs to none and is there
- * wherever she sets it down. Sent home, it belongs to its own again.
+ * She has carried a load off its page, out of its time or on past its signal: from now on it belongs to none and
+ * is there wherever she sets it down. Sent home, it belongs to its own again.
  */
 export function uproot(it) {
   for (const one of [it, ...(it.others ?? [])]) {
-    one.roots ??= { page: one.page, era: one.era }
-    one.page = one.era = undefined
+    one.roots ??= { page: one.page, era: one.era, only: one.only }
+    one.page = one.era = one.only = undefined
   }
 }
 export function replant(it) {
@@ -45,6 +47,9 @@ export function steady(it) {
  * Belongs to her hands and to whatever else hands things over.
  */
 export function hand(w, it, x, y) {
+  // What moves takes along only what lies on a whole pixel of it.
+  x = R(x)
+  y = R(y)
   it.slipX += it.x - x
   it.slipY += it.y - y
   it.slide = null
@@ -106,4 +111,23 @@ export function entrust(w, it, holder) {
   holder.has = it
   if (holder.sets) w.set(holder.land, holder.sets, true, holder.kind.keeps)
   if (holder.kind.keeps) lend(w, holder, it)
+}
+
+/** How high the top of a thing is at `x`: its curved floor, or its highest box there. */
+function topOf(w, on, x) {
+  if (on.kind.floor) return on.kind.floor(on, x, w)
+  const boxes = [on.kind.box?.(on, w) ?? []].flat()
+  return Math.min(...boxes.filter((box) => box.left <= x && box.right > x).map((box) => box.top))
+}
+
+/**
+ * Lays a load on a thing at `x`, on top of it or at `y`, as if it had come to rest there: both may be asleep.
+ * It counts as put there, so it stays, and what it lies on takes it along.
+ */
+export function lay(w, it, on, x = on.x, y = topOf(w, on, x)) {
+  if (!Number.isFinite(y)) throw Error(it.id + ' is to lie on ' + on.id + ', which holds nothing there')
+  hand(w, it, x, y)
+  Object.assign(it, { slipX: 0, slipY: 0, under: on, seatX: it.x - R(on.x), seatY: it.y - R(on.y) })
+  if (on.kind.floor) it.floorY = y
+  it.placed = { state: it.land.state, x: it.x, y: it.y }
 }

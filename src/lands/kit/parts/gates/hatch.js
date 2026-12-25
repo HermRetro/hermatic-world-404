@@ -1,6 +1,8 @@
 import { ink } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { looks, sheet, shelf, span, reveal, dust, spring } from '../movers/machinery.js'
+import { done } from '../finds/done.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -29,11 +31,14 @@ const flap = shelf((long, style, side) => {
   )
 })
 
+// Waits for its signal, or for her hand, or for whichever comes first.
+const opened = (it, w) => (it.opens ? w.kept(it) || (!!it.when && w.meets(it)) : w.meets(it))
+
 const hatchKind = {
   returns: true,
   mark: (it) => (it.open ? null : 'left'),
   start(it, w) {
-    it.open = w.meets(it)
+    it.open = opened(it, w)
     it.drop = it.open ? 1 : 0
     it.dropV = 0
     it.solid = !it.open
@@ -43,15 +48,18 @@ const hatchKind = {
       ? { left: it.x - it.w / 2, top: it.y - it.h, right: it.x + it.w / 2, bottom: it.y - it.h + 8 }
       : null,
   step(it, w, dt) {
-    const open = w.meets(it)
+    const open = opened(it, w)
     if (open !== it.open) {
       // Shut only once nobody is halfway through.
       if (!open && !hollow(it, w)) return
       it.open = open
       it.solid = !open
       w.call('creak', it.x, it.y, it, 160)
-      reveal(w, it)
-      if (open) dust(w, it.x, it.y - 8, it.w / 2, 8)
+      // What shuts behind her does not need to be seen.
+      if (open) {
+        reveal(w, it)
+        dust(w, it.x, it.y - 8, it.w / 2, 8)
+      }
     }
     const before = it.drop
     spring(it, 'drop', open ? 1 : 0, dt, open ? 110 : 60, open ? 7 : 14)
@@ -75,6 +83,46 @@ const hatchKind = {
   },
 }
 
+// Shut, it shows from where it can be opened: a ring lies on it, a bolt lies under it.
+function ring({ d }, x, top) {
+  d(ink, x - 5, top - 5, 10, 6)
+  d('#8d88a8', x - 4, top - 4, 8, 4)
+  d('#e4d8dc', x - 4, top - 4, 8, 1)
+  d(ink, x - 2, top - 2, 4, 2)
+}
+function bolt({ d }, x, top) {
+  for (const u of [-10, 7]) {
+    d(ink, x + u - 1, top + 7, 5, 7)
+    d('#656985', x + u, top + 8, 3, 5)
+  }
+  d(ink, x - 13, top + 8, 26, 5)
+  d('#8d88a8', x - 12, top + 9, 24, 3)
+  d('#e4d8dc', x - 12, top + 9, 24, 1)
+}
+
+// One that she opens herself, for good: with E from above, with her head from below.
+const byHand = {
+  ...hatchKind,
+  reach: 20,
+  prompt: (it, w) =>
+    it.open || it.opens === 'below' || w.hero.y > it.y - it.h + 4 ? null : prompts.open,
+  use(it, w) {
+    done(w, it)
+    return 'operate'
+  },
+  touch(it, w, h) {
+    if (it.open || it.opens === 'above' || h.y <= it.y || Math.abs(h.x - it.x) > it.w / 2) return
+    w.call('knock', it.x, it.y, it, 160)
+    done(w, it)
+  },
+  paint(it, b, w) {
+    hatchKind.paint(it, b, w)
+    if (it.open) return
+    if (it.opens !== 'below') ring(b, it.x, it.y - it.h)
+    if (it.opens !== 'above') bolt(b, it.x, it.y - it.h)
+  },
+}
+
 function hollow(it, w) {
   const [left, right] = [it.x - it.w / 2, it.x + it.w / 2]
   const [top, bottom] = [it.y - it.h, it.y - it.h + 8]
@@ -92,9 +140,22 @@ function hollow(it, w) {
  * - `when` the signals it waits for
  * - `wide` squares, the opening it fills
  * - `style` 'wood', 'iron', 'stone', 'brass'
+ * - `opens` by hand and for good: 'above' with E, 'below' with her head, or 'both'. It needs an `id` then, keeps
+ *   what it `sets`, and with `when` the signal opens it as well
  *
  * @param {any} [options]
  */
-export function hatch({ when, wide = 2, style = 'wood', ...more } = {}) {
-  return { kind: hatchKind, when, style, h: size, free: true, ...more, ...span(wide, more) }
+export function hatch({ when, wide = 2, style = 'wood', opens, ...more } = {}) {
+  if (opens && !['above', 'below', 'both'].includes(opens))
+    throw Error('A hatch opens from above, from below or from both, not from ' + opens)
+  return {
+    kind: opens ? byHand : hatchKind,
+    when,
+    opens,
+    style,
+    h: size,
+    free: true,
+    ...more,
+    ...span(wide, more),
+  }
 }

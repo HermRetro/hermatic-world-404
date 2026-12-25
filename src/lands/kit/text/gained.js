@@ -23,6 +23,10 @@ export function aloud(w, text) {
 
 /** She has got these things: names in the save, or what is written over a find. */
 export function got(w, ...names) {
+  if (names.length > 1 && names.every((name) => name.startsWith('letter:'))) {
+    aloud(w, described.letters(names.map((name) => addressee(name.slice('letter:'.length)))))
+    return
+  }
   const all = names.map((name) => (/^\w+:\S/.test(name) ? called(name) : name)).filter(Boolean)
   if (all.length) aloud(w, described.gets(all))
 }

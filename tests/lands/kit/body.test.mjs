@@ -347,6 +347,16 @@ test('Boards: a tap lets her through, holding sits, a direction crawls, Down and
   assert.ok(h.vy > 0)
 })
 
+test('Let sit down by herself she stays until she moves her feet, and holds nothing for it', () => {
+  const { h, run } = drop(116, 11)
+  run('', 30)
+  h.settled = true
+  run('', 120)
+  assert.ok(h.settled && h.ground && h.sit > 0.5)
+  run('right', 20)
+  assert.ok(!h.settled && !h.sit && h.vx > 0)
+})
+
 test('Two joined blocks are told once of a landing and once of a knock', () => {
   const { h, run, thing } = drop(125.5, 8)
   const block = thing('block')
@@ -737,4 +747,13 @@ test('Shut in on all sides she looks for a gap only now and then, and is out soo
   } finally {
     w.plane.filled = filled
   }
+})
+
+test('On her knees she does not get up a step of one square', () => {
+  const { h, run, up } = lane((c, r) => (r >= 20 - (c > 24) ? '=' : '.'))
+  run('down+right', 200)
+  assert.ok(h.low && up() === 0)
+  run('right+jump', 20)
+  run('right', 90, () => !!h.ground)
+  assert.equal(up(), 16, 'on her feet she jumps onto it')
 })

@@ -114,6 +114,7 @@ She carries one thing, on her head. See [loads](parts/moving.md#loads) for what 
 | [`roadsign`](parts/moving.md#roadsign) | a signpost that points home wherever it is                                                       | `parts/loads/roadsign.js`  |
 | [`rest`](parts/moving.md#rest)         | a place that waits for one certain load and sets a signal: a shrine, a niche, a hook, a pedestal | `parts/loads/rest.js`      |
 | [`load`](parts/moving.md#load)         | a load of your own: another look, weight, what it does when it lands                             | `parts/loads/load.js`      |
+| [`lay`](parts/moving.md#load)          | lays a load on a thing from your own rules, also while both are asleep                           | `parts/loads/holders.js`   |
 | [`square`](parts/strange.md#square)    | a loose square of the page that runs after her, and can be carried and thrown as well            | `parts/squares/square.js`  |
 | [`hedgehog`](parts/life.md#hedgehog)   | rolls up, and she rolls it before her onto a light plate                                         | `parts/creatures/index.js` |
 
@@ -147,7 +148,8 @@ All set a signal with `sets`. What answers says `when`.
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------- |
 | [`gate`](parts/moving.md#gate)                  | slides away while its signal is on: a portcullis, bars, a sluice; never squeezes anybody           | `parts/gates/gate.js`        |
 | [`door`](parts/moving.md#door)                  | opened with E: a shortcut that opens from one side only, a locked door, a door that answers knocks | `parts/gates/door.js`        |
-| [`hatch`](parts/moving.md#hatch)                | two flaps in a floor that fall open: a trapdoor                                                    | `parts/gates/hatch.js`       |
+| [`hatch`](parts/moving.md#hatch)                | two flaps in a floor that fall open, by a signal or by hand: a trapdoor                            | `parts/gates/hatch.js`       |
+| [`coil`](parts/moving.md#coil)                  | a rope rolled up on an edge or under a roof, let down for good: a way back up                      | `parts/gates/coil.js`        |
 | [`cracked`](parts/moving.md#cracked)            | weak wall or floor, broken for good by a stone or a boar                                           | `parts/gates/cracked.js`     |
 | [`smash`](parts/moving.md#cracked)              | breaks such a place from a rule of your own                                                        | `parts/gates/cracked.js`     |
 | [`knockable`](parts/moving.md#knockable)        | makes something painted answer to knocking: a wardrobe, the side of a coach                        | `parts/gates/knocks.js`      |
@@ -412,6 +414,15 @@ Never let the only way out need a tool she may not have, see [what her tools do]
 | [`still`](parts/look-and-sound.md#still)                                                                                                                                     | a drawing made once, for use in `paint`                                                               | `paint/decor.js`       |
 | [`small`](parts/look-and-sound.md#small)                                                                                                                                     | a picture of a place                                                                                  | `parts/views/small.js` |
 | [behind and before all things](parts/look-and-sound.md#looklife-and-lookfront)                                                                                               | `look.life` and `look.front`: drawn every frame behind and before her                                 |                        |
+
+## A place that is something by itself
+
+| part                                             | what it is for                                                                     | from                        |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------- | --------------------------- |
+| [`seat`](parts/look-and-sound.md#seat)           | somewhere to sit down and stay: a bench, a chair, the back of something that moves | `parts/places/seat.js`      |
+| [`reached`](parts/look-and-sound.md#reached)     | a place that counts, for good, once she has stood or sat there                     | `parts/places/reached.js`   |
+| [`overheard`](parts/look-and-sound.md#overheard) | voices from behind a wall or out of a pipe, one line after another                 | `parts/places/overheard.js` |
+| [`drip`](parts/look-and-sound.md#drip)           | water that drips from a roof onto whatever stands under it                         | `parts/places/drip.js`      |
 
 ## How it sounds
 
