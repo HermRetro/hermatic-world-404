@@ -162,6 +162,7 @@ function finish(strip, limit = Infinity) {
 }
 
 // How far a layer has gone by itself: so many pixels a second, or as far as the land says.
+/** @param {{ drift?: number | ((w: any, t: number) => number) }} layer */
 const drifted = ({ drift = 0 }, w, t) => R(typeof drift === 'function' ? drift(w, t) : drift * t)
 
 /** What a painter needs to know about the picture, in the pixels of one layer. */
