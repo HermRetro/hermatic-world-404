@@ -108,6 +108,8 @@ function blend(layers, x, y, w) {
     for (const layer of own) layer.alpha = goal(layer) ? 1 : 0
     return
   }
+  // What is still being painted has nothing to come up with: until it is ready everything stays as it is.
+  if (!own.filter((layer) => goal(layer) && layer.alpha < 1).every(ready)) return
   const last = own.findLastIndex((layer) => layer.alpha > 0 && !goal(layer))
   let whole = true
   for (const [n, layer] of own.entries()) {
@@ -153,6 +155,8 @@ function stripOf(art) {
   strips.set(art, strip)
   return strip
 }
+
+const ready = ({ art }) => !art || goOn(stripOf(art))
 
 /** How much of a strip there is to be seen: nothing until it is painted. */
 function shown(strip, { time, reduced }) {
@@ -232,7 +236,8 @@ function hang(layer, s) {
   }
   const head = foot - art.up
   const { globalAlpha } = ctx
-  ctx.globalAlpha = globalAlpha * shown(strip, s.w)
+  const part = shown(strip, s.w)
+  ctx.globalAlpha = globalAlpha * part
   if (art.endless) {
     const slide = R((layer.rise ?? 0) * s.t)
     for (let y = Math.floor((top - head - slide) / tall) * tall + head + slide; y < bottom; y += tall)
@@ -246,6 +251,7 @@ function hang(layer, s) {
   }
   fill(art.over, top, Math.min(bottom, head))
   fill(art.under, Math.max(top, head + tall), bottom)
+  return part
 }
 
 /** Draws layers with whoever is in them, from the farthest to the nearest. */
@@ -260,9 +266,14 @@ export function show(ctx, scene, layers, cast) {
     ctx.save()
     ctx.translate(s.dx, s.dy)
     ctx.globalAlpha = alpha
-    if (layer.art) hang(layer, s)
     const b = brush(ctx)
-    layer.art?.live?.(b, s, layer)
+    if (layer.art) {
+      // What lives on it comes up with it.
+      const part = hang(layer, s)
+      ctx.globalAlpha = alpha * part
+      if (part) layer.art.live?.(b, s, layer)
+      ctx.globalAlpha = alpha
+    }
     for (const it of cast) {
       if (it.layer !== layer) continue
       it.act.stay?.(it, b, s)

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
+import { look } from '../../helpers/look.js'
 import { newGame, advance } from '../../../src/game/index.js'
 import { lands } from '../../../src/stream/rules.js'
 import { keep } from '../../../src/lands/index.js'
@@ -113,6 +114,20 @@ test('Without a key it still arrives, and holding the way makes it faster', () =
     const fast = take(beside(id), 1)
     assert.ok(fast.spent < slow.spent * 0.9, `${id} ${fast.spent} ${slow.spent}`)
   }
+})
+
+test('One with a longer reach is got into from farther beside it', () => {
+  const map = [...Array(10).fill('.'.repeat(80)), ...Array(10).fill('='.repeat(80))]
+  const from = (reach, x) => {
+    const cab = ride({ w: 30, h: 20, reach, paint() {} })
+    const things = [{ ...cab({ to: [20, 0] }), id: 'cab', x: 170200, y: 9764 }]
+    const hall = { id: 'hall', at: [170000, 9604], look, rooms: [{ at: [0, 0], map }], things }
+    const { w, h, run } = open(hall, { x, y: 9764 })
+    run('', 30)
+    return w.target(h)?.it.ride?.id
+  }
+  assert.equal(from(undefined, 170166), undefined)
+  assert.equal(from(24, 170166), 'hall/cab')
 })
 
 test('She can turn round on the way', () => {
