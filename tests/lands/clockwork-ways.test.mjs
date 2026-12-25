@@ -74,14 +74,25 @@ test('With every tool she comes nowhere she should not be, and gets out of every
   const gear = ['umbrella', 'cable', 'handheld']
   const result = explore(standing(0, 12.1), { from: from(3, 36), seconds, gear })
   for (const [name, square] of Object.entries(openly)) assert.ok(been(result, square), name)
-  for (const [name, square] of Object.entries(guarded)) assert.ok(!been(result, square), name)
+  // The search takes for granted that she solves what she can knock at, and so it may enter the Green Room.
+  for (const [name, square] of Object.entries(guarded))
+    assert.ok(!been(result, square) || (name === 'the Green Room' && result.granted.has('four')), name)
   // On her way past she touches the sill of the hollow, too narrow to stand on: she falls on to the floor.
   const sill = [141, 67]
   const { h, run } = open('clockwork', { x: at(...sill).x + 4, y: at(...sill).y + 2 })
   run('', 120)
   assert.equal(rowOf(h.y), 76)
+  // Where the round room closes the hole over it she stands in there, and the ladder leads out.
+  const hole = [59, 43]
+  const shut = open('clockwork', { ...at(...hole), y: at(...hole).y - 1, kept: { parlour: 1 } })
+  shut.run('', 60)
+  assert.equal(where(shut.h), hole.join())
+  shut.run('right', 9)
+  shut.run('up', 160)
+  assert.equal(rowOf(shut.h.y), 36)
+  const played = [sill.join(), hole.join()]
   assert.deepEqual(
-    result.lost.map(where).filter((square) => square !== sill.join()),
+    result.lost.map(where).filter((square) => !played.includes(square)),
     [],
   )
 })
