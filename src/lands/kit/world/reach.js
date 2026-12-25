@@ -31,8 +31,9 @@ export function reach(w) {
         if (it.asleep > 240 && it.kind.returns && !w.kept(it)) w.begin(it)
         it.asleep = 0
         w.awake.push(it)
-        const pool = it.kind.pool?.(it, w)
-        if (pool) w.pools.push(it.era ? { ...pool, era: it.era } : pool)
+        const side = it.kind.pool && w.sideOf(it)
+        const pool = side && it.kind.pool(it, w)
+        if (pool) w.pools.push(side === 'both' ? pool : { ...pool, era: side })
       }
     }
   }
@@ -43,10 +44,13 @@ export function reach(w) {
     w.floors.length = 0
     for (const it of w.awake) {
       if (it === w.carried) continue
+      const side = (it.kind.floor || it.kind.box) && w.sideOf(it)
+      if (!side) continue
       if (it.kind.floor) w.floors.push(it)
       const box = it.kind.box?.(it, w)
       if (!box) continue
-      for (const one of [box].flat()) w.boxes.push({ ...one, thing: it, era: it.era })
+      const era = side === 'both' ? undefined : side
+      for (const one of [box].flat()) w.boxes.push({ ...one, thing: it, era })
     }
   }
 

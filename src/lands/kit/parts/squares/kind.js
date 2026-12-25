@@ -1,7 +1,6 @@
 import { rose, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { speck } from '../../paint/raster.js'
-import { colOf, rowOf } from '../../tiles.js'
 import { tumble } from '../loads/tumble.js'
 import { earthy, shining, viewOf } from './faces.js'
 import { roll, hop, sound, travel } from './moves.js'
@@ -22,9 +21,8 @@ const distance = (it, h) => Math.hypot(h.x - it.x, h.y - 10 - (it.y - 8))
 function matches(it, w) {
   const land = w.plane.landAt(it.x, it.y + 8)
   if (!land) return earthy.has(it.from)
-  const { sheet, col0, row0, look } = land
-  const under = sheet.stuff[(rowOf(it.y + 8) - row0) * sheet.cols + colOf(it.x) - col0]
-  return look.materials[under]?.soft ? earthy.has(it.from) : it.from === 'brick'
+  const under = w.plane.stuffAt(it.x, it.y + 8)
+  return land.look.materials[under]?.soft ? earthy.has(it.from) : it.from === 'brick'
 }
 
 function pause(it, from, more) {

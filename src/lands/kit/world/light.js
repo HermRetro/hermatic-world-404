@@ -16,8 +16,8 @@ export function light(w) {
   w.kindle = () => {
     w.lights.length = 0
     for (const it of w.awake) {
-      const light = it.kind.light?.(it, w)
-      if (light && it.era !== 'then') w.lights.push(...[light].flat())
+      const light = w.here(it, false) && it.kind.light?.(it, w)
+      if (light) w.lights.push(...[light].flat())
     }
     w.lights.push(...w.gear.lights())
   }

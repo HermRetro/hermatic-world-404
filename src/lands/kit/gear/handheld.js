@@ -52,27 +52,36 @@ export function handheld(w) {
     chosen = Math.max(0, cases.indexOf(now))
   }
 
-  function room(h, old, lift = 0) {
-    const was = h.old
+  function room(h, old, lift = 0, low = h.low) {
+    const was = [h.old, h.low]
     h.old = old
+    h.low = low
     const free = fits(w, h, Math.round(h.x), Math.round(h.y) - sense(h) * lift)
-    h.old = was
+    ;[h.old, h.low] = was
     return free
   }
 
   // From one page to the other. Where the ground differs by a little she is
-  // eased up a pixel a step; where she is in the middle of it she has to wait.
+  // eased up a pixel a step, and where only two rows are open she goes down on
+  // her knees; where she is in the middle of rock she has to wait.
   function turn(h, old) {
     refused = false
-    if (room(h, old)) {
-      h.old = old
-      loosen(h)
-      return true
-    }
-    for (let n = 1; n <= ease; n++) {
-      if (!room(h, old, n)) continue
-      if (room(h, !!h.old, 1)) h.y = Math.round(h.y) - sense(h)
-      return false
+    const knees = !old && h.ground && !h.low
+    for (const low of knees ? [false, true] : [h.low]) {
+      if (room(h, old, 0, low)) {
+        h.old = old
+        h.low = low
+        loosen(h)
+        return true
+      }
+      for (let n = 1; n <= ease; n++) {
+        if (!room(h, old, n, low)) continue
+        if (room(h, !!h.old, 1, low)) {
+          h.low = low
+          h.y = Math.round(h.y) - sense(h)
+        }
+        return false
+      }
     }
     refused = true
     return false

@@ -22,6 +22,9 @@ export const air = 32
 export const veil = 64
 // Covered together with the veil it touches, until that is found.
 export const hidden = 128
+// The matter of a square that says nothing: whoever lies below answers for it, the old road or
+// another land. For its neighbours it is rock.
+export const nothing = 255
 
 // Letters and figures are free for the things a room names itself.
 const legend = {
@@ -42,6 +45,7 @@ const legend = {
   '!': [climb | air],
   $: [climb | ledge],
   '^': [thorn],
+  '*': [solid, nothing],
   '/': [0, 1, 1],
   '\\': [0, 1, -1],
   '[': [0, 2, 1],
@@ -50,6 +54,7 @@ const legend = {
 const named = /^[a-zA-Z0-9]$/
 
 export function rowsOf(map) {
+  if (Array.isArray(map)) return map
   return map
     .replace(/^\n/, '')
     .replace(/\n *$/, '')
@@ -80,6 +85,10 @@ function blank(cols, rows) {
     lean: new Int8Array(count),
   }
 }
+
+// A map whose blanks count: it says only what differs.
+export const patchOf = (map) =>
+  Array.isArray(map) ? map : map.replace(/^\n/, '').replace(/\n *$/, '').split('\n')
 
 function write(sheet, map, col, row, where) {
   const spots = []
@@ -122,7 +131,8 @@ export function sheetOf(rooms, id) {
     rows = Math.max(rows, row + map.length)
     return { room, map, col, row, where, width }
   })
-  const now = blank(cols, rows)
+  /** @type {any} */
+  const now = { name: 'now', ...blank(cols, rows) }
   const owner = new Int16Array(cols * rows).fill(-1)
   const spots = []
   for (const [order, { room, map, col, row, where, width }] of plans.entries()) {
@@ -137,22 +147,96 @@ export function sheetOf(rooms, id) {
   }
   for (const spot of spots) now.bits[spot.index] = surroundings(now.bits, cols, rows, spot.index)
 
-  // The old page only needs to be drawn where it differs.
-  let then = null
+  // The other pages only need to be drawn where they differ.
+  now.owner = owner
+  const pages = new Map([['now', now]])
   for (const { room, col, row, where } of plans) {
-    for (const patch of room.then ?? []) {
-      then ??= {
-        ...now,
-        owner,
-        bits: now.bits.slice(),
-        stuff: now.stuff.slice(),
-        lean: now.lean.slice(),
+    const others = room.then ? { ...room.pages, then: room.then } : (room.pages ?? {})
+    for (const [name, patches] of Object.entries(others)) {
+      if (!pages.has(name)) pages.set(name, copyOf(now, name))
+      for (const { at, map } of patches) {
+        const [i, j] = at
+        if (write(pages.get(name), patchOf(map), col + i, row + j, where + ' ' + name).length)
+          throw Error(where + ' names a thing on its page ' + name)
       }
-      const map = patch.map.replace(/^\n/, '').replace(/\n *$/, '').split('\n')
-      const [i, j] = patch.at
-      if (write(then, map, col + i, row + j, where + ' then').length)
-        throw Error(where + ' names a thing in its old page')
     }
   }
-  return { ...now, then, owner, spots }
+  return { ...now, pages, spots }
+}
+
+export const copyOf = (page, name = page.name) => ({
+  ...page,
+  name,
+  bits: page.bits.slice(),
+  stuff: page.stuff.slice(),
+  lean: page.lean.slice(),
+})
+
+/**
+ * Writes squares into a page that is in use already. Returns the area as `[left, top, right, bottom]` in
+ * squares of the land and a way back, or null if everything was so before.
+ */
+export function rewrite(page, [col, row], map, where) {
+  const lines = patchOf(map)
+  const wide = Math.max(...lines.map((line) => line.length))
+  const right = col + wide
+  const bottom = row + lines.length
+  if (col < 0 || row < 0 || right > page.cols || bottom > page.rows)
+    throw Error(where + ' reaches out of the land')
+  const before = []
+  for (let r = row; r < bottom; r++)
+    for (let i = r * page.cols + col; i < r * page.cols + right; i++)
+      before.push([i, page.bits[i], page.stuff[i], page.lean[i]])
+  if (write(page, lines, col, row, where).length) throw Error(where + ' names a thing')
+  const changed = before.filter(
+    ([i, bits, stuff, lean]) =>
+      page.bits[i] !== bits || page.stuff[i] !== stuff || page.lean[i] !== lean,
+  )
+  if (!changed.length) return null
+  const undo = (to = page) => {
+    for (const [i, bits, stuff, lean] of changed) {
+      to.bits[i] = bits
+      to.stuff[i] = stuff
+      to.lean[i] = lean
+    }
+  }
+  return { area: [col, row, right, bottom], undo }
+}
+
+// What a sign is after one, two and three quarters clockwise. All others look the same from every side.
+const signs = {
+  '/': '\\##',
+  '\\': '##/',
+  '[': ']==',
+  ']': '==[',
+  '-': '|-|',
+  _: '!_!',
+  '|': '-|-',
+  '!': '_!_',
+  $: '-$-',
+}
+const signAfter = (sign, turns) => (turns && signs[sign]?.[turns - 1]) || sign
+
+/**
+ * A map turned clockwise by quarters, as a list of rows. Slopes lean the other way; those that would hang from
+ * a roof become full squares, because ground slopes only on its upper side. What was walked on is climbed when
+ * it stands on end, and the other way round: boards become a rope, a rope or a ladder becomes boards. Half a
+ * turn leaves all three as they are. Water stays water, so put it where it would run to.
+ */
+export function turned(map, quarters) {
+  const rows = patchOf(map)
+  const turns = ((quarters % 4) + 4) % 4
+  const wide = Math.max(...rows.map((row) => row.length))
+  const tall = rows.length
+  const at = (c, r) => rows[r][c] ?? ' '
+  const [across, along] = turns % 2 ? [tall, wide] : [wide, tall]
+  const from = [
+    (c, r) => at(c, r),
+    (c, r) => at(r, tall - 1 - c),
+    (c, r) => at(wide - 1 - c, tall - 1 - r),
+    (c, r) => at(wide - 1 - r, c),
+  ][turns]
+  return Array.from({ length: along }, (_, r) =>
+    Array.from({ length: across }, (_, c) => signAfter(from(c, r), turns)).join(''),
+  )
 }
