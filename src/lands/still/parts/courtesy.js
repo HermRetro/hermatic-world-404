@@ -64,4 +64,12 @@ const kind = {
 }
 
 /** Lies on the wall `up` pixels over its square. */
-export const courtesy = ({ text, up }) => ({ kind, id: 'please-sit', text, up, w: wide, h: up + high })
+export const courtesy = ({ text, up }) => ({
+  kind,
+  id: 'please-sit',
+  free: true,
+  text,
+  up,
+  w: wide,
+  h: up + high,
+})

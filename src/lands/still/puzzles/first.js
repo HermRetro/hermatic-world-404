@@ -18,9 +18,9 @@ const wayUp = [at(138, 60, courtesy({ text: signs.porch, up: 8 }))]
 const wallCloses = [
   at(52, 65, warning({ text: signs.breach, dx: -2 })),
   at(38, 65, lodging()),
-  at(43, 48, lamp({ look: 'lantern', when: 'lived-in', cord: 12 })),
-  at(29, 57, lamp({ look: 'lantern', when: 'lived-in', cord: 12 })),
-  at(44, 57, lamp({ look: 'lantern', when: 'lived-in', cord: 12 })),
+  at(43, 48, lamp({ look: 'lantern', when: 'lived-in', cord: 12, free: true })),
+  at(29, 57, lamp({ look: 'lantern', when: 'lived-in', cord: 12, free: true })),
+  at(44, 57, lamp({ look: 'lantern', when: 'lived-in', cord: 12, free: true })),
 ]
 
 // Stones for stairs. They lead to the best seat of the valley.

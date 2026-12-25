@@ -78,8 +78,11 @@ function under(it, w) {
   return gap > -6 && gap < 32
 }
 
+// Until the land begins and T says where.
+const somewhere = { x: 7600 + 98.5 * 16, y: 1284 + 60 * 16 }
+
 /** In the floor of the belfry, seen from below. */
-export const hatch = () => ({ kind, id: 'hatch', sets: 'hatch', free: true, x: 0, y: 0, w: 16, h: 4 })
+export const hatch = () => ({ kind, id: 'hatch', sets: 'hatch', free: true, ...somewhere, w: 16, h: 4 })
 
 const [quick, hurry] = [420, 190]
 const place = (w, it) => {
@@ -108,7 +111,6 @@ const place = (w, it) => {
 /** Lives over the hatch, falls out as it opens, and runs back into it when the belfry is let down again. */
 export const lodger = () => ({
   ...square({ art: 'still-2', trust: 'hatch', place }),
-  x: 7600 + 98.5 * 16,
-  y: 1284 + 60 * 16,
+  ...somewhere,
   free: true,
 })

@@ -109,11 +109,10 @@ const works = {
 function arrows(b, x, y, t) {
   for (const way of [-1, 1]) {
     const open = way < 0 ? t < end : t > beginning
-    for (let v = 0; v < 5; v++) {
-      const w = 2 * v + 1
-      b.d(ink, x + 26 - v - 1, y + way * (14 - v) - 1, w + 2, 3)
-      b.d(open ? light : dark, x + 26 - v, y + way * (14 - v), w, 1)
-    }
+    const strip = (v, tone, more) =>
+      b.d(tone, x + 26 - v - more, y + way * (14 - v) - more, 2 * v + 1 + 2 * more, 1 + 2 * more)
+    for (let v = 0; v < 5; v++) strip(v, ink, 1)
+    for (let v = 0; v < 5; v++) strip(v, open ? light : dark, 0)
   }
 }
 
