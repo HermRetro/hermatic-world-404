@@ -131,7 +131,7 @@ export const water = [
       },
     ],
   },
-  // The Cubby above, the pump below it. A step inside the door keeps the water out.
+  // The Cubby above, the pump below it; the hole in the floor is where its foot plate goes down. A step inside the door keeps the water out.
   {
     at: [4, 2],
     name: 'Pump House',
@@ -153,7 +153,7 @@ export const water = [
 ++####%...............................%#
 ++####%%..............................%#
 +######%..............................%#
-+######%%%%%%%%%%%%%%%%%%%..----%%%%%%%#
++######%.........%%%%%%%%%..----%%%%%%%#
 +##############%%%%%%%%%%%......%#######
 +##############%................%#######
 +#########......................########

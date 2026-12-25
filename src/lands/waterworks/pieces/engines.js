@@ -59,18 +59,16 @@ const pumping = decor({
   h: high,
   layer: -4,
   paint(b) {
-    const { d, disk } = b
-    // The barrel with its rod, the rising main and the air chamber, green where the water stands in them.
+    const { d } = b
+    // The barrel, the rising main and the air chamber, green where the water stands in them.
     drum(b, 20, 72, 40, 104, green)
     for (const v of [70, 116, 166]) flange(b, 14, v, 52, brass, 8)
-    d(ink, 36, 20, 8, 52)
-    d('#9db4b8', 38, 20, 3, 52)
     lying(b, 60, 140, 36, 18, green)
     drum(b, 92, 0, 26, 176, green)
     lying(b, 118, 146, 58, 18, green)
     flange(b, 146, 143, 6, brass, 24)
     for (const v of [6, 62, 112, 152]) flange(b, 86, v, 38, brass, 8)
-    // The pointed beam that nods over both of them, on its own pillar.
+    // The pillar of the beam that nods over both of them; the beam itself is parts/stroke.js.
     d(ink, 71, 34, 10, 142)
     d(iron.body, 72, 34, 8, 142)
     d(iron.rim, 72, 34, 1, 142)
@@ -78,23 +76,6 @@ const pumping = decor({
     d(ink, 64, 168, 24, 8)
     d(iron.light, 65, 169, 22, 2)
     d(iron.dark, 65, 171, 22, 5)
-    for (let u = 0; u < 78; u++) {
-      const v = Math.round(20 + u * 0.08)
-      const thick = Math.round(6 + 7 * (1 - Math.abs(u - 42) / 42))
-      d(ink, 34 + u, v - thick / 2 - 1, 1, thick + 2)
-      d(brass.body, 34 + u, v - thick / 2, 1, thick)
-      d(brass.rim, 34 + u, v - thick / 2, 1, 1)
-      d(brass.dark, 34 + u, v + thick / 2 - 3, 1, 3)
-    }
-    for (const [u, v, r] of [
-      [76, 23, 7],
-      [40, 20, 4],
-      [107, 26, 4],
-    ]) {
-      disk(ink, u, v, r + 1)
-      disk(brass.rim, u, v, r)
-      disk(brass.dark, u, v, r - 2)
-    }
     // Weeping joints.
     for (const [u, v, n] of [
       [25, 126, 14],

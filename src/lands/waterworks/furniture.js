@@ -16,13 +16,13 @@ const lamps = [
   // Damp Door and the pipe, Boiler Room.
   [16, 12], [31, 12], [28, 31], [4, 33], [26, 25],
   // Baths and Half Room.
-  [43, 9], [75, 9], [66, 7], [78, 14],
+  [43, 9], [78, 8], [66, 7], [78, 14],
   // Landing, Half Floor, Table, Rain Room.
   [84, 12], [112, 12], [85, 20], [124, 10], [154, 10], [166, 11], [194, 10],
   // Changing Rooms, Nave, East Gate, Cubby.
   [43, 29], [60, 29], [78, 33], [85, 33], [156, 33], [170, 32], [192, 33], [163, 41],
   // Pump House, Well, Crypt, Lost Property, Laundry.
-  [166, 49], [181, 49], [194, 53], [194, 63], [174, 62], [89, 69], [100, 69], [114, 70], [57, 68], [77, 71],
+  [166, 49], [181, 49], [194, 53], [194, 63], [174, 62], [89, 69], [100, 69], [114, 70], [61, 65], [77, 71],
   [28, 67], [9, 67],
 ] // prettier-ignore
 
@@ -38,12 +38,12 @@ const built = [
   at(37, 35, boiler()),
   at(60, 14, newtling()),
   at(44, 35, cabins({ dx: 8 })),
-  at(56, 35, cabins({ dx: 8 })),
+  at(57, 35, cabins({ dx: 8 })),
   at(50, 30, mirror({ dx: 8 })),
   at(130, 13, curtain('left')),
   at(149, 13, curtain('right')),
   at(180, 5, tangle()),
-  at(171, 5, leaks({ wide: 13 })),
+  at(171, 5, leaks({ wide: 13, glass: { dx: -80, tall: 44 }, when: 'garden' })),
   at(188, 15, chainWheel({ dy: 10, of: 'long-chain' })),
   at(195, 35, gate()),
   at(119, 35, organ()),
