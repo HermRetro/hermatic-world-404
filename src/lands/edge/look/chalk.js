@@ -36,6 +36,7 @@ function chalk({ body, depths, top, flint, line, stones, deep }) {
 
   return {
     soft: true,
+    mingles: true,
     deep,
     stones,
     tone(x, y, up, down, across) {
