@@ -138,6 +138,17 @@ export function search(
     }
     return { ride: it, seat: best }
   }
+  // A picture is set up for what is near one place. Whoever goes far from there takes it along: a long
+  // floor leads past more than was near where it began.
+  let centre = null
+  function near(h) {
+    if (centre && !scene.strayed(centre, h)) return
+    centre = { x: h.x, y: h.y, turned: h.turned }
+    scene.enter(w, stage, centre)
+    w.awake = pushers.filter(
+      (it) => Math.abs(it.x - h.x) < it.w / 2 + 700 && Math.abs(it.y - it.h / 2 - h.y) < it.h / 2 + 700,
+    )
+  }
   function brush(h) {
     const s = h.turned ? -1 : 1
     for (const up of [1, 18, 33]) {
@@ -150,6 +161,7 @@ export function search(
     meet,
     link,
     brush,
+    near,
     load,
     tools: gear.length > 0,
     page: gear.includes('handheld'),
@@ -193,11 +205,8 @@ export function search(
     const own = load ? (one.laden ??= new Map()) : one.falls
     if (own.size > memory) own.clear()
     legs.take(own)
-    scene.enter(w, one, at)
-    w.awake = pushers.filter(
-      (it) =>
-        Math.abs(it.x - at.x) < it.w / 2 + 700 && Math.abs(it.y - it.h / 2 - at.y) < it.h / 2 + 700,
-    )
+    centre = null
+    near(at)
   }
 
   function expand(n, how, far = false) {

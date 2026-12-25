@@ -72,6 +72,7 @@ export function explore(
     enter: stages.enter,
   }
 
+    strayed: stages.strayed,
   // The floors of every page that has shown, asked with nothing around but the ground.
   function survey() {
     Object.assign(w, { boxes: [], floors: [], ropes: [], pools: [], columns: null })

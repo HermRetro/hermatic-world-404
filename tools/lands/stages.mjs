@@ -141,6 +141,13 @@ export function staging(land, views) {
     b.bottom > at.y - (at.turned ? wide.below : wide.above)
   const around = (one, at) => Math.abs(one.x - at.x) < one.w / 2 + wide.x
 
+  /** Whether somebody has come so far from `at` that other things may be near her than there. */
+  function strayed(at, h) {
+    const rise = (at.y - h.y) * (at.turned ? -1 : 1)
+    if (!at.turned !== !h.turned || Math.abs(h.x - at.x) > wide.x / 2) return true
+    return rise > wide.above / 2 || -rise > wide.below / 2
+  }
+
   /** Lets the world be as in a picture, for somebody at `at`. */
   function enter(w, one, at) {
     views.show(one.view)
@@ -150,5 +157,5 @@ export function staging(land, views) {
     w.pools = one.pools
     w.columns = null
   }
-  return { arrange, enter, cover }
+  return { arrange, enter, strayed, cover }
 }

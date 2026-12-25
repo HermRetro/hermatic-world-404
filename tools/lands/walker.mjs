@@ -33,13 +33,18 @@ const side = (d, more) => (d ? { left: d < 0, right: d > 0, ...more } : { ...mor
 /**
  * @param {any} w the world, with `boxes` and `awake` set to what is near
  * @param {any} land
- * @param {{ meet: Function, link: Function, brush: Function, tools?: boolean, page?: boolean,
+ * @param {{ meet: Function, link: Function, brush: Function, near: Function, tools?: boolean, page?: boolean,
  *   load?: any }} on
  *   `meet(kind, h)` for a place she can stay in, answered with its number and whether it was `known`;
  *   `link(number)` for a place she would come to as before; `brush(h)` for every step;
+ *   `near(h)` before every step, so that what is around her is there;
  *   `tools` lets what she carries act, `page` lets her walk through the old page, `load` is on her head
  */
-export function walker(w, land, { meet: found, link, brush, tools = false, page = false, load = null }) {
+export function walker(
+  w,
+  land,
+  { meet: found, link, brush, near, tools = false, page = false, load = null },
+) {
   const { plane } = w
   const stings = thorny(land)
   const differs = page ? torn(land) : null
@@ -97,6 +102,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
     const h = { ...at(place.x, place.y), turned: !!place.turned, carry: !!load }
     hurt = false
     w.hero = h
+    near(h)
     // Whatever her tools were doing in the try before is over.
     if (tools) w.gear.drop(h)
     if (place.kind === hang) {
@@ -118,12 +124,14 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
   function again(h) {
     const one = copy(h)
     w.hero = one
+    near(one)
     if (tools) w.gear.drop(one)
     return one
   }
 
   /** One step. Returns false when it hurt. */
   function step(h, input) {
+    near(h)
     w.time += dt
     w.ticks++
     if (tools && !w.gear.press(h, input, dt) && input.use) w.gear.use(h)
