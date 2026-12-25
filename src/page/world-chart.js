@@ -21,7 +21,7 @@ let moved = false
 function draw() {
   const { worldMap, placeAt } = pack('satchel')
   const cv = $('#chart')
-  worldMap(game, cv, look)
+  cv.pins = worldMap(game, cv, look)
   if (moved) $('#location').textContent = placeAt(game, look.x, look.y)
 }
 

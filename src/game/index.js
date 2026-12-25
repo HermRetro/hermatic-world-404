@@ -70,6 +70,7 @@ export function newGame() {
     wild: null,
     // What a save knows about the lands, until they are there to read it.
     country: undefined,
+    notes: { entries: [], threads: [] },
     logbook: undefined,
     sailing: false,
     machines: createMachines(),

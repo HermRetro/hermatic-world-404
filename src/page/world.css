@@ -1,3 +1,5 @@
+@import './field-notes.css';
+
 @font-face {
   font-family: Retro;
   src: url(/assets/hermretro-pixel.ttf) format('truetype');

@@ -105,6 +105,19 @@ const cassette = (call) => (pen, w) => {
 /** All of it in the order of the shelf: `{ id, sort, name, paper }`. */
 export const shelved = (w) => [...books(w), ...letters(w), ...notes(w), ...tapes(w)]
 
+// The book stays bound on the shelf. A pin can point to a particular
+// page she found, even if two pages were found in the opposite order.
+export function clippings(w) {
+  const leaves = collected(w)
+    .filter((paper) => paper.of)
+    .map((paper) => {
+      const first = leavesOf(paper, w)[0]
+      const page = first?.title || paper.id.split('-').at(-1)
+      return { id: paper.id, name: paper.title + ' · ' + page, sort: 'note', paper }
+    })
+  return [...leaves, ...shelved(w).filter((item) => item.sort !== 'book')]
+}
+
 /** The packs with the words of what she has: the five books and the notes of the world lie in one of their own. */
 export const reads = (w) => ([...w.found].some((name) => name.startsWith('page:')) ? ['books'] : [])
 

@@ -39,7 +39,7 @@ window.addEventListener('pointerdown', activate, { capture: true })
 window.addEventListener('keydown', activate, { capture: true })
 const scene = $('#scene'),
   dialog = $('#journal')
-const inside = journal()
+const inside = journal(preview?.storage)
 const voice = aloud($('#words'))
 const sign = plate($('#area'))
 // What is said while a part of the world is on its way.
@@ -83,6 +83,7 @@ function show(mode) {
   const confirm = mode === 'confirm'
   $('#heading').textContent = journalWords[mode]
   $('#inside').hidden = confirm
+  if (confirm) $('#field').hidden = true
   $('#resume').textContent = confirm ? journalWords.cancel : journalWords.goOn
   $('#again').textContent = confirm ? journalWords.reset : journalWords.again
   if (!dialog.open) dialog.showModal()

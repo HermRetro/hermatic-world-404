@@ -32,6 +32,7 @@ import { pixels } from '@hermretro/hermatic-engine/core/pixels'
  */
 export function chart(g, waiting = true) {
   const cv = $('#chart')
+  cv.pins = []
   const here = !!pack('satchel')
   const wide = !g.away && wandered(g) && (here || waiting)
   if (cv.isConnected) lay(cv, wide, wide && here)
@@ -41,7 +42,12 @@ export function chart(g, waiting = true) {
     if (place) $('#location').textContent = place
     return
   }
-  if (g.away) return chartRoutes(g, cv, $('#stats'), $('#location'))
+  if (g.away) {
+    const nodes = chartRoutes(g, cv, $('#stats'), $('#location'))
+    const port = (id) => nodes.find(({ zone }) => zone.id === id)
+    cv.pins = pack('satchel')?.pins(g, cv, null, null, { port }) ?? []
+    return
+  }
   const ctx = cv.getContext('2d'),
     dot = pixels(ctx)
   const X = (x) => Math.round(14 + ((x - left) / (right - left)) * (cv.width - 28))
@@ -144,6 +150,7 @@ export function chart(g, waiting = true) {
       dot('#e2564f', X(x) - 4, Y(y) - 6, 9, 3)
       dot('#fff3bb', X(x) - 1, Y(y) - 6, 2, 3)
     }
+  cv.pins = pack('satchel')?.pins(g, cv, X, Y) ?? []
   const x = X(g.room?.outside ?? g.hero.x),
     y = Y(g.room ? g.room.altitude : g.hero.y)
   for (let j = 0; j < 7; j++) dot('#ffffff', x - 6 + j, y - 10 + j, 13 - 2 * j, 1)
@@ -165,8 +172,10 @@ function lay(cv, wide, drawn) {
   cv.setAttribute('aria-label', wide ? 'Map of everywhere she has been' : 'Discovered trails')
   if (drawn) cv.tabIndex = 0
   else cv.removeAttribute('tabindex')
-  if (!wide) Object.assign(cv, { width: 720, height: 192 })
-  else if (!drawn) cv.width = cv.height = 1
+  if (!wide) {
+    cv.onpointerdown = cv.onpointermove = cv.onpointerup = cv.onwheel = cv.ontouchstart = null
+    Object.assign(cv, { width: 720, height: 192 })
+  } else if (!drawn) cv.width = cv.height = 1
 }
 
 function tally(g) {
