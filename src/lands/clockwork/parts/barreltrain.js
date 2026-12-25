@@ -1,5 +1,6 @@
 import { crate } from '../../kit/parts/loads/crate.js'
 import { drawArrow } from '../look/wheel.js'
+import { soles } from './footprints.js'
 import { wayOf } from './train.js'
 
 // What else belongs to the train of the barrel: two belts on one pulley, and the crate in the floor before it.
@@ -47,16 +48,8 @@ export const gearbox = (it, b, w) => {
   drawArrow(b, x + 98, y - 126, forward - back, true)
 }
 
-/** The crate that closes the hole. Somebody has sat on it so long that its lid remembers. */
-export const lid = (more) => {
-  const made = crate({
-    live(it, b, w, t, x, y) {
-      for (const u of [-7, 2]) {
-        b.d(ink, x + u, y - 16, 5, 3)
-        b.d('#dd9a62', x + u, y - 14, 5, 2)
-        b.d('#ffe3a0', x + u, y - 14, 5, 1)
-      }
-    },
-  })
-  return { ...made, ...more }
-}
+/** The crate that closes the hole. Somebody has stood on it so often that its lid remembers. */
+export const lid = (more) => ({
+  ...crate({ live: (it, b, w, t, x, y) => soles(b, x, y - 16) }),
+  ...more,
+})

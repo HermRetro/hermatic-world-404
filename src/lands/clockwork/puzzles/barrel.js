@@ -5,6 +5,7 @@ import { at } from '../../kit/place.js'
 import { barrel } from '../parts/barrel.js'
 import { cog } from '../parts/cog.js'
 import { gearbox, lid } from '../parts/barreltrain.js'
+import { footprints } from '../parts/footprints.js'
 import { dancers, doors, earOf, musicalBox } from '../parts/musicalbox.js'
 import { train } from '../parts/train.js'
 import { labels } from '../texts.js'
@@ -33,6 +34,8 @@ export const backwards = [
       adorn: gearbox,
     }),
   ),
+  // Whoever was the axle here before her has also sat down.
+  at(168, 75, footprints({ seat: true, bare: true })),
   at(168, 76, lid({ id: 'lid' })),
   at(161, 75, cog({ id: 'wheel-n' })),
 
