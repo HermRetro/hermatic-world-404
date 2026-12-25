@@ -201,3 +201,58 @@ test('The Curtain: what falls straight down is tidied up again, and nothing open
   assert.ok(stone.under === bough, 'the two have put it back: ' + pileOf(game)[0])
   assert.ok(!on('curtain') && bough.sunk > 5.5)
 })
+
+test('Finches Only: a finch is let in, she is not, until the draught bears her umbrella', () => {
+  const game = enter(88, 36, { gear: ['umbrella'] })
+  const { run, thing, on, h, col, row } = game
+  const gate = thing('finches')
+  // Somebody shows how it is meant.
+  assert.ok(run('', 1200, () => gate.guest > 2 && !gate.scared))
+  run('', 60)
+  assert.ok(Math.abs(gate.hand - 0.25) < 0.08, 'the needle stands at the finch')
+  assert.ok(run('', 400, () => gate.ajar === 1) && !on('flap'), 'the small door is enough for it')
+  // She as she is.
+  run('right', 300, () => col() > 95.3)
+  run('', 60)
+  assert.ok(h.ground === gate && gate.locked > 0 && gate.hand > 0.8 && !on('flap'))
+  // Open the wrong way round: the umbrella first, then the draught, or on it for a moment only.
+  run('left', 60)
+  run('', 60)
+  run('up+right', 200, () => col() > 95.4)
+  run('up', 20)
+  assert.ok(h.ground === gate && !on('flap'), 'it looks closely')
+  run('up', 60)
+  assert.ok(on('flap') && game.w.found.has('canopy/finches'))
+  run('', 60)
+  assert.ok(on('flap'), 'and it stays open long enough to go in')
+  run('right', 60, () => col() > 96.3)
+  run('', 200, () => row() > 42.9)
+  assert.ok(row() > 42.9 && col() > 95 && col() < 99, 'in the cellar: ' + [col(), row()])
+  run('left', 400, () => row() > 45)
+  assert.ok(row() > 45, 'and out by the chute: ' + [col(), row()])
+})
+
+test('Finches Only: whatever is laid on the scales is weighed, and who has been let in once is known', () => {
+  const game = enter(100, 36, { gear: ['umbrella'] })
+  const { run, thing, on, w, land } = game
+  const gate = thing('finches')
+  const stone = thing('street-stone')
+  Object.assign(stone, { x: gate.x, y: gate.y - 4, vx: 0, vy: 0, under: null })
+  game.place(92, 36)
+  run('', 200)
+  assert.ok(stone.under === gate && gate.hand > 1 && !on('flap'))
+  game.place(100, 36)
+  run('', 1500)
+  assert.ok(!gate.guest, 'nobody comes while something lies there')
+  // Known: from now on her own weight will do.
+  w.set(land, 'finches', true, true)
+  w.keep(gate)
+  Object.assign(stone, { x: x(92), y: y(36) })
+  game.reload()
+  game.place(95, 35.7)
+  run('', 120)
+  assert.ok(on('flap'))
+  game.place(92, 36)
+  run('', 900)
+  assert.ok(!on('flap'), 'and it is shut behind her, so that nobody falls in who only walks by')
+})

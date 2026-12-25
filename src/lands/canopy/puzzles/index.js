@@ -3,11 +3,20 @@ import { keeper } from '../parts/keeps.js'
 import { boughPuzzles } from './boughs.js'
 import { curtainPuzzle } from './curtain.js'
 import { bells } from './doorbells.js'
+import { finchesOnly } from './finches-only.js'
 import { lost } from './lost.js'
 import { move } from './move.js'
 
 // Every puzzle of the land, one file for each place or each of them.
-export const puzzles = [boughPuzzles, lost, move, at(100, 4, keeper), curtainPuzzle, bells].flat(3)
+export const puzzles = [
+  boughPuzzles,
+  lost,
+  move,
+  at(100, 4, keeper),
+  curtainPuzzle,
+  bells,
+  finchesOnly,
+].flat(3)
 
 /** What the puzzles remember in a save. */
 export const fresh = {
