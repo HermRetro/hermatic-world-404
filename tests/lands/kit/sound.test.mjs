@@ -305,3 +305,18 @@ test('Felt stops contact, held sounds and the score without saving up a reply', 
   once()
   assert.ok(notes('effects').length)
 })
+
+test('Four notes arriving together at one stone keep their four attacks', (t) => {
+  const { w, h, live, once, notes } = listening(t)
+  live('', 60)
+  const tones = [0, 2, 4, 1]
+  for (const note of tones) w.noise('glass-note', h.x, h.y, { note })
+  once()
+  for (const note of tones) {
+    const hz = voiceOf('glass-note', { note })[0].hz
+    assert.ok(
+      notes('effects').some((one) => one.hz === hz),
+      String(hz),
+    )
+  }
+})

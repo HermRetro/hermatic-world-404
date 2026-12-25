@@ -105,8 +105,8 @@ export function landSound({ sound, context }) {
   }
 
   // The same sound again and again wears off, until it has been quiet for a while.
-  function tired(name, x, loud) {
-    const key = name + '@' + Math.round(x / 96)
+  function tired(name, x, loud, note) {
+    const key = name + ':' + note + '@' + Math.round(x / 96)
     const last = heard.get(key)
     if (last && time - last.at < 0.07) return 0
     const times = last && time - last.at < 2 ? Math.min(last.times + 1, 6) : 0
@@ -130,7 +130,8 @@ export function landSound({ sound, context }) {
     }
     const far = name.startsWith('behind:')
     let { cutoff } = place
-    let gain = tired(name, x, place.gain) * (noise.soft || noise.quiet ? 0.5 : 1) * (noise.speed ?? 1)
+    let gain =
+      tired(name, x, place.gain, note) * (noise.soft || noise.quiet ? 0.5 : 1) * (noise.speed ?? 1)
     if (time < hushed) gain *= 0.04
     if (!audible(gain)) return
     let tones = played(name, noise.notes)
