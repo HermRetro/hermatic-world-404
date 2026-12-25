@@ -94,9 +94,9 @@ const burnt = {
   step(it, w) {
     // It remembers the iron, and smokes as long as that is on its way.
     it.warm = w.carried?.what === 'iron'
-    if (!it.warm || w.reduced || w.ticks % 54) return
+    if (!it.warm || w.reduced || w.ticks % 27) return
     w.puff({
-      x: it.x + ((w.ticks / 54) % 3) * 4 - 4,
+      x: it.x + ((w.ticks / 27) % 3) * 4 - 4,
       y: it.y + 2,
       vy: 16,
       spread: 5,

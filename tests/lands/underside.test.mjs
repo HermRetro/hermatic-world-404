@@ -24,20 +24,11 @@ function at(c, r, { turned = false, ...more } = {}) {
 
 // ---- the ground
 
-// What is waited for and what somebody else will set. Take a name out as soon as it is.
-const later = ['moon', 'shower-off', 'tide']
-
-test('Of what check.mjs names only the signals are left that others set', async () => {
+test('check.mjs finds nothing grave', async () => {
   const { def, source } = await load('underside')
   const grave = check(def, { source }).filter((one) => one.grave)
-  const signals = grave.filter((one) => one.kind === 'signal').map((one) => one.text)
   assert.deepEqual(
-    signals.filter((text) => !later.some((name) => text.includes('signal ' + name + ','))),
-    [],
-  )
-  const others = grave.filter((one) => one.kind !== 'signal')
-  assert.deepEqual(
-    others.map((one) => one.text),
+    grave.map((one) => one.text),
     [],
   )
 })

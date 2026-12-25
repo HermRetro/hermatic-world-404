@@ -100,8 +100,7 @@ function glass(it, b, w, t) {
     b.d(ink, cx - across(v, r + 7), cy + v, 2 * across(v, r + 7), 1)
     b.d(v < 0 ? bright : copper, cx - across(v, r + 6), cy + v, 2 * across(v, r + 6), 1)
     if (Math.abs(v) <= r + 1) b.d(ink, cx - across(v, r + 1), cy + v, 2 * across(v, r + 1), 1)
-    if (Math.abs(v) < r)
-      b.d(v < r * 0.4 ? '#131d44' : '#1b2a55', cx - across(v), cy + v, 2 * across(v), 1)
+    if (Math.abs(v) < r) b.d('#131d44', cx - across(v), cy + v, 2 * across(v), 1)
   }
   const [ax, ay] = it.aim
   const inside = (x, y, more = 0) => Math.hypot(x - cx, y - cy) < r - 3 - more
@@ -118,7 +117,7 @@ function glass(it, b, w, t) {
     if (!inside(x, y, 6)) continue
     const far = Math.hypot(one.map[0] - ax, one.map[1] - ay)
     const close = clamp(1 - (far - 3) / (near - 3), 0, 1)
-    star(b, x, y, t, close)
+    star(b, x, y, t, 0.4 + 0.6 * close)
     if (one.name === nobodys && close > 0.6) cat(b, x + 9, y + 3, t)
   }
   // The strokes go by under the glass, so she can count between two stars.

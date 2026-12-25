@@ -23,7 +23,7 @@ const kind = {
       it.up = up
       it.of.pace = up ? rising : sinking
       w.set(it.land, it.sets, up)
-      w.noise('gurgle', w.hero.x, it.of.level, { volume: 0.8 })
+      w.noise('water', w.hero.x, it.of.level, { volume: 0.8 })
     }
     rush(it, w)
   },

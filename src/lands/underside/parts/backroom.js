@@ -115,7 +115,8 @@ function girl(b, x, y, up, t) {
 const sleeper = {
   layer: 1,
   reach: 12,
-  prompt: () => 'Stroke',
+  // Whoever has sat down looks at something else.
+  prompt: (it, w) => (w.hero.sit > 0 ? null : 'Stroke'),
   use(it, w) {
     it.until = w.time + 2.4
     w.noise('cat', it.x, it.y)

@@ -161,10 +161,9 @@ function stray(it, b, w, x, y) {
   d('#e0706a', l + 5, m, 5, 5)
   d(glass[3], l + 7, m, 2, 5)
   if (it.out.sock < 0.9) return
-  // Its label stays behind on a string.
+  // Its card stays behind, on the counter, where she does not stand before it.
   const { w: long, h: high } = it.card
-  const [cx, cy] = [x + u, y + v + 9]
-  d(cream, cx, cy - 3, 1, 5)
+  const [cx, cy] = [x + 21, y - high - 11]
   d(ink, cx - (long >> 1) - 4, cy + 1, long + 8, high + 7)
   d('#f3e0bb', cx - (long >> 1) - 3, cy + 2, long + 6, high + 5)
   write(b, it.label, cx + 1, cy + 5, { font: 'small', align: 'center', color: '#2a2140' })

@@ -2,6 +2,7 @@ import { emit } from '../../../lighting/lights.js'
 import { cream, ink } from '../../../art/brush.js'
 import { vessel } from '../../kit/parts/water/vessel.js'
 import { leftOf, size, topOf } from '../../kit/tiles.js'
+import { submerged } from './sheet.js'
 
 // The moon is a bucket, and a very large one. It hangs on one end of a chain and a basket on the other: what
 // goes down in the one brings the other up. `land.state.hoist` is how far that has gone, 0 with the moon low
@@ -186,6 +187,7 @@ const hoop = {
       b.d('#a9545a', cx + u - 1, cy + v + (way > 0 ? -1 : 3), 3, 1)
       ctx.globalAlpha = 1
     }
+    submerged(b, w, t, (x, y) => Math.hypot(x - cx, y - cy) < r)
     emit(ctx, cx, cy, 230, 0xffb07a, 0.9)
     emit(ctx, cx, cy, 120, 0xffcc87, 0.6)
   },

@@ -8,6 +8,8 @@ const R = Math.round
 const [trembles, turns, sinks] = [0.7, 1.9, 1.3]
 /** From its lower edge to its middle, and how long `big` itself takes to turn over. */
 const [half, over] = [40, 0.7]
+/** The moon is painted over the wood, and what is in it over the moon. */
+const above = 4
 const smooth = (u) => u * u * (3 - 2 * u)
 
 const middleOf = (it) => {
@@ -24,6 +26,7 @@ const kind = {
     it.spent = 0
     it.inside = w.kept(it)
     it.square.turned = !it.inside
+    if (it.inside) it.square.layer = above
     if (it.inside && !it.square.done) [it.square.x, it.square.y] = middleOf(it)
     it.waits = false
   },
@@ -41,6 +44,7 @@ const kind = {
 
 function begin(it, w) {
   const { square } = it
+  square.layer = above
   // She stands far below, and it is far above that something happens.
   w.glance(square.x, square.y - half, trembles + turns + sinks)
   w.call('splash', square.x, square.y, it, 400)

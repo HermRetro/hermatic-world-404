@@ -25,6 +25,7 @@ function ticket(pen, width) {
   pen.disk(-15, 30, 4).use().dot(-16, 31).line(-20, 31, -24, 32).line(-20, 32, -23, 33)
   pen.line(-3, 20, -4, 13).line(4, 20, 5, 13).line(-7, 12, -3, 13).line(2, 12, 6, 13)
   pen.glue(-17, 36, (b) => {
+    b.ctx.imageSmoothingEnabled = false
     b.ctx.scale(2, 2)
     write(b, prints.ticket, 0, 0, { color: '#5c344a', font: 'bold' })
   })

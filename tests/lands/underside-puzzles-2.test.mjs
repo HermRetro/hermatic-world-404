@@ -310,6 +310,28 @@ test('A stone from the lake, a splash and herself bring up the moon, for good', 
 
 const basketWith = (stones, more = {}) => at(85, 15, { kept: { stones }, ...more })
 
+test('Sitting down beside the stone under the bucket she falls into the basket with it, and off they go', () => {
+  const { w, h, run, land, thing } = at(86, 9, { turned: true })
+  const stone = thing('stone-1')
+  w.turn(stone, true)
+  w.gear.tools.carry.lift(stone)
+  h.dir = -1
+  run('', 40)
+  run('down+use', 3)
+  run('', 40)
+  assert.ok(stone.turned && !w.carried)
+  w.gear.tools.carry.lift(thing('bucket-ceiling'))
+  run('up+use', 3)
+  run('', 20)
+  run('down', 240)
+  assert.ok(
+    !h.turned && !stone.turned && h.ground === thing('basket') && stone.under === h.ground,
+    where(h),
+  )
+  run('', 120 * 14)
+  assert.ok(land.state.hoist === 1 && w.found.has('on:underside/moon'))
+})
+
 test('Whoever steps out halfway only lets the moon sink again', () => {
   const { h, run, land, w } = basketWith(1)
   assert.ok(run('', 120 * 9, () => land.state.hoist > 0.5))

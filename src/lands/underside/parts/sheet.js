@@ -1,6 +1,7 @@
 import { emit } from '../../../lighting/lights.js'
 import { openings } from '../../kit/paint/openings.js'
 import { seen } from '../../kit/paint/flood.js'
+import { holds } from '../../kit/world/water.js'
 import { vessel } from '../../kit/parts/water/vessel.js'
 import { peach } from '../look.js'
 import { peachDepths, peachTones } from '../waters.js'
@@ -10,6 +11,18 @@ import { peachDepths, peachTones } from '../waters.js'
 const R = Math.round
 const tint = 0xffb07a
 
+/** Whatever drifts or lies in thick water is seen through it, a little darker than outside. */
+export function submerged(b, w, t, inside) {
+  for (const one of w.awake) {
+    if (one.weight === undefined || one === w.carried || !one.kind.paint) continue
+    if (!inside(one.x, one.y - one.h / 2) || !w.here(one)) continue
+    b.ctx.save()
+    b.ctx.globalAlpha = 0.7
+    one.kind.paint(one, b, w, t)
+    b.ctx.restore()
+  }
+}
+
 const glow = {
   always: true,
   layer: 4,
@@ -18,7 +31,7 @@ const glow = {
     const { left, right, top, bottom } = it.of.frame
     Object.assign(it, { x: (left + right) / 2, y: bottom, w: right - left, h: bottom - top })
   },
-  paint(it, b, w) {
+  paint(it, b, w, t) {
     const view = seen(b)
     const { frame, pools } = it.of
     if (frame.right < view.left || frame.left > view.right) return
@@ -38,6 +51,7 @@ const glow = {
       emit(b.ctx, Math.min(x, frame.right - 8), top, 44, tint, 0.36)
       emit(b.ctx, Math.min(x, frame.right - 8), bottom, 44, tint, 0.36)
     }
+    submerged(b, w, t, (x, y) => pools.some((one) => holds(one, x, y)))
   },
 }
 
