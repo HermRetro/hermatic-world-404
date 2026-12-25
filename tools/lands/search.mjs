@@ -288,6 +288,14 @@ export function search(
       tried.push({ one, squares: legs.swept().add(here) })
     }
   }
+  /** Whether she can really be where she was seen to hang. What gave way under her hands holds nobody. */
+  function holds(node) {
+    if (node.kind !== hang || node.ride) return true
+    return scene.stages.some((one) => {
+      enter(one, node)
+      return !!legs.body(node)
+    })
+  }
   // Carried by something that moves, she is taken along to wherever it goes.
   function carry(node, one) {
     const [was, now] = [node.seat, one.poses.get(node.ride.id)]
@@ -419,6 +427,7 @@ export function search(
     brushed,
     ways,
     legs,
+    holds,
     envelope,
     turnedIn,
     expand,
