@@ -7,7 +7,8 @@ const post = ['#24152f', '#5f3258', '#8f4d63', '#ffe2b0']
 export function mouths({ left, top }) {
   const [col0, row0] = [left / 16, (top - 4) / 16]
   function pass(b, s, k) {
-    if (s.flags & (k.solid | k.air)) return
+    // What is covered up keeps its secret.
+    if (s.flags & (k.solid | k.air | k.veil | k.hidden)) return
     const x = s.x - 8
     for (const way of [-1, 1]) {
       if (!s.is(way, 0, k.air) || !s.open(way, 0)) continue

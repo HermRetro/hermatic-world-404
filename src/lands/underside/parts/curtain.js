@@ -19,9 +19,11 @@ const loose = (one) => one.weight !== undefined && 'vy' in one && !one.gone
 /** Whether a body has gone through the line since it was last asked. */
 function crossed(it, one, y) {
   const last = it.last.get(one)
-  it.last.set(one, one.x)
-  if (last === undefined || !within(it, y) || Math.abs(one.x - last) > stride) return false
-  return last < it.x !== one.x < it.x
+  // Whole pixels, or somebody could stand on the line and be on neither side.
+  const now = R(one.x)
+  it.last.set(one, now)
+  if (last === undefined || !within(it, y) || Math.abs(now - last) > stride) return false
+  return last < it.x !== now < it.x
 }
 
 const kind = {
@@ -43,7 +45,7 @@ const kind = {
     if (!through || it.flow <= 0.5 || h.looking || h.ride || h.hold) return
     if (somersault(w, h)) w.noise('splash', h.x, h.y, { volume: 0.5 })
     // Where the turn has moved her aside she is not to be turned back for it.
-    it.last.set(h, h.x)
+    it.last.set(h, R(h.x))
   },
   // Behind her it is thick and bright; in front of her only the threads run.
   paint(it, b) {

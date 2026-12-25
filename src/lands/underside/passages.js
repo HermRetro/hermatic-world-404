@@ -24,15 +24,16 @@ export const passages = [
   sheet({ id: 'isle-pond', parts: [[13, 43, 19, 46]] }),
   sheet({ id: 'bath-pool', parts: [[128, 15, 135, 18]] }),
   sheet({ id: 'beach-pond', parts: [[126, 34, 131, 37]] }),
-  // Its lower half reaches further west, up a ramp.
+  // Its lower half reaches further west, up a ramp. Each step goes one square into the rock, because the rock
+  // does not keep to its squares there.
   sheet({
     id: 'great-water',
     parts: [
       [96, 24, 113, 31],
-      [95, 28, 95, 31],
-      [94, 29, 94, 31],
-      [93, 30, 93, 31],
-      [92, 31, 92, 31],
+      [95, 27, 95, 31],
+      [94, 28, 94, 31],
+      [93, 29, 93, 31],
+      [92, 30, 92, 31],
     ],
   }),
   moon({ col: 69, row: 43, land }),

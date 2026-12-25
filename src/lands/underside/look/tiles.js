@@ -31,9 +31,9 @@ export function tiled({ dark, light, glaze, joint, rim, deep, size = 8, fade = 4
 
 /**
  * The wall behind a bath. `bands` are the rows of the shared grid, in pixels, at which a course of another
- * colour runs round; `every` is how large a tile is.
+ * colour runs round; `every` is how large a tile is, `piers` how far one flat pier stands from the next.
  */
-export function tileWall({ tones, joint, band, bands = [], every = 16, reach = 30 }) {
+export function tileWall({ tones, joint, band, bands = [], every = 16, reach = 30, piers = 176 }) {
   const c = inks(tones)
   const [line, course] = inks([joint, band])
   return {
@@ -45,6 +45,13 @@ export function tileWall({ tones, joint, band, bands = [], every = 16, reach = 3
       const worn = drift(x * 0.02, y * 0.02, 31) * 0.8 + speck(col, row, 9) * 0.35
       const level = Math.min(1, gap / reach) * 0.75 + (worn - 0.5) * 0.7 + 0.12
       const n = Math.max(0, Math.min(c.length - 1, Math.floor(level * c.length)))
+      // Flat piers that carry the ceiling, or the floor.
+      const side = (((x - 56) % piers) + piers) % piers
+      if (side < 18) {
+        if (side === 0 || side === 17) return line
+        if (side < 3) return c[Math.min(c.length - 1, n + 1)]
+        return v === 0 ? line : c[Math.max(0, n - 1)]
+      }
       if ((u === 0 || v === 0) && speck(col, row, 12) > 0.12) return n > 1 ? line : c[0]
       return c[n]
     },
