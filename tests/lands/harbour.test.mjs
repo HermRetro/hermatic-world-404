@@ -165,7 +165,8 @@ test('With the umbrella she flies from the terrace over the arch to West End, an
 test('On the old page she walks over the boats to Bell Rock and back, and over the pontoon without a jump', () => {
   for (const [from, key, to] of [
     [103, 'right', 128],
-    [128, 'left', 102],
+    // Beside the bell E would ring it.
+    [125, 'left', 102],
   ]) {
     const { h, run } = open('harbour', { ...at(from, 62), gear: ['handheld'] })
     run('use', 90)
