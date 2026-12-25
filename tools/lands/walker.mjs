@@ -38,7 +38,8 @@ const side = (d, more) => (d ? { left: d < 0, right: d > 0, ...more } : { ...mor
  * @param {{ meet: Function, link: Function, brush: Function, near: Function, tools?: boolean, page?: boolean,
  *   load?: any }} on
  *   `meet(kind, h)` for a place she can stay in, answered with its number and whether it was `known`;
- *   `link(number)` for a place she would come to as before; `brush(h)` for every step;
+ *   `link(number)` for a place she would come to as before; `brush(h)` for every step, answered with the square
+ *   of her feet, or -1 outside;
  *   `near(h)` before every step, so that what is around her is there;
  *   `tools` lets what she carries act, `page` lets her walk through the old page, `load` is on her head
  */
@@ -66,12 +67,19 @@ export function walker(
   }
   // Two falls that are alike in place, speed and keys end alike. What came of each is remembered.
   let falls = new Map()
-  let log = []
+  let log = { met: [], squares: [] }
   const logs = [log]
   const meet = (kind, h) => {
     const { n, known } = found(kind, h)
-    log.push(n)
+    log.met.push(n)
     return known
+  }
+  // Every square her feet have been in since somebody asked, in the order she came through them.
+  let passed = new Set()
+  function pass(square) {
+    if (square < 0 || square === log.squares.at(-1)) return
+    log.squares.push(square)
+    passed.add(square)
   }
   // Two pixels and sixteen a second make no difference worth a second look.
   const alike = (h, keys) =>
@@ -89,10 +97,12 @@ export function walker(
   function before(h, keys, look) {
     const state = alike(h, keys)
     const past = falls.get(state)
-    if (past === undefined) falls.set(state, (logs.length - 1) * 256 + Math.min(255, log.length))
+    if (past === undefined) falls.set(state, (logs.length - 1) * 256 + Math.min(255, log.met.length))
     // Slow as she sinks, she may well meet her own last step.
     else if (look && Math.floor(past / 256) < logs.length - 1) {
-      for (const n of logs[Math.floor(past / 256)].slice(past % 256)) link(n)
+      const { met, squares } = logs[Math.floor(past / 256)]
+      for (const n of met.slice(past % 256)) link(n)
+      for (const square of squares) pass(square)
       return true
     }
     return false
@@ -149,7 +159,7 @@ export function walker(
     if (tools) w.gear.after(h, input, dt)
     if (stings(h)) w.danger(h)
     if (hurt) return false
-    brush(h)
+    pass(brush(h))
     if (
       !load &&
       !h.hold &&
@@ -168,7 +178,7 @@ export function walker(
    */
   function follow(h, keys, { most = tools ? 1500 : 420, leaving = null, calm = 0 } = {}) {
     if (!h) return
-    logs.push((log = []))
+    logs.push((log = { met: [], squares: [] }))
     let square = h.ground ? spotOf(h) : null
     let best = null
     let aloft = !h.ground
@@ -380,6 +390,12 @@ export function walker(
   return {
     take,
     body,
+    /** The squares her feet have come through since the last time this was asked. */
+    swept() {
+      const squares = passed
+      passed = new Set()
+      return squares
+    },
     step,
     follow,
     /** The moves that always pay: a few steps to each side, up and down a rope, a few strokes. */

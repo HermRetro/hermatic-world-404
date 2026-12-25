@@ -15,7 +15,7 @@ import { stand, walker } from '../../tools/lands/walker.mjs'
 import { open } from '../../tools/lands/world.mjs'
 import ground from './benches/ground.js'
 import water from './benches/water.js'
-import { land, map, one } from '../helpers/room.mjs'
+import { lamp, land, map, one } from '../helpers/room.mjs'
 
 test('The counted ground is the same as the real one', () => {
   const w = createWorld()
@@ -46,6 +46,23 @@ test('A spring throws her onto what no jump reaches', () => {
   const upon = ({ land, reached }) => reached[11 * land.sheet.cols + 30] === 1
   assert.ok(!upon(thrown('.', {})))
   assert.ok(upon(thrown('s', { s: spring() })))
+})
+
+test('What moves where no leap of hers comes to is no reason to try them all again', () => {
+  // Wind that does nothing counts her steps while a raft glides to and fro under the roof.
+  const stepsWith = (sway) => {
+    let steps = 0
+    const wind = { kind: { ...lamp, push: () => void steps++ }, w: 900, h: 400 }
+    const kind = {
+      step: (it, w) => void (it.x = it.homeX + Math.round(sway * Math.sin(w.time))),
+      box: ({ x, y }) => ({ left: x - 8, right: x + 8, top: y - 8, bottom: y, ledge: true }),
+    }
+    const raft = { kind, id: 'raft', w: 16, h: 8, free: true, dx: 200 }
+    explore(one(map([4, 3, 'r'], [20, 17, 'w']), { r: raft, w: wind }))
+    return steps
+  }
+  const [still, moving] = [0, 90].map(stepsWith)
+  assert.ok(moving < still * 6, moving + ' steps, and ' + still + ' if it does not move')
 })
 
 test('A gate at the far end of a long floor stops her as well', () => {
