@@ -1,5 +1,5 @@
 import { emit } from '../../../lighting/lights.js'
-import { board, ride, summon } from '../../kit/ride.js'
+import { board, ride, summon } from '../../kit/parts/rides/ride.js'
 import { sprite } from '../../kit/parts/rides/art.js'
 
 // The way back to the top: a round green cushion of a button on a post, with an arrow on it. It rises out

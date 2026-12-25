@@ -1,4 +1,4 @@
-import { chain } from '../../kit/parts/machinery.js'
+import { chain } from '../../kit/parts/movers/machinery.js'
 import { still } from '../../kit/paint/decor.js'
 import { write } from '../../kit/text/write.js'
 import { signs } from '../texts.js'

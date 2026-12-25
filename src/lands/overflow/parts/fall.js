@@ -1,4 +1,4 @@
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 
 // The hole in the floor of the burrows. Rock lies between the two lands, and there she falls slowly, as
 // one does when it goes on for longer than expected. Below she is let go with the speed the shelves of

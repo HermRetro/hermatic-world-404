@@ -1,5 +1,5 @@
 import { size } from '../../kit/tiles.js'
-import { span } from '../../kit/parts/machinery.js'
+import { span } from '../../kit/parts/movers/machinery.js'
 
 const ink = '#0e1530'
 const R = Math.round

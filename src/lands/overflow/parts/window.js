@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { piece } from '../../kit/parts/pieces/index.js'
 import { square } from '../../kit/parts/squares/square.js'
 import { small } from '../../kit/parts/views/small.js'

@@ -1,7 +1,7 @@
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
-import { span } from '../../kit/parts/machinery.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { span } from '../../kit/parts/movers/machinery.js'
+import { ring } from '../../kit/ring.js'
 import { figure, grain } from '../look/digits.js'
 import { dot, drawDot } from './dot.js'
 

@@ -1,6 +1,6 @@
-import { act } from '../../stance.js'
+import { act } from '../../kit/stance.js'
 import { at } from '../../kit/place.js'
-import { span } from '../../kit/parts/machinery.js'
+import { span } from '../../kit/parts/movers/machinery.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { measure, write, wrap } from '../../kit/text/write.js'
 import { long, spell, spelled, stitched, underline, wordOf } from './words.js'

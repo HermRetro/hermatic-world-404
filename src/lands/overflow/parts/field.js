@@ -1,4 +1,4 @@
-import { span } from '../../kit/parts/machinery.js'
+import { span } from '../../kit/parts/movers/machinery.js'
 import { dot, wide as round } from './dot.js'
 import { drawLetter, heightOf, highOf, spelled, wide, wordOf } from './words.js'
 

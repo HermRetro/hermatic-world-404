@@ -1,4 +1,4 @@
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import { ink } from '../../../art/brush.js'
 
 // Where the bath water of the works above goes: a pipe through the rock and a white fall, right through the

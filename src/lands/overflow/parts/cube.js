@@ -1,5 +1,5 @@
 import { size } from '../../kit/tiles.js'
-import { span } from '../../kit/parts/machinery.js'
+import { span } from '../../kit/parts/movers/machinery.js'
 
 // A piece of sea that kept its shape. It stands on the ground with straight sides, and whoever puts a hand
 // out of it is outside.

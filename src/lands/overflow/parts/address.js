@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { span } from '../../kit/parts/machinery.js'
+import { span } from '../../kit/parts/movers/machinery.js'
 import { backbone, paintKey, socket, tooth } from '../look/comb.js'
 import { drawLetter, heightOf, highOf, wide, wordOf } from './words.js'
 
