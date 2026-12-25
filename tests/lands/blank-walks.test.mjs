@@ -11,6 +11,7 @@ const place = (col, row) => ({ x: left + col * 16, y: top + row * 16 })
 
 /** Nobody has to stand on them: they keep the wind off the planks. */
 const tops = ['0,0', '4,0']
+const drawnFirst = ['lit-deadair', 'mark-deadair', 'bird', 'peephole']
 // She may stop with half a foot past the end of a slope. Set down there anew, as explore.mjs does it, she has
 // nothing under her; in the game the slope is still hers, and she walks on both ways.
 const atCorner = ({ x }) => (x - left) % 16 === 0
@@ -25,9 +26,9 @@ for (const [from, where, gear] of [
     const result = explore(blank.def, { from: [x, y - 4], gear, seconds: 400 })
     assert.ok(!result.ranOut, 'not enough time')
     assert.ok(result.back)
-    // What hangs behind the Picture and sits on it needs a drawing.
+    // What hangs behind the Picture and sits on it needs a drawing, and the eye at a hole needs the hole first.
     assert.deepEqual(
-      result.missed.map((it) => it.name).filter((name) => !['lit-deadair', 'bird'].includes(name)),
+      result.missed.map((it) => it.name).filter((name) => !drawnFirst.includes(name)),
       [],
     )
     assert.deepEqual(result.lost.filter((node) => !atCorner(node)).map(squareOf), [])
