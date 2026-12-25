@@ -1,6 +1,7 @@
 // The world is made in front of her while the game is still on its way.
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { launch } from '../../tools/browser.mjs'
 import { arrive, holdClock, patience, serve } from '../helpers/site.mjs'
 
@@ -11,14 +12,16 @@ before(async () => {
 after(() => browser?.close())
 
 const entry = /\/entry-[^/]+\.js$/
+// The opening is in the files the page names itself. Whatever else there is belongs to the game.
+const opening = new Set(readFileSync('dist/404.html', 'utf8').match(/\/assets\/[^"]+\.js/g))
 const address = 'https://site.test/404.html'
 
-/** Opens the page. Every script but the first waits until `release` says whether it comes at all. */
+/** Opens the page. Every script but those of the opening waits until `release` says whether it comes at all. */
 async function open(t, { width = 1280, height = 720, reducedMotion = 'no-preference', held = false }) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion })
   const gate = Promise.withResolvers()
   if (!held) gate.resolve(true)
-  const errors = await serve(page, (name) => !name.endsWith('.js') || entry.test(name) || gate.promise)
+  const errors = await serve(page, (name) => !name.endsWith('.js') || opening.has(name) || gate.promise)
   t.after(async () => {
     gate.resolve(false)
     await page.close()
