@@ -263,6 +263,8 @@ export const tollSign = {
   kind: {
     reach: 14,
     layer: 0,
+    // Above the board, for that has something to say.
+    sign: { x: 0, y: -20 },
     start(it, w) {
       it.open = w.found.has('road/toll')
       it.turned = turning
