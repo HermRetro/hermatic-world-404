@@ -1044,7 +1044,7 @@ A mole's way through the earth between two hills; she crawls in and is a bulge u
 import { flagpole, moleStop, platform } from '../kit/parts/travel/index.js'
 ```
 
-Three nets that cross the whole world. A land only sets the pole, the hill or the platform; every stop is written down once in `src/lands/stops/index.js`, with its land, the place she stands and its picture. **A stop that is not in that list throws; the lists are full, so take the names from there**: `moles` stops at `burrows waterworks undercroft mines clockwork marsh road`, `balloon` at `harbour marsh canopy edge burrows`, `coach` at `rail veranda harbour edge`. The thing has to stand at the place the list gives.
+Three nets that cross the whole world. A land only sets the pole, the hill or the platform; every stop is written down once in `src/lands/stops/index.js`, with its land, the place she stands, its picture and its name, which is shown and said when it is chosen. **A stop that is not in that list throws; the lists are full, so take the names from there**: `moles` stops at `burrows waterworks undercroft mines clockwork marsh road`, `balloon` at `harbour marsh canopy edge burrows`, `coach` at `rail veranda harbour edge`. The thing has to stand at the place the list gives.
 
 She learns a stop by coming within 40 px of it, and may go there from any other of the same net. Left and Right choose, E goes, Down gets out. `sets` on all three: a signal of its land, kept, once she has **come** by it.
 

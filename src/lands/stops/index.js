@@ -1,13 +1,17 @@
+import { landNamed } from '../places.js'
 import * as pictures from './pictures.js'
 
 // Everywhere the three ways to travel stop. She may choose what is listed here once she has been there;
 // the lands set the poles, molehills and platforms themselves and name them by `net` and `id`.
 //
 // `kept` is the signal that says she has stood there, `opens` the one that opens a stop to everybody
-// (true: from the start). `at` is where she stands, in world pixels, for whoever draws a map.
+// (true: from the start). `at` is where she stands, in world pixels, for whoever draws a map. Its name is that
+// of its land, unless the land has two of a net or none.
+const names = { rail: 'Star Rail', veranda: 'The Veranda', road: 'The Old Road' }
 const stop = (net, id, land, kept, [x, y], opens = undefined) => ({
   net,
   id,
+  name: names[id] ?? landNamed(land).name,
   land,
   kept,
   x,
