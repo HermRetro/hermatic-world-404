@@ -32,6 +32,7 @@ function act(it, w, name) {
     if (w.time - it.coughed > 1.5) w.call('cough', it.x - 200, it.y - 20, it, 420)
     ring(w, it.land, it.x - 220, it.y + 8, { from: 2, to: 16, lasts: 0.5 })
     it.coughed = w.time
+    it.missed = name
     it.n = 0
     return
   }
@@ -59,7 +60,7 @@ const play = {
     it.lit = {}
     it.still = 0
     it.knocked = it.coughed = it.over = -99
-    it.deed = null
+    it.deed = it.missed = null
   },
   step(it, w, dt) {
     const { hero: h } = w
@@ -92,7 +93,9 @@ const play = {
     }
   },
 }
-const shines = (it, w, name) => w.kept(it) || order.indexOf(name) < it.n
+// Too early, the light at her feet comes on for a moment and goes out again.
+const shines = (it, w, name) =>
+  w.kept(it) || order.indexOf(name) < it.n || (name === it.missed && w.time - it.coughed < 0.7)
 
 // A footlight behind its shell of tin, seen from where nobody is supposed to stand.
 function shell(b, x, y, lit) {

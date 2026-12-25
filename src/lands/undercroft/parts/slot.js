@@ -4,8 +4,10 @@ import { tones } from '../../kit/paint/oldpage.js'
 import { brass } from '../furniture/piece.js'
 
 const lasts = 0.7
+// While she stands near without the console it lights up by itself every so many seconds.
+const every = 5
 
-// Without the console it only clicks, and for a moment there is a light in it.
+// Without the console it only clicks when she touches it, and for a moment there is a light in it.
 const kind = {
   layer: -1,
   reach: 10,
@@ -19,8 +21,8 @@ const kind = {
   paint(it, b, w, t) {
     const { d } = b
     const [x, y] = [Math.round(it.x), Math.round(it.y)]
-    const near = w.gear.has('handheld') && Math.hypot(w.hero.x - x, w.hero.y - y) < 90
-    const lit = near || w.time - it.felt < lasts
+    const near = Math.hypot(w.hero.x - x, w.hero.y - y) < 90
+    const lit = w.time - it.felt < lasts || (near && (w.gear.has('handheld') || w.time % every < lasts))
     d(ink, x - 9, y - 23, 18, 23)
     d(brass[1], x - 8, y - 22, 16, 21)
     d(brass[3], x - 8, y - 22, 16)
