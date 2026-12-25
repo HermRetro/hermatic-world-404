@@ -350,6 +350,37 @@ test('A layer that shows itself in part shows whoever is in it in part, and when
   assert.deepEqual(drawn, [1, 0.25])
 })
 
+test('A layer goes by as fast as it is told to, or as far as the land says', () => {
+  const none = () => {}
+  const ctx = { save: none, restore: none, translate: none, fillRect: none, clearRect: none }
+  class Sheet {
+    constructor(width, height) {
+      Object.assign(this, { width, height, getContext: () => ({ ...ctx, canvas: this }) })
+    }
+  }
+  const { OffscreenCanvas: before } = globalThis
+  globalThis.OffscreenCanvas = /** @type {any} */ (Sheet)
+  const art = { period: 1000, up: 50, down: 50, *paint() {} }
+  let gone = 0
+  /** Where the seam of the strip lies in the picture. */
+  const seam = (drift, t) => {
+    const { w, land } = den({ layers: [{ name: 'on', depth: 0.6, y: floor, drift, art }] })
+    const at = []
+    const drawImage = (_, from, ...more) => from === 0 && at.push(more[3])
+    land.def.look.backdrop({ ...ctx, drawImage }, { ox: left, oy: top, W: 1000, H: 320, t, w, land })
+    return at[0]
+  }
+  assert.equal(seam(7, 10) - seam(0, 10), 70)
+  gone = 33
+  assert.equal(seam(() => gone, 10) - seam(0, 10), 33)
+  assert.equal(
+    seam(() => gone, 90),
+    seam(() => gone, 10),
+    'time alone does not move it',
+  )
+  globalThis.OffscreenCanvas = before
+})
+
 test('A name that is not there is said clearly', () => {
   assert.throws(() => den({ actors: [far.sleeper({ on: 'nowhere' })] }), /no layer nowhere/)
   assert.throws(() => den({ actors: [far.train({ rooms: 'nowhere' })] }), /no room nowhere/)
