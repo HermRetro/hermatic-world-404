@@ -86,7 +86,7 @@ test('Beside a high step the bands of natural ground bend, those of a wall are c
 test('Boards hang from a roof or stand on a floor, and never from the sky', () => {
   const k = { solid: 1, ledge: 2, climb: 4, thorn: 8 }
   /** How far a rope or post goes from one board, up and down, in squares of a shaft with these rows. */
-  const carried = (roof, floor, shelf = null) => {
+  const carried = (roof, floor, shelf = null, soft = true) => {
     const at = (c, r) =>
       (r === 0 || r === shelf) && c === 0 ? k.ledge : r <= roof || r >= floor ? k.solid : 0
     const [top, end] = [-9, 40]
@@ -96,7 +96,7 @@ test('Boards hang from a roof or stand on a floor, and never from the sky', () =
       far[1] = Math.max(far[1], Math.floor((y + h - 1) / 16))
     }
     const spot = {
-      ...{ x: 8, y: 0, flags: k.ledge, chance: () => 0.7 },
+      ...{ x: 8, y: 0, flags: k.ledge, chance: () => 0.7, matter: () => ({ soft }) },
       open: (c, r) => r > top && r < end && !(at(c, r) & k.solid),
       is: (c, r, bit) => r > top && r < end && (at(c, r) & bit) > 0,
     }
@@ -104,7 +104,8 @@ test('Boards hang from a roof or stand on a floor, and never from the sky', () =
     return far
   }
   assert.ok(carried(-5, 30)[0] <= -4, 'a rope from the roof')
-  assert.ok(carried(-99, 6)[1] >= 5, 'a post on the floor')
+  assert.equal(carried(-99, 6)[1], 6, 'a post goes down into natural ground')
+  assert.equal(carried(-99, 6, null, false)[1], 5, 'and ends on a floor that was built')
   assert.ok(carried(-8, 30, -4)[0] >= -4, 'a rope from the boards over it')
   // Nothing over it but the upper edge of the land, and nothing below.
   assert.deepEqual(carried(-99, 99), [-1, 0])

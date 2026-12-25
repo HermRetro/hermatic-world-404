@@ -33,6 +33,9 @@ const gestures = new Set(
 const near = (from, to, dt, rate) => from + clamp(to - from, -dt * rate, dt * rate)
 const ease = (u) => u * u * (3 - 2 * u)
 
+// What is in the air may be another thing on the other side of a room.
+const airOf = (air, w, land) => (typeof air === 'function' ? air(w, land) : air)
+
 /**
  * The ears of the lands. `sound` is the soundscape of the page, which keeps the clock and plays the music.
  * @param {{ sound: any, context?: AudioContext }} page
@@ -105,8 +108,8 @@ export function landSound({ sound, context }) {
   }
 
   // The same sound again and again wears off, until it has been quiet for a while.
-  function tired(name, x, loud) {
-    const key = name + '@' + Math.round(x / 96)
+  function tired(name, x, loud, note) {
+    const key = name + ':' + note + '@' + Math.round(x / 96)
     const last = heard.get(key)
     if (last && time - last.at < 0.07) return 0
     const times = last && time - last.at < 2 ? Math.min(last.times + 1, 6) : 0
@@ -130,7 +133,8 @@ export function landSound({ sound, context }) {
     }
     const far = name.startsWith('behind:')
     let { cutoff } = place
-    let gain = tired(name, x, place.gain) * (noise.soft || noise.quiet ? 0.5 : 1) * (noise.speed ?? 1)
+    let gain =
+      tired(name, x, place.gain, note) * (noise.soft || noise.quiet ? 0.5 : 1) * (noise.speed ?? 1)
     if (time < hushed) gain *= 0.04
     if (!audible(gain)) return
     let tones = played(name, noise.notes)
@@ -247,33 +251,48 @@ export function landSound({ sound, context }) {
         mood: mood(dt, place, w, here, inside),
       })
 
+      // Felt stops even her own feet. Keep the clock going and discard what she misses.
+      const deaf = here?.def.hears?.deaf?.(h.x, h.y - 8, w, here) || here?.def.sound?.silent?.(w, here)
+      const wind = weather.wind * (place.wind ?? 1) * sky * stage.mood.wind
       const music = airs(dt, {
-        air: inside?.air ?? place.air,
+        air: deaf ? 'hush' : airOf(inside?.air ?? place.air, w, here),
         night: weather.darkness,
         rain: weather.rain * sky,
-        gust: Math.abs(weather.wind) * sky * (place.wind ?? 1),
+        gust: Math.abs(wind),
         quiet: w.quiet,
         tail: room.tail,
       })
       const silent = time < hushed
       const wanted = silent ? 0 : music * (w.rewinding ? 0.15 : 1) * (w.paper ? 0.6 : 1)
       left = near(left, wanted, dt, silent || w.rewinding ? 6 : 0.9)
-      headphones(w, dt)
+      if (deaf) left = 0
+      else headphones(w, dt)
       sound.update(dt, {
         x: h.x,
         y: h.y,
         land: stage,
         intensity: moving,
         night: weather.darkness,
-        wind: clamp(weather.wind * (place.wind ?? 1) * 0.6 * sky, -1, 1),
+        wind: clamp(wind * 0.6, -1, 1),
         rain: weather.rain,
         water: h.swimming ? 0.35 : (place.water ?? 0),
         interior: 1 - sky,
         volume,
         music: mix.music * left * through(stage.mood.stays),
-        ambience: 0.53,
-        effects: mix.effects,
+        ambience: deaf ? 0 : 0.53,
+        effects: deaf ? 0 : mix.effects,
       })
+      if (deaf) {
+        held(w, h, 0)
+        out.stop()
+        w.noises.length = 0
+        walk(w, h, place.steps, { ...weather, sky }, dt, true)
+        slipped = w.quiet > 0.06
+        opening = w.quiet
+        load = w.carried
+        umbrella = w.gear?.tools?.umbrella?.open === 1
+        return
+      }
       held(w, h, silent ? 0.04 : 1)
       const noises = listen(w, h, event)
       hands(w, h, event, noises)
