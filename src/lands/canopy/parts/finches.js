@@ -30,7 +30,9 @@ const beside = (it, w) => {
   const h = w.hero
   return { x: h.x, y: h.y, on: it.bough, it: h, her: true }
 }
-const still = (it, w) => w.quiet === 1 && !w.carried
+// Whoever has flown the Round with them need not even sit down.
+const still = (it, w) =>
+  (w.quiet === 1 || (w.on(it.land, 'round') && Math.abs(w.hero.vx) < 8)) && !w.carried
 
 // In the wind one of them tries all the same, and is blown past.
 const trying = 4.2

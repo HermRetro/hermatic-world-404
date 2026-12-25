@@ -19,4 +19,35 @@ export default [
     needs: ['bees'],
     gives: ['shelf'],
   },
+  {
+    does: 'puzzle 7: bread for the goat up in the apple tree, then sitting still at the tip of the Great Bough',
+    at: [122, 11],
+    gives: ['umbrella'],
+  },
+  { enters: 'puzzle 7: thrown up into the highest nest', at: [131, 8] },
+  {
+    does: 'puzzle 8: what lay on the bough is thrown off it, one after the other',
+    at: [36, 10],
+    gives: ['curtain'],
+  },
+  {
+    does: 'puzzle 9: on the scales with the umbrella open, in the draught',
+    at: [95, 35],
+    needs: ['gear:umbrella'],
+    gives: ['finches', 'flap'],
+  },
+  { enters: "puzzle 9: down the flap into the finches' cellar", at: [96, 42], needs: ['gear:umbrella'] },
+  {
+    does: 'puzzle 10: once round the street on the wind',
+    at: [19, 35],
+    needs: ['gear:umbrella', 'curtain'],
+    gives: ['round'],
+  },
+  { does: 'puzzle 11: seven bells in the order of the ladders', at: [40, 35], gives: ['homes'] },
+  {
+    does: 'puzzle 12: three turns for the lark',
+    at: [182, 8],
+    needs: ['item:key'],
+    gives: ['flown'],
+  },
 ]

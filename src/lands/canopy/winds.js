@@ -11,12 +11,22 @@ const warm = (col, floor, high, w) =>
 export const winds = [
   lane({
     id: 'roof-wind',
-    parts: [[20, 125, 1, 12]],
+    // Under the loft, up the gap before Old Hollow, over the Hill and over the nest.
+    parts: [
+      [18, 43, 0, 15],
+      [44, 125, 0, 12],
+      [126, 146, 0, 6],
+    ],
     dir: 1,
     speed: 240,
     crowns: [{ on: 'apple' }],
-    // The nest tree.
-    climbs: [[121, 125, 3, 13]],
+    // Old Hollow, the slope of the Hill, and the nest tree.
+    climbs: [
+      [41, 43, 2.5, 17],
+      [44, 58, 2.5, 6],
+      [62, 76, 2, 10],
+      [121, 125, 1, 13],
+    ],
   }),
   lane({
     id: 'street-wind',
@@ -33,7 +43,13 @@ export const winds = [
     dir: -1,
     speed: 200,
     crowns: [{ on: 'draught' }, { on: 'draught-2' }, { on: 'curtain', rows: [1, 14] }],
-    climbs: [[18, 21, 12, 30]],
+    // The Fork, Big Aunt, the Eye, the Ladder Tree.
+    climbs: [
+      [146, 149, 20, 34],
+      [106, 109, 22, 34],
+      [60, 62, 25.7, 34],
+      [17, 20, 11, 34],
+    ],
   }),
   // From the Fork to the door of the inn. It is what the bees do not like.
   lane({
@@ -53,8 +69,8 @@ export const winds = [
   }),
   // Warm air: over the stovepipe of Ash, the Warm Heap, the breath of the Hill, its chimney, the loft of the inn.
   warm(161, 36, 17, 48),
-  warm(74, 70, 22, 44),
+  { ...warm(74, 70, 22, 112)[0], rise: 130 },
   warm(61, 15, 3, 44),
-  warm(93, 12, 3, 40),
-  warm(98, 25, 20, 36),
+  { ...warm(93, 12, 3, 128)[0], rise: 150 },
+  warm(100, 25, 23, 128),
 ].flat()

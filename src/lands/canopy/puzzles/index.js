@@ -8,6 +8,7 @@ import { finchesOnly } from './finches-only.js'
 import { hillPuzzle } from './hill.js'
 import { lost } from './lost.js'
 import { move } from './move.js'
+import { round } from './round.js'
 
 // Every puzzle of the land, one file for each place or each of them.
 export const puzzles = [
@@ -19,6 +20,7 @@ export const puzzles = [
   bells,
   finchesOnly,
   hillPuzzle,
+  round,
   dawn,
 ].flat(3)
 

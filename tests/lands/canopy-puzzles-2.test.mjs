@@ -497,3 +497,104 @@ test('The Hill Gets Up: a crack more after every night at a fire, and after the 
   game.reload()
   assert.equal(land.kept.egg, 4)
 })
+
+// The road of the Round: a column, how high she goes on being carried up there, and how high at most.
+const road = [
+  [44.5, 4.8], [61, 6], [93, 8], [123, 5.5], [161, 18.5], [147, 22.5], [108, 24.4], [98, 25], [74, 25.5],
+  [61, 27.5], [44, 40, 26], [19, 13],
+] // prettier-ignore
+
+/** Flies her on from one place of the road to the next: Jump held, a side pressed, now and then let go. */
+function flight({ h, run }, legs, seen = () => {}) {
+  const row = () => (h.y - canopy.at[1]) / 16
+  let foot = 0
+  for (const [c, high, most = 0] of legs) {
+    for (let t = 0; ; t++) {
+      assert.ok(
+        t < 1800,
+        'she gets to column ' + c + ', and is at ' + [(h.x - canopy.at[0]) / 16, row()],
+      )
+      const dx = x(c) - h.x
+      const near = Math.abs(dx) < 22
+      if (near && row() <= high) break
+      const keys = [row() >= most && 'jump', !near && (dx > 0 ? 'right' : 'left')]
+        .filter(Boolean)
+        .join('+')
+      if (h.ground) {
+        foot++
+        run('')
+        run(keys, 30)
+      } else run(keys)
+      seen()
+    }
+  }
+  return foot
+}
+function winged(c, floor, more) {
+  const game = enter(c, floor, { gear: ['umbrella'], found: ['canopy/curtain'], ...more })
+  // The pile lies in the needles.
+  for (const [n, name] of ['stone', 'crate', 'anvil'].entries()) {
+    const load = game.thing('pile-' + name)
+    if (load) hand(game.w, load, x(24 + 4 * n), y(60) - 2)
+  }
+  game.w.set(game.land, 'curtain', true, true)
+  game.run('', 200)
+  return game
+}
+
+test('The Round: by umbrella round the whole street, one finch more in every rising air, and all of them stay', () => {
+  const game = winged(17, 5)
+  const { h, w, run, thing, on, place } = game
+  const birds = thing('round')
+  run('right+jump', 14)
+  const foot = flight(game, road)
+  assert.ok(foot < 12, 'hardly a foot on the ground: ' + foot)
+  assert.ok(on('round') && w.found.has('canopy/round'), 'with her: ' + birds.joined)
+  run('jump', 200)
+  assert.equal(birds.joined.length, 8)
+  game.reload()
+  assert.ok(on('round'))
+
+  // From now on they come when she only stands still, wherever that is, and go when she runs.
+  place(152, 36)
+  run('', 360)
+  assert.equal(birds.joined.length, 8)
+  assert.ok(
+    birds.at.every((one) => one.sits),
+    'each on something',
+  )
+  run('right', 90)
+  assert.equal(birds.joined.length, 0)
+  assert.ok(h.ground)
+})
+
+test('The Round can be begun anywhere, and is not finished by whoever walks', () => {
+  // From the stovepipe in the east round to the nest.
+  const game = winged(158, 14)
+  const { run, thing, on, place } = game
+  const birds = thing('round')
+  place(158, 14)
+  flight(game, [...road.slice(4), ...road.slice(0, 3)])
+  assert.ok(!on('round') && birds.joined.length === 7, 'one is missing: ' + birds.joined)
+  flight(game, [road[3]])
+  assert.ok(on('round'))
+
+  // Three have come; she walks about for a while, and they go home.
+  const walks = winged(17, 5)
+  walks.run('right+jump', 14)
+  flight(walks, road.slice(0, 2))
+  const with_ = walks.thing('round')
+  assert.ok(with_.joined.length >= 2)
+  walks.place(76, 9)
+  walks.run('', 300)
+  assert.ok(with_.joined.length >= 2, 'they sit down with her')
+  walks.run('', 300)
+  assert.equal(with_.joined.length, 0)
+  assert.ok(!walks.on('round'))
+  // On foot, by the same places, nobody comes along.
+  const plain = enter(158, 36)
+  plain.place(107, 36)
+  plain.run('left', 200)
+  assert.equal(plain.thing('round').joined.length, 0)
+  run('', 10)
+})
