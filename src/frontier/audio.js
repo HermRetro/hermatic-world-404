@@ -1,4 +1,4 @@
-import { createSoundscape } from '@hermretro/hermatic-engine/core/soundscape'
+import { master, mix } from './audio/mix.js'
 import { createClimate } from '@hermretro/hermatic-engine/ecology'
 import { speed } from '@hermretro/hermatic-engine/physics/collision'
 import { doorKind, passageKind } from '../scene/entrances.js'
@@ -147,9 +147,9 @@ export function soundtrack() {
     try {
       const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext
       if (!Audio && typeof globalThis.__hermaticAudio !== 'function') return
-      if (Audio && !context) context = new Audio()
+      if (Audio && !context) context = master(new Audio())
       if (context && context.state !== 'running') context.resume().catch(() => {})
-      sound ??= createSoundscape({ context, bpm: 82, score: play })
+      sound ??= mix(context, play)
       active = true
     } catch {
       // A browser may deny audio entirely. The game still runs without it.
@@ -176,7 +176,7 @@ export function soundtrack() {
       previous = undefined
       return wild.update(g, dt, event, weatherAt(g))
     }
-    if (wild && g.wild && !g.away && !g.room) wild.beside(g, dt, event)
+    const music = wild && g.wild && !g.away && !g.room ? wild.beside(g, dt, event) : 1
     const h = g.away?.hero ?? g.hero
     const riding = !!g.away?.ride
     const below = !g.away && g.trail === hollow
@@ -199,7 +199,7 @@ export function soundtrack() {
       water: waterAt(g, theme),
       interior: g.room ? 1 : below || id === 'root' || id === 'drowned' ? 0.6 : (wild?.shelter() ?? 0),
       volume: 0.52,
-      music: 0.76,
+      music: 0.76 * music,
       ambience: 0.53,
       effects: 0.8,
     })

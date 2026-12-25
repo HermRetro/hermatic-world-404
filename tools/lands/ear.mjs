@@ -1,6 +1,7 @@
 import { newGame, advance, step } from '../../src/game/index.js'
 import { lands, landPack } from '../../src/stream/rules.js'
 import { setTime } from '../../src/nature/simulation.js'
+import { master } from '../../src/frontier/audio/mix.js'
 import { soundtrack } from '../../src/frontier/audio.js'
 import { voiceOf, voices } from '../../src/lands/sound/voices.js'
 import { output } from '../../src/lands/sound/output.js'
@@ -57,7 +58,7 @@ window.ear = {
     let out
     return pack(
       await render(names.length * gap, (n, context) => {
-        out ??= output(null, context)
+        out ??= output(null, master(context))
         out.levels({ effects: 0.416, ambience: 0.32, open: 1, size: 0.5 })
         if (n % (gap * 60)) return
         const name = names[n / (gap * 60)]
@@ -71,7 +72,7 @@ window.ear = {
     g.started = true
     setTime(g.world, { hour })
     const w = lands().wake(g, { found: [...found, ...foundOf(gear)], seen })
-    const def = bench?.id === land ? { ...bench } : land && { ...landPack(land).default }
+    const def = bench && bench.id === land ? { ...bench } : land && { ...landPack(land).default }
     if (like) def.sound = { like }
     if (def) w.raise(def)
     if (def && !trail) lands().visit(g, { land, x, y })

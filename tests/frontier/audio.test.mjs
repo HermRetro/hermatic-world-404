@@ -26,7 +26,10 @@ test('Only a gesture starts audio and pause stays silent until another gesture',
   sound.resume()
   sound.update(g, 0)
   assert.equal(messages[0].type, 'mix')
-  for (const bus of ['music', 'effects', 'ambience']) assert.ok(messages[0][bus] < 0.5)
+  assert.deepEqual(
+    ['music', 'effects', 'ambience'].map((bus) => messages[0][bus]),
+    [0.76, 0.8, 0.53],
+  )
   assert.ok(notes('music').length)
   assert.deepEqual(notes('effects'), [])
   sound.stop()
@@ -174,4 +177,16 @@ test('Voyage interactions play once, Pip answers the signal and bigger bells sou
     return play('chime')[0].hz
   })
   assert.ok(large < medium && medium < small)
+})
+
+test('The last stage lifts quiet sounds without overshooting or changing the next sample', async () => {
+  const { limit } = await import('../../src/frontier/audio/mix.js')
+  assert.equal(limit(0), 0)
+  assert.ok(Math.abs(limit(0.04) - 0.2) < 1e-6)
+  for (let i = 1; i <= 2000; i++) {
+    const level = limit(i / 1000)
+    assert.ok(level >= limit((i - 1) / 1000) && level <= 0.781)
+    assert.equal(limit(-i / 1000), -level)
+  }
+  assert.ok(Math.abs(limit(0.04) - 0.2) < 1e-6)
 })
