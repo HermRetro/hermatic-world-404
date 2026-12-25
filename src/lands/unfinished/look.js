@@ -30,7 +30,6 @@ export const look = {
     torn(),
     redLine,
     rail,
-    strings(),
     posts(),
     eye(),
     fittings({
@@ -40,5 +39,6 @@ export const look = {
       prop: ['#6d3945', '#c57351'],
     }),
     growth({ spikes: 0, roots: 0, stones: 0, floor: fringe, roof: curls }),
+    strings(),
   ],
 }

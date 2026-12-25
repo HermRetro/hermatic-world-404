@@ -96,10 +96,10 @@ export const quiet = () =>
 
 // Round marks in a row where pots have stood: four of them are still used, and there are eight more.
 function stood(x, y) {
-  const n = floor((x - col(50)) / 13)
+  const n = floor((x - col(49)) / 17)
   if (n < 0 || n > 11) return 0
-  const far = Math.hypot(x - col(50) - n * 13 - 6, y - row(47) - 5)
-  return far > 5.4 || far < (n < 4 ? 3.4 : 4.4) ? 0 : n < 4 ? 2 : 1
+  const far = Math.hypot(x - col(49) - n * 17 - 6, y - row(47) - 5)
+  return far > 5.4 || far < (n < 4 ? 3.6 : 4.4) ? 0 : n < 4 ? 2 : 1
 }
 
 /** The Ink Room: a wall of flat drawers up to the height of a head and a half, pinned sheets above. */
