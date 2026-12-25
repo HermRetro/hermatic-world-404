@@ -1,6 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { drawSquare } from '../../kit/parts/squares/faces.js'
-import { squares } from '../../kit/parts/squares/list.js'
+import { squares } from '../../squares/list.js'
 import { still } from '../../kit/paint/decor.js'
 import { write } from '../../kit/text/write.js'
 import { icon } from '../look/icons.js'

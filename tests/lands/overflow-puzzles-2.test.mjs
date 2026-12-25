@@ -6,7 +6,7 @@ import { feel, longer } from '../../src/lands/overflow/parts/address.js'
 import { chair } from '../../src/lands/kit/parts/loads/chair.js'
 import { dot } from '../../src/lands/overflow/parts/dot.js'
 import { places } from '../../src/lands/overflow/parts/site-map.js'
-import { squares } from '../../src/lands/kit/parts/squares/list.js'
+import { squares } from '../../src/lands/squares/list.js'
 
 // Puzzles 6 to 10. Columns and rows are the land's, a row is that of a floor.
 const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row })

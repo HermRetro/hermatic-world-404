@@ -1,5 +1,5 @@
 import * as far from '../kit/behind/index.js'
-import { greats } from '../kit/parts/squares/list.js'
+import { greats } from '../squares/list.js'
 import { drift } from './behind/drift.js'
 import { arrival, boil, hands, settlement } from './behind/hills.js'
 import { lamps } from './behind/lamps.js'
