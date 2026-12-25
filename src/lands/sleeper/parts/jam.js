@@ -50,6 +50,7 @@ const leftOf = (it) => it.x - 48
 const kind = {
   layer: 1,
   reach: 42,
+  first: () => 20,
   start(it, w) {
     it.open = w.kept(it)
     it.since = it.open ? 99 : null

@@ -130,9 +130,9 @@ const box = put(289, 34, {
 })
 
 // One of the trunks at the bottom snores. Everything else rests on it.
-const snorer = put(284, 34, {
+const snorer = put(286, 34, {
   id: 'snoring-trunk',
-  dx: 12,
+  dx: 9,
   word: prompts.knock,
   w: 18,
   h: 22,

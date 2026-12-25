@@ -290,6 +290,7 @@ const doors = [358, 318, 278, 238, 198, 158, 118, 78, 38]
 const cord = {
   layer: 1,
   reach: 26,
+  first: () => 20,
   start: (it) => Object.assign(it, { pulled: 9, shut: doors.length }),
   step(it, w, dt) {
     it.pulled += dt

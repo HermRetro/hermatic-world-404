@@ -375,9 +375,13 @@ test('In every room at least three small things answer E, and something lives', 
     // The carrot lies under Hodge as long as he sits.
     if (!it || !w.meets(it) || it.owner) continue
     const row = Math.floor((it.y - (one.dy ?? 0) - top) / 16)
-    Object.assign(h, { x: it.x, y: top + row * 16, vx: 0, vy: 0, ground: null })
-    run('', 20)
-    if (w.target(h)?.it === it) {
+    // A cord close by goes before it, so that she may have to stand a step to the side.
+    const answers = [0, -16, 16, -26, 26].some((aside) => {
+      Object.assign(h, { x: it.x + aside, y: top + row * 16, vx: 0, vy: 0, ground: null })
+      run('', 20)
+      return w.target(h)?.it === it
+    })
+    if (answers) {
       tap(world)
       const room = Math.floor(colOf(h) / 40) + ',' + (h.y - top > 24 * 16 ? 1 : 0)
       answered[room] = (answered[room] ?? 0) + 1

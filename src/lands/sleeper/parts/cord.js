@@ -25,6 +25,8 @@ function pulled(it, w) {
 const kind = {
   ...base,
   reach: 22,
+  // Whatever else hangs or stands about there, the hand goes to the cord.
+  first: () => 20,
   step(it, w, dt) {
     base.step(it, w, dt)
     if (it.plate) mention(it, w, it.plate.text)
