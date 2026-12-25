@@ -371,6 +371,53 @@ test('Left behind in the worst place the singing stone is back on its crate when
   near(stone.y, thing('crate-hall').y - 16, 4, 'on the crate')
 })
 
+test('Thrown against the shut gate the singing stone rolls out again to where she can take it up', () => {
+  for (const from of [47, 45, 43]) {
+    const { h, w, run, thing, go } = withTheStone()
+    const stone = thing('singing-stone')
+    go(from)
+    run('left+use', 3)
+    run('', 360)
+    run(stone.x < h.x ? 'left' : 'right', 200, () => Math.abs(h.x - stone.x) < 6)
+    run('', 20)
+    run('use', 4)
+    assert.ok(w.carried === stone, `thrown from ${from} it lies at ${colOf(stone.x)}`)
+  }
+})
+
+test('From the end of the chain a leap carries her on to both banks', () => {
+  for (const [way, col] of [
+    ['left', 88],
+    ['right', 96],
+  ]) {
+    const { h, run, go } = begin(91, 44, { found: ['on:mines/slab'] })
+    go(92)
+    h.x = at(92, 0).x - 8
+    run('jump+up', 30)
+    run('up', 900)
+    run('', 20)
+    assert.ok(h.hold, 'she hangs there and waits')
+    run(way + '+jump', 60)
+    run('', 60)
+    assert.ok(h.ground && h.y <= at(col, 16).y, `${way}: she came to ${colOf(h.x)}`)
+  }
+})
+
+test('The leaves of the hoist forgive a short run and a long one', () => {
+  const rows = [41, 38, 35, 32, 29, 26, 23, 20, 17]
+  const { h, run } = begin(66, 44, { found: ['on:mines/heart'] })
+  for (const [n, row] of rows.slice(0, -1).entries())
+    for (const steps of [2, 12, 22]) {
+      const [col, way] = n % 2 ? [73, 'left'] : [66, 'right']
+      Object.assign(h, { ...at(col, row), vx: 0, vy: 0, ground: null })
+      run('', 20)
+      run(way, steps)
+      run(way + '+jump', 60)
+      run('', 40)
+      near(h.y, at(0, rows[n + 1]).y, 4, `from row ${row} after ${steps} steps`)
+    }
+})
+
 // 6, One Too Many.
 
 const lampRoom = (more) => {

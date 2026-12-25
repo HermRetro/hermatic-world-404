@@ -62,10 +62,13 @@ const leaves = [
 // They open when the heart has sung, and stay.
 const sung = [
   // From the trestle up the hoist into the Lamp Room.
-  ...[41, 35, 29, 23].map((row) => at(65, row, leaf({ id: 'leaf-hoist-' + row, side: -1, post: true }))),
-  ...[38, 32, 26].map((row) => at(73, row, leaf({ id: 'leaf-hoist-' + row, side: 1, post: true }))),
-  at(72, 20, leaf({ id: 'leaf-hoist-20', side: 1, dx: 24, post: true })),
-  at(66, 17, leaf({ id: 'leaf-hoist-17', side: -1 })),
+  ...[41, 35, 29, 23].map((row) =>
+    at(66, row, leaf({ id: 'leaf-hoist-' + row, side: -1, wide: 3, post: true })),
+  ),
+  ...[38, 32, 26, 20].map((row) =>
+    at(73, row, leaf({ id: 'leaf-hoist-' + row, side: 1, wide: 3, post: true })),
+  ),
+  at(67, 17, leaf({ id: 'leaf-hoist-17', side: -1, wide: 3 })),
   // Over the shoulders of the heart to the east balcony.
   at(96, 41, leaf({ id: 'leaf-heart-41', side: 1 })),
   at(96, 38, leaf({ id: 'leaf-heart-38', side: 1 })),

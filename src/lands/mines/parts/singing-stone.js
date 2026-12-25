@@ -42,21 +42,36 @@ function sound(it, w, after = null) {
   sing(it, w, { voice: 'high', range, after, over: 26 })
 }
 
+// She takes it up only where there is room for it over her head. Under a low lintel it rolls on, back to the
+// nearest place where there is.
+const [high, looks, rolls] = [54, 64, 70]
+const cramped = (it, w, x) =>
+  [-12, 12].some((u) => w.plane.filled(Math.round(x + u), it.y - high, it.y - it.h - 2))
+function wayOut(it, w) {
+  for (let far = 8; far <= looks; far += 8)
+    for (const way of [-1, 1]) {
+      const x = it.x + way * far
+      if (!cramped(it, w, x) && !w.plane.filled(Math.round(x), it.y - 8, it.y - 2)) return way
+    }
+  return 0
+}
+
 /** The singing stone of the lower hall. It goes back to its crate when nobody has seen it for a while. */
 export const singingStone = (options) => {
-  const { high } = tones
+  const { high: tone } = tones
   const one = load({
     name: 'singing-stone',
     w: 14,
     h: 18,
     weight: 0.6,
-    paint: [(b, w, h) => drawn(b, w, h, high.dull), (b, w, h) => drawn(b, w, h, high.lit)],
+    paint: [(b, w, h) => drawn(b, w, h, tone.dull), (b, w, h) => drawn(b, w, h, tone.lit)],
     start: (it) => (it.rang = -99),
     step(it, w) {
       it.pose = w.time - it.rang < 0.5 ? 1 : 0
       // Out of her hands and lying still: she has set it down.
-      if (w.carried === it) it.held = true
-      else if (it.held && !it.vx && !it.vy) {
+      if (w.carried === it) return void (it.held = true)
+      if (it.under && !it.vx && !it.vy && cramped(it, w, it.x)) it.vx = rolls * wayOut(it, w)
+      if (it.held && !it.vx && !it.vy) {
         it.held = false
         laid(it, w)
       }
@@ -71,7 +86,7 @@ export const singingStone = (options) => {
   const { paint } = one.kind
   one.kind.paint = (it, b, w, t) => {
     paint(it, b, w, t)
-    emit(b.ctx, it.x, it.y - 9, 34, high.glow, w.time - it.rang < 0.5 ? 1 : 0.45)
+    emit(b.ctx, it.x, it.y - 9, 34, tone.glow, w.time - it.rang < 0.5 ? 1 : 0.45)
   }
   return { ...one, voice: 'high' }
 }

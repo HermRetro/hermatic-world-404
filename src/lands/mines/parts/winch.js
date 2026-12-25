@@ -17,7 +17,9 @@ const kind = {
     if (Math.floor((it.out * it.long * size) / 16) !== link)
       w.noise('chain', it.x, it.y, { volume: 0.55 })
   },
-  rope: (it) => (it.out === 1 ? [it.x, it.y - 60, it.y + it.long * size] : null),
+  // Up to the wheel, where the beam stops her head: she hangs there and does not climb out into the air.
+  rope: (it) => (it.out === 1 ? [it.x, it.y - 84, it.y + it.long * size] : null),
+  box: (it) => ({ left: it.x - 65, right: it.x + 65, top: it.y - 101, bottom: it.y - 93 }),
   paint(it, b) {
     const [x, y] = [R(it.x), it.y]
     const top = y - 96

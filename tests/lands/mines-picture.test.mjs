@@ -159,7 +159,7 @@ test('Every step of crystal has something it grows out of', () => {
   for (const it of leaves) {
     const y = it.y - 6
     if (it.post) {
-      const x = it.x + it.side * 21
+      const x = it.x + it.side * (it.w / 2 + 5)
       const near = posts.some((one) => Math.abs(Math.abs(one.x - x) - (one.w / 2 - 11)) < 6)
       if (!(near && y > posts[0].y - posts[0].h)) loose.push(it.name + ' has no post')
     } else if (it.side) {
