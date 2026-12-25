@@ -42,9 +42,9 @@ export const squares = {
   // brass with one rivet
   'clockwork-2': { from: 'brick', lies: ['clockwork', 9448, 724], home: ['clockwork'] },
   // plum plush with a brass button
-  'clockwork-3': { from: 'brick', lies: ['clockwork', 9288, -28], home: ['sleeper', 10408, -1708] },
+  'clockwork-3': { from: 'brick', lies: ['clockwork', 9256, -28], home: ['sleeper', 10408, -1708] },
   // white enamel, a figure 7
-  'clockwork-4': { from: 'brick', lies: ['clockwork', 6392, 884], home: ['road', 6392, 38] },
+  'clockwork-4': { from: 'brick', lies: ['clockwork', 6392, 868], home: ['road', 6392, 38] },
   // bark with a whole knothole
   'canopy-1': { from: 'brick', lies: ['canopy', -2104, -1020], home: ['canopy', -2408, -1244] },
   // honeycomb
