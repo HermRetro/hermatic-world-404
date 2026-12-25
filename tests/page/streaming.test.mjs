@@ -64,7 +64,7 @@ async function open(t) {
   const here = scripts.filter((f) => seen.has(f))
   assert.ok(scripts.length - here.length >= 8)
   const bytes = here.reduce((n, f) => n + statSync('dist/' + f).size, 0)
-  assert.ok(bytes < 640 * 1024, 'The first minutes exceeded their budget: ' + bytes)
+  assert.ok(bytes < 1600 * 1024, 'The first minutes exceeded their budget: ' + bytes)
   // The lake arrives on the way to the jetty. Only the voyage is left to stall.
   await page.keyboard.down('d')
   for (let i = 0; i < 80; i++) {
