@@ -1,5 +1,6 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { sense } from '../../body.js'
+import { wayOf } from '../../keys.js'
+import { sense } from '../../sense.js'
 import { footOf } from '../../boxes.js'
 
 /** What is round starts to roll when she walks into it. */
@@ -21,7 +22,7 @@ export function balance(it, w, h, input, dt) {
     return
   }
   it.ridden = true
-  const way = Number(!!input.right) - Number(!!input.left)
+  const way = wayOf(input)
   if (way) it.vx += clamp(way * it.kind.pace - it.vx, -420 * dt, 420 * dt)
   h.vx = clamp((it.x - h.x) * 8, -70, 70)
 }

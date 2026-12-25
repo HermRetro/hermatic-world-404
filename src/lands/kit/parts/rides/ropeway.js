@@ -1,6 +1,6 @@
 import * as art from './art.js'
 import { emit } from '../../../../lighting/lights.js'
-import { ride } from '../../ride.js'
+import { ride } from './ride.js'
 import { along, overhead } from './rails.js'
 import { ink, violet, red, rose, peach, cream } from '../../../../art/brush.js'
 import { wood, iron, brass } from './art.js'
@@ -139,7 +139,6 @@ export const ropeway = ride({
   seat: { y: 4 },
   deck: { half: 16, up: 4 },
   sag: 34,
-  cable: rise,
   pull: 0.6,
   bore: { w: 60, h: 92 },
   run: 'pulley',

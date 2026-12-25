@@ -1,6 +1,7 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { cream } from '../../../../art/brush.js'
-import { crouch, sense, stature } from '../../body.js'
+import { crouch, stature } from '../../body.js'
+import { sense } from '../../sense.js'
 import { boxFits, footOf } from '../../boxes.js'
 import { carries, sunk } from './ground.js'
 import { holderOf, rehome, replant, steady } from './holders.js'
@@ -8,11 +9,11 @@ import { lent } from './lent.js'
 import { imageOf, shapeOf } from './pictures.js'
 import { count, heap, rejoin, restack } from './pile.js'
 import { balance, roll } from './roll.js'
-import { upended } from './side.js'
+import { upended } from '../../paint/upended.js'
 import { tumble } from './tumble.js'
 import { prompts } from '../../../words.js'
 
-export { entrust, hand, holderOf, release } from './holders.js'
+export { entrust, hand, holderOf, lay, release } from './holders.js'
 
 const edge = 4
 const over = 10

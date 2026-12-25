@@ -164,6 +164,29 @@ function lifted(own) {
   return place
 }
 
+test('one that is held somewhere until a signal comes does not try to run away before', () => {
+  const { w, h, land, run } = at(0, 1, 60)
+  const spot = { x: h.x + 40, y: h.y }
+  const own = square({
+    from: 'brick',
+    id: 'frozen',
+    trust: 'thaw',
+    tame: true,
+    place: () => [spot.x, spot.y],
+  })
+  const it = w.add(land, { ...own, ...spot })
+  const modes = new Set()
+  const look = () => (modes.add(it.mode), false)
+  run('right', 20, look)
+  run('jump', 200, look)
+  w.call('thud', h.x, h.y, h, 200)
+  run('', 200, look)
+  assert.deepEqual([...modes], ['wait'])
+  assert.deepEqual([it.x, it.y], [spot.x, spot.y])
+  w.set(land, 'thaw', true)
+  assert.ok(run('', 60, () => it.trusts))
+})
+
 test('whoever comes to her counts as hers, and lies in the save', () => {
   const place = friends()
   place.run('', 20)
@@ -237,6 +260,29 @@ test('it follows her far from its own land', () => {
   run('', 60)
   assert.ok(it.mode === 'follow' && Math.abs(it.x - h.x) < 80, it.mode + ' ' + (it.x - h.x))
   assert.ok(!w.awake.some((one) => one.art === 'clockwork-1'), 'the others sleep')
+})
+
+test('it steps on what can leave only for as long as that says it is firm', () => {
+  const [x, y] = [left + 320, floorOf(1) - 16]
+  const kind = { paint() {}, box: () => ({ left: x - 80, right: x + 80, top: y, bottom: y + 16 }) }
+  const block = { kind, id: 'block', x, y: y + 16, w: 160, h: 16 }
+  const place = open(
+    { ...bench, things: [...bench.things, block] },
+    // Beside the ground it comes from, not yet upon the block.
+    { x: x - 40, y: y + 16, found: ['square:marsh-2', 'with:marsh-2'] },
+  )
+  const { run, thing, w, h } = place
+  run('right', 60)
+  run('', 120)
+  const it = w.awake.find((one) => one.art === 'marsh-2' && one.mode === 'follow')
+  const gap = () => Math.round(h.x - it.x)
+  assert.ok(gap() > 60, 'it waits where there was ground last: ' + gap())
+  thing('block').firm = true
+  run('', 120)
+  assert.ok(gap() < 45 && Math.abs(it.y - y) < 2, 'it comes up to her: ' + gap())
+  thing('block').firm = false
+  run('', 120)
+  assert.ok(gap() > 60, 'and goes back: ' + gap())
 })
 
 test('the tune about home calls it from farther off', () => {

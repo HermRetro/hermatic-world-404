@@ -167,5 +167,3 @@ export function trailing({ d }, x, y, long, stem, leaf) {
 }
 
 export const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u))
-/** Moves a number towards a goal, never faster than `step`. */
-export const toward = (n, goal, step) => n + Math.max(-step, Math.min(step, goal - n))

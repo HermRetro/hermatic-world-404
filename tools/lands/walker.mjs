@@ -1,8 +1,10 @@
 // Her real body, let loose on a land. From any place she can be, `tries` runs, jumps, climbs and swims
 // through walk() and tells `meet` about every square she comes to rest in. explore.mjs decides where from.
-import { fits, footingAt, crouch, sense } from '../../src/lands/kit/body.js'
+import { fits, footingAt, crouch } from '../../src/lands/kit/body.js'
+import { sense } from '../../src/lands/kit/sense.js'
 import { body as at } from './world.mjs'
 import { ropeAt } from '../../src/lands/kit/climb.js'
+import { bodily } from './poses.mjs'
 import { walk } from '../../src/lands/kit/walk.js'
 import {
   solid,
@@ -27,8 +29,16 @@ export const palms = 18
 const plunging = 160
 // A leap that only works closer to the edge than this many pixels is a matter of luck.
 const slack = 4
+// Air that carries the open umbrella is left at every so many pixels of the way up, and at its top once it has
+// not taken her any higher for so many steps.
+const floorsOfAir = 48
+const bobbing = 24
+// From so far beside it she gets into it in one leap.
+const beside = 100
 // Where the rules look for the rope she hangs from.
 const grips = [26, 18, 1]
+// So many pixels up the handheld eases her where the ground of the two pages differs a little.
+const ease = 10
 
 const copy = (h) => ({ ...h, hold: h.hold && { ...h.hold }, beneath: undefined })
 const none = {}
@@ -43,7 +53,8 @@ const side = (d, more) => (d ? { left: d < 0, right: d > 0, ...more } : { ...mor
  *   `link(number)` for a place she would come to as before; `brush(h)` for every step, answered with the square
  *   of her feet, or -1 outside;
  *   `near(h)` before every step, so that what is around her is there;
- *   `tools` lets what she carries act, `page` lets her walk through the old page, `load` is on her head
+ *   `tools` lets what she carries act, `page` lets her go on the old page, `load` is on her head. There is an old page
+ *   only near what differs on it, everywhere else a place on it is the place of today
  */
 export function walker(
   w,
@@ -72,7 +83,7 @@ export function walker(
   let log = { met: [], squares: [] }
   const logs = [log]
   const meet = (kind, h) => {
-    const { n, known } = found(kind, h)
+    const { n, known } = found(kind, h.old && !differs?.(h) ? { ...h, old: false } : h)
     log.met.push(n)
     return known
   }
@@ -94,8 +105,9 @@ export function walker(
     (keys.right ? 2 : 0) +
     (tools && keys.held ? 4 : 0) +
     (h.gliding ? 8 : 0) +
-    // More than sixteen of these would run out of whole numbers.
-    (h.turned ? 0.5 : 0)
+    // Halves and quarters, so as not to run out of whole numbers.
+    (h.turned ? 0.5 : 0) +
+    (h.old ? 0.25 : 0)
   function before(h, keys, look) {
     const state = alike(h, keys)
     const past = falls.get(state)
@@ -127,9 +139,10 @@ export function walker(
     near(h)
     // Whatever her tools were doing in the try before is over.
     if (tools) w.gear.drop(h)
+    h.old = h.looking = !!place.old
     if (place.kind === hang) {
       const s = sense(h)
-      const rope = grips.map((up) => ropeAt(w, Math.round(h.x), h.y - s * up)).find(Boolean)
+      const rope = grips.map((up) => ropeAt(w, Math.round(h.x), h.y - s * up, h.old)).find(Boolean)
       if (!rope) return null
       h.hold = { kind: 'rope', travel: 0, ...rope }
       // On a rope she comes to its middle by herself.
@@ -148,6 +161,7 @@ export function walker(
     w.hero = one
     near(one)
     if (tools) w.gear.drop(one)
+    one.old = one.looking = !!h.old
     return one
   }
 
@@ -167,7 +181,7 @@ export function walker(
       !h.hold &&
       !h.low &&
       !(h.grip > 0) &&
-      ropeAt(w, Math.round(h.x), h.y - sense(h) * palms)
+      ropeAt(w, Math.round(h.x), h.y - sense(h) * palms, h.old)
     )
       meet(hang, h)
     return true
@@ -234,7 +248,7 @@ export function walker(
   }
   const spotOf = (h) =>
     colOf(h.swimming ? h.x : Math.round(h.x)) * 65536 + rowOf(h.turned ? h.y : h.y - 1)
-  const place = (h) => ({ x: h.x, y: h.y, low: h.low, ground: h.ground, turned: h.turned })
+  const place = (h) => ({ x: h.x, y: h.y, low: h.low, ground: h.ground, turned: h.turned, old: h.old })
   // How far from the middle of its square a place is.
   const offset = (p) => Math.abs(p.x - leftOf(colOf(p.x)) - size / 2)
 
@@ -296,6 +310,63 @@ export function walker(
       return side(steer(n), { jump: n === 0 || press, held: true })
     }
     follow(h, keys, { calm: 60 })
+  }
+
+  // Whatever moves the air at a place.
+  const airAt = (x, y) =>
+    w.awake.find((it) => Math.abs(it.x - x) < it.w / 2 && y <= it.y + 6 && y > it.y - it.h)
+  /**
+   * Under the open umbrella into the air that carries her, up in its middle until she has risen by `most`, and
+   * then off to the side `d`. What she comes into on the way there takes her to its top as well. Answers how far
+   * it took her.
+   */
+  function rise(h, into, d, most) {
+    let open = false
+    let from = 0
+    let highest = 0
+    let still = 0
+    let air = null
+    const left = new Set()
+    const keys = (n, now) => {
+      const s = sense(now)
+      const press = n > 0 && !open && now.vy * s > 0
+      open ||= press
+      const found = airAt(now.x, now.y)
+      if (found && found !== air && !left.has(found) && now.gliding) {
+        air = found
+        from = now.y
+        still = 0
+      }
+      const risen = air ? (from - now.y) * s : 0
+      if (air) {
+        still = now.vy * s < -4 ? 0 : still + 1
+        if (left.size === 0) highest = Math.max(highest, risen)
+        if (still > bobbing || (left.size === 0 && risen >= most)) {
+          left.add(air)
+          air = null
+        }
+      }
+      const goal = air ?? (left.size ? null : into)
+      const off = goal && goal.x - now.x - now.vx * 0.2
+      const way = goal ? (Math.abs(off) > 6 ? Math.sign(off) : 0) : d
+      return side(way, { jump: n === 0 || press, held: true })
+    }
+    follow(h, keys, { calm: Infinity })
+    return highest
+  }
+  function upInAir(at) {
+    const near = (it) =>
+      Math.abs(it.x - at.x) < it.w / 2 + beside && at.y <= it.y + 60 && at.y > it.y - it.h
+    for (const into of w.awake.filter(near))
+      for (const d of [-1, 1])
+        for (let most = Infinity, top = 0; most > 0; most = Math.min(most, top) - floorsOfAir) {
+          const h = body(at)
+          if (!h || h.low || h.swimming) return
+          const risen = rise(h, into, d, most)
+          if (most === Infinity) top = risen
+          // No more than a jump would do.
+          if (top < floorsOfAir) break
+        }
   }
 
   function jumps(at, hard) {
@@ -379,37 +450,67 @@ export function walker(
     }
   }
 
-  // Along the old page with the screen before her eyes, and out of it wherever there is room for her. She
-  // walks slowly there and does not jump.
-  function lookThrough(at, d) {
-    const h = body(at)
-    if (!h) return
-    const now = { ...h, old: false }
-    h.old = h.looking = true
-    if (!fits(w, h, h.x, h.y)) return
-    let square = spotOf(h)
-    for (let n = 0; n < 1400; n++) {
-      const x = h.x
-      if (!step(h, side(d)) || (h.ground && Math.abs(h.x - x) < 0.05)) return
-      if (!h.ground || spotOf(h) === square) continue
-      square = spotOf(h)
-      Object.assign(now, { x: h.x, y: h.y })
-      const [u, v] = [Math.round(h.x), Math.round(h.y)]
-      if (!fits(w, now, u, v)) continue
-      now.ground = footingAt(w, now, u, v)
-      if (now.ground) meet(stand, place(now))
+  // The handheld up or down where she is, by the rules of gear/handheld.js. False where there is no room for her.
+  function turn(h, old) {
+    const now = { ...h, old }
+    const [x, y, s] = [Math.round(h.x), Math.round(h.y), sense(h)]
+    for (const low of old || h.low || !h.ground ? [h.low] : [false, true])
+      for (let n = 0; n <= ease; n++) {
+        now.low = low
+        if (!fits(w, now, x, y - s * n)) continue
+        Object.assign(h, { old, looking: old, low, y: n ? y - s * n : h.y })
+        if (h.hold && !grips.some((up) => ropeAt(w, x, h.y - s * up, old))) h.hold = null
+        h.ground = h.hold ? null : footingAt(w, h, x, Math.round(h.y))
+        return true
+      }
+    return false
+  }
+  // What comes of it: she stands or hangs there, or she falls.
+  function turned(at, old) {
+    for (const d of [0, -1, 1]) {
+      const h = body(at)
+      if (!h || !turn(h, old)) return
+      if (h.hold) return void meet(hang, h)
+      if (h.ground) return void meet(stand, place(h))
+      follow(h, () => side(d))
+    }
+  }
+  // With the screen before her eyes she walks slowly and neither jumps nor crawls, but a rope of the old page
+  // carries her like any other.
+  function look(at) {
+    if (at.kind === hang) climbing(at, false)
+    else if (at.kind === swim) swimming(at, false)
+    else for (const d of [-1, 1]) follow(body(at), () => side(d))
+    turned(at, false)
+  }
+  // A leap at whose top she raises the screen.
+  function lookAloft(at) {
+    for (const d of [-1, 0, 1]) {
+      const h = body(at)
+      if (!h || h.low || h.swimming) return
+      let up = false
+      const keys = (n, now) => {
+        if (n && !up && now.vy * sense(now) >= 0) {
+          up = true
+          turn(now, true)
+        }
+        return side(d, { jump: n === 0, held: true })
+      }
+      follow(h, keys, { calm: Infinity })
     }
   }
 
   return {
     take,
     body,
+    /** Whether the old page differs near a place, for whoever can see it. */
+    differs: (at) => !!differs?.(at),
     /** Whether she has just leapt from the very end of the ground. */
     onBrink: () => brink,
     /** The leaps over an edge once more, from a few pixels before it. */
     leapEarly(at) {
       for (const d of [-1, 1]) {
-        const h = at.kind === stand && along(at, d, { early: slack })
+        const h = at.kind === stand && !at.old && along(at, d, { early: slack })
         if (h && !h.low) leap(again(h), () => d, full)
       }
     },
@@ -423,6 +524,8 @@ export function walker(
     follow,
     /** The moves that always pay: a few steps to each side, up and down a rope, a few strokes. */
     stroll(at) {
+      if (at.old) return look(at)
+      if (differs?.(at)) turned(at, true)
       if (at.kind === hang) return climbing(at, false)
       if (at.kind === swim) return swimming(at, false)
       over(at, -1)
@@ -430,10 +533,11 @@ export function walker(
       const under = plane.bitsAt(colOf(at.x), rowOf(at.y))
       if (under & (ledge | climb) || w.floors.length || w.ropes.length || w.boxes.some((b) => b.ledge))
         dropThrough(at)
-      if (differs?.(at)) for (const d of [-1, 1]) lookThrough(at, d)
     },
     /** What she could do from there with the umbrella open. */
     glide(at) {
+      if (at.old) return
+      upInAir(at)
       for (const d of [-1, 1]) {
         for (const steer of steers) {
           const h = body(at)
@@ -448,6 +552,8 @@ export function walker(
     leap(at, hard = false) {
       if (at.kind === hang) return climbing(at, true)
       if (at.kind === swim) return swimming(at, true)
+      if (at.old) return
+      if (differs?.(at)) lookAloft(at)
       over(at, -1, true)
       over(at, 1, true)
       jumps(at, hard)
@@ -494,18 +600,30 @@ const thorny = (land) => {
 const torn = (land) => {
   const [now, ...others] = land.pages.values()
   const differs = (page, i) => page.bits[i] !== now.bits[i] || page.stuff[i] !== now.stuff[i]
-  return nearAny(land, (i) => others.some((page) => differs(page, i)), 4)
+  // What is only there today, or only then, makes a difference as well.
+  const lone = new Set()
+  const { cols, rows } = land.sheet
+  for (const it of land.things) {
+    if (!(it.era || it.page) || !bodily(it) || !Number.isFinite(it.x)) continue
+    for (let y = it.y - it.h; y <= it.y; y += size)
+      for (let x = it.x - it.w / 2; x <= it.x + it.w / 2; x += size) {
+        const [c, r] = [colOf(x) - land.col0, rowOf(y) - land.row0]
+        if (c >= 0 && c < cols && r >= 0 && r < rows) lone.add(r * cols + c)
+      }
+  }
+  return nearAny(land, (i) => lone.has(i) || others.some((page) => differs(page, i)), 4)
 }
 
 /**
  * Every square that could hold her, if only she got there: room to stand or to crawl on something, a rope
- * or water. Asked of the ground as it is painted, because natural floors leave their squares.
+ * or water. Asked of the ground as it is painted, because natural floors leave their squares. `old` asks whoever
+ * looks through the handheld.
  */
-export function goals(w, land, sheet = land.sheet) {
+export function goals(w, land, sheet = land.sheet, old = false) {
   const { cols, rows, bits, lean } = sheet
   const open = (c, r) => r >= 0 && r < rows && !(bits[r * cols + c] & solid)
   const list = new Uint8Array(cols * rows)
-  const h = { old: false, dropping: 0 }
+  const h = { old, dropping: 0 }
   const holds = (c, r) => {
     const x = leftOf(land.col0 + c)
     const y = topOf(land.row0 + r)

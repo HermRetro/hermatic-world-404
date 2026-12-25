@@ -10,8 +10,10 @@ import { air, colOf, rowOf, rowsOf, wide, tall } from '../tiles.js'
 // the middle of the picture exactly when the camera is at (x, y).
 const R = Math.round
 
-// She stands a little below the middle of the picture. The rules use this
-// instead of the camera, which only exists where somebody is watching.
+/**
+ * She stands so far below the middle of the picture. The rules use this instead of the camera, which only
+ * exists where somebody is watching; whoever draws an actor of a land needs it as well.
+ */
 export const lift = 44
 
 /**
@@ -189,9 +191,11 @@ function frame(ctx, layer, scene, alpha) {
     right: left + W,
     bottom: top + H,
     foot: R(layer.y * layer.rate),
-    // A light far away must not shine through the rock in front of it.
+    // A light far away must not shine through the rock in front of it. Whoever paints it may have moved or turned
+    // the picture round.
     shine(x, y, radius, color, power = 1) {
-      if (w.plane.bitsAt(colOf(x + dx), rowOf(y + dy)) & air)
+      const { a = 1, d = 1, e, f } = ctx.getTransform()
+      if (w.plane.bitsAt(colOf(x * a + e + ox), rowOf(y * d + f + oy)) & air)
         emit(ctx, x, y, radius, color, power * alpha)
     },
     /** Draws a piece of this layer somewhere else, as if it had been cut out. */

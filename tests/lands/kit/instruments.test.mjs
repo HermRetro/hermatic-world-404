@@ -121,6 +121,19 @@ test('Winding again fills it up, and a second winding does not add to the first'
   assert.ok(run('', seconds(2.5), () => !on(game, 'gate')))
 })
 
+test('While she winds it once more it does not run down under her hand', () => {
+  const game = start(5)
+  const { h, run } = game
+  run('use')
+  run('', 140)
+  assert.ok(on(game, 'gate'))
+  run('', 120 * 60, () => game.thing('gatekey').until - game.w.time < 0.3)
+  run('use')
+  const seen = new Set()
+  run('', 140, () => (seen.add(on(game, 'gate')), !h.hold))
+  assert.deepEqual([...seen], [true])
+})
+
 test('A hole that is wound for good stays so after loading, one that runs does not', () => {
   const game = start(18)
   const { w, run, thing } = game

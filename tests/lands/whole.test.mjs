@@ -74,6 +74,19 @@ test('What lies in one of two homes, and never in both, is there once', () => {
   assert.equal(twice(lies([3, 17], '!moved'), lies([5, 17], 'moved'), lies([7, 17], 'moved')).length, 1)
 })
 
+test('A lantern that can be looked at from two places is one lantern, and counts where the first look is from', () => {
+  const [{ x, y }] = promisesOf('still').filter(({ name }) => name === 'lantern:still')
+  const seenFrom = (...places) => {
+    const start = (it) => {
+      it.land.state.behind = { far: places.map((from) => ({ name: 'lantern:still', from })) }
+    }
+    const told = faults([still([at(3, 17, { id: 'far', kind: { start }, w: 8, h: 8 })])])
+    return told.filter((line) => /lantern/.test(line))
+  }
+  assert.deepEqual(seenFrom({ x, y }, { x: x + 900, y }), [])
+  assert.match(seenFrom({ x: x + 900, y }, { x, y })[0], /^still has lantern:still at /)
+})
+
 test('A great square that a land has given ways of its own is still that one', () => {
   const ride = big({ art: 'still' })
   const missing = (things) =>

@@ -1,3 +1,5 @@
+import { above, bell, flute, harp, reed, soundOf } from './players.js'
+
 // A two-bar call crosses the lake. Each place answers in the same D major
 // pentatonic scale, so changing regions needn't interrupt a ringing note.
 const scale = [62, 64, 66, 69, 71]
@@ -19,10 +21,6 @@ export const melody = [
   { 1: 1, 3: 2, 5: 1, 8: 0 },
 ]
 export const bass = [50, 43, 47, 45, 50, 43, 45, 50, 47, 42, 43, 45, 47, 43, 45, 50]
-const flute = { wave: 'triangle', cutoff: 1600, attack: 0.11, length: 3.8 }
-const harp = { wave: 'triangle', cutoff: 2900, attack: 0.008, length: 2.6 }
-const reed = { wave: 'square', cutoff: 780, attack: 0.055, length: 1.8 }
-const bell = { wave: 'sine', cutoff: 4200, attack: 0.006, length: 5 }
 
 function theme(voice, shift, surface, water = 0, wind = 1) {
   return { voice, shift, surface, water, wind }
@@ -61,19 +59,53 @@ export function signal(key, unit, gain) {
   }))
 }
 
-export function score(tick, { theme, night, intensity, ride, interior }, eighth) {
-  const bar = Math.floor(tick / 8) % bass.length
-  const beat = tick % 8
+// When a square has found its way back, one more player knows the answer.
+// At first only the long last note, then the approach to it, finally the pickup.
+export function answer(home, beat, root, eighth, gain) {
+  if (!home || !gain) return []
+  const i = [0, 3, 5].indexOf(beat)
+  if (i < 0 || (i === 1 && home < 4) || (i === 0 && home < 12)) return []
+  return [
+    {
+      wave: 'triangle',
+      hz: hz(above(root, [12, 14, 7][i])),
+      pan: -0.45,
+      gain: gain * (0.72 + 0.28 * Math.min(1, home / 24)),
+      duration: Math.min(5, eighth * [4, 2.5, 5][i]),
+      attack: 0.17,
+      cutoff: 980,
+    },
+  ]
+}
+
+// Four statements, each with a different space after it. The train runs through.
+const song = bass.length * 8
+const spaces = [32, 16, 48, 0]
+const cycle = spaces.reduce((sum, rest) => sum + song + rest, 0)
+function passage(tick) {
+  let at = tick % cycle
+  for (const [part, rest] of spaces.entries()) {
+    if (at < song + rest) return { part, at }
+    at -= song + rest
+  }
+}
+
+export function score(tick, { theme, night, intensity, ride, interior, rain = 0, home = 0 }, eighth) {
+  const { part, at } = passage(tick)
+  if (at >= song && !ride) return []
+  const time = at % song
+  const bar = Math.floor(time / 8)
+  const beat = time % 8
   const root = bass[bar]
   const notes = []
   const quiet = theme === themes.silent
-  if (!beat && !quiet) {
+  if (!beat && !quiet && (ride || part !== 1 || bar % 2 === 0)) {
     notes.push(
-      { hz: hz(root - 12), gain: 0.09, attack: 0.08, duration: 7.9 * eighth },
+      { hz: hz(root - 12), gain: 0.073, attack: 0.1, duration: 7.9 * eighth },
       {
         hz: hz(root + 7),
         wave: 'triangle',
-        gain: 0.034,
+        gain: 0.04,
         attack: 0.36,
         duration: 9 * eighth,
         pan: -0.28,
@@ -82,35 +114,39 @@ export function score(tick, { theme, night, intensity, ride, interior }, eighth)
   }
 
   if (bar === bass.length - 1 && beat === 2) notes.push(...signal(quiet ? 74 : 62, eighth, 0.036))
-  const degree = melody[Math.floor(bar / 2)][tick % 16]
+  const degree = melody[Math.floor(bar / 2)][time % 16]
   if (degree !== undefined && (!quiet || !beat)) {
-    const { wave, attack, cutoff, length } = theme.voice
     const key = pitch(degree + theme.shift)
-    const gain = 0.064 - 0.019 * night
-    notes.push({
-      wave,
-      attack,
-      hz: hz(key),
-      gain,
-      pan: 0.18,
-      duration: length * eighth,
-      cutoff: cutoff * (1 - 0.4 * interior),
-    })
+    const gain = (0.073 - 0.014 * night) * (part === 2 ? 0.87 : 1)
+    const shade = Math.min(1, interior * 0.7 + night * 0.26 + rain * 0.36)
+    const notesOf = soundOf(theme.voice, hz(key), eighth, gain, shade, tick)
+    notes.push(...notesOf.map((one) => ({ ...one, pan: 0.18 })))
     // The upper partial separates into a distant echo as evening falls.
-    if (theme.voice === bell || night > 0.05)
+    if (night > 0.05)
       notes.push({
         hz: hz(key + 12),
+        attack: 0.08,
         duration: 2.5 * eighth,
         pan: -0.42,
-        gain: gain * (theme.voice === bell ? 0.25 : 0.28 * night),
+        gain: gain * 0.19 * night,
         delay: night * eighth,
       })
-  }
-
-  if (intensity > 0.05 && !quiet) {
-    if (beat % 2 || ride)
+    if (rain > 0.1 && !quiet && !(beat % 2))
       notes.push({
-        hz: hz(root + [0, 7, 12, 19, 7, 14, 12, 7][beat]),
+        hz: hz(key - 12),
+        attack: 0.05,
+        gain: 0.03 * rain,
+        duration: 3 * eighth,
+        delay: eighth * 0.5,
+        pan: -0.24,
+      })
+  }
+  if (!quiet && bar % 2) notes.push(...answer(home, beat, root, eighth, 0.034))
+
+  if (intensity > 0.05 && !quiet && (ride || part !== 2)) {
+    if (ride || (beat % 2 && (part !== 1 || beat === 3)))
+      notes.push({
+        hz: hz(above(root, [0, 7, 12, 19, 7, 14, 12, 7][beat])),
         wave: 'triangle',
         cutoff: 1200,
         duration: 1.35 * eighth,

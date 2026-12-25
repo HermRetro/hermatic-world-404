@@ -2,8 +2,9 @@ import { ink, cream } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { shiftX } from '../../body.js'
 import { speck } from '../../paint/raster.js'
-import { looks, pilot, casing, span, reveal, toward } from '../machinery.js'
-import { inside, wrap } from './shared.js'
+import { looks, pilot, casing, span, reveal } from '../movers/machinery.js'
+import { toward, mod } from '../../numbers.js'
+import { inside } from './shared.js'
 
 const R = Math.round
 const S = Math.sin
@@ -135,7 +136,7 @@ function air(it, b, w) {
   const count = Math.min(26, 4 + R((wide * long) / 900))
   for (let n = 0; n < count; n++) {
     const own = speck(n, 41)
-    const at = wrap(it.run * (0.8 + own * 0.7) + speck(n, 42) * long * 2, long)
+    const at = mod(it.run * (0.8 + own * 0.7) + speck(n, 42) * long * 2, long)
     const k = at / long
     const side =
       4 +

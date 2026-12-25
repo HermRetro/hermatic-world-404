@@ -4,7 +4,7 @@ import { open } from '../../helpers/land.mjs'
 import { lane } from '../../helpers/lane.mjs'
 import { at as square } from '../../../src/lands/kit/place.js'
 import { campfire } from '../../../src/lands/kit/parts/fire/campfire.js'
-import { person } from '../../../src/lands/kit/parts/people.js'
+import { person } from '../../../src/lands/kit/parts/folk/person.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 import { fits } from '../../../src/lands/kit/body.js'
 import { prompt } from '../../../src/lands/index.js'
@@ -412,6 +412,9 @@ test('Someone looks out when she knocks', () => {
   run('', 5)
   h.x = pane.x
   run('jump', 25, () => w.target(h)?.it === pane)
+  h.hold = { kind: 'rope' }
+  assert.equal(w.target(h), null, 'from a rope nobody knocks')
+  h.hold = null
   run('use')
   assert.ok(w.time - pane.knocked < 1)
   run('', 240)

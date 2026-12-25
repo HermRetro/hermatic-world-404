@@ -42,9 +42,15 @@ const cut = { ...hole, x: hole.x % card.w, y: hole.y % card.h }
 
 test('Sixteen cards stand where their words say, and every one is painted to its edges', () => {
   assert.deepEqual([...order, 'pim'].sort(), Object.keys(postcards).sort())
+  const positions = [
+    ['top left', 'Next to Ash', 'Next along the top', 'top right'],
+    ['Below Ash', 'Beside Luz', 'right of Nell', 'right end of the street'],
+    ['Below Luz', 'Beside Toma', 'right of Fen', 'right end of the bench'],
+    ['bottom left', 'right of Ren', 'Beside the boat', 'bottom right'],
+  ]
   for (const who of order) {
     const [col, row] = place(who)
-    assert.ok(postcards[who].front.startsWith(`Row ${row + 1}, column ${col + 1}.`), who)
+    assert.ok(postcards[who].front.includes(positions[row][col]), who)
     const { data } = faceOf(who)
     for (let n = 3; n < data.length; n += 4) assert.equal(data[n], 255, who)
   }

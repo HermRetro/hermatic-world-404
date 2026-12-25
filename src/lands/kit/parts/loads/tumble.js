@@ -1,6 +1,6 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { cream } from '../../../../art/brush.js'
-import { sense } from '../../body.js'
+import { sense } from '../../sense.js'
 import { boxFits, footOf, shove } from '../../boxes.js'
 import { bends, carries, footing, gapToFloor, hold, lean } from './ground.js'
 
