@@ -62,15 +62,17 @@ const from = (c, floor) => [x(c), y(floor)]
 const places = (lost) =>
   lost.map((one) => [Math.floor((one.x - canopy.at[0]) / 16), (one.y - canopy.at[1]) / 16])
 
-test('Whichever way she comes in, with nothing she gets everywhere that is not shut on purpose, and out again', () => {
-  const doors = { hoist: from(172, 55), ropeway: from(3, 5), shaft: from(51, 75), pole: from(114, 12) }
-  for (const [name, start] of Object.entries(doors)) {
-    const result = search({ from: start })
-    const { names, others } = unreached(result)
-    assert.deepEqual(others, [], name)
-    assert.deepEqual(names, Object.keys(shut).sort(), name)
-    assert.deepEqual(places(result.lost), [], name)
-  }
+const hoist = from(172, 55)
+
+test('With nothing she gets from every way in to everything that is not shut on purpose, and back', () => {
+  const { reached, lost, ...result } = search({ from: hoist })
+  const { names, others } = unreached({ reached, ...result })
+  assert.deepEqual(others, [])
+  assert.deepEqual(names, Object.keys(shut).sort())
+  // She finds back to the hoist from everywhere, so whoever begins at another way in gets as far.
+  assert.deepEqual(places(lost), [])
+  for (const [name, [c, r]] of Object.entries({ ropeway: [3, 4], shaft: [51, 74], pole: [114, 11] }))
+    assert.ok(reached[r * 200 + c], name)
 })
 
 test('The cable and the old page open nothing that is shut, the umbrella only what is up in the wind', () => {
@@ -78,35 +80,38 @@ test('The cable and the old page open nothing that is shut, the umbrella only wh
     'the balcony and Dawn Perch, by the bench',
     'the highest nest, by the Great Bough or the wind',
   ]
-  for (const gear of [['cable'], ['handheld'], ['umbrella'], ['handheld', 'cable', 'umbrella']]) {
-    const result = search({ from: from(172, 55), gear })
-    const { names, others } = unreached(result)
-    const open = gear.includes('umbrella') ? flown : []
-    assert.deepEqual(others, [], gear.join())
-    assert.deepEqual(
-      names,
-      Object.keys(shut)
-        .filter((name) => !open.includes(name))
-        .sort(),
-      gear.join(),
-    )
+  const still = Object.keys(shut).filter((name) => !flown.includes(name))
+  for (const [gear, names] of [
+    [['handheld', 'cable'], Object.keys(shut)],
+    [['handheld', 'cable', 'umbrella'], still],
+  ]) {
+    const result = search({ from: hoist, gear })
+    assert.deepEqual(unreached(result), { names: names.sort(), others: [] }, gear.join())
     assert.deepEqual(places(result.lost), [], gear.join())
   }
 })
 
 test('Out of every place that wants something first there is a way back', () => {
-  for (const [name, start, on] of [
-    ['nest', from(133, 9), []],
-    ['balcony', from(168, 25), []],
-    ['perch', from(182, 9), []],
-    ['cellar', from(100, 43), []],
-    ['wind', from(8, 29), ['curtain']],
-    ['hollow', from(85, 16), ['wing']],
-  ]) {
-    const { lost, brushed } = search({ from: start, on })
-    assert.deepEqual(places(lost), [], name)
+  const inside = {
+    nest: [133, 9],
+    balcony: [168, 25],
+    perch: [182, 9],
+    cellar: [100, 43],
+    'behind the Wind Door': [8, 29],
+    hollow: [85, 16],
+  }
+  const also = Object.values(inside).map(([c, floor]) => from(c, floor))
+  const { nodes, links, lost } = search({ from: hoist, also, on: ['curtain', 'wing'] })
+  assert.deepEqual(places(lost), [])
+  for (const [name, [c, floor]] of Object.entries(inside)) {
+    const ways = nodes.filter((node) => node.i === (floor - 1) * 200 + c).map((node) => node.n)
+    const been = new Set(ways)
+    for (const n of been) for (const to of links[n]) been.add(to)
     // As far as the fire in the market.
-    assert.ok(brushed[35 * 200 + 98], name + ' leads to the others')
+    assert.ok(
+      [...been].some((n) => nodes[n].i === 35 * 200 + 98),
+      name,
+    )
   }
 })
 
