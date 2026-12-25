@@ -208,7 +208,7 @@ A flame goes from thing to thing when it comes within a few pixels. She carries 
 
 | can be lit                 | gives fire to her           | lights its neighbours     | goes out                     |
 | -------------------------- | --------------------------- | ------------------------- | ---------------------------- |
-| [`campfire`](#campfire)    | yes                         | yes, 5 px                 | never                        |
+| [`campfire`](#campfire)    | yes                         | yes, 5 px                 | while water stands over it   |
 | [`brazier`](#brazier)      | yes                         | yes, 7 px                 | under water, after `seconds` |
 | [`wick`](#wick)            | no                          | at its last corner, 14 px | when it has burnt down       |
 | [`burnable`](#burnable)    | no                          | yes, 9 px                 | when it is gone              |
@@ -217,6 +217,8 @@ A flame goes from thing to thing when it comes within a few pixels. She carries 
 | `lamp({ look: 'candle' })` | no, it cannot be lit either | no                        | by its signal                |
 
 Fire never hurts her. Rain, wind and falling water put out none of these.
+Water puts out a fire that it covers. One that was lit for good, a campfire or a brazier with `keep`, is only covered: it gives no flame, no light and no rest meanwhile, and burns again once the water has fallen. A fuse burns under water too.
+
 
 ### `stick`
 
@@ -232,7 +234,7 @@ It goes out when she swims (wading does no harm), in [falling water](#pour) with
 
 `import { campfire } from '../kit/parts/fire/campfire.js'`
 
-Where she rests. It lights by itself when she comes near on foot, is hers from then on, and the game goes on from here. It never goes out.
+Where she rests. It lights by itself when she comes near on foot, is hers from then on, and the game goes on from here. It is never lit twice.
 
 24 by 24 px, on the ground, its square is the one it stands in; its stones follow a slope. Keep two open squares beside it to sit down.
 
@@ -248,7 +250,7 @@ It is saved as `fire:<land>-<n>`, sets `w.rest`, returns the event `camp`, and s
 at(4, 5, campfire({ n: 1 }))
 ```
 
-She [lets the hours go by](#waiting-by-a-fire-or-a-bed) here. Its light is hot and reaches 84 px. It does not know water: never put it where a level may rise, it burns on below. A cold campfire is no puzzle to be stuck at, for it is only a place to rest; a fire that opens something is a [brazier](#brazier).
+She [lets the hours go by](#waiting-by-a-fire-or-a-bed) here. Its light is hot and reaches 84 px. Under water she cannot rest at it, so do not put the only one where a level may rise. A cold campfire is no puzzle to be stuck at, for it is only a place to rest; a fire that opens something is a [brazier](#brazier).
 
 ### `brazier`
 
@@ -269,7 +271,7 @@ Counted from the lowest open row, a torch in that row or up to two rows above is
 | `sets`    | none       | on while it burns                                                                          |
 | `lit`     | `false`    | burns from the start                                                                       |
 | `seconds` | for ever   | burns so long, the flame sinks as it runs out. Passing by with a flame makes it full again |
-| `keep`    | `false`    | lit once, lit for good, the signal too                                                     |
+| `keep`    | `false`    | lit once, its signal is on for good, and without `seconds` the fire too                    |
 | `look`    | `'basket'` |                                                                                            |
 
 ```js
@@ -278,7 +280,7 @@ at(20, 5, brazier({ id: 'b', sets: 'b', keep: true, look: 'bowl' })),
 at(28, 4, brazier({ id: 'c', sets: 'c', keep: true, look: 'torch' })),
 ```
 
-It throws 96 px of hot light. Without `keep` it goes out again when she has been more than 900 px away for two seconds, and when a game is loaded. Give each its own signal: each one that goes out switches it off, although the other still burns. With `lit: true, seconds: 6` it burns out once and then has to be lit by hand. Do not give `keep` and `seconds` together: it goes out, forgets the signal, and burns again after loading.
+It throws 96 px of hot light. Without `keep` it goes out again when she has been more than 900 px away for two seconds, and when a game is loaded. Give each its own signal: each one that goes out switches it off, although the other still burns. With `lit: true, seconds: 6` it burns out and then has to be lit by hand, until she has been away. With `keep` and `seconds` together the flame burns down and the signal stays, also after loading.
 
 ### `wick`
 
@@ -288,12 +290,12 @@ A fuse. Wherever a flame comes near it, it burns both ways and lights what stand
 
 `path` is a list of corners in squares, `[right, down]`, counted from its own square; up is negative and halves are allowed. `[0, 0]` is the ground under the middle of its square. Straight pieces only, along the back wall or the floor.
 
-| option  | default |                                                              |
-| ------- | ------- | ------------------------------------------------------------ |
-| `path`  |         | at least two corners                                         |
-| `sets`  | none    | on when the flame comes to the **last** corner, and stays on |
-| `speed` | `110`   | px/s. She runs 196                                           |
-| `keep`  | `false` | burnt for good, the signal too                               |
+| option  | default |                                                |
+| ------- | ------- | ---------------------------------------------- |
+| `path`  |         | at least two corners                           |
+| `sets`  | none    | on when the flame comes to the **last** corner |
+| `speed` | `110`   | px/s. She runs 196                             |
+| `keep`  | `false` | burnt for good, the signal too                 |
 
 At the last corner it calls `pop` and lights everything within 14 px of a point 6 px above it. To light a torch, end the path at the upper edge of the torch's own square, as here: the torch at row 5, the path five squares above the floor row 10.
 
@@ -302,7 +304,7 @@ at(12, 9, wick({ id: 'fuse', path: [[0, 0], [6, 0], [6, -5], [14, -5]], keep: tr
 at(26, 5, brazier({ id: 'high', look: 'torch', sets: 'high', keep: true })),
 ```
 
-**It burns only once**, also without `keep`; only loading a game gives it back. So it must never be able to burn in vain: what it lights needs `keep`, or be lit some other way as well. Water does not stop it. She must reach some part of it: at most two squares above a floor.
+**It burns only once.** Without `keep` a new one hangs there, and its signal is off again, once she has been more than 900 px away for two seconds, or a game was loaded. While she stays it cannot be lit again, so what it lights needs `keep`, or be lit some other way as well. Water does not stop it. She must reach some part of it: at most two squares above a floor.
 
 ### `burnable`
 
