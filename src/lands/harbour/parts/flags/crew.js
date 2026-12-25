@@ -84,7 +84,7 @@ function consider(it, w) {
   release(it, w)
   it.entry = entry
   it.claps = false
-  if (!entry) return turnTo(it, 'idle', w)
+  if (!entry || entry.obeyed !== undefined) return turnTo(it, 'idle', w)
   if (!entry.spread) {
     turnTo(it, 'limp', w)
     return tell(it, w, 'limp')
@@ -144,6 +144,7 @@ function ground(w, x, y) {
 }
 
 const crewKind = {
+  always: true,
   layer: 1,
   start(it, w) {
     it.feet = it.seats.map((dx) => ground(w, it.x + dx, it.y))

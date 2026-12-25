@@ -3,6 +3,8 @@ import { cord } from '../../kit/parts/switches/cord.js'
 import { cleat } from '../parts/air/cleat.js'
 import { lightCrate } from '../parts/air/crate.js'
 import { balloonPan } from '../parts/air/pan.js'
+import { house } from '../parts/house/house.js'
+import { spare } from '../parts/frames.js'
 import { station } from '../parts/flags/station.js'
 
 // The masts, each with its line and its crew. Below the clouds' upper edge the wind comes from the east, above it
@@ -14,11 +16,11 @@ const masts = [
     36,
     station('row', { way: -1, crew: { seats: [21, 33, 45, 91], toyX: 71 }, relay: { crate: 71 } }),
   ),
-  at(91, 55, station('lee', { line: { pinned: 11, top: 58 }, relay: null })),
+  at(91, 55, station('lee', { line: { pinned: 11, top: 92 }, relay: null })),
   at(106, 17, station('ada', { line: { says: ['kettle', 'come'] } })),
   at(153, 21, station('bram', { line: { says: ['kettle', 'come'] } })),
   at(170, 39, station('hall', { way: -1, top: 108, line: { gap: 23, calm: '!loading' } })),
-  at(218, 11, station('crown', { arm: 44, crew: { seats: [32] } })),
+  at(218, 11, station('crown', { arm: 44, line: { more: spare }, crew: { seats: [32] } })),
   at(226, 33, station('field', { way: -1, arm: 44 })),
   at(236, 51, station('dock', { way: -1, top: 92, line: { gap: 21 } })),
 ]
@@ -38,5 +40,8 @@ const heavier = [
   at(55, 36, lightCrate({ id: 'row-crate-2' })),
 ]
 
+// 5. The casting vote.
+const between = house({ id: 'house', corner: [124, 32] })
+
 /** Puzzles 1 to 8. */
-export const puzzles1 = [masts, string, heavier].flat(3)
+export const puzzles1 = [masts, string, heavier, between].flat(3)

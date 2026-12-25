@@ -67,6 +67,17 @@ function harbour(at, { on = [], ...more } = {}) {
     run('', 200, () => h.ground)
     return Math.abs(far()) < 12
   }
+  /** Jumps to a ledge: up first, and over as soon as she is high enough. */
+  game.hop = (goal, row) => {
+    for (let n = 0; n < 3 && floor(h) !== row; n++) {
+      const way = () => (x(goal) > h.x + 3 ? '+right' : x(goal) < h.x - 3 ? '+left' : '')
+      run('jump' + way(), 60, () => !way() || (h.ground && h.vy >= 0) || h.vy >= 0)
+      run(way().slice(1), 60, () => !way() || h.ground)
+      run('', 60, () => h.ground)
+      run('', 8)
+    }
+    return floor(h) === row
+  }
   run('', 10)
   return game
 }
@@ -244,3 +255,118 @@ for (const tied of [false, true])
       assert.equal(floor(later.h), 37)
     },
   )
+
+// The house stands at the ledge of the Loft, in the middle, or at Bram's sill.
+const stops = [113, 131, 149]
+const middle = (it) => (it.x - def.at[0]) / 16
+
+test('One vote on the washing line brings the house, the opposite sends it off with her', () => {
+  const game = harbour('lee')
+  const { w, h, run, hoist, press, walk, thing } = game
+  const it = thing('house')
+  assert.equal(middle(it), stops[1])
+  hoist('lee', 'kettle come')
+  // The crews stamp for five seconds before anything that heavy moves.
+  run('', seconds(4.5))
+  assert.equal(middle(it), stops[1])
+  assert.ok(
+    run('', seconds(12), () => middle(it) === stops[0] && !it.moves),
+    'at ' + middle(it),
+  )
+  // The opposite counts for the other side. She has to be quick now.
+  press('use')
+  const line = thing('line-lee')
+  assert.equal(line.hand.clip, 2)
+  // Back to the second clip: kettle, not, come.
+  while (line.hand.clip !== 1) press('down')
+  while (line.clips[1] !== 'not') press('right')
+  press('down')
+  while (line.clips[2] !== 'come') press('right')
+  press('up')
+  const began = w.time
+  // Up the chimney of socks.
+  walk(92)
+  assert.ok(climb(game), 'up at ' + col(h) + ',' + floor(h))
+  run('right', 200, () => col(h) >= 107)
+  run('', 10)
+  assert.ok(
+    h.ground === it,
+    'inside, after ' +
+      (w.time - began) +
+      ' at ' +
+      [h.x - x(0), h.y - y(0), middle(it), it.y - it.y0, h.ground?.name].join(),
+  )
+  assert.ok(run('', seconds(16), () => middle(it) === stops[2] && !it.moves))
+  assert.ok(h.ground === it && w.kept(it))
+  run('right', 200, () => col(h) >= 156)
+  run('', 20)
+  assert.equal(floor(h), 42, "on Bram's side")
+})
+
+test('One pull less lets it go to the other side, and a tie brings it back', () => {
+  const { land, h, run, press, hoist, thing, again } = harbour('ada')
+  const it = thing('house')
+  press('use')
+  assert.ok(!thing('line-ada').up && h.hold)
+  press('jump')
+  run('', seconds(4))
+  assert.equal(middle(it), stops[1], 'they do not let go at once')
+  assert.ok(run('', seconds(16), () => middle(it) === stops[2]))
+  hoist('ada', 'kettle come')
+  assert.ok(run('', seconds(20), () => middle(it) === stops[1]))
+  // Two of them say that it shall stay, or be lifted: no vote at all.
+  hoist('ada', 'kettle hold')
+  run('', seconds(20))
+  assert.equal(middle(it), stops[1])
+  hoist('ada', 'kettle not hold')
+  assert.ok(run('', seconds(20), () => middle(it) === stops[2]))
+  // Once she has gone away the two of them hold it in the middle again, and nothing of it is saved.
+  Object.assign(h, { x: land.left - 900 })
+  assert.ok(run('', seconds(22), () => middle(it) === stops[1]))
+  assert.equal(middle(again().thing('house')), stops[1])
+})
+
+test('It goes down onto the rock and up again, and never squeezes whoever is below it or in it', () => {
+  const { w, h, land, run, hoist, thing } = harbour('lee')
+  const it = thing('house')
+  const deep = () => Math.round((it.y - it.y0) / 16)
+  hoist('lee', 'kettle not up')
+  run('', seconds(5))
+  // She stands in its way, under the floor.
+  Object.assign(h, { x: x(127), y: y(56), vx: 0, vy: 0 })
+  run('', seconds(12))
+  assert.ok(deep() > 8 && deep() < 12, 'it waits above her at ' + deep())
+  run('left', 60, () => col(h) <= 122)
+  assert.ok(run('', seconds(10), () => deep() === 13))
+  run('', 90)
+  assert.ok(w.on(land, 'bellrock'), 'its weight is what the stud waited for')
+  // Both hatches are open now, and she falls through them down into the rock.
+  Object.assign(h, { x: x(131), y: y(43), vx: 0, vy: 0, ground: null })
+  run('', 200, () => h.ground)
+  assert.ok(floor(h) > 56, 'down at ' + floor(h))
+  Object.assign(h, { x: x(126), y: y(55), vx: 0, vy: 0, ground: null })
+  run('', 20)
+  assert.equal(h.ground, it)
+  thing('line-lee').kind.use(thing('line-lee'), w, h)
+  h.hold = null
+  assert.ok(run('', seconds(30), () => deep() === 0))
+  assert.equal(h.ground, it, 'she came up with it')
+  assert.ok(!thing('house-flap').open)
+})
+
+// Up the chimney of socks, whose ledges are three squares apart, and out over the boards at its top.
+function climb(game) {
+  const { h, run, hop } = game
+  for (const [column, row] of [
+    [94.5, 53],
+    [96.5, 50],
+    [94.5, 47],
+    [96.5, 44],
+    [94.5, 41],
+    [96.5, 38],
+  ])
+    if (!hop(column, row)) return false
+  run('right', 200, () => col(h) >= 104)
+  run('', 30, () => h.ground)
+  return floor(h) === 42
+}

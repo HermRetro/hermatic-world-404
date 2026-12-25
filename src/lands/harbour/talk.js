@@ -51,13 +51,19 @@ function converse(land, w, dt) {
   talk.now = talk.phase === 1 || talk.phase === 3 ? null : spoken[talk.name][talk.phase / 2]
 }
 
-/** Every step of the land. When she has gone for good, what she hoisted is taken down. */
+/**
+ * Every step of the land. When she has gone for good, what she hoisted is taken down, and a thing whose kind has
+ * `left(it, w)` goes to its first place, unseen.
+ */
 export function keepers(land, w, dt) {
   converse(land, w, dt)
   const { x, y } = w.hero
   const here = x > land.left && x < land.right && y > land.top - 64 && y < land.bottom + 64
   land.state.away = here ? 0 : (land.state.away ?? 0) + dt
-  if (land.state.away > 1 && land.state.away - dt <= 1) strikeAll(land)
+  if (land.state.away > 1 && land.state.away - dt <= 1) {
+    strikeAll(land)
+    for (const it of land.things) it.kind.left?.(it, w)
+  }
 }
 
 /** She has said where she is. They answer at once. */

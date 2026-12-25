@@ -27,10 +27,13 @@ function announce(it, w) {
   const now = all[it.mast]
   if (now && now.spread === spread && now.own === it.clips) return
   all[it.mast] = { clips: it.clips, own: it.clips, read: read(it.clips), spread, since: w.time }
+  // What the keepers have left standing was obeyed long ago.
+  if (!it.hers) all[it.mast].obeyed = 0
 }
 
 function home(it) {
   it.clips = [...it.first]
+  it.hers = false
   it.up = it.flies
   it.rise = it.up ? 1 : 0
 }
@@ -45,7 +48,7 @@ function lower(it, w) {
 
 function hoist(it, w, h) {
   h.hold = it.hand = null
-  it.up = true
+  it.up = it.hers = true
   it.rise = it.pinned ? 0.6 : 0
   w.call('ropes', it.x, it.y, it, 160)
   w.event = 'operate'
@@ -115,6 +118,8 @@ function handle(it, w, h, input, dt) {
 }
 
 const lineKind = {
+  // What is said counts wherever she is meanwhile.
+  always: true,
   layer: -3,
   reach: 10,
   start(it) {
@@ -183,6 +188,13 @@ function washing(it, b, w, t) {
   for (let x = left; x < right; x++) {
     b.d(pole, x, y(x) + 1, 1, 1)
     b.d((x - left) % 5 < 3 ? light : twist, x, y(x), 1, 1)
+  }
+  // An iron eye in the rock at each end.
+  for (const x of [left, right]) {
+    b.d(ink, x - 4, y(left) - 4, 9, 9)
+    b.d('#6b7ba6', x - 3, y(left) - 3, 7, 7)
+    b.d('#a9b6cf', x - 3, y(left) - 3, 7, 1)
+    b.d(ink, x - 1, y(left) - 1, 3, 3)
   }
   for (const [n, name] of it.clips.entries()) {
     const at = left + R(((n + 0.5) * it.w) / clips)
