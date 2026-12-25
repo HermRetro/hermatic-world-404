@@ -2,18 +2,20 @@
 //
 //   node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:60 right+jump:40 :30"
 //        [--size 1280x720] [--hour 19.4] [--weather rain] [--gear handheld,cable] [--found a,b]
-//        [--on signal] [--calm] [--every 20]
+//        [--on signal] [--change '{"channel":2}'] [--calm] [--every 20]
 //   node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 [--area=x0,y0,x1,y1]
 //
 // `--bench name` takes the land from tests/lands/benches/name.js instead.
 // `--keys` runs held keys for a number of steps (120 a second). With `--every n` a picture is
 // taken every n steps and all of them are laid out on one sheet, three to a row. `--on` sets signals of
-// the land, `--calm` is reduced motion. album.mjs takes every room of a land at once.
+// the land, `--change` what its `page` answers by (as w.change does), `--gear all` gives her everything,
+// `--calm` is reduced motion. album.mjs takes every room of a land at once.
 import { fileURLToPath } from 'node:url'
 import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { build } from 'vite'
 import { chromium } from 'playwright-core'
+import { gearIn } from './gear.mjs'
 
 const root = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
 
@@ -151,6 +153,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       gear: { type: 'string', default: '' },
       found: { type: 'string', default: '' },
       on: { type: 'string', default: '' },
+      change: { type: 'string' },
       calm: { type: 'boolean' },
       every: { type: 'string' },
       sheet: { type: 'string' },
@@ -169,9 +172,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       y,
       hour: Number(values.hour),
       weather: values.weather,
-      gear: list(values.gear),
+      gear: gearIn(values.gear),
       found: list(values.found),
       on: list(values.on),
+      change: values.change && JSON.parse(values.change),
     })
     let png
     if (values.sheet)
