@@ -96,5 +96,7 @@ export const look = {
   life: motion,
   // So deep the light of a floor goes into this rock, and so far covered places have to be covered.
   reach: 44,
+  // Beside it and below it lies nothing yet, and the rock does not know that it ends.
+  beyond: { left: 340, right: 340, bottom: 200, rock: true },
   air: false,
 }
