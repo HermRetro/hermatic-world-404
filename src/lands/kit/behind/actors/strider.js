@@ -146,6 +146,7 @@ export function strider({ way = 1, pace = 30, tall = 176, air = airs.dusk.near, 
   return {
     act: {
       name: 'strider',
+      only: 'stilt',
       large: true,
       passes: true,
       fade: 2,

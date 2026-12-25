@@ -18,6 +18,13 @@ export { train } from './actors/train.js'
 export { flock } from './actors/flock.js'
 export { dropout } from './actors/dropout.js'
 export { arrow } from './actors/arrow.js'
+export { cursor } from './actors/cursor.js'
+export { stilt } from './actors/stilt.js'
+export { windows } from './actors/windows.js'
+export { passing } from './actors/passing.js'
+export { tableau } from './actors/tableau.js'
+export { somebody } from './actors/somebody.js'
+export { apart, taken } from './apart.js'
 export { blackout } from './actors/blackout.js'
 export { gardener } from './actors/gardener.js'
 export { door } from './actors/door.js'
@@ -37,7 +44,8 @@ const near = 480
  * walks and 1 never moves. `y` is the floor she sees the layer from: its own ground lies at the height
  * of her feet there, a little nearer the middle of the picture the deeper it is. `rooms` are names,
  * `[column, row]` or rectangles: only there does the layer show, and it takes the place of the last
- * one as she comes in. `drift` and `rise` move it by itself, in pixels a second. Lift the far ones,
+ * one as she comes in. `drift` and `rise` move it by itself, in pixels a second, and
+ * `sways: (w, t) => pixels` moves it up and down with everybody on it, for a hill that breathes. Lift the far ones,
  * `y` 40 to 130 above the floor, or their ground hides behind the nearer ones.
  *
  * `actors` stand in a layer: `{ on: 'name' }`. `x` and `y` are places in the world: the actor is in
@@ -49,12 +57,20 @@ const near = 480
  * - `hint: { x, y }`: a place in the world it looks at, walks to or points at.
  * - `sets`: a signal that is on once it is over; kept for good if it comes only once.
  * - `id`: its name in a save. Give one to anything that comes once or counts visits.
+ * - `mark`: the whole of that name, where the world has agreed on one: `'lantern:marsh'`.
  *
  * `comes: { rooms, quiet, dark, hour: [20, 5], weather: 'rain', when: 'signal', facing: 'away', visit:
- * 3, after: 1, chance: 1, rest: 90, once }`: every condition named has to hold for `after` seconds,
- * then it happens with this `chance`. `rest` is the number of seconds before it may happen again. What
- * has a `when` answers at once; everything else waits for the silence after the last happening to
+ * 3, from: 3, every: 2, perVisit, hears: ['bell'], still: 5, after: 1, chance: 1, rest: 90, once }`: every
+ * condition named has to hold for `after` seconds. `visit` counts how often she came near the actor;
+ * `from`, `every` and `perVisit` count her visits to the land: not before the third, every second one, once in
+ * each. `hears` holds for three seconds after such a sound, `still` once she has sat for so long.
+ * Then it happens with this `chance`. `rest` is the number of seconds before it may happen again. What
+ * has a `when` or `hears` answers at once; everything else waits for the silence after the last happening to
  * pass.
+ *
+ * Two rules hold for the whole world, whatever a land asks for: there is one sighting of the arrow a day
+ * (`arrow`, `cursor`), and everything on long legs is one heron (`stilt`, `strider`), who is never in two
+ * lands in the same hour. See `apart.js`.
  *
  * What lies behind her has no end: where `w.shift` moves her to a place that looks the same, it goes on
  * without a break. A painter of its own has to ask with `x - land.shifted` for that.
@@ -76,7 +92,7 @@ export function backdrop({ layers, actors = [], front = [], silence }) {
       const it = { ...spec, name: spec.id ?? act.name + n, anywhere: act.passes && spec.x === undefined }
       // Out of sight, as in the world: printing an actor must not print all of it.
       Object.defineProperties(it, { land: { value: land }, layer: { value: layer } })
-      it.id = land.id + '/behind/' + it.name
+      it.id = spec.mark ?? land.id + '/behind/' + it.name
       it.homeX = it.x = (spec.x ?? 0) * layer.rate
       it.homeY = it.y =
         spec.y === undefined

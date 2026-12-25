@@ -1,6 +1,6 @@
 import { airs } from '../tones.js'
 import { halo, poses, stamp, toward } from '../marks.js'
-import { behindOf, groundAt, seen } from '../stage.js'
+import { areasOf, behindOf, groundAt, inside, seen } from '../stage.js'
 
 const R = Math.round
 const S = Math.sin
@@ -27,9 +27,17 @@ const coat = [
 /**
  * Somebody with a lantern on a far ridge. Walks when she walks and stops when she stops; when she sits
  * down the lantern goes up. With a `hint` it is then held out that way, and he sets off towards it.
+ * `finds: true` with `mark: 'lantern:<land>'` keeps in the save that she has sat with him for three quiet
+ * seconds; `from: [rooms]` says where she has to sit for it.
  * `span` is how far he strays, in pixels of his layer.
  */
-export function wanderer({ span = 260, air = airs.dusk.near, lamp = '#ffc46f', ...rest } = {}) {
+export function wanderer({
+  span = 260,
+  air = airs.dusk.near,
+  lamp = '#ffc46f',
+  finds = false,
+  ...rest
+} = {}) {
   // 0 to 3 walking, 4 standing.
   const body = poses(
     20,
@@ -54,15 +62,27 @@ export function wanderer({ span = 260, air = airs.dusk.near, lamp = '#ffc46f', .
   return {
     act: {
       name: 'wanderer',
-      start(it) {
+      start(it, w) {
         it.dir = 1
-        it.walked = it.raised = it.idle = 0
+        it.walked = it.raised = it.idle = it.sat = 0
+        it.seat = areasOf(it.land, it.from)
+        it.keeps = finds
+        it.done = it.told = finds && w.kept(it)
       },
-      hold(it, w) {
+      // Only the two of them, and nothing said.
+      together(it, w, dt) {
+        const { x, y } = w.hero
+        const close = w.quiet >= 1 && it.near && (!it.seat || inside(it.seat, x, y - 8))
+        it.sat = close ? it.sat + dt : 0
+        if (finds && it.sat >= 3) it.done = true
+      },
+      hold(it, w, dt) {
+        this.together(it, w, dt)
         it.raised = w.quiet > 0.5 ? 1 : 0
         if (it.hint && w.quiet >= 1) it.dir = Math.sign(behindOf(it, w, it.hint).x - it.x) || 1
       },
       step(it, w, dt) {
+        this.together(it, w, dt)
         const h = w.hero
         const { rate } = it.layer
         const pace = Math.max(-46, Math.min(46, h.vx * rate))

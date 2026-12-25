@@ -166,13 +166,14 @@ function frame(ctx, layer, scene, alpha) {
   const { ox, oy, W, H, w } = scene
   const { shifted = 0 } = scene.land
   const dx = R((ox - shifted + W / 2) * (1 - layer.rate)) + shifted
-  const dy = R((oy + H / 2) * (1 - layer.rate))
+  // With reduced motion time stands still behind her.
+  const t = w.reduced ? 0 : scene.t
+  const dy = R((oy + H / 2) * (1 - layer.rate) + (layer.sways?.(w, t) ?? 0))
   const left = ox - dx
   const top = oy - dy
   return {
     ctx,
-    // With reduced motion time stands still behind her.
-    t: w.reduced ? 0 : scene.t,
+    t,
     w,
     dx,
     dy,

@@ -5,5 +5,7 @@ import { machinery } from './hollow.js'
 export default {
   id: 'road',
   bounds: [left, -1000, right, 920],
+  // The day somebody last saw the great arrow behind a land. There is one sighting a day.
+  fresh: { arrow: -1 },
   things: [machinery],
 }
