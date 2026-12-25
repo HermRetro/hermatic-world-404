@@ -21,12 +21,13 @@ const kinds = {
 
 /** Whether there is rock above the line and open air under it, so far down. */
 function bare({ first, second: lower, line }, x, far) {
-  const bits = ({ sheet, col0, row0 }, y) => {
+  // Past the end of a land nothing hangs from it, and nothing hangs into what nobody has drawn.
+  const bits = ({ sheet, col0, row0 }, y, none) => {
     const [c, r] = [colOf(x) - col0, rowOf(y) - row0]
-    return c < 0 || c >= sheet.cols || r < 0 || r >= sheet.rows ? solid : sheet.bits[r * sheet.cols + c]
+    return c < 0 || c >= sheet.cols || r < 0 || r >= sheet.rows ? none : sheet.bits[r * sheet.cols + c]
   }
-  if (!(bits(first, line - 1) & solid)) return false
-  for (let y = line; y < line + far; y += size) if (!(bits(lower, y) & air)) return false
+  if (!(bits(first, line - 1, air) & solid)) return false
+  for (let y = line; y < line + far; y += size) if (!(bits(lower, y, solid) & air)) return false
   return true
 }
 
@@ -41,7 +42,7 @@ function stems(put, border, x0, tone) {
     const middle = Math.round((n + 0.2 + 0.6 * speck(n, 4, 76)) * 118)
     const half = 5 + 6 * speck(n, 5, 76)
     const foot = 150 + 40 * speck(n, 6, 76)
-    if (!open(border, middle - half - 12, middle + half + 12, foot)) continue
+    if (!open(border, middle - half - 50, middle + half + 50, foot)) continue
     for (let v = 0; v < foot; v++) {
       const wave = Math.round(2 * Math.sin(v / 23 + n))
       const flare = v > foot - 40 ? ((v - foot + 40) / 16) ** 2 : 0
@@ -56,7 +57,9 @@ function clumps(put, border, x0, row, [middle, across, radius], { body, rim, lea
     const cx = Math.round((n + 0.6 * speck(n, row, 72)) * across)
     const cy = Math.round(middle + 24 * (drift(n * 0.41, row * 9, 73) - 0.5))
     const r = radius * (0.7 + 0.5 * speck(n, row, 71))
-    if (!open(border, cx - r, cx + r, deep)) continue
+    // Towards an end the lower ones stay back, so that it comes out round.
+    const back = r + 20 * (lit ? row : 2 - row) + 16 * speck(n, row, 70)
+    if (!open(border, cx - back, cx + back, deep)) continue
     for (let x = Math.ceil(cx - r); x < cx + r; x++)
       for (let v = lit ? Math.ceil(cy - r) : 0; v < cy + r * (lit ? 1.4 : 1); v++) {
         const [dx, dy] = [x - cx, (v - cy) * 1.2]

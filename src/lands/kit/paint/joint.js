@@ -49,6 +49,10 @@ function neighbour(border, land, n) {
   return {
     border,
     way,
+    /** Whether its wall is to be seen at a place of open air. */
+    inside(x, y) {
+      return this.opens(placeOf(border, x, y)[1]) && second(border, x, y, true) === way > 0
+    },
     first: range * (n + 1),
     page,
     matters,
@@ -58,6 +62,11 @@ function neighbour(border, land, n) {
     rock: remembered((along) => {
       const i = nearest(along, (bits) => bits & solid)
       return i < 0 ? matters.list[1] : matters.of(page.owner[i], page.stuff[i] || 1)
+    }),
+    /** Whether a room of the neighbour opens here, so that its wall goes on a little way into the open air. */
+    opens: remembered((along) => {
+      const i = upright ? index(colOf(edge), rowOf(along)) : index(colOf(along), rowOf(edge))
+      return drawn(i) && !(page.bits[i] & (solid | air))
     }),
     wall: remembered((along) => {
       const i = nearest(along, (bits) => !(bits & (solid | air)))
