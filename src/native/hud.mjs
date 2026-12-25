@@ -1,10 +1,10 @@
 import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { coinsArt } from '../scene/coins.js'
-import { regions, totalCoins } from '../atlas.js'
-import { action } from '../game.js'
+import { regions, totalCoins } from '../trails/atlas.js'
+import { action } from '../game/index.js'
 import { roomName } from '../interiors/visit.js'
-import { chamber, hollow } from '../regions/lantern-hollow.js'
-import { chart } from '../map.js'
+import { chamber, hollow } from '../trails/regions/lantern-hollow.js'
+import { chart } from '../page/chart.js'
 import { location, map, stats } from './layers.mjs'
 
 const ink = '#10152e',

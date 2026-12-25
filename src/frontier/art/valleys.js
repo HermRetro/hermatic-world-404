@@ -1,4 +1,4 @@
-import { brush } from '../../brush.js'
+import { brush } from '../../art/brush.js'
 import { downs, farms, harvest } from './valleys/amber.js'
 import { grove, woodland, hearth } from './valleys/ember.js'
 import { cavern, mycelium, spores } from './valleys/root.js'

@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush, ink, peach, cream, rose } from '../../brush.js'
+import { brush, ink, peach, cream, rose } from '../../art/brush.js'
 import { emit } from '../../lighting/lights.js'
 
 // Small movable parts only. Room-sized scenery belongs to render's single cutaway.

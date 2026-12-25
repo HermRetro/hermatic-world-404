@@ -1,4 +1,4 @@
-import { newGame, advance, step } from '../../src/game.js'
+import { newGame, advance, step } from '../../src/game/index.js'
 import { lands, landPack } from '../../src/stream/rules.js'
 import { setTime } from '../../src/nature/simulation.js'
 import { soundtrack } from '../../src/frontier/audio.js'

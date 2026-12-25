@@ -1,8 +1,8 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { floorAt, regions, regionAt, camps } from '../atlas.js'
-import { brush, ink } from '../brush.js'
+import { floorAt, regions, regionAt, camps } from '../trails/atlas.js'
+import { brush, ink } from '../art/brush.js'
 import { noise } from './air.js'
-import { east, west, basin, pool } from '../regions/lantern-hollow.js'
+import { east, west, basin, pool } from '../trails/regions/lantern-hollow.js'
 
 const S = Math.sin
 // The native canvas crosses the script boundary on every brush stroke.

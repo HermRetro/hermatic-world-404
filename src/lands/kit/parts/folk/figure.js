@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush, ink, plum, violet, rose, red, peach, cream } from '../../../../brush.js'
+import { brush, ink, plum, violet, rose, red, peach, cream } from '../../../../art/brush.js'
 
 // What everybody here is drawn with. A person is a few small patterns and two
 // arms: patterns are rows of letters, one letter a colour, a dot for nothing.

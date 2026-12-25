@@ -1,5 +1,5 @@
 import { createModuleStream } from '@hermretro/hermatic-engine/streaming'
-import { spawnX, summit, ledges } from '../atlas.js'
+import { spawnX, summit, ledges } from '../trails/atlas.js'
 import { jetty, neighbor } from '../frontier/routes.js'
 import { entrances } from '../interiors/places.js'
 import { thresholds } from '../nature/secrets.js'
@@ -8,11 +8,11 @@ import { landsNear } from '../lands/places.js'
 
 /** @type {Record<string,()=>Promise<unknown>>} */
 const catalog = {
-  paths: () => import('../branches.js'),
-  lake: () => import('../districts/lake.js'),
-  west: () => import('../districts/west.js'),
-  east: () => import('../districts/east.js'),
-  north: () => import('../districts/north.js'),
+  paths: () => import('../trails/branches/index.js'),
+  lake: () => import('../trails/districts/lake.js'),
+  west: () => import('../trails/districts/west.js'),
+  east: () => import('../trails/districts/east.js'),
+  north: () => import('../trails/districts/north.js'),
   voyage: () => import('./voyage.js'),
   coast: () => import('../frontier/art/coast.js'),
   valleys: () => import('../frontier/art/valleys.js'),

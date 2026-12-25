@@ -1,7 +1,11 @@
 import { look } from '../../../src/lands/burrows/look.js'
-import { ink, rose, peach } from '../../../src/brush.js'
+import { ink, rose, peach } from '../../../src/art/brush.js'
 import { decor } from '../../../src/lands/kit/paint/decor.js'
-import { listener, echo, humming, tape, bygone } from '../../../src/lands/kit/parts/tapes.js'
+import { listener } from '../../../src/lands/kit/parts/tapes/listener.js'
+import { echo } from '../../../src/lands/kit/parts/tapes/echo.js'
+import { humming } from '../../../src/lands/kit/parts/tapes/humming.js'
+import { tape } from '../../../src/lands/kit/parts/tapes/tape.js'
+import { bygone } from '../../../src/lands/kit/parts/tapes/bygone.js'
 
 // Three screens: a lane with a bridge, a rope and a doorway that are only on the
 // old page, a room full of things that listen and hum, and two pools that have

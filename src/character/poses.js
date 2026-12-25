@@ -121,7 +121,6 @@ function draw(kind, beat, approach) {
   const image = canvas(104, 104)
   const ctx = image.getContext('2d')
   const n = Math.abs(beat)
-  const side = Math.sign(beat)
   function block(x, y, w, h, color) {
     ctx.fillStyle = color
     ctx.fillRect(28 + x, 18 + y, w, h)

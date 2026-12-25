@@ -1,4 +1,4 @@
-import { crates, hollow } from '../regions/lantern-hollow.js'
+import { crates, hollow } from '../trails/regions/lantern-hollow.js'
 import { pose } from '../character/poses.js'
 
 const actions = {

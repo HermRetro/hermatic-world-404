@@ -1,4 +1,4 @@
-import { ink, plum, rose, peach, cream } from '../../brush.js'
+import { ink, plum, rose, peach, cream } from '../../art/brush.js'
 import { star } from '../details.js'
 import { beam, bloom, deck, post } from './craft.js'
 

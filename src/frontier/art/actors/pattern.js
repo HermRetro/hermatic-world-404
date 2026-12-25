@@ -1,4 +1,4 @@
-import { cream, ink, peach, plum, red, rose, violet } from '../../../brush.js'
+import { cream, ink, peach, plum, red, rose, violet } from '../../../art/brush.js'
 
 export const dyes = {
   K: ink,

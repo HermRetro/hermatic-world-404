@@ -1,6 +1,6 @@
 import { being, mood, since, luck, beat, blinks, kin } from './being.js'
 import { cast, hull, limb, sided } from './art.js'
-import { ink, peach, cream } from '../../../../brush.js'
+import { ink, peach, cream } from '../../../../art/brush.js'
 import { stand, stride, bring, footing, face, sees } from '../../steer.js'
 
 const feathers = ['#fff5d9', '#a9b3cf', '#6d7aa3', '#454a68']

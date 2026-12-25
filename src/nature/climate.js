@@ -1,8 +1,8 @@
 import { clamp, lerp } from '@hermretro/hermatic-engine/core/math'
 import { ramp } from '@hermretro/hermatic-engine/core/geometry'
+import { sunsetHour } from './sun.js'
 
 export const dayLength = 1800
-export const sunsetHour = 17.5
 export const weatherTypes = ['clear', 'rain', 'storm', 'fog', 'snow', 'wind']
 export const phenomena = [
   'meteors',

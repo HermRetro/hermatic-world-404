@@ -13,7 +13,8 @@
 // It checks what can be known by looking. Whether she really gets somewhere is what explore.mjs finds out.
 import { parseArgs } from 'node:util'
 import { createWorld } from '../../src/lands/kit/world.js'
-import { lands as places, borders } from '../../src/lands/places.js'
+import { lands as places } from '../../src/lands/places.js'
+import { outdoors } from '../../src/lands/road/ground.js'
 import { wide, tall, size, colOf, rowOf, leftOf, topOf } from '../../src/lands/kit/tiles.js'
 import { solid, ledge, water, climb, thorn, air, veil } from '../../src/lands/kit/tiles.js'
 import { load, loadAll, plansOf, planAt, started } from './read.mjs'
@@ -248,9 +249,9 @@ function signals(def, plans, source, others, tell) {
 
 // ---- the land as it stands
 
-/** The land raised in a world of its own, and short questions about its squares. */
+/** The land raised beside its neighbours and the old road, and short questions about its squares. */
 function survey(def, others, tell) {
-  const w = createWorld()
+  const w = createWorld(outdoors())
   let land
   try {
     land = w.raise(def)
@@ -406,7 +407,8 @@ function seams(site, tell) {
         const [c, r] = spot(start)
         const [x, y] = beyond(start)
         if (!through) {
-          if (!inside(x, y) && way(land, side, spots, spot, is)) continue
+          // Open sky needs nothing above it.
+          if (side === 'top' && !inside(x, y) && spots.every((n) => is(...spot(n), air))) continue
           const place = !inside(x, y) && placeAt(land, x, y)
           if (place && !w.lands.has(place.id)) {
             tell.spot('edge', false, c, r, what + ', and ' + place.id + ' beyond it is not written yet')
@@ -462,21 +464,6 @@ function steps({ open, roomOf, is }, tell, line, spots, what) {
       ' squares ' +
       (far > own ? 'higher' : 'lower') +
       ' than the floor of the room beyond',
-  )
-}
-
-// Open sky needs nothing above it, and an old trail may run on into the land.
-function way(land, side, spots, spot, is) {
-  if (side === 'top' && spots.every((n) => is(...spot(n), air))) return true
-  if (side !== 'left' && side !== 'right') return false
-  const top = topOf(land.row0 + spots[0]) - size
-  const bottom = topOf(land.row0 + spots.at(-1) + 1) + size
-  return borders.some(
-    (one) =>
-      one.land === land.id &&
-      Math.abs(one.x - (side === 'left' ? land.left : land.right)) <= 3 * size &&
-      one.y >= top &&
-      one.y <= bottom,
   )
 }
 

@@ -1,12 +1,12 @@
 import { exterior } from '../interiors/exteriors.js'
-import { east } from '../regions/lantern-hollow.js'
+import { east } from '../trails/regions/lantern-hollow.js'
 import { forecastAt } from './simulation.js'
-import { ink, cream, peach, brush } from '../brush.js'
+import { ink, cream, peach, brush } from '../art/brush.js'
 import { star } from '../interiors/details.js'
 import { shard, fireflies } from '../interiors/rooms/trail-art.js'
 import { emit } from '../lighting/lights.js'
 import { thresholds, revealed, nearbySecret } from './secrets.js'
-import { floorAt } from '../atlas.js'
+import { floorAt } from '../trails/atlas.js'
 
 const S = Math.sin,
   C = Math.cos

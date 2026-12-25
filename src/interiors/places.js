@@ -1,5 +1,5 @@
 import { sanctuaries, nearbySecret } from '../nature/secrets.js'
-import { byKey, cabinX, floorAt, summit } from '../atlas.js'
+import { byKey, cabinX, floorAt, summit } from '../trails/atlas.js'
 
 // Decks use local coordinates. Only the doors need to know where the trail is.
 // The lower floors also open onto the caves that run beneath the same building.

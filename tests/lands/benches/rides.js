@@ -1,5 +1,5 @@
 import { look } from '../../../src/lands/burrows/look.js'
-import { crate } from '../../../src/lands/kit/parts/loads.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import {
   balloon,
   bird,
@@ -15,7 +15,7 @@ import {
   tube,
   tunnel,
   zip,
-} from '../../../src/lands/kit/parts/rides.js'
+} from '../../../src/lands/kit/parts/rides/index.js'
 
 // Bands of evening and two rows of hills, only so that the valley is not black.
 const bands = ['#1c2149', '#262553', '#352a5a', '#4a3260', '#653c66', '#84496a', '#a85a6b', '#c9706c']

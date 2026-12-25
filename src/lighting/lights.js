@@ -61,7 +61,7 @@ export function shadows() {
     ink = mask.getContext('2d')
   let last
   return (ctx, scene, avatar, image, key, peak) => {
-    const { hero, night, g } = scene
+    const { hero, g } = scene
     const h = g.hero
     if (!hero || h.climbing || h.swimming || h.hold || (h.gliding && g.away)) return
     // Out of sight in a tube or in the earth she throws none.

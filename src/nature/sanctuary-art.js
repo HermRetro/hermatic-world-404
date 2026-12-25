@@ -1,8 +1,8 @@
-import { tide, tideLife, spring, springLife } from '../hollow/details/water.js'
-import { glade, gladeLife, den, denLife } from '../hollow/details/woodland.js'
-import { dial, dialLife, prism, prismLife, orbit, orbitLife } from '../hollow/details/sky.js'
-import { rim } from '../hollow/details/craft.js'
-import { ink, cream, peach, rose } from '../brush.js'
+import { tide, tideLife, spring, springLife } from '../trails/hollow/details/water.js'
+import { glade, gladeLife, den, denLife } from '../trails/hollow/details/woodland.js'
+import { dial, dialLife, prism, prismLife, orbit, orbitLife } from '../trails/hollow/details/sky.js'
+import { rim } from '../trails/hollow/details/craft.js'
+import { ink, cream, peach, rose } from '../art/brush.js'
 import { star } from '../interiors/details.js'
 import { emit } from '../lighting/lights.js'
 

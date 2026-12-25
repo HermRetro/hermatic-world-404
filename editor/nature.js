@@ -1,5 +1,6 @@
-import { regions } from '../src/regions/index.js'
-import { weatherTypes, phenomena, sunsetHour } from '../src/nature/climate.js'
+import { regions } from '../src/trails/regions/index.js'
+import { weatherTypes, phenomena } from '../src/nature/climate.js'
+import { sunsetHour } from '../src/nature/sun.js'
 import { view } from './canvas.js'
 
 const $ = (id) => document.getElementById(id)

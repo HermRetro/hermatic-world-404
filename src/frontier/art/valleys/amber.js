@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush, ink, plum, red, rose, peach, cream } from '../../../brush.js'
+import { brush, ink, plum, red, rose, peach, cream } from '../../../art/brush.js'
 import { pattern } from '../actors/pattern.js'
 import { casement, foliage, footing } from './detail.js'
 

@@ -4,7 +4,7 @@ A hidden exploration game for HermRetro’s missing pages. The game owns its art
 
 ## Development
 
-Develop on macOS or Linux with Node.js 22.18 or newer and npm. See [agent tools](AGENT-TOOLS.md) for the opt-in MCP adapter.
+Develop on macOS or Linux with Node.js 22.18 or newer and npm. See [agent tools](AGENT-TOOLS.md) for the opt-in MCP adapter. [Where things are](docs/code.md) maps the code, and [the lands](docs/lands.md) explains how to build places from squares.
 
 ```sh
 npm ci
@@ -13,13 +13,13 @@ npm test
 npm run dev
 ```
 
-Open [the game](http://localhost:5174/404.html) or [the editor](http://localhost:5174/editor/). To run browser checks on another installed browser, use `BROWSER=firefox node --test tests/browser.test.mjs tests/editor.test.mjs` or set `BROWSER=webkit`.
+Open [the game](http://localhost:5174/404.html) or [the editor](http://localhost:5174/editor/). To run browser checks on another installed browser, use `BROWSER=firefox node --test tests/page/browser.test.mjs tests/tools/editor.test.mjs` or set `BROWSER=webkit`.
 
 The verified engine package in `vendor/` keeps ordinary builds independent of private GitHub access. To test an upgrade locally, run `npm run pin-engine` with the GitHub CLI signed in. It takes the latest stable engine release. Test and commit the archive and both package files together.
 
 ## Desktop and browser builds
 
-The default browser game loads the opening scene first. As you move, it downloads nearby districts, alternate paths, interiors and voyage regions. The native player and offline editions carry the whole world locally. All editions share movement, interactions and progression. Saves stay on the device and in the application or browser profile where you played.
+The default browser game draws the making of the world while the first scenes download behind it. As you move, it downloads nearby lands, districts, alternate paths, interiors and voyage regions. The native player and offline editions carry the whole world locally. All editions share movement, interactions and progression. Saves stay on the device and in the application or browser profile where you played.
 
 Each build replaces `dist/`. Copy out the edition you want to keep before building another.
 
@@ -79,7 +79,7 @@ The clock starts at 17:30 when play begins. A day takes 30 minutes of active pla
 
 Seven optional entrances respond to the time, weather or a celestial event. Entering one keeps it open even after conditions change. Climb to its upper floor to awaken a shrine. The map marks discovered entrances with a star, which brightens when the shrine is awake. These discoveries use the same save points and contribute to 100% exploration.
 
-The fixed-step loop updates nearby wildlife at 30 Hz and distant habitats at 1 Hz. `src/nature/` owns the clock, forecast sampling, habitats, sky, weather and optional rooms. Use `forecastAt` for location-specific conditions so a door, its artwork and the weather use the same front. Run `node --test tests/nature.test.mjs` to exercise the cycles and play through each optional route.
+The fixed-step loop updates nearby wildlife at 30 Hz and distant habitats at 1 Hz. `src/nature/` owns the clock, forecast sampling, habitats, sky, weather and optional rooms. Use `forecastAt` for location-specific conditions so a door, its artwork and the weather use the same front. Run `node --test "tests/nature/*.test.mjs"` to exercise the cycles and play through each optional route.
 
 ### Rendering World 4-04
 
@@ -99,17 +99,17 @@ Run `npm run dev` and open `/editor/` on the Vite development server. Only the c
 - Place scenery on a nearby path. Wildlife and campfires use the main trail. Coins and campfires snap to discovery points. Play from here starts on the selected path. Start sets a temporary marker for Play. Each playtest runs the game with a private in-memory save.
 - Use Ctrl/Cmd Z to undo, Ctrl/Cmd Shift Z to redo, Delete to remove a selected prop, G for grid, H for geometry and P to play. A browser draft survives reloads on the same origin. Import validates a JSON copy before replacing the draft.
 
-On localhost, Save validates and replaces only `src/design.json`. If the file has changed elsewhere, export the draft before reloading. On a network address, Save copy downloads the map. Import that file into the localhost editor and save, or run `npm run apply-world -- /path/to/design.json` from this repository. Review the diff, play the edited routes and run `npm test` before committing. The editor never pushes changes.
+On localhost, Save validates and replaces only `src/trails/design.json`. If the file has changed elsewhere, export the draft before reloading. On a network address, Save copy downloads the map. Import that file into the localhost editor and save, or run `npm run apply-world -- /path/to/design.json` from this repository. Review the diff, play the edited routes and run `npm test` before committing. The editor never pushes changes.
 
 ### Expanding the hidden game
 
 Keep World 4-04 on the missing-page response. The homepage and sitemap omit it. The build needs no separate game route.
 
-- Edit a region in `src/regions/`. Register new regions west to east in `index.js`. Each profile row spans 440 world pixels with four elevation samples. Column `i` is centered at `110 * i + 55`. Regions must join without gaps. The original lake has a hand-drawn floor curve in `sunset-lake.js`.
+- Edit a region in `src/trails/regions/`. Register new regions west to east in `index.js`. Each profile row spans 440 world pixels with four elevation samples. Column `i` is centered at `110 * i + 55`. Regions must join without gaps. The original lake has a hand-drawn floor curve in `sunset-lake.js`.
 - Give each side trail a permanent lowercase ID, a display name, two unused main-trail columns (`from`, `to`), a signed `rise` and one elevation offset per interior column. Negative rises lead up. The optional `style` can reuse an existing trail's artwork, such as `pine-crown`. A pair of `stops` sets the discovery points along each vertical route. Regional definitions can set `access` for each end to `tunnel`, `lift`, `vine`, `rope` or `ladder`. Use `tunnel` for steps cut down to an underground trail. The coin of the old climb then waits beside the lower arch. Keep `ladder` for places where a real one would stand. Passage destinations use a trail ID and a world column. Leave the trail out to bore through a hill to another main column, and set `mouths` to choose the art at each end.
-- Preserve existing main-trail column numbers, trail IDs and point order. Save keys use main columns, offsets from the start of a side trail, and shaft side and stop numbers. Runtime array indices may change. The original save order is frozen in `legacy.js`. Loading is read-only until the next save point.
-- `build-atlas.js` checks links, geometry and collectibles. Hermatic’s `core/stream` module indexes locations by strip and caches nearby scenery. Keep rendering in world coordinates so returning to a trail lines up with its neighbors.
-- For stacked paths, see `src/regions/lantern-hollow.js`. Define slopes, boxes, water and connections in world coordinates. Give each persistent discovery a permanent ID. Rebuild latched mechanisms from those IDs when loading a campfire save. Motion restarts on each visit.
-- The shared physics in Hermatic Engine runs at 120 steps per second. `hollow/play.js` queries nearby terrain and actors. `hollow/stone.js` paints static scenery into 256 × 192 cells as the camera approaches, and `hollow/life.js` draws the moving parts each frame.
+- Preserve existing main-trail column numbers, trail IDs and point order. Save keys use main columns, offsets from the start of a side trail, and shaft side and stop numbers. Runtime array indices may change. The original save order is frozen in `src/game/legacy.js`. Loading is read-only until the next save point.
+- `src/trails/build-atlas.js` checks links, geometry and collectibles. Hermatic’s `core/stream` module indexes locations by strip and caches nearby scenery. Keep rendering in world coordinates so returning to a trail lines up with its neighbors.
+- For stacked paths, see `src/trails/regions/lantern-hollow.js`. Define slopes, boxes, water and connections in world coordinates. Give each persistent discovery a permanent ID. Rebuild latched mechanisms from those IDs when loading a campfire save. Motion restarts on each visit.
+- The shared physics in Hermatic Engine runs at 120 steps per second. `src/lands/kit/body.js` queries nearby terrain and actors. `src/trails/hollow/stone.js` paints static scenery into 256 × 192 cells as the camera approaches, and `src/trails/hollow/life.js` draws the moving parts each frame.
 
-Run `node --test tests/atlas.test.mjs tests/explore.test.mjs tests/engine.test.mjs` for map editing checks, then `npm test` for the full game suite. The atlas tests include a temporary trail that never ships in the game.
+Run `node --test "tests/trails/*.test.mjs"` for map editing checks, then `npm test` for the full game suite. The atlas tests include a temporary trail that never ships in the game.

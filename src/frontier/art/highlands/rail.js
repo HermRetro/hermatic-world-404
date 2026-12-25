@@ -1,4 +1,4 @@
-import { ink, plum, violet, rose, peach, cream } from '../../../brush.js'
+import { ink, plum, violet, rose, peach, cream } from '../../../art/brush.js'
 import { forest, glow, near, pane, path, pennant, shape, smoke, wheel } from './marks.js'
 
 const patina = '#437179',

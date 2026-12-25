@@ -1,5 +1,8 @@
 import { look } from '../../../src/lands/burrows/look.js'
-import { socket, ring, fed, exchange } from '../../../src/lands/kit/parts/sockets.js'
+import { socket } from '../../../src/lands/kit/parts/sockets/socket.js'
+import { ring } from '../../../src/lands/kit/parts/sockets/ring.js'
+import { fed } from '../../../src/lands/kit/parts/sockets/fed.js'
+import { exchange } from '../../../src/lands/kit/parts/sockets/exchange.js'
 import { gust, thermal, washing } from '../../../src/lands/kit/parts/winds.js'
 
 // A trolley under a beam, to bolt a socket and a ring to.

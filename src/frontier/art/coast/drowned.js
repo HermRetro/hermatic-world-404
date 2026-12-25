@@ -1,4 +1,4 @@
-import { ink, violet } from '../../../brush.js'
+import { ink, violet } from '../../../art/brush.js'
 import { glass, foundation, glow, spark, shape, brass } from './details.js'
 import { headlands } from './quay.js'
 

@@ -1,6 +1,6 @@
 import { animals, columnOf, lockedCoin, pathOf, removeTrail, styles, uid } from './model.js'
-import { regions } from '../src/regions/index.js'
-import { mechanisms } from '../src/regions/hollow-layout.js'
+import { regions } from '../src/trails/regions/index.js'
+import { mechanisms } from '../src/trails/regions/hollow-layout.js'
 import { span } from '@hermretro/hermatic-engine/core/geometry'
 import { thumbnail, stamp, icon } from './icons.js'
 import { view } from './canvas.js'

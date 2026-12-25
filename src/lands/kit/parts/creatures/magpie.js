@@ -1,8 +1,8 @@
-import { being, mood, since, luck, beat, blinks } from './being.js'
+import { being, mood, since, beat, blinks } from './being.js'
 import { pose, sided, redraw, wing } from './art.js'
 import { fly, stand, face } from '../../steer.js'
 import { loose, grab, drop } from './mouths.js'
-import { hand } from '../loads.js'
+import { hand } from '../loads/load.js'
 
 const colors = { n: '#383b66', N: '#262a4c', T: '#3f8a93', M: '#83d6cc' }
 const perch = [

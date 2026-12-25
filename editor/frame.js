@@ -1,9 +1,9 @@
 import { setTime } from '../src/nature/simulation.js'
 import html from '../404.html?raw'
-import { preview } from '../src/design.js'
-import { newGame } from '../src/game.js'
-import { floorAt, nearest, regionAt } from '../src/atlas.js'
-import { hollow, floors } from '../src/regions/lantern-hollow.js'
+import { preview } from '../src/trails/design.js'
+import { newGame } from '../src/game/index.js'
+import { floorAt, nearest, regionAt } from '../src/trails/atlas.js'
+import { hollow, floors } from '../src/trails/regions/lantern-hollow.js'
 
 if (preview) {
   const source = new DOMParser().parseFromString(html, 'text/html')
@@ -34,7 +34,7 @@ if (preview) {
     await import('../src/main.js')
     preview.ready()
   } else {
-    const { paintMap } = await import('../src/render.js')
+    const { paintMap } = await import('../src/scene/render.js')
     document.querySelector('#scene').hidden = false
     for (const node of document.querySelectorAll('#scene > :not(#F, #game)')) node.hidden = true
     game.trail = 'editor'

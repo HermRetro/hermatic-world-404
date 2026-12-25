@@ -1,8 +1,8 @@
 import { being, mood, since, luck, beat, blinks, nearest } from './being.js'
 import { pose, redraw, sided, limb } from './art.js'
-import { ink, cream } from '../../../../brush.js'
+import { ink, cream } from '../../../../art/brush.js'
 import { bring, heave, stand, walkTo, footing } from '../../steer.js'
-import { jar } from '../loads.js'
+import { jar } from '../loads/jar.js'
 import { drop, grab, loose } from './mouths.js'
 
 // Out of its house it is all pink and rather embarrassed.

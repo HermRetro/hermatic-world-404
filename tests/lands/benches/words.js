@@ -1,12 +1,19 @@
 import { look } from '../../../src/lands/burrows/look.js'
-import { crate, jar, lantern, loaf } from '../../../src/lands/kit/parts/loads.js'
-import { lamp } from '../../../src/lands/kit/parts/lamps.js'
-import * as notes from '../../../src/lands/kit/parts/notes.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { jar } from '../../../src/lands/kit/parts/loads/jar.js'
+import { lantern } from '../../../src/lands/kit/parts/loads/lantern.js'
+import { loaf } from '../../../src/lands/kit/parts/loads/loaf.js'
+import { lamp } from '../../../src/lands/kit/parts/lamps/lamp.js'
+import { sign } from '../../../src/lands/kit/parts/notes/sign.js'
+import { note } from '../../../src/lands/kit/parts/notes/note.js'
+import { book } from '../../../src/lands/kit/parts/notes/book.js'
+import { carving } from '../../../src/lands/kit/parts/notes/carving.js'
+import { poster } from '../../../src/lands/kit/parts/notes/poster.js'
+import { blackboard } from '../../../src/lands/kit/parts/notes/blackboard.js'
+import { label } from '../../../src/lands/kit/parts/notes/label.js'
 import { person } from '../../../src/lands/kit/parts/people.js'
 import { broken } from '../../../src/lands/kit/text/write.js'
 import { journal } from '../../../src/lands/kit/text/pages.js'
-
-const { sign, note, book, carving, poster, blackboard, label } = notes
 
 export const daybook = journal('daybook', {
   title: 'Day Book',

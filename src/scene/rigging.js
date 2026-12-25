@@ -1,4 +1,4 @@
-import { ink, peach, rose, plum } from '../brush.js'
+import { ink, peach, rose, plum } from '../art/brush.js'
 
 export function vine(dot, x, top, end) {
   const moss = '#32706a'

@@ -1,4 +1,4 @@
-import { regionAt } from '../../../atlas.js'
+import { regionAt } from '../../../trails/atlas.js'
 import { areasOf, inside, seen } from './stage.js'
 
 // Decides when something happens behind her. Most of the time the answer is:

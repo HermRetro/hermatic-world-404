@@ -1,4 +1,4 @@
-import { ink, peach } from '../../../brush.js'
+import { ink, peach } from '../../../art/brush.js'
 import { shape } from './details.js'
 
 // The ridges share a waterline. Only the exposed headlands carry trees.

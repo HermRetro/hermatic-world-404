@@ -9,7 +9,7 @@
     "apply-world": "node tools/apply-world.mjs",
     "build": "tsc --noEmit && node tools/export-web.mjs",
     "preview": "vite preview",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run build && node --test \"tests/**/*.test.mjs\"",
     "measure:web": "node tools/measure-web.mjs",
     "export:web": "npm run build",
     "pin-engine": "node tools/pin-engine.mjs",

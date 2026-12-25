@@ -1,6 +1,6 @@
 import { forecastAt } from './simulation.js'
-import { floorAt } from '../atlas.js'
-import { sheltered } from '../cave-mouths.js'
+import { floorAt } from '../trails/atlas.js'
+import { sheltered } from '../trails/cave-mouths.js'
 import { noise } from '../lighting/air.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 const S = Math.sin

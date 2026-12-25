@@ -1,4 +1,4 @@
-import { cream, ink, peach, red } from '../../../brush.js'
+import { cream, ink, peach, red } from '../../../art/brush.js'
 
 export const brass = '#ce8365'
 export const glass = '#90ecde'

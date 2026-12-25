@@ -1,4 +1,4 @@
-import { brush } from '../brush.js'
+import { brush } from '../art/brush.js'
 import { marker } from '../interiors/trail.js'
 import { shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'

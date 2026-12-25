@@ -1,6 +1,6 @@
 import { look } from '../../../src/lands/burrows/look.js'
-import { crate } from '../../../src/lands/kit/parts/loads.js'
-import { ring } from '../../../src/lands/kit/parts/sockets.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { ring } from '../../../src/lands/kit/parts/sockets/ring.js'
 
 // Something of every kind she can do, for looking at her: a long floor, a low
 // passage, an edge, a rope, a ring to swing from, a pool, a place to float down

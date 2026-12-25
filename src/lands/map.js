@@ -1,6 +1,6 @@
 import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
-import { ledges, floorAt, regions, camps } from '../atlas.js'
-import { floors, chamber } from '../regions/lantern-hollow.js'
+import { ledges, floorAt, regions, camps } from '../trails/atlas.js'
+import { floors, chamber } from '../trails/regions/lantern-hollow.js'
 import { lands, landNamed } from './places.js'
 import { size, wide, tall, solid, ledge, water, climb, thorn, hidden } from './kit/tiles.js'
 

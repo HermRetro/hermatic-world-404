@@ -1,5 +1,5 @@
 import { jetty } from '../frontier/routes.js'
-import { floorAt } from '../atlas.js'
+import { floorAt } from '../trails/atlas.js'
 import { rules } from '../stream/rules.js'
 
 // A browser can bank mainland progress before the voyage code arrives. Keep

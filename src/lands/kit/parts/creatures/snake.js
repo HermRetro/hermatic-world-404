@@ -1,6 +1,6 @@
 import { being, mood, since, pleases, startling, blinks } from './being.js'
-import { ink, peach, cream } from '../../../../brush.js'
-import { drawSquare } from '../squares.js'
+import { ink, peach, cream } from '../../../../art/brush.js'
+import { drawSquare } from '../squares/faces.js'
 import { loose } from './mouths.js'
 
 // The oldest game on any telephone, still going. It never slides: a square is

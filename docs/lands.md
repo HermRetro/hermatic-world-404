@@ -1,11 +1,11 @@
 # The lands
 
-The old trails are lines she walks along. The lands around them are places: rooms cut from squares, with solid ground in every direction. Both share one set of coordinates, one camera, one light and one save.
+The lands are places: rooms cut from squares, with solid ground in every direction. Wherever no land has a room, the old road and its side trails lie. All of it shares one plane, one body, one camera, one light and one save.
 
 ```
 src/lands/
   places.js            where every land lies (always loaded, keep it small)
-  index.js             the rules the game calls: wake, near, cross, explore, visit
+  index.js             the rules the game calls: wake, near, explore, visit
   scene.js             paints every land in sight
   kit/                 knows nothing about any particular land
     tiles.js           squares, the letters rooms are written in, sheetOf()
@@ -122,7 +122,7 @@ Flags on a kind: `always` (awake everywhere), `returns` (goes home after a while
 | `w.time`, `w.ticks`, `w.hero`, `w.reduced`, `w.sky`                | the clock, her, reduced motion, weather and hour                      |
 | `w.plane.filled(x, y0, y1)`, `.boards`, `.wet`, `.rope`, `.landAt` | the ground itself                                                     |
 
-`shove(w, it, dx, dy)` in `body.js` moves a box until something stops it. `h.ride = { land, step(h, input, dt) }` takes her over completely; `h.hold = { kind, step(h, input, dt) }` while she hangs from something; when a ride ends on an old trail, set `w.arrived = { trail }`.
+`shove(w, it, dx, dy)` in `body.js` moves a box until something stops it. `h.ride = { land, step(h, input, dt) }` takes her over completely; `h.hold = { kind, step(h, input, dt) }` while she hangs from something; where a ride ends decides by itself whether she is in a land or on the old road.
 
 ### Words both sides must agree on
 
@@ -151,7 +151,7 @@ export const look = {
 
 A pass is `(b, spot, kinds, scene) => void` and runs for every square near a painted cell of 256 px. `spot` has `x` (middle), `y` (top), `flags`, `stuff`, `chance()` (the same every time), `open(dc, dr)`, `is(dc, dr, bit)`, `floor(u)` and `roof(u)`. Set `pass.along` and `pass.across` to how many squares it draws beyond its own.
 
-`b` is the brush of the old trails (`src/brush.js`): `b.d(color, x, y, w, h)`, `line`, `disk`, `rock`, `pine`, `tuft`, `hanging`, `post`. `emit(ctx, x, y, radius, color, power)` from `src/lighting/lights.js` makes a light: call it where the lamp is drawn, every frame. In rooms with `dark`, only what is lit can be seen. `still(w, h, paint)` and `decor({...})` in `kit/paint/decor.js` keep a drawing that never changes.
+`b` is the brush of the old trails (`src/art/brush.js`): `b.d(color, x, y, w, h)`, `line`, `disk`, `rock`, `pine`, `tuft`, `hanging`, `post`. `emit(ctx, x, y, radius, color, power)` from `src/lighting/lights.js` makes a light: call it where the lamp is drawn, every frame. In rooms with `dark`, only what is lit can be seen. `still(w, h, paint)` and `decor({...})` in `kit/paint/decor.js` keep a drawing that never changes.
 
 Painting must be the same in every browser and cheap: whole pixels, `fillRect` and `drawImage`, no gradients, no blur, no rotation, no canvas text.
 

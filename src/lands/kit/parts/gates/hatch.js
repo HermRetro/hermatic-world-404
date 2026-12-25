@@ -1,0 +1,99 @@
+import { ink } from '../../../../art/brush.js'
+import { size } from '../../tiles.js'
+import { looks, sheet, shelf, span, reveal, dust, spring } from '../machinery.js'
+
+const R = Math.round
+
+// One leaf from its hinge outwards at five angles, flat to hanging.
+const flap = shelf((long, style, side) => {
+  const c = looks[style]
+  const wide = long + 8
+  return Array.from({ length: 6 }, (_, pose) =>
+    sheet(wide, wide, (b) => {
+      const a = (pose * Math.PI) / 10
+      const [u, v] = [Math.cos(a), Math.sin(a)]
+      for (const [tone, from, to] of /** @type {[string, number, number][]} */ ([
+        [ink, -1, 7],
+        [c.base, 0, 6],
+        [c.mid, 0, 4],
+        [c.light, 0, 2],
+        [c.rim, 0, 1],
+      ]))
+        for (let i = tone === ink ? -1 : 0; i < long + (tone === ink ? 1 : 0); i += 0.5)
+          for (let j = from; j < to; j += 0.5) {
+            if (tone !== ink && Math.floor(i) % 8 === 7) continue
+            const x = 4 + i * u - (j - (pose ? 3 : 0)) * v
+            b.d(tone, side < 0 ? x : wide - 1 - x, 1 + i * v + j * u, 1, 1)
+          }
+    }),
+  )
+})
+
+const hatchKind = {
+  returns: true,
+  start(it, w) {
+    it.open = w.meets(it)
+    it.drop = it.open ? 1 : 0
+    it.dropV = 0
+    it.solid = !it.open
+  },
+  box: (it) =>
+    it.solid
+      ? { left: it.x - it.w / 2, top: it.y - it.h, right: it.x + it.w / 2, bottom: it.y - it.h + 8 }
+      : null,
+  step(it, w, dt) {
+    const open = w.meets(it)
+    if (open !== it.open) {
+      // Shut only once nobody is halfway through.
+      if (!open && !hollow(it, w)) return
+      it.open = open
+      it.solid = !open
+      w.call('creak', it.x, it.y, it, 160)
+      reveal(w, it)
+      if (open) dust(w, it.x, it.y - 8, it.w / 2, 8)
+    }
+    const before = it.drop
+    spring(it, 'drop', open ? 1 : 0, dt, open ? 110 : 60, open ? 7 : 14)
+    if (it.drop < 0) it.drop = it.dropV = 0
+    if (!open && before > 0.02 && it.drop <= 0.02) w.call('thud', it.x, it.y, it, 160)
+  },
+  paint(it, b, w) {
+    const { x, w: wide, style } = it
+    const top = it.y - it.h
+    const pose = Math.max(0, Math.min(5, R((w.reduced ? Number(it.open) : it.drop) * 5)))
+    const long = wide / 2
+    flap(long, style, -1)[pose](b.ctx, x - long - 4, top - 1)
+    flap(long, style, 1)[pose](b.ctx, x - 4, top - 1)
+    for (const side of [-1, 1]) {
+      const u = x + side * long
+      b.d(ink, u - 4, top, 8, 9)
+      b.d('#656985', u - 3, top + 1, 6, 6)
+      b.d('#efc49a', u - 3, top + 1, 6, 1)
+      b.d(ink, u - 1, top + 3, 2, 2)
+    }
+  },
+}
+
+function hollow(it, w) {
+  const [left, right] = [it.x - it.w / 2, it.x + it.w / 2]
+  const [top, bottom] = [it.y - it.h, it.y - it.h + 8]
+  for (const o of w.boxes)
+    if (o.thing !== it && o.left < right && o.right > left && o.top < bottom && o.bottom > top)
+      return false
+  const h = w.hero
+  return h.x + 9 < left || h.x - 9 > right || h.y <= top || h.y - 34 >= bottom
+}
+
+/**
+ * Two flaps in a floor or roof that fall open while the signal is on. The letter
+ * is a square of the floor itself: the flaps lie level with its upper edge.
+ *
+ * - `when` the signals it waits for
+ * - `wide` squares, the opening it fills
+ * - `style` 'wood', 'iron', 'stone', 'brass'
+ *
+ * @param {any} [options]
+ */
+export function hatch({ when, wide = 2, style = 'wood', ...more } = {}) {
+  return { kind: hatchKind, when, style, h: size, free: true, ...more, ...span(wide, more) }
+}

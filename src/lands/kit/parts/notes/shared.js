@@ -1,0 +1,41 @@
+import { ink, rose, red, cream } from '../../../../art/brush.js'
+import { measure, seer, sizeOf, whole, wrap, write } from '../../text/write.js'
+
+// Everything in the world that has words on it. What can be read from where she
+// stands is written on the thing itself. What needs a closer look answers E.
+const near = 46
+
+// Wood, metal and stone to write on: body, lit part, shaded part, letters, the shade of the letters.
+export const stuffs = {
+  wood: ['#9f514b', rose, '#6d3945', '#fff3d6', '#452b3e'],
+  pale: ['#d48a59', '#e8a86e', '#9f514b', '#2a2140', '#e8a86e'],
+  teal: ['#30546a', '#4a9392', '#223a55', '#fff3d6', '#1b2a45'],
+  brass: ['#d48a3f', '#efa855', '#98544e', '#2a2140', '#ffcc87'],
+  blue: ['#2c4a86', '#4a72ae', '#1d2f60', '#fff3d6', '#1d2f60'],
+  white: ['#d8cfc6', cream, '#9a90a4', '#2a2140', '#fff3bb'],
+  red: [red, '#d9655a', '#763853', '#fff3d6', '#5f2c40'],
+  stone: ['#6a6787', '#8f8ba4', '#454163', ink, '#a29db5'],
+}
+
+export const sizeOfText = (text, font, width) => {
+  const lines = wrap(text, width, font)
+  const { leading, height } = sizeOf(font)
+  return {
+    w: Math.max(...lines.map((line) => measure(line, font))),
+    h: (lines.length - 1) * leading + height,
+    lines,
+  }
+}
+
+// Whoever does not see the picture is told what stands beside her, once each time she comes.
+export function mention(it, w, text) {
+  const { hero } = w
+  const beside =
+    Math.abs(hero.x - it.x) < near + it.w / 2 && hero.y > it.y - it.h - 30 && hero.y < it.y + 70
+  if (beside && !it.beside) w.beside = { text: whole(text), until: w.time + 6 }
+  it.beside = beside
+}
+
+/** Letters on a thing in the world. Broken ones are whole where the handheld looks. */
+export const inscribe = (b, w, text, x, y, options) =>
+  write(b, text, x, y, { align: 'center', ...options, clear: seer(w, x, y) })

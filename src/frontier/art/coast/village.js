@@ -1,4 +1,4 @@
-import { cream, ink, peach, rose } from '../../../brush.js'
+import { cream, ink, peach, rose } from '../../../art/brush.js'
 import { brass, dark, foundation, glow, rim, timber, shape } from './details.js'
 import { fish, headlands, outcrop, sea, shimmer } from './quay.js'
 

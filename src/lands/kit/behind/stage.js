@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush } from '../../../brush.js'
+import { brush } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { air, colOf, rowOf, rowsOf, wide, tall } from '../tiles.js'
 

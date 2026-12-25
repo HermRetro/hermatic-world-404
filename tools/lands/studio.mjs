@@ -1,5 +1,5 @@
-import { paint, resize } from '../../src/render.js'
-import { newGame, advance, step } from '../../src/game.js'
+import { paint, resize } from '../../src/scene/render.js'
+import { newGame, advance, step } from '../../src/game/index.js'
 import { lands, landPack } from '../../src/stream/rules.js'
 import { pack } from '../../src/stream/library.js'
 import { setTime } from '../../src/nature/simulation.js'

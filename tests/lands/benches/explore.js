@@ -1,10 +1,15 @@
 import { look } from '../../../src/lands/burrows/look.js'
-import { campfire } from '../../../src/lands/kit/parts/fire.js'
-import { door, gate } from '../../../src/lands/kit/parts/gates.js'
-import { barrel, gnome, loaf } from '../../../src/lands/kit/parts/loads.js'
-import { lift, spring } from '../../../src/lands/kit/parts/movers.js'
-import { ring, socket } from '../../../src/lands/kit/parts/sockets.js'
-import { lever } from '../../../src/lands/kit/parts/switches.js'
+import { campfire } from '../../../src/lands/kit/parts/fire/campfire.js'
+import { door } from '../../../src/lands/kit/parts/gates/door.js'
+import { gate } from '../../../src/lands/kit/parts/gates/gate.js'
+import { barrel } from '../../../src/lands/kit/parts/loads/barrel.js'
+import { gnome } from '../../../src/lands/kit/parts/loads/gnome.js'
+import { loaf } from '../../../src/lands/kit/parts/loads/loaf.js'
+import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
+import { spring } from '../../../src/lands/kit/parts/movers/spring.js'
+import { ring } from '../../../src/lands/kit/parts/sockets/ring.js'
+import { socket } from '../../../src/lands/kit/parts/sockets/socket.js'
+import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 
 // A small place for the tools to be tried on, with one of everything that decides where she can go: a
 // gate and its lever, a lift to a shelf, a pond, a gap only the umbrella or the cable crosses, a rope

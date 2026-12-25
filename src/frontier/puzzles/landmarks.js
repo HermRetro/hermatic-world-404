@@ -1,4 +1,4 @@
-import { cream, ink, peach, plum } from '../../brush.js'
+import { cream, ink, peach, plum } from '../../art/brush.js'
 import { arrows, blue, brass, bronze, glint, star, trim } from './details.js'
 
 export function buoy(b, x, y, { value, previous, progress, target, on, t, night }) {

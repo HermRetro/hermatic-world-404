@@ -1,5 +1,5 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { ink } from '../../brush.js'
+import { ink } from '../../art/brush.js'
 import { colorOf } from '../kit/tunes.js'
 
 const lasts = 1.3

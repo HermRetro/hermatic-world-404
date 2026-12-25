@@ -1,4 +1,4 @@
-import { cream, ink, peach, plum } from '../../brush.js'
+import { cream, ink, peach, plum } from '../../art/brush.js'
 import { blue, brass, bronze, glint } from './details.js'
 
 export const rayOffset = (aim) => (aim * 2 - 3) * 10

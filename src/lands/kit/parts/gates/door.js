@@ -1,0 +1,213 @@
+import { ink, peach, cream } from '../../../../art/brush.js'
+import { size } from '../../tiles.js'
+import { looks, sheet, shelf, bar, dust, spring } from '../machinery.js'
+
+const R = Math.round
+
+const drawDoor = {
+  wood(b, w, h, c) {
+    b.d(c.base, 1, 1, w - 2, h - 1)
+    for (let x = 1; x < w - 2; x += 7) {
+      b.d(c.mid, x, 1, 5, h - 1)
+      b.d(c.light, x, 1, 1, h - 1)
+      b.d(ink, x + 6, 1, 1, h - 1)
+      b.d(c.base, x + 2, 9 + ((x * 5) % 13), 1, 7)
+    }
+    for (const y of [7, h - 13]) {
+      b.d(ink, 1, y - 1, w - 5, 6)
+      b.d('#656985', 1, y, w - 6, 3)
+      b.d('#efc49a', 1, y, w - 6, 1)
+    }
+  },
+  iron(b, w, h, c) {
+    b.d(c.base, 1, 1, w - 2, h - 1)
+    b.d(c.mid, 1, 1, w - 6, h - 1)
+    b.d(c.light, 1, 1, 2, h - 1)
+    for (let y = 4; y < h; y += 14) {
+      b.d(ink, 1, y + 9, w - 2, 1)
+      for (let x = 4; x < w - 3; x += 6) b.d(c.rim, x, y, 1, 1)
+    }
+    b.d(ink, w / 2 - 5, 9, 10, 9)
+    for (let x = -4; x < 4; x += 3) b.d(c.light, w / 2 + x, 10, 1, 7)
+  },
+  stone(b, w, h, c) {
+    b.d(c.dark, 1, 1, w - 2, h - 1)
+    b.d(c.base, 1, 1, w - 4, h - 3)
+    b.d(c.mid, 1, 1, w - 11, h - 6)
+    b.d(c.light, 1, 1, 2, h - 9)
+    b.d(c.light, 1, 1, w - 5, 2)
+    b.disk(ink, w / 2, 19, 6)
+    b.disk(c.light, w / 2, 19, 5)
+    b.disk(ink, w / 2 + 2, 18, 4)
+    bar(b, ink, w - 6, h - 17, w - 11, h - 9)
+  },
+  brass(b, w, h, c) {
+    b.d(c.base, 1, 1, w - 2, h - 1)
+    b.d(c.mid, 1, 1, w - 7, h - 1)
+    b.d(c.light, 2, 1, 4, h - 1)
+    b.disk(ink, w / 2, 16, 8)
+    b.disk(c.light, w / 2, 16, 7)
+    b.disk('#27506e', w / 2, 16, 5)
+    b.d('#86ffdc', w / 2 - 3, 13, 2, 3)
+    b.d(ink, 3, h - 16, w - 7, 12)
+    b.d(c.base, 4, h - 15, w - 9, 10)
+  },
+}
+const leaf = shelf((tall, style) => {
+  const h = tall * size - 3
+  return sheet(28, h, (b) => {
+    b.d(ink, 0, 0, 28, h)
+    drawDoor[style](b, 28, h, looks[style])
+    b.d(looks[style].rim, 1, 1, 26, 1)
+    b.disk(ink, 23, h * 0.56, 2)
+    b.d(cream, 22, h * 0.56 - 1, 2, 2)
+  })
+})
+
+const inTheWay = (w, it) => {
+  for (const other of w.boxes) {
+    if (other.thing === it || other.ledge) continue
+    if (
+      other.left < it.x + 6 &&
+      other.right > it.x - 6 &&
+      other.top < it.y &&
+      other.bottom > it.y - it.h
+    )
+      return true
+  }
+  const h = w.hero
+  return Math.abs(h.x - it.x) < 15 && h.y > it.y - it.h && h.y - 34 < it.y
+}
+
+const doorKind = {
+  reach: 12,
+  start(it, w) {
+    it.shut = !w.kept(it)
+    it.swing = it.shut ? 0 : 1
+    it.swingV = it.rattle = 0
+    it.fold = -it.away
+  },
+  box: (it) => (it.shut ? { left: it.x - 5, top: it.y - it.h, right: it.x + 5, bottom: it.y } : null),
+  prompt(it) {
+    if (it.shut) return 'Open'
+    return it.keep ? null : 'Close'
+  },
+  use(it, w, h) {
+    const side = h.x < it.x ? 'left' : 'right'
+    if (!it.shut) {
+      if (inTheWay(w, it)) return 'locked'
+      it.shut = true
+      it.closing = true
+      return 'operate'
+    }
+    if ((it.side && it.side !== side) || !w.meets(it)) {
+      // It gives a little and holds. Whoever is behind it has heard that.
+      it.rattle = 0.3
+      w.call('knock', it.x, it.y - 20, it, 180)
+      return 'locked'
+    }
+    it.shut = false
+    it.closing = false
+    it.fold = side === 'left' ? 1 : -1
+    if (it.keep) w.keep(it)
+    w.call('creak', it.x, it.y - 20, it, 180)
+    dust(w, it.x, it.y, 8, 5)
+    return 'operate'
+  },
+  step(it, w, dt) {
+    it.rattle = Math.max(0, it.rattle - dt)
+    const before = it.swing
+    spring(it, 'swing', it.shut ? 0 : 1, dt, 90, 13)
+    if (it.closing && before > 0.04 && it.swing <= 0.04) {
+      it.closing = false
+      w.call('thud', it.x, it.y, it, 120)
+    }
+  },
+  paint(it, b, w) {
+    const { x, y, h, style, fold } = it
+    const c = looks[style]
+    const frame = looks[style === 'wood' ? 'wood' : 'stone']
+    const shake = it.rattle > 0 && !w.reduced ? Math.sign(Math.sin(it.rattle * 55)) : 0
+    b.d('#0c1129', x - 6, y - h, 12, h)
+    const wide = R(28 * Math.min(1, Math.max(0, it.swing)))
+    if (wide > 6) {
+      // Turned towards us the leaf is as wide as it is open.
+      const from = fold > 0 ? x + 3 : x - 3 - wide
+      b.d(ink, from - 1, y - h + 2, wide + 2, h - 2)
+      for (let u = 0; u < wide; u++) {
+        const at = R((u * 28) / wide)
+        leaf(it.tall, style)(
+          b.ctx,
+          from + u - (fold > 0 ? at : 27 - at),
+          y - h + 3,
+          0,
+          h - 3,
+          fold > 0 ? at : 27 - at,
+          (fold > 0 ? at : 27 - at) + 1,
+        )
+      }
+    } else {
+      b.d(ink, x - 5 + shake, y - h, 10, h)
+      b.d(c.base, x - 4 + shake, y - h, 8, h)
+      b.d(c.mid, x - 4 + shake, y - h, 5, h)
+      b.d(c.light, x - 4 + shake, y - h, 2, h)
+      for (const v of [9, h - 13]) {
+        b.d(ink, x - 5 + shake, y - h + v, 10, 5)
+        b.d('#efc49a', x - 4 + shake, y - h + v + 1, 8, 1)
+        b.d('#656985', x - 4 + shake, y - h + v + 2, 8, 2)
+      }
+      for (const side of [-1, 1]) {
+        b.d(ink, x + side * 6 - 1 + shake, y - 25, 3, 5)
+        b.d(cream, x + side * 6 - 1 + shake, y - 24, 2, 2)
+      }
+    }
+    for (const u of [-9, 6]) {
+      b.d(ink, x + u - 1, y - h - 1, 5, h + 1)
+      b.d(frame.base, x + u, y - h, 3, h)
+      b.d(frame.light, x + u, y - h, 1, h)
+    }
+    b.d(ink, x - 12, y - h - 7, 24, 9)
+    b.d(frame.mid, x - 11, y - h - 6, 22, 6)
+    b.d(frame.rim, x - 11, y - h - 6, 22, 1)
+    if (it.side) bolt(it, b, x + shake)
+  },
+}
+
+// A bar on brackets, on the side it can be lifted from. Open, it leans there.
+function bolt(it, b, x) {
+  const way = it.side === 'left' ? -1 : 1
+  const y = it.y
+  if (!it.shut) {
+    bar(b, ink, x + way * 13, y - 26, x + way * 17, y - 1, 5)
+    bar(b, '#9f514b', x + way * 13 + 1, y - 25, x + way * 17 + 1, y - 2, 3)
+    bar(b, peach, x + way * 13 + 1, y - 25, x + way * 17 + 1, y - 2)
+    return
+  }
+  const from = way < 0 ? x - 17 : x + 5
+  for (const v of [-31, -17]) {
+    b.d(ink, from, y + v, 13, 7)
+    b.d('#6d3945', from + 1, y + v + 1, 11, 5)
+    b.d('#c57351', from + 1, y + v + 1, 11, 2)
+    b.d(peach, from + 1, y + v + 1, 11, 1)
+  }
+  b.d(ink, from + 4, y - 35, 5, 27)
+  b.d('#656985', from + 5, y - 34, 3, 25)
+  b.d('#efc49a', from + 5, y - 34, 1, 25)
+}
+
+/**
+ * A door she opens by hand. With a `side` it opens only from there and then stays
+ * open for good: the way home.
+ *
+ * - `side` 'left', 'right'; where she has to stand; a bar lies on that side
+ * - `style` 'wood', 'iron', 'stone', 'brass'
+ * - `when` a signal without which it stays locked
+ * - `keep` stays open for good; without it she can close it again
+ * - `tall` squares
+ *
+ * @param {any} [options]
+ */
+export function door({ side, style = 'wood', when, keep = true, tall = 3, ...more } = {}) {
+  const away = side === 'right' ? 1 : -1
+  return { kind: doorKind, side, style, when, keep, tall, away, w: 20, h: tall * size, ...more }
+}

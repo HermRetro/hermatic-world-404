@@ -1,6 +1,6 @@
 import { speck } from '../paint/raster.js'
 import { once, poses, stamp, toward } from './marks.js'
-import { seldom, wings } from './giants.js'
+import { seldom, wings } from './actors/usual.js'
 import { seen, sound } from './stage.js'
 
 // Between her and whoever is watching. Everything here is nearly black, stays

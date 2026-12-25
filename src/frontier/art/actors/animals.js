@@ -1,4 +1,4 @@
-import { cream, ink, peach, plum } from '../../../brush.js'
+import { cream, ink, peach, plum } from '../../../art/brush.js'
 import { dyes, pattern } from './pattern.js'
 
 const S = Math.sin,

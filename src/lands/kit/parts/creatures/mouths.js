@@ -1,4 +1,4 @@
-import { entrust, release } from '../loads.js'
+import { entrust, release } from '../loads/load.js'
 
 // Beaks, paws and jaws. What an animal takes is held by it like by a hook on the
 // wall: it moves along, she can take it back when she gets near enough, and it

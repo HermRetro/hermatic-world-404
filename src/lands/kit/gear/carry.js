@@ -1,6 +1,6 @@
 import { fits, sense, shove, crouch, stature } from '../body.js'
 import { hands } from '../../stance.js'
-import { entrust, hand, release } from '../parts/loads.js'
+import { entrust, hand, release } from '../parts/loads/load.js'
 
 // One thing at a time, on her headphones. E lifts it, E sets it down before her,
 // E while running throws it, Up with E throws it high, Down with E lays it at her feet.

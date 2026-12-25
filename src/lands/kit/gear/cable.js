@@ -1,5 +1,5 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { ink, peach, cream } from '../../../brush.js'
+import { ink, peach, cream } from '../../../art/brush.js'
 import { fits, footingAt, shiftX, shiftY, sense } from '../body.js'
 import { hands as handsOf } from '../../stance.js'
 

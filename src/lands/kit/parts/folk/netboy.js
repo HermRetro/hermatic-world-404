@@ -1,4 +1,4 @@
-import { ink, cream } from '../../../../brush.js'
+import { ink, cream } from '../../../../art/brush.js'
 import { folk, pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
 
 const shirt = pattern(-6, -14, [

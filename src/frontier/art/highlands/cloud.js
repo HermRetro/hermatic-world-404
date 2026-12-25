@@ -1,4 +1,4 @@
-import { ink, plum, rose, peach, cream } from '../../../brush.js'
+import { ink, plum, rose, peach, cream } from '../../../art/brush.js'
 import { cable, glow, near, path, pennant, shape, wheel } from './marks.js'
 
 const timber = '#743e50',

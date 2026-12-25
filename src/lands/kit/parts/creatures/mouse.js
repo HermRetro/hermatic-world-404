@@ -1,4 +1,4 @@
-import { being, mood, since, luck, beat, blinks, pleases, kin, nearest, hasty } from './being.js'
+import { being, mood, since, luck, beat, blinks, pleases, kin, nearest } from './being.js'
 import { pose, sided, redraw } from './art.js'
 import { stand, walkTo, flee, face, toward, clamber } from '../../steer.js'
 import { small, grab, drop } from './mouths.js'

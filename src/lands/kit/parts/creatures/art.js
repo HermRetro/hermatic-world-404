@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush, ink, plum, violet, rose, red, peach, cream } from '../../../../brush.js'
+import { brush, ink, plum, violet, rose, red, peach, cream } from '../../../../art/brush.js'
 
 // Animals are written in letters like the companions of the voyage, a letter to a
 // pixel, looking right. Each drawing is made once and then only copied.

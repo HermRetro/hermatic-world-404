@@ -1,6 +1,6 @@
 // Sets the things of a land going, to see where they end up: gates that open, lifts that travel, levers
 // that change something elsewhere. This runs the real rules of the world, one step after the other.
-import { newGame } from '../../src/game.js'
+import { newGame } from '../../src/game/index.js'
 import { wiresOf } from './specs.mjs'
 
 const dt = 1 / 120
@@ -155,6 +155,8 @@ export function prober(w, land, gear) {
     // Rides may want to be steered: whatever still holds her after a while is given a push each way.
     const keys = [idle, { right: true }, { left: true }, { up: true, held: true }, { down: true }]
     const busy = () => h.ride || watch.some((one) => one.moving)
+    // Some rides set her down on the old road or in another land.
+    const away = () => !h.ride && w.plane.landAt(h.x, h.y - 8) !== land
     for (const key of keys) {
       let still = 0
       for (let n = 0; n < (h.ride ? 2400 : 720); n++) {
@@ -162,16 +164,15 @@ export function prober(w, land, gear) {
         step(h, n ? key : { ...key, jump: key.held, drop: key.down, upTap: key.up })
         still = h.x === was[0] && h.y === was[1] ? still + 1 : 0
         if (n % 12 === 0) look(watch)
-        if (w.arrived || (n > 60 && !busy() && h.ground && key !== idle)) break
+        if (away() || (n > 60 && !busy() && h.ground && key !== idle)) break
         // A ride that has not stirred for so long is waiting for something else.
         if (h.ride && still > patience) break
       }
       if (!h.ride && how === 'use') break
-      if (w.arrived) break
+      if (away()) break
     }
     for (const name of signalsOn()) if (!known.has(name)) sets.add(name)
-    w.arrived = null
-    if (h.ground && !h.ride && Math.hypot(h.x - from[0], h.y - from[1]) > 24 && how === 'use')
+    if (h.ground && !h.ride && !away() && Math.hypot(h.x - from[0], h.y - from[1]) > 24 && how === 'use')
       places.push(landing(h))
   }
   /**

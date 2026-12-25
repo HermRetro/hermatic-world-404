@@ -1,9 +1,22 @@
 import { look } from '../../../src/lands/burrows/look.js'
-import { campfire, brazier, wick, burnable } from '../../../src/lands/kit/parts/fire.js'
-import { lamp, glow, window } from '../../../src/lands/kit/parts/lamps.js'
-import * as loads from '../../../src/lands/kit/parts/loads.js'
-
-const { rest, crate, stone, jar, barrel, lantern, gnome, loaf, hatbox, roadsign, chair } = loads
+import { campfire } from '../../../src/lands/kit/parts/fire/campfire.js'
+import { brazier } from '../../../src/lands/kit/parts/fire/brazier.js'
+import { wick } from '../../../src/lands/kit/parts/fire/wick.js'
+import { burnable } from '../../../src/lands/kit/parts/fire/burnable.js'
+import { lamp } from '../../../src/lands/kit/parts/lamps/lamp.js'
+import { glow } from '../../../src/lands/kit/parts/lamps/glow.js'
+import { window } from '../../../src/lands/kit/parts/lamps/window.js'
+import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
+import { jar } from '../../../src/lands/kit/parts/loads/jar.js'
+import { barrel } from '../../../src/lands/kit/parts/loads/barrel.js'
+import { lantern } from '../../../src/lands/kit/parts/loads/lantern.js'
+import { gnome } from '../../../src/lands/kit/parts/loads/gnome.js'
+import { loaf } from '../../../src/lands/kit/parts/loads/loaf.js'
+import { hatbox } from '../../../src/lands/kit/parts/loads/hatbox.js'
+import { roadsign } from '../../../src/lands/kit/parts/loads/roadsign.js'
+import { chair } from '../../../src/lands/kit/parts/loads/chair.js'
 
 // Hands, fire and light: a workshop with a hill and a pond, a dark cave with a
 // fire at its mouth, and a gallery of every lamp there is.

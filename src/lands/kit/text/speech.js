@@ -1,4 +1,4 @@
-import { ink, peach } from '../../../brush.js'
+import { ink, peach } from '../../../art/brush.js'
 import { measure, wrap, write, whole } from './write.js'
 
 // What somebody is saying: a small dark plate near them. The rules only know how

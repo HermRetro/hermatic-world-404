@@ -3,7 +3,7 @@
 //   node tools/lands/plan.mjs out.png burrows            one land: rooms, things, signals, openings
 //        [--scale 8]    pixels for a square, 4 to 16     [--bench name]   tests/lands/benches/name.js
 //        [--area 1,0,2,2]   only these rooms: column, row, how many across, how many down
-//   node tools/lands/plan.mjs out.png --world            everything: lands, old trails, borders, rides
+//   node tools/lands/plan.mjs out.png --world            everything: lands, old trails, rides
 //        [--scale 2]    [--area=-3300,600,0,2300]        only this part, in world coordinates
 //
 // In the plan of a land the seams between rooms are green where both sides are open and red where only
@@ -13,10 +13,10 @@
 // cannot leave again orange.
 import { parseArgs } from 'node:util'
 import { createWorld } from '../../src/lands/kit/world.js'
-import { lands as places, borders } from '../../src/lands/places.js'
+import { lands as places } from '../../src/lands/places.js'
 import { solid, ledge, water, climb, thorn, air, veil, hidden } from '../../src/lands/kit/tiles.js'
 import { size, wide, tall } from '../../src/lands/kit/tiles.js'
-import { left, right, floorAt, paths, shafts, regions, regionAt } from '../../src/atlas.js'
+import { left, right, floorAt, paths, shafts, regions, regionAt } from '../../src/trails/atlas.js'
 import { load, loadAll, plansOf, started } from './read.mjs'
 import { check } from './check.mjs'
 import { wiresOf, walk } from './specs.mjs'
@@ -221,10 +221,6 @@ export function worldPlan(loaded, { scale = 2, area = null } = {}) {
     })
   }
   trails(p, X, Y, x0, x1)
-  for (const { land, trail, x, y } of borders) {
-    p.frame(gold, X(x) - 3, Y(y) - 6, 7, 8, 1)
-    p.text((trail || 'main road') + ' > ' + land, X(x) + 6, Y(y) - 14, { color: gold, on: night })
-  }
   for (const { def } of loaded) rides(p, def, X, Y)
   for (let y = Math.ceil((y0 - 4) / 640) * 640 + 4; y < y1; y += 640)
     p.text(String(y), 2, Y(y) + 2, { color: '#8b7f97', on: night })

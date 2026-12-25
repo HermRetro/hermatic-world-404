@@ -1,6 +1,6 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { boards, crates, gate, lift, plate, pool } from '../../regions/lantern-hollow.js'
-import { tumble } from '../kit/parts/loads.js'
+import { boards, crates, gate, lift, plate, pool } from '../../trails/regions/lantern-hollow.js'
+import { tumble } from '../kit/parts/loads/tumble.js'
 
 // The old machinery of Lantern Hollow: something to ride, push, break and swim
 // in. The cave draws all of it from `machines` and `discoveries` of the game,

@@ -1,7 +1,11 @@
 import { look } from '../../../src/lands/burrows/look.js'
 import * as life from '../../../src/lands/kit/parts/creatures/index.js'
-import { crate, hatbox, jar, lantern, loaf } from '../../../src/lands/kit/parts/loads.js'
-import { plate } from '../../../src/lands/kit/parts/switches.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { hatbox } from '../../../src/lands/kit/parts/loads/hatbox.js'
+import { jar } from '../../../src/lands/kit/parts/loads/jar.js'
+import { lantern } from '../../../src/lands/kit/parts/loads/lantern.js'
+import { loaf } from '../../../src/lands/kit/parts/loads/loaf.js'
+import { plate } from '../../../src/lands/kit/parts/switches/plate.js'
 
 const { mole, mouse, magpie, frog, bats, taper, moths, fireflies, snail, hedgehog, boar } = life
 const { spider, web, eel, fish, heron, crab, owl, goat, cat, beetles, skip, snake } = life

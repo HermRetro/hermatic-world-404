@@ -1,5 +1,5 @@
 import { createWorld } from './kit/world.js'
-import { regionAt } from '../atlas.js'
+import { regionAt } from '../trails/atlas.js'
 import { landsNear } from './places.js'
 import road from './road/index.js'
 import { outdoors } from './road/ground.js'

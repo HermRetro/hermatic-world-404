@@ -1,4 +1,4 @@
-import { ink, peach, cream } from '../../../../brush.js'
+import { ink, peach, cream } from '../../../../art/brush.js'
 import { folk, pattern, head, arm, skins, hairs } from './figure.js'
 
 const cap = pattern(-9, -7, [

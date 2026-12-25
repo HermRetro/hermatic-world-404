@@ -1,4 +1,4 @@
-import { newGame, advance } from '../../src/game.js'
+import { newGame, advance } from '../../src/game/index.js'
 import { lands, landPack } from '../../src/stream/rules.js'
 
 /**

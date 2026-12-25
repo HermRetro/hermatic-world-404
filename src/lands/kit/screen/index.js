@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { $ } from '../../../shared.js'
+import { $ } from '../../../page/elements.js'
 import { visible, cover, runs } from './area.js'
 import { strips, grows } from './strips.js'
 import { mosaic, grain } from './mosaic.js'

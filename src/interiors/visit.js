@@ -1,6 +1,6 @@
-import { east, hollow } from '../regions/lantern-hollow.js'
+import { east, hollow } from '../trails/regions/lantern-hollow.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { cabinCoin, nearest, regionAt } from '../atlas.js'
+import { cabinCoin, nearest, regionAt } from '../trails/atlas.js'
 import { combination, fixture } from './places.js'
 
 function throughDoor(g, x, ground, y = ground.y) {

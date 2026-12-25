@@ -2,7 +2,7 @@ import { being, mood, since, beat, blinks, pleases } from './being.js'
 import { pose, redraw } from './art.js'
 import { stand, face } from '../../steer.js'
 import { fits, footingAt } from '../../body.js'
-import { hand } from '../loads.js'
+import { hand } from '../loads/load.js'
 import { loose } from './mouths.js'
 
 const colors = { a: '#fff5d9', b: '#e79a8b', c: '#bf7161', n: '#3a3656', N: '#22243f' }

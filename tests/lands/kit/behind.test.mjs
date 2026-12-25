@@ -1,0 +1,340 @@
+import assert from 'node:assert/strict'
+import { inspect } from 'node:util'
+import test from 'node:test'
+import { open } from '../../helpers/land.mjs'
+import bench from '../benches/behind.js'
+import * as far from '../../../src/lands/kit/behind/index.js'
+import { look } from '../../../src/lands/burrows/look.js'
+import { setTime } from '../../../src/nature/simulation.js'
+
+const [left, top] = [48000, 6404]
+const floor = top + 17 * 16
+const wall = '#'.repeat(40)
+const air = '.'.repeat(40)
+const map = [wall, ...Array(16).fill(air), wall, wall, wall].join('\n')
+const rooms = [0, 1, 2, 3].map((n) => ({ at: [n, 0], name: 'room ' + n, map }))
+const second = 120
+
+/** Two and a half thousand pixels of level floor with somebody behind it. */
+function den(plan, { x = left + 320, found, dark = 0 } = {}) {
+  const layers = [{ name: 'on', depth: 0.6, y: floor }]
+  const land = far.withBackdrop({ id: 'den', at: [left, top], look, rooms, dark }, { layers, ...plan })
+  const game = open(land, { x, y: floor, found })
+  const { far: back, close } = game.land.state.behind
+  const cast = [...back, ...close]
+  const who = (name) => cast.find((it) => it.name === name)
+  return { ...game, cast, who }
+}
+
+/** Something that comes, stays a moment and goes. It says when. */
+const visitor = (id, comes, more = {}, act = {}) => ({
+  act: {
+    name: 'visitor',
+    passes: true,
+    step(it) {
+      if (it.age > 2) it.over = true
+    },
+    paint() {},
+    ...act,
+  },
+  id,
+  comes,
+  ...more,
+})
+
+/** Runs on and writes down who came at which step. */
+function diary({ cast, w, run }, keys, steps) {
+  const lines = []
+  const was = new Set(cast.filter((it) => it.here))
+  run(keys, steps, () => {
+    for (const it of cast) {
+      if (it.here && !was.has(it)) lines.push(w.ticks + ' ' + it.name)
+      if (it.here) was.add(it)
+      else was.delete(it)
+    }
+    return false
+  })
+  return lines
+}
+
+const came = (lines, name) => lines.filter((line) => line.endsWith(' ' + name)).length
+
+test('The same walk meets the same things, down to the step', () => {
+  const walk = () => {
+    const game = open(bench, { x: left + 300, y: top + 200 })
+    const { far: back, close } = game.land.state.behind
+    const all = { ...game, cast: [...back, ...close] }
+    const lines = ['', 'right', '', 'left', ''].flatMap((keys) => diary(all, keys, 12 * second))
+    return { lines, places: all.cast.map((it) => it.name + ' ' + it.x).join() }
+  }
+  const one = walk()
+  const two = walk()
+  assert.ok(one.lines.length > 2, one.lines.join())
+  assert.ok(one.lines.join() === two.lines.join())
+  assert.ok(one.places === two.places)
+})
+
+test('What comes once never comes again, not even in the next game', () => {
+  const plan = { actors: [visitor('one', { once: true, rest: 1 }, { sets: 'over' })], silence: 1 }
+  const game = den(plan)
+  assert.equal(came(diary(game, '', 60 * second), 'one'), 1)
+  assert.ok(game.w.on(game.land, 'over'))
+  const next = den(plan, { found: [...game.w.found] })
+  assert.equal(came(diary(next, '', 60 * second), 'one'), 0)
+  assert.ok(next.w.on(next.land, 'over'))
+})
+
+test('What comes once and was cut short still leaves its signal', () => {
+  const plan = { actors: [visitor('one', { once: true }, { sets: 'over' })] }
+  const game = den(plan)
+  game.run('', 20 * second, () => game.who('one').here)
+  assert.ok(!game.w.on(game.land, 'over'))
+  const next = den(plan, { found: [...game.w.found] })
+  assert.ok(next.w.on(next.land, 'over'))
+})
+
+test('Two large things are never there at once, and silence follows each', () => {
+  const large = { large: true }
+  const actors = ['a', 'b', 'c'].map((id) => visitor(id, { rest: 1 }, {}, large))
+  const game = den({ actors, silence: 10 })
+  let most = 0
+  let gone = -99
+  let shortest = 99
+  let before = 0
+  game.run('', 120 * second, () => {
+    const here = game.cast.filter((it) => it.here).length
+    if (here > before && gone > 0) shortest = Math.min(shortest, game.w.time - gone)
+    if (here < before) gone = game.w.time
+    most = Math.max(most, here)
+    before = here
+    return false
+  })
+  assert.equal(most, 1)
+  assert.ok(shortest > 9.99 && shortest < 12, String(shortest))
+})
+
+test('Something small keeps its distance too, but what waits for a signal answers at once', () => {
+  const game = den({
+    actors: [visitor('small', { rest: 1 }), visitor('answer', { when: 'called', after: 0 })],
+  })
+  game.run('', 20 * second, () => game.who('small').here)
+  game.run('', 20 * second, () => !game.who('small').here)
+  const ended = game.w.time
+  game.run('', second)
+  assert.ok(!game.who('answer').here)
+  game.w.set(game.land, 'called', true)
+  game.run('', second / 2)
+  assert.ok(game.who('answer').here)
+  game.run('', 30 * second, () => game.who('small').here)
+  assert.ok(game.w.time - ended > 7)
+})
+
+test('A room has to be the one she is in', () => {
+  const game = den({ actors: [visitor('there', { rooms: 'room 1', rest: 5 })] })
+  assert.equal(came(diary(game, '', 20 * second), 'there'), 0)
+  game.run('right', 20 * second, () => game.h.x > left + 700)
+  assert.equal(came(diary(game, '', 3 * second), 'there'), 1)
+})
+
+test('Quiet things wait until she sits still', () => {
+  const game = den({ actors: [visitor('shy', { quiet: 1 })] })
+  assert.equal(came(diary(game, '', 10 * second), 'shy'), 0)
+  assert.equal(came(diary(game, 'down', 8 * second), 'shy'), 1)
+})
+
+test('Some only come when it is dark, late or raining', () => {
+  const actors = [
+    visitor('dark', { dark: 0.6 }),
+    visitor('late', { hour: [22, 4] }),
+    visitor('rain', { weather: ['rain', 'storm'] }),
+  ]
+  const met = (hour, weather, dark = 0) => {
+    const game = den({ actors }, { dark })
+    setTime(game.g.world, { hour, weather })
+    const lines = diary(game, '', 40 * second)
+    return actors
+      .filter(({ id }) => came(lines, id))
+      .map(({ id }) => id)
+      .join()
+  }
+  assert.equal(met(12, 'clear'), '')
+  assert.equal(met(12, 'storm'), 'rain')
+  assert.equal(met(23, 'clear'), 'late')
+  assert.equal(met(2, 'clear'), 'late')
+  assert.equal(met(12, 'clear', 0.9), 'dark')
+})
+
+test('One comes only behind her back', () => {
+  const plan = { actors: [visitor('back', { facing: 'away' }, { x: left + 420 })] }
+  const facing = den(plan)
+  facing.run('right', 2)
+  assert.equal(came(diary(facing, '', 10 * second), 'back'), 0)
+  const away = den(plan)
+  away.run('left', 2)
+  assert.equal(came(diary(away, '', 10 * second), 'back'), 1)
+})
+
+test('The third visit counts from one game to the next, stepping to and fro does not', () => {
+  const plan = { actors: [visitor('third', { visit: 3 }, { x: left + 320 })] }
+  const one = den(plan)
+  one.run('', 2 * second)
+  assert.equal(one.who('third').visits, 1)
+  const gone = (it) => Math.abs(it.h.x - (left + 320)) > 420
+  one.run('right', 9 * second, () => gone(one))
+  one.run('left', 9 * second, () => !gone(one))
+  one.run('left', second)
+  assert.equal(one.who('third').visits, 1)
+  const two = den(plan, { found: [...one.w.found] })
+  two.run('', 5 * second)
+  assert.equal(two.who('third').visits, 2)
+  assert.ok(!two.who('third').here)
+  const three = den(plan, { found: [...two.w.found] })
+  assert.equal(came(diary(three, '', 5 * second), 'third'), 1)
+})
+
+test('The door stands a little wider open each time, and in the end it is open', () => {
+  let found = []
+  const stages = []
+  for (let n = 0; n < 4; n++) {
+    const game = den(
+      { actors: [far.door({ x: left + 320, stages: 3, id: 'door', sets: 'opened' })] },
+      { found },
+    )
+    game.run('', second)
+    stages.push(game.who('door').stage)
+    assert.equal(!!game.w.on(game.land, 'opened'), n === 3)
+    found = [...game.w.found]
+  }
+  assert.deepEqual(stages, [0, 1, 2, 3])
+})
+
+test('The keeper of the lamp answers as many times as she was called, and one number is the right one', () => {
+  const plan = {
+    actors: [far.signaller({ x: left + 320, count: 3, id: 'watch', sets: 'answered' })],
+  }
+  const game = den(plan)
+  const { w, run, land } = game
+  const call = (times) => {
+    for (let n = 0; n < times; n++) {
+      w.call('knock', game.h.x, game.h.y)
+      run('', second / 3)
+    }
+    run('', 6 * second)
+  }
+  run('', second)
+  call(2)
+  assert.ok(!w.on(land, 'answered'))
+  call(3)
+  assert.ok(w.on(land, 'answered'))
+  const next = den(plan, { found: [...w.found] })
+  assert.ok(next.w.on(next.land, 'answered'))
+})
+
+test('The machine works only while she looks away, and it finishes', () => {
+  const game = den({
+    actors: [far.shyworks({ x: left + 420, need: 3, id: 'works', sets: 'finished' })],
+  })
+  game.run('right', 2)
+  game.run('', 8 * second)
+  assert.equal(game.who('works').gauge, 0)
+  game.run('left', 2)
+  game.run('', 8 * second)
+  assert.equal(game.who('works').gauge, 1)
+  assert.ok(game.w.on(game.land, 'finished'))
+})
+
+test('The copycat does what she did half a second ago', () => {
+  const game = den({ actors: [far.copycat({ x: left + 320 })] })
+  const it = game.cast[0]
+  game.run('', second)
+  const start = it.x
+  game.run('right', 50)
+  assert.ok(it.x === start)
+  game.run('right', 50)
+  assert.ok(it.x > start)
+  game.run('', 9)
+  const later = it.x
+  game.run('', 30)
+  assert.ok(it.x > later)
+})
+
+test('Eyes shut when something is loud', () => {
+  const game = den({ actors: [far.eyes({ x: left + 320, y: floor - 60 })] })
+  const it = game.cast[0]
+  const open = () => it.lids.reduce((sum, lid) => sum + lid, 0)
+  game.run('', 25 * second)
+  assert.ok(open() > 0)
+  game.w.call('thud', game.h.x, game.h.y)
+  game.run('', 2 * second)
+  assert.ok(open() === 0)
+})
+
+test('The city goes dark on the side she walks to', () => {
+  const layers = [{ name: 'on', depth: 0.6, y: floor, art: far.city() }]
+  const game = den({ layers, actors: [far.blackout({ comes: { after: 0 } })] })
+  const it = game.cast[0]
+  game.run('', 2 * second, () => it.here)
+  const { from, to } = it
+  game.run('right', 3 * second)
+  assert.ok(it.to > to + 100)
+  assert.ok(it.from === from)
+})
+
+test('The train stops with somebody at the window behind the hint', () => {
+  const hint = { x: left + 360, y: floor }
+  const game = den({ actors: [far.train({ hint, comes: { after: 0 } })] })
+  const it = game.cast[0]
+  assert.ok(game.run('', 50 * second, () => it.waits > 0))
+  const { x } = it
+  game.run('', 3 * second)
+  assert.ok(it.x === x)
+  assert.ok(game.run('', 60 * second, () => !it.here))
+})
+
+const all = {
+  strider: {},
+  leviathan: { y: floor - 90 },
+  threader: { x: left + 220, y: floor - 90, to: { x: left + 420, y: floor - 60 } },
+  train: {},
+  dropout: { x: left + 320, y: floor - 60 },
+  arrow: { x: left + 320, y: floor - 60, hint: { x: left + 380, y: floor } },
+  blackout: {},
+  beast: {},
+  legs: {},
+  leaves: {},
+}
+
+test('Whoever comes also goes, with reduced motion as well', () => {
+  for (const [name, options] of Object.entries(all))
+    for (const reduced of [false, true]) {
+      const one = far[name]({ ...options, comes: { after: 0, rest: 999 } })
+      const layers = [{ name: 'on', depth: 0.6, y: floor, art: far.city() }]
+      const front = ['beast', 'legs', 'leaves'].includes(name)
+      const game = den({ layers, actors: front ? [] : [one], front: front ? [one] : [] })
+      game.g.world.reduced = reduced
+      const [it] = game.cast
+      assert.ok(
+        game.run('', 3 * second, () => it.here),
+        name + ' did not come',
+      )
+      const { x } = it
+      if (reduced) {
+        game.run('', 2 * second)
+        assert.ok(it.x === x, name + ' moves with reduced motion')
+      }
+      assert.ok(
+        game.run('', 90 * second, () => !it.here),
+        name + ' stays, reduced: ' + reduced,
+      )
+    }
+})
+
+test('Printing somebody behind the world does not print the world', () => {
+  const game = open(bench, { x: left + 300, y: top + 200 })
+  for (const it of game.land.state.behind.far) assert.ok(inspect(it).length < 6000, it.name)
+})
+
+test('A name that is not there is said clearly', () => {
+  assert.throws(() => den({ actors: [far.sleeper({ on: 'nowhere' })] }), /no layer nowhere/)
+  assert.throws(() => den({ actors: [far.train({ rooms: 'nowhere' })] }), /no room nowhere/)
+})

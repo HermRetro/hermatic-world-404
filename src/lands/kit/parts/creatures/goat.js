@@ -1,6 +1,6 @@
 import { being, mood, since, luck, beat, blinks, breath, pleases, nearest } from './being.js'
 import { cast, hull, limb, sided } from './art.js'
-import { ink, plum, rose, peach, cream } from '../../../../brush.js'
+import { ink, plum, rose, cream } from '../../../../art/brush.js'
 import { bring, stand, walkTo, face, clamber, footing, sees } from '../../steer.js'
 import { loose } from './mouths.js'
 

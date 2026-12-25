@@ -6,7 +6,7 @@ import { motes, atmosphere } from './air.js'
 import { water } from './water.js'
 import { particles } from './particles.js'
 import { foreground } from './foreground.js'
-import { floorAt } from '../atlas.js'
+import { floorAt } from '../trails/atlas.js'
 import { open } from '../interiors/places.js'
 
 export function lighting(ctx, avatar, redraw) {

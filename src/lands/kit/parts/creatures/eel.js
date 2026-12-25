@@ -1,6 +1,6 @@
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../../lighting/lights.js'
-import { ink, cream } from '../../../../brush.js'
+import { ink, cream } from '../../../../art/brush.js'
 import { being, mood, since, luck, beat, blinks, pleases } from './being.js'
 import { swim, wet } from '../../steer.js'
 

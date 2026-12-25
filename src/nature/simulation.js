@@ -1,9 +1,10 @@
 import { perchFor } from './perches.js'
-import { design } from '../design.js'
-import { regions, regionAt, floorAt, left, right, camps } from '../atlas.js'
+import { design } from '../trails/design.js'
+import { regions, regionAt, floorAt, left, right, camps } from '../trails/atlas.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { span } from '@hermretro/hermatic-engine/core/geometry'
-import { climate, dayLength, sunsetHour } from './climate.js'
+import { climate, dayLength } from './climate.js'
+import { sunsetHour } from './sun.js'
 
 export const habitatSizes = {
   fox: 19,

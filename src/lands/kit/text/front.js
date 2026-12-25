@@ -1,4 +1,4 @@
-import { brush } from '../../../brush.js'
+import { brush } from '../../../art/brush.js'
 import { sayings, heard } from './speech.js'
 import { reading, told } from './paper.js'
 

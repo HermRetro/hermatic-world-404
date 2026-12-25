@@ -1,7 +1,7 @@
 // These are the same independent planes as the HTML scene, composited in
 // painter's order. No DOM, CSS engine or emulated browser is needed.
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { bindLayers } from '../shared.js'
+import { bindLayers } from '../page/elements.js'
 
 const flags = new Set()
 export const scene = {

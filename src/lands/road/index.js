@@ -1,4 +1,4 @@
-import { left, right } from '../../atlas.js'
+import { left, right } from '../../trails/atlas.js'
 import { machinery } from './hollow.js'
 
 // The old trails themselves, with everything that was set beside them.

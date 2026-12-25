@@ -1,7 +1,7 @@
 import { being, mood, since, beat, blinks, breath } from './being.js'
 import { pose, redraw, sided } from './art.js'
 import { stand, walkTo, face, clamber, groundAt, sees } from '../../steer.js'
-import { ink, violet } from '../../../../brush.js'
+import { ink, violet } from '../../../../art/brush.js'
 
 // The tom from the old Silent City, who has learned to walk since.
 const sit = [

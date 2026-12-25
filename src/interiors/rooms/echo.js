@@ -1,4 +1,4 @@
-import { ink, cream } from '../../brush.js'
+import { ink, cream } from '../../art/brush.js'
 import { emit } from '../../lighting/lights.js'
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
 import { star } from '../details.js'

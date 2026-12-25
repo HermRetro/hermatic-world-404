@@ -17,7 +17,7 @@ export async function screenshot(document, options, phone) {
         name: 'world404-frame',
         enforce: 'pre',
         load(id) {
-          if (id === path('src/design.json')) return JSON.stringify(document)
+          if (id === path('src/trails/design.json')) return JSON.stringify(document)
           if (id === path('src/main.js')) return "import '../tools/agent/frame.mjs'"
         },
       },

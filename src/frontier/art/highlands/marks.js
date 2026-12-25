@@ -1,4 +1,4 @@
-import { cream, ink, peach } from '../../../brush.js'
+import { cream, ink, peach } from '../../../art/brush.js'
 
 // The silhouettes are drawn on the same integer grid as the walking surfaces.
 // Fill horizontal spans instead of stroking antialiased canvas paths.

@@ -1,6 +1,6 @@
 import { emit } from '../../../../lighting/lights.js'
-import { ink, peach, cream, rose } from '../../../../brush.js'
-import { flame, spread } from '../fire.js'
+import { ink, peach, cream, rose } from '../../../../art/brush.js'
+import { flame, spread } from '../fire/flames.js'
 import { still } from '../../paint/decor.js'
 
 const stand = still(16, 26, ({ d }) => {

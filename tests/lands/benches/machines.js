@@ -1,28 +1,32 @@
 import { look as burrows } from '../../../src/lands/burrows/look.js'
 import { backing } from '../../../src/lands/kit/paint/matter.js'
-import { crate, stone, loaf, barrel } from '../../../src/lands/kit/parts/loads.js'
-import { gate, door, hatch, cracked } from '../../../src/lands/kit/parts/gates.js'
-import {
-  lever,
-  plate,
-  button,
-  cord,
-  valve,
-  dial,
-  order,
-  all,
-  wire,
-} from '../../../src/lands/kit/parts/switches.js'
-import {
-  lift,
-  wheel,
-  seesaw,
-  crumble,
-  spring,
-  swing,
-  pendulum,
-} from '../../../src/lands/kit/parts/movers.js'
-import { basin, pour, draft, belt } from '../../../src/lands/kit/parts/currents.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
+import { loaf } from '../../../src/lands/kit/parts/loads/loaf.js'
+import { barrel } from '../../../src/lands/kit/parts/loads/barrel.js'
+import { gate } from '../../../src/lands/kit/parts/gates/gate.js'
+import { door } from '../../../src/lands/kit/parts/gates/door.js'
+import { hatch } from '../../../src/lands/kit/parts/gates/hatch.js'
+import { cracked } from '../../../src/lands/kit/parts/gates/cracked.js'
+import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
+import { plate } from '../../../src/lands/kit/parts/switches/plate.js'
+import { button } from '../../../src/lands/kit/parts/switches/button.js'
+import { cord } from '../../../src/lands/kit/parts/switches/cord.js'
+import { valve } from '../../../src/lands/kit/parts/switches/valve.js'
+import { dial } from '../../../src/lands/kit/parts/switches/dial.js'
+import { order, all } from '../../../src/lands/kit/parts/switches/logic.js'
+import { wire } from '../../../src/lands/kit/parts/switches/wire.js'
+import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
+import { wheel } from '../../../src/lands/kit/parts/movers/wheel.js'
+import { seesaw } from '../../../src/lands/kit/parts/movers/seesaw.js'
+import { crumble } from '../../../src/lands/kit/parts/movers/crumble.js'
+import { spring } from '../../../src/lands/kit/parts/movers/spring.js'
+import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
+import { pendulum } from '../../../src/lands/kit/parts/movers/pendulum.js'
+import { basin } from '../../../src/lands/kit/parts/currents/basin.js'
+import { pour } from '../../../src/lands/kit/parts/currents/pour.js'
+import { draft } from '../../../src/lands/kit/parts/currents/draft.js'
+import { belt } from '../../../src/lands/kit/parts/currents/belt.js'
 
 const look = {
   ...burrows,

@@ -1,4 +1,4 @@
-import { ledges } from '../atlas.js'
+import { ledges } from '../trails/atlas.js'
 import { passageKind, doorKind } from './entrances.js'
 import { ease, clamp } from '@hermretro/hermatic-engine/core/math'
 

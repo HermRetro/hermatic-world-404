@@ -1,6 +1,6 @@
 import { routes } from './routes.js'
-import { network } from '../completion.js'
-import { brush, cream, peach } from '../brush.js'
+import { network } from '../game/completion.js'
+import { brush, cream, peach } from '../art/brush.js'
 
 export function chartRoutes(g, cv, stats, location) {
   const ctx = cv.getContext('2d'),

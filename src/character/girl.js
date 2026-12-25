@@ -1,6 +1,6 @@
-import { $, motion } from '../shared.js'
+import { $, motion } from '../page/elements.js'
 import { clamp, lerp, ease } from '@hermretro/hermatic-engine/core/math'
-import { outlinedSprite } from '../outlined-sprite.js'
+import { outlinedSprite } from '../art/outlined-sprite.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import motionRows from './movement.json'
 import faceRows from './portrait.json'

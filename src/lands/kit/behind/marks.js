@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush } from '../../../brush.js'
+import { brush } from '../../../art/brush.js'
 import { speck } from '../paint/raster.js'
 
 const R = Math.round

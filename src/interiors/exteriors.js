@@ -1,12 +1,12 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { foundation, Pixels, sampleFooting, trimFooting } from '@hermretro/hermatic-engine/art'
-import { floorAt } from '../atlas.js'
-import { brush, ink, peach, violet, rose } from '../brush.js'
-import { east } from '../regions/lantern-hollow.js'
+import { floorAt } from '../trails/atlas.js'
+import { brush, ink, peach, violet, rose } from '../art/brush.js'
+import { east } from '../trails/regions/lantern-hollow.js'
 import { arch, stonePassage } from './details.js'
 import { hollow } from './rooms/trail-art.js'
 import { outcrop } from './recess.js'
-import { buildMouth } from '../passage-art.js'
+import { buildMouth } from '../trails/scenery/passage-art.js'
 
 const masonry = { deep: ink, soil: '#37304a', stone: '#70506a' }
 const facades = new WeakMap()

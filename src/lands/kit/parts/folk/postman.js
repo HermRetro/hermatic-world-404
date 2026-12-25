@@ -1,4 +1,4 @@
-import { ink, peach, cream } from '../../../../brush.js'
+import { ink, peach, cream } from '../../../../art/brush.js'
 import { folk, pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
 
 // Everything that was ever sent to nobody, on one back.

@@ -1,8 +1,8 @@
 import { fits, sense, crouch } from '../body.js'
-import { tumble } from '../parts/loads.js'
-import { flame, spread, tinder } from '../parts/fire.js'
+import { tumble } from '../parts/loads/tumble.js'
+import { flame, spread, tinder } from '../parts/fire/flames.js'
 import { hands } from '../../stance.js'
-import { ink, rose, peach } from '../../../brush.js'
+import { ink, rose, peach } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 
 // A burning stick from a fire: light and heat for as long as it lasts, which

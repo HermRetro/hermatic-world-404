@@ -1,4 +1,4 @@
-import { $, motion } from '../shared.js'
+import { $, motion } from '../page/elements.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
 let phone, pad

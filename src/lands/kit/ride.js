@@ -1,9 +1,9 @@
-import { floorAt } from '../../atlas.js'
+import { floorAt } from '../../trails/atlas.js'
 import { fits, footingAt, stature } from './body.js'
 import { size, topOf } from './tiles.js'
-import { entrust, release } from './parts/loads.js'
-import { track, footAt } from './parts/ride-path.js'
-import { lined } from './parts/ride-way.js'
+import { entrust, release } from './parts/loads/load.js'
+import { track, footAt } from './parts/rides/path.js'
+import { lined } from './parts/rides/way.js'
 
 // A ride is a thing in the world that carries her along a line, through the
 // space in between. It always waits where it was left and comes when called.

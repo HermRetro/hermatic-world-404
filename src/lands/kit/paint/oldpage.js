@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush, ink } from '../../../brush.js'
+import { brush, ink } from '../../../art/brush.js'
 import { size, sill, air, water, colOf, rowOf, leftOf, topOf } from '../tiles.js'
 import { notesOf, colorOf, markOf } from '../tunes.js'
 import { sitting, cell } from './ground.js'

@@ -2,10 +2,38 @@ import { look as plain } from '../../../src/lands/burrows/look.js'
 import { decor } from '../../../src/lands/kit/paint/decor.js'
 import { gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { zone } from '../../../src/lands/kit/screen/zone.js'
-import { square, hole, big } from '../../../src/lands/kit/parts/squares.js'
-import * as odd from '../../../src/lands/kit/parts/oddities.js'
-import { find, page, gift, shelf, treasured } from '../../../src/lands/kit/parts/finds.js'
-import { crate } from '../../../src/lands/kit/parts/loads.js'
+import { square } from '../../../src/lands/kit/parts/squares/square.js'
+import { hole } from '../../../src/lands/kit/parts/squares/hole.js'
+import { big } from '../../../src/lands/kit/parts/squares/big.js'
+import {
+  catShadow,
+  lateTracks,
+  oldMirror,
+  wrongShadow,
+} from '../../../src/lands/kit/parts/oddities/shadows.js'
+import { copies } from '../../../src/lands/kit/parts/oddities/copies.js'
+import {
+  gapDoor,
+  lostPicture,
+  scrollbar,
+  slippedTile,
+  stuckClock,
+  swappedSign,
+} from '../../../src/lands/kit/parts/oddities/signs.js'
+import { gapFall, squareLamp } from '../../../src/lands/kit/parts/oddities/light.js'
+import {
+  loadingWell,
+  lostPointer,
+  selection,
+  tooltip,
+} from '../../../src/lands/kit/parts/oddities/fallen.js'
+import { sameLeaf, stuckBird, stuckRain } from '../../../src/lands/kit/parts/oddities/weather.js'
+import { find } from '../../../src/lands/kit/parts/finds/find.js'
+import { page } from '../../../src/lands/kit/parts/finds/page.js'
+import { gift } from '../../../src/lands/kit/parts/finds/gift.js'
+import { shelf } from '../../../src/lands/kit/parts/finds/shelf.js'
+import { treasured } from '../../../src/lands/kit/parts/finds/treasures.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import * as fx from '../../../src/lands/kit/screen/effects.js'
 
 // Every effect of the falling page in a room of its own, then loose squares,
@@ -231,31 +259,31 @@ const at = (n, things) => ({ at: [n, 2], map: long, things: { ...none, ...things
 const none = Object.fromEntries([...'uvwxyzabcdef'].map((sign) => [sign, []]))
 const oddities = [
   at(0, {
-    a: odd.stuckRain({ id: 'rain' }),
-    b: odd.stuckBird({ id: 'bird' }),
-    c: odd.wrongShadow({ points: 1 }),
-    d: odd.gapDoor({ view: 'sea', to: [30, 0] }),
-    e: odd.oldMirror(),
-    f: odd.catShadow({ id: 'cat' }),
-    y: odd.slippedTile({ id: 'tile', sets: 'tiled', dx: 24 }),
+    a: stuckRain({ id: 'rain' }),
+    b: stuckBird({ id: 'bird' }),
+    c: wrongShadow({ points: 1 }),
+    d: gapDoor({ view: 'sea', to: [30, 0] }),
+    e: oldMirror(),
+    f: catShadow({ id: 'cat' }),
+    y: slippedTile({ id: 'tile', sets: 'tiled', dx: 24 }),
   }),
   at(1, {
-    a: odd.lostPointer({ id: 'pointer', clicks: 'clicked' }),
-    b: odd.loadingWell({ id: 'well', sets: 'water' }),
-    c: odd.selection({ id: 'picked' }),
-    e: odd.squareLamp({ id: 'clicked' }),
-    f: odd.swappedSign({ id: 'sign', text: 'THE LAKE', sets: 'read' }),
-    v: odd.lostPicture({ id: 'picture' }),
-    x: odd.stuckClock({ id: 'clock' }),
-    y: odd.scrollbar({ id: 'scroll', sets: 'bottom', dx: 20 }),
+    a: lostPointer({ id: 'pointer', clicks: 'clicked' }),
+    b: loadingWell({ id: 'well', sets: 'water' }),
+    c: selection({ id: 'picked' }),
+    e: squareLamp({ id: 'clicked' }),
+    f: swappedSign({ id: 'sign', text: 'THE LAKE', sets: 'read' }),
+    v: lostPicture({ id: 'picture' }),
+    x: stuckClock({ id: 'clock' }),
+    y: scrollbar({ id: 'scroll', sets: 'bottom', dx: 20 }),
   }),
   at(2, {
-    a: odd.copies({ id: 'same', of: 'mushroom', odd: 3, dx: -4 }),
-    c: odd.gapFall({ dx: -10 }),
-    d: odd.sameLeaf(),
-    e: [odd.copies({ id: 'bushes', of: 'bush', count: 2 }), odd.tooltip({ w: 60, text: 'bush (2)' })],
-    f: odd.lateTracks({ dx: -10 }),
-    b: odd.wrongShadow({ points: 'up', dx: 36 }),
+    a: copies({ id: 'same', of: 'mushroom', odd: 3, dx: -4 }),
+    c: gapFall({ dx: -10 }),
+    d: sameLeaf(),
+    e: [copies({ id: 'bushes', of: 'bush', count: 2 }), tooltip({ w: 60, text: 'bush (2)' })],
+    f: lateTracks({ dx: -10 }),
+    b: wrongShadow({ points: 'up', dx: 36 }),
   }),
 ]
 const finds = [

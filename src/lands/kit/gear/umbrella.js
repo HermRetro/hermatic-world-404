@@ -3,7 +3,7 @@ import { clamp, lerp } from '@hermretro/hermatic-engine/core/math'
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { fits, footingAt, sense, shiftX, shiftY, stature } from '../body.js'
 import { hands } from '../../stance.js'
-import { regionAt } from '../../../atlas.js'
+import { regionAt } from '../../../trails/atlas.js'
 import { air, colOf, rowOf } from '../tiles.js'
 
 // A black umbrella with stars on it. Open it slows her fall and gives the wind

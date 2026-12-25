@@ -29,6 +29,7 @@ import {
   topOf,
   size,
 } from '../../src/lands/kit/tiles.js'
+import { outdoors } from '../../src/lands/road/ground.js'
 import { load, started } from './read.mjs'
 import { circles } from './check.mjs'
 import { walker, counted, goals, stand, hang, swim, palms } from './walker.mjs'
@@ -45,7 +46,7 @@ const blown = { up: 16, across: 34, drift: 1.5 }
  * @param {{ from?: string | number[], gear?: string[], on?: string[], shut?: boolean }} options
  */
 export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
-  const w = createWorld()
+  const w = createWorld(outdoors())
   w.restore(gear.map((name) => 'gear:' + name))
   const land = w.raise(def)
   const { cols, rows, bits } = land.sheet

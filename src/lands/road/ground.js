@@ -1,8 +1,8 @@
-import { branches, floorAt, left, nearest, right } from '../../atlas.js'
-import { ceiling, cutRock } from '../../branches/rock.js'
-import { crystalDepth, crystalEast, crystalRoof, crystalWest } from '../../cave-mouths.js'
-import { cap, high, roof } from '../../hollow/stone.js'
-import { basin, bridge, east, rock, west } from '../../regions/lantern-hollow.js'
+import { branches, floorAt, left, nearest, right } from '../../trails/atlas.js'
+import { ceiling, cutRock } from '../../trails/branches/rock.js'
+import { crystalDepth, crystalEast, crystalRoof, crystalWest } from '../../trails/cave-mouths.js'
+import { cap, high, roof } from '../../trails/hollow/stone.js'
+import { basin, bridge, east, rock, west } from '../../trails/regions/lantern-hollow.js'
 
 // What the old trails are made of, so she can do more there than walk along
 // them. Every pixel column is a list of openings, each reaching from its roof

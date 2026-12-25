@@ -1,6 +1,6 @@
-import { springs } from '../cave-mouths.js'
-import { floorAt, regionAt, regions, lakeOrigin } from '../atlas.js'
-import { roof } from '../hollow/stone.js'
+import { springs } from '../trails/cave-mouths.js'
+import { floorAt, regionAt, regions, lakeOrigin } from '../trails/atlas.js'
+import { roof } from '../trails/hollow/stone.js'
 import { cool, gold, moon, warm } from '@hermretro/hermatic-engine/rendering/batch'
 
 const S = Math.sin

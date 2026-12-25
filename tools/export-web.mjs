@@ -19,7 +19,7 @@ const { stats } = await exportWeb({
   alias: streaming
     ? [
         {
-          find: /^(\.\.?\/)stream\/(?:library|rules)\.js$/,
+          find: /^(?:\.\.?\/)+stream\/(?:library|rules)\.js$/,
           replacement: fileURLToPath(new URL('../src/stream/browser.js', import.meta.url)),
         },
       ]

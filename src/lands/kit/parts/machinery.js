@@ -1,6 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
-import { brush, ink, peach, cream, rose } from '../../../brush.js'
+import { brush, ink, peach, cream, rose } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { boxFits } from '../body.js'
 import { size } from '../tiles.js'

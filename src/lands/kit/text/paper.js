@@ -1,5 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush, ink as night, peach, cream } from '../../../brush.js'
+import { brush, ink as night, peach, cream } from '../../../art/brush.js'
 import { speck } from '../paint/raster.js'
 import { sketch } from './sketch.js'
 import { measure, sizeOf, wrap, write, whole } from './write.js'

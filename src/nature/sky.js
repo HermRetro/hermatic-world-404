@@ -1,6 +1,7 @@
 import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { clamp, lerp } from '@hermretro/hermatic-engine/core/math'
 import { noise } from '../lighting/air.js'
+import { bodyAt } from './sun.js'
 
 const palettes = [
   [0, '070d25 0c1430 111b3d 18264c 233760 304772 415987 52718e'],
@@ -105,12 +106,7 @@ export function skyFor(c, reduced, horizonLift = 0) {
     paint(ctx, { W, H, y0, sz }, t) {
       const pal = bands(ctx, c, W, y0),
         d = pixels(ctx)
-      const moon = c.hour >= 18.9 || c.hour < 5.15
-      const p = moon ? ((c.hour + 5.1) % 24) / 10.25 : (c.hour - 5.15) / 13.75
-      const x = R(W / 2 + (p - 0.5) * Math.min(W * 0.8, 366))
-      const altitude = Math.max(0, S(p * Math.PI))
-      const y = R(y0 + sz + 5 - horizonLift * (1 - altitude) - (y0 + sz - 92) * altitude ** 0.41)
-      const r = moon ? R(sz * 0.72) : sz
+      const { moon, x, y, r } = bodyAt(c.hour, { W, y0, sz }, horizonLift)
       const color = moon ? (c.event === 'lunar-eclipse' ? '#ff9a76' : '#fff8da') : '#ffdb91'
       body = { x, y, r, color, moon }
       const stars = Math.max(c.darkness, clamp((c.hour - 15.7) / 1.8, 0, 1))

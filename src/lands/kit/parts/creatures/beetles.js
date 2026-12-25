@@ -1,6 +1,6 @@
 import { being, mood, since, beat } from './being.js'
 import { groundAt } from '../../steer.js'
-import { ink, plum, violet, cream } from '../../../../brush.js'
+import { ink, plum, violet, cream } from '../../../../art/brush.js'
 
 // Beetles that carry the page away, a pixel at a time, and put it together again
 // somewhere else.
