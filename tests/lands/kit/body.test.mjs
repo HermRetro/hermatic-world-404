@@ -476,3 +476,63 @@ test('What a land puts on her comes off at its border', () => {
   assert.equal(h.wears, null)
   assert.equal(h.holds, null)
 })
+
+// A plain board that moves up or down by so much in every step.
+const slab = (more) => ({
+  kind: {
+    floor: (it) => it.y,
+    step: (it) => (it.y = Math.max(it.top, Math.min(it.end, it.y + it.pace))),
+  },
+  w: 64,
+  h: 8,
+  free: true,
+  ...more,
+})
+
+test('She stays on a floor that sinks three pixels a step, and falls after one that sinks five', () => {
+  for (const [pace, stays] of [
+    [3, true],
+    [5, false],
+  ]) {
+    const { w, h, land, run } = drop(110, 6)
+    const it = w.add(land, slab({ x: h.x, y: h.y, top: 0, end: h.y + 120, pace: 0 }))
+    run('', 10)
+    assert.ok(h.ground === it)
+    it.pace = pace
+    let air = 0
+    run('', 24, () => {
+      if (h.ground !== it) air++
+      return false
+    })
+    assert.equal(air === 0, stays, 'at ' + pace)
+  }
+})
+
+test('A floor that rises into a roof goes on without her', () => {
+  const { w, h, land, run } = drop(110, 6)
+  const it = w.add(land, slab({ x: h.x, y: h.y, top: spot(0, 2).y + 10, end: h.y, pace: 0 }))
+  run('', 10)
+  it.pace = -3
+  run('', 60)
+  assert.ok(h.ground !== it)
+  assert.ok(h.y - 34 >= spot(0, 2).y)
+  run('', 200)
+  assert.equal(h.ground.kind, 'ground')
+})
+
+test('Glass that turns coarse holds her', () => {
+  const { h, land, run } = drop(166, 6)
+  run('', 40)
+  assert.ok(h.sliding)
+  const { grip } = land.def
+  land.def.grip = () => 1
+  try {
+    run('', 20)
+    const { x } = h
+    run('', 40)
+    assert.equal(h.sliding, false)
+    assert.equal(h.x, x)
+  } finally {
+    land.def.grip = grip
+  }
+})
