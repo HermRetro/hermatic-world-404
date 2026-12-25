@@ -2,7 +2,8 @@ import { cream, ink, peach } from '../../../../art/brush.js'
 import { paperOf, wantBooks } from '../../text/pages.js'
 import { beatOf } from './beats.js'
 import { stays } from './stays.js'
-import { give, tell } from './talk.js'
+import { give, giveAgain } from './gifts.js'
+import { tell } from './talk.js'
 
 // Letters and keepsakes: she has it, they hold out a hand, it is opened, read and put away in a place where
 // it can be seen ever after. Until it lies there it is still in her bag, so nothing goes missing halfway.
@@ -106,12 +107,21 @@ export function inHand(it, b, w) {
   else parcel.shows?.(b, x, y + 3)
 }
 
+// Things she got for it lie where whoever took it lives, or here if nobody did.
+function rewardAgain(it, w) {
+  const who = it.land.things.filter((one) => it.by?.includes(one.name))
+  giveAgain(who[0] ?? it, w, it.reward)
+  const thanked = it.says?.gives && who.find((one) => w.found.has(one.id + '/gave/' + it.says.gift))
+  if (thanked) giveAgain(thanked, w, it.says.gives)
+}
+
 // The place where it ends up. Whatever lies there open can be read by her as well.
 const place = {
   layer: -1,
   reach: 16,
-  start(it) {
+  start(it, w) {
     it.unsaved = false
+    if (w.kept(it)) rewardAgain(it, w)
   },
   step(it, w) {
     if (it.open && w.kept(it) && !paperOf(it.needs)) wantBooks(w)

@@ -50,7 +50,8 @@ at(8, 35, person({ id: 'toma', look: 'toma', says: ['Text one.', ['Text two.', '
 ```
 
 - **On the button** stands Talk, Wake while they sleep, Give when she carries what they want or owes them a letter.
-- **Keeps** `<land>/<id>/met`, `/has/<load>` and `/gave/<n>`; `n` is the beat's place in `says`, so do not put new beats before one that `gives` once somebody has saves.
+- **Keeps** `<land>/<id>/met`, `/has/<load>`, `/thanked/<load>` once the answer to it was heard, and `/gave/<gift>`: the name she got, or the `id` of the thing or paper (a thing without one is known by what it is). So beats may change places. Two things under one name throw: give each an `id`.
+- **Owes** the answer to what it took until that was heard to the end, also after loading: it begins again by itself when she comes near, or with E. `sets`, `gives` and `then` come then.
 - **Wakes** from `thud crack roar bell whistle pop` for 14 s, from E for 20 s.
 - **`at`**: `[{ when: 'gate', hour: [22, 6], to: [12, 0], face: -1, act: 'sit' }]`. The first entry that holds counts, `to` in squares from the letter, with any of `act job seat on holds up`. They walk there at 34 px/s; where the way is longer than 150 px, more than 40 px up or down, or blocked, they are moved while nobody sees it.
 - **Cannot**: swim, jump, open anything but doors, follow her, be pushed or hurt. No bed is drawn for `lie`: put something under them. Do not lead a route through a bolted `door` that is a puzzle, they open it from either side.
@@ -69,7 +70,7 @@ A beat is a text, a list of texts for one E after another, or an object. In a li
 | `hour`                                     | 2      | `[22, 5]`                                                                                                             |
 | `again`                                    | 1      | after so many talks                                                                                                   |
 
-`say` (or `line`, a name in the land's `texts`) is the text. These happen once it was heard to the end: `sets` (kept, unless `keep: false`), `gives`, `feels`, `then(w, it)`. `gives` is a name with a colon (`'item:flag'`, added to the save), the name of a tool, a paper with `leaves`, or a thing, which lies down at her feet. `hail: true` they say it themselves when she is within 96 px; `once: true` never again.
+`say` (or `line`, a name in the land's `texts`) is the text. These happen once it was heard to the end: `sets` (kept, unless `keep: false`), `gives`, `feels`, `then(w, it)`. `gives` is a name with a colon (`'item:flag'`, added to the save), the name of a tool, a paper with `leaves`, or a thing, which lies down at her feet. After loading a thing lies beside the giver again, unless she gave it to somebody or put it into a `rest` that keeps it, in whatever land. `hail: true` they say it themselves when she is within 96 px; `once: true` never again.
 
 All conditions of a beat have to hold. Of the beats not said yet the heaviest comes first, then the first in the list. When all was said the oldest comes again, but never the same twice within 25 s: then they only nod. She can leave in the middle; what hangs on the beat then waits until it was heard. An unknown word in a beat throws when the land is read.
 
@@ -118,7 +119,7 @@ The place where a letter to somebody ends up: on the wall, folded on a table. Sh
 | `up`                            | `0`        | pixels over the ground                                                                 |
 | `says`, `mumbles`               | none       | after reading; asleep                                                                  |
 | `reads`                         | `2`        | seconds                                                                                |
-| `reward`                        | none       | a name for the save, `'item:lamp'`                                                     |
+| `reward`                        | none       | like `gives` of a beat: a name for the save, `'item:lamp'`, a tool, a paper, a thing   |
 | `then(w, it)`, `wears`, `feels` | none       | what else happens; what they put on; a mood                                            |
 | `asks`                          | `'Post'`   | the word on the button where nobody is                                                 |
 | `open`                          | `true`     | `false`: she may not read it where it hangs                                            |

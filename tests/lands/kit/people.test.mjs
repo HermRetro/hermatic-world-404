@@ -7,6 +7,9 @@ import { timetable } from '../../../src/lands/kit/parts/folk/timetable.js'
 import { looks } from '../../../src/lands/kit/parts/folk/index.js'
 import { poseOf } from '../../../src/lands/kit/parts/folk/attitude.js'
 import { jobs } from '../../../src/lands/kit/parts/folk/jobs.js'
+import { lands } from '../../../src/stream/rules.js'
+import { jar } from '../../../src/lands/kit/parts/loads/jar.js'
+import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { spoken } from '../../../src/lands/kit/text/front.js'
 import '../../../src/lands/books/index.js'
@@ -505,4 +508,157 @@ test('Every look can do everything, in every pose and with everything on', () =>
   } finally {
     globalThis.document = before
   }
+})
+
+// ---- what is owed, and where a gift goes
+
+const saved = (game) => JSON.parse(JSON.stringify(lands().keep(game.w)))
+const many = (game, name) =>
+  [...game.w.lands.values()].flatMap(({ things }) => things.filter((it) => !it.gone && it.name === name))
+/** Somebody who wants a crate and has much to say before the key comes. */
+const mott = () =>
+  person({
+    id: 'mott',
+    look: 'mott',
+    says: ['Hello.'],
+    wants: {
+      crate: {
+        say: ['For me? It is what I have been looking for all these many years.', 'Here is the key.'],
+        sets: 'thanked',
+        gives: 'item:key',
+      },
+    },
+  })
+/** She has put the crate into his hands and he has begun to speak. */
+function handed() {
+  const game = open(lane({ a: mott(), c: crate({ id: 'crate' }) }, 'c.......a'), spot(2))
+  const { run, h, thing, w } = game
+  run('', 30)
+  run('use', 2)
+  run('right', 200, () => Math.abs(h.x - thing('mott').x) < 20)
+  run('', 30)
+  run('use', 2)
+  run('', 20)
+  assert.equal(w.carried, null)
+  assert.equal(w.found.has('item:key'), false)
+  return game
+}
+
+test('Whoever took something and was left in the middle of his thanks still owes them, and pays', () => {
+  const { run, h, thing, w, land } = handed()
+  run('right', 200)
+  assert.equal(thing('mott').telling, null)
+  assert.equal(w.found.has('item:key'), false)
+  run('', second * 10)
+  run('left', 300, () => Math.abs(h.x - thing('mott').x) < 20)
+  // He begins by himself, and E lets him go on.
+  for (let n = 0; n < 6; n++) {
+    run('', 240)
+    run('use', 2)
+  }
+  assert.equal(w.found.has('item:key'), true)
+  assert.equal(w.on(land, 'thanked'), true)
+})
+
+test('The game was closed while he thanked her: he does it again, and the crate stays his', () => {
+  const { found } = saved(handed())
+  const { run, w, thing } = open(lane({ a: mott(), c: crate({ id: 'crate' }) }, 'c.......a'), {
+    ...spot(9),
+    found,
+  })
+  for (let n = 0; n < 6; n++) {
+    run('', 240)
+    run('use', 2)
+  }
+  assert.equal(w.found.has('item:key'), true)
+  assert.equal(thing('crate') === undefined, true)
+})
+
+test('A thing that is the reward for a letter is there again after loading', () => {
+  const place = () =>
+    lane(
+      {
+        a: person({ id: 'fen', look: 'fen' }),
+        L: letterFor({ who: 'fen', reward: jar({ id: 'prize' }) }),
+      },
+      'a..L',
+    )
+  const game = open(place(), { ...spot(1), found: ['letter:fen'] })
+  game.run('', 30)
+  game.run('use', 2)
+  game.run('', second * 8)
+  assert.equal(many(game, 'prize').length, 1)
+  const again = open(place(), { ...spot(1), found: saved(game).found })
+  again.run('', 60)
+  assert.equal(many(again, 'prize').length, 1)
+})
+
+/** A giver in one land, somebody who wants the gift and a niche for it in the next. */
+const giver = () =>
+  lane({ a: person({ id: 'giver', look: 'mott', says: [{ say: 'Take it.', gives: jar() }] }) })
+const taker = () => ({
+  ...lane(
+    {
+      p: person({ id: 'taker', look: 'fen', wants: { jar: { say: 'Oh.', sets: 'jammed' } } }),
+      r: rest({ id: 'niche', takes: 'jar', sets: 'full', keep: true, style: 'pedestal' }),
+    },
+    '....p.......r',
+  ),
+  id: 'next',
+  at: [56640, 6404],
+})
+for (const [how, col] of [
+  ['person', 5],
+  ['niche', 13],
+])
+  test(
+    'A gift that went to a ' + how + ' in another land is there after loading, and nowhere else',
+    () => {
+      const game = open(giver(), spot(3))
+      const { w, h, g, run } = game
+      w.raise(taker())
+      run('', 30)
+      run('use', 2)
+      run('', second * 3)
+      const [gift] = many(game, 'giver-jar')
+      h.x = gift.x
+      run('', 5)
+      run('use', 2)
+      run('', 5)
+      assert.equal(w.carried === gift, true)
+      const there = { land: 'next', x: spot(40 + col).x, y: spot(0).y }
+      lands().visit(g, there)
+      run('', 30)
+      run('use', 2)
+      run('', second * 4)
+      const again = open(giver(), { ...spot(20), found: saved(game).found })
+      again.w.raise(taker())
+      again.run('', second)
+      lands().visit(again.g, there)
+      again.run('', second)
+      const left = many(again, 'giver-jar')
+      const niche = again.w.lands.get('next').things.find((it) => it.name === 'niche')
+      assert.equal(left.length, how === 'niche' ? 1 : 0)
+      assert.equal(niche.has === (left[0] ?? null), true)
+    },
+  )
+
+test('What was given is known by what it is, wherever its beat stands in the list', () => {
+  const beat = { say: 'Take it.', gives: jar({ id: 'prize' }) }
+  const found = ['lane/fen/gave/prize']
+  const { run, w, thing } = open(
+    lane({ a: person({ id: 'fen', look: 'fen', says: [{ say: 'New.', gives: 'item:new' }, beat] }) }),
+    { ...spot(1), found },
+  )
+  run('', 30)
+  for (let n = 0; n < 4; n++) {
+    run('use', 2)
+    run('', second * 3)
+  }
+  assert.equal(w.found.has('item:new'), true)
+  assert.equal(!!thing('prize'), true)
+  assert.throws(
+    () => person({ id: 'fen', look: 'fen', says: [{ gives: jar() }, { gives: jar() }] }),
+    /fen gives "jar" twice/,
+  )
 })
