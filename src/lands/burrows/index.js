@@ -4,6 +4,7 @@ import { furniture } from './furniture.js'
 import { follow, turnOver } from './giant.js'
 import { look } from './look.js'
 import { startBreath, stepBreath } from './parts/breath.js'
+import { stirDust } from './parts/dust.js'
 import { passages, whiteDoor } from './passages.js'
 import deep from './rooms/deep.js'
 import east from './rooms/east.js'
@@ -30,6 +31,7 @@ const burrows = {
   },
   step(land, w, dt) {
     stepBreath(land, w, dt)
+    stirDust(land, w)
     whiteDoor(land, w)
     if (land.state.turned || !w.on(land, 'giant') || !turnOver(land, w)) return
     land.state.turned = true

@@ -1,5 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { fittings, growth, sling } from '../../kit/paint/fittings.js'
+import { buried } from './buried.js'
 import { seams, torn } from './edges.js'
 
 // What grows on the ground and hangs from the roof, by what it grows on.
@@ -81,6 +82,7 @@ const plank = ['#c57351', '#9f514b', '#6d3945']
 export const passes = [
   torn,
   seams,
-  fittings({ plank, vine: climbing(pegs) }),
-  growth({ floor, roof: hairs, spikes: 0, roots: 0.12 }),
+  buried,
+  fittings({ plank, vine: climbing(pegs), arms: 5 }),
+  growth({ floor, roof: hairs, spikes: 0, roots: 0.12, stones: 0 }),
 ]

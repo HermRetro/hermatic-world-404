@@ -36,7 +36,7 @@ const surface = [
   [109, 92],
 ]
 const rowAt = (col) => surface.filter(([first]) => first <= col).at(-1)[1]
-const stuffAt = (col) => (col < 33 ? '@' : col < 99 || col > 115 ? '&' : '+')
+const stuffAt = (col) => (col < 33 ? '@' : col < 35 ? '+' : col < 99 || col > 115 ? '&' : '+')
 // The roof hangs too low for a shoulder.
 const lifted = (col, row) => row === 84 && (col === 32 || col === 33)
 

@@ -1,4 +1,4 @@
-import { drift } from '../../kit/paint/raster.js'
+import { drift, speck } from '../../kit/paint/raster.js'
 
 // Where a wall ends and the deep begins, and where one stuff meets another: nothing of that runs along squares.
 const R = Math.round
@@ -52,7 +52,10 @@ export function torn(b, s, k, { land }) {
 }
 
 // Roots, moss and wool lie over the earth, and his blanket over him: never the other way round.
-const over = (a, z) => (z === 1 && a > 3) || (a === 4 && z > 4)
+const over = (a, z) => (z === 1 && a > 1 && a !== 3) || (a === 4 && z > 4)
+// A wall breaks off by whole and half bricks, course by course.
+const broken = (x, y, side) =>
+  [1, 7, 7, 14][Math.floor(speck(Math.floor((y - 4) / 8), side, x >> 4) * 4)]
 
 /** What lies on top has an uneven edge. */
 export function seams(b, s, k, { land }) {
@@ -74,7 +77,13 @@ export function seams(b, s, k, { land }) {
     const { tone } = look.materials[stuff]
     for (let n = 0; n < 16; n++) {
       const along = (dc ? top : left) + n
-      const reach = R(Math.min(12, ragged(along, dc ? left : top, 9)))
+      const reach =
+        stuff === 2
+          ? dc
+            ? broken(left, top + n, dc)
+            : 0
+          : R(Math.min(12, ragged(along, dc ? left : top, 9)))
+      if (!reach) continue
       for (let m = 0; m < reach + 2; m++) {
         const u = dc ? (dc < 0 ? m : 15 - m) : n
         const v = dr ? (dr < 0 ? m : 15 - m) : n

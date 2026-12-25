@@ -71,7 +71,7 @@ const shut = [
   at(38, 14, stopper({ when: 'stout', wide: 2, tall: 2, look: 'fur' })),
   at(4, 14, stopper({ when: 'fogdoor', look: 'stone' })),
   at(4, 31, stopper({ when: 'sock', look: 'boards' })),
-  at(34, 45, gate({ when: 'bar', style: 'wood' })),
+  at(35, 43, gate({ when: 'bar', style: 'wood' })),
   at(9, 47, stopper({ when: 'six', tall: 3, look: 'cloth' })),
   at(4, 51, stopper({ when: 'twelve', tall: 3, look: 'cloth' })),
   at(30, 68, gate({ when: 'archive', style: 'stone' })),
@@ -86,7 +86,7 @@ const ground = [
   at(65, 78, basin({ w: 12, h: 7, when: 'waterworks/main', low: 3 })),
   at(95, 71, swell({ wide: 19, rise: 1, era: 'now' })),
   at(64, 90, swell({ wide: 15, rise: 3, era: 'now' })),
-  at(39, 88, swell({ wide: 11, rise: 1, when: '!giant', era: 'now' })),
+  at(39, 88, swell({ wide: 9, rise: 1, when: '!giant', era: 'now' })),
 ]
 
 const held = [

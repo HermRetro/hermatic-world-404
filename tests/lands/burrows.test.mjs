@@ -18,7 +18,7 @@ const shut = {
     138, 16, 152, 27,
   ],
   'the deep store, behind the drawers': [1, 31, 4, 31],
-  'the museum, behind the bar': [1, 45, 34, 53],
+  'the museum, behind the bar': [1, 43, 35, 53],
   'the back rooms and the archive': [2, 65, 37, 69],
   'the larder, behind the root gate': [42, 67, 54, 67],
   'the shelf over the basin, until there is water': [64, 67, 69, 67],
@@ -198,6 +198,17 @@ test('Through every root and back', () => {
         from + ' leads to ' + col(h) + ',' + row(h),
       )
     }
+})
+
+test('Once the bar is up she walks into the museum and out again', () => {
+  const { h, run } = at(40, 44, { found: ['on:burrows/bar'] })
+  run('left', 420)
+  assert.ok(row(h) > 53.8 && col(h) < 22, 'in: ' + col(h) + ',' + row(h))
+  assert.ok(
+    run('right', 420, () => col(h) > 38),
+    'out: ' + col(h) + ',' + row(h),
+  )
+  assert.ok(row(h) < 44.1)
 })
 
 test('The rope in the shaft falls to its full length once she has come down on it', () => {

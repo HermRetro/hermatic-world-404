@@ -33,21 +33,51 @@ function strands([deep, dark, base, mid, light, rim], { wide = 11, sway = 6, lon
 }
 
 const root = strands(['#2b1a33', '#3d2439', '#54303f', '#6d3b42', '#8d4c47', '#ffcc87'], {})
+/**
+ * Earth in layers: what was a garden once, then a street, then a garden again. They lie in long waves, close
+ * enough in tone that only somebody who looks sees them. From row 60 on it is cooler.
+ */
+function soil(options) {
+  const rock = earth({ ...options, stones: null })
+  const dark = tint(options.deep)
+  const layers = [
+    ['#22132b', '#271630', '#1e1027', '#2a1932'],
+    ['#1f132d', '#241834', '#1b1028', '#281b37'],
+  ].map((tones) => tones.map((one) => tint(one)))
+  const crumbs = tint('#38223f')
+  return {
+    ...rock,
+    tone(x, y, up, down, across) {
+      const tone = rock.tone(x, y, up, down, across)
+      if (tone !== dark) return tone
+      const v =
+        y + 13 * Math.sin(x * 0.0113) + 6 * Math.sin(x * 0.031 + 1) + 34 * drift(x * 0.006, y * 0.004, 5)
+      const n = Math.floor(v / 38)
+      const into = v / 38 - n
+      const cool = y > 644 + 16 * 60 + 40 * drift(x * 0.01, 2, 6) ? 1 : 0
+      // Between two of them lie crumbs, for a while.
+      if (into < 0.06 && drift(x * 0.02, n, 8) > 0.55 && speck(x >> 1, n, 9) < 0.5) return crumbs
+      return layers[cool][Math.floor(speck(n, 3, 12) * 4)]
+    },
+  }
+}
+
 // He has never cut it.
 const beard = strands(['#33233f', '#54303f', '#7b4442', '#a65d4a', '#d08a5c', '#fff3bb'], {
   wide: 6,
   sway: 16,
   long: 0.034,
-  fade: 26,
+  fade: 40,
 })
 const skin = earth({
-  floor: ['#fff3bb', '#ed965b', '#c57351', '#9f514b', '#7a3f49', '#5a2f4c', '#41234b'],
-  floorDepths: [2, 6, 15, 27, 41, 58],
+  floor: ['#fff3bb', '#ed965b', '#d08256', '#c57351', '#b0624e', '#9f514b'],
+  floorDepths: [2, 6, 13, 24, 38, 56],
   roof: ['#9f514b', '#7a3f49', '#5a2f4c'],
-  side: ['#c57351', '#9f514b', '#7a3f49'],
-  deep: '#2b1a33',
-  joint: '#9f514b',
-  every: 40,
+  side: ['#8d4a4a'],
+  sideDepths: [1],
+  deep: '#8d4a4a',
+  joint: '#c57351',
+  every: 400,
   stones: null,
 })
 
@@ -60,6 +90,41 @@ const bark = {
     const edge = chin + 9 * Math.sin(y * 0.06) + 4 * Math.sin(y * 0.19)
     return (x < edge ? skin : beard).tone(x, y, up, down, across)
   },
+}
+
+/**
+ * A blanket so old that moss grows on it. Under the moss one sees what it was: patches, sewn by hand, some of
+ * them darned.
+ */
+function quilt(options) {
+  const moss = earth({ ...options, stones: null })
+  const dark = tint(options.deep)
+  const patches = ['#2b2f45', '#30364a', '#352f48', '#2a3848'].map((one) => tint(one))
+  const [stitch, hem] = ['#56685a', '#20243a'].map((one) => tint(one))
+  const [wide, tall] = [62, 46]
+  return {
+    ...moss,
+    tone(x, y, up, down, across) {
+      const tone = moss.tone(x, y, up, down, across)
+      if (tone !== dark) return tone
+      // It lies in folds over him.
+      const v = y + 7 * Math.sin(x * 0.021) + 3 * Math.sin(x * 0.053)
+      const r = Math.floor(v / tall)
+      const u = x + 5 * Math.sin(y * 0.03) + (r % 2 ? 23 : 0)
+      const c = Math.floor(u / wide)
+      const [a, b] = [Math.floor(u - c * wide), Math.floor(v - r * tall)]
+      const edge = Math.min(a, wide - 1 - a, b, tall - 1 - b)
+      if (edge === 0) return hem
+      if (edge === 3) return (a + b) % 7 < 4 ? stitch : patches[0]
+      const kind = Math.floor(speck(c, r, 41) * 7)
+      const own = patches[kind % 4]
+      const other = patches[(kind + 2) % 4]
+      if (kind === 5) return a % 12 < 5 ? other : own
+      if (kind === 6) return Math.abs((a % 16) - 8) + Math.abs((b % 16) - 8) < 4 ? other : own
+      if (kind === 4) return (a >> 3) % 2 === (b >> 3) % 2 ? other : own
+      return own
+    },
+  }
 }
 
 /** Knitting: rows of small hearts, a rib along every edge. */
@@ -87,7 +152,7 @@ function knitted() {
 }
 
 export const materials = {
-  1: earth({
+  1: soil({
     floor: ['#ffcc87', '#c57351', '#7a3f49', '#4a2742'],
     floorDepths: [2, 5, 11, 19],
     roof: ['#9f514b', '#5a2f4c', '#3a2040'],
@@ -96,7 +161,6 @@ export const materials = {
     sideDepths: [2, 7, 13],
     deep: '#22132b',
     joint: '#4a2742',
-    stones: ['#1a0f22', '#33203a', '#4a2f4a', '#6b4354'],
   }),
   2: masonry({
     face: '#6d3945',
@@ -115,7 +179,7 @@ export const materials = {
     deep: '#24142c',
   }),
   // His blanket.
-  4: earth({
+  4: quilt({
     floor: ['#dcd58c', '#b3ab70', '#7d8a63', '#56685a', '#3d4a50'],
     floorDepths: [2, 5, 11, 19, 30],
     roof: ['#56685a', '#3d4a50', '#2b2f45'],
@@ -123,7 +187,6 @@ export const materials = {
     deep: '#2b2f45',
     joint: '#56685a',
     every: 9,
-    stones: ['#24273b', '#333c4a', '#3d4a50', '#56685a'],
   }),
   5: bark,
   6: knitted(),

@@ -2,10 +2,17 @@ import { at } from '../kit/place.js'
 import { campfire } from '../kit/parts/fire/campfire.js'
 import { lamp } from '../kit/parts/lamps/lamp.js'
 import { glow } from '../kit/parts/lamps/glow.js'
+import { sign } from '../kit/parts/notes/sign.js'
+import { features } from './parts/features.js'
+import { jam } from './parts/jam.js'
+import { needles } from './parts/needles.js'
+import { roundDoor } from './parts/rounddoor.js'
+import { shutters } from './parts/shutters.js'
+import { signs } from './texts.js'
 
 // The simplest light: a jar where people come by, moss where nobody does, three fires.
 const amber = 0xff9a51
-const jar = (radius = 70, cord = 20) => lamp({ look: 'lantern', color: amber, radius, cord })
+const jar = (radius, cord) => jam({ radius, cord })
 const candle = () => lamp({ look: 'candle', color: amber, radius: 60 })
 const moss = (radius) => glow({ look: 'moss', mood: 'calm', radius })
 // This moss grows on him and goes where his blanket goes.
@@ -57,7 +64,7 @@ const lamps = [
   at(143, 25, jar(70, 116)),
   at(122, 35, candle()),
   // The Museum
-  at(37, 40, jar(80, 20)),
+  at(38, 40, jar(80, 20)),
   at(29, 41, jar(70, 36)),
   at(22, 41, jar(70, 52)),
   at(14, 43, jar(70, 20)),
@@ -68,7 +75,7 @@ const lamps = [
   at(8, 62, jar(80, 20)),
   at(25, 66, jar(60, 36)),
   at(34, 68, candle()),
-  at(33, 75, candle()),
+  at(33, 74, candle()),
   at(37, 73, jar(60, 20)),
   // The Drip
   at(47, 67, candle()),
@@ -86,7 +93,7 @@ const lamps = [
   at(155, 91, candle()),
   // Blanket, low and warm
   at(90, 65, jar(80, 52)),
-  at(102, 61, jar(60, 100)),
+  at(110, 64, jar(60, 52)),
   at(117, 67, jar(60, 20)),
 ]
 
@@ -103,4 +110,41 @@ const glows = [
   at(113, 89, onHim(60)),
 ]
 
-export const furniture = [fires, lamps, glows]
+// Behind these live the rabbits. Nobody has ever got the numbers to come out right.
+const [one, two, three, third, five, again] = signs.rabbitRow
+const doors = [
+  at(43, 14, roundDoor({ number: one })),
+  at(53, 15, roundDoor({ number: two })),
+  at(62, 14, roundDoor({ number: three })),
+  at(54, 9, roundDoor({ number: third })),
+  at(67, 9, roundDoor({ number: five })),
+  at(61, 4, roundDoor({ number: again, half: 11 })),
+]
+
+// Six windows in the great root. Somebody is at home behind all of them.
+const windows = [
+  at(75, 27, shutters({ up: 92 })),
+  at(84, 42, shutters({ up: 170 })),
+  at(75, 42, shutters({ up: 118, curtain: true })),
+  at(86, 42, shutters({ up: 92 })),
+  at(76, 55, shutters({ up: 104 })),
+  at(84, 55, shutters({ up: 138, curtain: true })),
+]
+
+const words = [
+  at(80, 42, sign({ text: signs.taproot, look: 'panel', stuff: 'wood', up: 84 })),
+  at(149, 35, sign({ text: signs.moleWorks, look: 'panel', stuff: 'wood', font: 'small', up: 52 })),
+  at(155, 35, sign({ text: signs.waterworks, look: 'panel', stuff: 'wood', font: 'small', up: 38 })),
+  at(139, 91, sign({ text: signs.drop, points: -1 })),
+]
+
+// His face, for as long as he lies on his back.
+const him = [
+  at(11, 92, features()),
+  at(17, 92, features({ part: 'ear' })),
+  at(51, 89, features({ part: 'mitten' })),
+]
+
+const work = [at(103, 60, needles())]
+
+export const furniture = [fires, lamps, glows, doors, windows, words, him, work]

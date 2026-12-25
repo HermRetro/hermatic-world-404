@@ -16,6 +16,12 @@ export const look = {
   back: earth,
   backs,
   passes,
+  // To the west there is only more earth. In the east it ends under the old road, above the waterworks.
+  beyond: [
+    { at: [-30, 0], size: [30, 100], frays: 'left' },
+    { at: [160, 7], size: [24, 13], frays: 'right top' },
+    { at: [160, 1], size: [4, 8], frays: 'right top' },
+  ],
   // On the old page what the moles have laid is still the brick of the town.
   pages: {
     then: {
