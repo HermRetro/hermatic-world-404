@@ -1,6 +1,6 @@
 import { ink, plum, violet, rose, red, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
-import { widen } from '../../ride.js'
+import { widen } from '../rides/ride.js'
 import * as art from '../rides/art.js'
 import { brass, iron, wood } from '../rides/art.js'
 import { openAt, track } from '../rides/path.js'

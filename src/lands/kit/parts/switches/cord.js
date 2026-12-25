@@ -1,7 +1,7 @@
 import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { shiftY } from '../../body.js'
-import { looks, rope, roofOver, spring } from '../machinery.js'
+import { looks, rope, roofOver, spring } from '../movers/machinery.js'
 import { prompts } from '../../../words.js'
 
 const R = Math.round

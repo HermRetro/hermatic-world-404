@@ -1,9 +1,9 @@
-import { sense } from '../kit/body.js'
+import { sense } from '../kit/sense.js'
 
 const natural = new Set([1, 4, 5])
 
 /** What is under her feet: `dirt`, `stone`, `wood`, … */
-export function under(w, h, steps, weather) {
+function under(w, h, steps, weather) {
   const { ground } = h
   // A thing may say what walking on it sounds like with `steps`.
   if (ground?.land) return ground.steps ?? ground.kind.steps ?? 'wood'

@@ -14,7 +14,7 @@ import { air } from '../../../src/lands/kit/tiles.js'
 import { skyline } from '../../../src/nature/shelter.js'
 import { look } from '../../helpers/look.js'
 import { waters } from '../../../src/lands/kit/paint/water.js'
-import { windAt } from '../../../src/lands/kit/parts/winds.js'
+import { windAt } from '../../../src/lands/kit/parts/currents/winds.js'
 
 const [left, top] = bench.at
 const square = 16

@@ -6,15 +6,18 @@ import { count } from './text.mjs'
 /**
  * Ground has to be part of the world's ground. A rock between two tunnels is an island on paper only: it is
  * large, and other ground is close below it. What a rope, boards or a door hold is a matter of taste. The rocks
- * of a land in the sky go on below its lowest row, where clouds hide them: such a land says `sinks: true`.
+ * of a land in the sky go on below its lowest row, where clouds hide them: such a land says `sinks: true`. What the
+ * look of a land paints under ground to carry it stands in `look.stands`, by the squares it begins in or under.
  */
 export function islands(site, tell) {
   const { land, rows, inside, firm, is, at, fixed } = site
   const ground = (c, r) => firm(c, r) || is(c, r, veil)
   const holder = (c, r) => is(c, r, climb | ledge) || fixed(c, r)
+  const stands = new Set(land.def.look?.stands?.map(String))
   const rooted = (squares) =>
     squares.some(
       (spot) =>
+        [spot, ...around(...spot)].some((one) => stands.has(String(one))) ||
         (land.def.sinks && spot[1] === rows - 1) ||
         around(...spot).some((n) => !inside(...n) && firm(...n)),
     )

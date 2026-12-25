@@ -1,4 +1,4 @@
-import { sense } from '../../body.js'
+import { sense } from '../../sense.js'
 import { boxFits, away, footOf, gripAt } from '../../boxes.js'
 import { floorsAt } from '../../floors.js'
 

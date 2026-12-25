@@ -64,11 +64,15 @@ test('The random player says where she was inside rock, on which page and in who
 test('The random player says where she cannot get away', () => {
   const rows = blank().map((row) => row.replaceAll('.', '#'))
   for (const r of [15, 16, 17]) rows[r] = rows[r].slice(0, 20) + '.' + rows[r].slice(21)
-  const { lives } = roam(one(rows.join('\n')), { seconds: 40 })
+  const result = roam(one(rows.join('\n')), { seconds: 40 })
   assert.deepEqual(
-    lives.map(({ stuck }) => !!stuck),
+    result.lives.map(({ stuck }) => !!stuck),
     [true],
   )
+  // Rock is all around her, so she may only have been put where nobody comes.
+  assert.match(roamed(result).join(), /for 25 seconds, but she was put into a closed room/)
+  const wide = rows.map((row, r) => (r === 17 ? row.replaceAll('#', '.') : row).repeat(2))
+  assert.equal(roam(one(wide.join('\n')), { seconds: 1 }).lives[0].shut, false)
 })
 
 test('The random player has a habit for everything she can do', () => {

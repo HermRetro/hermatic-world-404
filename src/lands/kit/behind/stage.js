@@ -12,7 +12,7 @@ const R = Math.round
 
 // She stands a little below the middle of the picture. The rules use this
 // instead of the camera, which only exists where somebody is watching.
-export const lift = 44
+const lift = 44
 
 /**
  * Where she would be if she had never been moved to a place that looks the same (`w.shift`). Whatever is

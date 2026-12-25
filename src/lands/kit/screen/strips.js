@@ -1,3 +1,4 @@
+import { mod } from '../numbers.js'
 import { speck, drift } from '../paint/raster.js'
 
 // Effects that only move parts of the picture. Each one lists what goes where,
@@ -5,7 +6,6 @@ import { speck, drift } from '../paint/raster.js'
 // pushed out on one side comes in on the other.
 const R = Math.round
 const S = Math.sin
-const mod = (a, n) => ((a % n) + n) % n
 
 function slide(list, box, y, h, shift, from = y) {
   const dx = mod(shift, box.w)

@@ -1,5 +1,5 @@
 import { stand, stride } from '../../steer.js'
-import { within } from './hours.js'
+import { within } from '../../hours.js'
 
 // Walking about near home: between two places, or to another one when something has happened.
 const pace = 34
