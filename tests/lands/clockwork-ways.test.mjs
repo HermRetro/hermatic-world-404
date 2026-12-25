@@ -46,6 +46,8 @@ const guarded = {
   'the chain to the still': [220, 97],
 }
 const been = ({ land, reached }, [col, row]) => reached[row * land.sheet.cols + col] === 1
+// A search that ran out of time calls lost what it only had no time to leave, so it gets plenty.
+const seconds = 420
 const from = (col, row) => [at(col, row).x, at(col, row).y - 2]
 /**
  * The land with the parlour at a quarter and the clock at an hour. The search does not see a room turn: once the
@@ -61,7 +63,7 @@ const standing = (parlour, hour) => ({
 })
 
 test('With nothing she reaches everything that is open, and at XII the Fourth Room as well', () => {
-  const result = explore(standing(1, 12.1), { from: from(3, 36), on: ['cuckoo-up'] })
+  const result = explore(standing(1, 12.1), { from: from(3, 36), seconds, on: ['cuckoo-up'] })
   for (const [name, square] of Object.entries({ ...openly, ...byTheHour }))
     assert.ok(been(result, square), name)
   for (const [name, square] of Object.entries(guarded)) assert.ok(!been(result, square), name)
@@ -70,7 +72,7 @@ test('With nothing she reaches everything that is open, and at XII the Fourth Ro
 
 test('With every tool she comes nowhere she should not be, and gets out of everywhere', () => {
   const gear = ['umbrella', 'cable', 'handheld']
-  const result = explore(standing(0, 12.1), { from: from(3, 36), gear })
+  const result = explore(standing(0, 12.1), { from: from(3, 36), seconds, gear })
   for (const [name, square] of Object.entries(openly)) assert.ok(been(result, square), name)
   for (const [name, square] of Object.entries(guarded)) assert.ok(!been(result, square), name)
   // On her way past she touches the sill of the hollow, too narrow to stand on: she falls on to the floor.
@@ -85,10 +87,10 @@ test('With every tool she comes nowhere she should not be, and gets out of every
 })
 
 test('Whoever comes in from below can leave again, and behind the last wheel the chain leads down', () => {
-  const low = explore(standing(1, 12.1), { from: from(33, 94) })
+  const low = explore(standing(1, 12.1), { from: from(33, 94), seconds })
   assert.ok(been(low, openly['the moles']) && been(low, openly['the boards over the water']))
   assert.deepEqual(low.lost.map(where), [])
-  const still = explore(def, { from: from(216, 94) })
+  const still = explore(def, { from: from(216, 94), seconds })
   assert.ok(been(still, guarded['the Long Quiet']) && been(still, guarded['the chain to the still']))
   assert.ok(!been(still, openly['the boards over the water']))
   assert.deepEqual(still.lost.map(where), [])

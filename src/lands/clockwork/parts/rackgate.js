@@ -5,7 +5,8 @@ import { drawArrow } from '../look/wheel.js'
 import { wayOf } from './train.js'
 
 // A gate on a toothed rack. The wheel beside it lifts it by one square with every beat it turns right, and a pawl
-// holds it, so that whatever has been wound stays wound.
+// holds it, so that whatever has been wound stays wound. On its other side is a crank, for whoever came round by
+// the dial and stands behind it.
 const R = Math.round
 const ink = '#17101c'
 const tall = 80
@@ -36,8 +37,29 @@ const panel = still(34, tall, ({ d }) => {
   }
 })
 
+/** One notch up, and the pawl falls in. */
+function wind(it, w) {
+  if (it.notches * notch >= tall) return
+  it.notches++
+  it.jolt = 0.2
+  w.noise('ratchet', it.x, it.y - 60, { pitch: 0.9 + it.notches * 0.06 })
+  dust(w, it.x, it.y - it.lifted, 10, 4)
+}
+
+const crank = { x: 18, up: 32, long: 7 }
+
 const kind = {
   layer: -1,
+  reach: 16,
+  sign: { x: crank.x, y: 26 },
+  prompt: (it, w) => (it.notches * notch < tall && w.hero.x > it.x ? 'Wind' : null),
+  // Before the cord of the lift, which hangs beside it and is there for later.
+  first: () => 12,
+  use(it, w) {
+    if (it.jolt) return 'locked'
+    wind(it, w)
+    return 'operate'
+  },
   mark: (it) => (it.lifted < tall / 2 ? 'left' : null),
   start(it, w) {
     it.notches = w.kept(it) ? tall / notch : 0
@@ -57,12 +79,7 @@ const kind = {
       it.second = second
       const way = wayOf(it.wheels, it.wheel)
       it.turning = way
-      if (way > 0 && it.notches * notch < tall) {
-        it.notches++
-        it.jolt = 0.2
-        w.noise('ratchet', it.x, it.y - 60, { pitch: 0.9 + it.notches * 0.06 })
-        dust(w, it.x, it.y - it.lifted, 10, 4)
-      }
+      if (way > 0) wind(it, w)
     }
     const goal = it.notches * notch
     if (it.lifted < goal) {
@@ -93,6 +110,17 @@ const kind = {
     // The pawl lies on the rack, and lifts for every tooth.
     bar(b, ink, x - 24, foot - 74, x - 13, foot - 66 - 3 * shake, 5)
     bar(b, '#ffcc87', x - 24, foot - 74, x - 13, foot - 66 - 3 * shake, 2)
+    // The crank goes round once for every notch.
+    const a = 0.7 + (it.lifted / notch) * 2 * Math.PI
+    const [hub, up] = [x + crank.x, foot - crank.up]
+    const [gripX, gripY] = [R(hub + crank.long * Math.cos(a)), R(up + crank.long * Math.sin(a))]
+    b.d(ink, x + 10, up - 4, 12, 8)
+    b.d('#605878', x + 11, up - 3, 10, 6)
+    b.d('#a9a2c0', x + 11, up - 3, 10, 1)
+    bar(b, ink, hub, up, gripX, gripY, 5)
+    bar(b, '#d98a52', hub, up, gripX, gripY, 3)
+    b.d(ink, gripX - 3, gripY - 3, 7, 7)
+    b.d('#ffcc87', gripX - 2, gripY - 2, 5, 5)
     b.d(ink, x - 14, foot - 2, 29, 3)
     b.d('#8a84a6', x - 13, foot - 2, 27, 1)
     drawArrow(b, x + 1, head - 18, it.turning, true)

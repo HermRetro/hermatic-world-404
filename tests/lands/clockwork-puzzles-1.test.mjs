@@ -45,6 +45,9 @@ test('Puzzle 1: she is the axle that is missing, and the gate goes up a notch wi
   walk(41, -4)
   use('Lift')
   assert.equal(w.carried?.name, 'wheel-a')
+  // From this side nothing but a wheel moves it.
+  walk(49)
+  assert.notEqual(w.target(h)?.it, gate)
   walk(46)
   run('', 260)
   assert.ok(gate.notches >= 2 && gate.notches < 5, 'two beats, ' + gate.notches)
@@ -59,6 +62,36 @@ test('Puzzle 1: she is the axle that is missing, and the gate goes up a notch wi
   assert.ok(w.on(gate.land, 'gate') && w.kept(gate) && !shut())
   assert.ok(run('right', 200, () => colOf(h.x) > 51))
   assert.equal(w.carried?.name, 'wheel-a')
+})
+
+test('Whoever comes round by the dial and drops in behind the gate winds it up from there', () => {
+  // The worst of it: the parlour is shut above and its train has lost its wheel, so that its cord does nothing.
+  const { w, h, run, thing, land, walk, use, reload } = start(65, 31)
+  const k = thing('pin-k')
+  run('', 10)
+  if (k.has) k.has = null
+  run('down', 2)
+  run('', 80)
+  assert.equal(rowOf(h.y), 36, where(h))
+  walk(62)
+  run('left+jump', 60)
+  walk(52)
+  const gate = thing('gate')
+  use('Wind')
+  run('', 30)
+  use('Wind')
+  run('', 60)
+  assert.ok(gate.notches === 2 && w.boxesOf(gate).length)
+  for (let n = 0; n < 3; n++) {
+    use('Wind')
+    run('', 30)
+  }
+  run('', 60)
+  assert.ok(w.on(land, 'gate') && w.kept(gate))
+  assert.notEqual(w.target(h)?.label, 'Wind')
+  assert.ok(run('left', 200, () => colOf(h.x) < 47))
+  reload()
+  assert.ok(!w.boxesOf(gate).length)
 })
 
 test('Whoever falls into the hole with a wheel on her head gets out again with it', () => {
@@ -129,7 +162,8 @@ test('Puzzle 2: the lift is driven down, a longer way round drives it up, and it
   run('left+jump', 90)
   run('left', 20)
   assert.ok(h.ground && colOf(h.x) < 58, where(h))
-  walk(52)
+  // Beside the crank of the gate, which has not been wound here.
+  walk(52, 8)
   use('Pull')
   const lift = thing('lift')
   assert.ok(run('', 400, () => lift.along === 0))
