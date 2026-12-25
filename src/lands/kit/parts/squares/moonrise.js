@@ -6,12 +6,12 @@ import { faceOf } from './great-hole.js'
 // and farther away. By day it lies in the grass and waits for the evening.
 const long = 8
 const R = Math.round
-const night = (hour) => hour === undefined || hour >= 19 || hour < 5
+const night = (hour) => hour >= 19 || hour < 5
 
 /** `it.rise.up` goes from 0 to 1. Then it is a part of the sky. */
 export function moonrise(it, w, dt) {
   const { rise } = it
-  if (w.hero.ride || !night(w.hour?.())) return
+  if (w.hero.ride || !night(w.hour())) return
   rise.spent += dt
   rise.up = Math.min(1, Math.max(0, rise.spent - 0.8) / long)
   if (rise.up < 1) return

@@ -329,17 +329,17 @@ test('E after a second takes her to the last stretch, and not before', () => {
 })
 
 test('with the land at the far end still on its way it waits high up, but not for ever', () => {
-  let whole = false
-  const slow = ({ w }) =>
-    Object.defineProperty(w, 'surveyed', { get: () => ({ x: 0, y: 0, whole }), set: () => {} })
+  const land = { id: 'far', left: 0, right: 0, top: 0, bottom: 0 }
+  let missing = [land]
+  const slow = ({ w }) => Object.defineProperty(w, 'missing', { get: () => missing, set: () => {} })
   const { it, run, ...place } = aboard(0, 2, 'long')
   slow(place)
   run('', 900)
   assert.ok(!it.done && it.line.length - it.s > 300 && it.v < 20)
-  whole = true
+  missing = []
   assert.ok(run('', 400, () => it.done))
   const patient = aboard(0, 2, 'long')
-  whole = false
+  missing = [land]
   slow(patient)
   assert.ok(patient.run('', 2600, () => patient.it.done))
 })
@@ -462,7 +462,13 @@ test('the half of the moon rises by itself once she is down, only at night', () 
 
 // ---- gold ----
 
-const evening = 1800
+/** From one evening to the next. */
+function sleep({ w, run }) {
+  for (const hour of [23, 5, 11, 14, 18]) {
+    w.sky.setHour(hour)
+    run('', 31)
+  }
+}
 const near = (own = {}) => {
   const place = at(0, 1, 60, { found: ['home:marsh-2'], ...own })
   return { ...place, it: place.thing('gold') }
@@ -532,13 +538,13 @@ test('lifted it grows heavy, tips off after eight steps and rolls away', () => {
 })
 
 test('it is somewhere else every evening, unseen, and never twice in a row at one place', () => {
-  const { thing, run, g } = at(3, 4, 300)
+  const place = at(3, 4, 300)
+  const { thing, run } = place
   const gold = thing('gold')
   run('', 40)
   const seen = [gold.homeX]
   for (let day = 1; day < 9; day++) {
-    g.world.offset += evening
-    run('', 70)
+    sleep(place)
     seen.push(gold.homeX)
   }
   for (let i = 1; i < seen.length; i++) assert.ok(seen[i] !== seen[i - 1], seen.join())
@@ -546,10 +552,10 @@ test('it is somewhere else every evening, unseen, and never twice in a row at on
 })
 
 test('it does not vanish while she looks at it or carries it', () => {
-  const { it, run, g, w } = raised()
+  const place = raised()
+  const { it, w } = place
   const x = it.homeX
-  g.world.offset += evening
-  run('', 90)
+  sleep(place)
   assert.ok(w.carried === it && it.homeX === x)
 })
 

@@ -5,6 +5,7 @@ import { entrances } from '../interiors/places.js'
 import { thresholds } from '../nature/secrets.js'
 import { province, districts } from './regions.js'
 import { landsNear } from '../lands/places.js'
+import { patience } from './patience.js'
 
 /** @type {Record<string,()=>Promise<unknown>>} */
 const catalog = {
@@ -20,19 +21,16 @@ const catalog = {
   rooms: () => import('../interiors/render.js'),
   lands: () => import('./country.js'),
   burrows: () => import('../lands/burrows/index.js'),
+  books: () => import('../lands/books/index.js'),
 }
-const warmed = new Set()
-const retried = new Set()
-// Background failures should be retried at most once automatically.
-// A required failure pauses at the last complete frame until retry or reset.
+const warmed = patience()
+// What fails in the background is asked for again after a while. A required failure
+// pauses at the last complete frame until it arrives, or until retry or reset.
 const stream = createModuleStream(catalog, {
   concurrency: 3,
   timeoutMs: 90000,
   onError: (_error, id) => {
-    if (warmed.has(id) && !retried.has(id)) {
-      retried.add(id)
-      warmed.delete(id)
-    }
+    warmed.failed(id)
     console.warn('Scene unavailable', id)
   },
 })
@@ -82,6 +80,8 @@ export function prepare(g, width) {
   const farther = g.trail || g.land || Math.abs(x - spawnX) > 240
   if (farther && !pack('lands')) return stream.require(['lands'])
   for (const { id } of landsNear(x, y, 1500, 1000)) approach(id)
+  // What the lands ask for themselves, like the words of a page lying near.
+  for (const id of g.wild?.wanted ?? []) approach(id)
   // Neither a room nor a wall of it may be missing once it can be seen.
   const seen = landsNear(x, y, width / 2 + 60, 260).filter(({ id }) => !pack(id))
   if (seen.length) return stream.require(seen.map(({ id }) => id))

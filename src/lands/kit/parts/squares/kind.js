@@ -1,5 +1,5 @@
 import { tumble } from '../loads/tumble.js'
-import { rehome } from '../loads/load.js'
+import { rehome } from '../loads/holders.js'
 import { shining } from './faces.js'
 import { hop, sound, travel } from './moves.js'
 import { follow } from './followers.js'

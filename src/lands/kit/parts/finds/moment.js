@@ -7,9 +7,15 @@ const S = Math.sin
 
 const shown = 1.7
 
+/** Hers for good, whatever its name is. */
 export function keep(it, w, sound) {
-  it.taken = w.time
   w.keep(it)
+  found(it, w, sound)
+}
+
+/** The moment she gets something: a sound, a few sparks, and it begins to be `taken`. */
+export function found(it, w, sound) {
+  it.taken = w.time
   if (sound) w.noise(sound, it.x, it.y - 6)
   w.event = 'found'
   if (it.sets) w.set(it.land, it.sets, true, true)

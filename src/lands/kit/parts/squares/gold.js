@@ -1,12 +1,10 @@
 import { floorAt } from '../../../../trails/atlas.js'
 import { act } from '../../../stance.js'
-import { hand } from '../loads/load.js'
+import { hand } from '../loads/holders.js'
 import { speck } from '../../paint/raster.js'
 import { kind } from './kind.js'
 import { square } from './square.js'
 import { squares } from './list.js'
-import { dayLength } from '../../../../nature/climate.js'
-import { sunsetHour } from '../../../../nature/sun.js'
 import { groundAt, hop, sound } from './moves.js'
 import { enter } from './moods.js'
 
@@ -18,24 +16,27 @@ const light = 0.4
 /** Whether the other sixty-three are home. */
 export const allHome = (w) => others.every((art) => w.found.has('home:' + art))
 
-// Which evening it is, counted from noon to noon.
-const eveningOf = (w) => Math.floor((w.sky?.seconds ?? 0) / dayLength + (sunsetHour - 12) / 24)
+// Evenings are counted from noon to noon, however fast the hours go by.
+function count(it, w) {
+  const now = w.sky.clock()
+  const before = it.hour ?? now
+  const gone = (now - before + 24) % 24
+  const noon = (36 - before) % 24
+  // Nearly a whole day is a clock turned back by hand.
+  if (gone < 20 && noon > 0 && noon <= gone) it.evening++
+  it.hour = now
+}
 
 // Where it is this evening: at the first place when the game was opened, then somewhere else every time.
-function placeOf(it, w) {
+function placeOf(it) {
   if (it.stays) return it.last
-  const { places } = it
-  const now = eveningOf(w)
-  if (it.first === undefined || now < it.first) it.first = now
+  const others = it.places.length - 1
   let n = 0
-  for (let evening = it.first + 1; evening <= now; evening++) {
-    const on = 1 + Math.floor(speck(evening, 3, 61) * (places.length - 2))
-    n =
-      n === 0
-        ? 1 + Math.floor(speck(evening, 7, 61) * (places.length - 1))
-        : 1 + ((n - 1 + on) % (places.length - 1))
-  }
-  return places[n]
+  for (let evening = 1; evening <= it.evening; evening++)
+    n = n
+      ? 1 + ((n + Math.floor(speck(evening, 3, 61) * (others - 1))) % others)
+      : 1 + Math.floor(speck(evening, 7, 61) * others)
+  return it.places[n]
 }
 
 // Nobody ever sees it change its place.
@@ -48,8 +49,9 @@ function move(it, x) {
 
 function settle(it, w) {
   if (w.ticks % 30) return
+  count(it, w)
   it.stays = allHome(w)
-  const x = placeOf(it, w)
+  const x = placeOf(it)
   if (x === it.homeX || w.carried === it || !unseen(it, w, x)) return
   move(it, x)
   w.begin(it)
@@ -133,6 +135,6 @@ const shy = {
 export function gold({ floor = (x) => floorAt(x, ''), ...own } = {}) {
   const places = own.places ?? [140, 1390, 2380, 3950, 5380, 6740, 8100, 9460]
   const at = { x: places[0], y: floor(places[0]) }
-  const nature = { kind: shy, weight: light, loner: true, free: true, last: 40 }
+  const nature = { kind: shy, weight: light, loner: true, free: true, last: 40, evening: 0 }
   return { ...square({ art: 'gold' }), ...nature, places, floor, ...at, ...own }
 }

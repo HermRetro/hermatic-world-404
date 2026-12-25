@@ -1,3 +1,6 @@
+import { floorsAt } from './floors.js'
+import { sense } from './body.js'
+
 // What stands on one page only is not there for whoever is on the other.
 export const away = (b, old) => b.era && (b.era === 'then') !== !!old
 
@@ -15,9 +18,38 @@ export function boxFits(w, self, left, top, right, bottom) {
   return true
 }
 
+/** The height of the edge a body stands on: its lower one, or its upper one if it has been turned over. */
+export const footOf = (it) => (sense(it) > 0 ? it.y : it.y - it.h)
+
 /**
- * Moves a box a whole number of pixels, stopping at ground and other boxes.
- * Fractions are kept on the box until they add up.
+ * How the ground holds whoever stands at a place, as its land says with `grip(x, y, w, land)`: `grip`
+ * from 0 (glass) to 1, and `slide`, the speed in px/s at which slopes carry everything down. Null where
+ * the land says nothing.
+ */
+export function gripAt(w, x, y) {
+  const land = w.plane.landAt(x, y)
+  const answer = land?.def.grip?.(x, y, w, land)
+  if (answer === undefined || answer === null) return null
+  return typeof answer === 'number' ? { grip: answer, slide: 0 } : { grip: 1, slide: 0, ...answer }
+}
+
+// Boards, ledges and curved floors hold only what comes down on them, and never what was turned over,
+// which has floors of its own.
+function holds(w, it, wide, old) {
+  const foot = footOf(it)
+  const s = sense(it)
+  for (const one of floorsAt(w, it.x, old, s > 0 ? 'top' : 'under'))
+    if (one.thing !== it && one.y === foot) return true
+  if (s < 0) return false
+  for (const x of [it.x - wide + 1, it.x, it.x + wide - 1]) if (w.plane.boards(x, foot, old)) return true
+  return w.boxes.some(
+    (b) => b.ledge && !away(b, old) && b.top === foot && b.left < it.x + wide && b.right > it.x - wide,
+  )
+}
+
+/**
+ * Moves a box a whole number of pixels, stopping at ground and other boxes. What has been turned over
+ * comes down upwards. Fractions are kept on the box until they add up.
  */
 export function shove(w, it, dx, dy) {
   it.restX = (it.restX ?? 0) + dx
@@ -38,15 +70,8 @@ export function shove(w, it, dx, dy) {
   }
   for (let n = Math.round(it.restY); n; n -= Math.sign(n)) {
     const y = it.y + Math.sign(n)
-    const onBoards =
-      n > 0 &&
-      (w.plane.boards(it.x - wide + 1, it.y, old) ||
-        w.plane.boards(it.x, it.y, old) ||
-        w.plane.boards(it.x + wide - 1, it.y, old))
-    const onLedge =
-      n > 0 &&
-      w.boxes.some((b) => b.ledge && b.top === it.y && b.left < it.x + wide && b.right > it.x - wide)
-    if (onBoards || onLedge || !boxFits(w, it, it.x - wide, y - it.h, it.x + wide, y)) {
+    const held = n * sense(it) > 0 && holds(w, it, wide, old)
+    if (held || !boxFits(w, it, it.x - wide, y - it.h, it.x + wide, y)) {
       it.restY = 0
       hitY = true
       break

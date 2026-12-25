@@ -103,7 +103,8 @@ export const jack = {
   hear(it, w, sound) {
     if (sound.by?.kind === jack || sound.by?.kind === overhead) return
     it.look.hear?.(it, w, sound)
-    if (it.gives === 'sound' && it.live) send(it, w, { what: 'sound', name: sound.name, steps: 0 })
+    if (it.gives === 'sound' && it.live)
+      send(it, w, { what: 'sound', name: sound.name, call: sound, steps: 0 })
   },
   prompt: (it, w) => w.gear.tools.cable.offer(it, w.hero) ?? it.look.word ?? null,
   use(it, w, h) {

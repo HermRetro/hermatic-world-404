@@ -29,7 +29,7 @@ export const daybook = journal('daybook', {
           .use('ink')
           .arrow(76, 24, w - 4, 24),
       tall: 50,
-      shows: 'a gap, and the square that belongs in it',
+      shows: 'A gap, and the square that belongs in it.',
     },
     fire: { text: 'Any fire will keep your place. It is a good listener and it can’t write.' },
   },
@@ -40,7 +40,7 @@ const crum = {
   text: 'He runs when I run and stops when I stop. I am 7.',
   art: (pen, w, h) => pen.girl(26, h).use('second').crumb(60, h, 16).use('faint').water(76, h, 24),
   tall: 40,
-  shows: 'a girl and a square with two legs, which it does not have',
+  shows: 'A girl and a square with two legs, which it does not have.',
 }
 
 // A street, a station, a quay and a loft, with everybody in them who has something to say.

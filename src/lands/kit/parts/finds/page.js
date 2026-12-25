@@ -2,7 +2,9 @@ import { gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { ink, red, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { speck } from '../../paint/raster.js'
-import { keep, glint } from './moment.js'
+import { collect, hands, has, nameOf, paperOf, register, wantBooks } from '../../text/pages.js'
+import { beckon } from '../notes/shared.js'
+import { found, glint } from './moment.js'
 import { overHer, tufts } from './find.js'
 
 const R = Math.round
@@ -56,22 +58,29 @@ function sheet(b, x, y, look, pinned) {
 const leaflet = {
   layer: 1,
   reach: 12,
+  // It shines from far beyond the picture, see `beckon`.
+  always: true,
   sign: overHer,
   start(it, w) {
-    it.taken = w.kept(it) ? -9 : null
+    it.taken = has(w, it.name) ? -9 : null
+    it.asked = false
   },
-  prompt: (it) => (it.taken === null || it.stays ? 'Read' : null),
+  prompt: (it, w) => (w.meets(it) && (it.taken === null || it.stays) ? 'Read' : null),
   use(it, w) {
-    w.read(it.paper)
-    if (it.taken !== null) return 'read'
-    keep(it, w, 'paper')
-    return 'found'
+    it.asked = true
+    return open(it, w)
+  },
+  step(it, w) {
+    if (!paperOf(it.name)) wantBooks(w)
+    // The words were still on their way when she picked it up.
+    else if (it.asked) open(it, w)
+    if (it.taken === null && w.meets(it)) beckon(it, w)
   },
   paint(it, b, w) {
-    if (it.taken !== null && !it.stays) return
+    if (!w.meets(it) || (it.taken !== null && !it.stays)) return
     const x = R(it.x)
     const y = R(it.y)
-    sheet(b, x, y, it.paper.look, it.pinned)
+    sheet(b, x, y, it.look, it.pinned)
     if (!it.pinned)
       for (const [u, n] of tufts) {
         b.d(red, x + u + 1, y - n, 1, n)
@@ -82,22 +91,43 @@ const leaflet = {
     emit(b.ctx, x, y - 7, 18, gold, 0.35)
   },
 }
+
+function open(it, w) {
+  const paper = paperOf(it.name)
+  if (!paper) return 'operate'
+  it.asked = false
+  w.read(paper)
+  if (it.taken !== null) return 'read'
+  collect(w, paper)
+  found(it, w, 'paper')
+  return 'found'
+}
+
 /**
- * A page, a letter or a postcard: E opens it and keeps it for good.
+ * A page of one of the five books, a letter or a postcard: E opens it and puts it into her book for good.
+ * While she sits still it glints, also from two screens away.
  *
- *   p: page({ id: 'log-3', paper: { look: 'torn', title: 'The third day', text: '...' } })
+ *   p: page({ id: 'page:nell-7' })
+ *   q: page({ id: 'log-3', paper: { look: 'torn', title: 'The third day', text: '...' } })
  *
+ * - `id` a page of `src/lands/books/`, or any other name if it brings its own `paper`
  * - `paper` what `w.read` takes; its `look` (letter, torn, postcard, map, ledger, child ...) is also how it lies there
+ * - `look` the same, for a page from the books. The five writers have their own
  * - `pinned` it hangs on a wall with a pin instead of lying on the ground
  * - `stays` it is left where it is and can be read again
- * - `sets` a signal kept for good
+ * - `sets` a signal kept for good, `when` it is only there while that holds
  */
-export const page = ({ pinned = false, stays = false, ...own }) => ({
-  kind: leaflet,
-  w: pinned ? 12 : 16,
-  h: pinned ? 16 : 11,
-  free: pinned,
-  pinned,
-  stays,
-  ...own,
-})
+export function page({ id, paper, pinned = false, stays = false, ...own }) {
+  if (paper) register({ leaves: [paper], ...paper, id })
+  return {
+    kind: leaflet,
+    w: pinned ? 12 : 16,
+    h: pinned ? 16 : 11,
+    free: pinned,
+    pinned,
+    stays,
+    look: paper?.look ?? hands[nameOf(id).slice(5).split('-')[0]] ?? 'letter',
+    ...own,
+    id: nameOf(id),
+  }
+}

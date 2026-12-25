@@ -1,6 +1,5 @@
 import { peach, cream } from '../../../../art/brush.js'
 import { speck } from '../../paint/raster.js'
-import { colOf, rowOf } from '../../tiles.js'
 import { accompany } from './company.js'
 import { earthy } from './faces.js'
 import { join } from './followers.js'
@@ -19,9 +18,8 @@ const willing = (it, w) => it.trusts || it.trust === undefined || w.meets(it, it
 function matches(it, w) {
   const land = w.plane.landAt(it.x, it.y + 8)
   if (!land) return earthy.has(it.from)
-  const { sheet, col0, row0, look } = land
-  const under = sheet.stuff[(rowOf(it.y + 8) - row0) * sheet.cols + colOf(it.x) - col0]
-  return look.materials[under]?.soft ? earthy.has(it.from) : it.from === 'brick'
+  const under = w.plane.stuffAt(it.x, it.y + 8)
+  return land.look.materials[under]?.soft ? earthy.has(it.from) : it.from === 'brick'
 }
 
 function pause(it, from, more) {

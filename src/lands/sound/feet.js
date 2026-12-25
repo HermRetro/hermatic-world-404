@@ -1,5 +1,4 @@
 import { sense } from '../kit/body.js'
-import { colOf, rowOf } from '../kit/tiles.js'
 
 const natural = new Set([1, 4, 5])
 
@@ -12,7 +11,7 @@ export function under(w, h, steps, weather) {
   const y = h.y + 5 * sense(h)
   const land = w.plane.landAt(h.x, y)
   if (!land) return steps[1]
-  const stuff = land.sheet.stuff[(rowOf(y) - land.row0) * land.sheet.cols + colOf(h.x) - land.col0] || 1
+  const stuff = w.plane.stuffAt(h.x, y, h.old) || 1
   if (natural.has(stuff) && weather.sky > 0.6) {
     if (weather.cover > 0.4) return 'snow'
     if (weather.wet > 0.5 && (steps[stuff] === 'dirt' || steps[stuff] === 'grass')) return 'mud'

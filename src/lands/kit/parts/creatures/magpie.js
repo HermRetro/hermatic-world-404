@@ -1,4 +1,5 @@
-import { being, mood, since, beat, blinks } from './being.js'
+import { mood, since, beat } from './being.js'
+import { animal, blinks } from './manners.js'
 import { pose, sided, redraw, wing } from './art.js'
 import { fly, stand, face } from '../../steer.js'
 import { loose, grab, drop } from './mouths.js'
@@ -51,7 +52,7 @@ const poses = [perch, redraw(perch, 2, '..............KnnnnNKK'), bow].map((rows
 )
 const flying = pose(glide, { foot: 11, colors })
 
-const kind = being('magpie', {
+const kind = animal('magpie', {
   layer: 3,
   start(it) {
     it.tilt = 0

@@ -1,34 +1,13 @@
 import { size } from '../../tiles.js'
-import { waters } from '../../paint/water.js'
+import { flood, stains } from '../../paint/flood.js'
+import { toned, waters } from '../../paint/water.js'
 import { speck } from '../../paint/raster.js'
 import { span, reveal, toward } from '../machinery.js'
 import { drops } from './shared.js'
 
 const R = Math.round
 
-const tints = {
-  moss: { skin: '#b9f5c0', glint: '#5fae8a', shallow: '#2f7f6d', deep: '#163f4c' },
-  rust: { skin: '#ffcc87', glint: '#c57351', shallow: '#8a4d4c', deep: '#3a2a48' },
-  moon: { skin: '#eafff6', glint: '#93beff', shallow: '#5b6fa8', deep: '#262f62' },
-}
-
-// Where the basin is open, in columns of half a square, so water never lies on the rock.
-function hollows(it, w) {
-  const [left, right] = [it.homeX - it.w / 2, it.homeX + it.w / 2]
-  const [top, bottom] = [it.homeY - it.h, it.homeY]
-  const runs = []
-  for (let x = left; x < right; x += size / 2) {
-    for (let y = top; y < bottom; y++) {
-      if (w.plane.filled(x + 4, y, y + 1)) continue
-      const from = y
-      while (y < bottom && !w.plane.filled(x + 4, y, y + 1)) y++
-      const last = runs.find((one) => one.right === x && one.top === from && one.bottom === y)
-      if (last) last.right += size / 2
-      else runs.push({ left: x, right: x + size / 2, top: from, bottom: y })
-    }
-  }
-  return runs
-}
+const frameOf = (it) => ({ left: it.x - it.w / 2, right: it.x + it.w / 2 })
 
 function wanted(it, w) {
   if (it.levels) {
@@ -44,14 +23,13 @@ const basinKind = {
   always: true,
   paintsWater: true,
   start(it, w) {
-    it.hollows ??= hollows(it, w)
     it.goal = wanted(it, w)
     it.deep = it.goal * size
     it.pace = it.heard = 0
   },
   pool(it) {
     if (it.deep < 5) return null
-    const [left, right] = [it.x - it.w / 2, it.x + it.w / 2]
+    const { left, right } = frameOf(it)
     // Like still water it lies a little below the edge it is level with.
     return { left, top: R(it.y - it.deep + 3), right, bottom: it.y }
   },
@@ -76,37 +54,15 @@ const basinKind = {
       if (full !== !!w.on(it.land, it.sets)) w.set(it.land, it.sets, full)
     }
   },
-  paint(it, b) {
-    // The wall remembers how high it has stood.
-    for (const squares of it.marks) {
-      const y = it.y - squares * size + 3
-      for (const run of it.hollows) {
-        if (run.top > y || run.bottom < y + 4) continue
-        for (const [n, long] of [7, 4, 5, 2].entries()) {
-          b.d(n ? '#2f7f97' : '#5fb7c6', run.left, y + n * 2, long, 1)
-          b.d(n ? '#2f7f97' : '#5fb7c6', run.right - long, y + n * 2, long, 1)
-        }
-      }
-    }
+  paint(it, b, w) {
+    const { left, right } = frameOf(it)
+    for (const squares of it.marks) stains(b, w, { left, right }, it.y - squares * size + 3)
   },
   over(it, b, w, t) {
     const pool = basinKind.pool(it)
     if (!pool) return
-    it.look ??= waters({ ...it.land.look?.water, ...tints[it.style] })
-    const { ctx } = b
-    ctx.save()
-    ctx.beginPath()
-    for (const run of it.hollows)
-      if (run.bottom > pool.top)
-        ctx.rect(
-          run.left,
-          Math.max(run.top, pool.top - 2),
-          run.right - run.left,
-          run.bottom - Math.max(run.top, pool.top - 2),
-        )
-    ctx.clip()
-    it.look.pool(ctx, pool, t)
-    ctx.restore()
+    it.look ??= waters(toned(it.land, it.style))
+    flood(b, w, it.look, pool, t)
   },
 }
 

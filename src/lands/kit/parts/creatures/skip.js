@@ -1,4 +1,5 @@
-import { being, mood, since, beat, blinks, pleases } from './being.js'
+import { mood, since, beat, pleases } from './being.js'
+import { animal, blinks } from './manners.js'
 import { pose, redraw } from './art.js'
 import { stand, face } from '../../steer.js'
 import { fits, footingAt } from '../../body.js'
@@ -55,7 +56,7 @@ const sits = pose(sit, { foot: 7, colors })
 const blink = pose(shut, { foot: 7, colors })
 const round = 26
 
-const kind = being('skip', {
+const kind = animal('skip', {
   layer: 3,
   start(it) {
     it.side = 0

@@ -1,4 +1,5 @@
-import { being, mood, since, luck, beat, blinks, breath, kin } from './being.js'
+import { mood, since, luck, beat, breath, kin } from './being.js'
+import { animal, blinks } from './manners.js'
 import { pose, sided, redraw, wing } from './art.js'
 import { fly, stand } from '../../steer.js'
 
@@ -53,7 +54,7 @@ const away = pose(
   { foot: 8 },
 )
 
-const kind = being('owl', {
+const kind = animal('owl', {
   layer: 0,
   start(it) {
     it.spot = 0

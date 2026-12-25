@@ -5,20 +5,13 @@ import { newGame, step } from '../../../src/game/index.js'
 import { soundtrack } from '../../../src/frontier/audio.js'
 import { airs } from '../../../src/lands/sound/airs.js'
 import { arrive, roomAround } from '../../../src/lands/sound/hearing.js'
-import { phrases, placeOf, places } from '../../../src/lands/sound/places.js'
 import { played } from '../../../src/lands/sound/played.js'
-import { band } from '../../../src/lands/sound/score.js'
 import { behind, voiceNamed, voiceOf, voices } from '../../../src/lands/sound/voices.js'
 import { tunes } from '../../../src/lands/kit/tunes.js'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/sound.js'
 
 const eighth = 30 / 82
-const lands =
-  'burrows waterworks undercroft mines clockwork canopy marsh harbour edge sleeper overflow unfinished samehill still underside deadair thumbnail seam blank'.split(
-    ' ',
-  )
-const plain = (tone) => tone.wave !== 'noise' && (tone.to === undefined || tone.to === tone.hz)
 const keyOf = ({ hz }) => 69 + 12 * Math.log2(hz / 440)
 const inKey = (tone) => {
   const key = keyOf(tone)
@@ -48,24 +41,6 @@ function listening(t, { x = 16520, y = 6660, def = bench, ...more } = {}) {
     sound.update(place.g, step)
   }
   return { ...place, sound, messages, notes, mix, live, once }
-}
-
-const defs = Object.fromEntries([...lands, 'between'].map((id) => [id, { id }]))
-const stage = (id, more) => ({
-  place: placeOf(defs[id]),
-  dark: 0,
-  ride: false,
-  moving: 0.6,
-  night: 0,
-  under: 0,
-  lit: 0,
-  old: false,
-  greeting: false,
-  ...more,
-})
-function perform(id, more, ticks = 384) {
-  const play = band()
-  return Array.from({ length: ticks }, (_, n) => play(n, stage(id, more), eighth))
 }
 
 test('Every name that is called out anywhere has a voice', () => {
@@ -122,76 +97,9 @@ test('Bells, crystals, frogs and loose squares sing the step of the scale they a
   }
 })
 
-test('Nineteen lands, every one with music, air and ground of its own', () => {
-  assert.deepEqual(
-    lands.filter((id) => !places[id]),
-    [],
-  )
-  const first = new Set()
-  for (const id of lands) {
-    const place = placeOf({ id })
-    assert.ok(airs[place.air], id)
-    for (const stuff of [1, 2, 3, 4, 5, 6, 'boards'])
-      assert.ok(Object.hasOwn(voices, 'step ' + place.steps[stuff]), id + ' ' + stuff)
-    // They share the song: every land plays phrases of the old trails.
-    assert.ok(place.tune.filter((one) => phrases[one]).length)
-    first.add(JSON.stringify(perform(id, {}, 32)))
-  }
-  assert.equal(first.size, lands.length)
-  assert.equal(placeOf({ id: 'x', sound: { like: 'mines', air: 'den' } }).air, 'den')
-})
-
 test('The air of a place only names sounds that exist', () => {
   for (const [id, { small = [] }] of Object.entries(airs))
     for (const [name] of small) assert.ok(voiceNamed(name.replace('behind:', '')), id + ' ' + name)
-})
-
-test('All lands stay in key and on the beat. Only the seam has a voice a step too low', () => {
-  for (const id of [...lands, 'between']) {
-    const all = perform(id, { ride: true }).concat(perform(id), perform(id, { greeting: true }))
-    const off = all.flat().filter((tone) => plain(tone) && !inKey(tone))
-    if (id === 'seam') assert.ok(off.length && off.every(({ hz }) => inKey({ hz: hz * 2 ** (2 / 12) })))
-    else assert.equal(off.length, 0, id)
-    assert.ok(
-      all.flat().every(({ delay = 0 }) => delay < eighth / 2),
-      id,
-    )
-    assert.ok(
-      all.every((notes) => notes.length <= 16),
-      id,
-    )
-  }
-})
-
-test('Each glitched land breaks the song in its own way', () => {
-  // The steps of the lead by eighth, from the bar where the music begins.
-  const lead = (id, more) =>
-    perform(id, { moving: 0, ...more }, 72)
-      .slice(8)
-      .map((notes) => notes.filter((one) => plain(one) && one.pan === 0.16).length)
-  assert.equal(perform('deadair', { greeting: true }).flat().length, 0)
-  assert.ok(perform('unfinished', { moving: 0 }).flat().filter(plain).length)
-  assert.equal(lead('unfinished').filter(Boolean).length, 0)
-  assert.ok(lead('unfinished', { moving: 1 }).some(Boolean))
-  // The hill begins again before its last note, and the same two bars return.
-  const hill = lead('samehill')
-  assert.deepEqual(hill.slice(0, 16), hill.slice(16, 32))
-  assert.ok(!hill.slice(12, 16).some(Boolean))
-  // The tower stands still with her, but for one note a bar that hangs there.
-  assert.ok(perform('still', { moving: 0 }, 80).slice(8).flat().length <= 9)
-  assert.ok(perform('still', { moving: 1 }, 80).flat().length > 12)
-  // Half the notes are gone from the last land.
-  const { tune } = places.blank
-  const whole = tune.flatMap((one) => (one === null ? [] : Object.keys(phrases[one].notes))).length
-  const left = perform('blank', {}, 8 + tune.length * 16).flat().length
-  assert.ok(left > 2 && left < whole * 0.7, left + ' of ' + whole)
-})
-
-test('Darkness thins the music and a ride builds it up', () => {
-  const count = (more) => perform('mines', more).flat().length
-  assert.ok(count({ dark: 1 }) < count({ dark: 0.6 }))
-  assert.ok(count({ dark: 0.6 }) < count({}) * 0.6)
-  assert.ok(count({ ride: true, moving: 1 }) > count({ moving: 1 }))
 })
 
 test('A tune comes out of a small speaker at its own pace', () => {

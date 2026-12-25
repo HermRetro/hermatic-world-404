@@ -1,0 +1,151 @@
+import { ripple } from '../ground.js'
+import { colOf, rowOf, leftOf, topOf } from '../tiles.js'
+
+// Which page of a land is painted where, and which painted cells a changed square concerns.
+
+/**
+ * What of a land lies in a view, as rectangles for each page that shows there: `[{ name, rects: [[x, y, w, h]] }]`
+ * in world pixels. Eyes ask the same question as feet, for every pixel column of a square; only a strip that lies
+ * between two edges of one square, narrower than it, is overlooked.
+ */
+export function leaves(w, land, { ox, oy, W, H }, old = false) {
+  const x0 = Math.max(ox, land.left)
+  const y0 = Math.max(oy, land.top)
+  const x1 = Math.min(ox + W, land.right)
+  const y1 = Math.min(oy + H, land.bottom)
+  if (x0 >= x1 || y0 >= y1) return []
+  const nameAt = (x, y) => w.plane.showing(land, x, y, old)
+  if (!land.def.page) return [{ name: nameAt(x0, y0), rects: [[x0, y0, x1 - x0, y1 - y0]] }]
+
+  // One row of squares, as runs of the same page.
+  function across(y) {
+    const runs = [{ name: nameAt(x0, y), x: x0 }]
+    const look = (x) => {
+      const name = nameAt(x, y)
+      if (name !== runs.at(-1).name) runs.push({ name, x })
+    }
+    for (let x = x0; x < x1; x = leftOf(colOf(x) + 1)) {
+      const end = Math.min(x1, leftOf(colOf(x) + 1)) - 1
+      const { name } = runs.at(-1)
+      if (nameAt(x, y) !== name || nameAt(end, y) !== name) for (let u = x; u <= end; u++) look(u)
+    }
+    return runs
+  }
+
+  const pages = new Map()
+  let above = []
+  for (let y = y0; y < y1; y = topOf(rowOf(y) + 1)) {
+    const tall = Math.min(y1, topOf(rowOf(y) + 1)) - y
+    const runs = across(y)
+    const same =
+      runs.length === above.length &&
+      runs.every((run, n) => run.name === above[n].name && run.x === above[n].x)
+    if (same) for (const { rect } of above) rect[3] += tall
+    else {
+      above = runs.map((run, n) => ({ ...run, rect: [run.x, y, (runs[n + 1]?.x ?? x1) - run.x, tall] }))
+      for (const { name, rect } of above) {
+        if (!pages.has(name)) pages.set(name, [])
+        pages.get(name).push(rect)
+      }
+    }
+  }
+  return [...pages].map(([name, rects]) => ({ name, rects }))
+}
+
+const looks = new WeakMap()
+/** How a page looks: like its land, with whatever `look.pages[name]` says instead. */
+export function lookOf({ look }, name) {
+  const own = look.pages?.[name]
+  if (!own) return look
+  if (!looks.has(own)) looks.set(own, { ...look, ...own })
+  return looks.get(own)
+}
+
+// Squares around a cell that matter for it: those its edges are measured by, and those its boards, ropes and roots
+// ask how far it is to the next wall. Only its own squares and their neighbours change what somebody stands on.
+const close = ripple + 3
+function area(land, name, x, y, cell, wide) {
+  const { passes = [] } = lookOf(land, name)
+  const most = (what, usual) => Math.max(close, ...passes.map((pass) => 2 * (pass[what] ?? usual)))
+  const [across, along] = wide ? [most('across', 5), most('along', 6)] : [1, 1]
+  return [
+    colOf(x) - land.col0 - across,
+    rowOf(y) - land.row0 - along,
+    colOf(x + cell - 1) - land.col0 + across + 1,
+    rowOf(y + cell - 1) - land.row0 + along + 1,
+  ]
+}
+const meet = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]
+
+/**
+ * What the squares written since `seen` mean for a painted cell: 'now' if it has to be painted before it is looked
+ * at again, 'soon' if at most a shade or the end of a rope on it is different, or null.
+ */
+export function outdated(land, name, seen, x, y, cell) {
+  const news = land.pages.get(name).changed.slice(seen)
+  for (const wide of [false, true]) {
+    const mine = area(land, name, x, y, cell, wide)
+    if (news.some((one) => meet(one, mine))) return wide ? 'soon' : 'now'
+  }
+  return null
+}
+
+const alike = new WeakMap()
+/** The first page of a land that is painted the same in a cell, so it need not be painted twice. */
+export function twin(land, name, x, y, cell) {
+  if (name === 'now' || land.look.pages?.[name]) return name
+  let known = alike.get(land)
+  const stamp = [...land.pages.values()].reduce((sum, page) => sum + page.changed.length, 0)
+  if (known?.stamp !== stamp) alike.set(land, (known = { stamp, names: new Map() }))
+  const key = name + ' ' + x + ',' + y
+  if (!known.names.has(key)) known.names.set(key, first(land, name, area(land, name, x, y, cell, true)))
+  return known.names.get(key)
+}
+
+function first(land, name, squares) {
+  const [c0, r0, c1, r1] = squares
+  const page = land.pages.get(name)
+  const { cols, rows } = page
+  const [left, right] = [Math.max(0, c0), Math.min(cols, c1)]
+  for (const other of land.pages.values()) {
+    if (other === page) return name
+    if (land.look.pages?.[other.name]) continue
+    let same = true
+    for (let r = Math.max(0, r0); same && r < Math.min(rows, r1); r++)
+      for (let i = r * cols + left; same && i < r * cols + right; i++)
+        same =
+          page.bits[i] === other.bits[i] &&
+          page.stuff[i] === other.stuff[i] &&
+          page.lean[i] === other.lean[i]
+    if (same) return other.name
+  }
+  return name
+}
+
+/**
+ * Calls `visit(x, y)` for the cells that touch a rectangle and lie in the land.
+ * @param {any} land
+ * @param {number[]} rect
+ * @param {number} cell
+ * @param {(x: number, y: number) => void} visit
+ */
+export function cellsIn(land, rect, cell, visit) {
+  const [left, top, wide, tall] = rect
+  const shift = topOf(0)
+  for (let y = Math.floor((top - shift) / cell) * cell + shift; y < top + tall; y += cell)
+    for (let x = Math.floor(left / cell) * cell; x < left + wide; x += cell)
+      if (x + cell > land.left && x < land.right && y + cell > land.top && y < land.bottom) visit(x, y)
+}
+
+/**
+ * Copies a square piece of an image, or as much of it as lies inside a rectangle.
+ * @param {number[]} rect
+ */
+export function lay(ctx, image, x, y, cell, rect, fromX = 0, fromY = 0) {
+  const [left, top, wide, tall] = rect
+  const u = Math.max(0, left - x)
+  const v = Math.max(0, top - y)
+  const w = Math.min(cell, left + wide - x) - u
+  const h = Math.min(cell, top + tall - y) - v
+  if (w > 0 && h > 0) ctx.drawImage(image, fromX + u, fromY + v, w, h, x + u, y + v, w, h)
+}

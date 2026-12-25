@@ -1,4 +1,5 @@
-import { being, mood, since, luck, beat, blinks, pleases } from './being.js'
+import { mood, since, luck, beat, pleases } from './being.js'
+import { animal, blinks } from './manners.js'
 import { pose, redraw, quarter } from './art.js'
 import { stand, stride, walkTo, footing } from '../../steer.js'
 
@@ -33,7 +34,7 @@ const ball = [
 const steps = [walk, other, nod].map((rows) => pose(rows, { foot: 9 }))
 const balls = [0, 1, 2, 3].map((n) => pose(quarter(ball, n)))
 
-const kind = being('hedgehog', {
+const kind = animal('hedgehog', {
   layer: 2,
   start(it) {
     it.goal = it.homeX

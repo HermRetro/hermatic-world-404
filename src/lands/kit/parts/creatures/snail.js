@@ -1,4 +1,5 @@
-import { being, mood, since, pleases } from './being.js'
+import { mood, since, pleases } from './being.js'
+import { animal } from './manners.js'
 import { pose, quarter } from './art.js'
 import { cling, creep } from '../../steer.js'
 
@@ -48,7 +49,8 @@ function turned(rows, dir, quarters) {
 // Middle of the shell, seen from the middle of the drawing.
 const shell = { u: 4, v: 1 }
 
-const kind = being('snail', {
+const kind = animal('snail', {
+  holds: () => true,
   layer: 2,
   start(it, w) {
     it.held = false

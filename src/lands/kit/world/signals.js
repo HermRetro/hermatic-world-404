@@ -2,6 +2,7 @@
 // or `home:marsh-2`, belongs to the whole world: it is what she has or has done, and never goes off again.
 const wire = (land, name) => (name.includes('/') ? name : land.id + '/' + name)
 const worldly = (name) => name.includes(':')
+const savedAs = (it) => (it.name && worldly(it.name) ? it.name : it.id)
 
 /** What is on, what is found, and who waits for it. */
 export function signals(w) {
@@ -15,6 +16,7 @@ export function signals(w) {
     const key = wire(land, name)
     w.signals.set(key, value)
     if (keep && value) w.found.add('on:' + key)
+    else if (keep) w.found.delete('on:' + key)
   }
   w.meets = (it, when = it.when) => {
     if (when === undefined) return true
@@ -22,9 +24,23 @@ export function signals(w) {
     if (Array.isArray(when)) return when.every((one) => w.meets(it, one))
     return when[0] === '!' ? !w.on(it.land, when.slice(1)) : !!w.on(it.land, when)
   }
-  w.keep = (it) => w.found.add(it.id)
-  w.kept = (it) => w.found.has(it.id)
+  w.keep = (it) => w.found.add(savedAs(it))
+  w.kept = (it) => w.found.has(savedAs(it))
 
-  /** A thing with `era: 'then'` is only there on the old page, one with `era: 'now'` only outside it. */
-  w.here = (it) => !it.era || (it.era === 'then') === !!w.hero?.old
+  /**
+   * Whether a thing is there for somebody who looks at today or, with `old`, through the handheld. One with
+   * `era: 'then'` is only on the old page, one with `era: 'now'` only outside it, and one with `page`, a name
+   * or several, only while its own place shows such a page.
+   */
+  w.here = (it, old = !!w.hero?.old) => {
+    if (it.era && (it.era === 'then') !== old) return false
+    return !it.page || [it.page].flat().includes(w.plane.showing(it.land, it.x, it.y - 4, old))
+  }
+
+  /** On which side of the handheld a thing is: `now`, `then`, `both`, or null where it is not there at all. */
+  w.sideOf = (it) => {
+    if (!it.page) return it.era ?? 'both'
+    const now = w.here(it, false)
+    return w.here(it, true) ? (now ? 'both' : 'then') : now ? 'now' : null
+  }
 }

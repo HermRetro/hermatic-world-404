@@ -17,17 +17,23 @@ const tick = still(16, 12, (b) => {
 /**
  * A campfire where she rests: the first time she comes near it lights, and from then on the game
  * goes on from here. Sitting down beside it does the same again. E takes a burning stick from it.
- * It needs an `id`. With `cold: true` it stays unlit until somebody brings a flame.
+ *
+ *     f: campfire({ n: 2 })     // the second fire of this land in `lands/fires.js`
+ *
+ * It is called `fire:<land>-<n>` in the save. With `cold: true` it stays unlit until somebody brings a
+ * flame. Sitting beside it and holding Up lets the hours go by.
+ * @param {{ n?: number, id?: string, cold?: boolean, [more: string]: any }} options
  */
-export function campfire({ id, cold = false, ...more }) {
+export function campfire({ n, id = 'fire-' + n, cold = false, ...more }) {
+  const nameOf = (it) => 'fire:' + it.land.id + '-' + (n ?? id)
   const rest = (it, w) => {
     w.rest = { land: it.land.id, x: it.x, y: it.y }
     it.at = w.time
+    w.found.add(nameOf(it))
     w.event = 'camp'
   }
   const light = (it, w) => {
     it.lit = true
-    w.keep(it)
     w.call('pop', it.x, it.y - 8, it, 120)
     w.puff({ x: it.x, y: it.y - 10, vy: -60, spread: 30, count: 12, glow: true, colors: embers })
     rest(it, w)
@@ -43,7 +49,7 @@ export function campfire({ id, cold = false, ...more }) {
       reach: 16,
       always: true,
       start(it, w) {
-        it.lit = w.kept(it)
+        it.lit = w.found.has(nameOf(it))
         it.at = -9
         it.feet = null
       },
@@ -60,6 +66,7 @@ export function campfire({ id, cold = false, ...more }) {
         const here = w.rest?.x === it.x && w.rest.y === it.y && w.rest.land === it.land.id
         if ((!here && h.ground) || (h.sit > 0.5 && w.time - it.at > 6)) rest(it, w)
       },
+      rests: (it) => it.lit,
       cold: (it) => !it.lit,
       kindle(it, w) {
         if (it.lit) return false

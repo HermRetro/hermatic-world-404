@@ -1,0 +1,252 @@
+// Plays a land with random keys, the way somebody does who has no idea what anything is for, and says what
+// went wrong: errors, places where she got stuck, rooms that wind her back all the time or are slow.
+//
+//   node tools/lands/roam.mjs burrows          forty seconds of game time in every room
+//        [--seconds 120] [--seed 7]            the same seed plays the same way again
+//        [--rooms "0,0 1,2"]                   only these, by column and row
+//        [--from=-3000,850]                    one long life from this place instead
+//        [--gear handheld,cable]               what she carries (it can also be `all`)
+//        [--found a,b]                         what has been found or done already
+//        [--bench name]                        tests/lands/benches/name.js
+//
+// The world goes on from room to room, so what she broke in one is still broken in the next. In the middle
+// of every room the game is saved, thrown away and loaded again. Being stuck is only a hint: she may have
+// been set down in a place that nobody can reach. The exit code is 1 if there were errors.
+import { parseArgs } from 'node:util'
+import { newGame, advance, step } from '../../src/game/index.js'
+import { lands } from '../../src/stream/rules.js'
+import { colOf, rowOf, leftOf, topOf, size, wide, tall } from '../../src/lands/kit/tiles.js'
+import { load, started } from './read.mjs'
+
+const everything = ['handheld', 'cable', 'umbrella']
+const second = Math.round(1 / step)
+
+function dice(seed) {
+  let state = seed >>> 0
+  const next = () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let n = Math.imul(state ^ (state >>> 15), 1 | state)
+    n = (n + Math.imul(n ^ (n >>> 7), 61 | n)) ^ n
+    return ((n ^ (n >>> 14)) >>> 0) / 4294967296
+  }
+  return {
+    next,
+    from: (list) => list[Math.floor(next() * list.length)],
+    ticks: (a, b) => a + next() * (b - a),
+  }
+}
+
+/**
+ * What she does next: which keys, and for how many steps. She keeps her direction for a while, and tries
+ * whatever is in reach.
+ */
+function whim(roll, way, reaches) {
+  if (reaches && roll.next() < 0.6) return { keys: ['use'], ticks: roll.next() < 0.7 ? 2 : 90 }
+  const n = roll.next()
+  if (n < 0.34) return { keys: [way], ticks: roll.ticks(30, 200) }
+  if (n < 0.62) return { keys: [way, 'jump'], ticks: roll.ticks(8, 60) }
+  if (n < 0.72) return { keys: ['use'], ticks: roll.next() < 0.7 ? 2 : roll.ticks(40, 200) }
+  if (n < 0.77) return { keys: ['use', way], ticks: roll.ticks(20, 120) }
+  if (n < 0.84) return { keys: ['down'], ticks: roll.next() < 0.5 ? 3 : roll.ticks(60, 400) }
+  if (n < 0.87) return { keys: ['down', way], ticks: roll.ticks(30, 200) }
+  if (n < 0.94) return { keys: ['up'], ticks: roll.ticks(10, 260) }
+  if (n < 0.97) return { keys: ['jump'], ticks: roll.ticks(4, 40) }
+  return { keys: [], ticks: roll.ticks(20, 160) }
+}
+
+/** A game with the land in it, from what a save knows. */
+function begin(def, { x, y }, saved) {
+  const g = newGame()
+  g.started = true
+  const w = lands().wake(g, saved)
+  const land = w.lands.get(def.id) ?? w.raise(def)
+  lands().visit(g, { land: land.id, x, y })
+  // `foot` is the last firm ground she stood on. A game that is loaded goes on from there.
+  return { g, w, h: g.hero, land, foot: { x, y } }
+}
+
+/** Where she can stand in a room, nearest to its middle. */
+function standing({ plane }, land, room) {
+  const spots = []
+  for (let r = 3; r < tall; r++)
+    for (let c = 0; c < wide; c++) {
+      const [x, y] = [room.left + c * size + size / 2, room.top + r * size]
+      const ground = plane.filled(x, y, y + 1) || plane.boards(x, y)
+      const free = !plane.filled(x, y - 40, y - 1) && ![3, 16, 30].some((up) => plane.sharp(x, y - up))
+      if (ground && free && plane.landAt(x, y - 8) === land) spots.push({ x, y })
+    }
+  const far = ({ x, y }) =>
+    Math.hypot(x - room.left - (wide * size) / 2, y - room.top - (tall * size) / 2)
+  return spots.sort((a, b) => far(a) - far(b))[0]
+}
+
+function roomsOf(world, land) {
+  const list = []
+  for (let top = land.top, j = 0; top < land.bottom; top += tall * size, j++)
+    for (let left = land.left, i = 0; left < land.right; left += wide * size, i++) {
+      const at = standing(world, land, { left, top })
+      if (at) list.push({ name: i + ',' + j, at })
+    }
+  return list
+}
+
+/** What must never happen, whatever she does. */
+function wrong({ w, h, land }) {
+  if (![h.x, h.y, h.vx, h.vy].every(Number.isFinite)) return 'she is nowhere: ' + [h.x, h.y, h.vx, h.vy]
+  const lost = land.things.find((it) => !Number.isFinite(it.x) || !Number.isFinite(it.y))
+  if (lost) return lost.name + ' is nowhere: ' + [lost.x, lost.y]
+  const free = h.ride || w.rewinding || w.reeling || h.hold || h.climbing
+  if (!free && w.plane.filled(Math.round(h.x), Math.round(h.y) - 14, Math.round(h.y) - 8)) return 'rock'
+  return ''
+}
+
+/**
+ * @param {any} def a land
+ * @param {{ seconds?: number, seed?: number, rooms?: string[], from?: number[], gear?: string[], found?: string[] }} options
+ */
+export function roam(def, { seconds = 40, seed = 1, rooms, from, gear = [], found = [] } = {}) {
+  const roll = dice(seed)
+  const all = gear.includes('all') ? everything : gear
+  const first = { found: [...found, ...all.map((name) => 'gear:' + name)] }
+  let now = begin(def, { x: def.at?.[0] ?? 0, y: def.at?.[1] ?? 0 }, first)
+  const places = from
+    ? [{ name: 'there', at: { x: from[0], y: from[1] } }]
+    : roomsOf(now.w, now.land).filter(({ name }) => !rooms || rooms.includes(name))
+  const errors = new Map()
+  const visited = new Set()
+  const report = []
+
+  for (const { name, at } of places) {
+    lands().visit(now.g, { land: now.land.id, ...at })
+    const life = { name, wound: 0, stuck: null, rock: 0, milliseconds: 0, steps: 0 }
+    const last = []
+    let way = 'right'
+    let still = { x: at.x, y: at.y, since: 0 }
+    let reloaded = false
+    now.foot = at
+    const begun = performance.now()
+    while (life.steps < seconds * second) {
+      if (roll.next() < 0.12) way = way === 'left' ? 'right' : 'left'
+      const { keys, ticks } = whim(roll, way, !!now.w.target(now.h))
+      const steps = Math.round(ticks)
+      last.push(keys.join('+') + ':' + steps)
+      if (last.length > 12) last.shift()
+      const said = perform(now, keys, steps, life, visited)
+      if (said === 'rock') life.rock++
+      else if (said) {
+        const known = errors.get(said) ?? { text: said, times: 0, room: name, keys: last.join(' ') }
+        known.times++
+        errors.set(said, known)
+        now = begin(def, at, first)
+        still = { ...at, since: life.steps }
+        continue
+      }
+      const { h } = now
+      if (Math.hypot(h.x - still.x, h.y - still.y) > 2 * size || h.ride || now.w.paper)
+        still = { x: h.x, y: h.y, since: life.steps }
+      else if (life.steps - still.since > 25 * second) life.stuck = [Math.round(h.x), Math.round(h.y)]
+      if (!reloaded && life.steps > (seconds * second) / 2) {
+        reloaded = true
+        const saved = JSON.parse(JSON.stringify(lands().keep(now.w)))
+        now = begin(def, now.foot, saved)
+      }
+    }
+    life.milliseconds = (performance.now() - begun) / life.steps
+    report.push(life)
+  }
+  return { land: now.land, lives: report, errors: [...errors.values()], visited, seed }
+}
+
+/** Holds some keys until something new is in reach. Says what went wrong, or nothing. */
+function perform(now, keys, steps, life, visited) {
+  const { h, w } = now
+  const before = w.target(h)?.it
+  const on = (key) => keys.includes(key)
+  const held = { left: on('left'), right: on('right'), up: on('up'), down: on('down') }
+  try {
+    for (let i = 0; i < steps; i++) {
+      const press = i === 0
+      const winding = !!w.rewinding
+      advance(now.g, {
+        ...held,
+        held: on('jump'),
+        holdUse: on('use'),
+        jump: press && on('jump'),
+        use: press && on('use'),
+        upTap: press && on('up'),
+        drop: press && on('down'),
+      })
+      life.steps++
+      if (!winding && w.rewinding) life.wound++
+      if (i % 8) continue
+      visited.add(colOf(h.x) + ',' + rowOf(h.y - 1))
+      if (h.ground && !h.ground.land && !h.old && !h.ride) now.foot = { x: h.x, y: h.y - 1 }
+      const near = w.target(h)?.it
+      if (near && near !== before) break
+    }
+  } catch (error) {
+    const lines = String(error.stack).split('\n').slice(0, 4)
+    return lines
+      .map((line) => line.trim().replace(/file:\/\/\S*?\/(src|tools|tests)\//, '$1/'))
+      .join('\n    ')
+  }
+  return wrong(now)
+}
+
+/** The result in words. */
+export function report({ land, lives, errors, visited, seed }) {
+  const lines = []
+  const place = ([x, y]) =>
+    'column ' + (colOf(x) - land.col0) + ', row ' + (rowOf(y - 1) - land.row0) + ' (' + x + ',' + y + ')'
+  for (const { text, times, room, keys } of errors)
+    lines.push('ERROR in room ' + room + ', ' + times + ' times: ' + text + '\n    keys: ' + keys)
+  for (const { name, wound, stuck, rock, milliseconds } of lives) {
+    if (rock > 2) lines.push('room ' + name + ': she was inside rock ' + rock + ' times')
+    if (stuck) lines.push('room ' + name + ': did not get away from ' + place(stuck) + ' for 25 seconds')
+    if (wound > 12) lines.push('room ' + name + ': wound her back ' + wound + ' times')
+    if (milliseconds > 0.6) lines.push('room ' + name + ': ' + milliseconds.toFixed(2) + ' ms a step')
+  }
+  const usual = lives.map((one) => one.milliseconds).sort((a, b) => a - b)[lives.length >> 1] ?? 0
+  lines.push(
+    land.id +
+      ': ' +
+      lives.length +
+      ' rooms, seed ' +
+      seed +
+      ', ' +
+      visited.size +
+      ' squares walked, ' +
+      usual.toFixed(3) +
+      ' ms a step, ' +
+      errors.length +
+      ' errors',
+  )
+  return lines
+}
+
+if (started(import.meta)) {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      seconds: { type: 'string', default: '40' },
+      seed: { type: 'string', default: '1' },
+      rooms: { type: 'string' },
+      from: { type: 'string' },
+      gear: { type: 'string', default: '' },
+      found: { type: 'string', default: '' },
+      bench: { type: 'string' },
+    },
+  })
+  const list = (text) => text.split(',').filter(Boolean)
+  const { def } = values.bench ? await load(values.bench, true) : await load(positionals[0])
+  const result = roam(def, {
+    seconds: Number(values.seconds),
+    seed: Number(values.seed),
+    rooms: values.rooms?.split(' ').filter(Boolean),
+    from: values.from && list(values.from).map(Number),
+    gear: list(values.gear),
+    found: list(values.found),
+  })
+  console.log(report(result).join('\n'))
+  if (result.errors.length) process.exitCode = 1
+}

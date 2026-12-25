@@ -82,14 +82,18 @@ const draftKind = {
       )
         waft(it, other, dt)
   },
+  wind: (it, x, y) => (inside(it, x, y) ? it.way[0] * it.power * it.blow : 0),
   push(it, w, h, input, dt) {
     if (it.blow < 0.1 || !inside(it, h.x, h.y - 10) || h.hold || h.swimming) return
     const [u, v] = it.way
     const full = it.power * it.blow
     if (v < 0) {
       if (h.gliding) h.vy += (-(full * fade(it, h.y) + 34) - h.vy) * Math.min(1, 9 * it.blow * dt)
-      // Without a canopy it only softens her fall.
-      else if (h.vy > 230) h.vy = Math.max(230, h.vy - 2600 * it.blow * dt)
+      else {
+        // Without a canopy it only softens her fall, but a held Jump opens one.
+        w.gear.tools.umbrella.fill()
+        if (h.vy > 230) h.vy = Math.max(230, h.vy - 2600 * it.blow * dt)
+      }
     } else if (v > 0) {
       if (!h.ground) h.vy = Math.min(540, h.vy + full * 5 * dt)
     } else if (h.gliding) h.vx += (u * full - h.vx) * Math.min(1, 6 * dt)

@@ -1,4 +1,5 @@
-import { being, mood, since, luck, beat, blinks, kin } from './being.js'
+import { mood, since, luck, beat, kin } from './being.js'
+import { animal, blinks } from './manners.js'
 import { cast, hull, limb, sided } from './art.js'
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { stand, stride, bring, footing, face, sees } from '../../steer.js'
@@ -81,7 +82,7 @@ const skull = cast(28, 12, 7, (d) => {
   d(peach, 6, -6, 5, 1)
 })
 
-const kind = being('heron', {
+const kind = animal('heron', {
   layer: 2,
   start(it) {
     it.goal = it.homeX

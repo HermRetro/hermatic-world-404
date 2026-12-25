@@ -10,7 +10,8 @@ src/lands/
   kit/                 knows nothing about any particular land
     tiles.js           squares, the letters rooms are written in, sheetOf()
     ground.js          turns steps of natural ground into rolling lines
-    plane.js           all loaded lands as one surface to stand on
+    plane.js           all loaded lands as one surface to stand on, and which page of a land shows where
+    world/changes.js   ground that changes while somebody is there
     body.js            walking, jumping, crawling, swimming, climbing, pushing
     world.js           things, signals, light, sound, secrets; one step of everything
     rewind.js          what happens instead of dying
@@ -43,6 +44,7 @@ Rooms are text:
 | `^`             | thorns: they wind her back                                                                                                  |
 | `?`             | looks solid, but she can walk into it                                                                                       |
 | `,`             | open, but covered until the `?` it touches has been entered                                                                 |
+| `*`             | nothing of this land: whoever lies below answers, another land, the old road or rock                                        |
 | letters, digits | things, named in the room's `things`; the square itself is open and takes water, air or a hidden corner from its neighbours |
 
 Squares that no room mentions are solid and are not painted.
@@ -55,6 +57,7 @@ export const rooms = [
     map: `...`, // rows of 40, 80, 120 … signs, 20, 40 … rows
     things: { a: lever({ sets: 'gate' }), b: [spec, spec], c: (n) => spec },
     then: [{ at: [4, 6], map: ` ... ` }], // the old page: only what differs, a space means unchanged
+    pages: { night: [{ at: [4, 6], map: ` ... ` }] }, // any number of others, written the same way
     back: 'pantry', // optional, a wall from look.backs
     dark: 0.85, // optional, 0..1 or (w, h) => 0..1
   },
@@ -62,6 +65,15 @@ export const rooms = [
 ```
 
 A land is `{ id, at: [x, y], rooms, look, natural?, dark?, things?, start?(land, w), step?(land, w, dt) }`, exported as default from `<land>/index.js`. `things` there is a list with world `x` and `y` for anything that stands outside the rooms. A land without rooms gives `bounds: [left, top, right, bottom]`.
+
+### Pages, and ground that changes
+
+A land with several pages says which of them shows where: `page(x, y, w, land)` returns a name, `'now'` for the map itself, and `behind(name, w, land)` the page the handheld shows there (`then` if it is left out). It is asked for every pixel column and every row of squares, so it has to be quick and may only read what is kept in `land.state` or `land.kept`. Set the first values in `ground(land, w)`, which runs before anything stands on the land. A thing with `page: 'night'` is only there where that page shows. `look.pages.night` replaces parts of the look.
+
+- `w.change(land, { channel: 2 }, { if: 'lift' })` changes what `page` reads. Never write such a value directly while she is there, or somebody may end in rock.
+- `w.plane.put(land, { at: [col, row], map, page })` changes squares for good. The land does not save that: keep a value and put the squares again in `ground`.
+
+Both return true once it is done everywhere. `if` says what happens to whoever would be inside rock: `wait` (the usual), `lift` or `refuse`. A page that is not in sight is painted ahead, squares that are put in sight are painted at once; for something large that changes often, take a page. `tests/lands/benches/pages.js` shows all of it.
 
 ## What she can do
 
@@ -120,6 +132,8 @@ Flags on a kind: `always` (awake everywhere), `returns` (goes home after a while
 | `w.glance(x, y, seconds)`                                          | lets the camera look at what just happened elsewhere                  |
 | `w.say(text, it)`, `w.read(paper)`                                 | speech, and something to read                                         |
 | `w.time`, `w.ticks`, `w.hero`, `w.reduced`, `w.sky`                | the clock, her, reduced motion, weather and hour                      |
+| `w.change(land, values, options)`, `w.plane.put(land, {...})`      | ground that changes                                                   |
+| `w.plane.pageAt(x, y, old)`                                        | the name of the page that shows there                                 |
 | `w.plane.filled(x, y0, y1)`, `.boards`, `.wet`, `.rope`, `.landAt` | the ground itself                                                     |
 
 `shove(w, it, dx, dy)` in `body.js` moves a box until something stops it. `h.ride = { land, step(h, input, dt) }` takes her over completely; `h.hold = { kind, step(h, input, dt) }` while she hangs from something; where a ride ends decides by itself whether she is in a land or on the old road.
@@ -164,4 +178,13 @@ node tools/lands/shoot.mjs out.png --bench ground --at=16100,6600 --keys "right:
 node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys ":60 right:90 right+jump:40"
 node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:240" --every 40
 node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 --area=-3280,644,-2000,1284
+node tools/lands/album.mjs folder burrows --hours 12,23
+```
+
+`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--size 390x844` (a phone) and `--calm` (reduced motion).
+
+`roam.mjs` plays a land with random keys, room after room, saves and loads in the middle, and says what broke, where she got stuck and which rooms are slow. The same `--seed` plays the same way again.
+
+```
+node tools/lands/roam.mjs burrows --gear all --seed 7
 ```
