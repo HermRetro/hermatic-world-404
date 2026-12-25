@@ -47,6 +47,23 @@ test('The camera of flashes.mjs stays with her when something opens elsewhere', 
   assert.equal((await opens()).gaze, false)
 })
 
+test('A single step is painted as well', async () => {
+  await desk.open(camp)
+  await desk.page.evaluate(() => {
+    const { drawImage } = CanvasRenderingContext2D.prototype
+    window.drawn = 0
+    CanvasRenderingContext2D.prototype.drawImage = function (...all) {
+      window.drawn++
+      return drawImage.apply(this, all)
+    }
+  })
+  for (const ticks of [1, 3]) {
+    const before = await desk.page.evaluate(() => window.drawn)
+    await desk.run([], ticks)
+    assert.ok((await desk.page.evaluate(() => window.drawn)) > before)
+  }
+})
+
 test('She runs to a column, taps a lever, waits for its signal, and hears of what never comes', async () => {
   // Beyond the lift, which is in her way.
   await desk.open({ ...camp, x: left + 16 * 16 })
