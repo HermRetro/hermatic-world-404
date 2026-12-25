@@ -118,6 +118,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     meet,
     link,
     brush,
+    gone,
     tools: gear.length > 0,
     page: gear.includes('handheld'),
   })
@@ -215,13 +216,24 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     stands = now
     return marks
   }
+  // As far as one stretch of walking can take her, or she would go through a gate at its end.
   const close = (b, at) =>
-    b.left < at.x + 420 && b.right > at.x - 420 && b.top < at.y + 900 && b.bottom > at.y - 260
+    b.left < at.x + 1000 && b.right > at.x - 1000 && b.top < at.y + 900 && b.bottom > at.y - 260
+
+  // What is near her, and again whenever she has gone some way from there: she may run a long way in one try.
+  let around = null
+  function gather(at) {
+    around = { x: at.x, y: at.y }
+    w.boxes = stages[stage].boxes.filter((b) => close(b, at))
+  }
+  function gone(h) {
+    if (Math.abs(h.x - around.x) > 160 || Math.abs(h.y - around.y) > 160) gather(h)
+  }
 
   function enter(one, at) {
     stage = one.n
     legs.take(one.falls)
-    w.boxes = one.boxes.filter((b) => close(b, at))
+    gather(at)
     w.pools = pools
     w.awake = pushers.filter((it) => Math.abs(it.x - at.x) < 700 && Math.abs(it.y - at.y) < 700)
   }

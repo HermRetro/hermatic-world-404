@@ -26,6 +26,12 @@ const stuck = (w, it) =>
     ? !it.ride && !fits(w, it, Math.round(it.x), Math.round(it.y))
     : !boxFits(w, it, it.x - it.w / 2, it.y - it.h, it.x + it.w / 2, it.y)
 
+test('A test and the tools can begin with what a land remembers', () => {
+  assert.equal(at(10).land.kept.open, false)
+  const { land } = at(10, 15, { kept: { open: true, line: 'nonsense' } })
+  assert.deepEqual([land.kept.open, land.kept.line], [true, bench.fresh.line])
+})
+
 test('A room says only what differs, and every page answers for feet and thorns alike', () => {
   const { land, w } = at(10)
   assert.deepEqual([...land.pages.keys()].sort(), [
