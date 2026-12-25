@@ -8,7 +8,7 @@ const drawing = still(wide, tall, (b, w, h) => {
   for (const x of [5, w - 9]) standing(b, x, 3, h - 3, 4)
   lying(b, 1, 1, w - 2, 5)
 })
-const carries = (it, w) => w.hero.old || w.on(it.land, 'low')
+const carries = (it, w) => w.hero?.old || w.on(it.land, 'low')
 
 export const bench = {
   id: 'cabin-bench',
