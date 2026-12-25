@@ -1,9 +1,11 @@
 import { backing, plate, timber } from '../kit/paint/matter.js'
+import { tint } from '../kit/paint/raster.js'
 import { fittings } from '../kit/paint/fittings.js'
 import { rippled } from './look/earth.js'
 import { tiled, tileWall } from './look/tiles.js'
 import { growing, rowAt, sunken } from './look/growing.js'
 import { mouths } from './look/mouths.js'
+import { night, nightAt, peachAt, waters } from './waters.js'
 
 // Peach water on turquoise ground. Colours are turned round like everything else: pines are rose, the brightest
 // edge of the hills is their underside, and only fire looks the way it does anywhere.
@@ -17,8 +19,13 @@ export const peach = { skin: '#fff3bb', glint: '#ffcc87', shallow: '#dd8160', de
 const under = (line, above, below) => ({
   tone: (x, y, gap) => (y < line ? above : below).tone(x, y, gap),
 })
+// The cave behind the wood goes on a little into the room with the falls, up to where the tiles begin.
+const beside = (line, below, left, right) => ({
+  tone: (x, y, gap) => (x < line && y < below ? left : right).tone(x, y, gap),
+})
 // The hills and the sand are one ground: the line between them wanders.
 const hill = (tones) => ({ ...rippled(tones), mingles: true })
+const cave = backing({ tones: ['#1c1a38', '#262145', '#352a50', '#46345a'], reach: 22 })
 const dome = backing({ tones: ['#20203e', '#33294a', '#4d3553', '#6b4559'], reach: 60 })
 const shower = tileWall({
   tones: ['#13303c', '#173a46', '#1c4853', '#23585f'],
@@ -27,6 +34,59 @@ const shower = tileWall({
   bands: [row(30), row(21) + 8],
   every: 32,
 })
+
+// Behind water every wall has the colour of that water. Where there is none it is the wall it was.
+/** @param {number[]} part */
+const box = ([c0, r0, c1, r1]) => ({
+  left: corner.left + c0 * 16,
+  right: corner.left + (c1 + 1) * 16,
+  top: row(r0) + 3,
+  bottom: row(r1 + 1) - 3,
+})
+const sheets = Object.values(waters).map((parts) => ({ whole: box(parts[0]), parts: parts.map(box) }))
+const dark = row(night.top) + 3
+const flooded = (wall) => ({
+  tone(x, y, gap) {
+    if (y >= dark - 3) return tint(nightAt(Math.max(0, y - dark)))
+    const wet = sheets.find(({ parts }) =>
+      parts.some((one) => x >= one.left && x < one.right && y >= one.top - 3 && y < one.bottom + 3),
+    )
+    if (!wet) return wall.tone(x, y, gap)
+    return tint(peachAt(Math.min(y - wet.whole.top, wet.whole.bottom - y)))
+  },
+})
+const plain = flooded(backing({ tones: ['#0c2733', '#0f303d', '#143c49', '#194a56'], reach: 26 }))
+const backs = {
+  cave,
+  dome,
+  tiles: under(
+    row(14),
+    beside(
+      corner.left + 87 * 16,
+      row(8),
+      cave,
+      tileWall({
+        tones: ['#123039', '#163c46', '#1b4b54', '#225a61'],
+        joint: '#12333d',
+        band: '#53b9a4',
+        bands: [row(12) + 4, row(7) + 6],
+      }),
+    ),
+    dome,
+  ),
+  bath: under(
+    row(16),
+    tileWall({
+      tones: ['#1a3346', '#20405a', '#28506a', '#336278'],
+      joint: '#1b3850',
+      band: '#dd8160',
+      bands: [row(13) + 2, row(6) + 8],
+    }),
+    shower,
+  ),
+  shower,
+}
+for (const [name, wall] of Object.entries(backs)) backs[name] = flooded(wall)
 
 export const look = {
   materials: {
@@ -75,32 +135,8 @@ export const look = {
       across: 16,
     }),
   },
-  back: backing({ tones: ['#0c2733', '#0f303d', '#143c49', '#194a56'], reach: 26 }),
-  backs: {
-    cave: backing({ tones: ['#1c1a38', '#262145', '#352a50', '#46345a'], reach: 22 }),
-    dome,
-    tiles: under(
-      row(14),
-      tileWall({
-        tones: ['#123039', '#163c46', '#1b4b54', '#225a61'],
-        joint: '#12333d',
-        band: '#53b9a4',
-        bands: [row(12) + 4, row(7) + 6],
-      }),
-      dome,
-    ),
-    bath: under(
-      row(16),
-      tileWall({
-        tones: ['#1a3346', '#20405a', '#28506a', '#336278'],
-        joint: '#1b3850',
-        band: '#dd8160',
-        bands: [row(13) + 2, row(6) + 8],
-      }),
-      shower,
-    ),
-    shower,
-  },
+  back: plain,
+  backs,
   passes: [
     sunken(),
     fittings({

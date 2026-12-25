@@ -1,5 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { ride } from '../../kit/ride.js'
+import { peachAt } from '../waters.js'
 
 // The Long Dive: from the Eye at the bottom of the waterworks straight down through the rock. Where the two
 // waters meet she turns over, and what was sinking becomes rising. The well sets her down on its shore, on her
@@ -136,14 +137,14 @@ const way = ride({
     const [{ x, y: from }, { y: to }] = it.ends
     const { ctx } = b
     const { f } = ctx.getTransform()
-    const [y0, y1] = [Math.max(from, -f - 8), Math.min(to, ctx.canvas.height - f + 8)]
+    const [y0, y1] = [Math.max(from, -f - 8), Math.min(to + 4, ctx.canvas.height - f + 8)]
     if (y1 <= y0) return
     const time = w.reduced ? 0 : t
     for (let v = R(y0); v < y1; v++) {
       const edge = R(2.5 * Math.sin(v * 0.09) + 1.6 * Math.sin(v * 0.23 + 1))
       const far = Math.abs(v - it.turning) / 160
       const tone =
-        v < it.turning ? (far > 0.5 ? '#1d4a63' : '#3a4a68') : far > 0.5 ? '#c3695c' : '#8c4556'
+        v < it.turning ? (far > 0.5 ? '#1d4a63' : '#3a4a68') : peachAt(Math.min(to - v, v - it.turning))
       b.d(ink, x - 52 + edge, v, 104 - 2 * edge, 1)
       b.d('#1b6670', x - 50 + edge, v, 2, 1)
       b.d('#1b6670', x + 48 - edge, v, 2, 1)

@@ -1,3 +1,5 @@
+import { night } from '../waters.js'
+
 // Where a cave opens to the sky its wall does not end like a sheet of paper: it wears out in the opening, wider
 // under its roof and over its floor, with a little light on the edge. What was built ends in a post.
 const S = Math.sin
@@ -9,6 +11,8 @@ export function mouths({ left, top }) {
   function pass(b, s, k) {
     // What is covered up keeps its secret.
     if (s.flags & (k.solid | k.air | k.veil | k.hidden)) return
+    // Down there the water is in front of every wall.
+    if (s.row - row0 >= night.top) return
     const x = s.x - 8
     for (const way of [-1, 1]) {
       if (!s.is(way, 0, k.air) || !s.open(way, 0)) continue

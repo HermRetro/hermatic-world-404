@@ -7,6 +7,7 @@ const inks = (tones) => tones.map((one) => tint(one))
 /** Small tiles in two colours, set like a chessboard, with a rim on whichever edge somebody walks on. */
 export function tiled({ dark, light, glaze, joint, rim, deep, size = 8, fade = 40 }) {
   const [a, b, c, line, edge, inside] = inks([dark, light, glaze, joint, rim, deep])
+  const [dim, dimmer, seam] = inks(['#34203f', '#2c1a37', '#1f1229'])
   const second = tint(glaze)
   return {
     soft: false,
@@ -19,8 +20,9 @@ export function tiled({ dark, light, glaze, joint, rim, deep, size = 8, fade = 4
       const [col, row] = [Math.floor(x / size), Math.floor((y - 4) / size)]
       const [u, v] = [x - col * size, y - 4 - row * size]
       const which = speck(col, row, 7)
-      // Further in the wall is only the bed the tiles were laid in.
-      if (Math.min(near, across) > fade * (0.86 + 0.3 * which)) return inside
+      // Further in the light does not reach: the same tiles, hardly to be told apart.
+      if (Math.min(near, across) > fade * (0.86 + 0.3 * which))
+        return u === size - 1 || v === size - 1 ? seam : (col + row) % 2 ? dimmer : dim
       if (u === size - 1 || v === size - 1) return line
       if (which > 0.985) return inside
       const field = (col + row) % 2 ? a : b

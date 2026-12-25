@@ -13,22 +13,26 @@ export const pines = [
 ]
 const trunk = ['#142f3b', '#2a5a63', '#53b9a4']
 
-/** A pine that hangs by its foot at `x, y`, `tall` pixels long. Its needles droop away from the ground. */
-export function pine(b, x, y, tall, tones, seed = 0) {
+/**
+ * A pine that hangs by its foot at `x, y`, `tall` pixels long. Its needles droop away from the ground. `bare` is
+ * the part of it without boughs, `crown` how wide the first of them are.
+ */
+export function pine(b, x, y, tall, tones, seed = 0, { bare = 0.16, crown = 1, bark = trunk } = {}) {
   const [dark, body, light, rim] = tones
   const thick = Math.max(2, R(tall / 34))
-  b.d(trunk[0], x - thick, y - 2, 2 * thick + 1, tall * 0.5)
-  b.d(trunk[1], x - thick + 1, y - 2, thick, tall * 0.45)
-  b.d(trunk[2], x - thick + 1, y, 1, tall * 0.2)
+  b.d(bark[0], x - thick, y - 2, 2 * thick + 1, tall * 0.5)
+  b.d(bark[1], x - thick + 1, y - 2, thick, tall * 0.45)
+  b.d(bark[2], x - thick + 1, y, 1, tall * 0.2)
   // Boughs, from the ground to the tip, each lying over the one before. The light comes from her sky, so it is
   // their other side that is bright, and their needles hang back towards the ground.
   const tiers = Math.max(4, R(tall / 10))
-  const apart = (tall * 0.84) / tiers
+  const apart = (tall * (1 - bare)) / tiers
   for (let n = 0; n < tiers; n++) {
-    const from = y + tall * 0.16 + apart * (n + 0.9)
+    const from = y + tall * bare + apart * (n + 0.9)
     const part = n / tiers
     for (const way of [-1, 1]) {
-      const wide = (tall * 0.2 * (1 - 0.88 * part) + 3) * (0.78 + 0.44 * speck(n, seed, way + 2))
+      const full = Math.min(1, crown + n * 0.09)
+      const wide = full * (tall * 0.2 * (1 - 0.88 * part) + 3) * (0.78 + 0.44 * speck(n, seed, way + 2))
       const droop = 2 + wide * 0.3
       for (let u = 0; u <= wide; u++) {
         const k = u / wide
@@ -60,7 +64,7 @@ const wood = new Map(
     47: [4.2, 1],
     55: [5.6, 1],
     57: [3.8, 1],
-    60: [7.4, 2],
+    61: [4.6, 2],
     63: [4.4, 1],
     76: [6, 2],
     79: [4, 1],

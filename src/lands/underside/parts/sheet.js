@@ -3,12 +3,11 @@ import { openings } from '../../kit/paint/openings.js'
 import { seen } from '../../kit/paint/flood.js'
 import { vessel } from '../../kit/parts/water/vessel.js'
 import { peach } from '../look.js'
+import { peachDepths, peachTones } from '../waters.js'
 
 // Water with an upper and a lower side, and the light in it: it comes in through both skins, so the middle is
 // the darkest part and there is no bottom anywhere. The kit does what it does to her; here is how it glows.
 const R = Math.round
-const tones = ['#ffcc87', '#f3a672', '#dd8160', '#c3695c', '#a9545a', '#8c4556']
-const depths = [3, 9, 18, 31, 48]
 const tint = 0xffb07a
 
 const glow = {
@@ -50,8 +49,8 @@ function bands(b, left, right, y0, y1, top, bottom) {
     if (a < z) b.d(tone, left, a, right - left, z - a)
   }
   let last = 0
-  for (const [n, tone] of tones.entries()) {
-    const next = depths[n] ?? Infinity
+  for (const [n, tone] of peachTones.entries()) {
+    const next = peachDepths[n]
     fill(tone, top + last, Math.min(middle, top + next))
     fill(tone, Math.max(middle, bottom - next), bottom - last)
     last = next

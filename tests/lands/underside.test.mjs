@@ -27,7 +27,7 @@ function at(c, r, { turned = false, ...more } = {}) {
 // What is waited for and what somebody else will set. Take a name out as soon as it is.
 const later = ['door', 'moon', 'shower-off', 'tide']
 
-test('Of what check.mjs names only the signals are left that others set, and ground that something holds', async () => {
+test('Of what check.mjs names only the signals are left that others set', async () => {
   const { def, source } = await load('underside')
   const grave = check(def, { source }).filter((one) => one.grave)
   const signals = grave.filter((one) => one.kind === 'signal').map((one) => one.text)
@@ -35,9 +35,7 @@ test('Of what check.mjs names only the signals are left that others set, and gro
     signals.filter((text) => !later.some((name) => text.includes('signal ' + name + ','))),
     [],
   )
-  // The hills hang from the rock above the land, the shelf, the trough and the gallery from chains, and isle,
-  // pier and stack stand on piles. check.mjs sees none of these.
-  const others = grave.filter((one) => !['signal', 'island'].includes(one.kind))
+  const others = grave.filter((one) => one.kind !== 'signal')
   assert.deepEqual(
     others.map((one) => one.text),
     [],
@@ -251,6 +249,33 @@ test('The Long Dive turns her over on the way down and sets her upright above', 
   assert.ok(h.ride, 'the way back begins')
   assert.ok(run('', 120 * 6, () => !h.ride))
   assert.ok(!h.turned && h.y < 2244 && h.y > 2180, String(h.y))
+})
+
+test('Where she lands on a hill a wave runs away through the ground, on tiles it does not', () => {
+  const { h, run, thing } = at(58, 4)
+  const stir = thing('stir')
+  run('', 30)
+  assert.equal(stir.waves.length, 0)
+  run('jump', 20)
+  run('', 200, () => !!h.ground)
+  run('', 2)
+  assert.equal(stir.waves.length, 1)
+  assert.equal(stir.waves[0].way, 1)
+  run('', 240)
+  assert.equal(stir.waves.length, 0, 'and it is over')
+  const above = at(24, 11, { turned: true })
+  above.run('', 60)
+  assert.equal(above.thing('stir').waves.at(-1)?.way, -1, 'also over her head')
+})
+
+test('The dry basin over the bath pool lets her out again', () => {
+  const { h, run } = at(131, 6, { turned: true })
+  run('', 60)
+  assert.ok(h.turned && h.ground && row(h) < 3.2, 'at its bottom: ' + row(h))
+  run('right', 60)
+  run('right+jump', 60)
+  run('', 40)
+  assert.ok(col(h) > 136 && h.ground && row(h) > 4.8, col(h) + ',' + row(h))
 })
 
 test('Elsewhere nobody is turned over', () => {

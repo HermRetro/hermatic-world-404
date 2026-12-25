@@ -1,5 +1,6 @@
 import { rolling } from '../../kit/behind/marks.js'
 import { speck } from '../../kit/paint/raster.js'
+import { mountains } from './peaks.js'
 
 // The distance is upside down as well: hills and woods come down from the top of the picture, and the only
 // level line is a water far below everything, with the last light of an evening over it.
@@ -65,6 +66,7 @@ export function night() {
         // The large ones lie in the water too.
         d('#4f6f98', x - 2, R(-y * 0.4) + 4, 5, 1)
       }
+      yield* mountains({ d }, period, up)
       for (let n = 0; n < 150; n++) {
         const y = 1 + R(speck(n, 5) ** 2 * 120)
         d(

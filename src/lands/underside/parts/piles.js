@@ -67,7 +67,7 @@ export function piles({
   to,
   thick = 8,
   tones = ['#1a1f3c', '#2c2f55', '#4a3a5c'],
-  tide,
+  tide = undefined,
   ...more
 }) {
   const middle = (cols[0] + cols.at(-1)) / 2
