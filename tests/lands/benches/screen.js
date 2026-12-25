@@ -7,6 +7,7 @@ import { square } from '../../../src/lands/kit/parts/squares/square.js'
 import { tint } from '../../../src/lands/kit/paint/raster.js'
 import { alive } from '../../../src/lands/kit/screen/alive.js'
 import { fogfield, mosaic, snow } from '../../../src/lands/kit/screen/effects.js'
+import { small } from '../../../src/lands/kit/parts/views/small.js'
 import { fireflies } from '../../../src/lands/kit/parts/creatures/swarm.js'
 
 // The hardest rooms for whatever lies over the whole picture. Below them lies a way without an end: three
@@ -94,6 +95,18 @@ const layers = [
     art: far.cavern({ air: far.airs.dusk.mid, pillars: 4, seed: 3 }),
   },
 ]
+
+// Another place, written down.
+const elsewhere = `
+::::::::::::::::::::
+::::::::::::::::::::
+::::::::##::::::::::
+:::::::####:::::~~~~
+######.....#####~~~~
+######.....#####~~~~
+######.....#########
+####################
+`
 
 const coarse = {
   at: [0, 0],
@@ -207,12 +220,48 @@ const clouded = {
   things: { l: lamp({ look: 'storm' }), n: lamp({ look: 'storm' }) },
 }
 
+// Small pictures of places: of this room itself, of the stair, of a land nobody has loaded and of the hall
+// where a gate opens.
+const pictures = {
+  at: [5, 0],
+  name: 'The Little Pictures',
+  map: `
+########################################
+########################################
+##....................................##
+#......................................#
+#......................................#
+#......................................#
+#..................q...................#
+#......................................#
+#......................................#
+#......................................#
+#......................................#
+#......................................#
+#......................................#
+........................................
+........................................
+...o.......p.......r.......s............
+########################################
+########################################
+########################################
+########################################
+  `,
+  things: {
+    o: small({ at: [200, 0, 40, 20], scale: 2 }),
+    p: small({ at: [120, 0, 80, 40], scale: 0.5, frame: 'brass', mount: 'wall', dy: -40 }),
+    q: small({ at: [120, 0, 80, 40], scale: 1, frame: 'wood', mount: 'cord', cord: 60, dy: 26 }),
+    r: small({ land: 'burrows', map: elsewhere, at: [0, 0, 40, 20], frame: 'glass' }),
+    s: small({ at: [40, 0, 24, 16], scale: 4, frame: 'none' }),
+  },
+}
+
 export default far.withBackdrop(
   {
     id: 'screen',
     at: [left, top],
     look: { ...burrows, materials: { ...burrows.materials, 3: chalk }, repeats: period, screen },
-    rooms: [coarse, flurry, clouded, ...halls],
+    rooms: [coarse, flurry, clouded, pictures, ...halls],
     // `endless` is for the tests, which want to choose the moment themselves.
     endless: true,
     step(land, w) {
