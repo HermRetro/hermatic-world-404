@@ -1,0 +1,370 @@
+// The search itself: from every place where she can stand, hang or swim she tries short pieces of movement and
+// goes on from wherever that takes her, until nothing is new. Once for herself, and once for every sort of load.
+import { ropeAt } from '../../src/lands/kit/climb.js'
+import { colOf, rowOf } from '../../src/lands/kit/tiles.js'
+import { walker, stand, hang, palms, swim } from './walker.mjs'
+
+// How far one leap can carry her, in squares: up, to each side, and further to the side for every square she
+// falls. The second is for tools in her hands, for wind and for springs.
+const bare = { up: 6, across: 11, drift: 0.8 }
+const blown = { up: 16, across: 34, drift: 1.5 }
+// So many falls are remembered for one picture of the land, which takes some 20 MB.
+const memory = 200000
+
+/** Squares that lie together, as lists. */
+export function patches({ cols, rows }, want) {
+  const count = cols * rows
+  const seen = new Uint8Array(count)
+  const list = []
+  for (let first = 0; first < count; first++) {
+    if (seen[first] || !want(first)) continue
+    seen[first] = 1
+    const patch = [first]
+    for (const i of patch) {
+      const c = i % cols
+      for (const [dc, dr] of beside) {
+        const next = i + dr * cols + dc
+        if (c + dc < 0 || c + dc >= cols || next < 0 || next >= count) continue
+        if (seen[next] || !want(next)) continue
+        seen[next] = 1
+        patch.push(next)
+      }
+    }
+    list.push(patch)
+  }
+  return list
+}
+const beside = [-1, 0, 1].flatMap((dr) => [-1, 0, 1].map((dc) => [dc, dr])).filter(([a, b]) => a || b)
+
+/**
+ * @param {any} w
+ * @param {any} land
+ * @param {{ scene: any, gear?: string[], load?: any, missing: (i: number, turned: boolean) => boolean,
+ *   touched?: (i: number) => boolean, rode?: (it: any) => void, late: () => boolean, far?: ((node: any) => number) | null }} on
+ *   `scene` holds the pictures of the land and `enter`; `missing(i)` says whether a square is still worth a leap,
+ *   `touched(i)` whether it is the middle of a thing; `rode` hears of everything that has carried her;
+ *   `late` ends it; `far` lets it go first where that is least
+ */
+export function search(
+  w,
+  land,
+  { scene, gear = [], load = null, missing, late, touched, rode, far: gap = null },
+) {
+  const { cols, rows, owner } = land.sheet
+  const { col0, row0 } = land
+  const count = cols * rows
+  const pushers = land.things.filter((it) => it.kind.push && !it.kind.lifts)
+
+  const reached = new Uint8Array(count)
+  const overhead = new Uint8Array(count)
+  const brushed = new Uint8Array(count)
+  const known = new Int32Array(count * 6).fill(-1)
+  const nodes = []
+  const links = []
+  // Where she leaves the land, one place for every stretch of its edge.
+  const ways = new Map()
+  let self = -1
+  let stage = null
+  let fresh = []
+  const later = []
+  const last = []
+
+  const indexAt = (x, y) => {
+    const c = colOf(x) - col0
+    const r = rowOf(y) - row0
+    if (c < 0 || c >= cols || r < 0 || r >= rows) return -1
+    return owner[r * cols + c] < 0 ? -1 : r * cols + c
+  }
+  const link = (n) => {
+    if (self >= 0 && n >= 0) links[self].add(n)
+  }
+  const feet = (h) => (h.turned ? h.y : h.y - 1)
+  // Whole pixels. Rounded up, a place in the water could lie in the square she has just come from, and she would
+  // never get any further.
+  const whole = (kind, v, square) =>
+    kind === swim && square(Math.round(v)) > square(v) ? Math.floor(v) : Math.round(v)
+
+  // A leap into the open sky over the land comes down again.
+  function leave(h) {
+    if (h.y < land.top) return
+    const at = Math.floor(colOf(h.x) / 10) + ',' + Math.floor(rowOf(h.y) / 10)
+    if (!ways.has(at)) ways.set(at, { x: Math.round(h.x), y: Math.round(h.y) })
+  }
+
+  /** Notes a place, new or not, and that there is a way to it from where she set out. */
+  function meet(kind, h) {
+    const s = h.turned ? -1 : 1
+    const i = indexAt(h.x, kind === hang ? h.y - s * palms : feet(h))
+    if (i < 0) {
+      leave(h)
+      return { n: -1, known: true }
+    }
+    const key = i * 6 + kind + (h.turned ? 3 : 0)
+    if (known[key] >= 0) {
+      link(known[key])
+      return { n: known[key], known: true }
+    }
+    const n = nodes.length
+    known[key] = n
+    ;(h.turned && kind === stand ? overhead : reached)[i] = 1
+    link(n)
+    nodes.push({
+      n,
+      i,
+      kind,
+      turned: !!h.turned,
+      x: whole(kind, h.x, colOf),
+      y: whole(kind, h.y, (y) => rowOf(h.turned ? y : y - 1)),
+      low: h.low,
+      ...held(kind, h),
+    })
+    links.push(new Set())
+    if (nodes[n].ride) rode?.(nodes[n].ride)
+    fresh.push(n)
+    return { n, known: false }
+  }
+  // The thing that carries her, and how it was then.
+  function held(kind, h) {
+    const s = h.turned ? -1 : 1
+    const rope = kind === hang && ropeAt(w, Math.round(h.x), h.y - s * palms)
+    const thing = kind === hang ? rope?.thing : h.ground
+    if (!thing?.kind) return { ride: null, seat: null }
+    const it = thing.real ?? thing
+    if (it.id === undefined) return { ride: null, seat: null }
+    if (thing.real) return { ride: it, seat: stage?.poses.get(it.id) ?? null }
+    // Seen while it really moved: the picture that comes closest to that.
+    let best = null
+    let away = Infinity
+    for (const one of scene.stages) {
+      const pose = one.poses.get(it.id)
+      const off = pose?.here ? Math.hypot(pose.x - it.x, pose.y - it.y) : Infinity
+      if (off < away) [best, away] = [pose, off]
+    }
+    return { ride: it, seat: best }
+  }
+  // A picture is set up for what is near one place. Whoever goes far from there takes it along: a long
+  // floor leads past more than was near where it began.
+  let centre = null
+  function near(h) {
+    if (centre && !scene.strayed(centre, h)) return
+    centre = { x: h.x, y: h.y, turned: h.turned }
+    scene.enter(w, stage, centre)
+    w.awake = pushers.filter(
+      (it) => Math.abs(it.x - h.x) < it.w / 2 + 700 && Math.abs(it.y - it.h / 2 - h.y) < it.h / 2 + 700,
+    )
+  }
+  function brush(h) {
+    const s = h.turned ? -1 : 1
+    for (const up of [1, 18, 33]) {
+      const i = indexAt(h.x, h.y - s * up)
+      if (i >= 0) brushed[i] = 1
+      else if (up === 18) leave(h)
+    }
+  }
+  const legs = walker(w, land, {
+    meet,
+    link,
+    brush,
+    near,
+    load,
+    tools: gear.length > 0,
+    page: gear.includes('handheld'),
+  })
+
+  // The open squares that one leap from a place could possibly pass, nearest first. This is what keeps the
+  // search short: nothing is tried from where there is nothing to be had.
+  const passed = new Int32Array(count)
+  let marked = 0
+  function envelope(node, far = false) {
+    if (far ? node.far : node.envelope) return far ? node.far : node.envelope
+    const windy = pushers.some(
+      (it) =>
+        !it.kind.pool &&
+        Math.abs(it.x - node.x) < it.w / 2 + 260 &&
+        Math.abs(it.y - node.y) < it.h + 260,
+    )
+    const { up, across, drift } = far || windy ? blown : bare
+    const c0 = node.i % cols
+    const r0 = Math.floor(node.i / cols)
+    const s = node.turned ? -1 : 1
+    const list = [node.i]
+    const mark = ++marked
+    passed[node.i] = mark
+    for (const i of list) {
+      const c = i % cols
+      for (const next of [c ? i - 1 : -1, c + 1 < cols ? i + 1 : -1, i - cols, i + cols]) {
+        if (next < 0 || next >= count || passed[next] === mark || scene.shut(next)) continue
+        const fallen = (Math.floor(next / cols) - r0) * s
+        if (fallen < -up || Math.abs((next % cols) - c0) > across + Math.max(0, fallen) * drift) continue
+        passed[next] = mark
+        list.push(next)
+      }
+    }
+    return (node[far ? 'far' : 'envelope'] = Int32Array.from(list))
+  }
+
+  function enter(one, at) {
+    stage = one
+    if (one.falls.size > memory) one.falls.clear()
+    const own = load ? (one.laden ??= new Map()) : one.falls
+    if (own.size > memory) own.clear()
+    legs.take(own)
+    centre = null
+    near(at)
+  }
+
+  function expand(n, how, far = false) {
+    const node = nodes[n]
+    self = n
+    const seen = new Set()
+    const seated = (one) => node.ride && one.poses.get(node.ride.id) === node.seat
+    // What carries her is where she met it, first of all.
+    const { stages } = scene
+    const own = node.ride ? stages.find(seated) : null
+    for (const one of own ? [own, ...stages] : stages) {
+      // Only where something near her is different is a picture worth another try.
+      let sum = 0
+      for (const i of envelope(node, far)) sum = (Math.imul(sum, 31) + one.varied[i]) | 0
+      if (seen.has(sum) || (one.n && !sum && one !== own)) continue
+      seen.add(sum)
+      if (node.ride && !seated(one)) carry(node, one)
+      else {
+        enter(one, node)
+        how(node)
+      }
+    }
+  }
+  // Carried by something that moves, she is taken along to wherever it goes.
+  function carry(node, one) {
+    const [was, now] = [node.seat, one.poses.get(node.ride.id)]
+    if (!was?.here || !now?.here) return
+    const at = { ...node, x: node.x + now.x - was.x, y: node.y + now.y - was.y }
+    if (now.boxes[0] && was.boxes.length === now.boxes.length) {
+      at.x = node.x + now.boxes[0].left - was.boxes[0].left
+      at.y = node.y + now.boxes[0].top - was.boxes[0].top
+    } else if (now.floor) at.y = now.floor.heights[Math.round(at.x) - now.floor.left] ?? at.y
+    else if (now.rope && was.rope) {
+      at.x = now.rope[0]
+      at.y = node.y + now.rope[1] - was.rope[1]
+    }
+    at.x = Math.round(at.x)
+    at.y = Math.round(at.y)
+    enter(one, at)
+    const h = legs.body(at)
+    if (h) meet(node.kind, h)
+  }
+
+  // ---- in what order
+
+  const umbrella = gear.includes('umbrella')
+  const leap = (at) => legs.leap(at)
+  const leapHard = (at) => legs.leap(at, true)
+  const lacks = (node) => (i) => missing(i, node.turned)
+  const wanted = (node, want, far = false) => envelope(node, far).some(want)
+  // The first in the row, or the one nearest to where it wants to get.
+  function next(list) {
+    if (!gap) return list.shift()
+    let best = 0
+    for (let n = 1; n < list.length; n++) if (gap(nodes[list[n]]) < gap(nodes[list[best]])) best = n
+    return list.splice(best, 1)[0]
+  }
+
+  /**
+   * Goes on from every new place, first on foot, then in leaps where there is anything left to find, and
+   * under the umbrella only when nothing else leads on. `done` ends it early.
+   */
+  function roam(done = () => false) {
+    while ((fresh.length || later.length || last.length) && !late() && !done()) {
+      if (fresh.length) {
+        const n = fresh.shift()
+        expand(n, legs.stroll)
+        later.push(n)
+        continue
+      }
+      if (!later.length) {
+        const n = last.shift()
+        if (nodes[n].glided || !wanted(nodes[n], lacks(nodes[n]), true)) continue
+        nodes[n].glided = true
+        expand(n, legs.glide, true)
+        continue
+      }
+      const n = next(later)
+      if (umbrella) last.push(n)
+      if (nodes[n].leapt || !wanted(nodes[n], lacks(nodes[n]))) continue
+      nodes[n].leapt = true
+      expand(n, leap)
+    }
+  }
+
+  // Whatever is still missing gets a second, stubborn look from the places nearest to it.
+  // Not for long where it is only a square or two at the end of a floor.
+  const patience = 20
+  const stubborn = new Uint8Array(count)
+  function insist() {
+    const before = nodes.length
+    for (const patch of patches(land.sheet, (i) => missing(i, false) && !stubborn[i])) {
+      if (late()) break
+      for (const i of patch) stubborn[i] = 1
+      const inside = new Set(patch)
+      const tries = patch.length > 2 || patch.some((i) => touched?.(i)) ? patience : 4
+      const seats = []
+      for (const node of nodes) {
+        const near = !node.insisted && !node.turned ? envelope(node).findIndex((i) => inside.has(i)) : -1
+        if (near >= 0) seats.push({ node, near })
+      }
+      for (const { node } of seats.sort((a, b) => a.near - b.near).slice(0, tries)) {
+        if (!patch.some((i) => missing(i, false)) || late()) break
+        node.insisted = true
+        expand(node.n, leapHard)
+      }
+    }
+    return nodes.length > before
+  }
+
+  /** Whatever moved, opened or turned at the marked squares may lead on from places she has already been to. */
+  function wake(marks, opened = false) {
+    for (const node of nodes) {
+      // Leaps reach further where the ground itself has opened.
+      if (opened) node.envelope = node.far = null
+      if (!wanted(node, (i) => marks[i])) continue
+      node.leapt = node.glided = node.insisted = false
+      fresh.push(node.n)
+    }
+    for (const i of marks.keys()) if (marks[i]) stubborn[i] = 0
+  }
+
+  /** Sets her down somewhere from outside: at the start, or where a thing took her. Answers with that place. */
+  function arrive(place, from = -1) {
+    self = from
+    stage = scene.stages[0]
+    return meet(place.kind ?? stand, place)
+  }
+  function begin(place) {
+    enter(scene.stages[0], place)
+    const h = legs.body(place)
+    self = -1
+    return h ? meet(place.kind ?? stand, h) : null
+  }
+
+  return {
+    nodes,
+    links,
+    reached,
+    overhead,
+    brushed,
+    ways,
+    legs,
+    envelope,
+    expand,
+    leap,
+    leapHard,
+    patience,
+    umbrella,
+    pushers,
+    roam,
+    insist,
+    wake,
+    arrive,
+    begin,
+  }
+}

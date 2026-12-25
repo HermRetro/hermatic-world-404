@@ -14,16 +14,16 @@ const map = (sign) =>
     Array.from({ length: 40 }, (_, c) => (19 - r <= 4 + steps[c % 16] || r < 1 ? '#' : sign)).join(''),
   ).join('\n') +
   '\n'
-const land = (rows, material) => ({
+const land = (rows, material, other) => ({
   id: 'worn',
   at: [-9040, 12164],
   rooms: [{ at: [0, 0], map: rows }],
-  look: { materials: { 1: material }, back: { tone: () => wall }, passes: [] },
+  look: { materials: { 1: material, 2: other }, back: { tone: () => wall }, passes: [] },
 })
 
 /** Every pixel of a cell of the land, as the painter puts it down. */
-async function painted(rows, material = { soft: true, tone: () => rock }) {
-  const { land: ground } = open(land(rows, material), { x: -8900, y: 12300 })
+async function painted(rows, material = { soft: true, tone: () => rock }, other = material) {
+  const { land: ground } = open(land(rows, material, other), { x: -8900, y: 12300 })
   let pixels = null
   const ctx = new Proxy(
     {},
@@ -104,4 +104,15 @@ test('Boards hang from a roof or stand on a floor, and never from the sky', () =
   assert.ok(carried(-8, 30, -4)[0] >= -4, 'a rope from the boards over it')
   // Nothing over it but the upper edge of the land, and nothing below.
   assert.deepEqual(carried(-99, 99), [-1, 0])
+})
+
+test('Where two materials meet that mingle, the border between them wanders', async () => {
+  const halves = ('\n' + '#'.repeat(14) + '='.repeat(26)).repeat(20) + '\n'
+  const borders = async (mingles) => {
+    const of = (tone) => ({ soft: true, mingles, tone: () => tone })
+    const pixels = await painted(halves, of(rock), of(wall))
+    return new Set(Array.from({ length: 200 }, (_, y) => pixels.indexOf(wall, y * 256) - y * 256))
+  }
+  assert.equal((await borders(false)).size, 1)
+  assert.ok((await borders(true)).size > 6)
 })
