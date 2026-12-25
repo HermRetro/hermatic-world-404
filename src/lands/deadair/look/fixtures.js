@@ -69,12 +69,13 @@ const trees = [
     ],
   },
 ]
-/** The aerials: posts of iron with crossed rods, and wires from one to the other. */
-function branch(b, x, foot, { tall, arms }) {
+const iron = [ink, '#7d7497', '#d9d3e6']
+/** One tree of iron over the middle of its foot. `tones` are outline, face and light. */
+export function branch(b, x, foot, { tall, arms }, [outline, face, light] = iron) {
   const rod = (u, v, w, h) => {
-    b.d(ink, u - 1, v - 1, w + 2, h + 2)
-    b.d('#7d7497', u, v, w, h)
-    b.d('#d9d3e6', u, v, w > h ? w : 1, w > h ? 1 : h)
+    b.d(outline, u - 1, v - 1, w + 2, h + 2)
+    b.d(face, u, v, w, h)
+    b.d(light, u, v, w > h ? w : 1, w > h ? 1 : h)
   }
   rod(x - 2, foot - tall, 4, tall)
   rod(x - 7, foot - 5, 14, 5)
@@ -83,6 +84,7 @@ function branch(b, x, foot, { tall, arms }) {
     for (let u = -left + 3; u < right; u += 13) if (Math.abs(u) > 4) rod(x + u, foot - up - 9, 2, 20)
   }
 }
+/** The aerials: posts of iron with crossed rods, and wires from one to the other. */
 export function aerials(b, s) {
   for (const tree of trees)
     if (s.x === xOf(tree.at[0]) + 8 && s.y === yOf(tree.at[1])) branch(b, s.x, s.y, tree)

@@ -2,6 +2,7 @@ import { emit } from '../../../lighting/lights.js'
 import { ink } from '../../../art/brush.js'
 import { at } from '../../kit/place.js'
 import { prompts } from '../../words.js'
+import { figure } from '../look/numerals.js'
 import { relic } from '../parts/relic.js'
 
 // In the calm rooms the furniture answers: what stands there is painted in `furniture/`, here is only what it does.
@@ -50,23 +51,26 @@ const gloves = calm({
   },
 })
 
-/** The control desk: for a moment both cue lights are on, which nobody has allowed. */
+/** The control desk: for a moment both cue lights are on, which nobody has allowed, and a screen counts down to it. */
 const cue = calm({
   id: 'cue',
   w: 60,
   h: 44,
   word: prompts.press,
-  lasts: 1.6,
+  lasts: 2.4,
   does: (it, w) => void w.noise('switch', it.x, it.y - 40),
   paint(b, x, y, u) {
     if (!u) return
     const [left, top] = [x - 36, y - 58]
-    b.d('#ed965b', left + 38, top + 14, 3, 3)
-    b.d('#99e3ca', left + 33, top + 14, 3, 3)
+    b.d('#ed965b', left + 37, top + 13, 5, 5)
+    b.d('#99e3ca', left + 31, top + 13, 5, 5)
+    b.d('#1f4c46', left + 47, top + 13, 15, 12)
+    figure(b, 5 - Math.min(4, Math.floor(u * 5)), left + 51, top + 14, 2, '#d6fff0')
     b.d(ink, left + 51, top + 2, 14, 8)
     for (let n = 0; n < 14; n++)
       b.d('#d6fff0', left + 51 + n, top + 6 + R(3 * bow(u) * Math.sin(n * 0.9 + u * 14)), 1, 1)
-    emit(b.ctx, left + 38, top + 14, 34, '#ffcc87', 0.6 * bow(u))
+    emit(b.ctx, left + 36, top + 14, 46, '#ffcc87', 0.8 * bow(u))
+    emit(b.ctx, left + 56, top + 14, 60, '#99e3ca', 0.9 * bow(u))
   },
 })
 

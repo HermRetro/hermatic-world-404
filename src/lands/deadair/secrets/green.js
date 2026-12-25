@@ -111,7 +111,7 @@ export const hat = (b, who, x, y) => hats[who](b, x, y)
 
 export const rail = (more) =>
   relic({
-    w: 92,
+    w: 74,
     h: 40,
     layer: -3,
     word: prompts.touch,
@@ -119,12 +119,12 @@ export const rail = (more) =>
     opens: 50,
     does: (it, w) => void w.noise('cloth', it.x, it.y - 44, { soft: true }),
     paint(b, x, y, u) {
-      b.d(ink, x - 46, y - 58, 92, 4)
-      b.d('#c98a5b', x - 45, y - 57, 90, 1)
+      b.d(ink, x - 37, y - 58, 74, 4)
+      b.d('#c98a5b', x - 36, y - 57, 72, 1)
       for (const n of hats.keys()) {
         const v = Math.max(0, Math.min(1, u * 2.6 - n * 0.4))
         const bow = R(6 * Math.sin(v * Math.PI))
-        const at = x - 34 + n * 23
+        const at = x - 27 + n * 18
         b.d(ink, at, y - 55, 2, 5 + bow)
         hat(b, n, at, y - 38 + bow)
       }
@@ -163,9 +163,10 @@ const slit = {
 }
 
 export const greenRoom = [
-  at(52, 75, table),
-  at(53, 75, { ...sandwich, dx: 8, dy: -22, free: true }),
-  at(50, 75, rail({ id: 'hats', page, dx: 36, bright: true })),
-  at(51, 75, odd({ ...odds.deadair, page, dx: -2 })),
+  // All of it to the right of the set, whose knob is the way out.
+  at(53, 75, { ...table, dx: 12 }),
+  at(54, 75, { ...sandwich, dx: 20, dy: -22, free: true }),
+  at(50, 75, rail({ id: 'hats', page, dx: 53, bright: true })),
+  at(52, 75, odd({ ...odds.deadair, page, dx: 8 })),
   at(58, 73, { ...slit, dx: -12 }),
 ]

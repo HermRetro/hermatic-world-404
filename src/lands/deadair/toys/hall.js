@@ -96,6 +96,7 @@ const barometer = relic({
     b.d(ink, x - 7, y - 2, 14, 2)
     b.disk(ink, x, y - 32, 11)
     b.disk('#c98a5b', x, y - 32, 10)
+    b.disk(ink, x, y - 32, 8)
     b.disk('#fff5d9', x, y - 32, 7)
     const a = 2.6 + 4.4 * bow(u)
     b.line(ink, x, y - 32, x + R(6 * Math.sin(a)), y - 32 - R(6 * Math.cos(a)), 1)

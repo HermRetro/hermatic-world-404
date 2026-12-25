@@ -10,6 +10,7 @@ export const starlings = [
     35,
     flock({
       id: 'birds-left',
+      tall: 192,
       arms: [
         [154, 30, 30],
         [178, 24, 44],
@@ -22,6 +23,7 @@ export const starlings = [
     35,
     flock({
       id: 'birds-right',
+      tall: 196,
       arms: [
         [150, 60, 26],
         [176, 22, 30],

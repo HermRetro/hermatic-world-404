@@ -1,4 +1,5 @@
 import { alive } from '../../kit/screen/alive.js'
+import { xOf, yOf } from '../places.js'
 import { channelOf, stands } from '../channels.js'
 
 // Figures built from squares, three across and five down.
@@ -28,6 +29,19 @@ export function numeral(ctx, { ox, oy, W, H, w, land }) {
   const since = w.time - land.state.turned
   if (since < 0.3 || since > 1.5) return
   large[channelOf(land.state) - 1](ctx, ox + W / 2, oy + H / 2 - 10)
+}
+
+// Where the floor of the hall is open. Both ends of it have a rim of iron that stays while the ground is gone.
+const mouth = { left: xOf(82), right: xOf(88), y: yOf(76) }
+const rim = 14
+export function rims(ctx, { w, land }) {
+  if (w.on(land, 'colour') || !stands(land, w)) return
+  for (const x of [mouth.left - rim, mouth.right]) {
+    // On the first programme a hill lies over it.
+    if (w.plane.filled(x + rim / 2, mouth.y - 8, mouth.y - 4)) continue
+    ctx.fillStyle = '#b3c1ea'
+    ctx.fillRect(x, mouth.y, rim, 3)
+  }
 }
 
 const long = 2

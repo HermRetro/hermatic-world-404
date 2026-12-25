@@ -180,10 +180,10 @@ const warmth = {
 }
 
 export const duct = [
-  at(149, 69, { kind: monitors, w: wide, h: tall, dy: -2, dx: 6, free: true, id: 'nine' }),
+  at(149, 69, { kind: monitors, w: wide, h: tall, dy: 8, dx: 6, free: true, id: 'nine' }),
   at(146, 71, socket({ id: 'nine-left', takes: true, look: 'plate' })),
   at(154, 71, socket({ id: 'nine-right', takes: true, look: 'plate' })),
-  at(148, 64, sign({ id: 'if-it-hums', text: signs.duct, look: 'hung', drop: 6, width: 110, dx: 4 })),
+  at(150, 64, sign({ id: 'if-it-hums', text: signs.duct, look: 'hung', drop: 6, width: 142, dx: 6 })),
   at(130, 71, duster),
   at(126, 67, {
     kind: warmth,

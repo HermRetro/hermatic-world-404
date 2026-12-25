@@ -1,5 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { alive } from '../../kit/screen/alive.js'
+import { living } from '../../kit/screen/effects.js'
+import { branch } from '../look/fixtures.js'
 import { slip } from '../channels.js'
 import { goesHome } from './belongs.js'
 import { xOf, yOf } from '../places.js'
@@ -123,10 +125,11 @@ function fly(it, w) {
   slip(it.land, w, true)
 }
 
+// Aerials without birds dissolve with the ground when she stands. These are alive, so their birds never sit on nothing.
+const alight = [living[0], living[1], living[1]]
 const rod = ({ d }, x, y, w, h) => {
-  d(ink, x - 1, y - 1, w + 2, h + 2)
-  d('#7d7497', x, y, w, h)
-  d('#d9d3e6', x, y, w > h ? w : 1, w > h ? 1 : h)
+  d(alight[0], x - 1, y - 1, w + 2, h + 2)
+  d(alight[1], x, y, w, h)
 }
 /** Where there is no tree of iron to sit on, a smaller one hangs from the roof. */
 function aerial(b, { homeX: x, homeY: foot, hangs, arms }) {
@@ -175,9 +178,11 @@ const kind = {
     if (!land.things.some((one) => one.kind === kind && one.up !== null)) slip(land, w, false)
   },
   paint(it, b, w) {
+    const plain = w.on(it.land, 'colour')
     if (it.hangs) aerial(b, it)
+    else if (!plain) branch(b, it.homeX, it.homeY, it, alight)
     if (it.up !== null) return
-    const seen = w.on(it.land, 'colour') ? 'plain' : 'snowy'
+    const seen = plain ? 'plain' : 'snowy'
     for (const [n, [x, y]] of it.seats.entries()) {
       const picks = !w.reduced && (w.time * 0.7 + n * 1.37) % (it.full ? 1.6 : 5) < 0.7
       sitting[Number(picks)][seen](b.ctx, x, y, (n * 7) % 3 ? 1 : -1)
@@ -202,7 +207,8 @@ const kind = {
 /**
  * A flock on an aerial, whose foot is where this stands. `arms` are the rods they sit on, `[height, left, right]`
  * in pixels. `under` is the place under them, `[column, row, column, row]` of the land, that nobody may rush
- * through: whoever crawls there does not disturb them. `whirl` is the cloud they make in the air: half its
+ * through: whoever crawls there does not disturb them. `tall` is the post of that
+ * aerial. `whirl` is the cloud they make in the air: half its
  * width, half its height, and how far it is over their seats. With `hangs` it brings its own aerial, which hangs from
  * the roof so many pixels over the foot.
  */

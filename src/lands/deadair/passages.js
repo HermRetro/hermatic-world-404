@@ -25,7 +25,7 @@ export const passages = [
   // Down from the Interval into the Duct, and from there out below.
   at(129, 55, lever({ id: 'flap-lever', sets: 'flap', keep: true })),
   at(125, 56, hatch({ id: 'flap', when: 'flap', wide: 4, style: 'wood' })),
-  at(147, 71, lever({ id: 'shaft-lever', sets: 'shaft', keep: true })),
+  at(148, 71, lever({ id: 'shaft-lever', sets: 'shaft', keep: true, dx: 8 })),
   at(151, 72, hatch({ id: 'shaft', when: 'shaft', wide: 4, style: 'iron' })),
   at(120, 75, door({ id: 'bar', side: 'right', tall: 4, style: 'iron' })),
 

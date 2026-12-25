@@ -253,6 +253,8 @@ const entrance = [130, 96]
 const openly = {
   'the first set': [89, 91],
   'the floor over the hidden room': [104, 93],
+  // A kitchen chair at the far end of the prints weighs as much as a dog.
+  'the hidden room': [99, 97],
   'the left cave of the hall': [50, 75],
   'the ledge': [50, 59],
   'the foot of the hall at the right': [114, 75],
@@ -275,7 +277,6 @@ const guarded = {
   'the deck': [[126, 15], 'the birds: a step of the Quiz, a step of the Weather, a step of the Quiz'],
   'the room of Sol': [[150, 15], 'the deck'],
   'the store': [[110, 15], 'the signal carrier'],
-  'the hidden room': [[99, 97], 'two on the hatch'],
   'the alcove': [[50, 49], 'the stars of the fifth channel'],
   'cloud nine': [[97, 45], 'the birds, while she is on the gangway'],
 }
@@ -358,10 +359,8 @@ test('In no corner and on no channel is she caught', () => {
 test('With all her tools a signal still keeps shut what it keeps shut', () => {
   const { reached, land } = explore(showing(0), { from: Object.values(at(124, 16)), gear: all })
   const left = land.col0 - Math.floor(def.at[0] / 16)
-  for (const name of ['the store', 'the hidden room']) {
-    const [c, r] = guarded[name][0]
-    assert.ok(!reached[r * land.sheet.cols + c - left], name)
-  }
+  const [c, r] = guarded['the store'][0]
+  assert.ok(!reached[r * land.sheet.cols + c - left])
 })
 
 test('Where the noise ends it is calm for good: the fires, Sol, the mast and the black room', () => {

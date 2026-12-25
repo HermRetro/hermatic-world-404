@@ -109,6 +109,12 @@ const pail = relic({
 
 // ---- the store
 
+const folds = [
+  [14, -13],
+  [6, -5],
+  [18, 3],
+  [9, 11],
+]
 /** Something under a sheet. Lifted, it is half a horse, and it is the half that looks. */
 const sheeted = relic({
   id: 'sheeted',
@@ -138,6 +144,8 @@ const sheeted = relic({
       if (up && n > 26 - up / 2) break
       b.d(ink, left - 1, top, right - left + 2, 1)
       b.d(n % 9 > 6 ? '#a9a2c0' : porcelain[0], left, top, right - left, 1)
+      // Folds, which fall from its back and its brow.
+      for (const [from, v] of folds) if (n > from) b.d(ink, x + v + ((n * v) >> 6), top, 1, 1)
     }
   },
 })

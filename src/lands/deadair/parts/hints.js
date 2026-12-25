@@ -50,7 +50,7 @@ export const crawlSign = (options) => ({
   },
   w: wide,
   h: tall + post,
-  clears: 40,
+  clears: 58,
   ...options,
 })
 

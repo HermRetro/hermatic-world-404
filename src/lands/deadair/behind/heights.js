@@ -11,28 +11,29 @@ const S = Math.sin
 const loud = new Set(['thud', 'crack', 'bell', 'pop', 'roar', 'applause', 'clang', 'boom'])
 
 // A forest of aerials on the next ridge. Now and then all of them turn at once, as if somebody had spoken there.
-// `n` says how far they are turned: 0 is edge on, 4 is broadside.
+// `n` says how far they are turned: 0 is edge on, 4 is broadside. They stay darker than the aerials one can reach.
 const tree = noisy(96, 170, ({ d }, n) => {
-  d(5, 46, 0, 4, 170)
-  d(8, 46, 0, 2, 170)
+  d(3, 46, 0, 4, 170)
+  d(4, 46, 0, 2, 170)
   for (const [y, reach] of [
     [8, 26],
     [30, 44],
     [54, 34],
   ]) {
     const half = Math.max(3, (reach * n) / 4)
-    d(6, 48 - half, y, half * 2, 3)
+    d(4, 48 - half, y, half * 2, 3)
     for (let k = -3; k <= 3; k++)
-      d(k % 2 ? 4 : 7, 48 + (half * k) / 3 - 1, y - 8 + Math.abs(k), 3, 18 - Math.abs(k) * 2)
+      d(k % 2 ? 3 : 4, 48 + (half * k) / 3 - 1, y - 8 + Math.abs(k), 3, 18 - Math.abs(k) * 2)
   }
   for (let y = 90; y < 170; y += 16) d(3, 40, y, 16, 2)
 })
 const stands = [-330, -236, -150, -52, 44, 150, 226, 330]
 const rests = 24
-const ridge = (name, x, y, rooms) => ({
+/** `floor` is the row of the floor they stand behind, where they end. */
+const ridge = (name, x, floor, rooms) => ({
   on: 'ridge',
   x,
-  y,
+  y: yOf(floor + 1),
   rooms,
   act: {
     name,
@@ -56,11 +57,16 @@ const ridge = (name, x, y, rooms) => ({
     hold(it) {
       it.turn = 0.4
     },
-    paint(it, { ctx }, { w }) {
+    paint(it, { ctx }, { w, dy, left, right, top }) {
       const look = lookOf(it, w)
       const n = R(4 * Math.abs(S(it.turn * Math.PI)))
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(left, top, right - left, yOf(floor) + 6 - dy - top)
+      ctx.clip()
       for (const [k, u] of stands.entries())
         tree(ctx, it.homeX + u, it.homeY + 30 + 46 * speck(k, 1, 69), { n, look, dir: k % 2 ? -1 : 1 })
+      ctx.restore()
     },
   },
 })
@@ -178,8 +184,8 @@ const drying = {
 }
 
 export const heights = [
-  ridge('ridge-deck', xOf(140), yOf(17), [names.deck]),
-  ridge('ridge-aerials', xOf(140), yOf(37), [names.aerials]),
+  ridge('ridge-deck', xOf(140), 16, [names.deck]),
+  ridge('ridge-aerials', xOf(140), 36, [names.aerials]),
   balloons,
   drying,
 ]

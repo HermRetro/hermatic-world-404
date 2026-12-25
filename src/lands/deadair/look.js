@@ -13,7 +13,7 @@ import {
 import { summit } from './look/summit.js'
 import { develop } from './look/develop.js'
 import { materials } from './look/materials.js'
-import { numeral, step } from './look/numerals.js'
+import { numeral, rims, step } from './look/numerals.js'
 import { noise } from './look/screen.js'
 import { papered, wall } from './look/walls.js'
 import { xOf, yOf } from './places.js'
@@ -38,6 +38,11 @@ function life(ctx, scene) {
   numeral(ctx, scene)
 }
 
+function edges(ctx, scene) {
+  rims(ctx, scene)
+  step(ctx, scene)
+}
+
 const passes = [boards, grown, aerials, doorways, rail]
 
 export const look = {
@@ -52,6 +57,6 @@ export const look = {
   air: false,
   screen: noise,
   life,
-  front: step,
+  front: edges,
   water: {},
 }

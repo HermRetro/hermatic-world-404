@@ -39,6 +39,8 @@ const boom = {
     },
     step(it, w, dt) {
       const seen = stood(it, w) > 1.2 || it.age > 16
+      // They stay in the calm rooms.
+      if (!it.near) it.over = true
       it.low = toward(it.low, seen ? 0 : 1, dt * (seen ? 0.9 : 0.35))
       if (it.age > 2 && it.low === 0) it.over = true
       const at = behindOf(it, w, { x: w.hero.x + it.side * 150, y: w.hero.y - lift - 210 })
@@ -56,7 +58,8 @@ const boom = {
   },
 }
 
-// A studio camera on its wheels goes past close in front, and whoever sits on it turns the lens after her.
+// A studio camera on its wheels goes past close in front, and whoever sits on it turns the lens after her. It is so
+// near that its wheels are under the picture, and it passes below her face and the screens.
 const dolly = once(250, 230, (b) => {
   const { d, disk } = b
   for (const x of [46, 128, 204]) {
@@ -106,14 +109,14 @@ const camera = {
     lasts: 5,
     begin(it, w) {
       it.way = w.hero.dir
-      const at = { x: w.hero.x - it.way * (w.reduced ? 260 : 480), y: w.hero.y + 96 }
+      const at = { x: w.hero.x - it.way * (w.reduced ? 260 : 480), y: w.hero.y + 200 }
       Object.assign(it, behindOf(it, w, at))
       w.noise('wheels', w.hero.x - it.way * 200, w.hero.y, { volume: 0.5 })
     },
     hold() {},
     step(it, w, dt) {
       it.x += it.way * 120 * dt
-      it.over = (it.x - alongOf(it, w) * it.layer.rate) * it.way > 460
+      it.over = !it.near || (it.x - alongOf(it, w) * it.layer.rate) * it.way > 460
     },
     paint(it, { ctx }) {
       ctx.save()

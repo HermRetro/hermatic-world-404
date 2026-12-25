@@ -11,7 +11,7 @@ const tones = new Map()
 function toneOf(color) {
   if (!tones.has(color)) {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
-    tones.set(color, living[color !== ink && r * 0.3 + g * 0.6 + b * 0.1 > 92 ? 1 : 0])
+    tones.set(color, living[color !== ink && r * 0.3 + g * 0.6 + b * 0.1 > 130 ? 1 : 0])
   }
   return tones.get(color)
 }

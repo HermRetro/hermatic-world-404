@@ -7,6 +7,7 @@ import { channelOf, tune } from '../channels.js'
 import { xOf, yOf } from '../places.js'
 import { programmes } from '../rooms/programmed.js'
 import { prompts } from '../../words.js'
+import { marker } from '../../../interiors/trail.js'
 
 // The piece of the moon hangs from two wheels on the rail of its store, and the way out to the open roof leads
 // through four walls, each of which belongs to one programme. As soon as she sits on it, it rolls until a wall is in
@@ -156,6 +157,12 @@ const kind = {
     b.d(ink, x - 31, rail + 5, 62, 4)
     b.d(iron[1], x - 30, rail + 6, 60, 2)
   },
+  // While she rides, the world draws no sign over what E would do.
+  near(it, b, w, t) {
+    if (!it.trip?.prompt()) return
+    const cord = near(it, w.hero)
+    marker(b, cord.x + 18, w.hero.y - 50, t, true)
+  },
 }
 
 const near = (it, h) =>
@@ -184,6 +191,9 @@ function roll(it, w, dt, stops) {
       })
       moon.jolt = 0.2
     }
+    // The cord beside it swings: that is what turns walls.
+    const cord = it.v > 0 && near(it, moon)
+    if (cord) cord.tug = 1
     it.v = 0
     return
   }

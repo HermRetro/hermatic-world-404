@@ -34,7 +34,10 @@ export const sunEye = {
     },
     step(it, w, dt) {
       const before = it.open
-      it.open = toward(it.open, stood(it, w) > 7 ? 1 : 0, dt * (stood(it, w) > 1 ? 0.45 : 1.6))
+      // It does not look while somebody reads the weather before it.
+      const read = it.land.state.behind.far.some((one) => one.act.name === 'announcer' && one.shown > 0)
+      const calm = stood(it, w) > 1 && !read
+      it.open = toward(it.open, calm && stood(it, w) > 7 ? 1 : 0, dt * (calm ? 0.45 : 1.6))
       Object.assign(it, onStrip(it, w, sun))
       if (before < 0.5 && it.open >= 0.5) heard(it, w, 'great-breath', { volume: 0.4 })
     },
@@ -218,10 +221,10 @@ export const looksDown = {
 }
 
 // The Quiz. A lamp looks for her on the curtain, and when it has her there is applause from somewhere.
+// Only its rim, or whoever sits before it would melt into the light.
 const beam = noisy(132, 132, ({ disk }) => {
-  disk(2, 66, 66, 66)
-  disk(3, 66, 66, 60)
-  disk(4, 66, 66, 48)
+  disk(4, 66, 66, 66)
+  disk(0, 66, 66, 60)
 })
 const searches = 46
 export const lamp = {

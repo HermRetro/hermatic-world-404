@@ -156,11 +156,11 @@ test('Green room: whoever waits in the hide for the Quiz is behind its curtain',
   run('', 60)
   run('right', 200)
   assert.ok(colOf(h.x) < 56, 'the curtain is shut: ' + where())
-  to(51)
+  to(52.5)
   run('', 60)
   assert.ok(w.found.has('odd:deadair'))
   // The sandwich belongs to the Quiz, and one can take it along.
-  to(53.6)
+  to(54.6)
   const sandwich = find('sandwich')
   for (let i = 0; i < 4 && w.carried !== sandwich; i++) use(30)
   assert.ok(w.carried === sandwich, w.target(h)?.label)

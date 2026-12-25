@@ -2,6 +2,7 @@ import { behindOf, frontOf, sound } from '../../kit/behind/stage.js'
 import { smooth } from '../../kit/behind/marks.js'
 import { noisy } from '../look/ghosts.js'
 import { murmurs } from '../texts.js'
+import { yOf } from '../places.js'
 import { channel, lookOf, names, stood } from './where.js'
 
 // Whoever stands for five seconds is read the weather by somebody as large as the wall. He looks at his sheet, and
@@ -66,11 +67,28 @@ const line = (it, w, n) =>
     ? murmurs.shipping[(w.visits(it.land.id) * 4 + n) % murmurs.shipping.length]
     : murmurs.announcer[n]
 
+// He is as large as the wall, so he needs a piece of it for himself: not where somebody else has the picture clear, and
+// not up where the walkers of Nature go, whose backs are as light as his desk.
+const walkersAt = yOf(64)
+const alone = (it, w) =>
+  !(channel(it) === 3 && w.hero.y < walkersAt) &&
+  !w.awake.some(
+    (one) =>
+      one.land === it.land &&
+      one.clears > 40 &&
+      w.here(one, false) &&
+      Math.hypot(one.x - w.hero.x, one.y - w.hero.y) < 200,
+  )
+
 export const announcer = {
   on: 'air',
   rooms: [names.hall, names.snow],
   // On the fifth channel nobody reads anything.
-  comes: { when: (w, it) => stood(it, w) > 5 && channel(it) < 5, perVisit: 1, rest: 900 },
+  comes: {
+    when: (w, it) => stood(it, w) > 5 && channel(it) < 5 && alone(it, w),
+    perVisit: 1,
+    rest: 900,
+  },
   act: {
     name: 'announcer',
     large: true,

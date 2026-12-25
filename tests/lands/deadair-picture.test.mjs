@@ -48,6 +48,25 @@ test('Whoever stands is read the weather once, and one step makes him go', () =>
   assert.equal(he.here, false, 'once a visit')
 })
 
+test('He keeps away from the walkers, from the kitchen, and from the sun while it looks', () => {
+  for (const [knob, place, seconds] of [
+    [3, at(50, 60), 9],
+    [2, at(79, 68), 9],
+    [1, hall, 40],
+  ]) {
+    const { land, w, run } = on(knob, place)
+    const [he, eye] = [actor(land, 'announcer'), actor(land, 'sun-eye')]
+    let looked = false
+    for (let n = 0; n < seconds * 12; n++) {
+      run('', 10)
+      if (knob > 1) assert.equal(he.here, false, `on ${knob}, ${w.hero.x}, ${w.hero.y}`)
+      else assert.ok(he.shown < 0.5 || eye.open === 0, 'never two large ones at once')
+      looked ||= eye.open === 1
+    }
+    if (knob === 1) assert.ok(looked, 'the sun has its turn after him')
+  }
+})
+
 test('On Nature a head comes down to whoever sits, and goes up again when she rises', () => {
   const { land, w, run } = on(3)
   const head = actor(land, 'looks-down')

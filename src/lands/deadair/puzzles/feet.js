@@ -40,7 +40,9 @@ function wiped(w, it) {
   const reader = it.land.things.find((one) => one.name === 'reader')
   if (it.praised || !reader || !w.awake.includes(reader) || !w.here(reader)) return
   it.praised = true
-  w.say(people.reader.wiping, reader)
+  // She is a floor below: it comes from the boards over her, or it would be said outside the picture.
+  const { land, x, y, voice } = reader
+  w.say(people.reader.wiping, { land, x, y, h: 0, voice })
 }
 
 // Full, with a skin on it, for as long as he is out in the snow.
