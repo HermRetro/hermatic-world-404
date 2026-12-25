@@ -1,0 +1,81 @@
+import { ink } from '../../../art/brush.js'
+import { emit } from '../../../lighting/lights.js'
+import { decor } from '../../kit/paint/decor.js'
+import { channelOf, tune } from '../channels.js'
+import { figure } from '../look/numerals.js'
+
+const [wide, tall] = [46, 62]
+
+// Iron, on a stand of its own, and an aerial bent by somebody who gave up.
+const box = decor({
+  w: wide,
+  h: tall,
+  layer: -3,
+  paint({ d, line }) {
+    for (const x of [8, 34]) {
+      d(ink, x - 1, 46, 6, 16)
+      d('#7d7497', x, 46, 4, 15)
+      d('#a9a2c0', x, 46, 1, 15)
+    }
+    d(ink, 7, 54, 32, 4)
+    d('#605878', 8, 55, 30, 2)
+    line(ink, 22, 16, 10, 1, 3)
+    line(ink, 23, 16, 37, 4, 3)
+    line('#a9a2c0', 23, 16, 11, 2, 1)
+    line('#a9a2c0', 24, 16, 38, 5, 1)
+    d(ink, 1, 14, 44, 34)
+    d('#605878', 2, 15, 42, 32)
+    d('#a9a2c0', 2, 15, 42, 1)
+    d('#7d7497', 3, 16, 40, 2)
+    d('#3a3656', 2, 44, 42, 3)
+    d('#242644', 5, 19, 28, 24)
+    d(ink, 6, 20, 26, 22)
+    // The knob, and slots for the sound.
+    for (const y of [32, 35, 38]) d('#3a3656', 36, y, 6, 1)
+    d(ink, 35, 20, 8, 8)
+  },
+}).paint
+
+// Where the mark of the knob points, a click at a time.
+const marks = [
+  [1, 5],
+  [1, 2],
+  [3, 1],
+  [5, 2],
+  [5, 5],
+]
+const showing = 4
+
+const kind = {
+  reach: 18,
+  layer: -3,
+  sign: { y: -4 },
+  start(it) {
+    it.near = 0
+  },
+  prompt: () => 'Turn',
+  use(it, w) {
+    return tune(it.land, w) ? 'operate' : undefined
+  },
+  step(it, w, dt) {
+    const close = Math.abs(w.hero.x - it.x) < 70 && Math.abs(w.hero.y - it.y) < 60
+    if (close || w.time - it.land.state.turned < showing) it.near = showing
+    else it.near = Math.max(0, it.near - dt)
+  },
+  light: (it) => ({ x: it.x - 4, y: it.y - 31, radius: 46 }),
+  paint(it, b, w, t) {
+    box(it, b, w, t)
+    const [x, y] = [Math.round(it.x) - wide / 2, Math.round(it.y) - tall]
+    const channel = channelOf(it.land.state)
+    b.d('#c57351', x + 36, y + 21, 6, 6)
+    b.d('#ffcc87', x + 35 + marks[channel - 1][0], y + 20 + marks[channel - 1][1], 1, 1)
+    // The picture itself is too small to follow from outside: a light tone, and its number on it.
+    b.d('#3f5f7d', x + 7, y + 21, 24, 20)
+    for (let v = 0; v < 20; v += 4) b.d('#4d7292', x + 7, y + 21 + v, 24, 1)
+    if (it.near) figure(b, channel, x + 14, y + 23, 3, '#fff3bb')
+    emit(b.ctx, it.x - 4, it.y - 31, 46, '#8fb4d0', 0.5)
+  },
+}
+
+/** A television with a knob: E turns the whole land one channel on. It stands on every one of them. */
+export const set = (options = {}) => ({ kind, w: 40, h: 46, clears: 34, ...options })
