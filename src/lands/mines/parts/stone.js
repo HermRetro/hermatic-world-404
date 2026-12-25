@@ -12,6 +12,8 @@ import { isBell, ranges, sing } from './voices.js'
 // from its foot to its tip in a third of a second and sinks. For four seconds it is spent, and one sees it
 // fill up again from the foot.
 const [sweep, sinks, filling, rested] = [0.35, 1.3, 1.5, 4]
+const leaned = 2.4
+const R = Math.round
 
 /** Whether it has filled up again and would ring now. */
 export const ready = (it, w) => w.time - it.rang >= rested
@@ -26,6 +28,35 @@ function rising(ctx, image, x, y, w, h, share) {
   ctx.clip()
   image(ctx, x, y)
   ctx.restore()
+}
+
+function body(it, { ctx }, share, full) {
+  const { dull, lit, spent } = drawing(it.voice, it.size)
+  if (full < 1) spent(ctx, it.x, it.y)
+  if (full === 1) dull(ctx, it.x, it.y)
+  else rising(ctx, dull, it.x, it.y, it.w, it.h, full)
+  rising(ctx, lit, it.x, it.y, it.w, it.h, share)
+}
+
+// How many pixels its tip is out of true, and to which side.
+function leanOf(it, w) {
+  const u = it.leans ? (w.time - it.leans.from) / leaned : 1
+  return u < 1 ? it.leans.way * R(3 * Math.sin(u * Math.PI)) : 0
+}
+
+// Its foot stays where it is: the higher a piece of it, the farther it goes along.
+function leaning(it, { ctx }, lean, draw) {
+  const pieces = Math.abs(lean) + 1
+  for (let n = 0; n < pieces; n++) {
+    const [low, high] = [n, n + 1].map((k) => R(((it.h + 4) * k) / pieces))
+    ctx.save()
+    ctx.translate(Math.sign(lean) * n, 0)
+    ctx.beginPath()
+    ctx.rect(it.x - it.w, it.y - high, 2 * it.w, high - low + (n ? 0 : 4))
+    ctx.clip()
+    draw()
+    ctx.restore()
+  }
 }
 
 // How far up it shines, 0 to 1, and how far it has filled up again.
@@ -93,6 +124,8 @@ export const kind = {
     return 'operate'
   },
   hear(it, w, call) {
+    // The one tone that is in none of them, see chin.js: for a moment they all lean towards whoever has it.
+    if (call.name === 'hum') it.leans = { from: w.time, way: Math.sign(call.x - it.x) }
     if (call.voice !== it.voice && !isBell(call)) return
     // One sound wakes it once, by whatever ways it comes back. Else it is spent when it is wanted.
     const [first] = call.through
@@ -113,13 +146,11 @@ export const kind = {
   // Under water it is drawn after the water, or one would not find it.
   over: (it, b, w) => it.wet && kind.show(it, b, w),
   show(it, b, w) {
-    const { dull, lit, spent } = drawing(it.voice, it.size)
     if (it.slung) sling(it, b)
     const [share, full] = [lightOf(it, w), fillOf(it, w)]
-    if (full < 1) spent(b.ctx, it.x, it.y)
-    if (full === 1) dull(b.ctx, it.x, it.y)
-    else rising(b.ctx, dull, it.x, it.y, it.w, it.h, full)
-    rising(b.ctx, lit, it.x, it.y, it.w, it.h, share)
+    const lean = leanOf(it, w)
+    if (lean) leaning(it, b, lean, () => body(it, b, share, full))
+    else body(it, b, share, full)
     const sung = w.on(null, 'mines/heart') ? 0.25 : 0
     const rest = 0.2 + 0.35 * full + sung
     emit(b.ctx, it.x, it.y - it.h / 2, it.radius, tones[it.voice].glow, rest + 0.75 * share)

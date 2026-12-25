@@ -182,6 +182,13 @@ test('Whoever sits still over the Old One has a chin beside her, and it hums whe
   assert.ok(came)
   press(game, 2)
   assert.ok(calls.some((call) => call.name === 'hum'))
+  // The one tone that is in no crystal: played to them, they lean over to her, and none of them rings.
+  const stones = begin(85.5, 44)
+  stones.w.call('hum', stones.h.x, stones.h.y - 24, stones.h, 256)
+  stones.wait(0.8)
+  const near = stones.land.things.filter((it) => it.leans)
+  assert.ok(near.length > 1)
+  assert.ok(near.every((it) => it.leans.way === Math.sign(stones.h.x - it.x) && !(it.rang > 0)))
 })
 
 test('In the seat in the heart she hears where something is left, and nothing when all is found', () => {
