@@ -26,7 +26,15 @@ export function edges(b, s, k) {
       if (side < 0 ? y < s.floor(0) : y < s.floor(15)) continue
       if (!s.open(0, 1) || y <= s.roof(side < 0 ? 0 : 15)) {
         const out = R(3.4 * drift(y * 0.09, s.col, 31) + 1.5 * drift(y * 0.31, s.col, 32) - 0.6)
-        const x = side < 0 ? s.x - 8 - out : s.x + 7 + out
+        // The plum side ends round, above under a last bit of light.
+        const top = side > 0 && s.open(0, -1) ? y - s.floor(15) : 9
+        const low = side > 0 && s.open(0, 1) && s.open(side, 1) ? s.roof(15) - y : 9
+        const x = side < 0 ? s.x - 8 - out : s.x + 7 + out - Math.max(0, 3 - top) - Math.max(0, 3 - low)
+        if (top < 3) {
+          b.d(top < 1 ? '#ffcc87' : '#c57351', x - 9, y, 10, 1)
+          b.d(ink, x + 1, y, 1, 1)
+          continue
+        }
         // From the air inwards: ink, light, wood.
         const run = [[ink, 1], [tones[0], side < 0 && sky ? 1 : 2], [tones[1], 2], [tones[2], 3]] // prettier-ignore
         let u = -1
@@ -51,6 +59,16 @@ export function seams(b, s, k) {
     [0, 1],
   ]) {
     const other = signAt(c + i, r + j)
+    // Down lies over the wood where the Hill leans on a tree.
+    if (other === '&' && i && !s.open(i, -1)) {
+      for (let n = 0; n < 2; n++) {
+        const [x, y] = [s.x + i * (5 - 3 * s.chance()), s.y + 3 + n * 8]
+        b.disk('#47304c', x, y, 9, 7)
+        b.disk('#2d2140', x + i, y - 1.5, 8, 6)
+        b.d('#38284a', x, y - 4, 1, 6)
+      }
+      continue
+    }
     if (other !== '+' && other !== '@') continue
     // Not where one walks over it.
     if (i && s.open(i, -1)) continue
