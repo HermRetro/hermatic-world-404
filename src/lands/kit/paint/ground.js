@@ -252,6 +252,14 @@ function wallOf(land, x0, y0) {
   }
 }
 
+// Where two materials that mingle meet, the line between them wanders, with crumbs of each in the other.
+function beside(i, x, y) {
+  const dust = speck(x, y, 7) * 8 - 4
+  const across = Math.round(6 * Math.sin(y * 0.083) + 3 * Math.sin(y * 0.23 + 1) + dust)
+  const along = Math.round(6 * Math.sin(x * 0.077) + 3 * Math.sin(x * 0.21 + 2) + dust)
+  return mask[i + along * full + across]
+}
+
 function colour(land, x0, y0, image) {
   const { materials } = land.look
   const wall = wallOf(land, x0, y0)
@@ -267,9 +275,16 @@ function colour(land, x0, y0, image) {
       const m = mask[i]
       if (m >= foreign) continue
       const wx = same(land, x0 + x)
-      out[y * cell + x] = m
-        ? (materials[m] ?? fallback).tone(wx, wy, up[i], down[i], side[i])
-        : wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
+      if (!m) {
+        out[y * cell + x] = wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
+        continue
+      }
+      let matter = materials[m] ?? fallback
+      if (matter.mingles) {
+        const other = materials[beside(i, wx, wy)]
+        if (other?.mingles) matter = other
+      }
+      out[y * cell + x] = matter.tone(wx, wy, up[i], down[i], side[i])
     }
   }
 }

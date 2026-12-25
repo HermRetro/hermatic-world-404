@@ -172,6 +172,8 @@ A pass is `(b, spot, kinds, scene) => void` and runs for every square near a pai
 
 `b` is the brush of the old trails (`src/art/brush.js`): `b.d(color, x, y, w, h)`, `line`, `disk`, `rock`, `pine`, `tuft`, `hanging`, `post`. `emit(ctx, x, y, radius, color, power)` from `src/lighting/lights.js` makes a light: call it where the lamp is drawn, every frame. In rooms with `dark`, only what is lit can be seen. `still(w, h, paint)` and `decor({...})` in `kit/paint/decor.js` keep a drawing that never changes.
 
+Two materials of the same rock, one lit and one in the dark, may both say `mingles: true`: then the border between them wanders instead of following the squares.
+
 Painting must be the same in every browser and cheap: whole pixels, `fillRect` and `drawImage`, no gradients, no blur, no rotation, no canvas text.
 
 ## Trying things out
