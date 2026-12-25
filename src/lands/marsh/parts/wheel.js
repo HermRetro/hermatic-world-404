@@ -246,7 +246,7 @@ const seat = {
     bottom: it.y + 5,
     ledge: true,
   }),
-  prompt: (it, w) => (it.era === 'then' || w.hero.ride ? null : 'Sit'),
+  prompt: (it, w) => (w.hero.ride ? null : 'Sit'),
   use(it, w, h) {
     const trip = {
       land: it.land.id,
@@ -311,6 +311,9 @@ const seat = {
   },
 }
 
+// In the meadow there is nothing to do but to stand in one and to go on looking.
+const oldSeat = { ...seat, reach: 0, prompt: undefined, use: undefined }
+
 /** The wheel with its eight seats. `col`, `at` are column and row of its axle, `era: 'then'` the one of the old page. */
 export function wheel({ col, at, id, era = 'now' }) {
   const all = { col, at, free: true, x: 0, y: 0, era }
@@ -319,7 +322,7 @@ export function wheel({ col, at, id, era = 'now' }) {
     ...Array.from({ length: seats }, (_, n) => ({
       ...all,
       id: `${id}:${n}`,
-      kind: seat,
+      kind: era === 'then' ? oldSeat : seat,
       n,
       w: 34,
       h: 46,
