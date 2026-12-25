@@ -127,8 +127,8 @@ const row = [
     },
     { dy: -8 },
   ),
-  at(55, 27, lamp({ look: 'paper', cord: 8 })),
-  at(52, 34, lamp({ look: 'paper', cord: 4, radius: 60 })),
+  at(55, 27, lamp({ look: 'paper', cord: 8, free: true, dy: -16 })),
+  at(52, 34, lamp({ look: 'paper', cord: 4, radius: 60, free: true, dy: -16 })),
   at(47, 36, label({ text: prints.missing, look: 'card', dx: -10, up: 17 })),
   // What they keep on the shelf: every teapot that ever fell over the edge, by size.
   stands(73, 26, 108, 34, (b, w, h) => {
@@ -315,29 +315,25 @@ const waiting = [
     },
     { dx: 4 },
   ),
-  at(
+  hangs(
     54,
     55,
-    toy({
-      id: 'waiting-clock',
-      w: 26,
-      h: 112,
-      layer: -3,
-      word: prompts.look,
-      lasts: 1.2,
-      does: (it, w) => void w.noise('tick', it.x, it.y - 90),
-      paint(b, x, y, u, it, t) {
-        slab(b, x - 2, y - 94, 4, 94, iron)
-        slab(b, x - 7, y - 4, 14, 4, iron)
-        const nod = u ? R(2 * Math.sin(u * Math.PI * 2)) : 0
-        dial(b, x + nod, y - 100, 11, null)
-        // Its pendulum has not been told.
-        const s = R(4 * Math.sin(t * 2.2))
+    26,
+    114,
+    (b, w, h) => {
+      slab(b, 11, h - 94, 4, 94, iron)
+      slab(b, 6, h - 4, 14, 4, iron)
+      dial(b, 13, h - 100, 11, null)
+    },
+    {
+      // Its pendulum has not been told.
+      live({ x, y }, b, w, t) {
+        const s = w.reduced ? 0 : R(4 * Math.sin(t * 2.2))
         b.line(brass[1], x, y - 88, x + s, y - 74, 1)
         b.disk(ink, x + s, y - 73, 3)
         b.disk(brass[2], x + s, y - 73, 2)
       },
-    }),
+    },
   ),
   at(51, 55, label({ text: signs.waitingRoom, look: 'card', dx: -4, up: 64 })),
   // Under the ledge on the other side: parcels for people who have moved.

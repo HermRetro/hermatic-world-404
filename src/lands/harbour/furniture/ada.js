@@ -188,4 +188,10 @@ const outside = [
   hangs(92, 14, 16, 18, (b) => sheet(b, 1, 2, 13, 15), { dx: 4 }),
 ]
 
-export const ada = [kitchen, bedroom, jars, outside, at(93, 13, lamp({ look: 'paper', cord: 6, dx: 4 }))]
+export const ada = [
+  kitchen,
+  bedroom,
+  jars,
+  outside,
+  at(93, 13, lamp({ look: 'paper', cord: 6, dx: 4, free: true, dy: -16 })),
+]

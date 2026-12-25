@@ -13,8 +13,10 @@ export const blue = ['#1c3560', '#2f7f97', '#6fa9bd']
 export const silk = ['#7a3344', '#b5533f', '#f39b57']
 export const hemp = ['#5a3745', '#8a5a4c', '#d48a59']
 
-/** A plain block with its outline: lit from above and from the left. */
-export function slab(b, x, y, w, h, [shade, face, light]) {
+/** A plain block with its outline: lit from above and from the left.
+ * @param {string[]} tone */
+export function slab(b, x, y, w, h, tone) {
+  const [shade, face, light] = tone
   b.d(ink, x - 1, y - 1, w + 2, h + 2)
   b.d(face, x, y, w, h)
   if (h > 4)

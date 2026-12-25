@@ -1,6 +1,7 @@
 import { behind, beyond, feet, ownSky } from './behind.js'
 import { finds } from './finds.js'
 import { furniture } from './furniture/index.js'
+import { furniture } from './furniture/index.js'
 import { lights } from './lights.js'
 import { signs } from './masts.js'
 import { look } from './look/index.js'

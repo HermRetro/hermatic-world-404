@@ -93,7 +93,7 @@ const scales = [
     { dx: -4 },
   ),
   // A lamp for the west, where the pails come up.
-  at(162, 24, lamp({ look: 'lantern', hang: true, cord: 22 })),
+  at(162, 26, lamp({ look: 'lantern', hang: true, cord: 22 })),
 ]
 
 /** The cell in the head of the needle: somebody has tried to keep a storm in jars. */
