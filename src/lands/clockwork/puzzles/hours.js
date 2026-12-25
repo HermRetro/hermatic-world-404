@@ -13,7 +13,7 @@ export const hours = [
   at(184, 40, hourPlate({ text: signs.cuckooTop })),
   at(184, 58, hourPlate({ text: signs.cuckooBottom })),
   // Over the trap in the shop hang only the three hours at which it leads on.
-  at(179, 32, hourPlate({ text: signs.shopGrating, dx: 8, chains: 22 })),
+  at(179, 32, hourPlate({ text: signs.shopGrating, dx: 36, chains: 22 })),
   at(163, 51, sign({ id: 'cuckoo-sign', text: signs.cuckooHouse, look: 'panel' })),
 
   at(180, 50, cuckooBird({ id: 'bird', dx: -8, dy: -10 })),

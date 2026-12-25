@@ -182,7 +182,7 @@ export const shed = [
   at(
     28,
     32,
-    wallClock,
+    { ...wallClock, dx: -8, dy: 15 },
     { ...hole({ art: 'clockwork-1', view: 'room' }) },
     { ...wallHands, dx: -8, dy: -22 },
   ),

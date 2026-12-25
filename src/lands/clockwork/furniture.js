@@ -121,6 +121,7 @@ export const furniture = [
   hang('balloon', 163, 24, 60),
   hang('tin', 169, 23, 24),
   hang('house', 177, 25, 20),
-  hang('roll', 182, 31, 20),
+  // Under the plate of hours, whose numerals it lights.
+  hang('roll', 182, 31, 31),
   hang('balloon', 187, 31, 14, { radius: 90 }),
 ]
