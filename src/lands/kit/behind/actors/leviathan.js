@@ -1,6 +1,6 @@
 import { airs } from '../tones.js'
 import { halo, limb, once, rippled, smooth, toward } from '../marks.js'
-import { seen } from '../stage.js'
+import { alongOf, seen } from '../stage.js'
 import { wings, seldom } from './usual.js'
 
 const S = Math.sin
@@ -80,7 +80,7 @@ export function leviathan({ way = -1, pace = 17, air = airs.deep.mid, ...rest } 
       fade: 3,
       lasts: 14,
       begin(it, w) {
-        it.x = w.hero.x * it.layer.rate - (w.reduced ? 0 : way * (wings + 160))
+        it.x = alongOf(it, w) * it.layer.rate - (w.reduced ? 0 : way * (wings + 160))
         it.sunk = 0
         it.fright = 0
       },

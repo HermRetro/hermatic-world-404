@@ -5,14 +5,14 @@ import { speck } from '../paint/raster.js'
 // picture, and sheets of ready-made noise.
 const tile = 256
 
-function noise([dark, bright]) {
+function noise([dark, bright, wide, high]) {
   const image = canvas(tile, tile)
   const ctx = image.getContext('2d')
   ctx.fillStyle = dark
   ctx.fillRect(0, 0, tile, tile)
   ctx.fillStyle = bright
-  for (let y = 0; y < tile; y += 2)
-    for (let x = 0; x < tile; x += 2) if (speck(x >> 1, y >> 1) < 0.5) ctx.fillRect(x, y, 2, 2)
+  for (let y = 0; y < tile; y += high)
+    for (let x = 0; x < tile; x += wide) if (speck(x, y) < 0.5) ctx.fillRect(x, y, wide, high)
   return image
 }
 
@@ -59,22 +59,35 @@ export function plain() {
     if (!kept.has(key)) kept.set(key, noise(pair))
     return kept.get(key)
   }
-  return (picture, one, { ox, oy }, t) => {
+  // Only a tint: the picture stays, so that nobody has to look for the ground. A hush makes it fainter.
+  function snowed(ctx, picture, one, { ox, oy }, { hush, moved }) {
+    const grain = [one.grain, one.grain].flat().slice(0, 2)
+    ctx.globalCompositeOperation = 'multiply'
+    lay(ctx, sheetOf(['#2b3657', '#7f8fbf', ...grain]), -ox, -oy)
+    ctx.globalCompositeOperation = 'lighter'
+    lay(ctx, sheetOf([...one.air, ...grain]), -moved[0], -moved[1])
+    ctx.globalCompositeOperation = 'source-over'
+    ctx.globalAlpha = 0.6 * hush
+    lay(ctx, sheetOf([...one.air, ...grain]), -moved[0], -moved[1])
+    ctx.globalAlpha = 1
+    for (const { x, y, r } of one.clear)
+      for (let v = Math.floor((y - r) / 8) * 8; v < y + r; v += 8) {
+        const half = Math.sqrt(Math.max(0, r * r - (v + 4 - y) ** 2))
+        const from = Math.max(0, Math.round((x - half) / 8) * 8 - ox)
+        const to = Math.min(picture.width, Math.round((x + half) / 8) * 8 - ox)
+        if (to > from && v >= oy)
+          ctx.drawImage(picture, from, v - oy, to - from, 8, from, v - oy, to - from, 8)
+      }
+  }
+  return (picture, one, view, come) => {
     const { width, height } = picture
     if (sheet?.width !== width || sheet.height !== height) sheet = canvas(width, height)
     const ctx = sheet.getContext('2d')
     ctx.globalCompositeOperation = 'copy'
     ctx.drawImage(picture, 0, 0)
     ctx.globalCompositeOperation = 'source-over'
-    if (one.kind !== 'snow') tints[one.kind](ctx, one)
-    else {
-      // Bright things carry their own noise, laid over the noise of the air.
-      ctx.globalCompositeOperation = 'multiply'
-      lay(ctx, sheetOf(['#2b3657', '#7f8fbf']), -ox, -oy)
-      ctx.globalCompositeOperation = 'lighter'
-      lay(ctx, sheetOf(one.air), 0, -Math.floor(t * one.drift))
-      ctx.globalCompositeOperation = 'source-over'
-    }
+    if (one.kind === 'snow') snowed(ctx, picture, one, view, come)
+    else tints[one.kind](ctx, one)
     return sheet
   }
 }

@@ -2,7 +2,7 @@ import { tumble } from '../loads/tumble.js'
 import { rehome } from '../loads/holders.js'
 import { shining } from './faces.js'
 import { hop, sound, travel } from './moves.js'
-import { follow } from './followers.js'
+import { follow, shifted } from './followers.js'
 import { work } from './habits.js'
 import { fill } from './hole.js'
 import { accompany, lonely, part, replaced } from './company.js'
@@ -88,6 +88,9 @@ export const kind = {
     if (it.stands) w.company.add(it)
     else w.company.delete(it)
   },
+
+  follows: (it) => it.mode === 'follow',
+  shifted,
 
   step(it, w, dt) {
     if (it.mode === 'home') return

@@ -40,6 +40,19 @@ const sky = 255
 const foreign = 254
 const ground = (m) => m > 0 && m < sky
 
+/**
+ * Rock, dust and mushrooms take their looks from where they are. `look.repeats: 1280` makes them the same
+ * again every so many pixels, for a land where one place is meant to look like another. Whole cells of 256.
+ */
+const same = (land, x) => {
+  const { repeats } = land.look
+  return repeats ? land.left + ((((x - land.left) % repeats) + repeats) % repeats) : x
+}
+const alike = (land, c) => {
+  const { repeats } = land.look
+  return repeats ? c % (repeats / size) : c
+}
+
 function carve(land, page, x0, y0, cover) {
   const { cols, rows, owner, bits, stuff, lean } = page
   const { materials } = land.look
@@ -56,6 +69,7 @@ function carve(land, page, x0, y0, cover) {
     const y = topOf(land.row0 + r) - top
     for (let c = c0; c < c0 + span; c++) {
       const i = at(c, r)
+      const like = alike(land, c)
       const x = leftOf(land.col0 + c) - left
       if (owner[i] < 0 || stuff[i] === nothing) {
         for (let v = Math.max(0, y); v < Math.min(full, y + size); v++)
@@ -98,7 +112,10 @@ function carve(land, page, x0, y0, cover) {
             if (value && (west || east)) {
               const wy = base + v
               const worn =
-                1.6 + 1.5 * Math.sin(wy * 0.21 + c * 2) + 1.1 * Math.sin(wy * 0.63 + c) + speck(c, wy, 1)
+                1.6 +
+                1.5 * Math.sin(wy * 0.21 + like * 2) +
+                1.1 * Math.sin(wy * 0.63 + like) +
+                speck(like, wy, 1)
               const round = Math.max(cap ? 4 - (v - a) : 0, foot ? 6 - (b - 1 - v) : 0)
               const bite = cap && v - a < 5 ? Math.max(0, round - 1) : Math.max(worn, round)
               if (west && u < bite && wy < westTo && wy >= westFrom) value = 0
@@ -209,7 +226,7 @@ function colour(land, x0, y0, image) {
     for (let x = first; x < last; x++, i++) {
       const m = mask[i]
       if (m >= foreign) continue
-      const wx = x0 + x
+      const wx = same(land, x0 + x)
       out[y * cell + x] = m
         ? (materials[m] ?? fallback).tone(wx, wy, up[i], down[i], side[i])
         : wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
@@ -244,7 +261,7 @@ function spots(b, land, page, x0, y0, draw, scene) {
         row,
         flags,
         stuff: stuff[i],
-        chance: () => speck(col, row, 31 + n++),
+        chance: () => speck(land.col0 + alike(land, c), row, 31 + n++),
         open: (dc, dr) => !full(c + dc, r + dr),
         is: (dc, dr, bit) => {
           const a = c + dc
@@ -283,7 +300,7 @@ export function* sitting(around, x0, y0, { page: name = 'now', old = false, cove
   ctx.beginPath()
   ctx.rect(land.left, land.top, land.right - land.left, land.bottom - land.top)
   ctx.clip()
-  const b = brush(ctx, 9000 + Math.abs(x0 * 7 + y0 * 13))
+  const b = brush(ctx, 9000 + Math.abs(same(land, x0) * 7 + y0 * 13))
   for (const pass of land.look.passes) {
     spots(b, land, page, x0, y0, pass, { old, cover, land, page: name })
     yield

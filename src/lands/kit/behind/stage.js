@@ -13,22 +13,28 @@ const R = Math.round
 // instead of the camera, which only exists where somebody is watching.
 export const lift = 44
 
+/**
+ * Where she would be if she had never been moved to a place that looks the same (`w.shift`). Whatever is
+ * far away asks with this x, so that it goes on without a break.
+ */
+export const alongOf = (it, w) => w.hero.x - (it.land.shifted ?? 0)
+
 /** Where something in a layer appears to her, counted from the middle of the picture. */
 export function seen(it, w) {
   const { rate } = it.layer
-  return { x: it.x - w.hero.x * rate, y: it.y - (w.hero.y - lift) * rate }
+  return { x: it.x - alongOf(it, w) * rate, y: it.y - (w.hero.y - lift) * rate }
 }
 
 /** The spot in a layer that lies right behind a place in the world, from where she is now. */
 export function behindOf(it, w, { x, y }) {
   const away = 1 - it.layer.rate
-  return { x: x - w.hero.x * away, y: y - (w.hero.y - lift) * away }
+  return { x: x - (it.land.shifted ?? 0) - alongOf(it, w) * away, y: y - (w.hero.y - lift) * away }
 }
 
 /** The place in the world that something in a layer appears at. */
 export function frontOf(it, w) {
   const away = 1 - it.layer.rate
-  return { x: it.x + w.hero.x * away, y: it.y + (w.hero.y - lift) * away }
+  return { x: it.x + (it.land.shifted ?? 0) + alongOf(it, w) * away, y: it.y + (w.hero.y - lift) * away }
 }
 
 /** The height of the ground of its layer at `x`, for whatever stands or walks there. */
@@ -158,14 +164,16 @@ function finish(strip, limit = Infinity) {
 /** What a painter needs to know about the picture, in the pixels of one layer. */
 function frame(ctx, layer, scene, alpha) {
   const { ox, oy, W, H, w } = scene
-  const dx = R((ox + W / 2) * (1 - layer.rate))
-  const dy = R((oy + H / 2) * (1 - layer.rate))
+  const { shifted = 0 } = scene.land
+  const dx = R((ox - shifted + W / 2) * (1 - layer.rate)) + shifted
+  // With reduced motion time stands still behind her.
+  const t = w.reduced ? 0 : scene.t
+  const dy = R((oy + H / 2) * (1 - layer.rate) + (layer.sways?.(w, t) ?? 0))
   const left = ox - dx
   const top = oy - dy
   return {
     ctx,
-    // With reduced motion time stands still behind her.
-    t: w.reduced ? 0 : scene.t,
+    t,
     w,
     dx,
     dy,

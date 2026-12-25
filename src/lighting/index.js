@@ -43,6 +43,8 @@ export function lighting(ctx, avatar, redraw) {
         ox,
         oy,
         t,
+        // Where she was moved to a place that looks the same, the air has not moved.
+        slid: g.wild?.shifted ?? 0,
         reduced,
         hero,
         turned: g.hero.turned,

@@ -12,7 +12,7 @@ const coming = skyline()
 // Sample each strip independently. Drops end on the contour they hit, even
 // when the player is halfway down a shaft or looking across a region border.
 export function weather(batch, scene) {
-  const { g, ox, oy, W, H, room, t, reduced, phone, clear = 1 } = scene
+  const { g, ox, oy, W, H, room, t, reduced, phone, clear = 1, slid = 0 } = scene
   if (room) return
   const local = forecastAt(g.world, ox + W / 2)
   const shade = clear * (0.16 * local.darkness + 0.15 * local.rain + 0.11 * local.gust)
@@ -22,17 +22,19 @@ export function weather(batch, scene) {
   const land = coming(g.wild, scene, t)
   for (let cell = Math.floor((ox - 40) / 64); cell * 64 < ox + W + 40; cell++) {
     const origin = cell * 64
+    // The same strip of air where she was moved to a place that looks the same.
+    const strip = cell - slid / 64
     // A whole covered strip can be skipped, allowing room for wind drift.
     if (!land && sheltered(origin - 64) && sheltered(origin + 128)) continue
     const c = forecastAt(g.world, origin + 32)
     if (land) {
-      overLand(batch, scene, land, c, cell)
+      overLand(batch, scene, land, c, cell, strip)
       continue
     }
     const ground = floorAt(origin + 32)
     const height = ground - oy
     if (height < -80) continue
-    if (c.fog > 0) mist(batch, cell, origin - ox, height, c.fog, t)
+    if (c.fog > 0) mist(batch, strip, origin - ox, height, c.fog, t)
     // While one gives way to the other only the stronger is seen.
     const snow = c.snow > c.rain
     if (c.wet || c.cover) {
@@ -48,7 +50,7 @@ export function weather(batch, scene) {
     const windOnly = !c.rain && !snow
     const density = windOnly ? 6 : (phone ? 30 : 44) * (c.weather === 'storm' ? 1.65 : 1)
     for (let i = 0; i < density; i++) {
-      const seed = cell * 71 + i
+      const seed = strip * 71 + i
       const p =
         (noise(seed) + t * (snow ? 0.24 + noise(seed + 66) * 0.12 : 1.52 + noise(seed + 32) * 0.43)) % 1
       const dx = c.wind * (p - 0.5) * 32
@@ -85,11 +87,11 @@ export function weather(batch, scene) {
     batch.rect(0, 0, W, H, 0xc5cbff, clamp(local.flash * 0.105, 0, 0.11))
 }
 
-function mist(batch, cell, x, height, fog, t) {
+function mist(batch, strip, x, height, fog, t) {
   for (let i = 0; i < 3; i++)
     batch.glow(
-      x + S(t * 0.22 + i + cell) * 37,
-      height - 18 - i * 31 + S(t * 0.48 + cell) * 7,
+      x + S(t * 0.22 + i + strip) * 37,
+      height - 18 - i * 31 + S(t * 0.48 + strip) * 7,
       118,
       18 + i * 7,
       0xa8c3e2,
@@ -99,11 +101,11 @@ function mist(batch, cell, x, height, fog, t) {
 
 // The same weather over a strip of the lands. Their ground may lie far below what she sees, so every
 // drop has others above it, all the way up.
-function overLand(batch, { ox, oy, W, H, t, phone }, land, c, cell) {
+function overLand(batch, { ox, oy, W, H, t, phone }, land, c, cell, strip) {
   const origin = cell * 64
   const middle = land(origin + 32)
   if (c.fog > 0 && middle && middle.y - oy < H + 90 && middle.y > oy - 80)
-    mist(batch, cell, origin - ox, middle.y - oy, c.fog, t)
+    mist(batch, strip, origin - ox, middle.y - oy, c.fog, t)
   if (c.wet || c.cover)
     for (let u = origin; u < origin + 64; u += 3) {
       const place = land(u)
@@ -116,7 +118,7 @@ function overLand(batch, { ox, oy, W, H, t, phone }, land, c, cell) {
   const windOnly = !c.rain && !snow
   const density = windOnly ? 6 : (phone ? 30 : 44) * (c.weather === 'storm' ? 1.65 : 1)
   for (let i = 0; i < density; i++) {
-    const seed = cell * 71 + i
+    const seed = strip * 71 + i
     const speed = snow ? 0.24 + noise(seed + 66) * 0.12 : 1.52 + noise(seed + 32) * 0.43
     const p = (noise(seed) + t * speed) % 1
     const u =

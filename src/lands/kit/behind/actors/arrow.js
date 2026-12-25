@@ -7,12 +7,8 @@ const R = Math.round
 const ink = '#0f1229'
 const S = Math.sin
 
-/**
- * An arrow the size of a house crosses the sky, slows down over a star and clicks on it. With a `hint`
- * it takes hold of the star and drags it to that place, and there the star stays. `x` and `y` are the
- * star's.
- */
-export function arrow({ size = 1, air = airs.high.far, star = '#fff3bb', ...rest } = {}) {
+/** The pointer itself, `show(ctx, x, y)` with its tip at x, y. */
+export function pointer(size, air) {
   const high = R(62 * size)
   const shape = [
     [0, 0],
@@ -23,11 +19,12 @@ export function arrow({ size = 1, air = airs.high.far, star = '#fff3bb', ...rest
     [0.31, 0.54],
     [0.54, 0.54],
   ].map(([u, v]) => [u * high, v * high])
-  const show = poses(
-    high + 12,
+  // The tip lies in the middle of its sheet, and nothing is left of that.
+  return poses(
+    2 * R(high * 0.6) + 12,
     high + 12,
     (b) => {
-      const at = (dx, dy, k = 1) => shape.map(([u, v]) => [u * k + dx, v * k + dy])
+      const at = (dx, dy) => shape.map(([u, v]) => [u + dx, v + dy])
       hull(b, ink, at(3, 4))
       hull(b, ink, at(0, -2))
       hull(b, ink, at(0, 2))
@@ -41,18 +38,28 @@ export function arrow({ size = 1, air = airs.high.far, star = '#fff3bb', ...rest
         [high * 0.15, high * 0.54],
         [high * 0.24, high * 0.4],
       ])
-      for (let n = 0; n < 9; n++)
+      for (let n = 0; n < 9 * size; n++)
         b.d(air.back, 4 + b.rnd() * high * 0.2, high * (0.2 + 0.4 * b.rnd()), 3, 1)
       b.d('#fff3bb', 1, 3, 1, high * 0.6)
     },
     4,
   )
+}
+
+/**
+ * An arrow the size of a house crosses the sky, slows down over a star and clicks on it. With a `hint`
+ * it takes hold of the star and drags it to that place, and there the star stays. `x` and `y` are the
+ * star's.
+ */
+export function arrow({ size = 1, air = airs.high.far, star = '#fff3bb', ...rest } = {}) {
+  const show = pointer(size, air)
   const click = 7
   const drag = 5
   return {
     act: {
       name: 'arrow',
       large: true,
+      only: 'arrow',
       lasts: 10,
       fade: 0.6,
       start(it, w) {

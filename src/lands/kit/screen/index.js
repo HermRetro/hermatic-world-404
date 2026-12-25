@@ -1,10 +1,12 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { $ } from '../../../page/elements.js'
+import { brush } from '../../../art/brush.js'
 import { visible, cover, runs } from './area.js'
 import { strips, grows } from './strips.js'
 import { mosaic, grain } from './mosaic.js'
 import { shader } from './shader.js'
 import { plain } from './plain.js'
+import { fogs } from './fog.js'
 import { past } from './past.js'
 
 // The last hand on the picture of a land, before darkness and lamplight. Only
@@ -20,11 +22,16 @@ const order = [
   'smear',
   'mosaic',
   'snow',
+  'fog',
   'swapped',
   'missing',
   'tones',
 ]
 const easing = 0.55
+// How long the ground takes to go when somebody stands still, and to come back.
+const hushing = 0.28
+// Each of these costs as much as all the rest of a picture together, so there is one at a time.
+const large = new Set(['mosaic', 'snow', 'smear', 'tear'])
 
 const boxOf = (it) => ({
   left: it.x - it.w / 2,
@@ -38,7 +45,8 @@ export function screens() {
   const coarse = mosaic()
   const exact = shader()
   const rough = plain()
-  let sheet, back
+  const foggy = fogs()
+  let sheet, back, apart, reigning
 
   const page = (one, { width, height }) => {
     if (one?.width === width && one.height === height) return one
@@ -177,8 +185,8 @@ export function screens() {
     })
   }
 
-  function showMosaic(ctx, { one, box, squares, view, w }) {
-    const draw = coarse(ctx.canvas, view, one.coarsest)
+  function showMosaic(ctx, { one, box, squares, view, w, clock }) {
+    const draw = coarse(ctx.canvas, view, one)
     const grains = new Map()
     const grainAt = (col, row) => {
       const key = col * 4096 + row
@@ -193,14 +201,57 @@ export function screens() {
           () => draw(ctx, block),
         )
     })
+    keepClear(ctx, one.clear, squares, view, w, clock)
   }
 
-  function showPixels(ctx, { one, box, squares, view, t, w }) {
-    const image = exact(ctx.canvas, one, view, t, w.reduced, box) ?? rough(ctx.canvas, one, view, t)
+  // Painted once more on a sheet that collects no light, or every lamp among them would shine twice.
+  function keepClear(ctx, things, squares, { ox, oy }, w, t) {
+    apart = page(apart, ctx.canvas)
+    const own = apart.getContext('2d')
+    own.clearRect(0, 0, apart.width, apart.height)
+    own.save()
+    own.translate(-ox, -oy)
+    const b = brush(own)
+    for (const it of things) it.kind.paint?.(it, b, w, t)
+    for (const it of things) it.kind.over?.(it, b, w, t)
+    w.gear.paint(b, t, own)
+    own.restore()
+    within(ctx, squares, () => ctx.drawImage(apart, 0, 0))
+  }
+
+  // How far the snow has drifted and how much of the ground has gone. Both go on from where they are when
+  // the effect is given other numbers.
+  function snowing(state, { drift, hush }, { time, w }) {
+    const goal = Number(hush)
+    const snow = (state.snow ??= { hush: goal, x: 0, y: 0, at: time, moved: [0, 0] })
+    const dt = Math.max(0, Math.min(0.1, time - snow.at))
+    const [across, down] = Array.isArray(drift) ? drift : [0, drift]
+    const gap = goal - snow.hush
+    snow.at = time
+    snow.hush += Math.sign(gap) * Math.min(Math.abs(gap), dt / hushing)
+    if (w.reduced) return snow
+    snow.x += across * dt
+    snow.y += down * dt
+    // Counted against the way it goes, like a picture seen through a window that moves.
+    snow.moved = [Math.floor(-snow.x), Math.floor(-snow.y)]
+    return snow
+  }
+
+  function showPixels(ctx, job) {
+    const { state, one, box, squares, view, w } = job
+    const come = one.kind === 'snow' ? snowing(state, one, job) : null
+    const image =
+      exact(ctx.canvas, one, view, come, w.reduced, box) ?? rough(ctx.canvas, one, view, come)
     within(ctx, squares, () => ctx.drawImage(image, 0, 0))
   }
 
+  function showFog(ctx, job) {
+    const image = foggy(ctx.canvas, job.one, job.view, job)
+    within(ctx, job.squares, () => ctx.drawImage(image, 0, 0))
+  }
+
   const show = {
+    fog: showFog,
     late: showPast,
     trails: showPast,
     elsewhere: showElsewhere,
@@ -209,16 +260,27 @@ export function screens() {
     ...Object.fromEntries(['snow', 'swapped', 'missing', 'tones'].map((name) => [name, showPixels])),
   }
 
+  // Whichever large effect is there stays until it has gone. The others wait outside and come in then.
+  function oneLarge(jobs, { W, H }) {
+    const size = ({ box, level }) => box.w * box.h * level
+    const all = jobs.filter(({ one, box }) => large.has(one.kind) && box.w * box.h * 4 > W * H)
+    if (!all.some(({ state }) => state === reigning))
+      reigning = all.reduce((most, job) => (!most || size(job) > size(most) ? job : most), null)?.state
+    const waiting = new Set(all.filter(({ state }) => state !== reigning))
+    for (const { state } of waiting) state.level = 0
+    return jobs.filter((job) => !waiting.has(job))
+  }
+
   /** Lays on what the lands and the things in sight ask for. */
   return (ctx, g, view, scenes, things) => {
     const w = g.wild
-    const jobs = []
+    let jobs = []
     const collect = (owner, wanted, usual) => {
       for (const state of ease(owner, wanted, usual, w.time)) {
         const box = visible(state.one.area, view)
         if (!box) continue
         const { one, level } = state
-        const squares = cover(one.area, box, grows.has(one.kind) ? 1 : level, view)
+        const squares = cover(one.area, box, grows.has(one.kind) || one.kind === 'fog' ? 1 : level, view)
         jobs.push({
           state,
           one,
@@ -229,6 +291,7 @@ export function screens() {
           w,
           g,
           time: w.time,
+          clock: scenes[0]?.t ?? w.time,
           t: w.reduced ? 0 : w.time,
         })
       }
@@ -236,6 +299,7 @@ export function screens() {
     for (const scene of scenes) collect(scene.land, scene.land.look.screen?.(scene), scene.land)
     for (const it of things) if (it.kind.screen) collect(it, it.kind.screen(it, w), boxOf(it))
     if (!jobs.length) return
+    jobs = oneLarge(jobs, view)
     skyUnder(
       ctx,
       jobs.map(({ box }) => box),

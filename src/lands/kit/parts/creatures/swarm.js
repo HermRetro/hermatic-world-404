@@ -32,6 +32,12 @@ const home = (it) => {
 
 const moth = animal('moths', {
   layer: 4,
+  // They go where the light in her hands goes.
+  follows: (it, w) => {
+    const { goal } = it
+    return !!goal && w.gear.lights().some((one) => Math.hypot(one.x - goal.x, one.y - goal.y) < 30)
+  },
+  shifted: (it, w, dx) => (it.goal = { x: it.goal.x + dx, y: it.goal.y }),
   start(it) {
     it.open = 1
     it.goal = null
@@ -111,6 +117,7 @@ export const moths = (options = {}) => ({
 
 const firefly = animal('fireflies', {
   layer: 4,
+  follows: (it) => it.mood === 'follow',
   start(it) {
     it.glow = 1
     it.goal = null

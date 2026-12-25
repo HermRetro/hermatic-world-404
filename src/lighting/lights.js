@@ -34,7 +34,7 @@ export function illuminate(batch, lights, scene) {
   const middle = hero && hero.y - (scene.turned ? -19 : 19)
   for (const lamp of lights) {
     const { x, y, radius, color, power } = lamp
-    const phase = lamp.x + scene.ox
+    const phase = lamp.x + scene.ox - (scene.slid ?? 0)
     const pulse =
       1 + (color === warm ? 0.06 : 0.035) * Math.sin(t * 4 + phase) + 0.025 * Math.sin(t * 8 + phase)
     const amount = power * pulse * (night ? 1.18 : 1)

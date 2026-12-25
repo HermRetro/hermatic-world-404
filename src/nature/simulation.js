@@ -127,8 +127,11 @@ export function forecastAt(w, x) {
   return skyOver(w, i, i - 1.5 + across)
 }
 const secondsOf = (w) => w.offset + w.ticks / 120
+const hoursOf = (w) => sunsetHour + (secondsOf(w) * 24) / dayLength
 /** What the clocks say, from 0 to 24. One hour for the whole world. */
-export const hourOf = (w) => (sunsetHour + (secondsOf(w) * 24) / dayLength) % 24
+export const hourOf = (w) => hoursOf(w) % 24
+/** How many midnights have passed since the first evening. */
+export const dayOf = (w) => Math.floor(hoursOf(w) / 24)
 
 function updateClimate(w) {
   w.seconds = secondsOf(w)
@@ -272,7 +275,7 @@ export function advanceWorld(g) {
   drift(w.air, 1 / 30)
   if (w.ticks % 12 === 0) updateClimate(w)
   // The world holds its breath for a beat, and the animals with it.
-  if (g.wild?.held > 0) return
+  if (g.wild?.stopped > 0) return
   const visitor = g.room || g.away ? null : g.hero
   for (let i = 0; i < w.animals.length; i++) {
     for (const a of w.animals[i]) {

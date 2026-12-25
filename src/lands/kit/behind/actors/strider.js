@@ -1,6 +1,6 @@
 import { airs } from '../tones.js'
 import { bent, hull, limb, once, poses, smooth, toward } from '../marks.js'
-import { behindOf, groundAt, seen, sound } from '../stage.js'
+import { alongOf, behindOf, groundAt, seen, sound } from '../stage.js'
 import { wings, seldom } from './usual.js'
 
 const S = Math.sin
@@ -146,12 +146,13 @@ export function strider({ way = 1, pace = 30, tall = 176, air = airs.dusk.near, 
   return {
     act: {
       name: 'strider',
+      only: 'stilt',
       large: true,
       passes: true,
       fade: 2,
       lasts: 14,
       begin(it, w) {
-        it.x = w.hero.x * it.layer.rate - (w.reduced ? 0 : way * (wings + 130))
+        it.x = alongOf(it, w) * it.layer.rate - (w.reduced ? 0 : way * (wings + 130))
         it.gone = it.bow = it.look = 0
         it.speed = 1
         it.stood = 0

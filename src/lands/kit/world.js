@@ -13,8 +13,10 @@ import { kept } from './world/kept.js'
 import { light, dusk } from './world/light.js'
 import { moving } from './world/moving.js'
 import { reach } from './world/reach.js'
+import { shifting } from './world/shifting.js'
 import { signals } from './world/signals.js'
 import { sky } from './world/sky.js'
+import { skyward } from './world/skyward.js'
 import { things } from './world/things.js'
 import { turning } from './world/turning.js'
 import { veils, unveil } from './world/veils.js'
@@ -34,7 +36,9 @@ const parts = [
   reach,
   veils,
   changes,
+  shifting,
   sky,
+  skyward,
 ]
 
 /**

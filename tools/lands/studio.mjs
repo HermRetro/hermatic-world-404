@@ -38,7 +38,7 @@ window.studio = {
   open({ land, x, y, hour = 19.4, weather = 'auto', found = [], gear = [], on = [], calm = false }) {
     game = newGame()
     game.started = true
-    game.world.reduced = calm
+    game.world.reduced = calm || matchMedia('(prefers-reduced-motion: reduce)').matches
     setTime(game.world, { hour, weather })
     const w = lands().wake(game, { found: [...found, ...gear.map((one) => 'gear:' + one)] })
     if (!w.lands.has(land)) w.raise(bench?.id === land ? bench : landPack(land).default)

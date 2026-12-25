@@ -19,6 +19,16 @@ export function ladderX(h, reduce) {
   return lerp(h.ladderStart.x, h.x, ease(t))
 }
 
+// Where she was moved to a place that looks the same, the picture goes with her, and with it whatever way
+// it still had to go.
+function along(view, g) {
+  const { wild } = g
+  if (!wild) return
+  if (view.wild === wild) view.x += wild.shifted - view.shifted
+  view.wild = wild
+  view.shifted = wild.shifted
+}
+
 // Whatever just happened somewhere else holds the camera for a moment.
 function elsewhere(view, g, dx, dy, weight) {
   const gaze = g.wild?.gaze
@@ -34,6 +44,7 @@ const back = (view, dt) => (view.far = Math.max(0, (view.far ?? 0) - dt * 900))
 // In the lands the ground lies in every direction, so she stands nearer the
 // middle of the view, and the camera waits until she has really left a floor.
 export function followLand(view, g, dt, { W, H }, reduce) {
+  along(view, g)
   const h = g.hero
   const snap = view.warp !== g.warp || reduce
   const blend = (rate) => (snap ? 1 : 1 - Math.exp(-dt * rate))
@@ -54,6 +65,7 @@ export function followLand(view, g, dt, { W, H }, reduce) {
 
 // Along the old trails the view keeps the line of the ground, `baseline` below its upper edge.
 export function follow(view, g, dt, { W: width, H }, reduce, baseline) {
+  along(view, g)
   const h = g.hero
   const lead = reduce ? 0 : h.vx * 0.15
   const leftView = g.trail || h.climbing ? left : opening(width) + Math.min(0, h.x - spawnX) * 1.45

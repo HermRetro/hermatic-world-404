@@ -1,5 +1,6 @@
 import {
   clearAir,
+  dayOf,
   forecastAt,
   hourOf,
   moveClock,
@@ -47,6 +48,8 @@ export function sky(w) {
     },
     /** The hour on every clock, also where a place shows another. */
     clock: () => hourOf(nature),
+    /** How many midnights have passed since the first evening. */
+    day: () => dayOf(nature),
     /** Turns the clock to an hour for good, the short way round. Call it again and again to let it run. */
     setHour(hour) {
       turnTo(nature, hour)

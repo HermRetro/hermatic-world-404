@@ -227,6 +227,7 @@ export function oldPage() {
     for (const it of all) it.kind.paint?.(it, b, w, t)
     for (const it of all) it.kind.over?.(it, b, w, t)
     for (const it of all) it.kind.near?.(it, b, w, t)
+    w.bits.paint(b)
     glass.restore()
     grade(glass, x, y, sheet)
     if (!w.reduced) linger(ctx, view)

@@ -14,8 +14,9 @@ uniform sampler2D picture;
 uniform int kind;
 uniform ivec2 origin;
 uniform ivec2 moved;
-uniform float knobs[4];
+uniform float knobs[6];
 uniform vec3 inks[8];
+uniform vec3 circles[8];
 out vec4 pixel;
 const int dots[16]=int[](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
 
@@ -32,12 +33,22 @@ vec3 toned(vec3 c,ivec2 world){
   float level=pow(light(c),knobs[2])*float(count-1)+dot4*knobs[1];
   return inks[clamp(int(floor(level+.5)),0,count-1)];
 }
-// The noise of the air belongs to the glass, the noise of the ground to the ground.
+bool is(vec3 c,vec3 key){vec3 d=abs(c-key);return max(d.r,max(d.g,d.b))<.006;}
+// The noise of the air belongs to the glass, the noise of the ground to the ground, and what lives brings
+// its own. Knobs: cut, still, hush, grain across and down.
 vec3 snowed(vec3 c,ivec2 at,ivec2 world){
+  vec2 square=vec2(world&~7)+4.;
+  for(int i=0;i<8&&circles[i].z>0.;i++)if(distance(square,circles[i].xy)<circles[i].z)return c;
+  bool still=knobs[1]>0.;
+  if(is(c,inks[6]))return still?inks[5]:inks[4];
+  if(is(c,inks[7]))return inks[5];
+  ivec2 grain=ivec2(knobs[3],knobs[4]);
+  ivec2 own=ivec2(floor(vec2(world)/vec2(grain)));
   bool ground=light(c)>knobs[0];
-  if(ground&&knobs[1]>0.)return speck(ivec2((world.x+(world.y>>1)*3)>>3,world.y>>1))<.55?inks[3]*1.35:inks[2];
-  if(ground)return speck(world>>1)<.5?inks[2]:inks[3];
-  return speck((at+moved)>>1)<.5?inks[0]:inks[1];
+  if(ground&&still)return mix(inks[3],inks[5],.35);
+  if(ground&&speck(own+977)>=knobs[2])return speck(own)<.5?inks[2]:inks[3];
+  if(still)return mix(inks[0],inks[1],speck((at+moved)/grain)<.5?0.:.35);
+  return speck(ivec2(floor(vec2(at+moved)/vec2(grain))))<.5?inks[0]:inks[1];
 }
 vec3 without(vec3 c){
   float high=max(c.r,max(c.g,c.b)),low=min(c.r,min(c.g,c.b)),span=high-low;
@@ -64,11 +75,12 @@ const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 25
 
 const settings = {
   tones: ({ inks, dots, lift }) => ({ kind: 0, knobs: [inks.length, dots, lift], inks }),
-  snow: ({ cut, drift, air, ground }, t, reduced) => ({
+  snow: ({ cut, grain, air, ground, life, tones, clear }, { hush, moved }, reduced) => ({
     kind: 1,
-    knobs: [cut, Number(reduced)],
-    inks: [...air, ...ground],
-    moved: Math.floor(t * drift),
+    knobs: [cut, Number(reduced), hush, ...[grain, grain].flat().slice(0, 2)],
+    inks: [...air, ...ground, ...life, ...tones],
+    moved,
+    circles: clear,
   }),
   missing: ({ hue }) => ({ kind: 2, knobs: hues[hue] }),
   swapped: ({ order }) => ({ kind: 3, knobs: [...order].map((one) => 'rgb'.indexOf(one)) }),
@@ -97,7 +109,7 @@ function build(node) {
   for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
     gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
   const at = Object.fromEntries(
-    ['kind', 'origin', 'moved', 'knobs', 'inks'].map((name) => [
+    ['kind', 'origin', 'moved', 'knobs', 'inks', 'circles'].map((name) => [
       name,
       gl.getUniformLocation(program, name),
     ]),
@@ -105,7 +117,18 @@ function build(node) {
   return { gl, at }
 }
 
-/** `(picture, effect, view, t, reduced, box) => canvas`, painted only inside the box, or null without WebGL2. */
+// All eight are always handed over, so that none is left from the time before.
+const eight = (circles) =>
+  Array.from({ length: 8 }, (_, i) => circles[i] ?? { x: 0, y: 0, r: 0 }).flatMap(({ x, y, r }) => [
+    x,
+    y - 4,
+    r,
+  ])
+
+/**
+ * `(picture, effect, view, snow, reduced, box) => canvas`, painted only inside the box, or null without
+ * WebGL2. `snow` is how far that effect has come: `{ hush, moved: [x, y] }`.
+ */
 export function shader() {
   let node, program
   let ready = false
@@ -115,7 +138,7 @@ export function shader() {
     program = build(node)
     node.addEventListener?.('webglcontextlost', () => (program = null))
   }
-  return (picture, one, { ox, oy }, t, reduced, box) => {
+  return (picture, one, { ox, oy }, come, reduced, box) => {
     if (!ready) setup()
     if (!program) return null
     const { gl, at } = program
@@ -125,13 +148,14 @@ export function shader() {
       node.height = height
       gl.viewport(0, 0, width, height)
     }
-    const { kind, knobs, inks = [], moved = 0 } = settings[one.kind](one, t, reduced)
+    const { kind, knobs, inks = [], moved = [0, 0], circles } = settings[one.kind](one, come, reduced)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture)
     gl.uniform1i(at.kind, kind)
     gl.uniform2i(at.origin, ox, oy - 4)
-    gl.uniform2i(at.moved, 0, moved)
+    gl.uniform2i(at.moved, ...moved)
     gl.uniform1fv(at.knobs, knobs)
     if (inks.length) gl.uniform3fv(at.inks, inks.flatMap(rgb))
+    if (circles) gl.uniform3fv(at.circles, eight(circles))
     gl.scissor(box.x, height - box.y - box.h, box.w, box.h)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     return node

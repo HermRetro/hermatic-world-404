@@ -338,3 +338,18 @@ test('A name that is not there is said clearly', () => {
   assert.throws(() => den({ actors: [far.sleeper({ on: 'nowhere' })] }), /no layer nowhere/)
   assert.throws(() => den({ actors: [far.train({ rooms: 'nowhere' })] }), /no room nowhere/)
 })
+
+test('Whoever drops into the shaft of the cavern gets out again', () => {
+  const { h, run } = open(bench, { x: left + 32 * 16, y: top + 14 * 16 })
+  run('', 5)
+  const boards = h.y
+  run('down', 2)
+  run('', second)
+  assert.ok(h.y > boards + 40, 'she has dropped')
+  const climb = ['right', 'right', 'left', 'left', 'right', 'left']
+  for (let n = 0; n < 24 && h.y > boards; n++) {
+    run('jump+' + climb[n % climb.length], 40)
+    run('', 40)
+  }
+  assert.ok(h.y <= boards, String(h.y - boards))
+})

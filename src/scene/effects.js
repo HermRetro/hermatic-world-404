@@ -24,7 +24,8 @@ function finishFlag(G, px, platforms, phone, t, lit) {
   }
 }
 
-export function effects(G, layout, platforms, fx, spark, age, won, hero) {
+// `open(x, y)` says whether the sky shows at a place in the picture.
+export function effects(G, layout, platforms, fx, spark, age, won, hero, open = (_x, _y) => true) {
   const { W, H, phone, night } = layout
   const px = pixels(G)
   function fleck(x, y, c) {
@@ -36,7 +37,7 @@ export function effects(G, layout, platforms, fx, spark, age, won, hero) {
     for (let i = 0; i < 56; i++) {
       const x = (i * 61 + 67) % W,
         y = (i * 73 + 43) % r(0.43 * H)
-      if (y < H * 0.12 || (x > W * 0.24 && x < W * 0.76)) continue
+      if (y < H * 0.12 || (x > W * 0.24 && x < W * 0.76) || !open(x, y)) continue
       G.globalAlpha = 0.65 + 0.34 * S(fx * 2.8 + i * 73)
       if (i % 7 === 0) fleck(x, y, '#c1ebff')
       else px('#fff9e6', x, y)
@@ -47,7 +48,9 @@ export function effects(G, layout, platforms, fx, spark, age, won, hero) {
         const u = phase - j / 80
         if (u < 0) continue
         G.globalAlpha = clamp(Math.min(u * 5, 1.2 - phase) * 1.7 * (1 - j / 26), 0, 1)
-        px('#d5faff', W * (0.99 - 0.22 * u), H * (0.11 + 0.2 * u), j ? 1 : 2, j ? 1 : 2)
+        const x = W * (0.99 - 0.22 * u)
+        const y = H * (0.11 + 0.2 * u)
+        if (open(x, y)) px('#d5faff', x, y, j ? 1 : 2, j ? 1 : 2)
       }
     G.globalAlpha = 1
   }
