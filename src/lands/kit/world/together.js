@@ -1,5 +1,5 @@
 import { fits, sense, shiftX, shiftY } from '../body.js'
-import { company, free, isLoad } from './company.js'
+import { aboard, free, isLoad } from './aboard.js'
 import { apart, herSpan, over, rock, spanOf } from './outlines.js'
 
 // Things that move together: all of them take the step, or none does. What rests on them, hangs in
@@ -19,7 +19,7 @@ const nowhere = [0, 0]
 
 /** Adds `w.could` and `w.place`, and answers what `w.glide` does for several things at once. */
 export function together(w) {
-  const { along, herWay } = company(w)
+  const { along, herWay } = aboard(w)
   /**
    * What held up the last move that was refused: `{ it, by, x, y }`, `by` being 'rock', her or a thing.
    * `it.stuck` says the same for as long as that thing does not get on.

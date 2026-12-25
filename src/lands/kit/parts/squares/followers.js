@@ -66,6 +66,8 @@ export function follow(it, w, dt) {
   const { path, list } = record(w)
   const h = w.hero
   if (!path.length) return
+  // One that was with her when the game was closed falls in again.
+  if (!list.includes(it)) list.push(it)
   const place = list.indexOf(it)
   const end = path.at(-1).s
   const rest = restOf(path, end - apart * (place + 1))

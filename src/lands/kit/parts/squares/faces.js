@@ -1,15 +1,16 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { warm, gold } from '@hermretro/hermatic-engine/rendering/batch'
-import { ink, violet, rose, red, peach, cream } from '../../../../art/brush.js'
+import { brush, ink, violet, rose, red, peach, cream } from '../../../../art/brush.js'
 import { sizeOf } from '../../text/write.js'
+import { cuttings } from './art/index.js'
 
 // Loose squares of the page. Each is a piece of some other place, goes on doing
 // what it did there, is shy, and knows exactly where it belongs.
 const side = 16
 const R = Math.round
 
-// What is on them. Fifteen drawings of sixteen by sixteen, kept as plain colours,
-// so that a square can lie on any of its sides.
+// What is on those that have no name. Drawings of sixteen by sixteen, kept as plain colours, so that
+// a square can lie on any of its sides. The sixty-four of the world have pictures of their own in art/.
 const faces = {
   ground(d) {
     d(ink, 0, 0, 16, 16)
@@ -250,30 +251,43 @@ export const shining = {
 // These are ground when they lie in ground of their own kind: only their top edge shows.
 export const earthy = new Set(['ground', 'grass', 'snow', 'wheat'])
 
+// A sheet of sixteen by sixteen the brush can paint on, which remembers only colours.
+function plainSheet() {
+  const grid = new Array(side * side).fill(null)
+  return {
+    grid,
+    fillStyle: '',
+    fillRect(x, y, w, h) {
+      for (let j = Math.max(0, y); j < Math.min(side, y + h); j++)
+        for (let i = Math.max(0, x); i < Math.min(side, x + w); i++) grid[j * side + i] = this.fillStyle
+    },
+  }
+}
+
 const grids = new Map()
-function gridOf(from) {
-  let grid = grids.get(from)
-  if (grid) return grid
-  const [name, sign = '?'] = from.split(':')
-  if (!faces[name]) throw Error('No square comes from ' + from + '. Try ' + kinds.join(', '))
-  grid = new Array(side * side).fill(null)
-  faces[name]((color, x, y, w, h) => {
-    for (let j = Math.max(0, y); j < Math.min(side, y + h); j++)
-      for (let i = Math.max(0, x); i < Math.min(side, x + w); i++) grid[j * side + i] = color
-  }, sign)
-  grids.set(from, grid)
-  return grid
+/** The colours of a picture, row by row. `face` is the id of a square of the world, or a kind of place. */
+export function gridOf(face) {
+  const known = grids.get(face)
+  if (known) return known
+  const [name, sign = '?'] = face.split(':')
+  const sheet = plainSheet()
+  const b = brush(sheet)
+  if (cuttings[face]) cuttings[face](b)
+  else if (faces[name]) faces[name](b.d, sign)
+  else throw Error('No square looks like ' + face + '. Try an id of list.js or ' + kinds.join(', '))
+  grids.set(face, sheet.grid)
+  return sheet.grid
 }
 
 // Every position it can be seen in: four sides down, and between two of them
 // three corners of the way over. `span` leaves room for a corner.
 const span = 26
 const views = new Map()
-export function viewOf(from, turn, tip, outlined = true) {
-  const key = from + '/' + turn + '/' + tip + outlined
+export function viewOf(face, turn, tip, outlined = true) {
+  const key = face + '/' + turn + '/' + tip + outlined
   let image = views.get(key)
   if (image) return image
-  const grid = gridOf(from)
+  const grid = gridOf(face)
   image = canvas(span, span)
   const ctx = image.getContext('2d')
   const angle = (turn + tip / 4) * (Math.PI / 2)
@@ -298,6 +312,6 @@ export function viewOf(from, turn, tip, outlined = true) {
  * Draws the piece itself, for a picture of what has come home, a shelf or a map.
  * `(x, y)` is its upper left corner.
  */
-export function drawSquare(ctx, from, x, y) {
-  ctx.drawImage(viewOf(from, 0, 0, false), R(x) - (span - side) / 2, R(y) - (span - side) / 2)
+export function drawSquare(ctx, face, x, y) {
+  ctx.drawImage(viewOf(face, 0, 0, false), R(x) - (span - side) / 2, R(y) - (span - side) / 2)
 }

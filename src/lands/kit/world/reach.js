@@ -14,6 +14,9 @@ const gapTo = (it, h) => {
 
 /** What is near her, and what of it answers. */
 export function reach(w) {
+  // What keeps her company is awake wherever she goes, however far its own land lies.
+  w.company = new Set()
+
   // The rides of a land may reach far out of it.
   const within = (land, h) => {
     const { left, top, right, bottom } = land.around ?? land
@@ -53,6 +56,10 @@ export function reach(w) {
     for (const it of w.lifted)
       if (it.gone) w.lifted.delete(it)
       else if (!within(it.land, h)) stir(it, h)
+    for (const it of w.company) {
+      it.asleep = 0
+      if (!it.gone && !w.awake.includes(it)) w.awake.push(it)
+    }
   }
 
   /** The solid boxes of a thing, as long as it is here at all. */

@@ -11,7 +11,7 @@ export const isLoad = (w, it) =>
 export const free = (thing) => !!thing && 'under' in thing
 
 /** Answers `along(ways)`, which way everything goes, and `herWay(all)`, which way she does. */
-export function company(w) {
+export function aboard(w) {
   function along(ways) {
     const all = new Map(ways)
     const board = (it, way) => {

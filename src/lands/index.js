@@ -3,6 +3,8 @@ import { camps, regionAt } from '../trails/atlas.js'
 import { lands as built, landsNear } from './places.js'
 import road from './road/index.js'
 import { outdoors } from './road/ground.js'
+import { rejoin } from './kit/parts/squares/company.js'
+import { square } from './kit/parts/squares/square.js'
 import { nameFires } from './road/hearths.js'
 import { stops, legs } from './stops/index.js'
 
@@ -29,6 +31,7 @@ export function wake(g, saved) {
   w.restore([...found], saved?.kept)
   w.recount(saved?.visits)
   w.raise(road)
+  rejoin(w, square)
   w.missing = []
   w.warmed = g.fires.size
   // On the old road only loading the game counts as coming.
