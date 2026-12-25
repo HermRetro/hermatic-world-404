@@ -125,10 +125,11 @@ const kind = {
     const { trip } = it.ride
     if (trip && !trip.aside) trip.aside = 7
     // Up there she hops over the other shaft, onto a belt that by then goes her way again.
-    if (trip?.phase === 'out' && it.ride.s > 1) trip.spot = { x: left + 10, y: top }
-    if (it.rose && it.ride.s > it.ride.line.length - 1) {
+    const lands = trip?.phase === 'out' && it.ride.s > 1
+    if (lands) trip.spot = { x: left + 10, y: top }
+    if (lands || (it.rose && it.ride.s > it.ride.line.length - 1)) {
       it.rose = 0
-      if (belt.back !== undefined) w.set(it.land, belt.back, false)
+      if (w.on(it.land, belt.reverse)) w.set(it.land, belt.reverse, false)
     }
   },
   paint(it, b, w) {

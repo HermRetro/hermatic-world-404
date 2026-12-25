@@ -192,9 +192,13 @@ test('The belt turned round fills the other tub, and she goes up with the forema
     'up',
   )
   assert.ok(Math.abs(row(foreman) - 27.7) < 0.6, 'and he as well ' + row(foreman))
-  // Over the other shaft onto the gallery, along the belt that runs against her, to the rope and up.
+  // Over the other shaft onto the belt, which goes her way by now: whoever does nothing stays up there.
   assert.ok(row(game.h) < 27.1 && col(game.h) > 139, col(game.h) + ',' + row(game.h))
-  game.run('right', 400, () => col(game.h) > 146.2)
+  game.run('', 700)
+  assert.ok(row(game.h) < 28.1 && col(game.h) > 144, col(game.h) + ',' + row(game.h))
+  // The rope hangs over the belt.
+  game.run('left+jump', 40)
+  game.run('left', 400, () => col(game.h) < 147)
   game.run('jump+up', 40)
   game.run('up', 900, () => row(game.h) < 18.5)
   // The bar of the hatch is within reach from the rope, and the fire is above it.
