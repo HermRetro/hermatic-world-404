@@ -30,6 +30,8 @@ export const borders = {
   'deadair harbour': { hem: 'cloud', tones: clouds, sky: 0 },
   // Two sheets of paper: the ruled one is torn off and lies on the blue one.
   'edge unfinished': { torn: 3, wide: 26 },
+  // Behind the gate begins the air of the sunken streets, and the works have no such thing: only their tiles go on.
+  'waterworks undercroft': { sky: 0 },
   // Evening over the sea on one side, night and fog on the other. The evening ends before the line, in the mist
   // that stands there.
   'samehill marsh': { sky: 200, middle: -210 },

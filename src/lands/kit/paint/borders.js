@@ -64,8 +64,11 @@ const crumb = (n) => n >> 1
 /** How far a place lies behind the line, and how far along it. */
 export const placeOf = ({ upright, line }, x, y) => (upright ? [x - line, y] : [y - line, x])
 
-/** Whether a place looks like the second land and not like the first. Never farther from the line than `wide`. */
-export function second(border, x, y) {
+/**
+ * Whether a place looks like the second land and not like the first. Never farther from the line than
+ * `wide`. With `whole` there are no stones and crumbs: in open air they would hang there.
+ */
+export function second(border, x, y, whole = false) {
   const { wide, from, to, torn } = border
   const [far, along] = placeOf(border, x, y)
   // Towards the ends of the line both lands come back to it: what lies beyond belongs to somebody else.
@@ -80,11 +83,12 @@ export function second(border, x, y) {
         (speck(crumb(along), 1, 19) > 0.6 ? 1 : 0)
     )
   }
-  const wave = (drift(x / 38, y / 38, 11) - 0.5) * 1.5 + (drift(x / 13, y / 13, 12) - 0.5) * 0.7
-  const dust = (speck(crumb(x), crumb(y), 13) - 0.5) * 0.16
+  const wave =
+    (drift(x / 38, y / 38, 11) - 0.5) * 1.5 + (whole ? 0 : (drift(x / 13, y / 13, 12) - 0.5) * 0.7)
+  const dust = whole ? 0 : (speck(crumb(x), crumb(y), 13) - 0.5) * 0.16
   const deep = far / room + wave + dust
   // A stone of the one in the earth of the other.
-  const stone = Math.abs(deep) < 0.5 && drift(x / 7, y / 6, 14) > 0.8
+  const stone = !whole && Math.abs(deep) < 0.5 && drift(x / 7, y / 6, 14) > 0.8
   return deep >= 0 !== stone
 }
 

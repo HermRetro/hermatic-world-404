@@ -298,17 +298,19 @@ function* colour({ mask, up, down, side, gap }, land, list, joint, x0, y0, image
       const g = ((y + margin) >> 1) * coarse
       for (let x = first; x < last; x++, i++) {
         const m = mask[i]
-        if (m >= foreign || (part.frays && frayed(part, x0 + x, wy))) continue
+        if (m === foreign || (part.frays && frayed(part, x0 + x, wy))) continue
         const next = joint ? joint.looks(x0 + x, wy) : null
         if (next) {
           const along = next.border.upright ? wy : x0 + x
           const near = along + 6 * Math.sin(along * 0.083) + 5 * speck(x0 + x, wy, 7)
           const u = next.place(x0 + x, wy)
-          out[y * cell + x] = m
+          if (m === sky && !next.inside(x0 + x, wy)) continue
+          out[y * cell + x] = ground(m)
             ? next.rock(near).tone(u, wy, up[i], down[i], side[i])
             : next.wall(near).tone(u, wy, gap[g + ((x + margin) >> 1)])
           continue
         }
+        if (m === sky) continue
         const wx = place(x0 + x, wy)
         if (!m) {
           out[y * cell + x] = wall(x0 + x, wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
