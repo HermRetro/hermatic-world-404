@@ -178,8 +178,14 @@ test('A wrong answer costs nothing', () => {
   assert.equal(ice.it('ice').since, null)
 
   const saw = road(places.sequoia.right + 16)
-  saw.use(60)
+  assert.equal(action(saw.g), 'Pull')
+  saw.use(5)
+  assert.ok(saw.it('sequoia').rings > 0)
   assert.equal(saw.it('sequoia').since, null)
+  saw.to(-1855)
+  assert.equal(action(saw.g), 'Enter')
+  saw.use()
+  assert.equal(saw.g.room.place.id, 'pines')
 
   const rocks = road(places.rocks.right + 40)
   rocks.to(places.rocks.right + 8)

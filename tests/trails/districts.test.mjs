@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { sites, siteAt, restoreErrands, signals, ageOf } from '../../src/trails/districts/play.js'
-import { action, advance, newGame, respawn } from '../../src/game/index.js'
+import { sites, siteAt, restoreErrands, ageOf } from '../../src/trails/districts/play.js'
+import { action, advance, newGame, respawn, roadAction } from '../../src/game/index.js'
+import { trailSign } from '../../src/interiors/trail.js'
 import { loadProgress, recordEvent, saveProgress } from '../../src/game/progress.js'
 import { floorAt, nearest, ledges, shafts } from '../../src/trails/atlas.js'
 import { entrances } from '../../src/interiors/places.js'
@@ -161,16 +162,17 @@ test('Only the active discovery has a marker, which goes quiet once satisfied', 
   const g = newGame()
   g.started = true
   let count = 0
-  const draw = () => signals(g, {}, -4000, 10000, -1000, 1000, 0, () => count++)
+  const draw = () => trailSign({ d: () => count++ }, g, 0, roadAction(g) ?? {})
   draw()
   assert.equal(count, 0)
   const x = sites.find((s) => s.id === 'lake-reeds').x
   Object.assign(g.hero, { x, y: floorAt(x), ground: nearest(x) })
   draw()
-  assert.equal(count, 1)
+  assert.ok(count > 0)
+  const painted = count
   advance(g, { use: true })
   draw()
-  assert.equal(count, 1)
+  assert.equal(count, painted)
   assert.equal(ageOf(g, 'lake-reeds'), 0)
   g.world.reduced = true
   assert.equal(ageOf(g, 'lake-reeds'), Infinity)

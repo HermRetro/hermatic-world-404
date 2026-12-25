@@ -1,7 +1,5 @@
 import { pack } from '../../stream/library.js'
 import { settlements } from '../districts/paint.js'
-import { signals } from '../districts/play.js'
-import { marker } from '../../interiors/trail.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import {
   branches,
@@ -290,7 +288,6 @@ export function landscape() {
     ctx.save()
     ctx.translate(-x, -y)
     wildlife(ctx, g, t, x, y, W, H)
-    signals(g, brush(ctx), x, x + W, y, y + H, t, marker)
     ctx.restore()
   }
   return { soon, paint }

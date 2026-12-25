@@ -83,7 +83,7 @@ function drawTree(b, x, y, h, snow, wind) {
 // race loft, the greenhouse pipe and the moving freight car in clear view.
 export const foregroundPines = [
   [-2430, 113],
-  [-1552, 121],
+  [-1635, 121],
   [-987, 137],
   [-758, 131],
   [-462, 105 + noise(-8) * 52],

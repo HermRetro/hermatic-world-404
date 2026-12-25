@@ -9,6 +9,12 @@ export const ink = '#11172f',
 const R = Math.round,
   S = Math.sin,
   abs = Math.abs
+
+export function pointer({ d }, x, y, color = cream) {
+  for (let i = 0; i < 5; i++) d(ink, x - 6 + i, y + i - 2, 13 - i * 2, 5)
+  for (let i = 0; i < 5; i++) d(color, x - 4 + i, y + i, 9 - i * 2)
+}
+
 export function brush(ctx, seed = 12354) {
   const d = pixels(ctx)
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647

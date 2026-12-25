@@ -1,4 +1,5 @@
 import { ink, rose, peach, cream } from '../../art/brush.js'
+import { clockHands } from '../../art/clock.js'
 import { shelf, star } from '../details.js'
 import { barrel, desk, pot, timber, trunk, windowPane } from './joinery.js'
 import { beam, blocks, bloom, deck, flicker, lantern, lineBetween, post, stamp, steam } from './craft.js'
@@ -202,7 +203,7 @@ function cat({ d, disk }, x, y, t, night) {
 }
 
 export function cabinLife(b, g, t) {
-  const { d, line } = b
+  const { d } = b
   const zone = g.world.zones[g.region]
   for (const x of [56, 365]) flicker(b, x, x === 56 ? -94 : -92, t)
   for (const x of [192, 371]) flicker(b, x, -208, t)
@@ -216,12 +217,7 @@ export function cabinLife(b, g, t) {
     for (let i of [116, 277]) flicker(b, i, 57, t)
     for (let j = 0; j < 4; j++) star(b, 151 + 28 * j, 55 + (j % 2) * 25, 1, '#ffe095')
   }
-  const minute = (Math.floor(zone.hour * 60) * Math.PI) / 30,
-    hour = minute / 12
-  for (const a of [minute, hour]) {
-    const r = a === minute ? 11 : 7
-    line(ink, 300, -95, 300 + r * S(a), -95 - r * Math.cos(a), 2)
-  }
+  clockHands(b, 300, -95, zone.hour, { short: 7, long: 11 })
   cat(b, 236, -2, t, zone.night > 0.5)
   steam(b, 121, -43, t)
   for (let i = 0; i < 5; i++) {

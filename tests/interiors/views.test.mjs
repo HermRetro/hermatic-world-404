@@ -183,6 +183,36 @@ test('Room views and thresholds at native pixel resolution', async (t) => {
     for (const id of ['cabin', 'mill', 'pines', 'ruins', 'observatory']) assert.ok(changes[id] > 300, id)
   })
 
+  await t.test(
+    'Moonstep Pool answers even before the lands arrive, and only when revealed',
+    async () => {
+      const counts = await page.evaluate(() => {
+        const { thresholds, worldState, trailDoors } = art
+        const { outside: x, altitude: y, place } = thresholds.find((s) => s.place.kind === 'tide')
+        const ctx = new OffscreenCanvas(240, 300).getContext('2d', { willReadFrequently: true })
+        const g = {
+          world: worldState({ hour: 12 }),
+          discoveries: new Set(),
+          started: true,
+          trail: '',
+          hero: { x, y, ground: {} },
+        }
+        const draw = () => {
+          ctx.clearRect(0, 0, 240, 300)
+          trailDoors(ctx, g, 0, x - 120, Math.round(y) - 200, 240)
+          return new Uint32Array(ctx.getImageData(111, 114, 19, 21).data.buffer).filter(Boolean).length
+        }
+        const hidden = draw()
+        g.discoveries.add(place.id)
+        const early = draw()
+        g.wild = {}
+        return [hidden, early, draw()]
+      })
+      // Once the lands arrive the foreground takes over the prompt.
+      assert.deepEqual(counts, [0, 399, 0])
+    },
+  )
+
   await t.test('The original cabin cue gives way to a nearby interaction only', async () => {
     const counts = await page.evaluate(() => {
       const { entrances, trailDoors, spawnX, worldState } = art

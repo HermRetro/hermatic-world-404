@@ -142,9 +142,13 @@ const answered = { use: false, drop: false, upTap: false }
 export function action(g) {
   if (g.away) return rules().prompt(g)
   if (g.room) return fixture(g)?.label ?? null
-  const button = { use: true, down: g.hero.downFor > 0 }
-  const label = g.land ? null : outdoorAction(g, button)?.label
-  return label ?? (g.wild ? lands().prompt(g) : null)
+  const choice = roadAction(g)
+  return choice ? choice.label : g.wild ? lands().prompt(g) : null
+}
+
+// The key over the scenery and the touch button follow the same choice as Use.
+export function roadAction(g) {
+  if (!g.land) return outdoorAction(g, { use: true, down: g.hero.downFor > 0 })
 }
 
 /**
@@ -179,7 +183,7 @@ function outdoorAction(g, input) {
   // Through the rope bridge her own feet take her, once the lands are there: a tap drops, holding sits.
   const own = only && g.wild && device?.id === bridge.id
   if (device && !own && !(full && device.goal) && here(device.x ?? h.x))
-    return { label: device.label, run: () => operate(g, device) }
+    return { device, label: device.label, run: () => operate(g, device) }
   const passage = g.trail !== hollow && nearbyAccess(h)
   const shaft = full && passage?.kind === 'ladder' ? null : passage
   const along = shaft && (h.ground === shaft.top ? input.drop : input.upTap || input.up)
@@ -189,7 +193,8 @@ function outdoorAction(g, input) {
   const boat = input.use && sail(g)
   if (boat) return emptyHanded(g, boat)
   const gate = entrance(g)
-  if (gate && here(gate.outside)) return emptyHanded(g, { label: 'Enter', run: () => enter(g, gate) })
+  if (gate && here(gate.outside))
+    return emptyHanded(g, { gate, label: 'Enter', run: () => enter(g, gate) })
   if (g.trail === hollow) return
   if (shaft && input.use && shaft.kind !== 'tunnel') return climbing(h, shaft)
 
@@ -199,10 +204,12 @@ function outdoorAction(g, input) {
   // On a crate, a cart or the rock of a land she is not at any of these places.
   if (!p || p.land || p.x === undefined || Math.abs(h.x - p.x) > 32 || !here(p.x)) return
   if (p === summit && g.carts.size < 3) return check(g, 'Cartridges ' + g.carts.size + '/3')
-  if (p.requiresBells && g.bells !== 3) return check(g, 'Bells ' + Number(!!g.bells) + '/2')
+  if (p.requiresBells && g.bells !== 3)
+    return { ...check(g, 'Bells ' + Number(!!g.bells) + '/2'), tower: p }
   if (p === summit && !g.restored) return { label: 'Restore', run: () => restore(g) }
   if (p.bell && !(g.bells & p.bell))
     return {
+      rope: bellRope(p),
       label: 'Ring',
       run() {
         g.bells |= p.bell
@@ -218,12 +225,12 @@ function outdoorAction(g, input) {
 const board = (g, place) => lands()?.boarding(g, place)
 
 // Houses and boats have no room for what she carries on her head: it waits outside.
-function emptyHanded(g, { label, run }) {
+function emptyHanded(g, choice) {
   return {
-    label,
+    ...choice,
     run() {
       g.wild?.gear.tools.carry.lay(g.hero)
-      return run()
+      return choice.run()
     },
   }
 }

@@ -248,7 +248,7 @@ export function createPuzzles(saved = {}) {
     for (let i = 0; i < stations.length; i++) {
       const { x, y, on, target } = sockets[i]
       if (x < -50 || x > f.W + 50) continue
-      if (i === 1 && complete) constellation(b, x, y - 143, p.stars, f.t)
+      if (i === 1 && complete) constellation(b, x, Math.min(82, y - 143), p.stars, f.t)
       // Extend a level stone footing down the slope under both legs.
       const radius = f.id === 'drowned' ? 25 : f.id === 'basin' || f.id === 'shore' ? 20 : 14
       for (let u = -radius; u <= radius; u++) {

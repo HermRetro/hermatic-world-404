@@ -8,9 +8,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { advance, action, respawn, newGame } from '../../src/game/index.js'
 import { saveProgress, loadProgress, recordEvent } from '../../src/game/progress.js'
-import { routes } from '../../src/frontier/routes.js'
+import { markers, routes } from '../../src/frontier/routes.js'
 import { crossing } from '../../src/frontier/travel.js'
-import { guide } from '../../tools/agent/frontier.mjs'
+import { guide, study } from '../../tools/agent/frontier.mjs'
+import { onOldTrails } from '../../src/scene/gestures.js'
 
 function stopAt(g, x) {
   const h = g.away.hero
@@ -52,6 +53,21 @@ function stop(g, kind, index = undefined) {
   assert.ok(site, g.away.zone.id + ' ' + kind)
   stopAt(g, site.x)
 }
+
+test('Her hand follows a part even when picking it up has already cleared its prompt', () => {
+  for (const zone of routes) {
+    for (const dir of [-1, 1]) {
+      const g = newGame()
+      const x = markers(zone).find((s) => s.kind === 'gather').x
+      study(g, { id: zone.id, x: x - dir * 14 })
+      const h = g.away.hero
+      h.dir = -dir
+      use(g, 'gather')
+      assert.equal(h.dir, dir, zone.id)
+      assert.equal(onOldTrails(g, h, 'gather', 0).goal.spot[0], x, zone.id)
+    }
+  }
+})
 
 function rideTrial(g, zone) {
   stop(g, 'board')

@@ -54,14 +54,20 @@ export function constellation({ d }, x, y, stars, t) {
       dx = stars[j] - a,
       dy = stars[j + 1] - b
     const steps = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 3)
-    for (let k = 1; k < steps; k++)
-      d('#feebaecc', x + a + (dx * k) / steps, y + b + (dy * k) / steps, 2, 1)
+    for (let k = 1; k < steps; k++) {
+      const u = x + a + (dx * k) / steps
+      const v = y + b + (dy * k) / steps
+      d('#332d5599', u, v + 1, 2)
+      d('#feebaeed', u, v, 2)
+    }
   }
   for (let j = 0; j < stars.length; j += 2) {
     const u = x + stars[j],
       v = y + stars[j + 1]
     const r = Math.sin(t * 2 + j) > 0.5 ? 3 : 2
-    d('#332d5588', u - 2, v - 2, 5, 5)
+    d('#332d55af', u - 2, v - 2, 5, 5)
+    d('#332d55af', u - r - 1, v - 1, r * 2 + 3, 3)
+    d('#332d55af', u - 1, v - r - 2, 3, 2 * r + 5)
     d(peach, u - r, v, r * 2 + 1)
     d(cream, u, v - r - 1, 1, 2 * r + 3)
     d('#ffffff', u - 1, v - 1, 3, 3)

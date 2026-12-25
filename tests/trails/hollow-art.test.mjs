@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { brush, ink, peach } from '../../src/art/brush.js'
 import { sanctuaries } from '../../src/nature/secrets.js'
+import { emblem } from '../../src/nature/emblems.js'
 import { sanctuary, sanctuaryLife } from '../../src/nature/sanctuary-art.js'
 import { machinery } from '../../src/trails/hollow/details/works.js'
 import { cistern, reef } from '../../src/trails/hollow/details/reef.js'
@@ -27,7 +28,13 @@ function frame(paint, include = () => true) {
 test('Each sanctuary responds beyond its altar and freezes at the reduced-motion time', () => {
   for (const place of sanctuaries) {
     const device = place.devices[0]
-    const g = { room: { place }, discoveries: new Set(), hero: { x: device.x, y: device.floor.y } }
+    const g = {
+      room: { place },
+      region: 0,
+      world: { zones: [{ hour: 15 }] },
+      discoveries: new Set(),
+      hero: { x: device.x, y: device.floor.y },
+    }
     const away = (x, y) => Math.abs(x - device.x) > 32 || Math.abs(y - device.floor.y + 46) > 40
     const draw = (t) => frame((b) => sanctuaryLife(b, g, t), away)
     const resting = draw(0)
@@ -38,6 +45,43 @@ test('Each sanctuary responds beyond its altar and freezes at the reduced-motion
     assert.deepEqual(draw(0), lit, place.name)
     assert.deepEqual([...g.discoveries], [device.unlock])
   }
+})
+
+test('The seven seals have distinct silhouettes even without their colours', () => {
+  for (const lit of [false, true]) {
+    const shapes = new Set()
+    for (const { kind, color } of sanctuaries) {
+      const mark = new Uint8Array(21 * 21)
+      for (const [c, x, y, w, h] of frame((b) => emblem(b, kind, 10, 10, color, lit))) {
+        assert.ok(x >= 0 && y >= 0 && x + w <= 21 && y + h <= 21, kind)
+        for (let j = y; j < y + h; j++) mark.fill(Number(c !== ink), j * 21 + x, j * 21 + x + w)
+      }
+      assert.ok(mark.includes(1), kind)
+      shapes.add(mark.join(''))
+    }
+    assert.equal(shapes.size, sanctuaries.length)
+  }
+})
+
+test('The awakened sundial follows the sky even when the animation clock stands still', () => {
+  const place = sanctuaries.find((p) => p.kind === 'dial')
+  const g = { room: { place }, region: 0, world: { zones: [{}] }, discoveries: new Set() }
+  function hand(hour) {
+    g.world.zones[0].hour = hour
+    const b = brush({ fillRect() {} })
+    let direction
+    b.line = (color, x, y, u, v) => {
+      if (Math.hypot(u - x, v - y) > 40) direction = [Math.round(u - x), Math.round(v - y)]
+    }
+    sanctuaryLife(b, g, 0)
+    return direction
+  }
+  assert.deepEqual(hand(0), hand(12))
+  g.discoveries.add(place.devices[0].unlock)
+  assert.equal(hand(6)[0], -51)
+  assert.equal(hand(12)[1], -51)
+  assert.equal(hand(18)[0], 51)
+  assert.equal(hand(0)[1], 51)
 })
 
 test('Sanctuary decks span the collision contours including the stair landings', () => {

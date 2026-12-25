@@ -113,6 +113,32 @@ function steps(dot, x, base, below, style) {
   }
 }
 
+// A sliding bolt on each side of the cartridge. Each retreats into its
+// own pillar when the matching bell rings, even after a saved game.
+function cradle(dot, x, y, base, bells) {
+  for (let i = -21; i <= 21; i++) {
+    const foot = base(i)
+    dot('#241c37', x + i, y - 14, 1, foot - y + 16)
+    dot(i % 9 ? '#54384d' : '#352541', x + i, y - 9, 1, foot - y + 9)
+  }
+  dot('#b57250', x - 20, y - 13, 41, 3)
+  dot('#ffc576', x - 19, y - 13, 39)
+  dot('#241c37', x - 11, y - 16, 23, 4)
+  for (const side of [-1, 1]) {
+    const u = x + side * 16
+    const open = bells & (side < 0 ? 1 : 2)
+    dot('#241c37', u - 4, y - 31, 9, 18)
+    dot('#86505a', u - 3, y - 30, 7, 14)
+    dot('#ffc576', u - 3, y - 30, 7)
+    const bolt = u + (open ? 0 : -side * 6)
+    dot('#241c37', bolt - 4, y - 28, 9, 7)
+    dot(open ? '#9bffda' : '#d67b52', bolt - 3, y - 27, 7, 5)
+    dot(open ? '#efffca' : '#ffcf7a', bolt - 3, y - 27, 7)
+    dot('#82425b', bolt - 1, y - 26, 2, 2)
+    dot('#54384d', u - 1, y - 19, 3, 2)
+  }
+}
+
 export function objects(ctx, p, g, t, animate, trip = null) {
   const dot = pixels(ctx)
   const { source: s, x, y } = p
@@ -212,6 +238,7 @@ export function objects(ctx, p, g, t, animate, trip = null) {
     dot('#24233f', left, top, 29, 6)
     dot('#bf7161', left + 1, top + 1, 27, 2)
     for (let j = 0; j < 13; j++) dot('#734557', x + post - side * j - 1, top + 17 - j, 3, 3)
+    dot('#241c37', center - 1, top + 6, 3, 7)
     dot(metal, center, top + 6, 1, 7)
     for (let j = 0; j < 14; j++) {
       const r = j < 3 ? 3 + j : j < 10 ? 6 : 6 + Math.floor((j - 9) / 2)
@@ -219,7 +246,8 @@ export function objects(ctx, p, g, t, animate, trip = null) {
       dot(metal, center - r, top + 13 + j, 2 * r + 1)
       dot(lit ? '#429c97' : '#b3654e', center + 1, top + 13 + j, r)
     }
-    dot(metal, center - 9, top + 26, 19, 3)
+    dot('#241c37', center - 9, top + 25, 19, 5)
+    dot(metal, center - 8, top + 26, 17, 3)
     dot(metal, center - 1, top + 29, 3, 3)
     if (mill) {
       for (let j = 0; j < 39; j++) dot('#734557', center + j, y - 11 + S((j * Math.PI) / 38) * 3, 1, 2)
@@ -228,7 +256,8 @@ export function objects(ctx, p, g, t, animate, trip = null) {
     if (lit) emit(ctx, center, top + 21, 39, cool)
   }
   if ((s.cart >= 0 && !g.carts.has(s.cart)) || (s.id === summit.id && !g.restored)) {
-    const a = y - 38 + S(t * 3) * 2
+    const locked = s.requiresBells && g.bells !== 3
+    const a = locked ? y - 39 : y - (s.requiresBells ? 44 : 38) + S(t * 3) * 2
     emit(ctx, x, a + 10, 43, s.cart >= 0 ? cool : gold, 0.76)
     const color = cartridges[s.cart]?.color ?? '#ffcb79'
     dot('#241c37', x - 10, a, 21, 23)
@@ -237,9 +266,9 @@ export function objects(ctx, p, g, t, animate, trip = null) {
     dot('#151c34', x - 6, a + 8, 13, 9)
     for (let j = 0; j < 5; j++) dot('#ffe4a8', x - 6 + j * 3, a + 19, 2, 3)
     for (let j = 0; j < 7; j++) dot(color, x - 3 + j, a + 10 + ((j * (s.cart + 3)) % 5), 1, 2)
-    if (s.requiresBells && g.bells !== 3) dot('#82425b', x - 12, a + 11, 25, 3)
     if (s.id === summit.id) for (let j = 0; j < 16; j++) dot('#332039', x + S(j * 0.6) * 2, a + j, 2)
   }
+  if (s.requiresBells) cradle(dot, x, y, base, g.bells)
   if (!animate || s.door !== null || outlets.has(s) || s.camp || s.access || s.cart >= 0 || !s.trail)
     return
   const d = Math.hypot(g.hero.x - s.x, g.hero.y - s.y)

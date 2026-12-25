@@ -3,12 +3,12 @@ import { animals } from './actors/animals.js'
 import { vehicles } from './actors/vehicles.js'
 
 // All drawings face right. Keep the pivot on the ground, even while breathing or banking.
-function draw(ctx, paint, x, y, dir, t) {
+function draw(ctx, paint, x, y, dir, t, distance = 0) {
   if (!paint) return
   ctx.save()
   ctx.translate(Math.round(x), Math.round(y))
   ctx.scale(dir, 1)
-  paint(brush(ctx), t)
+  paint(brush(ctx), t, distance)
   ctx.restore()
 }
 
@@ -35,6 +35,6 @@ export function wildlife(ctx, f, hero) {
   draw(ctx, animals[f.id], x - f.ox, f.ground(x), dir, f.t)
 }
 
-export function transport(ctx, mode, x, y, dir, t) {
-  draw(ctx, vehicles[mode], x, y, dir, t)
+export function transport(ctx, mode, x, y, dir, t, distance = 0) {
+  draw(ctx, vehicles[mode], x, y, dir, t, distance)
 }
