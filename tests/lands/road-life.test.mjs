@@ -185,7 +185,16 @@ test('Nell has a word for every landmark that is whole again, and for the far la
     assert.equal(w.line?.text, people.nell[line])
     run('', 900)
   }
-  for (const it of ['overflow', 'samehill', 'thumbnail', 'seam', 'underside', 'still', 'unfinished', 'deadair']) {
+  for (const it of [
+    'overflow',
+    'samehill',
+    'thumbnail',
+    'seam',
+    'underside',
+    'still',
+    'unfinished',
+    'deadair',
+  ]) {
     w.set(land, 'home-' + it, true, true)
     says(it)
   }
