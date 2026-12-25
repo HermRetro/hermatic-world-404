@@ -5,6 +5,7 @@ import { look } from './look.js'
 import { passages } from './passages.js'
 import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
+import { prints } from './texts.js'
 
 // Until it has been told otherwise the piece of lake lies in its cradle, not on the cliff it leaves from.
 const cradle = { x: -760, y: 3492 }
@@ -26,7 +27,7 @@ export default withBackdrop(
     rooms,
     look,
     things: [passages, furniture, puzzles],
-    fresh: { thumb: 0 },
+    fresh: { word: prints.words.first, crumb: 1, sock: 2, thumb: 0 },
     // Polished by what comes down it all day: nothing holds on the ramp.
     grip: (x, y) => (x > -688 && x < -404 && y > 3180 && y < 3372 ? { grip: 0, slide: 300 } : null),
     start: lake,

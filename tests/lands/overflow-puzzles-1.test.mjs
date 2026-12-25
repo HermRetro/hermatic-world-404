@@ -29,7 +29,10 @@ test('1: three landings on the Three, and she is in the sea', () => {
   assert.equal(three.digits, '3', 'walking about on it is nothing')
   for (const left of ['2', '1', '0']) {
     run('jump', 30)
-    assert.ok(run('', 200, () => three.digits === left), left)
+    assert.ok(
+      run('', 200, () => three.digits === left),
+      left,
+    )
     run('', 30)
   }
   assert.ok(run('', 400, () => h.swimming))
@@ -41,8 +44,14 @@ test('1: from the rope below three knocks with the head open it, and it counts b
   Object.assign(h, at(93, 61))
   run('up', 8)
   assert.ok(h.hold, 'she has the rope')
-  assert.ok(run('up', 600, () => three.shown[0] !== '3'), 'climbing against it knocks')
-  assert.ok(run('up', 900, () => h.y < at(0, 57).y), where(h) + ' ' + three.digits)
+  assert.ok(
+    run('up', 600, () => three.shown[0] !== '3'),
+    'climbing against it knocks',
+  )
+  assert.ok(
+    run('up', 900, () => h.y < at(0, 57).y),
+    where(h) + ' ' + three.digits,
+  )
   run('left+jump', 20)
   run('left', 60)
   assert.equal(rowOf(h.y) <= 56, true, where(h))
@@ -67,7 +76,10 @@ test('3: she leaps the noughts, lands on the 1 and is gone, down to the counter'
   run('left', 40, () => h.ground)
   assert.equal(thing('hundred').digits, '099')
   run('', 40)
-  assert.ok(run('', 400, () => h.ground && rowOf(h.y) >= 67), where(h))
+  assert.ok(
+    run('', 400, () => h.ground && rowOf(h.y) >= 67),
+    where(h),
+  )
   assert.ok(colOf(h.x) >= 71 && colOf(h.x) <= 75, where(h))
 })
 
@@ -158,4 +170,124 @@ test('A number that keeps is as it was after a save, with its dot', () => {
   w.begin(it)
   assert.equal(it.digits, '000401')
   assert.equal(it.dot, 3)
+})
+
+// ---- 4, Low, low, low, dot, tall
+
+const words = ['hello', 'home', 'snail', 'moon', 'is', 'all', 'nowhere', 'nobody']
+const withWord = (text, col, row = 36) => {
+  const world = start(col, row)
+  world.land.kept.word = text
+  world.run('', 5)
+  return world
+}
+/** Runs on to the right and leaps whenever something stops her. `lift` takes what lies in her way. */
+function press(world, lift, goal, steps = 40) {
+  const { h, w, run } = world
+  for (let n = 0; n < steps && !goal(); n++) {
+    run('right', 12, goal)
+    if (!h.against || goal()) continue
+    if (lift && !w.carried && w.target(h)?.label === 'Lift') run('use', 1)
+    else run('right+jump', 45, goal)
+  }
+}
+
+test('4: with every one of the eight words she gets over the first gap', () => {
+  for (const text of words) {
+    const world = withWord(text, 164)
+    const { h, run } = world
+    const end = at(168 + 2 * Math.min(6, text.length), 0).x - 16
+    press(world, true, () => h.x >= end && h.ground)
+    const over = () => h.x > at(181, 0).x
+    if (!run('right+jump', 60, over)) run('right', 60, () => over() || h.ground)
+    assert.ok(run('', 120, () => h.ground))
+    assert.ok(colOf(h.x) >= 179 && rowOf(h.y) <= 36, text + ' ' + where(h))
+  }
+})
+
+test('4: only the snail lifts her onto the ledge behind the second gap, and only without its dot', () => {
+  for (const text of words)
+    for (const lift of [true, false]) {
+      const world = withWord(text, 181)
+      const { h, run } = world
+      press(world, lift, () => colOf(h.x) >= 194 && rowOf(h.y) === 31)
+      const there = rowOf(h.y) === 31
+      assert.equal(there, text === 'snail' && lift, text + (lift ? '' : ', the dot left lying'))
+      if (there) continue
+      // Nobody is caught: back on the step, or down in the hall.
+      for (let n = 0; n < 30 && rowOf(h.y) < 50; n++) {
+        run('left', 40)
+        run('left+jump', 40)
+      }
+      run('left', 60)
+      assert.ok(rowOf(h.y) >= 50 || colOf(h.x) < 184, text + ' ' + where(h))
+    }
+})
+
+test('4: the word goes when she goes, and no letter is ever set where she is', () => {
+  const world = withWord('snail', 181)
+  const { h, run, thing } = world
+  const second = thing('second-field')
+  run('right', 60)
+  assert.ok(second.set.filter(Boolean).length > 3)
+  run('left', 60)
+  run('', 90)
+  assert.ok(!second.set.some(Boolean))
+  // Falling into the gap from above she is not walled in.
+  Object.assign(h, { ...at(186, 37), vx: 0, vy: 0 })
+  for (let n = 0; n < 200; n++) {
+    run('right', 1)
+    for (const box of world.w.boxesOf(second))
+      assert.ok(h.x + 7 <= box.left || h.x - 7 >= box.right || h.y <= box.top || h.y - 34 >= box.bottom)
+  }
+})
+
+test('4: turning round in the middle she always has letters on both sides', () => {
+  const world = withWord('nowhere', 164)
+  const { h, run } = world
+  press(world, true, () => colOf(h.x) >= 174)
+  for (let n = 0; n < 6; n++) {
+    run(n % 2 ? 'right' : 'left', 25)
+    assert.ok(rowOf(h.y) <= 36, where(h))
+  }
+})
+
+test('4: the dot stays in her hands when the word goes, and another i has none of its own meanwhile', () => {
+  const world = withWord('snail', 164)
+  const { w, h, run, land } = world
+  press(world, true, () => !!w.carried)
+  assert.equal(w.carried?.what, 'dot')
+  const ball = w.carried
+  assert.ok(run('left', 300, () => colOf(h.x) < 165))
+  run('', 120)
+  assert.equal(w.carried, ball)
+  run('right', 110)
+  const dots = () => land.things.filter((it) => it.what === 'dot' && !it.gone)
+  assert.equal(dots().length, 1)
+  run('use', 1)
+  run('', 60)
+  // Put down and written again there is still only one.
+  run('left', 160)
+  run('right', 100)
+  assert.equal(dots().length, 1)
+})
+
+test('4: once she has stood on the ledge a cord hangs down to the hall, for good', () => {
+  const world = withWord('snail', 181)
+  const { w, h, run, land } = world
+  press(world, true, () => colOf(h.x) >= 194 && rowOf(h.y) === 31)
+  run('', 120)
+  assert.ok(w.found.has('overflow/ledge-cord'))
+  const other = open('overflow', { ...at(191, 56), found: [...w.found] })
+  other.run('', 20)
+  other.run('right', 60, () => other.h.x > at(193, 0).x)
+  other.run('jump+up', 40)
+  assert.ok(
+    other.run('up', 700, () => rowOf(other.h.y) <= 32),
+    where(other.h),
+  )
+  other.run('right+jump', 40)
+  other.run('right', 40)
+  assert.equal(rowOf(other.h.y), 31, where(other.h))
+  assert.ok(land.kept.word === 'snail')
 })
