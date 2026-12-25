@@ -98,7 +98,7 @@ function plan(it, w) {
  *   soon as she has set out from there
  * - `sets` a signal that stays on once she has ridden from one end to the other
  * - `into` the name of the land its far end lies in, when that is another one: it stops on the way until
- *   that land has arrived
+ *   that land has arrived, and turns back if it does not come
  * - `bore` false draws no tunnel, `(x, y) => bool` says where there is rock
  * - `brisk` a factor on its speed
  * - `even` it keeps that speed whether she pushes or not; without a key a ride goes at 0.6 of it otherwise
