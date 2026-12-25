@@ -153,6 +153,7 @@ export function walker(
     }
     hurt = false
     w.hero = h
+    gone(h)
     // Whatever her tools were doing in the try before is over.
     if (tools) w.gear.drop(h)
     if (place.kind === hang) {
