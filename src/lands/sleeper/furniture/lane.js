@@ -165,7 +165,7 @@ const counter = ({ d }, w, h) => {
     d(ink, x, h - 24, 17, 19)
     d('#6d3f48', x + 1, h - 23, 15, 17)
   }
-  for (let n = 0; n < 11; n++) d(n % 2 ? '#c9b8c0' : cream, 12 + (n % 3), h - 36 - n * 2, 24, 2)
+  for (let n = 0; n < 11; n++) d(n % 2 ? '#c9b8c0' : cream, 4 + (n % 3), h - 36 - n * 2, 24, 2)
 }
 
 export const dining = [

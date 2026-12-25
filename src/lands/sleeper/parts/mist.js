@@ -69,7 +69,7 @@ const kind = {
     }
     ctx.globalAlpha = before * 0.9
     hills(b, left, top)
-    beast(b, left + 218 * size, top + 21 * size + 12)
+    beast(b, left + 218 * size + 24, top + 21 * size + 24)
     write(b, prints.windows, left + 219 * size + 8, top + 23 * size + 3, {
       font: 'small',
       color: wet,

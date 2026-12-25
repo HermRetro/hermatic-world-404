@@ -78,10 +78,10 @@ const butt = put(170, 34, {
   lasts: 2.6,
   does: (it, w) => void w.noise('plop', it.x, it.y),
   lives: answers(1, (it, w) => w.noise('frog', it.x, it.y - 2)),
-  paint({ d, disk }, right, y, u) {
+  paint({ d, disk }, left, y, u) {
     if (!u) return
-    // One touches it from the right: from the left hangs what the fire is for.
-    const x = right - 8
+    // One touches it from the left, for on its right is the door.
+    const x = left + 9
     const wide = R(9 * Math.min(1, u * 3))
     if (u < 0.5) d('#c9dcf0', x - wide, y - 1, wide * 2, 1)
     if (u < 0.3 || u > 0.9) return
@@ -213,9 +213,9 @@ const napkin = put(224, 34, {
   },
 })
 // Somebody reads out the stops of another train. Only while there is a carrier in the air.
-const radio = put(230, 34, {
+const radio = put(231, 34, {
   id: 'dining-radio',
-  dx: 6,
+  dx: -2,
   dy: -34,
   reach: 38,
   layer: 1,
@@ -232,13 +232,13 @@ const radio = put(230, 34, {
   },
   paint(b, x, y, u) {
     const { d, disk } = b
-    d(ink, x - 12, y - 16, 25, 16)
-    d('#7c4650', x - 11, y - 15, 23, 14)
-    d('#d4825f', x - 11, y - 15, 23, 1)
-    disk(ink, x - 4, y - 7, 5)
-    for (let n = 0; n < 4; n++) d('#c9a0a8', x - 8, y - 10 + n * 2, 8, 1)
-    d(u ? '#ffdf85' : '#a5643c', x + 4, y - 12, 6, 4)
-    disk('#ffcc87', x + 7, y - 4, 2)
+    d(ink, x - 10, y - 16, 20, 16)
+    d('#7c4650', x - 9, y - 15, 18, 14)
+    d('#d4825f', x - 9, y - 15, 18, 1)
+    disk(ink, x - 3, y - 7, 5)
+    for (let n = 0; n < 4; n++) d('#c9a0a8', x - 7, y - 10 + n * 2, 8, 1)
+    d(u ? '#ffdf85' : '#a5643c', x + 3, y - 13, 5, 4)
+    disk('#ffcc87', x + 5, y - 5, 2)
     if (u) emit(b.ctx, x + 7, y - 10, 30, 0xffdf85, 0.8)
   },
 })

@@ -194,29 +194,21 @@ const cloud = put(327, 20, {
   },
 })
 
+// It hangs from the empty hook, in front of the board.
+const asked = only(
+  label({ text: signs.hookThirteen, look: 'tag', up: 40, dx: 7, when: '!fits', free: true, era: 'now' }),
+)
+const tag = { ...asked, kind: { ...asked.kind, layer: 1 } }
+
 export const works = [
-  at(
-    343,
-    28,
-    only(
-      label({
-        text: signs.hookThirteen,
-        look: 'tag',
-        up: 44,
-        dx: 4,
-        when: '!fits',
-        free: true,
-        era: 'now',
-      }),
-    ),
-  ),
+  at(343, 28, tag),
   at(347, 27, label({ text: signs.boardBell, look: 'brass', up: 32, dx: 2, free: true, era: 'now' })),
   easel,
   pots,
   kettle,
   at(332, 33, life.mouse({ nest: -110, range: 70, dye: { g: '#a9b4d4' } })),
   at(345, 24, life.moths({ goal: 'lamp' })),
-  flowers(323, 0, '#c75b55'),
+  flowers(325, 0, '#c75b55'),
   flowers(329, 2, '#dca440'),
   flowers(331, 3, '#a9d3d8'),
   flowers(333, 4, '#f0a0a8'),
