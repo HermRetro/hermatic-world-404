@@ -44,8 +44,9 @@ function awaited(key, value, owner) {
   // Before they speak people ask for names as a save has them, and so does a letter before it is handed over.
   if (key === 'found' || key === 'needs') return strings(value).filter((name) => name.includes(':'))
   // A slide can be climbed again by a signal. A machine that walks goes home at a call of this name, and the back
-  // of a piece that is drawn as a map is the wall behind it.
-  if (key === 'back') return owner.path || owner.by || owner.rows ? [] : strings(value)
+  // of a piece that is drawn as a map is the wall behind it. What has a space in it is something somebody says.
+  if (key === 'back')
+    return owner.path || owner.by || owner.rows ? [] : strings(value).filter((one) => !one.includes(' '))
   // An outline goes on into another one where a signal opens it.
   if (key === 'joins') return Array.isArray(value) ? value.flatMap((one) => strings(one?.open)) : []
   if (key === 'by') return /meets\(it, it\.by\)/.test(String(owner.kind?.step)) ? strings(value) : []

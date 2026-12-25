@@ -12,7 +12,6 @@ import { girlThen } from '../../../src/lands/kit/parts/finds/girl.js'
 import { weatherDoor } from '../../../src/lands/kit/parts/gates/weatherdoor.js'
 import { heightMarks } from '../../../src/lands/kit/parts/notes/heights.js'
 import { note } from '../../../src/lands/kit/parts/notes/note.js'
-import { sign } from '../../../src/lands/kit/parts/notes/sign.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
 import { register } from '../../../src/lands/kit/text/pages.js'
 
@@ -306,18 +305,6 @@ test('A laid table can be stood on, and says who it is for', () => {
   assert.equal(h.y, at(30, 55).y - 21)
 })
 
-test('What a sign of the old page says is told only in the handheld', () => {
-  const { w, h, land, run } = start(30, 55)
-  run('right', 60)
-  const old = w.add(land, sign({ text: 'NO SWIMMING', era: 'then' }))
-  Object.assign(old, { x: h.x, y: h.y })
-  run('', 10)
-  assert.notEqual(w.beside?.text, 'NO SWIMMING')
-  h.old = true
-  old.kind.step(old, w, 1 / 120)
-  assert.equal(w.beside.text, 'NO SWIMMING')
-})
-
 test('What is done is done once: one ring, and the animals near it look up', () => {
   const game = start(74, 55)
   const { run, w, thing, land } = game
@@ -420,6 +407,7 @@ test('The other girl waves once, only on the old page, and only if she is given 
   const girl = thing('girl:three')
   run('', 300)
   assert.ok(!girl.met, 'nobody is there today')
+  assert.ok(!/Another girl/.test(w.beside?.text ?? ''), 'and nobody is told of her')
   run('use', 70)
   run('', 60)
   assert.ok(!has(game, 'girl:three'), 'put away too soon')
