@@ -111,3 +111,38 @@ test('7: A bell that rings while she stands where the stall belongs lets her out
   isle.more('use+right:200')
   assert.ok(colOf(isle.h.x) > 59, where(isle.h))
 })
+
+// ---- 2. The lesson
+
+const slide = 'use:1 :25 '
+test('2: Two cords put the halves of the writing together, in either order, and for good', () => {
+  const world = play(140, 17, ':5')
+  world.run('left', 60, () => world.w.target(world.h)?.label === 'Pull')
+  assert.equal(world.w.target(world.h)?.label, 'Pull')
+  world.more(slide.repeat(2))
+  const board = world.thing('board')
+  assert.ok(board.aside === 0 && !world.on('lesson'))
+  world.run('right', 200, () => colOf(world.h.x) >= 146)
+  world.more(':10 use:1 :60')
+  assert.ok(world.on('lesson') && world.w.kept(board))
+  // The cords have nothing more to say, and nobody can spoil it.
+  assert.ok(world.w.target(world.h)?.label !== 'Pull')
+  const other = play(146, 17, ':5 use:1 :60')
+  assert.ok(!other.on('lesson'))
+  other.run('left', 200, () => colOf(other.h.x) < 145 && other.w.target(other.h)?.label === 'Pull')
+  other.more(':10 ' + slide.repeat(2) + ':20')
+  assert.ok(other.on('lesson'), where(other.h))
+  assert.ok(again(other, 141, 17).thing('board').right)
+})
+
+test('2: Whoever pulls too often gets it back from the other side', () => {
+  const world = play(138, 17, ':5 ' + slide.repeat(5))
+  const board = world.thing('board')
+  assert.equal(board.aside, -3)
+  world.more(slide)
+  assert.equal(board.aside, 3)
+  world.more(slide.repeat(3))
+  assert.equal(board.aside, 0)
+  // Left in the middle and loaded again, it hangs as it first did.
+  assert.equal(again(world, 138, 17).thing('board').aside, 2)
+})
