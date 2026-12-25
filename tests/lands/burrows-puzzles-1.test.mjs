@@ -220,6 +220,12 @@ test('Left standing, the tub goes up without her and comes down when she pulls',
     game.run('', 900, () => tub.s > tub.line.length - 1 && !game.h.ride),
     'and up with her',
   )
+  // Whoever ends up in the tub up there only has to step over its edge.
+  Object.assign(game.h, { x: tub.x, y: tub.y - 6, vx: 0, vy: 0 })
+  game.run('', 20)
+  game.run('left', 60)
+  game.run('', 120)
+  assert.ok(row(game.h) > 35.9 && col(game.h) < 135, col(game.h) + ',' + row(game.h))
 })
 
 /** As after loading: everything begins anew with what has been kept. */

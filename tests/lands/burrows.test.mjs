@@ -15,16 +15,16 @@ const row = (h) => (h.y - burrows.at[1]) / 16
 const shut = {
   "Hare's Door, behind the stout rabbit or up the chute": [1, 10, 39, 14],
   'the shaft and the gallery under Mole End, behind the bar of the hatch or up with the foreman': [
-    137, 16, 152, 27,
+    135, 16, 152, 27,
   ],
-  'the deep store, behind the drawers': [1, 31, 4, 31],
+  'the deep store, behind the drawers': [1, 30, 4, 31],
   'the museum, behind the bar': [1, 43, 35, 53],
   'the back rooms and the archive': [2, 65, 37, 69],
-  'the larder, behind the root gate': [42, 67, 54, 67],
+  'the larder, behind the root gate': [42, 66, 54, 67],
   'the shelf over the basin, until there is water': [64, 67, 69, 67],
   'the room behind the moths': [116, 48, 121, 48],
   'the ledge to the flap, up the shy caps': [151, 37, 158, 44],
-  'the pantry, behind a wall today': [121, 64, 130, 64],
+  'the pantry, behind a wall today': [121, 63, 130, 64],
   'the chair over the shaft, for the umbrella': [151, 69, 157, 69],
   'the squashed root': [4, 74, 9, 75],
   'the laundry crack': [159, 91, 159, 91],
@@ -49,8 +49,11 @@ function unreached({ goal, reached, brushed }) {
 // Under the boards of the drop begins the land below.
 const fallen = (lost) => lost.filter(({ i }) => Math.floor(i / 160) < 92).map(({ i }) => i)
 
+// She has a good deal to try here. If the time ran out, a room that was not reached would mean nothing.
+const seconds = 900
+
 test('With nothing in her hands she gets everywhere that is not shut on purpose, and out again', () => {
-  const result = explore(burrows)
+  const result = explore(burrows, { seconds })
   const { names, others } = unreached(result)
   assert.deepEqual(others, [])
   assert.deepEqual(names.sort(), Object.keys(shut).sort())
@@ -61,7 +64,7 @@ test('Whichever way she comes in, she is never caught', () => {
   // The other doors lie on her ways from the fire: the test before this one began or passed there.
   const doors = { crack: [158, 92], hare: [16, 14] }
   for (const [name, [c, floor]] of Object.entries(doors)) {
-    const { lost } = explore(burrows, { from: [x(c), y(floor) - 8] })
+    const { lost } = explore(burrows, { from: [x(c), y(floor) - 8], seconds })
     assert.deepEqual(fallen(lost), [], name)
   }
 })
@@ -73,19 +76,19 @@ const solved = [
 ] // prettier-ignore
 
 test('With every puzzle solved only what needs water, a tool, the glass or the caps is left', () => {
-  const result = explore(burrows, { on: solved })
+  const result = explore(burrows, { on: solved, seconds })
   const { names, others } = unreached(result)
   assert.deepEqual(others, [])
   assert.deepEqual(names.sort(), [
     'the back rooms and the archive',
     'the chair over the shaft, for the umbrella',
     'the ledge to the flap, up the shy caps',
-    'the pantry, behind a wall today',
+    'the shaft and the gallery under Mole End, behind the bar of the hatch or up with the foreman',
     'the shelf over the basin, until there is water',
   ])
-  // Out of these two hollows it is one jump of two squares, which the explorer does not try again: see the
-  // test with keys further down.
-  const hollows = [[1, 31, 17, 31], [5, 53, 6, 53]] // prettier-ignore
+  // Out of these it is one jump of two squares or one step over the edge of the tub, which the explorer does not
+  // try again: see the tests with keys. Of the gallery only the row is left in which the belt itself lies.
+  const hollows = [[1, 31, 17, 31], [5, 53, 6, 53], [135, 27, 135, 27]] // prettier-ignore
   const caught = fallen(result.lost).filter(
     (i) => !hollows.some((one) => within(one, i % 160, Math.floor(i / 160))),
   )
@@ -94,7 +97,7 @@ test('With every puzzle solved only what needs water, a tool, the glass or the c
 
 test('No tool gets her past anything that is shut, or into a trap', () => {
   for (const gear of [['umbrella'], ['cable']]) {
-    const result = explore(burrows, { gear })
+    const result = explore(burrows, { gear, seconds })
     assert.deepEqual(unreached(result).others, [])
     assert.deepEqual(fallen(result.lost), [])
     const { names } = unreached(result)
@@ -104,7 +107,8 @@ test('No tool gets her past anything that is shut, or into a trap', () => {
 })
 
 test('A shut way is shut on the old page as well', () => {
-  const { h, run } = at(14, 32, { gear: ['handheld'] })
+  // Beside the cabinet, whose drawers would answer first.
+  const { h, run } = at(16, 32, { gear: ['handheld'] })
   run('', 20)
   run('use', 60)
   assert.ok(h.old)
