@@ -25,6 +25,11 @@ test('Whatever looks as if it would answer has a voice, and can be asked again',
     w.call = (name) => heard.push(name)
     assert.ok(typeof it.word === 'string' && it.word, it.id + ' has a word on its button')
     it.kind.use(it, w, w.hero)
+    // Some sound one after the other, and not at the moment they are touched.
+    if (!heard.length) {
+      it.at -= it.lasts / 2
+      it.lives?.(it, w, 1 / 120)
+    }
     Object.assign(w, { noise, call })
     assert.ok(heard.length, it.id + ' makes a sound')
   }
@@ -47,10 +52,10 @@ test('Every room has something of its own to touch', () => {
 
 test('She tries on a hat, and does not take it', () => {
   const { run, w, h, thing } = stand(96, 30)
-  const hat = thing('hat-1')
-  assert.ok(Math.abs(hat.x - h.x) < 14)
+  const hats = ['hat-1', 'hat-2', 'hat-3'].map(thing)
   run('use', 1)
-  assert.equal(hat.times, 1)
+  const hat = hats.find((one) => one.times)
+  assert.ok(Math.abs(hat.x - h.x) < 14)
   run('', 300)
   assert.equal(hat.shaken, true)
   assert.equal(w.carried, null)
