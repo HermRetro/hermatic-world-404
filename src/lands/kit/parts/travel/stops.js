@@ -40,7 +40,9 @@ export function route(w, net, from, to) {
       const next = back ? leg.from : leg.from === way.at && leg.to
       if (!next || seen.has(next)) continue
       seen.add(next)
-      const points = back ? leg.points.toReversed() : leg.points
+      const { around } = leg
+      const line = around && w.on(null, around.when) ? around.points : leg.points
+      const points = back ? line.toReversed() : line
       ways.push({ at: next, legs: [...way.legs, { ...leg, points, from: way.at, to: next }] })
     }
   }

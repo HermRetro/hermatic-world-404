@@ -1,3 +1,4 @@
+import { across, reaching } from './borders.js'
 import { sitting, cell } from './ground.js'
 import { cellsIn, lay, outdated, twin } from './leaves.js'
 import { ahead, goOn } from './patience.js'
@@ -24,6 +25,22 @@ const numberOf = (land) => {
   return numbers.get(land)
 }
 
+// A neighbour this near is in the picture of a cell.
+const close = 64
+/** Whether somebody has come or gone beside a cell since it was begun, or has changed something there. */
+function beyondOf(land, { near: seen }, near, x, y) {
+  if (seen.length !== near.length || seen.some(([border], n) => border !== near[n])) return 'now'
+  for (const one of seen) {
+    const other = across(one[0], land)
+    const { length } = other.sheet.changed
+    if (one[1] >= length) continue
+    const when = outdated(other, 'now', one[1], x, y, cell)
+    if (when) return when
+    one[1] = length
+  }
+  return null
+}
+
 export function painted() {
   const cache = new Map()
   // What this frame has asked for and is not done, the most urgent first.
@@ -36,9 +53,15 @@ export function painted() {
     const key = [numberOf(land), name, cover, x, y].join(' ')
     const { length } = land.pages.get(name).changed
     let entry = cache.get(key)
+    const near = reaching(land, x, y, x + cell, y + cell, () => close)
     // Until it is done the old picture stays.
     const start = (urgent) =>
-      Object.assign(entry, { job: sitting(land, x, y, { page: name, cover }), urgent, seen: length })
+      Object.assign(entry, {
+        job: sitting(land, x, y, { page: name, cover }),
+        urgent,
+        seen: length,
+        near: near.map((border) => [border, across(border, land).sheet.changed.length]),
+      })
     if (!entry) {
       cache.set(key, (entry = { image: null, plain: null }))
       start(true)
@@ -47,6 +70,10 @@ export function painted() {
       const when = outdated(land, name, entry.seen, x, y, cell)
       if (when) start(when === 'now')
       else entry.seen = length
+    }
+    if (near.length || entry.near.length) {
+      const when = beyondOf(land, entry, near, x, y)
+      if (when && !(entry.job && entry.urgent)) start(when === 'now')
     }
     entry.used = frame
     if (entry.job) asked.push(entry)
