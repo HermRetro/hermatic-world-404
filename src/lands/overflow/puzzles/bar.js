@@ -3,6 +3,8 @@ import { crate } from '../../kit/parts/loads/crate.js'
 import { piece } from '../../kit/parts/pieces/index.js'
 import { square } from '../../kit/parts/squares/square.js'
 import { hillside } from '../look/hillside.js'
+import { hatOnBench, kettle, lodger, pumping, swinging } from '../small/hill.js'
+import { snail } from '../parts/snail.js'
 import { apple, bench, dinghy, evening, kitchen, pine, pump } from '../look/uphill.js'
 import { loose } from '../parts/loose.js'
 import { groove, outlook, thumb, upward } from '../parts/scroll.js'
@@ -138,11 +140,12 @@ export const bar = [
           ],
         }),
       ],
-      k: kitchen(),
-      a: apple({ swing: true }),
-      n: bench(),
-      p: pump(),
-      d: dinghy(),
+      k: [kitchen(), kettle],
+      a: [apple(), swinging],
+      n: [bench(), hatOnBench],
+      p: [pump(), pumping],
+      d: [dinghy(), lodger],
+      s: snail({ id: 'hill-snail' }),
       w: pine(34),
     },
   }),

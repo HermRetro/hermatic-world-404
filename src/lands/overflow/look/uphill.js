@@ -77,8 +77,8 @@ export const pine = (high) => ({
   h: high,
 })
 
-/** An apple tree. `swing` hangs a board from its bough. */
-export const apple = ({ swing = false, ...more } = {}) => ({
+/** An apple tree. The board on its bough hangs in small/hill.js. */
+export const apple = (more = {}) => ({
   kind: decor({
     w: 92,
     h: 104,
@@ -121,18 +121,6 @@ export const apple = ({ swing = false, ...more } = {}) => ({
         b.d('#ff8a66', u, v, 3, 3)
         b.d('#fff3bb', u, v, 1, 1)
       }
-    },
-    live(it, b, w, t) {
-      if (!swing) return
-      const a = w.reduced ? 0.06 : 0.16 * Math.sin(t * 1.5)
-      const [x, y] = [it.x + 30, it.y - 59]
-      const long = 44
-      for (const u of [-6, 6])
-        b.line('#c9a08a', x + u, y, x + u + long * Math.sin(a), y + long * Math.cos(a), 1)
-      const [u, v] = [x + long * Math.sin(a), y + long * Math.cos(a)]
-      b.d(ink, u - 10, v - 1, 20, 5)
-      b.d('#b48f86', u - 9, v, 18, 3)
-      b.d('#fff3d6', u - 9, v, 18, 1)
     },
   }),
   w: 60,
@@ -315,10 +303,6 @@ export const bench = () => ({
         b.d(ink, 59, 2, 15, 13)
         b.d('#ffcc87', 61, 4, 11, 9)
         b.d('#fff3bb', 63, 5, 6, 6)
-        // Somebody has left a hat on it.
-        b.d(ink, 18, h - 21, 16, 4)
-        b.d('#4f7fd0', 21, h - 25, 10, 5)
-        b.d(ink, 21, h - 22, 10, 1)
       },
     }),
   },

@@ -1,10 +1,13 @@
 import { withBackdrop } from '../kit/behind/index.js'
 import { behind } from './behind.js'
 import { furniture } from './furniture.js'
+import { finds, lantern } from './finds.js'
 import { look } from './look.js'
 import { passages } from './passages.js'
+import { people } from './people.js'
 import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
+import { small } from './small/index.js'
 import { prints } from './texts.js'
 
 // A valley under the ground where everything arrives that has fallen anywhere. Each thing still does the
@@ -15,7 +18,7 @@ export default withBackdrop(
     at: [-2640, 2564],
     rooms,
     look,
-    things: [passages, furniture, puzzles],
+    things: [passages, furniture, puzzles, people, finds, small],
     fresh: {
       word: prints.words.first,
       crumb: 1,
@@ -31,9 +34,9 @@ export default withBackdrop(
     },
     // Polished by what comes down it all day: nothing holds on the ramp, unless paper lies on it.
     grip: (x, y, w) =>
-      x > -688 && x < -404 && y > 3180 && y < 3372 && !w.found.has('overflow/ramp-paper')
+      !w.hero?.old && x > -688 && x < -404 && y > 3180 && y < 3372 && !w.found.has('overflow/ramp-paper')
         ? { grip: 0, slide: 300 }
         : null,
   },
-  behind,
+  { ...behind, actors: [...behind.actors, lantern] },
 )

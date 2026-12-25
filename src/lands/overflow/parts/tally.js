@@ -106,8 +106,7 @@ export const doorLamps = ({ of, ...more }) => ({ kind: lamps, of, w: 44, h: 30, 
 /** The corner that has been cut out of the last slab. Whatever is laid in it folds away with the slab. */
 export function corner({ of, ...options }) {
   const cut = hole(options)
-  const kind = {
-    ...cut.kind,
+  const kind = Object.assign(Object.create(cut.kind), {
     layer: 0,
     start(it, w) {
       cut.kind.start(it, w)
@@ -116,6 +115,6 @@ export function corner({ of, ...options }) {
     paint(it, b, w, t) {
       if (it.number.shown.at(-1) !== '0') cut.kind.paint(it, b, w, t)
     },
-  }
+  })
   return { ...cut, kind }
 }

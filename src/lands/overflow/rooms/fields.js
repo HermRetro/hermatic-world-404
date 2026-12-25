@@ -27,6 +27,11 @@ export const fields = [
 @@@@@@@@::::::::::::::::::::::::::######
 ########:::::::::::::::::::::::::::#####
 `,
+    // Both gaps were bridges once.
+    then: [
+      { at: [8, 16], map: '------------' },
+      { at: [24, 16], map: '----------' },
+    ],
   },
   // A hall for eight boxes, its back wall broken off along the top. What the fields above let go of lies in the
   // hollow of the floor. The alcove is behind whoever climbs the boxes.
