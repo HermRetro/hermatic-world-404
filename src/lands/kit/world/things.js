@@ -26,6 +26,12 @@ function free(land, spec, n) {
   return linked(it, { land })
 }
 
+// The room a square of the land belongs to, if there is one.
+function roomAt({ def, sheet }, col, row) {
+  const inside = sheet && col >= 0 && col < sheet.cols && row >= 0 && row < sheet.rows
+  return inside ? def.rooms[sheet.owner[row * sheet.cols + col]] : undefined
+}
+
 /** Lands and the things in them: how they come into the world and leave it. */
 export function things(w) {
   /**
@@ -64,7 +70,8 @@ export function things(w) {
       land.veils = veilsOf(land, w)
       plant(land, sheet.spots)
     }
-    for (const [n, spec] of (def.things ?? []).flat().entries()) land.things.push(free(land, spec, n))
+    for (const [n, spec] of (def.things ?? []).flat(Infinity).entries())
+      land.things.push(spec.square ? onSquare(land, spec) : free(land, spec, n))
     for (const it of land.things) w.begin(it)
     def.start?.(land, w)
     land.raising = false
@@ -86,6 +93,15 @@ export function things(w) {
       for (const [k, one] of [spec].flat(2).entries())
         land.things.push(place(land, one, spot, key + (n || k ? '/' + n + (k ? '.' + k : '') : '')))
     }
+  }
+
+  // Several things in one square are told apart by number.
+  function onSquare(land, spec) {
+    const [col, row] = spec.square
+    const room = roomAt(land, col, row)
+    if (!room) throw Error(land.id + ' puts something at ' + spec.square + ', where it has no room')
+    const n = land.things.filter((it) => String(it.square) === String(spec.square)).length
+    return place(land, spec, { room, col, row }, 'at/' + spec.square + (n ? '/' + n : ''))
   }
 
   function place(land, spec, spot, key) {

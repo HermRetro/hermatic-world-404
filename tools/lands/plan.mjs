@@ -150,8 +150,8 @@ function things(p, view, land) {
     const h = (it.h / size) * s
     const color = it.kind.use ? gold : it.kind.box ? '#ffa36b' : '#d8d2ff'
     p.frame(color, x - w / 2, y - h, Math.max(3, w), Math.max(3, h))
-    const spot = it.room && it.col !== undefined
-    const char = spot && plansOf({ ...land.def, rooms: [it.room] })[0]
+    const lettered = it.room && !it.square
+    const char = lettered && plansOf({ ...land.def, rooms: [it.room] })[0]
     const sign = char ? char.map[it.row - char.row][it.col - char.col] : (letterOf(it) ?? '')
     const label = [sign, it.spec?.id ?? (it.name.includes(',') ? '' : it.name)].filter(Boolean).join(' ')
     p.text(s < 6 ? sign : label, x - 2, y - h - 9, { color, on: night })

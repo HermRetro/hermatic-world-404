@@ -197,7 +197,7 @@ function perform(now, keys, steps, life, visited) {
 export function report({ land, lives, errors, visited, seed }) {
   const lines = []
   const place = ([x, y]) =>
-    'column ' + (colOf(x) - land.col0) + ', row ' + (rowOf(y - 1) - land.row0) + ' (' + x + ',' + y + ')'
+    'square ' + (colOf(x) - land.col0) + ',' + (rowOf(y - 1) - land.row0) + ' (x ' + x + ', y ' + y + ')'
   for (const { text, times, room, keys } of errors)
     lines.push('ERROR in room ' + room + ', ' + times + ' times: ' + text + '\n    keys: ' + keys)
   for (const { name, wound, stuck, rock, milliseconds } of lives) {

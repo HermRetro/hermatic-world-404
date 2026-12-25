@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
+import { at } from '../../src/lands/kit/place.js'
 import { check, circles, report } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { blank, frame, loadAll, plansOf, ruled, whereIs } from '../../tools/lands/read.mjs'
@@ -62,7 +63,10 @@ test('Every row of the wrong length is named at once', () => {
     [39, 3, true],
     [40, 9, true],
   ])
-  assert.match(report(check(def))[0], /^try, room 0,0, column 39, row 3: has 39 signs instead of 40/)
+  assert.match(
+    report(check(def))[0],
+    /^try, room 0,0, column 39, row 3 \(39,3\): has 39 signs instead of 40/,
+  )
   assert.ok(kinds(one(map().split('\n').slice(1).join('\n'))).includes('size'))
 })
 
@@ -217,6 +221,21 @@ test('Things that missed the ground are named', () => {
   assert.deepEqual(kinds(one(map([5, 9, 'a']), { a: { kind: lamp, free: true } })), [])
 })
 
+test('What is set down by square is read like what has a letter', () => {
+  const rooms = [0, 1].map((n) => ({ at: [n, 0], name: 'Room ' + n, map: map([39 * (1 - n), 17, '.']) }))
+  const said = 'a' + 'ha'.repeat(40)
+  const def = land(rooms, {
+    things: [
+      at(45, 17, { kind: lamp, id: 'low', sets: 'bell' }),
+      [at(46, 9, { kind: lamp, id: 'high', say: said })],
+    ],
+  })
+  assert.deepEqual(places(def, 'float'), [[6, 9, false]])
+  assert.deepEqual(places(def, 'text'), [[6, 9, true]])
+  assert.deepEqual(places(def, 'signal'), [[5, 17, false]])
+  assert.match(report(check(def))[0], /^try, room 1,0 Room 1, column 6, row 9 \(46,9\): the text/)
+})
+
 test('Places that lead to each other are told from those that only lead on', () => {
   const group = circles([[1], [2], [0, 3], [4], []])
   assert.ok(group[0] === group[1] && group[1] === group[2])
@@ -230,6 +249,14 @@ test('Rooms are printed with rulers, and an empty one opens where its neighbours
   assert.equal(lines[0], '    0         1 ')
   assert.equal(lines[1], '    012345678901')
   assert.match(lines[3], /too short$/)
+  // On the other two sides the squares of the whole land.
+  const farther = ruled(['.'.repeat(12), '.'.repeat(12)], 115, 24).split('\n')
+  assert.deepEqual(farther.slice(2), [
+    '  0 ............ 24',
+    '  1 ............ 25',
+    '    567890123456',
+    '         12     ',
+  ])
 
   const def = land([
     { at: [0, 0], map: map([39, 15, '.'], [39, 16, '.'], [39, 17, '.'], [9, 18, '|'], [9, 19, '|']) },
@@ -239,7 +266,10 @@ test('Rooms are printed with rulers, and an empty one opens where its neighbours
   assert.equal(beside.map((row) => row[0]).join(''), '#'.repeat(15) + '...##')
   const below = frame(def, [0, 1])
   assert.equal(below[0], '#########|' + '#'.repeat(30))
-  assert.equal(whereIs([{ def }], 80000 + 16 * 9 + 3, 6404 + 16 * 2), 'try room 0,0, column 9, row 2')
+  assert.equal(
+    whereIs([{ def }], 80000 + 16 * 9 + 3, 6404 + 16 * 2),
+    'try room 0,0, column 9, row 2 (9,2)',
+  )
 })
 
 test('What sketch.mjs carves can be used as it is', () => {

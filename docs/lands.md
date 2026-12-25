@@ -64,7 +64,9 @@ export const rooms = [
 ]
 ```
 
-A land is `{ id, at: [x, y], rooms, look, natural?, dark?, things?, start?(land, w), step?(land, w, dt) }`, exported as default from `<land>/index.js`. `things` there is a list with world `x` and `y` for anything that stands outside the rooms. A land without rooms gives `bounds: [left, top, right, bottom]`.
+A land is `{ id, at: [x, y], rooms, look, natural?, dark?, things?, start?(land, w), step?(land, w, dt) }`, exported as default from `<land>/index.js`. A land without rooms gives `bounds: [left, top, right, bottom]`.
+
+`things` is for everything without a letter in a map, as a list that may hold lists. `at(col, row, ...things)` from `kit/place.js` sets things down by square, counted from the land's upper left corner across all its rooms: they stand there as they would on a letter in that square. So a puzzle can lie in one file of its own and leave the maps alone. `read.mjs` prints both ways of counting. Anything else in the list has world `x` and `y`.
 
 ### Pages, and ground that changes
 
@@ -182,6 +184,8 @@ node tools/lands/album.mjs folder burrows --hours 12,23
 ```
 
 `shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--size 390x844` (a phone) and `--calm` (reduced motion).
+
+`whole.mjs` holds finished lands against what they promised each other: loose squares and their holes, leaves, tools, letters, fires, stops, signals and the openings between them, each in its place. The promises stand in `tools/lands/agreed.mjs` and in the lists of the game named there. A finished land is written down in `tests/lands/whole.test.mjs` and keeps its word from then on.
 
 `roam.mjs` plays a land with random keys, room after room, saves and loads in the middle, and says what broke, where she got stuck and which rooms are slow. The same `--seed` plays the same way again.
 

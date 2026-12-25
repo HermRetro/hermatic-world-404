@@ -5,8 +5,9 @@
 //   node tools/lands/check.mjs --bench ground   tests/lands/benches/ground.js
 //        [--quiet]                              errors only, no warnings
 //
-// Every line names the land, the room, the column and the row (counted from 0, as read.mjs prints them)
-// and ends with a word in brackets. If something is meant to be like that, write that word into the room:
+// Every line names the land, the room, the column and the row (counted from 0, as read.mjs prints them), the
+// same square as at(…) counts it, and ends with a word in brackets. If something is meant to be like that,
+// write that word into the room:
 //   { at: [0, 1], fine: ['pit 12,18', 'gap'], map: ... }
 // with a place for one spot or without one for the whole room. The exit code is 1 if there are errors.
 //
@@ -17,8 +18,8 @@ import { lands as places } from '../../src/lands/places.js'
 import { outdoors } from '../../src/lands/road/ground.js'
 import { wide, tall, size, colOf, rowOf, leftOf, topOf, patchOf } from '../../src/lands/kit/tiles.js'
 import { solid, ledge, water, climb, thorn, air, veil } from '../../src/lands/kit/tiles.js'
-import { load, loadAll, plansOf, planAt, started } from './read.mjs'
-import { signalsOf, textsOf, keeps, spotOf } from './specs.mjs'
+import { load, loadAll, placeName, plansOf, planAt, started } from './read.mjs'
+import { signalsOf, textsOf, keeps } from './specs.mjs'
 
 const signs = /^[.:,?#=%&@+\-_~|!$^*/\\[\]]$/
 const letter = /^[a-zA-Z0-9]$/
@@ -26,8 +27,9 @@ const matter = { '#': 1, '/': 1, '\\': 1, '=': 2, '[': 2, ']': 2, '%': 3, '&': 4
 const count = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many)
 
 /**
- * All problems of one land, errors first: `{ land, room, col, row, kind, grave, text }`.
- * `source` is the text of its files, `others` are the other lands as read.mjs loads them.
+ * All problems of one land, errors first: `{ land, room, col, row, square, kind, grave, text }`, where
+ * `square` is the same place counted in the land. `source` is the text of its files, `others` are the other
+ * lands as read.mjs loads them.
  */
 export function check(def, { source = '', others = [] } = {}) {
   const problems = []
@@ -39,7 +41,8 @@ export function check(def, { source = '', others = [] } = {}) {
     const spot = col + ',' + row
     const fine = plan?.room.fine ?? []
     if (fine.includes(kind) || fine.includes(kind + ' ' + spot)) return
-    problems.push({ land: def.id, room: plan?.name ?? null, col, row, kind, grave, text })
+    const square = plan ? [plan.col - col0 + col, plan.row - row0 + row] : [col, row]
+    problems.push({ land: def.id, room: plan?.name ?? null, col, row, square, kind, grave, text })
   }
   const tell = {
     /** About a square of a room, counted in that room. */
@@ -69,7 +72,9 @@ export function check(def, { source = '', others = [] } = {}) {
 
   placed(def, plans, tell)
   for (const plan of plans) written(def, plan, tell)
-  signals(def, plans, source, others, tell)
+  for (const { text, why, plan, at = [0, 0] } of textsOf(def))
+    tell.room('text', true, plan, ...at, 'the text "' + text.slice(0, 24) + '" ' + why)
+  signals(def, source, others, tell)
   if (
     !problems.some(
       (one) => one.grave && ['size', 'sign', 'letter', 'overlap', 'grid'].includes(one.kind),
@@ -222,20 +227,16 @@ function written(def, plan, tell) {
           tell.room('then', true, plan, col + i, row + j, 'the old page reaches out of the room')
       }
   }
-  for (const { text, why, letter: sign } of textsOf(room))
-    tell.room('text', true, plan, ...spotOf(map, sign), 'the text "' + text.slice(0, 24) + '" ' + why)
 }
 
 // ---- signals
 
-function signals(def, plans, source, others, tell) {
+function signals(def, source, others, tell) {
   const own = signalsOf(def, source)
   const all = others.map((one) => signalsOf(one.def, one.source))
   const short = (name) => (name.startsWith(def.id + '/') ? name.slice(def.id.length + 1) : name)
-  const say = (grave, found, text) => {
-    const plan = plans.find((one) => one.room === found?.room) ?? null
-    tell.room('signal', grave, plan, ...(found?.at ?? [0, 0]), text)
-  }
+  const say = (grave, found, text) =>
+    tell.room('signal', grave, found?.plan, ...(found?.at ?? [0, 0]), text)
   for (const [name, found] of own.waits) {
     if (own.sets.has(name) || all.some((one) => one.sets.has(name))) continue
     const there = [def, ...others.map((one) => one.def)].some((one) => name.startsWith(one.id + '/'))
@@ -772,19 +773,13 @@ export function circles(ways) {
 }
 
 /** One line of the report. */
-export const sentence = (p) =>
-  [
-    p.land,
-    p.room !== null && 'room ' + p.room,
-    p.room !== null && 'column ' + p.col,
-    p.room !== null && 'row ' + p.row,
-  ]
-    .filter(Boolean)
-    .join(', ') +
+export const sentence = ({ land, room, col, row, square, text, kind }) =>
+  land +
+  (room === null ? '' : ', ' + placeName(room, col, row, square)) +
   ': ' +
-  p.text +
+  text +
   ' [' +
-  p.kind +
+  kind +
   ']'
 
 /** Problems as lines. What is wrong in the same way all over a room is said once. */

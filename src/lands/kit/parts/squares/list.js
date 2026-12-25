@@ -144,7 +144,7 @@ export const squares = {
   'deadair-1': {
     from: 'night',
     work: 'soot',
-    lies: ['deadair', 4736, -380],
+    lies: ['deadair', 4736, -1948],
     home: ['deadair', 5120, -2012],
   },
   // colour bars

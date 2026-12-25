@@ -30,7 +30,7 @@ import {
   size,
 } from '../../src/lands/kit/tiles.js'
 import { outdoors } from '../../src/lands/road/ground.js'
-import { load, started } from './read.mjs'
+import { load, placeName, started } from './read.mjs'
 import { circles } from './check.mjs'
 import { walker, counted, goals, stand, hang, swim, palms } from './walker.mjs'
 import { prober, loose } from './prober.mjs'
@@ -602,8 +602,8 @@ function placeOf({ land }, i) {
   const r = Math.floor(i / cols)
   const room = land.def.rooms[owner[i]]
   if (!room) return 'column ' + c + ', row ' + r + ' of the land'
-  const [x, y] = [c - room.at[0] * 40, r - room.at[1] * 20]
-  return 'room ' + room.at + (room.name ? ' ' + room.name : '') + ', column ' + x + ', row ' + y
+  const name = room.at + (room.name ? ' ' + room.name : '')
+  return placeName(name, c - room.at[0] * 40, r - room.at[1] * 20, [c, r])
 }
 
 /** The findings in plain sentences. */

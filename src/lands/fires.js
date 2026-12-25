@@ -1,5 +1,6 @@
-// Every fire in the world, in one table: the star map, the road and the map of the world read it. x, y is the foot. Fire n of a land is `campfire({ n })` in its rooms, and
-// is called `fire:<land>-<n>` in a save once it is lit or she has rested there.
+// Every fire in the world, in one table: the star map, the road and the map of the world read it. x, y is
+// the foot. Fire n of a land is `campfire({ n })` in its rooms, and is called `fire:<land>-<n>` in a save once
+// it is lit or she has rested there.
 const places = {
   burrows: [
     [-1016, 884],

@@ -4,6 +4,7 @@ import { readdirSync } from 'node:fs'
 import { inspect } from 'node:util'
 import { newGame } from '../../../src/game/index.js'
 import { lands as places } from '../../../src/lands/places.js'
+import { at } from '../../../src/lands/kit/place.js'
 import { lands } from '../../../src/stream/rules.js'
 import { open } from '../../helpers/land.mjs'
 
@@ -43,6 +44,45 @@ const field = (id, more) => ({
   look: {},
   rooms: [{ at: [0, 0], map: plot }],
   ...more,
+})
+
+test('A thing set down by square stands like one with a letter in the map', () => {
+  const kind = { box: null }
+  const ditch = plot
+    .split('\n')
+    .map((row, r) => (r === 17 ? row.slice(0, 20) + '....' + row.slice(24) : row))
+    .join('\n')
+  const named = [...ditch.split('\n')]
+  named[16] = '..........a.............................'
+  const rooms = [
+    { at: [0, 0], map: named.join('\n'), things: { a: { kind } } },
+    { at: [1, 0], map: ditch },
+  ]
+  const things = [
+    at(10, 16, { kind }),
+    [at(50, 16, { kind, id: 'post', dx: 4 }, [{ kind }]), at(50, 16, { kind })],
+    at(62, 17, { kind }),
+    { kind, x: -3000, y: 700 },
+  ]
+  const { land } = open(field('shed', { rooms, things }), { x: -3000, y: 900 })
+  const [letter, first, post, second, third, low, free] = land.things
+  assert.deepEqual([first.homeX, first.homeY], [letter.homeX, letter.homeY])
+  assert.deepEqual([first.col, first.row], [letter.col, letter.row])
+  assert.ok(first.room === rooms[0] && post.room === rooms[1])
+  assert.deepEqual([post.homeX, post.homeY], [first.homeX + 640 + 4, first.homeY])
+  assert.equal(low.homeY, first.homeY + 16)
+  assert.deepEqual([free.homeX, free.homeY], [-3000, 700])
+  // A save tells them apart, whatever else is added to the list.
+  assert.deepEqual(
+    [first, post, second, third].map((it) => it.id),
+    ['shed/at/10,16', 'shed/post', 'shed/at/50,16/1', 'shed/at/50,16/2'],
+  )
+  const astray =
+    (...square) =>
+    () =>
+      open(field('attic', { things: at(...square, { kind }) }), { x: 0, y: 0 })
+  assert.throws(astray(40, 3), /attic puts something at 40,3, where it has no room/)
+  assert.throws(astray(3, -1), /where it has no room/)
 })
 
 test('A land keeps its values through a save, and only those that still make sense', () => {

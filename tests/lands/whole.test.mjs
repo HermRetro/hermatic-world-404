@@ -1,0 +1,75 @@
+// The world as one: what the lands promised each other (tools/lands/agreed.mjs) and what of it is there.
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { at } from '../../src/lands/kit/place.js'
+import { hole } from '../../src/lands/kit/parts/squares/hole.js'
+import { square } from '../../src/lands/kit/parts/squares/square.js'
+import { squares } from '../../src/lands/kit/parts/squares/list.js'
+import { page } from '../../src/lands/kit/parts/finds/page.js'
+import { places } from '../../src/lands/places.js'
+import { blank, load } from '../../tools/lands/read.mjs'
+import { faults, promisesOf } from '../../tools/lands/whole.mjs'
+
+// A land is written down here once it is finished. From then on it keeps its word.
+const finished = []
+
+test('Finished lands have everything they promised, where they promised it', async () => {
+  assert.deepEqual(faults(await Promise.all(finished.map((id) => load(id)))), [])
+})
+
+const everybody = [...places.map(({ id }) => id), 'road']
+
+test('Everything in the world is promised by one land', () => {
+  const names = everybody.flatMap((id) => promisesOf(id).map(({ name }) => name))
+  const twice = names.filter((name, n) => names.indexOf(name) !== n)
+  // Ren lives in two lands, one after the other.
+  assert.deepEqual(twice, ['sent:ren'])
+  for (const art of Object.keys(squares))
+    for (const kind of ['square:', 'hole:']) assert.ok(names.includes(kind + art), kind + art)
+})
+
+test('What is promised lies in the land that promised it', () => {
+  const inside = ({ left, right, top, bottom }, { x, y }) =>
+    x > left && x < right && y > top && y <= bottom
+  for (const land of places)
+    for (const promise of promisesOf(land.id))
+      if (promise.x !== undefined) assert.ok(inside(land, promise), land.id + ' ' + promise.name)
+})
+
+// ---- what the tool sees
+
+// Empty rooms where the still lies. It has one loose square and few promises.
+const { left, top } = places.find((one) => one.id === 'still')
+const room = blank().join('\n')
+const rooms = [0, 1, 2, 3].flatMap((i) => [0, 1, 2, 3].map((j) => ({ at: [i, j], map: room })))
+const still = (things, source = '') => ({
+  def: { id: 'still', at: [left, top], rooms, look: {}, things },
+  source,
+})
+const said = (things, source) =>
+  faults([still(things, source)]).filter((line) => /square:still-1|cal-8|key/.test(line))
+const cell = ([, x, y]) => [Math.floor((x - left) / 16), Math.floor((y - top) / 16) - 1]
+const bed = cell(squares['still-1'].lies)
+
+test('A land hears what it has forgotten, moved or taken from another', () => {
+  assert.deepEqual(said([]), ['still has no square:still-1', 'still has no page:cal-8'])
+  const own = [at(...bed, square({ art: 'still-1' })), at(3, 17, page({ id: 'page:cal-8' }))]
+  assert.deepEqual(said(own), [])
+  const away = said([at(3, 17, square({ art: 'still-1' })), own[1]])
+  assert.equal(away.length, 1)
+  assert.match(away[0], /^still has square:still-1 at -?\d+,-?\d+, but the list says /)
+  assert.deepEqual(said([...own, at(5, 17, page({ id: 'page:cal-8' }))]), [
+    'still has page:cal-8 2 times',
+  ])
+  const stray = faults([still([at(9, 17, hole({ art: 'marsh-1' }))])])
+  assert.ok(stray.includes('still has hole:marsh-1, which belongs to marsh'))
+})
+
+test('What is only given later counts where it is made, and names nobody has are told', () => {
+  const later = "then: (w, it) => w.add(it.land, square({ art: 'still-1' })), gives: 'page:cal-8'"
+  assert.deepEqual(said([], later), [])
+  assert.deepEqual(said([], later + ", when: 'item:key'"), [])
+  assert.deepEqual(said([], later + ", when: 'item:keys'"), [
+    'still waits for item:keys, which nobody has',
+  ])
+})

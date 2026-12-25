@@ -2,7 +2,7 @@
 // Specs are searched as they are written, however deep something is packed into something else.
 import { measure } from '../../src/lands/kit/text/write.js'
 import { plain, marked } from '../../src/lands/kit/text/letters.js'
-import { rowsOf } from '../../src/lands/kit/tiles.js'
+import { thingsOf } from './read.mjs'
 
 // Under these names a thing keeps the signals it sets, and those it waits for.
 const setting = ['sets', 'dial', 'keep']
@@ -42,23 +42,6 @@ export function wiresOf(it) {
   return { sets: own(sets), waits: own(waits) }
 }
 
-/** The things of a room as `[letter, spec]`. A letter that makes a thing for every place is asked once. */
-export function specsOf(things) {
-  return Object.entries(things ?? {}).flatMap(([letter, listed]) => {
-    try {
-      return [typeof listed === 'function' ? listed(0) : listed].flat(2).map((spec) => [letter, spec])
-    } catch {
-      return []
-    }
-  })
-}
-
-/** Where a letter first stands in a map, as `[column, row]`. */
-export function spotOf(map, letter) {
-  const row = map.findIndex((text) => text.includes(letter))
-  return row < 0 ? [0, 0] : [map[row].indexOf(letter), row]
-}
-
 // Names in code: whole ones only, nothing that is put together from pieces.
 const quoted = `(['"\`])([\\w!:/-]+)\\1(?!\\s*\\+)`
 const called = (text, name) =>
@@ -72,16 +55,20 @@ const written = (text, keys) =>
 const bare = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
 
 /**
- * Every signal a land sets and waits for by its full name, with `{ room, at }` where it was found, or null
- * if it is only named in its code. `source` is that code.
+ * Every signal a land `sets` and `waits` for by its full name, and what it `asks` of the whole world, like
+ * `item:key`: with `{ plan, at }` where it was found, or null if it is only named in its code. `source` is
+ * that code.
  */
 export function signalsOf(def, source = '') {
   const sets = new Map()
   const waits = new Map()
-  const note = (map, names, where) => {
+  const asks = new Map()
+  const note = (signals, names, where) => {
     for (const name of names) {
       const plainly = name.replace(/^!/, '')
-      const full = plainly.includes('/') ? plainly : def.id + '/' + plainly
+      const worldly = plainly.includes(':')
+      const full = worldly || plainly.includes('/') ? plainly : def.id + '/' + plainly
+      const map = worldly ? asks : signals
       if (plainly && !map.has(full)) map.set(full, where)
     }
   }
@@ -89,22 +76,19 @@ export function signalsOf(def, source = '') {
     note(sets, called(text, 'set'), where)
     note(waits, [...called(text, 'on'), ...called(text, 'meets')], where)
   }
-  const look = (spec, where) =>
+  for (const { spec, plan, at } of thingsOf(def)) {
+    const where = plan ? { plan, at } : null
     walk(spec, (key, value) => {
       if (setting.includes(key)) note(sets, strings(value), where)
       note(waits, awaited(key, value), where)
       if (typeof value === 'function') read(String(value), where)
     })
-  for (const room of def.rooms ?? []) {
-    const map = rowsOf(room.map ?? '')
-    for (const [letter, spec] of specsOf(room.things)) look(spec, { room, at: spotOf(map, letter) })
   }
-  look((def.things ?? []).flat(), null)
   const code = bare(source)
   read(code, null)
   note(sets, written(code, ['sets']), null)
   note(waits, written(code, ['when']), null)
-  return { sets, waits }
+  return { sets, waits, asks }
 }
 
 // Under these names somebody says something, and under these the use button does.
@@ -126,24 +110,24 @@ const known = new Set([...plain.map(([names]) => names).join(''), ...Object.keys
 const plate = 140
 const button = 74
 
-/** Texts that cannot be shown as they are: `{ text, why, letter }`. */
-export function textsOf(room) {
+/** Texts of a land that cannot be shown as they are: `{ text, why, plan, at }`. */
+export function textsOf(def) {
   const wrong = []
-  const weigh = (key, value, letter) => {
+  const weigh = (key, value, note) => {
     if (labels.has(key))
       for (const text of strings(value))
         if (text.split(' ').length > 2 || measure(text) > button)
-          wrong.push({ text, why: 'is too long for the use button', letter })
+          note(text, 'is too long for the use button')
     if (!spoken.has(key)) return
     for (const text of strings(value)) {
       const strange = [...text].find((sign) => !known.has(sign) && sign.charCodeAt(0) < 0xe000)
-      if (strange) wrong.push({ text, why: 'has the sign ' + strange + ', which has no letter', letter })
+      if (strange) note(text, 'has the sign ' + strange + ', which has no letter')
       const long = text.split(/\s/).find((word) => measure(word) > plate)
-      if (long) wrong.push({ text, why: 'has a word too long for one line: ' + long, letter })
+      if (long) note(text, 'has a word too long for one line: ' + long)
     }
   }
-  for (const [letter, spec] of specsOf(room.things))
-    walk(spec, (key, value) => weigh(key, value, letter))
+  for (const { spec, plan, at } of thingsOf(def))
+    walk(spec, (key, value) => weigh(key, value, (text, why) => wrong.push({ text, why, plan, at })))
   return wrong
 }
 
