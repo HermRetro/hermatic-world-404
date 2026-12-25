@@ -136,6 +136,19 @@ test('Nobody walks up the ramp by standing on it: it carries her into the dip', 
   assert.ok(colOf(h.x) >= 119 && colOf(h.x) <= 122, where(h))
 })
 
+test('Under the hanging stairs and through the hollow of the hall she can simply walk, both ways', () => {
+  for (const [from, to, keys] of [
+    [123, 226, 'right'],
+    [226, 123, 'left'],
+  ]) {
+    const { h, run } = open('overflow', at(from, 56))
+    assert.ok(
+      run(keys, 1300, () => colOf(h.x) === to),
+      `${keys}: ${where(h)}`,
+    )
+  }
+})
+
 test('Out of the standing sea one falls on every side', () => {
   for (const [keys, side] of [
     ['left', (col) => col < 92],
@@ -199,9 +212,12 @@ for (const gear of [[], ['umbrella'], ['cable'], ['handheld'], all])
     for (const [name, square] of Object.entries(openly)) assert.ok(been(result, square), name)
     for (const [name, square] of Object.entries(guarded)) assert.ok(!been(result, square), name)
     // The fall takes nobody up, the blue door waits for its sentence, and the grate is part of shelf b.
-    assert.deepEqual(result.missed.map((it) => it.name).sort(), missed)
+    const out = result.missed.map((it) => it.name).filter((name) => name !== view)
+    assert.deepEqual(out.sort(), missed)
     assert.deepEqual(result.lost.map(where), [])
   })
+// Only to look at. It hangs higher than a hand reaches.
+const view = 'round-window'
 const missed = ['fall', 'map-door', 'shelf-grate']
 
 test('From every place that a puzzle, a ride or a fall leads to there is a way down to the button', () => {

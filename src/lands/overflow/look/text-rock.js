@@ -8,7 +8,7 @@ import { letters } from './letters.js'
 const first = 196
 const lines = 3
 const scale = 4
-const long = 320
+export const long = 320
 
 // Words of letters that mean nothing, a line of them for each of five lines.
 const signs = [...'aceimnorsuvwxzhklt']
@@ -28,7 +28,7 @@ function wordsOf(salt) {
   }
   return strip
 }
-const text = [1, 2, 3, 4, 5].map(wordsOf)
+export const text = [1, 2, 3, 4, 5].map(wordsOf)
 const mod = (a, b) => ((a % b) + b) % b
 
 /** Rock whose layers are lines of text, bright near the open and sinking into the dark behind it. */
