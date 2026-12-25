@@ -69,7 +69,7 @@ const paper = ['#fffdf2', '#f4efdf', '#d3cdc2']
 
 /** How large a square of the leaf is drawn, and how many of them fit side by side. */
 export function measures(W, H) {
-  const cell = Math.max(8, Math.min(10, Math.floor((W - 44) / wide), Math.floor((H - 120) / tall)))
+  const cell = Math.max(8, Math.min(10, Math.floor((W - 44) / wide), Math.floor((H - 205) / tall)))
   const across = Math.min(wide, Math.floor((W - 36) / cell))
   return { cell, across, w: across * cell, h: tall * cell }
 }
