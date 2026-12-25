@@ -2,7 +2,6 @@ import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { shiftX, shiftY } from '../../body.js'
 import { looks, bar } from '../machinery.js'
-import { bob } from './bob.js'
 import { heldBy } from './shared.js'
 
 const C = Math.cos
@@ -141,11 +140,12 @@ function take(it, w, h) {
  * - `long` squares from the roof to the knot; leave three below it for her
  * - `style` 'wood', 'iron', 'stone', 'brass'; hemp or chain
  *
- * With `wide` or a `map` it is a floor to stand on instead: see `bob`.
+ * For a floor to stand on see `bob`.
  *
  * @param {any} [options]
  */
 export function swing({ long = 5, style = 'wood', ...more } = {}) {
-  if (more.wide || more.map) return bob({ long, style, ...more })
+  if (more.wide || more.map)
+    throw Error('A swing is a rope. A floor to stand on is a bob: bob({ wide })')
   return { kind: swingKind, long: long * size, style, w: 14, h: 14, hang: true, ...more }
 }

@@ -1,6 +1,6 @@
 import { still } from '../../paint/decor.js'
 import { emit } from '../../../../lighting/lights.js'
-import { embers, drop, spread, flame, sparks } from './flames.js'
+import { embers, drop, drowned, spread, flame, sparks } from './flames.js'
 
 const R = Math.round
 
@@ -21,11 +21,11 @@ const tick = still(16, 12, (b) => {
  *     f: campfire({ n: 2 })     // the second fire of this land in `lands/fires.js`
  *
  * It is called `fire:<land>-<n>` in the save. With `cold: true` it stays unlit until somebody brings a
- * flame. With `when` there is no fire, nor its wood, before that signal is on. Sitting beside it and
- * holding Up lets the hours go by.
+ * flame. With `when` there is no fire, nor its wood, before that signal is on. Under water it does not burn, but
+ * does again once that has fallen. Sitting beside it and holding Up lets the hours go by.
  * @param {{ n?: number, id?: string, cold?: boolean, [more: string]: any }} options
  */
-export function campfire({ n, id = 'fire-' + n, cold = false, ...more }) {
+export function campfire({ n, id = 'fire-' + n, cold: waits = false, ...more }) {
   const nameOf = (it) => 'fire:' + it.land.id + '-' + (n ?? id)
   const rest = (it, w) => {
     w.rest = { land: it.land.id, x: it.x, y: it.y }
@@ -33,7 +33,8 @@ export function campfire({ n, id = 'fire-' + n, cold = false, ...more }) {
     w.found.add(nameOf(it))
     w.event = 'camp'
   }
-  const burns = (it, w) => it.lit && w.meets(it)
+  const burns = (it, w) => it.lit && !it.drowned && w.meets(it)
+  const cold = (it, w) => !it.lit && !it.drowned && w.meets(it)
   const light = (it, w) => {
     it.lit = true
     w.call('pop', it.x, it.y - 8, it, 120)
@@ -55,25 +56,24 @@ export function campfire({ n, id = 'fire-' + n, cold = false, ...more }) {
         it.lit = w.found.has(nameOf(it))
         it.at = -9
         it.feet = null
+        it.drowned = false
       },
       step(it, w) {
         if (!it.feet) it.feet = [-8, -4, 0, 4, 8].map((dx) => drop(w, it, dx))
+        if (w.meets(it)) drowned(it, w, it.y - 8)
         if (!burns(it, w)) return
         if (w.ticks % 20 === 0) spread(w, it.x, it.y - 10, 5, it)
       },
       touch(it, w, h) {
-        if (!w.meets(it)) return
-        if (!it.lit) {
-          if (!cold && h.ground) light(it, w)
-          return
-        }
+        if (cold(it, w) && !waits && h.ground) return light(it, w)
+        if (!burns(it, w)) return
         const here = w.rest?.x === it.x && w.rest.y === it.y && w.rest.land === it.land.id
         if ((!here && h.ground) || (h.sit > 0.5 && w.time - it.at > 6)) rest(it, w)
       },
       rests: burns,
-      cold: (it, w) => !it.lit && w.meets(it),
+      cold,
       kindle(it, w) {
-        if (it.lit || !w.meets(it)) return false
+        if (!cold(it, w)) return false
         light(it, w)
         return true
       },
@@ -95,7 +95,7 @@ export function campfire({ n, id = 'fire-' + n, cold = false, ...more }) {
           b.d('#2f2137', x - 10 + j * 4, y - 4, 5, Math.max(4, (it.feet?.[j] ?? 0) + 5))
           b.d('#ac6550', x - 9 + j * 4, y - 3, 4, 2)
         }
-        if (!it.lit) {
+        if (!burns(it, w)) {
           for (const side of [-1, 1])
             for (let i = 0; i < 6; i++) {
               const u = x + side * (2 * i - 5)

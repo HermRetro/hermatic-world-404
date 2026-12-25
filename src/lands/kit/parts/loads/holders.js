@@ -41,7 +41,7 @@ export function steady(it) {
   it.vx = it.vy = it.restX = it.restY = it.leanA = it.leanB = 0
   it.heave = 0
   it.under = null
-  it.wet = it.midway = it.hopped = it.gently = false
+  it.wet = it.hopped = it.gently = false
 }
 
 /**

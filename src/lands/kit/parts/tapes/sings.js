@@ -2,6 +2,7 @@ import { cream } from '../../../../art/brush.js'
 import { rising } from '../../paint/oldpage.js'
 import { callOf, notesOf, tuneOf } from '../../tunes.js'
 import { choirs } from './choirs.js'
+import { renamed } from '../../renamed.js'
 
 // Things that answer a tune by its notes: glasses, pipes, lamps, or whatever else
 // a land puts there and lets call. What was sung is shown as a row of small marks,
@@ -33,44 +34,45 @@ export function judge(songs, sung) {
  * A choir she plays by hand, one voice after the other.
  *
  * sings({ id: 'glasses', order: [0, 2, 4, 1], songs: { door: [0, 1, 2, 4] } })
- * sings({ id: 'pond', order: [], to: 'croak', songs: { rain: [4, 4, 0], fog: [0, 2, 4] }, stay: 180 })
+ * sings({ id: 'pond', order: [], to: 'croak', songs: { rain: [4, 4, 0], fog: [0, 2, 4] }, seconds: 180 })
  *
  * - `order`  the note of each voice from left to right, 0 the lowest of five. E sounds the nearest one.
  *            Leave it empty for voices that stand elsewhere and call by themselves
  * - `to`     the name of such a call; its `note` counts. It hears as far as `ears`, 700 pixels
  * - `songs`  a signal for each song, and the notes that make it go on
- * - `form`   `glasses`, `pipes` or `lamps`
+ * - `look`   `glasses`, `pipes` or `lamps`
  * - `gap`    pixels from one voice to the next
  * - `pause`  so many seconds without a note, and it answers what was sung; a full round is answered at once
- * - `keep`   a song that was right stays for good; `stay` lets it end again after so many seconds
+ * - `keep`   a song that was right stays for good; `seconds` lets it end again after so many
  * - `does`   `(name, it, w)` is told each time, with null for what was no song
  */
 export function sings({
   order,
   songs,
   to = null,
-  form = 'glasses',
-  gap = choirs[form].gap,
+  look = 'glasses',
+  gap = choirs[look].gap,
   pause = 3,
   keep = false,
-  stay = null,
+  seconds = null,
   ears = 700,
   does = null,
   ...rest
 }) {
+  renamed('sings', rest, { form: 'look', stay: 'seconds' })
   const longest = Math.max(...Object.values(songs).map((song) => song.length))
   const w = Math.max(16, order.length * gap)
-  const h = order.length ? choirs[form].h : 16
+  const h = order.length ? choirs[look].h : 16
   return {
     kind: singing,
     order,
     songs,
     to: to && callOf(to),
-    form,
+    look,
     gap,
     pause,
     lasts: keep,
-    stay,
+    seconds,
     does,
     longest,
     w,
@@ -99,9 +101,9 @@ function answer(it, w) {
   const { name, right } = judge(it.songs, it.row)
   it.told = { name, right, at: w.time }
   if (name) {
-    for (const other of Object.keys(it.songs)) if (it.stay) w.set(it.land, other, other === name)
+    for (const other of Object.keys(it.songs)) if (it.seconds) w.set(it.land, other, other === name)
     w.set(it.land, name, true, it.lasts)
-    it.until = it.stay ? w.time + it.stay : Infinity
+    it.until = it.seconds ? w.time + it.seconds : Infinity
     it.on = name
   }
   w.noise(name ? 'opened' : 'doubt', it.x, it.y - it.h)
@@ -117,12 +119,12 @@ const singing = {
     it.until = Infinity
     it.heard = null
   },
-  prompt: (it) => (it.order.length ? choirs[it.form].says : null),
+  prompt: (it) => (it.order.length ? choirs[it.look].says : null),
   use(it, w) {
     const i = nearest(it, w.hero.x)
     it.struck[i] = w.time
     const aside = placeOf(it, i)
-    w.play(it, it.order[i], { name: 'sung', sound: choirs[it.form].sound, aside, over: 34 })
+    w.play(it, it.order[i], { name: 'sung', sound: choirs[it.look].sound, aside, over: 34 })
     sung(it, w, it.order[i])
     return 'operate'
   },
@@ -161,7 +163,7 @@ const singing = {
       const age = w.time - it.struck[i]
       const lit = age < 0.5 || now?.degree === note
       const up = lit && !w.reduced ? 2 : 0
-      choirs[it.form].paint(b, Math.round(it.x + placeOf(it, i)), Math.round(it.y), note, { lit, up })
+      choirs[it.look].paint(b, Math.round(it.x + placeOf(it, i)), Math.round(it.y), note, { lit, up })
     })
   },
   near(it, b, w) {

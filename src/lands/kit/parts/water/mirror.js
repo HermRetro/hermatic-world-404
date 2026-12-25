@@ -35,8 +35,9 @@ function levelOf(it, w) {
     return topOf(it.land.row0 + row) + 3
   }
   it.lake ??= it.land.things.find((one) => one.name === it.water)
-  // A basin has a depth instead of a level, and none at all while it is dry.
-  return R(it.lake.level ?? w.poolsOf(it.lake)[0]?.top ?? it.lake.y)
+  // Water of another kind may only have rectangles. Where all has run out, it lies on the floor.
+  const { level, y } = it.lake
+  return R(Math.min(y, level ?? w.poolsOf(it.lake)[0]?.top ?? y))
 }
 
 // What is not to be seen as it is waits until the picture has been taken.

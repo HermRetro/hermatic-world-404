@@ -120,6 +120,14 @@ function measure(rows, natural) {
     return runs
   })
   const boxes = merged(columns)
+  const boards = lines(cols, high, (c, r) => bits(c, r) & ledge).map(([a, b, r]) => ({
+    left: a * size,
+    top: r * size,
+    right: b * size,
+    bottom: r * size + 7,
+    ledge: true,
+  }))
+  const slabs = [...boxes, ...boards]
   return {
     land,
     wide: cols * size,
@@ -128,20 +136,20 @@ function measure(rows, natural) {
     dx: -x0,
     dy: -y0,
     boxes,
-    // Its outline, for whatever it might run into: [along, from, to].
+    // Its outline, for whatever it might run into: [along, from, to]. She gets through boards, rock does not.
     faces: {
-      up: boxes.map((b) => [b.top, b.left, b.right]),
-      down: boxes.map((b) => [b.bottom, b.left, b.right]),
-      left: columns.flatMap((runs, u) => bare(runs, columns[u - 1]).map(([a, b]) => [u, a, b])),
-      right: columns.flatMap((runs, u) => bare(runs, columns[u + 1]).map(([a, b]) => [u + 1, a, b])),
+      up: slabs.map((b) => [b.top, b.left, b.right]),
+      down: slabs.map((b) => [b.bottom, b.left, b.right]),
+      left: [
+        ...columns.flatMap((runs, u) => bare(runs, columns[u - 1]).map(([a, b]) => [u, a, b])),
+        ...boards.map((b) => [b.left, b.top, b.bottom]),
+      ],
+      right: [
+        ...columns.flatMap((runs, u) => bare(runs, columns[u + 1]).map(([a, b]) => [u + 1, a, b])),
+        ...boards.map((b) => [b.right, b.top, b.bottom]),
+      ],
     },
-    boards: lines(cols, high, (c, r) => bits(c, r) & ledge).map(([a, b, r]) => ({
-      left: a * size,
-      top: r * size,
-      right: b * size,
-      bottom: r * size + 7,
-      ledge: true,
-    })),
+    boards,
     ropes: lines(high, cols, (r, c) => bits(c, r) & climb).map(([a, b, c]) => [
       c * size + size / 2,
       a * size,

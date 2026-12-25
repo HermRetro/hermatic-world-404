@@ -1,7 +1,23 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
+import { lane } from '../../helpers/lane.mjs'
 import machines from '../benches/machines.js'
+import { at as square } from '../../../src/lands/kit/place.js'
+import { basin } from '../../../src/lands/kit/parts/currents/basin.js'
+import { belt } from '../../../src/lands/kit/parts/currents/belt.js'
+import { door } from '../../../src/lands/kit/parts/gates/door.js'
+import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
+import { cart } from '../../../src/lands/kit/parts/rides/index.js'
+import { pan } from '../../../src/lands/kit/parts/movers/pan.js'
+import { spring } from '../../../src/lands/kit/parts/movers/spring.js'
+import { wheel } from '../../../src/lands/kit/parts/movers/wheel.js'
+import { wire } from '../../../src/lands/kit/parts/switches/wire.js'
+import { chime } from '../../../src/lands/kit/parts/tapes/chime.js'
+import { humming } from '../../../src/lands/kit/parts/tapes/humming.js'
+import { listener } from '../../../src/lands/kit/parts/tapes/listener.js'
+import { sings } from '../../../src/lands/kit/parts/tapes/sings.js'
+import { vessel } from '../../../src/lands/kit/parts/water/vessel.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
 
 const [left, top] = machines.at
@@ -270,6 +286,85 @@ test('An order is only right in order, and a wrong one throws the levers back', 
   pull('three')
   pull('one')
   assert.ok(on(game, 'vault'))
+})
+
+test('Levers of an order that are kept count after loading, and stay thrown back after a mistake', () => {
+  const game = start(110)
+  const { w, run, land } = game
+  const pull = (name) => {
+    w.set(land, name, true, true)
+    run('', 20)
+  }
+  const again = () => {
+    w.restore([...w.found], {})
+    run('', 5)
+  }
+  const [first, second, third] = land.things.find((it) => it.sets === 'vault').of
+  pull(first)
+  again()
+  pull(second)
+  pull(first)
+  pull(third)
+  assert.ok(on(game, 'vault'))
+  w.restore([], {})
+  pull(first)
+  pull(third)
+  again()
+  assert.ok(!on(game, first) && !on(game, third))
+})
+
+test('In a crawl she opens a door from her knees, and knocks at it where she could stand', () => {
+  const crawl = (way, options) =>
+    lane((_, r) => (r >= 20 || (way && r <= 17) ? '=' : '.'), {
+      things: [square(24, 19, door({ id: 'way', tall: 2, ...options }))],
+    })
+  for (const [narrow, word] of [
+    [false, 'Knock'],
+    [true, 'Open'],
+  ]) {
+    const { w, h, run, thing } = crawl(narrow)
+    run('down', 40)
+    run('down+right', 120)
+    run('down', 10)
+    assert.equal(w.target(h, false)?.label, word)
+    run('down+use')
+    run('down', 60)
+    assert.equal(thing('way').shut, word === 'Knock')
+  }
+  const { h, x, run, thing } = crawl(true, { loose: true })
+  run('down', 40)
+  run('down+right', 240)
+  assert.equal(thing('way').shut, false)
+  assert.ok(h.x > x(26), 'and she is through')
+})
+
+test('Whoever writes an option by its old name is told the new one', () => {
+  const old = {
+    speed: [() => wheel({ speed: 4 }), () => cart({ to: [9, 0], speed: 2 })],
+    back: [() => belt({ back: 'reversed' })],
+    up: [() => pan({ up: 3 })],
+    pace: [() => vessel({ w: 4, h: 2, pace: 7 })],
+    style: [
+      () => spring({ style: 'drum' }),
+      () => wire({ path: [[0, 0], [2, 0]], style: 'rope' }), // prettier-ignore
+      () => rest({ takes: 'crate', style: 'pedestal' }),
+      () => basin({ w: 4, h: 2, style: 'warm' }),
+    ],
+    form: [
+      () => chime({ form: 'gong' }),
+      () => listener({ tune: 'tide', form: 'door' }),
+      () => sings({ id: 'choir', form: 'pipes' }),
+      () => humming({ sound: 'croak', form: 'frog' }),
+    ],
+    stay: [
+      () => chime({ stay: 4 }),
+      () => listener({ tune: 'tide', stay: 4 }),
+      () => sings({ stay: 4 }),
+    ],
+  }
+  for (const [name, makers] of Object.entries(old))
+    for (const make of makers)
+      assert.throws(make, new RegExp(`the option ${name} is called [a-z]+ now`), String(make))
 })
 
 // ---- Movers

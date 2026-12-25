@@ -9,6 +9,7 @@ import { face } from './ears/face.js'
 import { flower } from './ears/flower.js'
 import { horn } from './ears/horn.js'
 import { shell } from './ears/shell.js'
+import { renamed } from '../../renamed.js'
 
 const R = Math.round
 
@@ -24,32 +25,33 @@ const forms = { flower, face, box, door, horn, shell, cone }
  * After that it leaves E to her console for a few seconds, so she can answer on the spot.
  *
  * listener({ tune: 'tide', sets: 'gate' })
- * listener({ tune: 'bell', form: 'door', keep: false, stay: 6 })
+ * listener({ tune: 'bell', look: 'door', keep: false, seconds: 6 })
  *
  * - `tune`  the name of a tune, or any other sound that is called out, such as `bell`
- * - `form`  `flower`, `face`, `box` or `door`, which is the only solid one; `horn`, `shell` and `cone`
+ * - `look`  `flower`, `face`, `box` or `door`, which is the only solid one; `horn`, `shell` and `cone`
  *           turn to her while her headphones play, and nod in the bar
  * - `sets`  the signal that goes on once it is open
  * - `faces` 1 or -1, the way those three look while nobody is there
- * - `keep`  open for good (needs an `id` in the room); otherwise it shuts after `stay` seconds
+ * - `keep`  open for good (needs an `id` in the room); otherwise it shuts after so many `seconds`
  */
 export function listener({
   tune,
   sets = null,
   keep = true,
-  form = 'flower',
-  stay = 8,
+  look = 'flower',
+  seconds = 8,
   faces = 1,
   ...rest
 }) {
-  const { w, h, says } = forms[form]
+  renamed('listener', rest, { form: 'look', stay: 'seconds' })
+  const { w, h, says } = forms[look]
   return {
     kind: listening,
     call: callOf(tune),
     sets,
     lasts: keep,
-    form,
-    stay,
+    look,
+    seconds,
     faces,
     says,
     w,
@@ -73,7 +75,7 @@ const earshot = 170
 function attend(it, w, dt) {
   const { hero } = w
   const plays = hero && w.quiet < 0.3 && !hero.old && Math.hypot(hero.x - it.x, hero.y - it.y) < earshot
-  const goal = plays ? Math.sign(hero.x - it.x) || it.way : it.heed > 0 ? it.look : it.way
+  const goal = plays ? Math.sign(hero.x - it.x) || it.way : it.heed > 0 ? it.gaze : it.way
   it.way += clamp(goal - it.way, -dt * 4, dt * 4)
   it.nod = plays && !w.reduced && (w.bar * 2) % 1 < 0.3 ? 1 : 0
 }
@@ -87,7 +89,7 @@ const listening = {
     it.open = open ? 1 : 0
     it.goal = it.open
     it.no = it.heed = it.left = it.nod = 0
-    it.look = 0
+    it.gaze = 0
     it.way = it.faces
     it.sung = -9
     if (open && it.sets) w.set(it.land, it.sets, true)
@@ -102,14 +104,14 @@ const listening = {
   },
   hear(it, w, { name, x, by }) {
     if (by === it) return
-    it.look = Math.sign(x - it.x)
+    it.gaze = Math.sign(x - it.x)
     it.heed = 1.2
     if (name !== it.call) {
       // A wrong tune is still a tune. Other noises it does not even answer.
       if (tuneOf(name) && !it.goal) it.no = 0.6
       return
     }
-    it.left = it.stay
+    it.left = it.seconds
     if (it.goal) return
     it.goal = 1
     it.pace = 1 / Math.max(0.6, lengthOf(name))
@@ -131,16 +133,16 @@ const listening = {
       if (it.left > 0) return
       it.goal = 0
       if (it.sets) w.set(it.land, it.sets, false)
-    } else if (it.open > it.goal && !(it.form === 'door' && blocked(it, w)))
+    } else if (it.open > it.goal && !(it.look === 'door' && blocked(it, w)))
       it.open = Math.max(0, it.open - dt * 1.4)
   },
   box(it) {
-    if (it.form !== 'door' || it.open > 0.94) return null
+    if (it.look !== 'door' || it.open > 0.94) return null
     const bottom = it.y - R((it.h - 3) * it.open)
     return { left: it.x - 10, right: it.x + 10, top: it.y - it.h - 8, bottom }
   },
   light: (it) => (it.open > 0.4 ? { x: it.x, y: it.y - it.h + 6, radius: 44 * it.open } : null),
-  paint: (it, b, w, t) => forms[it.form].paint(it, b, w, t),
+  paint: (it, b, w, t) => forms[it.look].paint(it, b, w, t),
   near(it, b, w) {
     if (w.time - it.sung < 2) rising(b, it.call, it.x, it.y - it.h, w.time - it.sung, w.reduced, 2)
   },

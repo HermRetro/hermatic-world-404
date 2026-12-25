@@ -1,4 +1,5 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
+import { crouch, fits, stature } from '../../body.js'
 import { size } from '../../tiles.js'
 import { looks, sheet, shelf, bar, dust, spring } from '../machinery.js'
 import { counting, knock, polite, showKnocks, silence } from './knocks.js'
@@ -80,8 +81,10 @@ const inTheWay = (w, it) => {
   return Math.abs(h.x - it.x) < 15 && h.y > it.y - it.h && h.y - 34 < it.y
 }
 
-// Low on her knees before a door she could open, she knocks instead.
-const knocking = (it, w) => it.shut && (it.replies === 'opens' || (w.hero.low && !w.carried))
+// Low on her knees before a door she could open, she knocks instead. In a crawl, where she cannot get up, she
+// opens it from there.
+const kneels = (w, h = w.hero) => h.low && !w.carried && fits(w, h, R(h.x), R(h.y), stature)
+const knocking = (it, w) => it.shut && (it.replies === 'opens' || kneels(w))
 const barred = (it, w) => (it.side && it.side !== sideOf(it, w)) || !w.meets(it)
 const sideOf = (it, w) => (w.hero.x < it.x ? 'left' : 'right')
 const word = (it, w) => {
@@ -121,6 +124,13 @@ const doorKind = {
     w.call('creak', it.x, it.y - 20, it, 120)
   },
   box: (it) => (it.shut ? { left: it.x - 5, top: it.y - it.h, right: it.x + 5, bottom: it.y } : null),
+  // A loose one gives way to whoever leans on it, also on her knees.
+  push(it, w, h, input) {
+    if (!it.loose || !it.shut || barred(it, w)) return
+    const way = Number(!!input.right) - Number(!!input.left)
+    if (way !== Math.sign(it.x - h.x) || Math.abs(it.x - h.x) > 16) return
+    if (h.y > it.y - it.h && h.y - (h.low ? crouch : stature) < it.y) open(it, w)
+  },
   prompt: word,
   // Also with something on her head. Down and E lays that at her feet, and what takes it comes first.
   wants: (it, w) => (w.hero.low ? null : word(it, w)),
@@ -188,7 +198,8 @@ const doorKind = {
           (fold > 0 ? at : 27 - at) + 1,
         )
       }
-    } else {
+    } else if (it.loose) hanging(b, x + shake, y, h, c)
+    else {
       b.d(ink, x - 5 + shake, y - h, 10, h)
       b.d(c.base, x - 4 + shake, y - h, 8, h)
       b.d(c.mid, x - 4 + shake, y - h, 5, h)
@@ -214,6 +225,23 @@ const doorKind = {
     if (it.side) bolt(it, b, x + shake)
   },
   near: showKnocks,
+}
+
+// Shut, but only by its upper hinge: it hangs aslant, and there is a gap under it.
+function hanging(b, x, y, h, c) {
+  for (let v = 0; v < h - 4; v++) {
+    const u = x + R((v * 3) / h) - 2
+    b.d(ink, u - 5, y - h + v, 10, 1)
+    b.d(c.base, u - 4, y - h + v, 8, 1)
+    b.d(c.mid, u - 4, y - h + v, 5, 1)
+    b.d(c.light, u - 4, y - h + v, 2, 1)
+  }
+  b.d(ink, x - 4, y - 4, 10, 1)
+  b.d(ink, x - 7, y - h + 6, 10, 5)
+  b.d('#efc49a', x - 6, y - h + 7, 8, 1)
+  b.d('#656985', x - 6, y - h + 8, 8, 2)
+  // The lower one has come off, and its nail is still in the wood.
+  b.d('#efc49a', x + 1, y - 12, 1, 1)
 }
 
 // A bar on brackets, on the side it can be lifted from. Open, it leans there.
@@ -247,6 +275,7 @@ function bolt(it, b, x) {
  * - `when` a signal without which it stays locked
  * - `keep` stays open for good; without it she can close it again
  * - `tall` squares
+ * - `loose` hangs by one hinge and opens by itself when she walks or crawls against it
  * - `replies` 'answers' three knocks with three, or 'opens' to them and to nothing else; `code` is another
  *   number than three, and `sets` a signal kept for good once it has
  *

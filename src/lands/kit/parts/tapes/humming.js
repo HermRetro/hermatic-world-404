@@ -2,6 +2,7 @@ import { ink, peach, cream } from '../../../../art/brush.js'
 import { still } from '../../paint/decor.js'
 import { rising } from '../../paint/oldpage.js'
 import { callOf, colorOf, lengthOf, tuneOf } from '../../tunes.js'
+import { renamed } from '../../renamed.js'
 
 const R = Math.round
 const S = Math.sin
@@ -156,20 +157,21 @@ const singers = {
 /**
  * Something that makes a sound of its own, which she can record by sitting near it.
  *
- * humming({ sound: 'engine', form: 'engine' })
- * humming({ sound: 'errand', form: 'gramophone', carries: 120 })
+ * humming({ sound: 'engine', look: 'engine' })
+ * humming({ sound: 'errand', look: 'gramophone', carries: 120 })
  *
  * - `sound`    the name of a tune, or any word a listener may wait for
- * - `form`     `engine`, `hive` (hangs from the roof), `gramophone` or `frog`
+ * - `look`     `engine`, `hive` (hangs from the roof), `gramophone` or `frog`
  * - `every`    seconds from one sound to the next
  * - `carries`  how far listeners hear it by themselves; 0 is for her alone
  * - `when`     the signal it needs to run
  */
-export function humming({ sound, form = 'engine', every = 2.4, carries = 0, ...rest }) {
+export function humming({ sound, look = 'engine', every = 2.4, carries = 0, ...rest }) {
   const call = callOf(sound)
-  const { w, h, says, hang = false } = singers[form]
+  renamed('humming', rest, { form: 'look' })
+  const { w, h, says, hang = false } = singers[look]
   const pause = tuneOf(call) ? lengthOf(call) + 1.2 : every
-  return { kind: singing, sound: call, form, pause, carries, says, w, h, hang, ...rest }
+  return { kind: singing, sound: call, look, pause, carries, says, w, h, hang, ...rest }
 }
 
 const singing = {
@@ -204,7 +206,7 @@ const singing = {
     if (it.carries) w.call(it.sound, it.x, it.y - it.h / 2, it, it.carries)
     else w.noise(it.sound, it.x, it.y - it.h / 2, { soft: true })
   },
-  paint: (it, b, w, t) => singers[it.form].paint(it, b, w, t),
+  paint: (it, b, w, t) => singers[it.look].paint(it, b, w, t),
   near(it, b, w) {
     const age = w.time - it.sang
     if (it.hush || age > it.pause) return

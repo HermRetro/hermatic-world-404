@@ -213,8 +213,8 @@ const croaked = {
 ########################################
 `,
   things: {
-    f: humming({ sound: 'croak', form: 'frog', id: 'toad' }),
-    d: listener({ id: 'ear', tune: 'croak', form: 'door' }),
+    f: humming({ sound: 'croak', look: 'frog', id: 'toad' }),
+    d: listener({ id: 'ear', tune: 'croak', look: 'door' }),
     s: find({ id: 'whistle', look: 'bell', way: 'take', name: 'a small bell' }),
   },
 }
@@ -250,7 +250,7 @@ const chord = {
 ########################################
 `,
   things: {
-    c: sings({ id: 'pipes', form: 'pipes', order: [0, 2, 4], songs: { chord: [4, 0, 2] }, keep: true }),
+    c: sings({ id: 'pipes', look: 'pipes', order: [0, 2, 4], songs: { chord: [4, 0, 2] }, keep: true }),
     g: gate({ id: 'chord-gate', when: 'chord' }),
     s: find({ id: 'thimble', way: 'take', name: 'a thimble' }),
   },

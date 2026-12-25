@@ -152,20 +152,19 @@ test('Boards and ledges hold nothing that falls up, and a lying load holds up an
   assert.equal(w.load(a), 2)
 })
 
-test('What sinks between two skins comes to rest where they meet', () => {
-  const { w, run, thing } = open(bench, at(18))
-  const it = thing('upright')
-  const middle = top + 9.5 * 16
-  Object.assign(it, { x: at(20).x, y: top + 6 * 16 })
+test('She is turned over only where there is room, if that is asked for', () => {
+  const { w, h, run } = open(bench, at(33))
   run('', 5)
-  let turns = 0
-  run('', 600, () => {
-    if (it.wet && w.turn(it, it.y - it.h / 2 > middle)) turns++
-    return false
-  })
-  assert.ok(it.midway)
-  assert.ok(turns <= 3, String(turns))
-  assert.ok(Math.abs(it.y - it.h / 2 - middle) < 3)
+  const from = [h.x, h.y]
+  assert.ok(w.turn(h, true, { room: true }))
+  assert.equal(from[1] - h.y, 34, 'she takes up the same room as before')
+  w.turn(h, false)
+  const [x, y] = [h.x, h.y]
+  const { filled } = w.plane
+  // She stands in a niche that is as high as she is, but only as long as she stands upright.
+  w.plane.filled = (u, a, b, ...more) => filled(u, a, b, ...more) || (h.turned && b > a)
+  assert.equal(w.turn(h, true, { room: true }), false)
+  assert.ok(!h.turned && h.x === x && h.y === y, 'and nothing of her has changed')
 })
 
 test('An animal lives on the ceiling as well', () => {

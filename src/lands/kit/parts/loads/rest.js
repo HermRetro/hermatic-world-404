@@ -4,6 +4,7 @@ import { entrust, holderOf } from './holders.js'
 import { loanOf } from './lent.js'
 import { split } from './pile.js'
 import { upended } from './side.js'
+import { renamed } from '../../renamed.js'
 
 const R = Math.round
 const edge = 4
@@ -11,7 +12,7 @@ const over = 10
 
 // Where a load ends up in each kind of place, counted from the foot of the thing,
 // and what the button says.
-const styles = {
+const looks = {
   shelf: { w: 34, h: 22, seat: () => 0, word: 'Place', paint: shelf, back: true },
   hook: { w: 20, h: 32, seat: (size) => size - 24, word: 'Hang', paint: hook, back: true },
   niche: { w: 32, h: 34, seat: () => -3, word: 'Place', paint: niche, back: true },
@@ -27,7 +28,7 @@ const styles = {
  * - `sets` the signal, on for as long as the load is there
  * - `keep` holds it for good, also in the save. The load may come from any land
  * - `back` with `keep`: it stays there in the save, but she may take it again, and then that is forgotten
- * - `style` 'shelf', 'hook', 'niche' on a wall, 'pedestal' or 'hands' (a statue) on the ground
+ * - `look` 'shelf', 'hook', 'niche' on a wall, 'pedestal' or 'hands' (a statue) on the ground
  * - `turned: true` stands on its head and takes only what falls upwards
  * - `onTake(it, w, load)` whenever something is put there
  */
@@ -36,17 +37,18 @@ export function rest({
   sets,
   keep = false,
   back = false,
-  style = 'niche',
+  look = 'niche',
   onTake = null,
   ...more
 }) {
-  const look = styles[style]
+  renamed('rest', more, { style: 'look' })
+  const place = looks[look]
   const names = typeof takes === 'function' ? [] : [takes].flat()
   const fitting = (load, w) =>
     typeof takes === 'function' ? takes(load, w) : names.includes(load.what) || names.includes(load.name)
   const paint = (it, b) => {
     const shape = shapes.get(names[0])
-    look.paint(b, R(it.x), R(it.y), it.has, (x, y, tone, dark) => {
+    place.paint(b, R(it.x), R(it.y), it.has, (x, y, tone, dark) => {
       if (it.has || !shape) return
       const put = (color, u, v) =>
         b.ctx.drawImage(shadeOf(shape, color), x - shape.w / 2 - edge + u, y - shape.h - over + v)
@@ -56,12 +58,12 @@ export function rest({
   }
   return {
     ...more,
-    w: look.w,
-    h: look.h,
+    w: place.w,
+    h: place.h,
     sets,
-    free: more.free ?? look.back,
+    free: more.free ?? place.back,
     kind: {
-      layer: look.back ? -1 : 0,
+      layer: place.back ? -1 : 0,
       reach: 16,
       fast: keep && !back,
       keeps: keep,
@@ -84,11 +86,11 @@ export function rest({
       seat(it, one) {
         const x = R(it.x)
         const y = R(it.y)
-        return [x, it.turned ? y - it.h - look.seat(one.h) + one.h : y + look.seat(one.h)]
+        return [x, it.turned ? y - it.h - place.seat(one.h) + one.h : y + place.seat(one.h)]
       },
       prompt: (it) => (it.has && (!keep || back) ? 'Take' : null),
       wants: (it, w, one) =>
-        !it.has && !it.turned === !one.turned && fitting(one, w) ? look.word : null,
+        !it.has && !it.turned === !one.turned && fitting(one, w) ? place.word : null,
       use(it, w) {
         if (!w.carried) return w.gear.tools.carry.lift(it.has)
         const one = split(w.carried)

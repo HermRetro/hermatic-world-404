@@ -5,6 +5,7 @@ import { ball } from '../../paint/ball.js'
 import { flood, stains } from '../../paint/flood.js'
 import { toned, waters } from '../../paint/water.js'
 import { size, leftOf, topOf } from '../../tiles.js'
+import { renamed } from '../../renamed.js'
 import { freeze, frozen, paintIce } from './ice.js'
 import { middleOf, righted, shelve, sideOf } from './sides.js'
 
@@ -13,8 +14,10 @@ const ease = (u) => u * u * (3 - 2 * u)
 // Like still water it lies a little below the edge it is level with.
 const lip = 3
 const shallowest = 5
+// It swells before it runs and settles after it, which takes so much longer than the bare way.
+const swell = 0.8
 
-const heightAt = (it, row) => topOf(it.land.row0 + row) + lip
+const heightAt = (it, row) => topOf(it.land.row0 + row) + lip + it.sunk
 
 // Its rectangles in pixels, and one pool for each, which stays the same object as long as the land does.
 function measure(it) {
@@ -61,6 +64,22 @@ function move(it, x, y) {
   pool.bottom = Math.ceil(y + ball.r)
   it.frame = pool
   place(it, pool)
+}
+
+// Built into something that moves, it goes where that goes.
+function follow(it, w) {
+  const dx = it.x - (it.frame.left + it.frame.right) / 2
+  const dy = it.y - it.frame.bottom
+  if (!it.rooms || !(dx || dy)) return
+  for (const one of [it.frame, ...it.rooms]) {
+    one.left += dx
+    one.right += dx
+    one.top += dy
+    one.bottom += dy
+  }
+  for (const name of ['sunk', 'level', 'goal', 'from']) it[name] += dy
+  if (it.line !== null) it.line += dy
+  fill(it, w)
 }
 
 // Whatever swims in the ball goes where it goes.
@@ -110,10 +129,11 @@ function settle(it, w, dt) {
     it.from = it.level
     it.goal = goal
     it.part = 0
+    it.takes = it.speed ? Math.abs(goal - it.level) / it.speed + swell : it.period
   }
   if (it.part >= 1) return 0
   const before = it.level
-  it.part = it.pace ? Math.min(1, it.part + dt / it.pace) : 1
+  it.part = it.takes ? Math.min(1, it.part + dt / it.takes) : 1
   it.level = it.part < 1 ? it.from + (goal - it.from) * ease(it.part) : goal
   return it.level - before
 }
@@ -153,15 +173,18 @@ function sweep(it, w, h, dt) {
 const within = (it, x, y) => it.pools.some((pool) => holds(pool, R(x), R(y)))
 const middleIn = (it, one) => within(it, one.x, one.y - one.h / 2)
 
-const kind = {
+/** What every such water does. */
+export const vesselKind = {
   always: true,
   paintsWater: true,
   layer: 5,
   start(it, w) {
     it.pools = []
+    // How far below its place in the land something has carried it.
+    it.sunk = 0
     measure(it)
     it.line = it.middle === undefined ? null : topOf(it.land.row0 + it.middle)
-    if (!it.ball) it.level = it.goal = wantedOf(it, w)
+    if (!it.ball) it.level = it.from = it.goal = wantedOf(it, w)
     it.part = 1
     it.plunge = null
     it.fell = 0
@@ -169,9 +192,13 @@ const kind = {
     fill(it, w)
     if (it.ice) frozen(it, w)
   },
-  pool: (it) => it.pools,
+  pool(it, w) {
+    follow(it, w)
+    return it.pools
+  },
   box: (it) => (it.cold ? it.floes : null),
   step(it, w, dt) {
+    follow(it, w)
     if (it.path) swing(it, w)
     if (it.flow) carryOff(it, w, dt)
     const dy = it.ball ? 0 : settle(it, w, dt)
@@ -195,34 +222,47 @@ const kind = {
     const { wave, run } = it
     for (const pool of it.pools) {
       const line = it.two ? middleOf(it, pool, pool.left) : null
-      flood(b, w, it.look, pool, t, { line, wave, run: run[0] })
+      flood(b, w, it.look, pool, t, { line, wave, run: w.reduced ? 0 : run[0] })
     }
     if (it.cold) paintIce(it, b, w)
   },
 }
 
 /**
- * One water in one or more rooms. Loads float in it, she swims in it, and both go up and down with it.
+ * One water in one or more rooms. Loads float in it, she swims in it, and both go up and down with it. Rows and
+ * columns are squares of the whole land, and `(w, land) => …` is asked every step.
+ *
+ * - `parts` rectangles `[first column, first row, last column, last row]` with one surface; the water finds the
+ *   rock inside them by itself
+ * - `level` the row its surface is level with, or `(w, land) => row`; full if left out. A larger row is lower,
+ *   and what lies above it is dry
+ * - `period` seconds from one level to the next, however far; 0 follows at once. Or `speed` pixels a second
+ * - `marks` rows at which the wall keeps a wet edge
+ * - `tone` 'moss', 'rust', 'moon', 'tea' or `{ skin, glint, shallow, deep }`; the land's own water if left out
+ * - `wave` how high its skin moves: 0 is a sheet of glass, 1 the usual
+ * - `flow` a current, `[x, y]` in pixels a second, or `(w, land) => [x, y]`
+ * - `ends` `(w, land) => ({ left, right, bottom })` in world pixels: where it stands by itself in the open
+ * - `ice` the signals at which it freezes over, in `freezes` seconds; `grip` how the ice holds, 0 to 1
+ * - `two` it has two sides, and down is towards `middle`: a row, halfway if left out
+ * - `ball` `{ x, y, r }` instead of `parts`: round water, its middle in squares and its radius in pixels.
+ *   `path(it, w)` moves that middle, `[x, y]` in world pixels
+ *
+ * `it.level` is its surface in world pixels, and `it.part` below 1 while that moves.
  *
  * @param {any} options
  */
-export const vessel = ({
+export const vessel = (options) => ({ x: 0, y: 0, ...water(options) })
+
+/** The same for something that stands in a square. */
+export function water({
   level,
   two = false,
-  pace = 2.4,
+  period = 2.4,
   freezes = 1.5,
   grip = 0.08,
   marks = [],
   ...more
-}) => ({
-  kind,
-  x: 0,
-  y: 0,
-  stands: level,
-  two,
-  pace,
-  freezes,
-  grip,
-  marks,
-  ...more,
-})
+}) {
+  renamed('vessel', more, { pace: 'period' })
+  return { kind: vesselKind, stands: level, two, period, freezes, grip, marks, ...more }
+}

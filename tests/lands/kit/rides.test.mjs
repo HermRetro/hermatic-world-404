@@ -376,6 +376,21 @@ test('A crate stays in its seat where the way goes through rock, called or taken
   }
 })
 
+test('A ride that is even needs no pushing, and any other goes slower without a key', () => {
+  const time = (options) => {
+    const land = spread({ a: cart({ id: 'a', to: [30, 0], ...options }) }, { a: 14 })
+    const world = open(land, at(14, 16))
+    const { h, run } = world
+    run('', 20)
+    run('use', 1)
+    let steps = 0
+    run('', 3000, () => (steps++, !h.ride))
+    return steps
+  }
+  const [lazy, even] = [time({}), time({ even: true })]
+  assert.ok(even < lazy * 0.8, even + ' ' + lazy)
+})
+
 test('She gets in with a crate on her head and out with it again', () => {
   const land = spread({ a: cart({ id: 'a', to: [30, 0] }), c: crate({ id: 'c' }) }, { a: 14, c: 8 })
   const world = open(land, at(8, 16))

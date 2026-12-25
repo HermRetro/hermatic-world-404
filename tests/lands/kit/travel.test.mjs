@@ -185,6 +185,25 @@ test('A stop can be chosen once she has stood at it, and not before', () => {
   assert.ok(w.on(null, 'travel/moles-road'))
 })
 
+test('The chosen stop is told by its name, when she sits down and whenever the choice moves', () => {
+  const world = at('moles', 'home')
+  const { w, run, h } = world
+  call(world)
+  run('', 3)
+  const { row } = h.ride
+  const heard = [w.beside.text]
+  for (let n = 1; n < row.list.length; n++) {
+    run('right')
+    run('', 3)
+    heard.push(w.beside.text)
+  }
+  assert.equal(new Set(heard).size, row.list.length)
+  assert.equal(heard.at(-1).startsWith(row.list[row.n].name + ', '), true)
+  const alone = at('moles', 'home', { found: [] })
+  call(alone)
+  assert.equal(alone.w.beside.text, 'No other stop is known yet.')
+})
+
 test('A pole is bare without her flag, and she has the flag again as soon as she sits', () => {
   const bare = at('balloon', 'home', { found: [] })
   assert.equal(prompt(bare.g), null)
@@ -445,7 +464,7 @@ test('An ordinary ride calls out, and waits for a land that is not there yet', (
   const end = { x: abroad.at[0] + 800, y: abroad.at[1] + 288 }
   // So short a line only for the test: its far end lies in a land that is still to come.
   const calls = { name: 'bell', every: 200 }
-  const it = w.add(land, { ...cart({ to: end, into: 'abroad', calls, speed: 2 }), x, y, id: 'late' })
+  const it = w.add(land, { ...cart({ to: end, into: 'abroad', calls, brisk: 2 }), x, y, id: 'late' })
   w.travel.slow = 1e9
   let bells = 0
   const { call: said } = w
@@ -490,6 +509,7 @@ test('The list of stops is whole: pictures, signals and lines that lead somewher
   assert.equal(names.size, stops.length)
   for (const stop of stops) {
     assert.equal(typeof stop.picture, 'function', stop.id)
+    assert.match(stop.name, /^[A-Z][A-Za-z ]+$/)
     assert.match(stop.kept, /^[a-z]+\/[a-z]+-[a-z]+$/)
   }
   for (const leg of legs) {

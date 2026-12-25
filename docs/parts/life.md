@@ -844,7 +844,7 @@ at(45, 75, book({ id: 'guests', title: 'Guests', on: 'lectern', cover: 'teal', l
 
 ### `heightMarks`
 
-`heightMarks({ id, from: 6, to: 9, last, says })`: a doorpost with a stroke for each year, 14 by 52 px. Where the last is hers a new one appears once she stands against it for 1.2 s; kept.
+`heightMarks({ id, from: 6, to: 9, last, says })`: a doorpost with a stroke for each year, 14 by 52 px, and the first and last age on small boards at its left side. Where the last is hers a new one appears once she stands against it for 1.2 s; kept.
 
 ```js
 at(51, 75, heightMarks({ id: 'marks', from: 6, to: 9 })),
@@ -962,9 +962,9 @@ A ride carries her along a line through the space in between. It waits where it 
 | `sets`           | none            | once she has ridden from one end to the other, kept                                                                                                                                      |
 | `into`           | none            | the land its other end lies in                                                                                                                                                           |
 | `bore`           | `true`          | `false` draws no tunnel                                                                                                                                                                  |
-| `speed`, `calls` | `1`, the ride's |                                                                                                                                                                                          |
+| `brisk`, `calls` | `1`, the ride's |                                                                                                                                                                                          |
 
-Holding the way makes it faster, the other way turns it round, Jump lets go in the open. In rock it draws its own tunnel, so nobody has to dig one in the map. Both ends need floor and three open rows. Never past a [bolted](moving.md) gate: a ride ignores gates. `summon(it, 0)` or `(it, 1)` sends an empty one to an end. For a vehicle of your own see `ride` in `kit/ride.js`.
+Without a key a ride goes at 0.6 of its speed: holding the way makes it faster, the other way turns it round, Jump lets go in the open. In rock it draws its own tunnel, so nobody has to dig one in the map. Both ends need floor and three open rows. Never past a [bolted](moving.md) gate: a ride ignores gates. `summon(it, 0)` or `(it, 1)` sends an empty one to an end. For a vehicle of your own see `ride` in `kit/ride.js`. With `even: true`, there or in the options of one ride, it keeps its full speed whether she pushes or not.
 
 | wanted                                  | take                                                                                                                           |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -1040,7 +1040,7 @@ A mole's way through the earth between two hills; she crawls in and is a bulge u
 import { flagpole, moleStop, platform } from '../kit/parts/travel/index.js'
 ```
 
-Three nets that cross the whole world. A land only sets the pole, the hill or the platform; every stop is written down once in `src/lands/stops/index.js`, with its land, the place she stands and its picture. **A stop that is not in that list throws; the lists are full, so take the names from there**: `moles` stops at `burrows waterworks undercroft mines clockwork marsh road`, `balloon` at `harbour marsh canopy edge burrows`, `coach` at `rail veranda harbour edge`. The thing has to stand at the place the list gives.
+Three nets that cross the whole world. A land only sets the pole, the hill or the platform; every stop is written down once in `src/lands/stops/index.js`, with its land, the place she stands, its picture and its name, which is shown and said when it is chosen. **A stop that is not in that list throws; the lists are full, so take the names from there**: `moles` stops at `burrows waterworks undercroft mines clockwork marsh road`, `balloon` at `harbour marsh canopy edge burrows`, `coach` at `rail veranda harbour edge`. The thing has to stand at the place the list gives.
 
 She learns a stop by coming within 40 px of it, and may go there from any other of the same net. Left and Right choose, E goes, Down gets out. `sets` on all three: a signal of its land, kept, once she has **come** by it.
 

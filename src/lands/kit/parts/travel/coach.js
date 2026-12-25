@@ -4,8 +4,8 @@ import { speck } from '../../paint/raster.js'
 import * as art from '../rides/art.js'
 import { brass, iron, wood } from '../rides/art.js'
 import { track } from '../rides/path.js'
-import { carKind } from './car.js'
-import { hangRow } from './choose.js'
+import { carKind, leanOf } from './car.js'
+import { showRow } from './choose.js'
 import { cloud, wisps } from './cloud.js'
 
 const R = Math.round
@@ -101,16 +101,22 @@ function starRails(b, car, w) {
     const near = far > 0 ? 1 - far / ahead : 1 + far / (ahead * 0.5)
     if (speck(i, 3, 91) > near * 1.5) continue
     const { x, y, tx, ty } = line.at(at)
-    const [u, v] = [R(x - ty * deep), R(y + tx * deep)]
+    // Under its wheels, whichever way the line was drawn.
+    const below = tx < 0 ? -1 : 1
+    const [dx, dy] = [-ty * below, tx * below]
+    const [u, v] = [R(x + dx * deep), R(y + dy * deep)]
     const tone = near > 0.66 ? cream : near > 0.33 ? peach : violet
     b.d(tone, u, v, 3, 1)
-    b.d(near > 0.5 ? rose : plum, R(x - ty * (deep + 4)), R(y + tx * (deep + 4)), 3, 1)
+    b.d(near > 0.5 ? rose : plum, R(x + dx * (deep + 4)), R(y + dy * (deep + 4)), 3, 1)
     if (i % 7) continue
     b.d(tone, u + 1, v - 2, 1, 5)
     b.d(tone, u - 1, v, 5, 1)
     if (near > 0.8 && !w.reduced) emit(b.ctx, u, v, 16, undefined, 0.35)
   }
 }
+
+// It leans with its rails, and stands level at a platform.
+const slopeOf = (car) => leanOf(car) * Math.min(1, car.s / 160, (car.line.length - car.s) / 160)
 
 // A signal stands on the rails ahead as long as the country behind it is not there yet.
 function halted(b, car) {
@@ -170,7 +176,7 @@ export const coach = carKind({
   fade: { from: 300, to: 620 },
   least: 2.5,
   nowhere: -1,
-  row: 100,
+  row: 56,
   legs: true,
   stays: true,
   calls: 'bell',
@@ -191,21 +197,25 @@ export const coach = carKind({
     cloud(b, car.veil, w.reduced ? 0 : car.roll, w.hour())
     if (car.veil < 1) starRails(b, car, w)
     if (car.trip?.waits) halted(b, car)
+    const slope = slopeOf(car)
+    // Each of the two bogies stands on the piece of rail under it.
     for (const s of [-32, 32]) {
-      b.d(ink, x + s - 15, y, 31, 6)
-      b.d(iron.face, x + s - 14, y + 1, 29, 3)
-      for (const u of [-9, 9]) art.wheel(b, x + s + u, y + deep - 5, 5, car.travel / 5, iron, 4)
+      const v = y + R(s * slope)
+      b.d(ink, x + s - 15, v, 31, 6)
+      b.d(iron.face, x + s - 14, v + 1, 29, 3)
+      for (const u of [-9, 9])
+        art.wheel(b, x + s + u, v + R(u * slope) + deep - 5, 5, car.travel / 5, iron, 4)
     }
-    inside(b.ctx, x, y + 6)
+    inside(b.ctx, x, y + 6, { slope })
     emit(b.ctx, x, y - 34, 92, undefined, 0.7)
-    if (car.trip?.phase !== 'go') outside(b.ctx, x, y + 6)
+    if (car.trip?.phase !== 'go') outside(b.ctx, x, y + 6, { slope })
   },
   near(car, b, w) {
     if (!car.trip) return
     const [x, y] = [R(car.x), R(car.y)]
     // She sits behind the glass, so the wall is before her only while she is in there.
-    if (car.trip.phase === 'go') outside(b.ctx, x, y + 6)
+    if (car.trip.phase === 'go') outside(b.ctx, x, y + 6, { slope: slopeOf(car) })
     wisps(b, x, y, car.veil, w.reduced ? 0 : car.roll, w.hour())
-    if (car.trip.stage === 'choose') hangRow(b, car.trip.row, w, x, y - coach.art.row)
+    if (car.trip.stage === 'choose') showRow(b, car.trip.row, w, x, y - coach.art.row)
   },
 })

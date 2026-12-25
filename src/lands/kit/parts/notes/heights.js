@@ -1,5 +1,5 @@
 import { ink, rose, peach } from '../../../../art/brush.js'
-import { write } from '../../text/write.js'
+import { measure, write } from '../../text/write.js'
 import { mention } from './shared.js'
 
 const R = Math.round
@@ -46,7 +46,7 @@ const post = {
     d('#9f514b', x - 6, y - tall - 4, 13, 4)
     d(peach, x - 6, y - tall - 4, 13)
     for (let n = it.from; n <= it.to; n++) stroke(it, b, x, y, n)
-    for (const n of it.told) write(b, String(n), x + 13, y - markAt(it, n) - 2, numeral)
+    for (const n of it.told) tag(b, x - 5, y - markAt(it, n), String(n))
     if (it.last === undefined) return
     stroke(it, b, x, y, it.last)
     // The pencil hangs on its string, so that anybody can go on.
@@ -69,6 +69,14 @@ function stroke(it, b, x, y, n) {
   // One hand: always from the left, always a little too long.
   b.d(fresh ? lead : old, x - 4, v, 5 + (n % 3))
   if (fresh) b.d(lead, x + 1, v - 1, 2)
+}
+
+// A small board nailed to the side of the post, level with its stroke. `x` is its right edge.
+function tag(b, x, y, text) {
+  const wide = measure(text, 'small') + 4
+  b.d(ink, x - wide - 2, y - 4, wide + 2, 8)
+  b.d('#6d3945', x - wide - 1, y - 3, wide, 6)
+  write(b, text, x - wide / 2 - 1, y - 2, numeral)
 }
 
 /** @type {{ font: 'small', align: 'center', color: string }} */
