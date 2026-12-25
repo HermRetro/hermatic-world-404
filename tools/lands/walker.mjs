@@ -444,8 +444,9 @@ function nearAny(land, test, reach) {
 }
 const thorny = (land) => nearAny(land, (i) => land.sheet.bits[i] & thorn, 3)
 const torn = (land) => {
-  const { then, bits, stuff } = land.sheet
-  return nearAny(land, (i) => then && (then.bits[i] !== bits[i] || then.stuff[i] !== stuff[i]), 4)
+  const [now, ...others] = land.pages.values()
+  const differs = (page, i) => page.bits[i] !== now.bits[i] || page.stuff[i] !== now.stuff[i]
+  return nearAny(land, (i) => others.some((page) => differs(page, i)), 4)
 }
 
 /**

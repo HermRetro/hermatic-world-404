@@ -15,12 +15,12 @@ import { parseArgs } from 'node:util'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { lands as places } from '../../src/lands/places.js'
 import { outdoors } from '../../src/lands/road/ground.js'
-import { wide, tall, size, colOf, rowOf, leftOf, topOf } from '../../src/lands/kit/tiles.js'
+import { wide, tall, size, colOf, rowOf, leftOf, topOf, patchOf } from '../../src/lands/kit/tiles.js'
 import { solid, ledge, water, climb, thorn, air, veil } from '../../src/lands/kit/tiles.js'
 import { load, loadAll, plansOf, planAt, started } from './read.mjs'
 import { signalsOf, textsOf, keeps, spotOf } from './specs.mjs'
 
-const signs = /^[.:,?#=%&@+\-_~|!$^/\\[\]]$/
+const signs = /^[.:,?#=%&@+\-_~|!$^*/\\[\]]$/
 const letter = /^[a-zA-Z0-9]$/
 const matter = { '#': 1, '/': 1, '\\': 1, '=': 2, '[': 2, ']': 2, '%': 3, '&': 4, '@': 5, '+': 6 }
 const count = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many)
@@ -201,9 +201,9 @@ function written(def, plan, tell) {
   if (room.back && !backs?.[room.back])
     tell.room('matter', true, plan, 0, 0, 'wants the wall ' + room.back + ', but look.backs has none')
 
-  for (const patch of room.then ?? []) {
+  for (const patch of [room.then ?? [], ...Object.values(room.pages ?? {})].flat()) {
     const [col, row] = patch.at
-    const lines = patch.map.replace(/^\n/, '').replace(/\n *$/, '').split('\n')
+    const lines = patchOf(patch.map)
     for (const [j, line] of lines.entries())
       for (const [i, char] of [...line].entries()) {
         if (char === ' ') continue
@@ -273,11 +273,12 @@ function survey(def, others, tell) {
   const at = (c, r) => (inside(c, r) ? bits[r * cols + c] : w.plane.bitsAt(col0 + c, row0 + r))
   const firm = (c, r) => (at(c, r) & solid) > 0 || (inside(c, r) && lean[r * cols + c] !== 0)
   const open = (c, r) => !firm(c, r)
-  // What is solid now may have been open on the old page, and the handheld lets her through.
-  const { then } = land.sheet
+  // What is solid now may be open on another page: the old one, through the handheld, or one that comes later.
+  const further = [...land.pages.values()].filter((page) => page.name !== 'now')
   const passable = (c, r) =>
     open(c, r) ||
-    (!!then && inside(c, r) && !(then.bits[r * cols + c] & solid) && !then.lean[r * cols + c])
+    (inside(c, r) &&
+      further.some(({ bits, lean }) => !(bits[r * cols + c] & solid) && !lean[r * cols + c]))
   const is = (c, r, bit) => (at(c, r) & bit) > 0
   const bolted = squaresOf(land)
   return {
