@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { cost } from '../../helpers/cost.mjs'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/instruments.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
@@ -668,9 +669,7 @@ test('Nothing here costs more than a tenth of a millisecond in a step', () => {
     game.run('', 120)
     const mine = game.land.things.filter((it) => !it.gone && it.kind.step)
     for (const it of mine) {
-      const begin = performance.now()
-      for (let i = 0; i < 300; i++) it.kind.step(it, game.w, 1 / 120)
-      const each = (performance.now() - begin) / 300
+      const each = cost(() => it.kind.step(it, game.w, 1 / 120))
       assert.ok(each < 0.1, it.name + ' takes ' + each.toFixed(3) + ' ms')
     }
   }

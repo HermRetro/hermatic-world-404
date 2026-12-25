@@ -11,6 +11,12 @@ export function beginLights(ctx, lights) {
 }
 /** What has shone so far in this frame, for a painter who needs the dark parts. */
 export const shining = (ctx) => collectors.get(ctx) ?? []
+/** Puts out what has shone so far wherever something is painted over it: `hidden(x, y)` in the picture. */
+export function cover(ctx, hidden) {
+  const lights = shining(ctx)
+  const left = lights.filter((light) => !hidden(light.x, light.y))
+  lights.splice(0, lights.length, ...left)
+}
 export function emit(ctx, x, y, radius, color = warm, power = 1) {
   const lights = collectors.get(ctx)
   if (!lights) return
