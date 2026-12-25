@@ -246,14 +246,14 @@ const lies = (it, pot, w) =>
   !!it.land.kept.pots[pot.number - 1] &&
   Math.abs(pot.x - pot.homeX) > 20 &&
   Math.abs(pot.x - it.x) < 420 &&
-  Math.abs(pot.y - it.y) < 8 &&
+  Math.abs(pot.y - it.y) < jumps &&
   Math.abs(pot.x - w.hero.x) > 56
 
 /** Sitting down asks for whatever she has left lying about. True while it is on its way. */
 function fetch(it, w, dt) {
   const h = w.hero
   if (!it.job) {
-    if (!(h.sit > 0.8) || Math.abs(h.y - it.y) > 6) return false
+    if (!(h.sit > 0.8) || Math.abs(h.y - it.y) > jumps) return false
     const pot = potsOf(it.land).find((one) => lies(it, one, w))
     if (!pot) return false
     it.job = { pot, age: 0 }
@@ -272,6 +272,16 @@ function fetch(it, w, dt) {
   const goal = has
     ? h.x + (Math.sign(it.x - h.x) || 1) * 40
     : job.pot.x - Math.sign(job.pot.x - it.x) * 20
+  const floor = has ? h.y : job.pot.y
+  if (Math.abs(floor - it.y) > 5 && Math.abs(goal - it.x) < 58) {
+    if (it.tried > 0) return true
+    it.tried = 0.5
+    const u = [0, -10, 10, -20, 20].find((one) => footing(w, it, goal + one, floor))
+    if (u !== undefined) {
+      hop(it, goal + u, floor, 10)
+      return true
+    }
+  }
   if (!go(it, w, goal, dt) || Math.abs(goal - it.x) > 4) return true
   if (!has) {
     it.dir = Math.sign(job.pot.x - it.x) || it.dir

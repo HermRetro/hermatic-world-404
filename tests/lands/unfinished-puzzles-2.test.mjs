@@ -367,7 +367,7 @@ function legs(col, row, way = 'left') {
 }
 
 test('9: On level ground it is a dog that lies there, and the pot comes back', () => {
-  const game = legs(96, 54)
+  const game = legs(92, 54)
   const { run, thing } = game
   assert.ok(game.real('dog-lines') && game.on('dog-lies'))
   assert.equal(thing('hound').legs, 0)
@@ -386,7 +386,7 @@ test('9: From the book it gets short legs, comes along, stays when it is told, a
   assert.ok(run('left', 240, () => w.target(h)?.label === 'Lift'))
   game.press('Lift')
   run('', 40)
-  game.to(94)
+  game.to(92)
   run('use', 1)
   run('', 60)
   assert.ok(!w.carried && Math.abs(book.x - h.x) < 40)
@@ -417,7 +417,7 @@ test('9: From the book it gets short legs, comes along, stays when it is told, a
   assert.ok(!hound.stays)
   // A pot that lies about is brought to her feet when she sits down.
   const pot = potsOf(game.land)[2]
-  Object.assign(pot, { x: h.x - 200, y: h.y, vx: 0, vy: 0, asleep: 0 })
+  Object.assign(pot, { x: h.x - 140, y: h.y, vx: 0, vy: 0, asleep: 0 })
   run('', 30)
   assert.ok(run('down', 1500, () => Math.abs(pot.x - h.x) < 50 && !hound.job))
   assert.equal(game.pots(), 4)
