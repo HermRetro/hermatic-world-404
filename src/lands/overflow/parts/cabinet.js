@@ -131,7 +131,7 @@ const saucer = {
     w.hero.carry = false
     entrust(w, one, it)
     it.land.kept[one.what] = it.n
-    w.call('clink', it.x, it.y, it, 160)
+    w.call('porcelain', it.x, it.y, it, 160)
     return 'operate'
   },
 }
