@@ -317,3 +317,14 @@ test('In every room at least three things answer to E without being any use', ()
       assert.ok(small.length >= 3, `${x},${y}: ${small.join(' ')}`)
     }
 })
+
+test('Whatever lives in the mine is somewhere, in every room', () => {
+  const upper = '8,13 60,13 100,13 148,13 14,35 48,36 103,43 130,35'
+  const lower = '20,55 60,55 101,55 130,45 25,65 60,67 97,73 138,73'
+  for (const start of `${upper} ${lower}`.split(' ')) {
+    const { w, wait } = begin(...start.split(',').map(Number))
+    wait(3)
+    const lost = w.awake.filter((it) => !Number.isFinite(it.x + it.y)).map((it) => it.name)
+    assert.deepEqual(lost, [], 'from ' + start)
+  }
+})

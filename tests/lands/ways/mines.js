@@ -13,7 +13,7 @@ export default [
   // Four stones on the trestle, struck as the ring of the first goes by, so that all reach the heart together.
   { does: 'the Work Song', at: [78, 43], gives: ['heart'] },
   // The low stone, and the other one when the mouth sings the first part again.
-  { does: 'the Canon', at: [20, 55], needs: ['on:mines/canon'], gives: ['plug'] },
+  { does: 'the Canon', at: [20, 55], needs: ['canon'], gives: ['plug'] },
   // The needle on the shore, and the stump in the pool as the slow ring crosses the white one.
   { does: 'Quicker Wet', at: [127, 45], gives: ['grate'] },
   { does: 'A Touch Late, over her cable', at: [128, 35], needs: ['gear:cable'], gives: ['wire'] },
