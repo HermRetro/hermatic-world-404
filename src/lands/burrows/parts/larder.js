@@ -25,12 +25,10 @@ const joint = still(84, 60, (b) => {
   b.d('#e8c79a', 70, 31, 13, 2)
   // Somebody has taken one bite, and the bite is as large as a door.
   b.disk(ink, 8, 42, 16, 16)
-  b.ctx.save()
-  b.ctx.beginPath()
-  b.ctx.arc(6, 43, 15, 0, 7)
-  b.ctx.clip()
-  b.ctx.clearRect(0, 20, 24, 40)
-  b.ctx.restore()
+  for (let v = -14; v <= 14; v++) {
+    const half = R(Math.sqrt(225 - v * v))
+    b.ctx.clearRect(0, 43 + v, 6 + half, 1)
+  }
   for (const [u, v] of [
     [14, 29],
     [20, 35],
