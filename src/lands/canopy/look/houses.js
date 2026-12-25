@@ -6,7 +6,7 @@ import { col0, row0 } from '../squares.js'
 /** @typedef {{ at: number[], wide: number, high: number, wall: number, roof: string, hung?: number,
  *   near?: boolean }} House */
 /** @type {House[]} */
-const houses = [
+export const houses = [
   { at: [39, 29], wide: 78, high: 56, wall: 1, roof: 'gable' },
   { at: [90, 32], wide: 62, high: 54, wall: 0, roof: 'round' },
   { at: [109, 27], wide: 74, high: 58, wall: 2, roof: 'gable', hung: 6 },
@@ -34,6 +34,12 @@ const line = {
   gable: (u) => 26 * (1 - Math.abs(u)),
   tall: (u) => 40 * (1 - Math.abs(u) ** 0.8),
   round: (u) => 20 * Math.sqrt(Math.max(0, 1 - u * u * 0.96)),
+}
+
+/** How far from its door the windows of a house are. */
+export function windowsOf(wide) {
+  const side = wide > 70 ? wide / 2 - 15 : wide / 2 - 13
+  return wide > 64 ? [-side, side] : [side]
 }
 
 /** @param {any} b @param {number} x @param {number} sill @param {House} house @param {boolean} then */
@@ -75,8 +81,7 @@ function facade(b, x, sill, { wide, high, wall, roof, hung, near }, then) {
   d(shade, x, sill - 36, 1, 35)
   d(light, x - 9, sill - 37, 18, 1)
   d('#d48a59', x + 4, sill - 18, 2, 2)
-  const side = wide > 70 ? wide / 2 - 15 : wide / 2 - 13
-  for (const u of wide > 64 ? [-side, side] : [side]) {
+  for (const u of windowsOf(wide)) {
     d('#17122b', x + u - 7, sill - 33, 14, 17)
     d('#1c2748', x + u - 5, sill - 31, 10, 13)
     d('#2f7f97', x + u - 8, sill - 32, 3, 15)

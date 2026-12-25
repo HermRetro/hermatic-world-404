@@ -8,7 +8,7 @@ import { look } from './look/index.js'
 import { hems } from './parts/hem.js'
 import { hill } from './parts/hill.js'
 import { passages } from './passages.js'
-import { puzzles } from './puzzles/index.js'
+import { fresh, puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
 
 const canopy = {
@@ -19,6 +19,7 @@ const canopy = {
   rooms,
   look,
   dark,
+  fresh,
   things: [boughs, hill(), passages, furniture, lights, hems, puzzles],
 }
 
