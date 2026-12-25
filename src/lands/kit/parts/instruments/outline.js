@@ -33,7 +33,7 @@ export function pour(it, w) {
  */
 export function drain(it, w) {
   for (const one of it.land.things)
-    if (one.kind === kind && (one === it || one.source === it)) empty(one, w)
+    if (one.kind.outline && (one === it || one.source === it)) empty(one, w)
 }
 
 function empty(it, w) {
@@ -89,7 +89,12 @@ function settle(it, w) {
   it.onReal?.(it, w)
 }
 
-const outlined = {
+/**
+ * What every outline does. A land whose ink comes from something else than a bottle spreads it into a kind of its
+ * own and gives it another `prompt` and `use`; `pour` and `drain` serve both.
+ */
+export const outlined = {
+  outline: true,
   always: true,
   reach: 34,
   layer: 3,
