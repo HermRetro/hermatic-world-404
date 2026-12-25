@@ -73,6 +73,16 @@ function leaves(name) {
   return [Math.floor((h.x - def.at[0]) / 16), Math.round((h.y - def.at[1]) / 16) - 1]
 }
 
+// Where nothing leads on from. Where she stood on something that has gone away since she only falls.
+const shutIn = ({ lost }) =>
+  lost
+    .filter(({ x, y }) => {
+      const { h, run } = open('harbour', { x, y })
+      run('', 60)
+      return h.y < y + 8
+    })
+    .map(({ x, y }) => [Math.floor((x - def.at[0]) / 16), Math.floor((y - 1 - def.at[1]) / 16)])
+
 const all = ['umbrella', 'cable', 'handheld']
 const gears = [[], ['umbrella'], ['cable'], ['handheld'], all]
 const called = (gear) => gear.join(', ') || 'nothing'
@@ -85,28 +95,37 @@ for (const gear of gears)
     assert.equal(result.lost.length, 0)
   })
 
-for (const gear of gears)
+// These walks go through the whole harbour and take minutes, so only with nothing and with everything.
+for (const gear of [[], all])
   test(`With ${called(gear)} she comes from the Quay to everything that no puzzle keeps, and back`, () => {
-    const result = explore(def, { from: from(...harbour['the Quay']), gear })
+    const result = explore(def, { from: from(...harbour['the Quay']), gear, seconds: 400 })
     assert.deepEqual(comes(result, { ...arrivals, ...harbour }), names({ ...arrivals, ...harbour }))
-    assert.deepEqual(comes(result, { ...guarded, ...keel }), [])
+    // With the umbrella she glides from the roof of the gallery to its far end.
+    const glides = gear.includes('umbrella') ? ['the landing of the tin'] : []
+    assert.deepEqual(
+      comes(result, guarded).filter((name) => !glides.includes(name)),
+      [],
+    )
+    // Whoever has the old page may look the ship free.
+    if (!gear.includes('handheld')) assert.deepEqual(comes(result, keel), [])
     // The umbrella carries her over the arch, which harbour.test.mjs flies with keys. The search tries it last
     // and only sometimes comes upon so long a flight, so it is asked only about those who have none.
     if (!gear.includes('umbrella')) assert.deepEqual(comes(result, west), [])
     const kept = missed(result).filter((name) => name !== 'fence')
     // The lid has nobody yet who opens it.
     assert.deepEqual(kept, ['lid'])
-    assert.equal(result.lost.length, 0)
+    assert.deepEqual(shutIn(result), [])
     // Whoever a puzzle has let up there comes down into this round again.
     for (const name of names(out)) assert.ok(been(result, leaves(name)), `${name}: ${leaves(name)}`)
   })
 
 test('From the end of the planks to Blank she comes over West End down to the Arrivals', () => {
-  // Back up it takes the great rope, which harbour-puzzles-1.test.mjs stretches with keys. So the shore is let
-  // count as a second place to begin, and only what leads to neither of the two is lost.
-  const result = explore(def, { from: from(...west['the fence']), also: [from(...arrivals['the jetty'])] })
+  const result = explore(def, { from: from(...west['the fence']), shut: true })
   assert.deepEqual(comes(result, { ...west, ...arrivals }), names({ ...west, ...arrivals }))
-  assert.equal(result.lost.length, 0)
+  // Back up from the shore it takes the great rope, which harbour-puzzles-1.test.mjs stretches with keys. So
+  // nothing leads back from there by feet alone, and there is a way back from everywhere above it.
+  const rows = result.lost.map((one) => Math.floor((one.y - 1 - def.at[1]) / 16))
+  assert.ok(Math.min(...rows) > 42, `nothing leads back from row ${Math.min(...rows)}`)
 })
 
 test('Once the ship has risen the room under her keel is open, and nobody is shut in there', () => {

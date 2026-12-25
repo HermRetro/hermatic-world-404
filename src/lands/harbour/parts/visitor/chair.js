@@ -7,7 +7,8 @@ import { cover } from './cloth.js'
 import { paintSling, sling } from './sling.js'
 
 // SHE. There is a flag for whoever comes to visit, and at every mast a plank on two ropes that waits up at the yard:
-// a bosun's chair. SHE UP lets it down to her, and once she stands on it, she is hauled up.
+// a bosun's chair. Up there it hangs by one end and bears nobody. SHE UP lets it down to her, and once she stands
+// on it, she is hauled up.
 const R = Math.round
 const pace = 60
 const near = 9 * size
@@ -54,6 +55,7 @@ const chairKind = {
     it.wish = it.slack = it.speed = 0
     it.hides = false
     it.rope = it.sling = null
+    it.stowed = true
     if (!it.slings) it.y = it.high
   },
   obey(it, w, order) {
@@ -70,13 +72,14 @@ const chairKind = {
     it.sling?.()
   },
   box: (it) =>
-    it.slings
+    it.slings || it.stowed
       ? null
       : { left: it.x - 12, right: it.x + 12, top: R(it.y) - 5, bottom: R(it.y), ledge: true },
   step(it, w, dt) {
     if (it.slings) return
     const on = aboard(it, w)
     it.slack = on ? 0 : it.slack + dt
+    it.stowed = !it.wish && !on && it.y <= it.high + 1
     const goal = goalOf(it, on)
     const rest = goal - it.y
     it.speed = toward(it.speed, Math.sign(rest) * Math.min(pace, Math.abs(rest) * 3 + 4), dt * 160)
@@ -89,8 +92,9 @@ const chairKind = {
     if (it.slings) return paintSling(it, b, w)
     const [x, y] = [R(it.x), R(it.y)]
     const top = R(it.high) - 46
-    for (const u of [-10, 10]) {
-      if (y - 40 > top) rope(b, x, top, y - 38)
+    if (y - 40 > top) rope(b, x, top, y - 38)
+    const ends = it.stowed ? [0] : [-10, 10]
+    for (const u of ends) {
       b.line(ink, x, y - 39, x + u, y - 4, 3)
       b.line('#d48a59', x, y - 39, x + u, y - 4, 1)
     }
@@ -99,6 +103,12 @@ const chairKind = {
     b.d('#6d3945', x - 4, top - 5, 9, 10)
     b.d('#ffcc87', x - 4, top - 5, 9, 1)
     b.disk('#6b7ba6', x, top, 2, 2)
+    if (it.stowed) {
+      b.d(ink, x - 3, y - 6, 7, 27)
+      b.d('#9f514b', x - 2, y - 5, 5, 25)
+      b.d('#ffcc87', x - 2, y - 5, 1, 25)
+      return
+    }
     b.d(ink, x - 13, y - 6, 27, 7)
     b.d('#9f514b', x - 12, y - 5, 25, 5)
     b.d('#ffcc87', x - 12, y - 5, 25, 1)

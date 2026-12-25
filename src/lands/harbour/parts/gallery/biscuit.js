@@ -20,12 +20,12 @@ const boxOf = (it) => ({
   ledge: true,
 })
 
-// She is on it, or would be in a moment.
+// Something lies on it, or she comes down onto it.
 function trodden(it, w) {
   if (w.load(it) > crumb) return true
   const h = w.hero
-  if (h.weight() <= crumb || h.vy < 60) return false
-  return Math.abs(h.x - it.x) < it.w / 2 + 6 && h.y > it.y - 12 && h.y <= it.y
+  if (!it.shy || h.ground || h.vy < 0) return false
+  return Math.abs(h.x - it.x) < it.w / 2 + 6 && h.y > it.y - 12 && h.y <= it.y + thick
 }
 
 function give(it, w) {
@@ -39,10 +39,13 @@ const biscuitKind = {
   layer: 1,
   start(it, w) {
     it.missing = 0
+    // Whether she is more than it bears.
+    it.shy = true
     it.high = [-1, 1].map((side) => roofOver(w, it.x + side * (it.w / 2 - 7), it.y - size) ?? it.y - 60)
   },
-  box: (it) => (it.missing ? null : boxOf(it)),
+  box: (it) => (it.missing || it.shy ? null : boxOf(it)),
   step(it, w, dt) {
+    it.shy = w.hero.weight() > crumb
     if (!it.missing) {
       if (trodden(it, w)) give(it, w)
       return
