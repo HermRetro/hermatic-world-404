@@ -34,18 +34,12 @@ function chimeKey(g) {
   return keys[index] ?? 74
 }
 
-function passageSound(g, previous) {
-  const room = g.room ?? previous?.room
-  if (room) {
-    const gate = room.place.doors.find((d) =>
-      g.room ? d.outside === room.outside : d.floor === room.floor,
-    )
-    if (gate) return doorKind(room.place, gate)
-  }
-  const ground = g.hero.ground
-  if (ground?.door == null) return 'cave'
-  const kinds = [passageKind(ground), passageKind(ledges[ground.door])]
-  return kinds.find((kind) => kind !== 'cave') ?? 'cave'
+function doorSound(g, previous) {
+  const room = g.room ?? previous.room
+  const gate = room.place.doors.find((d) =>
+    g.room ? d.outside === room.outside : d.floor === room.floor,
+  )
+  return gate && doorKind(room.place, gate)
 }
 
 function cue(sound, g, event, previous) {
@@ -59,16 +53,9 @@ function cue(sound, g, event, previous) {
       sound.note({ hz: hz(key + partial), gain, duration: partial ? 1.4 : 2.7 })
   } else if (event === 'repair') {
     for (const note of signal(62, 0.16, 0.085)) sound.note(note)
-  } else if (
-    event === 'passage' ||
-    event === g.room?.place.id ||
-    (event === 'leave' && previous?.room)
-  ) {
-    const kind = passageSound(g, previous)
-    if (kind === 'waterfall') {
-      sound.step('water', { volume: 0.9 })
-      sound.note({ wave: 'noise', hz: 148, cutoff: 1250, duration: 0.68, gain: 0.065 })
-    } else if (kind === 'secret') {
+  } else if ((g.room && event === g.room.place.id) || (event === 'leave' && previous?.room)) {
+    const kind = doorSound(g, previous)
+    if (kind === 'secret') {
       for (const key of [62, 69, 76])
         sound.note({ hz: hz(key), gain: 0.048, duration: 1.1, delay: (key - 62) / 45 })
     } else if (kind === 'door') {

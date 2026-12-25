@@ -340,7 +340,7 @@ test('World 4-04 ignores scenery clicks and E only interacts in range', async (t
     }
   }
 })
-test('Touch actions replace the down arrow only beside an object and scenery taps do nothing', async (t) => {
+test('Touch actions come beside the down arrow and jump, which stay, and scenery taps do nothing', async (t) => {
   const page = await openSite(t, 390, 844, 2, true, true)
   await visit(page)
   const use = page.locator('[data-key=use]')
@@ -354,7 +354,8 @@ test('Touch actions replace the down arrow only beside an object and scenery tap
   await page.evaluate(() => window.advance(250))
   assert.equal(await page.locator('#scene.playing').count(), 0)
   await reachCabin(page)
-  assert.ok(await drop.isHidden())
+  assert.ok(await drop.isVisible())
+  assert.ok(await use.isVisible())
   assert.deepEqual(await jump.boundingBox(), position)
   await page.getByRole('button', { name: 'Enter', exact: true }).tap()
   await page.evaluate(() => window.advance())
@@ -822,8 +823,8 @@ test('The Sunset Lake voyage plays from the real page and saves a repair through
 })
 
 test(
-  'Forest, waterfall and railway passages work in both directions with repeated and reduced-motion input',
-  { timeout: 120000 },
+  'Forest, waterfall and railway rides work in both directions with repeated and reduced-motion input',
+  { timeout: 240000 },
   async (t) => {
     const page = await openSite(t, 960, 540, 1, true)
     await openRoad(page)
@@ -845,23 +846,26 @@ test(
       await change.evaluate((state) => state.ready)
       await change.dispose()
     }
+    // The first press may only call what stands at the other end. Aboard, another one changes nothing.
+    const ride = async () => {
+      await press('e', 2200)
+      await press('e', 14000)
+    }
+    const area = page.locator('#area')
     let x = spawnX
     for (const site of ledges.filter((s) => !s.trail && s.door !== null)) {
       await move(site.x - x)
       x = site.x
       const other = ledges[site.door]
-      await press()
-      await press()
+      await ride()
       assert.equal(await scene.getAttribute('data-region'), regions[other.region].name)
-      // A cartridge found on arrival briefly takes priority over the trail name.
-      await tick(2100)
-      assert.equal(await page.locator('#area').textContent(), other.trail || regions[other.region].name)
       await preference('reduce')
-      await press()
+      await ride()
       assert.equal(await scene.getAttribute('data-region'), regions[site.region].name)
-      await press()
+      assert.equal(await area.textContent(), regions[site.region].name)
+      await ride()
       assert.equal(await scene.getAttribute('data-region'), regions[other.region].name)
-      await press()
+      await ride()
       await preference('no-preference')
       await tick(300)
     }
@@ -882,9 +886,9 @@ test('A touch descent through the wharf steps and a tower lift ride work in both
     await tick(ms)
   }
   await move(steps.x - spawnX)
-  await use('Down', 1000)
+  await use('Down', 8000)
   assert.equal(await area.textContent(), steps.bottom.trail)
-  await use('Climb', 1000)
+  await use('Climb', 8000)
   assert.equal(await area.textContent(), 'Sunset Lake')
   await move(tower.x - steps.x)
   await use('Ride', 4000)
@@ -901,7 +905,7 @@ test('Crystal Deep keeps solid rock below the cached hillside', async (t) => {
   // The rock past the east wall fills the right of the view from floor to roof.
   const stairs = shafts.findLast((s) => s.bottom.trail === 'Crystal Deep')
   await move(stairs.x - spawnX)
-  await press('e', 1200)
+  await press('e', 8000)
   assert.equal(await page.locator('#area').textContent(), 'Crystal Deep')
   const rock = await page.locator('#game').evaluate((canvas) => {
     const ctx = canvas.getContext('2d')

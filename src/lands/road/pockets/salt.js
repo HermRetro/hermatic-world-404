@@ -66,7 +66,7 @@ const goats = {
   },
   step(it, w, dt) {
     const h = w.hero
-    const salted = w.carried?.name === 'salt'
+    const salted = w.carried?.what === 'salt'
     const near = Math.abs(h.x - it.each[0].x) < 150 && Math.abs(h.y - floorAt(it.each[0].x)) < 80
     it.leads = salted && near && !h.ride
     for (const [n, one] of it.each.entries()) {
@@ -77,13 +77,13 @@ const goats = {
         continue
       }
       one.way = Math.sign(gap)
-      const pace = Math.min(190, 40 + Math.abs(gap) * 3) * dt
+      const pace = Math.min(280, 40 + Math.abs(gap) * 9) * dt
       one.x += one.way * Math.min(pace, Math.abs(gap))
       one.walked += pace
     }
     it.x = it.each[0].x
     it.y = floorAt(it.x)
-    if (it.leads && it.x >= pass.to - 2) done(w, it)
+    if (it.leads && it.x >= pass.to - 4) done(w, it)
   },
   paint(it, b, w, t) {
     for (const [n, one] of it.each.entries())

@@ -28,6 +28,7 @@ export function wake(g, saved) {
   w.seen = new Set(names(saved?.seen))
   w.rest = restOf(saved?.rest)
   w.sky.over(g.world)
+  w.visit = (place) => visit(g, place)
   // The weather at the harbour's mast hangs over everything until somebody takes it down.
   w.sky.flag = () => w.keptOf('harbour').weather
   const found = new Set(names(saved?.found))
@@ -65,6 +66,10 @@ export const keep = (w) => ({
 export const begun = (w) => w.begun
 /** What `keep` gave has been written down. */
 export const written = (w) => w.written()
+/** She rested at a fire of the old road. The one on the shore is where every visit begins, so it is not kept. */
+export function restAt(g, { x, y }) {
+  if (g.wild) g.wild.rest = { land: 'road', x, y }
+}
 /** Whether something waits to be written down. */
 export const unwritten = (w) => w.unwritten()
 

@@ -111,21 +111,25 @@ test('Using an empty stretch of trail never starts a walk', () => {
   for (let i = 0; i < 600; i++) advance(g, {})
   assert.equal(g.hero.x, x)
 })
-test('Both sides of each waterfall passage round trip and retain the active camp', () => {
-  const g = newGame()
+test('The barrel behind the falls and every other way at a door go both ways and keep the last fire', () => {
   const gates = ledges.filter((p) => p.door !== null)
   assert.equal(gates.length, 6)
   for (const gate of gates) {
+    const g = openRoad()
     Object.assign(g.hero, { ground: gate, x: gate.x, y: gate.y })
     g.trail = gate.trail
-    assert.equal(action(g), 'Enter')
-    assert.equal(advance(g, { use: true }), 'passage')
-    assert.equal(g.hero.ground.id, gate.door)
-    assert.equal(advance(g, { upTap: true }), 'passage')
-    assert.equal(g.hero.ground.id, gate.id)
+    const step = (input) => advance(g, input)
+    const by = ({ x }) => Math.abs(g.hero.x - x) < 50
+    assert.ok(action(g), gate.key)
+    carry(g, step, { use: true })
+    assert.ok(by(ledges[gate.door]), gate.key + ' ends at ' + g.hero.x)
+    assert.equal(g.trail, ledges[gate.door].trail)
+    carry(g, step, { upTap: true })
+    assert.ok(by(gate), gate.key + ' comes back to ' + g.hero.x)
+    assert.equal(g.checkpoint, start)
+    respawn(g)
+    assert.equal(g.hero.ground.id, start.id)
   }
-  respawn(g)
-  assert.equal(g.hero.ground.id, g.checkpoint.id)
 })
 
 test('Restoring the Observatory takes three cartridges and checkpoints last one visit', () => {
@@ -222,7 +226,11 @@ test('The 14 original save keys follow the fire rings, including respawn and ret
     if (camp !== start) assert.deepEqual([g.hero.x, g.hero.y, g.hero.ground], [x, y, ground])
     for (let t = 0; t < 60; t++) assert.notEqual(advance(g, {}), 'camp')
     assert.equal(saveProgress(g, local), true)
-    assert.equal(loadProgress(local).fires.has(camp.id), true)
+    const next = loadProgress(local)
+    assert.equal(next.fires.has(camp.id), true)
+    // The shore is where every visit begins. Any other one is the last fire, and is kept.
+    if (camp !== start) assert.deepEqual(next.country.rest, { land: 'road', x, y })
+    assert.equal(next.hero.ground, start)
   }
   assert.equal(g.fires.size, 14)
   for (const shaft of shafts) {
@@ -237,15 +245,16 @@ test('Steps leave the coin of an old climb beside the arch and every other way u
   for (const s of shafts) {
     const stops = ledges.filter((p) => p.shaft && p.x === s.x)
     assert.ok(stops.every((p) => p.cart < 0))
-    const g = newGame()
+    const g = openRoad()
     const from = s.top.trail ? s.bottom : s.top
     Object.assign(g.hero, { x: from.x, y: from.y, ground: from })
-    advance(g, { use: true })
     if (s.kind === 'tunnel') {
-      assert.equal(g.hero.ground, s.bottom)
+      carry(g, (input) => advance(g, input), { use: true })
+      assert.equal(g.hero.ground.id, s.bottom.id)
       const coin = stops.find((p) => p.coin)
       for (let i = 0; coin && i < 90; i++) advance(g, { right: true })
     } else {
+      advance(g, { use: true })
       assert.ok(g.hero.climbing)
       for (let i = 0; i < 600 && g.hero.climbing; i++) advance(g, {})
       assert.equal(g.hero.ground, from === s.top ? s.bottom : s.top)

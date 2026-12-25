@@ -17,8 +17,8 @@ const cabin = {
   layer: -2,
   // She may drop through the boards.
   box: ({ x, y }) => ({ left: x - half, right: x + half, top: y, bottom: y + 4, ledge: true }),
-  landed(it, w, body) {
-    if (body === w.hero) done(w, it)
+  step(it, w) {
+    if (w.hero.ground === it) done(w, it)
   },
   light: ({ x, y }) => ({ x: x + 8, y: y - 26, radius: 80 }),
   paint({ x, y }, b) {

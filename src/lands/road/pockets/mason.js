@@ -48,7 +48,7 @@ const bench = {
   prompt: () => prompts.tap,
   use(it, w) {
     it.hit = w.time
-    w.noise('chisel', it.x, it.y)
+    w.noise('tick-stone', it.x, it.y)
     w.puff({ x: it.x, y: it.y - 14, count: 4, spread: 24, gravity: 260, colors: ['#8993ae', '#dffcf4'] })
     return 'operate'
   },

@@ -95,9 +95,12 @@ export const open = (g, gate) => !gate.needs || g.discoveries.has(gate.needs)
 export function entrance(g) {
   const secret = nearbySecret(g)
   if (secret) return secret
-  if (g.room || !g.hero.ground) return
+  const { x, y, ground } = g.hero
+  if (g.room || !ground) return
+  // What stands high above a door belongs to somebody else.
+  const above = ({ altitude }) => altitude - y > 50
   return entrances.find(
-    (gate) => gate.trail === g.trail && Math.abs(g.hero.x - gate.outside) < 28 && open(g, gate),
+    (gate) => gate.trail === g.trail && Math.abs(x - gate.outside) < 28 && !above(gate) && open(g, gate),
   )
 }
 

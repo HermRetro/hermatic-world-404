@@ -344,6 +344,7 @@ function discover(g) {
     g.atCamp = p
     g.checkpoint = p
     g.fires.add(p.id)
+    if (p !== start) lands()?.restAt(g, p.fire)
     announce(g, 'Checkpoint')
     return 'camp'
   }

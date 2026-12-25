@@ -1,9 +1,13 @@
 import { left, right } from '../../trails/atlas.js'
+import { moleStop } from '../kit/parts/travel/index.js'
 import { blocks } from './blocks/index.js'
 import { hearths } from './hearths.js'
 import { machinery } from './hollow.js'
 import { pockets } from './pockets/index.js'
 import { rides } from './rides.js'
+
+// The moles have dug on as far as the owl's hill. Whoever rings there once can come and go with their cart.
+const moles = moleStop({ id: 'moles', stop: 'road', x: -985, y: 184, side: -1 })
 
 // The old trails themselves, with everything that was set beside them.
 export default {
@@ -13,5 +17,5 @@ export default {
   // And how often she has taken the hedgehog's seat.
   // And how many of its notes the goat has eaten.
   fresh: { arrow: -1, seat: 0, goat: 0 },
-  things: [machinery, hearths, blocks, rides, pockets],
+  things: [machinery, hearths, blocks, rides, pockets, moles],
 }
