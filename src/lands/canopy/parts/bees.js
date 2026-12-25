@@ -167,6 +167,7 @@ const swarmKind = {
     if (!settled(it, w)) return modes[it.mode](it, w, dt)
     // In their new home they stream in at the knot, and then only a few are out at a time.
     it.knot ??= it.land.things.find((one) => one.takesQueen)
+    if (it.inside === undefined && w.kept(it)) Object.assign(it, { x: it.knot.x + 9, y: it.knot.y - 25 })
     it.gust = 0
     it.inside = Math.min(1, (it.inside ?? (w.kept(it) ? 1 : 0)) + dt / 3)
     drift(it, it.knot.x + 9, it.knot.y - 25, swift, dt)

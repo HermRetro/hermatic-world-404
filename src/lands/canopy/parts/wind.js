@@ -192,7 +192,7 @@ const tones = [
   ['#703a48', '#d48a59'],
 ]
 function leaves(it, b, w, from, to) {
-  const count = R(it.long / 62)
+  const count = R(it.long / 36)
   for (let n = 0; n < count; n++) {
     const quick = 0.75 + speck(n, 9) * 0.5
     const along = wrap(it.run * quick + speck(n, 10) * it.long, it.long)
@@ -225,14 +225,14 @@ function leaf(b, x, y, turn, [dark, light], dir) {
 
 // Long thin lines, only where a gust is just passing. They lie where the lane is open and end at the crown.
 function streaks(it, b, from, to) {
-  const count = R(it.long / 110)
+  const count = R(it.long / 64)
   for (let n = 0; n < count; n++) {
     const along = wrap(it.run * (1.25 + speck(n, 5) * 0.4) + speck(n, 6) * it.long, it.long)
     const x = left + it.begin * size + it.dir * along
     if (x < from - 60 || x > to + 60) continue
     const gust = it.still ? 0.6 : (breath(it.time, along) - calm) / 0.3
     if (gust < 0.3) continue
-    const long = R((14 + speck(n, 7) * 30) * Math.min(1, gust))
+    const long = R((18 + speck(n, 7) * 40) * Math.min(1, gust))
     const high = speck(n, 8)
     for (let u = 0; u < long; u += 6) {
       const at = spot(it, along - u, high)
