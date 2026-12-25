@@ -1,0 +1,155 @@
+import { across, block, blockAt, corner, down, reach } from '../lattice.js'
+import { coarse, coarse1, fine } from '../rooms/index.js'
+
+// Which blocks are sharp. Feet and eyes ask `page` for every square; everything else here only decides when
+// that answer changes, and `w.change` sees to it that nothing ever closes on anybody.
+
+// A lamp at the edge of its reach must not make a block flutter.
+const slack = 0.15
+// The clock of the plate moves only the lines in the album: columns 120 to 159, rows 20 to 41.
+const album = { left: 60, right: 80, top: 10, bottom: 21 }
+const inAlbum = (col, row) =>
+  col >= album.left && col < album.right && row >= album.top && row < album.bottom
+
+const middle = (n, from, shift = 0) => from + n * block + block / 2 + shift * 16
+
+/** Whether any of these lights reaches the middle of a block. A beam lights all blocks whose middle is in it. */
+export function lit(lights, col, row, shift = 0) {
+  const [x, y] = [middle(col, corner[0], shift), middle(row, corner[1])]
+  for (const one of lights) {
+    if (one.beam) {
+      const { from, heading, run, wide } = one.beam
+      const [u, v] = [x - from.x, y - from.y]
+      const along = u * heading.dx + v * heading.dy
+      if (along > -block / 2 && along < run && Math.abs(u * heading.dy - v * heading.dx) < wide / 2)
+        return true
+    } else {
+      const far = one.radius * reach
+      const [u, v] = [x - one.x, y - one.y]
+      if (u * u + v * v <= far * far) return true
+    }
+  }
+  return false
+}
+
+// Blocks that differ in the dark at all are few. The others only change their looks.
+const key = (lights) =>
+  lights
+    .map((one) =>
+      one.beam
+        ? 'b' + Math.round(one.beam.run / 16) + one.beam.heading.dx + one.beam.from.x
+        : Math.round(one.x / 2) + ',' + Math.round(one.y / 2) + ',' + Math.round(one.radius),
+    )
+    .join(' ')
+
+// One light of a beam stands for all of it.
+function sources(lights) {
+  const beams = new Set()
+  return lights.filter(({ beam }) => !beam || (!beams.has(beam) && beams.add(beam)))
+}
+
+/** The blocks near these lights that are sharp, as one map of zeros and ones. */
+function survey(lights, shift, was) {
+  const map = new Uint8Array(across * down)
+  for (const one of lights) {
+    const { beam } = one
+    const far = beam ? 0 : one.radius * reach
+    const box = beam
+      ? [
+          Math.min(beam.from.x, beam.from.x + beam.heading.dx * beam.run) - beam.wide / 2,
+          Math.min(beam.from.y, beam.from.y + beam.heading.dy * beam.run) - beam.wide / 2,
+          Math.max(beam.from.x, beam.from.x + beam.heading.dx * beam.run) + beam.wide / 2,
+          Math.max(beam.from.y, beam.from.y + beam.heading.dy * beam.run) + beam.wide / 2,
+        ]
+      : [one.x - far, one.y - far, one.x + far, one.y + far]
+    const [c0, r0] = blockAt(box[0], box[1])
+    const [c1, r1] = blockAt(box[2], box[3])
+    for (let r = Math.max(0, r0); r <= Math.min(down - 1, r1); r++)
+      for (let c = Math.max(0, c0); c <= Math.min(across - 1, c1); c++) {
+        const i = r * across + c
+        if (!map[i] && lit([one], c, r, inAlbum(c, r) ? shift : 0)) map[i] = 1
+      }
+  }
+  if (was) for (let i = 0; i < map.length; i++) if (was[i] && !map[i]) map[i] = 2
+  return map
+}
+
+/** What the land remembers before anybody moves: everything is coarse. */
+export function begin(land) {
+  Object.assign(land.state, { sharp: new Uint8Array(across * down), shift: 0 })
+  land.state.focus = { key: '', until: Infinity, went: new Map(), turned: new Map() }
+}
+
+/** Puts the light of all lamps in place at once, when the land is raised or loaded. */
+export function settle(land, w) {
+  const lights = land.things.flatMap((it) => (w.sideOf(it) && it.kind.light?.(it, w)) || [])
+  land.state.sharp = survey(sources(lights), 0, null)
+}
+
+/** The page of the squares at a place: `now` is the land as drawn. */
+export function page(x, y, w, land) {
+  const { sharp, shift } = land.state
+  if (!sharp) return 'coarse'
+  let [col, row] = blockAt(x, y)
+  if (row < 0 || row >= down || col < 0 || col >= across) return 'coarse'
+  const moved = shift && inAlbum(col, row)
+  if (moved) col = Math.max(album.left, blockAt(x, y, 1)[0])
+  return sharp[row * across + col] ? 'now' : moved ? 'coarse1' : 'coarse'
+}
+
+/** Moves the block lines of the album one square to the right, or back. True once it holds everywhere. */
+export function shiftLines(land, w, on) {
+  const shift = on ? 1 : 0
+  if (land.state.shift === shift) return true
+  land.state.focus.key = ''
+  return w.change(land, { shift, sharp: survey(sources(w.lights), shift, null) })
+}
+
+// She rises with the ground under her by one square at most. Any more, and the place waits for her.
+const kindly = { if: 'lift', up: 16, aside: 0, or: 'wait' }
+
+/** Asks every step which blocks have light on them now. */
+export function step(land, w) {
+  const { focus, sharp, shift } = land.state
+  const lights = sources(w.lights)
+  const now = key(lights)
+  if (now === focus.key && w.time < focus.until) return
+  if (now !== focus.key) focus.until = Infinity
+  focus.key = now
+  const next = survey(lights, shift, sharp)
+  let changed = false
+  for (let i = 0; i < next.length; i++) {
+    if (next[i] === 2) {
+      // Gone dark: it keeps its shape a moment longer.
+      const until = focus.went.get(i) ?? w.time + slack
+      focus.went.set(i, until)
+      if (w.time < until) focus.until = Math.min(focus.until, until)
+      else next[i] = 0
+    } else if (next[i]) focus.went.delete(i)
+    if (next[i]) next[i] = 1
+    else focus.went.delete(i)
+    if (next[i] === sharp[i]) continue
+    changed = true
+    focus.turned.set(i, w.time)
+  }
+  if (changed) w.change(land, { sharp: next }, kindly)
+}
+
+/** The map that shows if everything were lit by these lights and nobody stood in the way, for tools and tests. */
+export function mapUnder(lights, shift = 0) {
+  const blur = coarse.map((line, row) =>
+    [...line]
+      .map((sign, col) => (shift && inAlbum(col >> 1, row >> 1) ? coarse1[row][col] : sign))
+      .join(''),
+  )
+  return fine.map((line, row) =>
+    [...line]
+      .map((sign, col) => {
+        const x = corner[0] + col * 16 + 8
+        const moved = shift && inAlbum(col >> 1, row >> 1)
+        const c = moved ? Math.max(album.left, blockAt(x, corner[1], 1)[0]) : col >> 1
+        return lit(lights, c, row >> 1, moved ? 1 : 0) ? sign : blur[row][col]
+      })
+      .join(''),
+  )
+}

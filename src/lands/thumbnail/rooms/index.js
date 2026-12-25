@@ -1,0 +1,52 @@
+import { coarseMap } from '../lattice.js'
+import { cliff } from './cliff.js'
+import { inside } from './inside.js'
+import { top } from './top.js'
+import { west } from './west.js'
+
+const drawn = [...west, ...top, ...inside, ...cliff]
+// Air all round the hill: she falls through it past the cliff, and it is seen from every edge.
+const names = ['Air', 'Over the Slope', '', 'Over the Path', 'Over the Terrace', 'Over the Jetty']
+const air = [
+  [0, 0],
+  [1, 0],
+  [3, 0],
+  [4, 0],
+  [5, 0],
+  [0, 1],
+  [5, 1],
+  [0, 2],
+  [0, 3],
+].map(([col, row]) => ({
+  at: [col, row],
+  name: names[col] + (col && !row ? '' : ' ' + (row + 1)),
+  map: Array(20).fill(':'.repeat(40)),
+}))
+
+const rowsOf = ({ map }) => (Array.isArray(map) ? map : map.trim().split('\n'))
+const all = [...drawn, ...air]
+
+// The whole land as one map, because what a block becomes depends on what lies round it.
+const squares = Array.from({ length: 80 }, () => [])
+for (const room of all)
+  for (const [row, line] of rowsOf(room).entries())
+    for (const [col, sign] of [...line].entries())
+      squares[room.at[1] * 20 + row][room.at[0] * 40 + col] = sign
+
+/** The land as lamps show it. */
+export const fine = squares.map((line) => line.join(''))
+/** The land in the dark, and the same with all block lines one square to the right. */
+export const coarse = coarseMap(fine)
+export const coarse1 = coarseMap(fine, 1)
+
+const cut = (map, [col, row]) => [
+  {
+    at: [0, 0],
+    map: map.slice(row * 20, row * 20 + 20).map((line) => line.slice(col * 40, col * 40 + 40)),
+  },
+]
+
+export const rooms = all.map((room) => ({
+  ...room,
+  pages: { coarse: cut(coarse, room.at), coarse1: cut(coarse1, room.at) },
+}))
