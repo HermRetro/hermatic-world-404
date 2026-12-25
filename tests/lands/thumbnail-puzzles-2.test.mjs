@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
+import { respawn } from '../../src/game/index.js'
+import { lands } from '../../src/stream/rules.js'
 import { release } from '../../src/lands/kit/parts/loads/load.js'
 import { ropeway } from '../../src/lands/kit/parts/rides/ropeway.js'
 import { mothsOn } from '../../src/lands/thumbnail/parts/moths.js'
@@ -69,6 +71,21 @@ test('In the dark the great square goes up to the narrow place, jams and comes d
   for (let n = 0; n < 60 && h.ride; n++) run(['jump', 'use', 'left+down', 'right+up'][n % 4], 25)
   run('', 200)
   assert.ok(!h.ride && big.y === foot)
+})
+
+test('Whoever goes back to her fire on the way up finds the great square where it lay', () => {
+  const { g, run, thing, press } = stand(102, 70)
+  const big = thing('big')
+  const foot = big.y
+  press()
+  run('', 240)
+  assert.ok(big.y < foot - 100)
+  respawn(g)
+  run('', 5)
+  lands().visit(g, { land: 'thumbnail', ...at(102, 70) })
+  run('', 5)
+  assert.ok(!big.trip)
+  assert.equal(big.y, foot)
 })
 
 test('A lantern in the arm, the lens in its ring, and the crank: the chimney is sharp and the square flies', () => {

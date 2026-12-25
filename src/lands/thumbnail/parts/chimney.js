@@ -45,6 +45,8 @@ function jam(it, w) {
 function rise(it, w, h) {
   const from = { x: h.x, y: h.y }
   const foot = it.y
+  // Left by her on the way, it lies down here again.
+  it.rest = { x: it.x, y: foot }
   let [phase, spent] = ['in', 0]
   const next = (name) => ([phase, spent] = [name, 0])
   const trip = {
