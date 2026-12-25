@@ -18,7 +18,7 @@ const longWater = vessel({
     [222, 54, 224, 54],
   ],
   level: (w, land) => lakeRow(land),
-  pace: 0,
+  period: 0,
 })
 
 // The air in the ticket cabin holds the water under its door down.
@@ -26,7 +26,7 @@ const cabinWater = vessel({
   id: 'cabin-water',
   parts: [[216, 54, 217, 54]],
   level: besideLake(54),
-  pace: 0,
+  period: 0,
 })
 
 // The cave where the small lights sleep has air of its own, and so its own level.
@@ -34,7 +34,7 @@ const caveWater = vessel({
   id: 'cave-water',
   parts: [[225, 50, 256, 57]],
   level: besideLake(50),
-  pace: 0,
+  period: 0,
 })
 
 // One for each stretch between two shafts: a cellar under a grating has no picture in the water.
