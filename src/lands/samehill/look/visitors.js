@@ -84,7 +84,7 @@ export const party = ({ way = -1, pace = 17, tone, rim, light = '#ffcc87', ...re
       it.speed = 1
     },
     hold(it, w) {
-      it.x = alongOf(it, w) * it.layer.rate + way * between * 4
+      it.x = alongOf(it, w) * it.layer.rate + way * between * 4 + 150
       it.speed = 0
     },
     step(it, w, dt) {
@@ -191,12 +191,13 @@ export const hatted = (rest) => ({
     paint(it, { ctx, d }, s) {
       const y = R(it.y - 104 * smooth(it.up) + 2 * S(s.t * 0.8))
       const x = R(it.x)
-      if (it.lifted)
-        ctx.drawImage(
-          finger(),
-          x + (it.x > alongOf(it, s.w) * it.layer.rate ? -132 : 98),
-          R(it.y + 22 - 84 * smooth(it.lifted)),
-        )
+      const up = R(92 * smooth(it.lifted))
+      if (up) {
+        // The hand on the side away from her.
+        const beside = x + (it.x > alongOf(it, s.w) * it.layer.rate ? 100 : -134)
+        ctx.drawImage(finger(), 0, 0, 34, up, beside, R(it.y) + 13 - up, 34, up)
+        d('#d9c0ae', beside - 6, R(it.y) + 13, 46)
+      }
       // The fog closes round it: nothing of it is seen below the surface.
       const out = Math.max(0, Math.min(190, R(it.y) + 12 - y))
       if (out) ctx.drawImage(hat(), 0, 0, 200, out, x - 100, y, 200, out)

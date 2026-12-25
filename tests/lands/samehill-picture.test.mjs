@@ -146,3 +146,21 @@ test('the night train comes once in a game, on the first crest after everything 
   before.run('', 6000)
   assert.ok(!train(before).here)
 })
+
+test('with reduced motion whoever visits stands still for a while and is gone', () => {
+  for (const [name, col, row, n] of /** @type {const} */ ([
+    ['hatted', 134, 5, 3],
+    ['party', 134, 5, 3],
+    ['sole', 134, 5, 3],
+    ['blades', 146, 20, 7],
+  ])) {
+    const world = hill(n, col, row)
+    world.g.world.reduced = true
+    const it = visit(world, name)
+    const x = it.x
+    world.run('', 600)
+    assert.equal(it.x, x, name + ' moves')
+    world.run('', 1500)
+    assert.ok(!it.here, name + ' is still there')
+  }
+})

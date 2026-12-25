@@ -1,5 +1,6 @@
 import { bank } from './bank.js'
 import { grass } from './look/colours.js'
+import { mist } from './mist.js'
 
 // West of the standing stone there is no more hill. The rock falls away into the fog, and that is how far
 // everybody sees who climbs up to look over it.
@@ -26,12 +27,13 @@ function cliff(ctx, { ox, oy, H, land }) {
   }
 }
 
-/** The land with its west end and both faces of the fog painted behind it. */
+/** The land with its west end, both faces of the fog and the mist of the marsh painted behind it. */
 export function withEnd(land) {
   const { backdrop } = land.look
   land.look.backdrop = (ctx, scene) => {
     backdrop(ctx, scene)
     bank(ctx, scene)
+    mist(ctx, scene)
     cliff(ctx, scene)
   }
   return land
