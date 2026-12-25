@@ -1,6 +1,7 @@
 // The map, the shelf, the live region and the keys of the lands, in the real page.
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
+import { setTimeout } from 'node:timers/promises'
 import { launch } from '../../tools/browser.mjs'
 import { serveBench } from '../helpers/bench-site.mjs'
 import { arrive, holdClock, patience, serve, visit } from '../helpers/site.mjs'
@@ -449,15 +450,20 @@ test('Two tabs with the same game open lose nothing of each other', async (t) =>
     tabs.push(page)
   }
   const [first, second] = tabs
-  const find = (page, name) =>
-    page.evaluate((name) => {
+  const kept = (page) =>
+    page.evaluate((key) => JSON.parse(localStorage.getItem(key))?.country?.found, saved)
+  // What one tab writes reaches the other a moment later.
+  const find = async (page, other, name) => {
+    await page.evaluate((name) => {
       window.bench.game.wild.found.add(name)
       window.dispatchEvent(new Event('pagehide'))
     }, name)
-  await find(first, 'gear:cable')
-  await find(second, 'gear:umbrella')
-  await find(first, 'item:key')
-  const { found } = await second.evaluate((key) => JSON.parse(localStorage.getItem(key)).country, saved)
+    for (let i = 0; i < 100 && !(await kept(other))?.includes(name); i++) await setTimeout(20)
+  }
+  await find(first, second, 'gear:cable')
+  await find(second, first, 'gear:umbrella')
+  await find(first, second, 'item:key')
+  const found = await kept(second)
   assert.deepEqual(
     ['gear:cable', 'gear:umbrella', 'item:key'].filter((name) => !found.includes(name)),
     [],
