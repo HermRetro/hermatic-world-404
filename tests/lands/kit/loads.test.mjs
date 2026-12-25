@@ -3,6 +3,8 @@ import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import { keep } from '../../../src/lands/index.js'
 import bench, { bough, far } from '../benches/loads.js'
+import { lantern } from '../../../src/lands/kit/parts/loads/lantern.js'
+import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
 
 const [left, top] = bench.at
@@ -708,4 +710,26 @@ test('A floor that is only for her holds her and lets a stone fall through', () 
   assert.ok(h.ground === thread)
   assert.equal(h.y, thread.y)
   assert.ok(it.under !== thread && it.y > thread.y)
+})
+
+test('A lantern put away for good burns there when the game is loaded', () => {
+  const room = Array.from({ length: 20 }, (_, row) => (row > 16 ? '#' : '.').repeat(40))
+  const small = {
+    ...bench,
+    id: 'shelved',
+    things: [
+      { ...lantern({ id: 'lantern' }), square: [4, 16] },
+      { ...rest({ id: 'shelf', takes: 'lantern', keep: true, back: true }), square: [9, 16] },
+    ],
+    rooms: [{ at: [0, 0], map: room.join('\n') }],
+  }
+  const { w, run, thing } = open(small, at(4))
+  run('use')
+  run('right', 200, () => w.hero.x > at(9).x)
+  run('use')
+  assert.ok(thing('shelf').has === thing('lantern'))
+  const later = open(small, { ...at(9), found: [...w.found] })
+  later.run('', 4)
+  assert.ok(later.thing('shelf').has === later.thing('lantern'))
+  assert.ok(later.thing('lantern').lit)
 })
