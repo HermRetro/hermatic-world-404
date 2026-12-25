@@ -142,6 +142,20 @@ test('Whoever lets go of the old page inside the rubble stays on it until she is
   assert.ok(!h.old && colOf(h.x) > 98, where(h))
 })
 
+test('The slab nobody has stepped on lies on the old page too, for nobody could get out from under it', () => {
+  const { h, run } = open('mines', { ...at(147, 74), gear: ['handheld'] })
+  run('', 20)
+  run('right', 20)
+  run('use', 60)
+  assert.ok(h.old)
+  assert.ok(
+    run('use+right', 900, () => colOf(h.x) >= 154),
+    where(h),
+  )
+  run('', 60)
+  assert.equal(rowOf(h.y), 74, where(h))
+})
+
 test('Ore shines when a sound arrives and not before, and in the felt nothing does', () => {
   const { w, h, run, thing, land } = open('mines', at(52, 75))
   run('', 200)
