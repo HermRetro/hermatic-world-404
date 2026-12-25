@@ -1,5 +1,6 @@
 import { copycat, lanternFar } from '../../kit/behind/index.js'
-import { poses, stamp, toward } from '../../kit/behind/marks.js'
+import { poses, stamp } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { alongOf, groundAt, seen, sound } from '../../kit/behind/stage.js'
 import { speck } from '../../kit/paint/raster.js'
 import { mid, near } from './air.js'

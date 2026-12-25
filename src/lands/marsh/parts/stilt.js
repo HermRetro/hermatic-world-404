@@ -1,5 +1,6 @@
 import { apart, taken } from '../../kit/behind/apart.js'
-import { smooth, toward } from '../../kit/behind/marks.js'
+import { smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { seen } from '../../kit/paint/flood.js'
 import { openings } from '../../kit/paint/openings.js'
 import { done } from '../../kit/parts/finds/done.js'

@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
-import { sweep } from '../../kit/parts/machinery.js'
+import { sweep } from '../../kit/parts/movers/machinery.js'
 import { prompts } from '../../words.js'
 import { edgeOf } from '../parts/spot.js'
 

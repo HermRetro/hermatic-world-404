@@ -1,7 +1,7 @@
 import { still } from '../../kit/paint/decor.js'
 import { tones } from '../../kit/paint/oldpage.js'
 import { sign } from '../../kit/parts/notes/sign.js'
-import { person } from '../../kit/parts/people.js'
+import { person } from '../../kit/parts/folk/person.js'
 import { at } from '../../kit/place.js'
 import { girlThen } from '../../kit/parts/finds/girl.js'
 import { oldCarousel, saddleOf } from '../parts/carousel.js'

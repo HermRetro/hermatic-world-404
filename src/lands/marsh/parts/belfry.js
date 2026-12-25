@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { rope } from '../../kit/parts/machinery.js'
+import { rope } from '../../kit/parts/movers/machinery.js'
 import { giveTongue, hang } from './bell.js'
 import { clearAway } from './sight.js'
 import { edgeOf, middleOf } from './spot.js'

@@ -1,4 +1,5 @@
-import { hull, limb, once, poses, smooth, toward } from '../../kit/behind/marks.js'
+import { hull, limb, once, poses, smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { alongOf, behindOf, groundAt, seen, sound } from '../../kit/behind/stage.js'
 import { fogOver } from '../parts/sight.js'
 import { near } from './air.js'

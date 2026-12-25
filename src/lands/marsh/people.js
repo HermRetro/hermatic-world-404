@@ -1,4 +1,4 @@
-import { letterFor, person } from '../kit/parts/people.js'
+import { letterFor, person } from '../kit/parts/folk/person.js'
 import { at } from '../kit/place.js'
 import { candleBoat } from './life/candle.js'
 import { choirTalk } from './life/choirtalk.js'

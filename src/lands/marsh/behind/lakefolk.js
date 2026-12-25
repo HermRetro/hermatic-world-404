@@ -1,4 +1,5 @@
-import { halo, limb, once, poses, smooth, stamp, toward } from '../../kit/behind/marks.js'
+import { halo, limb, once, poses, smooth, stamp } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { alongOf, groundAt, seen, sound } from '../../kit/behind/stage.js'
 import { speck } from '../../kit/paint/raster.js'
 import { fogOver } from '../parts/sight.js'

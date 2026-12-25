@@ -1,7 +1,7 @@
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { bar } from '../../kit/parts/machinery.js'
+import { bar } from '../../kit/parts/movers/machinery.js'
 import { foggy, unmirrored } from '../parts/sight.js'
 import { colAt, edgeOf, rowAt } from '../parts/spot.js'
 

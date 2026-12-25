@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { speck } from '../../kit/paint/raster.js'
-import { toward } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { at } from '../../kit/place.js'
 import { bedAt, bedsFrom, bedsTo } from '../look/below.js'
 

@@ -1,7 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
-import { portraitOf } from '../../portrait.js'
+import { portraitOf } from '../../kit/portrait.js'
 import { mount, stand } from '../../kit/parts/rides/motion.js'
 import { edgeOf, middleOf } from './spot.js'
 import { sitting } from './onlooker.js'
