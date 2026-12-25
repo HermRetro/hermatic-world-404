@@ -1,6 +1,7 @@
+import { beyond } from '../../../lighting/air.js'
 import { ripple } from '../ground.js'
 import { colOf, rowOf, leftOf, topOf } from '../tiles.js'
-import { beyondOf, grounds } from './beyond.js'
+import { fringeOf } from './fringe.js'
 
 // Which page of a land is painted where, and which painted cells a changed square concerns.
 
@@ -11,8 +12,8 @@ import { beyondOf, grounds } from './beyond.js'
  */
 export function leaves(w, land, view, old = false) {
   const pages = shown(w, land, view, old)
-  // What goes on beyond the land shows the page that lies next to it.
-  for (const part of beyondOf(land)) {
+  // A piece past the edge shows the page that lies next to it.
+  for (const part of fringeOf(land)) {
     const [x, y] = [Math.max(view.ox, part.left), Math.max(view.oy, part.top)]
     const [right, bottom] = [
       Math.min(view.ox + view.W, part.right),
@@ -147,8 +148,14 @@ function first(land, name, squares) {
   return name
 }
 
+/** Where a land's ground is painted: in the land, and past it where `look.beyond` says that its rock goes on. */
+export const extent = (land) => (land.look?.beyond?.rock ? beyond(land) : land)
+
+/** All of it: the land with what goes on around it first, then the single pieces past its edge. */
+export const grounds = (land) => [extent(land), ...fringeOf(land)]
+
 /**
- * Calls `visit(x, y)` for the cells that touch a rectangle and lie in the land.
+ * Calls `visit(x, y)` for the cells that touch a rectangle and lie where the land's ground is painted.
  * @param {any} land
  * @param {number[]} rect
  * @param {number} cell
@@ -157,10 +164,11 @@ function first(land, name, squares) {
 export function cellsIn(land, rect, cell, visit) {
   const [left, top, wide, tall] = rect
   const shift = topOf(0)
+  const own = grounds(land)
   for (let y = Math.floor((top - shift) / cell) * cell + shift; y < top + tall; y += cell)
     for (let x = Math.floor(left / cell) * cell; x < left + wide; x += cell)
       if (
-        grounds(land).some(
+        own.some(
           (part) => x + cell > part.left && x < part.right && y + cell > part.top && y < part.bottom,
         )
       )

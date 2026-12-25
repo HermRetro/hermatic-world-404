@@ -17,7 +17,7 @@ export const look = {
   backs,
   passes,
   // To the west there is only more earth. In the east it ends under the old road, above the waterworks.
-  beyond: [
+  fringe: [
     { at: [-30, 0], size: [30, 100], frays: 'left' },
     { at: [-30, 100], size: [190, 14], frays: 'left bottom' },
     { at: [20, -12], size: [84, 12], frays: 'left right top' },

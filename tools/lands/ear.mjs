@@ -5,6 +5,7 @@ import { soundtrack } from '../../src/frontier/audio.js'
 import { voiceOf, voices } from '../../src/lands/sound/voices.js'
 import { output } from '../../src/lands/sound/output.js'
 import { played } from '../../src/lands/sound/played.js'
+import { foundOf } from './gear.mjs'
 import bench from 'virtual:bench'
 
 // The page behind listen.mjs: the real game, heard by a context that renders into memory.
@@ -69,7 +70,7 @@ window.ear = {
     const g = newGame()
     g.started = true
     setTime(g.world, { hour })
-    const w = lands().wake(g, { found: [...found, ...gear.map((one) => 'gear:' + one)], seen })
+    const w = lands().wake(g, { found: [...found, ...foundOf(gear)], seen })
     const def = bench?.id === land ? { ...bench } : land && { ...landPack(land).default }
     if (like) def.sound = { like }
     if (def) w.raise(def)

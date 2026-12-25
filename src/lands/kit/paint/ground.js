@@ -16,8 +16,9 @@ import {
   leftOf,
   topOf,
 } from '../tiles.js'
-import { beyondOf, frayed, grounds, sound } from './beyond.js'
-import { lookOf } from './leaves.js'
+import { fringeOf, frayed, sound } from './fringe.js'
+import { grounds, lookOf } from './leaves.js'
+import { sealed } from './sealed.js'
 import { speck } from './raster.js'
 
 // One painted square of ground, sixteen squares each way. The margin lets
@@ -54,23 +55,7 @@ const alike = (land, c) => {
   return repeats ? c % (repeats / size) : c
 }
 
-/** What a covered square pretends to be: the nearest rock beside, above or below it. */
-export function guise({ cols, rows, bits, stuff }, i) {
-  const c = i % cols
-  for (let n = 1; n < cols; n++)
-    for (const [j, inside] of [
-      [i - n, n <= c],
-      [i + n, n < cols - c],
-      [i - n * cols, i >= n * cols],
-      [i + n * cols, i + n * cols < cols * rows],
-    ])
-      if (inside && bits[j] & solid) return stuff[j]
-  return 1
-}
-
-const matterOf = (page, i) => page.stuff[i] || (page.bits[i] & solid ? 1 : guise(page, i))
-
-function carve(land, page, x0, y0, cover) {
+function carve(land, page, x0, y0) {
   const { cols, rows, owner, bits, stuff, lean } = page
   const { materials } = land.look
   const left = x0 - margin
@@ -80,8 +65,7 @@ function carve(land, page, x0, y0, cover) {
   const span = Math.ceil(full / size) + 1
   // Past its own edge a land carries on as it was, so doorways stay open.
   const at = (c, r) => Math.max(0, Math.min(rows - 1, r)) * cols + Math.max(0, Math.min(cols - 1, c))
-  const covered = (i) => cover && (bits[i] & (veil | hidden)) > 0
-  const isSolid = (i) => (bits[i] & solid) > 0 || covered(i)
+  const isSolid = (i) => (bits[i] & solid) > 0
   mask.fill(1)
   for (let r = r0; r < r0 + span; r++) {
     const y = topOf(land.row0 + r) - top
@@ -95,11 +79,10 @@ function carve(land, page, x0, y0, cover) {
         continue
       }
       const own = isSolid(i)
-      const matter = own ? matterOf(page, i) : 0
+      const matter = own ? stuff[i] || 1 : 0
       const soft = own && (materials[matter] ?? materials[1]).soft
-      // Towards a covered place the rock goes on, so there it has neither floor nor roof.
-      const floor = own && !covered(at(c, r - 1)) ? page.floors.get(i) : undefined
-      const roof = own && !covered(at(c, r + 1)) ? page.roofs.get(i) : undefined
+      const floor = own ? page.floors.get(i) : undefined
+      const roof = own ? page.roofs.get(i) : undefined
       const slope = !own && lean[i] ? page.floors.get(i) : undefined
       const mound = own ? undefined : page.floors.get(at(c, r + 1))
       const lip = own ? undefined : page.roofs.get(at(c, r - 1))
@@ -252,6 +235,14 @@ function wallOf(land, x0, y0) {
   }
 }
 
+// Where two materials that mingle meet, the line between them wanders, with crumbs of each in the other.
+function beside(i, x, y) {
+  const dust = speck(x, y, 7) * 8 - 4
+  const across = Math.round(6 * Math.sin(y * 0.083) + 3 * Math.sin(y * 0.23 + 1) + dust)
+  const along = Math.round(6 * Math.sin(x * 0.077) + 3 * Math.sin(x * 0.21 + 2) + dust)
+  return mask[i + along * full + across]
+}
+
 function colour(land, x0, y0, image) {
   const { materials } = land.look
   const wall = wallOf(land, x0, y0)
@@ -268,9 +259,16 @@ function colour(land, x0, y0, image) {
         const m = mask[i]
         if (m >= foreign || (part.frays && frayed(part, x0 + x, wy))) continue
         const wx = same(land, x0 + x)
-        out[y * cell + x] = m
-          ? (materials[m] ?? fallback).tone(wx, wy, up[i], down[i], side[i])
-          : wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
+        if (!m) {
+          out[y * cell + x] = wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
+          continue
+        }
+        let matter = materials[m] ?? fallback
+        if (matter.mingles) {
+          const other = materials[beside(i, wx, wy)]
+          if (other?.mingles) matter = other
+        }
+        out[y * cell + x] = matter.tone(wx, wy, up[i], down[i], side[i])
       }
     }
   }
@@ -283,16 +281,14 @@ function colour(land, x0, y0, image) {
 function spots(b, land, page, x0, y0, draw, scene) {
   const { cols, rows, bits, stuff, owner } = page
   const { across = 5, along = 6 } = draw
-  const [first, top] = [colOf(x0) - land.col0 - across, rowOf(y0) - land.row0 - along]
-  const [last, foot] = [colOf(x0 + cell) - land.col0 + across, rowOf(y0 + cell) - land.row0 + along]
-  const beyond = beyondOf(land)
-  // Under its cover a hidden place is rock like all the rest, and nothing grows in it.
-  const flagsOf = (i) => (scene.cover && bits[i] & (veil | hidden) ? solid : bits[i])
-  const full = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (flagsOf(r * cols + c) & solid) > 0
+  const [c0, r0] = [colOf(x0) - land.col0 - across, rowOf(y0) - land.row0 - along]
+  const [c1, r1] = [colOf(x0 + cell) - land.col0 + across, rowOf(y0 + cell) - land.row0 + along]
+  const fringe = fringeOf(land)
+  const full = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (bits[r * cols + c] & solid) > 0
   const within = (c, r) => {
     if (c >= 0 && r >= 0 && c < cols && r < rows) return true
     const [x, y] = [leftOf(land.col0 + c), topOf(land.row0 + r)]
-    return beyond.some(
+    return fringe.some(
       (part) =>
         x >= part.left &&
         x < part.right &&
@@ -301,13 +297,13 @@ function spots(b, land, page, x0, y0, draw, scene) {
         sound(part, x + 8, y + 8),
     )
   }
-  for (let r = top; r <= foot; r++) {
-    for (let c = first; c <= last; c++) {
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
       if (!within(c, r)) continue
       // Out there it goes on the way the land ended.
       const i = Math.max(0, Math.min(rows - 1, r)) * cols + Math.max(0, Math.min(cols - 1, c))
       if (owner[i] < 0 || stuff[i] === nothing) continue
-      const flags = flagsOf(i)
+      const flags = bits[i]
       const col = land.col0 + c
       const row = land.row0 + r
       let n = 0
@@ -317,13 +313,13 @@ function spots(b, land, page, x0, y0, draw, scene) {
         col,
         row,
         flags,
-        stuff: flags & solid ? matterOf(page, i) : stuff[i],
+        stuff: stuff[i],
         chance: () => speck(land.col0 + alike(land, c), row, 31 + n++),
         open: (dc, dr) => !full(c + dc, r + dr),
         is: (dc, dr, bit) => {
           const a = c + dc
           const b = r + dr
-          return a >= 0 && b >= 0 && a < cols && b < rows && (flagsOf(b * cols + a) & bit) > 0
+          return a >= 0 && b >= 0 && a < cols && b < rows && (bits[b * cols + a] & bit) > 0
         },
         // The painted height of the ground here, for each pixel of the square.
         floor: (u) => page.floors.get(i)?.[Math.max(0, Math.min(15, Math.round(u)))] ?? topOf(row),
@@ -342,11 +338,12 @@ const kinds = { solid, air, ledge, climb, thorn, water, veil, hidden }
  */
 export function* sitting(around, x0, y0, { page: name = 'now', old = false, cover = false } = {}) {
   const land = Object.create(around, { look: { value: lookOf(around, name) } })
-  const page = land.pages.get(name)
+  const drawn = land.pages.get(name)
+  const page = cover ? sealed(land, drawn) : drawn
   const image = canvas(cell, cell)
   const ctx = image.getContext('2d')
   // Shared memory: carve to colour has to happen in one go.
-  carve(land, page, x0, y0, cover)
+  carve(land, page, x0, y0)
   measure()
   round(land)
   clearance()
