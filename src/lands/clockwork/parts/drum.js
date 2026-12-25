@@ -14,10 +14,16 @@ const aside = 24
 // Furniture is less particular.
 const wider = 72
 
-/** The squares of a drum after so many quarters to the right. `ladder` hangs in its upper opening. */
-function sheets(map, ladder) {
+/**
+ * The squares of a drum after so many quarters to the right. `ladder` hangs in its upper opening. `feet` of its
+ * furniture bear her once they stick out to the right.
+ */
+function sheets(map, ladder, feet) {
+  const shod = map.map((row, r) =>
+    [...row].map((one, c) => (feet.some(([u, v]) => u === c && v === r) ? 'f' : one)).join(''),
+  )
   return [0, 1, 2, 3].map((n) => {
-    const rows = turned(map, n)
+    const rows = turned(shod, n).map((row) => row.replaceAll('f', n === 3 ? '-' : '.'))
     if (!ladder || rows[0][7] !== '.') return rows
     return rows.map((row, r) => (r < 7 && row[7] === '.' ? row.slice(0, 7) + '$' + row.slice(8) : row))
   })
@@ -216,14 +222,15 @@ const kind = {
  * - `corner` column and row of its upper left square
  * - `keeps` the name in `land.kept` for the quarter it stands at, or `follow(w)`: the quarter it wants to be at
  * - `ladder` a ladder hangs from its upper opening
+ * - `feet` squares of the map into which a piece of furniture stretches its feet, `[column, row]`
  * - `shafts` places outside, `[column, row, column, row]`, in which nobody may be when it turns
  * - `sets` a signal that is on while it stands at quarter 0
  * - `art(b, x, y, pose, w)` draws it; a pose is fifteen degrees
  *
  * @param {any} options
  */
-export function drum({ map, corner, keeps, follow, ladder = false, ...more }) {
-  const all = sheets(map, ladder)
+export function drum({ map, corner, keeps, follow, ladder = false, feet = [], ...more }) {
+  const all = sheets(map, ladder, feet)
   const at = (land, w) => (follow ? follow(w) : land.kept[keeps])
   return {
     thing: {

@@ -583,3 +583,25 @@ test('From the low corner left of the table she gets out of the parlour in every
       assert.equal(w.carried?.name, load ?? undefined, what)
     }
 })
+
+test('Behind the cupboard, where the parlour shuts her in, its feet are the steps by which she climbs over it', () => {
+  for (const col of [62, 63, 64])
+    for (const load of [null, 'wheel-a', 'teapot', 'chair']) {
+      const { h, w, run, thing, walk } = start(col, col === 64 ? 55 : 56, { kept: { parlour: 3 } })
+      if (load) w.gear.tools.carry.lift(thing(load))
+      walk(62)
+      const rows = [54, 51].map(() => {
+        run('jump', 24)
+        run('left', 16)
+        run('', 40)
+        return rowOf(h.y)
+      })
+      const what = `from ${col} with ${load}: ${rows}, then ${where(h)}`
+      assert.deepEqual(rows, [54, 51], what)
+      run('left', 160)
+      run('left+jump', 40)
+      run('left', 60)
+      assert.ok(colOf(h.x) < 53, `${what}, at last ${where(h)}`)
+      assert.equal(w.carried?.name, load ?? undefined, what)
+    }
+})

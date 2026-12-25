@@ -164,6 +164,12 @@ export const parlourMap = [
   '==============',
 ]
 
+// Below the cupboard. Once it stands upright they are the only steps up its back.
+export const parlourFeet = [
+  [2, 8],
+  [4, 8],
+]
+
 export const parlour = room(
   parlourMap,
   (p) => {
@@ -177,6 +183,12 @@ export const parlour = room(
     p.d('#4fa088', -64, 90, 128, 1)
     for (let u = -60; u < 64; u += 12) p.d('#ffcc87', u, 92, 4, 2)
     joined(p, parlourMap, '%', ['#3a1f2f', '#8a4a43', '#b0684c', '#ffcc87'])
+    for (const [c, r] of parlourFeet) {
+      const [x, y] = at(c, r)
+      p.d(ink, x + 9, y, 8, 16)
+      p.d('#8a4a43', x + 10, y, 5, 15)
+      p.d('#ffcc87', x + 15, y, 1, 15)
+    }
     // The cupboard has a glass front, and something red goes round in it.
     p.d('#23303c', -64, -32, 32, 32)
     p.d('#3f6670', -62, -30, 2, 26)

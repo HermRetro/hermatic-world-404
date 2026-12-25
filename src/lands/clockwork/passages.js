@@ -5,7 +5,7 @@ import { weatherDoor } from '../kit/parts/gates/weatherdoor.js'
 import { paddles } from '../kit/parts/rides/paddles.js'
 import { tube } from '../kit/parts/rides/tube.js'
 import { moleStop } from '../kit/parts/travel/molestop.js'
-import { cuckoo, cuckooMap, parlour, parlourMap } from './look/drums.js'
+import { cuckoo, cuckooMap, parlour, parlourFeet, parlourMap } from './look/drums.js'
 import { bob } from './parts/bob.js'
 import { coil, threeTurns } from './parts/coil.js'
 import { bellCord, drum } from './parts/drum.js'
@@ -24,6 +24,7 @@ const parlourDrum = drum({
   corner: [53, 43],
   keeps: 'parlour',
   ladder: true,
+  feet: parlourFeet,
   art: parlour,
 })
 const cuckooDrum = drum({
