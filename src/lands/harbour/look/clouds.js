@@ -23,7 +23,17 @@ export function heap({ d, disk, rnd }, x, foot, wide, high, c, under = 0) {
   all(c.lit, 1, 2, 1)
   all(c.body, 3, 6, 0.98)
   all(c.shade, 5, 15, 0.93)
-  if (!under) return
+  if (!under) {
+    // Its foot is lost in the bank it stands in: without this the lowest lumps keep a rim all the way round.
+    for (const [u, v, r] of lumps) {
+      const from = R(Math.max(v + r * 0.2, foot - r * 0.4))
+      for (let y = from; y < foot + r; y += 2) {
+        const torn = R((y - from) * 0.5 + 4 * rnd())
+        d(c.shade, R(u - r) - torn, y, R(2 * r) + 2 * torn, 2)
+      }
+    }
+    return
+  }
   // Seen from below: a flat bottom with a few lumps, warm when the sun is low.
   for (const [u, , r] of lumps) {
     disk(c.shade, R(u), foot + 2, R(r * 1.15), R(under * (0.5 + 0.5 * rnd())))

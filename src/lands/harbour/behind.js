@@ -102,27 +102,24 @@ export const layers = [
 
 export const behind = backdrop({ layers })
 
-// The old road paints its woods behind everything. Here they are taken out down to the sky, and near the border
-// they are let in again in patches.
+// The old road paints its woods behind everything. Here they are taken out down to the sky. Nothing is above this
+// land and clouds are below it, so only past its two sides are the woods let in again, in patches.
 const piece = 4
 const border = 90
 
 /** Runs `paint` in what this land has for itself behind it, with nothing but the sky there. */
 export function ownSky(ctx, { ox, oy, W, H, land }, paint) {
   const [x0, x1] = [Math.max(ox, land.left - border), Math.min(ox + W, land.right + border)]
-  const [y0, y1] = [Math.max(oy, land.top - border), Math.min(oy + H, land.bottom + border)]
+  const [y0, y1] = [oy, Math.min(oy + H, land.bottom + border)]
   if (x1 <= x0 || y1 <= y0) return
   ctx.save()
   ctx.beginPath()
-  // Its lower edge lies in the clouds that the rocks stand in, so nothing has to be let in there.
-  const inner = (x, y) =>
-    Math.min(x - land.left, land.right - x, y - land.top, land.bottom + border / 2 - y)
-  if (Math.min(inner(x0, y0), inner(x1, y1)) >= border) ctx.rect(ox, oy, W, H)
+  if (x0 >= land.left && x1 <= land.right) ctx.rect(x0, y0, x1 - x0, y1 - y0)
   else
     for (let y = Math.floor(y0 / piece) * piece; y < y1; y += piece) {
       let start = null
       for (let x = Math.floor(x0 / piece) * piece; x < x1 + piece; x += piece) {
-        const kept = 0.5 + inner(x, y) / border / 2
+        const kept = 1 + Math.min(x - land.left, land.right - x) / border
         if (x < x1 && drift(x / 70, y / 40, 61) < kept) start ??= x
         else if (start !== null) {
           ctx.rect(start, y, x - start, piece)

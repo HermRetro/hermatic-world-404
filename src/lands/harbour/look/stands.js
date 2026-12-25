@@ -118,7 +118,7 @@ const stands = [
   { at: [9, 36], draw: collar },
   ...[245, 252, 272].map((col) => ({
     at: [col, 34],
-    draw: trestle(col === 252 ? 25 : col < 247 ? 21 : 25),
+    draw: trestle(25),
   })),
   { at: [104, 18], draw: strut(5, 5) },
   { at: [104, 18], draw: strut(8, 8) },
