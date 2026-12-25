@@ -1,7 +1,10 @@
 // The sheet itself: white paper with an inked floor in front, black paper behind. Both are one piece, so
 // one material and one wall answer for both sides and ask only on which side of the fold they are.
 import { drift, speck, tint } from '../../kit/paint/raster.js'
-import { across, down, fold, picture, sheet } from './places.js'
+import { fromWindow } from './frames.js'
+import { across, corner, down, fold, picture, puddle, sheet } from './places.js'
+import { gap } from './torn.js'
+import { watermark } from './watermark.js'
 
 const ink = tint('#11172f')
 const inkEdge = tint('#2b2a4d')
@@ -132,11 +135,17 @@ function front(x, y) {
     }
     if (x >= left + 3 && y >= top + 3) return white[4]
   }
+  if (standing(x - fold, y)) return ink
   // Once it lay folded in a drawer: a shadow and a light along every crease.
   for (const n of [creases.x.indexOf(x), creases.y.indexOf(y)])
     if (n >= 0 && speck(x >> 2, y >> 2, 17) < 0.86) return n % 2 ? bright : white[2]
-  return white[0]
+  const thin = watermark(x, y)
+  return thin ? white[thin === 1 ? 1 : 2] : white[0]
 }
+
+// Water is thin. What stands in the lowest place is ink in front and white behind, down to the ground.
+const pool = { left: 16 * (puddle.left - 1 - sheet.left), right: 16 * (puddle.right + 2 - sheet.left) }
+const standing = (far, y) => far >= pool.left && far < pool.right && y >= down(puddle.row) + 3
 
 // The same creases from behind. Through them, and through pinpricks, comes a little of the light in front.
 const mirrored = creases.x.map((x) => 2 * fold - 1 - x)
@@ -149,13 +158,41 @@ function pricked(x, y) {
   return x - i * 44 === u && y - j * 44 === v ? prick[Math.floor(speck(i, j, 54) * 3)] : 0
 }
 
+// Where the paper has come away one sees the leaves below it, each a little bluer, each with a rough edge.
+const torn = ['#5d5c84', '#363d6e', '#272d54'].map((one) => tint(one))
+const deeper = ['#161c40', '#0f1430'].map((one) => tint(one))
+
+function layers(x, y) {
+  const far = gap(x, y)
+  if (far >= 60) return null
+  if (far < 0) return 0
+  if (far < 1.6) return torn[0]
+  const second = far - 9 - 13 * drift(x * 0.05, y * 0.05, 63)
+  if (second < 0) return second > -1.5 ? torn[1] : grained(x, y, deeper[0])
+  const third = second - 7 - 16 * drift(x * 0.04, y * 0.04, 64)
+  return third < 0 ? (third > -1.4 ? torn[2] : grained(x, y, deeper[1])) : null
+}
+const grained = (x, y, tone) => (speck(x >> 2, y, 65) < 0.03 ? torn[2] : tone)
+
+const moth = ['#0f1532', '#2b325f', '#77768a'].map((one) => tint(one))
+// Closed shutters let out a little light, and it lies on the paper round them in two steps.
+const halo = ['#171938', '#0f132a'].map((one) => tint(one))
+
 function behind(x, y) {
+  const under = layers(x, y)
+  if (under !== null) return under
+  if (standing(fold - 1 - x, y)) return white[3]
   const light = pricked(x, y)
   if (light) return light
+  const thin = watermark(2 * fold - 1 - x, y)
+  if (thin) return moth[thin - 1]
   if ((mirrored.includes(x) || creases.y.includes(y)) && speck(x >> 2, y >> 2, 17) < 0.86) return layer
   // Laid paper: one sees the wires it dried on, close together, and across them a few far apart.
   const laid = ((y % 5) + 5) % 5 === 0 || ((x % 96) + 96) % 96 === 0
-  return black[laid && speck(x >> 2, y, 42) < 0.8 ? 2 : 1]
+  const wire = laid && speck(x >> 2, y, 42) < 0.8
+  const round = fromWindow(x - corner[0], y - corner[1]) + 5 * drift(x * 0.09, y * 0.09, 66)
+  if (round < 24) return halo[round < 13 ? 0 : 1]
+  return black[wire ? 2 : 1]
 }
 
 const [near, end] = [across(30), across(sheet.right)]

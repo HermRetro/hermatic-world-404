@@ -3,6 +3,7 @@ import { falling } from './parts/line/strokes.js'
 import { look } from './look/index.js'
 import { natural } from './look/materials.js'
 import { passages } from './passages.js'
+import { puddles } from './parts/puddles.js'
 import { back } from './rooms/back.js'
 import { front } from './rooms/front.js'
 import { nought } from './rooms/nought.js'
@@ -31,5 +32,5 @@ export default {
   sky: () => ({ rain: 0, snow: 0, fog: 0 }),
   ground: drawing.ground,
   step: drawing.step,
-  things: [passages, drawing.things],
+  things: [passages, drawing.things, puddles],
 }

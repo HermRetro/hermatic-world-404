@@ -5,6 +5,7 @@ import { paintNought } from './nought.js'
 import { prints } from './prints.js'
 import { scaffold } from './scaffold.js'
 import { paintCords } from './cords.js'
+import { paintSheets } from './sheets.js'
 import { paintSights } from './sights.js'
 
 export const look = {
@@ -13,7 +14,10 @@ export const look = {
   passes: [prints, scaffold],
   // Beams of light and mist belong to the woods.
   air: false,
-  backdrop: paintNought,
+  backdrop(ctx, scene) {
+    paintNought(ctx, scene)
+    paintSheets(ctx, scene)
+  },
   life(ctx, scene) {
     const b = brush(ctx)
     paintCords(b, scene)

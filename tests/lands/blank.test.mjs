@@ -13,6 +13,9 @@ import {
   rising,
   strokes,
 } from '../../src/lands/blank/parts/line/strokes.js'
+import { frames } from '../../src/lands/blank/look/frames.js'
+import { gap } from '../../src/lands/blank/look/torn.js'
+import { air } from '../../src/lands/kit/tiles.js'
 
 const blank = await load('blank')
 const [left, top] = blank.def.at
@@ -258,6 +261,42 @@ test('What was drawn is still there after a save, and any drawing fits into it',
   for (let r = 1; r < 56; r++)
     for (let c = 100; c < 170; c++) draw([level, rising, falling][(r + c) % 3], [[c, r]])
   assert.ok(land.state.line.text().length <= 2400)
+})
+
+// ---- the paper
+
+test('Whoever has waded through the ink leaves prints, and behind it is white and does the same', () => {
+  for (const [from, keys, goal] of [
+    [144, 'right', 160],
+    [55, 'left', 40],
+  ]) {
+    const { w, h, land, to, run } = stand(from, 57)
+    assert.ok(w.levelAt(Math.round(h.x), Math.round(h.y) - 2) !== null, 'she stands in it')
+    const prints = land.things.find((it) => it.name === 'prints')
+    assert.ok(to(keys, goal))
+    assert.ok(prints.left.length > 5)
+    run('', 1300)
+    assert.equal(prints.left.length, 0)
+  }
+})
+
+test('Where the black paper is torn one looks through, and every window hangs on paper that is whole', () => {
+  const { w } = open('blank', place(60, 56))
+  let torn = 0
+  for (let c = 30; c < 100; c++)
+    for (let r = 1; r < 56; r++) {
+      const { x, y } = place(c, r)
+      const through = w.plane.bitsAt(Math.floor(x / 16), Math.floor(y / 16)) & air
+      if (through) assert.ok(gap(x + 8, y + 8) < 0, c + ',' + r)
+      if (through) torn++
+    }
+  assert.ok(torn > 300)
+  for (const { name, back, row } of frames)
+    for (let u = 0; u <= 80; u += 8)
+      for (let v = 0; v <= 48; v += 8) {
+        const { x, y } = place(back, row)
+        assert.ok(gap(x + u, y + v) > 0, name)
+      }
 })
 
 // ---- the way home

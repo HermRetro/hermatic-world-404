@@ -30,11 +30,26 @@ function upright(b, x, from, to) {
   }
 }
 
+// The windbreak at the way to the harbour ends above her head: two posts and a beam carry it there.
+function gateway(b, x, y) {
+  for (const u of [-7, 5]) {
+    b.d(outline, x + u - 2, y, 6, 64)
+    b.d(pole[0], x + u - 1, y, 4, 64)
+    b.d(pole[1], x + u - 1, y, 1, 64)
+  }
+  b.d(outline, x - 13, y - 3, 26, 9)
+  b.d(plank[1], x - 12, y - 2, 24, 7)
+  b.d(plank[0], x - 12, y - 2, 24, 2)
+  b.d('#c57351', x - 8, y + 1, 1, 2)
+  b.d('#c57351', x + 7, y + 1, 1, 2)
+}
+
 /** Boards, and what they stand on. The barrel is a board to her feet only, so it is not painted here. */
 export function scaffold(b, s, k) {
-  if (!(s.flags & k.ledge)) return
   const c = s.col - col0
   const r = s.row - row0
+  if (c === 199 && r === 36) gateway(b, s.x, s.y)
+  if (!(s.flags & k.ledge)) return
   if (r === 53 && c > 100 && c < 130) return
   const { x, y } = s
   const left = !s.is(-1, 0, k.ledge)

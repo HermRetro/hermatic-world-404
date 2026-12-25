@@ -1,11 +1,13 @@
 // What is on the sheet and never moves: fibres, the fold, the walls of the House, what is printed on the
 // Stamp, the windows that show through, the barrel. Painted once into the ground, square by square.
-import { house, opposite, pane, picture, ruled, sheet, stamp, windows } from './places.js'
+import { window } from './frames.js'
+import { house, opposite, picture, ruled, sheet, stamp } from './places.js'
+import { pressed as flowers } from './pressed.js'
 import { ink } from '../parts/line/paint.js'
 
-const wood = ['#694459', '#41234b', '#2a1a33']
 const inFront = (col) => col >= sheet.left && col < sheet.right
-const isBehind = (col) => inFront(opposite(col))
+// Pegs hold the sheet to its rod, on both sides at the same places.
+const pegs = [103, 112, 125, 137, 149, 160, 168]
 const col0 = -85
 const row0 = -120
 
@@ -27,33 +29,6 @@ function edge(b, s, c, r) {
   b.d('#b9b4b0', x - 8, s.y, 5, 16)
   b.d(ink, x - 3, s.y, 3, 16)
   if (s.chance() < 0.4) b.d('#e9e4d4', x - 9, s.y + 3 + Math.floor(s.chance() * 9), 2, 1)
-}
-
-const [wide, tall] = [pane.wide * 16, pane.tall * 16]
-const shown = Object.values(windows)
-
-// In front no more than a paler place in the paper. Behind a wooden frame with its shutters closed.
-function window(b, s, c, r) {
-  const x = s.x - 8
-  if (inFront(c) && shown.some(([col, row]) => col === c && row === r)) {
-    b.d('#f0ead8', x, s.y, wide, tall)
-    b.d('#faf6e8', x + 2, s.y + 2, wide - 4, tall - 4)
-    return
-  }
-  if (!isBehind(c) || !shown.some(([col, row]) => opposite(col) === c + pane.wide - 1 && row === r))
-    return
-  b.d(wood[2], x - 3, s.y - 3, wide + 6, tall + 6)
-  b.d(wood[1], x - 2, s.y - 2, wide + 4, tall + 4)
-  b.d(wood[0], x - 2, s.y - 2, wide + 4, 1)
-  b.d(wood[2], x + 1, s.y + 1, wide - 2, tall - 2)
-  for (const half of [0, 1]) {
-    const u = x + 2 + (half * (wide - 2)) / 2
-    const w = (wide - 2) / 2 - 2
-    b.d(wood[1], u, s.y + 2, w, tall - 4)
-    for (let v = 6; v < tall - 6; v += 5) b.d(wood[2], u + 4, s.y + v, w - 8, 2)
-    b.d(wood[0], u, s.y + 2, w, 1)
-    b.d('#9f514b', u + (half ? 2 : w - 3), s.y + tall / 2, 1, 3)
-  }
 }
 
 // Four corners, as in an album, hold the other paper.
@@ -218,6 +193,21 @@ function pressed(b, s, c, r) {
   if (c === z) teeth(false, x + 15, false)
 }
 
+function peg(b, s, c, r) {
+  if (r !== 0 || !pegs.includes(inFront(c) ? c : opposite(c))) return
+  const y = s.y + 1
+  b.d('#1b1430', s.x - 6, y, 12, 42)
+  for (const side of [0, 1]) {
+    b.d('#8a4a50', s.x - 5 + side * 6, y + 1, 4, 40)
+    b.d('#d48a59', s.x - 5 + side * 6, y + 1, 1, 40)
+  }
+  b.d('#1b1430', s.x - 1, y + 28, 2, 14)
+  // The spring.
+  b.d('#1b1430', s.x - 7, y + 16, 14, 5)
+  b.d('#8f8c94', s.x - 6, y + 17, 12, 1)
+  b.d('#5b5b66', s.x - 6, y + 19, 12, 1)
+}
+
 const today = [wardrobe, pressed, window, corners, home, barrel, printing]
 
 function prints(b, spot, kinds, scene) {
@@ -227,6 +217,8 @@ function prints(b, spot, kinds, scene) {
   if (scene.page === 'then') rules(b, spot, c, r)
   else for (const one of today) one(b, spot, c, r)
   edge(b, spot, c, r)
+  peg(b, spot, c, r)
+  flowers(b, spot, c, r)
 }
 prints.across = 14
 prints.along = 6
