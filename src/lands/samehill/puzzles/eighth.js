@@ -88,6 +88,8 @@ function setOut(land, w) {
 /** Whether the cup stands full on the left end of the bench, where it stood. */
 function watchCup(land, w) {
   const [cup, bench] = [thing(land, 'cup'), thing(land, 'bench')]
+  // Brought along on her head from another hill and full, it is the cup of this one.
+  if (w.carried === cup && cup.full === 3) cup.dressed = 8
   const there = cup.dressed === 8 && cup.under === bench && Math.abs(cup.x - bench.x + size) < 7
   const right = there && cup.full === 3 && w.carried !== cup && isRight(land, 'bench')
   if (right) righted(land, w, 'cup', cup)

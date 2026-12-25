@@ -320,3 +320,18 @@ test('VIII with reduced motion: everything can be put right, and she comes and w
   for (const name of orders[0]) fix[name](world)
   assert.equal(carve(world), 0)
 })
+
+test('VIII: the cup she has brought along on her head out of VII is as good as the one on the snail', () => {
+  const world = hill(7, 138, 20, { kept: { answered: true, sips: 3 } })
+  const cup = world.thing('cup')
+  hold(world, cup)
+  go(world, () => (world.land.kept.hill === 8 ? colOf(world.h) : 60))
+  assert.equal(world.land.kept.hill, 8)
+  fix.cup(world)
+  fix.bench(world)
+  fix.cup(world)
+  assert.ok(right(world).includes('cup'), right(world).join())
+  assert.ok(go(world, 185))
+  world.run('', seconds(4))
+  assert.ok(cup.full === 3 && right(world).includes('cup'), 'and it stays there')
+})
