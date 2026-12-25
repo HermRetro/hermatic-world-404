@@ -1,10 +1,18 @@
 import { keyhole } from '../../kit/parts/instruments/keyhole.js'
 import { at } from '../../kit/place.js'
 import { dancers, kiosk } from '../parts/kiosk.js'
+import { overheard } from '../parts/overheard.js'
 import { inHisBack, laneLamp, tinMan } from '../parts/tinman.js'
+import { forecasts } from '../texts.js'
 
 // 14. The tin man. He would light the lane from his shop to the kiosk, but he goes home from anything in his way, and
 // what stands in his way is what brought her down: the mail lift. She sends it up with nobody on it.
+
+// Under a clear sky and under one with falling stars the same report is read. Every third time it snows, it snows up.
+const report = (w, turn) => {
+  const now = { storm: 'rain', stars: 'clear' }[w.weather()] ?? w.weather()
+  return now === 'snow' && turn % 3 === 2 ? forecasts.snowUp : (forecasts[now] ?? forecasts.clear)
+}
 
 const lamp = (id, up) => laneLamp({ id, when: 'tin', dy: -up })
 
@@ -36,6 +44,18 @@ export const tinman = [
   ),
   // The same hole in the post of a booth nobody looks at, until there is a lamp over it.
   at(90, 55, kiosk({ id: 'kiosk', when: 'tin', plays: 'waltz', era: 'now' })),
+  // Once the mast of Dead Air sends, the gramophone is a wireless between two waltzes.
+  at(
+    90,
+    55,
+    overheard({
+      says: report,
+      when: ['tin', 'deadair/carrier', '!waltz'],
+      near: [110, 60],
+      up: 34,
+      era: 'now',
+    }),
+  ),
   at(
     92,
     55,

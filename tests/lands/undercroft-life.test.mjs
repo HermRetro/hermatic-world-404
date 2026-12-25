@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/undercroft/index.js'
+import { forecasts } from '../../src/lands/undercroft/texts.js'
 
 // Who lives in the Undercroft and what there is to find, played with keys. Columns and rows of the land; a row is
 // that of a floor.
@@ -281,4 +282,18 @@ test('What looks like a ladder in the tower is one: from its floor she climbs up
 test('Up alone takes the pipe at the post office, and from its top she gets onto the boards under the upper houses', () => {
   const world = play(89, 36, 'up:1500 left+jump:45 :40 jump:50 :40')
   assert.ok(rowOf(world.h.y) <= 19, where(world.h))
+})
+
+test('Once Dead Air sends, the kiosk reads the weather that is, and every third snow falls upwards', () => {
+  // The first report comes while she arrives, the next ones every 45 seconds.
+  const report = (weather, seconds = 47, on = ['tin', 'deadair/carrier']) => {
+    const world = play(93, 56, '', { on })
+    world.w.weather = () => weather
+    return said(world, ':' + 120 * seconds)
+  }
+  assert.ok(!report('fog', 47, ['tin']).includes(forecasts.fog), 'the mast is silent yet')
+  assert.ok(report('storm').includes(forecasts.rain))
+  assert.ok(report('stars').includes(forecasts.clear))
+  const snow = report('snow', 93).filter((line) => /snow/.test(line))
+  assert.deepEqual(snow, [forecasts.snow, forecasts.snowUp])
 })

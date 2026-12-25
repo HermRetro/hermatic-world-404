@@ -11,12 +11,12 @@ const kind = {
     if (w.line || w.time < it.next || !w.meets(it)) return
     if (Math.abs(h.x - it.x) > it.near[0] || Math.abs(h.y - it.y) > it.near[1]) return
     it.next = w.time + again
-    const words = [it.says].flat()
+    const words = [typeof it.says === 'function' ? it.says(w, it.turn) : it.says].flat()
     w.say(words[it.turn++ % words.length], it, { murmur: true })
   },
 }
 
-/** A voice from the other side of a wall. `says` its lines, `near` how far to the side and up it is heard. */
+/** A voice from the other side of a wall. `says` its lines or a function that picks one, `near` how far to the side and up it is heard. */
 export const overheard = (options) => ({
   kind,
   w: 16,
