@@ -7,6 +7,7 @@ import { letterbox } from '../parts/letterbox.js'
 import { loft, lowest } from '../parts/loft.js'
 import { outgoing } from '../parts/post.js'
 import { returned } from '../parts/returned.js'
+import { express } from '../parts/express.js'
 import { tap } from '../parts/tap.js'
 import { washing } from '../parts/washing.js'
 import { xOf } from '../line.js'
@@ -91,7 +92,7 @@ const cards = [
   [135, 'U', holes.upperLane],
   [137, 'Y', holes.you],
   [139, 'T', prints.underT],
-].map(([col, letter, text]) => at(col, 25, pigeonCard({ letter, text })))
+].map(([col, letter, text]) => at(col, 25, pigeonCard({ id: 'card-' + letter, letter, text })))
 
 export const upperLane = [
   at(348, 33, tap({ id: 'tap', text: signs.tap })),
@@ -100,6 +101,7 @@ export const upperLane = [
   at(159, 33, outgoing({ paper: tenth })),
   at(51, 33, returned({ id: 'returned', paper: nine })),
   cards,
+  at(125, 33, express({ id: 'express', up: 9 })),
   at(156, 33, lever({ id: 'flap-lever', sets: 'flap', style: 'iron', era: 'now' })),
   at(196, 33, label({ text: signs.garden, look: 'stake', era: 'now', free: true })),
   at(...lowest, loft()),

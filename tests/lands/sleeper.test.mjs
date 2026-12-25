@@ -277,9 +277,9 @@ test('Whoever walks or leaps off the tail comes back to the veranda', () => {
 test('Every bellows throws her back over the roofs', () => {
   const { land } = stand(20, 34)
   const all = land.things.filter((it) => it.name.includes('bellows-'))
-  assert.equal(all.length, 6)
+  assert.equal(all.length, 7)
   for (const { x } of all) {
-    const { h, run } = open('sleeper', { x, y: top + 28 * 16 })
+    const { h, run } = open('sleeper', { x, y: top + 28 * 16, found: ['on:sleeper/gangway'] })
     let highest = h.y
     run('', 200, () => {
       highest = Math.min(highest, h.y)

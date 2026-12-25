@@ -52,7 +52,8 @@ const kind = {
     if (it.mine || load.what !== 'case') return null
     return it.turned ? 'Swap' : words[it.who]
   },
-  first: (it, w) => (w.carried ? 14 : 0),
+  // A case that lies loose right beside it is taken first.
+  first: (it, w) => (w.carried ? 14 : -1),
   use(it, w) {
     if (!w.carried || !it.turned) return refuse(it, w)
     exchange(it.land, it.who)

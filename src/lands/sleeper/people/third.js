@@ -1,6 +1,8 @@
 import { at } from '../../kit/place.js'
 import { person } from '../../kit/parts/people.js'
-import { about, leavesFor } from '../parts/leaves.js'
+import { plays } from '../parts/duet.js'
+import { errands } from '../parts/errands.js'
+import { about } from '../parts/leaves.js'
 import { family } from '../parts/family.js'
 import { people, talks } from '../texts.js'
 
@@ -9,7 +11,7 @@ const { burl: his, pipkin: hers, sheep: its, children } = people
 const turns = (talk) => talk.map(([id, text]) => ({ [id]: text }))
 
 /** What Burl says is the same in his seat and in the garden; what is meant for one place only asks for it. */
-export const burlSays = [
+const burlSays = [
   { line: 'first', first: true },
   { line: 'lane', when: 'lane', once: true },
   { line: 'arrival', when: 'arrival' },
@@ -23,26 +25,59 @@ export const burlSays = [
   ...his.later,
 ]
 
+// Where he sits, and how many squares farther on his place in the garden is.
+const farther = 111
+const garden = { when: 'moved' }
+const carriage = { when: '!moved' }
+
+/** Moves home from one step to the next; `puzzles/lane.js` sees to it that nobody is looking. */
+const settles = (kind) => ({
+  ...kind,
+  step(it, w, dt) {
+    if (!it.settled && w.on(it.land, 'moved')) {
+      it.settled = true
+      it.homeX += farther * 16
+      it.x = it.homeX
+      it.plans.clear()
+    }
+    return kind.step(it, w, dt)
+  },
+})
+
 const burl = person({
   id: 'burl',
   look: 'burl',
-  when: '!moved',
   lines: his,
   // The bass has a seat of its own. For the leak he takes his hat off.
   wears: { alone: () => true, bare: (w, it) => !w.on(it.land, 'hat-burl') || !!it.isOut },
-  route: leavesFor('a', 1, {
-    there: { to: [-3, 0], face: 1, act: 'stand' },
-    home: { act: 'sit', seat: 17, face: 1 },
-    pace: 44,
-  }),
-  says: [{ line: 'water', stop: 'out' }, ...burlSays],
+  // Here he goes to his leak, there in out of the rain; and over to the bass for the Moon.
+  route: errands(
+    (w, land) => {
+      if (!w.on(land, 'moved')) return Number(about(land, 'a', 1))
+      return about(land, 'a', 4) ? 2 : plays(land, w) ? 3 : 0
+    },
+    { act: 'sit', seat: 17, face: 1 },
+    [
+      { ...carriage, to: [-3, 0], face: 1, act: 'stand', name: 'out' },
+      { ...garden, to: [7, 0], face: -1, act: 'stand', name: 'out' },
+      { ...garden, to: [2, 0], face: 1, act: 'stand', name: 'plays' },
+    ],
+    46,
+  ),
+  says: [
+    { line: 'water', stop: 'out' },
+    { line: 'garden', when: 'moved', test: (w, it) => about(it.land, 'm', 4, 6, 0) },
+    ...burlSays,
+    { line: 'garden', when: 'moved' },
+  ],
   mutters: [
     { line: 'water', stop: 'out' },
     // Somebody goes along over his head.
-    { line: 'rack', test: (w, it) => w.hero.y < it.y - 60 },
+    { line: 'rack', when: '!moved', test: (w, it) => w.hero.y < it.y - 60 },
   ],
   chats: [turns(talks.bass)],
 })
+burl.kind = settles(burl.kind)
 
 const pipkin = person({
   id: 'pipkin',
