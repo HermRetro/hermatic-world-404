@@ -184,3 +184,85 @@ test('who has ink opens the door that somebody has drawn, and Tibb can still be 
     later.w.on(later.land, 'inked') && later.thing('fence').kind.box(later.thing('fence'), later.w),
   )
 })
+
+const mill = 'on:road/home-thumbnail'
+
+test('without the windmill the great kite only lifts its nose', () => {
+  const { w, h, thing, hold, say } = harbour([220, 12])
+  const kite = thing('great-kite')
+  w.sky.setWeather('storm', 900)
+  say(kite, { act: 'up' })
+  hold('', 20)
+  assert.ok(kite.up === 0 && kite.nose === 1 && w.target(h)?.it !== thing('line-end'))
+})
+
+test('the line of the great kite is carried to the lid, and the lightning does the rest', () => {
+  const { w, h, land, thing, hold, say, again } = harbour([220, 12], [], { found: [mill] })
+  const [kite, end, horns] = ['great-kite', 'line-end', 'horns'].map(thing)
+  say(kite, { act: 'up' })
+  hold('', 5)
+  assert.ok(kite.up === 1 && w.target(h)?.it === end)
+  hold('use', 0.05)
+  assert.ok(end.at === 'hand')
+  // Let go on the way, it is wound back.
+  hold('left', 1)
+  assert.ok(col(h) >= 214, 'it holds her down to a walk')
+  hold('', 0.1)
+  hold('use', 0.05)
+  assert.ok(end.at === 'back')
+  hold('', 2)
+  assert.ok(end.at === 'winch')
+  hold('right', 2, () => col(h) === 220)
+  hold('', 0.3)
+  // In a storm nothing strikes as long as it is in her hand.
+  w.sky.setWeather('storm', 900)
+  hold('use', 0.05)
+  hold('', 25)
+  assert.ok(w.weather() === 'storm' && horns.struck < 0 && end.at === 'hand')
+  hold('left', 9, () => col(h) === 206)
+  hold('', 0.1)
+  assert.ok(end.kind.prompt(end, w) === 'Tie')
+  hold('use', 0.05)
+  assert.ok(end.at === 'ring' && !w.on(land, 'lid'))
+  assert.ok(
+    hold('', 17, () => w.on(land, 'lid')),
+    'within seventeen seconds',
+  )
+  hold('left', 1, () => !h.ground)
+  hold('', 2)
+  assert.ok(floor(h) > 12 && end.at === 'winch', 'the lid is open, and the line back')
+  hold('right', 2, () => w.found.has('sky:storm') || col(h) >= 209)
+  hold('use', 0.05)
+  hold('', 1)
+  assert.ok(w.found.has('sky:storm'))
+  const later = again([204, 12])
+  later.hold('', 1)
+  assert.ok(later.w.on(later.land, 'lid') && later.thing('great-kite').up === 0)
+})
+
+test('a line that ends at the winch only rings its bell, and the kite coming down takes it along', () => {
+  const { w, h, land, thing, hold, say } = harbour([220, 12], [], { found: [mill] })
+  const [kite, end, horns] = ['great-kite', 'line-end', 'horns'].map(thing)
+  w.sky.setWeather('storm', 900)
+  say(kite, { act: 'up' })
+  assert.ok(hold('', 24, () => horns.struck > 0))
+  hold('', 1)
+  assert.ok(horns.struck > 0 && !w.on(land, 'lid'))
+  hold('use', 0.05)
+  hold('left', 9, () => col(h) === 206)
+  hold('', 0.1)
+  hold('use', 0.05)
+  assert.ok(end.at === 'ring')
+  // Somebody takes the word down again before anything has happened.
+  kite.kind.unsaid(kite)
+  hold('', 4)
+  assert.ok(end.at === 'winch' && kite.up === 0 && !w.on(land, 'lid'))
+  // Over the edge with the line in her hand.
+  say(kite, { act: 'up' })
+  hold('right', 5, () => col(h) === 220)
+  hold('', 5)
+  hold('use', 0.05)
+  assert.ok(end.at === 'hand')
+  hold('right+jump', 4)
+  assert.ok(floor(h) > 14 && end.at !== 'hand')
+})
