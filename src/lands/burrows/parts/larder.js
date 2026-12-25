@@ -155,7 +155,7 @@ const player = {
       it.turn += dt * 4
       if (w.time < (it.next ?? 0)) return
       it.next = w.time + lengthOf(played) + (runs ? eighth * 2 : 20)
-      return void w.call(played, it.x, it.y - 34, it, 240)
+      return void w.call(played, it.x, it.y - 34, it, 320)
     }
     const way = breathOf(w)?.way
     if (way === -1 && it.way === 1) w.noise('crackle', it.x, it.y - 34, { range: 160, soft: true })

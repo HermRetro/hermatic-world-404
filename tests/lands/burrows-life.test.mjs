@@ -454,3 +454,24 @@ test('Nowhere is it silent for longer than twenty seconds, and nothing sounds wi
     assert.ok(heard.length < 200, c + ',' + floor + ' has ' + heard.length + ' sounds')
   }
 })
+
+test('The frog on the dam comes for the gramophone', () => {
+  const game = at(44, 67, { found: ['on:burrows/kitchen', 'item:key'] })
+  const frog = game.thing('dam-frog')
+  const from = frog.x
+  walk(game, 43.6)
+  assert.equal(game.w.target(game.h)?.label, 'Wind')
+  press(game, 0)
+  assert.ok(game.run('', 1200, () => frog.x < from - 8), 'it leaps towards it ' + (frog.x - from))
+  const { heard } = listen(game)
+  game.run('', 1200)
+  assert.ok(heard.filter((name) => name === 'hop').length > 2, 'and goes on ' + heard.join())
+})
+
+test('The curator says something to whoever stands before his booth with nothing', () => {
+  const game = at(39, 44)
+  const { said } = listen(game)
+  walk(game, 37.2)
+  for (let n = 0; n < 4 && !said.length; n++) press(game, 200)
+  assert.ok(said.length, 'E at ' + col(game.h) + ' is ' + game.w.target(game.h)?.it.id)
+})
