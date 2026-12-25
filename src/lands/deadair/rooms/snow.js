@@ -1,3 +1,4 @@
+import { airs } from '../air.js'
 import { programmed } from './programmed.js'
 
 // The first room in the noise. A bare chimney goes up from it, a flight of stairs on the Serial.
@@ -89,6 +90,7 @@ ____    %             %    %
 export const standby = programmed({
   at: [3, 4],
   name: 'Please Stand By',
+  air: airs.standby,
   map: `
 ################%%....%%######....%#####
 ################%%....%%######....%#####

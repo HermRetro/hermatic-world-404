@@ -1,3 +1,4 @@
+import { airs } from '../air.js'
 import { programmed } from './programmed.js'
 
 // A long store behind the deck. Each of its four walls belongs to one programme.
@@ -97,6 +98,7 @@ export const moon = programmed({
 export const deck = programmed({
   at: [3, 0],
   name: 'The Deck',
+  air: airs.deck,
   map: `
 ########################################
 #################%%%%%%#################
@@ -125,6 +127,7 @@ export const deck = programmed({
 export const spot = programmed({
   at: [2, 1],
   name: 'Dead Spot',
+  air: airs.spot,
   // The wall of the chimney is the rock of the room beside it.
   fine: ['edge 0,12'],
   map: `

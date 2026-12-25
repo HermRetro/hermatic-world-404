@@ -1,6 +1,6 @@
 import { developed } from '../channels.js'
 import { calmAt } from '../places.js'
-import { circles } from './screen.js'
+import { bar, circles } from './screen.js'
 
 // Whoever stands sees no ground. What the programme has behind it comes up in its place, over the whole picture: a
 // sun as large as a house, a street, a moor. So every place has a picture of its own for somebody who stops.
@@ -11,7 +11,10 @@ function* snowy(scene) {
   const { ox, oy, W, H, land } = scene
   const bottom = Math.min(oy + H, land.bottom)
   const lamps = circles(scene)
-  const free = (x, y) => calmAt(x, y) || lamps.some((one) => Math.hypot(x - one.x, y - one.y) < one.r)
+  const through = bar(scene)
+  const cleared = (y) => through && y > through.top + 13 && y < through.bottom - 13
+  const free = (x, y) =>
+    cleared(y) || calmAt(x, y) || lamps.some((one) => Math.hypot(x - one.x, y - one.y) < one.r)
   const left = Math.floor(ox / grain) * grain
   for (let y = Math.floor((oy - 4) / grain) * grain + 4; y < bottom; y += grain) {
     let from = null

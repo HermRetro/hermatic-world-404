@@ -1,0 +1,88 @@
+import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { living } from '../../kit/screen/effects.js'
+import { speck } from '../../kit/paint/raster.js'
+
+// Whoever is far away behind the snow is made of it. A drawing is given in light and shade from 1, nearly
+// nothing, to 9, all light, and comes out as grain that keeps its own two tones in any noise. Once the land is in
+// colour the same drawing has quiet tones instead.
+const R = Math.round
+const grain = 2
+const most = 9
+const quiet = [
+  '#141a35',
+  '#1d2547',
+  '#2b3560',
+  '#3d4a7c',
+  '#55639a',
+  '#7480b0',
+  '#97a0c6',
+  '#bfc5dd',
+  '#e6e4ea',
+]
+
+// Half of the raster is even, as in print, or a face would be lost in the grain.
+const print = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => (n + 0.5) / 16)
+const raster = (i, j, seed) => 0.55 * print[(j % 4) * 4 + (i % 4)] + 0.45 * speck(i, j, seed)
+// Whoever is small would be lost all the same. They are cut out of two tones, with only a little grain at the change.
+const cutOut = (i, j, seed) => 0.42 + 0.22 * speck(i, j, seed)
+
+/** Writes levels into a sheet of small squares. All sizes are in pixels. */
+function pencil(sheet, wide, tall) {
+  function d(level, x, y, w, h = 1) {
+    const [left, top] = [Math.max(0, R(x / grain)), Math.max(0, R(y / grain))]
+    const right = Math.min(wide, Math.max(left + 1, R((x + w) / grain)))
+    const bottom = Math.min(tall, Math.max(top + 1, R((y + h) / grain)))
+    for (let j = top; j < bottom; j++) sheet.fill(level, j * wide + left, j * wide + right)
+  }
+  function disk(level, x, y, rx, ry = rx) {
+    for (let v = -ry; v < ry; v += grain) {
+      const half = rx * Math.sqrt(Math.max(0, 1 - ((v + 1) / ry) ** 2))
+      if (half >= 1) d(level, x - half, y + v, half * 2, grain)
+    }
+  }
+  function line(level, x0, y0, x1, y1, thick = 2) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / grain))
+    for (let n = 0; n <= steps; n++)
+      d(
+        level,
+        x0 + ((x1 - x0) * n) / steps - thick / 2,
+        y0 + ((y1 - y0) * n) / steps - thick / 2,
+        thick,
+        thick,
+      )
+  }
+  return { d, disk, line }
+}
+
+/**
+ * `noisy(w, h, paint)` returns `show(ctx, x, y, { dir, colour, n })`, which stands the drawing with the middle of its
+ * foot at a point. `paint(p, n)` draws pose `n` with `p.d(level, x, y, w, h)`, `p.disk` and `p.line`, looking right. `small` keeps the shape of a small figure.
+ */
+export function noisy(w, h, paint, { seed = 0, tones = quiet, small = false } = {}) {
+  const [wide, tall] = [Math.ceil(w / grain), Math.ceil(h / grain)]
+  const images = new Map()
+  const shade = small ? cutOut : raster
+  function make(n, colour) {
+    const sheet = new Uint8Array(wide * tall)
+    paint(pencil(sheet, wide, tall), n)
+    const image = canvas(w, h)
+    const ctx = image.getContext('2d')
+    for (let j = 0; j < tall; j++)
+      for (let i = 0; i < wide; i++) {
+        const level = sheet[j * wide + i]
+        if (!level) continue
+        ctx.fillStyle = colour ? tones[level - 1] : living[shade(i, j, 53 + seed) < level / most ? 1 : 0]
+        ctx.fillRect(i * grain, j * grain, grain, grain)
+      }
+    return image
+  }
+  return (ctx, x, y, { dir = 1, colour = false, n = 0 } = {}) => {
+    const key = n * 2 + Number(colour)
+    if (!images.has(key)) images.set(key, make(n, colour))
+    ctx.save()
+    ctx.translate(R(x), R(y))
+    ctx.scale(dir < 0 ? -1 : 1, 1)
+    ctx.drawImage(images.get(key), -R(w / 2), -h)
+    ctx.restore()
+  }
+}

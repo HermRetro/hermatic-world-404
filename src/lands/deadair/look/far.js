@@ -44,6 +44,10 @@ const loop = (x, y, wide, tall, salt) => {
   return a * (1 - u) + b * u
 }
 
+// Where the sun stands on the map, for whoever wakes it.
+/** @type {[number, number]} */
+export const sun = [200, -200]
+
 /** The map of the Weather: banks of pressure, a sun as large as a house, and rain that has been drawn. */
 export const weather = strip(function* (b) {
   const { d, disk } = b
@@ -53,7 +57,7 @@ export const weather = strip(function* (b) {
     if (Math.abs(n * 11 - Math.round(n * 11)) < 0.09) return 1
     return Math.min(0.79, 0.8 * (n * 0.75 + loop(x, y, 90, 60, 62) * 0.25) + 0.05 * S(n * 40))
   })
-  const [x, y] = [420, -400]
+  const [x, y] = sun
   for (let n = 0; n < 16; n++) {
     const a = (n * Math.PI) / 8
     const from = n % 2 ? 118 : 126
@@ -73,7 +77,7 @@ export const weather = strip(function* (b) {
   yield
   for (const [cx, cy, size] of [
     [980, -430, 1],
-    [90, -150, 0.8],
+    [560, -470, 0.8],
     [800, -110, 1.2],
   ]) {
     for (const [u, v, r] of [

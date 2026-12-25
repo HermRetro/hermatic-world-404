@@ -1,9 +1,11 @@
+import { airs } from '../air.js'
 import { programmed } from './programmed.js'
 
 // Between two programmes: a screen, a fire, and a shaft of shelves up to the aerials.
 export const interval = programmed({
   at: [3, 2],
   name: 'Interval',
+  air: airs.interval,
   map: `
 ################%%....%%%%..........%%##
 ################%%....%%%%----......%%##
@@ -32,6 +34,7 @@ export const interval = programmed({
 export const duct = programmed({
   at: [3, 3],
   name: 'The Duct',
+  air: airs.duct,
   map: `
 ##%%....%%######%%....%%################
 ##%%....%%######%%....%%################

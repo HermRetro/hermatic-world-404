@@ -37,14 +37,41 @@ const paler = [
 const finer = (v) => Math.max(2, v - 1)
 const clean = grains.map((one, n) => ({ ...one, ...paler[n], grain: [one.grain].flat().map(finer) }))
 
+// Every minute and a half a bar wanders down the picture, as on any old set. Inside it there is no snow, so that one
+// sees for a moment what is really there. With reduced motion there is none.
+const [wanders, every, thick] = [9, 90, 58]
+/** The bar as a plot of the world, or null. */
+export function bar({ land, w, ox, oy, W, H }) {
+  const t = (w.time + 40) % every
+  if (w.reduced || t > wanders || w.on(land, 'colour') || leaving(land, w)) return null
+  const top = Math.round(oy - thick + ((H + thick) * t) / wanders)
+  return { left: ox - 40, right: ox + W + 40, top, bottom: top + thick }
+}
+
 const near = ({ ox, oy, W, H }, { x, y, r }) =>
   x + r > ox && x - r < ox + W && y + r > oy && y - r < oy + H
+
+// Somebody far behind the snow who `clears` has it round the lamp in their hand, wherever in the picture that is.
+function distant({ land, w, ox, oy, W, H }) {
+  const far = w.on(land, 'colour') ? [] : (land.state.behind?.far ?? [])
+  return far
+    .filter((it) => it.clears && it.shown > 0)
+    .map(({ x, y, dir, raised = 0, clears, layer }) => ({
+      x: Math.round(x + dir * 3 + (ox + W / 2) * (1 - layer.rate)),
+      y: Math.round(y - 4 - 8 * raised + (oy + H / 2) * (1 - layer.rate)),
+      r: clears + Math.round(5 * raised),
+    }))
+}
+
+// What does not come to her yet lies behind something, and must not shine through it.
+const hidden = ({ land, w }, { trust }) => trust && !w.on(land, trust)
 
 /** Whatever says `clears` makes a circle without snow round its middle: sets, lamps, tones. */
 export const circles = (scene) =>
   scene.w.awake
-    .filter((it) => it.land === scene.land && it.clears && scene.w.here(it, false))
+    .filter((it) => it.land === scene.land && it.clears && !hidden(scene, it) && scene.w.here(it, false))
     .map((it) => ({ x: it.x, y: it.y - it.h / 2, r: it.clears }))
+    .concat(distant(scene))
     .filter((one) => near(scene, one))
 
 // As much of the picture as has any snow in it. Every pixel of that is thought about, so in the calm rooms there
@@ -77,6 +104,7 @@ export function noise(scene) {
   const away = (v) => (Math.abs(v) > 20 ? -Math.sign(v) * drifts : 0)
   const still = stands(land, w)
   const home = leaving(land, w)
+  const through = bar(scene)
   return [
     snow({
       ...(home ? {} : { area: snowed(scene) }),
@@ -89,7 +117,12 @@ export function noise(scene) {
       stays: w.reduced ? 1 : state.tuned,
       drift: still ? [0, 0] : [away(hero.vx), away(hero.vy)],
       written: w.reduced ? 1 : Math.min(1, (w.time - state.turned) / sweep),
-      clear: [...(home ? [...aloft, ...open] : calm), ...spread(land, w), ...circles(scene)],
+      clear: [
+        ...(home ? [...aloft, ...open] : calm),
+        ...(through ? [through] : []),
+        ...spread(land, w),
+        ...circles(scene),
+      ],
     }),
   ]
 }

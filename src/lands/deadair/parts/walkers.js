@@ -14,6 +14,9 @@ const ground = 76
 const [first, last] = [xOf(57) - 8, xOf(105) - 8]
 const settles = 0.6
 const pace = 64
+// Without snow they are brown as a wet road, and blue while they are far away.
+const hide = ['#694459', '#bf7161']
+const distant = ['#3b3f6b', '#55639a']
 const homeward = 118
 const [atLeft, atRight, turning] = [3, 2, 1.1]
 const apart = wide + 40
@@ -150,13 +153,15 @@ const kind = {
     const full =
       it.mode === 'away' ? 1 - it.since / turning : it.mode === 'comes' ? it.since / turning : 1
     const dim = front ? 1 : it.mode === 'behind' ? 0.5 : 0.5 + 0.5 * full
-    figure(b, it, it.mode === 'behind' || it.mode === 'comes' ? -1 : 1, it.seen * dim)
+    const way = it.mode === 'behind' || it.mode === 'comes' ? -1 : 1
+    const colour = w.on(it.land, 'colour')
+    figure(b, it, way, colour ? 1 : it.seen * dim, colour ? (front ? hide : distant) : living)
     if (!front) return
     // Its back is a place to stand on. That much of it is always to be seen.
     const left = R(it.x) - wide / 2
-    b.d('#f7f8fb', left + 2, it.y, wide - 4, 1)
-    for (let u = 4; u < wide - 4; u += 7)
-      b.d('#f7f8fb', left + u, it.y - 1 - R(3 * speck(u, it.n)), 1, 3)
+    const grass = colour ? '#9fc06a' : '#f7f8fb'
+    b.d(grass, left + 2, it.y, wide - 4, 1)
+    for (let u = 4; u < wide - 4; u += 7) b.d(grass, left + u, it.y - 1 - R(3 * speck(u, it.n)), 1, 3)
   },
 }
 
@@ -173,11 +178,11 @@ function crossed(it, w, h) {
 
 // Drawn anew for every moment, because no two steps are alike. The grain counts along each limb, so that it moves
 // with the animal and not with the snow.
-function figure({ d }, it, way, seen) {
+function figure({ d }, it, way, seen, tones) {
   if (seen <= 0.02) return
   const grain = (x, y, w, h, i, j) => {
     if (speck(i + 7, j + it.n * 19) < seen)
-      d(living[speck(i, j + it.n * 31) < 0.45 ? 0 : 1], R(x), R(y), w, h)
+      d(tones[speck(i, j + it.n * 31) < 0.45 ? 0 : 1], R(x), R(y), w, h)
   }
   const line = (x0, y0, x1, y1, thickness, seed) => {
     const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4)

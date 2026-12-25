@@ -104,6 +104,7 @@ function boarded(x, y, gap) {
 }
 
 /** What hangs, stands or leans behind the calm rooms, from the top of the mast to its foot. */
+/** @type {[number, (x: number, y: number, gap: any) => any][]} */
 const linings = [
   [19, quilted],
   [57.6, draped],

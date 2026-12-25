@@ -17,8 +17,12 @@ export function piece(w, h, paint, more = {}) {
   return (options = {}) => ({ kind, w, h, ...options })
 }
 
-/** A box with a dark outline, lit from above: `tones` from its shade to its rim. */
-export function box(d, x, y, w, h, [low, face, light, rim]) {
+/**
+ * A box with a dark outline, lit from above: `tones` from its shade to its rim.
+ * @param {string[]} tones
+ */
+export function box(d, x, y, w, h, tones) {
+  const [low, face, light, rim] = tones
   d(ink, x, y, w, h)
   d(face, x + 1, y + 1, w - 2, h - 2)
   d(low, x + 1, y + h - 3, w - 2, 2)
