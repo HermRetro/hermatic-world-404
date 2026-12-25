@@ -65,6 +65,22 @@ function note(it) {
   if (Math.hypot(it.x - x, it.y - y) >= near) it.trail.push([it.x, it.y])
 }
 
+/**
+ * Whoever stands half beside it is taken in a pixel at a time, or the rim of a shaft as wide as the slab would
+ * hold them all. True as long as there was somebody to take in.
+ */
+function gather(it, w) {
+  let any = 0
+  const inward = (x, wide) => {
+    const way = Math.abs(x - it.x) + wide > it.w / 2 ? Math.sign(it.x - x) : 0
+    any += Math.abs(way)
+    return way
+  }
+  if (onIt(it, w)) w.hero.x += inward(w.hero.x, half)
+  for (const one of it.freight) if (w.rests(one.under, it)) shove(w, one, inward(one.x, one.w / 2), 0)
+  return any > 0
+}
+
 function fly(it, w, dt) {
   const to = leaning(it, w) ?? 0
   it.lean = toward(it.lean, to, dt / it.turn)
@@ -79,6 +95,8 @@ function fly(it, w, dt) {
   }
   // Whoever is under it has to go first.
   if (w.stuck?.by === w.hero && !onIt(it, w)) return
+  // With one foot still on the rock she would hold it at its place.
+  if (it.y - it.homeY < 2 * size && gather(it, w)) return
   land(it, w)
 }
 
@@ -90,13 +108,6 @@ function land(it, w) {
   note(it)
   w.call('thud', it.x, it.y, it, 200)
   w.puff({ x: it.x, y: it.y, wide: it.w / 2, count: 14, spread: 50, colors: chalk })
-}
-
-/** Whoever stands half beside it is taken in a pixel at a time, or a shaft as wide as the slab would hold them all. */
-function gather(it, w) {
-  const inward = (x, wide) => (Math.abs(x - it.x) + wide > it.w / 2 ? Math.sign(it.x - x) : 0)
-  if (onIt(it, w)) w.hero.x += inward(w.hero.x, half)
-  for (const one of it.freight) if (w.rests(one.under, it)) shove(w, one, inward(one.x, one.w / 2), 0)
 }
 
 /** Between two dots there may be the corner of a rock: past that it goes first to the side and then up, or so. */

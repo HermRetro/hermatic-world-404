@@ -137,6 +137,18 @@ test('In the middle of it she only comes down in the hall, and the bell there br
   wait(slab, 'home')
 })
 
+test('With one foot on a slab and the other on the rock she goes down with it all the same', () => {
+  for (const [id, col, row] of [
+    ['swallows', 63.4, 45],
+    ['doormat', 46.4, 34],
+  ]) {
+    const { h, run, wait, thing } = stand(col, row)
+    const slab = thing(id)
+    wait(slab, 'lies')
+    assert.ok(rowOf(h) > row + 6, `${id}: ${at(h)}`)
+  }
+})
+
 // ---- 4: the keys
 
 const keys = (thing) => Array.from({ length: 8 }, (_, n) => thing('key-' + n))
