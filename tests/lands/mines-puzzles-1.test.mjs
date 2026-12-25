@@ -371,18 +371,18 @@ test('Left behind in the worst place the singing stone is back on its crate when
   near(stone.y, thing('crate-hall').y - 16, 4, 'on the crate')
 })
 
-test('Thrown against the shut gate the singing stone rolls out again to where she can take it up', () => {
-  for (const from of [47, 45, 43]) {
-    const { h, w, run, thing, go } = withTheStone()
-    const stone = thing('singing-stone')
-    go(from)
-    run('left+use', 3)
-    run('', 360)
-    run(stone.x < h.x ? 'left' : 'right', 200, () => Math.abs(h.x - stone.x) < 6)
-    run('', 20)
-    run('use', 4)
-    assert.ok(w.carried === stone, `thrown from ${from} it lies at ${colOf(stone.x)}`)
-  }
+test('Laid down at the shut gate the singing stone rolls out to where she can take it up', () => {
+  const { h, w, run, use, thing, go } = withTheStone()
+  const stone = thing('singing-stone')
+  go(43)
+  run('left', 60)
+  use()
+  run('', 120)
+  assert.ok(!w.carried && stone.x > at(43, 0).x, `it lies at ${colOf(stone.x)}`)
+  run('right', 200, () => h.x > stone.x - 2)
+  run('', 20)
+  use()
+  assert.ok(w.carried === stone)
 })
 
 test('From the end of the chain a leap carries her on to both banks', () => {

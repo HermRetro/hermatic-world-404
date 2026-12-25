@@ -42,11 +42,11 @@ function sound(it, w, after = null) {
   sing(it, w, { voice: 'high', range, after, over: 26 })
 }
 
-// She takes it up only where there is room for it over her head. Under a low lintel it rolls on, back to the
-// nearest place where there is.
-const [high, looks, rolls] = [54, 64, 70]
+// She takes it up only where there is room for it over her head. Under a low lintel, or so near to one that she
+// would stand under it, it rolls on to the nearest place where there is.
+const [high, beside, looks, rolls] = [54, 30, 96, 70]
 const cramped = (it, w, x) =>
-  [-12, 12].some((u) => w.plane.filled(Math.round(x + u), it.y - high, it.y - it.h - 2))
+  [-beside, 0, beside].some((u) => w.plane.filled(Math.round(x + u), it.y - high, it.y - it.h - 2))
 function wayOut(it, w) {
   for (let far = 8; far <= looks; far += 8)
     for (const way of [-1, 1]) {
