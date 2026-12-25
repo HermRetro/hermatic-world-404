@@ -13,14 +13,14 @@ import { band, father, guests, small } from './people.js'
 // The flags are read on both pages: whoever hoists SHIP alone says "here she is", and they believe it. They cheer
 // without a sound at something they cannot see and she can, and one of their hats does not come down again there.
 const R = Math.round
-// Where the chairs stand, in pixels from the middle one: nine before the fire and three behind it.
-const places = [-137, -122, -107, -64, -45, -26, -7, 12, 31, 50, 69, 88]
-const middle = 7
+// Where the chairs stand, in pixels from the middle one: eight before the fire and four behind it.
+const places = [-146, -132, -118, -104, -66, -50, -33, -17, 0, 16, 33, 49]
+const middle = 8
 // The stage of the band, at the low end of the quay, and its posts.
 const stage = -360
 const posts = [stage + 4, stage + 46, stage + 80]
 // In which order the chairs get their hats, one more with every visit.
-const order = [7, 9, 4, 11, 2, 6, 10, 0, 5, 8, 3, 1]
+const order = [8, 10, 5, 2, 11, 7, 0, 9, 4, 3, 6, 1]
 // When, in seconds from the first flag they see: the board, the sheet of music, the first who gets up, and from when on
 // it counts. The one who slept gets up last.
 const [turns, drops, rises, enough] = [0.5, 0.9, 1.2, 4]

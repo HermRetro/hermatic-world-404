@@ -65,20 +65,15 @@ const [now, then] = [{}, old].map((colors) =>
   shapes.map((rows) => pattern(-8, -rows.length, rows, colors)),
 )
 
-/** The hat of one of the twelve. Of two that are cut alike, the later one has another ribbon. */
+/** The hat of one of the twelve; the one that stays first is the straw hat, which is seen from afar. */
 export function hat(b, n, x, y, past = false) {
+  const cut = (n + 4) % shapes.length
   const drawings = past ? then : now
-  drawings[n % shapes.length](b, x, y)
+  drawings[cut](b, x, y)
+  // Of two that are cut alike, the later one has another ribbon.
   if (n < shapes.length) return
-  const [from, up] = [
-    [-4, -4],
-    [-4, -4],
-    [-4, -4],
-    [-5, -4],
-    [-5, -4],
-    [-5, -3],
-  ][n % shapes.length]
-  b.d(n % 2 ? cream : '#4a9392', x + from, y + up, 9, 1)
+  const ribbon = n % 2 ? cream : '#4a9392'
+  b.d(past ? aged(ribbon) : ribbon, x - (cut < 3 ? 4 : 5), y - (cut === 5 ? 3 : 4), 9, 1)
 }
 
 /** A folding chair that looks towards the ship. Its seat lies `seat` pixels over the ground. */

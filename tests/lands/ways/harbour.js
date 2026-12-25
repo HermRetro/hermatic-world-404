@@ -24,4 +24,37 @@ export default [
     gives: ['hatch'],
   },
   { does: 'puzzle 8: SHE NOT WHERE, and past the goose on her knees', at: [227, 33], gives: ['goose'] },
+  // The second half, 9 to 15.
+  { does: 'puzzle 9: KETTLE NOT UP at the Lee, down onto the stud', at: [92, 55], gives: ['bellrock'] },
+  {
+    does: 'puzzle 10: SHIP NOT HOLD and SHIP UP, and a look at the ring of her chain',
+    at: [236, 51],
+    needs: ['gear:handheld'],
+    gives: ['untied', 'ship'],
+  },
+  {
+    does: 'puzzle 11: KITE UP at the Crown in a storm, and the end of the line on the lid',
+    at: [220, 11],
+    needs: ['road/home-thumbnail'],
+    gives: ['lid'],
+  },
+  { does: 'puzzle 12: the bare line of the West End, and patience', at: [24, 32], gives: ['planks'] },
+  {
+    does: 'puzzle 13: NOT SHE COME at the Crown, and a seat at its window',
+    at: [212, 11],
+    gives: ['gathered', 'whale'],
+  },
+  {
+    does: 'puzzle 14: SHIP, and a look at the twelve chairs',
+    at: [236, 51],
+    needs: ['gear:handheld'],
+    gives: ['arrival'],
+  },
+  {
+    does: 'puzzle 15: a square of weather in its frame, and its word at the Crown',
+    at: [212, 11],
+    needs: ['sky:rain'],
+    gives: ['weather'],
+  },
+  { enters: 'KITE UP at the Field, on its tail to Lamp Rock', at: [264, 21] },
 ]
