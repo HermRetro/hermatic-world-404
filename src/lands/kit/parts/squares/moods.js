@@ -1,4 +1,5 @@
 import { peach, cream } from '../../../../art/brush.js'
+import { size } from '../../tiles.js'
 import { speck } from '../../paint/raster.js'
 import { accompany } from './company.js'
 import { earthy } from './faces.js'
@@ -7,7 +8,6 @@ import { roll, hop, sound } from './moves.js'
 
 // How a loose square feels about her, one mood at a time.
 const R = Math.round
-const side = 16
 const near = 92
 
 const distance = (it, h) => Math.hypot(h.x - it.x, h.y - 10 - (it.y - 8))
@@ -61,7 +61,7 @@ function bolt(it, w) {
     return startle(it)
   }
   if (distance(it, h) > near + 46 && it.since > 1.2) return enter(it, 'wait', 1)
-  if (!roll(it, w, way, side / speed)) enter(it, 'wait', 1)
+  if (!roll(it, w, way, size / speed)) enter(it, 'wait', 1)
 }
 
 export const moods = {
@@ -92,7 +92,7 @@ export const moods = {
     it.cover = coverFrom(it, w)
     if (it.cover) {
       const gap = it.cover.x - it.x
-      if (Math.abs(gap) <= side / 2) return enter(it, 'hide', 2)
+      if (Math.abs(gap) <= size / 2) return enter(it, 'hide', 2)
       if (roll(it, w, Math.sign(gap), 0.13)) return
       it.cover = null
     }
@@ -146,7 +146,7 @@ export const moods = {
     }
     if (it.wait > 0) return
     it.wait = 0.05 + 0.3 * speck(R(it.homeX), R(it.x), 84)
-    if (Math.abs(gap) < side / 2 || !roll(it, w, Math.sign(gap), 0.3, true)) {
+    if (Math.abs(gap) < size / 2 || !roll(it, w, Math.sign(gap), 0.3, true)) {
       hop(it, it.x, it.y, 0.3, 7)
       it.wait = 0.9
     }

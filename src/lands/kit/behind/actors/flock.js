@@ -1,6 +1,7 @@
 import { speck } from '../../paint/raster.js'
 import { airs } from '../tones.js'
-import { poses, smooth, stamp, toward } from '../marks.js'
+import { poses, smooth, stamp } from '../marks.js'
+import { toward } from '../../numbers.js'
 import { behindOf } from '../stage.js'
 import { renamed } from '../../renamed.js'
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { cartridges as atlas } from '../../../src/trails/atlas.js'
 import { keep } from '../../../src/lands/index.js'
+import { oldPage, screen } from '../../../src/lands/kit/paint/oldpage.js'
 import { cartridges, tunes, lengthOf, notesOf, markOf } from '../../../src/lands/kit/tunes.js'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/handheld.js'
@@ -400,4 +401,32 @@ test('The tune of the barrel, turned the other way, is the same one from its end
   back.forEach((one, n) => assert.ok(near([one.at, one.long, one.key], mirrored[n]), 'note ' + n))
   const turned = markOf('tune:clockwork/tune').map((row) => [...row].reverse().join(''))
   assert.deepEqual(markOf('tune:clockwork/tune-back'), turned)
+})
+
+test('What is painted into its window is told that it is seen in there, and only then', () => {
+  const data = (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
+  const ctx = new Proxy(
+    { getImageData: (x, y, w, h) => data(w, h), createImageData: data },
+    { get: (own, name) => own[name] ?? (() => {}), set: () => true },
+  )
+  const before = globalThis.document
+  globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
+  const seen = []
+  const it = { kind: { paint: (one, b, w) => seen.push(w.inHandheld) }, x: 40, y: 40, w: 10, h: 10 }
+  const w = {
+    lands: new Map(),
+    awake: [it],
+    here: () => true,
+    covered: () => false,
+    poolsOf: () => [],
+    bits: { paint() {} },
+    reduced: true,
+  }
+  try {
+    oldPage().paint(ctx, w, { x: 0, y: 0, ...screen }, 0)
+  } finally {
+    globalThis.document = before
+  }
+  assert.deepEqual(seen, [true])
+  assert.equal(w.inHandheld, false)
 })

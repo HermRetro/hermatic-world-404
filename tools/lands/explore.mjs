@@ -23,7 +23,7 @@
 // The report names the rooms she got into, the things she could not reach, places she cannot leave, what she got
 // only by taking something for granted, and what was not tried at all.
 import { parseArgs } from 'node:util'
-import { solid, colOf, rowOf } from '../../src/lands/kit/tiles.js'
+import { air, solid, colOf, rowOf } from '../../src/lands/kit/tiles.js'
 import { beginnings } from './beginnings.mjs'
 import { hauling, waiting } from './haul.mjs'
 import { homeward } from './homeward.mjs'
@@ -77,7 +77,9 @@ export function explore(
   const views = viewer(w, land, gear.includes('handheld'))
   const stages = staging(land, views)
   const signals = new Set(on)
-  const probe = prober(w, land, gear, views, { kept, change })
+  // All the work in steps of the world. Unlike seconds they are the same on a busy computer.
+  const tally = { steps: 0 }
+  const probe = prober(w, land, gear, views, { kept, change }, tally)
   const late = () => spent() - begun > seconds
 
   // What she could stand, hang or swim in (1), and the middle of whatever she should come to (2).
@@ -130,6 +132,7 @@ export function explore(
     late,
     touched: (i) => goal[i] === 2,
     rode: (it) => rode.add(it),
+    tally,
   })
   const { nodes, reached, overhead, brushed } = seek
 
@@ -315,6 +318,7 @@ export function explore(
     late,
     patience: seconds / 15,
     spent,
+    tally,
   })
   const mine = (it) => met.has(it.id)
   const carry = () =>
@@ -355,6 +359,7 @@ export function explore(
       survey()
     }
     if (!handle() && !think() && !(!shut && carry())) {
+      probe.calm()
       if (seek.insist()) continue
       if (!(!shut && guess())) {
         if (another()) continue
@@ -423,6 +428,7 @@ export function explore(
     missed: land.things.filter((it) => !it.fresh && !met.has(it.id) && !scenery(it)),
     rooms: roomsOf(def, land, got, goal),
     seconds: spent() - begun,
+    steps: tally.steps,
   }
 }
 
@@ -440,7 +446,10 @@ const around = (it) => ({
   bottom: it.y + 32,
 })
 
-/** Every room with how much of it she could stand, hang or swim in, and how much of that she reached. */
+/**
+ * Every room with how much of it she could stand, hang or swim in, and how much of that she reached,
+ * and whether it is only sky she never came into.
+ */
 function roomsOf(def, land, got, goal) {
   const { owner } = land.sheet
   return def.rooms.map((room, n) => {
@@ -451,8 +460,20 @@ function roomsOf(def, land, got, goal) {
       all++
       if (got(i)) been++
     }
-    return { room, all, been }
+    return { room, all, been, sky: !been && all > 0 && onlySky(land, n) }
   })
+}
+
+// Whether a room holds nothing but air. What she could stand on there is the roof of the room below it.
+function onlySky(land, n) {
+  const { cols, owner } = land.sheet
+  const pages = [...land.pages.values()]
+  const within = ({ homeX, homeY }) =>
+    owner[(rowOf(homeY - 1) - land.row0) * cols + colOf(homeX) - land.col0] === n
+  return (
+    owner.every((one, i) => one !== n || pages.every((page) => page.bits[i] === air)) &&
+    !land.things.some((it) => !scenery(it) && within(it))
+  )
 }
 
 async function main() {

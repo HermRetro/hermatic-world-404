@@ -1,14 +1,10 @@
+import { holderOf, holders, strays } from '../../world/strays.js'
 import { forget, lend } from './lent.js'
+
+export { holderOf } from '../../world/strays.js'
 
 // Loads change hands: her head, a hook on the wall, a beak, the floor of a ride. Whoever holds one has a
 // kind with `seat(it, load)` and finds it in `it.has`.
-
-/** What a place that took a load holds it by. Forgotten with everything else when a game is loaded. */
-const holders = (it) => (it.land.state.holders ??= new Map())
-export const holderOf = (it) => it.land?.state.holders?.get(it)
-
-/** Loads of other lands that lie about in this one. */
-export const strays = (land) => (land.state.strays ??= new Set())
 
 /** Lets a load belong to the land it is in, as long as it is there. */
 export function rehome(it, land) {

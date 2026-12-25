@@ -1,5 +1,6 @@
 import { airs } from '../tones.js'
-import { halo, once, poses, toward } from '../marks.js'
+import { halo, once, poses } from '../marks.js'
+import { toward } from '../../numbers.js'
 import { behindOf, groundAt } from '../stage.js'
 
 const ink = '#0f1229'

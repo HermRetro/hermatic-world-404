@@ -4,7 +4,7 @@ import { brush, ink, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { got } from '../../text/gained.js'
 import { speck } from '../../paint/raster.js'
-import { clamp } from './treasures.js'
+import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { glint } from './moment.js'
 import { prompts } from '../../../words.js'
 

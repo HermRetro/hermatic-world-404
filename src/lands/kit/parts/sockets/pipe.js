@@ -1,5 +1,5 @@
 import { ink, peach } from '../../../../art/brush.js'
-import { mouthX, mouthY, currents } from '../../gear/cable.js'
+import { mouthX, mouthY, currents } from '../../gear/plugs.js'
 import { brass } from './tones.js'
 
 const R = Math.round

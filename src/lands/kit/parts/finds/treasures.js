@@ -2,8 +2,6 @@ import { pose } from '../creatures/art.js'
 
 // What can be found and kept. Every find is a drawing a thumb wide with a glint,
 // comes to her in its own way, and shows itself over her head for a moment.
-export const clamp = (n, a, b) => Math.max(a, Math.min(b, n))
-
 const metal = { colors: { M: '#ffcf6d', D: '#a8554c', H: '#fff3bb' } }
 const grey = { colors: { M: '#a9a2c0', D: '#605878', H: '#e8e4f4' } }
 const sea = { colors: { M: '#5fb7c6', D: '#2f7f97', H: '#d8f4ff' } }

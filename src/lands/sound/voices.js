@@ -96,12 +96,16 @@ export function voiceOf(name, { r = () => 0.5, note = 0, pitch: high = 1, durati
   const steps = voice === 'voice' || voice === 'talk' ? Math.round(5 * Math.log2(high)) : 0
   const tones = voice ? voices[voice]({ r, n: note + steps, long: duration }) : stranger(name)
   const loud = loudness[voice] ?? 1
+  // Pressure changes the colour of a second strike. Its fundamental,
+  // rhythm and the distance between the notes of a call stay fixed.
+  const pressure = r() - 0.5
   const rise = steps ? 1 : high
-  return tones.map((one) => ({
+  return tones.map((one, i) => ({
     ...one,
     hz: one.hz * rise,
     to: (one.to ?? one.hz) * rise,
-    gain: one.gain * loud,
+    gain: one.gain * loud * (1 + pressure * (i ? -0.24 : 0.14)),
+    attack: (one.attack ?? 0.004) * (1 - 0.27 * pressure),
   }))
 }
 

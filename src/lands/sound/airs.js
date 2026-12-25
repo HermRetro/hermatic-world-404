@@ -3,20 +3,23 @@
 //
 // `breath` is moving air: [pitch, narrowness, level]. `hum` is a held note:
 // [key, level]. `small` lists what is heard now and then: [name, seconds between, level, when],
-// where `when` is 'day', 'night', 'rain' or nothing. A name with `behind:` is far off.
+// where `when` is 'day', 'night', 'rain', 'wind' or nothing. A name with `behind:` is far off.
+// `after` is heard only after a long sit.
 // `music` is how much of the music is left in such a place, 1 unless it says otherwise.
 //
 // A land may bring one of its own: `sound: { air: loft }` or `air: loft` in a room, written like those here and
 // kept in its own folder. `{ ...airs.den, small: [...] }` changes one that is there.
 
 /**
- * @typedef {{ breath?: number[], hum?: number[], small?: any[][], music?: number }} Air
+ * @typedef {{ breath?: number[], hum?: number[], small?: any[][], after?: string, music?: number }} Air
  * @type {Record<string, Air>}
  */
 export const airs = {
   warren: {
+    after: 'behind:spoon',
     breath: [260, 1.2, 0.02],
     small: [
+      ['behind:dig', 29, 0.42, 'night'],
       ['mouse', 11, 0.5],
       ['dig', 17, 0.5],
       ['chew', 23, 0.4],
@@ -27,16 +30,20 @@ export const airs = {
     ],
   },
   den: {
+    after: 'behind:chew',
     breath: [200, 1.5, 0.018],
     small: [
+      ['behind:rain', 5.7, 0.4, 'rain'],
       ['snore', 9, 0.35],
       ['fire', 2.2, 0.6],
       ['behind:clock', 41, 0.5],
     ],
   },
   cave: {
+    after: 'behind:steps',
     breath: [220, 1.8, 0.026],
     small: [
+      ['behind:water', 15, 0.42, 'rain'],
       ['drip', 3.4, 0.9],
       ['drip', 5.9, 0.5],
       ['bat', 21, 0.6],
@@ -45,9 +52,11 @@ export const airs = {
     ],
   },
   cistern: {
+    after: 'behind:whale',
     breath: [330, 1.4, 0.03],
     hum: [38, 0.014],
     small: [
+      ['behind:iron', 41, 0.45, 'night'],
       ['drip', 2.3, 1],
       ['drip', 4.1, 0.6],
       ['bubble', 13, 0.6],
@@ -57,9 +66,11 @@ export const airs = {
     ],
   },
   pipes: {
+    after: 'behind:cough',
     breath: [620, 1.6, 0.022],
     hum: [45, 0.012],
     small: [
+      ['behind:pump', 19, 0.5, 'day'],
       ['drip', 5.3, 0.8],
       ['steam', 17, 0.35],
       ['iron', 23, 0.3],
@@ -68,8 +79,10 @@ export const airs = {
     ],
   },
   street: {
+    after: 'behind:applause',
     breath: [310, 1.2, 0.022],
     small: [
+      ['behind:talk', 16, 0.6, 'day'],
       ['wood', 13, 0.35],
       ['creak', 19, 0.35],
       ['behind:clock', 47, 0.8],
@@ -79,8 +92,10 @@ export const airs = {
     ],
   },
   parlour: {
+    after: 'behind:sewing',
     breath: [180, 1.2, 0.012],
     small: [
+      ['sip', 19, 0.32, 'night'],
       ['tick', 1.463, 0.35],
       ['wood', 17, 0.3],
       ['behind:talk', 23, 0.9],
@@ -88,8 +103,10 @@ export const airs = {
     ],
   },
   mine: {
+    after: 'behind:hooves',
     breath: [190, 1.8, 0.03],
     small: [
+      ['behind:chain', 43, 0.4, 'day'],
       ['drip', 6.7, 0.7],
       ['behind:knock', 9, 1],
       ['behind:cart', 31, 0.9],
@@ -99,9 +116,11 @@ export const airs = {
     ],
   },
   works: {
+    after: 'behind:snore',
     breath: [240, 1.2, 0.026],
     hum: [38, 0.016],
     small: [
+      ['behind:creak', 26, 0.6, 'night'],
       ['tick', 0.7317, 0.5],
       ['gears', 5.1, 0.4],
       ['steam', 13, 0.4],
@@ -111,8 +130,11 @@ export const airs = {
     ],
   },
   treetops: {
+    after: 'behind:great-breath',
     breath: [900, 0.7, 0.04],
     small: [
+      ['behind:bough', 7.4, 0.58, 'wind'],
+      ['rain', 3.9, 0.27, 'rain'],
       ['bird', 4.3, 0.8, 'day'],
       ['bird', 9.1, 0.5, 'day'],
       ['rustle', 6, 0.6],
@@ -127,8 +149,10 @@ export const airs = {
     ],
   },
   reeds: {
+    after: 'behind:paddle',
     breath: [760, 0.6, 0.03],
     small: [
+      ['rustle', 6.7, 0.39, 'wind'],
       ['frog', 3.7, 0.8, 'night'],
       ['frog', 9.7, 0.5],
       ['cricket', 1.9, 0.8, 'night'],
@@ -141,8 +165,11 @@ export const airs = {
     ],
   },
   rigging: {
+    after: 'behind:train',
     breath: [560, 0.9, 0.05],
     small: [
+      ['behind:hull', 17, 0.53, 'wind'],
+      ['rain', 4.3, 0.3, 'rain'],
       ['rope', 9, 0.5],
       ['flap', 6.1, 0.6],
       ['gull', 17, 0.6, 'day'],
@@ -157,8 +184,10 @@ export const airs = {
     ],
   },
   cliff: {
-    breath: [430, 1.1, 0.055],
+    after: 'behind:paper',
+    breath: [430, 1.1, 0.047],
     small: [
+      ['behind:wings', 24, 0.6, 'night'],
       ['gust', 11, 0.6],
       ['gull', 27, 0.5, 'day'],
       ['rubble', 19, 0.35],
@@ -169,8 +198,10 @@ export const airs = {
     ],
   },
   carriage: {
+    after: 'behind:knock',
     breath: [170, 0.9, 0.05],
     small: [
+      ['behind:steps', 37, 0.6, 'night'],
       ['wheels', 1.463, 0.5],
       ['creak', 11, 0.35],
       ['glass', 13, 0.25],
@@ -182,8 +213,10 @@ export const airs = {
     ],
   },
   station: {
+    after: 'behind:hooves',
     breath: [280, 1, 0.02],
     small: [
+      ['behind:talk', 26, 0.66, 'day'],
       ['behind:train', 23, 1],
       ['tick', 1, 0.3],
       ['paper', 17, 0.5],
@@ -193,6 +226,7 @@ export const airs = {
     ],
   },
   heap: {
+    after: 'behind:typewriter',
     breath: [150, 1.4, 0.028],
     small: [
       ['roll', 5.3, 0.4],
@@ -204,7 +238,8 @@ export const airs = {
     ],
   },
   drawing: {
-    breath: [3200, 1.2, 0.007],
+    after: 'behind:scissors',
+    breath: [2200, 1.2, 0.011],
     small: [
       ['paper', 7.3, 0.6],
       ['scrape', 13, 0.3],
@@ -214,6 +249,7 @@ export const airs = {
     ],
   },
   fog: {
+    after: 'behind:creak',
     breath: [350, 0.7, 0.035],
     small: [
       ['frog', 5.85, 0.6],
@@ -224,12 +260,13 @@ export const airs = {
   },
   halt: { hum: [50, 0.02], small: [['behind:tick', 4, 0.9]] },
   below: {
-    breath: [140, 1.6, 0.045],
+    after: 'behind:spoon',
+    breath: [140, 1.6, 0.037],
     hum: [33, 0.02],
     small: [
       ['bubble', 5, 0.7],
       ['behind:giant', 31, 0.8],
-      ['behind:bell', 23, 0.8],
+      ['behind:bell', 23, 0.55],
       ['lapping', 4.3, 0.6],
       ['plip', 3.1, 0.5],
       ['behind:giggle', 29, 0.5],
@@ -237,6 +274,7 @@ export const airs = {
   },
   // The hum of a set that is on with nothing to show.
   dead: {
+    after: 'behind:voice',
     breath: [2600, 0.4, 0.006],
     hum: [45, 0.03],
     small: [
@@ -246,7 +284,8 @@ export const airs = {
     music: 0.5,
   },
   coarse: {
-    breath: [500, 3, 0.016],
+    after: 'behind:cards',
+    breath: [500, 2.4, 0.023],
     small: [
       ['step square', 3, 0.3],
       ['hop', 11, 0.3],
@@ -255,6 +294,7 @@ export const airs = {
     ],
   },
   between: {
+    after: 'behind:porcelain',
     breath: [300, 1.4, 0.026],
     hum: [38, 0.012],
     small: [
@@ -271,8 +311,12 @@ export const airs = {
   // Nothing at all. It is only quiet because everywhere else is not.
   hush: { music: 0 },
   open: {
+    after: 'behind:steps',
     breath: [500, 0.7, 0.035],
     small: [
+      ['flap', 7.6, 0.35, 'wind'],
+      ['rain', 3.1, 0.36, 'rain'],
+      ['behind:bird', 19, 0.45, 'day'],
       ['bird', 7, 0.7, 'day'],
       ['cricket', 2.3, 0.8, 'night'],
       ['rustle', 9, 0.5],
