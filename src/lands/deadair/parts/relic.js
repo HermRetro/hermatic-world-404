@@ -42,8 +42,9 @@ export const plain = (it, w) => !!w.on(it.land, 'colour') || !!calmAt(it.x, it.y
  * A toy of this land. `paint(b, x, y, u, it, t)` as for `toy`; `b.snowy` while it is drawn in the tones of the snow,
  * then nothing shines. `opens` is how far it is clear round it while it answers, and `bright` is for one that stands
  * where another thing keeps the snow away.
+ * @param {any} its
  */
-export const relic = ({ paint, lives, opens = 34, lasts = 1, bright = false, ...more }) =>
+export const relic = ({ paint, lives = undefined, opens = 34, lasts = 1, bright = false, ...more }) =>
   toy({
     ...more,
     lasts,

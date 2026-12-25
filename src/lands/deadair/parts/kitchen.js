@@ -82,7 +82,8 @@ function speaks(it, w, scene) {
     const lines = wordsOf(partOf(w, it.land))
     if (it.since > 34) Object.assign(it, { since: 0, line: 0 })
     if (it.line >= lines.length || it.since < 1.6 + it.line * 3) return
-    say(...lines[it.line++])
+    const [who, text] = lines[it.line++]
+    say(who, text)
   } else if (it.mode === 'evening') {
     const n = evening.findIndex(([at]) => scene.turn >= at && scene.turn < at + 0.2)
     if (n >= 0) say(evening[n][1], evening[n][2])

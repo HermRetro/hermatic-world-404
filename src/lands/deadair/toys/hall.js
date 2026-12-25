@@ -61,10 +61,10 @@ const umbrellas = relic({
   does: (it, w) => void w.noise('canopy', it.x, it.y - 30),
   paint(b, x, y, u) {
     const wide = R(16 * bow(u))
-    for (const [v, tone] of [
+    for (const [v, tone] of /** @type {[number, string][]} */ ([
       [-5, '#5fb3a5'],
       [5, '#d9b45c'],
-    ]) {
+    ])) {
       b.line(ink, x + v, y - 8, x + v * 1.4, y - 34, 4)
       b.line(tone, x + v, y - 8, x + v * 1.4, y - 34, 2)
     }
