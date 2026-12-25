@@ -61,6 +61,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   const probe = prober(w, land, gear)
   const reached = new Uint8Array(count)
   const brushed = new Uint8Array(count)
+  const lures = new Uint8Array(count)
   const known = new Int32Array(count * 3).fill(-1)
   const nodes = []
   const links = []
@@ -90,8 +91,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     known[key] = nodes.length
     reached[i] = 1
     link(nodes.length)
-    // A floor that bends stays where it is, a box may move on.
-    const at = h.ground?.x === undefined || h.ground.kind.floor ? null : h.ground
+    const at = h.ground?.kind?.box ? h.ground : null
     nodes.push({
       n: nodes.length,
       i,
@@ -120,6 +120,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     meet,
     link,
     brush,
+    gone,
     tools: gear.length > 0,
     page: gear.includes('handheld'),
   })
@@ -181,10 +182,21 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     bent = bentOf(w, land)
     // Some signals follow from others.
     if (!shut) for (const name of seen.on) signals.add(name)
+    // The pails of a chain are new ones each time, so their wheel has to say where they come by.
+    const rounds = new Map()
+    for (const it of land.things)
+      if (it.kind.round && w.meets(it))
+        for (const [n, list] of it.kind.round(it, 5).entries()) {
+          rounds.set(it.pails[n], list)
+          for (const [box] of list) {
+            const i = indexAt((box.left + box.right) / 2, box.top - 1)
+            if (i >= 0) lures[i] = 1
+          }
+        }
     const solids = land.things
       .filter((it) => it.kind.box)
       .map((it) => {
-        const list = seen.poses.get(it.id) ?? [[]]
+        const list = rounds.get(it) ?? seen.poses.get(it.id) ?? [[]]
         const open = list.find((one) => !one.length)
         const stops = open ? [open] : loose(it) ? [list[0], []] : list
         return { it, rest: list[0], stops, varied: list.length > 1 || loose(it) }
@@ -220,19 +232,29 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     stands = now
     return marks
   }
-  // Under the umbrella she comes a long way before she lands, and a gate there is shut all the same.
-  const [aside, below] = gear.includes('umbrella') ? [1600, 1800] : [420, 900]
+  // As far as one stretch of walking can take her, or she would go through a gate at its end.
   const close = (b, at) =>
-    b.left < at.x + aside && b.right > at.x - aside && b.top < at.y + below && b.bottom > at.y - 260
+    b.left < at.x + 1000 && b.right > at.x - 1000 && b.top < at.y + 900 && b.bottom > at.y - 260
+
+  // What is near her, and again whenever she has gone some way from there: she may run a long way in one try.
+  let centre = null
+  function gather(at) {
+    centre = { x: at.x, y: at.y }
+    w.boxes = stages[stage].boxes.filter((b) => close(b, at))
+    w.floors = bent.filter((it) => it.kind.floor && close(it.box, at))
+    w.ropes = bent.filter((it) => it.kind.rope && close(it.box, at))
+  }
+  function gone(h) {
+    if (Math.abs(h.x - centre.x) > 160 || Math.abs(h.y - centre.y) > 160) gather(h)
+  }
 
   function enter(one, at) {
     stage = one.n
     legs.take(one.falls)
-    w.boxes = one.boxes.filter((b) => close(b, at))
+    gather(at)
     w.pools = pools
-    w.floors = bent.filter((it) => it.kind.floor && close(it.box, at))
-    w.ropes = bent.filter((it) => it.kind.rope && close(it.box, at))
-    w.awake = pushers.filter((it) => Math.abs(it.x - at.x) < 700 && Math.abs(it.y - at.y) < 700)
+    const near = (it) => Math.abs(it.x - at.x) < 700 + it.w / 2 && Math.abs(it.y - at.y) < 700
+    w.awake = pushers.filter(near)
   }
 
   function expand(n, how, far = false) {
@@ -255,16 +277,21 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
       how(node)
     }
   }
-  // Standing on something that moves, she is taken along to wherever it goes.
+  // Standing on something that moves, she is taken along to wherever it goes: in a pail to wherever any
+  // other of its chain has been, since they all go the same round.
   function carry(node, one) {
-    const own = (list) => list.boxes.find((b) => b.thing === node.ride)
-    const was = own(stages[node.stage])
-    const now = own(one)
-    if (!was || !now) return
-    const at = { ...node, x: node.x + now.left - was.left, y: node.y + now.top - was.top }
-    enter(one, at)
-    const h = legs.body(at)
-    if (h) meet(stand, h)
+    const { ride } = node
+    const same = ({ thing }) => thing === ride || (!!ride.chain && thing?.chain === ride.chain)
+    const was = stages[node.stage]?.boxes.find(
+      (b) => same(b) && b.top === node.y && b.left <= node.x && b.right >= node.x,
+    )
+    if (!was) return
+    for (const now of one.boxes.filter(same)) {
+      const at = { ...node, x: node.x + now.left - was.left, y: node.y + now.top - was.top }
+      enter(one, at)
+      const h = legs.body(at)
+      if (h) meet(stand, h)
+    }
   }
 
   // ---- the search
@@ -278,6 +305,8 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   // Squares to stand, hang or swim in count when she was there, the middle of a thing when she touched it.
   const got = (i) => (goal[i] === 2 ? brushed[i] : reached[i])
   const missing = (i) => goal[i] && !got(i)
+  // A pail that comes by is worth a leap, wherever it goes.
+  const wants = (i) => missing(i) || (lures[i] && !reached[i])
   const wanted = (node, want, far = false) => envelope(node, far).some(want)
 
   /**
@@ -301,7 +330,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
       }
       const n = later.shift()
       if (umbrella) last.push(n)
-      if (nodes[n].leapt || !wanted(nodes[n], missing)) continue
+      if (nodes[n].leapt || !wanted(nodes[n], wants)) continue
       nodes[n].leapt = true
       expand(n, leap)
     }

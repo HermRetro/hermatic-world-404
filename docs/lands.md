@@ -64,7 +64,7 @@ export const rooms = [
 ]
 ```
 
-A land is `{ id, at: [x, y], rooms, look, natural?, dark?, things?, start?(land, w), step?(land, w, dt) }`, exported as default from `<land>/index.js`. A land without rooms gives `bounds: [left, top, right, bottom]`.
+A land is `{ id, at: [x, y], rooms, look, natural?, sinks?, dark?, things?, start?(land, w), step?(land, w, dt) }`, exported as default from `<land>/index.js`. A land without rooms gives `bounds: [left, top, right, bottom]`. `sinks: true` is for a land in the sky: its rocks go on below the lowest row, where clouds hide them, and `check.mjs` does not call them adrift.
 
 `things` is for everything without a letter in a map, as a list that may hold lists. `at(col, row, ...things)` from `kit/place.js` sets things down by square, counted from the land's upper left corner across all its rooms: they stand there as they would on a letter in that square. So a puzzle can lie in one file of its own and leave the maps alone. `read.mjs` prints both ways of counting. Anything else in the list has world `x` and `y`.
 
@@ -158,6 +158,7 @@ export const look = {
   back: backing({...}),                               // the wall behind `.` squares
   backs: { pantry: backing({...}) },                  // for rooms with `back: 'pantry'`
   passes: [fittings(), growth({...}), own],           // painted into the ground once
+  air: false,                                        // no beams, mist and motes of the old road's woods in it
   backdrop(ctx, scene) {},                            // behind `:` squares, every frame
   life(ctx, scene) {},                                // on the ground, every frame
   front(ctx, scene) {},                               // before her, every frame
@@ -183,7 +184,7 @@ node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 --area=-3280,644,-
 node tools/lands/album.mjs folder burrows --hours 12,23
 ```
 
-`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--size 390x844` (a phone) and `--calm` (reduced motion).
+`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--kept` (what the land remembers, as JSON), `--size 390x844` (a phone) and `--calm` (reduced motion).
 
 `whole.mjs` holds finished lands against what they promised each other: loose squares and their holes, leaves, tools, letters, fires, stops, signals and the openings between them, each in its place. The promises stand in `tools/lands/agreed.mjs` and in the lists of the game named there. A finished land is written down in `tests/lands/whole.test.mjs` and keeps its word from then on.
 

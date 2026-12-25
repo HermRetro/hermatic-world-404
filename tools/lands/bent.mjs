@@ -2,12 +2,12 @@
 // about them thousands of times, so they stand still for it. What gives way under her says with `borne(it, x, w)`
 // how high it is where she stands on it alone.
 
-/** Stand-ins for every such thing of a land, whose signals are set and which has come to rest. */
+/** Stand-ins for every such thing of a land whose signals are set, on whatever page it is. */
 export function bentOf(w, land) {
   const list = []
   for (const it of land.things) {
     const { floor, rope, borne = floor } = it.kind
-    if ((!floor && !rope) || !w.here(it)) continue
+    if ((!floor && !rope) || !w.meets(it)) continue
     const left = Math.floor(it.x - it.w / 2)
     const heights =
       floor && Array.from({ length: Math.ceil(it.w) + 1 }, (_, n) => borne(it, left + n, w))

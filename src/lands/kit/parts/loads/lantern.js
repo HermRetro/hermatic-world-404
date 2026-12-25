@@ -29,6 +29,8 @@ const lanterns = [(b, w, h) => paintLantern(b, w, h, true), (b, w, h) => paintLa
 /**
  * A lantern lights whatever is near it, on her head or on the ground. Water puts it out;
  * a fire, a burning stick or a brazier lights it again. `lit: false` starts it dark.
+ *
+ * @param {{ lit?: boolean, radius?: number, id?: string } & Record<string, any>} [options]
  */
 export const lantern = ({ lit = true, radius = 92, ...more } = {}) =>
   load({

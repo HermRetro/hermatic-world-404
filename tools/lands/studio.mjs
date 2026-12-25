@@ -35,12 +35,13 @@ function hollow({ plane }, land, { left, top, right, bottom }) {
 }
 
 window.studio = {
-  open({ land, x, y, hour = 19.4, weather = 'auto', found = [], gear = [], on = [], calm = false }) {
+  open({ land, x, y, hour = 19.4, weather, found = [], gear = [], on = [], kept = {}, calm = false }) {
     game = newGame()
     game.started = true
     game.world.reduced = calm || matchMedia('(prefers-reduced-motion: reduce)').matches
-    setTime(game.world, { hour, weather })
-    const w = lands().wake(game, { found: [...found, ...gear.map((one) => 'gear:' + one)] })
+    setTime(game.world, { hour, weather: weather ?? 'auto' })
+    const names = [...found, ...gear.map((one) => 'gear:' + one)]
+    const w = lands().wake(game, { found: names, kept: { [land]: kept } })
     if (!w.lands.has(land)) w.raise(bench?.id === land ? bench : landPack(land).default)
     for (const name of on) w.set(w.lands.get(land), name, true)
     lands().visit(game, { land, x, y })

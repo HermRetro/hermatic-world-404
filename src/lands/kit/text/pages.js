@@ -49,6 +49,15 @@ export function journal(id, { title = '', look = 'letter', pages: leaves }) {
   return made
 }
 
+/**
+ * Puts drawings to the words they belong to, by the same names. Words stand in `texts.js`, what is drawn
+ * beside them in `drawings.js`: `{ plums: { tall: 60, art(pen, width, tall) { … } } }`.
+ */
+export const drawn = (papers, drawings) =>
+  Object.fromEntries(
+    Object.entries(papers).map(([name, paper]) => [name, { ...paper, ...drawings[name] }]),
+  )
+
 /** A paper by its id, or null while nobody has fetched it. */
 export const paperOf = (id) => pages.get(nameOf(id)) ?? null
 
