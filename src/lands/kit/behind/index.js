@@ -57,14 +57,13 @@ const near = 480
  *   layer's.
  * - `hint: { x, y }`: a place in the world it looks at, walks to or points at.
  * - `sets`: a signal that is on once it is over; kept for good if it comes only once.
- * - `id`: its name in a save. Give one to anything that comes once or counts visits.
- * - `mark`: the whole of that name, where the world has agreed on one: `'lantern:marsh'`.
+ * - `id`: its name in a save, `<land>/behind/<id>`. Give one to anything that comes once. One with a colon is
+ *   the whole name, where the world has agreed on it: `'lantern:marsh'`.
  *
- * `comes: { rooms, quiet, dark, hour: [20, 5], weather: 'rain', when: 'signal', facing: 'away', visit:
- * 3, from: 3, every: 2, perVisit, hears: ['bell'], still: 5, after: 1, chance: 1, rest: 90, once }`: every
- * condition named has to hold for `after` seconds. `visit` counts how often she came near the actor;
- * `from`, `every` and `perVisit` count her visits to the land: not before the third, every second one, once in
- * each. `hears` holds for three seconds after such a sound, `still` once she has sat for so long.
+ * `comes: { rooms, quiet, dark, hour: [20, 5], weather: 'rain', when: 'signal', facing: 'away',
+ * from: 3, every: 2, perVisit, hears: ['bell'], still: 5, after: 1, chance: 1, rest: 90, once }`: every
+ * condition named has to hold for `after` seconds. `from`, `every` and `perVisit` count her visits to the
+ * land: not before the third, every second one, once in each. `hears` holds for three seconds after such a sound, `still` once she has sat for so long.
  * Then it happens with this `chance`. `rest` is the number of seconds before it may happen again. What
  * has a `when` or `hears` answers at once; everything else waits for the silence after the last happening to
  * pass.
@@ -93,7 +92,7 @@ export function backdrop({ layers, actors = [], front = [], silence }) {
       const it = { ...spec, name: spec.id ?? act.name + n, anywhere: act.passes && spec.x === undefined }
       // Out of sight, as in the world: printing an actor must not print all of it.
       Object.defineProperties(it, { land: { value: land }, layer: { value: layer } })
-      it.id = spec.mark ?? land.id + '/behind/' + it.name
+      it.id = land.id + '/behind/' + it.name
       it.homeX = it.x = (spec.x ?? 0) * layer.rate
       it.homeY = it.y =
         spec.y === undefined

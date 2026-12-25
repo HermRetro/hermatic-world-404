@@ -174,38 +174,43 @@ test('One comes only behind her back', () => {
   assert.equal(came(diary(away, '', 10 * second), 'back'), 1)
 })
 
-test('The third visit counts from one game to the next, stepping to and fro does not', () => {
-  const plan = { actors: [visitor('third', { visit: 3 }, { x: left + 320 })] }
-  const one = den(plan)
-  one.run('', 2 * second)
-  assert.equal(one.who('third').visits, 1)
-  const gone = (it) => Math.abs(it.h.x - (left + 320)) > 420
-  one.run('right', 9 * second, () => gone(one))
-  one.run('left', 9 * second, () => !gone(one))
-  one.run('left', second)
-  assert.equal(one.who('third').visits, 1)
-  const two = den(plan, { found: [...one.w.found] })
-  two.run('', 5 * second)
-  assert.equal(two.who('third').visits, 2)
-  assert.ok(!two.who('third').here)
-  const three = den(plan, { found: [...two.w.found] })
-  assert.equal(came(diary(three, '', 5 * second), 'third'), 1)
+test('Everybody behind a land goes by the visits of the land, however often she passes them', () => {
+  const plan = { actors: [visitor('third', { from: 3 }, { x: left + 320 })] }
+  const { w, h, run, who } = den(plan)
+  run('', 5)
+  assert.equal(w.visits('den'), 1)
+  const gone = () => Math.abs(h.x - (left + 320)) > 420
+  for (let n = 0; n < 3; n++) {
+    run('right', 9 * second, gone)
+    run('left', 9 * second, () => !gone())
+    run('left', second)
+  }
+  assert.ok(who('third').near && !who('third').shown)
+  w.visits = () => 3
+  run('', 5 * second)
+  assert.ok(who('third').shown > 0 || who('third').again > 0)
+  assert.ok([...w.found].every((name) => !name.includes('#')))
 })
 
 test('The door stands a little wider open each time, and in the end it is open', () => {
-  let found = []
   const stages = []
-  for (let n = 0; n < 4; n++) {
-    const game = den(
-      { actors: [far.door({ x: left + 320, stages: 3, id: 'door', sets: 'opened' })] },
-      { found },
-    )
-    game.run('', second)
-    stages.push(game.who('door').stage)
-    assert.equal(!!game.w.on(game.land, 'opened'), n === 3)
-    found = [...game.w.found]
+  for (let n = 1; n < 5; n++) {
+    const actors = [far.door({ x: left + 320, stages: 3, id: 'door', sets: 'opened' })]
+    const { w, land, run, who } = den({ actors })
+    w.visits = (id) => (id === 'den' ? n : 0)
+    run('', second)
+    stages.push(who('door').stage)
+    assert.equal(!!w.on(land, 'opened'), n === 4)
   }
   assert.deepEqual(stages, [0, 1, 2, 3])
+})
+
+test('What the world has a name for is saved under it, everything else under its land', () => {
+  const once = { once: true, after: 0 }
+  const { w, run } = den({ actors: [visitor('moon:den', once), visitor('one', { ...once, rest: 1 })] })
+  run('', 60 * second)
+  assert.ok(w.found.has('moon:den') && w.found.has('den/behind/one'))
+  assert.ok(!w.found.has('den/behind/moon:den'))
 })
 
 test('The keeper of the lamp answers as many times as she was called, and one number is the right one', () => {

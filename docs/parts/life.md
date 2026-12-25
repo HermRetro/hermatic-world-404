@@ -575,7 +575,7 @@ Everything of an actor's place is in **world pixels** (`x`, `y`, `hint`, `to`, `
 | `rooms`       | everywhere        | for those that pass                                                                                      |
 | `comes`       | see below         | when a passing one appears                                                                               |
 
-`comes: { rooms, quiet, dark, hour, weather, when, facing: 'away', visit, from, every, perVisit, hears, still, after: 1, chance: 1, rest: 90, once }`. All of it has to hold for `after` seconds, then it comes with this `chance`, and not again for `rest` seconds. `visit: 3` counts her visits near the actor, `from`, `every`, `perVisit` those to the land. `once: true` once in a save. Something with `when` or `hears` comes at once, everything else waits for the silence. Left alone, large things have `{ after: 6, chance: 0.4, rest: 150 }`: often nobody sees them, so nothing may depend on one.
+`comes: { rooms, quiet, dark, hour, weather, when, facing: 'away', from, every, perVisit, hears, still, after: 1, chance: 1, rest: 90, once }`. All of it has to hold for `after` seconds, then it comes with this `chance`, and not again for `rest` seconds. `from: 3` waits for her third visit to the land, `every: 2` takes every second one, `perVisit` once in each. `once: true` once in a save. Something with `when` or `hears` comes at once, everything else waits for the silence. Left alone, large things have `{ after: 6, chance: 0.4, rest: 150 }`: often nobody sees them, so nothing may depend on one.
 
 `sets` of a passing actor is only kept with `once: true`.
 
@@ -617,11 +617,11 @@ far.lanternFar({ on: 'far', id: 'lamp', from: ledge, hint: { x: ledge.x + 200, y
 
 ### `gardener`
 
-`far.gardener({ on, x, id, grows: 4, high: 74, hint })`: a window whose plant grows with every visit.
+`far.gardener({ on, x, id, grows: 4, high: 74, hint })`: a window whose plant grows with every visit to the land.
 
 ### `far.door`
 
-`far.door({ on, x, id, stages: 4, sets })`: a little wider open at each visit; at the last somebody stands in it and `sets` is on. Needs four visits: only for something nobody has to have.
+`far.door({ on, x, id, stages: 4, sets })`: a little wider open at each visit to the land; at the last somebody stands in it and `sets` is on. Needs four visits: only for something nobody has to have.
 
 ### `signaller`
 
