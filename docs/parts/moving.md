@@ -927,7 +927,7 @@ at(20, 16, gust({ w: 480, dir: 1, speed: 160, rhythm: [4, 3] }))
 
 A glide goes 2.3 squares for each square it falls, with 160 behind her 3, with 240 it is 3.7. Against 160 she hangs on the spot. Half a second before each gust the grass leans.
 
-`windAt(w, x, y)` from the same file says how hard it blows somewhere.
+`windAt(w, x, y)` from the same file says how hard it blows somewhere. Washing, lamps on a cord, her hair while she stands or sits and her open umbrella ask it by themselves.
 
 ### `thermal`
 

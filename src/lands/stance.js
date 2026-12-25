@@ -4,6 +4,7 @@ import { figure, picture, ground, middle } from '../character/figure.js'
 import * as as from '../character/stances.js'
 import { climbing, dressed, leaning } from '../character/dressed.js'
 import { firm, fits, sense, stature } from './kit/body.js'
+import { windAt } from './kit/parts/winds.js'
 import { portraits } from './portrait.js'
 
 // How she looks follows from what she does. Nothing here changes the game: it
@@ -384,6 +385,20 @@ export function stances() {
     return { ...next, pose: { ...pose, rise, sway: (pose.sway ?? 0) + sway } }
   }
 
+  // Air that moves takes her hair along while she stands or sits. In a gust it goes to and fro, slowly.
+  function blown(next, h, w, now) {
+    const calm =
+      !w || !h.ground || h.ride || h.hold || h.against || Math.abs(h.vx) > 1 || next.pose?.stride
+    const air = calm ? 0 : windAt(w, h.x, h.y - 26)
+    const strong = Math.abs(air)
+    if (strong < 90 || (next.name !== 'sit' && next.name !== 'holding' && next.name !== 'plain'))
+      return next
+    const wave = now.still || S(clock * 6) < 0.2 ? 0 : 1
+    const far = Math.min(4, R(strong / 95) + (strong > 210 ? 2 * wave : wave))
+    const pose = next.pose ?? poseLike(next.name, h, now.time, now.still)
+    return { ...next, pose: { ...pose, sway: (pose.sway ?? 0) - Math.sign(air) * h.dir * far } }
+  }
+
   function record(h, frame) {
     const newest = path.at(-1)
     if (newest && newest.x === h.x && newest.y === h.y) path.pop()
@@ -429,7 +444,7 @@ export function stances() {
     follow(h, dt, still)
     const next = pass(clothed(choose(g, h, base, event, now), h, now), still)
     shape = next.pose ?? null
-    const { pose, image } = trailing(next, h, now)
+    const { pose, image } = trailing(blown(next, h, g.wild, now), h, now)
     const at = next.pose ? placesOf(next.pose) : next.at
     const frame = { name: next.name, pose, image: pose ? null : (image ?? base), at }
     record(h, frame)
