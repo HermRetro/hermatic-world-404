@@ -11,6 +11,7 @@ import { left, top, xOf, yOf } from '../squares.js'
 // the air. Only a picture: it lies where nobody can stand.
 const R = Math.round
 const stuffOf = { '@': 5, '+': 6 }
+const shades = ['#1f1935', '#291f3b', '#322540']
 const hex = (tone) =>
   '#' + [tone, tone >> 8, tone >> 16].map((one) => (one & 255).toString(16).padStart(2, '0')).join('')
 
@@ -52,9 +53,14 @@ function roots(b, x, y, seed) {
 /**
  * The hem of one straight piece of the edge, `[column, row, columns, rows]` of what lies behind it, cut into windows
  * of a screen or less. `grow` says how far it reaches at most, `under` that it lies
- * below, `hung` that roots hang from it.
+ * below, `hung` that roots hang from it, and `bore` where a way goes through it: from which column to which where it
+ * begins, and how far it leans for every pixel down.
  */
-export function hem(name, [c, r, cols, rows], { grow = 26, under = false, hung = false } = {}) {
+export function hem(
+  name,
+  [c, r, cols, rows],
+  { grow = 26, under = false, hung = false, bore = null } = {},
+) {
   const box = { x0: xOf(c), y0: yOf(r), x1: xOf(c + cols), y1: yOf(r + rows) }
   const upright = rows > cols
   const room = hung ? 96 : 64
@@ -80,10 +86,21 @@ export function hem(name, [c, r, cols, rows], { grow = 26, under = false, hung =
     return reach(stuff, x + y, grow) - Math.hypot(dx, dy)
   }
 
+  /** Which tone of the dark behind the way a place has, or none beside it. */
+  function inBore(x, y) {
+    if (!bore) return null
+    const [from, to, lean] = bore
+    const [u, v] = [x - (y - box.y1) * lean, xOf(to)]
+    if (u < xOf(from) || u >= v) return null
+    if (u < xOf(from) + 2) return '#a45658'
+    return shades[Math.floor(3 * drift(x * 0.09, 4, 77))]
+  }
+
   function paint(b, { x0, y0, wide, high }) {
     if (hung)
       for (let x = Math.max(x0, box.x0); x < Math.min(x0 + wide, box.x1); x += 11)
-        if (speck(x, 76) < 0.6) roots(b, x - x0, box.y1 - y0 + reach(1, x + box.y1, grow), x)
+        if (speck(x, 76) < 0.6 && !inBore(x, box.y1 + grow))
+          roots(b, x - x0, box.y1 - y0 + reach(1, x + box.y1, grow), x)
     for (let v = 0; v < high; v++) {
       let [last, from] = [toneAt(x0, y0 + v), 0]
       for (let u = 1; u <= wide; u++) {
@@ -103,6 +120,8 @@ export function hem(name, [c, r, cols, rows], { grow = 26, under = false, hung =
     const deep = depthOf(x, y, stuff)
     if (deep < 0) return null
     if (deep < 1) return ink
+    const dark = y >= box.y1 - 4 && inBore(x, y)
+    if (dark) return dark
     const d = Math.floor(deep - 1)
     const above = y < box.y0
     if (stuff !== 1) return hex(materials[stuff].tone(x, y, above ? d : 99, above ? 99 : d, 99))
@@ -116,7 +135,8 @@ export function hem(name, [c, r, cols, rows], { grow = 26, under = false, hung =
   return pieces.map((piece, n) => {
     const draw = still(piece.wide, piece.high, (b) => paint(b, piece))
     const kind = {
-      layer: -4,
+      // The rope of whoever goes through hangs before it.
+      layer: bore ? -7 : -4,
       paint(it, b, w) {
         const middle = piece.x0 + piece.wide / 2
         // Where another land begins right below, it is its rock that goes on.
@@ -148,6 +168,6 @@ export const hems = [
   hem('limb', [174, 59, 26, 1], { under: true, hung: true }),
   hem('foot', [130, 59, 18, 1], { under: true, hung: true }),
   // Row 59 is open under the hoist, so this one begins higher.
-  hem('shaft', [161, 58, 13, 1], { under: true, hung: true }),
+  hem('shaft', [161, 58, 13, 1], { under: true, hung: true, bore: [166.6, 172.3, -0.33] }),
   hem('stump', [157, 59, 3, 1], { under: true, hung: true }),
 ].flat()
