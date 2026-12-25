@@ -1,4 +1,5 @@
 import { ink } from '../../../art/brush.js'
+import { hollow } from '../../kit/behind/index.js'
 import { rolling } from '../../kit/behind/marks.js'
 
 // The depth behind the halls. It is nearly black and never quite empty: pillars, and between them trestles
@@ -33,13 +34,53 @@ export const airs = {
   },
   // Behind the Night Watch there is no wall at all.
   night: {
-    back: '#0c0f22',
-    body: '#0a0d1e',
-    shade: '#080c1c',
-    rim: '#1a1d3a',
-    mist: '#12132c',
+    back: '#151a38',
+    body: '#0f1329',
+    shade: '#0b0f22',
+    rim: '#3a3a6e',
+    mist: '#1f2048',
     lamp: '#ffcc87',
   },
+}
+
+/**
+ * The far wall, a long way behind everything. Old sounds are in it as well: grains of ore that lie in wide
+ * rings, so that one takes them for stars at first.
+ * @param {{ rings?: number, from?: number, seed?: number, up?: number, air?: any }} options
+ */
+export function wall({ rings = 7, from = 0, seed = 0, up = 470, ...options } = {}) {
+  const base = hollow({ high: up, ...options })
+  return {
+    ...base,
+    seed,
+    *paint(b) {
+      yield* base.paint(b)
+      const { d, rnd } = b
+      const tones = ['#4a4080', '#6a5da0', '#35708c', '#8c68a8']
+      for (let n = 0; n < rings; n++) {
+        // So far away it hardly moves with her: what lies this high is always in the picture.
+        const [x, y] = [from + ((n + 0.2 + 0.5 * rnd()) * base.period) / rings, -60 - 210 * rnd()]
+        for (let far = 22, k = 0; far < 60 + 90 * rnd() + 40; far += 20, k++) {
+          const from = rnd() * 6.3
+          const long = 1.6 + 3.4 * rnd()
+          for (let a = from; a < from + long; a += (3.5 + 5 * rnd()) / far) {
+            const [u, v] = [R(x + Math.cos(a) * far), R(y + Math.sin(a) * far * 0.8 + 2 * rnd())]
+            const bright = rnd()
+            d(
+              tones[Math.floor(rnd() * 4)],
+              (u + 2 * base.period) % base.period,
+              v,
+              bright > 0.82 ? 2 : 1,
+              1,
+            )
+            if (bright > 0.965) d('#d9b8f2', (u + 2 * base.period) % base.period, v, 1, 1)
+          }
+        }
+        d('#8f62b8', x - 1, y - 1, 3, 2)
+        yield
+      }
+    },
+  }
 }
 
 /** Broken trestles on legs of crossed timber. `spans` says how many there are, `tall` how high they stand. */

@@ -1,5 +1,5 @@
 import * as far from '../kit/behind/index.js'
-import { airs, ledge, trestles } from './look/far.js'
+import { airs, ledge, trestles, wall } from './look/far.js'
 
 // What is seen through the open squares. Nothing happens there yet: `actors` and `front` are for whoever
 // brings life.
@@ -17,7 +17,13 @@ const [floor, sill] = [2180, 1508]
 
 export const behind = {
   layers: [
-    { name: 'depth', depth: 0.92, y: floor, rooms: hall, art: far.hollow({ air: airs.far, high: 900 }) },
+    {
+      name: 'depth',
+      depth: 0.92,
+      y: floor,
+      rooms: hall,
+      art: wall({ air: airs.far, up: 900, seed: 3 }),
+    },
     {
       name: 'pillars',
       depth: 0.75,
@@ -39,7 +45,7 @@ export const behind = {
       depth: 0.97,
       y: sill,
       rooms: watch,
-      art: far.hollow({ air: airs.night, high: 460 }),
+      art: wall({ air: airs.night, up: 460, from: -430, seed: 8 }),
     },
     { name: 'ledge', depth: 0.75, y: sill - 26, rooms: watch, art: ledge({ seed: 3 }) },
   ],

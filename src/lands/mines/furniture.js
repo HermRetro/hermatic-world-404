@@ -1,14 +1,26 @@
 import { at } from '../kit/place.js'
 import { campfire } from '../kit/parts/fire/campfire.js'
 import { lamp } from '../kit/parts/lamps/lamp.js'
+import { drowned } from './parts/drowned.js'
+import * as people from './parts/furnishings.js'
+import { hanging, hooks } from './parts/hung.js'
+import { shine } from './parts/shine.js'
+import { stone, twin } from './parts/stone.js'
 import { sun } from './parts/sun.js'
+import { rootTips, teeth } from './parts/teeth.js'
 import { arches, window } from './parts/timbers.js'
+import { ore, veins } from './parts/vein.js'
+import { old, second } from './parts/worn.js'
 
-// The simplest light: a head-lamp yellow where somebody comes by, crystal light where nobody does.
+// Light first: the yellow of a head-lamp where somebody comes by, crystal where nobody does, and from above,
+// down two shafts, that of a colder place.
 const yellow = 0xffcc87
-const [violet, cyan, rose] = [0x8f62b8, 0x4fb8c9, 0xe8a2c8]
 const hung = (cord = 20, radius = 60) => lamp({ look: 'lantern', color: yellow, radius, cord })
-const ore = (color, radius = 60) => lamp({ look: 'crystal', color, radius })
+const [low, middle, high] = ['low', 'middle', 'high'].map(
+  (voice) =>
+    (size = 0, more = {}) =>
+      stone({ voice, size, ...more }),
+)
 
 const fires = [
   at(10, 15, campfire({ n: 1 })),
@@ -17,46 +29,130 @@ const fires = [
 ]
 
 const lamps = [
-  // The Lamp Room
-  at(44, 10, hung(12)),
-  at(56, 5, hung(40, 70)),
+  at(61, 5, hung(34, 70)),
   at(77, 7, hung(14)),
-  // The Whistling Shaft and the Night Watch
   at(100, 4, hung(40, 70)),
-  at(150, 7, hung(14, 70)),
-  // The Points
+  at(152, 7, hung(14, 70)),
   at(143, 25, hung(60, 70)),
   at(121, 32, hung(4, 50)),
 ]
 
-const grown = [
-  at(24, 34, ore(cyan)),
-  at(2, 35, ore(violet, 50)),
-  at(47, 37, ore(rose, 50)),
-  at(58, 55, ore(violet)),
-  at(82, 55, ore(cyan, 50)),
-  at(35, 55, ore(violet)),
-  at(14, 55, ore(rose, 50)),
+const shafts = [
+  at(17, 13, people.lining({ id: 'cage-shaft', tall: 224, dx: 8 })),
+  at(17, 13, shine({ dx: 8, w: 60, h: 224 })),
+  at(112, 15, shine({ dx: 8, w: 84, h: 256, color: '#c9d8f0', glow: 0x8fa8d8, motes: 26 })),
+]
+
+// Every stone by its voice, in the places the puzzles count on.
+const stones = [
+  // Shift Change and the Lamp Room
+  at(22, 13, middle(1)),
+  at(39, 13, middle(1)),
+  at(76, 13, high()),
+  // The Whistling Shaft
+  at(87, 15, low(1)),
+  at(106, 15, middle(1)),
+  // The causeway, and the hall under it
+  at(78, 43, low()),
+  at(85, 43, middle()),
+  at(89, 43, high()),
+  at(96, 43, low()),
+  at(48, 55, twin({ id: 'twin-hall', voices: ['low', 'high'], when: 'canon' })),
+  at(57, 55, low(1)),
+  // The Canon
+  at(8, 55, low()),
+  at(20, 55, twin({ id: 'twin-canon', voices: ['low', 'middle'], when: 'plug' })),
+  at(32, 55, middle()),
+  // The Points
+  at(128, 35, middle()),
+  at(148, 35, twin({ id: 'twin-wire', voices: ['low', 'middle'] })),
+  at(156, 35, low(1)),
+  // The Drowned Level
+  at(127, 45, high()),
+  at(134, 55, low(1, { wet: true })),
+  at(
+    148,
+    52,
+    twin({ id: 'twin-wet', voices: ['low', 'high'], when: 'grate', slung: true, wet: true, free: true }),
+  ),
+  // The Fifth Cup
+  at(136, 73, low()),
+  at(148, 62, middle(0, { slung: true, free: true })),
+  at(130, 66, high(0, { slung: true, free: true })),
+]
+
+// Small ones that nobody has ever struck.
+const wild = [
+  at(24, 34, middle(2, { radius: 60 })),
+  at(45, 37, high(2, { radius: 56 })),
+  at(64, 55, high(2)),
+  at(70, 56, middle(2)),
+  at(19, 73, high(2, { radius: 60 })),
+  at(41, 67, low(2, { radius: 56 })),
+  at(94, 67, high(2, { radius: 60 })),
+  at(118, 67, middle(2, { radius: 56 })),
+]
+
+const ores = [
+  veins(14, 34, 12, { step: 9 }),
+  veins(13, 27, 34, { step: 7 }),
+  veins(82, 108, 13, { step: 8 }),
+  veins(141, 154, 34, { step: 6 }),
+  veins(122, 146, 44, { step: 8 }),
+  veins(130, 148, 72, { step: 18, rest: 0.3 }),
+  // In the Long Quiet they are all there is to see by.
+  veins(39, 116, 66, { step: 6, rest: 0.55, but: [105, 111] }),
+  veins(20, 116, 73, { step: 7, rest: 0.5, but: [97] }),
+  at(8, 72, ore({ tone: 'rose', seed: 4, rest: 0.6, id: 'vein-bed' })),
+]
+
+const moss = [
   at(20, 64, lamp({ look: 'moss', radius: 60 })),
   at(32, 65, lamp({ look: 'moss', radius: 60 })),
-  at(122, 45, ore(violet)),
-  at(134, 73, ore(violet)),
-  // The Long Quiet, above and below, and the bed
-  at(41, 67, ore(violet, 70)),
-  at(67, 67, ore(violet, 80)),
-  at(94, 67, ore(rose, 70)),
-  at(116, 67, ore(violet, 70)),
-  at(6, 73, ore(rose, 70)),
-  at(32, 73, ore(violet, 70)),
-  at(56, 73, ore(cyan, 70)),
-  at(81, 73, ore(violet, 70)),
-  at(107, 73, ore(cyan, 70)),
 ]
+
+const water = [
+  [132, 49],
+  [137, 52],
+  [141, 49],
+  [145, 54],
+].map(([col, row]) => at(col, row, drowned()))
 
 const pieces = [
   at(61, 13, arches({ id: 'arches', dx: 8 })),
   at(155, 11, window({ id: 'window', dy: 8, free: true })),
   at(70, 26, sun({ id: 'sun', long: 8 })),
+  at(5, 35, old({ id: 'old-mouth', dx: 8 })),
+  at(4, 55, second({ id: 'second-mouth' })),
+  // The Lamp Room
+  hooks(44, 9, 4, 4),
+  hooks(50, 9, 6, 4),
+  at(45, 13, people.bunk()),
+  at(51, 13, people.desk()),
+  // The cabin: a stove, five nails, a chair at the window
+  at(151, 13, people.stove()),
+  at(151, 9, people.pipe({ free: true })),
+  at(148, 9, people.nails({ free: true, dx: 8 })),
+  at(154, 13, people.choirChair()),
+  // The two balconies
+  at(48, 37, people.bench()),
+  at(116, 35, people.railing()),
+  // Six chairs before the mouth, and the last looks away
+  ...[0, 1, 2, 3, 4].map((n) => at(11, 55, people.choirChair({ turned: true, dx: n * 21 }))),
+  at(18, 55, people.choirChair()),
+  at(132, 35, people.turntable({ id: 'turntable', layer: -3 })),
+  at(11, 73, people.bed({ id: 'bed', layer: -3 })),
+  teeth(75, 84, 55),
+  at(101, 64, rootTips({ id: 'root-tips', dy: -6 })),
+  // Six helmets, each on its own nail in a roof that is not even.
+  ...[
+    [60, 61, 62],
+    [62, 61, 66],
+    [65, 61, 60],
+    [67, 62, 48],
+    [70, 63, 34],
+    [72, 63, 30],
+  ].map(([col, row, long], n) => at(col, row, hanging({ id: 'helmet-' + col, tone: n, long }))),
 ]
 
-export const furniture = [fires, lamps, grown, pieces]
+export const furniture = [fires, lamps, shafts, stones, wild, ores, moss, water, pieces]

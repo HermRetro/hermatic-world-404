@@ -13,7 +13,7 @@ const [left, top] = [96, 24]
 const u = (col) => (col - left) * size
 const v = (row) => (row - top) * size
 
-const skin = { deep: '#0f0f26', face: '#1d1a3c', lit: '#322759', edge: '#694aa0', rim: '#b58bdc' }
+export const skin = { deep: '#0f0f26', face: '#1d1a3c', lit: '#322759', edge: '#694aa0', rim: '#b58bdc' }
 
 // One prism from its foot to a slanted tip: three faces, the left one lit.
 function prism({ d }, x, foot, w, tip, lean, tones = skin) {
@@ -35,7 +35,7 @@ function prism({ d }, x, foot, w, tip, lean, tones = skin) {
 }
 
 // One that hangs: it narrows from its root to a tip left of its middle.
-function point({ d }, x, top, w, long, tones) {
+export function point({ d }, x, top, w, long, tones) {
   for (let n = 0; n < long; n++) {
     const thin = Math.min(1, ((long - n) / long) * 1.7)
     const [a, z] = [x + R(w * 0.4 * (1 - thin)), x + w - R(w * 0.6 * (1 - thin))]

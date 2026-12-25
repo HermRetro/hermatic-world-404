@@ -4,6 +4,7 @@ export default [
   {
     at: [0, 1],
     name: 'The West Adit',
+    back: 'knocks',
     dark: 0.35,
     fine: ['edge 0,12'],
     map: `
@@ -90,6 +91,7 @@ export default [
   {
     at: [3, 1],
     name: 'The Points',
+    back: 'painted',
     dark: 0.3,
     map: `
 ######............######################

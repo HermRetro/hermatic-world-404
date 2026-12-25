@@ -10,9 +10,10 @@ export function props(b, s, k) {
   if (s.row !== roof || s.col < first || (s.col - first) % 15 || !(s.flags & k.solid)) return
   for (let n = 1; n < 5; n++) if (!s.open(0, n)) return
   const [x, y] = [s.x, s.y + 13]
-  const tall = 69
   for (const side of [-1, 1]) {
     const lean = Math.round(s.chance() * 3)
+    // Where the road is worn deeper the post is a longer one.
+    const tall = s.open(side, 5) ? 85 : 69
     for (let n = 0; n < tall; n++) {
       const u = Math.round(x + side * (22 + (lean * n) / tall)) - 4
       b.d(ink, u, y + n, 9, 1)
