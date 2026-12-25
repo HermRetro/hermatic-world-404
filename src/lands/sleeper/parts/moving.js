@@ -1,4 +1,4 @@
-import { hookOf, below, leftOf } from '../line.js'
+import { hookOf, below, gone, leftOf } from '../line.js'
 import { bend } from '../country/fold.js'
 
 // What of the country can be stood on or held: it is where its piece is, and takes along whoever is on it.
@@ -22,7 +22,7 @@ const kind = {
     // Hung on another hook, it changes its place while it is below.
     if (it.away) it.hook = hookOf(it.land, it.of)
     // Nothing appears before her eyes: it is there from the first or comes in at the front.
-    if (!it.hung && below(it.land, it.hook)) it.hung = !!w.on(it.land, it.needs)
+    if (!it.hung && gone(it.land, it.hook)) it.hung = !!w.on(it.land, it.needs)
     const away = !there(it)
     const goal = place(it)
     if (away || it.away || Math.abs(goal - it.x) > 4 * size) it.x = goal
@@ -43,7 +43,8 @@ const kind = {
   light: (it) =>
     it.away || !it.shines ? null : { x: it.x + it.shines[0], y: it.y + it.shines[1], radius: 70 },
   paint(it, b, w, t) {
-    if (it.away) return
+    // It goes down over the roller with its piece, when nobody can stand on it any more.
+    if (!it.hung || gone(it.land, it.hook)) return
     bend(b.ctx, it.land, () => it.draw(b, Math.round(it.x), it.y, it, w, t), {
       left: it.x,
       right: it.x + it.span,

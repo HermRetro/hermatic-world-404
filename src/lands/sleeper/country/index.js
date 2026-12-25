@@ -1,4 +1,4 @@
-import { hookOf, leftOf, lineOf, pieceAt, below, standing } from '../line.js'
+import { hookOf, leftOf, lineOf, pieceAt, below, gone, standing } from '../line.js'
 import { back } from './back.js'
 import { bend } from './fold.js'
 import { from, wide } from './ground.js'
@@ -11,7 +11,7 @@ export function country(ctx, land, [left, right], t) {
   const y = land.top + from * size
   const { hooks } = lineOf(land)
   for (let hook = 0; hook < hooks.length; hook++) {
-    if (below(land, hook)) continue
+    if (gone(land, hook)) continue
     const x = leftOf(land, hook)
     if (x > right || x + wide < left - 100) continue
     // Where nothing hangs, one sees who stands behind it.

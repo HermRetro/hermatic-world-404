@@ -6,7 +6,18 @@ import { load } from '../../tools/lands/read.mjs'
 import { faults } from '../../tools/lands/whole.mjs'
 import { ledge, solid, veil } from '../../src/lands/kit/tiles.js'
 import { edges, mountains, skyline } from '../../src/lands/sleeper/country/ground.js'
-import { around, go, hookOf, leftOf, lineOf, mark, stop, wide } from '../../src/lands/sleeper/line.js'
+import {
+  around,
+  go,
+  gone,
+  hookOf,
+  leftOf,
+  lineOf,
+  mark,
+  over,
+  stop,
+  wide,
+} from '../../src/lands/sleeper/line.js'
 
 const sleeper = await load('sleeper')
 const [left, top] = sleeper.def.at
@@ -173,7 +184,7 @@ test('Pieces exchanged on the board come in at the front and never change beside
   ;[swapped[3], swapped[9]] = [swapped[9], swapped[3]]
   const seen = (hook) => {
     const x = leftOf(land, hook)
-    return x > land.left - wide && x < land.right
+    return x > land.left - wide - over && x < land.right
   }
   land.kept.order = swapped.join('')
   let before = [...line.hooks]
@@ -184,6 +195,17 @@ test('Pieces exchanged on the board come in at the front and never change beside
     before = [...line.hooks]
   }
   assert.deepEqual(line.hooks, swapped)
+})
+
+test('At the tail the country goes on over its roller at every moment, from the first', () => {
+  const { land, run } = stand(20, 34)
+  const line = lineOf(land)
+  line.rush = 4
+  for (let n = 0; n < 1100; n++) {
+    const reaches = line.hooks.map((_, hook) => (gone(land, hook) ? land.right : leftOf(land, hook)))
+    assert.ok(Math.min(...reaches) <= land.left - over, `it ends in sight at ${line.phi}`)
+    run('', 1)
+  }
 })
 
 test('Hills and mountains both meet without a step where two edges are the same, and only there', () => {

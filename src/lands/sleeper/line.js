@@ -9,6 +9,8 @@ export const usual = 120
 /** The country only ever stops where another ten squares have gone by. */
 export const mark = 160
 const long = 6400
+/** How far beyond the train the country still shows, going down over its roller (`country/fold.js`). */
+export const over = 300
 const braking = 1.2
 
 /** Every piece by the letter the save knows it by, in the order it was printed; `x` is the gap. */
@@ -49,10 +51,10 @@ export const fresh = {
 /** How fast it goes by, by the lever in the cab. */
 export const paceOf = (land) => (land.kept.express ? 2 : 1) * usual
 
-/** The line of a land. The first piece begins beside the last carriage. */
+/** The line of a land. The first piece hangs over the roller already, or the country would end there in a cut. */
 export const lineOf = (land) =>
   (land.state.line ??= {
-    phi: long,
+    phi: long + 2 * mark,
     part: 0,
     speed: paceOf(land),
     pace: paceOf(land),
@@ -74,6 +76,9 @@ export const leftOf = (land, hook) => land.left + long - goneOf(lineOf(land), ho
 
 /** Whether the piece on a hook is on its way back below the train. */
 export const below = (land, hook) => goneOf(lineOf(land), hook) >= long + wide
+
+/** Whether nothing of it is to be seen any more on the roller at the tail either. */
+export const gone = (land, hook) => goneOf(lineOf(land), hook) >= long + wide + over
 
 /** The hook of a piece as it goes by now, by its letter. */
 export const hookOf = (land, letter) => lineOf(land).hooks.indexOf(letter)
@@ -143,9 +148,9 @@ export function stepLine(land, dt) {
   if (line.rest !== null && line.phi + whole >= line.rest)
     Object.assign(line, { phi: line.rest, part: 0 })
   else Object.assign(line, { phi: line.phi + whole, part: line.part - whole })
-  // Pieces beside the train stay what they are. Below it they are hung in their new order.
+  // Pieces beside the train and on the roller stay what they are. Below they are hung in their new order.
   const order = land.kept.order ?? printed
   for (let hook = 0; hook < 13; hook++)
-    if (line.hooks[hook] !== order[hook] && below(land, hook)) line.hooks[hook] = order[hook]
+    if (line.hooks[hook] !== order[hook] && gone(land, hook)) line.hooks[hook] = order[hook]
   if (line.phi >= 8 * around && line.rest === null) line.phi -= around
 }
