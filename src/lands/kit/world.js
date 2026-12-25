@@ -1,12 +1,14 @@
 import { plane } from './plane.js'
 import { colOf, rowOf, wide, tall } from './tiles.js'
-import { footingAt, sense } from './body.js'
+import { footingAt } from './body.js'
+import { sense } from './sense.js'
 import { standing } from './floors.js'
 import { walk } from './walk.js'
+import { wayOf } from './keys.js'
 import { rewind, remember } from './rewind.js'
 import { createGear } from './gear/index.js'
 import { bits } from './bits.js'
-import { gatherStrays } from './parts/loads/strays.js'
+import { gatherStrays } from './world/strays.js'
 import { bearing, weighted } from './world/bearing.js'
 import { changes } from './world/changes.js'
 import { kept } from './world/kept.js'
@@ -23,6 +25,7 @@ import { veils, unveil } from './world/veils.js'
 import { water } from './world/water.js'
 import { words, leaf } from './world/words.js'
 
+const nobody = []
 const parts = [
   kept,
   things,
@@ -67,6 +70,8 @@ export function createWorld(outside) {
     // What she can climb besides the ropes in the map.
     ropes: [],
     awake: [],
+    // The same by what the rules ask of them in every step, see `reach.js`.
+    among: {},
     // What she has lifted, wherever it was left.
     lifted: new Set(),
     pools: [],
@@ -84,6 +89,7 @@ export function createWorld(outside) {
     shake: 0,
     event: undefined,
     reduced: false,
+    inHandheld: false,
   }
   w.plane = plane(w, outside)
   for (const part of parts) part(w)
@@ -95,7 +101,7 @@ export function createWorld(outside) {
 
   // Wind, belts, springs and currents act on her speed before she moves.
   w.forces = (h, input, dt) => {
-    if (!w.stopped) for (const it of w.awake) if (w.here(it)) it.kind.push?.(it, w, h, input, dt)
+    if (!w.stopped) for (const it of w.among.push) if (w.here(it)) it.kind.push(it, w, h, input, dt)
     w.gear.forces(h, input, dt)
   }
 
@@ -143,8 +149,19 @@ export function createWorld(outside) {
     })
   }
 
-  function tick(h, dt) {
-    if (w.gaze && w.time > w.gaze.until) w.gaze = null
+  // The camera comes back when its time is over, and as soon as she sets off anew: whoever walks wants to see
+  // where. A key that was held down when it looked away does not count.
+  function comeBack(input) {
+    const { gaze } = w
+    if (!gaze) return
+    const way = wayOf(input)
+    gaze.way ??= way
+    if (w.time > gaze.until || (way && way !== gaze.way)) w.gaze = null
+    else gaze.way = way
+  }
+
+  function tick(h, input, dt) {
+    comeBack(input)
     w.quiet = Math.max(0, Math.min(1, w.quiet + (h.sit > 0.4 ? dt / 0.9 : -dt * 4)))
     w.hero = h
     weighted(w, h)
@@ -161,7 +178,7 @@ export function createWorld(outside) {
 
   /** One fixed step of everything near her. */
   w.step = (h, input, dt) => {
-    tick(h, dt)
+    tick(h, input, dt)
     if (w.paper) {
       leaf(w, input)
       return w.event
@@ -182,7 +199,7 @@ export function createWorld(outside) {
     w.kindle()
     if (!w.stopped) {
       for (const land of w.lands.values()) land.def.step?.(land, w, dt)
-      for (const it of w.awake) w.live(it, dt)
+      for (const it of w.among.step) w.live(it, dt)
     }
     if (h.ride) {
       h.downFor = 0
@@ -194,9 +211,8 @@ export function createWorld(outside) {
       w.gear.after(h, input, dt)
     }
     // On the back of a great square she passes behind everything.
-    for (const it of h.ride?.safe ? [] : w.awake)
-      if (it.kind.touch && it !== w.carried && w.here(it) && w.touching(it, h, it.margin ?? 0))
-        it.kind.touch(it, w, h)
+    for (const it of h.ride?.safe ? nobody : w.among.touch)
+      if (it !== w.carried && w.here(it) && w.touching(it, h, it.margin ?? 0)) it.kind.touch(it, w, h)
     gatherStrays(w, h)
     w.danger(h)
     unveil(w, h)

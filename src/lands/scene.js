@@ -2,16 +2,20 @@ import { brush } from '../art/brush.js'
 import { marker } from '../interiors/trail.js'
 import { beyond } from '../lighting/air.js'
 import { cover, shining } from '../lighting/lights.js'
+import { borders } from './borders.js'
+import { neighbours } from './kit/paint/borders.js'
 import { painted } from './kit/paint/cells.js'
 import { hoursKey } from './kit/paint/key.js'
 import { cell } from './kit/paint/ground.js'
 import { alone, clearing, drawn } from './kit/paint/country.js'
 import { fringeOf } from './kit/paint/fringe.js'
+import { hems } from './kit/paint/hems.js'
 import { around, leaves } from './kit/paint/leaves.js'
 import { begin } from './kit/paint/patience.js'
 import { darkness } from './kit/paint/dark.js'
 import { shaded } from './kit/paint/shaded.js'
 import { coverOf } from './kit/paint/sealed.js'
+import { skies } from './kit/paint/skies.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
 import { screens } from './kit/screen/index.js'
@@ -27,8 +31,12 @@ export function landView() {
   const cells = painted()
   const night = darkness()
   const dim = shaded()
-  // What has shone in the picture behind her, for what is painted before her.
+  const meet = neighbours()
+  const mingle = skies()
+  const hang = hems()
+  // What has shone in the picture behind her, and the colour of its dark, for what is painted before her.
   let lights = []
+  let color
   const wrong = screens()
   const pools = new WeakMap()
   let world = null
@@ -149,8 +157,10 @@ export function landView() {
 
   function ground(ctx, land, scene) {
     const { look, left, top, right, bottom } = land
-    if (outdoors(land, scene.leaves))
+    if (outdoors(land, scene.leaves)) {
       farCountry(ctx, land, scene, [[left, top, right - left, bottom - top]])
+      mingle(ctx, land, scene, (own, other) => other.look.backdrop(own, { ...scene, land: other }))
+    }
     cells.show(ctx, land, scene.leaves)
     cells.expect(land, scene.leaves, scene)
     look.life?.(ctx, scene)
@@ -193,6 +203,7 @@ export function landView() {
       // Nobody comes back to the ground of the game before.
       if (w !== world) cells.clear()
       world = w
+      meet(w.lands.values(), borders)
       const { ox, oy } = view
       const lands = [...w.lands.values()].filter(
         (land) => land.sheet && [beyond(land), ...fringeOf(land)].some((part) => inView(part, view)),
@@ -202,8 +213,14 @@ export function landView() {
       ctx.translate(-ox, -oy)
       const b = brush(ctx)
       smother(ctx, lands, view)
-      for (const scene of scenes) outskirts(ctx, scene.land, scene)
+      // Where two of them go on past their ends, the one she is nearer to is right.
+      const away = ({ land: { left, right, top, bottom } }) =>
+        Math.max(left - ox - view.W / 2, ox + view.W / 2 - right, 0) +
+        Math.max(top - oy - view.H / 2, oy + view.H / 2 - bottom, 0)
+      for (const scene of [...scenes].sort((a, b) => away(b) - away(a)))
+        outskirts(ctx, scene.land, scene)
       for (const scene of scenes) ground(ctx, scene.land, scene)
+      hang(ctx, w, lands, view)
       const things = near(w, view)
       for (const it of things) it.kind.paint?.(it, b, w, t)
       for (const scene of scenes) water(ctx, scene.land, scene)
@@ -216,7 +233,8 @@ export function landView() {
       wrong(ctx, g, view, scenes, things)
       // A little of the room answers her wherever she is.
       lights = [{ x: g.hero.x - ox, y: g.hero.y - 18 - oy, radius: 40, power: 0.5 }, ...shining(ctx)]
-      if (w.dark > 0.02) night(ctx, lights, w.dark, w.landOf(g.hero.x, g.hero.y - 10)?.look?.dark)
+      color = w.landOf(g.hero.x, g.hero.y - 10)?.look?.dark
+      if (w.dark > 0.02) night(ctx, lights, w.dark, color)
       ctx.save()
       ctx.translate(-ox, -oy)
       w.gear.shine(b, t, ctx)
@@ -250,7 +268,7 @@ export function landView() {
       const b = brush(ctx)
       // Leaves and posts before her go with the place when a cloud or a tunnel takes it away.
       const clear = 1 - (g.hero.ride?.cover ?? 0)
-      const shade = (paint) => dim(ctx, view, { lights, dark: w.dark }, paint)
+      const shade = (paint) => dim(ctx, view, { lights, dark: w.dark, color }, paint)
       for (const it of near(w, view)) {
         const { kind } = it
         if (!kind.near || !(it.trip || clear)) continue

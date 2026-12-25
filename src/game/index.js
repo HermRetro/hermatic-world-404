@@ -208,7 +208,7 @@ function outdoorAction(g, input) {
       label: 'Ring',
       run() {
         g.bells |= p.bell
-        announce(g, g.bells === 3 ? 'Bell Tower unlocked' : 'Bells 1/2')
+        announce(g, g.bells === 3 ? 'Bell Tower open' : 'Bells 1/2')
         return 'bell'
       },
     }
@@ -334,7 +334,7 @@ function discover(g) {
       (!item.requiresBells || g.bells === 3)
     ) {
       g.carts.add(item.cart)
-      announce(g, cartridges[item.cart].name + ' · ' + g.carts.size + '/' + cartridges.length)
+      announce(g, cartridges[item.cart].name + ', ' + g.carts.size + '/' + cartridges.length)
       event = 'cart'
     }
   }

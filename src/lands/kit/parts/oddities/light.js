@@ -3,7 +3,7 @@ import { ink, violet, rose, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { topOf } from '../../tiles.js'
 import { make, inside } from './shared.js'
-import { small } from './weather.js'
+import { birdPoses } from './stuck.js'
 import { prompts } from '../../../words.js'
 
 const R = Math.round
@@ -101,7 +101,7 @@ const fall = {
     // Nothing runs through this one square, and somebody has noticed.
     d(ink, x - 9, hole + 15, 18, 3)
     d(violet, x - 8, hole + 15, 16, 1)
-    small.up(b, x, hole + 15, it.x < w.hero.x ? 1 : -1)
+    birdPoses.up(b, x, hole + 15, it.x < w.hero.x ? 1 : -1)
     d('#2f7f97', x - 15, it.y - 1, 30, 2)
     for (let n = 0; n < 9; n++)
       d(n % 3 ? '#a5f3ee' : cream, x - 13 + n * 3, it.y - 2 - (R(t * 7 + n * 5) % 4), 2, 1)

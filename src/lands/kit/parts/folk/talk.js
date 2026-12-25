@@ -59,13 +59,17 @@ export function watch(it, w, h, gap) {
 export function attend(it, w, dt, gap) {
   const h = w.hero
   const level = Math.abs(h.y - it.y) < 70
-  const close = gap < near && level
+  const close = gap < near && level && w.here(it)
+  const free = close && !it.sleeping && !w.line && !it.paper
   if (close && !it.close && w.time > it.greeted) {
     it.glance = 1.3
-    const free = !it.sleeping && !w.line && !it.paper
     // Whoever still owes her an answer does not wait to be asked.
     const hail = free && (owing(it, w) ?? choose(it, w, (beat) => beat.hail))
     if (hail && fresh(it, hail)) tell(it, w, hail)
+  } else if (free && w.ticks % 30 === 0) {
+    // Something may also come to be so while she is there.
+    const now = choose(it, w, (beat) => beat.hail === 'now')
+    if (now && fresh(it, now)) tell(it, w, now)
   }
   if (close) it.greeted = w.time + 9
   it.close = close
@@ -101,6 +105,8 @@ function chat(it, w) {
 /** Nobody minds being overheard by somebody who sits still. */
 export function mutter(it, w, gap) {
   if (!(it.mutters || it.chats) || w.line || w.paper || gap > 230 || it.clock < it.next) return
+  // Whoever is only there on the old page is heard on the old page.
+  if (!w.here(it)) return
   const quiet = w.quiet >= 1
   it.next = it.clock + (quiet ? 7 : 19) + ((it.seed + it.spoken * 3) % 7)
   if (!it.spoken && !quiet) return void it.spoken++

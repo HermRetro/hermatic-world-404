@@ -1,4 +1,5 @@
-import { sense, shiftX, shiftY } from '../../body.js'
+import { sense } from '../../sense.js'
+import { shiftX, shiftY } from '../../body.js'
 import { shove } from '../../boxes.js'
 import { holds } from '../../world/water.js'
 import { ball } from '../../paint/ball.js'
@@ -89,7 +90,9 @@ function swing(it, w) {
   const [dx, dy] = [x - ball.x, y - ball.y]
   if (!dx && !dy) return
   const h = w.hero
-  const mine = w.awake.filter((one) => one !== w.carried && loose(one) && one.wet && middleIn(it, one))
+  const mine = w.among.loose.filter(
+    (one) => one !== w.carried && loose(one) && one.wet && middleIn(it, one),
+  )
   const hers = h.swimming && !h.ride && !h.hold && within(it, h.x, h.y - 17 * sense(h))
   move(it, x, y)
   if (hers) {
@@ -149,7 +152,7 @@ function lift(it, w, dy, dt) {
     const share = Math.max(0, Math.min(1, 1 - (deep - 26) / 48))
     if (share) shiftY(w, h, dy * share)
   }
-  for (const one of w.awake)
+  for (const one of w.among.loose)
     if (one !== w.carried && loose(one) && one.wet && one.kind.floats && within(it, one.x, one.y - 1))
       one.vy += (dy / dt) * Math.min(1, dt * 7)
 }
@@ -160,7 +163,7 @@ function carryOff(it, w, dt) {
   const [x, y] = flowOf(it, w)
   it.run[0] += x * dt
   it.run[1] += y * dt
-  for (const one of w.awake)
+  for (const one of w.among.loose)
     if (one !== w.carried && loose(one) && one.wet && middleIn(it, one)) shove(w, one, x * dt, y * dt)
 }
 function sweep(it, w, h, dt) {
@@ -206,7 +209,7 @@ export const vesselKind = {
     if (dy) lift(it, w, dy, dt)
     if (dy || it.ends) fill(it, w)
     if (it.ice) freeze(it, w, dt)
-    if (it.two) for (const one of w.awake) if (one !== w.carried && loose(one)) shelve(it, w, one)
+    if (it.two) for (const one of w.among.loose) if (one !== w.carried && loose(one)) shelve(it, w, one)
   },
   push(it, w, h, input, dt) {
     if (it.flow) sweep(it, w, h, dt)

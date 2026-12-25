@@ -13,6 +13,7 @@ Everything shown here stands in `tests/lands/benches/guide-look-and-sound.js`, a
 | one piece of furniture                             | [`decor`](#decor)                                                                                                                               |
 | a picture of a place: a map, a model, a television | [`small`](#small)                                                                                                                               |
 | a painted detail inside `life` or a kind           | [`still`](#still)                                                                                                                               |
+| somewhere to sit, a voice behind a wall, a drip    | [places](#places-that-are-something-by-themselves)                                                                                              |
 | something nearer than she is                       | `near` of a thing, or [`look.front`](#looklife-and-lookfront)                                                                                   |
 | a thing that makes a noise when something happens  | [`w.noise`](#wnoise)                                                                                                                            |
 | … that creatures and listening things must hear    | [`w.call`](#wcall)                                                                                                                              |
@@ -54,6 +55,7 @@ What `<land>/look.js` exports and the land names as `look`.
 | `country`                   | `false` | `true`: the woods and hills of the old road stay behind the open air of the land                                                                                                                                                                                                                                                             |
 | `repeats`                   | none    | every so many px ground and wall look the same again, see [shift](strange.md#shift)                                                                                                                                                                                                                                                          |
 | `backdrop`, `front`, `life` | none    | `(ctx, scene) => void`, every frame                                                                                                                                                                                                                                                                                                          |
+| `former`                    | none    | `(b, view) => void`: the distance behind the open air of the old page, in the window of the handheld. `view` has `x`, `y`, `w`, `h` of the window in world px, `world`, `land` and `t`. Any colour is sorted into the four `tones` of `paint/oldpage.js`; whoever paints with those gets exactly them. Without it there are only clouds      |
 | `beyond`                    | none    | `{ left, top, right, bottom }`: the backdrop goes on so many pixels past the land. Without it the land and the woods of the old road mingle in patches there, 330 px deep at its sides, as far as it stands over the ground of the road. With `rock: true` it is the rock of its edge that goes on, each side with the page that shows there |
 | `fringe`                    | none    | `[{ at, size, frays: 'left top' }]`: single pieces of the land's rock past its edge, in its squares, where the old road or a neighbour leaves no room for `beyond`. They crumble away on the sides that `frays` names                                                                                                                        |
 | `air`                       | `true`  | `false`: no beams, mist and motes of the old road's woods                                                                                                                                                                                                                                                                                    |
@@ -264,7 +266,7 @@ From `../kit/paint/edges.js`, for `look.passes` before the fittings: nothing end
 
 `torn({ edge, most, straight })` lets the wall behind `.` break off unevenly in the `:` squares beside it. `edge` is the colour of the line along the break (`null` for none), `most` how far it reaches into the open, up to 15 px. `straight(s)` says whether it ends in a frame at this square instead.
 
-`seams({ over, edge, most })` lays one ground unevenly over the other. `over(a, z)` says whether material `a` covers the edge of `z`.
+`seams({ over, edge, most })` lays one ground unevenly over the other. `over(a, z)` says whether material `a` covers the edge of `z`, up to 15 px far and only where the two squares touch. For a wider border mix the two in the `tone` of a material of your own.
 
 ```js
 passes: [torn({ edge: '#0a0e20' }), seams({ over: (a, z) => a > 3 && z === 1 }), fittings(), growth()]
@@ -289,6 +291,8 @@ Keep all of it a little lighter than `deep` and no more, or somebody takes it fo
 
 ### A pass of your own
 
+The ground is painted in cells of 256 px, and `b.rnd` begins anew in each: a drawing that reaches over the edge of a cell and asks `b.rnd` for its shape breaks there. Take `s.chance()` of its own square, or `speck` and `drift` of the place in the world (`kit/paint/raster.js`), which are the same from both sides.
+
 `(b, spot, kinds, scene) => void`, run for every square near a cell. It draws once, so nothing in it moves and nothing in it shines.
 
 | of `spot`                         |                                                                                                               |
@@ -312,6 +316,23 @@ The brush `b` (`src/art/brush.js`) has `d(color, x, y, w = 1, h = 1)`, `line(col
 | `plum`   | `#3a3656` | `rose`  | `#bf7161` |
 | `violet` | `#555073` | `peach` | `#ffcc87` |
 |          |           | `cream` | `#fff3bb` |
+
+## Where two lands meet
+
+A land has nothing to do for it. Where its squares touch those of another, rock and walls of the one reach up to 44 px into the other along a ragged line, with crumbs of each beyond it, and their backdrops go over into each other in flat banks of haze, 180 px to each side. Only the colours change: a square stays rock or air, floors and edges stay where they are, and what the passes draw (grass, roots, boards) still ends with its own land. So keep large things buried in the rock four squares away from the end of a land, or they are cut off there.
+
+What two lands need beyond that stands in `src/lands/borders.js`, one line for a pair:
+
+| field    | default | what it does                                                                                            |
+| -------- | ------- | ------------------------------------------------------------------------------------------------------- |
+| `wide`   | 44      | how far rock and walls reach over, 0 for a straight line behind a mast or a gate                        |
+| `sky`    | 180     | how far the backdrops do                                                                                |
+| `middle` | 0       | where the middle of that lies, in pixels to the right of the line or below it                           |
+| `torn`   | 0       | a sheet of paper that ends: one torn line through everything, its light edge so many pixels wide        |
+| `hem`    | none    | under rock that ends over open air: `'crowns'` of trees with their trunks, or a bank of `'cloud'`       |
+| `tones`  | none    | colours of the hem, the farthest first and the light last, or `[{ tones, shows(w) }]` for several hours |
+
+Look at it from both sides with `node tools/lands/borders.mjs <folder> <land>`. The painting is in `kit/paint/`: `borders.js` (who touches whom, and which of the two a place looks like), `joint.js` (rock and walls of the neighbour), `skies.js`, `hems.js`.
 
 ## Things that stand and move
 
@@ -346,6 +367,35 @@ const post = decor({
 ```
 
 It is no floor, no wall, no weight, and does not wait for a signal. For a table she can stand on write a kind with a `box` ([recipe 8](#8-floors-that-sound)).
+
+### `toy`
+
+`import { toy } from '../kit/parts/toy.js'`
+
+Something small that answers when she presses E and is what it was before. Nothing is kept and nothing hangs on it: for everything in a room that looks as if it would answer. Whatever matters goes before it when both are in reach.
+
+| option             | default    |                                                                                                                                                                                                                          |
+| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `w`, `h`           | needed     | px                                                                                                                                                                                                                       |
+| `paint`            | needed     | `(b, x, y, u, it, t)`, every frame, `x`, `y` its foot. `u` goes from 0 to 1 while it answers and is 0 otherwise; with reduced motion it is 0.5 for as long as that lasts. `it.times` counts, for whatever has two states |
+| `does(it, w, h)`   | none       | once with E: a sound, a call, dust, `w.glance`                                                                                                                                                                           |
+| `word`             | `'Touch'`  | on the button, one of `prompts` in `words.js`                                                                                                                                                                            |
+| `lasts`, `busy`    | `1`, `0.6` | seconds, and the part of them in which it cannot be touched again                                                                                                                                                        |
+| `lives(it, w, dt)` | none       | every step                                                                                                                                                                                                               |
+
+```js
+const drawer = still(20, 16, (b, w, h) => b.d('#9f514b', 0, 0, w, h))
+at(12, 35, toy({
+  w: 20,
+  h: 16,
+  word: 'Open',
+  does: (it, w) => void w.noise('till', it.x, it.y),
+  paint(b, x, y, u) {
+    drawer(b.ctx, x, y)
+    b.d('#fff3bb', x - 7, y - 9, 14, 3 + Math.round(5 * Math.sin(u * Math.PI)))
+  },
+})),
+```
 
 ### `still`
 
@@ -455,6 +505,80 @@ What the pictures of the bench showed:
 
 Look at it with `node tools/lands/shoot.mjs out.png --land <land> --at=x,y`, and again with `--size 390x844` for a phone and with `--hour 23` if there is sky. Turned small, the way must still be visible.
 
+## Places that are something by themselves
+
+They stand in `parts/places/` and draw little or nothing: the land paints what one sees there.
+
+### `seat`
+
+Somewhere to sit. With E she sits on it and stays, any key gets her up. The world grows quiet round her as when she sits on the ground, so whatever waits for that works here too.
+
+| option                       | default          | meaning                                                                                                              |
+| ---------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `high`                       | 10               | pixels from the ground to the seat                                                                                   |
+| `face`                       | the way she came | -1 or 1, the way she looks from there                                                                                |
+| `on`, `at`                   | none             | the `id` of another thing and where on it, `[dx, dy]` or `(host) => [dx, dy]`: the seat goes along, and she with it  |
+| `draw(b, x, y, w, t)`        | nothing          | paints it, `x`, `y` being the ground under its middle; by itself it lies over a bench or a wall the land has painted |
+| `during(it, w, seconds, dt)` | none             | in every step she sits there                                                                                         |
+| `creaks`                     | `'creak'`        | the sound of sitting down                                                                                            |
+
+```js
+at(20, 15, seat({ high: 11, face: -1 }))
+```
+
+She does not sit down with something on her head. To make her lie, or to take her along a line, build a ride.
+
+### `reached`
+
+A place that is an answer in itself. Once she has stood there it is found for good, with the ring that every finished thing sends out. It draws nothing, so something else has to say why one goes there.
+
+| option         | default | meaning                                                                |
+| -------------- | ------- | ---------------------------------------------------------------------- |
+| `id`           | needed  | its name in the save                                                   |
+| `sets`         | none    | a signal, kept                                                         |
+| `wide`, `tall` | 3, 3    | squares; its own is the middle of the lowest row                       |
+| `sits`         | 0       | she has to sit there for so many seconds, on the ground or on a `seat` |
+
+```js
+at(30, 6, reached({ id: 'roof', sets: 'was-up-there' }))
+```
+
+It wants her feet on the ground, or a seat. A place on the old page needs `era: 'then'`; any other does not count while she looks through the handheld.
+
+### `overheard`
+
+Voices from the other side of a wall, from under a floor, out of a pipe. Whoever stays near hears one line after another. Let a crack, a lit chink or a pipe show where they come from.
+
+| option           | default     | meaning                                                      |
+| ---------------- | ----------- | ------------------------------------------------------------ |
+| `says`           | needed      | a line or a list, out of the texts of the land               |
+| `near`           | `[100, 70]` | pixels to the side, and up or down, in which it is heard     |
+| `first`, `every` | 1, 24       | seconds before the first line, and from one line to the next |
+| `once`           | false       | the list is said to its end and not again                    |
+
+```js
+at(14, 8, overheard({ says: ['He is late again.', 'He always is.'], near: [120, 60] }))
+```
+
+It waits while somebody else is speaking.
+
+### `drip`
+
+Water that drips from the roof over its square, onto the ground or whatever solid thing stands under it: a crate, a lift, a stone.
+
+| option              | default         | meaning                                                                       |
+| ------------------- | --------------- | ----------------------------------------------------------------------------- |
+| `every`, `after`    | 2.6, half of it | seconds from drop to drop, and before the first, so that two do not keep step |
+| `puddle`            | true            | a small puddle under it; false over water, a bucket or grass                  |
+| `onDrop(it, w, on)` | none            | whenever one arrives; `on` is the thing it fell on, or null                   |
+| `tones`             | water           | the colour of the drop, and of the light on it                                |
+
+```js
+at(9, 15, drip({ every: 3, when: 'rain-tank' }))
+```
+
+With `when` it is dry until the signal is on. For the sound alone there is [air](#air).
+
 ## Sound of a land
 
 `sound` in the definition of the land. Without it one of the nineteen lands has the music written for its id; any other gets that of `between`.
@@ -510,7 +634,11 @@ const loft = {
 
 `breath` is moving air (pitch, narrowness, level), `hum` a held note (key, level), `small` what is heard now and then (voice, seconds between, level, and `'day'`, `'night'` or `'rain'`), `music` how much of the music is left. None of them has to be there.
 
+Where a room has several, write `air: (w, land) => …`, asked every frame, and give back a name or one of a few lists that stay the same: a new list begins its small sounds again.
+
 Birds and crickets keep to their hour by themselves. A room without its own `air` has that of the land, also when it lies outdoors: give it `air: 'open'`.
+
+The last word may also be `'wind'` for an exposed gust. `after: 'behind:steps'` gives the room a visitor heard only after 9–18 seconds of uninterrupted listening. Getting up restarts the wait. Its next visit takes 38–80 seconds. Keep clues on visible things. The air never calls a listener or draws a ring.
 
 ### Music by place
 
@@ -525,6 +653,7 @@ Birds and crickets keep to their hour by themselves. A room without its own `air
 | `tune`  | none     | phrases as above, or the name of [a tune](strange.md#tunes)              |
 | `whole` | `0`      | 1 brings back the notes that `gaps` left out                             |
 | `swap`  | `0`      | 1 lets the bass have the tune                                            |
+| `stays` | `0`      | how much stays while she sits; as a rule nearly all of it goes           |
 
 Levels glide within a second, `rate`, `shift` and `tune` wait for the next bar. So the function only says what should be, never how it gets there. It must not set anything.
 
@@ -538,7 +667,24 @@ Phrases come from `../sound/phrases.js`: `own({ 0: 0, 4: 2, 8: 4 }, 50, 47)` put
 
 ### Steps
 
-`dirt grass stone wood metal mud sand snow ice paper square water`, by material in `sound.steps`. A thing with a `box` is wood, unless its kind or the thing says `steps: 'metal'`. Natural ground under the open sky turns to `snow` and, if it was dirt or grass, to `mud` with the weather.
+`dirt grass stone wood metal mud sand snow ice paper square water`, by material in `sound.steps`. A thing with a `box` is wood, unless its kind or the thing says `steps: 'metal'`. `steps: { 1: 'grass', pages: { coarse: { 1: 'square' } } }` says what the same ground is on another [page](strange.md#pages). Natural ground under the open sky turns to `snow` and, if it was dirt or grass, to `mud` with the weather.
+
+Ground can change with the page. For instance `steps: { 1: 'grass', pages: { coarse: { 1: 'square' } } }` keeps the grass everywhere else.
+
+The game follows her travel, speed, direction, fall, hands and load. To time a contact to a particular movement, ask once in its simulation step, never from paint.
+
+```js
+w.noise('grip', h.x, h.y, { material: 'rope' })
+w.noise('drop', h.x, h.y, { material: 'wood', weight: 2 })
+```
+
+With `material`, the acts are `step start turn stop jump land crawl slide wade swim grip lift drop throw`. Take any floor above, `rope` or `ladder`. Weight 0.5 is light, 1 her own, 2 heavy. A nearby marked contact replaces the inferred one that frame. Keep the original `w.call` or `w.play` and visible answer for a puzzle.
+
+### Listening levels
+
+The road and lands share the same output. Leave a walking scene around −26 to −21 dBFS RMS and a close effect around −18 to −9 dBFS peak. The browser gives quiet samples about 14 dB of gain and rounds peaks below −2 dBFS. The desktop uses lower gain, short overlapping notes for held sounds, a lowpass for noise and two repeats for a cave. Check with `listen.mjs` and the browser test in `tests/lands/kit/mix.test.mjs`. Do not raise a quiet room just to meet a number.
+
+Let a high pitched strike decay early. The voiced part over 640 Hz lasts at most 180 ms before distance effects. A bare high call can carry a lower octave. Keep the given pitch and spacing of puzzle notes. Test the whole run, especially where the highest note repeats.
 
 ## Voices
 
@@ -547,8 +693,8 @@ Nearly 300 names, all in `src/lands/sound/voices/`. A name that contains a known
 |                |                                                                                                                                                                                                                                                                                                                               |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | stuff          | `thud crack rustle pop wood hollow stone slab rubble iron clank brass chain coin glass cloth flap paper rope twang snap scrape spring creak clack settle knock muffled loosen shut heave porcelain spoon cards chalk pencil scissors bough hull halyard wires thread needle glass-slide slide-seat cloak envelope thud-above` |
-| hands          | `operate lift drop throw stack light camp gear found secret square mend read leaf ride locked plug unplug`                                                                                                                                                                                                                    |
-| machines       | `door gate lever switch plate gears ratchet tick tock steam pump motor wheels brake horn train far-train engine spark fuse slide open close joint kettle puff typewriter stamp punch sewing flaps`                                                                                                                            |
+| hands          | `headphones pads umbrella fold-up operate lift drop throw stack light camp gear found secret square mend read leaf ride locked plug unplug`                                                                                                                                                                                   |
+| machines       | `door gate lever switch button crank cord plate gears ratchet tick tock steam pump motor wheels brake horn train far-train engine spark fuse slide open close joint kettle puff typewriter stamp punch sewing flaps`                                                                                                          |
 | water, weather | `splash water drip plip pour bubble swim lapping rain fire flare fizzle wind gust whoosh thunder ice ice-creak freeze thaw level canopy turn-over sand hours`                                                                                                                                                                 |
 | animals        | `mouse mole bird crow owl gull heron wings frog cricket bee bat moth cat fox goat fish crab roar growl giant scuttle dig chew lick slither puffin goose duck dog starling swallow pigeon lark cuckoo whale hooves turtle otter newt purr snail heron-step`                                                                    |
 | people         | `talk voice snore hum giggle sigh hiccup steps footfall whistle jump land great-breath hush inhale applause clap sneeze cough kiss sip`                                                                                                                                                                                       |
@@ -568,7 +714,7 @@ Which of the five ways to make a sound:
 | `w.hold`  | as long as it is asked for | no                         | no                      | no         |
 | `source`  | again and again            | no                         | only with `hidden`      | no         |
 
-Rock between her and the place dulls all of them. What `use` returns has a sound too: `'operate'`, `'lift'`, `'drop'`, `'throw'` and `'play'` keep quiet if a sound of your own begins within 90 px of her in the same moment, all others (`'light'`, `'read'` …) are heard besides yours.
+Rock between her and the place dulls all of them. What `use` returns has a sound too. The matching voice takes precedence. `operate` and `play` also keep quiet when something close has answered.
 
 ### `w.noise`
 

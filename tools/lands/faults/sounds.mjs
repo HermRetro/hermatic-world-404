@@ -2,6 +2,7 @@
 // a cave, an unknown sound that lasts a drone. So a typing mistake is only found by looking for it, which is here.
 import ts from 'typescript'
 import { airs } from '../../../src/lands/sound/airs.js'
+import { acts } from '../../../src/lands/sound/contact.js'
 import { holds } from '../../../src/lands/sound/held.js'
 import { places } from '../../../src/lands/sound/places.js'
 import { voiceNamed, voices } from '../../../src/lands/sound/voices.js'
@@ -75,7 +76,7 @@ export function soundsIn({ file, code }) {
       case 'hold':
         return note(namesOf(first), true)
       case 'noise':
-        return note(namesOf(first))
+        return note(namesOf(first).filter((one) => !given(how, 'material') || !acts.has(one.text)))
       case 'call':
         // What it is called does not matter to her ears if it says how it sounds.
         return given(how, 'sound') || note(namesOf(first).filter((one) => !trodden.has(one.text)))
@@ -102,6 +103,8 @@ function* inAir(air) {
     if (!has(airs, air)) yield 'there is no air ' + air + meant(air, Object.keys(airs))
     return
   }
+  // What it may say while the game runs is for the ears.
+  if (typeof air === 'function') return
   for (const [name] of air?.small ?? []) if (!sings(name)) yield 'in its air ' + noVoice(name)
 }
 function* inMusic(music) {
@@ -116,8 +119,10 @@ function* inSound({ like, air, steps = {} } = {}) {
   if (like !== undefined && !has(places, like))
     yield 'no place sounds like ' + like + meant(like, Object.keys(places))
   yield* inAir(air)
-  for (const under of Object.values(steps))
-    if (!has(voices, 'step ' + under)) yield 'nobody hears steps on ' + under
+  const { pages = {}, ...everywhere } = steps
+  for (const under of [everywhere, ...Object.values(pages)].flatMap((one) => Object.values(one)))
+    // A ground that swallows her steps says false.
+    if (under !== false && !has(voices, 'step ' + under)) yield 'nobody hears steps on ' + under
 }
 
 /** The same for what a land and its rooms say about their air, their music and the ground under her feet. */

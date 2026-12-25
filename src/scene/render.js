@@ -262,9 +262,9 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   const seen = g.wild ? country.past(g, { ox, oy, W, H }) : { road: true, sky: true }
   if (seen.sky) shiftSky(0, t, ox - slid - opening(W), sky)
   const offset = Math.round((opening(W) - view.x) * 1.55 + (spawnX - h.x) * 1.44)
-  // Far above the bridge it stays behind like everything else down there.
+  // Far above the bridge it stays behind like everything else down there, and in the lands below it is gone.
   const drop = Math.max(0, -oy - 120)
-  const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W && drop < H
+  const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W && drop < H && oy < H
   scene.classList.toggle('at-bridge', atBridge && Math.abs(offset) < W * 0.52)
   if (title && whole !== mended(g)) title = figures(layout, (whole = !whole))
   if (atBridge && title) ctx.drawImage(title, offset, drop)

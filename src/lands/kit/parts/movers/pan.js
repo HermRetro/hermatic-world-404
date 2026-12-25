@@ -1,6 +1,7 @@
 import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
-import { toward, dust } from '../machinery.js'
+import { toward } from '../../numbers.js'
+import { dust } from './machinery.js'
 import { renamed } from '../../renamed.js'
 import { body, machine, tell } from './shared.js'
 

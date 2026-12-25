@@ -1,5 +1,6 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { defaultMovement, terminalSpeed } from '@hermretro/hermatic-engine/physics/collision'
+import { wayOf } from './keys.js'
 import {
   borne,
   crouch,
@@ -9,16 +10,16 @@ import {
   loosen,
   mind,
   remember,
-  sense,
   shiftX,
   shiftY,
   slopeUnder,
   stature,
   strike,
 } from './body.js'
+import { sense } from './sense.js'
 import { grab, hang } from './climb.js'
 import { about, standing, steepest } from './floors.js'
-import { lightens } from './parts/loads/side.js'
+import { lightens } from './world/bearing.js'
 import { size } from './tiles.js'
 
 const coyote = 0.085
@@ -49,7 +50,6 @@ const burden = (w, h) => (lightens(w, h) ? 0 : (w.carried?.weight ?? 0))
 const pace = (w, h) => Math.max(0.5, 1 - 0.12 * burden(w, h))
 const spring = (w, h) =>
   lightens(w, h) ? buoyed.jump : defaultMovement.jumpSpeed * clamp(1.1 - 0.1 * burden(w, h), 0.7, 1)
-const wayOf = (input) => Number(!!input.right) - Number(!!input.left)
 
 /**
  * Follows the Down key. `h.downFor` is how long it has been held, `h.tapped` is true in the step in which

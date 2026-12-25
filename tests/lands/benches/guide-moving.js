@@ -1,6 +1,6 @@
 import { look } from '../../helpers/look.js'
 import { at } from '../../../src/lands/kit/place.js'
-import { toward } from '../../../src/lands/kit/parts/machinery.js'
+import { toward } from '../../../src/lands/kit/numbers.js'
 import { ball } from '../../../src/lands/kit/parts/loads/ball.js'
 import { barrel } from '../../../src/lands/kit/parts/loads/barrel.js'
 import { chair } from '../../../src/lands/kit/parts/loads/chair.js'
@@ -14,6 +14,7 @@ import { loaf } from '../../../src/lands/kit/parts/loads/loaf.js'
 import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
 import { roadsign } from '../../../src/lands/kit/parts/loads/roadsign.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
+import { coil } from '../../../src/lands/kit/parts/gates/coil.js'
 import { cracked } from '../../../src/lands/kit/parts/gates/cracked.js'
 import { door } from '../../../src/lands/kit/parts/gates/door.js'
 import { gate } from '../../../src/lands/kit/parts/gates/gate.js'
@@ -42,7 +43,8 @@ import { walker } from '../../../src/lands/kit/parts/movers/walker.js'
 import { wheel } from '../../../src/lands/kit/parts/movers/wheel.js'
 import { belt } from '../../../src/lands/kit/parts/currents/belt.js'
 import { draft } from '../../../src/lands/kit/parts/currents/draft.js'
-import { gust, thermal, washing } from '../../../src/lands/kit/parts/winds.js'
+import { gust, thermal } from '../../../src/lands/kit/parts/currents/winds.js'
+import { washing } from '../../../src/lands/kit/parts/currents/washing.js'
 import { piece, spotOf } from '../../../src/lands/kit/parts/pieces/index.js'
 import { exchange } from '../../../src/lands/kit/parts/sockets/exchange.js'
 import { fed } from '../../../src/lands/kit/parts/sockets/fed.js'
@@ -210,6 +212,18 @@ const land = (id, rooms, things = []) => ({ id, at: origin, look, rooms, things 
 /** The land of one example. */
 export const example = (name) =>
   land('guide-' + name, [{ at: [0, 0], map: plain(grounds[name]) }], examples[name])
+
+/** Two ropes to let down, played in tests/lands/kit/places.test.mjs: a ledge up to column 12, seven squares high. */
+export const coils = land(
+  'guide-coils',
+  [{ at: [0, 0], map: plain(lowered(7, 1, 12).map(([row, ...rest]) => [row + 9, ...rest])) }],
+  [
+    // The ground ends after column 12, and the cellar lies seven squares below.
+    at(12, 9, coil({ id: 'cellar-rope', long: 6, beside: 1 })),
+    // It hangs in the shaft and falls when somebody above has been met.
+    at(30, 2, coil({ id: 'shaft-rope', long: 12, hook: true, when: 'friend' })),
+  ],
+)
 
 // Three small pictures on the wall: what the dials have to show.
 const clue = {

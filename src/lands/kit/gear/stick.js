@@ -1,15 +1,16 @@
-import { fits, sense } from '../body.js'
+import { fits } from '../body.js'
+import { sense } from '../sense.js'
 import { boxFits } from '../boxes.js'
 import { tumble } from '../parts/loads/tumble.js'
 import { flame, spread, tinder } from '../parts/fire/flames.js'
-import { hands } from '../../stance.js'
+import { hands } from '../stance.js'
 import { ink, rose, peach } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { prompts } from '../../words.js'
 
 // A burning stick from a fire: light and heat for as long as it lasts, which
 // can be read from its length and its flame. It lights whatever it brushes.
-export const burning = 12
+const burning = 12
 const longest = 15
 const smoke = ['#8993ae', '#555073']
 

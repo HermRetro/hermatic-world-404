@@ -136,6 +136,19 @@ test('A land may bring an air of its own, and a room another', (t) => {
   assert.equal(bed(quiet), 0)
 })
 
+test('The air of a room may ask what the land is like now', (t) => {
+  const loft = { small: [['thud', 0.5, 1]] }
+  const still = { small: [] }
+  const air = (w, land) => (w.on(land, 'gale') ? loft : still)
+  const { live, notes, w } = listening(t, { def: { ...bench, rooms: [{ ...bench.rooms[0], air }] } })
+  const thuds = () => notes('effects').length
+  live('', 600)
+  const before = thuds()
+  w.set(w.lands.get(bench.id), 'gale', true)
+  live('', 600)
+  assert.ok(thuds() - before > before + 2)
+})
+
 test('Sounds come from where they are, and rock makes them dull', () => {
   const { w, h, run } = open(bench, { x: 16520, y: 6660 })
   run('', 30)
@@ -173,6 +186,29 @@ test('Sitting still takes the headphones off: music fades, hidden sounds come up
   assert.ok(notes('effects').length)
   live('', 480)
   assert.ok(mix().music > loud * 0.9)
+})
+
+test('What is hidden keeps quiet until she listens, wherever it stands', () => {
+  // 29 places in a row, because how long it waits comes from its place.
+  for (let dx = 0; dx < 29; dx++) {
+    const { w, h, run, thing } = open(bench, { x: 16600, y: 6660 })
+    const it = Object.assign(thing('b'), { homeX: 16592 + dx, homeY: 6660 })
+    const heard = []
+    w.noise = (name) => void heard.push(name)
+    it.x = h.x
+    run('', 240)
+    assert.ok(!heard.includes('knock'), 'silent while she stands, moved by ' + dx)
+  }
+})
+
+test('Where a place says that its music stays, it does while she sits', (t) => {
+  const def = { ...bench, music: () => ({ stays: 1 }) }
+  const { w, live, mix } = listening(t, { def })
+  live('', 600)
+  const loud = mix().music
+  live('down', 480)
+  assert.equal(w.quiet, 1)
+  assert.ok(Math.abs(mix().music - loud) < loud * 0.02, mix().music + ' of ' + loud)
 })
 
 test('Few sounds begin at once and the same one wears off', (t) => {
@@ -236,8 +272,64 @@ test('The old trails and the lands hand the music over on one clock', (t) => {
   for (let i = 0; i < 480; i++) sound.update(trail, step)
   assert.ok(!messages.some((one) => one.type === 'stop'))
   assert.ok(Math.min(...notes('music').map((one) => one.scoreAt)) >= clock)
-  assert.ok(Math.abs(mix().music - 0.52 * 0.76) < 0.001)
+  assert.ok(Math.abs(mix().music - 0.76) < 0.001)
   messages.length = 0
   live('', 600)
   assert.ok(notes('music').length && !messages.some((one) => one.type === 'stop'))
+})
+
+test('Her headphones work on the road even with nothing calling out', (t) => {
+  const { g, w, sound, mix } = listening(t)
+  const road = newGame()
+  road.started = true
+  road.wild = g.wild
+  const advance = (quiet, ticks) => {
+    w.quiet = quiet
+    for (let i = 0; i < ticks; i++) sound.update(road, step)
+    return mix().music
+  }
+  const before = advance(0, 60)
+  const middle = advance(1, 36)
+  assert.ok(middle < before && middle > before * 0.3)
+  assert.ok(advance(1, 120) < before * 0.02)
+  assert.ok(advance(0, 120) > before * 0.99)
+})
+
+test('Felt stops contact, held sounds and the score without saving up a reply', (t) => {
+  let closed = false
+  const def = { ...bench, hears: { deaf: () => closed } }
+  const { w, h, live, notes, mix, once } = listening(t, { def })
+  live('', 60)
+  closed = true
+  live('', 60)
+  assert.equal(mix().music, 0)
+  live('right', 36)
+  live('down', 240)
+  w.noise('knock', h.x, h.y)
+  w.hold('organ', { id: 'pipe', pitch: 0, gain: 1 })
+  once()
+  assert.equal(notes('effects').length, 0)
+  assert.equal(w.noises.length, 0)
+  live('', 60)
+  closed = false
+  live('', 240)
+  assert.ok(mix().music > 0.2)
+  w.noise('knock', h.x, h.y)
+  once()
+  assert.ok(notes('effects').length)
+})
+
+test('Four notes arriving together at one stone keep their four attacks', (t) => {
+  const { w, h, live, once, notes } = listening(t)
+  live('', 60)
+  const tones = [0, 2, 4, 1]
+  for (const note of tones) w.noise('glass-note', h.x, h.y, { note })
+  once()
+  for (const note of tones) {
+    const hz = voiceOf('glass-note', { note })[0].hz
+    assert.ok(
+      notes('effects').some((one) => one.hz === hz),
+      String(hz),
+    )
+  }
 })

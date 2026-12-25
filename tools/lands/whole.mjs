@@ -37,7 +37,8 @@ export function promisesOf(id) {
   return [
     ...placed('square:', 'lies'),
     ...placed('hole:', 'home'),
-    ...named('great square:', greats[id] && [id]),
+    // By the signal that it sets once it is home.
+    ...named('road/home-', greats[id] && [id]),
     ...named('great hole:', id === 'road' ? Object.keys(greats).filter((art) => greats[art].home) : []),
     ...fires.filter(({ land }) => land === id),
     // Where she stands there. The post, the pole or the platform itself is a few steps beside it.
@@ -60,8 +61,8 @@ const [cut, wound, heavy] = [hole({}), greatHole({ art: 'seam' }), big({ art: 's
   ({ kind }) => kind,
 )
 
-// A land may give a great square ways of its own and leave the rest to the kit.
-const sails = (kind) => kind === heavy || Object.getPrototypeOf(kind) === heavy
+// A land may give a great square or a hole ways of its own and leave the rest to the kit.
+const made = (kind, base) => kind === base || Object.getPrototypeOf(kind) === base
 
 /** The names by which the world knows a thing. */
 export function namesOf(it) {
@@ -70,9 +71,9 @@ export function namesOf(it) {
   return [
     /^(page|gear|item|tape|sky|odd|girl):/.test(name) && name,
     kind.square && art && 'square:' + art,
-    kind === cut && art && 'hole:' + art,
+    made(kind, cut) && art && 'hole:' + art,
     kind === wound && 'great hole:' + art,
-    sails(kind) && art && 'great square:' + art,
+    made(kind, heavy) && art && 'road/home-' + art,
     kind.net && it.stop && 'stop:' + kind.net + '/' + it.stop,
     fire && 'fire:' + it.land.id + '-' + fire,
     name === 'tape-' + it.tune && 'tape:' + it.tune,
@@ -86,15 +87,23 @@ function belongings(land) {
   const note = (name, place) => has.set(name, [...(has.get(name) ?? []), place])
   for (const it of land.things)
     // What sits on something that moves is nowhere in particular.
-    for (const name of namesOf(it)) note(name, it.place ? {} : { x: it.homeX, y: it.homeY })
-  for (const it of land.state.behind?.far ?? []) if (/^lantern:/.test(it.name)) note(it.name, it.from)
+    for (const name of namesOf(it))
+      note(name, { when: it.when, ...(!it.place && { x: it.homeX, y: it.homeY }) })
+  // The same lantern can be looked at from several places. The first one is where the world counts it.
+  for (const it of land.state.behind?.far ?? [])
+    if (/^lantern:/.test(it.name) && !has.has(it.name)) note(it.name, it.from)
   return has
 }
+
+// Somebody who moves has a place for his letter in either home, and only one of the two is ever there.
+const either = ([a, b, more]) =>
+  !more && typeof a.when === 'string' && typeof b.when === 'string' && opposite(a.when, b.when)
+const opposite = (a, b) => a === '!' + b || b === '!' + a
 
 // Rewards and what lies in a drawer are no things yet. They are named where they are made.
 const makers = { square: 'square', hole: 'hole', tape: 'tape', sky: 'skySquare', sent: 'letterFor' }
 function mentions(source, name) {
-  const [, kind, own] = /^([^:]*):(.*)$/.exec(name)
+  const [, kind, own] = /^([^:]*):(.*)$/.exec(name) ?? []
   const made = makers[kind] && new RegExp('\\b' + makers[kind] + "\\(\\{[^}]*'" + own + "'")
   return source.includes("'" + name + "'") || !!made?.test(source)
 }
@@ -106,7 +115,7 @@ function finds({ def, source }, land, tell) {
   for (const { name, x, y, near: far = near } of promised) {
     const places = has.get(name)
     if (!places && !mentions(source, name)) tell('has no ' + name)
-    if (places?.length > 1) tell('has ' + name + ' ' + places.length + ' times')
+    if (places?.length > 1 && !either(places)) tell('has ' + name + ' ' + places.length + ' times')
     const [at] = places ?? []
     if (x === undefined || at?.x === undefined) continue
     if (Math.hypot(at.x - x, at.y - y) > far)

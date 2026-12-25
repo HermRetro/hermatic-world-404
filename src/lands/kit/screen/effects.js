@@ -75,7 +75,7 @@ export const living = ['#46568a', '#b9c6ec']
  * - `tones` the two colours of what lives. They come out as `life` and take no other noise
  * - `hush` 0 to 1, or yes and no: so much of the ground is gone, a grain at a time. It eases by itself
  * - `clear` places in the world without snow: up to twelve circles `{ x, y, r }` with an edge of squares, and
- *   up to eight plots `{ left, top, right, bottom }`, whose edge is frayed by up to `fray` pixels
+ *   up to sixteen plots `{ left, top, right, bottom }`, whose edge is frayed by up to `fray` pixels
  * - `shade` 0 to 1: how much of the picture is still to be seen in the snow, as more or fewer light grains.
  *   What was painted lightest, from `bright` on, comes out plain, in the one colour `edge`
  * - `stays` 0 to 1: how much of that light and shade is left in the air while the ground is hushed

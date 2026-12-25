@@ -12,7 +12,7 @@ import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
 import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 import { keyhole } from '../../../src/lands/kit/parts/instruments/index.js'
-import { gust } from '../../../src/lands/kit/parts/winds.js'
+import { gust } from '../../../src/lands/kit/parts/currents/winds.js'
 import body from '../benches/body.js'
 import ground from '../benches/ground.js'
 
@@ -655,6 +655,17 @@ test('Up a ladder under a low roof she comes out on her knees, and stands up whe
   assert.equal(h.low, false)
 })
 
+test('Wherever she takes hold of a rope, she hangs in its middle', () => {
+  const rope = (c, r) => (r >= 20 ? '=' : c === 20 ? '|' : '.')
+  // Rounded, her place lies in the square of the rope a little earlier than she does herself.
+  for (const off of [-0.3, 1, 15.4]) {
+    const { h, run, x } = lane(rope)
+    h.x = x(20) + off
+    run('up', 40)
+    assert.deepEqual([h.hold?.kind, h.x], ['rope', x(20) + 8])
+  }
+})
+
 test('Hanging on a rope she pulls what is in reach of her hands, but lifts and winds nothing', () => {
   const rope = (c, r) => (c === 20 && r > 5 && r < 20 ? '|' : r >= 20 ? '=' : '.')
   const { h, w, land, run } = lane(rope, {
@@ -736,4 +747,13 @@ test('Shut in on all sides she looks for a gap only now and then, and is out soo
   } finally {
     w.plane.filled = filled
   }
+})
+
+test('On her knees she does not get up a step of one square', () => {
+  const { h, run, up } = lane((c, r) => (r >= 20 - (c > 24) ? '=' : '.'))
+  run('down+right', 200)
+  assert.ok(h.low && up() === 0)
+  run('right+jump', 20)
+  run('right', 90, () => !!h.ground)
+  assert.equal(up(), 16, 'on her feet she jumps onto it')
 })

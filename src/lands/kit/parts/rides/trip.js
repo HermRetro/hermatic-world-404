@@ -1,3 +1,4 @@
+import { wayOf } from '../../keys.js'
 import { fits, loosen, stature } from '../../body.js'
 import {
   advance,
@@ -98,7 +99,7 @@ function travel(it, w, h, input, dt) {
 // Which way she wants to go stays decided for as long as she holds the same keys,
 // so a tunnel may turn without turning her back.
 function will(it, trip, input) {
-  const x = Number(!!input.right) - Number(!!input.left)
+  const x = wayOf(input)
   const y = Number(!!input.down) - Number(!!input.up)
   const keys = x * 3 + y
   if (keys === trip.keys) return trip.will
@@ -142,11 +143,24 @@ function go(it, w, h, trip, input, dt) {
   const stopped = advance(it, dt, Math.max(30, top), it.fast * (pushed ? 2.1 : 1.3), goal)
   settle(it, w)
   clatter(art, it, w)
+  if (keptWaiting(it, trip, stopped && !halt && it.way > 0 && goal < it.line.length, dt)) {
+    it.way = -1
+    it.v = 0
+    it.jolt = 0.25
+    w.noise('knock', it.x, it.y)
+    return false
+  }
   return stopped && (halt ?? (it.way < 0 || goal === it.line.length))
 }
 
-// How far it may go: right up to a land that has not arrived yet, and no farther.
+// How far it may go: right up to a land that has not arrived yet, and no farther. If that does not come, for
+// want of a connection perhaps, the ride brings her back to where she got in.
 const margin = 420
+const patience = 12
+function keptWaiting(it, trip, waits, dt) {
+  trip.waited = waits ? (trip.waited ?? 0) + dt : 0
+  return trip.waited > patience
+}
 function waitsAt(it, w) {
   const { length } = it.line
   if (!it.into || w.lands.has(it.into)) return length

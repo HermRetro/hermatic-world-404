@@ -1,7 +1,7 @@
 import { ink, plum, violet, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { still } from '../../paint/decor.js'
-import { mouthX, mouthY, currents } from '../../gear/cable.js'
+import { mouthX, mouthY, currents } from '../../gear/plugs.js'
 import { brass, glass } from './tones.js'
 import { send } from './flow.js'
 import { prompts } from '../../../words.js'

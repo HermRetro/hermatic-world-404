@@ -1,5 +1,6 @@
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
-import { heightOf, sense } from '../../body.js'
+import { heightOf } from '../../body.js'
+import { sense } from '../../sense.js'
 import { holds, skins } from '../../world/water.js'
 import { size } from '../../tiles.js'
 import { drops } from '../currents/shared.js'
@@ -68,13 +69,14 @@ function through(it, h, input, pool, s) {
 
 const heavy = (load) => load && !load.kind.floats && load.weight > 1
 
-// With a stone on her head she sinks to the middle and walks along it. Down swings her round it.
+// With a stone on her head she sinks to the middle and walks along it. Down swings her round it. If she was
+// partly through it already when she took the stone up, she comes back to it on the side she is on.
 function weighed(w, h, input, line, s) {
   const past = (h.y - line) * s
-  if (past < 0 || past > 6) return false
-  h.y = line
+  if (past < 0 || past > heightOf(w, h)) return false
+  h.y = past > 6 ? h.y - 3 * s : line
   h.vy = 0
-  if (input.drop) w.turn(h, !h.turned, { room: true, y: line })
+  if (input.drop && h.y === line) w.turn(h, !h.turned, { room: true, y: line })
   return true
 }
 

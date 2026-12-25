@@ -17,6 +17,7 @@ import {
   summon,
   tube,
 } from '../../../src/lands/kit/parts/rides/index.js'
+import { trestles } from '../../../src/lands/kit/parts/rides/rails.js'
 import bench from '../benches/rides.js'
 
 const [left, top] = bench.at
@@ -188,6 +189,20 @@ test('A buried tube digs no way through the rock, and she arrives all the same',
   // The lamps hang in the tunnel, so where there is none there are no lamps.
   assert.ok(drawn(false) > 0)
   assert.equal(drawn(true), 0)
+})
+
+test('A line stands on as many trestles as it is told to, or on none', () => {
+  const { w, it } = beside('cart')
+  const many = (options) => {
+    let drawn = 0
+    const b = { d: () => drawn++, line: () => drawn++ }
+    const ride = Object.assign(Object.create(it), options)
+    trestles(b, ride, 0, it.line.length, w, { every: 58, depth: 6 })
+    return drawn
+  }
+  assert.ok(many({}) > many({ trestles: 116 }))
+  assert.ok(many({ trestles: 116 }) > 0)
+  assert.equal(many({ trestles: false }), 0)
 })
 
 test('Halfway is somewhere to get off and to get on again', () => {

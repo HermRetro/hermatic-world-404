@@ -47,3 +47,10 @@ export function open(def, things = [], found = []) {
   const w = outside(things, found)
   return { w, land: w.raise(def) }
 }
+
+/** As a game with this save begins: `kept` is what the land remembers, `change` what is different in it now. */
+export function reopen(w, land, { found, kept = {}, change = {} }) {
+  w.restore(found, { [land.id]: kept })
+  for (const [name, value] of Object.entries(change))
+    (name in land.kept ? land.kept : land.state)[name] = value
+}

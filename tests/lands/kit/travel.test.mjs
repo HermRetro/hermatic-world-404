@@ -4,8 +4,10 @@ import { newGame, advance } from '../../../src/game/index.js'
 import { keep, near, prompt, visit } from '../../../src/lands/index.js'
 import { legs, stops } from '../../../src/lands/stops/index.js'
 import { landPack, lands } from '../../../src/stream/rules.js'
-import { summon } from '../../../src/lands/kit/ride.js'
+import { summon } from '../../../src/lands/kit/parts/rides/ride.js'
 import { cart } from '../../../src/lands/kit/parts/rides/index.js'
+import { track } from '../../../src/lands/kit/parts/rides/path.js'
+import { route } from '../../../src/lands/kit/parts/travel/stops.js'
 import { moleStop } from '../../../src/lands/kit/parts/travel/index.js'
 import { floorAt } from '../../../src/trails/atlas.js'
 import { open } from '../../helpers/land.mjs'
@@ -202,14 +204,14 @@ test('The chosen stop is told by its name, when she sits down and whenever the c
   assert.equal(heard.at(-1).startsWith(row.list[row.n].name + ', '), true)
   const alone = at('moles', 'home', { found: [] })
   call(alone)
-  assert.equal(alone.w.beside.text, 'No other stop is known yet.')
+  assert.equal(alone.w.beside.text, 'She knows only this stop.')
 })
 
 test('A pole is bare without her flag, and she has the flag again as soon as she sits', () => {
   const bare = at('balloon', 'home', { found: [] })
   assert.equal(prompt(bare.g), null)
   const world = at('balloon', 'home')
-  assert.equal(prompt(world.g), 'Raise the flag')
+  assert.equal(prompt(world.g), 'Raise flag')
   world.run('use')
   world.run('', 200)
   assert.equal(world.place.raised, 1)
@@ -336,7 +338,7 @@ test('What she carries comes along', () => {
 test('With only the touch buttons there is always a word on the one she needs', () => {
   const world = at('coach', 'home', { raise: [halfway, abroad] })
   const { g, run, h } = world
-  assert.equal(prompt(g), 'Raise the signal')
+  assert.equal(prompt(g), 'Raise signal')
   call(world)
   assert.equal(prompt(g), 'Go')
   choose(world, 'far')
@@ -352,7 +354,7 @@ test('A platform that is still closed says so, and its coach does not come', () 
   world.run('', 400)
   assert.equal(world.place.car, null)
   world.w.set(null, 'travel/stops', true, true)
-  assert.equal(prompt(world.g), 'Raise the signal')
+  assert.equal(prompt(world.g), 'Raise signal')
 })
 
 test('Reduced motion goes the same way, the coach through a cloud', () => {
@@ -490,6 +492,33 @@ test('An ordinary ride calls out, and waits for a land that is not there yet', (
   assert.equal(it.trip, null)
 })
 
+test('A ride to a land that never comes brings her back to where she got in, and sets nothing', () => {
+  const world = open(bench, { x: bench.at[0] + 200, y: bench.at[1] + 270 })
+  const { w, h, land, run } = world
+  const [x, y] = [bench.at[0] + 5 * 16, bench.at[1] + 288]
+  const end = { x: abroad.at[0] + 800, y: abroad.at[1] + 288 }
+  const it = w.add(land, {
+    ...cart({ to: end, into: 'abroad', sets: 'over', brisk: 2 }),
+    x,
+    y,
+    id: 'late',
+  })
+  w.travel.slow = 1e9
+  visit(world.g, { land: 'travel', x, y: y - 4 })
+  run('', 20)
+  run('use')
+  run('', 20)
+  assert.ok(h.ride)
+  it.s = it.line.length - 600
+  run('right', 900)
+  assert.ok(h.ride && it.way > 0, 'first she waits in it')
+  assert.ok(run('right', 1500, () => it.way < 0))
+  it.s = 900
+  assert.ok(run('', 2400, () => !h.ride))
+  assert.ok(Math.abs(h.x - x) < 60)
+  assert.ok(!w.on(land, 'over'))
+})
+
 test('A ride is laid again when the land under its far end arrives', () => {
   const world = open(bench, { x: bench.at[0] + 200, y: bench.at[1] + 270 })
   const { w, land, run } = world
@@ -519,6 +548,24 @@ test('The list of stops is whole: pictures, signals and lines that lead somewher
   }
   const road = stops.find((one) => one.net === 'moles' && one.land === 'road')
   assert.ok(Math.abs(floorAt(road.x, '') - road.y) < 40)
+})
+
+test('Where the house of the Edge has come to stand the coach goes round it, both ways', () => {
+  const w = (held) => ({ travel: { stops, legs }, on: (_, name) => held && name === 'edge/held' })
+  // The house with its hut, and half a coach around it: columns 127 to 152, rows 54 to 60 of that land.
+  const [left, right, top, bottom] = [11712 - 54, 12128 + 54, -316 - 13, -204 + 45]
+  const hits = (held, from, to) => {
+    const points = [route(w(held), 'coach', from, to)[0].points, [[11272, 228]]].flat()
+    if (from === 'edge') points.reverse()
+    const { at, length } = track(points.map(([x, y]) => ({ x, y, bend: 120 })))
+    for (let s = 0; s < length; s += 8) {
+      const { x, y } = at(s)
+      if (x > left && x < right && y > top && y < bottom) return true
+    }
+    return false
+  }
+  assert.ok(hits(false, 'veranda', 'edge'))
+  assert.ok(!hits(true, 'veranda', 'edge') && !hits(true, 'edge', 'veranda'))
 })
 
 test('The tunnel of the moles ends in the earth, also where water lies behind their hill', () => {

@@ -15,15 +15,15 @@ export function light(w) {
   /** Asks everything awake for its light. */
   w.kindle = () => {
     w.lights.length = 0
-    for (const it of w.awake) {
-      const light = w.here(it, false) && it.kind.light?.(it, w)
+    for (const it of w.among.light) {
+      const light = w.here(it, false) && it.kind.light(it, w)
       // A lamp in a place she has not found shines for nobody yet.
       if (!light || w.covered(it)) continue
       // What sits on a lamp takes its share of the light. See `parts/creatures/flock.js`.
       for (const one of [light].flat())
         w.lights.push(it.cover ? { ...one, radius: one.radius * (1 - it.cover) } : one)
     }
-    w.lights.push(...w.gear.lights())
+    for (const light of w.gear.lights()) w.lights.push(light)
   }
 }
 

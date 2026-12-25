@@ -7,7 +7,7 @@
 export const seats = {
   burrows: [-2280, 1124],
   waterworks: [1736, 1540],
-  undercroft: [3256, 1860],
+  undercroft: [3288, 1796],
   mines: [6840, 1860],
   clockwork: [7704, 516],
   canopy: [-3208, -1388],
