@@ -66,7 +66,7 @@ export function splash(w, by, x, y) {
       vy: way * 90,
       spread: 90,
       wide: 7,
-      count: 9,
+      count: 16,
       size: 2,
       life: 0.6,
       gravity: -way * 260,

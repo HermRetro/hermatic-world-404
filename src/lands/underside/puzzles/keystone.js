@@ -25,6 +25,6 @@ function restless(w, it) {
 
 export const keystone = [
   at(40, 4, square({ art: 'underside-1', place: restless })),
-  at(39, 10, hole({ art: 'underside-1', turned: true, layer: 2 })),
+  at(39, 10, hole({ art: 'underside-1', turned: true })),
   arch({ land, col: 36, row: 9, waits: 'home:underside-1', ground: opened }),
 ]

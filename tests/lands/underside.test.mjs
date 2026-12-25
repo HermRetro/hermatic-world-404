@@ -25,7 +25,7 @@ function at(c, r, { turned = false, ...more } = {}) {
 // ---- the ground
 
 // What is waited for and what somebody else will set. Take a name out as soon as it is.
-const later = ['door', 'moon', 'shower-off', 'tide']
+const later = ['moon', 'shower-off', 'tide']
 
 test('Of what check.mjs names only the signals are left that others set', async () => {
   const { def, source } = await load('underside')

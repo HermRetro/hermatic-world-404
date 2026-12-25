@@ -34,7 +34,6 @@ const says = [
   { line: 'moon', test: (w, it) => it.land.state.hoist > 0 && !w.on(it.land, 'moon') },
   { line: 'moonDown', when: 'moon' },
   { line: 'wall', found: 'road/home-underside' },
-  { line: 'swimmer', when: 'swimmer' },
   { line: 'afterLetter', found: 'sent:ren', when: before },
   { line: 'afterLetterIsle', found: 'sent:ren', when: 'door' },
   { line: 'rain', weather: 'rain' },
@@ -78,5 +77,11 @@ export const between = person({
 /** Where his letter stays once he has read it: on the shelf, or beside the fire. */
 export const letters = {
   shelf: letterFor({ who: 'ren', when: before, stays: 'folded', says: { line: 'letter' } }),
-  isle: letterFor({ who: 'ren', when: 'door', stays: 'folded', says: { line: 'letterAfterDoor' } }),
+  isle: letterFor({
+    id: 'letter-ren-isle',
+    who: 'ren',
+    when: 'door',
+    stays: 'folded',
+    says: { line: 'letterAfterDoor' },
+  }),
 }
