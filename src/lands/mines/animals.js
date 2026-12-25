@@ -1,5 +1,6 @@
 import { at } from '../kit/place.js'
 import * as life from '../kit/parts/creatures/index.js'
+import { source } from '../sound/source.js'
 import { errand } from './parts/errand.js'
 import { pointer } from './parts/pointer.js'
 import { shawlMice } from './parts/shawl.js'
@@ -19,6 +20,13 @@ export const animals = [
   at(130, 35, life.mouse({ id: 'mouse-points', range: 60, gathers: false, era: 'now' })),
   at(47, 39, life.snail({ id: 'snail-balcony', way: 1, era: 'now' })),
   at(118, 32, life.moths({ id: 'moths-balcony', count: 8, keen: 200, era: 'now' })),
+  // The trestle has nobody else until somebody sings on it, and it creaks when it thinks itself alone.
+  at(78, 43, life.mouse({ id: 'mouse-trestle', range: 90, gathers: false, era: 'now' })),
+  at(
+    87,
+    47,
+    source({ id: 'trestle-creak', sound: 'creak', every: 17, range: 320, volume: 0.35, free: true }),
+  ),
   at(54, 55, life.frog({ id: 'frog-hall', era: 'now' })),
   at(103, 55, strayLamp({ id: 'stray-lamp', far: 12 * 16, era: 'now' })),
   at(24, 55, pointer({ id: 'mole', era: 'now' })),

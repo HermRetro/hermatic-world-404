@@ -740,28 +740,26 @@ test('Her steps on the gallery lead it along under her, and it does not leave it
 })
 
 test('From below the bucket always comes, and afterwards the hatch is free for good', () => {
-  const all = atTheBed(26)
-  const { h, w, run, one, thing, ends } = all
-  const skip = thing('skip')
-  skip.s = skip.line.length
-  Object.assign(h, { x: 6736, y: 3000 })
-  run('', 20)
+  // The land below is not here: she stands in its rock for a step and is then taken out of it.
+  const below = () => {
+    const all = atTheBed(26)
+    const skip = all.thing('skip')
+    skip.s = skip.line.length
+    Object.assign(all.h, { x: 6736, y: 3000 })
+    return { ...all, skip }
+  }
+  const { w, run, skip } = below()
+  run()
   assert.ok(w.on(null, 'mines/hatch'))
-  assert.equal(
-    skip.parts
-      .find((it) => it.which === 1)
-      .kind.prompt(
-        skip.parts.find((it) => it.which === 1),
-        w,
-      ),
-    'Climb in',
-  )
-  skip.bound = 0
-  run('', 1500)
-  assert.ok(one.freed)
+  const post = skip.parts.find((it) => it.which === 1)
+  assert.equal(post.kind.prompt(post, w), 'Climb in')
+  const called = below()
+  called.skip.bound = 0
+  called.run('', 1500)
+  assert.ok(called.one.freed)
   const later = atTheBed(30, { found: ['mines/old-one', 'on:mines/hatch'] })
   assert.deepEqual(later.ends(), [12, 26])
-  assert.ok(later.hatch() && ends())
+  assert.ok(later.hatch() && called.ends())
 })
 
 test('Its back has a height between two pixels as well', () => {
