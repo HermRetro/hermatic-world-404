@@ -1,5 +1,5 @@
 import { between } from './between.js'
-import { arm, leg, R, shifted, unseen } from './limbs.js'
+import { arm, leg, R, unseen } from './limbs.js'
 
 // How she holds herself, in the cells of her portrait (see figure.js). Every
 // pose has two arms and two legs, the far one first (see limbs.js). That way any
@@ -181,12 +181,15 @@ export const hang = (sway = 0) => ({
 // The cable or rope she swings on, in the middle of her feet: she is close behind it, both hands on it before her
 // chin. `slope` is how far it leans back for every row it goes up.
 const swung = (pose, slope) => {
-  const { crownAt, ...rest } = shifted(pose, 9)
+  const { crownAt, chest = [0, 0], legs } = pose
+  const off = 8
   const along = (row) => R(12 - slope * (22 - row))
   return {
-    ...rest,
-    crownAt: [crownAt[0] + 1, crownAt[1]],
+    ...pose,
+    crownAt: [crownAt[0] + off + 2, crownAt[1]],
+    chest: [chest[0] + off + 1, chest[1]],
     arms: [arm([15, 24], [along(24), 24], 'palm', true), arm([15, 24], [along(20), 20], 'palm')],
+    legs: legs.map((one) => ({ ...one, path: one.path.map(([x, y]) => [x + off, y]) })),
   }
 }
 const loose = (sway) => ({ ...hang(sway), crownAt: [R(-sway / 4), 0], chest: [R(sway / 4), 0] })

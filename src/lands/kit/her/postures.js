@@ -2,9 +2,11 @@ import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ground } from '../../../character/figure.js'
 import * as as from '../../../character/stances.js'
 import { hangs } from './hangs.js'
-import { holding } from '../../../character/holding.js'
+import { clutching, holding } from '../../../character/holding.js'
 import { aloft } from '../../../character/leaps.js'
+import { sunk } from '../../../character/limbs.js'
 import { firm, fits, stature } from '../body.js'
+import { hop } from '../parts/rides/motion.js'
 import { sense } from '../sense.js'
 
 // How she looks where she is not on her feet: on the ground, in the water, on a rope and on whatever holds or
@@ -12,6 +14,7 @@ import { sense } from '../sense.js'
 
 const S = Math.sin
 const R = Math.round
+const arriving = new Set(['stand', 'sit', 'hold', 'crank'])
 
 /** What she has in her hands, or nothing. A load sits on her head and is not in them. */
 export function busy(w, h) {
@@ -147,6 +150,9 @@ export function postures() {
       case 'glide':
         return { name: 'glide', pose: as.glide(R(sway)) }
       case 'climb':
+        // Up over an edge, and then a low step onto it.
+        if (h.hold?.spot && Math.abs(h.y - h.hold.spot.y) < 2)
+          return { name: 'down', pose: sunk(as.stand(), still ? 0 : 4) }
         return ropes.pose(w, h, still)
     }
     return { name: 'stand', pose: holding(busy(w, h), { ...as.stand(breath), sway: wind }) }
@@ -161,16 +167,26 @@ export function postures() {
 
   function held(w, h, still) {
     const { hold } = h
-    if (hold.kind === 'rope') return ropes.pose(w, h, still)
+    if (hold.kind === 'rope') {
+      const { name, pose } = ropes.pose(w, h, still)
+      return { name, pose: clutching(busy(w, h), pose) }
+    }
     // Afloat in her umbrella she sits as she does on the ground.
     if (hold.kind === 'boat') return { name: 'sit', pose: as.sit(rest(w, h, still)) }
     return stanced(w, h, hold, still)
   }
 
   function aboard(w, h, still) {
-    // Getting on and off is a hop.
-    if (h.ride.phase === 'in' || h.ride.phase === 'out') return { name: 'air', pose: aloft(0) }
-    return stanced(w, h, h.ride, still)
+    const { phase, spent = 1 } = h.ride
+    // Getting on and off is a hop: up, over and down.
+    if (phase === 'in' || phase === 'out') {
+      const u = still ? 0.5 : clamp(spent / hop, 0, 1)
+      return { name: 'air', pose: aloft(R((2 * u - 1) * 6) / 6) }
+    }
+    const next = stanced(w, h, h.ride, still)
+    // And her knees give as she arrives in it.
+    const give = still || !arriving.has(h.ride.stance) ? 0 : R(3 * (1 - spent / 0.16))
+    return give > 0 ? { ...next, pose: sunk(next.pose, give) } : next
   }
 
   return {

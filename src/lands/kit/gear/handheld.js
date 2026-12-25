@@ -316,7 +316,7 @@ export function handheld(w) {
     front(b, t) {
       const h = w.hero
       if (!h) return
-      if (mode || playing) inHand(b, h)
+      if (mode || playing || open) inHand(b, h)
       if (playing) sing(b)
     },
     glass(b, t, ctx) {
@@ -337,13 +337,20 @@ export function handheld(w) {
       // Between her hands, on her knees.
       const { front, back } = hands(h)
       const x = Math.round((front.x + back.x) / 2)
-      handset(b, x, Math.max(front.y, back.y), true)
+      handset(b, x, Math.max(front.y, back.y) + 3, true)
       return needle(b, x + h.dir * 14, Math.round(h.y) - s * 30)
     }
-    const up = mode === 'look' || mode === 'close' ? Math.min(1, held / raise) : 0
-    const x = Math.round(h.x) + h.dir * (6 + Math.round(4 * up))
-    const y = Math.round(h.y) - s * Math.round((h.low ? 3 : 9) + (h.low ? 5 : 13) * up)
+    // Out of her pocket and up between her hands. On her knees and on a rope one of them has to do.
+    const up = mode === 'look' || mode === 'close' ? Math.min(1, held / raise) : open
+    const { front, back } = hands(h)
+    const between = h.hold || h.low ? front : { x: (front.x + back.x) / 2, y: Math.max(front.y, back.y) }
+    const pocket = { x: h.x + h.dir * 6, y: h.y - s * 9 }
+    const x = Math.round(pocket.x + (between.x + h.dir * 2 - pocket.x) * up)
+    const y = Math.round(pocket.y + (between.y + s * 6 - pocket.y) * up)
     handset(b, x, y, open > 0)
+    if (up < 1) return
+    // Her fingers around its edges.
+    for (const u of h.hold || h.low ? [-h.dir * 5] : [-5, 4]) b.d('#ffffff', x + u, y - 7, 2, 3)
   }
 
   // Dots come to her from whatever is heard, and five bars fill up.

@@ -1,4 +1,4 @@
-import { arm, clamp, leg, mix, R } from './limbs.js'
+import { arm, clamp, leg, R } from './limbs.js'
 
 // On a rope, a vine or a ladder, on a chain, on the cable. It hangs down before her face and stays in the middle
 // of her feet, and she is close behind it: her hands and her boots are on it, one hand always holds.
@@ -9,9 +9,9 @@ const rope = 12
 const beside = 9
 // The rows in which her hands and her boots take hold, and for how much of the way each of them holds.
 const top = 18
-const pulls = 0.25
-const foot = 26
-const steps = 0.2
+const pulls = 0.27
+const foot = 25
+const steps = 0.23
 
 const part = (u) => ((u % 1) + 1) % 1
 const along = (v, k) => (v < k ? v / k : (1 - v) / (1 - k))

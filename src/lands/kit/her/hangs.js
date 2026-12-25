@@ -18,10 +18,11 @@ export function hangs() {
   let went = -1
   let down = 0
 
-  /** Where the rope ends above her, as a row of her picture. */
+  /** Where the rope ends above her, as a row of her picture. Over an edge her hands are on the edge. */
   function endOf(w, h) {
     const s = sense(h)
-    const { thing, top } = h.hold ?? {}
+    const { thing, top, spot } = h.hold ?? {}
+    if (spot) return ground - (h.y - spot.y) * s
     if (thing) return ground - (h.y - top) * s
     if (!w || h.hold?.kind !== 'rope') return -reach
     let up = 0

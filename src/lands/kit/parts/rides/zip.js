@@ -60,5 +60,10 @@ export const zip = ride({
     b.d(ink, u - 14, v - 1, 29, 4)
     b.d(brass.face, u - 13, v, 27, 2)
     b.d(brass.light, u - 13, v, 27, 1)
+    if (it.trip?.phase !== 'go') return
+    for (const side of [-8, 6]) {
+      b.d(ink, u + side - 1, v - 2, 5, 5)
+      b.d('#ffffff', u + side, v - 1, 3, 3)
+    }
   },
 })

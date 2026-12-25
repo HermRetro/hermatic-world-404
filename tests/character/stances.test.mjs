@@ -16,8 +16,8 @@ import {
 } from '../../src/character/gait.js'
 import { aloft, balancing, landed, pushing } from '../../src/character/leaps.js'
 import { dropping, lifting, tossing, touching } from '../../src/character/acts.js'
-import { climbing } from '../../src/character/climbing.js'
-import { holding } from '../../src/character/holding.js'
+import { climbing, clinging, pull, sliding } from '../../src/character/climbing.js'
+import { clutching, holding } from '../../src/character/holding.js'
 import { stances, hands, act } from '../../src/lands/kit/stance.js'
 import { outline } from '../../src/lands/kit/parts/instruments/index.js'
 import { open } from '../helpers/land.mjs'
@@ -92,7 +92,8 @@ const onGround = {
 }
 const inTheAir = {
   dangle: [-2, 0, 2].map((swing) => as.dangle({ swing })),
-  hang: [-4, -2, 0, 2, 4].map((sway) => as.hang(sway, sway / 3)),
+  hang: [-4, -2, 0, 2, 4].map((sway) => as.hang(sway)),
+  swing: [-4, -2, 0, 2, 4].map((sway) => as.swing(sway, sway / 3)),
   pump: [-1, -0.5, 0.5, 1].map((u) => as.pump(u)),
   glide: [-4, 0, 4].map((sway) => as.glide(sway, 1)),
   tread: steps(14, as.tread),
@@ -102,7 +103,10 @@ const inTheAir = {
   run: walks(196, 22),
   jump: [-1, -0.5, 0, 0.5, 1].map(aloft),
   push: [2, 7, 12].map(pushing),
-  climb: steps(16, climbing),
+  climb: steps(16, (u) => climbing(u)),
+  cling: steps(8, (u) => clinging(u)),
+  slide: [sliding(), sliding(1)],
+  clutch: ['stick', 'look'].map((hold) => clutching(hold, clinging(0))),
 }
 
 test('The poses she always had are the same to the pixel', () => {
@@ -206,10 +210,32 @@ test('A foot that is down stays where it is, at any speed', () => {
   }
 })
 
+test('On a rope a hand that holds stays where it is, and always a hand or a boot holds', () => {
+  const rope = 12
+  const at = (u) => {
+    const { arms, legs } = climbing(u)
+    return [...arms, ...legs].map(({ path }) => path.at(-1))
+  }
+  for (let n = 0; n < pull; n++) {
+    const [before, now] = [at(n / pull), at((n + 1) / pull)]
+    const holds = before.map(([x], i) => x === rope && now[i][0] === rope)
+    // She has come up by one pixel, so whatever holds is one row lower.
+    for (const [i, on] of holds.entries())
+      if (on) assert.ok(Math.abs(now[i][1] - before[i][1] - 1) <= 1, n + ' ' + i)
+    assert.ok(
+      before.some(([x]) => x === rope),
+      'nothing holds at ' + n,
+    )
+  }
+})
+
+test('Her hands go no higher than the rope does', () => {
+  for (const pose of [climbing(0, [26, 99]), clinging(0, [26, 99])])
+    for (const { path } of pose.arms) assert.ok(path.at(-1)[1] >= 26)
+})
+
 test('Her arms are short, and none goes up to what she carries', () => {
-  const poses = Object.entries({ ...onGround, ...inTheAir }).filter(
-    ([name]) => !['hang', 'pump', 'glide'].includes(name),
-  )
+  const poses = Object.entries({ ...onGround, ...inTheAir })
   for (const [name, list] of poses)
     for (const { arms, crownAt } of list)
       for (const { path } of arms) {
