@@ -412,6 +412,9 @@ test('Someone looks out when she knocks', () => {
   run('', 5)
   h.x = pane.x
   run('jump', 25, () => w.target(h)?.it === pane)
+  h.hold = { kind: 'rope' }
+  assert.equal(w.target(h), null, 'from a rope nobody knocks')
+  h.hold = null
   run('use')
   assert.ok(w.time - pane.knocked < 1)
   run('', 240)

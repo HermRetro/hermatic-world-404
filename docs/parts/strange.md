@@ -392,7 +392,7 @@ at(134, 13, hole({ id: 'gap', keep: 'whole', view: 'stars' })),
 | `place`   |            | `(w, it) => [x, y]` holds it on something that moves until she has it                                                            |
 | `runsOff` |            | `{ way: 1, speed: 230 }`: it only runs that way, faster than she (196 px/s), until it is stopped                                 |
 | `tame`    | false      | comes without her sitting                                                                                                        |
-| `trust`   |            | signals or `(w, it) => bool`: until then it never comes                                                                          |
+| `trust`   |            | signals or `(w, it) => bool`: until then it never comes, and with `place` it does not run away either                            |
 | `note`    | its own    | 0 to 4                                                                                                                           |
 
 Sets `square:<art>` once she has it, `home:<art>` once it is home; both are for the whole world. Without `art` only its hole remembers. With `art` it follows her into other lands and through a saved game (`with:<art>`), without `art` it does neither.
