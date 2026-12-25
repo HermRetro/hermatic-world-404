@@ -38,3 +38,15 @@ test('A bank of fog ends before its sides and its foot, and is whole in the midd
   assert.equal(free(320, 100), false)
   assert.equal(cuts(fogfield({ area, edge: 80 }))(320, 262), false)
 })
+
+test('Fog that lies on the ground ends a little below it, wherever the ground is', () => {
+  const area = { left: -400, top: 0, right: 1000, bottom: 900 }
+  const free = cuts(fogfield({ area, foot: 24, ground: (x) => (x < 320 ? 120 : 200) }))
+  for (const [x, y] of [
+    [160, 120],
+    [480, 200],
+  ]) {
+    assert.equal(free(x, y - 8), false, 'fog over the ground at ' + x)
+    assert.ok(free(x, y + 26), 'none in the rock at ' + x)
+  }
+})
