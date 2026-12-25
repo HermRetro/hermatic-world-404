@@ -30,5 +30,5 @@ export const works = [
   at(135, 35, person({ id: 'foreman', look: 'foreman', dy: -5, dx: -5, free: true, says })),
   at(144, 27, belt({ id: 'round', wide: 11, speed: 45, back: 'round', style: 'wood' })),
   at(141, 35, lever({ sets: 'round', style: 'wood' })),
-  at(145, 27, earthworks({ runs: ['lunch', 'round', 'foreman'], sets: 'earth' })),
+  at(145, 27, earthworks({ id: 'earthworks', runs: ['lunch', 'round', 'foreman'], sets: 'earth' })),
 ]

@@ -4,27 +4,30 @@ import { load } from '../../kit/parts/loads/load.js'
 // What lies in the drawers of the seed store. Everything a seed is known by stands in one place.
 const looks = {
   bean(b) {
-    b.d(ink, 1, 2, 3, 5)
-    b.d(ink, 3, 4, 8, 4)
-    b.d(ink, 9, 1, 3, 5)
-    b.d('#9f514b', 2, 3, 2, 3)
-    b.d('#c57351', 3, 5, 7, 2)
-    b.d('#c57351', 9, 2, 2, 3)
-    b.d('#fff3bb', 5, 5, 3, 1)
-    b.d('#ffcc87', 9, 2, 1, 2)
+    b.d(ink, 0, 1, 5, 7)
+    b.d(ink, 2, 5, 13, 6)
+    b.d(ink, 11, 0, 5, 9)
+    b.d('#9f514b', 1, 2, 3, 5)
+    b.d('#9f514b', 3, 6, 11, 4)
+    b.d('#c57351', 4, 6, 9, 2)
+    b.d('#c57351', 12, 1, 3, 7)
+    b.d('#ffcc87', 1, 2, 2, 1)
+    b.d('#ffcc87', 12, 1, 1, 5)
+    for (const u of [5, 8, 11]) b.d('#fff3bb', u, 7, 2, 2)
   },
   cap(b) {
-    b.disk(ink, 6, 4, 5, 4)
-    b.disk('#8993ae', 6, 4, 4, 3)
-    b.d('#c9d7e8', 3, 2, 4, 1)
-    b.d('#59647a', 6, 1, 2, 1)
+    b.disk(ink, 8, 6, 6, 5)
+    b.disk('#8993ae', 8, 6, 5, 4)
+    b.d('#c9d7e8', 5, 3, 5, 2)
+    b.d('#59647a', 7, 2, 3, 2)
   },
   moonpea(b) {
-    b.d(ink, 1, 3, 11, 5)
-    b.d(ink, 2, 2, 9, 1)
-    b.d('#7fb6bd', 2, 3, 9, 4)
-    b.d('#dfeee0', 3, 3, 5, 2)
-    b.d('#fff3bb', 4, 3, 2, 1)
+    b.d(ink, 1, 4, 14, 6)
+    b.d(ink, 3, 2, 10, 9)
+    b.d('#7fb6bd', 2, 5, 12, 4)
+    b.d('#7fb6bd', 4, 3, 8, 7)
+    b.d('#dfeee0', 4, 3, 7, 4)
+    b.d('#fff3bb', 5, 4, 3, 2)
   },
 }
 
@@ -33,8 +36,8 @@ const kinds = Object.fromEntries(
     sort,
     load({
       name: 'seed',
-      w: 12,
-      h: 8,
+      w: 16,
+      h: 11,
       weight: 0.1,
       paint,
       light: sort === 'moonpea' ? (it) => ({ x: it.x, y: it.y - 4, radius: 26 }) : undefined,

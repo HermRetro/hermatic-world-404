@@ -1,6 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
+import { done } from '../../kit/parts/finds/done.js'
 import { spring } from '../../kit/parts/movers/spring.js'
 import { label } from '../../kit/parts/notes/label.js'
 import { labels, prints } from '../texts.js'
@@ -99,6 +100,7 @@ function growOn(it, w, dt) {
   const speed = (long / grows) * dt
   if (it.len < it.up) {
     it.len = Math.min(it.up, it.len + speed)
+    if (it.len === it.up && !it.goes) done(w, it, { x: it.vineX, y: crown(it) + 24 })
     return
   }
   if (!it.goes) return
@@ -116,6 +118,7 @@ function growOn(it, w, dt) {
   it.tail = Math.min(long - it.up, it.tail + speed)
   const { x, y } = root.line.at(goal)
   w.glance(x, y + 40, 1.2)
+  if (it.tail === long - it.up) done(w, it, { x, y: y + 40 })
 }
 
 function plant(it, w, one) {
@@ -254,6 +257,7 @@ const kind = {
  */
 export const bed = ({ n, side = 1, ...more }) => ({
   kind,
+  id: 'bed-' + (n + 1),
   n,
   side,
   w: 32,

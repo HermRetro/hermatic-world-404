@@ -1,6 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
 import { loose } from '../../kit/parts/creatures/mouths.js'
+import { done } from '../../kit/parts/finds/done.js'
 import { entrust, release } from '../../kit/parts/loads/holders.js'
 import { load } from '../../kit/parts/loads/load.js'
 import { people } from '../texts.js'
@@ -49,8 +50,7 @@ function take(it, w, one) {
   it.since = 0
   const who = him(it)
   w.say([who?.sleeping ? curator.asleep : curator.ticket], who ?? it)
-  if (w.on(it.land, it.sets)) return
-  w.set(it.land, it.sets, true, true)
+  if (!done(w, it, { y: it.y - 40 })) return
   w.noise('bell', it.x + 16, it.y - top, { soft: true })
 }
 

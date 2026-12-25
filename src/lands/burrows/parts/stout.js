@@ -1,4 +1,5 @@
 import { ink } from '../../../art/brush.js'
+import { done } from '../../kit/parts/finds/done.js'
 import { folk } from '../../kit/parts/folk/folk.js'
 import { entrust, release } from '../../kit/parts/loads/holders.js'
 import { loose } from '../../kit/parts/creatures/mouths.js'
@@ -46,13 +47,14 @@ function body(b, p, free) {
   }
   if (p.mouth) b.d(ink, hx + 5, hy + 4, 2, 1 + p.mouth)
   // Ears: folded along his back in there, up and wide apart out here.
-  for (const [n, lean] of (free ? [-3, 3] : [0, 3]).entries()) {
-    for (let k = 0; k < 15; k++) {
-      const [u, v] = free ? [hx - 4 + n * 6 + R((lean * k) / 9), hy - 6 - k] : [hx - 5 - k, hy - 5 + lean - (k >> 2)] // prettier-ignore
-      b.d(ink, u - 2, v - 1, 6, 3)
-      b.d(n ? light : fur, u - 1, v, 4, 2)
-      if (k > 2 && k < 13) b.d('#c06a78', u, v, 1, 1)
-    }
+  for (const [n, lean] of (free ? [-3, 3] : [-2, 4]).entries()) {
+    const at = (k) => free ? [hx - 4 + n * 6 + R((lean * k) / 9), hy - 6 - k] : [hx - 5 - k, hy - 5 + lean - (k >> 2)] // prettier-ignore
+    const along = Array.from({ length: 16 }, (_, k) => at(k))
+    // Narrow where it begins and where it ends.
+    const wide = (k) => (k < 2 || k > 13 ? 0 : 1)
+    for (const [k, [u, v]] of along.entries()) b.d(ink, u - 1 - wide(k), v - 1 - wide(k), 4 + 2 * wide(k), 4 + 2 * wide(k)) // prettier-ignore
+    for (const [k, [u, v]] of along.entries()) b.d(n ? light : fur, u - wide(k), v - wide(k), 2 + 2 * wide(k), 2 + 2 * wide(k)) // prettier-ignore
+    for (const [u, v] of along.slice(4, 14)) b.d('#c06a78', u, v, 2, 2)
   }
 }
 
@@ -66,7 +68,7 @@ const free = (it, w) => w.on(it.land, it.sets)
 /** Out like a cork, over to the street, and on his feet as if he had meant to. */
 function pop(it, w) {
   it.out = 0
-  w.set(it.land, it.sets, true, true)
+  done(w, it)
   w.call('pop', it.x, it.y - 16, it, 420)
   w.puff({ x: it.x + 10, y: it.y - 14, vx: 60, spread: 70, count: 16, gravity: 200, colors: [pale, warm, '#c57351'] }) // prettier-ignore
 }

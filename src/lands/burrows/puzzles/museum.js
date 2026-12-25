@@ -41,7 +41,7 @@ const places = [
 ]
 
 export const museum = [
-  at(36, 43, booth({ sets: 'bar', dx: 8 })),
+  at(36, 43, booth({ id: 'booth', sets: 'bar', dx: 8 })),
   at(
     36,
     43,

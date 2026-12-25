@@ -1,5 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
+import { done } from '../../kit/parts/finds/done.js'
 import { summon } from '../../kit/parts/rides/motion.js'
 import { board } from '../../kit/parts/rides/trip.js'
 
@@ -54,7 +55,7 @@ const rest = (it) => it.ride.s < 1 && it.ride.bound === null && !it.ride.trip
 /** The fourth lump: hers goes up, with whoever is in it. */
 function rise(it, w) {
   const { ride } = it
-  w.set(it.land, it.sets, true, true)
+  done(w, it, { x: ride.x, y: ride.y - 24 })
   it.rose = w.time
   w.call('clank', ride.x, ride.y - 40, it, 260)
   if (w.hero.ground === ride && !w.hero.ride) board(ride, w, w.hero, 0)

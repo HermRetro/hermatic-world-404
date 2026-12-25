@@ -16,7 +16,7 @@ const says = [
 ]
 
 export const row = [
-  at(38, 14, stuck({ who: 'stout', sets: 'stout', dx: 8 })),
+  at(38, 14, stuck({ id: 'tunnel', who: 'stout', sets: 'stout', dx: 8 })),
   at(38, 14, person({ id: 'stout', look: stuckLook, face: -1, free: true, dx: 8, at: [{ when: 'stout', to: [-5, 0], face: -1 }], says })), // prettier-ignore
   at(73, 4, stone({ id: 'row-stone' })),
 ]
