@@ -7,14 +7,14 @@ import { setAt, setUpon, thingIn } from '../../tools/lands/setting.mjs'
  * `kept` is what the land remembers, as in a save. With `upon`, the id of a thing, she is set down on top of that,
  * a flap or a raft, which `x` and `y` alone go through as they look for the ground of the map, unless its top is
  * right there. Keys are written as `'right+jump'`; the first step of a run
- * presses, the rest hold.
+ * presses, the rest hold. `visits` is how often she has been there before.
  */
-export function open(def, { x = 0, y = 0, upon = '', gear = [], found = [], kept = {} }) {
+export function open(def, { x = 0, y = 0, upon = '', gear = [], found = [], kept = {}, visits = 0 }) {
   const g = newGame()
   g.started = true
   const id = typeof def === 'string' ? def : def.id
   const names = [...found, ...gear.map((name) => 'gear:' + name)]
-  const w = lands().wake(g, { found: names, kept: { [id]: kept } })
+  const w = lands().wake(g, { found: names, kept: { [id]: kept }, visits: { [id]: visits } })
   const land = w.lands.get(def) ?? w.raise(typeof def === 'string' ? landPack(def).default : def)
   const seat = upon && thingIn(land, upon)
   if (upon && !seat) throw Error(land.id + ' has nothing by the name of ' + upon)
