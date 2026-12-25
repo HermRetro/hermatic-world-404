@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import def from '../../src/lands/harbour/index.js'
+import { open } from '../helpers/land.mjs'
+
+// The second half of the harbour's puzzles, played with keys, also in the ways that do not work.
+const x = (col) => def.at[0] + 16 * col + 8
+const y = (row) => def.at[1] + 16 * row
+const col = (h) => Math.floor((h.x - def.at[0]) / 16)
+const floor = (h) => Math.round((h.y - def.at[1]) / 16)
+
+/** The harbour with her on a square, `floor` being the row she stands on. */
+function harbour(at, on = [], more = {}) {
+  const game = open('harbour', { x: x(at[0]), y: y(at[1]), ...more })
+  const { w, land } = game
+  for (const name of on) w.set(land, name, true, true)
+  /** What the crew of a mast has just read, as if she had hung it there. */
+  game.say = (it, order) => it.kind.obey(it, w, { turned: false, act: null, ...order })
+  /** The same land opened again from what it remembers. */
+  game.again = (spot = at) => harbour(spot, [], { ...more, found: [...w.found], kept: { ...land.kept } })
+  /** Keys for so many seconds, or until something is so. */
+  game.hold = (keys, seconds, until) => game.run(keys, Math.round(seconds * 120), until)
+  game.run('', 10)
+  return game
+}
+
+const home = 58
+const height = (it) => Math.round(((y(home) - it.y) / 16) * 10) / 10
+
+test('three ropes hold the ship, and then something nobody has a flag for', () => {
+  const { w, h, land, hold, thing, say, again } = harbour([244, 59], [], { gear: ['handheld'] })
+  const it = thing('ship')
+  assert.ok(!w.on(land, 'ship') && height(it) === 0)
+  // SHIP UP before the ropes are off: they groan one after the other, and that is all.
+  say(it, { act: 'up' })
+  hold('', 2)
+  assert.ok(height(it) === 0 && it.groans === 3, 'three ropes answer')
+  it.kind.unsaid(it, w)
+  // Looking now shows her the ring, and nothing gives.
+  hold('use', 3)
+  hold('', 0.5)
+  assert.ok(!w.on(land, 'ship') && !h.old)
+  say(it, { act: 'hold', turned: true })
+  hold('', 1)
+  assert.ok(w.on(land, 'untied') && it.slack === 1)
+  // Now she comes a square, and no further.
+  say(it, { act: 'up' })
+  hold('', 4)
+  assert.ok(height(it) === 1 && !w.on(land, 'ship'), 'one square')
+  // Put down too early, the chain is as tight as before.
+  hold('use', 5, () => it.seen > 0.4)
+  hold('', 1)
+  assert.ok(!w.on(land, 'ship') && it.seen === 0)
+  assert.ok(
+    hold('use', 5, () => w.on(land, 'ship')),
+    'on the old page there is no chain',
+  )
+  hold('use', 1)
+  hold('', 12)
+  assert.ok(height(it) === 14, 'and she rises')
+  const later = again()
+  assert.ok(height(later.thing('ship')) === 14 && later.thing('ship').fall === 1)
+  assert.ok(col(h) === 244 && floor(h) === 59)
+})
+
+test('the ship goes down again on the word, but never onto whoever is under her', () => {
+  const { w, h, thing, hold, say } = harbour([260, 59], ['untied', 'ship'])
+  const it = thing('ship')
+  hold('', 12)
+  assert.ok(height(it) === 14)
+  say(it, { act: 'up', turned: true })
+  hold('', 6)
+  assert.ok(height(it) === 14, 'she waits')
+  hold('left', 6, () => col(h) <= 256)
+  hold('left+jump', 1)
+  hold('left', 6, () => col(h) <= 244)
+  hold('', 14)
+  assert.ok(height(it) === 0, 'and comes down once nobody is there')
+  say(it, { act: 'hold' })
+  say(it, { act: 'up' })
+  hold('', 5)
+  say(it, { act: 'hold' })
+  const there = height(it)
+  hold('', 2)
+  assert.ok(there > 1 && Math.abs(height(it) - there) < 1, 'HOLD keeps her where she is')
+})
+
+test('what the harbour remembers of the ropes alone lets the ship pull at her chain again', () => {
+  const { land, w, again } = harbour([244, 59], ['untied'])
+  const { thing, hold, say } = again([244, 59])
+  hold('', 1)
+  assert.ok(height(thing('ship')) === 0 && w.on(land, 'untied'))
+  say(thing('ship'), { act: 'up' })
+  hold('', 4)
+  assert.ok(height(thing('ship')) === 1)
+})
+
+test('a stowaway comes into the hold over the gangway of the old page and out through the side', () => {
+  const { h, hold, thing, w, land } = harbour([240, 52], [], { gear: ['handheld'] })
+  hold('use', 1.2)
+  assert.ok(h.old)
+  hold('use+right', 14, () => col(h) >= 256)
+  hold('', 1.5)
+  assert.ok(!h.old && floor(h) === 56 && Math.abs(col(h) - 256) < 5, 'she is in the hold')
+  hold('', 1)
+  assert.ok(thing('ship').show === 1, 'and sees it')
+  hold('left', 5)
+  assert.ok(col(h) === 248, 'the side is shut')
+  hold('use', 0.2)
+  hold('left', 3)
+  assert.ok(w.on(land, 'ship') === false && col(h) < 248 && floor(h) === 59, 'out at the side')
+})
+
+test('once she has risen, the hold is reached by the rope from the warm room', () => {
+  const { h, hold } = harbour([256, 67], ['untied', 'ship'])
+  hold('', 12)
+  hold('right', 0.1)
+  hold('up+jump', 0.3)
+  hold('up', 6)
+  hold('up+right+jump', 0.4)
+  hold('', 1)
+  assert.ok(floor(h) === 42 && h.ground, `stands in the hold, not on ${col(h)},${floor(h)}`)
+})
