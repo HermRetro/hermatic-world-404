@@ -84,6 +84,7 @@ const kind = {
     const view = seen(b)
     const shift = topOf(0)
     const skins = []
+    const dusk = it.land.state.dusk ?? 0
     for (const pool of it.pools) {
       const [left, right] = [Math.max(pool.left, view.left), Math.min(pool.right, view.right)]
       const [top, bottom] = [Math.max(pool.top, view.top - 4), Math.min(pool.bottom, view.bottom)]
@@ -95,6 +96,13 @@ const kind = {
             const [u, v] = [Math.max(top, run.top), Math.min(bottom, run.bottom)]
             if (a >= c || u >= v) continue
             body(ctx, a, u, c, v, pool.level)
+            if (dusk > 0) {
+              // Somebody has put out the sun: see cord.js.
+              ctx.globalAlpha = 0.5 * dusk
+              ctx.fillStyle = '#060b1e'
+              ctx.fillRect(a, u, c - a, v - u)
+              ctx.globalAlpha = 1
+            }
             if (u === pool.level) skins.push([a, c, u])
           }
     }

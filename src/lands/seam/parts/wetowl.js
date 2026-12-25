@@ -74,7 +74,9 @@ const kind = {
   step(it, w, dt) {
     it.wink = w.ticks % 610 === 0 ? 0.16 : Math.max(0, it.wink - dt)
     const h = w.hero
-    const near = w.awake.find((one) => isFish(one) && Math.hypot(one.x - it.x + 20, one.y - it.y + 18) < 60)
+    const near = w.awake.find(
+      (one) => isFish(one) && Math.hypot(one.x - it.x + 20, one.y - it.y + 18) < 60,
+    )
     const look = near ?? h
     const [u, v] = [look.x - it.x, look.y - 20 - it.y + 36]
     const far = Math.hypot(u, v) || 1
@@ -140,7 +142,16 @@ function ponder(it, w, dt) {
   it.book = null
   w.noise('clack', it.x - 10, it.y - 20)
   w.noise('bubble', it.x - 10, it.y - 20, { size: 2 })
-  w.puff({ x: it.x - 14, y: it.y - 18, vx: -30, vy: -40, spread: 40, count: 16, gravity: -50, colors: ['#d5f2dc'] })
+  w.puff({
+    x: it.x - 14,
+    y: it.y - 18,
+    vx: -30,
+    vy: -40,
+    spread: 40,
+    count: 16,
+    gravity: -50,
+    colors: ['#d5f2dc'],
+  })
   done(w, it, { x: it.x - 8, y: it.y - 18 })
 }
 

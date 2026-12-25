@@ -94,7 +94,6 @@ const gates = [
   at(173, 37, door({ id: 'glass-door', side: 'right', style: 'brass', page: dry })),
   // The case with five gaps turns aside once the thread is whole.
   at(146, 51, lastUpright({ id: 'case', when: 'between' })),
-  at(161, 4, gate({ id: 'shell', tall: 3, when: 'rim', style: 'stone' })),
   // Nothing in the castle's world is heavy enough for its roof.
   at(180, 27, cracked({ id: 'castle-roof', w: 5, h: 2, by: 99, page: wet })),
 ]

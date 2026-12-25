@@ -23,8 +23,9 @@ function seam(col, row, options, open = begin) {
   }
 }
 /** What she has fetched from somewhere, on her head at once. */
-function take({ w }, load) {
-  load.asleep = 0
+function take({ w, h }, load) {
+  Object.assign(load, { asleep: 0, x: h.x, y: h.y })
+  if (load.title) Object.assign(load, { side: 'now', fish: false })
   w.gear.tools.carry.lift(load)
 }
 const swimmer = (col, row, options) => seam(col, row, options, afloat)
@@ -328,4 +329,80 @@ test('Puzzle 9: with the ticket a book stays a book, and the owl of the sea give
   feed(world, 'sequel')
   assert.ok(on('whale-two'))
   assert.ok(wait(() => land.state.whales[1].wetted, 10))
+})
+
+test('Puzzle 10: a fish that sleeps where the showcase will be is a book in the showcase', () => {
+  const world = seam(57, 35, { line: 106, on: ['pin1'] })
+  const { w, h, thing, land, run, on, use, go, put, where, press } = world
+  const moths = thing('moths')
+  run('', 10)
+  assert.ok(use('cord'), 'E means ' + w.target(h)?.it.name)
+  assert.ok(on('night'))
+  put(104, 32)
+  take(world, moths)
+  run('right', 60, () => !w.carried)
+  assert.equal(w.carried, null, 'it is still on her head at ' + where())
+  run('left', 20)
+  const { x, y } = moths
+  run('', 400)
+  assert.ok(moths.fish && Math.hypot(moths.x - x, moths.y - y) < 2, 'it swims at night')
+  assert.ok(leadTo(w, land, at(113, 0).x - 8))
+  run('', 60)
+  const box = thing('showcase')
+  assert.ok(box.has === moths && box.lit === 1, 'it is at ' + where(moths))
+  // It is still there in a game that goes on from here, and E gives it back.
+  const later = world.again(107, 32, { line: 113 })
+  later.run('', 20)
+  assert.equal(later.thing('showcase').has?.title, 'moths')
+  put(107, 32)
+  press('use')
+  assert.ok(w.carried === moths && !box.has)
+})
+
+test('Puzzle 10: by day no fish waits for that, and it is day again whenever she comes back', () => {
+  const world = seam(57, 35, { line: 106, on: ['pin1'] })
+  const { w, h, thing, land, run, on, use, put } = world
+  const balloons = thing('balloons')
+  put(104, 32)
+  take(world, balloons)
+  run('right', 60, () => !w.carried)
+  run('left', 20)
+  run('', 300)
+  leadTo(w, land, at(113, 0).x - 8)
+  run('', 200)
+  assert.ok(!thing('showcase').has && !balloons.fish)
+  put(57, 35)
+  run('', 10)
+  assert.ok(use('cord') && on('night'))
+  h.x = land.left - 500
+  run('', 10)
+  assert.ok(!on('night'))
+})
+
+test('Puzzle 11: the shell opens to the amethyst, and the pane shows the order of the five', () => {
+  const world = seam(163, 5, { line: 146, on: ['pin1', 'pin2'] })
+  const { w, h, thing, run, on, go, use, where } = world
+  run('', 5)
+  go(158, { most: 30 })
+  assert.ok(h.x > at(161, 0).x, 'the shell lets her pass')
+  assert.ok(use('shell'))
+  run('', 60)
+  w.call('tune:tide', h.x, h.y - 20)
+  run('', 400)
+  assert.ok(!on('rim'))
+  w.call('tune:amethyst', h.x, h.y - 20)
+  assert.ok(run('', 1600, () => on('rim')))
+  run('', 60)
+  assert.ok(go(151), 'she is at ' + where())
+  run('', 60)
+  assert.equal(w.target(h).label, 'Tap')
+  assert.ok(!thing('pane').open)
+  const later = seam(151, 5, { line: 146, on: ['pin1', 'pin2', 'rim'], found: ['item:fork'] })
+  assert.ok(later.use('pane'))
+  assert.ok(later.run('', 600, () => later.thing('pane').open))
+  // Heard from afar it is clear already, and she comes back out in any case.
+  const third = seam(151, 5, { line: 146, on: ['pin1', 'pin2', 'rim'], found: ['on:mines/heart'] })
+  third.run('', 10)
+  assert.ok(third.thing('pane').open)
+  assert.ok(third.go(163))
 })

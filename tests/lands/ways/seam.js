@@ -18,4 +18,36 @@ export default [
   { does: 'puzzle 5: the turtle tows the line', at: [78, 37], needs: ['card'], gives: ['fire-door'] },
   { does: 'puzzle 6: POTATOES in the pan', at: [20, 57], needs: ['fire-door'], gives: ['niche'] },
   { does: 'HERMITS moves in with the great square', at: [24, 57], needs: ['card'], gives: ['moved'] },
+  // ---- puzzles 7 to 11
+  { does: 'puzzle 7: the paperweight, with the lid at its third notch', at: [53, 34], gives: ['castle'] },
+  {
+    does: 'puzzle 7: WHALES to the cat, once it can be had from the attic',
+    at: [53, 34],
+    needs: ['castle', 'pin3'],
+    gives: ['whale'],
+  },
+  {
+    does: 'puzzle 8: a pebble into the chimney of the small library',
+    at: [52, 33],
+    needs: ['pin1'],
+    gives: ['hearth'],
+  },
+  {
+    does: 'puzzle 9: five volumes in the case',
+    at: [143, 51],
+    needs: ['hearth', 'pin3', 'niche', 'card'],
+    gives: ['between'],
+  },
+  {
+    does: 'puzzle 9: Volume Two from the owl of the sea',
+    at: [117, 30],
+    needs: ['ticket'],
+    gives: ['whale-two'],
+  },
+  {
+    does: 'puzzle 11: the amethyst for the shell',
+    at: [162, 4],
+    needs: ['gear:handheld', 'tape:amethyst'],
+    gives: ['rim'],
+  },
 ]
