@@ -68,18 +68,27 @@ function bed(b, x, y, long, what) {
   }
 }
 
-/** Under the roof of the cave, thick as washing. Not over the water, where the well comes down. */
-export function beds(b, s) {
-  const [col, row] = [(s.x - 8 - left) / 16, (s.y - top) / 16]
-  if (row < 40 || row > 46 || col < 250 || col > 263 || s.open(0, 0) || !s.open(0, 1)) return
-  for (let n = 0; n < 2; n++) {
-    const lot = s.chance()
-    const long = 5 + R((0.5 + 0.5 * Math.sin(col * 1.9 + n * 2.4)) * 34)
-    if (lot < 0.86) bed(b, s.x - 6 + n * 8, s.roof(2 + n * 8), long, R(s.chance() * 2.98 - 0.49))
-  }
+// Under the roof of the cave they hang thick as washing, but not over the water, where the well comes down.
+export const [bedsFrom, bedsTo] = [250, 263]
+const roofOf = (col) => (col > 258 && col < 262 ? 43 : 42)
+
+/** What hangs in one of the three places over a column, where whoever sleeps in it lies, or null. */
+function bedOf(col, n) {
+  if (speck(col, n, 71) > 0.93) return null
+  const long = 6 + R(speck(col, n, 72) * 36)
+  return { x: X(col) + 3 + n * 5, y: Y(roofOf(col)) + 2, long, what: R(speck(col, n, 73) * 2.98 - 0.49) }
 }
-beds.along = 5
-beds.across = 1
+export function bedAt(col, n) {
+  const bed = bedOf(col, n)
+  return bed && { x: bed.x, y: bed.y + bed.long + [10, 6, 4][bed.what] }
+}
+function beds(b) {
+  for (let col = bedsFrom; col <= bedsTo; col++)
+    for (const n of [0, 1, 2]) {
+      const one = bedOf(col, n)
+      if (one) bed(b, one.x, one.y, one.long, one.what)
+    }
+}
 
 /** Rails on the floor of the ghost train. They stop at the edge of the drop, and go on where one lands. */
 export function rails(b, s, k) {
@@ -211,4 +220,5 @@ export function haresLight(ctx, { ox, oy, W, H, t, w }) {
 export const below = [
   { at: [88, 43], draw: (b, x, y) => cloakRail(b, x, y + 4) },
   { at: [345, 44], draw: hares },
+  { at: [256, 42], draw: beds },
 ]

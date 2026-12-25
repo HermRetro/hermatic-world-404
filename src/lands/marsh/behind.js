@@ -1,32 +1,14 @@
-import { fog, hills } from '../kit/behind/index.js'
+import { backdrop, fog, hills } from '../kit/behind/index.js'
 import { drift } from '../kit/paint/raster.js'
+import { far, mid, near } from './behind/air.js'
+import { before } from './behind/before.js'
+import { folk } from './behind/folk.js'
+import { lakeFolk } from './behind/lakefolk.js'
+import { stag } from './behind/stag.js'
+import { countFogs, wader } from './behind/wader.js'
 import { wetland } from './look/wetland.js'
 
 // Flat country to the end of the world, in grey green. The sky over it is the sky of the old road.
-const far = {
-  back: '#4a5d70',
-  lamp: '#d9c78a',
-  body: '#3b4d63',
-  shade: '#33455a',
-  rim: '#5f7484',
-  mist: '#7d8f94',
-}
-const mid = {
-  back: '#3b4d63',
-  lamp: '#d9c78a',
-  body: '#2b3d4e',
-  shade: '#253647',
-  rim: '#4b6168',
-  mist: '#5f7a80',
-}
-const near = {
-  back: '#2b3d4e',
-  lamp: '#d9c78a',
-  body: '#1d2d3b',
-  shade: '#172534',
-  rim: '#38524f',
-  mist: '#36565f',
-}
 
 // One of the far hills, over where Same Hill lies, was never made any finer than this.
 function coarse(plain) {
@@ -48,7 +30,7 @@ function coarse(plain) {
   }
 }
 
-export const layers = [
+const layers = [
   {
     name: 'hills',
     depth: 0.92,
@@ -82,6 +64,12 @@ export const layers = [
     art: wetland({ air: near, seed: 19, reeds: 0.9, tall: 52, trees: 3, height: 190 }),
   },
 ]
+
+/** Everybody out there, the farthest first, and what is nearer than she is. */
+export const behind = backdrop({ layers, actors: [stag, ...folk, ...lakeFolk, wader], front: before })
+
+/** What nobody behind the land can count for himself. */
+export const watch = countFogs
 
 // The old road paints its woods all the way behind this land. Here they are taken out down to the sky, and
 // towards the border they are let in again in patches, so that one country goes over into the other.

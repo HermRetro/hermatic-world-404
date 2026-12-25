@@ -1,5 +1,5 @@
 import { growth } from '../../kit/paint/fittings.js'
-import { beds, haresLight, rails } from './below.js'
+import { haresLight, rails } from './below.js'
 import { boards } from './boards.js'
 import { materials } from './ground.js'
 import { moss, reeds, sedge } from './growth.js'
@@ -18,7 +18,6 @@ export const look = {
     reeds,
     ...supports,
     rails,
-    beds,
     boards({ grown }),
     growth({ floor: sedge, roof: moss, spike: ['#0e1428', '#2a3743'], spikes: 0.3, roots: 0 }),
   ],

@@ -34,6 +34,8 @@ const train = at(
     id: 'ghost-train',
     when: 'train',
     bore: false,
+    // Down the shaft it is nailed to its wall, and what crosses it there are ledges to climb by.
+    trestles: false,
     to: [
       [-2, 0],
       [-18, 16, 2],

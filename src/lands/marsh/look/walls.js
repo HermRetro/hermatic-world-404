@@ -90,8 +90,8 @@ const places = [
   [141, 28, 239, 57, water],
   [225, 50, 256, 57, water],
   [17, 28, 113, 39, water],
-  [278, 28, 283, 39, water],
-  [287, 29, 332, 39, water],
+  [278, 28, 283, 31, water],
+  [290, 29, 332, 39, water],
 ]
 
 // Where rock, stone or scenery ends in the middle of an opening the line wanders; boards end at a post.
