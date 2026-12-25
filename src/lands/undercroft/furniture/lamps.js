@@ -1,6 +1,6 @@
-import { at } from '../kit/place.js'
-import { campfire } from '../kit/parts/fire/campfire.js'
-import { lamp } from '../kit/parts/lamps/lamp.js'
+import { at } from '../../kit/place.js'
+import { campfire } from '../../kit/parts/fire/campfire.js'
+import { lamp } from '../../kit/parts/lamps/lamp.js'
 
 // The simplest light: warm where somebody lives, cool where something waits.
 const warm = 0xffb070
@@ -8,26 +8,27 @@ const cool = 0x9aa6ff
 const paper = (radius = 78, cord = 26) => lamp({ look: 'paper', color: warm, radius, cord })
 const bulb = (radius = 66, cord = 26) => lamp({ look: 'bulb', color: warm, radius, cord })
 const candle = () => lamp({ look: 'candle', color: warm, radius: 58 })
+const storm = () => lamp({ look: 'storm', color: warm, radius: 84 })
 const street = () => lamp({ look: 'street', color: warm, radius: 104 })
 const pale = (radius = 80, cord = 26) => lamp({ look: 'bulb', color: cool, radius, cord })
 
-const fires = [
+export const fires = [
   at(104, 35, campfire({ n: 1 })),
   at(14, 35, campfire({ n: 2 })),
   at(152, 75, campfire({ n: 3 })),
 ]
 
-const lamps = [
+export const lamps = [
   // Number 11
-  at(10, 4, bulb()),
-  at(27, 4, bulb(70, 40)),
+  at(9, 10, storm()),
+  at(30, 10, storm()),
   at(20, 17, candle()),
   // The Round Room and Steep Street
   at(57, 15, candle()),
   at(73, 15, candle()),
   at(84, 3, bulb(70, 20)),
   // Number 3 and the gap
-  at(98, 11, { ...paper(78, 20), free: true }),
+  at(97, 11, { ...paper(78, 12), free: true }),
   at(97, 9, candle()),
   at(114, 4, bulb(60, 12)),
   // The school
@@ -39,13 +40,10 @@ const lamps = [
   at(38, 37, street()),
   // The hall
   at(41, 45, candle()),
-  at(73, 40, candle()),
   at(68, 54, street()),
-  at(50, 51, candle()),
   // The post office
   at(81, 32, bulb(60, 10)),
   at(103, 24, paper(70, 12)),
-  at(91, 24, bulb(66, 60)),
   // The theatre
   at(128, 24, bulb(70, 30)),
   at(120, 32, bulb(56, 8)),
@@ -62,7 +60,6 @@ const lamps = [
   at(111, 45, paper(74, 12)),
   // The lamp shop
   at(123, 44, bulb(60, 40)),
-  at(129, 52, candle()),
   at(138, 42, paper(80, 40)),
   at(144, 43, bulb(60, 100)),
   // The fallen tower
@@ -78,8 +75,6 @@ const lamps = [
   at(127, 66, paper(80, 30)),
   at(134, 65, paper(80, 40)),
   at(143, 65, paper(70, 30)),
-  // The small room: one lamp to read by
-  at(20, 85, paper(76, 60)),
   // The cave of the head
   at(44, 87, pale(76, 30)),
   at(62, 79, pale(120, 40)),
@@ -92,5 +87,3 @@ const lamps = [
   at(144, 85, bulb(64, 40)),
   at(153, 83, bulb(60, 40)),
 ]
-
-export const furniture = [fires, lamps]

@@ -33,8 +33,12 @@ export function broken(b, s, k) {
 }
 broken.across = broken.along = 1
 
+// The ledges of the hall are pieces of houses, and `furniture/hall.js` shows what holds each.
+const byItself = (s) => s.x > xOf(44) && s.x < xOf(76) && s.y >= yOf(36) && s.y < yOf(54)
+
 /** Whatever sticks out over nothing rests on brackets that are let into the wall behind it. */
 export function corbels(b, s, k) {
+  if (byItself(s)) return
   if (!(s.flags & k.solid) || ![2, 3, 6].includes(s.stuff) || !s.open(0, 1) || !s.open(0, 2)) return
   if (s.is(0, 1, k.air) || s.is(0, 1, k.climb)) return
   // Only under narrow pieces, near their free ends, not along the ceilings of rooms.

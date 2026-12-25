@@ -1,6 +1,6 @@
 import { withBackdrop } from '../kit/behind/index.js'
 import { behind } from './behind.js'
-import { furniture } from './furniture.js'
+import { furniture } from './furniture/index.js'
 import { look } from './look.js'
 import { passages } from './passages.js'
 import { rooms } from './rooms/index.js'

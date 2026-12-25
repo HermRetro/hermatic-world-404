@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/undercroft/index.js'
+import { pieces } from '../../src/lands/undercroft/look/boards.js'
 import { check } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 
@@ -35,6 +36,13 @@ test('Its maps have no faults but the signals its puzzles will set', () => {
     left.map((one) => one.text),
     [],
   )
+})
+
+test('Whatever is drawn as furniture to stand on has its boards in the map', () => {
+  const { w } = open('undercroft', at(100, 16))
+  for (const [from, to, row] of pieces)
+    for (let col = from; col <= to; col++)
+      assert.ok(w.plane.boards(at(col, row).x, at(col, row).y), col + ',' + row)
 })
 
 // ---- the ways in and out

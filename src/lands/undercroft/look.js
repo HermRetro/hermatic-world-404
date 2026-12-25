@@ -1,5 +1,5 @@
 import { fittings, growth } from '../kit/paint/fittings.js'
-import { joined } from './look/cupboard.js'
+import { joined } from './look/boards.js'
 import { broken, corbels, hanging, level } from './look/edges.js'
 import { materials } from './look/ground.js'
 import { back } from './look/walls.js'

@@ -12,10 +12,10 @@ const blend = (a, b) =>
   '#' +
   [1, 3, 5].map((n) => ((channel(a, n) + channel(b, n)) >> 1).toString(16).padStart(2, '0')).join('')
 
-/** A wall in soft shapes with something on it: `mark(x, y, gap)` answers with one of the tones or -1. */
-function wall(tones, mark = (_x, _y, _gap) => -1, options = {}) {
-  const soft = backing({ tones, grain: 0.6, ...options })
-  const c = palette(tones)
+/** A wall in soft shapes with something on it: `mark(x, y, gap)` answers with one of the tones, `more` included, or -1. */
+function wall(tones, mark = (_x, _y, _gap) => -1, more = []) {
+  const soft = backing({ tones, grain: 0.6 })
+  const c = palette([...tones, ...more])
   return (x, y, gap) => {
     const n = mark(x, y, gap)
     return n < 0 ? soft.tone(x, y, gap) : c[n]
@@ -150,24 +150,33 @@ const gate = fronts(
   [
     { x: xOf(9), y: yOf(38), turn: 3.9, wide: 124, tall: 84, n: 8, burning: 0.1 },
     { x: xOf(33), y: yOf(40), turn: 0.2, wide: 154, tall: 84, n: 27, burning: 0.12 },
-    { x: xOf(21), y: yOf(37), turn: 0, wide: 124, tall: 124, n: 4, burning: 0.1 },
+    { x: xOf(16.6), y: yOf(37), turn: 0, wide: 124, tall: 124, n: 4, burning: 0.1 },
   ],
   dusk,
   earth,
 )
 
 const stone = ['#292444', '#312b4e', '#3a335a', '#463e69']
-// The dial of the Round Room: rings and strokes around its middle.
-const dial = wall(stone, (x, y) => {
-  const [dx, dy] = [x - xOf(65.5), y - yOf(9)]
-  const r = Math.hypot(dx, dy)
-  if (Math.abs(r - 118) < 1.5 || Math.abs(r - 92) < 1) return 3
-  if (r > 94 && r < 116) {
-    const n = mod((Math.atan2(dy, dx) / Math.PI) * 24, 1)
-    return Math.min(n, 1 - n) * r < 3 ? 3 : 0
-  }
-  return r < 92 && Math.abs(mod(r, 23) - 1) < 1 ? 1 : -1
-})
+// The dial of the Round Room: rings and strokes around its middle, and a brass stud for each hour.
+const dial = wall(
+  stone,
+  (x, y) => {
+    const [dx, dy] = [x - xOf(65.5), y - yOf(9)]
+    const r = Math.hypot(dx, dy)
+    if (Math.abs(r - 118) < 1.5 || Math.abs(r - 92) < 1) return 3
+    if (r > 98 && r < 112) {
+      const hour = mod((Math.atan2(dy, dx) / Math.PI) * 6 + 0.5, 1) - 0.5
+      const off = Math.hypot(((hour * Math.PI) / 6) * 105, r - 105)
+      if (off < 6) return off > 4.6 ? 0 : 4
+    }
+    if (r > 94 && r < 116) {
+      const n = mod((Math.atan2(dy, dx) / Math.PI) * 24, 1)
+      return Math.min(n, 1 - n) * r < 3 ? 3 : 0
+    }
+    return r < 92 && Math.abs(mod(r, 23) - 1) < 1 ? 1 : -1
+  },
+  ['#8f6a68'],
+)
 
 // Dressed stone that lies on its side: the courses stand upright.
 const turnedStone = wall(['#241f3e', '#2c2648', '#352e54', '#413862'], (x, y) => {
@@ -183,6 +192,14 @@ const turnedStone = wall(['#241f3e', '#2c2648', '#352e54', '#413862'], (x, y) =>
 
 const tiles = wall(['#28304f', '#2f3a5c', '#38466a', '#46587c'], (x, y, gap) => {
   if (gap < 4) return 0
+  // Tall windows with round heads. Behind them is earth.
+  const across = Math.abs(mod(x - xOf(10), 128) - 64)
+  const sill = yOf(45.4) - y
+  if (sill > -3 && sill < 62 && y > yOf(40)) {
+    const half = sill < 36 ? 21 : Math.sqrt(Math.max(0, 21 * 21 - (sill - 36) ** 2))
+    if (across < half - 3) return across < 1 || mod(sill, 18) < 1 ? 3 : 0
+    if (across < half || (sill < 0 && across < 25)) return 3
+  }
   // A frieze of darker tiles where the water once stood.
   const band = y - yOf(46.5)
   if (band > 0 && band < 14)
