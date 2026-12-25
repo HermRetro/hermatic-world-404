@@ -1,11 +1,11 @@
-import { poses } from '../../kit/parts/creatures/mouse.js'
+import { mousePoses } from '../../kit/parts/creatures/mouse.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { arrow } from './arrow.js'
 import { cabinetOf, giveTo, lay, roll, small, whereIs } from './cabinet.js'
 
 // The mouse in the cabinet. It knows two things, a crumb and its sock, and takes the one to the other. It is
 // never in a hurry and never does anything else, and outside a giant does what it does.
-const [run, reach, sit, nibble, crouch] = poses
+const [run, reach, sit, nibble, crouch] = mousePoses
 const near = 160
 const biting = 0.45
 const eating = 1.6
