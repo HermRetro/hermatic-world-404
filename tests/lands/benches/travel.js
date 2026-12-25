@@ -42,6 +42,10 @@ export const stops = [
   ['coach', 'far', 'abroad', at(there, 30, 18), 'edge', 'travel/stops'],
   ['coach', 'old', 'road', [7790, -693], 'rail', true],
   ['moles', 'road', 'road', [-985, 184], 'road'],
+  // Without a molehill of their own: they only fill the row, as in the whole world.
+  ['moles', 'garden', 'garden', [0, 9000], 'burrows'],
+  ['moles', 'mill', 'garden', [0, 9000], 'waterworks'],
+  ['moles', 'reeds', 'garden', [0, 9000], 'marsh'],
   ['moles', 'home', 'travel', at(here, 34, 18), 'undercroft'],
   ['moles', 'cave', 'abroad', at(there, 16, 34), 'mines'],
   ['moles', 'wall', 'abroad', at(there, 60, 18), 'clockwork'],

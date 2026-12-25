@@ -70,7 +70,7 @@ export const moleCart = carKind({
   fade: { from: 200, to: 325 },
   least: 5,
   nowhere: 1,
-  row: 128,
+  row: 134,
   run: 'rails',
   stride: 48,
   way: (place) => place.points,

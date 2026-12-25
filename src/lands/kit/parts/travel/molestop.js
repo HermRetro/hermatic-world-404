@@ -10,6 +10,7 @@ import { lined } from '../rides/way.js'
 import { foresee } from './burrow.js'
 import { attend, entry, send } from './car.js'
 import { pinned } from './choose.js'
+import { choices } from './stops.js'
 import { moleCart } from './molecart.js'
 
 const R = Math.round
@@ -108,11 +109,16 @@ const kind = {
 // The post with the bell on a string and the pictures of all the places she knows.
 function board(it, b, w, x, y) {
   const { side } = it
-  art.beam(b, x, y - 74, y, 5)
-  b.d(ink, x - 5, y - 76, 11, 4)
-  b.d(peach, x - 4, y - 75, 9, 1)
-  const across = 2
-  pinned(b, entry(it, w), w, x - 27, y - 72, across)
+  art.beam(b, x, y - 94, y, 5)
+  // They hang towards the hole, over her head, three in a row at most.
+  const here = entry(it, w)
+  const across = Math.min(3, choices(w, here).length + 1)
+  const wide = across * 28
+  const from = side > 0 ? x - 4 : x + 5 - wide
+  pinned(b, here, w, from, y - 90, across)
+  b.d(ink, from - 4, y - 95, wide + 4, 4)
+  b.d(wood.light, from - 3, y - 94, wide + 2, 2)
+  b.d(peach, from - 3, y - 94, wide + 2, 1)
   const since = w.time - it.rung
   const swing = w.reduced || since > 2 ? 0 : Math.sin(since * 13) * 4 * (1 - since / 2)
   const u = x + side * 9

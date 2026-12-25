@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { newGame, advance } from '../../../src/game/index.js'
-import { keep, prompt, visit } from '../../../src/lands/index.js'
+import { keep, near, prompt, visit } from '../../../src/lands/index.js'
 import { legs, stops } from '../../../src/lands/stops/index.js'
 import { lands } from '../../../src/stream/rules.js'
 import { summon } from '../../../src/lands/kit/ride.js'
@@ -253,6 +253,15 @@ test('A land that is slow to come is waited for, and she may go home instead', (
     ride(world)
     standsAt(world, net, to)
   }
+})
+
+test('The land she is on the way to is raised as soon as its rooms have arrived, however far it is', () => {
+  const { g, w } = at('balloon', 'home')
+  w.travel.wanted.add('abroad')
+  near(g, () => null)
+  assert.ok(!w.lands.has('abroad') && w.travel.wanted.has('abroad'), 'it is still asked for')
+  near(g, (id) => id === 'abroad' && { default: abroad })
+  assert.ok(w.lands.has('abroad') && !w.travel.wanted.has('abroad'))
 })
 
 test('She is seen all the way: only once out and once in does the place change, and she stands still', () => {

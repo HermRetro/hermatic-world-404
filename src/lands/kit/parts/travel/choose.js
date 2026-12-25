@@ -52,16 +52,23 @@ function frame(b, x, y, chosen) {
 
 /** Draws the row with its middle at `x` and the nail it hangs from at `y`. */
 export function hangRow(b, row, w, x, y) {
-  const count = Math.max(1, row.list.length)
   const step = wide + 4 + gap
+  const all = Math.max(1, row.list.length)
+  // A narrow screen shows only as many as fit, and the row moves along under them.
+  const { width: W } = b.ctx.canvas
+  const count = Math.min(all, Math.max(2, Math.floor((W - 24) / step)))
+  const first = Math.max(0, Math.min(all - count, row.n - (count >> 1)))
   const long = count * step - gap
   const since = w.time - row.shaken
   const shake = since < 0.4 && !w.reduced ? Math.round(2 * Math.sin(since * 40)) : 0
-  const left = Math.round(x - long / 2) + shake
+  const edge = 12 - b.ctx.getTransform().e
+  const left = Math.round(Math.max(edge, Math.min(edge + W - 24 - long, x - long / 2))) + shake
   b.d(ink, left - 4, y - 2, long + 8, 4)
   b.d(rose, left - 3, y - 1, long + 6, 1)
-  for (let i = 0; i < count; i++) {
-    const u = left + i * step + 2
+  if (first > 0) more(b, left - 6, y + 14, -1)
+  if (first + count < all) more(b, left + long + 5, y + 14, 1)
+  for (let i = first; i < first + count; i++) {
+    const u = left + (i - first) * step + 2
     const chosen = i === row.n && row.list.length > 0
     // The chosen one hangs lower, and an arrow under it says so without any colour.
     const v = y + (chosen ? 10 : 6)
@@ -73,6 +80,11 @@ export function hangRow(b, row, w, x, y) {
     for (let k = 0; k < 6; k++) b.d(ink, u + wide / 2 - k - 1, v + tall + 3 + k, 2 * k + 3, 1)
     for (let k = 0; k < 4; k++) b.d(cream, u + wide / 2 - k, v + tall + 4 + k, 2 * k + 1, 1)
   }
+}
+
+// An arrow at the end of the row: it goes on there.
+function more(b, x, y, way) {
+  for (let k = 0; k < 4; k++) b.d(cream, x - way * k, y - k, 1, 2 * k + 1)
 }
 
 // She knows no other place yet: an empty frame, waiting for its picture.
