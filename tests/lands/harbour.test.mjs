@@ -269,9 +269,9 @@ test('The great balance leans towards her', () => {
 
 test('She can tug at the washing in the loft from the floor she stands on', () => {
   for (const [name, col] of [
-    // A little aside: right under it Nell's page on the sewing table comes first.
+    // A little aside: right under them Nell's page on the sewing table and the small boots come first.
     ['fish', 82],
-    ['cake', 90],
+    ['cake', 89],
     ['spectacles', 96],
   ]) {
     const { h, run, thing } = open('harbour', at(col, 37))
