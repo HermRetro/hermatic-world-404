@@ -31,19 +31,19 @@ export const body = (x, y) => ({
   trail: [],
 })
 
-/** An empty world. `things` are names out of `everything` in gear.mjs. */
-export function outside(things = []) {
+/** An empty world. `things` are names out of `everything` in gear.mjs, `found` names as a save has them. */
+export function outside(things = [], found = []) {
   const w = createWorld(outdoors())
   Object.defineProperty(w, 'game', { value: newGame() })
   w.travel = { stops, legs }
   w.missing = []
   w.raise(road)
-  w.restore(foundOf(things))
+  w.restore([...foundOf(things), ...found])
   return w
 }
 
 /** One land in a world of its own: `{ w, land }`. */
-export function open(def, things = []) {
-  const w = outside(things)
+export function open(def, things = [], found = []) {
+  const w = outside(things, found)
   return { w, land: w.raise(def) }
 }

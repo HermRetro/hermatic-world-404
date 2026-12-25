@@ -39,16 +39,18 @@ import { open } from './world.mjs'
 export { report }
 
 /**
+ * `found` is what she has done or found before, by its name in a save. `deeds` are what only somebody who
+ * thinks would do: `{ at: [col, row], needs, gives }`, see through.mjs.
  * @param {any} def a land
- * @param {{ from?: string | number[], gear?: string[], on?: string[], shut?: boolean, each?: boolean,
- *   seconds?: number }} options
+ * @param {{ from?: string | number[], gear?: string[], found?: string[], on?: string[], deeds?: any[],
+ *   shut?: boolean, each?: boolean, seconds?: number }} options
  */
 export function explore(
   def,
-  { from, gear = [], on = [], shut = false, each = false, seconds = 100 } = {},
+  { from, gear = [], found = [], on = [], deeds = [], shut = false, each = false, seconds = 100 } = {},
 ) {
   const begun = spent()
-  const { w, land } = open(def, gear)
+  const { w, land } = open(def, gear, found)
   const { cols, rows, owner } = land.sheet
   const count = cols * rows
 
@@ -70,9 +72,9 @@ export function explore(
     soaked: new Uint8Array(count),
     shut: (i) => !airy[i],
     enter: stages.enter,
+    strayed: stages.strayed,
   }
 
-    strayed: stages.strayed,
   // The floors of every page that has shown, asked with nothing around but the ground.
   function survey() {
     Object.assign(w, { boxes: [], floors: [], ropes: [], pools: [], columns: null })
@@ -227,6 +229,29 @@ export function explore(
     return news
   }
 
+  // What she won by a deed, among it what belongs to the whole world. The deeds are done once she has been at
+  // the place and has what it takes.
+  const won = new Set()
+  const done = new Set()
+  const lacking = ({ needs: wanted = [] }) =>
+    wanted.filter(
+      (name) => !signals.has(name) && !won.has(name) && !w.found.has(name) && !w.found.has('on:' + name),
+    )
+  const been = ([c, r]) =>
+    [0, -1, 1].some((dr) => [0, -1, 1].some((dc) => brushed[(r + dr) * cols + c + dc]))
+  function think() {
+    let news = false
+    const next = () => deeds.find((one) => !done.has(one) && been(one.at) && !lacking(one).length)
+    // One may hold what another needs, wherever they stand in the list.
+    for (let deed = next(); deed; deed = next()) {
+      done.add(deed)
+      const { gives = [] } = deed
+      for (const name of gives) won.add(name)
+      news = add(gives.filter((name) => !/[:/]/.test(name))) || news
+    }
+    return news
+  }
+
   // What trying does not show: that she can solve a riddle, or hold something open for herself.
   const granted = new Map()
   const held = new Map()
@@ -299,7 +324,7 @@ export function explore(
       asked.clear()
       survey()
     }
-    if (!handle() && !(!shut && carry())) {
+    if (!handle() && !think() && !(!shut && carry())) {
       if (seek.insist()) continue
       if (!(!shut && guess())) {
         if (another()) continue
@@ -342,6 +367,12 @@ export function explore(
     ways: [...seek.ways.values()],
     pages: views.hidden(),
     views: views.list,
+    met: land.things.filter((it) => met.has(it.id)),
+    won: [...won],
+    // What she never came to do: `{ deed, been, lacking }`.
+    undone: deeds
+      .filter((deed) => !done.has(deed))
+      .map((deed) => ({ deed, been: been(deed.at), lacking: lacking(deed) })),
     loads: loads.carried,
     cutShort: loads.cutShort(),
     waits: waiting(land)
