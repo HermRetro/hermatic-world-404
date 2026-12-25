@@ -138,7 +138,8 @@ const heavy = {
 
 function shadow(it, b) {
   const { ctx } = b
-  const floor = R(it.homeY)
+  // Head down it throws its shadow on the ceiling it hangs from.
+  const floor = R(it.homeY) - (it.turned ? large + 2 * hover + 2 : 0)
   if (Math.abs(it.y + hover - floor) > 2 || Math.abs(it.x - it.homeX) > 2) return
   ctx.save()
   ctx.globalAlpha = 0.4

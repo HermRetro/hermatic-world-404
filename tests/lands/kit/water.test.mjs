@@ -11,8 +11,8 @@ import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
 import { lane } from '../../helpers/lane.mjs'
 import { air } from '../../../src/lands/kit/tiles.js'
 import { skyline } from '../../../src/nature/shelter.js'
-import { vessel } from '../../../src/lands/kit/parts/water/vessel.js'
 import { look } from '../../helpers/look.js'
+import { waters } from '../../../src/lands/kit/paint/water.js'
 import { windAt } from '../../../src/lands/kit/parts/winds.js'
 
 const [left, top] = bench.at
@@ -485,4 +485,17 @@ test('Rain asks whether anything is above a place', () => {
   w.boxes.length = 0
   Object.assign(w.plane, { bitsAt: () => air, filled: () => false })
   assert.ok(!w.sheltered(left + 5 * square, top + 115 * square), 'under the sky')
+})
+
+test('What glints in a water stays in it, also in a puddle and left of the middle of the world', () => {
+  const drawn = []
+  const ctx = { fillRect: (x, y, w, h) => drawn.push({ y, h }) }
+  const { glints } = waters()
+  for (const x of [-1900, 200])
+    for (const deep of [13, 40]) {
+      drawn.length = 0
+      glints(ctx, x, 0, 700, 1, { deep })
+      assert.ok(drawn.length > 2)
+      assert.ok(drawn.every(({ y, h }) => y > 2 && y + h <= deep))
+    }
 })

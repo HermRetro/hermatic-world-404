@@ -95,6 +95,19 @@ test('Moths dim the lamp they sit on, leave when it goes out and follow the lant
   assert.ok(seated(moths) > 20)
 })
 
+test('They dim whatever lamp a rule of the land sends them to', () => {
+  const goal = (it) => {
+    const one = it.land.things.find((other) => other.name === 'far')
+    return { x: one.x, y: one.y - 40, on: null, it: one, dy: -40 }
+  }
+  const { run, thing } = den(flat('#..............m.........b.............#'), {
+    m: flock({ id: 'moths', art: 'moth', n: 40, goal, dims: true, bold: true, dy: -57 }),
+    b: lamp({ id: 'far', look: 'street' }),
+  })
+  run('', 15 * second)
+  assert.equal(thing('far').cover, 1)
+})
+
 test('A flock that is loaded again begins at home, with nobody on the lamp', () => {
   const { w, run, thing } = open(bench, { x: bench.at[0] + 900, y: bench.at[1] + 288 })
   const moths = thing('moths')
