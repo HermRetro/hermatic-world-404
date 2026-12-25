@@ -218,6 +218,8 @@ test('She walks through the great rooms without having to jump, and sees every w
     ['the Scales, back', [195, 40], 'left', [167, 40]],
     ['under the needle', [209, 36], 'right', [240, 33]],
     ['back under the needle', [236, 33], 'left', [209, 36]],
+    ['the platform', [243, 33], 'right', [274, 33]],
+    ['back from the coach', [274, 33], 'left', [243, 33]],
     ['the Quay', [204, 56], 'right', [234, 52]],
     ['the Lee', [86, 56], 'right', [103, 56]],
     ['the Rope Walk', [4, 56], 'right', [56, 56]],
@@ -261,5 +263,18 @@ test('The great balance leans towards her', () => {
     const { run, thing } = open('harbour', at(col, 40))
     run('', 400)
     assert.ok(thing('balance').tilt * way > 5, col + ': ' + thing('balance').tilt)
+  }
+})
+
+test('She can tug at the washing in the loft from the floor she stands on', () => {
+  for (const [name, col] of [
+    ['fish', 84],
+    ['cake', 90],
+    ['spectacles', 96],
+  ]) {
+    const { h, run, thing } = open('harbour', at(col, 37))
+    run('', 30)
+    run('use', 4)
+    assert.ok(Math.abs(thing(name).sway) > 1, `${name}: ${thing(name).sway} ${where(h)}`)
   }
 })

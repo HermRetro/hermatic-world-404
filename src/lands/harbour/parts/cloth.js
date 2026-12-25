@@ -3,6 +3,8 @@ import { spring as settle } from '../../kit/parts/machinery.js'
 
 const clothKind = {
   layer: -3,
+  // She stretches for its hem.
+  reach: 20,
   start(it) {
     it.sway = it.swayV = 0
   },

@@ -11,8 +11,8 @@ const flags = [
 ]
 
 const retired = [
-  at(84, 32, cloth({ id: 'fish', word: 'fish' })),
-  at(91, 31, cloth({ id: 'cake', word: 'cake' })),
+  at(84, 33, cloth({ id: 'fish', word: 'fish' })),
+  at(91, 33, cloth({ id: 'cake', word: 'cake' })),
   at(96, 34, cloth({ id: 'spectacles', word: 'spectacles' })),
 ]
 
