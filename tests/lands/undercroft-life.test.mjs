@@ -277,3 +277,8 @@ test('What looks like a ladder in the tower is one: from its floor she climbs up
   const world = play(57, 73, 'up:930')
   assert.ok(rowOf(world.h.y) <= 57, where(world.h))
 })
+
+test('Up alone takes the pipe at the post office, and from its top she gets onto the boards under the upper houses', () => {
+  const world = play(89, 36, 'up:1500 left+jump:45 :40 jump:50 :40')
+  assert.ok(rowOf(world.h.y) <= 19, where(world.h))
+})
