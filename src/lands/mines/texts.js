@@ -15,10 +15,7 @@ export const people = {
     // If her own lamp is already on hook 42.
     flareAfterLetter: 'Mine on the hook. Still forty-one.',
     // Puzzle 6, she numbers the beetle 41 and hands over item:fork.
-    beetle: [
-      "You're no lamp. You're a liar with a nice face.",
-      'Take the fork. I used it to see who answers.',
-    ],
+    beetle: ['Six legs. No wick. Come here, you.', 'Take the fork. I used it to see who answers.'],
     // After puzzle 6, before secret 20.
     fork: 'Forty-one. And I know which one.',
     // Puzzle 9, before the Canon opens.
@@ -47,7 +44,7 @@ export const people = {
     // Next E after sent:una.
     letterAgain: "It was 'come'.",
     afterLetter: 'I read it again. Slower on that word.',
-    dawn: 'First shift. Sharpened both ends.',
+    dawn: 'First shift. Both ends of the pencil sharp.',
     night: 'Night shift. Count the wicks before you trim them.',
     rain: "Raining. That's the nail above my bunk dripping.",
     later: [
