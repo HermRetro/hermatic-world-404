@@ -152,9 +152,9 @@ export const third = [
   set(46, 34, 62, 38, bench, { top: [17, 2] }),
   set(58, 34, 62, 38, bench, { dx: -4, top: [17, 2] }),
   set(74, 34, 56, 38, bench, { top: [17, 2] }),
-  set(47, 28, 68, 22, hatbox),
-  set(72, 28, 56, 30, cage),
+  set(46, 28, 68, 22, hatbox, { dx: -8 }),
   set(54, 25, 68, 22, hatbox, { dx: 8 }),
+  set(61, 28, 56, 30, cage),
   set(49, 34, 24, 44, coat, { up: 44, dx: 8 }),
   set(64, 34, 24, 44, coat, { up: 44, dx: 0 }),
 ]

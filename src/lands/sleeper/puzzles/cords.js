@@ -8,7 +8,7 @@ import { signs } from '../texts.js'
 const text = signs.cord
 const cords = [
   at(30, 23, redCord({ carriage: 0, long: 2, text })),
-  at(76, 30, redCord({ carriage: 1, long: 1, text })),
+  at(76, 30, redCord({ carriage: 1, long: 1, text, plate: [-24, -41] })),
   at(86, 23, redCord({ carriage: 2, long: 8, text })),
   at(149, 22, redCord({ carriage: 3, long: 9, text })),
   at(186, 30, redCord({ carriage: 4, long: 1, text, plate: [0, -34] })),

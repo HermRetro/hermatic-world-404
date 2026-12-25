@@ -39,6 +39,12 @@ function stand(col, row, { of = 'h', at, ...more } = {}) {
   return { ...world, hang, to, press }
 }
 
+/** Written down and read again, as when she comes back tomorrow. */
+function again(w) {
+  const { kept } = JSON.parse(JSON.stringify(w.memories()))
+  w.restore([...w.found], kept)
+}
+
 // ---- 1, Do Not Pull
 
 test('1: the cord brings the Inspector to it, and the barrier goes up behind his back', () => {
@@ -95,7 +101,7 @@ test('A stop is as long as his way, and beyond carriage 4 he does not believe in
   const times = {}
   for (const [name, col, floor] of [
     ['near', 86, 34],
-    ['far', 256, 34],
+    ['far', 264, 34],
     ['beyond', 354, 34],
   ]) {
     const { land, run, press, thing } = stand(col, floor, {
@@ -174,4 +180,59 @@ test('What falls on the rails stands before the shelf in the van', () => {
   run('', 120 * 9)
   assert.ok(Math.abs(colOf(box) - 21.5) < 2, 'it is at ' + colOf(box))
   assert.equal(box.y, place(0, 34).y)
+})
+
+// ---- 2, Mind the Bass
+
+const third = (col, row, more) => stand(col, row, { of: 'g', at: 40, ...more })
+
+test('2: along the racks she is past the bass, and three hats find their heads', () => {
+  const { h, w, land, run, to, thing } = third(52, 34)
+  to(56)
+  run('right', 200)
+  assert.ok(colOf(h) < 62, 'the bass holds her up')
+  assert.ok(thing('burl').spot.seat, 'and Burl sits')
+  to(50)
+  run('jump', 80)
+  run('jump', 100)
+  assert.equal(Math.round((h.y - top) / 16), 28)
+  to(47)
+  run('', 200)
+  to(53)
+  run('right+jump', 3)
+  to(64)
+  run('right+jump', 60)
+  to(75.4)
+  run('', 200)
+  for (const who of ['sheep', 'burl', 'pipkin']) assert.ok(w.on(land, 'hat-' + who), who)
+  assert.ok(w.on(land, 'hats'))
+  run('down', 3)
+  run('', 90)
+  assert.ok(h.y - top > 32.5 * 16, 'she is down on the other side')
+  assert.ok(colOf(h) > 64)
+  // For good, and she may come back the same way.
+  again(w)
+  run('', 5)
+  assert.equal(thing('hat-of-sheep').phase, 'worn')
+})
+
+test('2: when the Water comes Burl gets up, his bass leans over, and it shuts nobody in', () => {
+  const { h, run, to, hang, thing } = third(60, 34)
+  const [burl, bass] = [thing('burl'), thing('bass')]
+  run('right', 100)
+  assert.ok(colOf(h) < 62)
+  hang('a', 66)
+  assert.ok(run('', 600, () => bass.leans))
+  assert.ok(burl.x < burl.homeX - 20)
+  // In the middle of it until he is back.
+  to(62.5)
+  run('', 60 * 22)
+  assert.ok(Math.abs(burl.x - burl.homeX) < 2, 'he sits again')
+  assert.ok(bass.leans, 'the bass waits for her')
+  to(65)
+  run('', 60)
+  assert.ok(!bass.leans)
+  // From behind it is the same.
+  run('left', 60)
+  assert.ok(colOf(h) > 63.4)
 })
