@@ -928,7 +928,7 @@ at(62, 75, setting({ id: 'table', look: 'second', card: 'YOU' })),
 
 ### `gift`
 
-One of her three tools: `gift({ gear: 'umbrella', from: 'case', sets, when })`. She presses Take and holds it up for 2.3 s; `gear:umbrella` in the save. `gear`: `handheld cable umbrella`; `from`: `case nest box hands` (50, 28, 34, 40 px high), reach 16. `sets` is kept. Each tool lies in one land only. If she already has it, it is not there.
+One of her three tools: `gift({ gear: 'umbrella', from: 'case', sets, when })`. She presses Take and holds it up for 2.3 s; `gear:umbrella` in the save. `gear`: `handheld cable umbrella`; `from`: `case nest box hands` (50, 28, 34, 40 px high), or a drawing of your own, `{ h, up, paint(b, x, y, open), glass? }`, on which it lies `up` pixels high; reach 16. `sets` is kept. Each tool lies in one land only. If she already has it, it is not there.
 
 ```js
 g: gift({ gear: 'umbrella', from: 'case', sets: 'taken' }),

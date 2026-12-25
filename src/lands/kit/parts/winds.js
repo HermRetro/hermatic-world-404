@@ -351,7 +351,7 @@ function footOf(it, w, x) {
   it.feet ??= new Map()
   if (!it.feet.has(x)) {
     let y = R(it.y) - 24
-    while (y < it.y + 40 && !w.plane.filled(x, y, y + 1)) y++
+    while (y < it.y + 40 && !w.plane.filled(x, y, y + 1) && !w.plane.boards(x, y)) y++
     it.feet.set(x, y)
   }
   return it.feet.get(x)

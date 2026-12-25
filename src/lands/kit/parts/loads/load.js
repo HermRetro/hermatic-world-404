@@ -148,8 +148,9 @@ export function load({
       const { spilled } = it
       if (spilled && !spilled.gone && inUse(spilled, world)) return
       goHome(it, world)
-      if (lent(world, it)) return void (it.gone = true)
-      if (stacks > 1 && !rejoin(world, it)) restack(world, it)
+      // Put away for good somewhere else, it is not here, but as it should be when it is brought there.
+      it.gone = lent(world, it)
+      if (!it.gone && stacks > 1 && !rejoin(world, it)) restack(world, it)
       more.start?.(it, world)
     },
     step(it, world, dt) {
@@ -186,7 +187,8 @@ export function load({
       // Fallen onto her or set down at her feet, it lets her out first.
       if (!hero || !touching(it, hero)) it.inside = false
       else if (middle(it, hero)) it.inside = true
-      if (!(solid || seat) || it.inside || it.broken || it.stuck || holderOf(it)) return null
+      // A seat is a ledge: it holds only what comes down on it and never shuts her in.
+      if (!(seat || (solid && !it.inside)) || it.broken || it.stuck || holderOf(it)) return null
       const [left, right] = [it.x - it.w / 2, it.x + it.w / 2]
       if (it.turned) return seat ? null : { left, right, top: it.y - it.h, bottom: it.y + sunk(it) }
       const top = it.y - (seat || it.h) + sunk(it)

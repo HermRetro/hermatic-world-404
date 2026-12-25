@@ -135,7 +135,8 @@ export function prober(w, land, gear, views) {
   /** Whether a thing would answer now: its own signals are set, and she has what it takes. */
   function ready(it, signals) {
     if (it.mouth && !gear.includes('cable')) return false
-    if (it.when === undefined) return true
+    // What waits for the signal it sets itself is only not open yet, like a trapdoor with a handle.
+    if (it.when === undefined || (it.when === it.sets && it.kind.use)) return true
     set(signals)
     w.hero = body(it.x, it.y)
     return w.meets(it)
