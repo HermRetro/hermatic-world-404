@@ -65,6 +65,10 @@ let time = 0,
 export function resize(game, reset = false) {
   crossing.reset()
   if (reset) idleUpdate(0, 1, false, time, false)
+// Half of the moon lies in another land, and on its last evening it takes a while to rise.
+const halfMoon = ({ wild }) =>
+  !!wild && (!wild.on(null, 'road/home-deadair') || [...wild.company].some((one) => one.rise))
+const mended = (game) => !!game.wild?.found.has('home:gold')
   layout = { ...layoutFor(scene), night: game.world.zones[game.region].night > 0.5 }
   const { W, H, phone } = layout
   scene.classList.toggle('phone', phone)
@@ -112,6 +116,7 @@ export function paint(game, dt, event) {
     )
     if (view.warp !== g.warp || exit || clearVeil) {
       optics.clear(layout)
+        halfMoon(g),
       clearVeil = !!exit
       view.warp = g.warp
     }
@@ -153,7 +158,10 @@ export function paint(game, dt, event) {
       )
       scene.classList.remove('at-bridge')
       clip = cutaway(ctx, layout, edge, view)
-    } else shiftSky(0, t, g.room.outside - opening(W), skyFor(g.world.zones[g.region], reduced))
+    } else {
+      const sky = skyFor(g.world.zones[g.region], reduced, 0, halfMoon(g))
+      shiftSky(0, t, g.room.outside - opening(W), sky)
+    }
     pos = paintInside(view, g, t, reduced, true, clip)
   } else {
     if (g.land) {
@@ -231,7 +239,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     y = Y(h.y)
   // Where she was moved to a place that looks the same, the sky has not moved.
   const slid = g.wild?.shifted ?? 0
-  const sky = skyFor(forecastAt(g.world, ox + W / 2), reduced && !layout.map)
+  const sky = skyFor(forecastAt(g.world, ox + W / 2), reduced && !layout.map, 0, halfMoon(g))
   // Inside a land there may be nothing to see of the road, or not even of the sky.
   if (g.wild) country ??= pack('lands').landView()
   const seen = g.wild ? country.past(g, { ox, oy, W, H }) : { road: true, sky: true }
