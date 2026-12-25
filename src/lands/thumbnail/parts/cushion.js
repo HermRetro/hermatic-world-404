@@ -2,7 +2,7 @@ import { ink, peach, cream } from '../../../art/brush.js'
 import { spring } from '../../kit/parts/movers/spring.js'
 
 // A cushion with a tassel at each corner. It has been outside for a long time and has a lot of spring in it.
-const base = spring({ power: 5, style: 'mattress' })
+const base = spring({ power: 5, look: 'mattress' })
 
 const kind = {
   ...base.kind,

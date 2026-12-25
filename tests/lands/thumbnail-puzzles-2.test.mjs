@@ -288,7 +288,8 @@ test('The chair on the lawn and the great square', () => {
   hall.run('down', 300)
   assert.equal(hall.land.kept.stamps, 'h', where(hall.h))
   // When it has gone home, on the floor where it stood.
-  const later = stand(99, 74, { found: ['on:road/home-thumbnail', 'on:thumbnail/flue'] })
+  const found = ['on:road/home-thumbnail', 'thumbnail/big', 'on:thumbnail/flue']
+  const later = stand(99, 74, { found })
   later.run('down', 300)
   assert.equal(later.land.kept.stamps, 'h', where(later.h))
 })

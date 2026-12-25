@@ -105,15 +105,13 @@ export const luz = [
   herself,
   at(
     141,
-    54,
+    55,
     note({
       id: 'thumbnail-lenses',
       leaves: { ...papers.bench, art: circles, tall: 44 },
       lies: 'pinned',
       look: 'blue',
       stays: true,
-      dy: 16,
-      free: true,
     }),
   ),
   at(138, 55, letterFor({ who: 'luz', says: { say: people.luz.letter }, stays: 'pinned', up: 34 })),

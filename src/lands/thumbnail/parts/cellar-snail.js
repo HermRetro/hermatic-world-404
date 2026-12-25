@@ -121,7 +121,7 @@ const kind = {
   },
   // It likes to hear what it cleans.
   hear(it, w, { name, x, y }) {
-    if (name.startsWith('note-') && Math.hypot(x - it.x, y - it.y) < 260)
+    if (name === 'glass-note' && Math.hypot(x - it.x, y - it.y) < 260)
       it.listens = Math.max(it.listens, w.time + 1.6)
   },
   prompt: (it) => (it.shut > 0 ? null : 'Stroke'),

@@ -103,6 +103,8 @@ const trifles = [
   at(36, 51, trifle('shell', { id: 'stack-shell' })),
   at(37, 51, trifle('wheel', { id: 'stack-wheel', dx: 4 })),
   at(33, 62, answers({ id: 'last-cup', word: 'Tap', noise: 'porcelain', dx: 40 })),
+  at(34, 63, trifle('shell', { id: 'last-shell', dx: -4 })),
+  at(34, 60, answers({ id: 'awning-tap', word: 'Tap', noise: 'cloth', w: 24 })),
 
   at(45, 53, trifle('clock', { id: 'lawn-clock' })),
   at(59, 61, trifle('pot', { id: 'tunnel-pot' })),
@@ -145,7 +147,7 @@ const trifles = [
   at(178, 51, answers({ id: 'coat-tap', word: 'Tap', noise: 'coin', up: 30, dx: 4 })),
   at(181, 51, answers({ id: 'umbrella-tap', word: 'Tap', noise: 'cloth', up: 24, dx: 6 })),
   at(175, 51, trifle('pot', { id: 'porch-pot', dx: 8 })),
-  at(162, 51, paintedWindow({ text: signs.window, dy: -34 })),
+  at(162, 51, paintedWindow({ text: signs.window, dy: -50 })),
   at(167, 69, trifle('shell', { id: 'nook-shell', dx: -6 })),
   at(173, 69, trifle('box', { id: 'nook-box' })),
 

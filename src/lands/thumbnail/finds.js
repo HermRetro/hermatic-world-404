@@ -1,7 +1,7 @@
 import { at } from '../kit/place.js'
 import { girlThen } from '../kit/parts/finds/girl.js'
 import { odd } from '../kit/parts/finds/odd.js'
-import { page } from '../kit/parts/finds/page.js'
+import { note } from '../kit/parts/notes/note.js'
 import { hole } from '../kit/parts/squares/hole.js'
 import { square } from '../kit/parts/squares/square.js'
 import { odds } from '../odds.js'
@@ -24,9 +24,9 @@ export const finds = [
 
   // Eight squares of plank, and at the end of them a page under a stone.
   at(189, 31, doormat),
-  at(197, 31, page({ id: 'page:visitors-9', when: atBoard, dx: -4 }), pageStone),
-  at(137, 73, page({ id: 'page:crayon-4', when: 'rack', dx: -4 })),
-  at(163, 50, page({ id: 'page:crayon-5', pinned: true })),
+  at(197, 31, note({ id: 'page:visitors-9', lies: 'leaning', when: atBoard, dx: -4 }), pageStone),
+  at(137, 73, note({ id: 'page:crayon-4', lies: 'leaning', when: 'rack', dx: -4 })),
+  at(163, 51, note({ id: 'page:crayon-5', lies: 'pinned' })),
 
   at(186, 31, weathercock),
   at(186, 31, { ...odd(odds.thumbnail), free: true, dx: beak[0], dy: beak[1] }),

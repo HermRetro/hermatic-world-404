@@ -1,7 +1,7 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { done } from '../../../kit/parts/finds/done.js'
-import { note, ring } from '../../../kit/parts/finds/rings.js'
+import { ring } from '../../../kit/parts/finds/rings.js'
 import { clear, dotted, last } from '../dotted.js'
 
 // Five bottle racks in the cellar. On the post of each is a dot, lower or higher, and that is how high its
@@ -107,8 +107,7 @@ const kind = {
 
 function strike(it, w) {
   it.struck = w.time
-  note(w, it, it.height, { color: '#99e3ca' })
-  w.noise('glass-note', it.x, it.y - 20, { note: it.height * 2 })
+  w.play(it, it.height - 1, { name: 'glass-note', color: '#99e3ca' })
 }
 
 function chord(it, w) {

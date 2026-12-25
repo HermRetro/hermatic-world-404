@@ -364,8 +364,7 @@ test('Every room has three small things that answer', () => {
     const room = Math.floor(colOf(it.x) / 40) + ',' + Math.floor((rowOf(it.y) - 1) / 20)
     rooms.set(room, [...(rooms.get(room) ?? []), it.name])
   }
-  // Nobody can stand in the lowest room of the west, only fall through it.
-  const few = [...rooms].filter(([room, names]) => names.length < 3 && room !== '0,3')
+  const few = [...rooms].filter(([room, names]) => names.length < 3)
   assert.deepEqual(
     few.map(([room, names]) => room + ' ' + names.join(',')),
     [],

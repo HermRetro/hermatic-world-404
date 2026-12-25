@@ -4,6 +4,7 @@ import { corner } from '../../src/lands/thumbnail/lattice.js'
 import { lit, mapUnder } from '../../src/lands/thumbnail/parts/focus.js'
 import { wayDown } from '../../src/lands/thumbnail/parts/stubborn-block.js'
 import { fine } from '../../src/lands/thumbnail/rooms/index.js'
+import { lists } from '../../src/lands/lists.js'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { outdoors } from '../../src/lands/road/ground.js'
 
@@ -14,7 +15,7 @@ const spot = (col, row, up = 0) => ({ x: corner[0] + col * 16 + 8, y: corner[1] 
 
 /** All lights of the land as somebody finds them who has never been here. */
 function found() {
-  const w = createWorld(outdoors())
+  const w = Object.assign(createWorld(outdoors()), lists())
   w.restore([])
   const raised = w.raise(land)
   return raised.things.flatMap((it) => {

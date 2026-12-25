@@ -241,7 +241,7 @@ const waitsForGlass = (it, w) => {
   const ring = partOf(it, 'summit-ring')
   return ring.kind.prompt(ring, w) === 'Set lens'
 }
-const held = rest({ takes: 'lantern', sets: null, keep: true, back: true, style: 'shelf' })
+const held = rest({ takes: 'lantern', sets: null, keep: true, back: true, look: 'shelf' })
 const cradle = {
   ...held,
   id: 'cradle',
