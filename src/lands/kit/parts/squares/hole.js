@@ -3,7 +3,7 @@ import { ink, violet, rose, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { speck } from '../../paint/raster.js'
 import { drawSquare } from './faces.js'
-import { squares } from './list.js'
+import { listed, pictureOf } from './listed.js'
 
 const R = Math.round
 const side = 16
@@ -117,7 +117,7 @@ export const parallax = (w, x, n = side) => Math.max(-n / 3, Math.min(n / 3, R((
 export function fill(it, w, face) {
   it.filled = face
   it.at = w.time
-  // The sixty-four are known by name, see list.js. Of any other the picture has to be remembered.
+  // The sixty-four are known by name. Of any other the picture has to be remembered.
   if (!it.art) w.found.add('fits:' + it.id + ':' + face)
   if (it.keep) w.set(it.land, it.keep, true, true)
   w.call('square', it.x, it.y - it.size / 2, it, 200)
@@ -143,6 +143,7 @@ const cut = {
   start(it, w) {
     it.at = -99
     if (it.art) {
+      listed(w, 'loose', it.art)
       it.filled = w.found.has('home:' + it.art) ? it.art : null
       return
     }
@@ -165,7 +166,7 @@ const cut = {
     const x = R(it.x) - n / 2
     const y = R(it.y) - n
     if (it.filled && n === side) {
-      drawSquare(ctx, it.filled, x, y)
+      drawSquare(ctx, it.filled, x, y, pictureOf(w, it.filled))
       return seam(it, b, w, x, y, n)
     }
     if (it.filled) return seam(it, b, w, x, y, n)
@@ -229,7 +230,14 @@ export function seam(it, b, w, x, y, n) {
  * - `view` dusk, stars, sea, snow, page, room or eye
  * - `size` in pixels, 16
  */
-export const hole = ({ size = side, view = 'dusk', art = null, ...own }) => {
-  if (art && !squares[art]) throw Error('There is no square ' + art + ' in squares/list.js')
-  return { kind: cut, free: true, w: size, h: size, size, view, art, id: art && 'hole-' + art, ...own }
-}
+export const hole = ({ size = side, view = 'dusk', art = null, ...own }) => ({
+  kind: cut,
+  free: true,
+  w: size,
+  h: size,
+  size,
+  view,
+  art,
+  id: art && 'hole-' + art,
+  ...own,
+})

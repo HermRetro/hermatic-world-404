@@ -2,6 +2,7 @@ import { ink, peach, cream } from '../../../../art/brush.js'
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { size } from '../../tiles.js'
 import { bar, spring as settle } from '../machinery.js'
+import { renamed } from '../../renamed.js'
 
 const R = Math.round
 
@@ -131,7 +132,7 @@ const springKind = {
   },
   paint(it, b, w) {
     const flat = R(Math.max(w.reduced ? 0 : -4, Math.min(it.give, it.flat)))
-    drawSpring[it.style](b, it.x, it.y, flat)
+    drawSpring[it.look](b, it.x, it.y, flat)
   },
 }
 
@@ -141,7 +142,7 @@ function fling(it, w, body, part) {
   it.flatV = 0
   w.call('pop', it.x, it.y - it.h, it, 180)
   if (it.note !== undefined) w.play(it, it.note, { name: it.voice })
-  w.puff({ x: it.x, y: it.y - it.h, wide: it.w / 3, vy: -30, count: 7, colors: springs[it.style].dust })
+  w.puff({ x: it.x, y: it.y - it.h, wide: it.w / 3, vy: -30, count: 7, colors: springs[it.look].dust })
   it.then?.(w, it, body)
 }
 
@@ -150,14 +151,15 @@ function fling(it, w, body, part) {
  * sit on it. She can walk past in front of it and has to jump on.
  *
  * - `power` squares it throws her above itself
- * - `style` 'mushroom', 'drum', 'mattress', 'coil'
+ * - `look` 'mushroom', 'drum', 'mattress', 'coil'
  * - `note` it sounds this step of the scale as well, 0 and up; `voice` says with what: 'bell' or another
  *   name `w.play` knows, and whoever listens for that name hears it
  * - `then(w, it, body)` what happens when it has thrown somebody
  *
  * @param {any} [options]
  */
-export function spring({ power = 6, style = 'mushroom', voice = 'bell', ...more } = {}) {
-  const { tall, wide, give } = springs[style]
-  return { kind: springKind, power, style, voice, give, w: wide, h: tall, ...more }
+export function spring({ power = 6, look = 'mushroom', voice = 'bell', ...more } = {}) {
+  renamed('spring', more, { style: 'look' })
+  const { tall, wide, give } = springs[look]
+  return { kind: springKind, power, look, voice, give, w: wide, h: tall, ...more }
 }

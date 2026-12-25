@@ -37,6 +37,22 @@ export function spread(w, x, y, reach = 8, by = null) {
 export const tinder = (w, x, y, reach = 8) =>
   w.awake.some((it) => it.kind.cold?.(it, w) && !it.gone && w.here(it) && awayFrom(it, x, y) <= reach)
 
+/**
+ * Asked every step with the height of the flame: whether water stands over it, which no fire outlasts. One that
+ * was lit for good is only covered, and burns on once the water has fallen.
+ */
+export function drowned(it, w, y) {
+  const under = w.levelAt(it.x, y) !== null
+  if (under && it.lit && !it.drowned) smoke(it, w, y)
+  return (it.drowned = under)
+}
+
+/** The last of a fire that goes out. */
+export function smoke(it, w, y) {
+  w.noise('hiss', it.x, it.y)
+  w.puff({ x: it.x, y, vy: -30, spread: 10, count: 8, gravity: -26, life: 0.9, colors: ash })
+}
+
 /** The flame of the old campfires, standing at (x, y). `size` 1 is a campfire, a candle is 0.2. */
 export function flame(b, x, y, size, t, flare = 0) {
   const wide = Math.max(1, R(6 * size))

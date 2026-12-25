@@ -6,6 +6,7 @@ import { boxFits } from '../../boxes.js'
 import { measure, write } from '../../text/write.js'
 import { pose, quarter } from '../creatures/art.js'
 import { make, plate, away, mend, clamp, inside } from './shared.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -53,7 +54,7 @@ const pointer = {
     it.poked = it.busy = -9
     it.pokes = 0
   },
-  prompt: (it, w) => (w.time < it.busy ? null : 'Poke'),
+  prompt: (it, w) => (w.time < it.busy ? null : prompts.poke),
   use(it, w, h) {
     it.poked = w.time
     it.pokes++
@@ -196,7 +197,7 @@ const chosen = {
     it.v = 0
   },
   both: true,
-  prompt: (it) => (it.held ? 'Let go' : 'Drag'),
+  prompt: (it) => (it.held ? prompts.letGo : prompts.drag),
   use(it, w, h) {
     it.held = !it.held
     it.off = it.x - h.x

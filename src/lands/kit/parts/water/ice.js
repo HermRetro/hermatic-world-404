@@ -111,7 +111,9 @@ export function freeze(it, w, dt) {
     if (!w.reduced && speck(one.left, 1) > 0.4) splinter(w, one.left + size / 2, topOfIce(it))
   }
   if (changed) join(it)
-  if (!before !== !it.cold || before < 1 !== it.cold < 1) w.noise('glass', w.hero.x, it.level)
+  // Both take as long as the ice does, and are heard when it begins to grow or to melt.
+  if (cold ? !before : before === 1)
+    w.noise(cold ? 'freeze' : 'thaw', w.hero.x, it.level, { duration: Math.min(3, it.freezes) })
 }
 
 // The surface went up or down with the ice on it.

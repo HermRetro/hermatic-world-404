@@ -1,14 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
-import { chromium } from 'playwright-core'
+import { launch } from '../../tools/browser.mjs'
 import { arrive, patience } from '../helpers/site.mjs'
 import manifest from '../../dist/manifest.json' with { type: 'json' }
 
 // Serve the real export at a missing nested page. Stall only post-startup
 // modules, without depending on the bundler's private chunk names.
 async function open(t) {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const browser = await launch()
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } })
   const scene = page.locator('#scene')
   const seen = new Set(),

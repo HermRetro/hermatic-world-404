@@ -4,7 +4,7 @@ import { hole } from '../../../src/lands/kit/parts/squares/hole.js'
 import { big } from '../../../src/lands/kit/parts/squares/big.js'
 import { greatHole } from '../../../src/lands/kit/parts/squares/great-hole.js'
 import { gold } from '../../../src/lands/kit/parts/squares/gold.js'
-import { greats, squares } from '../../../src/lands/kit/parts/squares/list.js'
+import { greats, squares } from '../../../src/lands/squares/list.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 
 // All that is loose in the world on its shelves, then a yard for each habit, then the great ones.

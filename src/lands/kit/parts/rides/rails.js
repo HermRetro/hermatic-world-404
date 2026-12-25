@@ -4,6 +4,7 @@ import { ride } from '../../ride.js'
 import { surfaceFrom } from './path.js'
 import { ink, plum, rose, peach, cream } from '../../../../art/brush.js'
 import { wood, iron, brass } from './art.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -185,8 +186,8 @@ const slopeOf = (it) => (Math.abs(it.tx) < 0.2 ? 0 : it.ty / it.tx)
 export const cart = ride({
   w: 48,
   h: 26,
-  word: 'Climb in',
-  call: 'Ring',
+  word: prompts.climbIn,
+  call: prompts.ring,
   stance: 'crank',
   seat: { x: -7, y: 9 },
   deck: { half: 21, up: 9 },

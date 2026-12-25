@@ -8,6 +8,7 @@ const cell = 20
 const rack = {
   layer: -2,
   start(it, w) {
+    it.ids = it.given.map((id) => (/^[^:]*\//.test(id) ? id : it.land.id + '/' + id))
     // What is hers but was never put up yet waits until she comes by.
     it.up = new Set(it.ids.filter((id) => w.found.has('shelf:' + it.id + '/' + id)))
     it.wait = 0
@@ -68,7 +69,8 @@ const rack = {
  *
  *   s: shelf({ id: 'cabin', ids: ['burrows/spoon', 'mines/shell-2', 'edge/old-thing:key'] })
  *
- * - `ids` the finds as `land/id`, with `:look` when the id does not say it
+ * - `ids` the finds, `spoon` of its own land or `mines/spoon` of another, with `:look` when the id does not
+ *   say it
  * - `across` how many stand side by side, `sets` a signal kept once it is full
  * - it hangs at the wall: its letter is the middle of its lower edge
  */
@@ -77,7 +79,7 @@ export function shelf({ ids, across = 6, ...own }) {
   return {
     kind: rack,
     free: true,
-    ids,
+    given: ids,
     across,
     w: many * cell + 8,
     h: Math.ceil(ids.length / across) * cell + 3,

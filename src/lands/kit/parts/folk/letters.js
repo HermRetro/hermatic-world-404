@@ -1,8 +1,11 @@
 import { cream, ink, peach } from '../../../../art/brush.js'
+import { addressee, aloud, called } from '../../text/gained.js'
 import { paperOf, wantBooks } from '../../text/pages.js'
 import { beatOf } from './beats.js'
 import { stays } from './stays.js'
-import { give, tell } from './talk.js'
+import { give, giveAgain } from './gifts.js'
+import { tell } from './talk.js'
+import { described, prompts } from '../../../words.js'
 
 // Letters and keepsakes: she has it, they hold out a hand, it is opened, read and put away in a place where
 // it can be seen ever after. Until it lies there it is still in her bag, so nothing goes missing halfway.
@@ -50,11 +53,17 @@ export function handling({ parcel, t, brief }) {
   return t < takes + opens + parcel.reads ? 'reads' : 'puts'
 }
 
+function handed({ paper, needs, by }) {
+  if (paper) return described.letterGiven(addressee(needs.slice('letter:'.length)))
+  return described.thingGiven(called(needs), by && addressee(by[0]))
+}
+
 // The game is saved with an event. Should this step have one already, the place itself brings it next.
 function finish(it, w, parcel) {
   w.keep(parcel)
   w.set(it.land, parcel.gives, true, true)
   parcel.unsaved = true
+  aloud(w, handed(parcel))
   w.noise('found', it.x, it.y - 20)
   const [x, y] = [parcel.x, parcel.y - parcel.up]
   w.puff({ x, y, count: 8, vy: -26, gravity: 30, colors: [cream, peach] })
@@ -70,7 +79,7 @@ export function handle(it, w, dt) {
   const before = handling(paper)
   paper.t += dt
   const now = handling(paper)
-  if (now !== before && now !== 'puts') w.noise('paper', it.x, it.y - 20)
+  if (now !== before && now !== 'puts') w.noise(now === 'opens' ? 'envelope' : 'paper', it.x, it.y - 20)
   if (paper.t < takes + puts + (brief ? 0 : opens + parcel.reads)) return
   it.paper = null
   finish(it, w, parcel)
@@ -106,12 +115,21 @@ export function inHand(it, b, w) {
   else parcel.shows?.(b, x, y + 3)
 }
 
+// Things she got for it lie where whoever took it lives, or here if nobody did.
+function rewardAgain(it, w) {
+  const who = it.land.things.filter((one) => it.by?.includes(one.name))
+  giveAgain(who[0] ?? it, w, it.reward)
+  const thanked = it.says?.gives && who.find((one) => w.found.has(one.id + '/gave/' + it.says.gift))
+  if (thanked) giveAgain(thanked, w, it.says.gives)
+}
+
 // The place where it ends up. Whatever lies there open can be read by her as well.
 const place = {
   layer: -1,
   reach: 16,
-  start(it) {
+  start(it, w) {
     it.unsaved = false
+    if (w.kept(it)) rewardAgain(it, w)
   },
   step(it, w) {
     if (it.open && w.kept(it) && !paperOf(it.needs)) wantBooks(w)
@@ -121,7 +139,7 @@ const place = {
   },
   // Where nobody takes it there is a sock, a slot or a drawer.
   prompt(it, w) {
-    if (it.open && w.kept(it)) return paperOf(it.needs) ? 'Read' : null
+    if (it.open && w.kept(it)) return paperOf(it.needs) ? prompts.read : null
     return !it.by && waits(it, w) ? it.asks : null
   },
   wants: (it, w) => place.prompt(it, w),
@@ -172,7 +190,7 @@ function parcelOf({ id, by, stays: look, says, ...more }) {
  * - `wears` what it puts on them, `reads` seconds, `when` a signal before which it is not asked for
  * @param {any} options
  */
-export function letterFor({ who, by = who, stays = 'pinned', asks = 'Post', ...more }) {
+export function letterFor({ who, by = who, stays = 'pinned', asks = prompts.post, ...more }) {
   return parcelOf({
     open: !['none', 'plane', 'boat'].includes(stays),
     id: 'letter-' + who,
@@ -199,7 +217,7 @@ export function keepsakeFor({ who, item, sets = 'given-' + item, stays: look = '
     id: 'keepsake-' + item,
     by: who,
     stays: look,
-    asks: 'Give',
+    asks: prompts.give,
     needs: 'item:' + item,
     gives: sets,
     paper: false,

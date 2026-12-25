@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { chromium } from 'playwright-core'
+import { launch } from '../../tools/browser.mjs'
 import { build } from 'vite'
 
 test('Room views and thresholds at native pixel resolution', async (t) => {
@@ -13,7 +13,7 @@ test('Room views and thresholds at native pixel resolution', async (t) => {
       lib: { entry: 'tests/helpers/room-scene.mjs', name: 'art', formats: ['iife'] },
     },
   })
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const browser = await launch()
   t.after(() => browser.close())
   const page = await browser.newPage()
   await page.addScriptTag({ content: result.output[0].code })

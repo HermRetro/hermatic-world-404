@@ -9,10 +9,9 @@ import { skies } from '../../../src/lands/kit/parts/finds/weathers.js'
 import { setting } from '../../../src/lands/kit/parts/finds/cup.js'
 import { gift } from '../../../src/lands/kit/parts/finds/gift.js'
 import { girlThen } from '../../../src/lands/kit/parts/finds/girl.js'
-import { page } from '../../../src/lands/kit/parts/finds/page.js'
 import { weatherDoor } from '../../../src/lands/kit/parts/gates/weatherdoor.js'
 import { heightMarks } from '../../../src/lands/kit/parts/notes/heights.js'
-import { note } from '../../../src/lands/kit/parts/finds/rings.js'
+import { note } from '../../../src/lands/kit/parts/notes/note.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
 import { register } from '../../../src/lands/kit/text/pages.js'
 
@@ -335,23 +334,29 @@ test('What is done is done once: one ring, and the animals near it look up', () 
   assert.ok(w.on(land, 'rung') && w.kept(thing('bell')))
   run('', 200)
   assert.ok(!land.things.some((it) => it.fresh && !it.gone), 'no ring is left behind')
-  assert.throws(() => note(w, thing('bell'), 6), /1 to 5/)
 })
 
 test('A paper from the books is hers under the name of its book', () => {
   const game = start(58, 55)
   const { run, w } = game
   run('', 10)
+  const names = []
+  const { noise } = w
+  w.noise = (name, ...rest) => {
+    names.push(name)
+    noise(name, ...rest)
+  }
   run('use', 2)
   assert.ok(has(game, 'page:nell-1'))
   assert.equal(w.paper.title, "Nell's Mending Ledger")
+  assert.ok(game.events.includes('found') && names.includes('paper'), 'a moment like that of every find')
   assert.ok(!w.wanted.has('books'), 'its words are here already')
 })
 
 test('A paper whose words are still on their way opens once they have come', () => {
   const game = start(54, 55)
   const { run, w, land, h } = game
-  w.add(land, { ...page({ id: 'late' }), x: h.x, y: h.y })
+  w.add(land, { ...note({ id: 'late' }), x: h.x, y: h.y })
   run('', 5)
   assert.ok(w.wanted.has('books'))
   run('use', 2)

@@ -4,7 +4,7 @@ import { newGame } from '../../src/game/index.js'
 import { createWorld } from '../../src/lands/kit/world.js'
 import road from '../../src/lands/road/index.js'
 import { outdoors } from '../../src/lands/road/ground.js'
-import { legs, stops } from '../../src/lands/stops/index.js'
+import { lists } from '../../src/lands/lists.js'
 import { foundOf } from './gear.mjs'
 
 /** Her body at a place, at rest, as the game makes it. */
@@ -35,7 +35,7 @@ export const body = (x, y) => ({
 export function outside(things = [], found = []) {
   const w = createWorld(outdoors())
   Object.defineProperty(w, 'game', { value: newGame() })
-  w.travel = { stops, legs }
+  Object.assign(w, lists())
   w.missing = []
   w.raise(road)
   w.restore([...foundOf(things), ...found])
@@ -46,4 +46,11 @@ export function outside(things = [], found = []) {
 export function open(def, things = [], found = []) {
   const w = outside(things, found)
   return { w, land: w.raise(def) }
+}
+
+/** As a game with this save begins: `kept` is what the land remembers, `change` what is different in it now. */
+export function reopen(w, land, { found, kept = {}, change = {} }) {
+  w.restore(found, { [land.id]: kept })
+  for (const [name, value] of Object.entries(change))
+    (name in land.kept ? land.kept : land.state)[name] = value
 }
