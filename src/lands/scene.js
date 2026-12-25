@@ -21,6 +21,7 @@ export function landView() {
   const night = darkness()
   const wrong = screens()
   const pools = new WeakMap()
+  let world = null
 
   // Whether open air shows anywhere on the pages in sight.
   function outdoors({ pages, col0, row0 }, leaves) {
@@ -109,10 +110,12 @@ export function landView() {
   }
 
   return {
-    clear: cells.clear,
     /** Everything behind her. */
     paint(ctx, g, view, t) {
       const w = g.wild
+      // After a new game the lands have the same names, but not the ground she has changed.
+      if (w !== world) cells.clear()
+      world = w
       const { ox, oy } = view
       const lands = [...w.lands.values()].filter((land) => land.sheet && inView(land, view))
       const scenes = lands.map((land) => ({ ...view, t, land, g, w, leaves: leaves(w, land, view) }))
