@@ -91,5 +91,5 @@ function tin({ d, line }, x, y, busy) {
 
 export const wet = (land) => [
   strokes(land),
-  at(300, 16, { id: 'brush', kind: brushpot, rides: 'halt-deck', along: pot, free: true, w: 16, h: 24 }),
+  at(308, 16, { id: 'brush', kind: brushpot, rides: 'halt-deck', along: pot, free: true, w: 16, h: 24 }),
 ]

@@ -424,7 +424,7 @@ test('Compartment 4 opens to the tune that leads home, and to no other', () => {
 test('She lies down in it, gets up again, and wakes there', () => {
   const world = stand(267, 28, { found: ['on:sleeper/four'] })
   const { w, run, h } = world
-  run('', 60, () => h.ground === deck)
+  run('', 20)
   walk(world, world.thing('compartment').x)
   tap(world)
   assert.equal(h.hold?.stance, 'lie')
@@ -478,7 +478,7 @@ test('In bed the whole journey goes by, and somebody waves only once', () => {
   const found = ['on:sleeper/four', 'on:sleeper/whistle']
   const world = stand(267, 28, { found })
   const { land, w, run } = world
-  run('', 60, () => h.ground === deck)
+  run('', 20)
   walk(world, world.thing('compartment').x)
   tap(world)
   run('', 120 * 50)

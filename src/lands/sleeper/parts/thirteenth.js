@@ -75,5 +75,5 @@ export const thirteenth = (land) => [
     shines: [102, -36],
     draw: (b, x, y, it, w) => lamp(b, x + 102, y, it, w),
   }),
-  at(300, 16, seat({ id: 'gap-chair', rides: 'gap-deck', along: chair, high: 12, free: true })),
+  at(304, 16, seat({ id: 'gap-chair', rides: 'gap-deck', along: chair, high: 12, free: true })),
 ]

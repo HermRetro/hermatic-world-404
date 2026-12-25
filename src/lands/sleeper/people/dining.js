@@ -6,7 +6,6 @@ import { murmurs, people, talks } from '../texts.js'
 // The Dining Car. The bear has two seats and dreams of a table for two; Miss Marten sits with her back to the
 // wall, where one sees everybody.
 const { bear: his, marten: hers } = people
-const clues = ['clue-1', 'clue-2', 'clue-3', 'clue-4', 'clue-5']
 
 const bear = person({
   id: 'bear',
@@ -48,7 +47,7 @@ const marten = person({
     { line: 'brownCase', carrying: 'case', test: (w, it) => it.land.kept.cases[4] !== 'n' },
     { line: 'whiteCase', carrying: 'case', test: (w, it) => it.land.kept.cases[4] === 'n' },
     { line: 'first', first: true },
-    { line: 'solved', when: clues },
+    { line: 'solved', when: ['clue-1', 'clue-2', 'clue-3', 'clue-4', 'clue-5'] },
     { line: 'arrival', when: 'arrival' },
     { line: 'photograph', when: ['arrival', 'case-amble'] },
     { line: 'handle', saw: 'locked' },
