@@ -31,6 +31,8 @@ export function sky(w) {
   let last = null
   // While a land is asked for its sky, it hears of the sky everywhere else.
   let asking = false
+  // When the rushing of the hours begins anew.
+  let rushing = 0
   const here = () => (asking ? { ...nature, air: { ...nature.air, felt: new Map() } } : nature)
   const known = (kind) => (weatherTypes.includes(kind) ? kind : null)
   const byHand = () => {
@@ -84,6 +86,9 @@ export function sky(w) {
       if (!input.up || !(h.sit > 0.4) || !w.sky.restful(h)) return
       byHand()
       moveClock(nature, dt * (hourLong / wound - 1))
+      if (w.time < rushing) return
+      rushing = w.time + 1
+      w.noise('hours', h.x, h.y)
     },
   }
   // So many seconds longer everything outside stands still.
@@ -124,6 +129,7 @@ export function sky(w) {
   function hold() {
     w.stopped = beat
     w.event = 'hour:404'
+    if (w.hero) w.noise('silence', w.hero.x, w.hero.y)
     for (const land of w.lands.values()) land.def.beat?.(w, land)
   }
 }
