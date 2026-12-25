@@ -88,10 +88,10 @@ const finds = [
 ]
 
 const around = [-2, -1, 0, 1, 2]
-/** What sank into the dust. Far apart, and only where the rock is thick. */
+/** The small things that sank into the dust. Far apart, and only where the rock is thick. */
 export function buried() {
   function pass(b, s, k) {
-    if (!(s.flags & k.solid) || s.stuff !== 1 || s.chance() > 0.05) return
+    if (!(s.flags & k.solid) || s.stuff !== 1 || s.chance() > 0.012) return
     if (around.some((r) => around.some((c) => s.open(c, r)))) return
     finds[Math.floor(s.chance() * finds.length)](b, R(s.x), R(s.y + 8))
   }

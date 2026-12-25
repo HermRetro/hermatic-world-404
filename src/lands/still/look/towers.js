@@ -1,6 +1,7 @@
 import { once, rolling } from '../../kit/behind/marks.js'
 import { speck } from '../../kit/paint/raster.js'
 import { between } from '../tower/times.js'
+import { pointAt } from './dial.js'
 
 // Seven other towers, far away. They fall and rise with this one, each a little out of step; at the beginning
 // all of them stand and are lit.
@@ -18,46 +19,106 @@ const plan = [
   { high: 0.21, thin: 0.1, out: 1.15, start: 7, land: 34 },
 ]
 
-function storey(w, h, tones, seed, stump, top) {
+// What stands on top, round the middle of the upper edge: every tower has its own.
+const roofs = {
+  spire({ d }, tones, x, y, w) {
+    for (let i = 0; i < 26; i++) {
+      const half = R((w / 2) * (1 - i / 27) ** 1.5)
+      d(i % 9 === 8 ? tones.shade : tones.body, x - half, y - i - 1, 2 * half + 1)
+      d(tones.rim, x - half, y - i - 1)
+    }
+  },
+  dome({ d }, tones, x, y, w) {
+    const r = R(w * 0.42)
+    for (let i = 0; i < r; i++) {
+      const half = R(Math.sqrt(r * r - i * i))
+      d(tones.body, x - half, y - i - 1, 2 * half + 1)
+      d(tones.shade, x + R(half * 0.35), y - i - 1, half - R(half * 0.35) + 1)
+      d(tones.rim, x - half, y - i - 1)
+    }
+    d(tones.body, x - 1, y - r - 8, 2, 8)
+    d(tones.rim, x - 1, y - r - 8, 1, 8)
+  },
+  // Battlements, some of them missing.
+  crown({ d }, tones, x, y, w) {
+    for (let u = 0, n = 0; u < w; u += 9, n++)
+      if (n !== 2) {
+        d(tones.body, x - (w >> 1) + u, y - 7, 6, 7)
+        d(tones.rim, x - (w >> 1) + u, y - 7, 6, 1)
+      }
+  },
+  // A frame with a bell in it.
+  frame({ d }, tones, x, y, w) {
+    const half = R(w * 0.3)
+    for (const side of [-1, 1]) d(tones.body, x + side * half - 1, y - 22, 3, 22)
+    d(tones.body, x - half - 3, y - 25, 2 * half + 7, 4)
+    d(tones.rim, x - half - 3, y - 25, 2 * half + 7, 1)
+    for (let i = 0; i < 11; i++) {
+      const wide = 2 + R(i ** 1.4 * 0.17)
+      d(tones.shade, x - wide, y - 20 + i, 2 * wide + 1)
+    }
+  },
+}
+
+// On the highest storey of those that were clock towers as well. Their hand goes with T like all the others.
+const middle = 18
+function face({ disk }, tones, x, y) {
+  disk(tones.shade, x, y, 10)
+  disk(tones.rim, x, y, 8)
+}
+
+function pane({ d }, color, x, y, tall) {
+  d(color, x + 1, y, 2, 1)
+  d(color, x, y + 1, 4, tall)
+}
+
+function storey(w, h, tones, seed, stump, top, clock) {
   const paint = (lit) =>
-    once(w + 6, h + 34, ({ d }) => {
+    once(w + 6, h + 34, (b) => {
+      const { d } = b
       const y0 = 34
-      d(tones.body, 3, y0, w, h)
-      d(tones.shade, 3 + R(w * 0.66), y0, w - R(w * 0.66), h)
-      d(tones.rim, 3, y0, 1, h)
+      // Where it broke off, above and below, it ends in single stones.
+      const dark = R(w * 0.66)
+      for (let u = 0; u < w; u += 5) {
+        const long = Math.min(5, w - u)
+        const from = stump ? y0 - R(speck(u, seed, 2) * 6) : y0
+        const to = stump ? y0 + h : y0 + h - R(speck(u, seed, 3) * 5)
+        d(u < dark ? tones.body : tones.shade, 3 + u, from, long, to - from)
+      }
+      d(tones.rim, 3, y0, 1, h - 5)
       d(tones.body, 0, y0, w + 6, 3)
       d(tones.rim, 0, y0, w + 6, 1)
-      if (top)
-        for (let i = 0; i < 26; i++) {
-          const half = R((w / 2) * (1 - i / 27) ** 1.5)
-          d(i % 9 === 8 ? tones.shade : tones.body, 3 + (w >> 1) - half, y0 - i - 1, 2 * half + 1)
-          d(tones.rim, 3 + (w >> 1) - half, y0 - i - 1)
-        }
+      if (top) roofs[top](b, tones, 3 + (w >> 1), y0, w)
       const cols = Math.max(2, R(w / 16))
       const rows = Math.max(1, R(h / 26))
+      const long = 6 + R(speck(seed, 1, 5) * 6)
+      const [cx, cy] = [3 + (w >> 1), y0 + middle]
       for (let r = 0; r < rows; r++)
         for (let c = 0; c < cols; c++) {
           const [x, y] = [3 + R(((c + 0.5) * w) / cols) - 2, y0 + 9 + r * 24]
-          if (y + 9 > y0 + h) continue
-          d(lit && speck(c, r, seed) > 0.25 ? tones.lit : tones.dim, x, y, 4, 7)
+          // Here and there one was walled up.
+          if (y + long > y0 + h || speck(c, r, seed + 40) < 0.16) continue
+          if (clock && Math.hypot(x + 2 - cx, y + 4 - cy) < 17) continue
+          pane(b, lit && speck(c, r, seed) > 0.25 ? tones.lit : tones.dim, x, y, long)
         }
-      if (stump) for (let u = 0; u < w; u += 6) d(tones.body, 3 + u, y0 - R(speck(u, seed, 2) * 4), 6, 4)
+      if (clock) face(b, tones, cx, cy)
     })
   return [paint(false), paint(true)]
 }
 
-// Place, height, width, how many seconds behind this one it is, and which way it falls.
-/** @type {[number, number, number, number, number, any][]} */
+// Place, height, width, how many seconds behind this one it is, which way it falls, and what is on top.
+/** @type {[number, number, number, number, number, any, string, boolean?][]} */
 const rows = [
-  [70, 150, 40, 1.5, 1, far],
-  [250, 236, 58, -1, 1, near],
-  [410, 120, 34, 3, -1, far],
-  [560, 190, 46, 0.5, -1, near],
-  [720, 260, 62, 2, 1, near],
-  [900, 140, 38, -2, 1, far],
-  [1050, 205, 50, 2.5, -1, near],
+  [70, 150, 40, 1.5, 1, far, 'spire'],
+  [250, 236, 58, -1, 1, near, 'dome', true],
+  [410, 120, 34, 3, -1, far, 'frame'],
+  [560, 190, 46, 0.5, -1, near, 'crown'],
+  [720, 260, 62, 2, 1, near, 'spire', true],
+  [900, 140, 38, -2, 1, far, 'dome'],
+  [1050, 205, 50, 2.5, -1, near, 'crown'],
 ]
-const all = rows.map(([x, tall, w, late, way, tones], n) => ({
+const last = (i) => i === plan.length - 1
+const all = rows.map(([x, tall, w, late, way, tones, top, clock], n) => ({
   x,
   tall,
   late,
@@ -65,7 +126,13 @@ const all = rows.map(([x, tall, w, late, way, tones], n) => ({
   parts: plan.map((one, i) => {
     const wide = R(w * (1 - one.thin))
     const h = R(tall * one.high)
-    return { ...one, wide, h, images: storey(wide, h, tones, n * 7 + i, !i, i === plan.length - 1) }
+    return {
+      ...one,
+      wide,
+      h,
+      clock: last(i) && clock,
+      images: storey(wide, h, tones, n * 7 + i, !i, last(i) && top, last(i) && clock),
+    }
   }),
 }))
 
@@ -75,7 +142,7 @@ function tower(ctx, s, one, t) {
   const own = Math.max(0, Math.min(40, t - one.late))
   const lit = own < 3 ? 1 : 0
   let above = 0
-  for (const { wide, h, images, stays, out, start, land } of one.parts) {
+  for (const { wide, h, images, stays, out, start, land, clock } of one.parts) {
     above += h
     let [dx, y] = [0, -above]
     if (!stays) {
@@ -91,6 +158,11 @@ function tower(ctx, s, one, t) {
     }
     const x = R(one.x + dx - wide / 2)
     ctx.drawImage(images[lit](), x - 3, R(s.foot + y) - 34)
+    if (!clock) continue
+    const [c, v] = pointAt(own)
+    ctx.fillStyle = '#5a3142'
+    for (let i = -1; i < 7; i++)
+      ctx.fillRect(x + (wide >> 1) + R(c * i), R(s.foot + y) + middle + R(v * i), 1, 1)
   }
 }
 

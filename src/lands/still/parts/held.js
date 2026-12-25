@@ -26,3 +26,24 @@ const kind = {
   },
 }
 export const held = () => ({ kind, id: 'held', x: 0, y: 0, free: true })
+
+/**
+ * The piece that would touch her or a thing of hers trembles by one pixel for as long as it holds the time, so that
+ * one sees from anywhere which it is.
+ */
+export function trembling(things) {
+  for (const it of [things].flat(Infinity)) {
+    if (!it.driven && it.from === undefined && it.until === undefined) continue
+    const { kind } = it
+    it.kind = {
+      ...kind,
+      paint(own, b, w, t) {
+        const off = own.land.state.stuck?.it === own && !w.reduced && Math.floor(w.time * 6) % 2
+        if (off) b.ctx.translate(1, 0)
+        kind.paint(own, b, w, t)
+        if (off) b.ctx.translate(-1, 0)
+      },
+    }
+  }
+  return things
+}

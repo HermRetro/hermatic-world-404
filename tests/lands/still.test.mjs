@@ -154,6 +154,46 @@ test('Sitting in the fallen belfry takes her up to the Lip, and further to the t
   assert.equal(other.h.ground?.name, 'belfry')
 })
 
+test('Out of the passing belfry she jumps into the Glass, and through its neck into the porch', () => {
+  const world = boarded()
+  const { h, land, run } = world
+  assert.ok(sitTo(world, 28), where(world))
+  run('', 20)
+  // To and fro, until its floor is level with the mouth.
+  for (let n = 0; n < 40 && land.kept.t < 28.8; n++) run(n % 2 ? 'left' : 'right', 24)
+  run('right', 200, () => colOf(h.x) > 116.6)
+  run('right+jump', 90, () => h.ground && colOf(h.x) > 119)
+  assert.ok(colOf(h.x) > 119 && rowOf(h.y) < 49 && !h.ground?.name, where(world))
+  // The belfry comes back for whoever sits there.
+  assert.ok(sitTo(world, 24))
+  run('right', 400, () => colOf(h.x) > 130.2)
+  run('', 40)
+  assert.ok(Math.abs(rowOf(h.y) - 50) < 0.1, where(world))
+  run('down+jump', 20)
+  run('', 200, () => h.ground)
+  assert.ok(Math.abs(rowOf(h.y) - 66) < 0.2, where(world))
+})
+
+test('Up the old stair in the cliff she gets from the gap to the lower ledge', () => {
+  const world = open('still', at(20, 66, 0))
+  const { h, run } = world
+  run('', 20)
+  /** Jumps to a column, steering, until she stands somewhere else. */
+  const hop = (col) => {
+    const from = h.y
+    for (let n = 0; n < 200; n++) {
+      const way = colOf(h.x) < col - 0.2 ? 'right' : colOf(h.x) > col + 0.2 ? 'left' : ''
+      run([way, n < 40 ? 'jump' : ''].filter(Boolean).join('+'), 1)
+      if (n > 40 && h.ground) break
+    }
+    run('', 12)
+    assert.ok(h.y < from - 40, 'to column ' + col + ': ' + where(world))
+  }
+  run('left', 100, () => colOf(h.x) < 18.7)
+  for (const col of [15.5, 10.5, 14, 10, 15, 11.5, 13]) hop(col)
+  assert.equal(Math.round(rowOf(h.y)), 45)
+})
+
 test('The stump closes round her, and from its floor she runs up to the belfry before it leaves', () => {
   const world = open('still', at(43.4, 66, 40))
   const { h, land, run } = world
@@ -252,7 +292,7 @@ const roomsFrom = (t, x, y) => {
     missed: found.missed.map((it) => it.name),
   }
 }
-// Three rooms of the solid side lie behind the time or the ear.
+// These rooms of the solid side lie behind the time or the ear.
 const above = ['The Lip', 'Under the Hole', 'Before the Lip', 'The Stop']
 
 test('At the end she gets from the Porch to everything below the Lip, and back', () => {

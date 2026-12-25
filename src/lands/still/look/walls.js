@@ -39,6 +39,35 @@ export function blockwork(tones = ['#5b4650', '#4f3c4a', '#3d2f42', '#69525a']) 
   }
 }
 
+/** The vaults under the road: blind arches between piers, which stand below whatever hangs from the roof. */
+export function vaulted(piers, top, floor) {
+  const plain = blockwork(['#3f3349', '#382d44', '#2b2439', '#4a3b50'])
+  const [recess, deep, ring, light] = inks(['#30273f', '#282137', '#4a3b50', '#5a4858'])
+  return {
+    tone(x, y, gap) {
+      const n = piers.findLastIndex(([, right]) => x >= right)
+      const [from, to] = [piers[n]?.[1], piers[n + 1]?.[0]]
+      if (from === undefined || to === undefined || x >= to || y > floor) return plain.tone(x, y, gap)
+      const half = (to - from) / 2
+      const u = (x - from - half) / half
+      const over = top + 34 * (1 - Math.sqrt(Math.max(0, 1 - u * u)))
+      if (y < over - 7) return plain.tone(x, y, gap)
+      if (y < over) return y < over - 5 ? light : mod(Math.floor(x + y), 13) ? ring : deep
+      return y < over + 9 || x - from < 8 ? deep : recess
+    },
+  }
+}
+
+/** Stones of an older wall, wherever the rock has not yet grown over them. */
+export function overgrown(wall, rock) {
+  return {
+    tone(x, y, gap) {
+      const much = drift(x * 0.021, y * 0.026, 44) + 0.12 * Math.sin(y * 0.4 + x * 0.1)
+      return (much > 0.42 ? wall : rock).tone(x, y, gap)
+    },
+  }
+}
+
 // In a piece the first row of its map begins here.
 const first = 4 + 4 * 16
 
@@ -57,22 +86,19 @@ export function plastered() {
   }
 }
 
-/** Striped paper, plum and a little paler, over panels: the dining room. */
-export function papered() {
-  const [one, two, motif, panel, frame, rail] = inks([
-    '#643a4a',
-    '#5a3142',
-    '#8a5257',
-    '#4a2b3e',
-    '#3b2336',
-    '#a86f5c',
-  ])
+const plum = ['#643a4a', '#5a3142', '#8a5257', '#4a2b3e', '#3b2336', '#a86f5c']
+/** The same paper where nobody has lit a lamp for a very long time. */
+export const pale = ['#4d3a4c', '#463347', '#665061', '#3b2c40', '#2f2438', '#7a5f62']
+
+/** Striped paper, plum and a little paler, over panels: the dining room. Panels begin `high` below its `top`. */
+export function papered(tones = plum, top = first, high = 6.5 * 16) {
+  const [one, two, motif, panel, frame, rail] = inks(tones)
   return {
     tone(x, y, gap) {
-      const v = y - first
-      if (v > 6.5 * 16) {
-        if (v < 6.5 * 16 + 3) return rail
-        const [a, c] = [mod(x, 32), v - 6.5 * 16]
+      const v = y - top
+      if (v > high) {
+        if (v < high + 3) return rail
+        const [a, c] = [mod(x, 32), v - high]
         return a < 2 || c < 6 || c > 36 ? frame : panel
       }
       if (gap < 4) return frame

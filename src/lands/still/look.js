@@ -2,7 +2,18 @@ import { earth, masonry, timber } from '../kit/paint/matter.js'
 import { growth } from '../kit/paint/fittings.js'
 import { boards } from './look/boards.js'
 import { buried, strata } from './look/strata.js'
-import { around, blockwork, cave, papered, pegged, plastered } from './look/walls.js'
+import { sunken } from './look/sunken.js'
+import {
+  around,
+  blockwork,
+  cave,
+  overgrown,
+  pale,
+  papered,
+  pegged,
+  plastered,
+  vaulted,
+} from './look/walls.js'
 import { hung } from './look/roof.js'
 import { motion } from './look/motion.js'
 import { frayed, hinges } from './look/edges.js'
@@ -11,15 +22,36 @@ import { frayed, hinges } from './look/edges.js'
 // green and no blue here but in the mountain, in the lightning and in the shadows.
 const deep = '#2b2640'
 
-// The rooms round the foot of the tower: its own wall inside, vaults below the road, and rock elsewhere.
-const [west, east, end, road] = [7600 + 26 * 16, 7600 + 52 * 16, 7600 + 64 * 16, 1284 + 67 * 16]
+const colAt = (col) => 7600 + 16 * col
+const rowAt = (row) => 1288 + 16 * row
+
+const cavern = cave()
 const walls = {
   tower: blockwork(),
-  vault: blockwork(['#3f3349', '#382d44', '#2b2439', '#4a3b50']),
-  rock: cave(),
+  vault: vaulted(
+    [
+      [42, 45],
+      [53, 55],
+      [64, 66],
+    ].map((one) => one.map(colAt)),
+    rowAt(69) + 6,
+    rowAt(75),
+  ),
+  old: overgrown(blockwork(['#463a50', '#3e3349', '#2f2740', '#554759']), cavern),
+  rock: cavern,
 }
-const stump = (x, y) =>
-  y > road ? (x < end ? walls.vault : walls.rock) : x > west && x < east ? walls.tower : walls.rock
+
+// The tower's own wall inside of it, vaults below the road, and in the cliff on the left the stairwell of an
+// older one.
+function stump(x, y) {
+  if (y > rowAt(67)) return x < colAt(64) ? walls.vault : walls.rock
+  if (x > colAt(26) && x < colAt(52)) return walls.tower
+  return x < colAt(18) && y > rowAt(47) ? walls.old : walls.rock
+}
+
+// The one room on the solid side that was built has the paper of the dining room.
+const parlour = papered(pale, rowAt(61), 46)
+const porch = (x, y) => (x > colAt(142) && y > rowAt(60) ? parlour : walls.rock)
 
 const rock = strata(
   earth({
@@ -79,14 +111,16 @@ export const look = {
       fade: 26,
     }),
   },
-  back: walls.rock,
+  back: cavern,
   backs: {
     stump: around(stump),
+    porch: around(porch),
     belfry: plastered(),
     supper: papered(),
     workshop: pegged(),
   },
   passes: [
+    sunken(),
     buried(),
     frayed(),
     hinges(),
