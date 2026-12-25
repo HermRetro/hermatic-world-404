@@ -224,3 +224,46 @@ test('The pails take her from the moles up to the boiler', () => {
   assert.equal(rowOf(h.y), 74, where(h))
   assert.ok(colOf(h.x) >= 29)
 })
+
+test('The turntable runs back under her and lets her across both ways, and the shutter goes up for good', () => {
+  const { w, h, run, thing } = start(14, 36)
+  run('', 30)
+  const table = thing('turntable')
+  assert.ok(!w.kept(table))
+  assert.ok(
+    run('right', 420, () => colOf(h.x) >= 28),
+    'to the right',
+  )
+  assert.ok(w.kept(table) && table.angle < 0)
+  run('', 200)
+  assert.equal(table.open, 1)
+  assert.ok(
+    run('left', 480, () => colOf(h.x) <= 15),
+    'to the left',
+  )
+  // Whoever only stands there is carried on a little, never into a wall and never for ever.
+  run('right', 60)
+  run('', 600)
+  assert.ok(h.ground)
+  assert.equal(Math.round(table.speed), 0)
+})
+
+test('In the Long Quiet nothing falls, and what she has pushed aside stays there', () => {
+  const { h, run, thing } = start(166, 97)
+  run('', 10)
+  const air = thing('air-3')
+  const before = air.grains.map(({ x, y }) => [x, y])
+  run('', 240)
+  const free = ({ x, y }) => Math.hypot((x - h.x) / 15, (y - h.y + 17) / 23) >= 0.99
+  assert.ok(air.grains.every(free), 'none is left where she stands')
+  run('right', 200)
+  run('', 60)
+  const moved = air.grains.filter(({ x, y }, n) => x !== before[n][0] || y !== before[n][1])
+  assert.ok(moved.length > 10 && moved.length < air.grains.length / 2)
+  const after = moved.map(({ x, y }) => [x, y])
+  run('', 240)
+  assert.deepEqual(
+    moved.map(({ x, y }) => [x, y]),
+    after,
+  )
+})

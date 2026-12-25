@@ -189,9 +189,10 @@ const kind = {
  * The air between two columns, `rows` the first and the last open one. `items` are `[what, column, row]` with
  * parts of squares.
  */
-export const held = ([from, to], [high, low], items) =>
+export const held = (id, [from, to], [high, low], items) =>
   at((from + to) >> 1, low, {
     kind,
+    id,
     w: (to - from + 1) * 16,
     h: (low - high + 1) * 16,
     dx: (to - from) % 2 ? 8 : 0,

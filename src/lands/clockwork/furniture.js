@@ -6,6 +6,7 @@ import { barrel } from './parts/barrel.js'
 import { forty } from './parts/forty.js'
 import { hanging } from './parts/hangings.js'
 import { piles, stays } from './parts/holds.js'
+import { keys } from './parts/keys.js'
 import { lamp } from './parts/lamp.js'
 
 // Fires, and the lamps by which every room can be read. All of them keep the beat.
@@ -29,10 +30,13 @@ export const furniture = [
   piles(94, 42, 48, 54, 60),
   stays(31, 62, 70),
   stays(24, 180),
+  // The low way from the Case to the barrel.
+  at(149, 72, keys({ wide: 9, dx: 8 })),
+  at(158, 72, keys({ wide: 7 })),
 
   // The Turntable and the wheels beside it.
   hang(13, 31, 12),
-  hang(28, 31, 12),
+  hang(31, 31, 14),
   hang(37, 32, 14),
   hang(47, 25, 90),
   hang(63, 20, 60),
@@ -58,7 +62,8 @@ export const furniture = [
   hang(203, 88, 26, { still: true, lean: -10 }),
   hang(214, 85, 50, { still: true }),
   // Right of the Case.
-  hang(147, 72, 14),
+  hang(143, 72, 14),
+  hang(154, 72, 14),
   hang(156, 47, 30),
   hang(168, 48, 24),
   hang(193, 46, 34),

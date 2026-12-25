@@ -6,8 +6,9 @@ import { sand } from './parts/sand.js'
 // What hangs in the air behind the last wheel: first only dust, then drops, then everything that has ever been
 // dropped here.
 export const stillness = [
-  held([119, 139], [84, 94], [...leak(125.5, 83.4, 5), ['bit', 133, 90.4]]),
+  held('air-1', [119, 139], [84, 94], [...leak(125.5, 83.4, 5), ['bit', 133, 90.4]]),
   held(
+    'air-2',
     [140, 159],
     [80, 94],
     [
@@ -24,6 +25,7 @@ export const stillness = [
   ),
   at(177, 96, burst({ id: 'burst' })),
   held(
+    'air-3',
     [160, 199],
     [81, 96],
     [
@@ -49,6 +51,7 @@ export const stillness = [
   ),
   at(209, 92, sand({ id: 'sand' })),
   held(
+    'air-4',
     [200, 217],
     [83, 94],
     [
