@@ -22,10 +22,21 @@ function paper(shape, look, back) {
 
 /** Copies what is in sight of a map onto the picture, its upper left corner at `left, top`. */
 export function show(ctx, shape, look, back, left, top, t) {
+  const land = paper(shape, look, back)
   const { e, f } = ctx.getTransform()
   const [x, y] = [R(left) + shape.dx, R(top) + shape.dy]
-  const view = { ox: -e - x, oy: -f - y, W: ctx.canvas.width, H: ctx.canvas.height }
-  cells.show(paper(shape, look, back), view, ' ', (image, u, v) => ctx.drawImage(image, x + u, y + v))
+  // What of the sheet lies in the picture.
+  const from = [Math.max(land.left, -e - x), Math.max(land.top, -f - y)]
+  const to = [
+    Math.min(land.right, ctx.canvas.width - e - x),
+    Math.min(land.bottom, ctx.canvas.height - f - y),
+  ]
+  if (from[0] < to[0] && from[1] < to[1]) {
+    ctx.save()
+    ctx.translate(x, y)
+    cells.show(ctx, land, [{ name: 'now', rects: [[...from, to[0] - from[0], to[1] - from[1]]] }])
+    ctx.restore()
+  }
   if (t === frame) return
   frame = t
   cells.tidy()

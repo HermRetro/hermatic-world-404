@@ -12,7 +12,7 @@ const liftOf = (it, w) => (typeof it.lift === 'function' ? it.lift(it, w) : it.l
 function weigh(it, w) {
   const h = w.hero
   const hanging = h?.hold?.kind === 'cable' && w.gear.tools.cable.hanging?.aboard === it
-  return w.load(it) + (hanging ? w.burden() : 0)
+  return w.load(it) + (hanging ? w.herWeight() : 0)
 }
 
 // Which way it wants to go: up, down, or nowhere.

@@ -5,12 +5,16 @@ import { together } from './together.js'
 export function moving(w) {
   const alongside = together(w)
 
-  /** How much she weighs with what she carries: one, unless something lifts her. */
-  w.burden = () => (w.hero?.weight?.() ?? 1) + (w.carried?.weight ?? 0)
+  /** How much she weighs with what she carries: one, unless something bears her up. */
+  w.herWeight = () => {
+    const h = w.hero
+    if (!h) return 0
+    return h.weight ? h.weight() : 1 + (w.carried?.weight ?? 0)
+  }
 
   /** What rests on a thing: herself, a crate its own weight. */
   w.load = (it) => {
-    let sum = w.hero?.ground === it ? w.burden() : 0
+    let sum = w.hero?.ground === it ? w.herWeight() : 0
     for (const other of w.awake) if (other.under === it) sum += (other.weight ?? 1) + w.load(other)
     // Far from her everything sleeps, and still weighs as much.
     for (const other of it.freight ?? [])

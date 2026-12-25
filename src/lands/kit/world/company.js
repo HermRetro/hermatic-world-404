@@ -56,6 +56,7 @@ export function company(w) {
     const s = sense(h)
     const { hold } = h
     if (hold?.kind === 'cable' && !all.has(w.gear.tools.cable.hanging)) return undefined
+    if (hold?.kind === 'rope' && hold.thing) return all.get(hold.thing)
     if (hold?.kind === 'rope' && w.plane.rope(R(h.x), h.y - s * 18, h.old)) return undefined
     for (const [it, way] of all) {
       if (!it.shape || !w.here(it)) continue

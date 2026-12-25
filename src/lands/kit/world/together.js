@@ -61,7 +61,14 @@ export function together(w) {
     const [dx, dy] = her
     nudge(h, sign * dx, sign * dy)
     h.lastFloor += sign * dy
-    if (h.hold?.kind === 'cable') nudge(h.hold, sign * dx, sign * dy)
+    const { hold } = h
+    if (hold?.kind === 'cable') nudge(hold, sign * dx, sign * dy)
+    // Her hands know where the rope was; it has not moved for them.
+    if (hold?.kind === 'rope' && hold.thing) {
+      hold.x += sign * dx
+      hold.top += sign * dy
+      hold.bottom += sign * dy
+    }
   }
 
   // Moves one thing a little more than the rest, and remembers to take it back.
@@ -85,10 +92,10 @@ export function together(w) {
   function memory(h) {
     if (!h) return () => {}
     const { x, y, vx, vy, ground, lastFloor, hold } = h
-    const at = hold && [hold.x, hold.y]
+    const at = { ...hold }
     return () => {
       Object.assign(h, { x, y, vx, vy, ground, lastFloor })
-      if (hold?.kind === 'cable') [hold.x, hold.y] = at
+      if (hold?.kind === 'cable' || hold?.kind === 'rope') Object.assign(hold, at)
     }
   }
 

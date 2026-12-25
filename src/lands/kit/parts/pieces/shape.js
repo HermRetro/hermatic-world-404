@@ -74,10 +74,12 @@ function lines(cols, rows, test) {
 }
 
 function measure(rows, natural) {
-  const sheet = sheetWith(rows)
+  const { pages, spots } = sheetWith(rows)
+  const sheet = pages.get('now')
   const land = {
     id: 'piece',
     sheet,
+    pages,
     col0: 0,
     row0: 0,
     left: 0,
@@ -159,7 +161,7 @@ function measure(rows, natural) {
           if (way > 0 ? holds(s) && !filled(u, s - 1, s) : holds(s - 1) && !filled(u, s, s + 1)) return s
       return v
     },
-    spots: sheet.spots.map(({ char, col, row }) => ({ char, col: col - margin, row: row - margin })),
+    spots: spots.map(({ char, col, row }) => ({ char, col: col - margin, row: row - margin })),
   }
 }
 

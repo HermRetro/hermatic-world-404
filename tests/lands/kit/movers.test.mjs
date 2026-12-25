@@ -20,9 +20,9 @@ const put = ({ w }, it, on, aside = 0) => hand(w, it, on.x + aside, Math.round(o
 function heard(w, it) {
   const names = []
   const call = w.call
-  w.call = (name, x, y, by, range) => {
+  w.call = (name, x, y, by, ...rest) => {
     if (!it || by === it) names.push(name)
-    call(name, x, y, by, range)
+    return call(name, x, y, by, ...rest)
   }
   return names
 }
@@ -220,21 +220,18 @@ test('The hands of a clock are wheels with their seats in a row', () => {
 test('Each bellows throws her and sounds its own note', () => {
   const game = start(4, 56)
   const { w, h, run, thing } = game
-  const notes = []
-  const noise = w.noise
-  w.noise = (sound, x, y, more) => {
-    if (more?.note !== undefined) notes.push([sound, more.note])
-    noise(sound, x, y, more)
-  }
   for (const n of [0, 3]) {
     const it = thing('note-' + n)
     Object.assign(h, { x: it.x, y: it.y - it.h - 30, vx: 0, vy: 0, ground: null })
     run('', 40)
   }
-  assert.deepEqual(notes, [
-    ['bell', 0],
-    ['bell', 3],
-  ])
+  assert.deepEqual(
+    w.notes.map(({ note, by }) => [note, by.name]),
+    [
+      [0, 'note-0'],
+      [3, 'note-3'],
+    ],
+  )
 })
 
 test('A crust bears whoever walks over it and breaks when she lands on it, or a stone does', () => {
@@ -276,14 +273,16 @@ test('A plate for a finch wants more than nothing and less than her', () => {
   const game = start(52, 56)
   const { h, w, run, thing, land } = game
   const it = thing('finch')
+  let weight = 1
+  Object.defineProperty(h, 'weight', { value: () => weight })
   Object.assign(h, { x: it.x, y: it.y, vx: 0, vy: 0, ground: null })
   run('', 30)
   assert.ok(h.ground === it)
   assert.ok(!w.on(land, 'finch') && it.heavy, 'she is too heavy')
-  h.weight = () => 0.25
+  weight = 0.25
   run('', 60)
   assert.ok(w.on(land, 'finch') && !it.heavy)
-  h.weight = () => 0.1
+  weight = 0.1
   run('', 30)
   assert.ok(!w.on(land, 'finch'))
   assert.equal(it.load, 0.1)
