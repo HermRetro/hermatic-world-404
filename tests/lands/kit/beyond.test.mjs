@@ -9,8 +9,11 @@ const [W, H] = [640, 360]
 const ground = { materials: { 1: earth() }, back: { tone: () => 0 }, passes: [] }
 const map = Array.from({ length: 20 }, (_, r) => (r < 15 ? ':' : '#').repeat(40)).join('\n')
 
-/** Paints a land with a backdrop, she standing at its left end, and tells what shone and where it was cut. */
-function painted(look) {
+/**
+ * Paints a land with a backdrop, she standing at its left end, and tells what shone and where it was cut.
+ * `oy` is the upper end of the picture.
+ */
+function painted(look, oy = 6350) {
   let clip = []
   const calls = []
   const copies = []
@@ -38,7 +41,7 @@ function painted(look) {
       rooms: [{ at: [0, 0], map }],
     }
     const { g } = open(own, { x: 48040, y: 6404 + 15 * 16 })
-    const view = { ox: 47720, oy: 6350, W, H }
+    const view = { ox: 47720, oy, W, H }
     beginLights(ctx, [])
     // One of the old road's lamps beside the land and one behind it.
     emit(ctx, 47900 - view.ox, 6500 - view.oy, 40)
@@ -78,4 +81,11 @@ test('With `rock` it is the rock of its edge that goes on, as far as the picture
   assert.ok(past({ copies }).length > 0)
   for (const [x, y, w, h] of copies)
     assert.ok(x >= 47720 && x + w <= 47720 + W && y >= 6350 && y + h <= 6350 + H, [x, y, w, h].join())
+})
+
+test('The backdrop is there as soon as a wall may be broken off beside the open, and not in the middle of rock', () => {
+  // Her floor is the sixteenth row.
+  const floor = 6404 + 15 * 16
+  assert.equal(painted({}, floor).calls.length, 1)
+  assert.equal(painted({}, floor + 16).calls.length, 0)
 })

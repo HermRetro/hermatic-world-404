@@ -78,7 +78,7 @@ const inner = new Set(
   parts/travel/coach.js parts/travel/molecart.js paint/flood.js paint/openings.js parts/water/sides.js
   parts/travel/balloon.js parts/travel/cloud.js screen/fog.js screen/index.js screen/past.js
   screen/plain.js screen/shader.js screen/strips.js screen/area.js
-  backdrop inks tints waters oddCount outlooks squareAt rightIn grain living`.split(/\s+/),
+  backdrop mousePoses inks tints waters oddCount outlooks squareAt rightIn grain living`.split(/\s+/),
 )
 const imports = [...kitchen].flatMap(([file, { code }]) =>
   [...code.matchAll(/^import \{([^}]*)\} from '(\.[^']+)'/gm)].flatMap(([, list, from]) =>
