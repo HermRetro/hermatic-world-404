@@ -4,6 +4,8 @@ import test from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
+import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
+import { look } from '../helpers/look.js'
 import { check, circles, report } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { blank, frame, loadAll, plansOf, ruled, whereIs } from '../../tools/lands/read.mjs'
@@ -340,6 +342,14 @@ test('The umbrella and the cable carry her over the gap, the handheld opens the 
   assert.deepEqual(names(explore(bench, { gear: ['umbrella'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['cable'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['handheld'] })), ['far'])
+})
+
+test('A stop of the moles is no hindrance to finding out where she can get', () => {
+  const halt = land([{ at: [0, 0], map: map() }], {
+    look,
+    things: [at(12, 17, moleStop({ stop: 'marsh' }))],
+  })
+  assert.deepEqual(names(explore(halt)), [])
 })
 
 // ---- somebody who does not know what anything is for
