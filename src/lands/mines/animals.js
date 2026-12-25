@@ -18,7 +18,7 @@ export const animals = [
   at(102, 4, life.bats({ id: 'bats-shaft', over: [48, 16], count: 7 })),
   at(144, 9, life.moths({ id: 'moths-watch', count: 7, keen: 200, era: 'now' })),
   at(130, 35, life.mouse({ id: 'mouse-points', range: 60, gathers: false, era: 'now' })),
-  at(47, 39, life.snail({ id: 'snail-balcony', way: 1, era: 'now' })),
+  at(47, 37, life.snail({ id: 'snail-balcony', way: 1, era: 'now' })),
   at(118, 32, life.moths({ id: 'moths-balcony', count: 8, keen: 200, era: 'now' })),
   // The trestle has nobody else until somebody sings on it, and it creaks when it thinks itself alone.
   at(78, 43, life.mouse({ id: 'mouse-trestle', range: 90, gathers: false, era: 'now' })),
