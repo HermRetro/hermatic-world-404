@@ -212,6 +212,29 @@ test('Every song can be played by jumping from frog to frog in time', () => {
   }
 })
 
+test('Rain they have ordered opens the drain, and at the end of the cellar a piece of it can be taken', () => {
+  const world = stand(313, 28, { sky: 'wind' })
+  const { h, w, run, where } = world
+  for (const name of ['small', 'small', 'big']) {
+    hopTo(world, name)
+    run('', 40)
+  }
+  Object.assign(h, place(285, 28), { vx: 0, vy: 0 })
+  run('', 1500)
+  run('down', 8)
+  run('', 240)
+  assert.ok(rowOf(h.y) > 29, 'through the grating: ' + where())
+  for (let n = 0; n < 12 && rowOf(h.y) < 48; n++) {
+    run('down', 8)
+    run(n % 2 ? 'left' : 'right', 60)
+  }
+  for (let n = 0; n < 12 && colOf(h.x) < 312; n++)
+    run(n % 2 ? 'right+jump' : 'right', 120, () => colOf(h.x) > 312)
+  run('', 60)
+  run('use', 1)
+  assert.ok(w.found.has('sky:rain'), 'she is at ' + where())
+})
+
 // ---- puzzle 1, the nice light
 
 test('The nice light ends over the pool, and the other one goes on to the frogs', () => {

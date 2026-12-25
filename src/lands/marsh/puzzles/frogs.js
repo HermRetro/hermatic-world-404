@@ -1,3 +1,4 @@
+import { skySquare } from '../../kit/parts/finds/skysquare.js'
 import { at } from '../../kit/place.js'
 import { choir } from '../parts/choir.js'
 import { gentleman } from '../parts/gentlemen.js'
@@ -21,9 +22,13 @@ const gentlemen = [
 /** Middle, Big, Small, Small, Big, Middle, Big: read from the lamps of the west, from the hill homeward. */
 export const lowTide = [2, 0, 4, 4, 0, 2, 0]
 
+/** Where the rain goes that they order: on the step at the far end of the cellar under the drain. */
+const reward = at(312, 49, skySquare({ sky: 'rain' }))
+
 export const frogHall = [
   pads,
   gentlemen,
   at(308, 30, choir({ id: 'choir', songs: { low: lowTide } })),
   at(306, 28, dragonfly({ over: ['pad-2', 'pad-1', 'pad-3'] })),
+  reward,
 ].flat(2)

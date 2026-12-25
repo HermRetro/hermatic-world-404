@@ -54,7 +54,9 @@ for (const [from, gear] of [
   ['right', ['handheld', 'cable', 'umbrella']],
 ])
   test(`From the ${from} with ${gear.length ? 'every' : 'no'} tool she gets everywhere, and out again`, () => {
-    const result = explore(marsh.def, { from, gear, deeds: ways })
+    // Other work on the computer must not cut the walk short: places not tried yet would count as traps.
+    const result = explore(marsh.def, { from, gear, deeds: ways, seconds: 600 })
+    assert.equal(result.ranOut, false)
     assert.equal(result.lost.length, 0)
     assert.deepEqual(strange(result), [])
     const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
