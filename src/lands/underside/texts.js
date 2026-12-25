@@ -98,7 +98,7 @@ export const signs = {
 
 export const labels = {
   // Hourglass, odd:underside.
-  odd: ['CORSET, FOR SAND', 'Counts the time you get back.'],
+  odd: ['CORSET, FOR SAND', 'Counts time you get back.'],
   // Winter Garden, one label per pot. Draw the arrow after the last label, corrected twice.
   pots: ['Harold', 'Also Harold', 'Fern. Not a fern.', 'Do not encourage', 'Up is that way'],
 }

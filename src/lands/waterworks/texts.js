@@ -159,7 +159,7 @@ export const signs = {
 
 export const labels = {
   // Lifeguard's whistle, odd:waterworks.
-  odd: ['CAGE, FOR ONE PEA', 'Blown once a day. Everybody got out.'],
+  odd: ['CAGE, FOR ONE PEA', 'Blown daily. All got out.'],
 }
 
 export const papers = {

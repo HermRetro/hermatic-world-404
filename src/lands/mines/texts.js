@@ -91,7 +91,7 @@ export const signs = {
 
 export const labels = {
   // Ear trumpet, odd:mines.
-  odd: ['TUBA, FOR ANTS', 'It works the other way round.'],
+  odd: ['TUBA, FOR ANTS', 'Works the other way round.'],
   // End of shift in the Long Quiet, on the bucket at c14.
   bucket: 'NOT A WORM.\nNAME LATER.',
 }

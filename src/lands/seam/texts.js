@@ -111,7 +111,7 @@ export const signs = {
 
 export const labels = {
   // The tin sign, odd:seam.
-  odd: ['POEM. SHORT. AUTHOR DID NOT SIGN', 'The sea was asked as well.'],
+  odd: ['POEM, SHORT. UNSIGNED', 'The sea was asked as well.'],
   catCollar: 'Return to desk',
   // The smaller showcase over the bookcase in the Reading Room, puzzle 10.
   exhibit: 'EXHIBIT OF THE MONTH',

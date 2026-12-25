@@ -78,7 +78,7 @@ export const signs = {
 
 export const labels = {
   // The red egg timer on the Workshop shelf.
-  odd: ['BEETLE, WOUND UP. DO NOT HATCH INDOORS', 'Rings when it is ready. So can you.'],
+  odd: ['BEETLE. DO NOT HATCH INDOORS', 'Rings when done. So can you.'],
   catTag: 'M.',
 }
 

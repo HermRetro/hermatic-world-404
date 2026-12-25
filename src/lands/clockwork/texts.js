@@ -102,7 +102,7 @@ export const signs = {
 
 export const labels = {
   // Under the pillow in the hollow behind the Case.
-  odd: ['PLATE, WITH BELT', 'Tells the time, but only outside.'],
+  odd: ['PLATE, WITH BELT', 'Tells time outdoors only.'],
   // Toy Shop price cards. Each little clock reads ten past ten.
   drummer: 'Not for sale.\nNot even stopping.',
   drummerThen: 'Rests when he likes.',
