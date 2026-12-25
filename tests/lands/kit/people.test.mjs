@@ -539,6 +539,22 @@ test('They stand and walk on ground that bends, on their own page, and up to a w
   assert.equal(past.thing('nell').y, spot(0).y)
 })
 
+test('However tall somebody is, they get through whatever is two squares high, and past what she left there', () => {
+  const mott = person({ id: 'mott', look: 'mott', at: [{ to: [12, 0] }] })
+  const low = lane({ a: mott, b: crate({ id: 'box' }) }, '....a....b')
+  low.rooms[0].map = low.rooms[0].map
+    .split('\n')
+    .map((line, n) => (n > 9 && n < 14 ? line.slice(0, 8) + '=====' + line.slice(13) : line))
+    .join('\n')
+  const { thing, run } = open(low, spot(24))
+  const it = thing('mott')
+  run('', 5)
+  it.x = spot(4).x
+  run('', second * 8)
+  assert.ok(it.h > 32, 'tall')
+  assert.ok(Math.abs(it.x - spot(18).x) < 2, 'came to ' + (it.x - spot(0).x) / 16)
+})
+
 test('On a route nobody walks where a page has opened a gap, and nobody hangs over it', () => {
   const walls = Array(3).fill('#'.repeat(40))
   const gap = '#'.repeat(14) + '.....' + '#'.repeat(21)

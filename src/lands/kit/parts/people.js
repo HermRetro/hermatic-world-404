@@ -55,6 +55,9 @@ function wander(it, w, dt) {
 const kind = {
   layer: 1,
   reach: 22,
+  // Whatever is two squares high they get through, tall as they are, and nothing she leaves lying stops them.
+  stoops: 30,
+  sidesteps: true,
   start: begin,
   step(it, w, dt) {
     it.away = !w.meets(it)

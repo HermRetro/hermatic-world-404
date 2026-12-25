@@ -40,13 +40,19 @@ function overhead(w, it, x, y) {
   return w.plane.filled(x, y - 1, y, old(it)) ? ground : null
 }
 
-/** Whether a body has room at a place. The corners at its feet are cut away, so slopes never stop it. */
+/**
+ * Whether a body has room at a place. The corners at its feet are cut away, so slopes never stop it. A kind
+ * with `stoops` needs no more height than that, however tall it is drawn, and one that `sidesteps` goes past
+ * whatever can be lifted.
+ */
 export function room(w, it, x = it.x, y = it.y) {
   x = R(x)
   y = R(y)
   const s = sense(it)
   const wide = Math.floor(it.w / 2)
-  const [top, bottom] = [y - it.h, y]
+  const { stoops = it.h, sidesteps = false } = it.kind ?? {}
+  const tall = Math.min(it.h, stoops)
+  const [top, bottom] = s > 0 ? [y - tall, y] : [y - it.h, y - it.h + tall]
   for (const d of [0, -wide, wide - 1, -(wide >> 1), wide >> 1]) {
     const cut = Math.abs(d) + (d ? 2 : 0)
     const from = s > 0 ? top : top + cut
@@ -55,7 +61,7 @@ export function room(w, it, x = it.x, y = it.y) {
   }
   for (const b of w.boxes) {
     if (b.ledge || b.thing === it || b.left >= x + wide || b.right <= x - wide) continue
-    if (away(b, old(it))) continue
+    if (away(b, old(it)) || (sidesteps && b.thing.weight !== undefined)) continue
     if (b.top < bottom - (s > 0 ? 3 : 0) && b.bottom > top + (s > 0 ? 0 : 3)) return false
   }
   return true
