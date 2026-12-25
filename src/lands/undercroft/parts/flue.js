@@ -1,7 +1,7 @@
 import { ink, peach, cream } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
 import { along } from '../../kit/parts/rides/rails.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 
 const R = Math.round
 const [face, light, rim, mortar] = ['#4a4368', '#675d85', '#a9a0bd', '#2a2544']

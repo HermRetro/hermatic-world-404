@@ -1,7 +1,7 @@
 import { ink, peach } from '../../../art/brush.js'
 import * as art from '../../kit/parts/rides/art.js'
 import { surfaceFrom } from '../../kit/parts/rides/path.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import { wood } from '../../kit/parts/rides/art.js'
 
 const R = Math.round

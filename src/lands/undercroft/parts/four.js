@@ -2,7 +2,7 @@ import { cream, ink, peach } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { counting, knock, showKnocks, silence } from '../../kit/parts/gates/knocks.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 
 const R = Math.round
 // The slot of the slab below it, from its middle.

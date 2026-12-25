@@ -1,6 +1,6 @@
 import { cream, ink } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { hands } from '../../stance.js'
+import { hands } from '../../kit/stance.js'
 import { prompts } from '../../words.js'
 
 // Small company: a sparrow with a whistle, a duck that is not rubber, a pigeon that is not well, and whoever lives

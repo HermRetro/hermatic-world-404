@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { size } from '../../kit/tiles.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { prompts } from '../../words.js'
 import { xOf, yOf } from '../look/where.js'
 

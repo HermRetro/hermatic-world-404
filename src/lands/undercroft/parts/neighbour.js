@@ -1,6 +1,6 @@
 import { warm } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../lighting/lights.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { still } from '../../kit/paint/decor.js'
 
 // Whoever lives across the lane is seen by one hand. It waters a plant that is larger at every visit and flowers

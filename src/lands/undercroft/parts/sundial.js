@@ -1,7 +1,7 @@
 import { cool, gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../lighting/lights.js'
 import { bob } from '../../kit/parts/movers/bob.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { still } from '../../kit/paint/decor.js'
 import { brass, ink, iron } from '../furniture/piece.js'
 

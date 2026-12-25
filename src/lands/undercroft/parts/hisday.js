@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { eighth, tunes } from '../../kit/tunes.js'
 import { iron, wood } from '../furniture/piece.js'
 

@@ -1,6 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
-import { rope } from '../../kit/parts/machinery.js'
+import { rope } from '../../kit/parts/movers/machinery.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { mention } from '../../kit/parts/notes/shared.js'
 import { broken, measure, write } from '../../kit/text/write.js'

@@ -1,6 +1,6 @@
 import { gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../lighting/lights.js'
-import { spring } from '../../kit/parts/machinery.js'
+import { spring } from '../../kit/parts/movers/machinery.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { brass, ink, iron } from '../furniture/piece.js'
 

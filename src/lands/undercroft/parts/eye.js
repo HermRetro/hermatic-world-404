@@ -1,6 +1,7 @@
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../lighting/lights.js'
-import { smooth, toward } from '../../kit/behind/marks.js'
+import { smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 
 // The eyes of the stone head, once they are open. The lower one lies in its hollow and is as high as a door; of
 // the upper one there is only a slit in the brow. Both look where she is. When she sits down the one closes and

@@ -1,4 +1,5 @@
-import { halo, once, smooth, toward } from '../../kit/behind/marks.js'
+import { halo, once, smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { alongOf, seen, sound } from '../../kit/behind/stage.js'
 
 // Behind the houses somebody goes by who is as tall as the town is deep: one sees boots, and the hem of a long

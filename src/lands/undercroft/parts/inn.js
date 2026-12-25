@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { tones } from '../../kit/paint/oldpage.js'
-import { hands } from '../../stance.js'
+import { hands } from '../../kit/stance.js'
 import { prompts } from '../../words.js'
 import { dim, wood } from '../furniture/piece.js'
 import { paperHat } from './crowd.js'

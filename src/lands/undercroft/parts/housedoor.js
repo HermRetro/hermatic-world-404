@@ -2,7 +2,7 @@ import { ink, cream, peach } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
 import { counting, knock, showKnocks, silence } from '../../kit/parts/gates/knocks.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { sizeOf } from '../../kit/text/write.js'
 import { brass, iron } from '../furniture/piece.js'
 
