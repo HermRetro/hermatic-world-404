@@ -5,6 +5,13 @@ import { pencilled } from '../parts/pencil.js'
 
 const books = ['#a45658', '#3d6a72', '#c57351', '#555073', '#d9a24e', '#6b4460']
 
+// Once somebody has been down there, the pencil cannot draw this line any more without a small grin.
+function grin(it, b, w, color) {
+  if (!w.found.has('unfinished/forgotten-ring')) return
+  for (let n = -6; n <= 6; n++) b.d(color, it.x + 9 + n, it.y - 24 - Math.round((n * n) / 9))
+  for (const u of [4, 13]) b.d(color, it.x + u, it.y - 36, 1, 3)
+}
+
 export const below = [
   // 4. The bookcase. Its base has a gap of two squares, as wide as a dog.
   drawn({
@@ -116,7 +123,7 @@ export const below = [
     },
     joins: [{ to: 'hatch', open: 'lid' }],
   }),
-  at(128, 53, pencilled({ id: 'lid-line', dx: -8, to: [0, -3], until: 'lid' })),
+  at(128, 53, pencilled({ id: 'lid-line', dx: -8, to: [0, -3], sets: 'lid', more: grin })),
   drawn({
     id: 'hatch',
     ring: [129, 54],

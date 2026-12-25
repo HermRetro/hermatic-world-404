@@ -7,6 +7,7 @@ import { col, row } from './look/place.js'
 import { notes } from './notes.js'
 import { outlines } from './outlines/index.js'
 import { passages } from './passages.js'
+import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
 
 // The long side of the set square, from the ruler down to the wall that holds its foot.
@@ -26,11 +27,11 @@ export default withBackdrop(
     id: 'unfinished',
     at: [13520, -1180],
     // What is remembered of the ink: where each pot is, which shelf is home, what is real through which ring,
-    // and what the bottle has filled for good.
-    fresh: { pots: ['', '', '', ''], shelf: 'ink-shelf', fills: [], good: [] },
+    // what the bottle has filled for good, and how long the legs of the dog are.
+    fresh: { pots: ['', '', '', ''], shelf: 'ink-shelf', fills: [], good: [], legs: 0 },
     rooms,
     look,
-    things: [passages, inks, outlines, notes, furniture],
+    things: [passages, inks, outlines, notes, furniture, puzzles],
     ground,
     // Whatever weather is outside, it does not fall on paper.
     sky: () => ({ rain: 0, snow: 0, fog: 0, wind: 0 }),

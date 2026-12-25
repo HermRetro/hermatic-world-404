@@ -242,7 +242,7 @@ export const towers = [
     joins: [{ to: 'tower-a', open: 'foot' }],
     gaps: [{ at: [119, 36], wide: 2 }],
   }),
-  at(wall, 35, pencilled({ id: 'foot-line', dx: -8, to: [0, -2], until: 'foot' })),
+  at(wall, 35, pencilled({ id: 'foot-line', dx: -8, to: [0, -2], sets: 'foot' })),
   // 12. The lit room in the broad tower has its door in the slim one.
   at(wall, 16, loft({ id: 'loft', between: ['tower-a', 'tower-b'], wide: 7, high: 4 })),
 
