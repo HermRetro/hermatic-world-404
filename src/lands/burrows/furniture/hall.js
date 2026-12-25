@@ -227,6 +227,63 @@ const woodpile = piece(40, 22, (b, w, h) => {
 
 const candles = (...list) => list.map(([col, row, on, more]) => at(col, row, taper({ on, ...more })))
 
+/** What they have dug out of the new hall so far: earth, and what was lying in it. */
+const spoil = piece(92, 40, (b, w, h) => {
+  // An umbrella, a spoon and the back of a chair stick out, as they came.
+  b.line(ink, 25, h - 12, 15, h - 35, 3)
+  b.line('#e3b98f', 25, h - 12, 15, h - 35, 1)
+  b.d('#e3b98f', 11, h - 37, 5, 1)
+  b.d('#e3b98f', 10, h - 36, 1, 4)
+  for (const x of [48, 60]) slab(b, x, h - 38, 4, 24, old)
+  for (const y of [34, 27]) slab(b, 47, h - y, 18, 4, old)
+  b.line(ink, 72, h - 10, 79, h - 25, 3)
+  b.line('#e8d8c8', 72, h - 10, 79, h - 25, 1)
+  b.disk(ink, 80, h - 27, 4, 5)
+  b.disk('#8a7f9e', 80, h - 27, 3, 4)
+  b.d('#e8d8c8', 78, h - 30, 2, 3)
+  const top = (u) => R(21 * Math.sin((Math.PI * (u + 1)) / (w + 1)) ** 0.8 + 2 * Math.sin(u * 0.45))
+  for (let u = 0; u < w; u++) {
+    const tall = Math.max(2, top(u))
+    b.d(ink, u, h - tall - 1, 1, tall + 1)
+    b.d('#54303f', u, h - tall, 1, tall)
+    b.d('#7b4442', u, h - tall, 1, Math.min(tall, 5 + (u * 7) % 4))
+    b.d(u < w * 0.6 ? '#c57351' : '#9f514b', u, h - tall)
+  }
+  // A clock, still going for all anybody knows.
+  b.disk(ink, 38, h - 11, 8, 8)
+  b.disk('#c57351', 38, h - 11, 7, 7)
+  b.disk('#fff3bb', 38, h - 11, 5, 5)
+  b.d(ink, 38, h - 15, 1, 5)
+  b.d(ink, 38, h - 11, 4)
+  for (const [u, v] of [[14, 6], [56, 9], [66, 5], [28, 4], [76, 7]]) b.d('#a65d4a', u, h - v, 3, 2)
+}) // prettier-ignore
+
+/** The plan of the new hall. The hill they are digging under is on it, and nobody has turned the sheet round. */
+const plan = piece(66, 50, (b, w, h) => {
+  for (const [from, to] of [[16, 7], [50, 59]]) {
+    b.line(ink, from, 36, to, h - 1, 3)
+    b.line('#9f514b', from, 36, to, h - 1, 1)
+  }
+  slab(b, 2, 0, 62, 38)
+  b.d(ink, 4, 2, 58, 33)
+  b.d('#3a5273', 5, 3, 56, 31)
+  // For whoever builds here it is a hill with a hole in it: brow, nose, lips, a beard, a belly and two feet.
+  const hill = [22, 19, 17, 16, 15, 15, 14, 15, 13, 10, 8, 7, 8, 13, 14, 13, 13, 14, 13, 13, 14, 12, 12, 13, 15, 16, 17, 17, 16, 15,
+    14, 13, 12, 12, 11, 11, 11, 11, 12, 12, 13, 14, 15, 16, 17, 17, 14, 12, 11, 13, 18, 22]
+  hill.forEach((v, n) => {
+    b.d('#4a6a8a', 7 + n, 3 + v, 1, 25 - v)
+    b.d('#e8f0f4', 7 + n, 3 + Math.min(v, hill[n + 1] ?? v), 1, Math.max(1, Math.abs(v - (hill[n + 1] ?? v))))
+  })
+  // The hole goes in where the ear is, and there are crosses where they have heard something.
+  b.disk('#e8f0f4', 14, 24, 3, 3)
+  b.disk('#3a5273', 14, 24, 2, 2)
+  for (let n = 0; n < 36; n += 4) b.d('#8fb0c4', 20 + n, 24, 2)
+  for (const u of [28, 43]) for (const [x, y] of [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]]) b.d('#ffcc87', u + x, 18 + y)
+  b.d(ink, 0, 35, 66, 5)
+  b.d('#c57351', 1, 36, 64, 3)
+  b.d('#ffcc87', 1, 36, 64)
+}) // prettier-ignore
+
 const west = [
   candles([43, 29, 'saucer'], [50, 37, 'cup'], [46, 43, 'tin', { dx: 4 }]),
   at(48, 29, fence({ dy: 1 })),
@@ -267,6 +324,8 @@ const root = [
 ]
 
 const below = [
+  at(51, 55, spoil({ dx: 0 })),
+  at(57, 54, plan({ dx: 2, dy: 3 })),
   at(73, 55, mouseDoor(), source({ sound: 'mouse', every: 9, hidden: true })),
   candles([116, 55, 'thimble']),
   at(76, 52, jam({ radius: 70, cord: 212 })),
