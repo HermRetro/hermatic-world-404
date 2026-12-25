@@ -1,6 +1,7 @@
 // Which papers there are and where each one lies, so that her book can name those whose land is not
-// here. A land that adds a loose note writes it down here; its text and picture stay with the land.
-const books = {
+// here. Their words stand in `books/`. A land that adds a loose note of its own writes it down here; its
+// text and picture stay with the land.
+export const books = {
   nell: "Nell's Mending Ledger",
   cal: "Cal's Timetable",
   kit: "Kit's Repairs",

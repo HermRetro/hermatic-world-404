@@ -2,6 +2,7 @@ import { ink, peach } from '../../../../art/brush.js'
 import { still } from '../../paint/decor.js'
 import { sheets } from '../../text/paper.js'
 import { collect, has, register } from '../../text/pages.js'
+import { beckon } from './shared.js'
 
 // How a paper is found. Each is drawn with the middle of its foot at 0, 0; `lift`
 // is a corner that the draught turns up.
@@ -87,7 +88,7 @@ const highs = { flat: 9, pinned: 46, crack: 38, bottle: 10, boat: 15 }
 
 /**
  * Something small to read: a page, a letter, a torn note. She finds it, reads it with E and keeps it
- * for good in her book.
+ * for good in her book. While she sits still it glints, also from two screens away.
  *
  * - `id` its name for the save and the book. A page made with `journal` already has one
  * - `leaves` a text, a leaf or a list of them. A leaf is `{ title, text, by, art(pen, w, h), tall, shows }`:
@@ -129,6 +130,9 @@ export function note({
     kind: {
       layer: 0,
       reach: 13,
+      always: !stays,
+      start: (it) => (it.glints = 0),
+      step: (it, w) => !stays && there(it, w) && beckon(it, w),
       prompt: (it, w) => (there(it, w) ? 'Read' : null),
       use(it, w) {
         if (!stays && !has(w, id))

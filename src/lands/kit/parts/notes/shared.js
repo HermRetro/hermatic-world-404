@@ -39,3 +39,18 @@ export function mention(it, w, text) {
 /** Letters on a thing in the world. Broken ones are whole where the handheld looks. */
 export const inscribe = (b, w, text, x, y, options) =>
   write(b, text, x, y, { align: 'center', ...options, clear: seer(w, x, y) })
+
+const screens = { x: 1280, y: 720 }
+/**
+ * Whoever sits still sees a paper glint, also from two screens away: a small ring where it lies, or at
+ * the edge of the picture it lies behind. What is hidden behind a false wall keeps quiet.
+ */
+export function beckon(it, w) {
+  if (w.quiet < 1 || w.time < (it.glints ?? 0)) return
+  const { hero } = w
+  if (Math.abs(it.x - hero.x) > screens.x || Math.abs(it.y - hero.y) > screens.y) return
+  if (!w.here(it) || w.covered(it)) return
+  it.glints = w.time + 3
+  // Nobody hears it: it is only in the list of what she notices.
+  w.rings.push({ name: 'glint', x: it.x, y: it.y - it.h / 2, range: 1, at: w.time })
+}

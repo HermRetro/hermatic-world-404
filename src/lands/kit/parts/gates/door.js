@@ -1,6 +1,7 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { looks, sheet, shelf, bar, dust, spring } from '../machinery.js'
+import { counting, knock, polite, showKnocks, silence } from './knocks.js'
 
 const R = Math.round
 
@@ -79,6 +80,26 @@ const inTheWay = (w, it) => {
   return Math.abs(h.x - it.x) < 15 && h.y > it.y - it.h && h.y - 34 < it.y
 }
 
+// Low on her knees before a door she could open, she knocks instead.
+const knocking = (it, w) => it.shut && (it.replies === 'opens' || (w.hero.low && !w.carried))
+const barred = (it, w) => (it.side && it.side !== sideOf(it, w)) || !w.meets(it)
+const sideOf = (it, w) => (w.hero.x < it.x ? 'left' : 'right')
+const word = (it, w) => {
+  if (knocking(it, w) || (it.shut && it.held && barred(it, w))) return 'Knock'
+  if (it.shut) return 'Open'
+  return it.keep ? null : 'Close'
+}
+
+// Away from her.
+function open(it, w) {
+  it.shut = false
+  it.closing = false
+  it.fold = sideOf(it, w) === 'left' ? 1 : -1
+  if (it.keep) w.keep(it)
+  w.call('creak', it.x, it.y - 20, it, 180)
+  dust(w, it.x, it.y, 8, 5)
+}
+
 const doorKind = {
   reach: 12,
   start(it, w) {
@@ -86,36 +107,43 @@ const doorKind = {
     it.swing = it.shut ? 0 : 1
     it.swingV = it.rattle = 0
     it.fold = -it.away
+    it.held = it.opens = false
+    silence(it)
   },
   box: (it) => (it.shut ? { left: it.x - 5, top: it.y - it.h, right: it.x + 5, bottom: it.y } : null),
-  prompt(it) {
-    if (it.shut) return 'Open'
-    return it.keep ? null : 'Close'
-  },
-  use(it, w, h) {
-    const side = h.x < it.x ? 'left' : 'right'
+  prompt: word,
+  // Also with something on her head. Down and E lays that at her feet, and what takes it comes first.
+  wants: (it, w) => (w.hero.low ? null : word(it, w)),
+  first: (it, w) => (w.carried ? -6 : 0),
+  use(it, w) {
     if (!it.shut) {
       if (inTheWay(w, it)) return 'locked'
       it.shut = true
       it.closing = true
       return 'operate'
     }
-    if ((it.side && it.side !== side) || !w.meets(it)) {
+    if (knocking(it, w)) return knock(it, w)
+    if (barred(it, w)) {
       // It gives a little and holds. Whoever is behind it has heard that.
       it.rattle = 0.3
-      w.call('knock', it.x, it.y - 20, it, 180)
+      it.held = true
+      knock(it, w)
       return 'locked'
     }
-    it.shut = false
-    it.closing = false
-    it.fold = side === 'left' ? 1 : -1
-    if (it.keep) w.keep(it)
-    w.call('creak', it.x, it.y - 20, it, 180)
-    dust(w, it.x, it.y, 8, 5)
+    open(it, w)
     return 'operate'
   },
   step(it, w, dt) {
     it.rattle = Math.max(0, it.rattle - dt)
+    if (counting(it, w, dt) === (it.code ?? polite) && it.replies) {
+      if (it.sets) w.set(it.land, it.sets, true, true)
+      it.opens = it.replies === 'opens'
+    }
+    // It answers first and opens then.
+    if (it.opens && !it.answers.length) {
+      it.opens = false
+      if (it.shut) open(it, w)
+    }
     const before = it.swing
     spring(it, 'swing', it.shut ? 0 : 1, dt, 90, 13)
     if (it.closing && before > 0.04 && it.swing <= 0.04) {
@@ -127,7 +155,7 @@ const doorKind = {
     const { x, y, h, style, fold } = it
     const c = looks[style]
     const frame = looks[style === 'wood' ? 'wood' : 'stone']
-    const shake = it.rattle > 0 && !w.reduced ? Math.sign(Math.sin(it.rattle * 55)) : 0
+    const shake = it.rattle > 0 && !w.reduced ? Math.sign(Math.sin(it.rattle * 55)) : it.jolt > 0 ? 1 : 0
     b.d('#0c1129', x - 6, y - h, 12, h)
     const wide = R(28 * Math.min(1, Math.max(0, it.swing)))
     if (wide > 6) {
@@ -171,6 +199,7 @@ const doorKind = {
     b.d(frame.rim, x - 11, y - h - 6, 22, 1)
     if (it.side) bolt(it, b, x + shake)
   },
+  near: showKnocks,
 }
 
 // A bar on brackets, on the side it can be lifted from. Open, it leans there.
@@ -204,6 +233,10 @@ function bolt(it, b, x) {
  * - `when` a signal without which it stays locked
  * - `keep` stays open for good; without it she can close it again
  * - `tall` squares
+ * - `replies` 'answers' three knocks with three, or 'opens' to them and to nothing else; `code` is another
+ *   number than three, and `sets` a signal kept for good once it has
+ *
+ * Any door can be knocked at: by trying it while it is locked, or with Down held and E. See `knocks.js`.
  *
  * @param {any} [options]
  */

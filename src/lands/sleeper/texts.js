@@ -431,7 +431,7 @@ export const people = {
 }
 
 export const talks = {
-  // letter:calwyn, handed to either. Hang page:sleeper-letter from books.js above the table.
+  // letter:calwyn, handed to either. Hang page:sleeper-letter from the books above the table.
   letter: [
     ['cal', 'That is my hand.'],
     ['wyn', 'That is mine.'],
