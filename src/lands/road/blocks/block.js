@@ -39,42 +39,43 @@ export function pose(it, w) {
  *
  * - `tall` how high it is solid
  * - `lasts` seconds from her act until the way is free
- * - `step(it, w, dt)` every step, `opens(it, w, u)` while it gives way
- * - `paint(it, b, w, t, u)`, `near` as for any thing, with `u` how far it is open
- * - `freed(it, w)` once, when the way is free
- * - `after` boxes that are there once it is open
+ * - `start`, `step`, `push`, `hear`, `light` as for any thing
+ * - `opens(it, w)` every step while it gives way, `freed(it, w)` once, when the way is free
+ * - `paint(it, b, w, t, u)`, `near` with `u` how far it is open
+ * - `after(it, shut)` boxes that are there once it is open; `shut` are those that were there before
+ *
+ * @param {Record<string, any>} options
  */
-export function block({ id, tall, lasts, layer = -1, step, opens, freed, paint, near, after, ...more }) {
+export function block({ id, tall, lasts, layer = -1, ...own }) {
   const { left, right } = places[id]
   const x = (left + right) / 2
   const shut = strips(places[id], tall)
   const kind = {
+    ...own,
     layer,
     name: 'block',
     mark: (it) => (it.since === null ? 'bar' : null),
     start(it, w) {
       it.since = w.kept(it) ? Infinity : null
-      more.start?.(it, w)
+      own.start?.(it, w)
     },
-    box: (it) => (it.since === null || opening(it) ? shut : (after?.(it) ?? null)),
+    box: (it) => (it.since === null || opening(it) ? shut : (own.after?.(it, shut) ?? null)),
     step(it, w, dt) {
       if (opening(it)) {
         it.since += dt
-        opens?.(it, w, Math.min(1, it.since / lasts))
+        own.opens?.(it, w)
         if (it.since >= lasts) {
           it.since = Infinity
           done(w, it)
-          freed?.(it, w)
+          own.freed?.(it, w)
         }
       }
-      step?.(it, w, dt)
+      own.step?.(it, w, dt)
     },
-    push: more.push,
-    hear: more.hear,
-    light: more.light,
     // Over the old cliffs and arches: whatever fell on the road lies before them.
-    atop: (it, b, w, t) => paint(it, b, w, t, pose(it, w)),
-    near: near && ((it, b, w, t) => near(it, b, w, t, pose(it, w))),
+    paint: undefined,
+    atop: (it, b, w, t) => own.paint(it, b, w, t, pose(it, w)),
+    near: own.near && ((it, b, w, t) => own.near(it, b, w, t, pose(it, w))),
   }
   return { kind, id, x, y: ground(x), w: right - left, h: tall, lasts }
 }
