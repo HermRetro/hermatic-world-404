@@ -26,7 +26,7 @@ import { hauling, waiting } from './haul.mjs'
 import { homeward } from './homeward.mjs'
 import { report } from './journey.mjs'
 import { bodily, tops } from './poses.mjs'
-import { loose, needs, prober } from './prober.mjs'
+import { loose, prober } from './prober.mjs'
 import { load, started } from './read.mjs'
 import { search } from './search.mjs'
 import { staging } from './stages.mjs'
@@ -39,15 +39,25 @@ import { open } from './world.mjs'
 export { report }
 
 /**
- * `found` is what she has done or found before, by its name in a save. `deeds` are what only somebody who
- * thinks would do: `{ at: [col, row], needs, gives }`, see through.mjs.
+ * `found` is what she has done or found before, by its name in a save, and `also` are more places where she
+ * comes in. `deeds` are what only somebody who thinks would do: `{ at: [col, row], needs, gives }`, see through.mjs.
  * @param {any} def a land
- * @param {{ from?: string | number[], gear?: string[], found?: string[], on?: string[], deeds?: any[],
- *   shut?: boolean, each?: boolean, seconds?: number }} options
+ * @param {{ from?: string | number[], also?: number[][], gear?: string[], found?: string[], on?: string[],
+ *   deeds?: any[], shut?: boolean, each?: boolean, seconds?: number }} options
  */
 export function explore(
   def,
-  { from, gear = [], found = [], on = [], deeds = [], shut = false, each = false, seconds = 100 } = {},
+  {
+    from,
+    also = [],
+    gear = [],
+    found = [],
+    on = [],
+    deeds = [],
+    shut = false,
+    each = false,
+    seconds = 100,
+  } = {},
 ) {
   const begun = spent()
   const { w, land } = open(def, gear, found)
@@ -138,6 +148,8 @@ export function explore(
   // ---- what she finds on the way
 
   const met = new Set()
+  // Those that were really there when she came to them.
+  const had = new Set()
   const handled = new Map()
   // How often things of one kind were tried without anything coming of it. Once is luck, six times is a habit.
   const dull = new Map()
@@ -209,7 +221,8 @@ export function explore(
       const middle = middleOf(it)
       if (middle >= 0 && goal[middle] === 2) brushed[middle] = 1
       if (shut || late() || !probe.ready(it, [...signals])) continue
-      const lacks = needs(it, gear)
+      had.add(name)
+      const lacks = probe.lacks(it)
       if (lacks.length) told.needs.set(it, lacks)
       if ((dull.get(it.kind) ?? 0) >= enough && !wiresOf(it).sets.length) continue
       for (const { way, at } of placesBy(it)) {
@@ -272,11 +285,17 @@ export function explore(
     if (i >= 0 && airy[i]) goal[i] = 2
   }
   views.show(scene.stages[0].view)
-  const start = setOut(from)
-  const first = seek.begin(start)
-  if (!first) throw Error(def.id + ': she cannot stand at ' + start.x + ',' + start.y)
-  const starts = [first.n]
-  const begins = [start]
+  const starts = []
+  const begins = []
+  // Where there is no room for her.
+  const blocked = []
+  for (const place of [from, ...also].map(setOut)) {
+    const at = seek.begin(place)
+    if (!at) blocked.push(place)
+    if (!at || at.known) continue
+    starts.push(at.n)
+    begins.push(place)
+  }
   const loads = hauling(w, land, {
     scene,
     probe,
@@ -347,8 +366,8 @@ export function explore(
     def,
     land,
     gear,
-    start,
     starts: begins,
+    blocked,
     nodes,
     links: seek.links,
     reached,
@@ -367,7 +386,7 @@ export function explore(
     ways: [...seek.ways.values()],
     pages: views.hidden(),
     views: views.list,
-    met: land.things.filter((it) => met.has(it.id)),
+    had: land.things.filter((it) => had.has(nameOf(it))),
     won: [...won],
     // What she never came to do: `{ deed, been, lacking }`.
     undone: deeds
@@ -442,6 +461,8 @@ async function main() {
     each: values.each,
     seconds: Number(values.seconds),
   })
+  const [shut] = result.blocked
+  if (shut) throw Error(def.id + ': she cannot stand at ' + shut.x + ',' + shut.y)
   console.log(def.id + ' ' + report(result, source))
   if (values.picture) {
     const { planOf } = await import('./plan.mjs')

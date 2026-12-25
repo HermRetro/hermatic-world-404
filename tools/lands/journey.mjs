@@ -120,7 +120,12 @@ function untried(result, source, thing) {
   const { def, land, signals, needs, pages, waits, gear } = result
   const lines = []
   for (const [it, names] of needs)
-    lines.push(thing(it) + ': she has no ' + names.map((name) => name.slice(5)).join(', ') + ' (--gear)')
+    lines.push(
+      thing(it) +
+        ': she has no ' +
+        names.map((name) => name.replace(/^(gear|item):/, '')).join(', ') +
+        ' (--gear)',
+    )
   for (const it of waits) lines.push(thing(it) + ': none of the loads she brought there did for it')
   if (result.cutShort)
     lines.push('some loads could not be carried everywhere in the time there was (--seconds)')

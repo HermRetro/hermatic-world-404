@@ -131,3 +131,49 @@ export const passages = [
   { lands: [null, 'underside'], y: 2564, from: 1456, to: 1552 },
   { lands: [null, 'burrows'], y: 644, from: -3040, to: -2992 },
 ]
+
+// One that always takes her back as well.
+const both = { back: [] }
+const ride = (name, from, to, more = {}) => ({ name, ends: [from, to], ...more })
+/**
+ * Rides, falls and ropes from one place to another: where she gets on and where she is set down, by land and by
+ * her feet. `needs` is what has to be so before she can go, by its name in a save, and `back` the same for the
+ * way back, if there is one.
+ */
+export const rides = [
+  ride('the bucket lift', ['road', -1240, 557], ['burrows', -1240, 884], both),
+  ride('the copper pipe', ['road', 610, 681], ['waterworks', 856, 1220], both),
+  ride('the chimney', ['road', 4015, 695], ['undercroft', 4184, 1220], both),
+  ride('the cage', ['road', 5328, 862], ['mines', 5328, 1508], both),
+  ride('the screw', ['road', 6360, 98], ['clockwork', 6376, 260], both),
+  ride('the Bough Hoist', ['road', -1980, -302], ['canopy', -1808, -716], both),
+  ride('the basket', ['road', 2805, -405], ['harbour', 2888, -1020], both),
+  ride('the slip coach', ['road', 7790, -693], ['sleeper', 7024, -1692], both),
+  ride('the paper ride', ['blank', -1256, -1276], ['road', 70, 238], { back: ['blank/flown'] }),
+  ride('the boards of The Drop', ['burrows', -1056, 2116], ['overflow', -1056, 2580]),
+  ride('the TOP post', ['overflow', -960, 3460], ['burrows', -960, 2116]),
+  ride('the plughole', ['waterworks', 1040, 2148], ['overflow', -848, 2580], {
+    needs: ['waterworks/drain'],
+    ...both,
+  }),
+  ride('the Long Dive', ['waterworks', 1504, 2228], ['underside', 1504, 2580], {
+    needs: ['waterworks/ren-down'],
+    ...both,
+  }),
+  ride('the book lift', ['undercroft', 3952, 2500], ['seam', 3952, 3172], {
+    needs: ['undercroft/lift'],
+    ...both,
+  }),
+  ride('the slanted bucket', ['mines', 5200, 2468], ['seam', 6736, 2900], both),
+  ride("Hare's Door", ['marsh', -3016, 132], ['burrows', -3016, 660], both),
+  ride('the ropeway', ['canopy', -4544, -1516], ['thumbnail', -5992, -1084], both),
+  ride('the coach to the harbour', ['sleeper', 7024, -1692], ['harbour', 6232, -1388], {
+    needs: ['sleeper/stops'],
+    ...both,
+  }),
+  ride('the coach to the edge', ['sleeper', 7024, -1692], ['edge', 11272, 228], {
+    needs: ['sleeper/stops'],
+    ...both,
+  }),
+  ride('the paper plane', ['unfinished', 13720, -636], ['edge', 13304, -348]),
+]

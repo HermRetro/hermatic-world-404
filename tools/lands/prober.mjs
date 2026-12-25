@@ -3,7 +3,7 @@
 import { fits } from '../../src/lands/kit/body.js'
 import { body } from './world.mjs'
 import { album, bodily } from './poses.mjs'
-import { items, foundOf } from './gear.mjs'
+import { cartridges } from '../../src/lands/kit/tunes.js'
 import { wiresOf } from './specs.mjs'
 
 const dt = 1 / 120
@@ -23,13 +23,26 @@ export const weighs = (it) => /\bw\.load\(/.test(String(it.kind.step))
 /** It takes a load from her hands. */
 export const takes = (it) => it.kind.wants?.length > 2 && !loose(it)
 
-/** The things of her pocket without which this one does nothing for her, as `item:key`. */
-export function needs(it, things) {
-  const owned = foundOf(things)
+/** What this thing asks of her pocket and is not there, by its name in a save: `item:key`, `letter:una`. */
+export function needs(it, found) {
   const hooks = Object.values(it.kind).filter((hook) => typeof hook === 'function')
   const asked = hooks.flatMap((hook) => String(hook).match(/item:\w+/g) ?? [])
-  return [...new Set(asked)].filter((name) => items.includes(name.slice(5)) && !owned.includes(name))
+  if (typeof it.needs === 'string') asked.push(it.needs)
+  // A tune comes out of her console, and the five old ones are in it from the beginning.
+  const tune = it.kind.hear && /^tune:(\w+)/.exec(it.call ?? '')?.[1]
+  if (tune) asked.push('gear:handheld', ...(cartridges.includes(tune) ? [] : ['tape:' + tune]))
+  return [...new Set(asked)].filter((name) => !found.includes(name))
 }
+
+// What people wait for before they give or do something, as far as names tell. For the rest she only has to
+// come at the right time: when it rains, when it is quiet, when they know her.
+const conditions = {
+  when: (it, w, what) => w.meets(it, what),
+  found: (it, w, what) => [what].flat().every((name) => name[0] === '!' || w.found.has(name)),
+  gear: (it, w, what) => w.found.has('gear:' + what),
+}
+const due = (it, w, beat) =>
+  Object.keys(conditions).every((key) => beat[key] === undefined || conditions[key](it, w, beat[key]))
 
 /**
  * @param {any} w a world of its own with this one land in it
@@ -111,6 +124,8 @@ export function prober(w, land, gear, views) {
       .filter(([name, value]) => value && name.startsWith(land.id + '/'))
       .map(([name]) => name.slice(land.id.length + 1))
 
+  const lacks = (it) => needs(it, found)
+
   /** Whether a thing would answer now: its own signals are set, and she has what it takes. */
   function ready(it, signals) {
     if (it.mouth && !gear.includes('cable')) return false
@@ -148,12 +163,20 @@ export function prober(w, land, gear, views) {
     if (it.kind.touch) tries.push([it.x, it.y, 'touch'])
     if (it.kind.step && !loose(it)) for (const [x, y] of seats(it, signals)) tries.push([x, y, 'ride'])
     for (const [x, y, how] of tries) attempt(it, Math.round(x), Math.round(y), how, signals, told)
-    // A thing that asks for more than a push of the button is taken to be solved once she can try it.
+    // A thing that asks for more than a push of the button is taken to be solved once she can try it, and
+    // people to say in the end what they have to say.
+    const open = it.says?.length || !takes(it)
     const given =
-      it.kind.use && !loose(it) && !takes(it) && !needs(it, gear).length
-        ? wiresOf(it).sets.filter((name) => !told.sets.has(name) && !told.brief.has(name))
+      it.kind.use && !loose(it) && open && !lacks(it).length
+        ? offers(it, signals).filter((name) => !told.sets.has(name) && !told.brief.has(name))
         : []
     return { ...told, given, moved: count() + views.list.length > before }
+  }
+  // What she would get out of it, or what it would set. What people do for a load is not said here.
+  function offers(it, signals) {
+    if (!it.says?.length) return wiresOf(it).sets
+    set(signals)
+    return wiresOf({ says: it.says.filter((beat) => due(it, w, beat)) }).sets
   }
   // In something that moves she stands next to it, wherever that is at the moment.
   const beside = (it, at) => (it.aboard ? { x: it.x + Math.sign(at.x - it.x || 1) * 12, y: it.y } : at)
@@ -400,5 +423,5 @@ export function prober(w, land, gear, views) {
     return [...on]
   }
 
-  return { settle, ready, handle, put, push, spots }
+  return { settle, ready, lacks, handle, put, push, spots }
 }

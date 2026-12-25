@@ -62,6 +62,7 @@ export function homeward(seek, { count, late }) {
 
   /** Home is where she started, or the greatest part of the land if the start is only a way in. */
   return (starts) => {
+    if (!starts.length) return { lost: [], back: false }
     const lost = returning(starts)
     if (lost.length < nodes.length / 2) return { lost, back: true }
     const group = circles(links.map((list) => [...list]))

@@ -2,6 +2,7 @@
 // Specs are searched as they are written, however deep something is packed into something else.
 import { measure } from '../../src/lands/kit/text/write.js'
 import { plain, marked } from '../../src/lands/kit/text/letters.js'
+import { gears } from './gear.mjs'
 import { thingsOf } from './read.mjs'
 
 // These lead back out of a spec, into the land or the world.
@@ -23,17 +24,21 @@ const strings = (value) =>
 
 const keys = (value) =>
   value && typeof value === 'object' && !Array.isArray(value) ? Object.keys(value) : []
-const setting = new Set(['sets', 'dial', 'keep', 'over', 'top', 'bottom', 'gives'])
+const setting = new Set(['sets', 'dial', 'keep', 'over', 'top', 'bottom', 'gives', 'reward'])
 const waiting = new Set('when until trust also raise lower ice wet glows lit shut'.split(' '))
 
-/** The signals a thing sets by what it has under one name. */
-const given = (key, value) => (key === 'songs' ? keys(value) : setting.has(key) ? strings(value) : [])
+/** The signals a thing sets by what it has under one name. A tool is given away by its bare name. */
+const given = (key, value) =>
+  key === 'songs' ? keys(value) : setting.has(key) ? strings(value).map(worldly) : []
+const worldly = (name) => (gears.includes(name) ? 'gear:' + name : name)
 
 /** Those it waits for. Some names mean a signal in one part and something else in others. */
 function awaited(key, value, owner) {
   if (key === 'of') return Array.isArray(value) ? strings(value) : []
   if (key === 'levels') return keys(value)
   if (key === 'wears') return keys(value).flatMap((name) => strings(value[name]))
+  // Before they speak people ask for names as a save has them, and so does a letter before it is handed over.
+  if (key === 'found' || key === 'needs') return strings(value).filter((name) => name.includes(':'))
   // A machine that walks goes home at a call of this name, and a belt runs backwards by a signal.
   if (key === 'back') return owner.path || owner.by ? [] : strings(value)
   if (key === 'by') return /meets\(it, it\.by\)/.test(String(owner.kind?.step)) ? strings(value) : []

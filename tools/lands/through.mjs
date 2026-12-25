@@ -4,23 +4,24 @@
 //   node tools/lands/through.mjs waterworks
 //        [--seconds 100]   so long each walk may take at most
 //
-// First she comes in by every way with nothing in her hands and has to find a way out again. Then she comes
-// with every tool, tape and letter and everything that other lands could have done for this one, and has to get
-// into every room and to all the land has promised. What she never got is listed, with the reason.
+// First she comes in by every way with nothing in her hands and has to find a way out again. Then she comes by
+// all of them with every tool, tape and letter and everything that other lands could have done for this one, and
+// has to get into every room and to all the land has promised. What she never got is listed, with the reason.
 //
 // tests/lands/ways/<land>.js has one line for everything that walking and trying does not find out:
 //
 //   { does: 'puzzle 4: the eight taps', at: [37, 22], needs: ['gear:handheld'], gives: ['taps'] }
 //        she stands at this column and row of the land, has what it needs, and then this is so. Own signals
 //        have their short name, all others the one in a save: 'gear:cable', 'square:marsh-1', 'marsh/bell'
-//   { enters: 'the rope from the grotto', at: [12, 3] }
-//        a way in that is no opening at the edge of the land
+//   { enters: 'the rope from the grotto', at: [12, 3], needs: ['marsh/bell'] }
+//        a way in that crossings.mjs does not know, open as soon as she has what it needs
 import { existsSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { size } from '../../src/lands/kit/tiles.js'
-import { passages, signals } from './agreed.mjs'
+import { letters, signals, sources } from './agreed.mjs'
+import { entrances } from './crossings.mjs'
 import { explore } from './explore.mjs'
-import { everything } from './gear.mjs'
+import { everything, foundOf } from './gear.mjs'
 import { load, started } from './read.mjs'
 import { signalsOf } from './specs.mjs'
 import { namesOf, promisesOf } from './whole.mjs'
@@ -32,79 +33,60 @@ export async function waysOf(id) {
   return { deeds: list.filter((one) => one.does), enters: list.filter((one) => one.enters) }
 }
 
-/** Every way into a land: `{ name, x, y }` in the world. The first is where she most likely comes from. */
-export function entrances({ id, at }, enters = []) {
-  const open = passages.flatMap(({ lands, x, floor, y, from, to }) => {
-    const n = lands.indexOf(id)
-    if (n < 0) return []
-    const name = 'the way from ' + (lands[1 - n] ?? 'far away')
-    // The land on the left or above is named first.
-    const side = n ? 1 : -1
-    if (x !== undefined) return [{ name, x: x + side * 1.5 * size, y: floor }]
-    return [{ name, x: (from + to) / 2, y: y + (n ? 2 * size : -size) }]
-  })
-  const own = enters.map(({ enters: name, at: [c, r] }) => ({
+/** All ways into a land, `{ name, from, needs, x, y }`. The first is the one she most likely comes by. */
+export const waysInto = ({ id, at }, enters) => [
+  ...entrances(id),
+  ...enters.map(({ enters: name, needs, at: [c, r] }) => ({
     name,
+    needs,
     x: at[0] + (c + 0.5) * size,
     y: at[1] + (r + 1) * size,
-  }))
-  return [...open, ...own]
-}
+  })),
+]
 
-/** What is asked of other lands and of her bag. */
-function foreign({ def, source }, deeds) {
+// All she could carry, and all there is to be found of tapes, weather and letters.
+const pocket = [
+  ...foundOf(everything),
+  ...Object.values(sources).flat(),
+  ...Object.keys(letters).map((who) => 'letter:' + who),
+]
+
+/** The names in a save that a land asks for without setting them itself, among them those its deeds need. */
+export function foreign({ def, source }, deeds) {
   const { waits, asks } = signalsOf(def, source)
   const named = [...waits.keys(), ...asks.keys(), ...deeds.flatMap(({ needs = [] }) => needs)]
   const other = named.filter((name) => /[:/]/.test(name) && !name.startsWith(def.id + '/'))
-  return [...new Set(other)].map((name) => (name.includes(':') ? name : 'on:' + name))
+  return [...new Set(other)].map(savedAs)
+}
+// A signal of a land has its own drawer in a save.
+export const savedAs = (name) => (name.includes(':') ? name : 'on:' + name)
+
+/** Whether she came to a place in a walk, `near` squares to each side. */
+export function cameTo({ land, brushed }, { x, y }, near = 1) {
+  const { cols } = land.sheet
+  const c = Math.floor((x - land.left) / size)
+  const r = Math.floor((y - 1 - land.top) / size)
+  for (let dr = -near; dr <= near; dr++)
+    for (let dc = -near; dc <= near; dc++) if (brushed[(r + dr) * cols + c + dc]) return true
+  return false
+}
+
+/** What she has from the things of a land, by its names in a save. Some of it takes something else first. */
+export function gains({ had, needs }) {
+  return had.filter((it) => !needs.has(it)).flatMap(namesOf)
 }
 
 const nameOf = ({ room }) => room.at + (room.name ? ' ' + room.name : '')
 const list = (names) => names.join(', ')
 
 /**
- * What is wrong with the ways through a land, one sentence each.
- * @param {{ def: any, source: string }} loaded
- * @param {{ deeds?: any[], enters?: any[], seconds?: number, tell?: (text: string) => void }} options
+ * What a walk with all she could need has not come to, one sentence each. `found` is what she had before by its
+ * names in a save.
  */
-export function through(loaded, { deeds = [], enters = [], seconds = 100, tell = () => {} } = {}) {
-  const { def } = loaded
+export function shortcomings({ def, source }, walked, found = []) {
   const wrong = []
-  const ins = entrances(def, enters)
-  const [first] = ins
-  const walk = (at, more = {}) => explore(def, { from: at && [at.x, at.y], deeds, seconds, ...more })
-  const there = ({ land, brushed }, { x, y }, near = 1) => {
-    const { cols } = land.sheet
-    const c = Math.floor((x - land.left) / size)
-    const r = Math.floor((y - 1 - land.top) / size)
-    for (let dr = -near; dr <= near; dr++)
-      for (let dc = -near; dc <= near; dc++) if (brushed[(r + dr) * cols + c + dc]) return true
-    return false
-  }
-
-  // ---- by every way in, with nothing
-
-  const walks = []
-  for (const one of ins) {
-    if (walks.some((walked) => there(walked, one))) continue
-    const walked = walk(one)
-    walks.push(walked)
-    const rooms = walked.rooms.filter(({ been }) => been).length
-    tell(
-      'by ' + one.name + ', with nothing: ' + rooms + ' rooms, ' + (list(walked.signals) || 'no signal'),
-    )
-    // The way she came by is as good as any other, if she can go back to it.
-    const out =
-      walked.back || walked.away.size || ins.some((other) => other !== one && there(walked, other))
-    if (!out) wrong.push('by ' + one.name + ' with nothing in her hands she never gets out again')
-  }
-
-  // ---- with everything
-
-  const most = walk(first, { gear: everything, found: foreign(loaded, deeds) })
-  const { rooms, met, won, undone, ranOut } = most
-  const on = new Set([...most.signals, ...won])
-  tell('with everything: ' + rooms.filter(({ been }) => been).length + ' rooms, ' + list(most.signals))
+  const { rooms, won, undone, ranOut } = walked
+  const on = new Set([...walked.signals, ...won])
   if (ranOut) wrong.push('the time ran out before she had been everywhere (--seconds)')
   for (const room of rooms)
     if (room.all && !room.been) wrong.push('never gets into room ' + nameOf(room))
@@ -115,15 +97,18 @@ export function through(loaded, { deeds = [], enters = [], seconds = 100, tell =
         ': ' +
         (been ? 'she has no ' + list(lacking) : 'she never comes to ' + deed.at),
     )
-  const open = [...signalsOf(def, loaded.source).waits.keys()].filter(
-    (name) => name.startsWith(def.id + '/') && !on.has(name.slice(def.id.length + 1)),
+  for (const { x, y } of walked.blocked)
+    wrong.push('has no room for her at ' + x + ',' + y + ', where a way comes in')
+  const own = def.id + '/'
+  const open = [...signalsOf(def, source).waits.keys()].filter(
+    (name) => name.startsWith(own) && !on.has(name.slice(own.length)),
   )
   if (open.length)
     wrong.push('something waits for these, and nothing she did has set them: ' + list(open))
-  const hers = new Set([...met.flatMap(namesOf), ...won])
+  const hers = new Set([...found, ...gains(walked), ...on])
   const never = promisesOf(def.id).filter(
     ({ name, x, y, near = 32 }) =>
-      !hers.has(name) && !(x !== undefined && there(most, { x, y }, Math.ceil(near / size))),
+      !hers.has(name) && !(x !== undefined && cameTo(walked, { x, y }, Math.ceil(near / size))),
   )
   if (never.length)
     wrong.push(
@@ -132,9 +117,52 @@ export function through(loaded, { deeds = [], enters = [], seconds = 100, tell =
         '.js says how: ' +
         list(never.map(({ name }) => name)),
     )
-  const unset = (signals[def.id] ?? []).filter((name) => !on.has(name) && !on.has(def.id + '/' + name))
+  const unset = (signals[def.id] ?? []).filter((name) => !on.has(name) && !on.has(own + name))
   if (unset.length) wrong.push('never sets what other lands wait for: ' + list(unset))
   return wrong
+}
+
+/**
+ * What is wrong with the ways through a land, one sentence each.
+ * @param {{ def: any, source: string }} loaded
+ * @param {{ deeds?: any[], enters?: any[], seconds?: number, tell?: (text: string) => void }} options
+ */
+export function through(loaded, { deeds = [], enters = [], seconds = 100, tell = () => {} } = {}) {
+  const { def } = loaded
+  const wrong = []
+  const ins = waysInto(def, enters)
+  const [first, ...others] = ins.map(({ x, y }) => [x, y])
+  const walk = (from, more = {}) => explore(def, { from, deeds, seconds, ...more })
+
+  // ---- by every way in, with nothing
+
+  const walks = []
+  for (const one of ins) {
+    if (walks.some((walked) => cameTo(walked, one))) continue
+    const walked = walk([one.x, one.y])
+    if (!walked.starts.length) {
+      wrong.push('by ' + one.name + ' there is no room for her at ' + one.x + ',' + one.y)
+      continue
+    }
+    walks.push(walked)
+    const rooms = walked.rooms.filter(({ been }) => been).length
+    tell(
+      'by ' + one.name + ', with nothing: ' + rooms + ' rooms, ' + (list(walked.signals) || 'no signal'),
+    )
+    // The way she came by is as good as any other, if she can go back to it.
+    const out =
+      walked.back || walked.away.size || ins.some((other) => other !== one && cameTo(walked, other))
+    if (!out) wrong.push('by ' + one.name + ' with nothing in her hands she never gets out again')
+  }
+
+  // ---- with everything
+
+  const found = [...new Set([...pocket, ...foreign(loaded, deeds)])]
+  const most = walk(first, { also: others, gear: everything, found })
+  tell(
+    'with everything: ' + most.rooms.filter(({ been }) => been).length + ' rooms, ' + list(most.signals),
+  )
+  return [...wrong, ...shortcomings(loaded, most)]
 }
 
 async function main() {
