@@ -48,6 +48,14 @@ function fly(it, x, y, dt) {
   return !it.flies
 }
 
+/** Beside the cord, and a step farther off when she still stands there, so that he is not hidden behind her. */
+function besides(it, w) {
+  const side = it.side || -1
+  const [x, y] = [xAt(it.land, it.goal.col) + side * 15, highOf(it.land, it.goal.col)]
+  const taken = Math.abs(w.hero.x - x) < 26 && Math.abs(w.hero.y - y) < 40
+  return taken ? x + side * 26 : x
+}
+
 const turnTo = (it, task) => {
   it.task = task
   it.spent = 0
@@ -89,7 +97,7 @@ const tasks = {
   cord(it, w, dt) {
     const { land, goal } = it
     if (land.state.stop !== goal) return turnTo(it, it.before)
-    const x = xAt(land, goal.col) + (it.side || -1) * 15
+    const x = besides(it, w)
     if (!it.near && !fly(it, x, highOf(land, goal.col), dt)) return void (it.spent = 0)
     it.near = true
     it.dir = -(it.side || -1)
