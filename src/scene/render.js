@@ -49,7 +49,9 @@ let clearVeil = false,
 const optics = lighting(ctx, avatar, () => {
   if (activeGame && !scene.dataset?.stream) paint(activeGame, 0, null)
 })
+// Her own time, and that of everything around her, which may stand still.
 let time = 0,
+  outside = 0,
   still = 0
 export function resize(game, reset = false) {
   crossing.reset()
@@ -80,9 +82,11 @@ export function paint(game, dt, event) {
   const h = g.away?.hero ?? g.hero,
     reduced = motion.matches
   time += dt
-  const t = reduced ? 0 : time
+  const passed = game.wild?.stopped ? 0 : dt
+  outside += passed
+  const t = reduced ? 0 : outside
   const moving = Math.abs(h.vx) > 1 || !h.ground
-  still = moving ? 0 : still + dt
+  still = moving ? 0 : still + passed
   avatar.hidden = (!!g.room && g.room.scope !== null) || !!h.ride?.hidden
   if (g.away) {
     scene.classList.remove('at-bridge')

@@ -16,6 +16,8 @@ const wound = 3
 const four = 4 + 4 / 60
 // How long the world holds its breath at four minutes past four.
 const beat = 0.6
+// With reduced motion only the light does, for a second.
+const pause = 1
 
 /**
  * The hour and the weather. Whoever wants to know asks `w.hour()` and `w.weather()`, which answer for the
@@ -32,6 +34,9 @@ export function sky(w) {
   let last = null
   // While a land is asked for its sky, it hears of the sky everywhere else.
   let asking = false
+  // For how much longer the clock stands still at four minutes past four, and in which night it did so last.
+  let still = 0
+  let night = null
   // When the rushing of the hours begins anew.
   let rushing = 0
   const here = () => (asking ? { ...nature, air: { ...nature.air, felt: new Map() } } : nature)
@@ -44,7 +49,8 @@ export function sky(w) {
     /** Whose hour and weather it is. */
     over(state) {
       nature = state
-      order = last = null
+      order = last = night = null
+      still = w.stopped = 0
     },
     /** The hour on every clock, also where a place shows another. */
     clock: () => hourOf(nature),
@@ -118,19 +124,26 @@ export function sky(w) {
     if (order && (order.left -= dt) <= 0) order = null
     place(indoors)
     w.stopped = Math.max(0, w.stopped - dt)
+    if (still > 0) {
+      still -= dt
+      nature.offset -= dt
+      if (still <= 0 && !indoors) for (const it of w.awake) if (w.sideOf(it)) it.kind.beat?.(it, w)
+    }
     w.sky.struck = null
     const now = hourOf(nature)
     // Only what a clock can do by itself counts: neither a hand on it nor a jump.
     const ticked = last !== null && !w.sky.hurried && now !== last && (now - last + 24) % 24 < 0.01
     if (ticked && Math.floor(now) !== Math.floor(last)) w.sky.struck = Math.floor(now)
-    if (ticked && last < four && now >= four) hold()
+    if (ticked && last < four && now >= four && night !== dayOf(nature)) hold()
     last = now
     w.sky.hurried = nature.air.hurried = false
   }
 
   // Four minutes past four: everything stops for a beat, and each land may do one small thing.
   function hold() {
-    w.stopped = beat
+    night = dayOf(nature)
+    still = w.reduced ? pause : beat
+    w.stopped = w.reduced ? 0 : beat
     w.event = 'hour:404'
     if (w.hero) w.noise('silence', w.hero.x, w.hero.y)
     for (const land of w.lands.values()) land.def.beat?.(w, land)

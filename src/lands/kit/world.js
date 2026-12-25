@@ -95,7 +95,7 @@ export function createWorld(outside) {
 
   // Wind, belts, springs and currents act on her speed before she moves.
   w.forces = (h, input, dt) => {
-    for (const it of w.awake) if (w.here(it)) it.kind.push?.(it, w, h, input, dt)
+    if (!w.stopped) for (const it of w.awake) if (w.here(it)) it.kind.push?.(it, w, h, input, dt)
     w.gear.forces(h, input, dt)
   }
 
@@ -146,12 +146,14 @@ export function createWorld(outside) {
   function tick(h, dt) {
     if (w.gaze && w.time > w.gaze.until) w.gaze = null
     w.quiet = Math.max(0, Math.min(1, w.quiet + (h.sit > 0.4 ? dt / 0.9 : -dt * 4)))
-    flying.step(dt)
     w.hero = h
     weighted(w, h)
     w.event = undefined
     w.sky.step(dt)
-    if (!w.stopped) w.time += dt
+    if (!w.stopped) {
+      w.time += dt
+      flying.step(dt)
+    }
     w.ticks++
     w.shake = Math.max(0, w.shake - dt)
     w.hush()

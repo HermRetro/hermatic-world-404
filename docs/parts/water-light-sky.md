@@ -525,7 +525,7 @@ What has the last word: the place's `sky`, then the order, then the flag (`land.
 
 ### `beat`
 
-`beat: (w, land) => …` in the definition of a land. At 4:04 every night the lands stand still for 0.6 s; only she can move. Each raised land may do one small thing then: move a chair, count a visit. It is called once a night, never while hours fly past. The event for the game is `hour:404`. `w.stopped` is how many seconds longer all stands still.
+`beat: (w, land) => …` in the definition of a land. At 4:04 every night everything stands still for 0.6 s, the clock and the old road too; only she can move. With reduced motion only the light stands, for a second. Each raised land may do one small thing then: move a chair, count a visit. A kind with `beat(it, w)` is called when the beat is over, if it is awake and she is not indoors: then it can sound or move. Both are called once a night, never while hours fly past. The event for the game is `hour:404`. `w.stopped` is how many seconds longer all stands still.
 
 ```js
 // room hours
