@@ -38,6 +38,19 @@ const held = (it, x, y, r) => {
   return max(min(low, high), min(high, y))
 }
 
+// It is made of some hundred slices, too many to paint beside the picture. The margin holds legs and feathers.
+function inPicture(ctx, spine) {
+  const { e, f } = ctx.getTransform()
+  const { width, height } = ctx.canvas
+  const near = 64
+  return spine.some(
+    ([x, y]) => x + e > -near && x + e < width + near && y + f > -near && y + f < height + near,
+  )
+}
+
+// It is so long that it only fits with its tail towards the farther wall.
+const roomy = (where, x) => (x > px(where === 't' ? 38 : 122) ? 1 : -1)
+
 function lie(it, x, y, way) {
   it.x0 = x
   it.y0 = held(it, x, y, 20)
@@ -105,7 +118,7 @@ function start(it, w) {
   it.lit = w.on(it.land, 'main')
   it.back = it.land.things.find((one) => one.name === 'newt-back')
   it.goal = it.where === 't' ? [px(30), py(48)] : [px(124), py(50)]
-  lie(it, ...it.goal, 1)
+  lie(it, ...it.goal, roomy(it.where, it.goal[0]))
 }
 
 /** Somebody calls it from the vessel `side`. */
@@ -265,7 +278,7 @@ function appear(it, [x, y], dt) {
     return lie(it, px(col), 0, 1)
   }
   if (errand?.lifts) return lie(it, x, y, errand.way)
-  lie(it, x, y, it.where === 't' ? (x > px(38) ? 1 : -1) : x > px(122) ? 1 : -1)
+  lie(it, x, y, roomy(it.where, x))
 }
 
 function wink(it, w, dt) {
@@ -325,6 +338,7 @@ const kind = {
     if (w.ticks % (abs(w.hero.x - it.x0) < 1100 ? 2 : 12) === 0) spread(it)
   },
   paint(it, b, w) {
+    if (!inPicture(b.ctx, it.spine)) return
     b.ctx.globalAlpha = it.fade
     drawing(b, it.spine, {
       look: it.look,
