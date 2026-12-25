@@ -207,8 +207,8 @@ const things = [
   // Under the Scales, and in their roof.
   { at: [195, 24], draw: room('socks', { rise: 32 }) },
   { at: [171, 45], draw: snail(20, 4) },
-  { at: [190, 47], draw: hull(5) },
-  { at: [185, 43], draw: links(12, 40) },
+  { at: [190, 48], draw: hull(5) },
+  { at: [184, 42], draw: links(13, -10) },
   // The needle, the field, the Lamp Rock.
   { at: [214, 15], draw: room('flag', { rise: 30 }) },
   { at: [212, 24], draw: snail(15) },
