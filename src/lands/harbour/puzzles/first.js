@@ -6,6 +6,8 @@ import { balloonPan } from '../parts/air/pan.js'
 import { house } from '../parts/house/house.js'
 import { spare } from '../parts/frames.js'
 import { station } from '../parts/flags/station.js'
+import { chair } from '../parts/visitor/chair.js'
+import { shroud } from '../parts/visitor/cloth.js'
 
 // The masts, each with its line and its crew. Below the clouds' upper edge the wind comes from the east, above it
 // from the west, and the flags stand in it.
@@ -23,6 +25,19 @@ const masts = [
   at(218, 11, station('crown', { arm: 44, line: { more: spare }, crew: { seats: [32] } })),
   at(226, 33, station('field', { way: -1, arm: 44 })),
   at(236, 51, station('dock', { way: -1, top: 92, line: { gap: 21 } })),
+]
+
+// 4. Where is she? The planks at the yards, for whoever has a flag of her own.
+const visitor = [
+  at(66, 36, chair({ mast: 'row', dx: -16, up: 27 })),
+  at(91, 55, chair({ mast: 'lee', up: 48, slings: true })),
+  at(106, 17, chair({ mast: 'ada', dx: 16, up: 7 })),
+  at(153, 21, chair({ mast: 'bram', dx: 16, up: 11 })),
+  at(170, 39, chair({ mast: 'hall', up: 26, slings: true })),
+  at(218, 11, chair({ mast: 'crown', dx: 20, up: 4 })),
+  at(226, 33, chair({ mast: 'field', dx: -16, up: 12 })),
+  at(236, 51, chair({ mast: 'dock', dx: -16, up: 47 })),
+  at(218, 11, shroud()),
 ]
 
 // 1. The first string: a balloon under a ledge that is six squares up.
@@ -44,4 +59,4 @@ const heavier = [
 const between = house({ id: 'house', corner: [124, 32] })
 
 /** Puzzles 1 to 8. */
-export const puzzles1 = [masts, string, heavier, between].flat(3)
+export const puzzles1 = [masts, visitor, string, heavier, between].flat(3)

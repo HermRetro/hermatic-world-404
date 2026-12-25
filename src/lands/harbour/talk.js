@@ -71,3 +71,10 @@ export function answered(land) {
   const { talk } = land.state
   if (talk) Object.assign(talk, { answer: true, phase: 3, now: null, t: 0 })
 }
+
+/** She said something of herself, but not where she is: they ask again at once. */
+export function wonder(land, w) {
+  const { talk } = land.state
+  if (!talk || w.on(land, 'answered')) return
+  Object.assign(talk, { turn: 0, phase: 3, now: null, t: pause - 2 })
+}

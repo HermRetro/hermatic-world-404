@@ -45,6 +45,28 @@ const signs = {
     return ring(8) || ring(20) || within(u, v, 13, 8, 2, 2) ? ink : cream
   },
 }
+// The six weathers: the square itself with a cream border. Again the drawing alone tells them apart.
+const night = '#1c3560'
+const edged = (paint) => (u, v) => (within(u, v, 2, 2, 24, 14) ? paint(u - 2, v - 2) : cream)
+const skies = {
+  rain: edged((u, v) => ((u + v) % 6 === 0 && v % 5 < 3 ? '#a5f3ee' : blue)),
+  snow: edged((u, v) =>
+    (u % 6 === 2 && v % 6 === 2) || (u % 6 === 5 && v % 6 === 5) ? cream : '#6a78a3',
+  ),
+  wind: edged((u, v) => (v % 4 === 1 && (u + v * 5) % 24 < 15 ? cream : '#4a9392')),
+  fog: edged((u, v) => (v % 4 < 2 ? '#c8cfd2' : '#7889a0')),
+  // One zigzag from the upper edge to the lower.
+  storm: edged((u, v) =>
+    Math.abs(u - (v < 6 ? 15 - v : v < 8 ? v + 4 : 19 - v)) <= 1 ? '#ffcc87' : ink,
+  ),
+  stars: edged((u, v) => {
+    const far = (v - 9) * 2 + u
+    const head = round(u, v, 5, 9, 1.6)
+    return head || (u > 5 && Math.abs(far - 5) < 2) || (u % 9 === 7 && v === 11) ? cream : night
+  }),
+}
+Object.assign(signs, skies)
+
 /** The ten that can be hoisted, in the order in which they lie on the pegs. */
 export const words = ['she', 'kettle', 'balloon', 'kite', 'ship', 'up', 'come', 'hold', 'where', 'not']
 
@@ -84,6 +106,7 @@ function fluttering(name, way, pose) {
   const b = brush(image.getContext('2d'))
   const turn = (pose / poses) * 2 * Math.PI
   for (const [u, strip] of strips(name).entries()) {
+    if (!strip.length) continue
     const sway = Math.round(1.4 * Math.sin(u * 0.24 - turn) * Math.min(1, u * 0.08))
     const [top] = strip[0]
     const [from, tall] = strip.at(-1)
@@ -110,7 +133,7 @@ export function flying(b, name, x, y, way, t) {
 export function limp(b, name, x, y, way) {
   const list = strips(name)
   for (let n = 0; n < 9; n++) {
-    const strip = list[2 + n * 3] ?? list.at(-1)
+    const strip = list[2 + n * 3] ?? []
     const X = x + way * n - (way < 0 ? 1 : 0)
     const tall = 26 - Math.abs(n - 3)
     b.d(ink, X, y + n, 1, tall + 1)

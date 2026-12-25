@@ -370,3 +370,67 @@ function climb(game) {
   run('', 30, () => h.ground)
   return floor(h) === 42
 }
+
+test('They ask where she is until she answers, and then never again', () => {
+  const { w, h, land, run, hoist, press, thing, again } = harbour('row')
+  const asked = () => land.state.talk.name === 'visitor'
+  assert.ok(run('', seconds(20), () => land.state.talk.now), 'they talk')
+  assert.ok(asked(), 'about her, first of all')
+  // SHE UP is an answer of a kind: she is hauled up to the shelf, and they ask again.
+  hoist('row', 'she up')
+  const it = thing('chair-row')
+  assert.ok(run('', seconds(16), () => it.y === it.homeY), 'the plank comes down for her')
+  run('left+jump', 14)
+  run('', 60)
+  assert.equal(h.ground, it)
+  assert.ok(run('', seconds(6), () => it.y === it.high))
+  assert.ok(asked() && !w.on(land, 'answered'))
+  run('', 10)
+  run('right+jump', 60)
+  run('right', 60, () => h.ground)
+  assert.equal(floor(h), 27, 'on the shelf')
+  // Down again the plank waits below, and what flies is only her name now.
+  Object.assign(h, { x: x(67), y: y(37), vx: 0, vy: 0 })
+  run('', 20)
+  hoist('row', 'she')
+  assert.ok(run('', seconds(4), () => w.on(land, 'answered')))
+  run('', 2)
+  assert.equal(land.state.talk.name, 'answer', 'both answer at once')
+  assert.ok(land.state.talk.now?.clips[0] === 'she')
+  for (let n = 0; n < 5; n++) {
+    run('', seconds(25))
+    assert.ok(!asked())
+  }
+  press('use')
+  const later = again()
+  later.run('', seconds(60))
+  assert.ok(later.w.on(later.land, 'answered') && later.land.state.talk.name !== 'visitor')
+})
+
+test('Her name can be shown at every mast with wind, and under a roof nobody can read it', () => {
+  for (const mast of ['lee', 'ada', 'bram', 'crown', 'field', 'dock']) {
+    const { w, land, run, hoist } = harbour(mast)
+    hoist(mast, 'she')
+    assert.ok(run('', seconds(4), () => w.on(land, 'answered')), mast)
+  }
+  const { w, land, run, hoist } = harbour('hall')
+  hoist('hall', 'she')
+  run('', seconds(4))
+  assert.ok(!w.on(land, 'answered'))
+  w.set(land, 'loading', true, true)
+  assert.ok(run('', seconds(4), () => w.on(land, 'answered')))
+})
+
+test('SHE UP at the Field brings her up to the Crown', () => {
+  const { h, run, hoist, thing } = harbour('field')
+  hoist('field', 'she up')
+  const it = thing('chair-field')
+  assert.ok(run('', seconds(20), () => it.y === it.homeY))
+  run('left+jump', 16)
+  run('', 60)
+  assert.equal(h.ground, it)
+  assert.ok(run('', seconds(10), () => it.y === it.high))
+  run('left+jump', 60)
+  run('left', 60, () => h.ground)
+  assert.equal(floor(h), 12, 'at ' + col(h))
+})
