@@ -4,7 +4,7 @@ export const people = {
   // Pim, the night postman at Number 5.
   pim: {
     first: ['Mind the door. It used to be over there.', "You aren't addressed to anyone. Come in."],
-    return: 'I know that step. Come through.',
+    return: 'I know that step. No need to give your name.',
     // Points west from the empty socket, before gear:handheld.
     socket: 'The moles have a little grey thing that fits there. Under glass, last I heard.',
     handheld: "Don't hold it at me. I look younger in it.",
@@ -75,7 +75,7 @@ export const people = {
     // After the house falls behind the hall.
     house: "Still the same number. I'll put it at the bottom of my round.",
     later: [
-      "People think it's sad. It's mostly string.",
+      "I save the string. There's enough here to do the whole round.",
       "I never open them. I guess. I'm usually wrong.",
       'I know a man by the way he ties a parcel of pears.',
       'My mother put my address in both boots. I still live there.',
@@ -271,4 +271,16 @@ export const prints = {
   // Guard's chair at the West Gate.
   cushion: 'NOBODY PASSED',
   errand: 'ERRAND\nwhistled, one boot on',
+}
+
+// Puzzle 14. The kiosk after deadair/carrier. The last report comes in now and then.
+export const forecasts = {
+  // Clear skies, including falling stars after dark.
+  clear: 'North Spit, clear. Watch for falling stars after dark.',
+  // Rain and storms.
+  rain: 'Lower Ebb, rain. Thunder farther out.',
+  fog: 'Outer Pail, fog. Boats within sight of their own bows.',
+  wind: 'Little Bank, west wind. Washing due at East Pier by noon.',
+  snow: 'Long Sand, snow. Two inches on the pier.',
+  snowUp: 'Long Sand, snow rising. Two inches under the pier.',
 }

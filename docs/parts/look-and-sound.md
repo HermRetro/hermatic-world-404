@@ -651,7 +651,7 @@ The last word may also be `'wind'` for an exposed gust. `after: 'behind:steps'` 
 | `rate`  | `1`      | 0.5 to 1.25                                                              |
 | `shift` | `0`      | steps of the scale                                                       |
 | `tune`  | none     | phrases as above, or the name of [a tune](strange.md#tunes)              |
-| `whole` | `0`      | 1 brings back the notes that `gaps` left out                             |
+| `whole` | `0`      | 1 brings back what `gaps` and `limp` left out                            |
 | `swap`  | `0`      | 1 lets the bass have the tune                                            |
 | `stays` | `0`      | how much stays while she sits; as a rule nearly all of it goes           |
 
