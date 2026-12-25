@@ -446,6 +446,9 @@ test('Every land and the whole world can be drawn', () => {
   const plan = planOf(bench, { scale: 4 })
   assert.deepEqual([plan.width, plan.height], [2 * 160 + 28, 160 + 28])
   assert.ok(worldPlan(written, { scale: 1 }).width > 500)
+  // Squares that leave the answer to whoever lies below have no colour of their own.
+  const pierced = { ...land([{ at: [0, 0], map: map([0, 0, '*'.repeat(40)]) }]), id: 'burrows' }
+  assert.ok(worldPlan([{ def: pierced }], { scale: 1 }).width > 500)
 })
 
 // ---- where she can go
