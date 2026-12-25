@@ -25,11 +25,21 @@ const rack = still(48, 58, ({ d }) => {
   d(light, 1, 20, 3, 2)
   d('#7f8ba8', 0, 56, 13, 1)
 })
+// Where the false stones were the rock is broken, and the dark goes a little way out over the road.
+function mouth({ d }, x, y) {
+  for (let v = 0; v < 64; v += 2) {
+    const long = R(5 + 2.4 * Math.sin(v * 0.17) + 2 * Math.sin(v * 0.43 + 1))
+    d(v % 6 ? '#352d49' : '#423852', x - long, y - 2 - v, long, 2)
+    d('#8b7873', x - long, y - 2 - v, 1, 2)
+  }
+}
+
 const kind = {
   layer: -2,
   touch: (it, w) => void done(w, it, { y: it.y - 30 }),
   paint(it, b) {
     const [x, y] = [R(it.x), R(it.y)]
+    mouth(b, x - 40, y)
     rack(b.ctx, x, y)
     b.d(ink, x + 16, y - 42, 4, 7)
     b.d(light, x + 17, y - 41, 2, 5)
