@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { keepsakeFor, letterFor, person } from '../../kit/parts/people.js'
+import { keepsakeFor, letterFor, person } from '../../kit/parts/folk/person.js'
 import { people, talks } from '../texts.js'
 
 // The Works. Cal hangs the country and Wyn keeps it clean, and nobody on board asks where it comes from.

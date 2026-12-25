@@ -1,6 +1,6 @@
 import { looks } from '../../kit/parts/folk/index.js'
 import { cream, ink } from '../../../art/brush.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { below, go, hookOf, lineOf, pieceAt, standing, xOf } from '../line.js'
 import { people } from '../texts.js'

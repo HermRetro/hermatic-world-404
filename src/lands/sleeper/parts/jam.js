@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { trunk } from './trunk.js'
 
 // The gangway before Baggage is packed with cases, up to the roof and over it. One of them has a rope round it

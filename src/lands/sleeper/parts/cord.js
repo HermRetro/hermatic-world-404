@@ -1,7 +1,7 @@
 import { cream, ink } from '../../../art/brush.js'
 import { write } from '../../kit/text/write.js'
 import { cord } from '../../kit/parts/switches/cord.js'
-import { rope } from '../../kit/parts/machinery.js'
+import { rope } from '../../kit/parts/movers/machinery.js'
 import { mention, sizeOfText } from '../../kit/parts/notes/shared.js'
 import { go, lineOf, stop } from '../line.js'
 

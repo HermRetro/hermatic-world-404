@@ -1,5 +1,5 @@
 import { cream, ink, peach } from '../../../art/brush.js'
-import { hands } from '../../stance.js'
+import { hands } from '../../kit/stance.js'
 import { still } from '../../kit/paint/decor.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { hillAt, slats, side } from '../country/slats.js'

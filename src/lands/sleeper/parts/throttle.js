@@ -1,5 +1,5 @@
 import { cream, ink } from '../../../art/brush.js'
-import { spring } from '../../kit/parts/machinery.js'
+import { spring } from '../../kit/parts/movers/machinery.js'
 import { mention, sizeOfText } from '../../kit/parts/notes/shared.js'
 import { write } from '../../kit/text/write.js'
 import { lineOf, paceOf } from '../line.js'

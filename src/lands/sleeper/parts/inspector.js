@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { person } from '../../kit/parts/people.js'
+import { person } from '../../kit/parts/folk/person.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { go, leftOf, below, hookOf, lineOf, wide } from '../line.js'
 

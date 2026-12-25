@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { person } from '../../kit/parts/people.js'
+import { person } from '../../kit/parts/folk/person.js'
 import { about, leavesFor } from '../parts/leaves.js'
 import { murmurs, people, talks } from '../texts.js'
 

@@ -1,5 +1,5 @@
 import { cream, ink, peach } from '../../../art/brush.js'
-import { spring } from '../../kit/parts/machinery.js'
+import { spring } from '../../kit/parts/movers/machinery.js'
 import { mention } from '../../kit/parts/notes/shared.js'
 
 // A double bass that has paid for its place. Upright it fills the aisle from the floor to the rack; as long as

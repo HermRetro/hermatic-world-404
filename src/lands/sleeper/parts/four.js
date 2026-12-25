@@ -1,6 +1,6 @@
 import { cream, ink, peach } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { mention } from '../../kit/parts/notes/shared.js'
 import { write } from '../../kit/text/write.js'
 import { signs } from '../texts.js'

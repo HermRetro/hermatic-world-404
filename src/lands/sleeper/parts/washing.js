@@ -1,5 +1,5 @@
 import { ink, peach } from '../../../art/brush.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { speck } from '../../kit/paint/raster.js'
 import { rains } from './rain.js'
 

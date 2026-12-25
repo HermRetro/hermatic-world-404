@@ -1,5 +1,5 @@
 import { ink, peach } from '../../../art/brush.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 
 // One hole, used. Once Mr. Delve has his own case back he lays a sample out in the corridor, and it goes all
 // the way through to the country below.

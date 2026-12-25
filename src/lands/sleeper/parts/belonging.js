@@ -1,4 +1,4 @@
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { caseOf, exchange, hisOwn, show, swallow } from './case.js'
 
