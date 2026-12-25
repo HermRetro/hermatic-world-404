@@ -595,6 +595,44 @@ test('V: going west again and again brings crows, and then the way back is still
   assert.ok(walk(world, 190, { until: () => world.land.kept.hill === 6 }))
 })
 
+test('VII: the snail stays in its cup when she carries it over the foldline', () => {
+  const world = hill(7, 138, 20, { answered: true, sips: 3 })
+  const cup = world.thing('cup')
+  world.run('use', 1)
+  world.run('', 20)
+  assert.ok(world.w.carried === cup, 'she has it')
+  assert.ok(walk(world, 170, { folds: 1 }))
+  assert.equal(world.land.kept.hill, 8)
+  assert.equal(cup.dressed, 7)
+})
+
+test('VII: the bench of the last hill lies ahead of her already before the fold, on either way', () => {
+  for (const [from, to] of [
+    [116, 30],
+    [164, 250],
+  ]) {
+    const world = hill(7, 140, 20, { answered: true, sips: 3 })
+    const [bench, cup] = [world.thing('bench'), world.thing('cup')]
+    assert.ok(walk(world, from))
+    let [before, off, y] = [null, 0, 0]
+    walk(world, to, {
+      until() {
+        if (world.land.kept.hill === 8) return (before = off)
+        off = bench.x - world.h.x
+        y = bench.y
+      },
+    })
+    assert.equal(world.land.kept.hill, 8)
+    assert.equal(bench.mode, 'lies')
+    assert.ok(Math.abs(before) < 40 * size, 'ahead of her at ' + before / size)
+    assert.ok(Math.abs(bench.x - world.h.x - before) < 4, 'it stays where she sees it')
+    assert.equal(bench.y, y)
+    world.run('', 60)
+    assert.equal(bench.y, y)
+    assert.ok(Math.abs(cup.x - bench.x) < 2 * size, 'the cup is with it')
+  }
+})
+
 test('VII: a cup she carries in is full of all the tea', () => {
   const world = hill(6, 138, 20, { answered: true })
   const cup = world.thing('cup')
