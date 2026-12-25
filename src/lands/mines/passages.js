@@ -29,6 +29,8 @@ const rides = [
       id: 'skip',
       dx: -8,
       into: 'seam',
+      // As long as nobody lies on it.
+      when: 'hatch',
       speed: 1.75,
       to: [
         { x: 5200, y: 2600 },

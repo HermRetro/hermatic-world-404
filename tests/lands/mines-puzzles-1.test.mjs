@@ -615,3 +615,139 @@ test('Let go on the way it rolls on, and loaded in the middle of it the points l
   )
   assert.equal(three.ride(), 'shaft')
 })
+
+// 8, Out of Bed.
+
+const atTheBed = (col = 26, more) => {
+  const all = begin(col, 74, more)
+  const { h, w, land, run, thing } = all
+  all.one = thing('old-one')
+  all.hatch = () => w.on(land, 'hatch')
+  all.nose = () => colOf(all.one.x + 112 * all.one.way)
+  all.ends = () => [colOf(all.one.x - 112), colOf(all.one.x + 112)]
+  /** Crawls to a column. */
+  all.crawl = (to) => {
+    const way = at(to, 0).x > h.x ? 'right' : 'left'
+    run('down', 30)
+    const there = () => (way === 'left' ? h.x <= at(to, 0).x : h.x >= at(to, 0).x)
+    assert.ok(run('down+' + way, 1200, there), 'crawling to ' + to + ' she is at ' + where(h))
+  }
+  return all
+}
+const leap = ({ run }) => {
+  run('jump', 2)
+  run('', 90)
+}
+
+test('One leap at the dip calls it out of bed, it takes her on its back, and over it she comes to the hatch', () => {
+  const all = atTheBed()
+  const { h, w, run, use, one, hatch, crawl, ends } = all
+  assert.deepEqual(ends(), [4, 18])
+  assert.equal(hatch(), false)
+  leap(all)
+  assert.ok(run('', 900, () => one.mood === 'waits'))
+  assert.ok(h.ground === one, 'she is on it')
+  assert.ok(ends()[0] >= 13 && hatch(), 'and its bed is empty: ' + ends())
+  assert.ok(at(0, 75).y - h.y > 16, 'on its head, not before it')
+  crawl(10)
+  assert.ok(h.ground !== one && one.mood === 'waits', 'it has not felt her go')
+  use('down')
+  assert.ok(run('', 60, () => h.ride))
+  run('', 200)
+  assert.ok(w.found.has('on:mines/hatch'), 'from now on for good')
+  run('', 1200)
+  assert.deepEqual(ends(), [12, 26])
+})
+
+test('Where there is no room over its back it waits a step before her until she sits down', () => {
+  const all = atTheBed(34)
+  const { h, w, run, one, nose } = all
+  w.call('land', at(35, 0).x, at(0, 74).y, null, 400)
+  run('', 1000)
+  assert.ok(h.ground !== one)
+  const waiting = one.x
+  run('', 200)
+  assert.equal(one.x, waiting)
+  assert.ok(Math.abs(nose() - colOf(h.x)) <= 2, `it lies at ${nose()}, she is at ${where(h)}`)
+  run('down', 200)
+  assert.ok(h.ground === one, 'now it has her')
+})
+
+test('A noise at the empty bed brings it home, and whoever sat there rides on it', () => {
+  const all = atTheBed()
+  const { h, run, one, hatch, crawl } = all
+  leap(all)
+  run('', 900, () => one.mood === 'waits')
+  crawl(10)
+  run('', 30)
+  leap(all)
+  assert.ok(run('down', 200, () => one.mood !== 'waits'))
+  assert.ok(run('down', 1500, () => one.mood === 'waits'))
+  assert.equal(hatch(), false)
+  assert.ok(h.y < at(0, 74).y, 'she is on its back: ' + where(h))
+  run('down', 2000)
+  assert.equal(one.mood, 'asleep')
+  assert.equal(colOf(one.x), 11)
+})
+
+test('Left alone it goes home after eight seconds, and a new noise at any time replaces the old one', () => {
+  const all = atTheBed(30)
+  const { w, run, one, ends, h } = all
+  Object.assign(h, { ...at(100, 74) })
+  w.call('land', at(40, 0).x, at(0, 74).y, null, 400)
+  run('', 400, () => one.mood === 'goes')
+  run('', 100)
+  w.call('land', at(30, 0).x, at(0, 74).y, null, 400)
+  assert.ok(run('', 1200, () => one.mood === 'waits'))
+  assert.ok(ends()[1] < 36, 'the second one counts: ' + ends())
+  const began = w.time
+  assert.ok(run('', 1200, () => one.mood === 'home'))
+  near(w.time - began, 8, 0.1, 'it waits')
+  assert.ok(run('', 1200, () => one.mood === 'asleep'))
+  assert.deepEqual(ends(), [4, 18])
+})
+
+test('Her steps on the gallery lead it along under her, and it does not leave its way', () => {
+  const all = begin(50, 68)
+  const { h, w, run, thing } = all
+  const one = thing('old-one')
+  w.call('land', at(50, 0).x, at(0, 74).y, null, 600)
+  run('', 1000)
+  const first = one.x
+  for (let n = 0; n < 6; n++) {
+    run('right', 40)
+    run('', 130)
+  }
+  assert.ok(one.x > first + 200, 'it is at ' + where(one))
+  Object.assign(h, { ...at(114, 74) })
+  for (let n = 0; n < 40; n++) {
+    w.call('land', at(118, 0).x, at(0, 74).y, null, 900)
+    run('', 120)
+  }
+  assert.ok(one.x + 112 <= at(119, 0).x + 8)
+})
+
+test('From below the bucket always comes, and afterwards the hatch is free for good', () => {
+  const all = atTheBed(26)
+  const { h, w, run, one, thing, ends } = all
+  const skip = thing('skip')
+  skip.s = skip.line.length
+  Object.assign(h, { x: 6736, y: 3000 })
+  run('', 20)
+  assert.ok(w.on(null, 'mines/hatch'))
+  assert.equal(
+    skip.parts
+      .find((it) => it.which === 1)
+      .kind.prompt(
+        skip.parts.find((it) => it.which === 1),
+        w,
+      ),
+    'Climb in',
+  )
+  skip.bound = 0
+  run('', 1500)
+  assert.ok(one.freed)
+  const later = atTheBed(30, { found: ['mines/old-one', 'on:mines/hatch'] })
+  assert.deepEqual(later.ends(), [12, 26])
+  assert.ok(later.hatch() && ends())
+})

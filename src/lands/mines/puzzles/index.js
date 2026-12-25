@@ -4,6 +4,7 @@ import { fifthCup } from './fifth-cup.js'
 import { hall } from './hall.js'
 import { knock } from './knock.js'
 import { lampRoom } from './lamp-room.js'
+import { longQuiet } from './long-quiet.js'
 import { points } from './points.js'
 import { pool } from './pool.js'
 import { theRound } from './round.js'
@@ -16,6 +17,7 @@ export const puzzles = [
   adit,
   lampRoom,
   theRound,
+  longQuiet,
   hall,
   causeway,
   fifthCup,

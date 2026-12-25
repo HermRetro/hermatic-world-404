@@ -31,7 +31,7 @@ const shell = sprite(40, up + 4, ({ d }) => {
   for (const u of [6, 19, 32]) d(iron.light, u, 45, 2, 2)
 })
 
-export const skip = ride({
+const bucket = ride({
   w: 40,
   h: 48,
   word: 'Climb in',
@@ -60,3 +60,38 @@ export const skip = ride({
   light: (it) => ({ x: it.x, y: it.y - 30, radius: 40 }),
   post: (b, end, it, w) => bellPost(b, end, w, -1, 40),
 })
+
+// While somebody lies on the lid the bucket hangs below it, and comes up as soon as there is room.
+const [depth, rises] = [120, 0.7]
+function sunken(it, b, paint) {
+  if (!it.sunk) return paint()
+  const { ctx } = b
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(it.x - 60, it.y - 200, 120, 200)
+  ctx.clip()
+  ctx.translate(0, R(it.sunk * depth))
+  paint()
+  ctx.restore()
+}
+
+export const skip = (options) => {
+  const one = bucket(options)
+  const { start, step, paint, near } = one.kind
+  const kind = {
+    ...one.kind,
+    start(it, w) {
+      start(it, w)
+      it.sunk = w.meets(it) ? 0 : 1
+    },
+    step(it, w, dt) {
+      const goal = it.s < 1 && !w.meets(it) ? 1 : 0
+      if (it.sunk === 1 && !goal) w.noise('chain', it.x, it.y)
+      it.sunk = goal || Math.max(0, it.sunk - dt / rises)
+      step(it, w, dt)
+    },
+    paint: (it, b, w, t) => sunken(it, b, () => paint(it, b, w, t)),
+    near: (it, b, w, t) => sunken(it, b, () => near(it, b, w, t)),
+  }
+  return { ...one, kind }
+}
