@@ -3,7 +3,10 @@
 /** What the places of a land hold. Forgotten with everything else when a game is loaded. */
 export const holders = (it) => (it.land.state.holders ??= new Map())
 /** What holds a thing: a hook, a niche, a beak. */
-export const holderOf = (it) => it.land?.state.holders?.get(it)
+export const holderOf = (it) => {
+  const held = it.land?.state.holders
+  return held && held.size ? held.get(it) : undefined
+}
 
 /** Loads of other lands that lie about in this one. */
 export const strays = (land) => (land.state.strays ??= new Set())

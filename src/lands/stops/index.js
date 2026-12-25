@@ -44,6 +44,7 @@ export const stops = [
 
 // The lines of the coach, from one stop to the next. It runs them in both directions. `speed` is the
 // most it does there, in pixels a second: 620 where rooms are near, up to 1400 in open sky.
+// `around` has other points for as long as its signal is on.
 export const legs = [
   {
     net: 'coach',
@@ -69,6 +70,19 @@ export const legs = [
       [11560, -300],
       [11440, -180],
     ],
+    // Ori's house may have come to stand in the way: then it runs above that, under the stones of the bridge.
+    around: {
+      when: 'edge/held',
+      points: [
+        [6880, -1560],
+        [7300, -1310],
+        [11980, -1310],
+        [12000, -700],
+        [11900, -388],
+        [11640, -388],
+        [11440, -180],
+      ],
+    },
     speed: 540,
   },
 ]

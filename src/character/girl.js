@@ -1,8 +1,6 @@
-import { $, motion } from '../page/elements.js'
+import { motion } from '../page/elements.js'
 import { clamp, lerp, ease } from '@hermretro/hermatic-engine/core/math'
-import { outlinedSprite } from '../art/outlined-sprite.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import motionRows from './movement.json'
 import faceRows from './portrait.json'
 
 const idles = [
@@ -147,11 +145,8 @@ function fireflyGesture(tick, lift, block, ctx) {
   block(x, y, 2, 2, '#fffbd4')
   ctx.globalAlpha = 1
 }
-const cache = new Map(),
-  avatar = $('#avatar'),
-  ink = avatar.getContext('2d')
-let prevFrame,
-  choice = motion.matches ? -1 : firefly,
+const cache = new Map()
+let choice = motion.matches ? -1 : firefly,
   idleAge = 0,
   wait = 1.6,
   lastLook = -10,
@@ -295,43 +290,9 @@ function frameFor(act, tick, blink) {
   cache.set(key, out)
   return out
 }
-// The original Sunset poses face right. Mirror once into the idle sprite's
-// coordinate system, keeping the shoes on the same baseline in every frame.
-function movementFrame(rows) {
-  const left = rows.map((row) => [...row].reverse().join(''))
-  const padded = ['.'.repeat(32), ...left.map((row) => '.' + row + '.'), '.'.repeat(32)]
-  const pose = outlinedSprite(padded, { K: '#000', W: '#fff' }, '#fff')
-  const out = canvas(104, 104),
-    ctx = out.getContext('2d')
-  ctx.imageSmoothingEnabled = false
-  ctx.drawImage(pose, 16, 12, 64, 84)
-  // Follow the crown through the original bob and landing compression.
-  // Keep the source arms and lower hair in front of the moving body.
-  const crown = left.findIndex((row) => row.includes('K'))
-  const x = 18 + 2 * (left[crown].indexOf('K') - 10),
-    y = 12 + 2 * crown
-  const portrait = frameFor(-1, 0, false)
-  ctx.clearRect(x, y, 48, 34)
-  ctx.drawImage(portrait, 28, 18, 48, 34, x, y, 48, 34)
-  ctx.drawImage(portrait, 38, 52, 18, 6, x + 10, y + 34, 18, 6)
-  return out
-}
-const movement = {
-  run: motionRows.run.map(movementFrame),
-  jumpUp: movementFrame(motionRows.jumpUp),
-  jumpTop: movementFrame(motionRows.jumpTop),
-  fall: motionRows.fall.map(movementFrame),
-  land: movementFrame(motionRows.land),
-}
-export function currentFrame(p, walk, landing, tm) {
+/** Her portrait with whatever she does while nobody asks anything of her. */
+export function idleFrame(tm) {
   if (choice === celebration) return celebrationFrames[Math.floor(idleAge * 10)]
-  if (walk) {
-    if (!p.jump) return movement.run[Math.floor(tm * 14) % 8]
-    const vy = p.dy * walk
-    if (Math.abs(vy) < 55) return movement.jumpTop
-    return vy < 0 ? movement.jumpUp : movement.fall[Math.floor(tm * 8) % 2]
-  }
-  if (landing > 0.001) return movement.land
   if (choice === firefly) return frameFor(firefly, Math.floor(idleAge * 10), false)
   const tick =
     choice < 0
@@ -340,29 +301,4 @@ export function currentFrame(p, walk, landing, tm) {
         : 0
       : Math.floor((idleAge / loops[choice]) * 32)
   return frameFor(choice, tick, choice < 0 && !motion.matches && tm % 3.7 > 3.56)
-}
-
-export function drawGirl(p, { dpr, pixelScale: n, stageWidth, W, zoom, rise }, walk, dir, landing, tm) {
-  const im = currentFrame(p, walk, landing, tm)
-  if (avatar.width !== 104 * n || avatar.height !== 104 * n) {
-    avatar.width = avatar.height = n * 104
-    prevFrame = null
-  }
-  avatar.style.width = avatar.style.height = (104 * n) / dpr + 'px'
-  if (prevFrame !== im || avatar.dataset.dir !== String(dir)) {
-    ink.setTransform(1, 0, 0, 1, 0, 0)
-    ink.clearRect(0, 0, 104 * n, 104 * n)
-    if (!dir) ink.setTransform(-1, 0, 0, 1, 104 * n, 0)
-    ink.imageSmoothingEnabled = false
-    ink.drawImage(im, 0, 0, n * 104, n * 104)
-    prevFrame = im
-    avatar.dataset.dir = dir
-  }
-  const x = clamp(
-    Math.round(((stageWidth - W * zoom) / 2 + p.x * zoom) * dpr),
-    28 * n,
-    stageWidth * dpr - 28 * n,
-  )
-  const y = Math.round((rise + p.y) * zoom * dpr)
-  avatar.style.transform = 'translate3d(' + (x - 52 * n) / dpr + 'px,' + (y - 94 * n) / dpr + 'px,0)'
 }

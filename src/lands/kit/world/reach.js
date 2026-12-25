@@ -14,7 +14,39 @@ const patience = { land: 240, road: 180 * 120 }
 // So much nearer a load seems than what cannot be moved.
 const loose = 6
 
+// What the rules ask in every step, and by which hooks a kind has an answer. Most have only one or two.
+const asked = {
+  push: ['push'],
+  light: ['light'],
+  touch: ['touch'],
+  use: ['use'],
+  step: ['step', 'leave'],
+  solid: ['box', 'floor', 'rope'],
+}
+const calls = Object.keys(asked)
+/** An empty list for each of these, and `loose` for what may lie on something. */
+export const roll = () => ({ ...Object.fromEntries(calls.map((name) => [name, []])), loose: [] })
+/** @type {WeakMap<any, string[]>} */
+const known = new WeakMap()
+function callsOf(kind) {
+  let own = known.get(kind)
+  if (!own) known.set(kind, (own = calls.filter((name) => asked[name].some((hook) => kind[hook]))))
+  return own
+}
+// What can lie on something: loads, animals, whatever tumbles.
+const lies = (it) => it.under !== undefined || it.weight !== undefined || 'under' in it
+
 const around = (it, { x, y }, far) => Math.abs(it.x - x) < far.x && Math.abs(it.y - y) < far.y
+// All boxes are made alike: she asks them more often than anything else.
+const boxOf = ({ left, top, right, bottom, ledge }, thing, era) => ({
+  left,
+  top,
+  right,
+  bottom,
+  ledge,
+  thing,
+  era,
+})
 const homeOf = (it) => ({ x: it.homeX, y: it.homeY })
 
 // From her head to her feet, or from her feet to her head if she is turned over.
@@ -28,6 +60,7 @@ const gapTo = (it, h) => {
 
 /** What is near her, and what of it answers. */
 export function reach(w) {
+  w.among = roll()
   // What keeps her company is awake wherever she goes, however far its own land lies.
   w.company = new Set()
 
@@ -59,6 +92,21 @@ export function reach(w) {
     w.lifted.delete(it)
   }
 
+  /** Notes that a thing is awake, in every list where the rules look for it. */
+  w.rouse = (it) => {
+    const { among } = w
+    const { kind } = it
+    w.awake.push(it)
+    for (const name of callsOf(kind)) among[name].push(it)
+    if (lies(it)) among.loose.push(it)
+  }
+  /** Nobody is awake but these. */
+  w.wakeOnly = (things) => {
+    w.awake.length = 0
+    for (const name in w.among) w.among[name].length = 0
+    for (const it of things) w.rouse(it)
+  }
+
   function stir(it, h) {
     if (it.gone) return
     const close = around(it, h, awake) || (w.gaze && around(it, w.gaze, shown))
@@ -68,7 +116,7 @@ export function reach(w) {
     }
     comeHome(it)
     it.asleep = 0
-    w.awake.push(it)
+    w.rouse(it)
     const side = it.kind.pool && w.sideOf(it)
     if (!side) return
     const era = side === 'both' ? undefined : side
@@ -77,7 +125,7 @@ export function reach(w) {
 
   /** Wakes what is near her, and what the camera shows meanwhile, and lets the rest sleep. */
   w.waken = (h) => {
-    w.awake.length = 0
+    w.wakeOnly([])
     w.pools.length = 0
     for (const land of w.lands.values()) if (near(land, h)) for (const it of land.things) stir(it, h)
     for (const it of w.lifted) {
@@ -92,7 +140,7 @@ export function reach(w) {
     }
     for (const it of w.company) {
       it.asleep = 0
-      if (!it.gone && !w.awake.includes(it)) w.awake.push(it)
+      if (!it.gone && !w.awake.includes(it)) w.rouse(it)
     }
   }
 
@@ -101,8 +149,8 @@ export function reach(w) {
     const box = side && it.kind.box(it, w)
     if (!box) return list
     const era = side === 'both' ? undefined : side
-    if (Array.isArray(box)) for (const one of box) list.push({ ...one, thing: it, era })
-    else list.push({ ...box, thing: it, era })
+    if (Array.isArray(box)) for (const one of box) list.push(boxOf(one, it, era))
+    else list.push(boxOf(box, it, era))
     return list
   }
   /** The solid boxes of a thing, as long as it is here at all. */
@@ -113,7 +161,7 @@ export function reach(w) {
     w.boxes.length = 0
     w.floors.length = 0
     w.ropes.length = 0
-    for (const it of w.awake) {
+    for (const it of w.among.solid) {
       if (it === w.carried) continue
       const { floor, rope } = it.kind
       if ((floor || rope) && w.sideOf(it)) {
@@ -145,8 +193,8 @@ export function reach(w) {
     let best = null
     let gap = Infinity
     if ((h.hold && h.hold.kind !== 'rope') || h.ride || (down && w.gear.full())) return null
-    for (const it of w.awake) {
-      if (!it.kind.use || !w.here(it)) continue
+    for (const it of w.among.use) {
+      if (!w.here(it)) continue
       const reach = it.reach ?? it.kind.reach ?? 14
       let away = gapTo(it, h)
       if (away > reach) continue
@@ -171,6 +219,8 @@ export function reach(w) {
   w.operate = (it) => {
     // What answers only in passing does not keep E from her handheld if she goes on holding it.
     if (it.kind.passing) w.passed = { it, at: w.time }
+    // Her picture asks what it was, also when it is gone afterwards.
+    w.handled = { it, x: it.x, y: it.y }
     w.event = it.kind.use(it, w, w.hero) ?? w.event ?? 'operate'
     return w.event
   }

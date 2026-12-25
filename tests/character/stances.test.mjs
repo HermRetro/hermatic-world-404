@@ -1,10 +1,26 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
 import { test, before, after } from 'node:test'
-import { pose } from '../../src/character/poses.js'
 import { figure, picture } from '../../src/character/figure.js'
 import * as as from '../../src/character/stances.js'
+import { armLength, leaning } from '../../src/character/limbs.js'
+import {
+  against,
+  braking,
+  hauling,
+  pacing,
+  shoving,
+  striding,
+  strideAt,
+  tread,
+  turning,
+  vigourAt,
+} from '../../src/character/gait.js'
+import { aloft, balancing, landed, pushing } from '../../src/character/leaps.js'
+import { dropping, lifting, tossing, touching } from '../../src/character/acts.js'
+import { climbing, clinging, laddering, pull, sliding } from '../../src/character/climbing.js'
+import { clutching, holding } from '../../src/character/holding.js'
 import { stances, hands, act } from '../../src/lands/kit/stance.js'
+import { outline } from '../../src/lands/kit/parts/instruments/index.js'
 import { open } from '../helpers/land.mjs'
 import bench from '../lands/benches/stances.js'
 
@@ -40,6 +56,14 @@ const rows = ({ pixels }) => [
 const steps = (count, make) => Array.from({ length: count }, (_, i) => make(i / count))
 const same = (a, b) => Buffer.compare(a.pixels ?? a, b.pixels ?? b) === 0
 
+const walks = (speed, count) =>
+  [0, 1].flatMap((foot) =>
+    steps(count, (u) => {
+      const half = strideAt(speed)
+      return striding({ foot, gone: Math.floor(u * half), half, vigour: vigourAt(speed) })
+    }),
+  )
+
 const onGround = {
   stand: [as.stand(), as.stand(1)],
   duck: [as.duck()],
@@ -47,42 +71,54 @@ const onGround = {
   lie: steps(12, as.lie),
   sit: [as.sit(), as.sit({ breath: 1, face: 'shut', tap: 1, tilt: -1 }), as.sit({ face: 'up' })],
   record: [as.record(), as.record(1)],
+  sledge: [as.sledge(), as.sledge(3)],
   ride: [as.ride(), as.ride({ grip: true, sway: 3 })],
   brace: [as.brace(), as.brace(1, 3)],
   crank: steps(16, as.crank),
-  pace: steps(12, (u) => as.walking('', u)),
-  hold: ['carry', 'stick', 'umbrella', 'look', 'read'].map((hold) => as.holding(hold)),
-  walk: ['carry', 'stick', 'umbrella', 'look'].flatMap((hold) => steps(12, (u) => as.walking(hold, u))),
-  reach: [20, 28, 34].map(as.reach),
-  gestures: ['lift', 'drop', 'throw', 'nod', 'tilt', 'no', 'startle', 'turn'].flatMap((name) =>
+  walk: walks(60, 14),
+  hold: ['stick', 'umbrella', 'look', 'read'].map((hold) => holding(hold, as.stand())),
+  reach: [
+    [-10, 14],
+    [2, 24],
+    [-6, 30],
+    [0, 34],
+  ].map((to) => touching(to)),
+  gestures: ['nod', 'tilt', 'no', 'startle', 'turn', 'shake'].flatMap((name) =>
     steps(12, (u) => as.during(as.clipNamed(name), u)),
   ),
+  acts: [lifting([-6, 38]), lifting([-6, 38], 2), lifting([2, 20], 0.5), dropping, tossing].flatMap(
+    (one) => steps(12, (u) => one.over(as.stand(), u)),
+  ),
+  stop: [braking(10), braking(4), turning, against({ hit: 1 }), against({ push: 2 })],
+  shove: steps(12, (u) => shoving(pacing(u * 24))),
+  likeness: steps(8, (u) => as.walking('', u)).concat(as.holding('umbrella')),
+  haul: steps(12, (u) => hauling(pacing(u * 24))),
+  door: steps(12, (u) => pacing(u * 24)),
+  down: [1, 3, 6].map((dip) => landed(balancing(dip), dip)),
 }
 const inTheAir = {
   dangle: [-2, 0, 2].map((swing) => as.dangle({ swing })),
-  hang: [-4, -2, 0, 2, 4].map((sway) => as.hang(sway, sway / 3)),
+  hang: [-4, -2, 0, 2, 4].map((sway) => as.hang(sway)),
+  swing: [-4, -2, 0, 2, 4].map((sway) => as.swing(sway, sway / 3)),
   pump: [-1, -0.5, 0.5, 1].map((u) => as.pump(u)),
   glide: [-4, 0, 4].map((sway) => as.glide(sway, 1)),
   tread: steps(14, as.tread),
   stroke: steps(18, as.stroke),
   dive: steps(10, as.dive),
   rise: steps(14, (u) => as.dive(u, true)),
-  moving: ['carry', 'stick', 'umbrella', 'look'].flatMap((hold) => [
-    ...Array.from({ length: 8 }, (_, n) => as.moving(hold, 'run', n)),
-    as.moving(hold, 'up'),
-    as.moving(hold, 'top'),
-    as.moving(hold, 'fall', 1),
-    as.moving(hold, 'land'),
-  ]),
+  run: walks(196, 22),
+  jump: [-1, -0.5, 0, 0.5, 1].map(aloft),
+  push: [2, 7, 12].map(pushing),
+  running: steps(8, (u) => as.moving('', 'run', u * 8)),
+  flying: ['up', 'top', 'fall'].map((kind) => as.moving('', kind)),
+  climb: steps(16, (u) => climbing(u)),
+  cling: steps(8, (u) => clinging(u)),
+  slide: [sliding(), sliding(1)],
+  clutch: ['stick', 'look'].map((hold) => clutching(hold, clinging(0))),
+  ladder: steps(16, laddering),
+  stair: steps(12, (u) => pacing(u * 24, 1)),
+  bar: [-4, 0, 4].map((sway) => as.underBar(sway, 3)),
 }
-
-test('The poses she always had are the same to the pixel', () => {
-  const hash = createHash('sha256')
-  for (const kind of ['climb', 'push', 'step', 'kneel', 'reach', 'duck', 'shake', 'look'])
-    for (const edge of [0, 5, 14, 99])
-      for (let i = 0; i <= 32; i++) hash.update(pose(kind, i / 32, null, edge)?.pixels ?? '-')
-  assert.equal(hash.digest('hex').slice(0, 24), '37f840bb2d92c197a40d8bd0')
-})
 
 test('Every stance is a black and white picture of the usual size, and nothing is cut off', () => {
   for (const [name, poses] of Object.entries({ ...onGround, ...inTheAir }))
@@ -104,6 +140,18 @@ test('Whatever she does on the ground, she touches the line her boots always sto
       assert.equal(rows(picture(figure(one)))[1], 93, name + ' ' + n)
 })
 
+test('On a slope she lies along it: what is ahead comes down with the ground', () => {
+  for (const make of [as.crawl(0.3), as.sit(), as.sledge(2), as.lie()])
+    for (const bank of [-2, -1, 1, 2]) {
+      const pose = leaning(make, bank)
+      const ankle = ({ legs }) => legs[0].path[2][1]
+      const ahead = make.legs[0].path[2][0] < 12
+      assert.equal(Math.sign(ankle(pose) - ankle(make)), ahead ? Math.sign(bank) : -Math.sign(bank))
+      const { pixels } = picture(figure(pose))
+      for (let i = 0; i < 104; i++) assert.ok(!pixels[i] && !pixels[i * 104] && !pixels[i * 104 + 103])
+    }
+})
+
 test('She fits where only she fits when she crawls or lies', () => {
   for (const one of [...onGround.crawl, ...onGround.lie])
     assert.ok(94 - rows(picture(figure(one)))[0] <= 40)
@@ -113,7 +161,8 @@ test('Loops close, and every drawing in them differs from the one before', () =>
   for (const [make, count] of [
     [as.crawl, 16],
     [as.crank, 16],
-    [(u) => as.walking('look', u), 12],
+    [climbing, 16],
+    [laddering, 16],
     [as.tread, 14],
     [as.stroke, 18],
   ]) {
@@ -156,10 +205,60 @@ test('Carried on something flat she sits as she does on the ground, and not on a
   assert.ok(!same(picture(), seated))
 })
 
-test('Standing, running and jumping keep the pictures they have', () => {
+test('Standing still she is the girl she always was', () => {
   const her = watch(floor)
-  for (const one of [...her.film('', 20), ...her.film('right', 40), ...her.film('left+jump', 60)])
-    assert.ok(one === her.base)
+  for (const one of her.film('', 20)) assert.ok(one === her.base)
+  her.film('right', 40)
+  her.film('left+jump', 60)
+  assert.ok(her.film('', 200).at(-1) === her.base)
+})
+
+test('A foot that is down stays where it is, at any speed', () => {
+  for (const speed of [20, 98, 150, 196]) {
+    const half = strideAt(speed)
+    for (const foot of [0, 1])
+      for (let gone = 0; gone <= tread; gone++) {
+        const { legs } = striding({ foot, gone, half, vigour: vigourAt(speed) })
+        const [x, y] = legs[1 - foot].path[2]
+        assert.equal(x - gone, 3, 'at ' + speed)
+        assert.equal(y, 33)
+      }
+  }
+})
+
+test('On a rope a hand that holds stays where it is, and always a hand or a boot holds', () => {
+  const rope = 12
+  const at = (u) => {
+    const { arms, legs } = climbing(u)
+    return [...arms, ...legs].map(({ path }) => path.at(-1))
+  }
+  for (let n = 0; n < pull; n++) {
+    const [before, now] = [at(n / pull), at((n + 1) / pull)]
+    const holds = before.map(([x], i) => x === rope && now[i][0] === rope)
+    // She has come up by one pixel, so whatever holds is one row lower.
+    for (const [i, on] of holds.entries())
+      if (on) assert.ok(Math.abs(now[i][1] - before[i][1] - 1) <= 1, n + ' ' + i)
+    assert.ok(
+      before.some(([x]) => x === rope),
+      'nothing holds at ' + n,
+    )
+  }
+})
+
+test('Her hands go no higher than the rope does', () => {
+  for (const pose of [climbing(0, [26, 99]), clinging(0, [26, 99])])
+    for (const { path } of pose.arms) assert.ok(path.at(-1)[1] >= 26)
+})
+
+test('Her arms are short, and none goes up to what she carries', () => {
+  const poses = Object.entries({ ...onGround, ...inTheAir })
+  for (const [name, list] of poses)
+    for (const { arms, crownAt } of list)
+      for (const { path } of arms) {
+        const [[x, y], [u, v]] = [path[0], path.at(-1)]
+        assert.ok(Math.hypot(u - x, v - y) <= armLength + 1, name)
+        assert.ok(v > crownAt[1] + 10, name)
+      }
 })
 
 test('She settles down and gets up through drawings that lie between', () => {
@@ -190,8 +289,8 @@ test('Her hands are told in world pixels, mirrored with her and turned over with
   assert.ok(her.w.carried)
   const { left, right, load, front } = hands(her.h)
   assert.ok(left.x < her.h.x && right.x > her.h.x && front === right)
-  assert.ok(her.h.y - left.y > 34 && Math.abs(load.x - her.h.x) <= 2)
-  assert.ok(Math.abs(her.h.y - 35 - load.y) <= 1)
+  assert.ok(her.h.y - left.y < 20 && Math.abs(load.x - her.h.x) <= 2)
+  assert.ok(Math.abs(her.h.y - 33 - load.y) <= 1)
   her.h.turned = true
   assert.equal(hands(her.h).load.y - her.h.y, her.h.y - load.y - 1)
 })
@@ -234,4 +333,15 @@ test('A gesture asked for by a rule plays once and ends in her ordinary picture'
   const pictures = her.film('', 120)
   assert.ok(new Set(pictures).size >= 3)
   assert.ok(pictures.at(-1) === her.base)
+})
+
+test('Reaching for the ring of an outline she stays whole', () => {
+  const her = watch(floor)
+  const lines = [[[0, 0], [20, 0]]] // prettier-ignore
+  her.w.add(her.land, { ...outline({ id: 'line', lines, ring: [6, -8] }), x: her.h.x, y: her.h.y })
+  her.film('', 20)
+  const pictures = [her.look('operate'), ...her.film('', 40)].filter((one) => one !== her.base)
+  assert.ok(pictures.length > 10)
+  const inked = pictures.map(({ pixels }) => pixels.filter(Boolean).length)
+  for (const one of inked) assert.ok(one > 0.8 * Math.max(...inked), 'a part of her is missing')
 })

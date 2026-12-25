@@ -1,6 +1,7 @@
 import { ink } from '../../../../art/brush.js'
 import { wayOf } from '../../keys.js'
 import { looks, sheet, shelf, bar, pilot } from '../movers/machinery.js'
+import { wheeled } from '../../her/grips.js'
 import { prompts } from '../../../words.js'
 
 const mint = '#86ffdc'
@@ -31,6 +32,8 @@ const handwheel = shelf((style) => {
     }),
   )
 })
+
+const middleOf = ({ x, y }) => [x, y - 28]
 
 function crank(it, w, h, input, dt) {
   const side = wayOf(input)
@@ -74,6 +77,7 @@ const valveKind = {
       kind: 'valve',
       stance: 'crank',
       turn: it.turn * it.turns,
+      hands: (her) => wheeled(her, middleOf(it), 13, it.turn * it.turns),
       step: (her, input, dt) => crank(it, w, her, input, dt),
     }
     return 'operate'

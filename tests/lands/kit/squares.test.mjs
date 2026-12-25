@@ -5,6 +5,7 @@ import { newGame } from '../../../src/game/index.js'
 import { lands } from '../../../src/stream/rules.js'
 import { cost } from '../../helpers/cost.mjs'
 import { open } from '../../helpers/land.mjs'
+import { look } from '../../helpers/look.js'
 import { allSquares } from '../../../src/lands/squares/index.js'
 import { greats, squares } from '../../../src/lands/squares/list.js'
 import { big } from '../../../src/lands/kit/parts/squares/big.js'
@@ -810,4 +811,22 @@ test('a square walks to her over a floor that is only a thing, as over ground', 
   assert.equal(h.y, top + 160)
   assert.ok(Math.abs(it.x - h.x) < 40, 'it has come to her')
   assert.ok(w.found.has('square:marsh-2'))
+})
+
+test('one with moods of its own keeps the usual ones for all the rest', () => {
+  const brave = { ...square({ id: 'brave', roam: 0, from: 'soil' }), x: 170100, y: 9764 }
+  brave.moods = { wait: (it) => (it.waited = true) }
+  const map = [
+    '='.repeat(40),
+    ...Array(9).fill('=' + '.'.repeat(38) + '='),
+    ...Array(10).fill('='.repeat(40)),
+  ]
+  const hall = { id: 'hall', at: [170000, 9604], look, rooms: [{ at: [0, 0], map }], things: [brave] }
+  const { run, thing } = open(hall, { x: 170060, y: 9764 })
+  run('right', 30)
+  const it = thing('brave')
+  assert.ok(it.waited && it.mode === 'wait', 'It does not run away as the others do')
+  Object.assign(it, { mode: 'flee', since: 0 })
+  run('', 30)
+  assert.ok(Math.abs(it.x - 170100) > 8)
 })

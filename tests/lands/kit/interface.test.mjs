@@ -21,6 +21,7 @@ import { keyhole, lensRing, rings } from '../../../src/lands/kit/parts/instrumen
 import { flagpole, moleStop, platform } from '../../../src/lands/kit/parts/travel/index.js'
 import { hole } from '../../../src/lands/kit/parts/squares/hole.js'
 import { newGame } from '../../../src/game/index.js'
+import { landPack } from '../../../src/stream/rules.js'
 
 const [left, top] = bench.at
 const at = (col) => ({ x: left + col * 16, y: top + 240 })
@@ -92,7 +93,10 @@ test('Only lands she has been in are on the map, and only they have names', () =
     assert.deepEqual(namesAt(w, ...place), [])
     assert.deepEqual(visited(w.seen), [])
     w.seen.add(sight.id + ':0,0')
-    assert.deepEqual(namesAt(w, ...place), [sight.name])
+    // The room has a name of its own as soon as somebody has built it.
+    const { rooms } = landPack(sight.id).default
+    const name = rooms.find(({ at: [i, j] }) => !i && !j)?.name
+    assert.deepEqual(namesAt(w, ...place), [sight.name, name].filter(Boolean))
     assert.deepEqual(
       charted(w).map(({ id, rooms }) => [id, rooms]),
       [[sight.id, [[0, 0]]]],

@@ -1,5 +1,5 @@
 import { crossings } from './crossing.js'
-import { gestures } from './gestures.js'
+import { onOldTrails } from './gestures.js'
 import { threshold, veil } from './threshold.js'
 import { landing } from '../frontier/landing.js'
 import { pack } from '../stream/library.js'
@@ -14,7 +14,8 @@ import { doorway, cutaway } from '@hermretro/hermatic-engine/physics/doorway'
 import { brush } from '../art/brush.js'
 import { marker, trailDoors } from '../interiors/trail.js'
 import { $, motion } from '../page/elements.js'
-import { currentFrame, idleUpdate } from '../character/girl.js'
+import { idleFrame, idleUpdate } from '../character/girl.js'
+import { stances } from '../lands/kit/stance.js'
 import { sunset, shiftSky } from './sunset.js'
 import {
   floorAt,
@@ -47,12 +48,12 @@ export const crossing = crossings()
 export let facing = 1
 // Below zero where the world has turned over and she walks along the roof.
 export let upright = 1
-const gesture = gestures()
+const stance = stances()
 const crossDoor = doorway(floorAt)
 const view = { x: 0, y: 239, warp: -1 }
 let layout, title, background, frame, spark
-// Both arrive with the lands.
-let country, stance
+// Arrives with the lands.
+let country
 let clearVeil = false,
   activeGame,
   submerged = false
@@ -238,9 +239,9 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   const seen = g.wild ? country.past(g, { ox, oy, W, H }) : { road: true, sky: true }
   if (seen.sky) shiftSky(0, t, ox - slid - opening(W), sky)
   const offset = Math.round((opening(W) - view.x) * 1.55 + (spawnX - h.x) * 1.44)
-  // Far above the bridge it stays behind like everything else down there.
+  // Far above the bridge it stays behind like everything else down there, and in the lands below it is gone.
   const drop = Math.max(0, -oy - 120)
-  const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W && drop < H
+  const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W && drop < H && oy < H
   scene.classList.toggle('at-bridge', atBridge && Math.abs(offset) < W * 0.52)
   if (atBridge && title) ctx.drawImage(title, offset, drop)
   handOver('title', ctx)
@@ -317,11 +318,9 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
 function prepareHero(g, h, dt, moving, event, t, exit) {
   const walk = (moving && h.climbing?.access !== 'lift') || event === 'win' ? 1 : 0
   idleUpdate(dt, walk, event === 'win', time, false)
-  const base = currentFrame({ jump: !h.ground && !h.climbing, dy: h.vy }, walk, h.landing, time)
-  const acted = gesture(base, g, h, event, t, exit)
   const away = !!(g.away || g.room || exit)
-  if (g.wild) stance ??= pack('lands').stances()
-  const image = stance?.(acted, g, h, event, { dt, time, still: motion.matches, away }) ?? acted
+  const trail = onOldTrails(g, h, event, t, exit)
+  const image = stance(idleFrame(time), g, h, event, { dt, time, still: motion.matches, away, trail })
   if (frame !== image || submerged || h.swimming) {
     ink.clearRect(0, 0, 104, 104)
     ink.drawImage(image, 0, 0)
