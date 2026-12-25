@@ -37,4 +37,6 @@ export const fresh = {
   // its egg has.
   bird: '',
   egg: 0,
+  // On which visit the chair below got its window: the leaf in it gets sharper from then on.
+  leaf: 0,
 }
