@@ -1,0 +1,118 @@
+import { warm } from '@hermretro/hermatic-engine/rendering/batch'
+import { emit } from '../../../lighting/lights.js'
+import { looks } from '../../kit/parts/folk/index.js'
+import { leftOf, topOf } from '../../kit/tiles.js'
+import { between } from '../tower/times.js'
+import { chairs, laid, seats } from '../look/table.js'
+
+// The long table, and those who sat at it with Otis: Mrs D., the two from the bridge, and the clockmaker. They are only
+// there before the beginning. At eight before it their glasses are raised and all of them look at the sixth chair; at
+// six the spoons tremble; at five they put the glasses down; and from four on they walk out over the footbridge, one
+// after the other, without any hurry, which is why nobody was hurt.
+const R = Math.round
+const people = [
+  { look: looks.lady, leaves: -4 },
+  { look: looks.gentleman, leaves: -3.55 },
+  { look: looks.widow, leaves: -3.25 },
+  { look: looks.clockmaker, leaves: -2.6 },
+]
+const quick = 118
+// Across the bridge to the ledge of the Loft, and there down into the way behind the rock. In columns and rows.
+const last = 8.5
+const turn = [
+  [4, 37],
+  [8.4, 37],
+  [9.6, 35],
+  [40, 35],
+]
+
+/** Where one of them is at a time, or null once the rock hides him. */
+function placeOf(it, n, t) {
+  const { left: x0, top: y0 } = it.land
+  const { leaves } = people[n]
+  const from = it.x + seats[n].u
+  if (t < leaves) return { x: from, y: R(it.y), sits: true }
+  const x = from - quick * (t - leaves)
+  const col = (x - x0) / 16
+  return col < 4.6 ? null : { x, y: y0 + 16 * between(turn, col), sits: false }
+}
+
+const kind = {
+  layer: -2,
+  paint(it, b, w, t) {
+    const [x, y] = [R(it.x), R(it.y)]
+    const now = it.land.kept.t
+    chairs(b, x, y)
+    if (now < last - 6)
+      for (const [n, { look }] of people.entries()) {
+        const at = placeOf(it, n, now)
+        if (!at) continue
+        const step = ((Math.floor(now * 7) % 4) + 4) % 4
+        const toast = now < -5
+        const p = at.sits
+          ? { act: toast ? 'work' : 'idle', job: toast ? 'drinks' : undefined, n: 4, gaze: 0, seat: 14 }
+          : { act: 'walk', step, n: 0, gaze: 0 }
+        look.show(b.ctx, at.x, at.y, p, at.sits ? seats[n].dir : -1)
+      }
+    laid(b, x, y, now, w.reduced)
+    // Before the beginning everything is warmer.
+    if (now < 0) emit(b.ctx, x, y - 60, 220, warm, 0.7 * Math.min(1, -now))
+  },
+}
+
+/** Belongs to the floor of the supper, in the square of the sixth place. */
+export const guests = () => ({ kind, id: 'table', w: 220, h: 60, free: true })
+
+// ---- the one who fetched the wine
+
+// Up from the cellar with two bottles, over the boards to the hall, and out by the west door.
+const way = [
+  [-8, 14.5, 74],
+  [-2.6, 20.5, 74],
+  [-1.9, 26, 74],
+  [-1.55, 28, 71],
+  [-1.2, 32, 68],
+  [-0.9, 34.5, 66],
+  [-0.2, 27.5, 66],
+  [0.1, 25, 66],
+]
+const steward = {
+  always: true,
+  layer: 1,
+  step(it, w) {
+    const { t } = it.land.kept
+    const { land } = it
+    if (t > 0.6) return
+    const [col, row] = [1, 2].map((n) =>
+      between(
+        way.map((one) => [one[0], one[n]]),
+        t,
+      ),
+    )
+    const before = it.x
+    ;[it.x, it.y] = [leftOf(land.col0) + 16 * col, topOf(land.row0) + 16 * row]
+    if (Math.abs(it.x - before) > 0.2) it.dir = it.x > before === land.state.goes > 0 ? 1 : -1
+    if (t > -2.6 && Math.floor(it.x / 40) !== Math.floor(before / 40))
+      w.noise('glass', it.x, it.y - 20, { quiet: true })
+  },
+  start: (it) => (it.dir = 1),
+  paint(it, b) {
+    const { t } = it.land.kept
+    if (t > 0.1) return
+    const goes = t > -2.6
+    const p = goes
+      ? { act: 'walk', step: ((Math.floor(t * 9) % 4) + 4) % 4, n: 0, gaze: 0 }
+      : { act: 'idle', n: 0, gaze: 1 }
+    looks.station.show(b.ctx, it.x, it.y, p, it.dir)
+    if (!goes) return
+    for (const u of [-9, 8]) {
+      const [x, y] = [R(it.x) + u, R(it.y) - 9]
+      b.d('#2a2440', x - 3, y - 9, 6, 10)
+      b.d('#2a2440', x - 2, y - 13, 4, 4)
+      b.d('#8f4d49', x - 2, y - 8, 4, 8)
+      b.d('#ffcc87', x - 2, y - 8, 1, 6)
+      b.d('#f6e7bd', x - 1, y - 12, 2, 2)
+    }
+  },
+}
+export const cellarman = () => ({ kind: steward, id: 'steward', x: 0, y: 0, w: 60, h: 60, free: true })

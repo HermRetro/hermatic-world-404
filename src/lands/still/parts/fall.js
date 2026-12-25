@@ -2,7 +2,7 @@ import { runClock, setClock } from '../../kit/parts/pieces/index.js'
 import { fits } from '../../kit/body.js'
 import { isLoad } from '../../kit/world/aboard.js'
 import { over, spanOf } from '../../kit/world/outlines.js'
-import { end, beginning } from '../tower/times.js'
+import { end, beginning, before } from '../tower/times.js'
 import { there } from './timed.js'
 
 // The one clock of the land. T is a number of seconds, kept in the save, and everything that falls is where T
@@ -39,7 +39,9 @@ export function stepFall(land, w, dt) {
   state.hand = 0
   state.goes = 0
   if (!pace) return
-  const to = Math.max(state.first, Math.min(end, kept.t + pace * dt))
+  // Once it has gone past the beginning it is free to go anywhere from there up.
+  const first = kept.t < 0 ? before : state.first
+  const to = Math.max(first, Math.min(end, kept.t + pace * dt))
   if (to === kept.t) return
   const from = kept.t
   advance(land, w, to)
@@ -67,6 +69,7 @@ function windingBack(land, w, h) {
 // On a chair, beside a fire that burns, or on one of the land's own seats: `[left, right, y]` in the world.
 const comfortable = (land, w, h) =>
   /chair/.test(h.ground?.what ?? '') ||
+  !!h.ground?.comfy ||
   w.sky.restful(h) ||
   (land.def.seats ?? []).some(([left, right, y]) => h.x > left && h.x < right && Math.abs(h.y - y) < 4)
 

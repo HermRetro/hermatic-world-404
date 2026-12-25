@@ -3,8 +3,11 @@ import { behind } from './behind.js'
 import { furniture } from './furniture.js'
 import { look } from './look.js'
 import { startFall, stepFall } from './parts/fall.js'
+import { putBack } from './parts/hers.js'
+import { atItsTime } from './parts/tram.js'
 import { residents } from './people.js'
 import { passages } from './passages.js'
+import { second } from './puzzles/second.js'
 import { rooms } from './rooms/index.js'
 import { tower } from './tower/index.js'
 import { firstVisit } from './tower/times.js'
@@ -19,9 +22,14 @@ export default withBackdrop(
     at: [7600, 1284],
     rooms,
     look,
-    things: [tower, residents, passages, furniture],
-    fresh: { t: firstVisit },
-    start: startFall,
+    things: [tower, residents, passages, furniture, second],
+    // T, the turns on the Regulator's spring, and where what is hers lies.
+    fresh: { t: firstVisit, turns: 0, hers: '' },
+    start(land, w) {
+      startFall(land, w)
+      putBack(land)
+    },
+    beat: atItsTime,
     step: stepFall,
     // The deck chair on the Needle is as good as any chair.
     seats: [[x(88), x(93), y(53)]],

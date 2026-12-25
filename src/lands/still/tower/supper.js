@@ -1,5 +1,7 @@
 import { piece } from '../../kit/parts/pieces/index.js'
 import { clock } from '../parts/clock.js'
+import { guests } from '../parts/guests.js'
+import { sixth } from '../parts/sixth.js'
 import { table } from '../look/supper.js'
 import { falls } from './times.js'
 
@@ -14,7 +16,7 @@ const map = [
   '......................==',
   '......................==',
   '..................----==',
-  '......................==',
+  '.....s................==',
   '=========:::::--------==',
 ]
 
@@ -23,7 +25,7 @@ export const supper = piece({
   corner: [26, 26],
   back: 'supper',
   map,
-  things: { c: clock({ lift: 0 }) },
+  things: { c: clock({ lift: 0 }), s: [guests(), sixth()] },
   draw: table,
   ...falls(
     [[0, 26]],

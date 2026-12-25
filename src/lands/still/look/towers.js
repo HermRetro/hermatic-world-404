@@ -192,7 +192,9 @@ export function towers() {
       }
     },
     live(b, s) {
-      const { t } = s.w.lands.get('still').kept
+      const { kept, state } = s.w.lands.get('still')
+      // For as long as somebody has set the small one upright all of them stand.
+      const t = state.whole > 0 ? 0 : kept.t
       // With reduced motion it is one of nine still pictures.
       const now = s.w.reduced ? R(t / 5) * 5 : t
       for (let x = Math.floor((s.left - 400) / long) * long; x < s.right + 400; x += long) {

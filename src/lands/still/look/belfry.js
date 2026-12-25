@@ -1,7 +1,7 @@
 import { warm } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../lighting/lights.js'
 import { broken } from '../tower/times.js'
-import { shown } from '../parts/clock.js'
+import { glowing, shown } from '../parts/clock.js'
 import { dial } from './dial.js'
 import { cornice, lamp, torn } from './storey.js'
 
@@ -16,6 +16,7 @@ export function chimes(it, b, w) {
   const { t } = it.land.kept
   cornice(b, x, y, it.w)
   works(b, x + 17.5 * 16, y + 5.5 * 16, shown(it.land, w))
+  glowing(b, it.land, w, x + 17.5 * 16, y + 5.5 * 16, 34, true)
   rod(b, x + 14 * 16 + 8, y)
   lamp(b, x + 11 * 16 + 8, y + 16, 26, t)
   if (t > broken.workshop && t < 35) torn(b, x, y + it.h, it.w, t, (35 - t) * 42)

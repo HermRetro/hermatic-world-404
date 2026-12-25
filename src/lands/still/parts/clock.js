@@ -1,4 +1,6 @@
-import { dial } from '../look/dial.js'
+import { warm } from '@hermretro/hermatic-engine/rendering/batch'
+import { emit } from '../../../lighting/lights.js'
+import { dial, pointAt } from '../look/dial.js'
 
 // A small round clock with one hand, the scale of everything here. When something holds the time, its hand
 // trembles like all the others.
@@ -29,7 +31,29 @@ const kind = {
       b.d(brass, x, y - radius - 5, 1, 5)
     }
     small(b, x, y, shown(it.land, w))
+    glowing(b, it.land, w, x, y, radius)
   },
+}
+
+/**
+ * What is not in the plain face of a clock: the mark of the moment at which something of hers holds the time, and the
+ * eight pale marks before the first, which come up one by one for whoever sits on the sixth chair.
+ */
+export function glowing(b, land, w, x, y, r, back = false) {
+  const { stuck, waits = 0 } = land.state
+  const { t } = land.kept
+  const dot = (at, tone, large) => {
+    const [c, s] = pointAt(at)
+    const [u, v] = [R(x + (back ? -c : c) * (r - 1)), R(y + s * (r - 1))]
+    if (large) b.d(ink, u - 2, v - 2, 5, 5)
+    b.d(tone, u - (large ? 1 : 0), v - (large ? 1 : 0), large ? 3 : 1, large ? 3 : 1)
+  }
+  if (stuck?.by && stuck.by !== w.hero && stuck.by !== 'rock') {
+    dot(t, light, true)
+    emit(b.ctx, x + pointAt(t)[0] * (back ? -r : r), y + pointAt(t)[1] * r, 12, warm, 0.8)
+  }
+  const many = t < 0 ? 8 : Math.min(8, Math.floor(waits * 2.7))
+  for (let n = 1; n <= many; n++) dot(-n, '#c57351', r > 14)
 }
 
 /** Hangs on the wall behind its square, `lift` pixels above its foot, or stands there on a `stick`. */

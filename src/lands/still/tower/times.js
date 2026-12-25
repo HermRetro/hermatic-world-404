@@ -19,6 +19,10 @@ export const broken = {
 export const end = 40
 /** Nobody has sat on the sixth chair yet, so the beginning is the beginning. */
 export const beginning = 0
+/** And this is where it lies for whoever sat on that chair. */
+export const before = -8
+/** From when to when the lightning stands between the roof of the cave and the rod of the belfry. */
+export const spark = { from: 27.2, until: 28 }
 export const firstVisit = 22.1
 
 /** A value on straight lines between `[time, value]`, level before the first and after the last. */
