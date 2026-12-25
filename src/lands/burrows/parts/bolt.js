@@ -32,4 +32,4 @@ const kind = {
  * A bar right under a flap. Whoever comes up from below pushes it away with their head, for good; from above
  * nobody gets at it. `sets` is the signal the flap waits for.
  */
-export const bolt = ({ sets, ...more }) => ({ kind, sets, w: 20, h: 8, ...more })
+export const bolt = ({ sets, ...more }) => ({ kind, sets, w: 20, h: 8, free: true, ...more })

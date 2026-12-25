@@ -28,6 +28,15 @@ function stair(col, row, long, way) {
   return list
 }
 
+/** What of these pieces lies within a room; the rest belongs to the room above or below. */
+const within = (pieces) =>
+  pieces
+    .map(({ at: [c, r], map }) => ({
+      at: [c, Math.max(0, r)],
+      map: map.filter((_, n) => r + n >= 0 && r + n < 20),
+    }))
+    .filter(({ map }) => map.length)
+
 // Round the pillar of the hall goes a stair of single steps, from one floor to the next.
 const steps = [2, 5, 11, 14, 17, 20, 26, 29, 32]
 const spiral = [
@@ -48,10 +57,9 @@ const differs = {
   '1,1': spiral,
   // The way out: through four clean bricks and down to the corridor.
   '0,3': [{ at: [14, 3], map: empty(3, 3) }, ...stair(14, 6, 10, 1)],
-  // Nobody has to climb over a dam to get to the kitchen.
-  '3,2': [{ at: [20, 16], map: full(3, 1) }],
-  // The whole stair stands, and beside it a cage goes up to the pantry.
-  '3,3': [{ at: [7, 1], map: empty(3, 11) }, ...stair(11, 11, 16, -1)],
+  // The whole stair stands, from the boots up into the cellar, and beside it a cage goes up to the pantry.
+  '3,2': [{ at: [20, 16], map: full(3, 1) }, ...within(stair(11, 31, 16, -1))],
+  '3,3': [{ at: [7, 1], map: empty(3, 11) }, ...within(stair(11, 11, 16, -1))],
   // The step the sign speaks of.
   '3,4': [
     { at: [16, 12], map: full(6, 8) },
