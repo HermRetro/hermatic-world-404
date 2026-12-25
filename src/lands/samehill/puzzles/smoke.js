@@ -6,7 +6,7 @@ import { chimney } from '../parts/chimney.js'
 const smoke = ['#bccbd6', '#a9bacc', '#8ea3bd']
 const R = Math.round
 
-const pipe = at(137, 19, chimney({ id: 'smoke', sets: 'chimney' }))
+const pipe = at(137, 19, chimney({ id: 'smoke', sets: 'chimney', era: 'now' }))
 
 /** The seam between two stones that it finds. */
 const seam = {
@@ -49,7 +49,7 @@ const seam = {
   },
 }
 
-export const things = [pipe, at(126, 22, seam)]
+export const things = [pipe, at(126, 22, { ...seam, era: 'now' })]
 
 /** In the last hill somebody has left the door open. */
 export function step(land, w) {

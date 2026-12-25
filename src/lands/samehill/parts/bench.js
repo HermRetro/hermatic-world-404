@@ -309,6 +309,15 @@ function dress(it, far) {
   it.nudged = false
 }
 
+/** Since the fourth hill it only stands. But when she goes by, one of its legs would like to come along. */
+function minds(it, w) {
+  const { hill } = it.land.kept
+  const h = w.hero
+  const gap = Math.abs(h.x - it.x)
+  if ((hill && hill < 5) || it.mode !== 'stands' || gap > 7 * size || gap < 1.5 * size) return false
+  return h.ground && Math.abs(h.vx) > 20 && !facing(it, h)
+}
+
 const kind = {
   always: true,
   ringed: true,
@@ -377,7 +386,7 @@ const kind = {
     if (w.reduced && it.faded < fading) b.ctx.globalAlpha = clamp(it.faded / fading, 0.2, 1)
     drawBench(b, R(it.x), R(it.y) - shaken, {
       gait: moving ? it.gait : null,
-      raised: it.raised,
+      raised: it.raised || minds(it, w),
       hop: it.hops > 0 && it.hops < 1 ? it.hops : 0,
       mirrored: it.dressed === 5,
       way: it.way,
@@ -387,4 +396,4 @@ const kind = {
   },
 }
 
-export const bench = at(home, 19, { kind, id: 'bench', w: wide, h: seat })
+export const bench = at(home, 19, { kind, id: 'bench', era: 'now', w: wide, h: seat })

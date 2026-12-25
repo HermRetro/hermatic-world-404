@@ -129,4 +129,4 @@ function facing(it, w, goal) {
 
 const small = (it) => (it.shown ? (it.round % 2 ? signs.postAgain : signs.post)[it.shown - 1] : '')
 
-export const signpost = thrice('signpost', 112, 27, { kind, w: 20, h: 60 })
+export const signpost = thrice('signpost', 112, 27, { kind, era: 'now', w: 20, h: 60 })

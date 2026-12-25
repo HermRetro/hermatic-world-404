@@ -74,9 +74,16 @@ export const clothesline = ride({
     along(it.line, from, to, ({ x, y }) => rope(b, R(x), R(y) - grip), 2)
   },
   live(it, b, w, t) {
+    // Whoever shakes the pole makes them dance.
+    const since = w.time - (it.land.state.shaken ?? -9)
+    const dance = w.reduced ? 0 : 5 * Math.max(0, 1 - since / 1.8)
     for (const [n, draw] of socks.entries()) {
       const { x, y } = it.line.at(it.line.length - 250 - n * 24)
-      draw(b.ctx, R(x) + (w.reduced ? 0 : R(Math.sin(t * 1.1 + n))), R(y) - grip + 18)
+      draw(
+        b.ctx,
+        R(x) + (w.reduced ? 0 : R(Math.sin(t * 1.1 + n) + dance * Math.sin(since * 14 + n))),
+        R(y) - grip + 18,
+      )
     }
   },
   post(b, end, it) {

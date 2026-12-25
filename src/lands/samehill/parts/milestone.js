@@ -141,4 +141,4 @@ const kind = {
 }
 
 /** `hill 0`, the open road, and the eighth hill leave it blank. */
-export const milestone = thrice('milestone', 177, 27, { kind, w: 24, h: 32 })
+export const milestone = thrice('milestone', 177, 27, { kind, era: 'now', w: 24, h: 32 })

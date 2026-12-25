@@ -61,10 +61,10 @@ export const ring = [
     at: [3, 0],
     name: 'The Crown',
     air: above,
-    // The sapling in its tub, and the long bench of the picnic.
+    // The sapling in its tub, and the long bench of the picnic. Its last place is free: one can stand there.
     then: [
       { at: [13, 19], map: '%' },
-      { at: [17, 19], map: '%%%%%%%' },
+      { at: [17, 19], map: '%%%%%%' },
     ],
     pages: {
       tall: [

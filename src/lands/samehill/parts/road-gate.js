@@ -101,4 +101,4 @@ const kind = {
   },
 }
 
-export const roadGate = thrice('gate', 170, 27, { kind, w: 14, h: high })
+export const roadGate = thrice('gate', 170, 27, { kind, era: 'now', w: 14, h: high })

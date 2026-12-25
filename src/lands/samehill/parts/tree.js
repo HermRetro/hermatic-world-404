@@ -1,6 +1,7 @@
 import { limb } from '../../kit/behind/marks.js'
 import { still } from '../../kit/paint/decor.js'
 import { grass, wood } from '../look/colours.js'
+import { grown } from './growing.js'
 
 // The one tree. In the first hill it is a sapling, in the second it has grown, and from the third on it is as
 // high as the fog. In the fifth it stands on the other side. The boughs under her feet are squares of the
@@ -129,14 +130,25 @@ const drawings = {
 
 const kind = {
   layer: -8,
-  paint(it, { ctx }) {
+  paint(it, { ctx }, w) {
     const { state, kept } = it.land
     const { tree } = state
-    if (tree === 'now') return drawings[kept.hill === 1 ? 1 : 2](ctx, it.x, it.y + 2)
+    const small = drawings[kept.hill === 1 ? 1 : 2]
+    if (tree === 'now') return small(ctx, it.x, it.y + 2)
+    const part = grown(it.land, w)
+    if (part < 1) {
+      // Once it does that while she looks on.
+      small(ctx, it.x, it.y + 2)
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(it.x - wide / 2, it.y + 2 - high * part, wide, high)
+      ctx.clip()
+    }
     // The mirror of the ring lies in the middle of column 140.
     drawings[tree](ctx, R(it.x) + (tree === 'turned' ? 13 * size : 0), it.y + 2)
+    if (part < 1) ctx.restore()
   },
 }
 
 /** Its square is the one left of the middle of the trunk, on the crest. */
-export const tree = () => ({ kind, id: 'tree', w: 200, h: 336, dx: 8 })
+export const tree = () => ({ kind, id: 'tree', era: 'now', w: 200, h: 336, dx: 8 })

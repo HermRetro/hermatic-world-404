@@ -24,4 +24,44 @@ export default [
     at: [215, 24],
     gives: ['warm'],
   },
+  {
+    does: 'evergreen: a warm evening, then the tune to the flower beside the tree',
+    at: [131, 18],
+    needs: ['warm', 'gear:handheld'],
+    gives: ['evergreen'],
+  },
+  {
+    does: 'the soft way: three knocks with her head against the roof',
+    at: [78, 35],
+    gives: ['hello'],
+  },
+  {
+    does: 'the nest: with the umbrella up the warm air over the fire, and through the telescope',
+    at: [29, 35],
+    needs: ['gear:umbrella'],
+    gives: ['nest'],
+  },
+  {
+    does: 'over the foldline with the handheld up, where nothing is folded',
+    at: [103, 27],
+    needs: ['gear:handheld'],
+    gives: ['unfolded'],
+  },
+  {
+    does: 'the great square before the hill is solved: once round',
+    at: [33, 27],
+    gives: ['round'],
+  },
+  {
+    does: 'the lost property office of the old page',
+    at: [17, 32],
+    needs: ['gear:handheld'],
+    gives: ['odd:samehill'],
+  },
+  {
+    does: 'the other girl, on the bench of the old page',
+    at: [143, 19],
+    needs: ['gear:handheld'],
+    gives: ['girl:samehill'],
+  },
 ]

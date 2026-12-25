@@ -99,6 +99,7 @@ function watchCup(land, w) {
 /** Two dents in the grass, where something has stood for long. */
 const dents = {
   id: 'dents',
+  era: 'now',
   w: 48,
   h: 6,
   kind: {

@@ -95,6 +95,7 @@ function carryOver(it, w, land) {
 // What comes out of the open square: the fog of the whole hill.
 const wisps = {
   id: 'wisps',
+  era: 'now',
   kind: {
     layer: 1,
     paint(it, b, w, t) {
@@ -116,7 +117,7 @@ const wisps = {
 }
 
 export const things = [
-  at(143, 20, hole({ art, view: 'snow' })),
+  at(143, 20, hole({ art, view: 'snow', era: 'now' })),
   at(143, 19, wisps),
   at(143, 19, { ...loose, kind: runner }),
 ]
