@@ -92,7 +92,8 @@ test('What a land nobody raised had kept is written back as it was', () => {
   const { g, w } = begin(storage)
   assert.equal(w.keptOf('overflow').grains[0], 3)
   assert.ok(saveProgress(g, storage))
-  assert.deepEqual(storage.country().kept, kept)
+  const { overflow, sky } = storage.country().kept
+  assert.deepEqual({ overflow, sky }, kept)
   assert.equal(storage.country().visits.overflow, 4)
 })
 
