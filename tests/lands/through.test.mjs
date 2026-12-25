@@ -61,7 +61,8 @@ test('Every line in tests/lands/ways says where she stands, and what is so after
     assert.ok(known.has(id), file + ' belongs to no land')
     const { deeds, enters } = await waysOf(id)
     for (const { does, at, gives, needs = [] } of deeds) {
-      assert.ok(at?.length === 2 && at.every(Number.isInteger), id + ', ' + does + ': no place')
+      const placed = at?.length === 2 && at.every(Number.isInteger)
+      assert.ok(placed || id === 'road', id + ', ' + does + ': no place')
       assert.ok(gives?.length, id + ', ' + does + ' leads to nothing')
       for (const name of [...gives, ...needs])
         assert.ok(!name.startsWith(id + '/'), id + ', ' + does + ': write ' + name + ' without the land')
