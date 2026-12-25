@@ -462,7 +462,10 @@ test('The frog on the dam comes for the gramophone', () => {
   walk(game, 43.6)
   assert.equal(game.w.target(game.h)?.label, 'Wind')
   press(game, 0)
-  assert.ok(game.run('', 1200, () => frog.x < from - 8), 'it leaps towards it ' + (frog.x - from))
+  assert.ok(
+    game.run('', 1200, () => frog.x < from - 8),
+    'it leaps towards it ' + (frog.x - from),
+  )
   const { heard } = listen(game)
   game.run('', 1200)
   assert.ok(heard.filter((name) => name === 'hop').length > 2, 'and goes on ' + heard.join())
