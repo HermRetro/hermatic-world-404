@@ -51,6 +51,7 @@ export const houses = [
 ]
 
 /** How wide and high a window is, in squares. */
+/** @type {[number, number]} */
 export const pane = [1.3, 1.8]
 /** Column and row of the upper left corner of each. */
 export const windows = houses.flatMap(({ c, windows: own }) => own.map(([u, v]) => [c + u, v]))
