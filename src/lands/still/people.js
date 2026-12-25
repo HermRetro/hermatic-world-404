@@ -1,6 +1,6 @@
 import { at } from '../kit/place.js'
 import { still } from '../kit/paint/decor.js'
-import { person } from '../kit/parts/people.js'
+import { person } from '../kit/parts/folk/person.js'
 import { cat } from './parts/cat.js'
 import { otis } from './parts/otis.js'
 import { otis as look } from './look/otis.js'

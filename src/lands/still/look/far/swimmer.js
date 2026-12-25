@@ -1,4 +1,5 @@
-import { limb, once, rippled, toward } from '../../../kit/behind/marks.js'
+import { limb, once, rippled } from '../../../kit/behind/marks.js'
+import { toward } from '../../../kit/numbers.js'
 
 // It lives in the other direction. When time runs back it goes ahead, behind the towers, slowly and with all its
 // lamps lit, and as soon as she gets up it is not there.

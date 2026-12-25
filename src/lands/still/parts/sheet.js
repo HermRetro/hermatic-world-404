@@ -1,4 +1,4 @@
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { collect, has } from '../../kit/text/pages.js'
 import { columnFour } from '../papers.js'
 import { between } from '../tower/times.js'

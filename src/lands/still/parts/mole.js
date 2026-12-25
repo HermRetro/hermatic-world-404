@@ -1,5 +1,5 @@
 import { done } from '../../kit/parts/finds/done.js'
-import { person } from '../../kit/parts/people.js'
+import { person } from '../../kit/parts/folk/person.js'
 import { spring } from '../../kit/parts/movers/spring.js'
 import { still } from '../../kit/paint/decor.js'
 
