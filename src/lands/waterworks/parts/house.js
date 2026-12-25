@@ -11,7 +11,17 @@ export const hurry = 850
 const pools = { b: 'baths', n: 'nave', w: 'well', t: 'tank' }
 export const pots = { b: 'pot-baths', n: 'pot-nave', w: 'pot-pump' }
 
-export const named = (land, name) => land.things.find((it) => it.name === name)
+// Asked for many times in every step, so what has been found is remembered.
+const known = new WeakMap()
+export function named(land, name) {
+  if (!known.has(land)) known.set(land, new Map())
+  const names = known.get(land)
+  const it = names.get(name)
+  if (it && !it.gone && it.name === name) return it
+  const found = land.things.find((one) => one.name === name)
+  if (found) names.set(name, found)
+  return found
+}
 export const houseOf = (land) => named(land, 'house')
 
 /** How many marks stand in a vessel at this moment, also between two of them. */
