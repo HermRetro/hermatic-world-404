@@ -1,5 +1,6 @@
 import { fish, mouse, snail } from '../../kit/parts/creatures/index.js'
 import { at } from '../../kit/place.js'
+import { emit } from '../../../lighting/lights.js'
 import { small, sway } from '../parts/small.js'
 
 // Between one puzzle and the next: what those who work here have put down for a moment, some of them long ago.
@@ -165,6 +166,78 @@ const flag = small({
   },
 })
 
+/** The points of a railway that has no trains here any more. It is thrown all the same, and says which way. */
+const points = small({
+  id: 'points',
+  w: 20,
+  h: 32,
+  word: 'Pull',
+  lasts: 0.5,
+  sounds: ['lever', [0.4, 'clank', { volume: 0.5 }]],
+  begins: (it) => (it.way = 0),
+  does: (it) => (it.way = 1 - it.way),
+  shines: (it) => ({ x: it.x, y: it.y - 32, radius: 46 }),
+  draw(b, x, y, age, it) {
+    const part = Math.min(1, age / 0.4)
+    const lean = R((it.way ? 1 : -1) * (it.times ? 2 * part - 1 : 1) * 10)
+    b.d(ink, x - 8, y - 5, 16, 5)
+    b.d('#605878', x - 7, y - 4, 14, 3)
+    b.line(ink, x, y - 4, x + lean, y - 20, 4)
+    b.line('#d5e4f0', x, y - 4, x + lean, y - 20, 2)
+    b.disk('#9f514b', x + lean + 1, y - 21, 3)
+    b.d(ink, x - 1, y - 28, 2, 24)
+    b.d(ink, x - 5, y - 38, 10, 11)
+    const tone = it.way ? '#4fa088' : '#d9655a'
+    b.d(tone, x - 3, y - 36, 6, 7)
+    b.d('#fff3bb', x - 1, y - 34, 2, 2)
+    emit(b.ctx, x, y - 32, 46, it.way ? 0x6fd0a8 : 0xff8a6a, 0.7)
+  },
+})
+
+// ---- behind the green door, where the hours put their feet up
+
+/** The widow's cards. Whoever taps the pile is shown one, and it is always the same. */
+const cards = small({
+  id: 'cards',
+  w: 24,
+  h: 22,
+  word: 'Tap',
+  lasts: 2,
+  sounds: ['cards', [1.6, 'cards', { volume: 0.5 }]],
+  draw(b, x, y, age) {
+    b.d(ink, x - 12, y - 14, 24, 4)
+    b.d('#8a4a43', x - 11, y - 13, 22, 2)
+    for (const u of [-9, 6]) b.d(ink, x + u, y - 10, 3, 10)
+    b.d(ink, x - 6, y - 19, 9, 5)
+    b.d('#f2e3c4', x - 5, y - 18, 7, 1)
+    b.d('#9f514b', x - 5, y - 17, 7, 2)
+    if (age >= 2) return
+    const v = y - 22 - R(12 * Math.min(1, age * 4, (2 - age) * 4))
+    b.d(ink, x - 5, v - 12, 11, 15)
+    b.d('#fff6dc', x - 4, v - 11, 9, 13)
+    // The four of nothing.
+    for (const [u, k] of [[-3, -9], [2, -9], [-3, -2], [2, -2]]) b.d('#a9a2c0', x + u, v + k, 2, 2) // prettier-ignore
+  },
+})
+/** Powder for twelve noses. */
+const powder = small({
+  id: 'powder',
+  w: 16,
+  h: 14,
+  word: 'Blow',
+  lasts: 1,
+  sounds: ['puff', [0.7, 'sneeze', { volume: 0.5 }]],
+  does: (it, w) =>
+    w.puff({ x: it.x, y: it.y - 10, count: w.reduced ? 3 : 9, wide: 8, spread: 22, vy: -14, gravity: 6, life: 1.4, colors: ['#fff3dc', '#e8c9b8'] }), // prettier-ignore
+  draw(b, x, y, age) {
+    b.d(ink, x - 7, y - 7, 14, 7)
+    b.d('#4fa088', x - 6, y - 6, 12, 5)
+    b.d('#8fd0c8', x - 6, y - 6, 12, 1)
+    b.disk(ink, x, y - 8 - R(sway(age, 1, 3, 9)), 6, 4)
+    b.disk('#fff3dc', x, y - 8 - R(sway(age, 1, 3, 9)), 5, 3)
+  },
+})
+
 export const alongTheWay = [
   at(113, 37, oilCan),
   at(86, 29, { ...mouse(), id: 'balcony-mouse', nest: -40 }),
@@ -173,7 +246,11 @@ export const alongTheWay = [
   at(57, 71, { ...oneOfForty, dx: 6 }),
   at(96, 75, broom),
   at(152, 75, stringKey),
+  at(130, 75, points),
+  at(140, 37, powder),
+  at(148, 37, cards),
   at(100, 93, flag),
+  at(88, 93, { ...oilCan, id: 'wheel-can' }),
   at(114, 93, { ...snail({ id: 'low-snail' }) }),
   // They gather under whoever hangs still in the cold water, and know the way to the wheel that does not stop.
   at(58, 96, fish({ id: 'channel-fish', count: 9, points: [260, -20] })),

@@ -94,6 +94,9 @@ const house = still(180, 190, ({ d, disk, line }, w, h) => {
 /** Where the chimney stands on the ridge, and how near she has to be to it. */
 const chimney = { x: 32, wide: 17 }
 const five = 5
+// Where the E stands, down from its usual place over the whole house: over the stove, and over the lid.
+const inThere = { x: stoveAt, y: 2 * radius - 4 }
+const outThere = { x: chimney.x, y: 2 * radius - ridge.up - 34 }
 
 // Only to the right, and only from the moment it hangs straight down: so it never jumps.
 const leans = (it, time) => {
@@ -191,6 +194,7 @@ function lives(it, w, dt) {
   const h = w.hero
   it.lid = Math.max(0, it.lid - dt * 2)
   it.front = Math.max(0, Math.min(1, it.front + (it.inside ? dt : -dt) * 4))
+  it.sign = it.inside ? inThere : outThere
   // For whoever plays the music: this is the quietest place of the land.
   it.land.state.inBob = it.inside
   if (it.inside) {
