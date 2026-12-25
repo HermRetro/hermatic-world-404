@@ -49,8 +49,7 @@ const skyline = [
   [55, 2],
   [62, 1],
   [70, 2],
-  [77, 1],
-  [81, 0],
+  [81, 1],
   [92, 2],
   [97, 1],
   [106, 2],
@@ -88,6 +87,7 @@ export const rooms = [
   duct,
   snow,
   standby,
-  ...rock.map((room) => (room.at[1] ? room : crowned(room))),
+  // The crest of the summit goes on into the room beside it. Nobody ever walks there.
+  ...rock.map((room) => (room.at[1] ? room : crowned({ ...room, fine: ['edge 39,0'] }))),
   ...slope,
 ]

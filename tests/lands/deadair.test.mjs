@@ -73,6 +73,16 @@ test('Whoever stands where a hill comes is lifted onto it', () => {
   assert.ok(h.ground && rowOf(h.y) < 68, where(h))
 })
 
+test('Whoever saved in the green room wakes up there, and not in the hill of the Weather', () => {
+  const { w, h, land, run } = open('deadair', at(67, 76))
+  run('', 1)
+  assert.equal(w.plane.filled(h.x, h.y - 14, h.y - 2), false)
+  assert.equal(where(h), '67,76')
+  assert.notEqual(channelOf(land.state), 1)
+  run('right', 30)
+  assert.ok(h.x > at(68, 76).x, where(h))
+})
+
 test('She is seen to stand only after a moment, and where she came down stays to be seen', () => {
   const { w, h, land, run } = open('deadair', at(97, 94))
   run('right', 40)

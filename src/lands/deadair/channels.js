@@ -4,7 +4,16 @@ import { programmes } from './rooms/programmed.js'
 // and 5 for the last click, `slip` is 1 while the birds are up and the reception has slipped to the next channel.
 // `shown` is the page that follows from both, and the only thing the ground itself reads. `tuned` is how far the
 // picture behind the programme has come up while she stands, 0 to 1.
-export const first = { knob: 1, slip: 0, shown: 'now', turned: -9, moved: -9, tuned: 0, foot: null }
+export const first = {
+  knob: 1,
+  slip: 0,
+  shown: 'now',
+  turned: -9,
+  moved: -9,
+  tuned: 0,
+  foot: null,
+  met: false,
+}
 /** How long a new picture takes to be written from top to bottom. */
 export const sweep = 0.35
 // A knob is not turned faster than this.
@@ -55,9 +64,25 @@ export function leaving(land, w) {
 const inside = ({ left, top, right, bottom }, { x, y }) =>
   x > left - 32 && x < right + 32 && y > top - 64 && y < bottom + 64
 
+// The channel is not in a save. Whoever wakes up where a hill stands on the first one finds the first programme
+// on which there is room, and nothing has moved.
+function wakes(land, w) {
+  const { state } = land
+  const { x, y, old } = w.hero
+  state.met = true
+  const buried = () => w.plane.filled(Math.round(x), Math.round(y) - 14, Math.round(y) - 2, !!old)
+  if (old || !buried()) return
+  for (const [n, shown] of programmes.entries()) {
+    Object.assign(state, { knob: n + 1, shown })
+    if (!buried()) return
+  }
+  Object.assign(state, { knob: 1, shown: programmes[0] })
+}
+
 export function step(land, w, dt) {
   const { state } = land
   const h = w.hero
+  if (!state.met && inside(land, h)) wakes(land, w)
   show(land, w)
   if (!inside(land, h)) {
     // It is not remembered. Whoever comes in finds the Weather.
