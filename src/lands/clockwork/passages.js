@@ -78,7 +78,7 @@ export const passages = [
   // The pendulum, for ever.
   bob({ id: 'bob', x: 8240, y: 340 }),
   // Down from the Face, once the clock goes.
-  at(96, 37, goingWeight({ id: 'weight', when: 'hour', to: [0, 20], dx: -8 })),
+  at(96, 37, goingWeight({ id: 'weight', when: 'hour', to: [0, 20], dx: -8, free: true })),
   // To the lowest floor, and nobody knows how it came loose.
   at(101, 75, coil({ id: 'coil', to: threeTurns })),
 

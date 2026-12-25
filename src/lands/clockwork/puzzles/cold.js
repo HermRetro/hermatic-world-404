@@ -2,6 +2,7 @@ import { listener } from '../../kit/parts/tapes/listener.js'
 import { pour } from '../../kit/parts/currents/pour.js'
 import { vessel } from '../../kit/parts/water/vessel.js'
 import { at } from '../../kit/place.js'
+import { blowoff } from '../parts/blowoff.js'
 import { curtain } from '../parts/curtain.js'
 import { footprints } from '../parts/footprints.js'
 import { bands, icefall } from '../parts/icefall.js'
@@ -55,4 +56,10 @@ export const letTheColdIn = [
 
   // Another way to wake it: it likes one tune.
   at(4, 73, listener({ id: 'horn', tune: 'ember', form: 'horn', sets: 'heat' })),
+
+  // Warm as far as the pipes go: down in the Case as well.
+  at(86, 51, blowoff({ nth: 0 })),
+  at(106, 76, blowoff({ nth: 1 })),
+  at(134, 76, blowoff({ nth: 3 })),
+  at(156, 51, blowoff({ nth: 2 })),
 ]

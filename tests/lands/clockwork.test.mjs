@@ -15,7 +15,7 @@ const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 const start = (col, row, more) => open('clockwork', { ...at(col, row), ...more })
 
 // Until the puzzles are there, these signals have nobody who sets them.
-const later = ['gate', 'lift', 'hour', 'green-room', 'hollow', 'errand', 'beat', 'cuckoo-up']
+const later = ['hollow', 'errand', 'snow-door']
 
 test('Its maps have no faults but the signals its puzzles will set', () => {
   const faults = check(def).filter((one) => one.level === 'error')

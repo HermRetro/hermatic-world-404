@@ -1,5 +1,6 @@
 import { at } from '../../kit/place.js'
 import { bowler } from '../parts/bowler.js'
+import { lifeline } from '../parts/lifeline.js'
 import { cog } from '../parts/cog.js'
 import { pin } from '../parts/pin.js'
 import { train } from '../parts/train.js'
@@ -31,5 +32,7 @@ export const oneTooMany = [
   at(106, 37, cog({ id: 'wheel-t', hangs: 'pin-t', tone: 'polished' })),
   at(108, 37, cog({ id: 'wheel-u', hangs: 'pin-u', tone: 'polished' })),
   at(107, 37, cog({ id: 'wheel-m', hangs: 'pin-m', tone: 'polished', ribbon: true, after: 'hour' })),
+  // Down at his bench Mott hears it go, and lets down a rope from the room that turns.
+  at(58, 70, lifeline({ id: 'lifeline', when: 'hour', h: 218 })),
   at(107, 37, bowler({ id: 'bowler', on: 'pin-m', up: 38 })),
 ]

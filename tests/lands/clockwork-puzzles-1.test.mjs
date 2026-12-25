@@ -409,3 +409,44 @@ test('Puzzle 5: the treadwheel has one wheel too many, and moves the hour of the
   run('', 60)
   assert.ok(thing('bowler').there)
 })
+
+test('Puzzle 3: nobody catches the drummer, but left unwound he sits down and gives up his key', () => {
+  const world = start(188, 36)
+  const { w, h, run, thing, land, walk, use, reload } = world
+  const he = thing('drummer')
+  // She stands in his way and grabs for the key, five times.
+  for (let n = 0; n < 5; n++) {
+    use('Take')
+    run('', 40)
+  }
+  assert.ok(!w.on(land, 'item:key') && he.pace === 1)
+  // The wheel out for a moment only: he slows, and is wound again.
+  walk(194)
+  use('Take')
+  run('', 200)
+  assert.ok(he.pace < 0.6 && !he.sat)
+  use('Hang')
+  run('', 200)
+  assert.ok(he.pace === 1 && !he.sat)
+  use('Take')
+  run('', 120 * 12)
+  assert.ok(he.sat === 1 && w.kept(he) && w.on(land, 'drummer'))
+  // Hung back it winds nobody any more.
+  use('Hang')
+  run('', 300)
+  assert.equal(he.sat, 1)
+  reload()
+  assert.equal(he.sat, 1)
+  walk(188)
+  use('Take')
+  assert.ok(w.on(land, 'item:key'))
+  run('', 60)
+  // With it she can wind him: ten seconds, and a bow.
+  use('Wind')
+  run('', 200)
+  assert.equal(w.target(h)?.label, undefined)
+  run('', 120 * 11)
+  assert.equal(w.target(h)?.label, 'Wind')
+  reload()
+  assert.ok(w.on(land, 'item:key') && he.sat === 1)
+})

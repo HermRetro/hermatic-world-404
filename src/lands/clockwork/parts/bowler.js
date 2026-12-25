@@ -1,6 +1,6 @@
 import { still } from '../../kit/paint/decor.js'
 
-// Mott's bowler. Once the prize wheel is gone and nobody is looking he hangs it on the empty pin, and under it is
+// Mott's bowler. Once the prize wheel is gone for good and nobody is looking he hangs it on the empty pin, and under it is
 // the file he has been asking Min for.
 const R = Math.round
 const ink = '#17101c'
@@ -33,7 +33,9 @@ const kind = {
   },
   step(it, w) {
     it.pin ??= it.land.things.find((one) => one.name === it.on)
-    if (it.pin.has) it.there = false
+    it.prize ??= it.land.things.find((one) => one.hangs === it.on)
+    const back = Math.hypot(it.prize.x - it.x, it.prize.y - it.y) < 60
+    if (it.pin.has || back) it.there = false
     else if (!it.there && w.on(it.land, 'hour'))
       it.there = Math.hypot(w.hero.x - it.x, w.hero.y - it.y) > far
   },
