@@ -344,3 +344,51 @@ test('14: the band on his foot, turned upright, opens the wall beside the cabine
   walk(game, 2)
   assert.ok(col(h) < 3)
 })
+
+test('13: with the main open the tub carries her up to the shelf, and without it nothing does', () => {
+  const dry = at(67, 74)
+  const low = dry.thing('tub').y
+  dry.run('', 60)
+  dry.run('down', 900)
+  assert.equal(dry.w.carried, null)
+  assert.ok(Math.abs(row(dry.thing('burrows-2')) - 68) < 0.2, 'it sleeps on')
+  dry.run('jump', 60)
+  assert.ok(!dry.w.found.has('square:burrows-2'))
+  const game = at(57, 73, { found: ['on:waterworks/main'] })
+  const { w, h, run, thing } = game
+  run('', 500)
+  assert.ok(thing('tub').y < low - 60, 'it floats up here')
+  // Out onto the bank, on to the tub, and up through the boards.
+  run('right+jump', 60)
+  run('', 30)
+  run('right', 200, () => col(h) > 64.5)
+  for (let i = 0; i < 6 && h.ground !== thing('tub'); i++) {
+    run('right+jump', 60, () => h.x > thing('tub').x - 6)
+    run('', 40)
+  }
+  assert.ok(h.ground === thing('tub'), 'on the tub ' + col(h) + ',' + row(h))
+  run('jump', 60)
+  run('', 40)
+  assert.ok(Math.abs(row(h) - 68) < 0.1, 'on the shelf ' + col(h) + ',' + row(h))
+  run('down', 400)
+  assert.ok(w.found.has('square:burrows-2'), 'it wakes')
+  // It follows her to the ward, and the bed is whole.
+  go(game, 101, 72)
+  run('', 600)
+  assert.ok(w.found.has('home:burrows-2'))
+})
+
+test('13: she swims across the full bath both ways, and out of it', () => {
+  const game = at(57, 73, { found: ['on:waterworks/main'] })
+  const { h, run } = game
+  run('', 500)
+  run('right+jump', 60)
+  run('', 30)
+  const dry = (way, c) => () => h.ground && (way > 0 ? col(h) > c : col(h) < c)
+  run('right', 700, () => col(h) > 71)
+  for (let i = 0; i < 8 && !dry(1, 73)(); i++) run('right+jump', 60, dry(1, 73))
+  assert.ok(col(h) > 73 && row(h) < 72.2, col(h) + ',' + row(h))
+  run('left', 900, () => col(h) < 60.8)
+  for (let i = 0; i < 8 && !dry(-1, 60)(); i++) run('left+jump', 60, dry(-1, 60))
+  assert.ok(col(h) < 60 && row(h) < 73.2, col(h) + ',' + row(h))
+})
