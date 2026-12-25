@@ -287,7 +287,8 @@ function lay(b, leaf, look, w, h) {
 }
 
 const drawings = new WeakMap()
-function drawing(leaf, name, W) {
+/** A leaf as it lies open in a view `W` wide: `{ w, h, image }`. */
+export function drawing(leaf, name, W) {
   let done = drawings.get(leaf)
   if (done?.W === W) return done
   const { w, h } = spread(leaf, name, W)

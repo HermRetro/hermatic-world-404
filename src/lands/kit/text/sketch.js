@@ -40,6 +40,54 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
         line(points[i - 2], points[i - 1], points[i], points[i + 1])
       return pen
     },
+    /** The same, but round at every point. */
+    curve(points) {
+      const at = (i, n) => points[2 * Math.max(0, Math.min(points.length / 2 - 1, i)) + n]
+      const round = [points[0], points[1]]
+      for (let i = 0; i < points.length / 2 - 1; i++) {
+        const parts = Math.max(
+          2,
+          Math.ceil(Math.hypot(at(i + 1, 0) - at(i, 0), at(i + 1, 1) - at(i, 1)) / 5),
+        )
+        for (let part = 1; part <= parts; part++) {
+          const u = part / parts
+          for (const n of [0, 1]) {
+            const [a, p, q, z] = [at(i - 1, n), at(i, n), at(i + 1, n), at(i + 2, n)]
+            const bend = 2 * a - 5 * p + 4 * q - z + (3 * p - a - 3 * q + z) * u
+            round.push(Math.round((2 * p + (q - a + bend * u) * u) / 2))
+          }
+        }
+      }
+      return pen.path(round)
+    },
+    /** Dots along a line through many points, `gap` apart. */
+    dotted(points, gap = 4) {
+      let rest = 0
+      for (let i = 2; i < points.length; i += 2) {
+        const [x, y] = [points[i - 2], points[i - 1]]
+        const long = Math.hypot(points[i] - x, points[i + 1] - y)
+        for (; rest <= long; rest += gap)
+          dab(x + ((points[i] - x) * rest) / long, y + ((points[i + 1] - y) * rest) / long)
+        rest -= long
+      }
+      return pen
+    },
+    /** Fills the shape between many points. */
+    fill(points) {
+      const rows = points.filter((_, n) => n % 2)
+      for (let y = Math.min(...rows); y <= Math.max(...rows); y++) {
+        const cuts = []
+        for (let i = 0; i < points.length; i += 2) {
+          const [x, v] = [points[i], points[i + 1]]
+          const [X, V] = [points[(i + 2) % points.length], points[(i + 3) % points.length]]
+          if (v <= y !== V <= y) cuts.push(x + ((y - v) / (V - v)) * (X - x))
+        }
+        cuts.sort((a, z) => a - z)
+        for (let i = 0; i + 1 < cuts.length; i += 2)
+          b.d(tone, Math.round(cuts[i]), y, Math.max(1, Math.round(cuts[i + 1]) - Math.round(cuts[i])))
+      }
+      return pen
+    },
     box(x, y, w, h) {
       return pen.path([x, y, x + w, y, x + w, y + h, x, y + h, x, y])
     },
@@ -47,6 +95,15 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
       const steps = Math.max(10, Math.round(r * 5))
       for (let i = 0; i < steps; i++) {
         const a = (i / steps) * Math.PI * 2
+        dab(x + Math.round(Math.cos(a) * r), y + Math.round(Math.sin(a) * ry))
+      }
+      return pen
+    },
+    /** A part of a ring, from one angle to another: 0 is right, 90 is down. */
+    arc(x, y, r, from, to, ry = r) {
+      const steps = Math.max(2, Math.round((Math.abs(to - from) / 360) * Math.max(r, ry) * 7))
+      for (let i = 0; i <= steps; i++) {
+        const a = ((from + ((to - from) * i) / steps) / 180) * Math.PI
         dab(x + Math.round(Math.cos(a) * r), y + Math.round(Math.sin(a) * ry))
       }
       return pen
@@ -65,6 +122,14 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
     },
     words(text, x, y, options = {}) {
       write(b, text, x, y, { color: tone, font: 'small', ...options })
+      return pen
+    },
+    /** A painted picture glued to the paper. `picture` gets a brush with its zero at `x`, `y`. */
+    glue(x, y, picture) {
+      b.ctx.save()
+      b.ctx.translate(x, y)
+      picture(b)
+      b.ctx.restore()
       return pen
     },
     /** Her, about as high as a thumb. `x`, `y` are her feet. */
