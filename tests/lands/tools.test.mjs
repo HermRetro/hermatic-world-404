@@ -8,6 +8,7 @@ import { explore } from '../../tools/lands/explore.mjs'
 import { blank, frame, loadAll, plansOf, ruled, whereIs } from '../../tools/lands/read.mjs'
 import { picture } from '../../tools/lands/picture.mjs'
 import { planOf, worldPlan } from '../../tools/lands/plan.mjs'
+import { roam } from '../../tools/lands/roam.mjs'
 import { sketch } from '../../tools/lands/sketch.mjs'
 import { counted } from '../../tools/lands/walker.mjs'
 import bench from './benches/explore.js'
@@ -309,4 +310,34 @@ test('The umbrella and the cable carry her over the gap, the handheld opens the 
   assert.deepEqual(names(explore(bench, { gear: ['umbrella'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['cable'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['handheld'] })), ['far'])
+})
+
+// ---- somebody who does not know what anything is for
+
+test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
+  const trap = {
+    paint() {},
+    prompt: () => 'Pull',
+    use() {
+      throw Error('the string came off')
+    },
+  }
+  const def = one(map([20, 17, 'a']), { a: { kind: trap, w: 40, h: 30 } })
+  const tried = () => roam(def, { seconds: 20, seed: 4 })
+  const { errors, visited } = tried()
+  assert.equal(errors.length, 1)
+  assert.match(errors[0].text, /the string came off/)
+  assert.match(errors[0].keys, /use/)
+  assert.ok(visited.size > 12)
+  assert.deepEqual(tried().errors, errors)
+})
+
+test('The random player says where she cannot get away', () => {
+  const rows = blank().map((row) => row.replaceAll('.', '#'))
+  for (const r of [15, 16, 17]) rows[r] = rows[r].slice(0, 20) + '.' + rows[r].slice(21)
+  const { lives } = roam(one(rows.join('\n')), { seconds: 40 })
+  assert.deepEqual(
+    lives.map(({ stuck }) => !!stuck),
+    [true],
+  )
 })
