@@ -26,7 +26,8 @@ export const shed = [
 &&&&&&&&&&--..&&&&&&&&&&&&&&&&&&&&&&####
 `,
   },
-  // A wall of wheels up to the roof. Hole to the Parlour in columns 58 to 61, the gallery at 31.
+  // A wall of wheels up to the roof. Hole to the Parlour in columns 58 to 61, the gallery at 31. Two boards in the
+  // hole are the way out for whoever has a wheel on her head.
   {
     at: [1, 1],
     dark: 0.45,
@@ -49,7 +50,7 @@ export const shed = [
 ....................................####
 %%%%%%%%%%%%%%%%%%..$.%%%%%%%%%%%%%%####
 ############======..$.======############
-############======..$.======############
+############======..$-======############
 ############======..$.======############
 `,
   },

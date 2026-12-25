@@ -162,13 +162,15 @@ const kind = {
     } else if ((it.looks = (it.looks ?? 0) + dt) > 1.8) {
       it.sat = 0.01
       w.noise('settle', it.at.x, it.y)
-      w.noise('clink', it.at.x, it.y - 20, { pitch: 0.8 })
+      w.noise('spoon', it.at.x, it.y - 20, { pitch: 0.8 })
       w.set(it.land, 'drummer', true, true)
       done(w, it, { x: it.at.x, y: it.y - 24 })
     }
     place(it)
   },
   prompt(it, w) {
+    // While the soldiers march she wants her hands for the tune, and he only has eyes for them.
+    if (w.on(it.land, 'watch')) return null
     if (!it.sat) return it.word
     if (!w.on(it.land, 'item:key')) return it.word
     return w.time - it.wound > plays + bows ? 'Wind' : null

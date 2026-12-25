@@ -43,7 +43,7 @@ const kind = {
   use(it, w) {
     it.tipped = w.time
     w.noise('cloth', it.x, it.y)
-    w.noise('clink', it.x, it.y, { pitch: 1.3 })
+    w.noise('spoon', it.x, it.y, { pitch: 1.3 })
     // What Mott says to it is for whoever has him talk.
     w.set(it.land, 'file', true, true)
     return 'operate'

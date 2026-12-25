@@ -14,7 +14,7 @@ const small = (name, w, h, paint) =>
     onLand(it, world, speed) {
       if (speed < 40 || world.time - (it.rang ?? -1) < 0.15) return
       it.rang = world.time
-      world.noise('clink', it.x, it.y, { volume: Math.min(1, speed / 260), pitch: it.pitch ?? 1 })
+      world.noise('porcelain', it.x, it.y, { volume: Math.min(1, speed / 260), pitch: it.pitch ?? 1 })
     },
   })
 

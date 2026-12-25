@@ -61,6 +61,23 @@ test('Puzzle 1: she is the axle that is missing, and the gate goes up a notch wi
   assert.equal(w.carried?.name, 'wheel-a')
 })
 
+test('Whoever falls into the hole with a wheel on her head gets out again with it', () => {
+  const { w, h, run, thing, walk } = start(57, 36)
+  w.gear.tools.carry.lift(thing('wheel-a'))
+  walk(59, -4)
+  run('', 120)
+  assert.ok(rowOf(h.y) === 43 && w.carried, where(h))
+  run('left+jump', 60)
+  run('', 60)
+  assert.equal(where(h), '58,40')
+  run('right+jump', 60)
+  run('', 60)
+  assert.equal(where(h), '61,38')
+  run('right+jump', 70)
+  run('', 30)
+  assert.ok(rowOf(h.y) === 36 && colOf(h.x) > 61 && w.carried, where(h))
+})
+
 /** Takes a wheel off a pin and hangs it on another. */
 function shift(world, from, to) {
   const { thing, w, to: go, run } = world
