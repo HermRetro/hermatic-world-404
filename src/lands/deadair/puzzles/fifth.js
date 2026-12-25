@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { page } from '../../kit/parts/finds/page.js'
+import { note } from '../../kit/parts/notes/note.js'
 import { oldSeat, starChart, twinkle } from '../parts/alcove.js'
 import { sol } from './sol.js'
 
@@ -17,5 +17,5 @@ export const fifth = [
   ].map(([col, row], n) =>
     at(col, row, twinkle({ id: 'star-' + n, dy: 5, page: 'fifth', beat: n * 1.7 })),
   ),
-  at(50, 49, page({ id: 'page:sol-1' })),
+  at(50, 49, note({ id: 'page:sol-1', lies: 'leaning' })),
 ]

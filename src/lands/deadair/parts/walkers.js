@@ -105,7 +105,7 @@ function footOf(it, way, [at, phase]) {
 function sounds(it, w) {
   for (const [n, leg] of legs.entries()) {
     const [, up] = footOf(it, 1, leg)
-    if (it.feet[n] > 0 && up === 0) w.noise('step', it.x, yOf(ground), { quiet: true, pitch: 0.5 })
+    if (it.feet[n] > 0 && up === 0) w.noise('heron-step', it.x, yOf(ground), { quiet: true, pitch: 0.5 })
     it.feet[n] = up
   }
 }

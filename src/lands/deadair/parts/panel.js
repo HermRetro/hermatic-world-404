@@ -25,7 +25,7 @@ const sent = (w, it) => w.on(it.land, 'carrier')
 // The lid over a hole trembles while the reception slips: nothing goes in.
 function shiver(it, w) {
   it.shiver = 0.5
-  w.noise('rattle', it.x, it.y)
+  w.noise('clack', it.x, it.y)
   return 'locked'
 }
 

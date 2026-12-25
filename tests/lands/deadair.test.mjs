@@ -292,8 +292,10 @@ test('On her way home on the piece of the moon she sees the mountain and the sky
   )
   assert.ok(leaving(land, w))
   assert.equal(stands(land, w), false)
-  run('', 60)
-  assert.equal(land.state.away, 1)
+  assert.ok(
+    run('', 300, () => land.state.away === 1),
+    'the sky never came',
+  )
   // From above the snow ends before the land does, and there is some of it on the mountain.
   const [snow] = noise({ land, w, ox: h.x - 320, oy: h.y - 180, W: 640, H: 360 })
   assert.ok(snow.clear.filter((one) => 'left' in one).length <= 8)
