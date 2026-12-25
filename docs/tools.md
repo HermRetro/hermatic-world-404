@@ -81,7 +81,7 @@ node tools/lands/tour.mjs
 node tools/lands/tour.mjs burrows marsh --without gear:umbrella
 ```
 
-`through.mjs` lets her come into a land by every way that leads there, first with nothing in her hands: she has to find a way out again. Then she comes with every tool, tape and letter and with everything other lands could have done for this one, and has to get into every room and to all the land has promised. What she never got is listed, with the reason.
+`through.mjs` lets her come into a land by every way that leads there, first with nothing in her hands: she has to find a way out again. Then she comes with every tool, tape and letter and with everything other lands could have done for this one, and has to get into every room and to all the land has promised. What she never got is listed, with the reason. The lines of `tests/lands/ways` say what only a thought finds out; a great square that sails home is named there by its signal, `road/home-marsh`.
 
 `tour.mjs` sets out from a new game. She goes into every land that is open to her, keeps what she finds, opens or is given there, and goes back wherever something new helps, until nothing new is left. What every round brought is the shape of the adventure, and what she never got is a fault in it. `--without` leaves something lying, to see what hangs on it.
 

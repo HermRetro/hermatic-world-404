@@ -37,7 +37,8 @@ export function promisesOf(id) {
   return [
     ...placed('square:', 'lies'),
     ...placed('hole:', 'home'),
-    ...named('great square:', greats[id] && [id]),
+    // By the signal that it sets once it is home.
+    ...named('road/home-', greats[id] && [id]),
     ...named('great hole:', id === 'road' ? Object.keys(greats).filter((art) => greats[art].home) : []),
     ...fires.filter(({ land }) => land === id),
     // Where she stands there. The post, the pole or the platform itself is a few steps beside it.
@@ -72,7 +73,7 @@ export function namesOf(it) {
     kind.square && art && 'square:' + art,
     made(kind, cut) && art && 'hole:' + art,
     kind === wound && 'great hole:' + art,
-    made(kind, heavy) && art && 'great square:' + art,
+    made(kind, heavy) && art && 'road/home-' + art,
     kind.net && it.stop && 'stop:' + kind.net + '/' + it.stop,
     fire && 'fire:' + it.land.id + '-' + fire,
     name === 'tape-' + it.tune && 'tape:' + it.tune,
@@ -94,7 +95,7 @@ function belongings(land) {
 // Rewards and what lies in a drawer are no things yet. They are named where they are made.
 const makers = { square: 'square', hole: 'hole', tape: 'tape', sky: 'skySquare', sent: 'letterFor' }
 function mentions(source, name) {
-  const [, kind, own] = /^([^:]*):(.*)$/.exec(name)
+  const [, kind, own] = /^([^:]*):(.*)$/.exec(name) ?? []
   const made = makers[kind] && new RegExp('\\b' + makers[kind] + "\\(\\{[^}]*'" + own + "'")
   return source.includes("'" + name + "'") || !!made?.test(source)
 }
