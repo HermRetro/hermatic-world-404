@@ -23,27 +23,28 @@ export default { id: 'burrows', at: [-3280, 644], rooms, look, things }
 
 Everything a definition may hold. Only `id`, `at`, `rooms` and `look` are needed.
 
-| field                                               | what it does                                                                                                               |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `at: [x, y]`                                        | upper left corner in the world, on the grid; without rooms `bounds: [left, top, right, bottom]`                            |
-| `things: [...]`                                     | things without a letter in a map; lists may lie in lists                                                                   |
-| `texts`                                             | the object that names in `line:` of people are looked up in                                                                |
-| `ground(land, w)`                                   | before anything stands there, also after loading: put first values and changed squares back                                |
-| `start(land, w)`                                    | after all things have started, when the land is raised and when a game is loaded                                           |
-| `step(land, w, dt)`                                 | every step while the land is loaded, before its things, also when she is far away                                          |
-| `beat(w, land)`                                     | once when the clock strikes 4:04                                                                                           |
-| `fresh: { name: value }`                            | what `land.kept` begins with: numbers, short texts, booleans or lists of them, kept in the save; stay under 200 characters |
-| `page(x, y, w, land)`                               | name of the page that shows there; nothing means `'now'`                                                                   |
-| `behind(name, w, land)`                             | page the handheld shows over that page; left out it is `then`                                                              |
-| `dark`                                              | 0 to 1 or `(w, h) => 0..1`, for rooms that say nothing themselves                                                          |
-| `natural: new Set([1, 4, 5])`                       | materials whose steps are smoothed into slopes                                                                             |
-| `grip(x, y, w, land)`                               | how the ground holds, 0 (ice) to 1, or `{ grip, slide }` with px/s down a slope; nothing is 1                              |
-| `sky(w, land)`                                      | null, or what is different here: `{ hour, night, fog, rain, snow, wind, stars }`                                           |
-| `music`                                             | list of tunes and moods or `(w, land) => list`; see the chapter look-and-sound                                             |
-| `sound: { like, air, steps }`                       | how the place sounds; `steps` by number of material                                                                        |
-| `steps: true`                                       | her feet are called out for creatures: `step` every 44 px, `land` after a fall, nothing when she crawls                    |
-| `hears: { speed, wet, rings, deaf(x, y, w, land) }` | here a sound needs time to arrive                                                                                          |
-| `withBackdrop(def, { layers, actors, front })`      | not a field but a wrapping of the whole definition, for far places that move (`kit/behind/`)                               |
+| field                                               | what it does                                                                                                                   |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `at: [x, y]`                                        | upper left corner in the world, on the grid; without rooms `bounds: [left, top, right, bottom]`                                |
+| `things: [...]`                                     | things without a letter in a map; lists may lie in lists                                                                       |
+| `texts`                                             | the object that names in `line:` of people are looked up in                                                                    |
+| `ground(land, w)`                                   | before anything stands there, also after loading: put first values and changed squares back                                    |
+| `start(land, w)`                                    | after all things have started, when the land is raised and when a game is loaded                                               |
+| `step(land, w, dt)`                                 | every step while the land is loaded, before its things, also when she is far away                                              |
+| `beat(w, land)`                                     | once when the clock strikes 4:04                                                                                               |
+| `fresh: { name: value }`                            | what `land.kept` begins with: numbers, short texts, booleans or lists of them, kept in the save; stay under 200 characters     |
+| `page(x, y, w, land)`                               | name of the page that shows there; nothing means `'now'`                                                                       |
+| `behind(name, w, land)`                             | page the handheld shows over that page; left out it is `then`                                                                  |
+| `dark`                                              | 0 to 1 or `(w, h) => 0..1`, for rooms that say nothing themselves                                                              |
+| `sinks: true`                                       | for a land in the sky: its rocks go on below the lowest row, where clouds hide them, and `check.mjs` does not call them adrift |
+| `natural: new Set([1, 4, 5])`                       | materials whose steps are smoothed into slopes                                                                                 |
+| `grip(x, y, w, land)`                               | how the ground holds, 0 (ice) to 1, or `{ grip, slide }` with px/s down a slope; nothing is 1                                  |
+| `sky(w, land)`                                      | null, or what is different here: `{ hour, night, fog, rain, snow, wind, stars }`                                               |
+| `music`                                             | list of tunes and moods or `(w, land) => list`; see the chapter look-and-sound                                                 |
+| `sound: { like, air, steps }`                       | how the place sounds; `steps` by number of material                                                                            |
+| `steps: true`                                       | her feet are called out for creatures: `step` every 44 px, `land` after a fall, nothing when she crawls                        |
+| `hears: { speed, wet, rings, deaf(x, y, w, land) }` | here a sound needs time to arrive                                                                                              |
+| `withBackdrop(def, { layers, actors, front })`      | not a field but a wrapping of the whole definition, for far places that move (`kit/behind/`)                                   |
 
 ### Rooms
 
@@ -85,7 +86,7 @@ Letters and digits are things from the room's `things`. Their square is open and
 
 ### Look
 
-`look` holds `materials: { 1: earth({}), 2: masonry({}), 3: timber({}) }`, `back: backing({})` and `backs` for the walls, `passes: [fittings(), growth({})]` (needed, painted into the ground once), `water`, `backdrop(ctx, scene)` behind open air, `life(ctx, scene)` on the ground, `front(ctx, scene)` before her, `screen(scene)` for effects, `wave(call, w)` for the colour of rings and `pages: { night: { ... } }` for what differs on a page. `burrows/look.js` is a short example; the chapter look-and-sound explains each of them, the brush and the lamps.
+`look` holds `materials: { 1: earth({}), 2: masonry({}), 3: timber({}) }`, `back: backing({})` and `backs` for the walls, `passes: [fittings(), growth({})]` (needed, painted into the ground once), `water`, `air: false` for no beams, mist and motes of the old road's woods, `backdrop(ctx, scene)` behind open air, `life(ctx, scene)` on the ground, `front(ctx, scene)` before her, `screen(scene)` for effects, `wave(call, w)` for the colour of rings and `pages: { night: { ... } }` for what differs on a page. `burrows/look.js` is a short example; the chapter look-and-sound explains each of them, the brush and the lamps.
 
 ### Switched on, loaded, left
 
@@ -137,7 +138,6 @@ She runs at full speed after 8 px and stops within 3. Jump still works 0.08 s af
 
 | the far side is | empty hands  | a crate      | a stone   |
 | --------------- | ------------ | ------------ | --------- |
-| 4 up            | 3 / 4 / 5    | 2 / 3 / 4    | no        |
 | 3 up            | 6 / 7 / 7    | 5 / 6 / 7    | 3 / 4 / 4 |
 | 2 up            | 7 / 8 / 8    | 6 / 7 / 7    | 4 / 5 / 5 |
 | 1 up            | 7 / 9 / 9    | 6 / 7 / 8    | 4 / 5 / 6 |
@@ -148,25 +148,25 @@ She runs at full speed after 8 px and stops within 3. Jump still works 0.08 s af
 
 | limits                                             | works | does not |
 | -------------------------------------------------- | ----- | -------- |
-| a wall she jumps up, in squares                    | 4     | 5        |
+| a wall she jumps up, in squares                    | 3     | 4        |
 | the same with a stone on her head                  | 3     | 4        |
 | boards overhead she jumps up through               | 3     | 4        |
 | thorns on the floor she jumps over                 | 6     | 8        |
 | a rope that ends so many squares over the floor    | 5     | 6        |
 | from one rope to the next and no lower, in columns | 8     | 9        |
-| out of the water onto a ledge above it             | 1     | 2        |
+| out of the water onto a ledge above it             | 2     | 3        |
 | open rows she walks through                        | 3     | 2        |
 | open rows she crawls through                       | 2     | 1        |
 | open rows in which the umbrella opens              | 5     | 4        |
 | a leap with the umbrella, level                    | 15    | 17       |
 | the same onto a ledge 2 squares higher             | 11    | 13       |
 
-So **a wall she must not climb is 5 squares high**, not 4: she gets up 4 from a standing jump, with a crate too, though it looks like a near miss. A comfortable step up is 3.
+So **a step up is 3 squares, and a wall she must not climb is 4**: her jump rises nearly as far, but no corner helps her over the last pixels.
 
 - **Low places.** She walks through 3 open rows, also with a load on her head. Through 2 rows she crawls with Down held; a stone fits, a crate falls off. Jumping under 3 rows lifts her 14 px, under 4 rows 30, under 5 rows 46.
 - **Ground.** She walks up and down slopes of 45 degrees at full speed, on `/`, `[` and on stairs of `#`. A step of one square in built ground has to be jumped, one of two in natural ground as well. She runs over a hole one square wide and falls through when she stands still on it.
 - **Down** makes her crawl while she goes and sit when she stands and it is held for 0.2 s. Tapped on boards it drops her through; with Jump at once.
-- **Water.** From two squares deep she swims, her feet 19 px under the skin. Out of it she reaches a ledge level with the water row or one above it: for more, lead steps, a slope or a rope into the water. A crate carries her. With a stone she walks on the bottom and cannot come out except by a slope or by dropping it.
+- **Water.** From two squares deep she swims, her feet 19 px under the skin. Out of it she jumps onto a ledge up to 2 squares above its surface, for more she needs steps, a slope or a rope that reaches into the water. A crate carries her. With a stone she walks on the bottom and cannot come out except by a slope or by dropping it.
 - **Ropes.** She takes one within 8 px of its middle, with Up from the ground if it ends no higher than one square above, else out of a jump. She jumps off it 7 squares wide and 50 px high, and to a rope 12 columns away if she may land 8 rows lower. `|` leaves her hanging at its end, `$` lets her stand on top: let a rope reach two rows over the floor it leads to, or use `$`. She does not climb with a load.
 - **Umbrella** (`gear:umbrella`). Up held on the ground opens it. In a jump it opens at once when she lets go of Jump and presses it again near the top; only held, it opens when she already falls fast, which is too late for a gap. Leaps of 13 squares are easy on the level, 11 to one square up, 9 to two up; to three up 8 is hard. Falling she goes 2.3 squares to the side for each one down. Above her feet it needs 5 open rows. Not with a load.
 - **Cable** (`gear:cable`): 144 px long, nine squares. **Handheld** (`gear:handheld`): shows the page `then`, and she goes on it while she looks. **E** takes the nearest thing within 14 px. With Down held it lays down what is in her hands.

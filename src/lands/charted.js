@@ -23,12 +23,12 @@ export function afresh() {
   charts = new WeakMap()
 }
 
-/** The squares of a land and its hidden corners, or null while nothing of it is here. */
+/** The squares of a land and its hidden corners, or null while nothing of it is here or built. */
 function landOf(w, id) {
   const raised = w.lands.get(id)
   if (raised) return raised
   const def = landPack(id)?.default
-  if (!def?.rooms) return null
+  if (!def?.rooms.length) return null
   let land = sheets.get(def)
   if (!land) {
     land = { id, def, sheet: sheetOf(def.rooms, id) }

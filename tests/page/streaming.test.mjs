@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { chromium } from 'playwright-core'
-import { arrive } from '../helpers/site.mjs'
+import { arrive, patience } from '../helpers/site.mjs'
 import manifest from '../../dist/manifest.json' with { type: 'json' }
 
 // Serve the real export at a missing nested page. Stall only post-startup
@@ -22,7 +22,7 @@ async function open(t) {
     assert.deepEqual(errors, [])
   })
   page.on('pageerror', (e) => errors.push(e.message))
-  page.setDefaultTimeout(6500)
+  page.setDefaultTimeout(patience)
   await page.route('**/*', async (route) => {
     const { origin, pathname } = new URL(route.request().url())
     if (origin !== 'https://example.test') return route.abort()

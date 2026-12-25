@@ -3,42 +3,16 @@ import { coinsArt } from '../scene/coins.js'
 import { regions, totalCoins } from '../trails/atlas.js'
 import { action } from '../game/index.js'
 import { roomName } from '../interiors/visit.js'
+import { landNamed } from '../lands/places.js'
 import { chamber, hollow } from '../trails/regions/lantern-hollow.js'
-import { chart } from '../page/chart.js'
-import { location, map, stats } from './layers.mjs'
-
-const ink = '#10152e',
-  paper = '#fff3d6',
-  peach = '#ffcc87',
-  ice = '#acdfff'
+import { ice, key, paper, peach, text } from './ink.mjs'
 
 function place(g) {
   if (g.duration > 0) return g.notice
   if (g.away) return g.away.zone.name
   if (g.room) return roomName(g.room)
   if (g.trail === hollow) return chamber(g.hero)?.name ?? hollow
-  return g.trail || regions[g.region].name
-}
-
-function text(ctx, value, x, y, color = paper, centered = false, large = false) {
-  ctx.textAlign = centered ? 'center' : 'left'
-  ctx.textBaseline = 'top'
-  ctx.font = large ? '16px Retro' : '8px Retro'
-  ctx.fillStyle = ink
-  ctx.fillText(value, x, y + (large ? 2 : 1))
-  ctx.fillStyle = color
-  ctx.fillText(value, x, y)
-}
-
-function key(ctx, x, y, label) {
-  const d = pixels(ctx)
-  const w = label.length * 6 + 9
-  d('#10152ecf', x, y, w, 15)
-  d('#8692b6', x + 1, y, w - 2)
-  d('#606984', x + 1, y + 14, w - 2)
-  d('#8692b6', x, y + 1, 1, 13)
-  d('#606984', x + w - 1, y + 1, 1, 13)
-  text(ctx, label, x + 5, y + 4)
+  return landNamed(g.land)?.name ?? (g.trail || regions[g.region].name)
 }
 
 function clock(ctx, x, y, night) {
@@ -117,65 +91,4 @@ export function hud(ctx, g) {
     }
   }
   ctx.drawImage(hints, 0, 286)
-}
-
-function choice(ctx, value, x, y, selected) {
-  const d = pixels(ctx)
-  d(selected ? peach : '#515880', x - 43, y - 5, 87, 18)
-  d(selected ? '#382942' : '#171e3d', x - 42, y - 4, 85, 16)
-  if (selected) {
-    for (let j = 0; j < 4; j++) d(peach, x - 35 + j, y + j, 1, 7 - 2 * j)
-  }
-  text(ctx, value, x + 2, y, selected ? peach : paper, true)
-}
-
-// Only the celebration keeps animating behind the journal.
-let overlay
-export function journal(ctx, g, panel, selected, dirty) {
-  if (panel !== 'won') return drawJournal(ctx, g, panel, selected)
-  overlay ??= canvas(569, 320)
-  if (dirty) {
-    const layer = overlay.getContext('2d')
-    layer.clearRect(0, 0, overlay.width, overlay.height)
-    drawJournal(layer, g, panel, selected)
-  }
-  ctx.drawImage(overlay, 0, 0)
-}
-
-function drawJournal(ctx, g, panel, selected) {
-  const d = pixels(ctx)
-  const confirm = panel === 'confirm'
-  const won = panel === 'won'
-  const title = confirm
-    ? 'Reset adventure?'
-    : won
-      ? g.secret
-        ? 'All stars found!'
-        : 'Level found!'
-      : panel === 'map'
-        ? 'World map'
-        : 'Paused'
-  const top = won || confirm ? 101 : 14
-  const bottom = 320 - top
-  const left = won || confirm ? 97 : 18
-  const width = 569 - 2 * left
-  d('#080c1ea8', 0, 0, 569, 320)
-  d(ink, left - 2, top - 2, width + 4, bottom - top + 6)
-  d('#b8755e', left, top, width, bottom - top)
-  d('#202744', left + 1, top + 1, width - 2, bottom - top - 2)
-  d('#121933', left + 4, top + 4, width - 8, bottom - top - 8)
-  for (const x of [left + 2, left + width - 3]) {
-    for (const y of [top + 2, bottom - 3]) {
-      d(peach, x - 2, y, 5)
-      d(peach, x, y - 2, 1, 5)
-      d(paper, x, y)
-    }
-  }
-  text(ctx, title, 284, top + 13, peach, true, true)
-  chart(g)
-  text(ctx, location.textContent, 284, top + 34, paper, true)
-  if (!confirm && !won) ctx.drawImage(map, 32, top + 49)
-  text(ctx, stats.textContent, 284, bottom - 43, ice, true)
-  choice(ctx, confirm ? 'Cancel' : 'Continue', 234, bottom - 24, selected === 0)
-  choice(ctx, confirm ? 'Reset' : 'New game', 334, bottom - 24, selected === 1)
 }

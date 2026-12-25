@@ -276,7 +276,7 @@ test('what she can just do and just not do is what the book says', () => {
     assert.ok(limits[name](+most), name + ': ' + most + ' should work')
     assert.ok(!limits[name](+least), name + ': ' + least + ' should not work')
   }
-  assert.ok(wall(null)(4) && !wall(null)(5), 'with empty hands she gets up the same wall')
+  assert.ok(wall(null)(3) && !wall(null)(4), 'with empty hands she gets up the same wall')
 })
 
 // ---- the signs

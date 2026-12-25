@@ -33,8 +33,16 @@ function mist(batch, x, y, t, seed, color, opacity) {
   }
 }
 
+// Lands lie where the woods of the old road would go on. Its beams and its mist do not go on in one that
+// says `air: false` in its look.
+const airless = (wild) => {
+  const own = [...(wild?.lands?.values() ?? [])].filter((land) => land.look?.air === false)
+  return (x, y) => own.some((o) => x >= o.left && x < o.right && y >= o.top && y < o.bottom)
+}
+
 export function atmosphere(batch, scene) {
   const { t, night, ox, oy, W, H, room, slid = 0 } = scene
+  const without = airless(scene.g?.wild)
   const light = night ? moon : gold
   if (!room && ox < 1320 && ox + W > 1070 && oy < 322 && oy + H > 276) {
     for (const [left, width] of springs) {
@@ -70,6 +78,7 @@ export function atmosphere(batch, scene) {
     const u = i * 146 + Math.round(38 * noise(i)) + slid,
       x = u - ox
     const y = floorAt(u) - oy
+    if (without(u, y + oy)) continue
     const biome = regions[regionAt(u)].terrain
     if (y > -30 && y < H + 250) {
       if (biome === 'forest' || (biome === 'snow' && u < 8500)) {
@@ -99,10 +108,12 @@ export function motes(batch, scene, lights) {
   const { t, ox, oy, W, H, reduced, room, night, slid = 0 } = scene
   if (reduced) return
   if (!room) {
+    const without = airless(scene.g?.wild)
     for (let i = Math.floor((ox - slid - 48) / 96); i * 96 < ox - slid + W + 48; i++) {
       const u = i * 96 + 48 + slid,
         ground = floorAt(u),
         type = regions[regionAt(u)].terrain
+      if (without(u, ground)) continue
       const wood = type === 'forest',
         snow = type === 'snow'
       for (let j = 0; j < (wood ? 16 : 9); j++) {

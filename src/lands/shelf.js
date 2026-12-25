@@ -2,7 +2,8 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, peach, cream } from '../art/brush.js'
 import { label } from './kit/paint/oldpage.js'
 import { collected, paperOf, shelf } from './kit/text/pages.js'
-import { sheets } from './kit/text/paper.js'
+import { sheets, unfold } from './kit/text/paper.js'
+import { leaf } from './kit/world/words.js'
 import { callOf, colorOf, markOf, notesOf } from './kit/tunes.js'
 
 // Everything she can read again: the journals whose pages lie about the world, letters that are still in her
@@ -161,4 +162,29 @@ export function pictureOf(item) {
   const image = canvas(icon.w, icon.h)
   drawn[item.sort](brush(image.getContext('2d')), item)
   return image
+}
+
+// Where every paper was put away, to go on from there.
+const marks = new WeakMap()
+
+/** Opens something from the shelf. It lies beside the world, which knows nothing of it and stands still. */
+export function take(w, item) {
+  const left = marks.get(w) ?? marks.set(w, new Map()).get(w)
+  const paper = unfold(w, { ...item.paper, leaf: left.get(item.id) ?? 0 })
+  const open = {
+    paper,
+    reduced: w.reduced,
+    /** Turns it with the keys she has in the world. False if she has put it away with them. */
+    press(input) {
+      // A key that is let go in between turns every time.
+      paper.held = false
+      leaf(open, input)
+      return !!open.paper
+    },
+    away() {
+      // Read to the end, it opens at the beginning again.
+      left.set(item.id, paper.leaf < paper.leaves.length - 1 ? paper.leaf : 0)
+    },
+  }
+  return open
 }

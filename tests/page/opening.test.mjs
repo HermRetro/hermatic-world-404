@@ -2,7 +2,7 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
-import { arrive, holdClock, serve } from '../helpers/site.mjs'
+import { arrive, holdClock, patience, serve } from '../helpers/site.mjs'
 
 let browser
 before(async () => {
@@ -23,7 +23,7 @@ async function open(t, { width = 1280, height = 720, reducedMotion = 'no-prefere
     gate.resolve(false)
     await page.close()
   })
-  page.setDefaultTimeout(6500)
+  page.setDefaultTimeout(patience)
   await holdClock(page)
   const run = (n, ms = 50) =>
     page.evaluate(
@@ -162,12 +162,40 @@ test('With reduced motion the stones and the land stand still from the beginning
   assert.deepEqual(errors, [])
 })
 
+const plain = (page) => page.locator('#fallback').evaluate((el) => getComputedStyle(el).opacity)
+
+test('The plain page waits for the script before it shows itself', async (t) => {
+  const page = await browser.newPage()
+  const gate = Promise.withResolvers()
+  await serve(page, (name) => !entry.test(name) || gate.promise)
+  t.after(async () => {
+    gate.resolve(false)
+    await page.close()
+  })
+  await page.goto(address, { waitUntil: 'commit' })
+  await page.locator('#fallback').waitFor({ state: 'attached' })
+  assert.equal(await plain(page), '0')
+  await page.evaluate(() => document.getAnimations().forEach((one) => one.finish()))
+  assert.equal(await plain(page), '1')
+})
+
+test('Where no script can run the plain page is there at once', async (t) => {
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  t.after(() => context.close())
+  const page = await context.newPage()
+  await serve(page)
+  await page.goto(address)
+  assert.equal(await plain(page), '1')
+  assert.ok(await page.getByRole('heading', { name: 'Page not found' }).isVisible())
+})
+
 test('Without the game the page is what every missing page is', async (t) => {
   const { page, run, release } = await open(t, { held: true })
   await page.goto(address)
   await run(10)
   release(false)
   await page.locator('#fallback').waitFor()
+  assert.equal(await plain(page), '1')
   assert.ok(await page.locator('#scene').isHidden())
   assert.ok(await page.getByRole('heading', { name: 'Page not found' }).isVisible())
   await page.getByRole('link', { name: 'Back to HermRetro' }).click()
