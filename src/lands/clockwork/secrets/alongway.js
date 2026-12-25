@@ -56,7 +56,7 @@ const broom = small({
   },
 })
 
-/** Ear muffs on a nail under the great bell. They have been worn twelve times a day. */
+/** Ear muffs on a post under the great bell, where no wall is near. They have been worn twelve times a day. */
 const earMuffs = small({
   id: 'ear-muffs',
   layer: -2,
@@ -66,7 +66,11 @@ const earMuffs = small({
   sounds: ['cloth', [0.3, 'muffled']],
   draw(b, x, y, age) {
     const u = R(sway(age, 1, 4, 11))
-    b.d(ink, x - 1, y - 40, 3, 3)
+    b.d(ink, x - 2, y - 43, 5, 43)
+    b.d('#7a4a3a', x - 1, y - 42, 3, 42)
+    b.d('#c57351', x - 1, y - 42, 1, 42)
+    b.d(ink, x - 6, y - 4, 13, 4)
+    b.d('#9a5f44', x - 5, y - 3, 11, 2)
     for (let n = -6; n <= 6; n++) {
       const v = y - 37 + R((n * n) / 9)
       b.d(ink, x + n + R(u / 2), v - 1, 1, 4)
