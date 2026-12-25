@@ -154,9 +154,6 @@ const extent = (land) => (land.look?.beyond?.rock ? beyond(land) : land)
 /** All of it: the land with what goes on around it first, then the single pieces past its edge. */
 export const grounds = (land) => [extent(land), ...fringeOf(land)]
 
-/** All of it: the land with what goes on around it first, then the single pieces past its edge. */
-export const grounds = (land) => [extent(land), ...fringeOf(land)]
-
 /**
  * Calls `visit(x, y)` for the cells that touch a rectangle and lie where the land's ground is painted.
  * @param {any} land
