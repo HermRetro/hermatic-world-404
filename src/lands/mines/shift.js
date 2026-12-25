@@ -1,6 +1,6 @@
 import { at } from '../kit/place.js'
 import { label } from '../kit/parts/notes/label.js'
-import { person } from '../kit/parts/people.js'
+import { person } from '../kit/parts/folk/person.js'
 import { choirChair } from './parts/furnishings.js'
 import { gang } from './parts/gang.js'
 import * as past from './look/past.js'

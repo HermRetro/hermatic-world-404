@@ -1,4 +1,4 @@
-import { act } from '../../stance.js'
+import { act } from '../../kit/stance.js'
 import { voices } from './voices.js'
 
 // The best echo in the land. Whatever is said on this shelf goes over to the heart, and the heart, which has

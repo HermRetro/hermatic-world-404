@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
-import { circle } from '../../kit/parts/finds/rings.js'
+import { circle } from '../../kit/ring.js'
 import { wood } from '../../kit/parts/rides/art.js'
 
 // The seat in the heart, worn hollow by somebody who sat here long. Whoever sits down hears the whole mine:

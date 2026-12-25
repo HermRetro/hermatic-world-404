@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { cart } from '../../kit/parts/rides/index.js'
-import { widen } from '../../kit/ride.js'
+import { widen } from '../../kit/parts/rides/ride.js'
 import { beam, brass, iron } from '../../kit/parts/rides/art.js'
 import { along } from '../../kit/parts/rides/rails.js'
 import { track } from '../../kit/parts/rides/path.js'

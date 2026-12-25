@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { ink } from '../../../art/brush.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import { surfaceFrom } from '../../kit/parts/rides/path.js'
 import { bell, bellPost, chain, iron, sprite, wheel, wood } from '../../kit/parts/rides/art.js'
 
