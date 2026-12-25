@@ -8,6 +8,8 @@ const kind = {
   start(it) {
     if (it.turned) it.y = it.homeY + it.h
   },
+  both: true,
+  first: () => -12,
   prompt: (it, w) => (w.meets(it) && !!w.hero.turned === !!it.turned ? 'Sit' : null),
   use(it, w, h) {
     const s = sense(h)

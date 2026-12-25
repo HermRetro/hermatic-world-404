@@ -25,6 +25,7 @@ const paper = {
   layer: 6,
   reach: 14,
   start: (it) => Object.assign(it, { side: 1, below: false, run: null, x: it.homeX + it.far }),
+  both: true,
   prompt: () => 'Blow',
   use(it, w) {
     if (it.run === null) it.run = 0

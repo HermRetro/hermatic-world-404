@@ -67,6 +67,7 @@ const kind = {
     it.waved = -9
     settle(it)
   },
+  both: true,
   prompt: () => 'Greet',
   use(it, w) {
     it.waved = w.time

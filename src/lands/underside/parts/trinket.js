@@ -52,7 +52,9 @@ const kind = {
     it.each?.(it, w, dt)
   },
   prompt: (it, w) => (it.touch || it.sound) && w.meets(it) && (it.asks?.(it, w) ?? it.prompt),
-  first: (it) => it.before ?? 0,
+  // People, animals and puzzles come first, and with a load in her hands she sets that down.
+  both: true,
+  first: (it) => it.before ?? -12,
   use(it, w) {
     const sounds = [it.sound ?? []].flat()
     const sound = sounds[it.times % sounds.length]
@@ -79,7 +81,8 @@ const kind = {
  *   from 0 to 1 over `lasts` seconds after somebody touched it and is null otherwise
  * - `sound` what one hears, a list for one after the other; `rings` shows it as well
  * - `touch(it, w)` whatever else happens, `each(it, w, dt)` what it does by itself
- * - `before` so many pixels it is preferred to what stands around it, for small things beside wide ones
+ * - `before` so many pixels it is preferred to what stands around it, for small things beside wide ones;
+ *   otherwise it gives way to whatever else answers there
  * - `prompt` the word beside the key, or `asks(it, w)` for one that depends
  * @param {any} options
  */
