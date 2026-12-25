@@ -56,6 +56,14 @@ export function hearBreath(land, w) {
   w.hold('wind', {
     id: land.id + '/breath',
     pitch: breath.way > 0 ? -2 + 3 * breath.level : -7 + 4 * breath.level,
-    gain: (0.1 + 0.6 * deep * deep) * Math.max(0.05, swell),
+    gain: (0.1 + 0.9 * deep * deep) * Math.max(0.05, swell),
   })
+  // Whoever lies on his chest hears that there is something large behind the air.
+  const chest = Math.max(0, deep - 0.72) / 0.28
+  if (chest)
+    w.hold('drone', {
+      id: land.id + '/chest',
+      pitch: breath.way > 0 ? -3 + breath.level : -5 + breath.level,
+      gain: 0.75 * chest * swell,
+    })
 }
