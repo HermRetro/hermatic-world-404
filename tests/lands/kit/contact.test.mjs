@@ -136,3 +136,21 @@ test('A floor with steps turned off takes her weight without a dirt sound', () =
   go(null, h, {}, {}, 0.2)
   assert.deepEqual(heard, ['step wood'])
 })
+
+test('No high pitched contact lingers, including a light load or a foot on ice', () => {
+  const floors = Object.keys(voices).filter((name) => name.startsWith('step '))
+  for (const floor of floors) {
+    const material = floor.slice(5)
+    for (const act of acts) {
+      for (const weight of [0.3, 1, 3]) {
+        for (const value of [0, 0.5, 0.999]) {
+          const tones = contact(act, { material, weight, r: () => value })
+          for (const tone of tones) {
+            if (tone.wave === 'noise' || Math.max(tone.hz, tone.to ?? 0) <= 1000) continue
+            assert.ok(tone.duration <= 0.15, act + ' on ' + material)
+          }
+        }
+      }
+    }
+  }
+})

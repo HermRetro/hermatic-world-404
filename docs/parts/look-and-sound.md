@@ -678,7 +678,7 @@ w.noise('grip', h.x, h.y, { material: 'rope' })
 w.noise('drop', h.x, h.y, { material: 'wood', weight: 2 })
 ```
 
-With `material`, the acts are `step start turn stop jump land crawl slide wade swim grip lift drop throw`. Take any floor above, `rope` or `ladder`. Weight 0.5 is light, 1 her own, 2 heavy. A nearby marked contact replaces the inferred one that frame. Keep the original `w.call` or `w.play` and visible answer for a puzzle.
+With `material`, the acts are `step start turn stop jump land crawl slide wade swim grip lift drop throw`, plus `sit slip slideDown dive drips handheld catch`. Use `slideDown` for a rope or pole and `catch` for a load settling on her head. Take any floor above, `rope` or `ladder`. Weight 0.5 is light, 1 her own, 2 heavy. A nearby marked contact replaces the inferred one that frame. Keep the original `w.call` or `w.play` and visible answer for a puzzle.
 
 ### Listening levels
 
