@@ -116,6 +116,11 @@ const kind = {
     it.train ??= it.land.things.find((one) => one.name === it.by)
     const goal = wayOf(it.train, 'forward') - wayOf(it.train, 'back')
     if (goal && !it.goal) w.noise('creak', it.x, it.y - radius, { pitch: 0.6, range: 520 })
+    if (goal && !it.shown) {
+      // On a narrow screen it is out of sight from the place where she drives it.
+      it.shown = true
+      w.glance(it.x - 60, it.y - radius, 1.6)
+    }
     if (!goal && it.goal) w.noise('settle', it.x, it.y - radius, { range: 520 })
     it.goal = goal
     // It is heavy: it takes its time to begin, and to stop.

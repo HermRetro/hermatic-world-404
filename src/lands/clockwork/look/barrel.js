@@ -56,7 +56,7 @@ export const trestle = still(64, 104, ({ d }) => {
 /** How far right of the middle the tooth `n` of nineteen sits. */
 export const toothAt = (n) => n * 12 - 107
 /** From the roof down to the tips of the teeth. */
-export const combTall = 64
+export const combTall = 77
 
 // Nineteen teeth, the longest on the left, and all of their tips just over the barrel. Six in the middle have been
 // taken out for the shaft from the room above.

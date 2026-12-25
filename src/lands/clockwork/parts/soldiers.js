@@ -1,4 +1,5 @@
 import { still } from '../../kit/paint/decor.js'
+import { holderOf } from '../../kit/parts/loads/load.js'
 import { rising } from '../../kit/paint/oldpage.js'
 import { callOf, lengthOf, tuneOf } from '../../kit/tunes.js'
 import { beaten, meshed } from '../look/gear.js'
@@ -54,7 +55,9 @@ function ahead(it, w, x, way) {
     if (far > -4 && far < best) best = far
   }
   meets(w.hero, 8)
-  for (const one of w.awake) if (one.weight !== undefined && one !== w.carried) meets(one, one.w / 2)
+  // What hangs on a pin or under glass is not in their way.
+  for (const one of w.awake)
+    if (one.weight !== undefined && one !== w.carried && !holderOf(one)) meets(one, one.w / 2)
   return best
 }
 

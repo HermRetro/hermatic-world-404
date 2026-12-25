@@ -2,7 +2,14 @@ import { still } from '../../kit/paint/decor.js'
 
 // Eight tin soldiers out of one mould, half as tall as she: from the side, from behind, and as they lie in the box.
 const ink = '#17101c'
-const [red, blue, skin, cream, gold, black] = ['#9f514b', '#35507c', '#f3d3a8', '#fff3bb', '#ffcc87', '#2a2230']
+const [red, blue, skin, cream, gold, black] = [
+  '#9f514b',
+  '#35507c',
+  '#f3d3a8',
+  '#fff3bb',
+  '#ffcc87',
+  '#2a2230',
+]
 
 // Seen from the side, walking right; `leg` is which one is before the other.
 const walks = (leg, left) =>
