@@ -345,8 +345,21 @@ for (const [from, where, gear] of [
     assert.deepEqual(result.lost.filter((node) => !atCorner(node)).map(squareOf), [])
     const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
     assert.deepEqual(never.sort(), tops)
-    // Without the old page the inside of the wardrobe stays shut: four squares, and the corner of a podium.
+    // Without the old page the inside of the wardrobe stays shut: four squares, and the corner of a podium. On
+    // the roof the squares over a slope count as ground too, but her feet are in the slope itself.
     for (const { room, all, been } of result.rooms)
       if (!tops.includes(String(room.at)))
-        assert.ok(all - been <= 5, room.name + ' ' + been + ' of ' + all)
+        assert.ok(all - been <= 8, room.name + ' ' + been + ' of ' + all)
   })
+
+test('She walks over the whole roof of the House, from one end to the other', () => {
+  const { h, run, to, row } = stand(118, 56)
+  Object.assign(h, { ...place(121.5, 48), vx: 0, vy: 0 })
+  run('', 40)
+  const passed = []
+  for (const col of [120, 119, 118, 117, 116, 115]) {
+    assert.ok(to('left', col))
+    passed.push(Math.round(row()))
+  }
+  assert.deepEqual(passed, [48, 47, 46, 47, 48, 49])
+})
