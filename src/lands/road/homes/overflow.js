@@ -153,7 +153,13 @@ const lake = landmark('overflow', {
         if (n % 3) continue
         const high = 11 + R(speck(n, 5) * 14)
         for (let v = 0; v < high; v++)
-          b.d(v % 4 ? '#3f8f76' : '#7fc79a', x + 3 + R(Math.sin(v * 0.3 + flow * 0.9 + n) * (v / 9)), y - v, 2, 1)
+          b.d(
+            v % 4 ? '#3f8f76' : '#7fc79a',
+            x + 3 + R(Math.sin(v * 0.3 + flow * 0.9 + n) * (v / 9)),
+            y - v,
+            2,
+            1,
+          )
       }
       for (let n = 0; n < 5; n++) {
         const span = east - west - 24
@@ -223,8 +229,8 @@ const vessel = lift({
   h: 22,
   word: (_, which) => (which ? prompts.ride : prompts.climbIn),
   seat: { y: 4 },
-  step(it, w, dt) {
-    afloat.step(it, w, dt)
+  step(it, w) {
+    afloat.step(it, w)
     it.dy += sunk(it) + (w.reduced ? 0 : Math.sin(w.time * 1.7) * 1.2)
   },
   track(b, it, from, to, w) {
@@ -256,8 +262,7 @@ export const overflow = [
   { kind: canvas, id: 'canvas', x: 312, y: ground(312), w: 44, h: 30, free: true },
   lake,
   birds('overflow', middle, 220),
-  afterwards(
-    'overflow',
+  afterwards('overflow', [
     vessel({
       id: 'lakeboat',
       x: quay,
@@ -270,5 +275,5 @@ export const overflow = [
         { trail: 'Sunken Wharf', x: 476 },
       ],
     }),
-  ),
+  ]),
 ]

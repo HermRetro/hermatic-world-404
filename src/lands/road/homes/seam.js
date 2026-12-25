@@ -140,9 +140,18 @@ const leaf = ride({
     it.dy = w.reduced ? 0 : Math.sin(w.time * 2 + it.travel * 0.03) * 1.2
     if (w.reduced || it.v < 60 || w.ticks % 5) return
     const { light, skin } = water
-    w.puff({ x: it.x + it.way * 24, y: it.y + 2, count: 1, vy: -50, spread: 40, gravity: 260, colors: [light, skin] })
+    w.puff({
+      x: it.x + it.way * 24,
+      y: it.y + 2,
+      count: 1,
+      vy: -50,
+      spread: 40,
+      gravity: 260,
+      colors: [light, skin],
+    })
   },
-  paint: (it, b) => hull(b.ctx, it.x, it.y + 5, { flip: it.way < 0, slope: it.ty / Math.max(0.5, it.tx) }),
+  paint: (it, b) =>
+    hull(b.ctx, it.x, it.y + 5, { flip: it.way < 0, slope: it.ty / Math.max(0.5, it.tx) }),
 })
 
 const course = []
@@ -158,9 +167,8 @@ const boat = leaf({
 export const seam = [
   arch,
   birds('seam', 2916, -60),
-  afterwards(
-    'seam',
+  afterwards('seam', [
     pour({ id: 'aqueduct-fall', x: spout, y: channel.top + 12, wide: 12, from: 'left', style: 'wood' }),
     boat,
-  ),
+  ]),
 ]

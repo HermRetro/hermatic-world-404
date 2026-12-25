@@ -1,8 +1,11 @@
 import { greatHole } from '../kit/parts/squares/great-hole.js'
 import { overflow } from './homes/overflow.js'
+import { samehill } from './homes/samehill.js'
 import { seam } from './homes/seam.js'
 import { still } from './homes/still.js'
 import { thumbnail } from './homes/thumbnail.js'
+import { underside } from './homes/underside.js'
+import { unfinished } from './homes/unfinished.js'
 
 // What the old road is missing, and what has become of the places. The great holes lie at the squares of
 // `src/lands/squares/list.js`; what belongs to each landmark is in `homes/`, a file for each.
@@ -13,4 +16,7 @@ export const holes = [
   greatHole({ art: 'seam' }),
   seam,
   still,
+  unfinished,
+  samehill,
+  underside,
 ]

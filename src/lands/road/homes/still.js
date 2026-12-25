@@ -106,8 +106,7 @@ export const still = [
   foremost('still'),
   cascade,
   birds('still', middle, -420),
-  afterwards(
-    'still',
+  afterwards('still', [
     spring({ id: 'raft', x: middle, y: foot, free: true, to: { trail: 'Star Rail', x: middle } }),
-  ),
+  ]),
 ]

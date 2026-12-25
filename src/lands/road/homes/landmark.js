@@ -45,8 +45,11 @@ export function landmark(
   return { kind, id: id ?? 'mended-' + land, x, y, w, h, free: true }
 }
 
-/** Things that are only there once a piece is home: they are set down when it comes, and after every loading. */
-export const afterwards = (land, ...things) => ({
+/**
+ * Things that are only there once a piece is home: they are set down when it comes, and after every loading.
+ * `needs` is what else has to have been found by then.
+ */
+export const afterwards = (land, things, needs = null) => ({
   kind: {
     always: true,
     start(it, w) {
@@ -57,6 +60,7 @@ export const afterwards = (land, ...things) => ({
     step: (it, w) => later.step(it, w),
   },
   things,
+  needs,
   signal: homeOf(land),
   id: 'after-' + land,
   x: things[0].x,
@@ -67,7 +71,8 @@ export const afterwards = (land, ...things) => ({
 })
 const later = {
   step(it, w) {
-    if (!it.own && w.on(it.land, it.signal)) it.own = it.things.map((one) => w.add(it.land, one))
+    if (!it.own && w.on(it.land, it.signal) && (!it.needs || w.found.has(it.needs)))
+      it.own = it.things.map((one) => w.add(it.land, one))
   },
 }
 

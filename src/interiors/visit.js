@@ -63,6 +63,19 @@ export const sights = [
   'Crystal Caverns',
 ]
 export const spacing = 165
+// The other landmarks, by the lands their pieces lie in. They come into reach once the dome turns.
+export const landmarks = {
+  overflow: 'Sunset Lake',
+  samehill: 'Whispering Pines',
+  thumbnail: 'Windmill',
+  seam: 'Twilight Ruins',
+  underside: 'Mirror Grotto',
+  still: 'Moonlit Heights',
+  deadair: 'Moonlight',
+}
+const wide = [...sights, ...Object.values(landmarks)]
+/** What the telescope reaches: more as soon as the piece of its dome is home. */
+export const sightsOf = (g) => (g.wild?.on(null, 'road/home-unfinished') ? wide : sights)
 export function panScope(g, input, dt) {
   if (input.use || input.drop || input.upTap) {
     g.room.scope = null
@@ -70,7 +83,7 @@ export function panScope(g, input, dt) {
   }
   const dir = Number(!!input.right) - Number(!!input.left)
   const scope = g.room.scope
-  const end = (sights.length - 1) * spacing
+  const end = (sightsOf(g).length - 1) * spacing
   // A tap selects a full view. A hold pans freely past it, then settles at the closest sight.
   if (dir && dir !== scope.dir) {
     scope.target = clamp(scope.target + dir * spacing, 0, end)
@@ -85,5 +98,5 @@ export function panScope(g, input, dt) {
   }
 }
 export function roomName(room) {
-  return room.scope === null ? room.floor.name : sights[Math.round(room.scope.x / spacing)]
+  return room.scope === null ? room.floor.name : wide[Math.round(room.scope.x / spacing)]
 }

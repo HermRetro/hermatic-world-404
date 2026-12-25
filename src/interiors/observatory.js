@@ -6,7 +6,7 @@ import { beam, blocks, bloom, deck, flicker, lantern, post, rings } from './room
 import { pot } from './rooms/joinery.js'
 import { emit } from '../lighting/lights.js'
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
-import { sights, spacing } from './visit.js'
+import { sightsOf, spacing } from './visit.js'
 import { field } from './rooms/eyepiece.js'
 
 const S = Math.sin,
@@ -266,10 +266,11 @@ export function lens(ctx, b, layout, g, t) {
   field(brush(eyepiece.getContext('2d')), g, t, night)
   ctx.drawImage(eyepiece, x - r, y - r, r * 2 + 1, r * 2 + 1)
   const index = R(g.room.scope.x / spacing)
+  const sights = sightsOf(g)
   for (let side of [-1, 1]) {
     if (!sights[index + side]) continue
     for (let j = 0; j <= 5; j++) d(peach, x + side * (r + 12 + j), y - 5 + j, 2, 11 - 2 * j)
   }
   for (let j = 0; j < sights.length; j++)
-    disk(j === index ? cream : violet, x + (j - 2) * 12, y + r + 18, 2)
+    disk(j === index ? cream : violet, x + (j - (sights.length - 1) / 2) * 12, y + r + 18, 2)
 }

@@ -3,7 +3,8 @@ import { brush, ink, peach, rose, cream } from '../../art/brush.js'
 import { gear, lever, shelf, star } from '../details.js'
 import { glyph } from '../ruins.js'
 import { combination } from '../places.js'
-import { sights, spacing } from '../visit.js'
+import { landmarks, sights, spacing } from '../visit.js'
+import { landmarkView } from './landmarks.js'
 import { shard } from './trail-art.js'
 import { beam, bloom, post } from './craft.js'
 
@@ -83,6 +84,7 @@ export function field(b, g, t, night) {
   const { d } = b
   const pan = Math.round(g.room.scope.x)
   if (!plate || night !== dark) panorama(night)
+  d('#172445', -88, -88, 177, 177)
   b.ctx.drawImage(plate, pan, 0, 177, 177, -88, -88, 177, 177)
   for (let i = 0; i < sights.length; i++) {
     const x = i * spacing - pan
@@ -91,6 +93,10 @@ export function field(b, g, t, night) {
     if (i === 1) star(b, x - 2, -22, 3)
     if (i === 2) lever(b, x - 16, 41, g.discoveries.has('millrace'))
     if (i === 4) star(b, x, -39, 3 + Math.round(Math.sin(t * 3)))
+  }
+  for (const [i, land] of Object.keys(landmarks).entries()) {
+    const x = (sights.length + i) * spacing - pan
+    if (Math.abs(x) < 170) landmarkView(b, g, land, x, t)
   }
   for (let j = -4; j <= 4; j++) d(peach, j * 12, 65, 1, j % 2 ? 3 : 6)
   for (let side of [-1, 1]) d(cream, side * 65 - 8, 0, 17)

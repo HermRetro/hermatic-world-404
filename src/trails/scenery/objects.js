@@ -18,7 +18,7 @@ function crystal(dot, x, y, n) {
     dot('#a8fff3', x - w * 0.65, y - n + j, 1)
   }
 }
-function observatory(dot, x, y, on) {
+function observatory(dot, x, y, on, still) {
   const amber = on ? '#fffba8' : '#f9af67'
   dot('#141b39', x - 51, y - 62, 102, 62)
   dot('#454573', x - 49, y - 60, 98, 60)
@@ -44,7 +44,7 @@ function observatory(dot, x, y, on) {
     dot('#1b1836', x - 54, y - j, 108, 5)
     dot(amber, x - 53, y - j, 106, 2)
   }
-  for (let i = 0; i < 38; i++) {
+  for (let i = 0; still && i < 38; i++) {
     const h = i > 31 ? 15 : 9
     dot(i > 31 ? amber : '#2c2649', x - 15 - i, y - 78 - i * 0.6 - h / 2, 2, h)
     dot('#ffe2a1', x - 15 - i, y - 78 - i * 0.6 - h / 2, 1)
@@ -119,7 +119,8 @@ export function objects(ctx, p, g, t, animate, trip = null) {
   // A fixture can sit well away from the center of its discovery point.
   const base = (dx) => y + floorAt(s.x + dx, s.trail) - s.y
   if (s.id === summit.id) {
-    observatory(dot, x, y, g.restored)
+    // Once its dome turns, the road paints the telescope that turns with it.
+    observatory(dot, x, y, g.restored, !g.wild?.on(null, 'road/home-unfinished'))
     for (const side of [-1, 1]) emit(ctx, x + side * 29, y - 30, 46, gold, g.restored ? 1 : 0.45)
     if (g.restored) emit(ctx, x, y - 118, 87, gold, 1.25)
   }

@@ -1,5 +1,5 @@
 import { emit } from '../../../lighting/lights.js'
-import { hub, sails } from '../../../trails/scenery/lake-life.js'
+import { hub, sails, turned } from '../../../trails/scenery/lake-life.js'
 import { draft } from '../../kit/parts/currents/draft.js'
 import { ink, cream } from '../../../art/brush.js'
 import { speck } from '../../kit/paint/raster.js'
@@ -50,7 +50,7 @@ const mill = landmark('thumbnail', {
       b.d(ink, 1924, top + 4, 8, 15)
       b.d('#a45658', 1925, top + 4, 6, 14)
       b.d('#ed965b', 1925 + turn, top + 4, 2, 14)
-      sails(b, hub.x, hub.y, t * 0.42)
+      sails(b, hub.x, hub.y, turned(w, t))
     },
   },
   whole: {
@@ -69,7 +69,7 @@ const mill = landmark('thumbnail', {
           const p = (t * 0.16 + n / 5) % 1
           b.d(p > 0.7 ? '#b9a3a8' : cream, x - 3 - 26 * p, y + 9 + 34 * p * p + R(2 * speck(n, 3)), 2, 1)
         }
-      sails(b, hub.x, hub.y, t * 0.42)
+      sails(b, hub.x, hub.y, turned(w, t))
       if (age < 3) emit(b.ctx, 1928, 177, 130 * (1 - age / 3))
     },
   },
@@ -78,8 +78,7 @@ const mill = landmark('thumbnail', {
 export const thumbnail = [
   mill,
   birds('thumbnail', 1928, 190),
-  afterwards(
-    'thumbnail',
+  afterwards('thumbnail', [
     draft({ id: 'warm-wind', w: 3, h: 34, power: 170, style: 'wood', x: warm, y: ground(warm) }),
-  ),
+  ]),
 ]

@@ -1,7 +1,13 @@
 import { speck } from '../../kit/paint/raster.js'
 
 // Water as it runs over the old road once the pieces are home: along the ground, and in the open air.
-export const water = { skin: '#eafff6', light: '#a5f3ee', face: '#5fb7c6', dark: '#2f7f97', deep: '#1f4f73' }
+export const water = {
+  skin: '#eafff6',
+  light: '#a5f3ee',
+  face: '#5fb7c6',
+  dark: '#2f7f97',
+  deep: '#1f4f73',
+}
 const R = Math.round
 
 /** A narrow stream from `from` to `to`, its skin at `level(x)`, `deep` pixels of it to be seen. */
@@ -29,7 +35,11 @@ export function fall({ d, ctx }, left, right, top, foot, t) {
   // Its edges fray, and the frayed places fall with it.
   const step = 14
   const slip = R(t * 170)
-  for (let v = -(((-slip % step) + step) % step), n = -Math.floor(slip / step); v < long; v += step, n++) {
+  for (
+    let v = -(((-slip % step) + step) % step), n = -Math.floor(slip / step);
+    v < long;
+    v += step, n++
+  ) {
     const from = Math.max(0, v)
     const [a, z] = [R(speck(n & 63, 6) * 3), R(speck(n & 63, 7) * 3)]
     d(water.dark, left + a, top + from, wide - a - z, Math.min(long, v + step) - from)
@@ -44,7 +54,8 @@ export function fall({ d, ctx }, left, right, top, foot, t) {
     for (let v = run - gap; v < long; v += gap) {
       const from = Math.max(0, v)
       const to = Math.min(long, v + 16 + own * 22)
-      if (to > from) d(own > 0.6 ? water.skin : water.light, left + u, top + from, 1 + (size >> 2), to - from)
+      if (to > from)
+        d(own > 0.6 ? water.skin : water.light, left + u, top + from, 1 + (size >> 2), to - from)
     }
     u += size
   }

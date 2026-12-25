@@ -23,14 +23,25 @@ function hollow({ x, y, map, tall = 1, soil, ...more }) {
   return { at: [i, j], map: rows.join('\n'), materials: look.soils[soil], ...more }
 }
 
+/** Two hollows in the same room: whatever is not cut out by the second stays as the first has it. */
+const both = (one, other) => ({
+  ...one,
+  map: one.map.replace(/\S/g, (tile, i) => (other.map[i] === '*' ? tile : other.map[i])),
+})
+
 const four = (cols) => Array(4).fill('.'.repeat(cols)).join('\n')
+const five = (cols) => Array(5).fill('.'.repeat(cols)).join('\n')
 const three = (cols) => Array(3).fill('.'.repeat(cols)).join('\n')
 
 /** The columns of the hole that is only there when the mole has come so far. */
 export const dug = { left: -832, right: -720 }
 
 export const rooms = [
-  hollow({ x: -1472, y: 276, map: four(6), soil: 'red', back: 'red' }),
+  // The larder beside the earth bucket, and the room inside the sequoia's root.
+  both(
+    hollow({ x: -1472, y: 276, map: four(6), soil: 'red', back: 'red' }),
+    hollow({ x: -1696, y: 292, map: five(7), soil: 'red', back: 'red' }),
+  ),
   hollow({
     x: -816,
     y: 324,
