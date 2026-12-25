@@ -30,4 +30,17 @@ export default [
     at: [177, 13],
     needs: ['gear:handheld', 'gear:umbrella'],
   },
+  {
+    does: 'secret 1: sitting still in the nook, and the gap is seven paces on',
+    at: [348, 27],
+    gives: ['home:marsh-1'],
+  },
+  {
+    does: 'secret 16: the girl in the third round of the old carousel',
+    at: [70, 27],
+    needs: ['gear:handheld'],
+    gives: ['girl:marsh'],
+  },
+  { does: 'the tin duck, while it goes past', at: [161, 53], gives: ['odd:marsh'] },
+  { does: 'the letter for Osa', at: [236, 27], needs: ['letter:osa'], gives: ['sent:osa', 'boat'] },
 ]
