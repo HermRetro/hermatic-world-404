@@ -11,7 +11,7 @@ export const longQuiet = [
       id: 'old-one',
       reaches: [4, 119],
       hatch: [8, 12],
-      over: 'skip',
+      lid: 'skip',
       sets: 'hatch',
       aside: 132,
       era: 'now',

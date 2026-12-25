@@ -203,7 +203,7 @@ const hatchFree = (it) => {
 
 /** The bucket has been on its way with her in it, or she calls it from below: then it moves over for good. */
 function leave(it, w) {
-  const skip = (it.skip ??= it.land.things.find((one) => one.name === it.over))
+  const skip = (it.skip ??= it.land.things.find((one) => one.name === it.lid))
   const h = w.hero
   const below = h.y > it.y + 160
   if (!it.freed && ((skip?.trip && skip.s > 60) || (below && skip && skip.bound !== null))) {
@@ -219,8 +219,8 @@ function leave(it, w) {
 
 /**
  * It belongs in the middle of its bed. `reaches` are the first and the last column of its way, `hatch` those of
- * the lid it lies on, `over` the id of what is under it. `sets` is on while the lid is free. Once she has gone
+ * the lid it lies on, `lid` the id of what is under it. `sets` is on while the lid is free. Once she has gone
  * down there it sleeps `aside` pixels farther on, and the lid stays free.
- * @param {{ reaches: number[], hatch: number[], over: string, sets: string, aside: number, [more: string]: any }} options
+ * @param {{ reaches: number[], hatch: number[], lid: string, sets: string, aside: number, [more: string]: any }} options
  */
 export const oldOne = (options) => ({ kind, w: long + 8, h: thick, ...options })
