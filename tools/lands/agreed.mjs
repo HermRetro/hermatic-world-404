@@ -128,6 +128,7 @@ export const passages = [
   { lands: ['burrows', null], y: 2244, from: -1104, to: -1008 },
   { lands: [null, 'overflow'], y: 2564, from: -1104, to: -1008 },
   { lands: [null, 'overflow'], y: 2564, from: -864, to: -816 },
+  { lands: ['waterworks', null], y: 2244, from: 1456, to: 1552 },
   { lands: [null, 'underside'], y: 2564, from: 1456, to: 1552 },
   { lands: [null, 'burrows'], y: 644, from: -3040, to: -2992 },
 ]

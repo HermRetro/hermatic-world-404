@@ -119,6 +119,13 @@ test('Rooms lie on the grid and not over each other', () => {
   const room = { at: [0, 0], map: map() }
   assert.ok(kinds(land([room, { ...room }])).includes('overlap'))
   assert.ok(kinds({ ...land([room]), at: [80001, 6404] }).includes('grid'))
+  // Two lands may share a corner as long as both have nothing but rock there.
+  const own = one(map([5, 17, '..']))
+  const beside = (text) => ({ others: [{ def: { ...one(text), id: 'other' }, source: '' }] })
+  const full = Array(20).fill('#'.repeat(40)).join('\n')
+  assert.deepEqual(kinds(one(full), beside(full)), ['empty'])
+  assert.deepEqual(places(own, 'shared', beside(full)), [[1, 1, true]])
+  assert.deepEqual(places(one(full), 'shared', beside(map())), [[1, 1, true]])
 })
 
 test('Ids are used once, and what is remembered has one', () => {
@@ -184,7 +191,13 @@ test('Openings lead on into the next room or land', () => {
     [],
   )
   // Nothing at all beyond it: she would fall out of the land.
-  assert.deepEqual(places(one(map([20, 18, '.'], [20, 19, '.'])), 'edge'), [[20, 19, true]])
+  const hole = (col) => one(map([col, 18, '......'], [col, 19, '......']))
+  assert.deepEqual(places(hole(20), 'edge'), [[20, 19, true]])
+  // Unless the lands agreed that something falls on from there through the rock.
+  const burrows = (col) => ({ ...hole(col), id: 'burrows', at: [-1264, 1924] })
+  assert.deepEqual(places(burrows(10), 'edge'), [])
+  assert.deepEqual(places(burrows(10), 'pit'), [])
+  assert.deepEqual(places(burrows(20), 'edge'), [[20, 19, true]])
   // The next land.
   const west = { ...land([{ at: [0, 0], map: map(...door(15)) }]), id: 'west', at: [79360, 6404] }
   const east = one(map(...back(15)))
