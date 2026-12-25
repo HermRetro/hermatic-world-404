@@ -215,8 +215,10 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     stands = now
     return marks
   }
+  // As far as she comes while she is watched, which with tools in her hands is longer.
+  const far = gear.length ? 2400 : 900
   const close = (b, at) =>
-    b.left < at.x + 420 && b.right > at.x - 420 && b.top < at.y + 900 && b.bottom > at.y - 260
+    b.left < at.x + far && b.right > at.x - far && b.top < at.y + 900 && b.bottom > at.y - 260
 
   function enter(one, at) {
     stage = one.n

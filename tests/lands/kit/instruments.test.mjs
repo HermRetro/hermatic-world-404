@@ -12,6 +12,7 @@ import {
   outline,
   rings,
 } from '../../../src/lands/kit/parts/instruments/index.js'
+import { outlined } from '../../../src/lands/kit/parts/instruments/outline.js'
 
 const [left, top] = bench.at
 /** A spot in the bench: a square, counted from its upper left corner. */
@@ -520,6 +521,19 @@ test('With a line rubbed out, one bottle fills the cupboard and the lid, and bot
   run('', 120)
   assert.ok(!thing('cupboard').real && !thing('lid').real)
   assert.ok(!on(game, 'cupboard') && !on(game, 'lid'))
+})
+
+test('An outline of a kind of its own takes ink from its neighbours and gives it back like all others', () => {
+  const game = start(26, paper)
+  const { w, run, thing } = game
+  thing('lid').kind = { ...outlined, prompt: () => 'Pour' }
+  w.set(game.land, 'rubbed', true)
+  run('use')
+  run('', 200)
+  assert.ok(thing('cupboard').real && thing('lid').real)
+  drain(thing('cupboard'), w)
+  run('', 120)
+  assert.ok(!thing('cupboard').real && !thing('lid').real)
 })
 
 test('A boat is not there before its outline has ink, also after loading', () => {
