@@ -51,3 +51,9 @@ export const swell = ({ wide, rise, ...more }) => ({
   dx: wide % 2 ? 0 : size / 2,
   ...more,
 })
+
+/** How high the moss stands at a place now, or what else there is of a floor. */
+export function mossAt(it, w, x) {
+  const under = it.land.things.find((one) => one.kind === swelling && Math.abs(one.x - x) < one.w / 2 && Math.abs(one.homeY - it.homeY) < 2 * size) // prettier-ignore
+  return under && w.meets(under) ? swelling.floor(under, x, w) : it.homeY
+}

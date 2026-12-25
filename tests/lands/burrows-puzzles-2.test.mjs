@@ -163,3 +163,80 @@ test('9: the tune from her handheld lays the table too', () => {
   run('', 600)
   assert.ok(w.on(land, 'kitchen'))
 })
+
+const go = ({ h, run }, c, floor) => {
+  Object.assign(h, { x: x(c), y: y(floor) - 2, vx: 0, vy: 0, ground: null })
+  run('', 40)
+}
+
+test('10: a feather out of the free bed goes up the grey root, he sneezes, the cork flies, and he turns', () => {
+  const game = at(102, 72)
+  const { w, h, land, run, thing } = game
+  run('', 60)
+  walk(game, 98.5)
+  lift(game, 'feather')
+  assert.ok(land.things.some((it) => it.n === 0 && it.wake) || land.things.some((it) => it.up > 0), 'the ward is up') // prettier-ignore
+  // Dropped in the worst place it is found on the pillow again.
+  go(game, 107, 72)
+  run('', 240)
+  put(game)
+  go(game, 20, 76)
+  run('', 400)
+  go(game, 102, 72)
+  walk(game, 98.5)
+  lift(game, 'feather')
+  // Over the sill and down to the grey mouth.
+  go(game, 56, 73)
+  walk(game, 52.2)
+  put(game)
+  const root = land.things.find((it) => it.id === 'burrows/grey-root')
+  assert.ok(
+    run('', 1200, () => root.inside?.load.what === 'feather'),
+    'it is drawn in as he breathes',
+  )
+  assert.ok(
+    run('', 3000, () => w.on(land, 'sneeze')),
+    'he sneezes',
+  )
+  assert.ok(!w.on(land, 'giant'))
+  reload(game, 47, 74)
+  assert.ok(w.on(land, 'sneeze'))
+  assert.ok(
+    run('', 2400, () => w.on(land, 'giant')),
+    'he turns',
+  )
+  run('', 60)
+  assert.ok(land.state.turned)
+  reload(game, 47, 74)
+  assert.ok(land.state.turned)
+})
+
+test('10: by hand at his nose, while she stands in his way he waits, and the cork is hers', () => {
+  const game = at(14, 90)
+  const { w, h, land, run, thing } = game
+  run('', 60)
+  assert.equal(w.carried, null)
+  const feather = thing('feather')
+  w.gear.tools.carry.lift(feather)
+  run('', 200)
+  assert.ok(!w.on(land, 'sneeze') && thing('nose').t < 0, 'on her head it does nothing')
+  put(game)
+  assert.ok(run('', 900, () => w.on(land, 'sneeze')))
+  // Where his shoulder is going to be.
+  go(game, 33, 88)
+  assert.ok(!run('', 2400, () => w.on(land, 'giant')) || land.state.turned)
+  go(game, 2, 92)
+  assert.ok(run('', 900, () => w.on(land, 'giant')))
+  assert.ok(!thing('nose') || !w.meets(thing('nose')))
+})
+
+test('10: the lullaby alone is enough', () => {
+  const game = at(4, 93)
+  const { w, h, land, run } = game
+  run('', 60)
+  w.call('tune:lullaby', h.x, h.y - 20, h, 300)
+  assert.ok(run('', 1200, () => w.on(land, 'giant')))
+  assert.ok(w.on(land, 'sneeze'))
+  run('', 200)
+  assert.ok(land.state.turned && row(h) < 94)
+})

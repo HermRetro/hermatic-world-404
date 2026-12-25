@@ -65,6 +65,15 @@ function takes(it, w, one) {
   return one.weight <= breeze && breathOf(w)?.way === 1
 }
 
+// What is light lies in the draught of a grey mouth, and is there before the breath is over.
+function tug(it, w) {
+  for (const one of w.awake) {
+    if (one.what === undefined || !loose(w, one) || !takes(it, w, one)) continue
+    const end = it.mouths.find(({ u, y }) => Math.abs(one.x - u) < 48 && Math.abs(one.y - y) < 12)
+    if (end) one.vx = 60 * Math.sign(end.u - one.x)
+  }
+}
+
 function before(end, one) {
   const [a, b] = facing(end)
   const [u, v] = [one.x - end.u - 5 * a, one.y - one.h / 2 - end.v - 5 * b]
@@ -208,6 +217,7 @@ const kind = {
     const { last } = it
     if (last && (last.one.gone || !before(last.end, last.one))) it.last = null
     if (it.inside || w.ticks % 3) return
+    if (it.grey) tug(it, w)
     for (const one of w.awake)
       if (one.what !== undefined && one !== it.last?.one && loose(w, one) && takes(it, w, one))
         for (const end of it.mouths) if (before(end, one)) return swallow(it, w, one, end)
