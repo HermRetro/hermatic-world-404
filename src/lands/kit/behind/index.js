@@ -44,7 +44,8 @@ const near = 480
  * walks and 1 never moves. `y` is the floor she sees the layer from: its own ground lies at the height
  * of her feet there, a little nearer the middle of the picture the deeper it is. `rooms` are names,
  * `[column, row]` or rectangles: only there does the layer show, and it takes the place of the last
- * one as she comes in. `drift` and `rise` move it by itself, in pixels a second, and
+ * one as she comes in. `drift` and `rise` move it by itself, in pixels a second; `drift: (w, t) => pixels` says how
+ * far it has gone instead, for a country that goes by only while something walks.
  * `sways: (w, t) => pixels` moves it up and down with everybody on it, for a hill that breathes.
  * `shows: (w) => 0 to 1` is how much of it there is: clouds by day over the same clouds by night. Lift the far ones,
  * `y` 40 to 130 above the floor, or their ground hides behind the nearer ones.
@@ -97,7 +98,7 @@ export function backdrop({ layers, actors = [], front = [], silence }) {
       it.homeX = it.x = (spec.x ?? 0) * layer.rate
       it.homeY = it.y =
         spec.y === undefined
-          ? layer.y * layer.rate + (layer.art?.ground?.(it.x - (layer.drift ?? 0)) ?? 0)
+          ? layer.y * layer.rate + (layer.art?.ground?.(it.x - (Number(layer.drift) || 0)) ?? 0)
           : spec.y * layer.rate
       return it
     }
