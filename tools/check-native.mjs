@@ -72,6 +72,17 @@ try {
   assert.equal(lake.checkpoints.at(-1).errands, 1)
   const cabin = replay([{ keys: 1, frames: 54 }, { frames: 4 }, { keys: 32, frames: 1 }, { frames: 30 }])
   assert.equal(cabin.checkpoints.at(-1).room, 'cabin')
+  // Hold right until the very end of the road. The bell calls her down
+  // without asking her to take a step back to find the bucket.
+  const rocks = replay([
+    { keys: 2, frames: 496 },
+    { frames: 2 },
+    { keys: 32, frames: 1 },
+    { frames: 240 },
+  ])
+  assert.equal(rocks.checkpoints[1].action, 'Down')
+  assert.equal(rocks.checkpoints.at(-1).trail, 'Sunken Wharf')
+  assert.ok(rocks.checkpoints.every((step) => !('coins' in step)))
   const report = replay(route)
   const { checkpoints, ...stats } = report
   const last = checkpoints.at(-1)
