@@ -1,6 +1,7 @@
 // The lands as their authors wrote them, and the tools that look after them (tools/lands).
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
@@ -8,6 +9,11 @@ import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
 import { plate } from '../../src/lands/kit/parts/switches/plate.js'
+import { crumble } from '../../src/lands/kit/parts/movers/crumble.js'
+import { piece } from '../../src/lands/kit/parts/pieces/piece.js'
+import { cart } from '../../src/lands/kit/parts/rides/rails.js'
+import { vessel } from '../../src/lands/kit/parts/water/vessel.js'
+import { spanOf } from '../../src/lands/kit/world/outlines.js'
 import { check, report } from '../../tools/lands/check.mjs'
 import { circles } from '../../tools/lands/circles.mjs'
 import { explore, report as tell } from '../../tools/lands/explore.mjs'
@@ -87,8 +93,8 @@ test('Signs and letters have to mean something', () => {
 test('The old page of a room names no things and stays inside of it', () => {
   const then = (at, text) => one(map(), {}, { then: [{ at, map: text }] })
   assert.deepEqual(kinds(then([5, 5], '..')), [])
-  assert.deepEqual(places(then([5, 5], '.a'), 'then'), [[6, 5, true]])
-  assert.deepEqual(places(then([39, 5], '..'), 'then'), [[40, 5, true]])
+  assert.deepEqual(places(then([5, 5], '.a'), 'page'), [[6, 5, true]])
+  assert.deepEqual(places(then([39, 5], '..'), 'page'), [[40, 5, true]])
 })
 
 test('Rooms lie on the grid and not over each other', () => {
@@ -212,6 +218,109 @@ test('She can leave every place she can fall into, and every room can be entered
   ])
 })
 
+test('Pages are drawn, shown and asked for by the same name', () => {
+  const night = { pages: { night: [{ at: [5, 5], map: '..' }] } }
+  const turns = { page: () => 'night' }
+  const room = (things) => ({ at: [0, 0], map: map([5, 17, 'a']), things: { a: things }, ...night })
+  assert.deepEqual(kinds(land([room({ kind: lamp, page: 'night' })], turns)), [])
+  assert.deepEqual(places(land([room({ kind: lamp, page: 'nihgt' })], turns), 'page'), [[5, 17, true]])
+  assert.match(
+    report(check(land([room({ kind: lamp })])))[0],
+    /has the pages night, but no page\(x, y, w, land\)/,
+  )
+  const wrong = check(land([room({ kind: lamp })], { page: () => 'day' }))
+  assert.match(report(wrong)[0], /page nobody has drawn: day/)
+})
+
+test('Pieces, their windows and chains are where they can be', () => {
+  const slab = (more) => land([{ at: [0, 0], map: map() }], { things: piece({ map: '===', ...more }) })
+  assert.deepEqual(kinds(slab({ corner: [5, 17], chains: [1] })), [])
+  assert.deepEqual(kinds(slab({ corner: [5, 17], chains: [3] })), ['piece'])
+  assert.deepEqual(kinds(slab({ corner: [50, 5] })), ['piece'])
+  assert.deepEqual(kinds(slab({ corner: [5, 5], window: [30, 2, 12, 8] })), ['piece'])
+  assert.deepEqual(kinds(slab({ id: 'lost' })), ['place'])
+})
+
+test('Water of its own lies in the land and has something at its sides', () => {
+  const pool = (part, more) =>
+    land([{ at: [0, 0], map: map([10, 14, '#'], [10, 15, '#'], [10, 16, '#'], [10, 17, '#']) }], {
+      things: [vessel({ id: 'pool', parts: [part], ...more })],
+    })
+  assert.deepEqual(kinds(pool([1, 14, 9, 17])), [])
+  assert.deepEqual(places(pool([1, 13, 9, 17]), 'water'), [[9, 13, false]])
+  assert.deepEqual(kinds(pool([1, 13, 9, 17], { level: 14 })), [])
+  assert.deepEqual(places(pool([1, 14, 9, 16]), 'water'), [[1, 16, false]])
+  assert.deepEqual(places(pool([1, 14, 9, 25]), 'water'), [[1, 14, true]])
+  assert.deepEqual(places(pool([9, 17, 1, 14]), 'water'), [[9, 17, true]])
+})
+
+test('Nothing sits in rock, in something else or without what holds it', () => {
+  const use = { use() {} }
+  assert.deepEqual(places(one(map([5, 19, 'a']), { a: { kind: use, id: 'a' } }), 'rock'), [
+    [5, 19, true],
+  ])
+  const stones = one(map([5, 17, 'a'], [6, 17, 'b']), {
+    a: { kind: { box: (it) => spanOf(it) }, w: 32, id: 'a' },
+    b: { kind: { box: (it) => spanOf(it) }, w: 32, id: 'b' },
+  })
+  assert.deepEqual(places(stones, 'crowd'), [[5, 17, true]])
+  const both = [lever({ id: 'one', sets: 'x' }), lever({ id: 'two', sets: 'x' })]
+  assert.deepEqual(places(one(map([5, 17, 'a']), { a: both }), 'crowd'), [[5, 17, false]])
+  // A room of two storeys, so high that boards in its middle reach neither floor nor roof.
+  const high = blank({ down: 2 })
+  high[20] = high[20].slice(0, 20) + 'a' + high[20].slice(21)
+  assert.deepEqual(places(one(high.join('\n'), { a: crumble() }), 'float'), [[20, 20, true]])
+  assert.deepEqual(kinds(one(map([5, 9, 'a']), { a: crumble() })), [])
+})
+
+test('A ride ends where she can get out', () => {
+  const to = (end) => one(map([5, 17, 'a']), { a: cart({ id: 'cart', to: end }) })
+  assert.deepEqual(kinds(to([20, 0])), [])
+  assert.deepEqual(places(to([20, -10]), 'ride'), [[25, 7, false]])
+  assert.deepEqual(places(to([20, 2]), 'ride'), [[25, 19, true]])
+})
+
+test('A style that does not exist is found before she comes near', () => {
+  const def = one(map([5, 17, 'a']), { a: lever({ id: 'a', sets: '', style: 'plush' }) })
+  assert.deepEqual(places(def, 'broken'), [[5, 17, true]])
+})
+
+test('Options no part knows and texts nobody wrote are found in the code', () => {
+  const file = fileURLToPath(new URL('../../src/lands/burrows/try.js', import.meta.url))
+  const words = new Map([
+    [file.replace('try.js', 'texts.js'), { people: { mole: { hello: 'Hm.', later: ['Ha.'] } } }],
+  ])
+  const found = (code) =>
+    check(one(map()), { files: [{ name: 'try.js', file, code }], words }).map(({ kind, row, text }) => [
+      kind,
+      row,
+      text.replace(/^.*?: /, ''),
+    ])
+  assert.deepEqual(
+    found(`import { lever } from '../kit/parts/switches/lever.js'
+      import { cart } from '../kit/parts/rides/index.js'
+      lever({ sets: 'a', id: 'b', dx: 2 })
+      lever({ sest: 'a' })
+      cart({ to: [2, 0], halfwy: [1, 0] })`),
+    [
+      ['option', 4, 'lever knows no option sest, perhaps sets'],
+      ['option', 5, 'cart knows no option halfwy, perhaps halfway'],
+    ],
+  )
+  assert.deepEqual(
+    found(`import { people } from './texts.js'
+      const { mole, rat } = people
+      say(people.mole.hello.length, people.mole.later[0], people.mole.never ?? '')
+      say(people.mole.helo)
+      say(people['mole']['late'])`),
+    [
+      ['text', 2, 'asks texts.js for people.rat, which it does not have'],
+      ['text', 4, 'asks texts.js for people.mole.helo, which it does not have'],
+      ['text', 5, 'asks texts.js for people.mole.late, which it does not have'],
+    ],
+  )
+})
+
 test('Texts fit where they are shown', () => {
   const says = (text) => one(map([5, 17, 'a']), { a: { kind: lamp, say: text } })
   assert.deepEqual(kinds(says('Good evening, little one.')), [])
@@ -223,7 +332,7 @@ test('Texts fit where they are shown', () => {
 })
 
 test('Things that missed the ground are named', () => {
-  assert.deepEqual(places(one(map([5, 9, 'a']), { a: { kind: lamp } }), 'float'), [[5, 9, false]])
+  assert.deepEqual(places(one(map([5, 9, 'a']), { a: { kind: lamp } }), 'float'), [[5, 9, true]])
   assert.deepEqual(kinds(one(map([5, 9, 'a']), { a: { kind: lamp, free: true } })), [])
 })
 
@@ -236,7 +345,7 @@ test('What is set down by square is read like what has a letter', () => {
       [at(46, 9, { kind: lamp, id: 'high', say: said })],
     ],
   })
-  assert.deepEqual(places(def, 'float'), [[6, 9, false]])
+  assert.deepEqual(places(def, 'float'), [[6, 9, true]])
   assert.deepEqual(places(def, 'text'), [[6, 9, true]])
   assert.deepEqual(places(def, 'signal'), [[5, 17, false]])
   assert.match(report(check(def))[0], /^try, room 1,0 Room 1, column 6, row 9 \(46,9\): the text/)

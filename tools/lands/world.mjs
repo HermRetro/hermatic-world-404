@@ -14,6 +14,30 @@ export const everything = [...gears, ...items]
 /** The names these are remembered by. */
 export const foundOf = (names) => names.map((name) => (items.includes(name) ? 'item:' : 'gear:') + name)
 
+/** Her body at a place, at rest, as the game makes it. */
+export const body = (x, y) => ({
+  x,
+  y,
+  vx: 0,
+  vy: 0,
+  dir: 1,
+  ground: null,
+  hold: null,
+  ride: null,
+  buffer: 0,
+  coyote: 0,
+  landing: 0,
+  lastFloor: y,
+  low: false,
+  swimming: false,
+  turned: false,
+  sit: 0,
+  grip: 0,
+  dropping: 0,
+  downFor: 0,
+  trail: [],
+})
+
 /** An empty world. `things` are names out of `everything`. */
 export function outside(things = []) {
   const w = createWorld(outdoors())

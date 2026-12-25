@@ -1,6 +1,7 @@
 // Sets the things of a land going, to see where they end up: gates that open, lifts that travel, levers
 // that change something elsewhere. This runs the real rules of the world, one step after the other.
 import { fits } from '../../src/lands/kit/body.js'
+import { body } from './world.mjs'
 import { album, bodily } from './poses.mjs'
 import { items, foundOf } from './world.mjs'
 import { wiresOf } from './specs.mjs'
@@ -63,28 +64,6 @@ export function prober(w, land, gear, views) {
     w.restore(found)
     for (const name of signals) w.set(land, name, true)
   }
-  const body = (x, y) => ({
-    x,
-    y,
-    vx: 0,
-    vy: 0,
-    dir: 1,
-    ground: null,
-    hold: null,
-    ride: null,
-    buffer: 0,
-    coyote: 0,
-    landing: 0,
-    lastFloor: y,
-    low: false,
-    swimming: false,
-    turned: false,
-    sit: 0,
-    grip: 0,
-    dropping: 0,
-    downFor: 0,
-    trail: [],
-  })
   // Carried by nothing: only there so that the things around her are awake.
   function nobody(x, y) {
     const h = body(x, y)

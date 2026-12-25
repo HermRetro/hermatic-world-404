@@ -1,6 +1,7 @@
 // Her real body, let loose on a land. From any place she can be, `tries` runs, jumps, climbs and swims
 // through walk() and tells `meet` about every square she comes to rest in. explore.mjs decides where from.
 import { fits, footingAt, crouch, sense } from '../../src/lands/kit/body.js'
+import { body as at } from './world.mjs'
 import { ropeAt } from '../../src/lands/kit/climb.js'
 import { walk } from '../../src/lands/kit/walk.js'
 import {
@@ -93,28 +94,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
     w.forces = tools ? forces : wind
   }
   function body(place) {
-    const h = {
-      x: place.x,
-      y: place.y,
-      vx: 0,
-      vy: 0,
-      dir: 1,
-      ground: null,
-      hold: null,
-      buffer: 0,
-      coyote: 0,
-      landing: 0,
-      lastFloor: place.y,
-      low: false,
-      swimming: false,
-      sit: 0,
-      grip: 0,
-      dropping: 0,
-      downFor: 0,
-      turned: !!place.turned,
-      carry: !!load,
-      trail: [],
-    }
+    const h = { ...at(place.x, place.y), turned: !!place.turned, carry: !!load }
     hurt = false
     w.hero = h
     // Whatever her tools were doing in the try before is over.
