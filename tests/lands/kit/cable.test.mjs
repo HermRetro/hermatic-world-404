@@ -7,7 +7,7 @@ import { socket } from '../../../src/lands/kit/parts/sockets/socket.js'
 import { ring } from '../../../src/lands/kit/parts/sockets/ring.js'
 import { fed } from '../../../src/lands/kit/parts/sockets/fed.js'
 import { exchange } from '../../../src/lands/kit/parts/sockets/exchange.js'
-import { gust, thermal } from '../../../src/lands/kit/parts/winds.js'
+import { gust, thermal, washing } from '../../../src/lands/kit/parts/winds.js'
 import bench from '../benches/cable.js'
 
 const [left, top] = [32000, 6404]
@@ -471,6 +471,21 @@ test('It stays shut while she carries, hangs or swims', () => {
   run('jump', 30)
   assert.ok(h.swimming)
   assert.equal(w.gear.tools.umbrella.open, 0)
+})
+
+test('The posts of a washing line end on what is under them, rock or boards', () => {
+  for (const sign of ['=', '_']) {
+    const { thing, w } = enter(
+      hall([[30, 20, washing({ id: 'line' })]], [[20, 20, 20, 1, sign]]),
+      12,
+      floor,
+    )
+    let lowest = -Infinity
+    const d = (tone, x, y, wide, tall = wide) => (lowest = Math.max(lowest, y + tall))
+    const line = thing('line')
+    line.kind.paint(line, { d }, w)
+    assert.ok(Math.abs(lowest - line.y) < 3, sign + ' ' + (lowest - line.y))
+  }
 })
 
 test('Warm air lifts her to the height it was given', () => {

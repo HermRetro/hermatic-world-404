@@ -104,7 +104,7 @@ node tools/lands/listen.mjs out.png --land burrows --at=-3000,850 --keys "right:
 node tools/lands/flashes.mjs burrows --weather storm
 ```
 
-`flashes.mjs` lets every room live for a few seconds and counts how often each part of the picture goes bright and dark again. More than three times a second on a large part can bring on a fit: that is DANGER and may never be. A flicker is a weaker change on a smaller part, our own measure. Look at a land with everything switched on (`--on`) and in a storm as well.
+`flashes.mjs` lets every room live for a few seconds and counts how often each part of the picture goes bright and dark again. More than three times a second on a large part can bring on a fit: that is DANGER and may never be. A flicker is a weaker change on a smaller part, our own measure. In a room that is all air the camera goes alone, and she waits on the nearest floor. Look at a land with everything switched on (`--on`) and in a storm as well.
 
 ## Playing by hand
 
