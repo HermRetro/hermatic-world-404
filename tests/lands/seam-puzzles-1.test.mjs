@@ -326,9 +326,10 @@ test('4: a book that is swept outside the cage lies on the shelf or under it, an
 
 test('6: with the sea at the middle hook she falls out of it into the room without an entrance', () => {
   const kept = { pan: 'potatoes', hem: 40, hook: 1 }
-  const world = seam(31, 18, { kept, found: ['on:seam/well-lid'] })
-  const { w, h, land, run, where } = world
+  const world = seam(31, 18, { kept })
+  const { w, h, land, run, use, where } = world
   run('', 30)
+  assert.ok(use('well-lid'), where())
   run('down', 60)
   const inside = () => colOf(h.x) > 26 && colOf(h.x) < 37 && rowOf(h.y) > 41.5 && rowOf(h.y) < 45
   for (let n = 0; n < 60 && !inside(); n++)

@@ -1,4 +1,3 @@
-import { emit } from '../../../lighting/lights.js'
 import { limb, once } from '../../kit/behind/marks.js'
 import { alongOf } from '../../kit/behind/stage.js'
 import { ink, spines } from '../look/tones.js'
@@ -69,14 +68,14 @@ const chair = once(76, 84, ({ d, disk }) => {
   d('#8f4f58', 64, 51, 11, 33)
 })
 const warm = '#ffcc87'
-function lampBeside({ ctx, d, disk }, x, y, lit = true) {
+function lampBeside({ d, disk }, s, x, y, lit = true) {
   d('#36253c', x + 54, y - 88, 3, 90)
   for (let v = 0; v < 15; v++)
     d(lit ? '#c98259' : '#5b3e4d', x + 47 - v * 0.6, y - 104 + v, 17 + v * 1.2, 1)
   if (!lit) return
   d(warm, x + 39, y - 89, 34, 2)
   disk('#ffcc8722', x + 56, y - 74, 44, 26)
-  emit(ctx, x + 56, y - 84, 80, 0xffcc87, 0.5)
+  s.shine(x + 56, y - 84, 80, 0xffcc87, 0.5)
 }
 const cupOf = ({ d }, x, y) => {
   d('#e8cf98', x, y - 11, 9, 9)
@@ -92,7 +91,7 @@ function hand({ d }, s, x, y) {
 }
 const sitting = (cups) => (b, s) => {
   const [x, y] = [0, 0]
-  lampBeside(b, x, y)
+  lampBeside(b, s, x, y)
   // Of whoever reads one sees the hair, over the back of the chair.
   b.disk('#241a35', x + 2, y - 72, 13, 10)
   b.ctx.drawImage(chair(), x - 38, y - 76)
@@ -106,7 +105,7 @@ export const readings = [
   (b, s) => {
     // Nobody sits there now, and the lamp is on. The book lies open on the arm.
     const [x, y] = [0, 0]
-    lampBeside(b, x, y)
+    lampBeside(b, s, x, y)
     b.ctx.drawImage(chair(), x - 38, y - 76)
     b.d('#fff3bb', x + 22, y - 31, 9, 3)
     b.d('#e8cf98', x + 31, y - 32, 9, 4)
@@ -116,7 +115,7 @@ export const readings = [
   (b, s) => {
     // Asleep. The lamp has been put out by somebody else, and there is a blanket.
     const [x, y] = [0, 0]
-    lampBeside(b, x, y, false)
+    lampBeside(b, s, x, y, false)
     b.disk('#241a35', x + 8, y - 70 + R(S(s.t * 0.8)), 13, 10)
     b.ctx.drawImage(chair(), x - 38, y - 76)
     b.d('#4d6a5c', x - 26, y - 34 + R(S(s.t * 0.8)), 56, 34)

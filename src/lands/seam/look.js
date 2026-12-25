@@ -172,7 +172,7 @@ export const look = {
         under,
         plasterwork([
           [84, 24, 1, 14, 'column'],
-          [94, 30, 2, 6, 'bars'],
+          [94, 30, 2, 7, 'bars'],
           [49, 35, 1.5, 2, 'lit'],
           [52, 35, 1.5, 2, 'lit'],
           [55, 35, 1.5, 2, 'lit'],

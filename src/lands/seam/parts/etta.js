@@ -112,8 +112,8 @@ function walkTo(it, w, goal, dt) {
   const h = w.hero
   const unseen = (at) => Math.abs(h.x - at.x) > seen.x || Math.abs(h.y - at.y) > seen.y
   const way = Math.hypot(far.x, far.y)
-  if (it.fresh || (unseen(it) && (unseen(goal) || way > 160))) {
-    it.fresh = false
+  if (it.newcome || (unseen(it) && (unseen(goal) || way > 160))) {
+    it.newcome = false
     Object.assign(it, { x: goal.x, y: goal.y })
     return false
   }
@@ -211,7 +211,7 @@ export function etta({ occasions, ...options }) {
     start(it, w) {
       base.start(it, w)
       Object.assign(it, { shore: -1, turned: 0, turning: 0, waited: 0, fed: false, feeds: false })
-      Object.assign(it, { fresh: true, wall: false, hangs: false, polled: 0, due: [], pinch: -1 })
+      Object.assign(it, { newcome: true, wall: false, hangs: false, polled: 0, due: [], pinch: -1 })
       it.knows = it.land.state.line
       it.known = null
       it.lines = it.land.def.texts
