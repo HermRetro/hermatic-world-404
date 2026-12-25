@@ -520,9 +520,12 @@ test('something large goes by behind the gulf, once in a long while, and shies a
   hold('', 60)
   assert.ok(!it.pass && it.lull > 200, 'and then not for minutes')
   // While it goes by it can be called, and then it comes itself.
+  // Even when its own time has come it waits until nothing large has been seen for three quarters of a minute.
+  it.land.state.wonder = w.time
   it.lull = 0
-  hold('', 1)
-  assert.ok(it.pass)
+  hold('', 40)
+  assert.ok(!it.pass, 'not so soon after another')
+  assert.ok(hold('', 10, () => it.pass))
   say(it, { thing: 'she', except: true, act: 'come' })
   hold('', 0.1)
   assert.ok(!it.pass && it.phase === 'comes')
