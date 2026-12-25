@@ -46,8 +46,10 @@ function unreached({ goal, reached, brushed }) {
   }
   return { names: [...names], others }
 }
-// Under the boards of the drop begins the land below.
-const fallen = (lost) => lost.filter(({ i }) => Math.floor(i / 160) < 92).map(({ i }) => i)
+// Under the boards of the drop begins the land below. Where the tub hangs once it is up there is nothing without
+// it, and she stands on the floor of the works again.
+const tub = 27 * 160 + 135
+const fallen = (lost) => lost.map(({ i }) => i).filter((i) => Math.floor(i / 160) < 92 && i !== tub)
 
 // She has a good deal to try here. If the time ran out, a room that was not reached would mean nothing.
 const seconds = 900
@@ -87,8 +89,8 @@ test('With every puzzle solved only what needs water, a tool, the glass or the c
     'the shelf over the basin, until there is water',
   ])
   // Out of these it is one jump of two squares or one step over the edge of the tub, which the explorer does not
-  // try again: see the tests with keys. Of the gallery only the row is left in which the belt itself lies.
-  const hollows = [[1, 31, 17, 31], [5, 53, 6, 53], [135, 27, 135, 27]] // prettier-ignore
+  // try again: see the tests with keys.
+  const hollows = [[1, 31, 17, 31], [5, 53, 6, 53]] // prettier-ignore
   const caught = fallen(result.lost).filter(
     (i) => !hollows.some((one) => within(one, i % 160, Math.floor(i / 160))),
   )
@@ -104,6 +106,14 @@ test('No tool gets her past anything that is shut, or into a trap', () => {
     assert.ok(names.includes('the museum, behind the bar'))
     assert.ok(names.includes('the deep store, behind the drawers'))
   }
+})
+
+test('Where the tub hangs when it is up she falls back to the floor of the works, and walks away', () => {
+  const { h, run } = at(135, 28)
+  run('', 120)
+  assert.ok(Math.abs(row(h) - 36) < 0.2, String(row(h)))
+  run('left', 60)
+  assert.ok(col(h) < 131)
 })
 
 test('A shut way is shut on the old page as well', () => {
