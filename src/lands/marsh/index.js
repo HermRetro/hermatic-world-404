@@ -1,5 +1,6 @@
 import { backdrop } from '../kit/behind/index.js'
 import { layers, ownCountry } from './behind.js'
+import { fogs } from './fog.js'
 import { fresh, page, step } from './house.js'
 import { lights } from './lights.js'
 import { look } from './look/index.js'
@@ -17,6 +18,7 @@ export default {
     ...look,
     backdrop: (ctx, scene) => ownCountry(ctx, scene, () => behind.paint(ctx, scene)),
     front: behind.front,
+    screen: fogs,
   },
   things: [waters, passages, lights],
   fresh,

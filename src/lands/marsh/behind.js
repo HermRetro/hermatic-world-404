@@ -3,9 +3,30 @@ import { drift } from '../kit/paint/raster.js'
 import { wetland } from './look/wetland.js'
 
 // Flat country to the end of the world, in grey green. The sky over it is the sky of the old road.
-const far = { body: '#3b4d63', shade: '#33455a', rim: '#5f7484', mist: '#7d8f94' }
-const mid = { body: '#2b3d4e', shade: '#253647', rim: '#4b6168', mist: '#5f7a80' }
-const near = { body: '#1d2d3b', shade: '#172534', rim: '#38524f', mist: '#36565f' }
+const far = {
+  back: '#4a5d70',
+  lamp: '#d9c78a',
+  body: '#3b4d63',
+  shade: '#33455a',
+  rim: '#5f7484',
+  mist: '#7d8f94',
+}
+const mid = {
+  back: '#3b4d63',
+  lamp: '#d9c78a',
+  body: '#2b3d4e',
+  shade: '#253647',
+  rim: '#4b6168',
+  mist: '#5f7a80',
+}
+const near = {
+  back: '#2b3d4e',
+  lamp: '#d9c78a',
+  body: '#1d2d3b',
+  shade: '#172534',
+  rim: '#38524f',
+  mist: '#36565f',
+}
 
 export const layers = [
   { name: 'hills', depth: 0.92, y: 20, art: hills({ air: far, high: 16, trees: 0.35, seed: 41 }) },

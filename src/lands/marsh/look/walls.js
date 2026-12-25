@@ -37,6 +37,8 @@ const mill = panels(['#26232f', '#2f2b37', '#3a3541'], '#1a1828', '#4a4450')
 const fair = panels(['#33203f', '#41234b', '#4e2c52'], '#26172f', '#694459')
 
 // Columns and rows of the land, both ends included; the first that fits counts.
+/** Columns and rows from, columns and rows to, and what is behind them.
+ * @type {[number, number, number, number, { tone: Function }][]} */
 const places = [
   [286, 0, 298, 27, wood],
   [261, 4, 276, 23, mill],
