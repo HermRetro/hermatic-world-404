@@ -138,6 +138,12 @@ const kind = {
     if (!open(it) && Math.abs(h.x - it.x) > 14 && it.pose === 'sits') it.dir = h.x > it.x ? 1 : -1
     const has = inside(it, w)
     it.has = has ?? null
+    // Something round that rises every morning. She takes her time over it, see animals.js.
+    const { kept } = it.land
+    if (has?.what === 'sun' && !kept.brood) {
+      kept.brood = w.visits(it.land.id) || 1
+      w.save()
+    }
     // The nest is warm by what lies in it, and lets a little of it out at the seams.
     it.clears = has ? (open(it) ? 46 : 27) : w.kept(it) ? 0 : 27
     if (!has && !w.kept(it) && w.carried?.name === it.holds) done(w, it)

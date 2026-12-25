@@ -18,6 +18,9 @@ const nose = [
   { at: [53, 76], while: (w) => !w.found.has('odd:deadair') },
   { at: [52, 60], while: (w) => !w.found.has('page:sol-1') },
   { at: [92, 94], while: (w) => !w.found.has('home:harbour-3') },
+  { at: [98, 46], while: (w) => !w.on(w.lands.get('deadair'), 'cloud-nine') },
+  { at: [112, 36], while: (w) => !w.found.has('square:deadair-2') },
+  { at: [122, 16], while: (w) => !w.found.has('deadair/stay-heard') },
 ]
 
 // Four seconds nobody says anything.

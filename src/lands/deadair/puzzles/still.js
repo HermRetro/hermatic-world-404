@@ -1,5 +1,6 @@
 import { at } from '../../kit/place.js'
 import { person } from '../../kit/parts/people.js'
+import { hatched } from '../animals.js'
 import { herd } from '../parts/walkers.js'
 import { brooded, nestling } from '../parts/nest.js'
 import { valve } from '../parts/valve.js'
@@ -27,6 +28,7 @@ export const quiteStill = [
         { say: presenter.startled, saw: ['thud', 'crack', 'bell', 'pop'] },
         { say: presenter.sitting, saw: 'sit' },
         { say: presenter.jumping, saw: 'jump' },
+        { say: presenter.goslings, test: hatched },
         { say: presenter.goose, found: '!deadair/goose' },
         { say: presenter.emptyNest, found: 'deadair/goose' },
         presenter.walker,

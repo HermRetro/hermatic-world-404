@@ -128,6 +128,7 @@ export const hall = programmed({
                     __
 `,
     },
+    // The roots of the hill reach over most of the way down: whoever steps back from the nest does not fall far.
     nature: {
       at: [8, 26],
       map: `
@@ -141,6 +142,8 @@ export const hall = programmed({
                                           @@@@@@
                                         @@@@@@@@@@
             @@@@@@                      @@@@@@@@@@    @@@@@
+                                    @@@@
+                                    @@@@
 `,
     },
     quiz: {

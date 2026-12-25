@@ -248,9 +248,9 @@ const shoes = piece(
 )
 
 export const solsRoom = [
-  at(150, 15, { kind: receivers, id: 'receivers', w: wide, h: tall, dx: 26 }),
-  at(149, 11, charts({ dx: 30, dy: -18, free: true })),
-  at(156, 15, bed({ dx: -6 }), shoes({ dx: -30 })),
+  at(150, 15, { kind: receivers, id: 'receivers', w: wide, h: tall, dx: 26, era: 'now' }),
+  at(149, 11, charts({ dx: 30, dy: -18, free: true, era: 'now' })),
+  at(156, 15, bed({ dx: -6, era: 'now' }), shoes({ dx: -30, era: 'now' })),
   at(148, 15, kettle()),
   at(145, 15, telescope),
   at(151, 3, lamp({ look: 'paper', cord: 18, radius: 84 })),

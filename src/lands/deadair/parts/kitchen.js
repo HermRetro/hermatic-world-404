@@ -4,6 +4,7 @@ import { done } from '../../kit/parts/finds/done.js'
 import { hand } from '../../kit/parts/loads/holders.js'
 import { decor } from '../../kit/paint/decor.js'
 import { people, talks } from '../texts.js'
+import { partOf, wordsOf } from './episode.js'
 import { cook, reader } from './neighbours.js'
 
 // A scene that runs whether somebody looks or not: two people, two chairs, a lamp and a kettle. What they do
@@ -16,7 +17,7 @@ const pulls = 26
 
 const thingOf = (land, name) => land.things.find((it) => it.name === name)
 
-/** What goes on in the kitchen: 'evening', 'polite', 'dance', and whether the lamp has gone. */
+/** What goes on in the kitchen: 'evening', 'polite', 'dance', or 'part' once the mast sends, and whether the lamp has gone. */
 export const sceneOf = (land) => land.state.kitchen ?? { mode: 'evening', turn: 0 }
 
 // A chair that somebody puts down beside the table is pulled up to it, as anybody would.
@@ -52,7 +53,8 @@ const kind = {
       scene.left = !!seated(it, w, -1)
       scene.right = !!seated(it, w, 1)
       const chairs = Number(scene.left) + Number(scene.right)
-      const mode = ['dance', 'polite', 'evening'][chairs]
+      // Whoever has the kitchen to dance in does not need a new part.
+      const mode = chairs && partOf(w, it.land) ? 'part' : ['dance', 'polite', 'evening'][chairs]
       if (mode !== it.mode) {
         Object.assign(it, { mode, since: 0, line: 0 })
         // Nothing begins while somebody is still speaking about something else.
@@ -64,6 +66,7 @@ const kind = {
     if (Math.abs(h.x - it.x) > near.x || Math.abs(h.y - it.y) > near.y) return
     speaks(it, w, scene)
     if (it.mode === 'dance' && it.since > 3) whistles(it, w)
+    if (it.mode === 'part' && partOf(w, it.land) === 'boiling') boils(it, w)
   },
 }
 
@@ -74,7 +77,13 @@ function speaks(it, w, scene) {
   if (w.line || w.paper) return
   /** @type {(who: any, text: any) => void} */
   const say = (who, text) => w.say(text, thingOf(it.land, who), { murmur: true })
-  if (it.mode === 'evening') {
+  if (it.mode === 'part') {
+    // Once when she comes, and again when she has been there for a while.
+    const lines = wordsOf(partOf(w, it.land))
+    if (it.since > 34) Object.assign(it, { since: 0, line: 0 })
+    if (it.line >= lines.length || it.since < 1.6 + it.line * 3) return
+    say(...lines[it.line++])
+  } else if (it.mode === 'evening') {
     const n = evening.findIndex(([at]) => scene.turn >= at && scene.turn < at + 0.2)
     if (n >= 0) say(evening[n][1], evening[n][2])
   } else if (it.mode === 'polite') {
@@ -99,6 +108,12 @@ function whistles(it, w) {
   it.beat = beat
   const note = waltz[beat % waltz.length]
   if (note !== null) w.noise('whistle', it.x + 110, it.y - 30, { note, soft: true })
+}
+
+// All these evenings it has thought about it.
+function boils(it, w) {
+  if (it.since > 9 || w.ticks % 300) return
+  w.noise('kettle', it.x + 110, it.y - 30)
 }
 
 const turnOf = (it, w) => (w.reduced ? 0.6 : it.since * 1.5)
@@ -248,6 +263,21 @@ const tableKind = {
 /** `after` is the name of the lamp that has to be gone before anybody lights a candle. */
 export const table = (options) => ({ kind: tableKind, w: 70, h: 24, ...options })
 
+/** Two round places in the floor, where two chairs have stood for more evenings than anybody has counted. */
+export const worn = (options) => ({
+  kind: {
+    layer: -5,
+    paint(it, { d }) {
+      for (const side of [-aside, aside])
+        for (const [n, wide] of [18, 24, 18].entries())
+          d(n === 1 ? '#fff5d9' : '#ffdc92', R(it.x) + side - wide / 2, R(it.y) + n, wide, 1)
+    },
+  },
+  w: 16,
+  h: 2,
+  ...options,
+})
+
 // ---- the stove, with the kettle on it
 
 const iron = decor({
@@ -285,9 +315,10 @@ const stoveKind = {
   paint(it, b, w, t) {
     iron.paint(it, b, w, t)
     emit(b.ctx, it.x, it.y - 12, 62, '#ed965b', 0.6)
-    if (sceneOf(it.land).mode !== 'dance' || w.reduced) return
+    const { mode } = sceneOf(it.land)
+    if (mode !== 'dance' && mode !== 'part') return
     for (let n = 0; n < 3; n++) {
-      const u = (t * 0.7 + n / 3) % 1
+      const u = w.reduced ? (n + 1) / 4 : (t * 0.7 + n / 3) % 1
       b.d('#fff5d9', R(it.x + 8 + u * 10), R(it.y - 35 - u * 16), 2, 1)
     }
   },

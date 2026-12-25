@@ -51,6 +51,7 @@ export const sol = [
         { say: words.carrier, when: 'carrier', once: true },
         { say: words.colour, when: 'knock', once: true },
         { say: words.oldSeat, found: 'page:sol-1', once: true },
+        { say: words.wire, found: 'deadair/stay-heard', once: true },
         { say: words.moon, when: 'road/home-deadair', once: true },
         {
           say: words.allHome,

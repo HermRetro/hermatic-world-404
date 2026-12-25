@@ -1,6 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { alive } from '../../kit/screen/alive.js'
 import { slip } from '../channels.js'
+import { goesHome } from './belongs.js'
 import { xOf, yOf } from '../places.js'
 
 // Birds on an aerial. As long as they sit the reception is good. When they fly up it slips to the next programme,
@@ -13,7 +14,11 @@ const [rising, homing] = [0.9, 1.5]
 const alarming = new Set(['thud', 'crack', 'bell', 'pop', 'roar', 'applause'])
 const ears = 416
 const apart = 9
+// How long a sandwich lasts, and what they make of it: nothing else matters.
+const fed = 60
 
+// Once there is colour one sees the green and violet in the black.
+const plumage = ['#2f3f63', '#5b4a86']
 // On the aerial they are birds of snow like all that lives here.
 const sitting = [
   [
@@ -30,9 +35,15 @@ const sitting = [
     ['#000', 0, 5, 2, 3],
     ['#000', 4, 7, 1, 2],
   ],
-].map((parts, n) =>
-  alive(10, 9, (b) => parts.forEach(([tone, ...box]) => b.d(tone, ...box)), { grain: 1, seed: 4 + n }),
-)
+].map((parts, n) => {
+  const shape = (more) =>
+    alive(10, 9, (b) => parts.forEach(([tone, ...box]) => b.d(tone, ...box)), {
+      grain: 1,
+      seed: 4 + n,
+      ...more,
+    })
+  return { snowy: shape({}), plain: shape({ tones: plumage }) }
+})
 
 // In the air there is no snow on them: the one light tone that the picture lets through as it is.
 const clear = '#f7f8fb'
@@ -75,8 +86,24 @@ function rushed(it, w) {
   )
 }
 
+/** A sandwich that lies under them. */
+function crumbs(it, w) {
+  const [c0, , c1] = it.under
+  return w.awake.find(
+    (one) =>
+      one.what === 'sandwich' &&
+      one !== w.carried &&
+      one.under &&
+      w.here(one, false) &&
+      one.x > xOf(c0) - 24 &&
+      one.x < xOf(c1) + 24 &&
+      one.y > it.y &&
+      one.y < it.homeY + 100,
+  )
+}
+
 function fly(it, w) {
-  if (it.land.state.knob === 5) return
+  if (it.land.state.knob === 5 || it.full > 0) return
   const fresh = it.up === null
   // A second fright keeps up whoever is about to settle, and does not lift those anew who are up already.
   it.up = fresh ? 0 : Math.min(it.up, rising)
@@ -115,6 +142,7 @@ const kind = {
   layer: 3,
   start(it) {
     it.up = null
+    it.full = 0
     it.seats = seatsOf(it, it.homeX, it.homeY)
     it.x = it.homeX
     it.y = it.homeY - Math.max(...it.arms.map(([up]) => up))
@@ -125,6 +153,15 @@ const kind = {
   },
   step(it, w, dt) {
     const calm = it.up === null
+    it.full = Math.max(0, it.full - dt)
+    const crumb = calm && !it.full && w.ticks % 20 === 0 && crumbs(it, w)
+    if (crumb) {
+      // It is eaten to the last crumb, and there is another one where it came from.
+      it.full = fed
+      w.noise('starling', crumb.x, crumb.y)
+      w.puff({ x: crumb.x, y: crumb.y - 4, count: 8, spread: 30, gravity: 60, colors: ['#f7f8fb'] })
+      goesHome(crumb, w)
+    }
     if (w.ticks % 2 === 0 && (calm || it.up > rising) && rushed(it, w)) fly(it, w)
     if (it.up === null) {
       if (w.ticks % 600 === 0 && Math.hypot(w.hero.x - it.x, w.hero.y - it.y) < 260)
@@ -140,9 +177,10 @@ const kind = {
   paint(it, b, w) {
     if (it.hangs) aerial(b, it)
     if (it.up !== null) return
+    const seen = w.on(it.land, 'colour') ? 'plain' : 'snowy'
     for (const [n, [x, y]] of it.seats.entries()) {
-      const picks = !w.reduced && (w.time * 0.7 + n * 1.37) % 5 < 0.7
-      sitting[Number(picks)](b.ctx, x, y, (n * 7) % 3 ? 1 : -1)
+      const picks = !w.reduced && (w.time * 0.7 + n * 1.37) % (it.full ? 1.6 : 5) < 0.7
+      sitting[Number(picks)][seen](b.ctx, x, y, (n * 7) % 3 ? 1 : -1)
     }
   },
   near(it, b, w) {

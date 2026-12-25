@@ -2,7 +2,18 @@ import { at } from '../../kit/place.js'
 import { chair } from '../../kit/parts/loads/chair.js'
 import { person } from '../../kit/parts/people.js'
 import { belongs, untouched } from '../parts/belongs.js'
-import { burns, dancing, evenings, lampOver, sceneOf, seat, stove, table } from '../parts/kitchen.js'
+import { episode, partOf, roofLamp } from '../parts/episode.js'
+import {
+  burns,
+  dancing,
+  evenings,
+  lampOver,
+  sceneOf,
+  seat,
+  stove,
+  table,
+  worn,
+} from '../parts/kitchen.js'
 import { cook, reader } from '../parts/neighbours.js'
 import { valve } from '../parts/valve.js'
 import { people } from '../texts.js'
@@ -18,6 +29,7 @@ const matGone = (w) =>
     w.lands.get('deadair').things.find((one) => one.name === 'mat'),
     w,
   )
+const part = (name) => (w) => scene(w).mode === 'part' && partOf(w, w.lands.get('deadair')) === name
 const there = (w, it) => !dancing(w, it.land)
 
 // By the table for half of the round, by the kettle for the other. It does not boil while one looks at it.
@@ -39,6 +51,11 @@ export const chairs = [
       job: 'reads',
       holds: 'newspaper',
       at: [
+        { when: part('boiling'), to: [9, 0], act: 'point', up: -0.2, face: 1 },
+        { when: part('paint'), to: [2, 0], job: 'polishes', face: 1 },
+        { when: part('post'), to: [1.5, 0], act: 'work', job: 'reads', holds: 'newspaper', face: 1 },
+        { when: part('cat'), to: [7, 0], act: 'point', up: -0.4, face: 1 },
+        { when: part('roof'), to: [3.5, -20], act: 'sit', seat: 0, face: 1 },
         { when: evening, to: [0, 0], act: 'work', job: 'reads', holds: 'newspaper', seat, face: 1 },
         { when: (w) => polite(w) && scene(w).left, to: [-1, 0], act: 'point', up: -0.4, face: 1 },
         { when: polite, to: [5, 0], act: 'point', up: -0.4, face: 1 },
@@ -63,6 +80,11 @@ export const chairs = [
       job: 'stirs',
       face: 1,
       at: [
+        { when: part('boiling'), to: [2.5, 0], act: 'point', up: -0.2, face: 1 },
+        { when: part('paint'), to: [-1, 0], job: 'polishes', face: 1 },
+        { when: part('post'), to: [-2, 0], face: -1 },
+        { when: part('cat'), to: [3.4, 0], act: 'point', up: -0.4, face: -1 },
+        { when: part('roof'), to: [-0.8, -20], act: 'sit', seat: 0, face: -1 },
         { when: sitsDown, to: [0, 0], act: 'sit', seat, face: -1 },
         { when: (w) => polite(w) && scene(w).left, to: [-3.5, 0], act: 'point', up: -0.4, face: -1 },
         { when: polite, to: [1, 0], act: 'point', up: -0.4, face: -1 },
@@ -86,10 +108,13 @@ export const chairs = [
   at(
     78,
     67,
+    episode({ id: 'episode', dx: -8, page: 'serial' }),
+    worn({ id: 'worn', dx: -8, page: 'serial' }),
     evenings({ id: 'evenings', dx: -8, page: 'serial' }),
     table({ id: 'kitchen-table', dx: -8, page: 'serial', after: 'kitchen-lamp' }),
   ),
   at(77, 65, lampOver({ id: 'kitchen-lamp', holds: 'valve-s', dx: 8, dy: -2, up: 62, page: 'serial' })),
   at(77, 65, valve({ id: 'valve-s', from: 2, dx: 8, dy: -2, free: true, fixed: burns })),
+  at(79, 47, roofLamp({ id: 'roof-lamp', page: 'serial', when: part('roof') })),
   at(85, 67, stove({ dx: 4, page: 'serial' })),
 ]

@@ -30,31 +30,34 @@ const card = still(wide, tall, ({ d, disk, line }) => {
   for (let y = 4; y < 68; y += 8) d('#55618f', 4, y, wide - 8, 1)
   for (const [n, tone] of bars.entries()) d(tone, 4 + n * 11, 58, 11, 10)
   for (let n = 0; n < 5; n++)
-    d(['#11172f', '#3a3656', '#605878', '#a9a2c0', '#f7f8fb'][n], 80, 8 + n * 8, 12, 8)
+    d(['#11172f', '#3a3656', '#605878', '#a9a2c0', '#f7f8fb'][n], 4, 8 + n * 8, 10, 8)
   disk('#fff8e0', cx, cy, ring)
   disk('#7fa3aa', cx, cy, ring - 2)
   d('#5f7a7a', cx - 25, cy + 12, 51, 8)
   d('#5f7a7a', cx - 19, cy + 20, 39, 5)
   // The small blackboard on its easel.
-  line('#9f514b', 62, 26, 56, 56, 2)
-  line('#9f514b', 76, 26, 82, 56, 2)
-  d(ink, 55, 20, 28, 26)
-  d(wood[3], 56, 21, 26, 24)
-  d('#1b2a2c', 58, 23, 22, 20)
+  line('#9f514b', 58, 50, 54, 66, 2)
+  line('#9f514b', 85, 50, 89, 66, 2)
+  d(ink, 51, 13, 42, 43)
+  d(wood[3], 52, 14, 40, 41)
+  d('#1b2a2c', 54, 16, 36, 37)
   // Noughts, crosses, and the lines between them.
-  d('#8fa495', 64, 24, 1, 18)
-  d('#8fa495', 72, 24, 1, 18)
-  d('#8fa495', 59, 29, 20, 1)
-  d('#8fa495', 59, 36, 20, 1)
+  d('#8fa495', 63, 17, 1, 35)
+  d('#8fa495', 80, 17, 1, 35)
+  d('#8fa495', 55, 25, 34, 1)
+  d('#8fa495', 55, 42, 34, 1)
 })
 
 // The girl in the ring, and an owl of cloth beside her. `n` is how the game stands.
+// The cross in the middle is the one that is missing: until it is back nobody can go on.
 const chalk = [
-  [0, 0, 1],
-  [2, 2, 0],
-  [1, 1, 1],
+  [0, 0, 0],
+  [2, 2, 1],
   [0, 2, 0],
+  [0, 1, 1],
+  [2, 1, 0],
   [2, 0, 1],
+  [1, 0, 0],
 ]
 function girl({ d, disk, line }, x, y, n) {
   // Her chair, her dress, a band in her hair. She looks at whoever looks.
@@ -93,7 +96,7 @@ const testPicture = toy({
     const h = w.hero
     const off = (h.x - it.x) * h.dir > 0 || Math.abs(h.x - it.x) > 330 || Math.abs(h.y - it.y) > 200
     it.unseen = off ? (it.unseen ?? 0) + dt : 0
-    if (it.unseen < 5) return
+    if (it.unseen < 5 || !w.found.has('home:deadair-1')) return
     it.unseen = 0
     it.move = ((it.move ?? 0) + 1) % (chalk.length + 1)
   },
@@ -102,7 +105,7 @@ const testPicture = toy({
     const [left, top] = [x - wide / 2, y - tall]
     const n = it.move ?? 0
     for (const [i, j, cross] of chalk.slice(0, n)) {
-      const [p, q] = [left + 60 + i * 8, top + 25 + j * 7]
+      const [p, q] = [left + [57, 71, 83][i], top + [19, 32, 46][j]]
       if (cross)
         for (let k = 0; k < 3; k++) (b.d('#fff8e0', p + k, q + k), b.d('#fff8e0', p + 2 - k, q + k))
       else

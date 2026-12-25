@@ -74,10 +74,28 @@ const kind = {
   },
 }
 
-// While she stands in it: Up and Down from floor to floor, Left, Right or Jump to get out where it stops.
+// Halfway between two floors there may be a hole in the wall just beside the cage, with a floor of its own.
+const [stride, within] = [38, 12]
+function niche(it, w, way) {
+  const x = it.x + way * stride
+  const filled = (from, to) => w.plane.filled(x, from, to)
+  for (let y = R(it.y) - within; y <= it.y + within; y++)
+    if (filled(y, y + 1) && !filled(y - 32, y - 1)) return { x, y }
+  return null
+}
+
+// While she stands in it: Up and Down from floor to floor, Left, Right or Jump to get out where it stops. Left or
+// Right also while it passes something that one can step into.
 function aboard(it, w) {
   let fresh = true
+  let into = null
   return (h, input, dt) => {
+    if (into) {
+      h.x += Math.sign(into.x - h.x) * Math.min(Math.abs(into.x - h.x), 210 * dt)
+      h.y = h.lastFloor = into.y
+      if (h.x === into.x) h.ride = it.ride = null
+      return
+    }
     const pull = Number(!!input.down) - Number(!!input.up)
     if (pull && (it.y === it.goal || Math.sign(it.goal - it.y) !== pull))
       it.goal = beyond(it, pull) ?? it.goal
@@ -88,7 +106,13 @@ function aboard(it, w) {
     h.vx = h.vy = 0
     const out = input.left || input.right || input.jump || (!fresh && input.use)
     fresh = false
-    if (!out || it.y !== it.goal) return
+    if (!out) return
+    if (it.y !== it.goal) {
+      const way = Number(!!input.right) - Number(!!input.left)
+      into = way ? niche(it, w, way) : null
+      if (into) h.dir = way
+      return
+    }
     h.ride = it.ride = null
   }
 }

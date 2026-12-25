@@ -1,6 +1,7 @@
 import { at } from '../../kit/place.js'
 import { person } from '../../kit/parts/people.js'
 import { crowd } from '../parts/crowd.js'
+import { partOf } from '../parts/episode.js'
 import { asked, desk, place } from '../parts/stage.js'
 import { sun } from '../parts/sun.js'
 import { valve } from '../parts/valve.js'
@@ -19,6 +20,12 @@ const master = person({
   says: [
     { say: words.first, first: true, hail: true },
     { say: words.carrier, when: 'carrier', once: true },
+    {
+      say: talks.closing.map(([who, text]) => (who === 'quizmaster' ? text : { [who]: text })),
+      test: (w, it) => ![null, 'boiling'].includes(partOf(w, it.land)),
+      hail: true,
+      once: true,
+    },
     { say: words.chair, test: asks('chair') },
     { say: words.sun, test: asks('sun') },
     { say: words.nobody, test: asks('nobody') },
