@@ -240,8 +240,11 @@ test('Out of the cellar there are three ways, and each wants light', () => {
     roped.nodes.some((node) => where(node) === '146,56'),
     'the rope',
   )
-  // Whoever is in the nook has a lamp over the small door.
-  const nook = explore(hill(), { from: from(171, 70) })
+  // Whoever is in the nook has a lamp with a chain over the small door.
+  const shut = explore(hill(), { from: from(171, 70) })
+  assert.ok(shut.nodes.some((node) => where(node) === '168,70'))
+  assert.ok(!shut.nodes.some((node) => colOf(node.x) < 160))
+  const nook = explore(hill({ lamps: [[168, 70, 100]] }), { from: from(171, 70) })
   assert.ok(nook.nodes.some((node) => where(node) === '150,70'))
 })
 

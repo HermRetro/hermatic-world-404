@@ -10,7 +10,7 @@ import { tiled } from './look/walls.js'
 import { grainOf, marks, turning } from './look/marks.js'
 
 // Walls behind the rooms: four near tones each, the darkest beside the rock.
-const walls = {
+export const walls = {
   hall: ['#1a1b38', '#211f41', '#29244a', '#322a52'],
   house: ['#2c1b36', '#38213d', '#472a45', '#58354c'],
   cellar: ['#0f1d38', '#132643', '#17304f', '#1d3c5c'],
