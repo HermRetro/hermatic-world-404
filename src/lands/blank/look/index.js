@@ -1,4 +1,5 @@
 import { brush } from '../../../art/brush.js'
+import { paintBeyond } from '../parts/beyond.js'
 import { paintLeaf, paintPicture } from '../parts/book/paint.js'
 import { paintLine } from '../parts/line/paint.js'
 import { paintFarLine } from '../parts/behind/far-line.js'
@@ -40,6 +41,7 @@ export const look = {
     paintScraps(b, scene)
     paintPicture(b, scene)
     paintSmall(b, scene)
+    paintBeyond(b, scene)
     paintLine(ctx, scene)
     paintHand(b, scene)
   },

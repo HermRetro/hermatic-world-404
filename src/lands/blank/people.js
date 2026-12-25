@@ -6,6 +6,8 @@ import { beyond } from './parts/beyond.js'
 import { birds } from './parts/birds.js'
 import { doodle } from './parts/doodle.js'
 import { atTheWords, inTheDark } from './parts/in-the-dark.js'
+import { leftBehind } from './parts/left-behind.js'
+import { marks } from './parts/marks.js'
 import { moths } from './parts/moths.js'
 import { onWhite } from './parts/on-white.js'
 import { seat } from './parts/seat.js'
@@ -19,12 +21,14 @@ export const life = [
   onWhite,
   doodle,
   worm,
+  marks,
   // Behind it
   moths,
   silverfish,
   inTheDark,
   // At the planks and under the words
   atTheWords,
+  leftBehind,
   seat,
   at(173, 56, pigeon({ id: 'pigeon' })),
   at(27, 56, owl({ id: 'owl', sleepy: true })),

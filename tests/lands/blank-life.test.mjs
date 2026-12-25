@@ -342,3 +342,55 @@ test('Whoever dips a foot in the gold leaves golden steps, and not for ever', ()
   world.to('left', left + 172 * 16)
   assert.ok(tin.prints.length > 6 && tin.prints.length <= 14)
 })
+
+// ---- small things to touch
+
+test('Whoever knocks at a pale mark in the white is heard inside, and it is knocked back twice', () => {
+  const world = stand(126.5, 56)
+  const mark = world.thing('mark-overflow')
+  assert.equal(world.w.target(world.h).it, mark)
+  world.run('use')
+  const heard = []
+  const { noise } = world.w
+  world.w.noise = (name, ...more) => (heard.push(name), noise(name, ...more))
+  world.run('', 180)
+  assert.ok(mark.since > 0)
+  world.run('', 240)
+  assert.equal(heard.filter((name) => name === 'knock-back').length, 2)
+  assert.ok(mark.since === null)
+})
+
+test('What the painters left behind answers, each at its own place', () => {
+  const places = {
+    gilded: [180, 56],
+    pots: [190.6, 57],
+    swept: [187.4, 57],
+    coat: [172, 57],
+    'lunch-tin': [194, 48],
+    'crate-star': [4, 57],
+    stitches: [18, 56],
+    sand: [7, 40],
+  }
+  for (const [id, [col, row]] of Object.entries(places)) {
+    const world = stand(col, row)
+    const it = world.thing(id)
+    assert.equal(world.w.target(world.h)?.it, it, id)
+    world.run('use')
+    assert.equal(it.times, 1, id)
+    world.run('', 400)
+    assert.ok(it.told, id)
+  }
+})
+
+test('Every room of the sheet has something that answers a hand', () => {
+  const { land } = stand(118, 56)
+  const rooms = new Map()
+  for (const it of land.things) {
+    if (!it.kind.use) continue
+    const [col, row] = [(it.x - left) / 16, (it.y - 1 - top) / 16]
+    if (row < 0 || row >= 60) continue
+    const name = Math.floor(col / 40) + ',' + Math.floor(row / 20)
+    rooms.set(name, (rooms.get(name) ?? 0) + 1)
+  }
+  for (let u = 0; u < 5; u++) for (let v = 0; v < 3; v++) assert.ok(rooms.get(u + ',' + v), u + ',' + v)
+})

@@ -60,7 +60,7 @@ export const finds = [
   at(120, 52, hole({ art: 'waterworks-3', view: 'dusk' }), evening({ id: 'evening', free: true })),
   // Something red holds the edge of the sheet.
   at(100, 27, odd({ ...odds.blank, free: true, dx: -4 })),
-  at(115, 53, than(page({ id: 'page:visitors-10', pinned: true, dx: 9, dy: 2, reach: 30 }), 4)),
+  at(115, 53, than(page({ id: 'page:visitors-10', pinned: true, dx: 9, dy: 2, reach: 30 }), -1)),
   at(119, 52, { kind: postman, id: 'postman', free: true }),
   at(119, 53, than(letter, 12)),
   farLantern,

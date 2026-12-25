@@ -49,6 +49,7 @@ const light = {
       over: false,
     })
     it.met = w.kept(it)
+    ;(it.land.state.beyond ??= {}).light = it
   },
   step(it, w, dt) {
     const h = w.hero
@@ -76,23 +77,24 @@ const light = {
     if (it.over && !it.power) it.comes = false
     fade(it, !it.over, dt)
   },
-  paint(it, b, w) {
-    if (!it.power) return
-    const size = Math.round(radius * (w.reduced ? 1 : it.power))
-    const [x, y] = [Math.round(it.x), it.y]
-    const high = y - 18 - Math.round(8 * it.lifted)
-    b.disk('#fff3bb', x, high, size)
-    b.disk('#ffe6ae', x, high, Math.round(size * 0.7))
-    if (it.power < 0.5) return
-    const dir = Math.sign(w.hero.x - x) || 1
-    const goes = it.gait > 0 && !w.reduced
-    const hop = goes && Math.floor(it.gait * 6) % 2
-    // Meeting her eyes takes a turn of the head: until then it looks where it goes.
-    girl(b, x, y - hop, it.lifted > 0.5 ? 'cloakLift' : 'cloak', it.met ? dir : 1, '#8f8c94')
-    const [u, v] = it.lifted > 0.5 ? [x + dir * 5, y - 44] : [x + 12, y - 16]
-    b.d('#ffcc87', u - 3, v - 3, 7, 7)
-    b.d('#fffdf2', u - 1, v - 1, 3, 3)
-  },
+}
+
+function paintLight(it, b, w) {
+  if (!it.power) return
+  const size = Math.round(radius * (w.reduced ? 1 : it.power))
+  const [x, y] = [Math.round(it.x), it.y]
+  const high = y - 18 - Math.round(8 * it.lifted)
+  b.disk('#fff3bb', x, high, size)
+  b.disk('#ffe6ae', x, high, Math.round(size * 0.7))
+  if (it.power < 0.5) return
+  const dir = Math.sign(w.hero.x - x) || 1
+  const goes = it.gait > 0 && !w.reduced
+  const hop = goes && Math.floor(it.gait * 6) % 2
+  // Meeting her eyes takes a turn of the head: until then it looks where it goes.
+  girl(b, x, y - hop, it.lifted > 0.5 ? 'cloakLift' : 'cloak', it.met ? dir : 1, '#8f8c94')
+  const [u, v] = it.lifted > 0.5 ? [x + dir * 5, y - 44] : [x + 12, y - 16]
+  b.d('#ffcc87', u - 3, v - 3, 7, 7)
+  b.d('#fffdf2', u - 1, v - 1, 3, 3)
 }
 
 // ---- behind: her own shadow
@@ -100,7 +102,7 @@ const light = {
 const shadow = {
   always: true,
   layer: -4,
-  start: (it) =>
+  start(it) {
     Object.assign(it, {
       x: bench.x,
       y: bench.y,
@@ -110,7 +112,9 @@ const shadow = {
       up: 0,
       comes: false,
       over: false,
-    }),
+    })
+    ;(it.land.state.beyond ??= {}).shadow = it
+  },
   step(it, w, dt) {
     const h = w.hero
     const { cloak } = it.land.state
@@ -125,32 +129,41 @@ const shadow = {
     const sits = w.on(it.land, 'sat')
     const met = Math.abs(h.x - bench.x) < 90
     it.seated = sits && met && Math.abs(it.x - bench.x) < aside + 4
-    if (it.seated) it.x = toward(it.x, bench.x, 60 * dt)
+    // On the far half of the bench: there is room for two.
+    if (it.seated) it.x = toward(it.x, bench.x - 16, 60 * dt)
     else follow(it, h, bench.x, w, dt)
     it.up = toward(it.up, cloak?.held > 0.3 && met ? 1 : 0, dt * 4)
     if (!wears || !level(h) || h.x < across(62) || h.x > across(91)) it.over = true
     if (it.over && !it.power) it.comes = false
     fade(it, !it.over, dt)
   },
-  paint(it, b, w) {
-    if (!it.power) return
-    const [x, y] = [Math.round(it.x), it.y]
-    round(b, x, y - 18, Math.round(34 * (w.reduced ? 1 : it.power)))
-    if (it.power < 0.4) return
-    const dir = Math.sign(w.hero.x - x) || 1
-    const runs = it.gait > 0 && !w.reduced
-    const pose = it.seated
-      ? it.up > 0.5
-        ? 'sitsUp'
-        : 'sits'
-      : runs
-        ? 'run' + (Math.floor(it.gait * 12) % 8)
-        : it.up > 0.5
-          ? 'up'
-          : 'stand'
-    // Who has never sat there goes by, and only turns her head.
-    girl(b, x, y, pose, it.seated || it.gait === 0 ? dir : 1)
-  },
+}
+
+function paintShadow(it, b, w) {
+  if (!it.power) return
+  const [x, y] = [Math.round(it.x), it.y]
+  round(b, x, y - 18, Math.round(34 * (w.reduced ? 1 : it.power)))
+  if (it.power < 0.4) return
+  const dir = Math.sign(w.hero.x - x) || 1
+  const runs = it.gait > 0 && !w.reduced
+  const pose = it.seated
+    ? it.up > 0.5
+      ? 'sitsUp'
+      : 'sits'
+    : runs
+      ? 'run' + (Math.floor(it.gait * 12) % 8)
+      : it.up > 0.5
+        ? 'up'
+        : 'stand'
+  // Who has never sat there goes by, and only turns her head.
+  girl(b, x, y, pose, it.seated || it.gait === 0 ? dir : 1)
+}
+
+/** Both of them are behind the paper, so what is drawn on it is painted after them. */
+export function paintBeyond(b, { w, land }) {
+  const { light: one, shadow: other } = land.state.beyond ?? {}
+  if (one) paintLight(one, b, w)
+  if (other) paintShadow(other, b, w)
 }
 
 // ---- the bench: a few lines, printed long ago, and pressed through to the other side
