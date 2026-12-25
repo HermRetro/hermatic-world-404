@@ -3,8 +3,10 @@ import { sense } from '../kit/body.js'
 const natural = new Set([1, 4, 5])
 
 /** What is under her feet: `dirt`, `stone`, `wood`, … */
-export function under(w, h, steps, weather) {
+export function under(w, h, all, weather) {
   const { ground } = h
+  // The same ground may be something else on another page of the land.
+  const steps = all.pages ? { ...all, ...all.pages[w.plane.pageAt(h.x, h.y - 8)] } : all
   // A thing may say what walking on it sounds like with `steps`.
   if (ground?.land) return ground.steps ?? ground.kind.steps ?? 'wood'
   if (ground?.kind === 'boards') return steps.boards

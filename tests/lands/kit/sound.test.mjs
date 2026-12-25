@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { newGame, step } from '../../../src/game/index.js'
 import { soundtrack } from '../../../src/frontier/audio.js'
+import { under } from '../../../src/lands/sound/feet.js'
 import { airs } from '../../../src/lands/sound/airs.js'
 import { arrive, roomAround } from '../../../src/lands/sound/hearing.js'
 import { played } from '../../../src/lands/sound/played.js'
@@ -219,4 +220,13 @@ test('The old trails and the lands hand the music over on one clock', (t) => {
   messages.length = 0
   live('', 600)
   assert.ok(notes('music').length && !messages.some((one) => one.type === 'stop'))
+})
+
+test('The same ground may be walked on differently on another page', () => {
+  const steps = { 1: 'grass', 2: 'stone', pages: { coarse: { 1: 'square' } } }
+  const at = (page) => ({ plane: { pageAt: () => page, landAt: () => ({}), stuffAt: () => 1 } })
+  const dry = { sky: 1, cover: 0, wet: 0 }
+  assert.equal(under(at('now'), { x: 0, y: 0 }, steps, dry), 'grass')
+  assert.equal(under(at('coarse'), { x: 0, y: 0 }, steps, dry), 'square')
+  assert.equal(under(at('coarse'), { x: 0, y: 0 }, { 1: 'mud' }, dry), 'mud')
 })
