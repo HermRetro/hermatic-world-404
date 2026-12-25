@@ -6,6 +6,7 @@ import { east, keepNear, sight, under, west } from '../fold.js'
 import { answered, touched } from '../puzzles/answer.js'
 import { isRight } from '../puzzles/as-it-was.js'
 import { seat } from './bench-art.js'
+import { homeland } from './find.js'
 import { placeIn } from './thrice.js'
 
 // The cup on the end of the bench. Every hill fills it again. In the seventh all the tea of the flood is in it,
@@ -52,17 +53,17 @@ function upended({ d }, w, h) {
 
 const homeX = (land) => land.left + (placeIn(land.kept.hill, col) + 0.5) * size
 /** Whether there is something in it that she can drink here. In the last hill it is wanted full. */
-const offers = (it) => it.full > 0 && it.land.kept.hill !== 8 && !it.hidden
-const wrong = (it) => it.land.kept.hill === 8 && !isRight(it.land, 'cup')
+const offers = (it) => it.full > 0 && !it.hidden && it.land === homeland(it) && it.land.kept.hill !== 8
+const wrong = (it) => homeland(it).kept.hill === 8 && !isRight(homeland(it), 'cup')
 
 function dress(it, w) {
-  const { hill, sips } = it.land.kept
+  const { hill, sips } = homeland(it).kept
   it.dressed = hill
   // In the last hill the snail wears it, until it stands here full. It is given to it in eighth.js.
-  it.hat = hill === 8 && !isRight(it.land, 'cup')
+  it.hat = hill === 8 && !isRight(homeland(it), 'cup')
   it.full = it.hat ? 0 : hill === 7 ? 3 - sips : 3
   release(w, it)
-  it.homeX = homeX(it.land)
+  it.homeX = homeX(homeland(it))
   it.x = it.homeX
   it.unseen = 0
   it.warmth = 0
@@ -70,7 +71,7 @@ function dress(it, w) {
 }
 
 function drink(it, w) {
-  const { land } = it
+  const land = homeland(it)
   const { kept } = land
   it.sipped = w.time
   w.noise('bubble', it.x, it.y - 6, { volume: 1.3 })
@@ -126,14 +127,15 @@ const own = load({
   paint: [paint, upended, () => {}],
   live(it, b, w, t, x, y) {
     if (it.hidden) return
-    const { kept, state } = it.land
+    const { state } = homeland(it)
     const top = y - high
     if (it.full) {
       b.d(tea[1], x - 5, top, 9, 1)
       b.d(tea[3], x - 4 + (w.reduced ? 0 : R(1.5 + 1.5 * S(t * 2))), top, 3, 1)
       steam(it, b, x, top, w)
     }
-    if (kept.hill === 7) bather(it, b, x, top, w, t)
+    // It stays in its bath, also over the foldline, until the cup is out of sight.
+    if (it.dressed === 7) bather(it, b, x, top, w, t)
     const { fright = -9 } = state
     const rattled = w.time - fright
     if (rattled > 0.12 && rattled < 0.6 && !w.reduced) b.d(glaze[0], x + 6, top - 2, 1, 1)
@@ -155,7 +157,7 @@ const kind = {
     dress(it, w)
   },
   step(it, w, dt) {
-    const { land } = it
+    const land = homeland(it)
     base.step(it, w, dt)
     if (w.carried === it) {
       it.unseen = 0

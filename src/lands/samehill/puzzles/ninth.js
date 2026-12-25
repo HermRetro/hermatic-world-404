@@ -1,6 +1,7 @@
 import { at } from '../../kit/place.js'
 import { indoors, surface } from '../fog.js'
 import { shell } from '../look/ninth.js'
+import { thing } from '../parts/find.js'
 
 // The Ninth Hill. Nobody can lift the fog off the hill, but the hill can be lifted out of the fog: the small one
 // up the tree, and then sitting still beside it until it has the heart to look round.
@@ -12,11 +13,10 @@ const depth = 330
 const [dip, edge] = [6, 5]
 const round = 1920 / 90
 const clamp = (u) => Math.max(0, Math.min(1, u))
-const thing = (land, name) => land.things.find((one) => one.name === name)
 
 /** Whether the snail has been set down above the surface, on a bough of the tree. */
 function isUp(land, w) {
-  const snail = (land.state.small ??= thing(land, 'snail'))
+  const snail = thing(land, 'snail')
   return w.carried !== snail && snail.y < surface && land.state.tree !== 'now'
 }
 

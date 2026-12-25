@@ -14,13 +14,13 @@ import { nearestOn, roadOf } from '../parts/snail-road.js'
 import { stove } from '../parts/stove.js'
 import { listen } from '../walk.js'
 import { isRight, righted, unrighted } from './as-it-was.js'
+import { thing } from '../parts/find.js'
 
 // The last hill. Everything is wrong, and five things have to be as they were the first time. When she thinks
 // they are, she carves the number into the stone, and somebody comes who can tell. And the coat: whoever sits
 // down in it is somebody else's sixth hill.
 const size = 16
 const R = Math.round
-const thing = (land, name) => land.things.find((one) => one.name === name)
 
 // ---- the stone
 

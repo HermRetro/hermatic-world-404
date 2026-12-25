@@ -14,7 +14,7 @@ const size = 16
 /** The square under its middle. */
 const home = 140
 /** In the last hill it lies on its back in the dip, or in the other one if she would see it fall. */
-const [fallen, elsewhere] = [173, 116]
+const [fallen, elsewhere] = [173, 107]
 const R = Math.round
 const paces = { follows: 60, hurries: 170, comes: 96, trots: 150, shies: 250 }
 /** So far behind her it stops, so far it still feels her, and so near she must not come to it. */
@@ -283,13 +283,19 @@ function getOnItsFeet(it, w) {
   })
 }
 
-/** Whoever walks towards the last hill sees it lie there already, before the fold. */
-function goAhead(it, far) {
+/** Whoever walks towards the last hill sees it lie there already, before the fold, on either way. */
+function goAhead(it, w, far) {
   const { land } = it
-  const x = xAt(land, fallen - east + west)
   if (land.kept.hill !== 7 || !land.kept.answered) return false
-  if (it.dressed !== 8 && far(it.x) && far(x)) goHome(it, 8, x)
-  return it.dressed === 8
+  if (it.dressed === 8) {
+    keepNear(it, w)
+    return true
+  }
+  const col = w.hero.x < homeOf(land) ? fallen - east + west : elsewhere + east - west
+  const x = xAt(land, col)
+  if (!far(it.x) || !far(x)) return false
+  goHome(it, 8, x)
+  return true
 }
 
 /** It stands or lies as this hill wants it, where she does not see that happen. */
@@ -327,7 +333,7 @@ const kind = {
     it.faded += dt
     if (rider(it, w)) return
     const far = (x) => Math.abs(x - w.hero.x) > sight
-    if (goAhead(it, far)) return
+    if (goAhead(it, w, far)) return
     keepNear(it, w)
     const { hill } = land.kept
     if (it.dressed !== hill && far(it.x)) dress(it, far)

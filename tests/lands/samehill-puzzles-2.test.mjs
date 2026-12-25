@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  left,
   top,
   size,
   colOf,
@@ -256,4 +257,39 @@ test('Left on the approach, under the hill or in the west, it is back on its roa
     const at = colOf(snail)
     assert.ok(at > 80 && at < 200 && rowOf(snail) < 29, `from ${col},${row}: ${at},${rowOf(snail)}`)
   }
+})
+
+// The first room of the marsh, as far as it matters here: ground to lay something down on.
+const marsh = {
+  id: 'marsh',
+  at: [-8400, -316],
+  rooms: [
+    {
+      at: [0, 1],
+      name: 'West End',
+      map: Array.from({ length: 20 }, (_, row) => (row < 8 ? ':' : '#').repeat(40)).join('\n'),
+    },
+  ],
+}
+
+test('Carried over into the marsh the cup, the coat and the snail do no harm, and come home by themselves', () => {
+  for (const n of [3, 7, 8])
+    for (const name of n === 7 ? ['cup', 'coat'] : ['cup', 'coat', 'snail']) {
+      const world = hill(n, 236, 28)
+      const { w, h, run, land } = world
+      w.raise(marsh)
+      const it = world.thing(name)
+      hold(world, it)
+      h.x += 16 * size
+      run('', 60)
+      run('down', 30)
+      run('down+use', 2)
+      run('', 60)
+      assert.equal(it.land.id, 'marsh', name)
+      // She does not wait for it.
+      h.x = left + 200 * size
+      h.y = top + 22 * size
+      run('', seconds(20))
+      assert.ok(it.land === land && colOf(it) < 180, `${name} in ${n} at ${colOf(it)}`)
+    }
 })

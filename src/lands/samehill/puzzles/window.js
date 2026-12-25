@@ -2,6 +2,7 @@ import { emit } from '../../../lighting/lights.js'
 import { at } from '../../kit/place.js'
 import { outline } from '../../kit/parts/instruments/outline.js'
 import { smallView } from '../look/small-view.js'
+import { thing } from '../parts/find.js'
 
 // The outline of a round window in the timber wall under the hill, where there can be nothing outside but
 // earth. Filled with ink it is a window, and what one sees through it is not the hill. It is what the small
@@ -10,7 +11,7 @@ const R = Math.round
 const [up, r, large] = [26, 13, 58]
 const ink = '#11172f'
 const [dark, wood, lit] = ['#41234b', '#8a5f68', '#b28a80']
-const small = (land) => (land.state.small ??= land.things.find((one) => one.name === 'snail'))
+const small = (land) => thing(land, 'snail')
 
 const circle = Array.from({ length: 29 }, (_, n) => {
   const a = (n / 28) * 2 * Math.PI

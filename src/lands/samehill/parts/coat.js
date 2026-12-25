@@ -4,13 +4,13 @@ import { seat } from './bench-art.js'
 import { at } from '../../kit/place.js'
 import { getUp, sitOn } from './bench.js'
 import { east, sight, west } from '../fold.js'
+import { homeland, thing } from './find.js'
 
 // The coat without colours, and the wide hat with it. Rolled up it is a bundle that fits through the crawl on
 // her head. Laid over the bench in the last hill it is somebody's: hers.
 const patience = 12
 const R = Math.round
 const [ink, dark, grey, pale, white] = ['#0b0c12', '#16171f', '#3c3f4c', '#8b8f9c', '#f4f6f4']
-const thing = (land, name) => land.things.find((one) => one.name === name)
 
 const hat = ({ d }, x, y) => {
   d(white, x - 8, y - 7, 16, 8)
@@ -129,10 +129,10 @@ const own = load({
   step(it, w, dt) {
     it.pose = on(it) ? 1 : 0
     // Left behind outside the ring it is on its peg again before anybody misses it.
-    const col = (it.x - it.land.left) / 16
+    const col = (it.x - homeland(it).left) / 16
     const outside = !on(it) && w.carried !== it && (col < west - 20 || col >= east + 20)
     it.unseen = outside && Math.abs(it.x - w.hero.x) > sight ? (it.unseen ?? 0) + dt : 0
-    if (it.unseen > patience) entrust(w, it, thing(it.land, 'peg'))
+    if (it.unseen > patience) entrust(w, it, thing(homeland(it), 'peg'))
   },
   live(it, b, w, t, x, y) {
     const place = on(it)

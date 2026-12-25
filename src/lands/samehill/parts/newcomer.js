@@ -2,6 +2,7 @@ import { at } from '../../kit/place.js'
 import { as, drawHer, greeting } from './herself.js'
 import { seat } from './bench-art.js'
 import { doing, firstWalk, plainly, rate } from '../walk.js'
+import { thing } from './find.js'
 
 // She who comes over the hill for the first time. She walks as somebody else once walked here, with every stop and
 // every jump, sees nobody and can be bumped by nobody. If something is not as it was, she notices.
@@ -13,7 +14,6 @@ const [soon, later] = [2.6, 6.6]
 const [resting, wondering, waiting] = [5, 1.7, 40]
 const [turning, waving, fading] = [0.9, 2, 1.1]
 
-const thing = (land, name) => land.things.find((one) => one.name === name)
 const xOf = (it) => it.x - it.land.left - it.off
 
 /** `late` when somebody sits there in a coat, or could: then she takes her time. */

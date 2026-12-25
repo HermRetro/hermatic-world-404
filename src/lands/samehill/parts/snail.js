@@ -208,6 +208,7 @@ export function snail() {
   })
   const kind = {
     ...own.kind,
+    always: true,
     ringed: true,
     // What it wears as a hat.
     seat: ({ x, y, facing: [nx, ny] }) => [Math.round(x + nx * 9), Math.round(y + ny * 9)],
