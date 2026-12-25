@@ -2,7 +2,7 @@
 // goes on from wherever that takes her, until nothing is new. Once for herself, and once for every sort of load.
 import { ropeAt } from '../../src/lands/kit/climb.js'
 import { colOf, rowOf } from '../../src/lands/kit/tiles.js'
-import { walker, stand, hang, palms } from './walker.mjs'
+import { walker, stand, hang, palms, swim } from './walker.mjs'
 
 // How far one leap can carry her, in squares: up, to each side, and further to the side for every square she
 // falls. The second is for tools in her hands, for wind and for springs.
@@ -79,6 +79,10 @@ export function search(
     if (self >= 0 && n >= 0) links[self].add(n)
   }
   const feet = (h) => (h.turned ? h.y : h.y - 1)
+  // Whole pixels. Rounded up, a place in the water could lie in the square she has just come from, and she would
+  // never get any further.
+  const whole = (kind, x) =>
+    kind === swim && colOf(Math.round(x)) > colOf(x) ? Math.floor(x) : Math.round(x)
 
   // A leap into the open sky over the land comes down again.
   function leave(h) {
@@ -109,7 +113,7 @@ export function search(
       i,
       kind,
       turned: !!h.turned,
-      x: Math.round(h.x),
+      x: whole(kind, h.x),
       y: Math.round(h.y),
       low: h.low,
       ...held(kind, h),

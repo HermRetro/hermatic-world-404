@@ -172,7 +172,9 @@ Natural ground with a light rim to walk on, worn edges and stones inside. For `#
 4: earth({ floor: ['#d5f2dc', '#6fb0a5', '#3f5f72', '#2c3f5a'], deep: '#17142b' }) // moss
 ```
 
-The first colour of `floor` is what a player follows with her eyes. Keep it the lightest thing in the room besides lamps.
+The first colour of `floor` is what a player follows with their eyes. Keep it the lightest thing in the room besides lamps.
+
+Where two grounds are the same rock, one lit and one in the dark, write `{ ...earth({…}), mingles: true }` for both: then the border between them wanders. Where one lies over the other, take [`seams`](#torn-and-seams).
 
 ### `masonry`
 
