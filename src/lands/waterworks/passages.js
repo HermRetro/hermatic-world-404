@@ -1,5 +1,4 @@
 import { at } from '../kit/place.js'
-import { hatch } from '../kit/parts/gates/hatch.js'
 import { flume, paddles, slide, tube, zip } from '../kit/parts/rides/index.js'
 import { cord } from '../kit/parts/switches/cord.js'
 import { moleStop } from '../kit/parts/travel/index.js'
@@ -36,8 +35,6 @@ const doors = [
 ]
 
 const holes = [
-  // Boards over the lift's shaft until it runs.
-  at(89, 16, hatch({ id: 'lift-boards', when: 'lift', wide: 4 })),
   at(109, 74, plug({ id: 'plug', when: 'drain' })),
   at(52, 70, through({ id: 'tank-chain', tall: 13 })),
   at(58, 33, through({ id: 'grate-chain', tall: 16, when: 'cup' })),

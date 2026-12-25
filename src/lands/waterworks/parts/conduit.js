@@ -144,6 +144,18 @@ function elbow(b, { x, y }) {
   b.d(tones.dark, x - 3, y - 3, 6, 6)
 }
 
+// Whoever runs through it: its own control, or once all of them at the same time.
+const working = (it) => {
+  const { busy } = houseOf(it.land)
+  return busy?.control === it.moves && busy.flows !== null ? busy : null
+}
+function ordered(w, it) {
+  const busy = working(it)
+  if (busy) return busy.flows
+  const { fresh } = it.land.state
+  return fresh && w.time > fresh && (w.time - fresh) * hurry < it.whole + tail ? fresh : null
+}
+
 const kind = {
   always: true,
   layer: -9,
@@ -158,20 +170,21 @@ const kind = {
       it.run = named(it.land, it.along)
       it.whole = it.long + it.run.line.length
     }
-    const { busy } = houseOf(it.land)
-    if (!busy || busy.control !== it.moves || busy.flows === null) {
+    const since = it.begins(w, it)
+    if (since === null) {
       it.flow = null
       if (it.shown === 'now') it.shown = 'seen'
       return
     }
     const { whole } = it
-    const at = Math.min(whole + tail, (w.time - busy.flows) * hurry)
+    const at = Math.min(whole + tail, (w.time - since) * hurry)
+    const eel = working(it)?.eel ?? null
     const part = Math.min(1, at / whole)
-    it.eelWay = busy.eel === 'against' ? -1 : 1
+    it.eelWay = eel === 'against' ? -1 : 1
     it.flow = {
       at,
       still: w.reduced,
-      eel: busy.eel ? (busy.eel === 'against' ? it.long * (1 - part) : it.long * part) : null,
+      eel: eel ? (eel === 'against' ? it.long * (1 - part) : it.long * part) : null,
     }
     const head = placeOn(it, Math.min(at, whole))
     if (at < whole) w.hold('water', { id: it.id, gain: 0.5, x: head.x, y: head.y, range: 520 })
@@ -260,7 +273,7 @@ function wave(it, b, flow) {
 // what the whole house is about. It stays with her as soon as she walks.
 function follow(it, w, head) {
   const h = w.hero
-  if (it.shown === 'seen') return
+  if (it.shown === 'seen' || it.land.state.fresh) return
   if (h.ride || h.hold || Math.abs(h.vx) > 20 || w.lands.get(it.land.id) !== it.land) {
     if (it.shown) w.gaze = null
     it.shown = 'seen'
@@ -276,7 +289,8 @@ function follow(it, w, head) {
 /**
  * The pipe of one control. `path` in squares of the land, with halves, level and upright pieces only, from
  * where the water leaves to where it comes out. `collars` one, two or three; `along` a ride it pours into;
- * with `falls` it comes out over the vessel `into` and falls to its surface.
+ * with `falls` it comes out over the vessel `into` and falls to its surface. `begins(w, it)` says since when
+ * something has been running through it, or null.
  */
 export const conduit = ({ moves, path, collars: n = 1, ...more }) => ({
   kind,
@@ -284,6 +298,7 @@ export const conduit = ({ moves, path, collars: n = 1, ...more }) => ({
   moves,
   path,
   collars: n,
+  begins: ordered,
   falls: false,
   x: 0,
   y: 0,

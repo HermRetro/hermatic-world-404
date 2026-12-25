@@ -36,10 +36,10 @@ const controls = [
 
 // All four of them together, where everybody arrives. The last has lost its glass.
 const wall = [
-  at(86, 13, gauge('b')),
-  at(89, 13, gauge('n')),
-  at(92, 13, gauge('w')),
-  at(95, 13, gauge('t', { when: 'home:overflow-2' })),
+  at(86, 13, gauge('b', { dy: -12 })),
+  at(89, 13, gauge('n', { dy: -12 })),
+  at(92, 13, gauge('w', { dy: -12 })),
+  at(95, 13, gauge('t', { dy: -12, when: 'home:overflow-2' })),
 ]
 
 export const works = [house(), pipes, controls, wall]

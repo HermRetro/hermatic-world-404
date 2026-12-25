@@ -13,7 +13,7 @@ const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 
 // Until the puzzles are there, nobody sets these.
-const later = ['chute', 'lift', 'drain', 'cup', 'main']
+const later = ['drain']
 // Here the lands lie that are not drawn yet: burrows twice, undercroft, underside.
 const beyond = ['0,12', '0,68', '199,32', '136,79']
 

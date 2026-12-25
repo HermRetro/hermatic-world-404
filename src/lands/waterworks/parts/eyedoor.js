@@ -20,8 +20,16 @@ function free(it, w) {
   // The big one is on its way through.
   if (it.land.state.crossing) return false
   if (h.x + 10 > left && h.x - 10 < right && h.y > top && h.y - 36 < bottom) return false
+  // The car of the lift that stands level with the hole is no hindrance: the flaps close under it.
+  const level = (o) => it.lies && o.thing?.name === 'lift' && Math.abs(o.top - top) < 1
   return !w.boxes.some(
-    (o) => o.thing !== it && o.left < right && o.right > left && o.top < bottom && o.bottom > top,
+    (o) =>
+      o.thing !== it &&
+      !level(o) &&
+      o.left < right &&
+      o.right > left &&
+      o.top < bottom &&
+      o.bottom > top,
   )
 }
 
