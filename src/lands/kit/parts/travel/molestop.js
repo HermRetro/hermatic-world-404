@@ -40,6 +40,7 @@ const kind = {
   net: 'moles',
   mark: () => 'stop',
   layer: -2,
+  shaded: true,
   reach: 30,
   sign: { x: 0, y: -14 },
   box: boardsOf,

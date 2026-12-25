@@ -218,12 +218,12 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | `summon(it, w, y)`           | somebody calls a lift; `admit(it, w, person)` lets a person on                                                             |
 | `follows(it, w)`             | true if it goes with her over a `w.shift`; `shifted(it, w, dx)` moves what it remembers                                    |
 | `paint(it, b, w, t)`         | in paint: behind her, in world pixels, sorted by `layer`                                                                   |
-| `over(it, b, w, t)`          | in paint: after the water; `near(it, b, w, t)` before her                                                                  |
+| `over(it, b, w, t)`          | in paint: after the water; `near(it, b, w, t)` before her, in the dark with `shaded`                                       |
 | `shade(it, lights, view)`    | in paint: takes light away; `screen(it, w)` answers effects over the picture                                               |
 | `mark(it, w)`                | for the map: `'fire'`, `'stop'`, `'left'` or null                                                                          |
 | `hum(it, w)`                 | what the handheld records there, a name or `{ name, loud }`                                                                |
 
-Flags: `always`, `returns`, `reach`, `layer`, `grip`, `steps`, `sign: { x, y }` (place of the E mark), `both` (needs both hands), `paintsWater`, `floats`, `animal`, `sound`, `name`. Only their own families of parts read `hole`, `net`, `plugs`, `ring`, `shapes`, `tall`, `nest`, `breaks`, `shards`, `buried`, `rolls`, `pace`, `lifts`, `naps`, `place`, `square`.
+Flags: `always`, `returns`, `shaded`, `reach`, `layer`, `grip`, `steps`, `sign: { x, y }` (place of the E mark), `both` (needs both hands), `paintsWater`, `floats`, `animal`, `sound`, `name`. Only their own families of parts read `hole`, `net`, `plugs`, `ring`, `shapes`, `tall`, `nest`, `breaks`, `shards`, `buried`, `rolls`, `pace`, `lifts`, `naps`, `place`, `square`.
 
 **One step** goes in this order: time, sky, sounds arriving (`hear`) · waking and sleeping, `pool` · `box`, `floor`, `rope` · held places let go · her hands, then E (`use`) · `light` · `step` of the lands · `step` of the things · `push`, her body, `landed` and `bumped` · `touch` · thorns · hidden corners, darkness. So a thing that moves solid ground uses `w.glide`; setting `it.x` alone counts one step later. While she is wound back everything after the held places rests, while she reads a paper everything rests. A `w.call` out of a step is heard at once.
 

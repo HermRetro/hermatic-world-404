@@ -37,8 +37,8 @@ From the back to the front:
 What follows from it:
 
 - Nothing drawn in `paint` can ever be before her, whatever its `layer`. For that there is `near`.
-- She is never darkened. Neither is anything in `near` or `front`: in a dark room it is as bright as by day. Paint it nearly black (`#0a0e20`), or leave it out where it is dark.
-- `emit` in `near` glows, but cuts no hole into the dark. Emit in `paint`.
+- She is never darkened. What `near` and `front` draw is not either, so that signs and words over her head stay readable. A thing that belongs to the room says `shaded: true` on its kind (or `shaded: (it) => …`), and its `near` lies in the same dark with the same holes. In `front` it is `scene.shade((ctx) => …)`: what is drawn on that `ctx` is darkened. Whatever passes in the `front` of `withBackdrop` is.
+- `emit` in `near` glows, but cuts no hole into the dark behind her. Emit in `paint`.
 - Light goes through rock. A lamp close to a wall lights the room behind it as well.
 
 ## `look`
@@ -369,13 +369,13 @@ Its square is the middle of its foot; with `wall` and `cord` that is the lower e
 
 ### `look.life` and `look.front`
 
-Drawn every frame for the whole land: `life(ctx, scene)` on the wall and the rock but behind all things, `front(ctx, scene)` before her. Both draw in world pixels. `scene` has `ox`, `oy`, `W`, `H` (what is in sight), `t`, `land`, `w`. Leave out what is not in sight yourself. For one object a thing with `near` is simpler ([recipe 13](#13-cloth-before-her)).
+Drawn every frame for the whole land: `life(ctx, scene)` on the wall and the rock but behind all things, `front(ctx, scene)` before her. Both draw in world pixels. `scene` has `ox`, `oy`, `W`, `H` (what is in sight), `t`, `land`, `w`, and in `front` also `shade` ([the dark](#the-order-of-a-picture)). Leave out what is not in sight yourself. For one object a thing with `near` is simpler ([recipe 13](#13-cloth-before-her)).
 
 What moves nearer to the eye than the land, with its own shift: leaves, a bough, legs, a beast. They go into `front` of [`withBackdrop`](life.md#withbackdrop). `withBackdrop` keeps your `look.front` and replaces your `look.backdrop`.
 
 Rules for everything before her:
 
-- nearly black or thin. A lit thing in front looks like a thing she can use
+- nearly black or thin, and `shaded` where the room is dark. A lit thing in front looks like a thing she can use
 - never over a jump, a lever or something that hurts. A beast covers her for about 2 s
 - if it is wider than she is, let it thin while she is behind it
 
@@ -1246,6 +1246,8 @@ const curtain = {
     for (const x of [left - 6, left + it.w + 2]) d(ink, x, top, 4, it.h)
     const before = b.ctx.globalAlpha
     b.ctx.globalAlpha = before * it.solid
+  // Its room may be dark, and then so is the cloth.
+  shaded: true,
     d('#26505c', left, top + 3, it.w, it.h - 16)
     for (let u = 3; u < it.w; u += 11) d('#1b3a4c', left + u, top + 3, 3, it.h - 16)
     d('#3f8a8a', left, top + 3, it.w, 2)

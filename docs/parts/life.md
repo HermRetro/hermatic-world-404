@@ -519,12 +519,12 @@ export default far.withBackdrop(land, {
 })
 ```
 
-| of the plan | default |                                  |
-| ----------- | ------- | -------------------------------- |
-| `layers`    | needed  | the farthest first               |
-| `actors`    | `[]`    | who lives in them                |
-| `front`     | `[]`    | actors nearer than she is        |
-| `silence`   | `45`    | seconds between two large things |
+| of the plan | default |                                                |
+| ----------- | ------- | ---------------------------------------------- |
+| `layers`    | needed  | the farthest first                             |
+| `actors`    | `[]`    | who lives in them                              |
+| `front`     | `[]`    | actors nearer than she is, as dark as the room |
+| `silence`   | `45`    | seconds between two large things               |
 
 | of a layer      | default    |                                                                                                                                                                                            |
 | --------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

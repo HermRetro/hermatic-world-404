@@ -6,8 +6,9 @@ import { painted } from './kit/paint/cells.js'
 import { cell } from './kit/paint/ground.js'
 import { alone, clearing, drawn } from './kit/paint/country.js'
 import { leaves } from './kit/paint/leaves.js'
-import { darkness } from './kit/paint/dark.js'
 import { begin } from './kit/paint/patience.js'
+import { darkness } from './kit/paint/dark.js'
+import { shaded } from './kit/paint/shaded.js'
 import { coverOf } from './kit/paint/sealed.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
@@ -23,6 +24,9 @@ const tiny = 28
 export function landView() {
   const cells = painted()
   const night = darkness()
+  const dim = shaded()
+  // What has shone in the picture behind her, for what is painted before her.
+  let lights = []
   const wrong = screens()
   const pools = new WeakMap()
   let world = null
@@ -208,11 +212,9 @@ export function landView() {
       for (const it of things) it.kind.shade?.(it, shining(ctx), view)
       ctx.restore()
       wrong(ctx, g, view, scenes, things)
-      if (w.dark > 0.02) {
-        // A little of the room answers her wherever she is.
-        const own = { x: g.hero.x - ox, y: g.hero.y - 18 - oy, radius: 40, power: 0.5 }
-        night(ctx, [own, ...shining(ctx)], w.dark)
-      }
+      // A little of the room answers her wherever she is.
+      lights = [{ x: g.hero.x - ox, y: g.hero.y - 18 - oy, radius: 40, power: 0.5 }, ...shining(ctx)]
+      if (w.dark > 0.02) night(ctx, lights, w.dark)
       ctx.save()
       ctx.translate(-ox, -oy)
       w.gear.shine(b, t, ctx)
@@ -227,15 +229,21 @@ export function landView() {
       const b = brush(ctx)
       // Leaves and posts before her go with the place when a cloud or a tunnel takes it away.
       const clear = 1 - (g.hero.ride?.cover ?? 0)
+      const shade = (paint) => dim(ctx, view, { lights, dark: w.dark }, paint)
       for (const it of near(w, view)) {
+        const { kind } = it
+        if (!kind.near || !(it.trip || clear)) continue
         ctx.globalAlpha = it.trip ? 1 : clear
-        if (ctx.globalAlpha) it.kind.near?.(it, b, w, t)
+        const dark = typeof kind.shaded === 'function' ? kind.shaded(it) : kind.shaded
+        if (dark) shade((own) => kind.near(it, own === ctx ? b : brush(own), w, t))
+        else kind.near(it, b, w, t)
       }
       ctx.globalAlpha = 1
       w.gear.front(b, t, ctx)
       ctx.globalAlpha = clear
       for (const land of clear ? w.lands.values() : [])
-        if (land.look?.front && inView(land, view)) land.look.front(ctx, { ...view, t, land, g, w })
+        if (land.look?.front && inView(land, view))
+          land.look.front(ctx, { ...view, t, land, g, w, shade })
       ctx.globalAlpha = 1
       heardRings(b, w, view)
       w.gear.glass(b, t, ctx)

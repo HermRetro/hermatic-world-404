@@ -144,7 +144,9 @@ export function backdrop({ layers, actors = [], front = [], silence }) {
     /** Goes into `look.front`. */
     front(ctx, scene) {
       prepare(back, scene)
-      show(ctx, scene, fore, scene.land.state.behind.close)
+      const { close } = scene.land.state.behind
+      // Only what is there has to go through the dark.
+      if (close.some((it) => it.shown > 0)) scene.shade((own) => show(own, scene, fore, close))
     },
   }
 }
