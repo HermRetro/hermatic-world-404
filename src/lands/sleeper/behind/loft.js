@@ -10,18 +10,15 @@ const R = Math.round
 const bar = 96
 const step = 24
 
+const rope = sheet(4, 100, ({ d }, w, h) => {
+  d('#2a2648', 0, 0, w, h)
+  for (let v = 0; v < h; v += 5) {
+    d('#8a7a88', 1, v, 2, 3)
+    d('#6a5a70', 1, v + 3, 2, 2)
+  }
+})
+
 const store = sheet(wide, high, ({ d, disk, line }) => {
-  // The ropes come from so far up that nobody has seen the end of them.
-  for (const [x, foot] of [
-    [16, bar],
-    [112, bar],
-    [214, bar],
-    [312, bar],
-  ])
-    for (let v = 0; v < foot; v++) {
-      d('#2a2648', x - 1, v, 4, 1)
-      d(v % 5 < 3 ? '#8a7a88' : '#6a5a70', x, v, 2, 1)
-    }
   const letters = [...printed].filter((letter) => evenings[letter])
   for (const [n, letter] of letters.entries()) {
     const [glow, deep] = evenings[letter]
@@ -69,6 +66,10 @@ export const loft = {
   paint(it, { ctx }, s) {
     if (it.x - wide / 2 > s.right || it.x + wide / 2 < s.left) return
     // Whatever hangs on such long ropes is never quite still.
-    store.flat(ctx, it.x - wide / 2 + 2 * Math.sin(s.t * 0.4), it.y - bar)
+    const left = it.x - wide / 2 + 2 * Math.sin(s.t * 0.4)
+    // The ropes come from so far up that nobody has seen the end of them.
+    for (let y = it.y; y > s.top; y -= rope.h)
+      for (const x of [16, 112, 214, 312]) rope.flat(ctx, left + x - 1, y - rope.h)
+    store.flat(ctx, left, it.y - bar)
   },
 }
