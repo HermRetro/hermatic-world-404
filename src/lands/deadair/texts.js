@@ -33,7 +33,7 @@ export const people = {
     // After she has been to the alcove.
     oldSeat: 'That one I circled has curtains.',
     // Puzzle 13, before Knock, on one of the four programmes.
-    quarter: 'Every channel sends a quarter of everything.',
+    quarter: "Four channels. I still can't get one whole word.",
     // After Knock, with the colour on.
     colour: 'All this time I had a red pencil.',
     // road/home-deadair
@@ -71,7 +71,7 @@ export const people = {
     // road/home-deadair, at night
     moon: 'Full moon, right up to the edge.',
     later: [
-      'Tomorrow, hills. The day after, kitchens.',
+      'Hail in the orchard. No damage to the pears.',
       'The wind is freshening at this end of the stick.',
       'A dry night inland. Washing may be left out.',
     ],
@@ -105,7 +105,7 @@ export const people = {
     later: [
       "If it boils while I'm out, would you note the time?",
       'I put the tea in last Thursday.',
-      'Do stay. You can have the end of the loaf.',
+      "Do stay. I'd like to see if this serves two.",
     ],
   },
 
@@ -178,7 +178,7 @@ export const talks = {
   // The Serial, both chairs still in the kitchen.
   kettle: [
     ['cook', 'Is that the kettle?'],
-    ['reader', "It's thinking about it."],
+    ['reader', "I thought it was the train. I'm at the station."],
   ],
   // Puzzle 6. One chair left. Neither sits.
   oneChair: [
