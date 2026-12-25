@@ -38,12 +38,6 @@ function heaped(it) {
 
 const kind = {
   layer: -4,
-  step(it, w) {
-    const { kept } = it.land
-    if (kept.swept || !w.on(it.land, 'whale') || !swept(it.land, w)) return
-    kept.swept = true
-    w.save()
-  },
   paint(it, b, w) {
     if (it.land.kept.swept) return
     const from = Math.max(0, Math.ceil(it.land.state.line - (it.x - it.w / 2)))
