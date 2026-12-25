@@ -99,18 +99,43 @@ const names = Object.keys(small)
 /**
  * A small shape on a far ledge that does what she does, half a second late. It walks, jumps, ducks and
  * sits with her, as far as its ledge goes (`span` pixels either way). After `until` seconds of that it
- * stops, turns to look at her, or at the `hint`, and only then goes on.
+ * stops, turns to look at her, or at the `hint`, and only then goes on. With `wall` 1 or -1 it does all of
+ * that on a wall to its left or right: her steps to the right lead it down there, or up.
  */
-export function copycat({ until = 26, span = 90, late = 0.5, skin = '#8f86a8', ...rest } = {}) {
-  const show = poses(
+export function copycat({
+  until = 26,
+  span = 90,
+  late = 0.5,
+  skin = '#8f86a8',
+  wall = 0,
+  ...rest
+} = {}) {
+  const inks = { K: '#0f1229', w: skin }
+  const upright = poses(
     16,
     20,
     (b, n) => {
       const rows = small[names[n]]
-      stamp(b, rows, { K: '#0f1229', w: skin }, -5, -rows.length)
+      stamp(b, rows, inks, -5, -rows.length)
     },
     19,
   )
+  // Lying drawings cannot be mirrored from left to right, so each way has its own.
+  const lying = poses(
+    40,
+    20,
+    ({ d }, n) => {
+      const rows = small[names[n >> 1]]
+      for (const [j, row] of rows.entries())
+        for (const [i, sign] of [...row].entries()) {
+          const along = n % 2 ? 5 - i : i - 5
+          if (inks[sign]) d(inks[sign], wall > 0 ? rows.length - 1 - j : j - rows.length, along * wall)
+        }
+    },
+    10,
+  )
+  const show = (ctx, x, y, n, mirrored) =>
+    wall ? lying(ctx, x, y, 2 * n + (mirrored ? 1 : 0)) : upright(ctx, x, y, n, mirrored)
   // Without any delay it is a reflection: what she does now is seen in the next moment.
   const steps = Math.max(1, R(late * 120))
   return {
@@ -161,7 +186,9 @@ export function copycat({ until = 26, span = 90, late = 0.5, skin = '#8f86a8', .
         if (it.copied > until) it.strange = 4.5
       },
       paint(it, { ctx, d }, s) {
-        const foot = R(groundAt(it, it.x))
+        const gone = it.x - it.homeX
+        const x = wall ? it.homeX + wall * it.up : it.x
+        const foot = wall ? R(it.homeY + wall * gone) : R(groundAt(it, it.x))
         const look = names.indexOf('look')
         let mirrored = it.pose !== look && it.dir < 0
         let { pose } = it
@@ -170,8 +197,12 @@ export function copycat({ until = 26, span = 90, late = 0.5, skin = '#8f86a8', .
           pose = 0
           mirrored = behindOf(it, s.w, it.hint).x < it.x
         }
-        show(ctx, it.x, foot + 1 - it.up, pose, mirrored)
+        show(ctx, x, wall ? foot : foot + 1 - it.up, pose, mirrored)
         if (pose !== look) return
+        if (wall) {
+          for (const v of [-1, 1]) d('#fff3bb', x + (wall > 0 ? 10 : -11), foot + v)
+          return s.shine(x + wall * 10, foot, 10, '#fff3bb', 0.3)
+        }
         d('#fff3bb', it.x - 2, foot - 10)
         d('#fff3bb', it.x, foot - 10)
         s.shine(it.x, foot - 10, 10, '#fff3bb', 0.3)

@@ -592,7 +592,7 @@ Always there: `sleeper eyes copycat wanderer lanternFar perchers flock gardener 
 
 ### `copycat`
 
-`far.copycat({ on, x, span: 90, late: 0.5, until: 26, hint })`: does what she does, half a second late. With `late: 0` it is a reflection.
+`far.copycat({ on, x, span: 90, late: 0.5, until: 26, hint })`: does what she does, half a second late. With `late: 0` it is a reflection. With `wall: 1` it stands on a wall to its left, with `-1` on one to its right, and goes up and down there; give it a `y`.
 
 ### `wanderer`
 
