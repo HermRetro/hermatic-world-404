@@ -577,3 +577,29 @@ test('When the fog lifts while she hangs in the air she still gets to the nest, 
   run('', 6000)
   assert.ok(thing('stilt').at === 1 && thing('stilt').phase === 'rest', 'she stands where she belongs')
 })
+
+test('The clapper goes from the pier over the gap to the belfry on her head, and into the bell', () => {
+  const { x, y } = place(209, 28)
+  const world = stand(209, 28, {
+    found: ['marsh/hollow-clapper'],
+    kept: { stilt: 1, bow: 2, bell: 2, out: `clapper:${x}:${y}` },
+  })
+  const { h, w, run, land, where, thing } = world
+  run('use', 1)
+  run('', 20)
+  assert.ok(w.carried === thing('clapper'), 'it lay where she had put it down')
+  run('left', 200, () => colOf(h.x) < 204.4)
+  run('left+jump', 90, () => !!h.ground && h.vy >= 0)
+  for (let n = 0; n < 40 && colOf(h.x) > 147.8; n++) {
+    run('left', 60, () => colOf(h.x) < 147.8)
+    if (h.swimming || Math.abs(h.vx) < 5) run('left+jump', 30)
+  }
+  assert.ok(w.carried === thing('clapper'), 'still on her head at ' + where())
+  run('', 30)
+  run('use', 2)
+  assert.ok(w.on(land, 'bell') && w.carried === null, where())
+  // From now on there is only the one in the bell.
+  const next = open('marsh', { ...place(222, 8), found: [...w.found], kept: { ...land.kept } })
+  next.run('', 60)
+  assert.ok(!next.thing('clapper') || next.thing('clapper').gone)
+})

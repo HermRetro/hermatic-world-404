@@ -114,7 +114,8 @@ export const lake = [
       ::::::::::::::&&&&&&&:::::::::::::::::::
     `,
   },
-  // The western half of the lake: boards, the arch through the Needle, a gap of eight.
+  // The western half of the lake: boards, the arch through the Needle, a gap of eight. The arch is high enough
+  // for whatever she may bring along on her head.
   {
     at: [4, 1],
     // The Needle goes on through the open water; the landings are nailed to the piles.
@@ -124,9 +125,9 @@ export const lake = [
     map: `
       ::::::::::::::&&&&&&&:::::::::::::::::::
       ::::::::::::::&&&&&&&:::::::::::::::::::
-      ::::::::::::::&&&&&&&:::::::::::::::::::
-      ::::::::::::::&&&&&&&:::::::::::::::::::
       ::::::::::::::&.....&:::::::::::::::::::
+      ::::::::::::::.......:::::::::::::::::::
+      ::::::::::::::.......:::::::::::::::::::
       ::::::::::::::.......:::::::::::::::::::
       ::::::::::::::.......:::::::::::::::::::
       ::::::::::::::.......:::::::::::::::::::
