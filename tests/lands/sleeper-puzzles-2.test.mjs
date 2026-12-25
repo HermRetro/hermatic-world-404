@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { allMeet, meet } from '../../src/lands/sleeper/fits.js'
-import { around, hookOf, leftOf, lineOf, printed, wide } from '../../src/lands/sleeper/line.js'
+import { around, go, hookOf, leftOf, lineOf, printed, wide } from '../../src/lands/sleeper/line.js'
 
 const [left, top] = [6960, -2236]
 const place = (col, row) => ({ x: left + col * 16 + 8, y: top + row * 16 })
@@ -548,4 +548,106 @@ test('A stroke of the brush on the platform stays in the sky, and the pot is emp
   for (let n = 0; n < 9; n++) tap(world)
   assert.equal(land.kept.birds, 7)
   assert.ok(h.ground === thing('halt-deck'), 'she still stands there')
+})
+
+test('The clock in Baggage falls back to one minute to, until the old train has left', () => {
+  for (const [found, times] of /** @type {[string[], number][]} */ ([
+    [[], 0],
+    [['on:sleeper/whistle'], 1],
+  ])) {
+    const world = stand(315, 34, { found })
+    world.run('', 5)
+    tap(world)
+    world.run('', 300)
+    assert.equal(world.thing('clock').struck, times)
+  }
+})
+
+test('A join of the country clicks where the hills do not meet, and only there', () => {
+  for (const [order, clicks] of /** @type {[string, number][]} */ ([
+    [printed, 5],
+    [right + 'x', 0],
+  ])) {
+    const world = stand(222, 34, { kept: { order } })
+    const { w, land, run } = world
+    let heard = 0
+    const noise = w.noise
+    w.noise = (name, x, y, more) => {
+      if (name === 'knock' && y === land.top + 38 * 16) heard++
+      return noise(name, x, y, more)
+    }
+    country(world, order[0], 220)
+    run('', (120 * 5.05 * wide) / 120)
+    assert.equal(heard, clicks, order)
+  }
+})
+
+// ---- as a real person would
+
+/** The same place again, from what the save keeps. */
+const again = (world, col, row, found = []) =>
+  stand(col, row, { kept: JSON.parse(JSON.stringify(world.land.kept)), found })
+
+test('What was done is still so after the save: cases, slats, birds, and the chair in the gap', () => {
+  const world = stand(60, 34)
+  Object.assign(world.land.kept, { order: right + 'x', birds: 3, cases: own })
+  const back = again(world, 60, 34, ['on:sleeper/fits', 'on:sleeper/case-delve'])
+  back.run('', 30)
+  assert.equal(back.land.kept.order, right + 'x')
+  assert.equal(back.land.kept.birds, 3)
+  assert.equal(cases(back.land), own)
+  assert.equal(lineOf(back.land).hooks.join(''), right + 'x')
+  assert.ok(back.thing('gap-deck').hung)
+})
+
+test('She gets up in the middle of the way to the tail, and nothing takes her along', () => {
+  const world = stand(60, 34, { found: ['on:sleeper/fits'] })
+  const { land, h, run, thing } = world
+  country(world, 'x', 60)
+  run('', 3)
+  const deck = thing('gap-deck')
+  Object.assign(h, { x: deck.x + 58, y: deck.y, ground: null, vy: 0 })
+  run('', 8)
+  tap(world)
+  assert.equal(h.hold?.kind, 'seat')
+  run('left', 4)
+  assert.ok(!h.hold && !h.ride)
+  run('right', 200)
+  run('', 600)
+  assert.ok(!h.ride && !land.state.round)
+})
+
+test('With reduced motion the long way round is just as long, and ends in the same place', () => {
+  const world = stand(60, 34, { found: ['on:sleeper/fits'], reduced: true })
+  const { w, h, run, thing } = world
+  w.reduced = true
+  country(world, 'x', 8)
+  run('', 3)
+  const deck = thing('gap-deck')
+  Object.assign(h, { x: deck.x + 58, y: deck.y, ground: null, vy: 0 })
+  run('', 8)
+  tap(world)
+  assert.ok(run('', 900, () => !!h.ride))
+  assert.ok(
+    run('right', 5400, () => !h.ride),
+    'and Right is twice as fast',
+  )
+  assert.ok(colOf(h) > 390)
+})
+
+test('The lantern taken and the country sent on while they are on the stair: nobody is left outside', () => {
+  const world = wanted({})
+  const { land, w, run } = world
+  assert.ok(run('', 2400, () => !!land.state.outing))
+  run('', 700)
+  w.set(land, 'nap', false)
+  go(land)
+  assert.ok(
+    run('', 9600, () => !land.state.outing),
+    'it comes to an end',
+  )
+  run('', 1500)
+  for (const name of ['bear', 'delve', 'amble', 'burl', 'sheep'])
+    assert.ok(world.thing(name).y > top + 24 * 16, name + ' is indoors')
+  assert.ok(lineOf(land).speed > 0)
 })

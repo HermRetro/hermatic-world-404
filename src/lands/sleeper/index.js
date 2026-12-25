@@ -12,6 +12,7 @@ import { gauge } from './parts/gauge.js'
 import { holds } from './parts/holds.js'
 import { digOut } from './parts/hole.js'
 import { clearGap } from './parts/jam.js'
+import { joins } from './parts/joins.js'
 import { portal } from './parts/portal.js'
 import { rain } from './parts/rain.js'
 import { thirteenth } from './parts/thirteenth.js'
@@ -38,6 +39,7 @@ export default {
     solids(at),
     freight(at, 21),
     belt({ land: at }),
+    joins(at),
     round(at),
     under(at),
     rain(at),

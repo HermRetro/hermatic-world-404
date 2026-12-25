@@ -76,23 +76,6 @@ const tuba = ({ d, disk }, w, h) => {
   d(ink, 39, h - 28, 9, 4)
   d('#ffcc87', 39, h - 27, 8, 2)
 }
-const clock = ({ d, disk, line }, w, h) => {
-  plank(d, ink, 3, 9, w - 6, h - 12, ['#d4825f', '#7c4650'])
-  for (let v = 0; v < 8; v++) d(ink, 12 - v * 1.3, 1 + v, w - 24 + v * 2.6, 1)
-  for (let v = 1; v < 8; v++) d('#a85c50', 13 - v * 1.3, 1 + v, w - 26 + v * 2.6, 1)
-  disk(ink, w / 2, 21, 10)
-  disk(cream, w / 2, 21, 8)
-  line(ink, w / 2, 21, w / 2, 15, 1)
-  line(ink, w / 2, 21, w / 2 - 1, 16, 1)
-  d('#2a1830', w / 2 - 6, 35, 12, h - 46)
-  d(ink, 1, h - 5, w - 2, 5)
-}
-// Its weight swings although nobody has wound it.
-const swing = (it, b, w, t) => {
-  const x = it.x + Math.round(3 * Math.sin(t * 3.14))
-  b.d('#a5743c', x, it.y - 44, 1, 18)
-  b.disk('#ffcc87', x, it.y - 24, 3)
-}
 const carpet = ({ d, disk }, w, h) => {
   d(ink, 8, h - 17, w - 16, 17)
   for (let x = 9; x < w - 9; x++)
@@ -122,6 +105,5 @@ const seat = ({ d }, w, h) => {
 export const baggage = [
   set(294, 18, 50, 46, tuba),
   set(308, 18, 84, 40, carpet, { top: [17, 8], dx: 0 }),
-  set(315, 34, 38, 82, clock, { live: swing, dx: 4 }),
   set(293, 28, 26, 32, seat, { top: [16, 1], dx: 0 }),
 ]
