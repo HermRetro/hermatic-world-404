@@ -1,5 +1,6 @@
 import { withBackdrop } from '../kit/behind/index.js'
 import { behind } from './behind.js'
+import { finds } from './finds.js'
 import { furniture } from './furniture.js'
 import { look } from './look.js'
 import { passages } from './passages.js'
@@ -23,7 +24,7 @@ export default withBackdrop(
     at: [left, top],
     rooms: [...above, ...heart, ...choir, ...quiet],
     look,
-    things: [passages, furniture, people, puzzles],
+    things: [passages, furniture, people, puzzles, finds],
     natural: new Set([1, 4, 5]),
     hears: { speed: 160, wet: 480, rings: 28, deaf },
     steps: true,

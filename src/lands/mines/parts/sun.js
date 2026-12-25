@@ -7,6 +7,7 @@ import { tones } from '../look/stones.js'
 // The Miner's Sun: a ring of iron with twelve lamps round a drum of glass, as wide as five squares. It has
 // not burned for a long time. In its foot one square is missing. It hangs in the middle of the widest hall, and
 // it has not forgotten how to glow: every voice that reaches it runs once round its lamps in its own colour.
+// Once its square is back, the twelve burn by themselves.
 const R = Math.round
 const [wide, tall] = [84, 66]
 
@@ -55,9 +56,11 @@ const kind = {
     if (w.time - it.rung > 0.6) w.noise('glass-note', it.x, it.y - 30, { note: call.note, volume: 0.35 })
     Object.assign(it, { rung: w.time, voice: call.voice, from: call.x < it.x ? 1 : -1 })
   },
+  light: (it, w) => (w.meets(it, it.burns) ? { x: it.x, y: it.y - 34, radius: 300 } : null),
   paint(it, b, w) {
     chain(b, it.x, it.y - tall - it.long * size + 4, it.y - tall + 4)
     body(b.ctx, it.x, it.y)
+    if (w.meets(it, it.burns)) burn(it, b, w)
     const past = w.time - it.rung
     if (past > fades + 6 * apart) return
     const { lit, glow } = tones[it.voice]
@@ -91,5 +94,26 @@ const kind = {
   },
 }
 
-/** Its square is the one its foot is in, `long` squares of chain hold it. */
+// Six flames in front, and the drum gives back what all of them give it.
+function burn(it, b, w) {
+  const [left, top] = [it.x - wide / 2, it.y - tall]
+  for (const [y, h] of [
+    [15, 10],
+    [35, 13],
+  ]) {
+    b.d('#ed965b', it.x - 12, top + y, 24, h)
+    b.d('#ffcc87', it.x - 10, top + y, 17, h)
+    b.d('#fff3bb', it.x - 7, top + y, 5, h)
+  }
+  for (let n = 0; n < 6; n++) {
+    const x = left + 9 + n * 13
+    const high = 7 + (w.reduced ? 0 : R(Math.sin(w.time * 5 + n * 2)))
+    b.d('#ffcc87', x - 3, top + 43 - high, 7, high)
+    b.d('#fff3bb', x - 1, top + 44 - high, 3, high - 2)
+    emit(b.ctx, x, top + 40, 34, 0xffcc87, 0.8)
+  }
+  emit(b.ctx, it.x, top + 32, 300, 0xffb45e, 1.1)
+}
+
+/** Its square is the one its foot is in, `long` squares of chain hold it, and with `burns` it is whole. */
 export const sun = (options) => ({ kind, w: wide, h: tall, free: true, ...options })

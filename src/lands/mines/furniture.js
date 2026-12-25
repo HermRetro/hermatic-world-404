@@ -126,7 +126,7 @@ const water = [
 const pieces = [
   at(61, 13, arches({ id: 'arches', dx: 8 })),
   at(155, 11, window({ id: 'window', dy: 8, free: true })),
-  at(70, 26, sun({ id: 'sun', long: 8 })),
+  at(70, 26, sun({ id: 'sun', long: 8, burns: 'home:mines-2' })),
   at(5, 35, old({ id: 'old-mouth', dx: 8 })),
   at(4, 55, second({ id: 'second-mouth' })),
   // The Lamp Room

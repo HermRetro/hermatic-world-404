@@ -5,7 +5,7 @@ import { shelfFrog } from '../parts/shelf-frog.js'
 // 1, the frog. Nothing has to be done here: brush the needles or strike the open book, and look what falls off
 // its shelf when the sound has got there. 2, the Gap, is made of two stones and the leaves of passages.js.
 export const shiftChange = [
-  at(24, 13, needles({ id: 'needles', dx: -4, gap: 4, whole: 'home:mines-1' })),
+  at(24, 13, needles({ id: 'needles', dx: -4, gap: 3, whole: 'home:mines-1' })),
   at(
     34,
     9,
