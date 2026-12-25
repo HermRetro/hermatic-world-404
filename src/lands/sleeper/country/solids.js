@@ -3,6 +3,7 @@ import { emit } from '../../../lighting/lights.js'
 import { write } from '../../kit/text/write.js'
 import { signs } from '../texts.js'
 import { drift } from '../../kit/paint/raster.js'
+import { topAt } from '../parts/ice.js'
 import { moving } from '../parts/moving.js'
 import { sheet } from './sheet.js'
 
@@ -272,6 +273,7 @@ const spout = (land) =>
       let foot = y
       const last = it.land.bottom
       while (foot < last && !w.plane.filled(middle, foot, foot + 8)) foot += 8
+      foot = Math.min(foot, topAt(it.land, middle))
       b.d(ink, x + 6, y - 8, 36, 10)
       b.d('#8993ae', x + 7, y - 7, 34, 7)
       b.d(cream, x + 7, y - 7, 34, 1)

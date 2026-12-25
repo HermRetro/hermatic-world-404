@@ -370,3 +370,187 @@ test('4: EXPRESS makes the country run, and it is remembered', () => {
   assert.equal(lineOf(land).speed, 240)
   assert.ok(h)
 })
+
+// ---- 5, Upper Lane
+
+test('5: with the rain off the washing dries, the box goes up, and the next arm leaves a bag', () => {
+  const { h, w, land, run, press, thing, hang, to } = stand(348, 34, { found: ['on:sleeper/barrier'] })
+  assert.ok(!land.kept.dry)
+  run('use', 300, () => land.kept.dry)
+  assert.ok(land.kept.dry, 'she has turned the tap')
+  run('', 5)
+  Object.assign(h, place(191, 34), { vx: 0, vy: 0 })
+  run('', 1200)
+  assert.ok(!w.on(land, 'aired'), 'ten seconds are not enough')
+  assert.ok(
+    run('', 1700, () => w.on(land, 'aired')),
+    'but twenty are',
+  )
+  to(194.2)
+  press('use')
+  assert.ok(w.on(land, 'pole'))
+  run('', 250)
+  assert.equal(thing('letterbox').up, 1)
+  hang('c', 175)
+  assert.ok(run('', 1300, () => w.on(land, 'lane')))
+  run('', 20)
+  assert.ok(land.state.loft, 'the attic is open')
+  assert.ok(!thing('garden-bass').away || w.on(land, 'moved'))
+  to(178)
+  run('', 200)
+  const burls = land.things.filter((it) => it.name === 'burl' && !it.away)
+  assert.equal(burls.length, 1)
+  assert.equal(Math.floor(colOf(burls[0])), 168)
+  // Up the stair.
+  to(174.8)
+  run('jump', 50)
+  run('', 20)
+  run('jump', 60)
+  run('', 30)
+  run('jump', 60)
+  run('', 30)
+  assert.equal(Math.round((h.y - top) / 16), 28)
+  again(w)
+  run('', 30)
+  assert.ok(land.state.loft && w.on(land, 'lane'))
+})
+
+test('5: wet washing holds the box down, and a low box can only clap after the arm', () => {
+  const { w, land, run, press, thing, hang } = stand(194, 34)
+  for (let n = 0; n < 5; n++) {
+    press('use')
+    run('', 30)
+  }
+  assert.ok(!w.on(land, 'pole'))
+  hang('c', 170)
+  run('', 900)
+  assert.ok(!w.on(land, 'lane'))
+  // Dry, taken in, and the rain on again before she winds: what is in the basket stays there.
+  land.kept.dry = true
+  assert.ok(run('', 2800, () => w.on(land, 'aired')))
+  land.kept.dry = false
+  run('', 600)
+  again(w)
+  run('', 10)
+  press('use')
+  assert.ok(w.on(land, 'pole'))
+  assert.equal(thing('washing').damp, null)
+  // Loaded in the middle of it: the arm still comes.
+  again(w)
+  hang('c', 175)
+  assert.ok(run('', 1400, () => w.on(land, 'lane')))
+})
+
+test('5: rain in between soaks the sheets again, and nothing is lost by it', () => {
+  const { w, land, run, thing } = stand(192, 34, { kept: { dry: true } })
+  run('', 1300)
+  assert.ok(thing('washing').damp < 0.6)
+  land.kept.dry = false
+  run('', 420)
+  assert.equal(thing('washing').damp, 1)
+  land.kept.dry = true
+  assert.ok(run('', 2800, () => w.on(land, 'aired')))
+})
+
+test('5: Burl does not move while she looks at his seat', () => {
+  const { w, land, run, to } = stand(60, 34, {
+    found: ['on:sleeper/lane', 'on:sleeper/pole', 'on:sleeper/aired'],
+  })
+  run('', 60)
+  assert.ok(!w.on(land, 'moved'))
+  to(94)
+  run('', 5)
+  assert.ok(w.on(land, 'moved') || colOf(w.hero) < 84)
+})
+
+test('5: the handle lets down the flap, and lets nobody hang in it', () => {
+  const { h, w, land, run, press, to } = stand(156, 34)
+  press('use')
+  assert.ok(w.on(land, 'flap'))
+  run('', 60)
+  to(153)
+  run('', 60)
+  assert.ok(h.y > top + 34 * 16 + 20, 'she is down on the belt')
+})
+
+// ---- 6, A Long Drink
+
+const owlAwake = { found: ['on:sleeper/barrier', 'on:sleeper/inspected'] }
+
+test('6: a cord close to the Inspector gives half a drink, one far away a whole one', () => {
+  const most = {}
+  for (const [name, col] of [
+    ['near', 86],
+    ['far', 264],
+  ]) {
+    const { land, run, press, thing } = stand(col, 34, { of: 'a', at: 90, ...owlAwake })
+    thing('inspector')
+    press('use')
+    assert.ok(run('', 400, () => standing(land)))
+    const at = (leftOf(land, hookOf(land, 'a')) - left) / 16
+    assert.equal(at, 80, name + ' stops over the hatch')
+    most[name] = 0
+    run('', 3200, () => {
+      most[name] = Math.max(most[name], land.state.ice?.high ?? 0)
+      return lineOf(land).rest === null && lineOf(land).speed === 120
+    })
+  }
+  assert.ok(most.near > 30 && most.near < 70, 'near ' + most.near)
+  assert.ok(most.far >= 80, 'far ' + most.far)
+})
+
+test('6: she rises with the ice, jumps to the shelf and thaws what lies there', () => {
+  const { h, w, land, run, press, to, thing } = stand(103, 34, { of: 'a', at: 80, ...owlAwake })
+  lineOf(land).rest = lineOf(land).phi
+  lineOf(land).speed = 0
+  run('', 1500)
+  assert.equal(land.state.ice.high, 96)
+  assert.equal(Math.round((h.y - top) / 16), 28, 'she stands on it')
+  const [hodge, chair] = [thing('hodge'), thing('hodge-chair')]
+  assert.ok(Math.abs(hodge.y - (top + 28 * 16)) < 8 && Math.abs(chair.y - hodge.y) < 3, 'and so does he')
+  to(105)
+  run('right+jump', 40)
+  run('right', 40)
+  assert.equal(Math.round((h.y - top) / 16), 26, 'and on the shelf')
+  to(110)
+  run('', 10)
+  press('use')
+  run('', 300)
+  assert.ok(w.on(land, 'cold'))
+  assert.ok(run('', 600, () => w.found.has('square:sleeper-2')))
+  again(w)
+  run('', 30)
+  assert.ok(w.on(land, 'cold') && w.found.has('square:sleeper-2'))
+})
+
+test('6: from the first step the shelf is out of reach, and the ice sinks away under everybody', () => {
+  const { h, land, run, to, thing } = stand(100, 34, { of: 'a', at: 80, ...owlAwake })
+  const line = lineOf(land)
+  Object.assign(line, { rest: line.phi, speed: 0 })
+  run('', 660)
+  Object.assign(line, { rest: null })
+  run('', 60)
+  assert.ok(land.state.ice.high > 40 && land.state.ice.high < 66)
+  to(105)
+  run('right+jump', 60)
+  run('right', 60)
+  assert.ok(h.y > top + 27 * 16, 'not from here')
+  line.rest = line.phi
+  run('', 120 * 60)
+  assert.equal(land.state.ice.high, 0)
+  assert.ok(Math.abs(h.y - (top + 34 * 16)) < 3)
+  assert.ok(Math.abs(thing('hodge').y - (top + 34 * 16)) < 3)
+})
+
+test('6: a passing tank only wets the floor, and what stands on the ice goes up with it', () => {
+  const { h, w, land, run, thing } = stand(99, 34, { of: 'a', at: 100, ...owlAwake })
+  run('', 700)
+  assert.ok((land.state.ice?.high ?? 0) < 4)
+  const line = lineOf(land)
+  line.phi = wide * hookOf(land, 'a') + 6400 - 80 * 16
+  Object.assign(line, { rest: line.phi, speed: 0 })
+  run('left', 40)
+  run('', 1500)
+  assert.ok(h.y < top + 32 * 16)
+  assert.ok(Math.abs(thing('case-hodge')?.y ?? h.y) > 0)
+})

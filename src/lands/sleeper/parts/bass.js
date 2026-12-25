@@ -18,12 +18,15 @@ const kind = {
   layer: 0,
   reach: 12,
   start(it, w) {
+    it.away = !w.meets(it)
     it.leans = !!it.free || it.alone(it, w)
     it.lean = it.leans ? 1 : 0
     it.leanV = it.hum = 0
     it.n = 0
   },
   step(it, w, dt) {
+    it.away = !w.meets(it)
+    if (it.away) return
     if (it.ticket) mention(it, w, it.ticket)
     it.hum = Math.max(0, it.hum - dt * 1.4)
     const leans = it.free || it.alone(it, w)
@@ -38,8 +41,10 @@ const kind = {
     else spring(it, 'lean', it.leans ? 1 : 0, dt, 60, 9)
   },
   box: (it) =>
-    it.leans ? null : { left: it.x - half, right: it.x + half, top: it.y - tall, bottom: it.y },
-  prompt: () => 'Pluck',
+    it.leans || it.away
+      ? null
+      : { left: it.x - half, right: it.x + half, top: it.y - tall, bottom: it.y },
+  prompt: (it) => (it.away ? null : 'Pluck'),
   use(it, w) {
     w.play(it, strings[it.n++ % strings.length], {
       name: 'string',
@@ -51,6 +56,7 @@ const kind = {
     return 'operate'
   },
   paint(it, b, w, t) {
+    if (it.away) return
     const { d, disk } = b
     const lean = Math.max(-0.1, Math.min(1.1, it.lean))
     // How far its middle is out at a height: the foot stays, the head goes over to the wall.

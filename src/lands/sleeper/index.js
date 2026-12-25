@@ -11,6 +11,7 @@ import { gauge } from './parts/gauge.js'
 import { holds } from './parts/holds.js'
 import { digOut } from './parts/hole.js'
 import { clearGap } from './parts/jam.js'
+import { openLoft } from './parts/loft.js'
 import { portal } from './parts/portal.js'
 import { rain } from './parts/rain.js'
 import { under } from './parts/under.js'
@@ -54,10 +55,12 @@ export default {
   ground(land, w) {
     digOut(land, w)
     clearGap(land, w)
+    openLoft(land, w)
   },
   step(land, w, dt) {
     stepLine(land, dt)
     digOut(land, w)
     clearGap(land, w)
+    openLoft(land, w)
   },
 }

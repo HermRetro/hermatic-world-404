@@ -9,7 +9,7 @@ const { burl: his, pipkin: hers, sheep: its, children } = people
 const turns = (talk) => talk.map(([id, text]) => ({ [id]: text }))
 
 /** What Burl says is the same in his seat and in the garden; what is meant for one place only asks for it. */
-const burlSays = [
+export const burlSays = [
   { line: 'first', first: true },
   { line: 'lane', when: 'lane', once: true },
   { line: 'arrival', when: 'arrival' },
@@ -26,7 +26,7 @@ const burlSays = [
 const burl = person({
   id: 'burl',
   look: 'burl',
-  when: '!lane',
+  when: '!moved',
   lines: his,
   // The bass has a seat of its own. For the leak he takes his hat off.
   wears: { alone: () => true, bare: (w, it) => !w.on(it.land, 'hat-burl') || !!it.isOut },

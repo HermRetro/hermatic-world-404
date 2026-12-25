@@ -1,4 +1,6 @@
 import { at } from '../../kit/place.js'
+import { label } from '../../kit/parts/notes/label.js'
+import { chorus } from '../parts/chorus.js'
 import { redCord } from '../parts/cord.js'
 import { strip } from '../parts/strip.js'
 import { signs } from '../texts.js'
@@ -32,4 +34,13 @@ const strips = [
   [367, 27, 0],
 ].map(([col, row, dy], carriage) => at(col, row, strip({ carriage, dy: dy - 3 })))
 
-export const cordsAndStrips = [cords, strips]
+const plate = (col, text, up) => at(col, 33, label({ text, look: 'brass', up, free: true, era: 'now' }))
+
+export const cordsAndStrips = [
+  cords,
+  strips,
+  at(58, 24, chorus()),
+  plate(18, signs.shelf, 54),
+  plate(34, signs.barrier, 66),
+  plate(43, signs.behindBarrier, 66),
+]

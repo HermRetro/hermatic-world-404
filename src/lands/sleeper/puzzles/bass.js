@@ -17,7 +17,7 @@ export const mind = [
     bass({
       id: 'bass',
       dx: 8,
-      when: '!lane',
+      when: '!moved',
       alone: (it) => isAway((it.owner ??= burlOf(it.land))),
       ticket: prints.bassTicket,
     }),
