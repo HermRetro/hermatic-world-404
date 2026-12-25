@@ -7,6 +7,7 @@ import {
   loose,
   loosen,
   mind,
+  remember,
   sense,
   shiftX,
   shiftY,
@@ -17,6 +18,7 @@ import {
 import { grab, hang } from './climb.js'
 import { about, standing, steepest } from './floors.js'
 import { lightens } from './parts/loads/side.js'
+import { size } from './tiles.js'
 
 const coyote = 0.085
 const jumpBuffer = 0.115
@@ -28,6 +30,13 @@ const passing = 0.08
 // What is too steep to stand on carries her down at this speed, unless the floor names its own.
 const sliding = 200
 const gentle = 0.2
+// With her feet deeper than this she swims, and the water brakes whatever is faster than she is in it.
+const afloat = 5
+// Up to this speed she bobs at a shore and has not fallen in.
+const bobbing = 140
+const drag = 800
+// So far above its surface a jump out of the water carries her: onto two squares and never onto three.
+const ashore = 2 * size + 3
 // So far apart are two steps of hers, and so loud: crawling makes no sound.
 const stride = 44
 const loudness = { step: 96, land: 128 }
@@ -107,19 +116,26 @@ function sideways(h, input, dt, top, slip, slide) {
   return direction
 }
 
+/** How fast she has to leave the water from this depth to get as far above it as she always does. */
+const leap = (depth) =>
+  Math.sqrt(2 * defaultMovement.gravity * (ashore + afloat) + 2 * drag * Math.max(0, depth - afloat))
+
 function swim(h, input, dt, surface) {
   sideways(h, input, dt, 124, 1, null)
-  h.buffer = 0
   const s = sense(h)
   const depth = (h.y - surface) * s
+  // With her toes on a bank under water she is afloat in one step and not in the next: a jump asked for in
+  // between still counts. Somebody who only falls in stays in.
+  const asked = input.jump || (h.buffer > 0 && Math.abs(h.vy) < bobbing)
+  h.buffer = 0
   const dive = (input.down || input.drop) && !h.through
   const target = dive
     ? 112
     : input.held || input.up || input.jump
       ? -142
       : clamp((19 - depth) * 6, -80, 80)
-  h.vy += clamp(target * s - h.vy, -800 * dt, 800 * dt)
-  if (input.jump && depth <= 23) h.vy = -258 * s
+  h.vy += clamp(target * s - h.vy, -drag * dt, drag * dt)
+  if (asked && depth <= 23) h.vy = -leap(depth) * s
 }
 
 function posture(w, h, dt, direction) {
@@ -201,6 +217,7 @@ function go(w, h, input, dt) {
     else hang(w, h, input, dt)
     if (h.hold || h.ground) {
       h.lastFloor = h.y
+      remember(h)
       return h.ground
     }
   } else if (grab(w, h, input)) {
@@ -209,7 +226,7 @@ function go(w, h, input, dt) {
   }
 
   const surface = w.surface(h)
-  const deep = surface !== null && (h.y - surface) * s > 5
+  const deep = surface !== null && (h.y - surface) * s > afloat
   h.swimming = deep && !(h.ground && (h.y - surface) * s < 16)
   h.sliding = false
   if (h.swimming) {
@@ -255,6 +272,7 @@ function go(w, h, input, dt) {
   tread(w, h, Math.abs(h.x - before), landed && !wasGrounded)
   if (h.ground || h.swimming) h.lastFloor = h.y
   else if ((h.y - h.lastFloor) * s > 12) h.lastFloor = h.y - s * 12
+  remember(h)
   return h.ground
 }
 

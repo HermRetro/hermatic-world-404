@@ -10,6 +10,8 @@ import { hands, mouthY } from '../../../src/lands/kit/gear/cable.js'
 import { goat } from '../../../src/lands/kit/parts/creatures/goat.js'
 import { socket } from '../../../src/lands/kit/parts/sockets/socket.js'
 import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
+import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
+import { exchange } from '../../../src/lands/kit/parts/sockets/exchange.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
 
@@ -546,4 +548,17 @@ test('The front of a piece opens while she is inside', () => {
   Object.assign(h, hall(60, 36), { ground: null })
   run('', 60)
   assert.equal(thing('belfry').open, 0)
+})
+
+test('What consists of several things is on one page and on one side of the handheld altogether', () => {
+  const only = { era: 'then', page: 'night' }
+  const lists = [
+    slab({ map: ['=a|', '==='], things: { a: lever({ sets: 'a' }) }, ...only }),
+    lift({ path: [[0, -4]], ...only }),
+    exchange({ lines: [{ label: 'sun' }, { label: 'moon' }], ...only }),
+  ]
+  for (const list of lists) {
+    assert.ok(list.length > 1)
+    assert.ok(list.every(({ era, page }) => era === 'then' && page === 'night'))
+  }
 })

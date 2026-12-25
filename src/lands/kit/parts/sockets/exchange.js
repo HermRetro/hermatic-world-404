@@ -85,15 +85,15 @@ const line = {
  * `lines` is a list of sockets from left to right: `{ label, gives, takes, sets, to, id, … }`.
  * Labels: fish, moon, sun, star, bell, house, tree, key, wave, mouse, boat, eye.
  * Lines lie 26 px apart, so she joins two of them standing in front, or one of them to any
- * socket within 144 px. Give every exchange its own `id`.
- * @param {{ id?: string, lines: any[] }} options
+ * socket within 144 px. Give every exchange its own `id`. `era` and `page` are for all of it.
+ * @param {{ id?: string, lines: any[], era?: string, page?: any }} options
  */
-export function exchange({ id = 'exchange', lines }) {
+export function exchange({ id = 'exchange', lines, era, page }) {
   const count = lines.length
   return [
-    { kind: boards, id, count, w: count * 26 + 14, h: 78 },
+    { kind: boards, id, count, era, page, w: count * 26 + 14, h: 78 },
     ...lines.map((one, n) => ({
-      ...socket({ on: id, dx: (n - (count - 1) / 2) * 26, dy: -41, ...one }),
+      ...socket({ on: id, dx: (n - (count - 1) / 2) * 26, dy: -41, era, page, ...one }),
       look: line,
       mouth: line.mouth,
       w: 6,
