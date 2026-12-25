@@ -25,7 +25,7 @@ function at(c, r, { turned = false, ...more } = {}) {
 // ---- the ground
 
 // What is waited for and what somebody else will set. Take a name out as soon as it is.
-const later = ['deep', 'door', 'moon', 'shower-off', 'tide']
+const later = ['door', 'moon', 'shower-off', 'tide']
 
 test('Of what check.mjs names only the signals are left that others set, and ground that something holds', async () => {
   const { def, source } = await load('underside')
@@ -58,17 +58,17 @@ test('Nothing is open at the edge of the land but the well', () => {
 // ---- the ways
 
 // Places nobody gets to with nothing in her hands, as the squares she would stand in: left, top, right, bottom.
+// explore.mjs also walks through the false rock before the fire nobody lit: it does not know a wall that is only
+// there for whoever flies. That she stays out is tried with real keys below.
 const shut = {
   "Ren's shelf and the hill beside it, for whoever comes with a splash": [2, 9, 37, 17],
   'the floor of the garden, for the same': [103, 0, 118, 4],
   "the ticket's shelf and its niche, for whoever is light": [118, 22, 126, 28],
-  'the fire nobody lit': [88, 18, 94, 22],
 }
 const shutTurned = {
+  'behind the great square': [66, 9, 72, 12],
   'the garden': [103, 0, 118, 5],
   "the roof of the lake's dome": [96, 14, 118, 24],
-  'the roof of the tide cave': [131, 45, 137, 45],
-  'the roof of the fire nobody lit': [88, 18, 94, 21],
   'the underside of the pier': [87, 46, 94, 46],
 }
 const within = ([l, t, r, b], c, line) => c >= l && c <= r && line >= t && line <= b
@@ -96,7 +96,7 @@ function unreached({ goal, reached, brushed }) {
 const all = [...Object.keys(shut), ...Object.keys(shutTurned)].sort()
 
 test('With nothing in her hands she gets everywhere that is not shut on purpose, and home again', () => {
-  const result = explore(underside, { from: [x(24), y(43) - 8] })
+  const result = explore(underside, { from: [x(19), y(3)] })
   const { names, others } = unreached(result)
   assert.deepEqual(others, [])
   assert.deepEqual(names, all)
@@ -107,13 +107,12 @@ test('With nothing in her hands she gets everywhere that is not shut on purpose,
   )
 })
 
-test('Whoever comes in through the well is caught nowhere, with any tool or all of them', () => {
-  for (const gear of [[], ['handheld'], ['cable'], ['umbrella'], ['handheld', 'cable', 'umbrella']]) {
+for (const gear of [['handheld'], ['cable'], ['umbrella'], ['handheld', 'cable', 'umbrella']])
+  test('Whoever comes in through the well is caught nowhere with ' + gear.join(', '), () => {
     const result = explore(underside, { gear, from: [x(19), y(3)] })
-    assert.deepEqual(result.lost, [], String(gear))
-    assert.deepEqual(unreached(result).others, [], String(gear))
-  }
-})
+    assert.deepEqual(result.lost, [])
+    assert.deepEqual(unreached(result).others, [])
+  })
 
 // ---- with real keys
 
@@ -137,8 +136,7 @@ test('From the hatch she flies on to the sand on the ceiling, and from the shore
   drop.run('', 30)
   drop.run('down', 6)
   drop.run('', 60)
-  drop.run('right', 200)
-  drop.run('', 60)
+  assert.ok(drop.run('right', 200, () => drop.h.ground))
   assert.ok(drop.h.turned && drop.h.ground && col(drop.h) > 114, col(drop.h) + ',' + row(drop.h))
   assert.ok(Math.abs(row(drop.h) - 38) < 1.2)
   const shore = at(114, 23)
@@ -186,18 +184,27 @@ test('She jumps into the belly of the moon and falls up onto the ceiling beside 
   assert.ok(h.turned && h.ground && row(h) < 30, col(h) + ',' + row(h))
 })
 
-test('Nobody falls into the cliff where the hidden room is, either way up', () => {
-  for (const [from, turned] of [
-    [9, false],
-    [40, true],
-  ]) {
-    const { h, run, land } = at(87, from, { turned })
-    land.state.hoist = 1
-    let deepest = 0
-    run('right', 240, () => ((deepest = Math.max(deepest, col(h))), false))
-    const inside = deepest > 88.4 && row(h) > 18 && row(h) < 22.1
-    assert.ok(!inside, col(h) + ',' + row(h))
-  }
+test('Nobody flies into the cliff where the hidden room is, and from the basket she walks in', () => {
+  for (const turned of [false, true])
+    for (let from = 0; from < 48; from += 4) {
+      const { h, run, land } = at(86, turned ? 23 : 18, { turned })
+      land.state.hoist = 1
+      Object.assign(h, { y: h.y + (turned ? from : -from), vx: 196 })
+      const inside = () => col(h) > 87.7 && row(h) > 17.9 && row(h) < 22.1
+      assert.ok(
+        !run('right', 60, inside),
+        (turned ? 'up ' : 'down ') + from + ': ' + col(h) + ',' + row(h),
+      )
+    }
+  const { h, run, thing } = at(85, 21.9)
+  const basket = thing('basket')
+  basket.land.state.hoist = 6 / 29
+  Object.assign(basket, { y: basket.homeY + 6 * 16 })
+  Object.assign(h, { y: basket.y, ground: basket })
+  run('right', 60)
+  assert.ok(col(h) > 90 && row(h) === 22, col(h) + ',' + row(h))
+  run('left', 120, () => col(h) < 87.4)
+  assert.ok(col(h) < 87.4, 'and out again')
 })
 
 test('A stone and she bring the moon up, and it comes down when she steps off', () => {

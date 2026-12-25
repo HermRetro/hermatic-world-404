@@ -8,6 +8,7 @@ import { basket, moon } from './parts/hoist.js'
 import { piles, planks } from './parts/piles.js'
 import { porch } from './parts/porch.js'
 import { sheet } from './parts/sheet.js'
+import { shy } from './parts/shy.js'
 
 // Every way in and out, and the waters that are the doors inside the land. World pixels are those of
 // AGREED.md; columns and rows are counted from the land's upper left corner.
@@ -38,6 +39,8 @@ export const passages = [
   }),
   moon({ col: 69, row: 43, land }),
   basket({ col: 85, row: 16, land }),
+  // Only from the basket, slowly and on her feet, does she come through the cliff beside it.
+  shy({ id: 'false-rock', land, col: 88, from: 19, to: 21 }),
 
   // Falling water is a surface as well.
   at(99, 13, curtain({ id: 'falls', wide: 4, tall: 5, dx: 8, dy: 0 })),
