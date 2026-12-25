@@ -47,17 +47,28 @@ test('The openings of the train lie where its neighbours expect them', () => {
 
 /** Ground nobody reaches without what is built later: first and last column, row above it, and why. */
 const later = {
-  'the gallery of the Mail Van: the snail carries her up': [126, 141, 25],
-  'the attic of the yellow house: puzzle 5, or the old page': [172, 187, 27],
   'the high shelf of the Cold Van: ice': [106, 115, 25],
   'compartment 4: its door stays shut': [265, 269, 27],
 }
-const byOldPage = Object.keys(later).slice(0, 2)
 /**
  * What is real of the country. The walker sees it only where it hangs at the start, and by the time anybody
  * comes there it has left; the tests of the round below climb about on it with real keys.
  */
-const country = ['halt-deck', 'limb', 'crown', 'nest', 'rope-0', 'rope-1', 'hill', 'spout']
+/** What lies on the high shelf. */
+const inIce = ['ice-block', 'sleeper-2']
+const country = [
+  'gap-deck',
+  'gap-chair',
+  'brush',
+  'halt-deck',
+  'limb',
+  'crown',
+  'nest',
+  'rope-0',
+  'rope-1',
+  'hill',
+  'spout',
+]
 // The walker counts the square before a shut door as a trap. With real keys she walks away, see below.
 const sills = ['80,33', '120,33', '280,33']
 
@@ -82,7 +93,7 @@ for (const gear of [[], ['handheld', 'cable', 'umbrella']])
     assert.deepEqual(never, [])
     const things = result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/'))
     assert.deepEqual(
-      things.filter((name) => !country.includes(name)),
+      things.filter((name) => !country.includes(name) && !inIce.includes(name)),
       [],
     )
     const ground = unreached(result)
@@ -91,8 +102,7 @@ for (const gear of [[], ['handheld', 'cable', 'umbrella']])
       [],
     )
     const why = new Set(ground.map(reasonOf))
-    if (gear.includes('handheld')) for (const one of byOldPage) assert.ok(!why.has(one), one)
-    else assert.deepEqual([...why].sort(), Object.keys(later).sort())
+    assert.deepEqual([...why].sort(), Object.keys(later).sort())
     const lost = result.lost.map((it) => String(squareOf(it)))
     assert.deepEqual(
       lost.filter((square) => !sills.includes(square)),

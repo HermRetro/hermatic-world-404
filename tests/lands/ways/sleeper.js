@@ -27,7 +27,7 @@ export default [
   { does: 'the handle of the mail flap', at: [156, 33], gives: ['flap'] },
   {
     does: 'puzzle 6: a cord far away while the tank stands over the hatch, up on the ice to the shelf',
-    at: [111, 25],
+    at: [103, 33],
     gives: ['cold', 'square:sleeper-2'],
   },
   {
