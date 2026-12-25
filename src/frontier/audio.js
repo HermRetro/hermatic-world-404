@@ -136,7 +136,6 @@ function surfaceAt(g, theme, weather) {
 export function soundtrack() {
   let sound, context, previous, wild
   let active = false
-  let stride = 0
   let intensity = 0
   let made = false
   let found
@@ -213,7 +212,7 @@ export function soundtrack() {
     sound?.stop()
     wild?.stop()
     previous = undefined
-    stride = intensity = 0
+    intensity = 0
   }
 
   // A great square and a small one share a save event. Listen before the land
@@ -234,18 +233,22 @@ export function soundtrack() {
       if (g.wild) g.wild.noises.length = 0
       return
     }
-    if (g.wild && lands()) wild ??= lands().landSound({ sound, context })
-    if (wild && g.land && !g.away && !g.room) {
+    if (lands()) wild ??= lands().landSound({ sound, context })
+    if (wild && g.wild && g.land && !g.away && !g.room) {
       previous = undefined
       return wild.update(g, dt, event, weatherAt(g))
     }
-    const music = wild && g.wild && !g.away && !g.room ? wild.beside(g, dt, event) : 1
     const h = g.away?.hero ?? g.hero
     const riding = !!g.away?.ride
     const below = !g.away && g.trail === hollow
     const id = g.away?.zone.id ?? (below ? 'hollow' : regions[g.region].id)
     const theme = themes[id]
     const weather = weatherAt(g)
+    const surface = surfaceAt(g, theme, weather)
+    const reset = previous?.hero !== h || previous.warp !== g.warp || previous.riding
+    let music = 1
+    if (wild && g.wild && !g.away && !g.room) music = wild.beside(g, dt, event, surface, reset)
+    else if (!riding) wild?.travel(h, surface, dt, reset)
     const velocity = riding || h.swimming ? Math.hypot(h.vx, h.vy) : Math.abs(h.climbing ? h.vy : h.vx)
     const motion = Math.min(1, velocity / speed)
     intensity += (motion - intensity) * (1 - Math.exp(-dt * (motion > intensity ? 5 : 2)))
@@ -268,37 +271,7 @@ export function soundtrack() {
     })
     if (event) cue(sound, g, event, previous)
 
-    // Measure actual travel, ignoring changes of coordinate system at doors,
-    // checkpoints and crossings. Rides carry the listener without footfalls.
-    const grounded = !!h.ground
-    if (previous?.hero !== h || previous.warp !== g.warp || riding || previous.riding) stride = 0
-    else if (h.swimming || h.climbing || grounded) {
-      const surface = h.swimming ? 'water' : h.climbing ? 'wood' : surfaceAt(g, theme, weather)
-      const dx = h.x - previous.x
-      const dy = h.y - previous.y
-      const distance = h.swimming ? Math.hypot(dx, dy) : Math.abs(h.climbing ? dy : dx)
-      const interval = h.swimming ? 64 : 44
-      stride += distance
-      if (grounded && previous.airborne) {
-        sound.step(surface, { volume: 0.83 })
-        stride = 0
-      } else if (stride >= interval) {
-        sound.step(surface, { volume: 0.43 })
-        stride %= interval
-      }
-    } else if (previous.grounded && h.vy < -150) {
-      sound.note({ wave: 'triangle', hz: 247, to: 440, gain: 0.052, duration: 0.14 })
-    }
-    previous = {
-      room: g.room,
-      hero: h,
-      warp: g.warp,
-      x: h.x,
-      y: h.y,
-      grounded,
-      riding,
-      airborne: !grounded && !h.climbing && !h.swimming,
-    }
+    previous = { room: g.room, hero: h, warp: g.warp, riding }
   }
 
   return { resume, stop, update, making }
