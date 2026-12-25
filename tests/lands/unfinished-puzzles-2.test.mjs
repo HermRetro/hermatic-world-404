@@ -11,6 +11,8 @@ const colOf = (x) => Math.floor((x - def.at[0]) / 16)
 const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 
+// The dog has seen her before.
+const met = ['unfinished/dog']
 const street = ['street-shelf', 'street-shelf', 'street-shelf', 'street-shelf']
 
 /** She stands somewhere; `kept` is what the land remembers, `found` what the world does. */
@@ -48,6 +50,17 @@ function begin(col, row, { kept = {}, ...more } = {}) {
         )
         run('use', 1)
         run('', 40)
+      }
+      assert.equal(w.carried?.n, many)
+    },
+    /** So many pots on her head, as if she had just brought them. */
+    bring(many) {
+      const all = potsOf(game.land).filter((one) => !one.gone)
+      for (const pot of all.slice(0, many)) {
+        Object.assign(pot, { x: h.x + 6 * h.dir, y: h.y, vx: 0, vy: 0 })
+        run('', 2)
+        run('use', 1)
+        run('', 30)
       }
       assert.equal(w.carried?.n, many)
     },
@@ -136,4 +149,137 @@ test('8: Whoever gets up in the middle and goes gets the bottle later', () => {
   assert.ok(!later.thing('maybe'))
   later.pour()
   assert.ok(later.run('', 3000, () => later.w.found.has('item:ink')))
+})
+
+test('11: The square of the Edge closes the wing, one pot, and up in the Nest a string shows the answer', () => {
+  const found = ['square:edge-3', 'with:edge-3']
+  const game = begin(30, 31, { found })
+  const { h, w, run } = game
+  // Without it the ink runs out of the wing.
+  game.bring(1)
+  game.to(28)
+  const early = begin(30, 31)
+  early.bring(1)
+  early.to(28)
+  early.pour()
+  assert.ok(!early.real('bird') && early.pots() === 4)
+
+  assert.ok(
+    run('', 1800, () => w.found.has('home:edge-3')),
+    'it leaps into the wing',
+  )
+  game.pour()
+  assert.ok(game.real('bird'))
+  game.to(27)
+  game.press('Climb on')
+  assert.ok(run('', 3000, () => !h.ride))
+  run('', 60)
+  assert.equal(rowOf(h.y), 6, where(h))
+  game.to(90)
+  game.press('Pull')
+  run('', 400)
+  assert.equal(game.thing('blind').seen, 1)
+  run('', 1200)
+  assert.equal(game.thing('blind').out, 0, 'it rolls up again')
+})
+
+test('13: Thrown up from below the pot pours, the rope hangs, and up there lies the folded sheet', () => {
+  const game = begin(20, 56)
+  const { h, w, run } = game
+  game.bring(1)
+  game.to(24)
+  run('up', 10)
+  run('up+use', 2)
+  run('', 260)
+  assert.ok(game.real('rope'), where(h))
+  assert.equal(game.pots(), 4)
+  game.to(27)
+  assert.ok(run('up', 900, () => rowOf(h.y) <= 47))
+  run('up', 120)
+  run('right+jump', 30)
+  run('', 60)
+  assert.equal(rowOf(h.y), 45, where(h))
+  game.to(28)
+  game.press('Read')
+  assert.ok(w.paper)
+  run('use', 1)
+  run('', 10)
+  // From the edge up there she has the pot again, and falls with the rope gone.
+  game.to(26)
+  game.press('Take')
+  assert.ok(!game.real('rope') && w.carried)
+  assert.equal(game.pots(), 4)
+})
+
+/** From the can to the third tower. `late`: the dog is only asked once the eraser has been. */
+function neither({ late = false } = {}) {
+  const game = begin(113, 36, { found: met, kept: { pots: street.map(() => 'ink-shelf') } })
+  const { h, w, run, thing } = game
+  game.bring(2)
+  game.to(111)
+  game.pour()
+  assert.ok(!game.real('can') && thing('can').blot, 'the can does not hold it')
+  const wait = () =>
+    assert.ok(
+      run('', 4800, () => game.on('foot')),
+      'the eraser comes for the blot',
+    )
+  if (late) wait()
+  game.to(116)
+  assert.ok(run('down', 600, () => thing('dog').plugs === 2))
+  run('', 5)
+  if (!late) wait()
+  return { ...game, h, w }
+}
+
+test('12: Line rubbed out, dog in the gap, one pot: neither, and a room between them', () => {
+  const game = neither()
+  const { h, w, run, thing } = game
+  // The pencil has to wait for the dog, so there is no hurry at all.
+  run('', 3600)
+  assert.ok(game.on('foot') && thing('firm').firm, 'both drawings are firm')
+  game.to(102)
+  game.pour()
+  assert.ok(game.real('tower-a') && game.real('tower-b'))
+  assert.equal(game.pots(), 4)
+  Object.assign(h, at(104, 18), { vx: 0, vy: 0 })
+  run('', 30)
+  game.to(106)
+  run('right+jump', 30)
+  run('right', 60)
+  assert.equal(rowOf(h.y), 17, where(h))
+  assert.ok(game.on('loft'))
+  game.to(112)
+  game.press('Read')
+  assert.ok(run('use', 1) && w.paper)
+  while (w.paper) run('use', 1)
+  run('', 10)
+  game.press('Press')
+  assert.equal(w.paper.leaf, 8)
+  while (w.paper) run('use', 1)
+  run('', 10)
+  assert.equal(w.target(h).label, 'Read')
+  // The dog has got up, the pencil has drawn its line again, and both towers stand.
+  run('', 3000)
+  assert.ok(game.real('tower-a') && game.real('tower-b'))
+  const later = game.again()
+  assert.ok(later.on('loft') && later.real('tower-a') && later.real('tower-b'))
+})
+
+test('12: Without the dog all of it runs out, and with the line drawn again there is one tower', () => {
+  const game = begin(113, 36, { found: met, kept: { pots: street.map(() => 'ink-shelf') } })
+  const { run } = game
+  game.bring(2)
+  game.to(111)
+  game.pour()
+  assert.ok(run('', 4800, () => game.on('foot')))
+  game.to(102)
+  game.pour()
+  assert.ok(!game.real('tower-a') && !game.real('tower-b'))
+  assert.equal(game.pots(), 4)
+  game.press('Take')
+  run('', 4800, () => !game.on('foot'))
+  assert.ok(!game.on('foot'), 'the pencil has been')
+  game.pour()
+  assert.ok(game.real('tower-a') && !game.real('tower-b'))
 })

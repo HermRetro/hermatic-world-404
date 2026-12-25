@@ -1,8 +1,9 @@
 import { below } from './below.js'
+import { can } from './can.js'
 import { street } from './street.js'
 import { supper } from './supper.js'
 import { towers } from './towers.js'
 import { west } from './west.js'
 
 /** @type {any[]} */
-export const outlines = [west, below, towers, street, supper].flat(2)
+export const outlines = [west, below, towers, street, supper, can].flat(2)

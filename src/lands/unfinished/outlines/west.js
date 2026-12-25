@@ -10,6 +10,8 @@ export const west = [
   drawn({
     id: 'rope',
     ring: [24, 48],
+    // From the ledge the rope leads to she can bend down for the pot.
+    reach: 62,
     parts: [
       {
         area: [
