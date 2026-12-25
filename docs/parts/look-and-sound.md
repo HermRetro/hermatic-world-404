@@ -587,6 +587,8 @@ With `material`, the acts are `step start turn stop jump land crawl slide wade s
 
 The road and lands share the same output. Leave a walking scene around −26 to −21 dBFS RMS and a close effect around −18 to −9 dBFS peak. The browser gives quiet samples about 14 dB of gain and rounds peaks below −2 dBFS. The desktop uses lower gain, short overlapping notes for held sounds, a lowpass for noise and two repeats for a cave. Check with `listen.mjs` and the browser test in `tests/lands/kit/mix.test.mjs`. Do not raise a quiet room just to meet a number.
 
+Let a high pitched strike decay early. The voiced part over 640 Hz lasts at most 180 ms before distance effects. A bare high call can carry a lower octave. Keep the given pitch and spacing of puzzle notes. Test the whole run, especially where the highest note repeats.
+
 ## Voices
 
 Nearly 300 names, all in `src/lands/sound/voices/`. A name that contains a known word takes that voice. **Any other gives two soft notes**, and `check.mjs` names it. Listen to yours once with [`listen.mjs`](#listenmjs).
