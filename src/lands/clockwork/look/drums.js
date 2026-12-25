@@ -146,6 +146,7 @@ function room(map, draw, live) {
   }
 }
 
+// The table is three squares long: on its side it must be a step she can jump out from behind.
 export const parlourMap = [
   '=====....=====',
   '===........===',
@@ -157,7 +158,7 @@ export const parlourMap = [
   '=%%%%%........',
   '=.............',
   '=............=',
-  '=......%%%%..=',
+  '=.......%%%..=',
   '==..........==',
   '===........===',
   '==============',
@@ -188,7 +189,7 @@ export const parlour = room(
     p.d('#8fb7b4', -55, -28, 22, 1)
     p.d('#8fb7b4', -55, -27, 1, 2)
     for (let n = 0; n < 4; n++) p.d('#cfe8e0', -34 + 3 - n, -28 - n, 1, 2 * n + 1)
-    for (const u of [8, 60]) p.d('#5c2f38', u + 4, 64, 4, 32)
+    for (const u of [16, 52]) p.d('#5c2f38', u + 4, 64, 4, 32)
     for (const [x, y, coat] of sitters) portrait(p, x, y, coat)
   },
   (b, x, y, angle) => {

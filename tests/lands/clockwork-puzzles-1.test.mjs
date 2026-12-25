@@ -540,3 +540,20 @@ test('However she hangs, drops, carries off and saves the wheels, there is one o
     }
   }
 })
+
+test('Whoever comes to stand behind the table when the parlour turns jumps out over it', () => {
+  for (const col of [57, 58, 60]) {
+    const { h, run, thing, w } = start(col, 56, { kept: { parlour: 0 } })
+    run('', 60)
+    const cord = thing('cord')
+    cord.kind.use(cord, w)
+    run('', 300)
+    assert.equal(thing('parlour').quarter, 1)
+    assert.ok(h.x < at(56, 0).x, where(h))
+    run('left+jump', 30)
+    run('', 40)
+    run('right+jump', 60)
+    run('right', 60)
+    assert.ok(h.x > at(57, 0).x, `from ${col} she is held at ${where(h)}`)
+  }
+})
