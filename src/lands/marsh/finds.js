@@ -46,7 +46,7 @@ const secrets = [
   at(281, 27, lily({ to: 15 })),
   at(294, 52, boot({ way: [[297, 53], [303, 53], [308, 51], [313, 50], [331, 50]] })), // prettier-ignore
   at(268, 13, heronPicture),
-  at(271, 14, { ...boatLabel, dx: 9 }),
+  at(271, 14, { ...boatLabel, dx: 9, free: true }),
   at(8, 23, lampGuest),
   at(132, 55, fifthGhost),
   rideCount,
