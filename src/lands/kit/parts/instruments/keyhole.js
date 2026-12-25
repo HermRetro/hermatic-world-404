@@ -1,5 +1,6 @@
 import { ink, cream } from '../../../../art/brush.js'
-import { looks } from '../machinery.js'
+import { wayOf } from '../../keys.js'
+import { looks } from '../movers/machinery.js'
 import { butterfly, follow, owns, recall, unsolved } from './hand.js'
 import { prompts } from '../../../words.js'
 
@@ -9,7 +10,7 @@ const turns = 3
 
 // Round and round with the key. Whoever lets go before the third turn hears it all run back.
 function wind(it, w, h, input, dt) {
-  const way = Number(!!input.right) - Number(!!input.left)
+  const way = wayOf(input)
   const hold = h.hold
   // A key she still held down when she came running does not count.
   if (!way) hold.still = true

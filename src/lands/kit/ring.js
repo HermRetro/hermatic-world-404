@@ -1,4 +1,4 @@
-import { ink, peach } from '../../../../art/brush.js'
+import { ink, peach } from '../../art/brush.js'
 
 // Rings for the eye. Whatever is said with sound in this world is also said with one of these.
 

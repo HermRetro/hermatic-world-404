@@ -1,4 +1,4 @@
-import { sense } from '../body.js'
+import { sense } from '../sense.js'
 import { within } from './outlines.js'
 
 // Who comes along when solid things move: what is built into them, lies or stands on them, hangs in them,

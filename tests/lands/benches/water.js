@@ -5,7 +5,7 @@ import { draft } from '../../../src/lands/kit/parts/currents/draft.js'
 import { pour } from '../../../src/lands/kit/parts/currents/pour.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
-import { deck } from '../../../src/lands/kit/parts/machinery.js'
+import { deck } from '../../../src/lands/kit/parts/movers/machinery.js'
 import { mirror } from '../../../src/lands/kit/parts/water/mirror.js'
 import { vessel } from '../../../src/lands/kit/parts/water/vessel.js'
 

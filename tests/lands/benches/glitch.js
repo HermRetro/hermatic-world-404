@@ -27,7 +27,7 @@ import {
   selection,
   tooltip,
 } from '../../../src/lands/kit/parts/oddities/fallen.js'
-import { sameLeaf, stuckBird, stuckRain } from '../../../src/lands/kit/parts/oddities/weather.js'
+import { sameLeaf, stuckBird, stuckRain } from '../../../src/lands/kit/parts/oddities/stuck.js'
 import { find } from '../../../src/lands/kit/parts/finds/find.js'
 import { note } from '../../../src/lands/kit/parts/notes/note.js'
 import { gift } from '../../../src/lands/kit/parts/finds/gift.js'

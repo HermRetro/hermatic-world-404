@@ -1,5 +1,5 @@
 import { air, ledge, solid, colOf, rowOf, topOf } from '../tiles.js'
-import { sense } from '../body.js'
+import { sense } from '../sense.js'
 import { away } from '../boxes.js'
 
 const none = []

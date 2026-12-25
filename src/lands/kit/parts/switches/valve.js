@@ -1,5 +1,6 @@
 import { ink } from '../../../../art/brush.js'
-import { looks, sheet, shelf, bar, pilot } from '../machinery.js'
+import { wayOf } from '../../keys.js'
+import { looks, sheet, shelf, bar, pilot } from '../movers/machinery.js'
 import { prompts } from '../../../words.js'
 
 const mint = '#86ffdc'
@@ -32,7 +33,7 @@ const handwheel = shelf((style) => {
 })
 
 function crank(it, w, h, input, dt) {
-  const side = Number(!!input.right) - Number(!!input.left)
+  const side = wayOf(input)
   const way = side || (input.holdUse ? it.way : 0)
   it.idle = way ? 0 : it.idle + dt
   if (!w.footing(h) || input.jump || input.drop || it.idle > 0.25) {

@@ -1,5 +1,6 @@
 import { airs } from '../tones.js'
-import { poses, stamp, toward } from '../marks.js'
+import { poses, stamp } from '../marks.js'
+import { toward } from '../../numbers.js'
 import { behindOf, groundAt } from '../stage.js'
 
 const R = Math.round

@@ -1,7 +1,7 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { size } from '../../tiles.js'
-import { bar, spring as settle } from '../machinery.js'
+import { bar, spring as settle } from './machinery.js'
 import { renamed } from '../../renamed.js'
 
 const R = Math.round

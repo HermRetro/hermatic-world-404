@@ -1,7 +1,7 @@
 import { size } from '../../tiles.js'
 import { speck } from '../../paint/raster.js'
 import { renamed } from '../../renamed.js'
-import { span, reveal } from '../machinery.js'
+import { span, reveal } from '../movers/machinery.js'
 import { vesselKind, water } from '../water/vessel.js'
 import { drops } from './shared.js'
 
