@@ -211,7 +211,7 @@ const oldBench = {
 
 export const hollow = [
   shelterPost,
-  at(27, 34, sign({ id: 'wait-there', text: signs.shelter, font: 'small' })),
+  at(27, 34, sign({ id: 'wait-there', text: signs.shelter, font: 'small', up: 29 })),
   at(38, 35, table),
   at(42, 35, leafHeap),
   at(42, 35, hedgehog({ id: 'hedgehog', era: 'now', range: 50 })),
