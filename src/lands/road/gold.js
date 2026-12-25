@@ -3,6 +3,7 @@ import { gold } from '../kit/parts/squares/gold.js'
 import { enter, moods as usual } from '../kit/parts/squares/moods.js'
 import { roll } from '../kit/parts/squares/moves.js'
 import { places } from './blocks/places.js'
+import { snag } from './blocks/thread.js'
 
 // The stone that is missing from the zero. It rolls a little way ahead of whoever comes near, lies there like any
 // stone, and creeps up again as soon as nobody looks. It goes under everything that stops her and waits behind it.
@@ -137,7 +138,10 @@ const kind = {
   },
   step(it, w, dt) {
     const leaning = it.leans !== null
+    const before = it.x
     nature.kind.step(it, w, dt)
+    const peg = places.rocks.left - 8
+    if (before < peg && it.x >= peg && it.mode === 'flee' && Math.abs(it.y - floorAt(peg)) < 16) snag(w)
     if (!leaning && it.leans !== null) w.noise('muffled', it.x, it.y, { volume: 0.45 })
     if (w.carried === it) it.leans = null
   },

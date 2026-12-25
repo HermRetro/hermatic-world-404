@@ -9,6 +9,63 @@ const apart = 27
 const tall = 9
 const winding = 2.2
 const [red, lit, wood, pale] = ['#c8434f', '#f0776a', '#7a4350', '#d48a59']
+const travel = 0.52
+
+// The loose end at the rockfall is tied to the clapper on the bucket chain.
+// The stone catches it once, on the way under the first boulder.
+export function snag(w) {
+  const cord = blockOf(w, 'rocks-thread')
+  if (cord.tug !== undefined || blockOf(w, 'rocks').since !== null) return
+  cord.tug = 0
+}
+
+function clapper(it) {
+  const [x, y] = it.pegs.at(-1)
+  return [x - 4, y - 20]
+}
+
+function tug(it, w, dt) {
+  const before = it.tug
+  it.tug += dt
+  if (before < travel && it.tug >= travel) {
+    const end = blockOf(w, 'chain').mouth
+    end.rung = w.time
+    const [x, y] = clapper(it)
+    w.call('bell', x, y, end, 200)
+  }
+}
+
+// A bright bend in the thread runs up the bell rope. In still pictures the
+// whole length catches the light at once, including the knot on the bell.
+function glint(it, b, w) {
+  if (it.wound || !(it.tug < 2)) return
+  const path = [...it.pegs.map(([x, y]) => [x, y - tall + 3]), clapper(it)]
+  const last = path.length - 1
+  const at = w.reduced ? last : Math.min(1, it.tug / travel) * last
+  const light = []
+  let knot
+  for (let i = 1; i <= last; i++) {
+    const [x, y] = path[i - 1]
+    const [X, Y] = path[i]
+    const length = Math.max(Math.abs(X - x), Math.abs(Y - y))
+    for (let j = 0; j <= length; j++) {
+      const part = j / length
+      const delta = Math.abs(i - 1 + part - at)
+      const lift = w.reduced || at === last ? 0 : Math.max(0, 1 - delta * 2) * 6
+      const u = Math.round(x + (X - x) * part)
+      const v = Math.round(y + (Y - y) * part - lift)
+      b.d(ink, u - 1, v - 1, 3, 3)
+      light.push([u, v, w.reduced || delta < 0.55 ? '#ffcb78' : lit])
+      if (delta < 0.06) knot = [u, v]
+    }
+  }
+  for (const [u, v, tone] of light) b.d(tone, u, v, 2, 2)
+  if (knot) {
+    const [u, v] = knot
+    b.d('#ffc85e', u - 2, v - 2, 5, 5)
+    b.d('#fff5bd', u - 1, v - 1, 3, 3)
+  }
+}
 
 function line({ d }, x, y, X, Y) {
   const [a, b] = x < X ? [x, X] : [X, x]
@@ -36,6 +93,7 @@ const kind = {
     it.wound = w.kept(blockOf(w, it.of)) ? 1 : 0
   },
   step(it, w, dt) {
+    if (it.tug < 2) tug(it, w, dt)
     if (it.wound < 1 && blockOf(w, it.of).since === Infinity)
       it.wound = Math.min(1, it.wound + (w.reduced ? 1 : dt / winding))
   },
@@ -50,6 +108,11 @@ const kind = {
     if (it.wound || !it.pegs.length) return
     // The end hangs down into the mouth and moves a little, for something goes in there.
     const [x, y] = it.pegs.at(-1)
+    if (it.name === 'rocks-thread') {
+      const [u, v] = clapper(it)
+      b.line(red, x, y - tall + 3, u, v)
+      return
+    }
     for (let v = 0; v < tall - 3; v++) b.d(red, x + 3 + (v > 3 ? 1 : 0), y - tall + 3 + v)
   },
 }
@@ -71,7 +134,11 @@ const laid = (id, of, pegs) => {
 }
 
 /** The thread of one of the eight. Awake as long as any part of it is in sight, so it is cut in lengths. */
-export const thread = (id) => laid(id + '-thread', id, pegsOf(places[id].round))
+const caught = { ...kind, near: glint }
+export const thread = (id) => ({
+  ...laid(id + '-thread', id, pegsOf(places[id].round)),
+  kind: id === 'rocks' ? caught : kind,
+})
 
 /** Under the rockfall it goes on: from the foot of the buckets along the wharf to the barrel. */
 export const below = laid(

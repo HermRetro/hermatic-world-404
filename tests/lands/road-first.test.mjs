@@ -69,6 +69,30 @@ test('Under the wheel at the rockfall E goes down, and the notice about the boat
   assert.equal(offer(g, {}), null)
 })
 
+for (const reduced of [false, true])
+  test('The gold stone tugs the thread and the bucket answers at the rocks, reduced ' + reduced, () => {
+    const { h, g, run, thing } = road(78)
+    g.world.reduced = reduced
+    const end = thing('chain').mouth
+    const cord = thing('rocks-thread')
+    assert.ok(
+      run('right', 1200, () => cord.tug > 0),
+      'the stone caught the cord',
+    )
+    assert.ok(!end.rung)
+    run('right', 180)
+    assert.ok(end.rung > 0)
+    const once = end.rung
+    run('right', 180)
+    assert.equal(end.rung, once)
+    assert.equal(h.x, places.rocks.left - 8)
+    assert.equal(offer(g, {}).label, 'Down')
+    run('use', 2)
+    assert.ok(h.ride)
+    run('', 1000, () => !h.ride)
+    assert.equal(g.trail, 'Sunken Wharf')
+  })
+
 test('Whoever runs to the end of the high walk can take the lift from there', () => {
   const [x, y] = [3058, floorAt(3058, 'Bell Tower')]
   const { h, g, run } = road(78)
