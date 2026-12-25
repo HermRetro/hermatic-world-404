@@ -7,7 +7,15 @@ import { keep } from '../../../src/lands/index.js'
 import { floorAt } from '../../../src/trails/atlas.js'
 import { fits, stature } from '../../../src/lands/kit/body.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
-import { boat, bucket, cart, ride, ropeway, summon } from '../../../src/lands/kit/parts/rides/index.js'
+import {
+  boat,
+  bucket,
+  cart,
+  ride,
+  ropeway,
+  summon,
+  tube,
+} from '../../../src/lands/kit/parts/rides/index.js'
 import bench from '../benches/rides.js'
 
 const [left, top] = bench.at
@@ -141,6 +149,30 @@ test('In a narrow way it only knocks', () => {
   run('right', 200)
   run('jump', 1)
   assert.ok(h.ride)
+})
+
+test('A buried tube digs no way through the rock, and she arrives all the same', () => {
+  const rock = '#'.repeat(40)
+  const room = '#' + '.'.repeat(8) + '#'.repeat(22) + '.'.repeat(8) + '#'
+  const land = (more) => ({
+    id: 'post',
+    at: [0, 20004],
+    rooms: [{ at: [0, 0], map: [...Array(6).fill(room), ...Array(14).fill(rock)].join('\n') }],
+    things: [{ ...tube({ id: 'tube', to: [30, 0], ...more }), square: [4, 5] }],
+  })
+  const drawn = (buried) => {
+    const world = open(land({ buried }), { x: 72, y: 20100 })
+    world.run('', 20)
+    const it = world.thing('tube')
+    const { h, run } = world
+    run('use', 1)
+    assert.ok(run('', 1200, () => !h.ride && h.x > 500))
+    assert.ok(h.ground)
+    return it.parts[0].kind.light().length
+  }
+  // The lamps hang in the tunnel, so where there is none there are no lamps.
+  assert.ok(drawn(false) > 0)
+  assert.equal(drawn(true), 0)
 })
 
 test('Halfway is somewhere to get off and to get on again', () => {
@@ -472,4 +504,18 @@ test('It ends on an old trail, and the old feet take over cleanly', () => {
   assert.ok(run('down', 2400, () => !h.ride))
   run('', 30)
   assert.ok(g.land === 'cellar' && h.ground && h.y > 960, `${g.land} ${h.y}`)
+})
+
+test('The rope and the posts of a ride are there only while the page of the ride is', () => {
+  const zip = bench.rooms[0].things[Object.keys(things).find((sign) => things[sign].id === 'zip')]
+  const { w, land, run } = open(bench, at(2, 13))
+  const it = w.add(land, { ...zip, id: 'paged', page: 'elsewhere', ...at(20, 13) })
+  run('', 2)
+  assert.ok(it.parts.length > 1)
+  assert.deepEqual(
+    [it, ...it.parts].map((one) => w.here(one)),
+    Array(it.parts.length + 1).fill(false),
+  )
+  it.page = null
+  assert.ok(it.parts.every((one) => w.here(one)))
 })

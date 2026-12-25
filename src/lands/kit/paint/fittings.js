@@ -8,10 +8,8 @@ const R = Math.round
 const tallest = 24
 
 function bracket(b, x, y, side, tone) {
-  for (let i = 0; i < 9; i++) {
-    b.d(ink, x - side * i - 1, y + 14 - i, 3, 3)
-    b.d(tone, x - side * i, y + 14 - i, 1, 2)
-  }
+  for (let i = 0; i < 9; i++) b.d(ink, x - side * i - 1, y + 14 - i, 3, 3)
+  for (let i = 0; i < 9; i++) b.d(tone, x - side * i, y + 14 - i, 1, 2)
 }
 
 export function sling(b, x, from, to, tone = '#d48a59') {
@@ -46,6 +44,13 @@ export function fittings({
     return long <= arms && !s.open(-side * long, 0) ? long : 0
   }
 
+  // Whether boards that begin at a wall end in the open near by, on the side `way`.
+  function strutted(s, k, way) {
+    let long = 1
+    while (long <= arms && s.is(way * long, 0, k.ledge)) long++
+    return long <= arms && s.open(way * long, 0)
+  }
+
   function boards(b, s, k) {
     const { x, y } = s
     const l = x - 8
@@ -60,6 +65,8 @@ export function fittings({
       if (s.is(side, 0, k.ledge)) continue
       const end = x + side * 7
       if (!s.open(side, 0)) {
+        // The strut from the far end is enough.
+        if (strutted(s, k, -side)) continue
         bracket(b, end, y + 6, side, prop[1])
         continue
       }
@@ -73,13 +80,19 @@ export function fittings({
         continue
       }
       let above = 1
-      while (above < tallest && s.open(0, -above)) above++
+      while (above < tallest && s.open(0, -above) && !s.is(0, -above, k.ledge)) above++
       let below = 1
       while (below < tallest && s.open(0, below)) below++
       const stand = x + side * 4
-      // Rope is cheap and wood is heavy: a post has to be much the shorter way.
-      if (above <= below + 3 || below > 9) sling(b, stand, y - (above - 1) * 16 - 4, y + 2, cord)
-      else post(b, stand, y + 6, y + below * 16 + 5, prop[0], prop[1])
+      // Other boards over it hold a rope as well as a roof does.
+      const shelf = s.is(0, -above, k.ledge)
+      const roof = shelf || s.is(0, -above, k.solid)
+      const floor = s.is(0, below, k.solid)
+      // Rope is cheap and wood is heavy: a post has to be much the shorter way. Under the open sky with
+      // nothing below either, the land has to paint what carries them.
+      if (roof && (above <= below + 3 || below > 9 || !floor))
+        sling(b, stand, y - (above - 1) * 16 - (shelf ? 8 : 4), y + 2, cord)
+      else if (floor) post(b, stand, y + 6, y + below * 16 + 5, prop[0], prop[1])
     }
     b.d(rim, l, y, 16, 1)
   }

@@ -106,6 +106,27 @@ test('Out of the water she gets onto two squares above it and not onto three, wh
     }
 })
 
+test('With her toes on the edge of a bank under water she gets out at whatever moment she jumps', () => {
+  // One step under the surface, a wall of two behind it: there she is afloat in every second step only.
+  const game = lane(
+    (c, r) => (r >= 22 || (c >= 30 && r >= 20) || (c >= 31 && r >= 18) ? '#' : r >= 20 ? '~' : '.'),
+    {
+      col: 26,
+      floor: 22,
+    },
+  )
+  for (let ticks = 0; ticks < 12; ticks++) {
+    game.back()
+    game.run('', 60)
+    game.run('right+jump', 44 + ticks)
+    for (let n = 0; n < 3 && !(game.h.ground && game.up(20) >= 0); n++) {
+      game.run('right', 9)
+      game.run('right+jump', 60, () => game.h.ground && game.up(20) >= 0)
+    }
+    assert.ok(game.h.ground && game.up(20) >= 0, `after ${ticks} she is ${game.up(20)} above the water`)
+  }
+})
+
 test('Thorns wind her back to where she stood', () => {
   const { h, run, events } = open(ground, at(64, 16))
   run('right', 60, () => events.includes('rewind'))

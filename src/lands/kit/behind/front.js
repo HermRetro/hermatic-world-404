@@ -307,16 +307,20 @@ export function bough({ way = 1, long = 190, ...rest } = {}) {
     act: {
       name: 'bough',
       paint(it, { ctx, d }, s) {
-        const image = own()
         const x = R(it.x)
         const y = R(it.y)
-        // The limb it grows from comes down out of the top of the picture.
+        // The limb it grows from comes down out of the top of the picture, but goes where the leaves are
+        // out of sight: seen from the rooms above it would be a post through all of them.
+        const seen = Math.max(0, Math.min(1, (5 * (s.bottom - y)) / (s.bottom - s.top)))
+        if (!seen) return
+        const image = own()
+        ctx.save()
+        ctx.globalAlpha *= seen
         if (s.top < y + 8) {
           d(dark, x - 9, s.top, 22, y + 14 - s.top)
           d(dark, x - 6, y + 14, 16, 5)
           d(rim, x - 9, s.top, 1, y + 10 - s.top)
         }
-        ctx.save()
         ctx.translate(x, y)
         if (way < 0) ctx.scale(-1, 1)
         // It bends more the farther out it is.

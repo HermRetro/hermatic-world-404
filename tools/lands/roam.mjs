@@ -5,7 +5,8 @@
 //        [--seconds 120] [--seed 7]            the same seed plays the same way again
 //        [--rooms "0,0 1,2"]                   only these, by column and row
 //        [--from=-3000,850]                    one long life from this place instead
-//        [--gear handheld,cable]               what she carries (it can also be `all`)
+//        [--gear handheld,cable]               what she has: handheld, cable, umbrella, and key, fork, lens,
+//                                              ink, flag; or `all`
 //        [--found a,b]                         what has been found or done already
 //        [--bench name]                        tests/lands/benches/name.js
 //
@@ -16,42 +17,16 @@ import { parseArgs } from 'node:util'
 import { newGame, advance, step } from '../../src/game/index.js'
 import { lands } from '../../src/stream/rules.js'
 import { colOf, rowOf, leftOf, topOf, size, wide, tall } from '../../src/lands/kit/tiles.js'
+import { sense } from '../../src/lands/kit/body.js'
+import { dice, whim } from './habits.mjs'
 import { load, started } from './read.mjs'
+import { foundOf, gearIn } from './gear.mjs'
 
-const everything = ['handheld', 'cable', 'umbrella']
 const second = Math.round(1 / step)
-
-function dice(seed) {
-  let state = seed >>> 0
-  const next = () => {
-    state = (state + 0x6d2b79f5) >>> 0
-    let n = Math.imul(state ^ (state >>> 15), 1 | state)
-    n = (n + Math.imul(n ^ (n >>> 7), 61 | n)) ^ n
-    return ((n ^ (n >>> 14)) >>> 0) / 4294967296
-  }
-  return {
-    next,
-    from: (list) => list[Math.floor(next() * list.length)],
-    ticks: (a, b) => a + next() * (b - a),
-  }
-}
-
-/**
- * What she does next: which keys, and for how many steps. She keeps her direction for a while, and tries
- * whatever is in reach.
- */
-function whim(roll, way, reaches) {
-  if (reaches && roll.next() < 0.6) return { keys: ['use'], ticks: roll.next() < 0.7 ? 2 : 90 }
-  const n = roll.next()
-  if (n < 0.34) return { keys: [way], ticks: roll.ticks(30, 200) }
-  if (n < 0.62) return { keys: [way, 'jump'], ticks: roll.ticks(8, 60) }
-  if (n < 0.72) return { keys: ['use'], ticks: roll.next() < 0.7 ? 2 : roll.ticks(40, 200) }
-  if (n < 0.77) return { keys: ['use', way], ticks: roll.ticks(20, 120) }
-  if (n < 0.84) return { keys: ['down'], ticks: roll.next() < 0.5 ? 3 : roll.ticks(60, 400) }
-  if (n < 0.87) return { keys: ['down', way], ticks: roll.ticks(30, 200) }
-  if (n < 0.94) return { keys: ['up'], ticks: roll.ticks(10, 260) }
-  if (n < 0.97) return { keys: ['jump'], ticks: roll.ticks(4, 40) }
-  return { keys: [], ticks: roll.ticks(20, 160) }
+// The computer may be busy with other things, so only its work for this counts.
+const worked = () => {
+  const { user, system } = process.cpuUsage()
+  return (user + system) / 1000
 }
 
 /** A game with the land in it, from what a save knows. */
@@ -90,16 +65,19 @@ function roomsOf(world, land) {
   return list
 }
 
+// The stops of a ride go by the name of the ride.
+const named = (it) => (it.ride ?? it).name
+
 /** What must never happen, whatever she does. */
-export function wrong({ w, h, land }) {
+function wrong({ w, h, land }) {
   if (![h.x, h.y, h.vx, h.vy].every(Number.isFinite)) return 'she is nowhere: ' + [h.x, h.y, h.vx, h.vy]
   const lost = land.things.find((it) => !Number.isFinite(it.x) || !Number.isFinite(it.y))
   if (lost) return lost.name + ' is nowhere: ' + [lost.x, lost.y]
-  const free = h.ride || w.rewinding || w.reeling || h.hold || h.climbing
-  // Turned over, her body is below her feet.
-  const [from, to] = h.turned ? [8, 14] : [-14, -8]
-  if (!free && w.plane.filled(Math.round(h.x), Math.round(h.y) + from, Math.round(h.y) + to))
-    return 'rock'
+  const free = h.ride || w.rewinding || h.hold || h.climbing
+  const [x, y] = [Math.round(h.x), Math.round(h.y)]
+  // Turned over, the rest of her is below her feet.
+  const [from, to] = sense(h) > 0 ? [y - 14, y - 8] : [y + 8, y + 14]
+  if (!free && w.plane.filled(x, from, to, !!h.old)) return 'rock'
   return ''
 }
 
@@ -109,14 +87,14 @@ export function wrong({ w, h, land }) {
  */
 export function roam(def, { seconds = 40, seed = 1, rooms, from, gear = [], found = [] } = {}) {
   const roll = dice(seed)
-  const all = gear.includes('all') ? everything : gear
-  const first = { found: [...found, ...all.map((name) => 'gear:' + name)] }
+  const first = { found: [...found, ...foundOf(gear)] }
   let now = begin(def, { x: def.at?.[0] ?? 0, y: def.at?.[1] ?? 0 }, first)
   const places = from
     ? [{ name: 'there', at: { x: from[0], y: from[1] } }]
     : roomsOf(now.w, now.land).filter(({ name }) => !rooms || rooms.includes(name))
   const errors = new Map()
   const visited = new Set()
+  const used = new Set()
   const report = []
 
   for (const { name, at } of places) {
@@ -127,14 +105,21 @@ export function roam(def, { seconds = 40, seed = 1, rooms, from, gear = [], foun
     let still = { x: at.x, y: at.y, since: 0 }
     let reloaded = false
     now.foot = at
-    const begun = performance.now()
+    const begun = worked()
     while (life.steps < seconds * second) {
       if (roll.next() < 0.12) way = way === 'left' ? 'right' : 'left'
-      const { keys, ticks } = whim(roll, way, !!now.w.target(now.h))
-      const steps = Math.round(ticks)
-      last.push(keys.join('+') + ':' + steps)
-      if (last.length > 12) last.shift()
-      const said = perform(now, keys, steps, life, visited)
+      const { w } = now
+      const within = w.target(now.h)?.it
+      const mood = { way, reaches: !!within, carried: !!w.carried, gear }
+      let said = ''
+      for (const { keys, ticks } of whim(roll, mood)) {
+        last.push(keys.join('+') + ':' + ticks)
+        if (last.length > 12) last.shift()
+        said = perform(now, keys, ticks, life, { visited, used })
+        // Something new in reach is more interesting than the rest of the habit.
+        const next = w.target(now.h)?.it
+        if (said || (next && next !== within)) break
+      }
       if (said === 'rock') life.rock++
       else if (said) {
         const known = errors.get(said) ?? { text: said, times: 0, room: name, keys: last.join(' ') }
@@ -154,18 +139,23 @@ export function roam(def, { seconds = 40, seed = 1, rooms, from, gear = [], foun
         now = begin(def, now.foot, saved)
       }
     }
-    life.milliseconds = (performance.now() - begun) / life.steps
+    life.milliseconds = (worked() - begun) / life.steps
     report.push(life)
   }
-  return { land: now.land, lives: report, errors: [...errors.values()], visited, seed }
+  const useful = [
+    ...new Set(now.land.things.filter((it) => it.kind.use && (it.ride || !it.fresh)).map(named)),
+  ]
+  const never = useful.filter((name) => !used.has(name))
+  return { land: now.land, lives: report, errors: [...errors.values()], visited, never, useful, seed }
 }
 
 /** Holds some keys until something new is in reach. Says what went wrong, or nothing. */
-function perform(now, keys, steps, life, visited) {
+function perform(now, keys, steps, life, { visited, used }) {
   const { h, w } = now
   const before = w.target(h)?.it
   const on = (key) => keys.includes(key)
   const held = { left: on('left'), right: on('right'), up: on('up'), down: on('down') }
+  if (before && on('use')) used.add(named(before))
   try {
     for (let i = 0; i < steps; i++) {
       const press = i === 0
@@ -197,7 +187,7 @@ function perform(now, keys, steps, life, visited) {
 }
 
 /** The result in words. */
-export function report({ land, lives, errors, visited, seed }) {
+export function report({ land, lives, errors, visited, never, useful, seed }) {
   const lines = []
   const place = ([x, y]) =>
     'square ' + (colOf(x) - land.col0) + ',' + (rowOf(y - 1) - land.row0) + ' (x ' + x + ', y ' + y + ')'
@@ -209,6 +199,15 @@ export function report({ land, lives, errors, visited, seed }) {
     if (wound > 12) lines.push('room ' + name + ': wound her back ' + wound + ' times')
     if (milliseconds > 0.6) lines.push('room ' + name + ': ' + milliseconds.toFixed(2) + ' ms a step')
   }
+  if (never.length)
+    lines.push(
+      'never used ' +
+        never.length +
+        ' of ' +
+        useful.length +
+        ' things that answer E: ' +
+        never.join(', '),
+    )
   const usual = lives.map((one) => one.milliseconds).sort((a, b) => a - b)[lives.length >> 1] ?? 0
   lines.push(
     land.id +
@@ -247,7 +246,7 @@ if (started(import.meta)) {
     seed: Number(values.seed),
     rooms: values.rooms?.split(' ').filter(Boolean),
     from: values.from && list(values.from).map(Number),
-    gear: list(values.gear),
+    gear: gearIn(values.gear),
     found: list(values.found),
   })
   console.log(report(result).join('\n'))
