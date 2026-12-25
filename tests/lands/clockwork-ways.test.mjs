@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import def from '../../src/lands/clockwork/index.js'
+import { open } from '../helpers/land.mjs'
+import { explore } from '../../tools/lands/explore.mjs'
+
+// Columns and rows of the land, as in its plan. A row here is that of a floor.
+const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row })
+const colOf = (x) => Math.floor((x - def.at[0]) / 16)
+const rowOf = (y) => Math.round((y - def.at[1]) / 16)
+const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
+
+// Where she can be, and where she cannot yet. A square is the one her feet are in. Whoever builds a way into a
+// place moves its line up.
+const openly = {
+  'the end of the line': [20, 35],
+  'the wheels': [45, 35],
+  'the pool': [25, 55],
+  'the top of the boiler': [13, 66],
+  'behind the boiler': [3, 73],
+  "Mott's bench": [48, 71],
+  'the west bank': [85, 51],
+  'the hop ledge': [95, 57],
+  'the floor of the Case': [120, 75],
+  'the east bank': [155, 51],
+  'the shop': [175, 35],
+  'the gallery over the wheels': [70, 30],
+  'the west balcony': [85, 29],
+  'the treadwheel': [102, 37],
+  'the plinth': [120, 35],
+  'the boards by the hands': [103, 27],
+  'the bell': [147, 17],
+  'the attic': [195, 17],
+  'the barrel': [180, 75],
+  'the moles': [8, 93],
+  'the chain to the mines': [31, 97],
+  'the boards over the water': [50, 93],
+}
+// The trap in the shop lets her in at XII, IIII and VIII.
+const byTheHour = { 'the Fourth Room': [195, 51], 'the loft': [195, 64] }
+const guarded = {
+  "Mott's shelf": [78, 46],
+  'the Green Room': [143, 37],
+  'the hollow': [146, 66],
+  'the Long Quiet': [150, 94],
+  'the chain to the still': [220, 97],
+}
+const been = ({ land, reached }, [col, row]) => reached[row * land.sheet.cols + col] === 1
+const from = (col, row) => [at(col, row).x, at(col, row).y - 2]
+/** The land with the parlour at a quarter and the clock at an hour. */
+const standing = (parlour, hour) => ({
+  ...def,
+  fresh: { parlour },
+  ground(land, w) {
+    w.sky.setHour(hour)
+    def.ground(land, w)
+  },
+})
+
+test('With nothing she reaches everything that is open, and at XII the Fourth Room as well', () => {
+  const result = explore(standing(1, 12.1), { from: from(3, 36), on: ['cuckoo-up'] })
+  for (const [name, square] of Object.entries({ ...openly, ...byTheHour }))
+    assert.ok(been(result, square), name)
+  for (const [name, square] of Object.entries(guarded)) assert.ok(!been(result, square), name)
+  // The search does not know how to ride a pail upwards; a test above does. So all that has no way back for it
+  // is the lowest floor, and from there the pails lead up.
+  assert.deepEqual(
+    result.lost.map((one) => one.y).filter((y) => y < at(0, 78).y),
+    [],
+  )
+})
+
+test('With every tool she comes nowhere she should not be, and gets out of everywhere', () => {
+  const gear = ['umbrella', 'cable', 'handheld']
+  const result = explore(standing(0, 12.1), { from: from(3, 36), gear })
+  for (const [name, square] of Object.entries(openly)) assert.ok(been(result, square), name)
+  for (const [name, square] of Object.entries(guarded)) assert.ok(!been(result, square), name)
+  // On her way past she touches the sill of the hollow, too narrow to stand on: she falls on to the floor.
+  const sill = [141, 67]
+  const { h, run } = open('clockwork', { x: at(...sill).x + 4, y: at(...sill).y + 2 })
+  run('', 120)
+  assert.equal(rowOf(h.y), 76)
+  assert.deepEqual(
+    result.lost
+      .filter((one) => one.y < at(0, 78).y)
+      .map(where)
+      .filter((square) => square !== sill.join()),
+    [],
+  )
+})
+
+test('Whoever comes in from below can leave again, and behind the last wheel the chain leads down', () => {
+  const low = explore(def, { from: from(33, 94) })
+  assert.ok(been(low, openly['the moles']) && been(low, openly['the boards over the water']))
+  assert.deepEqual(low.lost.map(where), [])
+  const still = explore(def, { from: from(216, 94) })
+  assert.ok(been(still, guarded['the Long Quiet']) && been(still, guarded['the chain to the still']))
+  assert.ok(!been(still, openly['the boards over the water']))
+  assert.deepEqual(still.lost.map(where), [])
+})

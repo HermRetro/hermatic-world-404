@@ -90,7 +90,7 @@ export const passages = [
 
   // Doors for two rooms nobody is meant to find at once.
   at(136, 37, gate({ id: 'green-room', when: 'green-room', tall: 3, style: 'wood' })),
-  at(142, 65, gate({ id: 'hollow', when: 'hollow', tall: 4, style: 'wood' })),
+  at(142, 66, gate({ id: 'hollow', when: 'hollow', tall: 5, style: 'wood' })),
   at(185, 17, weatherDoor({ id: 'snow-door', sky: 'snow', inside: 'left', also: 'snow-door' })),
 
   // The post goes by tube, and so does she once she knows how to ask: to the Turntable, and to the shop.
