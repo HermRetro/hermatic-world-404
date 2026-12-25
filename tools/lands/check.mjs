@@ -18,7 +18,7 @@ import { load, loadAll, placeName, plansOf, planAt, started } from './read.mjs'
 import { textsOf } from './specs.mjs'
 import { options, texts } from './faults/code.mjs'
 import { drawn } from './faults/drawn.mjs'
-import { seams } from './faults/edges.mjs'
+import { seams, shared } from './faults/edges.mjs'
 import { brambles, gaps, islands, shelves, squeezes } from './faults/ground.mjs'
 import { basins, pages, pieces } from './faults/shapes.mjs'
 import { survey } from './faults/site.mjs'
@@ -31,7 +31,7 @@ import { signals } from './faults/wires.mjs'
 const basics = ['size', 'sign', 'letter', 'overlap', 'grid']
 const looks = [
   ...[names, pages, pieces, basins, rides],
-  ...[seams, islands, shelves, squeezes, gaps, brambles],
+  ...[seams, shared, islands, shelves, squeezes, gaps, brambles],
   ...[loose, held, buried, crowds],
   ...[pockets, pits],
   // This one comes last, because it wakes the land up.
