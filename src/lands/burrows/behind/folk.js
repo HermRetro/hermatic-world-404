@@ -112,6 +112,13 @@ export const threesome = (more) => ({
     start(it) {
       it.lift = it.wait = it.beat = 0
       it.way = 1
+      // Somebody has looked for the most level place about here before he put down the first stone.
+      const uneven = (x) => {
+        const heights = [-34, -12, 10, 36].map((u) => groundAt(it, x + u))
+        return Math.max(...heights) - Math.min(...heights)
+      }
+      const places = Array.from({ length: 41 }, (_, n) => it.x + (n % 2 ? -4 : 4) * ((n + 1) >> 1) * 2)
+      it.x = R(places.reduce((best, x) => (uneven(x) < uneven(best) - 1 ? x : best)))
     },
     hear(it, name) {
       if (name === 'thud' || name === 'bell') it.wait = 3.5
@@ -131,11 +138,11 @@ export const threesome = (more) => ({
       if (Math.floor(it.beat) !== before) sound(it, w, 'tock', { volume: 0.22, range: 700 })
     },
     paint(it, b, s) {
-      const y = groundAt(it, it.x) + 1
-      // The beam they are at, on two stones.
+      const y = R(Math.min(...[-28, 0, 34].map((u) => groundAt(it, it.x + u)))) + 1
+      // The beam they are at, on two stones, or whatever it takes until it lies level.
       b.d(ink, it.x - 34, y - 5, 74, 4)
       b.d('#6b4150', it.x - 33, y - 5, 72, 1)
-      for (const u of [-30, 32]) b.d(ink, it.x + u, y - 1, 6, 5)
+      for (const u of [-30, 32]) b.d(ink, it.x + u, y - 1, 6, R(groundAt(it, it.x + u + 3)) - y + 4)
       // Their lamp stands on it.
       halo(b.ctx, it.x + 34, y - 9, 14, bright)
       b.d(ink, it.x + 32, y - 12, 5, 7)
@@ -143,7 +150,8 @@ export const threesome = (more) => ({
       s.shine(it.x + 34, y - 9, 26, bright, 0.6)
       for (const n of [0, 1, 2]) {
         const x = it.x - 24 + n * 22
-        small(b, x, y + 1, it.lift > 0.2 ? it.way : n === 1 ? -1 : 1)
+        const foot = R(groundAt(it, x)) + 2
+        small(b, x, foot, it.lift > 0.2 ? it.way : n === 1 ? -1 : 1)
         if (it.lift > 0.2) {
           const [u, v] = [x + it.way * 7, y - 6 - 8 * smooth(it.lift)]
           halo(b.ctx, u, v, 9, bright)

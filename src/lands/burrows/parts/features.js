@@ -96,8 +96,10 @@ function nape(it, b, w) {
   })
   for (const [n, y] of it.tops.entries()) {
     const u = n - 13
-    const long = R(46 - 0.16 * u * u) + ((n * 7) % 5) * 3
-    b.line(hair[n % 2], x + u * 5, y + 3, x + u * 6, y + long, 2)
+    // Behind his ear it is thicker and all of it comes down to one height, over the crease of his neck.
+    const neck = u > -2
+    const long = (neck ? it.tops[13] + 68 - y : R(46 - 0.16 * u * u)) + ((n * 7) % 5) * 3
+    b.line(hair[n % 2], x + u * 5, y + 3, x + u * 6, y + long, neck ? 4 : 2)
     if (n % 2) b.line(hair[n % 4 > 1 ? 3 : 2], x + u * 5 - 1, y + 3, x + u * 5.6, y + long * 0.6, 1)
   }
   const top = it.tops[13]

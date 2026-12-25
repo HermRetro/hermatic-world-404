@@ -10,6 +10,7 @@ const drawn = ({ way, t }) => (way === 1 ? Math.sin((Math.min(3, t) / 3) * Math.
 /**
  * A jam jar with a light in it. All of them lean the same way at the same moment, down and to the left, every
  * eight seconds, from the first room on. Nobody says why. Once he has looked at her they glow warmer when she sits.
+ * @param {{ radius?: number, cord?: number, sound?: string, [more: string]: any }} [options]
  */
 export function jam({ radius = 70, cord = 20, sound = 'glass-tap', ...more } = {}) {
   const spec = lamp({ look: 'jar', color: 0xff9a51, radius, cord, ...more })

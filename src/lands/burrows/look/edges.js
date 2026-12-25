@@ -5,6 +5,8 @@ const R = Math.round
 
 const css = (n) => `rgb(${n & 255},${(n >> 8) & 255},${(n >> 16) & 255})`
 const inkish = '#1a0f22'
+// So far from any air a stuff has the tone of its inside, and so many squares that is.
+const [inner, squares] = [60, 4]
 
 /** How far something reaches over a line at a place along it, in pixels. */
 const ragged = (along, across, most) =>
@@ -75,6 +77,10 @@ export function seams(b, s, k, { land }) {
     const stuff = stuffAt(dc, dr)
     if (!over(stuff, s.stuff)) continue
     const { tone } = look.materials[stuff]
+    // As deep as it lies where it comes from, or there would be a line between the two.
+    let above = 0
+    while (above < squares && s.is(dc, dr - above - 1, k.solid)) above++
+    const deep = lit ? 0 : above < squares ? 16 * above : inner
     for (let n = 0; n < 16; n++) {
       const along = (dc ? top : left) + n
       const reach =
@@ -88,7 +94,7 @@ export function seams(b, s, k, { land }) {
         const u = dc ? (dc < 0 ? m : 15 - m) : n
         const v = dr ? (dr < 0 ? m : 15 - m) : n
         b.d(
-          m < reach ? css(tone(left + u, top + v, lit ? v : 40, 40, 40)) : inkish,
+          m < reach ? css(tone(left + u, top + v, deep + v, inner, inner)) : inkish,
           left + u,
           top + v,
           1,
@@ -99,4 +105,5 @@ export function seams(b, s, k, { land }) {
   }
 }
 torn.across = torn.along = 2
-seams.across = seams.along = 1
+seams.across = 1
+seams.along = squares + 1

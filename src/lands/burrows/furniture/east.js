@@ -2,7 +2,8 @@ import { ink } from '../../../art/brush.js'
 import { at } from '../../kit/place.js'
 import { glow } from '../../kit/parts/lamps/glow.js'
 import { sign } from '../../kit/parts/notes/sign.js'
-import { broken, seer, write } from '../../kit/text/write.js'
+import { beam } from '../../kit/parts/rides/art.js'
+import { write } from '../../kit/text/write.js'
 import { jam } from '../parts/jam.js'
 import { onion, potatoLamp } from '../parts/oddlamps.js'
 import { taper } from '../parts/taper.js'
@@ -83,15 +84,14 @@ const notebooks = piece(34, 14, (b, w, h) => {
 
 // ---- the boot room
 
-const lintel = broken(signs.bootRoom)
-/** The board over the way in. Its letters have slipped, like others down here. */
+/** The board over the way in. */
 const board = {
   layer: -3,
-  paint(it, b, w) {
+  paint(it, b) {
     const [x, y] = [R(it.x), R(it.y)]
     slab(b, x - 66, y - 16, 132, 15)
     for (const u of [-58, 57]) b.d(ink, x + u, y - 22, 1, 7)
-    write(b, lintel, x, y - 9, { font: 'small', align: 'center', clear: seer(w, x, y), color: '#ffcc87', shade: '#2a1830' })
+    write(b, signs.bootRoom, x, y - 9, { font: 'small', align: 'center', color: '#ffcc87', shade: '#2a1830' })
   },
 } // prettier-ignore
 
@@ -131,6 +131,9 @@ const fallen = piece(84, 46, (b, w, h) => {
     b.d(u % 5 < 2 ? '#41283f' : '#54404a', u, h - v, 1, v)
     if ((u * 7) % 11 < 6) b.d('#56685a', u, h - v, 1, 2)
   }
+  // The string of the stair still holds four steps, and leans on the heap with them.
+  b.line(ink, 9, h - 8, 38, h - 30, 6)
+  b.line('#5a3546', 9, h - 8, 38, h - 30, 4)
   for (let n = 0; n < 4; n++) slab(b, 8 + n * 7, h - 14 - n * 6, 13, 6, old)
   b.disk(ink, 56, h - 20, 13, 13)
   b.disk('#8a7f9e', 56, h - 20, 12, 12)
@@ -154,7 +157,14 @@ const lid = piece(64, 7, (b) => {
 const candles = (...list) => list.map(([col, row, on, more]) => at(col, row, taper({ on, ...more })))
 const jar = (radius, cord) => jam({ radius, cord })
 
+/** The gallery carries one post of the great wheel. Under the other there is none, so it goes on down to the floor. */
+const under = {
+  layer: -4,
+  paint: (it, b) => beam(b, it.x, it.y - it.h, it.y, 7),
+}
+
 const works = [
+  at(134, 35, { kind: under, w: 9, h: 130, dx: -8 }),
   at(130, 26, jar(80, 84)),
   // Not before the board: one is to read it.
   at(152, 26, onion({ cord: 2, sort: 0 })),

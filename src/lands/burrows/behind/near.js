@@ -39,9 +39,25 @@ const b2 = (d, x, y, u, v) => {
   for (let k = 0; k < 20; k++) d(rim, x + (u * k) / 20, y + (v * k) / 20, 1, 1)
 }
 
-/** Once in every visit somebody walks by so near that only his back and his hat get into the picture. */
+/**
+ * Once in every visit somebody walks by so near that only his back and his hat get into the picture. He belongs to
+ * his `rooms`: as soon as she has left them he is gone.
+ */
 export function neighbour(more) {
   const one = far.passing({ paint: () => {}, wide: 250, pace: 92, y: 0, calls: 'footfall', calling: 64, ...more })
+  const { step, hold } = one.act
+  const here = ({ hero: { x, y } }) =>
+    more.rooms.some((a) => x > a.left && x < a.right && y > a.top && y <= a.bottom)
+  one.act.step = (it, w, dt) => {
+    step(it, w, dt)
+    it.left = Math.max(0, Math.min(1, (it.left ?? 0) + (here(w) ? -dt : dt) / 0.5))
+    if (it.left === 1) it.over = true
+    it.clear = 1 - it.left
+  }
+  one.act.hold = (it, w) => {
+    hold(it)
+    if (!here(w)) it.clear = 0
+  }
   one.act.paint = (it, { ctx }, s) => {
     const step = it.gone / 64
     // He rises a little with every step, and no farther than up to her waist.

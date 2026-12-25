@@ -83,6 +83,6 @@ export const passes = [
   torn,
   seams,
   buried,
-  fittings({ plank, vine: climbing(pegs), arms: 5 }),
+  fittings({ plank, vine: climbing(pegs), arms: 4 }),
   growth({ floor, roof: hairs, spikes: 0, roots: 0.12, stones: 0 }),
 ]

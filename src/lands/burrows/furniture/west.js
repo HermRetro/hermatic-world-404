@@ -183,7 +183,8 @@ const candles = (...list) => list.map(([col, row, on, more]) => at(col, row, tap
 const jar = (radius, cord) => jam({ radius, cord })
 
 const store = [
-  at(3, 26, jar(70, 6)),
+  // Out as long as nobody has been in there: no light comes through the boards.
+  at(3, 26, jam({ radius: 70, cord: 6, when: 'sock' })),
   at(18, 24, jar(70, 20)),
   at(28, 23, jar(70, 68)),
   at(37, 25, jar(60, 36)),

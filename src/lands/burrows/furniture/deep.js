@@ -160,7 +160,6 @@ const below = [
   at(76, 89, onHim(70)),
   at(88, 88, onHim(70)),
   at(103, 90, onHim(70)),
-  at(113, 89, onHim(60)),
 ]
 
 // His face, for as long as he lies on his back.

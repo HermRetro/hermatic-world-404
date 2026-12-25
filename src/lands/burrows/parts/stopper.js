@@ -19,14 +19,20 @@ const looks = {
       b.disk('#7a3f49', x + u, y + v - 1, 3, 2)
     }
   },
-  /** One large grey stone. */
+  /** One large grey stone, wider than the hole that it closes. */
   stone(b, x, y, w, h) {
-    const [half, tall] = [w / 2, h / 2]
-    b.disk(ink, x + half, y + tall, half + 2, tall + 1)
-    b.disk('#41475c', x + half, y + tall, half, tall - 1)
-    b.disk('#59647a', x + half - 1, y + tall - 2, half - 3, tall - 4)
-    b.disk('#7fb6bd', x + half - 2, y + tall * 0.55, half * 0.45, 2)
-    b.line('#2b3654', x + half, y + tall, x + half + 3, y + h - 8, 1)
+    for (let v = 0; v < h; v++) {
+      const s = (2 * v) / h - 1
+      const wide = (w / 2 + 7) * Math.sqrt(1 - s ** 4)
+      const [left, right] = [x + w / 2 - wide + 1.5 * Math.sin(v * 0.21), x + w / 2 + wide + 2 * Math.sin(v * 0.13 + 2)].map(R) // prettier-ignore
+      b.d(ink, left - 1, y + v, right - left + 2, 1)
+      b.d('#41475c', left, y + v, right - left, 1)
+      b.d('#59647a', left + 2, y + v, R((right - left) * 0.62), 1)
+      if (v > 2) b.d('#8993ae', left, y + v, v < h * 0.4 ? 3 : 1, 1)
+      if (v > 2 && v < 8) b.d('#8993ae', left + 2, y + v, right - left - 5, 1)
+    }
+    // It has been rolled before, and has kept a few marks of it.
+    for (const [u, v, long] of [[0, 0.32, 9], [6, 0.55, 7], [-2, 0.74, 10]]) b.line('#2b3654', x + u, y + h * v, x + u + long, y + h * v + 4, 1) // prettier-ignore
   },
   /** Boards nailed over it. */
   boards(b, x, y, w, h) {

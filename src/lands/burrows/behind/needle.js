@@ -12,7 +12,8 @@ const waits = 0.75
 const most = 13
 const step = 27
 const crack = (v) => 7 * S(v * 0.043) + 4 * S(v * 0.13 + 1)
-const wool = ['#5b3a4c', '#a65d4a', '#d08a5c']
+// Wool that has been in the wall for a while has its colour: nobody should take a stitch for a board.
+const wool = ['#3a3d66', '#5d5a86', '#8480ad']
 
 function crackOf({ d }, x, y, done) {
   for (let v = 0; v < most * step + 60; v++) {
@@ -23,12 +24,20 @@ function crackOf({ d }, x, y, done) {
   }
 }
 
-function stitch({ line }, x, y, n) {
-  const v = n * step + 12
-  const u = x + crack(v)
-  for (const [tone, thick, dy] of /** @type {[string, number, number][]} */ ([[ink, 5, 0], [wool[1], 3, 0], [wool[2], 1, -1]]))
-    line(tone, u - 13, y + v + 6 + dy, u + 13, y + v - 5 + dy, thick)
-} // prettier-ignore
+/** Where the thread goes through at one end of a stitch. The wall is drawn together around it. */
+function hole({ line, disk }, x, y, side) {
+  for (const lean of [-5, 0, 5]) line('#1f2740', x + side * 14, y, x + side * 21, y + lean, 1)
+  disk('#141a30', x + side * 13, y, 2, 2)
+}
+
+function stitch(b, x, y, n) {
+  const v = y + n * step + 12
+  const u = x + crack(n * step + 12)
+  for (const side of [-1, 1]) hole(b, u, v - side * 5, side)
+  b.line('#1a2138', u - 12, v + 6, u + 12, v - 4, 3)
+  b.line(wool[1], u - 12, v + 5, u + 12, v - 5, 2)
+  for (let k = -9; k < 11; k += 4) b.d(wool[2], u + k, v - R(k * 0.42), 2, 1)
+}
 
 /** The needle, as long as three of her: its point is `tip` to the right of the crack, `way` is where it looks. */
 function needle({ d }, x, y, tip, way, from) {
@@ -97,6 +106,9 @@ export const seamstress = (more) => ({
       if (it.sewn >= most || t <= 0) return
       const v = it.sewn * step + 12
       const [u, z] = [x + crack(v), y + v]
+      // The next two holes.
+      hole(b, u, z + 4, 1)
+      if (t > over) hole(b, u, z - 4, -1)
       // It comes out on the right and goes off behind the rock, the thread after it.
       const gone = 13 + 400 * smooth(t / out)
       if (t < out) {

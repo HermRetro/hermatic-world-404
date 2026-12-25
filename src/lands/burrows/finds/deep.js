@@ -46,5 +46,5 @@ export const deep = [
   // Secret 4, on the boards over his beard.
   at(25, 85, square({ art: 'burrows-4', roam: 6 })),
   at(24, 85, spectacles({ hides: 'burrows-4' })),
-  at(27, 85, tallCandle({ dx: 0 })),
+  at(27, 85, tallCandle({ dx: -6 })),
 ]

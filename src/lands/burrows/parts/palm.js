@@ -8,7 +8,7 @@ const wide = 104
 const [patience, whole, closes] = [3, 9, 0.9]
 // Where he is asked to wait, he waits so long.
 const waits = 30
-const [deep, skin, warm, light] = ['#7a3f49', '#9f514b', '#c57351', '#ed965b']
+const [deep, skin, warm, light, rim] = ['#7a3f49', '#9f514b', '#c57351', '#ed965b', '#ffcc87']
 
 const inIt = (it, h) => Math.abs(h.x - it.homeX) < wide / 2 - 14 && Math.abs(h.y - it.homeY) < 6
 
@@ -93,7 +93,7 @@ const kind = {
   paint(it, b, w) {
     if (!w.meets(it)) return
     const [x, y] = [R(it.x), R(it.y)]
-    if (it.phase === 'open') return
+    if (it.phase === 'open') return hollow(b, x, y)
     // The cuff goes down into the blanket wherever the hand is just now.
     for (let v = 8; v < 72; v++) {
       const u = R(3 * Math.sin(v * 0.12 + x * 0.02))
@@ -117,13 +117,11 @@ const kind = {
           ? 0.2
           : Math.max(0, (it.sat - patience + 0.5) * 0.4)
     // Four fingers on the left and a thumb on the right, lying open until somebody sits in between.
-    for (let n = 0; n < 4; n++) {
-      const root = x - 38 + 5 * n
-      const [long, up] = [26 - 14 * shut, 6 + (22 + 3 * n) * shut]
-      finger(b, root, y + 5, root - long + 5 * n * (1 - shut), y + 6 - up, 6 - (n % 2))
-    }
-    finger(b, x + 36, y + 6, x + 52 - 12 * shut, y + 1 - 20 * shut, 7)
-    if (!riding) return
+    const to = (from, goal) => from + (goal - from) * shut
+    for (let n = 0; n < 4; n++)
+      finger(b, x - 29 + 2 * n, y - 6 + 3 * n, to(x - 62 + 4 * n, x - 32 + 4 * n), to(y - 17 + 6 * n, y - 30 + 2 * n), 5) // prettier-ignore
+    finger(b, x + 31, y + 1, to(x + 53, x + 41), to(y - 12, y - 24), 6)
+    if (!riding) return ball(b, x, y)
     b.disk(ink, x + 2, y + 9, 40, 7)
     b.disk(warm, x + 2, y + 9, 39, 6)
     b.d(light, x - 22, y + 4, 40, 1)
@@ -131,21 +129,45 @@ const kind = {
   },
 }
 
+/** The far edge of the palm, higher towards both sides, and the hollow before it. */
+function hollow(b, x, y) {
+  for (let u = -36; u <= 38; u++) {
+    const top = y - 5 - R(5 * (u / 38) ** 2)
+    b.d(ink, x + u, top - 1, 1, y + 5 - top)
+    b.d(rim, x + u, top, 1, 1)
+    b.d(warm, x + u, top + 1, 1, 2)
+    b.d(skin, x + u, top + 3, 1, y + 2 - top)
+  }
+  b.line(deep, x - 20, y - 1, x + 6, y - 3, 1)
+  b.line(deep, x + 10, y - 4, x + 26, y, 1)
+}
+
+/** The edge that is towards her, with the ball of the thumb. It lies on the moss. */
+function ball(b, x, y) {
+  for (let u = -32; u <= 40; u++) {
+    const top = y + 1 - R(4 * Math.max(0, (u - 8) / 32) * Math.max(0, (46 - u) / 20))
+    b.d(ink, x + u, top - 1, 1, y + 6 - top)
+    b.d(light, x + u, top, 1, 1)
+    b.d(warm, x + u, top + 1, 1, 2)
+    b.d(skin, x + u, top + 3, 1, Math.max(1, y + 1 - top))
+  }
+}
+
 function finger(b, x, y, u, v, thick) {
-  const steps = 9
-  for (const more of [1, 0])
-    for (let n = 0; n <= steps; n++) {
-      const s = n / steps
-      // Each of them bends once on the way.
-      const bow = 5 * Math.sin(s * Math.PI)
-      b.disk(
-        more ? ink : warm,
-        R(x + (u - x) * s - bow * 0.4),
-        R(y + (v - y) * s - bow * 0.5),
-        thick - R(2 * s) + more,
-      )
-    }
-  b.d(light, R(u) - 2, R(v) - 4, 3, 2)
+  const steps = 12
+  const joints = Array.from({ length: steps + 1 }, (_, n) => {
+    const s = n / steps
+    // Each of them bends once on the way.
+    const bow = 5 * Math.sin(s * Math.PI)
+    return [R(x + (u - x) * s - bow * 0.2), R(y + (v - y) * s + bow * 0.5), thick - R(1.6 * s)]
+  })
+  for (const [a, c, r] of joints) b.disk(ink, a, c, r + 1)
+  for (const [a, c, r] of joints) b.disk(skin, a, c, r)
+  for (const [a, c, r] of joints) b.disk(warm, a, c - 1, r - 1)
+  for (const [a, c, r] of joints) b.d(light, a - 1, c - r, 3, 1)
+  // Two joints, and a nail.
+  for (const n of [4, 8]) b.d(deep, joints[n][0], joints[n][1] - 1, 1, 3)
+  b.d(rim, R(u) - 2, R(v) - 2, 3, 2)
 }
 
 /**

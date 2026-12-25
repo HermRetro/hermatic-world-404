@@ -14,20 +14,23 @@ const [high, wide] = [248, 232]
 const order = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const dots = (x, y) => (order[(x & 3) + 4 * (y & 3)] + 0.5) / 16
 
-// So far down it is still between the walls of the shaft.
+// So far down it is still between the walls of the shaft. On this stretch around its end the light opens into rays.
 const neck = 60
+const [narrow, open] = [16, 96]
 
 /** How much light there is at a place of the beam, from 0 to 1; (0, 0) is the middle of its upper end. */
 function beamAt(u, v) {
-  // In the shaft itself there is nothing but light.
-  if (v < neck) return 1.05 - (0.3 * v) / neck
-  const s = (v - neck) / (high - neck)
+  const s = Math.max(0, v - neck) / (high - neck)
   const half = 40 + 52 * s + 3 * S(v * 0.05)
-  const side = 1 - Math.abs(u + 6 * s) / half
-  if (side <= 0) return 0
+  const side = Math.max(0, 1 - Math.abs(u + 6 * s) / half)
   // Grass over the hole combs it into rays.
   const rays = 0.82 + 0.18 * S((u / half) * 9 + 1) + 0.1 * S((u / half) * 23)
-  return 0.8 * Math.min(1, side * 3.4) * rays * (1 - s) ** 1.2
+  const beam = 0.8 * Math.min(1, side * 3.4) * rays * (1 - s) ** 1.2
+  // In the shaft itself there is nothing but light, a little less of it along the walls.
+  const walls = Math.max(0, Math.min(1, (38 - Math.abs(u + 8)) / 16))
+  const full = (1.02 - (0.22 * v) / neck) * (0.55 + 0.45 * walls) * (0.75 + 0.25 * rays)
+  const much = smooth((v - narrow) / (open - narrow))
+  return full * (1 - much) * Math.min(1, side * 8) + beam * much
 }
 
 /** Where there is air behind the beam, two pixels from any rock, so that the lit edge of the earth stays in front. */
