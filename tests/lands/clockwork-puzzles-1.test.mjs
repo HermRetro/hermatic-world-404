@@ -557,3 +557,29 @@ test('Whoever comes to stand behind the table when the parlour turns jumps out o
     assert.ok(h.x > at(57, 0).x, `from ${col} she is held at ${where(h)}`)
   }
 })
+
+test('From the low corner left of the table she gets out of the parlour in every quarter, also with a load', () => {
+  // At the right end of the corner, where the table presses her back a little when it stands on end. Then she goes
+  // where the quarter lets her out: by a door, or down the shaft.
+  const hop = [
+    ['right+jump', 60],
+    ['right', 60],
+  ]
+  const right = [['left', 30], ...hop, ...hop, ...hop]
+  const left = [
+    ['left+jump', 40],
+    ['left', 60],
+  ]
+  const outside = (h) => colOf(h.x) < 53 || colOf(h.x) > 66 || rowOf(h.y) > 57
+  for (const [quarter, way] of [right, right, left, left].entries())
+    for (const load of [null, 'wheel-a', 'teapot', 'chair']) {
+      const { h, w, run, thing } = start(55, 55, { x: at(55, 55).x + 7, kept: { parlour: quarter } })
+      if (load) w.gear.tools.carry.lift(thing(load))
+      run('', 30)
+      assert.equal(where(h), '55,55')
+      for (const [keys, ticks] of way) run(keys, ticks)
+      const what = `quarter ${quarter} with ${load}: ${where(h)}`
+      assert.ok(outside(h), what)
+      assert.equal(w.carried?.name, load ?? undefined, what)
+    }
+})
