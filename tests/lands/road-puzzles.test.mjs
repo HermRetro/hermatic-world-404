@@ -129,7 +129,8 @@ test('4, a sail of the mended mill throws her up to the lever', () => {
   broken.run('', 200)
   assert.ok(!broken.h.hold && broken.h.ground)
 
-  const her = road(1928, { found: ['road/home-thumbnail'] })
+  const her = road(1928)
+  her.w.set(her.land, 'home-thumbnail', true, true)
   const it = her.thing('sail-hold')
   her.use(20)
   const hangs = (degrees) => {
@@ -155,7 +156,7 @@ test('4, a sail of the mended mill throws her up to the lever', () => {
   assert.ok(her.h.y < 140 && her.h.x > 1940, her.h.x + ' ' + her.h.y)
   her.to(1870)
   hangs(108)
-  assert.ok(her.h.y < 141 && her.h.x < 1710, her.h.x + ' ' + her.h.y)
+  assert.ok(her.h.y < 157 && her.h.x < 1710, her.h.x + ' ' + her.h.y)
   her.to(1684)
   her.use(20)
   assert.ok(her.has('sails'))

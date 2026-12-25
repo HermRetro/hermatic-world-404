@@ -3,6 +3,7 @@ import { floorAt } from '../../trails/atlas.js'
 import { letterFor, person } from '../kit/parts/folk/person.js'
 import { allHome } from '../kit/parts/squares/gold.js'
 import { places } from './blocks/places.js'
+import { homeOf } from './homes/landmark.js'
 import { people } from './texts.js'
 
 // Nell. She mends whatever holds the road together, and is round it once a day. At eighteen she comes out of
@@ -12,9 +13,9 @@ const bench = -62
 const lines = people.nell
 const at = (x) => [(x - home) / 16, (floorAt(x) - floorAt(home)) / 16]
 
-const has = (name) => (w) => w.found.has(name)
-const mill = has('road/home-thumbnail')
-const arches = has('road/home-seam')
+const mended = (land) => (w) => w.on(null, 'road/' + homeOf(land))
+const mill = mended('thumbnail')
+const arches = mended('seam')
 // One day in five she sits on the jetty with her boots off. Nobody is told on which one.
 const off = (w) => w.sky.day() % 5 === 3
 const below = (w) => w.found.has('burrows/giant') && !off(w)
@@ -59,12 +60,12 @@ const says = [
   { line: 'firstHome', test: (w) => [...w.found].some((name) => name.startsWith('home:')), once: true },
   ...Object.keys(places).map((id) => ({ line: id, ...block(id), once: true })),
   ...['overflow', 'samehill', 'thumbnail', 'seam', 'underside', 'still', 'unfinished', 'deadair'].map(
-    (land) => ({ line: land, found: 'road/home-' + land, once: true }),
+    (land) => ({ line: land, test: mended(land), once: true }),
   ),
   { line: 'canvas', found: 'road/canvas', once: true },
   { line: 'cat', found: 'road/cat', once: true },
   { line: 'hare', found: 'road/hare', once: true },
-  { line: 'farLamp', found: 'road/lamp', once: true },
+  { line: 'farLamp', found: 'road/farlamp', once: true },
   { line: 'asleep', stop: 'bench', hour: [21.4, 23] },
   { line: 'evening', stop: 'bench' },
   { line: 'dayOff', stop: 'jetty' },

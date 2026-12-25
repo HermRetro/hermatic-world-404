@@ -219,7 +219,7 @@ const mushrooms = mend('mines-4', {
 export const smallMiddle = [
   vane,
   gapOf('harbour-4', 'sea', true),
-  gapOf('overflow-6', 'page', true),
+  gapOf('overflow-6', 'dusk', true),
   lawn,
   seed,
   change,

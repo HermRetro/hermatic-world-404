@@ -182,10 +182,12 @@ test('20, the organ in the toll booth, and the change that was in its drawer', (
   her.run('use', 260)
   her.run('', 400)
   assert.ok(her.has('toadorgan'))
-  assert.ok(!her.w.meets(her.thing('drawer')))
-  const paid = road(2492, { found: [...allOpen, 'home:overflow-6'] })
+  assert.ok(!her.w.meets(her.thing('road/change')))
+  const paid = road(2454, { found: [...allOpen, 'home:overflow-6'] })
   paid.use(4)
   assert.ok(paid.events.includes('found'), paid.events.join())
+  const twice = paid.land.things.filter((one) => one.what === 'seed' && one.x > 2400 && one.x < 2600)
+  assert.equal(twice.length, 1)
 })
 
 test('21, a tap on the wall of the cave, and a child has drawn it open', () => {
