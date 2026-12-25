@@ -11,6 +11,7 @@ export default [
     enters: 'puzzle 5: KETTLE NOT COME on the line of the Lee, over the gulf in the house',
     at: [156, 41],
   },
+  { enters: 'SHE HOLD at Ada, through the gantry and over to the Drawer', at: [102, 26] },
   {
     enters: 'puzzle 6: over the biscuits with a balloon from the Hall mast',
     at: [161, 30],

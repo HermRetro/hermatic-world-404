@@ -23,10 +23,7 @@ function lift(it, w, order) {
   return true
 }
 
-function tie(it, w, turned) {
-  if (turned) return !!beside(it, w.hero)
-  return !!it.tether && beside(it, w.hero) && it.tether(it, w)
-}
+const tie = (it, w, turned) => (turned || !!it.tether) && beside(it, w.hero)
 
 const orders = {
   up: (it, w, order) => (order.turned ? ((it.wish = -1), !it.slings) : lift(it, w, order)),
@@ -110,7 +107,7 @@ const chairKind = {
 
 /**
  * What happens to her at a mast. `up` is the row she is hauled to; with `slings` a rope round her waist does it
- * that comes down from there, and lifts her five squares. `tether(it, w)` ties her to something for HOLD.
+ * that comes down from there, and lifts her five squares. `tether` says that there is a rope for HOLD, see tether.js.
  */
 export const chair = ({ mast, up, ...more }) => ({
   kind: chairKind,

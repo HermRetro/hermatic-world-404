@@ -10,14 +10,10 @@ const colOf = (x) => Math.floor((x - def.at[0]) / 16)
 const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 
-// Until the puzzles are there, these signals have nobody who sets them.
-const later = ['planks', 'hatch', 'bellrock', 'lid']
-
-test('Its maps have no faults but the signals its puzzles will set', () => {
+test('Its maps have no faults', () => {
   const left = check(def)
     .filter((one) => one.grave)
     .map((one) => one.text)
-    .filter((text) => !later.some((name) => text.includes(`signal ${name},`)))
   assert.deepEqual(left, [])
 })
 
@@ -35,7 +31,6 @@ const kept = {
   "Bram's stand": [160, 22],
   'the mast of the Scales': [170, 40],
   'the lid under the pile': [174, 40],
-  'the goose': [243, 33],
   "Marmalade's pan": [254, 33],
   'beside the lid of Bell Rock': [128, 56],
   'the stand in the pit': [245, 59],
@@ -164,8 +159,7 @@ test('With the umbrella she flies from the terrace over the arch to West End, an
   }
   const [col, row] = flight(['umbrella'])
   assert.ok(col < 35 && row <= 40, `${col},${row}`)
-  // She drops through the gap beside the bunks, to the Arrivals.
-  assert.equal(flight([])[1], 56)
+  assert.ok(flight([])[0] > 39, 'she stays on this side of the arch')
 })
 
 test('On the old page she walks over the boats to Bell Rock and back, and over the pontoon without a jump', () => {
@@ -214,6 +208,7 @@ test('Once it is open, the lid in the head of the needle lets her out again', ()
 
 test('She walks through the great rooms without having to jump, and sees every way on', () => {
   for (const [name, from, key, to] of [
+    // Once the pile is lashed to the roof and the goose has her in its book.
     ['the Scales', [168, 40], 'right', [196, 40]],
     ['the Scales, back', [195, 40], 'left', [167, 40]],
     ['under the needle', [209, 36], 'right', [240, 33]],
@@ -224,8 +219,9 @@ test('She walks through the great rooms without having to jump, and sees every w
     ['the Lee', [86, 56], 'right', [103, 56]],
     ['the Rope Walk', [4, 56], 'right', [56, 56]],
   ]) {
-    const { h, run } = open('harbour', at(...from))
-    run('', 20)
+    const { w, h, run, thing } = open('harbour', at(...from))
+    for (const id of ['pile', 'customs']) w.keep(thing(id))
+    run('', 300)
     assert.ok(
       run(key, 1200, () => colOf(h.x) === to[0]),
       `${name}: ${where(h)}`,

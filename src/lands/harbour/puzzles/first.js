@@ -16,6 +16,7 @@ import { card, yard } from '../parts/customs/yard.js'
 import { station } from '../parts/flags/station.js'
 import { chair } from '../parts/visitor/chair.js'
 import { shroud } from '../parts/visitor/cloth.js'
+import { tether } from '../parts/visitor/tether.js'
 import { prints, signs } from '../texts.js'
 
 // The masts, each with its line and its crew. Below the clouds' upper edge the wind comes from the east, above it
@@ -51,7 +52,8 @@ const masts = [
 const visitor = [
   at(66, 36, chair({ mast: 'row', dx: -16, up: 27 })),
   at(91, 55, chair({ mast: 'lee', up: 48, slings: true })),
-  at(106, 17, chair({ mast: 'ada', dx: 16, up: 7 })),
+  at(106, 17, chair({ mast: 'ada', dx: 16, up: 7, tether: true })),
+  at(107, 19, tether({ id: 'tether', mast: 'ada', dy: -14 })),
   at(153, 21, chair({ mast: 'bram', dx: 16, up: 11 })),
   at(170, 39, chair({ mast: 'hall', up: 26, slings: true })),
   at(218, 11, chair({ mast: 'crown', dx: 20, up: 4 })),
@@ -67,7 +69,7 @@ const string = at(73, 55, cleat({ id: 'string' }))
 const heavier = [
   at(74, 49, balloonPan({ id: 'pan', wide: 5, up: 12, low: 'pan-low', high: 'pan-high' })),
   at(75, 48, lightCrate({ id: 'pan-crate' })),
-  at(77, 31, cord({ sets: 'pan-low', seconds: 5, long: 16 })),
+  at(77, 34, cord({ sets: 'pan-low', seconds: 5, long: 13 })),
   at(71, 29, cord({ sets: 'pan-high', seconds: 5, long: 6 })),
   // On the terrace of the Row there is another string, and two crates to play with.
   at(57, 36, cleat({ mast: 'row' })),
@@ -112,7 +114,7 @@ const balloons = [
   at(158, 21, cleat({ mast: 'bram', fills: false })),
   at(183, 39, cleat({ mast: 'hall', fills: false })),
   at(211, 11, cleat({ mast: 'crown', fills: false })),
-  at(221, 33, cleat({ mast: 'field', fills: false })),
+  at(223, 33, cleat({ mast: 'field', fills: false })),
   at(231, 51, cleat({ mast: 'dock', fills: false })),
 ]
 

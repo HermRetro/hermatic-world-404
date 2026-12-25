@@ -647,3 +647,21 @@ test('Without the cloth, half way, or from the train: the goose is fair', () => 
   run('', seconds(1))
   assert.ok(col(h) < 243, 'and in again is another matter')
 })
+
+test('SHE HOLD puts a rope under the gantry, for whoever goes through its boards', () => {
+  const { h, thing, hoist, press, run, walk } = harbour('ada')
+  hoist('ada', 'she hold')
+  run('', seconds(4))
+  assert.ok(thing('tether').on)
+  assert.ok(walk(107))
+  run('down', 6)
+  run('', seconds(2), () => h.hold)
+  assert.equal(h.hold?.kind, 'swing')
+  // To and fro, until it carries her over to the slot in the rock.
+  const rope = thing('tether')
+  for (let n = 0; n < seconds(14) && !(h.x < x(104.7) && rope.v < 0); n++)
+    run(rope.v > 0 ? 'right' : 'left')
+  run('left+down', 1)
+  run('left', 200, () => h.ground)
+  assert.deepEqual([floor(h), col(h) <= 103], [27, true], `${col(h)},${floor(h)}`)
+})

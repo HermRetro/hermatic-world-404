@@ -45,7 +45,10 @@ const strollersKind = {
   },
 }
 
-/** Their way is `wide` squares, its middle is their square. */
+/**
+ * Their way is `wide` squares, its middle is their square.
+ * @param {{ wide?: number, [more: string]: any }} [options]
+ */
 export const strollers = ({ wide = 18, ...more } = {}) => ({
   kind: strollersKind,
   w: wide * size,
