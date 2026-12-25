@@ -92,8 +92,8 @@ export function landView() {
     const wet = pools.get(land)
     wet.still(ctx, land, scene, scene.t)
     for (const it of scene.w.awake) {
-      const pool = it.land === land && !it.kind.paintsWater && it.kind.pool?.(it, scene.w)
-      if (pool) wet.pool(ctx, pool, scene.t)
+      if (it.land !== land || it.kind.paintsWater || it.era === 'then') continue
+      for (const pool of scene.w.poolsOf(it)) wet.pool(ctx, pool, scene.t)
     }
   }
 

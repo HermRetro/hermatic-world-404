@@ -298,8 +298,8 @@ export function oldPage() {
             ctx.drawImage(ripples(), flowing(t), below ? size : 0, size, size, u, v, size, size),
           )
       for (const it of w.awake) {
-        const pool = it.era !== 'now' && !it.kind.paintsWater && it.kind.pool?.(it, w)
-        if (pool) flood(ctx, view, pool, t)
+        if (it.era === 'now' || it.kind.paintsWater) continue
+        for (const pool of w.poolsOf(it)) flood(ctx, view, pool, t)
       }
       ctx.drawImage(lattice(), x, y)
     },

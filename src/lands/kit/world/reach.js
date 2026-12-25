@@ -31,8 +31,11 @@ export function reach(w) {
         if (it.asleep > 240 && it.kind.returns && !w.kept(it)) w.begin(it)
         it.asleep = 0
         w.awake.push(it)
-        const pool = it.kind.pool?.(it, w)
-        if (pool) w.pools.push(it.era ? { ...pool, era: it.era } : pool)
+        for (const pool of w.poolsOf(it)) {
+          pool.thing = it
+          pool.era = it.era
+          w.pools.push(pool)
+        }
       }
     }
   }

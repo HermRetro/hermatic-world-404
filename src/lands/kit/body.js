@@ -21,7 +21,7 @@ export const sense = (h) => (h.turned ? -1 : 1)
 
 // What she carries on her head needs room too, and its weight slows her down.
 const laden = (w, own) => own + Math.max(0, (w.carried?.h ?? 0) - 2)
-const heightOf = (w, h) => laden(w, h.low ? crouch : stature)
+export const heightOf = (w, h) => laden(w, h.low ? crouch : stature)
 const pace = (w) => Math.max(0.5, 1 - 0.12 * (w.carried?.weight ?? 0))
 const spring = (w) => Math.max(0.7, Math.min(1, 1.1 - 0.1 * (w.carried?.weight ?? 0)))
 const reachAt = (d) => (d < 0 ? -d - 1 : d)
@@ -238,7 +238,7 @@ function swim(h, input, dt, surface) {
   h.buffer = 0
   const s = sense(h)
   const depth = (h.y - surface) * s
-  const dive = input.down || input.drop
+  const dive = (input.down || input.drop) && !h.through
   const target = dive
     ? 112
     : input.held || input.up || input.jump
@@ -334,6 +334,8 @@ export function walk(w, h, input, dt) {
   h.grip = Math.max(0, (h.grip ?? 0) - dt)
   h.dropping = Math.max(0, (h.dropping ?? 0) - dt)
   h.landing = Math.max(0, h.landing - dt)
+  // Held on through the middle of two-sided water, Down has become the way up. See parts/water/.
+  h.through &&= !!(input.down || input.drop)
 
   if (h.hold) {
     // Anything she can hang from may move her in its own way.
