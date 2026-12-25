@@ -109,7 +109,6 @@ const actors = [
   far.lanternFar({
     on: 'ridge',
     id: 'lantern:burrows',
-    mark: 'lantern:burrows',
     from: spot(62, 29),
     hint: spot(48, 29),
   }),

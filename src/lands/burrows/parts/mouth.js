@@ -5,9 +5,8 @@ import { bark, lip } from './bark.js'
 const R = Math.round
 // How far the middle of a root lies over the line her feet take.
 const middle = 14
-// The root carries her at the same speed whether she pushes on or not. Unpushed, a ride goes at 0.6.
+// The root carries her at the same speed whether she pushes on or not, and however long it is.
 const pace = 320
-const pushed = ({ trip, way }) => trip.will * way > 0
 
 /**
  * A root she can crawl through, with a mouth at either end. It is always there and at both ends, what goes in
@@ -29,7 +28,8 @@ export const mouth = ride({
   pull: 0,
   run: 'rustle',
   stride: 60,
-  pace: (it) => pace / it.fast / (pushed(it) ? 1 : 0.6),
+  even: true,
+  pace: (it) => pace / it.fast,
   depart: (it, w) => w.call('pop', it.x, it.y - middle, it),
   arrive: (it, w) => w.call('pop', it.x, it.y - middle, it),
   track: bark({ middle, thick: 11, bare: 10 }),

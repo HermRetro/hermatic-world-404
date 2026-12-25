@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { page } from '../../kit/parts/finds/page.js'
+import { note } from '../../kit/parts/notes/note.js'
 import { square } from '../../kit/parts/squares/square.js'
 import { eye } from '../parts/eye.js'
 import { crayonRock, spectacles, tallCandle } from '../parts/nighttable.js'
@@ -18,7 +18,7 @@ const onHim = (h, w) => {
 export const deep = [
   // Secret 10, which is the way to 11.
   at(56, 85, crayonRock({ dx: -4 })),
-  at(57, 85, page({ id: 'page:crayon-1', dx: 4 })),
+  at(57, 85, note({ id: 'page:crayon-1', lies: 'leaning', dx: 4 })),
   // Secret 11.
   at(9, 94, eye({ near: onHim, dx: -6, dy: 8 })),
   // Secret 12: over his hip, his flank and his shoulder, past his face, and round to the boards.
