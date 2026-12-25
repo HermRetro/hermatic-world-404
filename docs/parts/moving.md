@@ -133,7 +133,7 @@ at(
 )
 ```
 
-It breaks from 285 px/s on: a fall of about three squares, or any throw. From code, `w.turn(it, on)` turns it over, `hand(w, it, x, y)` puts it down somewhere, `holderOf(it)` says which `rest` has it.
+It breaks from 285 px/s on: a fall of about three squares, or any throw. From code, `w.turn(it, on)` turns it over, `hand(w, it, x, y)` puts it down somewhere, `lay(w, it, on, x)` lays it on a thing, on top of it unless a `y` follows, also while both are asleep (a load that a save finds on a bough or a raft), `holderOf(it)` says which `rest` has it. `entrust(w, it, holder)` and `release(w, it)` give it to a holder and take it out again, and that switches what the holder `sets`: whoever only carries it for a while is a holder of its own, any thing whose kind has `seat(it, load) => [x, y]`, without `sets`.
 
 ### `crate`
 
