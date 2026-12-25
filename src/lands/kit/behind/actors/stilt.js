@@ -1,5 +1,6 @@
 import { airs } from '../tones.js'
-import { hull, limb, once, poses, smooth, toward } from '../marks.js'
+import { hull, limb, once, poses, smooth } from '../marks.js'
+import { toward } from '../../numbers.js'
 import { alongOf, behindOf, groundAt, seen, sound } from '../stage.js'
 import { seldom, wings } from './usual.js'
 

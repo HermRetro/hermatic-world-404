@@ -1,7 +1,7 @@
 import { since, beat, kin, luck } from './being.js'
 import { blinks } from './manners.js'
 import { cast, limb, pose, sided } from './art.js'
-import { walker, plain } from './walker.js'
+import { stroller, plain } from './stroller.js'
 import { ink, cream, plum } from '../../../../art/brush.js'
 
 const fleece = cast(30, 20, 14, (d) => {
@@ -41,7 +41,7 @@ const face = pose(
   { foot: 4, colors },
 )
 
-const kind = walker('sheep', {
+const kind = stroller('sheep', {
   pace: 16,
   run: 55,
   acts: 2,

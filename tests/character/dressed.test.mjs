@@ -4,7 +4,7 @@ import { figure, picture } from '../../src/character/figure.js'
 import { garments } from '../../src/character/wardrobe.js'
 import { climbing, dressed, leaning } from '../../src/character/dressed.js'
 import * as as from '../../src/character/stances.js'
-import { stances } from '../../src/lands/stance.js'
+import { stances } from '../../src/lands/kit/stance.js'
 import { open } from '../helpers/land.mjs'
 import bench from '../lands/benches/stances.js'
 

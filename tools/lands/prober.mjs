@@ -67,8 +67,9 @@ const due = (it, w, beat) =>
  * @param {string[]} gear what she carries, by the names in world.mjs
  * @param {any} views the ground as it was seen, see views.mjs
  * @param {{ kept?: any, change?: any }} state what the land remembers, and what is different in it now
+ * @param {{ steps: number }} tally counts the steps the world takes
  */
-export function prober(w, land, gear, views, state = {}) {
+export function prober(w, land, gear, views, state, tally) {
   const found = [...w.found]
   // walker.mjs puts its own in the place of these.
   const { touching, hurt, forces, puff } = w
@@ -107,6 +108,7 @@ export function prober(w, land, gear, views, state = {}) {
   function step(h, input) {
     w.paper = w.line = null
     w.step(h, input, dt)
+    tally.steps++
     w.noises.length = 0
   }
   const nearTo = (h) =>
@@ -116,6 +118,12 @@ export function prober(w, land, gear, views, state = {}) {
 
   // What is on by itself, with nobody near.
   let always = []
+  // Wind and springs as they are once everything has come to rest. Trying something out begins the land anew, and
+  // then the air stands still.
+  let winds = []
+  const calm = () => {
+    for (const [it, how] of winds) Object.assign(it, how)
+  }
 
   /** Lets everything come to rest with these signals set, and notes where things are. */
   function settle(signals) {
@@ -137,6 +145,7 @@ export function prober(w, land, gear, views, state = {}) {
     for (const it of resting) rest(it)
     views.look()
     always = signalsOn()
+    winds = land.things.filter((it) => it.kind.push && !it.kind.lifts).map((it) => [it, { ...it }])
     return { poses, view: views.list.at, on: always }
   }
 
@@ -452,5 +461,5 @@ export function prober(w, land, gear, views, state = {}) {
     return [...on]
   }
 
-  return { settle, ready, lacks, handle, put, push, spots }
+  return { settle, calm, ready, lacks, handle, put, push, spots }
 }

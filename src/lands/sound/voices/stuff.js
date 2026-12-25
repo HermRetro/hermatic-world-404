@@ -4,8 +4,8 @@ import { hit, grit, breath, tone, metal, row, hinge, rattle, keyOf, hz } from '.
 export const stuff = {
   voices: {
     thud: () => [hit(104, 0.17, 0.11, { to: 46 }), grit(420, 0.1, 0.045)],
-    crack: () => [grit(2100, 0.05, 0.06), ...row(3, 0.045, (i) => grit(1300 - i * 260, 0.08, 0.04))],
-    rustle: ({ r }) => row(4, 0.07, () => breath(2600 + r() * 1800, 0.11, 0.018 + r() * 0.014)),
+    crack: () => [grit(1620, 0.057, 0.045), ...row(3, 0.045, (i) => grit(1300 - i * 260, 0.08, 0.04))],
+    rustle: ({ r }) => row(4, 0.07, () => breath(1850 + r() * 1350, 0.11, 0.018 + r() * 0.014)),
     pop: () => [{ ...hit(330, 0.07, 0.07), to: 760, attack: 0.004 }, grit(1700, 0.02, 0.025)],
     wood: () => [
       hit(196, 0.1, 0.08, { wave: 'triangle', to: 130 }),
@@ -34,7 +34,7 @@ export const stuff = {
     glass: ({ r }) => row(3, 0.06, () => metal(98 + Math.floor(r() * 3) * 2, 0.28, 0.022, [1, 1.51])),
     cloth: () => [breath(620, 0.24, 0.04, { to: 1100 }), breath(1700, 0.12, 0.014, { delay: 0.05 })],
     flap: () => row(3, 0.1, () => breath(520, 0.09, 0.05, { to: 900, attack: 0.02 })),
-    paper: ({ r }) => row(3, 0.06, () => breath(3000 + r() * 1400, 0.09, 0.022, { band: 1.4 })),
+    paper: ({ r }) => row(3, 0.06, () => breath(2280 + r() * 1170, 0.09, 0.022, { band: 1.4 })),
     rope: (note) => hinge(note, 96, 6, 0.032, 520),
     twang: () => [
       hit(hz(50), 0.7, 0.065, { wave: 'sawtooth', cutoff: 1100, to: hz(50) * 0.97 }),

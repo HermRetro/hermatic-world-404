@@ -24,7 +24,9 @@ import { loadProgress, recordEvent, saveUnseen, startOver } from '../game/progre
 
 const sound = soundtrack()
 function activate() {
-  if (!panel) sound.resume()
+  if (panel) return
+  sound.resume()
+  if (!open) sound.making()
 }
 window.addEventListener('pointerdown', activate, { capture: true })
 window.addEventListener('keydown', activate, { capture: true })

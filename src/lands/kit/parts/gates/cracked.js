@@ -1,7 +1,7 @@
 import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { speck } from '../../paint/raster.js'
-import { looks, sheet, shelf, span } from '../machinery.js'
+import { looks, sheet, shelf, span } from '../movers/machinery.js'
 
 const R = Math.round
 

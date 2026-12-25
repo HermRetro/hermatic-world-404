@@ -1,7 +1,10 @@
+import { linked } from '../../world/things.js'
 import { within } from '../../world/outlines.js'
 import { size, leftOf, topOf } from '../../tiles.js'
-import { toward, chain } from '../machinery.js'
-import { cut, clipped, framed } from './frame.js'
+import { toward } from '../../numbers.js'
+import { chain } from '../movers/machinery.js'
+import { cut } from '../../boxes.js'
+import { clipped, framed } from './frame.js'
 import { rowsIn, shapeOf } from './shape.js'
 import { show } from './picture.js'
 
@@ -12,12 +15,6 @@ const hurry = 3
 const farthest = 60 * size
 
 const cornerOf = (it) => [R(it.x) - it.w / 2, R(it.y) - it.h]
-
-// These lead to half the world and stay out of sight, like `land`.
-function hidden(it, links) {
-  for (const [name, value] of Object.entries(links))
-    Object.defineProperty(it, name, { value, writable: true, configurable: true })
-}
 
 /** Where a piece is when its upper left square lies on this column and row of its land, for a `path`. */
 export const spotOf = (it, col, row) => [
@@ -31,7 +28,7 @@ function moor(it, w) {
   const shape = shapeOf(it.rows, natural)
   const crew = land.things.filter((one) => one.ticket === it.tickets)
   if (it.corner) [it.homeX, it.homeY] = spotOf(it, ...it.corner)
-  hidden(it, {
+  linked(it, {
     shape,
     crew,
     freight: new Set(crew.filter((one) => one.what !== undefined)),
@@ -47,7 +44,7 @@ function moor(it, w) {
   for (const one of it.crew) {
     if (it.frame && !one.aboard) one.kind = framed(one.kind)
     const berth = berthOf(shape, one)
-    hidden(one, { aboard: it, berth })
+    linked(one, { aboard: it, berth })
     ;[one.homeX, one.homeY] = [R(it.x) - it.w / 2 + berth[0], R(it.y) - it.h + berth[1]]
   }
 }
@@ -139,7 +136,7 @@ export const pieceKind = {
   box(it) {
     const [left, top] = cornerOf(it)
     if (it.laid?.left !== left || it.laid.top !== top)
-      hidden(it, { laid: { left, top, list: lay(it, left, top) } })
+      linked(it, { laid: { left, top, list: lay(it, left, top) } })
     return it.laid.list
   },
   push(it, w, h, input, dt) {

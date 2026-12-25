@@ -1,11 +1,10 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush } from '../../../../art/brush.js'
+import { brush, ink, peach } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { earth, backing } from '../../paint/matter.js'
 import { speck } from '../../paint/raster.js'
 import { openAt, surfaceFrom } from './path.js'
 import { curio, frame, lamp, trapdoor, standing, wood } from './art.js'
-import { ink, peach } from '../../../../art/brush.js'
 
 // Everything that lies along a ride and never moves is painted once, in pieces
 // of 256 pixels: first the way it cuts through the rock, then its rails, ropes

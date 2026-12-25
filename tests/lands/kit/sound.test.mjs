@@ -4,7 +4,6 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { newGame, step } from '../../../src/game/index.js'
 import { soundtrack } from '../../../src/frontier/audio.js'
-import { under } from '../../../src/lands/sound/feet.js'
 import { airs } from '../../../src/lands/sound/airs.js'
 import { arrive, roomAround } from '../../../src/lands/sound/hearing.js'
 import { played } from '../../../src/lands/sound/played.js'
@@ -237,17 +236,25 @@ test('The old trails and the lands hand the music over on one clock', (t) => {
   for (let i = 0; i < 480; i++) sound.update(trail, step)
   assert.ok(!messages.some((one) => one.type === 'stop'))
   assert.ok(Math.min(...notes('music').map((one) => one.scoreAt)) >= clock)
-  assert.ok(Math.abs(mix().music - 0.52 * 0.76) < 0.001)
+  assert.ok(Math.abs(mix().music - 0.76) < 0.001)
   messages.length = 0
   live('', 600)
   assert.ok(notes('music').length && !messages.some((one) => one.type === 'stop'))
 })
 
-test('The same ground may be walked on differently on another page', () => {
-  const steps = { 1: 'grass', 2: 'stone', pages: { coarse: { 1: 'square' } } }
-  const at = (page) => ({ plane: { pageAt: () => page, landAt: () => ({}), stuffAt: () => 1 } })
-  const dry = { sky: 1, cover: 0, wet: 0 }
-  assert.equal(under(at('now'), { x: 0, y: 0 }, steps, dry), 'grass')
-  assert.equal(under(at('coarse'), { x: 0, y: 0 }, steps, dry), 'square')
-  assert.equal(under(at('coarse'), { x: 0, y: 0 }, { 1: 'mud' }, dry), 'mud')
+test('Her headphones work on the road even with nothing calling out', (t) => {
+  const { g, w, sound, mix } = listening(t)
+  const road = newGame()
+  road.started = true
+  road.wild = g.wild
+  const advance = (quiet, ticks) => {
+    w.quiet = quiet
+    for (let i = 0; i < ticks; i++) sound.update(road, step)
+    return mix().music
+  }
+  const before = advance(0, 60)
+  const middle = advance(1, 36)
+  assert.ok(middle < before && middle > before * 0.3)
+  assert.ok(advance(1, 120) < before * 0.02)
+  assert.ok(advance(0, 120) > before * 0.99)
 })

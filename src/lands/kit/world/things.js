@@ -5,7 +5,7 @@ const natural = new Set([1, 4, 5])
 
 // Everything in a land leads back to it. Such links stay out of sight, so a
 // crate can be printed or compared without the whole world coming along.
-function linked(it, links) {
+export function linked(it, links) {
   for (const [name, value] of Object.entries(links))
     Object.defineProperty(it, name, { value, writable: true, configurable: true })
   return it

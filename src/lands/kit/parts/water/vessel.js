@@ -1,4 +1,5 @@
-import { sense, shiftX, shiftY } from '../../body.js'
+import { sense } from '../../sense.js'
+import { shiftX, shiftY } from '../../body.js'
 import { shove } from '../../boxes.js'
 import { holds } from '../../world/water.js'
 import { ball } from '../../paint/ball.js'

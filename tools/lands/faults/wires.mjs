@@ -1,4 +1,5 @@
 // Signals that somebody waits for and nobody sets, and the other way round.
+import { thingsOf } from '../read.mjs'
 import { signalsOf } from '../specs.mjs'
 
 export function signals(def, source, others, tell) {
@@ -16,4 +17,27 @@ export function signals(def, source, others, tell) {
   for (const [name, found] of own.sets)
     if (![own, ...all].some((one) => one.waits.has(name) || one.mayWait(name)))
       say(false, found, 'the signal ' + short(name) + ' is set, but nothing waits for it')
+}
+
+const waitable = (when) =>
+  (typeof when === 'string' && when.replace('!', '') !== '') ||
+  typeof when === 'function' ||
+  (Array.isArray(when) && when.every(waitable))
+
+/** Whatever a thing or somebody's next sentence waits for has to be something the world can ask for. */
+export function whens(def, tell) {
+  for (const { spec, plan, at } of thingsOf(def))
+    for (const one of [spec, ...[spec?.says ?? []].flat()]) {
+      const when = one?.when
+      if (when === undefined || waitable(when)) continue
+      const said = typeof when === 'object' ? JSON.stringify(when) : "'" + when + "'"
+      const text = 'waits for ' + said + ': `when` is a signal, a list of them or a function (w, it)'
+      tell.room(
+        'when',
+        true,
+        plan,
+        ...(at ?? [0, 0]),
+        (spec.id ? 'the thing ' + spec.id + ' ' : '') + text,
+      )
+    }
 }

@@ -1,5 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
+import { mod } from '../numbers.js'
 import { speck } from '../paint/raster.js'
 import { size } from '../tiles.js'
 
@@ -8,7 +9,6 @@ import { size } from '../tiles.js'
 const [wide, tall] = [384, 192]
 const R = Math.round
 const S = Math.sin
-const mod = (a, n) => ((a % n) + n) % n
 const rings = 5
 
 /** One tile of wisps, long flat lenses that lie over one another. It ends where it begins. */

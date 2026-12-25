@@ -3,7 +3,7 @@ import { shapes, shadeOf, plot } from './pictures.js'
 import { entrust, holderOf } from './holders.js'
 import { loanOf } from './lent.js'
 import { split } from './pile.js'
-import { upended } from './side.js'
+import { upended } from '../../paint/upended.js'
 import { renamed } from '../../renamed.js'
 import { prompts } from '../../../words.js'
 
