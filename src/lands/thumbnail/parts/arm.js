@@ -78,6 +78,11 @@ const kind = {
     it.done = true
     const own = cradle.has
     if (own && release(w, own)) w.begin(own)
+    // And a glass of its own, so the chimney is lit for good.
+    const ring = partOf(it, 'summit-ring')
+    if (ring.glass) return
+    ring.glass = true
+    w.keep(ring)
   },
   // Down in the hall the lantern up here would be asleep, so the arm shines for it.
   light(it) {

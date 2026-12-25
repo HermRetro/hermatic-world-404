@@ -97,13 +97,21 @@ test('A lantern in the arm, the lens in its ring, and the crank: the chimney is 
   run('', 60)
   assert.ok(w.found.has('on:road/home-thumbnail') || w.on(land, 'road/home-thumbnail'))
 
+  assert.ok(Math.abs(thing('big').x - at(99, 0).x) > 9000)
+
   // Later everything stands as it was left, and the arm has a lantern of its own.
   const later = reopened(world, 103, 22)
   later.run('', 200)
   assert.ok(later.w.on(later.land, 'flue') && later.thing('arm').done)
   assert.ok(!later.thing('cradle').has)
+  assert.ok(Math.abs(later.thing('big').x - at(99, 0).x) > 9000)
   assert.ok(rowOf(later.thing('lantern-2').y) > 60, 'hers hangs in the hall again')
   assert.equal(later.w.target(later.h)?.it.name ?? 'nothing', 'arm-plate')
+  // Whatever way it went home, the chimney is lit from now on.
+  const bare = stand(94, 22, { found: ['on:road/home-thumbnail', 'on:thumbnail/flue'] })
+  bare.run('', 200)
+  assert.ok(bare.thing('summit-ring').shaft.level > 0.9)
+  assert.equal(bare.w.plane.pageAt(at(97, 0).x, at(0, 27).y), 'now')
 })
 
 test('A loaded game finds the lantern in the cradle, and she may take it out again', () => {
@@ -676,7 +684,9 @@ test('With lamp A forgotten the bell still gives her time, and they come back wh
 })
 
 test('Luz has seen the splinters, and the chimney, and what is gone', () => {
-  const world = stand(102, 70, { found: ['thumbnail/luz/met', 'on:thumbnail/lent', 'on:thumbnail/bridge'] })
+  const world = stand(102, 70, {
+    found: ['thumbnail/luz/met', 'on:thumbnail/lent', 'on:thumbnail/bridge'],
+  })
   const { w, h, run, press, thing } = world
   press()
   run('', 1400, () => !h.ride)
