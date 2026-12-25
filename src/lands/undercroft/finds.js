@@ -108,11 +108,16 @@ const hangs = (when, thing) => {
 }
 
 const shut = { look: 'panel', stuff: 'pale', font: 'small', text: signs.shutters, up: 34, era: 'then' }
+// The first line of some has slipped the way the blackboard has, and whoever put that right can read these too.
+const slipped = (text) => text.replace(/^.*/, broken)
 const plates = [
-  // All of them have slipped the way the blackboard has, and whoever put that right can read these too.
-  at(33, 35, sign({ text: broken(signs.westGate), look: 'panel', up: 52, width: 150, era: 'now' })),
-  at(12, 45, sign({ text: signs.bath, look: 'panel', stuff: 'blue', up: 40, free: true, era: 'now' })),
-  at(85, 35, sign({ text: broken(signs.post), look: 'panel', stuff: 'red', up: 58, era: 'now' })),
+  at(33, 35, sign({ text: slipped(signs.westGate), look: 'panel', up: 52, width: 150, era: 'now' })),
+  at(
+    12,
+    45,
+    sign({ text: slipped(signs.bath), look: 'panel', stuff: 'blue', up: 40, free: true, era: 'now' }),
+  ),
+  at(85, 35, sign({ text: slipped(signs.post), look: 'panel', stuff: 'red', up: 58, era: 'now' })),
   at(129, 35, sign({ text: signs.theatre, look: 'panel', stuff: 'brass', up: 58, era: 'now' })),
   at(
     124,
@@ -127,7 +132,8 @@ const plates = [
       sign({ text: signs.lampShopLit, look: 'panel', up: 60, lit: true, era: 'now' }),
     ),
   ),
-  at(88, 76, sign({ text: signs.cupboards, look: 'panel', up: 46, era: 'now' })),
+  // Screwed to the side of the case.
+  at(88, 76, sign({ text: signs.cupboards, look: 'panel', up: 46, free: true, era: 'now' })),
   at(130, 95, sign({ text: signs.doorStore, look: 'panel', up: 62, era: 'now' })),
   ...[38, 63, 78].map((col) => at(col, 35, sign(shut))),
 ]
