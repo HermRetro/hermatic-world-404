@@ -29,10 +29,14 @@ function* snowy(scene) {
 /** Paints the far picture over the ground once that has dissolved. */
 export function develop(ctx, scene) {
   const { land, w } = scene
-  if (!developed(land, w) || w.on(land, 'colour')) return
+  // Where the colour runs out over the land, the ground comes with it.
+  if (!developed(land, w) || land.state.spreads || w.on(land, 'colour')) return
+  const parts = [...snowy(scene)]
+  // Where it is calm there is nothing to be painted, and the picture behind it costs most of all.
+  if (!parts.length) return
   ctx.save()
   ctx.beginPath()
-  for (const part of snowy(scene)) ctx.rect(...part)
+  for (const part of parts) ctx.rect(...part)
   ctx.clip()
   land.look.backdrop(ctx, scene)
   ctx.restore()

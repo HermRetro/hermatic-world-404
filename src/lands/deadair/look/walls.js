@@ -6,11 +6,23 @@ import { calmAt, inMast, xOf, yOf } from '../places.js'
 const felt = ['#211a36', '#2c1d40', '#382148', '#472a50'].map((one) => tint(one))
 const [stitch, button] = [tint('#1c1730'), tint('#694459')]
 
+// Folds of the felt, one value for a small square. The felt fills half of the land, and the desktop player is slow
+// at sums, so a square is asked once and not sixteen times.
+const [few, many] = [1024, 512]
+const folds = new Float32Array(few * many).fill(-1)
+function foldAt(x, y) {
+  const [i, j] = [x >> 2, y >> 2]
+  const at = (j & (many - 1)) * few + (i & (few - 1))
+  if (folds[at] < 0) folds[at] = drift(i * 0.064, j * 0.084, 23) * 0.8
+  return folds[at]
+}
+
 function quilted(x, y, gap) {
-  const [u, v] = [(((x + y) % 24) + 24) % 24, (((x - y) % 24) + 24) % 24]
+  const u = (((x + y) % 24) + 24) % 24
+  const v = (((x - y) % 24) + 24) % 24
   if (u + v < 2) return button
   if (u === 0 || v === 0) return stitch
-  const n = drift(x * 0.016, y * 0.021, 23) * 0.8 + Math.min(1, gap / 40) * 0.45
+  const n = foldAt(x, y) + Math.min(1, gap / 40) * 0.45
   const puff = (u + v) / 48 - 0.5
   const i = Math.floor((n + puff * 0.22) * felt.length)
   return felt[Math.max(0, Math.min(felt.length - 1, i))]

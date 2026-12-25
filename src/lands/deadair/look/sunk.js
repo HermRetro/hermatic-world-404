@@ -43,35 +43,58 @@ export function layers(x, y) {
   return (v % 13) / 13 < 0.14 ? 0.9 : 0.25 + 0.4 * speck(n, 3, 58)
 }
 
+// Every pixel of a room asks once, and the desktop player is slow at sums. What is the same for a whole column of
+// them, or for a whole television, is reckoned only once.
+const long = 4096
+/** Three middles and three widths for every column, in a ring as long as the land and more. */
+const cables = new Float64Array(long * 6)
+const asked = new Int32Array(long).fill(-1)
+function cablesAt(x) {
+  const at = ((x % long) + long) % long
+  if (asked[at] === x) return at * 6
+  asked[at] = x
+  for (let n = 0; n < 3; n++) {
+    cables[at * 6 + n] = n * 62 + 24 * S(x * 0.012 + n * 2) + 9 * S(x * 0.037 + n)
+    cables[at * 6 + 3 + n] = 5 + 2 * S(x * 0.021 + n * 3)
+  }
+  return at * 6
+}
+const old = { i: null, j: null, u: 0, v: 0, w: 0, h: 0 }
+function setAt(i, j) {
+  if (old.i === i && old.j === j) return old
+  const large = speck(i, j, 74) < 0.5 ? 0 : 7
+  const there = speck(i, j, 73) < 0.6
+  Object.assign(old, { i, j, u: 50 + speck(i, j, 71) * 50, v: 50 + speck(i, j, 72) * 20 })
+  return Object.assign(old, { w: there ? 25 + large : 0, h: there ? 19 + large / 2 : 0 })
+}
+
 /** Under the calm rooms: televisions that have been forgotten in the wall, and the cables that still go to them. */
 export function backs(x, y) {
   const [wide, tall] = [150, 104]
   const j = Math.floor(y / tall)
   const moved = x + (j & 1) * 70
   const i = Math.floor(moved / wide)
-  const u = moved - i * wide - 50 - speck(i, j, 71) * 50
-  const v = y - j * tall - 50 - speck(i, j, 72) * 20
+  const set = setAt(i, j)
+  const u = moved - i * wide - set.u
+  const v = y - j * tall - set.v
   const [a, b] = [Math.abs(u), Math.abs(v)]
-  if (speck(i, j, 73) < 0.6) {
-    const large = speck(i, j, 74) < 0.5 ? 0 : 7
-    const [w, h] = [25 + large, 19 + large / 2]
-    if (a < w && b < h) {
-      if (a > w - 2 || b > h - 2) return 0.7
-      // The bulge of the tube, with slots for the heat, and the hole where the cable goes in.
-      if (a < 11 && b < 9) return a > 9 || b > 7 ? 0.7 : a < 2 && b < 2 ? 0.99 : 0.2
-      return b > 5 && (v & 3) === 0 ? 0.2 : 0.45
-    }
+  if (a < set.w && b < set.h) {
+    if (a > set.w - 2 || b > set.h - 2) return 0.7
+    // The bulge of the tube, with slots for the heat, and the hole where the cable goes in.
+    if (a < 11 && b < 9) return a > 9 || b > 7 ? 0.7 : a < 2 && b < 2 ? 0.99 : 0.2
+    return b > 5 && (v & 3) === 0 ? 0.2 : 0.45
   }
   // Three bundles of cables, one over the other, each of a few that never quite part.
+  const first = cablesAt(x)
   for (let n = 0; n < 3; n++) {
-    const middle = n * 62 + 24 * S(x * 0.012 + n * 2) + 9 * S(x * 0.037 + n)
-    const off = (((y - middle) % 186) + 186) % 186
-    const spread = 5 + 2 * S(x * 0.021 + n * 3)
-    for (let k = 0; k < 3 + n; k++) {
-      const gap = Math.abs(off - 20 - k * spread)
-      if (gap < 1) return k & 1 ? 0.6 : 0.8
-      if (gap < 2) return 0.05
-    }
+    const middle = cables[first + n]
+    const spread = cables[first + 3 + n]
+    const off = ((((y - middle) % 186) + 186) % 186) - 20
+    const k = Math.round(off / spread)
+    if (k < 0 || k > 2 + n) continue
+    const gap = Math.abs(off - k * spread)
+    if (gap < 1) return k & 1 ? 0.6 : 0.8
+    if (gap < 2) return 0.05
   }
   return 0.3
 }
