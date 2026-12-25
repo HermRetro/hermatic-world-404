@@ -1,5 +1,6 @@
 import { earth, masonry, timber } from '../kit/paint/matter.js'
 import { growth } from '../kit/paint/fittings.js'
+import { clockChain } from '../kit/paint/links.js'
 import { boards } from './look/boards.js'
 import { buried, strata } from './look/strata.js'
 import { sunken } from './look/sunken.js'
@@ -99,6 +100,11 @@ const blocks = masonry({
   fade: 100,
 })
 
+// The chain of the clockwork goes on through the shaft.
+const hanging = (b, s, k) => {
+  if (s.flags & k.climb) clockChain(b, s, k)
+}
+
 export const look = {
   materials: {
     1: rock,
@@ -143,6 +149,7 @@ export const look = {
     frayed(),
     hinges(),
     boards(),
+    hanging,
     growth({ spikes: 0, roots: 0, stones: 0, roof: hung }),
   ],
   life: motion,

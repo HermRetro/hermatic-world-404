@@ -1,8 +1,9 @@
 import { earth, plate, timber } from '../../kit/paint/matter.js'
 import { fittings, growth } from '../../kit/paint/fittings.js'
+import { clockChain } from '../../kit/paint/links.js'
 import { buried, taken } from './buried.js'
 import { cabinet } from './cabinet.js'
-import { chain, dropped, ice, jambs, loose } from './joinery.js'
+import { dropped, ice, jambs, loose } from './joinery.js'
 import { overhead } from './overhead.js'
 import { dusted, quiet } from './quiet.js'
 import { trains } from './trains.js'
@@ -114,7 +115,7 @@ export const look = {
       plank: ['#b8754a', '#8f5442', '#5c344a'],
       rim: '#ffe3a0',
       cord: '#b8754a',
-      vine: chain,
+      vine: clockChain,
       prop: ['#4a2836', '#b8754a'],
     }),
     growth({

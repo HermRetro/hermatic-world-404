@@ -241,7 +241,7 @@ Draws the squares `-` `_` boards, `|` `!` ropes, `$` ladders and `^` thorns. **W
 | `vine`   | none                                | `(b, s, k) => void`, draws `\|` and `!` instead of a rope |
 | `thorns` | `['#2b1b33', '#7a3a4c', '#ffb27e']` | inside, middle, tips                                      |
 
-A ladder through boards: write `$` in the row of the boards too, and leave three open rows above it. With two her head touches the roof 2 px before her feet are up, and she hangs there. `sling(b, x, from, to, tone)` from the same file draws a rope from one height to another in a pass of your own.
+A ladder through boards: write `$` in the row of the boards too, and leave three open rows above it. With two her head touches the roof 2 px before her feet are up, and she hangs there. `clockChain` from `../kit/paint/links.js` is a `vine`: the chain of the clockwork, for whoever lies below it. `sling(b, x, from, to, tone)` from the same file draws a rope from one height to another in a pass of your own.
 
 ### `growth`
 

@@ -6,7 +6,7 @@ import { rail } from './parts/rail.js'
 import { mountain } from './tower/mountain.js'
 
 // Every way in and out, and what closes a way inside the land. The shaft from the clockwork (columns 138 to
-// 143) is open; the chain in it, column 140, is built by the clockwork and has to reach down to row 32.
+// 143) is open; the chain of the clockwork goes on in it, column 140 of the map, down to row 32.
 export const passages = [
   // Up through the ceiling and home to the icefall, `road/home-still`.
   { ...homeward(mountain[0]), free: true, x: 0, y: 0 },

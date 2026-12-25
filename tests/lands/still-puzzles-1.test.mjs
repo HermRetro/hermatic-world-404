@@ -268,16 +268,7 @@ test('3: Too early the stones are too high, too late they lie in the road', () =
 
 // ---- 4, her own bell
 
-/** The chain of the clockwork, which hangs down into the shaft. */
-const chain = ({ w, land }) =>
-  w.add(land, {
-    kind: { rope: (it) => [it.x, it.y - it.h, it.y] },
-    id: 'chain',
-    x: X(140.5),
-    y: Y(32),
-    w: 6,
-    h: 572,
-  })
+/** Up the chain of the clockwork, which hangs down into the shaft. */
 const climbToEar = (world) => {
   const { h, run } = world
   until(world, 'right', () => colOf(h.x) > 139)
@@ -289,7 +280,6 @@ const climbToEar = (world) => {
 }
 const ringAt = (t) => {
   const world = start(121, 34, 22.3)
-  chain(world)
   boardAtLip(world)
   toBell(world)
   assert.ok(sitTo(world, t))
