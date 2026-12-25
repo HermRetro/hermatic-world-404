@@ -12,9 +12,9 @@ export const lights = [
   storm(13, 4),
   jar(191, 25, { cord: 14 }),
   jar(192, 51, { cord: 10 }),
-  jar(99, 27, { cord: 18 }),
+  storm(104, 29),
   jar(101, 15, { cord: 8 }),
-  jar(139, 27, { cord: 12 }),
+  storm(136, 29),
   jar(111, 62, { cord: 8 }),
   // Up the inside of Old Hollow, every now and then a shelf that shines.
   moss(48, 71),

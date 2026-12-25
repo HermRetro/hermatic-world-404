@@ -3,9 +3,9 @@ import { left, top } from './squares.js'
 // Dark only where no evening gets in. It goes by where she stands, not by the room, since most rooms here are half
 // sky. Columns and rows of the land, both ends included.
 const places = [
-  { from: [47, 37], to: [56, 79], deep: 0.6 },
+  { from: [46, 37], to: [57, 79], deep: 0.6 },
   { from: [48, 10], to: [55, 19], deep: 0.45 },
-  { from: [18, 75], to: [27, 77], deep: 0.6 },
+  { from: [17, 75], to: [28, 77], deep: 0.6 },
   { from: [24, 1], to: [37, 9], deep: 0.5 },
   { from: [96, 40], to: [103, 42], deep: 0.6 },
   { from: [106, 62], to: [118, 73], deep: 0.35 },

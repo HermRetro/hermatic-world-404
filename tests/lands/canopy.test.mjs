@@ -23,7 +23,7 @@ const near = (value, goal, slack, what) =>
 
 // Every place that wants something first, as the squares she would stand in: left, top, right, bottom.
 const shut = {
-  'the top of Old Hollow, which is for the wind': [44, 3, 58, 6],
+  'the top of Old Hollow, which is for the wind': [43, 1, 59, 6],
   'the ground the Hill lies on': [62, 11, 80, 13],
   'the hollow under her wing': [80, 12, 90, 15],
   'the highest nest, by the Great Bough or the wind': [126, 5, 147, 12],
@@ -112,6 +112,21 @@ test('Out of every place that wants something first there is a way back', () => 
       [...been].some((n) => nodes[n].i === 35 * 200 + 98),
       name,
     )
+  }
+})
+
+test('Along the Street she only has to run: where it sags, a wedge leads up to the next boards', () => {
+  for (const [keys, c, floor, goal] of [
+    ['right', 19, 36, 30],
+    ['left', 30, 36, 19],
+    ['right', 80, 37, 104],
+    ['left', 72, 38, 58],
+    ['right', 150, 36, 190],
+    ['left', 190, 36, 147],
+  ]) {
+    const { h, run } = enter(c, floor)
+    const there = run(keys, 700, () => (keys === 'right' ? col(h) > goal : col(h) < goal) || row(h) > 39)
+    assert.ok(there && row(h) < 39, keys + ' from ' + c + ' ends at ' + [col(h), row(h)])
   }
 })
 

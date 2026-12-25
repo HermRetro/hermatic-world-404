@@ -9,10 +9,10 @@ const highest = 13
 
 // The rope along the Street, by its posts: column and row of the boards there. Where boards are missing it goes on.
 const rails = [
-  [[18, 36], [22, 36], [26, 36], [30, 36], [36, 36], [40, 36], [44, 36]],
+  [[18, 36], [22, 36], [25, 37], [30, 36], [36, 36], [40, 36], [44, 36]],
   [[60, 36], [64, 36], [69, 37], [72, 38], [79, 37], [84, 37], [88, 36], [94, 36]],
   [[106, 36], [109, 36], [112, 36], [117, 36], [121, 36], [125, 36], [129, 36], [134, 36]],
-  [[146, 36], [150, 36], [155, 36], [160, 36], [164, 36], [169, 36], [174, 36], [178, 36], [182, 36], [186, 36]],
+  [[146, 36], [150, 36], [155, 36], [160, 36], [164, 36], [171, 36], [175, 37], [180, 36], [186, 36]],
 ] // prettier-ignore
 const hand = 25
 
@@ -214,7 +214,7 @@ export function boards(b, s, k) {
   if (s.flags & k.climb) return c === ladderAt ? longLadder(b, s) : rope(b, s, k)
   if (!(s.flags & k.ledge)) return
   const [west, east] = [reach(s, k, -1), reach(s, k, 1)]
-  if ((c > 47 && c < 56 && r !== street) || ((c === 42 || c === 43) && r > 40))
+  if ((c > 46 && c < 57 && r !== street) || ((c === 42 || c === 43) && r > 40))
     return fungus(b, s, west, east)
   if (r !== street && r !== 37 && r !== 38)
     for (const [side, end] of /** @type {const} */ ([

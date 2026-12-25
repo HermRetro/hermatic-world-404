@@ -17,12 +17,21 @@ for (const { at, map } of rooms)
 /** The sign of a square of the land; outside of it and where nothing is built, bark. */
 export const signAt = (c, r) => (c < 0 || c >= cols ? '#' : (signs[r * cols + c] ?? '#'))
 
+/** Two rooms of the frame were never built; the air under the long limb lies there. */
+export const bare = (c, r) => c >= 120 && r >= 60
+
+// Past the edge of the maps a tree goes on for about this many pixels, see parts/hem.js.
+const past = 22
+const last = (c, r) => bare(c, r) || !c || !r || c === cols - 1 || r === rows - 1
+
 let field = null
 function measure() {
   const far = new Float32Array(wide * high)
   for (let y = 0; y < high; y++)
-    for (let x = 0; x < wide; x++)
-      far[y * wide + x] = whole.includes(signAt((x * fine) >> 4, (y * fine) >> 4)) ? 999 : 0
+    for (let x = 0; x < wide; x++) {
+      const [c, r] = [(x * fine) >> 4, (y * fine) >> 4]
+      far[y * wide + x] = !whole.includes(signAt(c, r)) ? 0 : last(c, r) ? past : 999
+    }
   // Once from the upper left and once back: near enough to the true way for a shade of brown.
   const [near, slant] = [fine, fine * 1.4]
   const pull = (i, j, way) => {

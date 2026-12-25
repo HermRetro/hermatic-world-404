@@ -1,6 +1,6 @@
 import { backing } from '../../kit/paint/matter.js'
 import { drift, speck, tint } from '../../kit/paint/raster.js'
-import { col0, row0 } from '../squares.js'
+import { col0, row0, xOf, yOf } from '../squares.js'
 import { colOf, rowOf } from '../../kit/tiles.js'
 
 // The wall behind the open squares goes by the place: inside a trunk one sees old wood, in the crown leaves,
@@ -62,9 +62,89 @@ function panels(tones, joint, rail) {
   }
 }
 
+/** Big Aunt from inside: whoever hollowed her out went through her years, one after the other, to the first. */
+function years(col, row, tones, line) {
+  const c = inks(tones)
+  const seam = tint(line)
+  const [cx, cy] = [xOf(col), yOf(row)]
+  return {
+    tone(x, y, far) {
+      const [u, v] = [x - cx, (y - cy) * 1.08]
+      const a = Math.atan2(v, u)
+      const d = Math.hypot(u, v) + 5 * Math.sin(a * 3 + 1) + 3 * Math.sin(a * 5) + 1.5 * Math.sin(a * 11)
+      // Good years are broad and bad ones thin.
+      const n = Math.floor(d / 22)
+      const own = d - n * 22
+      const cut = 8 + 9 * speck(n, 5, 36)
+      if (own < 1.2 || Math.abs(own - cut) < 0.7) return seam
+      // Two old cracks from the middle outwards.
+      for (const [k, way] of [[1, 0.7], [2, 2.5], [3, 4.4]])
+        if (d > 16 * k && Math.abs((((a - way + 9.42) % 6.283) - 3.1416) * d) < 1.4 - d * 0.004) return seam
+      const light = Math.min(1, 0.3 + far / 40) * (0.55 + 0.45 * speck(n, own > cut ? 1 : 0, 37))
+      return c[Math.max(0, Math.min(c.length - 1, Math.floor(light * c.length)))]
+    },
+  } // prettier-ignore
+}
+
+/** The Fork from inside: dark, and the evening comes in through the holes of a woodpecker, row over row. */
+function pecked(tones, light, rim) {
+  const own = wood(tones, light, 0)
+  const [day, edge] = [tint(light), tint(rim)]
+  return {
+    tone(x, y, far) {
+      const j = Math.floor(y / 34)
+      const i = Math.floor((x + (j % 2) * 13) / 26)
+      const u = x + (j % 2) * 13 - (i + 0.5) * 26
+      const v = y - (j + 0.5) * 34 + 5 * speck(i, j, 34)
+      const d = Math.hypot(u, v * 0.86)
+      if (speck(i, j, 33) < 0.46 && far > 7) {
+        if (d < 3.4) return day
+        if (d < 4.8) return edge
+      }
+      return own.tone(x, y, far)
+    },
+  }
+}
+
+/** Pigeonholes, as many as the wall has room for, and in most of them something folded that waits. */
+const holes = (() => {
+  const [frame, light, dark] = inks(['#4a2f42', '#6d4a4c', '#1a1230'])
+  const cloth = [['#6b4a5c', '#8a6570'], ['#37506a', '#4f7085'], ['#7a4a45', '#a0675a'], ['#4a5a4c', '#66785a']].map(inks) // prettier-ignore
+  const [tag, string] = inks(['#c9a878', '#a45658'])
+  const [wide, high] = [30, 24]
+  return {
+    tone(x, y, far) {
+      if (far < 5 + 4 * drift(x * 0.1, y * 0.1, 38)) return dark
+      const j = Math.floor(y / high)
+      const i = Math.floor(x / wide)
+      const [u, v] = [x - i * wide, y - j * high]
+      if (v < 3) return v ? frame : light
+      if (u < 3) return u ? frame : light
+      const what = speck(i, j, 39)
+      const [shade, face] = cloth[Math.floor(speck(i, j, 40) * 4)]
+      const deep = far < 16 ? dark : null
+      // A label hangs from the board over every hole that is taken.
+      if (what > 0.25 && v < 9 && u > 14 && u < 21) return deep ?? (v < 5 ? string : tag)
+      if (what < 0.25) return dark
+      if (what < 0.72) {
+        // Folded, one on the other.
+        const tall = 6 + Math.floor(what * 14)
+        if (v > high - tall && u > 6 && u < 26) return deep ?? ((high - v) % 4 ? face : shade)
+      } else if (what < 0.86) {
+        const d = Math.hypot(u - 14, v - 17)
+        if (d < 6) return deep ?? (d > 3.5 && d < 4.6 ? dark : face)
+      } else if (u > 8 && u < 23 && v > 11 && (u - v) % 5) return deep ?? shade
+      return dark
+    },
+  }
+})()
+
 const trunk = wood(['#1d1530', '#251a37', '#2e203e', '#382745'], '#8d4c47', 0)
 const hollow = wood(['#1d1530', '#271b38', '#322240', '#3f2a47'], '#d48a59', 0.16)
-const market = wood(['#2a1a35', '#38213d', '#472a44', '#563349'], '#d48a59', 0.03)
+const rings = ['#2c1833', '#3b203b', '#4d2b42', '#603648', '#70414a']
+const loft = years(99.5, 20, rings, '#28162f')
+const market = years(99.5, 32, rings, '#28162f')
+const pecks = pecked(['#241c3c', '#2d2344', '#372c4e', '#423558'], '#ffbe74', '#8d5a5a')
 const roots = backing({ tones: ['#1f1530', '#291b36', '#35233d', '#402b42'], reach: 26 })
 const cellar = backing({ tones: ['#2b1a30', '#382135', '#472a38', '#55333b'], reach: 20 })
 const home = panels(['#43273f', '#4f2d43', '#5b3446'], '#2a1c33', '#8d4c47')
@@ -79,10 +159,12 @@ const places = [
   [4, 22, 13, 28, home],
   [187, 24, 196, 35, home],
   [187, 49, 197, 54, home],
-  [95, 14, 105, 24, market],
+  [95, 14, 105, 24, loft],
   [94, 26, 105, 35, market],
   [96, 39, 103, 42, market],
-  [94, 62, 118, 73, roots],
+  [106, 62, 118, 73, holes],
+  [94, 62, 105, 73, roots],
+  [134, 17, 145, 35, pecks],
   [18, 72, 27, 77, cellar],
 ]
 

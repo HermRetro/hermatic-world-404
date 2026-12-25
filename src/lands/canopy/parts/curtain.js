@@ -6,19 +6,36 @@ import { hangs } from './bough.js'
 // own because one sees it from far below, where the bough is out of sight.
 const long = 13
 
-// Four strands as high as a house, leaf over leaf. The wind has cut them straight below.
-const vines = still(92, 13 * size, (b, w, h) => {
-  for (const [n, [x, wide, long]] of [[13, 9, 0.98], [58, 10, 0.97], [79, 9, 1], [35, 11, 1]].entries()) {
-    const at = (y) => x + 3 * Math.sin(y * 0.045 + n * 2) + 1.4 * Math.sin(y * 0.13)
-    for (const [y, tone] of Array.from({ length: Math.floor((h * long) / 5) }, (_, i) => [i * 5, i])) {
-      const u = at(y)
-      for (const side of [tone % 2 ? 1 : -1, tone % 2 ? -1 : 1]) {
-        const out = wide * (0.7 + 0.3 * b.rnd())
-        b.line('#0e1f2c', u, y - 2, u + side * (out + 1), y + 6, 6)
-        b.line(side < 0 ? '#2f6650' : '#1d4a45', u, y - 1, u + side * out, y + 5, 4)
-        b.line(side < 0 ? '#6fa05c' : '#2f6650', u, y - 2, u + side * out, y + 4)
-        if (side < 0 && b.rnd() < 0.2) b.d('#ffe59a', u - out, y + 3, 2, 1)
+// Nine strands as high as a house, close together, leaf over leaf. The evening comes through between them, and the
+// wind has cut them straight below.
+const back = ['#0e1f2c', '#142c38', '#1d4a45', '#23564a']
+const front = ['#0e1f2c', '#23564a', '#3a7a55', '#6fa05c']
+const vines = still(100, long * size, (b, w, h) => {
+  const strands = Array.from({ length: 9 }, (_, n) => ({
+    x: 12 + n * 9.4,
+    tones: n % 2 ? back : front,
+    ends: h - 4 - (n % 2 ? 9 : 0) - (n % 3) * 3,
+    seed: n * 1.7,
+  }))
+  for (const { x, tones, ends, seed } of [...strands].sort((a, c) => (a.tones === back ? -1 : 1) - (c.tones === back ? -1 : 1))) {
+    const at = (y) => x + 2.6 * Math.sin(y * 0.043 + seed) + 1.2 * Math.sin(y * 0.12 + seed)
+    for (let y = 0; y < ends - 6; y++) b.d(tones[0], at(y), y, 2, 1)
+    for (let y = ends - 8, n = 0; y > -8; y -= 5, n++) {
+      const side = n % 2 ? 1 : -1
+      const out = 4.5 + b.rnd() * 3
+      const [u, v] = [at(y) + side * out * 0.7, y + 2]
+      // A leaf like a drop, its tip outwards and down.
+      for (let i = 0; i < 8; i++) {
+        const half = 3.4 * Math.sin(((i + 1) / 9) * Math.PI) ** 0.8
+        b.d(tones[0], u + side * i * 0.45 - half - 1, v + i, half * 2 + 3)
       }
+      for (let i = 0; i < 7; i++) {
+        const half = 2.7 * Math.sin(((i + 1) / 8.5) * Math.PI) ** 0.8
+        b.d(side < 0 ? tones[2] : tones[1], u + side * i * 0.45 - half, v + i, half * 2 + 1)
+      }
+      b.d(tones[3], u - 2, v + 1, 3, 1)
+      b.d(side < 0 ? tones[3] : tones[2], u - 2 + side, v + 2, 1, 3)
+      if (tones === front && side < 0 && b.rnd() < 0.22) b.d('#ffe59a', u - 3, v + 2, 2, 1)
     }
   }
 }) // prettier-ignore
@@ -34,4 +51,4 @@ const kind = {
 }
 
 /** Its square is the one over its lower end while nothing weighs on the bough `on`. */
-export const curtain = ({ on, ...more }) => ({ kind, on, w: 92, h: long * size, free: true, ...more })
+export const curtain = ({ on, ...more }) => ({ kind, on, w: 100, h: long * size, free: true, ...more })
