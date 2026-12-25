@@ -28,7 +28,7 @@ export const squares = {
   // orange silk with a rope
   'undercroft-3': { from: 'dusk', lies: ['undercroft', 4968, 1364], home: ['harbour', 5912, -1468] },
   // a yellow window with a cross
-  'undercroft-4': { from: 'window', lies: ['undercroft', 3432, 1012], home: ['road', 3355, 100] },
+  'undercroft-4': { from: 'window', lies: ['undercroft', 3400, 1028], home: ['road', 3355, 100] },
   // black rock with the tip of a pink needle
   'mines-1': { from: 'brick', lies: ['mines', 5432, 1508], home: ['mines', 5432, 1476] },
   // the glass of a lamp, a wick behind it

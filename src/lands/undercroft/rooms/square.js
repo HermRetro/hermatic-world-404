@@ -83,7 +83,7 @@ export const square = [
 ##################==...==###############
 `,
   },
-  // The only house that came down straight. A closed room lies under the stage.
+  // The only house that came down straight. A closed room lies under the stage, a loft for scenery over it.
   {
     at: [3, 1],
     name: 'The Theatre',
@@ -93,7 +93,7 @@ export const square = [
 ===============.|.==..................=#
 ===============.|.==..................=#
 ====............|.==..................=#
-==..............|.==..................=#
+==..............|.==.............-----=#
 ==..............|.==..................=#
 ==..............|.==..................=#
 ==..............|.....................=#
