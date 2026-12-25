@@ -144,7 +144,7 @@ const listener = {
 }
 
 export const answers = [
-  at(40, 34, { kind: listener, id: 'answers', w: 2, h: 2, keen: 9000 }),
+  at(40, 34, { kind: listener, id: 'answers', w: 2, h: 2, free: true, keen: 9000 }),
   // The clocks go on whether anybody rings or not, and under the last ground somebody breathes.
   at(
     172,

@@ -1,6 +1,7 @@
 import { halo } from '../../kit/behind/marks.js'
 import { sound } from '../../kit/behind/stage.js'
 import { air, colOf, rowOf } from '../../kit/tiles.js'
+import { atPeace } from './peace.js'
 
 // Who lives in the rooms up there is never seen. But they are at home: a bell opens the front door and brings
 // light into every window, and when somebody sits outside for long enough the lamp at the bed goes out.
@@ -62,8 +63,9 @@ export const homes = ({ list, period, ...rest }) => ({
       this.step(it, w)
     },
     step(it, w) {
-      if (w.hero.sit > late && !it.tired) sound(it, w, 'switch', { volume: 0.5 })
-      it.tired = w.hero.sit > late
+      const tired = w.hero.sit > late && !atPeace(w, it.land)
+      if (tired && !it.tired) sound(it, w, 'switch', { volume: 0.5 })
+      it.tired = tired
     },
     paint(it, b, { left, right, foot, t, w, shine }) {
       const awake = w.time - it.rung > 1.2 && w.time - it.rung < answers

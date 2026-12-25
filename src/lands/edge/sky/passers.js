@@ -4,7 +4,7 @@ import { passing } from '../../kit/behind/index.js'
 // Those who are on their way up there, each as if there were a floor.
 const R = Math.round
 const S = Math.sin
-const [ink, dark, face, pale, glow] = ['#524d6d', '#7c6a8a', '#94799a', '#f1d8d0', '#ffcc87']
+const [ink, dark, face, pale, glow] = ['#6c5e80', '#85728f', '#94799a', '#f1d8d0', '#ffcc87']
 
 /** Somebody rows home. If she sits down he takes his oars in and lets down a line. */
 function boat(b, s, it) {

@@ -2,7 +2,7 @@
 // like it. So the White comes closer while she falls: it takes the difference out of whatever rushes past, and
 // leaves again as soon as she has ground under her or air that carries her.
 const [slow, fast] = [330, 460]
-const most = 0.85
+const most = 0.8
 const white = '#f1ddd8'
 
 const clamp = (v) => Math.max(0, Math.min(1, v))

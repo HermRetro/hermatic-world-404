@@ -7,7 +7,7 @@ import { wings } from '../../kit/behind/actors/usual.js'
 const R = Math.round
 const S = Math.sin
 const [many, lag, pace] = [11, 0.42, 27]
-const [ink, back, belly] = ['#5c5273', '#7c6a8a', '#e6c4c4']
+const [ink, back, belly] = ['#6f6087', '#8a7898', '#e6c4c4']
 const around = { wide: 96, high: 30 }
 
 function goose({ d }, x, y, way, beat) {

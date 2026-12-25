@@ -128,9 +128,12 @@ test('The square that goes is heard nine seconds later, and comes back another t
   assert.ok(heard.some(({ name }) => name.includes('thud')))
 })
 
-test('Nothing happens behind the chair on the needle', () => {
-  const { land } = stand(134, 61)
+test('Nothing happens behind the chair on the needle, and nobody draws her there', () => {
+  const { land, run } = stand(134, 61)
   const { far, close } = land.state.behind
+  run('down', seconds(16))
+  assert.equal(far.find(({ name }) => name === 'drawn').points, 0)
+  assert.ok(!far.find(({ name }) => name === 'homes').tired)
   const [x, y] = [left + 134 * 16, top + 61 * 16 - 8]
   for (const it of [...far, ...close].filter(({ comes }) => comes))
     for (const one of it.areas ?? it.layer.areas ?? [])

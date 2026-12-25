@@ -1,6 +1,7 @@
 import { toward } from '../../kit/behind/marks.js'
 import { sound } from '../../kit/behind/stage.js'
 import { at, hand, tone } from '../look/distance.js'
+import { atPeace } from './peace.js'
 
 // Whoever has the pencil sees her. If she sits still for a while, something small that sits is drawn on the
 // sheet, and rubbed out as soon as she gets up.
@@ -36,6 +37,8 @@ const figure = /** @type {any} */ ([
 // On the slope of the hill that is drawn there again and again.
 const place = { u: 250, v: 282 }
 const [starts, pace, rubs] = [3, 17, 60]
+// Further west there is no sheet.
+const sits = (it, w) => w.hero.sit > starts && w.hero.x > it.land.left + 1700 && !atPeace(w, it.land)
 
 export const drawn = (rest) => ({
   act: {
@@ -44,15 +47,15 @@ export const drawn = (rest) => ({
       it.points = 0
     },
     hold(it, w) {
-      it.points = w.hero.sit > starts ? figure.length : 0
+      it.points = sits(it, w) ? figure.length : 0
     },
     step(it, w, dt) {
-      const sits = w.hero.sit > starts
+      const more = sits(it, w)
       const before = it.points
-      it.points = toward(before, sits ? figure.length : 0, dt * (sits ? pace : rubs))
-      it.rubs = !sits
-      if (it.points !== before && w.ticks % 100 === 0)
-        sound(it, w, sits ? 'pencil' : 'scrape', { volume: 0.5 })
+      it.points = toward(before, more ? figure.length : 0, dt * (more ? pace : rubs))
+      it.rubs = !more
+      if (it.points !== before && w.ticks % 150 === 0)
+        sound(it, w, more ? 'pencil' : 'scrape', { volume: 0.5 })
     },
     paint(it, b, { foot, w }) {
       /** @returns {[number, number]} */
