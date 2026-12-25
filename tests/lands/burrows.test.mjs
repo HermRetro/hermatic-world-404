@@ -153,6 +153,22 @@ test('She climbs out of the low water in the basin', () => {
   assert.ok(h.ground && col(h) < 58, col(h) + ',' + row(h))
 })
 
+test('The lift brings her down from Root Hollow and up again', () => {
+  const { h, run } = open('burrows', { x: -1240, y: 555 })
+  const ride = () => {
+    run('use')
+    assert.ok(h.ride)
+    assert.ok(run('', 1080, () => !h.ride))
+    run('', 60)
+  }
+  run('', 30)
+  ride()
+  assert.ok(h.ground && Math.abs(row(h) - 15) < 0.1, 'down in Mole End: ' + row(h))
+  run('left', 60, () => Math.abs(h.x - x(127)) < 4)
+  ride()
+  assert.ok(h.ground && Math.abs(h.y - 557) < 4, 'up in Root Hollow: ' + h.y)
+})
+
 test('Through every root and back', () => {
   const roots = [
     [[151, 12], [121, 10], []],
@@ -214,6 +230,28 @@ test('He does not turn over while she would be under him', () => {
   assert.ok(!land.state.turned && h.ground)
   run('left', 500, () => land.state.turned)
   assert.ok(land.state.turned)
+})
+
+test('A bean finds its fourteen squares over every bed it is meant for', () => {
+  const { w } = at(141, 15)
+  const free = (c, from, to) => !w.plane.filled(x(c), y(from) + 1, y(to) - 1)
+  // From the bed to the tip: the lip of the shaft, where the rope is near, the chute, the boards of the hall. In the nook five and a root.
+  for (const [c, floor, tip] of [
+    [14, 14, 1],
+    [31, 30, 16],
+    [75, 70, 56],
+    [44, 38, 33],
+    [111, 26, 17],
+  ])
+    // prettier-ignore
+    assert.ok(free(c, tip, floor), 'over ' + c + ',' + floor)
+  for (const [c, floor] of [
+    [14, 14],
+    [31, 30],
+    [75, 70],
+    [44, 38],
+  ])
+    assert.ok(w.plane.filled(x(c), y(floor) + 8, y(floor) + 9), 'the bed at ' + c)
 })
 
 test('What the checks of the land still find belongs to somebody else', () => {

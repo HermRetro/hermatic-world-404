@@ -92,7 +92,7 @@ const lamps = [
 
 const glows = [
   at(27, 14, moss(60)),
-  at(9, 13, moss(60)),
+  at(7, 14, moss(60)),
   at(2, 92, moss(70)),
   at(25, 89, onHim(60)),
   at(37, 88, onHim(70)),
