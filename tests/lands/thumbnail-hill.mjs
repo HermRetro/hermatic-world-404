@@ -1,8 +1,8 @@
-import land from '../../../src/lands/thumbnail/index.js'
-import { corner } from '../../../src/lands/thumbnail/lattice.js'
-import { lit, mapUnder } from '../../../src/lands/thumbnail/parts/focus.js'
-import { createWorld } from '../../../src/lands/kit/world.js'
-import { outdoors } from '../../../src/lands/road/ground.js'
+import land from '../../src/lands/thumbnail/index.js'
+import { corner } from '../../src/lands/thumbnail/lattice.js'
+import { lit, mapUnder } from '../../src/lands/thumbnail/parts/focus.js'
+import { createWorld } from '../../src/lands/kit/world.js'
+import { outdoors } from '../../src/lands/road/ground.js'
 
 // The hill as it is under certain lights, standing still, so that explore.mjs can walk about in it. What
 // light does while it comes and goes is tried with real keys instead.
@@ -53,5 +53,3 @@ export function hill({ out = [], lamps = [], lanterns = [], held = [], shift = 0
     })),
   }
 }
-
-export default hill()

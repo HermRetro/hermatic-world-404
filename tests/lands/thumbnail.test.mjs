@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
-import { hill } from './benches/thumbnail.js'
+import { hill } from './thumbnail-hill.mjs'
 import { check } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { load } from '../../tools/lands/read.mjs'
@@ -255,6 +255,19 @@ test('She takes the lantern to the cliff, crawls in and walks through the paper 
   run('', 30)
   assert.ok(
     run('left', 900, () => colOf(h.x) < 150),
+    where(h),
+  )
+})
+
+test('If the lantern is elsewhere a stick from the fire opens the cliff', () => {
+  const { h, run, thing } = stand(215, 52)
+  Object.assign(thing('lantern-1'), at(130, 74))
+  run('right', 60, () => thing('fire-1').lit && colOf(h.x) >= 216)
+  run('', 20)
+  run('use')
+  run('left', 400, () => colOf(h.x) <= 191)
+  assert.ok(
+    run('down+left', 400, () => colOf(h.x) < 184),
     where(h),
   )
 })
