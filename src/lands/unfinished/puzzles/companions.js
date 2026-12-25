@@ -3,6 +3,8 @@ import { dog } from '../parts/dog.js'
 import { eraser } from '../parts/eraser.js'
 import { doodle } from '../parts/pencil.js'
 import { pencilStub } from '../parts/stub.js'
+import { thought } from '../parts/thought.js'
+import { ideas } from '../look/ideas.js'
 import { sketches } from '../look/sketches.js'
 
 // The three who live by lines. The dog closes gaps, the eraser opens lines, the pencil puts them right again.
@@ -18,4 +20,9 @@ export const companions = [
   at(134, 35, doodle(sketches.girl)),
   at(140, 35, doodle(sketches.house)),
   at(150, 35, doodle(sketches.snail)),
+
+  // And farther off somebody else, who is never there.
+  at(139, 33, thought({ ideas: [ideas.hills, ideas.ship, ideas.bird] })),
+  at(81, 29, thought({ ideas: [ideas.bird, ideas.hills], after: 11 })),
+  at(113, 52, thought({ ideas: [ideas.fish, ideas.hills], after: 5 })),
 ]
