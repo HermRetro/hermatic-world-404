@@ -344,6 +344,11 @@ export const crayon = {
   },
 }
 
+// What the leaf of Same Hill shows once two round ears have been laid on it.
+export const keptVisitor = {
+  shows: 'A bench trails four paw prints up a slope. On the last line, two round marks from headphones.',
+}
+
 export const visitors = {
   // Marsh, attic table. Puzzle 11, the plank under the house.
   1: {
@@ -399,7 +404,7 @@ export const visitors = {
     by: 'The Wards and others',
     shows: 'A dotted box fits round a kitchen chair on a flat stone beside a flame.',
   },
-  // Same Hill, Last Post. Hill IV and the return. After VIII add two round ear marks below.
+  // Same Hill, Last Post. Hill IV and the return.
   6: {
     title: 'Last Post',
     text:

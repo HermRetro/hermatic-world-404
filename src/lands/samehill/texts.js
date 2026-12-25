@@ -59,7 +59,7 @@ export const signs = {
 
 export const labels = {
   // odd:samehill, the cream ticket with the red stripe. Museum wording from found.json.
-  odd: ['MAP, COMPLETE', 'There and back. Half used.'],
+  odd: ['MAP, COMPLETE', 'One way. Nobody punched it.'],
 }
 
 export const papers = {

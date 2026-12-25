@@ -12,7 +12,7 @@ import { noticed } from '../../../src/lands/notices.js'
 import { charted, namesAt, visited } from '../../../src/lands/charted.js'
 import { reads, shelved } from '../../../src/lands/shelf.js'
 import * as texts from '../../../src/lands/books/texts.js'
-import { journal, register } from '../../../src/lands/kit/text/pages.js'
+import { journal, paperOf, register } from '../../../src/lands/kit/text/pages.js'
 import '../../../src/lands/books/index.js'
 import { aloud } from '../../../src/page/aloud.js'
 import { spoken } from '../../../src/lands/kit/text/front.js'
@@ -188,6 +188,18 @@ test('With all its pages found every book is whole', () => {
     Object.entries(last),
   )
   assert.deepEqual(reads(w), ['books'])
+})
+
+test('The leaf of Same Hill tells of the two round marks as well once somebody has laid them on it', () => {
+  const { w } = open(bench, at(12))
+  w.found.add('page:visitors-6')
+  const told = () => {
+    w.read(paperOf('visitors-6'))
+    return spoken(w)
+  }
+  assert.doesNotMatch(told(), /headphones/)
+  w.found.add('on:samehill/kept')
+  assert.match(told(), /two round marks from headphones/)
 })
 
 test('A line is told once and whole, a murmur never', () => {

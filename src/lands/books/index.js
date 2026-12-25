@@ -1,5 +1,6 @@
 import { drawn, handOf, journal, register } from '../kit/text/pages.js'
 import * as drawings from './drawings/index.js'
+import { listened } from './drawings/visitors.js'
 import { board, boardSize, card, front, order } from './postcards/index.js'
 import * as texts from './texts.js'
 
@@ -18,8 +19,15 @@ const books = {
   crayon: 'Crayon Drawings',
   visitors: "The Visitors' Book",
 }
-for (const [id, title] of Object.entries(books))
-  journal(id, { title, look: handOf(id), pages: drawn(texts[id], drawings[id]) })
+for (const [id, title] of Object.entries(books)) {
+  const pages = drawn(texts[id], drawings[id])
+  // Once she has been over Same Hill to the end, her ears have been laid down on its leaf as well.
+  if (id === 'visitors') {
+    const [before, after] = [[pages[6]], [listened({ ...pages[6], ...texts.keptVisitor })]]
+    pages[6] = (w) => (w.found.has('on:samehill/kept') ? after : before)
+  }
+  journal(id, { title, look: handOf(id), pages })
+}
 
 const papers = { 'sol-1': 'slate', 'sol-2': 'slate', 'sleeper-letter': 'letter' }
 const loose = drawn(texts.loose, drawings.loose)
