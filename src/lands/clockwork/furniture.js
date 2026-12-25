@@ -42,7 +42,8 @@ export const furniture = [
   at(13, 93, hanging({ dx: 8, dy: -14 })),
   at(20, 93, hanging({ dx: 8, dy: -14, first: 1 })),
 
-  piles(94, 42, 48, 54, 60),
+  // The last two straddle the submerged clock and carry the end of the pier.
+  piles(94, 42, 48, 54, 60, 65, 71),
   stays(31, 62, 70),
   stays(24, 180),
   // The low way from the Case to the barrel.

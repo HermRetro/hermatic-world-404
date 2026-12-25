@@ -160,6 +160,7 @@ export const street = [
     }),
   ),
   at(100, 32, note({ id: 'hat-shop', ...papers.hatShop, leaves: pages.hatShop, look: 'torn', lies: 'flat', dx: -6 })), // prettier-ignore
-  at(136, 6, sign({ id: 'high-street', text: signs.nest, dx: 4 })),
+  // The middle of the nest lies two squares below its rim.
+  at(136, 8, sign({ id: 'high-street', text: signs.nest, dx: 4, up: 49 })),
   at(186, 45, label({ id: 'boot-tag', text: labels.boot, look: 'tag', up: 14, free: true, dx: 10 })),
 ].flat(2)
