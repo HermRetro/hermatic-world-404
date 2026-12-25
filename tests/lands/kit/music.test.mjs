@@ -431,3 +431,25 @@ test('A square has a little turn when it first follows, another when it goes hom
   assert.ok(notes.some((one) => one.hz === hz(pitch(0)) && one.delay === 1.21))
   sound.stop()
 })
+
+test('Removing the low tock leaves every other clock stroke where it was', () => {
+  const full = perform('clockwork', {}, 48).flat()
+  const left = perform('clockwork', { mood: { tock: 0 } }, 48).flat()
+  assert.ok(left.length < full.length)
+  assert.deepEqual(
+    left,
+    full.filter((note) => note.hz !== 620),
+  )
+})
+
+test('A room can let the wind die away without cutting the music', () => {
+  const hear = moods()
+  const place = places.edge
+  const lee = { music: { wind: 0 } }
+  assert.equal(hear(0, place, null, null, null).wind, 1)
+  assert.equal(hear(0.5, place, null, null, lee).wind, 0.5)
+  const still = hear(0.5, place, null, null, lee)
+  assert.equal(still.wind, 0)
+  assert.equal(still.mix.lead, 1)
+  assert.equal(hear(1, place, null, null, null).wind, 1)
+})

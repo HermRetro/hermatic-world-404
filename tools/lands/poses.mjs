@@ -56,7 +56,8 @@ export function alike(a, b, slack = near) {
   return ends(a.floor).every((one, n) => !apart(one, other[n], slack / 2))
 }
 
-// It has the thing's name, page and place, but nothing that is done to it reaches the thing.
+// It has the thing's name, page and place, but nothing that is done to it reaches the thing. It is a copy: a thing
+// that others are made after is no plain table any more, see `things.js`, and all the world waits for it.
 function standIn(it, pose) {
   const { floor, rope, x, y } = pose
   const { grip, floor: bends, rope: hangs } = it.kind
@@ -66,7 +67,8 @@ function standIn(it, pose) {
     kind.floorAt = floor?.about ?? {}
   }
   if (hangs) kind.rope = () => rope
-  return Object.create(it, {
+  return Object.create(Object.prototype, {
+    ...Object.getOwnPropertyDescriptors(it),
     x: { value: x },
     y: { value: y },
     kind: { value: kind },
