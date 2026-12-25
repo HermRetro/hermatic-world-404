@@ -1,5 +1,7 @@
 import { ink, peach, cream } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
+import { write } from '../../kit/text/write.js'
+import { signs } from '../texts.js'
 import { drift } from '../../kit/paint/raster.js'
 import { moving } from '../parts/moving.js'
 import { sheet } from './sheet.js'
@@ -42,12 +44,12 @@ const deckArt = sheet(384, 72, (b, w) => {
     d('#3f7f7a', 322 + n * 3, y - 18 - (n % 3) * 3, 1, 8)
     d(n % 2 ? '#f0a0a8' : peach, 321 + n * 3, y - 20 - (n % 3) * 3, 3, 3)
   }
-  // A board with the notice.
-  for (const u of [232, 262]) d(ink, u, y - 34, 3, 34)
-  d(ink, 228, y - 36, 41, 22)
-  d('#41234b', 229, y - 35, 39, 20)
-  d(cream, 233, y - 32, 31, 14)
-  for (const v of [29, 26, 23]) d('#7a4260', 236, y - v, 24 - (v % 5) * 3, 1)
+  // A board with the notice, large enough to be read in passing.
+  for (const u of [205, 288]) d(ink, u, y - 34, 3, 34)
+  d(ink, 199, y - 39, 98, 30)
+  d('#41234b', 200, y - 38, 96, 28)
+  d(cream, 202, y - 36, 92, 24)
+  write(b, signs.haltNotice, 205, y - 34, { font: 'small', color: '#41234b' })
 })
 
 // A lamp that is too tall for the gauge at the tail, and bows to it.

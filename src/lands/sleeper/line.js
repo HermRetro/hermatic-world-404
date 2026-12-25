@@ -34,15 +34,18 @@ export const nameOf = {
  * What the save keeps: the order, whether the rain is off, and which case is with whom (`parts/case.js`).
  * `phi`, how far the country has gone, is not kept.
  */
-export const fresh = { order: printed, dry: false, cases: 'wdbcn' }
+export const fresh = { order: printed, dry: false, express: false, cases: 'wdbcn' }
+
+/** How fast it goes by, by the lever in the cab. */
+export const paceOf = (land) => (land.kept.express ? 2 : 1) * usual
 
 /** The line of a land. The first piece begins beside the last carriage. */
 export const lineOf = (land) =>
   (land.state.line ??= {
     phi: long,
     part: 0,
-    speed: usual,
-    pace: usual,
+    speed: paceOf(land),
+    pace: paceOf(land),
     // How many times faster it goes for a while, and where it will come to rest.
     rush: 1,
     rest: null,

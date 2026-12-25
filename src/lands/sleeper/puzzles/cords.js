@@ -16,7 +16,7 @@ const cords = [
   at(264, 30, redCord({ carriage: 6, long: 1, text })),
   at(303, 28, redCord({ carriage: 7, long: 3, text })),
   at(354, 22, redCord({ carriage: 8, long: 9, text: signs.worksCord, plate: [-46, -30] })),
-  at(364, 22, redCord({ carriage: 9, long: 9, text })),
+  at(366, 22, redCord({ carriage: 9, long: 9, text })),
 ]
 
 const strips = [

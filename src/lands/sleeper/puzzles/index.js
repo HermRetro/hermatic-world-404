@@ -4,6 +4,7 @@ import { cases } from './cases.js'
 import { cordsAndStrips } from './cords.js'
 import { gangway } from './gangway.js'
 import { nap } from './nap.js'
+import { seated } from './seated.js'
 
 /** Every puzzle of the train, from the tail to the front. */
-export const puzzles = [cordsAndStrips, mind, gangway, works, cases, nap]
+export const puzzles = [cordsAndStrips, mind, gangway, seated, works, cases, nap]

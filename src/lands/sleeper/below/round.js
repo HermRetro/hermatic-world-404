@@ -50,7 +50,8 @@ function take(w, land, h, part) {
   const line = lineOf(land)
   const dx = h.x - Math.round(part.x)
   // Whoever hung on a rope has climbed up by the time it comes round.
-  const hung = !!h.hold
+  const hung = !!h.hold && h.hold.kind !== 'seat'
+  const sits = h.low || h.sit > 0.2 || h.hold?.kind === 'seat'
   const rows = part.levels?.find(([from, to]) => dx >= from * 16 && dx < to * 16)
   const trip = {
     land: land.id,
@@ -62,7 +63,7 @@ function take(w, land, h, part) {
     from: h.x,
     u: 0,
     safe: true,
-    stance: h.low || h.sit > 0.2 ? 'sit' : hung ? 'hang' : 'stand',
+    stance: sits ? 'sit' : hung ? 'hang' : 'stand',
     step(hero, input) {
       if (line.rest !== null && Object.values(input).some((one) => one === true)) go(land)
       line.rush = input.right ? 2 : 1

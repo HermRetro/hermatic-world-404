@@ -98,7 +98,6 @@ for (const gear of [[], ['handheld', 'cable', 'umbrella']])
       lost.filter((square) => !sills.includes(square)),
       [],
     )
-    assert.ok(result.signals.includes('cab'))
   })
 
 test('Whoever stands before a door that opens from the other side can walk away from it', () => {

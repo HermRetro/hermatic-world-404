@@ -24,7 +24,7 @@ const doors = [
   at(36, 31, gate({ id: 'barrier', free: true, era: 'now', when: 'barrier', tall: 2, style: 'brass' })),
   at(80, 33, door({ id: 'frozen', era: 'now', side: 'right', tall: 4, style: 'iron' })),
   at(120, 33, door({ id: 'latch', era: 'now', side: 'right', tall: 4 })),
-  at(362, 33, door({ id: 'cab', side: 'right', tall: 4, sets: 'cab', style: 'brass' })),
+  at(362, 33, door({ id: 'cab', side: 'right', tall: 4, style: 'brass' })),
   // The flap for the mail, and the door of compartment 4.
   at(151, 34, hatch({ id: 'flap', era: 'now', when: 'flap', wide: 4, style: 'iron' })),
   at(266, 28, hatch({ id: 'four', when: 'four', wide: 2, style: 'wood' })),

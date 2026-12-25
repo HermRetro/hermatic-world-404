@@ -290,3 +290,83 @@ test('3: from the roof alone, and from the wrong side, there is no way', () => {
   press('use')
   assert.ok(!w.on(land, 'gangway'))
 })
+
+// ---- 4, Please Be Seated
+
+/** On the platform of the Halt, whose left edge is at column `at`, `col` columns along the piece. */
+function aboard(at, col, more) {
+  const one = stand(at + col, 17, { of: 'h', at, ...more })
+  assert.equal(one.h.ground?.name, 'halt-deck')
+  return one
+}
+
+test('4: sitting on the bench she goes below the bar and all the way round, and unlocks the cab', () => {
+  const { h, w, land, run, to, press } = aboard(30, 18.5)
+  press('use')
+  assert.equal(h.hold?.kind, 'seat')
+  assert.ok(
+    run('', 1400, () => !!land.state.round),
+    'she leaves the train at the tail',
+  )
+  assert.equal(h.ride.stance, 'sit')
+  assert.ok(run('right', 60 * 60, () => !land.state.round))
+  assert.ok(colOf(h) > 380, 'she comes up in front, at ' + colOf(h))
+  // Off it on to the boiler, and in at the window of the cab.
+  run('left', 400, () => h.ground && h.ground.name !== 'halt-deck' && h.y - top > 18 * 16)
+  run('', 240)
+  assert.ok(colOf(h) > 366 && colOf(h) < 397, 'she got off at ' + colOf(h))
+  Object.assign(h, place(367, 34), { vx: 0, vy: 0, ground: null })
+  run('', 10)
+  to(363.6)
+  press('use')
+  run('', 10)
+  assert.ok(w.on(land, 'cab'))
+  run('left', 200)
+  assert.ok(colOf(h) < 361, 'through the door')
+  again(w)
+  run('', 5)
+  assert.ok(w.on(land, 'cab'))
+})
+
+test('4: standing up she is left behind at the bar, and so is whoever got up again', () => {
+  for (const sits of [false, true]) {
+    const { h, land, run, press } = aboard(26, 18.5)
+    if (sits) {
+      press('use')
+      run('', 30)
+      press('use')
+      assert.ok(!h.hold, 'E gets her up')
+      assert.equal(h.ground?.name, 'halt-deck')
+    }
+    run('', 1200, () => !!land.state.round)
+    assert.ok(!land.state.round)
+    assert.ok(colOf(h) > 4, 'still on the train, at ' + colOf(h))
+  }
+})
+
+test('4: from the Works the door does not open, and a crate on her head is too high for the bar', () => {
+  const works = stand(360, 34, { of: 'g', at: 200 })
+  works.press('use')
+  works.run('right', 100)
+  assert.ok(colOf(works.h) < 362)
+  assert.ok(!works.w.on(works.land, 'cab'))
+  const { h, w, land, run } = aboard(26, 18.5)
+  const box = w.add(land, { ...crate(), x: h.x, y: h.y - 40 })
+  w.gear.tools.carry.lift(box)
+  run('', 10)
+  assert.equal(w.carried, box)
+  run('down', 1200, () => !!land.state.round)
+  assert.ok(!land.state.round, 'the bar holds the crate, and her with it')
+})
+
+test('4: EXPRESS makes the country run, and it is remembered', () => {
+  const { h, w, land, run, to, press } = stand(367, 34, { of: 'g', at: 200 })
+  to(368)
+  press('use')
+  run('', 200)
+  assert.equal(lineOf(land).speed, 240)
+  again(w)
+  run('', 30)
+  assert.equal(lineOf(land).speed, 240)
+  assert.ok(h)
+})
