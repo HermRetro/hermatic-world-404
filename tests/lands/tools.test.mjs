@@ -655,6 +655,21 @@ test('She swims on under a roof that leaves her just enough water', () => {
   assert.deepEqual(dry, [])
 })
 
+test('A floor that is hers alone carries her in explore.mjs as it does in the game', () => {
+  const chasm = [18, 19].map((row) => [6, row, '.'.repeat(28)])
+  // Only there where she is: whoever asks from outside never sees it.
+  const kind = {
+    floorAt: { kind: 'boards', hers: true },
+    floor: (it, x, w) => (w.hero && Math.abs(x - w.hero.x) < 12 ? it.y : null),
+  }
+  const above = (def) => {
+    const { reached, land } = explore(def, { from: [80000 + 40, 6404 + 18 * 16 - 2] })
+    return reached[17 * land.sheet.cols + 26]
+  }
+  assert.equal(above(one(map(...chasm))), 0)
+  assert.equal(above(one(map(...chasm, [20, 17, 'a']), { a: { kind, w: 480, h: 8 } })), 1)
+})
+
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
   const trap = {
     paint() {},
