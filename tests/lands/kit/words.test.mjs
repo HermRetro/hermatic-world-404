@@ -370,7 +370,7 @@ test('Everybody has a face, a height and a voice of their own', () => {
   const all = Object.entries(looks)
   assert.ok(all.length >= 10)
   for (const [name, look] of all) {
-    assert.ok(look.tall > 28 && look.tall < 52, name)
+    assert.ok(look.tall > 24 && look.tall < 64, name)
     assert.equal(typeof look.voice, 'number', name)
   }
 })

@@ -1,5 +1,6 @@
 import { ink, cream } from '../../../../art/brush.js'
-import { folk, pattern, arm, skins, dyes } from './figure.js'
+import { folk } from './folk.js'
+import { pattern, arm, skins, dyes } from './figure.js'
 
 const helmet = pattern(-10, 0, [
   '.......KKKKKKKK......',
@@ -79,16 +80,32 @@ function face(b, p) {
   ctx.restore()
 }
 
+// Coiled on his back. It has not been joined to anything for years.
+function hose(b) {
+  for (const [i, c] of [ink, '#30546a', ink, '#4a9392', ink].entries()) b.disk(c, -12, -16, 6 - i, 8 - i)
+}
+
 export const diver = folk({
   size: [80, 68],
   steps: 8,
   pace: 5,
   tall: 42,
   voice: -6,
+  parts: {
+    body: canvasSuit,
+    face,
+    chin: -22,
+    sleeve,
+    skin: skins.tan,
+    behind: hose,
+    legs: { wide: 5, cloth: ['#e17c50', '#a45658'], boot: ['#857d96', '#555073'], toe: 3 },
+    shoulders: [
+      [-7, -18],
+      [6, -18],
+    ],
+  },
   draw(b, p) {
-    // The hose is coiled on his back. It has not been joined to anything for years.
-    for (const [i, c] of [ink, '#30546a', ink, '#4a9392', ink].entries())
-      b.disk(c, -12, -16, 6 - i, 8 - i)
+    hose(b)
     boots(b, p)
     if (p.act !== 'ask') arm(b, [-7, -18], [-12, -12], [-8, -8], sleeve, skins.tan)
     canvasSuit(b)

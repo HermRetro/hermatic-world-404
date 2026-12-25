@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
-import { folk, pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
+import { folk } from './folk.js'
+import { pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
 
 // Everything that was ever sent to nobody, on one back.
 const pack = pattern(-24, -40, [
@@ -87,6 +88,18 @@ function letter(b, x, y) {
   b.d(dyes.r, x + 4, y + 2, 2, 2)
 }
 
+function straps(b) {
+  b.line(ink, -4, -20, 6, -11, 4)
+  b.line('#98544e', -4, -20, 6, -11, 2)
+  // A scarf somebody else finished.
+  b.d(ink, -5, -22, 14, 5)
+  b.d(dyes.o, -4, -21, 12, 3)
+  b.d(peach, -4, -21, 12)
+  b.d(ink, -7, -20, 5, 11)
+  b.d(dyes.o, -6, -19, 3, 9)
+  for (const y of [-17, -13]) b.d(cream, -6, y, 3)
+}
+
 export const postman = folk({
   size: [76, 68],
   steps: 12,
@@ -94,20 +107,25 @@ export const postman = folk({
   tall: 38,
   voice: 0,
   lamp: { x: 11, y: -33, radius: 38, power: 0.7 },
+  parts: {
+    body: (b, dx, dy, upTo) => coat(b, dx + 1, dy, upTo),
+    face,
+    behind: (b) => pack(b),
+    over: straps,
+    sleeve,
+    skin: skins.pale,
+    legs: { cloth: ['#3a3656', '#22243f'], wide: 4 },
+    shoulders: [
+      [-5, -17],
+      [5, -17],
+    ],
+  },
   draw(b, p) {
     const bob = p.step !== undefined && p.step % 2 ? 1 : 0
     pack(b, 0, bob)
     legs(b, p, { cloth: ['#3a3656', '#22243f'], wide: 4 })
     coat(b, 1)
-    b.line(ink, -4, -20, 6, -11, 4)
-    b.line('#98544e', -4, -20, 6, -11, 2)
-    // A scarf somebody else finished.
-    b.d(ink, -5, -22, 14, 5)
-    b.d(dyes.o, -4, -21, 12, 3)
-    b.d(peach, -4, -21, 12)
-    b.d(ink, -7, -20, 5, 11)
-    b.d(dyes.o, -6, -19, 3, 9)
-    for (const y of [-17, -13]) b.d(cream, -6, y, 3)
+    straps(b)
     face(
       b,
       p.act === 'work' && !p.seen && p.n > 2 && p.n < 9 ? { ...p, gaze: Math.max(-1, p.gaze - 1) } : p,

@@ -1,7 +1,8 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
-import { folk, pattern, head, arm, skins, hairs, dyes } from './figure.js'
+import { folk } from './folk.js'
+import { pattern, head, arm, skins, hairs, dyes } from './figure.js'
 
-const stool = pattern(-11, -10, [
+export const stool = pattern(-11, -10, [
   'KKKKKKKKKKKKKKKKK....',
   'KoooooooooooorrrK....',
   '.KKKKKKKKKKKKKKK.....',
@@ -13,7 +14,7 @@ const stool = pattern(-11, -10, [
   'KoKKKKKKKKKKKKKrK....',
   'KKK...........KKK....',
 ])
-const shawl = pattern(
+export const shawl = pattern(
   -11,
   -21,
   [
@@ -59,7 +60,7 @@ const bun = pattern(
   hairs.silver,
 )
 
-const face = head({
+export const face = head({
   skin: skins.tan,
   hair: hairs.silver,
   top: -31,
@@ -80,10 +81,10 @@ const face = head({
     if (!p.blink) b.d(cream, 8, 4)
   },
 })
-const sleeve = ['#ba4e5d', '#763853']
+export const sleeve = ['#ba4e5d', '#763853']
 
 // The list goes over her knee, down to the floor and around the stool.
-function list(b, n) {
+export function list(b, n) {
   const slip = n > 8 ? n - 8 : 0
   b.d(ink, 7, -14, 9, 13)
   b.d(cream, 8, -13, 7, 12)
@@ -102,6 +103,15 @@ function list(b, n) {
   }
 }
 
+export function tallying(b, p) {
+  const tick = p.act === 'work' && p.n < 9 ? p.n % 3 : 0
+  arm(b, [-6, -17], [-3, -11], [6, -11], sleeve, skins.tan)
+  const [x, y] = [10 + (tick === 1 ? 1 : 0), -14 + (tick === 2 ? 1 : 0)]
+  arm(b, [2, -17], [6, -12], [x, y], sleeve, skins.tan)
+  b.line(ink, x + 1, y - 5, x + 3, y + 1, 2)
+  b.line(peach, x + 1, y - 5, x + 3, y)
+}
+
 export const counter = folk({
   size: [72, 64],
   steps: 12,
@@ -115,11 +125,6 @@ export const counter = folk({
     list(b, p.act === 'work' ? p.n : 0)
     face(b, p.act === 'work' && !p.seen ? { ...p, gaze: Math.max(-1, p.gaze - 1) } : p)
     if (p.act === 'ask') return arm(b, [2, -17], [8, -13], [16, -17], sleeve, skins.tan)
-    const tick = p.act === 'work' && p.n < 9 ? p.n % 3 : 0
-    arm(b, [-6, -17], [-3, -11], [6, -11], sleeve, skins.tan)
-    const [x, y] = [10 + (tick === 1 ? 1 : 0), -14 + (tick === 2 ? 1 : 0)]
-    arm(b, [2, -17], [6, -12], [x, y], sleeve, skins.tan)
-    b.line(ink, x + 1, y - 5, x + 3, y + 1, 2)
-    b.line(peach, x + 1, y - 5, x + 3, y)
+    tallying(b, p)
   },
 })

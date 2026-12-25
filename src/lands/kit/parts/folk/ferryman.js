@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
-import { folk, pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
+import { folk } from './folk.js'
+import { pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
 
 const reed = pattern(-16, -9, [
   '..............KKKKK..............',
@@ -81,6 +82,18 @@ export const ferryman = folk({
   pace: 4,
   voice: -4,
   lamp: { x: 16, y: -42, radius: 46, power: 0.8 },
+  parts: {
+    body: coat,
+    face,
+    sleeve,
+    skin: skins.umber,
+    legs: { cloth: ['#603449', '#372946'], gap: 1, wide: 5 },
+    lap: sleeve,
+    shoulders: [
+      [-5, -18],
+      [3, -17],
+    ],
+  },
   draw(b, p) {
     const lift = p.act === 'work' ? sound[p.n] : 0
     const x = 12

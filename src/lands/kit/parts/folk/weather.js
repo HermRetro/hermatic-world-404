@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
-import { folk, pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
+import { folk } from './folk.js'
+import { pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
 
 // Two at one station. She holds a finger up and says rain; he looks into his
 // glass and says none.
@@ -50,6 +51,19 @@ export const vane = folk({
   pace: 3,
   tall: 48,
   voice: 2,
+  parts: {
+    body: long,
+    face: slim,
+    sleeve: wool,
+    skin: skins.tan,
+    legs: { y: -12, wide: 3, cloth: ['#30546a', '#22243f'] },
+    hip: -12,
+    lap: ['#555073', '#3a3656'],
+    shoulders: [
+      [-4, -24],
+      [4, -24],
+    ],
+  },
   draw(b, p) {
     const up = p.act === 'work' && p.n > 2 && p.n < 9
     legs(b, p, { y: -12, wide: 3, cloth: ['#30546a', '#22243f'] })
@@ -155,6 +169,18 @@ export const gauge = folk({
   pace: 3,
   tall: 36,
   voice: -3,
+  parts: {
+    body: oilskin,
+    face: round,
+    sleeve: rubber,
+    skin: skins.pale,
+    legs: { y: -8, wide: 5, cloth: ['#e17c50', '#a45658'], boot: ['#4a9392', '#30546a'] },
+    lap: rubber,
+    shoulders: [
+      [-7, -16],
+      [5, -16],
+    ],
+  },
   draw(b, p) {
     legs(b, p, { y: -8, wide: 5, cloth: ['#e17c50', '#a45658'], boot: ['#4a9392', '#30546a'] })
     if (p.act !== 'ask') arm(b, [-7, -16], [-11, -11], [-8, -8], rubber, skins.pale)

@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
-import { folk, pattern, head, arm, skins, hairs } from './figure.js'
+import { folk } from './folk.js'
+import { pattern, head, arm, skins, hairs } from './figure.js'
 
 const cap = pattern(-9, -7, [
   '....KKKKKKKKKKKK....',
@@ -79,6 +80,15 @@ export const station = folk({
   pace: 3,
   tall: 38,
   voice: 3,
+  parts: {
+    body: coat,
+    face,
+    sleeve,
+    skin: skins.dark,
+    cuff: cream,
+    long: true,
+    lap: ['#3a3656', '#22243f'],
+  },
   draw(b, p) {
     const working = p.act === 'work'
     const reading = working && p.n < 7

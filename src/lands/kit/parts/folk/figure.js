@@ -1,5 +1,4 @@
-import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush, ink, plum, violet, rose, red, peach, cream } from '../../../../art/brush.js'
+import { ink, plum, violet, rose, red, peach, cream } from '../../../../art/brush.js'
 
 // What everybody here is drawn with. A person is a few small patterns and two
 // arms: patterns are rows of letters, one letter a colour, a dot for nothing.
@@ -24,7 +23,10 @@ export const dyes = {
   M: '#99e3ca',
 }
 
-/** A small drawing: its left and upper edge, its rows, and colours for letters of its own. */
+/**
+ * A small drawing: its left and upper edge, its rows, and colours for letters of its own. It is drawn with
+ * `(b, dx, dy, upTo)`; `upTo` leaves away every row from that height down, for whoever sits.
+ */
 export function pattern(x, y, rows, colors = {}) {
   const palette = { ...dyes, ...colors }
   const runs = []
@@ -36,8 +38,8 @@ export function pattern(x, y, rows, colors = {}) {
       if (key !== '.') runs.push([palette[key], x + start, y + j, i - start])
     }
   }
-  return ({ d }, dx = 0, dy = 0) => {
-    for (const [color, u, v, wide] of runs) d(color, u + dx, v + dy, wide)
+  return ({ d }, dx = 0, dy = 0, upTo = Infinity) => {
+    for (const [color, u, v, wide] of runs) if (v < upTo) d(color, u + dx, v + dy, wide)
   }
 }
 
@@ -79,8 +81,10 @@ const other = (b) => ({
 })
 
 /**
- * A head that can look around. `top` is where its first row lies, `x` moves it. What is worn on it
- * goes in `hat(b)`, drawn where the head is, so it turns and nods along.
+ * A head that can look around. `top` is where its first row lies, `x` moves it. What always belongs to the
+ * face, a beard or glasses, goes in `worn(b, p)`, what is put on it in `hat(b, p)`: both are drawn where the
+ * head is, so they turn and nod along. An animal brings its own `rows` and says with `eyes` where they look.
+ * @param {any} look
  */
 export function head({
   skin = skins.tan,
@@ -88,27 +92,35 @@ export function head({
   top = -28,
   x: aside = 0,
   bare = false,
-  eyes = true,
+  rows = bare ? bald : portrait,
+  colors = {},
+  eyes = { x: [0, 5], y: 5 },
+  mouth = [2, 9],
+  worn,
   hat,
 }) {
-  const face = pattern(-8, 0, bare ? bald : portrait, { ...skin, ...hair })
-  return (b, p) => {
-    const nod = p.gaze < 0 ? 1 : p.gaze > 0 ? -1 : 0
+  const face = pattern(-(rows[0].length >> 1), 0, rows, { ...skin, ...hair, ...colors })
+  const draw = (b, p) => {
+    const nod = p.gaze < 0 ? 1 - 2 * (p.gaze + 1) : p.gaze > 0 ? -1 : 0
     const { ctx } = b
     ctx.save()
     ctx.translate(aside + (p.gaze < 0 ? 1 : 0), top + nod)
     const side = p.turn ? other(b) : b
     face(side)
     if (eyes) {
-      const v = 5 + (p.gaze < 0 ? 1 : p.gaze > 0 ? -1 : 0)
-      for (const u of [0, 5])
+      const v = eyes.y + (p.gaze < 0 ? 1 : p.gaze > 0 ? -1 : 0)
+      for (const u of eyes.x)
         if (p.blink) side.d(ink, u, v + 2, 2)
         else side.d(ink, u, v, 2, p.gaze < 0 ? 2 : 3)
-      if (p.mouth) side.d(dyes.B, 2, 9, 3, p.mouth)
+      if (p.mouth) side.d(dyes.B, mouth[0], mouth[1], 3, p.mouth)
     }
+    worn?.(side, p)
     hat?.(side, p)
     ctx.restore()
   }
+  // Whoever lies down lays it on a pillow, and has to know how far it is to the chin.
+  draw.chin = top + rows.length
+  return draw
 }
 
 /** Two legs that stand or walk. `cloth` and `boot` are a colour and its shade. */
@@ -179,55 +191,4 @@ export function arm(b, shoulder, elbow, hand, cloth, skin = skins.tan, cuff = nu
   if (cuff) b.d(cuff, x - 1, y - 2, 3, 1)
   b.d(skin.f, x - 1, y - 1, 3, 3)
   b.d(skin.F, x - 1, y - 1, 3, 2)
-}
-
-const limit = 160
-const foot = 6
-
-/**
- * Makes a look out of a drawing. Every frame is drawn once and then only copied.
- *
- * @param {{ size?: [number, number], steps?: number, pace?: number, tall?: number,
- *   draw(b: any, p: any): void, live?: (b: any, p: any, t: number, w: any) => void,
- *   lamp?: { x: number, y: number, radius: number, color?: string, power?: number, hot?: boolean } | null,
- *   [more: string]: any }} look
- *   `steps` frames of work at `pace` a second. `draw` gets `{ act, n, gaze, turn, seen, mouth, blink, step }`
- *   and stands on 0, 0: `turn` is a head looking back, `seen` eyes that have left the work. `live` draws what drifts, `tall` is where a voice comes from.
- */
-export function folk({ size = [72, 64], steps = 8, pace = 6, tall = 36, ...look }) {
-  const [w, h] = size
-  const frames = new Map()
-  function frame(p, dir) {
-    const key =
-      p.act +
-      (p.n ?? 0) +
-      (p.gaze ?? 0) +
-      (p.turn ? 't' : p.seen ? 's' : '') +
-      (p.mouth ?? 0) +
-      (p.blink ? 'b' : '') +
-      (p.step ?? '') +
-      dir
-    let image = frames.get(key)
-    if (!image) {
-      image = canvas(w, h)
-      const ctx = image.getContext('2d')
-      ctx.translate(dir < 0 ? w - (w >> 1) : w >> 1, h - foot)
-      if (dir < 0) ctx.scale(-1, 1)
-      look.draw(brush(ctx, 77), p)
-      if (frames.size >= limit) frames.delete(frames.keys().next().value)
-      frames.set(key, image)
-    }
-    return image
-  }
-  return {
-    ...look,
-    steps,
-    pace,
-    tall,
-    /** Draws one frame standing at `x`, `y`. */
-    show(ctx, x, y, p, dir) {
-      const left = Math.round(x) - (w >> 1)
-      ctx.drawImage(frame(p, dir), left, Math.round(y) - h + foot)
-    },
-  }
 }
