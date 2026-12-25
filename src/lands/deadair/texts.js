@@ -293,24 +293,7 @@ export const labels = {
 }
 
 export const papers = {
-  // page:sol-1, black paper in the alcove at X 25 on channel 5.
-  sol1: {
-    title: 'Field notes',
-    text:
-      'If you cannot see it, let it move. If it will not move, move yourself. ' +
-      'If neither helps, sit down. Something will come and sit by you.',
-    by: 'Sol',
-    shows: 'A star chart in pencil. Every star is crossed out except one in a circle.',
-  },
-  // page:sol-2, from Sol only on delivery of letter:sol.
-  sol2: {
-    title: 'Falling stars',
-    text:
-      'A little before eleven at night the sky drops things. ' +
-      'Be where the land stops. Bring something soft.',
-    by: 'Sol',
-    shows: 'A clock with the slice from 22:51 to 23:57 filled in.',
-  },
+  // Sol's two notes, page:sol-1 and page:sol-2, stand in books/texts.js.
   // The wardrobe behind the ledge, in the old corridor.
   wardrobe: {
     title: 'Tonight',

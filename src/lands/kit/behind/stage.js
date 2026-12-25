@@ -238,7 +238,7 @@ export function show(ctx, scene, layers, cast) {
   const y = scene.oy + scene.H / 2
   blend(layers, x, y, scene.w)
   for (const layer of layers) {
-    const { alpha } = layer
+    const alpha = layer.alpha * (layer.shows?.(scene.w) ?? 1)
     if (alpha <= 0) continue
     const s = frame(ctx, layer, scene, alpha)
     ctx.save()
