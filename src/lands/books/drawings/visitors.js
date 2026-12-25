@@ -57,6 +57,23 @@ function face(pen, x, y, kind, r = 6) {
     .line(x - 1, y + 3, x + 1, y + 3)
 }
 
+/** What somebody has added to the leaf of the hill who has been over it to the end: where two round ears lay. */
+export const listened = (leaf) => ({
+  ...leaf,
+  tall: leaf.tall + 14,
+  art(pen, width) {
+    leaf.art(pen, width)
+    const x = (width >> 1) - 30
+    for (const side of [-9, 9])
+      pen
+        .use(black)
+        .ring(x + side, leaf.tall + 5, 6)
+        .use(pencil)
+        .ring(x + side, leaf.tall + 5, 3)
+    pen.use(black).arc(x, leaf.tall + 1, 9, 215, 325, 6)
+  },
+})
+
 export default {
   // Black, by somebody who sat down to think.
   1: {
