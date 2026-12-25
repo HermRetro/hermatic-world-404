@@ -7,6 +7,7 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
   const [ink, second, faint] = tones
   let tone = ink
   let strokes = 0
+  let shake = rough
   const dab = (x, y, w = thick, h = thick) => b.d(tone, x, y, w, h)
 
   function line(x, y, X, Y) {
@@ -16,7 +17,7 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
     for (let i = 0; i <= long; i++) {
       // Crayon skips on the paper, ink does not.
       if (thick > 1 && speck(i, salt, 5) < 0.12) continue
-      const stray = Math.round((speck(Math.floor(i / 7), salt) - 0.5) * 2 * rough)
+      const stray = Math.round((speck(Math.floor(i / 7), salt) - 0.5) * 2 * shake)
       const u = i / long
       dab(x + (X - x) * u + (flat ? 0 : stray), y + (Y - y) * u + (flat ? stray : 0))
     }
@@ -27,6 +28,11 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
     /** Changes the colour: `ink`, `second`, `faint` or any other. */
     use(name = 'ink') {
       tone = { ink, second, faint }[name] ?? name
+      return pen
+    },
+    /** Lines are drawn along a ruler from now on, or by hand again. */
+    ruler(laid = true) {
+      shake = laid ? 0 : rough
       return pen
     },
     line,
