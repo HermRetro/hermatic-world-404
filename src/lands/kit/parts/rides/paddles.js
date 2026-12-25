@@ -49,13 +49,17 @@ const pail = art.sprite(34, 16, (b) => {
   b.d(iron.face, 2, 10, 30, 1)
 })
 
+const boxAt = ({ x, y }) => ({
+  left: R(x) - 15,
+  right: R(x) + 15,
+  top: R(y) - 13,
+  bottom: R(y) - 9,
+  ledge: true,
+})
+
 const pailKind = {
   layer: 1,
-  box(it) {
-    const x = R(it.x)
-    const y = R(it.y)
-    return { left: x - 15, right: x + 15, top: y - 13, bottom: y - 9, ledge: true }
-  },
+  box: boxAt,
   paint(it, b, w, t) {
     const x = R(it.x)
     const y = R(it.y)
@@ -98,6 +102,13 @@ const spot = { x: 0, y: 0 }
 
 const wheels = {
   always: true,
+  /** For the tools: where each pail comes by until it is where the next one was, in so many steps. */
+  round: (it, many) =>
+    it.pails.map((one, i) =>
+      Array.from({ length: many }, (_, k) => [
+        { ...boxAt(onLoop(it, ((i + k / many) * it.round) / it.pails.length, spot)), thing: one },
+      ]),
+    ),
   layer: -3,
   start(it, w) {
     for (const one of it.pails ?? []) w.remove(one)
