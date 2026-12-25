@@ -15,6 +15,7 @@ import { clearGap } from './parts/jam.js'
 import { joins } from './parts/joins.js'
 import { portal } from './parts/portal.js'
 import { rain } from './parts/rain.js'
+import { roofer } from './parts/roofer.js'
 import { thirteenth } from './parts/thirteenth.js'
 import { under } from './parts/under.js'
 import { wet } from './parts/wet.js'
@@ -54,6 +55,7 @@ export default {
     departure(at),
     thirteenth(at),
     wet(at),
+    roofer,
     people,
   ],
   // Neither snow nor rain gets this far up. What runs down the windows comes from a pipe.

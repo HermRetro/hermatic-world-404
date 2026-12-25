@@ -38,13 +38,13 @@ export default [
   {
     does: 'puzzle 8: the porch lantern of Upper Lane on the hook over the desk',
     at: [26, 27],
-    gives: ['hung', 'nap'],
+    gives: ['hung', 'desk-wired', 'nap'],
   },
   {
     does: 'puzzle 9: Moon, Halt, Crossing in a row, no Tunnel, the lantern lit, and one long stop',
     at: [214, 33],
     needs: ['nap'],
-    gives: ['arrival'],
+    gives: ['arrival', 'photograph'],
   },
   {
     does: "puzzle 10: the tune that leads home at the paper cone, then the case that is nobody else's",

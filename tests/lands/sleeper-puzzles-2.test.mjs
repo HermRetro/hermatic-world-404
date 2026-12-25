@@ -582,6 +582,20 @@ test('A join of the country clicks where the hills do not meet, and only there',
   }
 })
 
+test('Whoever paints on the roof of the Works is gone before she gets there, and answers a knock', () => {
+  const world = stand(324, 20)
+  const { h, run, thing } = world
+  const roofer = thing('roofer')
+  assert.equal(roofer.up, 1)
+  walk(world, roofer.x)
+  assert.equal(roofer.up, 0)
+  tap(world)
+  assert.ok(roofer.knocked < 1)
+  run('left', 160)
+  run('', 200)
+  assert.ok(roofer.up === 1, 'and comes out again, she is at ' + colOf(h))
+})
+
 // ---- as a real person would
 
 /** The same place again, from what the save keeps. */
