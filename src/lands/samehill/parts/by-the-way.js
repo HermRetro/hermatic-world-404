@@ -77,6 +77,7 @@ const stamping = {
 const tune = [0, 2, 4, 3, 1, 4]
 const logs = {
   id: 'woodpile',
+  era: 'now',
   w: 26,
   h: 24,
   kind: touchable({
@@ -103,6 +104,7 @@ const logs = {
 const [radius, turns, runs] = [12, 2.25 * 2 * Math.PI, 2.4]
 const stone = {
   id: 'grooved',
+  era: 'now',
   w: 24,
   h: 22,
   kind: touchable({

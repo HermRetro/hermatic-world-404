@@ -51,6 +51,19 @@ test('The openings of the hill lie where its neighbours expect them', () => {
 const beyond = {
   '138,4':
     'the upper end of the clothesline hangs on a bough of the tall tree, and the tree is small here',
+  ...Object.fromEntries(
+    ['137,7', '133,7', '143,7', '147,7', '130,4', '150,4'].map((square) => [
+      square,
+      'in the crown of the tall tree, and the tree is small here',
+    ]),
+  ),
+  ...Object.fromEntries(
+    ['25,16', '20,16', '23,16', '22,16'].map((square) => [
+      square,
+      'in the nest, which only the warm air over the fire reaches: tests/lands/samehill-life.test.mjs',
+    ]),
+  ),
+  '9,32': 'in the office, whose door is on the old page: tests/lands/samehill-life.test.mjs',
 }
 const squareOf = ({ x, y }) => [Math.floor((x - left) / 16), Math.floor((y - top - 1) / 16)]
 const tools = ['handheld', 'cable', 'umbrella']

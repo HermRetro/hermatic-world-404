@@ -103,6 +103,8 @@ const basket = {
   kind: touchable({
     layer: 0,
     prompt: () => 'Look in',
+    // Beside it hangs the end of the line, which is wanted more.
+    reach: 2,
     rest: 1.1,
     answer(it, w) {
       w.noise('cards', it.x, it.y - 8)
@@ -177,7 +179,7 @@ export const lastPost = [
   at(212, 23, cupOnHook),
   at(202, 24, sign({ id: 'wait-here', text: signs.shelter, font: 'small' })),
   at(214, 23, pole),
-  at(222, 25, basket),
+  at(222, 25, { ...basket, dx: -10 }),
   at(214, 21, rowOnTheLine),
   at(231, 28, { ...frog(), id: 'frog', era: 'now' }),
   at(226, 27, mouse({ id: 'peg-mouse', gathers: false, nest: -60, range: 60 })),
