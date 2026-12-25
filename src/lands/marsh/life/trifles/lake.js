@@ -398,7 +398,8 @@ export const lakeTrifles = [
   at(148, 27, horn),
   at(144, 27, rope),
   at(113, 39, bats({ count: 6, over: [30, 0], w: 30 })),
-  at(195, 27, buoy, { ...buoy, id: 'bell-buoy-2', dx: 200 * 16 - 195 * 16 }),
+  // The last boards before the gap stay free: E belongs to the handheld there (puzzle 15).
+  at(188, 27, { ...buoy, reach: 8 }, { ...buoy, id: 'bell-buoy-2', dx: 200 * 16 - 188 * 16 }),
   at(209, 27, glass),
   at(212, 27, trap),
   at(230, 29, otter({ range: 50, free: true })),
