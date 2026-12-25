@@ -83,7 +83,7 @@ const does = {
     const goal = it.fence.x + it.fence.w / 2 + 9
     it.at = Math.max(goal, it.at - pace * dt)
     if (Math.floor(it.at / 9) !== Math.floor((it.at + pace * dt) / 9))
-      w.noise('step', it.at, it.y, { soft: true })
+      w.noise('step wood', it.at, it.y, { soft: true })
     if (it.at > goal) return
     it.does = 'work'
     it.since = w.time
