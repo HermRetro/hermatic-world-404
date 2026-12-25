@@ -168,3 +168,19 @@ test('With every mark in the hall another voice plays, and none in the cubby', (
   Object.assign(w.hero, at(162, 44))
   assert.equal(music(w, land).mix.beat, 0)
 })
+
+test('The pipe follows the water between marks and the hum ends when it settles', () => {
+  const pitch = (w) => w.held.get('organ waterworks/resonant').pitch
+  for (const [n, tone] of [-12, -9, -7, -5].entries()) {
+    const { w, land, wait } = stage([118, 36], '', { kept: { n } })
+    assert.equal(pitch(w), tone)
+    if (n !== 2) continue
+    assert.equal(work(w, land, 'sluice'), 'turns')
+    wait(2.5)
+    assert.ok(pitch(w) < -7 && pitch(w) > -9)
+    assert.ok(w.held.has('hum waterworks/resonant-runs'))
+    wait(6)
+    assert.equal(pitch(w), -9)
+    assert.ok(!w.held.has('hum waterworks/resonant-runs'))
+  }
+})
