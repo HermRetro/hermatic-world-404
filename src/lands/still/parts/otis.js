@@ -67,7 +67,7 @@ function remark(it, w, t) {
 function talk(it, w) {
   const h = w.hero
   const { t } = it.land.kept
-  const { voice } = it
+  const { speech: voice } = it
   const close = Math.abs(h.x - it.x) < near.x && Math.abs(h.y - it.y) < near.y
   if (!close) return void (voice.text && silent(voice, w))
   // At a stop against his shoes nothing moves, and so he says it all at once.
@@ -175,7 +175,8 @@ const kind = {
   reach: 30,
   start(it, w) {
     const { land } = it
-    it.voice = mouth(it)
+    // Not `voice`: that is how high somebody speaks.
+    it.speech = mouth(it)
     it.said = new Set()
     it.taken = it.passed = it.landed = false
     it.aside = it.telling = null
@@ -206,7 +207,7 @@ const kind = {
   prompt: (it, w) => (!it.aside && !it.land.state.fireside && owns(w) ? 'Give' : null),
   wants: (it, w) => kind.prompt(it, w),
   use(it, w) {
-    silent(it.voice, w)
+    silent(it.speech, w)
     stepsAside(it, w)
     it.falls = false
     done(w, it, { sets: 'sheet' })

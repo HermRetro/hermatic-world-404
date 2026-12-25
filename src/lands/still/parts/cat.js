@@ -14,14 +14,15 @@ const R = Math.round
 const floor = 11
 const aboard = [
   [9.45, 0.6],
-  [9.8, 8.2],
-  [10.15, 14.2],
-  [10.6, 16],
-  [33.4, 16],
+  // Below the ringers' beam, where nothing else asks for a hand.
+  [9.8, 7.3],
+  [32.6, 7.3],
+  [32.75, 8.2],
+  [33.1, 14.2],
   [34.9, 22.6],
 ]
 const ground = [
-  [5, 5.9, 24],
+  [5, 6.5, 24],
   [8.7, 16, 24],
   [9.45, 26.6, 24, 26],
 ]
@@ -48,8 +49,8 @@ export function catAt(t, thirsty) {
   const col = between(aboard, t)
   const next = aboard.findIndex(([at]) => at > t)
   const [[t0, c0], [t1, c1]] = [aboard[next - 1], aboard[next]]
-  // Over the hole in the floor, which is there by now.
-  const up = next === 2 ? 60 * ((t - t0) / (t1 - t0)) * (1 - (t - t0) / (t1 - t0)) : 0
+  // Over the hole in the floor.
+  const up = next === 4 ? 60 * ((t - t0) / (t1 - t0)) * (1 - (t - t0) / (t1 - t0)) : 0
   return { col: between(cols, t) + col, row: between(rows, t) + floor, up, goes: Math.sign(c1 - c0) }
 }
 

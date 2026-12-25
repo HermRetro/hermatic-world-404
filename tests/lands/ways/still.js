@@ -54,6 +54,7 @@ export default [
     gives: ['chair', 'cellar'],
   },
   // What is hidden, and found by whoever thinks of the hour.
+  { does: 'the egg timer in the workshop, as long as that is up', at: [28, 45], gives: ['odd:still'] },
   {
     does: 'secret: while the bridge hangs, from it onto one dove and the next, and into their hole',
     at: [16, 28],

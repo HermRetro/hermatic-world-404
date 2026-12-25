@@ -236,6 +236,24 @@ test('The cat goes backwards through the evening and purrs where she is met', ()
   assert.ok(Math.abs(cat.x - x) > 100)
 })
 
+// The orchestra cannot play a note that is no number, and the whole game would stop with it.
+test('Whoever speaks here has a voice that can be heard', () => {
+  const heard = []
+  const spoken = (game) => () => {
+    heard.push(...game.w.noises.filter(({ sound }) => sound === 'talk'))
+    game.w.noises.length = 0
+  }
+  for (const found of [[], ['page:still-column-four']]) {
+    const game = start(33, 35, 1, { found })
+    game.set(32.5, 35)
+    for (let n = 0; n < 40; n++) game.run(n % 2 ? 'left' : 'right', 12, spoken(game))
+    game.press()
+    game.run('', 600, spoken(game))
+  }
+  assert.ok(heard.length > 2, heard.length + ' sounds of speaking')
+  for (const { note } of heard) assert.ok(Number.isFinite(note), 'a note that is ' + note)
+})
+
 // ---- what answers
 
 test('Everything small answers, also with reduced motion, at any time, and forgets when time goes back before it', () => {
