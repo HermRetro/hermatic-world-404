@@ -12,7 +12,10 @@ export const people = {
     // A pot on Maybe, before the bottle.
     hat: 'Is there something on my head? Leave it on, it suits me.',
     // She is carrying a pot and looking at the one on Maybe.
-    pot: ['I can tell you need this one back. Go on.', "It's quite nice being lines. You hear more."],
+    pot: [
+      'I can tell you need this one back. Go on.',
+      "I can hear the crumbs fall when I'm only lines.",
+    ],
     // She has three pots stacked on her head.
     full: 'Shall I make room beside you for the top one?',
     // Puzzle 8, three places inked. Only use these if Maybe is one of the three.
@@ -45,11 +48,11 @@ export const people = {
     // Dog, inked at three different heights.
     lyingDog: 'No need to get up. I can bring the plate down to you.',
     shortDog: 'He is very near the ground. That is where the crumbs are.',
-    tallDog: 'Who did the legs? Bold.',
+    tallDog: 'Could you reach the flour for me?',
     // Secret cat now on the bench.
     cat: ["I didn't order that.", 'Will it take milk?'],
     // The eraser on its round.
-    eraser: "Don't get up. He never says hello.",
+    eraser: 'Stay for supper. He always passes through.',
     // Lamp cord joined. Cat still in the window.
     dark: 'Two more for supper? Oh, one with both eyes open.',
     // After unfinished/loft, with the second light in the tower.
@@ -136,8 +139,8 @@ export const papers = {
   },
   angry: {
     title: '',
-    text: 'Somebody angry\nno',
-    shows: 'A line through the first two words. The pencil went through the paper.',
+    text: 'no',
+    shows: '"Somebody angry" is crossed out. The pencil went through the paper.',
   },
   ladders: {
     title: '',
@@ -152,7 +155,7 @@ export const papers = {
   horse: {
     title: '',
     text: 'Horse?',
-    shows: 'The same dog, taller.',
+    shows: 'A tall dog. Beside him, the first dog, rubbed nearly out.',
   },
   ending: {
     title: '',
@@ -184,7 +187,7 @@ export const papers = {
   bells: {
     title: '3',
     text: 'bells: kept',
-    shows: 'A tower drawn from the side, showing the swing of the bells.',
+    shows: 'One big bell swings in an open bell house.',
   },
   fair: {
     title: '4',
