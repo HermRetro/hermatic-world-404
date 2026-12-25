@@ -19,7 +19,13 @@ const rides = [
   at(
     18,
     13,
-    cage({ id: 'cage', dx: -8, from: { trail: 'Crystal Deep', x: 5328 }, to: { x: 5328, y: 1508 } }),
+    cage({
+      id: 'cage',
+      dx: -8,
+      from: { trail: 'Crystal Deep', x: 5328 },
+      to: { x: 5328, y: 1508 },
+      shelf: { x: 5384, y: 1364 },
+    }),
   ),
   // Under the bed of the Old One, slanting through the rock to the seam.
   at(
@@ -47,7 +53,7 @@ const leaves = [
   at(28, 14, leaf({ id: 'leaf-gap-1' })),
   at(32, 14, leaf({ id: 'leaf-gap-2' })),
   at(36, 14, leaf({ id: 'leaf-gap-3', side: 1 })),
-  at(114, 13, leaf({ id: 'leaf-shaft-1', side: 1 })),
+  at(114, 13, leaf({ id: 'leaf-shaft-1' })),
   at(110, 10, leaf({ id: 'leaf-shaft-2', side: -1 })),
   at(114, 7, leaf({ id: 'leaf-shaft-3', side: 1 })),
   at(110, 4, leaf({ id: 'leaf-shaft-4', side: -1 })),
@@ -56,9 +62,9 @@ const leaves = [
 // They open when the heart has sung, and stay.
 const sung = [
   // From the trestle up the hoist into the Lamp Room.
-  ...[41, 35, 29, 23].map((row) => at(65, row, leaf({ id: 'leaf-hoist-' + row, side: -1 }))),
-  ...[38, 32, 26].map((row) => at(73, row, leaf({ id: 'leaf-hoist-' + row, side: 1 }))),
-  at(72, 20, leaf({ id: 'leaf-hoist-20', side: 1, dx: 24 })),
+  ...[41, 35, 29, 23].map((row) => at(65, row, leaf({ id: 'leaf-hoist-' + row, side: -1, post: true }))),
+  ...[38, 32, 26].map((row) => at(73, row, leaf({ id: 'leaf-hoist-' + row, side: 1, post: true }))),
+  at(72, 20, leaf({ id: 'leaf-hoist-20', side: 1, dx: 24, post: true })),
   at(66, 17, leaf({ id: 'leaf-hoist-17', side: -1 })),
   // Over the shoulders of the heart to the east balcony.
   at(96, 41, leaf({ id: 'leaf-heart-41', side: 1 })),
@@ -69,8 +75,8 @@ const sung = [
   at(108, 34, leaf({ id: 'leaf-heart-35', side: -1 })),
   // Down through its root.
   at(104, 47, leaf({ id: 'leaf-root-47', side: 1, buried: true })),
-  at(104, 50, leaf({ id: 'leaf-root-50', side: 0 })),
-  at(102, 53, leaf({ id: 'leaf-root-53', side: 0 })),
+  at(104, 50, leaf({ id: 'leaf-root-50', side: 0, hangs: 14 })),
+  at(102, 53, leaf({ id: 'leaf-root-53', side: 0, hangs: 62 })),
 ]
 
 const rock = [

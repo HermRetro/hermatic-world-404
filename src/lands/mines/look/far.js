@@ -164,3 +164,50 @@ export function ledge({ air = airs.night, seed = 0 } = {}) {
     },
   }
 }
+
+/**
+ * One deck from side to side on legs that go down out of sight, and its boards are the ground: for whatever
+ * drives over it. With `gaps` some of its spans have fallen, and it ends in the air on both sides of them.
+ */
+export function deck({ air = airs.near, tall = 260, gaps = 0, seed = 0 } = {}) {
+  const [period, bay] = [1280, 80]
+  return {
+    period,
+    seed,
+    up: 40,
+    down: tall,
+    over: null,
+    under: null,
+    ground: () => 0,
+    *paint({ d, rnd, line }) {
+      const bays = period / bay
+      const lost = Array.from({ length: bays }, () => rnd() < gaps)
+      for (let n = 0; n < bays; n++) {
+        const x = n * bay
+        const [here, before] = [!lost[n], !lost[(n + bays - 1) % bays]]
+        if (here) {
+          d(air.body, x, 1, bay, 6)
+          d(air.rim, x, 0, bay, 1)
+          for (let u = 3; u < bay; u += 9) d(air.shade, x + u, 5, 5, 3)
+          d(air.body, x, 40, bay, 3)
+          line(air.body, x + 4, 40, x + 34, 7, 3)
+          line(air.body, x + bay - 4, 40, x + bay - 34, 7, 3)
+        }
+        if (here !== before) {
+          // The last boards hang over the edge.
+          const way = here ? -1 : 1
+          d(air.body, x + (way < 0 ? -14 : 0), 1, 14, 4)
+          line(air.body, x + way * 10, 3, x + way * 24, 20, 4)
+        }
+        if (!here && !before) continue
+        for (const side of [-1, 1]) line(air.body, x + side * 3, 4, x + side * 11, tall, 5)
+        line(air.rim, x - 5, 8, x - 13, tall, 1)
+        for (let y = 40; y < tall; y += 52) {
+          d(air.body, x - 11, y, 23, 3)
+          line(air.shade, x - 8, y + 3, x + 9, y + 50, 2)
+        }
+        yield
+      }
+    },
+  }
+}

@@ -133,8 +133,27 @@ const painted = (x, y, gap) => {
   return v % 21 === 0 || mod(x + (Math.floor(v / 21) % 2) * 17, 34) === 0 ? '#231d3f' : '#3a2f52'
 }
 
+// The gallery is cut along the beds of the rock, which hang through like cloths. The road under it has been
+// polished by one long flank, at the height of its shoulder, in strokes that never end.
+const worn = (x, y, gap) => {
+  if (gap < 4) return null
+  if (y > 2396) {
+    const v = y - 2428 - 3 * drift(x * 0.006, 4, 51)
+    if (v < 0 || v > 44) return speck(x >> 2, y >> 1, 52) > 0.985 ? '#3d3368' : null
+    const long = drift(x * 0.013, Math.floor(v / 3) * 5, 53)
+    if (Math.floor(v) % 3) return v > 8 && v < 30 ? '#2c2852' : null
+    return long > 0.62 ? '#6a5da0' : long > 0.42 ? '#40386c' : null
+  }
+  const u = Math.abs(mod(x, 208) - 104)
+  const line = y + (u * u) / 190 + 5 * drift(x * 0.02, 3, 54)
+  const n = Math.floor(line / 21)
+  if (line - n * 21 > 1.5 || drift(x * 0.02, n * 9, 55) < 0.4) return null
+  return n % 3 ? '#2b3560' : '#3d4a7a'
+}
+
 export const walls = {
   rock,
+  worn: wall(['#141a34', '#1a213f', '#222849', '#2b2f55'], worn),
   knocks: wall(['#161632', '#1d1c3d', '#25214a', '#2f2957'], counted),
   pipes: wall(['#1b1a3a', '#232048', '#2a2653', '#312c5e'], pipes),
   tides: wall(['#122138', '#162a43', '#1a3350', '#203c5b'], tides),

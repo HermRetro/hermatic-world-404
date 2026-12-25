@@ -4,14 +4,16 @@ import { beam, iron, wheel, wood } from '../../kit/parts/rides/art.js'
 
 // What people have left standing in the mine. It is only looked at; who sits, sleeps or cooks there comes to it.
 const R = Math.round
-const dull = { light: '#8a4650', face: '#5a3142', dark: '#472a3c', deep: '#2c1d30' }
+export const dull = { light: '#8a4650', face: '#5a3142', dark: '#472a3c', deep: '#2c1d30' }
 
-const piece = (w, h, paint, more = {}) => {
+/** A drawing that stands with the middle of its foot on its square. */
+export const piece = (w, h, paint, more = {}) => {
   const kind = decor({ w, h, paint, ...more })
   return (options) => ({ kind, w, h, ...options })
 }
 
-function plank({ d }, x, y, w, h, tones = wood) {
+/** A board or a post with an edge. */
+export function plank({ d }, x, y, w, h, tones = wood) {
   d(ink, x - 1, y - 1, w + 2, h + 2)
   d(tones.dark, x, y, w, h)
   d(tones.face, x, y, w, Math.max(1, h - 1))

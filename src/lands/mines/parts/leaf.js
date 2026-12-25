@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { sprite } from '../../kit/parts/rides/art.js'
-import { drift } from '../../kit/paint/raster.js'
+import * as holds from '../look/holds.js'
 
 // A crystal that grows in the wall like a closed book. The voice of the middle stones opens it: two flat
 // blades, solid from above, that she can jump up through. Four seconds later it folds and lets her down.
@@ -31,29 +31,7 @@ const bud = sprite(10, 16, ({ d }) => {
   d(tip, 5, 1, 1, 2)
 })
 
-// What it grows out of: a boss of rock that stands out of the wall, cracked where the crystal has pushed
-// through, and on it a stem that carries the open blades.
-const boss = sprite(38, 30, ({ d }) => {
-  for (let y = 0; y < 30; y++)
-    for (let x = 0; x < 38; x++) {
-      const [u, v] = [(x - 18.5) / 18, (y - 15) / 14]
-      const far = u * u + v * v + 0.3 * drift(x * 0.22, y * 0.22, 12)
-      if (far > 0.92) continue
-      const lit = -u * 0.8 - v * 1.1 + 0.5 * drift(x * 0.3, y * 0.3, 5)
-      d(far > 0.8 ? '#11172f' : lit > 0.75 ? '#605878' : lit > 0.1 ? '#3a3656' : '#262a4c', x, y, 1, 1)
-    }
-  for (const [x, y, w, h] of [
-    [9, 13, 5, 1],
-    [6, 12, 3, 1],
-    [24, 15, 5, 1],
-    [29, 16, 3, 1],
-    [19, 22, 1, 4],
-    [20, 25, 1, 3],
-  ])
-    d(ink, x, y, w, h)
-  for (let n = 0; n < 9; n++)
-    d(ink, 18.5 - Math.min(5, 8 - Math.abs(n - 4)), 11 + n, 2 * Math.min(5, 8 - Math.abs(n - 4)))
-})
+// On the stem lie the open blades. What it grows out of is drawn in look/holds.js.
 const stem = sprite(16, 13, ({ d }) => {
   for (let y = 0; y < 13; y++) {
     const half = R(7 - y * 0.32)
@@ -96,7 +74,10 @@ const kind = {
   paint(it, b, w) {
     const { side, open } = it
     const foot = it.x + side * 16
-    if (!side && !it.buried) boss(b.ctx, it.x, it.y + 9)
+    if (it.post) holds.post(b.ctx, foot + side * 6, it.y + 11)
+    else if (side && !it.buried) holds.side(b.ctx, foot + side * 13, it.y + 15, { flip: side > 0 })
+    else if (it.hangs) holds.above(b.ctx, it.x, it.y - 2, it.hangs)
+    else if (!side) holds.wall(b.ctx, it.x, it.y + 26)
     if (open < 0.3) {
       const twitch = !w.reduced && w.time - it.twitched < 0.3 ? 1 : 0
       return void (it.buried || bud(b.ctx, side ? foot - side * 3 : it.x + twitch, it.y))
@@ -119,9 +100,11 @@ const kind = {
 /**
  * Its square is the left one of the two it covers when it is open. She stands on the upper line of that row.
  * - `side` the wall it grows from: -1 on its left, 1 on its right, 0 the wall behind
+ * - `post` it grows round a post on that side, `hangs` on roots that many pixels long from above
  * - `buried` nothing is seen of it while it is shut, for there is rock before it
  * - `when` a signal with which it stays open
- * @param {{ side?: number, when?: string, buried?: boolean, [more: string]: any }} options
+ * @param {{ side?: number, when?: string, buried?: boolean, post?: boolean,
+ *   hangs?: number, [more: string]: any }} options
  */
 export const leaf = ({ side = 0, when = 'heart', ...more } = {}) => ({
   kind,

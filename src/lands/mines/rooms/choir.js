@@ -90,6 +90,7 @@ __________________++++++++++++::########
   {
     at: [3, 2],
     name: 'The Drowned Level',
+    air: 'cistern',
     back: 'tides',
     dark: 0.35,
     map: `
