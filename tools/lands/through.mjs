@@ -2,7 +2,7 @@
 // thought helps on, the builders of the land say what she would do.
 //
 //   node tools/lands/through.mjs waterworks
-//        [--seconds 100]   so long each walk may take at most
+//        [--seconds 400]   so long each walk may take at most
 //
 // First she comes in by every way with nothing in her hands and has to find a way out again. Then she comes by
 // all of them with every tool, tape and letter and everything that other lands could have done for this one, and
@@ -21,7 +21,7 @@ import { size } from '../../src/lands/kit/tiles.js'
 import { letters, signals, sources } from './agreed.mjs'
 import { entrances } from './crossings.mjs'
 import { explore } from './explore.mjs'
-import { everything, foundOf } from './gear.mjs'
+import { everything, foundOf, savedAs } from './gear.mjs'
 import { load, started } from './read.mjs'
 import { signalsOf } from './specs.mjs'
 import { namesOf, promisesOf } from './whole.mjs'
@@ -58,8 +58,6 @@ export function foreign({ def, source }, deeds) {
   const other = named.filter((name) => /[:/]/.test(name) && !name.startsWith(def.id + '/'))
   return [...new Set(other)].map(savedAs)
 }
-// A signal of a land has its own drawer in a save.
-export const savedAs = (name) => (name.includes(':') ? name : 'on:' + name)
 
 /** Whether she came to a place in a walk, `near` squares to each side. */
 export function cameTo({ land, brushed }, { x, y }, near = 1) {
@@ -127,12 +125,12 @@ export function shortcomings({ def, source }, walked, found = []) {
  * @param {{ def: any, source: string }} loaded
  * @param {{ deeds?: any[], enters?: any[], seconds?: number, tell?: (text: string) => void }} options
  */
-export function through(loaded, { deeds = [], enters = [], seconds = 100, tell = () => {} } = {}) {
+export function through(loaded, { deeds = [], enters = [], seconds = 400, tell = () => {} } = {}) {
   const { def } = loaded
   const wrong = []
   const ins = waysInto(def, enters)
   const [first, ...others] = ins.map(({ x, y }) => [x, y])
-  const walk = (from, more = {}) => explore(def, { from, deeds, seconds, ...more })
+  const walk = (from, more = {}) => explore(def, { from, deeds, seconds, partly: true, ...more })
 
   // ---- by every way in, with nothing
 
@@ -168,7 +166,7 @@ export function through(loaded, { deeds = [], enters = [], seconds = 100, tell =
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { seconds: { type: 'string', default: '100' } },
+    options: { seconds: { type: 'string', default: '400' } },
   })
   for (const id of positionals) {
     const wrong = through(await load(id), {

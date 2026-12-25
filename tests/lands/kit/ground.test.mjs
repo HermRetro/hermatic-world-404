@@ -22,8 +22,12 @@ const land = (rows, material, other) => ({
 })
 
 /** Every pixel of a cell of the land, as the painter puts it down. */
-async function painted(rows, material = { soft: true, tone: () => rock }, other = material) {
-  const { land: ground } = open(land(rows, material, other), { x: -8900, y: 12300 })
+async function painted(rows, material = { soft: true, tone: () => rock }, other = material, more = {}) {
+  const def = land(rows, material, other)
+  const { look = {}, room = {}, cell: n = 0 } = more
+  Object.assign(def.look, look)
+  Object.assign(def.rooms[0], room)
+  const { land: ground } = open(def, { x: -8900, y: 12300 })
   let pixels = null
   const ctx = new Proxy(
     {},
@@ -41,7 +45,7 @@ async function painted(rows, material = { soft: true, tone: () => rock }, other 
   globalThis.document = /** @type {any} */ ({ createElement: () => ({ getContext: () => ctx }) })
   try {
     const { sitting, cell } = await import('../../../src/lands/kit/paint/ground.js')
-    const from = Math.ceil(ground.left / cell) * cell
+    const from = Math.ceil(ground.left / cell) * cell + n * cell
     for (const _ of sitting(ground, from, ground.top + 48));
   } finally {
     globalThis.document = before
@@ -115,4 +119,42 @@ test('Where two materials meet that mingle, the border between them wanders', as
   }
   assert.equal((await borders(false)).size, 1)
   assert.ok((await borders(true)).size > 6)
+})
+
+test('A pattern that repeats closes at the end of its period without an upright edge', async () => {
+  const [left, repeats] = [-9040, 320]
+  // A pattern that says where it was asked: the place in the land as a colour.
+  const asked = (x) => (0xff000000 | (x - left + 1000)) >>> 0
+  const back = { tone: asked }
+  const pixels = await painted(map('.'), { soft: true, tone: asked }, undefined, {
+    look: { repeats, back },
+  })
+  const from = Math.ceil(left / 256) * 256
+  const place = (x, y) => (pixels[y * 256 + x] & 0xffffff) - 1000
+  const edge = left + repeats - from
+  assert.ok(edge > 60 && edge < 250, 'the line between two periods is in the picture')
+  let [cut, still] = [0, 0]
+  for (let y = 0; y < 256; y++) {
+    // To the right of the line the period begins with the place 0, and what lies left of it goes on to there.
+    assert.equal(place(edge, y), 0)
+    if (place(edge - 1, y) !== -1) cut++
+    if (place(edge - 110, y) === repeats - 110) still++
+  }
+  assert.ok(cut === 0, `cut off in ${cut} rows`)
+  assert.ok(still > 200, 'farther away it is the pattern of the end')
+})
+
+test('A room may have materials of its own for the same signs', async () => {
+  const [plain, own, second] = [0xff000011, 0xff000022, 0xff000033]
+  const looks = { soft: false, tone: () => plain }
+  const materials = { 1: { soft: false, tone: () => own }, 2: { soft: false, tone: () => second } }
+  const rows = map('.')
+  assert.ok((await painted(rows, looks)).includes(plain))
+  const pixels = await painted(rows, looks, undefined, { room: { materials } })
+  assert.ok(pixels.includes(own))
+  assert.ok(!pixels.includes(plain) && !pixels.includes(second))
+  const mixed = await painted(rows.replaceAll('#', '%'), looks, undefined, {
+    room: { materials: { 2: materials[2] } },
+  })
+  assert.ok(mixed.includes(second) || mixed.includes(plain))
 })

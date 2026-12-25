@@ -79,6 +79,10 @@ export function newGame() {
     checkpoint: start,
     atCamp: start,
     saveAge: Infinity,
+    // Whether the last attempt to save failed.
+    unsaved: false,
+    // How often somebody has started over. A save of an earlier round is given up.
+    round: 0,
     phase: 'playing',
     started: false,
     notice: '',
@@ -112,6 +116,8 @@ function arrive(g, p) {
 }
 export function respawn(g) {
   const camp = g.checkpoint
+  // Whatever had her busy is over, the paper she held as well.
+  if (g.wild) g.wild.paper = g.wild.rewinding = null
   if (camp.land) {
     arrive(g, start)
     return lands().visit(g, camp)

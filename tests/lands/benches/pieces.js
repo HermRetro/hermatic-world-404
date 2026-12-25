@@ -53,7 +53,7 @@ const belfry = piece({
   things: {
     c: crate({ id: 'crate' }),
     h: lamp({ id: 'light', hang: true }),
-    s: socket({ id: 'plug', ring: true, hang: true }),
+    s: socket({ id: 'plug', hang: true }),
     v: lever({ id: 'lever', sets: 'pulled' }),
   },
   path: along([

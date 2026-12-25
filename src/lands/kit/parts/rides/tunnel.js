@@ -2,6 +2,7 @@ import * as art from './art.js'
 import { ride } from '../../ride.js'
 import { footAt, openAt, surfaceFrom } from './path.js'
 import { ink, violet, rose, peach, cream } from '../../../../art/brush.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -35,7 +36,7 @@ export const tunnel = ride({
   h: 26,
   rooted: true,
   clings: true,
-  word: 'Crawl in',
+  word: prompts.crawlIn,
   stance: 'lie',
   bore: { w: 36, h: 27, open: true },
   hidden: true,

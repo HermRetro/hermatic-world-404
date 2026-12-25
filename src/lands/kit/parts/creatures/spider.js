@@ -35,6 +35,8 @@ const shut = pose(
 
 const kind = animal('spider', {
   layer: 2,
+  // Whoever comes rushing at it. A leap straight up beside it is how one gets on.
+  alarms: (h) => Math.abs(h.vx) > 110,
   box: (it) => ({
     left: Math.round(it.x) - 11,
     right: Math.round(it.x) + 11,

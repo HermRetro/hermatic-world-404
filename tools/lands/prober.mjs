@@ -23,6 +23,20 @@ export const weighs = (it) => /\bw\.load\(/.test(String(it.kind.step))
 /** It takes a load from her hands. */
 export const takes = (it) => it.kind.wants?.length > 2 && !loose(it)
 
+// What something is that is more than a picture: she uses it, stands on it, is stopped or moved by it, or it notices
+// what she does near it.
+const lively = [
+  ...['use', 'touch', 'hear', 'wants', 'seat', 'kindle', 'rests', 'summon'],
+  ...['box', 'floor', 'rope', 'pool', 'push', 'landed', 'bumped'],
+]
+/** It is only there to be looked at, like a lamp on a high beam. */
+export const scenery = (it) =>
+  !lively.some((hook) => it.kind[hook]) &&
+  it.weight === undefined &&
+  // A find has a name that the whole world knows it by.
+  !it.name.includes(':') &&
+  !wiresOf(it).sets.length
+
 /** Whether this is somebody with a list of things to say. For others `says` is only the word beside E. */
 const tells = (it) => Array.isArray(it.says) && it.says.length > 0
 
@@ -175,8 +189,11 @@ export function prober(w, land, gear, views) {
     // A thing that asks for more than a push of the button is taken to be solved once she can try it, and
     // people to say in the end what they have to say.
     const open = tells(it) || !takes(it)
+    // What had no word for her where she stood is not hers to solve from there. The place of a letter says what it
+    // needs instead: whoever it is for takes that from her.
+    const answers = !told.mute || !!it.needs
     const given =
-      it.kind.use && !loose(it) && open && !lacks(it).length
+      it.kind.use && !loose(it) && open && answers && !lacks(it).length
         ? offers(it, signals).filter((name) => !told.sets.has(name) && !told.brief.has(name))
         : []
     return { ...told, given, moved: count() + views.list.length > before }

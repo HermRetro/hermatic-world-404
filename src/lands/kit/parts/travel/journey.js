@@ -4,6 +4,7 @@ import { wayOut } from './deck.js'
 import { alongLegs, atHalt, startLegs } from './legs.js'
 import { decide, offer } from './choose.js'
 import { learn, placeOf, stopNamed } from './stops.js'
+import { prompts } from '../../../words.js'
 
 // Her journey from one stop to another. She gets in, chooses, and is on the way until she stands on her
 // own feet again: on a line all the way, or into a cloud or a tunnel, where the place around her changes
@@ -79,9 +80,9 @@ export function getIn(car, w, h) {
 }
 
 const words = {
-  choose: (trip) => (trip.row.list.length ? 'Go' : null),
-  legs: () => 'Ring',
-  halt: () => 'Get out',
+  choose: (trip) => (trip.row.list.length ? prompts.go : null),
+  legs: () => prompts.ring,
+  halt: () => prompts.getOut,
 }
 
 function travel(car, w, h, input, dt) {

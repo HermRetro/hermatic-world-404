@@ -1,8 +1,8 @@
 // Scene modules cache their drawing surfaces at import time.
 import { compose, scene } from './native/layers.mjs'
 import { paint, resize, crossing, facing, upright } from './scene/render.js'
-import { action, advance, newGame, percent, respawn } from './game/index.js'
-import { clearProgress, loadProgress, recordEvent, saveUnseen } from './game/progress.js'
+import { action, advance, percent, respawn } from './game/index.js'
+import { loadProgress, recordEvent, saveUnseen, startOver } from './game/progress.js'
 import { setTime } from './nature/simulation.js'
 import { sunsetHour } from './nature/sun.js'
 import { regions } from './trails/atlas.js'
@@ -37,8 +37,7 @@ export default function create({ canvas }) {
     if (which === 'continue') return show('')
     if (which !== 'again') return
     if (panel !== 'confirm') return show('confirm')
-    clearProgress(storage)
-    game = newGame()
+    game = startOver(game, storage)
     resize(game, true)
     show('')
   }
