@@ -144,7 +144,7 @@ function gap(b, x, y, wide, c) {
 }
 
 /** Bank behind bank. `rocks` lets three needles stand in it that are tied to each other,
- * `holes` are where one can see through it. */
+ * `holes` are where one can see through it, `folds` how many heaps still show in the shade far below. */
 export function banks({
   c,
   rows = 2,
@@ -153,6 +153,7 @@ export function banks({
   many = 11,
   rocks = false,
   holes = [],
+  folds = 0,
   seed = 0,
   down = 300,
 }) {
@@ -202,6 +203,17 @@ export function banks({
         for (let x = (v * 7) % 13; x < period; x += 13)
           if (b.rnd() < v / 90) b.d(c.deep, x, rows * 34 + 20 + v, 13, 3)
       b.d(c.deep, 0, rows * 34 + 110, period, down)
+      const dim = { rim: c.body, lit: c.shade, body: c.shade, shade: c.deep }
+      for (let n = 0; n < folds; n++) {
+        const x = ((n + 0.3 + 0.4 * b.rnd()) * period) / folds
+        const foot = rows * 34 + 120 + ((n * 67) % 170)
+        // The farther down, the less there is of them.
+        heap(b, x, foot, wide * (0.6 + 0.5 * b.rnd()), 30 + 14 * b.rnd(), {
+          ...dim,
+          rim: foot > 250 ? c.shade : c.body,
+        })
+        yield
+      }
       for (const x of holes) gap(b, x, 48, 62, c)
     },
   }

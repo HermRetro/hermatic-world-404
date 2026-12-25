@@ -1,5 +1,6 @@
 import { toward } from '../../../kit/numbers.js'
 import { size } from '../../../kit/tiles.js'
+import { calm, seen } from '../../behind/calm.js'
 import { tailed } from './body.js'
 
 // Long before anybody calls it, it goes by. Where the sky is widest, over the gulf and from the meadow, something as
@@ -9,11 +10,13 @@ const [first, seldom] = [9, 270]
 const [pace, frightened] = [21, 6]
 // Squares of the land from which there is enough sky, and the height it keeps over her there.
 const wide = [
+  // Between the rocks at the jetty, for whoever has just arrived.
+  { from: [58, 40], to: [72, 57], over: 104 },
   { from: [100, 20], to: [166, 62], over: 96 },
   { from: [203, 0], to: [280, 34], over: 60 },
 ]
 /** How large it is and how much of the evening lies between, before she has been on its back and after. */
-const nearness = (it, w) => (w.on(it.land, 'whale') ? [0.75, 0.8] : [0.5, 0.5])
+const nearness = (it, w) => (w.on(it.land, 'whale') ? [0.75, 0.92] : [0.5, 0.8])
 
 const place = ({ land }, h) => {
   const [col, row] = [(h.x - land.left) / size, (h.y - land.top) / size]
@@ -27,6 +30,7 @@ export function start(it) {
 
 export function step(it, w, dt) {
   const h = w.hero
+  if (it.pass || it.phase !== 'away') seen(it.land, w)
   if (it.pass) {
     const { pass } = it
     pass.age += dt
@@ -39,7 +43,7 @@ export function step(it, w, dt) {
   const here = place(it, h)
   if (it.phase !== 'away' || !here || h.old) return
   it.lull -= dt
-  if (it.lull > 0) return
+  if (it.lull > 0 || !calm(it.land, w)) return
   const [scale, clear] = nearness(it, w)
   it.lull = seldom
   it.pass = {

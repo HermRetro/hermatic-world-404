@@ -67,6 +67,9 @@ const skies = {
 }
 Object.assign(signs, skies)
 
+/** What is at a spot of a flag, for whoever paints one from something else than cloth. */
+export const spotOf = (name, u, v) => signs[name](u, v)
+
 /** The ten that can be hoisted, in the order in which they lie on the pegs. */
 export const words = ['she', 'kettle', 'balloon', 'kite', 'ship', 'up', 'come', 'hold', 'where', 'not']
 

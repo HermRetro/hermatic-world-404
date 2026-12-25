@@ -1,6 +1,8 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../art/brush.js'
 import { backdrop } from '../kit/behind/index.js'
+import { actors, front, stages } from './behind/index.js'
+import { far, mid, near, under } from './behind/tones.js'
 import { hours } from './hours.js'
 import { farSwimmer } from './parts/swimmer/swimmer.js'
 import { banks, heap, milk, streaks } from './look/clouds.js'
@@ -10,66 +12,6 @@ import { farBridge, farLantern } from './secrets/lantern.js'
 // is there three times, for the night, for both ends of the day and for the day.
 const R = Math.round
 const row = (n) => -1916 + 16 * n
-
-const far = {
-  night: { rim: '#3a4a78', lit: '#2f3d69', body: '#28345e', shade: '#222d54', deep: '#1e294e' },
-  dusk: { rim: '#f0b78c', lit: '#b98a93', body: '#8a7296', shade: '#6f6590', deep: '#5d5a88' },
-  day: { rim: '#fff3e0', lit: '#e6e6e6', body: '#c6d0dc', shade: '#aebbd0', deep: '#a0b0ca' },
-}
-const mid = {
-  night: {
-    ...{ rim: '#34436f', lit: '#27335c', body: '#202b50', shade: '#1b2546', deep: '#18213f' },
-    ...{ rock: '#141c38', stone: '#1e294c', edge: '#3f4d7c', moss: '#24505f', rope: '#3f4d7c' },
-    ...{ lamp: '#ffcc87', flag: '#7a3344' },
-    // Ground, trees, road and lamps far below.
-    down: ['#0a1022', '#0e1730', '#1f2b50', '#ffcc87'],
-  },
-  dusk: {
-    ...{ rim: '#ed965b', lit: '#a7727f', body: '#735e86', shade: '#58517d', deep: '#484874' },
-    ...{ rock: '#33345f', stone: '#4a4672', edge: '#c57351', moss: '#4a6d78', rope: '#5c4668' },
-    ...{ lamp: '#ffe3a8', flag: '#e17c50' },
-    // Ground, trees, road and lamps far below.
-    down: ['#1b2348', '#20305a', '#4a4672', '#ffcc87'],
-  },
-  day: {
-    ...{ rim: '#ffffff', lit: '#dfe3da', body: '#b3c0d4', shade: '#94a4c2', deep: '#8496b8' },
-    ...{ rock: '#53628f', stone: '#6d7ca6', edge: '#a9b6cf', moss: '#63a68e', rope: '#6f7ba0' },
-    ...{ lamp: '#fff3bb', flag: '#e17c50' },
-    // Ground, trees, road and lamps far below.
-    down: ['#2f5b78', '#2f6f73', '#8d93ab', '#ead9b4'],
-  },
-}
-const near = {
-  night: {
-    rim: '#2c3963',
-    lit: '#1f2a50',
-    body: '#192244',
-    shade: '#151d3b',
-    deep: '#121933',
-    belly: '#1b2546',
-  },
-  dusk: {
-    rim: '#c57351',
-    lit: '#83607f',
-    body: '#574e7c',
-    shade: '#424470',
-    deep: '#363c65',
-    belly: '#5a4468',
-  },
-  day: {
-    rim: '#fff3bb',
-    lit: '#cdd7dd',
-    body: '#94a6c4',
-    shade: '#7889b0',
-    deep: '#6a7ba4',
-    belly: '#8496b8',
-  },
-}
-const under = {
-  night: { veil: '#1b2f5299', ray: '#3f4d7c22' },
-  dusk: { veil: '#7e8bb377', ray: '#ffcc8716' },
-  day: { veil: '#dfe3da88', ray: '#fff3bb1c' },
-}
 
 // How far she is under the clouds: nothing at the floor of the Lee, all of it in the nets.
 const below = ({ hero }) => Math.max(0, Math.min(1, (hero.y - row(59)) / 100))
@@ -85,31 +27,51 @@ const daily = (name, tones, art, place) =>
 
 export const layers = [
   ...daily('streaks', far, (c) => streaks({ c, seed: 3 }), { depth: 0.96, y: row(40), drift: 1 }),
-  ...daily('far', far, (c) => banks({ c, rows: 2, high: 40, wide: 70, many: 12, seed: 5 }), {
+  ...daily('far', far, (c) => banks({ c, rows: 2, high: 40, wide: 70, many: 12, folds: 7, seed: 5 }), {
     depth: 0.92,
     y: row(36),
     drift: 1.5,
   }),
+  stages.bank,
   ...daily(
     'rocks',
     mid,
-    (c) => banks({ c, rows: 2, high: 52, wide: 96, many: 9, rocks: true, holes: [40, 700], seed: 11 }),
+    (c) =>
+      banks({
+        c,
+        rows: 2,
+        high: 52,
+        wide: 96,
+        many: 9,
+        rocks: true,
+        holes: [40, 700],
+        folds: 9,
+        seed: 11,
+      }),
     { depth: 0.8, y: row(45) },
   ),
+  stages.rope,
   ...daily('bridge', mid, farBridge.art, farBridge.place),
   farLantern.layer,
-  ...daily('near', near, (c) => banks({ c, rows: 1, high: 60, wide: 130, many: 8, seed: 17 }), {
-    depth: 0.5,
-    y: row(66),
-    drift: 5,
-  }),
+  ...daily(
+    'near',
+    near,
+    (c) => banks({ c, rows: 1, high: 60, wide: 130, many: 8, folds: 8, seed: 17 }),
+    {
+      depth: 0.5,
+      y: row(66),
+      drift: 5,
+    },
+  ),
+  stages.brink,
   ...daily('milk', under, (c) => milk({ c, seed: 2 }), { depth: 0.6, y: row(72) }).map((one) => ({
     ...one,
     shows: (w) => one.shows(w) * below(w),
   })),
+  stages.near,
 ]
 
-export const behind = backdrop({ layers, actors: [farLantern.actor] })
+export const behind = backdrop({ layers, actors: [...actors, farLantern.actor], front })
 
 // The old road paints its woods behind everything. Up here there is nothing beside the harbour but sky, so they
 // are taken out, and the clouds go on past its ends as far as anybody sees from there.
