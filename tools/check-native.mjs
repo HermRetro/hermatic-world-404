@@ -68,8 +68,21 @@ try {
       execFileSync(resolve('dist', manifest.entry), ['--replay', file], { timeout: 240000 }),
     )
   }
-  const lake = replay([{ keys: 2, frames: 304 }, { frames: 5 }, { keys: 32, frames: 1 }, { frames: 1 }])
-  assert.equal(lake.checkpoints.at(-1).errands, 1)
+  // The reed bed, the stone form and the little pier are three stops before the ferry.
+  const jobs = []
+  const stops = []
+  for (const frames of [288, 16, 46]) {
+    jobs.push({ keys: 2, frames }, { frames: 5 })
+    stops.push(jobs.length - 1)
+    jobs.push({ keys: 32, frames: 1 }, { frames: 1 })
+  }
+  const lake = replay([...jobs, { keys: 2, frames: 16 }, { frames: 5 }]).checkpoints
+  assert.deepEqual(
+    stops.map((i) => lake[i].action),
+    ['Cut reeds', 'Bind reeds', 'Set sail'],
+  )
+  assert.equal(lake.at(-1).errands, 3)
+  assert.equal(lake.at(-1).action, 'Voyage')
   const cabin = replay([{ keys: 1, frames: 54 }, { frames: 4 }, { keys: 32, frames: 1 }, { frames: 30 }])
   assert.equal(cabin.checkpoints.at(-1).room, 'cabin')
   // Hold right until the very end of the road. The bell calls her down
