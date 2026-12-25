@@ -3,7 +3,7 @@ import { brush } from '../../../../art/brush.js'
 import { emit, shining } from '../../../../lighting/lights.js'
 import { portraitOf } from '../../../portrait.js'
 import { sense } from '../../body.js'
-import { seen } from '../../paint/flood.js'
+import { doubled, seen } from '../../paint/flood.js'
 import { openings } from '../../paint/openings.js'
 import { speck } from '../../paint/raster.js'
 import { size, leftOf, topOf } from '../../tiles.js'
@@ -13,6 +13,8 @@ import { size, leftOf, topOf } from '../../tiles.js'
 // painted after that; so the picture is right, and it costs no second look at anything.
 const R = Math.round
 const after = 100
+// Even what else lies far behind comes after the picture when it is set apart.
+const apart = after + 50
 const calm = 1.5
 const reach = 48
 // The skin of the water stays free.
@@ -53,7 +55,7 @@ function setApart(it, w) {
     } else if (known) known.way = way
     else {
       it.apart.set(one, { layer: one.layer, way })
-      one.layer = after + (one.layer ?? one.kind.layer ?? 0)
+      one.layer = apart + (one.layer ?? one.kind.layer ?? 0)
     }
   }
 }
@@ -117,8 +119,8 @@ function take(it, b, w, t) {
   const width = right - left
   const ink = sheetFor(it, Math.ceil(ctx.canvas.width), it.deep)
   it.view = { left, right, deep, whole: Math.min(it.deep, surface - view.top) }
-  it.shine = shining(ctx).filter(
-    ({ x, y }) => x + view.left > left && x + view.left < right && y + view.top < surface,
+  it.shine = shining(ctx).filter(({ x, y }) =>
+    doubled(it, w, { left, right, deep }, x + view.left, y + view.top),
   )
   ink.setTransform(1, 0, 0, 1, 0, 0)
   ink.globalCompositeOperation = 'source-over'

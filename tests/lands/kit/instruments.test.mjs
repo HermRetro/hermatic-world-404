@@ -665,6 +665,31 @@ test('Lands are told when something is wound, hums or is real, each time once', 
   assert.deepEqual(told, ['wound', 'hums', 'real'])
 })
 
+test('What an outline becomes is asked like a thing: where it stands, and in which land', () => {
+  const game = start(20, dark, ['item:ink'])
+  const { w, run, land } = game
+  const lines = [
+    [
+      [0, 0],
+      [20, 0],
+    ],
+  ]
+  let asked = null
+  const becomes = {
+    paint() {},
+    light(it) {
+      asked = [it.land === land, it.name, it.x, it.y]
+      return null
+    },
+  }
+  const spot = at(20, dark)
+  w.add(land, { ...outline({ id: 'x', lines, ring: [4, -10], becomes }), ...spot })
+  run('', 2)
+  run('use')
+  run('', seconds(2))
+  assert.deepEqual(asked, [true, 'x', spot.x, spot.y])
+})
+
 test('A ring may have rock of its own, and may forget its lens with the save', () => {
   const game = start(20, dark)
   const { w, run, land, thing } = game
