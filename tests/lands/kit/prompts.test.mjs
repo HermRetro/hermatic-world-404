@@ -4,7 +4,7 @@ import { action } from '../../../src/game/index.js'
 import { keys } from '../../helpers/keys.mjs'
 import { setTime } from '../../../src/nature/simulation.js'
 import { landPack } from '../../../src/stream/rules.js'
-import { floorAt } from '../../../src/trails/atlas.js'
+import { floorAt, summit } from '../../../src/trails/atlas.js'
 import { open } from '../../helpers/land.mjs'
 import { slow } from '../../helpers/slow.mjs'
 
@@ -19,6 +19,21 @@ test('The way to the pool leaves the high note of its plank in sight', (t) => {
   const [[u, v]] = keys(page, g)
   assert.equal(u, x)
   assert.ok(v + 11 < g.hero.y - 88)
+})
+
+test('The Observatory marks the same place to check the cartridges and restore the tower', (t) => {
+  const page = slow({ price: 0 })
+  t.after(page.end)
+  const { g, run } = open('road', { x: summit.x, y: summit.y - 6 })
+  run('', 10)
+  assert.equal(action(g), 'Check')
+  const at = keys(page, g)
+  assert.deepEqual(at, [[summit.x, summit.y - 59]])
+  g.carts = new Set([0, 1, 3])
+  assert.equal(action(g), 'Restore')
+  assert.deepEqual(keys(page, g), at)
+  run('use')
+  assert.ok(g.restored)
 })
 
 test('On a narrow screen the sign stays on the visible part of the glass', (t) => {
