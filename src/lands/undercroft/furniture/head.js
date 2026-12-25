@@ -40,4 +40,4 @@ function disc({ d }, w, h) {
   d(low, w - 34, 9, 1, 3)
 }
 
-export const head = [piece(59, 65, 87, 32, disc, { layer: 1 })]
+export const head = [piece(59, 65, 86, 32, disc, { layer: 1 })]

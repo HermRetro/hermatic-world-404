@@ -1,6 +1,7 @@
 import { backing } from '../../kit/paint/matter.js'
 import { drift, speck, tint } from '../../kit/paint/raster.js'
 import { front, heap, parts } from './house.js'
+import { printed, prints } from './prints.js'
 import { xOf, yOf } from './where.js'
 import { houses, sill, tall as glazed } from './windows.js'
 
@@ -27,7 +28,7 @@ function wall(tones, mark = (_x, _y, _gap) => -1, more = []) {
  * The inside of a house. `floor` is the side its floor was on, `storeys` where floors were: columns or rows.
  * `tones` are the paper from dark to light, `wood` the panels below it.
  */
-function papered({ floor, storeys, tones, wood, motif = 0, tall = 96, panel = 22, windows = null }) {
+function papered({ floor, storeys, tones, wood, print = null, tall = 96, panel = 22, windows = null }) {
   const c = palette(tones)
   const faded = tint(blend(tones[0], tones[1]))
   const w = palette(wood)
@@ -69,11 +70,8 @@ function papered({ floor, storeys, tones, wood, motif = 0, tall = 96, panel = 22
     }
     const s = mod(along, 24)
     const worn = drift(x * 0.021, y * 0.026, 41) > 0.77
-    if (
-      motif &&
-      Math.abs(s - 12) + Math.abs(mod(up + (Math.floor(along / 24) % 2) * 14, 28) - 14) < motif
-    )
-      return c[3]
+    const sign = print ? printed(print, Math.floor(along), Math.floor(up)) : '.'
+    if (sign !== '.') return c[sign === '#' ? 3 : 0]
     if (s === 0 || s === 2) return c[worn ? 1 : 2]
     return worn ? faded : c[s > 12 ? 2 : 1]
   }
@@ -282,15 +280,15 @@ function store(x, y, gap) {
 const plum = ['#33233f', '#3e2a4b', '#483155', '#6d4a66']
 const wood = ['#2d1c38', '#4b2e47', '#5a3850', '#8a5a5c']
 
-const three = papered({ ...houses.three, windows: houses.three, tones: ['#3a2a44', '#48334e', '#523a57', '#7d5a68'], wood, motif: 5 }) // prettier-ignore
-const post = papered({ ...houses.post, windows: houses.post, tones: ['#3b2b3f', '#4b3648', '#573f50', '#86625e'], wood, motif: 4, tall: 200 }) // prettier-ignore
-const eleven = papered({ ...houses.eleven, windows: houses.eleven, tones: ['#262b46', '#2f3753', '#38425f', '#586a80'], wood, motif: 5 }) // prettier-ignore
-const school = papered({ ...houses.school, windows: houses.school, tones: ['#2b3547', '#364455', '#405061', '#5f7478'], wood, panel: 40, tall: 400 }) // prettier-ignore
-const inn = papered({ ...houses.inn, windows: houses.inn, tones: ['#3a2740', '#4a3047', '#573a4e', '#8a5f5a'], wood, panel: 30 }) // prettier-ignore
-const quiet = papered({ floor: 'down', storeys: [94], tones: ['#2f2a49', '#363053', '#3d365c', '#4d4570'], wood: ['#231c38', '#332a4c', '#3b3156', '#574a72'] }) // prettier-ignore
-const four = papered({ floor: 'down', storeys: [19], tones: ['#2d3150', '#363b5c', '#3f4669', '#6b7090'], wood, motif: 3 }) // prettier-ignore
-const kitchen = papered({ floor: 'down', storeys: [50], tones: ['#4a3042', '#5c3c4a', '#6a4750', '#a37462'], wood, motif: 4, panel: 16 }) // prettier-ignore
-const shop = papered({ ...houses.shop, windows: houses.shop, tones: ['#2f2747', '#392f53', '#43385e', '#695779'], wood, panel: 26 }) // prettier-ignore
+const three = papered({ ...houses.three, windows: houses.three, tones: ['#3a2a44', '#48334e', '#523a57', '#7d5a68'], wood, print: prints.lozenge }) // prettier-ignore
+const post = papered({ ...houses.post, windows: houses.post, tones: ['#3b2b3f', '#4b3648', '#573f50', '#86625e'], wood, tall: 200, print: prints.envelope }) // prettier-ignore
+const eleven = papered({ ...houses.eleven, windows: houses.eleven, tones: ['#262b46', '#2f3753', '#38425f', '#586a80'], wood, print: prints.umbrella }) // prettier-ignore
+const school = papered({ ...houses.school, windows: houses.school, tones: ['#2b3547', '#364455', '#405061', '#5f7478'], wood, panel: 40, tall: 400, print: prints.apple }) // prettier-ignore
+const inn = papered({ ...houses.inn, windows: houses.inn, tones: ['#3a2740', '#4a3047', '#573a4e', '#8a5f5a'], wood, panel: 30, print: prints.jug }) // prettier-ignore
+const quiet = papered({ floor: 'down', storeys: [94], tones: ['#2f2a49', '#363053', '#3d365c', '#4d4570'], wood: ['#231c38', '#332a4c', '#3b3156', '#574a72'], print: prints.ears }) // prettier-ignore
+const four = papered({ floor: 'down', storeys: [19], tones: ['#2d3150', '#363b5c', '#3f4669', '#6b7090'], wood, print: prints.star }) // prettier-ignore
+const kitchen = papered({ floor: 'down', storeys: [50], tones: ['#4a3042', '#5c3c4a', '#6a4750', '#a37462'], wood, panel: 16, print: prints.sprig }) // prettier-ignore
+const shop = papered({ ...houses.shop, windows: houses.shop, tones: ['#2f2747', '#392f53', '#43385e', '#695779'], wood, panel: 26, print: prints.moth }) // prettier-ignore
 
 /**
  * Which wall is where: columns and rows, the later one wins. Everywhere else there is earth.

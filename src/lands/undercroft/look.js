@@ -2,6 +2,7 @@ import { fittings, growth } from '../kit/paint/fittings.js'
 import { joined } from './look/boards.js'
 import { broken, corbels, hanging, level } from './look/edges.js'
 import { materials } from './look/ground.js'
+import { household } from './look/sunk.js'
 import { back } from './look/walls.js'
 
 // Everything here was a house or a street. Lilac plaster, grey cobbles, warm wood, and light only from windows
@@ -10,6 +11,7 @@ export const look = {
   materials,
   back,
   passes: [
+    household,
     broken,
     level,
     corbels,

@@ -94,13 +94,76 @@ export function hanging(b, s) {
   if (!s.open(0, 3)) return
   b.d(ink, x - 1, y, 3, long)
   b.d('#6f6680', x, y, 1, long)
-  if (pick < 0.05) {
-    b.disk(ink, x, y + long + 3, 4)
-    b.disk('#857a9f', x, y + long + 3, 3)
-    b.disk('#cfc5d2', x - 1, y + long + 2, 1)
-  } else if (pick < 0.09) {
-    b.d(ink, x - 5, y + long, 11, 8)
-    b.d('#694459', x - 4, y + long + 1, 9, 6)
-    b.d('#c57351', x - 4, y + long + 1, 9, 1)
-  }
+  things[Math.floor((pick / 0.16) * things.length)]?.(b, x, y + long)
 }
+
+/** What came down as far as its string let it. `x`, `y` is the end of the string. Some hold nothing any more. */
+const things = [
+  // A ball
+  ({ disk }, x, y) => {
+    disk(ink, x, y + 3, 4)
+    disk('#857a9f', x, y + 3, 3)
+    disk('#cfc5d2', x - 1, y + 2, 1)
+  },
+  // A small box
+  ({ d }, x, y) => {
+    d(ink, x - 5, y, 11, 8)
+    d('#694459', x - 4, y + 1, 9, 6)
+    d('#c57351', x - 4, y + 1, 9, 1)
+  },
+  null,
+  // A boot by its laces
+  ({ d }, x, y) => {
+    d(ink, x - 3, y, 6, 10)
+    d(ink, x - 3, y + 6, 11, 5)
+    d('#694459', x - 2, y + 1, 4, 9)
+    d('#694459', x - 2, y + 7, 9, 2)
+    d('#8a4a5b', x - 2, y + 1, 4, 1)
+    d('#b8a6b8', x - 2, y + 9, 9, 1)
+  },
+  // A key
+  ({ d, disk }, x, y) => {
+    disk(ink, x, y + 3, 4)
+    d(ink, x - 2, y + 6, 6, 11)
+    disk('#6c628a', x, y + 3, 3)
+    disk(ink, x, y + 3, 1)
+    d('#6c628a', x, y + 6, 1, 10)
+    for (const v of [11, 14]) d('#6c628a', x + 1, y + v, 2)
+  },
+  // A cup by its handle
+  ({ d }, x, y) => {
+    d(ink, x - 1, y, 3, 4)
+    d(ink, x - 6, y + 2, 9, 9)
+    d('#a9a0bd', x, y, 1, 4)
+    d('#a9a0bd', x - 5, y + 3, 7, 7)
+    d('#5f7478', x - 5, y + 5, 7, 1)
+    d('#cfc5d2', x - 5, y + 3, 1, 7)
+  },
+  // A socket, two wires, no lamp
+  ({ d }, x, y) => {
+    d(ink, x - 3, y, 7, 6)
+    d('#8a5236', x - 2, y + 1, 5, 4)
+    d('#6f6680', x - 1, y + 6, 1, 5)
+    d('#c57351', x + 1, y + 6, 1, 4)
+  },
+  null,
+  // An umbrella that was hung up to dry
+  ({ d }, x, y) => {
+    d('#b9743f', x, y, 1, 4)
+    for (let v = 0; v < 17; v++) {
+      const half = v < 3 ? v : 4 - (v >> 2)
+      d(ink, x - half - 1, y + 3 + v, 2 * half + 3)
+      if (half >= 0) d(v % 5 === 4 ? '#5f2c40' : '#8a4a5b', x - half, y + 3 + v, 2 * half + 1)
+    }
+    d('#a9a0bd', x, y + 20, 1, 2)
+  },
+  // A birdcage. The door is open.
+  ({ d }, x, y) => {
+    d(ink, x - 6, y + 2, 13, 14)
+    d('#272146', x - 5, y + 3, 11, 12)
+    for (const u of [-5, -2, 1, 5]) d('#857a9f', x + u, y + 3, 1, 12)
+    d('#857a9f', x - 3, y + 1, 7)
+    d('#857a9f', x - 6, y + 15, 13)
+    d('#cfc5d2', x + 6, y + 8, 4, 1)
+  },
+]
