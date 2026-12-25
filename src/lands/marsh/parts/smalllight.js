@@ -113,7 +113,7 @@ function leads(it, w, dt) {
   move(it, place.x, place.y, dt)
   if (it.s >= whole && !it.ended) {
     it.ended = true
-    w.noise('hush', it.x, it.y, { volume: 0.5 })
+    w.noise('gleam-light', it.x, it.y, { volume: 0.34, pitch: 0.5 })
   }
 }
 

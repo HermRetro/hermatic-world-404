@@ -1,3 +1,4 @@
+import { makeRoom } from '../sound.js'
 import { ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
@@ -39,6 +40,7 @@ function play(it, w) {
   const beat = Math.floor(it.part * 16)
   if (beat === it.beat) return
   it.beat = beat
+  makeRoom(it, w, 420)
   const note = tune[((beat % 16) + 16) % 16]
   const how = { range: 420, volume: 0.6 * Math.min(1, it.speed * round) }
   w.noise('music-box', it.x, it.y - 110, { ...how, note })

@@ -1,5 +1,22 @@
 import { airs } from '../sound/airs.js'
 
+// Only the first footfall of an approaching bird takes a bar away.
+export const sound = {
+  silent(w, { state }) {
+    if (w.hero.old) return false
+    return w.time < state.stillUntil || (w.time >= state.beforeStep && w.time < state.footDown)
+  },
+}
+
+export function music(w, land) {
+  if (!w.hero.old && w.on(land, 'low')) return { mix: 0 }
+  return { mix: w.time < land.state.quieterUntil ? 0.16 : 1 }
+}
+
+export function makeRoom(it, w, range) {
+  if (Math.hypot(w.hero.x - it.x, w.hero.y - it.y) < range) it.land.state.quieterUntil = w.time + 1.5
+}
+
 // What one hears without looking. There is hardly any music here, and in some places none: where something has a
 // note of its own, or where somebody is asleep. Frogs keep time; two of them agree, a third does not.
 const frogs = [
@@ -114,13 +131,7 @@ const heard = {
   'the long water': {
     music: 0.55,
     air: over(
-      [
-        ...shore,
-        ['creak', 11, 0.25],
-        ['behind:bell', 29, 0.5],
-        ['bubble', 13, 0.4],
-        ['frog', 14.64, 0.4, 'night'],
-      ],
+      [...shore, ['creak', 11, 0.25], ['bubble', 13, 0.4], ['frog', 14.64, 0.4, 'night']],
       [520, 0.7, 0.034],
     ),
   },
@@ -214,7 +225,7 @@ const heard = {
     music: 0,
     air: over(
       [
-        ['bough', 13, 0.35],
+        ['creak', 11, 0.55],
         ['wood', 19, 0.3],
         ['behind:great-breath', 23, 0.4],
       ],
@@ -223,7 +234,7 @@ const heard = {
   },
   'frog hall': {
     music: 0.3,
-    air: over([...frogs, ['cricket', 1.9, 0.6, 'night'], ['fish', 19, 0.4], ...shore]),
+    air: over([['cricket', 1.9, 0.6, 'night'], ['fish', 19, 0.4], ...shore]),
   },
   // What sounds here is the rain.
   'the rain cellar': {

@@ -1,3 +1,4 @@
+import { makeRoom } from '../sound.js'
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
@@ -141,6 +142,7 @@ export const silent = (it, w) => w.on(it.land, 'low')
 /** One note. Poked, it counts for the choir; when they rehearse by themselves it is only heard and seen. */
 export function sing(it, w, asked = false) {
   if (silent(it, w)) return
+  makeRoom(it, w, 240)
   it.puff = 1
   w.play(it, it.note, {
     name: asked ? 'croak' : 'verse',

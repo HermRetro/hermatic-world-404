@@ -13,13 +13,15 @@ import { firstKept, firstPuzzles } from './puzzles/index.js'
 import { secondKept, secondPuzzles } from './puzzles/second.js'
 import { inTheWater } from './parts/inthewater.js'
 import { rooms } from './rooms/index.js'
-import { withAirs } from './sound.js'
+import { music, sound, withAirs } from './sound.js'
 import { waters } from './water.js'
 
 export default {
   id: 'marsh',
   at: [-8400, -316],
   rooms: withAirs(rooms),
+  sound,
+  music,
   look: {
     ...look,
     backdrop: (ctx, scene) => ownCountry(ctx, scene, () => behind.paint(ctx, scene)),

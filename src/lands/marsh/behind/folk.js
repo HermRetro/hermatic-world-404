@@ -113,6 +113,7 @@ const row = {
   step(it, w, dt) {
     // Hers goes up: she holds it overhead, and they have seen it.
     const up = w.gear.tools.umbrella.open > 0.5
+    if (up && !it.tip) sound(it, w, 'rain', { volume: 0.6, pitch: 0.72 })
     it.tip = toward(it.tip, up ? 1 : 0, dt * 2)
     it.missing = toward(it.missing, it.age > 24 ? 1 : 0, dt * 0.5)
     const rains = /rain|storm/.test(w.weather())

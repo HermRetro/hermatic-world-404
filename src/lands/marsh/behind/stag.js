@@ -1,6 +1,6 @@
 import { hull, limb, once, poses, smooth } from '../../kit/behind/marks.js'
 import { toward } from '../../kit/numbers.js'
-import { groundAt, seen } from '../../kit/behind/stage.js'
+import { groundAt, seen, sound } from '../../kit/behind/stage.js'
 import { mid } from './air.js'
 
 // Two bare trees stand close together far out on the flats. Whoever sits still for a while sees that they are one
@@ -94,6 +94,7 @@ const act = {
   step(it, w, dt) {
     // It stays as long as she does, but no longer than anybody would.
     const stays = w.quiet > 0.6 && it.age < 22
+    if (stays && !it.up) sound(it, w, 'bough', { pitch: 0.72, volume: 0.65 })
     it.up = toward(it.up, stays ? 1 : 0, dt * 0.22)
     if (!stays && it.up === 0) it.over = true
   },

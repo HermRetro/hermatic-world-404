@@ -169,6 +169,16 @@ const kind = {
     if (it.caught) return
     if (!it.loose) setFree(it, w)
     sink(it, w, dt)
+    // Through the water the rim can be heard long before it has a clapper.
+    if (
+      wet(it, w) !== null &&
+      w.quiet > 0.5 &&
+      Math.hypot(it.x - w.hero.x, it.y - w.hero.y) < 580 &&
+      !(w.time < it.again)
+    ) {
+      w.noise('behind:bell', it.x, it.y - tall, { range: 920, volume: 0.6 })
+      it.again = w.time + 32
+    }
     const goal = it.pushed || (afloat(it) ? drawn(it) : it.still ? drifts(it) : 0)
     it.vx += Math.max(-220 * dt, Math.min(220 * dt, goal - it.vx))
     const { x } = it

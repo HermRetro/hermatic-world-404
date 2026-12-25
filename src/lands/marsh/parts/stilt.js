@@ -114,6 +114,11 @@ const phases = {
   },
   // Three rings run over the water before she moves.
   warn(it, w) {
+    const state = it.land.state
+    if (!it.rung && Math.abs(w.hero.x - it.mid) < 420 && !(w.time < state.footDown + 14)) {
+      state.footDown = w.time + 1.4 + it.lasts
+      state.beforeStep = state.footDown - (w.barLong || 4)
+    }
     if (it.rung < 3 && it.t > it.rung * 0.42) {
       it.rung++
       rings(it, w)
@@ -150,7 +155,12 @@ const phases = {
         colors: drops,
       })
     if (u < 1) return
-    w.noise('footfall', up.x, bedUnder(it, w, it.way > 0 ? it.at + 2 : it.at - 1), { volume: 0.8 })
+    it.land.state.footDown = w.time
+    w.noise('land', up.x, bedUnder(it, w, it.way > 0 ? it.at + 2 : it.at - 1), {
+      material: 'mud',
+      weight: 2,
+      range: 720,
+    })
     it.last = 0
     it.at += it.way
     it.puzzled = 0

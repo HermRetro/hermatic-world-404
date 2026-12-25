@@ -35,13 +35,15 @@ const ebbing = {
     if (low && w.time - it.since > lasts.away) w.set(land, 'low', false)
     const before = land.state.tide
     land.state.tide = Math.max(0, Math.min(1, before + (low ? dt / lasts.down : -dt / lasts.up)))
+    if (before < 1 && land.state.tide === 1) land.state.stillUntil = w.time + 1.6
     if (land.state.tide !== before) {
       const x = Math.max(middleOf(land, 143), Math.min(middleOf(land, 238), w.hero.x))
       w.hold('water', { id: 'tide', pitch: low ? 1 : 3, gain: 0.5, x, y: edgeOf(land, 34), range: 700 })
       return
     }
     // For a while everything drips.
-    if (low && w.ticks % 47 === 0) w.noise('drip', w.hero.x + ((w.ticks * 7) % 160) - 80, w.hero.y - 20)
+    if (low && w.time >= land.state.stillUntil && w.ticks % 157 === 0)
+      w.noise('drip', w.hero.x + ((w.ticks * 7) % 160) - 80, w.hero.y - 20)
   },
 }
 /** What lets the lake go and come back. The signal `low` is on while it is away. */

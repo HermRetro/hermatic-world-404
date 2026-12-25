@@ -129,7 +129,7 @@ const kind = {
     if (!it.shown) return
     it.turn += dt * 0.16
     if (it.shown === 1) done(w, it)
-    if (w.reduced || w.ticks % 480) return
+    if (w.ticks % 480) return
     w.noise('organ', it.x + ride.x, it.y, { soft: true, pitch: 0.75 })
   },
   // The fog opens on it, and behind it there is more fog and no lake.
