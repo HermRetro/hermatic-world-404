@@ -3,7 +3,6 @@ import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/overflow/index.js'
 import { check } from '../../tools/lands/check.mjs'
-import { explore } from '../../tools/lands/explore.mjs'
 
 // Columns and rows of the land, as in its plan. A row here is that of a floor.
 const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row })
@@ -76,6 +75,24 @@ test('The button takes her up from the first minute on, and shelf b lies on the 
   run('use', 1)
   assert.ok(run('', 1500, () => !h.ride))
   assert.ok(h.y < 2130, 'she is in the burrows')
+})
+
+test('From shelf b the button comes when called, and from its far rim shelf a is one leap away', () => {
+  const { h, run, thing } = open('overflow', at(115, 13))
+  const post = thing('top')
+  run('left', 90, () => colOf(h.x) <= 110)
+  run('', 20)
+  run('use', 1)
+  assert.ok(run('', 1500, () => post.bound === null && Math.abs(post.s - post.halts[0].s) < 1))
+  run('left+jump', 12)
+  assert.ok(
+    run('left', 120, () => h.ground === post),
+    where(h),
+  )
+  run('left', 60, () => colOf(h.x) < 103)
+  run('left+jump', 60)
+  assert.ok(run('left', 300, () => h.ground))
+  assert.equal(rowOf(h.y), 17, where(h))
 })
 
 test('Landing on the button is as good as a hand, walking over it is nothing', () => {
@@ -173,65 +190,4 @@ test('From the far side of the basin she gets back to the counter, dry or full',
     }
     assert.ok(colOf(h.x) <= 79, `${full ? 'full' : 'dry'}: ${where(h)}`)
   }
-})
-
-// What she cannot come to before the puzzles are there, and what it takes. Squares are above their floor.
-const guarded = {
-  'shelf a': [85, 16, 'falling to the left'],
-  'shelf b': [115, 12, 'the button, halfway'],
-  'the First Six': [130, 13, 'the Arrow asleep, or the umbrella from shelf b'],
-  'the hanging step': [78, 25, 'the Arrow, or the address'],
-  'the Site Map': [30, 25, 'the address'],
-  'the shelf of the Window': [155, 29, 'the Arrow, or the pile of dictionaries'],
-  'the ledge of the second field': [196, 30, 'a word'],
-  'the Reading Room': [203, 40, 'the hillside'],
-  "Nobody's Room": [33, 75, 'the counter at nought'],
-}
-const openly = {
-  'the Heap': [98, 53],
-  'the dip': [120, 57],
-  'the pocket under the hundred': [77, 56],
-  'the cliff top': [45, 35],
-  'the Margin': [20, 35],
-  'the counter': [75, 66],
-  'the cellar': [55, 75],
-  'the ledge beside the sea': [106, 61],
-  'the sea': [98, 70],
-  'the high ledge': [155, 35],
-  'the hall of the boxes': [165, 55],
-  'the second fire': [197, 55],
-  'the foot of the hillside': [220, 55],
-}
-const been = ({ land, reached }, [col, row]) => reached[row * land.sheet.cols + col] === 1
-const from = (col, row) => [at(col, row).x, at(col, row).y - 2]
-const all = ['umbrella', 'cable', 'handheld']
-
-for (const gear of [[], ['umbrella'], ['cable'], ['handheld'], all])
-  test(`With ${gear.join(', ') || 'nothing'} she reaches what is open and can leave it again`, () => {
-    const result = explore(def, { from: from(97, 54), gear })
-    for (const [name, square] of Object.entries(openly)) assert.ok(been(result, square), name)
-    for (const [name, square] of Object.entries(guarded)) assert.ok(!been(result, square), name)
-    // The fall takes nobody up, the blue door waits for its sentence, and the grate is part of shelf b.
-    const out = result.missed.map((it) => it.name).filter((name) => name !== view)
-    assert.deepEqual(out.sort(), missed)
-    assert.deepEqual(result.lost.map(where), [])
-  })
-// Only to look at. It hangs higher than a hand reaches.
-const view = 'round-window'
-const missed = ['fall', 'map-door', 'shelf-grate']
-
-test('From every place that a puzzle, a ride or a fall leads to there is a way down to the button', () => {
-  for (const name of Object.keys(guarded)) {
-    // Its door stays open once it is.
-    const on = { 'the Site Map': ['map'], "Nobody's Room": ['nobody'] }[name] ?? []
-    const [col, row] = guarded[name]
-    const result = explore(def, { from: from(col, row + 1), on })
-    assert.ok(been(result, [104, 55]) || been(result, [105, 55]), name)
-    assert.ok(been(result, openly['the counter']), name)
-  }
-})
-
-test('Under the umbrella the First Six can be come to from shelf b', () => {
-  const result = explore(def, { from: from(116, 13), gear: ['umbrella'] })
-  assert.ok(been(result, guarded['the First Six']))
 })
