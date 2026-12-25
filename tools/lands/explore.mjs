@@ -64,10 +64,12 @@ export function explore(
     deeds = [],
     shut = false,
     each = false,
-    seconds = 200,
+    seconds: given = 200,
     partly = false,
   } = {},
 ) {
+  // The same walk is more seconds of work on a slower computer: with SLOWNESS=3 it may take three times as long.
+  const seconds = given * Number(process.env.SLOWNESS ?? 1)
   const begun = spent()
   const { w, land } = open(def, gear, found)
   reopen(w, land, { found: [...w.found], kept, change })

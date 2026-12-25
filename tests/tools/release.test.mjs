@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { nextVersion, checkCandidate, platformJobs } from '../../scripts/release/publish.mjs'
 
 test('Release tags advance numerically and never reuse a version', () => {
@@ -14,13 +15,28 @@ test('Release tags advance numerically and never reuse a version', () => {
 test('Publication needs every requested job from the exact main push', () => {
   const run = { id: 1, head_sha: 'head', conclusion: 'success' }
   const jobs = platformJobs.map((name) => ({ name, conclusion: 'success' }))
-  const api = (path) => (path.endsWith('/jobs') ? { jobs } : { workflow_runs: [run] })
+  const api = (path) => (path.includes('/jobs?') ? { jobs } : { workflow_runs: [run] })
   const check = () => checkCandidate(api, 'head', platformJobs)
   check()
   jobs[0].conclusion = 'skipped'
   assert.throws(check, /did not pass/)
   run.head_sha = 'other'
   assert.throws(check, /successful checks/)
+})
+
+test('Publication waits for exactly the jobs of the workflow', () => {
+  const workflow = readFileSync('.github/workflows/checks.yml', 'utf8')
+  const listed = (key) =>
+    [...workflow.matchAll(RegExp(`^ +${key}: \\[(.+)\\]$`, 'gm'))].map(([, names]) => names.split(', '))
+  const [[both], systems] = [listed('part'), listed('os')]
+  assert.deepEqual(systems, [
+    ['ubuntu-latest', 'macos-latest'],
+    ['ubuntu-latest', 'macos-latest'],
+  ])
+  const jobs = [...both, 'desktop'].flatMap((part) => systems[0].map((os) => `${part} (${os})`))
+  for (const [, os, part] of workflow.matchAll(/^ +- \{ os: ([\w-]+), part: ([\w-]+) \}$/gm))
+    jobs.push(`${part} (${os})`)
+  assert.deepEqual(platformJobs.toSorted(), jobs.sort())
 })
 
 import { asset, digest } from '../../scripts/release/upstream.mjs'
