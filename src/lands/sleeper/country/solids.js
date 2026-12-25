@@ -201,26 +201,34 @@ const hillArt = sheet(640, 9 * size, (b, w, h) => {
     const n = steps.filter((one) => near >= one).length - 1
     return h - 16 - (n + 1) * size
   }
+  const turf = [
+    '#c8c47a',
+    '#c8c47a',
+    '#6f8a5e',
+    '#6f8a5e',
+    '#6f8a5e',
+    '#6f8a5e',
+    '#3d5a58',
+    '#3d5a58',
+    '#3d5a58',
+  ]
   for (let x = 0; x < w; x++) {
     const y = top(x)
+    // How far it is to the open side of a step, so that every step has a front.
+    const side = [1, 2, 3, 4, 5, 6].find((n) => Math.max(top(x - n), top(x + n)) > y + 8) ?? 9
     for (let v = y; v < h - 16; v++) {
-      const deep = v - y
       const n = drift(x * 0.05, v * 0.12, 90)
-      d(
-        deep < 2
-          ? '#c8c47a'
-          : deep < 6
-            ? '#6f8a5e'
-            : deep < 10
-              ? '#3d4f50'
-              : n > 0.66
-                ? '#252c4a'
-                : '#1a2040',
-        x,
-        v,
-        1,
-        1,
-      )
+      const earth =
+        side < 3
+          ? '#4d6a66'
+          : side < 7
+            ? '#35486a'
+            : n > 0.66
+              ? '#36406e'
+              : n < 0.3
+                ? '#232c52'
+                : '#2b3560'
+      d(turf[v - y] ?? earth, x, v, 1, 1)
     }
     if (drift(x * 0.7, 3, 91) > 0.62) d('#a9b27a', x, y - 3, 1, 4)
   }
@@ -262,6 +270,8 @@ const spout = (land) =>
     draw(b, x, y, it, w, t) {
       // Down to whatever is below, and it splashes there.
       const { left, right } = it.land
+      // With reduced motion the tank stands still beside the nearest carriage, and the water with it.
+      if (w.reduced) x = left + 640 * Math.round((x - 272 - left) / 640) + 272
       const middle = x + 24
       if (middle < left || middle >= right) return
       let foot = y
