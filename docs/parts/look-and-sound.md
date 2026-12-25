@@ -570,7 +570,7 @@ Phrases come from `../sound/phrases.js`: `own({ 0: 0, 4: 2, 8: 4 }, 50, 47)` put
 
 ### Steps
 
-`dirt grass stone wood metal mud sand snow ice paper square water`, by material in `sound.steps`. A thing with a `box` is wood, unless its kind or the thing says `steps: 'metal'`. `steps: { 1: 'grass', pages: { coarse: { 1: 'square' } } }` says what the same ground is on another [page](strange.md#pages). Natural ground under the open sky turns to `snow` and, if it was dirt or grass, to `mud` with the weather.
+`dirt grass stone wood metal mud sand snow ice paper square water`, by material in `sound.steps`. A thing with a `box` is wood, unless its kind or the thing says `steps: 'metal'`. Natural ground under the open sky turns to `snow` and, if it was dirt or grass, to `mud` with the weather.
 
 Ground can change with the page. For instance `steps: { 1: 'grass', pages: { coarse: { 1: 'square' } } }` keeps the grass everywhere else.
 
