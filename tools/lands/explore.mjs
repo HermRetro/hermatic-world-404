@@ -26,7 +26,7 @@ import { hauling, waiting } from './haul.mjs'
 import { homeward } from './homeward.mjs'
 import { report } from './journey.mjs'
 import { bodily, tops } from './poses.mjs'
-import { loose, prober } from './prober.mjs'
+import { loose, prober, scenery } from './prober.mjs'
 import { load, started } from './read.mjs'
 import { search } from './search.mjs'
 import { staging } from './stages.mjs'
@@ -409,7 +409,7 @@ export function explore(
         (it) => !loads.given.has(it) && ![it.sets, it.over].flat().some((name) => signals.has(name)),
       ),
     ranOut,
-    missed: land.things.filter((it) => !it.fresh && !met.has(it.id)),
+    missed: land.things.filter((it) => !it.fresh && !met.has(it.id) && !scenery(it)),
     rooms: roomsOf(def, land, got, goal),
     seconds: spent() - begun,
   }

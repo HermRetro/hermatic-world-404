@@ -8,7 +8,8 @@
 //
 // Keys are held for so many steps, 120 a second, and let go at the end: left right up down jump use, map, pause,
 // again (back to the last fire), and every key of a page by its name (Tab, Enter). Without a number a key is
-// tapped. `down:60` sits her down, `:240` waits two seconds.
+// tapped. `down:60` sits her down, `:240` waits two seconds, `right:@212` holds until she is in column 212 of the
+// land and `:@gate` waits for this signal.
 import { request } from 'node:http'
 import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

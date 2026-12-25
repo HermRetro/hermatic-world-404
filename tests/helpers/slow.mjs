@@ -10,6 +10,8 @@ const canvasOf = (told) => {
         if (name === 'getTransform') return () => ({ a: 1, d: 1, e: 0, f: 0 })
         if (name === 'createImageData')
           return (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) })
+        if (name === 'getImageData')
+          return (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) })
         if (name === 'putImageData') return ({ data }) => (image.pixels = new Uint32Array(data.buffer))
         return (...call) => {
           image.calls.push([name, ...call].filter((v) => typeof v !== 'object').join())

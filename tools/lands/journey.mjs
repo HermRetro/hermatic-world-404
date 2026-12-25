@@ -91,15 +91,11 @@ export function report(result, source = '') {
   return lines.join('\n')
 }
 
-// What she can use, touch or carry, and what sets, gives or opens something. A lamp or a window is only looked at.
-const answers = ({ kind, sets, gives, opens }) =>
-  !!(kind.use || kind.touch || kind.grab || kind.carry || sets || gives || opens)
-
 // One by one in rooms she has been in, by number in the others.
 function outOfReach({ rooms, missed }, thing) {
   const lines = []
   const elsewhere = new Map()
-  for (const it of missed.filter(answers)) {
+  for (const it of missed) {
     const n = rooms.findIndex(({ room }) => it.room === room)
     if (n < 0 || rooms[n].been) lines.push(thing(it))
     else elsewhere.set(n, (elsewhere.get(n) ?? 0) + 1)

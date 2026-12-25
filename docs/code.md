@@ -113,7 +113,8 @@ tools/                 builds, exports and checks
     faults/            what check.mjs looks for, one file for each kind of fault
   play/                the finished page held open, for somebody who plays it by hand
 tests/                 the same folders as src/: character/, frontier/, game/, interiors/, nature/, page/, scene/, trails/
-  helpers/             land.mjs opens a land, lane.mjs a bare one to measure her in, site.mjs the built page
+  helpers/             land.mjs opens a land, lane.mjs a bare one to measure her in, room.mjs an empty room for the
+                       tools, site.mjs the built page
   lands/               lands and their tools; kit/ the kit; benches/ small lands only for tests, see below
   tools/               the tools and the adapter
 assets/                pictures and the font of the page

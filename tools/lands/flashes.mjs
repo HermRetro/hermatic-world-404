@@ -4,15 +4,17 @@
 //   node tools/lands/flashes.mjs burrows
 //        [--rooms "0,0 1,2"]     only these, by column and row
 //        [--seconds 4]           so long each room is watched
-//        [--hour 23] [--weather storm] [--gear ...] [--found ...] [--on ...]   as in album.mjs
-//        [--calm]                reduced motion
-//        [--bench name]
+//        [--hour ...] [--weather ...] [--gear ...] [--found ...] [--on ...] [--kept ...] [--visits ...]
+//        [--change ...] [--calm] [--bench ...]   how the land is, see start.mjs
+//
+// The camera stays where it is, also when something opens out of sight that it would look at in the game.
 //
 // Light that goes on and off more than three times a second on a part of the picture that fills a quarter of
 // what the eye takes in can bring on a fit: DANGER, never allowed. The second measure is our own. A flicker
 // is a weaker change on more than a twentieth of the picture. Flames and small lamps stay below both.
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { options, startOf } from './start.mjs'
 
 const across = 64
 const down = 36
@@ -132,32 +134,17 @@ async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
+      ...options,
       rooms: { type: 'string' },
       seconds: { type: 'string', default: '4' },
-      hour: { type: 'string', default: '19.4' },
-      weather: { type: 'string', default: 'auto' },
-      gear: { type: 'string', default: '' },
-      found: { type: 'string', default: '' },
-      on: { type: 'string', default: '' },
-      calm: { type: 'boolean' },
-      bench: { type: 'string', default: '' },
     },
   })
-  const { gearIn } = await import('./gear.mjs')
   const { benchId } = await import('./read.mjs')
   const { studio } = await import('./shoot.mjs')
   const { bench, calm } = values
   const land = positionals[0] ?? (bench && (await benchId(bench)))
   if (!land) throw Error('node tools/lands/flashes.mjs <land>')
-  const list = (text) => text.split(',').filter(Boolean)
-  const start = {
-    land,
-    hour: Number(values.hour),
-    weather: values.weather,
-    gear: gearIn(values.gear),
-    found: list(values.found),
-    on: list(values.on),
-  }
+  const start = startOf(values, land)
   const wanted = values.rooms?.split(' ').filter(Boolean)
   const desk = await studio({ bench, calm, bare: true })
   let bad = 0
@@ -172,6 +159,7 @@ async function main() {
       const floors = all.filter(({ falls }) => !falls).sort((a, b) => near(a) - near(b))
       const { x, y } = (room.falls && floors[0]) || room
       await desk.open({ ...start, x, y })
+      await desk.steady()
       if (room.falls && floors[0]) await desk.look(room.x, room.y)
       const frames = await desk.page.evaluate(watch, [Number(values.seconds), across, down])
       const found = verdict(frames)

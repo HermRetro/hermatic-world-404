@@ -62,7 +62,7 @@ node tools/lands/explore.mjs burrows --each --gear all --picture reached.png
 - `--each` goes on from a floor of every room she did not get to.
 - `--seconds` is how long the computer may work on it, 200 if nothing is said. A large land takes one to four minutes and less than half a gigabyte. If the time ran out it says so, and then a room that was not reached means nothing: give it more time, or one part of the land with `--from`. In a test `explore()` throws instead, unless it is asked for what it has so far (`partly: true`).
 
-What it does not know it lists at the end, under "not tried": sounds and tunes, light, the hour, the weather, sitting still, throwing, people who go about. Open what waits for those with `--on`. Under "taken for granted" stands what it believed without having seen it. It does not know about time either: a gate that shuts after two seconds counts as open long enough, and is listed so. What it calls unreachable is nearly always so; whether something reachable is also pleasant only playing tells.
+What it does not know it lists at the end, under "not tried": sounds and tunes, light, the hour, the weather, sitting still, throwing, people who go about. Open what waits for those with `--on`. Under "taken for granted" stands what it believed without having seen it. It believes only what had a word for her where she stood. What is only there to be looked at, a lamp on a beam, is not called out of reach, and a door that has let in somebody else (`it.guest`) is no way for her. It does not know about time either: a gate that shuts after two seconds counts as open long enough, and is listed so. What it calls unreachable is nearly always so; whether something reachable is also pleasant only playing tells.
 
 ```
 node tools/lands/roam.mjs burrows --gear all --seed 7
@@ -100,13 +100,23 @@ node tools/lands/papers.mjs out.png seam unfinished/jugs
 node tools/lands/listen.mjs out.png --land burrows --at=-3000,850 --keys "right:240 down:600"
 ```
 
-`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). The land has lived for half a second before the first picture and the first key, so that its things are there; `--after 3` waits longer, for something that comes. Keys are held for so many steps, 120 a second: `down:3` is a tap that drops her through boards, `down:90` sits her down, `down+use:2` lays a load at her feet. `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet; `--keys "right:20 left:20"` are held just before, for a land that looks different while she walks. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--kept` (what the land remembers, as JSON), `--change` (what changes in it now), `--size 390x844` (a phone) and `--calm` (reduced motion). `papers.mjs` shows papers with their drawings as they lie open, `--view 171` as on a phone. `listen.mjs` writes down what a walk sounds like and draws its pitches.
+`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). The land has lived for half a second before the first picture and the first key, so that its things are there; `--after 3` waits longer, for something that comes. `--at` is a place in the world or the id of a thing she is set down upon, `--at=raft`; with `--over` she begins turned over, under whatever is above that place.
+
+Keys are held for so many steps, 120 a second, and tapped without a number: `down` drops her through boards, `down:90` sits her down, `down+use` lays a load at her feet. `right:@212` is held until she is in column 212 of the land, `:@gate` waits until this signal is on and `:@!gate` until it is off. `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet; `--keys "right:20 left:20"` are held just before, for a land that looks different while she walks. Both know `--size 390x844` (a phone) and, like `flashes.mjs`, how the land is when she comes:
+
+- `--hour`, `--weather`, `--gear`, `--calm` (reduced motion)
+- `--on gate,flood`: signals that were on before she came, so their doors stand open already. For what other lands have solved, or finds, use `--found on:marsh/bell,square:marsh-1`, the names in a save
+- `--kept '{"t":24}'` is what the land remembers, `--change '{"channel":2}'` what changes in it now (a page, a channel), `--visits 3` how often she has been there
+
+To see a door open, let her pull its lever: `--keys "use" --every 20`.
+
+`papers.mjs` shows papers with their drawings as they lie open, `--view 171` as on a phone. `listen.mjs` writes down what a walk sounds like and draws its pitches.
 
 ```
 node tools/lands/flashes.mjs burrows --weather storm
 ```
 
-`flashes.mjs` lets every room live for a few seconds and counts how often each part of the picture goes bright and dark again. More than three times a second on a large part can bring on a fit: that is DANGER and may never be. A flicker is a weaker change on a smaller part, our own measure. In a room that is all air the camera goes alone, and she waits on the nearest floor. Look at a land with everything switched on (`--on`) and in a storm as well.
+`flashes.mjs` lets every room live for a few seconds and counts how often each part of the picture goes bright and dark again. More than three times a second on a large part can bring on a fit: that is DANGER and may never be. A flicker is a weaker change on a smaller part, our own measure. In a room that is all air the camera goes alone, and she waits on the nearest floor. It never glances at what opens elsewhere. Look at a land with everything switched on (`--on`) and in a storm as well.
 
 ## Playing by hand
 
@@ -118,10 +128,10 @@ node tools/play/play.mjs anna --keep anna.json
 node tools/play/play.mjs anna --end
 ```
 
-`session.mjs` holds the finished page open under a name and belongs into the background. `play.mjs` presses keys in it and brings back the picture, and in words what is not in the picture: where she is, the hour and the weather, what E would do, what is said, what she hears and from which side, and the text of an open page. Time passes only while keys are sent, so there is as much of it to think as one likes. This is how somebody who has never seen a land finds out whether it can be understood.
+`session.mjs` holds the finished page open under a name and belongs into the background. `play.mjs` presses keys in it and brings back the picture, and in words what is not in the picture: where she is, the hour and the weather, what E would do, what is said, what she hears and from which side, and the text of an open page. Time passes only while keys are sent, so there is as much of it to think as one likes. This is how somebody who has never seen a land finds out whether it can be understood. Keys are written as for `shoot.mjs`.
 
 A session begins at the missing page like every visit, or with `--land marsh --at=-4000,500` in the middle of the world, with `--gear` and `--found`, at an `--hour`, in a `--weather`, on a phone with `--size 390x844`, with `--calm`. `--save anna.json` goes on from what `--keep` wrote down.
 
 ## In a test
 
-`tests/helpers/land.mjs` puts her in a bench without a picture: `const { h, w, run, thing, events } = open(bench, { x, y, gear: ['cable'] })`, then `run('right+jump', 40)`. The tools can be asked as well: `check(def)` gives a list of problems, `explore(def, { from, gear })` what was reached. Compare things in a test with `===` or by name; a failing `assert.equal` on a thing or a land prints the whole world.
+`tests/helpers/land.mjs` puts her in a bench without a picture: `const { h, w, run, thing, events } = open(bench, { x, y, gear: ['cable'] })`, then `run('right+jump', 40)`. `upon: 'flap'` instead of `x` and `y` sets her down on top of a thing; by its place alone she would fall through a closed flap, because the ground of the map is looked for below it. A thing that lies on a piece is placed by the piece until it is lifted, so let her carry it instead of setting its `x` and `y`. The tools can be asked as well: `check(def)` gives a list of problems, `explore(def, { from, gear })` what was reached. Compare things in a test with `===` or by name; a failing `assert.equal` on a thing or a land prints the whole world.

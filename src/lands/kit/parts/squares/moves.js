@@ -1,5 +1,6 @@
 import { size } from '../../tiles.js'
 import { boxFits } from '../../boxes.js'
+import { floorsAt } from '../../floors.js'
 
 const R = Math.round
 
@@ -26,8 +27,11 @@ function taken(w, it, x, y) {
 
 // Where it would come to rest near a height: up a step, down a small drop, or nowhere.
 export function groundAt(w, it, x, y, up = step, down = drop) {
+  // Boughs, backs and strokes of ink hold it as they hold whatever else lies on them.
+  const held = new Set()
+  for (const floor of floorsAt(w, R(x))) if (floor.thing !== it) held.add(floor.y)
   for (let v = R(y) - up; v <= y + down; v++)
-    if (fits(w, it, x, v) && (!fits(w, it, x, v + 1) || onBoards(w, x, v))) return v
+    if (fits(w, it, x, v) && (held.has(v) || !fits(w, it, x, v + 1) || onBoards(w, x, v))) return v
   return null
 }
 
