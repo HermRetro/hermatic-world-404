@@ -105,7 +105,7 @@ Letters and digits are things from the room's `things`. Their square is open and
 - `w.change(land, { channel: 2 }, { if: 'lift' })` changes what `page` reads. Never write such a value yourself while she is there, or somebody ends in rock.
 - `w.plane.put(land, { at: [col, row], map, page, if })` changes squares for good. The land has to keep a value for it and put the squares again in `ground`.
 
-`if` says what happens to whoever would be inside rock: `wait` (as a rule; the change leaves out their place, `put` waits as a whole), `lift` (up to `up: 16` and `aside: 4` px, then `or`), `refuse`, `let`, or a function of the body. Both answer true once it holds everywhere, so ask again each step; with `check: true` they only answer. Many squares that change often want a page. `tests/lands/benches/pages.js` shows all of it.
+`if` says what happens to whoever would be inside rock: `wait` (as a rule; the change leaves out their place, `put` waits as a whole), `lift` (straight up as far as `up: 16` px, only then `aside: 4` px as well, then `or`), `refuse`, `let`, or a function of the body. Both answer true once it holds everywhere, so ask again each step; with `check: true` they only answer. Many squares that change often want a page. `tests/lands/benches/pages.js` shows all of it.
 
 ## Her body
 

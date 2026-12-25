@@ -40,18 +40,20 @@ export function changes(w) {
     return boxFits(w, body, x - half, y - body.h, x + half, y - feet)
   }
 
-  // The nearest free place above a body, for her also on her knees.
+  // The nearest free place above a body, for her also on her knees. Beside it there is nearly always room ahead
+  // of a border that moves, which would sweep everybody along, so aside is only for where up leads nowhere.
   function gap(body, up, wide) {
     const her = body === w.hero
     const knees = her && !body.low && !body.hold && !body.swimming
     for (const low of knees ? [false, true] : [null]) {
       if (low) body.low = true
-      for (const n of tries(low ? Math.min(up, stature - crouch) : up, size))
-        for (const to of wide)
-          if (clear(body, n, to)) {
-            if (low) body.low = false
-            return { body, x: R(body.x) + to, y: R(body.y) - (her ? sense(body) : 1) * n, low: !!low }
-          }
+      for (const places of [[0], wide])
+        for (const n of tries(low ? Math.min(up, stature - crouch) : up, size))
+          for (const to of places)
+            if (clear(body, n, to)) {
+              if (low) body.low = false
+              return { body, x: R(body.x) + to, y: R(body.y) - (her ? sense(body) : 1) * n, low: !!low }
+            }
       if (low) body.low = false
     }
     return null
@@ -216,8 +218,8 @@ export function changes(w) {
    * text or rows where a blank changes nothing, `page` one name or several. True once it is done.
    *
    * `if` says what happens to her, loads and animals that would be inside rock: `wait` changes nothing until they
-   * have left, so ask again each step; `lift` moves them up to `up` (16) px up and `aside` (4) px to a side and
-   * waits only if that is not enough; `refuse` is the same as `wait` for whoever does not ask again. With `check`
+   * have left, so ask again each step; `lift` moves them up to `up` (16) px straight up, or `aside` (4) px to a
+   * side as well where that leads nowhere, and waits only if that is not enough; `refuse` is the same as `wait` for whoever does not ask again. With `check`
    * it only answers. The land remembers by itself what it changed and puts it again in `ground(land, w)`.
    */
   w.plane.put = (land, { at, map, page = 'now', ...options }) => {
