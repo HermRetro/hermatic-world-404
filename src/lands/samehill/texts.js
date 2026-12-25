@@ -59,7 +59,7 @@ export const signs = {
 
 export const labels = {
   // odd:samehill, the cream ticket with the red stripe. Museum wording from found.json.
-  odd: ['MAP, COMPLETE', 'There and back. Half used.'],
+  odd: ['MAP, COMPLETE', 'One way. Nobody punched it.'],
 }
 
 export const papers = {
@@ -74,4 +74,9 @@ export const papers = {
 export const prints = {
   // odd:samehill, unpunched, in the sealed cave behind the old kiosk.
   ticket: 'SINGLE\nTO SAME HILL',
+}
+
+// Last Post, visitors-6 after hill VIII (samehill/kept). Keep the writing and add the two marks.
+export const keptVisitor = {
+  shows: 'A bench trails four paw prints up a slope. On the last line, two round marks from headphones.',
 }
