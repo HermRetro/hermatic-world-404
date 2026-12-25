@@ -388,7 +388,7 @@ A room that gets brighter with a signal: `dark: (w) => (w.on(null, 'mines/lamp')
 
 `import { lamp } from '../kit/parts/lamps/lamp.js'`
 
-Every lamp of the kit. It is there to be seen by; she can only bump into it, which makes a hanging one swing.
+Every lamp of the kit. It is there to be seen by; she can only bump into it, which makes a hanging one swing. A [`gust`](moving.md#gust), or whatever else has a `wind`, leans on it as well.
 
 | `look`       | size in px | reach in px |                              |
 | ------------ | ---------- | ----------- | ---------------------------- |

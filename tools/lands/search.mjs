@@ -1,7 +1,7 @@
 // The search itself: from every place where she can stand, hang or swim she tries short pieces of movement and
 // goes on from wherever that takes her, until nothing is new. Once for herself, and once for every sort of load.
 import { ropeAt } from '../../src/lands/kit/climb.js'
-import { colOf, rowOf } from '../../src/lands/kit/tiles.js'
+import { colOf, rowOf, size } from '../../src/lands/kit/tiles.js'
 import { walker, stand, hang, palms, swim } from './walker.mjs'
 
 // How far one leap can carry her, in squares: up, to each side, and further to the side for every square she
@@ -40,15 +40,16 @@ const beside = [-1, 0, 1].flatMap((dr) => [-1, 0, 1].map((dc) => [dc, dr])).filt
  * @param {any} w
  * @param {any} land
  * @param {{ scene: any, gear?: string[], load?: any, missing: (i: number, turned: boolean) => boolean,
- *   touched?: (i: number) => boolean, rode?: (it: any) => void, late: () => boolean, far?: ((node: any) => number) | null }} on
+ *   touched?: (i: number) => boolean, rode?: (it: any) => void, late: () => boolean, far?: ((node: any) => number) | null,
+ *   tally: { steps: number } }} on
  *   `scene` holds the pictures of the land and `enter`; `missing(i)` says whether a square is still worth a leap,
  *   `touched(i)` whether it is the middle of a thing; `rode` hears of everything that has carried her;
- *   `late` ends it; `far` lets it go first where that is least
+ *   `late` ends it; `far` lets it go first where that is least; `tally` counts the steps she takes
  */
 export function search(
   w,
   land,
-  { scene, gear = [], load = null, missing, late, touched, rode, far: gap = null },
+  { scene, gear = [], load = null, missing, late, touched, rode, far: gap = null, tally },
 ) {
   const { cols, rows, owner } = land.sheet
   const { col0, row0 } = land
@@ -61,9 +62,13 @@ export function search(
   const known = new Int32Array(count * 6).fill(-1)
   const nodes = []
   const links = []
+  // The same without what she only reached from the last pixels of the ground.
+  const sure = []
   // Where she leaves the land, one place for every stretch of its edge.
   const ways = new Map()
   let self = -1
+  // Nothing new counts any more, she only looks at how she gets to what is known.
+  let settled = false
   let stage = null
   let fresh = []
   const later = []
@@ -76,7 +81,9 @@ export function search(
     return owner[r * cols + c] < 0 ? -1 : r * cols + c
   }
   const link = (n) => {
-    if (self >= 0 && n >= 0) links[self].add(n)
+    if (self < 0 || n < 0) return
+    links[self].add(n)
+    if (!legs.onBrink()) sure[self].add(n)
   }
   // Whole pixels. Rounded up, a place in the water or on a rope could lie in the square she has just come from,
   // and she would never get any further.
@@ -104,6 +111,7 @@ export function search(
       link(known[key])
       return { n: known[key], known: true }
     }
+    if (settled) return { n: -1, known: true }
     const n = nodes.length
     known[key] = n
     ;(h.turned && kind === stand ? overhead : reached)[i] = 1
@@ -120,6 +128,7 @@ export function search(
       ...held(kind, h),
     })
     links.push(new Set())
+    sure.push(new Set())
     if (nodes[n].ride) rode?.(nodes[n].ride)
     fresh.push(n)
     return { n, known: false }
@@ -156,6 +165,7 @@ export function search(
   }
   // Answers with the square of her feet, `count` further on where she walks under the roof.
   function brush(h) {
+    tally.steps++
     const s = h.turned ? -1 : 1
     for (const up of [1, 18, 33]) {
       const i = indexAt(h.x, h.y - s * up)
@@ -180,6 +190,14 @@ export function search(
   // way, the leap goes on the other way up; those squares stand behind all others, `count` further on.
   const passed = new Int32Array(count * 2)
   let marked = 0
+  // Warm air under an umbrella carries her as far up as it reaches.
+  const lift = ({ x, y }) =>
+    Math.max(
+      0,
+      ...pushers
+        .filter((it) => Math.abs(it.x - x) < it.w / 2 + 160 && y > it.y - it.h && y < it.y + 160)
+        .map((it) => Math.ceil(it.h / size)),
+    )
   function envelope(node, far = false) {
     if (far ? node.far : node.envelope) return far ? node.far : node.envelope
     const windy = pushers.some(
@@ -188,7 +206,8 @@ export function search(
         Math.abs(it.x - node.x) < it.w / 2 + 260 &&
         Math.abs(it.y - node.y) < it.h + 260,
     )
-    const { up, across, drift } = far || windy ? blown : bare
+    const { up: high, across, drift } = far || windy ? blown : bare
+    const up = far ? Math.max(high, lift(node)) : high
     const s = node.turned ? -1 : 1
     const list = [node.i]
     // Where she set out, and where she can first have been turned over.
@@ -384,6 +403,9 @@ export function search(
   return {
     nodes,
     links,
+    sure,
+    /** From now on, or until it is told otherwise, no new places are noted. */
+    settle: (on) => void (settled = on),
     reached,
     overhead,
     brushed,

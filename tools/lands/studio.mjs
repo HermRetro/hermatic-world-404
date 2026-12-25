@@ -98,8 +98,9 @@ window.studio = {
         ? { jump: held.held, use: keys.includes('use'), upTap: held.up, drop: held.down }
         : {}
       event = advance(game, { ...held, ...press }) ?? event
-      if (i % 2) {
-        paint(game, 1 / 60, event)
+      // The last step is always shown, also when it is only one.
+      if (i % 2 || i === ticks - 1) {
+        paint(game, i % 2 ? 1 / 60 : step, event)
         event = undefined
       }
       if (until && arrived(until, game.wild, game.hero, home)) {

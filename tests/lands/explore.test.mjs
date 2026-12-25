@@ -10,6 +10,7 @@ import { look } from '../helpers/look.js'
 import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { album } from '../../tools/lands/poses.mjs'
 import { explore, report as tell } from '../../tools/lands/explore.mjs'
+import { shortcomings } from '../../tools/lands/through.mjs'
 import { counted } from '../../tools/lands/views.mjs'
 import { stand, walker } from '../../tools/lands/walker.mjs'
 import { open } from '../../tools/lands/world.mjs'
@@ -48,6 +49,36 @@ test('A spring throws her onto what no jump reaches', () => {
   assert.ok(upon(thrown('s', { s: spring() })))
 })
 
+test('A search tells how much it worked, the same every time', () => {
+  const search = () => explore(one(map([20, 17, 's']), { s: spring() }))
+  const [first, second] = [search(), search()]
+  assert.ok(first.steps > 1000)
+  assert.equal(first.steps, second.steps)
+  assert.match(tell(first), / s and \d+\.\d million steps/)
+})
+
+test('A room of nothing but sky over a roof is none she ought to get into', () => {
+  const sky = Array(20).fill(':'.repeat(40))
+  const house = map([0, 0, '#'.repeat(40)])
+  const rooms = (above) => {
+    const def = land([
+      { at: [0, 0], map: above.join('\n') },
+      { at: [0, 1], map: house },
+    ])
+    const walked = explore(def, { from: [80000 + 6 * 16, 6404 + 38 * 16 - 2] })
+    return [
+      shortcomings({ def, source: '' }, walked).filter((one) => one.includes('room')),
+      tell(walked),
+    ]
+  }
+  const [none, told] = rooms(sky)
+  assert.deepEqual(none, [])
+  assert.match(told, /reached 1 of 1 room /)
+  // A sill in it is somebody's work, and she ought to come to it.
+  const sill = sky.with(9, ':'.repeat(20) + '---' + ':'.repeat(17))
+  assert.deepEqual(rooms(sill)[0], ['never gets into room 0,0'])
+})
+
 test('What moves where no leap of hers comes to is no reason to try them all again', () => {
   // Wind that does nothing counts her steps while a raft glides to and fro under the roof.
   const stepsWith = (sway) => {
@@ -63,6 +94,26 @@ test('What moves where no leap of hers comes to is no reason to try them all aga
   }
   const [still, moving] = [0, 90].map(stepsWith)
   assert.ok(moving < still * 6, moving + ' steps, and ' + still + ' if it does not move')
+})
+
+test('A leap that works only from the last pixels of the ground is named', () => {
+  // A floor, and across thorns a bridge that begins so many pixels after it.
+  const over = (wide) => {
+    const left = 80000 + 11 * 16 + wide
+    const kind = { box: ({ y }) => ({ left, right: 80000 + 39 * 16, top: y - 8, bottom: y }) }
+    const floors = [15, 16, 17].map((row) => [1, row, '#'.repeat(10)])
+    const { narrow, reached, land } = explore(
+      one(map([11, 17, '^'.repeat(28)], [25, 14, 'b'], ...floors), {
+        b: { kind, id: 'bridge', w: 200, h: 8, free: true, dy: 24 },
+      }),
+      { from: [80056, 6404 + 15 * 16] },
+    )
+    const { cols } = land.sheet
+    return [reached.some((one, i) => one && i % cols > 30), narrow.length]
+  }
+  assert.deepEqual(over(150), [true, 0])
+  assert.deepEqual(over(158), [true, 1])
+  assert.deepEqual(over(166), [false, 0])
 })
 
 test('A gate at the far end of a long floor stops her as well', () => {

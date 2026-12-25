@@ -1,7 +1,7 @@
 import { mood, since, luck, beat, pleases, kin, nearest } from './being.js'
 import { animal, blinks } from './manners.js'
 import { pose, sided, redraw } from './art.js'
-import { stand, walkTo, flee, face, toward, clamber } from '../../steer.js'
+import { stand, walkTo, flee, face, wayTo, clamber } from '../../steer.js'
 import { small, grab, drop } from './mouths.js'
 
 const run = [
@@ -110,7 +110,7 @@ const moods = {
   out(it, w, dt) {
     it.pace = 0
     if (since(it) < it.wait) return
-    if (toward(it, it.goal, 4)) {
+    if (wayTo(it, it.goal, 4)) {
       it.pace = 60
       const there = walkTo(w, it, it.goal, 60, dt, 4)
       if (!there && !it.stopped) return

@@ -66,11 +66,32 @@ test('A land hears what it has forgotten, moved or taken from another', () => {
   assert.ok(stray.includes('still has hole:marsh-1, which belongs to marsh'))
 })
 
+test('What lies in one of two homes, and never in both, is there once', () => {
+  const lies = ([col, row], when) => at(col, row, note({ id: 'page:cal-8', when }))
+  const twice = (...things) => said(things).filter((line) => /times/.test(line))
+  assert.deepEqual(twice(lies([3, 17], '!moved'), lies([5, 17], 'moved')), [])
+  assert.equal(twice(lies([3, 17], 'here'), lies([5, 17], 'moved')).length, 1)
+  assert.equal(twice(lies([3, 17], '!moved'), lies([5, 17], 'moved'), lies([7, 17], 'moved')).length, 1)
+})
+
+test('A lantern that can be looked at from two places is one lantern, and counts where the first look is from', () => {
+  const [{ x, y }] = promisesOf('still').filter(({ name }) => name === 'lantern:still')
+  const seenFrom = (...places) => {
+    const start = (it) => {
+      it.land.state.behind = { far: places.map((from) => ({ name: 'lantern:still', from })) }
+    }
+    const told = faults([still([at(3, 17, { id: 'far', kind: { start }, w: 8, h: 8 })])])
+    return told.filter((line) => /lantern/.test(line))
+  }
+  assert.deepEqual(seenFrom({ x, y }, { x: x + 900, y }), [])
+  assert.match(seenFrom({ x: x + 900, y }, { x, y })[0], /^still has lantern:still at /)
+})
+
 test('A great square that a land has given ways of its own is still that one', () => {
   const ride = big({ art: 'still' })
   const missing = (things) =>
-    faults([still([at(3, 17, ...things)])]).filter((line) => /great/.test(line))
-  assert.deepEqual(missing([]), ['still has no great square:still'])
+    faults([still([at(3, 17, ...things)])]).filter((line) => /road.home/.test(line))
+  assert.deepEqual(missing([]), ['still has no road/home-still'])
   assert.deepEqual(missing([ride]), [])
   assert.deepEqual(
     missing([{ ...ride, kind: Object.assign(Object.create(ride.kind), { box: () => null }) }]),

@@ -1,6 +1,7 @@
 // Her real body, let loose on a land. From any place she can be, `tries` runs, jumps, climbs and swims
 // through walk() and tells `meet` about every square she comes to rest in. explore.mjs decides where from.
-import { fits, footingAt, crouch, sense } from '../../src/lands/kit/body.js'
+import { fits, footingAt, crouch } from '../../src/lands/kit/body.js'
+import { sense } from '../../src/lands/kit/sense.js'
 import { body as at } from './world.mjs'
 import { ropeAt } from '../../src/lands/kit/climb.js'
 import { walk } from '../../src/lands/kit/walk.js'
@@ -25,6 +26,14 @@ export const swim = 2
 export const palms = 18
 // No stroke of hers is as fast as this.
 const plunging = 160
+// A leap that only works closer to the edge than this many pixels is a matter of luck.
+const slack = 4
+// Air that carries the open umbrella is left at every so many pixels of the way up, and at its top once it has
+// not taken her any higher for so many steps.
+const floorsOfAir = 48
+const bobbing = 24
+// From so far beside it she gets into it in one leap.
+const beside = 100
 // Where the rules look for the rope she hangs from.
 const grips = [26, 18, 1]
 
@@ -236,23 +245,35 @@ export function walker(
   // How far from the middle of its square a place is.
   const offset = (p) => Math.abs(p.x - leftOf(colOf(p.x)) - size / 2)
 
-  // Along the ground until it ends. Answers with her last moment on it, if it does.
-  function along(at, d, crawl = false) {
+  // Along the ground until it ends. Answers with her last moment on it, if it does, or with the one `early` pixels
+  // before that.
+  function along(at, d, { crawl = false, early = 0 } = {}) {
     const h = body(at)
     if (!h) return null
     let end = null
+    const past = [copy(h)]
     const keys = side(d, crawl || h.low ? { down: true } : none)
-    follow(h, () => keys, { leaving: (now) => (end = copy(now)) })
-    return end
+    const walks = (n, now) => {
+      if (early && now.ground) past.push(copy(now))
+      return keys
+    }
+    follow(h, walks, { leaving: (now) => (end = copy(now)) })
+    return end && early ? (past.findLast((one) => Math.abs(end.x - one.x) >= early) ?? null) : end
   }
+
+  // Whether what she tries just now begins on the very last pixels of the ground.
+  let brink = false
 
   // Along the ground and over its edge in every way she could.
   function over(at, d, crawl) {
-    const end = along(at, d, crawl)
+    const end = along(at, d, { crawl })
     if (!end) return
     follow(again(end), () => none)
     follow(again(end), () => side(-d))
-    if (!end.low) leap(again(end), () => d, full)
+    if (end.low) return
+    brink = true
+    leap(again(end), () => d, full)
+    brink = false
   }
 
   // Which way she steers, by the step she is in: away first, then towards; or straight up, then over.
@@ -282,6 +303,63 @@ export function walker(
       return side(steer(n), { jump: n === 0 || press, held: true })
     }
     follow(h, keys, { calm: 60 })
+  }
+
+  // Whatever moves the air at a place.
+  const airAt = (x, y) =>
+    w.awake.find((it) => Math.abs(it.x - x) < it.w / 2 && y <= it.y + 6 && y > it.y - it.h)
+  /**
+   * Under the open umbrella into the air that carries her, up in its middle until she has risen by `most`, and
+   * then off to the side `d`. What she comes into on the way there takes her to its top as well. Answers how far
+   * it took her.
+   */
+  function rise(h, into, d, most) {
+    let open = false
+    let from = 0
+    let highest = 0
+    let still = 0
+    let air = null
+    const left = new Set()
+    const keys = (n, now) => {
+      const s = sense(now)
+      const press = n > 0 && !open && now.vy * s > 0
+      open ||= press
+      const found = airAt(now.x, now.y)
+      if (found && found !== air && !left.has(found) && now.gliding) {
+        air = found
+        from = now.y
+        still = 0
+      }
+      const risen = air ? (from - now.y) * s : 0
+      if (air) {
+        still = now.vy * s < -4 ? 0 : still + 1
+        if (left.size === 0) highest = Math.max(highest, risen)
+        if (still > bobbing || (left.size === 0 && risen >= most)) {
+          left.add(air)
+          air = null
+        }
+      }
+      const goal = air ?? (left.size ? null : into)
+      const off = goal && goal.x - now.x - now.vx * 0.2
+      const way = goal ? (Math.abs(off) > 6 ? Math.sign(off) : 0) : d
+      return side(way, { jump: n === 0 || press, held: true })
+    }
+    follow(h, keys, { calm: Infinity })
+    return highest
+  }
+  function upInAir(at) {
+    const near = (it) =>
+      Math.abs(it.x - at.x) < it.w / 2 + beside && at.y <= it.y + 60 && at.y > it.y - it.h
+    for (const into of w.awake.filter(near))
+      for (const d of [-1, 1])
+        for (let most = Infinity, top = 0; most > 0; most = Math.min(most, top) - floorsOfAir) {
+          const h = body(at)
+          if (!h || h.low || h.swimming) return
+          const risen = rise(h, into, d, most)
+          if (most === Infinity) top = risen
+          // No more than a jump would do.
+          if (top < floorsOfAir) break
+        }
   }
 
   function jumps(at, hard) {
@@ -390,6 +468,15 @@ export function walker(
   return {
     take,
     body,
+    /** Whether she has just leapt from the very end of the ground. */
+    onBrink: () => brink,
+    /** The leaps over an edge once more, from a few pixels before it. */
+    leapEarly(at) {
+      for (const d of [-1, 1]) {
+        const h = at.kind === stand && along(at, d, { early: slack })
+        if (h && !h.low) leap(again(h), () => d, full)
+      }
+    },
     /** The squares her feet have come through since the last time this was asked. */
     swept() {
       const squares = passed
@@ -411,6 +498,8 @@ export function walker(
     },
     /** What she could do from there with the umbrella open. */
     glide(at) {
+      if (at.old) return
+      upInAir(at)
       for (const d of [-1, 1]) {
         for (const steer of steers) {
           const h = body(at)

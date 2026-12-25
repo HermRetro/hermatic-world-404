@@ -348,6 +348,35 @@ const post = decor({
 
 It is no floor, no wall, no weight, and does not wait for a signal. For a table she can stand on write a kind with a `box` ([recipe 8](#8-floors-that-sound)).
 
+### `toy`
+
+`import { toy } from '../kit/parts/toy.js'`
+
+Something small that answers when she presses E and is what it was before. Nothing is kept and nothing hangs on it: for everything in a room that looks as if it would answer. Whatever matters goes before it when both are in reach.
+
+| option             | default    |                                                                                                                                                                                                                          |
+| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `w`, `h`           | needed     | px                                                                                                                                                                                                                       |
+| `paint`            | needed     | `(b, x, y, u, it, t)`, every frame, `x`, `y` its foot. `u` goes from 0 to 1 while it answers and is 0 otherwise; with reduced motion it is 0.5 for as long as that lasts. `it.times` counts, for whatever has two states |
+| `does(it, w, h)`   | none       | once with E: a sound, a call, dust, `w.glance`                                                                                                                                                                           |
+| `word`             | `'Touch'`  | on the button, one of `prompts` in `words.js`                                                                                                                                                                            |
+| `lasts`, `busy`    | `1`, `0.6` | seconds, and the part of them in which it cannot be touched again                                                                                                                                                        |
+| `lives(it, w, dt)` | none       | every step                                                                                                                                                                                                               |
+
+```js
+const drawer = still(20, 16, (b, w, h) => b.d('#9f514b', 0, 0, w, h))
+at(12, 35, toy({
+  w: 20,
+  h: 16,
+  word: 'Open',
+  does: (it, w) => void w.noise('till', it.x, it.y),
+  paint(b, x, y, u) {
+    drawer(b.ctx, x, y)
+    b.d('#fff3bb', x - 7, y - 9, 14, 3 + Math.round(5 * Math.sin(u * Math.PI)))
+  },
+})),
+```
+
 ### `still`
 
 `import { still } from '../kit/paint/decor.js'`
@@ -513,6 +542,8 @@ const loft = {
 
 Birds and crickets keep to their hour by themselves. A room without its own `air` has that of the land, also when it lies outdoors: give it `air: 'open'`.
 
+The last word may also be `'wind'` for an exposed gust. `after: 'behind:steps'` gives the room a visitor heard only after 9–18 seconds of uninterrupted listening. Getting up restarts the wait. Its next visit takes 38–80 seconds. Keep clues on visible things. The air never calls a listener or draws a ring.
+
 ### Music by place
 
 `music` on a land or a room: a list, or `(w, land) => list`, asked every frame. The room wins over the land.
@@ -539,7 +570,24 @@ Phrases come from `../sound/phrases.js`: `own({ 0: 0, 4: 2, 8: 4 }, 50, 47)` put
 
 ### Steps
 
-`dirt grass stone wood metal mud sand snow ice paper square water`, by material in `sound.steps`. A thing with a `box` is wood, unless its kind or the thing says `steps: 'metal'`. Natural ground under the open sky turns to `snow` and, if it was dirt or grass, to `mud` with the weather.
+`dirt grass stone wood metal mud sand snow ice paper square water`, by material in `sound.steps`. A thing with a `box` is wood, unless its kind or the thing says `steps: 'metal'`. `steps: { 1: 'grass', pages: { coarse: { 1: 'square' } } }` says what the same ground is on another [page](strange.md#pages). Natural ground under the open sky turns to `snow` and, if it was dirt or grass, to `mud` with the weather.
+
+Ground can change with the page. For instance `steps: { 1: 'grass', pages: { coarse: { 1: 'square' } } }` keeps the grass everywhere else.
+
+The game follows her travel, speed, direction, fall, hands and load. To time a contact to a particular movement, ask once in its simulation step, never from paint.
+
+```js
+w.noise('grip', h.x, h.y, { material: 'rope' })
+w.noise('drop', h.x, h.y, { material: 'wood', weight: 2 })
+```
+
+With `material`, the acts are `step start turn stop jump land crawl slide wade swim grip lift drop throw`. Take any floor above, `rope` or `ladder`. Weight 0.5 is light, 1 her own, 2 heavy. A nearby marked contact replaces the inferred one that frame. Keep the original `w.call` or `w.play` and visible answer for a puzzle.
+
+### Listening levels
+
+The road and lands share the same output. Leave a walking scene around −26 to −21 dBFS RMS and a close effect around −18 to −9 dBFS peak. The browser gives quiet samples about 14 dB of gain and rounds peaks below −2 dBFS. The desktop uses lower gain, short overlapping notes for held sounds, a lowpass for noise and two repeats for a cave. Check with `listen.mjs` and the browser test in `tests/lands/kit/mix.test.mjs`. Do not raise a quiet room just to meet a number.
+
+Let a high pitched strike decay early. The voiced part over 640 Hz lasts at most 180 ms before distance effects. A bare high call can carry a lower octave. Keep the given pitch and spacing of puzzle notes. Test the whole run, especially where the highest note repeats.
 
 ## Voices
 
@@ -548,8 +596,8 @@ Nearly 300 names, all in `src/lands/sound/voices/`. A name that contains a known
 |                |                                                                                                                                                                                                                                                                                                                               |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | stuff          | `thud crack rustle pop wood hollow stone slab rubble iron clank brass chain coin glass cloth flap paper rope twang snap scrape spring creak clack settle knock muffled loosen shut heave porcelain spoon cards chalk pencil scissors bough hull halyard wires thread needle glass-slide slide-seat cloak envelope thud-above` |
-| hands          | `operate lift drop throw stack light camp gear found secret square mend read leaf ride locked plug unplug`                                                                                                                                                                                                                    |
-| machines       | `door gate lever switch plate gears ratchet tick tock steam pump motor wheels brake horn train far-train engine spark fuse slide open close joint kettle puff typewriter stamp punch sewing flaps`                                                                                                                            |
+| hands          | `headphones pads umbrella fold-up operate lift drop throw stack light camp gear found secret square mend read leaf ride locked plug unplug`                                                                                                                                                                                   |
+| machines       | `door gate lever switch button crank cord plate gears ratchet tick tock steam pump motor wheels brake horn train far-train engine spark fuse slide open close joint kettle puff typewriter stamp punch sewing flaps`                                                                                                          |
 | water, weather | `splash water drip plip pour bubble swim lapping rain fire flare fizzle wind gust whoosh thunder ice ice-creak freeze thaw level canopy turn-over sand hours`                                                                                                                                                                 |
 | animals        | `mouse mole bird crow owl gull heron wings frog cricket bee bat moth cat fox goat fish crab roar growl giant scuttle dig chew lick slither puffin goose duck dog starling swallow pigeon lark cuckoo whale hooves turtle otter newt purr snail heron-step`                                                                    |
 | people         | `talk voice snore hum giggle sigh hiccup steps footfall whistle jump land great-breath hush inhale applause clap sneeze cough kiss sip`                                                                                                                                                                                       |
@@ -569,7 +617,7 @@ Which of the five ways to make a sound:
 | `w.hold`  | as long as it is asked for | no                         | no                      | no         |
 | `source`  | again and again            | no                         | only with `hidden`      | no         |
 
-Rock between her and the place dulls all of them. What `use` returns has a sound too: `'operate'`, `'lift'`, `'drop'`, `'throw'` and `'play'` keep quiet if a sound of your own begins within 90 px of her in the same moment, all others (`'light'`, `'read'` …) are heard besides yours.
+Rock between her and the place dulls all of them. What `use` returns has a sound too. The matching voice takes precedence. `operate` and `play` also keep quiet when something close has answered.
 
 ### `w.noise`
 
