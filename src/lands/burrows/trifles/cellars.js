@@ -53,7 +53,8 @@ function ball() {
 
 const boots = [
   at(153, 69, peek({ id: 'shoes', word: 'Touch', noise: 'thud', n: 6, up: 12, side: -8, dx: 4 })),
-  at(127, 71, notes({ id: 'more-shoes', word: 'Touch', noise: 'thud', count: 5, wide: 50, base: 1.1, up: 12, dx: 14, w: 40 })), // prettier-ignore
+  // Only the shoes at the near end: where the cage comes down, E has to open the handheld.
+  at(127, 71, notes({ id: 'more-shoes', word: 'Touch', noise: 'thud', count: 5, wide: 20, base: 1.1, up: 12, dx: -12, w: 16 })), // prettier-ignore
   at(158, 69, umbrella()),
 ]
 
