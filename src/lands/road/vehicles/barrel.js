@@ -58,15 +58,47 @@ function flume(b, it, from, to, w) {
   )
 }
 
-export const barrel = lift({
+/** Water standing in the pipe to half its height, from `from` to `to` pixels of its line. */
+export function filled(b, it, from, to, w) {
+  flume(b, it, from, to, w)
+  along(
+    it.line,
+    from,
+    to,
+    ({ x, y, tx }) => {
+      const steep = Math.abs(tx) < 0.6
+      if (steep) b.d('#245a74', R(x) - 22, R(y) - 2, 44, 5)
+      else b.d('#245a74', R(x) - 2, R(y) - 15, 5, 14)
+    },
+    4,
+  )
+}
+
+/** The same water with a skin that is always on the move. */
+export function moving(b, it, from, to, w, t) {
+  const shift = w.reduced ? 0 : t * 46
+  along(
+    it.line,
+    from,
+    to,
+    ({ x, y, tx }, s) => {
+      const n = (((s - shift * (it.way || 1)) % 48) + 48) % 48
+      const steep = Math.abs(tx) < 0.6
+      const tone = n < 12 ? '#a5f3ee' : '#4f9aa0'
+      if (steep) {
+        if (n < 20) for (const u of [-16, 3, 14]) b.d(tone, R(x) + u, R(y) + ((u * 7) % 13), 1, 6)
+      } else b.d(tone, R(x) - 2, R(y) - 15, 5, n < 12 ? 2 : 1)
+    },
+    5,
+  )
+}
+
+/** What goes with the water, splashing as it goes. */
+export const afloat = {
   soil: 'teal',
-  w: 34,
-  h: 36,
-  word: prompts.climbIn,
   bare: true,
-  seat: { y: 5 },
-  bore: { w: 58, h: 60 },
   pull: 0,
+  bore: { w: 58, h: 60 },
   run: 'pour',
   stride: 260,
   step(it, w) {
@@ -83,37 +115,17 @@ export const barrel = lift({
       colors: wet,
     })
   },
-  // Water stands in the pipe to half its height, with a skin that is always on the move.
-  track(b, it, from, to, w) {
-    flume(b, it, from, to, w)
-    along(
-      it.line,
-      from,
-      to,
-      ({ x, y, tx }) => {
-        const steep = Math.abs(tx) < 0.6
-        if (steep) b.d('#245a74', R(x) - 22, R(y) - 2, 44, 5)
-        else b.d('#245a74', R(x) - 2, R(y) - 15, 5, 14)
-      },
-      4,
-    )
-  },
+}
+
+export const barrel = lift({
+  ...afloat,
+  w: 34,
+  h: 36,
+  word: prompts.climbIn,
+  seat: { y: 5 },
+  track: filled,
   live(it, b, w, t) {
-    const shift = w.reduced ? 0 : t * 46
-    along(
-      it.line,
-      0,
-      it.line.length,
-      ({ x, y, tx }, s) => {
-        const n = (((s - shift * (it.way || 1)) % 48) + 48) % 48
-        const steep = Math.abs(tx) < 0.6
-        const tone = n < 12 ? '#a5f3ee' : '#4f9aa0'
-        if (steep) {
-          if (n < 20) for (const u of [-16, 3, 14]) b.d(tone, R(x) + u, R(y) + ((u * 7) % 13), 1, 6)
-        } else b.d(tone, R(x) - 2, R(y) - 15, 5, n < 12 ? 2 : 1)
-      },
-      5,
-    )
+    moving(b, it, 0, it.line.length, w, t)
     const { x, y } = it.ends[1]
     if (it.s < it.line.length - 60) return
     // The hole it goes down by, turning.
