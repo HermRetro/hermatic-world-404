@@ -3,9 +3,12 @@ import { ground } from '../../../character/figure.js'
 import * as as from '../../../character/stances.js'
 import { climbing, pull } from '../../../character/climbing.js'
 import { holding } from '../../../character/holding.js'
+import { reaching, wanting } from '../../../character/handling.js'
 import { aloft } from '../../../character/leaps.js'
 import { firm, fits, stature } from '../body.js'
+import { hop } from '../parts/rides/motion.js'
 import { sense } from '../sense.js'
+import { cellOf } from './cells.js'
 
 // How she looks where she is not on her feet: on the ground, in the water, on a rope and on whatever holds or
 // carries her.
@@ -17,9 +20,9 @@ const R = Math.round
 export function busy(w, h) {
   if (h.holds) return h.holds
   if (h.looking) return 'look'
-  if (w?.paper) return 'read'
+  if (w?.paper) return h.reads ? '' : 'read'
   if (w?.gear.tools.stick.lit) return 'stick'
-  return w?.gear.tools.umbrella.open > 0.5 ? 'umbrella' : ''
+  return w?.gear.tools.umbrella.open > 0.5 ? 'umbrella' : w && h.shows > w.time ? 'gift' : ''
 }
 
 export function postures() {
@@ -28,6 +31,7 @@ export function postures() {
   let sway = 0
   let spin = 0
   let speed = 0
+  let stood = null
 
   const breathing = (still) => (still || S(clock * 2.7) < 0.3 ? 0 : 1)
 
@@ -144,8 +148,10 @@ export function postures() {
       case 'lie':
         return { name: 'lie', pose: as.lie(still ? 0 : beat(0.5, 12)) }
       case 'crank': {
+        const grips = by.hands?.(h) ?? by.ride?.art.hands?.(by.ride, h)
+        if (grips) return { name: 'crank', pose: turning(h, by, grips) }
         // Whoever knows how far its handle has turned says so.
-        const u = by.turn ?? (still ? 0 : clock * 0.9)
+        const u = by.turn ?? by.ride?.art.turns?.(by.ride) ?? (still ? 0 : clock * 0.9)
         return { name: 'crank', pose: as.crank(Math.floor((((u % 1) + 1) % 1) * 16) / 16) }
       }
       case 'hang':
@@ -158,6 +164,13 @@ export function postures() {
     return { name: 'stand', pose: holding(busy(w, h), { ...as.stand(breath), sway: wind }) }
   }
 
+  // Hands on what goes round or up and down. Her feet stay where they were when she took hold of it.
+  function turning(h, by, grips) {
+    const [near, far] = grips.map((at) => cellOf(h, ...at))
+    if (stood?.by !== by) stood = { by, gone: [wanting(near)[0], 0] }
+    return reaching(near, stood.gone, far)
+  }
+
   // Quick on a swing she throws her legs ahead and tucks them behind her.
   function hanging(h, still) {
     if (still || Math.abs(speed) < 90) return as.hang(R(sway), slopeOf(h))
@@ -167,6 +180,12 @@ export function postures() {
   function held(w, h, still) {
     const { hold } = h
     if (hold.kind === 'rope') return climb(hold.travel, still)
+    // On a bench or a stool, legs over its edge.
+    if (hold.kind === 'seat')
+      return {
+        name: 'seat',
+        pose: as.dangle({ ...rest(w, h, still), swing: still ? 0 : R(1.4 * S(clock * 2)) }),
+      }
     // Afloat in her umbrella she sits as she does on the ground.
     if (hold.kind === 'boat') return { name: 'sit', pose: as.sit(rest(w, h, still)) }
     return stanced(w, h, hold, still)
@@ -174,7 +193,10 @@ export function postures() {
 
   function aboard(w, h, still) {
     // Getting on and off is a hop.
-    if (h.ride.phase === 'in' || h.ride.phase === 'out') return { name: 'air', pose: aloft(0) }
+    if (h.ride.phase === 'in' || h.ride.phase === 'out') {
+      const u = still ? 0.5 : Math.min(1, (h.ride.spent ?? 0) / hop)
+      return { name: 'air', pose: aloft(R(8 * (2 * u - 1)) / 8) }
+    }
     return stanced(w, h, h.ride, still)
   }
 

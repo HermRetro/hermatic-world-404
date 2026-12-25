@@ -149,6 +149,7 @@ export const boat = ride({
   call: prompts.ring,
   stance: 'crank',
   seat: { x: 1, y: 5 },
+  turns: (it) => it.travel / 52,
   deck: { half: 30, up: 6 },
   bore: { w: 84, h: 62 },
   brisk: 0.72,

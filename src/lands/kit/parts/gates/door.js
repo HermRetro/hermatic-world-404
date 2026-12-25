@@ -1,3 +1,4 @@
+import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { wayOf } from '../../keys.js'
 import { crouch, fits, stature } from '../../body.js'
@@ -132,6 +133,11 @@ const doorKind = {
     const way = wayOf(input)
     if (way !== Math.sign(it.x - h.x) || Math.abs(it.x - h.x) > 16) return
     if (h.y > it.y - it.h && h.y - (h.low ? crouch : stature) < it.y) open(it, w)
+  },
+  // Its knob, and then the leaf as it goes away from her.
+  grip(it, h) {
+    const side = h.x < it.x ? -1 : 1
+    return [it.x + side * (7 - 9 * clamp(it.swing, 0, 1)), it.y - 22]
   },
   prompt: word,
   // Also with something on her head. Down and E lays that at her feet, and what takes it comes first.

@@ -148,17 +148,22 @@ export const brace = (breath = 0, sway = 0) => ({
   legs: [leg([11, 30], [14, 31], [15, 33]), leg([8, 30], [4, 31], [4, 33])],
 })
 
-/** Working a handle: her hands go around with it. */
+/** At an oar: her hands go around with it, her body leans into the pull and her knees give. */
 export function crank(u) {
   const x = C(turn * u)
   const y = S(turn * u)
-  const hand = [R(-5 + 4 * x), R(23 + 5 * y)]
+  const lean = R(-1 - 2 * x)
+  const low = y > 0.3 ? 1 : 0
+  const hand = [R(1 - 3 * x) + (lean >> 1), R(26 + 2 * y)]
   return {
-    crownAt: [R(-1 + x), R(1 + y)],
-    chest: [0, 1],
-    sway: R(-x),
-    arms: [arm([13, 25], [hand[0] + 3, hand[1] - 1], 'fist', true), arm([9, 25], hand)],
-    legs: [leg([11, 30], [14, 31], [15, 33]), leg([8, 30], [5, 31], [4, 33])],
+    crownAt: [lean, 1 + low],
+    chest: [lean >> 1, 1 + low],
+    sway: R(2 * x),
+    arms: [
+      arm([12 + (lean >> 1), 25 + low], [hand[0] + 4, hand[1] - 1], 'fist', true),
+      arm([8 + (lean >> 1), 25 + low], hand),
+    ],
+    legs: [leg([11, 30 + low], [14, 31 + low], [15, 33]), leg([8, 30 + low], [4, 31 + low], [4, 33])],
   }
 }
 

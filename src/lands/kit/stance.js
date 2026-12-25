@@ -1,11 +1,15 @@
 import { ease } from '@hermretro/hermatic-engine/core/math'
 import { figure, picture, ground, middle } from '../../character/figure.js'
 import * as as from '../../character/stances.js'
-import { dropping, lifting, tossing, touching } from '../../character/acts.js'
+import { dropping, lifting, tossing } from '../../character/acts.js'
 import { between, loadOf } from '../../character/between.js'
+import { handling, reaching, refused, settling, wanting } from '../../character/handling.js'
 import { holding } from '../../character/holding.js'
 import { dressed } from '../../character/dressed.js'
+import { cellOf } from './her/cells.js'
+import { doorway } from './her/doorway.js'
 import { feet } from './her/feet.js'
+import { gripOf } from './her/grips.js'
 import { busy, postures } from './her/postures.js'
 import { springs } from './her/springs.js'
 import { sense } from './sense.js'
@@ -45,9 +49,6 @@ export function hands(h) {
   return { front, back, left, right, load: spot(at.load), tilt: at.tilt ?? 0 }
 }
 
-/** A place in the world as cells of her picture. */
-const cellOf = (h, x, y) => [middle - 1 - (R(x) - R(h.x)) * h.dir, ground - (R(h.y) - R(y)) * sense(h)]
-
 /**
  * Lets her do something once, while she stands still: `nod`, `tilt` (her head), `no`, `startle`.
  * May be called from rules; it changes nothing but her picture.
@@ -55,8 +56,17 @@ const cellOf = (h, x, y) => [middle - 1 - (R(x) - R(h.x)) * h.dir, ground - (R(h
 export const act = (h, name) => (h.act = { name })
 
 // How long she takes to get into a stance, and out of it.
-const into = { duck: 0.1, crawl: 0.1, lie: 0.25, sit: 0.45, dangle: 0.45, record: 0.3, plain: 0 }
-const outOf = { duck: 0.12, crawl: 0.14, lie: 0.22, sit: 0.26, dangle: 0.26, record: 0.26 }
+const into = {
+  seat: 0.28,
+  duck: 0.1,
+  crawl: 0.1,
+  lie: 0.25,
+  sit: 0.45,
+  dangle: 0.45,
+  record: 0.3,
+  plain: 0,
+}
+const outOf = { seat: 0.2, duck: 0.12, crawl: 0.14, lie: 0.22, sit: 0.26, dangle: 0.26, record: 0.26 }
 const usual = 0.12
 // How soon she is on her feet again out of them, and which of her drawings answer at once.
 const nimble = {
@@ -70,6 +80,8 @@ const nimble = {
   climb: 0.08,
 }
 const brisk = new Set(['push', 'turn', 'touch', 'act'])
+// From one height to another in one picture: where she comes from is already there.
+const sudden = { seat: settling }
 
 // How far her hair stands up and how far it swings aside, one after the other, once she has been turned over.
 const strand = 0.08
@@ -94,11 +106,21 @@ const answers = {
   lift: (w, h) =>
     lifting(cellOf(h, w.carried?.fetched?.x ?? h.x, w.carried?.fetched?.y ?? h.y), w.carried?.weight),
   talk: (w, h, turns) => as.clipNamed(turns % 3 === 1 ? 'tilt' : 'nod'),
-  locked: () => as.clipNamed('no'),
 }
 // Her hand goes to these. It is on them in the picture in which they answer, stays with them and lets go.
-const handled = new Set(['plug', 'unplug', 'operate', 'light'])
-const touch = { time: 0.22 }
+const handled = new Set([
+  'plug',
+  'unplug',
+  'operate',
+  'light',
+  'found',
+  'read',
+  'gear',
+  'bell',
+  'locked',
+])
+const touch = handling(0.42)
+const tried = handling(0.6, 0.75)
 // On the old trails these have their own gesture already.
 const known = new Set(['operate', 'locked', 'light'])
 
@@ -141,24 +163,36 @@ export function stances() {
     const asked = h.act !== before.act && h.act && as.clipNamed(h.act.name)
     const shaken = w?.shake > (before.shake ?? 0) + 0.05 && as.clipNamed('startle')
     const turned = !!h.turned !== before.turned && as.clipNamed('turn')
-    before = { act: h.act, shake: w?.shake ?? 0, turned: !!h.turned }
+    // What E did just now, also when it is hers and gone from where it was.
+    const did = w?.handled !== before.handled ? w?.handled : null
+    // Whoever hands her something to carry has not made her set anything down.
+    const given = event === 'drop' && !before.carried
+    before = {
+      act: h.act,
+      shake: w?.shake ?? 0,
+      turned: !!h.turned,
+      handled: w?.handled,
+      carried: w?.carried,
+    }
     const own = g.land || !known.has(event)
-    const answer = own && (handled.has(event) ? touch : answers[event]?.(w, h, turns))
+    const it = did?.it ?? (event ? w?.target(h)?.it : null)
+    const hand = event === 'locked' ? tried : touch
+    const answer =
+      own &&
+      (h.ride?.stance === 'gift' && did
+        ? lifting(cellOf(h, ...h.ride.from), 0.8)
+        : handled.has(event) || given
+          ? (it || event !== 'found') && hand
+          : answers[event]?.(w, h, turns))
+    // What stays where it is she reads there, with a hand on it.
+    if (event === 'read') h.reads = did && !did.hers ? did.it : null
+    else if (!w?.paper) h.reads = null
     const next = answer || turned || asked || shaken
     if (event === 'talk') turns++
-    if (next && !still) clip = { ...next, at: clock, it: next === touch ? w?.target(h)?.it : null }
-    else if (next === touch) clip = { ...next, at: clock, it: w?.target(h)?.it }
+    const hands = next === hand
+    if (next && (hands || !still)) clip = { ...next, at: clock, it: hands ? it : null, hands }
     if (clip && clock - clip.at >= clip.time) clip = null
     return clip
-  }
-
-  // Where her hand belongs on a thing: a kind may say it with `grip(it)`.
-  function gripOf(it, h) {
-    if (!it) return [-2, 24]
-    if (it.kind.grip) return cellOf(h, ...it.kind.grip(it))
-    // A socket says where its mouth is. For an outline the word only tells that it has one.
-    if (Array.isArray(it.mouth)) return cellOf(h, it.x + it.mouth[0], it.y + it.mouth[1])
-    return cellOf(h, it.x, it.y - it.h * 0.6)
   }
 
   // On her own feet, with whatever is in her hands or on her head.
@@ -174,9 +208,24 @@ export function stances() {
     return { name, pose: holding(hold, { ...pose, low }) }
   }
 
+  // Her hand on what she uses. In passing only the hand goes there.
+  function handed(once, next, h, u) {
+    const to = gripOf(once.it, h)
+    const pose = next.pose ?? as.stand()
+    if (Math.abs(h.vx) > 6 || !h.ground)
+      return u > 0.5 ? next : { ...next, pose: { ...pose, arms: [pose.arms[0], reaching(to).arms[1]] } }
+    once.gone ??= wanting(to)
+    const now = once.over(pose, u, to, once.gone)
+    return { name: 'touch', pose: once.time === tried.time ? refused(now, u) : now }
+  }
+
   function choose(g, h, event, still) {
     const w = g.wild
     const once = gesture(g, h, event, still)
+    if (h.ride?.stance === 'gift') {
+      const pose = postured.standing(still)
+      return { name: 'act', pose: once?.over ? once.over(pose, (clock - once.at) / once.time) : pose }
+    }
     if (h.ride) return postured.aboard(w, h, still)
     if (h.hold) return postured.held(w, h, still)
     if (h.swimming) return postured.afloat(w, h, still)
@@ -185,15 +234,11 @@ export function stances() {
     if (h.climbing) return { ...plain, at: onRails }
     if (h.gliding && !h.ground) return postured.gliding(still)
     const next = afoot(w, h, still)
-    if (!once) return next
+    if (!once) return h.reads ? { name: 'touch', pose: reaching(gripOf(h.reads, h)) } : next
     const u = (clock - once.at) / once.time
+    if (once.hands) return handed(once, next, h, u)
     if (once.over) return { ...next, name: 'act', pose: once.over(next.pose ?? as.stand(), u) }
     const moving = Math.abs(h.vx) > 6 || !h.ground
-    if (once.it !== undefined && once.it !== null) {
-      const pose = touching(gripOf(once.it, h))
-      if (!moving) return { name: 'touch', pose }
-      return { ...next, pose: { ...next.pose, arms: [next.pose.arms[0], pose.arms[1]] } }
-    }
     if (!moving && once.keys) return { name: 'clip', pose: as.during(once, u) }
     clip = null
     return next
@@ -236,7 +281,7 @@ export function stances() {
     if (next.name !== last.name) {
       const enter = into[next.name] ?? nimble[next.name] ?? usual
       span = still || brisk.has(next.name) ? 0 : Math.max(outOf[last.name] ?? 0, enter)
-      from = shape ?? as.stand()
+      from = sudden[next.name]?.down() ?? sudden[last.name]?.up() ?? shape ?? as.stand()
       // Already in this picture she is on her way.
       since = clock - dt
     }
@@ -299,16 +344,23 @@ export function stances() {
 
   /**
    * Her picture now. `base` is her ordinary frame and comes back as it is where nothing else applies.
-   * @param {{ dt: number, time: number, still: boolean, away: boolean }} now
+   * `exit` is the door she goes through.
+   * @param {{ dt: number, time: number, still: boolean, away: boolean, exit?: any }} now
    */
   return (base, g, h, event, now) => {
-    const { dt, still, away } = now
+    const { dt, still, away, exit } = now
+    if (exit && g.started) {
+      owner = null
+      const { pose } = clothed({ pose: doorway(exit) }, h, still)
+      shown.set(h, placesOf(pose, null))
+      return drawn(pose)
+    }
     if (owner !== g || away || !g.started) {
       owner = g
       path.length = 0
       last = plain
       shape = clip = null
-      before = { act: h.act, turned: !!h.turned, shake: 0 }
+      before = { act: h.act, turned: !!h.turned, shake: 0, handled: g.wild?.handled }
       aired = Infinity
       walks.clear(h)
       loose.clear()

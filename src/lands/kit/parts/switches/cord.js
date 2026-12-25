@@ -26,6 +26,7 @@ const cordKind = {
     it.y = it.rest
     it.stretch = it.stretchV = it.left = it.sway = 0
   },
+  grip: (it) => [it.x, it.y - 7],
   prompt: (it, w) => (it.keep && w.on(it.land, it.sets) ? null : prompts.pull),
   use(it, w) {
     pull(it, w)

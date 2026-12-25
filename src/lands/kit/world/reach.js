@@ -171,6 +171,8 @@ export function reach(w) {
   w.operate = (it) => {
     // What answers only in passing does not keep E from her handheld if she goes on holding it.
     if (it.kind.passing) w.passed = { it, at: w.time }
+    // Her picture asks what it was, also when it is gone afterwards.
+    w.handled = { it, x: it.x, y: it.y }
     w.event = it.kind.use(it, w, w.hero) ?? w.event ?? 'operate'
     return w.event
   }

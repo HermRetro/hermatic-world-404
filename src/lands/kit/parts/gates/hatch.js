@@ -106,6 +106,8 @@ const byHand = {
   reach: 20,
   prompt: (it, w) =>
     it.open || it.opens === 'below' || w.hero.y > it.y - it.h + 4 ? null : prompts.open,
+  // The ring, or where it was.
+  grip: (it) => [it.x, it.y - it.h - 3],
   use(it, w) {
     done(w, it)
     return 'operate'

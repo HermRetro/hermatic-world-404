@@ -1,3 +1,4 @@
+import { hands } from '../../stance.js'
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { speck } from '../../paint/raster.js'
 import { called, got } from '../../text/gained.js'
@@ -21,18 +22,23 @@ export function found(it, w, sound) {
   it.taken = w.time
   if (sound) w.noise(sound, it.x, it.y - 6)
   w.event = 'found'
+  w.hero.shows = w.time + shown
   if (it.sets) w.set(it.land, it.sets, true, true)
   w.puff({ x: it.x, y: it.y - 6, count: 9, vy: -34, gravity: 36, colors: [peach, cream] })
 }
 
-// Over her head, with what it is called written above it.
-export function aloft(it, b, w, draw, tall) {
+// In her hand before her chest, with what it is called written over her head.
+export function inHerHand(it, b, w, draw, tall) {
   const age = w.time - it.taken
   if (age > shown) return
   const { hero } = w
-  const x = R(hero.x)
-  const rise = w.reduced ? 1 : Math.min(1, age * 5)
-  const y = R(hero.y) - (hero.low ? 24 : 38) - R(8 * rise * (2 - rise))
+  const { front, back } = hands(hero)
+  // One hand may be busy with her umbrella or a stick.
+  const hand = (front.x - hero.x) * hero.dir > 5 ? front : back
+  // From where it was it comes to her hand.
+  const near = w.reduced ? 1 : Math.min(1, age * 6)
+  const x = R(it.x + (hand.x + hero.dir * 2 - it.x) * near)
+  const y = R(it.y + (hand.y + 1 - it.y) * near)
   draw(b, x, y, 1)
   if (!w.reduced && age < 0.9)
     for (let i = 0; i < 6; i++) {
@@ -42,10 +48,11 @@ export function aloft(it, b, w, draw, tall) {
     }
   if (!it.called) return
   const wide = measure(it.called, 'small') + 6
-  const top = y - tall - 13
-  b.d(ink, x - (wide >> 1) - 1, top, wide + 2, 10)
-  b.d('#2b2a4d', x - (wide >> 1), top + 1, wide, 8)
-  write(b, it.called, x, top + 3, { font: 'small', align: 'center', color: cream })
+  const over = R(hero.x)
+  const top = R(hero.y) - (hero.low ? 24 : 38) - (w.carried?.h ?? 0) - 15
+  b.d(ink, over - (wide >> 1) - 1, top, wide + 2, 10)
+  b.d('#2b2a4d', over - (wide >> 1), top + 1, wide, 8)
+  write(b, it.called, over, top + 3, { font: 'small', align: 'center', color: cream })
 }
 
 // Every three seconds or so a light runs over it.

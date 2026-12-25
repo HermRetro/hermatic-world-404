@@ -321,7 +321,7 @@ function prepareHero(g, h, dt, moving, event, t, exit) {
   const acted = gesture(base, g, h, event, t, exit)
   const away = !!(g.away || g.room || exit)
   if (g.wild) stance ??= pack('lands').stances()
-  const image = stance?.(acted, g, h, event, { dt, time, still: motion.matches, away }) ?? acted
+  const image = stance?.(acted, g, h, event, { dt, time, still: motion.matches, away, exit }) ?? acted
   if (frame !== image || submerged || h.swimming) {
     ink.clearRect(0, 0, 104, 104)
     ink.drawImage(image, 0, 0)
