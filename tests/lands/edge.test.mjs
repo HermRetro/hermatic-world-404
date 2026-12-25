@@ -113,18 +113,11 @@ const later = {
   '5,1': 'the Landing on top of the needle: only by glider',
   '5,3': 'the flanks of the needle and of the last step',
 }
-/** The guest room: only a stone through its slot brings its floor down. The explorer does not throw. */
-const thrown = ['guest', 'candle', 'bunk', 'edge-4', 'page:nell-8', 'guest-window', 'bounce']
-/** What waits on the Landing. */
-const flownTo = [
-  'strip',
-  'landing-cup',
-  ...['birds', 'cup-2', 'flag', 'kettle', 'mat'].map((name) => 'landing-' + name),
-]
+// The guest room is within reach. The stone and bell are played with keys in edge-puzzles-1.
+// On the Landing the lamps and cups are scenery, which the explorer leaves out.
+const flownTo = ['birds', 'flag', 'kettle', 'mat'].map((name) => 'landing-' + name)
 /** Behind the door with a star on it, which wants its key. */
 const starred = ['sky:stars', 'star-bucket', 'telescopes']
-/** In the air between the stones of the bridge, for nobody to touch. */
-const inAir = ['crumbs']
 // What opens from below and stays open; the explorer does not push with her head. Tested by itself further down.
 const pushed = ['hatch', 'keys']
 
@@ -146,7 +139,7 @@ test('With no tool she gets everywhere from the road, and out again', () => {
   )
   // What stands on the old page only is for the handheld, and what is hidden only makes a sound.
   const missed = result.missed.filter((it) => it.era !== 'then' && !it.hidden).map((it) => it.name)
-  assert.deepEqual([...new Set(missed)].sort(), [...thrown, ...flownTo, ...starred, ...inAir].sort())
+  assert.deepEqual([...new Set(missed)].sort(), [...flownTo, ...starred].sort())
   const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
   assert.deepEqual(
     never.filter((name) => !later[name]),
