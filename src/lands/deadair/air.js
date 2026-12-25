@@ -73,7 +73,7 @@ export const airs = {
 
 // Clarinet, piano, strings and brush, in the order of the channels.
 const parts = ['lead', 'second', 'floor', 'beat']
-const [alone, together, whole] = [1, 0.85, 1]
+const [alone, together, whole] = [0.5, 0.4, 0.6]
 export function music(w, land) {
   const channel = channelOf(land.state)
   const { x, y } = w.hero
