@@ -24,6 +24,8 @@ test('Its maps have no faults', () => {
 
 // The places of the land by the square of her feet, and what it takes to come there.
 const openly = {
+  // Off the cage as it goes by, see below.
+  'Three for People': [22, 5],
   'Shift Change': [8, 16],
   'the lip over the Gap': [24, 14],
   'the adit': [14, 36],
@@ -37,6 +39,8 @@ const openly = {
   'the sill of the Fifth Cup': [122, 68],
   'its deep floor': [138, 74],
   'its shelf': [145, 68],
+  // The search takes it that she knocks as the mouth does.
+  'the nook': [6, 29],
 }
 const guarded = {
   'the Lamp Room': [60, 14, 'leaves, from a middle stone'],
@@ -45,12 +49,10 @@ const guarded = {
   'the east balcony': [117, 36, 'the cart, or the heart'],
   'the Drowned Level': [122, 46, 'the cart'],
   'the Canon': [20, 56, 'the twin stone in the hall'],
-  'the nook': [6, 29, 'four knocks'],
   'the bell rope': [157, 74, 'the ledger'],
 }
-// A cart branch, a halfway stop and a chain that are not built yet, and the last cup.
+// The other branch of the cart, which hangs on what is kept, a chain that is not built yet, and the last cup.
 const nobody = {
-  'Three for People': [22, 5],
   'the Night Watch': [140, 14],
   'the shelf under the lamp': [51, 28],
   'the fifth cup': [142, 78],
@@ -99,7 +101,9 @@ test('From every way in, and from every place a ride or a fall leads to, she com
     'the seam': [9, 74],
     'the shaft of the clockwork': [112, 16],
     ...Object.fromEntries(
-      Object.entries({ ...guarded, ...nobody }).map(([name, [c, r]]) => [name, [c, r]]),
+      Object.entries({ ...guarded, ...nobody, 'the nook': [6, 29], 'Three for People': [22, 5] }).map(
+        ([name, [c, r]]) => [name, [c, r]],
+      ),
     ),
   }
   // Its door stays open once it is.
@@ -136,6 +140,25 @@ test('The cage goes up to the Crystal Deep and comes back', () => {
     run('', 900, () => h.y > 1480 && !h.ride),
     where(h),
   )
+})
+
+test('Whoever jumps out of the cage halfway stands on the shelf beside the shaft, and gets down again', () => {
+  const { h, run, thing, land } = open('mines', at(16, 14))
+  h.x = thing('cage').ends[1].x
+  run('', 20)
+  run('use', 1)
+  if (!run('', 1200, () => h.ride)) run('use', 1)
+  const row = (n) => land.top + n * 16
+  assert.ok(
+    run('', 900, () => h.y < row(5) - 6),
+    where(h),
+  )
+  run('right+jump', 2)
+  run('right', 120)
+  assert.equal(rowOf(h.y), 5, where(h))
+  run('left', 400, () => h.y > row(13))
+  run('', 120)
+  assert.ok(h.ground && rowOf(h.y) >= 14, where(h))
 })
 
 test('The cart runs down to the Points and back up to its station', () => {
@@ -200,7 +223,7 @@ test('Seven leaves lead from the causeway through the grating into the Lamp Room
   assert.ok(been(result, guarded['the Lamp Room']))
   const { w, h, run } = open('mines', at(64, 14))
   run('', 30)
-  run('right', 60)
+  run('right', 120)
   run('down', 3)
   run('', 120)
   assert.equal(where(h), '70,14', 'shut it bears her')
@@ -214,7 +237,7 @@ test('Seven leaves lead from the causeway through the grating into the Lamp Room
 test('Whoever lets go of the old page inside the rubble stays on it until she is through', () => {
   const { h, run } = open('mines', { ...at(87, 16), gear: ['handheld'] })
   run('', 20)
-  run('right', 60)
+  run('right', 120)
   run('use', 60)
   assert.ok(run('use+right', 900, () => colOf(h.x) === 97))
   run('', 60)
@@ -245,9 +268,9 @@ test('A stone answers a ring of its own voice only', () => {
   const [low] = w.awake.filter(
     (it) => it.voice === 'low' && it.size === 0 && Math.abs(it.homeY - 2180) < 4,
   )
-  low.kind.hear(low, w, { voice: 'middle' })
+  low.kind.hear(low, w, { voice: 'middle', through: [] })
   assert.equal(low.rang, -99)
-  low.kind.hear(low, w, { voice: 'low' })
+  low.kind.hear(low, w, { voice: 'low', through: [] })
   assert.equal(low.rang, w.time)
 })
 
