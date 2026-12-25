@@ -61,7 +61,7 @@ export default [
   {
     does: 'puzzle 12: twelve slats in the one order in which the hills meet, and once out into the night',
     at: [334, 27],
-    gives: ['moved', 'fits', 'round'],
+    gives: ['exchanged', 'fits', 'round'],
   },
   {
     does: 'secret 1: the third hat on the rack has jumped off, and below it lies a square',

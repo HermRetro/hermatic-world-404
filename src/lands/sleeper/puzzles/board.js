@@ -14,8 +14,8 @@ const hears = (it, w) => Math.abs(w.hero.x - it.x) < 320
 // Cal has something to say about the first one she moves, and then no longer.
 function onHang(it, w) {
   const cal = named(it.land, 'cal')
-  if (w.on(it.land, 'moved')) return
-  w.set(it.land, 'moved', true, true)
+  if (w.on(it.land, 'exchanged')) return
+  w.set(it.land, 'exchanged', true, true)
   if (cal) w.say(people.cal.firstExchange, cal)
 }
 

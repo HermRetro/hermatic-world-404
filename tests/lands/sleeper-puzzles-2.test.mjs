@@ -51,7 +51,8 @@ test('A slat hung on another hook changes places with what was there, and the co
   tap(world)
   assert.equal(world.h.holds, undefined)
   assert.equal(land.kept.order, 'rswpatomhcgfx')
-  assert.ok(w.on(land, 'moved'))
+  assert.ok(w.on(land, 'exchanged'))
+  assert.ok(!w.on(land, 'moved'), 'and Burl still lives in Third Class')
   // Beside the train nothing has changed, and there is chalk until it has.
   const line = lineOf(land)
   line.rush = 20
