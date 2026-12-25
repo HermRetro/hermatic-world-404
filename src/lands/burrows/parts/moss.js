@@ -10,6 +10,7 @@ const swelling = {
   layer: -1,
   hear: listen,
   floorAt: { kind: 'moss' },
+  steps: 'grass',
   floor: (it, x, w) => {
     if (!w.meets(it)) return null
     const gap = it.w / 2 - Math.abs(x - it.x)

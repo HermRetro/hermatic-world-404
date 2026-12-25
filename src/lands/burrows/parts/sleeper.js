@@ -45,7 +45,7 @@ const kind = {
       it.asked = w.time + 3
       return w.say(it.says, { ...it, y: y - 30 })
     }
-    w.call('rumble', x, y, it, 1200, { sound: 'thunder' })
+    w.call('rumble', x, y, it, 1200, { sound: 'giant' })
     if (!w.reduced) w.shake = 0.6
     if (Math.hypot(w.hero.x - x, w.hero.y - y) < 900) w.say(it.says, { ...it, y: y - 30 })
     done(w, it)

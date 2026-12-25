@@ -121,26 +121,38 @@ const speak = (it, w, lines) => {
   it.said = w.line
 }
 
+function wheels(it, w) {
+  const { x, y } = it.line.at(it.s)
+  w.noise('wheels', x, y, { soft: true })
+}
+
 const phases = {
   fall(it, w) {
     const s = Math.min(1, it.clock / 0.9)
     it.high = hangs * (1 - s * s)
     if (s < 1) return
     it.high = 0
-    w.noise('glass', it.x, it.y - 20)
+    w.noise('glass', it.x, it.y, { size: 2.5 })
     w.puff({ x: it.x, y: it.y, wide: 24, count: 10, vy: -16, colors: ['#d6b28c', '#c9b3a8'] })
+    w.noise('steps', it.x + 130, it.y, { volume: 0.45 })
     turn(it, 'come')
   },
   // Three pairs of small feet, and a pencil.
   come(it, w) {
-    if (it.clock > 2.2 && !it.said) speak(it, w, talks.glass)
+    if (it.clock > 2.2 && !it.said) {
+      w.noise('pencil', it.x + 62, it.y, { volume: 0.35, pitch: 0.52 })
+      speak(it, w, talks.glass)
+    }
     if (it.clock < 2.6 || !it.said || (!it.said.over && it.clock < 14)) return
     it.said = null
     w.noise('wheels', it.x, it.y)
     turn(it, 'roll')
   },
   roll(it, w, dt) {
-    if (it.clock > 0.5 && !it.said) speak(it, w, talks.curtain)
+    if (it.clock > 0.5 && !it.said) {
+      w.noise('cloth', it.x, it.y - 30)
+      speak(it, w, talks.curtain)
+    }
     it.veil = Math.min(1, it.clock / 0.7)
     // Whatever they still have to say is said up here, where all three of them stand.
     if (it.clock < 1.2 || (!it.said?.over && it.clock < 14)) return
@@ -148,9 +160,10 @@ const phases = {
     if (it.ajar < 1) return
     const before = Math.floor(it.s / 26)
     it.s = Math.min(it.line.length, it.s + pace * dt)
-    if (Math.floor(it.s / 26) !== before) w.noise('wheels', it.x, it.y, { soft: true })
+    if (Math.floor(it.s / 26) !== before) wheels(it, w)
     if (it.s < it.line.length) return
-    w.noise('settle', it.x, it.y)
+    const { x, y } = it.line.at(it.s)
+    w.noise('settle', x, y)
     turn(it, 'open')
   },
   open(it) {
@@ -165,7 +178,7 @@ function leave(it, w, dt) {
   if (it.clock < 0.5) return
   const before = Math.floor(it.s / 26)
   it.s = Math.max(0, it.s - 1.5 * pace * dt)
-  if (Math.floor(it.s / 26) !== before) w.noise('wheels', it.x, it.y, { soft: true })
+  if (Math.floor(it.s / 26) !== before) wheels(it, w)
   if (it.s) return
   it.ajar -= dt
   if (it.ajar <= 0) Object.assign(it, { phase: null, high: hangs, ajar: 0 })

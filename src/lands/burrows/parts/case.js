@@ -68,7 +68,8 @@ const kind = {
     it.open = 0
   },
   step(it, w, dt) {
-    unfold(it, w, dt)
+    const shut = !it.open
+    if (unfold(it, w, dt) && shut) w.noise('paper', it.x, it.y - high, { volume: 0.22, pitch: 0.48 })
     mention(it, w, linesFor(it.shows).join(' '))
   },
   paint(it, b) {

@@ -77,7 +77,7 @@ const ground = [
   at(148, 14, knuckle({ era: 'now' })),
   at(138, 92, crumble({ wide: 6, after: below ? 0.6 : Infinity, back: 6, style: 'wood' })),
   at(66, 78, basin({ w: 13, h: 8, when: 'waterworks/main', low: 3 })),
-  at(95, 71, swell({ wide: 19, rise: 1, era: 'now' })),
+  at(95, 71, swell({ wide: 19, rise: 1, steps: false, era: 'now' })),
   at(64, 90, swell({ wide: 15, rise: 3, era: 'now' })),
   at(39, 88, swell({ wide: 9, rise: 1, when: '!giant', era: 'now' })),
 ]

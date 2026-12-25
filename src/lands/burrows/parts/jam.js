@@ -20,6 +20,7 @@ export function jam({ radius = 70, cord = 20, ...more } = {}) {
       ...kind,
       start(it, w) {
         it.lean = 0
+        it.taut = false
         it.warm = 0
         kind.start(it, w)
       },
@@ -27,6 +28,10 @@ export function jam({ radius = 70, cord = 20, ...more } = {}) {
         it.sway -= it.lean
         kind.step(it, w, dt)
         const breath = breathOf(w)
+        const taut = breath?.way === 1 && breath.level >= 0.5
+        if (taut && !it.taut && it.cord && Math.abs(w.hero.x - it.x) < 100)
+          w.noise('glass-tap', it.x, it.y, { pitch: 0.82, volume: 0.24, range: 150 })
+        it.taut = taut
         it.lean = breath && !w.reduced ? -pull * drawn(breath) : 0
         it.sway += it.lean
         const goal = w.hero.sit > 0.6 && w.found.has('burrows/eye') ? 1 : 0

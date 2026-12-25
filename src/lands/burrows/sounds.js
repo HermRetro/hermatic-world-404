@@ -33,9 +33,9 @@ const rooms = {
   // The pots are to be heard.
   '1,3': { air: 'cistern', music: only({ second: 0.35, floor: 0.4 }) },
   // The only music is the nurse.
-  '2,3': { air: 'den', music: only({ lead: 0.7 }, { tune: 'lullaby' }) },
+  '2,3': { air: 'den', music: only({ lead: 0.7 }, { tune: 'lullaby', stays: 0.55 }) },
 }
-const below = { air: 'below', music: only({ second: 0.3, floor: 0.45 }, { room: 'far', rate: 0.75 }) }
+const below = { air: {}, music: { mix: 0 } }
 
 /** Gives a room its own air and its share of the music. */
 export const withSound = (room) => ({
@@ -55,15 +55,15 @@ export function hearBreath(land, w) {
   const swell = Math.sin(Math.PI * Math.min(1, 0.08 + 0.92 * breath.level))
   w.hold('wind', {
     id: land.id + '/breath',
-    pitch: breath.way > 0 ? -2 + 3 * breath.level : -7 + 4 * breath.level,
-    gain: (0.1 + 0.9 * deep * deep) * Math.max(0.05, swell),
+    pitch: (breath.way > 0 ? 1 + 3 * breath.level : -4 + 4 * breath.level) - 4 * deep,
+    gain: (0.14 + 0.86 * deep * deep) * Math.max(0.05, swell),
   })
   // Whoever lies on his chest hears that there is something large behind the air.
-  const chest = Math.max(0, deep - 0.72) / 0.28
+  const chest = Math.max(0, deep - 0.64) / 0.36
   if (chest)
     w.hold('drone', {
       id: land.id + '/chest',
-      pitch: breath.way > 0 ? -3 + breath.level : -5 + breath.level,
+      pitch: (breath.way > 0 ? 0 : -2) + breath.level - 3 * chest,
       gain: 0.75 * chest * swell,
     })
 }
