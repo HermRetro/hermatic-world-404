@@ -131,3 +131,116 @@ test('Puzzle 12: hung by hand from hook to hook the hills meet, and stay so in t
   assert.ok(w.on(land, 'fits'))
   assert.ok(g && around === 13 * wide && hookOf(land, 'x') >= 0 && leftOf(land, 0))
 })
+
+// ---- whose is whose
+
+/** The country goes on from where the left edge of a piece is over a column of the train. */
+const country = ({ land }, letter, col) => {
+  const line = lineOf(land)
+  line.phi = wide * hookOf(land, letter) + 6400 - col * 16 + around
+}
+/** She has the loose case, picked up from where it lies. */
+function withCase(world) {
+  const loose = world.thing('loose-case')
+  Object.assign(loose, { x: world.h.x, y: world.h.y })
+  world.run('', 4)
+  tap(world)
+  assert.ok(world.w.carried === loose, 'has the loose case')
+  return loose
+}
+const cases = (land) => land.kept.cases
+const own = 'cwdbn'
+
+test('The loose case lies in the little room and can be carried out of it', () => {
+  const world = stand(292, 28)
+  world.run('', 10)
+  walk(world, world.thing('loose-case').x)
+  tap(world)
+  assert.ok(world.w.carried === world.thing('loose-case'))
+})
+
+test('Mr. Delve gives nothing away until the Tunnel comes, and has his own when he turns round', () => {
+  const world = stand(248, 28, { kept: { cases: 'wnbcd' } })
+  const { land, w, run } = world
+  country(world, 't', 300)
+  withCase(world)
+  walk(world, world.thing('case-delve').x + 12)
+  tap(world)
+  assert.equal(cases(land), 'wnbcd', 'he looks')
+  assert.ok(w.line, 'and says so')
+  assert.ok(w.carried, 'she still has hers')
+  assert.ok(run('', 2400, () => world.thing('delve').x > left + 247 * 16 + 8 + 20))
+  run('', 6)
+  tap(world)
+  assert.equal(cases(land), 'wndcb')
+  assert.ok(!w.on(land, 'case-delve'), 'not before he is back')
+  assert.ok(run('', 2400, () => w.on(land, 'case-delve')))
+  assert.ok(Math.abs(world.thing('delve').x - world.thing('delve').homeX) < 24)
+  run('', 30)
+  assert.ok(land.state.sample, 'there is a hole in the corridor')
+  // It stays his.
+  country(world, 't', 260)
+  run('', 200)
+  tap(world)
+  assert.equal(cases(land), 'wndcb')
+})
+
+test('A wrong case only gets a sigh, and at the next Tunnel she can give another', () => {
+  const world = stand(248, 28)
+  const { land, w, run } = world
+  withCase(world)
+  walk(world, world.thing('case-delve').x + 12)
+  const passes = () => {
+    country(world, 't', 262)
+    assert.ok(
+      run('', 2400, () => world.thing('case-delve').turned),
+      'he goes out',
+    )
+    run('', 10)
+    tap(world)
+    assert.ok(
+      run('', 2400, () => !world.thing('case-delve').turned),
+      'he comes back',
+    )
+    run('', 30)
+  }
+  passes()
+  assert.equal(cases(land), 'wdncb')
+  assert.ok(!w.on(land, 'case-delve'))
+  assert.ok(w.carried, 'she has his instead')
+  passes()
+  assert.equal(cases(land), 'wdbcn', 'and he takes back what he had')
+})
+
+test('All four get their own in one round of the train, whichever way she goes about it', () => {
+  // White to Hodge, warm to Burl, dark to Delve, bright to Amble, cold to Hodge: the walks between are left out.
+  const steps = [
+    ['hodge', 'm', 100],
+    ['burl', 'a', 55],
+    ['delve', 't', 262],
+    ['amble', 'm', 262],
+    ['hodge', 'm', 100],
+  ]
+  let kept = { cases: 'wdbcn' }
+  let found = []
+  for (const [who, letter, col] of steps) {
+    const at = { hodge: [98, 34], burl: [55, 34], delve: [248, 28], amble: [260, 28] }[who]
+    const world = stand(at[0], at[1], { kept, found })
+    const { land, run } = world
+    withCase(world)
+    walk(world, world.thing('case-' + who).x + 10)
+    country(world, letter, col)
+    assert.ok(
+      run('', 2400, () => world.thing('case-' + who).turned),
+      who + ' looks away',
+    )
+    run('', 10)
+    tap(world)
+    run('', 2400, () => !world.thing('case-' + who).turned)
+    run('', 40)
+    kept = { ...land.kept }
+    found = [...world.w.found]
+  }
+  assert.equal(kept.cases, own)
+  for (const who of ['hodge', 'burl', 'delve', 'amble']) assert.ok(found.includes('sleeper/case-' + who))
+})

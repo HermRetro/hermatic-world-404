@@ -30,8 +30,11 @@ export const nameOf = {
   x: 'gap',
 }
 
-/** What the save keeps: the order, and whether the rain is off. `phi`, how far it has gone, is not kept. */
-export const fresh = { order: printed, dry: false }
+/**
+ * What the save keeps: the order, whether the rain is off, and which case is with whom (`parts/case.js`).
+ * `phi`, how far the country has gone, is not kept.
+ */
+export const fresh = { order: printed, dry: false, cases: 'wdbcn' }
 
 /** The line of a land. The first piece begins beside the last carriage. */
 export const lineOf = (land) =>
