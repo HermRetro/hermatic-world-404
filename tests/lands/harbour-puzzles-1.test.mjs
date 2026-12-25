@@ -503,3 +503,147 @@ test('The rope let go too early, too late, half way, with E and with nothing in 
   const late = pulled(0).again([25, 56])
   assert.ok(!late.h.hold && late.thing('stretch').phase === 'loose')
 })
+
+test('The biscuit floor bears nobody who weighs anything, and her with a string in her hands', () => {
+  const { w, h, thing, hoist, press, run, walk, hop } = harbour('hall', { on: ['loading'] })
+  hoist('hall', 'balloon come')
+  const cleat = thing('cleat-hall')
+  assert.ok(
+    run('', seconds(8), () => cleat.has),
+    'a balloon at the cleat',
+  )
+  assert.ok(walk(183))
+  press('use')
+  assert.equal(w.carried?.what, 'balloon')
+  assert.ok(walk(187))
+  assert.ok(hop(193, 34))
+  assert.ok(hop(189, 31))
+  assert.ok(walk(161, 2400), `she is at ${col(h)}`)
+  assert.equal(floor(h), 31)
+  for (let n = 1; n < 8; n++) assert.equal(thing('biscuit-' + n).missing, 0)
+  // The balloon may have to go for the tin, and she can always get down again.
+  run('left', 20)
+  for (let n = 0; n < 3 && !w.found.has('page:kit-3'); n++) {
+    press('use')
+    run('', 60)
+  }
+  assert.ok(w.found.has('page:kit-3'), 'the page in the tin')
+})
+
+test('No haste gets her over the biscuits, neither running nor jumping, and they are baked again', () => {
+  const { h, thing, run, walk } = harbour([189, 31])
+  for (const way of ['left', 'jump+left']) {
+    let far = 189
+    h.x = x(189)
+    h.y = y(31)
+    run('', 20)
+    for (let n = 0; n < 400 && floor(h) < 38; n++) {
+      run(way === 'left' || !h.ground ? way.split('+').at(-1) : way, 1)
+      if (h.ground) far = Math.min(far, col(h))
+    }
+    assert.ok(floor(h) >= 36, 'she falls')
+    assert.ok(far > 182 || floor(h) > 31, `${way}: ${far}`)
+  }
+  run('', seconds(5))
+  for (let n = 1; n < 8; n++) assert.equal(thing('biscuit-' + n).missing, 0, 'whole again')
+  assert.ok(walk(183))
+})
+
+test('What has no flag is everything but her: the pile goes up, and the lid under it is hers', () => {
+  const { w, h, land, thing, hoist, press, run, walk } = harbour('hall', { on: ['loading'] })
+  const pile = thing('pile')
+  const raised = () => (pile.homeY - pile.y) / 16
+  assert.ok(!walk(178), 'the pile is in the way')
+  walk(171)
+  hoist('hall', 'not she up')
+  assert.ok(
+    run('', seconds(14), () => raised() > 3.9),
+    'it is up',
+  )
+  assert.ok(!h.hold && floor(h) === 40, 'and she is not')
+  assert.ok(walk(177))
+  press('use')
+  assert.ok(w.on(land, 'hatch') && w.kept(thing('lid-ring')))
+  run('', seconds(3))
+  assert.ok(floor(h) >= 55 || h.hold, `down in the Bilge, ${floor(h)}`)
+})
+
+test('With the wrong noun she goes along, and what comes down never comes down on her', () => {
+  const { w, h, land, thing, hoist, press, run, walk, again } = harbour('hall', { on: ['loading'] })
+  const pile = thing('pile')
+  const raised = () => (pile.homeY - pile.y) / 16
+  hoist('hall', 'not kettle up')
+  run('', seconds(14), () => raised() > 3.9)
+  assert.equal(h.hold?.kind, 'sling')
+  assert.ok(raised() > 3.9 && floor(h) < 36, 'both are up')
+  press('jump')
+  run('', seconds(1))
+  // She stands under it when the line comes down.
+  assert.ok(walk(176))
+  const line = thing('line-hall')
+  assert.ok(!w.on(land, 'hatch'))
+  line.kind.unsaid?.(line)
+  for (const one of land.things) if (one.kind.obey && one.wish) one.kind.unsaid(one, w)
+  run('', seconds(5))
+  assert.ok(raised() >= 2 && h.ground && floor(h) === 40, `it waits over her head, ${raised()}`)
+  assert.ok(walk(172), 'and she can still walk out')
+  run('', seconds(4))
+  assert.equal(raised(), 0)
+  // Saved under it and opened again it is not on top of her.
+  const back = again([175, 40])
+  back.run('', 30)
+  assert.ok(back.walk(171), 'she gets out')
+})
+
+test('The goose shows her out however she comes, and passes a cloth with two feet', () => {
+  const { w, h, land, thing, hoist, run, walk } = harbour('field')
+  const goose = thing('customs')
+  // Walking, jumping, crawling and running.
+  for (const keys of ['right', 'right+jump', 'right+down']) {
+    h.x = x(238)
+    h.y = y(33)
+    run('', 30)
+    let far = 0
+    for (let n = 0; n < 40; n++) {
+      run(keys, 20)
+      far = Math.max(far, h.x)
+    }
+    assert.ok(far < x(247), `${keys}: ${(far - x(0)) / 16}`)
+    run('', seconds(1))
+    assert.ok(!h.hold && h.ground && floor(h) === 33)
+  }
+  assert.ok(!w.on(land, 'goose'))
+  h.x = x(227)
+  h.y = y(34)
+  run('', 30)
+  hoist('field', 'she not where')
+  run('', seconds(5))
+  run('down', 30)
+  run('down+right', seconds(9), () => w.on(land, 'goose'))
+  assert.ok(w.on(land, 'goose') && w.kept(goose), `at ${col(h)}`)
+  // From now on she comes and goes as she likes.
+  h.x = x(238)
+  run('', 60)
+  assert.ok(walk(258, 900))
+})
+
+test('Without the cloth, half way, or from the train: the goose is fair', () => {
+  const { w, h, land, hoist, run, walk } = harbour('field')
+  hoist('field', 'she not where')
+  run('', seconds(5))
+  run('down', 30)
+  run('down+right', seconds(9), () => h.x > x(248))
+  assert.ok(col(h) >= 248)
+  // She stands up and runs: the cloth is gone, and so is she.
+  run('right', 60)
+  run('', seconds(2))
+  assert.ok(col(h) < 243 && floor(h) === 33 && !w.on(land, 'goose'), `${col(h)}`)
+  // Whoever gets off the train walks out to the field.
+  h.x = x(270)
+  run('', 30)
+  assert.ok(walk(238, 1200), `${col(h)}`)
+  run('', 30)
+  walk(246, 200)
+  run('', seconds(1))
+  assert.ok(col(h) < 243, 'and in again is another matter')
+})

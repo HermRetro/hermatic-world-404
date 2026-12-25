@@ -3,7 +3,7 @@ import { chain, spring as settle } from '../../kit/parts/machinery.js'
 import { size } from '../../kit/tiles.js'
 
 // A pair of scales as wide as the hall. It knows where she is: the side she walks on sinks, the more the farther
-// she is from its middle. It only shows, nothing in it can be stood on.
+// she is from its middle, and not at all while something bears her up. It only shows, nothing in it can be stood on.
 const R = Math.round
 const most = 26
 
@@ -16,7 +16,7 @@ const balanceKind = {
     const h = w.hero
     const off = (h.x - it.x) / it.half
     const here = h.ground && Math.abs(off) < 1.5 && h.y > it.y && h.y < it.y + 17 * size
-    settle(it, 'tilt', here ? most * Math.max(-1, Math.min(1, off)) : 0, dt, 9, 2.6)
+    settle(it, 'tilt', here ? h.weight() * most * Math.max(-1, Math.min(1, off)) : 0, dt, 9, 2.6)
   },
   paint(it, b) {
     const [x, y] = [R(it.x), R(it.y)]
