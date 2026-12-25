@@ -16,7 +16,7 @@ const kind = {
     const inside = Math.abs(h.x - it.x) < it.w / 2 + 6 && middle > it.y - it.h && middle < it.y
     if (inside && h.old && Math.abs(h.vx) > 20) {
       it.speed += h.vx * 2.4 * dt
-      if (!it.inside) w.noise('rattle', it.x, middle, { volume: 0.5 })
+      if (!it.inside) w.noise('glass-tap', it.x, middle, { volume: 0.5 })
     }
     it.inside = inside
     it.speed += (-it.sway * 30 - it.speed * 2) * dt

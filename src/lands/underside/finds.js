@@ -1,6 +1,6 @@
 import { at } from '../kit/place.js'
 import { girlThen } from '../kit/parts/finds/girl.js'
-import { page } from '../kit/parts/finds/page.js'
+import { note } from '../kit/parts/notes/note.js'
 import { upended } from '../kit/parts/loads/side.js'
 import { mug, mugRing } from './parts/mug.js'
 import { shoes } from './life/bathers.js'
@@ -25,7 +25,7 @@ function hanging({ kind, ...girl }) {
 const jetty = 50
 export const finds = [
   // Only whoever has been let up into the Listening Cave comes by it.
-  at(7, 23, page({ id: 'page:kit-6', dx: 10 })),
+  at(7, 23, note({ id: 'page:kit-6', lies: 'leaning', dx: 10 })),
 
   hanging({
     ...girlThen({ id: 'girl:underside', does: 'look', face: -1, says: undefined }),

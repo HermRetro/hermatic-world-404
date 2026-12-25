@@ -55,7 +55,7 @@ const kind = {
     it.open = Math.min(1, it.open + dt / takes)
     // One knock for every other slat that goes into the box.
     if (Math.floor(before * 6) !== Math.floor(it.open * 6))
-      w.noise('rattle', it.x, it.top + tall, { volume: 0.5 })
+      w.noise('wood', it.x, it.top + tall, { volume: 0.5 })
     if (it.open < 1) return
     w.call('clank', it.x, it.top + tall, it, 260)
     done(w, it, { y: it.top + 24 })

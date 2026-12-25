@@ -158,14 +158,14 @@ const hatless = (b, { it, w, y }) => {
 }
 
 // The man with the whistle. He blows until she is out of his sight, and then he writes it down.
-const guards = (it, w) => {
+const guards = (it, w, dt) => {
   if (it.sees) {
     if (w.time - (it.blown ?? -9) < 1.9) return
     it.blown = w.time
     it.writes = 3.5
     w.call('whistle', it.x, it.y - 14, it, 220)
   } else if (it.writes > 0 && w.time - (it.blown ?? -9) > 1.2) {
-    it.writes -= 1 / 60
+    it.writes -= dt
     if (w.ticks % 40 === 0) w.noise('pencil', it.x, it.y, { volume: 0.4 })
   }
 }

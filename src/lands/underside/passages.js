@@ -37,7 +37,7 @@ export const passages = [
     id: 'night',
     parts: [[3, 47, 157, 59]],
     level: (w, own) => (w.on(own, 'tide') ? 47 : 52),
-    pace: 4,
+    period: 4,
     era: 'now',
   }),
 
