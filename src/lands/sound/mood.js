@@ -10,7 +10,7 @@ import { tunes } from '../kit/tunes.js'
 //
 //   mix    how loud `lead`, `second`, `floor`, `beat` and `run` are, 0 to 1, or one number for all five
 //   stays  how much of it stays while she sits and her headphones slip, 0 to 1
-//   whole  how much is heard of the notes this place leaves out
+//   whole  how much is heard of the notes this place leaves out. At 0.5 the missing beat returns.
 //   swap   tune and bass change places, true or anything between 0 and 1
 //   room   what it is heard through: 'near', 'hall', 'far', 'wall' or 'speaker'
 //   rate   0.5 to 1.25 times as fast, from the next bar

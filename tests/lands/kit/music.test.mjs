@@ -106,6 +106,9 @@ test('Three lands go in three, two trip over their own bars, and the harbour nev
   assert.deepEqual([...lengths('undercroft', same)].sort(), [4, 6])
   // On the old page the house stands upright and so does its waltz.
   assert.deepEqual([...lengths('undercroft', { ...same, old: true })], [6])
+  const clock = (whole) => lengths('undercroft', { mood: { ...same.mood, whole } })
+  assert.deepEqual([...clock(0.49)].sort(), [4, 6])
+  assert.deepEqual([...clock(0.5)], [6])
   const melody = begun(perform('harbour', {}, 400))
   const long = placeOf(defs.harbour).tune.length * 16 - 8
   assert.ok(melody.filter((n) => n < 60).every((n) => melody.includes(n + long)))
