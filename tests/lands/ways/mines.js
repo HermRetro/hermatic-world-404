@@ -28,4 +28,22 @@ export default [
   },
   // Long, short, long.
   { does: "Tuesday's Knock", at: [13, 29], gives: ['tuesday'] },
+  // ---- what nobody is sent to
+  { does: 'the folding chair of the lift man', at: [13, 15], gives: ['sat'] },
+  // Her hand bell in both arms, over to Una.
+  { does: 'the bell shown to Una', at: [53, 13], gives: ['belled'] },
+  { does: 'a fall that counts on the board', at: [60, 13], gives: ['bumped'] },
+  { does: 'the tape in the cabin', at: [149, 13], gives: ['tape:nightwatch'] },
+  { does: 'the lens in the ring of the cabin', at: [153, 13], needs: ['item:lens'], gives: ['beam'] },
+  { does: 'the fork on the bell jar', at: [118, 35], needs: ['item:fork'], gives: ['jar'] },
+  { does: 'the fifth place at the table', at: [142, 78], needs: ['cup'], gives: ['fifth'] },
+  { does: "Una's letter", at: [53, 13], needs: ['letter:una'], gives: ['sent:una'] },
+  // Up the shadow of a ladder, as long as the lamp over the hall burns.
+  { does: 'the shelf under the lamp', at: [55, 39], needs: ['home:mines-2'], gives: ['page:nell-10'] },
+  { does: 'the drawing leaning in Three for People', at: [24, 4], gives: ['page:kit-5'] },
+  { does: 'the paper on the cabin wall', at: [149, 13], gives: ['page:visitors-3'] },
+  // Its bed is empty after one leap at the dip.
+  { does: 'what lies under the Old One', at: [5, 73], needs: ['hatch'], gives: ['odd:mines'] },
+  // Sat down beside for a while on the last of the four stones.
+  { does: 'the girl on the trestle', at: [97, 43], gives: ['girl:mines'] },
 ]
