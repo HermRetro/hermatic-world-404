@@ -7,7 +7,10 @@ import { explore } from '../../tools/lands/explore.mjs'
 // What moves the line brings her everywhere else: see seam.test.mjs, where she does it by hand.
 function ways(line, col, row) {
   const from = [def.at[0] + 16 * col + 8, def.at[1] + 16 * row]
-  const { lost, missed, signals } = explore({ ...def, fresh: { ...def.fresh, at: line } }, { from })
+  const land = { ...def, fresh: { ...def.fresh, at: line } }
+  // Two sides that move take the explorer two minutes. If it had to stop early, what it says means nothing.
+  const { lost, missed, signals, ranOut } = explore(land, { from, seconds: 500 })
+  assert.ok(!ranOut)
   const names = missed.map((it) => it.name.split('/').pop())
   return { lost, signals, missed: names.filter((name) => !name.includes(',')) }
 }
@@ -21,17 +24,16 @@ const later = [
 test('From the lift she has the hall, the Hem and two pins, and comes back from everywhere', () => {
   const { lost, missed, signals } = ways(64, 24, 18)
   assert.equal(lost.length, 0)
-  // The cellar needs the card, the east a way past the river; there the third pin is. The pull follows her along
-  // the line and is never where it was put down.
+  // The cellar needs the card, the east a way past the river; there the third pin is.
   const east = ['fire-3', 'spool-4', 'pin-pin3', 'cage-door', 'shell']
   assert.deepEqual(
     new Set(missed.filter((name) => !later.includes(name))),
-    new Set([...east, 'spool-2', 'pull']),
+    new Set([...east, 'spool-2']),
   )
   assert.deepEqual([...signals].sort(), ['pin1', 'pin2'])
 })
 
-test('From the bucket she has the Rim, the Lamp and a crank, and comes back from everywhere', () => {
+test('From the bucket she has the Lamp and a crank, and comes back from everywhere', () => {
   const { lost, missed } = ways(146, 190, 4)
   assert.equal(lost.length, 0)
   assert.ok(!missed.includes('spool-4') && !missed.includes('fire-3'), missed.join(' '))
