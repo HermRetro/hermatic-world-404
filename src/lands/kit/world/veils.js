@@ -1,4 +1,7 @@
-import { colOf, rowOf, hidden, solid } from '../tiles.js'
+import { size, colOf, rowOf, leftOf, topOf, hidden, solid } from '../tiles.js'
+
+// The light on an edge reaches this far into the rock behind it.
+const rim = 18
 
 // Corners of a land that are covered until she walks into them, as sets of squares.
 export function veilsOf(land, w) {
@@ -19,6 +22,32 @@ export function veilsOf(land, w) {
     veils.push({ id, cells, found, open: found ? 1 : 0 })
   }
   return veils
+}
+
+/**
+ * What the cover of a hidden place lies over, as rectangles: its squares, and the edge of the rock around
+ * them. What is open beside it stays as it is, with everything that stands there.
+ */
+export function coverOf(land, { cells }) {
+  const { bits, cols, rows } = land.sheet
+  const rects = []
+  for (const i of cells) {
+    const [c, r] = [i % cols, Math.floor(i / cols)]
+    const [x, y] = [leftOf(land.col0 + c), topOf(land.row0 + r)]
+    rects.push([x, y, size, size])
+    for (const dr of [-1, 0, 1])
+      for (const dc of [-1, 0, 1]) {
+        const beside = c + dc >= 0 && c + dc < cols && r + dr >= 0 && r + dr < rows
+        if (beside && !(bits[i + dr * cols + dc] & solid)) continue
+        rects.push([
+          dc < 0 ? x - rim : dc ? x + size : x,
+          dr < 0 ? y - rim : dr ? y + size : y,
+          dc ? rim : size,
+          dr ? rim : size,
+        ])
+      }
+  }
+  return rects
 }
 
 const indexAt = (land, x, y) => (rowOf(y) - land.row0) * land.sheet.cols + colOf(x) - land.col0
