@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { clock } from '../../src/lands/undercroft/sound.js'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/undercroft/index.js'
 import { behind } from '../../src/lands/undercroft/behind.js'
@@ -162,4 +163,23 @@ test('The waltz limps, but not over the floor of the post office, not in the inn
   )
   assert.equal(whole(def.rooms.find((room) => room.at.join() === '1,1').name, false), 0)
   assert.equal(whole(def.rooms.find((room) => room.at.join() === '1,1').name, true), 1)
+})
+
+test('The same clock keeps the third beat across both streets', () => {
+  const { land, w } = open('undercroft', at(90, 34))
+  const ticks = []
+  w.noise = (name, x, y) => ticks.push([name, x, y])
+  w.barLong = 3
+  for (const old of [false, true]) {
+    w.hero.old = old
+    for (const beat of [0, 1, 2, 2]) {
+      w.bar = beat / 3
+      clock(land, w)
+      if (beat !== 2) w.time++
+    }
+    w.time++
+  }
+  assert.equal(ticks.length, 2)
+  assert.equal(ticks[0][0], 'tock')
+  assert.deepEqual(ticks[0], ticks[1])
 })

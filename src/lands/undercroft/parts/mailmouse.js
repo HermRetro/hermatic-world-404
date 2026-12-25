@@ -28,7 +28,10 @@ const mouse = {
     if (!it.goal) return
     const long = it.y - it.goal.y + it.goal.x - it.x
     const over = held !== it.goal.who || it.waits > 9
-    if (!over && it.ran >= long) it.waits += dt
+    if (!over && it.ran >= long) {
+      if (!it.waits) w.noise('mouse', it.goal.x, it.goal.y, { volume: 0.35 })
+      it.waits += dt
+    }
     it.ran = Math.max(0, Math.min(long, it.ran + (over ? -1 : 1) * dt * pace))
     if (over && !it.ran) it.goal = null
   },
