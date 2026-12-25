@@ -198,6 +198,9 @@ test('Openings lead on into the next room or land', () => {
   assert.deepEqual(places(burrows(10), 'edge'), [])
   assert.deepEqual(places(burrows(10), 'pit'), [])
   assert.deepEqual(places(burrows(20), 'edge'), [[20, 19, true]])
+  const canopy = { ...one(map(...back(3))), id: 'canopy', at: [-4560, -1612] }
+  assert.deepEqual(places(canopy, 'edge'), [])
+  assert.deepEqual(places({ ...canopy, at: [-4560, -1292] }, 'edge'), [[0, 3, true]])
   // The next land.
   const west = { ...land([{ at: [0, 0], map: map(...door(15)) }]), id: 'west', at: [79360, 6404] }
   const east = one(map(...back(15)))

@@ -124,7 +124,8 @@ export const passages = [
   { lands: ['clockwork', 'mines'], y: 1284, from: 6800, to: 6896 },
   { lands: ['clockwork', 'still'], y: 1284, from: 9808, to: 9904 },
   { lands: ['deadair', 'harbour'], y: -1916, from: 5168, to: 5264 },
-  // Rock lies between these, and something falls or rides through it.
+  // Rock or open sky lies between these, and something falls or rides through it.
+  { lands: [null, 'canopy'], x: -4560, floor: -1516 },
   { lands: ['burrows', null], y: 2244, from: -1104, to: -1008 },
   { lands: [null, 'overflow'], y: 2564, from: -1104, to: -1008 },
   { lands: [null, 'overflow'], y: 2564, from: -864, to: -816 },
