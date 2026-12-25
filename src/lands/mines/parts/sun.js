@@ -1,9 +1,13 @@
 import { ink } from '../../../art/brush.js'
+import { emit } from '../../../lighting/lights.js'
 import { chain, iron, sprite } from '../../kit/parts/rides/art.js'
 import { size } from '../../kit/tiles.js'
+import { tones } from '../look/stones.js'
 
 // The Miner's Sun: a ring of iron with twelve lamps round a drum of glass, as wide as five squares. It has
-// not burned for a long time. In its foot one square is missing.
+// not burned for a long time. In its foot one square is missing. It hangs in the middle of the widest hall, and
+// it has not forgotten how to glow: every voice that reaches it runs once round its lamps in its own colour.
+const R = Math.round
 const [wide, tall] = [84, 66]
 
 const body = sprite(wide, tall, ({ d, line, disk }) => {
@@ -37,11 +41,44 @@ const body = sprite(wide, tall, ({ d, line, disk }) => {
   d(iron.light, mid - 9, 48, 18, 1)
 })
 
+// Seconds from one lamp to the next, and until the last light has gone out of one.
+const [apart, fades] = [0.09, 2.2]
 const kind = {
   layer: -4,
-  paint(it, b) {
+  start(it) {
+    it.rung = -99
+    it.voice = null
+    it.from = 1
+  },
+  hear(it, w, call) {
+    if (!(call.voice in tones)) return
+    if (w.time - it.rung > 0.6) w.noise('glass-note', it.x, it.y - 30, { note: call.note, volume: 0.35 })
+    Object.assign(it, { rung: w.time, voice: call.voice, from: call.x < it.x ? 1 : -1 })
+  },
+  paint(it, b, w) {
     chain(b, it.x, it.y - tall - it.long * size + 4, it.y - tall + 4)
     body(b.ctx, it.x, it.y)
+    const past = w.time - it.rung
+    if (past > fades + 6 * apart) return
+    const { lit, glow } = tones[it.voice]
+    const [left, top] = [it.x - wide / 2, it.y - tall]
+    let whole = 0
+    for (let n = 0; n < 6; n++) {
+      const late = w.reduced ? 0 : (it.from > 0 ? n : 5 - n) * apart
+      const share = past < late ? 0 : Math.max(0, 1 - (past - late) / fades)
+      whole += share / 6
+      const high = Math.ceil(9 * share)
+      if (!high) continue
+      const x = left + 9 + n * 13
+      b.d(lit[1], x - 3, top + 43 - high, 7, high)
+      b.d(lit[3], x - 3, top + 43 - high, 2, high)
+      emit(b.ctx, x, top + 40, 26, glow, 0.8 * share)
+    }
+    // The drum takes it up from below.
+    const full = R(30 * whole)
+    b.d(lit[0], it.x - 10, top + 47 - full, 20, full)
+    b.d(lit[2], it.x - 10, top + 47 - full, 2, full)
+    emit(b.ctx, it.x, top + 34, 110, glow, 0.7 * whole)
   },
 }
 

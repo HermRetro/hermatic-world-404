@@ -1,8 +1,8 @@
 import * as far from '../kit/behind/index.js'
 import { airs, ledge, trestles, wall } from './look/far.js'
+import { watchmen } from './look/lamps.js'
 
-// What is seen through the open squares. Nothing happens there yet: `actors` and `front` are for whoever
-// brings life.
+// What is seen through the open squares. `front` and more `actors` are for whoever brings life.
 const hall = [
   [1, 0],
   [2, 0],
@@ -49,4 +49,5 @@ export const behind = {
     },
     { name: 'ledge', depth: 0.75, y: sill - 26, rooms: watch, art: ledge({ seed: 3 }) },
   ],
+  actors: [watchmen({ on: 'ledge', id: 'watchmen', x: 7220, rooms: watch })],
 }

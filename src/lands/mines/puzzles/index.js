@@ -1,6 +1,12 @@
 import { adit } from './adit.js'
+import { causeway } from './causeway.js'
+import { fifthCup } from './fifth-cup.js'
 import { hall } from './hall.js'
+import { knock } from './knock.js'
+import { points } from './points.js'
+import { pool } from './pool.js'
 import { shiftChange } from './shift-change.js'
+import { watch } from './watch.js'
 
 // The puzzles, one file for each place. What stands there on its own is in furniture.js.
-export const puzzles = [shiftChange, adit, hall]
+export const puzzles = [shiftChange, adit, hall, causeway, fifthCup, knock, points, pool, watch]

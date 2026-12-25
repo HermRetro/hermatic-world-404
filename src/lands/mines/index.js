@@ -30,7 +30,7 @@ export default withBackdrop(
       if (w.on(land, 'heart')) open(land, w)
     },
     step(land, w) {
-      if (!land.state.open && w.on(land, 'heart')) open(land, w)
+      if (!land.state.open && !land.state.parting && w.on(land, 'heart')) open(land, w)
     },
   },
   behind,

@@ -54,10 +54,10 @@ const stones = [
   at(87, 15, low(1)),
   at(106, 15, middle(1)),
   // The causeway, and the hall under it
-  at(78, 43, low()),
-  at(85, 43, middle()),
-  at(89, 43, high()),
-  at(96, 43, low()),
+  at(78, 43, low(0, { id: 'voice-1' })),
+  at(85, 43, middle(0, { id: 'voice-2' })),
+  at(89, 43, high(0, { id: 'voice-3' })),
+  at(96, 43, low(0, { id: 'voice-4' })),
   at(48, 55, twin({ id: 'twin-hall', voices: ['low', 'high'], sets: 'canon' })),
   at(57, 55, low(1)),
   // The Canon
@@ -66,18 +66,22 @@ const stones = [
   at(32, 55, middle()),
   // The Points
   at(128, 35, middle()),
-  at(148, 35, twin({ id: 'twin-wire', voices: ['low', 'middle'] })),
+  at(
+    148,
+    35,
+    twin({ id: 'twin-wire', voices: ['low', 'middle'], sets: 'wire', within: 0.7, widens: 0 }),
+  ),
   at(156, 35, low(1)),
   // The Drowned Level
   at(127, 45, high()),
-  at(134, 55, low(1, { wet: true })),
+  at(134, 52, low(1, { wet: true })),
   at(
     148,
     52,
     twin({ id: 'twin-wet', voices: ['low', 'high'], sets: 'grate', slung: true, wet: true, free: true }),
   ),
   // The Fifth Cup
-  at(136, 73, low()),
+  at(136, 73, low(0, { id: 'cup-low' })),
   at(148, 62, middle(0, { slung: true, free: true })),
   at(130, 66, high(0, { slung: true, free: true, dy: -10 })),
 ]

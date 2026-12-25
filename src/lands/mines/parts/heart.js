@@ -1,6 +1,7 @@
 import { emit } from '../../../lighting/lights.js'
 import { ink } from '../../../art/brush.js'
 import { sprite } from '../../kit/parts/rides/art.js'
+import { speck } from '../../kit/paint/raster.js'
 import { size } from '../../kit/tiles.js'
 
 // The heart: a cluster of prisms, 22 squares high, under a black skin with a dim light in the cracks. The
@@ -177,13 +178,29 @@ const drawn = (open) =>
   })
 const [shut, open] = [drawn(false), drawn(true)]
 
+// The skin over its front comes off in plates, first round the ear, then farther out. Only then is it a room.
+const falls = 1.5
+const [plateW, plateH] = [21, 23]
+const plates = []
+for (let y = v(37); y < v(45); y += plateH)
+  for (let x = u(98); x < u(108); x += plateW)
+    plates.push({ x, y, late: Math.hypot(x - u(99), y - v(42)) / 260 + 0.12 * speck(x, y, 4) })
+
 const kind = {
   layer: -3,
+  start: (it) => (it.partedAt = null),
+  step(it, w) {
+    const { state } = it.land
+    if (!state.parting || !w.meets(it)) return
+    it.partedAt ??= w.time
+    if (w.time - it.partedAt > falls) state.parting = false
+  },
   paint(it, b, w) {
     const sung = w.meets(it)
     const x = it.land.left + (left * size + wide / 2)
     const y = it.land.top + 56 * size
     ;(sung ? open : shut)(b.ctx, x, y)
+    if (sung && it.partedAt !== null) skinned(it, b, w, x, y)
     // It beats once in five seconds.
     const beat = w.reduced ? 0.5 : 0.5 + 0.5 * Math.sin((w.time * Math.PI * 2) / 5)
     const at = (col, row) => [it.land.left + col * size, it.land.top + row * size]
@@ -196,6 +213,27 @@ const kind = {
     const radius = w.meets(it) ? 160 : 90
     return { x: it.land.left + 104 * size, y: it.land.top + 40 * size, radius }
   },
+}
+
+function skinned(it, { ctx }, w, x, y) {
+  const past = w.time - it.partedAt
+  if (past > falls + 0.6) return
+  for (const plate of plates) {
+    const age = past - plate.late
+    // Where nothing should move they are gone one after the other instead.
+    if (w.reduced && age > 0) continue
+    const down = age > 0 ? R(420 * age * age) : 0
+    const [px, py] = [x - wide / 2 + plate.x, y - tall + plate.y + down]
+    // What reaches the deck goes behind it.
+    const seen = Math.min(plateH, y - tall + v(44) - py)
+    if (seen <= 0) continue
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(px, py, plateW, seen)
+    ctx.clip()
+    shut(ctx, x, y + down)
+    ctx.restore()
+  }
 }
 
 /** Stands anywhere in the land and draws itself where its rock is. */
