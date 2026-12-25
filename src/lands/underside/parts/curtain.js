@@ -28,6 +28,8 @@ function crossed(it, one, y) {
 
 const kind = {
   overturns: true,
+  // A bucket carried through it is full.
+  wets: (it) => it.flow > 0.5,
   layer: 5,
   start(it, w) {
     it.last = new WeakMap()

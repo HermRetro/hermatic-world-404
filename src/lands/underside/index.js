@@ -3,6 +3,7 @@ import { behind } from './behind.js'
 import { furniture } from './furniture.js'
 import { look } from './look.js'
 import { passages } from './passages.js'
+import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
 
 // The pillar between the Plughole and the wood stands open for good once its keystone is in its place.
@@ -16,7 +17,7 @@ export default withBackdrop(
     at: [1200, 2564],
     rooms,
     look,
-    things: [passages, furniture],
+    things: [passages, furniture, puzzles],
     ground(land, w) {
       if (w.found.has('home:underside-1')) w.plane.put(land, arch)
     },
