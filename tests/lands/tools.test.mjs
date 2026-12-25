@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
+import { door } from '../../src/lands/kit/parts/gates/door.js'
 import { hatch } from '../../src/lands/kit/parts/gates/hatch.js'
 import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { paddles } from '../../src/lands/kit/parts/rides/index.js'
@@ -20,6 +21,7 @@ import { piece } from '../../src/lands/kit/parts/pieces/piece.js'
 import { cart } from '../../src/lands/kit/parts/rides/rails.js'
 import { vessel } from '../../src/lands/kit/parts/water/vessel.js'
 import { spanOf } from '../../src/lands/kit/world/outlines.js'
+import { album } from '../../tools/lands/poses.mjs'
 import { check, report } from '../../tools/lands/check.mjs'
 import { circles } from '../../tools/lands/circles.mjs'
 import { foundOf, gearIn } from '../../tools/lands/gear.mjs'
@@ -454,6 +456,8 @@ test('Pictures are written without a browser', () => {
 })
 
 test('Every land and the whole world can be drawn', () => {
+  // Also one with rock that another land answers for.
+  planOf(land([{ at: [0, 0], map: map([0, 0, '*']) }]), { scale: 4 })
   const plan = planOf(bench, { scale: 4 })
   assert.deepEqual([plan.width, plan.height], [2 * 160 + 28, 160 + 28])
   assert.ok(worldPlan(written, { scale: 1 }).width > 500)
@@ -673,6 +677,35 @@ test('She walks over ground that bends, and a chain of pails takes her up', () =
   assert.deepEqual(been([at(6, 11, back), pails].flat()), [1, 1])
 })
 
+test('A door that is barred on its other side stays shut for whoever comes creeping', () => {
+  const low = [15, 14, 13].map((row) => [0, row, '#'.repeat(20)])
+  const wall = Array.from({ length: 13 }, (_, row) => [19, row, '#'])
+  const def = land([{ at: [0, 0], map: map(...wall, ...low) }], {
+    look,
+    things: [at(19, 17, door({ side: 'right', tall: 2 }))],
+  })
+  const far = (col) => {
+    const { nodes } = explore(def, { from: [80000 + col * 16 + 8, 6404 + 18 * 16 - 2] })
+    return nodes.map((node) => Math.floor((node.x - 80000) / 16))
+  }
+  assert.ok(Math.max(...far(17)) < 20)
+  assert.ok(Math.min(...far(24)) < 18)
+})
+
+test('A floor that is gone between two tries of a leap ends them, not the search', () => {
+  const rows = Array.from({ length: 20 }, (_, r) =>
+    [...'.'.repeat(40)]
+      .map((sign, c) => (r < 2 || c < 1 || c > (r > 6 ? 9 : 12) || r > (c < 4 ? 11 : 16) ? '#' : sign))
+      .join(''),
+  )
+  for (let steps = 4000; steps < 9000; steps += 100) {
+    let left = steps
+    const cloud = { kind: { floor: (it) => (left-- > 0 ? it.y : null) }, w: 4 * 16, h: 4, dx: 24 }
+    const def = land([{ at: [0, 0], map: rows.join('\n') }], { look, things: [at(4, 11, cloud)] })
+    assert.ok(explore(def, { from: [80000 + 40, 6404 + 12 * 16 - 2] }).nodes.length > 3)
+  }
+})
+
 test('She swims on under a roof that leaves her just enough water', () => {
   const pool = map([6, 16, '~'.repeat(28)], [6, 17, '~'.repeat(28)]).split('\n')
   for (let r = 3; r < 15; r++) pool[r] = pool[r].slice(0, 12) + '###' + pool[r].slice(15)
@@ -814,4 +847,15 @@ test('A plan shows water, blocks and ways of things, and other pages', () => {
   const night = planOf(def, { scale: 4, page: 'night' })
   assert.notEqual(at(drawn, 30, 10), at(night, 30, 10))
   assert.throws(() => planOf(def, { page: 'day' }), /has no page day, only now, night/)
+})
+
+test('A thing that has another number of boxes every time is remembered by a few of them', () => {
+  const it = { id: 'word', x: 0, y: 0, w: 16, h: 16, many: 0, kind: { box: () => [] } }
+  const boxesOf = ({ many }) =>
+    Array.from({ length: many }, (_, n) => ({ left: 32 * n, right: 32 * n + 32, top: 0, bottom: 8 }))
+  const seen = album({ sideOf: () => 'both', boxesOf })
+  for (let n = 0; n < 40; n++) seen.note(Object.assign(it, { many: n }))
+  const list = seen.all.get('word')
+  assert.ok(list.length > 3 && list.length <= 12, list.length + ' poses')
+  assert.ok(Math.max(...list.map((one) => one.boxes.length)) > 20)
 })

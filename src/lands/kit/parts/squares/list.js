@@ -79,7 +79,7 @@ export const squares = {
   // soot
   'edge-2': { from: 'night', work: 'soot', lies: ['edge', 11368, 228], home: ['edge', 11368, -316] },
   // blue paper with a white line
-  'edge-3': { from: 'blank', lies: ['edge', 10840, -412], home: ['unfinished', 13944, -764] },
+  'edge-3': { from: 'blank', lies: ['edge', 10840, -380], home: ['unfinished', 13944, -764] },
   // green copper with a rivet
   'edge-4': { from: 'brick', lies: ['edge', 10712, -844], home: ['road', 9577, -682] },
   // plum curtain with a brass ring
@@ -96,7 +96,7 @@ export const squares = {
   // red lacquer, half a lit window
   'sleeper-4': { from: 'window', lies: ['sleeper'], home: ['road', 8537, -835] },
   // a cream corner of a 3
-  'overflow-1': { from: 'letter:3', lies: ['overflow', -1064, 3428], home: ['overflow', -1624, 3636] },
+  'overflow-1': { from: 'letter:3', lies: ['overflow', -1064, 3428], home: ['overflow', -1624, 3684] },
   // water between two glass edges
   'overflow-2': { from: 'water', lies: ['overflow', -920, 3556], home: ['waterworks', 808, 1156] },
   // a small shop pane, a lamp behind it, no cross
