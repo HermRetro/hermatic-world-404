@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
+import { at as place } from '../../src/lands/kit/place.js'
+import { crumble } from '../../src/lands/kit/parts/movers/crumble.js'
 import def from '../../src/lands/overflow/index.js'
 import { check } from '../../tools/lands/check.mjs'
 
@@ -18,11 +20,12 @@ test('Its maps have no faults', () => {
   )
 })
 
-// A piece of the land above, with the hole in its floor.
+// Use the same boards as the Drop. Only one copy of the Burrows should load here.
 const row = '#'.repeat(16) + '......' + '#'.repeat(18)
 const above = {
-  id: 'above',
+  id: 'burrows',
   at: [def.at[0] + 80 * 16, def.at[1] - 640],
+  things: [place(18, 12, crumble({ wide: 6, after: 0.6, back: 6 }))],
   rooms: [{ at: [0, 0], map: '\n' + Array(20).fill(row).join('\n') + '\n' }],
 }
 
@@ -33,6 +36,11 @@ function arrive(keys) {
   w.raise(above)
   Object.assign(h, { x: -1056, y: 2100, vx: 0, vy: 0, ground: null, lastFloor: 2100 })
   h.trail = []
+  // She can steer as soon as the boards give way.
+  assert.ok(
+    run('', 150, () => h.y > 2116),
+    'the boards gave way',
+  )
   run(keys, 90)
   assert.ok(h.ride, 'the way through the rock has not taken her')
   let spent = 90
