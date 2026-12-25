@@ -3,12 +3,13 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { advance, newGame } from '../../../src/game/index.js'
 import { loadProgress, recordEvent, saveProgress, saveUnseen } from '../../../src/game/progress.js'
-import { fires, stops, stopsAt } from '../../../src/lands/fires.js'
+import { fires } from '../../../src/lands/fires.js'
 import { pack, unpack } from '../../../src/lands/kit/world/kept.js'
 import { papers, papersOf } from '../../../src/lands/papers.js'
 import { lands as built, landNamed, landsNear, places } from '../../../src/lands/places.js'
 import { sceneGate } from '../../../src/stream/gate.js'
 import { patience } from '../../../src/stream/patience.js'
+import { stops } from '../../../src/lands/stops/index.js'
 import { landPack, lands } from '../../../src/stream/rules.js'
 import { camps } from '../../../src/trails/atlas.js'
 import { open } from '../../helpers/land.mjs'
@@ -205,16 +206,14 @@ test('Every fire of the table stands in its land', () => {
   }
 })
 
-test('A stop can be chosen once she has stood at it', () => {
-  const { w, run } = open('road', { x: -1100, y: 170 })
-  run('', second)
-  assert.ok(!w.on(null, 'burrows/stop-road'))
-  assert.ok(run('right', 4 * second, () => w.on(null, 'burrows/stop-road')))
-  assert.deepEqual(
-    stopsAt({ x: -985, y: 184 }).map((one) => one.land),
-    ['road'],
-  )
-  assert.equal(new Set(stops.map((one) => one.name)).size, stops.length)
+test('Every stop of the long rides lies in its land, with a name and a picture', () => {
+  assert.equal(new Set(stops.map((one) => one.kept)).size, stops.length)
+  for (const { net, id, land, x, y, picture } of stops) {
+    assert.ok(picture, net + ' ' + id)
+    if (land === 'road') continue
+    const { left, right, top, bottom } = landNamed(land)
+    assert.ok(x > left && x < right && y > top && y <= bottom, net + ' ' + id)
+  }
 })
 
 test('Nineteen lands lie where they were agreed to, and only finished ones are fetched', () => {

@@ -48,6 +48,8 @@ export function lighting(ctx, avatar, redraw) {
         turned: g.hero.turned,
         room,
         underground: room || g.hero.y > floorAt(g.hero.x) + 100,
+        // In a cloud or a tunnel on her way she sees no weather.
+        clear: 1 - (g.hero.ride?.cover ?? 0),
       }
       let source
       if (!g.room || g.room.scope === null) {

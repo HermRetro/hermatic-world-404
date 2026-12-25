@@ -3,8 +3,8 @@ import { speak, listen } from '../text/speech.js'
 import { unfold } from '../text/paper.js'
 import { travel, carried } from './waves.js'
 
-// Her feet are heard as what they walk on, not as a word somebody called out.
-const trodden = new Set(['step', 'land'])
+/** Her feet are heard as what they walk on, not as a word somebody called out. */
+export const trodden = new Set(['step', 'land'])
 const lingers = 1.4
 
 /**

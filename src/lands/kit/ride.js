@@ -1,9 +1,22 @@
 import { floorAt } from '../../trails/atlas.js'
-import { fits, footingAt, stature } from './body.js'
 import { size, topOf } from './tiles.js'
 import { entrust, release } from './parts/loads/load.js'
+import {
+  advance,
+  callOut,
+  clatter,
+  farEnd,
+  loadOf,
+  send,
+  settle,
+  summon,
+  topSpeed,
+} from './parts/rides/motion.js'
 import { track, footAt } from './parts/rides/path.js'
+import { board } from './parts/rides/trip.js'
 import { lined } from './parts/rides/way.js'
+
+export { board, summon }
 
 // A ride is a thing in the world that carries her along a line, through the
 // space in between. It always waits where it was left and comes when called.
@@ -11,8 +24,6 @@ import { lined } from './parts/rides/way.js'
 // Every line is written as the places her feet could stand: from the floor at
 // one end to the floor at the other. What hangs, floats or flies draws its rope
 // above that line by itself.
-const hop = 0.3
-
 function endOf(w, { x, y, trail }) {
   x = Math.round(x)
   y = Math.round(trail === undefined ? y : floorAt(x, trail))
@@ -36,9 +47,6 @@ function plan(it, w) {
   return { ends: [from, to], points: [from, ...points, to], place }
 }
 
-/** Long rides grow fast: a short one takes about two seconds, two thousand pixels about five. */
-const topSpeed = (length) => Math.max(120, Math.min(620, (1.22 * length) / (1.3 + length / 520)))
-
 /**
  * Makes a ride out of a drawing and a few habits. Use it for a vehicle of your own:
  *
@@ -54,6 +62,7 @@ const topSpeed = (length) => Math.max(120, Math.min(620, (1.22 * length) / (1.3 
  *   seat?: { x?: number, y: number }, deck?: { half: number, up: number },
  *   brisk?: number, pull?: number, sag?: number | Function, bore?: { w: number, h: number, x?: number, open?: boolean } | null,
  *   oneway?: boolean, twin?: boolean, bare?: boolean, up?: string, clings?: boolean, rooted?: boolean, hidden?: boolean, layer?: number,
+ *   calls?: string | { name: string, every?: number, range?: number },
  *   cable?: number, run?: string | Function, stuck?: Function, stride?: number, toot?: string, ring?: string,
  *   start?: Function, step?: Function, aboard?: Function, pace?: Function, depart?: Function,
  *   arrive?: Function, lay?: Function, paint?: Function, near?: Function, light?: Function,
@@ -73,6 +82,8 @@ const topSpeed = (length) => Math.max(120, Math.min(620, (1.22 * length) / (1.3 
  * - `hidden` she cannot be seen while it runs
  * - `run` a sound made every `stride` pixels (or `(it) => sound`), `toot` what E calls out on the way,
  *   `ring` the call
+ * - `calls` what it calls out for creatures, listening things and points to hear, whenever it leaves
+ *   and whenever it stops: a name, or `{ name, every, range }` to call every so many pixels as well
  * - `stuck(it, w)` true while it cannot run: a boat without water
  * - `aboard(it, w, h, input, dt)` every step she rides, `pace(it, w, h, input)` a factor on the speed
  * - `lay(it, w, points)` changes the line, `track(b, it, from, to, w)` draws what lies along it once
@@ -88,8 +99,11 @@ const topSpeed = (length) => Math.max(120, Math.min(620, (1.22 * length) / (1.3 
  * - `halfway` a ledge on the way, `[squares right, squares down]`: it slows there the first time, a lamp
  *   lights, and a jump carries her over. From there she can call it again
  * - `sets` a signal that stays on once she has ridden from one end to the other
+ * - `into` the name of the land its far end lies in, when that is another one: it stops on the way until
+ *   that land has arrived
  * - `bore` false draws no tunnel, `(x, y) => bool` says where there is rock
  * - `speed` a factor on its speed
+ * - `calls` as above, for this one alone; false keeps it silent
  */
 export function ride(art) {
   const kind = {
@@ -130,8 +144,10 @@ function start(art, it, w) {
   it.s = it.far ? line.length : 0
   it.way = it.far ? -1 : 1
   it.v = it.travel = it.jolt = it.shed = it.dx = it.dy = it.away = it.beat = 0
-  it.trip = null
-  it.bound = null
+  it.called = 0
+  it.trip = it.bound = null
+  it.read = w.lands.size
+  it.within = within(it, w)
   settle(it)
   widen(it.land, line)
   const middle = { x: (line.left + line.right) / 2, y: line.bottom, ride: it, free: true }
@@ -148,8 +164,22 @@ function start(art, it, w) {
   art.start?.(it, w)
 }
 
+const within = (it, w) => it.ends.map(({ x, y }) => w.plane.landAt(x, y - 8)?.id).join()
+
+// A line may end in a land that arrives after it. Then it is laid again, on the true floor there.
+function replan(art, it, w) {
+  it.read = w.lands.size
+  if (it.within === within(it, w)) return
+  const far = farEnd(it)
+  start(art, it, w)
+  if (!far) return
+  it.s = it.line.length
+  it.way = -1
+  settle(it)
+}
+
 // A land wakes for its rides too, however far they reach.
-function widen(land, line) {
+export function widen(land, line) {
   const a = (land.around ??= { left: land.left, top: land.top, right: land.right, bottom: land.bottom })
   a.left = Math.min(a.left, line.left)
   a.right = Math.max(a.right, line.right)
@@ -157,29 +187,8 @@ function widen(land, line) {
   a.bottom = Math.max(a.bottom, line.bottom)
 }
 
-// Puts the vehicle where the line says. Its load comes along.
-function settle(it, w) {
-  const at = it.line.at(it.s)
-  it.tx = at.tx
-  it.ty = at.ty
-  const x = at.x + it.dx
-  const y = at.y + it.dy
-  if (w) return w.glide(it, x, y)
-  it.x = x
-  it.y = y
-}
-
-const farEnd = (it) => (it.s > it.line.length / 2 ? 1 : 0)
 const waits = (it, s) => it.art.rooted || (!it.trip && it.bound === null && Math.abs(it.s - s) < 1)
 const stuck = (it, w) => !w.meets(it) || !!it.art.stuck?.(it, w)
-
-// Empty, it runs to a place on its line by itself.
-function send(it, s) {
-  if (!it.trip && !it.art.rooted) it.bound = s
-}
-
-/** Sends an empty ride to one of its ends, 0 or 1. It comes in under two seconds. */
-export const summon = (it, which) => send(it, which * it.line.length)
 
 function step(art, it, w, dt) {
   it.jolt = Math.max(0, it.jolt - dt)
@@ -191,6 +200,8 @@ function step(art, it, w, dt) {
     summon(it, farEnd(it))
   }
   if (it.bound !== null) {
+    if (it.leaving) callOut(it, w)
+    it.leaving = false
     it.way = Math.sign(it.bound - it.s) || it.way
     const hurry = it.hurry ? it.fast : Math.max(it.fast, it.line.length / 1.5)
     if (advance(it, dt, hurry, hurry * 3, it.bound)) {
@@ -201,6 +212,7 @@ function step(art, it, w, dt) {
       // Ready to go where there is still some way left.
       if (it.s < 1 || it.s > it.line.length - 1) it.way = it.s < 1 ? 1 : -1
       art.arrive?.(it, w, null)
+      callOut(it, w)
       w.noise('settle', it.x, it.y)
     }
     clatter(art, it, w)
@@ -208,6 +220,7 @@ function step(art, it, w, dt) {
     const held = w.hero.ground === it
     if (!settle(it, w) && held) board(it, w, w.hero, null)
   } else if (!it.trip) {
+    if (it.read !== w.lands.size) replan(art, it, w)
     if (art.oneway && it.s > 0 && it.away > 1.5 && !art.rooted) summon(it, 0)
     else settle(it, w)
   }
@@ -243,253 +256,6 @@ function untie(it, w) {
     release(w, one)
   }
   it.straps = null
-}
-
-// One step along the line: gather speed, and slow into the stop. True once it is there.
-function advance(it, dt, top, push, goal = it.way > 0 ? it.line.length : 0) {
-  const left = Math.abs(goal - it.s)
-  const brake = Math.max(300, top * 2.6)
-  const limit = Math.min(top, Math.sqrt(2 * brake * left) + 14)
-  it.v = it.v < limit ? Math.min(limit, it.v + push * dt) : Math.max(limit, it.v - brake * 1.3 * dt)
-  const gone = Math.min(left, it.v * dt)
-  it.s += it.way * gone
-  it.travel += it.way * gone
-  return left - gone < 0.4
-}
-
-function clatter(art, it, w) {
-  if (!art.run) return
-  const beat = Math.floor(it.travel / (art.stride ?? 40))
-  if (beat === it.beat) return
-  it.beat = beat
-  const sound = typeof art.run === 'function' ? art.run(it) : art.run
-  w.noise(sound, it.x, it.y, { speed: Math.min(1, it.v / it.fast) })
-}
-
-/** Puts her into a ride at one of its stops: 0 and 1 are its ends. Null means where it is right now. */
-export function board(it, w, h, which) {
-  const { art } = it
-  if (which === 0 || which === 1) it.way = which ? -1 : 1
-  if (art.rooted) it.s = stopsOf(it)[which].s
-  it.bound = null
-  it.v = which === null ? it.v : 0
-  const load = loadOf(it, w)
-  const trip = {
-    land: it.land.id,
-    stance: art.stance ?? 'stand',
-    hidden: false,
-    ride: it,
-    from: which,
-    phase: 'in',
-    spent: 0,
-    x: h.x,
-    y: h.y,
-    // A crate has the better seat: she stands at the other side of the floor.
-    aside: load ? (load.x < it.x ? 1 : -1) * (art.deck.half - 8) : 0,
-    rewound: h.rewound,
-    keys: null,
-    will: 0,
-    step: (hero, input, dt) => travel(it, w, hero, input, dt),
-  }
-  Object.assign(h, { ride: trip, ground: null, hold: null, low: false, swimming: false })
-  h.vx = h.vy = h.buffer = h.sit = h.coyote = 0
-  // Being wound back leads here and no farther.
-  h.trail = [{ x: h.x, y: h.y, dir: h.dir, steady: true, turned: h.turned }]
-  it.trip = trip
-  return 'ride'
-}
-
-const loadOf = (it, w) => it.straps?.[0]?.has ?? (it.art.deck && w.awake.find((one) => one.under === it))
-const stopsOf = (it) => [...it.ends, ...it.halts]
-
-function seatOf(it, trip) {
-  const { seat } = it.art
-  return [
-    it.x + (seat?.x ?? 0) * it.way + trip.aside,
-    it.y - (seat?.y ?? 0) + trip.aside * it.ty * it.tx,
-  ]
-}
-
-function travel(it, w, h, input, dt) {
-  const { art } = it
-  const trip = h.ride
-  if (h.rewound !== trip.rewound) return wound(it, w, h, trip)
-  if (h.trail.length > 200) h.trail = h.trail.filter((_, i) => i < 4 || i % 2)
-  trip.spent += dt
-  h.lastFloor = h.y - 1
-  if (trip.phase === 'in') {
-    settle(it, w)
-    const [x, y] = seatOf(it, trip)
-    if (!leap(h, trip, x, y)) return
-    trip.phase = 'go'
-    trip.spent = 0
-    trip.stance = art.stance ?? 'stand'
-    trip.hidden = !!art.hidden
-    it.jolt = 0.2
-    h.dir = Math.sign(it.tx * it.way) || h.dir
-    art.depart?.(it, w, h)
-    return
-  }
-  if (trip.phase === 'out') {
-    if (!leap(h, trip, trip.spot.x, trip.spot.y)) return
-    return finish(w, h, trip)
-  }
-  const there = go(it, w, h, trip, input, dt)
-  ;[h.x, h.y] = seatOf(it, trip)
-  h.vx = it.tx * it.way * it.v
-  h.vy = it.ty * it.way * it.v
-  if (Math.abs(it.tx) > 0.2 && it.v > 20) h.dir = Math.sign(it.tx * it.way)
-  art.aboard?.(it, w, h, input, dt)
-  if (input.use) toot(it, w)
-  if (there) return getOut(it, w, h, trip)
-  if (input.jump) letGo(it, w, h)
-}
-
-// From one footing to the next in a small arc.
-function leap(h, trip, x, y) {
-  const u = Math.min(1, trip.spent / hop)
-  const rise = Math.max(8, Math.min(30, 10 + (trip.y - y) * 0.2))
-  h.x = trip.x + (x - trip.x) * u
-  h.y = trip.y + (y - trip.y) * u - rise * 4 * u * (1 - u)
-  if (Math.abs(x - trip.x) > 4) h.dir = Math.sign(x - trip.x)
-  h.vx = h.vy = 0
-  return u === 1
-}
-
-// Which way she wants to go stays decided for as long as she holds the same keys,
-// so a tunnel may turn without turning her back.
-function will(it, trip, input) {
-  const x = Number(!!input.right) - Number(!!input.left)
-  const y = Number(!!input.down) - Number(!!input.up)
-  const keys = x * 3 + y
-  if (keys === trip.keys) return trip.will
-  const first = trip.keys === null
-  trip.keys = keys
-  const { line, tx, ty } = it
-  const dx = line.xs.at(-1) - line.xs[0]
-  const dy = line.ys.at(-1) - line.ys[0]
-  const steep = Math.abs(dy) > Math.abs(dx)
-  let want = (Math.abs(tx) > 0.3 ? x * tx : 0) + (Math.abs(ty) > 0.6 || steep ? y * ty : 0)
-  if (Math.abs(want) < 0.25) want = steep ? y * dy : x * dx
-  trip.will = Math.sign(want)
-  // Keys still held from the walk here do not send it straight back.
-  if (first && trip.from < 2 && trip.will !== it.way) trip.will = 0
-  return trip.will
-}
-
-function go(it, w, h, trip, input, dt) {
-  const { art } = it
-  const want = will(it, trip, input) * it.way
-  if (want < 0 && !art.oneway) {
-    it.v -= it.fast * 2.4 * dt
-    if (it.v <= 0) {
-      it.v = 0
-      it.way = -it.way
-    }
-  }
-  const slope = Math.max(-0.6, Math.min(1, it.ty * it.way))
-  let top = it.fast * (want > 0 ? 1 : 0.6) * (1 + (art.pull ?? 0.35) * slope)
-  top *= art.pace?.(it, w, h, input) ?? 1
-  for (const halt of it.halts) {
-    const far = (it.s - halt.s) * it.way
-    if (w.found.has(halt.id)) continue
-    if (far > 6) w.found.add(halt.id)
-    else if (far > -50) top *= 0.4
-  }
-  const there = advance(it, dt, Math.max(30, top), it.fast * (want > 0 ? 2.1 : 1.3))
-  settle(it, w)
-  clatter(art, it, w)
-  return there
-}
-
-function toot(it, w) {
-  it.tooted = w.time
-  if (it.art.toot) w.call(it.art.toot, it.x, it.y - it.h, it)
-}
-
-// The place beside the stop where she stands again: ahead of it if there is ground.
-function groundBy(it, w, h, which) {
-  const end = it.ends[which]
-  const ahead =
-    (it.art.w / 2 + 9) * (it.way * it.tx < -0.2 || (Math.abs(it.tx) <= 0.2 && h.dir < 0) ? -1 : 1)
-  for (const dx of it.art.rooted ? [0, ahead, -ahead] : [ahead, -ahead, ahead * 1.6, -ahead * 1.6, 0]) {
-    const x = Math.round(end.x + dx)
-    const y = footAt(w, x, end.y, 24)
-    if (y !== null && fits(w, h, x, y, stature)) return { x, y }
-  }
-  // Her side has not been read yet: she waits in her seat.
-  const read = w.plane.landAt(end.x, end.y - 8) || footAt(w, end.x, end.y) !== null
-  return read ? end : null
-}
-
-function getOut(it, w, h, trip) {
-  const which = farEnd(it)
-  const spot = groundBy(it, w, h, which)
-  if (!spot) return
-  it.v = 0
-  it.jolt = 0.25
-  it.brought = loadOf(it, w)
-  it.art.arrive?.(it, w, h)
-  w.noise('settle', it.x, it.y)
-  if (it.sets && trip.from === 1 - which) w.set(it.land, it.sets, true, true)
-  Object.assign(trip, { phase: 'out', spent: 0, x: h.x, y: h.y, spot, stance: 'stand', hidden: false })
-}
-
-function finish(w, h, { ride: it, spot }) {
-  h.ride = it.trip = null
-  it.away = 0
-  h.x = spot.x
-  h.y = h.lastFloor = spot.y
-  h.vx = h.vy = 0
-  h.low = false
-  h.landing = 0.08
-  h.trail = []
-  // Left at a halfway, it runs on to where it was going.
-  if (spot.halfway) roll(it)
-  h.ground = footingAt(w, h, h.x, h.y)
-}
-
-function roll(it) {
-  it.hurry = true
-  summon(it, it.way > 0 ? 1 : 0)
-}
-
-// She was wound back along her way: the ride went with her, and she stands where she got in.
-function wound(it, w, h, trip) {
-  const which = it.line.near(h.x, h.y) > it.line.length / 2 ? 1 : 0
-  if (!it.art.rooted) it.s = it.ends[which].s
-  it.v = 0
-  settle(it, w)
-  const spot = groundBy(it, w, h, which) ?? it.ends[which]
-  finish(w, h, { ride: it, spot })
-}
-
-// Lets go where there is room to fall, or over to a halfway that is close.
-// Everywhere else the vehicle only knocks.
-function letGo(it, w, h) {
-  const { trip } = it
-  const x = Math.round(h.x)
-  const y = Math.round(h.y)
-  const halt = it.halts.find((one) => Math.hypot(one.x - x, one.y - y) < 110)
-  if (halt) {
-    const spot = { ...halt, halfway: true }
-    Object.assign(trip, { phase: 'out', spent: 0, x: h.x, y: h.y, spot, stance: 'stand', hidden: false })
-    return
-  }
-  h.low = false
-  if (it.art.clings || !fits(w, h, x, y, stature)) {
-    it.jolt = 0.25
-    w.noise('knock', it.x, it.y)
-    return
-  }
-  h.ride = it.trip = null
-  h.vx *= 0.7
-  h.vy = -250
-  h.flung = true
-  h.grip = 0.3
-  h.trail = []
-  it.shed = 0.7
-  roll(it)
 }
 
 // While she is wound back, her ride is wound back with her.

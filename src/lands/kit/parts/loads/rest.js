@@ -106,10 +106,7 @@ function given(it, w) {
   const [id, name] = loan
   const land = w.lands.get(id)
   if (!land) {
-    if (!w.wanted.has(id)) {
-      w.wanted.add(id)
-      w.surveyed = null
-    }
+    w.wanted.add(id)
     return null
   }
   return land.things.find((one) => one.name === name && !holderOf(one))

@@ -20,7 +20,7 @@ export function along(line, from, to, draw, step = 1) {
 }
 
 // Two rails on sleepers. In the open they stand on trestles or hang from the roof.
-function rails(b, it, from, to, w) {
+export function rails(b, it, from, to, w) {
   along(
     it.line,
     from - 60,

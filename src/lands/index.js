@@ -1,10 +1,10 @@
 import { createWorld } from './kit/world.js'
 import { camps, regionAt } from '../trails/atlas.js'
-import { stopsAt } from './fires.js'
 import { lands as built, landsNear } from './places.js'
 import road from './road/index.js'
 import { outdoors } from './road/ground.js'
 import { nameFires } from './road/hearths.js'
+import { stops, legs } from './stops/index.js'
 
 export { landSound } from './sound/index.js'
 
@@ -16,6 +16,7 @@ export function wake(g, saved) {
   const w = createWorld(outdoors())
   // What stands beside the old trails belongs to the old game as well.
   Object.defineProperty(w, 'game', { value: g })
+  w.travel = { stops, legs }
   g.wild = w
   const names = (list) => (Array.isArray(list) ? list.filter((one) => typeof one === 'string') : [])
   w.seen = new Set(names(saved?.seen))
@@ -53,7 +54,7 @@ export const unwritten = (w) => w.unwritten()
 /** Whether she sits where the hours can be let go by with Up, for the buttons on a phone. */
 export const canWait = (g) => !!g.wild && g.hero.sit > 0 && g.wild.sky.restful(g.hero)
 
-// Those around her, and those far away of which something hangs here.
+// Those around her, and those far away of which something hangs here or to which she is on the way.
 const needed = (w, x, y) => [
   ...new Set([...landsNear(x, y, early.x, early.y), ...built.filter(({ id }) => w.wanted.has(id))]),
 ]
@@ -67,10 +68,10 @@ export function near(g, packOf) {
   w.elapse(1 / 120)
   if (g.room || g.away) w.sky.step(1 / 120, true)
   const { x, y } = g.hero
-  const last = w.surveyed
+  const { surveyed: last, wanted } = w
   const still = last && Math.abs(x - last.x) < 64 && Math.abs(y - last.y) < 64
-  if (still && !w.missing.length) return
-  w.surveyed = { x, y }
+  if (still && last.wanted === wanted.size && !w.missing.length) return
+  w.surveyed = { x, y, wanted: wanted.size }
   w.missing = needed(w, x, y).filter(({ id }) => {
     if (w.lands.has(id)) return false
     const pack = packOf(id)
@@ -106,7 +107,8 @@ function leave(g, trail) {
 export function prompt(g) {
   const w = g.wild
   if (w.paper) return 'Turn'
-  if (w.rewinding || g.hero.ride) return null
+  if (w.rewinding) return null
+  if (g.hero.ride) return g.hero.ride.prompt?.() ?? null
   return w.target(g.hero)?.label ?? w.gear.prompt(g.hero) ?? null
 }
 
@@ -149,11 +151,9 @@ function hold(w, h, { x, y, land }) {
   Object.assign(h, { x, y, vx: 0, vy: 0, lastFloor: y })
 }
 
-// Stops and fires she has been at keep their names for good.
+// Fires of the old road she has been at keep their names for good.
 function remarks(g) {
-  const { wild: w, hero: h } = g
-  if (h.ground && !h.ride)
-    for (const { name } of stopsAt(h)) w.set(w.lands.get('road'), name, true, true)
+  const { wild: w } = g
   if (g.fires.size === w.warmed) return
   w.warmed = g.fires.size
   nameFires(w, litFires(g))

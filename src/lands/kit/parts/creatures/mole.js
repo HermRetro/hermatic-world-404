@@ -5,7 +5,7 @@ import { groundAt } from '../../steer.js'
 import { light, grab, drop } from './mouths.js'
 
 const colors = { v: '#6a6285', p: '#443f63', H: '#e79a8b', h: '#bf6f6b' }
-const up = pose(
+export const up = pose(
   [
     '.....KKKKK......',
     '...KKvvvVVKK....',

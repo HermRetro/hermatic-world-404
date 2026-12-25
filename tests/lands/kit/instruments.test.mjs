@@ -432,7 +432,8 @@ test('Ink runs round in 1.2 s, then the bench is there and holds her', () => {
   run('jump', 120)
   run('', 60)
   assert.equal(h.y, at(8, paper).y - 40, 'she stands on it')
-  run('down', 120)
+  run('down', 3)
+  run('', 120)
   assert.equal(h.y, at(8, paper).y, 'and can drop through')
 })
 

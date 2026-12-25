@@ -1,7 +1,4 @@
-import { landNamed } from './places.js'
-
-// Every fire in the world and every stop of the long rides, in one table: the star map, the road and
-// the map of the world read it. x, y is the foot. Fire n of a land is `campfire({ n })` in its rooms, and
+// Every fire in the world, in one table: the star map, the road and the map of the world read it. x, y is the foot. Fire n of a land is `campfire({ n })` in its rooms, and
 // is called `fire:<land>-<n>` in a save once it is lit or she has rested there.
 const places = {
   burrows: [
@@ -116,38 +113,3 @@ const places = {
 export const fires = Object.entries(places).flatMap(([land, list]) =>
   list.map(([x, y], i) => ({ name: 'fire:' + land + '-' + (i + 1), land, n: i + 1, x, y })),
 )
-
-// A square of a land, as its middle and the ground in it.
-const square = (id, col, row) => {
-  const { left, top } = landNamed(id)
-  return [left + col * 16 + 8, top + row * 16]
-}
-
-const stop = (name, land, ...at) => ({ name, land, at })
-
-/**
- * Where a cart, a balloon or a coach stops. `at` lists the places to stand at it: the pole, and where the
- * basket sets her down. Once she has stood there the signal `name` is on for good and she can choose it.
- */
-export const stops = [
-  stop('burrows/stop-burrows', 'burrows', square('burrows', 124, 36)),
-  stop('burrows/stop-waterworks', 'waterworks', square('waterworks', 74, 74)),
-  stop('burrows/stop-undercroft', 'undercroft', square('undercroft', 88, 56)),
-  stop('burrows/stop-mines', 'mines', square('mines', 5, 16)),
-  stop('burrows/stop-clockwork', 'clockwork', square('clockwork', 8, 94)),
-  stop('burrows/stop-marsh', 'marsh', square('marsh', 254, 28)),
-  stop('burrows/stop-road', 'road', [-985, 184]),
-  stop('harbour/pole-harbour', 'harbour', square('harbour', 47, 56), square('harbour', 61, 56)),
-  stop('harbour/pole-marsh', 'marsh', square('marsh', 242, 25), square('marsh', 246, 25)),
-  stop('harbour/pole-canopy', 'canopy', square('canopy', 114, 12)),
-  stop('harbour/pole-edge', 'edge', square('edge', 70, 12)),
-  stop('harbour/pole-burrows', 'burrows', [-2936, 132], square('burrows', 16, 15)),
-  stop('sleeper/halt-rail', 'road', [7790, -693]),
-  stop('sleeper/halt-veranda', 'sleeper', square('sleeper', 4, 34)),
-  stop('sleeper/halt-harbour', 'harbour', square('harbour', 274, 33)),
-  stop('sleeper/halt-edge', 'edge', square('edge', 99, 88)),
-]
-
-/** The stops she stands at. */
-export const stopsAt = (h) =>
-  stops.filter(({ at }) => at.some(([x, y]) => Math.abs(h.x - x) < 28 && Math.abs(h.y - y) < 24))

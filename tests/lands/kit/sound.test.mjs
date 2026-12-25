@@ -8,6 +8,7 @@ import { arrive, roomAround } from '../../../src/lands/sound/hearing.js'
 import { played } from '../../../src/lands/sound/played.js'
 import { behind, voiceNamed, voiceOf, voices } from '../../../src/lands/sound/voices.js'
 import { tunes } from '../../../src/lands/kit/tunes.js'
+import { trodden } from '../../../src/lands/kit/world/words.js'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/sound.js'
 
@@ -54,7 +55,7 @@ test('Every name that is called out anywhere has a voice', () => {
   }
   assert.ok(names.size > 25)
   assert.deepEqual(
-    [...names].filter((name) => !voiceNamed(name)),
+    [...names].filter((name) => !trodden.has(name) && !voiceNamed(name)),
     [],
   )
 })
