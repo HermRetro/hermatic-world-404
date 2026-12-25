@@ -839,7 +839,7 @@ It throws a crate a little lower and a stone only 3.6 squares with `power: 6`. T
 at(14, 14, crumble({ wide: 4 }))
 ```
 
-They do not come back while she or a load is where they were. Three squares or less above a floor her head is in their place when she stands below, and she waits for them in vain. Leave more room. Not in a `piece`.
+They do not come back while she or a load is where they were. Three squares or less above a floor her head is in their place when she stands below, and she waits for them in vain. Leave more room. Its squares go to pieces on the ground below. Not in a `piece`.
 
 ### `icicles`
 

@@ -313,3 +313,27 @@ test('Her hands follow the valve: they know how far it has turned', () => {
   assert.ok(turns.length > 50 && turns.at(-1) > turns[10] && turns[10] > 0)
   assert.equal(h.hold.turn, it.turn * it.turns)
 })
+test('What breaks falls to the ground under it and no farther', () => {
+  const crust = start(38, 54)
+  const slab = crust.thing('crust')
+  board(crust, slab)
+  crust.run('jump', 4)
+  crust.run('', 160, () => slab.state === 'gone')
+  // Its hollow is two squares deep, and it takes up the upper one itself.
+  assert.equal([...new Set(slab.fall)].join(), '16')
+  const ice = start(45, 56)
+  const it = ice.thing('icicles')
+  ice.run('right', 160)
+  assert.equal(it.parts.length, 18, 'six icicles in three pieces')
+  const ends = it.parts.map(({ to, far }) => it.y - it.h + to + far)
+  assert.equal([...new Set(ends)].join(), String(top + 56 * size))
+})
+
+test('Splinters lie on the floor they were told of', () => {
+  const { w, run } = start(45, 56)
+  w.puff({ x: 0, y: 0, count: 5, life: 2, gravity: 300, floor: 40, size: 2, colors: ['#123456'] })
+  run('', 90)
+  const mine = w.bits.list.filter((one) => one.color === '#123456')
+  assert.equal(mine.map((one) => one.y).join(), '38,38,38,38,38')
+})
+

@@ -20,6 +20,10 @@ export function tell(it, w, what) {
   if (name) w.call(name, it.x, it.y - it.h / 2, it, it.range ?? 320)
 }
 
+/** How far something has fallen so long after it broke off, and whether this step brings it to the ground. */
+export const fallen = (age) => 480 * Math.max(0, age) ** 2
+export const lands = (age, dt, far) => fallen(age) >= far && fallen(age - dt) < far
+
 /** The rock over a thing's home, or its home. What is built into a piece hangs from that. */
 export const heldBy = (it, w) => (it.aboard ? null : roofOver(w, it.homeX, it.homeY + 4)) ?? it.homeY
 

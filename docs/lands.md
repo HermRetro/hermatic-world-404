@@ -269,7 +269,7 @@ All of these may be called from hooks of the rules. **Those marked o only read a
 | o   | `w.bar`: how far the bar of the music is, 0 to 1. `w.rings`: rings in sight. `w.line`, `w.paper`: what is being said and read                                                          |
 |     | `w.say(text, it, { murmur })`: speech over a thing. `w.read(paper)`: a paper she holds. `w.beside = { text, until }`: a line for whoever has the page read aloud                       |
 |     | **effects, time, her**                                                                                                                                                                 |
-|     | `w.puff({ x, y, vx, vy, spread, wide, tall, count, life, gravity, drag, size, colors, glow })`: dust, sparks, drops                                                                    |
+|     | `w.puff({ x, y, vx, vy, spread, wide, tall, count, life, gravity, drag, size, floor, colors, glow })`: dust, sparks, drops; at the height `floor` they lie down                        |
 |     | `w.glance(x, y, seconds)`: the camera looks there. `w.shake = 0.2`: it trembles, never with reduced motion                                                                             |
 |     | `w.hurt(h, why)`: winds her back to safe ground. `w.event ??= 'found'`: an event out of a `step` or `touch`                                                                            |
 | o   | `w.rewinding`: she is being wound back. `w.stopped`: seconds that time still stands at 4:04                                                                                            |
