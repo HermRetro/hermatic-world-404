@@ -13,7 +13,7 @@ export const people = {
     // When the otter has followed the water out of the Nave.
     sluice: 'Next stop, the Well. He likes the slide.',
     // Puzzle 4, gear:cable. Follow with museum if she still lacks the handheld.
-    box: 'Keep the rope thing. I only wanted the pickle.',
+    box: 'Keep the cable. I only wanted the pickle.',
     museum: 'Museum passengers, west past the Baths. Little machine in a case there.',
     // From now on he puts a bite on the ledge for the otter.
     sharedLunch: 'His end has no mustard. He washes it off anyway.',
@@ -28,7 +28,7 @@ export const people = {
     // Puzzle 7, waterworks/main.
     main: 'Five marks, same as ever. Fresher, though.',
     // After the Plug first empties the Baths.
-    plug: 'Baths, going down. You pulled the plug? Bold.',
+    plug: 'Baths, going down. Mind the last inch.',
     // Puzzle 8, waterworks/drain.
     drain: 'First time she ever brought up a whole plug. Usually a bit of hair.',
     // Puzzle 9, the lamp in the Tank is on.
@@ -42,7 +42,7 @@ export const people = {
     // odd:waterworks, the whistle.
     whistle: 'I used to get one blast for running. Two for eating on the way.',
     // tape:errand at the lift.
-    errand: "Pim used to whistle that with both hands full. She'd come for him.",
+    errand: 'Pim whistled that with both hands full. The lift came for him.',
     morning: 'Breakfast going up. Lunch coming down.',
     night: "Is it night up there? It's always lunch in here.",
     rain: 'Wet coats to the right. Wet sleeves inside the car, please.',
@@ -168,7 +168,8 @@ export const papers = {
     title: 'Sunday Concert',
     text:
       'Four verses, all rooms joining in. Tub, arch, well, window. ' +
-      'Gentlemen of the pumps, please stand ready. Last verse as you found us.',
+      'Gentlemen of the pumps, please stand ready. The newt has a part. ' +
+      'Last verse as you found us.',
     shows: 'Four organ pipes marked with a tub, an arch, a ring and a window, in that order.',
   },
 }
