@@ -13,6 +13,8 @@ const pace = 48
 // Towing it makes one square a second.
 const towing = 16
 const thread = 2 * size
+// So much higher or lower than her feet it may swim and still come to her hand and be tied.
+const reach = 60
 const glancing = 2
 const pondering = 1.4
 
@@ -48,7 +50,7 @@ export const turtleAt = (w, land, y) =>
       one.fish &&
       !one.tied &&
       one.x - land.state.line < 3.5 * size &&
-      Math.abs(one.y - y) < 44,
+      Math.abs(one.y - y) < reach,
   )
 
 function manage(it, w) {
@@ -56,7 +58,7 @@ function manage(it, w) {
   // Whoever stands at the line with the thread in her hand is worth a look.
   if (it.tied || h.hold?.kind !== 'pull') return false
   const { line } = it.land.state
-  return it.x - line < 12 * size && Math.abs(it.y - h.y) < 60
+  return it.x - line < 12 * size && Math.abs(it.y - h.y) < reach
 }
 
 // Behind a pebble it goes down again to the height it likes, and from the ground up to it.
