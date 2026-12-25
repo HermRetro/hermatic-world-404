@@ -1,9 +1,16 @@
+import { prompts } from '../words.js'
 import { fires } from '../fires.js'
 
 // The fires of the old road light and save by the rules of the old road. For the lands each of them is
-// one more place to rest at.
+// one more place to rest at, and like every fire they hand out sticks.
 const kind = {
+  reach: 14,
   rests: (it, w) => w.found.has(it.fire),
+  prompt: (it, w) => (kind.rests(it, w) && w.gear.tools.stick.left < 9 ? prompts.takeFire : null),
+  use(it, w) {
+    w.gear.tools.stick.take()
+    return 'light'
+  },
 }
 const own = fires.filter(({ land }) => land === 'road')
 

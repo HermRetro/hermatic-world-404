@@ -31,7 +31,8 @@ const depth = (n) => roof(bells[n].x) + 6 + bells[n].long - roof(middle)
 
 // ---- strands
 
-function shard({ d }, x, y, wide, tall, [deep, mid, light, glint]) {
+function shard({ d }, x, y, wide, tall, tones) {
+  const [deep, mid, light, glint] = tones
   for (let v = 0; v < tall; v++) {
     const part = v < tall * 0.35 ? v / (tall * 0.35) : (tall - v) / (tall * 0.65)
     const half = Math.max(0, R((wide / 2) * part))
