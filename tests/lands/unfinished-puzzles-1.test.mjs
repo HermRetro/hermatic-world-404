@@ -377,3 +377,117 @@ test('7. The pin stays out after loading, and before that the square only jolts'
   assert.equal(again.w.target(again.h)?.label, 'Sit on it')
   assert.ok(land)
 })
+
+/** Saved and loaded: everything is put up anew from what is remembered, and she stands where she stood. */
+function reload(game) {
+  const { x, y } = game.h
+  const { land, w } = game
+  const next = open(
+    { ...def, fresh: { ...def.fresh, ...structuredClone(land.kept) } },
+    { x, y, found: [...w.found] },
+  )
+  next.run('', 60)
+  return next
+}
+
+test('Played wrong: the roller is rocked while the duck walks about, and it is lines again with every pot at home', () => {
+  const game = start(8, 54, { pots: [1] })
+  pourHere(game)
+  game.run('', 500)
+  assert.ok(real(game, 'duck'))
+  put(game, 43, 54)
+  assert.equal(game.w.target(game.h)?.label, 'Rock')
+  game.run('use', 1)
+  game.run('', 120)
+  assert.ok(!real(game, 'duck-lines') && !real(game, 'duck'))
+  assert.equal(total(game), 4)
+})
+
+test('Played wrong: loaded in the mouse hole, in the nest and in the cellar she comes out of each', () => {
+  const chest = start(54, 54, { pots: [2] })
+  pourHere(chest)
+  chest.run('down+right', 700, () => colOf(chest.h.x) >= 58)
+  const inChest = reload(chest)
+  assert.equal(total(inChest), 4)
+  inChest.run('down+left', 700, () => colOf(inChest.h.x) < 55)
+  assert.equal(colOf(inChest.h.x), 54, where(inChest.h))
+
+  const cupboard = start(125, 54, {
+    land: { pots: ['cupboard', '', '', ''], fills: ['cupboard<cupboard', 'hatch<cupboard'] },
+  })
+  cupboard.run('right', 200, () => rowOf(cupboard.h.y) >= 56)
+  cupboard.run('', 60)
+  const nest = reload(cupboard)
+  assert.ok(real(nest, 'hatch') && rowOf(nest.h.y) >= 56, where(nest.h))
+  // The heap throws her, and a jump alone will do as well.
+  nest.run('right+jump', 60)
+  nest.run('right', 60)
+  nest.run('', 40)
+  assert.ok(rowOf(nest.h.y) <= 54, where(nest.h))
+
+  const street = start(160, 36, { pots: [2] })
+  walk(street, 164)
+  pourHere(street)
+  street.run('', 120)
+  const cellar = reload(street)
+  assert.ok(real(cellar, 'manhole') && rowOf(cellar.h.y) === 48, where(cellar.h))
+  assert.equal(total(cellar), 4)
+})
+
+test('Played wrong: the ink goes back while she stands on the stair, and she only comes down', () => {
+  const game = start(59, 31, { pots: [1] })
+  const { w, h, run } = game
+  pourHere(game)
+  run('jump', 95)
+  assert.equal(rowOf(h.y), 29, where(h))
+  assert.equal(w.target(h)?.label, 'Take')
+  run('use', 1)
+  run('', 200)
+  assert.ok(rowOf(h.y) === 31 && w.carried && !real(game, 'stair'), where(h))
+  assert.equal(total(game), 4)
+})
+
+test('Played wrong: called away in the middle of the pour the dog lets it run out, and nothing is lost', () => {
+  const game = start(100, 54, { pots: [2] })
+  const { h, run, w } = game
+  sit(game)
+  assert.equal(game.thing('dog').mood, 'plug')
+  walk(game, 98)
+  run('use', 1)
+  run('right', 20)
+  // She calls it as soon as she can reach it.
+  for (let n = 0; n < 6; n++) run('use', 6)
+  run('', 260)
+  assert.equal(total(game), 4, where(h))
+  // Whatever became of it: once more with the dog in the gap, and it holds.
+  if (!real(game, 'bookcase')) {
+    walk(game, 97)
+    if (!w.carried) pourHere(game)
+    walk(game, 101)
+    sit(game)
+    walk(game, 98)
+    pourHere(game)
+  }
+  assert.ok(real(game, 'bookcase'))
+})
+
+test('Played wrong: a pot is left before the pencil, and it waits there until the pot is gone', () => {
+  const game = start(129, 54, { pots: [1] })
+  const { run, w, land } = game
+  const pencil = game.thing('pencil')
+  run('down+use', 1)
+  run('', 30)
+  if (w.carried) run('use', 1)
+  run('', 30)
+  assert.ok(!w.carried, 'the pot stands on the floor')
+  assert.ok(
+    run('', 120 * 90, () => !!pencil.waits),
+    'it waits',
+  )
+  run('', 120 * 20)
+  assert.ok(pencil.waits && pencil.waits !== game.h)
+  put(game, colOf(pencil.waits.x), 54)
+  run('use', 1)
+  run('', 200)
+  assert.ok(w.carried && !pencil.waits, 'and goes on')
+})

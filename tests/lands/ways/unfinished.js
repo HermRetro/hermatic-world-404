@@ -1,5 +1,12 @@
 // What nobody finds out in the Unfinished by walking and trying: its numbered puzzles, each from where it is done.
 export default [
+  { does: 'puzzle 1: a pot on the head of the duck, and get it back from it', at: [8, 54], gives: [] }, // prettier-ignore
+  { does: 'puzzle 2: a pot into the stair, up it, and take the pot out again from the edge above', at: [59, 31], gives: ['unfinished/over-the-step'] }, // prettier-ignore
+  { does: 'puzzle 3: a pot into the mouse hole, and crawl in', at: [54, 54], gives: ['unfinished/mouse-house'] }, // prettier-ignore
+  { does: 'puzzle 4: sit down in the gap of the shelves, so that the dog lies in it, then pour', at: [98, 54], gives: ['unfinished/draught'] }, // prettier-ignore
+  { does: 'puzzle 5: a pot into the manhole one stands on', at: [164, 36], gives: ['unfinished/minded'] }, // prettier-ignore
+  { does: 'puzzle 6: wait until the eraser has been at the side of the cupboard, then pour', at: [126, 54], gives: ['unfinished/forgotten-ring', 'odd:unfinished'] }, // prettier-ignore
+  { does: 'puzzle 7: the dog into the gap of the broad tower, up it, over the kitchen steps to the pin', at: [121, 36], gives: ['pin', 'unfinished/pin', 'on:road/home-unfinished'] }, // prettier-ignore
   { does: 'puzzle 8: all four pots into the four rings of the street, and sit down on the chair', at: [174, 36], gives: ['supper', 'item:ink'] }, // prettier-ignore
   { does: 'puzzle 9: ink for the dog from the step, looking up the cliff, so that it is over the lower floor', at: [65, 34], gives: ['unfinished/hound', 'dog-tall'] }, // prettier-ignore
   { does: 'puzzle 10: sit still with a pot until the compasses have been, and ride the moon', at: [212, 34], gives: ['unfinished/compasses', 'square:unfinished-2'] }, // prettier-ignore
