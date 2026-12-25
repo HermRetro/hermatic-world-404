@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
+import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
+import { gust } from '../../../src/lands/kit/parts/winds.js'
 import body from '../benches/body.js'
 import ground from '../benches/ground.js'
 
@@ -214,7 +218,7 @@ test('Too steep a floor carries her down, and she cannot walk up it', () => {
 })
 
 test('Glass carries her off its slope without a key', () => {
-  const { h, run } = drop(168, 7)
+  const { h, run } = drop(166, 6)
   run('', 40)
   assert.ok(h.ground && h.sliding)
   run('', 120)
@@ -324,4 +328,133 @@ test('A jump from below carries her up through a floor and onto it', () => {
   h.vy = -300
   run('jump', 80, () => h.ground)
   assert.ok(h.ground?.kind.floor, h.ground?.name)
+})
+
+// The bench's right half with a load on her head, standing at a thing.
+function loadedAt(id, more = 0, load = crate()) {
+  const game = drop(110, 16)
+  const { h, w, run, thing } = game
+  const it = thing(id)
+  const box = w.add(game.land, { ...load, x: h.x + 16, y: h.y })
+  run('', 20)
+  run('use', 2)
+  assert.ok(w.carried === box)
+  Object.assign(h, { x: it.x + more, dir: 1 })
+  run('', 10)
+  return { ...game, box, it }
+}
+
+test('A lever answers with a load on her head, and Down with E lays the load down', () => {
+  const { w, land, run, box } = loadedAt('lever')
+  assert.equal(w.target(w.hero).label, 'Pull')
+  run('use', 4)
+  assert.ok(w.carried === box)
+  assert.equal(w.on(land, 'pulled'), true)
+  run('down+use', 4)
+  assert.equal(w.carried, null)
+  assert.equal(w.on(land, 'pulled'), true)
+})
+
+test('A niche that takes the load comes before the lever beside it', () => {
+  const { w, land, run, thing, box, it } = loadedAt('niche', -20)
+  const lever = thing('lever')
+  lever.homeX = lever.x = it.x - 20
+  assert.ok(w.target(w.hero).it === it)
+  run('use', 4)
+  assert.ok(it.has === box)
+  assert.equal(w.on(land, 'pulled'), false)
+})
+
+test('With a load on her head she lifts nothing more and takes no rope that needs both hands', () => {
+  const { w, h, land, run, box } = loadedAt('crate', -14, stone())
+  assert.equal(w.target(h)?.it.name, undefined)
+  assert.equal(w.gear.tools.carry.lift(land.things.find((it) => it.name === 'other')), 'locked')
+  w.add(land, { ...swing({ long: 60 }), x: h.x, y: h.y - 100 })
+  run('', 4)
+  assert.equal(w.target(h)?.it.name, undefined)
+  assert.ok(w.carried === box)
+})
+
+test('A burning stick can be planted right beside a crate', () => {
+  for (const gap of [14, 17, 20]) {
+    const { w, h, land, run } = drop(110, 16)
+    const box = w.add(land, { ...crate(), x: h.x + gap, y: spot(0, 16).y })
+    run('', 20)
+    w.gear.tools.stick.take(12)
+    run('', 2)
+    assert.equal(w.target(h).label, 'Lift')
+    run('down+use', 1)
+    assert.equal(w.gear.tools.stick.lit, false)
+    assert.equal(w.carried, null)
+    run('', 60)
+    const flame = w.awake.find((it) => it.left > 0)
+    assert.ok(flame.x + 2 <= box.x - box.w / 2, gap + ': ' + (box.x - flame.x))
+    assert.ok(Math.abs(flame.y - box.y) <= 1)
+  }
+})
+
+test('E at a lever never opens the handheld, however long it is held', () => {
+  const { w, h, land, run, thing } = drop(134, 16)
+  w.gear.give('handheld')
+  h.x = thing('lever').x
+  run('', 10)
+  run('use', 90)
+  assert.equal(w.on(land, 'pulled'), true)
+  assert.ok(!h.looking)
+  // Still held where nothing is in reach: she has to let go of it once.
+  h.x -= 120
+  for (let n = 0; n < 60; n++) run('', 0)
+  assert.ok(!h.looking)
+  run('', 2)
+  run('use', 60)
+  assert.equal(h.looking, true)
+})
+
+test('She weighs one, more with a load, and little under a canopy in moving air', () => {
+  const { w, h, land, run } = drop(110, 16)
+  run('', 10)
+  assert.equal(h.weight(), 1)
+  w.add(land, { ...stone(), x: h.x + 14, y: h.y })
+  run('', 10)
+  run('use', 4)
+  assert.equal(h.weight(), 1 + w.carried.weight)
+  w.carried.turned = true
+  assert.equal(h.weight(), 0)
+  w.carried.turned = false
+  run('down+use', 4)
+  run('', 10)
+  w.gear.give('umbrella')
+  run('up', 60)
+  assert.equal(h.weight(), 1)
+  w.add(land, { ...gust({ w: 300, h: 200, speed: 120 }), x: h.x, y: h.y })
+  run('up', 200)
+  assert.equal(h.weight(), 0.25)
+  assert.deepEqual(Object.keys(h).includes('weight'), false)
+})
+
+test('A thing that hangs her from itself says how much of her it bears', () => {
+  const { h, run } = drop(110, 14)
+  run('', 2)
+  h.hold = { kind: 'balloon', weight: 0, step: () => {} }
+  assert.equal(h.weight(), 0)
+})
+
+test('She is wound back onto a stroke that promises to stay, and not onto a bough', () => {
+  for (const [id, back] of [
+    ['level', true],
+    ['bough', false],
+  ]) {
+    const { w, h, run, thing } = drop(4, 15)
+    const it = thing(id)
+    run('', 60)
+    Object.assign(h, { x: it.x - 20, y: it.kind.floor(it, it.x - 20) - 2, ground: null, vy: 0 })
+    run('', 60)
+    assert.ok(h.ground === it)
+    run('right', 30)
+    Object.assign(h, { x: h.x + 60, y: h.y - 60, ground: null })
+    run('', 4)
+    w.hurt(h)
+    run('', 200)
+    assert.equal(h.ground === it, back, id)
+  }
 })

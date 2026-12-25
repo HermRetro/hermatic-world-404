@@ -195,6 +195,7 @@ const chosen = {
     it.off = 0
     it.v = 0
   },
+  both: true,
   prompt: (it) => (it.held ? 'Let go' : 'Drag'),
   use(it, w, h) {
     it.held = !it.held

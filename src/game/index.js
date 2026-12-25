@@ -4,7 +4,7 @@ import { rules, lands, landPack } from '../stream/rules.js'
 import { sail } from '../stream/crossing.js'
 import { worldState, advanceWorld } from '../nature/simulation.js'
 import { deviceFor, operate, search, createMachines } from '../trails/hollow/play.js'
-import { hollow, chamber } from '../trails/regions/lantern-hollow.js'
+import { hollow, chamber, bridge } from '../trails/regions/lantern-hollow.js'
 import { moveOnTerrain } from './physics.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import {
@@ -129,13 +129,15 @@ export function nearbyAccess(h) {
     (s) => Math.abs(s.x - h.x) < 23 && (h.ground === s.top || h.ground === s.bottom),
   )
 }
-const useButton = { use: true }
+// Down is for sitting as well: it only opens what is right where she stands.
+const doorway = 20
 // What a press has done already is not for her hands and feet as well.
 const answered = { use: false, drop: false, upTap: false }
 export function action(g) {
   if (g.away) return rules().prompt(g)
   if (g.room) return fixture(g)?.label ?? null
-  const label = g.land ? null : outdoorAction(g, useButton)?.label
+  const button = { use: true, down: g.hero.downFor > 0 }
+  const label = g.land ? null : outdoorAction(g, button)?.label
   return label ?? (g.wild ? lands().prompt(g) : null)
 }
 
@@ -145,24 +147,33 @@ function outdoorAction(g, input) {
   const pressed = input.use || input.drop || input.upTap
   const thing = lands()?.offer(g, input)
   if (thing) return thing
+  const h = g.hero
+  // Ropes and ladders need both her hands.
+  const full = !!g.wild?.carried
+  const only = input.drop && !input.use && !input.upTap && !input.up
+  const here = (x) => !only || Math.abs(h.x - x) <= doorway
   const device = pressed && deviceFor(g, input)
-  if (device) return { label: device.label, run: () => operate(g, device) }
-  const shaft = g.trail !== hollow && nearbyAccess(g.hero)
-  if (shaft && !input.use && (g.hero.ground === shaft.top ? input.drop : input.upTap || input.up))
-    return access(g, shaft)
+  // Through the rope bridge her own feet take her, once the lands are there: a tap drops, holding sits.
+  const own = only && g.wild && device?.id === bridge.id
+  if (device && !own && !(full && device.goal) && here(device.x ?? h.x))
+    return { label: device.label, run: () => operate(g, device) }
+  const passage = g.trail !== hollow && nearbyAccess(h)
+  const shaft = full && passage?.kind === 'ladder' ? null : passage
+  const along = shaft && (h.ground === shaft.top ? input.drop : input.upTap || input.up)
+  if (along && !input.use && here(shaft.x)) return access(g, shaft)
   if (!pressed || (g.trail === hollow && !input.use && !input.upTap)) return
   const boat = input.use && sail(g)
-  if (boat) return boat
+  if (boat) return emptyHanded(g, boat)
   const gate = entrance(g)
-  if (gate) return { label: 'Enter', run: () => enter(g, gate) }
+  if (gate && here(gate.outside)) return emptyHanded(g, { label: 'Enter', run: () => enter(g, gate) })
   if (g.trail === hollow) return
   if (shaft && input.use) return access(g, shaft)
 
   const work = input.use && interact(g)
   if (work) return work
-  const p = g.hero.ground
+  const p = h.ground
   // On a crate or a cart she is not at any of these places.
-  if (!p || p.land || Math.abs(g.hero.x - p.x) > 32) return
+  if (!p || p.land || Math.abs(h.x - p.x) > 32 || !here(p.x)) return
   if (p === summit && g.carts.size < 3) return check(g, 'Cartridges ' + g.carts.size + '/3')
   if (p.requiresBells && g.bells !== 3) return check(g, 'Bells ' + Number(!!g.bells) + '/2')
   if (p === summit) return { label: g.restored ? 'Finish' : 'Restore', run: () => finish(g) }
@@ -184,6 +195,17 @@ function outdoorAction(g, input) {
         return 'passage'
       },
     }
+}
+
+// Houses and boats have no room for what she carries on her head: it waits outside.
+function emptyHanded(g, { label, run }) {
+  return {
+    label,
+    run() {
+      g.wild?.gear.tools.carry.lay(g.hero)
+      return run()
+    },
+  }
 }
 
 function check(g, message) {
@@ -352,6 +374,8 @@ export function advance(g, input) {
     return
   }
   const event = target?.run?.()
+  // Down that has already opened something is neither a tap nor a seat.
+  if (target?.run && input.drop) g.hero.downFor = 1
   if (event) return event
   // Until the lands have arrived she walks along the old lines.
   if (!g.wild) {

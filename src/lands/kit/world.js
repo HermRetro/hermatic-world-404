@@ -6,6 +6,7 @@ import { walk } from './walk.js'
 import { rewind, remember } from './rewind.js'
 import { createGear } from './gear/index.js'
 import { bits } from './bits.js'
+import { bearing } from './world/bearing.js'
 import { kept } from './world/kept.js'
 import { light, dusk } from './world/light.js'
 import { moving } from './world/moving.js'
@@ -40,6 +41,8 @@ export function createWorld(outside) {
     // What she can climb besides the ropes in the map.
     ropes: [],
     awake: [],
+    // What she has lifted, wherever it was left.
+    strays: new Set(),
     pools: [],
     noises: [],
     // Everything that shines this step, for whatever fears or needs light.
@@ -56,26 +59,12 @@ export function createWorld(outside) {
     event: undefined,
     reduced: false,
   }
-  for (const part of [kept, things, signals, words, water, light, moving, reach, veils]) part(w)
+  for (const part of [kept, things, signals, words, water, light, moving, bearing, reach, veils]) part(w)
 
   w.gear = createGear(w)
   const flying = bits()
   w.bits = flying
   w.puff = flying.puff
-
-  // How well feet hold at a place: the thing she stands on knows, then the land, which may also say how
-  // fast its slopes carry her off, as `{ grip, slide }`.
-  const gripAt = (h) => {
-    const own = h.ground?.grip ?? h.ground?.kind?.grip
-    if (own !== undefined) return own
-    const land = w.landOf(h.x, h.y - 8 * sense(h))
-    return land?.def.grip?.(h.x, h.y, w, land) ?? 1
-  }
-  w.grip = (h) => {
-    const found = gripAt(h)
-    return typeof found === 'object' ? (found.grip ?? 1) : found
-  }
-  w.slide = (h) => gripAt(h).slide ?? 0
 
   // Wind, belts, springs and currents act on her speed before she moves.
   w.forces = (h, input, dt) => {
@@ -132,6 +121,7 @@ export function createWorld(outside) {
     w.quiet = Math.max(0, Math.min(1, w.quiet + (h.sit > 0.4 ? dt / 0.9 : -dt * 4)))
     flying.step(dt)
     w.hero = h
+    w.burden(h)
     w.event = undefined
     w.time += dt
     w.ticks++
@@ -154,14 +144,17 @@ export function createWorld(outside) {
     }
     const pressed = w.gear.press(h, input, dt)
     if (!pressed && input.use) {
-      const found = w.target(h)
+      const found = w.target(h, !!(input.down || input.drop))
       if (found) w.operate(found.it)
       else w.gear.use(h)
     }
     w.kindle()
     for (const land of w.lands.values()) land.def.step?.(land, w, dt)
     for (const it of w.awake) it.kind.step?.(it, w, dt)
-    if (h.ride) h.ride.step(h, input, dt)
+    if (h.ride) {
+      h.downFor = 0
+      h.ride.step(h, input, dt)
+    }
     // The ropes and vines of the old trails take her up by themselves.
     else if (!h.climbing) {
       walk(w, h, input, dt)

@@ -203,6 +203,7 @@ const present = {
   start(it, w) {
     it.given = w.gear.has(it.gear) ? -99 : null
   },
+  both: true,
   prompt: (it, w) => (it.given === null && w.meets(it) && w.hero.ground ? 'Take' : null),
   use(it, w, h) {
     it.given = w.time

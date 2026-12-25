@@ -128,7 +128,7 @@ test('Walking across both bridge seams, riding the lift, pushing a crate and sav
 test('Drop to the pier, dive for the pearl, swim out and climb back to the upper trail', () => {
   const g = descend()
   walk(g, 0)
-  use(g, 'Drop', { drop: true })
+  use(g, 'Drop')
   run(g, 110)
   assert.equal(g.hero.ground.id, 'keel')
   walk(g, -106)

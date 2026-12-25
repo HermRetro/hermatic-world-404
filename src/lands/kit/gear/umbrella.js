@@ -4,6 +4,7 @@ import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { fits, footingAt, sense, shiftX, shiftY, stature } from '../body.js'
 import { hands } from '../../stance.js'
 import { regionAt } from '../../../trails/atlas.js'
+import { windAt } from '../parts/winds.js'
 import { air, colOf, rowOf } from '../tiles.js'
 
 // A black umbrella with stars on it. Open it slows her fall and gives the wind
@@ -27,6 +28,9 @@ const grip = 42
 const tall = 26
 const canopy = 42
 const paddling = 84
+// Air as fast as this bears most of her weight for her.
+const bearing = 100
+const light = 0.25
 const colors = ['#a5f3ee', '#5fb7c6']
 const R = Math.round
 
@@ -48,6 +52,7 @@ export function umbrella(w) {
   let turned = 0
   let billow = 0
   let filled = false
+  let lifted = false
   let paddled = 0
 
   const has = () => w.gear.has('umbrella')
@@ -70,6 +75,7 @@ export function umbrella(w) {
     else if (h.ground) spread = !!input.up && !roofed(h)
     else if (!input.held) spread = false
     else if (!spread && wait === 0) spread = fall > (filled || input.jump ? 0 : opening)
+    lifted = filled
     filled = false
     const was = open
     open = clamp(open + (spread ? dt / 0.13 : -dt / 0.16), 0, 1)
@@ -199,6 +205,11 @@ export function umbrella(w) {
     w,
     get open() {
       return open
+    },
+    weight(h) {
+      if (open < 1 || afloat(h)) return 1
+      const rising = lifted || (h.gliding && h.vy * sense(h) < sinking * 0.8)
+      return rising || Math.abs(windAt(w, h.x, h.y - 8)) >= bearing ? light : 1
     },
     forces,
     after(h) {

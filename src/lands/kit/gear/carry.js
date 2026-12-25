@@ -80,6 +80,7 @@ export function carry(w) {
 
     /** Puts a thing on her head, whether it stood somewhere or came flying. */
     lift(it) {
+      if (w.carried) return 'locked'
       const h = w.hero
       const at = { x: it.x, y: it.y }
       const boxes = w.boxes
@@ -97,6 +98,7 @@ export function carry(w) {
       w.gear.tools.stick.plant(h)
       from = { ...at, holder: release(w, it) }
       h.carry = true
+      w.strays.add(it)
       follow(h)
       Object.assign(it, {
         under: null,
@@ -110,6 +112,11 @@ export function carry(w) {
       })
       w.event = 'lift'
       return 'lift'
+    },
+
+    /** Sets it down where she is, before she goes where it cannot come along. */
+    lay(h) {
+      if (w.carried) setDown(h, 0)
     },
 
     press(h, input) {
@@ -138,8 +145,11 @@ export function carry(w) {
       return true
     },
 
+    full: () => !!w.carried,
+
     prompt(h) {
       if (!w.carried || h.ride) return null
+      if (h.downFor > 0) return 'Set down'
       return !h.swimming && (Math.abs(h.vx) > running || !h.ground) ? 'Throw' : 'Set down'
     },
 

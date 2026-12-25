@@ -51,6 +51,8 @@ function heed(h, input, dt) {
     h.downFor = h.ground ? dt : patience
     h.running = way
   } else h.downFor += dt
+  // With E she lays something down.
+  if (down && input.use) h.downFor = Math.max(h.downFor, patience)
   if (way !== h.running && down) {
     if (way) h.downFor = Math.max(h.downFor, patience)
     h.running = way
