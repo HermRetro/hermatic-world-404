@@ -1,5 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { cream, ink, peach } from '../../../art/brush.js'
+import { plain } from '../../kit/paint/raster.js'
 import { pieces } from '../country/pieces.js'
 import { sheet } from '../country/sheet.js'
 import { tall, wide } from '../country/size.js'
@@ -19,7 +20,7 @@ export function littlePiece(letter) {
   pieces[letter].flat(from, 0, 0)
   const { data } = from.getImageData(0, 0, wide, tall)
   const image = canvas(carriage, high)
-  const ctx = image.getContext('2d')
+  const ctx = plain(image)
   const to = ctx.createImageData(carriage, high)
   for (let y = 0; y < high; y++)
     for (let x = 0; x < carriage; x++) {

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import { globSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
+import { plain } from '../../../src/lands/kit/paint/raster.js'
 import { fittings } from '../../../src/lands/kit/paint/fittings.js'
 
 const wall = 0xff0000ff
@@ -158,4 +160,21 @@ test('A room may have materials of its own for the same signs', async () => {
     room: { materials: { 2: materials[2] } },
   })
   assert.ok(mixed.includes(second) || mixed.includes(plain))
+})
+
+test('Pixels are only handed to canvases in ordinary memory, for Safari loses them in the other', () => {
+  let asked = null
+  plain({ getContext: (_, options) => (asked = options) })
+  assert.equal(asked.willReadFrequently, true)
+  const root = new URL('../../../src/', import.meta.url)
+  const painters = globSync('**/*.js', { cwd: root }).filter((name) =>
+    readFileSync(new URL(name, root), 'utf8').includes('putImageData('),
+  )
+  assert.ok(painters.includes('lands/kit/paint/ground.js'))
+  for (const name of painters)
+    assert.match(
+      readFileSync(new URL(name, root), 'utf8'),
+      /[^.\w]plain\(/,
+      name + ' takes plain() of raster.js',
+    )
 })

@@ -5,7 +5,7 @@ import { size, air, water, colOf, rowOf, leftOf, topOf } from '../tiles.js'
 import { sitting, cell } from './ground.js'
 import { cellsIn, lay, leaves, lookOf, outdated } from './leaves.js'
 import { ahead, goOn, patience } from './patience.js'
-import { tint, speck } from './raster.js'
+import { plain, tint, speck } from './raster.js'
 
 // The page as it was before it was deleted, on the screen of a small console:
 // four grey-greens and a coarse dither. The ground is painted once by the same
@@ -214,8 +214,8 @@ export function oldPage() {
 
   /** Whatever is painted in colours, sorted into the four tones and ready on `sheet`. */
   function seen({ x, y }, paint) {
-    glass ??= canvas(screen.w, screen.h).getContext('2d', { willReadFrequently: true })
-    sheet ??= canvas(screen.w, screen.h).getContext('2d')
+    glass ??= plain(canvas(screen.w, screen.h))
+    sheet ??= plain(canvas(screen.w, screen.h))
     glass.clearRect(0, 0, screen.w, screen.h)
     glass.save()
     glass.translate(-x, -y)

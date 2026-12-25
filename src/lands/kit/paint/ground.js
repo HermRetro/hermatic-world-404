@@ -20,7 +20,7 @@ import { fringeOf, frayed, sound } from './fringe.js'
 import { jointOf } from './joint.js'
 import { grounds, lookOf } from './leaves.js'
 import { sealed } from './sealed.js'
-import { speck } from './raster.js'
+import { plain, speck } from './raster.js'
 import { placing, stuffs } from './stuffs.js'
 
 // One painted square of ground, sixteen squares each way. The margin lets
@@ -401,7 +401,7 @@ export function* sitting(around, x0, y0, { page: name = 'now', old = false, cove
   const drawn = land.pages.get(name)
   const page = cover ? sealed(land, drawn) : drawn
   const image = canvas(cell, cell)
-  const ctx = image.getContext('2d')
+  const ctx = plain(image)
   const own = sheets()
   const matters = stuffs(land)
   const joint = jointOf(around, x0 - margin, y0 - margin, x0 + cell + margin, y0 + cell + margin)

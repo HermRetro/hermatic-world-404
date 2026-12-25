@@ -1,12 +1,12 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { tint } from '../../kit/paint/raster.js'
+import { plain, tint } from '../../kit/paint/raster.js'
 
 // Drawings that are made pixel by pixel, for what has to be turned: wheels and round rooms.
 
 /** A picture of which every pixel is asked for once. `tone(x, y)` is a packed colour, 0 leaves it open. */
 export function etched(w, h, tone) {
   const image = canvas(w, h)
-  const ctx = image.getContext('2d')
+  const ctx = plain(image)
   const data = ctx.createImageData(w, h)
   const out = new Uint32Array(data.data.buffer)
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out[y * w + x] = tone(x, y)

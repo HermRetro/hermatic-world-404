@@ -5,6 +5,12 @@ export function tint(hex, alpha = 255) {
   return ((alpha << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0
 }
 
+/**
+ * The brush of a canvas that is handed its pixels. It asks for one in ordinary memory: Safari loses now and then
+ * what it was handed in the memory of the graphics card, and a whole piece of ground stays open.
+ */
+export const plain = (image) => image.getContext('2d', { willReadFrequently: true })
+
 // The same speck of dust is always in the same place.
 export function speck(x, y, salt = 0) {
   let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(salt, 1274126177)

@@ -1,5 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { emit } from '../../../lighting/lights.js'
+import { plain } from '../../kit/paint/raster.js'
 import { pebbles } from '../look/matter.js'
 import { size } from '../../kit/tiles.js'
 import { wet } from './line.js'
@@ -21,7 +22,7 @@ export function swept(land, w) {
 // Painted with the same stones as the ground, at the same places, so no edge can be seen.
 function heaped(it) {
   const image = canvas(it.w, it.h)
-  const ctx = image.getContext('2d')
+  const ctx = plain(image)
   const data = ctx.createImageData(it.w, it.h)
   const { tone } = pebbles()
   const [x0, y0] = [it.x - it.w / 2, it.y - it.h]

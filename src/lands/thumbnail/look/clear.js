@@ -1,6 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
-import { drift, speck, tint } from '../../kit/paint/raster.js'
+import { drift, plain, speck, tint } from '../../kit/paint/raster.js'
 import { cloudTall, clouds, cloudWide, discAt, drifting, footOf, lineOf, treeAt } from './scene.js'
 import { pieceOf, side } from './pieces.js'
 import { airAt, mix } from './tones.js'
@@ -164,7 +164,7 @@ function cloudOf(puff, air) {
   const deep = depthOf(puff)
   const at = (x, y) => (x < 0 || y < 0 || x >= cloudWide || y >= cloudTall ? 0 : deep[y * cloudWide + x])
   const image = canvas(cloudWide, cloudTall)
-  const ctx = image.getContext('2d')
+  const ctx = plain(image)
   const data = ctx.createImageData(cloudWide, cloudTall)
   const out = new Uint32Array(data.data.buffer)
   const inks = air.cloud.map((one) => tint(one))

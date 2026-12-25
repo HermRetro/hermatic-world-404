@@ -5,7 +5,7 @@ import { earth, backing } from '../../paint/matter.js'
 import { seeming } from '../../paint/borders.js'
 import { fringeOf, goingOn } from '../../paint/fringe.js'
 import { wallPast } from '../../paint/leaves.js'
-import { speck } from '../../paint/raster.js'
+import { plain, speck } from '../../paint/raster.js'
 import { openAt, surfaceFrom } from './path.js'
 import { curio, frame, lamp, trapdoor, standing, wood } from './art.js'
 
@@ -161,7 +161,7 @@ function piece(paint, line, x, y) {
   }
   if (from > to) return null
   const image = canvas(cell, cell)
-  const ctx = image.getContext('2d')
+  const ctx = plain(image)
   ctx.translate(-x, -y)
   paint(brush(ctx, 5000 + Math.abs(x * 3 + y * 7)), from, Math.min(line.length, to), x, y)
   return image

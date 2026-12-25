@@ -1,4 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { plain } from '../../kit/paint/raster.js'
 
 // The painted distance is made a piece at a time, and only where light falls. A piece is there at once, in dots of
 // sixteen pixels, and then gets sharper from frame to frame, a few milliseconds each: so no lamp that comes on
@@ -35,7 +36,7 @@ function some(job, own, limit) {
 
 function show(own, job) {
   own.image ??= canvas(side, side)
-  const ctx = own.image.getContext('2d')
+  const ctx = plain(own.image)
   ctx.putImageData(job.data, 0, 0)
   own.at = job.at
 }
@@ -43,7 +44,7 @@ function show(own, job) {
 /** @param {any} own @param {{ at: number, first: number, last: number, tone: any }} wish */
 function begin(own, { at, first, last, tone }) {
   own.image ??= canvas(side, side)
-  const data = own.image.getContext('2d').createImageData(side, side)
+  const data = plain(own.image).createImageData(side, side)
   own.job = { at, tone, last, n: first, u: 0, data, out: new Uint32Array(data.data.buffer) }
   waiting.add(own)
 }

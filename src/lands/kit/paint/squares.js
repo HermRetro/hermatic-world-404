@@ -2,6 +2,7 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { air, size, solid, nothing, colOf, rowOf, topOf } from '../tiles.js'
 import { cell } from './ground.js'
 import { lookOf } from './leaves.js'
+import { plain } from './raster.js'
 import { sealed } from './sealed.js'
 import { stuffs } from './stuffs.js'
 
@@ -20,7 +21,7 @@ export function squares(land, name, x0, y0, cover = false) {
   const drawn = land.pages.get(name)
   const { cols, rows, owner, bits, stuff } = cover ? sealed(land, drawn) : drawn
   const image = canvas(across, across)
-  const ctx = image.getContext('2d')
+  const ctx = plain(image)
   const data = ctx.createImageData(across, across)
   const out = new Uint32Array(data.data.buffer)
   const clamp = (n, most) => Math.max(0, Math.min(most - 1, n))

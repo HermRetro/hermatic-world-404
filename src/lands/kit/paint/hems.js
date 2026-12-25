@@ -1,7 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { air, colOf, rowOf, size, solid } from '../tiles.js'
 import { bordersOf, second } from './borders.js'
-import { drift, speck, tint } from './raster.js'
+import { drift, plain, speck, tint } from './raster.js'
 
 // Rock that ends in a level line with open air below it would hang in the sky. So something hangs there or lies
 // before it: the crowns of a wood that stands above, with its far trunks going down into the mist, or a bank of
@@ -115,7 +115,7 @@ function clumps(put, border, x0, row, [middle, across, radius], { body, rim, lea
 function paintHem(border, colors, x0) {
   const { rows, stems: trunks, lit = false } = kinds[border.hem]
   const image = canvas(long, tall)
-  const ctx = image.getContext('2d')
+  const ctx = plain(image)
   const data = ctx.createImageData(long, tall)
   const out = new Uint32Array(data.data.buffer)
   const put = (x, v, tone) => {

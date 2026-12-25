@@ -1,7 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { landPack } from '../stream/rules.js'
 import { landNamed, lands } from './places.js'
-import { tint as packed } from './kit/paint/raster.js'
+import { plain, tint as packed } from './kit/paint/raster.js'
 import { sheetOf, size, wide, tall, solid, ledge, water, climb, thorn, hidden } from './kit/tiles.js'
 import { veilsOf } from './kit/world/veils.js'
 
@@ -157,7 +157,7 @@ export function roomOf(w, sight, i, j) {
   if (!chart) return null
   const key = i + ',' + j
   if (!chart.leads.has(key)) {
-    drawRoom(chart.picture.getContext('2d'), chart, chart.shut, i, j, packed(sight.tint))
+    drawRoom(plain(chart.picture), chart, chart.shut, i, j, packed(sight.tint))
     chart.leads.set(key, [...leads(chart, i, j, w.seen)])
   }
   return { picture: chart.picture, leads: chart.leads.get(key) }

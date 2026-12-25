@@ -2,6 +2,7 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, violet, rose, red, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { backing, earth } from '../../paint/matter.js'
+import { plain } from '../../paint/raster.js'
 import { up as mole } from '../creatures/mole.js'
 import { curio, frame, lamp, wood } from '../rides/art.js'
 import { smother } from './cloud.js'
@@ -54,7 +55,7 @@ function shaped(n) {
 
 function piece(n) {
   const image = canvas(wide, above + below)
-  const ctx = image.getContext('2d')
+  const ctx = plain(image)
   const kind = shaped(n)
   const pixels = ctx.createImageData(wide, above + below)
   const out = new Uint32Array(pixels.data.buffer)

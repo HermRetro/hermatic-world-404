@@ -1,4 +1,4 @@
-import { tint, drift, speck } from '../../kit/paint/raster.js'
+import { plain, tint, drift, speck } from '../../kit/paint/raster.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 
 // The sky the train stands in. On board it is always evening, whatever the hour on the road may be: stars
@@ -47,7 +47,7 @@ let picture = null
 function night() {
   if (picture) return picture
   picture = canvas(wide, high)
-  const ctx = picture.getContext('2d')
+  const ctx = plain(picture)
   const image = ctx.createImageData(wide, high)
   const dots = new Uint32Array(image.data.buffer)
   const crests = clouds.map((one) => Array.from({ length: wide }, (_, x) => crest(one, x)))
