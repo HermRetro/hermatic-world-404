@@ -36,14 +36,12 @@ function chalk({ body, depths, top, flint, line, stones, deep }) {
 
   return {
     soft: true,
-    round: true,
     deep,
     stones,
-    tone(x, y, up, down, across, near) {
+    tone(x, y, up, down, across) {
       if (up < 5) return cap[Math.min(cap.length - 1, Math.floor(up + speck(x, 3, 8) * 1.4))]
-      if (Math.min(down, across) < 1) return rim
-      // Round every corner, so that a ledge leaves no line across the cliff.
-      const edge = near + 1
+      const edge = Math.min(up + 3, down * 1.4 + 1, across)
+      if (edge < 1) return rim
       const found = edge > 5 ? nodule(x, y) : 0
       if (found) return found === 2 ? shine : stone
       // Strokes down, and slow clouds, move the border between two tones about.

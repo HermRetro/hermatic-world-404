@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
+import { fittings } from '../../../src/lands/kit/paint/fittings.js'
 
 const wall = 0xff0000ff
 const rock = 0xff00ff00
@@ -13,19 +14,16 @@ const map = (sign) =>
     Array.from({ length: 40 }, (_, c) => (19 - r <= 4 + steps[c % 16] || r < 1 ? '#' : sign)).join(''),
   ).join('\n') +
   '\n'
-// All rock, of one matter on the left and another on the right.
-const halves = ('\n' + '#'.repeat(14) + '='.repeat(26)).repeat(20) + '\n'
-const plain = { soft: true, tone: () => rock }
-const land = (sign, materials) => ({
+const land = (rows, material) => ({
   id: 'worn',
   at: [-9040, 12164],
-  rooms: [{ at: [0, 0], map: materials[2] ? halves : map(sign) }],
-  look: { materials, back: { tone: () => wall }, passes: [] },
+  rooms: [{ at: [0, 0], map: rows }],
+  look: { materials: { 1: material }, back: { tone: () => wall }, passes: [] },
 })
 
-/** The pixels of a cell of the land, as the painter puts them down. */
-async function cellOf(sign, materials = { 1: plain }) {
-  const { land: ground } = open(land(sign, materials), { x: -8900, y: 12300 })
+/** Every pixel of a cell of the land, as the painter puts it down. */
+async function painted(rows, material = { soft: true, tone: () => rock }) {
+  const { land: ground } = open(land(rows, material), { x: -8900, y: 12300 })
   let pixels = null
   const ctx = new Proxy(
     {},
@@ -50,31 +48,60 @@ async function cellOf(sign, materials = { 1: plain }) {
   }
   return pixels
 }
-const painted = async (...all) => new Set(await cellOf(...all))
 
 test('Where rock is worn away under the open sky, the sky shows and not a wall', async () => {
-  assert.deepEqual([...(await painted(':'))].sort(), [0, rock])
-  assert.ok((await painted('.')).has(wall), 'in a room there is a wall behind it')
+  assert.deepEqual([...new Set(await painted(map(':')))].sort(), [0, rock])
+  assert.ok((await painted(map('.'))).includes(wall), 'in a room there is a wall behind it')
 })
 
-test('A round material is told how far the nearest opening is, round a corner as well', async () => {
-  const seen = []
-  const tone = (x, y, up, down, across, near) => {
-    seen.push([Math.min(up, down, across), near])
-    return rock
+test('Beside a high step the bands of natural ground bend, those of a wall are cut', async () => {
+  const step =
+    '\n' +
+    Array.from({ length: 20 }, (_, r) => (r < 6 ? '#'.repeat(40) : '#'.repeat(17) + '.'.repeat(23)))
+      .fill('#'.repeat(40), 14)
+      .join('\n') +
+    '\n'
+  // The deepest jump of `up` or `down` between two pixels of rock that lie side by side.
+  const jump = async (soft) => {
+    let most = 0
+    for (const n of [0, 1]) {
+      // The worn face of the wall has edges of its own.
+      const tone = (...far) => (far[4] < 9 ? 0xff000000 : 0xff000001 + (Math.min(far[2 + n], 60) << 8))
+      const pixels = await painted(step, { soft, tone })
+      const far = (i) => ((pixels[i] & 255) === 1 ? (pixels[i] >> 8) & 255 : -1)
+      for (let i = 1; i < pixels.length; i++)
+        if (i % 256 && far(i) >= 0 && far(i - 1) >= 0)
+          most = Math.max(most, Math.abs(far(i) - far(i - 1)))
+    }
+    return most
   }
-  await painted(':', { 1: { soft: true, round: true, tone } })
-  // It counts two pixels at a time, and the others stop at sixty.
-  assert.ok(seen.every(([straight, near]) => straight === 60 || near <= straight + 3))
-  assert.ok(seen.some(([straight, near]) => near < straight - 8))
+  assert.ok((await jump(true)) <= 1)
+  assert.ok((await jump(false)) > 20)
 })
 
-test('Where two round materials meet, the border between them wanders', async () => {
-  const both = (round) => ({ 1: { ...plain, round }, 2: { soft: true, round, tone: () => wall } })
-  const borders = async (round) => {
-    const pixels = await cellOf(':', both(round))
-    return new Set(Array.from({ length: 200 }, (_, y) => pixels.indexOf(wall, y * 256) - y * 256))
+test('Boards hang from a roof or stand on a floor, and never from the sky', () => {
+  const k = { solid: 1, ledge: 2, climb: 4, thorn: 8 }
+  /** How far a rope or post goes from one board, up and down, in squares of a shaft with these rows. */
+  const carried = (roof, floor, shelf = null) => {
+    const at = (c, r) =>
+      (r === 0 || r === shelf) && c === 0 ? k.ledge : r <= roof || r >= floor ? k.solid : 0
+    const [top, end] = [-9, 40]
+    const far = [0, 0]
+    const d = (_, x, y, w = 1, h = 1) => {
+      far[0] = Math.min(far[0], Math.floor(y / 16))
+      far[1] = Math.max(far[1], Math.floor((y + h - 1) / 16))
+    }
+    const spot = {
+      ...{ x: 8, y: 0, flags: k.ledge, chance: () => 0.7 },
+      open: (c, r) => r > top && r < end && !(at(c, r) & k.solid),
+      is: (c, r, bit) => r > top && r < end && (at(c, r) & bit) > 0,
+    }
+    fittings()({ d }, spot, k)
+    return far
   }
-  assert.equal((await borders(false)).size, 1)
-  assert.ok((await borders(true)).size > 6)
+  assert.ok(carried(-5, 30)[0] <= -4, 'a rope from the roof')
+  assert.ok(carried(-99, 6)[1] >= 5, 'a post on the floor')
+  assert.ok(carried(-8, 30, -4)[0] >= -4, 'a rope from the boards over it')
+  // Nothing over it but the upper edge of the land, and nothing below.
+  assert.deepEqual(carried(-99, 99), [-1, 0])
 })

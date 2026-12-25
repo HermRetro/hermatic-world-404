@@ -3,6 +3,9 @@ import { fileURLToPath } from 'node:url'
 
 const site = 'https://site.test'
 
+/** So long, in milliseconds, a test waits for something in a page. Others may use the computer as well. */
+export const patience = 20000
+
 /**
  * Serves the production build straight from disk, with all external requests blocked, and answers with a
  * list of whatever goes wrong in the page. `pass` hears the name of every file and may hold it back, or

@@ -32,7 +32,6 @@ const down = new Uint8Array(count)
 const side = new Uint8Array(count)
 const coarse = full / 2
 const gap = new Uint8Array(coarse * coarse)
-const depth = new Uint8Array(coarse * coarse)
 
 // 0 is open with a wall behind, `sky` is open to the air, otherwise the material.
 // Rock that no room mentions is not this land's to paint: whatever was drawn
@@ -177,36 +176,52 @@ function measure() {
   }
 }
 
-// How far every spot is from the nearest one of the other sort, two pixels at a time: an open one from rock,
-// or one in the rock from the open.
-function clearance(field, inRock) {
+// Beside a step the light and the shadow of an edge do not end in a straight line: they go on into the rock
+// next to it, a pixel weaker with every pixel. Only natural ground does that, what is built keeps its corners.
+// The worn face of a wall has little edges of its own, those stay where they are.
+const face = 8
+function round({ look: { materials } }) {
+  const soft = new Uint8Array(256)
+  for (let m = 1; m < foreign; m++) soft[m] = (materials[m] ?? materials[1]).soft ? 1 : 0
+  const from = (i) => soft[mask[i]] && side[i] >= face
+  for (const far of [up, down])
+    for (let y = 0; y < count; y += full) {
+      for (let i = y + 1; i < y + full; i++)
+        if (soft[mask[i]] && far[i] > far[i - 1] && from(i - 1)) far[i] = far[i - 1] + 1
+      for (let i = y + full - 2; i >= y; i--)
+        if (soft[mask[i]] && far[i] > far[i + 1] && from(i + 1)) far[i] = far[i + 1] + 1
+    }
+}
+
+// How far an open spot is from the nearest rock, two pixels at a time.
+function clearance() {
   for (let y = 0; y < coarse; y++)
     for (let x = 0; x < coarse; x++) {
-      field[y * coarse + x] = ground(mask[y * 2 * full + x * 2]) === inRock ? 120 : 0
+      gap[y * coarse + x] = ground(mask[y * 2 * full + x * 2]) ? 0 : 120
     }
   for (let y = 1; y < coarse; y++)
     for (let x = 1; x < coarse - 1; x++) {
       const i = y * coarse + x
       const n = Math.min(
-        field[i],
-        field[i - 1] + 2,
-        field[i - coarse] + 2,
-        field[i - coarse - 1] + 3,
-        field[i - coarse + 1] + 3,
+        gap[i],
+        gap[i - 1] + 2,
+        gap[i - coarse] + 2,
+        gap[i - coarse - 1] + 3,
+        gap[i - coarse + 1] + 3,
       )
-      field[i] = n
+      gap[i] = n
     }
   for (let y = coarse - 2; y >= 0; y--)
     for (let x = coarse - 2; x > 0; x--) {
       const i = y * coarse + x
       const n = Math.min(
-        field[i],
-        field[i + 1] + 2,
-        field[i + coarse] + 2,
-        field[i + coarse + 1] + 3,
-        field[i + coarse - 1] + 3,
+        gap[i],
+        gap[i + 1] + 2,
+        gap[i + coarse] + 2,
+        gap[i + coarse + 1] + 3,
+        gap[i + coarse - 1] + 3,
       )
-      field[i] = n
+      gap[i] = n
     }
 }
 
@@ -236,14 +251,6 @@ function wallOf(land, x0, y0) {
   }
 }
 
-// Where two round materials meet, the line between them wanders as well, with crumbs of each in the other.
-function mingled(i, x, y) {
-  const dust = speck(x, y, 7) * 8 - 4
-  const across = Math.round(6 * Math.sin(y * 0.083) + 3 * Math.sin(y * 0.23 + 1) + dust)
-  const along = Math.round(6 * Math.sin(x * 0.077) + 3 * Math.sin(x * 0.21 + 2) + dust)
-  return mask[i + along * full + across]
-}
-
 function colour(land, x0, y0, image) {
   const { materials } = land.look
   const wall = wallOf(land, x0, y0)
@@ -259,17 +266,9 @@ function colour(land, x0, y0, image) {
       const m = mask[i]
       if (m >= foreign) continue
       const wx = same(land, x0 + x)
-      const near = g + ((x + margin) >> 1)
-      if (!m) {
-        out[y * cell + x] = wall(wx, wy).tone(wx, wy, gap[near])
-        continue
-      }
-      let matter = materials[m] ?? fallback
-      if (matter.round) {
-        const other = materials[mingled(i, wx, wy)]
-        if (other?.round) matter = other
-      }
-      out[y * cell + x] = matter.tone(wx, wy, up[i], down[i], side[i], depth[near])
+      out[y * cell + x] = m
+        ? (materials[m] ?? fallback).tone(wx, wy, up[i], down[i], side[i])
+        : wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
     }
   }
 }
@@ -333,9 +332,8 @@ export function* sitting(around, x0, y0, { page: name = 'now', old = false, cove
   // Shared memory: carve to colour has to happen in one go.
   carve(land, page, x0, y0, cover)
   measure()
-  clearance(gap, false)
-  // Straight up, down and across say nothing about a corner; this goes round it.
-  if (Object.values(land.look.materials).some((one) => one.round)) clearance(depth, true)
+  round(land)
+  clearance()
   const data = ctx.createImageData(cell, cell)
   colour(land, x0, y0, data)
   yield

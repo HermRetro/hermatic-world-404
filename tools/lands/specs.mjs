@@ -10,13 +10,13 @@ const waiting = ['when', 'until', 'trust', 'back']
 // These lead back out of a spec, into the land or the world.
 const outward = new Set(['land', 'room', 'under', 'hero', 'thing', 'kind'])
 
-/** Calls `visit(key, value)` for everything inside a spec. */
+/** Calls `visit(key, value, holder)` for everything inside a spec. */
 export function walk(spec, visit, seen = new Set()) {
   if (!spec || typeof spec !== 'object' || seen.has(spec) || ArrayBuffer.isView(spec)) return
   seen.add(spec)
   for (const [key, value] of Object.entries(spec)) {
     if (outward.has(key)) continue
-    visit(key, value)
+    visit(key, value, spec)
     walk(value, visit, seen)
   }
 }
@@ -25,8 +25,9 @@ const strings = (value) =>
   typeof value === 'string' ? [value] : Array.isArray(value) ? value.flatMap(strings) : []
 
 // `of` is a list of signals for a lock, and something else for others. A square that trusts nobody says never.
-const awaited = (key, value) =>
-  waiting.includes(key) || (key === 'of' && Array.isArray(value))
+// The `back` of a piece that is drawn as a map is the wall behind it.
+const awaited = (key, value, holder) =>
+  (waiting.includes(key) && !(key === 'back' && holder.rows)) || (key === 'of' && Array.isArray(value))
     ? strings(value).filter((name) => name !== 'never')
     : []
 
@@ -34,9 +35,9 @@ const awaited = (key, value) =>
 export function wiresOf(it) {
   const sets = new Set()
   const waits = new Set()
-  walk({ it: { ...it } }, (key, value) => {
+  walk({ it: { ...it } }, (key, value, holder) => {
     if (setting.includes(key)) for (const name of strings(value)) sets.add(name)
-    for (const name of awaited(key, value)) waits.add(name.replace(/^!/, ''))
+    for (const name of awaited(key, value, holder)) waits.add(name.replace(/^!/, ''))
   })
   const own = (list) => [...list].filter((name) => name && !name.includes('/'))
   return { sets: own(sets), waits: own(waits) }
@@ -78,9 +79,9 @@ export function signalsOf(def, source = '') {
   }
   for (const { spec, plan, at } of thingsOf(def)) {
     const where = plan ? { plan, at } : null
-    walk(spec, (key, value) => {
+    walk(spec, (key, value, holder) => {
       if (setting.includes(key)) note(sets, strings(value), where)
-      note(waits, awaited(key, value), where)
+      note(waits, awaited(key, value, holder), where)
       if (typeof value === 'function') read(String(value), where)
     })
   }

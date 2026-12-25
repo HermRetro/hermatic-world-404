@@ -7,12 +7,12 @@ import { darkness } from './kit/paint/dark.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
 import { screens } from './kit/screen/index.js'
-import { size, air, colOf, rowOf, leftOf, topOf } from './kit/tiles.js'
+import { air, colOf, rowOf } from './kit/tiles.js'
+import { coverOf } from './kit/world/veils.js'
 import { heardRings } from './sound/rings.js'
 
 // Drawings of small things reach out over them, and E stands clear of that.
 const tiny = 28
-const rim = 18
 
 // Draws every land the camera can see, in the same coordinates and under the
 // same light as the old trails.
@@ -21,6 +21,7 @@ export function landView() {
   const night = darkness()
   const wrong = screens()
   const pools = new WeakMap()
+  let world = null
 
   // Whether open air shows anywhere on the pages in sight.
   function outdoors({ pages, col0, row0 }, leaves) {
@@ -59,18 +60,12 @@ export function landView() {
     const { ox, oy, W, H } = view
     for (const v of land.veils) {
       if (v.open >= 1) continue
-      const { cols } = land.sheet
-      const squares = []
-      for (const i of v.cells) {
-        const x = leftOf(land.col0 + (i % cols))
-        const y = topOf(land.row0 + Math.floor(i / cols))
-        if (x + size > ox && x < ox + W && y + size > oy && y < oy + H) squares.push([x, y])
-      }
-      if (!squares.length) continue
+      const inside = ([x, y, wide, tall]) => x + wide > ox && x < ox + W && y + tall > oy && y < oy + H
+      const rects = coverOf(land, v).filter(inside)
+      if (!rects.length) continue
       ctx.save()
       ctx.beginPath()
-      // The light on an edge reaches this far into the rock behind it, and the cover has to hide that too.
-      for (const [x, y] of squares) ctx.rect(x - rim, y - rim, size + 2 * rim, size + 2 * rim)
+      for (const rect of rects) ctx.rect(...rect)
       ctx.clip()
       ctx.globalAlpha = 1 - v.open
       cells.show(ctx, land, leaves, true)
@@ -115,10 +110,12 @@ export function landView() {
   }
 
   return {
-    clear: cells.clear,
     /** Everything behind her. */
     paint(ctx, g, view, t) {
       const w = g.wild
+      // After a new game the lands have the same names, but not the ground she has changed.
+      if (w !== world) cells.clear()
+      world = w
       const { ox, oy } = view
       const lands = [...w.lands.values()].filter((land) => land.sheet && inView(land, view))
       const scenes = lands.map((land) => ({ ...view, t, land, g, w, leaves: leaves(w, land, view) }))

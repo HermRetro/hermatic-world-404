@@ -4,6 +4,7 @@ import test from 'node:test'
 import { at } from '../../src/lands/kit/place.js'
 import { hole } from '../../src/lands/kit/parts/squares/hole.js'
 import { square } from '../../src/lands/kit/parts/squares/square.js'
+import { big } from '../../src/lands/kit/parts/squares/big.js'
 import { squares } from '../../src/lands/kit/parts/squares/list.js'
 import { page } from '../../src/lands/kit/parts/finds/page.js'
 import { places } from '../../src/lands/places.js'
@@ -63,6 +64,18 @@ test('A land hears what it has forgotten, moved or taken from another', () => {
   ])
   const stray = faults([still([at(9, 17, hole({ art: 'marsh-1' }))])])
   assert.ok(stray.includes('still has hole:marsh-1, which belongs to marsh'))
+})
+
+test('A great square that a land has given ways of its own is still that one', () => {
+  const ride = big({ art: 'still' })
+  const missing = (things) =>
+    faults([still([at(3, 17, ...things)])]).filter((line) => /great/.test(line))
+  assert.deepEqual(missing([]), ['still has no great square:still'])
+  assert.deepEqual(missing([ride]), [])
+  assert.deepEqual(
+    missing([{ ...ride, kind: Object.assign(Object.create(ride.kind), { box: () => null }) }]),
+    [],
+  )
 })
 
 test('What is only given later counts where it is made, and names nobody has are told', () => {
