@@ -4,6 +4,7 @@
 //   node tools/lands/read.mjs burrows 1,0             one room with column and row numbers
 //   node tools/lands/read.mjs burrows 1,0 --frame     an empty room there, open where its neighbours are
 //        [--size 2x1] [--ground "="]                  (two rooms wide, built walls)
+//   node tools/lands/read.mjs burrows 1,0 --page then the room as it is on another page
 //   node tools/lands/read.mjs --blank [--size 2x1]    an empty room with a floor, for anywhere
 //   node tools/lands/read.mjs --at=-3000,850          which room, column and row a place in the world is
 //
@@ -12,10 +13,10 @@
 // the same way check.mjs, explore.mjs and plan.mjs name columns and rows. Those below and on the right count
 // from the upper left of the land, as `at(column, row, thing)` does.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { lands as places } from '../../src/lands/places.js'
-import { rowsOf, wide, tall, colOf, rowOf, leftOf, topOf } from '../../src/lands/kit/tiles.js'
+import { patchOf, rowsOf, wide, tall, colOf, rowOf, leftOf, topOf } from '../../src/lands/kit/tiles.js'
 
 const from = (name) => new URL('../../' + name, import.meta.url)
 
@@ -25,17 +26,26 @@ export const started = (meta) => process.argv[1] === fileURLToPath(meta.url)
 /** The rooms of a land have been written, not only its place in places.js. */
 export const written = (id) => existsSync(from('src/lands/' + id + '/index.js'))
 
-/** Loads a land by name, or a bench: `{ def, source }`, where `source` is everything its author wrote. */
+/**
+ * Loads a land by name, or a bench: `{ def, source, files, words }`. `source` is everything its author wrote,
+ * `files` the same as `{ name, file, code }`, and `words` what each of its files of texts gives, by its path.
+ */
 export async function load(id, bench = false) {
-  if (bench) {
-    const file = from('tests/lands/benches/' + id + '.js')
-    return { def: (await import(file.href)).default, source: readFileSync(file, 'utf8') }
-  }
-  if (!written(id)) throw Error('There is no land called ' + id + ' in src/lands')
-  const folder = from('src/lands/' + id + '/')
-  const files = readdirSync(folder, { recursive: true }).filter((name) => String(name).endsWith('.js'))
-  const source = files.map((name) => readFileSync(new URL(String(name), folder), 'utf8')).join('\n')
-  return { def: (await import(new URL('index.js', folder).href)).default, source }
+  if (!bench && !written(id)) throw Error('There is no land called ' + id + ' in src/lands')
+  const folder = from(bench ? 'tests/lands/benches/' : 'src/lands/' + id + '/')
+  const main = bench ? id + '.js' : 'index.js'
+  const names = bench
+    ? [main]
+    : readdirSync(folder, { recursive: true }).map(String).filter((name) => name.endsWith('.js')) // prettier-ignore
+  const files = names.map((name) => {
+    const file = new URL(name, folder)
+    return { name, file: fileURLToPath(file), code: readFileSync(file, 'utf8') }
+  })
+  const words = new Map()
+  for (const { name, file } of files)
+    if (/(^|\/)texts\.js$/.test(name)) words.set(file, await import(pathToFileURL(file).href))
+  const { default: def } = await import(new URL(main, folder).href)
+  return { def, source: files.map(({ code }) => code).join('\n'), files, words }
 }
 
 /** Every land in places.js that has been written. */
@@ -93,6 +103,16 @@ export function ruled(map, col = 0, row = 0) {
   return [...above.map(indent), ...lines, ...below.reverse().map(indent)].join('\n')
 }
 const indent = (line) => '    ' + line
+
+/** The map of a room as another of its pages shows it. */
+export function mapOn({ room, map }, page) {
+  const rows = map.map((row) => [...row])
+  for (const { at, map: text } of (page === 'then' ? room.then : room.pages?.[page]) ?? [])
+    for (const [j, line] of patchOf(text).entries())
+      for (const [i, char] of [...line].entries())
+        if (char !== ' ' && rows[at[1] + j]?.[at[0] + i]) rows[at[1] + j][at[0] + i] = char
+  return rows.map((row) => row.join(''))
+}
 
 const solids = '#=%&@+/\\[]'
 // Ropes, ladders, water and sky go on into the next room. Anything else is simply open.
@@ -224,6 +244,7 @@ async function main() {
       blank: { type: 'boolean' },
       frame: { type: 'boolean' },
       ground: { type: 'string', default: '#' },
+      page: { type: 'string', default: 'now' },
       plain: { type: 'boolean' },
       size: { type: 'string', default: '1x1' },
     },
@@ -253,7 +274,7 @@ async function main() {
     const place = 'x ' + leftOf(p.col) + '..' + leftOf(p.col + p.cols)
     const span = place + ', y ' + topOf(p.row) + '..' + topOf(p.row + p.rows)
     console.log(def.id + ' room ' + p.name + ' (' + p.cols + ' by ' + p.rows + ', ' + span + ')')
-    if (at) show(p.map, p.col - colOf(def.at[0]), p.row - rowOf(def.at[1]))
+    if (at) show(mapOn(p, values.page), p.col - colOf(def.at[0]), p.row - rowOf(def.at[1]))
     const named = [...letters(p), ...squared(def, p)]
     if (named.length) console.log(named.join('\n'))
   }

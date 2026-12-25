@@ -2,7 +2,7 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
-import { arrive, holdClock, serve } from '../helpers/site.mjs'
+import { arrive, holdClock, patience, serve } from '../helpers/site.mjs'
 
 let browser
 before(async () => {
@@ -23,7 +23,7 @@ async function open(t, { width = 1280, height = 720, reducedMotion = 'no-prefere
     gate.resolve(false)
     await page.close()
   })
-  page.setDefaultTimeout(6500)
+  page.setDefaultTimeout(patience)
   await holdClock(page)
   const run = (n, ms = 50) =>
     page.evaluate(

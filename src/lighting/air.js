@@ -33,10 +33,16 @@ function mist(batch, x, y, t, seed, color, opacity) {
   }
 }
 
+/** The land and what its look has painted `beyond` it, as a rectangle. */
+export function beyond({ look, left, top, right, bottom }) {
+  const { left: l = 0, top: t = 0, right: r = 0, bottom: b = 0 } = look?.beyond ?? {}
+  return { left: left - l, top: top - t, right: right + r, bottom: bottom + b }
+}
+
 // Lands lie where the woods of the old road would go on. Its beams and its mist do not go on in one that
 // says `air: false` in its look.
 const airless = (wild) => {
-  const own = [...(wild?.lands?.values() ?? [])].filter((land) => land.look?.air === false)
+  const own = [...(wild?.lands?.values() ?? [])].filter((land) => land.look?.air === false).map(beyond)
   return (x, y) => own.some((o) => x >= o.left && x < o.right && y >= o.top && y < o.bottom)
 }
 

@@ -3,7 +3,7 @@ import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { serveBench } from '../helpers/bench-site.mjs'
-import { arrive, holdClock, serve, visit } from '../helpers/site.mjs'
+import { arrive, holdClock, patience, serve, visit } from '../helpers/site.mjs'
 import bench, { everywhere } from '../lands/benches/interface.js'
 
 const [left, top] = bench.at
@@ -25,7 +25,7 @@ async function enter(t, options = {}) {
     isMobile: touch,
     reducedMotion: options.still ? 'reduce' : 'no-preference',
   })
-  page.setDefaultTimeout(6500)
+  page.setDefaultTimeout(patience)
   const errors = await serveBench(page)
   t.after(async () => {
     await page.close()
@@ -340,7 +340,7 @@ test('A page that is put out of sight has saved what she found, and nothing else
 
 test('In the export the map and the shelf arrive when the journal opens, and a save is read then', async (t) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
-  page.setDefaultTimeout(6500)
+  page.setDefaultTimeout(patience)
   let late = false
   const asked = []
   const errors = await serve(page, (name) => {

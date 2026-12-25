@@ -2,21 +2,19 @@
 // Specs are searched as they are written, however deep something is packed into something else.
 import { measure } from '../../src/lands/kit/text/write.js'
 import { plain, marked } from '../../src/lands/kit/text/letters.js'
+import { gears } from './gear.mjs'
 import { thingsOf } from './read.mjs'
 
-// Under these names a thing keeps the signals it sets, and those it waits for.
-const setting = ['sets', 'dial', 'keep']
-const waiting = ['when', 'until', 'trust', 'back']
 // These lead back out of a spec, into the land or the world.
 const outward = new Set(['land', 'room', 'under', 'hero', 'thing', 'kind'])
 
-/** Calls `visit(key, value)` for everything inside a spec. */
+/** Calls `visit(key, value, owner)` for everything inside a spec. */
 export function walk(spec, visit, seen = new Set()) {
   if (!spec || typeof spec !== 'object' || seen.has(spec) || ArrayBuffer.isView(spec)) return
   seen.add(spec)
   for (const [key, value] of Object.entries(spec)) {
     if (outward.has(key)) continue
-    visit(key, value)
+    visit(key, value, spec)
     walk(value, visit, seen)
   }
 }
@@ -24,21 +22,41 @@ export function walk(spec, visit, seen = new Set()) {
 const strings = (value) =>
   typeof value === 'string' ? [value] : Array.isArray(value) ? value.flatMap(strings) : []
 
-// `of` is a list of signals for a lock, and something else for others. A square that trusts nobody says never.
-const awaited = (key, value) =>
-  waiting.includes(key) || (key === 'of' && Array.isArray(value))
-    ? strings(value).filter((name) => name !== 'never')
-    : []
+const keys = (value) =>
+  value && typeof value === 'object' && !Array.isArray(value) ? Object.keys(value) : []
+const setting = new Set(['sets', 'dial', 'keep', 'over', 'top', 'bottom', 'gives', 'reward'])
+const waiting = new Set('when until trust also raise lower ice wet glows lit shut'.split(' '))
+
+/** The signals a thing sets by what it has under one name. A tool is given away by its bare name. */
+const given = (key, value) =>
+  key === 'songs' ? keys(value) : setting.has(key) ? strings(value).map(worldly) : []
+const worldly = (name) => (gears.includes(name) ? 'gear:' + name : name)
+
+/** Those it waits for. Some names mean a signal in one part and something else in others. */
+function awaited(key, value, owner) {
+  if (key === 'of') return Array.isArray(value) ? strings(value) : []
+  if (key === 'levels') return keys(value)
+  if (key === 'wears') return keys(value).flatMap((name) => strings(value[name]))
+  // Before they speak people ask for names as a save has them, and so does a letter before it is handed over.
+  if (key === 'found' || key === 'needs') return strings(value).filter((name) => name.includes(':'))
+  // A belt runs backwards by a signal. A machine that walks goes home at a call of this name, and the back of a
+  // piece that is drawn as a map is the wall behind it.
+  if (key === 'back') return owner.path || owner.by || owner.rows ? [] : strings(value)
+  if (key === 'by') return /meets\(it, it\.by\)/.test(String(owner.kind?.step)) ? strings(value) : []
+  return waiting.has(key) ? strings(value) : []
+}
+// A square that trusts nobody says never.
+const real = (name) => name && name !== 'never'
 
 /** The signals of its own land that a thing says it sets, and those it waits for. */
 export function wiresOf(it) {
   const sets = new Set()
   const waits = new Set()
-  walk({ it: { ...it } }, (key, value) => {
-    if (setting.includes(key)) for (const name of strings(value)) sets.add(name)
-    for (const name of awaited(key, value)) waits.add(name.replace(/^!/, ''))
+  walk({ it: { ...it } }, (key, value, owner) => {
+    for (const name of given(key, value)) sets.add(name)
+    for (const name of awaited(key, value, owner)) waits.add(name.replace(/^!/, ''))
   })
-  const own = (list) => [...list].filter((name) => name && !name.includes('/'))
+  const own = (list) => [...list].filter((name) => real(name) && !name.includes('/'))
   return { sets: own(sets), waits: own(waits) }
 }
 
@@ -69,7 +87,7 @@ export function signalsOf(def, source = '') {
       const worldly = plainly.includes(':')
       const full = worldly || plainly.includes('/') ? plainly : def.id + '/' + plainly
       const map = worldly ? asks : signals
-      if (plainly && !map.has(full)) map.set(full, where)
+      if (real(plainly) && !map.has(full)) map.set(full, where)
     }
   }
   const read = (text, where) => {
@@ -78,9 +96,9 @@ export function signalsOf(def, source = '') {
   }
   for (const { spec, plan, at } of thingsOf(def)) {
     const where = plan ? { plan, at } : null
-    walk(spec, (key, value) => {
-      if (setting.includes(key)) note(sets, strings(value), where)
-      note(waits, awaited(key, value), where)
+    walk(spec, (key, value, owner) => {
+      note(sets, given(key, value), where)
+      note(waits, awaited(key, value, owner), where)
       if (typeof value === 'function') read(String(value), where)
     })
   }

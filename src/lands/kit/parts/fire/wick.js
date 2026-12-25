@@ -44,6 +44,7 @@ export function wick({ path, sets, speed = 110, keep = false, ...more }) {
       }),
       start(it, w) {
         it.from = it.to = null
+        it.rang = false
         it.done = w.kept(it)
         if (it.done) [it.from, it.to] = [0, length]
       },

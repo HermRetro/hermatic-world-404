@@ -1,0 +1,125 @@
+# Trying things out
+
+The tools stand in `tools/lands`. All of them take the name of a land, or `--bench <name>` for a small land made only for tests, `tests/lands/benches/<name>.js`; the head of each file lists every option. They name a square by its room, column and row there, and in brackets as `at(column, row)` counts it.
+
+| when                                           | tool                                   | needs a browser |
+| ---------------------------------------------- | -------------------------------------- | --------------- |
+| after every change to a map or a part          | `check.mjs`                            | no              |
+| to count squares, to begin a room              | `read.mjs`, `sketch.mjs`               | no              |
+| to see how it hangs together                   | `plan.mjs`                             | no              |
+| when a way or a puzzle is done                 | `explore.mjs`                          | no              |
+| before a land is called finished               | `roam.mjs`, `whole.mjs`                | no              |
+| to go through a whole land, or the whole world | `through.mjs`, `tour.mjs`              | no              |
+| to see and hear it                             | `shoot.mjs`, `album.mjs`, `listen.mjs` | yes             |
+| to play it like a stranger                     | `play/session.mjs`, `play/play.mjs`    | yes             |
+| to be sure that nothing flickers               | `flashes.mjs`                          | yes             |
+
+## Is it in order
+
+```
+node tools/lands/check.mjs burrows
+node tools/lands/check.mjs burrows --quiet
+```
+
+`check.mjs` takes about a second and finds what can be seen without playing. Every line ends with a word in brackets. If something is meant to be like that, write the word into the room, alone or with a place: `fine: ['pit 12,18', 'gap']`.
+
+- the text: `size`, `sign`, `letter`, `overlap`, `grid`, `place`, `matter` (a sign or wall that `look` has no material for), `page` (a page that is drawn wrong, shown by nobody or asked for and never drawn), `text` (too long for its place, or asked of `texts.js` by a name it does not have)
+- the parts: `option` (no part and no thing knows it, with the file and line and what was perhaps meant), `kind`, `id` (used twice, or missing where something is kept), `raise` and `broken` (it cannot be set down or drawn, for example with a `style` that does not exist), `signal` (waited for and never set, or the other way round)
+- where they stand: `float` (no ground, wall or roof that holds it), `rock` (a letter in the rock), `crowd` (two in one place), `piece` (its window, its chains, its beginning), `water` (a vessel that ends in the open), `ride` (an end in rock or over nothing)
+- the ground: `edge` (rooms and lands that do not meet), `island`, `boards`, `low`, `gap`, `thorns`, `shut`, `pocket`, `pit`, `empty`
+
+It looks at the land as it is in the beginning: a piece that runs into something on its way is for the next tools. An option that another part would know is found, a wrong value only if the part refuses it. Names that code puts together from pieces are not followed.
+
+## Reading, drawing and planning
+
+```
+node tools/lands/read.mjs burrows 1,0
+node tools/lands/read.mjs burrows 1,0 --page then
+node tools/lands/read.mjs burrows 2,1 --frame
+node tools/lands/plan.mjs plan.png burrows
+node tools/lands/plan.mjs plan.png burrows --area 1,0,2,2 --scale 12 --page then
+node tools/lands/plan.mjs world.png --world
+```
+
+`read.mjs` prints a room with rulers and says what every letter stands for; `--frame` gives an empty room that is open where its neighbours are. `sketch.mjs` carves round caves, halls and shafts into maps, to go on by hand.
+
+`plan.mjs` draws a land small: things with their ids, a dotted line from what sets a signal to what waits for it, the blocks, bending floors, ropes and water that parts bring along, the way of every ride and lift, and dots where a piece with a `path` is in its next ten seconds. Seams between rooms are green where both sides are open and red where one is. Red corners are errors of `check.mjs`, yellow ones warnings. With `--page` the squares that differ have a light edge.
+
+## Can she get there, and back
+
+```
+node tools/lands/explore.mjs burrows --gear umbrella
+node tools/lands/explore.mjs burrows --from=-3000,850 --on gate,flood
+node tools/lands/explore.mjs burrows --each --gear all --picture reached.png
+```
+
+`explore.mjs` lets her real body try every way, from the first campfire or from `--from`. She pulls levers, holds valves, takes rides, carries loads to what weighs or waits for them, walks on pieces in every place they have been in, on every page that has shown, on floors that bend, on ropes that things hang, in water that rises, and turned over. It says which rooms and things she reached and which she did not, where she is caught, by which edges and rides the land is left, and what she could only do by leaving things as they were.
+
+- `--gear` is what she has: `handheld`, `cable`, `umbrella`, `key`, `fork`, `lens`, `ink`, `flag`, or `all`. Try a land with what she must have when she comes, not with everything.
+- `--on` sets signals from the beginning, `--shut` leaves only those: so one sees what lies behind one door.
+- `--each` goes on from a floor of every room she did not get to.
+- `--seconds` is how long the computer may work on it, 100 if nothing is said. A large land takes one to two minutes and less than half a gigabyte. If the time ran out it says so, and then a room that was not reached means nothing: give it more time, or one part of the land with `--from`.
+
+What it does not know it lists at the end, under "not tried": sounds and tunes, light, the hour, the weather, sitting still, throwing, people who go about. Open what waits for those with `--on`. Under "taken for granted" stands what it believed without having seen it. It does not know about time either: a gate that shuts after two seconds counts as open long enough, and is listed so. What it calls unreachable is nearly always so; whether something reachable is also pleasant only playing tells.
+
+```
+node tools/lands/roam.mjs burrows --gear all --seed 7
+node tools/lands/whole.mjs burrows
+```
+
+`roam.mjs` plays with random keys, forty seconds in every room: she runs, leaps, taps Down to drop and holds it to sit or crawl, lifts, lays, throws, climbs her cable, opens the umbrella, turns the handheld. In the middle of each room the game is saved and loaded. It says what broke and with which keys, where she did not get away, which rooms are slow, and which things she never used: those nobody has tried. The same `--seed` plays the same way again. It exits with 1 only for errors.
+
+`whole.mjs` holds finished lands against what they promised each other: loose squares and their holes, leaves, tools, letters, fires, stops, signals and the openings between them, each in its place. The promises stand in `tools/lands/agreed.mjs` and in the lists of the game named there. A finished land is written down in `tests/lands/whole.test.mjs` and keeps its word from then on.
+
+## From one end to the other
+
+```
+node tools/lands/through.mjs burrows
+node tools/lands/tour.mjs
+node tools/lands/tour.mjs burrows marsh --without gear:umbrella
+```
+
+`through.mjs` lets her come into a land by every way that leads there, first with nothing in her hands: she has to find a way out again. Then she comes with every tool, tape and letter and with everything other lands could have done for this one, and has to get into every room and to all the land has promised. What she never got is listed, with the reason.
+
+`tour.mjs` sets out from a new game. She goes into every land that is open to her, keeps what she finds, opens or is given there, and goes back wherever something new helps, until nothing new is left. What every round brought is the shape of the adventure, and what she never got is a fault in it. `--without` leaves something lying, to see what hangs on it.
+
+Neither can have a thought. What takes one, a tune, an hour, a riddle whose answer is in the picture, stands as a line in `tests/lands/ways/<land>.js`, see [the page there](../tests/lands/ways/README.md). Whoever builds a riddle writes its line and a test that plays it with keys.
+
+## How it looks and sounds
+
+```
+node tools/lands/shoot.mjs out.png --bench ground --at=16100,6600 --keys "right:120"
+node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys ":60 right:90 right+jump:40"
+node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:240" --every 40
+node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 --area=-3280,644,-2000,1284
+node tools/lands/shoot.mjs out.png --bench pages --at=36100,6600 --change '{"channel":2}'
+node tools/lands/album.mjs folder burrows --hours 12,23
+node tools/lands/papers.mjs out.png seam unfinished/jugs
+node tools/lands/listen.mjs out.png --land burrows --at=-3000,850 --keys "right:240 down:600"
+```
+
+`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). Keys are held for so many steps, 120 a second: `down:3` is a tap that drops her through boards, `down:90` sits her down, `down+use:2` lays a load at her feet. `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--kept` (what the land remembers, as JSON), `--change` (what changes in it now), `--size 390x844` (a phone) and `--calm` (reduced motion). `papers.mjs` shows papers with their drawings as they lie open, `--view 171` as on a phone. `listen.mjs` writes down what a walk sounds like and draws its pitches.
+
+```
+node tools/lands/flashes.mjs burrows --weather storm
+```
+
+`flashes.mjs` lets every room live for a few seconds and counts how often each part of the picture goes bright and dark again. More than three times a second on a large part can bring on a fit: that is DANGER and may never be. A flicker is a weaker change on a smaller part, our own measure. Look at a land with everything switched on (`--on`) and in a storm as well.
+
+## Playing by hand
+
+```
+node tools/play/session.mjs anna --size 1280x720
+node tools/play/play.mjs anna ":1200 right:240" out.png
+node tools/play/play.mjs anna "right+jump:40 :30" out.png --every 10
+node tools/play/play.mjs anna --keep anna.json
+node tools/play/play.mjs anna --end
+```
+
+`session.mjs` holds the finished page open under a name and belongs into the background. `play.mjs` presses keys in it and brings back the picture, and in words what is not in the picture: where she is, the hour and the weather, what E would do, what is said, what she hears and from which side, and the text of an open page. Time passes only while keys are sent, so there is as much of it to think as one likes. This is how somebody who has never seen a land finds out whether it can be understood.
+
+A session begins at the missing page like every visit, or with `--land marsh --at=-4000,500` in the middle of the world, with `--gear` and `--found`, at an `--hour`, in a `--weather`, on a phone with `--size 390x844`, with `--calm`. `--save anna.json` goes on from what `--keep` wrote down.
+
+## In a test
+
+`tests/helpers/land.mjs` puts her in a bench without a picture: `const { h, w, run, thing, events } = open(bench, { x, y, gear: ['cable'] })`, then `run('right+jump', 40)`. The tools can be asked as well: `check(def)` gives a list of problems, `explore(def, { from, gear })` what was reached. Compare things in a test with `===` or by name; a failing `assert.equal` on a thing or a land prints the whole world.

@@ -28,8 +28,9 @@ export function veils(w) {
   w.covered = (it) => {
     const { land } = it
     if (!land.sheet) return false
-    const index = indexAt(land, it.x, it.y - 4)
-    return land.veils.some((v) => v.open < 0.5 && v.cells.has(index))
+    // What hangs has its place on the roof, and is itself below it.
+    const places = [it.y - 4, it.hang ? it.y + 8 : it.y - 4].map((y) => indexAt(land, it.x, y))
+    return land.veils.some((v) => v.open < 0.5 && places.some((index) => v.cells.has(index)))
   }
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
-import { holdClock, revisit, serve, visit } from './site.mjs'
+import { holdClock, patience, revisit, serve, visit } from './site.mjs'
 
 export async function openVoyage(t) {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
@@ -10,7 +10,7 @@ export async function openVoyage(t) {
     hasTouch: true,
     isMobile: true,
   })
-  page.setDefaultTimeout(3500)
+  page.setDefaultTimeout(patience)
   const errors = await serve(page)
   t.after(() => assert.deepEqual(errors, []))
   await holdClock(page)

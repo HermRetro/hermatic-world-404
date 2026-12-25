@@ -3,6 +3,7 @@ import test from 'node:test'
 import bench from '../benches/squares.js'
 import { newGame } from '../../../src/game/index.js'
 import { lands } from '../../../src/stream/rules.js'
+import { cost } from '../../helpers/cost.mjs'
 import { open } from '../../helpers/land.mjs'
 import { cuttings } from '../../../src/lands/kit/parts/squares/art/index.js'
 import { great } from '../../../src/lands/kit/parts/squares/art/great.js'
@@ -277,9 +278,7 @@ test('one whose home hangs outside the world is handed over', () => {
 test('sixty-four of them awake cost less than a tenth of a millisecond each', () => {
   const { run } = at(1, 0, 20)
   run('', 200)
-  const began = performance.now()
-  run('', 600)
-  const each = (performance.now() - began) / 600 / 64
+  const each = cost(() => run('')) / 64
   assert.ok(each < 0.1, each + ' ms')
 })
 
