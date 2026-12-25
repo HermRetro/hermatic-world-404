@@ -11,11 +11,11 @@ const grain = 4
 const R = Math.round
 const S = Math.sin
 const round = period * size
-const tones = { top: '#eef3f2', body: '#bccbd6', shade: '#8ea6cf', step: '#54699c' }
+const tones = { top: '#eef3f2', body: '#bccbd6', shade: '#8ea6cf', step: '#54699c', deep: '#3a4a75' }
 // It thins out towards a hill without any.
 const thinning = 7 * size
 const stretches = [-1, 0, 1]
-const [pace, most] = [15, 320]
+const [pace, most] = [19, 260]
 /** From the foldline to the trunk, in pixels of the ring. */
 const [stranger, trunk] = [2 * size, 33.4 * size]
 
@@ -119,14 +119,19 @@ function beckon(it, w, dt) {
 
 // ---- how it looks
 
+// A heel, a gap and a longer sole, pressed in to the grass, and before the toes the snow they have pushed up.
 function print({ d }, x, y, dir) {
-  // Heel, and before it the sole.
-  d(tones.step, x - dir * 3 - 1, y, 2, 2)
-  d(tones.step, x + (dir > 0 ? -1 : -3), y, 4, 2)
-  d(tones.top, x - 4, y + 2, 8, 1)
+  const put = (tone, from, v, wide, tall) =>
+    d(tone, dir > 0 ? x + from : x - from - wide, y + v, wide, tall)
+  put(tones.step, -5, -2, 3, 5)
+  put(tones.step, -1, -2, 5, 5)
+  put(tones.deep, -5, 1, 3, 2)
+  put(tones.deep, -1, 1, 5, 2)
+  put(tones.shade, -2, 0, 1, 3)
+  put(tones.top, 4, -3, 2, 2)
 }
 
-const thick = (x) => 5 + R(1.6 * S(x * 0.037) + 1.2 * S(x * 0.013 + 2) + speck(x >> 3, 4))
+const thick = (x) => 7 + R(1.6 * S(x * 0.037) + 1.2 * S(x * 0.013 + 2) + speck(x >> 3, 4))
 
 function cover(it, b, from, to) {
   const { land } = it
@@ -153,7 +158,7 @@ export function paint(it, b, w, t) {
     for (const n of stretches) {
       const x = lineOf(land, west) + u + n * round
       if (x < left || x > right || depthAt(it, x) < 0.4) continue
-      print(b, R(x), heightAt(land, x) - R(thick((x - land.left) % round) * depthAt(it, x)) + 2, dir)
+      print(b, R(x), heightAt(land, x) - R(thick((x - land.left) % round) * depthAt(it, x)) + 4, dir)
     }
   }
   for (const { u, dir } of it.prints) mark(u, dir)
