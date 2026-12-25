@@ -162,6 +162,8 @@ const thunder = relic({
   paint(b, x, y, u) {
     for (const v of [-15, 12]) b.d(ink, x + v, y - 60, 4, 60)
     b.d(ink, x - 15, y - 60, 31, 4)
+    for (const v of [-14, 13]) b.d('#a9a2c0', x + v, y - 59, 1, 58)
+    b.d('#a9a2c0', x - 14, y - 59, 28, 1)
     for (let n = 0; n < 40; n++) {
       const off = u ? R(4 * Math.sin(n * 0.35 - u * 22) * (1 - u) * (n / 40)) : 0
       b.d(ink, x - 11 + off, y - 54 + n, 23, 1)

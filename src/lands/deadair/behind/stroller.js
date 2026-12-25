@@ -14,9 +14,9 @@ const dressed = [
   '#1d2547',
   '#2b3560',
   '#3d4a7c',
+  '#55639a',
   '#7a4a58',
   '#5c4a78',
-  '#97a0c6',
   '#ed965b',
   '#e6e4ea',
 ]
@@ -27,24 +27,24 @@ const figure = noisy(
     const low = n === sits ? 20 : 0
     const step = [10, 3, -8, 3][n] ?? 1
     if (n === sits) {
-      line(5, 20, 60, 36, 60, 6)
-      line(5, 36, 60, 36, 74, 4)
+      line(6, 20, 60, 36, 60, 6)
+      line(6, 36, 60, 36, 74, 4)
     } else {
-      line(5, 19, 52, 21 - step, 74, 5)
-      line(5, 25, 52, 23 + step, 74, 5)
+      line(6, 19, 52, 21 - step, 74, 5)
+      line(6, 25, 52, 23 + step, 74, 5)
     }
     // A long coat, light in front, and a bag held with both hands.
-    for (let y = 0; y < 32; y += 2) d(5, 13 - y * 0.16, 24 + low + y, 19 + y * 0.3, 2)
+    for (let y = 0; y < 32; y += 2) d(6, 13 - y * 0.16, 24 + low + y, 19 + y * 0.3, 2)
     for (let y = 4; y < 30; y += 2) d(2, 17 - y * 0.1, 24 + low + y, 3, 2)
     line(2, 28, 26 + low, 25, 40 + low, 3)
     d(2, 26, 42 + low, 16, 14)
-    d(6, 28, 44 + low, 12, 10)
+    d(7, 28, 44 + low, 12, 10)
     d(2, 31, 38 + low, 6, 4)
     disk(2, 23, 15 + low, 10, 10)
     disk(8, 24, 16 + low, 7, 7)
     d(2, 28, 14 + low, 2, 3)
-    d(6, 10, 8 + low, 26, 3)
-    d(6, 15, 0 + low, 16, 9)
+    d(7, 10, 8 + low, 26, 3)
+    d(7, 15, 0 + low, 16, 9)
     d(2, 15, 6 + low, 16, 2)
   },
   { small: true, tones: dressed },
