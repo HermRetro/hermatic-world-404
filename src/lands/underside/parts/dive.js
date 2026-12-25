@@ -4,7 +4,8 @@ import { peachAt } from '../waters.js'
 
 // The Long Dive: from the Eye at the bottom of the waterworks straight down through the rock. Where the two
 // waters meet she turns over, and what was sinking becomes rising. The well sets her down on its shore, on her
-// feet, which is to say on the ceiling. Whoever dives in the well goes back the same way.
+// feet, which is to say on the ceiling. Whoever holds Down in the well goes back the same way; whoever has only
+// fallen into it floats.
 const R = Math.round
 const seconds = 3.6
 const ashore = 0.6
@@ -130,7 +131,7 @@ const way = ride({
     if (h.turned || !h.swimming || h.y > well.y + mouth || h.y < well.y) return
     // The works lie far above. Until they are there she floats under the rock.
     w.wanted.add(works)
-    if (w.lands.get(works)?.sheet) up(it, w, h)
+    if (h.downFor > 0 && w.lands.get(works)?.sheet) up(it, w, h)
   },
   paint() {},
   live(it, b, w, t) {
