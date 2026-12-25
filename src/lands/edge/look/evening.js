@@ -1,8 +1,11 @@
+import { smooth, toward } from '../../kit/behind/marks.js'
 import { drift, speck } from '../../kit/paint/raster.js'
+import { air, colOf, rowOf } from '../../kit/tiles.js'
 
 // The sky of the edge does not end at a horizon. It gets paler downwards, and goes on getting paler below
 // everything there is, until it is nothing but light.
 const R = Math.round
+const S = Math.sin
 const evening = [
   '#ab93ad',
   '#bf9fb1',
@@ -15,41 +18,148 @@ const evening = [
   '#f8e8dc',
   '#fff6ea',
 ]
-const night = [
-  '#1d2646',
-  '#232d4d',
-  '#2a3554',
-  '#313d5c',
-  '#384464',
-  '#465273',
-  '#556081',
-  '#646d90',
-  '#727a9a',
-  '#7f86a4',
+// The same evening as it is on other clocks: early in the day it is cooler, around noon it has the most light.
+const early = [
+  '#9c97b6',
+  '#aba3bc',
+  '#bab0c3',
+  '#c7bcc9',
+  '#d4c9ce',
+  '#dfd3d3',
+  '#e8ddd8',
+  '#f0e7dd',
+  '#f7efe5',
+  '#fffaf0',
 ]
+const noon = [
+  '#c6a9a9',
+  '#d3b6ae',
+  '#dfc2b3',
+  '#e7ccb9',
+  '#eed6c1',
+  '#f3dfca',
+  '#f7e7d5',
+  '#faeee0',
+  '#fcf4e9',
+  '#fffbf3',
+]
+// What night adds to everything is one sheet of blue over the picture, so its own tones are lighter than they
+// will be seen.
+const night = [
+  '#22294a',
+  '#2b3459',
+  '#364069',
+  '#434e7a',
+  '#535f8c',
+  '#6a759f',
+  '#838db2',
+  '#9ea6c6',
+  '#b9c0da',
+  '#d6dbec',
+]
+/** The colour the dark has here, and how much of it there is outside and under a roof. */
+export const blue = '#1a2350'
+const [outside, inside] = [0.5, 0.34]
+const border = 480
 // Heights in the picture, from its middle, when she is on the road.
 const steps = [-190, -128, -84, -52, -26, 0, 30, 66, 112]
 // The land is 1600 pixels high. What is so far away moves this part of it.
 const rate = 0.07
 const middle = -640
 
-export const isNight = (w) => w.hour() >= 22 || w.hour() < 5
+const isNight = (w) => w.hour() >= 22 || w.hour() < 5
+// Seconds in which it falls and lifts.
+const falls = 5
 
-function stars({ d }, { ox, oy, W, H, t, w }, foot) {
-  for (let n = 0; n < 130; n++) {
+/** How much night there is over this land, 0 to 1. */
+export const nightOf = (land) => land.state.night ?? 0
+
+/** Keeps it. Whoever wants stars at another hour sets `land.state.asked` to the time until they stay. */
+export function nightfall(land, w, dt) {
+  const goal = isNight(w) ? 1 : 0
+  land.state.night = toward(land.state.night ?? goal, goal, dt / falls)
+}
+
+/** How dark it is, for the definition of the land. Lamps and fires make holes in it. */
+export const darkOf = (w, h) => {
+  const land = w.plane.landAt(h.x, h.y - 10)
+  const open = w.plane.bitsAt(colOf(h.x), rowOf(h.y - 10)) & air
+  // On the first steps out of the old road, which has a night of its own, it comes little by little.
+  return nightOf(land) * (open ? outside : inside) * smooth((h.x - land.left) / border)
+}
+
+const still = { fog: 0, rain: 0, snow: 0 }
+/** Always evening, but from ten to five; and stars at any hour for whoever has asked for them. */
+export function ownSky(w, land) {
+  if ((land.state.asked ?? 0) > w.time) return { ...still, hour: 23.5 }
+  return isNight(w) ? null : { ...still, hour: 18.4 }
+}
+
+// So many colours lie between two skies.
+const many = 12
+const mixed = new Map()
+const part = (tone, n) => parseInt(tone.slice(n, n + 2), 16)
+/** All tones of one sky on their way to another, in twelve steps. */
+function between(from, to, u) {
+  const step = R(u * many)
+  if (!step) return from
+  if (step === many) return to
+  const key = from[0] + to[0] + step
+  if (!mixed.has(key))
+    mixed.set(
+      key,
+      from.map((tone, n) => {
+        const mix = (i) => part(tone, i) + ((part(to[n], i) - part(tone, i)) * step) / many
+        return `rgb(${R(mix(1))}, ${R(mix(3))}, ${R(mix(5))})`
+      }),
+    )
+  return mixed.get(key)
+}
+
+/** The light of the hour that every other land has just now. */
+function byDay(hour) {
+  if (hour < 5) return early
+  if (hour < 12.5) return between(early, noon, smooth((hour - 6.5) / 5))
+  return between(noon, evening, smooth((hour - 13) / 4.5))
+}
+
+function stars({ d }, { ox, oy, W, H, t, w }, foot, share) {
+  for (let n = 0; n < 130 * share; n++) {
     const x = (((speck(n, 1, 71) * 1400 - ox * 0.03) % 1400) + 1400) % 1400
     const y = speck(n, 2, 71) ** 1.5 * (foot + 60)
     if (x > W || y > H) continue
-    const wink = !w.reduced && n % 5 === 0 && Math.sin(t * 1.3 + n) > 0.6
-    d(wink ? '#a998ab' : n % 7 ? '#cfd3e4' : '#fff6ea', ox + R(x), oy + R(y), n % 11 === 0 ? 2 : 1, 1)
+    const wink = !w.reduced && n % 5 === 0 && S(t * 1.3 + n) > 0.6
+    d(wink ? '#a8b0d8' : '#ffffff', ox + R(x), oy + R(y), n % 11 === 0 ? 2 : 1, n % 23 === 0 ? 2 : 1)
+  }
+}
+
+/** When somebody throws them by the handful: each falls for a second, and there is always one on its way. */
+function falling({ d }, { ox, oy, W, w, t }, foot) {
+  for (let lane = 0; lane < 5; lane++) {
+    const time = (w.reduced ? 0 : t) / (1.9 + lane * 0.37) + lane * 0.6
+    const [n, u] = [Math.floor(time), w.reduced ? 0.5 : (time % 1) * 1.7]
+    if (u > 1) continue
+    const x = W * speck(n, lane, 91) + 90 * u
+    const y = foot * (0.1 + 0.5 * speck(n, lane, 92)) + 120 * u
+    for (let i = 0; i < 26; i += 2) {
+      const pale = (1 - i / 26) * Math.min(1, 4 * (1 - u))
+      if (pale > 0.12)
+        d(
+          pale > 0.6 ? '#ffffff' : pale > 0.3 ? '#c6cdec' : '#8d97c4',
+          ox + R(x - i * 0.75),
+          oy + R(y - i),
+          2,
+          2,
+        )
+    }
   }
 }
 
 /** The whole sky, in flat bands with ragged edges between them. */
 export function paintEvening(b, scene) {
-  const { ox, oy, W, H, w } = scene
-  const dark = isNight(w)
-  const tones = dark ? night : evening
+  const { ox, oy, W, H, w, land } = scene
+  const dark = nightOf(land)
+  const tones = between(byDay(w.sky.clock()), night, dark)
   const { d } = b
   const shift = R((middle - (oy + H / 2)) * rate)
   const line = (n) => R(H / 2 + shift + steps[n])
@@ -67,7 +177,8 @@ export function paintEvening(b, scene) {
       if (v > 1 && v < H) d(tones[speck(cell, n, 43) < 0.5 ? n : n + 1], x, oy + v - 1, long, 2)
     }
   }
-  if (dark) stars(b, scene, H * 0.6 + shift)
+  if (dark > 0.5) stars(b, scene, H * 0.6 + shift, dark * 2 - 1)
+  if (dark > 0.9 && w.weather() === 'stars') falling(b, scene, H * 0.6 + shift)
   // Two long clouds that are only the undersides of something lit from below.
   for (const [seed, high, tone] of [
     [3, -70, 4],

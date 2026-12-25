@@ -4,7 +4,7 @@ import { drift, speck } from '../kit/paint/raster.js'
 import { cliffs, leavers, sheet } from './look/distance.js'
 import { household } from './look/household.js'
 import { landed } from './look/landed.js'
-import { isNight, paintEvening } from './look/evening.js'
+import { paintEvening } from './look/evening.js'
 
 const far = {
   body: '#d2abb8',
@@ -125,7 +125,7 @@ const veil = (x, y) =>
 
 /** Runs `paint` over this land's own sky, with nothing of the old road's behind it. */
 export function ownCountry(ctx, scene, paint) {
-  const { ox, oy, W, H, land, w } = scene
+  const { ox, oy, W, H, land } = scene
   const from = Math.max(land.left, ox)
   const to = land.left + border
   ctx.save()
@@ -147,9 +147,5 @@ export function ownCountry(ctx, scene, paint) {
   ctx.clip()
   paintEvening(brush(ctx), scene)
   paint()
-  if (isNight(w)) {
-    ctx.fillStyle = '#2a355499'
-    ctx.fillRect(ox, oy, W, H)
-  }
   ctx.restore()
 }

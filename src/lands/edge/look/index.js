@@ -3,6 +3,7 @@ import { bones, taken } from './bones.js'
 import { buried } from './buried.js'
 import { materials } from './chalk.js'
 import { arches, dusk, faces, frames, meadow, mouths, roots, sunk, treads } from './edges.js'
+import { blue } from './evening.js'
 import { clocks, guestRoom, nests, outlines } from './lived.js'
 import { boarded, bare, walls } from './walls.js'
 
@@ -36,6 +37,7 @@ const passes = [mouths, inWalls, inGround, bones, ...lived, faces, edges, treads
 export const look = {
   materials,
   back: walls,
+  dark: blue,
   // From the tip of the Horn one sees further up than the land goes, and in a fall further down.
   beyond: { top: 480, bottom: 320 },
   water: { skin: '#fff6ea', glint: '#cfbcc2', shallow: '#cfbcc2', deep: '#a998ab' },

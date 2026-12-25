@@ -1,6 +1,7 @@
 import { backdrop } from '../kit/behind/index.js'
 import { actors, layers, ownCountry } from './behind.js'
 import { far, keepStones } from './far.js'
+import { darkOf, nightfall, ownSky } from './look/evening.js'
 import { look } from './look/index.js'
 import { swimBefore, swimBehind } from './look/swim.js'
 import { passages } from './passages.js'
@@ -35,12 +36,12 @@ export default {
   // Which of her stones hang in the bridge, a letter each.
   fresh: { hung: '' },
   // It is always evening here, until somebody lets the stars down.
-  sky: (w) => (w.hour() >= 22 || w.hour() < 5 ? null : evening),
+  sky: ownSky,
+  dark: darkOf,
   start: behind.start,
   step(land, w, dt) {
+    nightfall(land, w, dt)
     behind.step(land, w, dt)
     keepStones(land, w)
   },
 }
-
-const evening = { hour: 18.4, fog: 0, rain: 0, snow: 0 }
