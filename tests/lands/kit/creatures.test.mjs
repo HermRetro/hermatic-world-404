@@ -476,6 +476,21 @@ test('A goat fills the doorway until there is something to eat elsewhere', () =>
   assert.ok(h.x > at(20, 0).x)
 })
 
+test('A goat on its way also walks to a place that lies level with the one before', () => {
+  const { run, thing } = den(
+    flat('#....................................g.#'),
+    { g: life.goat({ id: 'goat', path: [[-160, 0]], stays: 0.5 }) },
+    {},
+    at(4, 17),
+  )
+  const goat = thing('goat')
+  assert.ok(
+    run('', 1500, () => goat.spot === 1),
+    'it has left, and not turned round after the first step',
+  )
+  assert.ok(Math.abs(goat.x - goat.homeX + 160) < 7)
+})
+
 test('The cat is always on the other side, and never seen going there', () => {
   const { h, run, thing } = den(
     flat('#....c.................................#'),
