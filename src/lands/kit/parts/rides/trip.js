@@ -124,8 +124,9 @@ function go(it, w, h, trip, input, dt) {
       it.way = -it.way
     }
   }
+  const pushed = want > 0 || it.even
   const slope = Math.max(-0.6, Math.min(1, it.ty * it.way))
-  let top = it.fast * (want > 0 ? 1 : 0.6) * (1 + (art.pull ?? 0.35) * slope)
+  let top = it.fast * (pushed ? 1 : 0.6) * (1 + (art.pull ?? 0.35) * slope)
   top *= art.pace?.(it, w, h, input) ?? 1
   for (const halt of it.halts) {
     const far = (it.s - halt.s) * it.way
@@ -134,7 +135,7 @@ function go(it, w, h, trip, input, dt) {
     else if (far > -50) top *= 0.4
   }
   const goal = it.way > 0 ? waitsAt(it, w) : 0
-  const stopped = advance(it, dt, Math.max(30, top), it.fast * (want > 0 ? 2.1 : 1.3), goal)
+  const stopped = advance(it, dt, Math.max(30, top), it.fast * (pushed ? 2.1 : 1.3), goal)
   const there = stopped && (it.way < 0 || goal === it.line.length)
   settle(it, w)
   clatter(art, it, w)

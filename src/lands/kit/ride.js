@@ -15,6 +15,7 @@ import {
 import { track, footAt } from './parts/rides/path.js'
 import { board } from './parts/rides/trip.js'
 import { lined } from './parts/rides/way.js'
+import { renamed } from './renamed.js'
 
 export { board, summon }
 
@@ -60,7 +61,7 @@ function plan(it, w) {
  * @param {{
  *   w: number, h: number, word?: string | Function, call?: string, stance?: string,
  *   seat?: { x?: number, y: number }, deck?: { half: number, up: number },
- *   brisk?: number, pull?: number, sag?: number | Function, bore?: { w: number, h: number, x?: number, open?: boolean } | null,
+ *   brisk?: number, even?: boolean, pull?: number, sag?: number | Function, bore?: { w: number, h: number, x?: number, open?: boolean } | null,
  *   oneway?: boolean, lingers?: number, twin?: boolean, bare?: boolean, up?: string, clings?: boolean, rooted?: boolean, hidden?: boolean, layer?: number,
  *   calls?: string | { name: string, every?: number, range?: number },
  *   cable?: number, run?: string | Function, stuck?: Function, stride?: number, toot?: string, ring?: string,
@@ -103,7 +104,8 @@ function plan(it, w) {
  * - `into` the name of the land its far end lies in, when that is another one: it stops on the way until
  *   that land has arrived
  * - `bore` false draws no tunnel, `(x, y) => bool` says where there is rock
- * - `speed` a factor on its speed
+ * - `brisk` a factor on its speed
+ * - `even` it keeps that speed whether she pushes or not; without a key a ride goes at 0.6 of it otherwise
  * - `calls` as above, for this one alone; false keeps it silent
  */
 export function ride(art) {
@@ -122,7 +124,10 @@ export function ride(art) {
     paint: art.paint && ((it, b, w, t) => drawn(it, w, () => art.paint(it, b, w, t))),
     near: art.near && ((it, b, w, t) => drawn(it, w, () => art.near(it, b, w, t))),
   }
-  return (options) => ({ kind, w: art.w, h: art.h, ...options })
+  return (options) => {
+    renamed('ride', options, { speed: 'brisk' })
+    return { kind, w: art.w, h: art.h, even: art.even, ...options }
+  }
 }
 
 function start(art, it, w) {
@@ -141,7 +146,7 @@ function start(art, it, w) {
     const end = endOf(w, p)
     return { ...end, s: line.near(p.x, p.y), id: it.id + ':halfway' }
   })
-  it.fast = topSpeed(line.length) * (art.brisk ?? 1) * (it.speed ?? 1)
+  it.fast = topSpeed(line.length) * (art.brisk ?? 1) * (it.brisk ?? 1)
   it.s = it.far ? line.length : 0
   it.way = it.far ? -1 : 1
   it.v = it.travel = it.jolt = it.shed = it.dx = it.dy = it.away = it.beat = 0

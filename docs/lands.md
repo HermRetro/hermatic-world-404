@@ -98,6 +98,10 @@ Letters and digits are things from the room's `things`. Their square is open and
 - A load taken into another land goes home as soon as she leaves that land, unless something holds it. Loads stay where she left them on lifts, plates and water.
 - **Saved** are `w.found` (every kept name), `land.kept`, rooms seen, visits and where she rested. **Not saved** are `land.state`, signals set without `keep`, and where things lie. After loading, `land.state` is `{}`, `ground` runs, every thing starts at home, then `start` runs. Winding back never changes what is saved. Neither that nor a cut may ever take away a square, a page or a tool.
 
+### What options are called
+
+One name means one thing in every part, and a part that is given an old name says the new one. `speed` and `pace` are pixels a second, `pace` for whatever walks or follows her. `period` is the seconds of one whole move: a swing to and fro, a turn, water from one level to the next. `brisk` is a factor on the usual speed. `seconds` is how long something stays on, `wait` how long it stands at an end, `after` how long until it begins. `back` is what brings it home, of a room or a piece the wall behind; `reverse` the signal at which it runs the other way. `up` is pixels over the floor, `rise` and `sink` are squares. `style` is what it is made of (`'wood'`, `'iron'`, `'stone'`, `'brass'`), `look` which of its shapes it has, `tone` its colour.
+
 ### Pages, and ground that changes
 
 `page` is asked for every column of pixels and every row, so it has to be quick and may read only `land.state`, `land.kept` and `w.time`. A thing with `page: 'night'` is only there where that page shows, one with `era: 'then'` only in the handheld, one with `era: 'now'` only outside it.

@@ -1,4 +1,5 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
+import { renamed } from '../../renamed.js'
 
 const R = Math.round
 
@@ -72,25 +73,26 @@ const forms = {
  * A bell to strike, by hand or with whatever she throws at it. All of them call out `bell`.
  *
  * chime({ note: 2 })
- * chime({ form: 'gong', range: 700, sets: 'called', stay: 6 })
+ * chime({ look: 'gong', range: 700, sets: 'called', seconds: 6 })
  *
- * - `form`   `bell`, `gong` or `triangle`
+ * - `look`   `bell`, `gong` or `triangle`
  * - `note`   0 the lowest of five; it shows at that height
  * - `range`  how far it is heard, 260 unless there is a reason
- * - `sets`   a signal that is on for `stay` seconds after each stroke
+ * - `sets`   a signal that is on for so many `seconds` after each stroke
  * - `heed`   what else rings it by itself: names of calls, such as `['bell']` for one that answers others
  */
 export function chime({
-  form = 'bell',
+  look = 'bell',
   note = 0,
   range = 260,
   sets = null,
-  stay = 2,
+  seconds = 2,
   heed = [],
   ...rest
 } = {}) {
-  const { w, h } = forms[form]
-  return { kind: ringing, form, note, range, sets, stay, heed, w, h, ...rest }
+  renamed('chime', rest, { form: 'look', stay: 'seconds' })
+  const { w, h } = forms[look]
+  return { kind: ringing, look, note, range, sets, seconds, heed, w, h, ...rest }
 }
 
 const deaf = 0.6
@@ -98,7 +100,7 @@ const deaf = 0.6
 function strike(it, w, after = null) {
   if (w.time - it.rang < deaf) return
   it.rang = w.time
-  const { up, sound } = forms[it.form]
+  const { up, sound } = forms[it.look]
   // The marks stand over the letter that says how to ring it.
   w.play(it, it.note, { sound, up, over: it.h - up + 34, range: it.range, after })
   if (it.sets) w.set(it.land, it.sets, true)
@@ -119,7 +121,8 @@ const ringing = {
     if (it.heed.includes(call.name)) strike(it, w, call)
   },
   step(it, w) {
-    if (it.sets && w.time - it.rang > it.stay && w.on(it.land, it.sets)) w.set(it.land, it.sets, false)
+    if (it.sets && w.time - it.rang > it.seconds && w.on(it.land, it.sets))
+      w.set(it.land, it.sets, false)
     const top = it.y - it.h
     for (const o of w.awake)
       if (o.kind.box && o !== w.carried && Math.hypot(o.vx ?? 0, o.vy ?? 0) > 90)
@@ -129,6 +132,6 @@ const ringing = {
   paint(it, b, w) {
     const age = w.time - it.rang
     const swing = w.reduced || age > 1.4 ? 0 : R(3 * Math.sin(age * 15) * (1 - age / 1.4))
-    forms[it.form].paint(b, R(it.x), R(it.y), swing)
+    forms[it.look].paint(b, R(it.x), R(it.y), swing)
   },
 }

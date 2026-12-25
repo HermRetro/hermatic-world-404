@@ -50,7 +50,8 @@ It has no square of its own. `parts` are rectangles `[first column, first row, l
 | `id`                     |                     | needed if a mirror or a rule asks for it                                                                                   |
 | `parts`                  |                     | the rectangles                                                                                                             |
 | `level`                  | full                | the row the surface is level with, or `(w, land) => row`. A larger row is lower. Rooms whose floor lies above it are empty |
-| `pace`                   | `2.4`               | seconds from one level to the next, however far; 0 follows at once                                                         |
+| `period`                 | `2.4`               | seconds from one level to the next, however far; 0 follows at once                                                         |
+| `speed`                  | none                | px/s instead of `period`, so that a long way takes longer                                                                  |
 | `tone`                   | the land's          | `'moss'`, `'rust'`, `'moon'`, `'tea'` or `{ skin, glint, shallow, deep }`                                                  |
 | `wave`                   | `1`                 | 0 is a sheet of glass                                                                                                      |
 | `marks`                  | none                | rows at which the wall keeps a wet edge                                                                                    |
@@ -117,13 +118,13 @@ Draw what it hangs from yourself (the chain in the bench `water`). Keep it at le
 
 `ice: 'cold'` names a signal, or several as in `when`. While it is on, the surface freezes from both banks to the middle in `freezes` seconds and thaws the same way back. It is 8 px thick and lies level with the bank, 3 px above the water. Whoever swims there is lifted out, never caught below; a square stays open as long as somebody under a low roof is in it. `grip` 0.08: from a full run she slides about three squares. Loads slide as on stone.
 
-A sound is heard, no signal is set. Ice does not carry the turned, and a [basin](#basin) cannot freeze. Leave three open rows above the surface.
+A sound is heard, no signal is set. Ice does not carry the turned. Leave three open rows above the surface.
 
 ### `basin`
 
 `import { basin } from '../kit/parts/currents/basin.js'`
 
-A pit that fills and empties with signals, and all that floats with it. The simplest water that moves.
+A vessel of one room that fills and empties with signals, and all that floats with it. The simplest water that moves.
 
 `w` and `h` in squares are the frame. Its square is the **middle of its lowest row**, the one left of the middle if `w` is even: a pit in columns 14 to 25 (`w: 12`) stands at column 19. The squares are open in the map (`.`), not `~`, and rock inside the frame is left out. It needs walls on both sides up to the highest level.
 
@@ -135,7 +136,7 @@ A pit that fills and empties with signals, and all that floats with it. The simp
 | `low`    | `0`        | squares deep when nothing holds; 0 is dry                                                                               |
 | `speed`  | `30`       | px/s. Six squares take 4 s, three squares 2.5 s                                                                         |
 | `sets`   | none       | on while it is as deep as it can be                                                                                     |
-| `style`  | the land's | a tone as for a vessel; here it is called `style`                                                                       |
+| `tone`   | the land's | as for a vessel, like everything else a vessel takes but `parts` and `level`: `wave`, `flow`, `ice`, `ends`             |
 
 It keeps nothing. After loading it stands at once at the depth its signals ask for. Every depth it knows leaves a wet mark on the wall. If it moves out of sight the camera looks there once.
 
@@ -216,9 +217,9 @@ A flame goes from thing to thing when it comes within a few pixels. She carries 
 | [`taper`](life.md#taper)   | no                          | yes, 4 px                 | by the wind of bats          |
 | `lamp({ look: 'candle' })` | no, it cannot be lit either | no                        | by its signal                |
 
-Fire never hurts her. Rain, wind and falling water put out none of these.
 Water puts out a fire that it covers. One that was lit for good, a campfire or a brazier with `keep`, is only covered: it gives no flame, no light and no rest meanwhile, and burns again once the water has fallen. A fuse burns under water too.
 
+Fire never hurts her. Rain, wind and falling water put out none of these.
 
 ### `stick`
 
@@ -561,17 +562,17 @@ Not by itself: lamps, fires, water, gates, animals of the lands, `dark`. Give th
 
 `w.reduced` is true if the player wants less motion. Rules stay the same for everybody; only pictures change. All `t` of the painters stand at 0 then.
 
-|           | what is different                                                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| water     | the surface stands still. **A level still glides.** If that is too much for a whole hall, let `level` step through a few rows with `pace: 0` |
-| two sides | no roll, she is simply the other way up                                                                                                      |
-| ice       | no splinters                                                                                                                                 |
-| pour      | fewer drops                                                                                                                                  |
-| mirror    | pieces of a broken picture lie still                                                                                                         |
-| fires     | the flame stands, no sparks                                                                                                                  |
-| lamps     | hanging ones do not swing, `faulty` never stutters; the firefly drifts slowly                                                                |
-| window    | the reader turns no page, the cat's tail is still                                                                                            |
-| weather   | fronts, rain and snow go on; no lightning, no falling stars                                                                                  |
+|           | what is different                                                                                                                                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| water     | the surface stands still, and no bubbles rise where it comes in. **A level still glides**, in a vessel and a basin, for she swims on it. If that is too much for a whole hall, let `level` step through a few rows with `period: 0` |
+| two sides | no roll, she is simply the other way up                                                                                                                                                                                             |
+| ice       | no splinters                                                                                                                                                                                                                        |
+| pour      | fewer drops                                                                                                                                                                                                                         |
+| mirror    | pieces of a broken picture lie still                                                                                                                                                                                                |
+| fires     | the flame stands, no sparks                                                                                                                                                                                                         |
+| lamps     | hanging ones do not swing, `faulty` never stutters; the firefly drifts slowly                                                                                                                                                       |
+| window    | the reader turns no page, the cat's tail is still                                                                                                                                                                                   |
+| weather   | fronts, rain and snow go on; no lightning, no falling stars                                                                                                                                                                         |
 
 A part of your own: `const t0 = w.reduced ? 0 : t`, no flicker, no shaking, and never a hint that only motion gives.
 

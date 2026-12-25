@@ -3,6 +3,12 @@ import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/water.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
+import { at } from '../../../src/lands/kit/place.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { basin } from '../../../src/lands/kit/parts/currents/basin.js'
+import { vessel } from '../../../src/lands/kit/parts/water/vessel.js'
+import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
+import { lane } from '../../helpers/lane.mjs'
 import { air } from '../../../src/lands/kit/tiles.js'
 import { windAt } from '../../../src/lands/kit/parts/winds.js'
 
@@ -67,6 +73,81 @@ test('A load floats up and down with its water', () => {
   run('', 500)
   assert.ok(raft.wet)
   assert.ok(Math.abs(raft.y - thing('left').level - draught) < 4)
+})
+
+/** A bare pit twelve squares deep with her and a crate floating in it. */
+function pit(water) {
+  const game = lane((col, row) => (row > 19 ? '=' : '.'), {
+    cols: 40,
+    col: 12,
+    things: [at(19, 19, water), at(24, 19, crate({ id: 'crate' }))],
+  })
+  game.run('', 240)
+  return game
+}
+/** How far she and the crate get from where they lie in the water while it moves. */
+function heaves({ h, run, thing }) {
+  const [water, box] = [thing('water'), thing('crate')]
+  const depths = () => [h.y - water.level, box.y - water.level]
+  const rest = depths()
+  const most = [0, 0]
+  let n = 0
+  run('', 900, () => {
+    for (const [i, deep] of depths().entries()) most[i] = Math.max(most[i], Math.abs(deep - rest[i]))
+    return n++ > 5 && water.part === 1
+  })
+  return most
+}
+
+for (const [name, water] of Object.entries({
+  'a basin': basin({ id: 'water', w: 38, h: 12, low: 3, when: 'tap', speed: 60 }),
+  'a vessel': vessel({
+    id: 'water',
+    parts: [[1, 8, 38, 19]],
+    level: (w, land) => (w.on(land, 'tap') ? 8 : 17),
+    speed: 60,
+  }),
+}))
+  test(
+    'Whoever swims at the surface of ' + name + ' and what floats there goes up and down with it',
+    () => {
+      const game = pit(water)
+      const { h, w, land, thing } = game
+      assert.ok(h.swimming && thing('crate').wet)
+      const { level } = thing('water')
+      for (const on of [true, false]) {
+        w.set(land, 'tap', on)
+        const [hers, its] = heaves(game)
+        assert.ok(hers < 1, 'she: ' + hers)
+        assert.ok(its < 4, 'the crate: ' + its)
+        assert.equal(thing('water').level, on ? level - 9 * square : level)
+      }
+    },
+  )
+
+test('A basin that is built into a piece takes its water along', () => {
+  const map = ['=......=', '=......=', '=..b...=', '========']
+  const things = { b: basin({ id: 'water', w: 6, h: 3 }) }
+  const { run, thing, w } = lane((col, row) => (row > 19 ? '=' : '.'), {
+    things: piece({ id: 'tray', corner: [30, 6], map, things }),
+  })
+  const tray = thing('tray')
+  const pool = () => {
+    const [{ left, top: high, right, bottom }] = w.poolsOf(thing('water'))
+    return [left - tray.x, high - tray.y, right - tray.x, bottom - tray.y].join()
+  }
+  const before = pool()
+  assert.equal(before, '-48,-61,48,-16')
+  for (let n = 0; n < 60; n++) {
+    tray.go(tray.x + 1, tray.y + 0.5)
+    run('')
+  }
+  assert.equal(pool(), before)
+})
+
+test('Waters say what their options are called now', () => {
+  assert.throws(() => vessel({ parts: [], pace: 2 }), /pace is called period/)
+  assert.throws(() => basin({ w: 4, h: 2, style: 'moss' }), /style is called tone/)
 })
 
 test('A vessel is empty where its floor is above the surface', () => {

@@ -595,14 +595,14 @@ at(84, 15, tape({ tune: 'tide' })),
 at(90, 15, listener({ id: 'flower', tune: 'tide', sets: 'bloomed' })),
 ```
 
-| Option  | Default    |                                         |
-| ------- | ---------- | --------------------------------------- |
-| `tune`  |            | a tune, or any sound that is called out |
-| `form`  | `'flower'` | below                                   |
-| `sets`  |            | on once it is open                      |
-| `keep`  | true       | stays open for good, needs an `id`      |
-| `stay`  | 8          | seconds it is open without `keep`       |
-| `faces` | 1          | 1 or -1, for `horn`, `shell`, `cone`    |
+| Option    | Default    |                                         |
+| --------- | ---------- | --------------------------------------- |
+| `tune`    |            | a tune, or any sound that is called out |
+| `look`    | `'flower'` | below                                   |
+| `sets`    |            | on once it is open                      |
+| `keep`    | true       | stays open for good, needs an `id`      |
+| `seconds` | 8          | seconds it is open without `keep`       |
+| `faces`   | 1          | 1 or -1, for `horn`, `shell`, `cone`    |
 
 Sizes in px, all on the ground: `flower` 22 x 44, `face` 44 x 50, `box` 24 x 16, `door` 20 x 48, `horn` 24 x 44, `shell` 28 x 32, `cone` 24 x 48. Only `door` is solid, 56 px high: put it in an opening three rows high. It never shuts on her. Within 260 px of her, or as far as the sound was called.
 
@@ -611,13 +611,13 @@ Sizes in px, all on the ground: `flower` 22 x 44, `face` 44 x 50, `box` 24 x 16,
 `parts/tapes/humming.js`. Something with a sound of its own that she can record. E hushes it for 3 s, which is the way to lose a recording: sit down first, then hold E.
 
 ```js
-at(98, 15, humming({ sound: 'croak', form: 'frog', id: 'frog' })),
+at(98, 15, humming({ sound: 'croak', look: 'frog', id: 'frog' })),
 ```
 
 | Option    | Default    |                                                                                                                              |
 | --------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `sound`   |            | a tune or any word                                                                                                           |
-| `form`    | `'engine'` | `engine` 34 x 32, `hive` 24 x 34 (hangs from the roof: put it in the highest open row), `gramophone` 30 x 40, `frog` 22 x 14 |
+| `look`    | `'engine'` | `engine` 34 x 32, `hive` 24 x 34 (hangs from the roof: put it in the highest open row), `gramophone` 30 x 40, `frog` 22 x 14 |
 | `every`   | 2.4        | seconds                                                                                                                      |
 | `carries` | 0          | px that listeners hear it by themselves; 0: only she does                                                                    |
 | `when`    |            | it runs only while this holds                                                                                                |
@@ -627,17 +627,17 @@ at(98, 15, humming({ sound: 'croak', form: 'frog', id: 'frog' })),
 `parts/tapes/chime.js`. A bell for E, or for whatever she throws at it. Always calls `bell`.
 
 ```js
-at(104, 15, chime({ id: 'bell', note: 2, sets: 'rung', stay: 6 })),
+at(104, 15, chime({ id: 'bell', note: 2, sets: 'rung', seconds: 6 })),
 ```
 
-| Option  | Default  |                                                                   |
-| ------- | -------- | ----------------------------------------------------------------- |
-| `form`  | `'bell'` | `bell` 26 x 44, `gong` 44 x 46, `triangle` 24 x 36, on the ground |
-| `note`  | 0        | 0 to 4                                                            |
-| `range` | 260      | px                                                                |
-| `sets`  |          | on for `stay` seconds                                             |
-| `stay`  | 2        |                                                                   |
-| `heed`  | `[]`     | calls that ring it too, such as `['bell']`                        |
+| Option    | Default  |                                                                   |
+| --------- | -------- | ----------------------------------------------------------------- |
+| `look`    | `'bell'` | `bell` 26 x 44, `gong` 44 x 46, `triangle` 24 x 36, on the ground |
+| `note`    | 0        | 0 to 4                                                            |
+| `range`   | 260      | px                                                                |
+| `sets`    |          | on for so many `seconds`                                          |
+| `seconds` | 2        |                                                                   |
+| `heed`    | `[]`     | calls that ring it too, such as `['bell']`                        |
 
 ### `echo`
 
@@ -655,18 +655,18 @@ at(110, 15, echo({ id: 'shell' })),
 at(116, 15, sings({ id: 'glasses', order: [0, 2, 4], songs: { sung: [4, 2, 0] }, keep: true })),
 ```
 
-| Option  | Default     |                                                                                |
-| ------- | ----------- | ------------------------------------------------------------------------------ |
-| `order` |             | the note of each voice from left to right, 0 to 4. `[]`: others sing, see `to` |
-| `songs` |             | `{ signal: [notes] }`                                                          |
-| `form`  | `'glasses'` | `glasses` 20 px apart, `pipes` 18, `lamps` 24                                  |
-| `gap`   | by form     | px between voices                                                              |
-| `keep`  | false       | the signal is on for good                                                      |
-| `stay`  |             | seconds until it is off                                                        |
-| `to`    |             | a call whose `note` counts, for voices that stand elsewhere                    |
-| `ears`  | 700         | px it hears that call from                                                     |
-| `pause` | 3           | seconds of silence after which it answers                                      |
-| `does`  |             | `(name, it, w)`, name null for a wrong one                                     |
+| Option    | Default     |                                                                                |
+| --------- | ----------- | ------------------------------------------------------------------------------ |
+| `order`   |             | the note of each voice from left to right, 0 to 4. `[]`: others sing, see `to` |
+| `songs`   |             | `{ signal: [notes] }`                                                          |
+| `look`    | `'glasses'` | `glasses` 20 px apart, `pipes` 18, `lamps` 24                                  |
+| `gap`     | by look     | px between voices                                                              |
+| `keep`    | false       | the signal is on for good                                                      |
+| `seconds` |             | seconds until it is off                                                        |
+| `to`      |             | a call whose `note` counts, for voices that stand elsewhere                    |
+| `ears`    | 700         | px it hears that call from                                                     |
+| `pause`   | 3           | seconds of silence after which it answers                                      |
+| `does`    |             | `(name, it, w)`, name null for a wrong one                                     |
 
 Its square is the middle of the row. How many notes were right is counted by `judge(songs, sung)` in the same file, for a part of your own. It answers 0.8 s after as many notes as the song has, and shows with small lights how many were in their place.
 
@@ -1029,8 +1029,8 @@ const croaked = {
 ########################################
 `,
   things: {
-    f: humming({ sound: 'croak', form: 'frog', id: 'toad' }),
-    d: listener({ id: 'ear', tune: 'croak', form: 'door' }),
+    f: humming({ sound: 'croak', look: 'frog', id: 'toad' }),
+    d: listener({ id: 'ear', tune: 'croak', look: 'door' }),
     s: find({ id: 'whistle', look: 'bell', way: 'take', name: 'a small bell' }),
   },
 }
@@ -1078,7 +1078,7 @@ const chord = {
 ########################################
 `,
   things: {
-    c: sings({ id: 'pipes', form: 'pipes', order: [0, 2, 4], songs: { chord: [4, 0, 2] }, keep: true }),
+    c: sings({ id: 'pipes', look: 'pipes', order: [0, 2, 4], songs: { chord: [4, 0, 2] }, keep: true }),
     g: gate({ id: 'chord-gate', when: 'chord' }),
     s: find({ id: 'thimble', way: 'take', name: 'a thimble' }),
   },
