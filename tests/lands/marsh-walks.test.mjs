@@ -10,16 +10,16 @@ const [left, top] = marsh.def.at
 const place = (col, row) => ({ x: left + col * 16 + 8, y: top + row * 16 })
 const squareOf = ({ x, y }) => [Math.floor((x - left) / 16), Math.floor((y - top - 1) / 16)]
 
-/** Rooms nobody can stand in without what is built later, and why. */
+/** Rooms the walk does not find into, and the tests that go there with keys. What is in them counts with them. */
 const later = {
-  '1,0': 'the roof of the carousel: over the reed heads, or from the house with tools',
-  '2,0': 'the attic: only on the page `house`',
+  '1,0': 'the roof of the carousel: over the reed heads, puzzle 14 in marsh-puzzles-2.test.mjs',
+  '2,0': 'the attic: on the page `house`, up from the hall in marsh.test.mjs',
 }
 /** Things and ground out of reach, by the square they were found in. */
 const beyond = [
-  [[107, 13], 'the rope of the attic is on the page `house`'],
   [[93, 40], 'a bulb under the ceiling of the cloakroom'],
   [[299, 41], 'a bulb under the ceiling of the rain cellar'],
+  [[296, 41], 'the bats beside it'],
   // A stair of fog bears only somebody without a reflection: marsh-puzzles-1.test.mjs climbs it.
   [[183, 19], 'the third tread of the false stair'],
   [[186, 16], 'the fourth'],
@@ -36,6 +36,7 @@ const carried = ways
 const strange = (result) =>
   result.missed
     .map((it) => [it.name, squareOf(it)])
+    .filter(([, [col, row]]) => !later[[Math.floor(col / 40), Math.floor(row / 20)]])
     .filter(([, square]) => !beyond.some(([known]) => String(known) === String(square)))
 
 for (const [from, gear] of [

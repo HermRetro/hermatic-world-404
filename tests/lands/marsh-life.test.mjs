@@ -64,6 +64,17 @@ test('Pages and small prizes are found once, and stay found', () => {
   }
 })
 
+test('The page and the hole of the attic are within her reach from its floor', () => {
+  const world = stand(98, 17, { found: ['on:marsh/house'], kept: { house: true } })
+  const { w, run, h, thing } = world
+  run('', 20)
+  press(world, 60)
+  if (w.paper) press(world)
+  assert.ok(w.found.has('page:visitors-1'), 'she is at ' + about(h))
+  const hole = thing('hole-sleeper-3')
+  assert.ok(Math.abs(hole.x - h.x) < 40 && h.y - hole.y < 48, `${about(hole)}, she ${about(h)}`)
+})
+
 test('The fair pays out nothing before its lamps burn', () => {
   const world = stand(166, 57)
   press(world)
