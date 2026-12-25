@@ -32,8 +32,9 @@ export function reach(w) {
         it.asleep = 0
         w.awake.push(it)
         const side = it.kind.pool && w.sideOf(it)
-        const pool = side && it.kind.pool(it, w)
-        if (pool) w.pools.push(side === 'both' ? pool : { ...pool, era: side })
+        if (!side) continue
+        const era = side === 'both' ? undefined : side
+        for (const pool of w.poolsOf(it)) w.pools.push(Object.assign(pool, { thing: it, era }))
       }
     }
   }

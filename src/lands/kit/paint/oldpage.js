@@ -309,8 +309,8 @@ export function oldPage() {
           rect,
         )(water, (u, v, below) => lay(ctx, ripples(), u, v, size, rect, flowing(t), below ? size : 0))
       for (const it of w.awake) {
-        const pool = w.here(it, true) && !it.kind.paintsWater && it.kind.pool?.(it, w)
-        if (pool) flood(ctx, view, pool, t)
+        if (it.kind.paintsWater || !w.here(it, true)) continue
+        for (const pool of w.poolsOf(it)) flood(ctx, view, pool, t)
       }
       ctx.drawImage(lattice(), x, y)
     },

@@ -108,9 +108,8 @@ export function landView() {
       if (scene.leaves.length > 1) ctx.restore()
     }
     for (const it of scene.w.awake) {
-      const mine = it.land === land && !it.kind.paintsWater && scene.w.here(it, false)
-      const pool = mine && it.kind.pool?.(it, scene.w)
-      if (pool) wet.pool(ctx, pool, scene.t)
+      if (it.land !== land || it.kind.paintsWater || !scene.w.here(it, false)) continue
+      for (const pool of scene.w.poolsOf(it)) wet.pool(ctx, pool, scene.t)
     }
   }
 

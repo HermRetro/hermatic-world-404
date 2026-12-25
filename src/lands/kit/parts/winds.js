@@ -19,7 +19,7 @@ function inside(it, x, y) {
 /** How hard the air blows at a place, in pixels a second; the sign is its direction. */
 export function windAt(w, x, y) {
   let sum = 0
-  for (const it of w.awake) if (it.kind.blows && inside(it, x, y)) sum += it.dir * it.speed * it.lean
+  for (const it of w.awake) sum += it.kind.wind?.(it, x, y) ?? 0
   return sum
 }
 
@@ -41,7 +41,7 @@ const aloft = (kind, h) => (h > 500 ? { ...kind, always: true } : kind)
 
 const wind = {
   layer: -1,
-  blows: true,
+  wind: (it, x, y) => (inside(it, x, y) ? it.dir * it.speed * it.lean : 0),
   start(it, w) {
     it.lean = it.power = 0
     it.flown = false
