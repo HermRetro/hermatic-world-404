@@ -8,10 +8,12 @@ import {
   late,
   missing,
   mosaic,
+  rush,
   snow,
   swapped,
   trails,
 } from '../../../src/lands/kit/screen/effects.js'
+import { strips } from '../../../src/lands/kit/screen/strips.js'
 import { screens } from '../../../src/lands/kit/screen/index.js'
 import { slow } from '../../helpers/slow.mjs'
 import { grain } from '../../../src/lands/kit/screen/mosaic.js'
@@ -73,6 +75,23 @@ test('The old stars show in the open air, not indoors, over rock or under the gr
   assert.ok(w.starry(47000, -3000), 'above the ground')
   const walled = open({ ...def, look: { ...look, backdrop() {} } }, floor)
   assert.ok(!walled.w.starry(48400, 6500), 'a far place behind the air')
+})
+
+test('A picture that rushes past covers every pixel at any speed, and stands where it was in the end', () => {
+  const box = { x: 0, y: 0, w: 130, h: 70 }
+  for (const [by, speed] of [
+    [37, 100],
+    [-900, 1300],
+    [5000, 2600],
+  ]) {
+    const seen = new Uint8Array(box.w * box.h)
+    for (const [x, y, w, h, toX, toY, toW, toH] of strips.rush(rush({ by, speed }), box)) {
+      assert.ok(x >= 0 && y >= 0 && x + w <= box.w && y + h <= box.h)
+      for (let v = toY; v < toY + toH; v++) for (let u = toX; u < toX + toW; u++) seen[v * box.w + u]++
+    }
+    assert.ok(seen.every((n) => n === 1))
+  }
+  assert.equal(strips.rush(rush(), box).length, 0)
 })
 
 test('Every maker hands on what it is given', () => {
