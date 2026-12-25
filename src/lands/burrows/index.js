@@ -1,4 +1,5 @@
 import { withBackdrop } from '../kit/behind/index.js'
+import { animals } from './animals.js'
 import { behind } from './behind.js'
 import { finds } from './finds.js'
 import { furniture } from './furniture.js'
@@ -15,15 +16,17 @@ import hall from './rooms/hall.js'
 import { withThen } from './rooms/then.js'
 import upper from './rooms/upper.js'
 import west from './rooms/west.js'
+import { hearBreath, sound, withSound } from './sounds.js'
 
 const burrows = {
   id: 'burrows',
   at: [-3280, 644],
   look,
+  sound,
   // Earth, moss, bark and wool roll. What the moles have built has corners.
   natural: new Set([1, 4, 5, 6]),
-  rooms: [...upper, ...hall, ...west, ...east, ...deep].map(withThen),
-  things: [passages, furniture, puzzles, people, finds],
+  rooms: [...upper, ...hall, ...west, ...east, ...deep].map(withThen).map(withSound),
+  things: [passages, furniture, puzzles, people, animals, finds],
   // Which drawers are out, whether the small sock hangs beside them, what is in the four beds, what she has
   // left the museum for the handheld, how the dials of the archive stand, and what has come up in the bed that
   // takes anything, and how many odd things the curator has seen.
@@ -47,6 +50,7 @@ const burrows = {
   },
   step(land, w, dt) {
     stepBreath(land, w, dt)
+    hearBreath(land, w)
     stirDust(land, w)
     whiteDoor(land, w)
     if (land.state.turned || !w.on(land, 'giant') || !turnOver(land, w)) return

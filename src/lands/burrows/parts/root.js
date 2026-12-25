@@ -226,20 +226,25 @@ const kind = {
     const { s } = it.inside ?? it.vine ?? {}
     if (s === undefined || s < 8 || s > it.line.length - 8) return
     if (w.reduced) return glow(it, b, w, s)
-    const at = it.line.at(s)
-    const [x, y] = [R(at.x), R(at.y) - middle]
-    if (buried(w, x, y)) {
-      // The earth over it heaves and settles again.
-      b.disk('#5a2f4c', x, y, 13, 10)
-      b.disk('#7a3f49', x, y - 1, 9, 7)
-      b.disk('#9f514b', x, y - 3, 5, 3)
-      return
-    }
-    b.disk(ink, x, y, 13, 11)
-    b.disk('#7b4442', x, y, 11, 9)
-    b.disk('#a65d4a', x - 1, y - 2, 9, 6)
-    b.disk('#ffcc87', x - 1, y - 6, 5, 1)
+    bump(it, b, w, s)
   },
+}
+
+/** Something under the bark, or under the earth where the root runs through it, `s` pixels from the first mouth. */
+export function bump(it, b, w, s) {
+  const at = it.line.at(s)
+  const [x, y] = [R(at.x), R(at.y) - middle]
+  if (buried(w, x, y)) {
+    // The earth over it heaves and settles again.
+    b.disk('#5a2f4c', x, y, 13, 10)
+    b.disk('#7a3f49', x, y - 1, 9, 7)
+    b.disk('#9f514b', x, y - 3, 5, 3)
+    return
+  }
+  b.disk(ink, x, y, 13, 11)
+  b.disk('#7b4442', x, y, 11, 9)
+  b.disk('#a65d4a', x - 1, y - 2, 9, 6)
+  b.disk('#ffcc87', x - 1, y - 6, 5, 1)
 }
 
 /** The same without anything that moves: the stretch of root it is in turns pale, piece by piece. */

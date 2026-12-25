@@ -111,10 +111,18 @@ const kind = {
 /** A small bed in the row, with a mole in it. `n` which one, from 0; they all have their own wool. */
 export const bed = ({ n, ...more }) => ({ kind, n, w: 20, h: 14, ...more })
 
+/** Whether the guest it was made for has come, and lies in it. */
+const beside = (it, h) => Math.abs(h.x - it.x) < it.w / 2 && Math.abs(h.y - it.y) < 14
+const taken = (it, w) => w.hero.sit > 0.4 && beside(it, w.hero) && w.on(it.land, 'home:burrows-2')
+// So long she sits there before the blanket comes.
+const tucks = 1.4
+
 const spare = {
   layer: 0,
+  rests: taken,
   start(it) {
     it.dent = 0
+    it.guest = 0
   },
   box: (it) => ({ left: it.x - it.w / 2, right: it.x + it.w / 2, top: it.y - 11, bottom: it.y - 5, ledge: true }), // prettier-ignore
   landed(it, w, body, speed) {
@@ -124,6 +132,20 @@ const spare = {
   step(it, w, dt) {
     it.y = mossAt(it, w, it.x)
     it.dent += (0 - it.dent) * Math.min(1, dt * 7)
+    const before = it.guest
+    it.guest = taken(it, w) ? it.guest + dt : 0
+    // Whoever sits down before it is in it already.
+    if (it.guest && w.hero.ground !== it) Object.assign(w.hero, { y: it.y - 11, ground: it })
+    if (before < tucks && it.guest >= tucks) w.noise('cloth', it.x, it.y - 12, { soft: true })
+  },
+  near(it, b, w) {
+    if (it.guest < tucks) return
+    // Up to the chin, and folded in at both sides.
+    const up = w.reduced ? 1 : Math.min(1, (it.guest - tucks) / 0.5)
+    const [x, y] = [R(w.hero.x) - 14, R(it.y) - 11]
+    quilt(b, x, y - R(3 * up), 30, 6, R(9 * up))
+    b.d('#eef6e6', x + 6, y - R(12 * up), 17, 3)
+    b.d('#c9d7e8', x + 6, y - R(12 * up) + 2, 17, 1)
   },
   paint(it, b, w) {
     const [x, y] = [R(it.x - it.w / 2), R(it.y)]

@@ -51,9 +51,11 @@ const bed = still(56, 26, (b) => {
   b.d('#56685a', 18, 7, 36, 5)
   for (let u = 20; u < 52; u += 6) b.d('#b3ab70', u, 7, 2, 5)
 })
-/** The bed of somebody who is up most of the night. The lamp that hung over it is Fen's until a letter has come. */
+/** The bed of somebody who is up most of the night. The lamp that hung over it is Fen's until a letter has come;
+ * `lamp: false` is another bed of the same kind, in which nobody has ever got used to one. */
 export const cot = (more = {}) => ({
   id: 'cot',
+  lamp: true,
   w: 56,
   h: 26,
   ...more,
@@ -62,6 +64,7 @@ export const cot = (more = {}) => ({
     paint(it, b, w) {
       const [x, y] = [R(it.x), R(it.y)]
       bed(b.ctx, x, y)
+      if (!it.lamp) return
       // A nail in the wall and a string.
       b.d(ink, x - 21, y - 47, 3, 3)
       if (w.found.has('sent:fen')) return
