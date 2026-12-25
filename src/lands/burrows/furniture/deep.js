@@ -5,6 +5,7 @@ import { glow } from '../../kit/parts/lamps/glow.js'
 import { features } from '../parts/features.js'
 import { jam } from '../parts/jam.js'
 import { needles } from '../parts/needles.js'
+import { onlookers } from '../parts/onlookers.js'
 import { taper } from '../parts/taper.js'
 import { cloth, old, piece, round, sack, slab, tin } from '../look/strokes.js'
 
@@ -123,6 +124,21 @@ const drip = [
   at(51, 70, rack({ free: true, dy: 18, dx: 10 })),
   at(68, 70, towels({ free: true, dy: 6, dx: 0 })),
   at(77, 69, mop({ dx: 0 })),
+  // The grey mouth on his left is what they all look at.
+  at(
+    66,
+    71,
+    onlookers({
+      looksAt: { x: -3280 + 51 * 16, y: 644 + 74 * 16 },
+      pairs: [
+        [-52, -6, 11],
+        [-12, 22, 9],
+        [34, -20, 10],
+        [70, 12, 9],
+        [104, -30, 11],
+      ],
+    }),
+  ),
 ]
 
 const blanket = [

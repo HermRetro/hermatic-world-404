@@ -7,6 +7,7 @@ import { mouseDoor } from '../parts/oddlamps.js'
 import { shutters } from '../parts/shutters.js'
 import { taper } from '../parts/taper.js'
 import { cloth, old, piece, round, slab, tin } from '../look/strokes.js'
+import { source } from '../../sound/source.js'
 import { signs } from '../texts.js'
 import { bench, wash } from './upper.js'
 
@@ -266,7 +267,7 @@ const root = [
 ]
 
 const below = [
-  at(73, 55, mouseDoor()),
+  at(73, 55, mouseDoor(), source({ sound: 'mouse', every: 9, hidden: true })),
   candles([116, 55, 'thimble']),
   at(76, 52, jam({ radius: 70, cord: 212 })),
   at(101, 55, campfire({ n: 2 })),

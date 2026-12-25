@@ -8,6 +8,7 @@ import { roundDoor } from '../parts/rounddoor.js'
 import { shaftlight } from '../parts/shaftlight.js'
 import { taper } from '../parts/taper.js'
 import { cloth, nail, old, piece, round, sack, slab } from '../look/strokes.js'
+import { source } from '../../sound/source.js'
 import { signs } from '../texts.js'
 
 // Under the grass: a front hall, beams with onions on them, a street of rabbits, and a cave where somebody waits.
@@ -346,7 +347,7 @@ const row = [
   at(75, 7, jar(60, 20)),
   at(77, 11, jar(60, 36)),
   candles([49, 4, 'lid'], [48, 14, 'saucer']),
-  at(58, 14, mouseDoor()),
+  at(58, 14, mouseDoor(), source({ sound: 'mouse', every: 7, hidden: true })),
   at(41, 14, milk({ dx: -2 })),
   at(50, 14, letterbox({ dx: -4 })),
   at(56, 14, radish({ dx: 6 })),

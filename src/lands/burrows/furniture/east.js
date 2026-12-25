@@ -143,6 +143,14 @@ const fallen = piece(84, 46, (b, w, h) => {
   b.line('#9f514b', 66, h - 24, 80, h - 18, 2)
 }) // prettier-ignore
 
+/** A lid in the floor with a ring in it. Whatever knocks at it from below has to be let in some day. */
+const lid = piece(64, 7, (b) => {
+  for (const x of [0, 21, 42]) slab(b, x, 1, 22, 6)
+  for (const x of [8, 50]) b.d('#8a7f9e', x, 2, 5, 4)
+  b.d(ink, 29, 0, 7, 3)
+  b.d('#e8d8c8', 30, 0, 5, 1)
+})
+
 const candles = (...list) => list.map(([col, row, on, more]) => at(col, row, taper({ on, ...more })))
 const jar = (radius, cord) => jam({ radius, cord })
 
@@ -177,6 +185,7 @@ const boots = [
 ]
 
 const drop = [
+  at(144, 91, lid({ dx: 8, dy: 4 })),
   at(128, 88, onion({ cord: 14, sort: 1 })),
   at(156, 91, fallen({ dx: 6, dy: 2 })),
   at(156, 87, onion({ cord: 14, sort: 2 })),

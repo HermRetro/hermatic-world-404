@@ -44,7 +44,7 @@ export const homes = ({ dark, ...more }) => ({
     },
     step(it, w, dt) {
       if (Math.abs(w.hero.vx) > 20) it.way = Math.sign(w.hero.vx)
-      const sits = w.quiet >= 1.5
+      const sits = w.quiet >= 1
       for (const one of it.folk) {
         if (!sits) {
           one.still = false
