@@ -90,3 +90,15 @@ test('In a cloak she runs, climbs and stands in it, and takes it off without a t
   game.h.wears = null
   assert.ok(film('', 60).at(-1) === base)
 })
+
+test('In lead boots she runs, jumps and dives, and every step between two poses can be drawn', () => {
+  for (const [name, poses] of Object.entries({ ...onFeet, ...inTheAir }))
+    for (const [n, one] of poses.entries()) {
+      const pose = dressed(one, 'boots')
+      assert.equal(pose.arms.length, 2, name + ' ' + n)
+      for (const k of [0.3, 0.7]) {
+        assert.ok(figure(as.between(pose, as.stand(), k)), name + ' ' + n)
+        assert.ok(figure(as.between(as.stand(), pose, k)), name + ' ' + n)
+      }
+    }
+})

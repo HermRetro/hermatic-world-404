@@ -195,6 +195,9 @@ const keepers = {
   },
 }
 
+/** One of these, or what somebody has drawn for a place of its own. */
+const holds = (from) => (typeof from === 'string' ? keepers[from] : from)
+
 // She holds it up in both hands, and its colours run out of it.
 const pause = 2.3
 const present = {
@@ -223,7 +226,7 @@ const present = {
   paint(it, b, w) {
     const x = R(it.x)
     const y = R(it.y)
-    const keeper = keepers[it.from]
+    const keeper = holds(it.from)
     if (it.from === 'hands' && it.given !== null) return
     const open = it.given === null ? 0 : Math.min(1, (w.time - it.given) * 2.4)
     keeper.paint(b, x, y, open)
@@ -262,13 +265,16 @@ const present = {
  *
  * - `gear` handheld, cable or umbrella
  * - `from` `case` (glass on a stand), `nest`, `box`, or `hands` for somebody who holds it out: put it
- *   before them with `dx` and `dy`
+ *   before them with `dx` and `dy`; or a drawing of your own, `{ h, up, paint(b, x, y, open), glass? }`, on
+ *   which it lies `up` pixels high. `open` goes from 0 to 1 once she has it
  * - `when` signals it waits for, `sets` a signal kept for good
+ *
+ * @param {{ from?: string | { h: number, up: number, paint: Function, glass?: Function }, [more: string]: any }} options
  */
 export const gift = ({ from = 'case', ...own }) => ({
   kind: present,
   w: 32,
-  h: keepers[from].h,
+  h: holds(from).h,
   from,
   ...own,
 })
