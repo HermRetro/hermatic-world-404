@@ -327,12 +327,6 @@ const keel = [
     cup(b, 8, h - 12, -1, silk)
     jar(b, 18, h - 12, 9, 0.7, '#d48a59')
   }),
-  stands(261, 63, 28, 14, (b, w, h) => {
-    for (const u of [2, 10, 18]) {
-      slab(b, u, h - 8, 7, 8, hemp)
-      b.d('#ead9b4', u, h - 9, 7, 2)
-    }
-  }),
 ]
 
 /** One lamp for whoever is still waiting on the platform. */
