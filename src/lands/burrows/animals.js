@@ -28,7 +28,10 @@ const row = [
   at(58, 14, life.mouse({ id: 'neighbour', range: 40, gathers: false })),
 ]
 
-const west = [at(17, 14, gazer({ id: 'hare', dx: 4 })), at(16, 31, balance({ id: 'balance', dx: -2 }))]
+const west = [
+  at(17, 14, gazer({ id: 'hare', dx: 4 })),
+  at(16, 31, balance({ id: 'balance', dx: -2, era: 'now' })),
+]
 
 const hall = [
   // Once round the great root, along its floors, its bark and its roofs, with whoever likes to come along.
@@ -48,7 +51,7 @@ const backRooms = [
 
 const cellars = [
   // It leaps to the gramophone of the larder, over there behind the gate.
-  at(58, 70, life.frog({ id: 'dam-frog', range: 40 })),
+  at(58, 70, { ...life.frog(), id: 'dam-frog', range: 40 }),
   at(127, 71, life.hedgehog({ id: 'hedgehog', range: 50 })),
 ]
 

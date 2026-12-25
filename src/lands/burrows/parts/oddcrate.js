@@ -120,7 +120,10 @@ export const warmLid = (more = {}) =>
     ...more,
   })
 
-/** Tea for one, `up` pixels over the floor. It is still hot. */
+/**
+ * Tea for one, `up` pixels over the floor. It is still hot.
+ * @param {{ up?: number, [more: string]: any }} [options]
+ */
 export const tea = ({ up = 16, ...more } = {}) =>
   trifle({
     word: 'Touch',

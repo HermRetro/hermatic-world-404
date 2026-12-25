@@ -53,5 +53,9 @@ const round = {
 }
 
 export const museumPeople = [
-  at(36, 43, person({ id: 'curator', look: 'curator', dx: 4, sleeps: [14, 15], route: round, says })),
+  at(
+    36,
+    43,
+    person({ id: 'curator', look: 'curator', dx: 4, era: 'now', sleeps: [14, 15], route: round, says }),
+  ),
 ]

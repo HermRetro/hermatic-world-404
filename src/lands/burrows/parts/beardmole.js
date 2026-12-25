@@ -9,6 +9,7 @@ const [parts, out, shuts] = [0.35, 2.4, 2.9]
 /**
  * Somebody who lives in it. E parts the hair, a mole looks out, and shuts it again. `n` chooses its cap; `tones`
  * are those of the hair, light, middle and dark.
+ * @param {{ n?: number, tones?: string[], [more: string]: any }} [options]
  */
 export const beardMole = ({ n = 1, tones = ['#d48a59', '#a65d4a', '#7b4442'], ...more } = {}) =>
   trifle({

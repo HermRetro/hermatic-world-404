@@ -7,7 +7,13 @@ const kind = {
     it.n = 0
     it.answered = true
   },
-  prompt: (it, w) => (w.meets(it) ? (typeof it.word === 'function' ? it.word(it, w) : it.word) : null),
+  // Whoever sits down with the handheld wants to listen, not to be answered.
+  prompt: (it, w) =>
+    w.meets(it) && !(w.hero.low && w.gear.has('handheld'))
+      ? typeof it.word === 'function'
+        ? it.word(it, w)
+        : it.word
+      : null,
   use(it, w, h) {
     it.at = w.time
     it.n++

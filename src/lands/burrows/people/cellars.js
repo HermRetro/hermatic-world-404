@@ -57,7 +57,7 @@ const fenSays = [
 ]
 
 export const cellarPeople = [
-  at(93, 71, person({ id: 'nurse', look: 'nurse', act: 'sit', seat: 10, job: 'knits', says: nurseSays, dx: 4 })), // prettier-ignore
+  at(93, 71, person({ id: 'nurse', look: 'nurse', act: 'sit', seat: 10, job: 'knits', says: nurseSays, dx: 4, era: 'now' })), // prettier-ignore
   at(127, 55, cot({ dx: 6 })),
   at(
     134,
@@ -68,6 +68,7 @@ export const cellarPeople = [
       act: 'sit',
       seat: 10,
       job: 'writes',
+      era: 'now',
       dx: 6,
       at: [{ hour: [23, 6], to: [-7, 0], act: 'lie', seat: 9, face: 1 }],
       says: fenSays,
