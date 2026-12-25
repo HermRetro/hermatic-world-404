@@ -3,6 +3,7 @@ import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/harbour/index.js'
 import { check } from '../../tools/lands/check.mjs'
+import { loadAll } from '../../tools/lands/read.mjs'
 
 // Columns and rows of the land, as in its plan. A row here is that of a floor.
 const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row })
@@ -10,8 +11,11 @@ const colOf = (x) => Math.floor((x - def.at[0]) / 16)
 const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 
-test('Its maps have no faults', () => {
-  const left = check(def)
+test('Its maps have no faults', async () => {
+  const all = await loadAll()
+  const { def: _, ...read } = all.find((one) => one.def.id === def.id)
+  // Read together with its code: what the puzzles set stands there and not on the things.
+  const left = check(def, { ...read, others: all.filter((one) => one.def.id !== def.id) })
     .filter((one) => one.grave)
     .map((one) => one.text)
   assert.deepEqual(left, [])
