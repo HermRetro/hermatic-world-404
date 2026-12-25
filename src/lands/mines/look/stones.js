@@ -5,19 +5,23 @@ import { sprite } from '../../kit/parts/rides/art.js'
 // like an open book, a thin needle that leans. The notches in the foot say the same once more.
 const R = Math.round
 
-// From the shade to the edge the light lies on. `lit` is the same stone while it sounds.
+// From the shade to the edge the light lies on. `lit` is the same stone while it sounds, `spent` after that,
+// until its light has filled up again from the foot.
 export const tones = {
   low: {
+    spent: ['#1d1636', '#2a1f48', '#372a58', '#41306e', '#605878'],
     dull: ['#2a1f48', '#41306e', '#694aa0', '#8f62b8', '#c9a4ea'],
     lit: ['#694aa0', '#8f62b8', '#c9a4ea', '#ead6fb', '#ffffff'],
     glow: 0x8f62b8,
   },
   middle: {
+    spent: ['#0b1a30', '#102a40', '#17415c', '#1f5368', '#4b7a88'],
     dull: ['#0e2440', '#17415c', '#2f7f97', '#4fb8c9', '#b6f2f5'],
     lit: ['#2f7f97', '#4fb8c9', '#94e6ec', '#d8fbff', '#ffffff'],
     glow: 0x4fb8c9,
   },
   high: {
+    spent: ['#2a1834', '#41234b', '#57325c', '#6d3f73', '#92708c'],
     dull: ['#41234b', '#6d3f73', '#a8628f', '#d88fb8', '#ffd9e6'],
     lit: ['#a8628f', '#d88fb8', '#f3bcd6', '#ffe9ef', '#ffffff'],
     glow: 0xe8a2c8,
@@ -102,7 +106,7 @@ function marks({ d }, voice, m, foot) {
 }
 
 const drawings = new Map()
-/** `{ w, h, dull, lit }` of a stone; the two are sprites. `size` 0 is as tall as a door, 2 as tall as a cup. */
+/** `{ w, h, dull, lit, spent }` of a stone; the last three are sprites. `size` 0 is as tall as a door, 2 as tall as a cup. */
 export function stone(voice, size) {
   const key = voice + size
   if (!drawings.has(key)) {
@@ -112,7 +116,8 @@ export function stone(voice, size) {
         shapes[voice](b, w + 4, h + 2, t)
         if (size < 2) marks(b, voice, (w + 4) / 2, h + 2)
       })
-    drawings.set(key, { w, h, dull: drawn(tones[voice].dull), lit: drawn(tones[voice].lit) })
+    const { dull, lit, spent } = tones[voice]
+    drawings.set(key, { w, h, dull: drawn(dull), lit: drawn(lit), spent: drawn(spent) })
   }
   return drawings.get(key)
 }

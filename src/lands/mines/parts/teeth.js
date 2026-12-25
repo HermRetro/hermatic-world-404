@@ -9,7 +9,8 @@ import { point, skin } from './heart.js'
 const R = Math.round
 
 // Thin stones that have grown up from the floor in a row, like the teeth of a comb. Each shines at its tip when
-// a sound goes by, and one sees it run along the row.
+// a sound goes by, and one sees it run along the row. Whoever runs through plays them, the longest the lowest.
+// They have no voice, so no stone answers them.
 const heights = [22, 31, 26, 38, 29, 44, 34, 25, 36, 28]
 const tooth = (high) =>
   sprite(12, high, ({ d }) => {
@@ -25,9 +26,19 @@ const tooth = (high) =>
   })
 const drawings = heights.map(tooth)
 
+const tallest = [...heights].sort((a, b) => b - a)
 const comb = {
   ...listening,
   layer: -2,
+  touch(it, w, h) {
+    // Again only after she has been away from it.
+    const fresh = w.time - (it.touched ?? -9) > 0.3
+    it.touched = w.time
+    if (!fresh || h.low || Math.abs(h.vx) < 40) return
+    const note = Math.floor(tallest.indexOf(it.h) / 2)
+    it.reached = w.time
+    w.play(it, note, { name: 'tooth', sound: 'glass-note', range: 96, over: 12 })
+  },
   paint(it, b, w) {
     drawings[it.n](b.ctx, it.x, it.y + 2)
     const glow = afterglow(it, w, 1.2)

@@ -2,13 +2,17 @@ import { emit } from '../../../lighting/lights.js'
 import { ink } from '../../../art/brush.js'
 import { chain, iron } from '../../kit/parts/rides/art.js'
 import { surfaceFrom } from '../../kit/parts/rides/path.js'
-import { stone as drawing, tones, twinned } from '../look/stones.js'
-import { afterglow, listening } from './passing.js'
+import { stone as drawing, tones } from '../look/stones.js'
+import { bounce, hitBy } from './struck.js'
+import { isBell, ranges, sing } from './voices.js'
 
-// The stones as they stand there. They answer a ring of their own voice with light: it runs from the foot to
-// the tip in a third of a second, and then sinks. That they are struck and answer with sound belongs to the
-// puzzles, which may take `kind` and add to it.
-const [sweep, sinks] = [0.35, 4]
+// The stones. Struck, or reached by a ring of its own voice, a stone rings from its own place: light runs
+// from its foot to its tip in a third of a second and sinks. For four seconds it is spent, and one sees it
+// fill up again from the foot.
+const [sweep, sinks, filling, rested] = [0.35, 1.3, 1.5, 4]
+
+/** Whether it has filled up again and would ring now. */
+export const ready = (it, w) => w.time - it.rang >= rested
 
 // The lit stone up to a height, for the light rises from the foot.
 function rising(ctx, image, x, y, w, h, share) {
@@ -22,36 +26,88 @@ function rising(ctx, image, x, y, w, h, share) {
   ctx.restore()
 }
 
-const lightOf = (it, w) => {
-  const past = w.time - it.reached
+// How far up it shines, 0 to 1, and how far it has filled up again.
+function lightOf(it, w) {
+  const past = w.time - it.rang
   if (past < sweep) return past / sweep
-  return afterglow(it, w, sinks)
+  return Math.max(0, 1 - (past - sweep) / sinks)
+}
+const fillOf = (it, w) => Math.max(0, Math.min(1, (w.time - it.rang - filling) / (rested - filling)))
+
+/**
+ * Rings a stone. `after` is the call it answers. One that is spent or lies under felt only knocks; false then.
+ */
+export function strike(it, w, after = null) {
+  if (it.damped || !ready(it, w)) {
+    if (!after) w.noise(it.damped ? 'cloth' : 'stone-tap', it.x, it.y - 12)
+    return false
+  }
+  it.rang = w.time
+  sing(it, w, { range: ranges[it.size], after })
+  return true
+}
+
+function chips(it, w) {
+  const colors = tones[it.voice].lit.slice(1)
+  w.puff({
+    x: it.x,
+    y: it.y - it.h * 0.7,
+    vy: -30,
+    spread: 50,
+    wide: it.w / 4,
+    count: 5,
+    gravity: 220,
+    colors,
+  })
 }
 
 export const kind = {
-  ...listening,
   layer: -2,
+  reach: 10,
   start(it, w) {
-    listening.start(it)
+    it.rang = -99
+    it.damped = false
     it.roof = it.slung ? (surfaceFrom(w, it.x, it.y - it.h - 8, 400, -1) ?? it.y - it.h - 60) : null
+  },
+  prompt: () => 'Strike',
+  // With a stone that sings on her head she knocks one against the other. Everything else is thrown at it.
+  wants: (it, w, load) => (load.voice ? 'Strike' : null),
+  use(it, w) {
+    if (strike(it, w)) chips(it, w)
+    if (w.carried?.voice) w.carried.kind.sound(w.carried, w)
+    return 'operate'
+  },
+  hear(it, w, call) {
+    if (call.voice === it.voice || isBell(call)) strike(it, w, call)
+  },
+  step(it, w) {
+    const load = hitBy(it, w)
+    if (!load || w.time - (it.hit ?? -9) < 0.5) return
+    it.hit = w.time
+    if (strike(it, w)) chips(it, w)
+    load.kind.sound?.(load, w)
+    bounce(load, it)
   },
   light: (it, w) => ({ x: it.x, y: it.y - it.h / 2, radius: it.radius * (0.7 + 0.3 * lightOf(it, w)) }),
   paint: (it, b, w) => it.wet || kind.show(it, b, w),
   // Under water it is drawn after the water, or one would not find it.
   over: (it, b, w) => it.wet && kind.show(it, b, w),
   show(it, b, w) {
-    const { dull, lit } = drawing(it.voice, it.size)
+    const { dull, lit, spent } = drawing(it.voice, it.size)
     if (it.slung) sling(it, b)
-    dull(b.ctx, it.x, it.y)
-    const share = lightOf(it, w)
+    const [share, full] = [lightOf(it, w), fillOf(it, w)]
+    if (full < 1) spent(b.ctx, it.x, it.y)
+    if (full === 1) dull(b.ctx, it.x, it.y)
+    else rising(b.ctx, dull, it.x, it.y, it.w, it.h, full)
     rising(b.ctx, lit, it.x, it.y, it.w, it.h, share)
     const sung = w.on(null, 'mines/heart') ? 0.25 : 0
-    emit(b.ctx, it.x, it.y - it.h / 2, it.radius, tones[it.voice].glow, 0.55 + sung + 0.6 * share)
+    const rest = 0.2 + 0.35 * full + sung
+    emit(b.ctx, it.x, it.y - it.h / 2, it.radius, tones[it.voice].glow, rest + 0.75 * share)
   },
 }
 
 // It hangs in a cradle of iron, on two chains.
-function sling({ x, y, w, h, roof }, b) {
+export function sling({ x, y, w, h, roof }, b) {
   for (const side of [-1, 1]) {
     chain(b, x + side * (w / 2 + 3), roof - 3, y + 2)
     b.d(ink, x + side * (w / 2 + 3) - 4, roof - 4, 9, 6)
@@ -66,47 +122,10 @@ function sling({ x, y, w, h, roof }, b) {
 
 /**
  * `voice` low, middle or high; `size` 0 great, 1 middle, 2 small. `slung`: it hangs from the roof on chains.
- * `wet`: it stands under water.
+ * `wet`: it stands under water. While `it.damped` is true it neither hears nor rings.
  * @param {{ voice: string, size?: number, slung?: boolean, wet?: boolean, radius?: number, [more: string]: any }} options
  */
 export const stone = ({ voice, size = 0, ...more }) => {
   const { w, h } = drawing(voice, size)
   return { kind, voice, size, w, h, radius: [84, 62, 36][size], ...more }
 }
-
-const split = {
-  layer: -2,
-  start(it, w) {
-    it.lit = [-99, -99]
-    it.roof = it.slung ? (surfaceFrom(w, it.x, it.y - it.h - 8, 400, -1) ?? it.y - 90) : null
-  },
-  hear(it, w, { voice }) {
-    const n = it.voices.indexOf(voice)
-    if (n >= 0) it.lit[n] = w.time
-  },
-  light: (it) => ({ x: it.x, y: it.y - 16, radius: 40 }),
-  paint: (it, b, w) => it.wet || split.show(it, b, w),
-  over: (it, b, w) => it.wet && split.show(it, b, w),
-  show(it, b, w) {
-    const both = it.when && w.meets(it)
-    if (it.slung) sling(it, b)
-    for (const [n, one] of twinned(it.voices).halves.entries()) {
-      const on = both || w.time - it.lit[n] < 0.3
-      ;(on ? one.lit : one.dull)(b.ctx, it.x, it.y)
-      emit(b.ctx, it.x + (n ? 9 : -9), it.y - 16, 40, tones[one.voice].glow, on ? 0.9 : 0.4)
-    }
-  },
-}
-
-/**
- * The stone with two halves. Each lights for 0.3 s when its voice arrives, both for good once `when` is on.
- * @param {{ voices: string[], when?: string, slung?: boolean, wet?: boolean, [more: string]: any }} options
- */
-export const twin = ({ voices, when, ...more }) => ({
-  kind: split,
-  voices,
-  when,
-  w: 32,
-  h: 32,
-  ...more,
-})

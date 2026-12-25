@@ -5,10 +5,11 @@ import { drowned } from './parts/drowned.js'
 import * as people from './parts/furnishings.js'
 import { hanging, hooks } from './parts/hung.js'
 import { shine } from './parts/shine.js'
-import { stone, twin } from './parts/stone.js'
+import { stone } from './parts/stone.js'
 import { sun } from './parts/sun.js'
 import { rootTips, teeth } from './parts/teeth.js'
 import { arches, window } from './parts/timbers.js'
+import { twin } from './parts/twin.js'
 import { ore, veins } from './parts/vein.js'
 import { old, second } from './parts/worn.js'
 
@@ -57,11 +58,11 @@ const stones = [
   at(85, 43, middle()),
   at(89, 43, high()),
   at(96, 43, low()),
-  at(48, 55, twin({ id: 'twin-hall', voices: ['low', 'high'], when: 'canon' })),
+  at(48, 55, twin({ id: 'twin-hall', voices: ['low', 'high'], sets: 'canon' })),
   at(57, 55, low(1)),
   // The Canon
   at(8, 55, low()),
-  at(20, 55, twin({ id: 'twin-canon', voices: ['low', 'middle'], when: 'plug' })),
+  at(20, 55, twin({ id: 'twin-canon', voices: ['low', 'middle'], sets: 'plug' })),
   at(32, 55, middle()),
   // The Points
   at(128, 35, middle()),
@@ -73,7 +74,7 @@ const stones = [
   at(
     148,
     52,
-    twin({ id: 'twin-wet', voices: ['low', 'high'], when: 'grate', slung: true, wet: true, free: true }),
+    twin({ id: 'twin-wet', voices: ['low', 'high'], sets: 'grate', slung: true, wet: true, free: true }),
   ),
   // The Fifth Cup
   at(136, 73, low()),

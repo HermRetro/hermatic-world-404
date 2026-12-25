@@ -247,9 +247,9 @@ test('A stone answers a ring of its own voice only', () => {
     (it) => it.voice === 'low' && it.size === 0 && Math.abs(it.homeY - 2180) < 4,
   )
   low.kind.hear(low, w, { voice: 'middle' })
-  assert.equal(low.reached, -99)
+  assert.equal(low.rang, -99)
   low.kind.hear(low, w, { voice: 'low' })
-  assert.equal(low.reached, w.time)
+  assert.equal(low.rang, w.time)
 })
 
 test('A lamp under water goes out as she comes near and lights again behind her', () => {
