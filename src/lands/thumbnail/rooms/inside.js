@@ -4,6 +4,8 @@ export const inside = [
   {
     at: [2, 2],
     name: 'The Hall',
+    air: 'cave',
+    music: { room: 'hall' },
     // Iron beams hold the rock between the chimney and the shaft: parts/supports.js.
     fine: ['island'],
     map: `
@@ -33,6 +35,7 @@ export const inside = [
   {
     at: [3, 2],
     name: "Luz's House",
+    air: 'den',
     back: 'house',
     map: `
 .................%%.....%%........::::##
@@ -61,6 +64,8 @@ export const inside = [
   {
     at: [2, 3],
     name: 'The Bottom of the Hall',
+    air: 'cave',
+    music: { room: 'hall' },
     fine: ['edge', 'pit'],
     map: `
 ........................................
@@ -89,6 +94,8 @@ export const inside = [
   {
     at: [3, 3],
     name: 'The Bottle Cellar',
+    air: 'cistern',
+    music: { room: 'hall', mix: { run: 0 } },
     back: 'cellar',
     fine: ['edge', 'pit'],
     map: `

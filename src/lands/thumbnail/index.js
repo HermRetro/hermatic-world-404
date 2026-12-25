@@ -12,6 +12,7 @@ import { luz } from './people.js'
 import { first } from './puzzles/first.js'
 import { second } from './puzzles/second.js'
 import { rooms } from './rooms/index.js'
+import { heard, music, sound } from './sound.js'
 
 // Nothing is under the hill but air. Two squares before it ends the air gives her back.
 const abyss = corner[1] + down * block - 32
@@ -28,7 +29,9 @@ export default withBackdrop(
     at: corner,
     rooms,
     look,
-    things: [passages, furniture, first, luz, second],
+    sound,
+    music,
+    things: [passages, furniture, heard, first, luz, second],
     // The letters of the lamps that burn, what the moths sit on, whether Luz stands outside in the dark, and
     // which of the stamps have been compared.
     fresh: { lamps: 'acf', moths: 'lamp-a', luzOut: false, stamps: '' },

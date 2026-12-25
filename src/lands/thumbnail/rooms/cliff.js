@@ -4,6 +4,7 @@ export const cliff = [
   {
     at: [4, 2],
     name: 'The Front Step',
+    air: 'parlour',
     back: 'porch',
     map: `
 ####&&&&&&&&&&&&&&&&&&&&&&&&##::::::::::
@@ -60,6 +61,8 @@ export const cliff = [
   {
     at: [4, 3],
     name: 'Under the Porch',
+    air: 'cistern',
+    music: { room: 'hall', mix: { run: 0 } },
     back: 'cellar',
     fine: ['edge', 'pit', 'low'],
     map: `

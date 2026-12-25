@@ -4,6 +4,7 @@ export const top = [
   {
     at: [2, 0],
     name: 'The Point',
+    air: 'cliff',
     map: `
 ::::::::::::::::::::::::::::::::::::::::
 ::::::::::::::::::::::::::::::::::::::::
@@ -31,6 +32,7 @@ export const top = [
   {
     at: [2, 1],
     name: 'The Moth Gallery',
+    air: 'cave',
     back: 'gallery',
     map: `
 ::::::::::::::::::::::::::::::::::::::::
@@ -59,6 +61,7 @@ export const top = [
   {
     at: [3, 1],
     name: 'The Album',
+    air: 'drawing',
     back: 'album',
     map: `
 ::::::::::::::::::::::::::::::::::::::::
@@ -87,6 +90,7 @@ export const top = [
   {
     at: [4, 1],
     name: 'The Flock Terrace',
+    air: 'open',
     fine: ['edge'],
     map: `
 ::::::::::::::::::::::::::::::::::::::::
