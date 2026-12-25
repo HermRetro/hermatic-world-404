@@ -51,6 +51,7 @@ const kind = {
   layer: -2,
   reach: 10,
   first: last,
+  passing: true,
   start(it, w) {
     it.homeY ??= it.y
     it.sunk = w.on(it.land, 'stamps') ? deep : 0

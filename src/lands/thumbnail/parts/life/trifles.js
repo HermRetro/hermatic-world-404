@@ -11,6 +11,7 @@ const kind = {
   layer: -1,
   reach: 10,
   first: last,
+  passing: true,
   start(it) {
     it.at = -99
     it.n = 0
@@ -54,6 +55,7 @@ const answering = {
   layer: 3,
   reach: 12,
   first: last,
+  passing: true,
   start: (it) => (it.at = -99),
   prompt: (it) => it.word,
   use(it, w) {
