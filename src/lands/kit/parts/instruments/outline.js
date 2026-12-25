@@ -246,8 +246,8 @@ const steps = (u, w) => {
   return w.reduced ? Math.floor(v * 4) / 4 : v
 }
 
-// What it is when it is there: a thing's own hooks, called as if it were one.
-const face = (one) => ({ ...one, x: one.home.x, y: one.home.y })
+// What it is when it is there: a thing's own hooks, called as if it were one. It knows its land like any thing.
+const face = (one) => Object.assign(Object.create(one), { x: one.home.x, y: one.home.y })
 
 function body(one, b, w, t, from = one.bounds.top, to = one.bounds.bottom) {
   const { x, y } = one.home
