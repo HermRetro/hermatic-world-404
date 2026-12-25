@@ -234,13 +234,15 @@ export function explore(
         if ((handled.get(name + way) ?? -1) >= signals.size) continue
         const one = probe.handle(it, at, [...signals])
         handled.set(name + way, one.mute ? signals.size : Infinity)
-        const came = add(one.sets) || one.moved || one.places.length > 0 || one.away.length > 0
+        // Held up there only to try it, she comes to stand where she was held, and that is no way of hers.
+        const places = one.places.filter(({ x }) => way || Math.abs(x - at.x) > 24)
+        const came = add(one.sets) || one.moved || places.length > 0 || one.away.length > 0
         news ||= came
         dull.set(it.kind, came ? -Infinity : (dull.get(it.kind) ?? 0) + 1)
         for (const signal of one.brief) told.brief.set(signal, it)
         for (const signal of one.given) told.given.set(signal, it)
         for (const place of one.away) told.away.set(it, place)
-        for (const place of one.places) news = !seek.arrive(place, at.n).known || news
+        for (const place of places) news = !seek.arrive(place, at.n).known || news
       }
     }
     return news

@@ -48,6 +48,14 @@ test('A spring throws her onto what no jump reaches', () => {
   assert.ok(upon(thrown('s', { s: spring() })))
 })
 
+test('What answers from afar on a ledge does not take her up there', () => {
+  const ledge = Array.from({ length: 6 }, (_, n) => [24, n + 12, '#'.repeat(15)])
+  const kind = { reach: 130, prompt: () => 'Tap', use: () => 'use' }
+  const { land, reached, had } = explore(one(map(...ledge, [30, 11, 'k']), { k: { kind, w: 16, h: 16 } }))
+  assert.equal(had.length, 1)
+  assert.equal(reached[11 * land.sheet.cols + 30], 0)
+})
+
 test('What moves where no leap of hers comes to is no reason to try them all again', () => {
   // Wind that does nothing counts her steps while a raft glides to and fro under the roof.
   const stepsWith = (sway) => {
