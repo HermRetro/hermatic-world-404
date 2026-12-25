@@ -5,7 +5,7 @@ import { alongOf, seen, sound } from '../../kit/behind/stage.js'
 // back there: a head in this one, a flank in the next, and nothing at all between them.
 const R = Math.round
 const [wide, tall] = [330, 74]
-const pace = 21
+const pace = 27
 const tones = { body: '#1d4460', back: '#163650', belly: '#2f6478', line: '#3f7f90' }
 
 const body = once(wide, tall, (b) => {
@@ -48,7 +48,7 @@ export const whale = (more) => ({
     fade: 2,
     lasts: 16,
     begin(it, w) {
-      it.x = alongOf(it, w) * it.layer.rate - 340 - wide
+      it.x = alongOf(it, w) * it.layer.rate - 330 - wide
       it.open = 0
       sound(it, w, 'whale', { volume: 0.5, note: -7 })
     },
@@ -57,7 +57,7 @@ export const whale = (more) => ({
       it.open = w.quiet >= 1 ? 1 : 0
     },
     step(it, w, dt) {
-      const looks = w.quiet >= 1 && eyed(it)
+      const looks = w.quiet >= 1 && eyed(it, seen(it, w).x + eye[0], w)
       it.open = Math.max(0, Math.min(1, it.open + (looks ? dt : -dt)))
       // While somebody sits there it lies still, as soon as its eye is where there is water to look through.
       it.x += pace * (1 - it.open) * dt
@@ -103,7 +103,13 @@ export const whale = (more) => ({
   ...more,
 })
 
-function eyed(it) {
+// Columns of the standing piece of sea she can touch. Behind it one would hardly see an eye.
+const near = [90, 105]
+
+/** Whether she can look it in the eye: it is in the picture at `x`, inside a cube, and nothing stands before it. */
+function eyed(it, x, w) {
+  const col = (w.hero.x + x - it.land.left) / 16
+  if (Math.abs(x) > 290 || (col > near[0] && col < near[1])) return false
   const { cubes, period } = it.layer.art
   const at = (((it.x + eye[0]) % period) + period) % period
   return cubes.some(({ x, wide: w }) => at > x + 14 && at < x + w - 14)

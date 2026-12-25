@@ -114,6 +114,26 @@ test('The post sorts itself, but never while somebody walks past', () => {
   assert.deepEqual([post.trip, post.age, post.wait], [trip, age, wait])
 })
 
+test('The whale swims by, and stops to look back at whoever sits where its eye is in the water', () => {
+  const { w, h, run, behind } = start(108, 74)
+  const whale = behind('whale')
+  assert.ok(
+    run('', secs(60), () => whale.here),
+    'it never comes',
+  )
+  const eye = () => whale.x + 280 - h.x * whale.layer.rate
+  assert.ok(
+    run('down', secs(40), () => whale.open === 1),
+    `${eye()} ${w.quiet}`,
+  )
+  assert.ok(Math.abs(eye()) < 300, String(eye()))
+  const { x } = whale
+  run('down', secs(3))
+  assert.ok(Math.abs(whale.x - x) < 1)
+  run('', secs(6))
+  assert.ok(whale.x > x + 50)
+})
+
 test('The heap flies up under whoever comes down on it, and lies down again', () => {
   const { h, run, kinds } = start(97, 53)
   const [heaped] = kinds((one) => Array.isArray(one.up) && 'aloft' in one)

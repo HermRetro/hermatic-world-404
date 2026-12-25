@@ -178,7 +178,6 @@ export const behind = {
       ],
     }),
     street({ on: 'between', comes: { from: 1, perVisit: true, after: 75, chance: 0.5, rest: 200 } }),
-    pointer({ on: 'between' }),
     hands({ on: 'street', x: -500 }),
 
     // As near as anything back there comes.
@@ -196,6 +195,7 @@ export const behind = {
         ['#555085', '#41407a', '#9a86ac'],
       ],
     }),
+    pointer({ on: 'drift' }),
     turned({
       on: 'drift',
       x: -1040,

@@ -68,9 +68,9 @@ export const pointer = (more) => ({
     },
     paint(it, { ctx }, s) {
       const alpha = ctx.globalAlpha
-      ctx.globalAlpha = alpha * 0.2
+      ctx.globalAlpha = alpha * 0.24
       const n = ((Math.round((it.angle / (2 * Math.PI)) * steps) % steps) + steps) % steps
-      const [x, y] = [(s.left + s.right) / 2, (s.top + s.bottom) / 2 - 30]
+      const [x, y] = [(s.left + s.right) / 2, (s.top + s.bottom) / 2 - 56]
       ctx.drawImage(posed(n), Math.round(x - size / 2), Math.round(y - size / 2))
       ctx.globalAlpha = alpha
     },
