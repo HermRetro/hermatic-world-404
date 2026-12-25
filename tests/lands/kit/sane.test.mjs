@@ -22,7 +22,7 @@ test('A sound without a number for its pitch, length or volume is left out, and 
   const { notes, sound } = listener()
   const out = output(sound)
   const good = { hz: 440, duration: 0.1, gain: 0.1 }
-  for (const wrong of [{ hz: NaN }, { duration: undefined / 2 }, { gain: Infinity }, { to: 0 }])
+  for (const wrong of [{ hz: NaN }, { duration: NaN }, { gain: Infinity }, { to: 0 }])
     out.play([good, { ...good, ...wrong }], place)
   out.play([good], { ...place, pan: NaN })
   out.hold('wire', [{ hz: NaN, gain: 1 }], place)
