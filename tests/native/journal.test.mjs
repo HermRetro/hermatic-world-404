@@ -144,3 +144,44 @@ test('The map of the lands lies in her hand until she lets go of it', () => {
   game.tap('down', 'enter')
   assert.notEqual(phase(game), 'map')
 })
+
+test('Her desktop journal takes a drawing, a few words and one particular collected leaf', () => {
+  const game = play({ found: ['page:nell-1', 'page:nell-2'] })
+  const notes = () => JSON.parse(saves.get('hermretro.world404.camp.v2')).notes
+  game.tap('map', 'left', 'enter', 'enter')
+  game.step({ use: true }, { use: true })
+  game.step({ use: true, right: true }, { right: true })
+  game.step({}, {})
+  game.tap('enter')
+  // The first letter row, then the bottom row of the keyboard: Q, W, Done.
+  game.tap('right', 'right', 'right', 'enter', 'enter', 'right', 'enter', 'up', 'up', 'right', 'enter')
+  game.tap('down', 'left', 'left', 'left', 'enter', 'right', 'right', 'enter')
+  game.tap('right', 'enter', 'pause')
+  assert.equal(phase(game), 'map', 'closing the paper returns to the sketch')
+  game.tap('right', 'right', 'enter')
+  const [page] = notes().entries
+  assert.equal(page.words, 'QW')
+  assert.ok(page.sketch)
+  assert.equal(page.paper, 'page:nell-2')
+  game.tap('pause', 'pause')
+  assert.notEqual(phase(game), 'map')
+})
+
+test('She can place and connect two notes with only the controls of the desktop player', () => {
+  const game = play()
+  const notes = () => JSON.parse(saves.get('hermretro.world404.camp.v2')).notes
+  game.tap('map', 'left', 'enter', 'down', 'right', 'right', 'right', 'enter')
+  game.tap('right', 'right', 'right', 'enter', 'down', 'right', 'right', 'enter')
+  game.tap('left', 'left', 'enter', 'right', 'enter')
+  const { entries } = notes()
+  assert.equal(entries.length, 2)
+  assert.notEqual(entries[0].x, entries[1].x)
+  game.tap('down', 'right', 'enter', 'enter')
+  assert.equal(notes().threads.length, 1)
+  game.tap('down', 'right', 'enter', 'enter')
+  assert.equal(notes().threads.length, 0)
+  game.tap('down', 'right', 'right', 'enter', 'pause')
+  assert.equal(notes().entries.length, 2, 'she changed her mind')
+  game.tap('down', 'right', 'right', 'enter', 'right', 'enter')
+  assert.equal(notes().entries.length, 1)
+})

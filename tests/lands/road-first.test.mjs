@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { fallen, offer } from '../../src/lands/index.js'
-import { nearbyAccess } from '../../src/game/index.js'
+import { action, nearbyAccess } from '../../src/game/index.js'
 import { floorAt } from '../../src/trails/atlas.js'
 import { places } from '../../src/lands/road/blocks/places.js'
 
@@ -68,6 +68,30 @@ test('Under the wheel at the rockfall E goes down, and the notice about the boat
   assert.ok(h.x < 1335 && h.x > 1305)
   assert.equal(offer(g, {}), null)
 })
+
+for (const reduced of [false, true])
+  test('The gold stone tugs the thread and the bucket answers at the rocks, reduced ' + reduced, () => {
+    const { h, g, run, thing } = road(78)
+    g.world.reduced = reduced
+    const end = thing('chain').mouth
+    const cord = thing('rocks-thread')
+    assert.ok(
+      run('right', 1200, () => cord.tug > 0),
+      'the stone caught the cord',
+    )
+    assert.ok(!end.rung)
+    run('right', 180)
+    assert.ok(end.rung > 0)
+    const once = end.rung
+    run('right', 180)
+    assert.equal(end.rung, once)
+    assert.equal(h.x, places.rocks.left - 8)
+    assert.equal(offer(g, {}).label, 'Down')
+    run('use', 2)
+    assert.ok(h.ride)
+    run('', 1000, () => !h.ride)
+    assert.equal(g.trail, 'Sunken Wharf')
+  })
 
 test('Whoever runs to the end of the high walk can take the lift from there', () => {
   const [x, y] = [3058, floorAt(3058, 'Bell Tower')]
@@ -212,4 +236,28 @@ test('At a fire she sits down by herself, and gets up with the first step', () =
   const far = road(300)
   far.run('', 700)
   assert.equal(far.h.sit, 0)
+})
+
+test('Walking east leaves a gap between each boatyard job, the ferry and the buckets', () => {
+  const { g, run, h } = road(970)
+  const offers = []
+  run('right', 360, () => {
+    const label = action(g)
+    if (label !== offers.at(-1)) offers.push(label)
+    return h.x > 1380
+  })
+  assert.deepEqual(offers, [
+    null,
+    'Cut reeds',
+    null,
+    'Inspect',
+    null,
+    'Down',
+    null,
+    'Inspect',
+    null,
+    'Voyage',
+    null,
+    'Down',
+  ])
 })

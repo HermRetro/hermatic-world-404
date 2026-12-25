@@ -13,7 +13,6 @@ export default {
     [-210, -226, -280, -317],
   ],
   camps: [56, 64, 72],
-  extraCoins: [],
   trails: [
     {
       id: 'sky-garden',

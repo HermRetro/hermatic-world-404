@@ -15,12 +15,10 @@ import {
   right,
   camps,
   cartridges,
-  totalCoins,
-  coinX,
-  coinY,
 } from '../trails/atlas.js'
 import { pack } from '../stream/library.js'
-import { percent, visibleCoin } from '../game/index.js'
+import { journalWords } from '../lands/words.js'
+import { percent } from '../game/index.js'
 import { $ } from './elements.js'
 import { wandered, worldChart } from './world-chart.js'
 import { pixels } from '@hermretro/hermatic-engine/core/pixels'
@@ -31,6 +29,7 @@ import { pixels } from '@hermretro/hermatic-engine/core/pixels'
  */
 export function chart(g, waiting = true) {
   const cv = $('#chart')
+  cv.pins = []
   const here = !!pack('satchel')
   const wide = !g.away && wandered(g) && (here || waiting)
   if (cv.isConnected) lay(cv, wide, wide && here)
@@ -40,7 +39,12 @@ export function chart(g, waiting = true) {
     if (place) $('#location').textContent = place
     return
   }
-  if (g.away) return chartRoutes(g, cv, $('#stats'), $('#location'))
+  if (g.away) {
+    const nodes = chartRoutes(g, cv, $('#stats'), $('#location'))
+    const port = (id) => nodes.find(({ zone }) => zone.id === id)
+    cv.pins = pack('satchel')?.pins(g, cv, null, null, { port }) ?? []
+    return
+  }
   const ctx = cv.getContext('2d'),
     dot = pixels(ctx)
   const X = (x) => Math.round(14 + ((x - left) / (right - left)) * (cv.width - 28))
@@ -81,7 +85,6 @@ export function chart(g, waiting = true) {
     }
     if (p.ascent) dot('#837492', x, Y(p.y - p.ascent), 2, p.ascent * 0.102)
     dot(regions[p.region].accent, X(p.left), y, X(p.right) - X(p.left) + 1, 3)
-    if (visibleCoin(g, p)) dot('#ffcf57', X(coinX(p)), Y(coinY(p)) - 4, 3, 3)
     if (p.cart >= 0 && !g.carts.has(p.cart)) dot(cartridges[p.cart].color, x - 2, y - 8, 6, 6)
     if (p.door != null) dot('#3de0ed', x - 2, y - 7, 5, 6)
     if (p.camp) {
@@ -143,13 +146,14 @@ export function chart(g, waiting = true) {
       dot('#e2564f', X(x) - 4, Y(y) - 6, 9, 3)
       dot('#fff3bb', X(x) - 1, Y(y) - 6, 2, 3)
     }
+  cv.pins = pack('satchel')?.pins(g, cv, X, Y) ?? []
   const x = X(g.room?.outside ?? g.hero.x),
     y = Y(g.room ? g.room.altitude : g.hero.y)
   for (let j = 0; j < 7; j++) dot('#ffffff', x - 6 + j, y - 10 + j, 13 - 2 * j, 1)
   dot('#fff', x - 1, y, 4, 4)
   cv.setAttribute(
     'aria-label',
-    regions[g.region].name + ', ' + g.coins.size + ' coins, ' + g.carts.size + ' cartridges',
+    regions[g.region].name + ', ' + g.carts.size + ' cartridges, ' + g.fires.size + ' fires',
   )
   tally(g)
 }
@@ -164,13 +168,14 @@ function lay(cv, wide, drawn) {
   cv.setAttribute('aria-label', wide ? 'Map of everywhere she has been' : 'Discovered trails')
   if (drawn) cv.tabIndex = 0
   else cv.removeAttribute('tabindex')
-  if (!wide) Object.assign(cv, { width: 720, height: 192 })
-  else if (!drawn) cv.width = cv.height = 1
+  if (!wide) {
+    cv.onpointerdown = cv.onpointermove = cv.onpointerup = cv.onwheel = cv.ontouchstart = null
+    Object.assign(cv, { width: 720, height: 192 })
+  } else if (!drawn) cv.width = cv.height = 1
 }
 
 function tally(g) {
   $('#stats').textContent = [
-    g.coins.size + '/' + totalCoins + ' coins',
     g.carts.size + '/' + cartridges.length + ' cartridges',
     g.fires.size + '/' + camps.length + ' fires',
   ].join(' · ')
@@ -180,6 +185,6 @@ function tally(g) {
       : g.trail === hollow
         ? (chamber(g.hero)?.name ?? hollow)
         : g.trail || regions[g.region].name) +
-    (g.logbook ? '' : ' · ' + percent(g) + '%') +
+    (g.logbook ? '' : ' · ' + journalWords.trail + ' ' + percent(g) + '%') +
     (g.errands.size ? ' · ' + g.errands.size + '/' + sites.length + ' works' : '')
 }

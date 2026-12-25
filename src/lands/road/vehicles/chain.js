@@ -45,8 +45,12 @@ export const chain = lift({
   stride: 26,
   start(it) {
     it.phase = 0
+    it.mouth = it.parts.find((part) => part.which === 0)
   },
   step(it, w, dt) {
+    // She can reach the bucket by its cord from the foot of the rocks. On
+    // the other side leave room to read the notice beside the jetty.
+    it.mouth.reach = w.hero.x > it.mouth.x && !w.found.has('road/rocks') ? 34 : it.art.reach
     if (it.trip?.phase === 'go') it.phase = mod(it.y - top(it), apart)
     else if (it.trip?.phase === 'in') {
       // One of them is there as soon as she jumps.

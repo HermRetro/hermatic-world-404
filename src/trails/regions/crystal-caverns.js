@@ -14,7 +14,6 @@ export default {
   ],
   hearths: { 'main:40': 4335 },
   camps: [40, 48],
-  extraCoins: [],
   trails: [
     {
       id: 'crystal-deep',

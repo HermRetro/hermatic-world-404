@@ -8,7 +8,6 @@ import {
   start,
   branches,
   nearbyLocations,
-  coinX,
   span,
 } from '../../src/trails/atlas.js'
 import { loadProgress, saveProgress, clearProgress } from '../../src/game/progress.js'
@@ -39,10 +38,7 @@ test('A new trail can precede the current trails without moving their discoverie
   assert.notEqual(next.byKey.get('pine-crown:0').id, byKey.get('pine-crown:0').id)
   for (const p of ledges) {
     const migrated = next.byKey.get(p.key)
-    assert.deepEqual(
-      [migrated.x, migrated.y, migrated.coin, migrated.cart, migrated.camp],
-      [p.x, p.y, p.coin, p.cart, p.camp],
-    )
+    assert.deepEqual([migrated.x, migrated.y, migrated.cart, migrated.camp], [p.x, p.y, p.cart, p.camp])
     if (p.door !== null) {
       const other = next.ledges[migrated.door]
       assert.equal(other.key, ledges[p.door].key)
@@ -96,7 +92,7 @@ test('Original campfire saves resolve all old location IDs and upgrade only on t
   assert.equal(records.size, 1)
   assert.equal(game.hero.ground, start)
   assert.equal(game.seen.size, 216)
-  assert.equal(game.coins.size, legacy.coins.length)
+  assert.ok(!('coins' in game))
   assert.equal(game.fires.size, 3)
   assert.equal(game.carts.size, 5)
   assert.ok(game.restored)
@@ -111,14 +107,13 @@ test('Original campfire saves resolve all old location IDs and upgrade only on t
   assert.equal(records.size, 0)
 })
 
-test('Camera strips retain relocated pickups, negative coordinates and original draw order', () => {
+test('Camera strips retain points at negative coordinates and original draw order', () => {
   for (const p of ledges) {
-    for (const x of [p.x, coinX(p)]) {
-      const local = nearbyLocations(x - 125, x + 125)
-      assert.ok(local.includes(p))
-      assert.ok(local.length < ledges.length / 2)
-      assert.ok(local.every((item, i) => !i || item.id > local[i - 1].id))
-    }
+    assert.ok(!('coin' in p))
+    const local = nearbyLocations(p.x - 125, p.x + 125)
+    assert.ok(local.includes(p))
+    assert.ok(local.length < ledges.length / 2)
+    assert.ok(local.every((item, i) => !i || item.id > local[i - 1].id))
   }
 })
 

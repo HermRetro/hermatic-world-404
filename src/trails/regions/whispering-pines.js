@@ -14,7 +14,6 @@ export default {
   ],
   hearths: { 'main:-16': -1674, 'main:-8': -904 },
   camps: [-24, -16, -8],
-  extraCoins: [-21],
   trails: [
     {
       id: 'pine-crown',

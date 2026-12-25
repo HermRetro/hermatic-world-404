@@ -13,7 +13,7 @@ import * as east from '../trails/districts/east.js'
 import * as north from '../trails/districts/north.js'
 import * as lands from './country.js'
 import * as books from '../lands/books/index.js'
-import * as satchel from '../lands/satchel.js'
+import * as satchel from './satchel.js'
 const modules = {
   paths,
   lake,

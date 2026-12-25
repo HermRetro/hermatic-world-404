@@ -37,8 +37,6 @@ export const animals = ['stag', 'bird', ...Object.keys(habitatSizes)]
 export const ranges = { roots: [323, 437], falls: [1050, 1190], well: [770, 950], ivy: [222, 294] }
 export const columnOf = (p) => Math.floor(p.x / column)
 export const pathOf = (p) => p.key.split(':')[0]
-export const lockedCoin = (p) =>
-  p.shaft || p.cart >= 0 || ['main:1', 'main:2', 'main:3', 'main:10'].includes(p.key)
 export const canShape = (p, atlas) => {
   if (!p.trail) return p.x < lakeStart || p.x > lakeEnd
   const route = atlas.paths.get(p.trail)
@@ -53,6 +51,22 @@ function fields(o, names) {
     o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every((k) => names.includes(k)),
     'Unknown map field',
   )
+}
+
+// Old drafts can change both the ground and a pickup in a single point.
+// Drop just the retired switch from the incoming copy, and still check
+// the point's name and everything else in it before accepting the draft.
+export function compileDraft(doc) {
+  const empty = []
+  if (doc?.version === 1)
+    for (const [key, point] of Object.entries(doc.points ?? {})) {
+      if (typeof point?.coin !== 'boolean') continue
+      delete point.coin
+      if (!Object.keys(point).length) empty.push(key)
+    }
+  const map = compile(doc)
+  for (const key of empty) delete doc.points[key]
+  return map
 }
 
 export function compile(doc) {
@@ -177,17 +191,15 @@ export function compile(doc) {
   }
   valid(doc.points && typeof doc.points === 'object' && !Array.isArray(doc.points), 'Invalid terrain')
   for (const [key, p] of Object.entries(doc.points)) {
-    fields(p, ['y', 'coin', 'camp'])
+    fields(p, ['y', 'camp'])
     valid(/^[a-z][a-z0-9-]*:-?\d+$/.test(key), 'Invalid point ID')
     if ('y' in p) valid(integer(p.y, -1200, 1100), 'Invalid elevation')
-    for (const flag of ['camp', 'coin'])
-      if (flag in p) valid(typeof p[flag] === 'boolean', 'Invalid pickup')
+    if ('camp' in p) valid(typeof p.camp === 'boolean', 'Invalid campfire')
   }
   const map = buildAtlas(compose(doc), doc.points)
   for (const [key, change] of Object.entries(doc.points)) {
     const p = map.byKey.get(key)
     if ('y' in change) valid(canShape(p, map), 'Fixed elevation')
-    if ('coin' in change) valid(!lockedCoin(p), 'Reserved pickup')
     if ('camp' in change) valid(!p.trail && p !== map.start && !p.flag, 'Reserved camp')
   }
   for (const camp of map.camps) {

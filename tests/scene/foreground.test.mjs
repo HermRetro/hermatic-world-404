@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { foreground } from '../../src/lighting/foreground.js'
+import { foreground, foregroundPines } from '../../src/lighting/foreground.js'
+import { places } from '../../src/lands/road/blocks/places.js'
 import { left } from '../../src/trails/atlas.js'
 
 function strokes(ox) {
@@ -22,4 +23,12 @@ function strokes(ox) {
 test('The ferns before the old road end where the road ends', () => {
   assert.ok(strokes(left + 100) > 0)
   assert.equal(strokes(left - 900), 0)
+})
+
+test('No foreground trunk cuts across the thread to a detour', () => {
+  for (const {
+    round: [a, b],
+  } of Object.values(places))
+    for (const [x] of foregroundPines)
+      assert.ok(x < Math.min(a, b) - 12 || x > Math.max(a, b) + 12, 'Pine at ' + x)
 })

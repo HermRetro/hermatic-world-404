@@ -5,6 +5,7 @@ import { lands as built, landsNear } from './places.js'
 import { notice } from './notices.js'
 import between from './between/index.js'
 import road from './road/index.js'
+import { secondPost } from './road/second-post.js'
 import { begin } from './road/blocks/began.js'
 import { outdoors } from './road/ground.js'
 import { rejoin } from './kit/parts/squares/company.js'
@@ -98,6 +99,7 @@ export function near(g, packOf) {
     // Nobody is heard through a door or over the sea.
     breakOff(w)
   }
+  secondPost(w)
   const { x, y } = g.hero
   const { surveyed: last, wanted } = w
   const still = last && Math.abs(x - last.x) < 64 && Math.abs(y - last.y) < 64

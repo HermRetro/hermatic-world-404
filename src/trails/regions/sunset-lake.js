@@ -14,7 +14,6 @@ export default {
   ],
   hearths: { 'main:0': 18, 'main:8': 752 },
   camps: [0, 8],
-  extraCoins: [3, 15],
   trails: [
     {
       id: 'sunken-wharf',
@@ -58,9 +57,3 @@ export const cabinX = 122 + lakeOrigin
 export const poolX = 1400 + lakeOrigin
 export const lakeStart = lakeOrigin + 57
 export const lakeEnd = lakeOrigin + 2477
-export const relocated = new Map([
-  [1, 474 + lakeOrigin],
-  [3, cabinX],
-  [2, poolX],
-  [10, 1248],
-])

@@ -1,5 +1,12 @@
 // What is said and written in the Marsh.
 
+export const lowerEbb = {
+  sign: 'LOWER EBB',
+  first: 'Oh. You do have an address.',
+  sent: 'Second post. Mind the ink.',
+  back: 'You look taller from here.',
+}
+
 export const people = {
   // Osa, from the edge of the reeds at c240 to the slip at c244.
   osa: {

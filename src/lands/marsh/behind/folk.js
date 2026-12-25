@@ -115,7 +115,7 @@ const row = {
     const up = w.gear.tools.umbrella.open > 0.5
     if (up && !it.tip) sound(it, w, 'rain', { volume: 0.6 })
     it.tip = toward(it.tip, up ? 1 : 0, dt * 2)
-    it.missing = toward(it.missing, it.age > 24 ? 1 : 0, dt * 0.5)
+    it.missing = toward(it.missing, it.age > 10 ? 1 : 0, dt * 0.5)
     const rains = /rain|storm/.test(w.weather())
     if (!rains || Math.abs(seen(it, w).x) > 500) it.over = true
   },
@@ -207,6 +207,7 @@ export const folk = [
       'the reeds',
       'the still water',
       'the halt',
+      'the long water',
       "Osa's yard",
       'frog hall',
       'the last dry place',

@@ -2,15 +2,16 @@ import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../art/brush.js'
 import { reading } from '../lands/kit/text/paper.js'
 import { icon, pictureOf, shelved, take } from '../lands/shelf.js'
-import { journalWords } from '../lands/words.js'
+import { fieldWords, journalWords } from '../lands/words.js'
 import { chart } from '../page/chart.js'
 import { chartKey, wandered } from '../page/world-chart.js'
 import { layoutFor } from '../scene/layout.js'
 import { landPack, lands } from '../stream/rules.js'
 import { ice, ink, paper, peach, text } from './ink.mjs'
+import { fieldNotes } from './field-notes.mjs'
 import { lenses, location, map, scene, stats } from './layers.mjs'
 
-// The journal: the map, under it the shelf with what she can read again, and two choices at the foot. Up
+// The journal: the map, under it the shelf with what she can read again, and choices at the foot. Up
 // and down go from row to row, left and right along one, and what is marked answers to Enter.
 const rows = {
   short: { top: 101, bottom: 219, title: 114, place: 135, stats: 176, choices: 195 },
@@ -42,13 +43,14 @@ export function journal() {
   let held = false
   let wait = 0
   let open = null
+  let notes = null
   let now = 0
   let dirty = false
 
-  const short = () => panel === 'won' || panel === 'confirm'
+  const short = () => panel === 'confirm'
   const ways = () =>
     [wandered(game) && !game.away && 'map', items.length && 'shelf', 'choices'].filter(Boolean)
-  const longest = () => ({ map: glyphs.length, shelf: items.length, choices: 2 })[row]
+  const longest = () => ({ map: glyphs.length, shelf: items.length, choices: short() ? 2 : 3 })[row]
 
   function drag(press, down) {
     for (const [name, code] of Object.entries(arrows)) {
@@ -81,7 +83,14 @@ export function journal() {
   }
 
   function answer() {
-    if (row === 'choices') return at.choices ? 'again' : 'continue'
+    if (row === 'choices') {
+      if (at.choices === longest() - 1) return 'again'
+      if (short() || at.choices) return 'continue'
+      notes = fieldNotes(game, (item) => {
+        open = take(game.wild, item)
+      })
+      return
+    }
     if (row === 'shelf') open = take(game.wild, items[at.shelf])
     else if (at.map) lenses[at.map - 1].onclick()
     else held = true
@@ -89,6 +98,14 @@ export function journal() {
 
   /** Puts away what she reads, or lets go of the map. False if there was neither. */
   function back() {
+    if (notes && !open) {
+      if (!notes.back()) {
+        notes = null
+        chart(game)
+      }
+      dirty = true
+      return true
+    }
     if (!open && !held) return false
     open?.away()
     open = null
@@ -100,14 +117,15 @@ export function journal() {
   return {
     open(g, which) {
       back()
+      notes = null
       game = g
       panel = which
       // Right after loading nobody has looked at what the save says about the lands.
-      if (!g.wild && g.country) lands().near(g, landPack)
+      if (!g.wild) lands().near(g, landPack)
       items = short() || !g.wild ? [] : shelved(g.wild)
       pictures = items.map(pictureOf)
       row = 'choices'
-      at = { map: 0, shelf: 0, choices: 0 }
+      at = { map: 0, shelf: 0, choices: short() ? 0 : 1 }
       chart(g)
       dirty = true
     },
@@ -117,6 +135,10 @@ export function journal() {
       const pressed = press.enter || press.jump || press.use
       const moved = press.left || press.right || press.up || press.down
       if (open) return turn(press)
+      if (notes) {
+        if (notes.press(press, down)) dirty = true
+        return
+      }
       if (held) return pressed ? void back() : drag(press, down)
       if (!pressed && !moved) return
       dirty = true
@@ -143,11 +165,12 @@ export function journal() {
   }
 
   function lay(ctx) {
+    if (notes) return notes.draw(ctx)
     const d = pixels(ctx)
     const place = short() ? rows.short : items.length ? rows.full : rows.plain
     const edge = short() ? 97 : 18
     sheet(d, edge, place.top, 569 - 2 * edge, place.bottom - place.top)
-    const heading = panel === 'won' && game.secret ? journalWords.wonAll : journalWords[panel]
+    const heading = journalWords[panel]
     text(ctx, heading, 284, place.title, peach, true, true)
     const chosen = row === 'shelf' ? items[at.shelf].name : location.textContent
     text(ctx, chosen, 284, place.place, row === 'shelf' ? peach : paper, true)
@@ -159,8 +182,15 @@ export function journal() {
     text(ctx, stats.textContent, 284, place.stats, ice, true)
     const confirm = panel === 'confirm'
     const { cancel, goOn, reset, again } = journalWords
-    for (const [i, word] of (confirm ? [cancel, reset] : [goOn, again]).entries())
-      choice(ctx, word, 234 + i * 100, place.choices, row === 'choices' && at.choices === i)
+    const options = confirm ? [cancel, reset] : [fieldWords.title, goOn, again]
+    for (const [i, word] of options.entries())
+      choice(
+        ctx,
+        word,
+        (confirm ? 234 : 184) + i * 100,
+        place.choices,
+        row === 'choices' && at.choices === i,
+      )
   }
 
   function tools(d, y) {

@@ -1,6 +1,5 @@
 import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
-import { coinsArt } from '../scene/coins.js'
-import { regions, totalCoins } from '../trails/atlas.js'
+import { regions } from '../trails/atlas.js'
 import { action } from '../game/index.js'
 import { noticeOf } from '../game/progress.js'
 import { roomName } from '../interiors/visit.js'
@@ -40,7 +39,7 @@ function clock(ctx, x, y, night) {
   }
 }
 
-// Rebuild glyphs only when the displayed location, minute or score changes.
+// Rebuild glyphs only when the displayed location, notice or clock changes.
 const strip = canvas(569, 26)
 const hints = canvas(569, 19)
 let previous, previousHint
@@ -50,7 +49,7 @@ export function hud(ctx, g) {
   const night = zone.night > 0.5
   const notice = noticeOf(g)
   const title = notice || place(g)
-  const signature = [g.coins.size, title, !!notice, minutes, night].join('/')
+  const signature = [title, !!notice, minutes, night].join('/')
   if (signature !== previous) {
     previous = signature
     const header = strip.getContext('2d')
@@ -65,8 +64,6 @@ export function hud(ctx, g) {
     text(header, 'HERM', 17, 12)
     text(header, 'RETRO', 41, 12, accent)
     text(header, title, 284, 12, notice ? accent : paper, true)
-    header.drawImage(coinsArt[0], 438, 8, 10, 14)
-    text(header, g.coins.size + '/' + totalCoins, 453, 12)
     clock(header, 506, 9, night)
     text(header, time, 523, 12)
   }

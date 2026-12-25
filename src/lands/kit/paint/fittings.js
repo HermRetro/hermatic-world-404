@@ -1,3 +1,4 @@
+import { shoe, grip, ropeEnd } from '../../../art/joinery.js'
 import { ink, plum, rose, peach } from '../../../art/brush.js'
 
 // Boards, ropes, ladders and thorns in the hand the old trails were drawn in.
@@ -71,6 +72,7 @@ export function fittings({
         continue
       }
       b.d(ink, x + side * 8, y, 1, 7)
+      shoe(b.d, x, y, side, rim)
       const long = toWall(s, k, side)
       if (long) {
         const wall = x + side * 8 - side * long * 16
@@ -90,9 +92,15 @@ export function fittings({
       const floor = s.is(0, below, k.solid)
       // Rope is cheap and wood is heavy: a post has to be much the shorter way. Under the open sky with
       // nothing below either, the land has to paint what carries them.
-      if (roof && (above <= below + 3 || below > 9 || !floor))
-        sling(b, stand, y - (above - 1) * 16 - (shelf ? 8 : 4), y + 2, cord)
-      else if (floor) {
+      if (roof && (above <= below + 3 || below > 9 || !floor)) {
+        const from = y - (above - 1) * 16 - (shelf ? 8 : 4)
+        b.d(ink, stand - 1, from, 3, y - from)
+        b.d(prop[0], stand, from, 1, y - from)
+        for (const v of [from, y - 4]) {
+          b.d(ink, stand - 3, v, 7, 4)
+          b.d(prop[1], stand - 2, v + 1, 5, 2)
+        }
+      } else if (floor) {
         // Natural ground is never quite where its squares are, so a post goes down into it. What is built is flat.
         const deep = s.matter(0, below).soft ? 5 : 0
         post(b, stand, y + 6, y + below * 16 + deep, prop[0], prop[1])
@@ -106,28 +114,26 @@ export function fittings({
     if (vine) return vine(b, s, k)
     b.d('#452b3e', x - 2, y, 4, 16)
     b.d(cord, x - 1, y, 2, 16)
-    if (s.row % 2) {
-      b.d(ink, x - 3, y + 4, 6, 5)
-      b.d(rose, x - 2, y + 5, 4, 3)
-      b.d(peach, x - 2, y + 5, 3, 1)
-    }
+    const end = !s.is(0, 1, k.climb)
+    if (end && s.open(0, 1)) ropeEnd(b.d, x, y + 16)
+    else if (s.row % 2 || end) grip(b.d, x, y + 4)
     if (!s.open(0, -1)) {
       b.d(ink, x - 5, y - 2, 10, 6)
       b.d(plum, x - 4, y - 1, 8, 4)
       b.d(peach, x - 2, y - 1, 4, 2)
     }
-    if (!s.is(0, 1, k.climb) && s.open(0, 1)) {
-      b.d('#452b3e', x - 2, y + 14, 4, 4)
-      b.d(peach, x - 1, y + 15, 2, 4)
-    }
   }
 
-  function ladder(b, s) {
+  function ladder(b, s, k) {
     const { x, y } = s
     for (const u of [-7, 5]) {
       b.d(ink, x + u - 1, y - 1, 4, 18)
       b.d('#694459', x + u, y - 1, 2, 18)
       b.d(rose, x + u, y - 1, 1, 18)
+      if (!s.is(0, -1, k.climb)) {
+        b.d(ink, x + u - 2, y - 5, 6, 6)
+        b.d(peach, x + u - 1, y - 4, 4, 3)
+      }
     }
     for (const v of [2, 10]) {
       b.d(ink, x - 6, y + v - 1, 12, 5)
@@ -167,7 +173,7 @@ export function fittings({
   function pass(b, s, k) {
     const { flags } = s
     if (flags & k.thorn) bramble(b, s)
-    if (flags & k.climb && flags & k.ledge) ladder(b, s)
+    if (flags & k.climb && flags & k.ledge) ladder(b, s, k)
     else if (flags & k.climb) rope(b, s, k)
     else if (flags & k.ledge) boards(b, s, k)
   }
@@ -203,7 +209,12 @@ export function growth({
       b.rock(s.x + s.chance() * 8 - 4, s.y + 12, 5 + s.chance() * 8, 5 + s.chance() * 7, material.stones)
     }
     if (!material.soft) return
-    if (s.open(0, 1) && !s.is(0, 1, k.climb | k.water)) {
+    if (
+      s.open(0, 1) &&
+      !s.is(0, 1, k.climb | k.ledge | k.water) &&
+      !s.is(-1, 1, k.climb) &&
+      !s.is(1, 1, k.climb)
+    ) {
       const room = hanging(s, below)
       if (s.chance() < spikes) {
         for (let n = 0; n < 2; n++) {
@@ -223,7 +234,15 @@ export function growth({
       }
       roof?.(b, s, k, scene)
     }
-    if (s.open(0, -1) && !s.is(0, -1, k.water | k.thorn)) floor?.(b, s, k, scene)
+    // Keep the last foothold and the floor at the foot of a ladder legible.
+    if (
+      s.open(0, -1) &&
+      !s.is(0, -1, k.water | k.thorn | k.climb | k.ledge) &&
+      !s.is(0, -2, k.climb) &&
+      !s.open(-1, 0) &&
+      !s.open(1, 0)
+    )
+      floor?.(b, s, k, scene)
   }
   pass.along = below
   pass.across = 3

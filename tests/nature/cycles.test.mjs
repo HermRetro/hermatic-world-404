@@ -13,7 +13,7 @@ import { loadProgress, saveProgress } from '../../src/game/progress.js'
 import { weather } from '../../src/nature/weather.js'
 import { Batch, stride } from '@hermretro/hermatic-engine/rendering/batch'
 
-test('The clock starts when play does, cycles in 30 minutes, and stops on victory', () => {
+test('The clock starts when play does, cycles in 30 minutes, and keeps going after restoration', () => {
   const g = newGame()
   advance(g, {})
   assert.equal(g.world.ticks, 0)
@@ -26,11 +26,11 @@ test('The clock starts when play does, cycles in 30 minutes, and stops on victor
   advance(g, {})
   assert.equal(g.world.zones[1].hour, sunsetHour)
   assert.equal(g.world.zones[1].day, 1)
-  g.phase = 'won'
+  g.restored = true
   advance(g, {})
-  assert.equal(g.world.ticks, 216000)
+  assert.equal(g.world.ticks, 216001)
   respawn(g)
-  assert.equal(g.world.ticks, 216000)
+  assert.equal(g.world.ticks, 216001)
 })
 
 test('Fronts cross zones, accumulate snow and wet ground and reveal every phenomenon naturally', () => {
@@ -203,7 +203,7 @@ for (const gate of thresholds)
     assert.equal(g.hero.y, place.trail === hollow ? east.surface(outside) : floorAt(outside))
     assert.equal(g.trail, place.trail)
     assert.equal(action(g), 'Enter')
-    assert.equal(g.coins.size, 0)
+    assert.equal(g.carts.size, 0)
     assert.equal(g.fires.size, 1)
     let data
     const store = {

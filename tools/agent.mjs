@@ -5,7 +5,7 @@ import { readFileSync, realpathSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
 import { limit, writeMap } from '@hermretro/hermatic-engine/editor/server'
-import { canShape, compile, lockedCoin, pathOf, sizes, styles } from '../editor/model.js'
+import { canShape, compile, pathOf, sizes, styles } from '../editor/model.js'
 import { regions } from '../src/trails/regions/index.js'
 
 const filename = fileURLToPath(new URL('../src/trails/design.json', import.meta.url))
@@ -20,7 +20,6 @@ function summary(map) {
   return {
     start: map.start.key,
     summit: map.summit.key,
-    coins: map.totalCoins,
     camps: map.camps.map((p) => p.key),
     points: map.ledges.length,
     paths: Array.from(map.surfaces.values(), ({ id, trail, left, right }) => ({
@@ -70,13 +69,11 @@ function query(doc, { x, radius = 220 }) {
       path: pathOf(p),
       x: p.x,
       y: p.y,
-      coin: p.coin,
       camp: p.camp,
       access: p.access || null,
       passage: p.door === null ? null : map.ledges[p.door].key,
       editable: {
         y: canShape(p, map),
-        coin: !lockedCoin(p),
         camp: !p.trail && p !== map.start && !p.flag,
       },
     })),

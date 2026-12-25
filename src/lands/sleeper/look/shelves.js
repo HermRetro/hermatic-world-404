@@ -1,3 +1,4 @@
+import { shoe } from '../../../art/joinery.js'
 import { ink } from '../../../art/brush.js'
 import { colAt, rowAt } from './places.js'
 
@@ -30,7 +31,7 @@ function rack(b, s, k, tones) {
   for (const side of [-1, 1])
     if (!same(s, k, side) && s.open(side, 0)) {
       b.d(ink, x + side * 8 - (side > 0 ? 1 : 0), y - 1, 1, 8)
-      b.d('#ffcc87', x + side * 7 - (side > 0 ? 1 : 0), y - 3, 2, 3)
+      shoe(b.d, x, y, side, light)
     }
 }
 
@@ -59,13 +60,14 @@ function bough(b, s, k) {
   }
 }
 
-function iron(b, s) {
+function iron(b, s, k) {
   const { x, y } = s
   const l = x - 8
   b.d(ink, l, y - 1, 16, 7)
   b.d('#4d5a86', l, y, 16, 4)
   b.d('#a9b4c4', l, y, 16, 1)
   for (let u = 2; u < 16; u += 5) b.d(ink, l + u, y + 2, 2, 2)
+  for (const side of [-1, 1]) if (!same(s, k, side) && s.open(side, 0)) shoe(b.d, x, y, side, '#cadbe1')
 }
 
 // Two hampers with straps, one on the other: the way up to the racks.
@@ -93,7 +95,7 @@ export function shelves(b, s, k) {
   if (!s.is(0, 0, k.ledge)) return
   const [col, row] = [colAt(s.x), rowAt(s.y + 1)]
   if (col >= 159 && col <= 169 && row < 34) return bough(b, s, k)
-  if (row > 34 || col > 380 || col < 9) return iron(b, s)
+  if (row > 34 || col > 380 || col < 9) return iron(b, s, k)
   if (row === 31 && col > 42 && col < 78) return hampers(b, s, k)
   const gallery = row === 28 || row === 27 || row === 26
   rack(

@@ -11,7 +11,6 @@ export default {
     [-530, -589, -633, -633],
   ],
   camps: [80],
-  extraCoins: [],
   trails: [],
   passages: [],
   bells: [],

@@ -1,3 +1,5 @@
+@import './field-notes.css';
+
 @font-face {
   font-family: Retro;
   src: url(/assets/hermretro-pixel.ttf) format('truetype');
@@ -100,16 +102,6 @@ svg {
   fill: currentColor;
   shape-rendering: crispEdges;
 }
-#score {
-  display: flex;
-  align-items: center;
-  gap: 1.2cqh;
-  font-size: 3.9cqh;
-}
-#score svg {
-  width: 3.6cqh;
-  height: 4.25cqh;
-}
 #night #sun {
   display: none;
 }
@@ -190,14 +182,6 @@ svg {
   font-size: 5.15cqw;
   top: max(3.8%, env(safe-area-inset-top));
   gap: 1.5cqw;
-}
-#scene.phone #score {
-  font-size: 5.5cqw;
-  gap: 1.4cqw;
-}
-#scene.phone #score svg {
-  width: 5.2cqw;
-  height: 6.5cqw;
 }
 #scene.phone #hud button {
   width: 8.5cqw;
@@ -300,15 +284,12 @@ svg {
   left: 3%;
   right: 3%;
 }
-#scene.phone #score {
-  font-size: 4.6cqw;
-  gap: 0.6cqw;
-}
 #hud button#map {
   order: 1;
 }
 #area {
   position: absolute;
+  z-index: 2;
   top: 15%;
   left: 50%;
   transform: translateX(-50%);
@@ -531,19 +512,6 @@ svg {
 #choices button:hover {
   color: #1e1a35;
   background: var(--amber);
-}
-#scene.phone.won #journal {
-  margin-top: max(8dvh, env(safe-area-inset-top));
-}
-#scene.won #journal {
-  width: max-content;
-  margin: 12dvh auto auto;
-}
-#scene.won #journal::backdrop {
-  background: none;
-}
-#scene.won #journal h2 {
-  color: #ffdc92;
 }
 /* On a very tall screen the letters grow with it, and so does what stands beside them. */
 @media (min-height: 1200px) {

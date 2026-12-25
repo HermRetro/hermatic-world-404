@@ -20,15 +20,9 @@ export const {
   bells,
   start,
   summit,
-  totalCoins,
   camps,
-  coinX,
-  coinY,
   nearest,
   floorAt,
-  cabinCoin,
-  poolCoin,
-  bridgeCoin,
 } = buildAtlas(regions, design.points)
 
 export const spawnX = start.x + 23
@@ -39,7 +33,7 @@ export const branches = trails.map(({ name }) => {
 })
 export const nearbyBranches = indexBySpan(branches, (b) => [b.left, b.right])
 export const nearbyShafts = indexBySpan(shafts, (s) => [s.x, s.x])
-// A hidden pickup can be far from the location that owns its discovery.
-const footprint = (p) => [Math.min(p.x, coinX(p)), Math.max(p.x, coinX(p))]
+// Movement and painting have different ranges and keep independent strip caches.
+const footprint = (p) => [p.x, p.x]
 export const nearbyLocations = indexBySpan(ledges, footprint)
 export const sceneryLocations = indexBySpan(ledges, footprint)

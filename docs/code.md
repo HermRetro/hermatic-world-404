@@ -12,6 +12,7 @@ src/
   page/                the running page: loop, keyboard and touch, journal, maps, shelf, reader, styles
   native/              display, keys and layers of the desktop player
   game/                one game: rules of a step, saves and how they are joined, what counts as complete
+    notes.js           what a field note holds and how two copies of the journal are joined
   character/           the girl: figure, poses, stances, clothes and what she does when nobody asks
                        anything of her
   scene/               one picture of the game: camera, title, crossings, order of the layers
@@ -38,6 +39,9 @@ src/lands/
   index.js             what the game calls: wake, near, explore, visit
   scene.js             paints every land in sight, in the order of the layers
   map.js charted.js    the map of everywhere, and what is drawn on it once she has been there
+  fieldbook.js         the pages she adds herself, kept in the same order on the page and the desktop
+  sketchbook.js        the pencils and the little copy of each drawing on a pin or a picture frame
+  pins.js              where her pins sit on the maps and how the threads run between them
   fires.js odds.js     every fire of the lands; the nineteen odd things
   lists.js letters.js  what the lands agreed on and the kit is handed; the postman's rounds
   notices.js           what she has seen and left standing, for the map
@@ -47,6 +51,8 @@ src/lands/
   stops/               every stop of everything that travels, and their pictures
   sound/               all that is heard: feet, air of places, tunes, players; voices/ what things sound like
   road/                the old trails as a land: its things have no rooms
+    footsteps.js       the stretches of grass she treads down and the places she likes to sit
+    second-post.js     when a reply comes to the cabin
     vehicles/          what carries her through the rock from one old mouth to the other, one file for each
     pockets/           what lies in the hollows beside those ways
     homes/             what has fallen out of the road, what each piece mends, and the picture in the cabin

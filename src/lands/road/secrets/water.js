@@ -53,24 +53,25 @@ const lakelamps = {
     }
   },
 }
-/** A little wheel under the thin fall. It has turned for nothing for years. */
-const wheel = {
+// The narrow spring feeds the generator. The lip ends just above its paddles.
+const sluice = {
   layer: -1,
-  atop(it, b, w, t) {
-    const { d, disk } = b
-    const [x, y] = [R(it.x), R(it.y) - 12]
-    disk(ink, x, y, 11)
-    disk('#4a2f3f', x, y, 9)
-    disk(ink, x, y, 6)
-    const turn = w.reduced ? 0.3 : t * 2.4
-    for (let n = 0; n < 6; n++) {
-      const a = turn + (n * Math.PI) / 3
-      const [u, v] = [Math.cos(a), Math.sin(a)]
-      b.line('#a45658', x, y, x + 9 * u, y + 9 * v, 1)
-      d('#d48a59', x + 9 * u - 1, y + 9 * v - 1, 3, 3)
+  paint(it, b, w, t) {
+    const { d } = b
+    const x = it.x,
+      y = it.y - 43
+    d(ink, x - 4, y - 4, 9, 47)
+    d('#654055', x - 3, y, 7, 42)
+    d('#aa6055', x - 3, y, 2, 42)
+    d(ink, x - 9, y - 7, 17, 8)
+    d('#ae6552', x - 8, y - 5, 15, 4)
+    d(peach, x - 8, y - 5, 15)
+    d('#4f9aa0', x - 5, y - 10, 7, 20)
+    for (let i = 0; i < 3; i++) {
+      const drop = w.reduced ? 0 : R((t * 43 + 5 * i) % 10)
+      d('#a5f3ee', x - 5 + 3 * i, y - 10 + drop, 1, 9)
     }
-    disk(peach, x, y, 1)
-    d(ink, x - 1, y + 10, 3, 5)
+    d('#c2efdf', x - 7, y + 8, 11, 2)
   },
 }
 
@@ -116,7 +117,7 @@ const fish = {
 
 export const waterFinds = [
   { kind: lakelamps, id: 'lakelamps', x: 1190, y: level, w: east - west, h: 30, free: true },
-  { kind: wheel, id: 'fall-wheel', x: 1204, y: at(1204) + 1, w: 24, h: 26 },
+  { kind: sluice, id: 'fall-wheel', x: 1171, y: at(1171), w: 20, h: 54 },
   socket({ id: 'fall-power', gives: 'power', look: 'generator', x: 1182, y: at(1182) }),
   socket({ id: 'lake-socket', takes: 'power', sets: 'lake-power', look: 'post', x: 1112, y: at(1112) }),
   { kind: fish, id: 'fish', x: 8195, y: at(8195), w: 120, h: 130 },

@@ -2,6 +2,7 @@ import { pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { ledges, floorAt, regions, camps } from '../trails/atlas.js'
 import { floors, chamber } from '../trails/regions/lantern-hollow.js'
 import { charted, namesAt, roomOf } from './charted.js'
+import { pins } from './pins.js'
 import { noticed } from './notices.js'
 import { size, wide, tall } from './kit/tiles.js'
 
@@ -45,6 +46,7 @@ function edges(g, lands) {
       take(p.left, p.y)
       take(p.right, p.y)
     }
+  for (const entry of g.notes?.entries ?? []) take(entry.x, entry.y)
   return reach
 }
 
@@ -111,7 +113,7 @@ const signs = {
  * Draws the world around a place into a canvas.
  * @param {{ x: number, y: number, zoom: number }} look world pixels in the middle, map pixels per square
  */
-export function worldMap(g, cv, look) {
+export function worldMap(g, cv, look, selection = {}) {
   const w = g.wild
   const { zoom } = look
   const { width, height } = cv
@@ -165,4 +167,5 @@ export function worldMap(g, cv, look) {
   const { x, y } = herPlace(g)
   for (let j = 0; j < 9; j++) dot(night, X(x) - 8 + j, Y(y) - 14 + j, 17 - 2 * j, 1)
   for (let j = 0; j < 7; j++) dot('#ffffff', X(x) - 6 + j, Y(y) - 13 + j, 13 - 2 * j, 1)
+  return pins(g, cv, X, Y, selection)
 }

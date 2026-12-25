@@ -6,6 +6,7 @@ import { lamp } from '../../kit/parts/lamps/lamp.js'
 import { toy } from '../../kit/parts/toy.js'
 import { prompts } from '../../words.js'
 import { murmurs } from '../texts.js'
+import { flowers } from './pot.js'
 import { box, cloth, dial, ink, iron, paper, piece, R, wood } from './tones.js'
 
 // Where somebody listens: a bed among receivers, papers full of stars, and a telescope that points at the kettle.
@@ -94,6 +95,7 @@ const receivers = {
   light: (it, w) => ({ x: it.x, y: it.y - 44, radius: w.on(it.land, 'carrier') ? 110 : 56 }),
   paint(it, { d, ctx }, w, t) {
     shelves(ctx, it.x, it.y)
+    if (w.found.has('deadair/flowers')) flowers(ctx, it.x + 47, it.y - 35)
     const [left, top] = [R(it.x) - wide / 2, R(it.y) - tall]
     const sends = w.on(it.land, 'carrier')
     for (const [n, [x, y, wd]] of cases.entries()) {

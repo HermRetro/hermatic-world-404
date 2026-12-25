@@ -9,7 +9,7 @@ import { nearestSite } from './journey.js'
 import { flash } from './signal.js'
 import { wildlife, transport } from './art/actors.js'
 import { edge, lamp, waymark, bench } from './art/ground.js'
-import { ferry } from './landing.js'
+import { ferry, platform } from './landing.js'
 import { anchor, berth } from './travel.js'
 import { boarding, wake } from './art/actors/boarding.js'
 import { paintLeft } from '../lands/road/keepsakes.js'
@@ -123,17 +123,27 @@ function stations(ctx, g, f, state, boat) {
         break
       case 'board':
         if (zone.ride === 'glider') {
+          platform(b, x, (u) => ground(site.x + u))
           for (const offset of [-13, 13]) {
             const foot = ground(site.x + offset)
             b.post(x + offset, foot, foot - y + 21)
+            d(peach, x + offset - 3, y - 21, 7, 2)
           }
-          d(ink, x - 19, y - 18, 39, 4)
-          d(peach, x - 18, y - 18, 37)
         }
         if (zone.ride === 'boat') {
-          const end = site.x < 720 ? 415 : 1010
-          d(ink, Math.min(site.x, end) - ox - 3, y, Math.abs(site.x - end) + 7, 5)
-          d(peach, Math.min(site.x, end) - ox - 3, y, Math.abs(site.x - end) + 7)
+          const side = site.x < 720 ? 1 : -1
+          const end = x + side * 19
+          // The piles end in the water. A brace runs back into the bank.
+          b.post(end, y + 15, 24)
+          line(ink, x, y + 2, end, y + 14, 4)
+          line('#925053', x, y + 2, end, y + 14, 2)
+          platform(b, x + side * 6, () => y)
+          d(peach, end - 3, y - 8, 7, 2)
+          d('#8bbdcc', end - 6, y + 16, 14)
+        }
+        if (zone.ride === 'train') {
+          const side = site.x < 720 ? -1 : 1
+          platform(b, x + side * 15, (u) => ground(site.x + side * 15 + u))
         }
         if (boat || ride) break
         if (zone.ride === 'train' && Math.sign(site.x - width / 2) !== Math.sign(hero.x - width / 2))

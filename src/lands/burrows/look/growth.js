@@ -1,3 +1,4 @@
+import { grip, ropeEnd } from '../../../art/joinery.js'
 import { ink } from '../../../art/brush.js'
 import { fittings, growth, sling } from '../../kit/paint/fittings.js'
 import { buried } from './buried.js'
@@ -48,13 +49,9 @@ const climbing = (pegged) => (b, s, k) => {
   const { x, y } = s
   if (!pegged(s)) {
     sling(b, x, y, y + 16)
-    if (s.row % 3 === 0) {
-      b.d(ink, x - 3, y + 4, 6, 5)
-      b.d(bark[3], x - 2, y + 5, 4, 3)
-      b.d('#ffcc87', x - 2, y + 5, 3, 1)
-    }
     if (!s.open(0, -1)) b.d(ink, x - 4, y - 2, 8, 4)
-    if (!s.is(0, 1, k.climb) && s.open(0, 1)) b.d('#ffcc87', x - 1, y + 14, 2, 5)
+    if (!s.is(0, 1, k.climb) && s.open(0, 1)) ropeEnd(b.d, x, y + 16)
+    else if (s.row % 2) grip(b.d, x, y + 4)
     return
   }
   const bow = (v) => 2 * Math.sin(v * 0.05)

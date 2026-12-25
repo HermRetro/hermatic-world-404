@@ -1,3 +1,4 @@
+import { joinNotes } from './notes.js'
 import { rules } from '../stream/rules.js'
 
 // What a page writes into the save. Another page may have the same game open, or a newer version may have
@@ -50,8 +51,8 @@ const country = (theirs, before, now) => {
 }
 
 const fields = {
+  notes: joinNotes,
   errands: names,
-  coins: names,
   carts: names,
   fires: names,
   seen: names,

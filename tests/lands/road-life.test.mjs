@@ -34,7 +34,7 @@ test('Nell goes round the road once a day, on the ground, whatever is shut', () 
     [4, null],
     [10, -1300],
     [12.9, 1880],
-    [14.5, 3410],
+    [14.5, 3460],
     [17.4, null],
   ]) {
     on(hour)

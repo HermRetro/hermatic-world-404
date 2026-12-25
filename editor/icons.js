@@ -3,7 +3,6 @@ import { habitatSizes } from '../src/nature/simulation.js'
 import { brush, ink, peach, cream } from '../src/art/brush.js'
 import { drawProp } from '../src/trails/scenery/props.js'
 import { stag, kingfisher } from '../src/trails/scenery/wildlife.js'
-import { coinsArt } from '../src/scene/coins.js'
 
 const paths = {
   undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
@@ -79,10 +78,7 @@ export function stamp(kind) {
   c.height = 34
   const ctx = c.getContext('2d'),
     b = brush(ctx)
-  if (kind === 'coin') {
-    ctx.imageSmoothingEnabled = false
-    ctx.drawImage(coinsArt[0], 17, 3, 20, 28)
-  } else if (kind === 'camp') {
+  if (kind === 'camp') {
     for (const i of [-1, 1]) b.line('#c17d64', 27 - i * 10, 26, 27 + i * 10, 30, 4)
     for (const [x, y, r, h, col] of [
       [27, 17, 8, 9, '#eb6545'],

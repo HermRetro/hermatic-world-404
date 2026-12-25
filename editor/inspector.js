@@ -1,4 +1,4 @@
-import { animals, columnOf, lockedCoin, pathOf, removeTrail, styles, uid } from './model.js'
+import { animals, columnOf, pathOf, removeTrail, styles, uid } from './model.js'
 import { regions } from '../src/trails/regions/index.js'
 import { mechanisms } from '../src/trails/regions/hollow-layout.js'
 import { span } from '@hermretro/hermatic-engine/core/geometry'
@@ -15,7 +15,6 @@ export const tools = {
   start: 'Start',
 }
 export const labels = {
-  coin: 'Coin',
   camp: 'Campfire',
   pine: 'Pine',
   flowers: 'Flowers',
@@ -92,7 +91,7 @@ export function buildUI(state, commands) {
       b.append(el('span', String(p.x)))
       $('placed').append(b)
     }
-    $('totals').textContent = map.totalCoins + ' coins · ' + map.camps.length + ' fires'
+    $('totals').textContent = map.camps.length + ' fires'
   }
   const panel = $('properties')
   function title(name) {
@@ -197,7 +196,6 @@ export function buildUI(state, commands) {
       panel.append(location)
       const patch = (props) => edit((d) => pointChange(d, p, props))
       if (node.editable) field('Elevation', p.y, (y) => patch({ y }))
-      if (!lockedCoin(p)) field('Coin', p.coin, (coin) => patch({ coin }))
       if (!p.trail && !p.flag && p !== map.start) field('Campfire', p.camp, (camp) => patch({ camp }))
       if (doc.points[p.key]) action('Reset point', () => edit((d) => delete d.points[p.key]))
       if (p.door !== null) {

@@ -1,6 +1,6 @@
 import { brush, ink, cream, peach, rose } from '../../art/brush.js'
 import { crossing } from '../travel.js'
-import { width } from '../routes.js'
+import { markers, width } from '../routes.js'
 import { subsoil } from './subsoil.js'
 
 const moss = {
@@ -27,6 +27,8 @@ export function edge(ctx, zone, H) {
 function bank(b, zone, H, start, end) {
   const { d, rnd, tuft } = b
   const [rim, earth] = moss[zone.id]
+  const stops = markers(zone)
+  const repair = stops.find((s) => s.kind === 'repair').x
   for (let x = start; x < end; x++) {
     const y = Math.round(zone.ground(x))
     const dip = 6 + Math.sin(x / 21) * 4 + Math.sin(x / 9) * 3
@@ -37,7 +39,8 @@ function bank(b, zone, H, start, end) {
     d(earth, x, y, 1, 2 + rnd() * 3)
     d(rim, x, y, 1, 1 + (rnd() > 0.72 ? 1 : 0))
     if (rnd() < 0.12) d(earth, x, y + 5 + rnd() * 8, 1 + rnd() * 3)
-    if (rnd() < 0.075) d(rim, x, y - 1 - rnd() * 3, 1, 2)
+    const clear = stops.some((s) => Math.abs(x - s.x) < 26)
+    if (!clear && rnd() < 0.075) d(rim, x, y - 1 - rnd() * 3, 1, 2)
     if (zone.id === 'frost') {
       d('#51668b', x, y + 4, 1, 5 + Math.sin(x / 10) * 2)
       d('#768fb4', x, y + 3, 1, 3)
@@ -49,7 +52,7 @@ function bank(b, zone, H, start, end) {
       if (Math.sin(x / 27) > 0.15) d('#533550', x, v + 7 + Math.sin(x / 19) * 3, 1, 2)
     }
     const rail = zone.id === 'rail' && x >= 315 && x <= 1210
-    if (rnd() < 0.032 && zone.id !== 'frost' && !rail) {
+    if (!clear && rnd() < 0.032 && zone.id !== 'frost' && !rail) {
       if (zone.id === 'drowned' || zone.id === 'root') {
         for (let i = 0; i < 3; i++) {
           const h = 3 + rnd() * 11
@@ -60,6 +63,14 @@ function bank(b, zone, H, start, end) {
         d(earth, x - 1, y - 2, 4, 2)
         d(rim, x, y - 3, 2)
       } else tuft(x, y, 4)
+    }
+    // Worn paving leads to the working face of the landmark. Keep the
+    // rail itself continuous through the station.
+    const step = Math.abs(x - repair)
+    if (!rail && step < 36 && step % 9 < 8) {
+      d('#382941', x, y + 1, 1, 4)
+      d(earth, x, y, 1, 4)
+      d(rim, x, y, 1, step < 16 ? 2 : 1)
     }
     if (rail) {
       d('#211c33', x, y - 1, 1, 6)

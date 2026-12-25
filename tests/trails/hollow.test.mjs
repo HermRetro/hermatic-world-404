@@ -60,13 +60,13 @@ function descend() {
 
 test('Bridge, waterfall and Sunken Wharf connect through the hollow without warps or stray rewards', () => {
   const g = descend()
-  const coins = g.coins.size
+  const before = new Set(g.carts)
   walk(g, 697)
   run(g, 60, { right: true })
   assert.equal(g.hero.x, boards.left - heroSize.half)
   use(g, 'Break')
   walk(g, 825)
-  assert.equal(g.coins.size, coins)
+  assert.deepEqual(g.carts, before)
   use(g, 'Down')
   assert.equal(g.trail, wharf)
   use(g, 'Climb', { upTap: true })

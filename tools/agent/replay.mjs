@@ -1,5 +1,5 @@
 import { advance, newGame, action, percent, step } from '../../src/game/index.js'
-import { regions, totalCoins } from '../../src/trails/atlas.js'
+import { regions } from '../../src/trails/atlas.js'
 import { setTime } from '../../src/nature/simulation.js'
 
 function snapshot(game, tick) {
@@ -28,7 +28,7 @@ function snapshot(game, tick) {
     action: action(game),
     camp: game.checkpoint.key,
     phase: game.phase,
-    coins: game.coins.size,
+    cartridges: game.carts.size,
     progress: percent(game),
   }
 }
@@ -53,7 +53,6 @@ export function replay({ route, hour }) {
     game,
     report: {
       ticksPerSecond: 1 / step,
-      totalCoins,
       checkpoints,
       events,
       errands: [...game.errands],
