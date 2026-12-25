@@ -11,13 +11,14 @@ const colOf = (it) => (it.x - left) / size
 const rowOf = (it) => (it.y - top) / size
 
 /** She stands in a hill as in a save: with the middle of her in `col`, on the floor `row`. */
-function hill(n, col, row, { answered = false, sips = 0, ...more } = {}) {
+function hill(n, col, row, { answered = false, sips = 0, face = 1, ...more } = {}) {
   const world = open('samehill', {
     x: left + col * size + size / 2,
     y: top + row * size,
     ...more,
     kept: { hill: n, answered, sips, ...more.kept },
   })
+  world.h.dir = face
   world.run('', 80)
   return world
 }
@@ -269,15 +270,36 @@ test('IV: with her back to it she waits with Down held, and it carries her home'
   assert.ok(!h.ride)
 })
 
-test('IV: stepping up to it from the front, it moves aside, and E finds nobody to sit on', () => {
-  const world = hill(4, 136, 20)
+test('IV: she walks past it like past any bench, and then it comes', () => {
+  const world = hill(4, 176, 28, { face: -1 })
   const bench = world.thing('bench')
-  const x = bench.x
-  world.run('right', 80)
+  const { x } = bench
+  assert.ok(walk(world, 139))
+  assert.equal(bench.x, x)
+  assert.ok(walk(world, 126))
+  world.run('', 200)
+  assert.ok(bench.x < x - 40)
+})
+
+test('IV: stepping up to it from the front, it moves aside, and E finds nobody to sit on', () => {
+  const world = hill(4, 140, 20)
+  const bench = world.thing('bench')
+  assert.ok(walk(world, 131))
+  world.run('', 240)
+  world.run('right', 2)
+  world.run('', 20)
+  const { x } = bench
+  world.run('right', 30, () => bench.away)
+  assert.ok(bench.away)
+  world.run('', 90)
+  assert.ok(bench.x > x + 30, 'at ' + colOf(bench))
   world.run('use', 1)
-  world.run('', 120)
   assert.ok(!world.h.ride)
-  assert.ok(Math.abs(bench.x - x) > 16, 'at ' + colOf(bench))
+  // Whoever goes on driving it has it behind her.
+  world.run('right', 90)
+  world.run('', 10)
+  world.run('right', 120)
+  assert.ok(bench.x < world.h.x, `she ${colOf(world.h)}, bench ${colOf(bench)}`)
   assert.deepEqual(state(world), [4, false])
 })
 
@@ -556,7 +578,8 @@ test('IV: it does not leave the ring, and is there again for whoever comes back'
   world.run('', 2400)
   assert.ok(colOf(bench) < 180, 'bench at ' + colOf(bench))
   assert.ok(walk(world, 176))
-  world.run('right', 2)
+  // With her back to it, on whichever side of her it is now.
+  world.run(bench.x > world.h.x ? 'left' : 'right', 2)
   assert.ok(world.run('down', 4000, () => world.land.kept.answered))
 })
 

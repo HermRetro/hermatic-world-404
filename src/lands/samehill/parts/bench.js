@@ -1,10 +1,10 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { holderOf } from '../../kit/parts/loads/load.js'
 import { at } from '../../kit/place.js'
 import { east, keepNear, sight, under, west } from '../fold.js'
 import { answered, touched } from '../puzzles/answer.js'
 import { isRight, righted } from '../puzzles/as-it-was.js'
 import { drawBench, drawFallen, seat, wide } from './bench-art.js'
+import { bring, tread } from './bench-guests.js'
 import { wayOf } from './bench-way.js'
 import { placeIn } from './thrice.js'
 
@@ -46,32 +46,18 @@ const placeOf = (land, hill) => (lying(land, hill) ? xAt(land, fallen) : homeOf(
 function goHome(it, hill = it.land.kept.hill, x = placeOf(it.land, hill)) {
   put(it, x)
   const mode = lying(it.land, hill) ? 'lies' : 'stands'
-  Object.assign(it, { mode, gait: 0, still: 9, raised: false, away: null, owed: 0, faded: 9 })
+  Object.assign(it, {
+    mode,
+    gait: 0,
+    still: 9,
+    raised: false,
+    away: null,
+    owed: 0,
+    faded: 9,
+    roused: false,
+    shied: -9,
+  })
   it.dressed = hill
-}
-
-/** What lies on it comes along wherever it goes. `x` and `y` are where it has stood before this step. */
-function bring(it, w, x, y) {
-  const rests = it.x === x && it.y === y
-  if (rests && it.still > 0.2) it.guests = null
-  if (rests && !it.guests) return
-  it.guests ??= w.awake
-    .filter((one) => one.under === it && one.what)
-    .map((one) => ({ one, off: one.seatX ?? R(one.x - x) }))
-  it.guests = it.guests.filter(({ one }) => one !== w.carried && !one.gone && !holderOf(one))
-  for (const { one, off } of it.guests)
-    Object.assign(one, { x: R(it.x) + off, y: it.y - seat, vx: 0, vy: 0, under: it })
-}
-
-/** One of its feet comes down: `loud` is how hard. */
-function tread(it, w, long, loud) {
-  if (Math.floor(it.gait / long) === it.beat) return
-  it.beat = Math.floor(it.gait / long)
-  w.noise('wood', it.x, it.y, { volume: loud })
-  for (const { one } of it.guests ?? []) {
-    one.slipY = w.reduced ? 0 : -2
-    w.noise(one.name === 'cup' ? 'porcelain' : 'cloth', one.x, one.y, { volume: loud * 0.6 })
-  }
 }
 
 const rider = (it, w) => w.hero.ride?.bench === it
@@ -92,12 +78,14 @@ const creak = (it, w, range = 200) => w.call('creak', it.x, it.y - 10, it, range
 
 // ---- the fourth hill
 
-/** It jumps aside, or over her where the ring ends. */
+/** It jumps aside. Whoever keeps coming, or has driven it to the end of the ring, it jumps over. */
 function shy(it, w, h) {
   const way = Math.sign(it.x - h.x) || -h.dir
   let x = it.x + way * hop * 1.5
   const col = (x - it.land.left) / size
-  if (col < west - 14 || col > east + 14) x = h.x - way * (behind + 8)
+  const driven = w.time - it.shied < 1.6
+  it.shied = driven ? -9 : w.time
+  if (driven || col < west - 14 || col > east + 14) x = h.x - way * (behind + 8)
   it.away = { from: it.x, x, u: 0, over: Math.abs(x - it.x) > 60 ? 40 : 12 }
   if (h.ground === it) {
     h.ground = null
@@ -133,6 +121,7 @@ function follow(it, w, h, dt) {
   if (!land.state.inside && next > xAt(land, east) - size - wide / 2) return halt(it)
   if (it.mode === 'stands' && it.still > 0.4) creak(it, w, 260)
   it.mode = asked ? 'comes' : 'follows'
+  it.roused = true
   it.way = way
   it.still = 0
   it.raised = false
@@ -180,7 +169,8 @@ function roam(it, w, dt) {
   if (it.hops > 0 && it.hops < 1 && it.mode === 'stands') return walk(it, w, it.way * 90 * dt)
   if (col > 79 && facing(it, h) && upThere(it.land, h) && !h.ride) {
     const near = Math.abs(it.x - h.x) < close && Math.abs(h.y - it.y) < 50
-    if (near && (h.vx || h.ground === it)) return shy(it, w, h)
+    // As long as it has not set out after her it is a bench, and lets her go by.
+    if (near && (h.vx || h.ground === it) && (it.roused || h.ground === it)) return shy(it, w, h)
     return halt(it)
   }
   if (h.ground === it) return shy(it, w, h)
