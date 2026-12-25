@@ -320,6 +320,10 @@ test('IV: the cup rides along on it, down both banks, over the foldline and home
   assert.ok(world.run('down', 2400, () => world.land.kept.answered))
   world.run('', 120)
   assert.deepEqual(there(), at)
+  // Also when the game begins with it already on its way.
+  const late = hill(4, 107, 28, { face: -1 })
+  assert.ok(late.thing('bench').roused)
+  assert.ok(Math.abs(late.thing('bench').x - late.thing('cup').x - size) < 3)
   // It can still be taken from there.
   world.run('left', 2)
   walk(world, colOf(cup) + 0.4)

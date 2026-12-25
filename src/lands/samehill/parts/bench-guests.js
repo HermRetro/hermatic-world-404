@@ -9,9 +9,10 @@ export function bring(it, w, x, y) {
   const rests = it.x === x && it.y === y
   if (rests && it.still > 0.2) it.guests = null
   if (rests && !it.guests) return
-  it.guests ??= w.awake
-    .filter((one) => one.under === it && one.what)
-    .map((one) => ({ one, off: one.seatX ?? R(one.x - x) }))
+  if (!it.guests?.length)
+    it.guests = w.awake
+      .filter((one) => one.under === it && one.what)
+      .map((one) => ({ one, off: one.seatX ?? R(one.x - x) }))
   it.guests = it.guests.filter(({ one }) => one !== w.carried && !one.gone && !holderOf(one))
   for (const { one, off } of it.guests)
     Object.assign(one, { x: R(it.x) + off, y: it.y - seat, vx: 0, vy: 0, under: it })
