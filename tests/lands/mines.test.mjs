@@ -223,7 +223,7 @@ test('Seven leaves lead from the causeway through the grating into the Lamp Room
   assert.ok(been(result, guarded['the Lamp Room']))
   const { w, h, run } = open('mines', at(64, 14))
   run('', 30)
-  run('right', 120)
+  run('right', 60)
   run('down', 3)
   run('', 120)
   assert.equal(where(h), '70,14', 'shut it bears her')
