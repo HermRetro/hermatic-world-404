@@ -1,5 +1,7 @@
+import { brush } from '../../art/brush.js'
 import { backdrop } from '../kit/behind/index.js'
 import { layers, ownCountry } from './behind.js'
+import { paintFarHouse, stepFarHouse } from './parts/farhouse.js'
 import { fogs } from './fog.js'
 import { fresh, page, step } from './house.js'
 import { lights } from './lights.js'
@@ -19,7 +21,10 @@ export default {
   rooms,
   look: {
     ...look,
-    backdrop: (ctx, scene) => ownCountry(ctx, scene, () => behind.paint(ctx, scene)),
+    backdrop: (ctx, scene) => ownCountry(ctx, scene, () => {
+        behind.paint(ctx, scene)
+        paintFarHouse(brush(ctx), scene.land, scene.g.hero, scene.w, scene.t)
+      }),
     front: behind.front,
     screen: fogs,
   },
@@ -30,5 +35,6 @@ export default {
   step(land, w, dt) {
     behind.step(land, w, dt)
     step(land, w)
+    stepFarHouse(land, w, dt)
   },
 }

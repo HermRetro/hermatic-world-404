@@ -1,4 +1,5 @@
 import { fogfield } from '../kit/screen/effects.js'
+import { farWindows } from './parts/farhouse.js'
 import { clearing, fogOver } from './parts/sight.js'
 
 // Two places where the fog never lifts, whatever the sky does elsewhere. The weather of the land comes on top.
@@ -6,17 +7,26 @@ const x = (col) => -8400 + col * 16
 const y = (row) => -316 + row * 16
 const tones = ['#566a6d', '#82948c', '#33454f']
 
-// Within the walls of the house the air is clear.
-const indoors = (h) => h.x > x(92) && h.x < x(110) && h.y > y(6) && h.y < y(25)
+// The lid goes up with the first knock, in as long as it takes, and never comes down again.
+const lid = (w, land) => {
+  if (!land.kept.house) return 1
+  const { unveiled } = land.state
+  return unveiled === undefined ? 0 : Math.max(0, 1 - (w.time - unveiled) / 2.6)
+}
 
 // What comes with a front of fog, or by order. It lies on the air and never on the water: whoever wants to see
 // far looks down. The bell makes a hole in it, which is a row of round ones, one beside the other.
-function front({ w, land }) {
+function front({ g, w, land }) {
   const hole = clearing(land, w)
   const clear = []
   if (hole)
     for (let u = -Math.min(hole.reach, 900); u <= Math.min(hole.reach, 900); u += 150)
       clear.push({ x: hole.x + u, y: y(24), r: 170 })
+  // Two lit windows far off are seen through it, and no more of the house than what stands round them.
+  const far = farWindows(land, g.hero)
+  if (far) clear.push(far)
+  // Whatever the weather does, the house stays where it is.
+  if (land.kept.house) for (const col of [95, 101, 106]) clear.push({ x: x(col), y: y(17), r: 110 })
   return fogfield({
     id: 'front',
     tones,
@@ -32,7 +42,7 @@ function front({ w, land }) {
 }
 
 export const fogs = ({ g, w, land }) => [
-  front({ w, land }),
+  front({ g, w, land }),
   // Behind the hill, where the road ends. It goes on into Same Hill, so it does not end at the border.
   fogfield({
     id: 'hill',
@@ -53,7 +63,7 @@ export const fogs = ({ g, w, land }) => [
     thick: 0.94,
     edge: 128,
     foot: 56,
-    strength: land.kept.house && indoors(g.hero) ? 0 : 1,
+    strength: lid(w, land),
     area: { left: x(80), top: y(0), right: x(113), bottom: y(26) },
   }),
 ]

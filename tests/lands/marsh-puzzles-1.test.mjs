@@ -274,3 +274,58 @@ test('Out of the drop again with ordinary jumps, and up through the boards of th
   run('right', 200, () => colOf(h.x) > 134)
   assert.ok(rowOf(h.y) < 29, where())
 })
+
+// ---- puzzle 8, the house that is only in the water
+
+test('Four steps of nothing lead up to a door, and whoever knocks has a house', () => {
+  const { h, w, run, land, where, thing } = stand(86, 28, { sky: 'fog' })
+  run('right', 60, () => colOf(h.x) > 86.6)
+  run('', 20)
+  // A small hop onto what the water shows, and then one step after the other.
+  run('right+jump', 9)
+  run('right', 9)
+  run('', 60)
+  assert.ok(h.ground === thing('unseen-house') && rowOf(h.y) < 27.1, 'on a step: ' + where())
+  for (let n = 0; n < 6 && rowOf(h.y) > 24.1; n++) {
+    run('right+jump', 9)
+    run('right', 5)
+    run('', 60)
+  }
+  assert.ok(Math.abs(rowOf(h.y) - 24) < 0.1, 'before the door: ' + where())
+  run('right', 60)
+  assert.ok(colOf(h.x) < 92, 'a wall nobody sees: ' + where())
+  assert.equal(w.on(land, 'house'), false)
+  run('use', 1)
+  run('', 300)
+  assert.ok(w.on(land, 'house') && land.kept.house, 'the door has opened')
+  assert.ok(w.kept(thing('house-door')))
+  run('right', 200)
+  assert.ok(colOf(h.x) > 93 && Math.abs(rowOf(h.y) - 24) < 0.1, 'she is in the hall: ' + where())
+})
+
+test('Under the unseen floor the road goes on, and a jump there only bumps her head', () => {
+  const { h, w, run, land, where } = stand(114, 28, { hour: 12 })
+  run('left', 700, () => colOf(h.x) < 100)
+  const from = h.y
+  let high = from
+  run('jump', 60, () => ((high = Math.min(high, h.y)), false))
+  assert.ok(high > from - 48 + 34 - 16, 'she cannot get through: ' + rowOf(high))
+  run('left', 600, () => colOf(h.x) < 82)
+  assert.ok(colOf(h.x) < 82 && !h.swimming, where())
+  assert.ok(!w.on(land, 'house'))
+})
+
+test('The far house stays on the side she is not going to, and is gone after the knock', () => {
+  const { h, run, land, where } = stand(233, 28, { sky: 'fog' })
+  const far = land.state.farHouse
+  run('left', 60)
+  run('', 600)
+  assert.ok(far.shown > 0.9 && far.side === 1, where())
+  run('right', 60)
+  run('', 400)
+  assert.equal(far.side, -1)
+  assert.ok(far.shown > 0.9)
+  land.kept.house = true
+  run('', 300)
+  assert.equal(far.shown, 0)
+})
