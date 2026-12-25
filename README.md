@@ -28,6 +28,7 @@ Each build replaces `dist/`. Copy out the edition you want to keep before buildi
 - `npm run build:portable` produces a single `dist/404.html` for offline play. Browser storage for local files varies, so use a hosted build or desktop app for longer adventures.
 - `npm run build:pwa` adds installable offline play when hosted over HTTPS or localhost. Open the game online first so its service worker can cache the files. `npm run build:webview` produces relative assets for an app shell that serves modules from a local origin.
 - `npm run build:wasm` uses the Rust traversal code for browser rides. Install the target with `rustup target add wasm32-unknown-unknown`. The default web build has matching JavaScript physics.
+- `npm run check:web -- portable` opens the edition that lies in `dist/` the way a player gets it, walks a little way and opens the map. Name the edition that was built: `web`, `wasm`, `portable`, `pwa` (which it opens once more without a network) or `webview`.
 
 ## Web export
 
