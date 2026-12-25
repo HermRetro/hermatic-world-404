@@ -43,22 +43,33 @@ const hanging = still(34, 56, (b, w, h) => {
   hat(b, x, 9)
 })
 
-/** Over the back of the bench, one sleeve down to the seat. */
-const laid = still(40, 34, (b, w, h) => {
-  const x = w / 2 + 4
-  b.d(white, x - 13, h - 30, 26, 24)
-  b.d(dark, x - 12, h - 29, 24, 22)
-  b.d(white, x + 5, h - 28, 7, 27)
-  b.d(dark, x + 6, h - 27, 5, 25)
-  b.d(pale, x - 6, h - 27, 10, 1)
-  for (const [u, long] of [
-    [-9, 15],
-    [-3, 18],
-    [2, 12],
+/** Thrown over the back of the bench, one sleeve down to the seat, and the hat on the corner beside it. */
+const laid = still(64, 50, (b, w, h) => {
+  const x = w / 2 + 1
+  const top = h - 28
+  // It hangs in folds, and its hem as the folds do.
+  const hem = (u) => 17 + R(1.6 * Math.sin(u * 0.9)) - (Math.abs(u) > 10 ? 2 : 0)
+  const shoulder = (u) => Math.max(0, Math.abs(u) - 8)
+  for (let u = -12; u <= 12; u++) b.d(white, x + u, top + shoulder(u) - 1, 1, hem(u) - shoulder(u) + 2)
+  b.d(white, x - 13, top + 5, 1, 10)
+  b.d(white, x + 13, top + 5, 1, 10)
+  for (let u = -12; u <= 12; u++) b.d(dark, x + u, top + shoulder(u), 1, hem(u) - shoulder(u))
+  // The collar, turned down over the rail.
+  b.d(pale, x - 6, top + 2, 12, 1)
+  b.d(ink, x - 5, top + 3, 10, 2)
+  for (const [u, v, long] of [
+    [-9, 7, 8],
+    [-4, 8, 8],
+    [1, 7, 9],
   ])
-    b.d(grey, x + u, h - 25, 1, long)
-  b.d(ink, x - 12, h - 9, 17, 1)
-  hat(b, x - 14, h - 7)
+    b.d(grey, x + u, top + v, 1, long)
+  // The empty sleeve, with its cuff on the seat.
+  for (let v = 0; v < 17; v++) {
+    const u = 5 + R(2 * Math.sin(v * 0.13))
+    b.d(white, x + u, top + 5 + v, 6, 1)
+    b.d(v > 14 ? pale : dark, x + u + 1, top + 5 + v, 4, 1)
+  }
+  hat(b, x + 21, top - 4)
 })
 
 const bundle = ({ d }, w, h) => {
