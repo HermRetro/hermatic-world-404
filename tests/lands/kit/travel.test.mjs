@@ -4,7 +4,7 @@ import { newGame, advance } from '../../../src/game/index.js'
 import { keep, near, prompt, visit } from '../../../src/lands/index.js'
 import { legs, stops } from '../../../src/lands/stops/index.js'
 import { landPack, lands } from '../../../src/stream/rules.js'
-import { summon } from '../../../src/lands/kit/ride.js'
+import { summon } from '../../../src/lands/kit/parts/rides/ride.js'
 import { cart } from '../../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../../src/lands/kit/parts/travel/index.js'
 import { floorAt } from '../../../src/trails/atlas.js'
@@ -202,14 +202,14 @@ test('The chosen stop is told by its name, when she sits down and whenever the c
   assert.equal(heard.at(-1).startsWith(row.list[row.n].name + ', '), true)
   const alone = at('moles', 'home', { found: [] })
   call(alone)
-  assert.equal(alone.w.beside.text, 'No other stop is known yet.')
+  assert.equal(alone.w.beside.text, 'She knows only this stop.')
 })
 
 test('A pole is bare without her flag, and she has the flag again as soon as she sits', () => {
   const bare = at('balloon', 'home', { found: [] })
   assert.equal(prompt(bare.g), null)
   const world = at('balloon', 'home')
-  assert.equal(prompt(world.g), 'Raise the flag')
+  assert.equal(prompt(world.g), 'Raise flag')
   world.run('use')
   world.run('', 200)
   assert.equal(world.place.raised, 1)
@@ -336,7 +336,7 @@ test('What she carries comes along', () => {
 test('With only the touch buttons there is always a word on the one she needs', () => {
   const world = at('coach', 'home', { raise: [halfway, abroad] })
   const { g, run, h } = world
-  assert.equal(prompt(g), 'Raise the signal')
+  assert.equal(prompt(g), 'Raise signal')
   call(world)
   assert.equal(prompt(g), 'Go')
   choose(world, 'far')
@@ -352,7 +352,7 @@ test('A platform that is still closed says so, and its coach does not come', () 
   world.run('', 400)
   assert.equal(world.place.car, null)
   world.w.set(null, 'travel/stops', true, true)
-  assert.equal(prompt(world.g), 'Raise the signal')
+  assert.equal(prompt(world.g), 'Raise signal')
 })
 
 test('Reduced motion goes the same way, the coach through a cloud', () => {
@@ -488,6 +488,33 @@ test('An ordinary ride calls out, and waits for a land that is not there yet', (
   assert.ok(run('right', 2400, () => !h.ride))
   assert.ok(Math.abs(h.x - end.x) < 60)
   assert.equal(it.trip, null)
+})
+
+test('A ride to a land that never comes brings her back to where she got in, and sets nothing', () => {
+  const world = open(bench, { x: bench.at[0] + 200, y: bench.at[1] + 270 })
+  const { w, h, land, run } = world
+  const [x, y] = [bench.at[0] + 5 * 16, bench.at[1] + 288]
+  const end = { x: abroad.at[0] + 800, y: abroad.at[1] + 288 }
+  const it = w.add(land, {
+    ...cart({ to: end, into: 'abroad', sets: 'over', brisk: 2 }),
+    x,
+    y,
+    id: 'late',
+  })
+  w.travel.slow = 1e9
+  visit(world.g, { land: 'travel', x, y: y - 4 })
+  run('', 20)
+  run('use')
+  run('', 20)
+  assert.ok(h.ride)
+  it.s = it.line.length - 600
+  run('right', 900)
+  assert.ok(h.ride && it.way > 0, 'first she waits in it')
+  assert.ok(run('right', 1500, () => it.way < 0))
+  it.s = 900
+  assert.ok(run('', 2400, () => !h.ride))
+  assert.ok(Math.abs(h.x - x) < 60)
+  assert.ok(!w.on(land, 'over'))
 })
 
 test('A ride is laid again when the land under its far end arrives', () => {

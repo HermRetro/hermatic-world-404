@@ -1,6 +1,7 @@
 import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
-import { sheet, rope, toward } from '../machinery.js'
+import { sheet, rope } from '../movers/machinery.js'
+import { toward } from '../../numbers.js'
 import { renamed } from '../../renamed.js'
 
 const mint = '#86ffdc'

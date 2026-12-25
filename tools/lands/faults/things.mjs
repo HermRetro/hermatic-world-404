@@ -1,5 +1,5 @@
 // What stands in the land: under which name, on what ground, and in whose place.
-import { floorUnder, looks, roofOver } from '../../../src/lands/kit/parts/machinery.js'
+import { floorUnder, looks, roofOver } from '../../../src/lands/kit/parts/movers/machinery.js'
 import { colOf, rowOf, size, solid } from '../../../src/lands/kit/tiles.js'
 import { keeps } from '../specs.mjs'
 import { body } from '../world.mjs'

@@ -9,7 +9,10 @@ import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { look } from '../helpers/look.js'
 import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { album } from '../../tools/lands/poses.mjs'
+import { homeward } from '../../tools/lands/homeward.mjs'
+import { lever } from '../../src/lands/kit/parts/switches/lever.js'
 import { explore, report as tell } from '../../tools/lands/explore.mjs'
+import { shortcomings } from '../../tools/lands/through.mjs'
 import { counted } from '../../tools/lands/views.mjs'
 import { stand, walker } from '../../tools/lands/walker.mjs'
 import { open } from '../../tools/lands/world.mjs'
@@ -48,6 +51,36 @@ test('A spring throws her onto what no jump reaches', () => {
   assert.ok(upon(thrown('s', { s: spring() })))
 })
 
+test('A search tells how much it worked, the same every time', () => {
+  const search = () => explore(one(map([20, 17, 's']), { s: spring() }))
+  const [first, second] = [search(), search()]
+  assert.ok(first.steps > 1000)
+  assert.equal(first.steps, second.steps)
+  assert.match(tell(first), / s and \d+\.\d million steps/)
+})
+
+test('A room of nothing but sky over a roof is none she ought to get into', () => {
+  const sky = Array(20).fill(':'.repeat(40))
+  const house = map([0, 0, '#'.repeat(40)])
+  const rooms = (above) => {
+    const def = land([
+      { at: [0, 0], map: above.join('\n') },
+      { at: [0, 1], map: house },
+    ])
+    const walked = explore(def, { from: [80000 + 6 * 16, 6404 + 38 * 16 - 2] })
+    return [
+      shortcomings({ def, source: '' }, walked).filter((one) => one.includes('room')),
+      tell(walked),
+    ]
+  }
+  const [none, told] = rooms(sky)
+  assert.deepEqual(none, [])
+  assert.match(told, /reached 1 of 1 room /)
+  // A sill in it is somebody's work, and she ought to come to it.
+  const sill = sky.with(9, ':'.repeat(20) + '---' + ':'.repeat(17))
+  assert.deepEqual(rooms(sill)[0], ['never gets into room 0,0'])
+})
+
 test('What answers from afar over a ledge does not take her up there', () => {
   const ledge = Array.from({ length: 6 }, (_, n) => [24, n + 12, '#'.repeat(15)])
   const kind = { reach: 240, prompt: () => 'Tap', use: () => 'use' }
@@ -72,6 +105,26 @@ test('What moves where no leap of hers comes to is no reason to try them all aga
   }
   const [still, moving] = [0, 90].map(stepsWith)
   assert.ok(moving < still * 6, moving + ' steps, and ' + still + ' if it does not move')
+})
+
+test('A leap that works only from the last pixels of the ground is named', () => {
+  // A floor, and across thorns a bridge that begins so many pixels after it.
+  const over = (wide) => {
+    const left = 80000 + 11 * 16 + wide
+    const kind = { box: ({ y }) => ({ left, right: 80000 + 39 * 16, top: y - 8, bottom: y }) }
+    const floors = [15, 16, 17].map((row) => [1, row, '#'.repeat(10)])
+    const { narrow, reached, land } = explore(
+      one(map([11, 17, '^'.repeat(28)], [25, 14, 'b'], ...floors), {
+        b: { kind, id: 'bridge', w: 200, h: 8, free: true, dy: 24 },
+      }),
+      { from: [80056, 6404 + 15 * 16] },
+    )
+    const { cols } = land.sheet
+    return [reached.some((one, i) => one && i % cols > 30), narrow.length]
+  }
+  assert.deepEqual(over(150), [true, 0])
+  assert.deepEqual(over(158), [true, 1])
+  assert.deepEqual(over(166), [false, 0])
 })
 
 test('A gate at the far end of a long floor stops her as well', () => {
@@ -172,6 +225,65 @@ test('She walks over ground that bends, and a chain of pails takes her up', () =
   assert.deepEqual(been([at(6, 11, back)].flat()), [1, 0])
   const pails = at(28, 11, paddles({ id: 'pails', to: [0, -9] }))
   assert.deepEqual(been([at(6, 11, back), pails].flat()), [1, 1])
+})
+
+test('She leaps from ground that bends as well', () => {
+  const pit = map(...Array.from({ length: 18 }, (_, r) => [6, r, '#'.repeat(33)])).split('\n')
+  const open = pit.map((row, r) => (r > 5 && r < 18 ? row.slice(0, 6) + '.'.repeat(33) + row[39] : row))
+  const shelf = open.with(11, open[11].slice(0, 20) + '###' + open[11].slice(23))
+  // A hill in the middle of the floor, from whose top the shelf is within reach.
+  const hill = { kind: { floor: (it, x) => it.y - 80 * Math.cos((x - it.x) / 80) ** 2 }, w: 200, h: 4 }
+  const been = (things) => {
+    const { reached } = explore(land([{ at: [0, 0], map: shelf.join('\n') }], { things }))
+    return [20, 21, 22].some((c) => reached[10 * 40 + c])
+  }
+  assert.ok(!been([]))
+  assert.ok(been([at(16, 17, hill)].flat()))
+})
+
+test('Squares that are changed while the world runs are open to her from then on', () => {
+  const wall = Array.from({ length: 18 }, (_, r) => [20, r, '#'])
+  const walk = (opens) => {
+    const step = (room, w) => {
+      if (opens && w.on(room, 'way'))
+        room.state.open ??= w.plane.put(room, { at: [20, 15], map: '.\n.\n.' })
+    }
+    const def = one(map(...wall, [6, 17, 'l']), { l: lever({ id: 'lever', sets: 'way' }) }, {}, { step })
+    return explore(def, { from: [80000 + 10 * 16, 6404 + 18 * 16 - 2] }).nodes.some(
+      ({ x }) => x > 80000 + 30 * 16,
+    )
+  }
+  assert.ok(!walk(false))
+  assert.ok(walk(true))
+})
+
+test('Rock that is only there today lets her pass on the old page, but she never stands in it today', () => {
+  const box = ({ x, y }) => ({ left: x - 24, right: x + 24, top: y - 18 * 16, bottom: y })
+  const rubble = { kind: { box }, id: 'rubble', w: 48, h: 18 * 16, era: 'now' }
+  const { nodes } = explore(one(map([20, 17, 'r']), { r: rubble }), {
+    gear: ['handheld'],
+    from: [80000 + 10 * 16, 6404 + 18 * 16 - 2],
+  })
+  const within = nodes.filter(({ x }) => Math.abs(x - (80000 + 20.5 * 16)) < 24)
+  assert.ok(nodes.some(({ x, old }) => !old && x > 80000 + 30 * 16))
+  assert.ok(within.length > 0 && within.every(({ old }) => old))
+})
+
+test('A place where nothing holds her after all is no trap', () => {
+  const nodes = [0, 1, 2].map((n) => ({ n, i: n, turned: false, kind: n ? 1 : 0 }))
+  const seek = {
+    nodes,
+    links: [new Set([1, 2]), new Set(), new Set()],
+    turnedIn: () => false,
+    envelope: () => [],
+    patience: 1,
+    holds: ({ n }) => n !== 1,
+  }
+  const { lost } = homeward(seek, { count: 3, late: () => false })([0])
+  assert.deepEqual(
+    lost.map(({ n }) => n),
+    [2],
+  )
 })
 
 test('A floor that is gone between two tries of a leap ends them, not the search', () => {

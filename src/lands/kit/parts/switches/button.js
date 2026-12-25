@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
-import { looks, sheet, shelf, bar, pilot, toward } from '../machinery.js'
+import { looks, sheet, shelf, bar, pilot } from '../movers/machinery.js'
+import { toward } from '../../numbers.js'
 import { prompts } from '../../../words.js'
 
 const mint = '#86ffdc'

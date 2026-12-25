@@ -1,6 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, peach, cream } from '../art/brush.js'
-import { label } from './kit/paint/oldpage.js'
+import { label } from './kit/paint/handset.js'
 import { addressee } from './kit/text/gained.js'
 import { collected, paperOf, shelf } from './kit/text/pages.js'
 import { stoppedAt } from './kit/text/cut.js'

@@ -4,7 +4,8 @@ import { test, before, after } from 'node:test'
 import { pose } from '../../src/character/poses.js'
 import { figure, picture } from '../../src/character/figure.js'
 import * as as from '../../src/character/stances.js'
-import { stances, hands, act } from '../../src/lands/stance.js'
+import { stances, hands, act } from '../../src/lands/kit/stance.js'
+import { outline } from '../../src/lands/kit/parts/instruments/index.js'
 import { open } from '../helpers/land.mjs'
 import bench from '../lands/benches/stances.js'
 
@@ -234,4 +235,15 @@ test('A gesture asked for by a rule plays once and ends in her ordinary picture'
   const pictures = her.film('', 120)
   assert.ok(new Set(pictures).size >= 3)
   assert.ok(pictures.at(-1) === her.base)
+})
+
+test('Reaching for the ring of an outline she stays whole', () => {
+  const her = watch(floor)
+  const lines = [[[0, 0], [20, 0]]] // prettier-ignore
+  her.w.add(her.land, { ...outline({ id: 'line', lines, ring: [6, -8] }), x: her.h.x, y: her.h.y })
+  her.film('', 20)
+  const pictures = [her.look('operate'), ...her.film('', 40)].filter((one) => one !== her.base)
+  assert.ok(pictures.length > 10)
+  const inked = pictures.map(({ pixels }) => pixels.filter(Boolean).length)
+  for (const one of inked) assert.ok(one > 0.8 * Math.max(...inked), 'a part of her is missing')
 })

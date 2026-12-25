@@ -120,28 +120,28 @@ export default {
     tall: 70,
     art(pen, width) {
       const x = (width >> 1) - 36
-      const [y, w, h] = [5, 20, 18]
-      pen.use(yellow).fill([x + 41, y + 1, x + 60, y + 1, x + 60, y + h, x + 41, y + h])
-      pen.use().box(x, y, 3 * w, 3 * h)
-      for (const n of [1, 2]) {
-        pen.line(x + n * w, y, x + n * w, y + 3 * h)
-        pen.line(x, y + n * h, x + 3 * w, y + n * h)
+      const [y, w, h] = [3, 18, 14]
+      pen.use().box(x, y, 4 * w, 4 * h)
+      for (const n of [1, 2, 3]) {
+        pen.line(x + n * w, y, x + n * w, y + 4 * h)
+        pen.line(x, y + n * h, x + 4 * w, y + n * h)
       }
-      // A knob for every door but hers, which stands open.
-      pen.use(blue)
-      for (let j = 0; j < 3; j++)
-        for (let i = 0; i < 3; i++)
-          if (i < 2 || j) {
-            const [u, v] = [x + i * w + 14, y + j * h + 9]
-            pen.fill([u, v, u + 3, v, u + 3, v + 2, u, v + 2])
-          }
-      pen.use().path([x + 60, y, x + 75, y - 3, x + 75, y + h + 5, x + 60, y + h])
-      pen.use(blue).fill([x + 70, y + 9, x + 73, y + 9, x + 73, y + 11, x + 70, y + 11])
+      // Two up and two across from the bottom left. Her door folds back over the next one.
+      for (let j = 0; j < 4; j++)
+        for (let i = 0; i < 4; i++) {
+          if (j === 1 && i >= 2) continue
+          const [u, v] = [x + i * w + 12, y + j * h + 6]
+          pen.use(blue).fill([u, v, u + 3, v, u + 3, v + 2, u, v + 2])
+        }
+      const [u, v] = [x + 2 * w, y + h]
+      pen.use(yellow).fill([u + 1, v + 1, u + w, v + 1, u + w, v + h, u + 1, v + h])
+      pen.use().path([u + w, v, u + 32, v - 3, u + 32, v + h + 3, u + w, v + h])
+      pen.use(blue).fill([u + 27, v + 6, u + 30, v + 6, u + 30, v + 8, u + 27, v + 8])
       pen.use('#4b3a63')
-      smile(pen, x + 51, y + 7, 4)
-      for (const u of [x + 8, x + 50]) {
-        pen.use().line(u, y + 3 * h, u, 65)
-        pen.line(u, 65, u - 5, 65)
+      smile(pen, u + 9, v + 5, 4)
+      for (const foot of [x + 8, x + 64]) {
+        pen.use().line(foot, y + 4 * h, foot, 65)
+        pen.line(foot, 65, foot - 5, 65)
       }
       ground(pen, 67, x - 14, x + 87)
     },

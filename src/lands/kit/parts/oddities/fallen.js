@@ -5,7 +5,8 @@ import { speck } from '../../paint/raster.js'
 import { boxFits } from '../../boxes.js'
 import { measure, write } from '../../text/write.js'
 import { pose, quarter } from '../creatures/art.js'
-import { make, plate, away, mend, clamp, inside } from './shared.js'
+import { make, plate, away, mend, inside } from './shared.js'
+import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { prompts } from '../../../words.js'
 
 const R = Math.round
