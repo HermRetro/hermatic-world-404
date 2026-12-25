@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import burrows from '../../src/lands/burrows/index.js'
+import { names } from '../../src/lands/burrows/parts/dials.js'
 import { upright } from '../../src/lands/burrows/parts/pattern.js'
 import { open } from '../helpers/land.mjs'
 
@@ -479,4 +480,70 @@ test('11: whoever lets go half way up is let out at the top, and nobody is left 
   assert.equal(again.thing('tub-11').has, null)
   assert.ok(Math.abs(col(again.thing('doorstop')) - 130.5) < 0.1)
   assert.equal(thing('tub-11').part, 1)
+})
+
+/** Turns the four dials of the archive to these names and pulls the handle. */
+function file(game, wanted) {
+  const { run, land } = game
+  for (const [n, name] of wanted.entries()) {
+    walk(game, 23.2 + 1.25 * n)
+    for (let k = 0; k < 12 && names[land.kept.dials[n]] !== name; k++) {
+      run('use', 3)
+      run('', 12)
+    }
+    assert.equal(names[land.kept.dials[n]], name)
+  }
+  walk(game, 21.9)
+  run('use', 3)
+  // The box thinks about it first.
+  run('', 150)
+}
+
+test('12: filed by the wrong name nothing opens, and she is told how many were right', () => {
+  const game = at(26, 70)
+  const { w, run, thing } = game
+  run('', 60)
+  // What everybody tries first: the ship is a boat, the sleeper a house, and so on.
+  file(game, ['boat', 'mouse', 'wave', 'house'])
+  const it = thing('filing')
+  assert.equal(it.told?.right, 1)
+  assert.ok(!w.found.has('on:burrows/archive'))
+  // Asked too often, and left in the middle: nothing gets stuck, and the dials stay as she left them.
+  for (let n = 0; n < 6; n++) run('use', 3) && run('', 9)
+  run('', 800)
+  assert.equal(it.told, null)
+  reload(game, 26, 70)
+  assert.deepEqual(
+    game.land.kept.dials.map((n) => names[n]),
+    ['boat', 'mouse', 'wave', 'house'],
+  )
+  file(game, ['key', 'boat', 'wave', 'house'])
+  assert.equal(thing('filing').told?.right, 3)
+})
+
+test('12: key, boat, wave and mouse open the archive for good', () => {
+  const game = at(26, 70)
+  const { h, w, run } = game
+  run('', 60)
+  file(game, ['key', 'boat', 'wave', 'mouse'])
+  assert.ok(w.found.has('on:burrows/archive'))
+  // The dials hold now.
+  walk(game, 24)
+  run('use', 3)
+  run('', 120)
+  assert.deepEqual(
+    game.land.kept.dials.map((n) => names[n]),
+    ['key', 'boat', 'wave', 'mouse'],
+  )
+  walk(game, 26.4)
+  run('right', 14)
+  run('right+jump', 60)
+  run('right', 90, () => col(h) > 34)
+  assert.ok(col(h) > 34 && Math.abs(row(h) - 69) < 0.1, 'in: ' + col(h) + ',' + row(h))
+  // And out again, over the way down.
+  run('left', 200, () => col(h) < 31.4)
+  run('left', 100, () => row(h) > 72)
+  assert.ok(row(h) > 70 || col(h) < 28, col(h) + ',' + row(h))
+  reload(game, 34, 69)
+  assert.ok(w.found.has('on:burrows/archive'))
 })

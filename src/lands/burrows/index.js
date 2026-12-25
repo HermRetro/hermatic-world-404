@@ -22,9 +22,16 @@ const burrows = {
   natural: new Set([1, 4, 5, 6]),
   rooms: [...upper, ...hall, ...west, ...east, ...deep].map(withThen),
   things: [passages, furniture, puzzles],
-  // Which drawers are out, whether the small sock hangs beside them, what is in the
-  // four beds, and what she has left the museum for the handheld.
-  fresh: { drawers: '', sock: false, pots: ['', '', '', '', ''], beds: ['', '', '', ''], swap: '' },
+  // Which drawers are out, whether the small sock hangs beside them, what is in the four beds, what she has
+  // left the museum for the handheld, and how the dials of the archive stand.
+  fresh: {
+    drawers: '',
+    sock: false,
+    pots: ['', '', '', '', ''],
+    beds: ['', '', '', ''],
+    swap: '',
+    dials: [5, 11, 7, 1],
+  },
   ground(land, w) {
     if (w.on(land, 'giant')) turnOver(land, w)
   },

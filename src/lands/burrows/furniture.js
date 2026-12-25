@@ -71,8 +71,7 @@ const lamps = [
   at(5, 47, candle()),
   // The Back Rooms
   at(8, 62, jar(80, 20)),
-  at(25, 66, jar(60, 36)),
-  at(34, 68, candle()),
+  at(28, 66, jar(60, 20)),
   at(33, 74, candle()),
   at(37, 73, jar(60, 20)),
   // The Drip

@@ -1,7 +1,8 @@
-import { drawers } from './cabinet.js'
+import { archive } from './archive.js'
 import { bath } from './bath.js'
 import { bless } from './bless.js'
 import { bucket } from './bucket.js'
+import { drawers } from './cabinet.js'
 import { caps } from './caps.js'
 import { table } from './kitchen.js'
 import { moleEnd } from './moleend.js'
@@ -25,4 +26,5 @@ export const puzzles = [
   bless,
   bath,
   bucket,
+  archive,
 ]
