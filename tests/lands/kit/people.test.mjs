@@ -162,6 +162,20 @@ test('She stands in the way: they wait, say so, and go round her', () => {
   assert.ok(run('', second * 10, () => it.spot === errand.stops[1]))
 })
 
+test('What is shut stops them on their route, unless they know a way past it', () => {
+  const box = (it) => ({ left: it.x - 5, top: it.y - 40, right: it.x + 5, bottom: it.y })
+  const bar = { kind: { name: 'bar', box }, w: 10, h: 40 }
+  const ways = { bar: false, none: true }
+  for (const [name, stopped] of Object.entries(ways)) {
+    const route = { ...errand, passes: ({ kind }) => kind.name === name }
+    const map = lane({ a: fen({ route }), b: bar }, 'a..........b')
+    const { thing, run } = open(map, spot(30))
+    run('', second * 14)
+    const it = thing('fen')
+    assert.equal(it.x < spot(13).x, stopped, name + ': ' + it.x)
+  }
+})
+
 test('Who waits for ever goes on as soon as she steps aside', () => {
   const route = { ...errand, waits: true, excuse: false }
   const { thing, run, w, h } = open(lane({ a: fen({ route }) }), spot(10))

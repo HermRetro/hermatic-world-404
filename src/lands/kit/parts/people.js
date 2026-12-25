@@ -214,7 +214,7 @@ function snores(it, b, w, t, lies) {
  *   - `clock` 'hour', 'visit' or `(w, land, it) => number`; `every` how much of it a round takes, `second`
  *     how many seconds one of it lasts; `strict` they are always exactly where the clock says, also backwards
  *   - `pace` in pixels a second, `excuse` what they say when she stands in the way, `waits` they never go
- *     round her
+ *     round her, `passes(thing)` true for what shuts the way for everybody else: they know a way past it
  * - `sleeps` hours, `[23, 6]`; noise or E wakes them. Whoever lies or dozes at a stop sleeps there
  * - `wears` by signal, for looks that can: `{ cap: 'given-cap' }`
  * - `face` 1 or -1, `feels` the mood they begin with, `works` false to only stand there, `voice` a note

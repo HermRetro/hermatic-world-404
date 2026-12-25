@@ -87,6 +87,7 @@ All conditions of a beat have to hold. Of the beats not said yet the heaviest co
 | `pace`            | 34                      | pixels a second                                                                                 |
 | `strict`          | `false`                 | always exactly where the clock says, also backwards                                             |
 | `excuse`, `waits` | `'Excuse me.'`, `false` | said when she stands in the way for 0.8 s; after 2.4 s they go round her, with `waits` never    |
+| `passes`          | none                    | `(thing) => true` for what shuts the way for everybody else: they know a way past it            |
 
 A stop is `{ at: 12, to: [21, -3] }`: **when they set out** for it, not when they are there, and squares from the letter. Beside that `act job seat on holds up face`, `name` (for `stop` in a beat), `when`, `carries` (in the hands on the way there), `gone: true` (not to be seen) and `by`, the way there:
 
