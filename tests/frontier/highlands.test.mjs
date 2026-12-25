@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { highlands } from '../../src/frontier/art/highlands.js'
 import { valleys } from '../../src/frontier/art/valleys.js'
+import { vehicles } from '../../src/frontier/art/actors/vehicles.js'
+import { brush } from '../../src/art/brush.js'
 import { byId, width } from '../../src/frontier/routes.js'
 
 // Record visible spans in world coordinates so the same detail can be checked
@@ -98,6 +100,26 @@ test('Cloudreach water falls from the rock face into a level pool between the ba
     assert.equal(y + h, level)
     assert.ok(land.some(([, u, top, w, depth]) => u <= x && x < u + w && top < y && top + depth >= y))
   }
+})
+
+test('The train runs on distance. Its wheels stop even while the chimney is smoking', () => {
+  function wheels(distance, t) {
+    const spans = []
+    vehicles.train(
+      brush({
+        fillRect(x, y, w, h) {
+          if (y >= 0) spans.push([this.fillStyle, x, y, w, h])
+        },
+      }),
+      t,
+      distance,
+    )
+    return spans
+  }
+  assert.deepEqual(wheels(12, 0), wheels(12, 0.7))
+  assert.notDeepEqual(wheels(12, 0), wheels(24, 0))
+  // Three turns on the driving wheels and four on the little leading wheel.
+  assert.deepEqual(wheels(2, 0), wheels(2 + 48 * Math.PI, 0))
 })
 
 test('The viaduct carries the rail bed across the entire gap', () => {

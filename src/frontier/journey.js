@@ -142,6 +142,12 @@ function interact(g) {
   }
   const site = nearestSite(g)
   if (!site) return
+  // Taking the part or solving the last socket removes the prompt before
+  // her hand reaches it. Keep the spot for that gesture.
+  if (site.kind === 'gather' || site.kind === 'repair' || site.kind === 'puzzle') {
+    a.reach = site.x
+    a.hero.dir = Math.sign(site.x - a.hero.x) || a.hero.dir
+  }
   const { id } = zone
   switch (site.kind) {
     case 'home':

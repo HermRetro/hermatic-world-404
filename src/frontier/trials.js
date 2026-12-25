@@ -23,6 +23,8 @@ const trials = {
     stars: [-23, 0, -12, -13, 6, -13, 20, 0, 6, 13, -12, 13, -23, 0],
   },
   ember: {
+    // The rope is tied to a branch at the centre. A gap opens just to its right.
+    sky: [804, 42],
     points: [
       [598, 216],
       [842, 216],
@@ -38,6 +40,31 @@ const trials = {
     stars: [-22, 7, 0, -9, 22, 7, 0, 1, -22, 7],
   },
 }
+
+function firefly({ d, disk }, x, y, t) {
+  const flap = Math.round(2 * Math.cos(10 * t))
+  disk('#ffbb5360', x, y, 11)
+  for (const s of [-1, 1]) {
+    const u = x + 5 * s
+    disk('#3a3154', u, y - 3 + flap, 4, 3)
+    disk('#a0d7d5', u, y - 3 + flap, 3, 2)
+    d(cream, u - 1, y - 4 + flap, 3)
+  }
+  disk(ink, x, y - 4, 3)
+  disk('#503347', x, y, 5)
+  disk('#ffac4d', x, y, 4)
+  disk(cream, x, y, 3)
+  d('#fff', x - 1, y - 1, 2, 2)
+  for (let j = 0; j < 3; j++) {
+    const u = x + Math.cos(j * 2.1 + t) * 14
+    const v = y + Math.sin(j * 2.1 + t) * 11
+    d('#503347', u - 1, v - 1, 4, 4)
+    d(peach, u, v, 2, 2)
+    d(cream, u - 2, v - 2, 2)
+    d(cream, u + 2, v - 2, 2)
+  }
+}
+
 export function createTrials(saved) {
   const masks = {}
   for (const [id, trial] of Object.entries(trials)) {
@@ -77,7 +104,10 @@ export function createTrials(saved) {
     if (!trial) return
     const b = brush(ctx),
       { d, disk } = b
-    if (solved(f.id)) constellation(b, 720 - f.ox, 95, trial.stars, f.t)
+    if (solved(f.id)) {
+      const [x, y] = trial.sky ?? [720, 62]
+      constellation(b, x - f.ox, y, trial.stars, f.t)
+    }
     trial.points.forEach(([u, v], i) => {
       const x = u - f.ox,
         lit = masks[f.id] & (1 << i)
@@ -97,10 +127,8 @@ export function createTrials(saved) {
         d(ink, x - 8, y - 9, 17, 19)
         d(peach, x - 9, y - 10, 19, 2)
       } else {
-        if (lit) return
-        y -= 21
-        for (let j = 0; j < 5; j++)
-          d(peach, x + Math.cos(j * 1.25 + f.t) * 9, y + Math.sin(j * 1.25 + f.t) * 9, 2)
+        if (!lit) firefly(b, x, y - 21, f.t + i)
+        return
       }
       disk(lit ? '#77ffd52e' : '#ffd16649', x, y, 10)
       disk(lit ? '#7dfccd' : cream, x, y, 3)

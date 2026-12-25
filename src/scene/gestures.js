@@ -20,7 +20,7 @@ const caught = new Set(['coin', 'cart', 'relic'])
 function goalOf(g, h, event) {
   const ahead = (y, time = quick) => ({ spot: [h.x + 9 * h.dir, h.y - y], time })
   const at = (x, y, time = quick) => ({ spot: [x, h.y - y], time })
-  const site = () => siteAt(g)?.x ?? h.x + 9 * h.dir
+  const site = () => g.away?.reach ?? siteAt(g)?.x ?? h.x + 9 * h.dir
   switch (event) {
     case 'coin':
     case 'cart':

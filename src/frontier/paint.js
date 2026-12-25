@@ -6,10 +6,11 @@ import { createClimate } from '@hermretro/hermatic-engine/ecology'
 import { brush, cream, peach, ink } from '../art/brush.js'
 import { relayAt, width } from './routes.js'
 import { nearestSite } from './journey.js'
+import { flash } from './signal.js'
 import { wildlife, transport } from './art/actors.js'
 import { edge, lamp, waymark, bench } from './art/ground.js'
 import { ferry } from './landing.js'
-import { anchor } from './travel.js'
+import { anchor, berth } from './travel.js'
 import { boarding, wake } from './art/actors/boarding.js'
 import { paintLeft } from '../lands/road/keepsakes.js'
 
@@ -45,10 +46,7 @@ function landscape(ctx, zone, f, paint) {
   if (f.home && f.id !== 'root' && f.id !== 'drowned') {
     const { t, W, ox } = f
     const { disk, d } = brush(ctx)
-    // Pip answers the restored stations with two short pulses and a long
-    // one. Keep the same faint glint in reduced motion.
-    const beat = t % 4
-    const lit = beat < 0.24 || (beat >= 0.46 && beat < 0.7) || (beat >= 0.95 && beat < 1.75)
+    const lit = flash(t, true)
     const x = Math.round(W * 0.68 - ox * 0.016)
     const y = 74 + Math.round(2 * Math.sin(t * 1.2))
     const r = lit ? 5 : 2
@@ -145,7 +143,11 @@ function stations(ctx, g, f, state, boat) {
   if (boat) {
     transport(ctx, 'boat', boat.boatX - ox, boat.boatY, boat.dir, t)
     wake(b, ox, boat)
-  } else if (ride) transport(ctx, ride, hero.x - ox, hero.y, hero.dir, t)
+  } else if (ride) {
+    const start = berth(zone, hero.dir > 0 ? 0 : width)
+    const distance = f.reduced ? 0 : (hero.x - start) * hero.dir
+    transport(ctx, ride, hero.x - ox, hero.y, hero.dir, t, distance)
+  }
   wildlife(ctx, f, hero)
   g.journey.puzzles.paint(ctx, f)
   const site = !ride && !boat?.stepping && nearestSite(g)
