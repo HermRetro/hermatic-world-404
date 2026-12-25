@@ -1,7 +1,7 @@
 // Sets the things of a land going, to see where they end up: gates that open, lifts that travel, levers
 // that change something elsewhere. This runs the real rules of the world, one step after the other.
 import { fits } from '../../src/lands/kit/body.js'
-import { body } from './world.mjs'
+import { body, reopen } from './world.mjs'
 import { album, bodily } from './poses.mjs'
 import { cartridges } from '../../src/lands/kit/tunes.js'
 import { wiresOf } from './specs.mjs'
@@ -66,8 +66,9 @@ const due = (it, w, beat) =>
  * @param {any} land
  * @param {string[]} gear what she carries, by the names in world.mjs
  * @param {any} views the ground as it was seen, see views.mjs
+ * @param {{ kept?: any, change?: any }} state what the land remembers, and what is different in it now
  */
-export function prober(w, land, gear, views) {
+export function prober(w, land, gear, views, state = {}) {
   const found = [...w.found]
   // walker.mjs puts its own in the place of these.
   const { touching, hurt, forces, puff } = w
@@ -91,7 +92,7 @@ export function prober(w, land, gear, views) {
   function set(signals) {
     Object.assign(w, { hurt, forces, touching, puff })
     views.show(null)
-    w.restore(found)
+    reopen(w, land, { found, ...state })
     for (const name of signals) w.set(land, name, true)
   }
   // Which way up she comes to the thing she tries.

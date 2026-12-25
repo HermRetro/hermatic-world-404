@@ -67,6 +67,25 @@ const beyond = [32, 17]
 /** Whether she got to the other half. */
 const across = ({ land, reached }) => reached[beyond[1] * land.sheet.cols + beyond[0]] === 1
 
+test('She comes into a land that remembers something, or is on another channel', () => {
+  // It fills the gap in the wall until the land remembers how it is opened, or something is different in it.
+  const kind = {
+    box: (it) =>
+      it.land.kept.way || it.land.state.channel === 2
+        ? null
+        : { left: it.x - 16, right: it.x + 16, top: it.y - 304, bottom: it.y },
+  }
+  const room = {
+    at: [0, 0],
+    map: map([24, 17, 'a']),
+    things: { a: { kind, id: 'bars', dx: 8, w: 32, h: 304 } },
+  }
+  const def = land([room], { look, fresh: { way: '' } })
+  assert.ok(!across(explore(def)))
+  assert.ok(across(explore(def, { kept: { way: 'the bell' } })))
+  assert.ok(across(explore(def, { change: { channel: 2 } })))
+})
+
 test('A trapdoor that waits for what its own handle sets is opened', () => {
   const flaps = hatch({ when: 'own', wide: 4 })
   const floor = [14, 15].map((row) => [1, row, '#'.repeat(20) + '....' + '#'.repeat(14)])

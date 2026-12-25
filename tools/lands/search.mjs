@@ -61,9 +61,13 @@ export function search(
   const known = new Int32Array(count * 6).fill(-1)
   const nodes = []
   const links = []
+  // The same without what she only reached from the last pixels of the ground.
+  const sure = []
   // Where she leaves the land, one place for every stretch of its edge.
   const ways = new Map()
   let self = -1
+  // Nothing new counts any more, she only looks at how she gets to what is known.
+  let settled = false
   let stage = null
   let fresh = []
   const later = []
@@ -76,7 +80,9 @@ export function search(
     return owner[r * cols + c] < 0 ? -1 : r * cols + c
   }
   const link = (n) => {
-    if (self >= 0 && n >= 0) links[self].add(n)
+    if (self < 0 || n < 0) return
+    links[self].add(n)
+    if (!legs.onBrink()) sure[self].add(n)
   }
   // Whole pixels. Rounded up, a place in the water or on a rope could lie in the square she has just come from,
   // and she would never get any further.
@@ -104,6 +110,7 @@ export function search(
       link(known[key])
       return { n: known[key], known: true }
     }
+    if (settled) return { n: -1, known: true }
     const n = nodes.length
     known[key] = n
     ;(h.turned && kind === stand ? overhead : reached)[i] = 1
@@ -120,6 +127,7 @@ export function search(
       ...held(kind, h),
     })
     links.push(new Set())
+    sure.push(new Set())
     if (nodes[n].ride) rode?.(nodes[n].ride)
     fresh.push(n)
     return { n, known: false }
@@ -384,6 +392,9 @@ export function search(
   return {
     nodes,
     links,
+    sure,
+    /** From now on, or until it is told otherwise, no new places are noted. */
+    settle: (on) => void (settled = on),
     reached,
     overhead,
     brushed,

@@ -65,6 +65,26 @@ test('What moves where no leap of hers comes to is no reason to try them all aga
   assert.ok(moving < still * 6, moving + ' steps, and ' + still + ' if it does not move')
 })
 
+test('A leap that works only from the last pixels of the ground is named', () => {
+  // A floor, and across thorns a bridge that begins so many pixels after it.
+  const over = (wide) => {
+    const left = 80000 + 11 * 16 + wide
+    const kind = { box: ({ y }) => ({ left, right: 80000 + 39 * 16, top: y - 8, bottom: y }) }
+    const floors = [15, 16, 17].map((row) => [1, row, '#'.repeat(10)])
+    const { narrow, reached, land } = explore(
+      one(map([11, 17, '^'.repeat(28)], [25, 14, 'b'], ...floors), {
+        b: { kind, id: 'bridge', w: 200, h: 8, free: true, dy: 24 },
+      }),
+      { from: [80056, 6404 + 15 * 16] },
+    )
+    const { cols } = land.sheet
+    return [reached.some((one, i) => one && i % cols > 30), narrow.length]
+  }
+  assert.deepEqual(over(150), [true, 0])
+  assert.deepEqual(over(158), [true, 1])
+  assert.deepEqual(over(166), [false, 0])
+})
+
 test('A gate at the far end of a long floor stops her as well', () => {
   const floor = (sign) => ['#'.repeat(80), ...Array(3).fill('#' + sign.repeat(78) + '#'), '#'.repeat(80)]
   const map = Array(7)

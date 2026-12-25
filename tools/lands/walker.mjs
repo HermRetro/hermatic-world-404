@@ -25,6 +25,8 @@ export const swim = 2
 export const palms = 18
 // No stroke of hers is as fast as this.
 const plunging = 160
+// A leap that only works closer to the edge than this many pixels is a matter of luck.
+const slack = 4
 // Where the rules look for the rope she hangs from.
 const grips = [26, 18, 1]
 
@@ -236,23 +238,35 @@ export function walker(
   // How far from the middle of its square a place is.
   const offset = (p) => Math.abs(p.x - leftOf(colOf(p.x)) - size / 2)
 
-  // Along the ground until it ends. Answers with her last moment on it, if it does.
-  function along(at, d, crawl = false) {
+  // Along the ground until it ends. Answers with her last moment on it, if it does, or with the one `early` pixels
+  // before that.
+  function along(at, d, { crawl = false, early = 0 } = {}) {
     const h = body(at)
     if (!h) return null
     let end = null
+    const past = [copy(h)]
     const keys = side(d, crawl || h.low ? { down: true } : none)
-    follow(h, () => keys, { leaving: (now) => (end = copy(now)) })
-    return end
+    const walks = (n, now) => {
+      if (early && now.ground) past.push(copy(now))
+      return keys
+    }
+    follow(h, walks, { leaving: (now) => (end = copy(now)) })
+    return end && early ? (past.findLast((one) => Math.abs(end.x - one.x) >= early) ?? null) : end
   }
+
+  // Whether what she tries just now begins on the very last pixels of the ground.
+  let brink = false
 
   // Along the ground and over its edge in every way she could.
   function over(at, d, crawl) {
-    const end = along(at, d, crawl)
+    const end = along(at, d, { crawl })
     if (!end) return
     follow(again(end), () => none)
     follow(again(end), () => side(-d))
-    if (!end.low) leap(again(end), () => d, full)
+    if (end.low) return
+    brink = true
+    leap(again(end), () => d, full)
+    brink = false
   }
 
   // Which way she steers, by the step she is in: away first, then towards; or straight up, then over.
@@ -390,6 +404,15 @@ export function walker(
   return {
     take,
     body,
+    /** Whether she has just leapt from the very end of the ground. */
+    onBrink: () => brink,
+    /** The leaps over an edge once more, from a few pixels before it. */
+    leapEarly(at) {
+      for (const d of [-1, 1]) {
+        const h = at.kind === stand && along(at, d, { early: slack })
+        if (h && !h.low) leap(again(h), () => d, full)
+      }
+    },
     /** The squares her feet have come through since the last time this was asked. */
     swept() {
       const squares = passed
