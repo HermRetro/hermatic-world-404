@@ -102,9 +102,10 @@ const balloons = {
     name: 'balloon',
     passes: true,
     begin(it, w) {
-      it.way = -w.hero.dir || 1
+      // Away from the mast, which would hide it.
+      it.way = w.hero.x < xOf(140) ? -1 : 1
       it.burst = 0
-      const x = w.hero.x - it.way * (w.reduced ? 120 : 380)
+      const x = w.hero.x - it.way * (w.reduced ? -90 : 170)
       Object.assign(it, behindOf(it, w, { x, y: w.hero.y - 60 }))
     },
     hold() {},

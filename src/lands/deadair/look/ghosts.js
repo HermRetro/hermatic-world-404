@@ -1,5 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { living } from '../../kit/screen/effects.js'
+import { goOn } from '../../kit/paint/patience.js'
 import { speck } from '../../kit/paint/raster.js'
 
 // Whoever is far away behind the snow is made of it. A drawing is given in light and shade from 1, nearly
@@ -69,35 +70,57 @@ function pencil(sheet, wide, tall) {
 
 /**
  * `noisy(w, h, paint)` returns `show(ctx, x, y, { dir, look, n })`, which stands the drawing with the middle of its
- * foot at a point. `paint(p, n)` draws pose `n` with `p.d(level, x, y, w, h)`, `p.disk` and `p.line`, looking right. `look` is `snow`, `flat` or `colour`. `small` keeps the shape of a small figure.
+ * foot at a point. `paint(p, n)` draws pose `n` with `p.d(level, x, y, w, h)`, `p.disk` and `p.line`, looking right.
+ * `look` is `snow`, `flat` or `colour`. `small` keeps the shape of a small figure.
+ *
+ * It takes a few milliseconds to make a large one, so that is done in short sittings. Until then one sees nothing, or
+ * the pose before.
  */
 export function noisy(w, h, paint, { seed = 0, tones = quiet, small = false } = {}) {
   const [wide, tall] = [Math.ceil(w / grain), Math.ceil(h / grain)]
-  const images = new Map()
   const shade = small ? cutOut : raster
-  function make(n, look) {
+  const plain = { colour: tones, flat }
+  const poses = new Map()
+  let shown = null
+
+  function* make(n, look) {
     const sheet = new Uint8Array(wide * tall)
     paint(pencil(sheet, wide, tall), n)
     const image = canvas(w, h)
     const ctx = image.getContext('2d')
-    for (let j = 0; j < tall; j++)
-      for (let i = 0; i < wide; i++) {
-        const level = sheet[j * wide + i]
-        if (!level) continue
-        ctx.fillStyle =
-          (look === 'colour' ? tones : look === 'flat' ? flat : null)?.[level - 1] ??
-          living[shade(i, j, 53 + seed) < level / most ? 1 : 0]
-        ctx.fillRect(i * grain, j * grain, grain, grain)
+    const inkOf = (i, j) => {
+      const level = sheet[j * wide + i]
+      if (!level) return null
+      return plain[look]?.[level - 1] ?? living[shade(i, j, 53 + seed) < level / most ? 1 : 0]
+    }
+    for (let j = 0; j < tall; j++) {
+      let from = 0
+      let last = null
+      for (let i = 0; i <= wide; i++) {
+        const ink = i < wide ? inkOf(i, j) : null
+        if (ink === last) continue
+        if (last) {
+          ctx.fillStyle = last
+          ctx.fillRect(from * grain, j * grain, (i - from) * grain, grain)
+        }
+        from = i
+        last = ink
       }
+      if (j % 8 === 7) yield
+    }
     return image
   }
+
   return (ctx, x, y, { dir = 1, look = 'snow', n = 0 } = {}) => {
     const key = look + n
-    if (!images.has(key)) images.set(key, make(n, look))
+    if (!poses.has(key)) poses.set(key, { job: make(n, look), image: null })
+    const pose = poses.get(key)
+    if (goOn(pose)) shown = pose.image
+    if (!shown) return
     ctx.save()
     ctx.translate(R(x), R(y))
     ctx.scale(dir < 0 ? -1 : 1, 1)
-    ctx.drawImage(images.get(key), -R(w / 2), -h)
+    ctx.drawImage(shown, -R(w / 2), -h)
     ctx.restore()
   }
 }

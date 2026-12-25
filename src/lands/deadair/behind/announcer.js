@@ -2,7 +2,7 @@ import { behindOf, frontOf, sound } from '../../kit/behind/stage.js'
 import { smooth } from '../../kit/behind/marks.js'
 import { noisy } from '../look/ghosts.js'
 import { murmurs } from '../texts.js'
-import { lookOf, names, stood } from './where.js'
+import { channel, lookOf, names, stood } from './where.js'
 
 // Whoever stands for five seconds is read the weather by somebody as large as the wall. He looks at his sheet, and
 // after the last line he looks up. One step, and he has never been there.
@@ -69,7 +69,8 @@ const line = (it, w, n) =>
 export const announcer = {
   on: 'air',
   rooms: [names.hall, names.snow],
-  comes: { when: (w, it) => stood(it, w) > 5, perVisit: 1, rest: 900 },
+  // On the fifth channel nobody reads anything.
+  comes: { when: (w, it) => stood(it, w) > 5 && channel(it) < 5, perVisit: 1, rest: 900 },
   act: {
     name: 'announcer',
     large: true,
