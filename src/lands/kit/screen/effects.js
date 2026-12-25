@@ -12,8 +12,11 @@
 //   id        needed only when one owner lists the same kind twice and drops one of them.
 //
 // They are laid on in a fixed order, whatever the order of the list: what moves
-// parts of the picture, then the mosaic, then snow, then colours. She is drawn on
+// parts of the picture, then the mosaic, then snow and fog, then colours. She is drawn on
 // a sheet of her own and is never touched.
+//
+// Mosaic, snow, smear and tear over more than a quarter of the picture are large. There is one large
+// effect at a time: the next one comes in when the one before it has gone.
 const kind =
   (name, usual) =>
   (own = {}) => ({ kind: name, ...usual, ...own })
@@ -46,21 +49,61 @@ export const late = kind('late', { by: 0.5 })
 export const elsewhere = kind('elsewhere', { from: { x: 0, y: 0 } })
 
 /**
- * Coarse blocks that only lamps make sharp: `coarsest` pixels wide in the dark, one beside a
- * lamp. `her` is how far she sees by herself. Rules ask `grain(w, x, y)` for the same answer.
+ * Coarse blocks that only lamps make sharp: `coarsest` pixels wide in the dark, up to 32, one beside
+ * a lamp. Rules ask `grain(w, x, y, options)` for the same answer.
+ * - `her` how far she sees by herself; 0 is not at all
+ * - `shift: [x, y]` moves the grid, which otherwise begins at the zero of the world
+ * - `grain: (x, y, w) => 1 to 32` decides instead of the lamps, for a land whose ground knows it better
+ * - `clear: [things]` stay as they are. She does too, and what her tools show round her.
  */
-export const mosaic = kind('mosaic', { coarsest: 16, her: 36 })
+export const mosaic = kind('mosaic', { coarsest: 16, her: 36, shift: [0, 0], clear: [] })
+
+/** The two colours that mark what lives in the snow. See `alive`. */
+export const living = ['#46568a', '#b9c6ec']
 
 /**
  * A dead channel. Whatever was painted brighter than `cut` turns into noise that stays where it
- * is in the world; the rest is noise that drifts. Nothing else tells them apart, so paint such a
- * land in black and white. With reduced motion bright things are coarser and lighter instead.
+ * is in the world; the rest is noise that drifts. Give both the same two colours (`air`, `ground`) and
+ * nothing but the movement tells them apart. Paint such a land in black and white, with a bright edge on every open side: where there is no WebGL2 the picture
+ * is only tinted. With reduced motion nothing drifts, and ground and living things are flat and lighter.
+ * - `drift` pixels a second down, or `[across, down]`
+ * - `grain` how large the noise is, a number or `[wide, high]`
+ * - `tones` the two colours of what lives. They come out as `life` and take no other noise
+ * - `hush` 0 to 1, or yes and no: so much of the ground is gone, a grain at a time. It eases by itself
+ * - `clear: [{ x, y, r }]` up to eight circles in the world without snow, with an edge of squares
  */
 export const snow = kind('snow', {
   cut: 0.3,
   drift: 11,
+  grain: 2,
+  tones: living,
+  hush: 0,
+  clear: [],
   air: ['#151d38', '#2b3657'],
-  ground: ['#151d38', '#2b3657'],
+  ground: ['#222c50', '#4a5a88'],
+  life: ['#2b3657', '#a9b8e0'],
+})
+
+/**
+ * Fog. She sees `sight` squares clearly; from there it thickens in five steps, until at `full` squares
+ * there is nothing but fog. Lamps open it, those far off only a little. It has its own colours, so it is
+ * the same where there is no WebGL2.
+ * - `surface` a height in the world, or `(x) => height`: above it the air is clear, and with her head out
+ *   of it she looks down on a sea
+ * - `clear: [{ x, y, r }]` places without fog, or `(w) => [...]`
+ * - `edge` how many pixels it takes to begin at the sides of its area, 0 for a wall of it
+ * - `thick` 0 to 1, how much it hides where it is full
+ * - `drift` pixels a second. With reduced motion it lies still
+ */
+export const fogfield = kind('fog', {
+  sight: 9,
+  full: 17,
+  surface: null,
+  clear: [],
+  edge: 0,
+  thick: 0.96,
+  drift: 5,
+  tones: ['#52648f', '#6b7fab', '#465680'],
 })
 
 /** The whole picture in a few inks, darkest first (up to eight), with ordered dots between them. */

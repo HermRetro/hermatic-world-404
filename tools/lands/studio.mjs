@@ -13,7 +13,7 @@ window.studio = {
   open({ land, x, y, hour = 19.4, found = [], gear = [], width, height }) {
     game = newGame()
     game.started = true
-    game.world.reduced = false
+    game.world.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     setTime(game.world, { hour })
     const w = lands().wake(game, { found: [...found, ...gear.map((one) => 'gear:' + one)] })
     if (!w.lands.has(land)) w.raise(bench?.id === land ? bench : landPack(land).default)
@@ -51,6 +51,7 @@ window.studio = {
     }
   },
   redraw: () => paint(game, 0, null),
+  world: () => game.wild,
   where: () => ({ x: game.hero.x, y: game.hero.y, land: game.land, vx: game.hero.vx, vy: game.hero.vy }),
   /** The whole land on one sheet, without her in it. */
   sheet(id, scale = 0.5, area = null) {

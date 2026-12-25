@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { fogfield, mosaic, snow } from '../../../src/lands/kit/screen/effects.js'
+import { grain } from '../../../src/lands/kit/screen/mosaic.js'
+
+const hero = { x: 1000, y: 1000 }
+const lamp = { x: 200, y: 212, radius: 60 }
+
+test('Far from every lamp the world is as coarse as it was asked to be', () => {
+  const w = { hero, lights: [lamp] }
+  assert.equal(grain(w, 5000, 5000), 16)
+  assert.equal(grain(w, 5000, 5000, { coarsest: 32 }), 32)
+  assert.equal(grain(w, lamp.x, lamp.y, { coarsest: 32 }), 1)
+})
+
+test('She sees by herself, unless she is said to see nothing', () => {
+  const w = { hero, lights: [] }
+  assert.equal(grain(w, hero.x, hero.y - 18, mosaic({ coarsest: 32 })), 1)
+  assert.equal(grain(w, hero.x, hero.y - 18, mosaic({ coarsest: 32, her: 0 })), 32)
+})
+
+test('A block of 32 is one block, on the grid it was shifted to', () => {
+  const w = { hero: null, lights: [lamp] }
+  for (const shift of [
+    [0, 0],
+    [16, 0],
+  ])
+    for (let x = 0; x < 640; x += 32)
+      for (let y = 4; y < 324; y += 32) {
+        const quarters = [0, 16].flatMap((dx) =>
+          [0, 16].map((dy) => grain(w, x + shift[0] + dx + 3, y + dy + 3, { coarsest: 32, shift })),
+        )
+        assert.equal(new Set(quarters).size, 1, x + ',' + y)
+      }
+})
+
+test('A land can say itself how coarse it is', () => {
+  const w = { hero, lights: [] }
+  const own = mosaic({ coarsest: 32, grain: (x) => (x < 100 ? 1 : 32) })
+  assert.equal(grain(w, 20, 20, own), 1)
+  assert.equal(grain(w, 200, 20, own), 32)
+})
+
+test('Every maker hands on what it is given', () => {
+  assert.equal(snow({ hush: true }).hush, true)
+  assert.equal(snow().clear.length, 0)
+  assert.equal(fogfield({ sight: 4 }).full, 17)
+})
