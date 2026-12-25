@@ -38,5 +38,9 @@ export const supper = [
   ),
   at(168, 35, maybe),
   // From between the cups to the edge she sits at.
-  at(171, 35, gift({ id: 'gift', by: 'maybe', when: 'supper', gives: 'item:ink', high: 28, dx: -8, to: 21 })),
+  at(
+    171,
+    35,
+    gift({ id: 'gift', by: 'maybe', when: 'supper', gives: 'item:ink', high: 28, dx: -8, to: 21 }),
+  ),
 ]

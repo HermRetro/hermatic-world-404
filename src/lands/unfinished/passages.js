@@ -9,7 +9,10 @@ import { plane } from './parts/plane.js'
 
 // As long as it is pinned down the square asks for nothing: what there is to do is beside her, at the pin.
 const pinned = ({ kind, ...more }) => {
-  const free = (of) => (it, w, ...rest) => (w.meets(it) ? of(it, w, ...rest) : null)
+  const free =
+    (of) =>
+    (it, w, ...rest) =>
+      w.meets(it) ? of(it, w, ...rest) : null
   const { prompt, wants, mark } = kind
   return { ...more, kind: { ...kind, prompt: free(prompt), wants: free(wants), mark: free(mark) } }
 }

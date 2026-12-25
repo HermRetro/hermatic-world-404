@@ -22,11 +22,14 @@ function stage([col, row], name = '', more = {}) {
     if (!it.comes) continue
     const { when, after } = it.comes
     it.comes =
-      it.name === name ? { when, after: when ? after : 0, chance: 1, rest: 999 } : { when: 'nobody ever sets this' }
+      it.name === name
+        ? { when, after: when ? after : 0, chance: 1, rest: 999 }
+        : { when: 'nobody ever sets this' }
   }
   return { ...game, wait, sit, it: cast.find((one) => one.name === name) }
 }
-const lampsOf = (land) => land.things.filter((it) => it.kind.light && it.late !== undefined && it.w === 22)
+const lampsOf = (land) =>
+  land.things.filter((it) => it.kind.light && it.late !== undefined && it.w === 22)
 
 test('Every lamp sinks while water runs, wherever she is, and burns as before when it is still', () => {
   const { land, w, wait } = stage([176, 36])
@@ -117,7 +120,10 @@ test('Nobody swims where there is hardly any water', () => {
 test('An eye comes to the window for whoever sits, and shuts when she gets up', () => {
   const { it, run, sit, wait } = stage([139, 14], 'flank')
   assert.ok(run('', 240, () => it.here))
-  assert.ok(sit(20, () => it.lid > 0.95), 'it opens')
+  assert.ok(
+    sit(20, () => it.lid > 0.95),
+    'it opens',
+  )
   assert.ok(Math.abs(it.speed) < 4)
   run('left', 60)
   assert.ok(it.lid < 0.05)
@@ -163,7 +169,8 @@ test('With every mark in the hall another voice plays, and none in the cubby', (
     land.kept.n = n
     return music(w, land).mix
   })
-  for (let n = 1; n < 4; n++) assert.ok(heard[n].floor > heard[n - 1].floor && heard[n].lead > heard[n - 1].lead)
+  for (let n = 1; n < 4; n++)
+    assert.ok(heard[n].floor > heard[n - 1].floor && heard[n].lead > heard[n - 1].lead)
   assert.equal(heard[0].beat, 0)
   Object.assign(w.hero, at(162, 44))
   assert.equal(music(w, land).mix.beat, 0)

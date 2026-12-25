@@ -42,7 +42,11 @@ export default [
   { enters: 'puzzle 12: over four stars to the old seat', at: [50, 49], needs: ['fifth'] },
   { does: 'puzzle 13: three, one, two', at: [106, 35], gives: ['knock', 'colour'] },
   // Secrets and finds.
-  { does: 'three seconds beside the set, looking into the noise', at: [93, 93], gives: ['lantern:deadair'] },
+  {
+    does: 'three seconds beside the set, looking into the noise',
+    at: [93, 93],
+    gives: ['lantern:deadair'],
+  },
   { enters: 'out of the passing cage into the niche', at: [135, 45], needs: ['cage'] },
   { enters: 'behind the curtain of the Quiz, out of the hide', at: [52, 75], gives: ['odd:deadair'] },
   { enters: 'on the cloud that lifts whoever stands on the gangway', at: [97, 45] },
