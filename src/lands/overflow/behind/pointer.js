@@ -16,7 +16,8 @@ const shape = [
   [22, 18],
   [62, 34],
 ]
-const worth = /^(square|page|odd|girl|leaf|lantern|item|tape):/
+// Loose squares, papers and whatever else is found once. Behind the name of the land stands their own.
+const worth = /(^|\/)((page|odd|girl|leaf|item|tape):|overflow-\d$)/
 
 const poses = []
 function posed(n) {

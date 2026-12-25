@@ -11,7 +11,7 @@ const nothing = { lead: 0, second: 0, floor: 0, beat: 0, run: 0 }
 // Shelf a: nothing happens there, and it can be heard.
 const quiet = { right: -2640 + 94 * size, bottom: 2564 + 18 * size }
 
-const falls = (h) => !h.ground && !h.hold && h.vy > 60 && (h.ride?.safe || h.y - h.lastFloor > 120)
+const falls = (h) => !h.ground && !h.hold && (h.vy > 300 || (h.ride?.safe && h.vy > 60))
 
 /** Falling there is only the wind. What follows her down brings its own notes. */
 export function music(w) {
