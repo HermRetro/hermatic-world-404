@@ -34,7 +34,7 @@ const sounding = {
   hum: (it) => it.sound,
   step(it, w, dt) {
     // What is hidden waits for her to listen, and then speaks up soon.
-    if (it.hidden && w.quiet < 0.5) it.wait = turn(it, Math.min(1, it.every)) + dt
+    if (it.hidden && w.quiet < 0.5) return void (it.wait = turn(it, Math.min(1, it.every)))
     if (!w.meets(it) || (it.wait -= dt) > 0) return
     it.wait += it.every
     const { sound, x, y, range, volume, note } = it

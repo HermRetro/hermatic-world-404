@@ -1,17 +1,16 @@
 // The whole game in a page whose clock stands still until keys are pressed. session.mjs keeps one open.
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
-import { chromium } from 'playwright-core'
+import { launch } from '../browser.mjs'
 import { arrive, holdClock } from '../../tests/helpers/site.mjs'
 import { newGame } from '../../src/game/index.js'
 import { saveProgress } from '../../src/game/progress.js'
-import { board, keysOf } from '../lands/shoot.mjs'
+import { keysOf, never } from '../lands/keys.mjs'
+import { board } from '../lands/shoot.mjs'
 
 const root = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
 const site = 'https://world.test'
 const step = 1000 / 120
-// So long a key is held that is only tapped.
-const tap = 4
 
 const codes = {
   left: 'ArrowLeft',
@@ -73,7 +72,7 @@ function savedWith(found) {
   const kept = {}
   const g = newGame()
   g.country = { found }
-  saveProgress(g, { setItem: (name, text) => (kept[name] = text) })
+  saveProgress(g, { getItem: () => null, setItem: (name, text) => (kept[name] = text) })
   return kept
 }
 
@@ -92,7 +91,7 @@ export async function open({
   calm = false,
 } = {}) {
   const files = await pages()
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const browser = await launch()
   const reducedMotion = calm ? 'reduce' : 'no-preference'
   const page = await browser.newPage({ viewport, reducedMotion, serviceWorkers: 'block' })
   let problems = []
@@ -141,22 +140,27 @@ export async function open({
   return {
     page,
     /**
-     * Presses keys one after the other, `right:240 right+jump:40 :60 use`, steps of 120 a second, and lets go
-     * of all of them at the end. With `every` it takes a picture each time so many steps are over.
+     * Presses keys one after the other as keys.mjs reads them, `right:240 right+jump:40 :60 use`, and lets go of
+     * all of them at the end. With `every` it takes a picture each time so many steps are over.
      */
     async play(text = '', every = 0) {
       const shots = []
       let since = 0
-      for (const { keys, ticks } of keysOf(text)) {
+      for (const { keys, ticks, until } of keysOf(text, true)) {
         await hold(keys)
-        for (let left = ticks || tap; left > 0;) {
+        let there = false
+        for (let left = ticks; left > 0 && !there;) {
           const n = every ? Math.min(left, every - since) : left
-          await page.evaluate((ms) => window.hand.go(ms), n * step)
+          there = await page.evaluate(([ms, u]) => window.hand.go(ms, u), [n * step, until])
           left -= n
           since += n
           if (since !== every) continue
           shots.push(await page.screenshot())
           since = 0
+        }
+        if (until && !there) {
+          await hold([])
+          throw Error(never(until))
         }
       }
       await hold([])

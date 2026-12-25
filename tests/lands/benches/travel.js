@@ -52,6 +52,7 @@ export const stops = [
 ].map(([net, id, land, [x, y], picture, opens]) => ({
   net,
   id,
+  name: 'The ' + id[0].toUpperCase() + id.slice(1),
   land,
   kept: 'travel/' + net + '-' + id,
   x,

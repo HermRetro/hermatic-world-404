@@ -1,7 +1,7 @@
 import { ink, cream } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { fits } from '../../body.js'
-import { looks, slide, reseat, dust } from '../machinery.js'
+import { looks, slide, reseat, dust } from './machinery.js'
 
 const R = Math.round
 
@@ -21,7 +21,11 @@ const seesawKind = {
     it.boards = Array.from({ length: it.w / step }, () => ({ left: 0, top: 0, right: 0, bottom: 0 }))
     shape(it, it.boards)
   },
-  box: (it) => it.boards,
+  // Built into something that moves, its boards move too.
+  box(it) {
+    if (it.boards.x !== it.x || it.boards.y !== it.y) shape(it, it.boards)
+    return it.boards
+  },
   step(it, w, dt) {
     const h = w.hero
     let pull = 0
@@ -97,6 +101,8 @@ const seesawKind = {
 const heightAt = (it, x) => R(it.y - 18 + ((x - it.x) / (it.w / 2 - step / 2)) * it.tilt * rise)
 
 function shape(it, list) {
+  list.x = it.x
+  list.y = it.y
   for (const [n, one] of list.entries()) {
     one.left = it.x - it.w / 2 + n * step
     one.right = one.left + step

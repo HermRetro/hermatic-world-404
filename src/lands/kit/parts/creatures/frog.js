@@ -247,6 +247,7 @@ function idle(it, w) {
  * A frog, `size` 1 or 2. It croaks when nobody walks about, catches fireflies and jumps one leap towards
  * a tune. A small one carries her for half a second, a big toad throws her up eight squares, and higher
  * still if it leaps to a tune under her feet. All are silent while a heron is near.
+ * @param {{ size?: number, [more: string]: any }} [options]
  */
 export const frog = ({ size = 1, ...options } = {}) => ({
   kind,

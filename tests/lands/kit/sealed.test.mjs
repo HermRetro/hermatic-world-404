@@ -76,6 +76,26 @@ test('The rock between two corners belongs to the nearer one, once that is found
   assert.deepEqual([hides(land, other)(16, 13), hides(land, other)(17, 13)], [false, true])
 })
 
+test('Boards, water and thorns within a corner are hidden with it, those that lead out of it are not', () => {
+  const inside = (rows) =>
+    raise(
+      [
+        ...Array(12).fill(wall),
+        ...rows.map((text) => ('#' + '.'.repeat(9) + '??' + text).padEnd(40, '#')),
+        ...Array(4).fill(wall),
+      ].join('\n'),
+    )
+  const land = inside([',,,,,,,,', ',----,,,', ',,,,,,,,', ',~~~^^,,'])
+  assert.equal(land.veils.length, 1)
+  assert.equal(land.veils[0].cells.size, 4 * 10)
+  const page = sealed(land, land.pages.get('now'))
+  for (let r = 12; r < 16; r++)
+    for (let c = 10; c < 20; c++) assert.ok(page.bits[r * page.cols + c] & solid, [c, r].join())
+  // Here the boards go on into a hall behind it.
+  const open = inside([',,,,,,,,', ',-------...', ',,,,,,,,###', ',,,,,,,,###'])
+  assert.equal(open.veils[0].cells.size, 4 * 10 - 7)
+})
+
 test('A gap between two corners is rock as well while they are covered', () => {
   const land = raise(pair('.'))
   const gap = 13 * 40 + 15

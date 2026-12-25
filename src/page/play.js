@@ -10,20 +10,23 @@ import { preview } from '../trails/design.js'
 import { hollow, chamber } from '../trails/regions/lantern-hollow.js'
 import { roomName } from '../interiors/visit.js'
 import { $, all, motion } from './elements.js'
-import { newGame, advance, action, pads, respawn, step } from '../game/index.js'
+import { advance, action, pads, respawn, step } from '../game/index.js'
 import { regions, totalCoins } from '../trails/atlas.js'
 import { landNamed } from '../lands/places.js'
+import { journalWords } from '../lands/words.js'
 import { controls } from './controls.js'
 import { paint, resize, crossing, layers } from '../scene/render.js'
 import { chart } from './chart.js'
 import { journal } from './journal.js'
 import { plate } from './plate.js'
 import { aloud } from './aloud.js'
-import { clearProgress, loadProgress, recordEvent, saveUnseen } from '../game/progress.js'
+import { loadProgress, recordEvent, saveUnseen, startOver } from '../game/progress.js'
 
 const sound = soundtrack()
 function activate() {
-  if (!panel) sound.resume()
+  if (panel) return
+  sound.resume()
+  if (!open) sound.making()
 }
 window.addEventListener('pointerdown', activate, { capture: true })
 window.addEventListener('keydown', activate, { capture: true })
@@ -34,9 +37,9 @@ const voice = aloud($('#words'))
 const sign = plate($('#area'))
 // What is said while a part of the world is on its way.
 const held = {
-  loading: 'Loading…',
-  failed: 'Download failed · Retry',
-  reload: 'Reload from last save?',
+  loading: 'Loading...',
+  failed: 'Could not load. Retry?',
+  reload: 'Reload the last save?',
 }
 const input = controls(reset, pause, map)
 const storage = preview?.storage
@@ -74,17 +77,17 @@ function show(mode) {
     confirm = mode === 'confirm'
   scene.classList.toggle('won', won)
   $('#heading').textContent = confirm
-    ? 'Reset adventure?'
+    ? journalWords.confirm
     : won
       ? game.secret
-        ? 'All stars found!'
-        : 'Level found!'
+        ? journalWords.wonAll
+        : journalWords.won
       : mode === 'map'
-        ? 'World map'
-        : 'Paused'
+        ? journalWords.map
+        : journalWords.paused
   $('#inside').hidden = won || confirm
-  $('#resume').textContent = confirm ? 'Cancel' : 'Continue'
-  $('#again').textContent = confirm ? 'Reset' : 'New game'
+  $('#resume').textContent = confirm ? journalWords.cancel : journalWords.goOn
+  $('#again').textContent = confirm ? journalWords.reset : journalWords.again
   if (!dialog.open) dialog.showModal()
   if (won || confirm) chart(game)
   else inside.open(game)
@@ -180,6 +183,7 @@ function update() {
     button.setAttribute('aria-disabled', String(!use))
   }
   $('.climb').hidden = !up
+  $('[data-key="up"]').classList.toggle('ready', !!pack('lands')?.canLearnToWait(game))
   if (!panel && game.wild && pack('lands')) voice.tell(game.wild, pack('lands').spoken)
   const night = $('#night')
   const title = scene.classList.contains('night') ? 'Sunset' : 'Moonlight'
@@ -271,8 +275,7 @@ dialog.oncancel = (e) => {
 }
 $('#again').onclick = () => {
   if (panel !== 'confirm') return show('confirm')
-  clearProgress(storage)
-  restart(newGame())
+  restart(startOver(game, storage))
 }
 function restart(next) {
   gate.clear()

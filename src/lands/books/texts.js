@@ -151,10 +151,10 @@ export const cal = {
     title: 'End of the line',
     text:
       'Rails end 3 ft beyond the platform. Further travel on foot, please. Slowly.\n' +
-      'The bell recalls the ground you left on. Passengers wishing to return with it ' +
+      'The triangle calls back the ground you left on. Passengers wishing to return with it ' +
       'should remain on board.',
     by: 'Cal',
-    shows: 'A dotted curve runs from a slab by a bell to the same slab lower down and back.',
+    shows: 'A dotted curve leads from a slab beside an iron triangle down to the same slab and back.',
   },
   // Undercroft, post office attic. Puzzle 13, the round and the stop at Number 4.
   6: {
@@ -296,7 +296,7 @@ export const crayon = {
       'I LIVE IN THE CUBERD NOW.\nFROM THE BOTTOM LEFT ONE.\nUP. RIGHT. RIGHT. UP.\n' +
       'THE REST FALLS ON PEOPLE.',
     by: 'Luz',
-    shows: 'A cupboard stands on two feet with a smile inside the top right door.',
+    shows: 'Four rows of four doors. A smile in the third door from the left, one row down.',
   },
   // Thumbnail, Bottle Cellar, third rack. Puzzle 11, the dot in the stamps.
   4: {
@@ -349,10 +349,10 @@ export const visitors = {
   1: {
     title: 'At the house',
     text:
-      'Lovely fog.\nCould not find the house. Saw it twice.\n' +
+      'Lovely fog. Saw the house twice. Never found it.\n' +
       'Look down between the stilts.\n' +
-      'On one plank I looked down and I was not there. Sat down to think.\n' +
-      'Party of five counting the hat. Four coming back.',
+      'On one plank I had no reflection. I sat down.\n' +
+      'Five with the hat. Four back.',
     by: 'Day visitors',
     shows: 'A hat rests on a plank above two ripples with no hat below.',
   },
@@ -381,21 +381,21 @@ export const visitors = {
   4: {
     title: 'The figures',
     text:
-      'Very punctual. Party of nine.\nThe bear is my favourite.\n' +
-      'At four nothing came out. We clapped anyway.\n' +
-      'We counted thirteen. Gerald counted twelve and a bit.\n' +
-      'It smiled at me. Ten past ten.\nMe again. Hello.',
-    by: 'The Wards and a late arrival',
+      'Very punctual. Party of nine.\n' +
+      'Nobody at four. We clapped anyway.\n' +
+      'Thirteen strokes. Gerald says twelve and a bit.\n' +
+      'It smiled at me. Ten past ten.',
+    by: 'The Wards & one more',
     shows: 'Two clock hands point to ten and two above a wide pencil smile.',
   },
   // Overflow, shelf b. Puzzle 8, the chair by the fire.
   5: {
     title: 'On the way up',
     text:
-      'Party of nine, falling.\nIs there a gift shop?\n' +
-      'Watched the Arrow. Felt sorry for it. Watched the mouse. Felt sorry for me.\n' +
-      'Sat by the fire for a minute. Got up somewhere else. Lovely.\n' +
-      'Brought my own chair. It got here after me.',
+      'Nine Wards, falling.\n' +
+      'Is there a gift shop?\n' +
+      'Sat by the fire. Got up somewhere else.\n' +
+      'My chair arrived after me.',
     by: 'The Wards and others',
     shows: 'A dotted box fits round a kitchen chair on a flat stone beside a flame.',
   },
@@ -403,9 +403,11 @@ export const visitors = {
   6: {
     title: 'Last Post',
     text:
-      'Lovely hill. The Wards, party of nine.\nLovely hill. The Wards, again.\n' +
-      'Is there another one? T.\nIf it follows you, sit down.\n' +
-      'Had the tea. Left some.\nWe came back the way we came. It was quicker, and new.',
+      'Lovely hill. Nine Wards.\n' +
+      'Lovely hill. Us again.\n' +
+      'It followed me till I sat down.\n' +
+      'Had the tea. Left some.\n' +
+      'We came back the way we came. Quicker this time.',
     by: 'Passing trade',
     shows: 'A bench trails four paw prints up a slope.',
   },
@@ -433,9 +435,11 @@ export const visitors = {
   9: {
     title: 'From the board',
     text:
-      'Lovely from the train. H.\nWe think it is a sheep.\nIt is not a sheep.\n' +
-      'Came closer. It did not help.\nBring a lamp. Then put it out.\n' +
-      'All nine Wards in the picture. Even Gerald. Thank you for pressing the little button.',
+      'Lovely from the train. H.\n' +
+      'A sheep, we think.\n' +
+      'It is not a sheep.\n' +
+      'Bring a lamp. Then put it out.\n' +
+      'All nine of us in the picture. Even Gerald.',
     by: 'H. and the Wards',
     shows: 'Nine heads in a rectangle, the ninth leaning in from the side with a very broad grin.',
   },
@@ -580,89 +584,89 @@ export const letters = {
 export const postcards = {
   // Canopy, Ash. Pin the yellow leaf here, by its stalk.
   ash: {
-    front: 'Row 1, column 1. A dark bough reaches in from the left over the orange roofs.',
+    front: 'At the top left, Ash has a cup by the window. A bough hangs over the orange roofs.',
     text: 'Picked this one out of the tea. It was still yellow.',
   },
   // Canopy, Hob. Continue the bough.
   hob: {
-    front: 'Row 1, column 2. Bees trail from the tip of the bough across a low red sun.',
+    front: 'Next to Ash, Hob watches his bees cross the low red sun.',
     text: 'The bees did the envelope up for me. Well sealed.',
   },
   // Harbour, Ada. Start the line joining the towers.
   ada: {
-    front: 'Row 1, column 3. A line dips from the left tower with a little flag at its end.',
+    front: 'Next along the top, Ada leans out of the left tower. A little flag dips on a line.',
     text: 'The wind has turned. All the washing on my side is yours.',
   },
   // Harbour, Bram. The two flags nearly touch at the join.
   bram: {
-    front: 'Row 1, column 4. A matching flag dips from the right tower above a strip of violet cloud.',
+    front: 'At the top right, Bram has a matching flag above a strip of violet cloud.',
     text: 'The wind has turned. Mine too.',
   },
   // Thumbnail, Luz. Start Market Street under the bough.
   luz: {
-    front: 'Row 2, column 1. Under the eaves of Number 3, Luz holds a glass up to the lit window.',
+    front: 'Below Ash, at the left of the street, Luz holds a glass to the lit window of Number 3.',
     text: 'In the glass I can see the fingers holding the glass. Very clearly.',
   },
   // Road, Nell. The cutout takes the small card from Number 4.
   nell: {
-    front: 'Row 2, column 2. Nell ties a line to narrow Number 4 below a window cut out of the card.',
+    front: 'Beside Luz, Nell ties a line to Number 4. A window is cut out of the card.',
     text: 'Put the whole street out to dry on one length of string. It held.',
   },
   // Edge, Ori. Carry the washing line to the post office.
   ori: {
-    front: 'Row 2, column 3. The line ends at Number 5 above a kettle on a ledge as thin as a pencil.',
+    front:
+      'To the right of Nell, Ori reaches out of Number 5. A kettle sits on a ledge as thin as a pencil.',
     text: 'Room for the kettle. I shall put up a ledge for the lid tomorrow.',
   },
   // Dead Air, Sol. The street ends in the steps to the water.
   sol: {
-    front: 'Row 2, column 4. Sol lifts one earphone on the top step and a white dog lifts one ear.',
+    front: 'At the right end of the street, Sol lifts one earphone. A white dog lifts one ear.',
     text: 'I can tell when he is asleep. He stops listening.',
   },
   // Waterworks, Toma. First bench, left end.
   toma: {
-    front: 'Row 3, column 1. Toma sits at the left end of a long bench, cutting a loaf across the join.',
+    front: 'Below Luz, Toma sits at the left end of a long bench. His loaf runs onto the next card.',
     text: 'We each started at one end of the loaf. Met halfway.',
   },
   // Burrows, Fen. First bench, right end.
   fen: {
-    front:
-      'Row 3, column 2. Fen takes the other half of the loaf on the same bench, hat full of crumbs.',
+    front: 'Beside Toma, Fen takes the other half of the loaf. His hat is full of crumbs.',
     text: 'Midnight. Dry overhead. A little bread coming in with the weather.',
   },
   // Mines, Una. Second bench, left end.
   una: {
     front:
-      'Row 3, column 3. Una sits counting the lit windows on her fingers, a lamp between her boots.',
+      'To the right of Fen, Una counts lit windows on her fingers. A lamp stands between her boots.',
     text: 'Forty-one windows. My lamp in the glass makes forty-two.',
   },
   // Clockwork, Mott. Second bench, right end, at the foot of the steps.
   mott: {
-    front: 'Row 3, column 4. Mott sits beside Una, winding a watch, with two bowlers on one knee.',
+    front: 'At the right end of the bench, Mott winds his watch. Two bowlers rest on his knee.',
     text: 'Min said he would be back in a minute. I know his minute.',
   },
   // Waterworks or Underside, Ren. Left end of the water line.
   ren: {
-    front: 'Row 4, column 1. Ren sits on a low bench in the shallows with a potted plant on his helmet.',
+    front: 'At the bottom left, Ren sits in the shallows with a potted plant on his helmet.',
     text: 'Water up to my chin. The geranium is bone dry.',
   },
   // Marsh, Osa. Sunlight runs down the lake under Number 4.
   osa: {
-    front: 'Row 4, column 2. A tiny folded boat crosses the long red reflection of the sun.',
+    front: 'To the right of Ren, Osa sits in a folded boat crossing the red reflection of the sun.',
     text: 'I folded the postmark into the bow. Still afloat.',
   },
   // Overflow, the Arrow. The ripples meet the first post of the jetty.
   arrow: {
-    front: 'Row 4, column 3. A pale arrow points at a mouse in a sock tied to the jetty post.',
+    front: 'Beside the boat, a pale arrow points at a mouse in a sock tied to the jetty post.',
     text: 'I wondered where the other sock had got to. There.',
   },
   // Sleeper, Cal and Wyn. Last bench, on the end of the jetty.
   calwyn: {
-    front: 'Row 4, column 4. Cal and Wyn sit on a short bench with their four feet in the lake.',
+    front: 'At the bottom right, Cal and Wyn share a short bench. All four feet are in the lake.',
     text: 'The seat was marked for one. We measured it. It takes both.',
   },
   // Undercroft, Pim. The insert is the size of a stamp.
   pim: {
-    front: 'Row 2, column 2, inside the cutout. A girl with round headphones lifts a lamp to look out.',
+    front: "Pim's card fits in Nell's window. A girl with round headphones holds up a lamp.",
     text: 'For once I was sitting down when the post came.',
   },
 }

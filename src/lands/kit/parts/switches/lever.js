@@ -1,6 +1,7 @@
 import { ink, cream } from '../../../../art/brush.js'
 import { still } from '../../paint/decor.js'
-import { looks, shelf, bar, pilot, spring } from '../machinery.js'
+import { looks, shelf, bar, pilot, spring } from '../movers/machinery.js'
+import { prompts } from '../../../words.js'
 
 const leverFoot = shelf((style) =>
   still(30, 14, (b) => {
@@ -26,7 +27,7 @@ const leverKind = {
     it.lean = it.on ? 1 : -1
     it.leanV = 0
   },
-  prompt: (it) => (it.keep && it.on ? null : 'Pull'),
+  prompt: (it) => (it.keep && it.on ? null : prompts.pull),
   use(it, w) {
     w.set(it.land, it.sets, !it.on, it.keep)
     w.call('creak', it.x, it.y - 10, it, 120)

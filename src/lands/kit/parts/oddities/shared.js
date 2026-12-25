@@ -7,7 +7,6 @@ import { brush, ink, rose, peach } from '../../../../art/brush.js'
 // for a mistake of the game. Those that can be mended take `sets` (a signal kept
 // for good) and stay mended.
 const R = Math.round
-export const clamp = (n, a, b) => Math.max(a, Math.min(b, n))
 export const make = (kind, usual) => (own) => ({ kind, ...usual, ...own })
 
 export const away = (it, w) => Math.hypot(w.hero.x - it.x, w.hero.y - 17 - (it.y - it.h / 2))

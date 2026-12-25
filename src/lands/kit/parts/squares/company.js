@@ -1,5 +1,3 @@
-import { squares } from './list.js'
-
 // The squares that are away from home because of her. Such a square stays awake however far its own land
 // is, and one that walks behind her or sits on her head is still with her after the game was closed: the
 // save knows it as `with:<id>`. Until its land has arrived a stand-in walks in its place.
@@ -37,12 +35,19 @@ export function part(it, w) {
   if (it.stands) w.remove(it)
 }
 
+/** Somebody has taken it from her. One that is known by name is then nowhere else, whoever walked in its place. */
+export function give(it, w) {
+  part(it, w)
+  if (it.art) w.found.add('given:' + it.art)
+}
+export const givenAway = (it, w) => w.found.has('given:' + it.art)
+
 /** Lets those that were with her when the game was closed walk behind her again. */
 export function rejoin(w, square) {
   for (const name of w.found) {
     const art = name.startsWith('with:') ? name.slice(5) : null
     if (!art) continue
-    if (squares[art]) w.add(w.lands.get('road'), square({ art, stands: true, x: 0, y: 0 }))
+    if (w.squares.loose[art]) w.add(w.lands.get('road'), square({ art, stands: true, x: 0, y: 0 }))
     else w.found.delete(name)
   }
 }

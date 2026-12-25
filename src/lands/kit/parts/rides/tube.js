@@ -1,9 +1,10 @@
 import * as art from './art.js'
-import { ride } from '../../ride.js'
+import { ride } from './ride.js'
 import { openAt } from './path.js'
 import { along, facing } from './rails.js'
 import { ink, red, rose, cream } from '../../../../art/brush.js'
 import { iron, brass } from './art.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -66,8 +67,8 @@ export const tube = (options) => pneumatic({ ...(options.buried && { bore: false
 const pneumatic = ride({
   w: 40,
   h: 34,
-  word: 'Climb in',
-  call: 'Knock',
+  word: prompts.climbIn,
+  call: prompts.knock,
   ring: 'knock',
   stance: 'sit',
   seat: { y: 4 },

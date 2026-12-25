@@ -411,3 +411,15 @@ test('docs/code.md has a line for every folder', () => {
   ]
   assert.deepEqual(missing(kept.flatMap(folders), { test: (name) => told.includes(name + '/') }), [])
 })
+
+test('docs/code.md says what each bench is for', () => {
+  const told = read('docs/code.md').split('## The benches')[1]
+  const benches = files('tests/lands/benches').map((path) => path.split('/').pop().slice(0, -3))
+  assert.deepEqual(
+    missing(
+      benches.map((name) => [name, 'bench']),
+      { test: (name) => told.includes('`' + name + '`') },
+    ),
+    [],
+  )
+})

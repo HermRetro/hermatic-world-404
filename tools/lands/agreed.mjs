@@ -1,6 +1,6 @@
 // What the lands promised each other, as far as no list of the game says it: who has which find, what a land
 // sets for others to read, where one goes over into the next. whole.mjs holds the finished lands against it.
-// The squares stand in src/lands/kit/parts/squares/list.js, fires in src/lands/fires.js and the stops of
+// The squares stand in src/lands/squares/list.js, fires in src/lands/fires.js and the stops of
 // cart, balloon and coach in src/lands/stops/index.js.
 
 /** Where she sits to see the far light, `lantern:<land>`: the middle of her feet. The road's is anywhere. */
@@ -124,10 +124,12 @@ export const passages = [
   { lands: ['clockwork', 'mines'], y: 1284, from: 6800, to: 6896 },
   { lands: ['clockwork', 'still'], y: 1284, from: 9808, to: 9904 },
   { lands: ['deadair', 'harbour'], y: -1916, from: 5168, to: 5264 },
-  // Rock lies between these, and something falls or rides through it.
+  // Rock or open sky lies between these, and something falls or rides through it.
+  { lands: [null, 'canopy'], x: -4560, floor: -1516 },
   { lands: ['burrows', null], y: 2244, from: -1104, to: -1008 },
   { lands: [null, 'overflow'], y: 2564, from: -1104, to: -1008 },
   { lands: [null, 'overflow'], y: 2564, from: -864, to: -816 },
+  { lands: ['waterworks', null], y: 2244, from: 1456, to: 1552 },
   { lands: [null, 'underside'], y: 2564, from: 1456, to: 1552 },
   { lands: [null, 'burrows'], y: 644, from: -3040, to: -2992 },
 ]

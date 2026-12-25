@@ -24,7 +24,7 @@ export const weather = {
         grit(1500 + r() * 2300, 0.018 + r() * 0.02, 0.03 * r() + 0.014, { band: 2 }),
       ),
     flare: () => [breath(480, 0.55, 0.06, { to: 1300, attack: 0.09 }), breath(2600, 0.35, 0.02)],
-    fizzle: () => [breath(4200, 0.5, 0.034, { attack: 0.02, to: 2000 }), hit(300, 0.1, 0.02)],
+    fizzle: () => [breath(3100, 0.5, 0.03, { attack: 0.02, to: 2000 }), hit(300, 0.1, 0.02)],
     wind: ({ long = 2.2, r }) => [
       breath(420 + r() * 260, long, 0.05, { to: 330 + r() * 200, attack: long / 2, band: 1.6 }),
     ],
@@ -46,6 +46,42 @@ export const weather = {
       ...row(3, 0.08 + r() * 0.04, () => grit(2400 + r() * 800, 0.03, 0.03, { band: 3 })),
       hit(70, 0.5, 0.04, { to: 44, delay: 0.1 }),
     ],
+    // Thin crackling that runs inward and ends in one dull knock, and the same backwards into a drip.
+    freeze: ({ r, long = 1.1 }) => [
+      ...row(9, long / 9, (i) =>
+        grit(2300 + i * 170 + r() * 500, 0.024, 0.018 + i * 0.002, { band: 3 }),
+      ),
+      ...metal(91, 0.3, 0.008, [1, 1.48]).map((one) => ({ ...one, delay: long * 0.5 })),
+      hit(118, 0.16, 0.075, { to: 74, delay: long }),
+    ],
+    thaw: ({ r, long = 1.1 }) => [
+      hit(118, 0.12, 0.04, { to: 90 }),
+      ...row(8, long / 8, (i) =>
+        grit(3700 - i * 190 + r() * 400, 0.024, 0.032 - i * 0.003, { band: 3, delay: 0.08 }),
+      ),
+      { hz: 860, to: 1500, duration: 0.06, gain: 0.05, attack: 0.003, delay: long + 0.12 },
+    ],
+    // Water rises or sinks: a low gurgle for as long as that takes.
+    level: ({ r, long = 1.6 }) => {
+      const time = Math.min(7, long)
+      const count = Math.max(4, Math.min(14, Math.round(time * 3)))
+      return [
+        breath(300, time, 0.045, { to: 360, band: 1.4 }),
+        ...bubbles({ r }, count, time / count, 170, 0.034),
+      ]
+    },
+    // Falling water on stretched cloth.
+    canopy: ({ r }) =>
+      row(6, 0.147, () => [
+        grit(1100 + r() * 1300, 0.03, 0.016 + r() * 0.018, { band: 1.5, delay: r() * 0.05 }),
+        hit(210 + r() * 90, 0.035, 0.012, { delay: r() * 0.05 }),
+      ]),
+    // Down becomes up: a small gulp, and a breath that is drawn in after it.
+    'turn-over': () => [
+      { hz: 210, to: 128, duration: 0.1, gain: 0.055, attack: 0.01 },
+      { hz: 140, to: 460, duration: 0.24, gain: 0.04, attack: 0.05, delay: 0.1 },
+      breath(520, 0.4, 0.026, { to: 1500, delay: 0.08, attack: 0.28 }),
+    ],
     // Hours fly past.
     hours: ({ long = 1.2 }) => [
       breath(900, long, 0.034, { to: 1700, attack: long * 0.4 }),
@@ -57,7 +93,7 @@ export const weather = {
       { hz: hz(keyOf(n + 5)), to: hz(keyOf(n + 7)), duration: 0.09, gain: 0.05, attack: 0.003 },
     ],
     rain: ({ r }) =>
-      row(8, 0.05, () => grit(2600 + r() * 2200, 0.025, 0.014 + r() * 0.016, { band: 1.6 })),
+      row(5, 0.073, () => grit(2100 + r() * 1500, 0.025, 0.014 + r() * 0.016, { band: 1.6 })),
     sand: () => [breath(2900, 0.9, 0.022, { band: 0.6 }), breath(1300, 0.7, 0.014)],
   },
   loud: {
@@ -66,7 +102,7 @@ export const weather = {
     pour: 1.2,
     bubble: 2.3,
     swim: 1.7,
-    fire: 4.2,
+    fire: 3,
     flare: 0.8,
     fizzle: 1.8,
     gust: 0.7,
@@ -76,6 +112,11 @@ export const weather = {
     'ice-creak': 1.8,
     lapping: 1.4,
     plip: 1,
+    freeze: 2,
+    thaw: 1.8,
+    level: 1.4,
+    canopy: 1.8,
+    'turn-over': 1.4,
     rain: 3,
     sand: 1.4,
   },
@@ -92,7 +133,10 @@ export const weather = {
     wind: 'howl draught draft air',
     gust: 'updraft blow',
     whoosh: 'leap swoosh swish dash fly glide warp teleport',
-    ice: 'icicle freeze frozen frost',
+    ice: 'icicle frost',
+    freeze: 'frozen freezing',
+    thaw: 'melt',
+    'turn-over': 'somersault',
     thunder: 'lightning storm rumble quake tremor',
     'ice-creak': 'ice-crack crackling-ice',
     lapping: 'lap shore ripple',

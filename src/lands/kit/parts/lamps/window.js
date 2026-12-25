@@ -2,6 +2,7 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { warm } from '@hermretro/hermatic-engine/rendering/batch'
 import { brush, ink, rose, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -87,13 +88,14 @@ export function window({
     kind: {
       layer: -3,
       reach: 10,
+      stands: true,
       start(it, world) {
         it.knocked = -99
         it.level = world.meets(it) ? 1 : 0
         it.at = 0
         it.way = 1
       },
-      prompt: (it, world) => (world.meets(it) ? 'Knock' : null),
+      prompt: (it, world) => (world.meets(it) ? prompts.knock : null),
       use(it, world, hero) {
         it.knocked = world.time
         it.from = hero.x

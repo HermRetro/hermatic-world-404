@@ -5,6 +5,7 @@ import { ink, cream } from '../../../../art/brush.js'
 import { bring, heave, stand, walkTo, footing } from '../../steer.js'
 import { jar } from '../loads/jar.js'
 import { drop, grab, loose } from './mouths.js'
+import { prompts } from '../../../words.js'
 
 // Out of its house it is all pink and rather embarrassed.
 const colors = { q: '#f0a493', Q: '#d77d73', u: '#ffd2bb' }
@@ -67,7 +68,7 @@ const kind = animal('crab', {
       ledge: true,
     },
   hum: () => 'crab',
-  prompt: (it) => (it.has && it.mood !== 'shut' ? 'Knock' : null),
+  prompt: (it) => (it.has && it.mood !== 'shut' ? prompts.knock : null),
   use(it, w) {
     w.call('knock', it.x, it.y - 10, it, 150)
     shut(it, 4)

@@ -19,7 +19,8 @@ export function upgradeCamp(data) {
     for (let j = 1; j <= east; j++) keys.push(id + ':shaft:1:' + j)
   }
   const carts = ['evergreen', 'tide', 'ember', 'amethyst', 'starlight']
-  const translate = (list, lookup) => list.filter(Number.isInteger).map((id) => lookup[id])
+  const translate = (ids, lookup) =>
+    (Array.isArray(ids) ? ids : []).filter(Number.isInteger).map((id) => lookup[id])
   return {
     ...data,
     coins: translate(data.coins, keys),

@@ -5,6 +5,8 @@ import { keep } from '../../../src/lands/index.js'
 import bench, { bough, far } from '../benches/loads.js'
 import { chair } from '../../../src/lands/kit/parts/loads/chair.js'
 import { lantern } from '../../../src/lands/kit/parts/loads/lantern.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { lay } from '../../../src/lands/kit/parts/loads/holders.js'
 import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
 
@@ -155,20 +157,19 @@ test('Boards and ledges hold nothing that falls up, and a lying load holds up an
   assert.equal(w.load(a), 2)
 })
 
-test('What sinks between two skins comes to rest where they meet', () => {
-  const { w, run, thing } = open(bench, at(18))
-  const it = thing('upright')
-  const middle = top + 9.5 * 16
-  Object.assign(it, { x: at(20).x, y: top + 6 * 16 })
+test('She is turned over only where there is room, if that is asked for', () => {
+  const { w, h, run } = open(bench, at(33))
   run('', 5)
-  let turns = 0
-  run('', 600, () => {
-    if (it.wet && w.turn(it, it.y - it.h / 2 > middle)) turns++
-    return false
-  })
-  assert.ok(it.midway)
-  assert.ok(turns <= 3, String(turns))
-  assert.ok(Math.abs(it.y - it.h / 2 - middle) < 3)
+  const from = [h.x, h.y]
+  assert.ok(w.turn(h, true, { room: true }))
+  assert.equal(from[1] - h.y, 34, 'she takes up the same room as before')
+  w.turn(h, false)
+  const [x, y] = [h.x, h.y]
+  const { filled } = w.plane
+  // She stands in a niche that is as high as she is, but only as long as she stands upright.
+  w.plane.filled = (u, a, b, ...more) => filled(u, a, b, ...more) || (h.turned && b > a)
+  assert.equal(w.turn(h, true, { room: true }), false)
+  assert.ok(!h.turned && h.x === x && h.y === y, 'and nothing of her has changed')
 })
 
 test('An animal lives on the ceiling as well', () => {
@@ -429,6 +430,75 @@ test('What she left far away is at home before she is, and never comes before he
   run('', 5)
   assert.equal(wheel.x, home.x)
   assert.equal(w.lifted.size, 0)
+})
+
+test('Whatever was left somewhere in a land goes home as well while she is far away from all of it', () => {
+  const { w, h, run, thing } = open(bench, at(11))
+  const left = thing('upright')
+  const other = w.raise({ ...far, id: 'loads-away', at: [far.at[0] - 3200, far.at[1]] })
+  run('', 5)
+  left.x = at(30).x
+  run('', 60)
+  assert.ok(left.x !== left.homeX && left.under)
+  place(h, { x: other.left + 5 * 16, y: floor })
+  run('', 300)
+  assert.ok(left.x !== left.homeX)
+  place(h, at(11))
+  run('', 1)
+  assert.equal(left.x, left.homeX)
+})
+
+test('With only a thing is there as long as its signal says so, and in her hands it lasts', () => {
+  const { w, h, land, run } = open(bench, at(70))
+  const it = w.add(land, { ...crate({ id: 'late', only: 'ripe' }), ...at(72) })
+  const solid = () => w.boxes.some((b) => b.thing === it)
+  run('', 20)
+  assert.ok(!solid() && !w.here(it) && w.sideOf(it) === null)
+  assert.ok(w.target(h)?.it !== it)
+  w.set(land, 'ripe', true)
+  run('', 20)
+  assert.ok(solid() && w.sideOf(it) === 'both')
+  run('right', 60, () => h.against)
+  run('use')
+  assert.ok(w.carried === it)
+  w.set(land, 'ripe', false)
+  run('left', 20)
+  assert.ok(w.carried === it)
+  run('down+use', 2)
+  run('', 20)
+  assert.ok(!w.carried && w.here(it) && w.sideOf(it) === 'both')
+  w.begin(it)
+  run('', 2)
+  assert.ok(!w.here(it), 'sent home it waits for its signal again')
+})
+
+test('Laid on something that sleeps, a load is there when she comes, and goes along with it', () => {
+  const { w, h, land, run } = open(bench, at(190))
+  const raft = w.add(land, {
+    ...at(100, 12),
+    w: 64,
+    h: 8,
+    kind: {
+      always: true,
+      box: (it) => ({ left: it.x - 32, right: it.x + 32, top: it.y - 8, bottom: it.y }),
+      step: (it) => w.glide(it, it.x + 0.4, it.y),
+    },
+  })
+  const branch = w.add(land, { ...bough({ id: 'cradle', cols: 10, lift: 40 }), ...at(62, 9) })
+  const [a, b] = ['one', 'two'].map((id) => w.add(land, { ...stone({ id }), ...at(140) }))
+  const { x: from } = raft
+  lay(w, a, raft, raft.x + 10.4)
+  lay(w, b, branch, branch.x + 20)
+  assert.throws(() => lay(w, b, raft, raft.x + 200))
+  assert.equal(a.y, raft.y - 8)
+  assert.ok(Number.isInteger(a.x))
+  run('', 50)
+  place(h, at(75))
+  run('', 100)
+  assert.ok(a.under === raft && a.y === raft.y - 8 && raft.x > from + 50)
+  assert.equal(a.x, Math.round(raft.x) + 10)
+  assert.ok(b.under === branch)
+  assert.equal(b.y, Math.round(branch.kind.floor(branch, b.x)))
 })
 
 test('A pail of a chain takes along what falls into it, but it is no place to leave something', () => {

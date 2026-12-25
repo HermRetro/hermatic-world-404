@@ -27,9 +27,9 @@ import {
   selection,
   tooltip,
 } from '../../../src/lands/kit/parts/oddities/fallen.js'
-import { sameLeaf, stuckBird, stuckRain } from '../../../src/lands/kit/parts/oddities/weather.js'
+import { sameLeaf, stuckBird, stuckRain } from '../../../src/lands/kit/parts/oddities/stuck.js'
 import { find } from '../../../src/lands/kit/parts/finds/find.js'
-import { page } from '../../../src/lands/kit/parts/finds/page.js'
+import { note } from '../../../src/lands/kit/parts/notes/note.js'
 import { gift } from '../../../src/lands/kit/parts/finds/gift.js'
 import { shelf } from '../../../src/lands/kit/parts/finds/shelf.js'
 import { treasured } from '../../../src/lands/kit/parts/finds/treasures.js'
@@ -305,19 +305,15 @@ const finds = [
     c: gift({ gear: 'cable', from: 'box' }),
     d: gift({ gear: 'cable', from: 'hands' }),
     e: ['letter', 'postcard', 'map'].map((look, k) =>
-      page({
+      note({
         id: look,
+        look,
+        lies: 'leaning',
         dx: k * 24 - 24,
-        paper: { look, title: 'Tuesday', text: 'The hill has not moved.' },
+        leaves: { title: 'Tuesday', text: 'The hill has not moved.' },
       }),
     ),
-    f: page({
-      id: 'pinned',
-      pinned: true,
-      stays: true,
-      dy: -20,
-      paper: { look: 'notice', text: 'Closed.' },
-    }),
+    f: note({ id: 'pinned', look: 'notice', lies: 'pinned', stays: true, leaves: 'Closed.' }),
   }),
 ]
 

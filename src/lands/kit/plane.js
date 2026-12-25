@@ -41,7 +41,7 @@ export function squareAt({ sheet, col0, row0 }, col, row) {
 }
 
 /** Whether square `i` of a page is filled anywhere between two heights, `u` pixels from its left side. */
-export function fills({ cols, rows, bits, lean, floors, roofs }, i, top, u, from, to) {
+function fills({ cols, rows, bits, lean, floors, roofs }, i, top, u, from, to) {
   const bottom = top + size
   if (bits[i] & solid) {
     const a = floors.get(i)?.[u] ?? top

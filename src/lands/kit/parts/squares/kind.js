@@ -1,16 +1,28 @@
-import { tumble } from '../loads/tumble.js'
+import { size } from '../../tiles.js'
+import { aloud } from '../../text/gained.js'
+import { speck } from '../../paint/raster.js'
 import { rehome } from '../loads/holders.js'
+import { lent } from '../loads/lent.js'
+import { tumble } from '../loads/tumble.js'
 import { shining } from './faces.js'
 import { hop, sound, travel } from './moves.js'
 import { follow, shifted } from './followers.js'
 import { work } from './habits.js'
 import { fill } from './hole.js'
-import { accompany, lonely, part, replaced } from './company.js'
+import { accompany, give, givenAway, lonely, part, replaced } from './company.js'
 import { moods, startle } from './moods.js'
+import { rest } from './rest.js'
+import { complete, listed } from './listed.js'
 import { show } from './show.js'
+import { described, prompts } from '../../../words.js'
 
 const R = Math.round
-const side = 16
+
+// Whoever lives in the plain window does not live in every pane that shines.
+function know(it, w) {
+  const { from, picture, work = from === 'window' ? null : from } = listed(w, 'loose', it.art)
+  complete(it, { from, work, picture, what: 'square:' + from })
+}
 
 const loud = new Set(['thud', 'crack', 'roar', 'bell', 'knock', 'splash', 'pop', 'whistle'])
 // Neither here nor to be spoken to: at home, on the way there, or with a stand-in in its place.
@@ -18,12 +30,14 @@ const away = new Set(['home', 'leap', 'away'])
 
 const isHome = (it, w) => (it.art ? w.found.has('home:' + it.art) : w.kept(it))
 const fitting = (it, one) => (it.art ? one.art === it.art : one.id === homeOf(it))
+// Somebody else walks here in its place, or it was given away for good.
+const elsewhere = (it, w) => (it.art ? replaced(it, w) || givenAway(it, w) : lent(w, it))
 const homeOf = (it) => (it.home.includes('/') ? it.home : (it.native ?? it.land).id + '/' + it.home)
 
 function findHole(it, w) {
   if (!it.art && !it.home) return null
   // What is missing from a ceiling only takes what falls that way.
-  const open = (one) => !one.filled && (!one.turned || !!it.turned) && w.meets(one)
+  const open = (one) => !one.filled && (!one.turned || !!it.turned) && w.meets(one) && w.here(one)
   return w.awake.find((one) => one.kind.hole && fitting(it, one) && open(one)) ?? null
 }
 
@@ -52,6 +66,7 @@ function leap(it, w, dt) {
   it.mode = 'home'
   if (it.art) w.found.add('home:' + it.art).add('square:' + it.art)
   else w.keep(it)
+  aloud(w, described.squareHome)
   fill(hole, w, it.face)
   part(it, w)
   w.event ??= 'square'
@@ -79,28 +94,31 @@ export const kind = {
   sign: { y: -22 },
 
   start(it, w) {
+    if (it.art) know(it, w)
     Object.assign(it, { turn: 0, count: 0, wait: 1, since: 0, depth: 0, lift: 0, travel: 0, way: 1 })
     Object.assign(it, { trusting: 0, trusts: false, hidden: false, cover: null, move: null, hole: null })
     Object.assign(it, { vx: 0, vy: 0, slipX: 0, slipY: 0, loose: 1, under: null, fall: 0, s: null })
     Object.assign(it, { called: 0, alone: 0, along: false, runs: it.runsOff ?? null })
+    it.beat = Math.floor(12 * speck(R(it.homeX), 6))
     it.upwards ??= !!it.turned
     it.turned = it.upwards
     // What she has set down elsewhere belongs there for a while.
     if (it.native) rehome(it, it.native)
     it.known = !!it.art && !it.loner && w.found.has('square:' + it.art)
-    it.mode = isHome(it, w) ? 'home' : replaced(it, w) ? 'away' : 'wait'
+    it.mode = isHome(it, w) ? 'home' : elsewhere(it, w) ? 'away' : 'wait'
     if (it.stands) Object.assign(it, { mode: 'follow', trusts: true, along: true })
     if (it.stands) w.company.add(it)
     else w.company.delete(it)
   },
 
   follows: (it) => it.mode === 'follow',
+  given: give,
   shifted,
 
   step(it, w, dt) {
     if (it.mode === 'home') return
     if (it.mode === 'away') {
-      if (!replaced(it, w)) w.begin(it)
+      if (!elsewhere(it, w)) w.begin(it)
       return
     }
     const holder = it.land.state.holders?.get(it)
@@ -130,12 +148,13 @@ export const kind = {
     }
     if (it.place && !it.trusts && !it.move) [it.x, it.y] = it.place(w, it)
     if (it.mode === 'put') tumble(it, w, dt)
+    else if (!it.move && !rest(it, w, dt)) return
     if (it.move && !travel(it, w, dt)) return
     const h = w.hero
     // Somebody comes down right beside it.
     const landed = h.landing > 0.06 && h.impact > 190 && h.ground !== it
     if (landed && !it.trusts && it.mode !== 'faint')
-      if (Math.abs(h.x - it.x) < 40 && Math.abs(h.y - it.y) < 24) return startle(it)
+      if (Math.abs(h.x - it.x) < 40 && Math.abs(h.y - it.y) < 24) return startle(it, w)
     moods[it.mode](it, w)
   },
 
@@ -143,7 +162,7 @@ export const kind = {
     if (by === it || away.has(it.mode) || w.carried === it) return
     if (loud.has(name) && it.mode !== 'put') {
       if (it.trusts) hop(it, it.x, it.y, 0.3, 9)
-      else startle(it)
+      else startle(it, w)
     } else if (name.startsWith('tune:')) {
       // The one tune about going home, and every one of them comes.
       if (name === 'tune:homeward') it.called = w.time + 9
@@ -155,13 +174,13 @@ export const kind = {
   box(it) {
     const still = !it.move && it.depth === 0 && (it.mode === 'put' || it.mode === 'wait')
     if (!still) return null
-    return { left: R(it.x) - 8, right: R(it.x) + 8, top: R(it.y) - side, bottom: R(it.y), ledge: true }
+    return { left: R(it.x) - 8, right: R(it.x) + 8, top: R(it.y) - size, bottom: R(it.y), ledge: true }
   },
 
   // Those in line behind her do not ask to be lifted until she turns round to them.
   prompt(it, w) {
     if (!it.trusts || w.hero.sit || away.has(it.mode)) return null
-    return it.mode === 'put' || (it.x - w.hero.x) * w.hero.dir > -10 ? 'Lift' : null
+    return it.mode === 'put' || (it.x - w.hero.x) * w.hero.dir > -10 ? prompts.lift : null
   },
   use(it, w) {
     const done = w.gear.tools.carry.lift(it)

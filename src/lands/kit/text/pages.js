@@ -6,7 +6,7 @@ const journals = new Map()
 const mark = 'page:'
 
 /** The paper each of the five writers used, so that a leaf looks right before anybody has fetched its words. */
-export const hands = {
+const hands = {
   nell: 'ledger',
   cal: 'notice',
   kit: 'torn',
@@ -15,7 +15,10 @@ export const hands = {
 }
 
 /** The name a paper has in the save. `glove` is short for `page:glove`. */
-export const nameOf = (id) => (id.includes(':') ? id : mark + id)
+const nameOf = (id) => (id.includes(':') ? id : mark + id)
+
+/** What a page of the books is written on, by its id: `page:nell-7` on a sheet of the ledger. */
+export const handOf = (id) => hands[nameOf(id).slice(mark.length).split('-')[0]] ?? 'letter'
 
 /** Makes a paper known by its id, so that her book can show it again later. */
 export function register(paper) {
@@ -28,6 +31,8 @@ export function register(paper) {
   return paper
 }
 
+const written = (leaf) => (typeof leaf === 'function' ? leaf : [leaf].flat())
+
 /**
  * A book whose pages lie about one by one. Returns its pages by their names, to be given to `note`.
  *
@@ -39,12 +44,13 @@ export function register(paper) {
  *     things: { n: note(daybook.cabin) }
  *
  * She has `page:daybook-cabin` then. A page is a leaf (`{ title, text, by, art, tall, shows }`) or a list of
- * leaves. The five books of the world stand in `src/lands/books/`.
+ * leaves, or `(w) => leaves` for one that somebody goes on writing on. The five books of the world stand in
+ * `src/lands/books/`.
  */
 export function journal(id, { title = '', look = 'letter', pages: leaves }) {
   const made = {}
   for (const [name, leaf] of Object.entries(leaves))
-    made[name] = register({ id: id + '-' + name, of: id, title, look, leaves: [leaf].flat() })
+    made[name] = register({ id: id + '-' + name, of: id, title, look, leaves: written(leaf) })
   journals.set(id, { id, title, look, pages: Object.values(made) })
   return made
 }

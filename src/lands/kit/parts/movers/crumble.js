@@ -1,10 +1,25 @@
 import { ink } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
-import { deck, bar, rope, span, dust, floorUnder, roofOver } from '../machinery.js'
-import { slab } from './shared.js'
+import { deck, bar, rope, span, dust, floorUnder, roofOver } from './machinery.js'
+import { fallen, lands, slab } from './shared.js'
 
 const R = Math.round
 const S = Math.sin
+// Where there is no ground below, a square falls so far.
+const deep = 600
+const lateOf = (n) => ((n * 7) % 5) * 0.05
+
+// It goes to pieces: every square of it falls to whatever ground lies under it.
+function part(it, w) {
+  it.state = 'gone'
+  it.age = 0
+  it.fall = Array.from({ length: it.w / size }, (_, n) => {
+    const foot = floorUnder(w, it.x - it.w / 2 + (n + 0.5) * size, it.y, deep / size)
+    return foot === null ? deep : foot - it.y
+  })
+  w.call('crack', it.x, it.y, it, 220)
+  dust(w, it.x, it.y, it.w / 2, 12)
+}
 
 function give(it, w) {
   if (it.state !== 'whole') return
@@ -41,11 +56,13 @@ const crumbleKind = {
       if (R(it.age * 9) !== R((it.age - dt) * 9))
         w.puff({ x: it.x, y: it.y - 4, vy: 10, wide: it.w / 2, count: 2, gravity: 190, life: 0.5 })
       if (it.age < it.after) return
-      it.state = 'gone'
-      it.age = 0
-      w.call('crack', it.x, it.y, it, 220)
-      dust(w, it.x, it.y, it.w / 2, 12)
-    } else if (it.back && it.age > it.back) {
+      return part(it, w)
+    }
+    if (it.state !== 'gone') return
+    for (const [n, far] of it.fall.entries())
+      if (far < deep && lands(it.age - lateOf(n), dt, far))
+        dust(w, it.x - it.w / 2 + (n + 0.5) * size, it.y + far, size / 2, 4)
+    if (it.back && it.age > it.back) {
       const box = slab(it)
       const h = w.hero
       if (h.x + 9 > box.left && h.x - 9 < box.right && h.y > box.top && h.y - 34 < box.bottom) return
@@ -60,7 +77,7 @@ const crumbleKind = {
   paint(it, b, w) {
     const { x, w: wide, style, state, age } = it
     const [left, top] = [x - wide / 2, it.y - it.h]
-    for (const end of it.ends) support(b, end, top)
+    for (const end of it.ends) support(b, end, top, state === 'gone')
     const draw = deck(wide, style)
     const loose = state === 'loose' && !w.reduced
     for (let n = 0; n < wide / size; n++) {
@@ -71,9 +88,8 @@ const crumbleKind = {
       ]
       if (loose) dy = R(S(age * 46 + n * 2.1) * Math.min(1, age * 5))
       if (state === 'gone') {
-        const late = age - ((n * 7) % 5) * 0.05
-        dy = late > 0 ? 470 * late * late : 0
-        if (dy > 190) {
+        dy = fallen(age - lateOf(n))
+        if (dy >= it.fall[n]) {
           // Shortly before it is back each square slides up again.
           const left = it.back ? it.back - age - n * 0.06 : 9
           if (left > 0.35) continue
@@ -96,8 +112,13 @@ function holds(it, w, side) {
     return { how: 'post', x: x - side * 5, side, to: foot }
   return { how: 'rope', x: x - side * 5, side, to: roof ?? y - 60 }
 }
-function support(b, { how, x, side, to }, top) {
-  if (how === 'wall') {
+function support(b, { how, x, side, to }, top, broken) {
+  if (how === 'wall' && broken) {
+    // Only its stump is left in the wall, and two splinters.
+    bar(b, ink, x - side * 5 - 1, top + 15, x, top + 22, 4)
+    bar(b, '#bf7161', x - side * 4, top + 16, x, top + 21, 2)
+    for (const [u, v] of [[5, 14], [6, 17]]) b.d('#efc49a', x - side * u, top + v, 2, 1) // prettier-ignore
+  } else if (how === 'wall') {
     bar(b, ink, x - side * 13 - 1, top + 9, x, top + 22, 4)
     bar(b, '#bf7161', x - side * 12, top + 10, x, top + 21, 2)
   } else if (how === 'post') {

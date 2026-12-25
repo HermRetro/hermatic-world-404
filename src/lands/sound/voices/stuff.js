@@ -4,8 +4,8 @@ import { hit, grit, breath, tone, metal, row, hinge, rattle, keyOf, hz } from '.
 export const stuff = {
   voices: {
     thud: () => [hit(104, 0.17, 0.11, { to: 46 }), grit(420, 0.1, 0.045)],
-    crack: () => [grit(2100, 0.05, 0.06), ...row(3, 0.045, (i) => grit(1300 - i * 260, 0.08, 0.04))],
-    rustle: ({ r }) => row(4, 0.07, () => breath(2600 + r() * 1800, 0.11, 0.018 + r() * 0.014)),
+    crack: () => [grit(1620, 0.057, 0.045), ...row(3, 0.045, (i) => grit(1300 - i * 260, 0.08, 0.04))],
+    rustle: ({ r }) => row(4, 0.07, () => breath(1850 + r() * 1350, 0.11, 0.018 + r() * 0.014)),
     pop: () => [{ ...hit(330, 0.07, 0.07), to: 760, attack: 0.004 }, grit(1700, 0.02, 0.025)],
     wood: () => [
       hit(196, 0.1, 0.08, { wave: 'triangle', to: 130 }),
@@ -34,7 +34,7 @@ export const stuff = {
     glass: ({ r }) => row(3, 0.06, () => metal(98 + Math.floor(r() * 3) * 2, 0.28, 0.022, [1, 1.51])),
     cloth: () => [breath(620, 0.24, 0.04, { to: 1100 }), breath(1700, 0.12, 0.014, { delay: 0.05 })],
     flap: () => row(3, 0.1, () => breath(520, 0.09, 0.05, { to: 900, attack: 0.02 })),
-    paper: ({ r }) => row(3, 0.06, () => breath(3000 + r() * 1400, 0.09, 0.022, { band: 1.4 })),
+    paper: ({ r }) => row(3, 0.06, () => breath(2280 + r() * 1170, 0.09, 0.022, { band: 1.4 })),
     rope: (note) => hinge(note, 96, 6, 0.032, 520),
     twang: () => [
       hit(hz(50), 0.7, 0.065, { wave: 'sawtooth', cutoff: 1100, to: hz(50) * 0.97 }),
@@ -105,6 +105,32 @@ export const stuff = {
       tone(keyOf(n - 5), long, 0.034, { attack: long * 0.4 }),
       tone(keyOf(n - 5) + 12, long * 0.8, 0.014, { attack: long * 0.4, delay: 0.1 }),
     ],
+    // Clay goes into clay, a glass foot goes over wood or stone.
+    stack: ({ n }) => [
+      ...metal(keyOf(n + 7), 0.13, 0.034, [1, 1.62]),
+      hit(310, 0.05, 0.05, { wave: 'triangle' }),
+    ],
+    'glass-slide': ({ long = 0.45 }) => [
+      breath(2500, long, 0.026, { to: 2050, band: 3 }),
+      ...[88, 88.07].map((key) => tone(key, long, 0.007, { attack: long * 0.4 })),
+    ],
+    // The thud of what lands on a ceiling: duller, and a little of the ceiling comes down after it.
+    'thud-above': ({ r }) => [
+      hit(86, 0.2, 0.1, { to: 44 }),
+      grit(260, 0.09, 0.03),
+      ...row(4, 0.08, () => grit(1500 + r() * 900, 0.04, 0.012, { delay: 0.16 })),
+    ],
+    // One short rustle when something is put on or hung up, and cloth on stone while she slides down.
+    cloak: () => [
+      breath(480, 0.2, 0.045, { to: 900, attack: 0.03 }),
+      breath(1400, 0.16, 0.014, { delay: 0.09 }),
+    ],
+    'slide-seat': ({ long = 0.6 }) => [breath(560, long, 0.04), breath(1700, long, 0.008)],
+    // The end of an envelope is torn off, then the sheet is folded open.
+    envelope: ({ r }) => [
+      ...row(5, 0.026, () => breath(2100 + r() * 1300, 0.035, 0.03, { band: 1.3 })),
+      breath(2700, 0.14, 0.024, { delay: 0.3, band: 1.3 }),
+    ],
     thread: ({ n }) => [hit(hz(keyOf(n + 5)), 0.3, 0.035, { wave: 'triangle', to: hz(keyOf(n + 5)) })],
   },
   loud: {
@@ -148,6 +174,12 @@ export const stuff = {
     hull: 2.4,
     halyard: 1.6,
     wires: 1.2,
+    stack: 1.6,
+    'glass-slide': 1.6,
+    'thud-above': 1.5,
+    cloak: 1.4,
+    'slide-seat': 1.2,
+    envelope: 1.7,
     thread: 1.5,
   },
   same: {
@@ -167,7 +199,7 @@ export const stuff = {
     glass: 'bottle jar window lens',
     cloth: 'snatch grip fabric blanket curtain umbrella coat sheet wool',
     flap: 'flag sail kite banner tarp',
-    paper: 'letter note book map scroll envelope stamped',
+    paper: 'letter note book map scroll stamped',
     rope: 'cable cord vine winch pulley',
     twang: 'string taut wire',
     scrape: 'drag push scratch saw',
@@ -182,10 +214,12 @@ export const stuff = {
     chalk: 'draw blackboard',
     pencil: 'sketch scribble write pen',
     scissors: 'cut snip shears',
-    bough: 'bend timber',
+    bough: 'bend timber bough-creak',
     hull: 'keel ribs ship-creak',
     halyard: 'mast rigging tackle',
     wires: 'aeolian',
-    thread: 'yarn needle stitch',
+    stack: 'pile heap',
+    cloak: 'cape',
+    thread: 'yarn stitch',
   },
 }

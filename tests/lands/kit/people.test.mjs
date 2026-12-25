@@ -2,11 +2,15 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench, { supper } from '../benches/people.js'
-import { bagOf, handOver, letterFor, person } from '../../../src/lands/kit/parts/people.js'
+import { bagOf, handOver, letterFor, person } from '../../../src/lands/kit/parts/folk/person.js'
 import { timetable } from '../../../src/lands/kit/parts/folk/timetable.js'
 import { looks } from '../../../src/lands/kit/parts/folk/index.js'
 import { poseOf } from '../../../src/lands/kit/parts/folk/attitude.js'
 import { jobs } from '../../../src/lands/kit/parts/folk/jobs.js'
+import { lands } from '../../../src/stream/rules.js'
+import { door } from '../../../src/lands/kit/parts/gates/door.js'
+import { jar } from '../../../src/lands/kit/parts/loads/jar.js'
+import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { spoken } from '../../../src/lands/kit/text/front.js'
 import '../../../src/lands/books/index.js'
@@ -23,7 +27,8 @@ function street(hour, where, more) {
   const game = open(bench, { ...where, ...more })
   game.w.hour = () => game.hour
   game.hour = hour
-  game.run()
+  // One way of all their days is looked up in a step.
+  game.run('', 12)
   return game
 }
 const colOf = (it) => (it.x - left - 8) / 16
@@ -482,6 +487,27 @@ test('Two of them talk to each other when she sits down near, and stop for her',
   assert.ok(thing('wyn'))
 })
 
+test('Whoever is only there on the old page says nothing to somebody who does not see them', () => {
+  for (const [era, said] of [
+    ['now', 'Oh, it is you.'],
+    ['then', undefined],
+  ]) {
+    const { w, h, land, run } = open(bench, { ...at(4), found: [] })
+    run('', 20)
+    const says = [{ hail: true, say: 'Oh, it is you.' }]
+    w.add(land, {
+      ...person({ id: 'long-ago', look: 'una', says, mutters: ['Tea.'] }),
+      era,
+      x: h.x + 40,
+      y: h.y,
+    })
+    run('', second)
+    assert.equal(w.line?.it.name === 'long-ago' ? w.line.text : undefined, said, era)
+    run('', 40 * second, () => w.line?.murmur && w.line.it.name === 'long-ago')
+    assert.equal(!!w.line, era === 'now')
+  }
+})
+
 test('Every look can do everything, in every pose and with everything on', () => {
   const nothing = new Proxy(() => nothing, {
     get: (_, name) => (name === 'width' ? 1 : nothing),
@@ -505,4 +531,285 @@ test('Every look can do everything, in every pose and with everything on', () =>
   } finally {
     globalThis.document = before
   }
+})
+
+test('They stand and walk on ground that bends, on their own page, and up to a wall', () => {
+  const bough = {
+    kind: { floor: (it, x) => it.y - 96 + Math.round((x - it.x) / 40), always: true },
+    w: 400,
+    h: 8,
+    id: 'bough',
+    free: true,
+  }
+  const toma = person({ id: 'toma', look: 'toma', strolls: [-3, 3] })
+  const { thing, run, w } = open(lane({ a: { ...toma, dy: -104 }, b: bough }, '........b.a'), spot(30))
+  const it = thing('toma')
+  const seen = new Set()
+  run('', second * 40, () => void seen.add(it.x))
+  assert.ok(Math.abs(it.y - bough.kind.floor(thing('bough'), it.x)) <= 1, 'stands at ' + it.y)
+  assert.equal(it.under === thing('bough'), true)
+  assert.ok(Math.max(...seen) - Math.min(...seen) > 90, 'walks about on it')
+  assert.equal(w.floors.length, 1)
+
+  // A hole that is only there today does not swallow whoever lives on the old page.
+  const now = '#'.repeat(6) + '......' + '#'.repeat(28)
+  const pit = lane({ a: person({ id: 'nell', look: 'nell', era: 'then', strolls: [0, 9] }) }, '.a', now)
+  pit.rooms[0].then = [{ at: [0, 16], map: '#'.repeat(40) }]
+  const past = open(pit, spot(20))
+  assert.ok(past.run('', second * 20, () => past.thing('nell').x > spot(10).x))
+  assert.equal(past.thing('nell').y, spot(0).y)
+})
+
+test('However tall somebody is, they get through whatever is two squares high, and past what she left there', () => {
+  const mott = person({ id: 'mott', look: 'mott', at: [{ to: [12, 0] }] })
+  const low = lane({ a: mott, b: crate({ id: 'box' }) }, '....a....b')
+  low.rooms[0].map = low.rooms[0].map
+    .split('\n')
+    .map((line, n) => (n > 9 && n < 14 ? line.slice(0, 8) + '=====' + line.slice(13) : line))
+    .join('\n')
+  const { thing, run } = open(low, spot(24))
+  const it = thing('mott')
+  run('', 5)
+  it.x = spot(4).x
+  run('', second * 8)
+  assert.ok(it.h > 32, 'tall')
+  assert.ok(Math.abs(it.x - spot(18).x) < 2, 'came to ' + (it.x - spot(0).x) / 16)
+})
+
+test('On a route nobody walks where a page has opened a gap, and nobody hangs over it', () => {
+  const walls = Array(3).fill('#'.repeat(40))
+  const gap = '#'.repeat(14) + '.....' + '#'.repeat(21)
+  const street = lane({ a: fen() })
+  street.page = (x, y, w, land) => (land.state.open ? 'open' : 'now')
+  street.rooms[0].pages = { open: [{ at: [0, 16], map: [gap, gap, ...walls.slice(1)].join('\n') }] }
+  const { thing, run, land, w } = open(street, spot(26))
+  const it = thing('fen')
+  assert.ok(run('', second * 9, () => it.x > spot(8).x))
+  assert.equal(w.change(land, { open: true }), true)
+  run('', second * 9)
+  assert.ok(it.x < spot(14).x && it.x > spot(12).x, 'stands at ' + it.x)
+  assert.equal(it.y, spot(0).y)
+  w.change(land, { open: false })
+  assert.ok(run('', second * 9, () => it.x > spot(16).x))
+  w.change(land, { open: true })
+  run('', second * 2)
+  assert.equal(it.y, spot(0).y + 32, 'fell in where the ground went away')
+  w.change(land, { open: false }, { if: 'let' })
+  assert.ok(run('', second * 12, () => it.spot === errand.stops[1]))
+})
+
+test('A route leads over a bough, and only one of all ways is looked up in a step', () => {
+  const bough = {
+    kind: { floor: (it, x) => it.y + Math.round(10 * Math.cos((x - it.x) / 27)), always: true },
+    w: 82,
+    h: 8,
+    id: 'bough',
+    free: true,
+  }
+  const floor = '#'.repeat(14) + '.....' + '#'.repeat(21)
+  const pit = lane({ a: fen(), b: bough, c: fen({ id: 'una' }) }, 'a....c'.padEnd(14, '.') + 'b')
+  pit.rooms[0].map = pit.rooms[0].map
+    .split('\n')
+    .map((one, n) => (n > 15 && n < 19 ? floor : one))
+    .join('\n')
+  const { thing, run } = open(pit, spot(30))
+  const [it, una] = [thing('fen'), thing('una')]
+  const known = () => [it, una].map((one) => [...one.plans.values()][0].ways.length).join()
+  run()
+  assert.equal(known(), '2,1')
+  assert.equal(una.x, una.homeX, 'is there before the way is known')
+  run()
+  assert.equal(known(), '2,2')
+  let lowest = 0
+  assert.ok(run('', second * 14, () => ((lowest = Math.max(lowest, it.y)), it.spot === errand.stops[1])))
+  assert.ok(lowest > spot(0).y + 6, 'follows its bend')
+})
+
+test('Somebody without a route opens a door on their way as well', () => {
+  const at = [{ when: 'called', to: [14, 0] }]
+  const { thing, run, w, land } = open(
+    lane({ a: person({ id: 'fen', look: 'fen', at }), d: door({ id: 'door' }) }, 'a......d'),
+    spot(4),
+  )
+  run('', 10)
+  w.set(land, 'called', true)
+  let through = false
+  const fen = thing('fen')
+  const passes = () => {
+    through ||= !thing('door').shut && Math.abs(fen.x - thing('door').x) < 5
+    return fen.x >= spot(15).x
+  }
+  assert.ok(run('', second * 12, passes), 'stands at ' + fen.x)
+  assert.ok(through)
+  run('', second)
+  assert.equal(thing('door').shut, true)
+})
+
+// ---- what is owed, and where a gift goes
+
+const saved = (game) => JSON.parse(JSON.stringify(lands().keep(game.w)))
+const many = (game, name) =>
+  [...game.w.lands.values()].flatMap(({ things }) => things.filter((it) => !it.gone && it.name === name))
+/** Somebody who wants a crate and has much to say before the key comes. */
+const mott = () =>
+  person({
+    id: 'mott',
+    look: 'mott',
+    says: ['Hello.'],
+    wants: {
+      crate: {
+        say: ['For me? It is what I have been looking for all these many years.', 'Here is the key.'],
+        sets: 'thanked',
+        gives: 'item:key',
+      },
+    },
+  })
+/** She has put the crate into his hands and he has begun to speak. */
+function handed() {
+  const game = open(lane({ a: mott(), c: crate({ id: 'crate' }) }, 'c.......a'), spot(2))
+  const { run, h, thing, w } = game
+  run('', 30)
+  run('use', 2)
+  run('right', 200, () => Math.abs(h.x - thing('mott').x) < 20)
+  run('', 30)
+  run('use', 2)
+  run('', 20)
+  assert.equal(w.carried, null)
+  assert.equal(w.found.has('item:key'), false)
+  return game
+}
+
+test('Whoever took something and was left in the middle of his thanks still owes them, and pays', () => {
+  const { run, h, thing, w, land } = handed()
+  run('right', 200)
+  assert.equal(thing('mott').telling, null)
+  assert.equal(w.found.has('item:key'), false)
+  run('', second * 10)
+  run('left', 300, () => Math.abs(h.x - thing('mott').x) < 20)
+  // He begins by himself, and E lets him go on.
+  for (let n = 0; n < 6; n++) {
+    run('', 240)
+    run('use', 2)
+  }
+  assert.equal(w.found.has('item:key'), true)
+  assert.equal(w.on(land, 'thanked'), true)
+})
+
+test('The game was closed while he thanked her: he does it again, and the crate stays his', () => {
+  const { found } = saved(handed())
+  const { run, w, thing } = open(lane({ a: mott(), c: crate({ id: 'crate' }) }, 'c.......a'), {
+    ...spot(9),
+    found,
+  })
+  for (let n = 0; n < 6; n++) {
+    run('', 240)
+    run('use', 2)
+  }
+  assert.equal(w.found.has('item:key'), true)
+  assert.equal(thing('crate') === undefined, true)
+})
+
+test('A thing that is the reward for a letter is there again after loading', () => {
+  const place = () =>
+    lane(
+      {
+        a: person({ id: 'fen', look: 'fen' }),
+        L: letterFor({ who: 'fen', reward: jar({ id: 'prize' }) }),
+      },
+      'a..L',
+    )
+  const game = open(place(), { ...spot(1), found: ['letter:fen'] })
+  game.run('', 30)
+  game.run('use', 2)
+  game.run('', second * 8)
+  assert.equal(many(game, 'prize').length, 1)
+  const again = open(place(), { ...spot(1), found: saved(game).found })
+  again.run('', 60)
+  assert.equal(many(again, 'prize').length, 1)
+})
+
+/** A giver in one land, somebody who wants the gift and a niche for it in the next. */
+const giver = () =>
+  lane({ a: person({ id: 'giver', look: 'mott', says: [{ say: 'Take it.', gives: jar() }] }) })
+const taker = () => ({
+  ...lane(
+    {
+      p: person({ id: 'taker', look: 'fen', wants: { jar: { say: 'Oh.', sets: 'jammed' } } }),
+      r: rest({ id: 'niche', takes: 'jar', sets: 'full', keep: true, look: 'pedestal' }),
+    },
+    '....p.......r',
+  ),
+  id: 'next',
+  at: [56640, 6404],
+})
+for (const [how, col] of [
+  ['person', 5],
+  ['niche', 13],
+])
+  test(
+    'A gift that went to a ' + how + ' in another land is there after loading, and nowhere else',
+    () => {
+      const game = open(giver(), spot(3))
+      const { w, h, g, run } = game
+      w.raise(taker())
+      run('', 30)
+      run('use', 2)
+      run('', second * 3)
+      const [gift] = many(game, 'giver-jar')
+      h.x = gift.x
+      run('', 5)
+      run('use', 2)
+      run('', 5)
+      assert.equal(w.carried === gift, true)
+      const there = { land: 'next', x: spot(40 + col).x, y: spot(0).y }
+      lands().visit(g, there)
+      run('', 30)
+      run('use', 2)
+      run('', second * 4)
+      const again = open(giver(), { ...spot(20), found: saved(game).found })
+      again.w.raise(taker())
+      again.run('', second)
+      lands().visit(again.g, there)
+      again.run('', second)
+      const left = many(again, 'giver-jar')
+      const niche = again.w.lands.get('next').things.find((it) => it.name === 'niche')
+      assert.equal(left.length, how === 'niche' ? 1 : 0)
+      assert.equal(niche.has === (left[0] ?? null), true)
+    },
+  )
+
+test('What was given is known by what it is, wherever its beat stands in the list', () => {
+  const beat = { say: 'Take it.', gives: jar({ id: 'prize' }) }
+  const found = ['lane/fen/gave/prize']
+  const { run, w, thing } = open(
+    lane({ a: person({ id: 'fen', look: 'fen', says: [{ say: 'New.', gives: 'item:new' }, beat] }) }),
+    { ...spot(1), found },
+  )
+  run('', 30)
+  for (let n = 0; n < 4; n++) {
+    run('use', 2)
+    run('', second * 3)
+  }
+  assert.equal(w.found.has('item:new'), true)
+  assert.equal(!!thing('prize'), true)
+  assert.throws(
+    () => person({ id: 'fen', look: 'fen', says: [{ gives: jar() }, { gives: jar() }] }),
+    /fen gives "jar" twice/,
+  )
+})
+
+test('Something they say themselves may come to be so while she is there', () => {
+  const says = [
+    { say: 'Now it is on.', hail: 'now', when: 'lamp', once: true },
+    { say: 'It is on.', hail: true, when: 'lamp' },
+  ]
+  const game = open(lane({ a: person({ id: 'fen', look: 'fen', says }) }), spot(3))
+  game.run('', second * 3)
+  assert.equal(game.w.line, null)
+  game.w.set(game.land, 'lamp', true)
+  assert.ok(game.run('', second, () => game.w.line?.text === 'Now it is on.'))
+  assert.ok(
+    !game.run('', second * 12, () => game.w.line?.text === 'It is on.'),
+    'for that she comes again',
+  )
 })
