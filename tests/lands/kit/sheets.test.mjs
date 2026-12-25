@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { contours } from '../../../src/lands/kit/ground.js'
 import { closes } from '../../../src/lands/kit/plane.js'
+import { bracket } from '../../../src/lands/kit/paint/fittings.js'
 import { guise } from '../../../src/lands/kit/paint/ground.js'
 import { leaves, outdated } from '../../../src/lands/kit/paint/leaves.js'
 import { turned, sheetOf, rewrite, rowsOf } from '../../../src/lands/kit/tiles.js'
@@ -148,4 +149,24 @@ test('A hidden corner pretends to be the rock around it', () => {
   const sheet = sheetOf([{ at: [0, 0], map }], 'bench')
   assert.equal(guise(sheet, 12 * 40 + 12), 5)
   assert.equal(guise(sheet, 3 * 40 + 12), 1)
+})
+
+test('A bracket reaches from the wall to the underside of its boards', () => {
+  for (const side of [-1, 1]) {
+    const dots = new Set()
+    const d = (_, x, y, w, h) => {
+      for (let u = 0; u < w; u++) for (let v = 0; v < h; v++) dots.add([x + u, y + v].join())
+    }
+    bracket({ d }, 100, 50, side)
+    const beside = (one) => {
+      const [u, v] = one.split(',').map(Number)
+      return [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => (a || b) && dots.has([u + a, v + b].join())))
+    }
+    assert.ok([...dots].every(beside))
+    assert.ok(
+      [...dots].some((one) => one.endsWith(',50') || one.endsWith(',51')),
+      'up to the boards',
+    )
+    assert.ok(dots.has([100, 63].join()), 'down on the wall')
+  }
 })

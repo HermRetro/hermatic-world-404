@@ -7,11 +7,10 @@ const R = Math.round
 // Enough for a board halfway up a hall two rooms high.
 const tallest = 24
 
-function bracket(b, x, y, side) {
-  for (let i = 0; i < 9; i++) {
-    b.d(ink, x - side * i - 1, y + 14 - i, 3, 3)
-    b.d(rose, x - side * i, y + 14 - i, 1, 2)
-  }
+/** From the wall at `x` up to the underside of boards at `y`: it has to touch both. */
+export function bracket(b, x, y, side) {
+  for (let i = 0; i < 12; i++) b.d(ink, x - side * i - 1, y + 12 - i, 4, 4)
+  for (let i = 0; i < 12; i++) b.d(i < 3 ? rose : '#9f514b', x - side * i, y + 12 - i, 2, 2)
 }
 
 export function sling(b, x, from, to, tone = '#d48a59') {
@@ -48,7 +47,8 @@ export function fittings({
       if (s.is(side, 0, k.ledge)) continue
       const end = x + side * 7
       if (!s.open(side, 0)) {
-        bracket(b, end, y + 6, side)
+        // Its foot needs a wall as well, one square further down.
+        if (!s.open(side, 1)) bracket(b, end, y + 7, side)
         continue
       }
       b.d(ink, x + side * 8, y, 1, 7)
