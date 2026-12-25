@@ -2,6 +2,7 @@ import { ink, plum, violet, rose, red, peach, cream } from '../../../../art/brus
 import { still } from '../../paint/decor.js'
 import { collect, register } from '../../text/pages.js'
 import { stoppedAt } from '../../text/cut.js'
+import { prompts } from '../../../words.js'
 
 const covers = {
   red: [red, '#d9655a', '#763853'],
@@ -93,7 +94,7 @@ export function book({
       start(it) {
         it.open ??= null
       },
-      prompt: (it, w) => (w.meets(it) ? 'Read' : null),
+      prompt: (it, w) => (w.meets(it) ? prompts.read : null),
       use(it, w) {
         collect(w, page)
         if (sets) w.set(it.land, sets, true, true)

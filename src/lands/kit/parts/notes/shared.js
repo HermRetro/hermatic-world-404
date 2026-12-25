@@ -1,6 +1,7 @@
 import { ink, rose, red, cream } from '../../../../art/brush.js'
 import { collect, register } from '../../text/pages.js'
 import { measure, seer, sizeOf, whole, wrap, write } from '../../text/write.js'
+import { prompts } from '../../../words.js'
 
 // Everything in the world that has words on it. What can be read from where she
 // stands is written on the thing itself. What needs a closer look answers E.
@@ -37,7 +38,7 @@ export function readable({ id, title, look, leaves }) {
   const paper = register({ id, title, look, leaves: [leaves].flat() })
   return {
     paper,
-    prompt: () => 'Read',
+    prompt: () => prompts.read,
     use(it, w) {
       collect(w, paper)
       w.read(paper)

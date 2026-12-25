@@ -7,6 +7,7 @@ import { size } from '../../tiles.js'
 import { carKind } from './car.js'
 import { hangRow } from './choose.js'
 import { cloud, wisps } from './cloud.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -72,7 +73,7 @@ function ropes(b, x, y, top, half) {
 
 export const balloon = carKind({
   net: 'balloon',
-  word: 'Climb in',
+  word: prompts.climbIn,
   w: 30,
   h: 52,
   stance: 'stand',

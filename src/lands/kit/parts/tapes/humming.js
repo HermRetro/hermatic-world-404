@@ -2,6 +2,7 @@ import { ink, peach, cream } from '../../../../art/brush.js'
 import { still } from '../../paint/decor.js'
 import { rising } from '../../paint/oldpage.js'
 import { callOf, colorOf, lengthOf, tuneOf } from '../../tunes.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -147,10 +148,10 @@ function frog(it, b, w) {
 }
 
 const singers = {
-  engine: { w: 34, h: 32, paint: engine, says: 'Kick' },
-  hive: { w: 24, h: 34, paint: hive, says: 'Knock', hang: true },
-  gramophone: { w: 30, h: 40, paint: gramophone, says: 'Crank' },
-  frog: { w: 22, h: 14, paint: frog, says: 'Poke' },
+  engine: { w: 34, h: 32, paint: engine, says: prompts.kick },
+  hive: { w: 24, h: 34, paint: hive, says: prompts.knock, hang: true },
+  gramophone: { w: 30, h: 40, paint: gramophone, says: prompts.crank },
+  frog: { w: 22, h: 14, paint: frog, says: prompts.poke },
 }
 
 /**

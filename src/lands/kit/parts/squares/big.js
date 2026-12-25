@@ -8,6 +8,7 @@ import { faceOf, within } from './great-hole.js'
 import { outlook, seam } from './hole.js'
 import { greats } from './list.js'
 import { moonrise } from './moonrise.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const large = 80
@@ -95,7 +96,7 @@ const heavy = {
   },
 
   mark: (it) => (it.trip || it.done ? null : 'left'),
-  prompt: (it) => (it.trip || it.done ? null : 'Sit on it'),
+  prompt: (it) => (it.trip || it.done ? null : prompts.sitOnIt),
   wants: (it, w) => heavy.prompt(it),
   use(it, w, h) {
     if (w.meets(it)) return depart(it, w, h)

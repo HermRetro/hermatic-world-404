@@ -3,6 +3,7 @@ import { sheet, shelf, toward } from '../machinery.js'
 import { beam, turnBeam } from './beam.js'
 import { degreesOf } from './ray.js'
 import { follow, inHand, owns, takeOut } from './hand.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const lenses = ['item:lens', 'thumbnail/lent']
@@ -76,9 +77,9 @@ const lensRings = {
     it.shaft = w.add(it.land, beam({ ...it.shines, ...eyeOf(it), of: it, aim: it.angle }))
   },
   prompt(it, w) {
-    if (!it.glass) return owns(w, it, lenses) ? 'Set lens' : 'Look'
-    if (it.aims.length > 1) return 'Turn'
-    return it.loose ? 'Take lens' : null
+    if (!it.glass) return owns(w, it, lenses) ? prompts.setLens : prompts.look
+    if (it.aims.length > 1) return prompts.turn
+    return it.loose ? prompts.takeLens : null
   },
   use(it, w, h) {
     if (!it.glass) {

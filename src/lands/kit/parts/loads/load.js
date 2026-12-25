@@ -10,6 +10,7 @@ import { count, heap, rejoin, restack } from './pile.js'
 import { balance, roll } from './roll.js'
 import { upended } from './side.js'
 import { tumble } from './tumble.js'
+import { prompts } from '../../../words.js'
 
 export { entrust, hand, holderOf, release } from './holders.js'
 
@@ -207,7 +208,7 @@ export function load({
       const top = it.y - (seat || it.h) + sunk(it)
       return { left, right, top, bottom: it.y, ledge: !!seat }
     },
-    prompt: (it) => (lifts && !it.broken && !it.stuck && !holderOf(it)?.kind.fast ? 'Lift' : null),
+    prompt: (it) => (lifts && !it.broken && !it.stuck && !holderOf(it)?.kind.fast ? prompts.lift : null),
     use(it, world, hero) {
       const { carried } = world
       if (!carried) return world.gear.tools.carry.lift(it)
@@ -222,7 +223,7 @@ export function load({
       // Behind her or with Down held she wants to set one down beside it.
       const { hero } = world
       if (hero.low || (it.x - hero.x) * hero.dir < 0) return null
-      return count(one) + count(it) > stacks ? 'Full' : 'Stack'
+      return count(one) + count(it) > stacks ? prompts.full : prompts.stack
     },
     light: more.light && ((it, world) => (it.broken || it.stuck ? null : more.light(it, world))),
     paint(it, b, world, t) {

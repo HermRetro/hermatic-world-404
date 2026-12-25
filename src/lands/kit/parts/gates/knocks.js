@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
+import { prompts } from '../../../words.js'
 
 // Three knocks are the polite knock, everywhere. Once one door has answered to it, the first door she
 // knocks at three times in each land answers three times, once.
@@ -83,8 +84,8 @@ const wood = {
   layer: 0,
   reach: 12,
   start: silence,
-  prompt: () => 'Knock',
-  wants: (it, w) => (w.hero.low ? null : 'Knock'),
+  prompt: () => prompts.knock,
+  wants: (it, w) => (w.hero.low ? null : prompts.knock),
   // What takes her load comes first.
   first: (it, w) => (w.carried ? -6 : 0),
   use: knock,

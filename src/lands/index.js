@@ -8,6 +8,7 @@ import { rejoin } from './kit/parts/squares/company.js'
 import { square } from './kit/parts/squares/square.js'
 import { nameFires } from './road/hearths.js'
 import { stops, legs } from './stops/index.js'
+import { prompts } from './words.js'
 
 export { landSound } from './sound/index.js'
 
@@ -110,7 +111,7 @@ function leave(g, trail) {
 /** What the use button says when nothing on the old trails answers. */
 export function prompt(g) {
   const w = g.wild
-  if (w.paper) return 'Turn'
+  if (w.paper) return prompts.turn
   if (w.rewinding) return null
   if (g.hero.ride) return g.hero.ride.prompt?.() ?? null
   return w.target(g.hero)?.label ?? w.gear.prompt(g.hero) ?? null

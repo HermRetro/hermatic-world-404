@@ -3,6 +3,7 @@ import { still } from '../../paint/decor.js'
 import { sheets } from '../../text/paper.js'
 import { collect, has, register } from '../../text/pages.js'
 import { beckon } from './shared.js'
+import { prompts } from '../../../words.js'
 
 // How a paper is found. Each is drawn with the middle of its foot at 0, 0; `lift`
 // is a corner that the draught turns up.
@@ -133,7 +134,7 @@ export function note({
       always: !stays,
       start: (it) => (it.glints = 0),
       step: (it, w) => !stays && there(it, w) && beckon(it, w),
-      prompt: (it, w) => (there(it, w) ? 'Read' : null),
+      prompt: (it, w) => (there(it, w) ? prompts.read : null),
       use(it, w) {
         if (!stays && !has(w, id))
           w.puff({ x: it.x, y: it.y - it.h + 6, count: 4, colors: [tones[1], '#c5b6b1'], speed: 20 })

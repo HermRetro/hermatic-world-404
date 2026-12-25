@@ -3,6 +3,7 @@ import { footOf, shove } from '../boxes.js'
 import { hands } from '../../stance.js'
 import { entrust, hand, release, steady } from '../parts/loads/holders.js'
 import { split } from '../parts/loads/pile.js'
+import { prompts } from '../../words.js'
 
 // One thing at a time, on her headphones. E lifts it, E sets it down before her,
 // E while running throws it, Up with E throws it high, Down with E lays it at her feet.
@@ -153,8 +154,8 @@ export function carry(w) {
 
     prompt(h) {
       if (!w.carried || h.ride) return null
-      if (h.downFor > 0) return 'Set down'
-      return !h.swimming && (Math.abs(h.vx) > running || !h.ground) ? 'Throw' : 'Set down'
+      if (h.downFor > 0) return prompts.setDown
+      return !h.swimming && (Math.abs(h.vx) > running || !h.ground) ? prompts.throw : prompts.setDown
     },
 
     // A heavy thing takes her to the bottom, a floating one will not let her dive.

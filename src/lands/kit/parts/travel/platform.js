@@ -7,6 +7,7 @@ import { boardsOf, lay, standOn } from './deck.js'
 import { card } from './choose.js'
 import { coach, signalArm } from './coach.js'
 import { opened } from './stops.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 // Where the furniture stands, in pixels from the middle.
@@ -31,7 +32,7 @@ const kind = {
   },
   prompt(it, w) {
     if (it.car || it.due !== null) return null
-    return locked(it, w) ? 'Stuck' : 'Raise the signal'
+    return locked(it, w) ? prompts.stuck : prompts.raiseSignal
   },
   wants: (it, w) => kind.prompt(it, w),
   use(it, w) {

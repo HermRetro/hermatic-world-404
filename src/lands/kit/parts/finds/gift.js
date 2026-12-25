@@ -5,6 +5,7 @@ import { emit } from '../../../../lighting/lights.js'
 import { speck } from '../../paint/raster.js'
 import { clamp } from './treasures.js'
 import { glint } from './moment.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -204,7 +205,7 @@ const present = {
     it.given = w.gear.has(it.gear) ? -99 : null
   },
   both: true,
-  prompt: (it, w) => (it.given === null && w.meets(it) && w.hero.ground ? 'Take' : null),
+  prompt: (it, w) => (it.given === null && w.meets(it) && w.hero.ground ? prompts.take : null),
   use(it, w, h) {
     it.given = w.time
     w.gear.give(it.gear)

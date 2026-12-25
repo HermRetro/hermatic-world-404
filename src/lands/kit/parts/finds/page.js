@@ -6,6 +6,7 @@ import { collect, hands, has, nameOf, paperOf, register, wantBooks } from '../..
 import { beckon } from '../notes/shared.js'
 import { found, glint } from './moment.js'
 import { overHer, tufts } from './find.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -65,7 +66,7 @@ const leaflet = {
     it.taken = has(w, it.name) ? -9 : null
     it.asked = false
   },
-  prompt: (it, w) => (w.meets(it) && (it.taken === null || it.stays) ? 'Read' : null),
+  prompt: (it, w) => (w.meets(it) && (it.taken === null || it.stays) ? prompts.read : null),
   use(it, w) {
     it.asked = true
     return open(it, w)

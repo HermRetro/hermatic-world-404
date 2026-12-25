@@ -2,6 +2,7 @@ import { still } from '../../paint/decor.js'
 import { ink, violet, rose, peach } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { spread, embers, flame, sparks, ash } from './flames.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -136,8 +137,8 @@ export function brazier({
         return true
       },
       bounds: (it) => ({ left: it.x - 8, right: it.x + 8, top: top(it) - 12, bottom: it.y }),
-      prompt: (it, w) => (it.lit && w.gear.tools.stick.left < 9 ? 'Take fire' : null),
-      wants: (it, w, load) => (it.lit && load.kind.kindle && !load.lit ? 'Light' : null),
+      prompt: (it, w) => (it.lit && w.gear.tools.stick.left < 9 ? prompts.takeFire : null),
+      wants: (it, w, load) => (it.lit && load.kind.kindle && !load.lit ? prompts.light : null),
       use(it, w) {
         if (w.carried) w.carried.kind.kindle(w.carried, w, it.x, it.y)
         else w.gear.tools.stick.take()

@@ -6,6 +6,7 @@ import { stoppedAt } from './kit/text/cut.js'
 import { sheets, unfold } from './kit/text/paper.js'
 import { leaf } from './kit/world/words.js'
 import { callOf, colorOf, markOf, notesOf } from './kit/tunes.js'
+import { addressed, described } from './words.js'
 
 // Everything she can read again: the journals whose pages lie about the world, letters that are still in her
 // bag, loose notes and tapes. The page puts it in a row, and what she chooses opens as it does in the world.
@@ -53,15 +54,13 @@ const notes = (w) =>
     .filter((paper) => !paper.of && paper.id.startsWith('page:'))
     .map((paper) => ({ id: paper.id, sort: 'note', name: titleOf(paper, w), paper }))
 
-const addressed = { calwyn: 'Cal and Wyn', arrow: 'The Arrow' }
-
 // They are not for her: only the outside can be looked at.
 function letters(w) {
   return [...w.found].flatMap((key) => {
     const [sort, who] = key.split(':')
     if (sort !== 'letter' || w.found.has('sent:' + who)) return []
     const name = addressed[who] ?? capital(who)
-    const front = { tall: 78, shows: 'A sealed envelope for ' + name + '.', art: envelope(name) }
+    const front = { tall: 78, shows: described.envelope(name), art: envelope(name) }
     return { id: key, sort: 'letter', name, paper: { id: key, look: 'letter', leaves: [front] } }
   })
 }
@@ -85,7 +84,7 @@ function tapes(w) {
     const paper = paperOf(key) ?? {
       id: key,
       look: 'tape',
-      leaves: [{ tall: 58, shows: 'A tape, ' + name + '.', art: cassette(call) }],
+      leaves: [{ tall: 58, shows: described.tape(name), art: cassette(call) }],
     }
     return { id: key, sort: 'tape', name, call, paper }
   })

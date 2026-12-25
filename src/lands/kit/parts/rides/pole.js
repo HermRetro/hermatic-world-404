@@ -3,6 +3,7 @@ import { ride } from '../../ride.js'
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { iron, brass } from './art.js'
 import { high } from './bucket.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -14,7 +15,7 @@ export const pole = ride({
   w: 14,
   h: 36,
   rooted: true,
-  word: (it, which) => (which === high(it) ? 'Slide' : 'Climb'),
+  word: (it, which) => (which === high(it) ? prompts.slide : prompts.climb),
   stance: 'climb',
   pull: 0.2,
   bore: { w: 42, h: 46 },

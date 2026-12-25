@@ -8,6 +8,7 @@ import { fill } from './hole.js'
 import { accompany, lonely, part, replaced } from './company.js'
 import { moods, startle } from './moods.js'
 import { show } from './show.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const side = 16
@@ -157,7 +158,7 @@ export const kind = {
   // Those in line behind her do not ask to be lifted until she turns round to them.
   prompt(it, w) {
     if (!it.trusts || w.hero.sit || away.has(it.mode)) return null
-    return it.mode === 'put' || (it.x - w.hero.x) * w.hero.dir > -10 ? 'Lift' : null
+    return it.mode === 'put' || (it.x - w.hero.x) * w.hero.dir > -10 ? prompts.lift : null
   },
   use(it, w) {
     const done = w.gear.tools.carry.lift(it)

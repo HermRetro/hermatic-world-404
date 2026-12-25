@@ -1,5 +1,7 @@
 // What is awake: everything within about a screen and a half of her. The rest
 // waits, and what nobody looks at goes back to where it was.
+import { prompts } from '../../words.js'
+
 const near = { x: 900, y: 620 }
 // So many steps it waits for her in a land, and so many beside the old trails, where she may be long away.
 const patience = { land: 240, road: 180 * 120 }
@@ -91,10 +93,10 @@ export function reach(w) {
   // and leaves alone what needs both hands. A kind that has `wants` decides that for itself.
   function labelOf(it) {
     const { kind } = it
-    if (!w.carried) return kind.prompt ? kind.prompt(it, w) : 'Use'
+    if (!w.carried) return kind.prompt ? kind.prompt(it, w) : prompts.use
     if (kind.wants) return kind.wants(it, w, w.carried)
     if (it.weight !== undefined || kind.both) return null
-    return kind.prompt ? kind.prompt(it, w) : 'Use'
+    return kind.prompt ? kind.prompt(it, w) : prompts.use
   }
   // A niche for just this load, before anything that answers empty hands as well.
   const takes = (it, label) => !!w.carried && !!it.kind.wants && label !== it.kind.prompt?.(it, w)

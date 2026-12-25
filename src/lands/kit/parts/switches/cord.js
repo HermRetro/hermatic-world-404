@@ -2,6 +2,7 @@ import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { shiftY } from '../../body.js'
 import { looks, rope, roofOver, spring } from '../machinery.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const mint = '#86ffdc'
@@ -24,7 +25,7 @@ const cordKind = {
     it.y = it.rest
     it.stretch = it.stretchV = it.left = it.sway = 0
   },
-  prompt: (it, w) => (it.keep && w.on(it.land, it.sets) ? null : 'Pull'),
+  prompt: (it, w) => (it.keep && w.on(it.land, it.sets) ? null : prompts.pull),
   use(it, w) {
     pull(it, w)
     return 'operate'

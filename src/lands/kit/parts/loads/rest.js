@@ -4,6 +4,7 @@ import { entrust, holderOf } from './holders.js'
 import { loanOf } from './lent.js'
 import { split } from './pile.js'
 import { upended } from './side.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const edge = 4
@@ -12,11 +13,11 @@ const over = 10
 // Where a load ends up in each kind of place, counted from the foot of the thing,
 // and what the button says.
 const styles = {
-  shelf: { w: 34, h: 22, seat: () => 0, word: 'Place', paint: shelf, back: true },
-  hook: { w: 20, h: 32, seat: (size) => size - 24, word: 'Hang', paint: hook, back: true },
-  niche: { w: 32, h: 34, seat: () => -3, word: 'Place', paint: niche, back: true },
-  pedestal: { w: 28, h: 22, seat: () => -22, word: 'Place', paint: pedestal },
-  hands: { w: 28, h: 36, seat: () => -34, word: 'Give', paint: hands },
+  shelf: { w: 34, h: 22, seat: () => 0, word: prompts.place, paint: shelf, back: true },
+  hook: { w: 20, h: 32, seat: (size) => size - 24, word: prompts.hang, paint: hook, back: true },
+  niche: { w: 32, h: 34, seat: () => -3, word: prompts.place, paint: niche, back: true },
+  pedestal: { w: 28, h: 22, seat: () => -22, word: prompts.place, paint: pedestal },
+  hands: { w: 28, h: 36, seat: () => -34, word: prompts.give, paint: hands },
 }
 
 /**
@@ -79,7 +80,7 @@ export function rest({
         const y = R(it.y)
         return [x, it.turned ? y - it.h - look.seat(one.h) + one.h : y + look.seat(one.h)]
       },
-      prompt: (it) => (it.has && (!keep || back) ? 'Take' : null),
+      prompt: (it) => (it.has && (!keep || back) ? prompts.take : null),
       wants: (it, w, one) =>
         !it.has && !it.turned === !one.turned && fitting(one, w) ? look.word : null,
       use(it, w) {

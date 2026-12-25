@@ -3,6 +3,7 @@ import { paperOf, wantBooks } from '../../text/pages.js'
 import { beatOf } from './beats.js'
 import { stays } from './stays.js'
 import { give, tell } from './talk.js'
+import { prompts } from '../../../words.js'
 
 // Letters and keepsakes: she has it, they hold out a hand, it is opened, read and put away in a place where
 // it can be seen ever after. Until it lies there it is still in her bag, so nothing goes missing halfway.
@@ -121,7 +122,7 @@ const place = {
   },
   // Where nobody takes it there is a sock, a slot or a drawer.
   prompt(it, w) {
-    if (it.open && w.kept(it)) return paperOf(it.needs) ? 'Read' : null
+    if (it.open && w.kept(it)) return paperOf(it.needs) ? prompts.read : null
     return !it.by && waits(it, w) ? it.asks : null
   },
   wants: (it, w) => place.prompt(it, w),
@@ -172,7 +173,7 @@ function parcelOf({ id, by, stays: look, says, ...more }) {
  * - `wears` what it puts on them, `reads` seconds, `when` a signal before which it is not asked for
  * @param {any} options
  */
-export function letterFor({ who, by = who, stays = 'pinned', asks = 'Post', ...more }) {
+export function letterFor({ who, by = who, stays = 'pinned', asks = prompts.post, ...more }) {
   return parcelOf({
     open: !['none', 'plane', 'boat'].includes(stays),
     id: 'letter-' + who,
@@ -199,7 +200,7 @@ export function keepsakeFor({ who, item, sets = 'given-' + item, stays: look = '
     id: 'keepsake-' + item,
     by: who,
     stays: look,
-    asks: 'Give',
+    asks: prompts.give,
     needs: 'item:' + item,
     gives: sets,
     paper: false,

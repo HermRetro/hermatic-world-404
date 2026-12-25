@@ -5,6 +5,7 @@ import { iron, wood } from '../rides/art.js'
 import { burrow, dusk } from './burrow.js'
 import { carKind } from './car.js'
 import { hangRow } from './choose.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 // Whoever wants a still picture sees one piece of the tunnel after the other, with dark in between.
@@ -59,7 +60,7 @@ const lanterns = (car) =>
 
 export const moleCart = carKind({
   net: 'moles',
-  word: 'Climb in',
+  word: prompts.climbIn,
   w: 52,
   h: 26,
   stance: 'sit',

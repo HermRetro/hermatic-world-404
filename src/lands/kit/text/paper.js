@@ -4,6 +4,7 @@ import { speck } from '../paint/raster.js'
 import { sketch } from './sketch.js'
 import { besides, cut, heightOf, margin, stamped, topOf, wideIn } from './cut.js'
 import { measure, wrap, write, whole } from './write.js'
+import { described } from '../../words.js'
 
 // Something to read, large in the middle of the picture while the world waits.
 // Every kind of paper has its own colour, ink and hand.
@@ -358,6 +359,6 @@ export function reading(b, w, { W, H, phone }, t) {
 export function told(paper) {
   const { title, text, shows, by } = paper.leaves[paper.leaf]
   const many = paper.leaves.length
-  const side = many > 1 ? 'Side ' + (paper.leaf + 1) + ' of ' + many + '.' : ''
-  return whole([side, title, shows && 'A drawing. ' + shows, text, by].filter(Boolean).join(' '))
+  const side = many > 1 ? described.side(paper.leaf + 1, many) : ''
+  return whole([side, title, shows && described.drawing(shows), text, by].filter(Boolean).join(' '))
 }

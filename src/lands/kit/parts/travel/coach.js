@@ -7,6 +7,7 @@ import { track } from '../rides/path.js'
 import { carKind } from './car.js'
 import { hangRow } from './choose.js'
 import { cloud, wisps } from './cloud.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 // How much of its line belongs to a stop: so far away it is out of sight.
@@ -159,7 +160,7 @@ function outward(place, w) {
 
 export const coach = carKind({
   net: 'coach',
-  word: 'Get in',
+  word: prompts.getIn,
   w: wide,
   h: 54,
   stance: 'sit',
