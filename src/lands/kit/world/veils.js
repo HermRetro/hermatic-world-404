@@ -1,7 +1,4 @@
-import { size, colOf, rowOf, leftOf, topOf, hidden, solid } from '../tiles.js'
-
-// The light on an edge reaches this far into the rock behind it.
-const rim = 18
+import { colOf, rowOf, hidden, solid } from '../tiles.js'
 
 // Corners of a land that are covered until she walks into them, as sets of squares.
 export function veilsOf(land, w) {
@@ -22,50 +19,6 @@ export function veilsOf(land, w) {
     veils.push({ id, cells, found, open: found ? 1 : 0 })
   }
   return veils
-}
-
-/** Squares that look like rock while their place is covered: also a gap between two covered ones. */
-export function concealed({ cols, bits }, i) {
-  const of = (j) => (bits[j] & hidden) > 0
-  if (of(i)) return true
-  return !(bits[i] & solid) && ((of(i - 1) && of(i + 1)) || (of(i - cols) && of(i + cols)))
-}
-
-// The squares a cover lies over, and how far each is from the hidden place: the place itself, gaps in it, and
-// the rock around it as far as the light on its edges goes, which a look may say in `reach`.
-function squaresOf({ look, sheet }, cells) {
-  const { cols, rows, bits } = sheet
-  const far = Math.ceil((look?.reach ?? rim) / size)
-  const all = new Map()
-  for (const i of cells)
-    for (let r = -far; r <= far; r++)
-      for (let c = -far; c <= far; c++) {
-        const [col, row] = [(i % cols) + c, Math.floor(i / cols) + r]
-        const at = row * cols + col
-        const away = Math.max(Math.abs(r), Math.abs(c))
-        if (col < 0 || col >= cols || row < 0 || row >= rows) continue
-        if (!(bits[at] & solid) && !(away < 2 && concealed(sheet, at))) continue
-        if (away < (all.get(at) ?? Infinity)) all.set(at, away)
-      }
-  return all
-}
-
-/**
- * What the cover of a hidden place lies over, as rectangles: its squares, and the rock around them. What is
- * open beside it stays as it is, with everything that stands there, and so does a place she has found.
- */
-export function coverOf(land, veil) {
-  for (const v of land.veils) v.hides ??= squaresOf(land, v.cells)
-  const others = land.veils.filter((v) => v !== veil && v.open > 0)
-  const rects = []
-  for (const [i, away] of veil.hides) {
-    // The rock between two places belongs to the nearer one.
-    if (others.some((v) => v.hides.get(i) <= away)) continue
-    const c = i % land.sheet.cols
-    const r = Math.floor(i / land.sheet.cols)
-    rects.push([leftOf(land.col0 + c), topOf(land.row0 + r), size, size])
-  }
-  return rects
 }
 
 const indexAt = (land, x, y) => (rowOf(y) - land.row0) * land.sheet.cols + colOf(x) - land.col0

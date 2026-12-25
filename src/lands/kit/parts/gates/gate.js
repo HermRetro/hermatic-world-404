@@ -16,6 +16,7 @@ import {
 } from '../machinery.js'
 
 const R = Math.round
+const lip = 5
 
 const drawGate = {
   wood(b, h, c) {
@@ -171,7 +172,8 @@ const gateKind = {
     const { homeY: foot, top, style, tall } = it
     const on = w.meets(it)
     const x = R(it.x) + (it.jolt > 0 && !w.reduced ? Math.sign(Math.sin(it.jolt * 70)) : 0)
-    const upper = R(it.y) - it.h
+    // A little of it stays in sight, so an open gate can still be seen. Nobody runs her head into that.
+    const upper = R(it.y) - it.h + (it.way > 0 ? R((lip * it.open) / it.full) : 0)
     b.d('#0c1129', it.homeX - 7, top, 15, foot - top)
     rails(b, it.homeX, top, foot, style)
     if (it.way > 0 && upper > top) chain(b, it.homeX, top, upper + 2, -it.open)
@@ -201,7 +203,5 @@ const gateKind = {
  */
 export function gate({ when, tall = 3, style = 'iron', from = 'roof', ...more } = {}) {
   const h = tall * size
-  // A little of it stays in sight, so an open gate can still be seen.
-  const full = from === 'roof' ? h - 5 : h
-  return { kind: gateKind, when, tall, style, way: from === 'roof' ? 1 : -1, full, w: 18, h, ...more }
+  return { kind: gateKind, when, tall, style, way: from === 'roof' ? 1 : -1, full: h, w: 18, h, ...more }
 }
