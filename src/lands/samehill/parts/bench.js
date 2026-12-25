@@ -124,7 +124,8 @@ function follow(it, w, h, dt) {
   // She sits, or has Down held: that is what it has been waiting for.
   const asked = h.ground && (h.sit > 0 || h.downFor > 0.2) && Math.abs(h.y - it.y) < 6 * size
   const goal = asked ? 2 : behind
-  if (asked && gap < 9) return mount(it, w, h)
+  // Whoever sits on a bough over it is waited for.
+  if (asked && gap < 9) return it.y - h.y < 2 * size ? mount(it, w, h) : halt(it)
   if (gap <= goal || gap > reach || !upThere(land, h)) return halt(it)
   const way = Math.sign(h.x - it.x)
   const next =

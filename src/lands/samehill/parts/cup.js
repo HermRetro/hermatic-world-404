@@ -157,7 +157,15 @@ const kind = {
   step(it, w, dt) {
     const { land } = it
     base.step(it, w, dt)
-    if (w.carried === it) return void (it.unseen = 0)
+    if (w.carried === it) {
+      it.unseen = 0
+      // Whoever carries it into the seventh hill has all of the tea on her head.
+      if (it.dressed !== 7 && land.kept.hill === 7 && !land.kept.answered) {
+        it.dressed = 7
+        it.full = 3 - land.kept.sips
+      }
+      return
+    }
     const h = w.hero
     const far = (x) => Math.abs(x - h.x) > sight || Math.abs(it.y - h.y) > 13 * size
     if (it.dressed !== land.kept.hill && far(it.x) && far(homeX(land))) return dress(it, w)

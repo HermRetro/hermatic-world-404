@@ -466,3 +466,126 @@ test('VII: it wells up once she has come over the foldline, and never into the r
   below.run('', 120)
   assert.ok(!below.h.swimming)
 })
+
+// ---- in ways nobody has thought of
+
+/** The game is saved and begun again in the same place. */
+function reload(world) {
+  const { kept } = JSON.parse(JSON.stringify(world.w.memories()))
+  const again = open('samehill', { x: world.h.x, y: world.h.y, kept: kept.samehill, on: [] })
+  again.run('', 80)
+  return again
+}
+
+test('Every hill can be saved in the middle, begun again and answered then', () => {
+  const answers = {
+    1: [140, 20, (world) => world.run('down', 140)],
+    2: [144, 20, (world) => world.run('down', 520)],
+    3: [133, 20, (world) => (upTheTree(world), world.run('', 300))],
+    4: [118, 25, (world) => (world.run('left', 2), world.run('down', 3000, () => world.h.ride))],
+    6: [142, 20, (world) => world.run('down', 460)],
+    7: [139, 20, (world) => [0, 0, 0].forEach(() => (world.run('use', 1), world.run('', 60)))],
+  }
+  for (const [n, [col, row, answer]] of Object.entries(answers)) {
+    const first = hill(Number(n), col, row)
+    // Half of it, and then a break.
+    first.run('down', 60)
+    first.run('left', 20)
+    const world = reload(first)
+    assert.deepEqual(state(world), [Number(n), false])
+    walk(world, col + 0.4)
+    answer(world)
+    world.run('', 1500, () => world.land.kept.answered)
+    assert.deepEqual(state(world), [Number(n), true], `hill ${n}, at ${colOf(world.h)}`)
+    const later = reload(world)
+    assert.deepEqual(state(later), [Number(n), true])
+  }
+})
+
+test('II: a stick that has gone out on the way can be fetched again, and the lamp takes the next', () => {
+  const world = hill(2, 216, 24)
+  const { w, land } = world
+  world.run('use', 2)
+  assert.ok(walk(world, 190))
+  world.run('', 1500)
+  assert.ok(!w.gear.tools.stick.lit)
+  assert.ok(walk(world, 146.4))
+  assert.deepEqual(state(world), [2, false])
+  assert.ok(walk(world, 217))
+  world.run('use', 2)
+  assert.ok(w.gear.tools.stick.lit)
+  assert.ok(walk(world, 146.4, { until: () => land.kept.answered }))
+  assert.ok(land.kept.answered)
+})
+
+test('III: getting down from the crown too early begins it anew', () => {
+  const world = hill(3, 132, 20)
+  upTheTree(world)
+  world.run('', 100)
+  world.run('down+jump', 4)
+  world.run('', 200)
+  const early = state(world)[1]
+  assert.ok(rowOf(world.h) > 5.5 && !early, 'at ' + rowOf(world.h))
+  assert.ok(world.land.state.aloft === 0)
+})
+
+test('IV: whoever sits on a bough over it is not fetched through the air', () => {
+  const world = hill(4, 132, 20)
+  const { h, run } = world
+  run('jump', 90, () => h.ground)
+  run('', 60)
+  assert.ok(Math.abs(rowOf(h) - 17) < 0.2, 'on ' + rowOf(h))
+  h.dir = -1
+  run('down', 1500)
+  assert.ok(!h.ride)
+  assert.deepEqual(state(world), [4, false])
+})
+
+test('IV: with reduced motion it comes in steps, and it carries her home just the same', () => {
+  const world = hill(4, 140, 20, { reduced: true })
+  world.w.reduced = true
+  assert.ok(walk(world, 114))
+  world.run('', 900)
+  assert.ok(world.run('down', 2400, () => world.land.kept.answered))
+})
+
+test('IV: it does not leave the ring, and is there again for whoever comes back', () => {
+  const world = hill(4, 140, 20)
+  const bench = world.thing('bench')
+  assert.ok(walk(world, 214))
+  world.run('', 2400)
+  assert.ok(colOf(bench) < 180, 'bench at ' + colOf(bench))
+  assert.ok(walk(world, 176))
+  world.run('right', 2)
+  assert.ok(world.run('down', 4000, () => world.land.kept.answered))
+})
+
+test('V: going west again and again brings crows, and then the way back is still the way on', () => {
+  const world = hill(5, 150, 20)
+  for (let n = 1; n < 6; n++) assert.ok(walk(world, 150, { folds: 1, ticks: 8000 }))
+  assert.equal(world.land.kept.hill, 5)
+  assert.equal(world.land.state.rounds, 5)
+  assert.ok(walk(world, 190, { until: () => world.land.kept.hill === 6 }))
+})
+
+test('VII: a cup she carries in is full of all the tea', () => {
+  const world = hill(6, 138, 20, { answered: true })
+  const cup = world.thing('cup')
+  world.run('use', 1)
+  world.run('', 20)
+  // On the bench she would only sit down.
+  world.run('use', 1)
+  world.run('', 20)
+  assert.ok(world.w.carried === cup, 'she has it')
+  assert.ok(walk(world, 170, { folds: 1 }))
+  assert.deepEqual([world.land.kept.hill, cup.full], [7, 3])
+  assert.ok(walk(world, 161, { ticks: 3000 }))
+  world.run('down+use', 2)
+  world.run('', 60)
+  for (const n of [2, 1, 0]) {
+    world.run('use', 1)
+    world.run('', 60)
+    assert.equal(cup.full, n)
+  }
+  assert.deepEqual(state(world), [7, true])
+})
