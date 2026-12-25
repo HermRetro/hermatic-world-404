@@ -78,6 +78,20 @@ test('Every door in a floor lets her down and up again', () => {
   }
 })
 
+test('Up the ladders to the gate and to the inn she comes to stand on the floor, and steps off to both sides', () => {
+  for (const [name, col, foot, floor] of /** @type {[string, number, number, number][]} */ ([
+    ['grate', 6, 47, 36],
+    ['trapdoor', 139, 96, 76],
+  ]))
+    for (const side of ['left', 'right']) {
+      const { w, h, land, run } = play(col, foot, 'up:900')
+      assert.ok(w.on(land, name), name)
+      run(side, 40)
+      run('', 60)
+      assert.ok(h.ground && rowOf(h.y) === floor && colOf(h.x) !== col, side + ' ' + where(h))
+    }
+})
+
 test('Number 9 has a bolt on the inside, and so has the shutter of Number 3', () => {
   // Her head comes up to it when she jumps, and still it is bolted.
   for (const up of [10, 20, 30, 40]) {

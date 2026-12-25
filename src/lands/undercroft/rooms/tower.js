@@ -82,7 +82,8 @@ export const tower = [
 &&&&&&&&&&&&&&##########################
 `,
   },
-  // Number 12 and its long table. A trapdoor and a hoist go through its floor.
+  // Number 12 and its long table. A trapdoor and a hoist go through its floor. The
+  // trapdoor is one square wide with the top of the ladder in it, so that whoever comes up can step off to both sides.
   {
     at: [3, 3],
     name: 'The Inn',
@@ -103,7 +104,7 @@ export const tower = [
 .....................................==#
 ......-----------....................==#
 .....................................==#
-==================...=====...==========#
+===================$======...==========#
 ==================.$.=====...==========#
 ==================.$.=====...==========#
 ==================.$.=====...==========#
