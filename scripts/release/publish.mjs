@@ -72,7 +72,9 @@ export function release({ repo, title, jobs, prepare, build }) {
   if (!values.publish) return
 
   checkCandidate(api, revision, jobs)
-  execFileSync('npm', ['test'], { stdio: 'inherit' })
+  // Every test has passed on GitHub at this very commit. Here is built what is going to be uploaded, and played.
+  execFileSync('npm', ['run', 'build'], { stdio: 'inherit' })
+  execFileSync('node', ['tools/test-part.mjs', 'pages'], { stdio: 'inherit' })
   const out = mkdtempSync(join(tmpdir(), repo + '-release-'))
   try {
     const { assets, notes } = build(out, version, revision)
