@@ -42,6 +42,7 @@ const kind = {
     const right = it.wants.filter((name, n) => it.names[dials[n]] === name).length
     if (right === it.wants.length) return void done(w, it)
     it.told = { right, at: w.time }
+    it.land.state.misfiled = true
     w.noise('knock', it.x, it.y - 34)
   },
   paint(it, b, w) {

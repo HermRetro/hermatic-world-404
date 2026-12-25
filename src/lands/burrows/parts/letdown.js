@@ -46,7 +46,7 @@ const kind = {
 /**
  * A rope whose lower part is still rolled up. The first time she comes down on it, or once somebody sets its
  * signal, the rest falls for good. Its square is where it will end, over the floor.
- * @param {{ long: number, short: number, sets: string }} options squares: all of it, and what is missing at first
+ * @param {{ long: number, short: number, sets: string, [more: string]: any }} options squares: all of it, and what is missing at first
  */
 export const letdown = ({ long, short, sets, ...more }) => ({
   kind,

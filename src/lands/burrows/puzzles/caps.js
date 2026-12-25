@@ -21,6 +21,7 @@ const says = [
   { say: fen.shadow, when: '!moths', test: shade },
   { say: fen.return, when: '!moths', first: false },
   { say: fen.giant, when: 'giant' },
+  { say: fen.bloom, when: 'bloom', once: true },
   ...fen.later,
 ]
 

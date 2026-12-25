@@ -25,6 +25,9 @@ const says = [
   { say: curator.return, when: 'caught', hail: true, once: true, test: outside },
   { say: curator.swap, once: true, test: (w, it) => !!it.land.kept.swap },
   { say: curator.giant, when: 'giant', once: true },
+  { say: curator.bloom, when: 'bloom', once: true },
+  // She has asked the archive for something by a name it does not have.
+  { say: curator.archiveMiss, once: true, when: '!archive', test: (w, it) => !!it.land.state.misfiled },
   { say: curator.handheld, when: 'bar', saw: 'look' },
   { say: curator.archive, when: 'bar', first: false },
   { say: curator.label, when: 'bar', first: false },

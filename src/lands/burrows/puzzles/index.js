@@ -1,6 +1,7 @@
 import { archive } from './archive.js'
 import { bath } from './bath.js'
 import { bless } from './bless.js'
+import { flowering } from './bloom.js'
 import { bucket } from './bucket.js'
 import { drawers } from './cabinet.js'
 import { caps } from './caps.js'
@@ -27,4 +28,5 @@ export const puzzles = [
   bath,
   bucket,
   archive,
+  flowering,
 ]
