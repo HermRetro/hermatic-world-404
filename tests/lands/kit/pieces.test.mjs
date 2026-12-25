@@ -621,3 +621,30 @@ test('The boards of a seesaw go where the piece goes that it is built into', () 
   run('', 40)
   assert.ok(h.ground === plank, 'and carry her there')
 })
+
+test('A load that falls upwards rests under a piece, goes along with it, and she turned over beside it', () => {
+  const slab = piece({ id: 'slab', map: '======', corner: [10, 8] })
+  const game = yard([slab, at(13, 9, crate({ id: 'crate', turned: true, returns: false }))])
+  const { h, w, run, thing } = game
+  const [it, load] = [thing('slab'), thing('crate')]
+  Object.assign(h, { x: it.x - 24, y: it.y + 40, vx: 0, vy: 0, ground: null })
+  w.turn(h, true)
+  run('', 60)
+  assert.equal(load.under, it)
+  assert.equal(h.ground, it)
+  const [box, her] = [placeIn(it, load), placeIn(it, h)]
+  for (const [dx, dy] of [
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+    [0, -1],
+  ])
+    // prettier-ignore
+    for (let n = 0; n < 40; n++) {
+      it.go(it.x + dx, it.y + dy)
+      run('')
+    }
+  assert.equal(placeIn(it, load).join(), box.join())
+  assert.equal(placeIn(it, h).join(), her.join())
+  assert.ok(!squeezed(game) && !crushed(game, load))
+})
