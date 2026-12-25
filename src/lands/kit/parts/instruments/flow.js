@@ -23,7 +23,7 @@ function shut(it, w, gap) {
   return stopped >= gap.wide
 }
 
-const named = (it, name) => it.land.things.find((one) => one.name === name && one.kind === it.kind)
+const named = (it, name) => it.land.things.find((one) => one.name === name && one.kind.outline)
 
 /** Every outline ink would reach from this one, and the first gap it would run out of. */
 export function reaches(it, w) {
