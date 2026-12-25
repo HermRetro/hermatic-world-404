@@ -281,6 +281,32 @@ test('IV: stepping up to it from the front, it moves aside, and E finds nobody t
   assert.deepEqual(state(world), [4, false])
 })
 
+test('IV: the cup rides along on it, down both banks, over the foldline and home again', () => {
+  const world = hill(4, 140, 20)
+  const [bench, cup] = [world.thing('bench'), world.thing('cup')]
+  const there = () => [Math.round(cup.x - bench.x), Math.round(cup.y - bench.y)]
+  const at = there()
+  for (const [col, folds] of [
+    [112, 0],
+    [160, 1],
+    [104, 0],
+  ]) {
+    assert.ok(walk(world, col, { folds }))
+    world.run('', 1200)
+    assert.deepEqual(there(), at, `she at ${col}, bench ${colOf(bench)}, cup ${colOf(cup)}`)
+  }
+  assert.ok(world.run('down', 2400, () => world.land.kept.answered))
+  world.run('', 120)
+  assert.deepEqual(there(), at)
+  // It can still be taken from there.
+  world.run('left', 2)
+  walk(world, colOf(cup) + 0.4)
+  cup.full = 0
+  world.run('use', 1)
+  world.run('', 30)
+  assert.ok(world.w.carried === cup)
+})
+
 test('IV: whoever jumps off on the way can have it come again', () => {
   const world = hill(4, 140, 20)
   const { h, land } = world

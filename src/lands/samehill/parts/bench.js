@@ -1,4 +1,5 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
+import { holderOf } from '../../kit/parts/loads/load.js'
 import { at } from '../../kit/place.js'
 import { east, keepNear, sight, under, west } from '../fold.js'
 import { answered, touched } from '../puzzles/answer.js'
@@ -47,6 +48,30 @@ function goHome(it, hill = it.land.kept.hill, x = placeOf(it.land, hill)) {
   const mode = lying(it.land, hill) ? 'lies' : 'stands'
   Object.assign(it, { mode, gait: 0, still: 9, raised: false, away: null, owed: 0, faded: 9 })
   it.dressed = hill
+}
+
+/** What lies on it comes along wherever it goes. `x` and `y` are where it has stood before this step. */
+function bring(it, w, x, y) {
+  const rests = it.x === x && it.y === y
+  if (rests && it.still > 0.2) it.guests = null
+  if (rests && !it.guests) return
+  it.guests ??= w.awake
+    .filter((one) => one.under === it && one.what)
+    .map((one) => ({ one, off: one.seatX ?? R(one.x - x) }))
+  it.guests = it.guests.filter(({ one }) => one !== w.carried && !one.gone && !holderOf(one))
+  for (const { one, off } of it.guests)
+    Object.assign(one, { x: R(it.x) + off, y: it.y - seat, vx: 0, vy: 0, under: it })
+}
+
+/** One of its feet comes down: `loud` is how hard. */
+function tread(it, w, long, loud) {
+  if (Math.floor(it.gait / long) === it.beat) return
+  it.beat = Math.floor(it.gait / long)
+  w.noise('wood', it.x, it.y, { volume: loud })
+  for (const { one } of it.guests ?? []) {
+    one.slipY = w.reduced ? 0 : -2
+    w.noise(one.name === 'cup' ? 'porcelain' : 'cloth', one.x, one.y, { volume: loud * 0.6 })
+  }
 }
 
 const rider = (it, w) => w.hero.ride?.bench === it
@@ -112,10 +137,7 @@ function follow(it, w, h, dt) {
   it.raised = false
   const before = it.x
   walk(it, w, next - it.x)
-  if (it.x !== before && Math.floor(it.gait / 34) !== it.beat) {
-    it.beat = Math.floor(it.gait / 34)
-    w.noise('wood', it.x, it.y, { volume: 0.45 })
-  }
+  if (it.x !== before) tread(it, w, 34, 0.45)
 }
 
 /** It has found the dents its own feet have made. */
@@ -234,11 +256,10 @@ function mount(it, w, h) {
       it.way = Math.sign(gap) || it.way
       h.dir = it.way
       h.vx = it.way * speed
+      const { x, y } = it
       put(it, Math.abs(gap) <= speed * dt ? goal : it.x + it.way * speed * dt)
-      if (Math.floor(it.gait / 26) !== it.beat) {
-        it.beat = Math.floor(it.gait / 26)
-        w.noise('wood', it.x, it.y, { volume: 0.7 })
-      }
+      bring(it, w, x, y)
+      tread(it, w, 26, 0.7)
       if (it.x !== goal) return true
       it.mode = 'stands'
       h.vx = 0
@@ -291,8 +312,12 @@ const kind = {
     it.gait = it.waits = it.beat = it.hops = 0
     it.way = -1
     it.righting = -9
+    it.guests = null
     it.x = homeOf(it.land)
     goHome(it)
+  },
+  shifted(it, w, dx) {
+    for (const { one } of it.guests ?? []) if (Math.abs(one.x - it.x) > sight) one.x += dx
   },
   step(it, w, dt) {
     const { land } = it
@@ -306,7 +331,10 @@ const kind = {
       goHome(it)
       it.nudged = false
     }
-    if (restless(land) && it.mode !== 'lies') roam(it, w, dt)
+    if (!restless(land) || it.mode === 'lies') return
+    const { x, y } = it
+    roam(it, w, dt)
+    bring(it, w, x, y)
   },
   // Loads lie on it and she can stand on it, but it is in nobody's way.
   box: (it) => {

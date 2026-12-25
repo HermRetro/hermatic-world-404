@@ -44,15 +44,15 @@ function gather(it, w, dt) {
   const early = it.land.kept.hill === 2 && rounds > 1 ? 0.34 : 0
   const calls = !lit && beside(it, w.hero)
   const goal = lit ? 0 : calls ? 1 : early
-  const pace = lit ? 0 : goal > it.swarm ? 1 / needed : 0.5
-  if (lit) it.swarm = 0
-  else it.swarm += Math.max(-pace * dt, Math.min(pace * dt, goal - it.swarm))
+  // They stay in the pane until the flame is as bright as they are.
+  const pace = lit ? 1 : goal > it.swarm ? 1 / needed : 0.5
+  it.swarm += Math.max(-pace * dt, Math.min(pace * dt, goal - it.swarm))
   if (calls && Math.floor(it.swarm * 5) > it.heard) {
     it.heard = Math.floor(it.swarm * 5)
     w.play(it, Math.min(4, it.heard), { name: 'glint', sound: 'glass-note', up: 66, range: 120 })
   }
   if (!calls) it.heard = 0
-  if (it.swarm >= 1) lightUp(it, w, 'flies')
+  if (!lit && it.swarm >= 1) lightUp(it, w, 'flies')
 }
 
 const kind = {
@@ -103,8 +103,9 @@ function flies(it, b, x, y, w) {
   // Without motion they are nearer every time one looks.
   const part = w.reduced ? Math.floor(it.swarm * 5) / 5 : it.swarm
   const now = w.reduced ? 0 : w.time
+  const spread = it.level > 0.05 ? 0 : (1 - part) ** 1.3
   for (let n = 0; n < shown; n++) {
-    const far = (30 + 130 * speck(n, 3)) * (1 - part) ** 1.3 + 3 * speck(n, 5)
+    const far = (30 + 130 * speck(n, 3)) * spread + 3 * speck(n, 5)
     const a = speck(n, 1) * 6.28 + now * (0.5 + speck(n, 2)) * (n % 2 ? 1 : -1)
     const u = x + far * Math.cos(a) + 4 * S(now * 2 + n)
     const v = y + far * 0.55 * S(a) + 3 * S(now * 1.7 + 2 * n)
