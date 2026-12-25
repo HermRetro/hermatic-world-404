@@ -1,6 +1,6 @@
 import { at } from '../../kit/place.js'
 import { person } from '../../kit/parts/people.js'
-import { leavesFor } from '../parts/leaves.js'
+import { about, leavesFor } from '../parts/leaves.js'
 import { murmurs, people, talks } from '../texts.js'
 
 // The Dining Car. The bear has two seats and dreams of a table for two; Miss Marten sits with her back to the
@@ -52,6 +52,8 @@ const marten = person({
     { line: 'arrival', when: 'arrival' },
     { line: 'photograph', when: ['arrival', 'case-amble'] },
     { line: 'handle', saw: 'locked' },
+    // She watches the glass and not the dark behind it.
+    { line: 'mirror', test: (w, it) => about(it.land, 't', 5) },
     { line: 'chair', found: 'home:clockwork-3' },
     { line: 'heat', test: (w) => !!w.on(null, 'clockwork/heat') },
     { line: 'four', when: '!four', again: 1 },

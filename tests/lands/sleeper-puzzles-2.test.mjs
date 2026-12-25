@@ -401,3 +401,89 @@ test('When all of them believe it they get off, one after another, and go back t
   }
   assert.ok(lineOf(land).speed > 0, 'and the country goes on')
 })
+
+// ---- compartment 4, and the train that waits for its signal
+
+test('Compartment 4 opens to the tune that leads home, and to no other', () => {
+  const world = stand(266, 34)
+  const { land, w, run, h } = world
+  run('', 10)
+  w.call('tune:evergreen', h.x, h.y - 20, h, 300)
+  run('', 200)
+  assert.ok(!w.on(land, 'four'))
+  // Without it there is no way in from below.
+  for (let n = 0; n < 6; n++) run(n % 2 ? 'jump+left' : 'jump+right', 70)
+  assert.ok(h.y > top + 28 * 16)
+  walk(world, left + 266 * 16 + 8)
+  w.call('tune:homeward', h.x, h.y - 20, h, 300)
+  run('', 400)
+  assert.ok(w.on(land, 'four'))
+  assert.ok(w.found.has('sleeper/cone') || w.found.has('on:sleeper/four'), 'for good')
+})
+
+test('She lies down in it, gets up again, and wakes there', () => {
+  const world = stand(267, 28, { found: ['on:sleeper/four'] })
+  const { w, run, h } = world
+  run('', 20)
+  walk(world, world.thing('compartment').x)
+  tap(world)
+  assert.equal(h.hold?.stance, 'lie')
+  assert.equal(w.rest.land, 'sleeper')
+  run('', 300)
+  assert.equal(h.hold?.stance, 'lie')
+  run('right', 20)
+  run('', 60)
+  assert.ok(!h.hold)
+  assert.ok(Math.abs(h.y - (top + 28 * 16)) < 30, 'still up there')
+})
+
+test('Only the case that belongs to nobody fits the rack, and it can be taken out again', () => {
+  for (const [kept, fits] of /** @type {[string, boolean][]} */ ([
+    ['wdbcn', true],
+    ['ndbcw', false],
+  ])) {
+    const world = stand(267, 28, { found: ['on:sleeper/four'], kept: { cases: kept } })
+    const { land, w, run } = world
+    withCase(world)
+    walk(world, world.thing('rack').x)
+    tap(world)
+    run('', 30)
+    assert.equal(!!w.on(land, 'racked'), fits)
+    if (!fits) continue
+    assert.equal(w.carried, null)
+    tap(world)
+    assert.ok(w.carried === world.thing('loose-case'))
+  }
+})
+
+test('The whistle can only be pulled on the old page, and from then on the old train is under way', () => {
+  const world = stand(363, 34, { gear: ['handheld'] })
+  const { land, w, run } = world
+  run('', 10)
+  tap(world)
+  assert.ok(!w.on(land, 'whistle'))
+  run('', 60)
+  run('use', 90)
+  assert.ok(world.h.old)
+  run('use+jump', 2)
+  run('use', 40)
+  assert.ok(w.on(land, 'whistle'))
+  run('use', 700)
+  run('', 60)
+  assert.ok(land.state.whistled < w.time)
+  assert.ok(w.found.has('on:sleeper/whistle'))
+})
+
+test('In bed the whole journey goes by, and somebody waves only once', () => {
+  const found = ['on:sleeper/four', 'on:sleeper/whistle']
+  const world = stand(267, 28, { found })
+  const { land, w, run } = world
+  run('', 20)
+  walk(world, world.thing('compartment').x)
+  tap(world)
+  run('', 120 * 50)
+  assert.ok(!w.on(land, 'waved'))
+  run('', 120 * 14)
+  assert.ok(w.on(land, 'waved'))
+  assert.ok(world.thing('compartment').met)
+})
