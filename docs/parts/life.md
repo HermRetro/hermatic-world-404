@@ -23,7 +23,7 @@ import { folk } from '../kit/parts/folk/folk.js'
 
 ### `person`
 
-Somebody who stands where their square is, does their work, talks when she presses E, and may have a whole day of their own. 20 px wide, as tall as their look (28 to 46 px); needs a floor and three open rows. She can walk through them. Reach 22 px.
+Somebody who stands where their square is, does their work, talks when she presses E, and may have a whole day of their own. 16 px wide, as tall as their look (28 to 46 px); needs a floor and three open rows. She can walk through them. Reach 22 px.
 
 | option                   | default                        | meaning                                                                                                                                                                                 |
 | ------------------------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,7 +53,7 @@ at(8, 35, person({ id: 'toma', look: 'toma', says: ['Text one.', ['Text two.', '
 - **Keeps** `<land>/<id>/met`, `/has/<load>`, `/thanked/<load>` once the answer to it was heard, and `/gave/<gift>`: the name she got, or the `id` of the thing or paper (a thing without one is known by what it is). So beats may change places. Two things under one name throw: give each an `id`.
 - **Owes** the answer to what it took until that was heard to the end, also after loading: it begins again by itself when she comes near, or with E. `sets`, `gives` and `then` come then.
 - **Wakes** from `thud crack roar bell whistle pop` for 14 s, from E for 20 s.
-- **`at`**: `[{ when: 'gate', hour: [22, 6], to: [12, 0], face: -1, act: 'sit' }]`. The first entry that holds counts, `to` in squares from the letter, with any of `act job seat on holds up`. They walk there at 34 px/s; where the way is longer than 150 px, more than 40 px up or down, or blocked, they are moved while nobody sees it.
+- **`at`**: `[{ when: 'gate', hour: [22, 6], to: [12, 0], face: -1, act: 'sit' }]`. The first entry that holds counts, `to` in squares from the letter, with any of `act job seat on holds up`. They walk there at 34 px/s; a door that is shut they open. Where the way is longer than 150 px, more than 40 px up or down, or blocked, they are moved while nobody sees it.
 - **Cannot**: swim, jump, open anything but doors, follow her, be pushed or hurt. No bed is drawn for `lie`: put something under them. Do not lead a route through a bolted `door` that is a puzzle, they open it from either side.
 
 #### Beats
@@ -90,12 +90,12 @@ All conditions of a beat have to hold. Of the beats not said yet the heaviest co
 
 A stop is `{ at: 12, to: [21, -3] }`: **when they set out** for it, not when they are there, and squares from the letter. Beside that `act job seat on holds up face`, `name` (for `stop` in a beat), `when`, `carries` (in the hands on the way there), `gone: true` (not to be seen) and `by`, the way there:
 
-- nothing: they walk. Steps up to one square, natural or built, are walked, lone crates are climbed
+- nothing: they walk. Steps up to one square, natural or built, are walked, lone crates are climbed, a floor that bends (a bough, a hanging bridge) carries them too. Where a page has just taken the ground away they wait until it is back
 - `[c, r]` a place to pass first
 - `{ straight: [c, r] }` a ladder, a rope or stairs of boards, straight to that place
 - `{ lift: 'id' }` a lift of the kit, taken to its other end
 
-`at` has to rise from stop to stop, or it throws. So does a way that cannot be walked: "does not find the way", when the land is entered. A person with a `route` is awake wherever she is. If a `when` changes in her sight they may simply be elsewhere.
+`at` has to rise from stop to stop, or it throws. So does a way that cannot be walked: "does not find the way", when the land is entered. A person with a `route` is awake wherever she is. Its ways are looked up one in a step: just after loading they are at the stop of the hour. If a `when` changes in her sight they may simply be elsewhere.
 
 #### Looks
 

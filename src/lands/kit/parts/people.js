@@ -29,7 +29,7 @@ function begin(it, w) {
   it.said = new Map()
   it.seen = {}
   apart(it, { plans: new Map(), trip: setOut(), post: [], thanks: [], paper: null, latest: null })
-  Object.assign(it, { clock: 0, talks: 0, turn: 0, stride: 0, since: 0, next: 6, spoken: 0, vy: 0 })
+  Object.assign(it, { clock: 0, talks: 0, turn: 0, since: 0, next: 6, spoken: 0, vy: 0 })
   Object.assign(it, { glance: 0, nod: 0, greeted: -1, stuck: 0, woken: -1, last: -9, hour: 18 })
   Object.assign(it, { murmured: 0, chatted: 0, again: 0, holding: 0, struck: 0 })
   Object.assign(it, { telling: null, heed: null, under: null, weather: 'clear' })
@@ -230,7 +230,7 @@ export function person({ id, look, says = [], mutters, wants = {}, route, wears 
     look: drawn,
     wears,
     route: route && routeOf(id, route),
-    w: 20,
+    w: 16,
     h: drawn.tall,
     says: beats,
     mutters: mutters?.map((beat) => beatOf(beat, id)),

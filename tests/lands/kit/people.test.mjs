@@ -8,6 +8,7 @@ import { looks } from '../../../src/lands/kit/parts/folk/index.js'
 import { poseOf } from '../../../src/lands/kit/parts/folk/attitude.js'
 import { jobs } from '../../../src/lands/kit/parts/folk/jobs.js'
 import { lands } from '../../../src/stream/rules.js'
+import { door } from '../../../src/lands/kit/parts/gates/door.js'
 import { jar } from '../../../src/lands/kit/parts/loads/jar.js'
 import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
@@ -26,7 +27,8 @@ function street(hour, where, more) {
   const game = open(bench, { ...where, ...more })
   game.w.hour = () => game.hour
   game.hour = hour
-  game.run()
+  // One way of all their days is looked up in a step.
+  game.run('', 12)
   return game
 }
 const colOf = (it) => (it.x - left - 8) / 16
@@ -508,6 +510,102 @@ test('Every look can do everything, in every pose and with everything on', () =>
   } finally {
     globalThis.document = before
   }
+})
+
+test('They stand and walk on ground that bends, on their own page, and up to a wall', () => {
+  const bough = {
+    kind: { floor: (it, x) => it.y - 96 + Math.round((x - it.x) / 40), always: true },
+    w: 400,
+    h: 8,
+    id: 'bough',
+    free: true,
+  }
+  const toma = person({ id: 'toma', look: 'toma', strolls: [-3, 3] })
+  const { thing, run, w } = open(lane({ a: { ...toma, dy: -104 }, b: bough }, '........b.a'), spot(30))
+  const it = thing('toma')
+  const seen = new Set()
+  run('', second * 40, () => void seen.add(it.x))
+  assert.ok(Math.abs(it.y - bough.kind.floor(thing('bough'), it.x)) <= 1, 'stands at ' + it.y)
+  assert.equal(it.under === thing('bough'), true)
+  assert.ok(Math.max(...seen) - Math.min(...seen) > 90, 'walks about on it')
+  assert.equal(w.floors.length, 1)
+
+  // A hole that is only there today does not swallow whoever lives on the old page.
+  const now = '#'.repeat(6) + '......' + '#'.repeat(28)
+  const pit = lane({ a: person({ id: 'nell', look: 'nell', era: 'then', strolls: [0, 9] }) }, '.a', now)
+  pit.rooms[0].then = [{ at: [0, 16], map: '#'.repeat(40) }]
+  const past = open(pit, spot(20))
+  assert.ok(past.run('', second * 20, () => past.thing('nell').x > spot(10).x))
+  assert.equal(past.thing('nell').y, spot(0).y)
+})
+
+test('On a route nobody walks where a page has opened a gap, and nobody hangs over it', () => {
+  const walls = Array(3).fill('#'.repeat(40))
+  const gap = '#'.repeat(14) + '.....' + '#'.repeat(21)
+  const street = lane({ a: fen() })
+  street.page = (x, y, w, land) => (land.state.open ? 'open' : 'now')
+  street.rooms[0].pages = { open: [{ at: [0, 16], map: [gap, gap, ...walls.slice(1)].join('\n') }] }
+  const { thing, run, land, w } = open(street, spot(26))
+  const it = thing('fen')
+  assert.ok(run('', second * 9, () => it.x > spot(8).x))
+  assert.equal(w.change(land, { open: true }), true)
+  run('', second * 9)
+  assert.ok(it.x < spot(14).x && it.x > spot(12).x, 'stands at ' + it.x)
+  assert.equal(it.y, spot(0).y)
+  w.change(land, { open: false })
+  assert.ok(run('', second * 9, () => it.x > spot(16).x))
+  w.change(land, { open: true })
+  run('', second * 2)
+  assert.equal(it.y, spot(0).y + 32, 'fell in where the ground went away')
+  w.change(land, { open: false }, { if: 'let' })
+  assert.ok(run('', second * 12, () => it.spot === errand.stops[1]))
+})
+
+test('A route leads over a bough, and only one of all ways is looked up in a step', () => {
+  const bough = {
+    kind: { floor: (it, x) => it.y + Math.round(10 * Math.cos((x - it.x) / 27)), always: true },
+    w: 82,
+    h: 8,
+    id: 'bough',
+    free: true,
+  }
+  const floor = '#'.repeat(14) + '.....' + '#'.repeat(21)
+  const pit = lane({ a: fen(), b: bough, c: fen({ id: 'una' }) }, 'a....c'.padEnd(14, '.') + 'b')
+  pit.rooms[0].map = pit.rooms[0].map
+    .split('\n')
+    .map((one, n) => (n > 15 && n < 19 ? floor : one))
+    .join('\n')
+  const { thing, run } = open(pit, spot(30))
+  const [it, una] = [thing('fen'), thing('una')]
+  const known = () => [it, una].map((one) => [...one.plans.values()][0].ways.length).join()
+  run()
+  assert.equal(known(), '2,1')
+  assert.equal(una.x, una.homeX, 'is there before the way is known')
+  run()
+  assert.equal(known(), '2,2')
+  let lowest = 0
+  assert.ok(run('', second * 14, () => ((lowest = Math.max(lowest, it.y)), it.spot === errand.stops[1])))
+  assert.ok(lowest > spot(0).y + 6, 'follows its bend')
+})
+
+test('Somebody without a route opens a door on their way as well', () => {
+  const at = [{ when: 'called', to: [14, 0] }]
+  const { thing, run, w, land } = open(
+    lane({ a: person({ id: 'fen', look: 'fen', at }), d: door({ id: 'door' }) }, 'a......d'),
+    spot(4),
+  )
+  run('', 10)
+  w.set(land, 'called', true)
+  let through = false
+  const fen = thing('fen')
+  const passes = () => {
+    through ||= !thing('door').shut && Math.abs(fen.x - thing('door').x) < 5
+    return fen.x >= spot(15).x
+  }
+  assert.ok(run('', second * 12, passes), 'stands at ' + fen.x)
+  assert.ok(through)
+  run('', second)
+  assert.equal(thing('door').shut, true)
 })
 
 // ---- what is owed, and where a gift goes

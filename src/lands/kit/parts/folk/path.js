@@ -1,8 +1,8 @@
 import { size } from '../../tiles.js'
 
 // The way from one place to another, looked up once in the ground as it is drawn: a list of points, each
-// with how far it is from the first and how one gets there: 'walk', 'climb', 'lift', or 'bridge' where only
-// something that moves can hold anybody.
+// with how far it is from the first and how one gets there: 'walk', 'stair' where a foot is in the air for a
+// moment, 'climb', 'lift', or 'bridge' where only something that moves can hold anybody.
 const step = 17
 const stride = 6
 
@@ -11,8 +11,8 @@ const holds = (it, w, x, y) =>
   w.plane.boards(x, y, old(it)) ||
   (w.plane.filled(x, y, y + 1, old(it)) && !w.plane.filled(x, y - 1, y, old(it)))
 
-// The floor nearest to a height in this column, if a step reaches it.
-function floorNear(it, w, x, y, most = step) {
+/** The floor nearest to a height in this column, if a step reaches it. */
+export function floorNear(it, w, x, y, most = step) {
   for (let n = 0; n <= most; n++) {
     if (holds(it, w, x, y - n)) return y - n
     if (n && holds(it, w, x, y + n)) return y + n
@@ -20,20 +20,26 @@ function floorNear(it, w, x, y, most = step) {
   return null
 }
 
-// The deck of a lift that waits here. Below it there may be a hollow nobody wants to stand in.
-function deckNear(it, x, y) {
-  for (const { kind, homeX, homeY, w, h } of it.land.things)
-    if (kind.summon && Math.abs(homeX - x) < w / 2 && Math.abs(homeY - h - y) <= step) return homeY - h
+// What may carry somebody besides the ground: lifts that wait, and curved floors.
+const decksOf = (it) => it.land.things.filter(({ kind }) => kind.summon || kind.floor)
+
+// The height of such a deck here. Below it there may be a hollow nobody wants to stand in.
+function deckNear(decks, w, x, y) {
+  for (const one of decks) {
+    if (Math.abs(one.homeX - x) >= one.w / 2) continue
+    const top = one.kind.summon ? one.homeY - one.h : one.kind.floor(one, x, w)
+    if (typeof top === 'number' && Math.abs(top - y) <= step) return Math.round(top)
+  }
   return null
 }
 
-function walked(it, w, x0, y0, x1) {
+function walked(it, w, decks, x0, y0, x1) {
   const way = Math.sign(x1 - x0)
   const points = []
   let y = y0
   for (let x = x0; x !== x1;) {
     x += way
-    const deck = deckNear(it, x, y)
+    const deck = deckNear(decks, w, x, y)
     const floor = deck ?? floorNear(it, w, x, y)
     points.push([x, floor ?? y, deck !== null || floor === null ? 'bridge' : 'walk'])
     y = floor ?? y
@@ -92,6 +98,7 @@ function endsOf(it, name, { x, y }) {
  */
 export function trace(it, w, from, to, by = []) {
   const points = [{ x: from[0], y: from[1], along: 0, how: 'walk' }]
+  const decks = decksOf(it)
   let last = points[0]
   const add = (x, y, how, long = Math.hypot(x - last.x, y - last.y), more = {}) => {
     last = { x, y, along: last.along + long, how, ...more }
@@ -99,7 +106,7 @@ export function trace(it, w, from, to, by = []) {
   }
   /** @param {any} place */
   const walk = ([x, y]) => {
-    for (const [u, v, how] of walked(it, w, last.x, last.y, x)) add(u, v, how)
+    for (const [u, v, how] of walked(it, w, decks, last.x, last.y, x)) add(u, v, how)
     if (last.y !== y && Math.abs(last.y - y) > step)
       throw Error(it.id + ' does not find the way to ' + x + ', ' + y + ' and ends at ' + last.y)
   }
@@ -107,7 +114,7 @@ export function trace(it, w, from, to, by = []) {
     if (Array.isArray(one)) walk(placeOf(it, w, one))
     else if (one.straight) {
       const [x, y] = placeOf(it, w, one.straight)
-      add(x, y, Math.abs(y - last.y) > 2 * Math.abs(x - last.x) ? 'climb' : 'walk')
+      add(x, y, Math.abs(y - last.y) > 2 * Math.abs(x - last.x) ? 'climb' : 'stair')
     } else {
       const { lift, near, far } = endsOf(it, one.lift, last)
       walk(near)
