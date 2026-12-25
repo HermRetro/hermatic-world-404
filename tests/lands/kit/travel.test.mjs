@@ -6,6 +6,7 @@ import { legs, stops } from '../../../src/lands/stops/index.js'
 import { landPack, lands } from '../../../src/stream/rules.js'
 import { summon } from '../../../src/lands/kit/ride.js'
 import { cart } from '../../../src/lands/kit/parts/rides/index.js'
+import { moleStop } from '../../../src/lands/kit/parts/travel/index.js'
 import { floorAt } from '../../../src/trails/atlas.js'
 import { open } from '../../helpers/land.mjs'
 import bench, { abroad, halfway, stops as listed } from '../benches/travel.js'
@@ -498,4 +499,34 @@ test('The list of stops is whole: pictures, signals and lines that lead somewher
   }
   const road = stops.find((one) => one.net === 'moles' && one.land === 'road')
   assert.ok(Math.abs(floorAt(road.x, '') - road.y) < 40)
+})
+
+test('The tunnel of the moles ends in the earth, also where water lies behind their hill', () => {
+  const [col, row] = [6, 8]
+  const country = (pond) => {
+    const rows = Array.from({ length: 20 }, (_, r) =>
+      Array.from({ length: 40 }, (_, c) =>
+        r < row ? ':' : r > 9 && r < 13 && pond(c) ? '~' : '#',
+      ).join(''),
+    )
+    rows[row - 1] = rows[row - 1].slice(0, col) + 'm' + rows[row - 1].slice(col + 1)
+    return {
+      ...abroad,
+      id: 'hillside',
+      at: [bench.at[0], bench.at[1] + 16000],
+      rooms: [{ at: [0, 0], map: rows.join('\n'), things: { m: moleStop({ stop: 'cave' }) } }],
+      things: [],
+    }
+  }
+  const lengthOf = (pond) => {
+    const def = country(pond)
+    const { land } = open(def, { x: def.at[0] + 100, y: def.at[1] + row * 16 })
+    const mole = land.things.find((it) => it.stop === 'cave')
+    return mole.points.at(-1).x - mole.x
+  }
+  const whole = lengthOf(() => false)
+  const before = lengthOf((c) => c > 29)
+  assert.ok(before < whole, `${before} of ${whole}`)
+  // The dug part is thirty pixels longer than its rails.
+  assert.ok((col + 0.5) * 16 + before + 30 <= 29 * 16, 'a square of earth is left')
 })
