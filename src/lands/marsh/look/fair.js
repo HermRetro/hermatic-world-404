@@ -11,6 +11,7 @@ const [plum, faded] = ['#553f76', '#7d5a80']
 const bulb = '#8fc7b4'
 
 /** Every place on a wire that hangs through between two points. */
+/** @param {number[]} ends */
 function wire([x0, y0, x1, y1, sag]) {
   const n = Math.max(2, R(Math.abs(x1 - x0) / 3))
   return Array.from({ length: n + 1 }, (_, i) => {

@@ -207,7 +207,6 @@ export const buried = [
   { at: [3, 34], draw: oak(150, 22, 9) },
   { at: [1, 40], draw: jetty(7) },
   { at: [17, 38], draw: oak(110, -8, 6) },
-  { at: [66, 33], draw: horse },
   { at: [75, 36], draw: cup },
   { at: [58, 38], draw: jetty(9) },
   { at: [113, 34], draw: oak(-70, 26, 7) },

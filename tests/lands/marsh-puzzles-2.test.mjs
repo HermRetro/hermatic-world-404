@@ -458,3 +458,96 @@ test('While the lake is away the bell and the wheel come to no harm', () => {
   run('', 2400)
   assert.notEqual(thing('wheel').part, part)
 })
+
+// ---- 13, the horse that went for a walk
+
+/** Winds the carousel and sits on whichever horse comes past in front of her. */
+function saddle(world, col = 72) {
+  const { h, run, land } = world
+  goTo(world, 70, { near: 4 })
+  run('use', 2)
+  // Three turns; a little more if it was just about to run down.
+  run('', 260)
+  assert.ok(world.w.on(land, 'carousel'), 'it is wound')
+  goTo(world, col)
+  for (let n = 0; n < 200 && !h.ride; n++) {
+    const near = world.w.target(h)?.it
+    if (near && /^horse:/.test(near.name)) run('use', 2)
+    else run('', 6)
+  }
+  assert.ok(h.ride, 'she sits on a horse')
+}
+
+test('Puzzle 13: the third time round the horse leaves the deck and carries her up the Needle', () => {
+  const world = stand(69, 27, { found: ['item:key'] })
+  const { h, w, run, land, thing } = world
+  const deck = thing('carousel')
+  assert.equal(thing('horse:0').kind.prompt(thing('horse:0'), w), null, 'a bare pole is no horse')
+  saddle(world)
+  const from = w.time
+  run('', 2400, () => deck.out)
+  assert.ok(deck.out, 'it has left the deck')
+  assert.ok(w.time - from > 5 && w.time - from < 16, 'after ' + (w.time - from))
+  run('', 2400, () => deck.out.phase === 'top')
+  assert.equal(deck.out.phase, 'top')
+  assert.ok(w.time - from < 26)
+  assert.ok(w.on(land, 'horse'))
+  run('', 60)
+  run('right', 20)
+  run('', 60)
+  assert.equal(h.ride, null)
+  assert.ok(rowOf(h) >= 13.9 && rowOf(h) <= 15.1, 'she stands on top: ' + rowOf(h))
+  // It waits for a while, and then goes home without her.
+  run('', 120 * 41)
+  assert.notEqual(deck.out?.phase, 'top')
+  run('', 120 * 14)
+  assert.equal(deck.out, null, 'and is back on its pole')
+  // Down from here is a jump into the lake.
+  run('left', 300, () => rowOf(h) >= 28)
+  assert.ok(rowOf(h) >= 28)
+  const later = reload(world, { x: X(69), y: Y(27) })
+  later.run('', 10)
+  assert.equal(later.thing('carousel').seven, true)
+})
+
+test('Puzzle 13, the wrong way: no key, off too early, off on the lake, and back with it', () => {
+  const none = stand(70, 27)
+  none.run('use', 2)
+  none.run('', 200)
+  assert.ok(!none.w.on(none.land, 'carousel'))
+  const world = stand(69, 27, { found: ['item:key'] })
+  const { h, w, run, land, thing } = world
+  const deck = thing('carousel')
+  saddle(world)
+  run('', 500)
+  run('jump', 2)
+  run('', 120)
+  assert.equal(h.ride, null)
+  assert.equal(rowOf(h), 27)
+  assert.equal(deck.out, null, 'nothing has happened')
+  // Off in the middle of the water: she swims, and the horse goes home, though the works have run down.
+  saddle(world)
+  run('', 2400, () => deck.out && colOf(deck.out) > 100)
+  run('jump', 2)
+  run('', 200)
+  assert.equal(h.ride, null)
+  w.set(land, 'carousel', false)
+  run('', 120 * 30)
+  assert.equal(deck.out, null)
+  // Once more, and this time she rides it home as well.
+  Object.assign(h, { x: X(69), y: Y(27), vx: 0, vy: 0, trail: [] })
+  run('', 60)
+  saddle(world)
+  run('', 4000, () => deck.out?.phase === 'top')
+  run('', 30)
+  run('right', 10)
+  run('', 30)
+  goTo(world, 176.3, { near: 8 })
+  run('use', 2)
+  assert.ok(h.ride)
+  run('', 120 * 30, () => !deck.out)
+  assert.equal(deck.out, null)
+  run('jump', 2)
+  run('', 120)
+  assert.equal(rowOf(h), 27)
+})

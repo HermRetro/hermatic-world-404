@@ -15,7 +15,7 @@ const [left, top] = [-525, -20]
 const leg = (rows, thick) => (b, x, y) => pile(b, x - (thick >> 1), y - 2, y + rows * 16 + 4, thick)
 
 // The pole of the carousel, brass with a twist in it.
-function twisted(b, x, y) {
+export function twisted(b, x, y) {
   const tall = 8 * 16
   b.d(ink, x - 6, y - 2, 12, tall + 2)
   b.d('#9f514b', x - 5, y - 2, 10, tall + 2)
