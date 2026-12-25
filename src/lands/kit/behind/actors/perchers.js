@@ -17,6 +17,8 @@ const flights = Object.keys(bird)
 /**
  * A row of birds on a wire between two poles. All of them look at her, wherever she goes; when she sits
  * still they all look at the `hint`. Something loud sends them up, and they come back one by one.
+ *
+ * @param {{ many?: number, wide?: number, high?: number, air?: any, [more: string]: any }} [options]
  */
 export function perchers({ many = 9, wide = 130, high = 58, air = airs.dusk.near, ...rest } = {}) {
   const ink = '#0f1229'

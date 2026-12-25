@@ -237,6 +237,8 @@ const leaf = poses(
 
 /**
  * A gust carries a handful of large dark leaves across the picture. `way` is 1 or -1, `many` how many.
+ *
+ * @param {{ way?: number, many?: number, [more: string]: any }} [options]
  */
 export function leaves({ way = -1, many = 13, ...rest } = {}) {
   const lasts = 7
@@ -275,6 +277,8 @@ export function leaves({ way = -1, many = 13, ...rest } = {}) {
 /**
  * A branch close to our eyes. Its limb comes down out of the picture above and bends off at `x`, `y`.
  * `way` is the side it reaches to. It breathes a little in the air.
+ *
+ * @param {{ way?: number, long?: number, [more: string]: any }} [options]
  */
 export function bough({ way = 1, long = 190, ...rest } = {}) {
   const own = once(long + 60, 150, (b) => {
@@ -340,6 +344,8 @@ export function bough({ way = 1, long = 190, ...rest } = {}) {
  * A spider on her thread, right before our eyes. She comes down to look while everything is still and is
  * gone upwards at the first loud sound or quick step. `x`, `y` is where her thread is tied, `long` how
  * far down she comes.
+ *
+ * @param {{ long?: number, [more: string]: any }} [options]
  */
 export function spider({ long = 150, ...rest } = {}) {
   const show = poses(
