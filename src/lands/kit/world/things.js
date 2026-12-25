@@ -11,6 +11,17 @@ export function linked(it, links) {
   return it
 }
 
+// Of six hundred things hardly two have the same options, and to a browser every one of them would be an object of
+// a sort of its own. Whoever asks all of them for the same few names, as the world does many times a step, then
+// waits for the browser each time. Once something has been taken out of them they are plain tables to it, all of
+// one sort, and a step takes little more than half as long.
+const gone = [Symbol('first'), Symbol('second')]
+function table(it) {
+  for (const name of gone) it[name] = 0
+  for (const name of gone) delete it[name]
+  return it
+}
+
 // Something that stands at a place in the world instead of in a room's text.
 function free(land, spec, n) {
   const name = spec.id ?? spec.x + ',' + spec.y + '/' + n
@@ -23,7 +34,7 @@ function free(land, spec, n) {
     homeX: spec.x,
     homeY: spec.y,
   }
-  return linked(it, { land })
+  return linked(table(it), { land })
 }
 
 // The room a square of the land belongs to, if there is one.
@@ -57,9 +68,8 @@ export function things(w) {
         bottom,
         col0: colOf(left),
         row0: rowOf(top),
-        state: {},
       },
-      { def, look: def.look, sheet: null, pages: null, things: [], veils: [], kept: null },
+      { def, look: def.look, sheet: null, pages: null, things: [], veils: [], state: {}, kept: null },
     )
     // Places that still show their former page because somebody is in the way there, and who that was last.
     linked(land, { held: new Map(), places: [], caught: [], natural: null, raising: true })
@@ -120,7 +130,7 @@ export function things(w) {
       col,
       row,
     }
-    linked(it, { land, room: spot.room })
+    linked(table(it), { land, room: spot.room })
     it.homeX = leftOf(col) + size / 2 + (spec.dx ?? 0)
     settle(it)
     return it

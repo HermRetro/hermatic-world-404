@@ -4,7 +4,7 @@ import { emit } from '../../../../lighting/lights.js'
 import { boxFits } from '../../boxes.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { drawingOf, lookOf } from './treasures.js'
-import { keep, aloft, glint } from './moment.js'
+import { keep, inHerHand, glint } from './moment.js'
 import { prompts } from '../../../words.js'
 
 const S = Math.sin
@@ -112,7 +112,7 @@ const kinds = Object.fromEntries(
       ...(touch && { touch: (it, w) => it.taken === null && touch(it, w) }),
       ...(use && { use, prompt: (it) => (it.taken === null ? prompt(it) : null) }),
       paint: (it, b, w) => it.taken === null && lying(it, b, w, way),
-      near: (it, b, w) => it.taken !== null && aloft(it, b, w, drawingOf(it.look).draw, it.tall),
+      near: (it, b, w) => it.taken !== null && inHerHand(it, b, w, drawingOf(it.look).draw, it.tall),
     },
   ]),
 )

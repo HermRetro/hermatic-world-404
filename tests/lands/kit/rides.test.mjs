@@ -555,6 +555,8 @@ test('A boat follows its water and lies stuck without any', () => {
 
 // ---- between an old trail and a land ----
 
+// Right under Root Hollow, where no land lies: between the Burrows and the Waterworks.
+const cellar = [-720, 644]
 const below = () => {
   const rows = [
     '#'.repeat(40),
@@ -566,7 +568,7 @@ const below = () => {
   rows[15] = row.join('')
   return {
     id: 'cellar',
-    at: [-720, 804],
+    at: cellar,
     look: bench.look,
     rooms: [
       {
@@ -579,7 +581,7 @@ const below = () => {
 }
 
 test('It ends on an old trail, and the old feet take over cleanly', () => {
-  const world = open(below(), { x: -720 + 8 * 16 + 8, y: 804 + 15 * 16 })
+  const world = open(below(), { x: cellar[0] + 8 * 16 + 8, y: cellar[1] + 15 * 16 })
   const { g, h, w, run, thing } = world
   run('', 20)
   const it = thing('a')
@@ -604,7 +606,7 @@ test('It ends on an old trail, and the old feet take over cleanly', () => {
   assert.ok(h.ride && g.land === 'cellar')
   assert.ok(run('down', 2400, () => !h.ride))
   run('', 30)
-  assert.ok(g.land === 'cellar' && h.ground && h.y > 960, `${g.land} ${h.y}`)
+  assert.ok(g.land === 'cellar' && h.ground && h.y > cellar[1] + 156, `${g.land} ${h.y}`)
 })
 
 test('The rope and the posts of a ride are there only while the page of the ride is', () => {

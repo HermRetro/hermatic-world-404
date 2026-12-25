@@ -159,6 +159,11 @@ export const outlined = {
   paint(it, b, w) {
     if (it.mouth && !it.real && it.turn !== 'out') mouth(it, b, w)
   },
+  // Its ring, or the air before her where she stands on it already.
+  grip: (it, h) => [
+    h.x + h.dir * Math.max(12, (it.x - h.x) * h.dir),
+    Math.max(h.y - 22, Math.min(h.y - 8, it.y - 5)),
+  ],
   near: inHand,
 }
 /** @type {any} */
