@@ -88,7 +88,8 @@ async function measure(voyage) {
       errors.push('Unexpected request for ' + pathname)
       return route.abort()
     }
-    requests.push(file)
+    // The page asks for the headers of one file, which carries nothing.
+    if (route.request().method() !== 'HEAD') requests.push(file)
     await route.fulfill({ path: file.path })
   })
   await page.addInitScript(installClock)
@@ -139,11 +140,12 @@ async function measure(voyage) {
     assert.ok(await page.locator('#message').isVisible())
     report.openingSha256 = await capture('opening')
     report.idle = await sample(120)
-    await page.keyboard.down('d')
-    report.east = await sample(600)
-    await page.keyboard.up('d')
-    assert.notEqual(report.east.region, report.idle.region, 'Expected to leave the starting region')
-    if (output) await capture('east')
+    // The road to the east is closed by a rockfall at first. The one to the west is open.
+    await page.keyboard.down('a')
+    report.west = await sample(600)
+    await page.keyboard.up('a')
+    assert.notEqual(report.west.region, report.idle.region, 'Expected to leave the starting region')
+    if (output) await capture('west')
   }
   assert.deepEqual(errors, [])
   await page.close()
