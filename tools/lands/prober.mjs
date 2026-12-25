@@ -23,6 +23,9 @@ export const weighs = (it) => /\bw\.load\(/.test(String(it.kind.step))
 /** It takes a load from her hands. */
 export const takes = (it) => it.kind.wants?.length > 2 && !loose(it)
 
+/** Whether this is somebody with a list of things to say. For others `says` is only the word beside E. */
+const tells = (it) => Array.isArray(it.says) && it.says.length > 0
+
 /** What this thing asks of her pocket and is not there, by its name in a save: `item:key`, `letter:una`. */
 export function needs(it, found) {
   const hooks = Object.values(it.kind).filter((hook) => typeof hook === 'function')
@@ -132,7 +135,8 @@ export function prober(w, land, gear, views) {
   /** Whether a thing would answer now: its own signals are set, and she has what it takes. */
   function ready(it, signals) {
     if (it.mouth && !gear.includes('cable')) return false
-    if (it.when === undefined) return true
+    // What waits for the signal it sets itself is only not open yet, like a trapdoor with a handle.
+    if (it.when === undefined || (it.when === it.sets && it.kind.use)) return true
     set(signals)
     w.hero = body(it.x, it.y)
     return w.meets(it)
@@ -170,7 +174,7 @@ export function prober(w, land, gear, views) {
     over = false
     // A thing that asks for more than a push of the button is taken to be solved once she can try it, and
     // people to say in the end what they have to say.
-    const open = it.says?.length || !takes(it)
+    const open = tells(it) || !takes(it)
     const given =
       it.kind.use && !loose(it) && open && !lacks(it).length
         ? offers(it, signals).filter((name) => !told.sets.has(name) && !told.brief.has(name))
@@ -179,7 +183,7 @@ export function prober(w, land, gear, views) {
   }
   // What she would get out of it, or what it would set. What people do for a load is not said here.
   function offers(it, signals) {
-    if (!it.says?.length) return wiresOf(it).sets
+    if (!tells(it)) return wiresOf(it).sets
     set(signals)
     return wiresOf({ says: it.says.filter((beat) => due(it, w, beat)) }).sets
   }

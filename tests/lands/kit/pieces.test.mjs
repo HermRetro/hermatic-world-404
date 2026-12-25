@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/pieces.js'
+import { at } from '../../../src/lands/kit/place.js'
 import { fits } from '../../../src/lands/kit/body.js'
 import { boxFits } from '../../../src/lands/kit/boxes.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
@@ -596,4 +597,21 @@ test('What consists of several things is on one page and on one side of the hand
     assert.ok(list.length > 1)
     assert.ok(list.every(({ era, page }) => era === 'then' && page === 'night'))
   }
+})
+
+test('What stands in the map of a piece stands there too when the piece is set down by square', () => {
+  const deck = {
+    map: ['......', '.l....', '======'],
+    things: { l: { ...lever({ sets: 'a' }), id: 'lever' } },
+  }
+  const set = yard([at(20, 15, piece({ id: 'deck', ...deck }))])
+  const lettered = yard([piece({ id: 'deck', ...deck, corner: [17, 13] })])
+  const spots = [set, lettered].map(({ thing }) => placeIn(thing('deck'), thing('lever')))
+  assert.deepEqual(spots, [
+    [-24, -16],
+    [-24, -16],
+  ])
+  const deckAt = set.thing('deck')
+  assert.ok(set.shove(deckAt, 0, -1, 20) > 10)
+  assert.deepEqual(placeIn(deckAt, set.thing('lever')), [-24, -16])
 })
