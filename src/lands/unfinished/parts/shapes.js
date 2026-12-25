@@ -42,7 +42,7 @@ const kind = {
   wants: () => null,
   use(it, w) {
     it.wiped = w.time
-    it.when = w.visits('unfinished')
+    it.visit = w.visits('unfinished')
     w.noise('scrape', it.x, it.y - 14, { soft: true })
     w.puff({
       x: it.x,
@@ -57,7 +57,7 @@ const kind = {
     return 'operate'
   },
   step(it, w) {
-    if (it.wiped !== null && w.visits('unfinished') !== it.when) it.wiped = null
+    if (it.wiped !== null && w.visits('unfinished') !== it.visit) it.wiped = null
   },
   paint(it, b, w) {
     const points = shapes[it.look]
