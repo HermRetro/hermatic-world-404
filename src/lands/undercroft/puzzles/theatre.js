@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { page } from '../../kit/parts/finds/page.js'
+import { note } from '../../kit/parts/notes/note.js'
 import { poster } from '../../kit/parts/notes/poster.js'
 import { actress, audience } from '../parts/actress.js'
 import { slot } from '../parts/slot.js'
@@ -21,5 +21,5 @@ export const theatre = [
   at(136, 35, moths()),
   at(147, 32, actress()),
   at(130, 35, audience({ seats: 14, w: 16 * 15 })),
-  at(154, 36, page({ id: 'page:crayon-3', era: 'now' })),
+  at(154, 36, note({ id: 'page:crayon-3', lies: 'leaning', era: 'now' })),
 ]

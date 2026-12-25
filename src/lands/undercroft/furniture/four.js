@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { cup } from '../../kit/parts/finds/cup.js'
-import { page } from '../../kit/parts/finds/page.js'
+import { note } from '../../kit/parts/notes/note.js'
 import { lamp } from '../../kit/parts/lamps/lamp.js'
 import { still } from '../../kit/paint/decor.js'
 import { at } from '../../kit/place.js'
@@ -190,7 +190,7 @@ export const numberFour = [
   piece(114, 116, 17, view[1], pane, { ...own, layer: -3, light: fireside, live: burning }),
   piece(117, 119, 18, 26, pegs, own),
   piece(116, 118, 19, 24, heap, own),
-  at(117, 18, page({ id: 'letter:pim', dy: -14, free: true, ...own })),
+  at(117, 18, note({ id: 'letter:pim', lies: 'leaning', dy: -14, free: true, ...own })),
   at(120, 18, { kind: bed, id: 'bed', dx: -13, w: 60, h: 30, free: true, ...own }),
   at(112, 13, lamp({ look: 'paper', cord: 12, dx: 8, free: true, ...own })),
 ]
