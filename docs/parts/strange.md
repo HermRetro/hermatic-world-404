@@ -695,7 +695,7 @@ Every effect takes `area` (`{ left, top, right, bottom }` or `{ x, y, radius }` 
 
 She is drawn on a sheet of her own and is never touched, except that [late](#late) and [trails](#trails) show her too.
 
-[mosaic](#mosaic), [snow](#snow), [smear](#smear) and [tear](#tear) are large: if they cover more than a quarter of the picture only one of them shows, and the next waits until it has gone. One effect at a time is enough for the eye too. Snow costs about 9 ms a frame without a graphics chip, fog and mosaic about 3.
+[mosaic](#mosaic), [snow](#snow), [smear](#smear) and [tear](#tear) are large: if they cover more than a quarter of the picture only one of them shows, and the next waits until it has gone. One effect at a time is enough for the eye too. `snow`, `tones`, `missing` and `swapped` go through the graphics chip together, so several of them cost little more than one. Without a chip they are rougher, tints and ready-made noise, and take a third of the time; fog and mosaic take about 3 ms.
 
 "Calm" below is reduced motion (`w.reduced`), and `--calm` in `tools/lands/shoot.mjs`.
 
@@ -725,11 +725,11 @@ Rows in the wrong order. `band` (16) px, `every` (1.6) s two change places. She 
 
 ### `trails`
 
-What moves leaves `count` (3) pictures behind, `every` (0.13) s apart. Fits any room. Calm: the same; it has no calm version, so leave it out with `w.reduced ? [] : [trails()]`.
+What moves leaves `count` (3) pictures behind, `every` (0.13) s apart. Fits any room. Calm: one faint copy of her that stands where she was a step ago.
 
 ### `late`
 
-This part shows what was there `by` (0.5) s ago, with her in it. For mirrors, windows and screens in a room, not for ground. Calm: the same; it has no calm version.
+This part shows what was there `by` (0.5) s ago, with her in it. For mirrors, windows and screens in a room, not for ground. Calm: it shows what is there now.
 
 ### `elsewhere`
 
