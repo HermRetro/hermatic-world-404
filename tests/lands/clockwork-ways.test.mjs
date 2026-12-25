@@ -47,7 +47,10 @@ const guarded = {
 }
 const been = ({ land, reached }, [col, row]) => reached[row * land.sheet.cols + col] === 1
 const from = (col, row) => [at(col, row).x, at(col, row).y - 2]
-/** The land with the parlour at a quarter and the clock at an hour. */
+/**
+ * The land with the parlour at a quarter and the clock at an hour. The search does not see a room turn: once the
+ * trap in the shop has opened, the room below has to be open to it as well, and that is so at XII.
+ */
 const standing = (parlour, hour) => ({
   ...def,
   fresh: { parlour },
@@ -62,12 +65,7 @@ test('With nothing she reaches everything that is open, and at XII the Fourth Ro
   for (const [name, square] of Object.entries({ ...openly, ...byTheHour }))
     assert.ok(been(result, square), name)
   for (const [name, square] of Object.entries(guarded)) assert.ok(!been(result, square), name)
-  // The search does not know how to ride a pail upwards; a test above does. So all that has no way back for it
-  // is the lowest floor, and from there the pails lead up.
-  assert.deepEqual(
-    result.lost.map((one) => one.y).filter((y) => y < at(0, 78).y),
-    [],
-  )
+  assert.deepEqual(result.lost.map(where), [])
 })
 
 test('With every tool she comes nowhere she should not be, and gets out of everywhere', () => {
@@ -81,16 +79,13 @@ test('With every tool she comes nowhere she should not be, and gets out of every
   run('', 120)
   assert.equal(rowOf(h.y), 76)
   assert.deepEqual(
-    result.lost
-      .filter((one) => one.y < at(0, 78).y)
-      .map(where)
-      .filter((square) => square !== sill.join()),
+    result.lost.map(where).filter((square) => square !== sill.join()),
     [],
   )
 })
 
 test('Whoever comes in from below can leave again, and behind the last wheel the chain leads down', () => {
-  const low = explore(def, { from: from(33, 94) })
+  const low = explore(standing(1, 12.1), { from: from(33, 94) })
   assert.ok(been(low, openly['the moles']) && been(low, openly['the boards over the water']))
   assert.deepEqual(low.lost.map(where), [])
   const still = explore(def, { from: from(216, 94) })
