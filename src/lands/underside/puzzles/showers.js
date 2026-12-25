@@ -62,7 +62,7 @@ export const showers = [
     note({
       id: 'ticket',
       look: 'torn',
-      leaves: { text: prints.ticket, art: ticket, tall: 66, shows: prints.ticketFine },
+      leaves: { text: prints.ticket, art: ticket, tall: 66, shows: prints.ticketShows },
     }),
   ),
 ]
