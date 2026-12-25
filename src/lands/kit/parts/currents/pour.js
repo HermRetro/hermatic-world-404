@@ -4,8 +4,9 @@ import { floorsAt } from '../../floors.js'
 import { size } from '../../tiles.js'
 import { skins } from '../../world/water.js'
 import { speck } from '../../paint/raster.js'
-import { looks, casing, reveal, floorUnder, roofOver } from '../machinery.js'
-import { drops, wrap } from './shared.js'
+import { looks, casing, reveal, floorUnder, roofOver } from '../movers/machinery.js'
+import { drops } from './shared.js'
+import { mod } from '../../numbers.js'
 
 const R = Math.round
 
@@ -81,7 +82,8 @@ const pourKind = {
     it.heard -= dt
     if (it.heard <= 0) {
       it.heard = 0.9
-      w.noise('pour', it.x, it.end, { soft: true, range: 300 })
+      const dry = it.end === w.hero.y - canopy && shielded(it, w, w.hero)
+      w.noise(dry ? 'canopy' : 'pour', it.x, it.end, { soft: true, range: 300 })
     }
     if (w.ticks % 14 === 0)
       w.puff({
@@ -138,7 +140,7 @@ function stream(it, b, t) {
     const tone = own > 0.7 ? '#eafff6' : own > 0.35 ? '#a5f3ee' : '#5fb7c6'
     const gap = 34 + R(own * 30)
     const run = R(t * (170 + own * 120) + own * 90)
-    for (let v = wrap(run, gap) - gap; v < long; v += gap) {
+    for (let v = mod(run, gap) - gap; v < long; v += gap) {
       const from = Math.max(0, v)
       const to = Math.min(long, v + 12 + own * 16)
       if (to > from) b.d(tone, left + u, tail + from, own > 0.5 ? 2 : 1, to - from)

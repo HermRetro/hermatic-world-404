@@ -1,7 +1,7 @@
 import { since } from './being.js'
 import { blinks } from './manners.js'
 import { cast, hull, limb, pose, sided } from './art.js'
-import { walker, plain } from './walker.js'
+import { stroller, plain } from './stroller.js'
 import { ink } from '../../../../art/brush.js'
 
 const fur = ['#c98a5e', '#98604f', '#6b4048', '#4a2d42']
@@ -38,7 +38,7 @@ const floating = pose(
 )
 const stone = pose(['.KKKK.', 'KsswgK', 'KgsggK', '.KKKK.'], { foot: 3 })
 
-const kind = walker('otter', {
+const kind = stroller('otter', {
   swims: true,
   pace: 30,
   run: 80,

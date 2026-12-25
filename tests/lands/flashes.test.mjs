@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { restless, verdict } from '../../tools/lands/flashes.mjs'
+import { rested, restless, verdict } from '../../tools/lands/flashes.mjs'
 
 const size = { across: 12, down: 9, rate: 60 }
 /** Four seconds of a dark picture, in which `light(second)` shines on the fields `where` picks. */
@@ -15,6 +15,14 @@ const lamp = (c, r) => c === 6 && r === 4
 test('Four flashes a second on a part of the picture are a danger, three are not', () => {
   assert.equal(verdict(film(corner, blink(4)), size)?.danger, true)
   assert.equal(verdict(film(corner, blink(2.9)), size), null)
+})
+
+test('What only flickers while the camera glides into a room does not count', () => {
+  const blinks = (from, to) =>
+    film(corner, (second) => (second >= from && second < to ? blink(8)(second) : 0.1))
+  assert.equal(verdict(blinks(0, 1), size)?.danger, true)
+  assert.equal(verdict(rested(blinks(0, 1)), size), null)
+  assert.equal(verdict(rested(blinks(1, 4)), size)?.danger, true)
 })
 
 test('A small lamp may flicker, and a great light may come and go slowly', () => {

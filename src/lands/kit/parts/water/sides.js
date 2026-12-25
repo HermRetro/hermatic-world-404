@@ -1,5 +1,6 @@
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
-import { fits, heightOf, sense } from '../../body.js'
+import { heightOf } from '../../body.js'
+import { sense } from '../../sense.js'
 import { holds, skins } from '../../world/water.js'
 import { size } from '../../tiles.js'
 import { drops } from '../currents/shared.js'
@@ -22,43 +23,22 @@ export function middleOf(it, pool, x) {
   return R((top + bottom) / 2)
 }
 
-const nudges = [
-  [0, 0],
-  [0, 1],
-  [0, -1],
-  [0, 3],
-  [0, -3],
-  [2, 0],
-  [-2, 0],
-  [4, 0],
-  [-4, 0],
-]
-
 /** Turns her over on the spot. False where the rock leaves no room for it; then she stays as she is. */
 export function somersault(w, h) {
+  if (!w.turn(h, !h.turned, { room: true })) return false
   const s = sense(h)
-  const y = h.y - s * heightOf(w, h)
-  h.turned = !h.turned
-  for (const [dx, dy] of nudges) {
-    if (!fits(w, h, R(h.x) + dx, R(y) + dy)) continue
-    h.x += dx
-    h.y = y + dy
-    if (w.carried) w.turn(w.carried, h.turned)
-    w.noise('bubble', h.x, h.y)
-    w.puff({
-      x: h.x,
-      y: h.y + s * 17,
-      vy: s * 30,
-      spread: 26,
-      wide: 8,
-      count: 6,
-      life: 0.5,
-      colors: drops,
-    })
-    return true
-  }
-  h.turned = !h.turned
-  return false
+  w.noise('turn-over', h.x, h.y)
+  w.puff({
+    x: h.x,
+    y: h.y - s * 17,
+    vy: -s * 30,
+    spread: 26,
+    wide: 8,
+    count: 6,
+    life: 0.5,
+    colors: drops,
+  })
+  return true
 }
 
 // A long fall is not held up by the water. Up or Jump ends it.
@@ -95,11 +75,7 @@ function weighed(w, h, input, line, s) {
   if (past < 0 || past > 6) return false
   h.y = line
   h.vy = 0
-  if (input.drop) {
-    h.turned = !h.turned
-    if (fits(w, h, R(h.x), line)) w.turn(w.carried, h.turned)
-    else h.turned = !h.turned
-  }
+  if (input.drop) w.turn(h, !h.turned, { room: true, y: line })
   return true
 }
 

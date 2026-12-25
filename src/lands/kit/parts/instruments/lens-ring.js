@@ -1,11 +1,15 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
-import { sheet, shelf, toward } from '../machinery.js'
+import { wayOf } from '../../keys.js'
+import { sheet, shelf } from '../movers/machinery.js'
+import { toward } from '../../numbers.js'
 import { beam, turnBeam } from './beam.js'
 import { degreesOf } from './ray.js'
 import { follow, inHand, owns, takeOut } from './hand.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
-const lenses = ['item:lens', 'thumbnail/lent']
+// Her own, or the one that somebody has lent her.
+const hasLens = (it, w) => owns(w, it, ['item:lens', w.agreed.lens])
 const sweep = 0.35
 // Lamps reach a little farther than their radius says; so far a lens still gathers them.
 const gathers = 1.125
@@ -46,7 +50,7 @@ function turnTo(it, w, notch) {
 // Held, Up and Down turn it from one notch to the next. A short press goes on by one, round and round.
 function handle(it, w, h, input, dt) {
   const { hold } = h
-  const side = Number(!!input.right) - Number(!!input.left)
+  const side = wayOf(input)
   if (!side) hold.still = true
   hold.wait -= dt
   const way = Number(!!input.down) - Number(!!input.up)
@@ -63,6 +67,7 @@ function handle(it, w, h, input, dt) {
 
 const lensRings = {
   always: true,
+  stands: true,
   reach: 16,
   layer: -1,
   mark: (it) => (it.glass ? null : 'left'),
@@ -76,13 +81,13 @@ const lensRings = {
     it.shaft = w.add(it.land, beam({ ...it.shines, ...eyeOf(it), of: it, aim: it.angle }))
   },
   prompt(it, w) {
-    if (!it.glass) return owns(w, it, lenses) ? 'Set lens' : 'Look'
-    if (it.aims.length > 1) return 'Turn'
-    return it.loose ? 'Take lens' : null
+    if (!it.glass) return hasLens(it, w) ? prompts.setLens : prompts.look
+    if (it.aims.length > 1) return prompts.turn
+    return it.loose ? prompts.takeLens : null
   },
   use(it, w, h) {
     if (!it.glass) {
-      if (!owns(w, it, lenses)) {
+      if (!hasLens(it, w)) {
         it.looked = w.time
         w.noise('lens-tap', it.x, it.y - it.eye)
         return 'locked'
@@ -193,7 +198,7 @@ for (let v = -10; v <= 10; v++)
   }
 
 /**
- * An empty brass ring on three feet. With `item:lens`, or the glass lent in the Thumbnail, she sets a
+ * An empty brass ring on three feet. With `item:lens`, or a glass that was lent to her, she sets a
  * lens in it: the light that reaches it goes on as a beam. She keeps hers, the ring keeps its own.
  *
  * - `aim` where to: 'left', 'right', 'up', 'down', degrees (0 right, 90 down) or `[dx, dy]` in squares.

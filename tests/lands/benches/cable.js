@@ -4,7 +4,8 @@ import { ring } from '../../../src/lands/kit/parts/sockets/ring.js'
 import { fed } from '../../../src/lands/kit/parts/sockets/fed.js'
 import { exchange } from '../../../src/lands/kit/parts/sockets/exchange.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
-import { gust, thermal, washing } from '../../../src/lands/kit/parts/winds.js'
+import { gust, thermal } from '../../../src/lands/kit/parts/currents/winds.js'
+import { washing } from '../../../src/lands/kit/parts/currents/washing.js'
 
 // A trolley under a beam, to bolt a socket and a ring to.
 const trolley = {

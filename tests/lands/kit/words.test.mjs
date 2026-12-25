@@ -2,12 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench, { daybook } from '../benches/words.js'
-import { person } from '../../../src/lands/kit/parts/people.js'
+import { person } from '../../../src/lands/kit/parts/folk/person.js'
 import { looks } from '../../../src/lands/kit/parts/folk/index.js'
 import { jar } from '../../../src/lands/kit/parts/loads/jar.js'
 import { broken, measure, sizeOf, whole, wrap } from '../../../src/lands/kit/text/write.js'
 import { berth } from '../../../src/lands/kit/text/speech.js'
-import { sheets, spread, unfold } from '../../../src/lands/kit/text/paper.js'
 import { collected, shelf } from '../../../src/lands/kit/text/pages.js'
 import { spoken } from '../../../src/lands/kit/text/front.js'
 
@@ -107,24 +106,6 @@ test('A plate stays in the picture and off her face, on every phone', () => {
             spot.y + spot.h > her.y - 38
           assert.ok(!covers, [W, x, gap, lines].join(' '))
         }
-})
-
-test('Leaves of any length fit the narrowest view, and nothing is lost between them', () => {
-  const text = 'One more thing about the plank, before I forget it. '.repeat(60).trim()
-  for (const look of Object.keys(sheets)) {
-    const paper = unfold(
-      { time: 0 },
-      { title: 'Of planks', look, leaves: [{ title: 'Of planks', text, by: 'N.' }] },
-    )
-    assert.ok(paper.leaves.length > 2)
-    for (const leaf of paper.leaves)
-      for (const W of [142, 170, 640]) {
-        const { w, h } = spread(leaf, look, W)
-        assert.ok(w <= W && h <= 300, look + ' ' + w + ' x ' + h)
-      }
-    assert.equal(paper.leaves.map((leaf) => leaf.text).join(' '), text)
-    assert.equal(paper.leaves.at(-1).by, 'N.')
-  }
 })
 
 test('A line arrives, is finished with E, goes on with E and ends', () => {

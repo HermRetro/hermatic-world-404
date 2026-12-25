@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test'
 import { pose } from '../../src/character/poses.js'
 import { figure, picture } from '../../src/character/figure.js'
 import * as as from '../../src/character/stances.js'
-import { stances, hands, act } from '../../src/lands/stance.js'
+import { stances, hands, act } from '../../src/lands/kit/stance.js'
 import { open } from '../helpers/land.mjs'
 import bench from '../lands/benches/stances.js'
 
@@ -23,6 +23,11 @@ class Frame {
     for (let row = y; row < y + h; row++)
       this.pixels.fill(ink, row * this.width + x, row * this.width + x + w)
   }
+}
+// The roll reads her picture back: black and white with nothing between them.
+Frame.prototype.getImageData = function () {
+  const colors = [0, 0xff000000, 0xffffffff, 0xff808080]
+  return { data: Uint32Array.from(this.pixels, (ink) => colors[ink]) }
 }
 const original = globalThis.OffscreenCanvas
 before(() => (globalThis.OffscreenCanvas = Frame))
@@ -140,6 +145,17 @@ function watch({ still = false, ...where }) {
 }
 const floor = { x: 60850, y: 6676 }
 
+test('Carried on something flat she sits as she does on the ground, and not on a stool over it', () => {
+  const her = watch({ ...floor, still: true })
+  const picture = (keys = '') => her.film(keys, 80).at(-1).pixels.slice()
+  const seated = picture('down')
+  Object.assign(her.h, { sit: 0, low: false })
+  her.h.ride = { land: her.land.id, stance: 'rest', step() {} }
+  assert.ok(same(picture(), seated))
+  her.h.ride.stance = 'sit'
+  assert.ok(!same(picture(), seated))
+})
+
 test('Standing, running and jumping keep the pictures they have', () => {
   const her = watch(floor)
   for (const one of [...her.film('', 20), ...her.film('right', 40), ...her.film('left+jump', 60)])
@@ -178,6 +194,22 @@ test('Her hands are told in world pixels, mirrored with her and turned over with
   assert.ok(Math.abs(her.h.y - 35 - load.y) <= 1)
   her.h.turned = true
   assert.equal(hands(her.h).load.y - her.h.y, her.h.y - load.y - 1)
+})
+
+test('Turned over, her hair comes after her and settles, with reduced motion it is where it belongs', () => {
+  const pictures = (still) => {
+    const her = watch({ ...floor, still })
+    her.film('', 10)
+    const before = her.look()
+    her.h.turned = true
+    return { before, shown: Array.from({ length: 90 }, () => her.look()) }
+  }
+  const { before, shown } = pictures(false)
+  // Four drawings of the roll, then the hair by itself, and in the end the picture she always has.
+  assert.ok(new Set(shown).size >= 9)
+  assert.ok(shown[24] !== before && shown.at(-1) === before)
+  const calm = pictures(true)
+  assert.ok(calm.shown.every((one) => one === calm.before))
 })
 
 test('Wound back, the tape shows what was shown before, last first', () => {

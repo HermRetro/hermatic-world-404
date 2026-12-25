@@ -1,12 +1,11 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { warm, gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { brush, ink, violet, rose, red, peach, cream } from '../../../../art/brush.js'
+import { size } from '../../tiles.js'
 import { sizeOf } from '../../text/write.js'
-import { cuttings } from './art/index.js'
 
 // Loose squares of the page. Each is a piece of some other place, goes on doing
 // what it did there, is shy, and knows exactly where it belongs.
-const side = 16
 const R = Math.round
 
 // What is on those that have no name. Drawings of sixteen by sixteen, kept as plain colours, so that
@@ -253,28 +252,34 @@ export const earthy = new Set(['ground', 'grass', 'snow', 'wheat'])
 
 // A sheet of sixteen by sixteen the brush can paint on, which remembers only colours.
 function plainSheet() {
-  const grid = new Array(side * side).fill(null)
+  const grid = new Array(size * size).fill(null)
   return {
     grid,
     fillStyle: '',
     fillRect(x, y, w, h) {
-      for (let j = Math.max(0, y); j < Math.min(side, y + h); j++)
-        for (let i = Math.max(0, x); i < Math.min(side, x + w); i++) grid[j * side + i] = this.fillStyle
+      for (let j = Math.max(0, y); j < Math.min(size, y + h); j++)
+        for (let i = Math.max(0, x); i < Math.min(size, x + w); i++) grid[j * size + i] = this.fillStyle
     },
   }
 }
 
 const grids = new Map()
-/** The colours of a picture, row by row. `face` is the id of a square of the world, or a kind of place. */
-export function gridOf(face) {
+/**
+ * The colours of a picture, row by row. `face` is a kind of place, or the id of a square of the world, whose
+ * `picture` is then needed: `(b) => void`.
+ */
+export function gridOf(face, picture) {
   const known = grids.get(face)
   if (known) return known
   const [name, sign = '?'] = face.split(':')
   const sheet = plainSheet()
   const b = brush(sheet)
-  if (cuttings[face]) cuttings[face](b)
+  if (picture) picture(b)
   else if (faces[name]) faces[name](b.d, sign)
-  else throw Error('No square looks like ' + face + '. Try an id of list.js or ' + kinds.join(', '))
+  else
+    throw Error(
+      'No square looks like ' + face + '. Try the id of one of the world, or ' + kinds.join(', '),
+    )
   grids.set(face, sheet.grid)
   return sheet.grid
 }
@@ -283,11 +288,13 @@ export function gridOf(face) {
 // three corners of the way over. `span` leaves room for a corner.
 const span = 26
 const views = new Map()
-export function viewOf(face, turn, tip, outlined = true) {
+// As many as a screen full of them needs, and then some. The oldest goes first.
+const most = 360
+export function viewOf(face, picture, turn, tip, outlined = true) {
   const key = face + '/' + turn + '/' + tip + outlined
   let image = views.get(key)
   if (image) return image
-  const grid = gridOf(face)
+  const grid = gridOf(face, picture)
   image = canvas(span, span)
   const ctx = image.getContext('2d')
   const angle = (turn + tip / 4) * (Math.PI / 2)
@@ -298,20 +305,21 @@ export function viewOf(face, turn, tip, outlined = true) {
     for (let x = 0; x < span; x++) {
       const px = x + 0.5 - span / 2
       const py = y + 0.5 - span / 2
-      const u = Math.floor(px * c + py * s + side / 2 + 1e-6)
-      const v = Math.floor(py * c - px * s + side / 2 + 1e-6)
-      if (u < -edge || v < -edge || u >= side + edge || v >= side + edge) continue
-      ctx.fillStyle = u < 0 || v < 0 || u >= side || v >= side ? ink : grid[v * side + u]
+      const u = Math.floor(px * c + py * s + size / 2 + 1e-6)
+      const v = Math.floor(py * c - px * s + size / 2 + 1e-6)
+      if (u < -edge || v < -edge || u >= size + edge || v >= size + edge) continue
+      ctx.fillStyle = u < 0 || v < 0 || u >= size || v >= size ? ink : grid[v * size + u]
       ctx.fillRect(x, y, 1, 1)
     }
+  if (views.size >= most) views.delete(views.keys().next().value)
   views.set(key, image)
   return image
 }
 
 /**
  * Draws the piece itself, for a picture of what has come home, a shelf or a map.
- * `(x, y)` is its upper left corner.
+ * `(x, y)` is its upper left corner, `picture` as for `gridOf`.
  */
-export function drawSquare(ctx, face, x, y) {
-  ctx.drawImage(viewOf(face, 0, 0, false), R(x) - (span - side) / 2, R(y) - (span - side) / 2)
+export function drawSquare(ctx, face, x, y, picture) {
+  ctx.drawImage(viewOf(face, picture, 0, 0, false), R(x) - (span - size) / 2, R(y) - (span - size) / 2)
 }

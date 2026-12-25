@@ -1,9 +1,9 @@
 // The page itself. None of it is sharp or louder than the rest.
-import { hit, breath, tone, row, click, keyOf, hz } from './shapes.js'
+import { hit, grit, breath, tone, metal, row, click, hinge, keyOf, hz } from './shapes.js'
 
 export const page = {
   voices: {
-    static: () => row(5, 0.05, (i) => breath(2100 + ((i * 700) % 1500), 0.045, 0.026, { band: 0.6 })),
+    static: () => row(5, 0.05, (i) => breath(1630 + ((i * 530) % 1100), 0.066, 0.021, { band: 0.6 })),
     glitch: ({ r }) =>
       row(4, 0.052, () => ({
         wave: 'square',
@@ -20,6 +20,28 @@ export const page = {
     ],
     roll: ({ n }) =>
       row(3, 0.085, (i) => hit(hz(keyOf(n + i)), 0.05, 0.034, { wave: 'square', cutoff: 1100 })),
+    // The great squares: a weight that lifts itself, a wall that glides past, and a landing that is felt.
+    'great-lift': () => [
+      { hz: 49, to: 73, duration: 0.9, gain: 0.11, attack: 0.5 },
+      { ...tone(38, 0.9, 0.04, { attack: 0.55, wave: 'triangle', cutoff: 420 }) },
+      breath(190, 0.8, 0.05, { to: 330, attack: 0.5 }),
+    ],
+    'great-slide': () => [
+      breath(340, 1.5, 0.05, { to: 250, attack: 0.7, band: 1.2 }),
+      breath(1300, 1.1, 0.008, { attack: 0.6, delay: 0.2 }),
+    ],
+    'great-home': () => [
+      hit(62, 0.42, 0.16, { to: 41 }),
+      hit(124, 0.09, 0.05, { to: 80 }),
+      grit(700, 0.03, 0.03, { band: 2 }),
+    ],
+    // The golden one: a strap that is asked too much, higher each time, and then it slips off her.
+    'gold-creak': ({ r, n }) => hinge({ r }, hz(keyOf(n - 5)), 6, 0.034, 1100),
+    'gold-drop': () => [
+      breath(900, 0.24, 0.036, { to: 420, attack: 0.03 }),
+      hit(233, 0.08, 0.075, { wave: 'triangle', to: 170, delay: 0.24 }),
+      ...metal(76, 0.35, 0.02, [1, 2.02]).map((one) => ({ ...one, delay: 0.24 })),
+    ],
     copy: ({ n }) => [
       tone(keyOf(n + 3), 0.09, 0.03, { wave: 'square', cutoff: 1700 }),
       tone(keyOf(n + 3), 0.09, 0.022, { wave: 'square', cutoff: 1200, delay: 0.11 }),
@@ -46,6 +68,11 @@ export const page = {
     tear: 2.2,
     hop: 1.7,
     roll: 2.7,
+    'great-lift': 1.2,
+    'great-slide': 1.4,
+    'great-home': 1.2,
+    'gold-creak': 3.5,
+    'gold-drop': 1.6,
     'radio-far': 2.2,
     tuning: 1.6,
   },

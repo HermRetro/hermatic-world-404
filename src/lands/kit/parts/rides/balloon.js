@@ -1,8 +1,9 @@
 import * as art from './art.js'
 import { emit } from '../../../../lighting/lights.js'
-import { ride } from '../../ride.js'
+import { ride } from './ride.js'
 import { ink, plum, red, rose, peach, cream } from '../../../../art/brush.js'
 import { wood, iron, brass } from './art.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -84,8 +85,8 @@ const sinks = (it) => it.ty * it.way > 0.05
 export const balloon = ride({
   w: 38,
   h: 60,
-  word: 'Climb in',
-  call: 'Wave',
+  word: prompts.climbIn,
+  call: prompts.wave,
   ring: 'whistle',
   toot: 'whistle',
   seat: { y: 4 },

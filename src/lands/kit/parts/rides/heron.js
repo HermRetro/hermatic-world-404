@@ -1,7 +1,8 @@
 import * as art from './art.js'
-import { ride } from '../../ride.js'
+import { ride } from './ride.js'
 import { facing } from './rails.js'
 import { ink, plum, red, rose, peach, cream } from '../../../../art/brush.js'
+import { prompts } from '../../../words.js'
 
 const S = Math.sin
 const R = Math.round
@@ -193,8 +194,8 @@ function beat(it, w) {
 export const bird = ride({
   w: 44,
   h: 70,
-  word: 'Climb on',
-  call: 'Whistle',
+  word: prompts.climbOn,
+  call: prompts.whistle,
   ring: 'whistle',
   toot: 'heron',
   stance: 'sit',

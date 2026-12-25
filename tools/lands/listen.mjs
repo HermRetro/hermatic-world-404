@@ -11,9 +11,10 @@ import { fileURLToPath } from 'node:url'
 import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { build } from 'vite'
-import { chromium } from 'playwright-core'
+import { launch } from '../browser.mjs'
 import { gearIn } from './gear.mjs'
-import { keysOf } from './shoot.mjs'
+import { keysOf } from './keys.mjs'
+import { benchId } from './read.mjs'
 
 const root = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
 const nobody = '\0bench'
@@ -51,7 +52,7 @@ export async function listener({ bench = '' } = {}) {
       },
     })
   )
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const browser = await launch()
   const problems = []
   // A page of its own for every piece of work, so its sound is gone when it closes.
   async function work(run, input) {
@@ -192,11 +193,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       }
     } else {
       const [x, y] = values.at.split(',').map(Number)
+      const keys = keysOf(values.keys)
+      // The whole walk is written down before the first sound of it is made.
+      if (keys.some(({ until }) => until)) throw Error('listen.mjs only counts steps, like right:120')
       heard = await ear.scene({
-        land: values.land ?? values.bench,
+        land: values.land ?? (values.bench && (await benchId(values.bench))),
         x,
         y,
-        keys: keysOf(values.keys),
+        keys,
         like: values.like,
         hour: Number(values.hour),
         gear: gearIn(values.gear),

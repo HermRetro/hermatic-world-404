@@ -5,7 +5,7 @@ import { bring, face, groundAt, heave, stride } from '../../steer.js'
 // goes and then in one leap, always in sight.
 
 // How much lower its back is when it lies.
-export const low = 6
+const low = 6
 
 /** The places of its way, home first. Each is `[dx, dy]` or `{ at: [dx, dy] }` or `{ on: 'a thing' }`. */
 export function placesOf(it, w) {
@@ -123,7 +123,7 @@ export function soar(it, w) {
   it.jump = null
   it.solid = false
   it.vy = 0
-  w.noise('land', it.x, it.y)
+  w.noise('hooves', it.x, it.y)
   w.puff({ x: it.x, y: it.y, count: 5, wide: 8 })
   mood(it, 'climb')
 }

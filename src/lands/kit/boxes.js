@@ -1,5 +1,5 @@
 import { floorsAt } from './floors.js'
-import { sense } from './body.js'
+import { sense } from './sense.js'
 
 // What stands on one page only is not there for whoever is on the other.
 export const away = (b, old) => b.era && (b.era === 'then') !== !!old
@@ -16,6 +16,21 @@ export function boxFits(w, self, left, top, right, bottom) {
     if (b.left < right && b.right > left && b.top < bottom && b.bottom > top) return false
   }
   return true
+}
+
+/** The part of a box inside a window `[left, top, right, bottom]`, or null. */
+export function cut(box, [left, top, right, bottom]) {
+  if (box.right <= left || box.left >= right || box.bottom <= top || box.top >= bottom) return null
+  const part = {
+    ...box,
+    left: Math.max(box.left, left),
+    top: Math.max(box.top, top),
+    right: Math.min(box.right, right),
+    bottom: Math.min(box.bottom, bottom),
+  }
+  // Boards that lie above the window have no surface in it.
+  if (box.ledge && part.top !== box.top) return null
+  return part
 }
 
 /** The height of the edge a body stands on: its lower one, or its upper one if it has been turned over. */

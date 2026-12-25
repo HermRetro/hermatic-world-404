@@ -226,6 +226,7 @@ export const jobs = {
   },
   drinks: {
     pace: 2,
+    sound: ['sip', 4],
     does(n, at) {
       const up = n > 3 && n < 6
       const [u, v] = up ? [7, -4] : [8, 5]

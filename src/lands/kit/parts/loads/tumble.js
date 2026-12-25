@@ -1,6 +1,6 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { cream } from '../../../../art/brush.js'
-import { sense } from '../../body.js'
+import { sense } from '../../sense.js'
 import { boxFits, footOf, shove } from '../../boxes.js'
 import { bends, carries, footing, gapToFloor, hold, lean } from './ground.js'
 
@@ -162,7 +162,8 @@ function strike(w, it, speed) {
   it.kind.onLand?.(it, w, speed)
   if (speed < 110) return
   if (it.kind.breaks && speed > 285) return shatter(w, it)
-  w.call('thud', it.x, it.y - it.h / 2, it, 110 + speed * 0.45)
+  const sound = it.turned ? 'thud-above' : 'thud'
+  w.call('thud', it.x, it.y - it.h / 2, it, 110 + speed * 0.45, { sound })
   const s = sense(it)
   w.puff({
     x: it.x,
@@ -227,13 +228,6 @@ function drive(w, it, dt) {
   const level = w.levelAt(R(it.x), footOf(it) - s, s, it.era === 'then')
   if (level !== null && !it.wet && it.vy * s > 90) splash(w, it)
   it.wet = level !== null
-  // Between two skins of water, where down meets down, what is heavy comes to rest.
-  if (it.midway && it.wet) {
-    it.vy = it.restY = 0
-    it.vx -= it.vx * Math.min(1, dt * 6)
-    return true
-  }
-  it.midway = false
   if (it.wet) drift(w, it, level, dt)
   const held = it.vy * s >= 0 && !!footing(w, it) && !(it.wet && it.kind.floats)
   if (held) {
@@ -266,11 +260,11 @@ export function tumble(it, w, dt) {
   }
   const down = vy * s
   if (hitY && down < 0) knock(w, it, -down)
-  if (down >= 0 && w.floors.length && !it.midway) {
+  if (down >= 0 && w.floors.length) {
     const gap = gapToFloor(w, it, it.under)
     if (gap) move(w, it, 0, gap * s)
   }
-  if (held && it.x !== x && !it.midway) press(w, it, Math.abs(it.x - x) + 1)
+  if (held && it.x !== x) press(w, it, Math.abs(it.x - x) + 1)
   const now = it.vy * s >= 0 ? footing(w, it) : null
   if (down > 0 && (hitY || now) && !it.broken) {
     // What floats may touch the bottom all the time, which is no landing.

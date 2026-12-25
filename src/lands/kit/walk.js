@@ -1,23 +1,25 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { defaultMovement, terminalSpeed } from '@hermretro/hermatic-engine/physics/collision'
+import { wayOf } from './keys.js'
 import {
   borne,
+  crouch,
   fits,
   laden,
   loose,
   loosen,
   mind,
   remember,
-  sense,
   shiftX,
   shiftY,
   slopeUnder,
   stature,
   strike,
 } from './body.js'
+import { sense } from './sense.js'
 import { grab, hang } from './climb.js'
 import { about, standing, steepest } from './floors.js'
-import { lightens } from './parts/loads/side.js'
+import { lightens } from './world/bearing.js'
 import { size } from './tiles.js'
 
 const coyote = 0.085
@@ -48,7 +50,6 @@ const burden = (w, h) => (lightens(w, h) ? 0 : (w.carried?.weight ?? 0))
 const pace = (w, h) => Math.max(0.5, 1 - 0.12 * burden(w, h))
 const spring = (w, h) =>
   lightens(w, h) ? buoyed.jump : defaultMovement.jumpSpeed * clamp(1.1 - 0.1 * burden(w, h), 0.7, 1)
-const wayOf = (input) => Number(!!input.right) - Number(!!input.left)
 
 /**
  * Follows the Down key. `h.downFor` is how long it has been held, `h.tapped` is true in the step in which
@@ -198,9 +199,32 @@ function tread(w, h, moved, landed) {
   w.call('step', h.x, h.y, h, loudness.step)
 }
 
+// Whether something solid has closed around her and she cannot get out. There may be a gap close by, and if
+// there is none she is wound back to the last place that is still open. Looking for either takes long.
+const search = 30
+// Where she has only just been set down something may stand, and the way round it is longer. By now the land has
+// had its first step and shows her the ground it wants her to find.
+const nearby = 40
+const wider = 160
+function shutIn(w, h) {
+  const { arrived } = h
+  h.arrived = false
+  const [x, y] = [Math.round(h.x), Math.round(h.y)]
+  if (fits(w, h, x, y)) return false
+  if (!h.hold && !h.swimming && fits(w, h, x, y, laden(w, crouch))) return void (h.low = true)
+  if (!arrived && w.ticks < h.searched) return true
+  if (loosen(w, h, arrived ? wider : nearby)) {
+    h.lastFloor = h.y
+    return false
+  }
+  h.searched = w.ticks + search
+  w.hurt(h, 'rock')
+  return true
+}
+
 function go(w, h, input, dt) {
   const s = sense(h)
-  loosen(w, h)
+  if (shutIn(w, h)) return h.ground
   heed(h, input, dt)
   h.choice = Number(!!input.up) - Number(!!(input.down || input.drop))
   borne(w, h)

@@ -31,6 +31,7 @@ const home = (it) => {
 }
 
 const moth = animal('moths', {
+  leave: (it, w) => it.sets && w.set(it.land, it.sets, false),
   layer: 4,
   // They go where the light in her hands goes.
   follows: (it, w) => {
@@ -116,6 +117,7 @@ export const moths = (options = {}) => ({
 })
 
 const firefly = animal('fireflies', {
+  leave: (it, w) => it.sets && w.set(it.land, it.sets, false),
   layer: 4,
   follows: (it) => it.mood === 'follow',
   start(it) {

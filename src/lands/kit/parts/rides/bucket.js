@@ -1,8 +1,9 @@
 import * as art from './art.js'
-import { ride } from '../../ride.js'
+import { ride } from './ride.js'
 import { surfaceFrom } from './path.js'
 import { ink, red, peach, cream } from '../../../../art/brush.js'
 import { wood, iron } from './art.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -63,8 +64,8 @@ const twinY = (it) => it.ends[0].y + it.ends[1].y - it.y
 export const bucket = ride({
   w: 32,
   h: 40,
-  word: 'Climb in',
-  call: 'Pull',
+  word: prompts.climbIn,
+  call: prompts.pull,
   ring: 'creak',
   toot: 'knock',
   seat: { y: 5 },

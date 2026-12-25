@@ -1,5 +1,7 @@
 import { ink, red, peach, cream } from '../../../../art/brush.js'
-import { plate, mend, clamp, make } from './shared.js'
+import { plate, mend, make } from './shared.js'
+import { clamp } from '@hermretro/hermatic-engine/core/math'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -52,7 +54,7 @@ const alike = {
   },
   // Which of them she stands at.
   prompt(it, w) {
-    return it.odd && !it.done && oddAt(it, w.hero.x) ? 'Tap' : null
+    return it.odd && !it.done && oddAt(it, w.hero.x) ? prompts.tap : null
   },
   use(it, w) {
     it.done = true

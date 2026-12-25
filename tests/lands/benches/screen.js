@@ -137,7 +137,6 @@ const coarse = {
     l: lamp({ look: 'storm' }),
     b: { ...plate, id: 'clear' },
     t: crate({ id: 'heavy' }),
-    z: [],
   },
 }
 

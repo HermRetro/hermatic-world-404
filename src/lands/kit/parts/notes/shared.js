@@ -1,5 +1,7 @@
 import { ink, rose, red, cream } from '../../../../art/brush.js'
+import { collect, register } from '../../text/pages.js'
 import { measure, seer, sizeOf, whole, wrap, write } from '../../text/write.js'
+import { prompts } from '../../../words.js'
 
 // Everything in the world that has words on it. What can be read from where she
 // stands is written on the thing itself. What needs a closer look answers E.
@@ -27,11 +29,33 @@ export const sizeOfText = (text, font, width) => {
   }
 }
 
-// Whoever does not see the picture is told what stands beside her, once each time she comes.
+/**
+ * What the kind of a thing on the wall needs when there is more to read on it with E, or nothing without
+ * `leaves`. `paper` is what she then has in her book, so it wants an `id`; check.mjs says so.
+ */
+export function readable({ id, title, look, leaves }) {
+  if (!leaves) return {}
+  const paper = register({ id, title, look, leaves: [leaves].flat() })
+  return {
+    paper,
+    prompt: () => prompts.read,
+    use(it, w) {
+      collect(w, paper)
+      w.read(paper)
+      return 'read'
+    },
+  }
+}
+
+// Whoever does not see the picture is told what stands beside her, once each time she comes. What is
+// only there on the other page is not beside her.
 export function mention(it, w, text) {
   const { hero } = w
   const beside =
-    Math.abs(hero.x - it.x) < near + it.w / 2 && hero.y > it.y - it.h - 30 && hero.y < it.y + 70
+    w.here(it) &&
+    Math.abs(hero.x - it.x) < near + it.w / 2 &&
+    hero.y > it.y - it.h - 30 &&
+    hero.y < it.y + 70
   if (beside && !it.beside) w.beside = { text: whole(text), until: w.time + 6 }
   it.beside = beside
 }
