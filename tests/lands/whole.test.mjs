@@ -67,7 +67,7 @@ test('A land hears what it has forgotten, moved or taken from another', () => {
 })
 
 test('What lies in one of two homes, and never in both, is there once', () => {
-  const lies = ([col, row], when) => at(col, row, page({ id: 'page:cal-8', when }))
+  const lies = ([col, row], when) => at(col, row, note({ id: 'page:cal-8', when }))
   const twice = (...things) => said(things).filter((line) => /times/.test(line))
   assert.deepEqual(twice(lies([3, 17], '!moved'), lies([5, 17], 'moved')), [])
   assert.equal(twice(lies([3, 17], 'here'), lies([5, 17], 'moved')).length, 1)
