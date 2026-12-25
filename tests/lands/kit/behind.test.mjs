@@ -4,7 +4,7 @@ import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/behind.js'
 import * as far from '../../../src/lands/kit/behind/index.js'
-import { look } from '../../../src/lands/burrows/look.js'
+import { look } from '../../helpers/look.js'
 import { setTime } from '../../../src/nature/simulation.js'
 
 const [left, top] = [48000, 6404]

@@ -1,4 +1,4 @@
-import { look as plain } from '../../../src/lands/burrows/look.js'
+import { look as plain } from '../../helpers/look.js'
 import { square } from '../../../src/lands/kit/parts/squares/square.js'
 import { hole } from '../../../src/lands/kit/parts/squares/hole.js'
 import { big } from '../../../src/lands/kit/parts/squares/big.js'

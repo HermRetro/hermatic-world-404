@@ -1,4 +1,4 @@
-import { look as burrows } from '../../../src/lands/burrows/look.js'
+import { look as plain } from '../../helpers/look.js'
 import * as far from '../../../src/lands/kit/behind/index.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { lamp } from '../../../src/lands/kit/parts/lamps/lamp.js'
@@ -260,7 +260,7 @@ export default far.withBackdrop(
   {
     id: 'screen',
     at: [left, top],
-    look: { ...burrows, materials: { ...burrows.materials, 3: chalk }, repeats: period, screen },
+    look: { ...plain, materials: { ...plain.materials, 3: chalk }, repeats: period, screen },
     rooms: [coarse, flurry, clouded, pictures, ...halls],
     // `endless` is for the tests, which want to choose the moment themselves.
     endless: true,

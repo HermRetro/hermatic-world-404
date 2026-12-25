@@ -1,4 +1,4 @@
-import { look as plain } from '../../../src/lands/burrows/look.js'
+import { look as plain } from '../../helpers/look.js'
 import { decor } from '../../../src/lands/kit/paint/decor.js'
 import { gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { zone } from '../../../src/lands/kit/screen/zone.js'

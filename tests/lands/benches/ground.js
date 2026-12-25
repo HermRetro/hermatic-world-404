@@ -1,4 +1,4 @@
-import { look } from '../../../src/lands/burrows/look.js'
+import { look } from '../../helpers/look.js'
 
 // Slopes, boards, a ladder, a rope, a crawl and a pond in two screens.
 export default {

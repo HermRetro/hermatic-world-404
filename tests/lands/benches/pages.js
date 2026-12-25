@@ -1,4 +1,4 @@
-import { look as burrows } from '../../../src/lands/burrows/look.js'
+import { look as plain } from '../../helpers/look.js'
 import { earth, backing } from '../../../src/lands/kit/paint/matter.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { lantern } from '../../../src/lands/kit/parts/loads/lantern.js'
@@ -179,11 +179,11 @@ export default {
   id: 'pages',
   at: [left, top],
   look: {
-    ...burrows,
+    ...plain,
     pages: {
       wet: {
         materials: {
-          ...burrows.materials,
+          ...plain.materials,
           1: earth({ floor: ['#a5f3ee', '#2f7f97', '#3d4f6e', '#2c3555'] }),
         },
         back: backing({ tones: ['#10263c', '#143249', '#183e56', '#1d4a62'] }),

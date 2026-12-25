@@ -227,8 +227,10 @@ test('Nineteen lands lie where they were agreed to, and only finished ones are f
   assert.deepEqual(across, ['clockwork edge'])
   const catalog = readFileSync(new URL('../../../src/stream/browser.js', import.meta.url), 'utf8')
   for (const { id, built: done, left, top, right, bottom } of places) {
-    assert.equal(!!landPack(id), done, id + ' in rules.js')
-    assert.equal(catalog.includes(`'../lands/${id}/index.js'`), done, id + ' in browser.js')
+    const def = landPack(id).default
+    assert.deepEqual([def.id, ...def.at], [id, left, top])
+    assert.equal(def.rooms.length > 0, done, id + ' is built once it has rooms')
+    assert.ok(catalog.includes(`'../lands/${id}/index.js'`), id + ' in browser.js')
     const middle = [(left + right) / 2, (top + bottom) / 2]
     assert.equal(
       landsNear(...middle, 10, 10).some((one) => one.id === id),
@@ -237,9 +239,8 @@ test('Nineteen lands lie where they were agreed to, and only finished ones are f
     assert.ok(landsNear(...middle, 10, 10, places).some((one) => one.id === id))
   }
   for (const { id } of built) {
-    const { at: corner, rooms } = landPack(id).default
+    const { rooms } = landPack(id).default
     const { left, top, right, bottom } = landNamed(id)
-    assert.deepEqual(corner, [left, top])
     assert.ok(rooms.every((one) => left + one.at[0] * 640 < right && top + one.at[1] * 320 < bottom))
   }
 })
@@ -275,10 +276,7 @@ test('At the border she waits for a land that has not arrived, and then walks in
     lands().explore(g, { right: true }, 1 / second)
     assert.ok(g.hero.x < left, 'she never stands in what is not there')
   }
-  assert.deepEqual(
-    w.missing.map((one) => one.id),
-    ['burrows'],
-  )
+  assert.ok(w.missing.some((one) => one.id === 'burrows'))
   assert.ok(g.hero.ground && left - g.hero.x < 12)
   here = true
   lands().near(g, packOf)

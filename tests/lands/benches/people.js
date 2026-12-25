@@ -1,4 +1,4 @@
-import { look } from '../../../src/lands/burrows/look.js'
+import { look } from '../../helpers/look.js'
 import { bagOf, handOver, keepsakeFor, letterFor, person } from '../../../src/lands/kit/parts/people.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { chair } from '../../../src/lands/kit/parts/loads/chair.js'

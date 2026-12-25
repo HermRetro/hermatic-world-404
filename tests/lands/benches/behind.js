@@ -1,4 +1,4 @@
-import { look as burrows } from '../../../src/lands/burrows/look.js'
+import { look as plain } from '../../helpers/look.js'
 import * as far from '../../../src/lands/kit/behind/index.js'
 
 // A cavern with an opening to the depths, a city below the ground, a wall with holes and a bridge: four
@@ -347,6 +347,6 @@ const front = [
 ]
 
 export default far.withBackdrop(
-  { id: 'behind', at: [left, top], look: burrows, rooms },
+  { id: 'behind', at: [left, top], look: plain, rooms },
   { layers, actors, front, silence: 6 },
 )

@@ -1,5 +1,5 @@
 import { ink } from '../../../src/art/brush.js'
-import { look } from '../../../src/lands/burrows/look.js'
+import { look } from '../../helpers/look.js'
 
 // The hardest case of slow sound: a long deck with four stones that sing and a heart that opens only
 // if all four arrive together. Under it a pool with a stone in it, and a cell that swallows sound.

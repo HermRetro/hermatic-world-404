@@ -1,4 +1,4 @@
-import { look } from '../../../src/lands/burrows/look.js'
+import { look } from '../../helpers/look.js'
 import { chime } from '../../../src/lands/kit/parts/tapes/chime.js'
 import { listener } from '../../../src/lands/kit/parts/tapes/listener.js'
 import { sings } from '../../../src/lands/kit/parts/tapes/sings.js'

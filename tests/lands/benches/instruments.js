@@ -1,4 +1,4 @@
-import { look as burrows } from '../../../src/lands/burrows/look.js'
+import { look as plain } from '../../helpers/look.js'
 import { backing } from '../../../src/lands/kit/paint/matter.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
@@ -13,7 +13,7 @@ import { socket } from '../../../src/lands/kit/parts/sockets/socket.js'
 import { keyhole, rings, lensRing, outline } from '../../../src/lands/kit/parts/instruments/index.js'
 
 const look = {
-  ...burrows,
+  ...plain,
   backs: {
     works: backing({ tones: ['#1d1730', '#271d38', '#312340', '#3c2a47'] }),
     paper: backing({ tones: ['#0e1530', '#14234a', '#182b58', '#1b3566'] }),

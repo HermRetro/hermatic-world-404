@@ -10,7 +10,7 @@ import { loaf } from '../../../src/lands/kit/parts/loads/loaf.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
 import { plate } from '../../../src/lands/kit/parts/switches/plate.js'
 import { cracked } from '../../../src/lands/kit/parts/gates/cracked.js'
-import { look } from '../../../src/lands/burrows/look.js'
+import { look } from '../../helpers/look.js'
 
 const [left, top] = [64000, 6404]
 const at = (col, row) => ({ x: left + col * 16 + 8, y: top + row * 16 })

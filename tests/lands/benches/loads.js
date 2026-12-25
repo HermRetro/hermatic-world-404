@@ -1,4 +1,4 @@
-import { look } from '../../../src/lands/burrows/look.js'
+import { look } from '../../helpers/look.js'
 import { ink, rose, peach, cream } from '../../../src/art/brush.js'
 import { load } from '../../../src/lands/kit/parts/loads/load.js'
 import { upended } from '../../../src/lands/kit/parts/loads/side.js'

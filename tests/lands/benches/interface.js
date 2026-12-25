@@ -1,4 +1,4 @@
-import { look } from '../../../src/lands/burrows/look.js'
+import { look } from '../../helpers/look.js'
 import { campfire } from '../../../src/lands/kit/parts/fire/campfire.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { door } from '../../../src/lands/kit/parts/gates/door.js'

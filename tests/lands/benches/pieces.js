@@ -1,4 +1,4 @@
-import { look as burrows } from '../../../src/lands/burrows/look.js'
+import { look as plain } from '../../helpers/look.js'
 import { backing } from '../../../src/lands/kit/paint/matter.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { lantern } from '../../../src/lands/kit/parts/loads/lantern.js'
@@ -8,7 +8,7 @@ import { socket } from '../../../src/lands/kit/parts/sockets/socket.js'
 import { piece, spotOf, runClock, setClock } from '../../../src/lands/kit/parts/pieces/index.js'
 
 export const look = {
-  ...burrows,
+  ...plain,
   backs: {
     works: backing({ tones: ['#1d1730', '#271d38', '#312340', '#3c2a47'] }),
     warm: backing({ tones: ['#3a2236', '#4b2a3d', '#5a3142', '#6d3945'] }),
