@@ -180,7 +180,7 @@ export function postures() {
   // Hands on what goes round or up and down. Her feet stay where they were when she took hold of it.
   function turning(h, by, grips) {
     const [near, far] = grips.map((at) => cellOf(h, ...at))
-    if (stood?.by !== by) stood = { by, gone: [wanting(near)[0], 0] }
+    if (stood?.by !== by) stood = { by, gone: [wanting(near, by.room)[0], 0] }
     return reaching(near, stood.gone, far)
   }
 

@@ -1,3 +1,4 @@
+import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ink } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { looks, sheet, shelf, span, reveal, dust, spring } from '../movers/machinery.js'
@@ -106,8 +107,8 @@ const byHand = {
   reach: 20,
   prompt: (it, w) =>
     it.open || it.opens === 'below' || w.hero.y > it.y - it.h + 4 ? null : prompts.open,
-  // The ring, or where it was.
-  grip: (it) => [it.x, it.y - it.h - 3],
+  // The ring, or as far towards it as she gets without a step out over the opening.
+  grip: (it, h) => [h.x + h.dir * clamp((it.x - h.x) * h.dir, 4, 12), it.y - it.h - 3],
   use(it, w) {
     done(w, it)
     return 'operate'

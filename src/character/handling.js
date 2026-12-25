@@ -32,10 +32,10 @@ export const walked = (pose, dx, dy = 0) =>
 
 /**
  * What is missing between her hand and `to`: the step and the hop she makes to it. What is too close to be seen
- * before her body she makes room for.
+ * before her body she makes room for, and `room` is what a wide thing wants besides.
  */
-export function wanting(to) {
-  const back = clamp(to[0] - clear, 0, 6)
+export function wanting(to, room = 0) {
+  const back = clamp(to[0] - clear + room, 0, 6 + room)
   const [x, y] = touching([to[0] - back, to[1]]).arms[1].path.at(-1)
   return [back || clamp(to[0] - x, -farthest, 0), clamp(to[1] - y, -highest, 0)]
 }

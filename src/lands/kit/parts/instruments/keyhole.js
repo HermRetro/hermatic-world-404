@@ -81,6 +81,7 @@ const keyholes = {
       stance: 'crank',
       turn: 0,
       hands: () => [wingOf(it)],
+      room: 3,
       still: false,
       step: (her, input, dt) => wind(it, w, her, input, dt),
     }
