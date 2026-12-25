@@ -144,6 +144,6 @@ export const below = [
       ],
     ],
     joins: [{ to: 'cupboard', open: 'lid' }],
-    opens: { at: [128, 54], open: ['...', '...'], shut: ['###', '###'] },
+    opens: { at: [128, 54], hole: ['...', '...'], whole: ['###', '###'] },
   }),
 ]

@@ -72,8 +72,8 @@ export function recallAll(land, w, home = land.kept.shelf) {
 // Holes are cut into the ground and wait until nobody is in the way; everything else ink makes is boards.
 function cut(it, w) {
   if (!it.opens || it.cut === it.real) return
-  const { at, open, shut } = it.opens
-  if (w.plane.put(it.land, { at, map: it.real ? open : shut, if: 'wait' })) it.cut = it.real
+  const { at, hole, whole } = it.opens
+  if (w.plane.put(it.land, { at, map: it.real ? hole : whole, if: 'wait' })) it.cut = it.real
 }
 
 // Things that are only there while this is: a rope, a ride.
@@ -191,7 +191,7 @@ const kind = {
 
 /**
  * An outline of this land: options as for `outline` of the kit, and
- * - `opens` `{ at: [col, row], open, shut }` squares that are cut out of the ground while it is real
+ * - `opens` `{ at: [col, row], hole, whole }` squares that are cut out of the ground while it is real
  * - `along` names of things that are only there while it is real
  * - `not` the outline that cannot be real at the same time, unless the same ink has filled both
  */

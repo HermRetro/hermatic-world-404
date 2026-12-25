@@ -4,7 +4,7 @@ import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/unfinished/index.js'
 import { lift } from '../../src/lands/unfinished/parts/ink.js'
 import { potsOf } from '../../src/lands/unfinished/parts/pot.js'
-import { check } from '../../tools/lands/check.mjs'
+import { check, report } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 
 // Columns and rows of the land, as in its plan. A row here is that of a floor.
@@ -46,17 +46,13 @@ function pourHere(game) {
 const later = ['pin', 'lid', 'foot']
 
 test('Its maps have no faults but the signals its puzzles will set', () => {
-  const faults = check(def).filter((one) => one.level === 'error')
-  const left = faults.filter(
-    (one) =>
-      !later.some((name) => one.text.includes(`signal ${name},`)) &&
+  const left = report(check(def).filter((one) => one.grave)).filter(
+    (text) =>
+      !later.some((name) => text.includes(`signal ${name},`)) &&
       // In the west lies the Edge, which this test does not know.
-      !(one.kind === 'edge' && one.text.includes('column 0, row 0 (0,')),
+      !/room 0,\d.* open at the left/.test(text),
   )
-  assert.deepEqual(
-    left.map((one) => one.text),
-    [],
-  )
+  assert.deepEqual(left, [])
 })
 
 test('Without ink she walks from the Edge to the last line and back, and is caught nowhere', () => {

@@ -14,7 +14,7 @@ const [left, right, top, foot] = [col(132), col(149), row(10), row(28)]
 function ground(land, w) {
   for (const it of outlines) {
     if (!it.opens || !land.kept.fills.some((one) => one.startsWith(it.id + '<'))) continue
-    w.plane.put(land, { at: it.opens.at, map: it.opens.open })
+    w.plane.put(land, { at: it.opens.at, map: it.opens.hole })
   }
 }
 

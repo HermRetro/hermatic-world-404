@@ -35,8 +35,8 @@ export const street = [
     ],
     opens: {
       at: [163, 36],
-      open: ['...', '...', '...', '...'],
-      shut: ['###', '###', '###', '###'],
+      hole: ['...', '...', '...', '...'],
+      whole: ['###', '###', '###', '###'],
     },
   }),
   // The one house of the street that has a ring. Its front has a roof and window boards, and no inside.

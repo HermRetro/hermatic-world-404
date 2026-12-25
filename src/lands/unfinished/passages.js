@@ -26,7 +26,7 @@ export const passages = [
   at(129, 9, big({ art: 'unfinished', when: 'pin' })),
 
   // From the top of tower A over First Things: its string. It hangs only while that tower stands.
-  at(105, 17, zip({ id: 'string', to: [-44, 13], bore: false, calls: false })),
+  at(105, 17, zip({ id: 'string', to: [-44, 13], free: true, bore: false, calls: false })),
 
   // The bird to the Nest, once its wing is whole and it has ink.
   at(
