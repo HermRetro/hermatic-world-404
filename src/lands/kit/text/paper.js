@@ -195,7 +195,7 @@ const heightOf = (leaf, look, width) => {
   if (leaf.title) tall += wrap(leaf.title, width - (look.over && !top ? 22 : 0), 'plain').length * 11 + 8
   if (leaf.art) tall += (leaf.tall ?? 60) + 8
   if (leaf.text) tall += (rows(leaf.text) - 1) * leading + height
-  if (leaf.by) tall += leading + 5
+  if (leaf.by) tall += rows(leaf.by) * leading + 5
   return tall
 }
 
@@ -304,7 +304,7 @@ function lay(b, leaf, look, w, h) {
     y += tall + 8
   }
   if (leaf.text) y += write(b, leaf.text, left, y, { color: inks[0], width, font })
-  if (leaf.by) write(b, leaf.by, w - margin, y + 8, { color: inks[1], align: 'right', font })
+  if (leaf.by) write(b, leaf.by, w - margin, y + 8, { color: inks[1], width, align: 'right', font })
 }
 
 const drawings = new WeakMap()
