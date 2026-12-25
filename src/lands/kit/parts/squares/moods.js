@@ -14,6 +14,9 @@ const distance = (it, h) => Math.hypot(h.x - it.x, h.y - 10 - (it.y - 8))
 const called = (it, w) => it.called > w.time
 const willing = (it, w) => it.trusts || it.trust === undefined || w.meets(it, it.trust)
 
+// Something keeps it where it is until its signal comes: it can no more run away than come.
+const kept = (it, w) => !!it.place && !willing(it, w)
+
 // Is the floor under it made of what it is made of itself?
 function matches(it, w) {
   const land = w.plane.landAt(it.x, it.y + 8)
@@ -58,7 +61,7 @@ function bolt(it, w) {
   const ahead = (h.x - it.x) * way
   if (ahead > 0 && ahead < 40 && Math.abs(h.y - it.y) < 30) {
     it.runs = null
-    return startle(it)
+    return startle(it, w)
   }
   if (distance(it, h) > near + 46 && it.since > 1.2) return enter(it, 'wait', 1)
   if (!roll(it, w, way, size / speed)) enter(it, 'wait', 1)
@@ -72,7 +75,8 @@ export const moods = {
     if ((it.tame || it.known) && far < near && willing(it, w)) return meet(it, w)
     if (it.runs && far < near) return enter(it, 'flee')
     if (called(it, w) && far < 400 && willing(it, w)) return enter(it, 'come', 0.2)
-    if (!it.trusts && w.quiet < 0.5 && far < near && Math.abs(h.y - it.y) < 70) return enter(it, 'flee')
+    const shy = !it.trusts && !kept(it, w) && w.quiet < 0.5
+    if (shy && far < near && Math.abs(h.y - it.y) < 70) return enter(it, 'flee')
     if (w.quiet > 0.85 && far < 240 && !it.runs && willing(it, w)) return enter(it, 'come', 0.3)
     if (it.wait > 0) return
     pause(it, 1.1, 2.6)
@@ -186,7 +190,8 @@ function meet(it, w) {
   befriend(it, w)
 }
 
-export function startle(it) {
+export function startle(it, w) {
+  if (kept(it, w)) return
   it.cover = null
   it.hidden = false
   it.move = null
