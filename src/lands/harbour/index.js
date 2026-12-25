@@ -3,7 +3,10 @@ import { lights } from './lights.js'
 import { signs } from './masts.js'
 import { look } from './look/index.js'
 import { passages } from './passages.js'
+import { puzzles1 } from './puzzles/first.js'
+import { puzzles2 } from './puzzles/second.js'
 import { rooms } from './rooms/index.js'
+import { keepers } from './talk.js'
 
 export default {
   id: 'harbour',
@@ -21,7 +24,10 @@ export default {
       feet(ctx, scene)
     },
   },
-  things: [passages, lights, signs],
+  things: [passages, lights, signs, puzzles1, puzzles2],
   start: behind.start,
-  step: behind.step,
+  step(land, w, dt) {
+    behind.step(land, w, dt)
+    keepers(land, w, dt)
+  },
 }

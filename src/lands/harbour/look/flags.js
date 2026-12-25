@@ -1,3 +1,6 @@
+import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { brush } from '../../../art/brush.js'
+
 // The words of the harbour. Every flag can be told by its pattern in ink and cream alone, colour only helps.
 // `u` counts from the pole outwards, `v` downwards, so an arrow points at the mast from both sides.
 const [ink, cream, blue, orange] = ['#141a36', '#ead9b4', '#2b5b86', '#e17c50']
@@ -68,19 +71,87 @@ function strips(name) {
   return list
 }
 
+// One flag in one of the poses of its flutter, drawn once. A turn of it takes 1.57 seconds.
+const poses = 16
+const room = 4
+const drawn = new Map()
+function fluttering(name, way, pose) {
+  const key = name + way + pose
+  let image = drawn.get(key)
+  if (image) return image
+  const w = wide(name) + 2
+  image = canvas(w, high + 2 * room)
+  const b = brush(image.getContext('2d'))
+  const turn = (pose / poses) * 2 * Math.PI
+  for (const [u, strip] of strips(name).entries()) {
+    const sway = Math.round(1.4 * Math.sin(u * 0.24 - turn) * Math.min(1, u * 0.08))
+    const [top] = strip[0]
+    const [from, tall] = strip.at(-1)
+    const X = way > 0 ? u : w - 1 - u
+    b.d(ink, X, room + top + sway - 1, 1, from + tall - top + 2)
+    for (const [v, size, tone] of strip) b.d(tone, X, room + v + sway, 1, size)
+    // A shadow runs along with every fold.
+    if (Math.sin(u * 0.24 - turn + 1.3) > 0.55)
+      b.d('#141a3638', X, room + top + sway, 1, from + tall - top)
+  }
+  drawn.set(key, image)
+  return image
+}
+
 /** A flag in the wind, tied at `x`, `y` with its upper corner. `way` is where it blows to; `t` stands still where
  * nothing may move. */
 export function flying(b, name, x, y, way, t) {
-  for (const [u, strip] of strips(name).entries()) {
-    const sway = Math.round(1.4 * Math.sin(u * 0.24 - t * 4) * Math.min(1, u * 0.08))
-    const [top, ,] = strip[0]
-    const [from, tall] = strip.at(-1)
+  const pose = ((Math.floor(((t * 4) / (2 * Math.PI)) * poses) % poses) + poses) % poses
+  const image = fluttering(name, way, pose)
+  b.ctx.drawImage(image, way > 0 ? x : x - image.width, y - room)
+}
+
+/** Without wind it hangs straight down from its corner and nobody can read it. */
+export function limp(b, name, x, y, way) {
+  const list = strips(name)
+  for (let n = 0; n < 9; n++) {
+    const strip = list[2 + n * 3] ?? list.at(-1)
+    const X = x + way * n - (way < 0 ? 1 : 0)
+    const tall = 26 - Math.abs(n - 3)
+    b.d(ink, X, y + n, 1, tall + 1)
+    for (const [v, size, tone] of strip)
+      b.d(tone, X, y + 1 + n + Math.round(v * 1.2), 1, Math.ceil(size * 1.2))
+    if (n % 3 === 2) b.d('#141a3666', X, y + 1 + n, 1, tall - 1)
+  }
+}
+
+/** A flag spread flat, its upper left corner at `x`, `y`, `zoom` times as large; `sway` moves its lower edge. */
+export function spreadOut(b, name, x, y, zoom = 1, sway = 0) {
+  for (let v = 0; v < high; v++) {
+    const aside = Math.round(sway * (v / high))
+    let from = 0
+    for (let u = 1; u <= long; u++) {
+      const tone = signs[name](from, v)
+      if (u < long && signs[name](u, v) === tone) continue
+      if (tone) b.d(tone, x + aside + from * zoom, y + v * zoom, (u - from) * zoom, zoom)
+      from = u
+    }
+  }
+}
+
+/** A flag half as large in the wind, for the short lines on which the puffins say again what was said. */
+export function little(b, name, x, y, way, t) {
+  for (let u = 0; u < long / 2; u++) {
+    const sway = Math.round(Math.sin(u * 0.4 - t * 4) * Math.min(1, u * 0.12))
     const X = x + way * u - (way < 0 ? 1 : 0)
-    b.d(ink, X, y + top + sway - 1, 1, from + tall - top + 2)
-    for (const [v, size, tone] of strip) b.d(tone, X, y + v + sway, 1, size)
-    // A shadow runs along with every fold.
-    if (Math.sin(u * 0.24 - t * 4 + 1.3) > 0.55)
-      b.d('#141a3638', X, y + top + sway, 1, from + tall - top)
+    let top = -1
+    let foot = 0
+    for (let v = 0; v < high / 2; v++)
+      if (signs[name](u * 2, v * 2)) {
+        if (top < 0) top = v
+        foot = v + 1
+      }
+    if (top < 0) continue
+    b.d(ink, X, y + top + sway - 1, 1, foot - top + 2)
+    for (let v = top; v < foot; v++) {
+      const tone = signs[name](u * 2, v * 2)
+      if (tone) b.d(tone, X, y + v + sway, 1, 1)
+    }
   }
 }
 

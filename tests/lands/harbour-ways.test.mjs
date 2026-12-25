@@ -13,10 +13,7 @@ const been = ({ land, reached }, [col, row]) =>
 const names = (list) => Object.keys(list)
 const comes = (result, places) => names(places).filter((name) => been(result, places[name]))
 // What only gives light hangs higher than a hand reaches, and has no name of its own.
-// The flags of the two keepers fly from their mastheads, to be read and not to be touched.
-const high = ['ada-line', 'bram-line']
-const missed = (result) =>
-  result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/') && !high.includes(name))
+const missed = (result) => result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/'))
 
 // The first thing she sees of the harbour, from the basket, the pole and the fence.
 const arrivals = { 'the jetty': [65, 55], 'the first fire': [52, 55], 'the Rope Walk': [20, 55] }
