@@ -612,6 +612,25 @@ test('Glass that turns coarse holds her', () => {
   }
 })
 
+test('Up a ladder under a low roof she comes out on her knees, and stands up where there is room', () => {
+  const { h, run, x, y } = lane(
+    (c, r) => {
+      if (r === 14 && c === 20) return '$'
+      if (r > 14 && r < 20 && c === 20) return '$'
+      if (r === 14 && c > 10 && c < 30) return '-'
+      if (r <= 11 && c > 14 && c < 26) return '='
+      return r >= 20 ? '=' : '.'
+    },
+    { col: 20 },
+  )
+  run('up', 200)
+  assert.deepEqual([h.hold, h.y, h.low], [null, y(14), true])
+  run('down+right', 200)
+  run('', 20)
+  assert.ok(h.x > x(26) && h.y === y(14))
+  assert.equal(h.low, false)
+})
+
 test('Hanging on a rope she pulls what is in reach of her hands, but lifts and winds nothing', () => {
   const rope = (c, r) => (c === 20 && r > 5 && r < 20 ? '|' : r >= 20 ? '=' : '.')
   const { h, w, land, run } = lane(rope, {
