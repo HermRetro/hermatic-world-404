@@ -107,7 +107,8 @@ export function keepNear(it, w) {
   if (goal === it.x || Math.abs(it.x - h.x) < sight || Math.abs(goal - h.x) < sight) return
   if (it.y > land.top + under * size) return
   // Only the ring repeats itself, and a little of it on both sides.
-  if (goal < lineOf(land, west - 20) || goal >= lineOf(land, east + 20)) return
+  const outside = (x) => x < lineOf(land, west - 20) || x >= lineOf(land, east + 20)
+  if (outside(it.x) || outside(goal)) return
   const dx = goal - it.x
   it.x = goal
   it.kind.shifted?.(it, w, dx)

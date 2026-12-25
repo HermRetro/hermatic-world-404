@@ -46,6 +46,8 @@ export function carve(land, w, it) {
 /** She has seen that something is not as it was, and gone home. It was the first time for nobody. */
 function back(land, w) {
   land.state.carved = false
+  // What she drank she has not drunk, or one mistake in the west would cost another way to the stove.
+  if (thing(land, 'newcomer').sat && isRight(land, 'cup')) thing(land, 'cup').full = 3
   const stone = land.things.find((one) => one.of === 'milestone' && one.stretch === 0)
   w.call('thud', stone.x, stone.y - 16, stone, 260)
 }

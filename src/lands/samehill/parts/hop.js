@@ -14,6 +14,6 @@ export function hopAll(w, from) {
   }
   if (!h.ground || h.ride || h.hold) return
   h.vy = -175
+  h.flung = true
   h.ground = null
-  h.low = false
 }

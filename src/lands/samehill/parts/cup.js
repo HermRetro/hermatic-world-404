@@ -53,6 +53,7 @@ function upended({ d }, w, h) {
 const homeX = (land) => land.left + (placeIn(land.kept.hill, col) + 0.5) * size
 /** Whether there is something in it that she can drink here. In the last hill it is wanted full. */
 const offers = (it) => it.full > 0 && it.land.kept.hill !== 8 && !it.hidden
+const wrong = (it) => it.land.kept.hill === 8 && !isRight(it.land, 'cup')
 
 function dress(it, w) {
   const { hill, sips } = it.land.kept
@@ -145,8 +146,9 @@ const kind = {
   always: true,
   ringed: true,
   reach: 12,
-  // She drinks before she sits down, and sits down before she carries it away.
-  first: (it) => (offers(it) || it.pose === 1 ? 6 : -3),
+  // She drinks before she sits down, and sits down before she carries it away. Where it stands wrong in the last
+  // hill she takes it first, or the bench would never give it back.
+  first: (it) => (offers(it) || it.pose === 1 || wrong(it) ? 6 : -3),
   start(it, w) {
     it.sipped = -9
     it.hidden = false

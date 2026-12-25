@@ -47,6 +47,7 @@ function cough(it, w) {
   const h = w.hero
   if (h.ground === it || (h.sit > 0 && Math.abs(h.x - it.x) < 9)) {
     h.vy = -150
+    h.flung = true
     h.ground = null
     h.low = false
     act(h, 'startle')

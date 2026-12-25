@@ -4,7 +4,7 @@ import { enter, startle } from '../../kit/parts/squares/moods.js'
 import { groundAt, hop, travel } from '../../kit/parts/squares/moves.js'
 import { hole } from '../../kit/parts/squares/hole.js'
 import { square } from '../../kit/parts/squares/square.js'
-import { period, turned } from '../fold.js'
+import { period, sight } from '../fold.js'
 
 // Round and round. A loose square that only ever runs west, and faster than she does. On a hill that comes
 // round again one need not run after it: one turns about and waits. It sees too late who is standing there.
@@ -16,6 +16,8 @@ const speed = 230
 const breath = 40
 const art = 'samehill-1'
 
+// In the three hills where somebody else is to be thought of it is not there.
+const absent = ({ kept }) => kept.hill >= 5 && kept.hill <= 7
 const own = (it) => it.trusts || it.mode === 'home' || it.mode === 'away'
 
 /** The next step of its run: over a stone, up a bank or down one. */
@@ -39,7 +41,7 @@ function run(it, w, dt) {
   const { land } = it
   const h = w.hero
   if (Math.hypot(h.x - it.x, h.y - it.y) < 140) it.going = w.time
-  if (w.time - it.going > breath || !land.state.inside || turned(land)) {
+  if (w.time - it.going > breath || !land.state.inside) {
     it.going = null
     return enter(it, 'wait', 1)
   }
@@ -119,6 +121,15 @@ export const things = [
   at(143, 19, { ...loose, kind: runner }),
 ]
 
+/** It goes and comes back while she cannot see it. */
+function comeAndGo(it, w, land, first) {
+  if (it.gone === absent(land)) return
+  const far = (x) => Math.abs(x - w.hero.x) > sight
+  if (!first && !(far(it.x) && far(it.homeX))) return
+  it.gone = absent(land)
+  if (!it.gone) w.begin(it)
+}
+
 /** How many squares she sees through the fog: more once the hole is closed it came out of. */
 const clearest = 12
 const usual = 9
@@ -128,6 +139,9 @@ export function step(land, w, dt) {
   const goal = w.found.has('home:' + art) ? clearest : usual
   state.sight ??= goal
   state.sight += Math.max(-dt, Math.min(dt * 1.2, goal - state.sight))
+  const first = !state.runner
   const it = (state.runner ??= land.things.find((one) => one.art === art && !one.kind.hole))
-  if (it && !own(it) && land.kept.hill) carryOver(it, w, land)
+  if (own(it) || it === w.carried) return
+  comeAndGo(it, w, land, first)
+  if (land.kept.hill && !it.gone) carryOver(it, w, land)
 }
