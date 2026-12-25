@@ -1,9 +1,9 @@
-import { act } from '../../stance.js'
+import { act } from '../../kit/stance.js'
 import { ink } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { entrust, hand, holderOf, load, release } from '../../kit/parts/loads/load.js'
 import { wings } from '../../kit/parts/creatures/wings.js'
-import { windAt } from '../../kit/parts/winds.js'
+import { windAt } from '../../kit/parts/currents/winds.js'
 import { speck } from '../../kit/paint/raster.js'
 import { size } from '../../kit/tiles.js'
 

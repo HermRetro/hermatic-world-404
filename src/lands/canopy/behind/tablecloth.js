@@ -1,5 +1,5 @@
 import { alongOf, seen, sound } from '../../kit/behind/stage.js'
-import { toward } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 
 // Since the round door has let the wind through, a tablecloth goes along the Street on windy evenings, held by
 // nobody. It takes its time, looks into a window or two, and is gone. Whoever shakes it out does not run short.

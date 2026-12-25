@@ -1,7 +1,7 @@
 import { ink, peach, cream } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { rope, spring } from '../../kit/parts/machinery.js'
+import { rope, spring } from '../../kit/parts/movers/machinery.js'
 import { size } from '../../kit/tiles.js'
 import { windowsOf } from '../look/houses.js'
 

@@ -1,12 +1,9 @@
-import { heard } from '../sound.js'
-
 // The top of the land: the station, the nests, the Hill and what is higher still.
 export const crown = [
   // A stump with a station on it, the end of all ladders, and a loft of leaves over nine nests.
   {
     at: [0, 0],
     name: 'Nine Nests',
-    music: heard.high,
     // Held by limbs and slings that look/ paints, or open over nothing.
     fine: ['island 22,15', 'island 36,18'],
     map: `
@@ -65,7 +62,6 @@ export const crown = [
   {
     at: [3, 0],
     name: 'The Highest Nest',
-    music: heard.high,
     // Held by limbs and slings that look/ paints, or open over nothing.
     fine: ['island 6,7'],
     map: `
@@ -95,7 +91,6 @@ export const crown = [
   {
     at: [4, 0],
     name: 'Dawn Perch',
-    music: heard.high,
     // Held by limbs and slings that look/ paints, or open over nothing.
     fine: ['boards 4,16', 'boards 3,19'],
     map: `

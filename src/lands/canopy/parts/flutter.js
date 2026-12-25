@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { poses } from '../../kit/behind/marks.js'
-import { windAt } from '../../kit/parts/winds.js'
+import { windAt } from '../../kit/parts/currents/winds.js'
 
 // Small things that show the wind just where they are: rags on the posts, pennants, a wheel on a stick, spoons on
 // a hoop. They hang down in the lee, and all of them ask the same air as she does.

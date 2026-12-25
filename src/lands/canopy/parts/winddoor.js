@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { still } from '../../kit/paint/decor.js'
-import { windAt } from '../../kit/parts/winds.js'
+import { windAt } from '../../kit/parts/currents/winds.js'
 import { size } from '../../kit/tiles.js'
 
 // A round door in the last tree. A cloud with fat cheeks is carved on it, and round its edge somebody has nailed

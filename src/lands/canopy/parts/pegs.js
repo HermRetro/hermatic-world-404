@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { plot } from '../../kit/parts/loads/pictures.js'
-import { windAt } from '../../kit/parts/winds.js'
+import { windAt } from '../../kit/parts/currents/winds.js'
 import { bootTones, upright } from './boot.js'
 
 // A line over the Great Nest, between two twigs of its rim. The umbrella hangs there by two pegs like a shirt. Once

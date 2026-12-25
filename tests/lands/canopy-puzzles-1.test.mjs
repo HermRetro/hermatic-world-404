@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import canopy from '../../src/lands/canopy/index.js'
-import { windAt } from '../../src/lands/kit/parts/winds.js'
+import { windAt } from '../../src/lands/kit/parts/currents/winds.js'
 import { open } from '../helpers/land.mjs'
 
 const x = (col) => canopy.at[0] + 16 * col + 8

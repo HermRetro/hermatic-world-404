@@ -1,4 +1,4 @@
-import { act } from '../../stance.js'
+import { act } from '../../kit/stance.js'
 import { carries } from '../../kit/parts/loads/ground.js'
 import { entrust, hand, holderOf, release } from '../../kit/parts/loads/holders.js'
 import { done } from '../../kit/parts/finds/done.js'

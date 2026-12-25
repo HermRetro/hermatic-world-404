@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { at } from '../../kit/place.js'
 import { toy } from '../../kit/parts/toy.js'
-import { windAt } from '../../kit/parts/winds.js'
+import { windAt } from '../../kit/parts/currents/winds.js'
 import { write } from '../../kit/text/write.js'
 import { prompts } from '../../words.js'
 import { bunting, ribbon, whirl } from '../parts/flutter.js'
@@ -69,6 +69,27 @@ const deckchair = toy({
     }
   },
 })
+
+/** Whatever lies on the grass goes up and down with it, and is gone as long as the Hill is. */
+function onHill(thing) {
+  const { kind } = thing
+  return {
+    ...thing,
+    free: true,
+    kind: {
+      ...kind,
+      step(it, w, dt) {
+        it.hill ??= it.land.things.find((one) => one.id === it.land.id + '/hill')
+        const y = it.hill?.kind.floor(it.hill, it.x, w) ?? null
+        it.lost = y === null
+        if (y !== null) it.y = Math.round(y) + 1
+        kind.step?.(it, w, dt)
+      },
+      prompt: (it, w) => (it.lost ? null : (kind.prompt?.(it, w) ?? null)),
+      paint: (it, b, w, t) => void (it.lost || kind.paint(it, b, w, t)),
+    },
+  }
+}
 
 // ---- the Highest Nest ----
 
@@ -219,10 +240,10 @@ const crate = piece(26, 18, (b, w, h) => {
 export const atCrown = [
   at(47, 4, whirl({ up: 58, r: 14, first: 0, dx: -4 })),
   at(45, 4, ribbon({ up: 24, long: 18, dx: -2 })),
-  at(66, 12, { ...hoop(0), dx: 0 }),
-  at(68, 12, { ...ball, dx: 4 }),
-  at(70, 12, { ...hoop(1), dx: 0 }),
-  at(64, 13, { ...mallets, dx: -4 }),
+  at(69, 12, onHill(hoop(0))),
+  at(70, 12, onHill({ ...ball, dx: 6 })),
+  at(72, 12, onHill(hoop(1))),
+  at(67, 12, onHill({ ...mallets, dx: -4 })),
   at(115, 11, { ...deckchair, dx: 4 }),
   at(137, 8, { ...lens, dx: 0 }),
   at(127, 6, { ...clock, dx: 0 }),

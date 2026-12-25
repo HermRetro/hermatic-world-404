@@ -1,7 +1,7 @@
 import { at } from '../../kit/place.js'
 import { decor } from '../../kit/paint/decor.js'
 import { stone } from '../../kit/parts/loads/stone.js'
-import { washing } from '../../kit/parts/winds.js'
+import { washing } from '../../kit/parts/currents/washing.js'
 import { queen, swarm } from '../parts/bees.js'
 import { comb, hive, knot } from '../parts/hive.js'
 

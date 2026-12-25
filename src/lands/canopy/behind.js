@@ -54,9 +54,9 @@ export const actors = [
   ladderman({ on: 'trees', x: xOf(68), y: yOf(40) }),
   // One looks up to it from the first fire and from the corner of the beekeeper.
   earlySight({ on: 'trees', x: xOf(192), y: yOf(45), rooms: part(158, 191, 44, 59) }),
-  earlySight({ on: 'trees', x: xOf(124), y: yOf(20), rooms: part(106, 133, 28, 37) }),
+  earlySight({ on: 'trees', x: xOf(99), y: yOf(17), rooms: part(106, 133, 28, 37) }),
   // Nine birds, and all of them know which nest has a floor missing.
-  far.perchers({ on: 'crowns', x: xOf(33), many: 9, wide: 120, high: 58, hint: falseNest, air: airs.near }),
+  far.perchers({ on: 'crowns', x: xOf(33), many: 9, wide: 120, high: 58, foot: 150, hint: falseNest, air: airs.near }),
   far.windows({ on: 'trees', x: xOf(118), y: yOf(40), at: [[-26, -30], [-12, -30], [2, -30], [16, -30], [-19, -14], [9, -14]], air: airs.far, hint: { x: xOf(120), y: yOf(30) } }),
   faller({ on: 'trunks', rooms: fall }),
   tablecloth({ on: 'trunks', rooms: [street, west], comes: { when: (w, it) => w.on(it.land, 'curtain'), after: 4, chance: 0.5, rest: 170 } }),

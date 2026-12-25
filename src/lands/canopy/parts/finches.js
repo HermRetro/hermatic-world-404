@@ -1,6 +1,6 @@
 import { flock } from '../../kit/parts/creatures/index.js'
 import { wings } from '../../kit/parts/creatures/wings.js'
-import { windAt } from '../../kit/parts/winds.js'
+import { windAt } from '../../kit/parts/currents/winds.js'
 import { size } from '../../kit/tiles.js'
 
 // Eight finches who live at a bough. They sit down beside whoever sits still at its tip and wants nothing, and leave

@@ -1,5 +1,5 @@
 import { at } from '../kit/place.js'
-import { thermal } from '../kit/parts/winds.js'
+import { thermal } from '../kit/parts/currents/winds.js'
 import { lane } from './parts/wind.js'
 
 /** Warm air over a floor in this row, up to another one. */

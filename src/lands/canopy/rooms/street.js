@@ -1,12 +1,9 @@
-import { airs, heard } from '../sound.js'
-
 // The Street: boards from trunk to trunk, thirty-six squares down, and the trees it goes through.
 export const street = [
   // The west end. A door in the last trunk, and a gap under the bough with too much on it.
   {
     at: [0, 1],
     name: 'The Curtain',
-    air: airs.street,
     // Held by limbs and slings that look/ paints, or open over nothing.
     fine: [
       'boards 37,14',
@@ -43,7 +40,6 @@ export const street = [
   {
     at: [1, 1],
     name: 'The Eye',
-    air: airs.street,
     // Held by limbs and slings that look/ paints, or open over nothing.
     fine: [
       'edge 20,0',
@@ -87,8 +83,7 @@ export const street = [
   {
     at: [2, 1],
     name: 'Big Aunt',
-    air: airs.inn,
-    music: heard.inn,
+    air: 'parlour',
     // Held by limbs and slings that look/ paints, or open over nothing.
     fine: ['island 14,4', 'island 14,9', 'island 5,16', 'island 14,16', 'boards 5,16'],
     map: `
@@ -118,7 +113,6 @@ export const street = [
   {
     at: [3, 1],
     name: "Hob's Corner",
-    air: airs.street,
     // Held by limbs and slings that look/ paints, or open over nothing.
     fine: ['island 14,4', 'island 14,9', 'boards 39,2', 'boards 39,19', 'boards 5,16'],
     map: `
@@ -148,7 +142,6 @@ export const street = [
   {
     at: [4, 1],
     name: "Ash's House",
-    air: airs.street,
     // Held by limbs and slings that look/ paints, or open over nothing.
     fine: ['boards 23,13', 'boards 17,16', 'boards 3,16', 'boards 12,17'],
     map: `

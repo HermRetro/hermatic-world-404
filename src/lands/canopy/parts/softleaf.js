@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
-import { windAt } from '../../kit/parts/winds.js'
-import { slide } from '../../kit/parts/machinery.js'
+import { windAt } from '../../kit/parts/currents/winds.js'
+import { slide } from '../../kit/parts/movers/machinery.js'
 
 // A leaf as wide as a rug at the end of a long twig. It takes whoever falls onto it, goes down with her, lets her
 // slide off and comes up again. It has never kept anybody.
@@ -22,7 +22,7 @@ const kind = {
   box: (it) =>
     it.state === 'folded'
       ? null
-      : { left: it.x - half, right: it.x + half, top: it.y - 3, bottom: it.y + 4, ledge: true },
+      : { left: it.x - half, right: it.x + half, top: R(it.y) - 3, bottom: R(it.y) + 4, ledge: true },
   step(it, w, dt) {
     it.age += dt
     const h = w.hero

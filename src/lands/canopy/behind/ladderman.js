@@ -1,4 +1,5 @@
-import { poses, toward } from '../../kit/behind/marks.js'
+import { poses } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { sound } from '../../kit/behind/stage.js'
 import { airs } from '../look/distance.js'
 

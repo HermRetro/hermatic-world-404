@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { windAt } from '../../kit/parts/winds.js'
+import { windAt } from '../../kit/parts/currents/winds.js'
 
 // A sleeve of striped cloth on a ring, as weather people have them. It says what blows just there, and nothing else.
 const R = Math.round

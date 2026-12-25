@@ -31,7 +31,7 @@ export const furniture = [
   // The Long Fall has three leaves for whoever is in no hurry to arrive.
   at(66, 46, softLeaf({ id: 'leaf-1', from: -108 })),
   at(86, 52, softLeaf({ id: 'leaf-2', from: 104 })),
-  at(72, 60, softLeaf({ id: 'leaf-3', from: -204 })),
+  at(74, 60, softLeaf({ id: 'leaf-3', from: -236 })),
   // What sat on the Hill before it was one.
   at(85, 15, oldFinch({ id: 'old-finch' })),
   atStation,

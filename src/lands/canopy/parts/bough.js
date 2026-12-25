@@ -2,7 +2,7 @@ import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { ink } from '../../../art/brush.js'
 import { size } from '../../kit/tiles.js'
 import { still } from '../../kit/paint/decor.js'
-import { windAt } from '../../kit/parts/winds.js'
+import { windAt } from '../../kit/parts/currents/winds.js'
 import { clump } from '../look/leaves.js'
 
 // A bough is held at its trunk and free at its tip. Whatever lies on it weighs as much as it is far out, the
