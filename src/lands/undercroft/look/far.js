@@ -1,5 +1,5 @@
 import { rolling } from '../../kit/behind/marks.js'
-import { front, parts } from './house.js'
+import { front, parts, windowsOf } from './house.js'
 
 // Behind the houses there are more houses, as far down as one can see. They lie as they fell.
 const R = Math.round
@@ -42,6 +42,7 @@ export function hollow({ tones, high = 420, low = 420, every = 40, long: period 
 /**
  * Houses in a slope, `[x, y, turn, wide, tall]` from the middle of the layer, `turn` in quarters. `tones` as in
  * the walls: wall, shade, light, line, glass, lit, roof, tiles; the last one is the earth they lie in.
+ * No window is lit in the drawing itself: `panes` says where each is, and `behind/windows.js` lights them.
  */
 export function town({
   houses,
@@ -62,8 +63,28 @@ export function town({
     seed,
   )
   const soil = tones.at(-1)
+  const inks = tones.map((tone, part) => (part === parts.lit ? tones[parts.glass] : tone))
+  const lying = houses.map(([x, y, turn, wide, tall], i) => ({
+    x,
+    y,
+    c: Math.cos((turn * Math.PI) / 2),
+    s: Math.sin((turn * Math.PI) / 2),
+    wide,
+    tall,
+    n: i * 13 + seed,
+    burning,
+  }))
   return {
     period,
+    panes: lying.flatMap((house) =>
+      windowsOf(house).map(({ u, v, lit }) => ({
+        x: house.x + (u - house.wide / 2) * house.c + v * house.s,
+        y: house.y + (u - house.wide / 2) * house.s - v * house.c,
+        c: house.c,
+        s: house.s,
+        lit,
+      })),
+    ),
     seed,
     up: 330,
     down,
@@ -71,10 +92,9 @@ export function town({
     under: soil,
     ground: line,
     *paint(b) {
-      for (const [n, [x, y, turn, wide, tall]] of houses.entries()) {
-        const [c, s] = [Math.cos((turn * Math.PI) / 2), Math.sin((turn * Math.PI) / 2)]
+      for (const house of lying) {
+        const { x, y, c, s, wide, tall } = house
         const reach = Math.ceil(Math.hypot(wide / 2, tall + wide * 0.65))
-        const house = { wide, tall, n: n * 13 + seed, burning }
         for (let dy = -reach; dy <= reach; dy++) {
           let [from, tone] = [0, null]
           for (let dx = -reach; dx <= reach + 1; dx++) {
@@ -82,7 +102,7 @@ export function town({
               dx > reach
                 ? parts.none
                 : front(Math.floor(dx * c + dy * s + wide / 2), Math.floor(dx * s - dy * c), house)
-            const next = part === parts.none ? null : tones[part]
+            const next = part === parts.none ? null : inks[part]
             if (next === tone) continue
             if (tone)
               for (const lap of [-period, 0, period])

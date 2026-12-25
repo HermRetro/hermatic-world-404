@@ -87,6 +87,24 @@ export function front(u, v, { wide, tall, n, burning = 0 }) {
   return wall
 }
 
+/** All windows of a front: the middle of each in its own `u, v`, and whether somebody has light. */
+export function windowsOf({ wide, tall, n, burning = 0 }) {
+  const bays = Math.max(1, Math.floor((wide - 8) / bay))
+  const edge = (wide - bays * bay) / 2
+  const door = Math.floor(bays * speck(n, 2, 63))
+  const all = []
+  for (let level = 0; level * storey + 32 < tall; level++)
+    for (let k = 0; k < bays; k++) {
+      if ((level === 0 && k === door) || speck(n * 7 + k, level, 64) <= 0.12) continue
+      all.push({
+        u: edge + k * bay + 15,
+        v: level * storey + 20,
+        lit: speck(n * 5 + k, level, 65) < burning,
+      })
+    }
+  return all
+}
+
 /**
  * Houses that lie about. Each is `{ x, y, turn, wide, tall, n }`: the middle of its foot in the world and how
  * far it has turned, in quarters. Answers with the part at a place in the world, the last house wins.

@@ -2,6 +2,7 @@ import { backing } from '../../kit/paint/matter.js'
 import { drift, speck, tint } from '../../kit/paint/raster.js'
 import { front, heap, parts } from './house.js'
 import { xOf, yOf } from './where.js'
+import { houses, sill, tall as glazed } from './windows.js'
 
 // The walls behind the rooms. Whatever was fixed to a house has turned with it: panels lie along its old
 // floor, stripes run from there to its old ceiling, and its windows look where they always looked.
@@ -58,9 +59,10 @@ function papered({ floor, storeys, tones, wood, motif = 0, tall = 96, panel = 22
     if (windows) {
       const k = Math.floor(along / windows.every)
       const a = along - k * windows.every - windows.from
-      const b = up - 38
-      if (a > -4 && a < windows.wide + 4 && b > -4 && b < 38) {
-        if (a < 0 || a >= windows.wide || b < 0 || b >= 34) return a === -3 || b === 37 ? w[3] : w[0]
+      const b = up - sill
+      if (a > -4 && a < windows.wide + 4 && b > -4 && b < glazed + 4) {
+        if (a < 0 || a >= windows.wide || b < 0 || b >= glazed)
+          return a === -3 || b === glazed + 3 ? w[3] : w[0]
         if (a === windows.wide >> 1 || b === 17) return w[1]
         return glass[a + b < 14 || (a + b > 24 && a + b < 28) ? 1 : 0]
       }
@@ -280,15 +282,15 @@ function store(x, y, gap) {
 const plum = ['#33233f', '#3e2a4b', '#483155', '#6d4a66']
 const wood = ['#2d1c38', '#4b2e47', '#5a3850', '#8a5a5c']
 
-const three = papered({ floor: 'down', storeys: [16, 10], tones: ['#3a2a44', '#48334e', '#523a57', '#7d5a68'], wood, motif: 5, windows: { every: 112, from: 34, wide: 26 } }) // prettier-ignore
-const post = papered({ floor: 'left', storeys: [88], tones: ['#3b2b3f', '#4b3648', '#573f50', '#86625e'], wood, motif: 4, tall: 200, windows: { every: 96, from: 20, wide: 30 } }) // prettier-ignore
-const eleven = papered({ floor: 'up', storeys: [4, 13], tones: ['#262b46', '#2f3753', '#38425f', '#586a80'], wood, motif: 5, windows: { every: 104, from: 40, wide: 28 } }) // prettier-ignore
-const school = papered({ floor: 'right', storeys: [152], tones: ['#2b3547', '#364455', '#405061', '#5f7478'], wood, panel: 40, tall: 400, windows: { every: 112, from: 18, wide: 40 } }) // prettier-ignore
-const inn = papered({ floor: 'down', storeys: [76], tones: ['#3a2740', '#4a3047', '#573a4e', '#8a5f5a'], wood, panel: 30, windows: { every: 144, from: 52, wide: 34 } }) // prettier-ignore
+const three = papered({ ...houses.three, windows: houses.three, tones: ['#3a2a44', '#48334e', '#523a57', '#7d5a68'], wood, motif: 5 }) // prettier-ignore
+const post = papered({ ...houses.post, windows: houses.post, tones: ['#3b2b3f', '#4b3648', '#573f50', '#86625e'], wood, motif: 4, tall: 200 }) // prettier-ignore
+const eleven = papered({ ...houses.eleven, windows: houses.eleven, tones: ['#262b46', '#2f3753', '#38425f', '#586a80'], wood, motif: 5 }) // prettier-ignore
+const school = papered({ ...houses.school, windows: houses.school, tones: ['#2b3547', '#364455', '#405061', '#5f7478'], wood, panel: 40, tall: 400 }) // prettier-ignore
+const inn = papered({ ...houses.inn, windows: houses.inn, tones: ['#3a2740', '#4a3047', '#573a4e', '#8a5f5a'], wood, panel: 30 }) // prettier-ignore
 const quiet = papered({ floor: 'down', storeys: [94], tones: ['#2f2a49', '#363053', '#3d365c', '#4d4570'], wood: ['#231c38', '#332a4c', '#3b3156', '#574a72'] }) // prettier-ignore
 const four = papered({ floor: 'down', storeys: [19], tones: ['#2d3150', '#363b5c', '#3f4669', '#6b7090'], wood, motif: 3 }) // prettier-ignore
 const kitchen = papered({ floor: 'down', storeys: [50], tones: ['#4a3042', '#5c3c4a', '#6a4750', '#a37462'], wood, motif: 4, panel: 16 }) // prettier-ignore
-const shop = papered({ floor: 'down', storeys: [56], tones: ['#2f2747', '#392f53', '#43385e', '#695779'], wood, panel: 26, windows: { every: 176, from: 60, wide: 44 } }) // prettier-ignore
+const shop = papered({ ...houses.shop, windows: houses.shop, tones: ['#2f2747', '#392f53', '#43385e', '#695779'], wood, panel: 26 }) // prettier-ignore
 
 /**
  * Which wall is where: columns and rows, the later one wins. Everywhere else there is earth.
