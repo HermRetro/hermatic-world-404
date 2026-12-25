@@ -4,7 +4,7 @@ import { crouch, stature } from '../body.js'
 // waits, and what nobody looks at goes back to where it was.
 import { prompts } from '../../words.js'
 
-const near = { x: 900, y: 620 }
+const awake = { x: 900, y: 620 }
 // The same round a place the camera looks at from afar: a picture and a little more.
 const shown = { x: 520, y: 340 }
 // Farther from her than this nobody sees something come home.
@@ -31,10 +31,24 @@ export function reach(w) {
   // What keeps her company is awake wherever she goes, however far its own land lies.
   w.company = new Set()
 
+  // How long a whole land has been out of reach. Its things have slept as long.
+  const apart = new Map()
+  function near(land, h) {
+    if (!within(land, h)) return void apart.set(land, (apart.get(land) ?? 0) + 1)
+    const long = apart.get(land)
+    if (!long) return true
+    apart.set(land, 0)
+    for (const it of land.things)
+      if (!it.kind.always && !w.lifted.has(it) && !w.company.has(it)) it.asleep += long
+    return true
+  }
+
   // The rides of a land may reach far out of it.
   const within = (land, h) => {
     const { left, top, right, bottom } = land.around ?? land
-    return h.x >= left - near.x && h.x <= right + near.x && h.y >= top - near.y && h.y <= bottom + near.y
+    return (
+      h.x >= left - awake.x && h.x <= right + awake.x && h.y >= top - awake.y && h.y <= bottom + awake.y
+    )
   }
 
   // Whatever was moved and left behind finds its way home meanwhile.
@@ -47,7 +61,7 @@ export function reach(w) {
 
   function stir(it, h) {
     if (it.gone) return
-    const close = around(it, h, near) || (w.gaze && around(it, w.gaze, shown))
+    const close = around(it, h, awake) || (w.gaze && around(it, w.gaze, shown))
     if (!close && !it.kind.always && w.carried !== it) {
       it.asleep++
       return
@@ -65,7 +79,7 @@ export function reach(w) {
   w.waken = (h) => {
     w.awake.length = 0
     w.pools.length = 0
-    for (const land of w.lands.values()) if (within(land, h)) for (const it of land.things) stir(it, h)
+    for (const land of w.lands.values()) if (near(land, h)) for (const it of land.things) stir(it, h)
     for (const it of w.lifted) {
       if (it.gone) {
         w.lifted.delete(it)

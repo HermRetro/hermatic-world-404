@@ -163,13 +163,13 @@ test('VIII: what she has put right is still right when somebody has come, and is
   const world = nearly()
   const { w, land, thing } = world
   assert.equal(carve(world), 0)
-  const [arrow, gate] = [land.state.arrow, land.state.gate]
-  assert.deepEqual([arrow, gate], ['west', true])
   assert.ok(go(world, 172))
   assert.equal(thing('milestone').shown, 8, 'the stone still stands there')
   assert.equal(right(world).length, 5)
+  assert.equal(land.state.gate, true, 'and the gate beside it stands open')
+  // The signpost she could not see has gone on meanwhile, and points both ways.
   assert.ok(go(world, 111))
-  assert.deepEqual([land.state.arrow, land.state.gate], [arrow, gate])
+  assert.equal(land.state.arrow, null)
   assert.ok(w.on(land, 'kept'))
 })
 

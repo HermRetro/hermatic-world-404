@@ -48,7 +48,7 @@ test('Whatever she gets is told once, by its name', () => {
     [find({ id: 'spoon', name: 'a soup spoon', way: 'take' }), 'She has a soup spoon.'],
     [find({ id: 'acorn', way: 'take' }), 'She has an acorn.'],
     [skySquare({ sky: 'rain' }), 'She has a square of rain.'],
-    [tape({ tune: 'homeward' }), 'She has a tape, Homeward.'],
+    [tape({ tune: 'homeward' }), 'She has a tape marked Homeward.'],
     [gift({ gear: 'cable' }), 'She has the cable. Press E at a socket or a ring.'],
   ])
     assert.deepEqual(hears({ a: thing }).told, [text])
@@ -61,8 +61,7 @@ test('Letters are told when she gets them and when she gives them, also while so
   handOver(it.w)
   it.hear('', 60)
   assert.deepEqual(it.told, [
-    'Six letters. Off you go. She has a letter for Toma, a letter for Fen, a letter for Una, ' +
-      'a letter for Mott, a letter for Ren and a letter for Hob.',
+    'Six letters. Off you go. She has letters for Toma, Fen, Una, Mott, Ren and Hob.',
   ])
   const { told, w } = hears(
     {
@@ -82,5 +81,5 @@ test('A square that comes home is told', () => {
   )
   for (let i = 0; i < 40 && !thing('gap').filled; i++) hear(h.x < left + 8 * 16 ? 'right' : '', 30)
   assert.ok(thing('gap').filled && w.found.has('try/moss'))
-  assert.equal(told.at(-1), 'The square is in its place.')
+  assert.equal(told.at(-1), 'The square is back in place.')
 })

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { inspect } from 'node:util'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
+import { beginLights } from '../../../src/lighting/lights.js'
 import bench from '../benches/behind.js'
 import { Sheet } from '../../../tools/lands/sheet.mjs'
 import * as far from '../../../src/lands/kit/behind/index.js'
@@ -446,6 +447,51 @@ test('The limb of a bough is not a post through the rooms above it', () => {
   const brush = { ctx: {}, d: (...stroke) => drawn.push(stroke) }
   act.paint({ x: 0, y: 700, homeX: 0 }, brush, { top: 0, bottom: 360, t: 0 })
   assert.equal(drawn.length, 0)
+})
+
+test('The lamp of something that passes shines where it is seen, and not through the rock before it', () => {
+  const lights = []
+  const at = { a: 1, d: 1, e: 0, f: 0 }
+  const kept = []
+  const ctx = {
+    globalAlpha: 1,
+    canvas: { width: 640, height: 320 },
+    save: () => kept.push({ ...at }),
+    restore: () => Object.assign(at, kept.pop()),
+    translate: (x, y) => Object.assign(at, { e: at.e + x * at.a, f: at.f + y * at.d }),
+    scale: (x, y) => Object.assign(at, { a: at.a * x, d: at.d * y }),
+    getTransform: () => ({ ...at }),
+  }
+  // Half of the room is open to the back, and the rest of it has a wall.
+  const rows = [wall, ...Array(16).fill(':'.repeat(20) + '.'.repeat(20)), wall, wall, wall].join('\n')
+  for (const way of [1, -1]) {
+    const cart = far.passing({ on: 'on', way, paint: (b, s) => s.shine(30, -20, 12, '#ffcc87') })
+    const layers = [{ name: 'on', depth: 0.6, y: floor }]
+    const def = { id: 'den', at: [left, top], look, rooms: [{ at: [0, 0], map: rows }] }
+    const { w, land } = open(far.withBackdrop(def, { layers, actors: [cart] }), {
+      x: left + 320,
+      y: floor,
+    })
+    const [it] = land.state.behind.far
+    it.act.begin(it, w)
+    it.shown = 1
+    for (const [lit, x] of [
+      [1, 100],
+      [0, 420],
+    ]) {
+      beginLights(ctx, lights)
+      ctx.translate(-left, -top)
+      // Its foot is seen `x` pixels from the left edge of the picture, and its lamp before it.
+      it.x = left + x - way * 30 - Math.round((left + 320) * it.layer.depth)
+      land.def.look.backdrop(ctx, { ox: left, oy: top, W: 640, H: 320, t: 1, w, land })
+      ctx.translate(left, top)
+      assert.deepEqual(
+        lights.map((one) => one.x),
+        lit ? [x] : [],
+        `${way} at ${x}`,
+      )
+    }
+  }
 })
 
 test('A layer that is not painted yet stops no frame, and comes up once it is there', () => {
