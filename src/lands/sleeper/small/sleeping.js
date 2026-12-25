@@ -99,7 +99,7 @@ const box = put(289, 34, {
   h: 20,
   lasts: 3,
   does(it, w) {
-    w.noise('music-box', it.x, it.y - 10, { n: it.times % 5 })
+    w.noise('music-box', it.x, it.y - 10, { note: it.times % 5 })
   },
   lives: answers(0.9, (it, w) => {
     w.noise('spring', it.x, it.y - 20)
