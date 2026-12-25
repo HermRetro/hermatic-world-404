@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
+import { action } from '../../src/game/index.js'
 import { embark, exploreFrontier, journey } from '../../src/frontier/journey.js'
 import { floorAt } from '../../src/trails/atlas.js'
 import { setTime } from '../../src/nature/simulation.js'
@@ -53,9 +54,7 @@ test('Nell says one thing when she is spoken to, and it is about where she is', 
   run('use', 2)
   assert.equal(w.line?.text, people.nell.first)
   run('', 900)
-  run('use', 2)
   assert.ok(w.found.has('road/nell/met'))
-  run('', 900)
   run('use', 2)
   run('', 4)
   assert.equal(w.line?.text, people.nell.evening)
@@ -109,7 +108,7 @@ for (const [name, people] of Object.entries({
   ],
 }))
   test('The last stone goes home on the bridge, for somebody who has met ' + name, () => {
-    const { w, h, run, thing, on, land } = road(1200, { found: [...others, ...people] })
+    const { g, w, h, run, thing, land } = road(1200, { found: [...others, ...people] })
     run('', 60)
     const gold = land.things.find(({ art }) => art === 'gold')
     // Along the road to the fire, where it lies and does not roll away.
@@ -121,6 +120,7 @@ for (const [name, people] of Object.entries({
     h.y = floorAt(54) - 1
     run('', 60)
     assert.ok(Math.abs(gold.x - 40) < 4, 'gold at ' + gold.x)
+    assert.equal(action(g), 'Lift')
     run('use', 2)
     run('', 90)
     assert.equal(w.carried, gold)

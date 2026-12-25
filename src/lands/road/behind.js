@@ -336,6 +336,6 @@ const coat = scene('starlings', tree.x, 60, 170, {
   },
 })
 
-const table = scene('table', -2116, 40, tables)
+const table = scene('table', -2150, 40, tables)
 
 export const shows = [lamps, ridge, climbers, coat, table]
