@@ -7,7 +7,7 @@ export default [
     does: 'puzzle 5: and home on the lake',
     at: [43, 35],
     needs: ['free'],
-    gives: ['road/home-overflow'],
+    gives: ['road/home-overflow', 'great square:overflow'],
   },
   {
     enters: 'halfway up nowhere: over the Arrow, asleep to its lullaby, from the rim of the bin',
