@@ -695,3 +695,26 @@ test('Behind the lamp she walks onto the lift, and it takes her up to the island
   run('left', 200, () => colOf(h.x) < 134)
   assert.ok(colOf(h.x) < 134 && Math.abs(rowOf(h.y) - 56) < 0.3, 'down again: ' + where())
 })
+
+test('Once the lamp of the pier has its square back, the hidden boards can be seen in fog as well', () => {
+  const dark = stand(190, 28, { sky: 'fog' })
+  assert.ok(dark.thing('boards-east').seen < 0.1)
+  const lit = stand(190, 28, { sky: 'fog', found: ['home:marsh-2'] })
+  assert.ok(lit.thing('boards-east').seen > 0.9 && lit.thing('boards-west').seen > 0.9)
+})
+
+test('Whoever sits in the chair on top of the Needle in fog has the heron beside her, and stays there', () => {
+  const world = stand(177, 6, { sky: 'fog', kept: { stilt: 1 } })
+  const { h, run, thing, where } = world
+  const heron = thing('stilt')
+  const height = h.y
+  run('down', 9000, () => heron.phase === 'visit')
+  assert.equal(heron.phase, 'visit', where())
+  run('down', 400)
+  assert.ok(
+    !h.ride && h.y === height && Math.abs(heron.y0 - h.y) < 60,
+    `${heron.x0 - h.x}, ${heron.y0 - h.y}`,
+  )
+  run('', 200)
+  assert.notEqual(heron.phase, 'visit', 'she has got up')
+})

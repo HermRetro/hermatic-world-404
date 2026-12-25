@@ -26,8 +26,9 @@ const afloat = (land, { x, y }) => {
   return row >= 30 && row < 59 && col > 158 && col < 239
 }
 
-/** Whether she can get at a place from where she stands now. */
-export function reaches(it, { x }) {
+/** Whether she can get at a place from where she stands now. Whoever sits in the chair she only keeps company. */
+export function reaches(it, { x, chair = false }) {
+  if (chair) return false
   const [from, to] = span(it.at)
   const col = colAt(it.land, x)
   return col >= from && col <= to
