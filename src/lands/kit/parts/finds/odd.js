@@ -16,14 +16,14 @@ const curiosity = {
     it.taken = w.kept(it) ? -9 : null
     it.seen = null
   },
-  touch: (it, w) => it.taken === null && w.meets(it) && keep(it, w, 'curio'),
+  touch: (it, w) => it.taken === null && w.meets(it) && keep(it, w, 'curio-pop'),
   step(it, w) {
     if (it.taken !== null || it.seen !== null || !w.meets(it)) return
     const { hero } = w
     if (Math.abs(hero.x - it.x) > sight.x || Math.abs(hero.y - it.y) > sight.y) return
     if (!w.here(it) || w.covered(it)) return
     it.seen = w.time
-    w.noise('gleam', it.x, it.y - it.h)
+    w.noise('gleam-light', it.x, it.y - it.h)
   },
   paint(it, b, w) {
     if (it.taken !== null || !w.meets(it)) return

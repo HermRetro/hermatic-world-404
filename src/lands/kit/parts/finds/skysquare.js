@@ -13,7 +13,7 @@ const patch = {
   prompt: (it, w) => (it.taken === null && w.meets(it) ? 'Take' : null),
   wants: (it, w) => patch.prompt(it, w),
   use(it, w) {
-    keep(it, w, 'sky')
+    keep(it, w, 'sky-wind')
     return 'found'
   },
   paint(it, b, w, t) {

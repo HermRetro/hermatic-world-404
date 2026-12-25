@@ -19,7 +19,7 @@ export function done(w, it, { x = it.x, y = it.y - it.h / 2, sets = it.sets } = 
   w.keep(it)
   if (sets) w.set(it.land, sets, true, true)
   ring(w, it.land, x, y)
-  w.noise('done', x, y)
+  w.noise('done-mend', x, y)
   for (const other of w.awake)
     if (other !== it && Math.abs(other.x - x) < near.x && Math.abs(other.y - y) < near.y)
       other.kind.regard?.(other, w, x)

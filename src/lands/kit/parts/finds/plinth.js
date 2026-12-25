@@ -36,7 +36,7 @@ const stand = {
       it.since = w.visits(it.land.id)
       it.up = w.time
       w.found.add(shownAs(it.shows.id) + it.since)
-      w.noise('plinth', it.x, it.y - high)
+      w.noise('plinth-stone', it.x, it.y - high)
       w.event ??= 'found'
     }
     const goal = level && away < 17 ? 1 : 0
