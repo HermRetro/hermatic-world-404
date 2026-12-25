@@ -34,7 +34,8 @@ const seesawKind = {
     const ridden = h.ground === it
     if (ridden) {
       weigh(h, h.weight())
-      if (!it.ridden) it.blow += armOf(it, h) * h.impact
+      // Walking onto it is no blow, however hard she came down somewhere before.
+      if (!it.ridden && h.landing > 0.07) it.blow += armOf(it, h) * h.impact
     }
     it.ridden = ridden
     // Coming down on it is worth far more than standing there.

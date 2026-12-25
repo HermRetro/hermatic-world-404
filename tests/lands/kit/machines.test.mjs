@@ -323,6 +323,19 @@ test('A seesaw goes down on the heavier side and throws her off the lighter one'
   assert.ok(stone.y < h.y + 100)
 })
 
+test('Walking onto a seesaw is no blow, whatever fall she had before', () => {
+  for (const impact of [undefined, 540]) {
+    const game = start(63, 35)
+    const { h, run, thing } = game
+    const seesaw = thing('seesaw')
+    h.impact = impact
+    run('right', 90, () => h.ground === seesaw)
+    assert.ok(h.ground === seesaw)
+    run('', 1)
+    assert.ok(Math.abs(seesaw.tiltV) < 0.5, 'at ' + seesaw.tiltV)
+  }
+})
+
 test('Boards fall a moment after she steps on them and come back', () => {
   const { h, w, run, thing } = start(83, 35)
   const boards = thing('boards')
