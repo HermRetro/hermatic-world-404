@@ -9,7 +9,7 @@ const bulb = (col, row, cord) => at(col, row, lamp({ look: 'bulb', hang: true, c
 
 export const lights = [
   // The cloakroom keeps one bulb on, for nobody.
-  bulb(93, 41, 22),
+  bulb(93, 41, 6),
   moss(106, 46),
   // The throat of the ghost train: a little at the top, nothing at all further down.
   moss(129, 29),

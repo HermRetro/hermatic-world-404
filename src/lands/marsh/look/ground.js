@@ -1,5 +1,6 @@
 import { drift, speck, tint } from '../../kit/paint/raster.js'
 import { earth, masonry, timber } from '../../kit/paint/matter.js'
+import { faceted, layered } from './buried.js'
 
 /** Wood that is still standing: a warm edge, and a grain that runs up and down. */
 function bark() {
@@ -26,15 +27,16 @@ function bark() {
 
 export const materials = {
   // Peat with short grass on it.
-  1: earth({
-    floor: ['#a9b27a', '#6f8a5e', '#3d4f50', '#2a3743'],
-    roof: ['#5d6f5f', '#2a3743', '#1b2436'],
-    side: ['#5d6f5f', '#2a3743', '#1b2436'],
-    deep: '#11172f',
-    joint: '#1b2436',
-    fleck: '#e2d79a',
-    stones: ['#0e1428', '#1b2436', '#243040', '#2f3d49'],
-  }),
+  1: layered(
+    earth({
+      floor: ['#a9b27a', '#6f8a5e', '#3d4f50', '#2a3743'],
+      roof: ['#5d6f5f', '#2a3743', '#1b2436'],
+      side: ['#5d6f5f', '#2a3743', '#1b2436'],
+      deep: '#11172f',
+      joint: '#1b2436',
+      fleck: '#e2d79a',
+    }),
+  ),
   // Boards that have been wet for as long as anybody remembers.
   2: timber({
     face: '#4a4450',
@@ -56,15 +58,16 @@ export const materials = {
     deep: '#2c1c38',
   }),
   // The Needle: rock as black as the water, with a cold edge.
-  4: earth({
-    floor: ['#a9cfc4', '#3a6a70', '#1d3d4a', '#13263a'],
-    roof: ['#3a6a70', '#1d3d4a', '#13263a'],
-    side: ['#3a6a70', '#1d3d4a', '#13263a'],
-    deep: '#0b1428',
-    joint: '#13263a',
-    fleck: '#dff2d2',
-    stones: ['#070b18', '#0e1a2c', '#13263a', '#1d3d4a'],
-  }),
+  4: faceted(
+    earth({
+      floor: ['#a9cfc4', '#3a6a70', '#1d3d4a', '#13263a'],
+      roof: ['#3a6a70', '#1d3d4a', '#13263a'],
+      side: ['#3a6a70', '#1d3d4a', '#13263a'],
+      deep: '#0b1428',
+      joint: '#13263a',
+      fleck: '#dff2d2',
+    }),
+  ),
   5: bark(),
   6: masonry({
     face: '#3d4f50',

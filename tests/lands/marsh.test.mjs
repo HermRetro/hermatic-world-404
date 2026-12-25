@@ -4,7 +4,7 @@ import { open } from '../helpers/land.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { load } from '../../tools/lands/read.mjs'
 import { faults } from '../../tools/lands/whole.mjs'
-import { climb, ledge, solid, veil } from '../../src/lands/kit/tiles.js'
+import { climb, ledge, solid, veil, water } from '../../src/lands/kit/tiles.js'
 
 const marsh = await load('marsh')
 const [left, top] = marsh.def.at
@@ -64,6 +64,7 @@ for (const [from, gear] of [
 test('Whoever falls into the water gets out of it by herself', () => {
   const shores = [
     ['the hill', 24, 'left', 17],
+    ['the hummock', 43, 'right', 46],
     ['the reeds', 52, 'right', 58],
     ['the still water, west', 86, 'left', 80],
     ['the still water, east', 106, 'right', 112],
@@ -90,9 +91,10 @@ test('What later parts are built on has its exact place and size', () => {
   const floor = (col, row, page) =>
     (bits(col, row, page) & (solid | ledge)) > 0 && !(bits(col, row - 1, page) & solid)
   const floors = {
-    'the boards with the lamp posts': [20, 57, 28],
     'the boards under the house': [80, 112, 28],
-    'the eastern boards of the lake': [204, 236, 28],
+    'the eastern boards of the lake': [204, 213, 28],
+    'the arch for the boats': [216, 219, 26],
+    'the boards from the arch to the yard': [222, 236, 28],
     'the last boards before the stair': [186, 195, 28],
     'the western boards of the lake': [169, 172, 28],
     'the floor of the nest': [217, 228, 9],
@@ -100,6 +102,11 @@ test('What later parts are built on has its exact place and size', () => {
   }
   for (const [name, [from, to, row]] of Object.entries(floors))
     for (let col = from; col <= to; col++) assert.ok(floor(col, row), `${name}, column ${col}`)
+  // The eight lamp posts stand on boards over water, so that each has its picture right under it.
+  for (const col of [20, 25, 30, 35, 40, 45, 50, 55]) {
+    assert.ok(floor(col, 28), 'boards for the lamp post at ' + col)
+    assert.ok(bits(col, 30) & water, 'water under the lamp post at ' + col)
+  }
   // The gap she cannot jump.
   for (let col = 196; col <= 203; col++)
     for (let row = 12; row < 30; row++) assert.ok(!floor(col, row), `open at ${col},${row}`)

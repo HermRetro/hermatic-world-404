@@ -28,8 +28,33 @@ const near = {
   mist: '#36565f',
 }
 
+// One of the far hills, over where Same Hill lies, was never made any finer than this.
+function coarse(plain) {
+  const [middle, side] = [640, 14]
+  const heights = [1, 1, 2, 3, 4, 4, 5, 5, 5, 4, 3, 3, 2, 1]
+  return {
+    ...plain,
+    *paint(b) {
+      yield* plain.paint(b)
+      const foot = Math.round(plain.ground(middle)) + 10
+      for (const [n, high] of heights.entries()) {
+        const x = middle + (n - heights.length / 2) * side
+        for (let v = 0; v < high; v++) {
+          b.d((n * 5 + v * 3) % 7 < 2 ? far.shade : far.body, x, foot - (v + 1) * side, side, side)
+          if (v === high - 1) b.d(far.rim, x, foot - high * side, side, 2)
+        }
+      }
+    },
+  }
+}
+
 export const layers = [
-  { name: 'hills', depth: 0.92, y: 20, art: hills({ air: far, high: 16, trees: 0.35, seed: 41 }) },
+  {
+    name: 'hills',
+    depth: 0.92,
+    y: 20,
+    art: coarse(hills({ air: far, high: 16, trees: 0.35, seed: 41 })),
+  },
   {
     name: 'haze',
     depth: 0.88,

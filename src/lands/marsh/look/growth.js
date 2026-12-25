@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 
-// Reeds, sedge, hanging moss and the twigs of the nest. Reeds stand in shallow water and at every edge of it.
+// Reeds, sedge and hanging moss. Reeds stand in shallow water and at every edge of it.
 const R = Math.round
 const [left] = [-525]
 const reed = ['#16262f', '#27443f', '#44634f', '#6f8a5e', '#a9b27a']
@@ -87,21 +87,3 @@ export function moss(b, s) {
     b.d(reed[2], s.x - 8 + u, s.roof(u) - 1, 1, long * 0.7)
   }
 }
-
-/** The nest is no floor of planks: branches as thick as an arm, laid across each other for years. */
-export function twigs(b, s) {
-  const [col, row] = [s.col - left, s.row + 20]
-  if (row < 8 || row > 11 || col < 216 || col > 229) return
-  const tones = ['#2d2c3d', '#4a4450', '#5f5455', '#6d6262', '#978677']
-  b.d('#1d1d31', s.x - 8, s.y, 16, 16)
-  for (let n = 0; n < 9; n++) {
-    const [u, v] = [s.x - 12 + s.chance() * 16, s.y + 1 + s.chance() * 14]
-    const [long, rise] = [12 + s.chance() * 16, (s.chance() - 0.5) * 13]
-    const tone = tones[Math.min(4, Math.floor(n * 0.6))]
-    b.line('#1d1d31', u, v + 2, u + long, v + rise + 2, 3)
-    b.line(tone, u, v, u + long, v + rise, 2)
-  }
-  if (s.open(0, -1)) b.d('#c9b48c', s.x - 8, s.y, 16, 1)
-}
-twigs.along = 1
-twigs.across = 2

@@ -39,6 +39,8 @@ const mill = [
     13,
     slide({
       id: 'mill-slide',
+      // It runs out of a window, and nothing has to be dug for it.
+      bore: () => false,
       to: [
         [-9, 7, 5],
         [-25, 17],

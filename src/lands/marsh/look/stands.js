@@ -1,6 +1,10 @@
 import { ink } from '../../../art/brush.js'
 import { limb } from '../../kit/behind/marks.js'
+import { below } from './below.js'
 import { pile } from './boards.js'
+import { buried } from './buried.js'
+import { fair } from './fair.js'
+import { mouth, nest, tiers } from './paintwork.js'
 
 // What carries the heavy things over open ground and water: legs, poles and one dead tree. None of it is in
 // the way, she walks past in front of it. Columns and rows of the land; a stand is painted from the square it
@@ -32,11 +36,11 @@ function deadTree(b, x, y) {
   const lean = (v) => 6 * Math.sin(v * 0.011) + 3 * Math.sin(v * 0.037)
   const half = (v) => 9 + 9 * (v / tall) + 16 * Math.exp(-(tall - v) / 26)
   for (const [from, dx, dy] of [
-    [92, -92, -88],
-    [70, 88, -68],
-    [44, -58, -42],
+    [92, -92, -112],
+    [70, 88, -88],
+    [44, -58, -46],
     [150, 70, -76],
-    [34, 40, -30],
+    [34, 40, -34],
   ]) {
     const [u, v] = [x + lean(from), y + from]
     for (const [color, thick, off] of [
@@ -129,21 +133,32 @@ function edges(b, x, y) {
 }
 
 const stands = [
+  { at: [131, 22], draw: mouth },
   { at: [286, 24], draw: roots },
   { at: [286, 18], draw: edges },
   { at: [70, 19], draw: twisted },
+  { at: [70, 15], draw: tiers },
   { at: [223, 12], draw: deadTree },
+  { at: [223, 9], draw: (b, x, y) => nest(b, x - 8, y) },
   { at: [145, 19], draw: frame },
   ...[262, 266, 270, 274].map((col) => ({ at: [col, 24], draw: leg(4, 9) })),
   ...[213, 215, 219, 221].map((col) => ({ at: [col, 55], draw: leg(2, 7) })),
   ...[93, 97, 104, 108].map((col) => ({ at: [col, 25], draw: leg(12, 7), page: 'house' })),
 ]
-const listed = new Map(stands.map((one) => [one.at.join(), one]))
 
-/** Before the boards, so that planks and rails run across in front of it. */
-export function supports(b, s, k, scene) {
-  const one = listed.get([s.col - left, s.row - top].join())
-  if (one && (!one.page || one.page === scene.page)) one.draw(b, R(s.x), s.y)
+/** Drawings that stand in fixed places. `along` and `across` say how many squares the largest one reaches. */
+function placed(list, along, across) {
+  const listed = new Map(list.map((one) => [one.at.join(), one]))
+  function pass(b, s, k, scene) {
+    const one = listed.get([s.col - left, s.row - top].join())
+    if (one && (!one.page || one.page === scene.page)) one.draw(b, R(s.x), s.y)
+  }
+  return Object.assign(pass, { along, across })
 }
-supports.along = 46
-supports.across = 14
+
+/** Before the boards, so that planks and rails run across in front of them. */
+export const supports = [
+  placed(fair, 18, 21),
+  placed([...buried, ...below], 13, 15),
+  placed(stands, 46, 14),
+]
