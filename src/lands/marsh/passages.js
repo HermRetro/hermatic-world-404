@@ -7,6 +7,7 @@ import { lift } from '../kit/parts/movers/lift.js'
 import { bucket, slide, zip } from '../kit/parts/rides/index.js'
 import { lever } from '../kit/parts/switches/lever.js'
 import { flagpole, moleStop } from '../kit/parts/travel/index.js'
+import { bench } from './parts/bench.js'
 import { fromBelow } from './parts/frombelow.js'
 
 const fires = [
@@ -63,7 +64,11 @@ const crawls = [
   at(333, 49, door({ id: 'plug', side: 'left', style: 'stone', tall: 2 })),
 ]
 
-// The rope from the attic hangs there as long as the house does.
-const attic = at(107, 13, zip({ id: 'attic-rope', page: 'house', to: [14, 14] }))
+// Up into the ticket cabin from the dry bed of the lake.
+const cabin = at(216, 57, { ...bench, dx: 8 })
 
-export const passages = [fires, stops, lids, well, mill, train, crawls, attic].flat(2)
+// The rope from the attic hangs there as long as the house does. It runs out of a hatch in the wall, through
+// nothing that would have to be dug.
+const attic = at(107, 13, zip({ id: 'attic-rope', page: 'house', bore: () => false, to: [14, 14] }))
+
+export const passages = [fires, stops, lids, well, mill, train, crawls, cabin, attic].flat(2)

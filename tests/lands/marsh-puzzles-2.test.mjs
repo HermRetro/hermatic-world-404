@@ -195,6 +195,17 @@ test('Puzzle 10: at night a seat carries her down to the fair, and the lever dow
   assert.ok(thing('wheel'))
 })
 
+test('Out of the ticket cabin again: she swims through the hole and away over the bed, whichever way she drops in', () => {
+  for (const col of [216.1, 216.5, 216.9]) {
+    const world = stand(215, 54, { found: ['on:marsh/wheel'] })
+    const { h, run } = world
+    goTo(world, col, { near: 1, ticks: 60 })
+    run('down', 90)
+    run('left+down', 300, () => colOf(h) < 211)
+    assert.ok(colOf(h) < 211 && rowOf(h) > 55, `from ${col} she got to ${colOf(h)}, ${rowOf(h)}`)
+  }
+})
+
 test('Puzzle 10, the wrong way: by day it only creaks, and whoever sits when it stops is not stuck', () => {
   const world = stand(194, 28)
   const { h, w, run, land, thing } = world
@@ -392,6 +403,11 @@ test('Puzzle 12: the lake goes away, a flame gets to the stove, and the fair is 
   assert.equal(rowOf(h), 54)
   assert.equal(w.on(land, 'fair'), true)
   assert.equal(thing('stove').lit, true)
+  // And she gets out into the lake again.
+  goTo(world, 216.5, { near: 2 })
+  run('down', 90)
+  run('left+down', 400, () => colOf(h) < 211)
+  assert.ok(colOf(h) < 211 && rowOf(h) > 55, `she is at ${colOf(h)}, ${rowOf(h)}`)
   const later = reload(world, { x: X(320), y: Y(28) })
   later.run('', 60)
   assert.equal(later.w.on(later.land, 'fair'), true)
