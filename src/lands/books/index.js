@@ -1,5 +1,6 @@
 import { drawn, hands, journal, register } from '../kit/text/pages.js'
 import * as drawings from './drawings/index.js'
+import { card, front, order } from './postcards/index.js'
 import * as texts from './texts.js'
 
 // All papers that belong to the world and not to one land: the five books, loose notes and the letters.
@@ -23,3 +24,27 @@ for (const [id, look] of Object.entries(papers)) register({ id, look, leaves: [l
 
 for (const [who, letter] of Object.entries(texts.letters))
   register({ id: 'letter:' + who, look: 'letter', leaves: [letter] })
+
+// What Pim pins up for every letter that has arrived: a picture, and on its back one sentence. Once he has
+// read his own letter there is somebody in the window of Nell's card.
+const size = [card.w + 16, card.h + 16]
+const picture = (who, more) => ({
+  card: size,
+  tall: card.h,
+  shows: texts.postcards[who].front,
+  art: (b) => front(b, who, more),
+})
+for (const who of order) {
+  const back = { card: size, text: texts.postcards[who].text }
+  const leaves = [picture(who), back]
+  if (who === 'nell') {
+    const { front: small } = texts.postcards.pim
+    const whole = picture(who, { pim: true })
+    const closed = [{ ...whole, shows: whole.shows + ' ' + small }, back]
+    register({
+      id: 'card:' + who,
+      look: 'postcard',
+      leaves: (w) => (w.found.has('sent:pim') ? closed : leaves),
+    })
+  } else register({ id: 'card:' + who, look: 'postcard', leaves })
+}
