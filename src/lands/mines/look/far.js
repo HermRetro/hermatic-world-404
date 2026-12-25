@@ -136,13 +136,13 @@ export function trestles({ air = airs.near, spans = 3, tall = 210, seed = 0, dow
 /** Four small lights on a ledge, a long way off. Who carries them is somebody else's business. */
 export function ledge({ air = airs.night, seed = 0 } = {}) {
   const period = 1280
+  // Nearly level, or one could not see which of the four holds his lamp how high.
   const line = rolling(
     period,
     [
-      [1, 16],
-      [3, 9],
-      [8, 4],
-      [31, 1.4],
+      [1, 7],
+      [8, 1],
+      [31, 1.2],
     ],
     seed,
   )
