@@ -39,7 +39,8 @@ const arrivals = [
 const west = [
   at(0, 39, fence({ id: 'fence', when: 'planks' })),
   at(39, 36, door({ id: 'arch', side: 'left' })),
-  at(78, 55, door({ id: 'boards', side: 'right', tall: 2 })),
+  // At the end of the low way where there is room to stand up.
+  at(82, 55, door({ id: 'boards', side: 'right', tall: 2 })),
 ]
 
 // Over the gulf. The rope's hook hangs at Bram's end until somebody brings it.

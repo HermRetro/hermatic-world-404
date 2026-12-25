@@ -27,7 +27,7 @@ const netKind = {
   layer: -1,
   grip: 1,
   start(it) {
-    it.deep = it.deepV = 0
+    it.deep = it.deepV = it.due = 0
     it.at = it.x
     const left = it.x - it.w / 2
     if (it.hole) [it.from, it.to] = it.hole.map((col) => left + col * size)
@@ -44,13 +44,15 @@ const netKind = {
     const back = throwOf(it.power)
     w.call('ropes', h.x, h.y, it, 160)
     if (speed < back * 1.25 || h.low) return
-    h.vy = -back
-    h.ground = null
-    h.flung = true
+    // Only once she has come to rest in it: until then the ground takes her swing away.
+    it.due = back
   },
   step(it, w, dt) {
-    const on = w.hero.ground === it
-    if (on) it.at += Math.max(-300 * dt, Math.min(300 * dt, w.hero.x - it.at))
+    const h = w.hero
+    const on = h.ground === it
+    if (it.due && on) Object.assign(h, { vy: -it.due, ground: null, flung: true })
+    it.due = 0
+    if (on) it.at += Math.max(-300 * dt, Math.min(300 * dt, h.x - it.at))
     settle(it, 'deep', on ? 5 : 0, dt, 260, 9)
     it.deep = Math.max(-6, Math.min(14, it.deep))
   },

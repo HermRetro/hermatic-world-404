@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import def from '../../src/lands/harbour/index.js'
+import { explore } from '../../tools/lands/explore.mjs'
+
+// How far she comes in the harbour before its puzzles are there. Columns and rows of the land; a row is the
+// lowest she fills when she stands there.
+const from = (col, row) => [def.at[0] + 16 * col + 8, def.at[1] + 16 * (row + 1) - 2]
+const near = [-1, 0, 1]
+const been = ({ land, reached }, [col, row]) =>
+  near.some((v) => near.some((u) => reached[(row + v) * land.sheet.cols + col + u] === 1))
+const names = (list) => Object.keys(list)
+const comes = (result, places) => names(places).filter((name) => been(result, places[name]))
+// What only gives light hangs higher than a hand reaches, and has no name of its own.
+const missed = (result) => result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/'))
+
+// The first thing she sees of the harbour, from the basket, the pole and the fence.
+const arrivals = { 'the jetty': [65, 55], 'the first fire': [52, 55], 'the Rope Walk': [20, 55] }
+// West End, which the walk of the ropes leads up to: the end of the burrows is there.
+const west = { 'the fence': [2, 38], 'the mast of West End': [24, 32], 'before the arch': [30, 35] }
+// Everything from Puffin Row to the coach. The first string leads up there.
+const harbour = {
+  'the bunks': [47, 32],
+  'Puffin Row': [53, 36],
+  'the loft': [84, 36],
+  'the gallery': [84, 26],
+  'the Lee': [91, 55],
+  'the Pocket': [95, 72],
+  'the chapel': [83, 72],
+  'the Drawer': [101, 26],
+  "Ada's stand": [101, 17],
+  "Ada's upper floor": [92, 11],
+  'the western doorstep': [103, 41],
+  'the eastern doorstep': [156, 41],
+  'Bell Rock': [131, 55],
+  'the room in Bell Rock': [132, 64],
+  "Bram's stand": [160, 21],
+  'the glass house': [172, 21],
+  'the second fire': [167, 39],
+  'the Bilge': [178, 55],
+  'the valve': [196, 39],
+  'the Kite Field': [228, 33],
+  'the platform': [272, 32],
+  'the Quay': [222, 51],
+  'the pit of the dock': [245, 58],
+  'the Keel Room': [256, 66],
+}
+// What a puzzle keeps, and which.
+const guarded = {
+  'the lantern stair': [47, 46], // the lantern stair
+  'the biscuit floor': [170, 30], // the biscuit floor
+  'the landing of the tin': [161, 30], // the biscuit floor
+  'the Crown': [214, 11], // the chair on its line
+  'the cell under the lid': [208, 17], // the lid
+  'the Lamp Rock': [264, 21], // the kite's tail
+}
+
+const all = ['umbrella', 'cable', 'handheld']
+const gears = [[], ['umbrella'], ['cable'], ['handheld'], all]
+const called = (gear) => gear.join(', ') || 'nothing'
+
+for (const gear of gears)
+  test(`With ${called(gear)} she stays at the Arrivals until she has flown the first string`, () => {
+    const result = explore(def, { from: from(...arrivals['the first fire']), gear })
+    assert.deepEqual(comes(result, arrivals), names(arrivals))
+    for (const places of [west, harbour, guarded]) assert.deepEqual(comes(result, places), [])
+    assert.equal(result.lost.length, 0)
+  })
+
+for (const gear of gears)
+  test(`With ${called(gear)} she comes from the Quay to everything that no puzzle keeps, and back`, () => {
+    const result = explore(def, { from: from(...harbour['the Quay']), gear })
+    assert.deepEqual(comes(result, { ...arrivals, ...harbour }), names({ ...arrivals, ...harbour }))
+    assert.deepEqual(comes(result, guarded), [])
+    // On the wind she flies over the arch, and has the walk of the ropes only for its own sake.
+    const flies = gear.includes('umbrella')
+    assert.deepEqual(comes(result, west), flies ? names(west) : [])
+    // The basket is entered at the Bell Tower, and the lid has nobody yet who opens it.
+    assert.deepEqual(missed(result), flies ? ['basket', 'lid'] : ['basket', 'fence', 'lid'])
+    assert.equal(result.lost.length, 0)
+  })
+
+test('From the end of the burrows she comes over West End down to the Arrivals', () => {
+  const result = explore(def, { from: from(...west['the fence']) })
+  assert.deepEqual(comes(result, { ...west, ...arrivals }), names({ ...west, ...arrivals }))
+  assert.equal(result.lost.length, 0)
+})
+
+test('From wherever a puzzle or a ride sets her down there is a way on to the Arrivals', () => {
+  const on = ['lid']
+  for (const [name, place] of Object.entries({ ...guarded, 'the hold': [256, 55] })) {
+    const result = explore(def, { from: from(...place), on })
+    assert.deepEqual(comes(result, arrivals), names(arrivals), name)
+  }
+})

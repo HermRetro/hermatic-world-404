@@ -3,7 +3,6 @@ import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/harbour/index.js'
 import { check } from '../../tools/lands/check.mjs'
-import { explore } from '../../tools/lands/explore.mjs'
 
 // Columns and rows of the land, as in its plan. A row here is that of a floor.
 const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row })
@@ -13,3 +12,157 @@ const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 
 // Until the puzzles are there, these signals have nobody who sets them.
 const later = ['planks', 'hatch', 'bellrock', 'lid']
+
+test('Its maps have no faults but the signals its puzzles will set', () => {
+  const faults = check(def).filter((one) => one.level === 'error')
+  const left = faults
+    .map((one) => one.text)
+    .filter((text) => !later.some((name) => text.includes(`signal ${name},`)))
+  assert.deepEqual(left, [])
+})
+
+// Where the puzzles, people and finds will stand: a floor, and room for her above it.
+const kept = {
+  'the first string, below': [73, 56],
+  'the first string, above': [73, 50],
+  'the wheel of the walk': [8, 56],
+  'the end of the walk': [13, 37],
+  'the bench of West End': [21, 33],
+  'the mast of West End': [24, 33],
+  'the mast by the bunks': [66, 37],
+  'the stump on the Lee': [91, 56],
+  "Ada's stand": [101, 18],
+  "Bram's stand": [160, 22],
+  'the mast of the Scales': [170, 40],
+  'the lid under the pile': [174, 40],
+  'the goose': [243, 33],
+  "Marmalade's pan": [254, 33],
+  'beside the lid of Bell Rock': [128, 56],
+  'the stand in the pit': [245, 59],
+  'the frames of the sky': [214, 12],
+  'the winch': [220, 12],
+  'the chairs of the Quay': [232, 52],
+  'the crates by square 1': [53, 37],
+  'square 2 on the Lamp Rock': [266, 22],
+  'square 3 among the kites': [232, 33],
+  'square 4 on the hats': [88, 73],
+  'the lantern stair': [47, 47],
+  'the Drawer': [101, 27],
+  "the cat's ledge": [7, 46],
+  'the wind shelf': [205, 24],
+  'the chapel': [83, 73],
+  'the eggs': [256, 67],
+  "the loft's table": [85, 37],
+  'the gallery': [84, 27],
+  "Ada's upper floor": [89, 12],
+}
+test('Every place that is kept for later has its floor, and room to stand', () => {
+  for (const [name, [col, row]] of Object.entries(kept)) {
+    const { h, run } = open('harbour', at(col, row))
+    run('', 30)
+    assert.ok(h.ground && !h.low, `${name}: ${where(h)}`)
+    assert.ok(Math.abs(rowOf(h.y) - row) <= 1, `${name}: ${where(h)}`)
+  }
+})
+
+test('The basket takes her from the Bell Tower to the jetty', () => {
+  const { w, h, run, thing } = open('harbour', at(61, 56))
+  const { line } = thing('basket')
+  Object.assign(h, { x: line.xs[0], y: line.ys[0], vx: 0, vy: 0, ground: null, trail: [] })
+  run('', 60)
+  assert.equal(w.target(h)?.label, 'Climb in')
+  run('use', 1)
+  assert.ok(run('up', 6000, () => !h.ride))
+  run('', 60)
+  assert.equal(rowOf(h.y), 56, where(h))
+})
+
+test('A net throws whoever falls into it, once, and over its hole there is nothing to hold her', () => {
+  for (const col of [118, 147]) {
+    const { h, run, thing } = open('harbour', at(col, 50))
+    const net = thing(col < 126 ? 'westnet' : 'eastnet')
+    let throws = 0
+    for (let n = 0; n < 900; n++) {
+      const before = h.vy
+      run('', 1)
+      if (before >= 0 && h.vy < -100) throws++
+    }
+    assert.equal(throws, 1, where(h))
+    assert.ok(h.ground === net, where(h))
+  }
+  const { h, run } = open('harbour', at(113, 50))
+  assert.ok(run('', 1500, () => h.ground))
+  assert.ok(h.y > def.at[1] + 80 * 16)
+})
+
+test('Down the chute and through both shutters she comes to the shaft of the pails', () => {
+  const { h, run } = open('harbour', at(206, 38))
+  run('', 30)
+  run('use', 1)
+  assert.ok(run('', 900, () => !h.ride))
+  assert.equal(rowOf(h.y), 56, where(h))
+  for (const col of [199, 172]) {
+    assert.ok(
+      run('left+down', 1500, () => h.against === -1 && colOf(h.x) === col),
+      where(h),
+    )
+    run('', 30)
+    assert.ok(!h.low, where(h))
+    run('use', 1)
+    run('', 60)
+  }
+  assert.ok(
+    run('left+down', 500, () => colOf(h.x) <= 165),
+    where(h),
+  )
+})
+
+test('The hook of the zip hangs at Bram’s until somebody brings it', () => {
+  const ada = open('harbour', at(111, 18))
+  ada.run('', 20)
+  assert.equal(ada.w.target(ada.h)?.label, 'Tug')
+  const { w, h, run } = open('harbour', at(150, 22))
+  run('', 20)
+  assert.equal(w.target(h)?.label, 'Grab')
+  run('use', 1)
+  assert.ok(run('', 1500, () => h.ground && !h.ride))
+  assert.equal(rowOf(h.y), 18, where(h))
+})
+
+test('The door of the arch opens from the west, the boards of the Lee from the east', () => {
+  const arch = open('harbour', at(38, 37))
+  arch.run('', 20)
+  arch.run('use', 1)
+  arch.run('', 40)
+  arch.run('right', 60)
+  assert.ok(colOf(arch.h.x) > 41, where(arch.h))
+  const lee = open('harbour', at(86, 56))
+  lee.run('left', 60)
+  lee.run('', 10)
+  lee.run('use', 1)
+  lee.run('', 40)
+  lee.run('left+down', 300)
+  assert.ok(colOf(lee.h.x) < 77, where(lee.h))
+})
+
+test('The pails carry her from the foot of their shaft up into the Scales', () => {
+  const { h, run } = open('harbour', at(163, 72))
+  run('left', 20)
+  run('jump', 30)
+  assert.ok(run('', 4000, () => h.ground && rowOf(h.y) <= 44))
+  run('right+jump', 60)
+  run('', 30)
+  assert.ok(rowOf(h.y) <= 43 && colOf(h.x) >= 164, where(h))
+})
+
+test('Once it is open, the lid in the head of the needle lets her out again', () => {
+  const { w, h, run, land } = open('harbour', at(208, 18))
+  w.set(land, 'lid', true, true)
+  run('', 120)
+  run('left+jump', 60)
+  run('', 30)
+  assert.equal(rowOf(h.y), 15, where(h))
+  run('jump', 24)
+  run('left+jump', 40)
+  assert.equal(rowOf(h.y), 12, where(h))
+})
