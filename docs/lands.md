@@ -76,7 +76,8 @@ One square is 16 px. A room is 40 by 20 squares, one screen, or a multiple of it
 | `[` `]`     | slope 2 right · slope 2 left | the same, built                                                                      |
 | `-` `_`     | boards · boards air          | she jumps up through them and drops down from them; `_` in open air                  |
 | `\|` `!`    | climb · climb air            | rope or vine; `!` in open air                                                        |
-| `$` `;`     | climb boards · the same, air | ladder; its top carries her; `;` in open air                                         |
+| `$`         | climb boards                 | ladder; its top carries her                                                          |
+| `;`         | climb boards air             | the same ladder in open air                                                          |
 | `~`         | water                        | still water, its skin 3 px below the top of the row                                  |
 | `^`         | thorn                        | winds her back                                                                       |
 | `*`         | solid nothing                | nothing of this land: whoever lies below answers, another land, the old road or rock |
