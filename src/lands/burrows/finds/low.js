@@ -68,7 +68,7 @@ const flat = [
   at(5, 75, note({ id: 'birthday', title: papers.birthday.title, leaves: papers.birthday, stays: true })), // prettier-ignore
   at(9, 75, lamp({ look: 'candle', radius: 60, dx: 2 })),
   // The other forty lie in a drawer of the seed store.
-  at(23, 74, rightSocks({ count: 36, dx: 8 })),
+  at(30, 74, rightSocks({ count: 36, dx: 8 })),
 ]
 
 export const low = [crack, ward, bootRoom, flat]
