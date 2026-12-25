@@ -50,6 +50,7 @@ export const people = {
       breath(300, 2.6, 0.06, { to: 520, attack: 1.4 }),
       breath(420, 3, 0.055, { to: 210, attack: 0.6, delay: 3 }),
     ],
+    hush: () => [breath(3000, 0.3, 0.016, { to: 2300 })],
     inhale: () => [breath(700, 0.7, 0.03, { to: 1300, attack: 0.5 })],
     applause: ({ r }) =>
       row(14, 0.05, () => grit(1100 + r() * 900, 0.03, 0.02 + r() * 0.03, { band: 1.2 })),

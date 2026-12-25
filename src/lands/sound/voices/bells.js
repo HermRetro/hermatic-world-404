@@ -77,7 +77,7 @@ export const bells = {
     'glass-note': 1.2,
     doubt: 1.8,
     'music-box': 1.1,
-    fiddle: 1.3,
+    fiddle: 1.9,
   },
   same: {
     chime: 'chimes ding ting tinkle twinkle star sparkle',

@@ -99,7 +99,8 @@ function strike(it, w, after = null) {
   if (w.time - it.rang < deaf) return
   it.rang = w.time
   const { up, sound } = forms[it.form]
-  w.play(it, it.note, { sound, up, range: it.range, after })
+  // The marks stand over the letter that says how to ring it.
+  w.play(it, it.note, { sound, up, over: it.h - up + 34, range: it.range, after })
   if (it.sets) w.set(it.land, it.sets, true)
 }
 

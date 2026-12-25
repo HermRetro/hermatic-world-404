@@ -68,6 +68,13 @@ export const stuff = {
       breath(210, 0.5, 0.07, { to: 260, attack: 0.05 }),
       hit(74, 0.25, 0.06, { to: 62, delay: 0.05 }),
     ],
+    // The ground closes where it was kept open, or lifts her from below.
+    shut: () => [
+      breath(300, 0.3, 0.07, { to: 190, attack: 0.03 }),
+      grit(520, 0.16, 0.03),
+      hit(82, 0.16, 0.05, { delay: 0.12 }),
+    ],
+    heave: () => [{ hz: 58, to: 96, duration: 0.25, gain: 0.1, attack: 0.08 }, breath(240, 0.25, 0.05)],
     porcelain: ({ r }) =>
       row(2, 0.05 + r() * 0.03, () => metal(88 + Math.floor(r() * 3) * 2, 0.16, 0.03, [1, 1.9, 2.7])),
     spoon: () => [
@@ -128,15 +135,17 @@ export const stuff = {
     settle: 2.8,
     knock: 2.2,
     muffled: 1.4,
+    shut: 1.4,
+    heave: 1.2,
     loosen: 1.2,
     porcelain: 1.6,
-    spoon: 1.2,
+    spoon: 1.7,
     cards: 3.5,
     chalk: 2.4,
     pencil: 3,
     scissors: 2.4,
     bough: 4,
-    hull: 3,
+    hull: 2.4,
     halyard: 1.6,
     wires: 1.2,
     thread: 1.5,

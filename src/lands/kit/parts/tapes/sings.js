@@ -121,7 +121,7 @@ const singing = {
     const i = nearest(it, w.hero.x)
     it.struck[i] = w.time
     const aside = placeOf(it, i)
-    w.play(it, it.order[i], { name: 'sung', sound: choirs[it.form].sound, aside, up: it.h + 6 })
+    w.play(it, it.order[i], { name: 'sung', sound: choirs[it.form].sound, aside, over: 34 })
     sung(it, w, it.order[i])
     return 'operate'
   },
@@ -171,12 +171,13 @@ const singing = {
 }
 
 const step = 9
-// One mark for each note, and under a full round one light for each that was right.
+// Under the feet of the choir, where nothing else is drawn: one mark for each note, and under a full
+// round one light for each that was right.
 function pips(it, b, w) {
   const { d } = b
   const { row, told } = it
   const x = Math.round(it.x - ((row.length - 1) * step) / 2)
-  const y = Math.round(it.y - it.h - 22)
+  const y = Math.round(it.y) + 24
   const shake =
     told && !told.name && !w.reduced && w.time - told.at < 0.4 ? Math.round(Math.sin(w.time * 40)) : 0
   row.forEach((note, i) => {

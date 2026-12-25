@@ -7,6 +7,7 @@ import { page } from './voices/page.js'
 import { people } from './voices/people.js'
 import { hit, hz, keyOf } from './voices/shapes.js'
 import { stuff } from './voices/stuff.js'
+import { tools } from './voices/tools.js'
 import { weather } from './voices/weather.js'
 
 // A voice for every name the lands call out. They lie in families, one file each,
@@ -18,7 +19,7 @@ import { weather } from './voices/weather.js'
 //           about as far forward as the music, and small things a little behind
 //   same    other words for the same things. A name may be several words: `iron gate`, `birdCall`
 export { keyOf }
-const families = [stuff, hands, machines, weather, animals, people, bells, page, feet]
+const families = [stuff, hands, machines, weather, animals, people, bells, tools, page, feet]
 const joined = (part) => Object.assign({}, ...families.map((family) => family[part]))
 
 /** @type {Record<string, (note: { r: () => number, n: number, long: number }) => any[]>} */

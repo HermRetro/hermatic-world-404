@@ -46,6 +46,11 @@ export const weather = {
       ...row(3, 0.08 + r() * 0.04, () => grit(2400 + r() * 800, 0.03, 0.03, { band: 3 })),
       hit(70, 0.5, 0.04, { to: 44, delay: 0.1 }),
     ],
+    // Hours fly past.
+    hours: ({ long = 1.2 }) => [
+      breath(900, long, 0.034, { to: 1700, attack: long * 0.4 }),
+      breath(2600, long, 0.01),
+    ],
     lapping: ({ r }) =>
       row(2, 0.5 + r() * 0.2, () => breath(620 + r() * 200, 0.42, 0.034, { to: 380, attack: 0.12 })),
     plip: ({ n }) => [

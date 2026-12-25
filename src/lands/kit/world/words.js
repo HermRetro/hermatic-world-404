@@ -85,16 +85,21 @@ export function words(w) {
   /**
    * A thing sounds a note, and shows at one of five heights which one it was: low notes low.
    * Everything that has a pitch does it this way, so that nobody needs to hear to follow a tune.
-   * Takes `name`, `up` (pixels over its foot), `aside` and `range` besides what `w.call` takes.
+   * Takes `name`, `up` (pixels over its foot), `over` (how much higher the marks stand), `aside` and
+   * `range` besides what `w.call` takes.
    * @param {any} it
    * @param {number} note
-   * @param {{ name?: string, up?: number, aside?: number, range?: number, color?: string, [more: string]: any }} [how]
+   * @param {{ name?: string, up?: number, over?: number, aside?: number, range?: number, color?: string, [more: string]: any }} [how]
    */
-  w.play = (it, note, { name = 'bell', up = it.h, aside = 0, range = 260, color, ...more } = {}) => {
+  w.play = (
+    it,
+    note,
+    { name = 'bell', up = it.h, over = 0, aside = 0, range = 260, color, ...more } = {},
+  ) => {
     const x = it.x + aside
     const y = it.y - up
     if (w.notes.length > 23) w.notes.shift()
-    w.notes.push({ x, y, note, by: it, at: w.time, color })
+    w.notes.push({ x, y: y - over, note, by: it, at: w.time, color })
     return w.call(name, x, y, it, range, { note, shown: true, ...more })
   }
 
