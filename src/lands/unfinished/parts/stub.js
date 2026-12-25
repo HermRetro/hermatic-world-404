@@ -43,7 +43,7 @@ const kind = {
   use(it, w, h) {
     it.shod = w.time
     it.shoes = [R(h.x), R(h.y)]
-    w.noise('pencil', it.x, it.y)
+    w.noise('pencil', it.x, it.y, { pitch: 0.46 })
     return 'operate'
   },
   step(it, w, dt) {
@@ -72,7 +72,7 @@ const kind = {
       if (!one.kind.pencil || Math.abs(one.x - x) > 7 || Math.abs(one.y - y) > 24 || !redraw(one, w))
         continue
       it.drew = w.time
-      w.noise('pencil', x, y)
+      w.noise('pencil', x, y, { volume: 0.7, pitch: 0.46 })
     }
   },
   paint(it, b, w) {

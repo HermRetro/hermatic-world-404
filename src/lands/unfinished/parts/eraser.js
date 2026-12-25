@@ -50,6 +50,7 @@ const pencils = (land) => land.things.filter((it) => it.kind.pencil)
 function rubNear(it, w, reach) {
   for (const one of pencils(it.land))
     if (Math.abs(one.x - it.x) < reach && Math.abs(one.y - it.y) < 24 && rub(one, w)) {
+      if (!it.job) w.noise('scrape', one.x, one.y, { volume: 0.58, pitch: 0.64 })
       shed(it, w, one.x)
       const s = roundAt(one.x, one.y)
       // It rubs a little farther than it goes. Whoever follows has to go there too.
@@ -96,6 +97,7 @@ function scrub(it, w, dt) {
     it.tried = [...it.tried.slice(-7), blot]
     it.job = null
     it.scrubbed = 0
+    it.beat = -1
     if (it.beyond !== null) it.turns.push(it.beyond)
     it.beyond = null
     return
@@ -105,7 +107,7 @@ function scrub(it, w, dt) {
   if (beat === it.beat) return
   it.beat = beat
   shed(it, w, it.x - 16)
-  w.noise('scrape', it.x, it.y)
+  w.noise('scrape', it.x, it.y, { volume: 0.66, pitch: 0.64 })
 }
 
 const kind = {
@@ -120,7 +122,8 @@ const kind = {
     it.turns = []
     it.tried = []
     it.job = it.beyond = null
-    it.scrubbed = it.beat = 0
+    it.scrubbed = 0
+    it.beat = -1
     it.poked = -9
     const { x, y } = spot(it.s)
     Object.assign(it, { x, y })

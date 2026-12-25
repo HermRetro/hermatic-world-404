@@ -32,7 +32,23 @@ const kind = {
   layer: -1,
   start(it) {
     it.plans = it.ideas.map(plan)
-    it.round = it.plans.reduce((sum, one) => sum + one.lasts, 0)
+    // The point touches paper just before the first pixel of each stroke.
+    it.marks = []
+    it.round = 0
+    for (const { strokes, lasts } of it.plans) {
+      for (const { from, dots } of strokes) {
+        const [x, y] = dots[0]
+        it.marks.push({ at: it.round + from - 0.12, x, y })
+      }
+      it.round += lasts
+    }
+  },
+  step(it, w, dt) {
+    if (w.reduced) return
+    const t = (w.time + it.after) % it.round
+    for (const { at, x, y } of it.marks)
+      if (t >= at && t - dt < at)
+        w.noise('pencil', it.x + x, it.y + y, { volume: 0.42, pitch: 0.42, range: 360 })
   },
   paint(it, b, w) {
     let t = (w.time + it.after) % it.round

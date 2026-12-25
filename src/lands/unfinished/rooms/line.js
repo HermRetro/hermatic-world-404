@@ -32,7 +32,7 @@ export const line = [
     at: [5, 1],
     name: 'The Last Line',
     music: lastLine,
-    air: 'white',
+    air: {},
     map: `
 ::::::::::::::::::::::::::::::::::::::%%
 ::::::::::::::::::::::::::::::::::::::%%

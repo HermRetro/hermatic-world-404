@@ -1,5 +1,3 @@
-import { coloured } from './behind/country.js'
-
 // One plucked string and a piano that leaves out every fourth note. Every drawing that has ink puts one back; four are
 // all that pots can do.
 export const sound = {
@@ -12,11 +10,8 @@ const inked = (land) => Math.min(1, land.kept.fills.length / 4)
 
 export const music = (_w, land) => ({ whole: inked(land), mix: { second: 0.55 + 0.45 * inked(land) } })
 
-/** Only air at the end of the paper, until the colours come: then all of it, and nothing left out. */
-export const lastLine = (_w, land) => {
-  const n = coloured(land)
-  return { whole: 1, room: 'hall', mix: { lead: n, second: n, floor: n, beat: 0, run: n } }
-}
+// The country plays its own song here, even with the headphones off.
+export const lastLine = { mix: 0 }
 /** From below the music comes through the paper. */
 export const under = (_w, land) => ({
   whole: inked(land),

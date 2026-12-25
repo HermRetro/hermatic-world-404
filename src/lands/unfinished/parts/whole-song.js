@@ -13,10 +13,11 @@ export function playSong(song, w, dt, loud, { x, y }) {
     song.at = 0
     return
   }
-  const before = Math.ceil(song.at)
-  song.at += dt / eighth
+  // Let the chord come up first. Start on the first pluck when it can be heard.
+  const before = song.at ? Math.floor(song.at) : -1
+  if (song.at || loud > 0.2) song.at += dt / eighth
   const now = Math.floor(song.at)
-  if (now >= before) {
+  if (song.at && now > before) {
     const degree = notes[Math.floor(now / long) % notes.length][now % long]
     // Every note comes from a place of its own, low ones from the left.
     if (degree !== undefined && loud > 0.2)
