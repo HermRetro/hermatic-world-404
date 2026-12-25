@@ -24,7 +24,10 @@ function turnTo(it, mood, w) {
   it.mood = mood
   it.at = w.time
 }
-const tell = (w, name) => {
+// What they make of it is read by whoever stands near them.
+const tell = (it, w, name) => {
+  const { x, y } = w.hero
+  if (Math.abs(x - it.x) > 260 || Math.abs(y - it.y) > 130) return
   if (prints.crew[name]) w.beside = { text: prints.crew[name], until: w.time + 5 }
 }
 
@@ -38,7 +41,7 @@ export function release(it, w) {
 
 function refuse(it, w, name) {
   turnTo(it, 'doubt', w)
-  tell(w, it.many === 1 ? 'alone' : name)
+  tell(it, w, it.many === 1 ? 'alone' : name)
   w.noise('knock', it.x, it.y)
 }
 
@@ -56,7 +59,7 @@ function carryOut(it, w, entry) {
   if (at) it.sees = Math.sign((order.thing === 'she' && !order.except ? w.hero.x : at.x) - it.x) || 1
   if (says === 'laugh') {
     turnTo(it, 'laugh', w)
-    tell(w, order.turned ? 'away' : 'come')
+    tell(it, w, order.turned ? 'away' : 'come')
     return
   }
   if (shows) turnTo(it, 'point', w)
@@ -64,15 +67,15 @@ function carryOut(it, w, entry) {
   else if (who.length) return refuse(it, w, 'impossible')
   else {
     turnTo(it, 'shrug', w)
-    tell(w, 'distant')
+    tell(it, w, 'distant')
     return
   }
-  if (says) tell(w, says)
+  if (says) tell(it, w, says)
   const key = entry.clips.filter(Boolean).join()
   if (it.known.has(key)) return
   it.known.add(key)
   it.claps = true
-  if (!says) tell(w, 'new')
+  if (!says) tell(it, w, 'new')
 }
 
 function consider(it, w) {
@@ -84,7 +87,7 @@ function consider(it, w) {
   if (!entry) return turnTo(it, 'idle', w)
   if (!entry.spread) {
     turnTo(it, 'limp', w)
-    return tell(w, 'limp')
+    return tell(it, w, 'limp')
   }
   turnTo(it, 'look', w)
 }

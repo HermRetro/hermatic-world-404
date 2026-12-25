@@ -31,7 +31,7 @@ function harbour(at, { on = [], ...more } = {}) {
   for (const name of on) w.set(land, name, true, true)
   /** The same land opened again from what it remembers. */
   game.again = (where = at, tools = more.gear) =>
-    harbour(where, { gear: tools, kept: structuredClone(land.kept) })
+    harbour(where, { gear: tools, found: [...w.found], kept: structuredClone(land.kept) })
   /** A few steps with nothing held between two presses. */
   const press = (key) => {
     run(key, 3)
@@ -58,6 +58,14 @@ function harbour(at, { on = [], ...more } = {}) {
       run('', 200, () => flown(land, mast)),
       'it flies',
     )
+  }
+  /** Walks until the middle of her feet is at this column, or something stops her. */
+  game.walk = (goal, ticks = 400) => {
+    const far = () => x(goal) - h.x
+    run(far() > 0 ? 'right' : 'left', ticks, () => Math.abs(far()) < 3)
+    run('', 12)
+    run('', 200, () => h.ground)
+    return Math.abs(far()) < 12
   }
   run('', 10)
   return game
@@ -106,3 +114,133 @@ test('A line is hoisted with the keys she walks with, and letting go loses nothi
   assert.equal(line.clips.filter(Boolean).join(' '), 'kettle come')
   assert.ok(w.time > 0)
 })
+
+test('A string that bears her carries her up to a ledge she cannot jump to', () => {
+  const { w, h, run, press, thing } = harbour([73, 56])
+  assert.equal(w.target(h)?.label, 'Untie')
+  // Without it the ledge is out of reach.
+  run('left', 45)
+  run('right+jump', 60)
+  run('right', 60)
+  assert.equal(floor(h), 56)
+  Object.assign(h, { x: x(73), y: y(56), vx: 0, vy: 0 })
+  run('', 5)
+  press('use')
+  assert.ok(w.carried && h.weight() === 0)
+  run('left', 60)
+  assert.ok(col(h) < 70)
+  run('jump', 50)
+  run('jump+right', 80, () => h.ground && floor(h) <= 50)
+  assert.ok(floor(h) === 50 || floor(h) === 49, 'she is up')
+  // Let go it rises away, and the cleat has grown another one.
+  press('use')
+  assert.ok(!w.carried)
+  run('', seconds(9))
+  assert.ok(thing('cleat-string').has)
+})
+
+test('At most three strings are about, and the first goes home when a fourth is untied', () => {
+  const { w, h, land, run, press } = harbour([57, 37])
+  for (let n = 0; n < 6; n++) {
+    Object.assign(h, { x: x(57), y: y(37), vx: 0, vy: 0 })
+    assert.ok(run('', seconds(4), () => w.target(h)?.label === 'Untie'))
+    press('use')
+    assert.ok(w.carried)
+    run('left', 30)
+    press('use')
+  }
+  const out = land.things.filter((it) => it.what === 'balloon' && !it.gone)
+  assert.ok(out.length <= 6, out.length + ' balloons')
+  run('', seconds(12))
+  assert.ok(land.things.filter((it) => it.what === 'balloon' && !it.gone).length <= 3)
+})
+
+test('The deck and she weigh the same, and it flies up only without her', () => {
+  const game = harbour([71, 50])
+  const { w, h, run, press, walk, thing, again } = game
+  const pan = thing('pan')
+  const crate = thing('pan-crate')
+  const rests = pan.y
+  const up = () => (rests - pan.y) / 16
+  run('right+jump', 20)
+  walk(73)
+  assert.ok(h.ground === pan, 'she stands on it')
+  walk(74)
+  press('use')
+  assert.ok(w.carried === crate)
+  run('', seconds(2))
+  assert.ok(up() < 0.1, up() + 'she and the crate are too much')
+  // She takes the crate away with her, and the deck flies up without either of them.
+  walk(71)
+  run('', seconds(5))
+  assert.equal(Math.round(up()), 12)
+  // The cord brings it back, for as long as it takes to step on. Alone on it she hangs still.
+  walk(73)
+  run('left', 8)
+  press('use')
+  assert.ok(!w.carried)
+  aboard(game)
+  assert.ok(h.ground === pan, 'she caught it at ' + col(h) + ',' + floor(h))
+  run('', seconds(6))
+  assert.ok(up() < 0.5)
+  assert.ok(!w.kept(pan) && again().thing('pan').y === rests)
+})
+
+// Pulls the cord beside the ledge and hops on as soon as the deck is there.
+function aboard({ w, h, run, press, walk, thing }) {
+  const pan = thing('pan')
+  walk(78)
+  press('left')
+  assert.ok(run('left', 60, () => w.target(h)?.label === 'Pull'))
+  press('use')
+  walk(78)
+  assert.ok(run('', seconds(4), () => Math.abs(pan.y - pan.homeY) < 1))
+  run('left+jump', 14)
+  walk(76)
+}
+
+for (const tied of [false, true])
+  test(
+    'With a string ' + (tied ? 'tied to the deck' : 'in her hands') + ' it lifts her, for good',
+    () => {
+      const game = harbour([71, 50])
+      const { w, h, run, press, walk, thing, again } = game
+      const pan = thing('pan')
+      const rests = pan.y
+      const up = () => (rests - pan.y) / 16
+      // The crate goes over the edge.
+      run('right+jump', 20)
+      walk(74)
+      press('use')
+      run('left', 8)
+      press('use')
+      // Down for the string, and up again with it.
+      Object.assign(h, { x: x(73), y: y(56), vx: 0, vy: 0 })
+      run('', 5)
+      press('use')
+      walk(67)
+      run('jump', 50)
+      run('jump+right', 200, () => h.ground)
+      assert.equal(floor(h), 50)
+      assert.ok(
+        run('', seconds(4), () => up() > 11),
+        'without the crate it is off',
+      )
+      aboard(game)
+      assert.ok(h.ground === pan)
+      if (tied) {
+        press('use')
+        assert.ok(pan.tied.length === 1 && !w.carried)
+      }
+      run('', seconds(6))
+      assert.equal(Math.round(up()), 12)
+      assert.equal(floor(h), 37)
+      assert.ok(w.kept(pan), 'somebody ties a second one to it')
+      // Another day two weights go up by themselves, with her or without.
+      const later = again([71, 50])
+      later.run('', seconds(5))
+      aboard(later)
+      later.run('', seconds(6))
+      assert.equal(floor(later.h), 37)
+    },
+  )

@@ -1,4 +1,8 @@
 import { at } from '../../kit/place.js'
+import { cord } from '../../kit/parts/switches/cord.js'
+import { cleat } from '../parts/air/cleat.js'
+import { lightCrate } from '../parts/air/crate.js'
+import { balloonPan } from '../parts/air/pan.js'
 import { station } from '../parts/flags/station.js'
 
 // The masts, each with its line and its crew. Below the clouds' upper edge the wind comes from the east, above it
@@ -19,5 +23,20 @@ const masts = [
   at(236, 51, station('dock', { way: -1, top: 92, line: { gap: 21 } })),
 ]
 
+// 1. The first string: a balloon under a ledge that is six squares up.
+const string = at(73, 55, cleat({ id: 'string' }))
+
+// 2. Heavier than nothing. A crate and the balloon of the deck are of one weight, and so is she.
+const heavier = [
+  at(74, 49, balloonPan({ id: 'pan', wide: 5, up: 12, low: 'pan-low', high: 'pan-high' })),
+  at(75, 48, lightCrate({ id: 'pan-crate' })),
+  at(77, 31, cord({ sets: 'pan-low', seconds: 5, long: 16 })),
+  at(71, 29, cord({ sets: 'pan-high', seconds: 5, long: 6 })),
+  // On the terrace of the Row there is another string, and two crates to play with.
+  at(57, 36, cleat({ mast: 'row' })),
+  at(53, 36, lightCrate({ id: 'row-crate-1' })),
+  at(55, 36, lightCrate({ id: 'row-crate-2' })),
+]
+
 /** Puzzles 1 to 8. */
-export const puzzles1 = [masts].flat(3)
+export const puzzles1 = [masts, string, heavier].flat(3)
