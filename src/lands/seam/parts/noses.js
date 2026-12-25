@@ -10,12 +10,14 @@ const curious = 1
 
 const kind = {
   always: true,
-  layer: 5,
+  layer: 7,
   start(it) {
     it.off = rows.map(() => 6)
   },
   step(it, w, dt) {
     const { state } = it.land
+    it.x = state.line
+    it.y = w.hero.y
     if (Math.abs(w.hero.x - state.line) > 700) return
     // When the line moves they are off, and back after a while.
     const moving = w.ticks - state.led < 3

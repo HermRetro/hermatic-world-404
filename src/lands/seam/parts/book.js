@@ -95,7 +95,9 @@ const manners = {
     begin: (it) => (it.fall = 0),
     swim(it, w, dt) {
       it.fall = Math.min(90, it.fall + 200 * dt)
+      const before = it.y
       const { y } = swim(w, it, 0, it.fall, dt)
+      if (!y && it.y === before) return
       // Whatever it lies on carries it and feels its weight.
       it.under = y ? on(it, w) : null
       if (y && !it.content) {

@@ -9,6 +9,10 @@ const near = 4 * size
 const kind = {
   always: true,
   layer: 8,
+  step(it, w) {
+    it.x = it.land.state.line
+    it.y = w.hero.y
+  },
   over(it, b, w, t) {
     const { line } = it.land.state
     for (const one of w.awake) {
@@ -18,7 +22,8 @@ const kind = {
       const x = line + far
       if (!inSea(w, x, middleOf(one))) continue
       b.ctx.globalAlpha = 0.75 - (0.5 * far) / near
-      one.kind.fish.paint({ ...one, dir: -1, up: 0 }, b, w, t, Math.round(x), Math.round(one.y))
+      const image = Object.assign(Object.create(one), { dir: -1, up: 0 })
+      one.kind.fish.paint(image, b, w, t, Math.round(x), Math.round(one.y))
       b.ctx.globalAlpha = 1
     }
   },

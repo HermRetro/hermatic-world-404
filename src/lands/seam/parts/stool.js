@@ -39,7 +39,7 @@ function levelOf(it, w) {
   return it.y
 }
 
-const upon = (it, h) => Math.abs(h.x - it.x) < it.w / 2 + 22 && Math.abs(h.y - 17 - middleOf(it)) < 30
+const upon = (it, h) => Math.abs(h.x - it.x) < it.w / 2 + 26 && Math.abs(h.y - 17 - middleOf(it)) < 40
 /** The turtle that is close enough to the line at `y` to be tied to it. */
 export const turtleAt = (w, land, y) =>
   w.awake.find(

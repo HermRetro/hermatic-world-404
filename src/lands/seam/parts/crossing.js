@@ -16,6 +16,10 @@ const seen = (w, x, y) => Math.abs(x - w.hero.x) < sight.x && Math.abs(y - w.her
 // In the air a fish is no use to anybody for longer than this.
 const gasping = 6
 const dazed = 0.25
+// A fish is painted in front of the water and not in it, or nobody would find it again.
+const infront = 7
+// Nobody holds still for her, so she may be a little farther away.
+const arm = 24
 
 /** Takes a new size round the same middle, and a little room if it needs some. */
 function resize(it, w, [wide, tall]) {
@@ -36,6 +40,8 @@ function turn(it, w, side) {
   const { kind } = it
   it.side = side
   it.fish = side === wet
+  it.layer = it.fish ? infront : undefined
+  it.reach = it.fish ? arm : undefined
   it.x = R(it.x)
   it.vx = it.vy = it.restX = it.restY = 0
   it.under = it.placed = null
@@ -124,6 +130,10 @@ function live(it, w, dt) {
   if (it.gasp > gasping) goHome(it, w)
 }
 
+// What lies still at the edge of the sea over her head can be pulled down out of it.
+const inReach = (it, { hero, plane }) =>
+  it.content && !!it.under && it.y < hero.y - 20 && plane.pageAt(R(hero.x), R(hero.y) - 20) !== wet
+
 /**
  * - `name`, `w`, `h`, `paint` and all else are those of `load`, for the dry side
  * - `fish.size` its width and height in the sea, at most 14 high if it should fit through a hole of one square
@@ -151,6 +161,8 @@ export function crossing({ fish, dries = null, stays = null, ...dry }) {
         h: made.h,
         side: 'now',
         fish: false,
+        layer: undefined,
+        reach: undefined,
         way: null,
         content: false,
         missed: 0,
@@ -164,6 +176,8 @@ export function crossing({ fish, dries = null, stays = null, ...dry }) {
       // The sea stands where it belongs, so that is what it is.
       it.side = wet
       it.fish = true
+      it.layer = infront
+      it.reach = arm
       ;[it.w, it.h] = fish.size
       it.since = w.time
       fish.begin?.(it, w)
@@ -188,7 +202,14 @@ export function crossing({ fish, dries = null, stays = null, ...dry }) {
       strayed(it, w, dt)
     },
     box: (it, w) => (it.side === wet ? null : plain.box(it, w)),
-    prompt: (it, w) => (it.side === wet ? null : plain.prompt(it, w)),
+    prompt: (it, w) => (it.side !== wet || inReach(it, w) ? plain.prompt(it, w) : null),
+    use(it, w, h) {
+      if (it.side !== wet) return plain.use(it, w, h)
+      // Out of the water by its tail, and it plumps down in front of her.
+      turn(it, w, 'now')
+      hand(w, it, R(h.x) + 14 * h.dir, R(h.y) - 10)
+      return 'operate'
+    },
     paint(it, b, w, t) {
       if (it.side !== wet || w.carried === it) plain.paint(it, b, w, t)
     },

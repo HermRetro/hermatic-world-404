@@ -275,3 +275,92 @@ test('6: what swims off lets the sea go up again, and what stays keeps it down',
   assert.equal(rowOf(later.land.state.low), 40)
   assert.equal(rowOf(later.thing('potatoes').y), 40)
 })
+
+test('1: a fish looks at the gallery, and she kicks off to it from where it hangs', () => {
+  const world = seam(65, 38, { line: 90 })
+  const { h, run, go, crank, where } = world
+  assert.ok(go(63) && crank('spool-1', 64), where())
+  assert.ok(go(65.5), where())
+  assert.ok(run('up', 120 * 20, () => rowOf(h.y) < 17.4) !== false, where())
+  assert.ok(rowOf(h.y) < 17.5, where())
+  run('left', 90, () => colOf(h.x) < 63.7)
+  run('left+jump', 140, () => !!h.ground)
+  assert.ok(colOf(h.x) < 59 && rowOf(h.y) < 21, where())
+})
+
+test('4: a candle she has brought along is nearer to MOTHS than the cave', () => {
+  const world = seam(142, 29, { line: 145, on: ['pin2'] })
+  const { run, thing, use, go, where } = world
+  const [book, candle] = [thing('moths'), thing('candlestick')]
+  lay(world, candle, 142.6, 29)
+  run('', 20)
+  assert.ok(use('candlestick'), where(candle))
+  run('right', 90, () => candle.fish)
+  assert.ok(candle.fish, where(candle))
+  lay(world, book, 146, 28)
+  run('', 240)
+  assert.equal(book.lamp?.by, candle, book.lamp?.by.id)
+  // It is not for good: without the candle it finds the other light.
+  go(135)
+  lay(world, candle, 100, 38)
+  run('', 120 * 15, () => colOf(book.x) > 151)
+  assert.ok(colOf(book.x) > 151, where(book))
+})
+
+test('4: a book that is swept outside the cage lies on the shelf or under it, and can be taken again', () => {
+  const world = seam(128, 35, { line: 145, on: ['pin2'] })
+  const { w, land, run, thing, go, crank, where } = world
+  const book = thing('moths')
+  // Too early: it is still on its way.
+  lay(world, book, 146, 27)
+  run('', 60)
+  assert.ok(book.fish)
+  assert.ok(go(123) && crank('spool-3', 160), where())
+  run('', 240)
+  if (!w.on(land, 'cage')) assert.ok(rowOf(book.y) <= 38 && !book.fish, where(book))
+  // Out of sight for a while, it lies on the cabinet again.
+  go(90, { most: 500 })
+  run('', 120 * 14)
+  assert.ok(w.on(land, 'cage') || Math.abs(colOf(book.x) - 135.5) < 1, where(book))
+})
+
+test('6: with the sea at the middle hook she falls out of it into the room without an entrance', () => {
+  const kept = { pan: 'potatoes', hem: 40, hook: 1 }
+  const world = seam(31, 18, { kept, found: ['on:seam/well-lid'] })
+  const { w, h, land, run, where } = world
+  run('', 30)
+  run('down', 60)
+  const inside = () => colOf(h.x) > 26 && colOf(h.x) < 37 && rowOf(h.y) > 41.5 && rowOf(h.y) < 45
+  for (let n = 0; n < 60 && !inside(); n++)
+    run(rowOf(h.y) > 24 && colOf(h.x) < 31 ? 'right+down' : 'down', 20)
+  run('', 60)
+  assert.ok(inside(), where())
+  assert.ok(!w.on(land, 'niche'))
+})
+
+test('6: she and the pan: her own weight brings the sea to her, and it leaves when she does', () => {
+  const world = seam(20, 58, {})
+  const { h, land, run, where } = world
+  Object.assign(h, { ...at(20, 55), vx: 0, vy: 0 })
+  run('', 60)
+  assert.ok(land.state.low > land.top + 30 * 16, where())
+  run('', 120 * 14)
+  run('left', 200)
+  run('', 120 * 14)
+  assert.equal(rowOf(land.state.low), 30)
+})
+
+test('6: POTATOES taken out of the pan lets the sea go, and is a book again', () => {
+  const world = seam(18, 58, { kept: { pan: 'potatoes', hem: 55 } })
+  const { land, run, thing, go, where } = world
+  const book = thing('potatoes')
+  run('', 30)
+  assert.ok(book.fish)
+  assert.ok(go(19.6), where())
+  assert.ok(world.use('potatoes'), world.w.target(world.h)?.it.id)
+  run('', 60)
+  assert.ok(!book.fish && rowOf(book.y) > 57, where(book))
+  run('', 120 * 14)
+  assert.equal(rowOf(land.state.low), 30)
+  assert.equal(land.kept.pan, '')
+})
