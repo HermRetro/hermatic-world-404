@@ -1,6 +1,8 @@
 // Her real body, let loose on a land. From any place she can be, `tries` runs, jumps, climbs and swims
 // through walk() and tells `meet` about every square she comes to rest in. explore.mjs decides where from.
-import { fits, footingAt, crouch } from '../../src/lands/kit/body.js'
+import { fits, footingAt, crouch, sense } from '../../src/lands/kit/body.js'
+import { body as at } from './world.mjs'
+import { ropeAt } from '../../src/lands/kit/climb.js'
 import { walk } from '../../src/lands/kit/walk.js'
 import {
   solid,
@@ -21,67 +23,27 @@ export const hang = 1
 export const swim = 2
 // Where her hands are on a rope: the square they are in is the one she hangs at.
 export const palms = 18
+// Where the rules look for the rope she hangs from.
+const grips = [26, 18, 1]
 
-/**
- * The ground of a land counted ahead, so asking whether a stretch of a pixel column is free costs two
- * reads. The answers are plane.filled's own.
- */
-export function counted(land, filled) {
-  const { left, top, right, bottom, sheet, col0, row0 } = land
-  const wide = right - left
-  const tall = bottom - top + 1
-  const sum = new Uint16Array(wide * tall)
-  const { cols, rows, bits, lean } = sheet
-  const full = (c, r) => {
-    if (c < 0 || c >= cols || r < 0 || r >= rows) return 1
-    const i = r * cols + c
-    return lean[i] ? -1 : bits[i] & solid
-  }
-  const plain = new Int8Array(cols * rows)
-  for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++) {
-      const own = full(c, r)
-      const same =
-        own >= 0 && [-1, 0, 1].every((j) => [-1, 0, 1].every((i) => full(c + i, r + j) === own))
-      plain[r * cols + c] = same ? own : -1
-    }
-  for (let c = 0; c < cols; c++)
-    for (let u = 0; u < size; u++) {
-      const x = c * size + u
-      let n = 0
-      for (let r = 0; r < rows; r++) {
-        const known = plain[r * cols + c]
-        const y = topOf(row0 + r)
-        for (let v = 0; v < size; v++) {
-          n += known >= 0 ? known : Number(filled(leftOf(col0 + c) + u, y + v, y + v + 1))
-          sum[x * tall + r * size + v + 1] = n
-        }
-      }
-    }
-  return (px, from, to, old) => {
-    const x = px - left
-    if (old || x < 0 || x >= wide || from < top || to > bottom) return filled(px, from, to, old)
-    return sum[x * tall + to - top] > sum[x * tall + from - top]
-  }
-}
-
-const copy = (h) => ({ ...h, hold: h.hold && { ...h.hold } })
+const copy = (h) => ({ ...h, hold: h.hold && { ...h.hold }, beneath: undefined })
 const none = {}
 const side = (d, more) => (d ? { left: d < 0, right: d > 0, ...more } : { ...more })
 
 /**
  * @param {any} w the world, with `boxes` and `awake` set to what is near
  * @param {any} land
- * @param {{ meet: Function, link: Function, brush: Function, gone?: Function, tools?: boolean, page?: boolean }} on
+ * @param {{ meet: Function, link: Function, brush: Function, near: Function, tools?: boolean, page?: boolean,
+ *   load?: any }} on
  *   `meet(kind, h)` for a place she can stay in, answered with its number and whether it was `known`;
  *   `link(number)` for a place she would come to as before; `brush(h)` for every step;
- *   `gone(h)` before every step, to have around her what is there;
- *   `tools` lets what she carries act, `page` lets her walk through the old page
+ *   `near(h)` before every step, so that what is around her is there;
+ *   `tools` lets what she carries act, `page` lets her walk through the old page, `load` is on her head
  */
 export function walker(
   w,
   land,
-  { meet: found, link, brush, gone = () => {}, tools = false, page = false },
+  { meet: found, link, brush, near, tools = false, page = false, load = null },
 ) {
   const { plane } = w
   const stings = thorny(land)
@@ -89,7 +51,16 @@ export function walker(
   let hurt = false
   const { forces } = w
   const wind = (h, input, step) => {
-    for (const it of w.awake) it.kind.push(it, w, h, input, step)
+    for (const it of w.awake) if (w.here(it)) it.kind.push(it, w, h, input, step)
+    if (load) w.gear.tools.carry.forces(h, input, step)
+  }
+  // What throws or carries her asks whether she stands on it, not on what stands in for it here.
+  const truly = (push) => (h, input, step) => {
+    const stand = h.ground
+    const real = stand?.real
+    if (real) h.ground = real
+    push(h, input, step)
+    if (real && h.ground === real) h.ground = stand
   }
   // Two falls that are alike in place, speed and keys end alike. What came of each is remembered.
   let falls = new Map()
@@ -110,7 +81,9 @@ export function walker(
     (keys.left ? 1 : 0) +
     (keys.right ? 2 : 0) +
     (tools && keys.held ? 4 : 0) +
-    (h.gliding ? 8 : 0)
+    (h.gliding ? 8 : 0) +
+    // More than sixteen of these would run out of whole numbers.
+    (h.turned ? 0.5 : 0)
   function before(h, keys, look) {
     const state = alike(h, keys)
     const past = falls.get(state)
@@ -129,37 +102,24 @@ export function walker(
     w.hurt = () => {
       hurt = true
     }
-    w.forces = tools ? forces : wind
+    w.puff = () => null
+    w.carried = load
+    w.forces = truly(tools ? forces : wind)
   }
   function body(place) {
-    const h = {
-      x: place.x,
-      y: place.y,
-      vx: 0,
-      vy: 0,
-      dir: 1,
-      ground: null,
-      hold: null,
-      buffer: 0,
-      coyote: 0,
-      landing: 0,
-      lastFloor: place.y,
-      low: false,
-      swimming: false,
-      sit: 0,
-      grip: 0,
-      dropping: 0,
-      trail: [],
-    }
+    const h = { ...at(place.x, place.y), turned: !!place.turned, carry: !!load }
     hurt = false
     w.hero = h
-    gone(h)
+    near(h)
     // Whatever her tools were doing in the try before is over.
     if (tools) w.gear.drop(h)
     if (place.kind === hang) {
-      h.hold = { kind: 'rope', travel: 0 }
+      const s = sense(h)
+      const rope = grips.map((up) => ropeAt(w, Math.round(h.x), h.y - s * up)).find(Boolean)
+      if (!rope) return null
+      h.hold = { kind: 'rope', travel: 0, ...rope }
       // On a rope she comes to its middle by herself.
-      h.x = leftOf(colOf(place.x)) + size / 2
+      h.x = rope.x
     }
     if (place.kind === swim) h.swimming = true
     if (place.kind !== stand) return h
@@ -172,22 +132,30 @@ export function walker(
   function again(h) {
     const one = copy(h)
     w.hero = one
+    near(one)
     if (tools) w.gear.drop(one)
     return one
   }
 
   /** One step. Returns false when it hurt. */
   function step(h, input) {
+    near(h)
     w.time += dt
     w.ticks++
-    gone(h)
     if (tools && !w.gear.press(h, input, dt) && input.use) w.gear.use(h)
     walk(w, h, input, dt)
     if (tools) w.gear.after(h, input, dt)
     if (stings(h)) w.danger(h)
     if (hurt) return false
     brush(h)
-    if (!h.hold && !h.low && !(h.grip > 0) && plane.rope(Math.round(h.x), h.y - palms)) meet(hang, h)
+    if (
+      !load &&
+      !h.hold &&
+      !h.low &&
+      !(h.grip > 0) &&
+      ropeAt(w, Math.round(h.x), h.y - sense(h) * palms)
+    )
+      meet(hang, h)
     return true
   }
 
@@ -197,6 +165,7 @@ export function walker(
    * the same.
    */
   function follow(h, keys, { most = tools ? 1500 : 420, leaving = null, calm = 0 } = {}) {
+    if (!h) return
     logs.push((log = []))
     let square = h.ground ? spotOf(h) : null
     let best = null
@@ -229,7 +198,7 @@ export function walker(
         }
         aloft = true
         // From `calm` on she holds the same keys until she lands.
-        if (n >= calm && h.vy > 0 && before(h, now, n % 3 === 0)) return
+        if (n >= calm && h.vy * sense(h) > 0 && before(h, now, n % 3 === 0)) return
         continue
       }
       const spot = spotOf(h)
@@ -247,8 +216,8 @@ export function walker(
     }
     settle()
   }
-  const spotOf = (h) => colOf(h.x) * 65536 + rowOf(h.y - 1)
-  const place = (h) => ({ x: h.x, y: h.y, low: h.low, ground: h.ground })
+  const spotOf = (h) => colOf(h.x) * 65536 + rowOf(h.turned ? h.y : h.y - 1)
+  const place = (h) => ({ x: h.x, y: h.y, low: h.low, ground: h.ground, turned: h.turned })
   // How far from the middle of its square a place is.
   const offset = (p) => Math.abs(p.x - leftOf(colOf(p.x)) - size / 2)
 
@@ -293,7 +262,7 @@ export function walker(
   const float = (h, steer) => {
     let open = false
     const keys = (n, now) => {
-      const press = n > 0 && !open && now.vy > 0
+      const press = n > 0 && !open && now.vy * sense(now) > 0
       open ||= press
       return side(steer(n), { jump: n === 0 || press, held: true })
     }
@@ -307,7 +276,11 @@ export function walker(
         if (!h || h.low) return
         leap(h, steer(d), full, hard ? Infinity : 40)
       }
-      for (const held of hard ? [5, 16, 24] : [10]) leap(body(at), () => d, held)
+      for (const held of hard ? [5, 16, 24] : [10]) {
+        // What moves under her may have left her place between two tries.
+        const h = body(at)
+        if (h) leap(h, () => d, held)
+      }
       if (!hard) continue
       // From the far ends of her square, for whatever is only just in reach.
       for (const u of [-7, 7]) {
@@ -327,10 +300,12 @@ export function walker(
   function climbing(at, off) {
     for (const keys of [{ up: true }, { down: true }]) {
       const h = body(at)
-      const from = rowOf(h.y - palms)
+      if (!h) return
+      const hands = () => rowOf(h.y - sense(h) * palms)
+      const from = hands()
       for (let n = 0; n < 40; n++) {
         if (!step(h, keys)) break
-        if (h.hold && rowOf(h.y - palms) === from) continue
+        if (h.hold && hands() === from) continue
         if (h.hold) meet(hang, h)
         else if (h.ground) meet(stand, place(h))
         else follow(h, () => none)
@@ -409,7 +384,8 @@ export function walker(
       over(at, -1)
       over(at, 1)
       const under = plane.bitsAt(colOf(at.x), rowOf(at.y))
-      if (under & (ledge | climb)) dropThrough(at)
+      if (under & (ledge | climb) || w.floors.length || w.ropes.length || w.boxes.some((b) => b.ledge))
+        dropThrough(at)
       if (differs?.(at)) for (const d of [-1, 1]) lookThrough(at, d)
     },
     /** What she could do from there with the umbrella open. */
@@ -435,6 +411,23 @@ export function walker(
   }
 }
 
+/** The same for whoever has been turned over: room under a roof that is level enough to walk on. */
+export function ceilings(w, land, { cols, rows, bits, lean } = land.sheet) {
+  const list = new Uint8Array(cols * rows)
+  const h = { old: false, dropping: 0, turned: true }
+  for (let r = 1; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      const i = r * cols + c
+      if (bits[i] & (solid | thorn) || !(bits[i - cols] & solid || lean[i - cols] || lean[i])) continue
+      const x = leftOf(land.col0 + c)
+      const y = topOf(land.row0 + r)
+      for (let v = y; v < y + size && !list[i]; v++)
+        for (let u = 0; u < size && !list[i]; u += 2)
+          if (footingAt(w, h, x + u, v) && fits(w, h, x + u, v, crouch)) list[i] = 1
+    }
+  return list
+}
+
 // Whether any square around her is one of a kind, answered by one read.
 function nearAny(land, test, reach) {
   const { cols, rows } = land.sheet
@@ -450,7 +443,10 @@ function nearAny(land, test, reach) {
   if (!any) return () => false
   return (h) => marks[(rowOf(h.y - 1) - land.row0) * cols + colOf(h.x) - land.col0] > 0
 }
-const thorny = (land) => nearAny(land, (i) => land.sheet.bits[i] & thorn, 3)
+const thorny = (land) => {
+  const pages = [...land.pages.values()]
+  return nearAny(land, (i) => pages.some((page) => page.bits[i] & thorn), 3)
+}
 const torn = (land) => {
   const [now, ...others] = land.pages.values()
   const differs = (page, i) => page.bits[i] !== now.bits[i] || page.stuff[i] !== now.stuff[i]
@@ -461,8 +457,8 @@ const torn = (land) => {
  * Every square that could hold her, if only she got there: room to stand or to crawl on something, a rope
  * or water. Asked of the ground as it is painted, because natural floors leave their squares.
  */
-export function goals(w, land) {
-  const { cols, rows, bits, lean } = land.sheet
+export function goals(w, land, sheet = land.sheet) {
+  const { cols, rows, bits, lean } = sheet
   const open = (c, r) => r >= 0 && r < rows && !(bits[r * cols + c] & solid)
   const list = new Uint8Array(cols * rows)
   const h = { old: false, dropping: 0 }

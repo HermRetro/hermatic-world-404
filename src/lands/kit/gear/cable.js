@@ -10,7 +10,7 @@ import { hands as handsOf } from '../../stance.js'
 // For whoever builds a place: two sockets can be joined over nine squares. Off a
 // ledge with a post on it she lets herself down until her feet are ten squares
 // below its foot, and Up brings her back over the edge. How far a swing carries
-// stands with `ring` in parts/sockets.js.
+// stands with `ring` in parts/sockets/ring.js.
 
 /** How long the cable is, and how short she can pull it up. */
 export const longest = 144

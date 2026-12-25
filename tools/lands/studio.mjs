@@ -3,6 +3,7 @@ import { newGame, advance, step } from '../../src/game/index.js'
 import { lands, landPack } from '../../src/stream/rules.js'
 import { pack } from '../../src/stream/library.js'
 import { setTime } from '../../src/nature/simulation.js'
+import { foundOf } from './gear.mjs'
 import bench from 'virtual:bench'
 
 // The workshop page: the real game with a hand on the clock and the camera.
@@ -35,15 +36,18 @@ function hollow({ plane }, land, { left, top, right, bottom }) {
 }
 
 window.studio = {
-  open({ land, x, y, hour = 19.4, weather, found = [], gear = [], on = [], kept = {}, calm = false }) {
+  open(options) {
+    const { land, x, y, hour = 19.4, weather = 'auto', found = [], gear = [], on = [] } = options
+    const { kept = {}, calm = false, change = null } = options
     game = newGame()
     game.started = true
     game.world.reduced = calm || matchMedia('(prefers-reduced-motion: reduce)').matches
-    setTime(game.world, { hour, weather: weather ?? 'auto' })
-    const names = [...found, ...gear.map((one) => 'gear:' + one)]
-    const w = lands().wake(game, { found: names, kept: { [land]: kept } })
+    setTime(game.world, { hour, weather })
+    const w = lands().wake(game, { found: [...found, ...foundOf(gear)], kept: { [land]: kept } })
     if (!w.lands.has(land)) w.raise(bench?.id === land ? bench : landPack(land).default)
     for (const name of on) w.set(w.lands.get(land), name, true)
+    // What the page of the land answers by, before she is there to be in the way.
+    if (change) w.change(w.lands.get(land), change)
     lands().visit(game, { land, x, y })
     scene.hidden = false
     document.querySelector('#fallback').hidden = true

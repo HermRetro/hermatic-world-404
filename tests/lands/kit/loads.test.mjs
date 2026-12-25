@@ -685,3 +685,15 @@ test('A bough that holds from below holds what falls upwards', () => {
   run('', 60)
   assert.equal(it.y - it.h, Math.round(under.kind.floor(under, it.x)))
 })
+
+test('A floor that is only for others holds a stone and lets her fall through', () => {
+  const { w, h, land, run } = open(bench, at(70))
+  const sheet = { floorAt: { kind: 'boards', others: true }, floor: (it) => it.y }
+  const thread = w.add(land, { kind: sheet, w: 160, h: 6, ...at(70, 13) })
+  const it = w.add(land, { ...stone({ id: 'held' }), ...at(68, 12) })
+  place(h, at(72, 12))
+  run('', 200)
+  assert.ok(it.under === thread)
+  assert.equal(it.y, thread.y)
+  assert.equal(h.y, floor)
+})

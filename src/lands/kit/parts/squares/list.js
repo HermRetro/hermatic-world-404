@@ -56,7 +56,7 @@ export const squares = {
   // a board with a wet frog's foot
   'marsh-1': { from: 'brick', lies: ['marsh', -2824, 132], home: ['marsh', -3208, 148] },
   // black water with one light
-  'marsh-2': { from: 'night', lies: ['marsh', -4328, 452], home: ['marsh', -5096, 100] },
+  'marsh-2': { from: 'night', lies: ['marsh', -4264, 452], home: ['marsh', -5096, 100] },
   // four coarse blocks
   'marsh-3': { from: 'brick', lies: ['marsh', -4840, -172], home: ['thumbnail', -6648, -1372] },
   // bark with half a knothole

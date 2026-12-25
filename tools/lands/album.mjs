@@ -5,7 +5,7 @@
 //        [--rooms "0,0 1,2"]     only these, by column and row
 //        [--hours 12,19.4,23]    each room at each of these hours
 //        [--weather rain]        in this weather
-//        [--gear ...] [--found ...] [--on ...] [--kept ...]   as in shoot.mjs
+//        [--gear ...] [--found ...] [--on ...] [--kept ...] [--change ...]   as in shoot.mjs
 //        [--after 2]             seconds the land has lived when its picture is taken
 //        [--size 390x844]        a phone
 //        [--calm]                reduced motion
@@ -17,6 +17,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { gearIn } from './gear.mjs'
 import { studio } from './shoot.mjs'
 
 const { values, positionals } = parseArgs({
@@ -29,6 +30,7 @@ const { values, positionals } = parseArgs({
     found: { type: 'string', default: '' },
     on: { type: 'string', default: '' },
     kept: { type: 'string', default: '{}' },
+    change: { type: 'string' },
     after: { type: 'string', default: '2' },
     size: { type: 'string', default: '1280x720' },
     calm: { type: 'boolean' },
@@ -45,10 +47,11 @@ const wanted = values.rooms?.split(' ').filter(Boolean)
 const start = {
   land,
   weather: values.weather,
-  gear: list(values.gear),
+  gear: gearIn(values.gear),
   found: list(values.found),
   on: list(values.on),
   kept: JSON.parse(values.kept),
+  change: values.change && JSON.parse(values.change),
 }
 const phone = width < height
 const across = phone ? 6 : 3

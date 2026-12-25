@@ -32,6 +32,8 @@ const sliding = 200
 const gentle = 0.2
 // With her feet deeper than this she swims, and the water brakes whatever is faster than she is in it.
 const afloat = 5
+// Up to this speed she bobs at a shore and has not fallen in.
+const bobbing = 140
 const drag = 800
 // So far above its surface a jump out of the water carries her: onto two squares and never onto three.
 const ashore = 2 * size + 3
@@ -120,9 +122,12 @@ const leap = (depth) =>
 
 function swim(h, input, dt, surface) {
   sideways(h, input, dt, 124, 1, null)
-  h.buffer = 0
   const s = sense(h)
   const depth = (h.y - surface) * s
+  // With her toes on a bank under water she is afloat in one step and not in the next: a jump asked for in
+  // between still counts. Somebody who only falls in stays in.
+  const asked = input.jump || (h.buffer > 0 && Math.abs(h.vy) < bobbing)
+  h.buffer = 0
   const dive = (input.down || input.drop) && !h.through
   const target = dive
     ? 112
@@ -130,7 +135,7 @@ function swim(h, input, dt, surface) {
       ? -142
       : clamp((19 - depth) * 6, -80, 80)
   h.vy += clamp(target * s - h.vy, -drag * dt, drag * dt)
-  if (input.jump && depth <= 23) h.vy = -leap(depth) * s
+  if (asked && depth <= 23) h.vy = -leap(depth) * s
 }
 
 function posture(w, h, dt, direction) {
