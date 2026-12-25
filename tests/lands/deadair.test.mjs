@@ -275,7 +275,7 @@ test('With nothing in her hands she comes to what is open, and to nothing else',
   for (const [name, [square]] of Object.entries(guarded)) assert.ok(!found.has(square), name)
   assert.deepEqual(found.never, never)
 })
-const never = ['bell-4', 'big', 'cradle', 'den-cover', 'set-deck', 'store']
+const never = ['bell-4', 'big', 'cradle', 'set-deck', 'store']
 
 test('On the Quiz the gangway ends at a wall: from the ledge no channel leads over to the balcony', () => {
   const { x, y } = at(51, 60)

@@ -36,10 +36,7 @@ function widthAt(row) {
 const slope = Array.from({ length: 5 }, (_, n) => ({
   at: [4, n],
   map: Array.from({ length: 20 }, (_, r) => {
-    const row = n * 20 + r
-    const steps = widthAt(row) > widthAt(Math.max(0, row - 1))
-    const rock = '#'.repeat(widthAt(row) - Number(steps)) + (steps ? '\\' : '')
-    return rock.padEnd(40, '*')
+    return '#'.repeat(widthAt(n * 20 + r)).padEnd(40, '*')
   }),
 }))
 

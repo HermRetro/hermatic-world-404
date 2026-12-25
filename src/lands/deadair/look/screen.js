@@ -51,7 +51,7 @@ export function noise(scene) {
       shade: 1,
       fray,
       hush: still,
-      stays: state.tuned,
+      stays: w.reduced ? 1 : state.tuned,
       drift: still ? [0, 0] : [away(hero.vx), away(hero.vy)],
       written: w.reduced ? 1 : Math.min(1, (w.time - state.turned) / sweep),
       clear: [...calm, ...circles(scene)],
