@@ -93,6 +93,8 @@ function unreached({ goal, reached, over, overhead, brushed }) {
     others: others.filter((one) => !lone(one)).map(([c, r, t]) => c + ',' + r + (t ? ' turned' : '')),
   }
 }
+const lostIn = ({ lost }) =>
+  lost.map(({ i, turned }) => (i % cols) + ',' + Math.floor(i / cols) + (turned ? ' turned' : ''))
 const all = [...Object.keys(shut), ...Object.keys(shutTurned)].sort()
 
 test('With nothing in her hands she gets everywhere that is not shut on purpose, and home again', () => {
@@ -100,7 +102,7 @@ test('With nothing in her hands she gets everywhere that is not shut on purpose,
   const { names, others } = unreached(result)
   assert.deepEqual(others, [])
   assert.deepEqual(names, all)
-  assert.deepEqual(result.lost, [])
+  assert.deepEqual(lostIn(result), [])
   assert.deepEqual(
     result.missed.map((it) => it.name),
     ['long-dive'],
@@ -110,7 +112,7 @@ test('With nothing in her hands she gets everywhere that is not shut on purpose,
 for (const gear of [['handheld'], ['cable'], ['umbrella'], ['handheld', 'cable', 'umbrella']])
   test('Whoever comes in through the well is caught nowhere with ' + gear.join(', '), () => {
     const result = explore(underside, { gear, from: [x(19), y(3)] })
-    assert.deepEqual(result.lost, [])
+    assert.deepEqual(lostIn(result), [])
     assert.deepEqual(unreached(result).others, [])
   })
 
