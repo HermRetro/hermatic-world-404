@@ -32,7 +32,7 @@ const cuckooDrum = drum({
   map: cuckooMap,
   corner: [173, 43],
   follow: (w) => Math.floor(w.sky.clock()) % 4,
-  up: 'cuckoo-up',
+  sets: 'cuckoo-up',
   shafts: [[178, 37, 181, 42]],
   art: cuckoo,
 })
