@@ -12,11 +12,14 @@ const looks = {
   },
   /** A root out of the roof that has grown round what it holds. */
   root(b, x, top, foot) {
-    for (let y = top - 8; y < foot + 30; y++) {
+    const [from, to] = [top - 8, foot + 30]
+    for (let y = from; y < to; y++) {
       const part = (y - top) / (foot - top)
       const half = 5 + 3 * Math.abs(2 * part - 0.9) ** 2.4
       const at = R(x + 4 * Math.sin(y * 0.05 + x) + 2 * Math.sin(y * 0.13))
-      const wide = R(Math.min(half, 11))
+      // It goes into the rock with a round end, not with a cut one.
+      const end = Math.sqrt(Math.min(1, (Math.min(y - from, to - y) + 1) / 16))
+      const wide = Math.max(1, R(Math.min(half, 11) * end))
       b.d(ink, at - wide - 1, y, 2 * wide + 2, 1)
       b.d('#54303f', at - wide, y, 2 * wide, 1)
       b.d('#7b4442', at - wide, y, R(wide * 1.3), 1)

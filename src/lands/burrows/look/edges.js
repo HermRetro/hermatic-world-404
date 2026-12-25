@@ -19,41 +19,49 @@ function wallAt(land, s) {
   return look.backs[room?.back] ?? look.back
 }
 
+const near = [-2, -1, 0, 1, 2]
+const around = near.flatMap((dr) => near.map((dc) => [dc, dr]))
+/** How far a pixel of the middle square is from the nearest of some others. */
+const away = (u, v, squares) => {
+  let least = 60
+  for (const [dc, dr] of squares) {
+    const x = Math.max(dc * 16 - u, 0, u - dc * 16 - 15)
+    const y = Math.max(dr * 16 - v, 0, v - dr * 16 - 15)
+    least = Math.min(least, Math.hypot(x, y))
+  }
+  return least
+}
+
 /** The wall behind a room breaks off in the open squares beside it. */
 export function torn(b, s, k, { land }) {
   if (!(s.flags & k.air)) return
-  const isWall = (dc, dr) => s.open(dc, dr) && !s.is(dc, dr, k.air)
+  const walls = around.filter(([dc, dr]) => s.open(dc, dr) && !s.is(dc, dr, k.air))
+  if (!walls.some(([dc, dr]) => Math.abs(dc) < 2 && Math.abs(dr) < 2)) return
+  const rock = around.filter(([dc, dr]) => !s.open(dc, dr))
   const wall = wallAt(land, s)
   const [left, top] = [s.x - 8, s.y]
-  const dot = (x, y) => b.d(css(wall.tone(x, y, 60)), x, y, 1, 1)
-  for (const side of [-1, 1]) {
-    if (!isWall(side, 0)) continue
-    for (let v = 0; v < 16; v++) {
-      const reach = R(Math.min(15, ragged(top + v, left, 13)))
-      for (let n = 0; n < reach; n++) dot(side < 0 ? left + n : left + 15 - n, top + v)
-      b.d(inkish, side < 0 ? left + reach : left + 14 - reach, top + v, 2, 1)
-    }
-  }
-  for (const side of [-1, 1]) {
-    if (!isWall(0, side)) continue
+  for (let v = 0; v < 16; v++)
     for (let u = 0; u < 16; u++) {
-      const reach = R(Math.min(15, ragged(left + u, top, 13)))
-      for (let n = 0; n < reach; n++) dot(left + u, side < 0 ? top + n : top + 15 - n)
-      b.d(inkish, left + u, side < 0 ? top + reach : top + 14 - reach, 1, 2)
+      const [x, y] = [left + u, top + v]
+      // Rough in both directions, so that a corner is no corner any more.
+      const reach = 15 * drift(x * 0.09, y * 0.09, 21) + 1.4 * Math.sin(x * 0.8 + y * 0.5)
+      const far = away(u, v, walls)
+      if (far > reach + 2) continue
+      b.d(far > reach ? inkish : css(wall.tone(x, y, away(u, v, rock))), x, y, 1, 1)
     }
-  }
 }
 
-// Roots, moss and wool lie over the earth, never the other way round.
-const over = (a, z) => a > 3 && z === 1
+// Roots, moss and wool lie over the earth, and his blanket over him: never the other way round.
+const over = (a, z) => (z === 1 && a > 3) || (a === 4 && z > 4)
 
-/** What grows lies over the earth beside it with an uneven edge. */
+/** What lies on top has an uneven edge. */
 export function seams(b, s, k, { land }) {
-  if (!(s.flags & k.solid) || s.stuff !== 1) return
+  if (!(s.flags & k.solid) || (s.stuff !== 1 && s.stuff < 5)) return
   const { sheet, look, col0, row0 } = land
   const stuffAt = (dc, dr) =>
     s.is(dc, dr, k.solid) ? sheet.stuff[(s.row + dr - row0) * sheet.cols + s.col + dc - col0] : 0
   const [left, top] = [s.x - 8, s.y]
+  const lit = !s.is(0, -1, k.solid)
   for (const [dc, dr] of [
     [-1, 0],
     [1, 0],
@@ -70,9 +78,16 @@ export function seams(b, s, k, { land }) {
       for (let m = 0; m < reach + 2; m++) {
         const u = dc ? (dc < 0 ? m : 15 - m) : n
         const v = dr ? (dr < 0 ? m : 15 - m) : n
-        b.d(m < reach ? css(tone(left + u, top + v, 40, 40, 40)) : inkish, left + u, top + v, 1, 1)
+        b.d(
+          m < reach ? css(tone(left + u, top + v, lit ? v : 40, 40, 40)) : inkish,
+          left + u,
+          top + v,
+          1,
+          1,
+        )
       }
     }
   }
 }
-torn.across = torn.along = seams.across = seams.along = 1
+torn.across = torn.along = 2
+seams.across = seams.along = 1

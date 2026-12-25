@@ -22,12 +22,13 @@ const swelling = {
     const left = R(it.x - it.w / 2)
     for (let x = left; x < it.x + it.w / 2; x++) {
       const y = swelling.floor(it, x, w)
-      const deep = it.homeY + 15 - y
-      if (deep < 16) continue
+      if (y >= it.homeY) continue
+      const deep = it.homeY + 34 - y
       // The seams move with him, the way a blanket does.
       const wave = R(2 * Math.sin(x * 0.11) + 1.4 * Math.sin(x * 0.31))
       const tuft = speck(x >> 1, 0, 7) < 0.4 ? 2 : 0
-      b.d('#3d4a50', x, y, 1, deep)
+      b.d('#2b2f45', x, y, 1, deep)
+      b.d('#3d4a50', x, y, 1, Math.min(deep, 30 + 2 * wave))
       b.d('#56685a', x, y, 1, Math.min(deep, 19 + wave))
       b.d('#7d8a63', x, y, 1, Math.min(deep, 11 + wave))
       b.d('#b3ab70', x, y - tuft, 1, 5 + tuft + (wave > 1 ? 1 : 0))
