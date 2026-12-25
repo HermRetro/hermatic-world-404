@@ -4,6 +4,8 @@ import { lamp } from '../../kit/parts/lamps/lamp.js'
 import { toy } from '../../kit/parts/toy.js'
 import { at } from '../../kit/place.js'
 import { prompts } from '../../words.js'
+import { fallen } from '../life/heronpicture.js'
+import { onlyIf } from '../life/onlyif.js'
 import { boards, faded, lying, standing } from './wood.js'
 
 // A dry mill. It grinds nothing, and on its walls hang people as Osa sees them.
@@ -64,18 +66,6 @@ const millstones = toy({
 // ---- people, each drawn as a boat
 
 const folk = {
-  /** A narrow one with a bow in her hair and headphones. */
-  her(b) {
-    b.line(pen, 6, 18, 11, 23)
-    b.line(pen, 11, 23, 26, 23)
-    b.line(pen, 26, 23, 31, 18)
-    b.line(pen, 5, 18, 32, 18)
-    b.line(pen, 18, 18, 18, 7)
-    b.disk(pen, 18, 8, 5, 5)
-    b.disk(paper[2], 19, 9, 3, 3)
-    b.d(pen, 18, 9)
-    b.d(pen, 21, 9)
-  },
   /** Broad, with a hat for a sail. */
   broad(b) {
     b.d(pen, 4, 17, 29, 1)
@@ -205,12 +195,16 @@ const corner = decor({
 })
 
 export const mill = [
-  at(265, 13, { ...millstones, dx: 4 }),
-  at(267, 13, sketch('her', { dy: -42, dx: 4 })),
-  at(271, 14, sketch('broad', { dy: -16, dx: 2 })),
+  at(265, 13, { ...millstones, dx: -4 }),
+  // The heron takes it down with her when she falls.
+  at(
+    272,
+    14,
+    onlyIf((w) => !fallen(w), sketch('broad', { dy: -16, dx: 2 })),
+  ),
   at(264, 20, sketch('pair', { dy: -48, dx: -8 })),
   at(266, 20, sketch('mole', { dy: -40, dx: 4, tilt: 1 })),
-  at(273, 17, sketch('sunk', { dy: -14 })),
+  at(273, 17, sketch('sunk', { dy: -14, dx: 10 })),
   at(276, 20, { kind: corner, w: 10, h: 144, dx: 6 }),
   at(264, 20, { kind: sacks, w: 56, h: 38 }),
   at(270, 27, { kind: marks, w: 26, h: 58, dx: -14 }),

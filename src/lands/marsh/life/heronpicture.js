@@ -108,20 +108,22 @@ const kind = {
       }
       return
     }
-    // It leans on the wall below, where it came to lie.
+    // It leans on the wall below, on the shelf where it came to lie.
     const u = Math.min(1, (w.time - it.fell) / falls)
     heron(
       b.ctx,
-      x + (w.reduced ? 0 : R(9 * Math.sin(u * 7) * (1 - u))) + R(34 * u),
-      up + R((y - up) * u * u),
+      x + (w.reduced ? 0 : R(9 * Math.sin(u * 7) * (1 - u))) + R(50 * u),
+      up + R((y + 64 - up) * u * u),
     )
   },
 }
 
-const fallen = (w) => w.found.has('marsh/heron-picture')
-/** Both drawings with what is written under them. */
+/** Whether the heron has come down. */
+export const fallen = (w) => w.found.has('marsh/heron-picture')
+/** Both drawings with what is written under the first of them. */
 export const heronPicture = [
   { id: 'heron-picture', kind, w: wide, h: 74, free: true },
-  onlyIf((w) => !fallen(w), label({ text: labels.stilt, look: 'card', up: 12 })),
-  onlyIf(fallen, label({ text: labels.boat, look: 'card', up: 4, width: 96 })),
+  onlyIf((w) => !fallen(w), label({ text: labels.stilt, look: 'card', up: 10, dx: 22 })),
 ]
+/** What is written under the second one. */
+export const boatLabel = onlyIf(fallen, label({ text: labels.boat, look: 'card', up: 4, width: 84 }))

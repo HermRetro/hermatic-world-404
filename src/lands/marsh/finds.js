@@ -3,7 +3,6 @@ import { note } from '../kit/parts/notes/note.js'
 import { sign } from '../kit/parts/notes/sign.js'
 import { square } from '../kit/parts/squares/square.js'
 import { drawn } from '../kit/text/pages.js'
-import { broken } from '../kit/text/write.js'
 import { at } from '../kit/place.js'
 import drawings from './drawings.js'
 import { boot } from './life/boot.js'
@@ -12,7 +11,7 @@ import { tinDuck } from './life/duck.js'
 import { fifthGhost, rideCount } from './life/fifthghost.js'
 import { dancers, draughts } from './life/hares.js'
 import { fogFair } from './life/fogfair.js'
-import { heronPicture } from './life/heronpicture.js'
+import { boatLabel, heronPicture } from './life/heronpicture.js'
 import { lampGuest } from './life/lampguest.js'
 import { lily } from './life/lily.js'
 import { freeHook, lookers } from './life/lookers.js'
@@ -47,6 +46,7 @@ const secrets = [
   at(281, 27, lily({ to: 15 })),
   at(294, 52, boot({ way: [[297, 53], [303, 53], [308, 51], [313, 50], [331, 50]] })), // prettier-ignore
   at(268, 13, heronPicture),
+  at(271, 14, { ...boatLabel, dx: 9 }),
   at(8, 23, lampGuest),
   at(132, 55, fifthGhost),
   rideCount,
@@ -69,7 +69,12 @@ const prizes = [
 
 const boards = [
   at(339, 27, sign({ id: 'road-sign', text: signs.road, points: -1, up: 46 })),
-  at(259, 27, sign({ id: 'yard-sign', text: broken(signs.yard) })),
+  // On the front of the mill, clear of the mouth the moles come out of.
+  at(
+    264,
+    27,
+    sign({ id: 'yard-sign', text: signs.yard, look: 'panel', stuff: 'wood', up: 78, font: 'small' }),
+  ),
   at(249, 33, sign({ id: 'well-sign', text: signs.well, look: 'panel', up: 4, font: 'small' })),
   at(86, 46, sign({ id: 'cloakroom-sign', text: signs.cloakroom, look: 'panel', up: 78 })),
   at(216, 45, sign({ id: 'cabin-sign', text: signs.ticketCabin, up: 9, dx: 8, free: true })),
