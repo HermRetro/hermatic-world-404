@@ -23,6 +23,7 @@ const R = Math.round
 // Where her hands are in the drawing that is shown, for `hands`.
 const shown = new WeakMap()
 const atRest = { front: [7, 27], back: [12, 27], load: [middle, 4], tilt: 0 }
+const onRails = { ...atRest, front: [4, 18], back: [19, 23] }
 
 /**
  * Where her hands are in the picture that is shown, in world pixels:
@@ -183,8 +184,7 @@ export function stances() {
     if (h.swimming) return postured.afloat(w, h, still)
     if (h.low) return postured.low(w, h, still, last.name)
     if (h.sliding && h.ground && Math.abs(h.vx) > 40) return postured.slide(h, still)
-    if (h.climbing)
-      return h.climbing.access === 'lift' || g.room?.slope ? plain : postured.climb(null, h, still)
+    if (h.climbing) return { ...plain, at: onRails }
     if (h.gliding && !h.ground) return postured.gliding(still)
     const next = afoot(w, h, still)
     if (!once) return next
@@ -206,7 +206,7 @@ export function stances() {
     return h.wears ? { ...next, pose: dressed(next.pose ?? poseLike(h, still), h.wears) } : next
   }
   function poseLike(h, still) {
-    return h.climbing ? postured.climb(null, h, still).pose : postured.standing(still)
+    return h.climbing ? postured.climb(h.y, still).pose : postured.standing(still)
   }
 
   // What comes after her: hair, skirt and load.

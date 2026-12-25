@@ -146,7 +146,8 @@ export function postures() {
         return { name: 'crank', pose: as.crank(Math.floor((((u % 1) + 1) % 1) * 16) / 16) }
       }
       case 'hang':
-        return { name: 'hang', pose: hanging(h, still) }
+      case 'swing':
+        return { name: 'hang', pose: hanging(h, by.stance, still) }
       case 'glide':
         return { name: 'glide', pose: as.glide(R(sway)) }
       case 'climb':
@@ -159,8 +160,8 @@ export function postures() {
   }
 
   // Quick on a swing she throws her legs ahead and tucks them behind her.
-  function hanging(h, still) {
-    if (h.hold?.x === undefined) return as.hang(R(sway))
+  function hanging(h, stance, still) {
+    if (stance === 'hang' && h.hold?.x === undefined) return as.hang(R(sway))
     if (still || Math.abs(speed) < 90) return as.swing(R(sway), slopeOf(h))
     return as.pump(R(clamp(-sway / 3, -1, 1) * 4) / 4, slopeOf(h))
   }
@@ -194,7 +195,7 @@ export function postures() {
     low,
     slide,
     afloat,
-    climb: ropes.pose,
+    climb: ropes.climb,
     held,
     aboard,
     gliding,

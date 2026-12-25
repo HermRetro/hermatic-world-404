@@ -1,10 +1,12 @@
 import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { shiftY } from '../../body.js'
-import { looks, rope, roofOver, spring } from '../movers/machinery.js'
+import { floorUnder, looks, rope, roofOver, spring } from '../movers/machinery.js'
 import { prompts } from '../../../words.js'
 
 const R = Math.round
+// So far its end hangs below the handle, to her hands, where the floor leaves room for it.
+const long = 20
 const mint = '#86ffdc'
 
 function pull(it, w) {
@@ -24,6 +26,7 @@ const cordKind = {
     it.roof = roofOver(w, it.homeX, it.homeY + 4) ?? it.homeY
     it.rest = it.homeY + it.long * size
     it.y = it.rest
+    it.floor = floorUnder(w, it.x, it.rest, 4) ?? it.rest + 64
     it.stretch = it.stretchV = it.left = it.sway = 0
   },
   prompt: (it, w) => (it.keep && w.on(it.land, it.sets) ? null : prompts.pull),
@@ -42,7 +45,7 @@ const cordKind = {
     // Her weight draws it down and it lets her go again.
     h.hold = {
       kind: 'cord',
-      stance: 'hang',
+      stance: 'swing',
       step(her, input, dt) {
         spent += dt
         it.stretch = Math.min(14, it.stretch + 50 * dt)
@@ -70,6 +73,7 @@ const cordKind = {
   },
   paint(it, b, w) {
     const { x, roof, y } = it
+    const tail = Math.max(1, Math.min(long, R(it.floor - y) - 5))
     const on = !!w.on(it.land, it.sets)
     const aside = w.reduced ? 0 : it.sway
     const c = looks[it.style]
@@ -89,8 +93,9 @@ const cordKind = {
     b.d(c.base, u - 3, y - 10, 7, 6)
     b.d(on ? mint : c.light, u - 3, y - 10, 5, 3)
     b.d(on ? '#eafff6' : c.rim, u - 3, y - 10, 5, 1)
-    b.d(ink, u - 3, y - 4, 7, 5)
-    for (const k of [-2, 0, 2]) b.d(k ? '#d48a59' : peach, u + k, y - 3, 1, 3)
+    rope(b, u, y - 4, y + tail, 7)
+    b.d(ink, u - 3, y + tail - 2, 7, 5)
+    for (const k of [-2, 0, 2]) b.d(k ? '#d48a59' : peach, u + k, y + tail - 1, 1, 3)
   },
 }
 

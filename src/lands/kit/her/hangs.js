@@ -36,7 +36,14 @@ export function hangs() {
     return !h.hold.thing && !!w?.plane.boards(h.x, Math.floor((h.y - 4) / 16) * 16 + 4, h.old)
   }
 
+  function at(u, still, ends, face) {
+    const turns = still ? 4 : 24
+    return { name: 'climb', pose: climbing(Math.floor((u - Math.floor(u)) * turns) / turns, ends, face) }
+  }
+
   return {
+    /** On something of which only her height on it is known. */
+    climb: (y, still) => at((rung - y) / pull, still),
     follow(h, dt) {
       clock += dt
       const by = (h.y - y) * sense(h)
@@ -47,8 +54,8 @@ export function hangs() {
     },
     pose(w, h, still) {
       const s = sense(h)
-      const at = h.hold?.thing ? h.y - h.hold.top : h.y
-      const u = (-s * (at - rung)) / pull
+      const high = h.hold?.thing ? h.y - h.hold.top : h.y
+      const u = (-s * (high - rung)) / pull
       const ends = [endOf(w, h), 99]
       if (clock - went > settles) {
         down = 0
@@ -56,11 +63,7 @@ export function hangs() {
       }
       if (down > slips && !runged(w, h))
         return { name: 'slip', pose: sliding(still || Math.floor(clock * 9) % 2 ? 0 : 1) }
-      const turns = still ? 4 : 24
-      return {
-        name: 'climb',
-        pose: climbing(Math.floor((u - Math.floor(u)) * turns) / turns, ends, down ? 'down' : 'up'),
-      }
+      return at(u, still, ends, down ? 'down' : 'up')
     },
   }
 }
