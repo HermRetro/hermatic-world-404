@@ -1,3 +1,5 @@
+import deep from './rooms/deep.js'
+
 // Once he has turned over he lies on his side with his face to the wall: a shoulder like a hill, a hip, an open
 // hand, and no sleeve any more in the way to the drop.
 const [from, to] = [6, 121]
@@ -37,6 +39,11 @@ const surface = [
 ]
 const rowAt = (col) => surface.filter(([first]) => first <= col).at(-1)[1]
 const stuffAt = (col) => (col < 33 ? '@' : col < 35 ? '+' : col < 99 || col > 115 ? '&' : '+')
+// Where one looks past him into the bedchamber, one still does.
+const beyond = (col) => {
+  const room = deep.find(({ at }) => at[0] === Math.floor(col / 40) && at[1] === 4)
+  return room?.map.trim().split('\n')[87 - 80][col % 40] === ':'
+}
 // The roof hangs too low for a shoulder.
 const lifted = (col, row) => row === 84 && (col === 32 || col === 33)
 
@@ -51,7 +58,9 @@ const map = Array.from({ length: bottom - top + 1 }, (_, n) => {
         ? '#'
         : stuffAt(col)
       : lifted(col, row) || row >= Math.min(now, 87)
-        ? '.'
+        ? beyond(col) && row >= 87
+          ? ':'
+          : '.'
         : ' '
   }
   return line
