@@ -5,7 +5,7 @@ import { toy } from '../../kit/parts/toy.js'
 import { prompts } from '../../words.js'
 import { emit } from '../../../lighting/lights.js'
 import { ribbon, whirl } from '../parts/flutter.js'
-import { block, blue, brass, cup, dark, green, pale, piece, red, steel, trestle, wood } from './wood.js'
+import { block, blue, brass, cup, dark, green, pale, piece, red, steel, wood } from './wood.js'
 
 // Old Hollow from its roots to the Eye, and the heaps of needles on both sides of it. What is lost up there arrives
 // here some time.
@@ -81,18 +81,17 @@ const bucket = toy({
   },
 })
 
-/** On the step in the trunk where one gets out of breath there is a stool, a cup and a candle end. */
+/** On the step in the trunk where one gets out of breath there is a cup and a candle end. */
 const rest = piece(
-  34,
-  24,
+  16,
+  14,
   (b, w, h) => {
-    trestle(b, 2, h - 9, 16, 9, wood, 3)
-    cup(b, 21, h, blue)
-    block(b, 27, h - 6, 4, 6, pale)
+    cup(b, 1, h, blue)
+    block(b, 10, h - 6, 4, 6, pale)
   },
   {
-    light: { x: 11, y: -8, radius: 34, color: '#ffbe74', power: 0.5 },
-    live: (b, x, y, t) => b.d('#fff3bb', x + 28, y + 15 - (R(t * 4) % 2), 2, 3),
+    light: { x: 4, y: -8, radius: 34, color: '#ffbe74', power: 0.5 },
+    live: (b, x, y, t) => b.d('#fff3bb', x + 11, y + 5 - (R(t * 4) % 2), 2, 3),
   },
 )
 
@@ -238,7 +237,7 @@ export const atTrunk = [
   at(56, 69, { ...marks(1, 8), free: true, dx: -14 }),
   at(47, 57, { ...marks(9, 6), free: true, dx: 14 }),
   at(55, 48, { ...marks(15, 4), free: true, dx: -6 }),
-  at(55, 52, { ...rest, dx: 0 }),
+  at(56, 52, { ...rest, dx: 4 }),
   at(46, 73, { ...brooms, dx: 2 }),
   at(51, 73, { ...damp, free: true, dx: 0, dy: -6 }),
   // The bridge through the Eye.

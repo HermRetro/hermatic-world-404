@@ -37,7 +37,7 @@ const front = art.sprite(44, 78, (b) => {
 export const hoist = ride({
   w: 42,
   h: 78,
-  word: 'Pull the peg',
+  word: 'Pull peg',
   call: 'Whistle',
   stance: 'stand',
   seat: { y: 4 },

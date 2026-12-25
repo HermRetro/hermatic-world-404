@@ -17,6 +17,6 @@ export const curtainPuzzle = [
   pile,
   at(15, 28, windDoor({ id: 'wind-door', waits: 'curtain', dx: -8 })),
   // Behind it nothing stirs. Who makes the wind is painted on the wall, and a corner of it has come off.
-  at(8, 28, mural({ id: 'mural', dx: 8, dy: -18 })),
+  at(8, 28, mural({ id: 'mural', since: 'curtain', dx: 8, dy: -18 })),
   at(6, 28, skySquare({ sky: 'wind' })),
 ].flat()

@@ -46,7 +46,7 @@ const hammock = toy({
   does: (it, w) => void w.noise('rope', it.x, it.y - 30, { volume: 0.6 }),
   paint(b, x, y, u, it, t) {
     const out = R((u ? 7 * S(u * 16) * (1 - u) : 0) + S(t * 0.8))
-    for (const [from, to] of [[-24, -25], [24, 25]]) b.line('#d48a59', x + from, y - 74, x + to + out, y - 14, 1)
+    for (const [from, to, up] of [[-24, -25, 98], [24, 25, 82]]) b.line('#d48a59', x + from, y - up, x + to + out, y - 14, 1)
     block(b, x - 27 + out, y - 14, 54, 5, wood)
     block(b, x - 24 + out, y - 19, 48, 5, pale)
     block(b, x - 10 + out, y - 21, 33, 8, blue)

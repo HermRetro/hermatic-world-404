@@ -11,7 +11,8 @@ const straw = ['#7a3f45', '#c57351', '#efa855', '#ffcc87']
 const skep = decor({
   w: 52,
   h: 56,
-  layer: -1,
+  // Behind the square hole in it, which lies on -4.
+  layer: -5,
   paint(b, w, h) {
     // A stool with three legs, one of them on a wedge.
     b.d(ink, 1, h - 16, 50, 6)

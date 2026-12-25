@@ -114,7 +114,7 @@ export const below = [
   // Lost Property.
   at(114, 67, { kind: shelf, id: 'for-later', free: true, w: 60, h: 20, dx: 8, dy: 0 }),
   at(114, 67, sign({ id: 'shelf-sign', text: signs.shelf, look: 'panel', up: 24, dx: 8 })),
-  at(112, 73, sign({ id: 'counter-sign', text: signs.counter, look: 'panel', up: 30, dx: 26 })),
+  at(112, 73, sign({ id: 'counter-sign', text: signs.counter, look: 'panel', up: 38, dx: 36 })),
   at(110, 64, { kind: pillowKind, w: 26, h: 18 }),
   at(110, 64, odd(odds.canopy)),
   at(109, 64, label({ id: 'pillow-tag', text: labels.pillow, look: 'tag', up: 8, dx: -10 })),

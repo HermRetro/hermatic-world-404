@@ -256,10 +256,11 @@ const tools = piece(66, 34, (b) => {
 export const atCorner = [
   // Above and beside the boards, from the gap to the hive.
   at(117, 35, ribbon({ up: 24, dx: 5 })),
-  at(121, 35, bunting({ w: 236, up: 78, sag: 9, first: 1, dx: 52, pole: true })),
+  // Its line is tied to the stick of the wheel, low enough to hang in the draught.
+  at(121, 35, bunting({ w: 246, up: 60, sag: 7, first: 1, dx: 57, pole: true })),
   at(122, 35, { ...smoker, dx: 4 }),
   at(119, 35, { kind: wash, w: 54, h: 20, dx: 6 }),
-  at(132, 35, whirl({ up: 52, r: 11, first: 0, dx: 4 })),
+  at(132, 35, whirl({ up: 63, r: 11, first: 0, dx: 4 })),
   at(120, 38, { ...pots(0), free: true, dy: 12 }),
   at(128, 38, { kind: honey, w: 46, h: 44, free: true, dy: 16 }),
   // In the lee of the Fork.

@@ -145,13 +145,9 @@ export const street = [
   balcony,
   at(145, 35, { kind: post, w: 10, h: 46, dx: 6 }),
   at(145, 35, note({ id: 'page:nell-4', lies: 'pinned', dx: 6 })),
-  at(118, 35, sign({ id: 'notice', text: broken(signs.notice), look: 'board' })),
+  at(117, 35, sign({ id: 'notice', text: broken(signs.notice), look: 'board' })),
   at(130, 35, { kind: stamp, id: 'stamp', w: 12, h: 14, free: true }),
-  at(
-    109,
-    35,
-    sign({ id: 'menu', text: prints.menu, stuff: 'pale', font: 'small', up: 20, layer: 2, dx: 6 }),
-  ),
+  at(109, 35, sign({ id: 'menu', text: prints.menu, stuff: 'pale', up: 20, layer: 2, dx: 6 })),
   at(
     4,
     4,

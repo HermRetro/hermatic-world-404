@@ -8,6 +8,7 @@ import { arrival } from '../parts/arrival.js'
 import { boot, nail } from '../parts/boot.js'
 import { dents } from '../parts/dents.js'
 import { finches } from '../parts/finches.js'
+import { homing } from '../parts/homing.js'
 
 // Four times the same sentence, and every time it means something else: what stays, flies.
 
@@ -20,6 +21,7 @@ const joke = [
 // 2. First Weights: the stone goes and she is the boot. Older dents in the moss tell where stones end up.
 const weights = [
   at(155, 49, stone({ id: 'weight', dx: -4, solid: false, seat: 14 })),
+  at(155, 49, homing({ of: 'weight' })),
   at(156, 56, dents({ id: 'dents' })),
   at(160, 44, arrival({ id: 'ledge', sets: 'ledge', wide: 8, dx: 8, art: heel })),
   at(161, 44, lamp({ look: 'storm', when: 'ledge' })),

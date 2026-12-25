@@ -1,4 +1,4 @@
-import { decor } from '../../kit/paint/decor.js'
+import { still } from '../../kit/paint/decor.js'
 
 // On the wall of the room behind the Wind Door: how wind is made. A small old woman shakes a tablecloth out of a
 // window, and half the sky is on it.
@@ -50,10 +50,22 @@ const paint = (b, w, h) => {
   disk('#d48a59', 70, 66, 2, 3)
 } // prettier-ignore
 
-/** Painted on the wall; its square is the floor under it. */
-export const mural = (more) => ({
-  kind: decor({ w: 144, h: 84, paint, layer: -4 }),
-  w: 144,
-  h: 84,
-  ...more,
-})
+const draw = still(144, 84, paint)
+const kind = {
+  layer: -4,
+  start(it, w) {
+    it.seen = w.on(it.land, it.since) ? 1 : 0
+  },
+  step(it, w, dt) {
+    if (w.on(it.land, it.since)) it.seen = Math.min(1, it.seen + dt / 3)
+  },
+  paint(it, { ctx }) {
+    if (!it.seen) return
+    ctx.globalAlpha = it.seen
+    draw(ctx, it.x, it.y)
+    ctx.globalAlpha = 1
+  },
+}
+
+/** Painted on the wall; its square is the floor under it. It comes out of the dark after the signal `since`. */
+export const mural = (more) => ({ kind, w: 144, h: 84, ...more })

@@ -3,11 +3,12 @@ import { bootTones, upright } from '../parts/boot.js'
 import { airs } from '../look/distance.js'
 
 // Long before one can get there one sees it from below: a nest on the highest tree there is, and against the evening
-// something with a round back and a crooked handle that somebody has hung up to dry.
+// something red with a round back and a short stick that somebody has hung up to dry.
 const R = Math.round
 const S = Math.sin
 const { body, shade, rim } = airs.far
-const black = '#171433'
+// The colours of the gift in the nest, with the evening behind them.
+const [red, gold, shadow, dark] = ['#8f3b50', '#d99a5e', '#5c2840', '#171433']
 
 const act = {
   name: 'earlysight',
@@ -30,17 +31,19 @@ const act = {
     if (w.found.has('gear:umbrella')) return plot({ d }, upright, bootTones, x - 5, y - 22)
     const lean = w.reduced ? 0 : R(1.4 * S(t * 1.1))
     // It hangs open from the line, and the evening comes through its cloth from behind.
-    d(black, x, y - 24, 2, 5)
-    for (let v = 0; v < 12; v++) {
-      const half = [3, 6, 9, 11, 12, 13, 14, 14, 15, 15, 15, 14][v]
+    d(dark, x, y - 24, 2, 4)
+    // The same red cloth with its gold panel and the same short stick as up there.
+    for (let v = 0; v < 13; v++) {
+      const half = [3, 6, 9, 11, 12, 13, 14, 14, 15, 15, 15, 15, 14][v]
       const at = x + R((lean * v) / 8)
-      d('#ffd9a0', at - half - 1, y - 20 + v, half * 2 + 3)
-      d(black, at - half, y - 20 + v, half * 2 + 1)
-      if (v > 1) for (const u of [-0.55, 0, 0.55]) d('#6a3f5e', at + half * u, y - 20 + v)
-      if (v === 11) for (const u of [-14, -5, 5, 14]) d(black, at + u, y - 8, 1, 2)
+      d('#ffd9a0', at - half - 1, y - 21 + v, half * 2 + 3)
+      d(v < 12 ? red : dark, at - half, y - 21 + v, half * 2 + 1)
+      if (v === 12) continue
+      d(gold, at - Math.min(half, 5), y - 21 + v, Math.min(half, 5) * 2)
+      if (v > 5) d(shadow, at + half - 5, y - 21 + v, 4)
     }
-    d(black, x + lean, y - 8, 2, 7)
-    d(black, x + lean - 4, y - 2, 5, 2)
+    d(dark, x + lean, y - 8, 2, 8)
+    d(dark, x + lean, y - 1, 5, 3)
   },
 }
 

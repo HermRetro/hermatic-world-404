@@ -29,7 +29,9 @@ function reach(stuff, along, grow) {
 /** Whether the maps have something to say about a place. */
 const mapped = (x, y) => {
   const [c, r] = [(x - left) >> 4, (y - top) >> 4]
-  return c >= 0 && r >= 0 && c < 200 && r < 80 && !bare(c, r)
+  // Between the limbs of the lowest row there is as much air as below them.
+  const under = c >= 120 && r === 59 && signAt(c, r) === ':'
+  return c >= 0 && r >= 0 && c < 200 && r < 80 && !bare(c, r) && !under
 }
 // The hem lies over the last pixels of the land, so that no light comes through between them.
 const lap = [[2, 0], [-2, 0], [0, 2], [0, -2]] // prettier-ignore
@@ -118,7 +120,8 @@ export function hem(name, [c, r, cols, rows], { grow = 26, under = false, hung =
       paint(it, b, w) {
         const middle = piece.x0 + piece.wide / 2
         // Where another land begins right below, it is its rock that goes on.
-        if (!under || !w.plane.landAt(middle, box.y1 + 8)) draw(b.ctx, middle, piece.y0 + piece.high)
+        const below = under && w.plane.landAt(middle, box.y1 + 8)
+        if (!below || below === it.land) draw(b.ctx, middle, piece.y0 + piece.high)
       },
     }
     const [col, row] = piece.from
@@ -144,5 +147,7 @@ export const hems = [
   hem('root', [57, 79, 63, 1], { under: true }),
   hem('limb', [174, 59, 26, 1], { under: true, hung: true }),
   hem('foot', [130, 59, 18, 1], { under: true, hung: true }),
+  // Row 59 is open under the hoist, so this one begins higher.
+  hem('shaft', [161, 58, 13, 1], { under: true, hung: true }),
   hem('stump', [157, 59, 3, 1], { under: true, hung: true }),
 ].flat()

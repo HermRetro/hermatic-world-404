@@ -130,7 +130,7 @@ test('2. First Weights, wrong: from the inner half she only hops, stepping off l
   walk(all, 157.5)
   run('', 80)
   run('use')
-  walk(all, 100)
+  walk(all, 125)
   run('', 400)
   assert.ok(stone.x === stone.homeX, 'home again')
 })
