@@ -7,6 +7,7 @@ import { curious } from '../../../src/lands/kit/parts/finds/curios.js'
 import { oddCount } from '../../../src/lands/kit/parts/finds/plinth.js'
 import { skies } from '../../../src/lands/kit/parts/finds/weathers.js'
 import { setting } from '../../../src/lands/kit/parts/finds/cup.js'
+import { gift } from '../../../src/lands/kit/parts/finds/gift.js'
 import { girlThen } from '../../../src/lands/kit/parts/finds/girl.js'
 import { page } from '../../../src/lands/kit/parts/finds/page.js'
 import { weatherDoor } from '../../../src/lands/kit/parts/gates/weatherdoor.js'
@@ -428,4 +429,19 @@ test('While she sits still a paper glints, also from beyond the picture, and sto
   Object.assign(game.h, at(20, 55))
   run('down', 600)
   assert.ok(!glints(game).includes(thing('page:nell-1').x))
+})
+
+test('A tool may lie on what a land has drawn for it, and is taken from there like from anywhere', () => {
+  const game = start(4, 14)
+  const drawn = []
+  const from = { h: 12, up: 5, paint: (b, x, y, open) => drawn.push(open) }
+  const it = game.w.add(game.land, { ...gift({ gear: 'cable', from }), x: game.h.x + 10, y: game.h.y })
+  assert.equal(it.h, 12)
+  game.run('', 2)
+  assert.equal(game.w.target(game.h)?.it === it, true)
+  game.run('use')
+  assert.ok(game.w.gear.has('cable'))
+  game.run('', 120)
+  it.kind.paint(it, { ctx: {} }, game.w)
+  assert.deepEqual(drawn, [1])
 })
