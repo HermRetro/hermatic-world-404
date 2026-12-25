@@ -458,9 +458,11 @@ test('Whatever is thrown into the sky, the moon, the night water or the well is 
       w.turn(it, turned)
       run('use', 3)
       run('', 240)
-      // She has gone far enough to see neither it nor its place.
-      Object.assign(h, { x: -2000, y: 700 })
-      run('', 120 * 6)
+      // She has gone far enough to see neither it nor its place. Out there is only sky, so she is held up in it.
+      for (let n = 0; n < 120 * 6; n++) {
+        Object.assign(h, { x: 1500, y: -400, vx: 0, vy: 0 })
+        run('', 1)
+      }
       const away = Math.hypot(it.x - it.homeX, it.y - it.homeY)
       assert.ok(away < 24, [name, c, r, turned, Math.round(away)].join(' '))
     }

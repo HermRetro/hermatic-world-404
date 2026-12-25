@@ -14,10 +14,10 @@ const kind = {
   use(it, w, h) {
     const s = sense(h)
     const foot = it.turned ? it.y - it.h : it.y
-    Object.assign(h, { x: Math.round(it.x), y: foot - s * it.high, vx: 0, vy: 0 })
+    Object.assign(h, { x: Math.round(it.x), y: foot - s * it.high, vx: 0, vy: 0, sit: 0 })
     if (it.looks) h.dir = it.looks
     w.noise(it.creaks ?? 'cloth', it.x, foot)
-    // She has let go of the keys before one of them counts.
+    // The keys she came with do not count until she has let go of them, or has sat for a moment.
     const hold = { kind: 'seat', stance: 'sit', on: it, free: false, step }
     h.hold = hold
     it.sits?.(it, w)
@@ -25,7 +25,7 @@ const kind = {
 
     function step(her, input, dt) {
       const keys = input.left || input.right || input.up || input.jump || input.drop
-      if (!keys) hold.free = true
+      if (!keys || her.sit > 0.4) hold.free = true
       if ((keys && hold.free) || !w.meets(it)) {
         her.hold = null
         her.sit = 0

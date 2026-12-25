@@ -16,6 +16,7 @@ const towels = {
   wide: 36,
   tall: 34,
   lasts: 2.6,
+  before: 6,
   prompt: 'Pull',
   sound: 'cloth',
   stands(p) {

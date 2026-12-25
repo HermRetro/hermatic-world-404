@@ -120,6 +120,6 @@ export const showers = [
   trinket({ id: 'tub', col: 122.4, floor: 34, ...tub }),
   trinket({ id: 'back-brush', col: 125, floor: 34, ...brush }),
   trinket({ id: 'pipe-foot', col: 132.4, floor: 34, ...pipe }),
-  trinket({ id: 'soap', col: 136, floor: 34, ...soap }),
+  trinket({ id: 'soap', before: 6, col: 136, floor: 34, ...soap }),
   queue({ id: 'crabs' }),
 ]
