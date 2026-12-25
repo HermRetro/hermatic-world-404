@@ -156,7 +156,8 @@ export function stances() {
   function gripOf(it, h) {
     if (!it) return [-2, 24]
     if (it.kind.grip) return cellOf(h, ...it.kind.grip(it))
-    if (it.mouth) return cellOf(h, it.x + it.mouth[0], it.y + it.mouth[1])
+    // A socket says where its mouth is. For an outline the word only tells that it has one.
+    if (Array.isArray(it.mouth)) return cellOf(h, it.x + it.mouth[0], it.y + it.mouth[1])
     return cellOf(h, it.x, it.y - it.h * 0.6)
   }
 

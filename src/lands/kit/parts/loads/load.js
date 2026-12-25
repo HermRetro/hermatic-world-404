@@ -13,7 +13,7 @@ import { upended } from '../../paint/upended.js'
 import { tumble } from './tumble.js'
 import { prompts } from '../../../words.js'
 
-export { entrust, hand, holderOf, release } from './holders.js'
+export { entrust, hand, holderOf, lay, release } from './holders.js'
 
 const edge = 4
 const over = 10

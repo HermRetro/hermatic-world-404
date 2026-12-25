@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { inspect } from 'node:util'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
+import { beginLights } from '../../../src/lighting/lights.js'
 import bench from '../benches/behind.js'
 import { Sheet } from '../../../tools/lands/sheet.mjs'
 import * as far from '../../../src/lands/kit/behind/index.js'
@@ -448,6 +449,51 @@ test('The limb of a bough is not a post through the rooms above it', () => {
   assert.equal(drawn.length, 0)
 })
 
+test('The lamp of something that passes shines where it is seen, and not through the rock before it', () => {
+  const lights = []
+  const at = { a: 1, d: 1, e: 0, f: 0 }
+  const kept = []
+  const ctx = {
+    globalAlpha: 1,
+    canvas: { width: 640, height: 320 },
+    save: () => kept.push({ ...at }),
+    restore: () => Object.assign(at, kept.pop()),
+    translate: (x, y) => Object.assign(at, { e: at.e + x * at.a, f: at.f + y * at.d }),
+    scale: (x, y) => Object.assign(at, { a: at.a * x, d: at.d * y }),
+    getTransform: () => ({ ...at }),
+  }
+  // Half of the room is open to the back, and the rest of it has a wall.
+  const rows = [wall, ...Array(16).fill(':'.repeat(20) + '.'.repeat(20)), wall, wall, wall].join('\n')
+  for (const way of [1, -1]) {
+    const cart = far.passing({ on: 'on', way, paint: (b, s) => s.shine(30, -20, 12, '#ffcc87') })
+    const layers = [{ name: 'on', depth: 0.6, y: floor }]
+    const def = { id: 'den', at: [left, top], look, rooms: [{ at: [0, 0], map: rows }] }
+    const { w, land } = open(far.withBackdrop(def, { layers, actors: [cart] }), {
+      x: left + 320,
+      y: floor,
+    })
+    const [it] = land.state.behind.far
+    it.act.begin(it, w)
+    it.shown = 1
+    for (const [lit, x] of [
+      [1, 100],
+      [0, 420],
+    ]) {
+      beginLights(ctx, lights)
+      ctx.translate(-left, -top)
+      // Its foot is seen `x` pixels from the left edge of the picture, and its lamp before it.
+      it.x = left + x - way * 30 - Math.round((left + 320) * it.layer.depth)
+      land.def.look.backdrop(ctx, { ox: left, oy: top, W: 640, H: 320, t: 1, w, land })
+      ctx.translate(left, top)
+      assert.deepEqual(
+        lights.map((one) => one.x),
+        lit ? [x] : [],
+        `${way} at ${x}`,
+      )
+    }
+  }
+})
+
 test('A layer that is not painted yet stops no frame, and comes up once it is there', () => {
   for (const reduced of [false, true]) {
     const page = slow({ price: 5 })
@@ -482,5 +528,51 @@ test('A layer that is not painted yet stops no frame, and comes up once it is th
     } finally {
       page.end()
     }
+  }
+})
+
+test('In another room the old distance stays until the new one is painted, and what lives on it waits as well', () => {
+  const page = slow({ price: 5 })
+  const lived = []
+  const art = (name) => ({
+    name,
+    period: 640,
+    up: 100,
+    down: 0,
+    *paint() {
+      for (let n = 0; n < 40; n++) yield page.spend()
+    },
+    live: (b) => lived.push([name, b.ctx.globalAlpha]),
+  })
+  try {
+    const { w, land } = den({
+      layers: [
+        { name: 'here', depth: 0.6, y: floor, rooms: [[0, 0]], art: art('here') },
+        { name: 'there', depth: 0.6, y: floor, rooms: [[3, 0]], art: art('there') },
+      ],
+    })
+    const scene = { ox: left, oy: top, W: 640, H: 320, t: 0, w, land }
+    const frame = () => {
+      lived.length = 0
+      page.copies.length = 0
+      w.time += 1 / 60
+      begin()
+      land.def.look.backdrop(page.screen.getContext(), scene)
+      return Object.fromEntries(lived)
+    }
+    for (let n = 0; n < 200; n++) frame()
+    assert.deepEqual(frame(), { here: 1 })
+    scene.ox = left + 3 * 640
+    const seen = Array.from({ length: 300 }, frame)
+    const begun = seen.findIndex((one) => one.there)
+    assert.ok(begun > 1, 'it takes a while to paint')
+    for (const one of seen.slice(0, begun)) assert.deepEqual(one, { here: 1 })
+    assert.deepEqual(seen.at(-1), { there: 1 })
+    assert.ok(
+      seen.every((one) => one.here === 1 || one.there === 1),
+      'never is there a gap between them',
+    )
+  } finally {
+    page.end()
   }
 })
