@@ -4,12 +4,9 @@ import { furniture } from './furniture.js'
 import { block, corner, down } from './lattice.js'
 import { look } from './look.js'
 import { begin, page, settle, step } from './parts/focus.js'
+import { gripOf, skid } from './parts/glass.js'
 import { passages } from './passages.js'
 import { rooms } from './rooms/index.js'
-
-// Poured glass has nothing to hold on to. In the dark it is a stair, and stairs hold.
-const glass = 2
-const slippery = { grip: 0, slide: 250 }
 
 // Nothing is under the hill but air. Two squares before it ends the air gives her back.
 const abyss = corner[1] + down * block - 32
@@ -33,11 +30,11 @@ export default withBackdrop(
     start: settle,
     step(land, w) {
       step(land, w)
+      skid(land, w)
       catchHer(land, w)
     },
     page,
-    grip: (x, y, w) =>
-      w.plane.stuffAt(x, y) === glass && w.plane.pageAt(x, y) === 'now' ? slippery : null,
+    grip: gripOf,
   },
   behind,
 )

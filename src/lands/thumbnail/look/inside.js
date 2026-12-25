@@ -52,11 +52,11 @@ export function kindOf(col, row, deep) {
 
 const drawings = {
   bottles({ d }, x, y) {
-    for (const [u, v, long, tone, light] of [
+    for (const [u, v, long, tone, light] of /** @type {[number, number, number, string, string][]} */ ([
       [4, 14, 13, '#1d5570', '#5fa3ad'],
       [11, 9, 18, '#2a6d86', '#8fd0cf'],
       [19, 13, 14, '#24476d', '#5a83ab'],
-    ]) {
+    ])) {
       d('#0e1530', x + u - 1, y + v - 5, 8, long + 6)
       d(tone, x + u, y + v, 6, long)
       d(tone, x + u + 2, y + v - 4, 2, 4)

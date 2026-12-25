@@ -17,7 +17,7 @@ export const furniture = [
   at(146, 55, campfire({ n: 2 })),
   // The kiln: until it is built, only its light. The light has to stay fifty pixels over the floor, or the
   // rope in the hole beside it reaches the cellar without anybody having done anything.
-  at(149, 55, pullLamp({ id: 'kiln', radius: 156 })),
+  at(149, 55, pullLamp({ id: 'kiln', radius: 150 })),
 
   at(133, 55, pullLamp({ id: 'lamp-c', letter: 'c', radius: 128 })),
   // Moths sit on it.
@@ -29,7 +29,7 @@ export const furniture = [
   at(170, 32, pullLamp({ id: 'flock-lamp', letter: 'f', radius: 92 })),
   at(188, 31, pullLamp({ id: 'board-lamp', letter: 'b', radius: 128 })),
   // The last chamber of the album, and the smallest room.
-  at(148, 41, lamp({ id: 'album-lamp', look: 'candle', radius: 43 })),
+  at(149, 41, lamp({ id: 'album-lamp', look: 'candle', radius: 43 })),
   at(178, 39, lamp({ id: 'small-lamp', look: 'storm', radius: 86 })),
 
   at(198, 50, lantern({ id: 'lantern-1' })),

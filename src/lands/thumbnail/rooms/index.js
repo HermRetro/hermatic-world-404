@@ -39,6 +39,7 @@ export const fine = squares.map((line) => line.join(''))
 export const coarse = coarseMap(fine)
 export const coarse1 = coarseMap(fine, 1)
 
+/** @type {(map: string[], at: number[]) => { at: number[], map: string[] }[]} */
 const cut = (map, [col, row]) => [
   {
     at: [0, 0],

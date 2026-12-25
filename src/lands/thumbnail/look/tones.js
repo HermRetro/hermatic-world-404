@@ -32,6 +32,7 @@ export function mix(a, b, share) {
 }
 
 // The sky from the horizon upwards, the three ranges as [body, edge], and the sun or moon.
+/** @type {[number, Record<string, any>][]} */
 const hours = [
   [
     4.5,
@@ -110,8 +111,8 @@ let last = { at: -1, air: null }
 export function airAt(hour) {
   const at = Math.round(hour * 6) / 6
   if (last.at === at) return last.air
-  let n = hours.findLastIndex(([from]) => from <= at)
-  if (n < 0) n = hours.length - 1
+  // Before the first hour of the list it is still the last evening.
+  const n = (hours.filter(([from]) => from <= at).length || hours.length) - 1
   const [from, a] = hours[n]
   const [to, b] = hours[(n + 1) % hours.length]
   const share = ((at - from + 24) % 24) / ((to - from + 24) % 24)
