@@ -159,6 +159,7 @@ export function load({
       it.loose += dt
       if (it.stuck) {
         // Something stands where it belongs. It waits until there is room again.
+        if (world.ticks % 12) return
         it.stuck = !boxFits(world, it, it.x - it.w / 2, it.y - it.h, it.x + it.w / 2, it.y)
         return
       }

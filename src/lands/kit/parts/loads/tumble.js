@@ -31,6 +31,14 @@ function loosen(w, it, reach = 64) {
       if (!free(w, it)) continue
       it.slipX = (it.slipX ?? 0) + x - it.x
       it.slipY = (it.slipY ?? 0) + y - it.y
+      // Known at once, or the next one looks for room in the same gap.
+      for (const box of w.boxes) {
+        if (box.thing !== it) continue
+        box.left += it.x - x
+        box.right += it.x - x
+        box.top += it.y - y
+        box.bottom += it.y - y
+      }
       return true
     }
   }

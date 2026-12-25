@@ -29,8 +29,9 @@ test('A turned stone hangs on the shelf, and she takes it from below', () => {
   const { w, run, thing } = open(bench, at(2))
   const it = thing('turned')
   run('', 30)
-  assert.equal(it.y - it.h, top + 14 * 16)
+  assert.equal(it.y - it.h, top + 13 * 16)
   assert.ok(it.under?.kind === 'ground')
+  run('jump', 5)
   run('use')
   assert.equal(w.carried?.name, 'turned')
 })
@@ -39,9 +40,11 @@ test('From under the skin of a pond she throws it through: it falls up and holds
   const { w, h, land, run, thing } = open(bench, at(2))
   const it = thing('turned')
   run('', 10)
+  run('jump', 5)
   run('use')
-  place(h, at(20))
-  run('', 10)
+  assert.ok(w.carried === it)
+  run('right', 400, () => h.x > at(20).x)
+  run('', 30)
   const heard = []
   const { call } = w
   w.call = (name, ...rest) => (heard.push(name), call(name, ...rest))
@@ -66,6 +69,7 @@ test('Set down, what is of the other side goes up, and what is of hers lies at h
   const { w, h, run, thing } = open(bench, at(2))
   const it = thing('turned')
   run('', 5)
+  run('jump', 5)
   run('use')
   place(h, at(33))
   run('', 5)
@@ -311,15 +315,15 @@ test('Thrown up from below it knocks there once', () => {
 // ---- other lands ----
 
 test('A wheel hung up in another land is there after loading, and she takes it back', () => {
-  const first = open(bench, at(38))
+  const first = open(bench, at(11))
   const other = first.w.raise(far)
   first.run('', 5)
   const wheel = first.thing('wheel')
   const hook = other.things.find((it) => it.name === 'hook')
   first.run('use')
   assert.ok(first.w.carried === wheel)
-  place(first.h, { x: hook.x, y: floor })
-  first.run('', 5)
+  first.run('left', 700, () => first.h.x < hook.x)
+  first.run('', 20)
   assert.equal(first.w.target(first.h)?.label, 'Hang')
   first.run('use')
   assert.ok(hook.has === wheel && wheel.land === other)
@@ -347,7 +351,7 @@ test('A wheel hung up in another land is there after loading, and she takes it b
   )
 
   // Read the other way round, it is not at home as long as it hangs there.
-  const third = open(bench, { ...at(38), found: saved.found })
+  const third = open(bench, { ...at(11), found: saved.found })
   third.run('', 5)
   assert.ok(!third.thing('wheel'))
   third.w.restore([])
@@ -356,8 +360,8 @@ test('A wheel hung up in another land is there after loading, and she takes it b
 })
 
 test('What is left lying in another land goes home when she leaves it, also from a plate', () => {
-  for (const col of [205, 224]) {
-    const { w, h, run, thing, land } = open(bench, at(38))
+  for (const col of [-20, -15.5]) {
+    const { w, h, run, thing, land } = open(bench, at(11))
     const other = w.raise(far)
     const wheel = thing('wheel')
     run('', 5)
@@ -367,9 +371,9 @@ test('What is left lying in another land goes home when she leaves it, also from
     run('use')
     run('', 60)
     assert.ok(wheel.land === other)
-    place(h, at(195))
+    place(h, at(1))
     run('', 5)
-    assert.ok(wheel.land === (col === 205 ? other : land), 'not before her eyes')
+    assert.ok(wheel.land === other, 'not before her eyes')
     place(h, at(150))
     run('', 5)
     assert.ok(wheel.land === land && land.things.includes(wheel))
@@ -419,6 +423,49 @@ test('What came out of a jar is never taken out of her hands', () => {
   run('', 400)
   assert.ok(w.carried === inside && !inside.gone)
   assert.ok(jar.broken, 'and there is no second one meanwhile')
+})
+
+test('What a ride carried out onto the old road is still on her head', () => {
+  const { g, w, h, run, thing } = open(bench, at(11))
+  run('', 5)
+  run('use')
+  const wheel = thing('wheel')
+  assert.ok(w.carried === wheel)
+  let steps = 0
+  h.ride = {
+    land: 'loads',
+    step(hero) {
+      hero.y = 200
+      hero.x += (1200 - hero.x) * 0.1
+      if (++steps > 100) Object.assign(hero, { ride: null, x: 1200, vx: 0, vy: 0 })
+    },
+  }
+  run('', 101)
+  assert.ok(!h.ride)
+  run('', 300)
+  assert.equal(g.land, null, 'she is on the road')
+  assert.ok(h.ground)
+  assert.ok(w.carried === wheel)
+  run('use')
+  assert.ok(wheel.land.id === 'road')
+  run('right', 700)
+  assert.ok(wheel.land.id === 'road', 'the road is long, and it waits there a while')
+})
+
+test('When the page under it changes, a load comes out of the rock', () => {
+  const then = [{ at: [84, 14], map: '=====\n=====\n=====' }]
+  const two = { ...bench, id: 'two', at: [left, top - 6400], rooms: [...bench.rooms] }
+  two.rooms[2] = { ...two.rooms[2], then: [{ ...then[0], at: [4, 14] }] }
+  const { w, land, run, thing } = open(two, { x: at(92).x, y: floor - 6400 })
+  const it = thing('crate')
+  run('', 20)
+  assert.equal(it.y, floor - 6400)
+  land.split = () => true
+  run('', 1)
+  assert.ok(clear(w, it))
+  run('', 100)
+  assert.ok(clear(w, it) && it.under)
+  assert.ok(!it.stuck)
 })
 
 // ---- piles ----
