@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { step } from '../../../src/game/index.js'
 import { soundtrack } from '../../../src/frontier/audio.js'
+import { hz, pitch, score, themes } from '../../../src/frontier/audio/score.js'
 import { tunes } from '../../../src/lands/kit/tunes.js'
 import { airs } from '../../../src/lands/sound/airs.js'
 import { calm, moods } from '../../../src/lands/sound/mood.js'
@@ -291,4 +292,65 @@ test('In a real land the music follows her from room to room, and the world know
   quiet = false
   live(600)
   assert.ok(notes.length)
+})
+
+test('Eight pairs survive among the ordinary lands, with space after the whole song on the road', () => {
+  const heard = new Set()
+  for (const id of lands.slice(0, 10)) {
+    const { tune, bar, cut, mix } = places[id]
+    if (bar === 6 || mix?.lead === 0) continue
+    for (const n of cut ? tune.slice(0, -1) : tune) if (typeof n === 'number') heard.add(n)
+  }
+  assert.deepEqual([...heard].sort(), [0, 1, 2, 3, 4, 5, 6, 7])
+  const day = { theme: themes['sunset-lake'], intensity: 1, night: 0, interior: 0 }
+  for (let at = 0; at < 128; at++) {
+    const notes = score(at, day, eighth)
+    const step = phrases[Math.floor(at / 16)].notes[at % 16]
+    assert.equal(
+      notes.find((one) => one.pan === 0.18)?.hz,
+      step === undefined ? undefined : hz(pitch(step)),
+    )
+  }
+  assert.equal(score(140, day, eighth).length, 0)
+  assert.ok(score(140, { ...day, ride: 'train' }, eighth).length)
+  assert.ok(score(160, day, eighth).length)
+})
+
+test('The mast carries all sixteen bars in order', () => {
+  const first = lead(perform('deadair', { mood: { mix: everything } }, 128))
+  const heard = first.map((notes) => notes[0] && Math.round(keyOf(notes[0])))
+  const expected = Array.from({ length: 128 }, (_, at) => {
+    const step = phrases[Math.floor(at / 16)].notes[at % 16]
+    if (step === undefined) return undefined
+    return pitch(step)
+  })
+  assert.deepEqual(heard, expected)
+})
+
+test('Neither a first visit nor a second player fills a missing note', () => {
+  const none = { lead: 0, second: 0, floor: 0, beat: 0, run: 0 }
+  for (const id of lands)
+    assert.equal(perform(id, { greeting: true, mood: { mix: none }, home: 20 }, 40).flat().length, 0, id)
+  for (const id of ['thumbnail', 'unfinished']) {
+    const notes = perform(id, { greeting: true, mood: { mix: everything } }, 64)
+    const starts = new Set(begun(notes))
+    assert.ok(starts.size)
+    for (const [at, tones] of notes.entries())
+      if (tones.some((tone) => tone.pan === -0.34)) assert.ok(starts.has(at), id)
+  }
+})
+
+test('Players take turns, leave whole bars empty, and a mended world adds an answer', () => {
+  const passages = perform('burrows', {}, 360)
+  assert.ok(passages.slice(211, 250).flat().length === 0)
+  assert.ok(passages.slice(260).flat().length)
+  const answers = (home) =>
+    perform('burrows', { home }, 100)
+      .flat()
+      .filter((one) => one.pan === -0.45).length
+  assert.equal(answers(0), 0)
+  assert.ok(answers(1) > 0 && answers(4) > answers(1) && answers(12) > answers(4))
+  const play = (more) => perform('clockwork', more, 40).flat()
+  assert.notDeepEqual(play({ rain: 1 }), play({}))
+  assert.ok(play({ old: true }).every((one) => one.pan === 0 && (one.hz >= 125 || one.gain < 0.02)))
 })

@@ -153,6 +153,35 @@ test('Footfalls follow the active hero, stop on a ride and give way to the trave
   assert.deepEqual(notes('effects'), [])
 })
 
+test('The first picture waits for a gesture and makes its sound only once', (t) => {
+  const { sound, notes, messages } = native(t)
+  sound.making()
+  assert.deepEqual(messages, [])
+  sound.resume()
+  sound.making()
+  const first = notes('effects')
+  assert.ok(first.length && first.at(-1).delay > 1)
+  sound.making()
+  assert.deepEqual(notes('effects'), first)
+  sound.stop()
+})
+
+test('One musical answer to a discovery, a repair or a return', (t) => {
+  const { sound, notes, messages } = native(t)
+  const g = newGame()
+  sound.resume()
+  const pieces = new Set()
+  for (const event of ['camp', 'found', 'secret', 'square', 'mend', 'rewind']) {
+    messages.length = 0
+    sound.update(g, step, event)
+    const played = notes('effects')
+    assert.ok(played.length >= 2 && played.every((one) => one.gain < 0.09 && one.delay < 2))
+    pieces.add(JSON.stringify(played))
+  }
+  assert.equal(pieces.size, 6)
+  sound.stop()
+})
+
 test('Voyage interactions play once, Pip answers the signal and bigger bells sound lower', (t) => {
   const { sound, messages, notes } = native(t)
   const g = newGame()
