@@ -4,6 +4,7 @@ import { door } from '../kit/parts/gates/door.js'
 import { gate } from '../kit/parts/gates/gate.js'
 import { hatch } from '../kit/parts/gates/hatch.js'
 import { platform } from '../kit/parts/travel/index.js'
+import { bar } from './parts/bar.js'
 import { bellows } from './parts/bellows.js'
 import { net } from './parts/net.js'
 
@@ -22,6 +23,7 @@ const leather = [38, 78, 118, 238, 318, 358].map((col, n) =>
 const doors = [
   // Hangs across the upper half of the way; under it she crawls through.
   at(36, 31, gate({ id: 'barrier', free: true, era: 'now', when: 'barrier', tall: 2, style: 'brass' })),
+  at(36, 33, bar()),
   at(80, 33, door({ id: 'frozen', era: 'now', side: 'right', tall: 4, style: 'iron' })),
   at(120, 33, door({ id: 'latch', era: 'now', side: 'right', tall: 4 })),
   at(362, 33, door({ id: 'cab', side: 'right', tall: 4, style: 'brass' })),
