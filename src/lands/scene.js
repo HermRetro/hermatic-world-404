@@ -8,6 +8,7 @@ import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
 import { screens } from './kit/screen/index.js'
 import { size, air, colOf, rowOf, leftOf, topOf } from './kit/tiles.js'
+import { rockAround } from './kit/world/veils.js'
 import { heardRings } from './sound/rings.js'
 
 // Drawings of small things reach out over them, and E stands clear of that.
@@ -59,17 +60,17 @@ export function landView() {
     for (const v of land.veils) {
       if (v.open >= 1) continue
       const { cols } = land.sheet
-      const squares = []
-      for (const i of v.cells) {
-        const x = leftOf(land.col0 + (i % cols))
-        const y = topOf(land.row0 + Math.floor(i / cols))
-        if (x + size > ox && x < ox + W && y + size > oy && y < oy + H) squares.push([x, y])
-      }
+      const inSight = (cells) =>
+        [...cells]
+          .map((i) => [leftOf(land.col0 + (i % cols)), topOf(land.row0 + Math.floor(i / cols))])
+          .filter(([x, y]) => x + size > ox && x < ox + W && y + size > oy && y < oy + H)
+      const squares = inSight(v.cells)
       if (!squares.length) continue
       ctx.save()
       ctx.beginPath()
       // The rock's painted edge wanders, so the cover reaches a little past it.
       for (const [x, y] of squares) ctx.rect(x - 5, y - 5, size + 10, size + 10)
+      for (const [x, y] of inSight(rockAround(land, v))) ctx.rect(x, y, size, size)
       ctx.clip()
       ctx.globalAlpha = 1 - v.open
       cells.show(ctx, land, leaves, true)

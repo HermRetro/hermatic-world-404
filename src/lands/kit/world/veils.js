@@ -21,6 +21,23 @@ export function veilsOf(land, w) {
   return veils
 }
 
+// How far the light edge of rock and what hangs from it reach into it, in squares.
+const crust = 2
+/**
+ * The rock round a covered corner, as numbers of squares. It is painted lit where it meets the corner, so it
+ * has to be covered as well, or its edge would show where somebody could be let in.
+ */
+export function rockAround({ sheet: { bits, cols, rows } }, { cells }) {
+  const rock = new Set()
+  for (const i of cells) {
+    const [c, r] = [i % cols, Math.floor(i / cols)]
+    for (let y = Math.max(0, r - crust); y <= Math.min(rows - 1, r + crust); y++)
+      for (let x = Math.max(0, c - crust); x <= Math.min(cols - 1, c + crust); x++)
+        if (bits[y * cols + x] & solid) rock.add(y * cols + x)
+  }
+  return rock
+}
+
 const indexAt = (land, x, y) => (rowOf(y) - land.row0) * land.sheet.cols + colOf(x) - land.col0
 
 /** Hidden corners keep their contents to themselves until they are found. */
