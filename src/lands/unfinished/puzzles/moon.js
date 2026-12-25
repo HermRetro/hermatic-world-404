@@ -46,6 +46,6 @@ export const moon = [
   beside(210, 27, prints.lastLine.compasses),
   at(208, 33, circled('snail', 17)),
   at(214, 33, circled('bird', 20)),
-  at(221, 33, circled('flower', 14)),
+  at(219, 33, circled('flower', 12)),
   at(220, 27, square({ art: 'unfinished-2', roam: 0 })),
 ]
