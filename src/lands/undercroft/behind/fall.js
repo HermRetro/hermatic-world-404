@@ -68,9 +68,9 @@ export const fallingHouse = (options) => ({
       const [hole] = [...it.holes].sort((a, b) => far(a) - far(b))
       it.x = behindOf(it, w, hole).x
     },
-    // Without motion: high up, then leaning, then deep down.
+    // Without motion: upright, then leaning, then half gone, all three in the hole.
     hold(it) {
-      it.gone = [0.3, 0.52, 0.72][Math.min(2, Math.floor((it.age / lasts) * 3))]
+      it.gone = [0.36, 0.42, 0.48][Math.min(2, Math.floor((it.age / lasts) * 3))]
     },
     step(it, w, dt) {
       it.gone = Math.min(1, it.gone + dt / lasts)

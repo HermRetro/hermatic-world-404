@@ -87,7 +87,7 @@ test('With reduced motion it is seen at three places and never moves between the
   assert.ok(world.run('', 90 * second, () => house.here))
   const seen = new Set()
   world.run('', 30 * second, () => (house.here && seen.add(house.gone), !house.here))
-  assert.deepEqual([...seen], [0.3, 0.52, 0.72])
+  assert.deepEqual([...seen], [0.36, 0.42, 0.48])
 })
 
 test('Windows go dark ahead of her while she runs and light up again when she sits, all but the last', () => {

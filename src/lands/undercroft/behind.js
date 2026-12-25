@@ -78,8 +78,6 @@ const close = [
 const dusk = hollow({ tones: bands })
 const layers = (rooms, y, name = '') => [
   { name: 'dusk' + name, depth: 0.92, y: y - 190, rooms, art: dusk },
-  // Nothing but air: whatever sinks between the town and the dusk goes down behind the roofs.
-  { name: 'gulf' + name, depth: 0.86, y: y - 150, rooms },
   {
     name: 'town' + name,
     depth: 0.8,
@@ -87,6 +85,7 @@ const layers = (rooms, y, name = '') => [
     rooms,
     art: town({ houses: distant, tones: dim, seed: 3 }),
   },
+  // Nothing but air, before the farther houses: for a house that falls and somebody with a lantern.
   ...(name ? [] : [{ name: 'rim', depth: 1 - slower, y, rooms: hall }]),
   { name: 'street' + name, depth: 0.55, y: y - 10, rooms, art: town({ houses: close, tones: mid, seed: 8, burning: 0.1 }) }, // prettier-ignore
 ]
@@ -128,7 +127,7 @@ export const behind = {
       ...rim,
     }),
     fallingHouse({
-      on: 'gulf',
+      on: 'rim',
       id: 'falling-house',
       sets: 'fallen-house',
       holes: [
