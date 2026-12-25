@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
+import { fittings } from '../../../src/lands/kit/paint/fittings.js'
 
 const wall = 0xff0000ff
 const rock = 0xff00ff00
@@ -76,4 +77,31 @@ test('Beside a high step the bands of natural ground bend, those of a wall are c
   }
   assert.ok((await jump(true)) <= 1)
   assert.ok((await jump(false)) > 20)
+})
+
+test('Boards hang from a roof or stand on a floor, and never from the sky', () => {
+  const k = { solid: 1, ledge: 2, climb: 4, thorn: 8 }
+  /** How far a rope or post goes from one board, up and down, in squares of a shaft with these rows. */
+  const carried = (roof, floor, shelf = null) => {
+    const at = (c, r) =>
+      (r === 0 || r === shelf) && c === 0 ? k.ledge : r <= roof || r >= floor ? k.solid : 0
+    const [top, end] = [-9, 40]
+    const far = [0, 0]
+    const d = (_, x, y, w = 1, h = 1) => {
+      far[0] = Math.min(far[0], Math.floor(y / 16))
+      far[1] = Math.max(far[1], Math.floor((y + h - 1) / 16))
+    }
+    const spot = {
+      ...{ x: 8, y: 0, flags: k.ledge, chance: () => 0.7 },
+      open: (c, r) => r > top && r < end && !(at(c, r) & k.solid),
+      is: (c, r, bit) => r > top && r < end && (at(c, r) & bit) > 0,
+    }
+    fittings()({ d }, spot, k)
+    return far
+  }
+  assert.ok(carried(-5, 30)[0] <= -4, 'a rope from the roof')
+  assert.ok(carried(-99, 6)[1] >= 5, 'a post on the floor')
+  assert.ok(carried(-8, 30, -4)[0] >= -4, 'a rope from the boards over it')
+  // Nothing over it but the upper edge of the land, and nothing below.
+  assert.deepEqual(carried(-99, 99), [-1, 0])
 })
