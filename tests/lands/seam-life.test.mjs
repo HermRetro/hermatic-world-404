@@ -499,3 +499,11 @@ test('Another day Etta has a new word, and one more date on the card', () => {
   assert.equal(later.land.kept.stamps, 1, [...said].join(' | '))
   assert.ok(said.size >= 2, [...said].join(' | '))
 })
+
+test('Whoever lives in the hole beside the owl shuts its eyes when she knocks, and nobody moves out for that', () => {
+  const s = afloat(119, 22, { line: 96 })
+  s.run('', 10)
+  assert.ok(s.use('knocking'), s.where() + ' ' + s.w.target(s.h)?.it.name)
+  assert.ok(s.w.time - s.thing('den').knocked < 1)
+  assert.ok(!s.w.on(s.land, 'moved'))
+})

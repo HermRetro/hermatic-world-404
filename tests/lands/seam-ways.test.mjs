@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import def from '../../src/lands/seam/index.js'
+import { finds } from '../../src/lands/seam/finds.js'
+import { life } from '../../src/lands/seam/life.js'
 import { first } from '../../src/lands/seam/puzzles/first.js'
 import { second } from '../../src/lands/seam/puzzles/second.js'
+import { secrets } from '../../src/lands/seam/secrets.js'
 import { explore } from '../../tools/lands/explore.mjs'
 
 // Where she gets with nothing in her hands and the line left where it stands, from both ends of the land.
@@ -19,8 +22,10 @@ function ways(line, col, row) {
   return { lost, signals, missed: named.filter((name) => !puzzles.has(name)) }
 }
 
-// Their own tests tell how one comes to the things of the puzzles.
-const puzzles = new Set([first, second].flat(Infinity).map(({ id }) => String(id).split('/').pop()))
+// Their own tests tell how one comes to the things of the puzzles, to what there is to find and to who lives here.
+const puzzles = new Set(
+  [first, second, finds, secrets, life].flat(Infinity).map(({ id }) => String(id).split('/').pop()),
+)
 
 // What can only be opened from its other side.
 const later = [

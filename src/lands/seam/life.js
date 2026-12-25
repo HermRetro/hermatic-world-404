@@ -1,5 +1,6 @@
 import { mouse } from '../kit/parts/creatures/index.js'
 import { at } from '../kit/place.js'
+import { knocking } from './parts/den.js'
 import { driftage, turtleBelly } from './parts/drifting.js'
 import { dry } from './parts/line.js'
 import { poems } from './parts/poems.js'
@@ -52,4 +53,5 @@ export const life = [
   at(34, 17, mouse({ page: dry })),
   at(16, 24, turtleBelly()),
   at(138, 36, driftage({ cols: 44 })),
+  at(120, 20, knocking()),
 ]

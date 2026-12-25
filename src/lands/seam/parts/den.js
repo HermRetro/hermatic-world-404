@@ -14,16 +14,8 @@ const hiding = 1.6
 
 const kind = {
   layer: 1,
-  reach: 14,
   start(it) {
     it.knocked = -9
-  },
-  prompt: () => 'Knock',
-  use(it, w) {
-    it.knocked = w.time
-    w.noise('knock', it.x, it.y - 8, { soft: true })
-    bubbles(w, it.x - 8, it.y - 9, { count: 5 })
-    return 'operate'
   },
   den(it, w) {
     done(w, it)
@@ -59,3 +51,26 @@ const kind = {
 }
 /** Sets `sets` once a fish has moved in. Its square is the hole itself. */
 export const den = (options) => ({ kind, w: 16, h: 16, page: wet, free: true, ...options })
+
+// The knocking is a thing of its own, or whoever tries everything would take it for what lets a fish move in.
+const knocker = {
+  reach: 14,
+  prompt: () => 'Knock',
+  use(it, w) {
+    const home = it.land.things.find((one) => one.kind.den)
+    home.knocked = w.time
+    w.noise('knock', it.x, it.y - 8, { soft: true })
+    bubbles(w, it.x - 8, it.y - 9, { count: 5 })
+    return 'operate'
+  },
+}
+/** Goes on the square of the den. */
+export const knocking = (options) => ({
+  kind: knocker,
+  id: 'knocking',
+  w: 16,
+  h: 16,
+  page: wet,
+  free: true,
+  ...options,
+})
