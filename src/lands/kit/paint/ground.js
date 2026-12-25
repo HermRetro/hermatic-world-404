@@ -53,6 +53,20 @@ const alike = (land, c) => {
   return repeats ? c % (repeats / size) : c
 }
 
+/** What a covered square pretends to be: the nearest rock beside, above or below it. */
+export function guise({ cols, rows, bits, stuff }, i) {
+  const c = i % cols
+  for (let n = 1; n < cols; n++)
+    for (const [j, inside] of [
+      [i - n, n <= c],
+      [i + n, n < cols - c],
+      [i - n * cols, i >= n * cols],
+      [i + n * cols, i + n * cols < cols * rows],
+    ])
+      if (inside && bits[j] & solid) return stuff[j]
+  return 1
+}
+
 function carve(land, page, x0, y0, cover) {
   const { cols, rows, owner, bits, stuff, lean } = page
   const { materials } = land.look
@@ -63,7 +77,8 @@ function carve(land, page, x0, y0, cover) {
   const span = Math.ceil(full / size) + 1
   // Past its own edge a land carries on as it was, so doorways stay open.
   const at = (c, r) => Math.max(0, Math.min(rows - 1, r)) * cols + Math.max(0, Math.min(cols - 1, c))
-  const isSolid = (i) => (bits[i] & solid) > 0 || (cover && (bits[i] & (veil | hidden)) > 0)
+  const covered = (i) => cover && (bits[i] & (veil | hidden)) > 0
+  const isSolid = (i) => (bits[i] & solid) > 0 || covered(i)
   mask.fill(1)
   for (let r = r0; r < r0 + span; r++) {
     const y = topOf(land.row0 + r) - top
@@ -77,10 +92,11 @@ function carve(land, page, x0, y0, cover) {
         continue
       }
       const own = isSolid(i)
-      const matter = own ? stuff[i] || 1 : 0
+      const matter = own ? stuff[i] || (bits[i] & solid ? 1 : guise(page, i)) : 0
       const soft = own && (materials[matter] ?? materials[1]).soft
-      const floor = own ? page.floors.get(i) : undefined
-      const roof = own ? page.roofs.get(i) : undefined
+      // Rock under a covered place shows nothing of the floor in there.
+      const floor = own && !covered(at(c, r - 1)) ? page.floors.get(i) : undefined
+      const roof = own && !covered(at(c, r + 1)) ? page.roofs.get(i) : undefined
       const slope = !own && lean[i] ? page.floors.get(i) : undefined
       const mound = own ? undefined : page.floors.get(at(c, r + 1))
       const lip = own ? undefined : page.roofs.get(at(c, r - 1))
@@ -245,7 +261,8 @@ function spots(b, land, page, x0, y0, draw, scene) {
   const c1 = Math.min(cols - 1, colOf(x0 + cell) - land.col0 + across)
   const r0 = Math.max(0, rowOf(y0) - land.row0 - along)
   const r1 = Math.min(rows - 1, rowOf(y0 + cell) - land.row0 + along)
-  const full = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (bits[r * cols + c] & solid) > 0
+  const rock = scene.cover ? solid | veil | hidden : solid
+  const full = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (bits[r * cols + c] & rock) > 0
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const i = r * cols + c
