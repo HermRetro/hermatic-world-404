@@ -11,19 +11,19 @@ const [, engineRevision] = /^file:vendor\/hermatic-engine-([0-9a-f]{40})\.tgz$/.
 let revision = null
 if (existsSync(new URL('../.git', import.meta.url)) && !git('status', '--porcelain'))
   revision = git('rev-parse', 'HEAD')
+const source = (path) => fileURLToPath(new URL('../src/' + path, import.meta.url))
 const target = process.argv[2] ?? 'web'
 const streaming = target === 'web' || target === 'webview'
+const alias = [
+  { find: /^(?:\.\.?\/)+stream\/(?:library|rules)\.js$/, replacement: source('stream/browser.js') },
+]
+// Over a network a file can be dropped on its way, which the bundler's own helper does not get over.
+if (target === 'web')
+  alias.push({ find: /^\0vite\/preload-helper\.js$/, replacement: source('stream/bring.js') })
 const { stats } = await exportWeb({
   target,
   streaming,
-  alias: streaming
-    ? [
-        {
-          find: /^(?:\.\.?\/)+stream\/(?:library|rules)\.js$/,
-          replacement: fileURLToPath(new URL('../src/stream/browser.js', import.meta.url)),
-        },
-      ]
-    : undefined,
+  alias: streaming ? alias : undefined,
   wasm: process.argv.includes('--wasm'),
   id: 'world-404',
   entry: '404.html',
