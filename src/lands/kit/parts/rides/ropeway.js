@@ -139,7 +139,6 @@ export const ropeway = ride({
   seat: { y: 4 },
   deck: { half: 16, up: 4 },
   sag: 34,
-  cable: rise,
   pull: 0.6,
   bore: { w: 60, h: 92 },
   run: 'pulley',
