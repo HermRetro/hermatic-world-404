@@ -2,6 +2,7 @@ import { floorAt } from '../../../trails/atlas.js'
 import { ink } from '../../../art/brush.js'
 import { iron, wood } from '../../kit/parts/rides/art.js'
 import { speck } from '../../kit/paint/raster.js'
+import { greatHole } from '../../kit/parts/squares/great-hole.js'
 
 // What the eight landmarks have in common. A piece of each fell into another land and left a hole; Nell keeps up what
 // stood on it. Once the piece is home, `home-<land>` is on for good, and the place becomes more than it was.
@@ -121,4 +122,10 @@ export function plank({ d }, x, y, wide) {
   d(wood.face, x, y, wide, 4)
   d('#ffcc87', x, y, wide, 1)
   for (const u of [3, wide - 5]) d(iron.light, x + u, y + 2, 2, 2)
+}
+
+/** A great hole in something the road paints before everything that lies on it. */
+export function foremost(art) {
+  const hole = greatHole({ art })
+  return { ...hole, kind: { ...hole.kind, layer: 0, paint: undefined, atop: hole.kind.paint } }
 }

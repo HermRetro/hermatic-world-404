@@ -2,7 +2,7 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { speck } from '../../kit/paint/raster.js'
-import { block, gap, ground } from './block.js'
+import { block, gap, ground, open } from './block.js'
 import { places } from './places.js'
 
 // The icefall. The tank of the railway high above has leaked since Tuesday, and here it stands. The sledge
@@ -18,6 +18,10 @@ const middle = (left + right) / 2
 const [west, east] = [left - 6, right + 6]
 const low = ground(west) + 2
 const [white, light, mid, blue, deep] = ['#f4fdff', '#bfe6f6', '#83bfe0', '#4f86b8', '#2f5688']
+
+// Once the piece from the bottom of the frozen lake is home it all lets go, and what runs here is `homes/still.js`.
+const thawed = 'home-still'
+const falls = 1.5
 
 // ---- the ice
 
@@ -131,6 +135,16 @@ function crack(d, x, y, long) {
   }
 }
 
+/** The whole fall comes down at once, from the top, and is gone behind the edge of the road. */
+function sink(ctx, age) {
+  broken ??= hole(whole)
+  const down = R((age / falls) ** 2 * tall)
+  for (let x = 0; x < wide; x += 4) {
+    const left = ground(west + x) - deck - down
+    if (left > 0) ctx.drawImage(broken, x, 0, 4, left, west + x, deck + down, 4, left)
+  }
+}
+
 const shards = Array.from({ length: 16 }, (_, n) => ({
   x: speck(n, 1),
   up: 12 + speck(n, 2) * 50,
@@ -149,17 +163,29 @@ export const ice = block({
   id: 'ice',
   tall: 116,
   lasts,
-  start(it) {
+  start(it, w) {
     it.cracked = 0
     it.hit = -9
+    it.thaw = w.on(it.land, thawed) ? Infinity : null
   },
   // The sledge stays there and is a bench.
   after: () => seats,
-  step(it, w) {
+  step(it, w, dt) {
+    if (it.thaw !== null) {
+      it.thaw += dt
+      // Nothing is left that could shut the road.
+      if (it.since === null) open(w, 'ice')
+    } else if (w.on(it.land, thawed)) {
+      it.thaw = 0
+      w.call('crack', middle, it.y - 90, it, 300)
+      w.noise('freeze', middle, it.y - 60)
+    }
     if (it.since === null && w.ticks % 700 === 0) w.noise('ice-creak', middle, it.y - 80, { soft: true })
   },
   paint(it, { ctx, d }, w, t, u) {
+    if (it.thaw >= falls) return
     whole ??= draw()
+    if (it.thaw !== null) return sink(ctx, it.thaw)
     const alpha = ctx.globalAlpha
     const shakes = !w.reduced && w.time - it.hit < 0.3 ? R(S(w.time * 60)) : 0
     // The post of the railway is seen through it.
