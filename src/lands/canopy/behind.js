@@ -62,7 +62,7 @@ export const actors = [
   tablecloth({ on: 'trunks', rooms: [street, west], comes: { when: (w, it) => w.on(it.land, 'curtain'), after: 4, chance: 0.5, rest: 170 } }),
   far.cursor({ on: 'crowns', hint: { x: xOf(174), y: yOf(28) }, rooms: part(150, 185, 20, 37), comes: { from: 4, once: true, after: 8, chance: 0.5, rest: 60 } }),
   // Sit on the bench of the Hill, and look down.
-  far.lanternFar({ on: 'crowns', id: 'lantern:canopy', from: { x: xOf(84.5), y: yOf(11) }, hint: { x: xOf(88), y: yOf(13) }, air: airs.sea }),
+  far.lanternFar({ on: 'crowns', id: 'lantern:canopy', from: { x: xOf(84.5), y: yOf(13) }, hint: { x: xOf(88), y: yOf(13) }, air: airs.sea }),
 ] // prettier-ignore
 
 export const front = [

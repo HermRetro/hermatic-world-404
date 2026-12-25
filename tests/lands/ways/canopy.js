@@ -50,4 +50,24 @@ export default [
     needs: ['item:key'],
     gives: ['flown'],
   },
+  // Secrets that want a tune, an hour or a mended hole.
+  { does: 'secret: the lullaby on the meadow', at: [84, 11], needs: ['tape:lullaby'], gives: ['wing'] },
+  {
+    does: 'secret: the tune of the pines at the horn flower',
+    at: [106, 11],
+    needs: ['tape:evergreen'],
+    gives: ['flower'],
+  },
+  {
+    does: 'secret: the tune of the ruins among the moths',
+    at: [53, 44],
+    needs: ['tape:ember'],
+    gives: ['moths'],
+  },
+  {
+    does: 'secret: the lens in the ring at dusk, through the mended hole',
+    at: [31, 6],
+    needs: ['home:burrows-3', 'item:lens'],
+    gives: ['beam'],
+  },
 ]

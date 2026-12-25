@@ -56,7 +56,7 @@ const peg = {
     const age = w.time - it.pulled
     const dips = age < 0.6 && !w.reduced ? R(4 * S((age / 0.6) * Math.PI)) : 0
     const [x, y] = [R(it.x), R(it.y) - 17 + dips]
-    if (it.open > 0) cupboard(b, x - 52, R(it.y), it.open, w.reduced ? 0 : t)
+    cupboard(b, x - 52, R(it.y), it.open, w.reduced ? 0 : t)
     b.d(ink, x - 1, y - 1, 3, 5)
     wings.finch.draw(it, b, w, 0, x, y, -1, 'sit')
     b.d('#d48a59', x + 4, y - 4, 4, 2)
@@ -66,6 +66,16 @@ const peg = {
 /** What the innkeeper sleeps in, or has slept in, or would: one for every guest she never had. */
 function cupboard(b, x, y, open, t) {
   const wide = R(29 * open)
+  // It hangs from the roots of the meadow, by two hooks.
+  for (const u of [-22, 19]) {
+    b.d(ink, x + u - 1, y - 98, 5, 25)
+    b.d('#d48a59', x + u, y - 97, 3, 24)
+    b.d(ink, x + u - 3, y - 101, 9, 5)
+    b.d('#c5b6b1', x + u - 2, y - 100, 7, 2)
+  }
+  b.d(ink, x - 33, y - 78, 66, 6)
+  b.d('#d48a59', x - 32, y - 77, 64, 2)
+  b.d('#9f514b', x - 32, y - 75, 64, 2)
   b.d(ink, x - 30, y - 74, 60, 48)
   b.d('#41234b', x - 28, y - 72, 56, 44)
   b.d('#8d4c47', x - 28, y - 68, 56, 2)
@@ -85,7 +95,18 @@ function cupboard(b, x, y, open, t) {
   // Two doors that open to the sides.
   for (const side of [-1, 1]) {
     const from = side < 0 ? x - 30 : x + 30 - (29 - wide)
-    if (wide < 29) (b.d(ink, from, y - 74, 30 - wide, 48), b.d('#6d3945', from + 1, y - 72, 28 - wide, 44))
+    if (wide < 29) {
+      b.d(ink, from, y - 74, 30 - wide, 48)
+      b.d('#6d3945', from + 1, y - 72, 28 - wide, 44)
+      b.d('#9f514b', from + 1, y - 72, 28 - wide, 1)
+      // Two panels, each with a finch cut out of it, and a knob.
+      for (const v of wide < 14 ? [-68, -47] : []) {
+        b.d('#41234b', from + 4, y + v, 21 - wide, 16)
+        b.d('#9f514b', from + 4, y + v + 16, 21 - wide, 1)
+        if (wide < 4) (b.d('#d48a59', from + 11, y + v + 6, 6, 4), b.d('#d48a59', from + 15, y + v + 4, 4, 3))
+      }
+      b.d('#ffcc87', side < 0 ? from + 25 - wide : from + 2, y - 50, 2, 3)
+    }
     b.d('#9f514b', side < 0 ? x - 34 : x + 30, y - 73, R(4 * open), 46)
   }
 } // prettier-ignore
