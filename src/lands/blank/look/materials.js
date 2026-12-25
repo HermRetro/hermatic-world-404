@@ -4,7 +4,6 @@ import { drift, speck, tint } from '../../kit/paint/raster.js'
 import { fromWindow } from './frames.js'
 import { across, corner, down, fold, picture, puddle, sheet } from './places.js'
 import { gap } from './torn.js'
-import { watermark } from './watermark.js'
 
 const ink = tint('#11172f')
 const inkEdge = tint('#2b2a4d')
@@ -139,8 +138,18 @@ function front(x, y) {
   // Once it lay folded in a drawer: a shadow and a light along every crease.
   for (const n of [creases.x.indexOf(x), creases.y.indexOf(y)])
     if (n >= 0 && speck(x >> 2, y >> 2, 17) < 0.86) return n % 2 ? bright : white[2]
-  const thin = watermark(x, y)
-  return thin ? white[thin === 1 ? 1 : 2] : white[0]
+  return worn(2 * fold - 1 - x, y)
+}
+
+// Where the leaves behind have come away the sheet is thinner, and a little of the dark comes through it. The
+// holes that light falls through behind are dots in front: it is one sheet.
+function worn(x, y) {
+  if (pricked(x, y)) return white[4]
+  const far = gap(x, y)
+  if (far >= 12) return white[0]
+  if (far >= 0) return speck(x >> 1, y >> 1, 18) < 0.24 * (1 - far / 12) ? white[1] : white[0]
+  if (far > -1.6) return speck(x >> 2, y >> 2, 19) < 0.7 ? white[2] : white[1]
+  return speck(x >> 3, y, 20) < 0.02 ? white[2] : white[1]
 }
 
 // Water is thin. What stands in the lowest place is ink in front and white behind, down to the ground.
@@ -174,7 +183,6 @@ function layers(x, y) {
 }
 const grained = (x, y, tone) => (speck(x >> 2, y, 65) < 0.03 ? torn[2] : tone)
 
-const moth = ['#0f1532', '#2b325f', '#77768a'].map((one) => tint(one))
 // Closed shutters let out a little light, and it lies on the paper round them in two steps.
 const halo = ['#171938', '#0f132a'].map((one) => tint(one))
 
@@ -184,8 +192,6 @@ function behind(x, y) {
   if (standing(fold - 1 - x, y)) return white[3]
   const light = pricked(x, y)
   if (light) return light
-  const thin = watermark(2 * fold - 1 - x, y)
-  if (thin) return moth[thin - 1]
   if ((mirrored.includes(x) || creases.y.includes(y)) && speck(x >> 2, y >> 2, 17) < 0.86) return layer
   // Laid paper: one sees the wires it dried on, close together, and across them a few far apart.
   const laid = ((y % 5) + 5) % 5 === 0 || ((x % 96) + 96) % 96 === 0

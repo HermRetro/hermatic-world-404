@@ -1,5 +1,8 @@
+import { behind } from './behind.js'
+import { music, plucked } from './music.js'
 import { line } from './parts/line/index.js'
 import { falling } from './parts/line/strokes.js'
+import { furniture } from './furniture.js'
 import { look } from './look/index.js'
 import { natural } from './look/materials.js'
 import { passages } from './passages.js'
@@ -36,9 +39,11 @@ export default {
   rooms: [...planks, ...front, ...back, ...nought],
   look,
   natural,
+  music,
   // Everything drawn so far, as `strokes.js` packs it, one bit for every window that has opened, the leaves of
-  // the visitors' book and which of them is open.
-  fresh: { line: '', open: 0, leaves: '', leaf: 0 },
+  // the visitors' book and which of them is open, one bit for everything a hand has drawn while she kept still,
+  // and what grows where her line has dripped.
+  fresh: { line: '', open: 0, leaves: '', leaf: 0, drawn: 0, grown: '' },
   // Nothing falls on paper.
   sky: () => ({ rain: 0, snow: 0, fog: 0 }),
   ground(land, w) {
@@ -59,5 +64,8 @@ export default {
     picture,
     notNailed,
     rounds,
+    behind,
+    furniture,
+    plucked,
   ],
 }

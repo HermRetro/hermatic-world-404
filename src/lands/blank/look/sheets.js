@@ -97,7 +97,7 @@ function sway(which, n, t) {
   return Math.sin((since / swing) * Math.PI) * Math.sin((since / swing) * Math.PI * 4) * 0.09
 }
 
-function hang(ctx, row, which, { ox, oy, W, H, t, w }) {
+function hang(ctx, row, which, { ox, oy, W, H, t, w, land }) {
   const { depth, wide, tall, apart, under, edge } = row
   const [shift, sink] = [ox * depth, down(3) + (oy - down(3)) * depth]
   for (let k = Math.floor((oy - sink - tall) / under); k * under + sink < oy + H; k++) {
@@ -119,9 +119,54 @@ function hang(ctx, row, which, { ox, oy, W, H, t, w }) {
         ctx.fillRect(x + Math.round(wide * u), y - 3, which + 1, 3 + 2 * which)
       // Where the black paper hides it, it does not shine either.
       const [lx, ly] = [x + wide / 2, y + tall * 0.12 + 8]
-      if (which === 2 && gap(lx, ly) < 0) emit(ctx, lx, ly, 44, 0xffb066, 0.45)
+      if (which !== 2 || gap(lx, ly) >= 0) continue
+      const seat = seated(land, one)
+      if (seat) sitter(ctx, Math.round(lx), y + Math.round(tall * 0.12), seat > 9)
+      emit(ctx, lx, ly, seat ? 60 : 44, 0xffb066, seat ? 0.7 : 0.45)
     }
+    if (which === 1) stroll(ctx, land.state.second, y - 2, { ox, oy, H, w, under })
   }
+}
+
+// When she keeps still for long enough, somebody sits in every ring over there as well, one after the other.
+function seated({ state }, one) {
+  const since = (state.idle ?? 0) - 6 - ((((one * 7) % 5) + 5) % 5)
+  return since > 0 ? since : 0
+}
+
+function sitter(ctx, x, y, waves) {
+  const d = (tone, u, v, a, c) => {
+    ctx.fillStyle = tone
+    ctx.fillRect(x + u, y + v, a, c)
+  }
+  d('#ffcc87', -4, 6, 8, 14)
+  d('#fff3bb', -4, 6, 8, 2)
+  d('#11172f', -2, 10, 5, 4)
+  d('#11172f', -3, 11, 1, 2)
+  d('#11172f', 3, 11, 1, 2)
+  d('#11172f', -1, 14, 3, 6)
+  d('#11172f', -2, 18, 5, 2)
+  if (waves) d('#11172f', 3, 8, 1, 7)
+}
+
+// Somebody tiny with a light, on the rope that hangs a little higher than she stands.
+function stroll(ctx, one, y, { ox, oy, H, w, under }) {
+  if (one?.px == null) return
+  const eye = (w.hero?.y ?? oy + H / 2) - 60
+  if (Math.abs(y - eye) > under / 2) return
+  const x = Math.round(one.px)
+  if (x < ox - 20 || gap(x, y - 6) > 0) return
+  const step = one.goes && !w.reduced && Math.floor(one.steps * 6) % 2
+  const d = (tone, u, v, a, c) => {
+    ctx.fillStyle = tone
+    ctx.fillRect(x + u, y + v, a, c)
+  }
+  d('#05070f', -2, -9, 4, 3)
+  d('#05070f', -3, -7, 6, 5)
+  d('#05070f', step ? -2 : -1, -2, 1, 2)
+  d('#05070f', step ? 1 : 0, -2, 1, 2)
+  d('#fff3bb', one.way * 5 - 1, -6, 2, 3)
+  emit(ctx, x + one.way * 5, y - 5, 26, 0xffcc87, 0.9)
 }
 
 function swung(ctx, image, x, y, { wide, tall }, lean) {

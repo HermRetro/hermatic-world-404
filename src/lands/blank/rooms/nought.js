@@ -4,6 +4,7 @@ export const nought = [
   {
     at: [0, 0],
     name: 'The Evening',
+    air: 'open',
     fine: ['island'],
     map: `
 ::::::::::::::::::::::::::::::&&&&&&&&&&
@@ -32,6 +33,7 @@ export const nought = [
   {
     at: [0, 1],
     name: 'The Nought',
+    air: 'open',
     fine: ['boards 21,16', 'boards 15,18'],
     map: `
 @:::::::::::::::::::::::::::::..........
@@ -60,6 +62,7 @@ export const nought = [
   {
     at: [0, 2],
     name: 'Under the Nought',
+    air: 'open',
     fine: ['boards'],
     map: `
 @:::__________________________----......

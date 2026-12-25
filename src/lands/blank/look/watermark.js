@@ -1,8 +1,8 @@
 // The mark of whoever made the paper: a moth, as wide as a house, thinner than the rest of the sheet. In
-// front it is a little darker than the white, behind a little of the light comes through it.
-import { across, down } from './places.js'
+// front it is a little darker than the white, behind a little of the light comes through it. It is not always
+// where it was made: see `parts/behind/moth.js`.
+import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
 
-const middle = { x: across(122), y: down(26) }
 const [half, above, under] = [124, 78, 78]
 const tall = above + under
 
@@ -84,9 +84,40 @@ function drawn() {
   return drawing
 }
 
-/** What of the mark is at a pixel of the front, see `mark`. */
-export function watermark(x, y) {
-  const u = Math.abs(x - middle.x)
-  const v = y - middle.y + above
-  return u < half && v >= 0 && v < tall ? drawn()[v * half + u] : 0
+// The body stays as it is, only the wings close.
+const trunk = 7
+const steps = 12
+const images = new Map()
+
+// The tones of wing, lines and rings: on the white, through the black, and before a light.
+const tones = {
+  front: ['#faf6e8', '#f1ecda', '#ebe5d1'],
+  back: ['#0f1532', '#2b325f', '#77768a'],
+  dark: ['#05070f', '#05070f', '#0e1530'],
 }
+
+function image(side, spread) {
+  const step = Math.max(2, Math.min(steps, Math.round(spread * steps)))
+  const key = side + step
+  if (images.has(key)) return images.get(key)
+  const one = canvas(2 * half, tall)
+  const d = pixels(one.getContext('2d'))
+  const wing = drawn()
+  const open = step / steps
+  for (let v = 0; v < tall; v++)
+    for (let u = 0; u < half; u++) {
+      const from = u < trunk ? u : Math.round(trunk + (u - trunk) / open)
+      const thin = from < half ? wing[v * half + from] : 0
+      if (!thin) continue
+      d(tones[side][thin - 1], half + u, v, 1, 1)
+      d(tones[side][thin - 1], half - 1 - u, v, 1, 1)
+    }
+  images.set(key, one)
+  return one
+}
+
+/** Paints it with the middle of its body at `x, y`. `spread` 1 is wide open; it never quite closes. */
+export const moth = (ctx, side, x, y, spread) =>
+  ctx.drawImage(image(side, spread), Math.round(x) - half, Math.round(y) - above)
+
+export const reach = { aside: half, above, under }

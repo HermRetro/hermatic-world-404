@@ -4,6 +4,7 @@ export const planks = [
   {
     at: [4, 0],
     name: 'The Four Posts',
+    air: 'open',
     fine: ['island 39,10'],
     map: `
 &&&&&&&&&&::::::::::::::::::::::::::::::
@@ -32,6 +33,7 @@ export const planks = [
   {
     at: [4, 1],
     name: 'The Long Planks',
+    air: 'open',
     fine: ['boards 10,16', 'boards 10,18'],
     map: `
 ..........:::::::::::::::::::::::::::::@
@@ -60,6 +62,7 @@ export const planks = [
   {
     at: [4, 2],
     name: 'The Lower Deck',
+    air: 'rigging',
     fine: ['boards'],
     map: `
 ......----_____________________________@

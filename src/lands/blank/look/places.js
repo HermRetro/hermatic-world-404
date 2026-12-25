@@ -6,6 +6,8 @@ export { sheet, opposite } from '../parts/line/strokes.js'
 export const corner = [-1360, -1916]
 export const across = (col) => corner[0] + 16 * col
 export const down = (row) => corner[1] + 16 * row
+/** The column a world pixel lies in, with its fraction. */
+export const colOfX = (x) => (x - corner[0]) / 16
 
 /** The line between the two sides of the sheet: she goes round it from column 100 to column 99. */
 export const fold = across(100)
