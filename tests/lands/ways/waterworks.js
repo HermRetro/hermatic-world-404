@@ -15,4 +15,14 @@ export default [
   { does: 'puzzle 14: stand before the mirror in warm steam', at: [50, 36], needs: ['clockwork/heat'], gives: ['steam-writing'] }, // prettier-ignore
   { does: 'secret 5: float in the full Nave for four seconds and touch nothing', at: [107, 38], needs: ['pumped', 'lamp'], gives: ['newt-back'] }, // prettier-ignore
   { does: 'square 2: sit down beside it in the light of the lamp', at: [33, 60], needs: ['lamp'], gives: ['square:waterworks-2'] }, // prettier-ignore
+  // First half, 1 to 7.
+  { does: 'the Pump: a jump on its foot plate', at: [172, 56], gives: ['pumped'] },
+  { does: 'puzzle 1: the tap between the tubs, then onto the toad', at: [26, 16], gives: ['page:kit-1'] }, // prettier-ignore
+  { does: 'puzzle 2: the soap from the shelf into the footbath', at: [75, 36], gives: ['cup', 'page:nell-2'] }, // prettier-ignore
+  { does: 'puzzle 3: Sluice, Pump, Pump, until the pool runs over', at: [7, 36], needs: ['pumped'], gives: ['chute'] }, // prettier-ignore
+  { does: 'puzzle 4: the Well dry under the otter, and three seconds of sitting', at: [176, 74], needs: ['pumped'], gives: ['gear:cable'] }, // prettier-ignore
+  { does: 'puzzle 6: the eel lulled in the Pump House, its pot plugged to the jar', at: [165, 54], needs: ['gear:cable'], gives: ['jar-pump'] }, // prettier-ignore
+  { does: 'puzzle 6: the waking eel up into the Nave with the Sluice, lulled, plugged to the jar', at: [86, 36], needs: ['gear:cable'], gives: ['lift'] }, // prettier-ignore
+  { does: 'puzzle 6: the waking eel up into the Baths with the Plug, lulled, plugged to the clamp', at: [44, 12], needs: ['gear:cable'], gives: ['jar-table'] }, // prettier-ignore
+  { does: 'puzzle 7: the Nave full, the eel asleep in it, its pot plugged to the rod', at: [83, 36], needs: ['gear:cable', 'pumped'], gives: ['main'] }, // prettier-ignore
 ]

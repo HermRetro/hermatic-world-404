@@ -13,6 +13,7 @@ const R = Math.round
 const [wide, tall] = [28, 44]
 const mouth = [0, -37]
 const fills = 2.6
+const isFull = (it, w) => w.on(it.land, it.keep)
 
 const glass = still(wide, tall, ({ d, disk }) => {
   const c = wide / 2
@@ -69,21 +70,21 @@ const kind = {
   layer: -2,
   start(it, w) {
     jack.start(it)
-    it.full = w.kept(it) ? 1 : 0
+    it.full = isFull(it, w) ? 1 : 0
   },
   prompt(it, w) {
-    if (!w.kept(it)) return w.gear.tools.cable.offer(it, w.hero)
+    if (!isFull(it, w)) return w.gear.tools.cable.offer(it, w.hero)
     return it.press ? 'Press' : null
   },
   use(it, w, h) {
-    if (!w.kept(it)) return w.gear.tools.cable.plug(it, h)
+    if (!isFull(it, w)) return w.gear.tools.cable.plug(it, h)
     it.pressed = w.time
     const goes = it.press(w, it.land)
     w.noise(goes ? 'switch' : 'knock', it.x, it.y - 10)
     return goes ? 'operate' : 'locked'
   },
   step(it, w, dt) {
-    if (w.kept(it)) {
+    if (isFull(it, w)) {
       it.settled || jack.step(it, w, dt)
       it.full = 1
       it.charge = null
