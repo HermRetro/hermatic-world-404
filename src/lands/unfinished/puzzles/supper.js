@@ -10,7 +10,7 @@ const [c, r] = [172, 35]
 const from = (x, y) => ({ x: (x - c) * 16 - 8, y: (y - r - 1) * 16 })
 const ring = (name, x, y) => ({ name, ...from(x + 0.5, y + 0.5) })
 const { x: u, y: v } = from(171.1, 33.6)
-const near = ([x, y]) => Math.hypot(x - 161, y - 31)
+const near = (/** @type {number[]} */ [x, y]) => Math.hypot(x - 161, y - 31)
 
 export const supper = [
   at(
@@ -29,7 +29,9 @@ export const supper = [
       chair: { name: 'chair', x: from(173.9, 0).x, high: 16 },
       host: { name: 'maybe', drawing: 'somebody' },
       spout: [u, v],
-      windows: windows.toSorted((a, b) => near(a) - near(b)).map(([x, y]) => [col(x), row(y)]),
+      windows: [...windows]
+        .sort((a, b) => near(a) - near(b))
+        .map((/** @type {any} */ [x, y]) => /** @type {[any, any]} */ ([col(x), row(y)])),
       pane,
     }),
   ),

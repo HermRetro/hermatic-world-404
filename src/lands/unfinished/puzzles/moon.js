@@ -42,7 +42,7 @@ export const moon = [
       at: ({ centre, x, y }) => [centre[0] - x, centre[1] - y],
     }),
   ),
-  at(...spot, { ...ball({ id: 'moon', look: 'moon' }), gone: true }),
+  at(...spot, { ...ball({ look: 'moon' }), id: 'moon', gone: true }),
   beside(210, 27, prints.lastLine.compasses),
   at(208, 33, circled('snail', 17)),
   at(214, 33, circled('bird', 20)),

@@ -1,3 +1,4 @@
+import { askHer } from './ask-her.js'
 import { chest } from './chest.js'
 import { cliff } from './cliff.js'
 import { companions } from './companions.js'
@@ -27,4 +28,5 @@ export const puzzles = [
   rope,
   neither,
   moon,
+  askHer,
 ]

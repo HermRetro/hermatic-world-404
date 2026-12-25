@@ -72,7 +72,7 @@ const kind = {
     if (it.turn && w.reduced) trail({ ...it, turn: Math.ceil(it.turn * 4) / 4 }, b)
     leg(b, top, p, false)
     leg(b, top, q, true)
-    const [x, y] = top.map(R)
+    const [x, y] = [R(top[0]), R(top[1])]
     b.d(ink, x - 3, y - 13, 6, 11)
     b.d('#8b8fa8', x - 2, y - 12, 4, 9)
     b.d('#dcd9cf', x - 2, y - 12, 1, 9)
@@ -185,7 +185,7 @@ function trail(it, b) {
   }
 }
 
-function leg({ d }, [x, y], [u, v], pencil) {
+function leg({ d }, /** @type {number[]} */ [x, y], /** @type {number[]} */ [u, v], pencil) {
   const at = (n) => [x + (u - x) * n, y + (v - y) * n]
   const [knee, tip] = [at(pencil ? 0.72 : 0.84), at(1)]
   limb(d, ink, x, y, ...knee, 5)

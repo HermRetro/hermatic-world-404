@@ -347,3 +347,97 @@ test('10: Up too early, without a pot, taken back, and drawn once more somewhere
   assert.ok(!game.real('circle') && !thing('moon'))
   assert.equal(game.pots(), 4)
 })
+
+const inHand = { found: met, kept: { pots: street.map(() => 'ink-shelf') } }
+
+/** She stands somewhere with a pot, the dog in one line beside her, and pours into its nose. */
+function legs(col, row, way = 'left') {
+  const game = begin(col, row, inHand)
+  const { h, w, run, thing } = game
+  game.bring(1)
+  run(way, 1)
+  const dog = thing('dog')
+  Object.assign(dog, { x: h.x - 32 * h.dir, y: h.y })
+  assert.ok(
+    run('', 600, () => w.target(h)?.it.name === 'dog-lines'),
+    'she can reach its nose, at ' + where(h),
+  )
+  game.pour()
+  return game
+}
+
+test('9: On level ground it is a dog that lies there, and the pot comes back', () => {
+  const game = legs(96, 54)
+  const { run, thing } = game
+  assert.ok(game.real('dog-lines') && game.on('dog-lies'))
+  assert.equal(thing('hound').legs, 0)
+  const { x } = thing('hound')
+  run('right', 200)
+  assert.equal(thing('hound').x, x, 'without legs it stays where it is')
+  const later = game.again()
+  assert.ok(later.on('dog-lies') && later.real('dog-lines') && later.thing('dog').busy)
+  assert.equal(later.pots(), 4)
+})
+
+test('9: From the book it gets short legs, comes along, stays when it is told, and fetches a pot', () => {
+  const game = begin(92, 54, inHand)
+  const { h, w, run, thing } = game
+  const book = thing('perspective')
+  assert.ok(run('left', 240, () => w.target(h)?.label === 'Lift'))
+  game.press('Lift')
+  run('', 40)
+  game.to(94)
+  run('use', 1)
+  run('', 60)
+  assert.ok(!w.carried && Math.abs(book.x - h.x) < 40)
+  game.bring(1)
+  // A small hop from right before it.
+  run('jump', 16)
+  run((book.x > h.x ? 'right' : 'left') + '+jump', 200, () => Math.abs(h.x - book.x) < 5)
+  assert.ok(
+    run('', 90, () => h.ground === book),
+    where(h),
+  )
+  run('', 90)
+  assert.ok(run('', 600, () => w.target(h)?.it.name === 'dog-lines'))
+  game.pour()
+  const hound = thing('hound')
+  assert.ok(game.on('dog-short') && hound.legs === 1, 'legs: ' + hound.legs)
+  run('right', 240)
+  run('', 360)
+  assert.ok(Math.abs(hound.x - h.x) < 66, 'it has come along')
+  // Told to stay it stays, and called it comes.
+  game.to(colOf(hound.x))
+  game.press('Stay')
+  run('left', 150)
+  run('', 60)
+  assert.ok(Math.abs(hound.x - h.x) > 100)
+  game.to(colOf(hound.x))
+  game.press('Call')
+  assert.ok(!hound.stays)
+  // A pot that lies about is brought to her feet when she sits down.
+  const pot = potsOf(game.land)[2]
+  Object.assign(pot, { x: h.x - 200, y: h.y, vx: 0, vy: 0, asleep: 0 })
+  run('', 30)
+  assert.ok(run('down', 1500, () => Math.abs(pot.x - h.x) < 50 && !hound.job))
+  assert.equal(game.pots(), 4)
+})
+
+test('9: From the step it gets long legs, and its back is a step of three', () => {
+  const game = legs(65, 34)
+  const { h, run, thing } = game
+  const hound = thing('hound')
+  assert.ok(game.on('dog-tall') && hound.legs === 2, 'legs: ' + hound.legs)
+  // It has jumped up to her by now, and comes down again with her.
+  game.to(70)
+  run('', 200)
+  assert.equal(rowOf(hound.y), 36)
+  game.to(colOf(hound.x))
+  game.press('Stay')
+  run('jump', 45)
+  run('', 60)
+  assert.ok(h.ground === hound, where(h) + ', the dog at ' + (hound.x - h.x))
+  assert.equal(rowOf(h.y), 33)
+  run('right', 30)
+  run('', 60)
+})

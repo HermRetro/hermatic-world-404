@@ -74,8 +74,11 @@ export function joined(b, x, y, s, tone, { u = 1 } = {}) {
       b.line(tone, ...px([c, Math.max(r, top)]), ...px([C, Math.max(R, top)]), 1)
     }
 }
-/** Where a piece of it lies in such a picture: `[x, y, w, h]`. */
-export const boxIn = ([c, r, w, h], x, y, s) => [
+/**
+ * Where a piece of it lies in such a picture: `[x, y, w, h]`.
+ * @returns {any}
+ */
+export const boxIn = (/** @type {number[]} */ [c, r, w, h], x, y, s) => [
   x + Math.round((c - corner[0]) * s),
   y + Math.round((r - corner[1]) * s),
   Math.round(w * s),
