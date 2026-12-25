@@ -1,7 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 
-// Her picture as it is shown. In water with two sides she turns over: four drawings of a forward roll about
-// the middle of her body, which stays where it is, so nothing jumps.
+// Her picture as it is shown. Where up and down change places she turns over: four drawings of a forward roll
+// about the middle of her body, which stays where it is, so nothing jumps.
 const side = 104
 const cell = 2
 const cells = side / cell
@@ -52,7 +52,7 @@ export function portraits() {
   let last = null
   let old = null
   return (h, image, dt, still) => {
-    if (turned !== null && turned !== !!h.turned && h.swimming && !still) {
+    if (turned !== null && turned !== !!h.turned && !h.ride && !still) {
       at = 0
       old = last
     } else at += dt

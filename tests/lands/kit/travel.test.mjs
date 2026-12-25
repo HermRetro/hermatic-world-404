@@ -4,7 +4,7 @@ import { newGame, advance } from '../../../src/game/index.js'
 import { keep, near, prompt, visit } from '../../../src/lands/index.js'
 import { legs, stops } from '../../../src/lands/stops/index.js'
 import { landPack, lands } from '../../../src/stream/rules.js'
-import { summon } from '../../../src/lands/kit/ride.js'
+import { summon } from '../../../src/lands/kit/parts/rides/ride.js'
 import { cart } from '../../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../../src/lands/kit/parts/travel/index.js'
 import { floorAt } from '../../../src/trails/atlas.js'
@@ -202,14 +202,14 @@ test('The chosen stop is told by its name, when she sits down and whenever the c
   assert.equal(heard.at(-1).startsWith(row.list[row.n].name + ', '), true)
   const alone = at('moles', 'home', { found: [] })
   call(alone)
-  assert.equal(alone.w.beside.text, 'No other stop is known yet.')
+  assert.equal(alone.w.beside.text, 'She knows only this stop.')
 })
 
 test('A pole is bare without her flag, and she has the flag again as soon as she sits', () => {
   const bare = at('balloon', 'home', { found: [] })
   assert.equal(prompt(bare.g), null)
   const world = at('balloon', 'home')
-  assert.equal(prompt(world.g), 'Raise the flag')
+  assert.equal(prompt(world.g), 'Raise flag')
   world.run('use')
   world.run('', 200)
   assert.equal(world.place.raised, 1)
@@ -336,7 +336,7 @@ test('What she carries comes along', () => {
 test('With only the touch buttons there is always a word on the one she needs', () => {
   const world = at('coach', 'home', { raise: [halfway, abroad] })
   const { g, run, h } = world
-  assert.equal(prompt(g), 'Raise the signal')
+  assert.equal(prompt(g), 'Raise signal')
   call(world)
   assert.equal(prompt(g), 'Go')
   choose(world, 'far')
@@ -352,7 +352,7 @@ test('A platform that is still closed says so, and its coach does not come', () 
   world.run('', 400)
   assert.equal(world.place.car, null)
   world.w.set(null, 'travel/stops', true, true)
-  assert.equal(prompt(world.g), 'Raise the signal')
+  assert.equal(prompt(world.g), 'Raise signal')
 })
 
 test('Reduced motion goes the same way, the coach through a cloud', () => {

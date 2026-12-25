@@ -1,6 +1,6 @@
 import * as art from './art.js'
 import { emit } from '../../../../lighting/lights.js'
-import { ride } from '../../ride.js'
+import { ride } from './ride.js'
 import { ink, plum, red, rose, peach, cream } from '../../../../art/brush.js'
 import { wood, iron, brass } from './art.js'
 import { prompts } from '../../../words.js'

@@ -1,22 +1,12 @@
-import { floorAt } from '../../trails/atlas.js'
-import { size, topOf } from './tiles.js'
-import { entrust, release } from './parts/loads/load.js'
-import {
-  advance,
-  callOut,
-  clatter,
-  farEnd,
-  loadOf,
-  send,
-  settle,
-  summon,
-  topSpeed,
-} from './parts/rides/motion.js'
-import { track, footAt } from './parts/rides/path.js'
-import { board } from './parts/rides/trip.js'
-import { lined } from './parts/rides/way.js'
-import { renamed } from './renamed.js'
-import { prompts } from '../words.js'
+import { floorAt } from '../../../../trails/atlas.js'
+import { size, topOf } from '../../tiles.js'
+import { entrust, release } from '../loads/load.js'
+import { advance, callOut, clatter, farEnd, loadOf, send, settle, summon, topSpeed } from './motion.js'
+import { track, footAt } from './path.js'
+import { board } from './trip.js'
+import { lined } from './way.js'
+import { renamed } from '../../renamed.js'
+import { prompts } from '../../../words.js'
 
 export { board, summon }
 
@@ -62,27 +52,27 @@ function plan(it, w) {
  * @param {{
  *   w: number, h: number, word?: string | Function, call?: string, stance?: string,
  *   seat?: { x?: number, y: number }, deck?: { half: number, up: number },
- *   brisk?: number, even?: boolean, pull?: number, sag?: number | Function, bore?: { w: number, h: number, x?: number, open?: boolean } | null,
- *   oneway?: boolean, lingers?: number, twin?: boolean, bare?: boolean, up?: string, clings?: boolean, rooted?: boolean, hidden?: boolean, layer?: number,
+ *   brisk?: number, even?: boolean, pull?: number, sag?: number | Function, bore?: { w: number, h: number, x?: number, open?: boolean, look?: any } | null,
+ *   oneway?: boolean, lingers?: number, twin?: boolean, bare?: boolean, up?: string, clings?: boolean, rooted?: boolean, hidden?: boolean, atop?: boolean, layer?: number,
  *   calls?: string | { name: string, every?: number, range?: number },
- *   cable?: number, run?: string | Function, stuck?: Function, stride?: number, toot?: string, ring?: string,
+ *   run?: string | Function, stuck?: Function, stride?: number, toot?: string, ring?: string,
  *   start?: Function, step?: Function, aboard?: Function, pace?: Function, depart?: Function,
  *   arrive?: Function, lay?: Function, paint?: Function, near?: Function, light?: Function,
- *   track?: Function, live?: Function, front?: Function, post?: Function,
+ *   track?: Function, live?: Function, front?: Function, post?: Function, ledge?: Function,
  * }} art
  * - `word` and `call` what the use button says when it is here and when it is away
  * - `seat` where her feet are in it, `stance` how she holds herself
  * - `deck` a floor that crates and others may ride on: half its width, height over the line
  * - `brisk` how fast compared to others, `pull` how much a slope matters
  * - `bore` how wide and high the way is that it cuts through rock; null when it never does;
- *   with `open` there is no trapdoor in the floor above it; `bare` without timber
+ *   with `open` there is no trapdoor in the floor above it; `look` is what it is dug through, `materials` and
+ *   `back` as in the look of a land; `bare` without timber
  * - `sag` how far the line hangs through in pixels, below 0 it is an arch; may be `(points) => pixels`
  * - `oneway` runs only from the first end to the second, and goes back alone after `lingers` seconds (1.5);
  *   `clings` jumping does not let go
  *   (`up` is the word for climbing it again), `twin` a counterweight runs the other way
- * - `cable` how high above the line its rope runs, for the bells that hang from it
  * - `rooted` nothing moves but her, so it is always at both ends (a pole)
- * - `hidden` she cannot be seen while it runs
+ * - `hidden` she cannot be seen while it runs, `atop` it stands before the old doors and arches of the road
  * - `run` a sound made every `stride` pixels (or `(it) => sound`), `toot` what E calls out on the way,
  *   `ring` the call
  * - `calls` what it calls out for creatures, listening things and points to hear, whenever it leaves
@@ -91,7 +81,9 @@ function plan(it, w) {
  * - `aboard(it, w, h, input, dt)` every step she rides, `pace(it, w, h, input)` a factor on the speed
  * - `lay(it, w, points)` changes the line, `track(b, it, from, to, w)` draws what lies along it once
  * - `live(it, b, w, t)` draws what moves along it, `front(b, it, from, to, w)` what covers the vehicle
- * - `post(b, end, it, w, t)` draws what stands at an end
+ * - `post(b, end, it, w, t)` draws what stands at an end, `ledge(b, halt, it, w, t)` what stands at a halfway
+ *   instead of a post with a lamp
+ * - whatever `aboard` puts into `it.trip.stopAt`, one of `it.halts`, is where it stops and lets her off
  *
  * Every ride made this way takes these options:
  * - `to` where it goes: `[squares right, squares down]`, or a list of such points (a third number
@@ -100,7 +92,10 @@ function plan(it, w) {
  * - `far` true when it waits at the other end at first
  * - `when` signals it waits for; until then it is stuck
  * - `halfway` a ledge on the way, `[squares right, squares down]`: it slows there the first time, a lamp
- *   lights, and a jump carries her over. From there she can call it again
+ *   lights, and a jump carries her over. From there she can call it again. As `{ x, y, when }` it is only
+ *   there once its signals are on
+ * - `held` a signal: until then it stays at its first end and does not come when called. It is on for good as
+ *   soon as she has set out from there
  * - `sets` a signal that stays on once she has ridden from one end to the other
  * - `into` the name of the land its far end lies in, when that is another one: it stops on the way until
  *   that land has arrived
@@ -110,6 +105,7 @@ function plan(it, w) {
  * - `calls` as above, for this one alone; false keeps it silent
  */
 export function ride(art) {
+  const paint = art.paint && ((it, b, w, t) => drawn(it, w, () => art.paint(it, b, w, t)))
   const kind = {
     always: true,
     layer: art.layer ?? 0,
@@ -122,7 +118,7 @@ export function ride(art) {
       return { left: x - art.deck.half, right: x + art.deck.half, top, bottom: top + 4, ledge: true }
     },
     light: art.light,
-    paint: art.paint && ((it, b, w, t) => drawn(it, w, () => art.paint(it, b, w, t))),
+    [art.atop ? 'atop' : 'paint']: paint,
     shaded: true,
     near: art.near && ((it, b, w, t) => drawn(it, w, () => art.near(it, b, w, t))),
   }
@@ -146,7 +142,7 @@ function start(art, it, w) {
   const listed = it.halfway === undefined ? [] : [it.halfway]
   it.halts = listed.map(place).map((p) => {
     const end = endOf(w, p)
-    return { ...end, s: line.near(p.x, p.y), id: it.id + ':halfway' }
+    return { ...end, s: line.near(p.x, p.y), id: it.id + ':halfway', when: p.when ?? [] }
   })
   it.fast = topSpeed(line.length) * (art.brisk ?? 1) * (it.brisk ?? 1)
   it.s = it.far ? line.length : 0
@@ -164,9 +160,9 @@ function start(art, it, w) {
   it.parts = [w.add(it.land, { kind: back, ...middle, ...area })]
   if (front) it.parts.push(w.add(it.land, { kind: front, ...middle, ...area }))
   for (const [which, end] of [...ends, ...it.halts].entries()) {
-    const { x, y, s } = end
+    const { x, y, s, when = [] } = end
     it.parts.push(
-      w.add(it.land, { kind: stop, x, y, s, w: Math.max(28, art.w), h: 40, ride: it, which }),
+      w.add(it.land, { kind: stop, x, y, s, when, w: Math.max(28, art.w), h: 40, ride: it, which }),
     )
   }
   art.start?.(it, w)
@@ -197,6 +193,8 @@ export function widen(land, line) {
 
 const waits = (it, s) => it.art.rooted || (!it.trip && it.bound === null && Math.abs(it.s - s) < 1)
 const stuck = (it, w) => !w.meets(it) || !!it.art.stuck?.(it, w)
+// It stands at its first end and nobody sends it from there.
+const withheld = (it, w, which) => !!it.held && which !== 0 && !w.on(it.land, it.held)
 
 function step(art, it, w, dt) {
   it.jolt = Math.max(0, it.jolt - dt)
@@ -284,8 +282,9 @@ const stop = {
   layer: -1,
   reach: 12,
   prompt(end, w) {
-    const { ride: it, which, s } = end
+    const { ride: it, which, s, when } = end
     const { art } = it
+    if (!w.meets(it, when)) return null
     if (art.oneway && which === 1) return climbable(it, w) ? art.up : null
     if (stuck(it, w)) return prompts.stuck
     if (waits(it, s))
@@ -311,15 +310,18 @@ const stop = {
     if (waits(it, s)) return board(it, w, h, which)
     end.rung = w.time
     w.call(it.art.ring ?? 'bell', end.x, end.y - 30, end, 200)
-    send(it, s)
+    if (!withheld(it, w, which)) send(it, s)
     return 'operate'
   },
   // Anybody's whistle fetches it as well.
   hear(end, w, { name }) {
-    const { ride: it, s } = end
+    const { ride: it, which, s } = end
+    if (withheld(it, w, which)) return
     if (name === 'whistle' && !stuck(it, w) && !waits(it, s) && it.bound === null) send(it, s)
   },
   paint(end, b, w, t) {
-    if (end.which < 2) end.ride.art.post?.(b, end, end.ride, w, t)
+    const { art } = end.ride
+    if (end.which < 2) art.post?.(b, end, end.ride, w, t)
+    else if (w.meets(end.ride, end.when)) art.ledge?.(b, end, end.ride, w, t)
   },
 }

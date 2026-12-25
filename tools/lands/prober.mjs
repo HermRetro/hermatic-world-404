@@ -1,7 +1,7 @@
 // Sets the things of a land going, to see where they end up: gates that open, lifts that travel, levers
 // that change something elsewhere. This runs the real rules of the world, one step after the other.
 import { fits } from '../../src/lands/kit/body.js'
-import { body } from './world.mjs'
+import { body, reopen } from './world.mjs'
 import { album, bodily } from './poses.mjs'
 import { cartridges } from '../../src/lands/kit/tunes.js'
 import { wiresOf } from './specs.mjs'
@@ -66,8 +66,10 @@ const due = (it, w, beat) =>
  * @param {any} land
  * @param {string[]} gear what she carries, by the names in world.mjs
  * @param {any} views the ground as it was seen, see views.mjs
+ * @param {{ kept?: any, change?: any }} state what the land remembers, and what is different in it now
+ * @param {{ steps: number }} tally counts the steps the world takes
  */
-export function prober(w, land, gear, views) {
+export function prober(w, land, gear, views, state, tally) {
   const found = [...w.found]
   // walker.mjs puts its own in the place of these.
   const { touching, hurt, forces, puff } = w
@@ -91,12 +93,14 @@ export function prober(w, land, gear, views) {
   function set(signals) {
     Object.assign(w, { hurt, forces, touching, puff })
     views.show(null)
-    w.restore(found)
+    reopen(w, land, { found, ...state })
     for (const name of signals) w.set(land, name, true)
   }
   // Which way up she comes to the thing she tries.
   let over = false
-  const herself = (x, y) => ({ ...body(x, y), turned: over })
+  // Whether she does it on the old page.
+  let past = false
+  const herself = (x, y) => ({ ...body(x, y), turned: over, old: past, looking: past })
   // Carried by nothing: only there so that the things around her are awake.
   function nobody(x, y) {
     const h = body(x, y)
@@ -106,6 +110,7 @@ export function prober(w, land, gear, views) {
   function step(h, input) {
     w.paper = w.line = null
     w.step(h, input, dt)
+    tally.steps++
     w.noises.length = 0
   }
   const nearTo = (h) =>
@@ -115,6 +120,12 @@ export function prober(w, land, gear, views) {
 
   // What is on by itself, with nobody near.
   let always = []
+  // Wind and springs as they are once everything has come to rest. Trying something out begins the land anew, and
+  // then the air stands still.
+  let winds = []
+  const calm = () => {
+    for (const [it, how] of winds) Object.assign(it, how)
+  }
 
   /** Lets everything come to rest with these signals set, and notes where things are. */
   function settle(signals) {
@@ -136,6 +147,7 @@ export function prober(w, land, gear, views) {
     for (const it of resting) rest(it)
     views.look()
     always = signalsOn()
+    winds = land.things.filter((it) => it.kind.push && !it.kind.lifts).map((it) => [it, { ...it }])
     return { poses, view: views.list.at, on: always }
   }
 
@@ -180,12 +192,15 @@ export function prober(w, land, gear, views) {
     const tries = []
     const near = at && beside(it, at)
     over = !!at?.turned
+    past = !!at?.old
     if (near && it.kind.use && (it.hang || it.mouth)) swings(it, near, signals, told.places)
     if (near && it.kind.use && !loose(it)) tries.push([near.x, near.y, 'use'])
     if (it.kind.touch) tries.push([it.x, it.y, 'touch'])
     if (it.kind.step && !loose(it)) for (const [x, y] of seats(it, signals)) tries.push([x, y, 'ride'])
     for (const [x, y, how] of tries) attempt(it, Math.round(x), Math.round(y), how, signals, told)
-    over = false
+    if (near && it.kind.use && told.places.length + told.away.length)
+      for (const halt of haltsOf(it)) getOffAt(it, near, halt, signals, told.places)
+    over = past = false
     // A thing that asks for more than a push of the button is taken to be solved once she can try it, and
     // people to say in the end what they have to say.
     const open = tells(it) || !takes(it)
@@ -300,6 +315,35 @@ export function prober(w, land, gear, views) {
       else told.brief.add(name)
   }
 
+  // The ledges on the way of a ride, from one of its posts. Once she has stood on one it is known.
+  const visited = new Set()
+  const haltsOf = ({ ride, which }) =>
+    which === 2
+      ? []
+      : (ride?.halts ?? []).filter(({ id, when }) => !visited.has(id) && w.meets(ride, when))
+  const besides = 100
+
+  /** She takes a ride from one of its posts and lets go of it as soon as a ledge on its way is close enough. */
+  function getOffAt(post, { x, y }, { id }, signals, places) {
+    set(signals)
+    const it = again(post)
+    const h = herself(Math.round(x), Math.round(y))
+    let left = false
+    for (let n = 0; n < 2400; n++) {
+      const halt = h.ride && it.ride.halts.find((one) => one.id === id)
+      const jump = !!halt && !left && Math.hypot(halt.x - h.x, halt.y - h.y) < besides
+      left ||= jump
+      // It may have to come first.
+      if (!h.ride && !left && n % 60 === 6 && it.kind.prompt(it, w)) w.operate(it)
+      step(h, { jump, held: jump })
+      if (left && !h.ride && h.ground) break
+      if (stung()) return
+    }
+    if (!left || !h.ground || h.ride || w.plane.landAt(h.x, h.y - 8) !== land) return
+    visited.add(id)
+    places.push(landing(h))
+  }
+
   // The signals with what they carry: a dial has a different word for each of its faces.
   const stateOf = () => [...w.signals].filter(([, value]) => value).join()
 
@@ -366,6 +410,7 @@ export function prober(w, land, gear, views) {
     x: Math.round(h.x),
     y: Math.round(h.y),
     turned: !!h.turned,
+    old: !!h.old,
     ground: h.ground,
   })
   const stung = () => !!w.rewinding
@@ -451,5 +496,5 @@ export function prober(w, land, gear, views) {
     return [...on]
   }
 
-  return { settle, ready, lacks, handle, put, push, spots }
+  return { settle, calm, ready, lacks, handle, put, push, spots }
 }

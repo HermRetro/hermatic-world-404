@@ -1,9 +1,11 @@
 import { clamp, ease } from '@hermretro/hermatic-engine/core/math'
-import { pose } from '../character/poses.js'
-import { figure, picture, ground, middle } from '../character/figure.js'
-import * as as from '../character/stances.js'
-import { climbing, dressed, leaning } from '../character/dressed.js'
-import { firm, fits, sense, stature } from './kit/body.js'
+import { pose } from '../../character/poses.js'
+import { figure, picture, ground, middle } from '../../character/figure.js'
+import * as as from '../../character/stances.js'
+import { climbing, dressed, leaning } from '../../character/dressed.js'
+import { firm, fits, stature } from './body.js'
+import { sense } from './sense.js'
+import { windAt } from './parts/currents/winds.js'
 import { portraits } from './portrait.js'
 
 // How she looks follows from what she does. Nothing here changes the game: it
@@ -51,6 +53,22 @@ const usual = 0.12
 // These drawings keep their own rhythm and follow each other at once.
 const brisk = new Set(['plain', 'move', 'image', 'clip'])
 
+// How far her hair stands up and how far it swings aside, one after the other, once she has been turned over.
+const strand = 0.08
+const hair = [
+  [8, -1],
+  [8, -1],
+  [8, 0],
+  [7, 0],
+  [5, 1],
+  [4, 2],
+  [2, 2],
+  [0, 1],
+  [-1, 0],
+  [-1, -1],
+  [0, -1],
+]
+
 const answers = {
   lift: () => as.clipNamed('lift'),
   drop: () => as.clipNamed('drop'),
@@ -84,6 +102,7 @@ export function stances() {
   let owner = null
   let before = {}
   let spin = 0
+  let aloft = Infinity
   const path = []
   const pictures = new Map()
   const portrait = portraits()
@@ -357,6 +376,30 @@ export function stances() {
     return frame
   }
 
+  // Turned over, she is round before her hair is: for a moment it still falls to where down was, then it comes
+  // after her and swings a little too far.
+  function trailing(next, h, now) {
+    const at = now.still ? hair.length : Math.floor(aloft / strand)
+    if (at >= hair.length) return next
+    const pose = next.pose ?? poseLike(next.name, h, now.time, false)
+    const [rise, sway] = hair[at]
+    return { ...next, pose: { ...pose, rise, sway: (pose.sway ?? 0) + sway } }
+  }
+
+  // Air that moves takes her hair along while she stands or sits. In a gust it goes to and fro, slowly.
+  function blown(next, h, w, now) {
+    const calm =
+      !w || !h.ground || h.ride || h.hold || h.against || Math.abs(h.vx) > 1 || next.pose?.stride
+    const air = calm ? 0 : windAt(w, h.x, h.y - 26)
+    const strong = Math.abs(air)
+    if (strong < 90 || (next.name !== 'sit' && next.name !== 'holding' && next.name !== 'plain'))
+      return next
+    const wave = now.still || S(clock * 6) < 0.2 ? 0 : 1
+    const far = Math.min(4, R(strong / 95) + (strong > 210 ? 2 * wave : wave))
+    const pose = next.pose ?? poseLike(next.name, h, now.time, now.still)
+    return { ...next, pose: { ...pose, sway: (pose.sway ?? 0) - Math.sign(air) * h.dir * far } }
+  }
+
   function record(h, frame) {
     const newest = path.at(-1)
     if (newest && newest.x === h.x && newest.y === h.y) path.pop()
@@ -387,10 +430,12 @@ export function stances() {
       last = plain
       shape = clip = null
       before = { act: h.act, turned: !!h.turned, shake: 0 }
+      aloft = Infinity
       shown.set(h, atRest)
       return base
     }
     clock += dt
+    aloft = !!h.turned !== before.turned && !h.ride ? 0 : aloft + dt
     if (g.wild?.rewinding) {
       const frame = wind(h)
       if (!frame) return base
@@ -400,13 +445,9 @@ export function stances() {
     follow(h, dt, still)
     const next = pass(clothed(choose(g, h, base, event, now), h, now), still)
     shape = next.pose ?? null
+    const { pose, image } = trailing(blown(next, h, g.wild, now), h, now)
     const at = next.pose ? placesOf(next.pose) : next.at
-    const frame = {
-      name: next.name,
-      pose: next.pose,
-      image: next.pose ? null : (next.image ?? base),
-      at,
-    }
+    const frame = { name: next.name, pose, image: pose ? null : (image ?? base), at }
     record(h, frame)
     shown.set(h, at)
     return portrait(h, frame.image ?? drawn(frame.pose), dt, still)

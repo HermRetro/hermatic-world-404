@@ -3,7 +3,7 @@ import { speck } from '../../kit/paint/raster.js'
 import { ash } from '../../kit/parts/folk/ash.js'
 import { hob } from '../../kit/parts/folk/beekeeper.js'
 import { pattern } from '../../kit/parts/folk/figure.js'
-import { gauge, vane } from '../../kit/parts/folk/weather.js'
+import { gauge, vane } from '../../kit/parts/folk/vane-and-gauge.js'
 import { chimney, night, roof, tiles } from './house.js'
 import { indoors, person } from './people.js'
 

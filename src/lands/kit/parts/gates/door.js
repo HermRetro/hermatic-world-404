@@ -1,7 +1,8 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
+import { wayOf } from '../../keys.js'
 import { crouch, fits, stature } from '../../body.js'
 import { size } from '../../tiles.js'
-import { looks, sheet, shelf, bar, dust, spring } from '../machinery.js'
+import { looks, sheet, shelf, bar, dust, spring } from '../movers/machinery.js'
 import { counting, knock, polite, showKnocks, silence } from './knocks.js'
 import { prompts } from '../../../words.js'
 
@@ -128,7 +129,7 @@ const doorKind = {
   // A loose one gives way to whoever leans on it, also on her knees.
   push(it, w, h, input) {
     if (!it.loose || !it.shut || barred(it, w)) return
-    const way = Number(!!input.right) - Number(!!input.left)
+    const way = wayOf(input)
     if (way !== Math.sign(it.x - h.x) || Math.abs(it.x - h.x) > 16) return
     if (h.y > it.y - it.h && h.y - (h.low ? crouch : stature) < it.y) open(it, w)
   },

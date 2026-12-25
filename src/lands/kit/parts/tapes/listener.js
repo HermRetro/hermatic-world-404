@@ -1,6 +1,6 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { cream } from '../../../../art/brush.js'
-import { rising } from '../../paint/oldpage.js'
+import { rising } from '../../paint/handset.js'
 import { callOf, colorOf, lengthOf, tuneOf } from '../../tunes.js'
 import { box } from './ears/box.js'
 import { cone } from './ears/cone.js'

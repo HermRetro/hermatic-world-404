@@ -30,6 +30,9 @@ export const ripple = kind('ripple', { reach: 3, wave: 46, speed: 1.1 })
 /** Columns are pulled down like wet paint, up to `reach` pixels. */
 export const smear = kind('smear', { reach: 44, share: 0.5 })
 
+/** All of it runs past sideways like a tape: `by` pixels so far, at `speed` pixels a second, fast ones as streaks. */
+export const rush = kind('rush', { by: 0, speed: 0 })
+
 /** Everything below `at` (a height in the world; left out, the middle) shows what is above it. */
 export const mirror = kind('mirror', { at: null, dim: 0.22 })
 
@@ -72,7 +75,7 @@ export const living = ['#46568a', '#b9c6ec']
  * - `tones` the two colours of what lives. They come out as `life` and take no other noise
  * - `hush` 0 to 1, or yes and no: so much of the ground is gone, a grain at a time. It eases by itself
  * - `clear` places in the world without snow: up to twelve circles `{ x, y, r }` with an edge of squares, and
- *   up to eight plots `{ left, top, right, bottom }`, whose edge is frayed by up to `fray` pixels
+ *   up to sixteen plots `{ left, top, right, bottom }`, whose edge is frayed by up to `fray` pixels
  * - `shade` 0 to 1: how much of the picture is still to be seen in the snow, as more or fewer light grains.
  *   What was painted lightest, from `bright` on, comes out plain, in the one colour `edge`
  * - `stays` 0 to 1: how much of that light and shade is left in the air while the ground is hushed

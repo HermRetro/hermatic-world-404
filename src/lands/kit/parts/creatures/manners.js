@@ -1,3 +1,4 @@
+import { within } from '../../hours.js'
 import { being, beat, startling, pleases, blinks as blinking } from './being.js'
 import { stand, bring, walkTo, face } from '../../steer.js'
 
@@ -14,14 +15,12 @@ const hops = 0.26
 // How long it stays awake once something has woken it.
 const wakeful = 20
 
-const between = (hour, [from, to]) => (from < to ? hour >= from && hour < to : hour >= from || hour < to)
-
 // Whoever has no clock never sleeps.
 function tired(it, w) {
   const naps = it.naps ?? it.kind.naps
   if (!naps || it.woken > 0 || it.fear > 0.1) return false
   const hour = w.hour?.()
-  return hour !== undefined && between(hour, naps)
+  return hour !== undefined && within(hour, naps)
 }
 
 function heed(it, { name, x, seconds = 6 }) {

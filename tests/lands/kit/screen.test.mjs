@@ -8,10 +8,12 @@ import {
   late,
   missing,
   mosaic,
+  rush,
   snow,
   swapped,
   trails,
 } from '../../../src/lands/kit/screen/effects.js'
+import { strips } from '../../../src/lands/kit/screen/strips.js'
 import { screens } from '../../../src/lands/kit/screen/index.js'
 import { slow } from '../../helpers/slow.mjs'
 import { grain } from '../../../src/lands/kit/screen/mosaic.js'
@@ -75,6 +77,23 @@ test('The old stars show in the open air, not indoors, over rock or under the gr
   assert.ok(!walled.w.starry(48400, 6500), 'a far place behind the air')
 })
 
+test('A picture that rushes past covers every pixel at any speed, and stands where it was in the end', () => {
+  const box = { x: 0, y: 0, w: 130, h: 70 }
+  for (const [by, speed] of [
+    [37, 100],
+    [-900, 1300],
+    [5000, 2600],
+  ]) {
+    const seen = new Uint8Array(box.w * box.h)
+    for (const [x, y, w, h, toX, toY, toW, toH] of strips.rush(rush({ by, speed }), box)) {
+      assert.ok(x >= 0 && y >= 0 && x + w <= box.w && y + h <= box.h)
+      for (let v = toY; v < toY + toH; v++) for (let u = toX; u < toX + toW; u++) seen[v * box.w + u]++
+    }
+    assert.ok(seen.every((n) => n === 1))
+  }
+  assert.equal(strips.rush(rush(), box).length, 0)
+})
+
 test('Every maker hands on what it is given', () => {
   assert.equal(snow({ hush: true }).hush, true)
   assert.equal(snow().clear.length, 0)
@@ -132,13 +151,18 @@ test('Effects that need every pixel go to the graphics card together and come ba
   const page = slow()
   try {
     const counts = {}
+    let plots
     const gl = new Proxy(
       {},
       {
         get: (_, name) =>
           /^[A-Z]/.test(name)
             ? name
-            : (...call) => ((counts[name] = (counts[name] ?? 0) + 1), call.length),
+            : (...call) => {
+                counts[name] = (counts[name] ?? 0) + 1
+                if (name === 'uniform4fv') plots = call[1]
+                return call.length
+              },
       },
     )
     const make = globalThis.document.createElement
@@ -155,6 +179,11 @@ test('Effects that need every pixel go to the graphics card together and come ba
     const both = shown(page, [snow(), fogfield(), fourTones()])
     assert.ok(both.length >= 3)
     assert.equal(counts.texImage2D, 3)
+    // All sixteen plots without snow get there.
+    const clear = Array.from({ length: 16 }, (_, n) => ({ left: n, top: 4, right: n + 9, bottom: 13 }))
+    shown(page, [snow({ clear })])
+    assert.equal(plots.length, 16 * 4)
+    assert.deepEqual(plots.slice(-4), [15, 0, 24, 9])
   } finally {
     page.end()
   }
