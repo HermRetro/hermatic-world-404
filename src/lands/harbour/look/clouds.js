@@ -102,7 +102,49 @@ function line(b, from, to, c) {
   }
 }
 
-/** Bank behind bank. `rocks` lets three needles stand in it that are tied to each other. */
+/** A hole in the clouds. Through it one sees how far down the woods are, and the old road with its lamps. */
+function gap(b, x, y, wide, c) {
+  const [land, trees, road, lamp] = c.down
+  const tall = R(wide * 0.3)
+  const half = (v) => wide * Math.sqrt(Math.max(0, 1 - ((v - tall) / tall) ** 2)) + 5 * Math.sin(v * 0.5)
+  for (let v = 0; v < 2 * tall; v++) b.d(land, R(x - half(v)), y + v, R(2 * half(v)), 1)
+  // Ridge behind ridge, each no higher than a finger is thick.
+  for (let row = 0; row < 5; row++) {
+    const v = R(tall * (0.45 + row * 0.3))
+    const out = half(v) - 6
+    for (let u = -out; u < out; u += 2) {
+      const up = 2 + 2.5 * Math.sin(u * 0.05 + row * 2) + 2 * b.rnd()
+      b.d(row % 2 ? trees : land, R(x + u), R(y + v - up), 2, R(up + 5))
+    }
+  }
+  for (let v = R(tall * 0.5); v < 2 * tall - 3; v++) {
+    const u = 16 * Math.sin(v * 0.13 + x) + v * 0.4 - 10
+    b.d(road, R(x + u), y + v, 2 + R(v / tall), 1)
+    if (v % 9 === 5) b.d(lamp, R(x + u + 4), y + v - 2, 2, 2)
+  }
+  // The bank is thick: its far side goes down into the shade, its near side is lit from above.
+  for (let n = 0; n <= 16; n++) {
+    const a = Math.PI * (n / 16)
+    const [u, v] = [Math.cos(a), Math.sin(a)]
+    const r = wide * (0.1 + 0.05 * b.rnd())
+    b.disk(c.shade, R(x + u * wide), R(y + tall - v * tall - 1), R(r), R(r * 0.6))
+  }
+  const lumps = Array.from({ length: 17 }, (_, n) => {
+    const a = Math.PI * (n / 16)
+    return [x + Math.cos(a) * wide, y + tall + Math.sin(a) * tall + 4, wide * (0.11 + 0.06 * b.rnd())]
+  })
+  for (const [tone, d, grow] of [
+    [c.rim, 0, 1],
+    [c.lit, 1.5, 1],
+    [c.body, 4, 1],
+    [c.under ?? c.deep, 9, 1.1],
+  ])
+    for (const [u, v, r] of lumps)
+      b.disk(tone, R(u), R(v + Number(d)), R(r * Number(grow)), R(r * 0.6 * Number(grow)))
+}
+
+/** Bank behind bank. `rocks` lets three needles stand in it that are tied to each other,
+ * `holes` are where one can see through it. */
 export function banks({
   c,
   rows = 2,
@@ -110,6 +152,7 @@ export function banks({
   wide = 80,
   many = 11,
   rocks = false,
+  holes = [],
   seed = 0,
   down = 300,
 }) {
@@ -159,6 +202,7 @@ export function banks({
         for (let x = (v * 7) % 13; x < period; x += 13)
           if (b.rnd() < v / 90) b.d(c.deep, x, rows * 34 + 20 + v, 13, 3)
       b.d(c.deep, 0, rows * 34 + 110, period, down)
+      for (const x of holes) gap(b, x, 48, 62, c)
     },
   }
 }

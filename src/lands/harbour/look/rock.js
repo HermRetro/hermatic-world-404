@@ -30,6 +30,25 @@ export function prism(x, y, level) {
   return Math.max(0, Math.min(5, tone))
 }
 
+// The sea stood here once, up to row 62 of the land. It has left its salt on everything it touched, and below that
+// line nothing has been quite dry since.
+export const sea = -921
+const salt = ['#8d93ab', '#b9c0d0', '#dfe3da'].map((one) => tint(one))
+const [slime, mud] = ['#24505f', '#1c3a4e'].map((one) => tint(one))
+
+/** What the sea has left at a spot `far` pixels inside the rock, or 0. It never came as far as the dock. */
+export function tide(x, y, far, deep = 11) {
+  if (y < sea - 9 || x > 4640) return 0
+  const line = sea + 2.5 * Math.sin(x * 0.05) + 1.5 * Math.sin(x * 0.17)
+  const worn = far + 5 * drift(x * 0.09, y * 0.3, 92)
+  if (worn > deep) return 0
+  const off = y - line
+  if (Math.abs(off) < 2) return salt[Math.floor(speck(x, y, 93) * 3)]
+  if (off < 0) return speck(x, y, 94) < 0.35 + off * 0.03 ? salt[0] : 0
+  if (off < 12 && speck(x >> 1, y >> 1, 95) < 0.25) return salt[0]
+  return worn < deep * 0.6 ? (speck(x >> 1, y, 96) < 0.4 ? slime : mud) : 0
+}
+
 /** Bare rock; with `green` something short grows on every upper side. */
 export function basalt({ green = false } = {}) {
   return {
@@ -38,6 +57,8 @@ export function basalt({ green = false } = {}) {
     stones: null,
     tone(x, y, up, down, across) {
       const rough = speck(x, y, 75) * 1.4
+      const left = up > 1 ? tide(x, y, Math.min(across, down)) : 0
+      if (left) return left
       if (green) {
         const blades = 4 + 4 * drift(x * 0.13, 3, 76) + speck(x, 5, 77) * 3
         if (up < blades) {

@@ -19,16 +19,22 @@ const mid = {
     ...{ rim: '#34436f', lit: '#27335c', body: '#202b50', shade: '#1b2546', deep: '#18213f' },
     ...{ rock: '#141c38', stone: '#1e294c', edge: '#3f4d7c', moss: '#24505f', rope: '#3f4d7c' },
     ...{ lamp: '#ffcc87', flag: '#7a3344' },
+    // Ground, trees, road and lamps far below.
+    down: ['#0a1022', '#0e1730', '#1f2b50', '#ffcc87'],
   },
   dusk: {
     ...{ rim: '#ed965b', lit: '#a7727f', body: '#735e86', shade: '#58517d', deep: '#484874' },
     ...{ rock: '#33345f', stone: '#4a4672', edge: '#c57351', moss: '#4a6d78', rope: '#5c4668' },
     ...{ lamp: '#ffe3a8', flag: '#e17c50' },
+    // Ground, trees, road and lamps far below.
+    down: ['#1b2348', '#20305a', '#4a4672', '#ffcc87'],
   },
   day: {
     ...{ rim: '#ffffff', lit: '#dfe3da', body: '#b3c0d4', shade: '#94a4c2', deep: '#8496b8' },
     ...{ rock: '#53628f', stone: '#6d7ca6', edge: '#a9b6cf', moss: '#63a68e', rope: '#6f7ba0' },
     ...{ lamp: '#fff3bb', flag: '#e17c50' },
+    // Ground, trees, road and lamps far below.
+    down: ['#2f5b78', '#2f6f73', '#8d93ab', '#ead9b4'],
   },
 }
 const near = {
@@ -46,7 +52,7 @@ const near = {
     body: '#574e7c',
     shade: '#424470',
     deep: '#363c65',
-    belly: '#c57351',
+    belly: '#5a4468',
   },
   day: {
     rim: '#fff3bb',
@@ -54,7 +60,7 @@ const near = {
     body: '#94a6c4',
     shade: '#7889b0',
     deep: '#6a7ba4',
-    belly: '#aebbd0',
+    belly: '#8496b8',
   },
 }
 const under = {
@@ -85,7 +91,7 @@ export const layers = [
   ...daily(
     'rocks',
     mid,
-    (c) => banks({ c, rows: 2, high: 52, wide: 96, many: 9, rocks: true, seed: 11 }),
+    (c) => banks({ c, rows: 2, high: 52, wide: 96, many: 9, rocks: true, holes: [40, 700], seed: 11 }),
     { depth: 0.8, y: row(45) },
   ),
   ...daily('near', near, (c) => banks({ c, rows: 1, high: 60, wide: 130, many: 8, seed: 17 }), {

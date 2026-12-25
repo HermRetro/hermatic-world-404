@@ -1,27 +1,14 @@
 import { ink } from '../../../art/brush.js'
+import { doors } from './doors.js'
+import { masts } from './masts.js'
+import { ropery } from './ropery.js'
+import { beam, body, face, light, pole } from './timber.js'
+import { windows } from './windows.js'
 
 // What carries the heavy things over open ground: trestles, struts, gallows. None of it is in the way, she walks
 // past in front of it. Columns and rows of the land; a stand is painted from the square it begins in.
 const R = Math.round
 const [left, top] = [115, -120]
-const [body, face, light] = ['#6d3945', '#9f514b', '#ed965b']
-
-function beam(b, x, y, X, Y, thick = 5) {
-  b.line(ink, x, y, X, Y, thick + 2)
-  b.line(body, x + 1, y + 1, X + 1, Y + 1, thick)
-  b.line(face, x + 1, y + 1, X + 1, Y + 1, Math.max(1, thick - 3))
-}
-function pole(b, x, from, to, thick = 7) {
-  b.d(ink, x - 1, from, thick + 2, to - from)
-  b.d(body, x, from, thick, to - from)
-  b.d(face, x, from, R(thick * 0.6), to - from)
-  b.d(light, x, from, 1, to - from)
-  for (let y = from + 21; y < to - 4; y += 48) {
-    b.d(ink, x - 2, y, thick + 4, 5)
-    b.d('#6b7ba6', x - 1, y + 1, thick + 2, 3)
-  }
-}
-
 // Two legs that lean apart, with crosses between them, all the way down into the dock.
 const trestle = (rows) => (b, x, y) => {
   const tall = rows * 16
@@ -88,6 +75,44 @@ function scaffold(b, x, y) {
   }
 }
 
+// What turns on the roof of whoever goes by the wind: a rod, four letters nobody can read from below, a fish.
+function vane(b, x, y) {
+  const foot = y + 18
+  b.d(ink, x - 2, foot - 52, 5, 52)
+  b.d('#6b7ba6', x - 1, foot - 52, 2, 52)
+  for (const [u, v] of [
+    [-18, 26],
+    [14, 26],
+  ]) {
+    b.line('#6b7ba6', x, foot - v, x + u + 2, foot - v, 1)
+    b.d('#c57351', x + u, foot - v - 3, 5, 7)
+  }
+  for (let u = -20; u <= 20; u++) {
+    const thick = u < -10 ? 1 + (-10 - u) * 0.8 : u > 14 ? 21 - u : 6.5 - Math.abs(u - 2) * 0.25
+    b.d(ink, x + u, foot - 57 - thick, 1, 2 * thick + 3)
+    b.d(u % 4 ? '#c57351' : '#ed965b', x + u, foot - 56 - thick, 1, 2 * thick + 1)
+  }
+  b.d('#fff3bb', x + 12, foot - 58, 2, 2)
+}
+
+// And of whoever goes by the glass: three cups, a tube, a ball that has been let down half way.
+function gauge(b, x, y) {
+  const foot = y + 18
+  pole(b, x - 2, foot - 74, foot, 4)
+  beam(b, x - 24, foot - 74, x + 22, foot - 74, 2)
+  for (const u of [-26, 0, 22]) {
+    b.disk(ink, x + u + 1, foot - 74, 7)
+    b.disk('#2f7f97', x + u + 1, foot - 74, 5)
+    b.disk('#b9d3cf', x + u - 1, foot - 76, 2)
+  }
+  b.disk(ink, x, foot - 40, 11)
+  b.disk('#7a3344', x, foot - 40, 9)
+  b.disk('#e17c50', x - 3, foot - 43, 4)
+  for (const u of [18, 24]) b.d('#6fa9bd', x + u, foot - 34, 1, 34)
+  b.d('#b9d3cf', x + 19, foot - 36, 5, 36)
+  b.d('#7a3344', x + 20, foot - 17, 3, 17)
+}
+
 // Laid stones around a hole in the rock, so that it looks like a way.
 const arch = (cols, rows) => (b, x, y) => {
   const wide = cols * 16
@@ -130,14 +155,23 @@ const stands = [
   { at: [184, 21], draw: gallows(5, 3) },
   { at: [210, 11], draw: whistling },
   { at: [2, 35], draw: scaffold },
+  { at: [87, 3], draw: vane },
+  { at: [173, 9], draw: gauge },
+  ...ropery,
+  ...masts,
+  ...doors,
 ]
-const mouths = [{ at: [39, 34], draw: arch(1, 2) }]
+const mouths = [{ at: [39, 34], draw: arch(1, 2) }, ...windows]
 
-const painter = (list) => (b, s) => {
-  for (const { at, draw } of list)
-    if (at[0] === s.col - left && at[1] === s.row - top) draw(b, R(s.x), s.y)
+/** Paints everything of a list from the square it begins in. */
+export function painter(list) {
+  const begin = new Map()
+  for (const { at, draw } of list) begin.set(String(at), [...(begin.get(String(at)) ?? []), draw])
+  return (b, s) => {
+    for (const draw of begin.get(s.col - left + ',' + (s.row - top)) ?? []) draw(b, R(s.x), s.y)
+  }
 }
 /** Before the boards, so that planks run across in front of it. */
-export const supports = Object.assign(painter(stands), { along: 27, across: 10 })
+export const supports = Object.assign(painter(stands), { along: 27, across: 13 })
 /** After everything else. */
 export const frames = Object.assign(painter(mouths), { along: 6, across: 4 })

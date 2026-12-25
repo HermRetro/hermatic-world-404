@@ -1,6 +1,6 @@
 import { colOf, rowOf } from '../../kit/tiles.js'
 import { boarded, washed } from './built.js'
-import { cave } from './rock.js'
+import { cave, sea, tide } from './rock.js'
 
 // What is behind the open squares goes by the place and not by the room. Columns and rows of the land.
 const [left, top] = [115, -120]
@@ -82,4 +82,10 @@ export function wallAt(col, row) {
   return { wall, built: !natural.has(wall) }
 }
 
-export const walls = { tone: (x, y, far) => whatAt(colOf(x), rowOf(y)).tone(x, y, far) }
+export const walls = {
+  tone(x, y, far) {
+    // On the walls only the line itself is left.
+    const line = Math.abs(y - sea) < 4 ? tide(x, y, 0) : 0
+    return line || whatAt(colOf(x), rowOf(y)).tone(x, y, far)
+  },
+}

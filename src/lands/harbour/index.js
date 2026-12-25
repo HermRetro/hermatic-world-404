@@ -1,5 +1,6 @@
 import { behind, beyond, feet, ownSky } from './behind.js'
 import { lights } from './lights.js'
+import { signs } from './masts.js'
 import { look } from './look/index.js'
 import { passages } from './passages.js'
 import { rooms } from './rooms/index.js'
@@ -20,7 +21,7 @@ export default {
       feet(ctx, scene)
     },
   },
-  things: [passages, lights],
+  things: [passages, lights, signs],
   start: behind.start,
   step: behind.step,
 }

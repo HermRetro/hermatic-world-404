@@ -211,3 +211,55 @@ test('Once it is open, the lid in the head of the needle lets her out again', ()
   run('left+jump', 40)
   assert.equal(rowOf(h.y), 12, where(h))
 })
+
+test('She walks through the great rooms without having to jump, and sees every way on', () => {
+  for (const [name, from, key, to] of [
+    ['the Scales', [168, 40], 'right', [196, 40]],
+    ['the Scales, back', [195, 40], 'left', [167, 40]],
+    ['under the needle', [209, 36], 'right', [240, 33]],
+    ['back under the needle', [236, 33], 'left', [209, 36]],
+    ['the Quay', [204, 56], 'right', [234, 52]],
+    ['the Lee', [86, 56], 'right', [103, 56]],
+    ['the Rope Walk', [4, 56], 'right', [56, 56]],
+  ]) {
+    const { h, run } = open('harbour', at(...from))
+    run('', 20)
+    assert.ok(
+      run(key, 1200, () => colOf(h.x) === to[0]),
+      `${name}: ${where(h)}`,
+    )
+    assert.ok(Math.abs(rowOf(h.y) - to[1]) <= 1, `${name}: ${where(h)}`)
+  }
+})
+
+test('One jump takes her over the hole between shore and jetty, and whoever walks on lies in the net', () => {
+  for (const [from, key, to] of [
+    [56, 'right', 63],
+    [63, 'left', 57],
+  ]) {
+    const { h, run } = open('harbour', at(from, 56))
+    run('', 20)
+    run(key, 12)
+    run(key + '+jump', 40)
+    run(key, 200, () => !!h.ground && (h.x - (def.at[0] + 16 * to)) * (key === 'right' ? 1 : -1) >= 0)
+    assert.equal(rowOf(h.y), 56, where(h))
+  }
+  const { h, run, thing } = open('harbour', at(56, 56))
+  run('', 20)
+  run('right', 45)
+  assert.ok(
+    run('', 1200, () => h.ground === thing('baynet')),
+    where(h),
+  )
+})
+
+test('The great balance leans towards her', () => {
+  for (const [col, way] of [
+    [167, -1],
+    [181, 1],
+  ]) {
+    const { run, thing } = open('harbour', at(col, 40))
+    run('', 400)
+    assert.ok(thing('balance').tilt * way > 5, col + ': ' + thing('balance').tilt)
+  }
+})

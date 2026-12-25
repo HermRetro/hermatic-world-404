@@ -12,6 +12,7 @@ export const lime = masonry({
   cap: ['#fff3bb', '#ead9b4'],
   deep: '#4a5478',
   brick: 20,
+  fade: 120,
 })
 export const planks = timber({
   face: '#9f514b',

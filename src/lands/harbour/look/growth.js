@@ -3,6 +3,37 @@
 const R = Math.round
 const blades = ['#24505f', '#2f6f73', '#3f8a80', '#63a68e', '#a5cf9b']
 
+/** What still holds on below the line where the sea once stood: shells on the walls, weed under the ledges. */
+export function shore(b, s, k) {
+  if (!(s.flags & k.solid) || s.col - 115 > 175 || s.row + 120 < 62 || s.stuff !== 1) return
+  for (const side of [-1, 1]) {
+    if (!s.open(side, 0) || s.chance() > 0.4) continue
+    for (let n = 0; n < 3; n++) {
+      // A little cone, wider where it holds on.
+      const [x, y] = [s.x + side * 6, s.y + 3 + s.chance() * 11]
+      for (let v = 0; v < 4; v++) {
+        const wide = 4 - v
+        b.d(v ? '#6b7ba6' : '#33406b', x + side * v - (side < 0 ? 1 : 0), y - wide / 2, 1, wide)
+      }
+      b.d('#b9c0d0', x + side, y - 2, 1, 1)
+    }
+  }
+  if (!s.open(0, 1) || s.chance() > 0.45) return
+  for (let n = 0; n < 3; n++) {
+    const u = 2 + s.chance() * 12
+    const long = 6 + s.chance() * 16
+    for (let v = 0; v < long; v++)
+      b.d(
+        v < long * 0.7 ? '#24505f' : '#3f8a80',
+        s.x - 8 + u + 1.5 * Math.sin(v * 0.4 + n),
+        s.roof(u) + v,
+        2,
+        1,
+      )
+  }
+}
+shore.along = shore.across = 2
+
 /** Grass on the upper side of everything the sky looks at. */
 export function turf(b, s, k) {
   if (s.stuff !== 4) return

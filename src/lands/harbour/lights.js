@@ -8,7 +8,7 @@ const hung = (col, row, cord) => at(col, row, lamp({ look: 'lantern', hang: true
 
 export const lights = [
   // The Rope Walk: one at each end and one in the middle.
-  storm(5, 55),
+  storm(14, 55),
   hung(27, 48, 26),
   hung(43, 51, 14),
   // The front of the bunks, the gallery, the drawer.
@@ -20,7 +20,7 @@ export const lights = [
   hung(96, 65, 20),
   hung(133, 58, 18),
   // The Scales, the Bilge, the pails.
-  hung(171, 25, 60),
+  hung(180, 25, 30),
   hung(193, 28, 24),
   storm(175, 55),
   storm(167, 71),
