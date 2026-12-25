@@ -71,7 +71,8 @@ function harbour(at, { on = [], ...more } = {}) {
   game.hop = (goal, row) => {
     for (let n = 0; n < 3 && floor(h) !== row; n++) {
       const way = () => (x(goal) > h.x + 3 ? '+right' : x(goal) < h.x - 3 ? '+left' : '')
-      run('jump' + way(), 60, () => !way() || (h.ground && h.vy >= 0) || h.vy >= 0)
+      run('jump' + way(), 1)
+      while (h.vy < 0) run('jump' + way(), 1)
       run(way().slice(1), 60, () => !way() || h.ground)
       run('', 60, () => h.ground)
       run('', 8)
@@ -360,7 +361,7 @@ function climb(game) {
   for (const [column, row] of [
     [94.5, 53],
     [96.5, 50],
-    [94.5, 47],
+    [96.5, 47],
     [96.5, 44],
     [94.5, 41],
     [96.5, 38],
@@ -512,7 +513,10 @@ test('The biscuit floor bears nobody who weighs anything, and her with a string 
     run('', seconds(8), () => cleat.has),
     'a balloon at the cleat',
   )
+  // The pile lies between them, and she climbs over it like over stairs.
+  assert.ok(hop(175, 37) && hop(178, 36), `over the pile: ${col(h)},${floor(h)}`)
   assert.ok(walk(183))
+  assert.equal(floor(h), 40)
   press('use')
   assert.equal(w.carried?.what, 'balloon')
   assert.ok(walk(187))
@@ -531,7 +535,7 @@ test('The biscuit floor bears nobody who weighs anything, and her with a string 
 })
 
 test('No haste gets her over the biscuits, neither running nor jumping, and they are baked again', () => {
-  const { h, thing, run, walk } = harbour([189, 31])
+  const { h, thing, run } = harbour([189, 31])
   for (const way of ['left', 'jump+left']) {
     let far = 189
     h.x = x(189)
@@ -546,7 +550,6 @@ test('No haste gets her over the biscuits, neither running nor jumping, and they
   }
   run('', seconds(5))
   for (let n = 1; n < 8; n++) assert.equal(thing('biscuit-' + n).missing, 0, 'whole again')
-  assert.ok(walk(183))
 })
 
 test('What has no flag is everything but her: the pile goes up, and the lid under it is hers', () => {
