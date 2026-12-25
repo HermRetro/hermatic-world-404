@@ -1,6 +1,5 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import portrait from './portrait.json' with { type: 'json' }
-import source from './movement.json' with { type: 'json' }
 import { cells, stamp, trace, K, W } from './cells.js'
 import { garment } from './wardrobe.js'
 
@@ -19,7 +18,8 @@ const bust = cells(portrait.filter((_, y) => y % 2 === 0).map((row) => row.repla
 // One layer is drawn with black shapes only. Its white contour follows from
 // them, and covers whatever lies behind it: the same line that runs around
 // her portrait and separates her sleeves from her shirt.
-function layer(sheet, draw) {
+// An arm before her has it only where it leaves her: black on black it needs no line.
+function layer(sheet, draw, outside = false) {
   const own = new Uint8Array(side * side)
   draw((x, y, value) => {
     const i = left + x
@@ -28,6 +28,7 @@ function layer(sheet, draw) {
   })
   for (let i = 0; i < own.length; i++) {
     if (own[i]) sheet[i] = own[i]
+    else if (outside && sheet[i]) continue
     else if ([i - 1, i + 1, i - side, i + side].some((n) => own[n] === K)) sheet[i] = W
   }
 }
@@ -69,8 +70,10 @@ function limbs(put, legs, shoe) {
 const paired = (a, b) =>
   a.path.every(([x, y], i) => y === b.path[i][1] && [3, 4].includes(x - b.path[i][0]))
 
-const fist = cells(['.K.', 'KWK', 'KWK', '.K.'])
-const palm = cells(['.KK.', 'KWWK', '.KK.'])
+const hands = {
+  palm: cells(['.KK.', 'KWWK', 'KWWK', '.KK.']),
+  fist: cells(['.K.', 'KWK', 'KWK', '.K.']),
+}
 
 const around = [
   [-1, 0],
@@ -78,7 +81,9 @@ const around = [
   [0, -1],
   [0, 1],
 ]
-function sleeve(put, { path, hand = 'fist' }, color = K) {
+// One short piece of the same thickness from her shoulder to her hand.
+function sleeve(put, { path, hand = 'palm' }, color = K) {
+  if (hand === 'none') return
   if (color !== K)
     trace(path, (x, y) => {
       // A sleeve that rests on the ground has no lower edge there.
@@ -86,8 +91,7 @@ function sleeve(put, { path, hand = 'fist' }, color = K) {
     })
   trace(path, (x, y) => put(x, y, color))
   const [x, y] = path.at(-1)
-  if (hand === 'fist') stamp(put, fist, x - 1, y - 1)
-  if (hand === 'palm') stamp(put, palm, x - 1, y - 1)
+  stamp(put, hands[hand], x - 1, y - 1)
 }
 
 const trunks = {
@@ -156,6 +160,17 @@ const trunks = {
       '..KKKKKKKKKKK..',
     ]),
   },
+}
+
+// Her skirt is held at the waist. `hem` carries its lower edge back or, below zero, forward.
+const hemmed = { up: 3, full: 3 }
+function skirt(put, trunk, [x, y], hem = 0) {
+  const { at, rows } = trunks[trunk]
+  const from = hemmed[trunk] ?? rows.length
+  for (const [j, row] of rows.entries()) {
+    const far = j < from ? 0 : Math.round((hem * (j - from + 1)) / (rows.length - from))
+    stamp(put, [row], at[0] + x + far, at[1] + y + j)
+  }
 }
 
 // The white band over her crown and the cup on her ear.
@@ -277,6 +292,7 @@ function flow(rows, sway, rise) {
 
 /** Her head from the portrait with another face, or with its hair moved. */
 function head({ face = 'open', slip = 0, tilt = 0, sway = 0, rise = 0, low = 0 }) {
+  if (face === 'front') return facing
   const key = [face, slip, tilt, sway, rise, low].join()
   if (heads.has(key)) return heads.get(key)
   let rows = bust.slice(0, 23).map((row) => row.slice())
@@ -308,6 +324,33 @@ function head({ face = 'open', slip = 0, tilt = 0, sway = 0, rise = 0, low = 0 }
   return rows
 }
 
+// Her head from the front, for the one drawing between looking left and looking right. This is half of it.
+const facing = [
+  '............',
+  '..........KK',
+  '.......KKKWW',
+  '.....KKKWWWK',
+  '....KKWWWKKK',
+  '...KKWWKKKKK',
+  '...KWWKKKWKK',
+  '..KKWKKWWKKK',
+  '..KWWKKKKKKK',
+  '..KWWKKKKKKK',
+  '.KWWWWKKKKKK',
+  '.KWKKWKKWWWW',
+  '.KWKKWKWKKWW',
+  '.KWKKWKWKKWW',
+  '.KWKKWKWKKWW',
+  '.KWWWWKWWWWW',
+  '.KKKKKKWWWWK',
+  '.KKWKKKKWWWW',
+  'KKKWKKKKKWWW',
+  'KKKKKKKKKKKK',
+  'KKWKKKKKKKKK',
+  '.KKKK.KKKKKK',
+  '',
+].map((half) => [...room, ...cells([half + [...half].reverse().join('')])[0], ...room])
+
 // A sheet of paper, seen from behind her hands.
 const paper = cells(['KKKKKKKK', 'KWWWWWWK', 'KWKKKWWK', 'KWWWWWWK', 'KWKKKKWK', 'KWWWWWWK', 'KKKKKKKK'])
 
@@ -317,74 +360,25 @@ const paper = cells(['KKKKKKKK', 'KWWWWWWK', 'KWKKKWWK', 'KWWWWWWK', 'KWKKKKWK',
  */
 export function figure(pose) {
   const sheet = new Uint8Array(side * side)
-  const crown = () => layer(sheet, (put) => stamp(put, head(pose), crownAt[0] - pad, crownAt[1]))
-  const { arms, legs, trunk = 'up', chest = [0, 0], crownAt = [0, 0], stride, sheetAt } = pose
+  const { arms, legs, trunk = 'up', chest = [0, 0], crownAt = [0, 0], sheetAt } = pose
   const worn = garment(pose.wears)
   for (const arm of arms) if (arm.behind) layer(sheet, (put) => sleeve(put, arm, worn.sleeve))
-  if (stride) {
-    lay(sheet, strides[stride[0]][stride[1]].sheet)
-    if (worn.body) layer(sheet, (put) => worn.body(put, pose))
-    // Running and jumping she has the head of the drawing, unless something hides or moves it.
-    if (pose.rise) loose(sheet, crownAt)
-    if (worn.body || pose.rise) crown()
-  } else {
-    const body = trunks[trunk]
-    const [back, front] = [false, true].map((before) => legs.filter((leg) => !!leg.before === before))
-    if (back.length === 2 && !worn.boot && paired(...back)) layer(sheet, (put) => limbs(put, back))
-    else for (const leg of back) layer(sheet, (put) => limbs(put, [leg], worn.boot))
-    layer(sheet, (put) => stamp(put, body.rows, body.at[0] + chest[0], body.at[1] + chest[1]))
-    for (const leg of front) layer(sheet, (put) => limbs(put, [leg], worn.boot))
-    if (worn.body) layer(sheet, (put) => worn.body(put, pose))
-    crown()
-    if (pose.slip)
-      layer(sheet, (put) =>
-        stamp(put, slipped, crownAt[0] + 2, crownAt[1] + 18 + 2 * pose.slip - (pose.low ?? 0)),
-      )
-  }
+  const [back, front] = [false, true].map((before) => legs.filter((leg) => !!leg.before === before))
+  if (back.length === 2 && !worn.boot && paired(...back)) layer(sheet, (put) => limbs(put, back))
+  else for (const leg of back) layer(sheet, (put) => limbs(put, [leg], worn.boot))
+  layer(sheet, (put) => skirt(put, trunk, chest, pose.hem))
+  for (const leg of front) layer(sheet, (put) => limbs(put, [leg], worn.boot))
+  if (worn.body) layer(sheet, (put) => worn.body(put, pose))
+  layer(sheet, (put) => stamp(put, head(pose), crownAt[0] - pad, crownAt[1]))
+  if (pose.slip)
+    layer(sheet, (put) =>
+      stamp(put, slipped, crownAt[0] + 2, crownAt[1] + 18 + 2 * pose.slip - (pose.low ?? 0)),
+    )
   if (worn.crown) layer(sheet, (put) => worn.crown(put, { ...pose, crownAt }))
   if (sheetAt) layer(sheet, (put) => stamp(put, paper, ...sheetAt))
-  for (const arm of arms) if (!arm.behind) layer(sheet, (put) => sleeve(put, arm, worn.sleeve))
+  for (const arm of arms) if (!arm.behind) layer(sheet, (put) => sleeve(put, arm, worn.sleeve), true)
   return sheet
 }
-
-// Takes the ends of her hair out of a drawing, so that they can be somewhere else.
-function loose(sheet, [x, y]) {
-  for (let j = 17; j < 23; j++)
-    sheet.fill(0, (top + y + j) * side + left + x + 16, (top + y + j) * side + left + x + 28)
-}
-
-function lay(sheet, over) {
-  for (let i = 0; i < over.length; i++) if (over[i]) sheet[i] = over[i]
-}
-
-// Running and jumping keep their own drawings. This lays one out in the same
-// cells, as girl.js does in pixels, so her arms can pass behind her head.
-function stride(rows) {
-  const sheet = new Uint8Array(side * side)
-  const mirrored = rows.map((row) => [...row].reverse())
-  const x = 9 - left
-  const y = 7 - top
-  layer(sheet, (put) => stamp(put, cells(mirrored), x, y))
-  const high = mirrored.findIndex((row) => row.includes('K'))
-  const shift = [mirrored[high].indexOf('K') - 10 + 9 - left, high + 6 - top]
-  for (let j = 0; j < 17; j++)
-    for (let i = 0; i < 24; i++) sheet[(top + shift[1] + j) * side + left + shift[0] + i] = 0
-  const face = head({}).map((row) => row.slice(pad))
-  const put = (x, y, value) => (sheet[(top + y) * side + left + x] = value)
-  stamp(put, face.slice(0, 17), ...shift)
-  const chin = face.slice(17, 20).map((row) => row.slice(5, 14))
-  stamp(put, chin, shift[0] + 5, shift[1] + 17)
-  return { sheet, crownAt: shift }
-}
-const strides = {
-  run: source.run.map(stride),
-  up: [stride(source.jumpUp)],
-  top: [stride(source.jumpTop)],
-  fall: source.fall.map(stride),
-  land: [stride(source.land)],
-}
-/** Where her head is in one of the running and jumping drawings. */
-export const crownOf = (kind, n) => strides[kind][n].crownAt
 
 export function picture(sheet) {
   const image = canvas(side * 2, side * 2)

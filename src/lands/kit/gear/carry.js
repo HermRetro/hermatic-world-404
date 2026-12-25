@@ -6,6 +6,17 @@ import { entrust, hand, release, replant, steady, uproot } from '../parts/loads/
 import { split } from '../parts/loads/pile.js'
 import { prompts } from '../../words.js'
 
+// Tilted by a pixel or two a thing is cut into upright strips, each a pixel lower than the one before.
+function slice(ctx, it, n, parts, tilt) {
+  const wide = 40 / parts
+  const [from, to] = [n ? n * wide - 20 : -200, n < parts - 1 ? (n + 1) * wide - 20 : 200]
+  const [left, right] = [Math.round((from * it.w) / 40), Math.round((to * it.w) / 40)]
+  ctx.beginPath()
+  ctx.rect(Math.round(it.x) + left, it.y - 400, right - left, 800)
+  ctx.clip()
+  ctx.translate(0, tilt > 0 ? n - (parts >> 1) : (parts >> 1) - n)
+}
+
 // One thing at a time, on her headphones. E lifts it, E sets it down before her,
 // E while running throws it, Up with E throws it high, Down with E lays it at her feet.
 const running = 70
@@ -113,6 +124,7 @@ export function carry(w) {
       w.gear.tools.stick.plant(h)
       from = { ...at, turned: !!it.turned, rooted: !it.roots, holder: release(w, it) }
       h.carry = true
+      it.fetched = at
       w.lifted.add(it)
       follow(h)
       steady(it)
@@ -175,16 +187,21 @@ export function carry(w) {
       if (w.carried) follow(h)
     },
 
-    // Wherever her drawn hands have it: before her knees, past her ears or on her hair.
+    // Wherever the picture of her has it: hopping up before her, or on her hair.
     paint(b, t) {
       const it = w.carried
       if (!it) return
-      const { load } = hands(w.hero)
+      const { load, tilt } = hands(w.hero)
       const down = sense(w.hero) > 0 ? 0 : it.h
-      b.ctx.save()
-      b.ctx.translate(load.x - it.x, load.y + down - it.y)
-      it.kind.paint(it, b, w, t)
-      b.ctx.restore()
+      const [dx, dy] = [load.x - it.x, load.y + down - it.y]
+      const parts = Math.abs(tilt) + 1
+      for (let n = 0; n < parts; n++) {
+        b.ctx.save()
+        b.ctx.translate(dx, dy)
+        if (parts > 1) slice(b.ctx, it, n, parts, tilt * w.hero.dir * sense(w.hero))
+        it.kind.paint(it, b, w, t)
+        b.ctx.restore()
+      }
     },
 
     drop(h) {

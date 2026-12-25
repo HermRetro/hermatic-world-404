@@ -21,6 +21,11 @@ const leverFoot = shelf((style) =>
   }),
 )
 
+const knobOf = ({ x, y, lean }) => {
+  const a = Math.max(-1.25, Math.min(1.25, lean)) * 0.72
+  return [x + 19 * Math.sin(a), y - 9 - 19 * Math.cos(a)]
+}
+
 const leverKind = {
   start(it, w) {
     it.on = !!w.on(it.land, it.sets)
@@ -43,10 +48,11 @@ const leverKind = {
     }
     spring(it, 'lean', on ? 1 : -1, dt, 210, 13)
   },
+  // Its knob, for her hand.
+  grip: (it) => knobOf(it),
   paint(it, b) {
     const { x, y, style } = it
-    const a = Math.max(-1.25, Math.min(1.25, it.lean)) * 0.72
-    const [u, v] = [x + 19 * Math.sin(a), y - 9 - 19 * Math.cos(a)]
+    const [u, v] = knobOf(it)
     bar(b, ink, x - 2, y - 9, u - 2, v, 5)
     bar(b, '#656985', x - 1, y - 9, u - 1, v, 3)
     bar(b, '#efc49a', x - 1, y - 9, u - 1, v)
