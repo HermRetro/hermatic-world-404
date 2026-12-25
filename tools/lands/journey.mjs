@@ -3,7 +3,7 @@ import { colOf, rowOf } from '../../src/lands/kit/tiles.js'
 import { placeName } from './read.mjs'
 import { patches } from './search.mjs'
 import { signalsOf } from './specs.mjs'
-import { gears } from './world.mjs'
+import { gears } from './gear.mjs'
 
 const count = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many)
 

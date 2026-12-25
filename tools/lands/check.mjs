@@ -91,7 +91,7 @@ export function check(def, { source = '', others = [], files = [], words = new M
     tell.room('text', true, plan, ...at, 'the text "' + text.slice(0, 24) + '" ' + why)
   signals(def, source, others, tell)
   for (const one of files) {
-    for (const { line, text } of options(one)) tell.code('option', one.name, line, text)
+    for (const { line, text } of options(one, files)) tell.code('option', one.name, line, text)
     for (const { line, text } of texts(one, words)) tell.code('text', one.name, line, text)
   }
   if (!problems.some((one) => one.grave && basics.includes(one.kind))) {

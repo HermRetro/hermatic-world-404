@@ -58,26 +58,35 @@ function homeOf(name, file) {
   return has ? file : null
 }
 
-const names = new Map()
-
-/** Every name that a file and the files it is made of read from something or give to something. */
-function namesIn(file, seen = new Set()) {
-  if (names.has(file)) return names.get(file)
-  if (seen.has(file) || !existsSync(file)) return new Set()
-  seen.add(file)
-  const tree = treeOf(file)
+/** Every name that a file reads from something or gives to something. */
+function spokenIn(tree) {
   const found = new Set()
   each(tree, (node) => {
     if (ts.isPropertyAccessExpression(node)) found.add(node.name.text)
     else if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent))
       found.add((node.propertyName ?? node.name).getText(tree).replace(/^['"]|['"]$/g, ''))
   })
-  for (const { file: next } of importsOf(tree).values())
-    if (/\/kit\/(parts\/|ride\.js)/.test(next)) for (const name of namesIn(next, seen)) found.add(name)
   // Whoever asks `w.meets(it)` leaves it to the world to look at `when`.
   if (found.has('meets')) found.add('when')
-  if (seen.values().next().value === file) names.set(file, found)
   return found
+}
+
+const names = new Map()
+
+/** The same for a part and all the parts it is made of. */
+function namesIn(file) {
+  if (names.has(file)) return names.get(file)
+  const all = new Set()
+  const files = new Set([file])
+  for (const one of files) {
+    if (!existsSync(one)) continue
+    const tree = treeOf(one)
+    for (const name of spokenIn(tree)) all.add(name)
+    for (const { file: next } of importsOf(tree).values())
+      if (/\/kit\/(parts\/|ride\.js)/.test(next)) files.add(next)
+  }
+  names.set(file, all)
+  return all
 }
 
 // What every thing may have, whatever it is: the names that the world itself asks for.
@@ -113,10 +122,12 @@ function closest(name, list) {
   return best && best[0] <= Math.max(1, name.length / 3) ? best[1] : null
 }
 
-/** Options given to parts of the kit that neither the part nor the world ever looks at. */
-export function options({ file, code }) {
+/** Options given to parts of the kit that neither the part, the world nor any of the land's `files` looks at. */
+export function options({ file, code }, files) {
   const tree = treeOf(file, code)
   const parts = importsOf(tree)
+  // What a land asks for itself, in a kind or a page of its own, is known as well.
+  const own = new Set(files.flatMap((one) => [...spokenIn(treeOf(one.file, one.code))]))
   const wrong = []
   each(tree, (node) => {
     if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression)) return
@@ -129,7 +140,7 @@ export function options({ file, code }) {
       for (const { name } of given.properties) {
         if (!name || ts.isComputedPropertyName(name)) continue
         const key = name.text
-        if (known.has(key) || general().has(key)) continue
+        if (known.has(key) || general().has(key) || own.has(key)) continue
         const meant = closest(key, known)
         wrong.push({
           line: near(tree, name),
@@ -158,7 +169,7 @@ function chainOf(node) {
   }
 }
 
-const own = (value, name) => value !== null && typeof value === 'object' && name in value
+const has = (value, name) => value !== null && typeof value === 'object' && name in value
 
 /** Texts asked for by a name that `texts.js` does not have. `modules` are the loaded files, by their path. */
 export function texts({ file, code }, modules) {
@@ -182,7 +193,7 @@ export function texts({ file, code }, modules) {
     for (const [n, name] of path.entries()) {
       // From here on it is a list or a text, and what is asked of it is not a name of ours.
       if (typeof value !== 'object' || Array.isArray(value)) return
-      if (!own(value, name)) {
+      if (!has(value, name)) {
         // Asked for only if it is there.
         if (!top.parent.questionDotToken && !optional(top)) miss(node, node.text, path.slice(0, n + 1))
         return
@@ -194,7 +205,7 @@ export function texts({ file, code }, modules) {
     if (!ts.isObjectBindingPattern(taken.name)) return
     for (const one of taken.name.elements) {
       const name = (one.propertyName ?? one.name).getText(tree)
-      if (!one.dotDotDotToken && !one.initializer && !own(value, name))
+      if (!one.dotDotDotToken && !one.initializer && !has(value, name))
         miss(one, node.text, [...path, name])
     }
   })

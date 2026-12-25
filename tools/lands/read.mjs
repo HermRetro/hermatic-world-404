@@ -4,6 +4,7 @@
 //   node tools/lands/read.mjs burrows 1,0             one room with column and row numbers
 //   node tools/lands/read.mjs burrows 1,0 --frame     an empty room there, open where its neighbours are
 //        [--size 2x1] [--ground "="]                  (two rooms wide, built walls)
+//   node tools/lands/read.mjs burrows 1,0 --page then the room as it is on another page
 //   node tools/lands/read.mjs --blank [--size 2x1]    an empty room with a floor, for anywhere
 //   node tools/lands/read.mjs --at=-3000,850          which room, column and row a place in the world is
 //
@@ -15,7 +16,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { lands as places } from '../../src/lands/places.js'
-import { rowsOf, wide, tall, colOf, rowOf, leftOf, topOf } from '../../src/lands/kit/tiles.js'
+import { patchOf, rowsOf, wide, tall, colOf, rowOf, leftOf, topOf } from '../../src/lands/kit/tiles.js'
 
 const from = (name) => new URL('../../' + name, import.meta.url)
 
@@ -102,6 +103,16 @@ export function ruled(map, col = 0, row = 0) {
   return [...above.map(indent), ...lines, ...below.reverse().map(indent)].join('\n')
 }
 const indent = (line) => '    ' + line
+
+/** The map of a room as another of its pages shows it. */
+export function mapOn({ room, map }, page) {
+  const rows = map.map((row) => [...row])
+  for (const { at, map: text } of (page === 'then' ? room.then : room.pages?.[page]) ?? [])
+    for (const [j, line] of patchOf(text).entries())
+      for (const [i, char] of [...line].entries())
+        if (char !== ' ' && rows[at[1] + j]?.[at[0] + i]) rows[at[1] + j][at[0] + i] = char
+  return rows.map((row) => row.join(''))
+}
 
 const solids = '#=%&@+/\\[]'
 // Ropes, ladders, water and sky go on into the next room. Anything else is simply open.
@@ -233,6 +244,7 @@ async function main() {
       blank: { type: 'boolean' },
       frame: { type: 'boolean' },
       ground: { type: 'string', default: '#' },
+      page: { type: 'string', default: 'now' },
       plain: { type: 'boolean' },
       size: { type: 'string', default: '1x1' },
     },
@@ -262,7 +274,7 @@ async function main() {
     const place = 'x ' + leftOf(p.col) + '..' + leftOf(p.col + p.cols)
     const span = place + ', y ' + topOf(p.row) + '..' + topOf(p.row + p.rows)
     console.log(def.id + ' room ' + p.name + ' (' + p.cols + ' by ' + p.rows + ', ' + span + ')')
-    if (at) show(p.map, p.col - colOf(def.at[0]), p.row - rowOf(def.at[1]))
+    if (at) show(mapOn(p, values.page), p.col - colOf(def.at[0]), p.row - rowOf(def.at[1]))
     const named = [...letters(p), ...squared(def, p)]
     if (named.length) console.log(named.join('\n'))
   }

@@ -12,6 +12,7 @@ import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { build } from 'vite'
 import { chromium } from 'playwright-core'
+import { gearIn } from './gear.mjs'
 import { keysOf } from './shoot.mjs'
 
 const root = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
@@ -198,7 +199,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         keys: keysOf(values.keys),
         like: values.like,
         hour: Number(values.hour),
-        gear: list(values.gear),
+        gear: gearIn(values.gear),
         found: list(values.found),
       })
       console.log(heard.heard.join(' ').slice(0, 600))

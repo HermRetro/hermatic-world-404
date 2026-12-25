@@ -33,7 +33,8 @@ import { staging } from './stages.mjs'
 import { wiresOf } from './specs.mjs'
 import { viewer } from './views.mjs'
 import { ceilings, goals, stand } from './walker.mjs'
-import { everything, gears, open } from './world.mjs'
+import { gearIn, gears } from './gear.mjs'
+import { open } from './world.mjs'
 
 export { report }
 
@@ -398,10 +399,9 @@ async function main() {
     },
   })
   const list = (text) => text.split(',').filter(Boolean)
-  const gear = values.gear === 'all' ? everything : list(values.gear)
-  const strange = gear.find((name) => !everything.includes(name))
-  if (strange) throw Error('She has no ' + strange + '. There are ' + everything.join(', '))
-  const { def, source } = await load(values.bench ?? positionals[0], !!values.bench)
+  const gear = gearIn(values.gear)
+  const loaded = await load(values.bench ?? positionals[0], !!values.bench)
+  const { def, source } = loaded
   const result = explore(def, {
     from: values.from,
     gear,
@@ -413,7 +413,7 @@ async function main() {
   console.log(def.id + ' ' + report(result, source))
   if (values.picture) {
     const { planOf } = await import('./plan.mjs')
-    planOf(def, { result }).save(values.picture)
+    planOf(def, { ...loaded, result }).save(values.picture)
     console.log('picture: ' + values.picture)
   }
 }

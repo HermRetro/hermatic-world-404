@@ -16,11 +16,13 @@ import { vessel } from '../../src/lands/kit/parts/water/vessel.js'
 import { spanOf } from '../../src/lands/kit/world/outlines.js'
 import { check, report } from '../../tools/lands/check.mjs'
 import { circles } from '../../tools/lands/circles.mjs'
+import { foundOf, gearIn } from '../../tools/lands/gear.mjs'
+import { dice, whim } from '../../tools/lands/habits.mjs'
 import { explore, report as tell } from '../../tools/lands/explore.mjs'
 import { blank, frame, loadAll, plansOf, ruled, whereIs } from '../../tools/lands/read.mjs'
 import { picture } from '../../tools/lands/picture.mjs'
 import { planOf, worldPlan } from '../../tools/lands/plan.mjs'
-import { roam } from '../../tools/lands/roam.mjs'
+import { roam, report as roamed } from '../../tools/lands/roam.mjs'
 import { sketch } from '../../tools/lands/sketch.mjs'
 import { counted } from '../../tools/lands/views.mjs'
 import bench from './benches/explore.js'
@@ -301,7 +303,8 @@ test('Options no part knows and texts nobody wrote are found in the code', () =>
       import { cart } from '../kit/parts/rides/index.js'
       lever({ sets: 'a', id: 'b', dx: 2 })
       lever({ sest: 'a' })
-      cart({ to: [2, 0], halfwy: [1, 0] })`),
+      cart({ to: [2, 0], halfwy: [1, 0], mine: 1 })
+      const draw = (it) => it.mine`),
     [
       ['option', 4, 'lever knows no option sest, perhaps sets'],
       ['option', 5, 'cart knows no option halfwy, perhaps halfway'],
@@ -558,4 +561,58 @@ test('The random player says where she cannot get away', () => {
     lives.map(({ stuck }) => !!stuck),
     [true],
   )
+})
+
+test('The random player has a habit for everything she can do', () => {
+  const roll = dice(3)
+  const seen = (mood) =>
+    new Set(
+      [...Array(3000)].flatMap(() =>
+        whim(roll, { way: 'right', reaches: false, carried: false, gear: [], ...mood }).map(
+          ({ keys, ticks }) => keys.join('+') + (ticks < 10 ? ' tapped' : ticks > 590 ? ' long' : ''),
+        ),
+      ),
+    )
+  const usual = seen({})
+  for (const habit of ['down tapped', 'down', 'down long', 'down+jump', 'down+right', 'use'])
+    assert.ok(usual.has(habit), habit)
+  assert.ok(!usual.has('down+use tapped'))
+  const loaded = seen({ carried: true })
+  for (const habit of ['down+use tapped', 'up+use tapped', 'right+use tapped'])
+    assert.ok(loaded.has(habit), habit)
+  assert.ok(seen({ gear: ['cable'] }).has('up+use tapped'))
+})
+
+test('The random player tells what she never used', () => {
+  const high = map([20, 17, 'a'], [5, 4, 'b'], [4, 5, '===='])
+  const things = { a: lever({ id: 'low', sets: 'x' }), b: lever({ id: 'high', sets: 'x' }) }
+  const result = roam(one(high, things), { seconds: 40, gear: gearIn('umbrella') })
+  assert.deepEqual([result.never, result.errors], [['high'], []])
+  assert.match(roamed(result).join(), /never used 1 of 2 things that answer E: high/)
+})
+
+test('What she carries is known by the names a save knows', () => {
+  assert.deepEqual(foundOf(gearIn('cable,key')), ['gear:cable', 'item:key'])
+  assert.equal(gearIn('all').length, 8)
+  assert.throws(() => gearIn('ladder'), /cannot carry ladder/)
+})
+
+test('A plan shows water, blocks and ways of things, and other pages', () => {
+  const colors = (p) => {
+    const seen = new Set()
+    for (let i = 0; i < p.data.length; i += 3) seen.add(p.data.toString('hex', i, i + 3))
+    return seen
+  }
+  const def = one(map([5, 17, 'a']), {
+    a: [cart({ id: 'cart', to: [20, 0] }), piece({ map: '====', path: (it, w) => [it.x0, it.y0 - w.time * 4] })],
+  }, { pages: { night: [{ at: [30, 10], map: '==' }] } }) // prettier-ignore
+  def.page = () => 'now'
+  const plain = planOf(one(map()), { scale: 4 })
+  const drawn = planOf(def, { scale: 4 })
+  assert.ok(!colors(plain).has('ffd36b') && colors(drawn).has('ffd36b'))
+  const at = (p, c, r) =>
+    p.data.toString('hex', ((14 + r * 4 + 2) * p.width + 14 + c * 4 + 2) * 3).slice(0, 6)
+  const night = planOf(def, { scale: 4, page: 'night' })
+  assert.notEqual(at(drawn, 30, 10), at(night, 30, 10))
+  assert.throws(() => planOf(def, { page: 'day' }), /has no page day, only now, night/)
 })

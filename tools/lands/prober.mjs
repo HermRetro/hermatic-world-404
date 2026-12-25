@@ -3,7 +3,7 @@
 import { fits } from '../../src/lands/kit/body.js'
 import { body } from './world.mjs'
 import { album, bodily } from './poses.mjs'
-import { items, foundOf } from './world.mjs'
+import { items, foundOf } from './gear.mjs'
 import { wiresOf } from './specs.mjs'
 
 const dt = 1 / 120
