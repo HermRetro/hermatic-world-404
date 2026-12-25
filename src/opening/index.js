@@ -86,6 +86,8 @@ export function opening() {
   scene.hidden = false
   scene.classList.add('making')
   $('#fallback').hidden = true
+  // Should it be needed after all, it has waited long enough.
+  $('#fallback').style.animation = 'none'
   window.addEventListener('keydown', hurry, true)
   window.addEventListener('pointerdown', hurry, true)
   window.addEventListener('resize', measure)
