@@ -42,7 +42,6 @@ const bucket = ride({
   seat: { y: 5 },
   deck: { half: 15, up: 5 },
   pull: 0,
-  cable: up,
   bore: { w: 82, h: 78 },
   run: 'chain',
   stride: 30,
