@@ -52,8 +52,8 @@ export const people = [
         { when: 'home:mines-2', say: una.sun },
         { when: 'fifth', say: una.fifthCup },
         { found: 'sent:una', say: una.letterAgain, once: true },
-        { found: 'sent:una', again: 3, say: una.afterLetter },
-        ...una.later.map((say, n) => ({ again: 4 + n, say })),
+        { found: 'sent:una', again: 1, say: una.afterLetter },
+        ...una.later.map((say, n) => ({ again: 1 + n, say })),
       ],
       mutters: [
         { found: '!item:fork', say: murmurs.counting },

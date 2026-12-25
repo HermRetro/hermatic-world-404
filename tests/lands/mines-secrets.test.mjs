@@ -281,6 +281,28 @@ test('E held on after something has answered opens the handheld, and a short pre
   }
 })
 
+test('Una has something to say about whatever has been put right, and something small on every other day', () => {
+  const known = ['item:fork', 'mines/una/met', 'mines/una/gave/item:fork']
+  for (const [found, times, line] of [
+    [['on:mines/heart'], 1, 'I stopped counting.'],
+    [['on:mines/fifth'], 1, "Forty-two. Don't tell me. I like it."],
+    [['home:mines-2'], 1, "I do the Miner's Sun on my fingers. Takes two goes."],
+    [['on:mines/sat'], 1, 'Toma? He was here. It was lunch.'],
+    [['sent:una'], 1, "It was 'come'."],
+    [['on:mines/canon'], 12, 'Baked this at ten. Let it cool for one.'],
+    [['on:mines/canon'], 5, 'Moths go on a different sheet.'],
+  ]) {
+    const game = begin(57, 14, { found: [...known, ...found] })
+    visit(game, times)
+    const told = new Set()
+    for (let n = 0; n < 26; n++) {
+      press(game, 50)
+      told.add(game.w.line?.text)
+    }
+    assert.ok(told.has(line), `${line} is not among ${[...told].join(' | ')}`)
+  }
+})
+
 test('In every room at least three things answer to E without being any use', () => {
   const { land } = begin(8, 16)
   const rooms = new Map()
