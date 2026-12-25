@@ -6,7 +6,7 @@ import { done } from '../../kit/parts/finds/done.js'
 // A boot at the end of a small bough. Thrown up, it turns over twice and hangs itself on a nail in the trunk, as if
 // that had always been its place.
 const R = Math.round
-const upright = [
+export const upright = [
   '..KKKKKKK.....',
   '.KRRRRRRRK....',
   '.KPSSSSSDK....',
@@ -22,7 +22,7 @@ const upright = [
   '..KBBKKBBBBBBK',
   '..KKK..KKKKKK.',
 ]
-const tones = {
+export const bootTones = {
   K: ink,
   R: '#e0483f',
   P: '#ffcc87',
@@ -41,7 +41,7 @@ export const boot = (more = {}) =>
     w: 14,
     h: 14,
     weight: 0.5,
-    paint: poses.map((rows) => (b) => plot(b, rows, tones)),
+    paint: poses.map((rows) => (b) => plot(b, rows, bootTones)),
     thrown(it, w) {
       const nail = it.land.things.find((one) => one.catches === it.name)
       if (!nail || nail.has) return

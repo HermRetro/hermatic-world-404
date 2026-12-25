@@ -22,7 +22,7 @@ const rides = [
   // Out over the coarse country in the west. There has to be a jetty to arrive at.
   at(0, 4, ropeway({ id: 'ropeway', to: [{ x: -5872, y: -1190 }, { x: -5992, y: -1084 }], into: 'thumbnail', when: landNamed('thumbnail').built ? undefined : 'jetty' })), // prettier-ignore
   at(0, 4, lattice({ id: 'station-gate', tall: 5, dx: -6 })),
-  at(116, 11, flagpole({ stop: 'canopy', set: [-2, 0], tall: 7, side: -1 })),
+  at(116, 11, flagpole({ stop: 'canopy', set: [-2, 0], tall: 7, side: 1 })),
 ]
 
 const ropes = [

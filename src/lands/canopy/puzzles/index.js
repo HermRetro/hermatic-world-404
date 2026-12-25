@@ -4,6 +4,7 @@ import { boughPuzzles } from './boughs.js'
 import { curtainPuzzle } from './curtain.js'
 import { bells } from './doorbells.js'
 import { finchesOnly } from './finches-only.js'
+import { hillPuzzle } from './hill.js'
 import { lost } from './lost.js'
 import { move } from './move.js'
 
@@ -16,6 +17,7 @@ export const puzzles = [
   curtainPuzzle,
   bells,
   finchesOnly,
+  hillPuzzle,
 ].flat(3)
 
 /** What the puzzles remember in a save. */
