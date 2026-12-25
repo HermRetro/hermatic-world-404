@@ -81,15 +81,22 @@ const heron = {
   },
 }
 
-// 9. On every even hour the night train goes over the snow.
+// 9. On every even hour of the night the train goes along the far shore, whose line is drawn on the picture
+// itself and not in the world: its wheels keep to that line wherever she looks from.
 const rails = { left: 7560, right: 8720, top: -1000, bottom: -560 }
+const carriages = train({ way: -1, cars: 6, air: airs.high.near })
 const express = {
   on: 'rail',
-  ...train({ way: -1, cars: 6, air: airs.high.near }),
+  act: {
+    ...carriages.act,
+    paint(it, b, s) {
+      const y = R(s.top + (s.bottom - s.top) * 0.7) + 1
+      carriages.act.paint.call(this, Object.create(it, { y: { value: y } }), b, s)
+    },
+  },
   comes: {
     rooms: rails,
-    when: (w) => Math.floor(w.hour()) % 2 === 0 && w.hour() % 1 < 0.4,
-    dark: 0.4,
+    when: (w) => within(w.hour(), 18, 6) && Math.floor(w.hour()) % 2 === 0 && w.hour() % 1 < 0.4,
     rest: 80,
   },
 }
@@ -206,7 +213,7 @@ const plan = backdrop({
   layers: [
     { name: 'shore', depth: 0.71, y: 380, shows: (w) => (seated(w) || out(w) ? 1 : 0) },
     { name: 'bay', depth: 0.45, y: 0 },
-    { name: 'rail', depth: 0.35, y: -700 },
+    { name: 'rail', depth: 0.9, y: 0 },
     { name: 'ruins', depth: 0.3, y: floorAt(2850) + 26 },
     { name: 'lake', depth: 0, y: 239 },
   ],
@@ -336,6 +343,6 @@ const coat = scene('starlings', tree.x, 60, 170, {
   },
 })
 
-const table = scene('table', -2150, 40, tables)
+const table = scene('table', -2150, 40, 24, tables)
 
 export const shows = [lamps, ridge, climbers, coat, table]

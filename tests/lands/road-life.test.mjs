@@ -151,3 +151,23 @@ for (const [name, people] of Object.entries({
     assert.equal(land.state.gathering, false)
     assert.ok(w.found.has('home:gold'))
   })
+
+test('A table is laid in the pines on some nights, and the night train comes on even hours', () => {
+  const pines = road(-2170, { hour: 1 })
+  const table = pines.thing('table')
+  pines.run('', 120)
+  assert.equal(table.night, null)
+  pines.w.sky.day = () => 2
+  pines.run('', 1200)
+  assert.ok(table.at > 9, 'He has begun')
+  pines.w.sky.day = () => 3
+  pines.run('', 120)
+  assert.equal(table.night, 1, 'and does not come again on the next night')
+
+  const { land, run, on } = road(7790, { hour: 21.1, y: -700 })
+  const train = land.state.behind.far.find((one) => one.act.name === 'train')
+  run('', 1200)
+  assert.ok(!train.here)
+  on(22.02)
+  assert.ok(run('', 3000, () => train.here))
+})
