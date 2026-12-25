@@ -1,0 +1,76 @@
+import { emit } from '../../../lighting/lights.js'
+import { leftOf, rowOf, solid, topOf } from '../../kit/tiles.js'
+import { speck } from '../../kit/paint/raster.js'
+import { softWay } from '../covers.js'
+
+// Two things here are wet and never quite at rest: the roof of the soft way, along which slow waves run west
+// for ever, and the silver slope.
+const R = Math.round
+const [from, to] = [49, 138]
+const long = 144
+const pace = 22
+const glow = 0xd8c3b4
+
+/** @param {any} land @param {number[]} square */
+function open({ sheet, veils }, [col, row]) {
+  return veils.some((one) => one.found && one.cells.has(row * sheet.cols + col))
+}
+
+function waves(ctx, { land, ox, W, t, w }) {
+  const { cols, bits, roofs } = land.sheet
+  const calm = w.reduced ? 0 : t
+  for (let col = Math.max(from, R((ox - land.left) / 16) - 1); col <= to; col++) {
+    const x = leftOf(land.col0 + col)
+    if (x > ox + W) return
+    let row = 33
+    while (row > 30 && !(bits[row * cols + col] & solid)) row--
+    const roof = roofs.get(row * cols + col)
+    if (!roof || !(bits[(row + 1) * cols + col] !== undefined)) continue
+    for (let u = 0; u < 16; u += 2) {
+      const v = (((x + u + calm * pace) % long) + long) % long
+      const near = 1 - Math.abs(v - long / 2) / 26
+      if (near <= 0) continue
+      const y = roof[u]
+      ctx.fillStyle = near > 0.6 ? '#fff3bb' : '#d8c3b4'
+      ctx.fillRect(x + u, y - R(2 + near * 3), 2, R(2 + near * 3))
+      ctx.fillStyle = '#d8c3b4'
+      if (near > 0.5) ctx.fillRect(x + u, y - 9 - R(near * 4), 2, 2)
+      if (v === long / 2 || v === long / 2 + 1) emit(ctx, x + u, y + 12, 74, glow, 0.55)
+    }
+    // A little light stays in all of it.
+    if (col % 6 === 0) emit(ctx, x, topOf(land.row0 + row) + 22, 60, glow, 0.22)
+  }
+}
+
+// Points of light on the slope that go out and come again a little lower.
+function glints(ctx, { land, ox, W, t, w }) {
+  for (let n = 0; n < 34; n++) {
+    const col = 47 + Math.floor(speck(n, 1, 8) * 18)
+    const x = leftOf(land.col0 + col) + R(speck(n, 2, 8) * 14)
+    if (x < ox || x > ox + W) continue
+    const turn = w.reduced ? 0.3 : (t * 0.22 + speck(n, 3, 8)) % 1
+    if (turn > 0.6) continue
+    const row = rowOf(land.top) - land.row0 + rowAt(col)
+    const line = land.sheet.floors.get(row * land.sheet.cols + col)
+    if (!line) continue
+    const y = line[(x - leftOf(land.col0 + col)) & 15] + 1 + R(turn * 14)
+    ctx.fillStyle = turn < 0.2 || turn > 0.45 ? '#a5f3ee' : '#ffffff'
+    ctx.fillRect(x - R(turn * 6), y, turn < 0.3 ? 5 : 3, 1)
+  }
+}
+/** First row of rock on the slope. */
+const rowAt = (col) => 22 + R(((64 - col) * 8) / 18)
+
+export function shimmer(ctx, scene) {
+  const { land, ox, oy, W, H } = scene
+  const { left } = land
+  if (left + to * 16 > ox && left + from * 16 < ox + W && land.top + 36 * 16 > oy)
+    if (open(land, softWay)) waves(ctx, scene)
+  if (
+    left + 65 * 16 > ox &&
+    left + 47 * 16 < ox + W &&
+    land.top + 31 * 16 > oy &&
+    land.top + 20 * 16 < oy + H
+  )
+    glints(ctx, scene)
+}
