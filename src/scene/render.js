@@ -207,6 +207,8 @@ export function layers(game) {
   const gold = game.wild && pack('lands').fallen(game)
   const draw = () => paint(game, 0, null)
   const sheets = takeApart(gold ? () => gold.without(draw) : draw)
+  // The lamps come on when it is down, and it shines among them.
+  if (gold) draw()
   const ox = Math.round(view.x),
     oy = Math.round(view.y - (layout.phone ? 248 : 239))
   const picture = canvas(avatar.width, avatar.height)
