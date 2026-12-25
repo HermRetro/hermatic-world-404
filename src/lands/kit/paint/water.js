@@ -53,19 +53,21 @@ export function waters({
     }
     ctx.globalAlpha = 1
   }
-  function glints(ctx, x, y, w, t, { run = 0, way = 1 } = {}) {
+  // `deep` is how much water there is: in a puddle the lower ones would lie in the ground.
+  function glints(ctx, x, y, w, t, { run = 0, way = 1, deep = Infinity } = {}) {
     ctx.fillStyle = glint
     ctx.globalAlpha = 0.5
     for (let u = Math.ceil((x - run) / 37) * 37; u + run < x + w - 12; u += 37) {
-      const v = 6 + ((u * 7) % 23)
+      const v = 6 + ((((u * 7) % 23) + 23) % 23)
+      if (v >= deep) continue
       const s = Math.round(run + 5 * Math.sin(t * 0.7 + u))
       ctx.fillRect(Math.max(x, u + s), y + v * way, 9, 1)
     }
     ctx.globalAlpha = 1
   }
-  function skinOf(ctx, x, y, w, t) {
+  function skinOf(ctx, x, y, w, t, deep) {
     edge(ctx, x, y, w, t)
-    glints(ctx, x, y, w, t)
+    glints(ctx, x, y, w, t, { deep })
   }
 
   return {
@@ -94,14 +96,14 @@ export function waters({
           const y = topOf(row0 + r) + (top ? 3 : 0)
           const w = (end - c + 1) * size
           body(ctx, x, y, w, size - (top ? 3 : 0), above * size - (above ? 3 : 0))
-          if (top) skinOf(ctx, x, y, w, t)
+          if (top) skinOf(ctx, x, y, w, t, wet(c, r + 1) ? Infinity : size - 3)
           c = end
         }
       }
     },
     pool(ctx, { left, top, right, bottom, level = top }, t) {
       body(ctx, left, top, right - left, bottom - top, top - level)
-      if (top === level) skinOf(ctx, left, top, right - left, t)
+      if (top === level) skinOf(ctx, left, top, right - left, t, bottom - top)
     },
   }
 }
