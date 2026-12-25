@@ -75,7 +75,7 @@ const moods = {
     it.y = jump.from[1] + (y - jump.from[1]) * u - 4 * jump.high * u * (1 - u)
     if (u < 1) return
     it.jump = null
-    w.noise('step', it.x, it.y)
+    w.noise('step stone', it.x, it.y, { pitch: 1.15, volume: 0.55 })
     w.puff({ x: it.x, y: it.y, wide: 8, count: 5, spread: 24, colors: wool.slice(0, 3) })
     jump.then()
   },

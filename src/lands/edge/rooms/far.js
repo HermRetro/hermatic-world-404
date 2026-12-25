@@ -154,7 +154,7 @@ export const walk = {
 export const step = {
   at: [5, 2],
   name: 'The Last Step',
-  air: 'drawing',
+  air: { small: [] },
   // It hangs in a loop of the rope, and the sky goes on.
   fine: ['island 17,11', 'edge 39,0'],
   map: `

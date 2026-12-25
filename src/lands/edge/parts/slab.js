@@ -52,7 +52,8 @@ function leave(it, w) {
   it.mode = 'flies'
   it.trail = [[it.x, it.y]]
   it.at = 0
-  w.call('leaves', it.x, it.y, it, 200, { sound: 'wood' })
+  w.call('leaves', it.x, it.y, it, 200, { sound: 'wood', pitch: 0.72 })
+  w.noise('chalk', it.x, it.y, { volume: 0.28, pitch: 0.65 })
   w.puff({ x: it.x, y: it.y, wide: it.w / 2, count: 10, vy: 30, gravity: 160, colors: chalk })
 }
 const chalk = ['#fff3e2', '#ead9d3', '#cfbcc2']
@@ -167,7 +168,12 @@ const modes = {
     const eager = (loaded || (it.sure && it.shaking > 0)) && !it.tired && w.meets(it)
     it.shaking = clamp(it.shaking + (eager ? dt : -calm * dt), 0, it.after)
     if (it.shaking >= it.after) leave(it, w)
-    else if (it.shaking > 0.05 && !w.reduced && w.ticks % 9 === 0) crumb(it, w)
+    else if (it.shaking > 0.05) {
+      // The weight goes out of the wood as soon as it lets go.
+      const load = it.shaking / it.after
+      w.hold('strain', { id: it.id, x: it.x, y: it.y, pitch: 3 - 3 * load, gain: 0.55 * load })
+      if (!w.reduced && w.ticks % 9 === 0) crumb(it, w)
+    }
   },
   flies(it, w, dt) {
     fly(it, w, dt)
