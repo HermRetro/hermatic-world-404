@@ -379,7 +379,7 @@ A number from 0 to 1 on a room, or on the land for all rooms that say nothing: `
 
 It is asked for the room she stands in and holds for the whole picture, and it takes about a second to come or go. So two rooms beside each other should not be 0 and 1. The hour and the weather change nothing about it. `w.dark` is how dark it is around her right now. Darkness hides, it does not stop: she can walk through all of it, and thorns in the dark are a mean trick.
 
-A room that gets brighter with a signal: `dark: (w) => (w.on(null, 'mines/lamp') ? 0.3 : 0.9)`. The function gets no land, so write the name of the signal in full.
+A room that gets brighter with a signal: `dark: (w) => (w.on(null, 'mines/lamp') ? 0.3 : 0.9)`. The function gets no land, so write the name of the signal in full. `look.dark` gives the dark another colour than black, `'#1a2350'` for a blue night over pale ground: half of it is then enough.
 
 ### `lamp`
 
