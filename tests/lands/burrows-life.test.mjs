@@ -497,3 +497,16 @@ test('Secret 15: on the stair that is not there any more somebody sits, only in 
   const girl = game.land.things.find((it) => String(it.name).startsWith('girl:'))
   assert.ok(girl && game.w.here(girl, true) && !game.w.here(girl, false))
 })
+
+test('Whom he has looked at, for her all jars glow warmer when she sits down', () => {
+  for (const found of [[], ['burrows/eye']]) {
+    const game = at(133, 72, { found })
+    const near = (it) => Math.abs(col(it) - 130) < 2 && row(it) > 60
+    const jar = game.land.things.find((it) => 'warm' in it && near(it))
+    sit(game, 3)
+    assert.equal(jar.warm > 0.9, found.length > 0)
+    game.run('right', 20)
+    game.run('', 200)
+    assert.equal(jar.warm, 0)
+  }
+})

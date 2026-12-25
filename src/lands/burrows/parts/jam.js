@@ -1,3 +1,4 @@
+import { emit } from '../../../lighting/lights.js'
 import { lamp } from '../../kit/parts/lamps/lamp.js'
 import { breathOf } from './breath.js'
 
@@ -8,7 +9,7 @@ const drawn = ({ way, t }) => (way === 1 ? Math.sin((Math.min(3, t) / 3) * Math.
 
 /**
  * A jam jar with a light in it. All of them lean the same way at the same moment, down and to the left, every
- * eight seconds, from the first room on. Nobody says why.
+ * eight seconds, from the first room on. Nobody says why. Once he has looked at her they glow warmer when she sits.
  */
 export function jam({ radius = 70, cord = 20, ...more } = {}) {
   const spec = lamp({ look: 'jar', color: 0xff9a51, radius, cord, ...more })
@@ -19,6 +20,7 @@ export function jam({ radius = 70, cord = 20, ...more } = {}) {
       ...kind,
       start(it, w) {
         it.lean = 0
+        it.warm = 0
         kind.start(it, w)
       },
       step(it, w, dt) {
@@ -27,6 +29,13 @@ export function jam({ radius = 70, cord = 20, ...more } = {}) {
         const breath = breathOf(w)
         it.lean = breath && !w.reduced ? -pull * drawn(breath) : 0
         it.sway += it.lean
+        const goal = w.hero.sit > 0.6 && w.found.has('burrows/eye') ? 1 : 0
+        it.warm += Math.max(-dt, Math.min(dt * 0.6, goal - it.warm))
+      },
+      paint(it, b, w, t) {
+        kind.paint(it, b, w, t)
+        const shine = it.warm > 0.02 && kind.light(it)
+        if (shine) emit(b.ctx, shine.x, shine.y, 1.3 * shine.radius, '#ff9a51', 0.5 * it.warm)
       },
     },
   }
