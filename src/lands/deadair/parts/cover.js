@@ -17,15 +17,13 @@ export const cover = ({ cols, rows, shaft, when, ...more }) => ({
     layer: 9,
     paint(it, { d }, w) {
       if (w.meets(it)) return
-      const [left, top] = [it.x - it.w / 2, it.y - it.h]
-      const floor = top - shaft * 16
-      const x = it.x - 16
-      // A little more than the room, because its edge is drawn on the squares around it.
-      d(rock, left - 5, top - 5, it.w + 10, it.h + 12)
-      d(rock, x - 20, floor, 40, shaft * 16)
-      for (const [from, tall, tone] of crust) d(tone, x - 20, floor + from, 40, tall)
-      d(edge, x - 20, floor, 40, 1)
-      for (const u of [-17, 16]) d(edge, x + u, floor + 1, 1, 9)
+      // Wider than the room, because its edge is drawn on the squares around it.
+      const [left, wide] = [it.x - it.w / 2 - 18, it.w + 36]
+      const floor = it.y - it.h - shaft * 16
+      d(rock, left, floor, wide, it.y - floor + 28)
+      for (const [from, tall, tone] of crust) d(tone, left, floor + from, wide, tall)
+      d(edge, left, floor, wide, 1)
+      for (const u of [-33, 0]) d(edge, it.x + u, floor + 1, 1, 9)
     },
   },
   w: cols * 16,

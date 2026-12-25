@@ -146,7 +146,6 @@ export const moors = strip(
 
 /** The curtain of the Quiz, from the roof to the floor, with the light of two lamps on it. */
 export const curtain = strip(function* (b) {
-  const { d } = b
   const inks = ['#050714', '#0a0e28', '#121a44', '#1d2964', '#2a3a86']
   yield* shaded(b, inks, (x, y) => {
     const a = (x / period) * Math.PI * 2
@@ -154,14 +153,6 @@ export const curtain = strip(function* (b) {
     const pool = Math.max(0, 1 - Math.hypot(((x + 160) % 640) - 320, (y + 330) * 0.8) / 230)
     return fold * 0.62 + pool * 0.42
   })
-  for (let x = 0; x < period; x += 80) {
-    for (let u = 0; u < 80; u += 2) {
-      const drop = 26 * S((u / 80) * Math.PI)
-      d('#2d3e8f', x + u, -high + 40 + drop, 2, 6)
-      d('#68495a', x + u, -high + 46 + drop, 2, 3)
-    }
-    yield
-  }
 })
 
 /** The fifth channel: a clear night. */
