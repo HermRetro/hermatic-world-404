@@ -244,3 +244,67 @@ test('All four get their own in one round of the train, whichever way she goes a
   assert.equal(kept.cases, own)
   for (const who of ['hodge', 'burl', 'delve', 'amble']) assert.ok(found.includes('sleeper/case-' + who))
 })
+
+// ---- a nap for the Inspector
+
+const desk = (more) => stand(25, 28, more)
+const { asleep } = await import('../../src/lands/sleeper/parts/inspector.js')
+
+test('A lantern on the hook over the desk sends the Inspector to sleep, and taking it wakes him', () => {
+  const world = desk()
+  const { land, w, run, h } = world
+  const lamp = world.thing('porch-lantern')
+  Object.assign(lamp, { x: h.x, y: h.y })
+  run('', 4)
+  tap(world)
+  assert.ok(w.carried === lamp)
+  walk(world, world.thing('desk-hook').x - 4)
+  tap(world)
+  assert.equal(w.carried, null)
+  run('', 240)
+  assert.ok(w.on(land, 'nap'))
+  assert.ok(asleep(land))
+  // Somebody asks him something. He goes on sleeping.
+  walk(world, world.thing('inspector').x + 14)
+  tap(world)
+  run('', 60)
+  assert.ok(asleep(land))
+  walk(world, world.thing('desk-hook').x - 4)
+  tap(world)
+  run('', 60)
+  assert.ok(w.carried === lamp)
+  assert.ok(!asleep(land))
+})
+
+test('A lantern the rain has put out is no light to sleep by', () => {
+  const world = desk()
+  const { land, w, run, h } = world
+  const lamp = world.thing('porch-lantern')
+  Object.assign(lamp, { x: h.x, y: h.y, lit: false, pose: 1 })
+  run('', 4)
+  tap(world)
+  walk(world, world.thing('desk-hook').x - 4)
+  tap(world)
+  run('', 240)
+  assert.ok(world.thing('desk-hook').has === lamp)
+  assert.ok(!w.on(land, 'nap'))
+})
+
+test('With the cable the stove lights the lamp over the desk', () => {
+  const world = stand(20, 34, { gear: ['cable'] })
+  const { land, w, run, h } = world
+  walk(world, world.thing('stove-socket').x)
+  tap(world)
+  // Over the stove, as everybody does.
+  walk(world, left + 13 * 16 + 6)
+  run('jump', 110)
+  walk(world, left + 15 * 16 + 8)
+  run('right+jump', 110)
+  run('', 60)
+  walk(world, world.thing('desk-socket').x)
+  assert.ok(h.y <= top + 28 * 16, 'up at the desk')
+  tap(world)
+  run('', 240)
+  assert.ok(w.on(land, 'nap'))
+  assert.ok(asleep(land))
+})
