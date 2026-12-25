@@ -8,14 +8,24 @@ import { cream, rose } from './tones.js'
 const R = Math.round
 const round = 11
 
+// From the tail to the mouth: how high the body is there.
+const body = [3, 3, 5, 5, 5, 5, 5, 3, 3, 1]
+
 function draw(b, x, y, dir, wag) {
-  b.d(ink, x - 6, y - 7, 12, 7)
-  b.d(rose[1], x - 5, y - 6, 10, 5)
-  b.d(rose[3], x - 5, y - 6, 10, 2)
-  b.d(ink, x - dir * 8 - 1, y - 7 + wag, 3, 6)
-  b.d(rose[2], x - dir * 8, y - 6 + wag, 1, 4)
-  b.d(cream, x + dir * 3 - 1, y - 5, 2, 2)
-  b.d(ink, x + dir * 3, y - 4)
+  // `a` goes along the fish and `v` upwards from its belly, whichever way it swims.
+  const p = (tone, a, v, tall = 1) => b.d(tone, x + dir * a, y - 1 - v - tall, 1, tall)
+  for (const [n, tall] of body.entries()) p(ink, n - 5, 1 - (tall >> 1), tall + 2)
+  p(ink, 5, 2)
+  p(ink, -6, 0 + wag, 5)
+  p(ink, -7, wag - 1, 7)
+  for (const [n, tall] of body.entries()) {
+    p(rose[1], n - 5, 2 - (tall >> 1), tall)
+    p(rose[3], n - 5, 2 + (tall >> 1) - (tall > 3 ? 1 : 0), tall > 3 ? 2 : 1)
+  }
+  p(rose[2], -6, 1 + wag, 3)
+  for (const v of [0, 3]) p(rose[2], -7, v + wag, 2)
+  p(cream, 2, 3)
+  p(ink, 3, 3)
 }
 
 const kind = {

@@ -16,22 +16,34 @@ function track(u, n) {
   return [Math.cos(angle) * far, Math.sin(angle) * far]
 }
 
+// Its rows from the mouth to the tail: how far along the body, how wide it is there, and of what.
+const body = [
+  [4, 1, 1],
+  [3, 3, 1],
+  [2, 3, 1],
+  [1, 5, 1],
+  [0, 5, 1],
+  [-1, 3, 1],
+  [-2, 3, 1],
+  [-3, 1, 0],
+]
 function swims(b, x, y, dx, dy, wag) {
   const [cx, cy] = [R(x), R(y)]
-  if (Math.abs(dx) > Math.abs(dy)) {
-    const s = dx > 0 ? 1 : -1
-    b.d(ink, cx - 4, cy - 2, 9, 5)
-    b.d(tones[1], cx - 3, cy - 1, 7, 3)
-    b.d(tones[2], cx - 3, cy + 1, 7, 1)
-    b.d(tones[0], cx - s * 5 - 1, cy - 2 + wag, 2, 4)
-    return b.d(ink, cx + s * 2, cy, 1, 1)
-  }
-  const s = dy > 0 ? 1 : -1
-  b.d(ink, cx - 2, cy - 4, 5, 9)
-  b.d(tones[1], cx - 1, cy - 3, 3, 7)
-  b.d(tones[2], cx + 1, cy - 3, 1, 7)
-  b.d(tones[0], cx - 2 + wag, cy - s * 5 - 1, 4, 2)
-  b.d(ink, cx, cy + s * 2, 1, 1)
+  const across = Math.abs(dx) > Math.abs(dy)
+  const s = (across ? dx : dy) > 0 ? 1 : -1
+  // `a` goes along the fish and `v` across it, whichever way it swims.
+  const p = (tone, a, v, wide = 1) =>
+    across ? b.d(tone, cx + s * a, cy + v, 1, wide) : b.d(tone, cx + v, cy + s * a, wide, 1)
+  for (const [a, wide] of body) p(ink, a, -(wide >> 1) - 1, wide + 2)
+  p(ink, 5, 0)
+  p(ink, -4, wag - 2, 5)
+  p(ink, -5, wag - 3, 7)
+  for (const [a, wide, tone] of body) p(tones[tone], a, -(wide >> 1), wide)
+  for (let a = -1; a < 3; a++) p(tones[2], a, 1)
+  // The tail is notched.
+  p(tones[0], -4, wag - 1, 3)
+  for (const v of [-2, 1]) p(tones[0], -5, wag + v, 2)
+  p(ink, 2, 0)
 }
 
 const kind = {
