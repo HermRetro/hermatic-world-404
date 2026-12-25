@@ -9,6 +9,7 @@ import { socket } from '../../kit/parts/sockets/socket.js'
 const burns = (it) => it.land.things.some((one) => one.name === 'desk-hook' && one.has?.lit)
 
 const light = {
+  always: true,
   fast: true,
   start: (it) => (it.shone = false),
   step(it, w) {

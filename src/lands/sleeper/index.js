@@ -16,6 +16,7 @@ import { rain } from './parts/rain.js'
 import { under } from './parts/under.js'
 import { passages } from './passages.js'
 import { people } from './people/index.js'
+import { arrival } from './puzzles/wanting.js'
 import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
 
@@ -43,6 +44,7 @@ export default {
     furniture,
     passages,
     puzzles,
+    arrival(at),
     people,
   ],
   // Neither snow nor rain gets this far up. What runs down the windows comes from a pipe.

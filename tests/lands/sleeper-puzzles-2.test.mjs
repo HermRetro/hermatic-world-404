@@ -308,3 +308,96 @@ test('With the cable the stove lights the lamp over the desk', () => {
   assert.ok(w.on(land, 'nap'))
   assert.ok(asleep(land))
 })
+
+// ---- Little Wanting
+
+const { doubt } = await import('../../src/lands/sleeper/parts/wanting.js')
+const { stop } = await import('../../src/lands/sleeper/line.js')
+
+// Beside which carriage each piece stands when the Halt is over the Dining Car: Moon, Halt and Crossing in a
+// row, and the Tunnel not beside anybody who sits by a window.
+const believed = 'gswpmhcfaorxt'
+/** Stands with the platform over the Dining Car. */
+function halted({ land }, left = 200) {
+  const line = lineOf(land)
+  line.phi = wide * hookOf(land, 'h') + 6400 - left * 16 + around - 160
+  stop(land)
+}
+const heard = (world, name, ticks = 2400) => {
+  let line = null
+  world.run('', ticks, () => {
+    if (world.w.line?.it?.name === name) line = world.w.line
+    return !!line
+  })
+  return line?.text ?? null
+}
+
+test('When the country stands for a while somebody asks, and somebody else says why this is not it', () => {
+  /** @type {[string, number, string][]} */
+  const says = [
+    [believed, 240, 'burl'],
+    ['gstpmhcfaorxw', 200, 'bear'],
+    ['gswpohcfamrxt', 200, 'odile'],
+    ['gswpmhafcorxt', 200, 'children'],
+    [believed, 200, 'inspector'],
+  ]
+  for (const [order, left, who] of says) {
+    const world = stand(204, 34, { kept: { order } })
+    halted(world, left)
+    world.run('', 300)
+    const no = doubt(world.land)
+    assert.ok(no, order)
+    assert.equal(no[0], who, order)
+    assert.ok(heard(world, 'children'), 'asks')
+  }
+})
+
+/** Everything as they would like it, and the lantern over the desk. */
+function wanted(more = {}) {
+  const world = stand(204, 34, { kept: { order: believed }, ...more })
+  const hook = world.thing('desk-hook')
+  const lamp = world.thing('porch-lantern')
+  world.w.carried = lamp
+  hook.kind.use(hook, world.w)
+  world.run('', 200)
+  halted(world)
+  world.run('', 200)
+  assert.equal(doubt(world.land), null)
+  return world
+}
+
+test('When all of them believe it they get off, one after another, and go back to where they belong', () => {
+  const world = wanted({ found: ['on:sleeper/case-amble'] })
+  const { land, w, run } = world
+  const names = ['bear', 'marten', 'delve', 'amble', 'burl', 'pipkin', 'sheep']
+  const homes = new Map(names.map((name) => [name, [world.thing(name).x, world.thing(name).y]]))
+  assert.ok(
+    run('', 2400, () => !!land.state.outing),
+    'they get up',
+  )
+  assert.ok(
+    run('', 4400, () => w.on(land, 'arrival')),
+    'and arrive',
+  )
+  for (const name of names) {
+    const one = world.thing(name)
+    assert.ok(Math.abs(one.y - (top + 17 * 16)) < 12, name + ' is up there')
+    assert.ok(one.x > left + 207 * 16 && one.x < left + 232 * 16, name)
+  }
+  assert.equal(w.line.text, 'Well.')
+  // Nobody can send the country on while they are out.
+  assert.ok(lineOf(land).speed === 0)
+  run('', 500)
+  assert.ok(w.on(land, 'photograph'))
+  assert.ok(
+    run('', 4800, () => !land.state.outing),
+    'all are back',
+  )
+  run('', 1200)
+  for (const name of names) {
+    const one = world.thing(name)
+    if (name === 'marten') assert.ok(Math.abs(one.x - place(208, 34).x) < 64, 'beside the bear')
+    else if (name !== 'bear') assert.ok(Math.abs(one.x - homes.get(name)[0]) < 60, name + ' is home')
+  }
+  assert.ok(lineOf(land).speed > 0, 'and the country goes on')
+})
