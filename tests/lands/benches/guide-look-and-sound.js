@@ -1,6 +1,7 @@
 import { ink, peach, cream } from '../../../src/art/brush.js'
 import { earth, masonry, timber, plate, backing } from '../../../src/lands/kit/paint/matter.js'
 import { fittings, growth } from '../../../src/lands/kit/paint/fittings.js'
+import { buried, layered } from '../../../src/lands/kit/paint/sunk.js'
 import { decor, still } from '../../../src/lands/kit/paint/decor.js'
 import { drift, speck, tint } from '../../../src/lands/kit/paint/raster.js'
 import * as far from '../../../src/lands/kit/behind/index.js'
@@ -40,8 +41,8 @@ const tiled = (wall, joint) => ({
 })
 
 // Strips of cloth hung up to dry under a natural roof, one in seven squares.
-function washing(b, s, k, { land }) {
-  if (!land.look.materials[s.stuff]?.soft) return
+function washing(b, s, k) {
+  if (!s.matter().soft) return
   if (!(s.flags & k.solid) || !s.open(0, 1) || !s.open(0, 2) || !s.open(0, 3)) return
   if (s.is(0, 1, k.air | k.water) || s.chance() > 0.15) return
   const top = s.roof(8) - 2
@@ -55,6 +56,41 @@ function washing(b, s, k, { land }) {
 washing.along = 4
 washing.across = 1
 
+// ---- sunk
+// Each draws itself around `x`, `y`, no farther than half of `size` away. `tones` are body, shade, light.
+const hoop = (b, { x, y, size, tones: [body, shade, light] }) => {
+  b.disk(body, x, y, size / 2)
+  b.disk(shade, x, y, size / 2 - 3)
+  b.d(light, x - 4, y - Math.round(size / 2) + 1, 8, 1)
+  for (const [w, h] of [
+    [size - 6, 2],
+    [2, size - 6],
+  ])
+    b.d(body, x - w / 2, y - h / 2, w, h)
+}
+const crate = (b, { x, y, size, turn, tones: [body, shade, light] }) => {
+  const [w, h] = [Math.round(size * 0.8), Math.round(size * (0.4 + 0.3 * turn))]
+  b.d(body, x - w / 2, y - h / 2, w, h)
+  for (let v = 5; v < h; v += 6) b.d(shade, x - w / 2, y - h / 2 + v, w, 1)
+  b.d(light, x - w / 2, y - h / 2, w, 1)
+}
+const jug = (b, { x, y, size, turn, tones: [body, shade, light] }) => {
+  const [w, h] = [Math.round(size * 0.6), Math.round(size * 0.9)]
+  const leans = turn < 0.5 ? -1 : 1
+  for (let v = 0; v < h; v++) {
+    const u = x - w / 2 + Math.round((leans * (v - h / 2)) / 4)
+    b.d(v % 9 === 4 ? shade : body, u, y - h / 2 + v, w, 1)
+    b.d(light, u, y - h / 2 + v, 1, 1)
+  }
+}
+export const heap = buried({
+  things: [hoop, crate, jug],
+  often: 0.8,
+  stuff: [4],
+  tones: ['#241f40', '#1c1833', '#332b52'],
+})
+
+// ---- the look
 export const look = {
   materials: {
     1: earth({ floor: ['#ffcc87', '#c98446', '#7a4a4e', '#46324a'], deep: '#17142b' }),
@@ -83,6 +119,7 @@ export const look = {
     fittings(),
     growth({ roots: 0.12, floor: (b, s) => s.chance() < 0.3 && b.tuft(s.x, s.floor(8), 4) }),
     washing,
+    heap,
   ],
   // The same rooms after the dye has run out: only what is named here is different.
   pages: { dyed: { back: backing({ tones: ['#2b1733', '#3a1c3c', '#4b2445', '#5c2f4b'] }) } },
@@ -579,6 +616,7 @@ const band = {
 
 // ---- 13
 const curtain = {
+  shaded: true,
   start(it) {
     it.solid = 1
   },
@@ -677,6 +715,29 @@ const scraps = {
     b: { kind: listening, w: 14, h: 18 },
   },
 }
+// ---- below
+const below = {
+  materials: { 4: layered(earth({ deep: '#17142b' }), { seam: '#241f40', bed: '#1c1833' }) },
+  map: `
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&.....l........&&&&&&&&&&&&&&&&&&&&
+&&&&..................&&&&&&&&&&&&&&&&&&
+&&&&..................&&&&&&&&&&&&&&&&&&
+&&&&..................&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+`,
+  things: { l: lamp() },
+}
 // ----
 
 /** Every recipe by its name: a room of twenty rows, those that are missing filled up with rock above. */
@@ -695,6 +756,7 @@ const plans = {
   'The band comes back': band,
   'Cloth before her': drying,
   Scraps: scraps,
+  'Things in the rock': below,
 }
 const across = 5
 const [x0, y0] = [16000, 6404]

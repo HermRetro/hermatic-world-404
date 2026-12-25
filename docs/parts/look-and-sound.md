@@ -66,10 +66,10 @@ Signs in the map and their material: `#` 1, `=` 2, `%` 3, `&` 4, `@` 5, `+` 6. 1
 - Give all materials of a land the same `deep`. Where two meet inside the rock, two different ones show as a hard edge.
 - Where two rooms with different `back` meet, the line between the walls wanders a little. A door or a pillar there hides it.
 - `.` beside `:` is a hard edge in steps of 16 px. It needs a frame ([recipe 3](#3-a-window)) or rock between them.
-- A page of the look cannot change `backdrop`, `life`, `front` or `water`. Ask `w.plane.pageAt` in them instead.
-
 - Six are not enough for a large land: a room may name its own for the same signs, `materials: { 4: … }` beside its `map`. They hold for the squares of that room, and what it does not name it takes from the look. A [piece](moving.md#piece) keeps those of the look.
 - The woods of the old road are never seen behind the open air of a land. Where it has no `backdrop` the sky of the world shows.
+- A page of the look cannot change `backdrop`, `life`, `front` or `water`. Ask `w.plane.pageAt` in them instead.
+
 ### A complete look
 
 `look.js` of the dye works: warm earth, wet green tiles, wood, moss, salt, copper plates, two walls, washing under the roof, and a second page for the room whose dye has run.
@@ -104,8 +104,8 @@ const tiled = (wall, joint) => ({
 })
 
 // Strips of cloth hung up to dry under a natural roof, one in seven squares.
-function washing(b, s, k, { land }) {
-  if (!land.look.materials[s.stuff]?.soft) return
+function washing(b, s, k) {
+  if (!s.matter().soft) return
   if (!(s.flags & k.solid) || !s.open(0, 1) || !s.open(0, 2) || !s.open(0, 3)) return
   if (s.is(0, 1, k.air | k.water) || s.chance() > 0.15) return
   const top = s.roof(8) - 2
@@ -268,6 +268,23 @@ From `../kit/paint/edges.js`, for `look.passes` before the fittings: nothing end
 passes: [torn({ edge: '#0a0e20' }), seams({ over: (a, z) => a > 3 && z === 1 }), fittings(), growth()]
 ```
 
+### `layered` and `buried`
+
+From `../kit/paint/sunk.js`. Solid ground is a third of most pictures; these fill it with something that belongs to the land.
+
+`layered(stone, { seam, bed, thick })` is a material: `stone` as it was, and where the light of its edges ends it lies in wavy layers `thick` (37) px high. `seam` (`'#1b2449'`) is the line between them, `bed` (`'#161e40'`) every third layer.
+
+`buried({ things, often, tones, stuff })` is a pass that lays drawings into the rock, as large as the rock around allows, up to 64 px; never at an edge and never two over each other.
+
+| option   | default                             |                                                                                                                                                      |
+| -------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `things` | needed                              | a list of `(b, { x, y, size, turn, tones }) => void`, drawn around `x`, `y`, no farther than `size / 2` away. `turn` is 0 to 1, for a lean or a kind |
+| `often`  | `0.7`                               | share of the places that have something in them                                                                                                      |
+| `tones`  | `['#1b2449', '#161d3e', '#2a3666']` | what they are drawn with                                                                                                                             |
+| `stuff`  | `[1]`                               | the materials they lie in, by number                                                                                                                 |
+
+Keep all of it a little lighter than `deep` and no more, or somebody takes it for a way. An example is [recipe 14](#14-things-in-the-rock).
+
 ### A pass of your own
 
 `(b, spot, kinds, scene) => void`, run for every square near a cell. It draws once, so nothing in it moves and nothing in it shines.
@@ -276,6 +293,7 @@ passes: [torn({ edge: '#0a0e20' }), seams({ over: (a, z) => a > 3 && z === 1 }),
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `x`, `y`                          | middle and top of the square in world px                                                                      |
 | `col`, `row`, `flags`, `stuff`    | the square; `flags & kinds.solid`; its material 1 to 6                                                        |
+| `matter(dc = 0, dr = 0)`          | the material itself, of this square or a neighbour, with that of its room: `s.matter().soft`                  |
 | `chance()`                        | a number from 0 to 1, another for each call, the same whenever it is painted again                            |
 | `open(dc, dr)`, `is(dc, dr, bit)` | about a neighbour                                                                                             |
 | `floor(u)`, `roof(u)`             | the height of the painted line, `u` px from the left of the square. Never take `y` for that on natural ground |
@@ -295,7 +313,6 @@ The brush `b` (`src/art/brush.js`) has `d(color, x, y, w = 1, h = 1)`, `line(col
 
 ## Things that stand and move
 
-| `matter(dc = 0, dr = 0)`          | the material itself, of this square or a neighbour, with that of its room: `s.matter().soft`                  |
 ### `decor`
 
 `import { decor } from '../kit/paint/decor.js'`
@@ -1229,6 +1246,8 @@ It hangs nearer than she is and thins while she stands behind it.
 
 ```js
 const curtain = {
+  // Its room may be dark, and then so is the cloth.
+  shaded: true,
   start(it) {
     it.solid = 1
   },
@@ -1246,8 +1265,6 @@ const curtain = {
     for (const x of [left - 6, left + it.w + 2]) d(ink, x, top, 4, it.h)
     const before = b.ctx.globalAlpha
     b.ctx.globalAlpha = before * it.solid
-  // Its room may be dark, and then so is the cloth.
-  shaded: true,
     d('#26505c', left, top + 3, it.w, it.h - 16)
     for (let u = 3; u < it.w; u += 11) d('#1b3a4c', left + u, top + 3, 3, it.h - 16)
     d('#3f8a8a', left, top + 3, it.w, 2)
@@ -1274,6 +1291,70 @@ const drying = {
 ```
 
 It is thinned with `globalAlpha`, and set back to what it was, not to 1.
+
+### 14. Things in the rock
+
+A way through deep ground that has swallowed a workshop. The room has a material of its own for `&`, in layers, and `heap` stands in the `passes` of the look.
+
+```js
+// Each draws itself around `x`, `y`, no farther than half of `size` away. `tones` are body, shade, light.
+const hoop = (b, { x, y, size, tones: [body, shade, light] }) => {
+  b.disk(body, x, y, size / 2)
+  b.disk(shade, x, y, size / 2 - 3)
+  b.d(light, x - 4, y - Math.round(size / 2) + 1, 8, 1)
+  for (const [w, h] of [
+    [size - 6, 2],
+    [2, size - 6],
+  ])
+    b.d(body, x - w / 2, y - h / 2, w, h)
+}
+const crate = (b, { x, y, size, turn, tones: [body, shade, light] }) => {
+  const [w, h] = [Math.round(size * 0.8), Math.round(size * (0.4 + 0.3 * turn))]
+  b.d(body, x - w / 2, y - h / 2, w, h)
+  for (let v = 5; v < h; v += 6) b.d(shade, x - w / 2, y - h / 2 + v, w, 1)
+  b.d(light, x - w / 2, y - h / 2, w, 1)
+}
+const jug = (b, { x, y, size, turn, tones: [body, shade, light] }) => {
+  const [w, h] = [Math.round(size * 0.6), Math.round(size * 0.9)]
+  const leans = turn < 0.5 ? -1 : 1
+  for (let v = 0; v < h; v++) {
+    const u = x - w / 2 + Math.round((leans * (v - h / 2)) / 4)
+    b.d(v % 9 === 4 ? shade : body, u, y - h / 2 + v, w, 1)
+    b.d(light, u, y - h / 2 + v, 1, 1)
+  }
+}
+export const heap = buried({
+  things: [hoop, crate, jug],
+  often: 0.8,
+  stuff: [4],
+  tones: ['#241f40', '#1c1833', '#332b52'],
+})
+
+const below = {
+  materials: { 4: layered(earth({ deep: '#17142b' }), { seam: '#241f40', bed: '#1c1833' }) },
+  map: `
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&.....l........&&&&&&&&&&&&&&&&&&&&
+&&&&..................&&&&&&&&&&&&&&&&&&
+&&&&..................&&&&&&&&&&&&&&&&&&
+&&&&..................&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+`,
+  things: { l: lamp() },
+}
+```
+
+The drawings are large and simple on purpose: at two tones above the dark nobody sees more than an outline.
 
 ## What surprises
 
