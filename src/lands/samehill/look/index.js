@@ -1,11 +1,11 @@
-import { seams, torn } from '../../kit/paint/edges.js'
+import { torn } from '../../kit/paint/edges.js'
 import { boards, shelters } from './joinery.js'
 import { buried, grown } from './growth.js'
 import { materials } from './ground.js'
+import { mingle } from './mingle.js'
 import { shimmer } from './shimmer.js'
 import { planks, walls } from './walls.js'
 
-const natural = new Set([1, 4, 5])
 /** Under the two roofs the boards end at a post, everywhere else a wall breaks off where the open begins. */
 const roofed = ({ col }) => {
   const own = col + 12240 / 16
@@ -16,15 +16,7 @@ export const look = {
   materials,
   back: walls,
   backs: { planks },
-  passes: [
-    // Wet lies over dry, and what is alive over both.
-    seams({ over: (a, z) => natural.has(z) && natural.has(a) && a > z, edge: null, most: 15 }),
-    torn({ straight: roofed }),
-    buried,
-    boards,
-    shelters,
-    grown,
-  ],
+  passes: [mingle, torn({ straight: roofed }), buried, boards, shelters, grown],
   life: shimmer,
   // The beams and fireflies of the old woods have no business in this fog.
   air: false,
