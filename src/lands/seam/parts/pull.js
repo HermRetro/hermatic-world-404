@@ -56,6 +56,14 @@ function lead(it, w, h, input, dt) {
       w.noise('line-twang', h.x, h.y - 18)
     }
   } else h.vx = h.against = 0
+  const speed = Math.min(1, Math.abs(h.x - before.x) / dt / ashore)
+  w.hold('thread', {
+    id: it.name,
+    x: h.x,
+    y: h.y - 18,
+    pitch: -5 + 5 * speed,
+    gain: 0.12 + 0.26 * speed,
+  })
   state.led = w.ticks
   h.vy = Math.min(h.vy + 1200 * dt, 300)
   const support = shiftY(w, h, h.vy * dt)

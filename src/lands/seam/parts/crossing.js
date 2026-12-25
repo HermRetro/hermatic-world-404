@@ -61,7 +61,7 @@ function turn(it, w, side) {
   } else {
     resize(it, w, kind.dry)
     // A fish becomes a book with a flutter of leaves, and falls.
-    w.noise('flap', it.x, it.y)
+    w.noise('paper', it.x, it.y, { pitch: 0.62, volume: 0.72 })
     w.puff({ x: it.x, y: it.y - 4, vy: -14, spread: 30, wide: 7, count: 7, gravity: 60, colors: dust })
   }
 }

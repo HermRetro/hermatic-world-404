@@ -168,6 +168,16 @@ function stepped(base) {
       it.face = -1
       feed(it, w, dt)
     }
+    // One stitch after she settles beside the line, then a pause to draw the thread.
+    if (night || walks || it.feeds || it.telling || it.sleeping) it.stitch = 0
+    else {
+      it.stitch = (it.stitch ?? 0) + dt
+      if (it.stitch >= 2.8) {
+        it.stitch = 0
+        const wetSide = it.x >= it.land.state.line
+        w.noise('needle', it.x, it.y - 20, { pitch: wetSide ? 0.53 : 0.82, volume: 0.35, range: 250 })
+      }
+    }
     base.step(it, w, dt)
     it.walking = walks
     remark(it, w, dt)

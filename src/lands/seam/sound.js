@@ -27,7 +27,7 @@ const inside = ({ hero }) =>
   hero.y > floorOf(48) &&
   hero.y < floorOf(52) + 2
 
-/** The music of the land. In Between there is nothing left of it but its floor, and that from far away. */
+/** The music of the land. In Between the two hands rest. */
 export function music(w, land) {
   if (inside(w)) return { mix: 0, room: 'far' }
   const part = wetness(w, land)
@@ -178,17 +178,23 @@ export const aired = (rooms) =>
 // Boards in most rooms, stone in the walls; heaps of books, and the pressed leaves of the rock, are paper.
 export const sound = {
   like: 'seam',
+  silent: (w, land) => inside(w) && w.time >= land.state.hushAt,
   steps: { 1: 'wood', 2: 'wood', 3: 'stone', 4: 'paper', 5: 'paper', 6: 'wood' },
 }
 
 // Whoever steps into Between hears the piano strike once. After that there is nothing.
 const once = {
   kind: {
+    always: true,
     step(it, w) {
-      const now = inside(w)
-      if (now && !it.was)
-        w.noise('pluck', w.hero.x, w.hero.y - 20, { note: 4, volume: 0.6, duration: 4 })
-      it.was = now
+      const state = it.land.state
+      if (!inside(w)) {
+        state.hushAt = undefined
+        return
+      }
+      if (state.hushAt !== undefined) return
+      state.hushAt = w.time + 0.75
+      w.noise('pluck', w.hero.x, w.hero.y - 20, { note: 4, volume: 0.6, duration: 0.7 })
     },
   },
 }

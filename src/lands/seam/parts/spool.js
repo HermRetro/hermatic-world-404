@@ -79,6 +79,10 @@ function wind(it, w, h, input, dt) {
     }
   } else if (Math.floor(before / size) !== Math.floor(state.line / size))
     w.noise('ratchet', it.x, it.y - 24)
+  if (state.line !== before) {
+    const speed = Math.min(1, Math.abs(state.line - before) / dt / fast)
+    w.hold('thread', { id: it.name, x: it.x, y: it.y - 24, pitch: -4 + 5 * speed, gain: 0.32 })
+  }
   it.turn += (state.line - before) / 90
   h.hold.turn = it.turn
   if (goal !== null && state.line === goal) it.goal = way ? it.goal : null
