@@ -161,6 +161,7 @@ export const look = {
   air: false,                                        // no beams, mist and motes of the old road's woods in it
   backdrop(ctx, scene) {},                            // behind `:` squares, every frame
   beyond: { left: 640, top: 320 },                    // how far the backdrop goes on past the land, in pixels
+                                                      // (with `rock: true` the rock of its edge does instead)
   reach: 46,                                         // how deep the light on edges goes into the rock, if over 18 px
   life(ctx, scene) {},                                // on the ground, every frame
   front(ctx, scene) {},                               // before her, every frame
@@ -171,6 +172,8 @@ export const look = {
 A pass is `(b, spot, kinds, scene) => void` and runs for every square near a painted cell of 256 px. `spot` has `x` (middle), `y` (top), `flags`, `stuff`, `chance()` (the same every time), `open(dc, dr)`, `is(dc, dr, bit)`, `floor(u)` and `roof(u)`. Set `pass.along` and `pass.across` to how many squares it draws beyond its own.
 
 `b` is the brush of the old trails (`src/art/brush.js`): `b.d(color, x, y, w, h)`, `line`, `disk`, `rock`, `pine`, `tuft`, `hanging`, `post`. `emit(ctx, x, y, radius, color, power)` from `src/lighting/lights.js` makes a light: call it where the lamp is drawn, every frame. In rooms with `dark`, only what is lit can be seen. `still(w, h, paint)` and `decor({...})` in `kit/paint/decor.js` keep a drawing that never changes.
+
+Two materials of the same rock, one lit and one in the dark, may both say `mingles: true`: then the border between them wanders instead of following the squares.
 
 Painting must be the same in every browser and cheap: whole pixels, `fillRect` and `drawImage`, no gradients, no blur, no rotation, no canvas text.
 

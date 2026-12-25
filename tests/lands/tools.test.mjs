@@ -447,12 +447,24 @@ test('A floor that is gone between two tries of a leap ends them, not the search
       .map((sign, c) => (r < 2 || c < 1 || c > (r > 6 ? 9 : 12) || r > (c < 4 ? 11 : 16) ? '#' : sign))
       .join(''),
   )
-  for (const steps of [5300, 8200]) {
+  for (let steps = 4000; steps < 9000; steps += 100) {
     let left = steps
     const cloud = { kind: { floor: (it) => (left-- > 0 ? it.y : null) }, w: 4 * 16, h: 4, dx: 24 }
     const def = land([{ at: [0, 0], map: rows.join('\n') }], { look, things: [at(4, 11, cloud)] })
     assert.ok(explore(def, { from: [80000 + 40, 6404 + 12 * 16 - 2] }).nodes.length > 3)
   }
+})
+
+test('She swims on under a roof that leaves her just enough water', () => {
+  const pool = map([6, 16, '~'.repeat(28)], [6, 17, '~'.repeat(28)]).split('\n')
+  for (let r = 3; r < 15; r++) pool[r] = pool[r].slice(0, 12) + '###' + pool[r].slice(15)
+  const { reached } = explore(land([{ at: [0, 0], map: pool.join('\n') }]), {
+    from: [80000 + 20 * 16, 6404 + 17 * 16],
+  })
+  const dry = Array.from({ length: 28 }, (_, n) => n + 6).filter(
+    (c) => ![15, 16, 17].some((r) => reached[r * 40 + c]),
+  )
+  assert.deepEqual(dry, [])
 })
 
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
@@ -471,6 +483,21 @@ test('The random player finds a thing that breaks when it is used, and plays the
   assert.match(errors[0].keys, /use/)
   assert.ok(visited.size > 12)
   assert.deepEqual(tried().errors, errors)
+})
+
+test('The random player does not take walls of today for rock on the old page', () => {
+  const walls = [11, 14, 17].map((row) => [10, row, '#'.repeat(24)])
+  const def = one(
+    map(...walls.map(([col, row, signs]) => [col, row - 1, signs]), ...walls),
+    {},
+    { then: [{ at: [10, 10], map: Array(8).fill('.'.repeat(24)) }] },
+  )
+  const { lives, errors } = roam(def, { seconds: 120, seed: 2, gear: ['handheld'] })
+  assert.deepEqual(errors, [])
+  assert.deepEqual(
+    lives.map(({ rock }) => rock),
+    [0],
+  )
 })
 
 test('The random player says where she cannot get away', () => {
