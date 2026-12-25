@@ -8,6 +8,8 @@ import { fires } from '../../src/lands/fires.js'
 import { noticed } from '../../src/lands/notices.js'
 import { allOpen, begin } from '../../src/lands/road/blocks/began.js'
 import { places, rides } from '../../src/lands/road/blocks/places.js'
+import { thread } from '../../src/lands/road/blocks/thread.js'
+import { entrances } from '../../src/interiors/places.js'
 import { lands } from '../../src/stream/rules.js'
 
 const ids = Object.keys(places)
@@ -33,6 +35,31 @@ function road(x, more = {}) {
   }
   return { ...game, it, to, use }
 }
+
+test('The thread continues along the ground at every doorway on a detour', () => {
+  const crossed = []
+  for (const id of ids) {
+    const [a, b] = places[id].round
+    for (const { outside: x, trail } of entrances) {
+      if (trail || x <= Math.min(a, b) || x >= Math.max(a, b)) continue
+      const cord = thread(id)
+      const sill = new Set()
+      cord.kind.atop(
+        { ...cord, wound: 0 },
+        {
+          d(_, u, v) {
+            if (Math.abs(u - x) > 14) return
+            assert.ok(v >= Math.round(floorAt(u)), id + ' blocks the door at ' + x)
+            sill.add(u)
+          },
+        },
+      )
+      assert.equal(sill.size, 29)
+      crossed.push(x)
+    }
+  }
+  assert.deepEqual(crossed, [-1855, -1100, 5060])
+})
 
 // Which side one can open it from: east of the lake it is the east, west of it the west.
 const farSide = ({ far }) => (far > 0 ? 1 : -1)

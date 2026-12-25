@@ -213,6 +213,31 @@ test('Room views and thresholds at native pixel resolution', async (t) => {
     },
   )
 
+  await t.test('The mill tunnel only shows a lit doorstep once the millrace is open', async () => {
+    const steps = await page.evaluate(() => {
+      const { entrances, trailDoors, worldState } = art
+      const gate = entrances.find((door) => door.needs === 'millrace')
+      const ctx = new OffscreenCanvas(160, 200).getContext('2d', { willReadFrequently: true })
+      const g = {
+        world: worldState(),
+        discoveries: new Set(),
+        started: true,
+        trail: '',
+        hero: { x: gate.outside - 60 },
+      }
+      const lit = () => {
+        ctx.clearRect(0, 0, 160, 200)
+        trailDoors(ctx, g, 0, gate.outside - 80, Math.round(gate.altitude) - 160, 160)
+        const strip = ctx.getImageData(71, 158, 19, 1).data
+        return strip.every((v, i) => v === [255, 243, 187, 255][i % 4])
+      }
+      const locked = lit()
+      g.discoveries.add(gate.needs)
+      return [locked, lit()]
+    })
+    assert.deepEqual(steps, [false, true])
+  })
+
   await t.test('The original cabin cue gives way to a nearby interaction only', async () => {
     const counts = await page.evaluate(() => {
       const { entrances, trailDoors, spawnX, worldState } = art
@@ -227,7 +252,8 @@ test('Room views and thresholds at native pixel resolution', async (t) => {
       const draw = () => {
         ctx.clearRect(0, 0, 320, 320)
         trailDoors(ctx, g, 0, -180, 0, 320)
-        return new Uint32Array(ctx.getImageData(0, 0, 320, 320).data.buffer).filter(Boolean).length
+        // The lit sill is permanent. Count only the space above the door.
+        return new Uint32Array(ctx.getImageData(0, 0, 320, 200).data.buffer).filter(Boolean).length
       }
       const before = draw()
       g.started = true

@@ -2,12 +2,25 @@ import { jetty } from './routes.js'
 import { lamp } from './art/ground.js'
 import { brush, cream, ink } from '../art/brush.js'
 
+// The boards follow the bank, including the far side of a crossing.
+export function platform({ d }, x, ground) {
+  for (let i = -3; i <= 3; i++) {
+    const u = i * 6,
+      v = ground(u)
+    d(ink, x + u - 3, v - 2, 7, 6)
+    d('#904f4c', x + u - 3, v - 1, 6, 4)
+    d('#ffb96f', x + u - 3, v - 1, 5)
+    d('#593444', x + u + 1, v + 1)
+  }
+}
+
 // A pair of posts with the same bunting on either shore. Paint the
 // destination on the board so it still reads when the lantern is behind her.
 export function ferry(b, x, ground, t, region = '') {
   const { d, line, post } = b
   const left = ground(-12),
     right = ground(12)
+  platform(b, x, ground)
   lamp(b, x - 12, left, true, t, region === 'drowned')
   post(x + 12, right, 46)
   line(ink, x - 8, left - 47, x + 12, right - 45, 2)

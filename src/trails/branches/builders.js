@@ -51,19 +51,21 @@ function trunk({ d, line, floor, rnd, left, right }, x) {
 // Frost-split outcrops carry the alpine turf. Offset the long facets so
 // successive spurs have different silhouettes and a few deep gaps.
 function spur({ d, floor, rnd, left, right }, x) {
-  const west = 9 + R(23 * rnd()),
-    east = 8 + R(20 * rnd())
-  const slope = 4 + R(6 * rnd()),
+  // Leave windows of sky between the spurs. At road level the two end
+  // columns must leave the vine and the knotted rope in silhouette.
+  const west = 7 + R(10 * rnd()),
+    east = 7 + R(9 * rnd())
+  const slope = 6 + R(7 * rnd()),
     slant = rnd() * 0.62 - 0.41
-  for (let j = -west - 39; j <= east + 39; j++) {
+  for (let j = -west - 14; j <= east + 14; j++) {
     const u = x + j,
       ground = floorAt(u),
       top = floor(u)
-    // Even the narrow end spurs flare into the snow beside the ladders.
     const width = j < 0 ? x - left : right - x
+    if (Math.min(x - left, right - x) < 24 && Math.abs(j) > 13) continue
     const edge = Math.max(0, -j - west, j - east, Math.abs(j) - width + 10)
-    const shelf = Math.floor(edge / 8)
-    const v = top + shelf * 41 + edge * slope + R(4 * rnd())
+    const shelf = Math.floor(edge / 5)
+    const v = top + shelf * 48 + edge * slope + R(4 * rnd())
     if (v >= ground) continue
     d(ink, u, v, 1, ground - v)
     // Each fracture offsets the lit face of the stone beneath it.

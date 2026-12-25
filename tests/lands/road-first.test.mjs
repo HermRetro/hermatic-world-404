@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { fallen, offer } from '../../src/lands/index.js'
-import { nearbyAccess } from '../../src/game/index.js'
+import { action, nearbyAccess } from '../../src/game/index.js'
 import { floorAt } from '../../src/trails/atlas.js'
 import { places } from '../../src/lands/road/blocks/places.js'
 
@@ -236,4 +236,28 @@ test('At a fire she sits down by herself, and gets up with the first step', () =
   const far = road(300)
   far.run('', 700)
   assert.equal(far.h.sit, 0)
+})
+
+test('Walking east leaves a gap between each boatyard job, the ferry and the buckets', () => {
+  const { g, run, h } = road(970)
+  const offers = []
+  run('right', 360, () => {
+    const label = action(g)
+    if (label !== offers.at(-1)) offers.push(label)
+    return h.x > 1380
+  })
+  assert.deepEqual(offers, [
+    null,
+    'Cut reeds',
+    null,
+    'Inspect',
+    null,
+    'Down',
+    null,
+    'Inspect',
+    null,
+    'Voyage',
+    null,
+    'Down',
+  ])
 })

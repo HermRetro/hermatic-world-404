@@ -33,7 +33,7 @@ export const sites = [
   },
   {
     id: 'race-gate',
-    x: 3525,
+    x: 3508,
     rise: 70,
     kind: 'repair',
     label: 'Lift gate',
@@ -44,7 +44,7 @@ export const sites = [
   },
   {
     id: 'race-open',
-    x: 3637,
+    x: 3660,
     rise: 82,
     kind: 'repair',
     label: 'Free wheel',

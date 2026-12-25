@@ -3,7 +3,7 @@ import { reeds, cradle, pier } from './lake/boatyard.js'
 import { scenes } from './scenes.js'
 
 export const paint = scenes(sites, {
-  'lake-reeds': { draw: reeds, radius: 52 },
+  'lake-reeds': { draw: reeds, radius: 26 },
   'lake-skiff': { draw: cradle, radius: 25 },
-  'lake-launch': { draw: pier, radius: 136 },
+  'lake-launch': { draw: pier, radius: 52 },
 })

@@ -137,7 +137,10 @@ export const barrel = lift({
   paint: (it, b) => inside(b.ctx, it.x, it.y + 2),
   near(it, b) {
     outside(b.ctx, it.x, it.y + 2)
-    b.d('#a5f3ee', R(it.x) - 19, R(it.y) - 6, 38, 1)
-    b.d('#4f9aa0', R(it.x) - 18, R(it.y) - 5, 36, 3)
+    const x = R(it.x),
+      y = R(it.y)
+    b.d('#245a74', x - 23, y - 6, 46, 6)
+    b.d('#4f9aa0', x - 20, y - 5, 40, 3)
+    for (const u of [-21, -6, 10]) b.d('#a5f3ee', x + u, y - 6, 11)
   },
 })

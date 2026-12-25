@@ -1,5 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { floorAt, regions, regionAt, camps, left, right } from '../trails/atlas.js'
+import { floorAt, regions, regionAt, left, right } from '../trails/atlas.js'
+import { places } from '../lands/road/blocks/places.js'
+import { approach } from '../trails/scenery/clearings.js'
 import { pressed, wearOf } from '../trails/scenery/grass.js'
 import { brush, ink } from '../art/brush.js'
 import { noise } from './air.js'
@@ -83,16 +85,12 @@ function drawTree(b, x, y, h, snow, wind) {
 // race loft, the greenhouse pipe and the moving freight car in clear view.
 export const foregroundPines = [
   [-2430, 113],
-  [-1635, 121],
-  [-987, 137],
   [-758, 131],
   [-462, 105 + noise(-8) * 52],
   [6271, 118],
-  [6736, 146],
   [7034, 102],
   [7150, 129],
   [7677, 116],
-  [7840, 138],
 ]
 
 function trees(ctx, b, { ox, oy, W, H, t, hero, g }, clearing) {
@@ -117,6 +115,21 @@ function trees(ctx, b, { ox, oy, W, H, t, hero, g }, clearing) {
   }
 }
 
+// Keep the fronds below Nell's thread. After the obstacle is cleared
+// the plants can grow back to their usual height.
+const detours = Object.entries(places).map(
+  ([
+    id,
+    {
+      round: [a, b],
+    },
+  ]) => ({
+    left: Math.min(a, b) - 18,
+    right: Math.max(a, b) + 18,
+    key: 'road/' + id,
+  }),
+)
+
 export function foreground(ctx, scene) {
   const { ox, oy, W, H, t, hero, room } = scene
   if (room) return
@@ -138,13 +151,16 @@ export function foreground(ctx, scene) {
     }
     const forest = type === 'forest'
     const near = hero && Math.abs(x - hero.x) < 32 && hero.y <= y + 34 && hero.y > y - 158
-    if (y > 0 && y < H + 178 && !camps.some((p) => Math.abs(p.fire.x - u) < 32)) {
+    if (y > 0 && y < H + 178 && !approach(u)) {
       if (forest || type === 'cave' || (u > 416 && u < 808)) {
+        const trimmed =
+          clearing?.(u) ||
+          detours.some((d) => u >= d.left && u <= d.right && !scene.g.wild?.found?.has(d.key))
         fern(
           b,
           x,
           y + 4,
-          clearing?.(u) ? 6 : 12 + Math.floor(noise(i + 9) * 12) - 3 * pressed(wear, u),
+          trimmed ? 6 : 12 + Math.floor(noise(i + 9) * 12) - 3 * pressed(wear, u),
           t,
           type === 'cave',
           bend + (near ? (x - hero.x) * 0.25 : 0),

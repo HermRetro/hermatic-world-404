@@ -1,3 +1,4 @@
+import { shoe, grip, ropeEnd } from '../../../art/joinery.js'
 import { ink, peach, cream } from '../../../art/brush.js'
 import { col0, row0, xOf, yOf } from '../squares.js'
 
@@ -77,7 +78,10 @@ function plank(b, s, k) {
   if (s.chance() < 0.5) b.d(ink, l + 13, y + 3, 1, 1)
   if (s.chance() < 0.14) b.d('#6f8f56', l + 5, y - 1, 6, 2)
   for (const side of [-1, 1])
-    if (!same(s, k, side)) b.d(ink, x + side * 8 - (side > 0 ? 1 : 0), y, 1, thick)
+    if (!same(s, k, side)) {
+      b.d(ink, x + side * 8 - (side > 0 ? 1 : 0), y, 1, thick)
+      if (s.open(side, 0)) shoe(b.d, x, y, side, peach)
+    }
 }
 
 function brace(b, s, side, long) {
@@ -96,8 +100,7 @@ function hold(b, s, k, side) {
     if (s.row - row0 - n < 0) break
     if (s.open(0, -n) && !s.is(0, -n, k.ledge)) continue
     b.d('#2a1c33', x - 1, s.y - n * 16 + 13, 3, n * 16 - 12)
-    b.d(cord, x, s.y - n * 16 + 13, 1, n * 16 - 12)
-    for (let y = s.y - 10; y > s.y - n * 16 + 18; y -= 27) b.d(peach, x - 1, y, 3, 1)
+    b.d('#825157', x, s.y - n * 16 + 13, 1, n * 16 - 12)
     b.d(ink, x - 2, s.y - 4, 5, 4)
     b.d(cord, x - 1, s.y - 4, 3, 3)
     return
@@ -191,11 +194,8 @@ function rope(b, s, k) {
   b.d(ink, x - 2, y, 4, 16)
   b.d('#a45658', x - 1, y, 2, 16)
   b.d(cord, x - 1, y, 1, 16)
-  if (s.row % 2) {
-    b.d(ink, x - 3, y + 4, 6, 5)
-    b.d('#a45658', x - 2, y + 5, 4, 3)
-    b.d(peach, x - 2, y + 5, 3, 1)
-  }
+  if (!s.is(0, 1, k.climb) && s.open(0, 1)) ropeEnd(b.d, x, y + 16)
+  else if (s.row % 2) grip(b.d, x, y + 4)
   if (s.is(0, -1, k.climb)) return
   // It is slung over a branch that lies across the shaft.
   b.d(ink, x - 41, y - 2, 66, 6)

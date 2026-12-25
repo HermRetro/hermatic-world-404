@@ -5,7 +5,7 @@ import { clamp, lerp } from '@hermretro/hermatic-engine/core/math'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, cream } from '../art/brush.js'
 import { fixture, open } from './places.js'
-import { arch, staircase, stonePassage } from './details.js'
+import { arch, staircase, stonePassage, threshold } from './details.js'
 import { cleft, outcrop } from './recess.js'
 import { windowViews } from './windows.js'
 import { buildings, buildingLife } from './buildings.js'
@@ -105,6 +105,9 @@ export function paintInterior(ctx, view, g, layout, t) {
   ctx.drawImage(interior.layer, -180, -400)
   interior.artist[1](b, g, t)
   if (place.id === 'cabin') lands?.cabinWalls(b, g, t)
+  for (const gate of place.doors) {
+    if (open(g, gate)) threshold(b, gate.x, gate.floor.y)
+  }
   for (const link of place.links) {
     if (open(g, link)) staircase(b, link)
     else {
@@ -116,7 +119,8 @@ export function paintInterior(ctx, view, g, layout, t) {
           const x = ox - (ox % 24) + j * 24 + (i % 2) * 12
           d(i < 2 ? '#24213b' : i < 4 ? '#1c1c36' : '#151931', x, y + i * 11, 23, 10)
         }
-      for (let i = 0; i < 16; i++) b.hanging(24 + i * 36, y, 5 + ((i * 13) % 24))
+      if (place.id === 'cabin' || place.id === 'ruins')
+        for (const x of [47, 58, 284, 307, 444]) b.hanging(x, y, 6 + ((x * 13) % 19))
     }
   }
   const target = fixture(g)

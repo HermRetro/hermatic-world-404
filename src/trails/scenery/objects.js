@@ -190,7 +190,8 @@ export function objects(ctx, p, g, t, animate, trip = null) {
     const h = g.hero
     const riding = h.climbing?.access === 'lift' && h.x === s.x
     const travel = riding ? clamp(s.y - h.y, 0, s.ascent) : g.trail === s.liftTrail ? s.ascent : 0
-    rigging(dot, x, y, s.ascent, s.access, travel)
+    rigging(dot, x, y, s.ascent, s.access, travel, s.liftTrail === 'Star Rail')
+    if (s.access === 'lift') emit(ctx, x, y - travel - 51, 30, gold, 0.72)
   } else if (s.ascent) {
     if (s.trail && s.style !== 'sunken-wharf' && s.ascent > 80) shaft(dot, x, y - s.ascent, s.ascent)
     for (const i of [-7, 6]) {

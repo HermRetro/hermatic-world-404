@@ -256,6 +256,7 @@ function restore(g) {
 export { speed } from '@hermretro/hermatic-engine/physics/collision'
 
 const climbing = (h, shaft) => ({
+  lift: shaft.kind === 'lift' ? shaft.x : null,
   label: shaft.kind === 'lift' ? 'Ride' : null,
   run: () => climb(h, shaft),
 })
