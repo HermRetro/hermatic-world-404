@@ -12,7 +12,7 @@ import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
 import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 import { keyhole } from '../../../src/lands/kit/parts/instruments/index.js'
-import { gust } from '../../../src/lands/kit/parts/winds.js'
+import { gust } from '../../../src/lands/kit/parts/currents/winds.js'
 import body from '../benches/body.js'
 import ground from '../benches/ground.js'
 

@@ -1,22 +1,12 @@
-import { floorAt } from '../../trails/atlas.js'
-import { size, topOf } from './tiles.js'
-import { entrust, release } from './parts/loads/load.js'
-import {
-  advance,
-  callOut,
-  clatter,
-  farEnd,
-  loadOf,
-  send,
-  settle,
-  summon,
-  topSpeed,
-} from './parts/rides/motion.js'
-import { track, footAt } from './parts/rides/path.js'
-import { board } from './parts/rides/trip.js'
-import { lined } from './parts/rides/way.js'
-import { renamed } from './renamed.js'
-import { prompts } from '../words.js'
+import { floorAt } from '../../../../trails/atlas.js'
+import { size, topOf } from '../../tiles.js'
+import { entrust, release } from '../loads/load.js'
+import { advance, callOut, clatter, farEnd, loadOf, send, settle, summon, topSpeed } from './motion.js'
+import { track, footAt } from './path.js'
+import { board } from './trip.js'
+import { lined } from './way.js'
+import { renamed } from '../../renamed.js'
+import { prompts } from '../../../words.js'
 
 export { board, summon }
 

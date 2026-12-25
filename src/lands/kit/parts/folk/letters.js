@@ -101,7 +101,7 @@ function envelope(b, x, y, seed) {
   b.d(['#d9655a', '#4a9392', '#efa855', '#a285be'][seed % 4], x + 2, y - 6, 3, 3)
   b.d(['#603449', '#fff5d9', '#30546a'][seed % 3], x + 3, y - 5)
 }
-const seedOf = (text) => [...text].reduce((sum, char) => sum + char.charCodeAt(0), 0)
+const stampOf = (text) => [...text].reduce((sum, char) => sum + char.charCodeAt(0), 0)
 
 /** What she holds out when she stands before the one it is for. */
 export function inHand(it, b, w) {
@@ -111,7 +111,7 @@ export function inHand(it, b, w) {
   if (!parcel || Math.abs(h.x - it.x) > near || Math.abs(h.y - it.y) > 40) return
   const x = Math.round(h.x) + (Math.sign(it.x - h.x) || 1) * 12
   const y = Math.round(h.y) - (h.low ? 9 : 15)
-  if (parcel.paper) envelope(b, x, y, seedOf(parcel.needs))
+  if (parcel.paper) envelope(b, x, y, stampOf(parcel.needs))
   else parcel.shows?.(b, x, y + 3)
 }
 

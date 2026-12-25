@@ -1,9 +1,8 @@
-import { floorUnder } from '../machinery.js'
+import { size } from '../../tiles.js'
+import { floorUnder } from '../movers/machinery.js'
 
 // What ink does with an outline. It fills what is closed, runs on where the line to another outline is
 // missing, and runs out where there is a gap that nobody stops.
-
-const size = 16
 
 /** Something lying in a gap stops it, if it is as wide as the gap: a load, a square, a dog. */
 function shut(it, w, gap) {

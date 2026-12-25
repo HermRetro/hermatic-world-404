@@ -1,7 +1,8 @@
-import { fits, sense, shiftX, shiftY } from '../body.js'
+import { fits, shiftX, shiftY } from '../body.js'
+import { sense } from '../sense.js'
 import { aboard, free, isLoad } from './aboard.js'
 import { apart, herSpan, over, rock, spanOf, within } from './outlines.js'
-import { cut } from '../parts/pieces/frame.js'
+import { cut } from '../boxes.js'
 
 // Things that move together: all of them take the step, or none does. What rests on them, hangs in
 // them or lies in them comes along, and nobody and nothing is ever pressed against anything.

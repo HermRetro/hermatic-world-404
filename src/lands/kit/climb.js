@@ -1,6 +1,8 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
-import { crouch, fits, footingAt, sense, shiftX, shiftY } from './body.js'
+import { wayOf } from './keys.js'
+import { crouch, fits, footingAt, shiftX, shiftY } from './body.js'
+import { sense } from './sense.js'
 import { size, leftOf, colOf } from './tiles.js'
 
 const climbing = 155
@@ -57,7 +59,7 @@ export function hang(w, h, input, dt) {
   h.vx = 0
   h.x += clamp(middle - h.x, -3, 3)
   if (input.jump) {
-    const direction = Number(!!input.right) - Number(!!input.left)
+    const direction = wayOf(input)
     h.vy = -s * (input.down ? 0 : defaultMovement.jumpSpeed * 0.9)
     h.vx = direction * 150
     if (direction) h.dir = direction

@@ -36,7 +36,6 @@ src/lands/
   places.js            where every land lies and which are built; always loaded, so keep it small
   index.js             what the game calls: wake, near, explore, visit
   scene.js             paints every land in sight, in the order of the layers
-  stance.js            how she looks from what she does; portrait.js, her large pictures
   map.js charted.js    the map of everywhere, and what is drawn on it once she has been there
   fires.js odds.js     every fire of the lands; the nineteen odd things
   lists.js letters.js  what the lands agreed on and the kit is handed; the postman's rounds
@@ -65,21 +64,27 @@ src/lands/kit/
   climb.js floors.js   ropes; ground that is curved or leans
   boxes.js             solid boxes and what pushes against them
   steer.js             how anything that lives walks, flies, swims and sees
-  ride.js rewind.js    being carried along a line; what happens instead of dying
-  bits.js tunes.js     dust, sparks and drops; the tunes by name
+  stance.js            how she looks from what she does; portrait.js, her large pictures
+  rewind.js            what happens instead of dying
+  bits.js ring.js      dust, sparks and drops; one ring that goes out and is gone
+  tunes.js             the tunes by name
+  keys.js sense.js     which way she is told to go; which way is down for a body
+  numbers.js hours.js  small sums; whether an hour lies between two others
+  renamed.js           says the new name to whoever still writes an old option
   gear/                what her hands can do: carry, stick, handheld, cable, umbrella
-  paint/               ground, walls, water, darkness, leaves, decorations, the old page; patience.js says how
-                       much of a frame goes into pictures that are made once
+  paint/               ground, walls, water, darkness, leaves, decorations, the old page and the console that
+                       shows it; patience.js says how much of a frame goes into pictures made once
   behind/              far places that move: layers/ and actors/ behind and before a land
   screen/              effects over the whole picture or a part of it
   text/                letters, papers, speech, sketches in papers
   parts/               what stands in a land
     switches/          levers, buttons, plates, dials, valves, wires and logic
     gates/             doors, gates, hatches, cracked walls
-    movers/            lifts, springs, seesaws, swings, wheels, whatever carries and moves
+    movers/            lifts, springs, seesaws, swings, wheels, whatever carries and moves; machinery.js has the
+                       iron parts, decks and chains that gates and switches are made of too
     pieces/            large shapes that are pushed, turned and fitted
     loads/             crates, stones, balls, jars: whatever she can carry, and who holds it
-    currents/          belts, drafts, pouring water
+    currents/          belts, drafts, wind and warm air, pouring water
     water/             vessels, ice, mirrors, water with two sides
     sockets/           wires and pipes to plug together
     instruments/       light, lenses, keyholes and singing things to play with
@@ -91,11 +96,10 @@ src/lands/kit/
     squares/           loose squares, their holes and the great ones
     oddities/          signs that something is wrong with the world
     creatures/         animals; being.js is where a new one begins
-    folk/              people, what they do all day and how they talk
+    folk/              person.js and all people, what they do all day and how they talk
     rides/             boats, balloons, rails, slides, zip lines; ride.js puts them together
     travel/            journeys between lands
     views/             small pictures of other places
-    machinery.js people.js winds.js   wheels and pistons to look at; plain figures; moving air
 ```
 
 ## Around it

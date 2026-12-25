@@ -1,9 +1,9 @@
+import { size } from '../../tiles.js'
 import { boxFits } from '../../boxes.js'
 
-const side = 16
 const R = Math.round
 
-const fits = (w, it, x, y) => boxFits(w, it, x - 7, y - side, x + 7, y)
+const fits = (w, it, x, y) => boxFits(w, it, x - 7, y - size, x + 7, y)
 const onBoards = (w, x, y) => {
   for (let u = -7; u < 7; u += 3) if (w.plane.boards(x + u, y)) return true
   return w.boxes.some((b) => b.ledge && b.top === y && b.left < x + 7 && b.right > x - 7)
@@ -20,7 +20,7 @@ function taken(w, it, x, y) {
     if (one === it || !one.kind.square || gone.has(one.mode) || w.carried === one) return false
     const toX = one.move?.toX ?? one.x
     const toY = one.move?.toY ?? one.y
-    return Math.abs(toX - x) < side - 2 && Math.abs(toY - y) < side - 2
+    return Math.abs(toX - x) < size - 2 && Math.abs(toY - y) < size - 2
   })
 }
 
@@ -40,7 +40,7 @@ export function sound(w, it, name = 'roll', loud = 1) {
  * whatever it could have dropped down from: otherwise one that has fled over an edge never came back.
  */
 export function roll(it, w, way, time, eager = false) {
-  const x = it.x + way * side
+  const x = it.x + way * size
   const y = groundAt(w, it, x, it.y) ?? (eager ? groundAt(w, it, x, it.y, drop, 0) : null)
   if (y === null || taken(w, it, x, y)) return false
   const steep = Math.abs(y - it.y) > 7

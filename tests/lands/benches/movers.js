@@ -1,6 +1,6 @@
 import { look } from './pieces.js'
 import { ink } from '../../../src/art/brush.js'
-import { bar, deck } from '../../../src/lands/kit/parts/machinery.js'
+import { bar, deck } from '../../../src/lands/kit/parts/movers/machinery.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
 import { loaf } from '../../../src/lands/kit/parts/loads/loaf.js'

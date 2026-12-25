@@ -1,5 +1,5 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { sense } from './body.js'
+import { sense } from './sense.js'
 import { away, gripAt } from './boxes.js'
 import { floorsAt } from './floors.js'
 
@@ -346,14 +346,14 @@ export function face(it, x) {
 }
 
 /** Which way to walk to come within `stop` pixels of a place: -1, 0 or 1. */
-export const toward = (it, x, stop = 3) => (Math.abs(x - it.x) <= stop ? 0 : Math.sign(x - it.x))
+export const wayTo = (it, x, stop = 3) => (Math.abs(x - it.x) <= stop ? 0 : Math.sign(x - it.x))
 
 /**
  * Walks to a place and looks where it goes. True once it is there; what stopped it
  * is left in `it.stopped`.
  */
 export function walkTo(w, it, x, speed, dt, stop = 3, drop = 4) {
-  const way = toward(it, x, stop)
+  const way = wayTo(it, x, stop)
   it.stopped = null
   if (!way) return true
   it.dir = way
@@ -370,6 +370,3 @@ export function flee(w, it, x, speed, dt, drop = 4) {
   it.stopped = stride(w, it, way * speed * dt, drop)
   return !!it.stopped
 }
-
-/** Goes back to where it lives. True once it is there. */
-export const goHome = (w, it, speed, dt) => walkTo(w, it, it.homeX, speed, dt)

@@ -1,6 +1,6 @@
 import { red, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
-import { label } from '../../paint/oldpage.js'
+import { label } from '../../paint/handset.js'
 import { speck } from '../../paint/raster.js'
 import { got } from '../../text/gained.js'
 import { callOf, colorOf } from '../../tunes.js'

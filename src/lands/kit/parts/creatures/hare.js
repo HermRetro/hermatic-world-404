@@ -1,7 +1,7 @@
 import { since } from './being.js'
 import { blinks } from './manners.js'
 import { pose, redraw, sided } from './art.js'
-import { walker, stepOf, plain } from './walker.js'
+import { stroller, stepOf, plain } from './stroller.js'
 
 const colors = { h: '#c98a5e', H: '#98544e', q: '#e6b98a' }
 const upright = [
@@ -90,7 +90,7 @@ const washes = pose(washing, { foot: 5, colors })
 const rests = pose(loaf, { foot: 7, colors })
 const runs = running.map((rows) => pose(rows, { foot: 8, colors }))
 
-const kind = walker('hare', {
+const kind = stroller('hare', {
   pace: 34,
   run: 150,
   acts: 2.6,

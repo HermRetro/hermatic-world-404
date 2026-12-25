@@ -1,11 +1,11 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { warm, gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { brush, ink, violet, rose, red, peach, cream } from '../../../../art/brush.js'
+import { size } from '../../tiles.js'
 import { sizeOf } from '../../text/write.js'
 
 // Loose squares of the page. Each is a piece of some other place, goes on doing
 // what it did there, is shy, and knows exactly where it belongs.
-const side = 16
 const R = Math.round
 
 // What is on those that have no name. Drawings of sixteen by sixteen, kept as plain colours, so that
@@ -252,13 +252,13 @@ export const earthy = new Set(['ground', 'grass', 'snow', 'wheat'])
 
 // A sheet of sixteen by sixteen the brush can paint on, which remembers only colours.
 function plainSheet() {
-  const grid = new Array(side * side).fill(null)
+  const grid = new Array(size * size).fill(null)
   return {
     grid,
     fillStyle: '',
     fillRect(x, y, w, h) {
-      for (let j = Math.max(0, y); j < Math.min(side, y + h); j++)
-        for (let i = Math.max(0, x); i < Math.min(side, x + w); i++) grid[j * side + i] = this.fillStyle
+      for (let j = Math.max(0, y); j < Math.min(size, y + h); j++)
+        for (let i = Math.max(0, x); i < Math.min(size, x + w); i++) grid[j * size + i] = this.fillStyle
     },
   }
 }
@@ -305,10 +305,10 @@ export function viewOf(face, picture, turn, tip, outlined = true) {
     for (let x = 0; x < span; x++) {
       const px = x + 0.5 - span / 2
       const py = y + 0.5 - span / 2
-      const u = Math.floor(px * c + py * s + side / 2 + 1e-6)
-      const v = Math.floor(py * c - px * s + side / 2 + 1e-6)
-      if (u < -edge || v < -edge || u >= side + edge || v >= side + edge) continue
-      ctx.fillStyle = u < 0 || v < 0 || u >= side || v >= side ? ink : grid[v * side + u]
+      const u = Math.floor(px * c + py * s + size / 2 + 1e-6)
+      const v = Math.floor(py * c - px * s + size / 2 + 1e-6)
+      if (u < -edge || v < -edge || u >= size + edge || v >= size + edge) continue
+      ctx.fillStyle = u < 0 || v < 0 || u >= size || v >= size ? ink : grid[v * size + u]
       ctx.fillRect(x, y, 1, 1)
     }
   if (views.size >= most) views.delete(views.keys().next().value)
@@ -321,5 +321,5 @@ export function viewOf(face, picture, turn, tip, outlined = true) {
  * `(x, y)` is its upper left corner, `picture` as for `gridOf`.
  */
 export function drawSquare(ctx, face, x, y, picture) {
-  ctx.drawImage(viewOf(face, picture, 0, 0, false), R(x) - (span - side) / 2, R(y) - (span - side) / 2)
+  ctx.drawImage(viewOf(face, picture, 0, 0, false), R(x) - (span - size) / 2, R(y) - (span - size) / 2)
 }

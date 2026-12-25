@@ -349,7 +349,7 @@ at(275, 11, stuckClock({ id: 'clock', sets: 'struck' })),
 
 ### `stuckRain`
 
-`oddities/weather.js`. Rain that hangs in the air and falls only as far as she moves in it. `w` (26) by `h` (128) px, foot on the ground, under open sky or a dripping roof. It is painted only and wets nothing.
+`oddities/stuck.js`. Rain that hangs in the air and falls only as far as she moves in it. `w` (26) by `h` (128) px, foot on the ground, under open sky or a dripping roof. It is painted only and wets nothing.
 
 ```js
 at(235, 15, stuckRain()),
@@ -357,7 +357,7 @@ at(235, 15, stuckRain()),
 
 ### `stuckBird`
 
-`oddities/weather.js`. A bird that does the same two things. She sits within 110 px for 1.4 s and it flies away for good. 14 by 13 px, on the ground, open air above. `sets`.
+`oddities/stuck.js`. A bird that does the same two things. She sits within 110 px for 1.4 s and it flies away for good. 14 by 13 px, on the ground, open air above. `sets`.
 
 ```js
 at(285, 15, stuckBird({ id: 'bird', sets: 'flown' })),
@@ -365,7 +365,7 @@ at(285, 15, stuckBird({ id: 'bird', sets: 'flown' })),
 
 ### `sameLeaf`
 
-`oddities/weather.js`. The same leaf falls every `every` (8) seconds from `h` (110) px up. 18 px wide, foot on the ground, something above to fall from.
+`oddities/stuck.js`. The same leaf falls every `every` (8) seconds from `h` (110) px up. 18 px wide, foot on the ground, something above to fall from.
 
 ```js
 at(292, 15, sameLeaf()),

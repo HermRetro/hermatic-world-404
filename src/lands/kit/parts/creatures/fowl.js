@@ -1,7 +1,7 @@
 import { since } from './being.js'
 import { blinks } from './manners.js'
 import { cast, hull, limb, pose, sided } from './art.js'
-import { walker, go, stepOf, plain } from './walker.js'
+import { stroller, go, stepOf, plain } from './stroller.js'
 import { face } from '../../steer.js'
 import { ink, cream } from '../../../../art/brush.js'
 
@@ -51,7 +51,7 @@ const web = (d, it, at, y, tone = '#efa855') => {
   }
 }
 
-const duckKind = walker('duck', {
+const duckKind = stroller('duck', {
   swims: true,
   pace: 20,
   run: 60,
@@ -157,7 +157,7 @@ const plump = cast(30, 18, 14, (d) => {
 const beak = pose(['.KKKK...', 'KwwwwK..', 'KwwKwGGK', 'KswwwooK', '.KswKKK.', '..KK....'], { foot: 3 })
 const honk = pose(['.KKKK...', 'KwwwwKK.', 'KwwKwGGK', 'KswwwrK.', '.KswKooK', '..KK.KK.'], { foot: 3 })
 
-const gooseKind = walker('goose', {
+const gooseKind = stroller('goose', {
   pace: 24,
   run: 70,
   acts: 2.4,
@@ -239,7 +239,7 @@ const strut = pose(
 )
 const nod = pose(['.KKK..', 'KVVVK.', 'KVoKKK', 'KTTsK.', 'KRTK..', '.KK...'], { foot: 2 })
 
-const pigeonKind = walker('pigeon', {
+const pigeonKind = stroller('pigeon', {
   pace: 22,
   run: 58,
   acts: 1.6,
@@ -308,7 +308,7 @@ const flat = pose(
   { foot: 8, colors: { S: '#e17c50' } },
 )
 
-const puffinKind = walker('puffin', {
+const puffinKind = stroller('puffin', {
   pace: 20,
   acts: 2.4,
   hum: () => 'puffin',

@@ -909,7 +909,7 @@ With the umbrella she hangs a good 8 squares up with `h: 9`. A crate or a stone 
 
 ### `gust`
 
-`parts/winds.js`. Wind over open ground, standing on its square with its middle there. Without an umbrella it is only a bother. **`w` and `h` are pixels here**, not squares as in `draft`.
+`parts/currents/winds.js`. Wind over open ground, standing on its square with its middle there. Without an umbrella it is only a bother. **`w` and `h` are pixels here**, not squares as in `draft`.
 
 | option                     | default    | meaning                                                             |
 | -------------------------- | ---------- | ------------------------------------------------------------------- |
@@ -931,7 +931,7 @@ A glide goes 2.3 squares for each square it falls, with 160 behind her 3, with 2
 
 ### `thermal`
 
-`parts/winds.js`. A column of warm air. Under an open umbrella it takes her up to about `h` pixels above its foot. A jump and holding Jump is enough.
+`parts/currents/winds.js`. A column of warm air. Under an open umbrella it takes her up to about `h` pixels above its foot. A jump and holding Jump is enough.
 
 | option   | default  | meaning                                                           |
 | -------- | -------- | ----------------------------------------------------------------- |
@@ -948,7 +948,7 @@ at(12, 16, thermal({ h: 160 }))
 
 ### `washing`
 
-`parts/winds.js`. A washing line that shows the wind: it lifts a moment before the gust is felt.
+`parts/currents/washing.js`. A washing line that shows the wind: it lifts a moment before the gust is felt.
 
 | option    | default | meaning                    |
 | --------- | ------- | -------------------------- |
@@ -1118,7 +1118,7 @@ The tools are found in the world. A thing with `gear: 'cable'` is only there for
 
 ## Making a machine of your own
 
-First try a `piece` with `draw`, or a `load` with `live`. If you still need a kind of your own, take these from `parts/machinery.js`, so that it looks and moves like the others:
+First try a `piece` with `draw`, or a `load` with `live`. If you still need a kind of your own, take these from `parts/movers/machinery.js`, so that it looks and moves like the others:
 
 | name                                                     | what it does                                                                      |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -1131,7 +1131,7 @@ First try a `piece` with `draw`, or a `load` with `live`. If you still need a ki
 | `slide(w, it, x, y)`                                     | moves a box and what stands on it, false if that would squeeze somebody           |
 | `sweep(w, it, x, y)`                                     | the same, but leaves behind whoever does not fit                                  |
 | `carryLoad(w, it, dx)`, `reseat(load, it)`               | moves what lies on it sideways; call `reseat` when you have moved a load yourself |
-| `toward(value, goal, most)`                              | one step towards a goal                                                           |
+| `toward(value, goal, most)` from `numbers.js`            | one step towards a goal                                                           |
 | `spring(it, name, goal, dt, stiff, damp)`                | one step that swings a little past it. Not the part [`spring`](#spring)           |
 | `reveal(w, it)`                                          | the camera looks there once if she cannot see it                                  |
 | `dust(w, x, y, wide, count)`                             | dust                                                                              |

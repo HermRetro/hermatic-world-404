@@ -1,4 +1,4 @@
-import { arrive, drive, getOut, go, lay, moor } from './journey.js'
+import { arrive, drive, getOut, go, lay, moor } from './running.js'
 import { placeOf, route, stopNamed } from './stops.js'
 
 // The part of a journey that is a real line through the world, from one stop to the next.

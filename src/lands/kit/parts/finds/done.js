@@ -1,4 +1,4 @@
-import { ring } from './rings.js'
+import { ring } from '../../ring.js'
 
 const near = { x: 260, y: 150 }
 

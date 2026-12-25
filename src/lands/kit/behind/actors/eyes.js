@@ -1,6 +1,7 @@
 import { speck } from '../../paint/raster.js'
 import { airs } from '../tones.js'
-import { once, poses, toward } from '../marks.js'
+import { once, poses } from '../marks.js'
+import { toward } from '../../numbers.js'
 import { behindOf, frontOf, groundAt, seen } from '../stage.js'
 
 const R = Math.round

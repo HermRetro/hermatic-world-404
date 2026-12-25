@@ -1,4 +1,5 @@
-import { fits, heightOf, loosen, sense } from '../body.js'
+import { fits, heightOf, loosen } from '../body.js'
+import { sense } from '../sense.js'
 
 // So far aside she is moved for a little more room.
 const nudges = [

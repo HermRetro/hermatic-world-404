@@ -17,7 +17,7 @@ Contents: [people](#people), [animals](#animals), [behind and in front](#behind-
 ## People
 
 ```js
-import { person, letterFor, keepsakeFor, bagOf, handOver } from '../kit/parts/people.js'
+import { person, letterFor, keepsakeFor, bagOf, handOver } from '../kit/parts/folk/person.js'
 import { folk } from '../kit/parts/folk/folk.js'
 ```
 
@@ -942,7 +942,7 @@ at(88, 75, girlThen({ id: 'girl:guide', does: 'look' })),
 
 `done(w, it, { x, y, sets })` in a part of your own: something is finished for good. One ring, one sound, the animals near it look up. Paint it changed by `w.kept(it)`. Kept; a second call does nothing and returns false. Needs an `id`.
 
-`ring(w, land, x, y, { from: 5, to: 46, lasts: 0.9 })` in `rings.js` is the ring alone. For notes to hear take `w.play`, see [look-and-sound](look-and-sound.md); `note` in `rings.js` is an older one.
+`ring(w, land, x, y, { from: 5, to: 46, lasts: 0.9 })` in `kit/ring.js` is the ring alone. For notes to hear take `w.play`, see [look-and-sound](look-and-sound.md).
 
 ## Rides
 
@@ -964,7 +964,7 @@ A ride carries her along a line through the space in between. It waits where it 
 | `bore`           | `true`          | `false` draws no tunnel                                                                                                                                                                  |
 | `brisk`, `calls` | `1`, the ride's |                                                                                                                                                                                          |
 
-Without a key a ride goes at 0.6 of its speed: holding the way makes it faster, the other way turns it round, Jump lets go in the open. In rock it draws its own tunnel, so nobody has to dig one in the map. Both ends need floor and three open rows. Never past a [bolted](moving.md) gate: a ride ignores gates. `summon(it, 0)` or `(it, 1)` sends an empty one to an end. For a vehicle of your own see `ride` in `kit/ride.js`. With `even: true`, there or in the options of one ride, it keeps its full speed whether she pushes or not.
+Without a key a ride goes at 0.6 of its speed: holding the way makes it faster, the other way turns it round, Jump lets go in the open. In rock it draws its own tunnel, so nobody has to dig one in the map. Both ends need floor and three open rows. Never past a [bolted](moving.md) gate: a ride ignores gates. `summon(it, 0)` or `(it, 1)` sends an empty one to an end. For a vehicle of your own see `ride` in `kit/parts/rides/ride.js`. With `even: true`, there or in the options of one ride, it keeps its full speed whether she pushes or not.
 
 | wanted                                  | take                                                                                                                           |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |

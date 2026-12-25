@@ -1,5 +1,6 @@
 import { callOut } from '../rides/motion.js'
-import { drive, dismiss, getIn, lay, stir } from './journey.js'
+import { getIn } from './journey.js'
+import { dismiss, drive, lay, stir } from './running.js'
 import { learn, placeOf, stopNamed } from './stops.js'
 
 // What comes when it is called: a balloon, a cart, a coach. There is one of each in the whole world. It

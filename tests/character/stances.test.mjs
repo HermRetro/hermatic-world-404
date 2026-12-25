@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test'
 import { pose } from '../../src/character/poses.js'
 import { figure, picture } from '../../src/character/figure.js'
 import * as as from '../../src/character/stances.js'
-import { stances, hands, act } from '../../src/lands/stance.js'
+import { stances, hands, act } from '../../src/lands/kit/stance.js'
 import { open } from '../helpers/land.mjs'
 import bench from '../lands/benches/stances.js'
 

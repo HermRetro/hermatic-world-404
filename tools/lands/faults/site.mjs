@@ -1,8 +1,18 @@
 // The land raised in a world of its own, and short questions about its squares.
 import { lands as places } from '../../../src/lands/places.js'
-import { size, colOf, rowOf, leftOf, topOf } from '../../../src/lands/kit/tiles.js'
+import {
+  size,
+  colOf,
+  rowOf,
+  leftOf,
+  topOf,
+  solid,
+  ledge,
+  water,
+  climb,
+  thorn,
+} from '../../../src/lands/kit/tiles.js'
 import { holds as wets } from '../../../src/lands/kit/world/water.js'
-import { solid, ledge, water, climb, thorn } from '../../../src/lands/kit/tiles.js'
 import { plansOf } from '../read.mjs'
 import { poseOf } from '../poses.mjs'
 import { outside } from '../world.mjs'

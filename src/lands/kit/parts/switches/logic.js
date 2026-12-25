@@ -1,5 +1,5 @@
 import { ink } from '../../../../art/brush.js'
-import { casing, reveal } from '../machinery.js'
+import { casing, reveal } from '../movers/machinery.js'
 
 const R = Math.round
 const mint = '#86ffdc'

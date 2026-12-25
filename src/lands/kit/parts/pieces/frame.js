@@ -1,24 +1,10 @@
+import { cut } from '../../boxes.js'
 import { within } from '../../world/outlines.js'
 import { prompts } from '../../../words.js'
 
 // A window onto something larger: what lies outside of it is neither there nor seen.
 const R = Math.round
 const kinds = new WeakMap()
-
-/** The part of a box inside a window `[left, top, right, bottom]`, or null. */
-export function cut(box, [left, top, right, bottom]) {
-  if (box.right <= left || box.left >= right || box.bottom <= top || box.top >= bottom) return null
-  const part = {
-    ...box,
-    left: Math.max(box.left, left),
-    top: Math.max(box.top, top),
-    right: Math.min(box.right, right),
-    bottom: Math.min(box.bottom, bottom),
-  }
-  // Boards that lie above the window have no surface in it.
-  if (box.ledge && part.top !== box.top) return null
-  return part
-}
 
 /** Paints only inside the window. */
 export function clipped(b, [left, top, right, bottom], paint) {
@@ -30,7 +16,7 @@ export function clipped(b, [left, top, right, bottom], paint) {
   b.ctx.restore()
 }
 
-export const seen = (it, [left, top, right, bottom]) => {
+const seen = (it, [left, top, right, bottom]) => {
   const [x, y] = [R(it.x), R(it.y) - 4]
   return x > left && x < right && y > top && y < bottom
 }

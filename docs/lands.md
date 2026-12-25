@@ -296,9 +296,9 @@ Of the tools, parts use `stick.left` seconds, `stick.lit`, `stick.take(seconds)`
 
 Rules may change `h.vx`, `h.vy`, `h.flung`, and take her over:
 
-- `h.ride = { land, step(h, input, dt), stance, safe, prompt(), cover }` moves her completely; whoever set it ends it with null. Use `kit/ride.js` for anything on a line. `h.hold = { kind, step(h, input, dt), stance, weight, turn, prompt() }` while she hangs from something; `prompt` is the word on the button meanwhile.
+- `h.ride = { land, step(h, input, dt), stance, safe, prompt(), cover }` moves her completely; whoever set it ends it with null. Use `kit/parts/rides/ride.js` for anything on a line. `h.hold = { kind, step(h, input, dt), stance, weight, turn, prompt() }` while she hangs from something; `prompt` is the word on the button meanwhile.
 - `stance`: `stand`, `sit` (on a seat), `rest` (flat on what carries her), `hang`, `climb`, `glide`, `crank` (with `turn`), `lie`, `hold`. `h.wears = 'cloak' | 'coat' | 'boots'` and `h.holds = 'stick' | 'carry' | 'look' | 'read'` dress her until she leaves the land.
-- `act(h, 'nod' | 'tilt' | 'no' | 'startle')` from `src/lands/stance.js` is a gesture. `hands(h)` gives places of her hands, in paint only.
+- `act(h, 'nod' | 'tilt' | 'no' | 'startle')` from `kit/stance.js` is a gesture. `hands(h)` gives places of her hands, in paint only.
 - `input` in `push`, `ride` and `hold`: `left right up down`, `held` (Jump), `holdUse` (E) while pressed; `jump use upTap drop` only in the first step.
 
 ## What everybody agreed on
@@ -319,7 +319,7 @@ Rules may change `h.vx`, `h.vy`, `h.flung`, and take her over:
 - Nothing hangs on colour alone or on hearing alone. Nothing flashes more than three times a second. Everything works and can be understood with `w.reduced`. The words page, game, glitch, lost and deleted are never to be read in the world.
 - One thing costs at most 0.1 ms a step. Look around in `w.awake` every twelfth step, not in each (`beat(it, w)` in `creatures/being.js`).
 
-**A kind of your own.** Look in [every ready part](parts.md) first; an option for a ready part is better than a second part. If two lands need it, it belongs in the kit. Write a function that returns `{ kind, ...options }` and one kind for all of them. Helpers that are there already: `shove(w, it, dx, dy)` and `boxFits` in `kit/boxes.js`, walking, flying, swimming and seeing in `kit/steer.js`, `load({})` in `parts/loads/load.js`, `being(name, hooks)` in `parts/creatures/being.js`, `ride(art)` in `kit/ride.js`, `pack` and `unpack` for long lists in `land.kept` in `kit/world/pack.js`.
+**A kind of your own.** Look in [every ready part](parts.md) first; an option for a ready part is better than a second part. If two lands need it, it belongs in the kit. Write a function that returns `{ kind, ...options }` and one kind for all of them. Helpers that are there already: `shove(w, it, dx, dy)` and `boxFits` in `kit/boxes.js`, walking, flying, swimming and seeing in `kit/steer.js`, `load({})` in `parts/loads/load.js`, `being(name, hooks)` in `parts/creatures/being.js`, `ride(art)` in `kit/parts/rides/ride.js`, `pack` and `unpack` for long lists in `land.kept` in `kit/world/pack.js`.
 
 ```js
 const kind = {

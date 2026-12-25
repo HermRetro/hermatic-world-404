@@ -1,36 +1,32 @@
-import { emit } from '../../../lighting/lights.js'
-import { hush } from '../text/speech.js'
-import { write } from '../text/write.js'
-import { inBed, poseOf, sounds } from './folk/attitude.js'
-import { apartFrom, beatOf, choose, fresh, owing } from './folk/beats.js'
-import { weathered, within } from './folk/hours.js'
-import { looks } from './folk/index.js'
-import { handle, inHand, owed, receive, sortPost } from './folk/letters.js'
-import { follow, routeOf, setOut } from './folk/route.js'
-import { balance, goTo } from './folk/stroll.js'
-import { attend, hurry, mutter, recall, rehearse, talk, wanted, watch } from './folk/talk.js'
-import { prompts } from '../../words.js'
+import { emit } from '../../../../lighting/lights.js'
+import { linked } from '../../world/things.js'
+import { seedOf } from '../../numbers.js'
+import { hush } from '../../text/speech.js'
+import { write } from '../../text/write.js'
+import { inBed, poseOf, sounds } from './attitude.js'
+import { apartFrom, beatOf, choose, fresh, owing } from './beats.js'
+import { weathered, within } from '../../hours.js'
+import { looks } from './index.js'
+import { handle, inHand, owed, receive, sortPost } from './letters.js'
+import { follow, routeOf, setOut } from './route.js'
+import { balance, goTo } from './stroll.js'
+import { attend, hurry, mutter, recall, rehearse, talk, wanted, watch } from './talk.js'
+import { prompts } from '../../../words.js'
 
-export { letterFor, keepsakeFor } from './folk/letters.js'
-export { bagOf, handOver } from './folk/bag.js'
+export { letterFor, keepsakeFor } from './letters.js'
+export { bagOf, handOver } from './bag.js'
 
 // People have something to do and go on doing it while they talk. They look up
 // when she comes, say a line or two, and notice more than they let on.
-const seedOf = (text) => [...text].reduce((n, char) => (n * 31 + char.charCodeAt(0)) % 9973, 7)
-
-// Days, letters and thanks lead to other things, and printing somebody should not print them all.
-function apart(it, links) {
-  for (const [name, value] of Object.entries(links))
-    Object.defineProperty(it, name, { value, writable: true, configurable: true })
-}
 
 function begin(it, w) {
-  it.seed = seedOf(it.id)
+  it.seed = seedOf(it.id, 9973)
   it.dir = it.face
   it.mood = it.feels
   it.said = new Map()
   it.seen = {}
-  apart(it, { plans: new Map(), trip: setOut(), post: [], thanks: [], paper: null, latest: null })
+  // These lead to other things, and printing somebody should not print them all.
+  linked(it, { plans: new Map(), trip: setOut(), post: [], thanks: [], paper: null, latest: null })
   Object.assign(it, { clock: 0, talks: 0, turn: 0, since: 0, next: 6, spoken: 0, vy: 0 })
   Object.assign(it, { glance: 0, nod: 0, greeted: -1, stuck: 0, woken: -1, last: -9, hour: 18 })
   Object.assign(it, { murmured: 0, chatted: 0, again: 0, holding: 0, struck: 0 })
