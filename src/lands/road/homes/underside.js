@@ -4,7 +4,7 @@ import { emit } from '../../../lighting/lights.js'
 import { wood, iron, lamp } from '../../kit/parts/rides/art.js'
 import { greatHole } from '../../kit/parts/squares/great-hole.js'
 import { speck } from '../../kit/paint/raster.js'
-import { portraitOf } from '../../portrait.js'
+import { portraitOf } from '../../kit/portrait.js'
 import { birds, ground, landmark, plank, prop } from './landmark.js'
 
 // The Mirror Grotto. Its back wall has a hole. Whole again the grotto has two sides: its water shows whatever stands

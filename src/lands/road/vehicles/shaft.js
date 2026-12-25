@@ -1,4 +1,4 @@
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import * as art from '../../kit/parts/rides/art.js'
 import { footAt } from '../../kit/parts/rides/path.js'
 import { earth, backing } from '../../kit/paint/matter.js'

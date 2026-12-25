@@ -1,6 +1,6 @@
 import { cream, ink, peach } from '../../art/brush.js'
 import { floorAt } from '../../trails/atlas.js'
-import { letterFor, person } from '../kit/parts/people.js'
+import { letterFor, person } from '../kit/parts/folk/person.js'
 import { allHome } from '../kit/parts/squares/gold.js'
 import { places } from './blocks/places.js'
 import { people } from './texts.js'

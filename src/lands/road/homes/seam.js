@@ -1,7 +1,7 @@
 import { ink, peach, cream } from '../../../art/brush.js'
 import * as art from '../../kit/parts/rides/art.js'
 import { pour } from '../../kit/parts/currents/pour.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import { speck } from '../../kit/paint/raster.js'
 import { prompts } from '../../words.js'
 import { afterwards, birds, ground, landmark, plank, prop } from './landmark.js'

@@ -1,7 +1,7 @@
 import { listener } from '../../kit/parts/tapes/listener.js'
 import { enter } from '../../kit/parts/squares/moods.js'
 import { roll } from '../../kit/parts/squares/moves.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { at } from './watch.js'
 
 // 29. A flower like an ear, and it is not hard of hearing. To the tune of the way home whatever loose square is

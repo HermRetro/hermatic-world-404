@@ -1,6 +1,6 @@
 import { pose } from '../../kit/parts/creatures/art.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { peach } from '../../../art/brush.js'
 import { prints } from '../texts.js'
 import { at } from '../secrets/watch.js'
