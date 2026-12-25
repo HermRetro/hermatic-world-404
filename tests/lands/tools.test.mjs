@@ -394,7 +394,7 @@ test('She walks over ground that bends, and a chain of pails takes her up', () =
       .map((sign, c) => {
         if (r < 2 || c < 1 || c > 38) return '#'
         if (c < 24) return r < 8 || (r > 11 && (c < 6 || c > 13 || r > 18)) ? '#' : sign
-        return r > 14 || (c > 32 && r > 3) || (c < 26 && r > 11) ? '#' : sign
+        return r > 14 || (c > 32 && r > 4) || (c < 26 && r > 11) ? '#' : sign
       })
       .join(''),
   )
@@ -403,7 +403,7 @@ test('She walks over ground that bends, and a chain of pails takes her up', () =
   const start = [80000 + 3 * 16, 6404 + 12 * 16 - 2]
   const been = (things) => {
     const { reached } = explore({ ...def, things }, { from: start })
-    return [reached[11 * 40 + 20], reached[3 * 40 + 36]]
+    return [reached[11 * 40 + 20], reached[4 * 40 + 36]]
   }
   assert.deepEqual(been([]), [0, 0])
   assert.deepEqual(been([at(6, 11, back)].flat()), [1, 0])
