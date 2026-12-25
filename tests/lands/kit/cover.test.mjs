@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { cell, sitting } from '../../../src/lands/kit/paint/ground.js'
 import { earth } from '../../../src/lands/kit/paint/matter.js'
+import { coverOf } from '../../../src/lands/kit/world/veils.js'
 import { open } from '../../helpers/land.mjs'
 
 // The pocket has a floor, a roof with a niche in it and a step, so that every kind of edge is there.
@@ -54,4 +55,16 @@ test('Under its cover a hidden place looks like solid rock, up to its edges', ()
   assert.ok(hidden.data.some((value) => value > 0))
   assert.equal(Buffer.compare(Buffer.from(hidden.data), Buffer.from(solid.data)), 0)
   assert.deepEqual(hidden.seen, solid.seen)
+})
+
+test('A cover hides the edges in the rock around it and leaves what is open beside it alone', () => {
+  const { land: raised } = open(land('beside', true, []), { x: 48040, y: 6480 })
+  const rects = coverOf(raised, raised.veils[0])
+  const over = (col, row) => {
+    const [px, py] = [48000 + col * 16 + 8, 6404 + row * 16 + 8]
+    return rects.some(([x, y, w, h]) => px > x && px < x + w && py > y && py < y + h)
+  }
+  assert.ok(over(8, 8), 'the hidden place itself')
+  assert.ok(over(10, 7) && over(10, 12) && over(16, 9), 'the rock around it')
+  assert.ok(!over(7, 8) && !over(7, 10), 'the open air before it')
 })

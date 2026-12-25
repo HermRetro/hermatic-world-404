@@ -4,6 +4,7 @@ import test from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
+import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
 import { check, circles, report } from '../../tools/lands/check.mjs'
@@ -138,6 +139,18 @@ test('Openings lead on into the next room or land', () => {
     [39, 15, true],
   ])
   assert.ok(kinds(pair(15, 13)).includes('edge'))
+  // A floor that begins with the room below is a floor and no opening.
+  const [over, under] = [blank({ down: 0 }), map()]
+  assert.deepEqual(
+    places(
+      land([
+        { at: [0, 0], map: over.join('\n') },
+        { at: [0, 1], map: under },
+      ]),
+      'edge',
+    ).filter(([, row]) => row === 19),
+    [],
+  )
   // Nothing at all beyond it: she would fall out of the land.
   assert.deepEqual(places(one(map([20, 18, '.'], [20, 19, '.'])), 'edge'), [[20, 19, true]])
   // The next land.
@@ -155,6 +168,14 @@ test('Ground does not hang in the air', () => {
   assert.deepEqual(places(one(map(...block)), 'island'), [[15, 9, true]])
   const rope = [1, 2, 3, 4, 5, 6, 7, 8].map((row) => [16, row, '|'])
   assert.deepEqual(places(one(map(...block, ...rope)), 'island'), [])
+  // In the sky it may go down into the clouds.
+  const rows = Array.from({ length: 20 }, (_, n) =>
+    n < 15 ? ':'.repeat(40) : ':'.repeat(12) + '#'.repeat(20) + ':'.repeat(8),
+  )
+  const rock = { at: [0, 0], map: rows.join('\n') }
+  const high = [1840, -1916]
+  assert.deepEqual(places({ ...land([rock]), at: high }, 'island'), [[12, 15, true]])
+  assert.deepEqual(places({ ...land([rock]), at: high, sinks: true }, 'island'), [])
 })
 
 test('Boards need something to hang from or to stand on', () => {
@@ -353,6 +374,30 @@ test('A stop of the moles is no hindrance to finding out where she can get', () 
 })
 
 // ---- somebody who does not know what anything is for
+
+test('She walks over ground that bends, and a chain of pails takes her up', () => {
+  // A pit with a back for a bridge, then a chimney with a ledge near its top.
+  const rows = Array.from({ length: 20 }, (_, r) =>
+    [...'.'.repeat(40)]
+      .map((sign, c) => {
+        if (r < 2 || c < 1 || c > 38) return '#'
+        if (c < 24) return r < 8 || (r > 11 && (c < 6 || c > 13 || r > 18)) ? '#' : sign
+        return r > 14 || (c > 32 && r > 3) || (c < 26 && r > 11) ? '#' : sign
+      })
+      .join(''),
+  )
+  const back = { kind: { floor: (it) => it.y }, w: 8 * 16, h: 4, dx: 56 }
+  const def = land([{ at: [0, 0], map: rows.join('\n') }])
+  const start = [80000 + 3 * 16, 6404 + 12 * 16 - 2]
+  const been = (things) => {
+    const { reached } = explore({ ...def, things }, { from: start })
+    return [reached[11 * 40 + 20], reached[3 * 40 + 36]]
+  }
+  assert.deepEqual(been([]), [0, 0])
+  assert.deepEqual(been([at(6, 11, back)].flat()), [1, 0])
+  const pails = at(28, 11, paddles({ id: 'pails', to: [0, -9] }))
+  assert.deepEqual(been([at(6, 11, back), pails].flat()), [1, 1])
+})
 
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
   const trap = {

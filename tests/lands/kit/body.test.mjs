@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { lane } from '../../helpers/lane.mjs'
 import { open } from '../../helpers/land.mjs'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
@@ -36,6 +37,27 @@ test('A jump clears three squares and not four', () => {
   assert.ok(start - best > 48 && start - best < 64, String(start - best))
 })
 
+test('Three squares are a step for her and four are a wall, from wherever she jumps', () => {
+  const load = { ...crate() }
+  for (const carried of [null, load])
+    for (const way of ['right', 'left'])
+      for (const high of [3, 4]) {
+        const beyond = (c) => (way === 'right' ? c >= 30 : c <= 30)
+        const game = lane((c, r) => (r >= (beyond(c) ? 20 - high : 20) ? '=' : '.'), {
+          col: way === 'right' ? 26 : 34,
+          load: carried,
+        })
+        let over = 0
+        for (let ticks = 0; ticks < 45; ticks++) {
+          game.back()
+          game.run(way, ticks)
+          game.run(way + '+jump', 100)
+          if (game.up() > high * 16 - 2) over++
+        }
+        assert.equal(over, high === 3 ? 45 : 0, [carried?.id, way, high].join(' '))
+      }
+})
+
 test('A ladder carries her up onto its boards and down again', () => {
   const { h, run } = open(ground, at(58, 16))
   run('right', 60, () => h.x > at(60.4, 0).x)
@@ -55,8 +77,33 @@ test('Water holds her up and lets her out again', () => {
   run('', 200)
   assert.ok(Math.abs(h.y - top - 17 * 16 - 22) < 6, String(h.y - top - 17 * 16))
   run('right', 200, () => h.ground)
-  run('right+jump', 60, () => h.ground)
+  run('right+jump', 100, () => h.ground)
   assert.ok(h.ground)
+})
+
+test('Out of the water she gets onto two squares above it and not onto three, whenever she jumps', () => {
+  for (const [way, col] of [
+    ['right', 26],
+    ['left', 34],
+  ])
+    for (const high of [1, 2, 3]) {
+      const bank = (c) => (way === 'right' ? c >= 30 : c <= 30)
+      // Water from row 20 down, and a bank whose top stands so many squares above it.
+      const game = lane((c, r) => (r >= 26 || (bank(c) && r >= 20 - high) ? '=' : r >= 20 ? '~' : '.'), {
+        col,
+        floor: 21,
+      })
+      let out = 0
+      for (let ticks = 0; ticks < 45; ticks++) {
+        game.back()
+        game.run('', 90 + ticks)
+        game.run(way, 90)
+        assert.ok(game.h.swimming)
+        game.run(way + '+jump', 100, () => game.h.ground)
+        if (game.h.ground && game.up(20) >= high * 16) out++
+      }
+      assert.equal(out, high < 3 ? 45 : 0, way + ' ' + high)
+    }
 })
 
 test('Thorns wind her back to where she stood', () => {
