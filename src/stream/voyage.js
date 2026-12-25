@@ -3,6 +3,7 @@ export {
   journeyCounts,
   journeyComplete,
   journal,
+  joined,
   embark,
   prompt,
   exploreFrontier,

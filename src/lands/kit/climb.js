@@ -1,6 +1,6 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
-import { fits, footingAt, sense, shiftX, shiftY } from './body.js'
+import { crouch, fits, footingAt, sense, shiftX, shiftY } from './body.js'
 import { size, leftOf, colOf } from './tiles.js'
 
 const climbing = 155
@@ -71,9 +71,11 @@ export function hang(w, h, input, dt) {
   if (way > 0 && !ropeBy(palms - 2) && !ropeBy(-2)) return
   h.vy = way * s * climbing
   h.dropping = way > 0 ? 0.05 : 0
+  const before = h.y
   shiftY(w, h, h.vy * dt)
   h.hold.travel += way * climbing * dt
-  if (way > 0 || !ropeBy(12)) stepOff(w, h, x, 0)
+  // Under a low roof her head stops her just below the top: the rest of the way she goes on her knees.
+  if (way > 0 || !ropeBy(12)) stepOff(w, h, x, way < 0 && h.y === before ? 3 : 0)
 }
 
 // Off the bottom onto the ground, or over the top onto whatever is there.
@@ -82,7 +84,11 @@ function stepOff(w, h, x, reach) {
   for (let n = 0; n <= reach; n++) {
     const y = Math.round(h.y) - s * n
     const support = footingAt(w, h, x, y)
-    if (!support || !fits(w, h, x, y)) continue
+    if (!support) continue
+    if (!fits(w, h, x, y)) {
+      if (!n || !fits(w, h, x, y, crouch)) continue
+      h.low = true
+    }
     h.y = y
     h.hold = null
     h.ground = support

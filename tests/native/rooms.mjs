@@ -5,12 +5,16 @@ import { lands as finished } from '../../src/lands/places.js'
 import { compose, scene } from '../../src/native/layers.mjs'
 import { facing, paint, resize, upright } from '../../src/scene/render.js'
 import { landPack, lands } from '../../src/stream/rules.js'
+import { patience } from '../../src/lands/kit/paint/patience.js'
 export { cell } from '../../src/lands/kit/paint/ground.js'
 
 const benches = import.meta.glob('../lands/benches/*.js', { eager: true, import: 'default' })
 export const all = [...finished.map(({ id }) => landPack(id).default), ...Object.values(benches)].filter(
   (land) => land?.id && land.rooms,
 )
+
+// Everything in sight is painted to its end, so that whatever a land can draw is drawn.
+patience.sight = Infinity
 
 const [wide, high] = [640, 320]
 function begin(def) {
@@ -46,6 +50,8 @@ export function paintRooms(def, canvas, told) {
 export function paintRoom(def, canvas, game) {
   const { g, land } = game ?? begin(def)
   lands().visit(g, { land: land.id, x: land.left + wide / 2, y: land.top + high / 2 })
+  // Also what she would only see next, however slow the computer is.
+  patience.ahead = patience.old = Infinity
   frames(g, canvas, 30)
   return { g, land }
 }

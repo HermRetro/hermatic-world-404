@@ -19,13 +19,14 @@ import { paintPiers } from './aqueduct.js'
 import { lake } from './lake.js'
 import { crystalWest, crystalEast, crystalDepth, crystalRoof, spike } from '../cave-mouths.js'
 import { wildlife } from './wildlife.js'
+import { ahead, goOn } from '../../lands/kit/paint/patience.js'
 import { sceneryWindow } from '@hermretro/hermatic-engine/core/stream'
 const S = Math.sin,
   R = Math.round
 // Each section runs from a weathered outer lip to the underside of the arch.
 // The lower shoulder sits behind the old railway door. The high end narrows
 // into the ridge, with the same bedding exposed on the snowy side.
-function arch(ctx, edge) {
+function* arch(ctx, edge) {
   const { d, hanging, tuft, rnd, rock } = brush(ctx, edge)
   const west = edge === crystalWest
   const dir = west ? 1 : -1
@@ -54,6 +55,7 @@ function arch(ctx, edge) {
   for (let i = 1; i < sections.length; i++) {
     const [a, top, base] = sections[i - 1]
     const [end, peak, lip] = sections[i]
+    yield
     for (let u = a; u < end; u++) {
       const p = (u - a) / (end - a)
       const x = edge + dir * u
@@ -85,7 +87,7 @@ function arch(ctx, edge) {
 }
 
 // Paint in world space. Adjacent chunks draw the same overhanging silhouettes.
-function hillside(a) {
+function* hillside(a) {
   const top = Math.min(...[0, 110, 220, 330, 440].map((i) => floorAt(a + i))) - 398
   const layer = canvas(span, 990),
     ctx = layer.getContext('2d')
@@ -93,9 +95,11 @@ function hillside(a) {
   const art = brush(ctx, 9000 + a)
   const { d, pine, rock, rnd, tuft } = art
   paintPiers(art, a, a + span)
+  yield
   const points = []
   // Start inside the solid shoulder so no vertical wall protrudes above the arch.
   for (let x = Math.max(a - 34, crystalWest + 48); x < Math.min(a + span + 34, crystalEast - 48); x++) {
+    if (x % 16 === 0) yield
     const y = floorAt(x)
     const depth = crystalDepth(x)
     const roof = crystalRoof(x, y, depth)
@@ -123,9 +127,10 @@ function hillside(a) {
     }
   }
   for (const edge of [crystalWest, crystalEast]) {
-    if (edge > a - 254 && edge < a + span + 254) arch(ctx, edge)
+    if (edge > a - 254 && edge < a + span + 254) yield* arch(ctx, edge)
   }
   for (let x = a; x < a + span; x++) {
+    if (x % 16 === 0) yield
     const y = floorAt(x),
       terrain = regions[regionAt(x)].terrain
     if (x >= lakeStart && x < lakeEnd) {
@@ -150,23 +155,41 @@ function hillside(a) {
       const snow = x > 0
       for (let j = 0; j < 4; j++) {
         const ax = x + j * 27
+        yield
         pine(ax, floorAt(ax) + 2, 62 + Math.abs(S(ax * 19)) * 115, ink, snow ? '#91a8c6' : '#454569')
       }
     }
   }
   return { layer, top }
 }
+// How far to both sides of the picture its country is painted before anybody sees it.
+const margin = span
+// And how far the wind moves the woods.
+const sway = 3
+// Everything of it is painted once, and what stands far beside the camera is let go.
+function kept(paint, width, far) {
+  const pictures = new Map()
+  return (from, to, more = 0) => {
+    for (const a of pictures.keys()) if (a < from - 2 * width || a > to + far) pictures.delete(a)
+    const list = []
+    for (let a = Math.floor((from - more) / width) * width; a < to + more; a += width) {
+      if (!pictures.has(a)) pictures.set(a, { a, job: paint(a), image: null })
+      list.push(pictures.get(a))
+    }
+    return list
+  }
+}
 // Keep only the strips visible through this camera, including the wind margin.
 function forest(rate, far) {
-  const strips = new Map(),
-    width = 640
-  function strip(start) {
+  const width = 640
+  function* strip(start) {
     const image = canvas(width, 249),
       ctx = image.getContext('2d')
     ctx.translate(-start, 0)
     const { pine } = brush(ctx, 8000 + start)
     const spacing = far ? 6 : 10
     for (let x = Math.floor((start - 80) / spacing) * spacing; x < start + width + 80; x += spacing) {
+      yield
       const u = x - lakeOrigin * rate
       const opening = far
         ? Math.max(1 - ramp(u, 110, 218), ramp(u, 478, 573))
@@ -185,14 +208,16 @@ function forest(rate, far) {
     }
     return image
   }
-  return (ctx, x, y, t) => {
-    const from = R(x * rate - Math.max(0, ctx.canvas.width - 460) * 0.5 * (1 - rate))
-    for (const a of strips.keys())
-      if (a < from - 2 * width || a > from + ctx.canvas.width + width) strips.delete(a)
+  const strips = kept(strip, width, width)
+  const start = (x, W) => R(x * rate - Math.max(0, W - 460) * 0.5 * (1 - rate))
+  const about = (x, W, more) => strips(start(x, W), start(x, W) + W, more)
+  const paint = (ctx, x, y, t) => {
+    const from = start(x, ctx.canvas.width)
+    const list = about(x, ctx.canvas.width, sway)
+    // Where she was set down a moment ago the woods come up once they are painted.
+    if (list.some(({ job }) => job)) return
     const wind = S(t * 1.5) + 0.65 * S(t * 0.71)
-    for (let a = Math.floor((from - 3) / width) * width; a < from + ctx.canvas.width + 3; a += width) {
-      if (!strips.has(a)) strips.set(a, strip(a))
-      const image = strips.get(a)
+    for (const { a, image } of list) {
       // Adjacent bands usually have the same whole-pixel displacement.
       // Blit them together without changing the wind animation.
       let top = 0
@@ -207,9 +232,11 @@ function forest(rate, far) {
       }
     }
   }
+  return { about, paint }
 }
+/** The country along the old road. `soon` paints it, `paint` shows it. */
 export function landscape() {
-  const cached = new Map()
+  const hills = kept(hillside, span, span)
   const drawSettlements = settlements()
   let paths
   const scenery = sceneryWindow([{ left: lakeOrigin, right: lakeEnd, top: 0, bottom: 510, build: lake }])
@@ -223,14 +250,22 @@ export function landscape() {
   }
   const far = forest(0.57, true),
     near = forest(0.79, false)
-  return (ctx, g, t, x, y, W, H) => {
+  /** Goes on for so many milliseconds, first with what is in sight and then, if they end, with what may be next. */
+  function soon(x, W, time) {
+    const limit = ahead(time)
+    for (const more of time === Infinity ? [sway] : [sway, margin])
+      for (const it of [...hills(x, x + W, more), ...near.about(x, W, more), ...far.about(x, W, more)])
+        if (!goOn(it, limit)) return
+  }
+  function paint(ctx, g, t, x, y, W, H) {
     const drift = R(52 * Math.tanh((y - 8) / 150))
-    far(ctx, x, drift, t)
-    near(ctx, x, drift * 2, t)
-    for (const [a] of cached) if (a < x - 2 * span || a > x + W + span) cached.delete(a)
-    for (let a = Math.floor(x / span) * span; a < x + W; a += span) {
-      if (!cached.has(a)) cached.set(a, hillside(a))
-      const { layer, top } = cached.get(a)
+    far.paint(ctx, x, drift, t)
+    near.paint(ctx, x, drift * 2, t)
+    for (const it of hills(x, x + W)) {
+      // She stands on them.
+      goOn(it, Infinity)
+      const { a } = it
+      const { layer, top } = it.image
       ctx.drawImage(layer, a - x, top - y)
       // Deep shafts can carry the camera below the cached hillside.
       const bottom = Math.max(0, top - y + layer.height)
@@ -253,4 +288,5 @@ export function landscape() {
     signals(g, brush(ctx), x, x + W, y, y + H, t, marker)
     ctx.restore()
   }
+  return { soon, paint }
 }

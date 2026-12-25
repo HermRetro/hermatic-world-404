@@ -7,26 +7,31 @@ export function aloud(node) {
   let leaf = null
   let last = { text: '', at: 0 }
 
-  const newest = (w) => {
-    if (w.paper) return w.paper.leaves[w.paper.leaf]
-    leaf = null
-    if (w.line && !w.line.murmur) return w.line
-    return w.beside && w.beside.until > w.time ? w.beside : null
+  const isNew = (what) => !told.has(what) && !!told.add(what)
+  function beside(w) {
+    if (!w.beside || w.beside.until <= w.time || !isNew(w.beside)) return ''
+    const { text } = w.beside
+    // She walks to and fro before the same sign.
+    if (text === last.text && Math.abs(w.time - last.at) < again) return ''
+    last = { text, at: w.time }
+    return text
   }
 
   return {
     /** Looks once whether there is something new. `spoken` is the one of the kit. */
     tell(w, spoken) {
-      const what = newest(w)
-      if (!what || what === leaf || told.has(what)) return
-      // A leaf she turns back to is read again, a line is not.
-      if (w.paper) leaf = what
-      else told.add(what)
-      const text = spoken(w)
-      // She walks to and fro before the same sign.
-      if (what === w.beside && text === last.text && Math.abs(w.time - last.at) < again) return
-      last = { text, at: w.time }
-      node.textContent = text
+      if (w.paper) {
+        // A leaf she turns back to is read again, a line is not.
+        const now = w.paper.leaves[w.paper.leaf]
+        if (now !== leaf) node.textContent = spoken(w)
+        leaf = now
+        return
+      }
+      leaf = null
+      const said = w.line && !w.line.murmur && isNew(w.line) ? spoken(w) : ''
+      // Somebody may speak while she gets something. Neither of it hides the other.
+      const text = [said, beside(w)].filter(Boolean).join(' ')
+      if (text) node.textContent = text
     },
     /** Another game begins. */
     hush() {

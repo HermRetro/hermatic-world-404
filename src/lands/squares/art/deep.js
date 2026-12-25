@@ -1,4 +1,4 @@
-import { ink, plum, violet, rose, peach, cream } from '../../../../../art/brush.js'
+import { ink, plum, violet, rose, peach, cream } from '../../../art/brush.js'
 import { print, dots } from './print.js'
 
 // Pieces cut out of the burrows, the waterworks, the undercroft and the mines.

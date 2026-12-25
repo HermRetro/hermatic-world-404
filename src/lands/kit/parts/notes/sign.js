@@ -4,8 +4,7 @@ import { emit } from '../../../../lighting/lights.js'
 import { speck } from '../../paint/raster.js'
 import { still } from '../../paint/decor.js'
 import { sizeOf } from '../../text/write.js'
-import { collect, register } from '../../text/pages.js'
-import { stuffs, sizeOfText, inscribe, mention } from './shared.js'
+import { stuffs, sizeOfText, inscribe, mention, readable } from './shared.js'
 
 const R = Math.round
 
@@ -171,7 +170,6 @@ export function sign({
   }
   const lamp = lit && look !== 'stone'
   const shines = (it, w) => lamp && (lit === true || w.on(it.land, lit))
-  const page = leaves && register({ id: more.id, title: text, look: paper, leaves: [leaves].flat() })
   return {
     ...more,
     w: wide,
@@ -192,14 +190,7 @@ export function sign({
         if (look !== 'hung' || Math.hypot(it.x - x, it.y + drop - y) > 90) return
         if (/thud|crack|roar|bell/.test(name)) it.speed += x < it.x ? 34 : -34
       },
-      ...(page && {
-        prompt: () => 'Read',
-        use(it, w) {
-          collect(w, page)
-          w.read(page)
-          return 'read'
-        },
-      }),
+      ...readable({ id: more.id, title: text, look: paper, leaves }),
       light: (it, w) => (shines(it, w) ? { x: it.x, y: topOf(it) - 6, radius: 54, hot: false } : null),
       paint(it, b, w) {
         const x = R(it.x + it.sway)
