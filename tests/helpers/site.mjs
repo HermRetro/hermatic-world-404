@@ -85,6 +85,9 @@ export async function visit(page) {
 }
 
 export async function revisit(page) {
+  // A held clock goes faster than a slow computer draws. The page answers once it has caught up; until then a
+  // reload would wait as well, and run out of patience.
+  await page.evaluate(() => {})
   await page.reload()
   return arrive(page)
 }
