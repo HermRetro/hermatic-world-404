@@ -61,7 +61,7 @@ export function being(name, hooks) {
     const h = w.hero
     it.gap = Math.hypot(h.x - it.x, h.y - 16 - (it.y - it.h / 2))
     it.fear = Math.max(0, it.fear - dt * 0.6)
-    if (it.gap < (it.shy ?? 70) && hasty(h) && !w.reeling) it.fear = Math.min(1, it.fear + dt * 6)
+    if (it.gap < (it.shy ?? 70) && hasty(h)) it.fear = Math.min(1, it.fear + dt * 6)
     step(it, w, dt)
   }
   kind.hear = (it, w, call) => {

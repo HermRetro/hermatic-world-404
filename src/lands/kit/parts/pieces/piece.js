@@ -207,6 +207,7 @@ function passengers(rows, things, tickets, more) {
       for (const one of [spec].flat(2))
         list.push({
           era: more.era,
+          page: more.page,
           ...one,
           square: [c, r],
           loose: !!one.free,
@@ -249,7 +250,7 @@ export function piece({ map, things = {}, front, window, blocked = 'stop', ...mo
     throw Error('The front of a piece has to be as large as its map')
   const tickets = {}
   const wide = rows[0].length * size
-  const { x, y, dx = 0, dy = 0, corner, era } = more
+  const { x, y, dx = 0, dy = 0, corner, era, page } = more
   // With a corner it needs no letter, and stands in the list of the land's things.
   const place = x === undefined && corner ? { x: 0, y: 0 } : x === undefined ? {} : { x, y }
   const it = {
@@ -267,10 +268,11 @@ export function piece({ map, things = {}, front, window, blocked = 'stop', ...mo
     dx: dx + (rows[0].length % 2 ? 0 : size / 2),
     dy,
   }
-  const crew = passengers(rows, things, tickets, { era })
+  const crew = passengers(rows, things, tickets, { era, page })
   const ropes = shapeOf(rows).ropes.map(([u, top, bottom]) => ({
     kind: ropeKind,
     era,
+    page,
     square: [Math.floor(u / size), bottom / size - 1],
     loose: true,
     free: true,

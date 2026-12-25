@@ -13,6 +13,7 @@ const map = Array.from({ length: 20 }, (_, r) => (r < 15 ? ':' : '#').repeat(40)
 function painted(look) {
   let clip = []
   const calls = []
+  const copies = []
   const image = { width: W, height: H }
   const ctx = new Proxy(
     {
@@ -21,6 +22,8 @@ function painted(look) {
       createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
       beginPath: () => (clip = []),
       rect: (...box) => clip.push(box),
+      // Of a painted cell: where it lands in the picture.
+      drawImage: (_, ...box) => box.length === 8 && copies.push(box.slice(4)),
     },
     { get: (own, name) => own[name] ?? (() => {}), set: () => true },
   )
@@ -43,6 +46,7 @@ function painted(look) {
     landView().paint(ctx, g, view, 1)
     return {
       calls,
+      copies,
       lamps: shining(ctx)
         .filter((l) => l.radius === 40)
         .map((l) => l.x + view.ox),
@@ -63,4 +67,15 @@ test('A backdrop may go on past the end of its land, and hides what stands there
   assert.deepEqual(calls[0], [[47360, 6404, 640, 320]])
   assert.equal(calls.length, 2)
   assert.deepEqual(lamps, [])
+})
+
+test('With `rock` it is the rock of its edge that goes on, as far as the picture and no farther', () => {
+  const past = ({ copies }) => copies.filter(([x]) => x < 48000)
+  assert.deepEqual(past(painted({})), [])
+  const { calls, copies, lamps } = painted({ beyond: { left: 640, bottom: 320, rock: true } })
+  assert.equal(calls.length, 1)
+  assert.deepEqual(lamps, [])
+  assert.ok(past({ copies }).length > 0)
+  for (const [x, y, w, h] of copies)
+    assert.ok(x >= 47720 && x + w <= 47720 + W && y >= 6350 && y + h <= 6350 + H, [x, y, w, h].join())
 })

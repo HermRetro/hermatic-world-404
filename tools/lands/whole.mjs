@@ -64,7 +64,7 @@ const [cut, wound, heavy] = [hole({}), greatHole({ art: 'seam' }), big({ art: 's
 const sails = (kind) => kind === heavy || Object.getPrototypeOf(kind) === heavy
 
 /** The names by which the world knows a thing. */
-function namesOf(it) {
+export function namesOf(it) {
   const { kind, art, name } = it
   const fire = /^fire-(\d+)$/.exec(name)?.[1]
   return [

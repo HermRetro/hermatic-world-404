@@ -75,6 +75,12 @@ function surroundings(bits, cols, rows, i) {
   return open.reduce((all, b) => all | (b & (water | air | hidden)), 0)
 }
 
+// Over a slope that lies under the open sky there is sky as well: a roof, a hump of a bridge.
+function skies({ bits, lean, cols }) {
+  for (let i = cols; i < bits.length; i++)
+    if (lean[i] && !(bits[i - cols] & solid)) bits[i] |= bits[i - cols] & air
+}
+
 function blank(cols, rows) {
   const count = cols * rows
   return {
@@ -146,6 +152,7 @@ export function sheetOf(rooms, id) {
     for (const spot of write(now, map, col, row, where)) spots.push({ ...spot, room })
   }
   for (const spot of spots) now.bits[spot.index] = surroundings(now.bits, cols, rows, spot.index)
+  skies(now)
   // A ladder or a rope beside a hidden corner is hidden with it.
   for (let i = 0; i < now.bits.length; i++) {
     if (!(now.bits[i] & climb)) continue
@@ -167,6 +174,7 @@ export function sheetOf(rooms, id) {
       }
     }
   }
+  for (const page of pages.values()) if (page !== now) skies(page)
   return { ...now, pages, spots }
 }
 

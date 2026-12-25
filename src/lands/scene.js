@@ -3,13 +3,14 @@ import { marker } from '../interiors/trail.js'
 import { beyond } from '../lighting/air.js'
 import { cover, shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
+import { fringeOf } from './kit/paint/fringe.js'
 import { leaves } from './kit/paint/leaves.js'
 import { darkness } from './kit/paint/dark.js'
+import { coverOf } from './kit/paint/sealed.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
 import { screens } from './kit/screen/index.js'
-import { air, colOf, rowOf } from './kit/tiles.js'
-import { coverOf } from './kit/world/veils.js'
+import { size, air, colOf, rowOf, leftOf, topOf } from './kit/tiles.js'
 import { heardRings } from './sound/rings.js'
 
 // Drawings of small things reach out over them, and E stands clear of that.
@@ -31,7 +32,7 @@ export function landView() {
       return rects.some(([x, y, w, h]) => {
         for (let r = rowOf(y) - row0; r <= rowOf(y + h - 1) - row0; r++)
           for (let c = colOf(x) - col0; c <= colOf(x + w - 1) - col0; c++)
-            if (bits[r * cols + c] & air) return true
+            if (c >= 0 && c < cols && bits[r * cols + c] & air) return true
         return false
       })
     })
@@ -41,6 +42,16 @@ export function landView() {
 
   const inView = (land, { ox, oy, W, H }) =>
     land.right > ox && land.left < ox + W && land.bottom > oy && land.top < oy + H
+
+  /**
+   * What of a rectangle is in sight.
+   * @param {number[]} rect
+   */
+  function meeting(rect, { ox, oy, W, H }) {
+    const [x, y, w, h] = rect
+    const [left, top] = [Math.max(x, ox), Math.max(y, oy)]
+    return [left, top, Math.min(x + w, ox + W) - left, Math.min(y + h, oy + H) - top]
+  }
 
   // Things in sight, the farthest back first.
   function near(w, { ox, oy, W, H }) {
@@ -62,12 +73,14 @@ export function landView() {
   function uncover(ctx, land, { ox, oy, W, H }, leaves) {
     for (const v of land.veils) {
       if (v.open >= 1) continue
-      const inside = ([x, y, wide, tall]) => x + wide > ox && x < ox + W && y + tall > oy && y < oy + H
-      const rects = coverOf(land, v).filter(inside)
-      if (!rects.length) continue
+      const { cols } = land.sheet
+      const squares = coverOf(land, v)
+        .map((i) => [leftOf(land.col0 + (i % cols)), topOf(land.row0 + Math.floor(i / cols))])
+        .filter(([x, y]) => x + size > ox && x < ox + W && y + size > oy && y < oy + H)
+      if (!squares.length) continue
       ctx.save()
       ctx.beginPath()
-      for (const rect of rects) ctx.rect(...rect)
+      for (const [x, y] of squares) ctx.rect(x, y, size, size)
       ctx.clip()
       ctx.globalAlpha = 1 - v.open
       cells.show(ctx, land, leaves, true)
@@ -76,9 +89,10 @@ export function landView() {
   }
 
   // The backdrop may go on past the land, so that whoever stands at its end does not see the woods of the old
-  // road beside it. Neighbours are painted afterwards and stay whole.
+  // road beside it; with `rock` it is the land's own rock that goes on. Neighbours are painted afterwards and stay
+  // whole.
   function outskirts(ctx, land, scene) {
-    if (!land.look.beyond || !land.look.backdrop) return
+    if (!land.look.beyond || !(land.look.backdrop || land.look.beyond.rock)) return
     const { left, top, right, bottom } = beyond(land)
     const rects = [
       [left, top, right - left, land.top - top],
@@ -90,6 +104,11 @@ export function landView() {
         w > 0 && h > 0 && inView({ left: x, top: y, right: x + w, bottom: y + h }, scene),
     )
     if (!rects.length) return
+    if (land.look.beyond.rock) {
+      // Painted a cell at a time, so only what is in sight.
+      const seen = rects.map((rect) => meeting(rect, scene))
+      return cells.show(ctx, land, [{ name: 'now', rects: seen }])
+    }
     within(ctx, rects)
     land.look.backdrop(ctx, scene)
     ctx.restore()
@@ -145,7 +164,9 @@ export function landView() {
       if (w !== world) cells.clear()
       world = w
       const { ox, oy } = view
-      const lands = [...w.lands.values()].filter((land) => land.sheet && inView(beyond(land), view))
+      const lands = [...w.lands.values()].filter(
+        (land) => land.sheet && [beyond(land), ...fringeOf(land)].some((part) => inView(part, view)),
+      )
       const scenes = lands.map((land) => ({ ...view, t, land, g, w, leaves: leaves(w, land, view) }))
       ctx.save()
       ctx.translate(-ox, -oy)
