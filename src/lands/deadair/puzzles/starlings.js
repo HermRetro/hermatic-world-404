@@ -26,7 +26,7 @@ export const starlings = [
         [150, 60, 26],
         [176, 22, 30],
       ],
-      under: [147.5, 25.5, 156, 32.5],
+      under: [151.7, 25.5, 156, 32.5],
     }),
   ),
   // On the first step of the way up lie feathers, by the way down stands a sign.
