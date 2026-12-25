@@ -79,10 +79,10 @@ export function search(
     if (self >= 0 && n >= 0) links[self].add(n)
   }
   const feet = (h) => (h.turned ? h.y : h.y - 1)
-  // Whole pixels. Rounded up, a place in the water could lie in the square she has just come from, and she would
-  // never get any further.
+  // Whole pixels. Rounded up, a place in the water or on a rope could lie in the square she has just come from,
+  // and she would never get any further.
   const whole = (kind, v, square) =>
-    kind === swim && square(Math.round(v)) > square(v) ? Math.floor(v) : Math.round(v)
+    kind !== stand && square(Math.round(v)) > square(v) ? Math.floor(v) : Math.round(v)
 
   // A leap into the open sky over the land comes down again.
   function leave(h) {
@@ -114,7 +114,7 @@ export function search(
       kind,
       turned: !!h.turned,
       x: whole(kind, h.x, colOf),
-      y: whole(kind, h.y, (y) => rowOf(h.turned ? y : y - 1)),
+      y: whole(kind, h.y, (y) => rowOf(kind === hang ? y - s * palms : h.turned ? y : y - 1)),
       low: h.low,
       ...held(kind, h),
     })
