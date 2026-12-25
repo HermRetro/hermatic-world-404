@@ -6,7 +6,16 @@ import { calmAt } from './places.js'
 // what the programme has behind it. The song goes out in quarters, one instrument on every channel, and only the
 // mast puts it together again.
 export const sound = {
-  air: 'dead',
+  // The hum of a set, and now and then another station.
+  air: {
+    breath: [2600, 0.4, 0.007],
+    hum: [45, 0.03],
+    small: [
+      ['static', 9, 0.45],
+      ['radio-far', 17, 0.45],
+    ],
+    music: 1,
+  },
   steps: { 1: 'snow', 2: 'wood', 3: 'metal', 4: 'snow', 5: 'grass', 6: 'wood', boards: 'metal' },
 }
 
@@ -23,7 +32,7 @@ export const airs = {
       ['behind:roll', 23, 0.6],
       ['creak', 17, 0.35],
     ],
-    music: 0.8,
+    music: 1,
   },
   // Forty sets turned to the wall. One hears all of their programmes, and understands none.
   duct: {
@@ -35,7 +44,7 @@ export const airs = {
       ['clack', 7, 0.3],
       ['behind:kettle', 41, 0.4],
     ],
-    music: 0.7,
+    music: 1,
   },
   // The low tone of a picture that is only there to be looked at.
   standby: {
@@ -47,7 +56,7 @@ export const airs = {
       ['snore', 29, 0.25],
       ['chain', 19, 0.25],
     ],
-    music: 0.8,
+    music: 1,
   },
   // Under the open sky the wires sing.
   deck: {
@@ -58,13 +67,13 @@ export const airs = {
       ['owl', 31, 0.4, 'night'],
       ['lark', 17, 0.3, 'day'],
     ],
-    music: 0.7,
+    music: 1,
   },
 }
 
 // Clarinet, piano, strings and brush, in the order of the channels.
 const parts = ['lead', 'second', 'floor', 'beat']
-const [alone, together, whole] = [0.75, 0.62, 0.9]
+const [alone, together, whole] = [1, 0.85, 1]
 export function music(w, land) {
   const channel = channelOf(land.state)
   const { x, y } = w.hero
