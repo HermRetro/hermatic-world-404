@@ -1,8 +1,9 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink } from '../../../art/brush.js'
-import { size, sill, air, water, colOf, rowOf, leftOf, topOf } from '../tiles.js'
+import { size, air, water, colOf, rowOf, leftOf, topOf } from '../tiles.js'
 import { notesOf, colorOf, markOf } from '../tunes.js'
 import { sitting, cell } from './ground.js'
+import { cellsIn, lay, leaves, lookOf, outdated } from './leaves.js'
 import { tint, speck } from './raster.js'
 
 // The page as it was before it was deleted, on the screen of a small console:
@@ -61,24 +62,25 @@ function aged(material, ease) {
 }
 
 const former = new WeakMap()
-function before(land) {
-  if (former.has(land)) return former.get(land)
-  const { look } = land
+function before(land, name) {
+  const look = lookOf(land, name)
+  if (former.has(look)) return former.get(look)
   const all = (list, ease) =>
     Object.fromEntries(Object.entries(list ?? {}).map(([name, one]) => [name, aged(one, ease)]))
   const old = Object.create(land)
   old.look = {
     ...look,
+    pages: null,
     materials: all(look.materials, matter),
     back: aged(look.back, wall),
     backs: all(look.backs, wall),
   }
-  former.set(land, old)
+  former.set(look, old)
   return old
 }
 
-function* drawn(land, x, y) {
-  const image = yield* sitting(before(land), x, y, { old: true })
+function* drawn(land, name, x, y) {
+  const image = yield* sitting(before(land, name), x, y, { page: name, old: true })
   yield
   grade(image.getContext('2d'), x, y)
   return image
@@ -147,10 +149,13 @@ export function oldPage() {
   let glass, sheet, smear, spare
   const last = { x: 0, y: 0, frame: -9 }
 
-  function cellAt(land, x, y) {
-    const key = land.id + ' ' + x + ',' + y
+  function cellAt(land, name, x, y) {
+    const key = land.id + ' ' + name + ' ' + x + ',' + y
+    const { length } = land.pages.get(name).changed
     let entry = cells.get(key)
-    if (!entry) cells.set(key, (entry = { job: drawn(land, x, y), image: null, used: 0 }))
+    if (!entry || (entry.seen < length && outdated(land, name, entry.seen, x, y, cell)))
+      cells.set(key, (entry = { job: drawn(land, name, x, y), image: null }))
+    entry.seen = length
     entry.used = frame
     return entry
   }
@@ -158,20 +163,19 @@ export function oldPage() {
     const { value, done } = entry.job.next()
     if (done) entry.image = value
   }
-  // Calls `visit(x, y)` for every painted cell of a land that touches a view.
-  function around(land, x0, y0, w, h, visit) {
-    for (let y = Math.floor((y0 - sill) / cell) * cell + sill; y < y0 + h; y += cell)
-      for (let x = Math.floor(x0 / cell) * cell; x < x0 + w; x += cell)
-        if (x + cell > land.left && x < land.right && y + cell > land.top && y < land.bottom) visit(x, y)
+
+  // What the handheld shows of a land in a view: a page and one rectangle of it after the other.
+  function* shown(w, land, x, y, wide, tall) {
+    for (const { name, rects } of leaves(w, land, { ox: x, oy: y, W: wide, H: tall }, true))
+      for (const rect of rects) yield { name, rect }
   }
 
-  function squares(land, view) {
-    const page = land.sheet.then ?? land.sheet
-    const { bits, cols, rows } = page
+  function squares(land, name, [x, y, wide, tall]) {
+    const { bits, cols, rows } = land.pages.get(name)
     const has = (c, r, bit) => c >= 0 && r >= 0 && c < cols && r < rows && bits[r * cols + c] & bit
     return (bit, paint) => {
-      for (let row = rowOf(view.y); topOf(row) < view.y + view.h; row++)
-        for (let col = colOf(view.x); leftOf(col) < view.x + view.w; col++) {
+      for (let row = rowOf(y); topOf(row) < y + tall; row++)
+        for (let col = colOf(x); leftOf(col) < x + wide; col++) {
           const c = col - land.col0
           const r = row - land.row0
           if (has(c, r, bit)) paint(leftOf(col), topOf(row), has(c, r - 1, bit))
@@ -201,7 +205,7 @@ export function oldPage() {
     return w.awake
       .filter(
         (it) =>
-          it.era !== 'now' &&
+          w.here(it, true) &&
           it !== w.carried &&
           Math.abs(it.x - view.x - view.w / 2) < view.w / 2 + 130 + it.w &&
           it.y > view.y - 60 &&
@@ -256,10 +260,11 @@ export function oldPage() {
       const limit = clock() + budget
       for (const land of w.lands.values())
         if (land.sheet)
-          around(land, x - 90, y - 90, 180, 180, (u, v) => {
-            const entry = cellAt(land, u, v)
-            while (!entry.image && clock() < limit) advance(entry)
-          })
+          for (const { name, rect } of shown(w, land, x - 90, y - 90, 180, 180))
+            cellsIn(land, rect, cell, (u, v) => {
+              const entry = cellAt(land, name, u, v)
+              while (!entry.image && clock() < limit) advance(entry)
+            })
       if (cells.size > 24)
         for (const [key, entry] of cells) if (frame - entry.used > 240) cells.delete(key)
     },
@@ -268,37 +273,43 @@ export function oldPage() {
       const { x, y } = view
       ctx.fillStyle = tones[0]
       ctx.fillRect(x, y, view.w, view.h)
-      for (const land of w.lands.values()) {
-        if (!land.sheet) continue
-        const each = squares(land, view)
-        const drift = Math.floor(x * 0.5)
-        each(air, (u, v) =>
-          ctx.drawImage(
+      const parts = []
+      for (const land of w.lands.values())
+        if (land.sheet)
+          for (const part of shown(w, land, x, y, view.w, view.h)) parts.push({ land, ...part })
+      const drift = Math.floor(x * 0.5)
+      for (const { land, name, rect } of parts) {
+        squares(
+          land,
+          name,
+          rect,
+        )(air, (u, v) =>
+          lay(
+            ctx,
             clouds(),
-            mod(u - drift, heaven.w),
-            mod(v - Math.floor(y * 0.6), heaven.h),
-            size,
-            size,
             u,
             v,
             size,
-            size,
+            rect,
+            mod(u - drift, heaven.w),
+            mod(v - Math.floor(y * 0.6), heaven.h),
           ),
         )
-        around(land, x, y, view.w, view.h, (u, v) => {
-          const entry = cellAt(land, u, v)
+        cellsIn(land, rect, cell, (u, v) => {
+          const entry = cellAt(land, name, u, v)
           while (!entry.image) advance(entry)
-          ctx.drawImage(entry.image, u, v)
+          lay(ctx, entry.image, u, v, cell, rect)
         })
       }
       moving(ctx, w, view, t)
-      for (const land of w.lands.values())
-        if (land.sheet)
-          squares(land, view)(water, (u, v, below) =>
-            ctx.drawImage(ripples(), flowing(t), below ? size : 0, size, size, u, v, size, size),
-          )
+      for (const { land, name, rect } of parts)
+        squares(
+          land,
+          name,
+          rect,
+        )(water, (u, v, below) => lay(ctx, ripples(), u, v, size, rect, flowing(t), below ? size : 0))
       for (const it of w.awake) {
-        const pool = it.era !== 'now' && !it.kind.paintsWater && it.kind.pool?.(it, w)
+        const pool = w.here(it, true) && !it.kind.paintsWater && it.kind.pool?.(it, w)
         if (pool) flood(ctx, view, pool, t)
       }
       ctx.drawImage(lattice(), x, y)

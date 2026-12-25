@@ -4,6 +4,7 @@ import { walk, footingAt, sense } from './body.js'
 import { rewind, remember } from './rewind.js'
 import { createGear } from './gear/index.js'
 import { bits } from './bits.js'
+import { changes } from './world/changes.js'
 import { kept } from './world/kept.js'
 import { light, dusk } from './world/light.js'
 import { moving } from './world/moving.js'
@@ -21,7 +22,7 @@ import { words, leaf } from './world/words.js'
  */
 export function createWorld(outside) {
   const w = {
-    plane: plane(outside),
+    plane: null,
     lands: new Map(),
     // Everything found, opened or mended for good, by name.
     found: new Set(),
@@ -53,7 +54,9 @@ export function createWorld(outside) {
     event: undefined,
     reduced: false,
   }
-  for (const part of [kept, things, signals, words, water, light, moving, reach, veils, sky]) part(w)
+  w.plane = plane(w, outside)
+  const parts = [kept, things, signals, words, water, light, moving, reach, veils, changes, sky]
+  for (const part of parts) part(w)
 
   w.gear = createGear(w)
   const flying = bits()
@@ -132,6 +135,7 @@ export function createWorld(outside) {
     }
     w.waken(h)
     w.gather()
+    w.settle()
     if (w.rewinding) {
       w.rewinding(dt)
       return w.event
@@ -144,7 +148,7 @@ export function createWorld(outside) {
     }
     w.kindle()
     for (const land of w.lands.values()) land.def.step?.(land, w, dt)
-    if (!w.held) for (const it of w.awake) it.kind.step?.(it, w, dt)
+    if (!w.held) for (const it of w.awake) if (w.sideOf(it)) it.kind.step?.(it, w, dt)
     if (h.ride) w.held || h.ride.step(h, input, dt)
     // The ropes and vines of the old trails take her up by themselves.
     else if (!h.climbing) {

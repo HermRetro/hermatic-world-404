@@ -2,12 +2,16 @@ import { brush } from '../art/brush.js'
 import { marker } from '../interiors/trail.js'
 import { shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
+import { leaves } from './kit/paint/leaves.js'
 import { darkness } from './kit/paint/dark.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
 import { screens } from './kit/screen/index.js'
 import { size, air, colOf, rowOf, leftOf, topOf } from './kit/tiles.js'
 import { heardRings } from './sound/rings.js'
+
+// Drawings of small things reach out over them, and E stands clear of that.
+const tiny = 28
 
 // Draws every land the camera can see, in the same coordinates and under the
 // same light as the old trails.
@@ -17,16 +21,17 @@ export function landView() {
   const wrong = screens()
   const pools = new WeakMap()
 
-  function outdoors(land, view) {
-    const { sheet, col0, row0 } = land
-    const { bits, cols, rows } = sheet
-    const c0 = Math.max(0, colOf(view.ox) - col0)
-    const c1 = Math.min(cols - 1, colOf(view.ox + view.W) - col0)
-    const r0 = Math.max(0, rowOf(view.oy) - row0)
-    const r1 = Math.min(rows - 1, rowOf(view.oy + view.H) - row0)
-    for (let r = r0; r <= r1; r++)
-      for (let c = c0; c <= c1; c++) if (bits[r * cols + c] & air) return true
-    return false
+  // Whether open air shows anywhere on the pages in sight.
+  function outdoors({ pages, col0, row0 }, leaves) {
+    return leaves.some(({ name, rects }) => {
+      const { bits, cols } = pages.get(name)
+      return rects.some(([x, y, w, h]) => {
+        for (let r = rowOf(y) - row0; r <= rowOf(y + h - 1) - row0; r++)
+          for (let c = colOf(x) - col0; c <= colOf(x + w - 1) - col0; c++)
+            if (bits[r * cols + c] & air) return true
+        return false
+      })
+    })
   }
 
   const inView = (land, { ox, oy, W, H }) =>
@@ -39,7 +44,7 @@ export function landView() {
       .filter(
         (it) =>
           it !== w.carried &&
-          it.era !== 'then' &&
+          w.here(it, false) &&
           it.x > ox - 160 - it.w &&
           it.x < ox + W + 160 + it.w &&
           it.y > oy - 120 &&
@@ -49,7 +54,7 @@ export function landView() {
       .sort((a, b) => layer(a) - layer(b))
   }
 
-  function uncover(ctx, land, view) {
+  function uncover(ctx, land, view, leaves) {
     const { ox, oy, W, H } = view
     for (const v of land.veils) {
       if (v.open >= 1) continue
@@ -67,14 +72,14 @@ export function landView() {
       for (const [x, y] of squares) ctx.rect(x - 5, y - 5, size + 10, size + 10)
       ctx.clip()
       ctx.globalAlpha = 1 - v.open
-      cells.show(land, view, ' cover ', (image, x, y) => ctx.drawImage(image, x, y), 0)
+      cells.show(ctx, land, leaves, true)
       ctx.restore()
     }
   }
 
   function ground(ctx, land, scene) {
     const { look } = land
-    if (look.backdrop && outdoors(land, scene)) {
+    if (look.backdrop && outdoors(land, scene.leaves)) {
       ctx.save()
       ctx.beginPath()
       ctx.rect(land.left, land.top, land.right - land.left, land.bottom - land.top)
@@ -82,17 +87,29 @@ export function landView() {
       look.backdrop(ctx, scene)
       ctx.restore()
     }
-    const page = scene.w.oldWorld ? ' old ' : ' '
-    cells.show(land, scene, page, (image, x, y) => ctx.drawImage(image, x, y))
+    cells.show(ctx, land, scene.leaves)
+    cells.expect(land, scene.leaves, scene)
     look.life?.(ctx, scene)
+  }
+
+  function within(ctx, rects) {
+    ctx.save()
+    ctx.beginPath()
+    for (const rect of rects) ctx.rect(...rect)
+    ctx.clip()
   }
 
   function water(ctx, land, scene) {
     if (!pools.has(land)) pools.set(land, waters(land.look.water))
     const wet = pools.get(land)
-    wet.still(ctx, land, scene, scene.t)
+    for (const { name, rects } of scene.leaves) {
+      if (scene.leaves.length > 1) within(ctx, rects)
+      wet.still(ctx, { ...land, sheet: land.pages.get(name) }, scene, scene.t)
+      if (scene.leaves.length > 1) ctx.restore()
+    }
     for (const it of scene.w.awake) {
-      const pool = it.land === land && !it.kind.paintsWater && it.kind.pool?.(it, scene.w)
+      const mine = it.land === land && !it.kind.paintsWater && scene.w.here(it, false)
+      const pool = mine && it.kind.pool?.(it, scene.w)
       if (pool) wet.pool(ctx, pool, scene.t)
     }
   }
@@ -104,20 +121,20 @@ export function landView() {
       const w = g.wild
       const { ox, oy } = view
       const lands = [...w.lands.values()].filter((land) => land.sheet && inView(land, view))
-      const scene = (land) => ({ ...view, t, land, g, w })
+      const scenes = lands.map((land) => ({ ...view, t, land, g, w, leaves: leaves(w, land, view) }))
       ctx.save()
       ctx.translate(-ox, -oy)
       const b = brush(ctx)
-      for (const land of lands) ground(ctx, land, scene(land))
+      for (const scene of scenes) ground(ctx, scene.land, scene)
       const things = near(w, view)
       for (const it of things) it.kind.paint?.(it, b, w, t)
-      for (const land of lands) water(ctx, land, scene(land))
+      for (const scene of scenes) water(ctx, scene.land, scene)
       for (const it of things) it.kind.over?.(it, b, w, t)
-      for (const land of lands) uncover(ctx, land, view)
+      for (const { land, leaves } of scenes) uncover(ctx, land, view, leaves)
       w.gear.paint(b, t, ctx)
       w.bits.paint(b)
       ctx.restore()
-      wrong(ctx, g, view, lands.map(scene), things)
+      wrong(ctx, g, view, scenes, things)
       if (w.dark > 0.02) {
         // A little of the room answers her wherever she is.
         const own = { x: g.hero.x - ox, y: g.hero.y - 18 - oy, radius: 40, power: 0.5 }
@@ -145,7 +162,8 @@ export function landView() {
       // Whoever is speaking has the plate over them; E goes on with it.
       if (target && w.line?.it !== target.it) {
         const { it } = target
-        marker(b, it.x + (it.kind.sign?.x ?? 0), it.y - it.h - 14 + (it.kind.sign?.y ?? 0), t, true)
+        const { x = 0, y = Math.min(0, it.h - tiny) } = it.kind.sign ?? {}
+        marker(b, it.x + x, it.y - it.h - 14 + y, t, true)
       }
       ctx.restore()
       words(ctx, w, view, t)

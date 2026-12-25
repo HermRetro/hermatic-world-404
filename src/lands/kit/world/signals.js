@@ -25,6 +25,20 @@ export function signals(w) {
   w.keep = (it) => w.found.add(it.id)
   w.kept = (it) => w.found.has(it.id)
 
-  /** A thing with `era: 'then'` is only there on the old page, one with `era: 'now'` only outside it. */
-  w.here = (it) => !it.era || (it.era === 'then') === !!w.hero?.old
+  /**
+   * Whether a thing is there for somebody who looks at today or, with `old`, through the handheld. One with
+   * `era: 'then'` is only on the old page, one with `era: 'now'` only outside it, and one with `page`, a name
+   * or several, only while its own place shows such a page.
+   */
+  w.here = (it, old = !!w.hero?.old) => {
+    if (it.era && (it.era === 'then') !== old) return false
+    return !it.page || [it.page].flat().includes(w.plane.showing(it.land, it.x, it.y - 4, old))
+  }
+
+  /** On which side of the handheld a thing is: `now`, `then`, `both`, or null where it is not there at all. */
+  w.sideOf = (it) => {
+    if (!it.page) return it.era ?? 'both'
+    const now = w.here(it, false)
+    return w.here(it, true) ? (now ? 'both' : 'then') : now ? 'now' : null
+  }
 }

@@ -96,6 +96,8 @@ window.studio = {
     game.warp++
     paint(game, 0, null)
   },
+  /** The running world itself, for a script that wants to change something and look again. */
+  world: () => game.wild,
   where: () => ({ x: game.hero.x, y: game.hero.y, land: game.land, vx: game.hero.vx, vy: game.hero.vy }),
   /** The whole land on one sheet, without her in it. */
   sheet(id, scale = 0.5, area = null) {

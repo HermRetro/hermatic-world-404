@@ -67,7 +67,7 @@ test('Every row of the wrong length is named at once', () => {
 })
 
 test('Signs and letters have to mean something', () => {
-  assert.deepEqual(places(one(map([7, 9, '*'])), 'sign'), [[7, 9, true]])
+  assert.deepEqual(places(one(map([7, 9, ';'])), 'sign'), [[7, 9, true]])
   assert.deepEqual(places(one(map([7, 17, 'a'])), 'letter'), [[7, 17, true]])
   assert.deepEqual(places(one(map(), { a: { kind: lamp } }), 'letter'), [[0, 0, true]])
   const look = { materials: { 1: {} } }

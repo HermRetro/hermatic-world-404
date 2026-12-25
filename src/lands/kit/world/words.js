@@ -13,7 +13,7 @@ export function words(w) {
     w.noise(name, x, y, { range: range * 1.4 })
     w.rings.push({ name, x, y, range, at: w.time })
     for (const it of w.awake) {
-      if (it === by || !it.kind.hear) continue
+      if (it === by || !it.kind.hear || !w.sideOf(it)) continue
       if (Math.hypot(it.x - x, it.y - it.h / 2 - y) <= range + (it.keen ?? 0))
         it.kind.hear(it, w, { name, x, y, by })
     }
