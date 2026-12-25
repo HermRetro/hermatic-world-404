@@ -162,9 +162,16 @@ async function main() {
   let bad = 0
   try {
     await desk.open({ ...start, x: 0, y: 0 })
-    const rooms = (await desk.rooms(land)).filter(({ at }) => !wanted || wanted.includes(String(at)))
+    const all = await desk.rooms(land)
+    const rooms = all.filter(({ at }) => !wanted || wanted.includes(String(at)))
+    const away = (room) => (one) => Math.hypot(one.x - room.x, one.y - room.y)
     for (const room of rooms) {
-      await desk.open({ ...start, x: room.x, y: room.y })
+      // Where there is only air she waits in the nearest room with a floor, and the camera goes alone.
+      const near = away(room)
+      const floors = all.filter(({ falls }) => !falls).sort((a, b) => near(a) - near(b))
+      const { x, y } = (room.falls && floors[0]) || room
+      await desk.open({ ...start, x, y })
+      if (room.falls && floors[0]) await desk.look(room.x, room.y)
       const frames = await desk.page.evaluate(watch, [Number(values.seconds), across, down])
       const found = verdict(frames)
       if (!found) continue

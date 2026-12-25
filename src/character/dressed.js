@@ -1,4 +1,4 @@
-import { arm, leg, pace, stand } from './stances.js'
+import { arm, leg, pace, stand, walking } from './stances.js'
 import { garments } from './wardrobe.js'
 
 // Her ordinary frames, her climb and her push are finished pictures. To put something on over them she
@@ -44,9 +44,12 @@ const airborne = {
 // Running and jumping are whole drawings with her own boots on. In others she runs on legs that are drawn
 // one by one.
 function afoot({ stride: [kind, n], arms }) {
+  const plain = kind === 'run' ? walking('', n / 8) : stand()
   const { bob, legs } =
-    kind === 'run' ? pace(n / 8) : { bob: kind === 'land' ? 2 : 0, legs: airborne[kind] }
-  return { ...stand(), crownAt: [-1, bob], chest: [0, bob], arms, legs: legs ?? stand().legs, sway: 1 }
+    kind === 'run' ? pace(n / 8) : { bob: kind === 'land' ? 2 : 0, legs: airborne[kind] ?? plain.legs }
+  // With nothing in her hands the whole drawing has no arms of its own to give.
+  const own = arms.length ? arms : plain.arms
+  return { ...stand(), crownAt: [-1, bob], chest: [0, bob], arms: own, legs, sway: 1 }
 }
 
 /** The same pose with a land's garment over it. */
