@@ -1,3 +1,4 @@
+import { below } from './below.js'
 import { cupboard } from './cupboard.js'
 import { hours } from './hour.js'
 import { lantern } from './lantern.js'
@@ -10,4 +11,17 @@ import { stall } from './stall.js'
 import { theatre } from './theatre.js'
 
 // What can be found out here. The numbers are those of the plan of this land.
-export const puzzles = [hours, lesson, lowlight, post, stall, round, lantern, cupboard, shelf, theatre]
+export const puzzles = [
+  hours,
+  below,
+  lesson,
+  lowlight,
+  post,
+  stall,
+  round,
+  lantern,
+ 
+  cupboard,
+  shelf,
+  theatre,
+]

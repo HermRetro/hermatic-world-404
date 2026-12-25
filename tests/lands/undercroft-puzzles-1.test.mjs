@@ -390,3 +390,76 @@ test('5: Six letters make a bag, and the next ones come when two have arrived', 
   world.run('', 900, () => mouse.goal && mouse.waits > 0.5)
   assert.equal(mouse.goal?.who, 'osa', String(desk.misses.osa))
 })
+
+// ---- 1. The door in the ceiling
+
+test('1: The front door of Number 5 opens under her feet, stays open, and the bell rope leads back', () => {
+  const world = play(86, 22, 'right:20 :20')
+  const { h, w } = world
+  assert.equal(w.target(h)?.label, 'Open')
+  world.more('use:1 :120')
+  assert.equal(rowOf(h.y), 36, where(h))
+  const later = again(world, 88, 36)
+  assert.ok(later.on('front-door'))
+  later.run('right', 60, () => Math.abs(later.h.x - at(89, 0).x) < 5)
+  // It ends over her head; a jump gets hold of it.
+  later.more('jump+up:30 up:260 left+jump:20 left:20 :40')
+  assert.equal(where(later.h).split(',')[1], '22', where(later.h))
+})
+
+// ---- 3. The dry bath
+
+const shaft = (world) => {
+  world.run('use+down', 200, () => rowOf(world.h.y) >= 63)
+  return world.more('use+left+jump:20 use+left:60')
+}
+
+test('3: Water holds her up only today: down the shaft, off the ladder and into the cellar, and out again', () => {
+  const world = play(24, 56, 'use:60 use+right:180', screen)
+  const { h } = world
+  assert.ok(h.old && !h.swimming)
+  shaft(world)
+  assert.equal(rowOf(h.y), 63, where(h))
+  // Half in the wall of today the screen will not shut, until she has gone a step further.
+  world.more(':20 left:20 :40')
+  assert.ok(!h.old && colOf(h.x) >= 22 && colOf(h.x) <= 27, where(h))
+  // Three soaps slip out of her hand, and then nothing stands between her and the screen.
+  for (let n = 0; n < 9; n++) {
+    world.run(n % 2 ? 'left' : 'right', 40, () => world.w.target(h)?.label === 'Take')
+    if (world.w.target(h)?.label === 'Take') world.more('use:1 :50')
+  }
+  assert.ok(world.land.things.filter((one) => one.name.startsWith('soap-')).every((one) => one.loose && one.y === at(0, 63).y)) // prettier-ignore
+  world.more('use:60 use+right:160')
+  assert.ok(h.old && rowOf(h.y) > 66, where(h))
+  world.more(':60')
+  assert.ok(!h.old)
+})
+
+test('3: From the surface over the shaft she falls all the way into the tower, unhurt', () => {
+  const world = play(29, 50, 'use:240', screen)
+  assert.equal(where(world.h), '29,73 then')
+  world.more(':30 left:60')
+  assert.ok(!world.h.old && !world.h.rewound)
+})
+
+test('3: Letting go anywhere in the dry pool she only swims', () => {
+  const world = play(24, 56, 'use:60 use+left:40 :20', screen)
+  assert.ok(!world.h.old && world.h.swimming)
+})
+
+// ---- 4. The well
+
+test('4: Old water carries her up from the lane, and out on either side', () => {
+  for (const side of ['left', 'right']) {
+    const world = play(83, 56, 'use:60', screen)
+    assert.ok(world.h.old && world.h.swimming)
+    world.more(`use+up:300 use+${side}+jump:20 use+${side}:60`)
+    assert.equal(rowOf(world.h.y), 36, where(world.h))
+    assert.ok(world.h.old && (side === 'left' ? colOf(world.h.x) < 82 : colOf(world.h.x) > 85))
+  }
+})
+
+test('4: Whoever lets go in the well stands in the lane again', () => {
+  const world = play(83, 56, 'use:60 use+up:100 :120', screen)
+  assert.equal(where(world.h), '83,56')
+})

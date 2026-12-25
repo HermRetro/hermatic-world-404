@@ -46,7 +46,7 @@ const elsewhere = [
       when: (w) => w.on(null, 'undercroft/lift') || w.hero.y > under,
     }),
   ),
-  at(88, 55, moleStop({ stop: 'undercroft', side: -1 })),
+  at(78, 55, moleStop({ stop: 'undercroft', side: -1 })),
 ]
 
 const lids = [
