@@ -51,6 +51,26 @@ test('Fronts cross zones, accumulate snow and wet ground and reveal every phenom
   assert.equal(climate(61, 1, { weather: 'fog' }, { weather: 'storm' }).weather, 'storm')
 })
 
+test('A rainbow belongs to the day and comes and goes slowly', () => {
+  const strength = (seconds, i) => {
+    const c = climate(seconds, i)
+    if (c.event !== 'rainbow') return 0
+    assert.ok(c.night < 0.2, `a rainbow at ${c.hour}`)
+    return c.power
+  }
+  let brightest = 0
+  for (const i of [0, 1, 2, 3]) {
+    let before = 0
+    for (let seconds = 0; seconds < dayLength * 3; seconds += 0.25) {
+      const now = strength(seconds, i)
+      assert.ok(Math.abs(now - before) < 0.125, `${before} to ${now} at ${seconds} over ${i}`)
+      before = now
+      brightest = Math.max(brightest, now)
+    }
+  }
+  assert.ok(brightest > 0.9)
+})
+
 test('Rain and snow stay above ground and out of interiors, including on ultrawide displays', () => {
   const g = newGame()
   const b = new Batch()

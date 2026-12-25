@@ -48,18 +48,28 @@ function bands(ctx, c, W, y0) {
   ctx.drawImage(sky, 0, 0)
   return colors
 }
+const stripes = ['#f48a75', '#ffbe70', '#fff294', '#85e09d', '#72ceee', '#b198ff']
+// Row by row, each stripe from its outer edge to the next one, so that no pixel is covered twice and it stays light.
+function rainbow(d, x, y, r) {
+  for (let j = 0; j < r; j++) {
+    const widths = Array.from({ length: 7 }, (_, i) =>
+      R(Math.sqrt(Math.max(0, (r - i * 3) ** 2 - j * j))),
+    )
+    for (const [i, color] of stripes.entries()) {
+      const wide = widths[i] - widths[i + 1]
+      if (!wide) continue
+      d(color, x - widths[i], y - j, wide)
+      d(color, x + widths[i + 1], y - j, wide)
+    }
+  }
+}
 function phenomena(ctx, c, t, W, y0, reduced) {
   const { event, power } = c
   const d = pixels(ctx)
   ctx.save()
   if (event === 'rainbow') {
-    const colors = ['#f48a75', '#ffbe70', '#fff294', '#85e09d', '#72ceee', '#b198ff']
     ctx.globalAlpha = power * 0.44
-    for (let i = 0; i < 6; i++)
-      for (let j = 0; j < 450; j++) {
-        const r = y0 * 0.67 - i * 3
-        d(colors[i], W * 0.6 + Math.cos(j / 143) * r, y0 - 24 - S(j / 143) * r, 3, 3)
-      }
+    rainbow(d, R(W * 0.6), y0 - 24, R(y0 * 0.67))
   }
   if (event === 'aurora') {
     ctx.globalAlpha = power * 0.32

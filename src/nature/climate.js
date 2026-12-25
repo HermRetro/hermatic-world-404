@@ -84,7 +84,10 @@ export function climate(seconds, index, zone = {}, preview = {}, distance = inde
       power = amount
     }
   }
-  if (wet > 0 && !rain && night < 0.5) show('rainbow', wet)
+  // It rises in the first seconds after the rain, needs the sun, and is gone before anything else takes the sky.
+  const eclipse = day % 3 === 1 ? windowAt(hour, 11.45, 12.55) : 0
+  const free = 1 - Math.max(windowAt(hour, 6.65, 7.6), eclipse)
+  if (!rain) show('rainbow', wet * ramp(p, 0, 0.08) * (1 - ramp(night, 0.03, 0.16)) * free)
   if (index === 0) {
     show('swarm', windowAt(hour, 19, 21.6))
     show('white-stag', windowAt(hour, 5.4, 6.4))
