@@ -8,6 +8,31 @@ const R = Math.round,
   S = Math.sin,
   C = Math.cos,
   abs = Math.abs
+/** The middle of the mill's sails in the world. */
+export const hub = { x: 2150 + lakeOrigin, y: ground(2150) - 88 }
+/** The four sails of the mill round `x, y`, the first of them turned by `angle`. */
+export function sails({ d, line, disk }, x, y, angle) {
+  for (let j = 0; j < 4; j++) {
+    const a = angle + j * Math.PI * 0.5,
+      dx = C(a),
+      dy = S(a)
+    for (let k = 0; k <= 73; k++) {
+      const u = x + dx * k,
+        v = y + dy * k
+      if (k >= 19) {
+        const w = (k - 17) * 0.18 + 5
+        line(k % 9 ? '#ffcc8d' : '#c27664', u, v, u + dy * w, v - dx * w, 2)
+        d('#a65658', u + dy * w, v - dx * w, 2, 2)
+      }
+      d(ink, u - 1, v - 1, 4, 4)
+      d(rose, u, v, 2, 2)
+    }
+  }
+  disk(ink, x, y, 7)
+  disk(rose, x, y, 5)
+  disk(peach, x, y, 3)
+}
+
 export function lakeLife(lanterns, grass, flowers, drips = []) {
   return (ctx, g, t, x, W) => {
     const { d, line, disk } = brush(ctx)
@@ -17,29 +42,6 @@ export function lakeLife(lanterns, grass, flowers, drips = []) {
     const player = g.hero.x - lakeOrigin,
       dir = g.hero.dir,
       rest = g.quiet
-    function sails(t) {
-      let x = 2150,
-        y = ground(x) - 88
-      for (let j = 0; j < 4; j++) {
-        let a = t * 0.42 + j * Math.PI * 0.5,
-          dx = C(a),
-          dy = S(a)
-        for (let k = 0; k <= 73; k++) {
-          let u = x + dx * k,
-            v = y + dy * k
-          if (k >= 19) {
-            let w = (k - 17) * 0.18 + 5
-            line(k % 9 ? '#ffcc8d' : '#c27664', u, v, u + dy * w, v - dx * w, 2)
-            d('#a65658', u + dy * w, v - dx * w, 2, 2)
-          }
-          d(ink, u - 1, v - 1, 4, 4)
-          d(rose, u, v, 2, 2)
-        }
-      }
-      disk(ink, x, y, 7)
-      disk(rose, x, y, 5)
-      disk(peach, x, y, 3)
-    }
     function fox(x, y, t) {
       const pal = { o: '#e68256', r: '#b24b48', w: '#ffedbb', k: '#11152b', b: '#76374c' }
       const near = abs(player - x) < 84
@@ -185,7 +187,7 @@ export function lakeLife(lanterns, grass, flowers, drips = []) {
         )
       }
     }
-    if (right > 2060 && x < 2240) sails(t)
+    if (right > 2060 && x < 2240) sails({ d, line, disk }, hub.x - lakeOrigin, hub.y, t * 0.42)
     if (right > 2400 && x < 2441) flag(t)
     if (x < 2290 && right > 2258) fox(2260, ground(2260), t)
     if (c.night < 0.5 && c.rain < 0.2) butterflies(t)
