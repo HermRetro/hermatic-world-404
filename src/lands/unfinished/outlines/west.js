@@ -149,6 +149,7 @@ export const west = [
   // 3. A hole for a mouse in the side of the plan chest.
   drawn({
     id: 'mouse-hole',
+    beside: -14,
     ring: [55, 52],
     upon: true,
     parts: [

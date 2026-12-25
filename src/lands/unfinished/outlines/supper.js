@@ -59,6 +59,7 @@ export const supper = [
   // Round shoulders and two dots for eyes. Once there is ink, Maybe is somebody who sits there.
   drawn({
     id: 'somebody',
+    beside: 24,
     ring: [168, 33],
     sets: 'somebody',
     // Whoever has a stall is not to be rubbed out by mistake.

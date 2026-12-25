@@ -72,3 +72,30 @@ test('Pinned down the square asks for nothing, and the pin answers from its whol
   assert.ok(w.on(land, 'pin'))
   assert.equal(w.target(h)?.it.name, 'big')
 })
+
+test('She leaves room for the duck, the mouse hole and Maybe as the ink rises', () => {
+  for (const [col, row, name, offset] of [
+    [10, 54, 'duck-lines', -27],
+    [55, 54, 'mouse-hole', -14],
+    [168, 36, 'somebody', 24],
+  ]) {
+    const { w, h, run, thing } = begin(col, row, { found: ['item:ink'] })
+    const drawing = thing(name)
+    assert.equal(w.target(h)?.it.name, name)
+    run('use', 1)
+    run('', 40)
+    assert.equal(drawing.turn, 'in')
+    assert.equal(h.x - drawing.home.x, offset, name)
+    assert.equal(h.y, at(col, row).y)
+    assert.ok(h.ground)
+  }
+})
+
+test('Walking away interrupts the step beside the drawing', () => {
+  const { h, run, thing } = begin(168, 36, { found: ['item:ink'] })
+  run('use', 1)
+  run('left', 8)
+  run('', 40)
+  assert.ok(h.x < thing('somebody').home.x)
+  assert.equal(thing('somebody').turn, 'in')
+})

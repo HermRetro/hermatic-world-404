@@ -1,3 +1,4 @@
+import { fits, footingAt } from '../../kit/body.js'
 import { drain, outline, outlined, pour } from '../../kit/parts/instruments/index.js'
 import { takeOut, owns } from '../../kit/parts/instruments/hand.js'
 import { entrust, holderOf, release } from '../../kit/parts/loads/load.js'
@@ -137,6 +138,22 @@ const upon = (picture) => ({
   near: (it, b, w, t) => !it.outline.real && picture.paint(it, b, w, t),
 })
 
+// A small drawing disappears behind her if she pours right on top of it.
+// She steps back only on level ground and gives way as soon as she moves herself.
+function stepBack(it, w) {
+  const h = w.hero
+  if (it.turn !== 'in' || !h.ground || h.vx || h.low || h.hold || h.ride) return false
+  const gap = h.x - it.home.x
+  if (Math.abs(gap) >= Math.abs(it.beside)) return false
+  const way = Math.sign(it.beside)
+  const x = Math.round(h.x) + way
+  const y = Math.round(h.y)
+  if (!fits(w, h, x, y) || !footingAt(w, h, x, y)) return false
+  h.x = x
+  h.dir = -way
+  return true
+}
+
 const kind = {
   ...outlined,
   reach: 40,
@@ -150,6 +167,7 @@ const kind = {
     outlined.start(it, w)
     it.cup = { kind: cup, land: it.land, ring: it, has: null }
     it.blank = true
+    it.backing = false
     // What was filled is there from the first moment, before anybody can fall through it.
     const { fills } = it.land.kept
     it.real = fills.some((one) => one.startsWith(it.name + '<'))
@@ -182,6 +200,7 @@ const kind = {
         h.carry = false
       }
       fill(it, w, one)
+      it.backing = !!it.beside
       return 'operate'
     }
     if (carried) {
@@ -198,6 +217,7 @@ const kind = {
     takeOut(it, w, 'ink', 0.9)
     it.land.kept.good = [...it.land.kept.good, it.name]
     pour(it, w)
+    it.backing = !!it.beside
     return 'operate'
   },
   step(it, w) {
@@ -210,6 +230,7 @@ const kind = {
     it.held = !!has(it)
     const was = it.real
     outlined.step(it, w)
+    if (it.backing) it.backing = stepBack(it, w)
     if (it.real !== was) write(it)
     const flying = it.mouth && !has(it) && !it.real && !it.turn && w.meets(it) && catches(it, w)
     if (flying) fill(it, w, flying)
@@ -224,6 +245,7 @@ const kind = {
  * - `along` names of things that are only there while it is real
  * - `seen(it, w)` whether its lines can be seen now. Its ring answers all the same
  * - `upon` it is drawn on the cover of a hidden corner and has to lie over that
+ * - `beside` where to stand while pouring, in pixels from the middle of a small drawing
  * - `quiet` a signal: while it is on, the ring offers nothing, since somebody else answers there
  * - `last` it answers only where nothing else does
  * - `not` the outline that cannot be real at the same time, unless the same ink has filled both

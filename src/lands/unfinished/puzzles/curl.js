@@ -10,6 +10,7 @@ export const curl = [
   at(10, 53, duck({ id: 'duck', lines: 'duck-lines' })),
   drawn({
     id: 'duck-lines',
+    beside: -27,
     ...plumage,
     mouth: crown,
     alive: true,
