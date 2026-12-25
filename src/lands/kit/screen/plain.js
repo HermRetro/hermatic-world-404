@@ -70,13 +70,17 @@ export function plain() {
     ctx.globalAlpha = 0.6 * hush
     lay(ctx, sheetOf([...one.air, ...grain]), -moved[0], -moved[1])
     ctx.globalAlpha = 1
-    for (const { x, y, r } of one.clear)
+    const copy = (x, y, w, h) => w > 0 && h > 0 && ctx.drawImage(picture, x, y, w, h, x, y, w, h)
+    for (const { left, top, right, bottom } of one.clear.filter((place) => 'left' in place)) {
+      const [x, y] = [Math.max(0, left - ox), Math.max(0, top - oy)]
+      copy(x, y, Math.min(picture.width, right - ox) - x, Math.min(picture.height, bottom - oy) - y)
+    }
+    for (const { x, y, r } of one.clear.filter((place) => 'r' in place))
       for (let v = Math.floor((y - r) / 8) * 8; v < y + r; v += 8) {
         const half = Math.sqrt(Math.max(0, r * r - (v + 4 - y) ** 2))
         const from = Math.max(0, Math.round((x - half) / 8) * 8 - ox)
         const to = Math.min(picture.width, Math.round((x + half) / 8) * 8 - ox)
-        if (to > from && v >= oy)
-          ctx.drawImage(picture, from, v - oy, to - from, 8, from, v - oy, to - from, 8)
+        if (v >= oy) copy(from, v - oy, to - from, 8)
       }
   }
   return (picture, one, view, come) => {
