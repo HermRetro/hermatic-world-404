@@ -3,7 +3,27 @@
 const room = { width: 640, height: 320 }
 
 // Only these can be fetched and raised. The others are empty still, and rock stands in their place.
-const built = new Set(['burrows'])
+const built = new Set([
+  'burrows',
+  'waterworks',
+  'undercroft',
+  'mines',
+  'clockwork',
+  'canopy',
+  'marsh',
+  'harbour',
+  'edge',
+  'sleeper',
+  'overflow',
+  'underside',
+  'seam',
+  'still',
+  'unfinished',
+  'samehill',
+  'thumbnail',
+  'deadair',
+  'blank',
+])
 
 // Far ends of rides, where the land that made them has to be there as well: [x, y] of a stop.
 const reaches = {
@@ -30,6 +50,11 @@ const reaches = {
     [7790, -693],
     [6232, -1388],
     [11272, 228],
+  ],
+  // The hole and the button in the floor of the burrows, and the plughole of the works.
+  overflow: [
+    [-960, 2116],
+    [1040, 2148],
   ],
   // The shore where the paper ride lands.
   blank: [[70, 238]],
