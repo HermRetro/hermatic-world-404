@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import underside from '../../src/lands/underside/index.js'
+import { grown, leaves } from '../../src/lands/underside/look/goldfish.js'
 import { music } from '../../src/lands/underside/sound.js'
 import { open } from '../helpers/land.mjs'
 
@@ -110,4 +111,25 @@ test('It rains on both sides of the lake, and stops', () => {
   game.w.time = 210
   game.run('', 1200)
   assert.equal(rains.falls, 0)
+})
+
+test('After a long fall somebody far away dives as well, and the jury has its cards up in the end', () => {
+  const game = at(57, 52)
+  const diver = () => actor(game, 'diver')
+  game.run('', 400)
+  assert.ok(!diver())
+  game.land.state.fell = game.w.time
+  assert.ok(game.run('', 600, diver))
+  assert.ok(game.run('', 2400, () => !diver()))
+})
+
+test('The goldfish grows from visit to visit until the moon is too small for it', () => {
+  const sizes = [1, 2, 3, 4, 5, 6].map(grown)
+  assert.deepEqual(
+    sizes,
+    [...sizes].sort((a, b) => a - b),
+  )
+  assert.ok(sizes[5] > 176)
+  assert.equal(grown(7), 0)
+  assert.ok(leaves > 7)
 })

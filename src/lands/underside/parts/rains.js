@@ -87,8 +87,10 @@ function leap(it, b, w, t, pool, x) {
     }
     // And a ring where it came down.
     const wide = 2 + R((it.falls ? v : v - 0.55) * 16)
-    b.d(cream, at - wide, y + way, 3, 1)
-    b.d(cream, at + wide - 2, y + way, 3, 1)
+    const over = y + (way > 0 ? 2 : -3)
+    b.d(cold, at - wide, over, 4, 1)
+    b.d(cold, at + wide - 3, over, 4, 1)
+    if (v < 0.75) b.d(cream, at - 1, over + way, 3, 1)
   }
 }
 

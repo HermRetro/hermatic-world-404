@@ -4,6 +4,7 @@ import { alongOf, behindOf, seen, sound } from '../../kit/behind/stage.js'
 import { size } from '../../kit/tiles.js'
 import { covered, homes } from '../look/peaks.js'
 import { fireStars } from '../look/firemap.js'
+import { leaves } from '../look/goldfish.js'
 import { waters } from '../waters.js'
 
 // The stars under this land are not painted into the picture: they are lit every time, so that something can pass
@@ -99,6 +100,13 @@ function flank(it, b, s) {
     if (speck(x, 3) > 0.45 - 0.3 * it.near) b.d('#4a7694', x, middle - h, speck(x, 4) > 0.5 ? 2 : 1, 1)
     if (speck(x, 5) > 0.72 - 0.4 * it.near) b.d('#7b4460', x, middle + h, 1, 1)
   }
+  // The goldfish has found company of its own size.
+  if (s.w.visits('underside') < leaves) return
+  const [x, y] = [it.x - it.way * long * 0.16, it.y - 46 + 5 * S(it.age * 0.8)]
+  b.d('#ffb07a', x - 2, y - 1, 5, 3)
+  b.d('#fff3bb', x - 1, y, 3, 1)
+  b.d('#dd8160', x - it.way * 4, y - 1 + R(S(it.age * 3)), 2, 3)
+  s.shine(x, y, 26, 0xffb07a, 0.7 * it.shown)
 }
 
 const swimming = {

@@ -4,6 +4,7 @@ import { vessel } from '../../kit/parts/water/vessel.js'
 import { leftOf, size, topOf } from '../../kit/tiles.js'
 import { write } from '../../kit/text/write.js'
 import { prints } from '../texts.js'
+import { faces, goldfish } from '../look/goldfish.js'
 import { submerged } from './sheet.js'
 
 // The moon is a bucket, and a very large one. It hangs on one end of a chain and a basket on the other: what
@@ -154,8 +155,9 @@ const hoop = {
       { left: it.x + 89, right: it.x + 120, top: a, bottom: z },
     ]
   },
-  step(it, w) {
+  step(it, w, dt) {
     w.glide(it, it.homeX, it.homeY - gone(it.land))
+    faces(it, w, dt)
   },
   paint(it, b, w, t) {
     const { ctx } = b
@@ -180,6 +182,7 @@ const hoop = {
       }
     }
     const time = w.reduced ? 0 : t
+    goldfish(it, b, w, time, cx, cy)
     for (const [far, v, speed, way] of fish) {
       const u = R(Math.sin(time * 0.02 * speed + far) * (r - 26 - Math.abs(v) * 0.5))
       const s = Math.cos(time * 0.02 * speed + far) * speed > 0 ? 1 : -1

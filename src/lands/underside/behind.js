@@ -1,5 +1,6 @@
 import * as far from '../kit/behind/index.js'
 import { birds } from './behind/birds.js'
+import { diver } from './behind/diver.js'
 import { koi } from './behind/koi.js'
 import { rail } from './behind/rail.js'
 import { allButOne, lights, rising, swimmer } from './behind/sky.js'
@@ -80,6 +81,9 @@ export const behind = {
       rooms: 'The Isle',
       comes: { still: 5, visit: 2, once: true },
     }),
+
+    // On the other water, after a long fall of hers: somebody who is judged for one.
+    diver({ on: 'stars', rooms: wide }),
 
     // The line under the far shore, and who is out on it.
     turned(far.train({ way: -1, pace: 64 }), {

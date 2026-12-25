@@ -11,6 +11,8 @@ import { whole } from './whole.js'
 const R = Math.round
 const S = Math.sin
 const near = 46
+/** Farther than this in one step nobody falls. */
+const leap = 60
 /** Half as long as the piece of the line that bends, and how far it does. */
 const [reach, give] = [52, 13]
 const [rings, opens] = [1.5, 0.8]
@@ -45,7 +47,7 @@ const kind = {
     it.was = !!w.hero?.turned
     it.since = -9
     it.push = 0
-    it.high = w.hero?.y ?? 0
+    it.high = it.last = w.hero?.y ?? 0
     it.line = null
     it.breath = false
     it.notes = []
@@ -60,7 +62,11 @@ const kind = {
       const { name, more } = it.notes.shift()
       w.noise(name, h.x, h.y - 17 * sense(h), more)
     }
-    if (w.landOf(h.x, h.y) !== it.land) return void (it.was = !!h.turned)
+    // Whoever was not here, or was put down somewhere else, has not fallen yet.
+    const here = w.landOf(h.x, h.y) === it.land
+    if (!here || Math.abs(h.y - it.last) > leap) it.high = h.y
+    it.last = h.y
+    if (!here) return void (it.was = !!h.turned)
     const y = h.y - (sense(h) * heightOf(w, h)) / 2
     if (it.was !== !!h.turned) {
       it.was = !!h.turned
@@ -117,7 +123,10 @@ function over(it, w, h, y) {
 function falling(it, w, h) {
   const far = Math.abs(h.y - it.high)
   if (far < 160) return
-  it.land.state.falling = true
+  const { state } = it.land
+  state.falling = true
+  // Somebody far away dives after her.
+  state.fell = w.time
   const loud = Math.min(1, (far - 120) / 260)
   w.hold('wind', { id: it.id + '-wind', pitch: 6 * loud, gain: 0.5 * loud })
   w.hold('glass', { id: it.id + '-glass', pitch: h.turned ? 9 : 4, gain: 0.22 * loud })

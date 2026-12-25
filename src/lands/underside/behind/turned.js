@@ -23,7 +23,7 @@ export const turned = ({ act, ...more }, where = {}) => ({
         bottom: twice - s.top,
         shine(x, y, radius, color, power = 1) {
           if (s.w.plane.bitsAt(colOf(x + s.dx), rowOf(twice - y + s.dy)) & air)
-            emit(ctx, x, y, radius, color, power)
+            emit(ctx, x, y, radius, color, power * it.shown)
         },
       })
       ctx.restore()
