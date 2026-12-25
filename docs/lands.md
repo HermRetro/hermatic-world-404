@@ -124,6 +124,14 @@ Flags on a kind: `always` (awake everywhere), `returns` (goes home after a while
 
 `shove(w, it, dx, dy)` in `body.js` moves a box until something stops it. `h.ride = { land, step(h, input, dt) }` takes her over completely; `h.hold = { kind, step(h, input, dt) }` while she hangs from something; when a ride ends on an old trail, set `w.arrived = { trail }`.
 
+### Words both sides must agree on
+
+What `w.call` calls out, for creatures and listening things: `thud`, `crack`, `splash`, `bell`, `knock`, `whistle`, `creak`, `roar`, `rustle`, `pop`, and `tune:` with the name of a tune.
+
+What a step or `use` may return, for her gesture, the sound and the save: `operate`, `lift`, `drop`, `throw`, `light`, `camp`, `gear`, `found`, `secret`, `square`, `mend`, `read`, `leaf`, `talk`, `ride`, `locked`, `plug`, `unplug`, `play`, `record`, `rewind`.
+
+How she looks follows from what she does: crawling, sitting, pushing, carrying (`w.carried`), looking through the handheld (`h.looking`), climbing, swimming. A ride or a hold may say more with `stance`: `stand`, `sit`, `hang` (both hands above her), `climb`, `glide` (one hand above her), `crank` (working a handle), `lie`.
+
 ## Art
 
 `look` of a land:
@@ -147,9 +155,12 @@ A pass is `(b, spot, kinds, scene) => void` and runs for every square near a pai
 
 Painting must be the same in every browser and cheap: whole pixels, `fillRect` and `drawImage`, no gradients, no blur, no rotation, no canvas text.
 
-## Pictures
+## Trying things out
+
+A bench is a small land only for tests: `tests/lands/benches/<name>.js`. `tests/helpers/land.mjs` puts her in one without a picture: `const { h, w, run, thing, events } = open(bench, { x, y, gear: ['cable'] })`, then `run('right+jump', 40)`.
 
 ```
+node tools/lands/shoot.mjs out.png --bench ground --at=16100,6600 --keys "right:120"
 node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys ":60 right:90 right+jump:40"
 node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:240" --every 40
 node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 --area=-3280,644,-2000,1284
