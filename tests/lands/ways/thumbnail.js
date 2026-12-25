@@ -38,7 +38,8 @@ export default [
     does: 'puzzle 9: the lantern in its coat of moths up to the arm, the lens, the crank and the bell',
     at: [104, 21],
     needs: ['lent'],
-    gives: ['flue'],
+    // The light is gone again as soon as nobody holds it there, so the ride belongs to it.
+    gives: ['flue', 'road/home-thumbnail'],
   },
   {
     does: 'puzzle 10: a bottle in the thin wall and a lantern before the way',

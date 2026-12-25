@@ -6,7 +6,6 @@ import { check } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { load } from '../../tools/lands/read.mjs'
 import { faults } from '../../tools/lands/whole.mjs'
-import { shiftLines } from '../../src/lands/thumbnail/parts/focus.js'
 import { rockDot } from '../../src/lands/thumbnail/look/pictures.js'
 import { footOf, lineOf, ranges } from '../../src/lands/thumbnail/look/scene.js'
 import { backOf, coarse, coarse1, fine } from '../../src/lands/thumbnail/rooms/index.js'
@@ -21,14 +20,10 @@ const rowOf = (y) => Math.round((y - top) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 const all = ['handheld', 'cable', 'umbrella']
 
-// Until the great square and the stamps can be solved, these signals have nobody who sets them.
-const later = ['flue', 'stamps']
-
-test('Its maps have no faults but the signals its puzzles will set', () => {
+test('Its maps have no faults', () => {
   const left = check(thumbnail.def)
     .filter((one) => one.level === 'error')
     .map((one) => one.text)
-    .filter((text) => !later.some((name) => text.includes(`signal ${name},`)))
   assert.deepEqual(left, [])
 })
 
@@ -380,18 +375,24 @@ test('The large frame shows its picture and leaves the path and the album below 
 })
 
 test('The chain of the album moves its walls, and nobody is shut in', () => {
+  const pull = ({ thing, run }) => {
+    thing('plate').left = 20
+    run('', 10)
+  }
   const first = stand(130, 42)
-  assert.equal(shiftLines(first.land, first.w, true), true)
+  pull(first)
+  assert.equal(first.land.state.shift, 1)
   first.run('right', 200)
   assert.ok(colOf(first.h.x) < 137, where(first.h))
 
   // She stands on the footing, in the place of the first wall, and it cannot come.
-  const { w, h, land, run } = stand(130, 42)
+  const second = stand(130, 42)
+  const { h, land, run, thing } = second
   run('right+jump', 24)
   run('right', 200, () => colOf(h.x) >= 137)
   run('', 60)
   assert.equal(where(h), '137,40')
-  assert.equal(shiftLines(land, w, true), false)
+  pull(second)
   run('', 60)
   assert.equal(where(h), '137,40')
   // The second one has gone, and its footing has moved on.
@@ -401,7 +402,8 @@ test('The chain of the album moves its walls, and nobody is shut in', () => {
     run('right', 300, () => colOf(h.x) >= 147),
     where(h),
   )
-  run('', 60, () => shiftLines(land, w, false))
+  thing('plate').left = 0
+  run('', 60)
   assert.equal(land.state.shift, 0)
 })
 

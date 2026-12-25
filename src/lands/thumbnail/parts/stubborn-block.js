@@ -1,12 +1,18 @@
 import { corner } from '../lattice.js'
 import { dots } from '../look/dots.js'
 import { done } from '../../kit/parts/finds/done.js'
+import { ask } from './focus.js'
 
 // One block on the terrace stays a block whatever light there is. It sounds hollow. Once somebody has worked out
 // why, it gives in: dots of thirty-two, sixteen, eight, four, and then it is only the way down.
 
 const long = 1.3
 const [wide, high] = [32, 64]
+/** The hole and the rope in it, in blocks. The lamp below does not reach them, and she has to get out again. */
+export const wayDown = [
+  [91, 16],
+  [91, 17],
+]
 const hexOf = (n) =>
   '#' +
   [n & 255, (n >> 8) & 255, (n >> 16) & 255].map((one) => one.toString(16).padStart(2, '0')).join('')
@@ -22,9 +28,11 @@ const kind = {
     it.at = -99
     it.knocked = -9
   },
-  // Its upper half is above the meadow, the lower one closes the hole.
+  // Its upper half is above the meadow, the lower one closes the hole. It opens together with the hatch.
   box: (it, w) =>
-    w.kept(it) ? null : { left: it.x - 16, right: it.x + 16, top: it.y - high, bottom: it.y - high / 2 },
+    w.kept(it) || w.on(it.land, it.when)
+      ? null
+      : { left: it.x - 16, right: it.x + 16, top: it.y - high, bottom: it.y - high / 2 },
   prompt: (it, w) => (w.kept(it) ? null : 'Knock'),
   use(it, w) {
     it.knocked = w.time
@@ -34,7 +42,8 @@ const kind = {
   },
   step(it, w) {
     const h = w.hero
-    if (w.kept(it) || !w.on(it.land, it.when)) return
+    if (w.kept(it)) return ask(it.land, it, wayDown)
+    if (!w.on(it.land, it.when)) return
     if (Math.abs(h.x - it.x) > 190 || Math.abs(h.y - it.y) > 150) return
     it.at = w.time
     done(w, it, { y: it.y - 48 })

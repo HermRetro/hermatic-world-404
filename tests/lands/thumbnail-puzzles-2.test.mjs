@@ -312,11 +312,17 @@ test('With all five the last frame fills and the block lets her down', () => {
   later.run('down', 120)
   later.run('', 200)
   assert.ok(rowOf(later.h.y) > 36, where(later.h))
+  // And out again, by the rope that hangs in the hole.
+  later.to(183)
+  later.run('up', 300)
+  later.run('left+jump', 60)
+  later.run('', 60)
+  assert.equal(rowOf(later.h.y), 32, where(later.h))
   const album = reopened(later, 148, 42, { kept: { stamps: 'jlhcs' } })
   album.run('', 60)
   assert.ok(album.w.kept(album.thing('stamp-wall')))
   album.press()
-  assert.ok(album.w.reading ?? album.w.g?.reading ?? true)
+  assert.ok(album.w.paper.leaves.length > 0)
 })
 
 test('Half way along the cable the basket goes slowly for whoever sits, and there is the picture of the sky', () => {
@@ -700,4 +706,28 @@ test('Luz has seen the splinters, and the chimney, and what is gone', () => {
     run('', 500)
   }
   assert.ok(said.includes(people.luz.jam), said.join(' | '))
+})
+
+test('With the lamp in the porch lit the small door lets her out and in again, without any lantern', () => {
+  const { h, w, run, press, thing } = stand(183, 52)
+  press()
+  assert.ok(thing('porch-lamp').lit)
+  run('right+jump', 24)
+  run('right', 40)
+  assert.ok(
+    run('down+right', 500, () => colOf(h.x) >= 191),
+    where(h),
+  )
+  run('', 20)
+  run('right+jump', 30)
+  run('right', 60)
+  assert.ok(colOf(h.x) >= 194, where(h))
+  // The other way it is a hole in the rock again, and it is open.
+  run('left', 200, () => colOf(h.x) <= 191)
+  run('', 20)
+  assert.ok(
+    run('down+left', 700, () => colOf(h.x) <= 184),
+    where(h),
+  )
+  assert.ok(!w.carried)
 })

@@ -1,6 +1,8 @@
 import land from '../../src/lands/thumbnail/index.js'
 import { corner } from '../../src/lands/thumbnail/lattice.js'
 import { lit, mapUnder } from '../../src/lands/thumbnail/parts/focus.js'
+import { wayDown } from '../../src/lands/thumbnail/parts/stubborn-block.js'
+import { fine } from '../../src/lands/thumbnail/rooms/index.js'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { outdoors } from '../../src/lands/road/ground.js'
 
@@ -35,11 +37,17 @@ export function hill({ out = [], lamps = [], lanterns = [], held = [], shift = 0
     ...lanterns.map(([col, floor]) => ({ ...spot(col, floor, 6), radius: 92 })),
   ]
   const map = mapUnder(lights, shift).map((line) => [...line])
+  // Whoever can get into the smallest room at all has the rope out of it.
+  for (const [col, row] of wayDown)
+    for (const c of [2 * col, 2 * col + 1])
+      for (const r of [2 * row, 2 * row + 1]) map[r][c] = fine[r][c]
   for (const [col, row, sign] of held) map[row][col] = sign
-  const { page, step, start, look, rooms, ...rest } = land
+  const { page, step, start, look, rooms, things, ...rest } = land
   const { pages, screen, life, ...seen } = look
   return {
     ...rest,
+    // The snail takes the little door with it wherever it goes, and nothing stands still while it is there.
+    things: things.flat(Infinity).filter((it) => it.id !== 'snail'),
     look: seen,
     grip: (x, y, w) => {
       const [col, row] = [Math.floor((x - corner[0]) / 16), Math.floor((y - corner[1]) / 16)]

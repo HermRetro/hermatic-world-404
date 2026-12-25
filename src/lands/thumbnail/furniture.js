@@ -28,7 +28,8 @@ export const furniture = [
   // Moths sit on it.
   at(105, 41, pullLamp({ id: 'lamp-a', letter: 'a', radius: 149, covered: true })),
   at(119, 41, pullLamp({ id: 'lamp-b', radius: 100, netted: true })),
-  at(183, 51, pullLamp({ id: 'porch-lamp', letter: 'p', radius: 100 })),
+  // It has to reach the ground before the small door as well: on her knees she gets up no step.
+  at(183, 51, pullLamp({ id: 'porch-lamp', letter: 'p', radius: 114 })),
   at(131, 73, pullLamp({ id: 'cellar-lamp', letter: 'k', radius: 114 })),
   at(168, 69, pullLamp({ id: 'nook-lamp', letter: 'n', radius: 100 })),
   at(170, 32, pullLamp({ id: 'flock-lamp', letter: 'f', radius: 92, herds: true })),
