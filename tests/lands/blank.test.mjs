@@ -136,6 +136,23 @@ for (const [keys, wanted] of [
     about(row(), wanted, 0.6)
   })
 
+test('Holding Up on the ridge of the House she goes on uphill, to the fold and to the Kite', () => {
+  for (const [from, keys, goal, wanted, kind] of [
+    [121, 'left+up', 101, 29, falling],
+    [115, 'right+up', 158, 6, rising],
+  ]) {
+    const { h, run, to, row, line } = stand(118, 56)
+    Object.assign(h, { ...place(from, 45), vx: 0, vy: 0 })
+    run('', 60)
+    assert.ok(row() > 47 && row() < 51, 'she stands on the roof')
+    assert.ok(to(keys, goal))
+    about(row(), wanted, 0.6)
+    assert.ok(
+      line.has(goal, wanted - (kind === falling ? 0 : 1), kind) || line.has(goal - 1, wanted, kind),
+    )
+  }
+})
+
 test('A line runs through nothing solid and not into the Picture', () => {
   const { h, draw, run, line } = stand(136, 12)
   draw(level, [
