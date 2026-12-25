@@ -1,0 +1,251 @@
+import { emit } from '../../../lighting/lights.js'
+import { cream, ink } from '../../../art/brush.js'
+import { vessel } from '../../kit/parts/water/vessel.js'
+import { leftOf, size, topOf } from '../../kit/tiles.js'
+
+// The moon is a bucket, and a very large one. It hangs on one end of a chain and a basket on the other: what
+// goes down in the one brings the other up. `land.state.hoist` is how far that has gone, 0 with the moon low
+// over its reef and 1 with the basket beside the pier.
+const R = Math.round
+// Brighter than any other water: it is lit from within.
+const bright = { skin: '#fff3bb', glint: '#fff3bb', shallow: '#ffc98a', deep: '#dd8160' }
+/** Squares from one end of the way to the other. */
+export const way = 29
+const pace = 90 / (way * size)
+const wait = 0.5
+const iron = ['#171a34', '#33304f', '#565079', '#ffcc87']
+/** Where the chain runs over wheels under the ceiling: column and the row whose lower edge they hang from. */
+const wheels = [
+  [65, 8],
+  [73, 8],
+  [85, 8],
+]
+
+const x = (land, col) => leftOf(land.col0) + col * size
+const y = (land, row) => topOf(land.row0) + row * size
+const gone = (land) => R((land.state.hoist ?? 0) * way * size)
+
+export function links(b, u, from, to, tones = ['#1d2440', '#8f4d63', '#ed965b']) {
+  b.d(tones[0], u - 1, from, 3, to - from)
+  for (let v = from - (from % 6); v < to; v += 6) {
+    if (v < from) continue
+    b.d(tones[1], u - 1, v, 3, 3)
+    b.d(tones[2], u - 1, v, 1, 2)
+  }
+}
+
+const bearing = {
+  always: true,
+  layer: 6,
+  start(it, w) {
+    it.still = 0
+    it.y = it.homeY + gone(it.land)
+    it.run = 0
+  },
+  box: (it) => ({ left: it.x - 40, right: it.x + 40, top: R(it.y), bottom: R(it.y) + 6, ledge: true }),
+  step(it, w, dt) {
+    const { state } = it.land
+    const goal = w.load(it) >= 3 ? 1 : 0
+    const part = state.hoist ?? 0
+    it.still = goal === part ? 0 : it.still + dt
+    if (goal === part || it.still < wait) return
+    const next = part + Math.max(-pace * dt, Math.min(pace * dt, goal - part))
+    if (!w.glide(it, it.homeX, it.homeY + next * way * size)) return
+    state.hoist = next
+  },
+  paint(it, b, w) {
+    const { land } = it
+    const top = R(it.y)
+    links(b, it.x - 34, y(land, 9), top - 26)
+    links(b, it.x + 34, y(land, 9), top - 26)
+    for (const s of [-1, 1]) {
+      // Two hooks take the boards by their ends.
+      b.line(iron[0], it.x + s * 34, top - 26, it.x + s * 38, top, 3)
+      b.line(iron[2], it.x + s * 34, top - 26, it.x + s * 38, top, 1)
+    }
+    b.d(ink, it.x - 41, top - 1, 82, 9)
+    for (let n = 0; n < 5; n++) {
+      const u = it.x - 40 + n * 16
+      b.d('#7a3357', u, top, 15, 7)
+      b.d('#b34a5f', u, top, 15, 3)
+      // Worn into each board: a stone, and two small feet.
+      b.d('#552746', u + 3, top + 4, 5, 2)
+      b.d('#552746', u + 10, top + 4, 1, 2)
+      b.d('#552746', u + 12, top + 4, 1, 2)
+    }
+    b.d('#ffcc87', it.x - 40, top, 80, 1)
+    // A rail on the right only.
+    b.d(iron[0], it.x + 36, top - 24, 4, 24)
+    b.d(iron[2], it.x + 37, top - 24, 1, 24)
+  },
+}
+
+/** Stands with its boards level with the upper edge of row `row`; five squares wide. */
+export const basket = ({ col, row, land, ...more }) => ({
+  id: 'basket',
+  kind: bearing,
+  x: land.at[0] + (col + 0.5) * size,
+  y: land.at[1] + row * size,
+  w: 84,
+  h: 40,
+  ...more,
+})
+
+// Fish that live in it, seen from the side.
+const fish = [
+  [18, -30, 9, 1],
+  [40, 22, -7, -1],
+  [55, -52, 6, 1],
+  [30, 50, 8, -1],
+]
+
+const hoop = {
+  always: true,
+  layer: 3,
+  start(it) {
+    it.y = it.homeY - gone(it.land)
+  },
+  box(it) {
+    // Two rims to stand on, on either side of either.
+    const [a, z] = [R(it.y) - 8, R(it.y) + 8]
+    return [
+      { left: it.x - 120, right: it.x - 89, top: a, bottom: z },
+      { left: it.x + 89, right: it.x + 120, top: a, bottom: z },
+    ]
+  },
+  step(it, w) {
+    w.glide(it, it.homeX, it.homeY - gone(it.land))
+  },
+  paint(it, b, w, t) {
+    const { ctx } = b
+    const [cx, cy] = [R(it.x), R(it.y)]
+    const r = 88
+    for (const [n, tone] of [
+      cream,
+      '#ffe0a0',
+      '#ffcc87',
+      '#ffb07a',
+      '#f09a6c',
+      '#dd8160',
+      '#c3695c',
+    ].entries()) {
+      const from = [0, 12, 26, 41, 56, 69, 79][n]
+      for (let v = from; v < ([12, 26, 41, 56, 69, 79][n] ?? r); v++) {
+        const half = R(Math.sqrt(r * r - v * v))
+        // Bands that meet in a weave of single rows.
+        const seam = v === from && n ? 2 : 0
+        b.d(tone, cx - half + seam, cy - v - 1, 2 * half - seam, 1)
+        b.d(tone, cx - half + seam, cy + v, 2 * half - seam, 1)
+      }
+    }
+    const time = w.reduced ? 0 : t
+    for (const [far, v, speed, way] of fish) {
+      const u = R(Math.sin(time * 0.02 * speed + far) * (r - 26 - Math.abs(v) * 0.5))
+      const s = Math.cos(time * 0.02 * speed + far) * speed > 0 ? 1 : -1
+      ctx.globalAlpha = 0.75
+      b.d('#a9545a', cx + u - 3, cy + v, 7, 3)
+      b.d('#a9545a', cx + u - s * 5, cy + v - 1, 2, 5)
+      b.d('#a9545a', cx + u - 1, cy + v + (way > 0 ? -1 : 3), 3, 1)
+      ctx.globalAlpha = 1
+    }
+    emit(ctx, cx, cy, 230, 0xffb07a, 0.9)
+    emit(ctx, cx, cy, 120, 0xffcc87, 0.6)
+  },
+}
+
+const frame = {
+  always: true,
+  layer: 7,
+  start: hoop.start,
+  step(it) {
+    it.y = it.homeY - gone(it.land)
+  },
+  paint(it, b) {
+    const { land } = it
+    const [cx, cy] = [R(it.x), R(it.y)]
+    // The chains go up to their wheels, however far that is, and on to the basket along the ceiling.
+    for (const s of [-1, 1]) links(b, cx + s * 64, y(land, 9) + 8, cy - 68)
+    for (let n = 0; n < 420; n++) {
+      const a = (n * Math.PI * 2) / 420
+      const [u, v] = [Math.cos(a), Math.sin(a)]
+      b.d(iron[0], cx + u * 93 - 2, cy + v * 93 - 2, 4, 4)
+      b.d(iron[1], cx + u * 92 - 1, cy + v * 92 - 1, 3, 3)
+    }
+    for (let n = 0; n < 420; n++) {
+      const a = (n * Math.PI * 2) / 420
+      b.d(iron[n % 21 < 2 ? 3 : 2], cx + Math.cos(a) * 91, cy + Math.sin(a) * 91, 1, 1)
+    }
+    for (const s of [-1, 1]) {
+      const left = s < 0 ? cx - 120 : cx + 89
+      b.d(iron[0], left - 1, cy - 9, 33, 18)
+      b.d(iron[1], left, cy - 8, 31, 16)
+      b.d(iron[2], left, cy - 2, 31, 4)
+      b.d(iron[3], left, cy - 8, 31, 1)
+      b.d(iron[3], left, cy + 7, 31, 1)
+      for (const u of [4, 15, 26]) b.d(iron[3], left + u, cy, 2, 1)
+    }
+  },
+}
+
+const wheel = {
+  always: true,
+  layer: -3,
+  paint(it, b, w) {
+    const { land } = it
+    const turn = (land.state.hoist ?? 0) * way
+    const top = y(land, 9)
+    // Along the ground of the wood, from wheel to wheel.
+    for (let u = x(land, wheels[0][0]); u < x(land, wheels[2][0]); u += 6) {
+      b.d('#8f4d63', u, top + 5, 3, 2)
+      b.d('#ed965b', u, top + 5, 2, 1)
+    }
+    for (const [col] of wheels) {
+      const u = R(x(land, col) + 5)
+      b.d(iron[0], u - 3, top - 3, 6, 14)
+      b.disk(iron[0], u, top + 10, 10)
+      b.disk(iron[1], u, top + 10, 9)
+      b.disk(iron[0], u, top + 10, 6)
+      for (let n = 0; n < 4; n++) {
+        const a = turn + (n * Math.PI) / 4
+        b.line(
+          iron[2],
+          u - Math.cos(a) * 6,
+          top + 10 - Math.sin(a) * 6,
+          u + Math.cos(a) * 6,
+          top + 10 + Math.sin(a) * 6,
+        )
+      }
+      b.disk(iron[3], u, top + 10, 2)
+    }
+  },
+}
+
+/** The moon with its hoop, its chains and their wheels; `col`, `row` is the square of its middle. */
+export function moon({ col, row, land }) {
+  const place = {
+    x: land.at[0] + (col + 0.5) * size,
+    y: land.at[1] + (row + 0.5) * size,
+    w: 260,
+    h: 200,
+  }
+  return [
+    { id: 'moon-face', kind: hoop, ...place },
+    vessel({
+      id: 'moon',
+      ball: { x: col, y: row, r: 88 },
+      two: true,
+      tone: bright,
+      era: 'now',
+      path: (it) => [place.x, place.y - gone(it.land)],
+    }),
+    { id: 'moon-hoop', kind: frame, ...place, h: 260 },
+    {
+      id: 'moon-wheels',
+      kind: wheel,
+      x: land.at[0] + 75 * size,
+      y: land.at[1] + 10 * size,
+      w: 400,
+      h: 60,
+    },
+  ]
+}
