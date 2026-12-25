@@ -1,3 +1,4 @@
+import { plum, violet } from '../../../art/brush.js'
 import { drift, speck } from '../../kit/paint/raster.js'
 import { onPaper } from './chalk.js'
 import { framed } from './lived.js'
@@ -147,13 +148,36 @@ export function dusk(b, s, k, { land }) {
     const part = 1 - (x - land.left) / 224
     // The earth of the old road reaches in below the paving, in tongues that get thinner.
     const earth = Math.max(0, 1 - (x - land.left) / 104)
+    // Beside the road it is as high as there.
+    const from = 34 * 16 + 10 - 22 * Math.max(0, 1 - (x - land.left) / 48)
     for (let v = 0; v < 16; v += 2) {
       const y = s.y + v
       const torn = speck(x >> 1, y >> 1, 77) * 0.5 + drift(x * 0.03, y * 0.05, 78) * 0.6
-      const under = Math.max(0, Math.min(1, (y - land.top - 34 * 16 - 10) / 30))
+      const under = Math.max(0, Math.min(1, (y - land.top - from) / 30))
       if (earth * 1.25 * under > torn * 0.8 + 0.05) b.d('#0f1430', x, y, 2, 2)
       else if (part * 1.3 > torn + 0.15) b.d('#3a3656b8', x, y, 2, 2)
     }
+  }
+}
+
+/** The snow of the old road, and the earth it lies on, run on over the first slabs, in patches that thin out. */
+export function snow(b, s, k, { land }) {
+  if (s.col - land.col0 > 8 || s.stuff !== 2 || !s.open(0, -1)) return
+  for (let u = 0; u < 16; u++) {
+    const x = s.x - 8 + u
+    const y = s.floor(u)
+    const far = x - land.left
+    const deep = R(17 * (1 - far / 60) - 7 * drift(x * 0.13, 1, 81) - 2 * speck(x, 2, 81))
+    if (deep > 0) {
+      b.d('#242644', x, y, 1, Math.min(16, deep + 3))
+      b.d(plum, x, y, 1, Math.min(9, deep))
+      b.d(violet, x, y + 2, 1, Math.min(6, deep))
+    }
+    const lies = 1.15 - far / 118 - 0.8 * drift(x * 0.11, 3, 81) - 0.15 * speck(x, 4, 81)
+    if (lies <= 0) continue
+    b.d('#7798be', x, y, 1, R(Math.min(1, lies * 3) * (2 + 2 * speck(x, 5, 81))))
+    b.d('#d8ebf0', x, y, 1, lies > 0.3 && speck(x, 6, 81) > 0.5 ? 2 : 1)
+    if (speck(x, 7, 81) < 0.25) b.d('#d8ebf0', x, y - 1)
   }
 }
 
