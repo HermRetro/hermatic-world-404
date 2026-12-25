@@ -71,6 +71,8 @@ const cellar = holding(
   ['#141226', '#1c1a30', '#251f38', '#30243d', '#573850'],
   26,
 )
+// Below the snow nothing is lit, not even under the floor of the hidden room.
+const buried = { ...cellar, tone: (x, y) => cellar.tone(x, y, 99, 99, 99) }
 const ink = earth({
   floor: ['#a9a2c0', '#3a3656', '#1b1a30'],
   floorDepths: [1, 3, 7],
@@ -190,7 +192,7 @@ const stage = holding(
 
 /** 1 rock, 2 the house of the Serial, 3 iron, 4 the Weather, 5 Nature, 6 the Quiz. */
 export const materials = {
-  1: places(frame, { usual: cellar, spot: ink }),
+  1: places(frame, { usual: cellar, spot: ink, below: buried }),
   2: house,
   3: places(iron, { usual: calmIron }),
   4: cloud,

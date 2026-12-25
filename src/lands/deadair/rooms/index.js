@@ -36,7 +36,9 @@ function widthAt(row) {
 const slope = Array.from({ length: 5 }, (_, n) => ({
   at: [4, n],
   map: Array.from({ length: 20 }, (_, r) => {
-    return '#'.repeat(widthAt(n * 20 + r)).padEnd(40, '*')
+    // A little of its own air on the slope, or the steps would stay without an edge. The last column
+    // stays free, because past it lies the open country.
+    return ('#'.repeat(widthAt(n * 20 + r)) + ':::').slice(0, 39).padEnd(40, '*')
   }),
 }))
 
