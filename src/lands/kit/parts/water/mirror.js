@@ -13,6 +13,8 @@ import { size, leftOf, topOf } from '../../tiles.js'
 // painted after that; so the picture is right, and it costs no second look at anything.
 const R = Math.round
 const after = 100
+// Even what else lies far behind comes after the picture when it is set apart.
+const apart = after + 50
 const calm = 1.5
 const reach = 48
 // The skin of the water stays free.
@@ -53,7 +55,7 @@ function setApart(it, w) {
     } else if (known) known.way = way
     else {
       it.apart.set(one, { layer: one.layer, way })
-      one.layer = after + (one.layer ?? one.kind.layer ?? 0)
+      one.layer = apart + (one.layer ?? one.kind.layer ?? 0)
     }
   }
 }
