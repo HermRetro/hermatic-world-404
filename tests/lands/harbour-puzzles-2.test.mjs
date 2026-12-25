@@ -474,3 +474,33 @@ test('the kite of the Field lets go of nobody, waits for nobody and stands still
   hold('', 3)
   assert.ok(h.hold?.thing === kite && kite.far === 0, 'held still it takes nobody along')
 })
+
+test('the house on the stud is a way into Bell Rock, and its bell is answered once another hangs in the fog', () => {
+  const game = harbour([92, 56])
+  const { w, h, land, hold, thing } = game
+  const bell = thing('fog-bell')
+  const stud = thing('stud')
+  assert.ok(stud.out > 10 && !w.on(land, 'bellrock'))
+  hoist(game, 'lee', 'kettle not up')
+  assert.ok(hold('', 40, () => w.on(land, 'bellrock')))
+  hold('', 2)
+  // From above, as from the rope, down through both hatches.
+  Object.assign(h, { x: x(131), y: y(42), vx: 0, vy: 0, ground: null })
+  assert.ok(hold('', 4, () => h.ground && floor(h) > 60))
+  hold('left', 3, () => w.target(h)?.it === bell)
+  hold('use', 0.05)
+  assert.ok(Math.abs(bell.swayV) > 20 && !bell.due.length, 'it rings, and nobody answers')
+  hold('', 12)
+  w.set(land, 'marsh/bell', true, true)
+  hold('use', 0.05)
+  assert.ok(bell.due.length === 2)
+  hold('', 6)
+  assert.ok(!bell.due.length, 'answered twice')
+  // And out by the door over the nets.
+  for (let n = 0; n < 3 && col(h) > 125; n++) {
+    hold('left+jump', 0.5)
+    hold('left', 0.6)
+  }
+  hold('left', 2)
+  assert.ok(col(h) < 126, 'out at ' + col(h) + ',' + floor(h))
+})
