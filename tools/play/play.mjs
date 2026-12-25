@@ -8,18 +8,24 @@
 //
 // Keys are held for so many steps, 120 a second, and let go at the end: left right up down jump use, map, pause,
 // again (back to the last fire), and every key of a page by its name (Tab, Enter). Without a number a key is
-// tapped. `down:60` sits her down, `:240` waits two seconds.
+// tapped. `down:60` sits her down, `:240` waits two seconds, `right:@212` holds until she is in column 212 of the
+// land and `:@gate` waits for this signal.
 import { request } from 'node:http'
 import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
+// A session belongs to the checkout it was opened in: somebody at another one may use the same name.
+const checkout = basename(fileURLToPath(new URL('../..', import.meta.url)))
 /** Where the session of this name listens. */
 export const doorOf = (name) =>
-  join(process.env.XDG_RUNTIME_DIR ?? tmpdir(), 'world-404-play-' + name.replace(/\W/g, '-') + '.sock')
+  join(
+    process.env.XDG_RUNTIME_DIR ?? tmpdir(),
+    'world-404-play-' + (checkout + '-' + name).replace(/\W/g, '-') + '.sock',
+  )
 
 // So many seconds a session has to open its door: the page is built first.
 const patience = 90
@@ -37,6 +43,9 @@ const call = (name, question) =>
     asked.on('error', () => resolve(null))
     asked.end(JSON.stringify(question))
   })
+
+/** Whether somebody plays under this name already. */
+export const taken = async (name) => !!(await call(name, { call: 'there' }))
 
 /** The same, but somebody whose session is only just being opened waits for it. */
 export async function ask(name, question) {

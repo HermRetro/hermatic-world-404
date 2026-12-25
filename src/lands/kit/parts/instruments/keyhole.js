@@ -1,6 +1,8 @@
 import { ink, cream } from '../../../../art/brush.js'
-import { looks } from '../machinery.js'
+import { wayOf } from '../../keys.js'
+import { looks } from '../movers/machinery.js'
 import { butterfly, follow, owns, recall, unsolved } from './hand.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const winding = 0.9
@@ -8,7 +10,7 @@ const turns = 3
 
 // Round and round with the key. Whoever lets go before the third turn hears it all run back.
 function wind(it, w, h, input, dt) {
-  const way = Number(!!input.right) - Number(!!input.left)
+  const way = wayOf(input)
   const hold = h.hold
   // A key she still held down when she came running does not count.
   if (!way) hold.still = true
@@ -43,6 +45,8 @@ function run(it, w) {
 
 const keyholes = {
   always: true,
+  runsOn: true,
+  stands: true,
   reach: 15,
   layer: 3,
   mark: (it, w) => unsolved(it, w, 'item:key'),
@@ -55,7 +59,7 @@ const keyholes = {
   },
   prompt(it, w) {
     if (it.done || !w.meets(it) || (it.runs && !it.again)) return null
-    return owns(w, it, 'item:key') ? 'Wind' : 'Try'
+    return owns(w, it, 'item:key') ? prompts.wind : prompts.try
   },
   use(it, w, h) {
     if (!owns(w, it, 'item:key')) {
@@ -74,11 +78,13 @@ const keyholes = {
     }
     return 'operate'
   },
-  step(it, w) {
+  step(it, w, dt) {
     follow(it, w)
     // Wound back by thorns, she has let go of the key as well.
     if (it.wound && it.wound < 1 && w.hero.hold?.kind !== 'keyhole') it.wound = 0
     if (!it.runs || it.done) return
+    // While she winds it, it does not run down.
+    if (it.wound > 0 && it.wound < 1) return void (it.until += dt)
     const left = Math.max(0, (it.until - w.time) / it.seconds)
     const notch = Math.ceil(left * turns * 8)
     if (notch !== it.notch) w.noise('key-tick', it.x, it.y - it.h / 2, { soft: true })

@@ -1,5 +1,5 @@
-// Dust, sparks, drops, feathers and letters: small things that fly for a
-// moment and never touch anything.
+// Dust, sparks, drops, feathers and letters: small things that fly for a moment and touch nothing but
+// the `floor` they are told of, where they lie until they are gone.
 const most = 220
 
 export function bits() {
@@ -11,7 +11,7 @@ export function bits() {
   /**
    * @param {{ x: number, y: number, vx?: number, vy?: number, spread?: number, wide?: number,
    *   tall?: number, count?: number, life?: number, gravity?: number, drag?: number, size?: number,
-   *   colors?: string[], glow?: boolean }} burst
+   *   floor?: number, colors?: string[], glow?: boolean }} burst
    */
   function puff({
     x,
@@ -26,6 +26,7 @@ export function bits() {
     gravity = 90,
     drag = 1.5,
     size = 1,
+    floor = Infinity,
     colors = ['#ffcc87', '#bf7161'],
     glow = false,
   }) {
@@ -40,6 +41,7 @@ export function bits() {
         gravity,
         drag,
         size,
+        floor,
         glow,
         color: colors[Math.floor(chance() * colors.length)],
       })
@@ -55,6 +57,10 @@ export function bits() {
       p.vy = p.vy * slow + p.gravity * dt
       p.x += p.vx * dt
       p.y += p.vy * dt
+      if (p.y > p.floor - p.size) {
+        p.y = p.floor - p.size
+        p.vx = p.vy = 0
+      }
       list[kept++] = p
     }
     list.length = kept

@@ -1,3 +1,5 @@
+import { holderOf } from '../parts/loads/holders.js'
+
 // Signals belong to their land, and a kept one is remembered for good. A name with a colon, `item:key`
 // or `home:marsh-2`, belongs to the whole world: it is what she has or has done, and never goes off again.
 const wire = (land, name) => (name.includes('/') ? name : land.id + '/' + name)
@@ -27,22 +29,47 @@ export function signals(w) {
   w.keep = (it) => w.found.add(savedAs(it))
   w.kept = (it) => w.found.has(savedAs(it))
 
+  // The posts and the rope of a ride know it as `ride`. What a kind of a land keeps under that name may be anything.
+  const rootOf = (part) => {
+    const it = part.ride?.kind ? part.ride : part
+    const holder = holderOf(it)
+    return holder ? rootOf(holder) : it
+  }
+  const aboard = (it) => !!it.trip && it.trip === w.hero?.ride
+
   /**
    * Whether a thing is there for somebody who looks at today or, with `old`, through the handheld. One with
    * `era: 'then'` is only on the old page, one with `era: 'now'` only outside it, and one with `page`, a name
-   * or several, only while its own place shows such a page. The rope and the posts of a ride are there with it.
+   * or several, only while its own place shows such a page, and one with `only` as long as these signals say so.
+   * The rope and the posts of a ride are there with it, and a load with whatever holds it. What carries her stays
+   * until she has got out.
    */
   w.here = (part, old = !!w.hero?.old) => {
-    const it = part.ride ?? part
+    const it = rootOf(part)
+    if (aboard(it)) return true
     if (it.era && (it.era === 'then') !== old) return false
+    if (it.only && !w.meets(it, it.only)) return false
     return !it.page || [it.page].flat().includes(w.plane.showing(it.land, it.x, it.y - 4, old))
   }
 
   /** On which side of the handheld a thing is: `now`, `then`, `both`, or null where it is not there at all. */
   w.sideOf = (it) => {
-    const { page, era } = it.ride ?? it
-    if (!page) return era ?? 'both'
+    const { page, era, only } = rootOf(it)
+    if (!page && !only) return era ?? 'both'
     const now = w.here(it, false)
     return w.here(it, true) ? (now ? 'both' : 'then') : now ? 'now' : null
+  }
+
+  /**
+   * One step of a thing, if it is there. When its page or its signal goes it is told once, with `leave(it, w)`: what lasts
+   * only as long as something lies on it or hangs from it is over then. What runs down says `runsOn` and does
+   * so meanwhile. All else stays as it was left.
+   */
+  w.live = (it, dt) => {
+    const { kind } = it
+    const here = !!w.sideOf(it)
+    if (!here && it.absent === false) kind.leave?.(it, w)
+    it.absent = !here
+    if (here || kind.runsOn) kind.step?.(it, w, dt)
   }
 }

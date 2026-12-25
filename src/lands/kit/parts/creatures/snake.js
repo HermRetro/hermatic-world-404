@@ -1,13 +1,15 @@
 import { mood, since, pleases, startling } from './being.js'
 import { animal, blinks } from './manners.js'
 import { ink, peach, cream } from '../../../../art/brush.js'
+import { size } from '../../tiles.js'
 import { drawSquare } from '../squares/faces.js'
+import { pictureOf } from '../squares/listed.js'
 import { loose } from './mouths.js'
+import { renamed } from '../../renamed.js'
 
 // The oldest game on any telephone, still going. It never slides: a square is
 // taken from its tail and put down before its head, so whoever stands on it stands
 // on something that does not move, until it is the tail.
-const side = 16
 
 const kind = animal('snake', {
   layer: 1,
@@ -29,14 +31,14 @@ const kind = animal('snake', {
     const boxes = []
     for (let n = 0; n < it.long; n++) {
       const [x, y] = body(it, n)
-      boxes.push({ left: x - side / 2, right: x + side / 2, top: y - side, bottom: y })
+      boxes.push({ left: x - size / 2, right: x + size / 2, top: y - size, bottom: y })
     }
     return boxes
   },
   step(it, w) {
     if (it.mood === 'sleep') return
     if (it.fear === 1) it.moodAt = it.clock
-    if (since(it) < it.pace) return
+    if (since(it) < it.period) return
     it.moodAt = it.clock
     advance(it, w)
   },
@@ -44,15 +46,12 @@ const kind = animal('snake', {
     for (let n = it.long - 1; n >= 0; n--) {
       const [x, y] = body(it, n)
       // The next to go comes loose a moment before.
-      const loosened = n === it.long - 1 && it.mood === 'crawl' && since(it) > it.pace * 0.6
-      b.d(ink, x - 9, y - side - 1, 18, 18)
-      drawSquare(
-        b.ctx,
-        n ? it.made[n % it.made.length] : it.made[0],
-        x - side / 2,
-        y - side + (loosened ? 1 : 0),
-      )
-      if (loosened) b.d(cream, x - 8, y - side - 1, 16, 1)
+      const loosened = n === it.long - 1 && it.mood === 'crawl' && since(it) > it.period * 0.6
+      b.d(ink, x - 9, y - size - 1, 18, 18)
+      const face = it.made[n % it.made.length]
+      const top = y - size + (loosened ? 1 : 0)
+      drawSquare(b.ctx, face, x - size / 2, top, pictureOf(w, face))
+      if (loosened) b.d(cream, x - 8, y - size - 1, 16, 1)
     }
     face(it, b, w, t)
   },
@@ -65,7 +64,7 @@ function road({ path, homeX, homeY }) {
     while (c !== C || r !== R) {
       if (c !== C) c += Math.sign(C - c)
       else r += Math.sign(R - r)
-      cells.push([homeX + c * side, homeY + r * side])
+      cells.push([homeX + c * size, homeY + r * size])
     }
   return cells
 }
@@ -83,7 +82,7 @@ function advance(it, w) {
   const [x, y] = it.cells[around(it, next)]
   const h = w.hero
   const inHim = (left, right, top, bottom) =>
-    left < x + 8 && right > x - 8 && top < y && bottom > y - side
+    left < x + 8 && right > x - 8 && top < y && bottom > y - size
   if (inHim(h.x - 9, h.x + 9, h.y - (h.low ? 20 : 34), h.y)) {
     // After you. If nothing comes of it, it goes the other way.
     if (++it.balked > 3 && !it.loop) turn(it, w)
@@ -150,22 +149,25 @@ function face(it, b, w, t) {
 /**
  * A snake made of squares, from the game that was on every telephone. It crawls along `path`, a list of
  * corners `[columns, rows]` counted from its own square, and back again, or round and round with `loop`; the
- * squares it lies on are solid, a bridge that travels. `length` in squares, `pace` seconds a square. It eats
+ * squares it lies on are solid, a bridge that travels. `length` in squares, `period` seconds a square. It eats
  * light loads that lie before its head and grows by one each time. A tune (`tune`) sends it to sleep where it
- * lies, a loud noise wakes it. `made` lists the places its squares are from, see `kinds` in parts/squares.js.
+ * lies, a loud noise wakes it. `made` lists the places its squares are from, see `kinds` in parts/squares/faces.js.
  */
 export const snake = ({
   made = ['grass', 'brick', 'night', 'wheat', 'snow', 'dusk'],
   ...options
-} = {}) => ({
-  kind,
-  w: side,
-  h: side,
-  length: 5,
-  pace: 0.5,
-  path: [[8, 0]],
-  tune: 'lullaby',
-  shy: 0,
-  made,
-  ...options,
-})
+} = {}) => {
+  renamed('snake', options, { pace: 'period' })
+  return {
+    kind,
+    w: size,
+    h: size,
+    length: 5,
+    period: 0.5,
+    path: [[8, 0]],
+    tune: 'lullaby',
+    shy: 0,
+    made,
+    ...options,
+  }
+}

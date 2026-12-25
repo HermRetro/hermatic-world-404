@@ -1,6 +1,8 @@
 import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
-import { sheet, rope, toward } from '../machinery.js'
+import { sheet, rope } from '../movers/machinery.js'
+import { toward } from '../../numbers.js'
+import { renamed } from '../../renamed.js'
 
 const mint = '#86ffdc'
 
@@ -95,13 +97,13 @@ const wireKind = {
         top + Math.min(y0, y0 + (y1 - y0) * part),
       ]
       const [w, h] = [Math.abs(x1 - x0) * part, Math.abs(y1 - y0) * part]
-      if (it.style === 'pipe') {
+      if (it.look === 'pipe') {
         // Slots along the pipe show what runs through it.
         for (let n = 6; n < Math.max(w, h) - 4; n += 16) {
           b.d(ink, w ? x + n - 1 : x - 1, w ? y - 1 : y + n - 1, w ? 8 : 4, w ? 4 : 8)
           b.d(mint, w ? x + n : x, w ? y : y + n, w ? 6 : 2, w ? 2 : 6)
         }
-      } else if (it.style === 'rope') {
+      } else if (it.look === 'rope') {
         for (let n = 4; n < Math.max(w, h); n += 23) {
           b.d(ink, w ? x + n - 2 : x - 2, w ? y - 2 : y + n - 2, 7, 7)
           b.d('#ff8a66', w ? x + n - 1 : x - 1, w ? y - 1 : y + n - 1, 5, 5)
@@ -140,11 +142,12 @@ function spot(it, b, left, top) {
  * - `path` squares counted from the letter, right and down, with
  *   only level and upright stretches between them: `[[5, 0], [5, -3]]`
  * - `when` the signals it waits for
- * - `style` 'cable', 'pipe', 'rope'
+ * - `look` 'cable', 'pipe', 'rope'
  *
  * @param {any} options
  */
-export function wire({ path, when, style = 'cable', ...more }) {
+export function wire({ path, when, look = 'cable', ...more }) {
+  renamed('wire', more, { style: 'look' })
   const pad = 8
   const points = [[0, 0], ...path]
   const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)]
@@ -157,11 +160,11 @@ export function wire({ path, when, style = 'cable', ...more }) {
   return {
     kind: wireKind,
     when,
-    style,
+    look,
     cut,
     length,
     free: true,
-    draw: sheet(w, h, (b) => wireLooks[style](b, cut)),
+    draw: sheet(w, h, (b) => wireLooks[look](b, cut)),
     ...more,
     w,
     h,

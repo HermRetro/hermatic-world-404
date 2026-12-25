@@ -1,12 +1,14 @@
 import { plane } from './plane.js'
 import { colOf, rowOf, wide, tall } from './tiles.js'
-import { footingAt, sense } from './body.js'
+import { footingAt } from './body.js'
+import { sense } from './sense.js'
 import { standing } from './floors.js'
 import { walk } from './walk.js'
+import { wayOf } from './keys.js'
 import { rewind, remember } from './rewind.js'
 import { createGear } from './gear/index.js'
 import { bits } from './bits.js'
-import { gatherStrays } from './parts/loads/strays.js'
+import { gatherStrays } from './world/strays.js'
 import { bearing, weighted } from './world/bearing.js'
 import { changes } from './world/changes.js'
 import { kept } from './world/kept.js'
@@ -84,6 +86,7 @@ export function createWorld(outside) {
     shake: 0,
     event: undefined,
     reduced: false,
+    inHandheld: false,
   }
   w.plane = plane(w, outside)
   for (const part of parts) part(w)
@@ -95,7 +98,7 @@ export function createWorld(outside) {
 
   // Wind, belts, springs and currents act on her speed before she moves.
   w.forces = (h, input, dt) => {
-    for (const it of w.awake) if (w.here(it)) it.kind.push?.(it, w, h, input, dt)
+    if (!w.stopped) for (const it of w.awake) if (w.here(it)) it.kind.push?.(it, w, h, input, dt)
     w.gear.forces(h, input, dt)
   }
 
@@ -143,15 +146,28 @@ export function createWorld(outside) {
     })
   }
 
-  function tick(h, dt) {
-    if (w.gaze && w.time > w.gaze.until) w.gaze = null
+  // The camera comes back when its time is over, and as soon as she sets off anew: whoever walks wants to see
+  // where. A key that was held down when it looked away does not count.
+  function comeBack(input) {
+    const { gaze } = w
+    if (!gaze) return
+    const way = wayOf(input)
+    gaze.way ??= way
+    if (w.time > gaze.until || (way && way !== gaze.way)) w.gaze = null
+    else gaze.way = way
+  }
+
+  function tick(h, input, dt) {
+    comeBack(input)
     w.quiet = Math.max(0, Math.min(1, w.quiet + (h.sit > 0.4 ? dt / 0.9 : -dt * 4)))
-    flying.step(dt)
     w.hero = h
     weighted(w, h)
     w.event = undefined
     w.sky.step(dt)
-    if (!w.stopped) w.time += dt
+    if (!w.stopped) {
+      w.time += dt
+      flying.step(dt)
+    }
     w.ticks++
     w.shake = Math.max(0, w.shake - dt)
     w.hush()
@@ -159,7 +175,7 @@ export function createWorld(outside) {
 
   /** One fixed step of everything near her. */
   w.step = (h, input, dt) => {
-    tick(h, dt)
+    tick(h, input, dt)
     if (w.paper) {
       leaf(w, input)
       return w.event
@@ -178,8 +194,10 @@ export function createWorld(outside) {
       else w.gear.use(h)
     }
     w.kindle()
-    for (const land of w.lands.values()) land.def.step?.(land, w, dt)
-    if (!w.stopped) for (const it of w.awake) if (w.sideOf(it)) it.kind.step?.(it, w, dt)
+    if (!w.stopped) {
+      for (const land of w.lands.values()) land.def.step?.(land, w, dt)
+      for (const it of w.awake) w.live(it, dt)
+    }
     if (h.ride) {
       h.downFor = 0
       if (!w.stopped) h.ride.step(h, input, dt)
@@ -199,6 +217,7 @@ export function createWorld(outside) {
     dusk(w, h, dt)
     w.sky.wait(h, input, dt)
     remember(w, h)
+    w.sweep()
     return w.event
   }
   return w

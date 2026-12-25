@@ -1,7 +1,8 @@
 import { still } from '../../paint/decor.js'
 import { ink, violet, rose, peach } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
-import { spread, embers, flame, sparks, ash } from './flames.js'
+import { spread, drowned, embers, flame, smoke, sparks } from './flames.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -86,7 +87,9 @@ const holders = {
  * - `sets` a signal that is on while it burns
  * - `lit` it burns from the start
  * - `seconds` how long it burns; its flame sinks with the time. For ever if left out
- * - `keep` stays lit for good, also in the save
+ * - `keep` lit once its signal stays on for good, also in the save, and so does the fire without `seconds`
+ *
+ * Water puts it out. What burns for good is only covered by it.
  *
  * @param {Record<string, any>} [options]
  */
@@ -104,9 +107,11 @@ export function brazier({
   function turn(it, w, on) {
     it.lit = on
     it.left = on ? seconds : 0
-    if (sets) w.set(it.land, sets, on, keep)
     if (on && keep) w.keep(it)
+    if (sets) w.set(it.land, sets, on || w.kept(it), keep)
   }
+  const forGood = keep && !seconds
+  const burns = (it) => it.lit && !it.drowned
   const height = (it) => (seconds ? 0.4 + 0.6 * Math.min(1, it.left / (seconds * 0.8)) : 1)
   return {
     ...more,
@@ -116,49 +121,49 @@ export function brazier({
     kind: {
       layer: look === 'torch' ? -1 : 0,
       reach: 14,
-      returns: !keep && !lit,
-      start: (it, w) => turn(it, w, lit || w.kept(it)),
+      returns: true,
+      start(it, w) {
+        it.drowned = false
+        turn(it, w, w.kept(it) ? forGood : lit)
+      },
       step(it, w, dt) {
-        if (!it.lit) return
-        if (w.levelAt(it.x, top(it)) !== null) return smother(it, w)
-        if (seconds && (it.left -= dt) <= 0) return smother(it, w)
+        if (drowned(it, w, top(it)) && it.lit && !forGood) turn(it, w, false)
+        if (!burns(it)) return
+        if (seconds && (it.left -= dt) <= 0) {
+          turn(it, w, false)
+          return smoke(it, w, top(it))
+        }
         if (w.ticks % 20 === 0) spread(w, it.x, top(it) - 6, 7, it)
       },
-      cold: (it, w) => !it.lit && w.levelAt(it.x, top(it)) === null,
+      cold: (it) => !it.lit && !it.drowned,
       kindle(it, w) {
         if (it.lit) {
           it.left = seconds
           return false
         }
-        if (w.levelAt(it.x, top(it)) !== null) return false
+        if (it.drowned) return false
         turn(it, w, true)
         w.puff({ x: it.x, y: top(it) - 4, vy: -50, count: 9, glow: true, colors: embers })
         return true
       },
       bounds: (it) => ({ left: it.x - 8, right: it.x + 8, top: top(it) - 12, bottom: it.y }),
-      prompt: (it, w) => (it.lit && w.gear.tools.stick.left < 9 ? 'Take fire' : null),
-      wants: (it, w, load) => (it.lit && load.kind.kindle && !load.lit ? 'Light' : null),
+      prompt: (it, w) => (burns(it) && w.gear.tools.stick.left < 9 ? prompts.takeFire : null),
+      wants: (it, w, load) => (burns(it) && load.kind.kindle && !load.lit ? prompts.light : null),
       use(it, w) {
         if (w.carried) w.carried.kind.kindle(w.carried, w, it.x, it.y)
         else w.gear.tools.stick.take()
         return 'light'
       },
       light: (it) =>
-        it.lit ? { x: it.x, y: top(it) - 8, radius: 96 * (0.6 + 0.4 * height(it)), hot: true } : null,
+        burns(it) ? { x: it.x, y: top(it) - 8, radius: 96 * (0.6 + 0.4 * height(it)), hot: true } : null,
       paint(it, b, w, t) {
         const x = R(it.x)
-        if (it.lit) flame(b, x, R(top(it)), holder.size * height(it), w.reduced ? 0 : t + it.homeX)
+        if (burns(it)) flame(b, x, R(top(it)), holder.size * height(it), w.reduced ? 0 : t + it.homeX)
         draw(b.ctx, x, it.y)
-        if (!it.lit) return
+        if (!burns(it)) return
         emit(b.ctx, x, top(it) - 8, 96 * (0.6 + 0.4 * height(it)), undefined, 1.25)
         if (!w.reduced) sparks(b, x, top(it), t + it.homeX, holder.size)
       },
     },
-  }
-
-  function smother(it, w) {
-    turn(it, w, false)
-    w.noise('hiss', it.x, it.y)
-    w.puff({ x: it.x, y: top(it), vy: -30, spread: 10, count: 8, gravity: -26, life: 0.9, colors: ash })
   }
 }

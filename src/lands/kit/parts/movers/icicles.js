@@ -1,7 +1,7 @@
 import { ink } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
-import { floorUnder, sheet, shelf, span } from '../machinery.js'
-import { slab } from './shared.js'
+import { floorUnder, sheet, shelf, span } from './machinery.js'
+import { fallen, lands, slab } from './shared.js'
 
 const R = Math.round
 const ice = { deep: '#2b4a78', base: '#4f7fae', mid: '#86b8d6', light: '#c4ecf2', rim: '#fff3e0' }
@@ -30,14 +30,34 @@ const picture = shelf((count, long) =>
   }),
 )
 
+// Every icicle breaks into three, and the lowest piece falls first: from where to where, and how late.
+function pieces(it) {
+  const list = []
+  const left = it.x - it.w / 2
+  for (let n = 0; n < (it.w / size) * 2; n++) {
+    const tall = R(longOf(n, it.h)) + 1
+    const late = Math.abs(left + n * 8 + 3 - it.from) / 420
+    for (let k = 0; k < 3; k++) {
+      const [from, to] = [R((tall * k) / 3), R((tall * (k + 1)) / 3)]
+      list.push({ n, x: left + n * 8 + 4, from, to, late: late + (2 - k) * 0.06 })
+    }
+  }
+  return list
+}
+// Where there is no ground below, a piece falls so far.
+const deep = 600
+
 function shatter(it, w, x) {
   if (it.broken) return
   it.broken = true
   it.age = 0
   it.from = x
-  it.floor = floorUnder(w, it.x, it.y - 6, 12) ?? Infinity
+  it.parts = pieces(it).map((one) => {
+    const foot = floorUnder(w, one.x, it.y - 6, deep / size)
+    return { ...one, far: foot === null ? deep : foot - (it.y - it.h + one.to) }
+  })
   if (!it.back) w.keep(it)
-  w.call('crack', it.x, it.y - it.h / 2, it, 240)
+  w.call('crack', it.x, it.y - it.h / 2, it, 240, { sound: 'ice' })
   w.puff({
     x: it.x,
     y: it.y - it.h * 0.6,
@@ -57,7 +77,7 @@ const icicleKind = {
     it.broken = !it.back && w.kept(it)
     it.age = 9
     it.from = it.homeX
-    it.floor = Infinity
+    it.parts = []
     it.y = it.homeY + it.h
   },
   box: (it) => (it.broken ? null : slab(it)),
@@ -75,7 +95,20 @@ const icicleKind = {
   },
   step(it, w, dt) {
     it.age += dt
-    if (!it.broken || !it.back || it.age < it.back) return
+    if (!it.broken) return
+    for (const { x, to, late, far } of it.parts)
+      if (far < deep && lands(it.age - late, dt, far))
+        w.puff({
+          x,
+          y: it.y - it.h + to + far - 2,
+          vy: -30,
+          wide: 3,
+          count: 3,
+          gravity: 260,
+          floor: it.y - it.h + to + far,
+          colors: [ice.light, ice.mid, ice.rim],
+        })
+    if (!it.back || it.age < it.back) return
     const h = w.hero
     if (h && w.touching(it, h, 4)) return
     it.broken = false
@@ -88,14 +121,10 @@ const icicleKind = {
     // Grown again, it comes out of the roof.
     const grown = w.reduced ? 1 : Math.min(1, it.age * 1.5)
     if (!it.broken) return draw(b.ctx, left, top - R((1 - grown) * it.h), R((1 - grown) * it.h))
-    if (it.age > 1.2) return
-    for (let n = 0; n < count; n++) {
-      const late = Math.abs(left + n * 8 + 4 - it.from) / 420
-      const age = Math.max(0, it.age - late)
-      const fall = 480 * age * age
-      // On the ground it goes to splinters.
-      const end = Math.min(it.h + 2, it.floor - top - fall)
-      if (fall < 200) draw(b.ctx, left, top + fall, 0, end, n * 8 + 1, n * 8 + 9)
+    // On the ground each piece goes to splinters.
+    for (const { n, from, to, late, far } of it.parts) {
+      const fall = fallen(it.age - late)
+      if (fall < far) draw(b.ctx, left, top + fall, from, to, n * 8 + 1, n * 8 + 9)
     }
   },
 }

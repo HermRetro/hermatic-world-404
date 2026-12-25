@@ -10,9 +10,9 @@ import {
   reveal,
   floorUnder,
   roofOver,
-  toward,
-} from '../machinery.js'
-import { wrap } from './shared.js'
+} from '../movers/machinery.js'
+import { toward, mod } from '../../numbers.js'
+import { renamed } from '../../renamed.js'
 
 const R = Math.round
 const S = Math.sin
@@ -82,13 +82,13 @@ const beltKind = {
       }
     // Slats run along the top one way and along the bottom the other.
     const run = R(it.run)
-    for (let u = wrap(run, 8); u < it.w; u += 8) {
+    for (let u = mod(run, 8); u < it.w; u += 8) {
       b.d(c.light, left + u, top + 1, Math.min(6, it.w - u), 2)
       b.d(c.rim, left + u, top, Math.min(6, it.w - u), 1)
     }
-    for (let u = wrap(-run, 8); u < it.w - 2; u += 8) b.d(c.mid, left + u, top + 13, 3, 1)
+    for (let u = mod(-run, 8); u < it.w - 2; u += 8) b.d(c.mid, left + u, top + 13, 3, 1)
     for (const x of [left + 6, left + it.w - 7]) roller(b, x, top + 7, it.run, c)
-    if (it.when !== undefined || it.back !== undefined) pilot(b, it.x, top + 10, lit)
+    if (it.when !== undefined || it.reverse !== undefined) pilot(b, it.x, top + 10, lit)
   },
 }
 
@@ -113,7 +113,7 @@ function stand(b, { x, foot, roof }, top, c) {
 }
 
 function goalOf(it, w) {
-  if (it.back !== undefined && w.meets(it, it.back)) return -it.speed
+  if (it.reverse !== undefined && w.meets(it, it.reverse)) return -it.speed
   return w.meets(it) ? it.speed : 0
 }
 
@@ -125,11 +125,22 @@ function goalOf(it, w) {
  * - `wide` squares
  * - `speed` pixels a second, to the right; negative to the left. She runs 196
  * - `when` the signals it waits for
- * - `back` while this signal is on it runs the other way
+ * - `reverse` while this signal is on it runs the other way
  * - `style` 'wood', 'iron', 'stone', 'brass'
  *
  * @param {any} [options]
  */
-export function belt({ wide = 5, speed = 70, when, back, style = 'iron', ...more } = {}) {
-  return { kind: beltKind, speed, when, back, style, h: size, free: true, ...more, ...span(wide, more) }
+export function belt({ wide = 5, speed = 70, when, reverse, style = 'iron', ...more } = {}) {
+  renamed('belt', more, { back: 'reverse' })
+  return {
+    kind: beltKind,
+    speed,
+    when,
+    reverse,
+    style,
+    h: size,
+    free: true,
+    ...more,
+    ...span(wide, more),
+  }
 }

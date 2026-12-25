@@ -1,10 +1,13 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, peach, cream } from '../art/brush.js'
-import { label } from './kit/paint/oldpage.js'
+import { label } from './kit/paint/handset.js'
+import { addressee } from './kit/text/gained.js'
 import { collected, paperOf, shelf } from './kit/text/pages.js'
+import { stoppedAt } from './kit/text/cut.js'
 import { sheets, unfold } from './kit/text/paper.js'
 import { leaf } from './kit/world/words.js'
 import { callOf, colorOf, markOf, notesOf } from './kit/tunes.js'
+import { described } from './words.js'
 
 // Everything she can read again: the journals whose pages lie about the world, letters that are still in her
 // bag, loose notes and tapes. The page puts it in a row, and what she chooses opens as it does in the world.
@@ -17,7 +20,7 @@ const covers = {
 }
 export const icon = { w: 26, h: 28 }
 
-const capital = (text) => text[0].toUpperCase() + text.slice(1)
+const capital = (text) => text.slice(0, 1).toUpperCase() + text.slice(1)
 const leavesOf = (paper, w) => {
   const { leaves = paper } = paper
   return [typeof leaves === 'function' ? leaves(w) : leaves].flat()
@@ -52,15 +55,13 @@ const notes = (w) =>
     .filter((paper) => !paper.of && paper.id.startsWith('page:'))
     .map((paper) => ({ id: paper.id, sort: 'note', name: titleOf(paper, w), paper }))
 
-const addressed = { calwyn: 'Cal and Wyn', arrow: 'The Arrow' }
-
 // They are not for her: only the outside can be looked at.
 function letters(w) {
   return [...w.found].flatMap((key) => {
     const [sort, who] = key.split(':')
-    if (sort !== 'letter' || w.found.has('sent:' + who)) return []
-    const name = addressed[who] ?? capital(who)
-    const front = { tall: 78, shows: 'A sealed envelope for ' + name + '.', art: envelope(name) }
+    if (sort !== 'letter' || !who || w.found.has('sent:' + who)) return []
+    const name = addressee(who)
+    const front = { tall: 78, shows: described.envelope(name), art: envelope(name) }
     return { id: key, sort: 'letter', name, paper: { id: key, look: 'letter', leaves: [front] } }
   })
 }
@@ -84,7 +85,7 @@ function tapes(w) {
     const paper = paperOf(key) ?? {
       id: key,
       look: 'tape',
-      leaves: [{ tall: 58, shows: 'A tape, ' + name + '.', art: cassette(call) }],
+      leaves: [{ tall: 58, shows: described.tape(name), art: cassette(call) }],
     }
     return { id: key, sort: 'tape', name, call, paper }
   })
@@ -170,7 +171,7 @@ const marks = new WeakMap()
 /** Opens something from the shelf. It lies beside the world, which knows nothing of it and stands still. */
 export function take(w, item) {
   const left = marks.get(w) ?? marks.set(w, new Map()).get(w)
-  const paper = unfold(w, { ...item.paper, leaf: left.get(item.id) ?? 0 })
+  const paper = unfold(w, { ...item.paper, place: left.get(item.id) })
   const open = {
     paper,
     reduced: w.reduced,
@@ -182,8 +183,7 @@ export function take(w, item) {
       return !!open.paper
     },
     away() {
-      // Read to the end, it opens at the beginning again.
-      left.set(item.id, paper.leaf < paper.leaves.length - 1 ? paper.leaf : 0)
+      left.set(item.id, stoppedAt(paper))
     },
   }
   return open

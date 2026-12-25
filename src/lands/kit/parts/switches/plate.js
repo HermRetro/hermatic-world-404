@@ -1,6 +1,7 @@
 import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
-import { looks, bar, span, toward, spring as settle } from '../machinery.js'
+import { looks, bar, span, spring as settle } from '../movers/machinery.js'
+import { toward } from '../../numbers.js'
 
 const R = Math.round
 const mint = '#86ffdc'
@@ -17,7 +18,7 @@ const plateKind = {
   step(it, w, dt) {
     it.load = w.load(it)
     const heavy = it.load > it.most + 1e-6
-    if (heavy && !it.heavy) w.call('creak', it.x, it.y, it, 110)
+    if (heavy && !it.heavy) w.call('creak', it.x, it.y, it, 110, { sound: 'needle' })
     it.heavy = heavy
     if (it.over) w.set(it.land, it.over, heavy)
     // Its hand swings a little before it stands.
@@ -32,6 +33,12 @@ const plateKind = {
     // Too light a load only makes it dip.
     const goal = on ? 1 : Math.min(0.6, (it.load / it.weight) * 0.6)
     it.down = toward(it.down, goal, dt * (goal > it.down ? 9 : 5))
+  },
+  leave(it, w) {
+    if (it.keep && it.on) return
+    it.on = it.heavy = false
+    w.set(it.land, it.sets, false, it.keep)
+    if (it.over) w.set(it.land, it.over, false)
   },
   paint(it, b) {
     const { x, y, w, weight, style } = it

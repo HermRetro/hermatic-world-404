@@ -1,5 +1,5 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { sense } from '../kit/body.js'
+import { sense } from '../kit/sense.js'
 import { air, colOf, rowOf } from '../kit/tiles.js'
 
 // What reaches her ears: how far away it is, on which side, and through how much rock.
@@ -9,7 +9,7 @@ const grain = 12
 const earOf = (h) => h.y - sense(h) * (h.low ? 14 : 27)
 
 /** How much ground lies between her and a place, from 0 to 1. About five squares are all of it. */
-export function wallBetween(w, h, x, y) {
+function wallBetween(w, h, x, y) {
   const ear = earOf(h)
   const steps = Math.floor(Math.hypot(x - h.x, y - ear) / grain)
   let rock = 0

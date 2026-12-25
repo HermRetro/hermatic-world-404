@@ -8,7 +8,7 @@ const scale = [62, 64, 66, 69, 71]
 export const eighth = 60 / 82 / 2
 
 /** The midi key of a step of the scale. */
-export const keyOf = (degree) => {
+const keyOf = (degree) => {
   const octave = Math.floor(degree / scale.length)
   return scale[degree - octave * scale.length] + 12 * octave
 }

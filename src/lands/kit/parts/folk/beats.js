@@ -1,5 +1,6 @@
 import { register } from '../../text/pages.js'
-import { within } from './hours.js'
+import { giftName, lies } from './gifts.js'
+import { within } from '../../hours.js'
 
 // What somebody could say, and when it would be the thing to say.
 const memory = 25
@@ -40,7 +41,15 @@ export function beatOf(beat, who) {
   const strange = keys.find((key) => !asks[key] && !does.has(key))
   if (strange) throw Error(who + ' does not know what "' + strange + '" means in a beat')
   if (full.gives?.leaves) register(full.gives)
-  return { ...full, needs: keys.filter((key) => asks[key]) }
+  const gift = full.gives && giftName(full.gives)
+  return { ...full, gift, needs: keys.filter((key) => asks[key]) }
+}
+
+/** Two things under one name would be one in the save. */
+export function apartFrom(beats, who) {
+  const names = beats.filter((beat) => lies(beat.gives)).map((beat) => beat.gift)
+  const twice = names.find((name, n) => names.indexOf(name) !== n)
+  if (twice) throw Error(who + ' gives "' + twice + '" twice: each of them needs an `id` of its own')
 }
 
 /** The words of a beat. `line` names one of the texts that lie with the land. */
@@ -63,12 +72,19 @@ export function fresh(it, beat) {
   return beat.carrying !== undefined && (it.seen.lift ?? -99) > at
 }
 
+/** What was handed over and not yet answered to the end: whatever hangs on the answer is still owed. */
+export const owing = (it, w) =>
+  Object.values(it.wants).find(
+    ({ wanted }) => w.found.has(it.id + '/has/' + wanted) && !w.found.has(it.id + '/thanked/' + wanted),
+  )
+
 /** What somebody would say next: the most fitting thing not said yet, or else the oldest. */
 export function choose(it, w, only = (beat) => !beat.hail) {
   let best = null
   let old = null
-  for (const [n, beat] of [...it.says, ...it.thanks].entries()) {
-    if (!only(beat) || !fits(it, w, beat) || w.found.has(it.id + '/gave/' + n)) continue
+  for (const beat of [...it.says, ...it.thanks]) {
+    if (!only(beat) || !fits(it, w, beat)) continue
+    if (beat.gives && w.found.has(it.id + '/gave/' + beat.gift)) continue
     if (fresh(it, beat)) {
       if (!best || weight(beat) > weight(best)) best = beat
     } else if (!beat.once && !beat.gives && (!old || it.said.get(beat) < it.said.get(old))) old = beat

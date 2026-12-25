@@ -7,7 +7,6 @@ const tapping = (pitch) => () => [
   grit(pitch * 5, 0.03, 0.03),
 ]
 const pane = (step, delay) => bell(keyOf(step), 0.9, 0.022).map((one) => ({ ...one, delay }))
-const steps = [0, 1, 2, 3, 4].map((n) => ['note-' + (n + 1), () => bell(keyOf(n), 1.3, 0.05)])
 
 export const tools = {
   voices: {
@@ -83,10 +82,9 @@ export const tools = {
       ...metal(72, 0.26, 0.01, [1, 2.4]).map((one) => ({ ...one, delay: 0.26 })),
     ],
     'girl-bell': () => tune([5, 7], 0.12, 0.2, 0.026, { wave: 'square', cutoff: 1900 }),
-    ...Object.fromEntries(steps),
     'paper-out': () => [breath(2300, 0.28, 0.034, { to: 3600, band: 1.2 })],
     'map-open': ({ r }) =>
-      row(4, 0.09, () => breath(2100 + r() * 1300, 0.12, 0.034, { band: 1.2 })).concat(
+      row(4, 0.09, () => breath(1600 + r() * 1240, 0.12, 0.034, { band: 1.2 })).concat(
         squeak(300, 340, 0.05, 0.008),
       ),
   },

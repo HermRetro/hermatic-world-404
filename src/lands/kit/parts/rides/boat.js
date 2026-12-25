@@ -1,11 +1,12 @@
 import * as art from './art.js'
 import { emit } from '../../../../lighting/lights.js'
-import { hands } from '../../../stance.js'
-import { ride } from '../../ride.js'
+import { hands } from '../../stance.js'
+import { ride } from './ride.js'
 import { surfaceFrom } from './path.js'
 import { facing } from './rails.js'
 import { ink, rose, peach, cream } from '../../../../art/brush.js'
 import { wood, iron } from './art.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const drops = ['#a5f3ee', '#5fb7c6', '#2f7f97']
@@ -144,8 +145,8 @@ function oar(it, b, w) {
 export const boat = ride({
   w: hull,
   h: 26,
-  word: 'Row',
-  call: 'Ring',
+  word: prompts.row,
+  call: prompts.ring,
   stance: 'crank',
   seat: { x: 1, y: 5 },
   deck: { half: 30, up: 6 },

@@ -1,5 +1,5 @@
 import { air, ledge, solid, colOf, rowOf, topOf } from '../tiles.js'
-import { sense } from '../body.js'
+import { sense } from '../sense.js'
 import { away } from '../boxes.js'
 
 const none = []
@@ -58,6 +58,17 @@ export function water(w) {
     }
     while (w.plane.wet(x, topOf(row - 1), old)) row--
     return topOf(row) + 3
+  }
+
+  /** The skin of the highest basin or vessel between two heights, as it stands now, or null. */
+  w.skinBetween = (x, from, to) => {
+    let first = null
+    for (const pool of w.pools) {
+      if (x < pool.left || x >= pool.right || away(pool, false)) continue
+      const skin = skins(pool, x)?.[0]
+      if (skin >= from && skin < (first ?? to)) first = skin
+    }
+    return first
   }
 
   /** Whether a place stays dry in the rain: under her umbrella, a roof, a deck, or indoors. */

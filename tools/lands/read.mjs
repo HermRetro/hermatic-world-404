@@ -48,6 +48,9 @@ export async function load(id, bench = false) {
   return { def, source: files.map(({ code }) => code).join('\n'), files, words }
 }
 
+/** The id of the land in tests/lands/benches/name.js. */
+export const benchId = async (name) => (await load(name, true)).def.id
+
 /** Every land in places.js that has been written. */
 export const loadAll = () =>
   Promise.all(places.filter((one) => written(one.id)).map((one) => load(one.id)))

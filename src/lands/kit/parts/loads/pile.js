@@ -17,7 +17,7 @@ function measure(it) {
 }
 
 /** Puts one load, or a whole pile, on top of another. */
-export function join(it, one) {
+function join(it, one) {
   for (const each of [one, ...(one.others ?? [])]) {
     each.gone = true
     each.under = null
@@ -47,7 +47,10 @@ export function heap(w, h, it) {
   const own = [...it.others]
   join(mine, it)
   w.boxes = w.boxes.filter((box) => box.thing !== it)
-  if (fits(w, h, Math.round(h.x), Math.round(h.y))) return true
+  if (fits(w, h, Math.round(h.x), Math.round(h.y))) {
+    w.noise('stack', it.x, it.y, { note: mine.n })
+    return true
+  }
   mine.others = before
   it.others = own
   it.gone = false

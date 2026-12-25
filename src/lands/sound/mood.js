@@ -1,4 +1,5 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
+import { toward } from '../kit/numbers.js'
 import { quoted } from './phrases.js'
 import { tunes } from '../kit/tunes.js'
 
@@ -8,7 +9,8 @@ import { tunes } from '../kit/tunes.js'
 //   music: (w) => ({ mix: { lead: 0, second: 1 }, swap: false, rate: 1, shift: 0, tune: null, room: 'hall' })
 //
 //   mix    how loud `lead`, `second`, `floor`, `beat` and `run` are, 0 to 1, or one number for all five
-//   whole  how much is heard of the notes this place leaves out
+//   stays  how much of it stays while she sits and her headphones slip, 0 to 1
+//   whole  how much is heard of the notes this place leaves out. At 0.5 the missing beat returns.
 //   swap   tune and bass change places, true or anything between 0 and 1
 //   room   what it is heard through: 'near', 'hall', 'far', 'wall' or 'speaker'
 //   rate   0.5 to 1.25 times as fast, from the next bar
@@ -18,7 +20,8 @@ import { tunes } from '../kit/tunes.js'
 // A room overrules its land, and the land its place in places.js. Whatever can
 // be louder or softer glides there within a second, so nothing ever jumps.
 const parts = ['lead', 'second', 'floor', 'beat', 'run']
-const rooms = {
+/** What music can be heard through. */
+export const heardThrough = {
   near: { dull: 1, loud: 1, echo: 0, speaker: 0 },
   hall: { dull: 0.8, loud: 0.9, echo: 0.35, speaker: 0 },
   far: { dull: 0.4, loud: 0.45, echo: 0.25, speaker: 0 },
@@ -29,8 +32,6 @@ const rooms = {
 const allOf = (level) => Object.fromEntries(parts.map((part) => [part, level]))
 const mixOf = (mix) => (typeof mix === 'number' ? allOf(mix) : mix)
 const askedOf = (music, w, land) => (typeof music === 'function' ? music(w, land) : music) ?? {}
-const toward = (from, to, most) => from + clamp(to - from, -most, most)
-
 const known = new Map()
 // The same notes always are the same list, so that a tune that goes on is not begun again
 // because a land wrote it down anew.
@@ -45,11 +46,12 @@ function tuneOf(tune) {
 export const calm = (place) => ({
   mix: { ...allOf(1), ...place?.mix },
   whole: 0,
+  stays: 0,
   swap: 0,
   rate: 1,
   shift: 0,
   tune: null,
-  ...rooms.near,
+  ...heardThrough.near,
 })
 
 /** Keeps the mood of the music. Every step returns the same object, a little further on. */
@@ -61,15 +63,16 @@ export function moods() {
   return function step(dt, at, w, land, room) {
     const wide = askedOf(land?.def.music, w, land)
     const close = askedOf(room?.music, w, land)
-    const asked = { whole: 0, swap: 0, rate: 1, shift: 0, room: 'near', ...wide, ...close }
+    const asked = { whole: 0, stays: 0, swap: 0, rate: 1, shift: 0, room: 'near', ...wide, ...close }
     const mix = { ...allOf(1), ...at.mix, ...mixOf(wide.mix), ...mixOf(close.mix) }
     // Another place begins with a piece of its own and has nothing to glide from.
     const most = at === place ? dt : 1
     place = at
     for (const part of parts) mood.mix[part] = toward(mood.mix[part], clamp(mix[part], 0, 1), most)
     mood.whole = toward(mood.whole, clamp(asked.whole, 0, 1), most)
+    mood.stays = toward(mood.stays, clamp(asked.stays, 0, 1), most)
     mood.swap = toward(mood.swap, clamp(Number(asked.swap), 0, 1), most)
-    for (const [name, value] of Object.entries(rooms[asked.room] ?? rooms.near))
+    for (const [name, value] of Object.entries(heardThrough[asked.room] ?? heardThrough.near))
       mood[name] = toward(mood[name], value, most)
     mood.rate = clamp(asked.rate, 0.5, 1.25)
     mood.shift = Math.round(asked.shift)

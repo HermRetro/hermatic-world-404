@@ -1,5 +1,6 @@
 import { airs } from '../tones.js'
-import { halo, once, toward } from '../marks.js'
+import { halo, once } from '../marks.js'
+import { toward } from '../../numbers.js'
 import { behindOf, groundAt } from '../stage.js'
 import { house } from './gardener.js'
 

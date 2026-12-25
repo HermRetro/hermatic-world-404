@@ -1,9 +1,10 @@
 import * as art from './art.js'
 import { emit } from '../../../../lighting/lights.js'
-import { ride } from '../../ride.js'
+import { ride } from './ride.js'
 import { surfaceFrom } from './path.js'
 import { ink, red, rose, peach, cream } from '../../../../art/brush.js'
 import { wood } from './art.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -52,8 +53,8 @@ const lowering = (it) => it.ty * it.way > 0
 export const leaf = ride({
   w: 62,
   h: 24,
-  word: 'Lie down',
-  call: 'Shake',
+  word: prompts.lieDown,
+  call: prompts.shake,
   ring: 'rustle',
   stance: 'lie',
   seat: { y: 9 },

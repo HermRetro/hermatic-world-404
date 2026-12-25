@@ -1,6 +1,6 @@
 import { look } from './pieces.js'
 import { ink } from '../../../src/art/brush.js'
-import { bar, deck } from '../../../src/lands/kit/parts/machinery.js'
+import { bar, deck } from '../../../src/lands/kit/parts/movers/machinery.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
 import { loaf } from '../../../src/lands/kit/parts/loads/loaf.js'
@@ -13,7 +13,7 @@ import { icicles } from '../../../src/lands/kit/parts/movers/icicles.js'
 import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
 import { pan } from '../../../src/lands/kit/parts/movers/pan.js'
 import { spring } from '../../../src/lands/kit/parts/movers/spring.js'
-import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
+import { bob } from '../../../src/lands/kit/parts/movers/bob.js'
 import { walker } from '../../../src/lands/kit/parts/movers/walker.js'
 import { wheel } from '../../../src/lands/kit/parts/movers/wheel.js'
 
@@ -76,11 +76,11 @@ export default {
 ================================================================================
       `,
       things: {
-        p: pan({ id: 'pan', lift: 2, up: 9, top: 'high', calls: 'bell' }),
+        p: pan({ id: 'pan', lift: 2, rise: 9, top: 'high', calls: 'bell' }),
         s: stone({ id: 'stone' }),
         c: crate({ id: 'crate' }),
-        q: pan({ id: 'basket', lift: 3, up: 8, wait: 0.5, pace: 90, lower: 'down', style: 'iron' }),
-        k: button({ id: 'pull', sets: 'down', hold: 5 }),
+        q: pan({ id: 'basket', lift: 3, rise: 8, wait: 0.5, pace: 90, lower: 'down', style: 'iron' }),
+        k: button({ id: 'pull', sets: 'down', seconds: 5 }),
         l: loaf({ id: 'loaf' }),
         w: walker({ id: 'walker', wide: 6, path: [[25, 0]], draw: legs }),
       },
@@ -112,13 +112,13 @@ export default {
 ================================================================================
       `,
       things: {
-        b: swing({ id: 'bob', long: 11, wide: 3, style: 'brass' }),
-        t: swing({ id: 'ticker', long: 9, wide: 2, by: 'clock', most: 30, calls: 'knock', range: 200 }),
+        b: bob({ id: 'bob', wide: 3, style: 'brass' }),
+        t: bob({ id: 'ticker', long: 9, wide: 2, by: 'clock', most: 30, calls: 'knock', range: 200 }),
         W: wheel({
           id: 'wheel',
           radius: 5,
           arms: 8,
-          speed: 32,
+          period: 32,
           stop: 0.25,
           wait: 3,
           then: (w, it) => (it.stops = (it.stops ?? 0) + 1),
@@ -169,7 +169,7 @@ export default {
 ================================================================================
       `,
       things: {
-        n: (n) => spring({ id: 'note-' + n, note: n, power: 10, style: 'drum' }),
+        n: (n) => spring({ id: 'note-' + n, note: n, power: 10, look: 'drum' }),
         i: crumble({ id: 'crust', wide: 9, by: 'landed', style: 'stone' }),
         j: icicles({ id: 'icicles', wide: 3, long: 4 }),
         f: plate({ id: 'finch', sets: 'finch', weight: 0.2, most: 0.3 }),

@@ -1,20 +1,27 @@
 import { newGame, advance } from '../../src/game/index.js'
 import { lands, landPack } from '../../src/stream/rules.js'
+import { setAt, setUpon, thingIn } from '../../tools/lands/setting.mjs'
 
 /**
  * A land with her in it and nobody drawing. `def` is a land or the name of one, `road` for the old trails.
- * `kept` is what the land remembers, as in a save. Keys are written as `'right+jump'`; the first step of a run
+ * `kept` is what the land remembers, as in a save. With `upon`, the id of a thing, she is set down on top of that,
+ * a flap or a raft, which `x` and `y` alone go through as they look for the ground of the map, unless its top is
+ * right there. Keys are written as `'right+jump'`; the first step of a run
  * presses, the rest hold.
  */
-export function open(def, { x, y, gear = [], found = [], kept = {} }) {
+export function open(def, { x = 0, y = 0, upon = '', gear = [], found = [], kept = {} }) {
   const g = newGame()
   g.started = true
   const id = typeof def === 'string' ? def : def.id
   const names = [...found, ...gear.map((name) => 'gear:' + name)]
   const w = lands().wake(g, { found: names, kept: { [id]: kept } })
   const land = w.lands.get(def) ?? w.raise(typeof def === 'string' ? landPack(def).default : def)
-  lands().visit(g, { land: land.id, x, y })
+  const seat = upon && thingIn(land, upon)
+  if (upon && !seat) throw Error(land.id + ' has nothing by the name of ' + upon)
+  lands().visit(g, { land: land.id, x: seat?.x ?? x, y: seat?.y ?? y })
   const h = g.hero
+  if (seat) setUpon(w, h, seat)
+  else setAt(w, h, x, y)
   const events = []
   function run(keys = '', ticks = 1, until = null) {
     const on = new Set(keys.split('+').filter(Boolean))
@@ -38,7 +45,6 @@ export function open(def, { x, y, gear = [], found = [], kept = {} }) {
     return !until
   }
   /** The thing with this id or letter. */
-  const thing = (name) =>
-    land.things.find((it) => !it.gone && (it.name === name || it.name.endsWith('/' + name)))
+  const thing = (name) => thingIn(land, name)
   return { g, w, h, land, events, run, thing }
 }
