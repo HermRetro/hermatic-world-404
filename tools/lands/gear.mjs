@@ -13,5 +13,10 @@ export function gearIn(text = '') {
   return names.includes('all') ? everything : names
 }
 
+/** A signal of a land has its own drawer in a save, everything else is in there by its name. */
+export const savedAs = (name) => (name.includes(':') ? name : 'on:' + name)
+/** The same for the short name that a signal has in its land. */
+export const savedIn = (id, name) => savedAs(/[:/]/.test(name) ? name : id + '/' + name)
+
 /** What a save knows them by. */
 export const foundOf = (names) => names.map((name) => (items.includes(name) ? 'item:' : 'gear:') + name)

@@ -4,12 +4,16 @@ import { lands, landPack } from '../../src/stream/rules.js'
 import { pack } from '../../src/stream/library.js'
 import { setTime } from '../../src/nature/simulation.js'
 import { patience } from '../../src/lands/kit/paint/patience.js'
-import { foundOf } from './gear.mjs'
+import { foundOf, savedIn } from './gear.mjs'
+import { arrived } from './keys.mjs'
+import { setUnder, setUpon, thingIn } from './setting.mjs'
 import bench from 'virtual:bench'
 
 // The workshop page: the real game with a hand on the clock and the camera. In its pictures everything is finished.
 patience.sight = Infinity
 let game
+// The land that is looked at.
+let home
 const scene = document.querySelector('#scene')
 
 // Where she can stand in a room, as near to its middle as there is ground.
@@ -38,21 +42,36 @@ function hollow({ plane }, land, { left, top, right, bottom }) {
   return false
 }
 
+// A signal that is called found opens nothing, and nobody would know why.
+function misnamed(land, found) {
+  for (const name of found) {
+    const [, id, short] = /^([^:/]+)\/(.+)$/.exec(name) ?? []
+    if (id === land.id && !land.things.some((it) => it.id === name))
+      console.error('No thing is called ' + name + '. If it is a signal: --on ' + short)
+  }
+}
+
 window.studio = {
   patience,
   open(options) {
     const { land, x, y, hour = 19.4, weather = 'auto', found = [], gear = [], on = [] } = options
-    const { kept = {}, calm = false, change = null } = options
+    const { kept = {}, visits = 0, calm = false, change = null, upon = '', over = false } = options
     game = newGame()
     game.started = true
     game.world.reduced = calm || matchMedia('(prefers-reduced-motion: reduce)').matches
     setTime(game.world, { hour, weather })
-    const w = lands().wake(game, { found: [...found, ...foundOf(gear)], kept: { [land]: kept } })
-    if (!w.lands.has(land)) w.raise(bench?.id === land ? bench : landPack(land).default)
-    for (const name of on) w.set(w.lands.get(land), name, true)
+    // The signals are on before the land is raised: nothing opens only now and draws the camera away.
+    const known = [...found, ...foundOf(gear), ...on.map((name) => savedIn(land, name))]
+    const w = lands().wake(game, { found: known, kept: { [land]: kept }, visits: { [land]: visits } })
+    home = w.lands.get(land) ?? w.raise(bench?.id === land ? bench : landPack(land).default)
+    misnamed(home, found)
     // What the page of the land answers by, before she is there to be in the way.
-    if (change) w.change(w.lands.get(land), change)
-    lands().visit(game, { land, x, y })
+    if (change) w.change(home, change)
+    const thing = upon && thingIn(home, upon)
+    if (upon && !thing) throw Error(land + ' has nothing by the name of ' + upon)
+    lands().visit(game, { land, x: thing?.x ?? x, y: thing?.y ?? y })
+    if (thing) setUpon(w, game.hero, thing)
+    if (over) setUnder(w, game.hero, home)
     scene.hidden = false
     document.querySelector('#fallback').hidden = true
     scene.classList.add('playing')
@@ -62,8 +81,8 @@ window.studio = {
     paint(game, 0, null)
   },
   // Runs held keys for a number of steps, drawing at sixty frames a second. With `still` they
-  // were down before and are not pressed again.
-  run(keys, ticks, still = false) {
+  // were down before and are not pressed again. It ends early, and says so, when it is so far as `until` says.
+  run(keys, ticks, still = false, until = null) {
     let event
     for (let i = 0; i < ticks; i++) {
       const first = i === 0 && !still
@@ -83,7 +102,12 @@ window.studio = {
         paint(game, 1 / 60, event)
         event = undefined
       }
+      if (until && arrived(until, game.wild, game.hero, home)) {
+        paint(game, 0, event)
+        return true
+      }
     }
+    return false
   },
   redraw: () => paint(game, 0, null),
   /** The rooms of a land on the grid that are not all rock, each with a place to stand in it. */
@@ -98,6 +122,11 @@ window.studio = {
         if (hollow(w, land, room)) list.push({ at, ...room, ...standing(w, land, room) })
       }
     return list
+  },
+  /** From now on the camera stays with her, whatever moves elsewhere. */
+  steady() {
+    game.wild.glance = () => {}
+    game.wild.gaze = null
   },
   /** Holds the camera over a place, wherever she is. */
   look(x, y) {
