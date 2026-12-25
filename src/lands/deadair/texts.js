@@ -289,7 +289,7 @@ export const signs = {
 
 export const labels = {
   // odd:deadair, the tin from the green room. As in the Burrows case.
-  odd: ['SOUP. LAUGHS AT THE OPENER', 'Real people. Long home now.'],
+  odd: ['SOUP. LAUGHS AT THE OPENER', 'Real people. All home now.'],
 }
 
 export const papers = {
