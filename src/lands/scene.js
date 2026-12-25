@@ -1,6 +1,7 @@
 import { brush } from '../art/brush.js'
 import { marker } from '../interiors/trail.js'
 import { shining } from '../lighting/lights.js'
+import { grounds } from './kit/paint/beyond.js'
 import { painted } from './kit/paint/cells.js'
 import { leaves } from './kit/paint/leaves.js'
 import { darkness } from './kit/paint/dark.js'
@@ -30,14 +31,16 @@ export function landView() {
       return rects.some(([x, y, w, h]) => {
         for (let r = rowOf(y) - row0; r <= rowOf(y + h - 1) - row0; r++)
           for (let c = colOf(x) - col0; c <= colOf(x + w - 1) - col0; c++)
-            if (bits[r * cols + c] & air) return true
+            if (c >= 0 && c < cols && bits[r * cols + c] & air) return true
         return false
       })
     })
   }
 
   const inView = (land, { ox, oy, W, H }) =>
-    land.right > ox && land.left < ox + W && land.bottom > oy && land.top < oy + H
+    grounds(land).some(
+      ({ left, top, right, bottom }) => right > ox && left < ox + W && bottom > oy && top < oy + H,
+    )
 
   // Things in sight, the farthest back first.
   function near(w, { ox, oy, W, H }) {

@@ -16,6 +16,7 @@ import {
   leftOf,
   topOf,
 } from '../tiles.js'
+import { beyondOf, frayed, grounds, sound } from './beyond.js'
 import { lookOf } from './leaves.js'
 import { speck } from './raster.js'
 
@@ -256,19 +257,21 @@ function colour(land, x0, y0, image) {
   const wall = wallOf(land, x0, y0)
   const out = new Uint32Array(image.data.buffer)
   const fallback = materials[1]
-  const first = Math.max(0, land.left - x0)
-  const last = Math.min(cell, land.right - x0)
-  for (let y = Math.max(0, land.top - y0); y < Math.min(cell, land.bottom - y0); y++) {
-    const wy = y0 + y
-    let i = (y + margin) * full + margin + first
-    const g = ((y + margin) >> 1) * coarse
-    for (let x = first; x < last; x++, i++) {
-      const m = mask[i]
-      if (m >= foreign) continue
-      const wx = same(land, x0 + x)
-      out[y * cell + x] = m
-        ? (materials[m] ?? fallback).tone(wx, wy, up[i], down[i], side[i])
-        : wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
+  for (const part of grounds(land)) {
+    const first = Math.max(0, part.left - x0)
+    const last = Math.min(cell, part.right - x0)
+    for (let y = Math.max(0, part.top - y0); y < Math.min(cell, part.bottom - y0); y++) {
+      const wy = y0 + y
+      let i = (y + margin) * full + margin + first
+      const g = ((y + margin) >> 1) * coarse
+      for (let x = first; x < last; x++, i++) {
+        const m = mask[i]
+        if (m >= foreign || (part.frays && frayed(part, x0 + x, wy))) continue
+        const wx = same(land, x0 + x)
+        out[y * cell + x] = m
+          ? (materials[m] ?? fallback).tone(wx, wy, up[i], down[i], side[i])
+          : wall(wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
+      }
     }
   }
 }
@@ -280,16 +283,29 @@ function colour(land, x0, y0, image) {
 function spots(b, land, page, x0, y0, draw, scene) {
   const { cols, rows, bits, stuff, owner } = page
   const { across = 5, along = 6 } = draw
-  const c0 = Math.max(0, colOf(x0) - land.col0 - across)
-  const c1 = Math.min(cols - 1, colOf(x0 + cell) - land.col0 + across)
-  const r0 = Math.max(0, rowOf(y0) - land.row0 - along)
-  const r1 = Math.min(rows - 1, rowOf(y0 + cell) - land.row0 + along)
+  const [first, top] = [colOf(x0) - land.col0 - across, rowOf(y0) - land.row0 - along]
+  const [last, foot] = [colOf(x0 + cell) - land.col0 + across, rowOf(y0 + cell) - land.row0 + along]
+  const beyond = beyondOf(land)
   // Under its cover a hidden place is rock like all the rest, and nothing grows in it.
   const flagsOf = (i) => (scene.cover && bits[i] & (veil | hidden) ? solid : bits[i])
   const full = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (flagsOf(r * cols + c) & solid) > 0
-  for (let r = r0; r <= r1; r++) {
-    for (let c = c0; c <= c1; c++) {
-      const i = r * cols + c
+  const within = (c, r) => {
+    if (c >= 0 && r >= 0 && c < cols && r < rows) return true
+    const [x, y] = [leftOf(land.col0 + c), topOf(land.row0 + r)]
+    return beyond.some(
+      (part) =>
+        x >= part.left &&
+        x < part.right &&
+        y >= part.top &&
+        y < part.bottom &&
+        sound(part, x + 8, y + 8),
+    )
+  }
+  for (let r = top; r <= foot; r++) {
+    for (let c = first; c <= last; c++) {
+      if (!within(c, r)) continue
+      // Out there it goes on the way the land ended.
+      const i = Math.max(0, Math.min(rows - 1, r)) * cols + Math.max(0, Math.min(cols - 1, c))
       if (owner[i] < 0 || stuff[i] === nothing) continue
       const flags = flagsOf(i)
       const col = land.col0 + c
@@ -340,7 +356,8 @@ export function* sitting(around, x0, y0, { page: name = 'now', old = false, cove
   ctx.putImageData(data, 0, 0)
   ctx.translate(-x0, -y0)
   ctx.beginPath()
-  ctx.rect(land.left, land.top, land.right - land.left, land.bottom - land.top)
+  for (const { left, top, right, bottom } of grounds(land))
+    ctx.rect(left, top, right - left, bottom - top)
   ctx.clip()
   const b = brush(ctx, 9000 + Math.abs(same(land, x0) * 7 + y0 * 13))
   for (const pass of land.look.passes) {

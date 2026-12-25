@@ -159,12 +159,15 @@ export const look = {
   backs: { pantry: backing({...}) },                  // for rooms with `back: 'pantry'`
   passes: [fittings(), growth({...}), own],           // painted into the ground once
   air: false,                                        // no beams, mist and motes of the old road's woods in it
+  beyond: [{ at: [-30, 0], size: [30, 100], frays: 'left' }], // rock that goes on past the edge of the land
   backdrop(ctx, scene) {},                            // behind `:` squares, every frame
   life(ctx, scene) {},                                // on the ground, every frame
   front(ctx, scene) {},                               // before her, every frame
   water: {...},
 }
 ```
+
+From its outermost rooms one sees over the edge of a land, and out there is nothing but flat dark. Where no other land and no old road joins it, give `look.beyond` rectangles in squares of the land: its outermost squares go on there as a picture, and crumble away on the sides that `frays` names (`left`, `right`, `top`, `bottom`). It is painted over whatever else is there.
 
 A pass is `(b, spot, kinds, scene) => void` and runs for every square near a painted cell of 256 px. `spot` has `x` (middle), `y` (top), `flags`, `stuff`, `chance()` (the same every time), `open(dc, dr)`, `is(dc, dr, bit)`, `floor(u)` and `roof(u)`. Set `pass.along` and `pass.across` to how many squares it draws beyond its own.
 
