@@ -80,19 +80,13 @@ export function fittings({
         continue
       }
       let above = 1
-      while (above < tallest && s.open(0, -above) && !s.is(0, -above, k.ledge)) above++
+      while (above < tallest && s.open(0, -above)) above++
       let below = 1
       while (below < tallest && s.open(0, below)) below++
       const stand = x + side * 4
-      // Other boards over it hold a rope as well as a roof does.
-      const shelf = s.is(0, -above, k.ledge)
-      const roof = shelf || s.is(0, -above, k.solid)
-      const floor = s.is(0, below, k.solid)
-      // Rope is cheap and wood is heavy: a post has to be much the shorter way. Under the open sky with
-      // nothing below either, the land has to paint what carries them.
-      if (roof && (above <= below + 3 || below > 9 || !floor))
-        sling(b, stand, y - (above - 1) * 16 - (shelf ? 8 : 4), y + 2, cord)
-      else if (floor) post(b, stand, y + 6, y + below * 16 + 5, prop[0], prop[1])
+      // Rope is cheap and wood is heavy: a post has to be much the shorter way.
+      if (above <= below + 3 || below > 9) sling(b, stand, y - (above - 1) * 16 - 4, y + 2, cord)
+      else post(b, stand, y + 6, y + below * 16 + 5, prop[0], prop[1])
     }
     b.d(rim, l, y, 16, 1)
   }
