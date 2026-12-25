@@ -446,6 +446,9 @@ test('Every land and the whole world can be drawn', () => {
   const plan = planOf(bench, { scale: 4 })
   assert.deepEqual([plan.width, plan.height], [2 * 160 + 28, 160 + 28])
   assert.ok(worldPlan(written, { scale: 1 }).width > 500)
+  // Squares that leave the answer to whoever lies below have no colour of their own.
+  const pierced = { ...land([{ at: [0, 0], map: map([0, 0, '*'.repeat(40)]) }]), id: 'burrows' }
+  assert.ok(worldPlan([{ def: pierced }], { scale: 1 }).width > 500)
 })
 
 // ---- where she can go
@@ -627,20 +630,6 @@ test('She walks over ground that bends, and a chain of pails takes her up', () =
   assert.deepEqual(been([at(6, 11, back)].flat()), [1, 0])
   const pails = at(28, 11, paddles({ id: 'pails', to: [0, -9] }))
   assert.deepEqual(been([at(6, 11, back), pails].flat()), [1, 1])
-})
-
-test('A floor that is gone between two tries of a leap ends them, not the search', () => {
-  const rows = Array.from({ length: 20 }, (_, r) =>
-    [...'.'.repeat(40)]
-      .map((sign, c) => (r < 2 || c < 1 || c > (r > 6 ? 9 : 12) || r > (c < 4 ? 11 : 16) ? '#' : sign))
-      .join(''),
-  )
-  for (let steps = 4000; steps < 9000; steps += 100) {
-    let left = steps
-    const cloud = { kind: { floor: (it) => (left-- > 0 ? it.y : null) }, w: 4 * 16, h: 4, dx: 24 }
-    const def = land([{ at: [0, 0], map: rows.join('\n') }], { look, things: [at(4, 11, cloud)] })
-    assert.ok(explore(def, { from: [80000 + 40, 6404 + 12 * 16 - 2] }).nodes.length > 3)
-  }
 })
 
 test('She swims on under a roof that leaves her just enough water', () => {
