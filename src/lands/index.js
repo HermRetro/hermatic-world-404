@@ -1,4 +1,5 @@
 import { createWorld } from './kit/world.js'
+import { crouch, fits, loosen } from './kit/body.js'
 import { camps, regionAt } from '../trails/atlas.js'
 import { lands as built, landsNear } from './places.js'
 import { notice } from './notices.js'
@@ -180,11 +181,15 @@ function whereabouts(g) {
   if (!g.land && h.ground && 'trail' in h.ground) g.trail = h.ground.trail
 }
 
+// So far she looks for a free place where something stands in hers.
+const reach = 160
+
 /** Sets her down on the ground below a place: by a fire she rested at, or for the workshop tools. */
 export function visit(g, { land: id, x, y }) {
   const { plane, lands } = g.wild
   if (!lands.has(id)) return
-  Object.assign(g.hero, { x, y, vx: 0, vy: 0, hold: null, ride: null, trail: [], lastFloor: y })
+  Object.assign(g.hero, { x, y, vx: 0, vy: 0, hold: null, ride: null, trail: [], firm: null })
+  g.hero.lastFloor = y
   for (let v = y; v < lands.get(id).bottom; v++) {
     if (!plane.filled(x, v, v + 1) && !plane.boards(x, v)) continue
     g.hero.y = g.hero.lastFloor = v
@@ -193,6 +198,11 @@ export function visit(g, { land: id, x, y }) {
   if (plane.landAt(x, g.hero.y - 8)) enter(g, id)
   else leave(g, plane.ledge(x, g.hero.y)?.trail ?? '')
   g.wild.hero = g.hero
+  // Something may stand there.
+  g.wild.waken(g.hero)
+  g.wild.gather()
+  if (!fits(g.wild, g.hero, x, g.hero.y, crouch) && loosen(g.wild, g.hero, reach))
+    g.hero.lastFloor = g.hero.y
   g.wild.sky.settle()
   g.warp++
 }

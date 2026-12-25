@@ -49,6 +49,14 @@ Nothing is saved unless the value is in the land's `fresh` (then it is `land.kep
 
 Surprises: a name nobody has drawn throws at the first look, not at the start. `?` and `,` are read from the plain map only. A strip narrower than a square inside one square may be missing from the picture though she can stand on it. A thing without `page` stays where it is when the ground under it rises, and ends inside rock. Only what falls by itself (she, loads, animals) is lifted.
 
+When the page of a thing goes while something hangs on it:
+
+- A plate and a pan let go, and with them their signal. A lever stays as she left it. What was wound or pressed for some seconds (`button`, `cord`, `keyhole`, `chime`) runs down meanwhile.
+- A load in a niche or whatever else holds it goes and comes with that, and the signal of the niche is off as long.
+- A load on her head stays with her. Carried over the border and set down, it belongs to both sides until it goes home; there it has its page or `era` again.
+- She falls from a ring, a cable or a rope. A ride that carries her stays until she has got out. If its end has closed meanwhile, it takes her back.
+- A kind of your own says what ends with `leave(it, w)`, and with `runsOn: true` that it goes on.
+
 ### `change`
 
 `w.change(land, values, options)` writes the values `page` reads, and takes care of whoever would end in rock. Never write such a value directly while she is in the land. It answers true once the change holds everywhere, so call it from `step` until it does.
@@ -69,7 +77,7 @@ step(land, w) {
 | `room`  |          | `[cols, rows]` round her that wait, instead of all that would close                                                                                                                                                                                     |
 | `check` | false    | only answers                                                                                                                                                                                                                                            |
 
-`land.caught` lists who was in the way. She may be put on her knees. Whoever is on a ride, and what she carries, is not asked. With reduced motion `lift` is at once.
+`land.caught` lists who was in the way. She may be put on her knees. Whoever is on a ride, and what she carries, is not asked: if there is rock where the ride ends, it turns back. With reduced motion `lift` is at once.
 
 ### `put`
 
@@ -99,7 +107,7 @@ function crack(land, w) {
 then: [{ at: [13, 16], map: '--------------' }],
 ```
 
-It is real for her only: loads stay on the plain page unless they have `era: 'then'`. When she lets go inside rock, the window stays open until she is out. Put no old floor over a place from which she cannot come back; thorns wind her back to the last firm ground of the plain page.
+It is real for her only: loads stay on the plain page unless they have `era: 'then'` or she carries them over. When she lets go inside rock, the window stays open until she is out. Put no old floor over a place from which she cannot come back; thorns wind her back to the last firm ground of the plain page.
 
 ### `veils`
 

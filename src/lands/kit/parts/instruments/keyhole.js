@@ -43,6 +43,8 @@ function run(it, w) {
 
 const keyholes = {
   always: true,
+  runsOn: true,
+  stands: true,
   reach: 15,
   layer: 3,
   mark: (it, w) => unsolved(it, w, 'item:key'),

@@ -25,6 +25,7 @@ const clockFace = shelf((style) =>
 
 const buttonKind = {
   always: true,
+  runsOn: true,
   start(it, w) {
     it.on = !!w.on(it.land, it.sets)
     it.left = it.on ? it.seconds : 0

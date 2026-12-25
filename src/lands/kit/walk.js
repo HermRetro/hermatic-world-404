@@ -2,6 +2,7 @@ import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { defaultMovement, terminalSpeed } from '@hermretro/hermatic-engine/physics/collision'
 import {
   borne,
+  crouch,
   fits,
   laden,
   loose,
@@ -198,9 +199,23 @@ function tread(w, h, moved, landed) {
   w.call('step', h.x, h.y, h, loudness.step)
 }
 
+// Whether something solid has closed around her and she cannot get out. There may be a gap close by, and if
+// there is none she is wound back to the last place that is still open. Looking for either takes long.
+const search = 30
+function shutIn(w, h) {
+  const [x, y] = [Math.round(h.x), Math.round(h.y)]
+  if (fits(w, h, x, y)) return false
+  if (!h.hold && !h.swimming && fits(w, h, x, y, laden(w, crouch))) return void (h.low = true)
+  if (w.ticks < h.searched) return true
+  if (loosen(w, h)) return false
+  h.searched = w.ticks + search
+  w.hurt(h, 'rock')
+  return true
+}
+
 function go(w, h, input, dt) {
   const s = sense(h)
-  loosen(w, h)
+  if (shutIn(w, h)) return h.ground
   heed(h, input, dt)
   h.choice = Number(!!input.up) - Number(!!(input.down || input.drop))
   borne(w, h)

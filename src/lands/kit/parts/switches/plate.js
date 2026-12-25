@@ -33,6 +33,12 @@ const plateKind = {
     const goal = on ? 1 : Math.min(0.6, (it.load / it.weight) * 0.6)
     it.down = toward(it.down, goal, dt * (goal > it.down ? 9 : 5))
   },
+  leave(it, w) {
+    if (it.keep && it.on) return
+    it.on = it.heavy = false
+    w.set(it.land, it.sets, false, it.keep)
+    if (it.over) w.set(it.land, it.over, false)
+  },
   paint(it, b) {
     const { x, y, w, weight, style } = it
     const c = looks[style]

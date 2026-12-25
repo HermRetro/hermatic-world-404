@@ -109,6 +109,7 @@ function answer(it, w) {
 }
 
 const singing = {
+  runsOn: true,
   layer: -1,
   reach: 10,
   start(it) {

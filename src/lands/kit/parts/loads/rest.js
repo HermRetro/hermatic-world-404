@@ -66,7 +66,14 @@ export function rest({
       fast: keep && !back,
       keeps: keep,
       start: (it) => (it.has = null),
+      // Its load goes with it and comes back with it, and so does the signal.
+      leave(it, w) {
+        it.left = !keep && !!it.has
+        if (it.left && sets) w.set(it.land, sets, false)
+      },
       step(it, w) {
+        if (it.left && it.has && sets) w.set(it.land, sets, true)
+        it.left = false
         if (!keep || it.has || !w.kept(it)) return
         const mine = given(it, w) ?? (loanOf(w, it) ? null : loose(it, w, fitting))
         if (!mine) return

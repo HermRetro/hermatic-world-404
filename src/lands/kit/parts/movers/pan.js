@@ -67,6 +67,10 @@ const panKind = machine({
     it.end = end
     it.part = low === high ? 0 : (low - it.y) / (low - high)
   },
+  leave(it, w) {
+    it.end = 0
+    for (const name of [it.top, it.bottom]) if (name) w.set(it.land, name, false)
+  },
   over(it, b, w) {
     const lift = liftOf(it, w)
     if (!it.beads || lift < 1 || lift > 12) return

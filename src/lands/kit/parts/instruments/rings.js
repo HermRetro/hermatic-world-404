@@ -27,6 +27,7 @@ function giveWay(it, w) {
 
 const ringed = {
   always: true,
+  runsOn: true,
   reach: 22,
   layer: -1,
   mark: (it, w) => unsolved(it, w, 'item:fork'),

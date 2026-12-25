@@ -349,6 +349,7 @@ test('The wind of a fan can be asked for like any other', () => {
 test('Rain asks whether anything is above a place', () => {
   const { w } = start(8, 116)
   assert.ok(w.sheltered(left + 5 * square, top + 115 * square), 'in a cave')
+  w.boxes.length = 0
   Object.assign(w.plane, { bitsAt: () => air, filled: () => false })
   assert.ok(!w.sheltered(left + 5 * square, top + 115 * square), 'under the sky')
 })

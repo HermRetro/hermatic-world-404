@@ -1,7 +1,7 @@
 import { fits, sense, crouch, stature } from '../body.js'
 import { footOf, shove } from '../boxes.js'
 import { hands } from '../../stance.js'
-import { entrust, hand, release, steady } from '../parts/loads/holders.js'
+import { entrust, hand, release, replant, steady, uproot } from '../parts/loads/holders.js'
 import { split } from '../parts/loads/pile.js'
 
 // One thing at a time, on her headphones. E lifts it, E sets it down before her,
@@ -80,7 +80,8 @@ export function carry(w) {
   }
 
   function putBack(it) {
-    const { x, y, holder, turned } = from
+    const { x, y, holder, turned, rooted } = from
+    if (rooted) replant(it)
     if (!!it.turned !== turned) w.turn(it, turned)
     if (holder && !holder.has) entrust(w, it, holder)
     else hand(w, it, x, y)
@@ -108,7 +109,7 @@ export function carry(w) {
       }
       if (h.ground === it) h.ground = null
       w.gear.tools.stick.plant(h)
-      from = { ...at, turned: !!it.turned, holder: release(w, it) }
+      from = { ...at, turned: !!it.turned, rooted: !it.roots, holder: release(w, it) }
       h.carry = true
       w.lifted.add(it)
       follow(h)
@@ -127,6 +128,7 @@ export function carry(w) {
       keys = input
       h.carry = !!w.carried
       if (!w.carried) return false
+      if (!w.here(w.carried)) uproot(w.carried)
       follow(h)
       // Where only she fits, it falls off behind her.
       const x = Math.round(h.x)

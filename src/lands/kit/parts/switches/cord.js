@@ -15,6 +15,7 @@ function pull(it, w) {
 }
 
 const cordKind = {
+  runsOn: true,
   layer: 1,
   reach: 16,
   start(it, w) {

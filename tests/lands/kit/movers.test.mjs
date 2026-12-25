@@ -65,7 +65,7 @@ test('A crate left on a pan weighs as much while nobody is near', () => {
   put(game, thing('stone'), pan, -8)
   run('', 60)
   const y = pan.y
-  Object.assign(w.hero, at(70, 60))
+  Object.assign(w.hero, at(76, 70))
   run('', 60)
   assert.ok(!w.awake.includes(thing('stone')), 'the stone sleeps')
   assert.ok(land.things.includes(pan) && w.awake.includes(pan))

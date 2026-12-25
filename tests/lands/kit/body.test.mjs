@@ -2,9 +2,16 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { lane } from '../../helpers/lane.mjs'
 import { open } from '../../helpers/land.mjs'
+import { fits, loosen } from '../../../src/lands/kit/body.js'
+import { at as square } from '../../../src/lands/kit/place.js'
+import { cost } from '../../helpers/cost.mjs'
+import { lands } from '../../../src/stream/rules.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
 import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
+import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
+import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
+import { keyhole } from '../../../src/lands/kit/parts/instruments/index.js'
 import { gust } from '../../../src/lands/kit/parts/winds.js'
 import body from '../benches/body.js'
 import ground from '../benches/ground.js'
@@ -539,7 +546,7 @@ test('What a land puts on her comes off at its border', () => {
   run('right', 60)
   assert.equal(h.wears, 'coat')
   h.y = body.at[1] - 200
-  run('', 2)
+  run('', 1)
   assert.equal(g.land, null)
   assert.equal(h.wears, null)
   assert.equal(h.holds, null)
@@ -605,3 +612,37 @@ test('Glass that turns coarse holds her', () => {
   }
 })
 
+test('Set down where something solid stands, she finds a place beside it', () => {
+  const { g, w, h, land, run, x, y } = lane((c, r) => (r >= 20 ? '=' : '.'), {
+    things: [piece({ id: 'large', corner: [30, 12], map: Array(8).fill('='.repeat(20)) })],
+  })
+  lands().visit(g, { land: land.id, x: x(40), y: y(14) })
+  assert.equal(fits(w, h, Math.round(h.x), Math.round(h.y)), true)
+  run('', 60)
+  assert.equal(fits(w, h, Math.round(h.x), Math.round(h.y)), true)
+})
+
+test('Shut in where nothing is open far around, no step searches again and again', () => {
+  const { w, h, run, x, y } = lane((c, r) => (r >= 20 ? '=' : '.'))
+  // No place in the world is left for her.
+  h.trail = []
+  h.firm = null
+  w.game.checkpoint = { x: x(40), y: y(35) }
+  Object.assign(h, { x: x(40), y: y(35), ground: null })
+  const once = cost(() => loosen(w, h), { rounds: 4, steps: 2 })
+  const step = cost(() => {
+    h.trail.length = 0
+    run('')
+  })
+  assert.equal(w.rewinding, null)
+  assert.ok(step < once / 3, step + ' ms a step, ' + once + ' ms a search')
+})
+
+test('A number that is none stops her instead of the game', () => {
+  const { h, run, x } = lane((c, r) => (r >= 20 ? '=' : '.'))
+  h.vy = NaN
+  run('', 2)
+  h.vx = NaN
+  run('right', 30)
+  assert.ok(h.x >= x(20) && Number.isFinite(h.y))
+})

@@ -1,4 +1,4 @@
-import { fits, stature } from '../../body.js'
+import { fits, loosen, stature } from '../../body.js'
 import {
   advance,
   callOut,
@@ -163,15 +163,27 @@ function groundBy(it, w, h, which) {
   const sides = it.art.rooted ? [0, ahead, -ahead] : [ahead, -ahead, ahead * 1.6, -ahead * 1.6, 0]
   const spot = standBy(w, h, end.x, end.y, sides)
   if (spot) return spot
-  // Her side has not been read yet: she waits in her seat.
-  const read = w.plane.landAt(end.x, end.y - 8) || footAt(w, end.x, end.y) !== null
-  return read ? end : null
+  const gap = { x: end.x, y: end.y, turned: h.turned }
+  return loosen(w, gap) ? gap : null
+}
+
+// Where her side has not been read yet she waits in her seat. Where rock has closed meanwhile the ride takes
+// her back.
+function turnBack(it, w, trip) {
+  const which = farEnd(it)
+  const { x, y } = it.ends[which]
+  if (!w.plane.landAt(x, y - 8) && footAt(w, x, y) === null) return
+  Object.assign(trip, { from: which, keys: null })
+  it.way = -it.way
+  it.v = 0
+  it.jolt = 0.25
+  w.noise('knock', it.x, it.y)
 }
 
 function getOut(it, w, h, trip) {
   const which = farEnd(it)
   const spot = groundBy(it, w, h, which)
-  if (!spot) return
+  if (!spot) return turnBack(it, w, trip)
   it.v = 0
   it.jolt = 0.25
   it.brought = loadOf(it, w)

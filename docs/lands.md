@@ -100,7 +100,7 @@ Letters and digits are things from the room's `things`. Their square is open and
 
 ### Pages, and ground that changes
 
-`page` is asked for every column of pixels and every row, so it has to be quick and may read only `land.state`, `land.kept` and `w.time`. A thing with `page: 'night'` is only there where that page shows, one with `era: 'then'` only in the handheld, one with `era: 'now'` only outside it.
+`page` is asked for every column of pixels and every row, so it has to be quick and may read only `land.state`, `land.kept` and `w.time`. A thing with `page: 'night'` is only there where that page shows, one with `era: 'then'` only in the handheld, one with `era: 'now'` only outside it. What becomes of a thing when its page goes is told in [strange](parts/strange.md#pages).
 
 - `w.change(land, { channel: 2 }, { if: 'lift' })` changes what `page` reads. Never write such a value yourself while she is there, or somebody ends in rock.
 - `w.plane.put(land, { at: [col, row], map, page, if })` changes squares for good. The land has to keep a value for it and put the squares again in `ground`.
@@ -195,6 +195,7 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `start(it, w)`               | raised, loaded, sent home or added: set every field of its own here                                                        |
 | `step(it, w, dt)`            | 120 times a second while it is awake and on a page that shows                                                              |
+| `leave(it, w)`               | its page went; what it still holds for that moment ends here. `beat(it, w)`: the held beat of 4:04 is over                 |
 | `use(it, w, h)`              | E; answers an event for her gesture and the sound (`operate` if nothing)                                                   |
 | `prompt(it, w)`              | the word on the button, or null when it does not answer now                                                                |
 | `wants(it, w, load)`         | the word instead of `prompt` while she carries something; without it `prompt` answers then too, except on loads and `both` |
@@ -222,7 +223,7 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | `mark(it, w)`                | for the map: `'fire'`, `'stop'`, `'left'` or null                                                                          |
 | `hum(it, w)`                 | what the handheld records there, a name or `{ name, loud }`                                                                |
 
-Flags: `always`, `returns`, `reach`, `layer`, `grip`, `steps`, `sign: { x, y }` (place of the E mark), `both` (needs both hands), `paintsWater`, `floats`, `animal`, `sound`, `name`. Only their own families of parts read `hole`, `net`, `plugs`, `ring`, `shapes`, `tall`, `nest`, `breaks`, `shards`, `buried`, `rolls`, `pace`, `lifts`, `naps`, `place`, `square`.
+Flags: `always`, `returns`, `reach`, `layer`, `grip`, `steps`, `sign: { x, y }` (place of the E mark), `both` (needs both hands), `stands` (not from a rope), `runsOn` (a clock in it: it steps while its page is gone), `paintsWater`, `floats`, `animal`, `sound`, `name`. Only their own families of parts read `hole`, `net`, `plugs`, `ring`, `shapes`, `tall`, `nest`, `breaks`, `shards`, `buried`, `rolls`, `pace`, `lifts`, `naps`, `place`, `square`.
 
 **One step** goes in this order: time, sky, sounds arriving (`hear`) · waking and sleeping, `pool` · `box`, `floor`, `rope` · held places let go · her hands, then E (`use`) · `light` · `step` of the lands · `step` of the things · `push`, her body, `landed` and `bumped` · `touch` · thorns · hidden corners, darkness. So a thing that moves solid ground uses `w.glide`; setting `it.x` alone counts one step later. While she is wound back everything after the held places rests, while she reads a paper everything rests. A `w.call` out of a step is heard at once.
 
@@ -305,7 +306,7 @@ Rules may change `h.vx`, `h.vy`, `h.flung`, and take her over:
 - Nothing that exists only in a browser in rules, and no canvas made while a file loads: the desktop player and the tests run the same files.
 - Paint changes nothing: no `w.set`, no call, no sound, no dust, no field of a thing. Whole pixels, `fillRect` and `drawImage`; no gradients, blur, rotation or canvas text. What never changes is drawn once with `still` or `decor` from `kit/paint/decor.js`.
 - Nothing floats without a support that can be seen. Stairs, steps, doors and cave mouths before ladders.
-- She never dies and is never locked in: every place has a way out without a tool she may not have, and every puzzle can be begun again.
+- She never dies and is never locked in. If rock closes round her all the same, she ducks, slips into a gap within 40 px, or is wound back to the last place that is open. That is for accidents: every place has a way out without a tool she may not have, and every puzzle can be begun again.
 - Nothing hangs on colour alone or on hearing alone. Nothing flashes more than three times a second. Everything works and can be understood with `w.reduced`. The words page, game, glitch, lost and deleted are never to be read in the world.
 - One thing costs at most 0.1 ms a step. Look around in `w.awake` every twelfth step, not in each (`beat(it, w)` in `creatures/being.js`).
 

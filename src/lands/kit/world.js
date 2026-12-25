@@ -178,8 +178,10 @@ export function createWorld(outside) {
       else w.gear.use(h)
     }
     w.kindle()
-    for (const land of w.lands.values()) land.def.step?.(land, w, dt)
-    if (!w.stopped) for (const it of w.awake) if (w.sideOf(it)) it.kind.step?.(it, w, dt)
+    if (!w.stopped) {
+      for (const land of w.lands.values()) land.def.step?.(land, w, dt)
+      for (const it of w.awake) w.live(it, dt)
+    }
     if (h.ride) {
       h.downFor = 0
       if (!w.stopped) h.ride.step(h, input, dt)

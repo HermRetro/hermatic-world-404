@@ -3,7 +3,7 @@ import { cream } from '../../../../art/brush.js'
 import { crouch, sense, stature } from '../../body.js'
 import { boxFits, footOf } from '../../boxes.js'
 import { carries, sunk } from './ground.js'
-import { holderOf, rehome, steady } from './holders.js'
+import { holderOf, rehome, replant, steady } from './holders.js'
 import { lent } from './lent.js'
 import { imageOf, shapeOf } from './pictures.js'
 import { count, heap, rejoin, restack } from './pile.js'
@@ -232,6 +232,7 @@ export function load({
 // Puts it where it belongs, as if nobody had ever touched it.
 function goHome(it, w) {
   rehome(it, it.native)
+  replant(it)
   if (it.spilled) w.remove(it.spilled)
   it.upwards ??= !!it.turned
   it.turned = it.upwards

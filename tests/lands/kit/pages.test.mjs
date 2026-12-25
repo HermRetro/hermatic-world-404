@@ -269,6 +269,7 @@ test('The line passes her column at ten squares a second while she carries a cra
 test('The line snags at her shoulder where a desk would come, and goes on when she has gone', () => {
   const { h, w, land, run } = at(93, 15)
   land.kept.line = x(82)
+  Object.assign(h, { x: x(93), y: y(15) })
   run('down', 200)
   assert.equal(h.y, y(17))
   land.state.wind = 160

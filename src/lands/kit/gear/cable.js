@@ -172,7 +172,8 @@ export function cable(w) {
     mind()
     const h = w.hero
     if (it !== one || !h) return
-    const torn = one.gone || two?.gone
+    // A wire stays with its sockets and comes back with them. What holds her does not.
+    const torn = one.gone || two?.gone || (!two && !w.sideOf(one))
     if (!torn && (two ? span(one, two) < longest + 10 : away(h, one) < longest + slack)) return
     w.noise('unplug', mouthX(it), mouthY(it))
     w.puff({ x: mouthX(it), y: mouthY(it), count: 6, spread: 40, life: 0.35 })
@@ -434,13 +435,13 @@ export function cable(w) {
       if (!h || !w.gear.has('cable')) return
       const ticks = clamp(w.ticks - moved, 0, 12)
       moved = w.ticks
-      if (one && two) {
+      if (one && two && w.sideOf(one) && w.sideOf(two)) {
         line.hang(mouthX(one), mouthY(one), mouthX(two), mouthY(two), ticks, lengthOf(one, two))
         line.paint(b)
         plugIn(b, one)
         plugIn(b, two)
         run(b, one, two)
-      } else if (one) {
+      } else if (one && !two) {
         const [x, y] = gripOf(h)
         const far = Math.hypot(x - mouthX(one), y - mouthY(one))
         const { hold } = h

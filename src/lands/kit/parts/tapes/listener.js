@@ -79,6 +79,7 @@ function attend(it, w, dt) {
 }
 
 const listening = {
+  runsOn: true,
   layer: -1,
   reach: 12,
   start(it, w) {

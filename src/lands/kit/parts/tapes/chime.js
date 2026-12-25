@@ -105,6 +105,7 @@ function strike(it, w, after = null) {
 }
 
 const ringing = {
+  runsOn: true,
   layer: -1,
   reach: 8,
   start(it) {
@@ -120,6 +121,7 @@ const ringing = {
   },
   step(it, w) {
     if (it.sets && w.time - it.rang > it.stay && w.on(it.land, it.sets)) w.set(it.land, it.sets, false)
+    if (it.absent) return
     const top = it.y - it.h
     for (const o of w.awake)
       if (o.kind.box && o !== w.carried && Math.hypot(o.vx ?? 0, o.vy ?? 0) > 90)

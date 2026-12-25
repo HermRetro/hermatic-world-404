@@ -5,7 +5,7 @@ import { forget, lend } from './lent.js'
 
 /** What a place that took a load holds it by. Forgotten with everything else when a game is loaded. */
 const holders = (it) => (it.land.state.holders ??= new Map())
-export const holderOf = (it) => holders(it).get(it)
+export const holderOf = (it) => it.land?.state.holders?.get(it)
 
 /** Loads of other lands that lie about in this one. */
 export const strays = (land) => (land.state.strays ??= new Set())
@@ -19,6 +19,21 @@ export function rehome(it, land) {
   it.land = land
   land.things.push(it)
   if (land !== it.native) strays(land).add(it)
+}
+
+/**
+ * She has carried a load off its page, or out of its time: from now on it belongs to none and is there
+ * wherever she sets it down. Sent home, it belongs to its own again.
+ */
+export function uproot(it) {
+  for (const one of [it, ...(it.others ?? [])]) {
+    one.roots ??= { page: one.page, era: one.era }
+    one.page = one.era = undefined
+  }
+}
+export function replant(it) {
+  if (it.roots) Object.assign(it, it.roots)
+  it.roots = null
 }
 
 /** It hangs, lies or stands level and still, wherever it is. */
