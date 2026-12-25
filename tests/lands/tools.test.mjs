@@ -364,6 +364,25 @@ test('With the gate shut she stays before it', () => {
   assert.ok(explore(bench, { shut: true, on: ['gate'] }).rooms[1].been > 0)
 })
 
+test('A gate at the far end of a long floor stops her as well', () => {
+  const floor = (sign) => ['#'.repeat(80), ...Array(3).fill('#' + sign.repeat(78) + '#'), '#'.repeat(80)]
+  const map = Array(7)
+    .fill('#'.repeat(80))
+    .concat(floor('.'), Array(8).fill('#'.repeat(80)))
+    .join('\n')
+  const hall = {
+    id: 'hall',
+    at: [52000, 6404],
+    rooms: [{ at: [0, 0], map, things: {} }],
+    things: [at(44, 10, gate({ id: 'far', when: 'never' }))],
+  }
+  for (const gear of [[], ['umbrella']]) {
+    const { reached, land } = explore(hall, { from: [52000 + 6 * 16, 6404 + 11 * 16 - 2], gear })
+    const been = (c) => [9, 10].some((r) => reached[r * land.sheet.cols + c])
+    assert.ok(been(42) && !been(47), gear.join())
+  }
+})
+
 test('The umbrella and the cable carry her over the gap, the handheld opens the closet', () => {
   assert.deepEqual(names(explore(bench, { gear: ['umbrella'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['cable'] })), ['barrel'])
