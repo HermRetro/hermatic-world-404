@@ -118,7 +118,9 @@ test('The barrel behind the falls and every other way at a door go both ways and
     const g = openRoad()
     Object.assign(g.hero, { ground: gate, x: gate.x, y: gate.y })
     g.trail = gate.trail
+    g.started = true
     const step = (input) => advance(g, input)
+    step({})
     const by = ({ x }) => Math.abs(g.hero.x - x) < 50
     assert.ok(action(g), gate.key)
     carry(g, step, { use: true })
@@ -249,6 +251,8 @@ test('Steps leave the coin of an old climb beside the arch and every other way u
     const from = s.top.trail ? s.bottom : s.top
     Object.assign(g.hero, { x: from.x, y: from.y, ground: from })
     if (s.kind === 'tunnel') {
+      g.started = true
+      advance(g, {})
       carry(g, (input) => advance(g, input), { use: true })
       assert.equal(g.hero.ground.id, s.bottom.id)
       const coin = stops.find((p) => p.coin)

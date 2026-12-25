@@ -874,13 +874,14 @@ test(
 
 test('A touch descent through the wharf steps and a tower lift ride work in both directions', async (t) => {
   const page = await openSite(t, 844, 390, 1, true, true)
+  await openRoad(page)
   const { move, tick } = await playRoom(page)
   const { spawnX, shafts } = await import('../../src/trails/atlas.js')
   const steps = shafts.find((s) => s.kind === 'tunnel' && s.bottom.trail === 'Sunken Wharf')
   const tower = shafts.find((s) => s.kind === 'lift' && s.top.trail === 'Bell Tower')
   const area = page.locator('#area')
+  const button = page.locator('[data-key=use]')
   const use = async (label, ms) => {
-    const button = page.locator('[data-key=use]')
     assert.equal(await button.textContent(), label)
     await button.tap()
     await tick(ms)
@@ -890,7 +891,9 @@ test('A touch descent through the wharf steps and a tower lift ride work in both
   assert.equal(await area.textContent(), steps.bottom.trail)
   await use('Climb', 8000)
   assert.equal(await area.textContent(), 'Sunset Lake')
-  await move(tower.x - steps.x)
+  // The tub has put her down beside it, on one side or the other.
+  await move(tower.x - steps.x - 45)
+  for (let i = 0; i < 8 && (await button.textContent()) !== 'Ride'; i++) await move(12)
   await use('Ride', 4000)
   assert.equal(await area.textContent(), tower.top.trail)
   await use('Ride', 4000)

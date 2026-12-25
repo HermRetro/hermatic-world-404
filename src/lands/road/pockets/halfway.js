@@ -44,6 +44,8 @@ const shovel = {
 const guarded = 2.6
 const sandwich = {
   layer: 1,
+  // The shovel leans right beside it.
+  reach: 2,
   sign: { x: 0, y: -10 },
   prompt: (it, w) => (there(it, w) && w.time - (it.tried ?? -9) > guarded ? prompts.take : null),
   use(it, w) {
@@ -59,7 +61,7 @@ const sandwich = {
     const out = since > guarded ? 0 : Math.min(1, since * 6, (guarded - since) * 4)
     art.lamp(b, x - 22, y - 44)
     emit(b.ctx, x - 22, y - 36, 54, undefined, 0.9)
-    if (out > 0) up(b, x + 14, y - 1, -1, undefined, R(12 * out))
+    if (out > 0) up(b, x + 8, y - 1, -1, undefined, R(12 * out))
     b.disk('#603449', x + 14, y + 1, 10, 4)
     b.d('#bf7161', x + 7, y - 3, 13)
     // On a cloth, on a flat stone. He draws it towards himself.
@@ -77,6 +79,6 @@ const sandwich = {
 }
 
 export const halfway = [
-  { kind: shovel, id: 'shovel', x: -782, y: floor, w: 16, h: 36 },
-  { kind: sandwich, id: 'halfway', x: -758, y: floor, w: 24, h: 16 },
+  { kind: shovel, id: 'shovel', x: -767, y: floor, w: 10, h: 36 },
+  { kind: sandwich, id: 'halfway', x: -750, y: floor, w: 8, h: 16 },
 ]
