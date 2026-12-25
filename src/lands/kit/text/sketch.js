@@ -99,6 +99,14 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
       }
       return pen
     },
+    /** A filled ring. */
+    disk(x, y, r, ry = r) {
+      for (let v = -ry; v <= ry; v++) {
+        const half = Math.round(r * Math.sqrt(1 - (v / (ry + 0.5)) ** 2))
+        b.d(tone, x - half, y + v, half * 2 + 1)
+      }
+      return pen
+    },
     /** A part of a ring, from one angle to another: 0 is right, 90 is down. */
     arc(x, y, r, from, to, ry = r) {
       const steps = Math.max(2, Math.round((Math.abs(to - from) / 360) * Math.max(r, ry) * 7))
