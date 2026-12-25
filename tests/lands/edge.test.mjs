@@ -109,6 +109,7 @@ test('What later parts are built on has its exact place and size', () => {
 
 /** Where nobody can stand yet, and why. */
 const later = {
+  '4,1': 'the queue and the ninth note, which are on the old page only: with the handheld',
   '5,1': 'the Landing on top of the needle: only by glider',
   '5,3': 'the flanks of the needle and of the last step',
 }

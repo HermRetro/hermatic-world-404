@@ -103,6 +103,8 @@ export const notes = {
 const strikes = { leaves: [0], thud: [-5], comes: [0, 2] }
 
 const listener = {
+  // A bell at the far end is as good as one next door.
+  always: true,
   start(it) {
     it.due = []
     it.last = {}
@@ -152,8 +154,8 @@ export const answers = [
     source({ sound: 'great-breath', every: 9, hidden: true, range: 700, volume: 0.5, free: true }),
   ),
   at(
-    236,
-    56,
+    231,
+    51,
     source({ sound: 'pencil', every: 6.5, hidden: true, range: 300, volume: 0.5, free: true }),
   ),
 ]

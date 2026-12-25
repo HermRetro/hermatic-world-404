@@ -93,7 +93,7 @@ export const passersby = ({ rooms, far, mid }) => [
   cursor({
     on: 'household',
     air: { rim: '#fff6ea', back: '#e6c4c4' },
-    hint: place(218, 28),
+    hint: place(219, 16),
     rooms: [[5, 1]],
   }),
   mover({

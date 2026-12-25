@@ -61,6 +61,24 @@ test('Every bell of the land has its own answer, and every slab its own note', (
   assert.equal(new Set(Object.values(notes)).size, Object.keys(notes).length)
 })
 
+test('Whichever bell she rings, near or far, all of its answer reaches her', () => {
+  const { land } = stand(90, 34)
+  const named = land.things.filter(({ name }) => /-bell$/.test(name))
+  for (const { name, x, y } of named) {
+    const world = open('edge', { x, y })
+    world.run('', 5)
+    const heard = listen(world)
+    const bell = world.land.things.find((it) => it.name === name)
+    world.w.call('bell', bell.x, bell.y - 10, bell, 256)
+    world.run('', seconds(4))
+    for (const [, , , voice, { range = 520 }] of replies[name.split('/').at(-1)]) {
+      const one = heard.find((it) => it.name === voice)
+      assert.ok(one, name + ' is not answered by ' + voice)
+      assert.ok(Math.hypot(one.x - x, one.y - y) < range, name + ' is too far from ' + voice)
+    }
+  }
+})
+
 test('The cave gives a bell back three times, once for each stroke however often it is struck', () => {
   const world = stand(60, 44)
   const heard = listen(world)
