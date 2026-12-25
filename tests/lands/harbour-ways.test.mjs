@@ -92,8 +92,8 @@ for (const gear of gears)
     // On the wind she flies over the arch, and has the walk of the ropes only for its own sake.
     const flies = gear.includes('umbrella')
     assert.deepEqual(comes(result, west), flies ? names(west) : [])
-    // The basket is entered at the Bell Tower, and the lid has nobody yet who opens it.
-    assert.deepEqual(missed(result), flies ? ['basket', 'lid'] : ['basket', 'fence', 'lid'])
+    // The lid has nobody yet who opens it.
+    assert.deepEqual(missed(result), flies ? ['lid'] : ['fence', 'lid'])
     assert.equal(result.lost.length, 0)
     // Whoever a puzzle has let up there comes down into this round again.
     for (const name of names(out)) assert.ok(been(result, leaves(name)), `${name}: ${leaves(name)}`)
