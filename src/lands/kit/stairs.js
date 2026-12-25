@@ -13,10 +13,14 @@ import { size } from './tiles.js'
 
 const onTop = 4
 const steepness = 4 / 3
+// A slope may begin on the step itself: rolling as it is, its first column is up to 6 px higher than a square.
+const highest = size + 6
 // Farther away than this from the edge the line has come down to the ground, or there is none.
-const end = size + onTop
+const end = onTop + Math.ceil(highest / steepness)
 // What is lower than this her feet find by themselves.
 const least = 3
+// The ground before a step lies no deeper than this below its top.
+const lowest = 2 * size
 // She rises and sinks no faster than so many pixels in one step of the clock.
 const quick = { upright: 3, crawling: 1 }
 
@@ -43,8 +47,8 @@ function ahead(w, h, x, y, way) {
   for (let reach = 0; reach < size; reach++) {
     const edge = columnAt(x, way, reach)
     let rise = 0
-    while (rise <= size && full(w, h, edge, ground - s * (rise + 1))) rise++
-    if (rise > size) return null
+    while (rise <= highest && full(w, h, edge, ground - s * (rise + 1))) rise++
+    if (rise > highest) return null
     ground -= s * rise
     if (rise >= least) {
       if (w.plane.sharp(edge, ground - s * 3, h.old) || smooth(w, h, edge, ground)) return null
@@ -67,7 +71,15 @@ function behind(w, h, x, y, way) {
   return null
 }
 
-// Whether there is room for her all along the line, up to its end or down to firm ground.
+// Whether she would come to stand on something if she sank from there.
+function caught(w, h, it, x, y) {
+  const s = sense(h)
+  for (let v = y; (v - it.top) * s <= lowest; v += s) if (footingAt(w, h, x, v)) return true
+  return false
+}
+
+// Whether there is room for her all along the line, up to its end or down to firm ground. Down as up, it leads
+// over no gap: she may let go anywhere.
 function clear(w, h, it) {
   const s = sense(h)
   let y = R(h.y)
@@ -79,7 +91,7 @@ function clear(w, h, it) {
       if (support) return steady(w, h, support, x, y) && fits(w, h, x, y)
       y += s
     }
-    if (!fits(w, h, x, y)) return false
+    if (!fits(w, h, x, y) || (it.going < 0 && !caught(w, h, it, x, y))) return false
     if (it.going > 0 && reachOf(it, x) <= onTop) return true
   }
   return false
@@ -90,7 +102,8 @@ function along(w, h, dx, way) {
   const it = h.stair
   const s = sense(h)
   let x = R(h.x)
-  let y = R(h.y)
+  const from = R(h.y)
+  let y = from
   let left = h.low ? quick.crawling : quick.upright
   // Whoever lets go right at the edge still finishes the step. Farther from it she sinks to the ground.
   const sinks = !way && reachOf(it, x) >= size / 2
@@ -130,17 +143,20 @@ function along(w, h, dx, way) {
     h.y = y
     return shiftX(w, h, target - x)
   }
-  follow(sinks ? it.top + s * 2 * size : lineAt(h, it, x))
+  follow(sinks ? it.top + s * lowest : lineAt(h, it, x))
   h.x = target
   h.y = y
-  return arrived() || reachOf(it, x) <= end
+  if (arrived()) return true
+  // The ground has gone from under the step, or only a corner is left of it: from here on she falls.
+  if (sinks && y === from) h.stair = h.ground = null
+  return reachOf(it, x) <= end
 }
 
 // Whatever sets her down somewhere else takes her off the line.
 function near(h) {
   const reach = reachOf(h.stair, R(h.x))
   const depth = (R(h.y) - h.stair.top) * sense(h)
-  return reach >= 0 && reach <= end && depth >= 0 && depth <= 2 * size
+  return reach >= 0 && reach <= end && depth >= 0 && depth <= lowest
 }
 
 /**

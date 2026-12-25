@@ -230,3 +230,61 @@ test('Wading she goes up and down under water as on dry ground', () => {
   assert.equal(game.up(), 0)
   assert.ok(!game.h.swimming)
 })
+
+test('Over a hole before the lower floor the step leads nowhere: whenever she lets go she comes to stand or falls', () => {
+  const game = lane((c, r) => (r >= (c < 30 ? 19 : c === 30 ? 99 : 20) ? '=' : '.'), {
+    col: 26,
+    floor: 19,
+  })
+  let fell = 0
+  for (const crawl of ['', '+down'])
+    for (let ticks = 20; ticks < (crawl ? 140 : 80); ticks++) {
+      game.back()
+      game.run('right' + crawl, ticks)
+      assert.ok(!game.h.stair, 'on a line over the hole after ' + ticks + crawl)
+      game.run('', 200)
+      if (game.up() < -16 * 5) fell++
+      else assert.ok([0, -16].includes(game.up()), ticks + crawl + ': ' + game.up())
+    }
+  assert.ok(fell > 5, String(fell))
+})
+
+test('If the ground before a step goes while she sinks to it, she falls', () => {
+  const flap = {
+    kind: {
+      paint() {},
+      box: ({ x, y, open }) => (open ? null : { left: x - 8, right: x + 4, top: y - 16, bottom: y }),
+    },
+    w: 16,
+    h: 16,
+  }
+  const draw = (c, r) => (r >= (c < 30 ? 19 : c === 30 ? 99 : 20) ? '=' : '.')
+  const game = lane(draw, { col: 26, floor: 19, things: [at(30, 20, { id: 'flap', ...flap })] })
+  const it = game.land.things.find((one) => one.name === 'flap')
+  let halfway = 0
+  for (let ticks = 20; ticks < 140; ticks++) {
+    it.open = false
+    game.back()
+    game.run('right+down', ticks)
+    const { stair, x } = game.h
+    it.open = true
+    if (!stair || Math.abs(x - game.x(30) - 8) > 2) continue
+    halfway++
+    game.run('', 200)
+    assert.ok(game.up() < -16 * 5, ticks + ': ' + game.up())
+  }
+  assert.ok(halfway > 1, String(halfway))
+})
+
+test('A slope that begins on the step itself takes her on', () => {
+  const slope = (c, r) => (c >= 30 && c < 33 && r === 48 - c ? '/' : null)
+  const draw = (c, r) => slope(c, r) ?? (r >= (c < 30 ? 20 : c < 33 ? 49 - c : 16) ? '=' : '.')
+  const game = lane(draw, { col: 25 })
+  for (const crawl of ['', '+down']) {
+    game.back()
+    smooth(watch(game, 'right' + crawl, crawl ? 300 : 90))
+    assert.equal(game.up(), 64)
+    smooth(watch(game, 'left' + crawl, crawl ? 300 : 100))
+    assert.equal(game.up(), 0)
+  }
+})

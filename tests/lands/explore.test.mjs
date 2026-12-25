@@ -351,3 +351,11 @@ test('She climbs a rope that ends a square over the floor of a shaft', () => {
   const { nodes } = explore(one(shaft.join('\n'), things), { from: [80000 + 11 * 16, 6404 + 18 * 16] })
   assert.ok(Math.min(...nodes.map((node) => node.y)) < 6404 + 6 * 16)
 })
+
+test('Halfway up a step of one square is no place of its own', () => {
+  const block = [12, 17, '='.repeat(6)]
+  const stairs = [0, 1, 2].map((n) => [22 + n, 17 - n, '='.repeat(12 - 2 * n)])
+  const walked = explore(one(map(block, ...stairs)))
+  assert.ok(walked.reached[14 * walked.land.sheet.cols + 28])
+  assert.doesNotMatch(tell(walked), /way back/)
+})
