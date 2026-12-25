@@ -13,7 +13,9 @@ const kind = {
     it.at = -99
     it.times = 0
   },
-  prompt: (it, w) => (w.meets(it) && w.time - it.at >= it.lasts * it.busy ? it.word : null),
+  // With her hands full she wants to put something down, not to play.
+  prompt: (it, w) =>
+    !w.carried && w.meets(it) && w.time - it.at >= it.lasts * it.busy ? it.word : null,
   use(it, w, h) {
     it.at = w.time
     it.times++
