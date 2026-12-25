@@ -42,7 +42,7 @@ const tableArt = still(100, 40, ({ d }, w, h) => {
   }
 })
 /** How far along the table the other cup stands: somewhere else on every visit. */
-const movedTo = (visits) => [9, 15, 5, 12][visits % 4]
+export const movedTo = (visits) => [9, 15, 5, 12][visits % 4]
 const table = {
   id: 'hollow-table',
   w: wide,

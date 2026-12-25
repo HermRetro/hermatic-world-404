@@ -69,7 +69,8 @@ export function again() {
     down: 260,
     over: null,
     under: tones.hill,
-    ground: back,
+    // Whoever goes about on them asks for a place anywhere, not only within the first round.
+    ground: (x) => back(((x % period) + period) % period),
     *paint({ d }) {
       for (let x = 0; x < period; x += 2) {
         const y = back(x)

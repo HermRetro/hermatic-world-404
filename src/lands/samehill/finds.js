@@ -2,6 +2,7 @@ import { at } from '../kit/place.js'
 import { odd } from '../kit/parts/finds/odd.js'
 import { lanternFar } from '../kit/behind/index.js'
 import { odds } from '../odds.js'
+import { byTheWay } from './parts/by-the-way.js'
 import { cellarTable } from './parts/cellar-table.js'
 import { crestLife } from './parts/crest-life.js'
 import { hollow } from './parts/hollow.js'
@@ -21,6 +22,7 @@ export const finds = [
   softLife,
   hollow,
   nest,
+  byTheWay,
   // The ticket lies in the lost property office, which nobody can get into today.
   at(9, 32, odd(odds.samehill)),
 ]
@@ -30,6 +32,8 @@ export const watchers = [
   lanternFar({
     id: 'lantern:samehill',
     on: 'the same hill again',
+    // On the crest of the largest of them. Any nearer to her, her own hill would be in front of it.
+    x: left + 116 * 16,
     from: { x: left + 144.5 * 16, y: top + 20 * 16 },
     hint: { x: left + 137.5 * 16, y: top + 20 * 16 },
   }),

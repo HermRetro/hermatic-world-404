@@ -13,6 +13,7 @@ import {
   seconds,
   goInside,
 } from '../helpers/samehill.mjs'
+import { movedTo } from '../../src/lands/samehill/parts/hollow.js'
 
 // Who lives on Same Hill, and what there is to find besides the hills themselves: every secret and every find is
 // got here with keys, and is still there in a loaded game and on another day.
@@ -360,5 +361,23 @@ test('A grasshopper falls silent, jumps, and goes round with the hill', () => {
 test('Every day somebody has moved the other cup', () => {
   const world = road(38, 36)
   assert.match(use(world), /hollow-table: Tap/)
-  assert.equal(world.w.visits('samehill') >= 1, true)
+  for (const day of [1, 2, 3, 4, 5, 6]) assert.notEqual(movedTo(day), movedTo(day + 1), 'day ' + day)
+})
+
+test('What only stands about answers too: the grooved stone, the woodpile, the boots and the picture', () => {
+  const stone = hill(1, 70, 22)
+  assert.match(use(stone), /grooved: Touch/)
+  stone.run('', seconds(3))
+  assert.ok(stone.thing('grooved').rung)
+  assert.match(use(stone), /grooved: Touch/, 'and again')
+  assert.match(use(hill(1, 219, 25)), /woodpile: Tap/)
+  const room = hill(1, 125, 25, { found: ['on:samehill/door'] })
+  goInside(room)
+  assert.ok(go(room, 133.4, { near: 0.2 }))
+  assert.match(use(room), /picture: Knock/)
+  // The step between them is so low that she goes on her knees.
+  go(room, 132.6)
+  room.run('left+down', seconds(6), () => colOf(room.h) < 129)
+  room.run('', 60)
+  assert.match(use(room), /boots: Knock/)
 })

@@ -21,7 +21,7 @@ const jumps = pose(['K.......k.', '.Kk...KKk.', '..KKKKklwK', '.KkkkkkkK.', 'K.K
   foot: 5,
   colors,
 })
-const heightAt = (land, x) => turf(land)[Math.max(0, Math.floor((x - land.left) / 4))]
+export const heightAt = (land, x) => turf(land)[Math.max(0, Math.floor((x - land.left) / 4))]
 const [near, dangerous, farthest] = [76, 24, 60]
 
 /** A grasshopper. It sings until somebody comes, is then a blade of grass, and is somewhere else after that. */

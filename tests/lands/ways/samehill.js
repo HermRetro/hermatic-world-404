@@ -27,7 +27,7 @@ export default [
   {
     does: 'evergreen: a warm evening, then the tune to the flower beside the tree',
     at: [131, 18],
-    needs: ['warm', 'gear:handheld'],
+    needs: ['warm', 'gear:handheld', 'tape:evergreen'],
     gives: ['evergreen'],
   },
   {
