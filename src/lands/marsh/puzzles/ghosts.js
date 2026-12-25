@@ -21,7 +21,7 @@ const bulb = (col, row, cord) => at(col, row, lamp({ look: 'bulb', hang: true, c
 const row = [
   bulb(133, 24, 10),
   bulb(127, 28, 12),
-  bulb(121, 34, 12),
+  bulb(124, 31, 12),
   bulb(116, 50, 14),
   bulb(125, 49, 14),
 ]
@@ -46,8 +46,11 @@ const train = at(
       [-9, 27],
       [-7, 28],
       [-5, 26.6],
-      [-1, 26],
+      // Down from the last bump, and out level before the lamp.
+      [-1.2, 26],
+      [0.2, 27.7],
       [1, 28],
+      [1.8, 28],
     ],
   }),
 )
