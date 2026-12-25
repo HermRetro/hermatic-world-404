@@ -124,8 +124,11 @@ function take(it, b, w, t) {
   ink.imageSmoothingEnabled = false
   ink.clearRect(0, 0, it.sheet.width, it.sheet.height)
   ink.save()
+  // Posts and banks stand in it.
   ink.beginPath()
-  ink.rect(0, 0, width, deep)
+  openings(w, { left, right, top: surface, bottom: surface + deep }, (x, y, u, v) =>
+    ink.rect(x - left, y - surface, u - x, v - y),
+  )
   ink.clip()
   // From here on the world is painted upside down, with the water line along the upper edge.
   ink.setTransform(1, 0, 0, -1, -left, surface)
@@ -139,14 +142,6 @@ function take(it, b, w, t) {
   ink.globalAlpha = it.dim
   ink.fillStyle = it.tone
   ink.fillRect(left, surface, width, deep)
-  ink.globalAlpha = 1
-  // Posts and banks stand in it.
-  ink.globalCompositeOperation = 'destination-in'
-  ink.beginPath()
-  openings(w, { left, right, top: surface, bottom: surface + deep }, (x, y, u, v) =>
-    ink.rect(x, y, u - x, v - y),
-  )
-  ink.fill()
   ink.restore()
 }
 
