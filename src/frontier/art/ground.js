@@ -55,12 +55,12 @@ export function edge(ctx, zone, H, night) {
   }
 }
 
-export function waymark(b, x, y, dir = 1, lit = false) {
+export function waymark(b, x, y, dir = 1) {
   const { d, post } = b
   post(x, y, 34)
   d(ink, x - 13, y - 34, 27, 13)
-  d(lit ? '#32646e' : '#8b4851', x - 12, y - 33, 25, 10)
-  d(lit ? '#8debd6' : peach, x - 12, y - 33, 25)
+  d('#8b4851', x - 12, y - 33, 25, 10)
+  d(peach, x - 12, y - 33, 25)
   d(cream, x - 6, y - 28, 13)
   for (let i = -3; i <= 3; i++) d(cream, x + dir * (6 - Math.abs(i)), y - 28 + i, 2)
 }

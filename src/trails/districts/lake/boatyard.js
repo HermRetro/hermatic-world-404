@@ -124,10 +124,18 @@ export function pier(b, f, x, y) {
     return
   }
   if (!f.done('lake-launch')) return
-  // Stay between the spill from the eastern spring and the mine shaft.
-  const u = x - 6 + R(16 * Math.cos(f.t * 0.55)),
+  // A matching pennant stays on the pier while the skiff sails out
+  // between the falls, clear of the bucket chain on the right.
+  post(x - 19, y - 35, 24)
+  for (let i = 0; i < 12; i++) {
+    const top = y - 57 + R(S(f.t * 4 + i * 0.5))
+    d(i < 3 ? cream : red, x - 21 - i, top, 1, 7 - (i >> 1))
+    d(peach, x - 21 - i, top)
+  }
+  const away = Math.min(1, f.age('lake-launch') / 2)
+  const u = x - 22 + R((-72 + 12 * Math.cos(f.t * 0.55)) * away * (2 - away)),
     v = 316 + R(S(f.t * 3))
-  const dir = S(f.t * 0.55) > 0 ? 1 : -1
+  const dir = away < 1 || S(f.t * 0.55) > 0 ? 1 : -1
   for (let i = 0; i < 5; i++) {
     const a = (f.t * 1.1 + i * 0.2) % 1
     d(i % 2 ? foam : '#7393b5', u + dir * (7 + 18 * a) - 4, v + 1 + 5 * a, 9 - 7 * a)

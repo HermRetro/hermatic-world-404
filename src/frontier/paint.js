@@ -8,6 +8,7 @@ import { relayAt, width } from './routes.js'
 import { nearestSite } from './journey.js'
 import { wildlife, transport } from './art/actors.js'
 import { edge, lamp, waymark, bench } from './art/ground.js'
+import { ferry } from './landing.js'
 import { anchor } from './travel.js'
 import { boarding, wake } from './art/actors/boarding.js'
 import { paintLeft } from '../lands/road/keepsakes.js'
@@ -83,7 +84,7 @@ function stations(ctx, g, f, state, boat) {
         waymark(b, x, y, site.kind === 'west' ? -1 : 1)
         break
       case 'home':
-        lamp(b, x, y, true, t, f.id === 'drowned')
+        ferry(b, x, (u) => ground(site.x + u), t, f.id)
         break
       case 'rest':
         if (zone.id === 'drowned') {
