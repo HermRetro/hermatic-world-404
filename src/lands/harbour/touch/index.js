@@ -78,7 +78,8 @@ export const touch = [
   // The Crown
   stand(208, 11, small.windmill()),
   stand(206, 17, small.barrel()),
-  stand(219, 11, small.boots()),
+  // Not where she takes the line of the mast.
+  stand(221, 11, small.boots(), 4),
   // Kite Field
   stand(212, 35, small.boots()),
   stand(233, 32, small.windmill(['#f39b57', '#2f7f97'])),

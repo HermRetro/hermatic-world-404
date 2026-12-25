@@ -78,17 +78,17 @@ const kind = {
   },
 }
 
-/** Foot rows follow the meadow, which rises towards the platform. */
+/** Foot rows follow the meadow, which rises towards the platform. None stands before the board of the mast. */
 const pegs = [
   [220, 34],
   [221, 34],
   [222, 33],
-  [224, 33],
-  [225, 33],
   [229, 33],
   [230, 33],
   [234, 32],
   [235, 32],
+  [237, 32],
+  [238, 32],
 ]
 
 export const kites = pegs.map(([col, row], n) =>

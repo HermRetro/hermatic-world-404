@@ -290,15 +290,15 @@ function hoist({ thing, run, w, h }, mast, text) {
 }
 
 test('a square of weather in its frame is a word, and the word is the weather everywhere', () => {
-  const game = harbour([212, 12], [], { found: ['sky:rain', 'sky:snow'] })
+  const game = harbour([211, 12], [], { found: ['sky:rain', 'sky:snow'] })
   const { w, h, land, hold, thing, again } = game
   assert.ok(land.kept.weather === '' && w.target(h)?.it === thing('frame-rain'))
   hold('use', 0.05)
-  hold('right', 1, () => col(h) === 213)
+  hold('right', 1, () => col(h) === 212)
   hold('', 0.2)
   assert.ok(w.target(h)?.it === thing('frame-snow'))
   hold('use', 0.05)
-  hold('right', 1, () => col(h) === 214)
+  hold('right', 1, () => col(h) === 213)
   hold('', 0.2)
   assert.ok(w.target(h)?.it !== thing('frame-wind'), 'there is no wind in her pocket')
   hold('right', 2, () => h.x > x(217))
