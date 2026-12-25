@@ -111,7 +111,11 @@ const shut = { look: 'panel', stuff: 'pale', font: 'small', text: signs.shutters
 // The first line of some has slipped the way the blackboard has, and whoever put that right can read these too.
 const slipped = (text) => text.replace(/^.*/, broken)
 const plates = [
-  at(33, 35, sign({ text: slipped(signs.westGate), look: 'panel', up: 52, width: 150, era: 'now' })),
+  at(
+    33,
+    37,
+    sign({ text: slipped(signs.westGate), stuff: 'teal', up: 24, width: 150, dx: 7, era: 'now' }),
+  ),
   at(
     12,
     45,
