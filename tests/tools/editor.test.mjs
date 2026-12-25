@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { build, createServer } from 'vite'
 import { launch } from '../../tools/browser.mjs'
-import { addLink, addTrail, base, compile, removeTrail } from '../../editor/model.js'
+import { addLink, addTrail, base, compile, compileDraft, removeTrail } from '../../editor/model.js'
 import { editorServer } from '../../tools/editor.mjs'
 import { localRequest, writeMap } from '@hermretro/hermatic-engine/editor/server'
 import saved from '../../src/trails/design.json' with { type: 'json' }
@@ -104,7 +104,20 @@ test('A doorway on a side trail keeps passages off its own point and leaves the 
   assert.equal(map.ledges[map.byKey.get('main:37').door].key, 'crystal-deep:3')
 })
 
-test('Terrain, crates, vines and collectibles enforce the authored boundaries', () => {
+test('A draft from before the change keeps its ground and fires, even under an old coin', () => {
+  const doc = blank()
+  doc.points['main:-10'] = { y: 172, camp: true, coin: false }
+  doc.points['main:6'] = { coin: true }
+  const map = compileDraft(doc)
+  assert.deepEqual(doc.points, { 'main:-10': { y: 172, camp: true } })
+  assert.equal(map.byKey.get('main:-10').y, 172)
+  assert.ok(map.byKey.get('main:-10').camp)
+  assert.ok(!('coin' in map.byKey.get('main:6')))
+  for (const p of [{ coin: 'yes' }, { coin: true, y: -5000 }, { coin: false, bad: true }])
+    assert.throws(() => compileDraft({ ...doc, points: { 'main:-10': p } }))
+})
+
+test('Terrain, crates, vines and fires enforce the authored boundaries', () => {
   const doc = blank()
   doc.vines.ivy = 265
   doc.machines.plate = -518
@@ -299,6 +312,9 @@ test('Draft authoring, isolated playtest and phone layout use the real game', as
   await upload({ version: 0 })
   await page.locator('#error').waitFor()
   assert.deepEqual(await draft(), doc)
+  await upload({ ...doc, points: { 'main:-10': { y: 172, coin: true } } })
+  await page.waitForFunction(() => document.querySelector('#file').files.length === 0)
+  assert.deepEqual(await draft(), { ...doc, points: { 'main:-10': { y: 172 } } })
   await upload(blank())
   await page.waitForFunction(() => document.querySelector('#file').files.length === 0)
   assert.equal(await draft(), undefined)

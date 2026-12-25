@@ -53,6 +53,22 @@ function fields(o, names) {
   )
 }
 
+// Old drafts can change both the ground and a pickup in a single point.
+// Drop just the retired switch from the incoming copy, and still check
+// the point's name and everything else in it before accepting the draft.
+export function compileDraft(doc) {
+  const empty = []
+  if (doc?.version === 1)
+    for (const [key, point] of Object.entries(doc.points ?? {})) {
+      if (typeof point?.coin !== 'boolean') continue
+      delete point.coin
+      if (!Object.keys(point).length) empty.push(key)
+    }
+  const map = compile(doc)
+  for (const key of empty) delete doc.points[key]
+  return map
+}
+
 export function compile(doc) {
   fields(doc, [
     'version',

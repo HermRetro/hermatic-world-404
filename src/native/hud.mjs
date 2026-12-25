@@ -39,7 +39,7 @@ function clock(ctx, x, y, night) {
   }
 }
 
-// Rebuild glyphs only when the displayed location, minute or score changes.
+// Rebuild glyphs only when the displayed location, notice or clock changes.
 const strip = canvas(569, 26)
 const hints = canvas(569, 19)
 let previous, previousHint
