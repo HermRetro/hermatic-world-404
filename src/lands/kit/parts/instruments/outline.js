@@ -194,8 +194,9 @@ const picture = {
     it.w = 2 * Math.max(-bounds.left, bounds.right) + 8
     it.h = bounds.bottom - bounds.top + 8
   },
-  step(it) {
-    const { home, bounds } = it.outline
+  step(it, w) {
+    const { gone, home, bounds } = it.outline
+    if (gone) return void w.remove(it)
     it.x = home.x
     it.y = home.y + Math.max(0, bounds.bottom)
   },

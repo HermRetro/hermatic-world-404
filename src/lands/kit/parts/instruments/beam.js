@@ -37,6 +37,7 @@ const beams = {
     it.on = false
   },
   step(it, w, dt) {
+    if (it.of?.gone) return void w.remove(it)
     it.level += Math.max(-dt * 5, Math.min(dt * 5, (it.on ? 1 : 0) - it.level))
     if (!it.on) {
       if (!it.level) it.run = 0

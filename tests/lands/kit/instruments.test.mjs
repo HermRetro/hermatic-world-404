@@ -3,7 +3,15 @@ import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/instruments.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
-import { beam, beamAt, drain, lensRing } from '../../../src/lands/kit/parts/instruments/index.js'
+import {
+  beam,
+  beamAt,
+  drain,
+  keyhole,
+  lensRing,
+  outline,
+  rings,
+} from '../../../src/lands/kit/parts/instruments/index.js'
 
 const [left, top] = bench.at
 /** A spot in the bench: a square, counted from its upper left corner. */
@@ -544,6 +552,88 @@ test('A tower of five floors can be climbed board by board', () => {
 })
 
 // ---- All of them
+
+test('Every part can hang on something that moves, and goes when that goes', () => {
+  const game = start(20, dark)
+  const { w, run, land, thing } = game
+  const cart = w.add(land, { id: 'cart', kind: {}, ...at(22, dark), w: 30, h: 20 })
+  const lines = [
+    [
+      [0, 0],
+      [20, 0],
+    ],
+  ]
+  const spot = { on: cart.name, at: [4, -30], ...at(22, dark) }
+  w.add(land, { ...keyhole({ id: 'hole' }), ...spot })
+  w.add(land, { ...rings({ id: 'hum', of: 'wall' }), ...spot })
+  w.add(land, { ...lensRing({ id: 'bare', look: 'bare', light: 'sky' }), ...spot })
+  w.add(land, { ...outline({ id: 'line', lines, ring: [6, 0], solid: [[0, 20, 0]] }), ...spot })
+  run('', 5)
+  cart.x += 50
+  cart.y -= 10
+  run('', 5)
+  const [x, y] = [cart.x + 4, cart.y - 30]
+  for (const name of ['hole', 'hum', 'bare'])
+    assert.deepEqual([thing(name).x, thing(name).y], [x, y], name)
+  assert.deepEqual(thing('line').home, { x, y })
+  assert.deepEqual(thing('bare').shaft.from, { x, y }, 'a bare ring has its middle at its foot')
+  const parts = ['hole', 'hum', 'bare', 'line'].map(thing)
+  w.remove(cart)
+  run('', 5)
+  assert.ok(parts.every((it) => it.gone || !land.things.includes(it)))
+  assert.ok(!land.things.some((it) => !it.gone && (it.of === parts[2] || it.outline === parts[3])))
+})
+
+test('Lands are told when something is wound, hums or is real, each time once', () => {
+  const told = []
+  const tell = (word) => () => told.push(word)
+  for (const [part, wait] of [
+    [keyhole({ id: 'x', onWound: tell('wound') }), 1],
+    [rings({ id: 'x', onHum: tell('hums') }), 1.5],
+    [
+      outline({
+        id: 'x',
+        lines: [
+          [
+            [0, 0],
+            [20, 0],
+          ],
+        ],
+        ring: [0, -10],
+        ink: () => true,
+        onReal: tell('real'),
+      }),
+      1.3,
+    ],
+  ]) {
+    const game = start(20, dark, ['item:key', 'item:fork'])
+    game.w.add(game.land, { ...part, ...at(20, dark) })
+    game.run('', 2)
+    game.run('use')
+    game.run('', seconds(wait + 0.5))
+  }
+  assert.deepEqual(told, ['wound', 'hums', 'real'])
+})
+
+test('A ring may have rock of its own, and may forget its lens with the save', () => {
+  const game = start(20, dark)
+  const { w, run, land, thing } = game
+  const far = at(30, dark).x
+  const ring = lensRing({
+    id: 'r',
+    light: 'sky',
+    stops: 'rock',
+    keepGlass: false,
+    rock: (x) => x >= far,
+  })
+  w.add(land, { ...ring, ...at(20, dark) })
+  run('', 2)
+  run('use')
+  run('', 60)
+  const { shaft } = thing('r')
+  assert.ok(Math.abs(shaft.from.x + shaft.reach - far) < 2)
+  assert.ok(![...w.found].some((id) => id.endsWith('/r')))
+})
 
 test('With reduced motion everything ends the same', () => {
   for (const [col, row, name] of [
