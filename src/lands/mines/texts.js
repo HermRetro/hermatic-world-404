@@ -43,7 +43,7 @@ export const people = {
     // Secret 20, the fifth lamp has joined the walk.
     fifthCup: "Forty-two. Don't tell me. I like it.",
     // letter:una. She counts up one side of the paper, turns it over and gives tag 42.
-    letter: 'Ninety-one words. One of them twice.',
+    letter: 'Ninety-one letters. One word twice.',
     // Next E after sent:una.
     letterAgain: "It was 'come'.",
     afterLetter: 'I read it again. Slower on that word.',
