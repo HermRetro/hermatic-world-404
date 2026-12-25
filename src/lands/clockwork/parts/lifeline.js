@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { rope } from '../../kit/parts/machinery.js'
+import { rope } from '../../kit/parts/movers/machinery.js'
 
 // The rope Mott lets down from the room above him once the hour goes again. It hangs on a hook at the top of the
 // shaft, one jump below the sill.

@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
-import { chain, dust } from '../../kit/parts/machinery.js'
+import { chain, dust } from '../../kit/parts/movers/machinery.js'
 import { speck } from '../../kit/paint/raster.js'
 import { drawArrow } from '../look/wheel.js'
 import { wayOf } from './train.js'

@@ -1,7 +1,7 @@
 import { listener } from '../kit/parts/tapes/listener.js'
 import { book } from '../kit/parts/notes/book.js'
 import { note } from '../kit/parts/notes/note.js'
-import { letterFor, person } from '../kit/parts/people.js'
+import { letterFor, person } from '../kit/parts/folk/person.js'
 import { at } from '../kit/place.js'
 import { drawn } from '../kit/text/pages.js'
 import drawings from './drawings.js'

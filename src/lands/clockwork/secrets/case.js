@@ -1,7 +1,7 @@
 import { emit } from '../../../lighting/lights.js'
 import { frog, moths, pigeon } from '../../kit/parts/creatures/index.js'
 import { dove } from '../../kit/parts/creatures/coats.js'
-import { thermal } from '../../kit/parts/winds.js'
+import { thermal } from '../../kit/parts/currents/winds.js'
 import { odd } from '../../kit/parts/finds/odd.js'
 import { page } from '../../kit/parts/finds/page.js'
 import { keyhole } from '../../kit/parts/instruments/keyhole.js'

@@ -1,5 +1,5 @@
 import { still } from '../../kit/paint/decor.js'
-import { bar, casing, chain, cog, dust } from '../../kit/parts/machinery.js'
+import { bar, casing, chain, cog, dust } from '../../kit/parts/movers/machinery.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { drawArrow } from '../look/wheel.js'
 import { wayOf } from './train.js'

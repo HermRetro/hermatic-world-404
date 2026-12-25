@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { rising } from '../../kit/paint/oldpage.js'
+import { rising } from '../../kit/paint/handset.js'
 import { lengthOf } from '../../kit/tunes.js'
 import { frame, gentleman, lady, leaves, plinth, stage, tall, wide } from '../look/musicalbox.js'
 

@@ -1,7 +1,7 @@
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
 import { speck } from '../../kit/paint/raster.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 
 // Clocks lie on the bottom of the channel, and they go: very slowly, and the wrong way. The one under her feet
 // lights up as long as she stands over it.

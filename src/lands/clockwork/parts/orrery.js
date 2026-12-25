@@ -1,6 +1,7 @@
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
-import { roofOver, toward } from '../../kit/parts/machinery.js'
+import { roofOver } from '../../kit/parts/movers/machinery.js'
+import { toward } from '../../kit/numbers.js'
 
 // The sky as a clock would have it: a lamp for a sun on a rod from the roof, and round it on brass arms everything
 // that goes round, a step on every beat. One of them is not a ball. And one, black and white, does not go round at

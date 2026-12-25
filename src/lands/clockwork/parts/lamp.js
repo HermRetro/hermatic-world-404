@@ -1,5 +1,5 @@
 import { emit } from '../../../lighting/lights.js'
-import { chain } from '../../kit/parts/machinery.js'
+import { chain } from '../../kit/parts/movers/machinery.js'
 import { lamps } from '../look/lamps.js'
 
 // A lamp on a long cord, as they hang over every bench here. On each full second it is a little brighter. Its square

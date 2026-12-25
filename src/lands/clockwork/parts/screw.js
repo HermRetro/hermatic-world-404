@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import { still } from '../../kit/paint/decor.js'
 
 // The way in: a disc of brass on a thread. It turns once every two squares as it goes, and she turns with it.

@@ -1,5 +1,5 @@
 import { still } from '../../kit/paint/decor.js'
-import { roofOver } from '../../kit/parts/machinery.js'
+import { roofOver } from '../../kit/parts/movers/machinery.js'
 
 // The two weights that drive the great clock, as large as wardrobes. While one goes down the other comes up, a
 // little on every beat, and nobody has ever seen either of them arrive.

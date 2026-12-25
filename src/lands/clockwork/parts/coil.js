@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import { along } from '../../kit/parts/rides/rails.js'
 
 // A mainspring that has come loose and lies in three turns between two rooms. One slides down in it.

@@ -1,5 +1,6 @@
 import { speck } from '../../kit/paint/raster.js'
-import { sweep, toward } from '../../kit/parts/machinery.js'
+import { sweep } from '../../kit/parts/movers/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { eighth, tunes } from '../../kit/tunes.js'
 import { body, comb, radius, toothAt, trestle, wide } from '../look/barrel.js'
 import { wayOf } from './train.js'

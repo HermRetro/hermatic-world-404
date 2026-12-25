@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { floorUnder, roofOver } from '../../kit/parts/machinery.js'
+import { floorUnder, roofOver } from '../../kit/parts/movers/machinery.js'
 
 // What long boards rest on or hang from.
 const ink = '#17101c'

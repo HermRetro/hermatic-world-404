@@ -1,5 +1,6 @@
 import { behindOf, seen, sound } from '../../../kit/behind/stage.js'
-import { halo, poses, stamp, toward } from '../../../kit/behind/marks.js'
+import { halo, poses, stamp } from '../../../kit/behind/marks.js'
+import { toward } from '../../../kit/numbers.js'
 import { speck } from '../../../kit/paint/raster.js'
 
 // Who lives in the country of wheels, as one sees it from the Case and from the dial.

@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
-import { bar, dust } from '../../kit/parts/machinery.js'
+import { bar, dust } from '../../kit/parts/movers/machinery.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { wayOf } from './train.js'
 

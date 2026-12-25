@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
-import { dust, sweep } from '../../kit/parts/machinery.js'
+import { dust, sweep } from '../../kit/parts/movers/machinery.js'
 
 import { cosy, floor, stoveAt, roomy } from '../look/bobroom.js'
 

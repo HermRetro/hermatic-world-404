@@ -1,4 +1,4 @@
-import { hands } from '../../stance.js'
+import { hands } from '../../kit/stance.js'
 import { load } from '../../kit/parts/loads/load.js'
 import { still } from '../../kit/paint/decor.js'
 import { beaten } from '../look/gear.js'

@@ -1,5 +1,5 @@
 import { pose } from '../../kit/parts/creatures/art.js'
-import { floorUnder } from '../../kit/parts/machinery.js'
+import { floorUnder } from '../../kit/parts/movers/machinery.js'
 
 // Seven mice in knitted caps. They sit on the bank with their skates on and wait for the pool to freeze, and one has
 // brought a chair. Once the boiler burns and the shutter is shut they are in the warm water up to their necks.

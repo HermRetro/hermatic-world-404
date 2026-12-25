@@ -1,6 +1,6 @@
 import { still } from '../../kit/paint/decor.js'
 import { holderOf } from '../../kit/parts/loads/load.js'
-import { rising } from '../../kit/paint/oldpage.js'
+import { rising } from '../../kit/paint/handset.js'
 import { callOf, lengthOf, tuneOf } from '../../kit/tunes.js'
 import { beaten, meshed } from '../look/gear.js'
 import { places, soldier, soldierBox } from '../look/soldiers.js'

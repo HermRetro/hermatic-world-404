@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
-import { sweep } from '../../kit/parts/machinery.js'
+import { sweep } from '../../kit/parts/movers/machinery.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { figures } from '../look/figures.js'
 import { numeral, roman, widthOf } from '../look/numerals.js'

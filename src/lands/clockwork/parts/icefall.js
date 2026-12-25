@@ -1,5 +1,5 @@
 import { still } from '../../kit/paint/decor.js'
-import { roofOver } from '../../kit/parts/machinery.js'
+import { roofOver } from '../../kit/parts/movers/machinery.js'
 import { speck } from '../../kit/paint/raster.js'
 
 // The water from above that falls into the pool, over the boards. In the cold it stands still: ribs of ice, thicker

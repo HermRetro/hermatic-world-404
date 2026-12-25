@@ -1,7 +1,7 @@
 import { emit } from '../../../lighting/lights.js'
 import { poses } from '../../kit/behind/marks.js'
 import { still } from '../../kit/paint/decor.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 
 // A tin woman in a glass case, wound up long ago. She does what she sees, half a second late: she walks as far as
 // her case goes, she hops, and when somebody sits down before it she lets herself down into the floor and sits as

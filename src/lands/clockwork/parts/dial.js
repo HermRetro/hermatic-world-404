@@ -1,7 +1,7 @@
 import { drift, tint } from '../../kit/paint/raster.js'
 import { still } from '../../kit/paint/decor.js'
 import { emit } from '../../../lighting/lights.js'
-import { sweep } from '../../kit/parts/machinery.js'
+import { sweep } from '../../kit/parts/movers/machinery.js'
 import { etched } from '../look/etch.js'
 import { bitsAround } from './near.js'
 

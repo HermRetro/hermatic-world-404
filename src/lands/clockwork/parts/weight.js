@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import { still } from '../../kit/paint/decor.js'
 
 // The going weight of the great clock: as large as a wardrobe, and flat on top. While the clock stands it hangs
