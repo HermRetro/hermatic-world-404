@@ -4,6 +4,9 @@ import { open } from '../../helpers/land.mjs'
 import bench from '../benches/water.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
 import { air } from '../../../src/lands/kit/tiles.js'
+import { skyline } from '../../../src/nature/shelter.js'
+import { vessel } from '../../../src/lands/kit/parts/water/vessel.js'
+import { look } from '../../helpers/look.js'
 import { windAt } from '../../../src/lands/kit/parts/winds.js'
 
 const [left, top] = bench.at
@@ -294,7 +297,56 @@ test('The mirror breaks where something falls into it, for a while', () => {
   assert.equal(mirror.ripples.length, 0)
 })
 
+test('Whatever lies on the mirror is cut to where the water is open', () => {
+  const { thing, w, run } = start(104, 88)
+  run('', 60)
+  const it = thing('mirror')
+  const [stack, laid] = [[], []]
+  let [path, cut] = [[], null]
+  const own = {
+    save: () => stack.push(cut),
+    restore: () => (cut = stack.pop()),
+    beginPath: () => (path = []),
+    rect: (...box) => path.push(box),
+    clip: () => (cut = path),
+    drawImage: (_, ...box) => laid.push(['copy', cut, box.slice(4)]),
+    fillRect: (...box) => laid.push(['dash', cut, box]),
+    getTransform: () => ({ e: 0, f: 0 }),
+  }
+  const ctx = new Proxy(own, { get: (_, name) => own[name], set: () => true })
+  const whole = { left: it.left, right: it.right, deep: it.deep, whole: it.deep }
+  it.kind.over({ ...it, sheet: {}, shine: [], view: whole }, { ctx }, w, w.time)
+  assert.ok(laid.some(([what]) => what === 'dash'))
+  assert.ok(laid.every(([, among]) => among?.length > 0))
+  for (const [x, y, wide, tall] of laid[0][1])
+    assert.ok(!w.plane.filled(x + wide / 2, y + 1, y + Math.max(2, tall - 8)), [x, y, wide, tall].join())
+})
+
 // ---- Falling water, air and rain
+
+test('Rain ends on the water of a basin, as high as it stands, and not on its floor', () => {
+  const high = -3196
+  const map = [...Array(16).fill(':'.repeat(40)), ...Array(4).fill('#'.repeat(40))].join('\n')
+  const level = (w, land) => (land.kept.low ? 14 : 11)
+  const { w, land, run } = open(
+    {
+      id: 'wet',
+      at: [48000, high],
+      look,
+      kept: { low: false },
+      rooms: [{ at: [0, 0], map }],
+      things: [vessel({ id: 'tub', parts: [[10, 9, 20, 15]], level })],
+    },
+    { x: 48040, y: high + 16 * square },
+  )
+  run('', 2)
+  const view = { ox: 48000, oy: high, W: 640, H: 320 }
+  const at = (col) => skyline()(w, view, 0)(48000 + col * square + 8)
+  const [skin] = w.poolsOf(land.things[0])
+  assert.deepEqual(at(5), { y: high + 16 * square, wet: false, from: at(5).from })
+  assert.deepEqual(at(15), { y: skin.level ?? skin.top, wet: true })
+  assert.ok(at(15).y < high + 12 * square)
+})
 
 test('Falling water goes down with the surface it lands on', () => {
   const { land, run, thing } = start(30, 110)

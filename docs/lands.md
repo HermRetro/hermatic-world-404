@@ -258,7 +258,7 @@ All of these may be called from hooks of the rules. **Those marked o only read a
 | o   | `w.plane.filled(x, from, to, old)`, `w.plane.boards(x, y, old)`, `w.plane.wet(x, y, old)`, `w.plane.sharp(x, y, old)`, `w.plane.rope(x, y, old)`: the squares                          |
 | o   | `w.plane.landAt(x, y)`, `w.plane.pageAt(x, y, old)`, `w.plane.stuffAt(x, y, old)`, `w.plane.bitsAt(col, row)`: land, page, material, flags there                                       |
 |     | **water, light, sky, sound, words**                                                                                                                                                    |
-| o   | `w.levelAt(x, y)`: height of the water there or null. `w.surface(h)`: of the water she is in                                                                                           |
+| o   | `w.levelAt(x, y)`: height of the water there or null; `w.skinBetween(x, from, to)`: the highest of a basin between two heights. `w.surface(h)`: of the water she is in                 |
 | o   | `w.lit(x, y, hot)`: light there, 0 to 1; `w.lights` all of it. `w.dark`, `w.quiet`: how dark and how still it is round her. `w.starry(x, y)`: whether stars show                       |
 | o   | `w.hour()`: 0 to 24. `w.weather()`: `clear rain storm fog snow wind stars`. `w.sheltered(x, y)`: whether rain keeps out                                                                |
 | o   | `w.sky.at(x)`: amounts of rain, wind, night. `w.sky.clock()`, `w.sky.day()`: the clock outside. `w.sky.struck`: the hour that strikes now. `w.sky.asked()`: a weather that was ordered |
