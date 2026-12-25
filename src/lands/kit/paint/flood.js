@@ -14,6 +14,13 @@ export function seen({ ctx }) {
   return { left: -e, top: -f, right: ctx.canvas.width - e, bottom: ctx.canvas.height - f }
 }
 
+/** Whether a light over still water has a double in it: only as deep as the reflection goes, and never in rock. */
+export function doubled({ surface }, w, { left, right, deep }, x, y) {
+  const v = 2 * surface - y
+  if (x <= left || x >= right || y >= surface || v >= surface + deep) return false
+  return !w.plane.filled(x, Math.floor(v), Math.floor(v) + 1)
+}
+
 const cut = (a, b) => ({
   left: Math.max(a.left, b.left),
   top: Math.max(a.top, b.top),
@@ -104,6 +111,7 @@ export function flood(b, w, look, pool, t, { line = null, wave = 1, run = 0 } = 
   const area = cut(pool, view)
   if (area.left >= area.right || area.top >= area.bottom + 4) return
   const { level = pool.top } = pool
+  const deep = pool.bottom - level
   const above = []
   const below = []
   openings(w, area, (left, top, right, bottom) => {
@@ -118,11 +126,11 @@ export function flood(b, w, look, pool, t, { line = null, wave = 1, run = 0 } = 
   })
   for (const [from, to] of joined(above)) {
     look.edge(ctx, from, level, to - from, t, { wave })
-    look.glints(ctx, from, level, to - from, t, { run })
+    look.glints(ctx, from, level, to - from, t, { run, deep })
   }
   for (const [from, to] of joined(below)) {
     look.edge(ctx, from, pool.bottom - 1, to - from, t, { wave, way: -1 })
-    look.glints(ctx, from, pool.bottom - 1, to - from, t, { run, way: -1 })
+    look.glints(ctx, from, pool.bottom - 1, to - from, t, { run, way: -1, deep })
   }
   side(ctx, w, look.tones.skin, pool, view, pool.left, -1, t)
   side(ctx, w, look.tones.skin, pool, view, pool.right, 1, t)

@@ -3,7 +3,9 @@ import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/water.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
+import { doubled } from '../../../src/lands/kit/paint/flood.js'
 import { air } from '../../../src/lands/kit/tiles.js'
+import { waters } from '../../../src/lands/kit/paint/water.js'
 import { windAt } from '../../../src/lands/kit/parts/winds.js'
 
 const [left, top] = bench.at
@@ -294,6 +296,19 @@ test('The mirror breaks where something falls into it, for a while', () => {
   assert.equal(mirror.ripples.length, 0)
 })
 
+test('A lamp has a double in the mirror only where the water shows it, and never inside the rock', () => {
+  const { thing, run, w } = start(94, 88)
+  run('', 2)
+  const mirror = thing('mirror')
+  const view = { left: mirror.left, right: mirror.right, deep: mirror.deep }
+  const x = left + 104 * square
+  assert.equal(doubled(mirror, w, view, x, mirror.surface - 20), true)
+  assert.equal(doubled(mirror, w, view, x, mirror.surface - mirror.deep - 20), false, 'too high over it')
+  assert.equal(doubled(mirror, w, view, x, mirror.surface + 4), false, 'under water itself')
+  const rock = { ...w, plane: { filled: () => true } }
+  assert.equal(doubled(mirror, rock, view, x, mirror.surface - 20), false, 'over a bank')
+})
+
 // ---- Falling water, air and rain
 
 test('Falling water goes down with the surface it lands on', () => {
@@ -351,4 +366,17 @@ test('Rain asks whether anything is above a place', () => {
   assert.ok(w.sheltered(left + 5 * square, top + 115 * square), 'in a cave')
   Object.assign(w.plane, { bitsAt: () => air, filled: () => false })
   assert.ok(!w.sheltered(left + 5 * square, top + 115 * square), 'under the sky')
+})
+
+test('What glints in a water stays in it, also in a puddle and left of the middle of the world', () => {
+  const drawn = []
+  const ctx = { fillRect: (x, y, w, h) => drawn.push({ y, h }) }
+  const { glints } = waters()
+  for (const x of [-1900, 200])
+    for (const deep of [13, 40]) {
+      drawn.length = 0
+      glints(ctx, x, 0, 700, 1, { deep })
+      assert.ok(drawn.length > 2)
+      assert.ok(drawn.every(({ y, h }) => y > 2 && y + h <= deep))
+    }
 })

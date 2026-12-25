@@ -429,12 +429,12 @@ Many small ones as one thing: they come one by one, sit down on something, weigh
 | option                 | default          |                                                                                                                         |
 | ---------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `art`, `n`             | `'finch'`, `8`   | `finch sparrow starling swallow gull paper moth mite hawkmoth bee light`                                                |
-| `goal`                 | `null`           | `'her'`, `'lamp'` (the brightest), the `id` of a thing, `[dx, dy]`, `(w, it) => place`. Without one they fly to and fro |
+| `goal`                 | `null`           | `'her'`, `'lamp'` (the brightest), the `id` of a thing, `[dx, dy]`, `(it, w) => place`. Without one they fly to and fro |
 | `near`                 | 160, lamp 230    | how far the goal may be                                                                                                 |
 | `home`                 | its square       | where they come from, `[dx, dy]`; `false`: from beyond the picture                                                      |
 | `each`, `weighs`       | per art          | what one weighs, 0.4 for a bird                                                                                         |
 | `bold`, `timid`, `shy` | 3 s back, 60 px  | `bold` does not mind her. With `goal: 'her'` only a jump sends them off                                                 |
-| `dims`                 | `true` for lamps | they darken the lamp they sit on                                                                                        |
+| `dims`                 | `true` for lamps | they darken what they sit on, also where a function says what that is                                                   |
 | `sets`                 | none             | on while all of them sit. Not kept                                                                                      |
 
 ```js

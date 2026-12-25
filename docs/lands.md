@@ -223,7 +223,7 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | `mark(it, w)`                | for the map: `'fire'`, `'stop'`, `'left'` or null                                                                          |
 | `hum(it, w)`                 | what the handheld records there, a name or `{ name, loud }`                                                                |
 
-Flags: `always`, `returns`, `reach`, `layer`, `grip`, `steps`, `sign: { x, y }` (place of the E mark), `both` (needs both hands), `paintsWater`, `floats`, `animal`, `sound`, `name`. Only their own families of parts read `hole`, `net`, `plugs`, `ring`, `outline`, `shapes`, `tall`, `nest`, `breaks`, `shards`, `buried`, `rolls`, `pace`, `lifts`, `naps`, `place`, `square`.
+Flags: `always`, `returns`, `reach`, `layer`, `grip`, `steps`, `sign: { x, y }` (place of the E mark; a wide thing may write `it.sign` itself), `both` (needs both hands), `paintsWater`, `floats`, `animal`, `sound`, `name`. Only their own families of parts read `hole`, `net`, `plugs`, `ring`, `outline`, `shapes`, `tall`, `nest`, `breaks`, `shards`, `buried`, `rolls`, `pace`, `lifts`, `naps`, `place`, `square`.
 
 **One step** goes in this order: time, sky, sounds arriving (`hear`) · waking and sleeping, `pool` · `box`, `floor`, `rope` · held places let go · her hands, then E (`use`) · `light` · `step` of the lands · `step` of the things · `push`, her body, `landed` and `bumped` · `touch` · thorns · hidden corners, darkness. So a thing that moves solid ground uses `w.glide`; setting `it.x` alone counts one step later. While she is wound back everything after the held places rests, while she reads a paper everything rests. A `w.call` out of a step is heard at once.
 
@@ -271,7 +271,7 @@ All of these may be called from hooks of the rules. **Those marked o only read a
 |     | `w.say(text, it, { murmur })`: speech over a thing. `w.read(paper)`: a paper she holds. `w.beside = { text, until }`: a line for whoever has the page read aloud                       |
 |     | **effects, time, her**                                                                                                                                                                 |
 |     | `w.puff({ x, y, vx, vy, spread, wide, tall, count, life, gravity, drag, size, colors, glow })`: dust, sparks, drops                                                                    |
-|     | `w.glance(x, y, seconds)`: the camera looks there. `w.shake = 0.2`: it trembles, never with reduced motion                                                                             |
+|     | `w.glance(x, y, seconds)`: the camera looks there, and what it shows is awake. `w.shake = 0.2`: it trembles, never with reduced motion                                                 |
 |     | `w.hurt(h, why)`: winds her back to safe ground. `w.event ??= 'found'`: an event out of a `step` or `touch`                                                                            |
 | o   | `w.rewinding`: she is being wound back. `w.stopped`: seconds that time still stands at 4:04                                                                                            |
 | o   | `w.time`, `w.ticks`: seconds and steps played. `w.reduced`: reduced motion. `w.hero`: her. `w.shifted`: how far `w.shift` has moved her in all                                         |
