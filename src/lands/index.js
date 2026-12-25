@@ -85,14 +85,19 @@ const parting = (g, id) => g.land && g.land !== id && g.wild?.save()
 /** She is in a land from here on. */
 export function enter(g, id) {
   parting(g, id)
+  if (g.land !== id) undress(g.hero)
   g.land = id
   g.trail = ''
   g.duration = 0
 }
 
+// What a land has put on her, or into her hands, stays there.
+const undress = (h) => Object.assign(h, { wears: null, holds: null })
+
 // Out on the old trails again, or on the way there.
 function leave(g, trail) {
   parting(g, null)
+  undress(g.hero)
   g.land = null
   g.trail = trail
 }
@@ -105,13 +110,16 @@ export function prompt(g) {
   return w.target(g.hero)?.label ?? w.gear.prompt(g.hero) ?? null
 }
 
-/** What comes before doors, bells and ropes on the old trails: a thing in reach, or whatever fills her hands. */
+/** What comes before doors, bells and ropes on the old trails: whatever has her busy, or a place for her load. */
 export function offer(g, input) {
   const w = g.wild
   const h = g.hero
   if (!w || h.climbing) return null
-  const busy = w.paper || w.carried || w.rewinding || w.reeling || h.hold || h.looking || h.ride
-  return busy || (input.use && w.target(h)) ? { label: prompt(g) } : null
+  const busy = w.paper || w.rewinding || w.reeling || h.hold || h.looking || h.ride
+  // With a load on her head Up and Down are for the load, and with Down so is E.
+  const laying = w.gear.full() && (input.down || input.drop)
+  const loaded = w.carried && (!input.use || laying || w.target(h)?.it.kind.wants)
+  return busy || laying || loaded ? { label: prompt(g) } : null
 }
 
 /** One step of everything outside the houses, wherever she is. */

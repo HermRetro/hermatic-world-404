@@ -1,4 +1,5 @@
-import { fits, sense, crouch } from '../body.js'
+import { fits, sense } from '../body.js'
+import { boxFits } from '../boxes.js'
 import { tumble } from '../parts/loads/tumble.js'
 import { flame, spread, tinder } from '../parts/fire/flames.js'
 import { hands } from '../../stance.js'
@@ -64,6 +65,8 @@ const planted = {
 /** @param {any} w */
 export function stick(w) {
   let left = 0
+  // With Down held she sticks it into the ground instead of lighting anything.
+  let laying = false
 
   // About where her fist is; the picture asks her for the exact place.
   const handOf = (h) => ({
@@ -81,6 +84,17 @@ export function stick(w) {
     const { x, y } = tipOf(h)
     const high = way(w, x, y, reach)
     return way(w, x, Math.round(h.y) - sense(h) * 8, reach) || high
+  }
+  // As far before her as there is room between crates and walls, and up a slope as well.
+  function spotFor(h) {
+    const x = Math.round(h.x)
+    const y = Math.round(h.y) - 2
+    for (let far = 13; far > 0; far--) {
+      const at = x + h.dir * far
+      for (let up = 0; up <= far; up++)
+        if (boxFits(w, null, at - 2, y - up - 12, at + 2, y - up)) return { x: at, y: y - up }
+    }
+    return { x, y }
   }
   const out = (h) => {
     const tip = tipOf(h)
@@ -113,18 +127,20 @@ export function stick(w) {
     /** Sticks it into the ground before her, where it burns on. */
     plant(h) {
       if (left <= 0) return
-      const { x } = handOf(h)
-      const y = Math.round(h.y)
-      // Never into a wall she is leaning on.
-      const clear = !w.plane.filled(x, y - crouch, y - 4)
-      const { land } = w.room(h)
-      w.add(land, { kind: planted, x: clear ? x : Math.round(h.x), y: y - 2, w: 4, h: 12, left })
+      w.add(w.landOf(h.x, h.y - 8), { kind: planted, ...spotFor(h), w: 4, h: 12, left })
       left = 0
+    },
+
+    full: () => left > 0,
+
+    press(h, input) {
+      laying = !!(input.down || input.drop)
+      return false
     },
 
     use(h) {
       if (left <= 0 || h.ride) return false
-      if (hold(h, 18, spread)) return true
+      if (!laying && hold(h, 18, spread)) return true
       if (h.hold || h.swimming || !fits(w, h, Math.round(h.x), Math.round(h.y))) return false
       this.plant(h)
       w.event = 'drop'
@@ -133,7 +149,7 @@ export function stick(w) {
 
     prompt(h) {
       if (left <= 0 || h.ride) return null
-      if (hold(h, 18, tinder)) return 'Light'
+      if (!laying && hold(h, 18, tinder)) return 'Light'
       return h.hold || h.swimming ? null : 'Plant'
     },
 

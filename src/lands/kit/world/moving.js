@@ -2,9 +2,9 @@ import { fits, shiftX, shiftY } from '../body.js'
 
 /** What rests on what, and how a box takes along whatever stands on it. */
 export function moving(w) {
-  /** What rests on a thing: herself counts one, a crate counts its own weight. */
+  /** What rests on a thing: she counts one and what she carries, a crate counts its own weight. */
   w.load = (it) => {
-    let sum = w.hero?.ground === it ? 1 + (w.carried?.weight ?? 0) : 0
+    let sum = w.hero?.ground === it ? w.hero.weight() : 0
     for (const other of w.awake) if (other.under === it) sum += (other.weight ?? 1) + w.load(other)
     return sum
   }

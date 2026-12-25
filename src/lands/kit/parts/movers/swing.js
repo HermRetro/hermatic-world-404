@@ -55,6 +55,7 @@ const knotAt = (it) => [it.homeX + it.long * S(it.a), it.roof + it.long * C(it.a
 const swingKind = {
   layer: 1,
   reach: 16,
+  both: true,
   prompt: (it) => (it.rider ? null : 'Hold'),
   start(it, w) {
     it.roof = roofOver(w, it.homeX, it.homeY + 4) ?? it.homeY

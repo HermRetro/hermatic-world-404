@@ -1,6 +1,7 @@
 // Her real body, let loose on a land. From any place she can be, `tries` runs, jumps, climbs and swims
 // through walk() and tells `meet` about every square she comes to rest in. explore.mjs decides where from.
-import { walk, fits, footingAt, crouch } from '../../src/lands/kit/body.js'
+import { fits, footingAt, crouch } from '../../src/lands/kit/body.js'
+import { walk } from '../../src/lands/kit/walk.js'
 import {
   solid,
   ledge,

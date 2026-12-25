@@ -79,6 +79,29 @@ test('Set down, what is of the other side goes up, and what is of hers lies at h
   assert.ok(!w.carried)
 })
 
+test('What falls up bears her: she weighs nothing, jumps five squares and comes down slowly', () => {
+  const { w, h, run, thing } = open(bench, at(2))
+  run('', 5)
+  assert.equal(h.weight(), 1)
+  run('jump', 5)
+  run('use')
+  assert.ok(w.carried === thing('turned'))
+  assert.equal(h.weight(), 0)
+  place(h, at(34))
+  run('', 5)
+  let highest = h.y
+  let fastest = 0
+  run('jump', 400, () => {
+    highest = Math.min(highest, h.y)
+    fastest = Math.max(fastest, h.vy)
+    return h.ground && highest < floor
+  })
+  assert.ok(highest <= floor - 5 * 16 && highest > floor - 6 * 16, `she rose ${floor - highest} px`)
+  assert.equal(fastest, 160)
+  run('right', 60)
+  assert.equal(h.vx, 196, 'and it does not hold her back')
+})
+
 test('Everything can be turned and turned back, and what she carries turns with her', () => {
   const { w, h, run, thing } = open(bench, at(33))
   const it = thing('upright')
@@ -436,8 +459,8 @@ test('What a ride carried out onto the old road is still on her head', () => {
     land: 'loads',
     step(hero) {
       hero.y = 200
-      hero.x += (1200 - hero.x) * 0.1
-      if (++steps > 100) Object.assign(hero, { ride: null, x: 1200, vx: 0, vy: 0 })
+      hero.x += (1160 - hero.x) * 0.1
+      if (++steps > 100) Object.assign(hero, { ride: null, x: 1160, vx: 0, vy: 0 })
     },
   }
   run('', 101)

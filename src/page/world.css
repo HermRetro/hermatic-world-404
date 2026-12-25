@@ -264,7 +264,7 @@ svg {
     min-width: 56px;
     font-size: clamp(12px, min(3cqw, 1.9cqh), 16px);
   }
-  #scene:not(.voyage) .pad [data-key='use']:not([hidden]) + [data-key='drop'] {
+  #scene:not(.voyage, .stoops) .pad [data-key='use']:not([hidden]) + [data-key='drop'] {
     display: none;
   }
 }
@@ -474,7 +474,7 @@ svg {
     color: white;
   }
 }
-#scene.expedition.phone .pad [data-key='use']:not([hidden]) {
+#scene.phone:is(.expedition, .stoops) .pad [data-key='use']:not([hidden]) {
   position: absolute;
   right: 0;
   bottom: calc(100% + 2cqh);

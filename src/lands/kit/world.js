@@ -1,10 +1,13 @@
 import { plane } from './plane.js'
 import { colOf, rowOf, wide, tall } from './tiles.js'
-import { walk, footingAt, sense } from './body.js'
+import { footingAt, sense } from './body.js'
+import { standing } from './floors.js'
+import { walk } from './walk.js'
 import { rewind, remember } from './rewind.js'
 import { createGear } from './gear/index.js'
 import { bits } from './bits.js'
 import { gatherStrays } from './parts/loads/strays.js'
+import { bearing, weighted } from './world/bearing.js'
 import { changes } from './world/changes.js'
 import { kept } from './world/kept.js'
 import { light, dusk } from './world/light.js'
@@ -17,6 +20,22 @@ import { turning } from './world/turning.js'
 import { veils, unveil } from './world/veils.js'
 import { water } from './world/water.js'
 import { words, leaf } from './world/words.js'
+
+const parts = [
+  kept,
+  things,
+  signals,
+  words,
+  water,
+  light,
+  moving,
+  turning,
+  bearing,
+  reach,
+  veils,
+  changes,
+  sky,
+]
 
 /**
  * Everything outside the houses. `outside` is what lies wherever no land has a room, see `plane`.
@@ -41,7 +60,11 @@ export function createWorld(outside) {
     boxes: [],
     // Curved ground, which only holds from one side. See `floors.js`.
     floors: [],
+    // What she can climb besides the ropes in the map.
+    ropes: [],
     awake: [],
+    // What she has lifted, wherever it was left.
+    lifted: new Set(),
     pools: [],
     noises: [],
     // Everything that shines this step, for whatever fears or needs light.
@@ -59,15 +82,12 @@ export function createWorld(outside) {
     reduced: false,
   }
   w.plane = plane(w, outside)
-  const parts = [kept, things, signals, words, water, light, moving, turning, reach, veils, changes, sky]
   for (const part of parts) part(w)
 
   w.gear = createGear(w)
   const flying = bits()
   w.bits = flying
   w.puff = flying.puff
-
-  w.grip = (h) => h.ground?.grip ?? h.ground?.kind?.grip ?? 1
 
   // Wind, belts, springs and currents act on her speed before she moves.
   w.forces = (h, input, dt) => {
@@ -113,8 +133,10 @@ export function createWorld(outside) {
   /** How far the ground lies from her feet: it can be anything, or nothing at all. */
   w.drop = (h) => {
     const [x, y, s] = [Math.round(h.x), Math.round(h.y), sense(h)]
-    for (let n = 0; n <= 64; n++) if (footingAt(w, h, x, y + s * n)) return n
-    return Infinity
+    return standing(w, () => {
+      for (let n = 0; n <= 64; n++) if (footingAt(w, h, x, y + s * n)) return n
+      return Infinity
+    })
   }
 
   function tick(h, dt) {
@@ -122,6 +144,7 @@ export function createWorld(outside) {
     w.quiet = Math.max(0, Math.min(1, w.quiet + (h.sit > 0.4 ? dt / 0.9 : -dt * 4)))
     flying.step(dt)
     w.hero = h
+    weighted(w, h)
     w.event = undefined
     w.sky.step(dt)
     if (!w.stopped) w.time += dt
@@ -146,14 +169,17 @@ export function createWorld(outside) {
     }
     const pressed = w.gear.press(h, input, dt)
     if (!pressed && input.use) {
-      const found = w.target(h)
+      const found = w.target(h, !!(input.down || input.drop))
       if (found) w.operate(found.it)
       else w.gear.use(h)
     }
     w.kindle()
     for (const land of w.lands.values()) land.def.step?.(land, w, dt)
     if (!w.stopped) for (const it of w.awake) if (w.sideOf(it)) it.kind.step?.(it, w, dt)
-    if (h.ride) w.stopped || h.ride.step(h, input, dt)
+    if (h.ride) {
+      h.downFor = 0
+      if (!w.stopped) h.ride.step(h, input, dt)
+    }
     // The ropes and vines of the old trails take her up by themselves.
     else if (!h.climbing) {
       walk(w, h, input, dt)

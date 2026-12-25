@@ -13,6 +13,9 @@ const bindings = new Map([
   ['ArrowDown', 'drop'],
 ])
 
+// What means something together with Down.
+const joins = new Set(['left', 'right', 'jump'])
+
 export function controls(restart, pause, map) {
   const held = new Map()
   const taps = new Set()
@@ -32,7 +35,28 @@ export function controls(restart, pause, map) {
     }
     highlight()
   }
+  // A finger that began on Down may slide on: it keeps Down and adds the key it has reached, so that Down
+  // with a direction crawls and Down with Jump drops. E counts when the finger is lifted over it.
+  const second = (id) => id + '+'
+  const reached = ({ clientX, clientY }) => {
+    const there = document.elementFromPoint(clientX, clientY)
+    return buttons.find((button) => button.contains(there))?.dataset.key
+  }
+  function slide(e) {
+    if (held.get(e.pointerId) !== 'drop') return
+    const key = reached(e)
+    const id = second(e.pointerId)
+    if (held.get(id) === key) return
+    held.delete(id)
+    if (joins.has(key)) press(id, key)
+    else highlight()
+  }
+  function lift(e) {
+    if (held.get(e.pointerId) === 'drop' && reached(e) === 'use') taps.add('use').add('drop')
+    release(e.pointerId)
+  }
   function release(id) {
+    held.delete(second(id))
     if (!held.delete(id)) return
     if (active('left') || active('right')) frames = 0
     highlight()
@@ -69,10 +93,9 @@ export function controls(restart, pause, map) {
       button.setPointerCapture(e.pointerId)
       press(e.pointerId, button.dataset.key)
     }
-    button.onlostpointercapture =
-      button.onpointercancel =
-      button.onpointerup =
-        (e) => release(e.pointerId)
+    button.onpointermove = slide
+    button.onpointerup = lift
+    button.onlostpointercapture = button.onpointercancel = (e) => release(e.pointerId)
     button.oncontextmenu = (e) => e.preventDefault()
     button.onclick = (e) => {
       if (!e.detail) {
@@ -98,7 +121,7 @@ export function controls(restart, pause, map) {
         jump: taps.has('jump'),
         held: active('jump'),
         drop: taps.has('drop'),
-        down: active('drop'),
+        down: active('drop') || taps.has('drop'),
       }
       taps.clear()
       return input

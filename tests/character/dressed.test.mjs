@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import { test, before, after } from 'node:test'
+import { figure, picture } from '../../src/character/figure.js'
+import { garments } from '../../src/character/wardrobe.js'
+import { climbing, dressed, leaning } from '../../src/character/dressed.js'
+import * as as from '../../src/character/stances.js'
+import { stances } from '../../src/lands/stance.js'
+import { open } from '../helpers/land.mjs'
+import bench from '../lands/benches/stances.js'
+
+class Frame {
+  constructor(width, height) {
+    this.width = width
+    this.height = height
+    this.pixels = new Uint8Array(width * height)
+  }
+  getContext() {
+    return this
+  }
+  fillRect(x, y, w, h) {
+    for (let row = y; row < y + h; row++)
+      this.pixels.fill(this.fillStyle === '#000' ? 1 : 2, row * this.width + x, row * this.width + x + w)
+  }
+}
+const original = globalThis.OffscreenCanvas
+before(() => (globalThis.OffscreenCanvas = Frame))
+after(() => (globalThis.OffscreenCanvas = original))
+
+const turns = (count, make) => Array.from({ length: count }, (_, i) => make(i / count))
+const onFeet = {
+  stand: [as.stand(), as.stand(1)],
+  walk: turns(12, (u) => as.walking('', u)),
+  climb: turns(12, climbing),
+  lean: turns(12, leaning),
+  carry: [as.holding('carry'), ...turns(12, (u) => as.walking('carry', u))],
+  sit: [as.sit(), as.record()],
+  crawl: turns(16, as.crawl),
+  lie: turns(12, as.lie),
+}
+const inTheAir = {
+  move: ['', 'carry'].flatMap((hold) => [
+    ...Array.from({ length: 8 }, (_, n) => as.moving(hold, 'run', n)),
+    ...['up', 'top', 'fall', 'land'].map((kind) => as.moving(hold, kind)),
+  ]),
+  hang: [as.hang(), as.pump(0.5), as.dangle(), as.glide()],
+  swim: [...turns(14, as.tread), ...turns(18, as.stroke), ...turns(10, as.dive)],
+  lift: turns(12, (u) => as.during(as.clipNamed('lift'), u)),
+}
+
+test('Every garment fits every pose: nothing is cut off, and on her feet she stands on her line', () => {
+  for (const wears of garments)
+    for (const [name, poses] of Object.entries({ ...onFeet, ...inTheAir }))
+      for (const [n, one] of poses.entries()) {
+        const { pixels } = picture(figure(dressed(one, wears)))
+        const where = wears + ' ' + name + ' ' + n
+        assert.notDeepEqual(pixels, picture(figure(one)).pixels, where)
+        for (let i = 0; i < 104; i++)
+          assert.ok(
+            !pixels[i] && !pixels[i * 104] && !pixels[i * 104 + 103] && !pixels[103 * 104 + i],
+            where,
+          )
+        if (name in onFeet) assert.equal(Math.floor(pixels.findLastIndex(Boolean) / 104), 93, where)
+      }
+})
+
+test('An unknown garment and none at all leave her as she is', () => {
+  const pose = as.stand()
+  assert.ok(dressed(pose, 'scarf') === pose)
+  assert.ok(dressed(pose, null) === pose)
+})
+
+test('In a cloak she runs, climbs and stands in it, and takes it off without a trace', () => {
+  const game = open(bench, { x: 60850, y: 6676 })
+  const draw = stances()
+  const base = new Frame(104, 104)
+  let time = 0
+  const film = (keys, frames) =>
+    Array.from({ length: frames }, () => {
+      game.run(keys, 2)
+      time += 1 / 60
+      return draw(base, game.g, game.h, undefined, { dt: 1 / 60, time, still: false, away: false })
+    })
+  film('', 5)
+  game.h.wears = 'cloak'
+  for (const keys of ['', 'left', 'left+jump']) for (const one of film(keys, 40)) assert.ok(one !== base)
+  assert.ok(new Set(film('left', 60)).size >= 6)
+  game.h.hold = { kind: 'rope', travel: 0, step: (h) => (h.hold.travel += 2) }
+  assert.ok(new Set(film('up', 60)).size >= 6)
+  game.h.hold = null
+  game.h.wears = null
+  assert.ok(film('', 60).at(-1) === base)
+})
