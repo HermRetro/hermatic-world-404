@@ -6,7 +6,7 @@ import { gearIn } from '../../tools/lands/gear.mjs'
 import { dice, whim } from '../../tools/lands/habits.mjs'
 import { blank } from '../../tools/lands/read.mjs'
 import { roam, report as roamed } from '../../tools/lands/roam.mjs'
-import { map, one } from '../helpers/room.mjs'
+import { land, map, one } from '../helpers/room.mjs'
 
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
   const trap = {
@@ -38,6 +38,26 @@ test('The random player does not take walls of today for rock on the old page', 
   assert.deepEqual(
     lives.map(({ rock }) => rock),
     [0],
+  )
+})
+
+test('The random player says where she was inside rock, on which page and in whose', () => {
+  // It pushes her into the ground, and time never gets to wind her back.
+  const kind = {
+    step(it, w) {
+      Object.assign(w.hero, { x: it.x, y: it.y + 200, ground: null })
+      w.hurt = () => {}
+    },
+  }
+  const press = { kind, id: 'press' }
+  const def = land([
+    { at: [0, 0], map: map([20, 17, 'a']), things: { a: press } },
+    { at: [0, 1], map: Array(20).fill('#'.repeat(40)).join('\n') },
+  ])
+  const text = roamed(roam(def, { seconds: 5, rooms: ['0,0'] })).join('\n')
+  assert.match(
+    text,
+    /inside rock \d+ times, first at square 20,30 .*, in the ground of try on the page now/,
   )
 })
 
