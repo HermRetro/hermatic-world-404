@@ -1,8 +1,11 @@
+import { above, farSide } from '../sounds.js'
+
 export const farside = [
   // Over the lookout: the nest in the dead tree, and evening to the end of the world.
   {
     at: [0, 0],
     name: 'over the lookout',
+    air: above,
     fine: ['edge', 'boards'],
     map: `
       ::::::::::::::::::::::::::::::::::::::::
@@ -31,6 +34,7 @@ export const farside = [
   {
     at: [0, 1],
     name: 'The Far Side',
+    air: farSide,
     back: 'planks',
     // A paved stop where the great square stands today, and the office whose door faced east.
     then: [
@@ -64,6 +68,7 @@ export const farside = [
   {
     at: [1, 0],
     name: 'over the slope',
+    air: above,
     map: `
       ::::::::::::::::::::::::::::::::::::::::
       ::::::::::::::::::::::::::::::::::::::::
@@ -91,6 +96,7 @@ export const farside = [
   {
     at: [1, 1],
     name: 'The Silver Slope',
+    air: farSide,
     map: `
       ::::::::::::::::::::::::::::::::::::::::
       ::::::::::::::::::::::::::::::::::::::::

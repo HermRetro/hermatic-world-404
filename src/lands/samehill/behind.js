@@ -1,10 +1,17 @@
+import { airs, train } from '../kit/behind/index.js'
 import { again } from './look/again.js'
 import { country } from './look/country.js'
+import { glimmer } from './look/glimmer.js'
 import { glow } from './look/glow.js'
 import { rim } from './look/rim.js'
 import { eyes } from './look/ninth.js'
-import { cowering, foggy, lifted, otherOne, posts } from './look/stirring.js'
-import { body, evening, guessed, hillsInARow, sea, stalks } from './look/far.js'
+import { posts } from './look/posts.js'
+import { blades, sole } from './look/before.js'
+import { coach, hatted, otherHill, party } from './look/visitors.js'
+import { cowering, foggy, lifted, otherOne } from './look/stirring.js'
+import { body, evening, guessed, sea } from './look/far.js'
+import { hillsInARow } from './look/row.js'
+import { watchers } from './finds.js'
 import { surface } from './fog.js'
 
 const y = (row) => -316 + row * 16
@@ -52,8 +59,51 @@ export const air = body({
   every: 40,
 })
 
-// The farthest first. The posts stand still for now, and so does everything else: whoever brings life lets
-// them sink and rise (section 9 of the design).
+/** From where one sees over the fog. The crest of the hill lies in the same rooms, but deep in it. */
+const above = [{ left: x(80), top: y(0), right: x(200), bottom: y(13) }]
+const west = [
+  [0, 0],
+  [1, 0],
+]
+const east = [
+  [5, 0],
+  [5, 1],
+]
+const cloth = { tone: '#4c5880', rim: '#a98a94' }
+const onTheCrest = (w) => w.hero.y > y(15) && w.hero.y < y(29)
+const isKept = (w, { land }) => w.on(land, 'kept') && onTheCrest(w)
+/** From the seventh hill on the grass is what it is to somebody small. */
+const sees = (w, it) => (it.land.kept.hill >= 7 && onTheCrest(w)) || isKept(w, it)
+
+/** Whoever is about out there, on the fog or in it. */
+const actors = [
+  { on: 'far sea', rooms: above, ...hatted() },
+  { on: 'far sea', rooms: above, ...party({ way: -1, tone: '#3d4b74', rim: '#a9b7cc' }) },
+  { on: 'far sea', rooms: above, ...otherHill({ way: 1 }) },
+  { on: 'country', rooms: [...west, [0, 1], [1, 1]], ...otherHill({ way: -1 }) },
+  { on: 'posts outside', rooms: [...east, [0, 1]], ...coach({ way: 1 }) },
+  { on: 'sea outside', rooms: west, ...party({ way: 1, ...cloth }) },
+  {
+    on: 'ridge',
+    ...train({ cars: 6, air: { ...airs.dusk.far, body: '#4c5d84', shade: '#42537b', rim: '#7f95b4' } }),
+    rooms: inFog,
+    comes: { when: isKept, after: 2, once: true },
+    hint: { x: x(139), y: y(19) },
+  },
+  ...watchers,
+]
+
+/** And what is nearer than she is. */
+const front = [
+  {
+    rooms: inFog,
+    ...blades(),
+    comes: { when: sees, after: 6, chance: 0.8, rest: 80 },
+  },
+  { rooms: [...west, ...above, ...east], ...sole({ way: -1 }) },
+]
+
+// The farthest first.
 export const behind = {
   layers: [
     {
@@ -172,6 +222,7 @@ export const behind = {
     { name: 'eyes', depth: 0, y: y(28), rooms: inFog, art: eyes() },
     // Only in the second hill, and only in the seventh.
     { name: 'fire behind her', depth: 0.78, y: y(24), rooms: inFog, art: glow() },
+    { name: 'the lamp in the west', depth: 0.8, y: y(24), rooms: inFog, art: glimmer() },
     { name: 'rim', depth: 0.45, y: y(22), rooms: inFog, art: rim() },
     {
       name: 'evening outside',
@@ -193,7 +244,7 @@ export const behind = {
       depth: 0.88,
       y: y(24),
       rooms: outside,
-      art: stalks({
+      art: posts({
         tone: '#56608a',
         rim: '#a98a94',
         pairs: [
@@ -231,4 +282,7 @@ export const behind = {
       }),
     },
   ],
+  actors,
+  front,
+  silence: 40,
 }

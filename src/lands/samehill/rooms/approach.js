@@ -1,8 +1,11 @@
+import { above, outside } from '../sounds.js'
+
 export const approach = [
   // Evening over the approach.
   {
     at: [5, 0],
     name: 'over Last Post',
+    air: above,
     fine: ['edge'],
     map: `
       ::::::::::::::::::::::::::::::::::::::::
@@ -31,6 +34,7 @@ export const approach = [
   {
     at: [5, 1],
     name: 'Last Post',
+    air: outside,
     fine: ['edge', 'island'],
     back: 'planks',
     // The counter of the ticket window.

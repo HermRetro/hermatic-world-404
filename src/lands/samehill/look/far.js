@@ -1,4 +1,4 @@
-import { hull, limb, rolling } from '../../kit/behind/marks.js'
+import { hull, rolling } from '../../kit/behind/marks.js'
 
 // What there is behind the hill: an evening nobody is under any more, fog with a surface like a sea, and in
 // it the shapes of things that are much too large.
@@ -78,93 +78,6 @@ export function sea({ tones, rim, up = 60, down = 420, period = 1280, seed = 0, 
           const y = edge(n, x) + 5 + rnd() * 20
           d(rim[n], x, y, 24 + rnd() * 90, 1)
         }
-        yield
-      }
-    },
-  }
-}
-
-/**
- * Hills that stand out of the fog in a row, each with its lamp and its tree, from as large as a house to as
- * small as a crumb. `from` is where the first and nearest stands, in pixels of the layer. The ninth is dark.
- */
-export function hillsInARow({ body, shade, rim, lamp, from, period = 2560, many = 9 }) {
-  const hills = []
-  let x = 0
-  for (let n = 0; n < many; n++) {
-    const tall = R(62 * 0.72 ** n + 3)
-    hills.push({ x: from - x - tall * 1.5, tall })
-    x += tall * 2.5 + 11
-  }
-  return {
-    period,
-    up: 146,
-    down: 40,
-    over: null,
-    under: null,
-    ground: () => 0,
-    *paint(b) {
-      // The row is longer than what is left of the sheet, so it goes on at both ends of it.
-      const all = hills.flatMap((hill, n) =>
-        [-period, 0, period].map((on) => ({ ...hill, x: hill.x + on, n })),
-      )
-      for (const { x, tall, n } of all) {
-        // The feet go down behind the sea of fog, wherever its surface is seen from above.
-        const [half, high] = [tall * 1.35 + 24, tall + 40]
-        for (let u = -R(half); u <= half; u++) {
-          const y = R(40 - high * 0.5 * (1 + Math.cos((Math.PI * u) / half)))
-          b.d(u > half * 0.2 ? shade : body, x + u, y, 1, 40 - y)
-          if (tall > 5) b.d(rim, x + u, y, 1, 1)
-        }
-        const size = tall / 62
-        if (tall > 7) {
-          const u = x - tall * 0.2
-          b.d(body, u, -tall * 1.5, Math.max(1, R(4 * size)), tall * 0.6)
-          for (const [dx, dy, r] of [
-            [-9, -100, 13],
-            [8, -106, 15],
-            [-2, -118, 12],
-            [16, -92, 9],
-          ])
-            b.disk(shade, u + dx * size, dy * size, Math.max(1, r * size))
-        }
-        const v = -tall - Math.max(1, R(17 * size))
-        const u = x + tall * 0.2
-        if (tall > 9) b.d(body, u, v, Math.max(1, R(2 * size)), -tall - v + 1)
-        if (n === many - 1) continue
-        const r = Math.max(1, R(3 * size))
-        for (const [grow, tone] of [
-          [3, lamp[0]],
-          [1.8, lamp[1]],
-        ])
-          if (tall > 7) b.disk(tone, u + 1, v, r * grow)
-        b.d(lamp[2], u, v - r / 2, Math.max(1, r), Math.max(1, r))
-      }
-    },
-  }
-}
-
-/** Two poles with a knob on each, leaning a little apart. Nothing else about them can be made out. */
-export function stalks({ tone, rim, pairs, period = 1280, up = 330, down = 200 }) {
-  return {
-    period,
-    up,
-    down,
-    over: null,
-    under: null,
-    ground: () => 0,
-    *paint(b) {
-      for (const [x, tall, lean] of pairs) {
-        const points = [
-          [x, down, 8],
-          [x + lean * 0.12, -tall * 0.35, 6.5],
-          [x + lean * 0.5, -tall * 0.75, 6],
-          [x + lean, -tall, 5.5],
-        ]
-        limb(b, rim, points, 0, -1)
-        limb(b, tone, points)
-        b.disk(rim, x + lean - 1, -tall - 5, 13)
-        b.disk(tone, x + lean, -tall - 4, 12.5)
         yield
       }
     },

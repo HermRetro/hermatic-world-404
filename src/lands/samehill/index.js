@@ -2,15 +2,19 @@ import { withBackdrop } from '../kit/behind/index.js'
 import { behind } from './behind.js'
 import { withEnd } from './cliff.js'
 import { covers } from './covers.js'
+import { finds, step as notice } from './finds.js'
 import { fogs } from './fog.js'
 import * as fold from './fold.js'
 import { furniture } from './furniture.js'
 import { look } from './look/index.js'
+import { stir } from './look/posts.js'
 import { passages } from './passages.js'
 import { dusk } from './puzzles/hills.js'
 import * as riddles from './puzzles/index.js'
+import { people } from './people.js'
 import { rooms } from './rooms/index.js'
 import { grip, launch } from './slope.js'
+import * as sounds from './sounds.js'
 
 // A hill in the fog with one lamp, one bench and one tree. Behind it comes the same hill again, with one
 // thing different, until everything is as it was the first time.
@@ -21,7 +25,9 @@ export default withEnd(
       at: [-12240, -316],
       rooms,
       look: { ...look, screen: fogs },
-      things: [passages, furniture, riddles.puzzles],
+      sound: { steps: { 1: 'grass', 2: 'stone', 3: 'wood', 4: 'sand', 5: 'mud', 6: 'metal' } },
+      music: sounds.music,
+      things: [passages, furniture, riddles.puzzles, people, finds],
       fresh: { ...fold.fresh, ...riddles.fresh },
       // Only the tree and what goes with it have more than one page.
       page: (x, y, w, land) => (y < crest && x >= left && x < right ? land.state.tree : 'now'),
@@ -33,6 +39,9 @@ export default withEnd(
       step(land, w, dt) {
         fold.step(land, w)
         riddles.step(land, w, dt)
+        stir(land, w, dt)
+        sounds.step(land, w)
+        notice(land, w)
         launch(land, w.hero)
         covers(land, w)
       },

@@ -1,6 +1,5 @@
 import { as, runsOf } from '../parts/herself.js'
 import { bare } from './glow.js'
-import { stalks } from './far.js'
 
 // What the very large things do when something is done to the very small one. Nothing here says so aloud.
 const R = Math.round
@@ -22,34 +21,6 @@ export const lifted = (w) => R(9 * ease(hill(w)?.state.raised ?? 0))
 
 /** How much of the fog is left, 1 to 0. */
 export const foggy = (w) => 1 - (hill(w)?.state.clear ?? 0)
-
-/** The posts, with knobs that turn to her as soon as she sits. */
-export function posts(spec) {
-  return {
-    ...stalks(spec),
-    live(b, s) {
-      const { hero: h } = s.w
-      if (!(h.sit > 1) && !h.ride?.bench) return
-      const middle = (s.left + s.right) / 2
-      const { period = 1280, pairs, rim } = spec
-      for (const [x0, tall, lean] of pairs) {
-        const first = x0 + lean
-        for (
-          let x = first + period * Math.floor((s.left - first) / period);
-          x < s.right + 20;
-          x += period
-        ) {
-          const side = Math.sign(middle - x)
-          // A pale edge on the side that is towards her, as on something wet and round.
-          for (let v = -9; v <= 9; v++) {
-            const u = R(Math.sqrt(110 - v * v))
-            b.d(rim, x + side * u - (side > 0 ? 3 : 0), s.foot - tall - 4 + v, 3, 1)
-          }
-        }
-      }
-    },
-  }
-}
 
 const coarse = 8
 /** The rows of her from the crown of her head down to her lap. The hill hides the rest. */

@@ -1,8 +1,11 @@
+import { above } from '../sounds.js'
+
 export const ring = [
   // Fog.
   {
     at: [2, 0],
     name: 'over the dip',
+    air: above,
     map: `
       ::::::::::::::::::::::::::::::::::::::::
       ::::::::::::::::::::::::::::::::::::::::
@@ -57,6 +60,7 @@ export const ring = [
   {
     at: [3, 0],
     name: 'The Crown',
+    air: above,
     // The sapling in its tub, and the long bench of the picnic.
     then: [
       { at: [13, 19], map: '%' },
@@ -132,6 +136,7 @@ export const ring = [
   {
     at: [4, 0],
     name: 'over the other dip',
+    air: above,
     map: `
       ::::::::::::::::::::::::::::::::::::::::
       ::::::::::::::::::::::::::::::::::::::::
