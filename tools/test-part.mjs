@@ -1,8 +1,9 @@
 // Runs one part of all the tests, as the jobs on GitHub share them: node tools/test-part.mjs rooms-2
 // Without a name it lists what belongs to which part. `npm test` runs everything at once.
 import { spawnSync } from 'node:child_process'
-import { globSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, readFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
+import { join } from 'node:path'
 
 // Seconds of processor each long file took. It only decides who goes with whom, so it may be out of date.
 const weights = JSON.parse(readFileSync(new URL('test-weights.json', import.meta.url), 'utf8'))
@@ -17,16 +18,31 @@ const kinds = {
 const lands = globSync('src/lands/*/index.js').map((path) => path.split(/[\\/]/).at(-2))
 const ofLand = RegExp(`^tests/lands/(${lands.join('|')})(-.+)?\\.test\\.mjs$`)
 const walk = /tools\/lands\/(explore|through)\.mjs/
-const page = /helpers\/(site|voyage)|tools\/(browser|editor|play\/game)\.mjs|\bdist\//
+const page = /'playwright-core'|\bdist\//
+const imports = /(?:from|import)\s*\(?\s*'(\.[^']+\.m?js)'/g
 
 export const testFiles = () =>
   globSync('tests/**/*.test.mjs')
     .map((path) => path.replaceAll('\\', '/'))
     .sort()
 
+// Most tests get their browser from a tool, and that from another one. The game itself never asks for one.
+const known = new Map()
+function opensPage(path, source) {
+  // Some tests hold an import as a text, which leads nowhere.
+  if (path.startsWith('src/') || (!source && !existsSync(path))) return false
+  if (known.has(path)) return known.get(path)
+  known.set(path, false)
+  source ??= readFileSync(path, 'utf8')
+  const needs =
+    page.test(source) || [...source.matchAll(imports)].some(([, to]) => opensPage(join(path, '..', to)))
+  known.set(path, needs)
+  return needs
+}
+
 export function kindOf(path, source = readFileSync(path, 'utf8')) {
   if (ofLand.test(path) && walk.test(source)) return 'walks'
-  return page.test(source) ? 'pages' : 'rooms'
+  return opensPage(path, source) ? 'pages' : 'rooms'
 }
 
 /** The heaviest file first, each to the part that has least to do. */

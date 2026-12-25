@@ -20,6 +20,9 @@ test('Browsers, whole walks and the rest are told apart by what a file uses', ()
   // The tests of the explorer itself are short.
   assert.equal(kindOf('tests/lands/explore.test.mjs', walk), 'rooms')
   assert.equal(kindOf('tests/page/new.test.mjs', "import { serve } from '../helpers/site.mjs'"), 'pages')
+  // The tool that takes pictures opens a browser as well.
+  const shot = "import { studio } from '../../tools/lands/shoot.mjs'"
+  assert.equal(kindOf('tests/scene/new.test.mjs', shot), 'pages')
 })
 
 test('The heaviest files are dealt first, each to the part with the least to do', () => {
