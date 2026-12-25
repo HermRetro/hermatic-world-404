@@ -33,6 +33,33 @@ export function broken(b, s, k) {
 }
 broken.across = broken.along = 1
 
+// Where the wall of a house ends inside a room and the next one begins: left of which column, in which rows.
+const ends = [
+  [152, 43, 56], // the lamp shop, towards the mines
+  [49, 12, 16], // the Round Room, towards the hills
+  [32, 8, 18], // Number 11
+  [120, 7, 10], // the school, at the gap by 4
+]
+
+/** Such a wall ends in its corner stones, long and short ones by turns as they were laid, and some have cracked. */
+export function corners(b, s, k) {
+  if (s.flags & k.solid) return
+  const col = Math.floor((s.x - xOf(0)) / 16)
+  const row = R((s.y - yOf(0)) / 16)
+  if (!ends.some(([at, from, to]) => col === at && row >= from && row < to)) return
+  const x = s.x - 8
+  for (const n of [0, 1]) {
+    const y = s.y + n * 8
+    const [left, right] = [4, 5].map((salt) => (n ? 4 : 8) + R(speck(col, 2 * row + n, salt) * 4))
+    b.d(ink, x - left - 1, y, left + right + 2, 8)
+    b.d('#423a63', x - left, y, left + right, 7)
+    b.d('#5a5080', x - left, y, left + right, 1)
+    b.d('#5a5080', x - left, y, 1, 7)
+    b.d('#352e54', x + right - 1, y + 1, 1, 6)
+  }
+}
+corners.along = corners.across = 1
+
 // The ledges of the hall are pieces of houses, and `furniture/hall.js` shows what holds each.
 const byItself = (s) => s.x > xOf(44) && s.x < xOf(76) && s.y >= yOf(36) && s.y < yOf(54)
 

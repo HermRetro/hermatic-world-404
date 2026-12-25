@@ -1,6 +1,7 @@
 import { fittings, growth } from '../kit/paint/fittings.js'
+import { seams } from '../kit/paint/edges.js'
 import { joined } from './look/boards.js'
-import { broken, corbels, hanging, level } from './look/edges.js'
+import { broken, corbels, corners, hanging, level } from './look/edges.js'
 import { materials } from './look/ground.js'
 import { household } from './look/sunk.js'
 import { back } from './look/walls.js'
@@ -13,6 +14,9 @@ export const look = {
   passes: [
     household,
     broken,
+    // The hill lies over the edges of the stone head.
+    seams({ over: (a, z) => a === 1 && z === 5, edge: null, most: 13 }),
+    corners,
     level,
     corbels,
     joined(
