@@ -527,6 +527,9 @@ test('The tunnel of the moles ends in the earth, also where water lies behind th
   const whole = lengthOf(() => false)
   const before = lengthOf((c) => c > 29)
   assert.ok(before < whole, `${before} of ${whole}`)
+  // Also before a shaft that is only three squares wide, with rock again beyond it.
+  const shaft = lengthOf((c) => c > 26 && c < 30)
+  assert.ok((col + 0.5) * 16 + shaft + 30 <= 27 * 16, `${shaft} px, into the shaft`)
   // The dug part is thirty pixels longer than its rails.
   assert.ok((col + 0.5) * 16 + before + 30 <= 29 * 16, 'a square of earth is left')
 })
