@@ -5,6 +5,7 @@ import { crossing } from '../../src/frontier/travel.js'
 import { coast } from '../../src/frontier/art/coast.js'
 import { highlands } from '../../src/frontier/art/highlands.js'
 import { valleys } from '../../src/frontier/art/valleys.js'
+import { edge } from '../../src/frontier/art/ground.js'
 
 const height = 370
 const sampleWidth = 56
@@ -90,6 +91,24 @@ function detached(mask, zone) {
 }
 
 for (const zone of routes) {
+  test(zone.name + ' keeps a continuous bank clear of its crossing', () => {
+    const floor = new Set()
+    const gap = crossing(zone)
+    edge(
+      {
+        fillRect(x, y, w, h) {
+          assert.ok([x, y, w, h].every(Number.isInteger) && w > 0 && h > 0)
+          if (gap) assert.ok(x + w <= 405 || x >= 1025, zone.id + ' at ' + x)
+          if (w === 1 && y + h === height && y === Math.round(zone.ground(x))) floor.add(x)
+        },
+      },
+      zone,
+      height,
+    )
+    for (let x = 0; x < width; x++)
+      assert.equal(floor.has(x), !gap || x < 400 || x > 1030, zone.id + ' at ' + x)
+  })
+
   test(`${zone.name} scenery stays attached before and after restoration`, () => {
     const repair = markers(zone).find((site) => site.kind === 'repair')
     for (const night of [false, true]) {

@@ -25,7 +25,7 @@ function landscape(ctx, zone, f, paint) {
     const c = page.getContext('2d')
     c.clearRect(0, 0, width, f.H)
     paint(c, { ...f, ox: 0, W: width, layer, t: 0 })
-    if (layer === 'land') edge(c, zone, f.H, f.night)
+    if (layer === 'land') edge(c, zone, f.H)
   }
   if (!pages) {
     if (panoramas.size >= 2) {

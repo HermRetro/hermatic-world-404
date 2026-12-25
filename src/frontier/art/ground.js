@@ -1,5 +1,7 @@
 import { brush, ink, cream, peach, rose } from '../../art/brush.js'
 import { crossing } from '../travel.js'
+import { width } from '../routes.js'
+import { subsoil } from './subsoil.js'
 
 const moss = {
   coast: ['#ffbe83', '#9c625e'],
@@ -15,11 +17,17 @@ const moss = {
   silent: ['#c9b6e3', '#76698c'],
   basin: ['#bebeff', '#72578e'],
 }
-export function edge(ctx, zone, H, night) {
-  const { d, rnd, tuft } = brush(ctx, 492)
+export function edge(ctx, zone, H) {
+  const b = brush(ctx, 492)
+  if (crossing(zone)) {
+    bank(b, zone, H, 0, 400)
+    bank(b, zone, H, 1031, width)
+  } else bank(b, zone, H, 0, width)
+}
+function bank(b, zone, H, start, end) {
+  const { d, rnd, tuft } = b
   const [rim, earth] = moss[zone.id]
-  for (let x = 0; x < 1440; x++) {
-    if (crossing(zone) && x >= 400 && x <= 1030) continue
+  for (let x = start; x < end; x++) {
     const y = Math.round(zone.ground(x))
     const dip = 6 + Math.sin(x / 21) * 4 + Math.sin(x / 9) * 3
     d(ink, x, y, 1, H - y)
@@ -30,29 +38,36 @@ export function edge(ctx, zone, H, night) {
     d(rim, x, y, 1, 1 + (rnd() > 0.72 ? 1 : 0))
     if (rnd() < 0.12) d(earth, x, y + 5 + rnd() * 8, 1 + rnd() * 3)
     if (rnd() < 0.075) d(rim, x, y - 1 - rnd() * 3, 1, 2)
-    if (rnd() < 0.032 && zone.id !== 'frost') {
+    if (zone.id === 'frost') {
+      d('#51668b', x, y + 4, 1, 5 + Math.sin(x / 10) * 2)
+      d('#768fb4', x, y + 3, 1, 3)
+    }
+    if (zone.id === 'glass') {
+      const v = y + 8 + Math.sin(x / 24) * 2
+      d('#733e4f', x, v, 1, 3)
+      if (Math.cos(x / 12) > -0.5) d('#b36957', x, v)
+      if (Math.sin(x / 27) > 0.15) d('#533550', x, v + 7 + Math.sin(x / 19) * 3, 1, 2)
+    }
+    const rail = zone.id === 'rail' && x >= 315 && x <= 1210
+    if (rnd() < 0.032 && zone.id !== 'frost' && !rail) {
       if (zone.id === 'drowned' || zone.id === 'root') {
         for (let i = 0; i < 3; i++) {
           const h = 3 + rnd() * 11
           for (let j = 0; j < h; j++)
             d(j + 2 < h ? earth : rim, x + i * 2 + Math.sin(j * 0.38 + i), y - j, 2)
         }
+      } else if (zone.id === 'glass' || zone.id === 'basin') {
+        d(earth, x - 1, y - 2, 4, 2)
+        d(rim, x, y - 3, 2)
       } else tuft(x, y, 4)
     }
-    if (zone.id === 'rail' && x >= 315 && x <= 1210) {
+    if (rail) {
       d('#211c33', x, y - 1, 1, 6)
       d('#ffbd83', x, y - 1, 1, 2)
       if (x % 9 < 6) d('#944952', x, y + 2, 1, 3)
     }
-    if (x % 41 === 0) {
-      const drop = rnd() * 32 + 8
-      for (let j = 0; j < drop; j += 3) {
-        const u = x + Math.sin(j / 7) * 2
-        d('#302949', u, y + j + 9, 2, 3)
-        d(j < 11 ? earth : '#51415d', u + (j % 2 ? 1 : -2), y + j + 10, 3)
-      }
-    }
   }
+  subsoil(b, zone, start, end, earth)
 }
 
 export function waymark(b, x, y, dir = 1) {
