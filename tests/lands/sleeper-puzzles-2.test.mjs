@@ -688,3 +688,15 @@ test('The empty hook takes one bar and the repair leaves no gap in the tune', ()
   assert.notEqual(healed.mix, 0)
   assert.ok(healed.tune.length && !healed.tune.includes(null))
 })
+
+test('The same line sounds near the dining table, distant on the roof and hollow in the tunnel', () => {
+  const { land, w, h } = stand(220, 34)
+  assert.equal(music(w, land).room, 'near')
+  Object.assign(h, place(220, 17))
+  assert.equal(music(w, land).room, 'far')
+  land.state.passing = 't'
+  assert.equal(music(w, land).room, 'hall')
+  Object.assign(h, place(179, 17))
+  assert.equal(music(w, land).mix, 0)
+  assert.equal(music(w, land).wind, 0)
+})
