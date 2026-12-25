@@ -117,7 +117,7 @@ const kind = {
   },
   // It reaches across her lap.
   near(it, b, w) {
-    if (isThere(it)) pot(it, b, w)
+    if (isThere(it) && it.poured !== null) pot(benchOf(it), b, w.time - it.poured)
   },
 }
 
@@ -163,11 +163,10 @@ function pour(it, w, h) {
   }
 }
 
-function pot(it, b, w) {
-  if (it.poured === null) return
-  const u = w.time - it.poured
+/** The pot over the cup of `bench`, `u` seconds after somebody has begun to pour. */
+export function pot(bench, b, u) {
   if (u > 2.4) return
-  const [x, y] = [R(benchOf(it).x) - 6, R(it.y) - seat - 11]
+  const [x, y] = [R(bench.x) - 6, R(bench.y) - seat - 11]
   b.d(white, x + 6, y + 5, 10, 5)
   b.d(dark, x + 7, y + 6, 10, 3)
   b.d(ink, x - 5, y - 5, 12, 10)

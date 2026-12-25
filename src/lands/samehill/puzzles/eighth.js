@@ -6,6 +6,7 @@ import { unfold } from '../fold.js'
 import { seat } from '../parts/bench-art.js'
 import { homeOf } from '../parts/bench.js'
 import { coatAnd, liesThere, sitInIt, worn } from '../parts/coat.js'
+import { pot } from '../parts/coat-guest.js'
 import { hooks } from '../parts/hooks.js'
 import { call, newcomer, onHerWay } from '../parts/newcomer.js'
 import { toRoad } from '../parts/snail.js'
@@ -136,6 +137,8 @@ const second = {
     },
     // Riding, she is not told what E would do. Here somebody waits for it.
     near(it, b, w, t) {
+      const guest = thing(it.land, 'newcomer')
+      if (guest.poured) pot(thing(it.land, 'bench'), b, guest.since)
       if (worn(it.land, w) && thirsty(it.land)) marker(b, w.hero.x, w.hero.y - 58, t, true)
     },
   },

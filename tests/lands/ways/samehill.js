@@ -16,7 +16,12 @@ export default [
   { does: 'the coat: over the bench of hill VIII, and make room for whoever comes', at: [140, 18], needs: ['door'], gives: ['coat'] }, // prettier-ignore
   {
     does: 'the Ninth Hill: the snail up into the crown, and sit still beside it',
-    at: [134, 7],
+    at: [136, 18],
     gives: ['clear'],
+  },
+  {
+    does: 'the snail beside the fire in the shelter, until it stretches',
+    at: [215, 24],
+    gives: ['warm'],
   },
 ]
