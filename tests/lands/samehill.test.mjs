@@ -6,7 +6,7 @@ import { explore } from '../../tools/lands/explore.mjs'
 import { load } from '../../tools/lands/read.mjs'
 import { faults } from '../../tools/lands/whole.mjs'
 import { newGame } from '../../src/game/index.js'
-import { answer, step, unfold } from '../../src/lands/samehill/fold.js'
+import { answer, lampLit, step, unfold } from '../../src/lands/samehill/fold.js'
 import { lands } from '../../src/stream/rules.js'
 import { climb, ledge, solid } from '../../src/lands/kit/tiles.js'
 
@@ -28,8 +28,9 @@ function stand(col, row, { hill = 1, answered = false, ...more } = {}) {
 
 test('What the checker says about the hill is about what is built later', () => {
   const said = check(hill.def, hill).filter((one) => one.grave)
-  // The door is opened by the function in its `when`, and the flower that keeps the tree tall comes later.
-  const later = /door|evergreen/
+  // The door is opened by the function in its `when`; the flower that keeps the tree tall comes later, and so
+  // does whatever makes the lamp hers.
+  const later = /door|evergreen|signal lamp/
   assert.deepEqual(
     said.map((one) => one.text).filter((text) => !later.test(text)),
     [],
@@ -220,6 +221,39 @@ test('The hatch is bolted from below', () => {
   below.run('up', 400)
   assert.ok(rowOf(below.h) < 29, 'at ' + squareOf(below.h))
   assert.ok(below.w.on(below.land, 'hatch'))
+})
+
+test('The soft way is high enough for her everywhere, and its roof low enough to be knocked at', () => {
+  const { land } = stand(220, 26)
+  const { bits } = land.pages.get('now')
+  const at = (col, row) => bits[row * cols + col] & solid
+  for (let col = 45; col <= 137; col++) {
+    let floor = 34
+    while (!at(col, floor)) floor++
+    let roof = floor - 1
+    while (!at(col, roof - 1)) roof--
+    const high = floor - roof
+    assert.ok(high >= 3 && high <= 5, `${high} squares high at column ${col}`)
+  }
+  for (const col of [60, 74, 109, 121, 134]) {
+    const { h, run } = stand(col, 35)
+    h.x = place(col, 0).x
+    let knocked = false
+    for (let n = 0; n < 60 && !knocked; n++) {
+      const rising = h.vy < 0
+      run('jump', 1)
+      knocked = rising && h.vy >= 0 && n < 30
+    }
+    assert.ok(knocked, 'at column ' + col)
+  }
+})
+
+test('The lamp is out in the second hill until it is hers, and in the last', () => {
+  const { land, w } = stand(143, 20)
+  const lit = () => [1, 2, 3, 5, 8, 0].filter((n) => ((land.kept.hill = n), lampLit(w)))
+  assert.deepEqual(lit(), [1, 3, 5, 0])
+  w.set(land, 'lamp', true)
+  assert.deepEqual(lit(), [1, 2, 3, 5, 0])
 })
 
 // ---- the far side

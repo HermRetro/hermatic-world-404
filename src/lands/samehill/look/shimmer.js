@@ -2,11 +2,12 @@ import { emit } from '../../../lighting/lights.js'
 import { leftOf, rowOf, solid, topOf } from '../../kit/tiles.js'
 import { speck } from '../../kit/paint/raster.js'
 import { softWay } from '../covers.js'
+import { windows } from './walls.js'
 
 // Two things here are wet and never quite at rest: the roof of the soft way, along which slow waves run west
 // for ever, and the silver slope.
 const R = Math.round
-const [from, to] = [49, 138]
+const [from, to] = [56, 137]
 const long = 144
 const pace = 22
 const glow = 0xd8c3b4
@@ -22,7 +23,7 @@ function waves(ctx, { land, ox, W, t, w }) {
   for (let col = Math.max(from, R((ox - land.left) / 16) - 1); col <= to; col++) {
     const x = leftOf(land.col0 + col)
     if (x > ox + W) return
-    let row = 33
+    let row = 34
     while (row > 30 && !(bits[row * cols + col] & solid)) row--
     const roof = roofs.get(row * cols + col)
     if (!roof || !(bits[(row + 1) * cols + col] !== undefined)) continue
@@ -39,6 +40,38 @@ function waves(ctx, { land, ox, W, t, w }) {
     }
     // A little light stays in all of it.
     if (col % 6 === 0) emit(ctx, x, topOf(land.row0 + row) + 22, 60, glow, 0.22)
+  }
+}
+
+// Behind the thin places something beats, once in four seconds.
+function hearts(ctx, { land, t, w }) {
+  const beat = w.reduced ? 0.5 : Math.exp(-2.2 * ((t % 4) / 4) * 2) * Math.min(1, (t % 4) * 5)
+  for (const [col, row, r] of windows)
+    emit(ctx, land.left + col * 16, land.top + row * 16, r * 1.7, 0xed965b, 0.3 + 0.45 * beat)
+}
+
+// In every hollow stands a finger of wet, and the waves of the roof go through it a second time.
+function puddles(ctx, { land, ox, W, t, w }) {
+  const { cols, floors } = land.sheet
+  const calm = w.reduced ? 0 : t
+  for (let col = Math.max(from, R((ox - land.left) / 16) - 1); col <= to; col++) {
+    const x = leftOf(land.col0 + col)
+    if (x > ox + W) return
+    for (const row of [37, 38]) {
+      const floor = floors.get(row * cols + col)
+      if (!floor || land.sheet.bits[(row - 1) * cols + col] & solid) continue
+      const level = topOf(land.row0 + row) - 3
+      for (let u = 0; u < 16; u += 2) {
+        // Only as far as the hollow is flat.
+        if (floor[u] <= level || floor[u] > level + 6) continue
+        const v = (((x + u + calm * pace) % long) + long) % long
+        const near = 1 - Math.abs(v - long / 2) / 30
+        ctx.fillStyle = near > 0.5 ? '#fff3bb' : near > 0 ? '#d8c3b4' : '#8fc9d3'
+        ctx.fillRect(x + u, level, 2, 1)
+        ctx.fillStyle = near > 0.3 ? '#a98a94' : '#4d6f8c'
+        ctx.fillRect(x + u, level + 1, 2, Math.max(1, floor[u] - level - 1))
+      }
+    }
   }
 }
 
@@ -65,7 +98,11 @@ export function shimmer(ctx, scene) {
   const { land, ox, oy, W, H } = scene
   const { left } = land
   if (left + to * 16 > ox && left + from * 16 < ox + W && land.top + 36 * 16 > oy)
-    if (open(land, softWay)) waves(ctx, scene)
+    if (open(land, softWay)) {
+      hearts(ctx, scene)
+      puddles(ctx, scene)
+      waves(ctx, scene)
+    }
   if (
     left + 65 * 16 > ox &&
     left + 47 * 16 < ox + W &&

@@ -19,6 +19,13 @@ export function treeOf(land, w) {
 /** Whether the hill stands there the other way round. */
 export const turned = (land) => land.kept.hill === 5
 
+/** The lamp is out in the second hill, until it is hers, and in the last one. */
+export function lampLit(w) {
+  const land = w.lands.get('samehill')
+  const { hill } = land.kept
+  return hill !== 8 && (hill !== 2 || !!w.on(land, 'lamp'))
+}
+
 /** She has done what this hill wanted. The next one comes when she next crosses a foldline. */
 export function answer(land, w) {
   if (!land.kept.hill || land.kept.answered) return

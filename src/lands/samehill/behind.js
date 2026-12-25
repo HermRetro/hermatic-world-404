@@ -1,3 +1,5 @@
+import { again } from './look/again.js'
+import { country } from './look/country.js'
 import { body, evening, guessed, hillsInARow, sea, stalks } from './look/far.js'
 import { surface } from './fog.js'
 
@@ -29,6 +31,13 @@ const dusk = [
 const depth = 0.8
 const crownAt = x(134) * (1 - depth)
 const mod = (a, n) => ((a % n) + n) % n
+
+/** The air inside the fog, from its surface down. */
+export const air = body({
+  tones: ['#8ea3bd', '#7f95b4', '#7288a9', '#657a9f', '#5a6d94', '#506289', '#46577d'],
+  rim: '#dbe4e6',
+  every: 40,
+})
 
 // The farthest first. The posts stand still for now, and so does everything else: whoever brings life lets
 // them sink and rise (section 9 of the design).
@@ -74,11 +83,16 @@ export const behind = {
       y: surface,
       rooms: inFog,
       sways: sinking,
-      art: body({
-        tones: ['#8ea3bd', '#7f95b4', '#7288a9', '#657a9f', '#5a6d94', '#506289', '#46577d'],
-        rim: '#dbe4e6',
-        every: 40,
-      }),
+      art: air,
+    },
+    {
+      name: 'the same hill again',
+      depth: 0.72,
+      y: y(28),
+      rooms: inFog,
+      // From the crown one sees the row instead.
+      shows: (w) => Math.max(0, Math.min(1, (w.hero.y - y(13)) / 48)),
+      art: again(),
     },
     {
       name: 'ridge',
@@ -109,6 +123,14 @@ export const behind = {
       y: y(28),
       rooms: outside,
       art: evening({ bands: dusk, up: 640, stars: 110, seed: 3 }),
+    },
+    {
+      name: 'country',
+      depth: 0.93,
+      y: y(24),
+      rooms: outside,
+      drift: -3,
+      art: country({ tone: '#776686', shade: '#685c80', light: '#fff3bb' }),
     },
     {
       name: 'posts outside',

@@ -24,6 +24,8 @@ export const oldHill = (x, n) => {
 const [dark, dusk, line, warm] = ['#11172f', '#151c38', '#222b4d', '#33264a'].map((one) => tint(one))
 
 export function inside(x, y) {
+  // Towards the bottom of the land they are lost in the dark, one flake after the other.
+  if (y - top > 610 + 9 * Math.sin(x * 0.03) - 26 * speck(x >> 3, y >> 1, 93)) return dark
   for (let n = 0; n < 12; n++) {
     const d = y - oldHill(x, n) - 1.5 * Math.sin(x * 0.11 + n)
     if (d < 0) return dark
@@ -48,3 +50,10 @@ export function layered(rock) {
     },
   }
 }
+
+/** Walls that sink into the rock: a little behind their face there is no joint any more. */
+export const sunk = (wall) => ({
+  ...wall,
+  tone: (x, y, up, down, across) =>
+    Math.min(up, down, across) > 30 ? inside(x, y) : wall.tone(x, y, up, down, across),
+})

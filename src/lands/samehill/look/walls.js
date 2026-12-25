@@ -27,10 +27,41 @@ const parlour = () => {
   }
 }
 
+/** Where the flank is thin enough to see what it carries: columns, rows and the size of the turns. */
+export const windows = [
+  [74, 33.3, 62],
+  [109, 35, 84],
+]
+
+// Turn within turn, and something warm behind it.
+const turns = () => {
+  const tones = ['#41234b', '#6b3a4c', '#9f514b', '#c57351', '#d9925f', '#6b3a4c'].map((one) =>
+    tint(one),
+  )
+  const [line, haze] = ['#2f1b3c', '#52304a'].map((one) => tint(one))
+  const places = windows.map(([col, row, r]) => [(col % 80) * 16, top + row * 16, r])
+  return (x, y) => {
+    for (const [mx, my, r] of places) {
+      const [u, v] = [(mod(x + 12240, 1280) - mx) * 0.86, y - my]
+      const far = Math.hypot(u, v) + 5 * drift(x * 0.05, y * 0.05, 8)
+      if (far > r + 9) continue
+      if (far > r) return haze
+      const turn = Math.log(far / 5 + 0.6) * 1.32 - Math.atan2(v, u) / (2 * Math.PI)
+      const part = mod(turn, 1)
+      if (part < 0.07) return line
+      return tones[Math.floor(part * tones.length)]
+    }
+    return 0
+  }
+}
+
 // Something alive, very large and very near, in folds that lean the way it is going.
 const flank = () => {
+  const shell = turns()
   const tones = ['#1f1a38', '#2b2140', '#38294a', '#463452', '#553f5b'].map((one) => tint(one))
   return (x, y, gap) => {
+    const seen = shell(x, y)
+    if (seen) return seen
     const fold =
       0.5 + 0.5 * Math.sin((x + 0.7 * y) * (Math.PI / 40) + 1.4 * drift(x * 0.0125, y * 0.03, 5))
     const level = fold * 2.6 + Math.min(1.6, gap / 22) + drift(x * 0.05, y * 0.12, 6) * 0.8 - 0.6
