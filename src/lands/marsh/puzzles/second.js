@@ -1,7 +1,8 @@
 import { bellPuzzle, breath } from './bell.js'
+import { highSeat, wheelPuzzle } from './wheel.js'
 
 /** Puzzles 9 to 15. */
-export const secondPuzzles = [breath, bellPuzzle].flat(3)
+export const secondPuzzles = [breath, bellPuzzle, wheelPuzzle, highSeat].flat(3)
 
 /** What the save keeps of them: `bell` is 0 in the pit, 1 on the shelf, 2 under its beam. */
 export const secondKept = { bell: 0 }

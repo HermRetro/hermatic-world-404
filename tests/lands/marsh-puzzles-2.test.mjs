@@ -140,3 +140,88 @@ test('Puzzle 9: the bell goes up by its own air, hangs, and rings once it has it
   last.run('', 10)
   assert.ok(last.thing('bell').tongue)
 })
+
+// ---- 10, a seat on the wheel
+
+const seatAtTop = ({ land, thing }) =>
+  land.things.find((it) => /^wheel:/.test(it.name) && rowOf(it) < 30.6 && thing('wheel').rest > 1.5)
+
+/** From the last step before the gap she hops onto the seat that waits there. */
+function board(world) {
+  const { h, run } = world
+  goTo(world, 194, { near: 3 })
+  run('', 2400, () => seatAtTop(world))
+  assert.ok(seatAtTop(world), 'a seat waits at the top')
+  run('right+jump', 30)
+  run('right', 60, () => colOf(h) > 199.1)
+  run('', 80, () => h.ground)
+  run('use', 2)
+  assert.ok(h.ride, 'she sits')
+}
+
+test('Puzzle 10: at night a seat carries her down to the fair, and the lever down there keeps it going', () => {
+  const world = stand(194, 28)
+  const { h, w, run, land, thing } = world
+  w.sky.setHour(23)
+  board(world)
+  const from = w.time
+  run('', 2600, () => rowOf(h) > 55.4)
+  assert.ok(rowOf(h) > 55.4, 'she is at the bottom')
+  assert.ok(w.time - from < 22, 'and it did not take long: ' + (w.time - from))
+  run('jump', 1)
+  assert.equal(h.ride, null)
+  run('', 60)
+  // Along the bed to the hole in the cabin's floor and up into its air.
+  goTo(world, 216.5, { near: 3, keys: 'down' })
+  run('up', 300, () => !h.swimming && h.ground)
+  run('up+left+jump', 40)
+  goTo(world, 215)
+  run('', 30)
+  assert.equal(rowOf(h), 54)
+  run('use', 2)
+  assert.equal(w.on(land, 'wheel'), true)
+  // By day as well, and in the next night's save.
+  const day = reload(world, { x: X(194), y: Y(28) })
+  day.w.sky.setHour(12)
+  board(day)
+  day.run('', 2600, () => rowOf(day.h) > 55.4)
+  assert.ok(rowOf(day.h) > 55.4)
+  // All the way round and up again without getting out.
+  day.run('', 2600, () => rowOf(day.h) < 30.6)
+  day.run('left+jump', 40)
+  day.run('left', 60)
+  assert.equal(day.h.ride, null)
+  assert.ok(colOf(day.h) < 199 && rowOf(day.h) <= 31.5)
+  assert.ok(thing('wheel'))
+})
+
+test('Puzzle 10, the wrong way: by day it only creaks, and whoever sits when it stops is not stuck', () => {
+  const world = stand(194, 28)
+  const { h, w, run, land, thing } = world
+  w.sky.setHour(13)
+  run('', 600)
+  const it = seatAtTop(world) ?? land.things.find((one) => /^wheel:/.test(one.name) && rowOf(one) < 30.6)
+  assert.ok(it, 'by day a seat waits at the top as well')
+  run('right+jump', 30)
+  run('right', 60, () => colOf(h) > 199.1)
+  run('', 80, () => h.ground)
+  run('use', 2)
+  const before = rowOf(h)
+  run('', 600)
+  assert.ok(Math.abs(rowOf(h) - before) < 0.3, 'it only rocks')
+  // The night begins while she sits there, and it is over before she has arrived.
+  w.sky.setHour(22)
+  run('', 500)
+  assert.ok(rowOf(h) > 31)
+  w.sky.setHour(12)
+  run('', 900)
+  const halted = rowOf(h)
+  run('', 60)
+  assert.equal(rowOf(h), halted, 'it stands')
+  run('jump', 1)
+  run('', 30)
+  assert.equal(h.ride, null)
+  run('up', 900, () => rowOf(h) < 31.6)
+  assert.ok(rowOf(h) < 31.6, 'she swims up')
+  assert.equal(thing('wheel').trip, null)
+})
