@@ -15,6 +15,9 @@ const kind = {
   reach: 20,
   start(it, w) {
     it.until = -9
+    // It only ever moves because of her. When it shuts behind her she is falling out of the sea, and the picture
+    // has to stay with her.
+    it.shown = true
     plain.kind.start(it, w)
   },
   step(it, w, dt) {

@@ -1,5 +1,6 @@
 import { backdrop } from '../kit/behind/index.js'
 import { colossal, dusk, giants } from './look/far-library.js'
+import { lampshade } from './look/lampshade.js'
 import { bed, kelp, light } from './look/far-sea.js'
 import { left, top } from './place.js'
 import { wet } from './parts/line.js'
@@ -23,7 +24,10 @@ const library = backdrop({
     { name: 'dusk', depth: 0.95, y: floor, art: dusk() },
     { name: 'shelves', depth: 0.86, y: floor, art: colossal({ seed: 4 }) },
     { name: 'desk', depth: 0.72, y: floor - 10, art: giants({ seed: 2 }) },
+    { name: 'lamp', depth: 0.35, y: top + 160 },
   ],
+  // Its lower edge hangs a hand above the sea.
+  actors: [lampshade({ on: 'lamp', x: left + 173 * 16, y: top + 160, drop: -75 })],
 })
 
 // Above the edge of the tank there is no water to look into: from there one sees the library on both sides.

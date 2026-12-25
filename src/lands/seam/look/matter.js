@@ -221,7 +221,6 @@ export function returned() {
 export function cast() {
   const [dark, shade, face, light] = tones(plaster)
   const inner = tint('#2c3450')
-  const rock = tint(wetDeep)
   const lost = left + 191 * 16
   return {
     soft: false,
@@ -233,7 +232,8 @@ export function cast() {
       const u = ((x % 48) + 48) % 48
       const inside = Math.min(up, down, across)
       // Its last wall is lost in the rock it was set into.
-      if (x > lost && across > 26 + 20 * drift(x * 0.06, y * 0.05, 24)) return rock
+      if (x > lost && across > 26 + 20 * drift(x * 0.06, y * 0.05, 24))
+        return rocks.wet.tone(x, y, 99, 99, 99)
       if (u === 20) return inside > 24 ? shade : light
       if (u === 21) return shade
       const v = (((y - 4) % 16) + 16) % 16

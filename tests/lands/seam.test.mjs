@@ -133,7 +133,8 @@ test('Where the line rests is in the save', () => {
 })
 
 test('She jumps through the lid of the well and falls out of the bottom of the sea', () => {
-  const { run, h } = seam(27, 18)
+  const { run, h, w } = seam(27, 18)
+  w.glance = () => assert.fail('the picture looks back at the lid while she falls')
   run('right', 25)
   run('', 60)
   assert.match(where(h), /^(29|30),18$/, 'the lid does not hold her')

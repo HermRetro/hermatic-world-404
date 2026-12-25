@@ -12,6 +12,7 @@ import {
   returned,
   rocks,
 } from './look/matter.js'
+import { battlements, pointed, toothpick } from './look/castle.js'
 import { flags, parquet, under } from './look/floors.js'
 import { chute, lattice, legs, lying, plasterwork, pressedIn, rods, windows } from './look/passes.js'
 import { posts, treads } from './look/stairs.js'
@@ -179,6 +180,17 @@ export const look = {
           [191, 28, 1, 3, 'slit'],
           [173, 30, 1, 3, 'slit'],
         ]),
+        pointed([
+          [175, 30, 177, 34],
+          [186, 30, 188, 34],
+        ]),
+        battlements([
+          [174, 177, 25],
+          [183, 189, 25],
+          [172, 173, 21],
+          [190, 191, 21],
+        ]),
+        toothpick(187, 26),
         treads(stairs, { tones: ['#a9b5a6', '#6f7c88', '#3c4660'], rim: '#e6ddb8' }),
         lying,
       ],

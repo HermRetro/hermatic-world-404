@@ -1,11 +1,12 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { emit } from '../../../lighting/lights.js'
 import { pebbles } from '../look/matter.js'
 import { size } from '../../kit/tiles.js'
 import { wet } from './line.js'
 
 // The gravel over the great square. Until the whale has swept it away one sees of the square only the corner that
 // sticks out of the heap; afterwards the heap has a hollow in it, and the square lies in that, free on all sides.
-const heap = { at: [172, 49], cols: 13, rows: 9 }
+const heap = { at: [169, 49], cols: 18, rows: 9 }
 
 /** Takes the gravel away. Goes into `ground` of the land as well, for a land that has been swept before. */
 export function swept(land, w) {
@@ -27,11 +28,9 @@ function heaped(it) {
   const pixels = new Uint32Array(data.data.buffer)
   for (let y = 0; y < it.h; y++)
     for (let x = 0; x < it.w; x++) {
-      // The corner that is left: up on the right, with a ragged edge.
-      const edge = 40 + 5 * Math.sin(x * 0.4) + 3 * Math.sin(x * 0.17)
-      const over = y - size * 0.6 - (x - edge) * 0.7
-      if (x > edge && over < 0) continue
-      pixels[y * it.w + x] = tone(x0 + x, y0 + y, x > edge ? over : 26 + y, 60, 60)
+      // The heap slides down over it from the left. What it leaves free sticks out on the right.
+      const depth = y - Math.min(x - 32, 48) + 2 * Math.sin(x * 0.4) + 1.5 * Math.sin(x * 0.17)
+      if (depth >= 0) pixels[y * it.w + x] = tone(x0 + x, y0 + y, depth, 60, x < 32 ? 60 : depth + 4)
     }
   ctx.putImageData(data, 0, 0)
   return image
@@ -50,6 +49,8 @@ const kind = {
     const from = Math.max(0, Math.ceil(it.land.state.line - (it.x - it.w / 2)))
     if (from >= it.w) return
     it.image ??= heaped(it)
+    // An evening shines out of the corner that is free.
+    emit(b.ctx, it.x + 30, it.y - 74, 64, 0xff9c6a, 0.9)
     b.ctx.drawImage(
       it.image,
       from,
