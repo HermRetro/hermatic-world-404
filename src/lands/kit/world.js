@@ -4,6 +4,7 @@ import { footingAt } from './body.js'
 import { sense } from './sense.js'
 import { standing } from './floors.js'
 import { walk } from './walk.js'
+import { wayOf } from './keys.js'
 import { rewind, remember } from './rewind.js'
 import { createGear } from './gear/index.js'
 import { bits } from './bits.js'
@@ -145,8 +146,19 @@ export function createWorld(outside) {
     })
   }
 
-  function tick(h, dt) {
-    if (w.gaze && w.time > w.gaze.until) w.gaze = null
+  // The camera comes back when its time is over, and as soon as she sets off anew: whoever walks wants to see
+  // where. A key that was held down when it looked away does not count.
+  function comeBack(input) {
+    const { gaze } = w
+    if (!gaze) return
+    const way = wayOf(input)
+    gaze.way ??= way
+    if (w.time > gaze.until || (way && way !== gaze.way)) w.gaze = null
+    else gaze.way = way
+  }
+
+  function tick(h, input, dt) {
+    comeBack(input)
     w.quiet = Math.max(0, Math.min(1, w.quiet + (h.sit > 0.4 ? dt / 0.9 : -dt * 4)))
     w.hero = h
     weighted(w, h)
@@ -163,7 +175,7 @@ export function createWorld(outside) {
 
   /** One fixed step of everything near her. */
   w.step = (h, input, dt) => {
-    tick(h, dt)
+    tick(h, input, dt)
     if (w.paper) {
       leaf(w, input)
       return w.event

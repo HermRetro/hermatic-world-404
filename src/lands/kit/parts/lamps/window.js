@@ -88,6 +88,7 @@ export function window({
     kind: {
       layer: -3,
       reach: 10,
+      stands: true,
       start(it, world) {
         it.knocked = -99
         it.level = world.meets(it) ? 1 : 0

@@ -78,11 +78,13 @@ const keyholes = {
     }
     return 'operate'
   },
-  step(it, w) {
+  step(it, w, dt) {
     follow(it, w)
     // Wound back by thorns, she has let go of the key as well.
     if (it.wound && it.wound < 1 && w.hero.hold?.kind !== 'keyhole') it.wound = 0
     if (!it.runs || it.done) return
+    // While she winds it, it does not run down.
+    if (it.wound > 0 && it.wound < 1) return void (it.until += dt)
     const left = Math.max(0, (it.until - w.time) / it.seconds)
     const notch = Math.ceil(left * turns * 8)
     if (notch !== it.notch) w.noise('key-tick', it.x, it.y - it.h / 2, { soft: true })

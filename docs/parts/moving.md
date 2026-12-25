@@ -7,7 +7,7 @@ All paths are below `src/lands/kit/`. `parts/loads/crate.js` means `import { cra
 - [What holds for all of them](#what-holds-for-all-of-them): read this first
 - [Loads](#loads): `load`, `crate`, `barrel`, `ball`, `stone`, `hatbox`, `chair`, `gnome`, `jar`, `lantern`, `loaf`, `roadsign`, `rest`
 - [Switches](#switches): `lever`, `button`, `cord`, `plate`, `valve`, `dial`, `picture`, `order`, `all`, `wire`
-- [Gates](#gates): `gate`, `door`, `hatch`, `cracked`, `knockable`, `weatherDoor`
+- [Gates](#gates): `gate`, `door`, `hatch`, `coil`, `cracked`, `knockable`, `weatherDoor`
 - [What carries her](#what-carries-her): `lift`, `pan`, `walker`, `swing`, `bob`, `pendulum`, `wheel`, `seesaw`, `spring`, `crumble`, `icicles`
 - [Belts and moving air](#belts-and-moving-air): `belt`, `draft`, `gust`, `thermal`, `washing`
 - [Sockets](#sockets): `socket`, `ring`, `exchange`, `fed`
@@ -133,7 +133,7 @@ at(
 )
 ```
 
-It breaks from 285 px/s on: a fall of about three squares, or any throw. From code, `w.turn(it, on)` turns it over, `hand(w, it, x, y)` puts it down somewhere, `holderOf(it)` says which `rest` has it.
+It breaks from 285 px/s on: a fall of about three squares, or any throw. From code, `w.turn(it, on)` turns it over, `hand(w, it, x, y)` puts it down somewhere, `lay(w, it, on, x)` lays it on a thing, on top of it unless a `y` follows, also while both are asleep (a load that a save finds on a bough or a raft), `holderOf(it)` says which `rest` has it. `entrust(w, it, holder)` and `release(w, it)` give it to a holder and take it out again, and that switches what the holder `sets`: whoever only carries it for a while is a holder of its own, any thing whose kind has `seat(it, load) => [x, y]`, without `sets`.
 
 ### `crate`
 
@@ -544,18 +544,45 @@ With a `side` it is the way back from a place she has reached the hard way. E at
 
 `parts/gates/hatch.js`. Two flaps in a floor that fall open while the signal is on. **Its square is one of the floor itself**, the middle one or the one left of the middle, and all squares it covers have to be open in the map.
 
-| option  | default  | meaning    |
-| ------- | -------- | ---------- |
-| `when`  | always   | the signal |
-| `wide`  | 2        | squares    |
-| `style` | `'wood'` |            |
+| option  | default  | meaning                                                                                                                                                                                                                                                                      |
+| ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `when`  | always   | the signal                                                                                                                                                                                                                                                                   |
+| `wide`  | 2        | squares                                                                                                                                                                                                                                                                      |
+| `style` | `'wood'` |                                                                                                                                                                                                                                                                              |
+| `opens` | none     | she opens it herself, for good: `'above'` with E when she stands on it (a ring lies on it), `'below'` with her head when she jumps or climbs up under it (a bolt lies there), or `'both'`. Give it an `id`; it keeps what it `sets`. With `when` the signal opens it as well |
 
 ```js
 // The floor is open at columns 12 and 13, row 17.
 const things = [at(8, 16, lever({ sets: 'open' })), at(12, 17, hatch({ when: 'open' }))]
 ```
 
-Whatever lies on it falls. Is the floor thicker than one square, leave the squares below open too. It does not close while somebody is in it.
+Whatever lies on it falls. Is the floor thicker than one square, leave the squares below open too. It does not close while somebody is in it. The camera takes a look when it opens out of her sight, never when it shuts. For a way back that is a shortcut from then on: `hatch({ id: 'cellar-flap', opens: 'below' })`, under it a rope or a floor two squares down.
+
+### `coil`
+
+`parts/gates/coil.js`. A rope that is still rolled up. Kicked over the edge it hangs there for good and is a way up as well as down: the shortcut one opens from above. Prefer stairs or a door where there would be some.
+
+| option   | default     | meaning                                                                                                                               |
+| -------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`     | needed      | it stays down in the save                                                                                                             |
+| `long`   | needed      | squares it reaches down below the floor of its square; with `hook` below the roof                                                     |
+| `beside` | 0           | 1 or -1: it hangs one square to the right or left, over the edge of the ground it lies on. 0 goes down through boards, tied to a post |
+| `hook`   | false       | it hangs rolled up under the roof over its square, out of reach, and waits for `when`                                                 |
+| `when`   | none        | it comes down by itself; without `hook` E does it before that                                                                         |
+| `sets`   | none        | a signal, kept                                                                                                                        |
+| `tone`   | `'#d48a59'` | the colour of the rope                                                                                                                |
+
+```js
+// The ground ends after column 12, and the cellar lies seven squares below.
+at(12, 9, coil({ id: 'cellar-rope', long: 6, beside: 1 }))
+```
+
+```js
+// It hangs in the shaft and falls when somebody above has been met.
+at(30, 2, coil({ id: 'shaft-rope', long: 12, hook: true, when: 'friend' }))
+```
+
+Let it end one or two squares above the floor. With `beside` she climbs to its upper end and steps over onto the edge with the arrow key; through boards she comes to stand on them by herself.
 
 ### `cracked`
 

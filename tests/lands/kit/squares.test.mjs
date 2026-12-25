@@ -164,6 +164,29 @@ function lifted(own) {
   return place
 }
 
+test('one that is held somewhere until a signal comes does not try to run away before', () => {
+  const { w, h, land, run } = at(0, 1, 60)
+  const spot = { x: h.x + 40, y: h.y }
+  const own = square({
+    from: 'brick',
+    id: 'frozen',
+    trust: 'thaw',
+    tame: true,
+    place: () => [spot.x, spot.y],
+  })
+  const it = w.add(land, { ...own, ...spot })
+  const modes = new Set()
+  const look = () => (modes.add(it.mode), false)
+  run('right', 20, look)
+  run('jump', 200, look)
+  w.call('thud', h.x, h.y, h, 200)
+  run('', 200, look)
+  assert.deepEqual([...modes], ['wait'])
+  assert.deepEqual([it.x, it.y], [spot.x, spot.y])
+  w.set(land, 'thaw', true)
+  assert.ok(run('', 60, () => it.trusts))
+})
+
 test('whoever comes to her counts as hers, and lies in the save', () => {
   const place = friends()
   place.run('', 20)
