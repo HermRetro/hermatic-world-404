@@ -87,10 +87,16 @@ function belongings(land) {
   const note = (name, place) => has.set(name, [...(has.get(name) ?? []), place])
   for (const it of land.things)
     // What sits on something that moves is nowhere in particular.
-    for (const name of namesOf(it)) note(name, it.place ? {} : { x: it.homeX, y: it.homeY })
+    for (const name of namesOf(it))
+      note(name, { when: it.when, ...(!it.place && { x: it.homeX, y: it.homeY }) })
   for (const it of land.state.behind?.far ?? []) if (/^lantern:/.test(it.name)) note(it.name, it.from)
   return has
 }
+
+// Somebody who moves has a place for his letter in either home, and only one of the two is ever there.
+const either = ([a, b, more]) =>
+  !more && typeof a.when === 'string' && typeof b.when === 'string' && opposite(a.when, b.when)
+const opposite = (a, b) => a === '!' + b || b === '!' + a
 
 // Rewards and what lies in a drawer are no things yet. They are named where they are made.
 const makers = { square: 'square', hole: 'hole', tape: 'tape', sky: 'skySquare', sent: 'letterFor' }
@@ -107,7 +113,7 @@ function finds({ def, source }, land, tell) {
   for (const { name, x, y, near: far = near } of promised) {
     const places = has.get(name)
     if (!places && !mentions(source, name)) tell('has no ' + name)
-    if (places?.length > 1) tell('has ' + name + ' ' + places.length + ' times')
+    if (places?.length > 1 && !either(places)) tell('has ' + name + ' ' + places.length + ' times')
     const [at] = places ?? []
     if (x === undefined || at?.x === undefined) continue
     if (Math.hypot(at.x - x, at.y - y) > far)
