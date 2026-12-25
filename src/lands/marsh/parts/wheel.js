@@ -70,8 +70,8 @@ function run(it, w, dt) {
   if (aboard && going) return
   it.part = Math.floor(it.part) % seats
   it.speed = 0
-  it.rest = waits[it.era ?? 'now']
-  if (it.era) return
+  it.rest = waits[it.era]
+  if (it.era === 'then') return
   const [x, y] = [it.x, it.axle - radius + drop]
   w.call('splash', x, y, it, 150, { sound: 'pour' })
 }
@@ -87,11 +87,12 @@ const hub = {
   },
   step: run,
   paint(it, b, w, t) {
-    const { rim, wood } = paints[it.era ?? 'now']
+    const { rim, wood } = paints[it.era]
     const { x, axle: y } = it
     const turn = angleOf(it.part + shift(it, w))
     const at = (a, r) => [x + r * Math.sin(a), y - r * Math.cos(a)]
     const rail = (color, a, r, a1, r1, thick) => bar(b, color, ...at(a, r), ...at(a1, r1), thick)
+    if (it.era === 'then') legs(b, x, y)
     for (let n = 0; n < seats; n++) {
       const a = turn + angleOf(n)
       rail(rim[0], a, 12, a, radius - 6, 5)
@@ -103,7 +104,7 @@ const hub = {
       rail(rim[1], a, radius - 18, next, radius - 3, 1)
       rail(rim[1], next, radius - 3, a + (2 * Math.PI) / lamps, radius - 18, 1)
     }
-    ring(it.era ?? 'now')(b.ctx, x, y + radius + 6)
+    ring(it.era)(b.ctx, x, y + radius + 6)
     for (let n = 0; n < lamps; n++) {
       const [u, v] = at(turn + (n * 2 * Math.PI) / lamps, radius)
       // They come on one after the other, all the way round.
@@ -120,6 +121,14 @@ const hub = {
     void t
   },
 }
+// In the meadow it stands on two pairs of legs. The drowned one has kept its own, see look/fair.js.
+function legs(b, x, y) {
+  for (const side of [-1, 1]) {
+    bar(b, ink, x, y, x + side * 78, y + radius + drop, 9)
+    bar(b, '#bf7161', x, y, x + side * 78, y + radius + drop, 6)
+  }
+}
+
 const shift = (it, w) => (it.sway && !w.reduced ? 0.03 * it.sway * Math.sin(it.sway * 14) : 0)
 
 const rings = {}
@@ -207,6 +216,20 @@ function ride(it, w, h, input, dt) {
   it.hub.trip = null
 }
 
+// In the meadow one walks in: at the bottom its floor hangs a low step over the grass, clear enough of it
+// that the grass does not take her off again.
+const sunk = (it) => (it.era === 'then' ? 4 : 5)
+
+/** A low step she takes by herself: she looks at her handheld and has no jump to spare. */
+function takeOn(it, h) {
+  const top = it.y - sunk(it)
+  const step = h.y - top
+  if (!h.old || h.ride || !h.ground || h.ground === it || step < 1 || step > sunk(it) + 1) return
+  if (Math.abs(h.x - it.x) > 14) return
+  h.y = top
+  h.ground = it
+}
+
 const seat = {
   always: true,
   layer: 1,
@@ -216,8 +239,14 @@ const seat = {
     ;[it.x, it.y] = spotOf(it, w)
     it.wet = true
   },
-  box: (it) => ({ left: it.x - 17, right: it.x + 17, top: it.y - 5, bottom: it.y, ledge: true }),
-  prompt: (it, w) => (it.era || w.hero.ride ? null : 'Sit'),
+  box: (it) => ({
+    left: it.x - 17,
+    right: it.x + 17,
+    top: it.y - sunk(it),
+    bottom: it.y + 5,
+    ledge: true,
+  }),
+  prompt: (it, w) => (it.era === 'then' || w.hero.ride ? null : 'Sit'),
   use(it, w, h) {
     const trip = {
       land: it.land.id,
@@ -241,7 +270,7 @@ const seat = {
     const [x, y] = spotOf(it, w)
     // Its place is counted from the foot; the hub has moved already.
     if (x !== it.x || y !== it.y) sweep(w, it, x, y)
-    if (it.era) return
+    if (it.era === 'then') return void (w.hero && takeOn(it, w.hero))
     const wet = w.levelAt(it.x, it.y - 20) !== null
     if (it.wet && !wet) it.dried = w.time
     it.wet = wet
@@ -259,13 +288,13 @@ const seat = {
       })
   },
   paint(it, b, w, t) {
-    const [x, y] = [R(it.x), R(it.y)]
-    stool(it.era ?? 'now', it.n % 2)(b.ctx, x, y)
+    const [x, y] = [R(it.x), R(it.y) + 5 - sunk(it)]
+    stool(it.era, it.n % 2)(b.ctx, x, y)
     const lit = it.hub.lit > it.n / seats
     b.d(ink, x - 2, y - 30, 5, 5)
     b.d(lit ? '#fff3bb' : '#6d6262', x - 1, y - 29, 3, 3)
     if (lit) emit(b.ctx, x, y - 26, 64, '#ffcc87', 1.4)
-    if (it.era) return
+    if (it.era === 'then') return
     // Weed under it, and pearls of air along the lip of its roof while it is under water.
     for (const [u, long] of [
       [-13, 9],
@@ -283,8 +312,8 @@ const seat = {
 }
 
 /** The wheel with its eight seats. `col`, `at` are column and row of its axle, `era: 'then'` the one of the old page. */
-export function wheel({ col, at, id, era = undefined }) {
-  const all = { col, at, free: true, x: 0, y: 0, ...(era && { era }) }
+export function wheel({ col, at, id, era = 'now' }) {
+  const all = { col, at, free: true, x: 0, y: 0, era }
   return [
     { ...all, id, kind: hub, w: 2 * radius, h: 2 * radius },
     ...Array.from({ length: seats }, (_, n) => ({

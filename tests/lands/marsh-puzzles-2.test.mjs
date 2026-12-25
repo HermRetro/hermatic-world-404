@@ -607,3 +607,55 @@ test('Puzzle 14, the wrong way: without bees, or at night, they are buds', () =>
     assert.ok(rowOf(h) > 27.5)
   }
 })
+
+// ---- 15, a high seat, and the old page around it
+
+test('Puzzle 15: on the old page the wheel carries whoever keeps looking, and an umbrella does the rest', () => {
+  const world = stand(195, 28, { gear: ['handheld', 'umbrella'] })
+  const { h, w, run } = world
+  w.sky.setHour(12)
+  // Over the gap in the boards lies a meadow, as long as she looks. The lowest seat stands level with it.
+  run('use', 60)
+  assert.ok(h.old)
+  for (let n = 0; n < 200 && Math.abs(h.x - X(199.5)) > 4; n++) run('use+right', 4)
+  assert.ok(Math.abs(rowOf(h) - 28) < 0.5, 'she has not fallen: ' + rowOf(h))
+  const from = w.time
+  run('use', 120 * 60, () => rowOf(h) < 3)
+  assert.ok(rowOf(h) < 3, 'it has taken her up: ' + rowOf(h))
+  assert.ok(w.time - from < 40, 'in ' + (w.time - from))
+  // She lets go, and there is no wheel. The umbrella carries her to the Needle.
+  run('left', 10)
+  run('jump+left', 1200, () => colOf(h) < 178.5)
+  assert.ok(rowOf(h) < 13, 'there is height to spare: ' + rowOf(h))
+  run('', 600, () => h.ground)
+  assert.ok(colOf(h) < 181 && colOf(h) > 172 && rowOf(h) < 17, `she got to ${colOf(h)}, ${rowOf(h)}`)
+})
+
+test('Puzzle 15, the wrong way: letting go too early, or without an umbrella, is a bath', () => {
+  const world = stand(195, 28, { gear: ['handheld'] })
+  const { h, w, run } = world
+  run('use', 60)
+  for (let n = 0; n < 200 && Math.abs(h.x - X(199.5)) > 4; n++) run('use+right', 4)
+  run('use', 120 * 60, () => rowOf(h) < 12)
+  assert.ok(rowOf(h) < 12)
+  // Halfway up at the side of the wheel there are boards below.
+  run('', 400)
+  assert.equal(rowOf(h), 28)
+  goTo(world, colOf(h) < 200 ? 195 : 204)
+  run('use', 60)
+  for (let n = 0; n < 200 && Math.abs(h.x - X(199.5)) > 4; n++)
+    run(h.x < X(199.5) ? 'use+right' : 'use+left', 4)
+  run('use', 120 * 60, () => rowOf(h) < 2.2)
+  assert.ok(rowOf(h) < 2.2)
+  run('', 500)
+  assert.ok(rowOf(h) > 29, 'she lies in the lake: ' + rowOf(h))
+  assert.ok(!h.old)
+  // Under water there is only earth on the old page, and nothing holds her there.
+  run('down', 200)
+  run('use', 120)
+  assert.ok(!h.old)
+  run('', 30)
+  run('up', 600, () => rowOf(h) < 31.6)
+  assert.ok(rowOf(h) < 31.6)
+  assert.ok(w)
+})

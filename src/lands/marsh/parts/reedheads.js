@@ -144,13 +144,10 @@ const lily = {
     for (const n of petals) {
       const [far, high] = [n * (1 + 2.4 * it.open), 11 - Math.abs(n) * (0.6 + 1.9 * it.open)]
       const tone = Math.abs(n) > 1 ? '#c3a0b8' : n ? '#e2c7d0' : '#fff3f0'
-      for (const [color, grow] of [
-        [ink, 1],
-        [tone, 0],
-      ])
+      for (const grow of [1, 0])
         for (let i = 0; i <= high; i++) {
           const half = 2.6 * S((0.18 + 0.78 * (i / high)) * Math.PI) + grow
-          b.d(color, u + (far * i) / high - half, foot - i - grow, 2 * half, 1 + grow)
+          b.d(grow ? ink : tone, u + (far * i) / high - half, foot - i - grow, 2 * half, 1 + grow)
         }
     }
     if (it.open < 0.8) return
@@ -162,4 +159,4 @@ const lily = {
 /** A reed whose head is a step by day. `foot` is the row it grows from, `last` the one that ends the way up. */
 export const reedHead = (options) => ({ kind: reed, free: true, bend: 0, w: wide, h: 26, ...options })
 /** A lily that opens in the same hour. */
-export const lilyBud = (options) => ({ kind: lily, w: 38, h: 12, ...options })
+export const lilyBud = (options) => ({ kind: lily, free: true, w: 38, h: 12, ...options })
