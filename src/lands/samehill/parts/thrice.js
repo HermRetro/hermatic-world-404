@@ -27,19 +27,20 @@ export function thrice(name, col, row, spec) {
   return stretches.map((stretch) => {
     const cols = [col, 280 - col].map((one) => one + stretch * period)
     const id = name + ['-west', '', '-east'][stretch + 1]
-    return at(cols.find(seen), row, { ...spec, kind, id, of: name, col, stretch, always: true })
+    return at(cols.find(seen), row, { ...spec, kind, id, of: name, place: col, stretch, always: true })
   })
 }
 
 const twins = (land) => (land.state.thrice ??= land.things.filter((it) => it.of))
-const xOf = (it, hill) => it.land.left + (placeIn(hill, it.col) + it.stretch * period) * size + size / 2
+const xOf = (it, hill) =>
+  it.land.left + (placeIn(hill, it.place) + it.stretch * period) * size + size / 2
 
 /** The round she is in, or the next one for the road ahead of a hill she has not answered. */
 const roundAt = (land, stretch) =>
   (land.state.circuits ?? 0) + (stretch < 0 && land.kept.hill && !land.kept.answered ? 1 : 0)
 
 function show(it, { hill, round }) {
-  const col = placeIn(hill, it.col) + it.stretch * period
+  const col = placeIn(hill, it.place) + it.stretch * period
   it.hill = seen(col) ? hill : null
   it.shown = hill
   it.round = round
@@ -59,7 +60,7 @@ export function standing(land, w) {
   }
   const h = w.hero
   const far = (it, hill) =>
-    Math.abs(xOf(it, hill) - h.x) > sight || !seen(placeIn(hill, it.col) + it.stretch * period)
+    Math.abs(xOf(it, hill) - h.x) > sight || !seen(placeIn(hill, it.place) + it.stretch * period)
   for (const it of all) {
     const next = due(land, it)
     if (it.shown === next.hill && it.round === next.round) continue

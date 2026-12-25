@@ -72,8 +72,9 @@ export function ground(land, w) {
   land.state.tree = treeOf(land, w)
 }
 
-export function start(land, w) {
-  land.state.inside = within(land, w.hero)
+/** Where she is does not count before the first step: a save brings her in after the land. */
+export function start(land) {
+  land.state.inside = null
 }
 
 const lineOf = (land, col) => land.left + col * size
@@ -120,6 +121,7 @@ export function step(land, w) {
   const { state, kept } = land
   dress(land, w)
   state.folded = 0
+  state.inside ??= within(land, h)
   // Below the ground, on the clothesline and in the time before the hill nothing is folded.
   if (!kept.hill || h.old || h.ride || h.y > land.top + under * size) {
     state.inside = within(land, h)

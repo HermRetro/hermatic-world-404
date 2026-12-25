@@ -1,9 +1,10 @@
 import { emit } from '../../../lighting/lights.js'
 import { ink } from '../../../art/brush.js'
 import { at } from '../../kit/place.js'
-import { holderOf, load } from '../../kit/parts/loads/load.js'
+import { hand, holderOf, load, release } from '../../kit/parts/loads/load.js'
 import { east, keepNear, sight, under, west } from '../fold.js'
 import { answered, touched } from '../puzzles/answer.js'
+import { isRight } from '../puzzles/as-it-was.js'
 import { seat } from './bench-art.js'
 import { placeIn } from './thrice.js'
 
@@ -35,6 +36,20 @@ function paint({ d }, w, h) {
   d(glaze[0], l, 0, 9, 1)
 }
 
+/** The same as a hat: its foot on top. */
+function upended({ d }, w, h) {
+  const l = (w >> 1) - 5
+  d(ink, l - 1, 0, 11, h)
+  d(ink, l, 0, 9, 1)
+  d(ink, l + 9, 2, 4, 5)
+  d(glaze[1], l + 9, 3, 3, 3)
+  d(ink, l + 9, 4, 2, 1)
+  d(glaze[0], l, 2, 9, h - 3)
+  d(glaze[1], l + 6, 2, 3, h - 3)
+  d(glaze[2], l + 1, 1, 7, 1)
+  d(stripe, l, h - 5, 9, 1)
+}
+
 const homeX = (land) => land.left + (placeIn(land.kept.hill, col) + 0.5) * size
 /** Whether there is something in it that she can drink here. In the last hill it is wanted full. */
 const offers = (it) => it.full > 0 && it.land.kept.hill !== 8 && !it.hidden
@@ -42,7 +57,10 @@ const offers = (it) => it.full > 0 && it.land.kept.hill !== 8 && !it.hidden
 function dress(it, w) {
   const { hill, sips } = it.land.kept
   it.dressed = hill
-  it.full = hill === 7 ? 3 - sips : 3
+  // In the last hill the snail wears it, until it stands here full. It is given to it in eighth.js.
+  it.hat = hill === 8 && !isRight(it.land, 'cup')
+  it.full = it.hat ? 0 : hill === 7 ? 3 - sips : 3
+  release(w, it)
   it.homeX = homeX(it.land)
   it.x = it.homeX
   it.unseen = 0
@@ -104,7 +122,7 @@ const own = load({
   h: high,
   weight: 0.25,
   returns: false,
-  paint,
+  paint: [paint, upended, () => {}],
   live(it, b, w, t, x, y) {
     if (it.hidden) return
     const { kept, state } = it.land
@@ -128,7 +146,7 @@ const kind = {
   ringed: true,
   reach: 12,
   // She drinks before she sits down, and sits down before she carries it away.
-  first: (it) => (offers(it) ? 6 : -3),
+  first: (it) => (offers(it) || it.pose === 1 ? 6 : -3),
   start(it, w) {
     it.sipped = -9
     it.hidden = false
@@ -137,11 +155,13 @@ const kind = {
   step(it, w, dt) {
     const { land } = it
     base.step(it, w, dt)
-    if (w.carried === it || holderOf(it)) return void (it.unseen = 0)
-    keepNear(it, w)
+    if (w.carried === it) return void (it.unseen = 0)
     const h = w.hero
     const far = (x) => Math.abs(x - h.x) > sight || Math.abs(it.y - h.y) > 13 * size
     if (it.dressed !== land.kept.hill && far(it.x) && far(homeX(land))) return dress(it, w)
+    it.pose = it.hidden ? 2 : holderOf(it) ? 1 : 0
+    if (holderOf(it)) return void (it.unseen = 0)
+    keepNear(it, w)
     const place = (it.x - land.left) / size
     const inside = place >= west - 20 && place < east + 20 && it.y < land.top + under * size
     it.unseen = !inside && far(it.x) ? it.unseen + dt : 0
@@ -152,6 +172,13 @@ const kind = {
     return offers(it) ? 'Drink' : base.prompt(it)
   },
   use: (it, w, h) => (offers(it) ? drink(it, w) : base.use(it, w, h)),
+  // Down on the seat of the bench, at its left end, wherever the bench is.
+  onBench(it, w, bench) {
+    w.gear.tools.carry.lay(w.hero)
+    hand(w, it, bench.x - size, bench.y - seat)
+    w.noise('porcelain', it.x, it.y)
+    return 'drop'
+  },
 }
 
 /** `it.full` is how much tea is in it, 0 to 3. Whoever takes it away for a while sets `it.hidden`. */

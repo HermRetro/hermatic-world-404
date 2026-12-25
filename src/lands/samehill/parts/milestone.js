@@ -4,6 +4,8 @@ import { write } from '../../kit/text/write.js'
 import { mention } from '../../kit/parts/notes/shared.js'
 import { fog, grass } from '../look/colours.js'
 import { touched } from '../puzzles/answer.js'
+import { become, last } from '../fold.js'
+import { carve } from '../puzzles/eighth.js'
 import { signs } from '../texts.js'
 import { deed, thrice } from './thrice.js'
 
@@ -18,20 +20,22 @@ function slab(b, clean) {
   const mid = wide / 2
   const [half, high] = [12, 32]
   const top = tall - high
-  for (let v = 0; v < high; v++) {
+  const edges = Array.from({ length: high }, (_, v) => {
     const cut = round[v] ?? 0
     const foot = v > high - 5 ? v - high + 5 : 0
-    const [l, r] = [mid - half + cut - (foot >> 1), mid + half - cut + (foot >> 1)]
-    b.d(ink, l - 1, top + v - 1, r - l + 2, 3)
-    b.d(grass[3], l, top + v, r - l, 1)
-    b.d(grass[4], l, top + v, 3, 1)
-    b.d(grass[2], r - 4, top + v, 4, 1)
+    return [mid - half + cut - (foot >> 1), mid + half - cut + (foot >> 1)]
+  })
+  for (const [v, [l, r]] of edges.entries()) b.d(ink, l - 1, top + v - 1, r - l + 2, 3)
+  for (const [v, [l, r]] of edges.entries()) {
+    b.d(fog[3], l, top + v, r - l, 1)
+    b.d(fog[4], l, top + v, 3, 1)
+    b.d(grass[3], r - 4, top + v, 4, 1)
   }
   b.d(grass[5], mid - 5, top, 11, 1)
   b.d(grass[4], mid - 8, top + 1, 4, 1)
   // Weather, and a corner that has come off.
   for (let n = 0; n < 16; n++)
-    b.d(n % 3 ? grass[2] : grass[4], mid - 9 + b.rnd() * 18, top + 5 + b.rnd() * 24, 2, 1)
+    b.d(n % 3 ? grass[3] : grass[4], mid - 9 + b.rnd() * 18, top + 5 + b.rnd() * 24, 2, 1)
   b.d(ink, mid + half - 3, top + 17, 3, 1)
   // Moss climbs up from the west, and over the number until somebody has wiped it off.
   const moss = ['#2f5560', '#43717a', '#6c9a94']
@@ -44,13 +48,13 @@ function slab(b, clean) {
       b.d(moss[n % 3], mid - 9 + b.rnd() * 15, top + 18 + b.rnd() * 6, 2 + b.rnd() * 3, 1 + (n % 2))
 }
 
-function face(hill, clean) {
-  const key = hill + ' ' + clean
+/** `text` where something else stands on it than the number of its hill. */
+function face(hill, clean, text = hill === 8 ? '' : signs.milestone[hill]) {
+  const key = hill + ' ' + clean + ' ' + text
   if (faces.has(key)) return faces.get(key)
   const plain = canvas(wide, tall)
   const b = brush(plain.getContext('2d'), 31)
   slab(b, clean)
-  const text = hill === 8 ? '' : signs.milestone[hill]
   write(b, text, wide / 2 + 1, 19, { align: 'center', color: ink, shade: fog[5] })
   let image = plain
   if (hill === 5) {
@@ -66,15 +70,54 @@ function face(hill, clean) {
   return image
 }
 
+const says = (it) => {
+  if (it.dial !== null) return signs.milestone[it.dial]
+  if (it.hill === 8) return it.land.state.carved ? signs.milestone[1] : ''
+  return signs.milestone[it.hill]
+}
+/** Once the hill is as it was, any number can be turned up, as long as she has not begun with the last one. */
+const turns = (it, w) =>
+  w.on(it.land, 'kept') && !it.land.state.carved && (it.hill !== 8 || !it.land.kept.right)
+
+/** That hill comes when she lets go of the stone. The number stays on it until she has lost sight of it. */
+function follow(it, w) {
+  if (it.dial === null) return
+  if (Math.abs(w.hero.x - it.x) < 40) return
+  const { land } = it
+  if (it.hill !== it.dial && land.kept.hill !== it.dial && !it.asked) become(land, w, it.dial)
+  it.asked = true
+  if (it.hill !== it.dial) return
+  it.dial = null
+  it.asked = false
+}
+
 const kind = {
   layer: -3,
   reach: 12,
-  start: (it) => (it.beside = false),
-  step(it, w) {
-    if (it.hill !== null) mention(it, w, it.hill === 8 ? '' : signs.milestone[it.hill])
+  start(it) {
+    it.beside = false
+    it.dial = null
+    it.asked = false
   },
-  prompt: (it) => (it.hill && !deed(it, 'clean') ? 'Wipe' : null),
+  step(it, w) {
+    if (it.hill !== null) mention(it, w, says(it))
+    follow(it, w)
+  },
+  prompt(it, w) {
+    if (it.hill === null) return null
+    if (turns(it, w)) return 'Turn'
+    if (it.hill === 8) return it.land.state.carved ? null : 'Carve'
+    return it.hill && !deed(it, 'clean') ? 'Wipe' : null
+  },
   use(it, w) {
+    if (turns(it, w)) {
+      it.dial = ((it.dial ?? it.hill) + 1) % (last + 1)
+      it.asked = false
+      w.noise('scrape', it.x, it.y - 16)
+      w.call('knock', it.x, it.y - 16, it, 200)
+      return 'operate'
+    }
+    if (it.hill === 8) return carve(it.land, w, it)
     deed(it, 'clean', true)
     w.noise('scrape', it.x, it.y - 16)
     w.puff({
@@ -93,7 +136,7 @@ const kind = {
   paint(it, b) {
     if (it.hill === null) return
     const clean = !it.hill || !!deed(it, 'clean')
-    b.ctx.drawImage(face(it.hill, clean), R(it.x) - wide / 2, R(it.y) - tall + 2)
+    b.ctx.drawImage(face(it.hill, clean, says(it)), R(it.x) - wide / 2, R(it.y) - tall + 2)
   },
 }
 

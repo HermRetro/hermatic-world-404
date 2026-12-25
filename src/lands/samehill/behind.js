@@ -2,6 +2,8 @@ import { again } from './look/again.js'
 import { country } from './look/country.js'
 import { glow } from './look/glow.js'
 import { rim } from './look/rim.js'
+import { eyes } from './look/ninth.js'
+import { cowering, foggy, lifted, otherOne, posts } from './look/stirring.js'
 import { body, evening, guessed, hillsInARow, sea, stalks } from './look/far.js'
 import { surface } from './fog.js'
 
@@ -18,6 +20,15 @@ const outside = [0, 1, 5].flatMap((col) => [
 ])
 /** When the fog is made to sink, everything that is fog sinks with it. */
 const sinking = (w) => w.lands.get('samehill')?.state.sunk ?? 0
+const clear = (w) => 1 - foggy(w)
+// Whoever sits above the fog has the row to look at.
+const otherShows = (w) => (w.hero.y > y(12) ? foggy(w) : 0)
+/** The country goes by, very slowly. Each visit begins at the next piece of it, and on the bench of the ninth hill
+ * one goes by it oneself. */
+const passing = (w, t) => {
+  const { walked = 0 } = w.lands.get('samehill').state
+  return -3 * t - 274 * (w.visits('samehill') - 1) - walked
+}
 
 const dusk = [
   [470, '#161d3c'],
@@ -93,14 +104,19 @@ export const behind = {
       y: y(28),
       rooms: inFog,
       // From the crown one sees the row instead.
-      shows: (w) => Math.max(0, Math.min(1, (w.hero.y - y(13)) / 48)),
+      shows: (w) => foggy(w) * Math.max(0, Math.min(1, (w.hero.y - y(13)) / 48)),
+      sways: lifted,
       art: again(),
     },
+    // She herself, as she looks to somebody much smaller.
+    { name: 'the other one', depth: 0.9, y: y(20), rooms: inFog, shows: otherShows, art: otherOne() },
     {
       name: 'ridge',
       depth: 0.6,
       y: y(25),
       rooms: inFog,
+      shows: foggy,
+      sways: lifted,
       art: guessed({ tones: ['#57698f', '#4c5d84'], seed: 3, high: 26 }),
     },
     {
@@ -108,7 +124,9 @@ export const behind = {
       depth: 0.45,
       y: y(26),
       rooms: inFog,
-      art: stalks({
+      shows: foggy,
+      sways: cowering,
+      art: posts({
         tone: '#42537b',
         rim: '#7f95b4',
         pairs: [
@@ -119,6 +137,39 @@ export const behind = {
         ],
       }),
     },
+    // When the fog has gone, the evening outside is the evening here.
+    {
+      name: 'evening of the ninth',
+      depth: 0.96,
+      y: y(28),
+      rooms: inFog,
+      shows: clear,
+      art: evening({ bands: dusk, up: 640, stars: 110, seed: 3 }),
+    },
+    {
+      name: 'country of the ninth',
+      depth: 0.93,
+      y: y(24),
+      rooms: inFog,
+      shows: clear,
+      drift: passing,
+      art: country({ tone: '#776686', shade: '#685c80', light: '#fff3bb' }),
+    },
+    {
+      name: 'sea of the ninth',
+      depth: 0.78,
+      y: y(25),
+      rooms: inFog,
+      shows: clear,
+      drift: (w, t) => 0.7 * passing(w, t),
+      art: sea({
+        tones: ['#8c92ae', '#74839f', '#5f7195', '#506289'],
+        rim: ['#e2c6ae', '#a9b7cc', '#8ea3bd', '#7288a9'],
+        seed: 9,
+        high: 7,
+      }),
+    },
+    { name: 'eyes', depth: 0, y: y(28), rooms: inFog, art: eyes() },
     // Only in the second hill, and only in the seventh.
     { name: 'fire behind her', depth: 0.78, y: y(24), rooms: inFog, art: glow() },
     { name: 'rim', depth: 0.45, y: y(22), rooms: inFog, art: rim() },
@@ -134,7 +185,7 @@ export const behind = {
       depth: 0.93,
       y: y(24),
       rooms: outside,
-      drift: -3,
+      drift: passing,
       art: country({ tone: '#776686', shade: '#685c80', light: '#fff3bb' }),
     },
     {

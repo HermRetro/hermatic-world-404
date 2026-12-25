@@ -1,13 +1,15 @@
 import { bench } from '../parts/bench.js'
 import { guest } from '../parts/coat-guest.js'
+import { crow } from '../parts/crow.js'
 import { cup } from '../parts/cup.js'
 import { hillLamp } from '../parts/hill-lamp.js'
 import { milestone } from '../parts/milestone.js'
 import { isOpen, roadGate } from '../parts/road-gate.js'
 import { pointsTo, signpost } from '../parts/signpost.js'
 import * as snow from '../parts/snow.js'
-import { teaSea } from '../parts/tea-sea.js'
+import { teaSea, tideOf } from '../parts/tea-sea.js'
 import { standing } from '../parts/thrice.js'
+import { indoors } from '../fog.js'
 import { lampLit } from '../fold.js'
 import { answered, sign } from './answer.js'
 
@@ -23,20 +25,26 @@ const crown = { floor: 5, from: 129, to: 140 }
 
 const snowfall = {
   id: 'snow',
-  x: 0,
-  y: 0,
-  w: 1,
-  h: 1,
-  kind: { always: true, layer: 3, start: snow.start, step: snow.step, paint: snow.paint, near },
-}
-/** She stands in it up to her ankles. */
-function near(it, b, w) {
-  const h = w.hero
-  if (!it.deep.some(Boolean) || !h.ground || h.y < it.land.top + 19 * size) return
-  snow.cover(it, b, w, h.x - 12, h.x + 12, 4)
+  // It is all over the hill, and has to be thought of as being in the open air.
+  x: -12240 + 140 * size,
+  y: -316 + 14 * size,
+  w: 240 * size,
+  h: 28 * size,
+  kind: { always: true, layer: 3, start: snow.start, step: snow.step, paint: snow.paint },
 }
 
-export const things = [milestone, roadGate, signpost, bench, cup, hillLamp, guest, teaSea, snowfall]
+export const things = [
+  milestone,
+  roadGate,
+  signpost,
+  bench,
+  cup,
+  crow,
+  hillLamp,
+  guest,
+  teaSea,
+  snowfall,
+]
 
 const at = (land, h) => ({ land, x: h.x, y: h.y, h: 34 })
 const named = (land, name) => land.things.find((it) => it.name === name)
@@ -45,6 +53,7 @@ export function step(land, w, dt) {
   const { state, kept } = land
   const h = w.hero
   standing(land, w)
+  state.tide = tideOf(land, w, dt)
   state.gate = isOpen((state.road ??= named(land, 'gate')))
   state.arrow = pointsTo((state.post ??= named(land, 'signpost')))
   // Going back was the answer to the fifth, and one hears it when one is there.
@@ -54,7 +63,7 @@ export function step(land, w, dt) {
   }
   state.hill = kept.hill
   if (!state.inside || kept.answered || h.old) return
-  if (kept.hill === 1 && h.sit > 0.6 && h.y < land.top + 30 * size) answered(land, w, at(land, h))
+  if (kept.hill === 1 && h.sit > 0.6 && !indoors(h)) answered(land, w, at(land, h))
   if (kept.hill === 3) climb(land, w, h, dt)
 }
 

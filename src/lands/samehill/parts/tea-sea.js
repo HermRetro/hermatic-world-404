@@ -8,35 +8,18 @@ const falls = 2.6
 
 export const flooded = ({ kept }) => kept.hill === 7 && !kept.answered
 
-const base = vessel({
-  id: 'tea-sea',
-  parts: [
-    // Not one part from end to end: the room under the hill lies as deep, and stays dry.
-    [80, 24, 118, 27],
-    [162, 24, 203, 27],
-  ],
-  level: (w, land) => (flooded(land) ? brim + land.kept.sips : dry),
-  tone: { skin: '#fff3bb', glint: '#ffcc87', shallow: '#c57351', deep: '#5c2f3f' },
-  wave: 0.8,
-})
-
+const base = vessel({ parts: [[0, 0, 1, 1]] }).kind
 const kind = {
-  ...base.kind,
+  ...base,
   step(it, w, dt) {
     const { land } = it
     const { sips } = land.kept
-    // A little warm steam from all of it.
     it.pace = sips || !flooded(land) ? falls : rises
-    base.kind.step(it, w, dt)
-    const { tide = 0 } = land.state
-    const goal = flooded(land) ? 1 - sips / 3 : 0
-    land.state.tide = w.reduced
-      ? goal
-      : tide + Math.max(-dt / (3 * falls), Math.min(dt / rises, goal - tide))
+    base.step(it, w, dt)
+    // A little warm steam from all of it.
     if (!flooded(land) || w.reduced || w.ticks % 24) return
-    const h = w.hero
-    const x = h.x + (((w.ticks / 24) * 137) % 560) - 280
-    if (w.levelAt(Math.round(x), Math.round(it.level) + 2) === null) return
+    const x = w.hero.x + (((w.ticks / 24) * 137) % 560) - 280
+    if (x < it.frame.left || x > it.frame.right) return
     w.puff({
       x,
       y: it.level - 2,
@@ -51,4 +34,24 @@ const kind = {
     })
   },
 }
-export const teaSea = { ...base, kind }
+
+/** How far the rim stands above the fog, 0 to 1: it goes with the tea. */
+export function tideOf({ kept, state }, w, dt) {
+  const goal = kept.hill === 7 && !kept.answered ? 1 - kept.sips / 3 : 0
+  const { tide = goal } = state
+  return w.reduced ? goal : tide + Math.max(-dt / (3 * falls), Math.min(dt / rises, goal - tide))
+}
+
+// Two waters, not one: the room under the hill lies as deep between them, and stays dry.
+const dip = (id, from, to) => ({
+  ...vessel({
+    id,
+    parts: [[from, 24, to, 27]],
+    level: (w, land) => (flooded(land) ? brim + land.kept.sips : dry),
+    tone: { skin: '#fff3bb', glint: '#ffcc87', shallow: '#c57351', deep: '#5c2f3f' },
+    wave: 0.8,
+  }),
+  kind,
+})
+
+export const teaSea = [dip('tea-west', 80, 118), dip('tea-east', 162, 203)]

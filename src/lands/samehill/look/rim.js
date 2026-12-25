@@ -6,12 +6,11 @@ const R = Math.round
 const tones = {
   lip: '#fff3e4',
   wall: '#aebccd',
-  light: '#c6d0da',
   shade: '#92a5bd',
   stripe: '#4f79b8',
   dark: '#40639d',
 }
-const [high, bend, hem] = [214, 46, 44]
+const [high, bend, hem] = [140, 46, 40]
 
 function live(b, s) {
   const { w } = s
@@ -26,8 +25,7 @@ function live(b, s) {
     const u = (x + 2 - mid) / half
     const up = R((bend * u * u) / 2) * 2
     const top = foot - R(high * part) - up
-    const side = u < -0.35 ? tones.light : u > 0.55 ? tones.shade : tones.wall
-    b.d(side, x, top, 4, Math.max(0, s.bottom - top))
+    b.d(tones.wall, x, top, 4, Math.max(0, s.bottom - top))
     b.d(tones.lip, x, top, 4, 5)
     b.d(tones.shade, x, top + 5, 4, 2)
     b.d(tones.stripe, x, top + hem, 4, 24)

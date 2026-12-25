@@ -128,7 +128,7 @@ function print({ d }, x, y, dir) {
 
 const thick = (x) => 5 + R(1.6 * S(x * 0.037) + 1.2 * S(x * 0.013 + 2) + speck(x >> 3, 4))
 
-export function cover(it, b, w, from, to, high = Infinity) {
+function cover(it, b, from, to) {
   const { land } = it
   for (let x = Math.floor(from / grain) * grain; x < to; x += grain) {
     const deep = depthAt(it, x)
@@ -139,7 +139,7 @@ export function cover(it, b, w, from, to, high = Infinity) {
     if (n < 1 || y === undefined) continue
     const top = y - n + 2
     b.d(tones.shade, x, y + 1, grain, 2)
-    b.d(tones.body, x, top, grain, Math.min(high, n + 1))
+    b.d(tones.body, x, top, grain, n + 1)
     b.d(tones.top, x, top, grain, Math.min(2, n))
   }
 }
@@ -148,7 +148,7 @@ export function paint(it, b, w, t) {
   if (!it.deep.some(Boolean)) return
   const { land } = it
   const { left, right, top, bottom } = seen(b)
-  cover(it, b, w, left, right)
+  cover(it, b, left, right)
   const mark = (u, dir) => {
     for (const n of stretches) {
       const x = lineOf(land, west) + u + n * round

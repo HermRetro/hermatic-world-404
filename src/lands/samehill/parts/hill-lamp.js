@@ -67,7 +67,7 @@ const kind = {
     const { state } = it.land
     base.step(it, w, dt)
     // Its light goes down with the light on the small house.
-    if (w.time - (state.fright ?? -9) < 1) it.level = Math.min(it.level, 0.4)
+    if (w.time - Math.max(state.fright ?? -9, state.nod ?? -9) < 1) it.level = Math.min(it.level, 0.4)
     if (w.here(it)) state.swell = Math.max(0, (state.swell ?? 0) - dt / 1.8)
     gather(it, w, dt)
   },

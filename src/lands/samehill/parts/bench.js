@@ -2,7 +2,8 @@ import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { at } from '../../kit/place.js'
 import { east, keepNear, sight, under, west } from '../fold.js'
 import { answered, touched } from '../puzzles/answer.js'
-import { drawBench, seat, wide } from './bench-art.js'
+import { isRight, righted } from '../puzzles/as-it-was.js'
+import { drawBench, drawFallen, seat, wide } from './bench-art.js'
 import { wayOf } from './bench-way.js'
 import { placeIn } from './thrice.js'
 
@@ -11,18 +12,25 @@ import { placeIn } from './thrice.js'
 const size = 16
 /** The square under its middle. */
 const home = 140
+/** In the last hill it lies on its back in the dip. */
+const fallen = 173
 const R = Math.round
-const paces = { follows: 60, comes: 96, trots: 150, shies: 250 }
+const paces = { follows: 60, hurries: 170, comes: 96, trots: 150, shies: 250 }
 /** So far behind her it stops, so far it still feels her, and so near she must not come to it. */
-const [behind, reach, close] = [3 * size + wide / 2, 24 * size, 2 * size + wide / 2]
+const [behind, reach, close] = [3 * size + wide / 2, 44 * size, 2 * size + wide / 2]
+/** Farther than this the fog hides how fast it can be when it is afraid of losing her. */
+const unseen = 18 * size
 const hop = 2 * size
 // With reduced motion it is seen only every two squares.
 const [stride, fading] = [2 * size, 0.35]
 
 const xAt = (land, col) => land.left + col * size + size / 2
 export const homeOf = (land, hill = land.kept.hill) => xAt(land, placeIn(hill, home))
-/** Whether it walks about: only there, and only until she has sat on it. */
-export const restless = ({ kept }) => kept.hill === 4 && !kept.answered
+/** Whether it walks about: in the fourth hill until she has sat on it, in the eighth until it is home. */
+export const restless = (land) => {
+  const { hill, answered } = land.kept
+  return hill === 8 ? !isRight(land, 'bench') : hill === 4 && !answered
+}
 
 function put(it, x) {
   const { y, hops } = wayOf(it.land, x)
@@ -30,11 +38,15 @@ function put(it, x) {
   Object.assign(it, { x, y, hops })
 }
 
-/** Back on its place, as it stands in every new hill. */
-function goHome(it) {
-  put(it, homeOf(it.land))
-  Object.assign(it, { mode: 'stands', gait: 0, still: 9, raised: false, away: null, owed: 0, faded: 9 })
-  it.dressed = it.land.kept.hill
+const lying = (land, hill) => hill === 8 && !(land.kept.hill === 8 && isRight(land, 'bench'))
+const placeOf = (land, hill) => (lying(land, hill) ? xAt(land, fallen) : homeOf(land, hill))
+
+/** Back on its place, as it stands in every new hill, or on its back in the last one. */
+function goHome(it, hill = it.land.kept.hill, x = placeOf(it.land, hill)) {
+  put(it, x)
+  const mode = lying(it.land, hill) ? 'lies' : 'stands'
+  Object.assign(it, { mode, gait: 0, still: 9, raised: false, away: null, owed: 0, faded: 9 })
+  it.dressed = hill
 }
 
 const rider = (it, w) => w.hero.ride?.bench === it
@@ -85,12 +97,13 @@ function follow(it, w, h, dt) {
   const { land } = it
   const gap = Math.abs(it.x - h.x)
   // She sits, or has Down held: that is what it has been waiting for.
-  const asked = h.ground && (h.sit > 0 || h.downFor > 0.2) && Math.abs(h.y - it.y) < 60
+  const asked = h.ground && (h.sit > 0 || h.downFor > 0.2) && Math.abs(h.y - it.y) < 6 * size
   const goal = asked ? 2 : behind
   if (asked && gap < 9) return mount(it, w, h)
   if (gap <= goal || gap > reach || !upThere(land, h)) return halt(it)
   const way = Math.sign(h.x - it.x)
-  const next = it.x + way * Math.min(gap - goal, paces[asked ? 'comes' : 'follows'] * dt)
+  const next =
+    it.x + way * Math.min(gap - goal, paces[gap > unseen ? 'hurries' : asked ? 'comes' : 'follows'] * dt)
   if (!land.state.inside && next > xAt(land, east) - size - wide / 2) return halt(it)
   if (it.mode === 'stands' && it.still > 0.4) creak(it, w, 260)
   it.mode = asked ? 'comes' : 'follows'
@@ -103,6 +116,17 @@ function follow(it, w, h, dt) {
     it.beat = Math.floor(it.gait / 34)
     w.noise('wood', it.x, it.y, { volume: 0.45 })
   }
+}
+
+/** It has found the dents its own feet have made. */
+function settle(it, w) {
+  const { land } = it
+  put(it, homeOf(land))
+  halt(it)
+  it.raised = false
+  w.call('thud', it.x, it.y, it, 200)
+  w.puff({ x: it.x, y: it.y, wide: 22, vy: -14, count: 9, gravity: 120, colors: ['#7b91a0', '#4d6078'] })
+  righted(land, w, 'bench', it)
 }
 
 function halt(it) {
@@ -127,6 +151,7 @@ function nudge(it, w, h, dt) {
 function roam(it, w, dt) {
   const h = w.hero
   if (it.away) return flee(it, w, dt)
+  if (it.land.kept.hill === 8 && Math.abs(it.x - homeOf(it.land)) <= size) return settle(it, w)
   const col = (it.x - it.land.left) / size
   // In the middle of a bank nothing with four legs stands still.
   if (it.hops > 0 && it.hops < 1 && it.mode === 'stands') return walk(it, w, it.way * 90 * dt)
@@ -216,9 +241,39 @@ function mount(it, w, h) {
       h.vx = 0
       h.dir = -1
       w.call('thud', it.x, it.y, it, 160)
-      answered(it.land, w, it)
+      if (it.land.kept.hill === 8) settle(it, w)
+      else answered(it.land, w, it)
     },
   })
+}
+
+// ---- on its back
+
+/** Four legs in the air, until somebody helps. */
+function getOnItsFeet(it, w) {
+  it.mode = 'stands'
+  it.still = 0
+  it.righting = w.time
+  creak(it, w, 260)
+  w.noise('spring', it.x, it.y, { volume: 0.6 })
+  w.puff({
+    x: it.x,
+    y: it.y - 4,
+    wide: 20,
+    vy: -26,
+    count: 8,
+    gravity: 160,
+    colors: ['#7b91a0', '#4d6078'],
+  })
+}
+
+/** Whoever walks towards the last hill sees it lie there already, before the fold. */
+function goAhead(it, far) {
+  const { land } = it
+  const x = xAt(land, fallen - east + west)
+  if (land.kept.hill !== 7 || !land.kept.answered) return false
+  if (it.dressed !== 8 && far(it.x) && far(x)) goHome(it, 8, x)
+  return it.dressed === 8
 }
 
 const kind = {
@@ -229,6 +284,7 @@ const kind = {
   start(it) {
     it.gait = it.waits = it.beat = it.hops = 0
     it.way = -1
+    it.righting = -9
     it.x = homeOf(it.land)
     goHome(it)
   },
@@ -237,14 +293,14 @@ const kind = {
     it.still += dt
     it.faded += dt
     if (rider(it, w)) return
-    if (it.mode === 'lies') return
-    keepNear(it, w)
     const far = (x) => Math.abs(x - w.hero.x) > sight
-    if (it.dressed !== land.kept.hill && far(it.x) && far(homeOf(land))) {
+    if (goAhead(it, far)) return
+    keepNear(it, w)
+    if (it.dressed !== land.kept.hill && far(it.x) && far(placeOf(land, land.kept.hill))) {
       goHome(it)
       it.nudged = false
     }
-    if (restless(land)) roam(it, w, dt)
+    if (restless(land) && it.mode !== 'lies') roam(it, w, dt)
   },
   // Loads lie on it and she can stand on it, but it is in nobody's way.
   box: (it) => {
@@ -252,16 +308,27 @@ const kind = {
     const [x, y] = [R(it.x), R(it.y)]
     return { left: x - wide / 2, right: x + wide / 2, top: y - seat, bottom: y - seat + 4, ledge: true }
   },
-  prompt: (it, w) =>
-    it.mode === 'stands' && !it.taken && !restless(it.land) && !w.hero.ride ? 'Sit' : null,
-  wants: () => null,
+  prompt(it, w) {
+    if (it.mode === 'lies') return 'Set up'
+    return it.mode === 'stands' && !it.taken && !restless(it.land) && !w.hero.ride ? 'Sit' : null
+  },
+  wants: (it, _, load) => (it.mode === 'stands' && load.kind.onBench ? 'Put down' : null),
   use(it, w, h) {
+    if (it.mode === 'lies') {
+      getOnItsFeet(it, w)
+      return 'operate'
+    }
+    if (w.carried) return w.carried.kind.onBench(w.carried, w, it)
+    // Something of somebody's lies over it: she sits down in that.
+    if (it.sits) return it.sits(it, w)
     sitOn(it, w, h)
     w.noise('wood', it.x, it.y - 12)
     touched(it.land, w, it)
     return 'operate'
   },
   paint(it, b, w) {
+    // In the middle of being turned over it is seen lying a moment longer.
+    if (it.mode === 'lies' || w.time - it.righting < 0.12) return drawFallen(b, R(it.x), R(it.y), w)
     const { fright = -9 } = it.land.state
     const since = w.time - fright
     const shaken = since < 0.12 && !w.reduced ? 1 : 0

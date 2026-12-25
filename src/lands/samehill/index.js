@@ -27,7 +27,7 @@ export default withEnd(
       page: (x, y, w, land) => (y < crest && x >= left && x < right ? land.state.tree : 'now'),
       ground: fold.ground,
       start(land, w) {
-        fold.start(land, w)
+        fold.start(land)
         covers(land, w)
       },
       step(land, w, dt) {
