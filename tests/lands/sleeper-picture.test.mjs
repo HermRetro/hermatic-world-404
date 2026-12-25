@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
+import { light } from '../../src/lands/sleeper/look/evening.js'
 import { besideAt } from '../../src/lands/sleeper/behind/beside.js'
 import { go, hookOf, lineOf, stop, wide } from '../../src/lands/sleeper/line.js'
 
@@ -71,7 +72,7 @@ test('The other train is there once the country has stood for a long while, and 
 })
 
 test('The great arrow comes on the third visit, presses a cord, and the country goes on by itself', () => {
-  const world = stand(60, 34)
+  const world = stand(72, 34)
   const { land, run, w } = world
   const arrow = actor(world, 'cursor')
   assert.equal(arrow.comes.from, 3)
@@ -123,4 +124,42 @@ test('With reduced motion whoever lives on the country stands beside a carriage,
       assert.ok(hookOf(land, letter) >= 0)
     }
   }
+})
+
+test('The evening falls in below the windows of a carriage, and nothing does from inside the hill', () => {
+  const world = stand(60, 34)
+  const { land, w } = world
+  const line = lineOf(land)
+  const bars = (letter) => {
+    line.phi = (hookOf(land, letter) + 9) * wide
+    let count = 0
+    const ctx = { globalAlpha: 1, fillRect: () => count++ }
+    // The view of a carriage at the tail, all of it.
+    light(ctx, { land, w, t: 0, ox: land.left + wide, oy: land.top + 320, W: 600, H: 320 })
+    return count
+  }
+  assert.ok(bars('h') > 20)
+  assert.equal(bars('t'), 0)
+})
+
+test('What stands on the long floor answers E', () => {
+  const van = stand(27, 34)
+  press(van)
+  const brake = van.land.things.find((it) => it.name === 'hand-brake')
+  assert.ok(brake.angle > 0)
+  van.run('', 5 * second)
+  assert.equal(brake.pace, 0)
+
+  const cold = stand(90, 34)
+  press(cold, second)
+  const chest = cold.land.things.find((it) => it.name === 'ice-chest')
+  assert.equal(chest.lid, 1)
+  press(cold, second)
+  assert.equal(chest.lid, 0)
+
+  const mail = stand(147, 34)
+  const stamp = mail.land.things.find((it) => it.name === 'stamp')
+  const before = stamp.letters
+  press(mail, second)
+  assert.equal(stamp.letters, before + 1)
 })
