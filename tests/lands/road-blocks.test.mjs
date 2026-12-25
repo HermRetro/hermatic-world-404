@@ -202,6 +202,17 @@ test('The toll gate believes the sign again and again, and never keeps her', () 
   assert.ok(to(2480))
 })
 
+test('Before the mouth of the sled E is for the saw, until the tree is open', () => {
+  for (const x of [-2048, -2035, -2020]) {
+    const { g, run } = road(x)
+    assert.equal(action(g), 'Pull', String(x))
+    // Down still means the way down.
+    run('down', 2)
+    assert.equal(g.wild.awake.find((it) => it.name === 'sequoia').loose, false)
+  }
+  assert.notEqual(action(road(-2035, { found: allOpen }).g), 'Pull')
+})
+
 test('Fire makes the thorns draw back, and lets nobody through', () => {
   const { h, w, it, run } = road(5370, { found })
   w.gear.tools.stick.take(12)
