@@ -335,6 +335,19 @@ test('She walks over the whole roof of the House, from one end to the other', ()
   assert.deepEqual(passed, [48, 47, 46, 47, 48, 49])
 })
 
+for (const [keys, goal] of [
+  ['right', 126],
+  ['left', 109],
+])
+  test('Whoever runs ' + keys + ' off the roof of the House is led on down by the line', () => {
+    const { to, h, run, line } = stand(118, 46)
+    assert.ok(to(keys, goal), 'held up at ' + (h.x - left) / 16)
+    run('', 30)
+    assert.ok(h.ground && h.y > top + 52 * 16)
+    const kind = keys === 'right' ? falling : rising
+    assert.ok(line.has(keys === 'right' ? 122 : 113, 50, kind))
+  })
+
 test('The ground leaves room for a net of lines that passes every window behind without a gap', () => {
   const world = stand(123.8, 53)
   const { w, to, row, has } = world

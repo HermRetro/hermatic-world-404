@@ -142,6 +142,15 @@ test('One of the birds is square: it stays when the others fly, and comes to who
   assert.equal(later.thing('birds').birds.length, 3 + 1)
 })
 
+test('Whoever comes from the harbour finds the square bird still on the Wire', () => {
+  const { land, run, to } = stand(192, 40)
+  const bird = land.things.find((it) => it.art === 'blank-2' && it.mode)
+  run('', 240)
+  assert.ok(to('left', left + 172 * 16))
+  run('', 60)
+  assert.equal(Math.round(bird.y), top + 18 * 16)
+})
+
 test('With its tooth back the Stamp is whole, and the visit after there is an envelope for her', () => {
   const world = stand(143, 37, { found: ['with:blank-1', 'square:blank-1'] })
   const { w, run, to } = world
@@ -191,6 +200,11 @@ test('On the old page a girl stands at the window of the Room and waves', () => 
   world.run('use', 500)
   assert.ok(world.h.old)
   assert.ok(world.w.found.has('girl:blank'))
+  // Met before, she only looks up, and the game goes on.
+  const later = stand(48, 56, { gear: ['handheld'], found: ['girl:blank'] })
+  later.run('left+use', 200)
+  later.run('use', 200)
+  assert.ok(later.h.old)
 })
 
 // ---- the hour in the Nought
@@ -228,6 +242,16 @@ test('While she keeps still something gnaws a hole, through the sheet, and it st
   const eye = later.w.target(later.h)
   assert.equal(eye?.label, 'Look')
   assert.ok(h && w)
+})
+
+test('The worm leaves the light behind the paper alone, and the paper at the bench', () => {
+  for (const found of [[], ['on:blank/sat', 'blank/light-behind']]) {
+    const world = stand(143, 37, { found })
+    assert.ok(world.to('left', front))
+    world.run('down', 480)
+    world.run('', 1500)
+    assert.equal(world.state.holes.length, 0)
+  }
 })
 
 test('The worm leaves enough of the sheet', () => {

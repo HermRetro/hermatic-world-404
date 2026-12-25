@@ -65,5 +65,5 @@ export const finds = [
   farLantern,
   // The old page: a child's room in the evening. She stands at the window with her back to nobody.
   ...furniture,
-  at(43, 55, girlThen({ id: 'girl:blank', does: 'look', face: -1, says: null })),
+  at(43, 55, girlThen({ id: 'girl:blank', does: 'look', face: -1 })),
 ]

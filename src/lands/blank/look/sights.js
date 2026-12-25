@@ -17,7 +17,8 @@ const pole = still(40, 336, (b) => {
     b.d(ink, 20 - half, y, 2 * half, 3)
     for (const side of [-1, 1]) b.d(ink, 20 + side * (half - 3) - 1, y - 5, 3, 5)
   }
-  for (let y = 48; y < 320; y += 26) b.d(ink, y % 52 ? 14 : 22, y, 4, 2)
+  // Pegs only far up: nobody can climb it.
+  for (let y = 48; y < 250; y += 26) b.d(ink, y % 52 ? 14 : 22, y, 4, 2)
 })
 
 const paperKite = still(64, 64, (b) => {
@@ -83,6 +84,9 @@ export function paintSights(b, view) {
     const from = Math.max(ox, across(poleFoot))
     const to = Math.min(ox + W, across(sheet.right))
     if (to > from) b.d(ink, from, y, to - from, 1)
+    // A nail holds its other end, at the very edge of the sheet.
+    b.d(ink, across(sheet.right) - 4, y - 3, 3, 7)
+    b.d(faint, across(sheet.right) - 3, y - 2, 1, 1)
   }
   string(b, view)
   pole(b.ctx, across(poleFoot), down(stamp.top))

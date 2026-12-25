@@ -1,5 +1,5 @@
 // The table in the House, with the visitors' book on it. E opens the leaf large before her: the arrows lead
-// the pen from square to square, E fills or clears one, E held draws on, Jump closes. Whatever is on the open
+// the pen from square to square, E fills or clears one, E held draws on, Jump closes. A finger or the mouse draws as well. Whatever is on the open
 // leaf stands on the sheet in the Picture. Beside the table the floor is worn where a chair once stood; with
 // the Chair there she sits down to it.
 //
@@ -8,6 +8,7 @@ import { ring } from '../../../kit/ring.js'
 import { ink } from '../line/paint.js'
 import { size } from '../../../kit/tiles.js'
 import { across, down, picture } from '../../look/places.js'
+import { touched } from './finger.js'
 import { book, leaves, tall, wide } from './leaves.js'
 
 /** The pen goes on by itself when an arrow is held: first after so long, then so often. */
@@ -48,12 +49,37 @@ function turn(it, w) {
   w.noise('paper', w.hero.x, w.hero.y - 40)
 }
 
+// What a finger did since the last step. On a narrow screen the leaf keeps still under it, and goes on only when
+// it is lifted at a side.
+function trace(it, w) {
+  for (const { u, v, begins, lifts } of it.touches.splice(0)) {
+    if (lifts) {
+      const { from, seen } = it.lies
+      if (it.u < from + 2 || it.u > from + seen - 3) it.goal = it.u
+      it.traces = null
+    } else if (begins) {
+      movePen(it, w, u, v)
+      if (u === wide) turn(it, w)
+      else draw(it, w, (it.traces = !it.land.state.book.has(it.land.kept.leaf, u, v)))
+    } else if (it.traces !== null && u < wide) {
+      // A quick finger leaves no gap.
+      const [a, b] = [it.u, it.v]
+      const far = Math.max(Math.abs(u - a), Math.abs(v - b))
+      for (let n = 1; n <= far; n++) {
+        movePen(it, w, Math.round(a + ((u - a) * n) / far), Math.round(b + ((v - b) * n) / far))
+        draw(it, w, it.traces)
+      }
+    }
+  }
+}
+
 // One step of the pen. Everything else rests while she draws.
 function write(it, w, input, dt) {
   it.age += dt
   it.rise = w.reduced ? 0 : Math.round(24 * Math.max(0, 1 - it.age / 0.25) ** 2)
   if (input.jump || input.back) return close(it, w)
   if (it.age < 0.2) return
+  trace(it, w)
   const held = ways.find(([key]) => input[key])
   if (!held) it.key = null
   else if (it.key !== held[0]) Object.assign(it, { key: held[0], wait: glides.after, go: true })
@@ -71,11 +97,12 @@ function write(it, w, input, dt) {
   if (!input.holdUse) it.fills = null
   if (it.go) {
     movePen(it, w, it.u + held[1], it.v + held[2])
+    it.goal = it.u
     if (it.fills !== null && it.fills !== undefined) draw(it, w, it.fills)
   }
   it.go = false
   // On a narrow screen the leaf slides along under the pen.
-  it.view += (it.u - it.view) * Math.min(1, dt * 8)
+  it.view += (it.goal - it.view) * Math.min(1, dt * 8)
 }
 
 function openBook(it, w, h) {
@@ -89,8 +116,12 @@ function openBook(it, w, h) {
     key: null,
     fills: null,
     view: it.u,
+    goal: it.u,
+    traces: null,
     go: false,
   })
+  it.forget?.()
+  it.forget = touched(it)
   w.noise('paper', it.x, it.y - 20)
   h.dir = 1
   h.ride = {
@@ -114,6 +145,7 @@ function close(it, w) {
   h.buffer = 0
   h.lastFloor = h.y
   it.open = false
+  it.forget()
   w.noise('shut', it.x, it.y - 20, { volume: 0.4 })
   if (!it.changed) return
   const { state, kept } = it.land
@@ -182,7 +214,10 @@ const kind = {
   step(it, w, dt) {
     const h = w.hero
     // Whatever takes her away from here closes the book.
-    if (it.open && !(h?.ride && h.ride.stance && h.ride.land === it.land.id)) it.open = false
+    if (it.open && !(h?.ride && h.ride.stance && h.ride.land === it.land.id)) {
+      it.open = false
+      it.forget()
+    }
     lay(it, w, dt)
     const one = it.land.things.find((other) => other.what === 'chair' || other.name === 'chair')
     const there =

@@ -69,17 +69,17 @@ export function paintLine(ctx, { land, w, ox, oy, W, H }) {
         const image = drawing(kind, sort, tones(land, w, col, row))
         const fresh = wet.find((one) => one.col === col && one.row === row && one.kind === kind)
         if (!fresh) ctx.drawImage(image, x, y)
-        else moist(ctx, d, fresh, image, x, y, lengthOf(fresh, land, w), w)
+        else moist(ctx, d, fresh, image, x, y, lengthOf(fresh, land, w), w, fresh === wet.at(-1))
       }
     }
 }
 
-function moist(ctx, d, { kind, way, at }, image, x, y, long, w) {
+function moist(ctx, d, { kind, way, at }, image, x, y, long, w, last) {
   if (long < 1) return
   const from = way > 0 ? 0 : size - long
   ctx.drawImage(image, from, 0, long, tall, x + from, y, long, tall)
-  if (w.reduced || w.time - at > drying) return
-  // The last bit is still thick and shines.
+  // The end of it is thick and shines as long as the pen stands on it.
+  if (w.reduced || !last || w.time - at > drying) return
   for (let n = 0; n < Math.min(6, long); n++) {
     const u = way > 0 ? long - 1 - n : size - long + n
     d(shine, x + u, y + depthOf(kind, u) - 1, 1, 1)

@@ -5,12 +5,13 @@
 // She herself stands on one floor, the foothold: the stroke under her and the next one to each side.
 // Everything else stands on the strands. So a crossing is decided here alone, at its corner, and nowhere else.
 
+import { fits } from '../../../kit/body.js'
 import { colOf, leftOf, rowOf, size, topOf } from '../../../kit/tiles.js'
 import { onward, endOf } from './route.js'
 import { paper } from './sheet.js'
 import { strands } from './strands.js'
 import { cornerAhead, goesOn } from './surface.js'
-import { behind, depthOf, inFront, level, sheet, strokes, tiltOf } from './strokes.js'
+import { behind, depthOf, falling, inFront, level, sheet, strokes, tiltOf } from './strokes.js'
 
 /** Down on a slope of the line: so fast she slides, in pixels a second. */
 const slide = 260
@@ -30,10 +31,11 @@ const foothold = {
     const col = colOf(x) - it.land.col0
     if (!h) return null
     if (it.whose !== h || (!it.on && !h.ground)) return below(it, w, h, col, x)
-    if (it.on?.col === col) return yOf(it, it.on, x)
+    if (it.on?.col === col) return under(it, w, h, it.on, x)
     for (const way of [-1, 1]) {
       const next = it.next[way]
-      if (next && next.col === col && (it.on || (x - next.edge) * way >= 0)) return yOf(it, next, x)
+      if (next && next.col === col && (it.on || (x - next.edge) * way >= 0))
+        return under(it, w, h, next, x)
     }
     return null
   },
@@ -47,6 +49,13 @@ const foothold = {
 }
 
 const yOf = (it, stroke, x) => it.paper.heightOf(stroke, x, depthOf)
+
+// Coming off a roof that falls to the right she still has it at her back, and that holds her a pixel higher than
+// the stroke that begins there.
+function under(it, w, h, stroke, x) {
+  const y = yOf(it, stroke, x)
+  return stroke.kind === falling && !fits(w, h, x, y) && fits(w, h, x, y - 1) ? y - 1 : y
+}
 
 // In the air she draws nothing. The next stroke at or below her feet catches her.
 function below(it, w, h, col, x) {
@@ -216,6 +225,8 @@ export function line({ at, drawn = [] }) {
     },
     step(land, w) {
       if (w.hero) busy(land.state.foot, w, w.hero)
+      // Whatever sits on a line stays on it, however far off she is.
+      lay(land.state.foot, w)
     },
     // As large as the sheet with both its sides: it is always about her.
     things: {

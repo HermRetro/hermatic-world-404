@@ -62,6 +62,8 @@ function chalked(b, land, u, v, x, y, tones) {
 
 // ---- the leaf
 
+/** So much of the picture's height the bar with the coins takes. */
+const bar = 0.11
 const margin = { side: 12, top: 14, foot: 16 }
 const paper = ['#fffdf2', '#f4efdf', '#d3cdc2']
 
@@ -88,7 +90,12 @@ const pencil = still(20, 26, ({ d }) => {
 export function paintLeaf(b, { land, w, t, ox, oy, W, H }, desk) {
   const { cell, across: seen, w: long, h: high } = measures(W, H)
   const from = Math.max(0, Math.min(wide - seen, Math.round(desk.view - seen / 2)))
-  const [x, y] = [ox + ((W - long) >> 1), oy + Math.max(18, ((H - high) >> 1) - 70) + desk.rise]
+  const [x, y] = [
+    ox + ((W - long) >> 1),
+    oy + Math.max(Math.round(H * bar) + margin.top, ((H - high) >> 1) - 70) + desk.rise,
+  ]
+  // For whoever touches it, see finger.js.
+  desk.lies = { x: x - ox, y: y - oy, cell, from, seen }
   const { book } = land.state
   const { leaf } = land.kept
   const [l, top, wideAll, highAll] = [

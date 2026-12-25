@@ -40,8 +40,9 @@ const kind = {
   step(it, w, dt) {
     const h = w.hero
     const { kept, state } = it.land
-    // One thing at a time: the squares of the sky go first, and whoever wades through the ink.
-    const free = !(state.scraps?.whole > 0) && !state.waders?.walk
+    // One thing at a time: the squares of the sky go first, whoever wades through the ink, and the light behind
+    // the paper.
+    const free = !(state.scraps?.whole > 0) && !state.waders?.walk && !state.beyond?.light.comes
     const calm = h && free && h.x > fold && state.idle > after && kept.drawn !== whole
     if (calm && it.at === null) it.at = nearest(it.land, h)
     if (it.at === null) return

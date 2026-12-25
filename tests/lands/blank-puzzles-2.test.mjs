@@ -287,11 +287,14 @@ test('One walk without a gap passes all eighteen windows and ends at the sill, a
   run('down', 300)
   assert.ok(h.sit > 0)
   let nearest = Infinity
+  let sky = 0
   for (let n = 0; n < 40 && !w.on(land, 'came'); n++) {
     run('down', 60)
+    if (state.little.visit) sky = Math.max(sky, state.scraps.whole)
     if (state.little.there) nearest = Math.min(nearest, state.little.px - h.x)
   }
   assert.ok(w.on(land, 'came'))
+  assert.equal(sky, 0, 'the squares of the sky wait until the visitor has gone')
   assert.ok(nearest > 5 * 16, 'came as near as ' + nearest)
   run('down', 2400)
   assert.ok(!state.little.visit)
@@ -346,6 +349,27 @@ test('What she draws in the book stands on the sheet, and she can walk on it on 
   assert.ok(land.kept.leaves.length > 10)
   assert.equal(world.again().state.shown[2 * 28 + 27], 1)
   assert.ok(!w.on(land, 'chair'))
+})
+
+test('A finger on the leaf draws: the first square decides, and a quick stroke has no gaps', () => {
+  const world = stand(116.5, 56)
+  const { state, run } = world
+  run('', 40)
+  run('use', 2)
+  run('', 60)
+  const { desk, book } = state
+  desk.lies = { x: 0, y: 0, cell: 10, from: 0, seen: 28 }
+  const touch = (...all) => {
+    desk.touches.push(...all.map(([u, v], n) => ({ u, v, begins: !n })), { lifts: true })
+    run('', 4)
+  }
+  touch([10, 4], [15, 4])
+  for (let u = 10; u <= 15; u++) assert.ok(book.has(0, u, 4), 'square ' + u)
+  // Begun on a filled square it clears.
+  touch([12, 4], [13, 4])
+  assert.deepEqual([book.has(0, 11, 4), book.has(0, 12, 4), book.has(0, 13, 4)], [true, false, false])
+  touch([28, 11])
+  assert.equal(world.land.kept.leaf, 1)
 })
 
 test('A square on the open leaf holds her in front and behind, and a corner is no step', () => {

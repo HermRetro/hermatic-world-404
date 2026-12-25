@@ -33,7 +33,6 @@ export const look = {
   life(ctx, scene) {
     const b = brush(ctx)
     paintCords(b, scene)
-    paintPainter(b, scene)
     // Whatever is in the paper or behind it, before all that lies on it.
     paintMoth(b, scene)
     paintFarLine(b, scene)
@@ -41,6 +40,8 @@ export const look = {
     paintWindows(b, scene)
     paintWing(b, scene)
     paintScraps(b, scene)
+    // The seat hangs before the squares, or they would lie on it.
+    paintPainter(b, scene)
     paintPicture(b, scene)
     paintSmall(b, scene)
     paintBeyond(b, scene)

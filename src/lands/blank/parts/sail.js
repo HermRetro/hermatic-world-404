@@ -12,8 +12,8 @@ const landing = { x: 70, y: 238 }
 // It sways like a leaf: three swings of this many pixels to each side.
 const swings = 3
 const broad = 60
-/** Left alone it takes 14 seconds. With a direction held it is three times as fast. */
-const slow = 14
+/** Left alone it takes 11 seconds. With a direction held it is three times as fast. */
+const slow = 11
 const hurried = 3
 
 const sheet = still(48, 16, (b) => {

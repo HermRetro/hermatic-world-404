@@ -30,10 +30,12 @@ const cells = figure.flatMap((row, v) =>
   [...row].flatMap((one, u) => (one === '.' ? [] : [[stands.col + u, stands.row + v, one === 'o']])),
 )
 /** The part of the sky that comes apart, in front; behind it is the same turned over. Beside the Nought it is
- * narrower, and none hangs before the boards. */
-const frayed = { left: sheet.right, wide: 9, beside: 3, top: 10, tall: 27, nought: 27 }
+ * narrower, and it ends above the sill, so that no board looks as if it were missing. */
+const frayed = { left: sheet.right, wide: 9, beside: 3, top: 10, tall: 24, nought: 27 }
 const planks = { left: 160, right: 186, top: 34, bottom: 42 }
 const after = 8
+/** So long they stay at home after the visitor to the sill has gone, in seconds. */
+const rests = 20
 /** A square needs so long for its way, and the last starts so much later than the first. */
 const [travels, apart] = [1.5, 2.6]
 const turn = 9
@@ -56,18 +58,22 @@ const scraps = cells.map(([col, row, face], n) => {
 const kind = {
   always: true,
   start(it) {
-    it.whole = 0
+    it.whole = it.rests = 0
     it.land.state.scraps = it
   },
   step(it, w, dt) {
     const h = w.hero
-    const { idle } = it.land.state
+    const { idle, little } = it.land.state
     const col = h && (h.x - it.land.left) / size
     // From the other end one sees it from behind.
     const front = h && (h.x < fold ? 2 * sheet.left - col : col)
     const row = h && (h.y - it.land.top) / size
+    // Somebody is on the way to her along the line: then the sky keeps back.
+    if (little?.visit) it.rests = rests
+    else it.rests = Math.max(0, it.rests - dt)
     const calls =
       idle > after &&
+      !it.rests &&
       front > planks.left &&
       front < planks.right &&
       row > planks.top &&

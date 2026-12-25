@@ -40,11 +40,12 @@ const full = (w, h) =>
   w.gear.tools.umbrella.open > 0.5
 const busy = (w, h) => !!h.sit || full(w, h)
 
-// Lifted it stands over her head, a little to where she looks.
+// Lifted it stands on her hand, over her head, a little to where she looks.
+const lifts = 27
+/** From the ring of the lantern to its foot. */
+const high = 19
 function place(it, w, h) {
-  const u = ease(it.raised)
-  const [x, y] = busy(w, h) ? [9, -21] : [13, -21]
-  return { x: h.x + h.dir * (x - 6 * u), y: h.y + y - 27 * u }
+  return { x: h.x + h.dir * (busy(w, h) ? 9 : 13), y: h.y - 21 - lifts * ease(it.raised) }
 }
 
 const kind = {
@@ -147,7 +148,9 @@ const held = {
     if (!it.on || w.time - it.donned < dressing / 4) return
     const { x, y } = place(it, w, h)
     const { front } = hands(h)
-    const [a, c] = busy(w, h) ? [x, y] : [front.x, front.y]
+    const u = ease(it.raised)
+    // It hangs from her hand, and lifted it stands on it.
+    const [a, c] = busy(w, h) ? [x, y] : [front.x, front.y - high * u]
     lantern(b, a, c - 1, it.steady ? 1 : 0.5, flicker(w, t))
   },
 }

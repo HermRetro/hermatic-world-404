@@ -131,7 +131,9 @@ const kind = {
   paint(it, b, w, t) {
     const dash = (x, y, v, long) => {
       b.d(ink, x, y + v, 1, long)
-      b.d('#8f8c94', mirror(x) - 1, y + v, 1, long)
+      // Behind there is a slope where in front it falls on.
+      const u = mirror(x) - 1
+      if (!w.plane.filled(u, y + v, y + v + long)) b.d('#8f8c94', u, y + v, 1, long)
     }
     for (const one of it.drops) {
       const [x, y] = [Math.round(one.x), Math.round(one.y)]

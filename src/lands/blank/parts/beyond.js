@@ -7,7 +7,7 @@
 import { done } from '../../kit/parts/finds/done.js'
 import { at } from '../../kit/place.js'
 import { across, down, fold, stamp } from '../look/places.js'
-import { girl, round } from '../look/shade.js'
+import { cloaked, girl, round } from '../look/shade.js'
 
 /** The place of the bench behind; in front it is as far from the fold on the other side. */
 export const bench = { x: across(74) + 8, y: down(37) }
@@ -91,10 +91,7 @@ function paintLight(it, b, w) {
   const goes = it.gait > 0 && !w.reduced
   const hop = goes && Math.floor(it.gait * 6) % 2
   // Meeting her eyes takes a turn of the head: until then it looks where it goes.
-  girl(b, x, y - hop, it.lifted > 0.5 ? 'cloakLift' : 'cloak', it.met ? dir : 1, '#8f8c94')
-  const [u, v] = it.lifted > 0.5 ? [x + dir * 5, y - 44] : [x + 12, y - 16]
-  b.d('#ffcc87', u - 3, v - 3, 7, 7)
-  b.d('#fffdf2', u - 1, v - 1, 3, 3)
+  cloaked(b, x, y - hop, it.lifted > 0.5, it.met ? dir : 1)
 }
 
 // ---- behind: her own shadow

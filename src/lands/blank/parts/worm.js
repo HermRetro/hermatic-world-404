@@ -15,16 +15,22 @@ import {
   stamp,
   windows,
 } from '../look/places.js'
+import { bench } from './beyond.js'
 import { everywhere } from './everywhere.js'
 
 /** So long it waits, in seconds, then gnaws, then looks. */
 const [waits, gnaws, looks] = [5, 1.8, 6]
 /** The sheet keeps so many holes; then it finds the paper too thin. */
 const most = 9
+/** The middle of the bench, in columns. */
+const seat = colOfX(2 * fold - bench.x)
 /** Beside her, at the height of her eyes. */
 const [aside, up] = [34, 24]
 
 const idle = (land) => land.state.idle ?? 0
+/** Whoever stands behind the paper, or comes along on it, is not disturbed. */
+const company = ({ state }) =>
+  state.beyond?.light.comes || state.beyond?.shadow.comes || state.little?.visit
 const mirror = (x) => 2 * fold - x
 const placeOf = (n) => ({ x: fold + (n % 1200), y: down(0) + Math.floor(n / 1200) })
 // A hole is known by its name in the save: what the land itself may keep is full of lines and leaves.
@@ -43,6 +49,8 @@ function edible(w, x, y) {
     col > left - 0.6 && col < right + 0.6 && row > top - 0.6 && row < bottom + 0.6
   if (within(picture.left, picture.top, picture.right, picture.bottom)) return false
   if (within(stamp.left, stamp.top, stamp.right, stamp.bottom)) return false
+  // The two who meet at the bench stand there.
+  if (within(seat - 4, 33, seat + 4, 37)) return false
   if (Object.values(windows).some(([c, r]) => within(c, r, c + pane.wide, r + pane.tall))) return false
   return !w.plane.filled(x, y - 8, y + 8) && !w.plane.filled(mirror(x), y - 8, y + 8)
 }
@@ -74,7 +82,7 @@ const kind = {
     const h = w.hero
     const long = idle(it.land)
     if (!it.at) {
-      if (long > waits) begin(it, w, h)
+      if (long > waits && !company(it.land)) begin(it, w, h)
       return
     }
     it.since += dt
