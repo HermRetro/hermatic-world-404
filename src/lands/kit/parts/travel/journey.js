@@ -59,7 +59,7 @@ function travel(car, w, h, input, dt) {
   const { trip } = car
   if (h.rewound !== trip.rewound) return woundBack(car, w, h)
   // Far from its land nothing else would wake it.
-  if (!w.awake.includes(car)) w.awake.push(car)
+  if (!w.awake.includes(car)) w.rouse(car)
   h.trail.length = 1
   h.lastFloor = h.y - 1
   trip.spent += dt

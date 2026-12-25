@@ -103,6 +103,8 @@ function* inAir(air) {
     if (!has(airs, air)) yield 'there is no air ' + air + meant(air, Object.keys(airs))
     return
   }
+  // What it may say while the game runs is for the ears.
+  if (typeof air === 'function') return
   for (const [name] of air?.small ?? []) if (!sings(name)) yield 'in its air ' + noVoice(name)
 }
 function* inMusic(music) {
@@ -119,7 +121,8 @@ function* inSound({ like, air, steps = {} } = {}) {
   yield* inAir(air)
   const { pages = {}, ...everywhere } = steps
   for (const under of [everywhere, ...Object.values(pages)].flatMap((one) => Object.values(one)))
-    if (!has(voices, 'step ' + under)) yield 'nobody hears steps on ' + under
+    // A ground that swallows her steps says false.
+    if (under !== false && !has(voices, 'step ' + under)) yield 'nobody hears steps on ' + under
 }
 
 /** The same for what a land and its rooms say about their air, their music and the ground under her feet. */

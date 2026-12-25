@@ -27,23 +27,29 @@ import { caplamp } from './caplamp.js'
  */
 export function createGear(w) {
   const tools = [carry(w), stick(w), handheld(w), cable(w), umbrella(w), caplamp(w)]
-  const first = (name, ...args) => {
+  // Asked many times in every step: three places for what comes along instead of a list each time.
+  const first = (name, a, b, c) => {
     for (const tool of tools) {
-      const answer = tool[name]?.(...args)
+      const answer = tool[name]?.(a, b, c)
       if (answer) return answer
     }
     return null
   }
-  const every = (name, ...args) => {
-    for (const tool of tools) tool[name]?.(...args)
+  const every = (name, a, b, c) => {
+    for (const tool of tools) tool[name]?.(a, b, c)
   }
+  const lamps = tools.filter((tool) => tool.lights)
   return {
     tools: Object.fromEntries(tools.map((tool) => [tool.name, tool])),
     has: (name) => w.found.has('gear:' + name),
     give: (name) => w.found.add('gear:' + name),
     press: (h, input, dt) => !!first('press', h, input, dt),
     use: (h) => !!first('use', h),
-    weight: (h) => Math.min(1, ...tools.map((tool) => tool.weight?.(h) ?? 1)),
+    weight(h) {
+      let least = 1
+      for (const tool of tools) least = Math.min(least, tool.weight?.(h) ?? 1)
+      return least
+    },
     full: () => !!first('full'),
     prompt: (h) => first('prompt', h),
     forces: (h, input, dt) => every('forces', h, input, dt),
@@ -54,6 +60,6 @@ export function createGear(w) {
     glass: (b, t, ctx) => every('glass', b, t, ctx),
     shift: (dx, came) => every('shift', dx, came),
     drop: (h, why) => every('drop', h, why),
-    lights: () => tools.flatMap((tool) => tool.lights?.() ?? []),
+    lights: () => lamps.flatMap((tool) => tool.lights()),
   }
 }
