@@ -243,16 +243,6 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     if (Math.abs(h.x - around.x) > 160 || Math.abs(h.y - around.y) > 160) gather(h)
   }
 
-  // What is near her, and again whenever she has gone some way from there: she may run a long way in one try.
-  let around = null
-  function gather(at) {
-    around = { x: at.x, y: at.y }
-    w.boxes = stages[stage].boxes.filter((b) => close(b, at))
-  }
-  function gone(h) {
-    if (Math.abs(h.x - around.x) > 160 || Math.abs(h.y - around.y) > 160) gather(h)
-  }
-
   function enter(one, at) {
     stage = one.n
     legs.take(one.falls)
