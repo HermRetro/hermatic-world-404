@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { open } from '../helpers/land.mjs'
+import def from '../../src/lands/overflow/index.js'
+import { less, number, write } from '../../src/lands/overflow/parts/number.js'
+import { dot } from '../../src/lands/overflow/parts/dot.js'
+
+// Puzzles 1 to 5. Columns and rows are the land's, a row is that of a floor.
+const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row })
+const colOf = (x) => Math.floor((x - def.at[0]) / 16)
+const rowOf = (y) => Math.round((y - def.at[1]) / 16)
+const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
+const start = (col, row, more) => {
+  const world = open('overflow', { ...at(col, row), ...more })
+  world.run('', 30)
+  return world
+}
+/** Puts something loose of the kit down in the air over a square. */
+const throwIn = ({ w, land }, spec, col, row) => w.add(land, { ...spec, ...at(col, row) })
+
+// ---- 1, The Three
+
+test('1: three landings on the Three, and she is in the sea', () => {
+  const { h, run, thing } = start(96, 55)
+  const three = thing('three')
+  assert.ok(run('left', 90, () => h.x < at(93, 0).x))
+  run('', 60)
+  assert.equal(rowOf(h.y), 56, where(h))
+  assert.equal(three.digits, '3', 'walking about on it is nothing')
+  for (const left of ['2', '1', '0']) {
+    run('jump', 30)
+    assert.ok(run('', 200, () => three.digits === left), left)
+    run('', 30)
+  }
+  assert.ok(run('', 400, () => h.swimming))
+})
+
+test('1: from the rope below three knocks with the head open it, and it counts back when she is gone', () => {
+  const { h, run, thing } = start(93, 66)
+  const three = thing('three')
+  Object.assign(h, at(93, 61))
+  run('up', 8)
+  assert.ok(h.hold, 'she has the rope')
+  assert.ok(run('up', 600, () => three.shown[0] !== '3'), 'climbing against it knocks')
+  assert.ok(run('up', 900, () => h.y < at(0, 57).y), where(h) + ' ' + three.digits)
+  run('left+jump', 20)
+  run('left', 60)
+  assert.equal(rowOf(h.y) <= 56, true, where(h))
+  assert.ok(run('', 3000, () => three.digits === '3'))
+})
+
+// ---- 3, A hundred
+
+test('3: a hundred less one is ninety-nine, and with a dot there are two numbers', () => {
+  assert.equal(less('100', null, 0), '099')
+  assert.equal(less('100', null, 2), '099')
+  assert.equal(less('000403', null, 5), '000402')
+  assert.equal(less('000404', 3, 1), '000304')
+  assert.equal(less('000404', 3, 5), '000403')
+  assert.equal(less('000004', 3, 1), '000004')
+})
+
+test('3: she leaps the noughts, lands on the 1 and is gone, down to the counter', () => {
+  const { h, run, thing } = start(83, 51)
+  run('left', 60, () => h.x < at(81, 0).x)
+  run('left+jump', 50)
+  run('left', 40, () => h.ground)
+  assert.equal(thing('hundred').digits, '099')
+  run('', 40)
+  assert.ok(run('', 400, () => h.ground && rowOf(h.y) >= 67), where(h))
+  assert.ok(colOf(h.x) >= 71 && colOf(h.x) <= 75, where(h))
+})
+
+test('3: something thrown on the 1 makes lids of the noughts, and she walks to the cliff', () => {
+  const world = start(83, 51)
+  const { h, run, thing } = world
+  const cup = throwIn(world, dot({}), 73, 46)
+  run('', 160)
+  assert.equal(thing('hundred').digits, '099')
+  assert.ok(rowOf(cup.y) > 54, 'what was thrown has gone down')
+  run('left', 160, () => h.x < at(75, 0).x + 4)
+  assert.equal(rowOf(h.y), 51, where(h))
+  run('left+jump', 40)
+  assert.ok(run('left', 60, () => h.ground))
+  assert.ok(colOf(h.x) <= 71 && rowOf(h.y) <= 51, where(h))
+})
+
+test('3: from the cliff the 1 carries whoever only walks, and one leap leads over the noughts', () => {
+  const { h, run, thing } = start(70, 51)
+  run('right', 120, () => h.x > at(74, 0).x + 2)
+  assert.equal(rowOf(h.y), 51)
+  run('right+jump', 50)
+  run('right', 60, () => h.ground)
+  assert.equal(where(h).split(',')[1], '51', where(h))
+  assert.ok(colOf(h.x) >= 81)
+  assert.equal(thing('hundred').digits, '100')
+})
+
+test('3: whoever is among the noughts when they would shut is not caught by them', () => {
+  const { w, h, run, thing } = start(83, 51)
+  const hundred = thing('hundred')
+  run('left', 60, () => h.x < at(80, 0).x)
+  assert.ok(run('', 60, () => h.y > at(0, 53).y))
+  write(hundred, w, '099')
+  run('', 200)
+  assert.ok(!h.rewound)
+  assert.equal(rowOf(h.y), 54, 'she stands on the board under them')
+  assert.equal(hundred.shown[2], '0', 'and the last one stays open above her')
+  run('left', 60)
+  run('', 60)
+  assert.equal(hundred.shown.join(''), '099')
+  assert.equal(rowOf(h.y), 57, where(h))
+})
+
+test('3: with ninety-nine shut above her she waits in the pocket until it has counted back', () => {
+  const { w, h, run, thing } = start(77, 57)
+  const hundred = thing('hundred')
+  write(hundred, w, '099')
+  run('', 60)
+  assert.deepEqual(hundred.shown.join(''), '099')
+  assert.ok(run('', 3200, () => hundred.shown.join('') === '100'))
+  run('right', 30, () => colOf(h.x) >= 79)
+  run('jump', 45)
+  run('', 60)
+  assert.equal(where(h), '79,54')
+  run('right+jump', 45)
+  assert.ok(run('right', 60, () => h.ground))
+  assert.ok(colOf(h.x) >= 81 && rowOf(h.y) <= 52, where(h))
+})
+
+test('A dot laid between two slabs makes two numbers, survives a save and can be taken out again', () => {
+  const world = start(70, 51)
+  const { w, h, run, thing } = world
+  const hundred = thing('hundred')
+  run('right', 120, () => h.x > at(74, 0).x)
+  run('', 10)
+  const ball = throwIn(world, dot({}), 74, 48)
+  w.gear.tools.carry.lift(ball)
+  run('', 5)
+  assert.equal(w.target(h)?.label, 'Set in')
+  run('use', 1)
+  run('', 80)
+  assert.equal(hundred.dot, 0)
+  assert.ok(!w.carried)
+  assert.equal(w.target(h)?.label, 'Take')
+  run('use', 1)
+  assert.equal(w.carried?.what, 'dot')
+  assert.equal(hundred.dot, null)
+})
+
+test('A number that keeps is as it was after a save, with its dot', () => {
+  const { w, land } = start(70, 51)
+  const it = w.add(land, { ...number({ id: 'try', digits: '000403', keeps: 'try' }), ...at(20, 30) })
+  write(it, w, '000402')
+  it.dot = 3
+  write(it, w, '000401')
+  assert.equal(land.kept.try, '0004.01')
+  w.begin(it)
+  assert.equal(it.digits, '000401')
+  assert.equal(it.dot, 3)
+})
