@@ -4,7 +4,7 @@ export const people = {
   // From waterworks/ren-down. On his shelf until puzzle 5.4, then in the Swing, then on the Isle.
   ren: {
     // First arrival, their heads nearly touching. Allow for never having met upstairs.
-    first: ['Blub. Sorry. Helmet.', "You're upside down.", "Don't worry. It suits you."],
+    first: ['Oh, hello. Mind the bubbles.', "You're upside down.", "Don't worry. It suits you."],
     // At the shelf, with the rug still in place.
     door: ["There's a door here somewhere.", 'I can feel the draught.'],
     // Repeat visit to the shelf before the arch opens.
@@ -19,7 +19,7 @@ export const people = {
     // Third ring, as they fall past each other.
     passing: 'Evening.',
     // First minute of underside/door, in the middle of the Swing.
-    swing: "I'm in the middle of something.",
+    swing: "One moment. I'm going past.",
     // First talk at fire E on the Isle.
     isle: ['Found it. Opens downwards.', 'They often do.'],
     isleAgain: "I was standing on it. That's how doors stay shut.",
@@ -136,6 +136,10 @@ export const prints = {
   ticket: '186',
   // Small print on the same ticket, upside down relative to the digits.
   ticketFine: 'this way up',
+  // Read with the drawing on the shelf, not printed on the ticket.
+  ticketShows:
+    'A ticket with notched edges. A duck lies on its back above 186. ' +
+    'The small print reads "this way up" upside down.',
   // Cast into the iron of the moon's hoop.
   hoop: 'LADIES',
   // Mr. Nobody dives. The third judge holds a turned nine.
