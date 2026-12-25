@@ -504,3 +504,25 @@ test('the house on the stud is a way into Bell Rock, and its bell is answered on
   hold('left', 2)
   assert.ok(col(h) < 126, 'out at ' + col(h) + ',' + floor(h))
 })
+
+test('something large goes by behind the gulf, once in a long while, and shies at a bang', () => {
+  const { w, hold, thing, say } = harbour([102, 41])
+  const it = thing('swimmer')
+  hold('', 8)
+  assert.ok(!it.pass)
+  assert.ok(hold('', 4, () => it.pass))
+  hold('', 5)
+  w.noise('thud', it.x, it.y)
+  it.kind.hear(it, w, { name: 'thud' })
+  hold('', 3)
+  assert.ok(it.pass.sunk > 0.5)
+  hold('', 60)
+  assert.ok(!it.pass && it.lull > 200, 'and then not for minutes')
+  // While it goes by it can be called, and then it comes itself.
+  it.lull = 0
+  hold('', 1)
+  assert.ok(it.pass)
+  say(it, { thing: 'she', except: true, act: 'come' })
+  hold('', 0.1)
+  assert.ok(!it.pass && it.phase === 'comes')
+})

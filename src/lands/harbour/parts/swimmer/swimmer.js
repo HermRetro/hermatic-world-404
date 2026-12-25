@@ -6,6 +6,7 @@ import { toward } from '../../../kit/parts/machinery.js'
 import { size } from '../../../kit/tiles.js'
 import { backAt, house, long, pane, put } from './body.js'
 import { begin, away, whiteness } from './way.js'
+import * as passing from './passing.js'
 
 // The one without a flag. It comes when everything is called but one thing, lies down beside the Crown and waits
 // there until the words are taken down and nobody is on its back. Its picture behind the towers is painted with the
@@ -68,6 +69,7 @@ const kind = {
     it.wanted = it.heard = false
     it.way = null
     it.land.state.swimmer = it
+    passing.start(it)
   },
   // Only what is called by what it is not. There is no other word for it.
   obey(it, w, { except, act, turned }) {
@@ -83,7 +85,9 @@ const kind = {
   unsaid(it) {
     it.wanted = false
   },
+  hear: passing.hear,
   step(it, w, dt) {
+    passing.step(it, w, dt)
     does[it.phase](it, w, dt)
     const h = w.hero
     const inside = h.x > it.sx + house.left + 6 && h.x < it.sx + house.right - 6 && on(it, h)
@@ -118,7 +122,7 @@ function lookout(b, it, x, y, scale, w, t) {
   const [u, v] = [R(x) + at(pane.x), R(y) + at(pane.y)]
   const [wide, tall] = [Math.max(3, at(pane.w)), Math.max(3, at(pane.h))]
   // From far away it is only a light, and it grows.
-  const open = it.phase === 'comes' && scale < 1 ? 1 : it.blind
+  const open = scale < 1 ? 1 : it.blind
   const sill = open * tall
   b.d('#ffcc87', u, v + tall - sill, wide, sill)
   b.d('#fff3bb', u, v + tall - sill, wide, Math.min(sill, Math.max(1, at(4))))
@@ -168,9 +172,10 @@ function sitting(b, x, y) {
 }
 
 /** Paints it behind everything the land is built of, as long as it is anywhere at all. */
-export function farSwimmer(ctx, { w, t, land }, b) {
+export function farSwimmer(ctx, scene, b) {
+  const { w, t, land } = scene
   const it = land?.state.swimmer
-  if (!it || it.phase === 'away') return
+  if (!it || (it.phase === 'away' && !it.pass)) return
   const draw = (scale, x, y, alpha) => {
     if (alpha <= 0) return
     ctx.save()
@@ -179,6 +184,11 @@ export function farSwimmer(ctx, { w, t, land }, b) {
     put(ctx, 'whole', x, y, scale)
     lookout(b, it, x, y, scale, w, t)
     ctx.restore()
+  }
+  if (it.pass) {
+    const [x, y, scale, alpha] = passing.placeOf(it, scene)
+    const wave = w.reduced ? 0 : 5 * Math.sin(t * 0.45)
+    return draw(scale, R(x), R(y + wave), alpha)
   }
   const [X, Y] = home(it)
   const age = w.time - it.since
