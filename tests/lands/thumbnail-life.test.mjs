@@ -255,7 +255,11 @@ test('Whoever brought the letter may look through the upper pair of spectacles',
 })
 
 test('In the smallest room hangs the world, and it can be held closer', () => {
-  const one = stand(178, 40)
+  // Until the block over it has given in nobody sees that there is anything.
+  const before = stand(178, 40)
+  assert.equal(before.sharp(178, 40), false)
+  const one = stand(178, 40, { found: ['on:thumbnail/stamps'] })
+  assert.ok(one.sharp(178, 40))
   const strip = one.thing('world-strip')
   one.press()
   assert.equal(strip.near, 1)
@@ -269,6 +273,20 @@ test('A window in the cliff answers the light of the canopy, once', () => {
   const two = stand(196, 51, { found: ['on:canopy/beam'] })
   two.run('', 30)
   assert.notEqual(two.thing('cliff-window').since, null)
+})
+
+test('In the dark she walks from the slope down into the gallery on her feet', () => {
+  const one = stand(84, 35, { kept: { lamps: '' } })
+  assert.ok(one.to(93, '', 12), where(one.h))
+  assert.ok(!one.h.low)
+})
+
+test('In the dark the bats hang under the rock and not in it', () => {
+  const one = stand(66, 62)
+  for (const { x, y } of one.thing('bats').roosts[0].spots) {
+    assert.ok(!one.w.plane.filled(x, y + 2, y + 6), x + ',' + y)
+    assert.ok(one.w.plane.filled(x, y - 4, y), x + ',' + y)
+  }
 })
 
 // ---- Luz

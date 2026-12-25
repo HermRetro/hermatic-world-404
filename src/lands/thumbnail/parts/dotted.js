@@ -13,20 +13,26 @@ const R = Math.round
 /** Whether there is light where a thing stands, so that it is as it was drawn. The old view has no dots. */
 export const clear = (w, it, up = 6) => !!w.inHandheld || w.plane.pageAt(it.x, it.y - up) === 'now'
 
+// How much of a dot is drawn.
+function filled(data, wide, from, to) {
+  let n = 0
+  for (let y = from[1]; y < to[1]; y++)
+    for (let x = from[0]; x < to[0]; x++) if (data[(y * wide + x) * 4 + 3] >= 128) n++
+  return n / ((to[0] - from[0]) * (to[1] - from[1]))
+}
+
 // The mean of what was drawn there, without the dark line round it.
 function mean(data, wide, from, to) {
   const sum = [0, 0, 0]
-  let [full, bright] = [0, 0]
+  let bright = 0
   for (let y = from[1]; y < to[1]; y++)
     for (let x = from[0]; x < to[0]; x++) {
       const i = (y * wide + x) * 4
       if (data[i + 3] < 128) continue
-      full++
       if (data[i] + data[i + 1] + data[i + 2] < 130) continue
       bright++
       for (const n of [0, 1, 2]) sum[n] += data[i + n]
     }
-  if (full * 5 < (to[0] - from[0]) * (to[1] - from[1]) * 2) return null
   return bright ? 'rgb(' + sum.map((one) => R(one / bright)).join(',') + ')' : '#2a2542'
 }
 
@@ -42,17 +48,25 @@ export function dotted(w, h, paint, n = dot) {
     const { data } = fine.getContext('2d').getImageData(0, 0, w, h)
     const ctx = coarse.getContext('2d')
     // Dots are counted from the ground upwards and from the middle outwards.
-    for (let y = h; y > 0; y -= n)
+    for (let y = h; y > 0; y -= n) {
+      const line = []
       for (let x = (w >> 1) % n ? ((w >> 1) % n) - n : 0; x < w; x += n) {
         const [from, to] = [
           [Math.max(0, x), Math.max(0, y - n)],
           [Math.min(w, x + n), y],
         ]
-        const tone = mean(data, w, from, to)
-        if (!tone) continue
-        ctx.fillStyle = tone
-        ctx.fillRect(x, y - n, n, n)
+        line.push({ x, from, to, part: filled(data, w, from, to) })
       }
+      // A foot too narrow for a dot has one all the same, or the rest of the thing would float.
+      const most = Math.max(...line.map((one) => one.part))
+      const least = y === h && most > 0 ? Math.min(0.4, most) : 0.4
+      const foot = line.find((one) => one.part === most)
+      for (const one of line) {
+        if (one.part < least || (most < 0.4 && one !== foot)) continue
+        ctx.fillStyle = mean(data, w, one.from, one.to)
+        ctx.fillRect(one.x, y - n, n, n)
+      }
+    }
     return [coarse, fine]
   }
   return (ctx, x, y, sharp) => {
@@ -97,9 +111,10 @@ export const inLight = (thing) => ({
 
 /**
  * An animal of the kit as the land has it: in light it is one, in the dark a few squares that do the same.
- * `steps` are one or two pictures of it for `squares`, of which it takes turns while it moves.
+ * `steps` are one or two pictures of it for `squares`, of which it takes turns while it moves. `roost(it)` says
+ * where they hang from the roof, one square each, or nothing while they fly.
  */
-export function inDots(animal, steps, tones, { up = 6, n = dot } = {}) {
+export function inDots(animal, steps, tones, { up = 6, n = dot, roost = null } = {}) {
   const { kind } = animal
   const only = (hook) => hook && ((it, b, w, t) => clear(w, it, up) && hook(it, b, w, t))
   return {
@@ -110,6 +125,8 @@ export function inDots(animal, steps, tones, { up = 6, n = dot } = {}) {
       paint(it, b, w, t) {
         if (it.away) return
         if (clear(w, it, up)) return kind.paint?.(it, b, w, t)
+        const hung = roost?.(it)
+        if (hung) return hung.forEach((one) => b.d(tones.a, R(one.x / 4) * 4 - n / 2, one.y + 1, n, n))
         const at = Math.floor((R(it.x) + R(it.y)) / 12)
         squares(b, steps[Math.abs(at) % steps.length], tones, it.x, it.y, it.dir || 1, n)
       },

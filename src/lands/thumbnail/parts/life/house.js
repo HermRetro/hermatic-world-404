@@ -101,8 +101,10 @@ const kind = {
     const down = age > 4.5 ? 0 : R(9 * Math.min(1, age * 3, (4.5 - age) * 3))
     const step = it.goes && !w.reduced ? (Math.floor(it.gait / 7) % 2 ? 1 : -1) : 0
     if (!clear(w, it)) {
-      const rows = [step > 0 ? 'ab' : 'ba', 'cd']
-      return squares(b, rows, { a: '#a45658', b: '#cf6a5d', c: '#c98446', d: '#84614f' }, it.x, it.y + down - 8, it.dir) // prettier-ignore
+      // Sitting down it has no legs, and walking one at a time.
+      const feet = down > 4 ? [] : [['l.', 'll', '.l'][step + 1]]
+      const rows = [step > 0 ? 'ab' : 'ba', 'cd', ...feet]
+      return squares(b, rows, { a: '#a45658', b: '#cf6a5d', c: '#c98446', d: '#84614f', l: '#ee9b68' }, it.x, it.y, it.dir) // prettier-ignore
     }
     b.ctx.save()
     b.ctx.translate(R(it.x), R(it.y))

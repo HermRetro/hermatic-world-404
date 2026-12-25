@@ -32,6 +32,9 @@ const dark = { a: '#4a4264', b: '#6d6389', c: '#ffcc87' }
 const white = { a: '#c5b6b1', b: '#f2dcc2', c: '#ed965b' }
 const green = { a: '#4d8a80', b: '#8fbf9a', c: '#fff3bb' }
 
+// Every other one of the colony, where it sleeps.
+const roost = (it) => it.mood !== 'fly' && it.roosts[it.side].spots.filter((_, n) => n % 2 === 0)
+
 const animals = [
   // In the west, where hardly anybody comes.
   at(40, 49, inDots(puffin({ id: 'puffin', range: 20 }), [['bc', 'ab']], white)),
@@ -50,7 +53,11 @@ const animals = [
   ),
   // Under the slope and over it.
   at(81, 31, inDots(hedgehog({ id: 'hedgehog', range: 20 }), [['ab'], ['ba']], brown)),
-  at(72, 56, inDots(bats({ id: 'bats', count: 7, over: [-150, 8] }), [['a.a.a.a']], dark, { up: -4 })),
+  at(
+    72,
+    58,
+    inDots(bats({ id: 'bats', count: 7, over: [-150, -24] }), [['a.a.a.a']], dark, { up: -4, roost }),
+  ),
   at(
     110,
     21,
@@ -109,7 +116,7 @@ const trifles = [
   at(45, 53, trifle('clock', { id: 'lawn-clock' })),
   at(59, 61, trifle('pot', { id: 'tunnel-pot' })),
   at(79, 61, trifle('shard', { id: 'tunnel-shard' })),
-  at(74, 62, trifle('mushroom', { id: 'tunnel-mushroom' })),
+  at(77, 61, trifle('mushroom', { id: 'tunnel-mushroom' })),
 
   at(73, 37, trifle('cairn', { id: 'slope-cairn' })),
   at(77, 33, trifle('shell', { id: 'slope-shell' })),
@@ -136,8 +143,8 @@ const trifles = [
 
   at(130, 55, answers({ id: 'sand-tap', word: 'Tap', noise: 'tumble', up: 10 })),
   at(139, 55, trifle('dial', { id: 'luz-dial', dy: -34, free: true })),
-  at(157, 69, trifle('pail', { id: 'cellar-pail' })),
-  at(152, 69, trifle('shard', { id: 'cellar-shard' })),
+  // Far from the thin wall, where E is for setting down the bottle.
+  at(140, 73, trifle('pail', { id: 'cellar-pail', dx: 4 })),
 
   at(178, 31, trifle('clock', { id: 'meadow-clock', dx: 8 })),
   at(180, 31, answers({ id: 'trough-tap', word: 'Tap', noise: 'drip', up: 8, dx: 8 })),
