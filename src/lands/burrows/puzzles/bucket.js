@@ -23,7 +23,7 @@ export const bucket = [
   // The way out. It gives as soon as somebody stands on it from above, and from then on a rope hangs there.
   at(122, 65, hatch({ when: 'pantry', style: 'wood' })),
   at(122, 64, looseBoard({ id: 'loose-board', sets: 'pantry', dx: 8 })),
-  at(122, 70, letdown({ long: 9, short: 6, sets: 'pantry', dx: 8 })),
+  at(122, 70, letdown({ long: 9, short: 6, sets: 'pantry', free: true, dx: 8 })),
   // Secret 17.
   at(128, 64, preserves({ dy: -6, dx: 6 })),
   at(124, 64, heightMarks(ages)),
