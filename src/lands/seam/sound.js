@@ -36,7 +36,7 @@ export function music(w, land) {
     mix: {
       lead: 1 - 0.95 * part,
       second: 0.12 + 0.88 * part,
-      floor: 0.35 + 0.4 * part,
+      floor: 0.18 + 0.32 * part,
       run: 0.3 + 0.7 * part,
     },
     room: part > 0.75 ? 'hall' : 'near',

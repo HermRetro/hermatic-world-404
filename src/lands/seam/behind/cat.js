@@ -70,7 +70,7 @@ const face = once(wide, high, (b) => {
 const lidOf = (it, w) => {
   // She shuts them slowly for whoever sits down. Everybody who has a cat knows what that means.
   const slow = it.greets > 0 ? smooth(Math.sin(Math.min(1, it.greets / 3) * Math.PI) * 1.4) : 0
-  const quick = !w.reduced && it.age % 6.3 < 0.18 ? 1 : 0
+  const quick = !w.reduced && it.age % 6.3 > 6.12 ? 1 : 0
   return Math.max(slow, quick)
 }
 
