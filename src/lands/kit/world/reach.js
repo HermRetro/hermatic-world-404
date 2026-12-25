@@ -37,11 +37,13 @@ export function reach(w) {
     }
   }
 
-  /** Collects everything solid that can move. */
+  /** Collects everything that can carry or stop her and may move. */
   w.gather = () => {
     w.boxes.length = 0
+    w.floors.length = 0
     for (const it of w.awake) {
       if (it === w.carried) continue
+      if (it.kind.floor) w.floors.push(it)
       const box = it.kind.box?.(it, w)
       if (!box) continue
       for (const one of [box].flat()) w.boxes.push({ ...one, thing: it, era: it.era })

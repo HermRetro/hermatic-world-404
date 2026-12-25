@@ -2,7 +2,7 @@ import { being, mood, since, luck, beat, blinks, breath, pleases, hasty, startli
 import { cast, hull, limb, sided } from './art.js'
 import { ink, plum, rose, peach, cream } from '../../../../art/brush.js'
 import { bring, heave, stand, stride, walkTo, face, footing } from '../../steer.js'
-import { shove } from '../../body.js'
+import { shove } from '../../boxes.js'
 
 const hide = ['#d48a59', '#98544e', '#6d3746', '#3b2743']
 const mane = ['#603449', '#472a3c', '#3b2743', '#2b2040']

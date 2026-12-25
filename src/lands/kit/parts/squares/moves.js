@@ -1,4 +1,4 @@
-import { boxFits } from '../../body.js'
+import { boxFits } from '../../boxes.js'
 
 const side = 16
 const R = Math.round

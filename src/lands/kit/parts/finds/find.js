@@ -1,7 +1,7 @@
 import { gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { plum, violet, rose, red, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
-import { boxFits } from '../../body.js'
+import { boxFits } from '../../boxes.js'
 import { clamp, drawingOf, lookOf } from './treasures.js'
 import { keep, aloft, glint } from './moment.js'
 

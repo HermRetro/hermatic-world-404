@@ -1,6 +1,6 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { cream } from '../../../../art/brush.js'
-import { boxFits, shove } from '../../body.js'
+import { boxFits, shove } from '../../boxes.js'
 
 const R = Math.round
 const fastest = 460

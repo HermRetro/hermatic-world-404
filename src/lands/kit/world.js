@@ -4,6 +4,7 @@ import { walk, footingAt, sense } from './body.js'
 import { rewind, remember } from './rewind.js'
 import { createGear } from './gear/index.js'
 import { bits } from './bits.js'
+import { kept } from './world/kept.js'
 import { light, dusk } from './world/light.js'
 import { moving } from './world/moving.js'
 import { reach } from './world/reach.js'
@@ -32,6 +33,8 @@ export function createWorld(outside) {
     // Which of the old cartridges she has found, by number.
     carts: new Set(),
     boxes: [],
+    // Curved ground, which only holds from one side. See `floors.js`.
+    floors: [],
     awake: [],
     pools: [],
     noises: [],
@@ -49,7 +52,7 @@ export function createWorld(outside) {
     event: undefined,
     reduced: false,
   }
-  for (const part of [things, signals, words, water, light, moving, reach, veils]) part(w)
+  for (const part of [kept, things, signals, words, water, light, moving, reach, veils]) part(w)
 
   w.gear = createGear(w)
   const flying = bits()

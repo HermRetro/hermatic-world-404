@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readdirSync } from 'node:fs'
 import { inspect } from 'node:util'
-import { lands } from '../../../src/lands/places.js'
+import { newGame } from '../../../src/game/index.js'
+import { lands as places } from '../../../src/lands/places.js'
+import { lands } from '../../../src/stream/rules.js'
 import { open } from '../../helpers/land.mjs'
 
 // What node:assert prints of both sides when they differ. Its diff takes memory by the square of
@@ -22,7 +24,7 @@ test('Printing a thing, a land or her never prints the world', async () => {
   const defs = await Promise.all(
     readdirSync(benches).map(async (file) => (await import(new URL(file, benches).href)).default),
   )
-  for (const def of [...lands.map(({ id }) => id), ...defs]) {
+  for (const def of [...places.map(({ id }) => id), ...defs]) {
     const { land, h, run } = open(def, { x: 0, y: 0 })
     h.x = land.left + 60
     h.y = land.top + 200
@@ -32,4 +34,35 @@ test('Printing a thing, a land or her never prints the world', async () => {
       assert.ok(lines < 2000, `${land.id} ${it.name ?? ''} is ${lines} lines long`)
     }
   }
+})
+
+const plot = Array.from({ length: 20 }, (_, r) => (r < 17 ? '.' : '#').repeat(40)).join('\n')
+const field = (id, more) => ({
+  id,
+  at: [-3280, 644],
+  look: {},
+  rooms: [{ at: [0, 0], map: plot }],
+  ...more,
+})
+
+test('A land keeps its values through a save, and only those that still make sense', () => {
+  const def = field('attic', { fresh: { turns: 0, order: 'abc', lamps: [false, false] } })
+  const first = open(def, { x: -3000, y: 900 })
+  assert.deepEqual(first.land.kept, { turns: 0, order: 'abc', lamps: [false, false] })
+  Object.assign(first.land.kept, { turns: 4, lamps: [true, false] })
+  const saved = JSON.parse(JSON.stringify(lands().keep(first.w)))
+
+  const again = lands().wake(newGame(), saved)
+  assert.deepEqual(again.keptOf('attic'), { turns: 4, order: 'abc', lamps: [true, false] })
+  assert.deepEqual(again.raise(def).kept, { turns: 4, order: 'abc', lamps: [true, false] })
+
+  saved.kept.attic = { turns: 'many', order: 7, lamps: [true, true], stray: 1 }
+  const odd = lands().wake(newGame(), saved)
+  assert.deepEqual(odd.raise(def).kept, { turns: 0, order: 'abc', lamps: [true, true] })
+})
+
+test('What a land nobody has raised had kept is written back unread', () => {
+  const saved = { found: [], seen: [], rest: null, kept: { faraway: { strokes: 'AAAA' } } }
+  const w = lands().wake(newGame(), saved)
+  assert.deepEqual(lands().keep(w).kept.faraway, { strokes: 'AAAA' })
 })

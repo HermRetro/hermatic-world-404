@@ -1,4 +1,5 @@
-import { fits, sense, shove, crouch, stature } from '../body.js'
+import { fits, sense, crouch, stature } from '../body.js'
+import { shove } from '../boxes.js'
 import { hands } from '../../stance.js'
 import { entrust, hand, release } from '../parts/loads/load.js'
 

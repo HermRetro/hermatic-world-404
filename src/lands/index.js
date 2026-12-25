@@ -16,7 +16,7 @@ export function wake(g, saved) {
   Object.defineProperty(w, 'game', { value: g })
   g.wild = w
   const names = (list) => (Array.isArray(list) ? list.filter((one) => typeof one === 'string') : [])
-  w.restore(names(saved?.found))
+  w.restore(names(saved?.found), saved?.kept)
   w.seen = new Set(names(saved?.seen))
   w.rest = saved?.rest ?? null
   w.raise(road)
@@ -24,7 +24,12 @@ export function wake(g, saved) {
 }
 
 /** What a save remembers of it. */
-export const keep = (w) => ({ found: [...w.found], seen: [...w.seen], rest: w.rest })
+export const keep = (w) => ({
+  found: [...w.found],
+  seen: [...w.seen],
+  rest: w.rest,
+  kept: w.memories(),
+})
 
 /** Raises the lands around her once their rooms have arrived. */
 export function near(g, packOf) {

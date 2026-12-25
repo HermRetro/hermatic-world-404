@@ -2,7 +2,7 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
 import { brush, ink, peach, cream, rose } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
-import { boxFits } from '../body.js'
+import { boxFits } from '../boxes.js'
 import { size } from '../tiles.js'
 
 // What gates, switches, movers and currents have in common: four materials,

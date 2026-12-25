@@ -50,9 +50,10 @@ export function things(w) {
         split: null,
         state: {},
       },
-      { def, look: def.look, sheet, now: null, then: null, things: [], veils: [] },
+      { def, look: def.look, sheet, now: null, then: null, things: [], veils: [], kept: null },
     )
     w.lands.set(def.id, land)
+    w.recall(land)
     if (sheet) {
       if (leftOf(land.col0) !== left || topOf(land.row0) !== top)
         throw Error(def.id + ' does not lie on the shared grid')
@@ -140,8 +141,9 @@ export function things(w) {
   }
 
   /** Puts everything back as it was saved, for a new game or a loaded one. */
-  w.restore = (found) => {
+  w.restore = (found, values) => {
     w.found = new Set(found)
+    w.remember(values)
     w.signals.clear()
     w.carried = null
     w.rewinding = null
