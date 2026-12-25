@@ -38,6 +38,9 @@ export const collect = (w, paper) => paper.id && w.found.add(mark + paper.id)
 /** Whether she has a page, by its id. */
 export const has = (w, id) => w.found.has(mark + id)
 
+/** A paper by its id, once the land it lies in has been read. */
+export const paperOf = (id) => pages.get(id)
+
 /** Every page she has, in the order she found them. Each can be given to `w.read`. */
 export const collected = (w) =>
   [...w.found].flatMap((name) => (name.startsWith(mark) && pages.get(name.slice(mark.length))) || [])

@@ -19,6 +19,7 @@ const catalog = {
   highlands: () => import('../frontier/art/highlands.js'),
   rooms: () => import('../interiors/render.js'),
   lands: () => import('./country.js'),
+  book: () => import('../lands/book.js'),
   burrows: () => import('../lands/burrows/index.js'),
 }
 const warmed = new Set()
@@ -54,6 +55,13 @@ export function gather(report) {
   )
 }
 export const requestJournal = () => stream.require(['voyage'])
+/** What her map and her shelf are made of, and the lands named. Hears of each as it arrives. */
+export const requestBook = (ids, arrived) =>
+  Promise.allSettled(
+    ['lands', 'book', ...ids]
+      .filter((id) => Object.hasOwn(catalog, id) && !pack(id))
+      .map((id) => stream.require([id]).then(arrived)),
+  )
 function approach(id) {
   if (warmed.has(id)) return
   warmed.add(id)

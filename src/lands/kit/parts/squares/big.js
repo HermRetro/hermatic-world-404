@@ -100,6 +100,7 @@ const heavy = {
     if (it.trip || it.done || it.closing !== null) return null
     return { left: R(it.x) - 40, right: R(it.x) + 40, top: R(it.y) - large, bottom: R(it.y) }
   },
+  mark: (it) => (it.trip || it.done ? null : 'left'),
   prompt: (it, w) => (!it.trip && !it.done && w.hero.ground === it ? 'Ride' : null),
   use: (it, w, h) => board(it, w, h, 0),
   paint(it, b, w) {

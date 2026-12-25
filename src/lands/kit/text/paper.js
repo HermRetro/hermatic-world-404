@@ -359,7 +359,7 @@ export function reading(b, w, { W, H, phone }, t) {
 /** The leaf that lies open, in words. */
 export function told(paper) {
   const { title, text, shows, by } = paper.leaves[paper.leaf]
-  const page = paper.leaves.length > 1 ? 'Page ' + (paper.leaf + 1) + '. ' : ''
+  const page = paper.leaves.length > 1 ? 'Leaf ' + (paper.leaf + 1) + '. ' : ''
   return whole(
     [page + (title ?? ''), shows && 'A drawing: ' + shows + '.', text, by].filter(Boolean).join(' '),
   )

@@ -12,7 +12,8 @@ import * as west from '../trails/districts/west.js'
 import * as east from '../trails/districts/east.js'
 import * as north from '../trails/districts/north.js'
 import * as lands from './country.js'
-const modules = { paths, lake, west, east, north, voyage, coast, valleys, highlands, rooms, lands }
+import * as book from '../lands/book.js'
+const modules = { paths, lake, west, east, north, voyage, coast, valleys, highlands, rooms, lands, book }
 export const pack = (id) => modules[id]
 
 /** @returns {Promise<void> | undefined} */
@@ -23,3 +24,4 @@ export function prepare(game, width) {
 /** Everything is here already. */
 export const gather = () => Promise.resolve()
 export const requestJournal = () => Promise.resolve()
+export const requestBook = (ids, arrived) => Promise.resolve()

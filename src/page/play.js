@@ -1,4 +1,4 @@
-import { gather, requestJournal } from '../stream/library.js'
+import { gather, pack, requestJournal } from '../stream/library.js'
 import { readJournal } from '../stream/crossing.js'
 import { trueEnding } from '../game/completion.js'
 import { sceneGate } from '../stream/gate.js'
@@ -16,7 +16,9 @@ import { landNamed } from '../lands/places.js'
 import { controls } from './controls.js'
 import { paint, resize, crossing, layers } from '../scene/render.js'
 import { chart } from './chart.js'
-import { clearProgress, loadProgress, recordEvent } from '../game/progress.js'
+import { journal } from './journal.js'
+import { aloud } from './aloud.js'
+import { clearProgress, loadProgress, recordEvent, saveProgress } from '../game/progress.js'
 
 const sound = soundtrack()
 function activate() {
@@ -26,6 +28,8 @@ window.addEventListener('pointerdown', activate, { capture: true })
 window.addEventListener('keydown', activate, { capture: true })
 const scene = $('#scene'),
   dialog = $('#journal')
+const inside = journal()
+const voice = aloud($('#words'))
 const input = controls(reset, pause, map)
 const storage = preview?.storage
 const clock = fixedClock(1 / step, 250)
@@ -70,18 +74,20 @@ function show(mode) {
       : mode === 'map'
         ? 'World map'
         : 'Paused'
-  $('#chart').hidden = won || confirm
+  $('#inside').hidden = won || confirm
   $('#resume').textContent = confirm ? 'Cancel' : 'Continue'
   $('#again').textContent = confirm ? 'Reset' : 'New game'
-  chart(game)
+  if (!dialog.open) dialog.showModal()
+  if (won || confirm) chart(game)
+  else inside.open(game)
   // Old journals are validated only once their rules arrive. A late response
   // must never replace a new game or a journal already opened at the jetty.
   if (game.logbook) {
-    const journal = game.logbook
+    const old = game.logbook
     requestJournal().then(
       () => {
-        if (game.logbook !== journal) return
-        readJournal(game, journal)
+        if (game.logbook !== old) return
+        readJournal(game, old)
         game.logbook = undefined
         game.secret = trueEnding(game)
         if (panel) chart(game)
@@ -89,11 +95,11 @@ function show(mode) {
       () => {},
     ) // Keep the original save intact for retry on the next visit.
   }
-  if (!dialog.open) dialog.showModal()
   $('#resume').focus({ preventScroll: true })
   update()
 }
 function close() {
+  inside.close()
   if (game.phase === 'won') game.phase = 'playing'
   panel = ''
   dialog.close()
@@ -104,12 +110,12 @@ function close() {
   update()
 }
 function pause() {
-  if (!open) return
+  if (!open || inside.back()) return
   if (panel) close()
   else show('paused')
 }
 function map() {
-  if (!open) return
+  if (!open || inside.back()) return
   if (panel) close()
   else show('map')
 }
@@ -122,6 +128,9 @@ function reset() {
   clock.reset()
   refresh()
 }
+// Off the old road there are ropes, and a load or a tool in her hands asks for every key anywhere.
+const inHand = ({ away, room, land, wild, hero }) =>
+  !away && !room && !!(land || wild?.carried || hero.looking || hero.hold || hero.ride)
 function update() {
   const h = game.hero
   const status = panel || game.phase
@@ -164,12 +173,23 @@ function update() {
           ? null
           : action(game)
   const button = $('[data-key="use"]')
+  // In the lands every hand keeps its place: nothing moves under a thumb, and what does not answer is pale.
+  const lands = !waiting && inHand(game)
   scene.classList.toggle('expedition', !!game.away || use === 'Voyage')
-  button.hidden = !use
-  if (use && button.textContent !== use) button.textContent = use
-  $('.climb').hidden = game.away
-    ? game.away.zone.id !== 'drowned'
-    : !!game.room || !nearbyAccess(h) || !h.ground?.ascent
+  scene.classList.toggle('lands', lands)
+  button.hidden = !use && !lands
+  button.classList.toggle('pale', !use)
+  const word = use ?? 'E'
+  if (button.textContent !== word) {
+    button.textContent = word
+    button.setAttribute('aria-disabled', String(!use))
+  }
+  $('.climb').hidden = lands
+    ? false
+    : game.away
+      ? game.away.zone.id !== 'drowned'
+      : !!game.room || !nearbyAccess(h) || !h.ground?.ascent
+  if (!panel && game.wild && pack('lands')) voice.tell(game.wild, pack('lands').spoken)
   const night = $('#night')
   const title = scene.classList.contains('night') ? 'Sunset' : 'Moonlight'
   if (night.title !== title) {
@@ -213,6 +233,7 @@ function loop(ms) {
     if (event === 'win') show('won')
     update()
   }
+  if (inside.reading) inside.frame(ms)
   requestAnimationFrame(loop)
 }
 function leave() {
@@ -226,10 +247,21 @@ window.addEventListener('blur', leave)
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) restart(loadProgress(storage))
 })
+// Nobody knows whether a page that is out of sight ever comes back.
+function keep() {
+  if (open && game.started && game.wild) saveProgress(game, storage, 'country')
+}
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) leave()
+  if (!document.hidden) return
+  keep()
+  leave()
 })
-window.addEventListener('resize', () => open && refresh())
+window.addEventListener('pagehide', keep)
+window.addEventListener('resize', () => {
+  if (!open) return
+  refresh()
+  inside.resize()
+})
 motion.addEventListener('change', () => open && refresh())
 $('#night').onclick = () => {
   setTime(game.world, {
@@ -244,7 +276,7 @@ $('#reset').onclick = reset
 $('#resume').onclick = close
 dialog.oncancel = (e) => {
   e.preventDefault()
-  close()
+  if (!inside.back()) close()
 }
 $('#again').onclick = () => {
   if (panel !== 'confirm') return show('confirm')
@@ -253,6 +285,7 @@ $('#again').onclick = () => {
 }
 function restart(next) {
   gate.clear()
+  voice.hush()
   game = next
   close()
   refresh(true)

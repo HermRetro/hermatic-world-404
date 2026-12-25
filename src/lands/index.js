@@ -1,6 +1,7 @@
 import { createWorld } from './kit/world.js'
 import { regionAt } from '../trails/atlas.js'
 import { landsNear } from './places.js'
+import { notice } from './notices.js'
 import road from './road/index.js'
 import { outdoors } from './road/ground.js'
 
@@ -86,6 +87,8 @@ export function explore(g, input, dt) {
   const event = w.step(h, input, dt)
   g.region = regionAt(h.x)
   whereabouts(g)
+  // Before anything is saved because of it.
+  if (event || w.ticks % 24 === 0) notice(w)
   if (event === 'camp') g.checkpoint = w.rest
   return event
 }

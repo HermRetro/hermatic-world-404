@@ -81,6 +81,7 @@ const inTheWay = (w, it) => {
 
 const doorKind = {
   reach: 12,
+  mark: (it, w) => (it.shut && !w.meets(it) ? 'left' : null),
   start(it, w) {
     it.shut = !w.kept(it)
     it.swing = it.shut ? 0 : 1

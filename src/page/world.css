@@ -264,9 +264,13 @@ svg {
     min-width: 56px;
     font-size: clamp(12px, min(3cqw, 1.9cqh), 16px);
   }
-  #scene:not(.voyage) .pad [data-key='use']:not([hidden]) + [data-key='drop'] {
+  #scene:not(.voyage, .lands) .pad [data-key='use']:not([hidden]) + [data-key='drop'] {
     display: none;
   }
+}
+#scene .pad [data-key='use'].pale {
+  color: #8d8aa3;
+  border-color: #50516e;
 }
 @media (pointer: coarse) {
   .pad button span {
@@ -346,6 +350,8 @@ svg {
 }
 #location {
   font-size: min(3.7cqh, 5.6cqw);
+  /* Where the map shows nothing she knows it has no name, and still nothing jumps. */
+  min-height: 1.2em;
   margin: 1.4cqh 0;
   color: #ffe9c1;
 }
@@ -357,11 +363,154 @@ svg {
   margin: 1.8cqh 0;
   background: #080f28;
 }
+#journal[open],
+#inside {
+  display: flex;
+  flex-direction: column;
+}
+#inside {
+  min-height: 0;
+}
+#sheet {
+  position: relative;
+  min-height: 90px;
+}
+/* The large map gives way when the shelf fills, so that nothing below it leaves a small phone. */
+#sheet:has(.world) {
+  flex: 0 1 clamp(120px, 48cqh, 640px);
+}
 #chart.world {
-  height: auto;
-  aspect-ratio: 720 / 340;
+  height: 100%;
+  margin: 0;
   cursor: grab;
   touch-action: none;
+}
+#chart.world:active {
+  cursor: grabbing;
+}
+#lenses {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  gap: 4px;
+}
+#lenses button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--amber);
+  background: #101935d9;
+  border: 2px solid #50577c;
+  border-radius: 3px;
+}
+#lenses svg {
+  width: 16px;
+  height: 16px;
+}
+#journal button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#shelf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 6px;
+  flex: none;
+  max-height: 134px;
+  margin: 1.4cqh 0;
+  padding: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #747592 transparent;
+}
+#shelf button {
+  padding: 4px 2px;
+  border-bottom: 2px solid #747592;
+}
+#shelf button:hover,
+#shelf button:focus-visible {
+  border-color: var(--amber);
+  background: #2b3358;
+}
+#shelf canvas {
+  display: block;
+  image-rendering: pixelated;
+  width: 52px;
+  height: 56px;
+}
+/* A finger on a drawing still rolls the shelf. */
+#scene #shelf,
+#scene #shelf button {
+  touch-action: pan-y;
+}
+/* A paper lies over the whole picture, as in the world. */
+#journal.reading {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+#scene:has(#journal.reading) .pad {
+  visibility: hidden;
+}
+#journal.reading > :not(#leaves) {
+  display: none;
+}
+#paper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+#leaves button {
+  position: absolute;
+  bottom: max(6.4%, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: max(44px, 8.7cqh);
+  height: max(44px, 8.7cqh);
+  color: #fff4d8;
+  background: #131935dc;
+  border: solid 0.32cqh #70708d;
+  border-radius: 1cqh;
+  box-shadow: 0 0.6cqh #0c1025;
+}
+#leaves button:hover {
+  border-color: var(--amber);
+}
+#leaves svg {
+  width: 50%;
+  height: 50%;
+}
+#back {
+  left: 5.2%;
+}
+#turn {
+  right: 5.2%;
+}
+#away {
+  right: calc(5.2% + max(44px, 8.7cqh) + 1.6cqh);
+}
+#turn[hidden] + #away {
+  right: 5.2%;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 #stats,
 #choices {
@@ -400,6 +549,14 @@ svg {
   #journal {
     width: 81cqw;
     padding: 2cqh;
+  }
+  #shelf {
+    max-height: 48px;
+    margin: 0;
+  }
+  #shelf canvas {
+    width: 26px;
+    height: 28px;
   }
   #chart {
     height: 30cqh;
@@ -443,6 +600,23 @@ svg {
     bottom: var(--pad-bottom);
     left: 50%;
     transform: translateX(-50%);
+  }
+}
+/* In the lands E stands over Jump and Up over the two ways, so that all of them can be held in pairs. */
+#scene.phone.lands .climb {
+  left: 5.2%;
+  bottom: calc(var(--pad-bottom) + 18cqw);
+  transform: none;
+  width: 32.5cqw;
+  justify-content: center;
+}
+@media (any-pointer: coarse) {
+  #scene.phone.lands .pad [data-key='use'] {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 3cqw);
+    width: 17cqw;
+    line-height: 1.05;
   }
 }
 #scene > .optics,

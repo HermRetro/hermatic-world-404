@@ -42,6 +42,7 @@ export function campfire({ id, cold = false, ...more }) {
       layer: 1,
       reach: 16,
       always: true,
+      mark: (it) => (it.lit ? 'fire' : null),
       start(it, w) {
         it.lit = w.kept(it)
         it.at = -9
