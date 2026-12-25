@@ -16,6 +16,8 @@ export function accompany(it, w, along) {
   if (it.along === along) return
   it.along = along
   if (!it.art) return
+  // The gold one never stays: nobody has it with them when they come back.
+  if (it.loner) return along && w.found.add('square:' + it.art)
   if (along) w.found.add(nameOf(it)).add('square:' + it.art)
   else w.found.delete(nameOf(it))
 }
@@ -46,7 +48,8 @@ export function rejoin(w, square) {
 }
 
 /** Whether a square of the world is with her now, on her head or behind her. */
-export const isWithHer = (w, art) => w.found.has('with:' + art)
+export const isWithHer = (w, art) =>
+  w.found.has('with:' + art) || [...w.company].some((it) => it.art === art && it.along)
 
 /**
  * Brings one home whose hole does not stand in the world, like the corner of the picture in the cabin.

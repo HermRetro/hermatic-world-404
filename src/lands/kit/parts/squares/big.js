@@ -48,8 +48,10 @@ function piece(it, b, w, x, y, t) {
   b.d(ink, x, y + large - 2, large, 2)
   b.d(ink, x, y, 2, large)
   b.d(ink, x + large - 2, y, 2, large)
-  b.d(peach, x + 2, y + 2, large - 4, 1)
-  b.d(cream, x + 8, y + 2, 14, 1)
+  // The light comes from above, also when it hangs head down.
+  const rim = it.turned && uprightness(it) < 0 ? large - 3 : 2
+  b.d(peach, x + 2, y + rim, large - 4, 1)
+  b.d(cream, x + 8, y + rim, 14, 1)
   corner(it, b, w, x, y, t)
 }
 
@@ -72,7 +74,7 @@ const heavy = {
     giveUp(it, w, w.hero ?? {})
     it.done = w.kept(it)
     it.at = -99
-    it.jolt = 0
+    it.jolt = it.over = 0
     it.trip = it.rise = null
     it.x = it.homeX
     it.y = it.homeY - hover

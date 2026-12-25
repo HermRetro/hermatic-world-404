@@ -106,7 +106,7 @@ function fly(it, w, h, input, dt) {
   const busy = [0, 60, 150].some((ahead) => amongThings(w, it.x + tx * ahead, middle + ty * ahead))
   // The land below has not been read yet: high above it there is nothing to be seen of that.
   const waits =
-    w.surveyed?.whole === false && it.held < patience && it.s >= last - 1 && it.s < last + 240
+    w.surveyed?.whole === false && it.held < patience && it.s >= last - 1 && it.s <= last + 240
   if (waits) it.held += dt
   const end = waits ? last + 240 : line.length
   const top = Math.min(it.speed, busy ? amongRooms : Infinity, Math.sqrt(2 * brake * (end - it.s)) + 12)
@@ -158,6 +158,10 @@ function alight(it, w, h) {
     ? { x: it.trip.first.x, y: it.trip.first.y }
     : (spotFor(it, w, h) ?? it.trip.first)
   it.v = 0
+  if (!it.rounds) {
+    it.over = turning
+    h.turned = false
+  }
   it.arrive(w)
   Object.assign(it.trip, { phase: 'out', spent: 0, x: h.x, y: h.y, spot, stance: 'stand', word: null })
 }

@@ -62,19 +62,23 @@ function fog({ d, disk }, shift, t) {
 // Hills nobody has been near enough to finish.
 function coarse({ d }, shift) {
   const n = 8
+  const far = R(shift / 4) * 2
+  const near = R(shift / 2) * 2
   for (let j = 0; j < side / n; j++)
-    for (let i = -1; i < side / n + 1; i++) {
-      const far = 4 + R(1.6 * S(i * 0.9 + 1))
-      const near = 6 + R(1.5 * S(i * 0.7 + 3))
-      const tone =
-        j >= near
-          ? ['#57794f', '#6b8c58', '#4a6a4c'][(i * 5 + j * 3 + 20) % 3]
-          : j >= far
-            ? ['#81799b', '#8f87a6'][(i + j + 8) % 2]
-            : ['#f3cf96', '#f0bd86', '#e6a57c', '#d98c78', '#c97a78', '#b86e78'][Math.min(5, j)]
-      const drift = R((shift * (j >= near ? 1 : 0.5)) / 2) * 2
-      d(tone, i * n + drift, j * n, n, n)
-    }
+    d(
+      ['#f3cf96', '#f0bd86', '#e6a57c', '#d98c78', '#c97a78', '#b86e78'][Math.min(5, j)],
+      0,
+      j * n,
+      side,
+      n,
+    )
+  for (let i = -4; i < side / n + 4; i++) {
+    const [hill, bank] = [4 + R(1.6 * S(i * 0.9 + 1)), 6 + R(1.5 * S(i * 0.7 + 3))]
+    for (let j = hill; j < side / n; j++)
+      d((i + j) % 2 ? '#81799b' : '#8f87a6', i * n + far, j * n, n, n)
+    for (let j = bank; j < side / n; j++)
+      d(['#57794f', '#6b8c58', '#4a6a4c'][(i * 5 + j * 3 + 60) % 3], i * n + near, j * n, n, n)
+  }
 }
 
 // Books, the upper ones dry, the lower ones under water.

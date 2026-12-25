@@ -149,11 +149,27 @@ export const moods = {
 
   /** Where she put it, it stays: a step, a lamp, a patch of night. */
   put(it, w) {
-    if ((w.quiet > 0.85 || called(it, w)) && distance(it, w.hero) < 160) befriend(it, w)
+    const h = w.hero
+    const far = distance(it, h)
+    // Somebody comes running. A step or two beside it are nothing to be afraid of.
+    const rushed = Math.abs(h.vx) > 130 && (it.x - h.x) * h.vx > 0 && far > 34 && far < 80
+    if (it.loner && !it.stays && rushed) {
+      it.trusts = false
+      return enter(it, 'flee')
+    }
+    if (it.loner && Math.abs(h.x - it.x) < 25) return
+    if ((w.quiet > 0.85 || called(it, w)) && far < 160) befriend(it, w)
   },
 }
 
 function befriend(it, w) {
+  // One that keeps to itself comes and sits with her, and that is all.
+  if (it.loner) {
+    const near = Math.abs(w.hero.x - it.x) < 25
+    it.trusts = near
+    it.trusting = 0
+    return enter(it, near ? 'put' : 'come', 0.2)
+  }
   accompany(it, w, true)
   join(it, w)
 }

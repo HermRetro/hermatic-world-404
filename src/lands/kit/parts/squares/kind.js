@@ -82,7 +82,7 @@ export const kind = {
     Object.assign(it, { called: 0, alone: 0, along: false, runs: it.runsOff ?? null })
     // What she has set down elsewhere belongs there for a while.
     if (it.native) rehome(it, it.native)
-    it.known = !!it.art && w.found.has('square:' + it.art)
+    it.known = !!it.art && !it.loner && w.found.has('square:' + it.art)
     it.mode = isHome(it, w) ? 'home' : replaced(it, w) ? 'away' : 'wait'
     if (it.stands) Object.assign(it, { mode: 'follow', trusts: true, along: true })
     if (it.stands) w.company.add(it)
@@ -103,7 +103,7 @@ export const kind = {
     it.slipY *= ease
     work(it, w)
     if (it.mode === 'leap') return leap(it, w, dt)
-    if (it.trusts && w.ticks % 6 === 0) {
+    if (it.trusts && !it.loner && w.ticks % 6 === 0) {
       const hole = findHole(it, w)
       if (hole && Math.hypot(hole.x - it.x, hole.y - it.y) < 104) return goHome(it, w, hole)
     }
