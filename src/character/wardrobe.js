@@ -113,23 +113,23 @@ const hood = cells([
 ])
 const hat = cells([
   '......KKKKKKKKKK......',
-  '.....KWWWWWWWWWWK.....',
-  '.....KWWWWWWWWWWK.....',
-  '.....KWWWWWWWWWWK.....',
   '.....KKKKKKKKKKKK.....',
+  '.....KKKKKKKKKKKK.....',
+  '.....KKKKKKKKKKKK.....',
+  '.....KWWWWWWWWWWK.....',
   '.KKKKKKKKKKKKKKKKKKKK.',
-  'KWWWWWWWWWWWWWWWWWWWWK',
-  '.KKKKKKKKKKKKKKKKKKKK.',
+  'KKKKKKKKKKKKKKKKKKKKKK',
+  '.WWWWWWWWWWWWWWWWWWWW.',
 ])
 const collar = cells([
-  'KKK..............KKK',
-  'KWWK............KWWK',
-  'KWWWK..........KWWWK',
-  'KWWWKK........KKWWWK',
-  'KWWWWWK......KWWWWWK',
-  'KWWWWWWKKKKKKWWWWWWK',
-  '.KWWWWWWWWWWWWWWWWK.',
-  '..KKKKKKKKKKKKKKKK..',
+  'WWW..............WWW',
+  'WKKW............WKKW',
+  'WKKKW..........WKKKW',
+  'WKKKKW........WKKKKW',
+  'WKKKKKW......WKKKKKW',
+  'WKKKKKKWWWWWWKKKKKKW',
+  '.WKKKKKKKKKKKKKKKKW.',
+  '..WWWWWWWWWWWWWWWW..',
 ])
 
 const lead = {
@@ -153,12 +153,12 @@ const wardrobe = {
     },
     crown: (put, { crownAt: [x, y] }) => stamp(put, hood, x - 2, y - 2),
   },
+  // As dark as her hair, with a pale edge wherever cloth lies on cloth.
   coat: {
-    sleeve: W,
     body(put, pose) {
       const spine = spineOf(pose, 5.5)
-      const inside = drape(put, spine, [5.5, 7.5, 9], W)
-      seam(put, spine, inside, K, 3)
+      const inside = drape(put, spine, [5.5, 7.5, 9], K)
+      seam(put, spine, inside, W, 3)
     },
     crown(put, { crownAt: [x, y], low = 0 }) {
       // Low on the ground it folds down, clear of her eyes.

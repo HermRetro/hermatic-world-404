@@ -200,7 +200,9 @@ function tread(w, h, moved, landed) {
 
 function go(w, h, input, dt) {
   const s = sense(h)
-  loosen(w, h)
+  // Shut in on all sides she looks for a gap only now and then: that is a long search.
+  h.shut = Math.max(0, (h.shut ?? 0) - dt)
+  if (!h.shut && !loosen(w, h)) h.shut = 0.25
   heed(h, input, dt)
   h.choice = Number(!!input.up) - Number(!!(input.down || input.drop))
   borne(w, h)
