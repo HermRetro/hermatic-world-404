@@ -21,10 +21,13 @@ const rooms = {
   orbit: [orbit, orbitLife],
 }
 
+const reaches = { tide: {}, spring: { left: -42 } }
+
 export function sanctuary(b, place) {
-  // The rock around the way out needs ground beneath its whole base.
+  // Ground goes on past both sides of the widest picture. Planks end over their water, but the rock around the
+  // way out needs them beneath its whole base.
   const [low, high] = place.floors
-  const ground = place.kind === 'tide' ? low : { ...low, left: place.doors[0].x - 104 }
+  const ground = { ...low, ...(reaches[place.kind] ?? { left: -180, right: 880 }) }
   rooms[place.kind][0](b, { ...place, floors: [ground, high] })
   const { d, disk } = b
   const { x, floor } = place.devices[0],
