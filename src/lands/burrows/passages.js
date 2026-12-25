@@ -30,7 +30,7 @@ const lifts = [
   at(124, 35, moleStop({ stop: 'burrows', side: 1 })),
   // The balloon does not fit down the shaft, its basket does.
   at(21, 14, flagpole({ stop: 'burrows', set: [-5, 0], rope: true, tall: 8 })),
-  at(16, 14, letdown({ long: 15, short: 9, sets: 'rope' })),
+  at(16, 14, letdown({ long: 15, short: 9, sets: 'rope', shaft: true })),
 ]
 
 const flaps = [

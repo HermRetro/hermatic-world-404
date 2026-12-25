@@ -8,6 +8,9 @@ const endOf = (it) => it.homeY - (it.down ? 0 : it.short * size)
 const hangsOn = (it, h) =>
   h.hold?.kind === 'rope' && Math.abs(h.x - it.x) < 8 && h.y > it.homeY - it.h && h.y < it.end + 40
 
+/** She falls past it, and drags the rest along. */
+const dragsIt = (it, h) => Math.abs(h.x - it.x) < 40 && h.y > it.homeY - it.h && h.y < it.end
+
 const kind = {
   always: true,
   layer: -1,
@@ -17,7 +20,8 @@ const kind = {
   },
   rope: (it) => [it.x, it.homeY - it.h, Math.round(it.end)],
   step(it, w, dt) {
-    if (!it.down && hangsOn(it, w.hero)) w.set(it.land, it.sets, true, true)
+    if (!it.down && (hangsOn(it, w.hero) || (it.shaft && dragsIt(it, w.hero))))
+      w.set(it.land, it.sets, true, true)
     if (w.on(it.land, it.sets) && !it.down) {
       it.down = true
       w.noise('rope', it.x, it.end)
@@ -49,7 +53,8 @@ const kind = {
 /**
  * A rope whose lower part is still rolled up. The first time she comes down on it, or once somebody sets its
  * signal, the rest falls for good. Its square is where it will end, over the floor.
- * @param {{ long: number, short: number, sets: string, [more: string]: any }} options squares: all of it, and what is missing at first
+ * @param {{ long: number, short: number, sets: string, shaft?: boolean, [more: string]: any }} options squares: all of it,
+ * and what is missing at first; `shaft`: beside it there is only the way down, and whoever falls there takes it along
  */
 export const letdown = ({ long, short, sets, ...more }) => ({
   kind,
