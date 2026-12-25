@@ -33,6 +33,7 @@ export function enter(it, mode, wait = 0) {
   it.mode = mode
   it.wait = wait
   it.since = 0
+  it.past = 0
 }
 
 // Something wide and tall enough to stand behind.
@@ -95,8 +96,11 @@ export const moods = {
       it.cover = null
     }
     if (distance(it, h) > near + 46 || it.since > 2.4) return enter(it, 'hide', 1.6)
-    const way = Math.sign(it.x - h.x) || 1
-    if (!roll(it, w, way, 0.14)) enter(it, 'hide', 2)
+    const way = it.past || Math.sign(it.x - h.x) || 1
+    if (roll(it, w, way, 0.14)) return
+    // With a wall behind it the gold one dares to slip past her.
+    if (it.loner && !it.past) it.past = -way
+    else enter(it, 'hide', 2)
   },
 
   hide(it, w) {
