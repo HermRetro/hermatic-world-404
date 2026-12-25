@@ -271,6 +271,32 @@ test('What sinks lies on the middle as on a shelf, what floats stays on its side
   assert.ok(crate.y < line + 4 && crate.wet)
 })
 
+test('A stone taken up in the middle of the water puts her on its line, and never turns her round and round', () => {
+  for (const turned of [false, true])
+    for (let past = -20; past <= 34; past += 6) {
+      const game = start(20, 26)
+      const { h, w, run } = game
+      const pool = game.thing('pond').pools[0]
+      const line = Math.round((pool.top + pool.under) / 2)
+      const heavy = load(game, 'heavy', 20, 26)
+      run('', 300)
+      const s = turned ? -1 : 1
+      Object.assign(h, { x: heavy.x, y: line + s * past, vx: 0, vy: 0, ground: null, turned })
+      w.turn(heavy, turned)
+      w.gear.tools.carry.lift(heavy)
+      let turns = 0
+      let last = h.turned
+      run('', 240, () => {
+        if (h.turned !== last) turns++
+        last = h.turned
+        return false
+      })
+      assert.ok(w.carried === heavy)
+      assert.ok(turns <= 1, turns + ' turns from ' + past + (turned ? ' head down' : ''))
+      assert.ok(Math.abs(h.y - line) <= 1, 'she stands on the line from ' + past)
+    }
+})
+
 // ---- A ball
 
 test('She swims in a ball of water while it swings, and it takes her along', () => {
