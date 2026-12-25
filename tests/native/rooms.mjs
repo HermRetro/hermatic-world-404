@@ -50,6 +50,8 @@ export function paintRooms(def, canvas, told) {
 export function paintRoom(def, canvas, game) {
   const { g, land } = game ?? begin(def)
   lands().visit(g, { land: land.id, x: land.left + wide / 2, y: land.top + high / 2 })
+  // Also what she would only see next, however slow the computer is.
+  patience.ahead = patience.old = Infinity
   frames(g, canvas, 30)
   return { g, land }
 }

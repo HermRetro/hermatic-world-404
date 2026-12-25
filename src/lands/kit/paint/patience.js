@@ -3,10 +3,11 @@
 const clock = () => globalThis.performance?.now?.() ?? globalThis.__now?.() ?? 0
 
 /**
- * How many milliseconds of a frame go into pictures that are in sight already, and into those she will see
- * next. A tool that wants every picture finished and exact sets `sight` to Infinity.
+ * How many milliseconds of a frame go into pictures that are in sight already, into those she will see next, and
+ * into the old ground on the screen of the handheld. A tool that wants every picture finished and exact sets
+ * `sight` to Infinity.
  */
-export const patience = { sight: 8, ahead: 3 }
+export const patience = { sight: 8, ahead: 3, old: 2 }
 
 let until = Infinity
 let count = 0
