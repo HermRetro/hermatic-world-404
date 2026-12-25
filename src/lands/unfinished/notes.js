@@ -1,11 +1,11 @@
 import { at } from '../kit/place.js'
 import { note, block } from './parts/margin.js'
-import { prints } from './texts.js'
+import { prints, signs } from './texts.js'
 
 // What somebody has written beside the drawings, in a quick hand, so as not to forget it. `at` is the upper left
 // corner of the writing. Duck, dog, can, bench and compasses bring theirs along with their drawings.
 const { curl, firstThings, inkRoom, dogRoom, hall, street, lastLine } = prints
-const beside = (col, row, text, more = {}) => [
+export const beside = (col, row, text, more = {}) => [
   at(col, row, note({ text, era: 'now', ...more })),
   // On the old page there is a note already, and it says the same everywhere.
   at(col, row, note({ text: prints.old, era: 'then' })),
@@ -27,6 +27,8 @@ export const notes = [
   beside(125, 26, hall.heightB),
   beside(109, 10, hall.between),
 
+  beside(153, 26, signs.street, { width: 150 }),
+  beside(165, 29, street.bench, { dy: -2 }),
   beside(163, 34, street.manhole, { arrow: [1, 0.8, 1.6, 1.6] }),
   beside(183, 25, street.house),
   beside(163, 43, prints.cellar),

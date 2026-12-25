@@ -1,4 +1,5 @@
 import { drift, speck, tint } from '../../kit/paint/raster.js'
+import { houses, pane } from './houses.js'
 import { col, mod, row } from './place.js'
 import { drawnLine, plot } from './plot.js'
 
@@ -200,7 +201,7 @@ export const hall = () =>
 export const fronts = () =>
   blue(
     plot({ at: [152, 20], cols: 46, rows: 17 }, (pen) => {
-      const house = (c, w, eaves, roof, windows, door) => {
+      for (const { c, w, eaves, roof, windows, door } of houses) {
         pen.path(
           [
             [c, 36],
@@ -218,8 +219,10 @@ export const fronts = () =>
           ],
           { over: 4 },
         )
+        const [wide, high] = pane
         for (const [u, v] of windows) {
-          pen.box([c + u, v], [c + u + 1.3, v + 1.8]).line([c + u + 0.65, v], [c + u + 0.65, v + 1.8])
+          pen.box([c + u, v], [c + u + wide, v + high])
+          pen.line([c + u + wide / 2, v], [c + u + wide / 2, v + high])
         }
         if (door !== null)
           pen.path([
@@ -229,65 +232,6 @@ export const fronts = () =>
             [c + door + 1.6, 36],
           ])
       }
-      house(
-        154,
-        5.4,
-        28,
-        25,
-        [
-          [0.8, 29.4],
-          [3.2, 29.4],
-        ],
-        1.9,
-      )
-      house(
-        160.4,
-        6,
-        26,
-        25.6,
-        [
-          [0.8, 27.4],
-          [3.6, 27.4],
-          [0.8, 30.6],
-          [3.6, 30.6],
-        ],
-        null,
-      )
-      house(
-        167.4,
-        5,
-        29,
-        24.6,
-        [
-          [1.8, 27],
-          [0.6, 30.4],
-          [3, 30.4],
-        ],
-        2.8,
-      )
-      house(
-        173.2,
-        6.6,
-        27,
-        26.4,
-        [
-          [0.8, 28.6],
-          [2.8, 28.6],
-          [4.8, 28.6],
-        ],
-        4,
-      )
-      house(
-        191.6,
-        5,
-        28.4,
-        25.4,
-        [
-          [0.8, 29.8],
-          [3, 29.8],
-        ],
-        null,
-      )
       pen.line([152, 27], [198, 27], { dots: [9, 8] })
     }),
   )

@@ -44,12 +44,13 @@ function fill(b, { area, tone, shade, rim = peach }) {
  * `ring`, `paint(ctx, x, y)` puts it down in colour.
  * @param {any} drawn
  */
-export function drawing({ ring: [col, row], parts, strokes = [], detail = null }) {
+export function drawing({ ring: [col, row], parts, strokes = [], outside = [], detail = null }) {
   const px = (c, r) => [R((c - col) * size) - size / 2, R((r - row - 1) * size)]
   const all = (points) => points.map(([c, r]) => px(c, r))
   const lines = [
     ...parts.flatMap(({ area, lines: own }) => own ?? [[...area, area[0]]]),
     ...strokes,
+    ...outside,
   ].map(all)
   const points = lines.flat()
   const left = Math.min(...points.map(([x]) => x)) - margin
@@ -72,39 +73,47 @@ export function drawing({ ring: [col, row], parts, strokes = [], detail = null }
 
 /**
  * - `ring` column and row of the square its ring is in; `hidden` for one without a ring, then that is only where
- *   it is counted from
+ *   it is counted from. `mouth` puts it elsewhere, in pixels from the foot of that square
  * - `parts` `[{ area: [[col, row], …], tone, shade, rim, lines }]`, closed shapes from the back to the front. `lines`
  *   replaces the outline of that shape, for one with a gap or without a side
  * - `strokes` lines inside it; `detail(b, px)` paints on the filled one, `px(col, row)` answering pixels
+ * - `outside` lines that only the drawing has, because with ink something else is there in their place
  * - `boards` `[[first, last, row], …]` what one can stand on
  * - `gaps` as for `outline`, `at` in columns and rows
  * - `alive` it is something else that shows it once it is real, a ride for instance
+ * - `rises(it, b)` paints that something else while its ink still climbs or sinks
  */
 export function drawn({
   id,
   ring,
   hidden = false,
+  mouth = [0, -size / 2],
   parts,
   strokes = [],
+  outside = [],
   detail = null,
   boards = [],
   gaps = [],
   light = null,
   alive = false,
+  rises = null,
   ...more
 }) {
-  const { lines, px, paint } = drawing({ ring, parts, strokes, detail })
+  const { lines, px, paint } = drawing({ ring, parts, strokes, outside, detail })
   return at(
     ring[0],
     ring[1],
     inked({
       id,
       lines,
-      ring: hidden ? undefined : [0, -size / 2],
+      ring: hidden ? undefined : mouth,
       solid: boards.map(([a, z, r]) => [px(a, r)[0], px(z + 1, r)[0], px(a, r)[1]]),
       gaps: gaps.map((gap) => ({ ...gap, at: px(...gap.at) })),
       becomes: {
-        paint: (it, b) => !alive && paint(b.ctx, it.x, it.y),
+        paint(it, b) {
+          if (!alive) paint(b.ctx, it.x, it.y)
+          if (!it.real) rises?.(it, b)
+        },
         ...(light && { light }),
       },
       ...more,
