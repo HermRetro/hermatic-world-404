@@ -1,5 +1,6 @@
 import { fixture } from '../interiors/places.js'
 import { nearest } from '../trails/atlas.js'
+import { bellRope } from '../trails/bells.js'
 import { siteAt } from '../trails/districts/play.js'
 import { crates, hollow } from '../trails/regions/lantern-hollow.js'
 import { pacing, shoving } from '../character/gait.js'
@@ -43,9 +44,8 @@ function goalOf(g, h, event) {
     case 'operate':
       return ahead(20)
     case 'bell': {
-      // The mill bell has a cord to pull, the eastern one a clapper.
-      const { bell, x } = nearest(h.x, g.trail)
-      return bell === 1 ? at(x - 27, 9) : at(x + 26, 38)
+      const { x, y } = bellRope(nearest(h.x, g.trail))
+      return { spot: [x, y], time: 0.4 }
     }
   }
 }

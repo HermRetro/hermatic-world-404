@@ -10,6 +10,7 @@ import { sense } from '../sense.js'
 // How she looks where she is not on her feet: on the ground, in the water, on a rope and on whatever holds or
 // carries her.
 
+const plunge = 0.3
 const S = Math.sin
 const R = Math.round
 
@@ -28,12 +29,15 @@ export function postures() {
   let sway = 0
   let spin = 0
   let speed = 0
+  let fell = { at: -1, wet: false }
 
   const breathing = (still) => (still || S(clock * 2.7) < 0.3 ? 0 : 1)
 
   function follow(h, dt, still) {
     clock += dt
     const ahead = h.vx * h.dir
+    if (h.swimming && !fell.wet) fell.at = !still && h.vy * sense(h) > 150 ? clock : -1
+    fell.wet = !!h.swimming
     if (Math.abs(h.vx) > 1) way += Math.abs(h.vx) * dt
     speed = h.vx
     // Her legs trail behind what her hands do, and swing on for a moment.
@@ -107,6 +111,9 @@ export function postures() {
     const depth = surface === null ? 0 : (h.y - surface) * s
     const v = h.vy * s
     const u = still ? 0 : beat(0.9, 14)
+    // Fallen in she goes under feet first, before she thinks of swimming.
+    if (fell.at >= 0 && clock - fell.at < plunge && v > 0)
+      return { name: 'plunge', pose: { ...aloft(1), rise: 3, face: 'shut' } }
     if (v > 55) return { name: 'dive', pose: as.dive(still ? 0 : beat(1.6, 10)) }
     if (v < -55 && (!w || depth > 34)) return { name: 'rise', pose: as.dive(u, true) }
     if (Math.abs(h.vx) > 24) return { name: 'stroke', pose: as.stroke(still ? 0 : cycle(128, 18)) }

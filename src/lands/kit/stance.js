@@ -54,7 +54,21 @@ const cellOf = (h, x, y) => [middle - 1 - (R(x) - R(h.x)) * h.dir, ground - (R(h
 export const act = (h, name) => (h.act = { name })
 
 // How long she takes to get into a stance, and out of it.
-const into = { duck: 0.1, crawl: 0.1, lie: 0.25, sit: 0.45, dangle: 0.45, record: 0.3, plain: 0 }
+const into = {
+  tread: 0.24,
+  stroke: 0.2,
+  dive: 0.22,
+  rise: 0.22,
+  plunge: 0.08,
+  slip: 0.1,
+  duck: 0.1,
+  crawl: 0.1,
+  lie: 0.25,
+  sit: 0.45,
+  dangle: 0.45,
+  record: 0.3,
+  plain: 0,
+}
 const outOf = { duck: 0.12, crawl: 0.14, lie: 0.22, sit: 0.26, dangle: 0.26, record: 0.26 }
 const usual = 0.12
 // How soon she is on her feet again out of them, and which of her drawings answer at once.
@@ -190,7 +204,8 @@ export function stances() {
     if (trail?.pose) return trail.pose(walks.pose(w, h, { still, heavy: 0 })?.pose)
     if (h.ride) return postured.aboard(w, h, still)
     if (h.hold) return postured.held(w, h, still)
-    if (h.swimming) return postured.afloat(w, h, still)
+    // On the bed of the drowned district she walks in lead boots.
+    if (h.swimming && (w || !h.ground)) return postured.afloat(w, h, still)
     if (h.low) return postured.low(w, h, still, last.name)
     if (h.sliding && h.ground && Math.abs(h.vx) > 40) return postured.slide(h, still)
     if (h.climbing) return postured.climb(h.y, still, !!h.ladderStart)
@@ -281,9 +296,15 @@ export function stances() {
 
   // Air that moves takes her hair along while she stands or sits. In a gust it goes to and fro, slowly.
   function blown(next, h, w, now) {
-    const calm = !w || !h.ground || h.ride || h.hold || h.against || Math.abs(h.vx) > 1
+    const calm = !w || !h.ground || h.ride || h.hold || h.against
     const air = calm ? 0 : windAt(w, h.x, h.y - 26)
     const strong = Math.abs(air)
+    // She leans into a wind that blows in her face, and against one that pushes her on.
+    if (strong >= 90 && next.name === 'run') {
+      const far = air * h.dir < 0 ? -2 : 1
+      const [x, y] = next.pose.crownAt
+      return { ...next, pose: { ...next.pose, crownAt: [x + far, y + (far < 0 ? 1 : 0)] } }
+    }
     if (strong < 90 || (next.name !== 'sit' && next.name !== 'stand' && next.name !== 'plain'))
       return next
     const wave = now.still || S(clock * 6) < 0.2 ? 0 : 1
