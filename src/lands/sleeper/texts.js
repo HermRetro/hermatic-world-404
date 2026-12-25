@@ -115,7 +115,7 @@ export const people = {
     // Puzzle 9, awake as they rise to go
     stopAwake: 'Tickets, please. Kindly take your seats.',
     // After sleeper/cursor
-    cursor: 'One pull without fingerprints. I shall need a longer form.',
+    cursor: 'No fingerprints on the cord. Enclosed, a rubbing.',
     arrival: 'One pair of boots alighted. No return.',
     // From the Guard's Van, first departure
     driver: 'Agnes on duty. We may proceed.',
@@ -202,8 +202,8 @@ export const people = {
 
   // Third Class, at the rail. Secret 11 replaces ordinary speech after seven.
   sheep: {
-    first: 'Forty-one. No, that was the same one.',
-    again: 'Eleven in the field. Hold still, I am going to try it again.',
+    first: 'Eleven. No, that black knee went by twice.',
+    again: "Eleven in the field. I'll try the other window.",
     // One utterance per crossing of her rail
     jumps: ['One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.', 'Seven.'],
     // home:sleeper-1
@@ -213,7 +213,7 @@ export const people = {
     night: 'I count the white bits. Feet come out too many.',
     arrival: 'A window seat. I can count them on the way in now.',
     later: [
-      'One of those sheep has a black knee. That helps.',
+      "If they'd all stand sideways I could go by noses.",
       'You went by on top as well. I took one off.',
       'Do the mice all travel on one ticket?',
     ],
@@ -234,8 +234,8 @@ export const people = {
     longDrink: 'Ah. Thursday the ninth.',
     // With square:sleeper-2
     key: 'I heard a note when they put that on the shelf.',
-    // Back at the chair after a visit to the roof, if his case is still wrong
-    roof: 'I leave my things here when I go up for the moon.',
+    // With the scarf, while the wrong case still steams.
+    roof: 'I wipe a round patch on the window for the moon. With the dry end of my scarf.',
     // Puzzle 7, the steaming case
     complaint: 'The print comes off on my knees. It is the steam.',
     // At the Moon, before the scarf
@@ -409,7 +409,7 @@ export const people = {
     portrait: 'I promised them a group portrait. In this light they would have to sit still for a week.',
     // Before the Moon. The actual walk is in murmurs.
     moon: 'I go to bed facing the moon. I generally wake facing a door.',
-    guarding: 'Pardon me. I believe we have hold of the same handle.',
+    guarding: 'I believe we have hold of the same handle. Keep still, please.',
     caseHome: 'There is my camera. May I ask you to blink now and get it over with?',
     // sleeper/gangway
     gangway: 'That is a relief. I can stretch both legs at once.',
@@ -620,7 +620,7 @@ export const prints = {
   // Sleeping Car bell-board, in door order. The fourth card gives no name.
   bellCards: ['1  Mr. Delve', '2  Do not polish', '3  Mr. Amble', '4  Reserved', '5  Staff'],
   // Secret 16, in the trap under the crate
-  delveCard: 'DELVE\nHoles bought, sold, exchanged.\nIt works everywhere.',
+  delveCard: 'DELVE\nHoles bought and sold.\nAsk about exchanges.',
   // Puzzle 7, the label on the fifth case in the tiny room. No writing.
   whiteCase: { shows: 'A pair of headphones drawn in black on a white label.' },
   // The Works timetable and the old enamel strips. Hook 13 is empty.
