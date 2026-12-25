@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { at } from '../../../src/lands/kit/place.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { toy } from '../../../src/lands/kit/parts/toy.js'
 import { open } from '../../helpers/land.mjs'
 
@@ -56,4 +57,20 @@ test('Whatever matters goes before a toy that stands in the same place', () => {
   const { run, w } = open(def, here)
   run('', 10)
   assert.equal(w.target(w.hero)?.it.id, 'toys/lever')
+})
+
+test('With her hands full E puts down what she carries, also in front of a toy', () => {
+  const { w, h, run, thing } = open(
+    land(at(10, 11, toy(bell)), at(10, 11, { ...crate(), id: 'crate' })),
+    here,
+  )
+  run('', 10)
+  w.gear.tools.carry.lift(thing('crate'))
+  run('', 10)
+  assert.equal(w.carried, thing('crate'))
+  assert.notEqual(w.target(h)?.it, thing('bell'))
+  run('use', 1)
+  run('', 60)
+  assert.equal(w.carried, null)
+  assert.equal(thing('bell').times, 0)
 })
