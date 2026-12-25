@@ -283,6 +283,14 @@ test('The horn flower opens to the tune of the pines, and from it she gets to th
   assert.ok(world.h.x < at(125, 0).x && world.h.y > at(0, 9).y)
 })
 
+test('Until the flower is open the nest keeps nothing of what lands in it', () => {
+  const world = stand(100, 12)
+  const [loaf, nest] = [world.thing('loaf'), world.thing('crows-nest')]
+  Object.assign(loaf, { x: nest.x, y: nest.y - 20, vx: 0, vy: 0, under: null })
+  world.run('', 4 * second)
+  assert.ok(loaf.under !== nest && loaf.y > nest.y + 32)
+})
+
 test('The tune of the ruins wakes the moths, and they stay at the crack', () => {
   const world = stand(53, 45)
   world.w.call('tune:ember', world.h.x, world.h.y, world.h, 260)

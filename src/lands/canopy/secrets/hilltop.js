@@ -50,7 +50,16 @@ const nest = {
     if (w.on(it.land, 'flower')) fill(it, w)
   },
   step(it, w) {
-    if (!it.full && w.on(it.land, 'flower')) fill(it, w)
+    if (w.on(it.land, 'flower')) {
+      if (!it.full) fill(it, w)
+      return
+    }
+    // As long as she has no way up there it keeps nothing: a loaf thrown from the crown comes down to her again.
+    for (const load of it.land.things)
+      if (load.under === it) {
+        Object.assign(load, { under: null, vx: -70, vy: -110 })
+        w.noise('spring', it.x, it.y, { volume: 0.4 })
+      }
   },
   box: (it) => ({ left: it.x - 20, right: it.x + 20, top: it.y, bottom: it.y + 5, ledge: true }),
   paint(it, b) {
