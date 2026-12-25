@@ -25,7 +25,7 @@ const lights = {
     if (!lit(it, w)) return
     const [x, y] = [R(it.x), R(it.y)]
     // One after another, so that the row runs where it leads.
-    const near = w.reduced ? 1 : ((w.time * 5 - it.nth) % 8) < 1.5 ? 1 : 0.65
+    const near = w.reduced ? 1 : (w.time * 5 - it.nth) % 8 < 1.5 ? 1 : 0.65
     b.d('#ffcc87', x - 2, y - 11, 5, 7)
     b.d('#fff8e0', x - 1, y - 10 + (near < 1 ? 1 : 0), 3, 5)
     emit(b.ctx, x, y - 8, 54 + 14 * near, 0xffb35c, near)
@@ -146,7 +146,13 @@ const maker = {
     }
     ctx.restore()
     if (warm)
-      for (const [u, v] of [[-230, -60], [-90, 10], [60, -70], [150, 40]]) // prettier-ignore
+      for (const [u, v] of [
+        [-230, -60],
+        [-90, 10],
+        [60, -70],
+        [150, 40],
+      ])
+        // prettier-ignore
         emit(ctx, x + u, y + v, 190, 0xffc27a, 0.9 * warm)
     if (was) emit(ctx, x, y - 34, 90, 0xffd28a, 0.9)
     if (!was) return

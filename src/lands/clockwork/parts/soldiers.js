@@ -91,7 +91,16 @@ const kind = {
   layer: 2,
   reach: 12,
   start(it, w) {
-    Object.assign(it, { till: -9, sung: -9, stir: 0, way: 1, steps: 0, turned: 0, drive: null, quiet: 0 })
+    Object.assign(it, {
+      till: -9,
+      sung: -9,
+      stir: 0,
+      way: 1,
+      steps: 0,
+      turned: 0,
+      drive: null,
+      quiet: 0,
+    })
     // The shelf ends a little left of the box; below that lies the mark of the last man.
     it.edge = it.homeX - 82
     it.shelf = it.homeY
@@ -200,7 +209,12 @@ const kind = {
       soldier(ctx, x, y - up, way || 1, leg)
       const turns = it.drive?.way && it.phase === 'halts'
       const lean = turns ? ((men - n) % 2 ? -1 : 1) * train.wheels[0].way : 0
-      drawWheel(b, x, y - up - crown, { r: 16, turned: turns ? teeth.phase : n * 2, lean, tone: 'brass' })
+      drawWheel(b, x, y - up - crown, {
+        r: 16,
+        turned: turns ? teeth.phase : n * 2,
+        lean,
+        tone: 'brass',
+      })
     }
   },
 }

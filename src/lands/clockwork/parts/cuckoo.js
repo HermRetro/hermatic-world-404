@@ -55,7 +55,8 @@ const body = still(34, 34, ({ d, disk }) => {
   disk(ink, 16, 22, 11, 12)
   disk('#a8624a', 16, 22, 10, 11)
   disk('#d98a52', 14, 24, 7, 8)
-  for (const v of [21, 25, 29]) for (const u of [9, 13, 17]) d('#ffcc87', u + (v === 25 ? 2 : 0), v, 2, 1)
+  for (const v of [21, 25, 29])
+    for (const u of [9, 13, 17]) d('#ffcc87', u + (v === 25 ? 2 : 0), v, 2, 1)
   // Its tail hangs down behind.
   d(ink, 24, 24, 8, 5)
   d('#7c443f', 24, 25, 7, 3)

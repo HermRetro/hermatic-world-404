@@ -69,7 +69,7 @@ export const row = (cols, seed, gap = -9) =>
   })
 
 /** Thick strokes that become one body: `[[x, y, radius] ...]`, with an outline round all of them. */
-function limbs({ disk }, parts, [dark, base, light]) {
+function limbs({ disk }, parts, /** @type {string[]} */ [dark, base, light]) {
   const along = (list, color, more, dx = 0) => {
     for (let n = 1; n < list.length; n++) {
       const [x0, y0, r0] = list[n - 1]

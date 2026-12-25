@@ -93,7 +93,10 @@ test('Thirteen: after the twelfth stroke she adds one, and too early or too late
   assert.ok(run('left', 200, () => Math.abs(h.x - at(146, 0).x) < 3))
   run('down', 700, () => rowOf(h.y) === 32 && !!h.ground)
   assert.equal(rowOf(h.y), 32)
-  assert.ok(run('right', 1200, () => maker.play > 0), where(h))
+  assert.ok(
+    run('right', 1200, () => maker.play > 0),
+    where(h),
+  )
   assert.ok(w.on(land, 'evening'))
   run('', 22 * 120)
   assert.ok(maker.seen && !maker.play)
@@ -188,7 +191,10 @@ test('Night Watch: eight men stand where she stops the first, and the blind goes
   assert.ok(w.on(land, 'blind'), men.phase + ' ' + men.lead)
   assert.ok(run('', 400, () => thing('shop-window').open === 1))
   // They go home by themselves, and sleep at the window as soon as nobody looks.
-  assert.ok(run('', 2600, () => men.phase === 'sleeps'), men.phase)
+  assert.ok(
+    run('', 2600, () => men.phase === 'sleeps'),
+    men.phase,
+  )
   assert.ok(!w.on(land, 'watch'))
   run('left', 900, () => colOf(h.x) < 150)
   run('right+jump', 60)
@@ -242,13 +248,22 @@ test('Last Wheel: a wheel of ice swims under the boards, and three stand still',
   const wheel = thing('last-wheel')
   const ice = withIce(world)
   intoWater(world)
-  assert.ok(run('', 90, () => ice.wet), where(ice))
-  assert.ok(run('', 20 * 120, () => wheel.third), where(ice))
+  assert.ok(
+    run('', 90, () => ice.wet),
+    where(ice),
+  )
+  assert.ok(
+    run('', 20 * 120, () => wheel.third),
+    where(ice),
+  )
   assert.ok(run('', 6 * 120, () => w.on(land, 'beat')))
   assert.ok(w.kept(wheel))
   // Now there is a way through its spokes, and nothing behind it pushes her back.
   Object.assign(h, { x: at(83, 0).x, y: at(0, 94).y })
-  assert.ok(run('right', 900, () => colOf(h.x) > 104), where(h))
+  assert.ok(
+    run('right', 900, () => colOf(h.x) > 104),
+    where(h),
+  )
   // Loaded again, it still stands.
   reload(world)
   Object.assign(h, { x: at(83, 0).x, y: at(0, 94).y })
@@ -280,7 +295,10 @@ test('Last Wheel: it pushes her back, and gives back whatever else swims or sink
     run('', 5)
     w.begin(one)
     Object.assign(one, { x: at(60, 0).x, y: at(0, 96).y, vx: 0, vy: 0 })
-    assert.ok(run('', 20 * 120, () => one.y < at(0, 94).y + 2 && one.x > at(50, 0).x), one.what + where(one))
+    assert.ok(
+      run('', 20 * 120, () => one.y < at(0, 94).y + 2 && one.x > at(50, 0).x),
+      one.what + where(one),
+    )
     run('', 240)
     assert.ok(!one.wet, one.what + ' ' + where(one))
   }
@@ -291,13 +309,19 @@ test('Last Wheel: the wheel of ice lasts from the tray to the water, and on it t
   const world = start(22, 56)
   const { h, run, thing } = world
   const ice = withIce(world)
-  assert.ok(run('right', 400, () => colOf(h.x) >= 31), where(h))
+  assert.ok(
+    run('right', 400, () => colOf(h.x) >= 31),
+    where(h),
+  )
   for (const row of [59, 62, 73]) {
     run('', 30)
     run('down', 20)
     run('', 300, () => !!h.ground && rowOf(h.y) >= row)
   }
-  assert.ok(run('left', 900, () => colOf(h.x) <= 27), where(h))
+  assert.ok(
+    run('left', 900, () => colOf(h.x) <= 27),
+    where(h),
+  )
   run('', 600, () => !!h.ground && rowOf(h.y) > 90)
   for (let n = 0; n < 4 && colOf(h.x) < 36; n++) {
     run('right', 400, () => colOf(h.x) >= 28 && colOf(h.x) < 30)
@@ -307,4 +331,190 @@ test('Last Wheel: the wheel of ice lasts from the tray to the water, and on it t
   intoWater(world)
   assert.ok(ice.life > 24, ice.life + ' left')
   assert.ok(run('', 20 * 120, () => thing('last-wheel').third))
+})
+
+/** She takes something up as she would, wherever it lies just now. */
+function takes({ w, h, run }, it) {
+  Object.assign(h, { x: it.x, y: it.y })
+  run('', 5)
+  run('use', 2)
+  run('', 10)
+  assert.ok(w.carried === it, it.name + ' is on her head, not ' + w.carried?.name)
+}
+const waysOf = (thing) => Math.sign(thing('barrel').speed)
+
+test('Backwards: she is the axle, forward standing and backward sitting, and cannot write it down', () => {
+  const world = start(163, 76, { gear: ['handheld'] })
+  const { w, h, run, thing } = world
+  const barrel = thing('barrel')
+  takes(world, thing('wheel-n'))
+  assert.ok(run('right', 200, () => h.x >= at(168, 0).x))
+  run('', 200)
+  assert.equal(waysOf(thing), 1)
+  assert.equal(barrel.out, 1)
+  run('down', 200)
+  assert.equal(waysOf(thing), -1)
+  // The console is for empty hands: E lays the wheel down, and there it ends.
+  run('down+use', 2)
+  run('down', 200)
+  assert.equal(waysOf(thing), 0)
+  assert.equal(barrel.out, 0)
+  assert.ok(![...w.found].some((name) => name.startsWith('recorded:')))
+})
+
+/** Jack out of his cupboard, on her head at the way in to the barrel. */
+function withJack(more) {
+  const world = start(163, 76, { gear: ['handheld'], found: ['on:clockwork/jack', 'item:key'], ...more })
+  const { w, h, run, thing } = world
+  const jack = thing('jack')
+  run('', 10)
+  Object.assign(jack, { x: at(163, 0).x, y: at(0, 76).y, caged: false })
+  run('', 60)
+  return { ...world, jack, w, h }
+}
+
+/** On her head to the place of the axle, laid down there by a tap. */
+function brings(world, it, col) {
+  const { h, run } = world
+  takes(world, it)
+  const way = h.x < at(col, 0).x ? 'right' : 'left'
+  run(way, 300, () => (way === 'right' ? h.x >= at(col, 0).x : h.x <= at(col, 0).x))
+  run('', 20)
+}
+
+test('Backwards: with Jack on the floor it goes forward, and carries her up to the loft', () => {
+  const world = withJack()
+  const { w, h, run, thing, jack } = world
+  brings(world, jack, 168)
+  run('down+use', 2)
+  run('', 90)
+  assert.ok(Math.abs(jack.x - at(168, 0).x) < 8 && jack.y === at(0, 76).y, where(jack))
+  brings(world, thing('wheel-n'), 168)
+  run('use', 2)
+  assert.ok(jack.has === thing('wheel-n'), 'the wheel is on his hat')
+  run('', 200)
+  assert.equal(waysOf(thing), 1)
+  // She waits under the column on the right and hops on.
+  const pins = thing('barrel').pins.filter((one) => one.note.tooth === 16)
+  assert.ok(run('right', 400, () => h.x >= pins[0].x))
+  assert.ok(run('', 13 * 120, () => pins.some((one) => one.a < 2.75 && one.a > 2.6)))
+  run('jump', 90)
+  assert.ok(
+    run('', 8 * 120, () => h.y <= thing('barrel').top + 1),
+    where(h),
+  )
+  run('', 60)
+  assert.equal(h.y, thing('barrel').top)
+  run('right', 60)
+  run('', 40)
+  assert.equal(where(h).split(',')[1], '65')
+  assert.ok(w.found.size)
+})
+
+test('Backwards: Jack in the hole, the tune written down and played to the box in the shop', () => {
+  const world = withJack()
+  const { w, h, run, thing, jack, land } = world
+  const lid = thing('lid')
+  // The crate comes out of the floor.
+  Object.assign(h, { x: at(167, 0).x, y: at(0, 76).y })
+  run('right', 1)
+  run('', 5)
+  run('use', 2)
+  run('', 10)
+  assert.ok(w.carried === lid)
+  run('left', 60)
+  run('use', 2)
+  run('', 60)
+  assert.ok(colOf(lid.x) < 165, where(lid))
+  brings(world, jack, 166)
+  run('use', 2)
+  run('', 90)
+  if (Math.abs(jack.x - at(168, 0).x) > 4) {
+    // It fell beside it: she stands in the hole and lays him down there.
+    brings(world, jack, 168)
+    run('', 40)
+    run('down+use', 2)
+    run('', 60)
+  }
+  assert.equal(where(jack), '168,77')
+  run('left+jump', 40)
+  run('', 30)
+  const wheel = thing('wheel-n')
+  brings(world, wheel, 168)
+  run('use', 2)
+  assert.ok(jack.has === wheel, 'on his hat, ' + where(h))
+  run('', 240)
+  assert.equal(waysOf(thing), -1)
+  run('right+jump', 60)
+  assert.ok(
+    run('right', 300, () => h.x > at(178, 0).x),
+    where(h),
+  )
+  run('down', 180)
+  run('down+use', 200)
+  assert.ok(w.found.has('recorded:tune:clockwork/tune-back'), [...w.found].join(' '))
+  assert.ok(!w.on(land, 'played'))
+  // Up in the shop.
+  Object.assign(h, { x: at(189, 0).x, y: at(0, 30).y })
+  run('', 60)
+  // Touched, it hums how it begins, and then it waits for an answer.
+  run('use', 2)
+  run('', 60)
+  assert.ok(!thing('ear').goal)
+  plays(world)
+  assert.ok(run('', 900, () => thing('musical-box').open === 1))
+  reload(world)
+  assert.equal(thing('musical-box').open, 1)
+  // The key makes both of them dance.
+  Object.assign(h, { x: thing('dance-key').x, y: at(0, 30).y })
+  run('', 20)
+  run('use', 2)
+  assert.ok(run('', 200, () => w.on(land, 'dance')))
+  assert.ok(run('', 15 * 120, () => w.on(land, 'ballroom')))
+  reload(world)
+  assert.ok(w.on(land, 'ballroom') && w.kept(thing('dancers')))
+})
+
+test('Backwards: left in the middle and loaded again, everything is at home and can be begun anew', () => {
+  const world = withJack()
+  const { w, h, run, thing, jack } = world
+  const [lid, wheel] = [thing('lid'), thing('wheel-n')]
+  Object.assign(h, { x: at(167, 0).x, y: at(0, 76).y })
+  run('right', 1)
+  run('', 5)
+  run('use', 2)
+  run('left+jump', 60)
+  run('use', 2)
+  // The wheel falls into the hole, and can be taken out again.
+  Object.assign(wheel, { x: at(168, 0).x, y: at(0, 76).y - 2 })
+  run('', 60)
+  assert.equal(where(wheel), '168,77')
+  takes(world, wheel)
+  run('left+jump', 50)
+  run('down+use', 2)
+  reload(world)
+  run('', 60)
+  Object.assign(h, { x: at(100, 0).x, y: at(0, 76).y })
+  run('', 5 * 120)
+  Object.assign(h, { x: at(172, 0).x, y: at(0, 76).y })
+  run('', 60)
+  assert.equal(where(lid), '168,77')
+  assert.equal(where(wheel), '161,76')
+  assert.ok(!thing('barrel').out && !w.carried)
+  // Jack is beside his mattress again.
+  Object.assign(h, { x: at(56, 0).x, y: at(0, 72).y })
+  run('', 60)
+  assert.equal(where(jack), '55,72')
+})
+
+test('Backwards: the tune as everybody knows it makes the ear shake its head', () => {
+  const found = ['recorded:tune:clockwork/tune']
+  const world = start(189, 30, { gear: ['handheld'], found })
+  const { run, thing, land, w } = world
+  run('use', 2)
+  run('', 30)
+  plays(world)
+  assert.ok(run('', 60, () => thing('ear').no > 0))
+  run('', 600)
+  assert.ok(!w.on(land, 'played') && !thing('musical-box').open)
 })

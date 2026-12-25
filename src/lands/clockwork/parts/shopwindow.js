@@ -100,7 +100,8 @@ const kind = {
     // The blind: cloth on a roll, with a bar and a tassel. What shines through its edge is not from here.
     const down = R(tall * (1 - it.open))
     if (down > 0) {
-      for (let v = 0; v < down; v += 1) b.d(cloth[(v + tall - down) % 12 < 2 ? 0 : 1], left, top + v, wide, 1)
+      for (let v = 0; v < down; v += 1)
+        b.d(cloth[(v + tall - down) % 12 < 2 ? 0 : 1], left, top + v, wide, 1)
       for (let u = 6; u < wide; u += 14) b.d(cloth[2], left + u, top, 1, down)
       b.d(ink, left, top + down - 3, wide, 4)
       b.d(light, left, top + down - 2, wide, 2)
@@ -166,7 +167,11 @@ const cordKind = {
     const off = R(it.gone) % 16
     for (let v = y0 - off; v > y1; v -= 16) b.d('#ffcc87', x - 1, v, 3, 2)
     for (let u = x - off; u > x1; u -= 16) b.d('#ffcc87', u, y1 - 1, 2, 3)
-    for (const [u, v] of [[x, y1], [x1, y1]]) { // prettier-ignore
+    for (const [u, v] of [
+      [x, y1],
+      [x1, y1],
+    ]) {
+      // prettier-ignore
       b.disk(ink, u, v, 5)
       b.disk('#a8624a', u, v, 4)
       b.disk('#ffcc87', u - 1, v - 1, 1)

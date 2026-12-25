@@ -20,5 +20,5 @@ export const hours = [
   at(183, 55, duck({ id: 'duck', free: true, dx: -4 })),
 
   at(192, 51, fourthRoom({ id: 'fourth', dx: -8 })),
-  at(197, 51, chair({ id: 'chair-four', left: true })),
+  at(197, 51, { ...chair({ left: true }), id: 'chair-four' }),
 ]

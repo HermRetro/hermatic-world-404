@@ -63,7 +63,15 @@ function spat(it, w, one) {
   ;[one.x, one.y] = back
   Object.assign(one, { vx: -60, vy: -160, chewed: 0, sunk: 0 })
   w.call('pop', one.x, one.y - 10, it, 200)
-  w.puff({ x: one.x, y: one.y, vy: -50, spread: 40, count: 9, gravity: 300, colors: ['#a5f3ee', '#eafff6'] })
+  w.puff({
+    x: one.x,
+    y: one.y,
+    vy: -50,
+    spread: 40,
+    count: 9,
+    gravity: 300,
+    colors: ['#a5f3ee', '#eafff6'],
+  })
 }
 
 // One thing on the water, one step on.
@@ -132,7 +140,15 @@ const kind = {
     it.turned = it.until
     done(w, it, { y: it.y - up, sets: 'beat' })
     w.noise('tock', it.x, it.y - up, { pitch: 0.36, volume: 1, range: 900 })
-    w.puff({ x: it.x, y: it.y - 4, wide: 90, vy: -8, count: 16, life: 1.6, colors: ['#8a7550', '#5c4234'] })
+    w.puff({
+      x: it.x,
+      y: it.y - 4,
+      wide: 90,
+      vy: -8,
+      count: 16,
+      life: 1.6,
+      colors: ['#8a7550', '#5c4234'],
+    })
   },
   light: (it) => ({ x: it.x, y: it.y - up, radius: 110 }),
   paint(it, b, w) {

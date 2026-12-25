@@ -2,7 +2,6 @@ import { at } from '../kit/place.js'
 import { campfire } from '../kit/parts/fire/campfire.js'
 import { boiler } from './parts/boiler.js'
 import { dial } from './parts/dial.js'
-import { barrel } from './parts/barrel.js'
 import { forty } from './parts/forty.js'
 import { hanging } from './parts/hangings.js'
 import { piles, stays } from './parts/holds.js'
@@ -21,11 +20,10 @@ export const furniture = [
   dial({ id: 'dial', x: 8240, y: 84 }),
   at(14, 73, boiler({ id: 'boiler', dx: -8 })),
 
-  // Mott's clocks, the weights of the great one, and the barrel nobody has heard to its end.
+  // Mott's clocks, and the weights of the great one.
   at(51, 70, forty({ id: 'forty' })),
   at(13, 93, hanging({ dx: 8, dy: -14 })),
   at(20, 93, hanging({ dx: 8, dy: -14, first: 1 })),
-  at(180, 75, barrel({ id: 'barrel', dx: 8 })),
 
   piles(94, 42, 48, 54, 60),
   stays(31, 62, 70),
@@ -67,7 +65,7 @@ export const furniture = [
   hang(156, 47, 30),
   hang(168, 48, 24),
   hang(193, 46, 34),
-  hang(166, 67, 60),
+  hang(163, 65, 30),
   hang(187, 60, 74),
   hang(195, 59, 40),
   // The shop: over the door, over the counter and at the far end.
@@ -75,5 +73,5 @@ export const furniture = [
   hang(169, 23, 24),
   hang(177, 25, 20),
   hang(182, 31, 20),
-  hang(192, 23, 60),
+  hang(188, 31, 14, { radius: 90 }),
 ]
