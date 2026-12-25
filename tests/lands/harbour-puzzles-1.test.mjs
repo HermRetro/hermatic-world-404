@@ -374,12 +374,18 @@ function climb(game) {
 test('They ask where she is until she answers, and then never again', () => {
   const { w, h, land, run, hoist, press, thing, again } = harbour('row')
   const asked = () => land.state.talk.name === 'visitor'
-  assert.ok(run('', seconds(20), () => land.state.talk.now), 'they talk')
+  assert.ok(
+    run('', seconds(20), () => land.state.talk.now),
+    'they talk',
+  )
   assert.ok(asked(), 'about her, first of all')
   // SHE UP is an answer of a kind: she is hauled up to the shelf, and they ask again.
   hoist('row', 'she up')
   const it = thing('chair-row')
-  assert.ok(run('', seconds(16), () => it.y === it.homeY), 'the plank comes down for her')
+  assert.ok(
+    run('', seconds(16), () => it.y === it.homeY),
+    'the plank comes down for her',
+  )
   run('left+jump', 14)
   run('', 60)
   assert.equal(h.ground, it)
@@ -411,7 +417,10 @@ test('Her name can be shown at every mast with wind, and under a roof nobody can
   for (const mast of ['lee', 'ada', 'bram', 'crown', 'field', 'dock']) {
     const { w, land, run, hoist } = harbour(mast)
     hoist(mast, 'she')
-    assert.ok(run('', seconds(4), () => w.on(land, 'answered')), mast)
+    assert.ok(
+      run('', seconds(4), () => w.on(land, 'answered')),
+      mast,
+    )
   }
   const { w, land, run, hoist } = harbour('hall')
   hoist('hall', 'she')
@@ -433,4 +442,64 @@ test('SHE UP at the Field brings her up to the Crown', () => {
   run('left+jump', 60)
   run('left', 60, () => h.ground)
   assert.equal(floor(h), 12, 'at ' + col(h))
+})
+
+test('The way up on the left: walk away to the right with the rope, and let go', () => {
+  const { w, h, land, run, press, thing } = harbour([11, 56])
+  press('use')
+  assert.equal(h.hold?.kind, 'stretch')
+  run('right', 900, () => h.x > x(40.5))
+  run('right', 60)
+  assert.ok(col(h) <= 41, 'it does not give more than it has')
+  press('jump')
+  run('', 200, () => h.y < y(50))
+  run('right', 300, () => h.ground)
+  assert.ok(floor(h) <= 37 && col(h) >= 13, 'the West End')
+  run('', 20)
+  assert.ok(w.kept(thing('stretch')), 'and it is done')
+  assert.ok(w.on(land, 'flung'))
+})
+
+test('The rope let go too early, too late, half way, with E and with nothing in her head', () => {
+  const pulled = (squares, key = 'use', then = 'right') => {
+    const game = harbour([11, 56])
+    const { h, run, press } = game
+    press('use')
+    if (squares) run('right', 900, () => h.x > x(11 + squares))
+    let top = h.y
+    press(key)
+    run('', 200, () => !h.hold)
+    run(then, 400, () => {
+      top = Math.min(top, h.y)
+      return h.ground && h.vy >= 0 && !h.hold
+    })
+    return { ...game, up: 56 - floor({ x: 0, y: top }) }
+  }
+  // Nothing, or not enough: she stands where she stood.
+  for (const n of [0, 5, 11]) {
+    const { h, up } = pulled(n)
+    assert.ok(up <= 1 && !h.hold && floor(h) === 56, `${n} squares: ${up}`)
+  }
+  // Fifteen are for the ledge of the cat.
+  const cat = pulled(15.5, 'jump', 'left')
+  assert.equal(floor(cat.h), 46)
+  assert.ok(col(cat.h) <= 8)
+  // Neither here nor there: down again, and once more.
+  const { h, up, run, press, w, thing } = pulled(22)
+  assert.ok(up >= 14 && up <= 16 && floor(h) === 56, `${up}`)
+  assert.ok(!w.kept(thing('stretch')))
+  // She changes her mind and walks it back.
+  h.x = x(11)
+  press('use')
+  run('right', 200)
+  run('left', 600, () => h.x <= x(11))
+  press('use')
+  assert.ok(!h.hold && floor(h) === 56)
+  // A save in the middle of it has her standing there without it.
+  h.x = x(11)
+  run('', 20)
+  press('use')
+  run('right', 200)
+  const late = pulled(0).again([25, 56])
+  assert.ok(!late.h.hold && late.thing('stretch').phase === 'loose')
 })

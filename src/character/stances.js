@@ -168,6 +168,12 @@ export const brace = (breath = 0, sway = 0) => ({
   legs: [leg([11, 30], [14, 31], [15, 33]), leg([8, 30], [4, 31], [4, 33])],
 })
 
+/** Dragging along what is tied behind her, both hands at the end of it. */
+export const haul = (u) => {
+  const { bob, legs } = pace(u)
+  return { ...brace(0, 1), crownAt: [-1, 1 + bob], chest: [-1, 1 + bob], legs }
+}
+
 /** Working a handle: her hands go around with it. */
 export function crank(u) {
   const x = C(turn * u)

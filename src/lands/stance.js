@@ -210,6 +210,10 @@ export function stances() {
         return { name: 'ride', pose: as.ride({ breath, sway: wind, grip: wind > 1 }) }
       case 'hold':
         return { name: 'brace', pose: as.brace(breath, wind) }
+      case 'haul':
+        return Math.abs(h.vx) > 1
+          ? { name: 'haul', pose: as.haul(still ? 0 : cycle(46, 12)) }
+          : { name: 'brace', pose: as.brace(breath, 1) }
       case 'lie':
         return { name: 'lie', pose: as.lie(still ? 0 : beat(0.5, 12)) }
       case 'crank': {

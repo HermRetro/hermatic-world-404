@@ -5,6 +5,7 @@ import { lightCrate } from '../parts/air/crate.js'
 import { balloonPan } from '../parts/air/pan.js'
 import { house } from '../parts/house/house.js'
 import { spare } from '../parts/frames.js'
+import { stretch } from '../parts/ropewalk/stretch.js'
 import { station } from '../parts/flags/station.js'
 import { chair } from '../parts/visitor/chair.js'
 import { shroud } from '../parts/visitor/cloth.js'
@@ -55,8 +56,11 @@ const heavier = [
   at(55, 36, lightCrate({ id: 'row-crate-2' })),
 ]
 
+// 3. Backwards. The way up on the left begins by going to the right.
+const backwards = at(11, 55, stretch({ id: 'stretch', up: 36, sets: 'flung' }))
+
 // 5. The casting vote.
 const between = house({ id: 'house', corner: [124, 32] })
 
 /** Puzzles 1 to 8. */
-export const puzzles1 = [masts, visitor, string, heavier, between].flat(3)
+export const puzzles1 = [masts, visitor, string, heavier, backwards, between].flat(3)
