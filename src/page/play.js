@@ -18,6 +18,7 @@ import { controls } from './controls.js'
 import { paint, resize, crossing, layers } from '../scene/render.js'
 import { chart } from './chart.js'
 import { journal } from './journal.js'
+import { plate } from './plate.js'
 import { aloud } from './aloud.js'
 import { loadProgress, recordEvent, saveUnseen, startOver } from '../game/progress.js'
 
@@ -31,6 +32,13 @@ const scene = $('#scene'),
   dialog = $('#journal')
 const inside = journal()
 const voice = aloud($('#words'))
+const sign = plate($('#area'))
+// What is said while a part of the world is on its way.
+const held = {
+  loading: 'Loading…',
+  failed: 'Download failed · Retry',
+  reload: 'Reload from last save?',
+}
 const input = controls(reset, pause, map)
 const storage = preview?.storage
 const clock = fixedClock(1 / step, 250)
@@ -139,26 +147,15 @@ function update() {
   scene.classList.toggle('playing', game.started)
   const atBridge = scene.classList.contains('at-bridge')
   $('#message').hidden = !atBridge || !!panel
-  const text = game.room
+  const place = game.room
     ? roomName(game.room)
-    : game.duration > 0
-      ? game.notice
-      : game.trail === hollow
-        ? (chamber(h)?.name ?? hollow)
-        : game.trail || region
+    : game.trail === hollow
+      ? (chamber(h)?.name ?? hollow)
+      : game.trail || region
   const waiting = scene.dataset.stream
-  const label = panel
-    ? ''
-    : waiting === 'reload'
-      ? 'Reload from last save?'
-      : waiting === 'failed'
-        ? 'Download failed · Retry'
-        : waiting
-          ? 'Loading…'
-          : game.started && !atBridge
-            ? text
-            : ''
-  if ($('#area').textContent !== label) $('#area').textContent = label
+  const notice = held[waiting] ?? (!game.room && game.duration > 0 ? game.notice : '')
+  if (panel || (!waiting && (!game.started || atBridge))) sign.show('')
+  else sign.show(place, notice)
   const count = game.coins.size + '/' + totalCoins
   if ($('#counter').textContent !== count) $('#counter').textContent = count
   const use = panel

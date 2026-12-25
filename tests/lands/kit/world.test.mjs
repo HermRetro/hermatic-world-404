@@ -181,3 +181,15 @@ test('Sent back to the fire she has nothing open in her hands', () => {
   respawn(g)
   assert.equal(w.paper, null)
 })
+
+test('What the camera looks at far away is awake as long as it does', () => {
+  const { w, land, run } = open(field('shed'), { x: -3000, y: 900 })
+  const far = w.add(land, { kind: {}, x: -1400, y: 900 })
+  run('', 2)
+  assert.ok(!w.awake.includes(far))
+  w.glance(-1500, 880, 0.5)
+  run('', 2)
+  assert.ok(w.awake.includes(far))
+  run('', 80)
+  assert.ok(!w.awake.includes(far))
+})
