@@ -76,9 +76,9 @@ const boards = {
 // Who looks out of it: nothing but dark for a while, then two eyes, then a paw that feels for the way down.
 const looks = {
   layer: 1,
-  when: '!home:road-1',
   paint(it, b, w, t) {
     const h = w.hero
+    if (w.found.has('home:road-1')) return
     const far = Math.abs(h.x - it.x)
     if (far > 330) return
     const { d } = b
@@ -131,7 +131,7 @@ const log = {
 export const flap = [
   { kind: log, id: 'stump', x: stump, y: Math.round(floorAt(stump)), w: 24, h: 20 },
   hole({ art: 'road-1', view: 'room', x: door.x, y: door.y }),
-  { kind: looks, id: 'cat-looks', when: looks.when, x: door.x, y: door.y, w: side, h: side },
+  { kind: looks, id: 'cat-looks', x: door.x, y: door.y, w: side, h: side },
   boards,
   // From the evening on which it has a door of its own it lies by the fire, and is always where she is not.
   cat({

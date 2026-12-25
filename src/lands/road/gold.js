@@ -130,6 +130,7 @@ const kind = {
   // Whatever else E could do there comes first, unless it sat with her and she turns to it.
   first: (it, w) => (it.stays || (it.leans !== null && (it.x - w.hero.x) * w.hero.dir > 0) ? 20 : -40),
   reach: 24,
+  layer: 4,
   start(it, w) {
     Object.assign(it, { left: 0, dash: 0, gave: 0, met: false, leans: null })
     nature.kind.start(it, w)
