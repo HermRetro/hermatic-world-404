@@ -26,5 +26,19 @@ export default {
   // And how often she has taken the hedgehog's seat.
   // And how many of its notes the goat has eaten.
   fresh: { arrow: -1, seat: 0, goat: 0 },
-  things: [machinery, hearths, blocks, rides, pockets, moles, holes, folk, shows, animals, oddities, lastscene],
+  things: [
+    machinery,
+    hearths,
+    blocks,
+    rides,
+    pockets,
+    moles,
+    holes,
+    folk,
+    shows,
+    animals,
+    oddities,
+    lastscene,
+    shore,
+  ],
 }
