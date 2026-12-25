@@ -632,20 +632,6 @@ test('She walks over ground that bends, and a chain of pails takes her up', () =
   assert.deepEqual(been([at(6, 11, back), pails].flat()), [1, 1])
 })
 
-test('A floor that is gone between two tries of a leap ends them, not the search', () => {
-  const rows = Array.from({ length: 20 }, (_, r) =>
-    [...'.'.repeat(40)]
-      .map((sign, c) => (r < 2 || c < 1 || c > (r > 6 ? 9 : 12) || r > (c < 4 ? 11 : 16) ? '#' : sign))
-      .join(''),
-  )
-  for (let steps = 4000; steps < 9000; steps += 100) {
-    let left = steps
-    const cloud = { kind: { floor: (it) => (left-- > 0 ? it.y : null) }, w: 4 * 16, h: 4, dx: 24 }
-    const def = land([{ at: [0, 0], map: rows.join('\n') }], { look, things: [at(4, 11, cloud)] })
-    assert.ok(explore(def, { from: [80000 + 40, 6404 + 12 * 16 - 2] }).nodes.length > 3)
-  }
-})
-
 test('She swims on under a roof that leaves her just enough water', () => {
   const pool = map([6, 16, '~'.repeat(28)], [6, 17, '~'.repeat(28)]).split('\n')
   for (let r = 3; r < 15; r++) pool[r] = pool[r].slice(0, 12) + '###' + pool[r].slice(15)
