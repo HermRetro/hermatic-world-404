@@ -71,7 +71,13 @@ export const living = ['#46568a', '#b9c6ec']
  * - `grain` how large the noise is, a number or `[wide, high]`
  * - `tones` the two colours of what lives. They come out as `life` and take no other noise
  * - `hush` 0 to 1, or yes and no: so much of the ground is gone, a grain at a time. It eases by itself
- * - `clear: [{ x, y, r }]` up to eight circles in the world without snow, with an edge of squares
+ * - `clear` places in the world without snow: up to twelve circles `{ x, y, r }` with an edge of squares, and
+ *   up to eight plots `{ left, top, right, bottom }`, whose edge is frayed by up to `fray` pixels
+ * - `shade` 0 to 1: how much of the picture is still to be seen in the snow, as more or fewer light grains.
+ *   What was painted lightest, from `bright` on, comes out plain, in the one colour `edge`
+ * - `bond` lays the grains like bricks
+ * - `written` 0 to 1: a new picture is written over the old one from top to bottom. Below the line there is
+ *   only air
  */
 export const snow = kind('snow', {
   cut: 0.3,
@@ -80,6 +86,12 @@ export const snow = kind('snow', {
   tones: living,
   hush: 0,
   clear: [],
+  fray: 0,
+  shade: 0,
+  bright: 2,
+  bond: false,
+  written: 1,
+  edge: '#7f8fbf',
   air: ['#151d38', '#2b3657'],
   ground: ['#222c50', '#4a5a88'],
   life: ['#2b3657', '#a9b8e0'],
@@ -93,6 +105,7 @@ export const snow = kind('snow', {
  *   of it she looks down on a sea
  * - `clear: [{ x, y, r }]` places without fog, or `(w) => [...]`
  * - `edge` how many pixels it takes to begin at the sides of its area, 0 for a wall of it
+ * - `foot` the same at the lower side, for a bank that hangs in the air
  * - `thick` 0 to 1, how much it hides where it is full
  * - `drift` pixels a second. With reduced motion it lies still
  */
@@ -102,6 +115,7 @@ export const fogfield = kind('fog', {
   surface: null,
   clear: [],
   edge: 0,
+  foot: 0,
   thick: 0.96,
   drift: 5,
   tones: ['#52648f', '#6b7fab', '#465680'],
