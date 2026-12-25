@@ -124,14 +124,19 @@ export function flood(b, w, look, pool, t, { line = null, wave = 1, run = 0 } = 
       if (!w.plane.filled(x, bottom + 3, bottom + 4) && !wet(w, x, bottom + 3))
         below.push([x, Math.min(right, x + step)])
   })
+  // Its waves go on without a break where she has been moved to a place that looks the same.
+  const { shifted = 0 } = w
+  ctx.save()
+  ctx.translate(shifted, 0)
   for (const [from, to] of joined(above)) {
-    look.edge(ctx, from, level, to - from, t, { wave })
-    look.glints(ctx, from, level, to - from, t, { run, deep })
+    look.edge(ctx, from - shifted, level, to - from, t, { wave })
+    look.glints(ctx, from - shifted, level, to - from, t, { run, deep })
   }
   for (const [from, to] of joined(below)) {
-    look.edge(ctx, from, pool.bottom - 1, to - from, t, { wave, way: -1 })
-    look.glints(ctx, from, pool.bottom - 1, to - from, t, { run, way: -1, deep })
+    look.edge(ctx, from - shifted, pool.bottom - 1, to - from, t, { wave, way: -1 })
+    look.glints(ctx, from - shifted, pool.bottom - 1, to - from, t, { run, way: -1, deep })
   }
+  ctx.restore()
   side(ctx, w, look.tones.skin, pool, view, pool.left, -1, t)
   side(ctx, w, look.tones.skin, pool, view, pool.right, 1, t)
   if (line !== null && line > pool.top && line < pool.bottom)

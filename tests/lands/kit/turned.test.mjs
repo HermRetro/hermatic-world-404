@@ -3,6 +3,9 @@ import test from 'node:test'
 import { at } from '../../../src/lands/kit/place.js'
 import { somersault } from '../../../src/lands/kit/parts/water/sides.js'
 import { vessel } from '../../../src/lands/kit/parts/water/vessel.js'
+import { hole } from '../../../src/lands/kit/parts/squares/hole.js'
+import { square } from '../../../src/lands/kit/parts/squares/square.js'
+import { open } from '../../helpers/land.mjs'
 import { look } from '../../helpers/look.js'
 import { explore } from '../../../tools/lands/explore.mjs'
 import { blank } from '../../../tools/lands/read.mjs'
@@ -67,4 +70,51 @@ test('Where nothing turns her over nobody looks for ceilings', () => {
   const result = explore(halls(), { from })
   assert.equal(result.over, null)
   assert.ok(result.nodes.every((node) => !node.turned))
+})
+
+test('A loose square follows her over the ceiling, and a hole up there takes it only that way round', () => {
+  const lost = at(14, 6, square({ id: 'lost', from: 'brick', home: 'gap', tame: true, roam: 0 }))
+  const gap = at(14, 11, hole({ id: 'gap', turned: true }))
+  const { h, w, run, thing } = open(halls(water(true), lost, gap), { x: from[0], y: from[1] })
+  const it = thing('lost')
+  run('right', 20)
+  assert.ok(
+    run('down', 600, () => it.mode === 'follow'),
+    it.mode,
+  )
+  run('', 60)
+  // Four squares under its feet is where it belongs, and it does not go there through the ground.
+  assert.equal(it.mode, 'follow')
+  run('right', 300, () => h.swimming)
+  run('right+down', 200, () => h.turned)
+  run('right+jump', 60)
+  run('right', 90)
+  run('', 60)
+  assert.ok(h.turned && h.ground, h.x + ',' + h.y)
+  assert.ok(it.turned && it.y - 16 === Math.round(h.y), 'it hangs beside her: ' + it.y + ' ' + h.y)
+  run('left', 5)
+  run('', 20)
+  assert.ok(run('use', 2, () => w.carried === it) && it.turned, 'and is taken up')
+  run('', 4)
+  run('use', 2)
+  run('', 40)
+  assert.ok(it.mode === 'put' && it.y - 16 === h.y, 'let go it lies on the ceiling')
+  run('use', 2)
+  run('left', 400, () => it.mode === 'home')
+  assert.equal(it.mode, 'home')
+})
+
+test('E and touch reach as far as her head, whichever way up that is', () => {
+  const hung = at(8, 12, { id: 'hung-low', kind: sign, w: 12, h: 6, free: true })
+  const { h, w, run } = open(halls(water(true), hung), { x: from[0], y: from[1] })
+  run('', 1)
+  const it = w.lands.get('halls').things.find((one) => one.name === 'hung-low')
+  // Her feet at the ceiling: a thing beside her hair is near, one as far over her feet would be in the rock.
+  Object.assign(it, { x: 80200, y: 6404 + 11 * 16 + 48 })
+  Object.assign(h, { x: 80200, y: 6404 + 11 * 16, turned: true })
+  assert.equal(w.target(h)?.it === it, true)
+  Object.assign(it, { y: 6404 + 11 * 16 + 30 })
+  assert.ok(w.touching(it, h))
+  h.turned = false
+  assert.ok(!w.touching(it, h))
 })

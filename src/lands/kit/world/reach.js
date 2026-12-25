@@ -1,3 +1,5 @@
+import { crouch, stature } from '../body.js'
+
 // What is awake: everything within about a screen and a half of her. The rest
 // waits, and what nobody looks at goes back to where it was.
 const near = { x: 900, y: 620 }
@@ -12,11 +14,13 @@ const none = []
 const around = (it, { x, y }, far) => Math.abs(it.x - x) < far.x && Math.abs(it.y - y) < far.y
 const homeOf = (it) => ({ x: it.homeX, y: it.homeY })
 
+// From her head to her feet, or from her feet to her head if she is turned over.
+const spanOf = (h, tall) => (h.turned ? [h.y, h.y + tall] : [h.y - tall, h.y])
+
 const gapTo = (it, h) => {
   const x = Math.max(0, Math.abs(it.x - h.x) - it.w / 2)
-  const above = it.y - it.h
-  const y = h.y < above ? above - h.y : h.y - 34 > it.y ? h.y - 34 - it.y : 0
-  return Math.hypot(x, y)
+  const [top, bottom] = spanOf(h, stature)
+  return Math.hypot(x, Math.max(0, it.y - it.h - bottom, top - it.y))
 }
 
 /** What is near her, and what of it answers. */
@@ -144,8 +148,12 @@ export function reach(w) {
     return w.event
   }
 
-  w.touching = (it, h, margin = 0) =>
-    Math.abs(it.x - h.x) < it.w / 2 + 6 + margin &&
-    h.y > it.y - it.h - margin &&
-    h.y - (h.low ? 20 : 34) < it.y + margin
+  w.touching = (it, h, margin = 0) => {
+    const [top, bottom] = spanOf(h, h.low ? crouch : stature)
+    return (
+      Math.abs(it.x - h.x) < it.w / 2 + 6 + margin &&
+      bottom > it.y - it.h - margin &&
+      top < it.y + margin
+    )
+  }
 }

@@ -4,7 +4,7 @@ import { beyond } from '../lighting/air.js'
 import { cover, shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
 import { fringeOf } from './kit/paint/fringe.js'
-import { leaves } from './kit/paint/leaves.js'
+import { around, leaves } from './kit/paint/leaves.js'
 import { darkness } from './kit/paint/dark.js'
 import { coverOf } from './kit/paint/sealed.js'
 import { waters } from './kit/paint/water.js'
@@ -42,16 +42,6 @@ export function landView() {
 
   const inView = (land, { ox, oy, W, H }) =>
     land.right > ox && land.left < ox + W && land.bottom > oy && land.top < oy + H
-
-  /**
-   * What of a rectangle is in sight.
-   * @param {number[]} rect
-   */
-  function meeting(rect, { ox, oy, W, H }) {
-    const [x, y, w, h] = rect
-    const [left, top] = [Math.max(x, ox), Math.max(y, oy)]
-    return [left, top, Math.min(x + w, ox + W) - left, Math.min(y + h, oy + H) - top]
-  }
 
   // Things in sight, the farthest back first.
   function near(w, { ox, oy, W, H }) {
@@ -92,7 +82,9 @@ export function landView() {
   // road beside it; with `rock` it is the land's own rock that goes on. Neighbours are painted afterwards and stay
   // whole.
   function outskirts(ctx, land, scene) {
-    if (!land.look.beyond || !(land.look.backdrop || land.look.beyond.rock)) return
+    if (!land.look.beyond) return
+    if (land.look.beyond.rock) return cells.show(ctx, land, around(scene.w, land, scene))
+    if (!land.look.backdrop) return
     const { left, top, right, bottom } = beyond(land)
     const rects = [
       [left, top, right - left, land.top - top],
@@ -104,11 +96,6 @@ export function landView() {
         w > 0 && h > 0 && inView({ left: x, top: y, right: x + w, bottom: y + h }, scene),
     )
     if (!rects.length) return
-    if (land.look.beyond.rock) {
-      // Painted a cell at a time, so only what is in sight.
-      const seen = rects.map((rect) => meeting(rect, scene))
-      return cells.show(ctx, land, [{ name: 'now', rects: seen }])
-    }
     within(ctx, rects)
     land.look.backdrop(ctx, scene)
     ctx.restore()
