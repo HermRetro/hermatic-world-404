@@ -1,12 +1,14 @@
 // Pictures of the lands from the real game.
 //
 //   node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:60 right+jump:40 :30"
-//        [--size 1280x720] [--hour 19.4] [--gear handheld,cable] [--found a,b] [--every 20]
+//        [--size 1280x720] [--hour 19.4] [--gear handheld,cable] [--found a,b] [--on signal]
+//        [--calm] [--every 20]
 //   node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 [--area=x0,y0,x1,y1]
 //
 // `--bench name` takes the land from tests/lands/benches/name.js instead.
 // `--keys` runs held keys for a number of steps (120 a second). With `--every n` a picture is
-// taken every n steps and all of them are laid out on one sheet, three to a row.
+// taken every n steps and all of them are laid out on one sheet, three to a row. `--on` sets signals of
+// the land, `--calm` is reduced motion. album.mjs takes every room of a land at once.
 import { fileURLToPath } from 'node:url'
 import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
@@ -17,7 +19,12 @@ const root = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
 
 const empty = '\0bench'
 
-export async function studio({ viewport = { width: 1280, height: 720 }, bench = '' } = {}) {
+export async function studio({
+  viewport = { width: 1280, height: 720 },
+  bench = '',
+  calm = false,
+  bare = false,
+} = {}) {
   const result = await build({
     root: root(''),
     configFile: false,
@@ -43,7 +50,8 @@ export async function studio({ viewport = { width: 1280, height: 720 }, bench = 
   const { output } = Array.isArray(result) ? result[0] : result
   const files = new Map(output.map((item) => ['/' + item.fileName, item]))
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
-  const page = await browser.newPage({ viewport, serviceWorkers: 'block' })
+  const reducedMotion = calm ? 'reduce' : 'no-preference'
+  const page = await browser.newPage({ viewport, reducedMotion, serviceWorkers: 'block' })
   const problems = []
   page.on('pageerror', (error) => problems.push(error.stack ?? error.message))
   page.on('console', (message) => {
@@ -70,10 +78,14 @@ export async function studio({ viewport = { width: 1280, height: 720 }, bench = 
       throw Error('The studio did not start\n' + problems.join('\n'))
     })
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  // Only the picture, without the buttons over it.
+  if (bare) await page.addStyleTag({ content: '#hud, .pad { visibility: hidden }' })
   return {
     page,
     problems,
-    open: (options) => page.evaluate((o) => window.studio.open(o), options),
+    open: (options) => page.evaluate((o) => window.studio.open(o), { calm, ...options }),
+    rooms: (land) => page.evaluate((l) => window.studio.rooms(l), land),
+    look: (x, y) => page.evaluate(([a, b]) => window.studio.look(a, b), [x, y]),
     run: (keys, ticks, still = false) =>
       page.evaluate(([k, n, s]) => window.studio.run(k, n, s), [keys, ticks, still]),
     where: () => page.evaluate(() => window.studio.where()),
@@ -82,11 +94,11 @@ export async function studio({ viewport = { width: 1280, height: 720 }, bench = 
       const url = await page.evaluate(([l, s, a]) => window.studio.sheet(l, s, a), [land, scale, area])
       return Buffer.from(url.split(',')[1], 'base64')
     },
-    // Several pictures on one page, in reading order.
-    async board(shots, across = 3) {
+    // Several pictures on one page, in reading order, with their names if there are any.
+    async board(shots, across = 3, names = []) {
       const urls = shots.map((shot) => 'data:image/png;base64,' + shot.toString('base64'))
       const url = await page.evaluate(
-        async ([list, n]) => {
+        async ([list, n, titles]) => {
           const images = await Promise.all(
             list.map(async (src) => createImageBitmap(await (await fetch(src)).blob())),
           )
@@ -96,11 +108,19 @@ export async function studio({ viewport = { width: 1280, height: 720 }, bench = 
           sheet.width = n * w
           sheet.height = Math.ceil(images.length / n) * h
           const ctx = sheet.getContext('2d')
-          for (const [i, image] of images.entries())
-            ctx.drawImage(image, (i % n) * w, Math.floor(i / n) * h, w - 2, h - 2)
+          ctx.font = '14px monospace'
+          for (const [i, image] of images.entries()) {
+            const [x, y] = [(i % n) * w, Math.floor(i / n) * h]
+            ctx.drawImage(image, x, y, w - 2, h - 2)
+            if (!titles[i]) continue
+            ctx.fillStyle = '#000'
+            ctx.fillRect(x, y, 10 + ctx.measureText(titles[i]).width, 19)
+            ctx.fillStyle = '#fff'
+            ctx.fillText(titles[i], x + 5, y + 14)
+          }
           return sheet.toDataURL('image/png')
         },
-        [urls, across],
+        [urls, across, names],
       )
       return Buffer.from(url.split(',')[1], 'base64')
     },
@@ -129,6 +149,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       hour: { type: 'string', default: '19.4' },
       gear: { type: 'string', default: '' },
       found: { type: 'string', default: '' },
+      on: { type: 'string', default: '' },
+      calm: { type: 'boolean' },
       every: { type: 'string' },
       sheet: { type: 'string' },
       area: { type: 'string' },
@@ -136,7 +158,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   })
   const [width, height] = values.size.split('x').map(Number)
   const list = (text) => text.split(',').filter(Boolean)
-  const desk = await studio({ viewport: { width, height }, bench: values.bench })
+  const desk = await studio({ viewport: { width, height }, bench: values.bench, calm: values.calm })
   const land = values.land ?? values.bench
   try {
     const [x, y] = (values.at ?? '0,0').split(',').map(Number)
@@ -147,6 +169,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       hour: Number(values.hour),
       gear: list(values.gear),
       found: list(values.found),
+      on: list(values.on),
     })
     let png
     if (values.sheet)

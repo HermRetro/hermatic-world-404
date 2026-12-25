@@ -164,4 +164,7 @@ node tools/lands/shoot.mjs out.png --bench ground --at=16100,6600 --keys "right:
 node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys ":60 right:90 right+jump:40"
 node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:240" --every 40
 node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 --area=-3280,644,-2000,1284
+node tools/lands/album.mjs folder burrows --hours 12,23
 ```
+
+`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--gear`, `--found`, `--on` (signals), `--size 390x844` (a phone) and `--calm` (reduced motion).

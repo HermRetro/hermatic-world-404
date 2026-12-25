@@ -9,14 +9,40 @@ import bench from 'virtual:bench'
 let game
 const scene = document.querySelector('#scene')
 
+// Where she can stand in a room, as near to its middle as there is ground.
+function standing(w, land, room) {
+  const middle = (room.left + room.right) / 2
+  for (let away = 0; away < 320; away += 16)
+    for (const x of [middle + away + 8, middle - away - 8])
+      for (const y of heights(room)) if (stands(w, land, x, y)) return { x, y }
+  return { x: middle, y: (room.top + room.bottom) / 2 }
+}
+const heights = ({ top, bottom }) => {
+  const all = []
+  for (let y = top + 48; y < bottom; y += 16) all.push(y)
+  return all.sort((a, b) => Math.abs(a - bottom + 64) - Math.abs(b - bottom + 64))
+}
+const stands = ({ plane }, land, x, y) =>
+  plane.landAt(x, y - 8) === land &&
+  !plane.filled(x, y - 40, y - 2) &&
+  (plane.filled(x, y, y + 1) || !!plane.boards(x, y))
+
+function hollow({ plane }, land, { left, top, right, bottom }) {
+  for (let y = top + 8; y < bottom; y += 16)
+    for (let x = left + 8; x < right; x += 16)
+      if (plane.landAt(x, y) === land && !plane.filled(x, y, y + 1)) return true
+  return false
+}
+
 window.studio = {
-  open({ land, x, y, hour = 19.4, found = [], gear = [], width, height }) {
+  open({ land, x, y, hour = 19.4, found = [], gear = [], on = [], calm = false }) {
     game = newGame()
     game.started = true
-    game.world.reduced = false
+    game.world.reduced = calm
     setTime(game.world, { hour })
     const w = lands().wake(game, { found: [...found, ...gear.map((one) => 'gear:' + one)] })
     if (!w.lands.has(land)) w.raise(bench?.id === land ? bench : landPack(land).default)
+    for (const name of on) w.set(w.lands.get(land), name, true)
     lands().visit(game, { land, x, y })
     scene.hidden = false
     document.querySelector('#fallback').hidden = true
@@ -51,6 +77,25 @@ window.studio = {
     }
   },
   redraw: () => paint(game, 0, null),
+  /** The rooms of a land on the grid that are not all rock, each with a place to stand in it. */
+  rooms(id) {
+    const w = game.wild
+    const land = w.lands.get(id)
+    const list = []
+    for (let top = land.top; top < land.bottom; top += 320)
+      for (let left = land.left; left < land.right; left += 640) {
+        const room = { left, top, right: left + 640, bottom: top + 320 }
+        const at = [(left - land.left) / 640, (top - land.top) / 320]
+        if (hollow(w, land, room)) list.push({ at, ...room, ...standing(w, land, room) })
+      }
+    return list
+  },
+  /** Holds the camera over a place, wherever she is. */
+  look(x, y) {
+    game.wild.gaze = { x, y, until: Infinity }
+    game.warp++
+    paint(game, 0, null)
+  },
   where: () => ({ x: game.hero.x, y: game.hero.y, land: game.land, vx: game.hero.vx, vy: game.hero.vy }),
   /** The whole land on one sheet, without her in it. */
   sheet(id, scale = 0.5, area = null) {
