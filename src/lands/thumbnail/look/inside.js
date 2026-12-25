@@ -1,5 +1,6 @@
 import { across, block, corner, down } from '../lattice.js'
 import { coarse } from '../rooms/index.js'
+import { rockDot } from './pictures.js'
 import { drift, speck } from '../../kit/paint/raster.js'
 
 // What the inside of the hill is made of. The same answers paint it in lamplight and give the dots their
@@ -31,11 +32,15 @@ const things = [
   { name: 'moon', average: '#7f8791', where: '#&@' },
   { name: 'spring', average: '#4f5a72', where: '&@' },
 ]
-const share = 0.075
+const share = 0.035
+const letters = { b: 'bottles', w: 'wall', r: 'roots', o: 'boot', f: 'frame', m: 'moon', s: 'spring' }
+const byLetter = (letter) => things.find(({ name }) => name === letters[letter])
 
-/** What lies in a block of rock, or null. `deep` is how many blocks it is to the open. */
+/** What lies in a block of rock, or null: a dot of a picture, or something by itself. `deep` is how many blocks it is to the open. */
 export function kindOf(col, row, deep) {
   if (deep < 1 || col < 1 || row < 1 || col >= across - 1 || row >= down - 1) return null
+  const letter = rockDot(col, row)
+  if (letter) return byLetter(letter)
   if (speck(col, row, 41) > share) return null
   // Never two beside each other.
   for (const [c, r] of [

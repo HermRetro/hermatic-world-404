@@ -33,6 +33,17 @@ for (const room of all)
     for (const [col, sign] of [...line].entries())
       squares[room.at[1] * 20 + row][room.at[0] * 40 + col] = sign
 
+/** @type {Map<string, string>} */
+const backs = new Map(all.map((room) => [String(room.at), 'back' in room ? String(room.back) : 'hall']))
+/**
+ * The name of the wall behind a block. It changes where the block lines are, and the hall goes on to its
+ * eastern end, through the first columns of the two rooms beside it.
+ */
+export function backOf(col, row) {
+  const [c, r] = [Math.floor(col / 20), Math.floor(row / 10)]
+  return c === 3 && r > 1 && col < 64 ? 'hall' : (backs.get(c + ',' + r) ?? 'hall')
+}
+
 /** The land as lamps show it. */
 export const fine = squares.map((line) => line.join(''))
 /** The land in the dark, and the same with all block lines one square to the right. */

@@ -7,7 +7,9 @@ import { explore } from '../../tools/lands/explore.mjs'
 import { load } from '../../tools/lands/read.mjs'
 import { faults } from '../../tools/lands/whole.mjs'
 import { shiftLines } from '../../src/lands/thumbnail/parts/focus.js'
-import { coarse, coarse1, fine } from '../../src/lands/thumbnail/rooms/index.js'
+import { rockDot } from '../../src/lands/thumbnail/look/pictures.js'
+import { footOf, lineOf, ranges } from '../../src/lands/thumbnail/look/scene.js'
+import { backOf, coarse, coarse1, fine } from '../../src/lands/thumbnail/rooms/index.js'
 
 const thumbnail = await load('thumbnail')
 const [left, top] = thumbnail.def.at
@@ -137,6 +139,28 @@ test('What opens and closes with the light has its measures', () => {
   // The chimney: five wide in light, for a part of its way four in the dark.
   assert.equal(free(fine, [97, 101], [22, 68]), true)
   assert.ok([26, 27, 28, 29].some((row) => solid(coarse, 97, row)))
+})
+
+test('The pictures in the rock lie in rock, and never in what she walks on', () => {
+  const map = [...Array(40).keys()].flatMap((row) => [...Array(120).keys()].map((col) => [col, row]))
+  const dots = map.filter(([col, row]) => rockDot(col, row))
+  assert.ok(dots.length > 150)
+  const open = ([col, row]) => !solid(coarse, col * 2, row * 2) || !solid(coarse, col * 2, row * 2 - 1)
+  assert.deepEqual(dots.filter(open).map(String), [])
+})
+
+test('Every wall is chosen by the block, and the hall reaches its eastern end', () => {
+  assert.equal(backOf(63, 26), 'hall')
+  assert.equal(backOf(64, 26), 'house')
+  assert.equal(backOf(63, 35), 'hall')
+  assert.equal(backOf(64, 35), 'cellar')
+  assert.equal(backOf(63, 18), 'album')
+})
+
+test('What stands on the far hills has its feet on them', () => {
+  for (const range of Object.values(ranges))
+    for (const { what, x } of range.stands ?? [])
+      for (const u of [-25, 0, 25]) assert.ok(footOf(range, x, 50) >= lineOf(range, x + u), what)
 })
 
 // ---- where she can get
@@ -322,6 +346,7 @@ test('In the dark the glass is a stair, in light she slides', () => {
     dark.run('right', 12)
   }
   assert.ok(rowOf(dark.h.y) <= 33, where(dark.h))
+  assert.ok(dark.land.state.stair.lit.size > 8, 'the steps rang')
 
   const lit = stand(56, 54)
   const { w, h, run, thing } = lit
@@ -336,6 +361,19 @@ test('In the dark the glass is a stair, in light she slides', () => {
   }
   run('', 300)
   assert.ok(rowOf(h.y) >= 53, where(h))
+})
+
+test('The large frame shows its picture and leaves the path and the album below as they were', () => {
+  const { h, run, thing, land } = stand(122, 28)
+  const frame = Object.values(land.things).find((it) => it.w === 160 && it.kind.light)
+  assert.ok(frame && thing('lamp-b').lit)
+  const sharp = (col, row) => land.state.sharp[(row >> 1) * 120 + (col >> 1)] === 1
+  for (const col of [128, 137]) for (const row of [21, 28]) assert.ok(sharp(col, row), col + ',' + row)
+  for (let row = 33; row < 42; row++) assert.ok(!sharp(137, row) && !sharp(144, row))
+  assert.ok(
+    run('right', 400, () => colOf(h.x) >= 142),
+    where(h),
+  )
 })
 
 test('The chain of the album moves its walls, and nobody is shut in', () => {

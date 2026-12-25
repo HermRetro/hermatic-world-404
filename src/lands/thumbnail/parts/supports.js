@@ -26,22 +26,37 @@ const girders = thing((it, b, w) => {
   }
 })
 
-const pillar = thing((it, { d }) => {
-  const [x, top, w, h] = [Math.round(it.x) - 36, Math.round(it.y) - it.h, 72, it.h]
-  d('#1a1b38', x + 4, top, w - 8, h)
-  for (let y = 0; y < h; y += 8) {
-    const off = (y / 8) % 2 ? 0 : 8
-    for (let u = 5 - off; u < w - 5; u += 16) {
-      const [from, to] = [Math.max(5, u), Math.min(w - 6, u + 15)]
-      d('#3d3450', x + from, top + y, to - from, 7)
-      d('#4c3f52', x + from, top + y, to - from, 1)
+// One block wide in the dark, and as flat as everything else there.
+const dim = ['#443a5c', '#4c4166', '#403658']
+const pillar = thing((it, { d }, w) => {
+  const [mid, top, h] = [Math.round(it.x), Math.round(it.y) - it.h, it.h]
+  const lit = (v) => w.plane.pageAt(it.x + 8, top + v) === 'now'
+  for (let v = 0; v < h; v += 32) {
+    if (!lit(v + 8)) {
+      d(dim[(v / 32) % 3], mid - 16, top + v, 32, 32)
+      continue
     }
+    const [x, wide] = [mid - 20, 40]
+    d('#1a1b38', x, top + v, wide, 32)
+    for (let y = v; y < v + 32; y += 8) {
+      const off = (y / 8) % 2 ? 0 : 8
+      for (let u = 1 - off; u < wide - 1; u += 16) {
+        const [from, to] = [Math.max(1, u), Math.min(wide - 2, u + 15)]
+        d('#3d3450', x + from, top + y, to - from, 7)
+        d('#4c3f52', x + from, top + y, to - from, 1)
+      }
+    }
+    d('#84614f', x, top + v, 2, 32)
   }
-  d('#84614f', x + 4, top, 2, h)
-  for (const y of [0, h - 12]) {
-    d('#1a1b38', x, top + y, w, 12)
-    d('#5d4a55', x + 1, top + y + 1, w - 2, 10)
-    d('#a97a5b', x + 1, top + y + 1, w - 2, 1)
+  for (const [y, wide] of [
+    [0, 64],
+    [12, 52],
+    [h - 12, 56],
+  ]) {
+    if (!lit(Math.min(y, h - 8))) continue
+    d('#1a1b38', mid - wide / 2, top + y, wide, 12)
+    d('#5d4a55', mid - wide / 2 + 1, top + y + 1, wide - 2, 10)
+    d('#a97a5b', mid - wide / 2 + 1, top + y + 1, wide - 2, 1)
   }
 })
 
@@ -65,6 +80,6 @@ const flat = { free: true }
 /** Beams through the chimney and the shaft on both sides of the rock that hangs between them. */
 export const shaftBeams = { kind: girders, w: 208, h: 64, ...flat }
 /** Fourteen squares from the hall's floor up to the pier. She walks past in front of it. */
-export const pierPillar = { kind: pillar, w: 72, h: 224, dx: 8, ...flat }
+export const pierPillar = { kind: pillar, w: 64, h: 224, dx: 8, ...flat }
 /** @param {-1 | 1} side where the wall is that it is bolted to */
 export const bridgeBracket = (side) => ({ kind: bracket, side, w: 32, h: 32, ...flat })

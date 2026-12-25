@@ -5,6 +5,7 @@ import { block, corner, down } from './lattice.js'
 import { look } from './look.js'
 import { begin, page, settle, step } from './parts/focus.js'
 import { gripOf, skid } from './parts/glass.js'
+import { ring } from './parts/stair.js'
 import { passages } from './passages.js'
 import { rooms } from './rooms/index.js'
 
@@ -26,11 +27,15 @@ export default withBackdrop(
     things: [passages, furniture],
     // The letters of the lamps that burn.
     fresh: { lamps: 'acfbn' },
-    ground: begin,
+    ground(land) {
+      begin(land)
+      land.state.stair = { on: -1, lit: new Map() }
+    },
     start: settle,
     step(land, w) {
       step(land, w)
       skid(land, w)
+      ring(land, w)
       catchHer(land, w)
     },
     page,

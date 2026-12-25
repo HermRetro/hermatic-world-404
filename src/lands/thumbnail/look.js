@@ -1,11 +1,12 @@
 import { fittings, growth } from '../kit/paint/fittings.js'
-import { backing } from '../kit/paint/matter.js'
 import { mosaic } from '../kit/screen/effects.js'
 import { across, block, corner } from './lattice.js'
 import { dots, haze } from './look/dots.js'
 import { growing, mouths } from './look/growing.js'
 import { blue, board, brick, glass, stone, turf } from './look/hill.js'
 import { buried } from './look/inside.js'
+import { shimmer } from './parts/stair.js'
+import { tiled } from './look/walls.js'
 import { grainOf, marks, turning } from './look/marks.js'
 
 // Walls behind the rooms: four near tones each, the darkest beside the rock.
@@ -17,15 +18,17 @@ const walls = {
   album: ['#2a1e39', '#332341', '#3e2a49', '#4a3350'],
   porch: ['#231c38', '#2c2342', '#372b4c', '#433455'],
 }
-const each = (make) =>
-  Object.fromEntries(Object.entries(walls).map(([name, tones]) => [name, make(tones)]))
+// One painter knows all of them, see `backOf`; the rooms only name theirs.
+const everywhere = (wall) => ({
+  back: wall,
+  backs: Object.fromEntries(Object.keys(walls).map((name) => [name, wall])),
+})
 
 const hazy = (shift) => {
   const rock = dots(shift)
   return {
     materials: { 1: rock, 2: rock, 3: rock, 4: rock, 5: rock, 6: rock },
-    back: haze(walls.hall, shift),
-    backs: each((tones) => haze(tones, shift)),
+    ...everywhere(haze(walls, shift)),
     passes: [],
   }
 }
@@ -58,8 +61,7 @@ function screen({ land, w }) {
 
 export const look = {
   materials: { 1: turf, 2: glass, 3: brick, 4: stone, 5: blue, 6: board },
-  back: backing({ tones: walls.hall }),
-  backs: each((tones) => backing({ tones })),
+  ...everywhere(tiled(walls)),
   passes: [
     buried,
     mouths,
@@ -68,6 +70,9 @@ export const look = {
   ],
   // In the dark nothing grows, hangs or lies about: it is all too small.
   pages: { coarse: hazy(0), coarse1: hazy(1) },
-  life: marks,
+  life(ctx, scene) {
+    shimmer(ctx, scene)
+    marks(ctx, scene)
+  },
   screen,
 }

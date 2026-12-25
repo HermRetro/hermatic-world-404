@@ -1,5 +1,6 @@
 import { across, block, corner, down } from '../lattice.js'
-import { coarse, coarse1 } from '../rooms/index.js'
+import { backOf, coarse, coarse1 } from '../rooms/index.js'
+import { wallDots } from './pictures.js'
 import { speck, tint } from '../../kit/paint/raster.js'
 import { bandAt, kindOf } from './inside.js'
 import { mix } from './tones.js'
@@ -115,13 +116,25 @@ export function dots(shift) {
   }
 }
 
-/** The wall behind the open in a coarse page: four near tones in whole blocks, no lines at all. */
-export function haze(tones, shift) {
-  const inks = tones.map((one) => tint(one))
+/**
+ * The walls behind the open in a coarse page: four near tones in whole blocks, no lines at all, and here and
+ * there a picture, see `pictures.js`. `walls` are all walls by name; which one it is depends on the block
+ * and not on the room, so that they meet on a block line.
+ */
+export function haze(walls, shift) {
+  const own = Object.fromEntries(
+    Object.entries(walls).map(([name, tones]) => [
+      name,
+      { inks: tones.map((one) => tint(one)), dotAt: wallDots(name) },
+    ]),
+  )
   const left = corner[0] + shift * 16
   return {
     tone(x, y, gap) {
       const [col, row] = [Math.floor((x - left) / block), Math.floor((y - corner[1]) / block)]
+      const { inks, dotAt } = own[backOf(col, row)]
+      const dot = dotAt(col, row, gap)
+      if (dot) return tint(dot)
       const [u, v] = [x - left - col * block, y - corner[1] - row * block]
       // The gap in the middle of the block, whichever of its pixels is asked.
       const near = gap + Math.max(16 - u, u - 16, 16 - v, v - 16, 0) < 34 ? 0 : 1

@@ -3,6 +3,7 @@ import { campfire } from '../kit/parts/fire/campfire.js'
 import { lamp } from '../kit/parts/lamps/lamp.js'
 import { lantern } from '../kit/parts/loads/lantern.js'
 import { pullLamp } from './parts/pull-lamp.js'
+import { viewFrame } from './parts/view-frame.js'
 import { bridgeBracket, pierPillar, shaftBeams } from './parts/supports.js'
 
 // The lights. Every one of them is also a piece of ground: what they reach is sharp. Their radius is what the
@@ -12,6 +13,9 @@ export const furniture = [
   at(108, 73, pierPillar),
   at(112, 57, bridgeBracket(-1)),
   at(123, 57, bridgeBracket(1)),
+
+  // On the path between the summit and the pit.
+  at(132, 28, viewFrame),
 
   at(216, 51, campfire({ n: 1 })),
   at(146, 55, campfire({ n: 2 })),
