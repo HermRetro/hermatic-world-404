@@ -34,6 +34,44 @@ export function leaves(w, land, view, old = false) {
   return pages
 }
 
+/**
+ * The same for what goes on around a land (`look.beyond`): everywhere the page that shows at the nearest edge.
+ * @param {any} w
+ * @param {any} land
+ * @param {{ ox: number, oy: number, W: number, H: number }} view
+ */
+export function around(w, land, view) {
+  const { left, top, right, bottom } = beyond(land)
+  const pages = new Map()
+  const add = (name, x0, y0, x1, y1) => {
+    const [x, y] = [Math.max(view.ox, x0), Math.max(view.oy, y0)]
+    const [wide, tall] = [Math.min(view.ox + view.W, x1) - x, Math.min(view.oy + view.H, y1) - y]
+    if (wide <= 0 || tall <= 0) return
+    if (!pages.has(name)) pages.set(name, [])
+    pages.get(name).push([x, y, wide, tall])
+  }
+  // A line of pixels along the edge says it; the ends of the upper and lower one go on into the corners.
+  const along = (edge, from, to) => {
+    if (from >= to || view.oy >= to || view.oy + view.H <= from) return
+    const ox = Math.max(land.left, Math.min(land.right - 1, view.ox))
+    const line = { ox, oy: edge, W: Math.max(1, view.ox + view.W - ox), H: 1 }
+    for (const { name, rects } of shown(w, land, line, false))
+      for (const [x, , wide] of rects)
+        add(name, x === land.left ? left : x, from, x + wide === land.right ? right : x + wide, to)
+  }
+  const beside = (edge, from, to) => {
+    if (from >= to || view.ox >= to || view.ox + view.W <= from) return
+    const line = { ox: edge, oy: view.oy, W: 1, H: view.H }
+    for (const { name, rects } of shown(w, land, line, false))
+      for (const [, y, , tall] of rects) add(name, from, y, to, y + tall)
+  }
+  along(land.top, top, land.top)
+  along(land.bottom - 1, land.bottom, bottom)
+  beside(land.left, left, land.left)
+  beside(land.right - 1, land.right, right)
+  return [...pages].map(([name, rects]) => ({ name, rects }))
+}
+
 function shown(w, land, { ox, oy, W, H }, old) {
   const x0 = Math.max(ox, land.left)
   const y0 = Math.max(oy, land.top)

@@ -10,7 +10,7 @@ const reaches = {
   // Every stop of the moles' cart.
   burrows: [
     [472, 2148],
-    [3896, 1860],
+    [3736, 1860],
     [5128, 1540],
     [6456, 1188],
     [-4328, 132],

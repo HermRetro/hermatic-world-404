@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
+import { door } from '../../src/lands/kit/parts/gates/door.js'
 import { hatch } from '../../src/lands/kit/parts/gates/hatch.js'
 import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { paddles } from '../../src/lands/kit/parts/rides/index.js'
@@ -12,6 +13,7 @@ import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
 import { air, sheetOf, turned } from '../../src/lands/kit/tiles.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
+import { listener } from '../../src/lands/kit/parts/tapes/listener.js'
 import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
 import { plate } from '../../src/lands/kit/parts/switches/plate.js'
@@ -20,6 +22,7 @@ import { piece } from '../../src/lands/kit/parts/pieces/piece.js'
 import { cart } from '../../src/lands/kit/parts/rides/rails.js'
 import { vessel } from '../../src/lands/kit/parts/water/vessel.js'
 import { spanOf } from '../../src/lands/kit/world/outlines.js'
+import { album } from '../../tools/lands/poses.mjs'
 import { check, report } from '../../tools/lands/check.mjs'
 import { circles } from '../../tools/lands/circles.mjs'
 import { foundOf, gearIn } from '../../tools/lands/gear.mjs'
@@ -301,6 +304,15 @@ test('Nothing sits in rock, in something else or without what holds it', () => {
   assert.deepEqual(places(one(map([5, 19, 'a']), { a: { kind: use, id: 'a' } }), 'rock'), [
     [5, 19, true],
   ])
+  // Rock here may be open where another page shows, and there it stands.
+  const cave = map(...[3, 4, 5, 6, 7].flatMap((c) => [15, 16, 17].map((r) => [c, r, '#'])))
+  const pages = { cave: [{ at: [4, 16], map: ['   ', '   '].join('\n').replaceAll(' ', '.') }] }
+  const inside = (page) =>
+    land([{ at: [0, 0], map: cave, pages }], {
+      things: [{ ...at(5, 17, { kind: use, id: 'a', page })[0] }],
+    })
+  assert.deepEqual(places(inside('cave'), 'rock'), [])
+  assert.deepEqual(places(inside(undefined), 'rock'), [[5, 17, true]])
   const stones = one(map([5, 17, 'a'], [6, 17, 'b']), {
     a: { kind: { box: (it) => spanOf(it) }, w: 32, id: 'a' },
     b: { kind: { box: (it) => spanOf(it) }, w: 32, id: 'b' },
@@ -342,7 +354,7 @@ test('Options no part knows and texts nobody wrote are found in the code', () =>
     found(`import { lever } from '../kit/parts/switches/lever.js'
       import { cart } from '../kit/parts/rides/index.js'
       lever({ sets: 'a', id: 'b', dx: 2 })
-      lever({ sest: 'a' })
+      lever({ sest: 'a' }, { Y: '#fff' })
       cart({ to: [2, 0], halfwy: [1, 0], mine: 1 })
       const draw = (it) => it.mine`),
     [
@@ -454,6 +466,8 @@ test('Pictures are written without a browser', () => {
 })
 
 test('Every land and the whole world can be drawn', () => {
+  // Also one with rock that another land answers for.
+  planOf(land([{ at: [0, 0], map: map([0, 0, '*']) }]), { scale: 4 })
   const plan = planOf(bench, { scale: 4 })
   assert.deepEqual([plan.width, plan.height], [2 * 160 + 28, 160 + 28])
   assert.ok(worldPlan(written, { scale: 1 }).width > 500)
@@ -570,6 +584,24 @@ const beyond = [32, 17]
 /** Whether she got to the other half. */
 const across = ({ land, reached }) => reached[beyond[1] * land.sheet.cols + beyond[0]] === 1
 
+test('A trapdoor that waits for what its own handle sets is opened', () => {
+  const flaps = hatch({ when: 'own', wide: 4 })
+  const floor = [14, 15].map((row) => [1, row, '#'.repeat(20) + '....' + '#'.repeat(14)])
+  const def = land([{ at: [0, 0], map: map(...floor) }], {
+    look,
+    things: [
+      at(22, 14, {
+        ...flaps,
+        sets: 'own',
+        kind: { ...flaps.kind, use: (it, w) => (w.set(it.land, 'own', true, true), 'operate') },
+      }),
+    ],
+  })
+  const [x, y] = def.at
+  const result = explore(def, { from: [x + 40, y + 14 * 16 - 2] })
+  assert.deepEqual(result.signals, ['own'])
+})
+
 test('She goes through where a page has turned, and hears of pages that never show', () => {
   const pages = {
     ajar: [{ at: [24, 14], map: ['..', '..', '..', '..'] }],
@@ -605,6 +637,14 @@ test('She carries what a plate waits for, and says what is only open while she s
   assert.match(tell(light), /plate at .*none of the loads/)
   const alone = explore(one(room('p'), things(1)))
   assert.deepEqual([...alone.held.keys()], ['way'])
+})
+
+test('A listener has a word beside E and no list of things to say, and hears the console', () => {
+  const ear = listener({ id: 'ear', tune: 'ember', form: 'horn', sets: 'way' })
+  const things = { g: gate({ id: 'gate', when: 'way', tall: 3 }), e: ear }
+  const room = one(halves([24, 15, '..'], [24, 16, '..'], [24, 17, 'g.'], [6, 17, 'e']), things)
+  assert.ok(across(explore(room, { gear: ['handheld'] })))
+  assert.ok(!across(explore(room)))
 })
 
 test('She climbs what hangs from a thing and walks on floors that bend', () => {
@@ -673,6 +713,35 @@ test('She walks over ground that bends, and a chain of pails takes her up', () =
   assert.deepEqual(been([at(6, 11, back), pails].flat()), [1, 1])
 })
 
+test('A door that is barred on its other side stays shut for whoever comes creeping', () => {
+  const low = [15, 14, 13].map((row) => [0, row, '#'.repeat(20)])
+  const wall = Array.from({ length: 13 }, (_, row) => [19, row, '#'])
+  const def = land([{ at: [0, 0], map: map(...wall, ...low) }], {
+    look,
+    things: [at(19, 17, door({ side: 'right', tall: 2 }))],
+  })
+  const far = (col) => {
+    const { nodes } = explore(def, { from: [80000 + col * 16 + 8, 6404 + 18 * 16 - 2] })
+    return nodes.map((node) => Math.floor((node.x - 80000) / 16))
+  }
+  assert.ok(Math.max(...far(17)) < 20)
+  assert.ok(Math.min(...far(24)) < 18)
+})
+
+test('A floor that is gone between two tries of a leap ends them, not the search', () => {
+  const rows = Array.from({ length: 20 }, (_, r) =>
+    [...'.'.repeat(40)]
+      .map((sign, c) => (r < 2 || c < 1 || c > (r > 6 ? 9 : 12) || r > (c < 4 ? 11 : 16) ? '#' : sign))
+      .join(''),
+  )
+  for (let steps = 4000; steps < 9000; steps += 100) {
+    let left = steps
+    const cloud = { kind: { floor: (it) => (left-- > 0 ? it.y : null) }, w: 4 * 16, h: 4, dx: 24 }
+    const def = land([{ at: [0, 0], map: rows.join('\n') }], { look, things: [at(4, 11, cloud)] })
+    assert.ok(explore(def, { from: [80000 + 40, 6404 + 12 * 16 - 2] }).nodes.length > 3)
+  }
+})
+
 test('She swims on under a roof that leaves her just enough water', () => {
   const pool = map([6, 16, '~'.repeat(28)], [6, 17, '~'.repeat(28)]).split('\n')
   for (let r = 3; r < 15; r++) pool[r] = pool[r].slice(0, 12) + '###' + pool[r].slice(15)
@@ -708,6 +777,15 @@ test('She swims up from the bottom of a well', () => {
   })
   const dry = Array.from({ length: 13 }, (_, n) => n + 5).filter((r) => !reached[r * 40 + 11])
   assert.deepEqual(dry, [])
+})
+
+test('She climbs a rope that ends a square over the floor of a shaft', () => {
+  const shaft = map([10, 16, 'r']).split('\n')
+  for (let r = 3; r < 18; r++) shaft[r] = '#'.repeat(10) + shaft[r].slice(10, 12) + '#'.repeat(28)
+  const rope = { rope: (it) => [it.x, it.y - 208, it.y], paint() {} }
+  const things = { r: { kind: rope, id: 'vine', dx: 8, free: true } }
+  const { nodes } = explore(one(shaft.join('\n'), things), { from: [80000 + 11 * 16, 6404 + 18 * 16] })
+  assert.ok(Math.min(...nodes.map((node) => node.y)) < 6404 + 6 * 16)
 })
 
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
@@ -805,4 +883,15 @@ test('A plan shows water, blocks and ways of things, and other pages', () => {
   const night = planOf(def, { scale: 4, page: 'night' })
   assert.notEqual(at(drawn, 30, 10), at(night, 30, 10))
   assert.throws(() => planOf(def, { page: 'day' }), /has no page day, only now, night/)
+})
+
+test('A thing that has another number of boxes every time is remembered by a few of them', () => {
+  const it = { id: 'word', x: 0, y: 0, w: 16, h: 16, many: 0, kind: { box: () => [] } }
+  const boxesOf = ({ many }) =>
+    Array.from({ length: many }, (_, n) => ({ left: 32 * n, right: 32 * n + 32, top: 0, bottom: 8 }))
+  const seen = album({ sideOf: () => 'both', boxesOf })
+  for (let n = 0; n < 40; n++) seen.note(Object.assign(it, { many: n }))
+  const list = seen.all.get('word')
+  assert.ok(list.length > 3 && list.length <= 12, list.length + ' poses')
+  assert.ok(Math.max(...list.map((one) => one.boxes.length)) > 20)
 })

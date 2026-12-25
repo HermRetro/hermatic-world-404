@@ -371,3 +371,15 @@ test('With reduced motion everything still works', () => {
   run('', 400)
   assert.equal(thing('flower').open, 1)
 })
+
+test('The tune of the barrel, turned the other way, is the same one from its end', () => {
+  const there = notesOf('tune:clockwork/tune')
+  const back = notesOf('tune:clockwork/tune-back')
+  const long = lengthOf('tune:clockwork/tune')
+  const mirrored = there.map((one) => [long - one.at - one.long, one.long, one.key]).reverse()
+  const near = (a, b) => a.every((v, n) => Math.abs(v - b[n]) < 1e-9)
+  assert.equal(back.length, there.length)
+  back.forEach((one, n) => assert.ok(near([one.at, one.long, one.key], mirrored[n]), 'note ' + n))
+  const turned = markOf('tune:clockwork/tune').map((row) => [...row].reverse().join(''))
+  assert.deepEqual(markOf('tune:clockwork/tune-back'), turned)
+})

@@ -467,6 +467,40 @@ test('Poured once stays after loading, a pour in the middle of a save does not',
   assert.equal(game.land.things.filter((it) => it.outline === thing('bench')).length, 1)
 })
 
+test('Colour runs outwards from the ring it was poured into, never back, until all of it is there', () => {
+  const game = start(10, paper)
+  const { w, run, thing } = game
+  const bench = thing('bench')
+  const sheet = game.land.things.find((it) => it.outline === bench)
+  let clip = []
+  const none = () => {}
+  const ctx = new Proxy(
+    { beginPath: () => (clip = []), rect: (x, y, wide, high) => clip.push([x, y, x + wide, y + high]) },
+    { get: (own, name) => own[name] ?? none, set: () => true },
+  )
+  const b = new Proxy({ ctx }, { get: (own, name) => own[name] ?? none })
+  const [X, Y] = [Math.round(bench.x), Math.round(bench.y) - 5]
+  let far = null
+  bench.empty = none
+  bench.becomes = {
+    paint: () => (far = Math.max(...clip.map(([l, t, r]) => Math.max(X - l, r - X, Math.abs(t - Y))))),
+  }
+  run('use')
+  const seen = []
+  for (let n = 0; n < 11; n++) {
+    run('', 12)
+    far = null
+    if (!bench.real) sheet.kind.paint(sheet, b, w, w.time)
+    if (far !== null) seen.push(far)
+  }
+  assert.ok(seen.length > 4, seen + '')
+  assert.ok(seen[0] < 24 && seen.at(-1) > 24, seen + '')
+  assert.deepEqual(
+    seen,
+    seen.toSorted((a, c) => a - c),
+  )
+})
+
 test('Without ink the line only gives like a string', () => {
   const game = start(10, paper, [])
   const names = heard(game.w)
@@ -629,6 +663,31 @@ test('Lands are told when something is wound, hums or is real, each time once', 
     game.run('', seconds(wait + 0.5))
   }
   assert.deepEqual(told, ['wound', 'hums', 'real'])
+})
+
+test('What an outline becomes is asked like a thing: where it stands, and in which land', () => {
+  const game = start(20, dark, ['item:ink'])
+  const { w, run, land } = game
+  const lines = [
+    [
+      [0, 0],
+      [20, 0],
+    ],
+  ]
+  let asked = null
+  const becomes = {
+    paint() {},
+    light(it) {
+      asked = [it.land === land, it.name, it.x, it.y]
+      return null
+    },
+  }
+  const spot = at(20, dark)
+  w.add(land, { ...outline({ id: 'x', lines, ring: [4, -10], becomes }), ...spot })
+  run('', 2)
+  run('use')
+  run('', seconds(2))
+  assert.deepEqual(asked, [true, 'x', spot.x, spot.y])
 })
 
 test('A ring may have rock of its own, and may forget its lens with the save', () => {

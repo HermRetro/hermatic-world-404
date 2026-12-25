@@ -116,6 +116,8 @@ function open(it, w) {
  * - `pinned` it hangs on a wall with a pin instead of lying on the ground
  * - `stays` it is left where it is and can be read again
  * - `sets` a signal kept for good, `when` it is only there while that holds
+ *
+ * @param {Record<string, any>} options
  */
 export function page({ id, paper, pinned = false, stays = false, ...own }) {
   if (paper) register({ leaves: [paper], ...paper, id })
