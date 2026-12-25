@@ -7,7 +7,13 @@ export default [
     gives: ['stairs'],
   },
   { does: 'puzzle 3: up the stones, and sitting on the last one', at: [89, 53], gives: ['needle'] },
-  { does: 'puzzle 4: her ring reaches the ear, the bolt is drawn', at: [137, 11], gives: ['ear'] },
+  // She hangs on the chain of the clockwork while the ring goes by, and that is there since the Last Wheel stands.
+  {
+    does: 'puzzle 4: her ring reaches the ear, the bolt is drawn',
+    at: [140, 11],
+    needs: ['clockwork/beat'],
+    gives: ['ear'],
+  },
   {
     does: 'puzzle 5: the sheet where it was, on the roof of the belfry',
     at: [118, 34],
@@ -44,7 +50,7 @@ export default [
   },
   {
     does: 'puzzle 11: the chair in the sixth place, eight before the beginning, and into the wine room',
-    at: [20, 74],
+    at: [25, 74],
     gives: ['chair', 'cellar'],
   },
 ]
