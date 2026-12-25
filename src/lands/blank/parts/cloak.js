@@ -10,7 +10,7 @@
 import { ease } from '@hermretro/hermatic-engine/core/math'
 import { emit } from '../../../lighting/lights.js'
 import { patience } from '../../kit/walk.js'
-import { hands } from '../../stance.js'
+import { hands } from '../../kit/stance.js'
 import { cloak as cloth, deep, drop, hooks, lantern, post } from '../look/post.js'
 import { across, fold } from '../look/places.js'
 

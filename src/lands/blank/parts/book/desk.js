@@ -4,7 +4,7 @@
 // the Chair there she sits down to it.
 //
 // `land.state.desk` is the table: `open` while she draws, `u` and `v` where the pen is.
-import { ring } from '../../../kit/parts/finds/rings.js'
+import { ring } from '../../../kit/ring.js'
 import { ink } from '../line/paint.js'
 import { size } from '../../../kit/tiles.js'
 import { across, down, picture } from '../../look/places.js'

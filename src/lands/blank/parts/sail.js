@@ -1,7 +1,7 @@
 // The sheet of paper that carries her from the sky down to the fire where the game began. The first time it
 // only goes down. From then on it waits at whichever end she left it.
 import { still } from '../../kit/paint/decor.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 
 /** The way it takes, in world pixels: past the big letters, over the pines, to the first campfire. */
 const way = [

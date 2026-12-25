@@ -1,6 +1,6 @@
 // Homeward, played before a window in which she sits. One after another all the small ones get up and walk out
 // of their frames. When the last has gone it is evening in all windows at once, and for a while it stays so.
-import { ring } from '../../../kit/parts/finds/rings.js'
+import { ring } from '../../../kit/ring.js'
 import { across, down } from '../../look/places.js'
 
 const [apart, walking, lasts] = [0.7, 6, 50]
