@@ -21,7 +21,7 @@ function borderOf(w, land, x, y) {
   const { left, top, right, bottom } = extra && !extra.rock ? beyond(land) : land
   const open = (side, u, v) => {
     // Neighbours paint over an extended backdrop. One crossing its top must not close the whole side.
-    const closed = extra?.[side] ? extra.rock : w.plane.landAt(u, v)
+    const closed = extra?.[side] ? extra.rock || extra.fades : w.plane.landAt(u, v)
     return closed || v >= roadAt(u) ? 0 : borders[side]
   }
   const ends = {

@@ -9,7 +9,7 @@ import { country, stills } from './index.js'
 
 // The night of the train goes on past the squares of the land on every side, and the country with it: over the
 // roller at the tail, and as a bank below the rails. Farther off the old road comes in again step by step.
-export const beyond = { left: 300, top: 130, right: 200, bottom: 300 }
+export const beyond = { left: 300, top: 130, right: 200, bottom: 300, fades: true }
 const fades = { above: 120, aside: 320, below: 64 }
 const steps = 16
 
@@ -39,9 +39,14 @@ function fading(ctx, land, { ox, oy, W, H }) {
 
 /** What a land shows behind it. `far(ctx, scene)` paints whatever is farther away than the country. */
 export const backdrop = (far) => (ctx, scene) => {
-  const { ox, W, land, w, t } = scene
+  const { ox, oy, W, H, land, w, t } = scene
   const to = Math.min(ox + W, land.right)
   nightSky(ctx, ox, W)
+  // The country comes out from behind the curtain at the front (`parts/portal.js`); before that there is only the night.
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(ox, oy, Math.max(0, to - ox), H)
+  ctx.clip()
   far(ctx, scene)
   // What runs over the roller at the tail goes by even where the rest of the country stands in stills.
   if (!w.reduced) country(ctx, land, [ox, to], t)
@@ -54,6 +59,7 @@ export const backdrop = (far) => (ctx, scene) => {
   cowHat(ctx, land, ox, ox + W, w.reduced)
   folk(b, scene)
   arm(b, land, ox, ox + W, w.reduced)
+  ctx.restore()
   drops(b, land, ox, ox + W, t)
 }
 

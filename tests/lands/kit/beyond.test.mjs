@@ -138,6 +138,11 @@ test('The woods return in patches at the outer edge of an extended backdrop', ()
   assert.equal(share(calls, [47700, over + 56, 200, 160]), 1)
 })
 
+test('With `fades` no woods return in the backdrop, for the land goes over into them by itself', () => {
+  const { calls } = painted({ beyond: { left: 640, fades: true } }, { right: -400 })
+  assert.equal(share(calls, [47360, over + 56, 328, 160]), 1)
+})
+
 test('With `rock` it is the rock of its edge that goes on, as far as the picture and no farther', () => {
   const past = ({ copies }) => copies.filter(([x]) => x < 48000)
   assert.deepEqual(past(painted({})), [])
