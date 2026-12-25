@@ -338,3 +338,17 @@ test('Called again on its way, saved on its way, or called back: the newt and it
     assert.equal(marks(land), '1113')
   }
 })
+
+test('The square from the Tank goes home in the Half Room, and the lamp under the pool is lit', () => {
+  const world = stand(33, 60, { kept: { t: 0, newt: 'n', n: 3, b: 2, w: 1 } })
+  const { land, w, run } = world
+  run('down', 6 * second)
+  assert.ok(!w.found.has('square:waterworks-2'), 'it plays dead in the dark')
+  w.set(land, 'lamp', true, true)
+  run('', 30)
+  assert.ok(run('down', 10 * second, () => w.found.has('square:waterworks-2')))
+  world.put(73, 16)
+  world.run('', 60)
+  world.put(77, 16)
+  assert.ok(run('', 10 * second, () => w.found.has('home:waterworks-2')))
+})
