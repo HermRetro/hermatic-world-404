@@ -31,8 +31,21 @@ const paperKite = still(64, 64, (b) => {
   b.d(ink, 12, 24, 41, 1)
 })
 
+/** So long the kite is still about a tug at its string, in seconds. */
+const minds = 1.8
+
 // How the kite moves once there is wind: a little to the side and up, and never far from its string.
-function pull({ w, land, t }) {
+function pull(view) {
+  const { w, land } = view
+  const u = (w.time - (land.state.tugged ?? -9)) / minds
+  const wind = blow(view)
+  if (u >= 1) return wind
+  // First it comes down to her hand, then it wants to be higher than before.
+  const down = w.reduced ? 10 : Math.round(22 * Math.sin(u * Math.PI * 2) * (1 - u))
+  return { x: wind.x - Math.round(down / 3), y: wind.y + down, blown: wind.blown || u * 9 }
+}
+
+function blow({ w, land, t }) {
   if (w.reduced || !w.on(land, 'wind')) return { x: 0, y: 0, blown: 0 }
   return {
     x: Math.round(3 * Math.sin(t * 0.8)),

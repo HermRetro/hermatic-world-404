@@ -14,6 +14,17 @@ export const fold = across(100)
 
 export const stamp = { left: 140, top: 37, right: 154, bottom: 42 }
 export const house = { left: 114, ridge: 46, right: 122, eaves: 50, floor: 56 }
+/** The window of the House: the corner of its first pane, and where in it each pane begins, in pixels. */
+export const homeWindow = {
+  x: across(120) - 18,
+  y: down(52),
+  panes: [
+    [0, 0],
+    [18, 0],
+    [0, 18],
+    [18, 18],
+  ],
+}
 /** The lowest place of the floor in front: its first and last column, and the row of the water in it. */
 export const puddle = { left: 140, right: 148, row: 56 }
 export const kite = { col: 160, row: 4 }

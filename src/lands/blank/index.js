@@ -2,6 +2,7 @@ import { behind } from './behind.js'
 import { music, plucked } from './music.js'
 import { line } from './parts/line/index.js'
 import { falling } from './parts/line/strokes.js'
+import { finds } from './finds.js'
 import { furniture } from './furniture.js'
 import { look } from './look/index.js'
 import { natural } from './look/materials.js'
@@ -10,6 +11,7 @@ import { readBook } from './parts/book/desk.js'
 import { loosen } from './parts/letters.js'
 import { puddles } from './parts/puddles.js'
 import { windows } from './parts/windows/index.js'
+import { life } from './people.js'
 import { firstStep } from './puzzles/first-step.js'
 import { hooks } from './puzzles/hooks.js'
 import { notNailed } from './puzzles/not-nailed.js'
@@ -64,6 +66,8 @@ export default {
     picture,
     notNailed,
     rounds,
+    finds,
+    life,
     behind,
     furniture,
     plucked,

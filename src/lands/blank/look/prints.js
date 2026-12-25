@@ -1,6 +1,6 @@
 // What is on the sheet and never moves: fibres, the fold, the walls of the House, what is printed on the
 // Stamp, the barrel. Painted once into the ground, square by square.
-import { house, opposite, picture, ruled, sheet, stamp } from './places.js'
+import { homeWindow, house, opposite, picture, ruled, sheet, stamp } from './places.js'
 import { pressed as flowers } from './pressed.js'
 import { print, printed } from './print.js'
 import { ink } from '../parts/line/paint.js'
@@ -68,17 +68,11 @@ function home(b, s, c, r) {
   ])
     b.d(ink, u + a, v + z, long, 1)
   b.d(ink, u + 20, v + 26, 2, 2)
-  // Four panes. One is missing, and it is a hole.
-  const [p, q] = [s.x - 8 + (119 - house.left) * 16 + 12, y + 28]
-  b.d(ink, p, q, 23, 23)
-  for (const [a, z] of [
-    [1, 1],
-    [12, 1],
-    [1, 12],
-    [12, 12],
-  ])
-    b.d(a + z === 13 && a === 12 ? '#17203f' : '#fffdf2', p + a, q + z, 10, 10)
-  b.d(ink, p - 2, q + 23, 27, 2)
+  // Four panes, each one square. The upper right one is missing, and it is a hole: see finds.js.
+  const [p, q] = [homeWindow.x, homeWindow.y]
+  b.d(ink, p - 2, q - 2, 38, 38)
+  for (const [a, z] of homeWindow.panes) b.d('#fffdf2', p + a, q + z, 16, 16)
+  b.d(ink, p - 4, q + 35, 42, 2)
 }
 
 // A rain barrel of two squares, with its lid on.

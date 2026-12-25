@@ -10,15 +10,14 @@ const onPicture = (col, row) =>
 
 /** The Wire: it holds, and she draws over it as on white. */
 export const wire = { left: 142, right: 170, row: 18 }
+export const onWire = (col, row) => row === wire.row && col >= wire.left && col < wire.right
 /** Long ago the sheet was ruled, a thin line every four rows, and on the old page those hold as well. */
 export const ruled = { first: 4, last: 52, every: 4 }
 const isRuled = (row) =>
   row >= ruled.first && row <= ruled.last && (row - ruled.first) % ruled.every === 0
 
 const printed = (col, row, kind, old) =>
-  kind === level &&
-  inFront(col) &&
-  (old ? isRuled(row) : row === wire.row && col >= wire.left && col < wire.right)
+  kind === level && inFront(col) && (old ? isRuled(row) : onWire(col, row))
 
 // Nothing is drawn above the first row, where the batten is, nor into the floor.
 const first = 1
