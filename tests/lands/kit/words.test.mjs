@@ -108,6 +108,36 @@ test('A plate stays in the picture and off her face, on every phone', () => {
         }
 })
 
+test('A plate stays off the buttons, on a computer and on a phone held upright or sideways', () => {
+  // Up over the two ways on the left, E, Down and Jump on the right, as world.css lays them out.
+  const at = (W, H, side) => {
+    const left = W * 0.052
+    return [
+      { x: left, y: H - 20 - 2 * side - 6, w: 2 * side + 4, h: side },
+      { x: left, y: H - 20 - side, w: 2 * side + 4, h: side },
+      { x: W - left - side, y: H - 20 - 2 * side - 6, w: side, h: side },
+      { x: W - left - 2 * side - 4, y: H - 20 - side, w: 2 * side + 4, h: side },
+    ]
+  }
+  const over = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
+  for (const [W, H, side] of [
+    [170, 370, 26],
+    [570, 320, 28],
+    [690, 320, 36],
+  ])
+    for (let x = 0; x <= W; x += 11)
+      for (let up = -40; up <= H + 60; up += 20)
+        for (const lines of [1, 2, 4]) {
+          const size = { w: Math.min(178, W - 30) + 14, h: lines * 11 + 9 }
+          const her = { x: W / 2, y: H * 0.64, h: 40 }
+          const buttons = at(W, H, side)
+          const spot = berth({ W, H }, size, { x, y: up, h: 38 }, her, buttons)
+          const where = [W, x, up, lines].join(' ')
+          assert.ok(!buttons.some((button) => over(spot, button)), 'a button: ' + where)
+          assert.ok(!over(spot, { x: her.x - 8, y: her.y - 38, w: 16, h: 38 }), 'her: ' + where)
+        }
+})
+
 test('A line arrives, is finished with E, goes on with E and ends', () => {
   const game = open(
     alone({ a: person({ id: 'a', look: 'mender', says: [['First of all.', 'And then.']] }) }),

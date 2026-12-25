@@ -131,9 +131,9 @@ const meet = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && 
 
 /**
  * Where a plate of this size goes, in view coordinates: over whoever speaks, never over her, always
- * inside the picture. `mouth` and `her` are middles of feet with a height.
+ * inside the picture and off the `buttons` that lie on it. `mouth` and `her` are middles of feet with a height.
  */
-export function berth({ W, H }, size, mouth, her) {
+export function berth({ W, H }, size, mouth, her, buttons = []) {
   const clear = { x: her.x - 14, y: her.y - her.h - 7, w: 28, h: her.h + 9 }
   const hold = (x, y) => ({
     x: Math.round(Math.max(4, Math.min(W - 4 - size.w, x))),
@@ -150,9 +150,11 @@ export function berth({ W, H }, size, mouth, her) {
     hold(middle, mouth.y + 12),
     hold(aside, mouth.y + 12),
     hold(middle, clear.y + clear.h + 3),
+    ...buttons.map((button) => hold(middle, button.y - size.h - 5)),
     hold(middle, 6),
   ]
-  return tries.find((spot) => !meet(spot, clear)) ?? tries[0]
+  const free = tries.filter((spot) => !meet(spot, clear))
+  return free.find((spot) => !buttons.some((button) => meet(spot, button))) ?? free[0] ?? tries[0]
 }
 
 const width = (W) => Math.min(178, W - 30)
@@ -174,7 +176,7 @@ export function sayings(b, w, view, t) {
   const mouth = it
     ? { x: it.x - ox, y: it.y - oy, h: it.tall ?? it.h }
     : { x: W / 2, y: 40 + size.h, h: 0 }
-  const spot = berth(view, size, mouth, her)
+  const spot = berth(view, size, mouth, her, view.buttons?.())
   if (it) {
     const below = spot.y > mouth.y - mouth.h
     const x = Math.max(spot.x + 8, Math.min(spot.x + size.w - 9, mouth.x))

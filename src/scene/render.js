@@ -29,6 +29,7 @@ import {
 } from '../trails/atlas.js'
 import { visibleCoin } from '../game/index.js'
 import { title as figures } from './title.js'
+import { buttonsOver } from './buttons.js'
 import { layoutFor } from './layout.js'
 import { handOver, rejoin, takeApart } from './sheets.js'
 import { effects } from './effects.js'
@@ -338,7 +339,8 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   handOver('life', ctx)
   rejoin(ctx, 'title', 'ground', 'things', 'life')
   optics.finish(g, layout, ox, oy, t, reduced, visible ? { x, y } : null, frame)
-  if (g.wild && visible) country.front(optics.overlay, g, { ox, oy, W, H }, t)
+  const buttons = () => buttonsOver(scene, layout)
+  if (g.wild && visible) country.front(optics.overlay, g, { ox, oy, W, H, buttons }, t)
   return { x, y }
 }
 function prepareHero(g, h, dt, moving, event, t, exit) {
