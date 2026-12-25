@@ -53,7 +53,7 @@ const language = [
 const inn = [
   at(31, 53, { ...stump.window({ w: 64, h: 80, cross: 0.5 }), dx: 8, free: true }),
   at(31, 62, { ...stump.window({ w: 32, h: 64, cross: 0.5, blind: true }), dx: 8, free: true }),
-  at(30, 55, stump.bedstead(), spring({ style: 'mattress', power: 3 })),
+  at(30, 55, stump.bedstead(), spring({ look: 'mattress', power: 3 })),
   at(33, 55, stump.nightstand()),
   at(28, 55, { ...stump.slippers(), dx: 4 }),
   at(34, 49, { ...stump.cage({ cord: 14 }), dx: 4, free: true }),

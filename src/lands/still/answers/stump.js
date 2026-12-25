@@ -1,4 +1,5 @@
 import { at } from '../../kit/place.js'
+import { mod } from '../../kit/numbers.js'
 import { mousePoses } from '../../kit/parts/creatures/mouse.js'
 import { answer } from '../parts/answer.js'
 import { block, face, gold, ink, light, linen, R, rim, wood, worn } from '../look/tones.js'
@@ -198,7 +199,7 @@ export const runner = (from, to, off = 0) =>
     voice: 'mouse',
     lives(it) {
       const t = it.land.kept.t + off
-      const u = ((t % (2 * lap)) + 2 * lap) % (2 * lap)
+      const u = mod(t, 2 * lap)
       const way = u < lap ? u / lap : 2 - u / lap
       it.x = it.homeX + 16 * (to - from) * way
       it.dir = u < lap ? -1 : 1
@@ -206,7 +207,7 @@ export const runner = (from, to, off = 0) =>
     },
     draw(b, x, y, age, it) {
       // Called, it sits up and looks for who it was.
-      const pose = age >= 0 && age < 1.5 ? 2 : Math.floor((it.land.kept.t + off) * 7) % 2
+      const pose = age >= 0 && age < 1.5 ? 2 : mod(Math.floor((it.land.kept.t + off) * 7), 2)
       mousePoses[pose](b, x, y, it.dir)
       if (it.cheese) {
         b.d(ink, x - it.dir * 9 - 2, y - 6, 5, 5)

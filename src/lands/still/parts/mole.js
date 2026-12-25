@@ -73,4 +73,4 @@ export const sweeper = () =>
   person({ id: 'mole', look: 'digger', job: 'sweeps', strolls: [-1, 1], says: [] })
 // The largest of them he sleeps on. The roof is low, so it is not a strong one.
 export const bouncer = () =>
-  spring({ id: 'mole-spring', style: 'coil', power: 2.6, then: (w, it) => void done(w, it) })
+  spring({ id: 'mole-spring', look: 'coil', power: 2.6, then: (w, it) => void done(w, it) })

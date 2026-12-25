@@ -1,6 +1,7 @@
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../lighting/lights.js'
 import { faceOf } from '../../kit/parts/squares/great-hole.js'
+import { listed } from '../../kit/parts/squares/listed.js'
 
 // Five by five squares of the icefall: blue ice, moss and a pine, cut clean on all sides. Once it is home,
 // what falls in its place is a white edge round nothing.
@@ -8,10 +9,10 @@ const R = Math.round
 const large = 80
 const ink = '#1b3658'
 
-export function block(it, b) {
+export function block(it, b, w) {
   const [x, y] = [R(it.x) - large / 2, R(it.y) - large]
   if (it.empty) return nothing(b, x, y)
-  b.ctx.drawImage(faceOf('still'), x, y)
+  b.ctx.drawImage(faceOf({ art: 'still', picture: listed(w, 'great', 'still').picture }), x, y)
   for (const i of [0, large - 2]) {
     b.d(ink, x + i, y, 2, large)
     b.d(ink, x, y + i, large, 2)

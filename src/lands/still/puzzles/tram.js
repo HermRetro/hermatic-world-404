@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { page } from '../../kit/parts/finds/page.js'
+import { note } from '../../kit/parts/notes/note.js'
 import { socket } from '../../kit/parts/sockets/socket.js'
 import { keptSpark } from '../parts/spark.js'
 import { strikes } from '../parts/lightning.js'
@@ -26,6 +26,6 @@ export const fourPastFour = [
   tram({ east: 117, west: 9, row: 6, time: prints.tram }),
   rod,
   at(129, 10, socket({ id: 'tram-socket', look: 'plate', takes: 'power' })),
-  at(131, 9, page(/** @type {any} */ ({ id: 'page:cal-8', pinned: true }))),
+  at(131, 10, note({ id: 'page:cal-8', lies: 'pinned' })),
   keptSpark(),
 ]

@@ -11,7 +11,7 @@ const high = 11
 const beside = 26
 const R = Math.round
 /** @type {any} */
-const waiting = rest({ takes: 'chair', sets: 'chair', keep: true, style: 'shelf', onTake: settles })
+const waiting = rest({ takes: 'chair', sets: 'chair', keep: true, look: 'shelf', onTake: settles })
 
 function settles(it, w) {
   w.noise('wood', it.x, it.y)
