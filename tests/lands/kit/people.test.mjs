@@ -482,6 +482,27 @@ test('Two of them talk to each other when she sits down near, and stop for her',
   assert.ok(thing('wyn'))
 })
 
+test('Whoever is only there on the old page says nothing to somebody who does not see them', () => {
+  for (const [era, said] of [
+    ['now', 'Oh, it is you.'],
+    ['then', undefined],
+  ]) {
+    const { w, h, land, run } = open(bench, { ...at(4), found: [] })
+    run('', 20)
+    const says = [{ hail: true, say: 'Oh, it is you.' }]
+    w.add(land, {
+      ...person({ id: 'long-ago', look: 'una', says, mutters: ['Tea.'] }),
+      era,
+      x: h.x + 40,
+      y: h.y,
+    })
+    run('', second)
+    assert.equal(w.line?.it.name === 'long-ago' ? w.line.text : undefined, said, era)
+    run('', 40 * second, () => w.line?.murmur && w.line.it.name === 'long-ago')
+    assert.equal(!!w.line, era === 'now')
+  }
+})
+
 test('Every look can do everything, in every pose and with everything on', () => {
   const nothing = new Proxy(() => nothing, {
     get: (_, name) => (name === 'width' ? 1 : nothing),
