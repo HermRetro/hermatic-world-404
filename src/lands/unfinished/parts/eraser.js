@@ -2,13 +2,16 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, cream, ink } from '../../../art/brush.js'
 import { ring } from '../../kit/ring.js'
 import { slide } from '../../kit/parts/movers/machinery.js'
-import { rub } from './pencil.js'
+import { held, rub, waits } from './pencil.js'
 import { beside, ends, hop, roundAt, spot, usual } from './round.js'
 
 // A block of rubber, three squares wide, worn round at one corner. It goes its round and takes away whatever is
 // pencil. Ink it cannot take, but it does not know that: every blot calls it, and it scrubs there for a while.
 const pace = 40
 const scrubs = 6
+// So long she has to stand still beside a line before it sees what she wants, and how much it hurries then.
+const sees = 4
+const hurries = 2.5
 const wide = 48
 const tall = 32
 const crumbs = ['#c9747a', '#e8a08f', '#8b8fa8']
@@ -60,6 +63,45 @@ function rubNear(it, w, reach) {
       if (s !== null && (s - (it.beyond ?? it.s)) * it.way > 0) it.beyond = s
     }
 }
+
+// Over a line that ink holds it slips, and all that comes off is a little blue. Once for each time it passes.
+function slip(it, w) {
+  const line = pencils(it.land).find(
+    (one) => Math.abs(one.x - it.x) < 16 && Math.abs(one.y - it.y) < 24 && held(one),
+  )
+  if (!line) return void (it.slips = null)
+  if (it.slips === line) return
+  it.slips = line
+  it.slid = w.time
+  w.noise('scrape', it.x, it.y, { volume: 0.4, pitch: 0.44 })
+  w.puff({
+    x: line.x,
+    y: it.y - 3,
+    wide: 8,
+    vy: -18,
+    vx: it.way * 20,
+    spread: 18,
+    count: 7,
+    life: 0.9,
+    gravity: 120,
+    colors: ['#234a83', '#5b92c4', '#a9cdf0'],
+  })
+}
+
+// Where the line is that she waits beside, or null.
+function wished(it, w, dt) {
+  const h = w.hero
+  const line =
+    h.ground &&
+    h.ground !== it &&
+    Math.abs(h.vx) < 5 &&
+    pencils(it.land).find(
+      (one) => Math.abs(one.x - h.x) < 100 && Math.abs(one.y - h.y) < 40 && waits(one, w),
+    )
+  it.waited = line ? it.waited + dt : 0
+  return it.waited > sees ? roundAt(line.x, line.y) : null
+}
+
 function shed(it, w, x = it.x) {
   w.puff({
     x,
@@ -127,7 +169,9 @@ const kind = {
     it.job = it.beyond = null
     it.scrubbed = 0
     it.beat = -1
-    it.poked = -9
+    it.poked = it.slid = -9
+    it.waited = 0
+    it.slips = null
     const { x, y } = spot(it.s)
     Object.assign(it, { x, y })
   },
@@ -154,11 +198,13 @@ const kind = {
     if (it.job && it.job.of.blot !== it.job.blot) it.job = null
     const { job } = it
     if (job && Math.abs(job.s - it.s) < 2) return scrub(it, w, dt)
-    if (job) turnTo(it, Math.sign(job.s - it.s))
+    const wish = job ? null : wished(it, w, dt)
+    if (wish !== null && Math.abs(wish - it.s) > 2) turnTo(it, Math.sign(wish - it.s))
+    else if (job) turnTo(it, Math.sign(job.s - it.s))
     else if (it.s >= usual[1]) turnTo(it, -1)
     else if (it.s <= usual[0]) turnTo(it, 1)
     const over = hop(it.land, it.s)
-    const s = it.s + it.way * dt * pace * (job || over ? 2 : 1)
+    const s = it.s + it.way * dt * pace * (wish !== null ? hurries : job || over ? 2 : 1)
     const up = hop(it.land, s)
     const { x, y } = spot(s)
     // Whoever rides on it comes along, and it waits rather than press her against a roof.
@@ -166,14 +212,18 @@ const kind = {
     if (up && !over) w.noise('spring', x, y)
     if (!up && over) w.call('land', x, y, it, 200)
     Object.assign(it, { s, x, y: y - up })
-    if (!up) rubNear(it, w, 20)
+    if (up) return
+    rubNear(it, w, 20)
+    slip(it, w)
   },
   paint(it, b, w) {
     const image = rubber()
     const busy = it.scrubbed > 0 && !w.reduced
     const poke = w.time - it.poked
     const flat = poke < 0.3 && !w.reduced ? R(4 * Math.sin((poke / 0.3) * Math.PI)) : 0
-    const x = R(it.x) + (busy ? R(9 * Math.sin(it.scrubbed * 11)) : 0) - wide / 2
+    const slid = w.time - it.slid
+    const jerk = slid < 0.4 && !w.reduced ? R(it.way * 5 * Math.sin((slid / 0.4) * Math.PI)) : 0
+    const x = R(it.x) + jerk + (busy ? R(9 * Math.sin(it.scrubbed * 11)) : 0) - wide / 2
     const up = spot(it.s).y - it.y
     // On the ruler it lies as the ruler lies: every two columns stand on their own piece of ground.
     for (let u = 0; u < wide; u += 2) {

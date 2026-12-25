@@ -7,6 +7,13 @@ import { cord } from '../kit/parts/switches/cord.js'
 import { flight } from './parts/bird.js'
 import { plane } from './parts/plane.js'
 
+// As long as it is pinned down the square asks for nothing: what there is to do is beside her, at the pin.
+const pinned = ({ kind, ...more }) => {
+  const free = (of) => (it, w, ...rest) => (w.meets(it) ? of(it, w, ...rest) : null)
+  const { prompt, wants, mark } = kind
+  return { ...more, kind: { ...kind, prompt: free(prompt), wants: free(wants), mark: free(mark) } }
+}
+
 // Every way in and out, and what closes a way inside the land. World pixels are those of AGREED.md.
 export const passages = [
   // Back to the Edge, for whoever came in by umbrella and finds no bridge. It asks for nothing.
@@ -23,7 +30,7 @@ export const passages = [
   ),
 
   // The one thing in colour, over the brass of the ruler. It waits until its pin is out.
-  at(129, 9, big({ art: 'unfinished', when: 'pin' })),
+  at(129, 9, pinned(big({ art: 'unfinished', when: 'pin' }))),
 
   // From the top of tower A over First Things: its string. It hangs only while that tower stands.
   at(105, 17, zip({ id: 'string', to: [-44, 13], free: true, bore: false, calls: false })),

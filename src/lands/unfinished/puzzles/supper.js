@@ -2,6 +2,7 @@ import { at } from '../../kit/place.js'
 import { col, row } from '../look/place.js'
 import { pane, windows } from '../look/houses.js'
 import { evening } from '../parts/evening.js'
+import { gift } from '../parts/gift.js'
 import { maybe } from '../people.js'
 
 // 8. Supper for one. The drawings are in `outlines/supper.js`; here is what they are together.
@@ -36,4 +37,6 @@ export const supper = [
     }),
   ),
   at(168, 35, maybe),
+  // From between the cups to the edge she sits at.
+  at(171, 35, gift({ id: 'gift', by: 'maybe', when: 'supper', gives: 'item:ink', high: 28, dx: 6, to: 22 })),
 ]

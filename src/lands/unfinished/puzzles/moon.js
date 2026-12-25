@@ -38,6 +38,8 @@ export const moon = [
       ring: [0, -r],
       becomes: { paint() {} },
       along: ['moon'],
+      // Nobody takes the ink out of what she stands on. From beside it she can.
+      when: ({ hero }) => hero.ground?.name !== 'moon',
       on: 'compasses',
       at: ({ centre, x, y }) => [centre[0] - x, centre[1] - y],
     }),

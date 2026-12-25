@@ -296,6 +296,24 @@ function fetch(it, w, dt) {
   return true
 }
 
+// The dog is beside her wherever she goes, and its ring with it. What she carries goes to the drawing that stands
+// there, and a pot at her feet comes before both.
+function elsewhere(it, w) {
+  const h = w.hero
+  const near = ({ x, y }, far) => Math.abs(x - h.x) < far && Math.abs(y - h.y) < 56
+  if (!w.carried) return potsOf(it.land).some((pot) => !pot.gone && !holderOf(pot) && near(pot, 40))
+  return it.land.things.some(
+    (one) =>
+      one.kind.outline &&
+      one.mouth &&
+      !one.last &&
+      !one.real &&
+      near(one, 72) &&
+      w.meets(one) &&
+      (!one.seen || one.seen(one, w)),
+  )
+}
+
 // The four streams, as long as they are still ink.
 function streams(it, b, w, age) {
   const to = measure(w, it)
@@ -356,6 +374,7 @@ export const unborn = ({ of, dog, ...more }) =>
       const h = w.hero
       if (it.real || it.cup.has) return true
       if (!w.carried && !(h.sit > 0.5 && one.mood === 'beside')) return false
+      if (elsewhere(it, w)) return false
       return one.met && one.mood !== 'plug' && one.still > 0.5 && Math.abs(one.vx) < 10
     },
     ...more,

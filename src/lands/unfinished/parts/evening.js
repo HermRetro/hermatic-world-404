@@ -29,7 +29,8 @@ function seated(it, w) {
   const { hero: h } = w
   if (!has(it, w, it.chair.name) || !(h.sit > 0.2)) return false
   const [x, y] = [it.x + it.chair.x, it.y - it.chair.high]
-  if (Math.abs(h.x - x) > 18 || h.y > it.y + 1 || h.y < y - 1) return false
+  // Whoever sits down behind it slides on: the ring that made it hangs there.
+  if (h.x < x - 18 || h.x > x + 40 || h.y > it.y + 1 || h.y < y - 1) return false
   if (h.y > y) {
     h.y = y
     w.noise('creak', x, y, { soft: true })

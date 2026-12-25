@@ -10,12 +10,15 @@ const R = Math.round
 const gone = (it, w) => (it.sets ? w.on(it.land, it.sets) : it.rubbed)
 
 /** Whether real ink holds the line. Then nobody can rub it out. */
-const held = (it) =>
+export const held = (it) =>
   !!it.sets &&
   it.land.things.some(
     (one) =>
       one.kind.outline && one.joins.some(({ open }) => open === it.sets) && (one.real || one.turn),
   )
+
+/** A line that is still there and can go, and that something waits for. */
+export const waits = (it, w) => !!it.sets && !gone(it, w) && !held(it)
 
 function set(it, w, rubbed) {
   it.rubbed = rubbed

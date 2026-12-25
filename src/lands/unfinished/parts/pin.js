@@ -25,7 +25,8 @@ function head({ d, disk }, x, y, up) {
 const kind = {
   always: true,
   layer: 3,
-  reach: 18,
+  // The whole length of the square it holds, so nobody looks for it on top.
+  reach: 34,
   first: () => 60,
   mark: (it) => (it.out ? null : 'left'),
   start(it, w) {

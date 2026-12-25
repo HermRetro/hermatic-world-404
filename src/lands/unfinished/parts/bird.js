@@ -1,7 +1,11 @@
 import { cream, ink } from '../../../art/brush.js'
-import { limb } from '../../kit/behind/marks.js'
 import { ride } from '../../kit/parts/rides/ride.js'
+import { drawSquare } from '../../kit/parts/squares/faces.js'
+import { pictureOf } from '../../kit/parts/squares/listed.js'
 import { drawing } from './drawn.js'
+
+// The square of the Edge that belongs into its wing. It holds no ink without it.
+const patch = 'edge-3'
 
 // The large bird: lines on the paper, and once it has ink a ride. The same drawing serves for both.
 const feathers = { tone: '#8a5a72', shade: '#6b4460' }
@@ -58,12 +62,14 @@ export const plumage = {
     // The wing lies folded, and one square of it is missing.
     {
       area: [
-        [24, 28.8],
-        [25.6, 26.4],
-        [28.4, 25.9],
-        [29.8, 27.2],
-        [28.4, 28.9],
-        [26, 29.4],
+        [23.4, 28.6],
+        [24, 26.4],
+        [25.2, 24.6],
+        [28.4, 24.4],
+        [30, 26],
+        [29.4, 27.8],
+        [27.6, 28.9],
+        [25.6, 29.3],
       ],
       tone: '#a87a88',
       shade: '#8a5a72',
@@ -71,12 +77,14 @@ export const plumage = {
   ],
   strokes: [
     [
-      [25.2, 28.4],
-      [27.8, 27.8],
+      [24, 27.7],
+      [26, 27.3],
+      [29.4, 26.6],
     ],
     [
-      [26, 27.4],
-      [28.8, 26.9],
+      [24.6, 28.7],
+      [26.8, 28.1],
+      [29.2, 27.3],
     ],
   ],
   detail({ d, disk }, px) {
@@ -90,22 +98,34 @@ const standing = drawing(plumage)
 const flying = drawing({ ...plumage, parts: plumage.parts.slice(2, 4), strokes: [] })
 const back = 74
 
-/** Three strokes and it is a wing: `beat` from -1, all the way down, to 1. */
-function wing(b, x, y, beat, near) {
-  const [tone, tip] = near ? ['#a87a88', '#d48a59'] : ['#6b4460', '#8a5a72']
-  const [u, v] = near ? [x - 6, y - 58] : [x + 6, y - 62]
-  const points = (n) => [
-    [u, v, 9 - n],
-    [u - 20, v - 26 * beat, 8 - n],
-    [u - 58, v - 40 * beat + 8, 3 - n / 2],
+// The open wing: a broad arm and three long feathers, the shoulder at its right end, `beat` from -1, all the way down,
+// to 1. In the near one the square is let in where it is broadest. Nine of each are drawn once and kept.
+const open = new Map()
+function wing(ctx, y, beat, near) {
+  const key = beat + ':' + near
+  if (!open.has(key)) open.set(key, spread(beat, near))
+  open.get(key).paint(ctx, 0, y)
+}
+function spread(beat, near) {
+  const [u, v] = near ? [2, -62] : [12, -66]
+  // Its front edge lies on a line that bends more and more towards the tip.
+  const edge = (far) => v - 12 * beat * (far / 34) - Math.max(0, far - 34) * 0.7 * beat
+  const place = (far, deep) => [(u - far + 8) / 16, (edge(far) + deep + 16) / 16]
+  const area = [
+    ...[place(-6, 6), place(0, 0), place(34, 0), place(58, 3), place(84, 12)],
+    ...[place(66, 16), place(64, 24), place(48, 22), place(44, 32), place(26, 27), place(14, 32)],
+    place(-4, 24),
   ]
-  limb(b, ink, points(0), 1.4)
-  limb(b, tone, points(1))
-  for (let n = 0; n < 5; n++) {
-    const [a, c] = [u - 14 - n * 9, v - (20 + n * 5) * beat + 6]
-    b.line(ink, a, c, a - 9, c + 15 - n * 2, 5)
-    b.line(tip, a, c, a - 9, c + 14 - n * 2, 3)
-  }
+  const strokes = [
+    [place(36, 6), place(66, 15)],
+    [place(34, 14), place(48, 21)],
+    [place(6, 26), place(12, 8)],
+  ]
+  return drawing({
+    ring: [0, 0],
+    parts: [near ? { area, tone: '#a87a88', shade: '#8a5a72' } : { area, tone: '#6b4460', rim: null }],
+    strokes: near ? strokes : [],
+  })
 }
 
 export const flight = ride({
@@ -123,15 +143,20 @@ export const flight = ride({
   paint(it, b, w, t) {
     const { ctx } = b
     const [x, y] = [Math.round(it.x), Math.round(it.y)]
-    if (!it.trip && !(it.v > 0)) return standing.paint(ctx, x, y)
+    if (!it.trip && !(it.v > 0)) {
+      standing.paint(ctx, x, y)
+      const [u, v] = standing.px(26, 25)
+      return drawSquare(ctx, patch, x + u, y + v, pictureOf(w, patch))
+    }
     const way = Math.sign(it.tx * it.way) || 1
     const beat = w.reduced ? 0.3 : Math.round(Math.sin(t * 6) * 4) / 4
     ctx.save()
     ctx.translate(x, 0)
     ctx.scale(way, 1)
-    wing(b, 0, y, beat, false)
+    wing(ctx, y, beat, false)
     flying.paint(ctx, 0, y)
-    wing(b, 0, y, beat, true)
+    wing(ctx, y, beat, true)
+    drawSquare(ctx, patch, -30, y - 55 - Math.round(12 * beat * (24 / 34)), pictureOf(w, patch))
     ctx.restore()
   },
 })
