@@ -293,7 +293,7 @@ Of the tools, parts use `stick.left` seconds, `stick.lit`, `stick.take(seconds)`
 
 ### Her, `h`
 
-`h.x h.y h.vx h.vy h.dir` where she is and goes · `h.ground` the thing under her, `{ kind: 'ground' }` for rock, or null · `h.low` crawls · `h.sit` seconds sitting · `h.downFor` seconds Down is held · `h.swimming` · `h.gliding` · `h.aloft` carried by air · `h.flung` thrown, keeps its speed · `h.sliding` · `h.looking` and `h.old` through the handheld · `h.recording` · `h.turned` upside down · `h.against` the thing she pushes · `h.impact` speed of the last landing · `h.lastFloor` height she left · `h.leapt` the thing she jumped from · `h.trail` her last places · `h.rewound` `{ at, why }` · `h.carry` how the load lies · `h.coyote`, `h.buffer`, `h.grip`, `h.landing`, `h.dropping` timers · `h.weight()`.
+`h.x h.y h.vx h.vy h.dir` where she is and goes · `h.ground` the thing under her, `{ kind: 'ground' }` for rock, or null · `h.low` crawls · `h.sit` seconds sitting, `h.settled = true` lets her sit down by herself until she moves · `h.downFor` seconds Down is held · `h.swimming` · `h.gliding` · `h.aloft` carried by air · `h.flung` thrown, keeps its speed · `h.sliding` · `h.looking` and `h.old` through the handheld · `h.recording` · `h.turned` upside down · `h.against` the thing she pushes · `h.impact` speed of the last landing · `h.lastFloor` height she left · `h.leapt` the thing she jumped from · `h.trail` her last places · `h.rewound` `{ at, why }` · `h.carry` how the load lies · `h.coyote`, `h.buffer`, `h.grip`, `h.landing`, `h.dropping` timers · `h.weight()`.
 
 Rules may change `h.vx`, `h.vy`, `h.flung`, and take her over:
 
