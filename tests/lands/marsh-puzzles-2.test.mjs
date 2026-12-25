@@ -225,3 +225,101 @@ test('Puzzle 10, the wrong way: by day it only creaks, and whoever sits when it 
   assert.ok(rowOf(h) < 31.6, 'she swims up')
   assert.equal(thing('wheel').trip, null)
 })
+
+// ---- 11, the plank where nobody stands
+
+/** Sits on the plank under the house until she stands in the room below. */
+function sinkIn(world) {
+  const { h, run } = world
+  goTo(world, 97, { near: 3 })
+  run('', 20)
+  run('down', 340, () => !!h.ride)
+  assert.ok(h.ride, 'the plank is not there for her')
+  run('', 700, () => !h.ride)
+  assert.equal(rowOf(h), 47)
+}
+
+test('Puzzle 11: she sinks through a plank, hangs her reflection up and climbs a stair of fog', () => {
+  const world = stand(92, 28)
+  const { h, w, run, land } = world
+  sinkIn(world)
+  goTo(world, 97, { near: 4 })
+  run('use', 2)
+  assert.equal(land.state.unmirrored, true)
+  run('', 60)
+  // On the lake in fog.
+  w.sky.setWeather('fog', 400)
+  const teleport = (col, row) => {
+    Object.assign(h, { x: X(col), y: Y(row), vx: 0, vy: 0, ground: null, trail: [] })
+    run('', 200)
+  }
+  teleport(179, 28)
+  assert.equal(land.state.unmirrored, true)
+  goTo(world, 181)
+  /** Jumps to a tread and steers until she is over it. */
+  const hop = (col, row) => {
+    run((h.x < X(col) ? 'right' : 'left') + '+jump', 1)
+    for (let n = 0; n < 60 && !(h.ground && h.vy >= 0 && n > 2); n++) {
+      const way = Math.abs(h.x - X(col)) < 6 ? '' : h.x < X(col) ? 'right' : 'left'
+      run(
+        [way, 'jump']
+          .filter(Boolean)
+          .join('+')
+          .replace(/jump$/, n < 14 ? 'jump' : ''),
+        3,
+      )
+    }
+    assert.equal(rowOf(h), row, `tread ${row}, she is at ${colOf(h).toFixed(1)}`)
+  }
+  for (const [col, row] of [
+    [183, 25],
+    [186, 22],
+    [183, 19],
+    [186, 16],
+    [189, 13],
+    [190, 10],
+  ])
+    hop(col, row)
+  // The fog stays for as long as she does. Then she jumps, and is wet and well.
+  run('', 6000)
+  assert.equal(rowOf(h), 10)
+  goTo(world, 197.5, { near: 8 })
+  run('', 400)
+  assert.ok(rowOf(h) > 27)
+  // Whoever leaves the land has it back.
+  Object.assign(h, { x: X(-5), y: Y(20), vx: 0, vy: 0 })
+  run('', 3)
+  assert.equal(land.state.unmirrored, false)
+})
+
+test('Puzzle 11, the wrong way: getting up in time, hanging up twice, a night at a fire, an empty save', () => {
+  const world = stand(92, 28)
+  const { h, run, w, land } = world
+  goTo(world, 97, { near: 3 })
+  run('', 20)
+  run('down', 170)
+  run('right', 30)
+  assert.equal(h.ride, null, 'too short')
+  assert.equal(rowOf(h), 28)
+  sinkIn(world)
+  goTo(world, 97, { near: 4 })
+  run('use', 2)
+  run('', 20)
+  run('use', 2)
+  assert.equal(land.state.unmirrored, false, 'she took it down again')
+  run('', 20)
+  run('use', 2)
+  assert.equal(land.state.unmirrored, true)
+  // Nothing of it is in a save.
+  const later = reload(world)
+  assert.ok(!later.land.state.unmirrored)
+  // It has walked after her once she has slept.
+  w.rest = { land: 'marsh', x: h.x, y: h.y }
+  run('', 3)
+  assert.equal(land.state.unmirrored, false)
+  // Without it the plank works as well.
+  run('use', 2)
+  Object.assign(h, { x: X(92), y: Y(28), trail: [] })
+  run('', 60)
+  sinkIn(world)
+})
