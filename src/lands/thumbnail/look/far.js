@@ -24,7 +24,9 @@ const thins = 13
 /** Whether a block of the distance is there at all. */
 export function there(col, row, land) {
   const x = corner[0] + col * block
-  const edge = Math.min(x - land.left, land.right - x - block) / block
+  // Under the hill they end sooner than beside it.
+  const under = (land.bottom - corner[1] - (row + 1) * block) * 4
+  const edge = Math.min(x - land.left, land.right - x - block, under) / block
   if (edge >= thins) return true
   return speck(col, row, 77) * 0.55 + speck(col, 0, 78) * 0.45 < (edge + 1.5) / thins
 }
