@@ -69,6 +69,8 @@ const kind = {
   },
   both: true,
   prompt: () => 'Greet',
+  // They stop beside whoever stands under the iron. What she came for goes first.
+  first: () => -30,
   use(it, w) {
     it.waved = w.time
     w.noise('crab', it.x, it.y)
