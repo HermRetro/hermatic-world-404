@@ -1,7 +1,9 @@
 import { withBackdrop } from '../kit/behind/index.js'
 import { behind } from './behind.js'
+import { finds } from './finds.js'
 import { furniture } from './furniture.js'
 import { inks } from './ink.js'
+import { life } from './life.js'
 import { look } from './look.js'
 import { col, row } from './look/place.js'
 import { notes } from './notes.js'
@@ -29,11 +31,16 @@ export default withBackdrop(
     id: 'unfinished',
     at: [13520, -1180],
     // What is remembered of the ink: where each pot is, which shelf is home, what is real through which ring,
-    // what the bottle has filled for good, and how long the legs of the dog are.
-    fresh: { pots: ['', '', '', ''], shelf: 'ink-shelf', fills: [], good: [], legs: 0 },
+    // what the bottle has filled for good, and how long the legs of the dog are. The rest is what she has done
+    // by the way: on which visit she has stamped, how often she has pulled at the line and when last, since when Maybe
+    // stays, how much the pencil has drawn on the wall, and her dots at the very end.
+    fresh: {
+      ...{ pots: ['', '', '', ''], shelf: 'ink-shelf', fills: [], good: [], legs: 0 },
+      ...{ stamped: 0, line: 0, lined: 0, stayed: 0, deeds: 0, dots: 0 },
+    },
     rooms,
     look,
-    things: [passages, inks, outlines, notes, furniture, puzzles],
+    things: [passages, inks, outlines, notes, furniture, puzzles, finds, life],
     ground,
     step: (land, w, dt) => dims(w, land, dt),
     // Only when the big lamp behind everything goes out.

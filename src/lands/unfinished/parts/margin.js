@@ -34,9 +34,10 @@ export const note = ({ width = 120, arrow = null, ...more }) => ({
 const [wide, tall] = [84, 12]
 const plate = {
   layer: -3,
-  paint(it, b) {
+  paint(it, b, w) {
     const [x, y] = corner(it)
-    const lines = it.lines
+    const [n, signal, text] = it.later
+    const lines = w.on(it.land, signal) ? it.lines.with(n, text) : it.lines
     const high = lines.length * tall
     b.d('#1b3566', x, y, wide, high)
     for (let n = 0; n <= lines.length; n++) b.d(thin, x, y + n * tall, wide, 1)
@@ -46,5 +47,8 @@ const plate = {
   },
 }
 
-/** The block every sheet has in a corner, printed, a line for each thing that has to be said about it. */
+/**
+ * The block every sheet has in a corner, printed, a line for each thing that has to be said about it.
+ * `later: [n, signal, text]` what line `n` says from the signal on.
+ */
 export const block = (options) => ({ ...options, free: true, kind: plate })

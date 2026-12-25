@@ -17,7 +17,14 @@ export const notes = [
   beside(76, 32, firstThings.tree, { arrow: [-0.4, 0.4, -1.6, 0.9] }),
   beside(47, 23, firstThings.cliff),
   beside(53, 50, inkRoom.mouseHole),
-  at(43, 43, block({ lines: [inkRoom.sheet, inkRoom.drawn, inkRoom.check, inkRoom.scale] })),
+  at(
+    43,
+    43,
+    block({
+      lines: [inkRoom.sheet, inkRoom.drawn, inkRoom.check, inkRoom.scale],
+      later: [2, 'checked', inkRoom.checked],
+    }),
+  ),
   beside(101, 43, dogRoom.bookcase),
   beside(131, 51, prints.hatch, { arrow: [-0.2, 0.6, -1.2, 2.6] }),
 

@@ -118,6 +118,15 @@ function recall(it, w) {
   pot.slipX = pot.slipY = 0
 }
 
+// The lines of a drawing that can be seen only at times. What has ink is always there.
+const shyly = (picture) => ({
+  ...picture,
+  paint(it, b, w, t) {
+    const { outline: of } = it
+    if (of.real || of.turn || of.seen(of, w)) picture.paint(it, b, w, t)
+  },
+})
+
 const kind = {
   ...outlined,
   reach: 40,
@@ -135,6 +144,10 @@ const kind = {
     const { fills } = it.land.kept
     it.real = fills.some((one) => one.startsWith(it.name + '<'))
     it.cut = it.real
+    if (it.seen) it.sheet.kind = shyly(it.sheet.kind)
+  },
+  paint(it, b, w) {
+    if (!it.seen || it.seen(it, w)) outlined.paint(it, b, w)
   },
   prompt(it, w) {
     if (!it.mouth || it.turn === 'in' || !w.meets(it)) return null
@@ -196,6 +209,7 @@ const kind = {
  * An outline of this land: options as for `outline` of the kit, and
  * - `opens` `{ at: [col, row], hole, whole }` squares that are cut out of the ground while it is real
  * - `along` names of things that are only there while it is real
+ * - `seen(it, w)` whether its lines can be seen now. Its ring answers all the same
  * - `last` it answers only where nothing else does
  * - `not` the outline that cannot be real at the same time, unless the same ink has filled both
  */
