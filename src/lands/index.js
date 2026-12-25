@@ -12,6 +12,7 @@ import { nameFires } from './road/hearths.js'
 import { lists } from './lists.js'
 import { prompts } from './words.js'
 
+export { lookAt, looking } from './road/homes/gaze.js'
 export { landSound } from './sound/index.js'
 
 // Rooms are read a good way before she can see them.
@@ -168,7 +169,7 @@ export function prompt(g) {
   return w.target(g.hero)?.label ?? w.gear.prompt(g.hero) ?? null
 }
 
-/** What comes before doors, bells and ropes on the old trails: whatever has her busy, or a place for her load. */
+/** What comes before doors, bells and ropes on the old trails: whatever has her busy, a place for her load, a ride. */
 export function offer(g, input) {
   const w = g.wild
   const h = g.hero
@@ -176,8 +177,11 @@ export function offer(g, input) {
   const busy = w.paper || w.rewinding || h.hold || h.looking || h.ride
   // With a load on her head Up and Down are for the load, and with Down so is E.
   const laying = w.gear.full() && (input.down || input.drop)
-  const loaded = w.carried && (!input.use || laying || w.target(h)?.it.kind.wants)
-  return busy || laying || loaded ? { label: prompt(g) } : null
+  const near = w.target(h)?.it
+  const loaded = w.carried && (!input.use || laying || near?.kind.wants)
+  // A way on is more to her than what is written beside it. Down and Up find their rides by themselves.
+  const leaves = near?.ride && !input.drop && !input.upTap
+  return busy || laying || loaded || leaves ? { label: prompt(g) } : null
 }
 
 /** The ride that stops at an old mouth or door of the road, for whoever gets on with Up or Down. */

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
+import { offer } from '../../src/lands/index.js'
 import { floorAt } from '../../src/trails/atlas.js'
 import { places } from '../../src/lands/road/blocks/places.js'
 
@@ -42,6 +43,17 @@ test('It runs before her to the rockfall, slips through, and waits behind it', (
   assert.ok(h.x < places.rocks.left && h.x > places.rocks.left - 20, 'She stands at ' + h.x)
   assert.ok(it.x > places.rocks.right, 'It lies at ' + it.x)
   assert.ok(Math.abs(it.y - floorAt(it.x)) < 4)
+})
+
+test('Under the wheel at the rockfall E goes down, and the notice about the boat stays beside it', () => {
+  const { h, g, run } = road(1347)
+  assert.equal(offer(g, {}).label, 'Down')
+  // Down and Up keep to the old mouths.
+  assert.equal(offer(g, { drop: true }), null)
+  run('left', 14)
+  run('', 10)
+  assert.ok(h.x < 1335 && h.x > 1305)
+  assert.equal(offer(g, {}), null)
 })
 
 test('She can be as fast as she likes and never has it in her way', () => {

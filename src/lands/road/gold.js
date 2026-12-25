@@ -138,6 +138,9 @@ const kind = {
     nature.kind.step(it, w, dt)
     if (w.carried === it) it.leans = null
   },
+  // Before the boulders of the old road, or it would be lost behind the first of them.
+  paint: (it, b, w, t) => w.carried === it && nature.kind.paint(it, b, w, t),
+  atop: (it, b, w, t) => nature.kind.paint(it, b, w, t),
 }
 
 export const runaway = { ...nature, kind, moods }

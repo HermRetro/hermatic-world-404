@@ -7,12 +7,13 @@ import { handles, sequoia } from './sequoia.js'
 import { sledge } from './sledge.js'
 import { basket, snow, soot } from './snow.js'
 import { lamp, thorns } from './thorns.js'
-import { thread } from './thread.js'
+import { below, thread } from './thread.js'
 import { toll, tollSign } from './toll.js'
 
 // The eight places where the road is shut, each with what opens it and the thread that leads round it.
 export const blocks = [
   ['rocks', 'toll', 'curtain', 'thorns', 'snow', 'ice', 'brambles', 'sequoia'].map(thread),
+  below,
   rocks,
   [toll, tollSign],
   [curtain, crystals],

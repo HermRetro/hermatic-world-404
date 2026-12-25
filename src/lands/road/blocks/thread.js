@@ -1,4 +1,5 @@
 import { ink } from '../../../art/brush.js'
+import { floorAt } from '../../../trails/atlas.js'
 import { blockOf, ground } from './block.js'
 import { places } from './places.js'
 
@@ -53,20 +54,28 @@ const kind = {
   },
 }
 
-function pegsOf([from, to]) {
+function pegsOf([from, to], floor = ground) {
   const way = Math.sign(to - from)
   const many = Math.max(2, Math.round((Math.abs(to - from) - 26) / apart))
   // The first one stands clear of what is shut, the last one beside the mouth and not in it.
   return Array.from({ length: many + 1 }, (_, i) => {
     const x = Math.round(from + way * (8 + ((Math.abs(to - from) - 34) * i) / many))
-    return [x, ground(x)]
+    return [x, floor(x)]
   })
 }
 
-/** The thread of one of the eight. Awake as long as any part of it is in sight, so it is cut in lengths. */
-export function thread(id) {
-  const pegs = pegsOf(places[id].round)
-  const x = Math.round((pegs[0][0] + pegs.at(-1)[0]) / 2)
-  const w = Math.abs(pegs.at(-1)[0] - pegs[0][0])
-  return { kind, id: id + '-thread', of: id, pegs, x, y: ground(x), w, h: 24 }
+const laid = (id, of, pegs) => {
+  const [a, b] = [pegs[0], pegs.at(-1)]
+  const x = Math.round((a[0] + b[0]) / 2)
+  return { kind, id, of, pegs, x, y: Math.max(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: 48 }
 }
+
+/** The thread of one of the eight. Awake as long as any part of it is in sight, so it is cut in lengths. */
+export const thread = (id) => laid(id + '-thread', id, pegsOf(places[id].round))
+
+/** Under the rockfall it goes on: from the foot of the buckets along the wharf to the barrel. */
+export const below = laid(
+  'rocks-below',
+  'rocks',
+  pegsOf([1364, 1284], (x) => Math.round(floorAt(x, 'Sunken Wharf'))),
+)

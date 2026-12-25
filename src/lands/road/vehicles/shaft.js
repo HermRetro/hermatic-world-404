@@ -47,6 +47,8 @@ export const lift = ({ soil, step, bore, post, landing, ...more }) =>
   ride({
     w: 32,
     h: 44,
+    // Anywhere under the wheel.
+    reach: 22,
     word: (_, which) => (which ? prompts.climb : prompts.down),
     call: prompts.ring,
     atop: true,
