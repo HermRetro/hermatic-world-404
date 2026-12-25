@@ -54,7 +54,7 @@ const kind = {
     it.beat -= dt
     if (it.beat <= 0) {
       it.beat = 0.24
-      w.noise('pencil-paper', x, y - 20, { volume: 0.55, pitch: 0.8 + 0.25 * (it.far[it.at] % 1) })
+      w.noise('pencil-paper', x, y - 20, { volume: 0.44, pitch: 0.36 + 0.1 * (it.far[it.at] % 1) })
     }
     if (it.far[it.at] < trail.length) return
     kept.drawn |= 1 << it.at

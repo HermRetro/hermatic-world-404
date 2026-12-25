@@ -69,7 +69,7 @@ const kind = {
     }
     if (it.u < 1) return
     Object.assign(it, { done: it.done + 1, u: 0, rest: one.wait })
-    if (up && h.x < fold) w.noise('glass-note', bar.x, bar.y, { volume: 0.35, note: 7 + it.done })
+    if (up && h.x < fold) w.noise('glass-note', bar.x, bar.y, { volume: 0.35, note: it.done - 8 })
   },
 }
 

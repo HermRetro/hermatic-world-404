@@ -4,7 +4,6 @@
 // round. Behind the sheet the same strokes sound from far away and lower.
 import { across, colOfX, down, fold } from './look/places.js'
 import { everywhere } from './parts/everywhere.js'
-import { level } from './parts/line/strokes.js'
 
 const clamp = (value) => Math.max(0, Math.min(1, value))
 /** Where the planks end, on both sides, and where the way to the harbour begins. */
@@ -23,7 +22,7 @@ export function music(w, land) {
   const h = w.hero
   if (!h || h.old) return { mix: { lead: 0.5, second: 0.4 }, room: 'far' }
   if (land.state.idle > hole.after && inHole(h))
-    return { tune: 'evergreen', whole: 1, mix: { lead: 0, second: 1 }, rate: 0.8 }
+    return { tune: 'evergreen', stays: 1, whole: 1, mix: { lead: 0, second: 1 }, rate: 0.8 }
   const col = colOfX(h.x)
   if (col >= planks.front) {
     // First the accordion goes, then the strings.
@@ -38,10 +37,11 @@ export function music(w, land) {
 }
 
 /** So many rows are one step of the scale, and the floor is this step. */
-const [rows, lowest] = [3, -3]
+const [rows, lowest] = [6, -4]
 const noteOf = (row) => Math.round((56 - row) / rows) + lowest
 
-// One voice for every second stroke of a slope and every third on the level, or it would be a harp.
+// The rim starts an octave above a pluck. Behind the sheet the player lowers it again.
+const behindPitch = 0.5 / 0.62
 const strings = {
   always: true,
   start: (it) => Object.assign(it, { col: null }),
@@ -53,11 +53,10 @@ const strings = {
       return
     }
     it.col = on.col
-    if (on.col % (on.kind === level ? 3 : 2)) return
     const front = h.x >= fold
     const note = noteOf(on.row)
-    if (front) w.noise('pluck', h.x, h.y, { note, volume: 0.32 })
-    else w.noise('behind:glass-note', h.x, h.y, { note: note - 5, volume: 0.5 })
+    if (front) w.noise('pluck', h.x, h.y, { note, volume: 0.23 })
+    else w.noise('behind:glass-note', h.x, h.y, { note: note - 5, pitch: behindPitch, volume: 0.85 })
   },
 }
 

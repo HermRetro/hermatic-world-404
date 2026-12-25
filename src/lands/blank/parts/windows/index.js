@@ -40,6 +40,7 @@ function swing(it, w, dt) {
   if (at(opening.latch + opening.swing * 0.5)) w.noise(it.view.sound, it.x, it.y - 20, { volume: 0.8 })
   it.open = Math.max(0, Math.min(1, (it.since - opening.latch) / opening.swing))
   if (it.open < 1) return
+  it.nextBreath = w.time + 30
   it.land.kept.open |= bitOf(it)
   w.noise('shut', it.x, it.y - 20, { volume: 0.3 })
 }
@@ -75,6 +76,7 @@ const kind = {
     Object.assign(it, {
       open: open ? 1 : 0,
       since: null,
+      nextBreath: 0,
       leaving: null,
       answer: null,
       asked: 0,
@@ -100,6 +102,14 @@ const kind = {
       return
     }
     if (it.leaving !== null) return leave(it, w, dt)
+    if (h && !h.old && h.x < fold && w.time >= it.nextBreath) {
+      const dx = Math.max(0, Math.abs(h.x - it.x) - wide / 2)
+      const dy = Math.max(0, Math.abs(h.y - 17 - it.y + tall / 2) - tall / 2)
+      if (Math.hypot(dx, dy) < 48) {
+        w.noise(it.view.sound, it.x, it.y - tall / 2, { volume: 0.32, range: 180 })
+        it.nextBreath = w.time + 30 + it.order
+      }
+    }
     if (h && sits(it, w) && !evening(it.land, w)) heed(it, w, h, dt)
   },
   hear(it, w, call) {

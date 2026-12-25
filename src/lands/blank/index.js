@@ -41,6 +41,7 @@ export default {
   rooms: [...planks, ...front, ...back, ...nought],
   look,
   natural,
+  sound: { air: {}, steps: { boards: 'wood' } },
   music,
   // Everything drawn so far, as `strokes.js` packs it, one bit for every window that has opened, the leaves of
   // the visitors' book and which of them is open, one bit for everything a hand has drawn while she kept still,

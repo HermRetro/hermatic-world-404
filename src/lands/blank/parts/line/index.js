@@ -117,7 +117,7 @@ function ink(it, w, h) {
   // The pen: every second square is enough, and one hears whether it goes up or down.
   if (col % 2) return
   const tilt = tiltOf(kind, way)
-  w.noise('pencil-paper', h.x, h.y, { volume: 0.3, pitch: 1 - tilt * 0.15 + (row % 3) * 0.02 })
+  w.noise('pencil-paper', h.x, h.y, { volume: 0.22, pitch: 0.38 - tilt * 0.06 + (row % 3) * 0.01 })
 }
 
 /** Decides where the line goes on to both sides of her. */
