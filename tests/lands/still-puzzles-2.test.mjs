@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
+import { prompts } from '../../src/lands/words.js'
 import def from '../../src/lands/still/index.js'
 
 // The second half of the riddles, 7 to 11, played with her keys. Columns and rows are those of the land, a row that of
@@ -267,7 +268,7 @@ test('8: with column four given away the way is free, from the pit up to the cei
   // Halfway home she gets up, looks around, sits down again.
   world.pace(4)
   assert.ok(world.sitTo(1), world.where())
-  assert.equal(world.label(), 'Sit on it')
+  assert.equal(world.label(), prompts.sitOnIt)
   run('use', 1)
   assert.ok(run('', 6000, () => thing('big').done))
   assert.ok(w.on(world.land, 'road/home-still'))

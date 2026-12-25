@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
+import { prompts } from '../../src/lands/words.js'
 import def from '../../src/lands/still/index.js'
 import { advance } from '../../src/lands/still/parts/fall.js'
 import { over } from '../../src/lands/kit/world/outlines.js'
@@ -216,10 +217,10 @@ test('On the mountain she rises to the ceiling, sits down on it and is taken hom
   Object.assign(h, { x: mountain.x, y: mountain.y - 81, vx: 0, vy: 0, ground: null })
   run('', 60)
   assert.equal(h.ground?.name, 'mountain', where(world))
-  assert.notEqual(w.target(h)?.label, 'Sit on it')
+  assert.notEqual(w.target(h)?.label, prompts.sitOnIt)
   assert.ok(sitTo(world, 2.5), where(world))
   run('', 30)
-  assert.equal(w.target(h)?.label, 'Sit on it')
+  assert.equal(w.target(h)?.label, prompts.sitOnIt)
   run('use', 1)
   assert.ok(h.ride)
   run('', 10)
