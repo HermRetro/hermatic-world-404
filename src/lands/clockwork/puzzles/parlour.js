@@ -64,7 +64,7 @@ export const leftHanded = [
     }),
   ),
   // The tea things. The corners in which they stand are floor in every quarter.
-  at(63, 55, chair({ id: 'chair', left: true })),
+  at(63, 55, { ...chair({ left: true }), id: 'chair' }),
   at(62, 55, teapot({ id: 'teapot', dx: 2 })),
   at(56, 55, teacup({ id: 'cup-1', dx: -3 }), teacup({ id: 'cup-2', dx: 6, pitch: 1.12 })),
   at(63, 55, teacup({ id: 'cup-3', dx: 10, pitch: 0.9 })),

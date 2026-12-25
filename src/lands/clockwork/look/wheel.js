@@ -21,10 +21,18 @@ export function wheelOf(r, tone = 'brass') {
   return shows.get(name)
 }
 
-/** Draws one at `x, y`, `turned` so many quarters of a tooth. `lean` -1, 0 or 1 is where its flag points. */
-export function drawWheel(b, x, y, { r, tone = 'brass', turned = 0, lean = 0, bare = false }) {
+/**
+ * Draws one at `x, y`, `turned` so many quarters of a tooth. `lean` -1, 0 or 1 is where its flag points, `shape`
+ * another picture for one that has lost its own.
+ */
+export function drawWheel(
+  b,
+  x,
+  y,
+  { r, tone = 'brass', turned = 0, lean = 0, bare = false, shape = null },
+) {
   ;[x, y] = [R(x), R(y)]
-  wheelOf(r, tone)(b.ctx, x, y, turned)
+  ;(shape ?? wheelOf(r, tone))(b.ctx, x, y, turned)
   const a = ((turned / 4 + 0.5) * 2 * Math.PI) / r
   const [u, v] = [x + (r - 0.5) * Math.cos(a), y + (r - 0.5) * Math.sin(a)]
   b.d(tone === 'ice' ? '#2f7f97' : '#fff3bb', u - 1, v - 1, 3, 3)

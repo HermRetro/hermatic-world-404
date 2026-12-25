@@ -62,7 +62,7 @@ function look(it, w) {
   )
   const nodes = [...it.wheels, ...others]
   const running = it.runs ? it.runs(w, it) : 1
-  const { ways, from, line, stuck } = follow(nodes, running * it.wheels[0].way)
+  const { ways, from, line, stuck } = follow(nodes, (running || 1) * it.wheels[0].way)
   const held = stuck || !running
   // Two wheels that were strangers put their teeth between each other.
   for (const one of line) {
@@ -88,7 +88,13 @@ function look(it, w) {
     }
     inIt.add(one.thing)
     const at = one.firm ? null : gapAt(it, one)
-    one.thing.drive = { way: held ? 0 : ways.get(one), stuck, at, until: w.ticks + 2 * every }
+    one.thing.drive = {
+      way: held ? 0 : ways.get(one),
+      stuck,
+      tries: !!running,
+      at,
+      until: w.ticks + 2 * every,
+    }
   }
   for (const one of inIt)
     if (!it.others.has(one)) {
@@ -97,9 +103,10 @@ function look(it, w) {
       w.puff({ x: one.x, y: one.y - 16, ...spark })
     }
   it.others = inIt
-  if (stuck && !it.stuck) w.call('creak', it.x, it.y - it.h / 2, it, 160)
+  if (stuck && running && !(it.stuck && it.running)) w.call('creak', it.x, it.y - it.h / 2, it, 160)
   it.stuck = stuck
   it.held = held
+  it.running = running
 }
 
 /** The empty place a loose wheel fills, to draw it there. */
@@ -134,14 +141,17 @@ const kind = {
   step(it, w, dt) {
     if (w.ticks % every === 0) look(it, w)
     const now = beaten(w)
-    for (const one of it.wheels) one.turnedBy += one.now * (now - it.beaten)
+    // Somebody who drives it may be faster than the beat.
+    const gone = it.speed ? it.speed(w, it) * dt : now - it.beaten
+    for (const one of it.wheels) one.turnedBy += one.now * gone
+    if (it.speed) for (const one of it.others) if (one.drive) one.drive.gone = gone
     it.beaten = now
     const second = Math.floor(w.time)
     const last = it.ends ? wayOf(it, it.ends) : 0
     if (second !== it.second) {
       it.second = second
       const [x, y] = [it.x, it.y - it.h / 2]
-      if (it.stuck) w.noise('creak', x, y, { volume: 0.35, pitch: 1.6, range: 260 })
+      if (it.stuck && it.running) w.noise('creak', x, y, { volume: 0.35, pitch: 1.6, range: 260 })
       else if (it.others.size && !it.held)
         w.noise(second % 2 ? 'tick' : 'tock', x, y, { volume: 0.7, range: 320 })
       it.beats?.(it, w, last)
@@ -155,14 +165,15 @@ const kind = {
       b.line('#4a2836', x0, y0, x1, y1, 5)
       b.line('#85494a', x0, y0 - 1, x1, y1 - 1, 1)
     }
-    const shiver = it.stuck && !w.reduced && w.time % 1 < 0.12 ? 1 : 0
+    const shiver = it.stuck && it.running && !w.reduced && w.time % 1 < 0.12 ? 1 : 0
     for (const one of it.wheels)
-      drawWheel(b, one.x + shiver, one.y, {
-        r: one.r,
-        tone: one.tone ?? 'dark',
-        turned: R(one.turnedBy),
-        lean: one.now,
-      })
+      if (!one.hidden)
+        drawWheel(b, one.x + shiver, one.y, {
+          r: one.r,
+          tone: one.tone ?? 'dark',
+          turned: R(one.turnedBy),
+          lean: one.now,
+        })
     if (it.plate) drawArrow(b, it.x + it.plate[0], it.y - it.plate[1], lastLean(it), it.plate[2])
     it.adorn?.(it, b, w)
   },
@@ -172,11 +183,13 @@ const lastLean = (it) => wayOf(it, it.ends)
 /**
  * A train. It stands on a floor, and all its places are `[pixels right, pixels above that floor]`.
  *
- * - `plan` its fixed wheels as `[dx, up, radius, { name, tone, way }]`; the first drives, `way` 1 is right
+ * - `plan` its fixed wheels as `[dx, up, radius, { name, tone, way, hidden }]`; the first drives, `way` 1 is right,
+ *   `hidden` one that something else draws
  * - `open` places where a loose wheel belongs, only to draw one there that is nearly right
  * - `ends` the name of the wheel that does the work, `plate` `[dx, up, upright]` where its arrow hangs
  * - `works(it, w, way, dt)` every step, `beats(it, w, way)` once a second: `way` is that of the last wheel
  * - `runs(w, it)` 0 while the driver stands, -1 if it goes the other way
+ * - `speed(w, it)` quarter teeth a second, for one that does not go by the beat
  * - `bars` `[dx, up, dx, up]` iron on the wall that carries the wheels
  * - `begun(it, w)` when it is set out, `adorn(it, b, w)` draws what else belongs to it
  *

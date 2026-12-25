@@ -33,10 +33,11 @@ function live(it, b, w, t, x, y) {
     const { load: held } = hands(w.hero)
     ;[u, v] = [drive.at.x - held.x + it.x, drive.at.y - held.y + it.y]
   }
-  const shiver = drive?.stuck && !w.reduced && w.time % 1 < 0.12 ? 1 : 0
+  const shiver = drive?.stuck && drive.tries && !w.reduced && w.time % 1 < 0.12 ? 1 : 0
   drawWheel(b, u + shiver, v, {
     r: radius,
     tone: it.tone,
+    shape: it.shape,
     turned: R(it.turnedBy ?? 0),
     lean: drive?.way ?? 0,
     bare: !drive && !it.pin,
@@ -69,7 +70,7 @@ export const wheelLoad = ({ start = null, step = null, more = null, ...rest } = 
       // Whatever train it belongs to renews this every few steps.
       if (it.drive && w.ticks > it.drive.until) it.drive = null
       const now = beaten(w)
-      if (it.drive?.way) it.turnedBy += it.drive.way * (now - it.beaten)
+      if (it.drive?.way) it.turnedBy += it.drive.way * (it.drive.gone ?? now - it.beaten)
       it.beaten = now
       step?.(it, w, dt)
     },
