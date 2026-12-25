@@ -5,6 +5,13 @@ import { skid } from './parts/glass.js'
 import { hungLantern } from './parts/lantern-hook.js'
 import { pullLamp } from './parts/pull-lamp.js'
 import { viewFrame } from './parts/view-frame.js'
+import { awning, lastHome } from './parts/stand/awning.js'
+import { cairn, easel, freight, mailbox, pegs, trough } from './parts/stand/heights.js'
+import { barrow, coats, mothFrames, pasteTable, prop, umbrellas } from './parts/stand/hill.js'
+import { kiln } from './parts/stand/kiln.js'
+import { kite } from './parts/stand/kite.js'
+import { pears, sand, workbench } from './parts/stand/luz.js'
+import { swimmer } from './parts/stand/swimmer.js'
 import { bridgeBracket, pierPillar, shaftBeams } from './parts/supports.js'
 
 // The lights. Every one of them is also a piece of ground: what they reach is sharp. Their radius is what the
@@ -20,9 +27,7 @@ export const furniture = [
 
   at(216, 51, campfire({ n: 1 })),
   at(146, 55, campfire({ n: 2 })),
-  // The kiln: until it is built, only its light. The light has to stay fifty pixels over the floor, or the
-  // rope in the hole beside it reaches the cellar without anybody having done anything.
-  at(149, 55, pullLamp({ id: 'kiln', radius: 150 })),
+  at(149, 55, kiln({ id: 'kiln', radius: 150 })),
 
   at(133, 55, pullLamp({ id: 'lamp-c', letter: 'c', radius: 128 })),
   // Moths sit on it.
@@ -44,4 +49,28 @@ export const furniture = [
 
   // The glass between lawn and terrace, and that below the summit.
   at(68, 42, skid),
+
+  // What stands about, each room its own.
+  at(212, 51, mailbox),
+  at(228, 51, freight),
+  at(234, 51, pegs),
+  at(114, 23, cairn),
+  at(122, 26, easel),
+  at(180, 31, trough),
+  at(181, 51, { ...umbrellas, dx: 6 }),
+  at(178, 51, { ...coats, dx: 4 }),
+  at(131, 41, pasteTable),
+  at(112, 39, { ...mothFrames, free: true }),
+  at(80, 61, { ...prop, dx: 8 }),
+  at(116, 73, barrow),
+  at(130, 55, sand),
+  at(141, 55, { ...workbench, dx: 8 }),
+  at(140, 49, { ...pears, free: true }),
+  at(173, 32, kite),
+  at(31, 60, awning),
+  at(34, 63, { ...lastHome, dx: 8 }),
+
+  // In the rock under the jetty, and in that under the tunnel.
+  at(209, 57, swimmer({ id: 'swimmer', span: 260, rise: 24, tone: '#46573f' })),
+  at(76, 68, swimmer({ id: 'swimmer-2', span: 84, rise: 12, tone: '#54465c' })),
 ]
