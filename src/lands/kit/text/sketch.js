@@ -7,6 +7,7 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
   const [ink, second, faint] = tones
   let tone = ink
   let strokes = 0
+  let zero = [0, 0]
   let shake = rough
   const dab = (x, y, w = thick, h = thick) => b.d(tone, x, y, w, h)
 
@@ -33,6 +34,12 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
     /** Lines are drawn along a ruler from now on, or by hand again. */
     ruler(laid = true) {
       shake = laid ? 0 : rough
+      return pen
+    },
+    /** Moves the zero: after `from(width >> 1)` a drawing is laid out round its middle in plain numbers. */
+    from(x, y = 0) {
+      b.ctx.translate(x - zero[0], y - zero[1])
+      zero = [x, y]
       return pen
     },
     line,
