@@ -57,7 +57,7 @@ function begin(col, row, { kept = {}, ...more } = {}) {
     bring(many) {
       const all = potsOf(game.land).filter((one) => !one.gone)
       for (const pot of all.slice(0, many)) {
-        Object.assign(pot, { x: h.x + 6 * h.dir, y: h.y, vx: 0, vy: 0 })
+        Object.assign(pot, { x: h.x + 6 * h.dir, y: h.y, vx: 0, vy: 0, asleep: 0 })
         run('', 2)
         run('use', 1)
         run('', 30)
@@ -282,4 +282,68 @@ test('12: Without the dog all of it runs out, and with the line drawn again ther
   assert.ok(!game.on('foot'), 'the pencil has been')
   game.pour()
   assert.ok(game.real('tower-a') && !game.real('tower-b'))
+})
+
+const quiet = { kept: { pots: street.map(() => 'street-shelf'), shelf: 'street-shelf' } }
+
+test('10: She sits, is gone round, and rides what comes of it to the square on its ledge', () => {
+  const game = begin(212, 34, quiet)
+  const { h, w, run, thing } = game
+  game.bring(1)
+  assert.equal(thing('circle'), undefined)
+  assert.ok(
+    run('down', 1200, () => thing('circle')),
+    'the compasses have been',
+  )
+  assert.ok(h.sit > 0)
+  // With both hands full, E lays the pot down as long as she sits. So she gets up in the middle of it.
+  run('', 10)
+  game.pour()
+  assert.ok(game.real('circle') && thing('moon'))
+  run('', 10)
+  // It lets her out, and then it can be climbed.
+  run('left', 40)
+  run('right+jump', 45)
+  run('', 60)
+  assert.equal(h.ground, thing('moon'), where(h))
+  assert.ok(run('right', 900, () => colOf(thing('moon').x) >= 217))
+  run('right+jump', 50)
+  run('', 40)
+  assert.equal(rowOf(h.y), 28, where(h))
+  game.to(219)
+  assert.ok(
+    run('down', 2400, () => w.found.has('square:unfinished-2')),
+    'the square comes to her',
+  )
+  assert.equal(game.pots(), 4)
+  const later = game.again()
+  assert.ok(later.real('circle') && later.thing('moon'))
+  assert.equal(later.pots(), 4)
+})
+
+test('10: Up too early, without a pot, taken back, and drawn once more somewhere else', () => {
+  const game = begin(214, 34, quiet)
+  const { h, run, thing } = game
+  run('down', 1200)
+  assert.equal(thing('circle'), undefined, 'without ink it only comes to look')
+  run('', 20)
+  game.bring(1)
+  assert.ok(run('down', 1200, () => thing('compasses').turn > 0.5))
+  run('left', 30)
+  assert.equal(thing('compasses').turn, 0)
+  assert.equal(thing('circle'), undefined)
+  assert.ok(run('down', 1200, () => thing('circle')))
+  run('', 10)
+  game.to(208)
+  // Somewhere else it is drawn anew, there is never more than one.
+  assert.ok(run('down', 1500, () => Math.abs(thing('circle')?.home.x - h.x) < 4))
+  run('', 10)
+  game.pour()
+  assert.ok(game.real('circle'))
+  assert.ok(run('right', 60, () => h.x - thing('moon').x > 32))
+  run('', 10)
+  game.press('Take')
+  run('', 90)
+  assert.ok(!game.real('circle') && !thing('moon'))
+  assert.equal(game.pots(), 4)
 })
