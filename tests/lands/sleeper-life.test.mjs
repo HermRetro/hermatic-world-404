@@ -2,7 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { aboard } from '../../src/lands/sleeper/parts/counting.js'
+import { people, prints } from '../../src/lands/sleeper/texts.js'
 import { hookOf, lineOf, standing, wide } from '../../src/lands/sleeper/line.js'
+import { secrets } from '../../src/lands/sleeper/finds/secrets.js'
+import { furniture } from '../../src/lands/sleeper/furniture/index.js'
+import { small } from '../../src/lands/sleeper/small/index.js'
+
+const { bear } = people
 
 // Who lives on the Sleeper and what there is to find: every secret with real keys, what of it is kept through a
 // save, and what is so when she comes back another day.
@@ -351,4 +357,50 @@ test('Miss Marten hangs up five findings and gives away her return ticket', () =
     run('', 60)
   }
   assert.ok(w.found.has('page:return-ticket'))
+})
+
+test('In every room at least three small things answer E, and something lives', () => {
+  const world = open('sleeper', place(100, 34))
+  const { w, land, h, run } = world
+  Object.assign(lineOf(land), { speed: 0, rest: lineOf(land).phi })
+  w.set(land, 'given-scarf', true)
+  w.set(null, 'deadair/carrier', true)
+  const answered = {}
+  const silent = []
+  const [mine, rest] = [small, [furniture, secrets]].map((all) =>
+    all.flat(Infinity).filter((one) => one.id && one.kind.use),
+  )
+  for (const one of [...mine, ...rest]) {
+    const it = world.thing(one.id)
+    // The carrot lies under Hodge as long as he sits.
+    if (!it || !w.meets(it) || it.owner) continue
+    const row = Math.floor((it.y - (one.dy ?? 0) - top) / 16)
+    Object.assign(h, { x: it.x, y: top + row * 16, vx: 0, vy: 0, ground: null })
+    run('', 20)
+    if (w.target(h)?.it === it) {
+      tap(world)
+      const room = Math.floor(colOf(h) / 40) + ',' + (h.y - top > 24 * 16 ? 1 : 0)
+      answered[room] = (answered[room] ?? 0) + 1
+    } else if (mine.includes(one))
+      silent.push(`${it.name}: ${w.target(h)?.it?.name}, she is at ${colOf(h)}, ${(h.y - top) / 16}`)
+  }
+  assert.equal(silent.join('\n'), '')
+  for (let n = 0; n < 10; n++)
+    for (const row of [0, 1])
+      assert.ok(answered[n + ',' + row] >= 3, `room ${n},${row}: ${answered[n + ',' + row]}`)
+})
+
+test('Who rings at the counter is asked by the bear, and the bells of the beds say whose they are', () => {
+  const world = stand(234, 34)
+  const { w, h, run } = world
+  const bell = world.thing('counter-bell')
+  h.x = bell.x
+  run('', 10)
+  press(world, 'Ring')
+  assert.ok(run('', 300, () => w.line?.text === bear.counterBell))
+  const board = world.thing('bell-board')
+  Object.assign(h, { x: board.x - 26, y: top + 34 * 16 })
+  run('', 60)
+  press(world, 'Ring')
+  assert.equal(w.beside.text, prints.bellCards[0])
 })

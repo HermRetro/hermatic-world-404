@@ -28,6 +28,9 @@ const kind = {
     if (it.wait) return
     it.plates = (it.plates + 1) % (most + 1)
     w.noise(it.plates ? 'clank' : 'pour', it.x + 14, it.y - 44)
+    // Whoever is waiting for a soup has heard it as well.
+    const bear = it.plates === 1 && it.land.things.find((one) => one.name === 'bear' && !one.away)
+    if (bear) w.say(bear.lines.counterBell, bear)
   },
   paint(it, { d, disk }, w) {
     const [x, y] = [R(it.x), R(it.y - it.up)]

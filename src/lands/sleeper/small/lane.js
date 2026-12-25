@@ -5,7 +5,7 @@ import * as life from '../../kit/parts/creatures/index.js'
 import { label } from '../../kit/parts/notes/label.js'
 import { prompts } from '../../words.js'
 import { only } from '../parts/only.js'
-import { prints } from '../texts.js'
+import { prints, signs } from '../texts.js'
 import { answers, put, vane, vent } from './pieces.js'
 
 // Upper Lane and the Dining Car, inside and on top.
@@ -66,9 +66,9 @@ const reed = put(185, 34, {
     d(ink, x - 17 + it.key * 6, y - 17, 3, 1)
   },
 })
-const butt = put(171, 34, {
+const butt = put(170, 34, {
   id: 'rain-butt',
-  dx: -4,
+  dx: 3,
   dy: -30,
   reach: 32,
   word: prompts.tap,
@@ -78,8 +78,10 @@ const butt = put(171, 34, {
   lasts: 2.6,
   does: (it, w) => void w.noise('plop', it.x, it.y),
   lives: answers(1, (it, w) => w.noise('frog', it.x, it.y - 2)),
-  paint({ d, disk }, x, y, u) {
+  paint({ d, disk }, right, y, u) {
     if (!u) return
+    // One touches it from the right: from the left hangs what the fire is for.
+    const x = right - 8
     const wide = R(9 * Math.min(1, u * 3))
     if (u < 0.5) d('#c9dcf0', x - wide, y - 1, wide * 2, 1)
     if (u < 0.3 || u > 0.9) return
@@ -242,7 +244,7 @@ const radio = put(230, 34, {
 })
 // On the wall beside the counter hangs what there is to eat.
 const card = (text, when) =>
-  at(229, 33, only(label({ text, look: 'card', up: 48, dx: -4, when, free: true, era: 'now' })))
+  at(229, 33, only(label({ text, look: 'card', up: 56, dx: -4, when, free: true, era: 'now' })))
 
 export const dining = [
   glasses,
@@ -250,6 +252,8 @@ export const dining = [
   radio,
   card(prints.menu, '!arrival'),
   card(prints.menuAfter, 'arrival'),
+  // What was chalked up on the last evening, where the drawings hang today.
+  at(214, 33, label({ text: signs.arrivalBoard, look: 'card', up: 56, free: true, era: 'then' })),
   at(222, 33, life.mouse({ nest: 60, range: 70 })),
   at(212, 24, life.moths({ goal: 'lamp' })),
   vent(212, 18, 'spoon'),

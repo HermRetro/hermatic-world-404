@@ -63,4 +63,71 @@ export default [
     at: [334, 27],
     gives: ['moved', 'fits', 'round'],
   },
+  {
+    does: 'secret 1: the third hat on the rack has jumped off, and below it lies a square',
+    at: [60, 27],
+    gives: ['hat-rack', 'square:sleeper-1'],
+  },
+  {
+    does: "secret 3: a minute's sitting still beside the smoking boot",
+    at: [250, 33],
+    gives: ['square:sleeper-3'],
+  },
+  {
+    does: 'secret 6: the walking case, met from the front instead of being followed',
+    at: [150, 33],
+    gives: ['case-open'],
+  },
+  {
+    does: 'secret 8: E at the sideboard once it has been looked into, and into the pantry',
+    at: [232, 26],
+    gives: ['pantry'],
+  },
+  {
+    does: 'secret 10: from the roofs into the Wood as it goes by, and E at the candle',
+    at: [199, 8],
+    gives: ['tree-candle', 'page:nell-9', 'sleeper/teaspoon'],
+  },
+  {
+    does: 'secret 9: from the roofs onto the hill of the Tunnel, where somebody has laid out a picnic',
+    at: [200, 4],
+    gives: ['page:cal-3'],
+  },
+  {
+    does: "secret 11: seven times over the sheep's rail on the way through",
+    at: [43, 33],
+    gives: ['counted'],
+  },
+  {
+    does: 'secret 13: a bowler from the rack, set on the cow at the gate',
+    at: [159, 33],
+    gives: ['cow-hat'],
+  },
+  {
+    does: 'secret 15: the great key into the toy train',
+    at: [299, 33],
+    needs: ['item:key'],
+    gives: ['toy-train'],
+  },
+  {
+    does: 'secret 16: the sample of earth pushed aside, and the lid below it',
+    at: [317, 33],
+    gives: ['sample', 'page:delve-card'],
+  },
+  {
+    does: 'secret 17: all seven bellows from the front to the tail in one go',
+    at: [279, 19],
+    gives: ['scale'],
+  },
+  {
+    does: 'secret 18: a turnip into the chute in the Works',
+    at: [352, 33],
+    gives: ['thanks'],
+  },
+  {
+    does: "Miss Marten's five clues, and a word with her",
+    at: [219, 33],
+    needs: ['cow-hat', 'thanks'],
+    gives: ['clue-1', 'clue-2', 'clue-3', 'clue-4', 'clue-5', 'solved', 'ticket', 'page:return-ticket'],
+  },
 ]

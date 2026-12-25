@@ -65,12 +65,10 @@ const book = put(29, 28, {
   },
 })
 
-// A kettle on the stove of the van. It sings when it is asked to, and it is always the same kettle.
-const kettle = put(16, 34, {
+// A kettle beside the stove of the van. It sings when it is asked to, and it is always the same kettle.
+const kettle = put(10, 34, {
   id: 'van-kettle',
   word: prompts.lift,
-  dy: -46,
-  reach: 24,
   w: 16,
   h: 14,
   lasts: 1.6,
@@ -186,36 +184,6 @@ const cage = put(62, 28, {
   },
 })
 
-const warmer = put(65, 34, {
-  id: 'foot-warmer',
-  dx: 7,
-  word: prompts.press,
-  w: 22,
-  h: 9,
-  lasts: 2.4,
-  does(it, w) {
-    w.noise('puff', it.x, it.y - 4)
-    w.puff({
-      x: it.x,
-      y: it.y - 9,
-      vy: -18,
-      spread: 20,
-      count: 5,
-      life: 1.1,
-      colors: ['#d9d3e6', '#c9a0a8'],
-    })
-  },
-  paint(b, x, y, u) {
-    const { d } = b
-    const down = u && u < 0.2 ? 2 : 0
-    d(ink, x - 11, y - 8 + down, 22, 8 - down)
-    d('#ed965b', x - 10, y - 7 + down, 20, 6 - down)
-    d('#ffcc87', x - 10, y - 7 + down, 20, 1)
-    for (let n = 0; n < 5; n++) d(u ? '#ffdf85' : '#7c4650', x - 7 + n * 3, y - 4, 1, 2)
-    if (u) emit(b.ctx, x, y - 6, 46, 0xff9a51, 0.9 * (1 - u))
-  },
-})
-
 // The children fly it out of the hatch. It has been up since they left.
 const kite = put(54, 20, {
   id: 'kite',
@@ -247,7 +215,6 @@ export const third = [
   handshake(64, 34, 0),
   board,
   cage,
-  warmer,
   at(56, 23, life.moths({ goal: 'lamp' })),
   vent(48, 20, 'giggle'),
   kite,

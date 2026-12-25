@@ -87,7 +87,7 @@ const small = put(105, 34, {
 /** Under his chair, over the drain, lies his spare one. One sees it when he has got up. */
 const carrot = put(101, 34, {
   id: 'spare-carrot',
-  dx: 2,
+  dx: 3,
   word: prompts.poke,
   layer: 1,
   w: 14,

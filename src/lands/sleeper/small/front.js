@@ -2,7 +2,10 @@ import { cream, ink, peach } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { at } from '../../kit/place.js'
 import * as life from '../../kit/parts/creatures/index.js'
+import { label } from '../../kit/parts/notes/label.js'
 import { prompts } from '../../words.js'
+import { only } from '../parts/only.js'
+import { signs } from '../texts.js'
 import { answers, put, vent } from './pieces.js'
 
 // The Works and the engine, inside and on top. On the roof of the Works Wyn keeps whatever has been left over from
@@ -65,9 +68,8 @@ const pots = put(350, 25, {
     d(tones[it.which], v - 1, y - 13 + long, 4, 2)
   },
 })
-const kettle = put(325, 34, {
+const kettle = put(340, 34, {
   id: 'works-kettle',
-  dx: 10,
   word: prompts.lift,
   w: 22,
   h: 28,
@@ -193,15 +195,31 @@ const cloud = put(327, 20, {
 })
 
 export const works = [
+  at(
+    343,
+    28,
+    only(
+      label({
+        text: signs.hookThirteen,
+        look: 'tag',
+        up: 44,
+        dx: 4,
+        when: '!fits',
+        free: true,
+        era: 'now',
+      }),
+    ),
+  ),
+  at(347, 27, label({ text: signs.boardBell, look: 'brass', up: 32, dx: 2, free: true, era: 'now' })),
   easel,
   pots,
   kettle,
   at(332, 33, life.mouse({ nest: -110, range: 70, dye: { g: '#a9b4d4' } })),
   at(345, 24, life.moths({ goal: 'lamp' })),
-  flowers(330, 0, '#c75b55'),
-  flowers(332, 2, '#dca440'),
-  flowers(334, 3, '#a9d3d8'),
-  flowers(337, 4, '#f0a0a8'),
+  flowers(323, 0, '#c75b55'),
+  flowers(329, 2, '#dca440'),
+  flowers(331, 3, '#a9d3d8'),
+  flowers(333, 4, '#f0a0a8'),
   flowers(339, 5, '#c9a0e0'),
   cloud,
   telescope,

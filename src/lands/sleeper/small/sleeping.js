@@ -63,7 +63,7 @@ export const sleeping = [
   bedside(262, 'light-3'),
   curtain,
   plate(251, 34, signs.compartmentTwo, 46),
-  plate(272, 28, signs.compartmentFive, 78),
+  plate(272, 28, signs.compartmentFive, 78, -12),
   at(258, 25, life.moths({ goal: 'lamp' })),
   at(262, 33, life.mouse({ nest: -90, range: 60 })),
   vent(246, 18, 'dig'),
@@ -180,7 +180,37 @@ const horn = put(294, 18, {
   paint: ({ d }, x, y, u) => (u && u < 0.4 ? d('#fff3bb', x - 20, y - 46, 34, 1) : undefined),
 })
 
+// A parcel that would rather walk.
+const parcel = put(305, 34, {
+  id: 'parcel',
+  word: prompts.lift,
+  w: 22,
+  h: 18,
+  lasts: 2.4,
+  does: (it, w) => void w.noise('paper', it.x, it.y - 8),
+  lives: answers(0.5, (it, w) => w.noise('steps', it.x, it.y)),
+  paint({ d }, x, y, u) {
+    const up = u ? R(4 * Math.min(1, u * 6) * Math.min(1, (1 - u) * 6)) : 0
+    const v = x + (up ? R(7 * Math.sin(u * Math.PI * 2)) : 0)
+    if (up)
+      for (const [n, side] of [-6, 3].entries()) {
+        const step = Math.sin(u * 40 + n * Math.PI) > 0 ? 1 : 0
+        d(ink, v + side, y - up - 1, 3, up + 1 - step)
+        d(ink, v + side, y - 2 - step, 6, 2)
+      }
+    d(ink, v - 11, y - 17 - up, 22, 17)
+    d('#b98a5c', v - 10, y - 16 - up, 20, 15)
+    d('#d8ab78', v - 10, y - 16 - up, 20, 2)
+    d('#c75b55', v - 2, y - 16 - up, 2, 15)
+    d('#c75b55', v - 10, y - 9 - up, 20, 1)
+    d('#c75b55', v - 5, y - 19 - up, 3, 2)
+    d('#c75b55', v, y - 19 - up, 3, 2)
+    d(cream, v + 2, y - 14 - up, 7, 4)
+  },
+})
+
 export const baggage = [
+  parcel,
   box,
   snorer,
   pike,

@@ -2,6 +2,7 @@ import { cream, ink } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
 import { prompts } from '../../words.js'
 import { seat } from './seat.js'
+import { prints } from '../texts.js'
 
 // The staff bed. Whoever has quieted the bell-board and lies down in it makes the whole train fall asleep, and
 // on the dark windows stands what everybody is dreaming. Compartment 4 dreams nothing.
@@ -155,6 +156,7 @@ export const bells = {
     it.which = Math.max(0, Math.min(4, Math.floor((h.x - it.x + 33) / 13.2)))
     w.play(it, it.which, { name: 'bell', sound: 'handbell', over: 34 })
     it.answers = w.time + 0.9
+    w.beside = { text: prints.bellCards[it.which], until: w.time + 3 }
   },
   lives(it, w) {
     if (!it.answers || w.time < it.answers) return
