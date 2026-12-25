@@ -1,6 +1,8 @@
+import { homeAddress } from './address.js'
 import { bar } from './bar.js'
 import { fields, wordsAbout } from './fields.js'
 import { numbers } from './numbers.js'
+import { wrong } from './wrong.js'
 
 /** What makes up the puzzles, one file for each. */
-export const puzzles = [numbers, bar, fields, wordsAbout]
+export const puzzles = [numbers, bar, fields, wordsAbout, wrong, homeAddress]

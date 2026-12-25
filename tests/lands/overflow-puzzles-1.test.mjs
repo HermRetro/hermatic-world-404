@@ -188,7 +188,10 @@ function press(world, lift, goal, steps = 40) {
     run('right', 12, goal)
     if (!h.against || goal()) continue
     if (lift && !w.carried && w.target(h)?.label === 'Lift') run('use', 1)
-    else run('right+jump', 45, goal)
+    else {
+      run('right+jump', 26, goal)
+      run('', 80, () => h.ground)
+    }
   }
 }
 
@@ -198,7 +201,7 @@ test('4: with every one of the eight words she gets over the first gap', () => {
     const { h, run } = world
     const end = at(168 + 2 * Math.min(6, text.length), 0).x - 16
     press(world, true, () => h.x >= end && h.ground)
-    const over = () => h.x > at(181, 0).x
+    const over = () => h.x > at(180, 0).x
     if (!run('right+jump', 60, over)) run('right', 60, () => over() || h.ground)
     assert.ok(run('', 120, () => h.ground))
     assert.ok(colOf(h.x) >= 179 && rowOf(h.y) <= 36, text + ' ' + where(h))
@@ -290,4 +293,118 @@ test('4: once she has stood on the ledge a cord hangs down to the hall, for good
   other.run('right', 40)
   assert.equal(rowOf(other.h.y), 31, where(other.h))
   assert.ok(land.kept.word === 'snail')
+})
+
+// ---- 2, Nothing Is Wrong
+
+const standing = (land) =>
+  land.things.filter((it) => it.group === 'box' && it.state === 'open').map((it) => it.n)
+const goTo = ({ h, run }, x) => run(h.x < x ? 'right' : 'left', 400, () => Math.abs(h.x - x) < 3)
+/** Agrees until so many boxes stand. */
+function agree(world, count) {
+  const { h, run, thing } = world
+  goTo(world, at(162, 0).x)
+  run('right+jump', 40)
+  run('right', 40, () => h.ground)
+  for (let n = 0; n < count - 1; n++) {
+    goTo(world, thing('box-' + n).x + 30)
+    run('', 20)
+    assert.equal(h.ground?.name, 'box-' + n)
+    run('use', 1)
+    run('', 50)
+  }
+}
+
+test('2: agreeing eight times builds a stair, takes her up, and from the last box the step is one leap away', () => {
+  const world = start(161, 56)
+  const { w, h, run, land } = world
+  agree(world, 8)
+  assert.deepEqual(standing(land), [0, 1, 2, 3, 4, 5, 6, 7])
+  assert.equal(h.ground.name, 'box-7')
+  assert.equal(rowOf(h.y), 40)
+  goTo(world, at(185, 0).x)
+  run('left+jump', 40)
+  run('left', 60, () => h.ground)
+  assert.equal(rowOf(h.y), 36, where(h))
+  run('', 10)
+  assert.ok(w.found.has('overflow/box-0'), 'it is done')
+  // The next time seven stand there from the beginning.
+  const next = open('overflow', { ...at(161, 56), found: [...w.found] })
+  assert.deepEqual(standing(next.land), [0, 1, 2, 3, 4, 5, 6])
+})
+
+test('2: agreeing to the last one shuts them all under her, and then it begins anew', () => {
+  const world = start(161, 56)
+  const { h, run, land } = world
+  agree(world, 8)
+  goTo(world, h.x + 25)
+  run('use', 1)
+  assert.ok(
+    run('', 400, () => h.ground?.kind === 'ground' && rowOf(h.y) > 54),
+    where(h),
+  )
+  assert.ok(run('', 400, () => standing(land).length === 1))
+  assert.ok(!h.rewound)
+})
+
+test('2: no closes a box and those above it, the first one stays, and to the last one it is an answer', () => {
+  const world = start(161, 56)
+  const { w, h, run, land, thing } = world
+  agree(world, 4)
+  goTo(world, thing('box-1').x - 40)
+  run('', 60)
+  goTo(world, thing('box-1').x - 40)
+  assert.equal(h.ground?.name, 'box-1', where(h))
+  assert.equal(w.target(h)?.label, 'Cancel')
+  run('use', 1)
+  run('', 260)
+  assert.deepEqual(standing(land), [0])
+  goTo(world, thing('box-0').x - 40)
+  run('use', 1)
+  run('', 200)
+  assert.deepEqual(standing(land), [0])
+
+  const other = start(161, 56)
+  agree(other, 8)
+  goTo(other, other.thing('box-7').x - 45)
+  other.run('', 10)
+  other.run('use', 1)
+  other.run('', 300)
+  assert.equal(standing(other.land).length, 8)
+  assert.ok(other.w.found.has('overflow/box-0'))
+})
+
+test('2: from the floor and from the side the boxes hold nobody up, and two words can be read on them', () => {
+  const world = start(161, 56)
+  const { w, h, run, thing, land } = world
+  assert.ok(
+    run('right', 400, () => colOf(h.x) >= 180),
+    'she walks past the first one',
+  )
+  goTo(world, at(161, 0).x)
+  agree(world, 4)
+  const third = thing('box-3')
+  const spot = [-60, -50, -40, -30, -20, -10, 0].find((u) => {
+    goTo(world, third.x + u)
+    run('', 5)
+    return w.target(h)?.label === 'Read'
+  })
+  assert.ok(spot !== undefined)
+  run('use', 1)
+  assert.equal(land.kept.word, 'is')
+  assert.equal(standing(land).length, 4)
+  assert.notEqual(w.target(h)?.label, 'Read')
+})
+
+test('2: behind her back, from the third box, somebody says thank you', () => {
+  const world = start(161, 56)
+  const { w, h, run } = world
+  agree(world, 3)
+  goTo(world, at(171, 0).x)
+  run('left+jump', 45)
+  run('left', 60, () => h.ground)
+  assert.equal(rowOf(h.y), 46, where(h))
+  goTo(world, at(164, 0).x)
+  run('use', 1)
+  assert.ok(w.found.has('overflow/z'))
 })

@@ -1,4 +1,3 @@
-import { write, measure, sizeOf } from '../../kit/text/write.js'
 import { surfaceFrom } from '../../kit/parts/rides/path.js'
 import { drawLetter, heightOf, highOf, wide } from '../look/big-letters.js'
 
@@ -9,6 +8,23 @@ export { drawLetter, heightOf, highOf, wide }
 const R = Math.round
 const colors = { fresh: '#7ea6e6', read: '#b27fc4' }
 const leaps = 0.7
+// Written small, a letter is nine pixels wide and a tall one still stands twice as high as a low one.
+const step = 9
+const high = 16
+/** So many pixels a word in small takes. */
+export const long = (text) => text.length * step
+
+/** Writes a word in small, `x` its left edge and `y` the line it stands on. */
+export function spelled(b, text, x, y, tone = 'blue') {
+  for (const [n, letter] of [...text].entries())
+    if (letter !== ' ') {
+      drawLetter(b, letter, x + step * n + 4, y, tone, 1)
+      if (heightOf(letter) !== 'dot') continue
+      b.d('#0e1530', x + step * n + 2, y - 14, 5, 5)
+      b.d(dots[tone], x + step * n + 3, y - 13, 3, 3)
+    }
+}
+const dots = { blue: '#4f7fd0', read: '#8a5a9e', fresh: '#e4f0f5' }
 
 /** The word she has. */
 export const wordOf = (land) => land.kept.word
@@ -22,7 +38,7 @@ export function spell(land, w, text) {
 const readBefore = (it, w) => !!it.old || w.kept(it)
 
 // A line that goes round the word she has, a stitch at a time, once a second.
-function stitched(b, w, left, top, right, bottom) {
+export function stitched(b, w, left, top, right, bottom, tone = '#fff3bb') {
   const crawl = w.reduced ? 0 : Math.floor(w.time * 6) % 8
   const long = right - left
   const high = bottom - top
@@ -33,10 +49,10 @@ function stitched(b, w, left, top, right, bottom) {
       if (to > from) put(from, to - from)
     }
   }
-  dash(crawl, long, (u, n) => b.d('#fff3bb', left + u, top, n, 1))
-  dash(crawl, long, (u, n) => b.d('#fff3bb', right - u - n, bottom - 1, n, 1))
-  dash(crawl, high, (u, n) => b.d('#fff3bb', right - 1, top + u, 1, n))
-  dash(crawl, high, (u, n) => b.d('#fff3bb', left, bottom - u - n, 1, n))
+  dash(crawl, long, (u, n) => b.d(tone, left + u, top, n, 1))
+  dash(crawl, long, (u, n) => b.d(tone, right - u - n, bottom - 1, n, 1))
+  dash(crawl, high, (u, n) => b.d(tone, right - 1, top + u, 1, n))
+  dash(crawl, high, (u, n) => b.d(tone, left, bottom - u - n, 1, n))
 }
 
 // What she has just read comes to her: a pale copy that grows thin on the way.
@@ -48,11 +64,11 @@ function leap(it, b, w) {
   b.ctx.globalAlpha = 1 - ease
   const x = it.x + (h.x - it.x) * ease
   const y = it.y - it.h + (h.y - 30 - it.y + it.h) * ease - 18 * Math.sin(u * Math.PI)
-  write(b, it.text, x, y, { font: 'bold', align: 'center', color: '#fff3bb' })
+  spelled(b, it.text, R(x) - long(it.text) / 2, y, 'fresh')
   b.ctx.globalAlpha = 1
 }
 
-function underline(b, read, left, y, long) {
+export function underline(b, read, left, y, long) {
   for (let u = 0; u < long; u += read ? 4 : long)
     b.d(read ? colors.read : colors.fresh, left + u, y, read ? 2 : long, 1)
 }
@@ -75,28 +91,42 @@ function scattered(it, b, w) {
     stitched(b, w, left - 4, top - 5, left + it.text.length * each + 4, Math.max(...it.feet) + 3)
 }
 
-// What a word is written on, `long` by `high` pixels with its middle at x.
+// What a word is written on, `long` pixels wide with its middle at x. It stands on the line y.
 const backs = {
   // The one arm of a signpost.
-  post(b, x, y, long, foot) {
-    b.d('#0e1530', x - 3, y - 5, 7, foot - y + 5)
-    b.d('#7a6480', x - 2, y - 4, 5, foot - y + 4)
-    b.d('#a58a97', x - 2, y - 4, 1, foot - y + 4)
-    b.d('#0e1530', x - long / 2 - 7, y - 2, long + 14, 18)
-    b.d('#c4d3e4', x - long / 2 - 6, y - 1, long + 12, 16)
-    b.d('#e4f0f5', x - long / 2 - 6, y - 1, long + 12, 2)
-    b.d('#6f86ad', x - long / 2 - 6, y + 13, long + 12, 2)
-    for (let n = 0; n < 8; n++) {
-      b.d('#0e1530', x - long / 2 - 8 - n, y - 1 + n, 1, 16 - 2 * n)
-      b.d('#c4d3e4', x - long / 2 - 7 - n, y + n, 1, 14 - 2 * n)
+  post(b, x, y, wideness, foot) {
+    const [from, w] = [x - wideness / 2 - 6, wideness + 12]
+    b.d('#0e1530', x - 3, y - 25, 7, foot - y + 25)
+    b.d('#7a6480', x - 2, y - 24, 5, foot - y + 24)
+    b.d('#a58a97', x - 2, y - 24, 1, foot - y + 24)
+    b.d('#0e1530', from - 1, y - high - 5, w + 2, high + 13)
+    b.d('#c4d3e4', from, y - high - 4, w, high + 11)
+    b.d('#f7f7ea', from, y - high - 4, w, 1)
+    b.d('#6f86ad', from, y + 5, w, 2)
+    for (let n = 0; n < 13; n++) {
+      b.d('#0e1530', from - 1 - n, y - high - 5 + n, 1, high + 13 - 2 * n)
+      if (n < 12) b.d('#c4d3e4', from - 1 - n, y - high - 3 + n, 1, high + 9 - 2 * n)
     }
   },
-  // A small plate screwed to the wall.
-  plate(b, x, y, long) {
-    b.d('#0e1530', x - long / 2 - 8, y - 3, long + 16, 19)
-    b.d('#a9bfd6', x - long / 2 - 7, y - 2, long + 14, 17)
-    b.d('#e4f0f5', x - long / 2 - 7, y - 2, long + 14, 14)
-    for (const side of [-1, 1]) b.d('#6f86ad', x + side * (long / 2 + 5) - 1, y + 5, 2, 2)
+  // A picture that has never arrived: its frame, a torn corner, and the name of what should be there.
+  picture(b, x, y, wideness) {
+    const [left, top, w, h] = [x - wideness / 2 - 24, y - 25, wideness + 34, 42]
+    b.d('#0e1530', left - 3, top - 3, w + 6, h + 6)
+    b.d('#a58a97', left - 2, top - 2, w + 4, h + 4)
+    b.d('#fff3d6', left - 2, top - 2, w + 4, 1)
+    b.d('#5d4c6c', left - 2, top + h + 1, w + 4, 1)
+    b.d('#0e1530', left, top, w, h)
+    b.d('#dfe6ee', left + 1, top + 1, w - 2, h - 2)
+    b.d('#c4d3e4', left + 1, top + 1, w - 2, 2)
+    const [u, v] = [left + 5, top + 8]
+    b.d('#3d4f7c', u, v, 13, 15)
+    b.d('#f7f7ea', u + 1, v + 1, 11, 13)
+    b.d('#5fb7c6', u + 2, v + 2, 9, 6)
+    b.d('#fff3bb', u + 3, v + 3, 2, 2)
+    b.d('#4a9392', u + 2, v + 8, 9, 4)
+    // The tear goes through it from side to side.
+    for (let n = 0; n < 13; n++)
+      b.d('#dfe6ee', u + n, v + 10 - (n % 4 < 2 ? n % 4 : 3 - (n % 4)) - (n >> 2), 1, 2)
   },
 }
 
@@ -120,14 +150,14 @@ const kind = {
   paint(it, b, w) {
     if (it.scattered) return scattered(it, b, w)
     const read = readBefore(it, w)
-    const long = measure(it.text, it.font)
-    const { height } = sizeOf(it.font)
-    const left = R(it.x - long / 2)
-    const y = R(it.y) - height - 3
-    backs[it.on]?.(b, R(it.x), y, long, R(it.y) - (it.dy ?? 0))
-    write(b, it.text, left, y, { font: it.font, color: read ? colors.read : colors.fresh })
-    underline(b, read, left, y + height + 1, long)
-    if (wordOf(it.land) === it.text) stitched(b, w, left - 4, y - 4, left + long + 4, y + height + 5)
+    const wideness = long(it.text)
+    const left = R(it.x - wideness / 2)
+    const y = R(it.y) - 4
+    backs[it.on]?.(b, R(it.x), y, wideness, R(it.y) - (it.dy ?? 0))
+    spelled(b, it.text, left, y, read ? 'read' : 'blue')
+    underline(b, read, left - 1, y + 2, wideness)
+    if (wordOf(it.land) === it.text)
+      stitched(b, w, left - 4, y - high - 3, left + wideness + 4, y + 6, it.on ? '#9f514b' : undefined)
   },
   near: leap,
 }
@@ -140,18 +170,16 @@ const kind = {
  * - `old` somebody has read it before her: violet from the beginning
  * - `scattered` as large as the letters of the heap, each lying where the ground has stopped it
  * - `over` it stands on something that answers E itself
- * - `on` 'post' or 'plate', what it is written on, if the land has not drawn that
- * - `font` as for `write`
+ * - `on` 'post' or 'picture', what it is written on, if the land has not drawn that
  *
- * @param {{ text: string, id: string, old?: boolean, scattered?: boolean, over?: boolean, on?: string, font?: string,
+ * @param {{ text: string, id: string, old?: boolean, scattered?: boolean, over?: boolean, on?: string,
  *   [more: string]: any }} options
  */
-export const word = ({ text, font = 'bold', scattered: loose = false, ...more }) => ({
+export const word = ({ text, scattered: loose = false, ...more }) => ({
   kind,
   text,
-  font,
   scattered: loose,
-  w: loose ? text.length * 16 : measure(text, font),
-  h: loose ? 32 : sizeOf(font).height + 5,
+  w: loose ? text.length * 16 : long(text),
+  h: loose ? 32 : high + 6,
   ...more,
 })

@@ -1,7 +1,6 @@
-import { write, measure } from '../../kit/text/write.js'
 import { span } from '../../kit/parts/machinery.js'
 import { dot, wide as round } from './dot.js'
-import { drawLetter, heightOf, highOf, wide, wordOf } from './words.js'
+import { drawLetter, heightOf, highOf, spelled, wide, wordOf } from './words.js'
 
 // A gap that can be written shut. As soon as she stands before it the caret runs ahead and sets the word she
 // has, letter by letter, and takes away again what she has left behind her.
@@ -233,19 +232,18 @@ const post = {
   layer: -3,
   paint(it, b, w) {
     const text = wordOf(it.land)
-    const long = measure(text) + 12
+    const long = text.length * 9 + 12
     const [x, y] = [R(it.x), R(it.y)]
     const left = x - (long >> 1)
-    b.d(ink, x - 2, y - 18, 5, 18)
-    b.d('#605878', x - 1, y - 18, 3, 18)
-    b.d('#a9a2c0', x - 1, y - 18, 1, 18)
-    b.d(ink, left - 1, y - 33, long + 2, 17)
-    b.d('#e4f0f5', left, y - 32, long, 15)
-    b.d('#a9bfd6', left, y - 19, long, 2)
-    b.d('#f7f7ea', left + 1, y - 31, long - 2, 12)
-    write(b, text, left + 5, y - 28, { color: '#4f7fd0' })
+    b.d(ink, x - 2, y - 14, 5, 14)
+    b.d('#605878', x - 1, y - 14, 3, 14)
+    b.d('#a9a2c0', x - 1, y - 14, 1, 14)
+    b.d(ink, left - 1, y - 37, long + 2, 25)
+    b.d('#a9bfd6', left, y - 36, long, 23)
+    b.d('#e4f0f5', left + 1, y - 35, long - 2, 20)
+    spelled(b, text, left + 3, y - 17)
     const u = w.reduced ? 1 : 0.5 + 0.5 * Math.sin(w.time * 2 * Math.PI)
-    if (u > 0.4) b.d('#1f2a50', left + long - 5, y - 30, 1, 10)
+    if (u > 0.4) b.d('#1f2a50', left + long - 5, y - 34, 1, 18)
   },
 }
 /** The little box at the edge of a gap that shows the word she would get. */
