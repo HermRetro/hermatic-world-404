@@ -65,7 +65,9 @@ const kind = {
     const beside = Math.abs(h.x - it.x) < 70 && Math.abs(h.y - it.y) < 24
     if (beside && (h.sit > 0.4 || (it.asked && w.time - it.asked < looks))) it.sat += dt
     else it.sat = 0
-    it.looks = it.sat > 0 && it.sat < looks
+    const turns = it.sat > 0 && it.sat < looks
+    if (turns && !it.looks) w.noise('cloth', it.x, it.y - 15, { volume: 0.26, pitch: 0.68, range: 110 })
+    it.looks = turns
     // For the other one, behind the roots, he puts up one ear.
     if (w.ticks % 840 === 0) it.ear = w.time
     it.dir = it.looks ? Math.sign(h.x - it.x) || 1 : 1
