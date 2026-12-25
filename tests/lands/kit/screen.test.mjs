@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { look } from '../../../src/lands/burrows/look.js'
+import { open } from '../../helpers/land.mjs'
 import { fogfield, mosaic, snow } from '../../../src/lands/kit/screen/effects.js'
 import { grain } from '../../../src/lands/kit/screen/mosaic.js'
 
@@ -39,6 +41,27 @@ test('A land can say itself how coarse it is', () => {
   const own = mosaic({ coarsest: 32, grain: (x) => (x < 100 ? 1 : 32) })
   assert.equal(grain(w, 20, 20, own), 1)
   assert.equal(grain(w, 200, 20, own), 32)
+})
+
+test('The old stars show in the open air, not indoors, over rock or under the ground', () => {
+  const rows = [
+    ...Array(9).fill(':'.repeat(80)),
+    ...Array(8).fill('.'.repeat(80)),
+    ...Array(3).fill('#'.repeat(80)),
+  ]
+  const rooms = [{ at: [0, 0], name: 'hall', map: rows.join('\n') }]
+  const bare = { ...look, backdrop: null }
+  const def = { id: 'starry', at: [48000, 6404], look: bare, rooms }
+  const floor = { x: 48400, y: 6404 + 17 * 16 }
+  const { w, run } = open(def, floor)
+  run('', 1)
+  assert.ok(w.starry(48400, 6500), 'open air')
+  assert.ok(!w.starry(48400, 6404 + 12 * 16), 'indoors')
+  assert.ok(!w.starry(48400, 6404 + 18 * 16), 'rock')
+  assert.ok(!w.starry(47000, 6500), 'beside the land, under the ground')
+  assert.ok(w.starry(47000, -3000), 'above the ground')
+  const walled = open({ ...def, look: { ...look, backdrop() {} } }, floor)
+  assert.ok(!walled.w.starry(48400, 6500), 'a far place behind the air')
 })
 
 test('Every maker hands on what it is given', () => {

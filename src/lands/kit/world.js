@@ -11,6 +11,7 @@ import { reach } from './world/reach.js'
 import { signals } from './world/signals.js'
 import { things } from './world/things.js'
 import { shifting } from './screen/shift.js'
+import { skyward } from './screen/skyward.js'
 import { veils, unveil } from './world/veils.js'
 import { water } from './world/water.js'
 import { words, leaf } from './world/words.js'
@@ -53,7 +54,19 @@ export function createWorld(outside) {
     event: undefined,
     reduced: false,
   }
-  for (const part of [kept, things, signals, words, water, light, moving, reach, veils, shifting])
+  for (const part of [
+    kept,
+    things,
+    signals,
+    words,
+    water,
+    light,
+    moving,
+    reach,
+    veils,
+    shifting,
+    skyward,
+  ])
     part(w)
 
   w.gear = createGear(w)

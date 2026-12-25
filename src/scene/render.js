@@ -278,7 +278,9 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   if ((event === 'coin' || event === 'cart' || event === 'relic') && !reduced)
     spark = { x: h.x, y: h.y - 25, at: time }
   const burst = spark ? { x: X(spark.x), y: Y(spark.y) } : null
-  effects(ctx, layout, platforms, t, burst, spark ? time - spark.at : 0, g.phase === 'won', { x, y })
+  const since = spark ? time - spark.at : 0
+  const sees = (u, v) => g.wild?.starry(u + ox, v + oy) ?? true
+  effects(ctx, layout, platforms, t, burst, since, g.phase === 'won', { x, y }, sees)
   if (visible) air(ctx, t, { x, y }, reduced, still)
   handOver('life', ctx)
   rejoin(ctx, 'title', 'ground', 'things', 'life')
