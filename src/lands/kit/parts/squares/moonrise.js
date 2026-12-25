@@ -28,7 +28,7 @@ moonrise.paint = (it, b, w) => {
   const { ctx } = b
   ctx.save()
   ctx.globalAlpha = up > 0.8 ? (1 - up) / 0.2 : 1
-  ctx.drawImage(faceOf(it.art), x - (n >> 1), y - (n >> 1), n, n)
+  ctx.drawImage(faceOf(it), x - (n >> 1), y - (n >> 1), n, n)
   ctx.restore()
   emit(ctx, x, y, 60 + n, gold, 0.5 * (1 - up))
 }

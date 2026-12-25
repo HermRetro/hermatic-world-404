@@ -227,7 +227,7 @@ test('a page opens and is kept, a pinned one can be read again', () => {
     ['postcard', 4],
     ['pinned', 4],
   ]) {
-    const place = beside('page:' + name, 0, { room })
+    const place = beside(name, 0, { room })
     place.run('', 10)
     place.run('use')
     assert.ok(place.w.found.has('page:' + name), name)

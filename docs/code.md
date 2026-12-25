@@ -39,8 +39,10 @@ src/lands/
   stance.js            how she looks from what she does; portrait.js, her large pictures
   map.js charted.js    the map of everywhere, and what is drawn on it once she has been there
   fires.js odds.js     every fire of the lands; the nineteen odd things
+  lists.js letters.js  what the lands agreed on and the kit is handed; the postman's rounds
   notices.js           what she has seen and left standing, for the map
   shelf.js satchel.js  her keepsakes in the journal, and what she has with her
+  squares/             every loose and great square: where it lies, where it belongs, its picture
   stops/               every stop of everything that travels, and their pictures
   sound/               all that is heard: feet, air of places, tunes, players; voices/ what things sound like
   road/                the old trails as a land: its things have no rooms
@@ -116,8 +118,8 @@ vendor/                the engine, pinned to one build
 Rules that keep it that way:
 
 - A file does one thing and has a name that says which. When it needs a second heading, it wants to be two files. About 400 lines are the most.
-- `lands/kit/` never imports a land. A part that two lands use belongs in the kit, a part of one land stays in its folder. A land never imports another land.
-- Lists that all lands share (`places.js`, `fires.js`, `stops/`, `kit/parts/squares/list.js`, `tools/lands/agreed.mjs`) are changed one line at a time and never sorted anew: others change them at the same moment.
+- `lands/kit/` never imports a land and names none; what lands agreed on is handed to it, see `lands/lists.js`. A part that two lands use belongs in the kit, a part of one land stays in its folder. A land never imports another land.
+- Lists that all lands share (`places.js`, `fires.js`, `stops/`, `lands/squares/list.js`, `tools/lands/agreed.mjs`) are changed one line at a time and never sorted anew: others change them at the same moment.
 - Texts people read stand in `texts.js` of their land, apart from the rules that show them.
 - What a save remembers is a name. Names with a colon (`square:burrows-1`) belong to the whole world, names with a slash (`burrows/giant`) to a land.
 - Rules run without a browser: `stream/rules.js` loads them for tests and tools. Painting reads the rules and never changes them.

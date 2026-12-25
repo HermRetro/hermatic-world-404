@@ -1,4 +1,4 @@
-import { ink, violet, rose, red, peach, cream } from '../../../../../art/brush.js'
+import { ink, violet, rose, red, peach, cream } from '../../../art/brush.js'
 import { bark } from './deep.js'
 import { print, dots } from './print.js'
 

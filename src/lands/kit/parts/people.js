@@ -1,13 +1,13 @@
 import { emit } from '../../../lighting/lights.js'
 import { write } from '../text/write.js'
 import { inBed, poseOf, sounds } from './folk/attitude.js'
-import { beatOf, choose, fresh } from './folk/beats.js'
+import { apartFrom, beatOf, choose, fresh, owing } from './folk/beats.js'
 import { weathered, within } from './folk/hours.js'
 import { looks } from './folk/index.js'
 import { handle, inHand, owed, receive, sortPost } from './folk/letters.js'
 import { follow, routeOf, setOut } from './folk/route.js'
 import { balance, goTo } from './folk/stroll.js'
-import { attend, hurry, mutter, recall, talk, wanted, watch } from './folk/talk.js'
+import { attend, hurry, mutter, recall, rehearse, talk, wanted, watch } from './folk/talk.js'
 
 export { letterFor, keepsakeFor } from './folk/letters.js'
 export { bagOf, handOver } from './folk/bag.js'
@@ -29,13 +29,14 @@ function begin(it, w) {
   it.said = new Map()
   it.seen = {}
   apart(it, { plans: new Map(), trip: setOut(), post: [], thanks: [], paper: null, latest: null })
-  Object.assign(it, { clock: 0, talks: 0, turn: 0, stride: 0, since: 0, next: 6, spoken: 0, vy: 0 })
+  Object.assign(it, { clock: 0, talks: 0, turn: 0, since: 0, next: 6, spoken: 0, vy: 0 })
   Object.assign(it, { glance: 0, nod: 0, greeted: -1, stuck: 0, woken: -1, last: -9, hour: 18 })
   Object.assign(it, { murmured: 0, chatted: 0, again: 0, holding: 0, struck: 0 })
   Object.assign(it, { telling: null, heed: null, under: null, weather: 'clear' })
   Object.assign(it, { spot: null, muttered: null })
   it.close = it.walking = it.climbing = it.sleeping = it.ready = it.busy = false
   it.away = !w.meets(it)
+  recall(it, w)
 }
 
 // Where they are and whether they are there at all.
@@ -64,7 +65,7 @@ const kind = {
     if (!it.awake) it.paper = null
     if (!it.ready) {
       sortPost(it)
-      recall(it, w)
+      rehearse(it, w)
     }
     it.clock += dt
     weathered(it, w)
@@ -104,6 +105,7 @@ const kind = {
     if (owed(it, w)) return 'Give'
     if (it.sleeping) return null
     if (wanted(it, w, load)) return 'Give'
+    if (owing(it, w)) return 'Talk'
     const beat = choose(it, w)
     return beat?.carrying !== undefined && fresh(it, beat) ? 'Talk' : null
   },
@@ -212,6 +214,12 @@ function snores(it, b, w, t, lies) {
 export function person({ id, look, says = [], mutters, wants = {}, route, wears = {}, ...more }) {
   const drawn = typeof look === 'string' ? looks[look] : look
   if (!drawn) throw Error(id + ' has no look called ' + look)
+  const beats = says.map((beat) => beatOf(beat, id))
+  const answers = Object.entries(wants).map(([name, beat]) => [
+    name,
+    { ...beatOf(beat, id), wanted: name },
+  ])
+  apartFrom([...beats, ...answers.map(([, beat]) => beat)], id)
   return {
     voice: drawn.voice,
     face: 1,
@@ -222,12 +230,10 @@ export function person({ id, look, says = [], mutters, wants = {}, route, wears 
     look: drawn,
     wears,
     route: route && routeOf(id, route),
-    w: 20,
+    w: 16,
     h: drawn.tall,
-    says: says.map((beat) => beatOf(beat, id)),
+    says: beats,
     mutters: mutters?.map((beat) => beatOf(beat, id)),
-    wants: Object.fromEntries(
-      Object.entries(wants).map(([name, beat]) => [name, { ...beatOf(beat, id), name }]),
-    ),
+    wants: Object.fromEntries(answers),
   }
 }

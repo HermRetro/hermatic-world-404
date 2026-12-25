@@ -1,12 +1,11 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 
-// Three knocks are the polite knock, everywhere. Once one door has answered to it, the first door she
+// Three knocks are the polite knock, everywhere. Once the one door it begins with
+// has answered to it (`w.agreed.knock`), the first door she
 // knocks at three times in each land answers three times, once.
 const R = Math.round
 
-/** The one door it begins with. */
-const warm = 'undercroft/warm-door'
 export const polite = 3
 
 // So long after the last knock they are counted. The answer comes after a moment, and slower than hers.
@@ -61,7 +60,7 @@ export function counting(it, w, dt) {
 function answers(it, w, n) {
   if (it.replies) return n === (it.code ?? polite)
   const mark = 'knocked:' + it.land.id
-  if (n !== polite || !w.on(it.land, warm) || w.found.has(mark)) return false
+  if (n !== polite || !w.on(it.land, w.agreed.knock) || w.found.has(mark)) return false
   w.found.add(mark)
   return true
 }

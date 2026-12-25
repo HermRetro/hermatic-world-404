@@ -283,6 +283,22 @@ test('A charging boar throws her over its back and hurts nobody', () => {
   assert.ok(h.ground)
 })
 
+test('A leap straight up beside a spider leaves it hanging, and a run at it sends it away', () => {
+  const rows = [...Array(10).fill(open40), ...flat(open40)]
+  rows[0] = '#..............s.......................#'
+  const { h, run, thing } = den(rows, { s: life.spider({ id: 'spider', drop: 130 }) })
+  const spider = thing('spider')
+  run('', 900)
+  const low = spider.y
+  Object.assign(h, { x: spider.x + 30, vx: 0 })
+  run('', 20)
+  for (let n = 0; n < 3; n++) run('jump', 60)
+  assert.ok(spider.gap < spider.shy && spider.y === low, 'it went up by ' + (low - spider.y))
+  h.x = spider.x + 120
+  run('left', 100)
+  assert.ok(spider.y < low - 20)
+})
+
 test('A spider lifts her in the dark and stays away from a lantern', () => {
   const rows = [...Array(10).fill(open40), ...flat('#..l......................m............#')]
   rows[0] = '#..............s.......................#'

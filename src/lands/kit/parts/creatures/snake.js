@@ -2,6 +2,7 @@ import { mood, since, pleases, startling } from './being.js'
 import { animal, blinks } from './manners.js'
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { drawSquare } from '../squares/faces.js'
+import { pictureOf } from '../squares/listed.js'
 import { loose } from './mouths.js'
 
 // The oldest game on any telephone, still going. It never slides: a square is
@@ -46,12 +47,9 @@ const kind = animal('snake', {
       // The next to go comes loose a moment before.
       const loosened = n === it.long - 1 && it.mood === 'crawl' && since(it) > it.pace * 0.6
       b.d(ink, x - 9, y - side - 1, 18, 18)
-      drawSquare(
-        b.ctx,
-        n ? it.made[n % it.made.length] : it.made[0],
-        x - side / 2,
-        y - side + (loosened ? 1 : 0),
-      )
+      const face = it.made[n % it.made.length]
+      const top = y - side + (loosened ? 1 : 0)
+      drawSquare(b.ctx, face, x - side / 2, top, pictureOf(w, face))
       if (loosened) b.d(cream, x - 8, y - side - 1, 16, 1)
     }
     face(it, b, w, t)
@@ -152,7 +150,7 @@ function face(it, b, w, t) {
  * corners `[columns, rows]` counted from its own square, and back again, or round and round with `loop`; the
  * squares it lies on are solid, a bridge that travels. `length` in squares, `pace` seconds a square. It eats
  * light loads that lie before its head and grows by one each time. A tune (`tune`) sends it to sleep where it
- * lies, a loud noise wakes it. `made` lists the places its squares are from, see `kinds` in parts/squares.js.
+ * lies, a loud noise wakes it. `made` lists the places its squares are from, see `kinds` in parts/squares/faces.js.
  */
 export const snake = ({
   made = ['grass', 'brick', 'night', 'wheat', 'snow', 'dusk'],
