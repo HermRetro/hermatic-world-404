@@ -8,7 +8,7 @@ import { tunes } from '../kit/tunes.js'
 //   music: (w) => ({ mix: { lead: 0, second: 1 }, swap: false, rate: 1, shift: 0, tune: null, room: 'hall' })
 //
 //   mix    how loud `lead`, `second`, `floor`, `beat` and `run` are, 0 to 1, or one number for all five
-//   whole  how much is heard of the notes this place leaves out
+//   whole  how much is heard of the notes this place leaves out; from 0.5 on no bar limps either
 //   swap   tune and bass change places, true or anything between 0 and 1
 //   room   what it is heard through: 'near', 'hall', 'far', 'wall' or 'speaker'
 //   rate   0.5 to 1.25 times as fast, from the next bar

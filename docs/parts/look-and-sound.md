@@ -523,7 +523,7 @@ Birds and crickets keep to their hour by themselves. A room without its own `air
 | `rate`  | `1`      | 0.5 to 1.25                                                              |
 | `shift` | `0`      | steps of the scale                                                       |
 | `tune`  | none     | phrases as above, or the name of [a tune](strange.md#tunes)              |
-| `whole` | `0`      | 1 brings back the notes that `gaps` left out                             |
+| `whole` | `0`      | 1 brings back what `gaps` and `limp` left out                            |
 | `swap`  | `0`      | 1 lets the bass have the tune                                            |
 
 Levels glide within a second, `rate`, `shift` and `tune` wait for the next bar. So the function only says what should be, never how it gets there. It must not set anything.
