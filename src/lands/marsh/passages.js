@@ -27,7 +27,7 @@ const lids = [
 ]
 
 // The well: whoever climbs up its rope pushes the lid open.
-const well = at(248, 26, hatch({ id: 'well', wide: 2, when: fromBelow('well') }))
+const well = at(248, 28, hatch({ id: 'well', wide: 2, when: fromBelow('well') }))
 
 // The sack hoist of the mill, once its trapdoor is unbolted from above; and the way out of its window.
 const mill = [
@@ -53,7 +53,8 @@ const train = [
   at(139, 56, lift({ id: 'train-lift', path: [[0, -28]], when: 'train', wait: 4 })),
 ]
 
-// Both crawls open from the west only, and then for good.
+// Both crawls open from the west only, and then for good. Before each there is room to stand: low on her
+// knees she only knocks.
 const crawls = [
   at(104, 46, door({ id: 'panel', side: 'left', tall: 2 })),
   at(333, 49, door({ id: 'plug', side: 'left', style: 'stone', tall: 2 })),
