@@ -6,7 +6,7 @@ import { wayOf } from './train.js'
 
 // A gate on a toothed rack. The wheel beside it lifts it by one square with every beat it turns right, and a pawl
 // holds it, so that whatever has been wound stays wound. On its other side is a crank, for whoever came round by
-// the dial and stands behind it.
+// the dial and stands behind it: once pushed it goes round by itself until the gate is up.
 const R = Math.round
 const ink = '#17101c'
 const tall = 80
@@ -52,12 +52,11 @@ const kind = {
   layer: -1,
   reach: 16,
   sign: { x: crank.x, y: 26 },
-  prompt: (it, w) => (it.notches * notch < tall && w.hero.x > it.x ? 'Wind' : null),
+  prompt: (it, w) => (!it.runs && it.notches * notch < tall && w.hero.x > it.x ? 'Wind' : null),
   // Before the cord of the lift, which hangs beside it and is there for later.
   first: () => 12,
   use(it, w) {
-    if (it.jolt) return 'locked'
-    wind(it, w)
+    it.runs = true
     return 'operate'
   },
   mark: (it) => (it.lifted < tall / 2 ? 'left' : null),
@@ -66,6 +65,7 @@ const kind = {
     it.lifted = it.notches * notch
     it.jolt = 0
     it.turning = 0
+    it.runs = false
   },
   box: (it) =>
     it.lifted >= tall
@@ -81,6 +81,7 @@ const kind = {
       it.turning = way
       if (way > 0) wind(it, w)
     }
+    if (it.runs && !it.jolt && w.ticks % 36 === 0) wind(it, w)
     const goal = it.notches * notch
     if (it.lifted < goal) {
       it.lifted = w.reduced ? goal : Math.min(goal, it.lifted + 90 * dt)
