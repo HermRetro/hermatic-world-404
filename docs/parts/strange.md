@@ -277,7 +277,7 @@ at(210, 15, catShadow()),
 
 ### `oldMirror`
 
-`oddities/shadows.js`. A standing mirror with her in it a second late, in another place. 30 by 54 px, on the ground. `view` (`'room'`): `dusk`, `stars`, `sea`, `snow`, `page`, `room`, `eye`. The same names serve all parts here that have a `view`.
+`oddities/shadows.js`. A standing mirror with her in it `late` (1) seconds late, in another place. 30 by 54 px, on the ground. `view` (`'room'`): `dusk`, `stars`, `sea`, `snow`, `page`, `room`, `eye`. The same names serve all parts here that have a `view`.
 
 ```js
 at(217, 15, oldMirror({ view: 'snow' })),

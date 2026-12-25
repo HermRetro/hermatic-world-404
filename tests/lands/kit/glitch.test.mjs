@@ -3,6 +3,7 @@ import test from 'node:test'
 import bench, { screenOf } from '../benches/glitch.js'
 import { open } from '../../helpers/land.mjs'
 import { squareAt } from '../../../src/lands/kit/parts/squares/square.js'
+import { oldMirror } from '../../../src/lands/kit/parts/oddities/shadows.js'
 import { treasured } from '../../../src/lands/kit/parts/finds/treasures.js'
 import { cover, visible } from '../../../src/lands/kit/screen/area.js'
 import { strips } from '../../../src/lands/kit/screen/strips.js'
@@ -194,6 +195,19 @@ for (const look of treasured)
     const again = at(roomAt(3) + 300, floor, { found: [...w.found] })
     assert.ok(again.w.kept(again.thing(look)))
   })
+
+test('the old mirror shows her a second late, or as late as it is told', () => {
+  for (const late of [1, 2]) {
+    const { w, h, land, run } = at(56200, yard)
+    const mirror = w.add(land, { ...oldMirror({ late }), x: h.x, y: h.y })
+    run('', 600)
+    const from = h.x
+    run('right', 120 * late - 12)
+    assert.equal(mirror.seen[0].x, from, 'not yet')
+    run('right', 40)
+    assert.ok(mirror.seen[0].x > from)
+  }
+})
 
 test('a full shelf says so, and one with a gap does not', () => {
   const ids = treasured.map((one) => 'glitch/' + one)
