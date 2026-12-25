@@ -68,11 +68,13 @@ const kind = {
       b.d(wood[2], left + it.w - 5, top + 4, 5, it.h - 6)
       b.d(wood[3], left + it.w - 5, top + 4, 1, it.h - 6)
     }
-    // One mat, one word. From this side it is WOW, and from his it would be the other one.
-    b.d(ink, left + 11, foot - 2, 26, 9)
-    b.d('#1b6670', left + 12, foot - 1, 24, 7)
-    b.d('#a0e3c8', left + 12, foot + 5, 24, 1)
-    if (it.open < 0.5) mat(b, left + 24, foot)
+    if (it.open < 0.5) {
+      // One mat, one word. From this side it is WOW, and from his it would be the other one.
+      b.d(ink, left + 11, foot - 2, 26, 9)
+      b.d('#1b6670', left + 12, foot - 1, 24, 7)
+      b.d('#a0e3c8', left + 12, foot + 5, 24, 1)
+      mat(b, left + 24, foot)
+    }
     // The lamp beside it burns upwards, which is to say away from its own floor.
     const x = left - 5
     b.d(ink, x - 1, foot, 3, 9)

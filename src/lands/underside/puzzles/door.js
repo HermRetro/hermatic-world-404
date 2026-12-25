@@ -92,7 +92,7 @@ export const door = [
   }),
   { id: 'doubts', kind: doubts, x: land.at[0] + 26 * 16, y: land.at[1] + 14 * 16 },
   at(28, 13, ren),
-  { ...between, x: land.at[0] + 27 * 16, y: land.at[1] + 32 * 16, layer: 3 },
+  { ...between, x: land.at[0] + 27 * 16, y: land.at[1] + 32 * 16, layer: 5 },
   at(33, 13, letters.shelf),
   at(28, 42, letters.isle),
 

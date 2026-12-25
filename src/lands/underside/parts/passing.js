@@ -12,7 +12,7 @@ const greets = 1.35
 const parts = meets + greets
 const heavy = 900
 // Between his feet and hers when they look at each other.
-const apart = 76
+const apart = 58
 
 const easy = (u) => u * u * (3 - 2 * u)
 
@@ -128,7 +128,8 @@ export const passing = ({ land, col, row, pond, ...more }) => ({
   x: land.at[0] + (col + 1.5) * size,
   y: land.at[1] + (row + 4) * size,
   w: 3 * size,
-  h: 34,
+  // What he says stands over the shelf, not before their faces.
+  h: 5 * size,
   stood: land.at[1] + row * size,
   pond: {
     x: land.at[0] + pond.col * size,
