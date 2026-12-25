@@ -2,8 +2,7 @@ import { layoutFor } from '../scene/layout.js'
 import { pack } from '../stream/library.js'
 import { $ } from './elements.js'
 
-// A paper out of her journal, as large and with the same keys as in the world. It works wherever she is,
-// since the world behind it stands still.
+// A paper out of her journal, as large and with the same keys as in the world.
 const keys = {
   ArrowLeft: 'left',
   KeyA: 'left',
@@ -15,9 +14,6 @@ const keys = {
   ArrowDown: 'drop',
   KeyS: 'drop',
 }
-// Where every paper was put away, to go on from there.
-const marks = new WeakMap()
-const marksOf = (w) => marks.get(w) ?? marks.set(w, new Map()).get(w)
 
 export function reader() {
   const dialog = $('#journal')
@@ -28,11 +24,10 @@ export function reader() {
 
   function paint() {
     if (!open) return
-    const { w, layout } = open
     const { brush, reading } = pack('satchel')
     const ctx = cv.getContext('2d')
     ctx.clearRect(0, 0, cv.width, cv.height)
-    reading(brush(ctx), w, layout, now)
+    reading(brush(ctx), open.taken, open.layout, now)
   }
 
   function resize() {
@@ -44,7 +39,7 @@ export function reader() {
   }
 
   function show() {
-    const { paper } = open.w
+    const { paper } = open.taken
     const last = paper.leaves.length - 1
     const held = document.activeElement
     back.hidden = !last
@@ -60,11 +55,8 @@ export function reader() {
 
   function shut() {
     if (!open) return false
-    const { w, item, before, done } = open
-    const { leaf, leaves } = open.paper
-    // Read to the end, it opens at the beginning again.
-    marksOf(w).set(item.id, leaf < leaves.length - 1 ? leaf : 0)
-    w.paper = before
+    const { taken, done } = open
+    taken.away()
     open = null
     dialog.classList.remove('reading')
     $('#leaves').hidden = true
@@ -74,11 +66,7 @@ export function reader() {
   }
 
   function press(input) {
-    const { w } = open
-    // A key that is let go in between turns every time.
-    w.paper.held = false
-    pack('satchel').leaf(w, input)
-    if (w.paper) show()
+    if (open.taken.press(input)) show()
     else shut()
   }
 
@@ -97,9 +85,7 @@ export function reader() {
     },
     /** Opens something from the shelf. `done` is called once it has been put away. */
     read(w, item, done) {
-      const before = w.paper
-      w.read({ ...item.paper, leaf: marksOf(w).get(item.id) ?? 0 })
-      open = { w, item, before, done, layout: null, paper: w.paper }
+      open = { taken: pack('satchel').take(w, item), done, layout: null }
       dialog.classList.add('reading')
       $('#leaves').hidden = false
       resize()

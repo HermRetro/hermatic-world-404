@@ -28,6 +28,21 @@
         /* The squared paper the world is made on, before any script has arrived. */
         background: radial-gradient(circle at 1px 1px, #34468a 1px, transparent 1.5px) 0 100% / 5svh 5svh;
       }
+      /* The world is made in the place of this page, so it waits a moment for the script. Where none can
+         come it is there at once. */
+      #fallback {
+        animation: waited 0.3s 1.5s backwards;
+      }
+      @keyframes waited {
+        from {
+          opacity: 0;
+        }
+      }
+      @media (scripting: none) {
+        #fallback {
+          animation: none;
+        }
+      }
       img {
         position: absolute;
         z-index: -1;

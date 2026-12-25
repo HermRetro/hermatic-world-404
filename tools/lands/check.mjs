@@ -16,6 +16,7 @@ import { parseArgs } from 'node:util'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { lands as places } from '../../src/lands/places.js'
 import { outdoors } from '../../src/lands/road/ground.js'
+import * as travel from '../../src/lands/stops/index.js'
 import { wide, tall, size, colOf, rowOf, leftOf, topOf, patchOf } from '../../src/lands/kit/tiles.js'
 import { solid, ledge, water, climb, thorn, air, veil } from '../../src/lands/kit/tiles.js'
 import { load, loadAll, placeName, plansOf, planAt, started } from './read.mjs'
@@ -253,6 +254,7 @@ function signals(def, source, others, tell) {
 /** The land raised beside its neighbours and the old road, and short questions about its squares. */
 function survey(def, others, tell) {
   const w = createWorld(outdoors())
+  w.travel = travel
   let land
   try {
     land = w.raise(def)
