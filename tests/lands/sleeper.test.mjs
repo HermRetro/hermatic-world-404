@@ -72,6 +72,11 @@ const country = [
 // The walker counts the square before a shut door as a trap. With real keys she walks away, see below.
 const sills = ['80,33', '120,33', '280,33']
 
+// The limb of the Wood goes on past the train while the walker stands on it, and all it knows is the place where
+// it was. With real keys she gets off it on to the roofs, see below.
+const onLimb = 11
+const limbs = (list) => list.filter((it) => squareOf(it)[1] !== onLimb)
+
 /** Stretches of three squares and more of `row` she never came to. */
 function unreached({ goal, reached }) {
   const list = []
@@ -103,7 +108,7 @@ for (const gear of [[], ['handheld', 'cable', 'umbrella']])
     )
     const why = new Set(ground.map(reasonOf))
     assert.deepEqual([...why].sort(), Object.keys(later).sort())
-    const lost = result.lost.map((it) => String(squareOf(it)))
+    const lost = limbs(result.lost).map((it) => String(squareOf(it)))
     assert.deepEqual(
       lost.filter((square) => !sills.includes(square)),
       [],
@@ -255,6 +260,21 @@ test('Hanging on a rope she is on the limb by the time she comes round', () => {
   assert.ok(run('', 2400, () => !h.ride))
   run('', 6)
   assert.equal(squareOf(h)[1], 11, 'she is at ' + squareOf(h))
+})
+
+test('From the limb of the Wood she gets down on to the train at either end', () => {
+  for (const [way, col] of [
+    ['left', 12],
+    ['right', 26],
+  ]) {
+    const { h, run } = stand(60 + col, 12, { of: 'w', at: 60 })
+    assert.equal(h.ground?.name, 'limb')
+    assert.ok(
+      run(way, 900, () => h.ground && squareOf(h)[1] > 11),
+      `${way}: she is at ${squareOf(h)}`,
+    )
+    assert.ok(squareOf(h)[1] >= 17, `${way}: she is at ${squareOf(h)}`)
+  }
 })
 
 // ---- falling, and getting up again
