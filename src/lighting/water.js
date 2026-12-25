@@ -1,6 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { floorAt, lakeOrigin } from '../atlas.js'
-import { pool, rock, basin } from '../regions/lantern-hollow.js'
+import { floorAt, lakeOrigin } from '../trails/atlas.js'
+import { pool, rock, basin } from '../trails/regions/lantern-hollow.js'
 import { cool, moon } from '@hermretro/hermatic-engine/rendering/batch'
 
 const S = Math.sin,

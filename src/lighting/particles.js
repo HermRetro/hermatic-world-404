@@ -1,4 +1,4 @@
-import { boards, pool, rock, basin } from '../regions/lantern-hollow.js'
+import { boards, pool, rock, basin } from '../trails/regions/lantern-hollow.js'
 import { noise } from './air.js'
 import { gold, cool } from '@hermretro/hermatic-engine/rendering/batch'
 

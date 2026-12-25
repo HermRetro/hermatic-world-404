@@ -1,9 +1,9 @@
 import { clamp, lerp } from '@hermretro/hermatic-engine/core/math'
 import { ramp } from '@hermretro/hermatic-engine/core/geometry'
+import { sunsetHour } from './sun.js'
 
 export const dayLength = 1800
-export const sunsetHour = 17.5
-export const weatherTypes = ['clear', 'rain', 'storm', 'fog', 'snow', 'wind']
+export const weatherTypes = ['clear', 'rain', 'storm', 'fog', 'snow', 'wind', 'stars']
 export const phenomena = [
   'meteors',
   'aurora',
@@ -20,11 +20,21 @@ const S = Math.sin
 const windowAt = (hour, start, end) =>
   ramp(hour, start, start + 0.12) * (1 - ramp(hour, end - 0.12, end))
 
-// Fronts cross one district every 24 seconds. The high passes turn rain to snow.
+/** What an asked weather becomes there: over the high passes rain turns to snow. */
+const fallen = (type, high) => (high && (type === 'rain' || type === 'storm') ? 'snow' : type)
+/** What comes down over a region when somebody asks for a weather. */
+export const askedFor = (kind, index) => fallen(kind, index >= 4)
+
+/**
+ * Fronts cross one district every 24 seconds. The high passes turn rain to snow.
+ *
+ * `preview` puts something in the place of nature: a `weather`, an `event`, an `hour` that only this sky
+ * shows, and `hurried` while somebody turns the clock, so that nothing trembles or flashes meanwhile.
+ */
 export function climate(seconds, index, zone = {}, preview = {}, distance = index - 1) {
   const hours = sunsetHour + (seconds * 24) / dayLength
   const day = Math.floor(hours / 24),
-    hour = hours % 24
+    hour = preview.hour ?? hours % 24
   const night = 1 - ramp(hour, 4.8, 7) + ramp(hour, 17.5, 19.7)
   const high = index >= 4
   const phase = (seconds + 1260 + 36 - distance * 24) / 70
@@ -35,10 +45,13 @@ export function climate(seconds, index, zone = {}, preview = {}, distance = inde
     const type = fronts[((slot % 9) + 9) % 9]
     if (forced) return preview.weather
     if (zone.weather && zone.weather !== 'auto' && slot % 2 !== 0) return zone.weather
-    return high && (type === 'rain' || type === 'storm') ? 'snow' : type
+    return fallen(type, high)
   }
-  const weather = front(slot),
+  const type = front(slot),
     last = front(slot - 1)
+  // By day nobody sees them fall.
+  const stars = type === 'stars' ? night : 0
+  const weather = type === 'stars' && night <= 0.4 ? 'clear' : type
   const strength = forced ? 1 : ramp(p, 0, 0.14) * (1 - ramp(p, 0.85, 1))
   const rain = weather === 'rain' || weather === 'storm' ? strength : 0
   const snow = weather === 'snow' ? strength : 0
@@ -55,9 +68,14 @@ export function climate(seconds, index, zone = {}, preview = {}, distance = inde
   const fog = weather === 'fog' ? strength : rain * 0.33
   const gust = weather === 'wind' || weather === 'storm' ? strength : 0
   const wind =
-    (0.27 + 0.16 * S(seconds * 0.49 + distance + 1) + 0.09 * S(seconds * 1.35)) *
+    (preview.hurried
+      ? 0.27
+      : 0.27 + 0.16 * S(seconds * 0.49 + distance + 1) + 0.09 * S(seconds * 1.35)) *
     (1 + gust * 5 + snow * 2)
-  const flash = weather === 'storm' ? strength * Math.max(0, 1 - ((seconds + index * 5) % 17) / 0.85) : 0
+  const flash =
+    weather === 'storm' && !preview.hurried
+      ? strength * Math.max(0, 1 - ((seconds + index * 5) % 17) / 0.85)
+      : 0
   let event = '',
     power = 0
   function show(name, amount) {
@@ -66,7 +84,10 @@ export function climate(seconds, index, zone = {}, preview = {}, distance = inde
       power = amount
     }
   }
-  if (wet > 0 && !rain && night < 0.5) show('rainbow', wet)
+  // It rises in the first seconds after the rain, needs the sun, and is gone before anything else takes the sky.
+  const eclipse = day % 3 === 1 ? windowAt(hour, 11.45, 12.55) : 0
+  const free = 1 - Math.max(windowAt(hour, 6.65, 7.6), eclipse)
+  if (!rain) show('rainbow', wet * ramp(p, 0, 0.08) * (1 - ramp(night, 0.03, 0.16)) * free)
   if (index === 0) {
     show('swarm', windowAt(hour, 19, 21.6))
     show('white-stag', windowAt(hour, 5.4, 6.4))
@@ -81,6 +102,7 @@ export function climate(seconds, index, zone = {}, preview = {}, distance = inde
     const at = ['solar-eclipse', 'rainbow', 'migration', 'white-stag'].includes(zone.event) ? 10 : 21
     show(zone.event, windowAt(hour, at, at + 1.4))
   }
+  show('meteors', stars * strength)
   if (preview.event && preview.event !== 'auto') {
     event = preview.event
     power = 1

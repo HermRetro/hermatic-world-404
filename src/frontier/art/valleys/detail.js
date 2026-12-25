@@ -1,4 +1,4 @@
-import { ink, plum, rose, peach, cream } from '../../../brush.js'
+import { ink, plum, rose, peach, cream } from '../../../art/brush.js'
 
 // Stepped pools of light baked into the scenery, including the falloff on nearby wood.
 export function halo({ ctx, disk }, x, y, r, color = peach) {

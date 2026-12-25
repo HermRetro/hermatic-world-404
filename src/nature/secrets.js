@@ -1,6 +1,6 @@
 import { forecastAt } from './simulation.js'
-import { floorAt, regionAt } from '../atlas.js'
-import { east, hollow } from '../regions/lantern-hollow.js'
+import { floorAt, regionAt } from '../trails/atlas.js'
+import { east, hollow } from '../trails/regions/lantern-hollow.js'
 
 // Entering fixes an entrance in the player's discoveries. Time can advance
 // inside without removing the way home. All keys are independent of position.

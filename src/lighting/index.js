@@ -6,7 +6,7 @@ import { motes, atmosphere } from './air.js'
 import { water } from './water.js'
 import { particles } from './particles.js'
 import { foreground } from './foreground.js'
-import { floorAt } from '../atlas.js'
+import { floorAt } from '../trails/atlas.js'
 import { open } from '../interiors/places.js'
 
 export function lighting(ctx, avatar, redraw) {
@@ -43,10 +43,15 @@ export function lighting(ctx, avatar, redraw) {
         ox,
         oy,
         t,
+        // Where she was moved to a place that looks the same, the air has not moved.
+        slid: g.wild?.shifted ?? 0,
         reduced,
         hero,
+        turned: g.hero.turned,
         room,
         underground: room || g.hero.y > floorAt(g.hero.x) + 100,
+        // In a cloud or a tunnel on her way she sees no weather.
+        clear: 1 - (g.hero.ride?.cover ?? 0),
       }
       let source
       if (!g.room || g.room.scope === null) {

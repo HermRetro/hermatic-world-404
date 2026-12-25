@@ -1,4 +1,4 @@
-import { sites } from '../src/districts/play.js'
+import { sites } from '../src/trails/districts/play.js'
 import { guide } from './agent/frontier.mjs'
 import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync, statSync } from 'node:fs'
@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
 import { limit, writeMap } from '@hermretro/hermatic-engine/editor/server'
 import { canShape, compile, lockedCoin, pathOf, sizes, styles } from '../editor/model.js'
-import { regions } from '../src/regions/index.js'
+import { regions } from '../src/trails/regions/index.js'
 
-const filename = fileURLToPath(new URL('../src/design.json', import.meta.url))
+const filename = fileURLToPath(new URL('../src/trails/design.json', import.meta.url))
 const revisionOf = (doc) => createHash('sha256').update(JSON.stringify(doc)).digest('hex')
 
 function validate(doc) {

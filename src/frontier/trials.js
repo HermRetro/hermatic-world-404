@@ -1,4 +1,4 @@
-import { brush, ink, cream, peach } from '../brush.js'
+import { brush, ink, cream, peach } from '../art/brush.js'
 import { constellation } from './puzzles/details.js'
 
 // Crossings have their own constellations. The lamps and markers stay in

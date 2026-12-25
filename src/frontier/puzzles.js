@@ -1,4 +1,4 @@
-import { brush } from '../brush.js'
+import { brush } from '../art/brush.js'
 import { constellation } from './puzzles/details.js'
 import { buoy, bell, mill, ice } from './puzzles/landmarks.js'
 import { prism, cap, clock, scope } from './puzzles/starlight.js'

@@ -1,59 +1,20 @@
 import assert from 'node:assert/strict'
-import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright-core'
+import { launch } from '../../tools/browser.mjs'
+import { holdClock, patience, revisit, serve, visit } from './site.mjs'
 
 export async function openVoyage(t) {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const browser = await launch()
   t.after(() => browser.close())
   const page = await browser.newPage({
     viewport: { width: 844, height: 390 },
     hasTouch: true,
     isMobile: true,
   })
-  page.setDefaultTimeout(3500)
-  const errors = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text())
-  })
+  page.setDefaultTimeout(patience)
+  const errors = await serve(page)
   t.after(() => assert.deepEqual(errors, []))
-  await page.route('**/*', async (route) => {
-    const { origin, pathname } = new URL(route.request().url())
-    if (origin !== 'https://site.test') return route.abort()
-    try {
-      await route.fulfill({ path: fileURLToPath(new URL('../../dist' + pathname, import.meta.url)) })
-    } catch {
-      errors.push(pathname)
-      await route.abort()
-    }
-  })
-  await page.addInitScript(() => {
-    let frame,
-      now = 0
-    window.requestAnimationFrame = (callback) => {
-      frame = callback
-      return 1
-    }
-    window.advance = async (ms) => {
-      const scene = document.querySelector('#scene')
-      frame((now += ms))
-      if (!scene.dataset.stream) return
-      // Let deferred scenery arrive, then prime the reset simulation clock.
-      await new Promise((resolve, reject) => {
-        const observer = new MutationObserver(check)
-        function check() {
-          if (scene.dataset.stream === 'loading') return
-          observer.disconnect()
-          if (scene.dataset.stream) reject(Error('Scene import failed'))
-          else resolve()
-        }
-        observer.observe(scene, { attributes: true, attributeFilter: ['data-stream'] })
-        check()
-      })
-      frame(now)
-    }
-  })
-  await page.goto('https://site.test/404.html')
+  await holdClock(page)
+  await visit(page)
   const button = page.locator('[data-key="use"]')
   const prompt = () => button.evaluate((el) => (el.hidden ? '' : el.textContent))
   const notice = () => page.locator('#area').textContent()
@@ -95,7 +56,7 @@ export async function openVoyage(t) {
   }
 
   async function enter(reload = false) {
-    if (reload) await page.reload()
+    if (reload) await revisit(page)
     await tick()
     assert.equal(await region(), 'Sunset Lake')
     await seek('Voyage')

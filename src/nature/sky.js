@@ -1,6 +1,7 @@
 import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { clamp, lerp } from '@hermretro/hermatic-engine/core/math'
 import { noise } from '../lighting/air.js'
+import { bodyAt } from './sun.js'
 
 const palettes = [
   [0, '070d25 0c1430 111b3d 18264c 233760 304772 415987 52718e'],
@@ -47,18 +48,28 @@ function bands(ctx, c, W, y0) {
   ctx.drawImage(sky, 0, 0)
   return colors
 }
+const stripes = ['#f48a75', '#ffbe70', '#fff294', '#85e09d', '#72ceee', '#b198ff']
+// Row by row, each stripe from its outer edge to the next one, so that no pixel is covered twice and it stays light.
+function rainbow(d, x, y, r) {
+  for (let j = 0; j < r; j++) {
+    const widths = Array.from({ length: 7 }, (_, i) =>
+      R(Math.sqrt(Math.max(0, (r - i * 3) ** 2 - j * j))),
+    )
+    for (const [i, color] of stripes.entries()) {
+      const wide = widths[i] - widths[i + 1]
+      if (!wide) continue
+      d(color, x - widths[i], y - j, wide)
+      d(color, x + widths[i + 1], y - j, wide)
+    }
+  }
+}
 function phenomena(ctx, c, t, W, y0, reduced) {
   const { event, power } = c
   const d = pixels(ctx)
   ctx.save()
   if (event === 'rainbow') {
-    const colors = ['#f48a75', '#ffbe70', '#fff294', '#85e09d', '#72ceee', '#b198ff']
     ctx.globalAlpha = power * 0.44
-    for (let i = 0; i < 6; i++)
-      for (let j = 0; j < 450; j++) {
-        const r = y0 * 0.67 - i * 3
-        d(colors[i], W * 0.6 + Math.cos(j / 143) * r, y0 - 24 - S(j / 143) * r, 3, 3)
-      }
+    rainbow(d, R(W * 0.6), y0 - 24, R(y0 * 0.67))
   }
   if (event === 'aurora') {
     ctx.globalAlpha = power * 0.32
@@ -99,20 +110,20 @@ function phenomena(ctx, c, t, W, y0, reduced) {
   ctx.restore()
 }
 
-export function skyFor(c, reduced, horizonLift = 0) {
+// Half of the moon is missing until somebody brings it back. It broke off as pages do: along steps, not along a line.
+const steps = [3, -4, -1, 5, 0, -5, 2, -2]
+const edge = (i, r) => steps[Math.floor(((i + r) * steps.length) / (2 * r + 1))]
+/** `half` is true as long as the right half of the moon is not in the sky. */
+export function skyFor(c, reduced, horizonLift = 0, half = false) {
   let body
   return {
     paint(ctx, { W, H, y0, sz }, t) {
       const pal = bands(ctx, c, W, y0),
         d = pixels(ctx)
-      const moon = c.hour >= 18.9 || c.hour < 5.15
-      const p = moon ? ((c.hour + 5.1) % 24) / 10.25 : (c.hour - 5.15) / 13.75
-      const x = R(W / 2 + (p - 0.5) * Math.min(W * 0.8, 366))
-      const altitude = Math.max(0, S(p * Math.PI))
-      const y = R(y0 + sz + 5 - horizonLift * (1 - altitude) - (y0 + sz - 92) * altitude ** 0.41)
-      const r = moon ? R(sz * 0.72) : sz
+      const { moon, x, y, r } = bodyAt(c.hour, { W, y0, sz }, horizonLift)
       const color = moon ? (c.event === 'lunar-eclipse' ? '#ff9a76' : '#fff8da') : '#ffdb91'
-      body = { x, y, r, color, moon }
+      const broken = moon && half
+      body = { x, y, r, color, moon, broken }
       const stars = Math.max(c.darkness, clamp((c.hour - 15.7) / 1.8, 0, 1))
       ctx.save()
       for (let i = 0; i < W * 0.41; i++) {
@@ -129,14 +140,17 @@ export function skyFor(c, reduced, horizonLift = 0) {
       ctx.globalAlpha = 1
       for (let i = -r; i <= r; i++) {
         const w = R(Math.sqrt(r * r - i * i))
-        d(!moon && i > r * 0.52 ? '#ffb678' : color, x - w, y + i, 2 * w + 1)
+        const wide = broken ? clamp(w + edge(i, r), 0, 2 * w + 1) : 2 * w + 1
+        d(!moon && i > r * 0.52 ? '#ffb678' : color, x - w, y + i, wide)
+        // Where the rest of it was, the edge can still be guessed.
+        if (broken && i % 4 === 0) d(pal[5], x + w, y + i)
       }
       if (c.event.endsWith('eclipse'))
         for (let i = 2 - r; i < r - 1; i++) {
           const w = R(Math.sqrt((r - 1) ** 2 - i * i))
           const dx = R((1 - c.power) * r * 2)
           const a = Math.max(x - r, x + dx - w),
-            b = Math.min(x + r, x + dx + w)
+            b = Math.min(broken ? x + edge(i, r) : x + r, x + dx + w)
           if (a < b) d('#171837', a, y + i, b - a)
         }
       for (let j = 0; j < 13; j++) {
@@ -154,7 +168,7 @@ export function skyFor(c, reduced, horizonLift = 0) {
       phenomena(ctx, c, t, W, y0, reduced)
     },
     reflect(ctx, { y0, H }, t) {
-      const { x, r, color, moon, y } = body,
+      const { x, r, color, moon, y, broken } = body,
         d = pixels(ctx)
       ctx.save()
       ctx.globalAlpha = clamp((y0 + r - y) / r, 0, 1)
@@ -162,6 +176,7 @@ export function skyFor(c, reduced, horizonLift = 0) {
         const p = noise(i + 13),
           a = (noise(i + 57) - 0.5) * (r * 1.53 - p * 18)
         const y = y0 + 3 + p * (H - y0)
+        if (broken && a > 0) continue
         d(
           [color, moon ? '#8ab1cf' : '#ffb981', '#95748a', '#998bb2'][i % 4],
           x + a + 3 * S(y * 0.43 + t * 2),

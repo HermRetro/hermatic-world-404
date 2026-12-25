@@ -1,5 +1,5 @@
-import { floorAt } from '../atlas.js'
-import { ink, peach } from '../brush.js'
+import { floorAt } from '../trails/atlas.js'
+import { ink, peach } from '../art/brush.js'
 
 // The bridge already has a lamp post. The other kingfishers land on the trail.
 export function perchFor(kind, x) {

@@ -1,4 +1,4 @@
-import { ink, rose, red, peach, cream } from '../../../brush.js'
+import { ink, rose, red, peach, cream } from '../../../art/brush.js'
 import { anchor } from '../../travel.js'
 import { pattern } from '../actors/pattern.js'
 import { bark, casement, roof, foliage, footing, halo } from './detail.js'

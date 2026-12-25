@@ -1,4 +1,4 @@
-import { ink, peach, rose, cream } from '../../brush.js'
+import { ink, peach, rose, cream } from '../../art/brush.js'
 import { lever } from '../details.js'
 import { beam, blocks, bloom, deck, flicker, lantern, post, rings, stamp } from './craft.js'
 import { barrel, trunk, windowPane } from './joinery.js'

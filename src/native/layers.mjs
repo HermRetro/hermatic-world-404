@@ -1,7 +1,7 @@
 // These are the same independent planes as the HTML scene, composited in
 // painter's order. No DOM, CSS engine or emulated browser is needed.
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { bindLayers } from '../shared.js'
+import { bindLayers } from '../page/elements.js'
 
 const flags = new Set()
 export const scene = {
@@ -19,6 +19,8 @@ const avatar = canvas(104, 104)
 export const map = canvas(504, 192)
 export const stats = { textContent: '' }
 export const location = { textContent: '' }
+// What the map answers to: closer, farther, and back to her.
+export const lenses = [{}, {}, {}]
 
 sky.closest = () => null
 map.setAttribute = () => {}
@@ -31,9 +33,12 @@ bindLayers({
   '#chart': map,
   '#stats': stats,
   '#location': location,
+  '#nearer': lenses[0],
+  '#farther': lenses[1],
+  '#here': lenses[2],
 })
 
-export function compose(ctx, facing) {
+export function compose(ctx, facing, upright) {
   const [light, foreground] = world.overlays
   ctx.globalCompositeOperation = 'copy'
   ctx.drawImage(sky, 0, 0)
@@ -45,7 +50,7 @@ export function compose(ctx, facing) {
     const y = Math.round((parseFloat(avatar.style.top) * world.height) / 100)
     ctx.save()
     ctx.translate(x, y)
-    ctx.scale(-facing, 1)
+    ctx.scale(-facing, upright)
     ctx.drawImage(avatar, -26, -47, 52, 52)
     ctx.restore()
   }

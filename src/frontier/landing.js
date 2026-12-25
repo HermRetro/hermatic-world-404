@@ -1,6 +1,6 @@
 import { jetty } from './routes.js'
 import { lamp, waymark } from './art/ground.js'
-import { brush, cream } from '../brush.js'
+import { brush, cream } from '../art/brush.js'
 export function landing(ctx, ox, oy, ground, t) {
   const x = jetty - ox
   if (x < -60 || x > ctx.canvas.width + 60) return

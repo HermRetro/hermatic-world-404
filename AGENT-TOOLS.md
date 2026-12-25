@@ -1,6 +1,6 @@
 # World 4-04 agent tools
 
-This optional MCP adapter works directly with the World 4-04 editor map in `src/design.json`.
+This optional MCP adapter works directly with the World 4-04 editor map in `src/trails/design.json`.
 It runs only when explicitly selected. Load adapters only from trusted checkouts because the
 host runs their JavaScript locally.
 
@@ -46,7 +46,7 @@ the full animation history. The default viewport is 1280 × 720. Pass `"phone": 
 
 ## Follow a village errand
 
-Call `world404_query` with `{"x":1220,"radius":160}` to find Osa and the reed bed. Each result in `errands` gives a site ID, trail, terrain coordinates, interaction label, kind and any prerequisite. Follow the prerequisite first and use the action button while grounded on the named trail. Check the replay’s `errands` for completed IDs. The editor protects routes needed by these sites. The authored chains and their art live in `src/districts/`.
+Call `world404_query` with `{"x":1220,"radius":160}` to find Osa and the reed bed. Each result in `errands` gives a site ID, trail, terrain coordinates, interaction label, kind and any prerequisite. Follow the prerequisite first and use the action button while grounded on the named trail. Check the replay’s `errands` for completed IDs. The editor protects routes needed by these sites. The authored chains and their art live in `src/trails/districts/`.
 
 ## Explore the voyage
 
@@ -73,6 +73,6 @@ The route guide lists salvage, stations, crossings and signals. Complete the loc
 
 Omit `--read-only` at launch to enable `world404_write`. Supply the complete `document`
 and the `revision` from the original inspection. The editor writer validates the map, checks
-the previous document and atomically replaces only `src/design.json`. The result contains
+the previous document and atomically replaces only `src/trails/design.json`. The result contains
 the new revision. If the revision is stale, inspect again and reconcile the new changes
 before retrying. Review the resulting map diff and run `npm test` before pushing.

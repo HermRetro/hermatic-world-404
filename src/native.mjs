@@ -1,12 +1,20 @@
 // Scene modules cache their drawing surfaces at import time.
 import { compose, scene } from './native/layers.mjs'
-import { paint, resize, crossing, facing } from './render.js'
-import { action, advance, newGame, percent, respawn } from './game.js'
-import { clearProgress, loadProgress, recordEvent } from './progress.js'
+import { paint, resize, crossing, facing, upright } from './scene/render.js'
+import { action, advance, percent, present, respawn } from './game/index.js'
+import {
+  loadProgress,
+  noticeOf,
+  noticeSeen,
+  recordEvent,
+  saveUnseen,
+  startOver,
+} from './game/progress.js'
 import { setTime } from './nature/simulation.js'
-import { sunsetHour } from './nature/climate.js'
-import { regions } from './atlas.js'
-import { hud, journal } from './native/hud.mjs'
+import { sunsetHour } from './nature/sun.js'
+import { regions } from './trails/atlas.js'
+import { hud } from './native/hud.mjs'
+import { journal } from './native/journal.mjs'
 import { controls } from './native/input.mjs'
 import { soundtrack } from './frontier/audio.js'
 
@@ -16,32 +24,29 @@ export default function create({ canvas }) {
   const input = controls()
   const storage = globalThis.localStorage
   let game = loadProgress(storage)
+  const inside = journal()
   let panel = ''
-  let choice = 0
   let event
-  let dirty = true
+  present(game)
   scene.clientWidth = canvas.width
   scene.clientHeight = canvas.height
   resize(game, true)
 
   function show(next) {
     panel = next
-    choice = 0
-    dirty = true
+    if (panel) inside.open(game, panel)
     if (!panel && game.phase === 'won') game.phase = 'playing'
     if (panel && panel !== 'won') sound.stop()
     if (!panel && game.started) sound.resume()
   }
 
-  function choose(press) {
-    if (press.left || press.up) choice = 0
-    if (press.right || press.down) choice = 1
-    if (press.left || press.right || press.up || press.down) dirty = true
-    if (!(press.enter || press.jump || press.use)) return
-    if (!choice) return show('')
+  // What she has chosen at the foot of the journal.
+  function choose(which) {
+    if (which === 'continue') return show('')
+    if (which !== 'again') return
     if (panel !== 'confirm') return show('confirm')
-    clearProgress(storage)
-    game = newGame()
+    game = startOver(game, storage)
+    present(game)
     resize(game, true)
     show('')
   }
@@ -49,12 +54,14 @@ export default function create({ canvas }) {
   function step(held, press) {
     if (panel || press.blur || press.pause || press.map || press.reset) input.clear(held)
     if (press.blur) {
+      // Nobody knows whether a window she has left ever comes back.
+      saveUnseen(game, storage)
       if (game.started && !panel) show('paused')
       else sound.stop()
       return
     }
-    if (press.pause || press.map) return show(panel ? '' : press.map ? 'map' : 'paused')
-    if (panel) return choose(press)
+    if (press.pause || press.map) return inside.back() || show(panel ? '' : press.map ? 'map' : 'paused')
+    if (panel) return choose(inside.press(press, held))
     if (press.reset && game.started) {
       crossing.reset()
       respawn(game)
@@ -74,16 +81,18 @@ export default function create({ canvas }) {
   }
 
   function draw(dt) {
-    if (panel && !dirty && panel !== 'won') return
+    if (panel && panel !== 'won' && !inside.stirs) return
     if (!panel || panel === 'won') {
       sound.update(game, dt, event)
       paint(game, dt, event)
     } else if (!game.started) paint(game, 0, null)
     event = undefined
-    compose(ctx, facing)
-    if (panel) journal(ctx, game, panel, choice, dirty)
-    else hud(ctx, game)
-    dirty = false
+    compose(ctx, facing, upright)
+    if (panel) inside.draw(ctx, dt)
+    else {
+      hud(ctx, game)
+      noticeSeen(game, dt)
+    }
   }
 
   function inspect() {
@@ -99,7 +108,7 @@ export default function create({ canvas }) {
         ? game.journey.puzzles.solved(game.away.zone.id) || game.journey.trials.solved(game.away.zone.id)
         : false,
       story: game.away ? game.journey.tales.state(game.away.zone.id) : null,
-      notice: game.duration > 0 ? game.notice : null,
+      notice: noticeOf(game) || null,
       x: hero.x,
       y: hero.y,
       action: action(game),

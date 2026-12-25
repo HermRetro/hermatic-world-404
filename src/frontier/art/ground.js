@@ -1,4 +1,4 @@
-import { brush, ink, cream, peach, rose } from '../../brush.js'
+import { brush, ink, cream, peach, rose } from '../../art/brush.js'
 import { crossing } from '../travel.js'
 
 const moss = {

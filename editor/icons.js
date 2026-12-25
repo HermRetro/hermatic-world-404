@@ -1,8 +1,8 @@
 import { critter } from '../src/nature/fauna.js'
 import { habitatSizes } from '../src/nature/simulation.js'
-import { brush, ink, peach, cream } from '../src/brush.js'
-import { drawProp } from '../src/scenery.js'
-import { stag, kingfisher } from '../src/wildlife.js'
+import { brush, ink, peach, cream } from '../src/art/brush.js'
+import { drawProp } from '../src/trails/scenery/props.js'
+import { stag, kingfisher } from '../src/trails/scenery/wildlife.js'
 import { coinsArt } from '../src/scene/coins.js'
 
 const paths = {

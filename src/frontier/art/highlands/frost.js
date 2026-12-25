@@ -1,4 +1,4 @@
-import { ink, peach, cream, rose } from '../../../brush.js'
+import { ink, peach, cream, rose } from '../../../art/brush.js'
 import { forest, glow, near, pane, path, shape } from './marks.js'
 
 const snow = '#dceef4',

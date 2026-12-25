@@ -1,4 +1,4 @@
-import { ink, rose, peach, cream } from '../../brush.js'
+import { ink, rose, peach, cream } from '../../art/brush.js'
 import { shelf, star } from '../details.js'
 import { barrel, desk, pot, timber, trunk, windowPane } from './joinery.js'
 import { beam, blocks, bloom, deck, flicker, lantern, lineBetween, post, stamp, steam } from './craft.js'
@@ -123,8 +123,6 @@ function cellar(b, lower) {
     beam(b, 142, v, 119)
     jars(b, 149, v, 8)
   }
-  const cord = lineBetween(b, 279, 27, 375, 11)
-  for (let i = 294; i < 370; i += 22) herbs(b, i, cord(i))
   for (let i of [303, 338]) barrel(b, i, y)
   barrel(b, 321, y - 35)
   trunk(b, 98, y)
@@ -173,8 +171,6 @@ export function cabin(b, place, night) {
   pot(b, 465, 0)
   lantern(b, 56, -127, -94)
   lantern(b, 365, -127, -92)
-  const cord = lineBetween(b, 182, -121, 256, 11)
-  for (let i of [194, 219, 240]) herbs(b, i, cord(i))
   // Sliding rail and metal stops stay put when the bookcase moves.
   beam(b, 8, -88, 107)
   for (let i of [10, 111]) line(ink, i, -87, i, -76, 3)

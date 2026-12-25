@@ -1,4 +1,4 @@
-import { cream, ink, peach, plum, violet, rose } from '../../brush.js'
+import { cream, ink, peach, plum, violet, rose } from '../../art/brush.js'
 import { rayOffset } from './connections.js'
 import { blue, brass, bronze, glint, star, trim } from './details.js'
 

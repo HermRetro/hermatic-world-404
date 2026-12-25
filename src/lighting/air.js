@@ -1,6 +1,6 @@
-import { springs } from '../cave-mouths.js'
-import { floorAt, regionAt, regions, lakeOrigin } from '../atlas.js'
-import { roof } from '../hollow/stone.js'
+import { springs } from '../trails/cave-mouths.js'
+import { floorAt, regionAt, regions, lakeOrigin } from '../trails/atlas.js'
+import { roof } from '../trails/hollow/stone.js'
 import { cool, gold, moon, warm } from '@hermretro/hermatic-engine/rendering/batch'
 
 const S = Math.sin
@@ -33,8 +33,22 @@ function mist(batch, x, y, t, seed, color, opacity) {
   }
 }
 
+/** The land and what its look has painted `beyond` it, as a rectangle. */
+export function beyond({ look, left, top, right, bottom }) {
+  const { left: l = 0, top: t = 0, right: r = 0, bottom: b = 0 } = look?.beyond ?? {}
+  return { left: left - l, top: top - t, right: right + r, bottom: bottom + b }
+}
+
+// Lands lie where the woods of the old road would go on. Its beams and its mist do not go on in one that
+// says `air: false` in its look.
+const airless = (wild) => {
+  const own = [...(wild?.lands?.values() ?? [])].filter((land) => land.look?.air === false).map(beyond)
+  return (x, y) => own.some((o) => x >= o.left && x < o.right && y >= o.top && y < o.bottom)
+}
+
 export function atmosphere(batch, scene) {
-  const { t, night, ox, oy, W, H, room } = scene
+  const { t, night, ox, oy, W, H, room, slid = 0 } = scene
+  const without = airless(scene.g?.wild)
   const light = night ? moon : gold
   if (!room && ox < 1320 && ox + W > 1070 && oy < 322 && oy + H > 276) {
     for (const [left, width] of springs) {
@@ -66,10 +80,11 @@ export function atmosphere(batch, scene) {
     if (room === 'cabin') beam(batch, 157 - ox, -94 - oy, 94, 17, light, t, 0.065)
     return
   }
-  for (let i = Math.floor((ox - 236) / 146); i * 146 < ox + W + 176; i++) {
-    const u = i * 146 + Math.round(38 * noise(i)),
+  for (let i = Math.floor((ox - slid - 236) / 146); i * 146 < ox - slid + W + 176; i++) {
+    const u = i * 146 + Math.round(38 * noise(i)) + slid,
       x = u - ox
     const y = floorAt(u) - oy
+    if (without(u, y + oy)) continue
     const biome = regions[regionAt(u)].terrain
     if (y > -30 && y < H + 250) {
       if (biome === 'forest' || (biome === 'snow' && u < 8500)) {
@@ -96,18 +111,20 @@ export function atmosphere(batch, scene) {
 }
 
 export function motes(batch, scene, lights) {
-  const { t, ox, oy, W, H, reduced, room, night } = scene
+  const { t, ox, oy, W, H, reduced, room, night, slid = 0 } = scene
   if (reduced) return
   if (!room) {
-    for (let i = Math.floor((ox - 48) / 96); i * 96 < ox + W + 48; i++) {
-      const u = i * 96 + 48,
+    const without = airless(scene.g?.wild)
+    for (let i = Math.floor((ox - slid - 48) / 96); i * 96 < ox - slid + W + 48; i++) {
+      const u = i * 96 + 48 + slid,
         ground = floorAt(u),
         type = regions[regionAt(u)].terrain
+      if (without(u, ground)) continue
       const wood = type === 'forest',
         snow = type === 'snow'
       for (let j = 0; j < (wood ? 16 : 9); j++) {
         const seed = i * 41 + j
-        const x = i * 96 + 96 * noise(seed) + 10 * S(j + t * 0.78) - ox
+        const x = i * 96 + 96 * noise(seed) + 10 * S(j + t * 0.78) + slid - ox
         const phase = (noise(seed + 97) + t * (0.036 + 0.04 * noise(seed + 85))) % 1
         const y = ground - (wood || snow ? 1 - phase : phase) * 183 - oy
         if (y < 0 || y > H) continue
@@ -127,7 +144,7 @@ export function motes(batch, scene, lights) {
   for (const l of lights) {
     if (l.radius < 48) continue
     const fire = l.color === warm && l.radius >= 70
-    const id = l.x + ox
+    const id = l.x + ox - slid
     for (let i = 0; i < (fire ? 12 : 5); i++) {
       const seed = id * 7 + i
       const p = (noise(seed) + t * (fire ? 0.53 : 0.19)) % 1

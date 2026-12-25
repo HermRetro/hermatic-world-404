@@ -1,4 +1,4 @@
-import { ink } from '../../../brush.js'
+import { ink } from '../../../art/brush.js'
 import { bark, halo } from './detail.js'
 
 const S = Math.sin,

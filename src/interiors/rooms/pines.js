@@ -1,5 +1,5 @@
 import { hollow } from './trail-art.js'
-import { ink, peach, cream, rose } from '../../brush.js'
+import { ink, peach, cream, rose } from '../../art/brush.js'
 import { emit } from '../../lighting/lights.js'
 import { star, tent } from '../details.js'
 import { beam, bloom, deck, flicker, lineBetween, post, stamp, steam } from './craft.js'

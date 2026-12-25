@@ -1,4 +1,4 @@
-import { brush, ink, peach, cream } from '../brush.js'
+import { brush, ink, peach, cream } from '../art/brush.js'
 
 function openDoor(b, x, y, amount, cabin) {
   const { d, ctx } = b

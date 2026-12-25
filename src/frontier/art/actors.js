@@ -1,4 +1,4 @@
-import { brush } from '../../brush.js'
+import { brush } from '../../art/brush.js'
 import { animals } from './actors/animals.js'
 import { vehicles } from './actors/vehicles.js'
 

@@ -1,6 +1,6 @@
 import { emit } from '../lighting/lights.js'
 import { warm, cool as cyan } from '@hermretro/hermatic-engine/rendering/batch'
-import { ink, plum, violet, rose, red, peach, cream } from '../brush.js'
+import { ink, plum, violet, rose, red, peach, cream } from '../art/brush.js'
 
 const S = Math.sin,
   C = Math.cos

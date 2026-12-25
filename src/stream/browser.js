@@ -1,41 +1,83 @@
 import { createModuleStream } from '@hermretro/hermatic-engine/streaming'
-import { summit, ledges } from '../atlas.js'
+import { spawnX, summit, ledges } from '../trails/atlas.js'
 import { jetty, neighbor } from '../frontier/routes.js'
 import { entrances } from '../interiors/places.js'
 import { thresholds } from '../nature/secrets.js'
 import { province, districts } from './regions.js'
+import { landsNear } from '../lands/places.js'
+import { patience } from './patience.js'
 
 /** @type {Record<string,()=>Promise<unknown>>} */
 const catalog = {
-  paths: () => import('../branches.js'),
-  lake: () => import('../districts/lake.js'),
-  west: () => import('../districts/west.js'),
-  east: () => import('../districts/east.js'),
-  north: () => import('../districts/north.js'),
+  paths: () => import('../trails/branches/index.js'),
+  lake: () => import('../trails/districts/lake.js'),
+  west: () => import('../trails/districts/west.js'),
+  east: () => import('../trails/districts/east.js'),
+  north: () => import('../trails/districts/north.js'),
   voyage: () => import('./voyage.js'),
   coast: () => import('../frontier/art/coast.js'),
   valleys: () => import('../frontier/art/valleys.js'),
   highlands: () => import('../frontier/art/highlands.js'),
   rooms: () => import('../interiors/render.js'),
+  lands: () => import('./country.js'),
+  satchel: () => import('../lands/satchel.js'),
+  books: () => import('../lands/books/index.js'),
+  blank: () => import('../lands/blank/index.js'),
+  burrows: () => import('../lands/burrows/index.js'),
+  canopy: () => import('../lands/canopy/index.js'),
+  clockwork: () => import('../lands/clockwork/index.js'),
+  deadair: () => import('../lands/deadair/index.js'),
+  edge: () => import('../lands/edge/index.js'),
+  harbour: () => import('../lands/harbour/index.js'),
+  marsh: () => import('../lands/marsh/index.js'),
+  mines: () => import('../lands/mines/index.js'),
+  overflow: () => import('../lands/overflow/index.js'),
+  samehill: () => import('../lands/samehill/index.js'),
+  seam: () => import('../lands/seam/index.js'),
+  sleeper: () => import('../lands/sleeper/index.js'),
+  still: () => import('../lands/still/index.js'),
+  thumbnail: () => import('../lands/thumbnail/index.js'),
+  undercroft: () => import('../lands/undercroft/index.js'),
+  underside: () => import('../lands/underside/index.js'),
+  unfinished: () => import('../lands/unfinished/index.js'),
+  waterworks: () => import('../lands/waterworks/index.js'),
 }
-// Background failures should be retried at most once automatically.
-// A required failure pauses at the last complete frame until retry or reset.
+const warmed = patience()
+// What fails in the background is asked for again after a while. A required failure
+// pauses at the last complete frame until it arrives, or until retry or reset.
 const stream = createModuleStream(catalog, {
   concurrency: 3,
   timeoutMs: 90000,
   onError: (_error, id) => {
-    if (warmed.has(id) && !retried.has(id)) {
-      retried.add(id)
-      warmed.delete(id)
-    }
+    warmed.failed(id)
     console.warn('Scene unavailable', id)
   },
 })
 export const pack = stream.get
 export const rules = () => pack('voyage')
+export const lands = () => pack('lands')
+export const landPack = pack
+// The opening has time to spare: whatever the first minutes need arrives behind it.
+const first = ['lands', 'paths', 'lake']
+/** @param {(share: number) => void} report hears how much of it is here */
+export function gather(report) {
+  let here = 0
+  return Promise.allSettled(
+    first.map(async (id) => {
+      warmed.add(id)
+      await stream.require([id])
+      report(++here / first.length)
+    }),
+  )
+}
 export const requestJournal = () => stream.require(['voyage'])
-const warmed = new Set()
-const retried = new Set()
+/** What her map and her shelf are made of, and the packs named. Hears of each as it arrives. */
+export const requestSatchel = (ids, arrived) =>
+  Promise.allSettled(
+    ['lands', 'satchel', ...ids]
+      .filter((id) => Object.hasOwn(catalog, id) && !pack(id))
+      .map((id) => stream.require([id]).then(arrived)),
+  )
 function approach(id) {
   if (warmed.has(id)) return
   warmed.add(id)
@@ -55,14 +97,30 @@ export function prepare(g, width) {
   }
   if (g.room) {
     if (!pack('rooms')) return stream.require(['rooms'])
+    // The board of cork in the cabin shows what the books of the world have drawn.
+    if (g.room.place.id === 'cabin') approach('books')
     return
   }
   if (!g.started) return
+  const { x, y } = g.hero
+  approach('lands')
+  // Only the first few steps can be walked without them.
+  const farther = g.trail || g.land || Math.abs(x - spawnX) > 240
+  if (farther && !pack('lands')) return stream.require(['lands'])
+  for (const { id } of landsNear(x, y, 1500, 1000)) approach(id)
+  // What the lands ask for themselves, like the words of a page lying near or the land at the end of a line.
+  for (const id of g.wild?.wanted ?? []) approach(id)
+  // The land a journey leads to may take its time. What has failed or takes too long holds the picture.
+  const { toward, overdue } = g.hero.ride ?? {}
+  const awaited = Object.hasOwn(catalog, toward ?? '') && !pack(toward)
+  if (awaited && (overdue || warmed.broken(toward))) return stream.require([toward])
+  // Neither a room nor a wall of it may be missing once it can be seen.
+  const seen = landsNear(x, y, width / 2 + 60, 260).filter(({ id }) => !pack(id))
+  if (seen.length) return stream.require(seen.map(({ id }) => id))
   if (g.logbook && !pack('voyage')) {
     approach('voyage')
-    if (g.hero.x > summit.x - 380) return stream.require(['voyage'])
+    if (x > summit.x - 380) return stream.require(['voyage'])
   }
-  const x = g.hero.x
   if (Math.abs(x - jetty) < 270) {
     approach('voyage')
     approach(province(g.journey?.last ?? g.logbook?.last))

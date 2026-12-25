@@ -1,9 +1,11 @@
 import { perchFor } from './perches.js'
-import { design } from '../design.js'
-import { regions, regionAt, floorAt, left, right, camps } from '../atlas.js'
+import { design } from '../trails/design.js'
+import { regions, regionAt, floorAt, left, right, camps } from '../trails/atlas.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { span } from '@hermretro/hermatic-engine/core/geometry'
-import { climate, dayLength, sunsetHour } from './climate.js'
+import { askedFor, climate, dayLength } from './climate.js'
+import { blend, calm, drift, govern, seenHour, settle } from './air.js'
+import { sunsetHour } from './sun.js'
 
 export const habitatSizes = {
   fox: 19,
@@ -86,9 +88,35 @@ function population() {
   return groups
 }
 export function worldState(options = {}) {
-  const state = { ticks: 0, offset: 0, animals: population(), zones: [], preview: {}, seconds: 0 }
+  const state = {
+    ticks: 0,
+    offset: 0,
+    animals: population(),
+    zones: [],
+    preview: {},
+    seconds: 0,
+    // What is asked of the sky, and how far it has followed. See air.js.
+    air: calm(),
+  }
   setTime(state, options)
   return state
+}
+const untouched = ({ parts, felt, hurried }) =>
+  !hurried && !felt.size && parts.length === 1 && parts[0].kind === null
+
+// Nature's own weather, and whatever was asked for in its place.
+function skyOver(w, i, distance) {
+  const zone = design.climate?.[regions[i].id]
+  const { air } = w
+  if (untouched(air)) return climate(w.seconds, i, zone, w.preview, distance)
+  const { hurried, felt, parts } = air
+  const seen = { ...w.preview, hurried }
+  if (felt.has('hour')) seen.hour = seenHour(air, hourOf(w))
+  const skies = parts.map(({ kind, share }) => {
+    const weather = kind ? askedFor(kind, i) : w.preview.weather
+    return { share, sky: climate(w.seconds, i, zone, { ...seen, weather }, distance) }
+  })
+  return govern(blend(skies), felt)
 }
 // The same moving front supplies a strip of rain, the ground below it and
 // a nearby secret. Sample by distance without moving the celestial clock.
@@ -96,22 +124,49 @@ export function forecastAt(w, x) {
   const i = regionAt(x),
     r = regions[i]
   const across = (x / span - r.start) / r.profile.length
-  return climate(w.seconds, i, design.climate?.[r.id], w.preview, i - 1.5 + across)
+  return skyOver(w, i, i - 1.5 + across)
 }
+const secondsOf = (w) => w.offset + w.ticks / 120
+const hoursOf = (w) => sunsetHour + (secondsOf(w) * 24) / dayLength
+/** What the clocks say, from 0 to 24. One hour for the whole world. */
+export const hourOf = (w) => hoursOf(w) % 24
+/** How many midnights have passed since the first evening. */
+export const dayOf = (w) => Math.floor(hoursOf(w) / 24)
+
 function updateClimate(w) {
-  w.seconds = w.offset + w.ticks / 120
-  for (const [i, r] of regions.entries())
-    w.zones[i] = climate(w.seconds, i, design.climate?.[r.id], w.preview)
+  w.seconds = secondsOf(w)
+  for (const i of regions.keys()) w.zones[i] = skyOver(w, i)
+}
+// Every animal is where it belongs at this hour.
+function resettle(w) {
+  for (const [i, animals] of w.animals.entries())
+    for (const a of animals) routine(a, w.zones[i], null, w.seconds, 0, w.reduced)
+}
+/** Whatever was asked of the sky is there at once. */
+export function clearAir(w) {
+  settle(w.air)
+  updateClimate(w)
+}
+/** Moves the clock by some seconds of its own time, for good. It never runs back past the first evening. */
+export function moveClock(w, seconds) {
+  w.offset += seconds
+  while (secondsOf(w) < 0) w.offset += dayLength
+  updateClimate(w)
+}
+/** Turns the clock to an hour for good, the short way round, so that the sky can run backwards too. */
+export function turnTo(w, hour) {
+  const way = ((((hour - hourOf(w)) % 24) + 36) % 24) - 12
+  moveClock(w, (way / 24) * dayLength)
+  if (Math.abs(way) > 1) resettle(w)
 }
 export function setTime(w, { hour = sunsetHour, weather = 'auto', event = 'auto' } = {}) {
-  const now = w.offset + w.ticks / 120
+  const now = secondsOf(w)
   const target = ((hour - sunsetHour) * dayLength) / 24
   const skip = (((target - now) % dayLength) + dayLength) % dayLength
   if (skip < dayLength - 1e-6) w.offset += skip
   w.preview = { weather, event }
   updateClimate(w)
-  for (const [i, animals] of w.animals.entries())
-    for (const a of animals) routine(a, w.zones[i], null, w.seconds, 0, w.reduced)
+  resettle(w)
 }
 
 function awake(kind, c) {
@@ -217,7 +272,10 @@ export function advanceWorld(g) {
   const w = g.world
   w.ticks++
   if (w.ticks % 4) return
+  drift(w.air, 1 / 30)
   if (w.ticks % 12 === 0) updateClimate(w)
+  // The world holds its breath for a beat, and the animals with it.
+  if (g.wild?.stopped > 0) return
   const visitor = g.room || g.away ? null : g.hero
   for (let i = 0; i < w.animals.length; i++) {
     for (const a of w.animals[i]) {

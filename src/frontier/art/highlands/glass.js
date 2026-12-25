@@ -1,4 +1,4 @@
-import { ink, plum, peach, rose, cream } from '../../../brush.js'
+import { ink, plum, peach, rose, cream } from '../../../art/brush.js'
 import { glow, glint, near, path, shape, wheel } from './marks.js'
 
 const shade = '#48283f',

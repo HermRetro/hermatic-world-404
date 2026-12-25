@@ -1,5 +1,5 @@
-import { advance, newGame, action, percent, step } from '../../src/game.js'
-import { regions, totalCoins } from '../../src/atlas.js'
+import { advance, newGame, action, percent, step } from '../../src/game/index.js'
+import { regions, totalCoins } from '../../src/trails/atlas.js'
 import { setTime } from '../../src/nature/simulation.js'
 
 function snapshot(game, tick) {

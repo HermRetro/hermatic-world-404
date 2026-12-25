@@ -1,4 +1,4 @@
-import { ink, plum, violet } from '../brush.js'
+import { ink, plum, violet } from '../art/brush.js'
 
 const strata = {
   den: [ink, '#394665', '#7789aa', '#cdeaff'],

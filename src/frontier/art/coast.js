@@ -1,4 +1,4 @@
-import { brush } from '../../brush.js'
+import { brush } from '../../art/brush.js'
 import { inlet, shipyard, beacon } from './coast/inlet.js'
 import { port, village, harborLights } from './coast/village.js'
 import { skyline, cathedral, bubbles } from './coast/drowned.js'

@@ -1,6 +1,6 @@
 import { owlPerch } from './perches.js'
-import { ink, cream, peach } from '../brush.js'
-import { floorAt, regionAt } from '../atlas.js'
+import { ink, cream, peach } from '../art/brush.js'
+import { floorAt, regionAt } from '../trails/atlas.js'
 import { emit } from '../lighting/lights.js'
 import { gold } from '@hermretro/hermatic-engine/rendering/batch'
 

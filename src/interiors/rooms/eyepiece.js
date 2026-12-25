@@ -1,9 +1,10 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { brush, ink, peach, rose, cream } from '../../brush.js'
+import { brush, ink, peach, rose, cream } from '../../art/brush.js'
 import { gear, lever, shelf, star } from '../details.js'
 import { glyph } from '../ruins.js'
 import { combination } from '../places.js'
-import { sights, spacing } from '../visit.js'
+import { landmarks, sights, spacing } from '../visit.js'
+import { landmarkView } from './landmarks.js'
 import { shard } from './trail-art.js'
 import { beam, bloom, post } from './craft.js'
 
@@ -79,10 +80,47 @@ function panorama(night) {
   for (let i = 0; i < 190; i++) d('#4a4263', rnd() * width, 154 + rnd() * 23, 2 + rnd() * 6)
 }
 
+// The back of somebody's head, with headphones on. It nods when she does.
+function behind(b, nods) {
+  const { d, disk } = b
+  const y = nods ? 5 : 0
+  d('#283264', -88, -88, 177, 177)
+  for (let j = 0; j < 40; j++) d(j % 5 ? '#70679b' : cream, ((j * 61) % 171) - 85, ((j * 37) % 97) - 85)
+  for (let v = 0; v < 60; v++) {
+    d(cream, -36 - v * 0.5, 50 + v, 73 + v)
+    d(v % 9 ? '#1a1e38' : '#2b3050', -34 - v * 0.5, 50 + v, 69 + v)
+  }
+  d(ink, -18, 34 + y, 37, 20)
+  d(cream, -15, 34, 31, 18)
+  disk(cream, 0, y, 48, 46)
+  disk(ink, 0, y, 46, 44)
+  disk('#14172c', 0, y, 44, 42)
+  for (let u = -36; u <= 36; u += 9) {
+    const v = Math.round(35 * Math.sqrt(1 - (u / 45) ** 2))
+    d('#2b3050', u, y - v + 9, 2, v * 2 - 8)
+  }
+  for (let j = 0; j <= 60; j++) {
+    const a = Math.PI * (1 + j / 60)
+    d(ink, 49 * Math.cos(a) - 4, 47 * Math.sin(a) + y - 4, 9, 9)
+  }
+  for (let j = 0; j <= 60; j++) {
+    const a = Math.PI * (1 + j / 60)
+    d(cream, 49 * Math.cos(a) - 2, 47 * Math.sin(a) + y - 2, 5, 5)
+  }
+  for (const side of [-1, 1]) {
+    disk(ink, side * 48, y + 6, 12, 19)
+    disk(cream, side * 48, y + 6, 10, 17)
+    disk('#c5b6b1', side * 48 - 2, y + 2, 5, 9)
+  }
+}
+
 export function field(b, g, t, night) {
   const { d } = b
-  const pan = Math.round(g.room.scope.x)
+  const { x: at, slip = 0, past = 0 } = g.room.scope
+  if (past >= 3) return behind(b, slip > 0)
+  const pan = Math.round(at - (slip > 0.2 ? 9 : slip > 0 ? 4 : 0))
   if (!plate || night !== dark) panorama(night)
+  d('#172445', -88, -88, 177, 177)
   b.ctx.drawImage(plate, pan, 0, 177, 177, -88, -88, 177, 177)
   for (let i = 0; i < sights.length; i++) {
     const x = i * spacing - pan
@@ -91,6 +129,10 @@ export function field(b, g, t, night) {
     if (i === 1) star(b, x - 2, -22, 3)
     if (i === 2) lever(b, x - 16, 41, g.discoveries.has('millrace'))
     if (i === 4) star(b, x, -39, 3 + Math.round(Math.sin(t * 3)))
+  }
+  for (const [i, land] of Object.keys(landmarks).entries()) {
+    const x = (sights.length + i) * spacing - pan
+    if (Math.abs(x) < 170) landmarkView(b, g, land, x, t)
   }
   for (let j = -4; j <= 4; j++) d(peach, j * 12, 65, 1, j % 2 ? 3 : 6)
   for (let side of [-1, 1]) d(cream, side * 65 - 8, 0, 17)

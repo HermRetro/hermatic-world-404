@@ -1,4 +1,4 @@
-import { brush } from '../../brush.js'
+import { brush } from '../../art/brush.js'
 import { rail } from './highlands/rail.js'
 import { frost } from './highlands/frost.js'
 import { cloud } from './highlands/cloud.js'

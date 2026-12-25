@@ -88,12 +88,17 @@ async function measure(voyage) {
       errors.push('Unexpected request for ' + pathname)
       return route.abort()
     }
-    requests.push(file)
+    // The page asks for the headers of one file, which carries nothing.
+    if (route.request().method() !== 'HEAD') requests.push(file)
     await route.fulfill({ path: file.path })
   })
   await page.addInitScript(installClock)
   await page.goto('https://site.test/' + manifest.entry)
   await page.locator('#scene:not([hidden])').waitFor({ state: 'attached' })
+  // The world is made in front of her before it is hers.
+  await page.evaluate(async () => {
+    while (document.querySelector('#scene').classList.contains('making')) await window.sample(10)
+  })
   await page.evaluate(() => document.fonts.ready)
   const scene = page.locator('#scene')
   const region = () => scene.getAttribute('data-region')
@@ -121,8 +126,12 @@ async function measure(voyage) {
     await page.evaluate(() => window.sample(1))
     await page.keyboard.down('d')
     report.lakeside = await sample(366)
+    // She waits where the shore is still on its way, so she may be a few steps short of the sign.
+    const use = page.locator('[data-key="use"]')
+    for (let n = 0; n < 60 && (await use.textContent()) !== 'Voyage'; n++)
+      await page.evaluate(() => window.sample(5))
     await page.keyboard.up('d')
-    assert.equal(await page.locator('[data-key="use"]:visible').textContent(), 'Voyage')
+    assert.equal(await use.textContent(), 'Voyage')
     await page.keyboard.press('e')
     report.coast = await sample(60)
     assert.equal(report.coast.region, 'Forgotten Coast')
@@ -131,11 +140,12 @@ async function measure(voyage) {
     assert.ok(await page.locator('#message').isVisible())
     report.openingSha256 = await capture('opening')
     report.idle = await sample(120)
-    await page.keyboard.down('d')
-    report.east = await sample(600)
-    await page.keyboard.up('d')
-    assert.notEqual(report.east.region, report.idle.region, 'Expected to leave the starting region')
-    if (output) await capture('east')
+    // The road to the east is closed by a rockfall at first. The one to the west is open.
+    await page.keyboard.down('a')
+    report.west = await sample(600)
+    await page.keyboard.up('a')
+    assert.notEqual(report.west.region, report.idle.region, 'Expected to leave the starting region')
+    if (output) await capture('west')
   }
   assert.deepEqual(errors, [])
   await page.close()

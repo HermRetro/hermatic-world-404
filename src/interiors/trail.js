@@ -1,7 +1,7 @@
 import { exterior } from './exteriors.js'
 import { hiddenDoors } from '../nature/hidden-doors.js'
-import { brush, ink, peach, cream } from '../brush.js'
-import { floorAt } from '../atlas.js'
+import { brush, ink, peach, cream } from '../art/brush.js'
+import { floorAt } from '../trails/atlas.js'
 import { entrance, entrances, open } from './places.js'
 import { glow, lamp } from './details.js'
 import { fireflies, shard } from './rooms/trail-art.js'
@@ -45,7 +45,15 @@ export function trailDoors(ctx, g, t, ox, oy, W) {
       }
       glow(b, x, y - 23, 23, true)
     }
-    if (g.trail === gate.trail && !g.hero.climbing)
+    // Where the lands are, doorSign paints the E.
+    if (g.trail === gate.trail && !g.hero.climbing && !(g.wild && nearby === gate))
       marker(b, x, y - 76, t, nearby === gate, !g.started && id === 'cabin')
   }
+}
+
+/** The E at the old door she stands at, over whatever a land has put before that door. */
+export function doorSign(b, g, t) {
+  const gate = entrance(g)
+  if (entrances.some((old) => old === gate) && !g.hero.climbing)
+    marker(b, gate.outside, Math.round(gate.altitude) - 76, t, true)
 }

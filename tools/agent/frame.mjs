@@ -1,6 +1,6 @@
 import { study } from './frontier.mjs'
-import { paint, resize } from '../../src/render.js'
-import { action, nearbyAccess } from '../../src/game.js'
+import { paint, resize } from '../../src/scene/render.js'
+import { action, nearbyAccess } from '../../src/game/index.js'
 import { replay } from './replay.mjs'
 
 window.drawFrame = (options) => {

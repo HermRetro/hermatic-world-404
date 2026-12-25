@@ -5,6 +5,7 @@
     "moduleResolution": "Bundler",
     "checkJs": true,
     "strict": false,
+    "noUnusedLocals": true,
     "allowImportingTsExtensions": true,
     "allowJs": true,
     "noEmit": true,
