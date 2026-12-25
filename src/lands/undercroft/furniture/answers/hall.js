@@ -38,6 +38,7 @@ export const hall = [
     [6, 4, 38, 42],
     {
       word: 'knock',
+      reach: 34,
       lasts: 2.6,
       sounds: [
         ['wood'],

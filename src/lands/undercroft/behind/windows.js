@@ -55,6 +55,8 @@ export function windows({ lit = lamp, ...rest }) {
   return {
     act: {
       name: 'windows',
+      // They are all round her, so a bell is heard wherever she is.
+      passes: true,
       start(it) {
         it.off = {}
         it.next = it.supper = 0
