@@ -64,8 +64,9 @@ export const living = ['#46568a', '#b9c6ec']
 /**
  * A dead channel. Whatever was painted brighter than `cut` turns into noise that stays where it
  * is in the world; the rest is noise that drifts. Give both the same two colours (`air`, `ground`) and
- * nothing but the movement tells them apart. Paint such a land in black and white, with a bright edge on every open side: where there is no WebGL2 the picture
- * is only tinted. With reduced motion nothing drifts, and ground and living things are flat and lighter.
+ * nothing but the movement tells them apart. Paint such a land in black and white, with a bright edge on
+ * every open side: where there is no WebGL2 the picture is only tinted. With reduced motion nothing
+ * drifts, and ground and living things are flat and lighter.
  * - `drift` pixels a second down, or `[across, down]`
  * - `grain` how large the noise is, a number or `[wide, high]`
  * - `tones` the two colours of what lives. They come out as `life` and take no other noise
