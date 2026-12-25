@@ -30,6 +30,7 @@ const rides = [
       id: 'skip',
       dx: -8,
       into: 'seam',
+      speed: 1.75,
       to: [
         { x: 5200, y: 2600 },
         { x: 6736, y: 2850 },
