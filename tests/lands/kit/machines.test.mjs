@@ -53,6 +53,20 @@ test('A lever opens a gate, slowly and then with a stop, and the way is free', (
   assert.ok(colOf(h) > 13)
 })
 
+test('What she carries through an opening goes through an open gate in it as well', () => {
+  for (const name of ['crate', 'stone']) {
+    const game = start(8)
+    const { h, w, run } = game
+    w.set(game.land, 'wood', true)
+    put(game, name, 9)
+    run('', 120)
+    run('use')
+    assert.ok(w.carried?.name.endsWith(name))
+    run('right', 120)
+    assert.ok(colOf(h) > 13.4 && w.carried, name)
+  }
+})
+
 test('A falling gate never squeezes her and lands behind her', () => {
   const game = start(8)
   const { h, w, run, thing } = game
@@ -321,6 +335,19 @@ test('A seesaw goes down on the heavier side and throws her off the lighter one'
   const highest = Math.min(...trace(run, '', 200, () => h.y))
   assert.ok(highest < top + 20 * 16 + 16 * 16 - 70, String(top + 20 * 16 + 16 * 16 - highest))
   assert.ok(stone.y < h.y + 100)
+})
+
+test('Walking onto a seesaw is no blow, whatever fall she had before', () => {
+  for (const impact of [undefined, 540]) {
+    const game = start(63, 35)
+    const { h, run, thing } = game
+    const seesaw = thing('seesaw')
+    h.impact = impact
+    run('right', 90, () => h.ground === seesaw)
+    assert.ok(h.ground === seesaw)
+    run('', 1)
+    assert.ok(Math.abs(seesaw.tiltV) < 0.5, 'at ' + seesaw.tiltV)
+  }
 })
 
 test('Boards fall a moment after she steps on them and come back', () => {

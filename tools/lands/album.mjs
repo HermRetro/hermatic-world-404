@@ -5,8 +5,9 @@
 //        [--rooms "0,0 1,2"]     only these, by column and row
 //        [--hours 12,19.4,23]    each room at each of these hours
 //        [--weather rain]        in this weather
-//        [--gear ...] [--found ...] [--on ...] [--kept ...]   as in shoot.mjs
+//        [--gear ...] [--found ...] [--on ...] [--kept ...] [--change ...]   as in shoot.mjs
 //        [--after 2]             seconds the land has lived when its picture is taken
+//        [--keys "right:12 left:12"]  held at the end of that time, for a land that looks different while she walks
 //        [--size 390x844]        a phone
 //        [--calm]                reduced motion
 //        [--bench name]
@@ -17,7 +18,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { studio } from './shoot.mjs'
+import { gearIn } from './gear.mjs'
+import { keysOf, studio } from './shoot.mjs'
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -29,7 +31,9 @@ const { values, positionals } = parseArgs({
     found: { type: 'string', default: '' },
     on: { type: 'string', default: '' },
     kept: { type: 'string', default: '{}' },
+    change: { type: 'string' },
     after: { type: 'string', default: '2' },
+    keys: { type: 'string', default: '' },
     size: { type: 'string', default: '1280x720' },
     calm: { type: 'boolean' },
     bench: { type: 'string', default: '' },
@@ -45,10 +49,11 @@ const wanted = values.rooms?.split(' ').filter(Boolean)
 const start = {
   land,
   weather: values.weather,
-  gear: list(values.gear),
+  gear: gearIn(values.gear),
   found: list(values.found),
   on: list(values.on),
   kept: JSON.parse(values.kept),
+  change: values.change && JSON.parse(values.change),
 }
 const phone = width < height
 const across = phone ? 6 : 3
@@ -65,6 +70,7 @@ try {
     for (const hour of hours) {
       await desk.open({ ...start, x: room.x, y: room.y, hour })
       await desk.run([], Math.round(Number(values.after) * 120))
+      for (const { keys, ticks } of keysOf(values.keys)) await desk.run(keys, ticks)
       await desk.look((room.left + room.right) / 2, (room.top + room.bottom) / 2)
       const name = room.at + (hours.length > 1 ? ' at ' + hour : '')
       const png = await desk.picture()
