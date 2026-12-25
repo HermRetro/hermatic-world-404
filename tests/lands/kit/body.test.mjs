@@ -77,8 +77,33 @@ test('Water holds her up and lets her out again', () => {
   run('', 200)
   assert.ok(Math.abs(h.y - top - 17 * 16 - 22) < 6, String(h.y - top - 17 * 16))
   run('right', 200, () => h.ground)
-  run('right+jump', 60, () => h.ground)
+  run('right+jump', 100, () => h.ground)
   assert.ok(h.ground)
+})
+
+test('Out of the water she gets onto two squares above it and not onto three, whenever she jumps', () => {
+  for (const [way, col] of [
+    ['right', 26],
+    ['left', 34],
+  ])
+    for (const high of [1, 2, 3]) {
+      const bank = (c) => (way === 'right' ? c >= 30 : c <= 30)
+      // Water from row 20 down, and a bank whose top stands so many squares above it.
+      const game = lane((c, r) => (r >= 26 || (bank(c) && r >= 20 - high) ? '=' : r >= 20 ? '~' : '.'), {
+        col,
+        floor: 21,
+      })
+      let out = 0
+      for (let ticks = 0; ticks < 45; ticks++) {
+        game.back()
+        game.run('', 90 + ticks)
+        game.run(way, 90)
+        assert.ok(game.h.swimming)
+        game.run(way + '+jump', 100, () => game.h.ground)
+        if (game.h.ground && game.up(20) >= high * 16) out++
+      }
+      assert.equal(out, high < 3 ? 45 : 0, way + ' ' + high)
+    }
 })
 
 test('Thorns wind her back to where she stood', () => {
