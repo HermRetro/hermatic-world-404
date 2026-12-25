@@ -213,6 +213,7 @@ const busy = {
  * - `deep` how far under her feet the water is for `fish`
  * - `sets` a signal kept for good once she has waved
  * - `says` what is told to whoever cannot see her
+ * @param {{ id: string, [more: string]: any }} options
  */
 export function girlThen({ id, does = 'look', face = 1, sits = false, deep = 0, says, ...own }) {
   if (!busy[does]) throw Error(id + ' cannot ' + does + ', only ' + Object.keys(busy).join(', '))
