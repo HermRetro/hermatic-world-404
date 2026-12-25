@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import { fits } from '../../../src/lands/kit/body.js'
+import { prompt } from '../../../src/lands/index.js'
 import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
 import { plate } from '../../../src/lands/kit/parts/switches/plate.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
@@ -532,4 +533,13 @@ test('Loads work with plates and lifts, and she with them', () => {
   assert.ok(h.ground === box)
   assert.equal(lamp.y, box.y)
   assert.ok(w.lit(lamp.x, lamp.y - 6) > 0.95)
+})
+
+test('What she holds on to says what E does meanwhile, if it knows', () => {
+  const { g, h, run } = open(hands, at(5))
+  run('', 5)
+  h.hold = { kind: 'thread', step: () => {} }
+  assert.equal(prompt(g), null)
+  h.hold.prompt = () => 'Let go'
+  assert.equal(prompt(g), 'Let go')
 })

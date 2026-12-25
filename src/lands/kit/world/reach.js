@@ -1,19 +1,26 @@
+import { crouch, stature } from '../body.js'
+
 // What is awake: everything within about a screen and a half of her. The rest
 // waits, and what nobody looks at goes back to where it was.
 const near = { x: 900, y: 620 }
 // The same round a place the camera looks at from afar: a picture and a little more.
 const shown = { x: 520, y: 340 }
+// Farther from her than this nobody sees something come home.
+const unseen = { x: 720, y: 440 }
 // So many steps it waits for her in a land, and so many beside the old trails, where she may be long away.
 const patience = { land: 240, road: 180 * 120 }
 const none = []
 
 const around = (it, { x, y }, far) => Math.abs(it.x - x) < far.x && Math.abs(it.y - y) < far.y
+const homeOf = (it) => ({ x: it.homeX, y: it.homeY })
+
+// From her head to her feet, or from her feet to her head if she is turned over.
+const spanOf = (h, tall) => (h.turned ? [h.y, h.y + tall] : [h.y - tall, h.y])
 
 const gapTo = (it, h) => {
   const x = Math.max(0, Math.abs(it.x - h.x) - it.w / 2)
-  const above = it.y - it.h
-  const y = h.y < above ? above - h.y : h.y - 34 > it.y ? h.y - 34 - it.y : 0
-  return Math.hypot(x, y)
+  const [top, bottom] = spanOf(h, stature)
+  return Math.hypot(x, Math.max(0, it.y - it.h - bottom, top - it.y))
 }
 
 /** What is near her, and what of it answers. */
@@ -56,10 +63,16 @@ export function reach(w) {
     w.awake.length = 0
     w.pools.length = 0
     for (const land of w.lands.values()) if (within(land, h)) for (const it of land.things) stir(it, h)
-    // What she carried out of a land that now lies far away.
-    for (const it of w.lifted)
-      if (it.gone) w.lifted.delete(it)
-      else if (!within(it.land, h)) stir(it, h)
+    for (const it of w.lifted) {
+      if (it.gone) {
+        w.lifted.delete(it)
+        continue
+      }
+      // What she carried out of a land that now lies far away.
+      if (!within(it.land, h)) stir(it, h)
+      // Back at its home she finds it there, also if she never passes the place again where she left it.
+      if (it.asleep && !around(homeOf(it), h, unseen)) comeHome(it)
+    }
     for (const it of w.company) {
       it.asleep = 0
       if (!it.gone && !w.awake.includes(it)) w.awake.push(it)
@@ -135,8 +148,12 @@ export function reach(w) {
     return w.event
   }
 
-  w.touching = (it, h, margin = 0) =>
-    Math.abs(it.x - h.x) < it.w / 2 + 6 + margin &&
-    h.y > it.y - it.h - margin &&
-    h.y - (h.low ? 20 : 34) < it.y + margin
+  w.touching = (it, h, margin = 0) => {
+    const [top, bottom] = spanOf(h, h.low ? crouch : stature)
+    return (
+      Math.abs(it.x - h.x) < it.w / 2 + 6 + margin &&
+      bottom > it.y - it.h - margin &&
+      top < it.y + margin
+    )
+  }
 }

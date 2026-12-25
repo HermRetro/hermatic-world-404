@@ -95,7 +95,7 @@ Letters and digits are things from the room's `things`. Their square is open and
 - An empty definition is there for every land, and `src/stream/` can fetch it. Its place, name, colour and the far ends of its rides are in `src/lands/places.js`. A land comes into the game when its name stands in `built` there. Do that as soon as the first room holds.
 - Its fires go into `src/lands/fires.js`, its stops into `src/lands/stops/`, its loose squares into `kit/parts/squares/list.js`. What it owes other lands stands in `tools/lands/agreed.mjs`. When it is finished it is written down in `tests/lands/whole.test.mjs`.
 - It is loaded when she comes within 1500 px at the side or 1000 px above or below, or while its name is in `w.wanted`. It stays loaded until the game ends.
-- Things are awake within 900 by 620 px of her. Whatever is `always` never sleeps. A thing that `returns` goes home after two seconds of sleep, on the old road after three minutes, unless `w.kept(it)`.
+- Things are awake within 900 by 620 px of her. Whatever is `always` never sleeps. A thing that `returns` goes home after two seconds of sleep, on the old road after three minutes, unless `w.kept(it)`: when she comes near it again, or, if she had lifted it, as soon as she cannot see its home.
 - A load taken into another land goes home as soon as she leaves that land, unless something holds it. Loads stay where she left them on lifts, plates and water.
 - **Saved** are `w.found` (every kept name), `land.kept`, rooms seen, visits and where she rested. **Not saved** are `land.state`, signals set without `keep`, and where things lie. After loading, `land.state` is `{}`, `ground` runs, every thing starts at home, then `start` runs. Winding back never changes what is saved. Neither that nor a cut may ever take away a square, a page or a tool.
 
@@ -287,7 +287,7 @@ Of the tools, parts use `stick.left` seconds, `stick.lit`, `stick.take(seconds)`
 
 Rules may change `h.vx`, `h.vy`, `h.flung`, and take her over:
 
-- `h.ride = { land, step(h, input, dt), stance, safe, prompt(), cover }` moves her completely; whoever set it ends it with null. Use `kit/ride.js` for anything on a line. `h.hold = { kind, step(h, input, dt), stance, weight, turn }` while she hangs from something.
+- `h.ride = { land, step(h, input, dt), stance, safe, prompt(), cover }` moves her completely; whoever set it ends it with null. Use `kit/ride.js` for anything on a line. `h.hold = { kind, step(h, input, dt), stance, weight, turn, prompt() }` while she hangs from something; `prompt` is the word on the button meanwhile.
 - `stance`: `stand`, `sit`, `hang`, `climb`, `glide`, `crank` (with `turn`), `lie`, `hold`. `h.wears = 'cloak' | 'coat' | 'boots'` and `h.holds = 'stick' | 'carry' | 'look' | 'read'` dress her until she leaves the land.
 - `act(h, 'nod' | 'tilt' | 'no' | 'startle')` from `src/lands/stance.js` is a gesture. `hands(h)` gives places of her hands, in paint only.
 - `input` in `push`, `ride` and `hold`: `left right up down`, `held` (Jump), `holdUse` (E) while pressed; `jump use upTap drop` only in the first step.

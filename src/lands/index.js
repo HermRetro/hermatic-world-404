@@ -113,6 +113,7 @@ export function prompt(g) {
   if (w.paper) return 'Turn'
   if (w.rewinding) return null
   if (g.hero.ride) return g.hero.ride.prompt?.() ?? null
+  if (g.hero.hold?.prompt) return g.hero.hold.prompt()
   return w.target(g.hero)?.label ?? w.gear.prompt(g.hero) ?? null
 }
 

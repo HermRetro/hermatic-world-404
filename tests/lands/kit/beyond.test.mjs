@@ -3,6 +3,7 @@ import test from 'node:test'
 import { landView } from '../../../src/lands/scene.js'
 import { beginLights, emit, shining } from '../../../src/lighting/lights.js'
 import { earth } from '../../../src/lands/kit/paint/matter.js'
+import { around } from '../../../src/lands/kit/paint/leaves.js'
 import { open } from '../../helpers/land.mjs'
 
 const [W, H] = [640, 360]
@@ -88,4 +89,26 @@ test('The backdrop is there as soon as a wall may be broken off beside the open,
   const floor = 6404 + 15 * 16
   assert.equal(painted({}, floor).calls.length, 1)
   assert.equal(painted({}, floor + 16).calls.length, 0)
+})
+
+test('Around a land with two sides its rock shows the side that lies next to it', () => {
+  const [left, top] = [48000, 6404]
+  const own = {
+    id: 'edge',
+    at: [left, top],
+    look: { ...ground, beyond: { left: 32, top: 64, right: 480, bottom: 48, rock: true } },
+    page: (x) => (x < left + 300 ? 'now' : 'night'),
+    rooms: [{ at: [0, 0], map, pages: { night: [{ at: [0, 0], map: '#' }] } }],
+  }
+  const { w, land } = open(own, { x: 48040, y: top + 15 * 16 })
+  const view = { ox: left - 100, oy: top - 100, W: 1000, H: 1000 }
+  assert.deepEqual(around(w, land, view), [
+    { name: 'now', rects: [[left - 32, top - 64, 332, 64], [left - 32, top + 320, 332, 48], [left - 32, top, 32, 320]] },
+    { name: 'night', rects: [[left + 300, top - 64, 600, 64], [left + 300, top + 320, 600, 48], [left + 640, top, 260, 320]] },
+  ]) // prettier-ignore
+  // Seen from past its corner, where no part of the land is in the picture.
+  const corner = { ox: left + 700, oy: top - 60, W: 100, H: 50 }
+  assert.deepEqual(around(w, land, corner), [
+    { name: 'night', rects: [[left + 700, top - 60, 100, 50]] },
+  ])
 })

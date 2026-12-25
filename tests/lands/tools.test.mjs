@@ -13,6 +13,7 @@ import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
 import { air, sheetOf, turned } from '../../src/lands/kit/tiles.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
+import { listener } from '../../src/lands/kit/parts/tapes/listener.js'
 import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
 import { plate } from '../../src/lands/kit/parts/switches/plate.js'
@@ -303,6 +304,15 @@ test('Nothing sits in rock, in something else or without what holds it', () => {
   assert.deepEqual(places(one(map([5, 19, 'a']), { a: { kind: use, id: 'a' } }), 'rock'), [
     [5, 19, true],
   ])
+  // Rock here may be open where another page shows, and there it stands.
+  const cave = map(...[3, 4, 5, 6, 7].flatMap((c) => [15, 16, 17].map((r) => [c, r, '#'])))
+  const pages = { cave: [{ at: [4, 16], map: ['   ', '   '].join('\n').replaceAll(' ', '.') }] }
+  const inside = (page) =>
+    land([{ at: [0, 0], map: cave, pages }], {
+      things: [{ ...at(5, 17, { kind: use, id: 'a', page })[0] }],
+    })
+  assert.deepEqual(places(inside('cave'), 'rock'), [])
+  assert.deepEqual(places(inside(undefined), 'rock'), [[5, 17, true]])
   const stones = one(map([5, 17, 'a'], [6, 17, 'b']), {
     a: { kind: { box: (it) => spanOf(it) }, w: 32, id: 'a' },
     b: { kind: { box: (it) => spanOf(it) }, w: 32, id: 'b' },
@@ -344,7 +354,7 @@ test('Options no part knows and texts nobody wrote are found in the code', () =>
     found(`import { lever } from '../kit/parts/switches/lever.js'
       import { cart } from '../kit/parts/rides/index.js'
       lever({ sets: 'a', id: 'b', dx: 2 })
-      lever({ sest: 'a' })
+      lever({ sest: 'a' }, { Y: '#fff' })
       cart({ to: [2, 0], halfwy: [1, 0], mine: 1 })
       const draw = (it) => it.mine`),
     [
@@ -574,6 +584,24 @@ const beyond = [32, 17]
 /** Whether she got to the other half. */
 const across = ({ land, reached }) => reached[beyond[1] * land.sheet.cols + beyond[0]] === 1
 
+test('A trapdoor that waits for what its own handle sets is opened', () => {
+  const flaps = hatch({ when: 'own', wide: 4 })
+  const floor = [14, 15].map((row) => [1, row, '#'.repeat(20) + '....' + '#'.repeat(14)])
+  const def = land([{ at: [0, 0], map: map(...floor) }], {
+    look,
+    things: [
+      at(22, 14, {
+        ...flaps,
+        sets: 'own',
+        kind: { ...flaps.kind, use: (it, w) => (w.set(it.land, 'own', true, true), 'operate') },
+      }),
+    ],
+  })
+  const [x, y] = def.at
+  const result = explore(def, { from: [x + 40, y + 14 * 16 - 2] })
+  assert.deepEqual(result.signals, ['own'])
+})
+
 test('She goes through where a page has turned, and hears of pages that never show', () => {
   const pages = {
     ajar: [{ at: [24, 14], map: ['..', '..', '..', '..'] }],
@@ -609,6 +637,14 @@ test('She carries what a plate waits for, and says what is only open while she s
   assert.match(tell(light), /plate at .*none of the loads/)
   const alone = explore(one(room('p'), things(1)))
   assert.deepEqual([...alone.held.keys()], ['way'])
+})
+
+test('A listener has a word beside E and no list of things to say, and hears the console', () => {
+  const ear = listener({ id: 'ear', tune: 'ember', form: 'horn', sets: 'way' })
+  const things = { g: gate({ id: 'gate', when: 'way', tall: 3 }), e: ear }
+  const room = one(halves([24, 15, '..'], [24, 16, '..'], [24, 17, 'g.'], [6, 17, 'e']), things)
+  assert.ok(across(explore(room, { gear: ['handheld'] })))
+  assert.ok(!across(explore(room)))
 })
 
 test('She climbs what hangs from a thing and walks on floors that bend', () => {
