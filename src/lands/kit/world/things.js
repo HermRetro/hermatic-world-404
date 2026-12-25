@@ -68,9 +68,8 @@ export function things(w) {
         bottom,
         col0: colOf(left),
         row0: rowOf(top),
-        state: {},
       },
-      { def, look: def.look, sheet: null, pages: null, things: [], veils: [], kept: null },
+      { def, look: def.look, sheet: null, pages: null, things: [], veils: [], state: {}, kept: null },
     )
     // Places that still show their former page because somebody is in the way there, and who that was last.
     linked(land, { held: new Map(), places: [], caught: [], natural: null, raising: true })

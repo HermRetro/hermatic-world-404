@@ -317,6 +317,23 @@ The brush `b` (`src/art/brush.js`) has `d(color, x, y, w = 1, h = 1)`, `line(col
 | `violet` | `#555073` | `peach` | `#ffcc87` |
 |          |           | `cream` | `#fff3bb` |
 
+## Where two lands meet
+
+A land has nothing to do for it. Where its squares touch those of another, rock and walls of the one reach up to 44 px into the other along a ragged line, with crumbs of each beyond it, and their backdrops go over into each other in flat banks of haze, 180 px to each side. Only the colours change: a square stays rock or air, floors and edges stay where they are, and what the passes draw (grass, roots, boards) still ends with its own land. So keep large things buried in the rock four squares away from the end of a land, or they are cut off there.
+
+What two lands need beyond that stands in `src/lands/borders.js`, one line for a pair:
+
+| field    | default | what it does                                                                                            |
+| -------- | ------- | ------------------------------------------------------------------------------------------------------- |
+| `wide`   | 44      | how far rock and walls reach over, 0 for a straight line behind a mast or a gate                        |
+| `sky`    | 180     | how far the backdrops do                                                                                |
+| `middle` | 0       | where the middle of that lies, in pixels to the right of the line or below it                           |
+| `torn`   | 0       | a sheet of paper that ends: one torn line through everything, its light edge so many pixels wide        |
+| `hem`    | none    | under rock that ends over open air: `'crowns'` of trees with their trunks, or a bank of `'cloud'`       |
+| `tones`  | none    | colours of the hem, the farthest first and the light last, or `[{ tones, shows(w) }]` for several hours |
+
+Look at it from both sides with `node tools/lands/borders.mjs <folder> <land>`. The painting is in `kit/paint/`: `borders.js` (who touches whom, and which of the two a place looks like), `joint.js` (rock and walls of the neighbour), `skies.js`, `hems.js`.
+
 ## Things that stand and move
 
 ### `decor`
