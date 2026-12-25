@@ -5,6 +5,7 @@ import { newGame } from '../../../src/game/index.js'
 import { lands } from '../../../src/stream/rules.js'
 import { cost } from '../../helpers/cost.mjs'
 import { open } from '../../helpers/land.mjs'
+import { look } from '../../helpers/look.js'
 import { allSquares } from '../../../src/lands/squares/index.js'
 import { greats, squares } from '../../../src/lands/squares/list.js'
 import { big } from '../../../src/lands/kit/parts/squares/big.js'
@@ -164,6 +165,29 @@ function lifted(own) {
   return place
 }
 
+test('one that is held somewhere until a signal comes does not try to run away before', () => {
+  const { w, h, land, run } = at(0, 1, 60)
+  const spot = { x: h.x + 40, y: h.y }
+  const own = square({
+    from: 'brick',
+    id: 'frozen',
+    trust: 'thaw',
+    tame: true,
+    place: () => [spot.x, spot.y],
+  })
+  const it = w.add(land, { ...own, ...spot })
+  const modes = new Set()
+  const look = () => (modes.add(it.mode), false)
+  run('right', 20, look)
+  run('jump', 200, look)
+  w.call('thud', h.x, h.y, h, 200)
+  run('', 200, look)
+  assert.deepEqual([...modes], ['wait'])
+  assert.deepEqual([it.x, it.y], [spot.x, spot.y])
+  w.set(land, 'thaw', true)
+  assert.ok(run('', 60, () => it.trusts))
+})
+
 test('whoever comes to her counts as hers, and lies in the save', () => {
   const place = friends()
   place.run('', 20)
@@ -237,6 +261,29 @@ test('it follows her far from its own land', () => {
   run('', 60)
   assert.ok(it.mode === 'follow' && Math.abs(it.x - h.x) < 80, it.mode + ' ' + (it.x - h.x))
   assert.ok(!w.awake.some((one) => one.art === 'clockwork-1'), 'the others sleep')
+})
+
+test('it steps on what can leave only for as long as that says it is firm', () => {
+  const [x, y] = [left + 320, floorOf(1) - 16]
+  const kind = { paint() {}, box: () => ({ left: x - 80, right: x + 80, top: y, bottom: y + 16 }) }
+  const block = { kind, id: 'block', x, y: y + 16, w: 160, h: 16 }
+  const place = open(
+    { ...bench, things: [...bench.things, block] },
+    // Beside the ground it comes from, not yet upon the block.
+    { x: x - 40, y: y + 16, found: ['square:marsh-2', 'with:marsh-2'] },
+  )
+  const { run, thing, w, h } = place
+  run('right', 60)
+  run('', 120)
+  const it = w.awake.find((one) => one.art === 'marsh-2' && one.mode === 'follow')
+  const gap = () => Math.round(h.x - it.x)
+  assert.ok(gap() > 60, 'it waits where there was ground last: ' + gap())
+  thing('block').firm = true
+  run('', 120)
+  assert.ok(gap() < 45 && Math.abs(it.y - y) < 2, 'it comes up to her: ' + gap())
+  thing('block').firm = false
+  run('', 120)
+  assert.ok(gap() > 60, 'and goes back: ' + gap())
 })
 
 test('the tune about home calls it from farther off', () => {
@@ -764,4 +811,22 @@ test('a square walks to her over a floor that is only a thing, as over ground', 
   assert.equal(h.y, top + 160)
   assert.ok(Math.abs(it.x - h.x) < 40, 'it has come to her')
   assert.ok(w.found.has('square:marsh-2'))
+})
+
+test('one with moods of its own keeps the usual ones for all the rest', () => {
+  const brave = { ...square({ id: 'brave', roam: 0, from: 'soil' }), x: 170100, y: 9764 }
+  brave.moods = { wait: (it) => (it.waited = true) }
+  const map = [
+    '='.repeat(40),
+    ...Array(9).fill('=' + '.'.repeat(38) + '='),
+    ...Array(10).fill('='.repeat(40)),
+  ]
+  const hall = { id: 'hall', at: [170000, 9604], look, rooms: [{ at: [0, 0], map }], things: [brave] }
+  const { run, thing } = open(hall, { x: 170060, y: 9764 })
+  run('right', 30)
+  const it = thing('brave')
+  assert.ok(it.waited && it.mode === 'wait', 'It does not run away as the others do')
+  Object.assign(it, { mode: 'flee', since: 0 })
+  run('', 30)
+  assert.ok(Math.abs(it.x - 170100) > 8)
 })

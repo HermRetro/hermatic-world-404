@@ -17,7 +17,7 @@ function measure(it) {
 }
 
 /** Puts one load, or a whole pile, on top of another. */
-export function join(it, one) {
+function join(it, one) {
   for (const each of [one, ...(one.others ?? [])]) {
     each.gone = true
     each.under = null

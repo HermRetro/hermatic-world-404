@@ -30,7 +30,12 @@ export { gardener } from './actors/gardener.js'
 export { door } from './actors/door.js'
 export { signaller } from './actors/signaller.js'
 export { shyworks } from './actors/shyworks.js'
-export { beast, legs, leaves, bough, spider, drops } from './front.js'
+export { beast } from './actors/beast.js'
+export { legs } from './actors/legs.js'
+export { leaves } from './actors/leaves.js'
+export { bough } from './actors/bough.js'
+export { spider } from './actors/spider.js'
+export { drops } from './actors/drops.js'
 
 // She has to be this near a land for anything to stir behind it.
 const near = 480

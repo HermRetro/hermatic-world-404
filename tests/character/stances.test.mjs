@@ -4,7 +4,8 @@ import { test, before, after } from 'node:test'
 import { pose } from '../../src/character/poses.js'
 import { figure, picture } from '../../src/character/figure.js'
 import * as as from '../../src/character/stances.js'
-import { stances, hands, act } from '../../src/lands/stance.js'
+import { stances, hands, act } from '../../src/lands/kit/stance.js'
+import { outline } from '../../src/lands/kit/parts/instruments/index.js'
 import { open } from '../helpers/land.mjs'
 import bench from '../lands/benches/stances.js'
 
@@ -23,6 +24,11 @@ class Frame {
     for (let row = y; row < y + h; row++)
       this.pixels.fill(ink, row * this.width + x, row * this.width + x + w)
   }
+}
+// The roll reads her picture back: black and white with nothing between them.
+Frame.prototype.getImageData = function () {
+  const colors = [0, 0xff000000, 0xffffffff, 0xff808080]
+  return { data: Uint32Array.from(this.pixels, (ink) => colors[ink]) }
 }
 const original = globalThis.OffscreenCanvas
 before(() => (globalThis.OffscreenCanvas = Frame))
@@ -191,6 +197,22 @@ test('Her hands are told in world pixels, mirrored with her and turned over with
   assert.equal(hands(her.h).load.y - her.h.y, her.h.y - load.y - 1)
 })
 
+test('Turned over, her hair comes after her and settles, with reduced motion it is where it belongs', () => {
+  const pictures = (still) => {
+    const her = watch({ ...floor, still })
+    her.film('', 10)
+    const before = her.look()
+    her.h.turned = true
+    return { before, shown: Array.from({ length: 90 }, () => her.look()) }
+  }
+  const { before, shown } = pictures(false)
+  // Four drawings of the roll, then the hair by itself, and in the end the picture she always has.
+  assert.ok(new Set(shown).size >= 9)
+  assert.ok(shown[24] !== before && shown.at(-1) === before)
+  const calm = pictures(true)
+  assert.ok(calm.shown.every((one) => one === calm.before))
+})
+
 test('Wound back, the tape shows what was shown before, last first', () => {
   const her = watch({ x: 60300, y: 6676 })
   const shown = []
@@ -213,4 +235,15 @@ test('A gesture asked for by a rule plays once and ends in her ordinary picture'
   const pictures = her.film('', 120)
   assert.ok(new Set(pictures).size >= 3)
   assert.ok(pictures.at(-1) === her.base)
+})
+
+test('Reaching for the ring of an outline she stays whole', () => {
+  const her = watch(floor)
+  const lines = [[[0, 0], [20, 0]]] // prettier-ignore
+  her.w.add(her.land, { ...outline({ id: 'line', lines, ring: [6, -8] }), x: her.h.x, y: her.h.y })
+  her.film('', 20)
+  const pictures = [her.look('operate'), ...her.film('', 40)].filter((one) => one !== her.base)
+  assert.ok(pictures.length > 10)
+  const inked = pictures.map(({ pixels }) => pixels.filter(Boolean).length)
+  for (const one of inked) assert.ok(one > 0.8 * Math.max(...inked), 'a part of her is missing')
 })

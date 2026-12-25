@@ -1,6 +1,7 @@
+import { seedOf } from '../../numbers.js'
 import { speck } from '../../paint/raster.js'
 import { drop } from './mouths.js'
-import { upended } from '../loads/side.js'
+import { upended } from '../../paint/upended.js'
 
 // What all animals share: a clock of their own, ears, a little fear and the sense
 // of how near she is and how she moves. Each animal only says what it does with it.
@@ -14,12 +15,6 @@ import { upended } from '../loads/side.js'
 //           draws that itself says `turns: true`
 /** What frightens everybody. */
 export const startling = new Set(['thud', 'crack', 'roar', 'pop'])
-
-const seedOf = (text) => {
-  let n = 7
-  for (const char of text) n = (n * 31 + char.charCodeAt(0)) % 2147483647
-  return n
-}
 
 /**
  * An animal's kind. `start`, `step`, `hear` and `paint` are its own; the rest is taken care of. `alarms(h)`

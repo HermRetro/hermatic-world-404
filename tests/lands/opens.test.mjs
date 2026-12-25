@@ -7,6 +7,7 @@ import { hatch } from '../../src/lands/kit/parts/gates/hatch.js'
 import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
+import { ride } from '../../src/lands/kit/parts/rides/ride.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
 import { listener } from '../../src/lands/kit/parts/tapes/listener.js'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
@@ -67,6 +68,25 @@ const beyond = [32, 17]
 /** Whether she got to the other half. */
 const across = ({ land, reached }) => reached[beyond[1] * land.sheet.cols + beyond[0]] === 1
 
+test('She comes into a land that remembers something, or is on another channel', () => {
+  // It fills the gap in the wall until the land remembers how it is opened, or something is different in it.
+  const kind = {
+    box: (it) =>
+      it.land.kept.way || it.land.state.channel === 2
+        ? null
+        : { left: it.x - 16, right: it.x + 16, top: it.y - 304, bottom: it.y },
+  }
+  const room = {
+    at: [0, 0],
+    map: map([24, 17, 'a']),
+    things: { a: { kind, id: 'bars', dx: 8, w: 32, h: 304 } },
+  }
+  const def = land([room], { look, fresh: { way: '' } })
+  assert.ok(!across(explore(def)))
+  assert.ok(across(explore(def, { kept: { way: 'the bell' } })))
+  assert.ok(across(explore(def, { change: { channel: 2 } })))
+})
+
 test('A trapdoor that waits for what its own handle sets is opened', () => {
   const flaps = hatch({ when: 'own', wide: 4 })
   const floor = [14, 15].map((row) => [1, row, '#'.repeat(20) + '....' + '#'.repeat(14)])
@@ -122,6 +142,51 @@ test('She carries what a plate waits for, and says what is only open while she s
   assert.deepEqual([...alone.held.keys()], ['way'])
 })
 
+test('With the handheld a ladder of the old page leads into an attic that is open today', () => {
+  // The floor of the attic is ten squares over hers, and the ladder ends in the air beside it.
+  const rung = (row) => ({ at: [12, row], map: '|' })
+  const then = Array.from({ length: 11 }, (_, n) => rung(6 + n))
+  const attic = map([15, 7, '#'.repeat(12)])
+  const walk = (gear, more) => {
+    const { nodes, lost } = explore(one(attic, {}, more), { gear })
+    const up = nodes.filter(({ x, y }) => x > 80000 + 15 * 16 && y < 6404 + 7 * 16 + 1)
+    return { today: up.some(({ old }) => !old), old: up.some(({ old }) => old), lost: lost.length }
+  }
+  assert.deepEqual(walk([], { then }), { today: false, old: false, lost: 0 })
+  assert.deepEqual(walk(['handheld']), { today: false, old: false, lost: 0 })
+  assert.equal(walk(['handheld'], { then }).today, true)
+})
+
+test('The screen is a way back out of a room that is walled up today', () => {
+  const cell = [...Array(8).keys()].map((n) => [20, 10 + n, '#......#'])
+  const roof = [20, 9, '########']
+  const out = { then: [{ at: [20, 15], map: '.\n.\n.' }] }
+  const from = [80000 + 23 * 16, 6404 + 18 * 16 - 2]
+  const walk = (gear) => explore(one(map(roof, ...cell), {}, out), { gear, from })
+  const outside = ({ nodes }) => nodes.some(({ x, old }) => !old && x < 80000 + 18 * 16)
+  assert.equal(outside(walk([])), false)
+  const seen = walk(['handheld'])
+  assert.equal(outside(seen), true)
+  assert.deepEqual(
+    seen.lost.map(({ x, y }) => [x, y]),
+    [],
+  )
+})
+
+test('She gets off a ride at a ledge on its way that no leap reaches', () => {
+  const cart = ride({ w: 40, h: 20, paint() {} })
+  const upon = (options) => {
+    const { nodes, lost } = explore(
+      one(map([18, 13, '#####'], [10, 17, 'c']), { c: cart({ id: 'cart', to: [20, 0], ...options }) }),
+    )
+    assert.deepEqual(lost, [])
+    return nodes.some(({ x, y }) => y === 6404 + 13 * 16 && x > 80000 + 18 * 16 && x < 80000 + 23 * 16)
+  }
+  assert.ok(!upon({}))
+  assert.ok(upon({ halfway: [10, -5] }))
+  assert.ok(!upon({ halfway: { x: 80000 + 20.5 * 16, y: 6404 + 13 * 16, when: 'never' } }))
+})
+
 test('A listener has a word beside E and no list of things to say, and hears the console', () => {
   const ear = listener({ id: 'ear', tune: 'ember', look: 'horn', sets: 'way' })
   const things = { g: gate({ id: 'gate', when: 'way', tall: 3 }), e: ear }
@@ -143,4 +208,48 @@ test('A door that is barred on its other side stays shut for whoever comes creep
   }
   assert.ok(Math.max(...far(17)) < 20)
   assert.ok(Math.min(...far(24)) < 18)
+})
+
+test('A door that opens for a mouse is no way for her', () => {
+  // The door is barred on her side, and the mouse runs to and fro through it.
+  const mouse = {
+    paint() {},
+    step(it, w) {
+      it.x = it.homeX + 60 * Math.sin(w.time * 2)
+      const flap = it.land.things.find((other) => other.name === 'flap')
+      if (Math.abs(it.x - flap.x) < 20) flap.kind.admit(flap, w, it)
+    },
+  }
+  const room = halves(...[15, 16].map((row) => [24, row, '..']), [24, 17, 'd.'])
+  const def = one(room, {
+    d: [door({ id: 'flap', side: 'right' }), { kind: mouse, id: 'mouse', free: true }],
+  })
+  const result = explore(def)
+  assert.ok(!across(result))
+  // Whatever is only there to be looked at is not among what she has missed.
+  assert.deepEqual(names(result), [])
+})
+
+test('What is only there to be looked at is not called out of reach', () => {
+  const lantern = { paint() {}, light: (it) => ({ x: it.x, y: it.y, radius: 60 }) }
+  const high = [20, 4]
+  const def = (more) =>
+    one(map([...high, 'a'], [19, 5, '====']), { a: { kind: lantern, id: 'high', free: true, ...more } })
+  assert.deepEqual(names(explore(def())), [])
+  for (const more of [{ sets: 'seen' }, { id: 'girl:try' }, { kind: { use() {} } }])
+    assert.equal(explore(def(more)).missed.length, 1)
+})
+
+test('What has no word for her where she stands is not taken for solved', () => {
+  // A bolt over the way, with a word only for whoever stands above it.
+  const bolt = (word) => ({
+    kind: { paint() {}, use() {}, prompt: (it, w) => (word || w.hero.y < it.y - 8 ? 'Open' : null) },
+    sets: 'way',
+  })
+  const room = halves([24, 15, '..'], [24, 16, '..'], [24, 17, 'g.'], [6, 17, 'b'])
+  const things = (word) => ({ g: gate({ id: 'gate', when: 'way', tall: 3 }), b: bolt(word) })
+  const known = explore(one(room, things(true)))
+  assert.deepEqual([across(known), [...known.granted.keys()]], [true, ['way']])
+  const dumb = explore(one(room, things(false)))
+  assert.deepEqual([across(dumb), [...dumb.granted.keys()]], [false, []])
 })

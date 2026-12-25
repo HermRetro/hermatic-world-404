@@ -1,4 +1,4 @@
-import { sense } from '../body.js'
+import { sense } from '../sense.js'
 
 // Where things that move together end, and what they run into.
 const R = Math.round

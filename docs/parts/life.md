@@ -17,7 +17,7 @@ Contents: [people](#people), [animals](#animals), [behind and in front](#behind-
 ## People
 
 ```js
-import { person, letterFor, keepsakeFor, bagOf, handOver } from '../kit/parts/people.js'
+import { person, letterFor, keepsakeFor, bagOf, handOver } from '../kit/parts/folk/person.js'
 import { folk } from '../kit/parts/folk/folk.js'
 ```
 
@@ -70,7 +70,7 @@ A beat is a text, a list of texts for one E after another, or an object. In a li
 | `hour`                                     | 2      | `[22, 5]`                                                                                                             |
 | `again`                                    | 1      | after so many talks                                                                                                   |
 
-`say` (or `line`, a name in the land's `texts`) is the text. These happen once it was heard to the end: `sets` (kept, unless `keep: false`), `gives`, `feels`, `then(w, it)`. `gives` is a name with a colon (`'item:flag'`, added to the save), the name of a tool, a paper with `leaves`, or a thing, which lies down at her feet. After loading a thing lies beside the giver again, unless she gave it to somebody or put it into a `rest` that keeps it, in whatever land. `hail: true` they say it themselves when she is within 96 px; `once: true` never again.
+`say` (or `line`, a name in the land's `texts`) is the text. These happen once it was heard to the end: `sets` (kept, unless `keep: false`), `gives`, `feels`, `then(w, it)`. `gives` is a name with a colon (`'item:flag'`, added to the save), the name of a tool, a paper with `leaves`, or a thing, which lies down at her feet. After loading a thing lies beside the giver again, unless she gave it to somebody or put it into a `rest` that keeps it, in whatever land. `hail: true` they say it themselves when she comes within 96 px, `hail: 'now'` also as soon as it holds while she is there already; `once: true` never again.
 
 All conditions of a beat have to hold. Of the beats not said yet the heaviest comes first, then the first in the list. When all was said the oldest comes again, but never the same twice within 25 s: then they only nod. She can leave in the middle; what hangs on the beat then waits until it was heard. An unknown word in a beat throws when the land is read.
 
@@ -537,7 +537,7 @@ export default far.withBackdrop(land, {
 | `drift`, `rise` | `0`        | pixels a second to the side, or `(w, t) => pixels` gone so far; how much it follows her up and down                                                                                        |
 | `sways(w, t)`   | none       | pixels up and down                                                                                                                                                                         |
 
-Everything of an actor's place is in **world pixels** (`x`, `y`, `hint`, `to`, `from`), as if it stood in the land. Four full layers in a room are the most a phone should paint. `backdrop(plan)` gives the same as `{ start, step, paint, front }` for a land that calls them itself.
+Everything of an actor's place is in **world pixels** (`x`, `y`, `hint`, `to`, `from`), as if it stood in the land. Four full layers in a room are the most a phone should paint. `backdrop(plan)` gives the same as `{ start, step, paint, front }` for a land that calls them itself. So on a far layer it moves with that layer: at `depth: 0.8` a column more to the right is only 3 px more in the picture.
 
 ### Layers
 
@@ -592,7 +592,7 @@ Always there: `sleeper eyes copycat wanderer lanternFar perchers flock gardener 
 
 ### `copycat`
 
-`far.copycat({ on, x, span: 90, late: 0.5, until: 26, hint })`: does what she does, half a second late.
+`far.copycat({ on, x, span: 90, late: 0.5, until: 26, hint })`: does what she does, half a second late. With `late: 0` it is a reflection. With `wall: 1` it stands on a wall to its left, with `-1` on one to its right, and goes up and down there; give it a `y`.
 
 ### `wanderer`
 
@@ -830,7 +830,7 @@ at(70, 73, note({ id: 'page:nell-1', lies: 'pinned' })),
 
 ### `journal`
 
-`journal(id, { title, look, pages: { first: 'Text.' } })` gives papers by name, to be laid down with `note(log.first)`. Their ids are `<journal>-<name>`. In her book they are bound together as soon as she has one. Call it once, outside the land.
+`journal(id, { title, look, pages: { first: 'Text.' } })` gives papers by name, to be laid down with `note(log.first)`. Their ids are `<journal>-<name>`. In her book they are bound together as soon as she has one. Call it once, outside the land. A page that somebody goes on writing on is `(w) => leaves`.
 
 `paperOf(id)` is a paper by its id, `has(w, id)` whether she has read it, `collected(w)` all of them.
 
@@ -942,7 +942,7 @@ at(88, 75, girlThen({ id: 'girl:guide', does: 'look' })),
 
 `done(w, it, { x, y, sets })` in a part of your own: something is finished for good. One ring, one sound, the animals near it look up. Paint it changed by `w.kept(it)`. Kept; a second call does nothing and returns false. Needs an `id`.
 
-`ring(w, land, x, y, { from: 5, to: 46, lasts: 0.9 })` in `rings.js` is the ring alone. For notes to hear take `w.play`, see [look-and-sound](look-and-sound.md); `note` in `rings.js` is an older one.
+`ring(w, land, x, y, { from: 5, to: 46, lasts: 0.9 })` in `kit/ring.js` is the ring alone. For notes to hear take `w.play`, see [look-and-sound](look-and-sound.md).
 
 ## Rides
 
@@ -958,13 +958,15 @@ A ride carries her along a line through the space in between. It waits where it 
 | `from`           | its square      | another start                                                                                                                                                                            |
 | `far`            | `false`         | waits at the other end at first                                                                                                                                                          |
 | `when`           | always          | stuck until then                                                                                                                                                                         |
-| `halfway`        | none            | `[right, down]`: a ledge where she can jump off and call it again                                                                                                                        |
+| `halfway`        | none            | `[right, down]`: a ledge where she can jump off and call it again; as `{ x, y, when }` only there once its signals are on                                                                |
+| `held`           | none            | a signal: until then it stays at its first end and does not come when she rings; on for good once she has set out from there                                                             |
 | `sets`           | none            | once she has ridden from one end to the other, kept                                                                                                                                      |
 | `into`           | none            | the land its other end lies in                                                                                                                                                           |
-| `bore`           | `true`          | `false` draws no tunnel                                                                                                                                                                  |
+| `bore`           | `true`          | the tunnel goes through whatever it crosses, houses as well; `false` draws none                                                                                                          |
+| `trestles`       | 58 or 66        | pixels between what holds the rails of a `cart` or the trough of a `slide` or `flume` up in the open; `false` for none, where the land shows what does it                                |
 | `brisk`, `calls` | `1`, the ride's |                                                                                                                                                                                          |
 
-Without a key a ride goes at 0.6 of its speed: holding the way makes it faster, the other way turns it round, Jump lets go in the open. In rock it draws its own tunnel, so nobody has to dig one in the map. Both ends need floor and three open rows. Never past a [bolted](moving.md) gate: a ride ignores gates. `summon(it, 0)` or `(it, 1)` sends an empty one to an end. For a vehicle of your own see `ride` in `kit/ride.js`. With `even: true`, there or in the options of one ride, it keeps its full speed whether she pushes or not.
+Without a key a ride goes at 0.6 of its speed: holding the way makes it faster, the other way turns it round, Jump lets go in the open. In rock it draws its own tunnel, so nobody has to dig one in the map. Both ends need floor and three open rows. Never past a [bolted](moving.md) gate: a ride ignores gates. `summon(it, 0)` or `(it, 1)` sends an empty one to an end. For a vehicle of your own see `ride` in `kit/parts/rides/ride.js`. With `even: true`, there or in the options of one ride, it keeps its full speed whether she pushes or not.
 
 | wanted                                  | take                                                                                                                           |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -973,6 +975,8 @@ Without a key a ride goes at 0.6 of its speed: holding the way makes it faster, 
 | only down                               | `slide`, `flume`                                                                                                               |
 
 From `tube` and `tunnel` she cannot jump off on the way.
+
+For a vehicle of your own, `ride` in `kit/parts/rides/ride.js` lists every hook of a drawing. Among them: `ledge(b, halt, it, w, t)` draws what stands at a halfway instead of the post with a lamp, `bore.look` says what it is dug through (`materials` and `back`), `atop: true` draws the vehicle before the old doors and arches of the road, and whoever writes one of `it.halts` into `it.trip.stopAt` has it stop there and let her off.
 
 ### `cart`
 

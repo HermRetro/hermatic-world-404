@@ -10,7 +10,7 @@ export function map(...drawn) {
 }
 /** A land by the name of `try`, whose upper left corner is 80000,6404. */
 export const land = (rooms, more) => ({ id: 'try', at: [80000, 6404], rooms, ...more })
-/** The same with one room. */
-export const one = (text, things, more) => land([{ at: [0, 0], map: text, things, ...more }])
+/** The same with one room. `rest` is what the land says besides. */
+export const one = (text, things, more, rest) => land([{ at: [0, 0], map: text, things, ...more }], rest)
 /** A kind that does nothing. */
 export const lamp = { paint() {} }

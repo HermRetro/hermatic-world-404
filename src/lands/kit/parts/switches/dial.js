@@ -1,5 +1,6 @@
 import { ink, peach } from '../../../../art/brush.js'
-import { looks, sheet, shelf, pilot, casing, toward } from '../machinery.js'
+import { looks, sheet, shelf, pilot, casing } from '../movers/machinery.js'
+import { toward } from '../../numbers.js'
 import { picture } from './pictures.js'
 import { prompts } from '../../../words.js'
 

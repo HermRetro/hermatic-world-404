@@ -1,4 +1,4 @@
-import { ink, plum, violet, rose, red, peach, cream } from '../../../art/brush.js'
+import { ink, plum, rose, peach } from '../../../art/brush.js'
 
 // Boards, ropes, ladders and thorns in the hand the old trails were drawn in.
 // A shelf is never left hanging in the air: it is bracketed to a wall, propped
@@ -92,7 +92,11 @@ export function fittings({
       // nothing below either, the land has to paint what carries them.
       if (roof && (above <= below + 3 || below > 9 || !floor))
         sling(b, stand, y - (above - 1) * 16 - (shelf ? 8 : 4), y + 2, cord)
-      else if (floor) post(b, stand, y + 6, y + below * 16 + 5, prop[0], prop[1])
+      else if (floor) {
+        // Natural ground is never quite where its squares are, so a post goes down into it. What is built is flat.
+        const deep = s.matter(0, below).soft ? 5 : 0
+        post(b, stand, y + 6, y + below * 16 + deep, prop[0], prop[1])
+      }
     }
     b.d(rim, l, y, 16, 1)
   }
@@ -238,5 +242,3 @@ const deepIn = (s) => {
     if (s.open(x, y)) return false
   return true
 }
-
-export const inks = { ink, plum, violet, rose, red, peach, cream }

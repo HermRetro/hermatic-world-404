@@ -3,6 +3,19 @@ import { hit, grit, breath, tone, bell, row, tune, click, keyOf } from './shapes
 
 export const hands = {
   voices: {
+    headphones: ({ r }) => [
+      breath(870 + r() * 190, 0.18, 0.039, { to: 1650 }),
+      hit(316, 0.064, 0.065, { delay: 0.056, to: 192 }),
+      grit(1740, 0.037, 0.032, { delay: 0.061 }),
+      { hz: 147, to: 139, attack: 0.03, duration: 0.33, gain: 0.011 },
+    ],
+    pads: () => [breath(1200, 0.23, 0.04, { to: 490 }), hit(194, 0.07, 0.05, { delay: 0.115 })],
+    umbrella: () => [
+      breath(410, 0.22, 0.072, { to: 1050 }),
+      hit(157, 0.18, 0.068, { delay: 0.032 }),
+      grit(1760, 0.07, 0.026, { delay: 0.07 }),
+    ],
+    'fold-up': () => [breath(1540, 0.26, 0.035, { to: 480 }), click(1180, 0.025)],
     operate: () => [hit(210, 0.07, 0.06, { wave: 'triangle' }), click(1700, 0.045)],
     lift: () => [breath(900, 0.16, 0.022, { to: 1500 }), hit(180, 0.08, 0.035, { to: 235 })],
     drop: () => [hit(122, 0.13, 0.085, { to: 60 }), grit(620, 0.07, 0.035)],
@@ -12,26 +25,22 @@ export const hands = {
       ...row(3, 0.06, () => grit(3000 + r() * 1500, 0.02, 0.025, { band: 3, delay: 0.08 })),
       { ...tone(keyOf(3), 0.7, 0.035, { wave: 'triangle' }), delay: 0.1 },
     ],
-    camp: () => tune([-5, -3, -2, 0], 0.15, 0.8, 0.055),
+    camp: ({ r }) => [breath(620, 0.37, 0.042), grit(1850 + r() * 450, 0.053, 0.039, { delay: 0.18 })],
     gear: () => [
       ...tune([0, 3, 2, 1, 5], 0.19, 0.5, 0.07),
       ...bell(keyOf(5), 2.4, 0.045).map((one) => ({ ...one, delay: 0.76 })),
       tone(keyOf(-5), 1.8, 0.06, { delay: 0.76, attack: 0.05 }),
     ],
-    found: () => tune([2, 5, 7], 0.1, 0.42, 0.06),
-    secret: () => [
-      ...tune([0, 3, 7], 0.146, 0.9, 0.05),
-      ...bell(keyOf(10), 1.8, 0.02).map((one) => ({ ...one, delay: 0.44 })),
-    ],
+    found: () => [click(1200, 0.046), hit(245, 0.098, 0.066, { delay: 0.03 })],
+    secret: () => [breath(580, 0.48, 0.05, { to: 1750 }), grit(2300, 0.075, 0.023, { delay: 0.32 })],
     // A loose square falls into its hole: two edges meet, then its note joins in.
     square: ({ n }) => [
       grit(2600, 0.02, 0.06, { band: 3 }),
       hit(196, 0.07, 0.09, { wave: 'square', cutoff: 1400, to: 147 }),
       grit(1300, 0.03, 0.05, { delay: 0.075, band: 3 }),
       ...bell(keyOf(n), 1.9, 0.055).map((one) => ({ ...one, delay: 0.1 })),
-      ...bell(keyOf(n + 3), 1.7, 0.035).map((one) => ({ ...one, delay: 0.25 })),
     ],
-    mend: () => tune([0, 2, 3, 5, 7], 0.075, 0.6, 0.045, { cutoff: 5200 }),
+    mend: () => [hit(156, 0.12, 0.071), grit(1320, 0.04, 0.041, { delay: 0.063 })],
     read: ({ r }) => [breath(3100 + r() * 500, 0.22, 0.024), breath(1500, 0.12, 0.016)],
     leaf: ({ r }) => [breath(2500 + r() * 900, 0.18, 0.028, { to: 4200 }), click(1500, 0.012)],
     ride: () => [...tune([-3, 0, 3], 0.11, 0.42, 0.055), hit(92, 0.2, 0.06, { to: 55 })],
@@ -66,13 +75,17 @@ export const hands = {
         { wave: 'triangle', hz: 210, to: 1050, duration: time, gain: 0.04, attack: 0.05, cutoff: 2600 },
         breath(1500, time, 0.028, { to: 3400 }),
         ...row(Math.min(count, 12), time / Math.min(count, 12), (i) => ({
-          ...tone(keyOf(3 + ((i * 3) % 7)), 0.04, 0.022, { wave: 'square', cutoff: 2400 }),
+          ...grit(920 + i * 100, 0.04, 0.032),
         })),
         hit(180, 0.06, 0.07, { wave: 'triangle', delay: time }),
       ]
     },
     cartridge: () => [click(1700, 0.045), hit(240, 0.04, 0.045, { wave: 'triangle', delay: 0.045 })],
-    screen: () => tune([5, 7], 0.05, 0.09, 0.018, { wave: 'square', cutoff: 1500 }),
+    screen: () => [
+      click(920, 0.034),
+      ...tune([5, 7], 0.05, 0.09, 0.018, { wave: 'square', cutoff: 1500 }),
+      tone(50, 0.72, 0.012, { attack: 0.125 }),
+    ],
     'screen-off': () => tune([7, 5], 0.05, 0.09, 0.016, { wave: 'square', cutoff: 1300 }),
     'screen-stuck': () => tune([0, 0], 0.09, 0.06, 0.028, { wave: 'square', cutoff: 800 }),
     recorded: () => [

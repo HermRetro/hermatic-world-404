@@ -55,7 +55,7 @@ const wicker = art.sprite(30, 18, (b) => {
 })
 
 /** Where the basket stands: beside the pole, on whatever ground there is. */
-export function landing(place, w) {
+function landing(place, w) {
   const [dx, dy] = place.set
   const x = R(place.x + dx * size)
   const y = R(place.y + dy * size)
@@ -71,7 +71,7 @@ function ropes(b, x, y, top, half) {
   }
 }
 
-export const balloon = carKind({
+export const ferryBalloon = carKind({
   net: 'balloon',
   word: prompts.climbIn,
   w: 30,
@@ -150,6 +150,6 @@ export const balloon = carKind({
     b.d('#a9a2c0', x + 15, y - 14, 3, 4)
     b.d(rose, x - 12, y - 1, 25, 1)
     wisps(b, x, y, car.veil, w.reduced ? 0 : car.roll, w.hour())
-    if (car.trip?.stage === 'choose') showRow(b, car.trip.row, w, x, y - balloon.art.row)
+    if (car.trip?.stage === 'choose') showRow(b, car.trip.row, w, x, y - ferryBalloon.art.row)
   },
 })

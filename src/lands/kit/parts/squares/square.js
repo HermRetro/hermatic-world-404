@@ -1,7 +1,6 @@
+import { size } from '../../tiles.js'
 import { speck } from '../../paint/raster.js'
 import { kind } from './kind.js'
-
-const side = 16
 
 const noteOf = (id = '') => Math.floor(speck(id.length, id.charCodeAt(id.length - 1) || 0, 88) * 5)
 
@@ -31,8 +30,8 @@ const noteOf = (id = '') => Math.floor(speck(id.length, id.charCodeAt(id.length 
  */
 export const square = ({ art, from = art ? undefined : 'grass', ...own }) => ({
   kind,
-  w: side,
-  h: side,
+  w: size,
+  h: size,
   weight: 0.5,
   roam: own.place ? 0 : 40,
   note: noteOf(own.id ?? art),

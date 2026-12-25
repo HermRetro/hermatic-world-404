@@ -1,6 +1,7 @@
 import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
-import { looks, bar, span, toward, spring as settle } from '../machinery.js'
+import { looks, bar, span, spring as settle } from '../movers/machinery.js'
+import { toward } from '../../numbers.js'
 
 const R = Math.round
 const mint = '#86ffdc'

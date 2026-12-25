@@ -22,7 +22,7 @@ import * as fallen from '../../../src/lands/kit/parts/oddities/fallen.js'
 import { gapFall, squareLamp } from '../../../src/lands/kit/parts/oddities/light.js'
 import * as shadows from '../../../src/lands/kit/parts/oddities/shadows.js'
 import * as signs from '../../../src/lands/kit/parts/oddities/signs.js'
-import * as weather from '../../../src/lands/kit/parts/oddities/weather.js'
+import * as weather from '../../../src/lands/kit/parts/oddities/stuck.js'
 
 // What docs/parts/strange.md shows, in the same words: a long hall with every example in it, below it a
 // room for each recipe, and at the bottom a hall without an end. The test holds the guide to this file.

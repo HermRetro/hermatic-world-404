@@ -6,7 +6,7 @@ import test from 'node:test'
 import { at } from '../../src/lands/kit/place.js'
 import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { places } from '../../src/lands/places.js'
-import { through, waysOf } from '../../tools/lands/through.mjs'
+import { plainly, shortcomings, through, waysOf } from '../../tools/lands/through.mjs'
 
 // Three rooms in a row, no higher than a corridor. A gate closes the second, another one the third. She comes
 // in so far from the first gate that nothing of it is near her there.
@@ -51,6 +51,26 @@ test('What nobody said is named: the rooms behind it, the signal, the deed that 
     'something waits for these, and nothing she did has set them: try/clock',
   ])
   assert.ok(wrong([clock]).includes('never does the clock: she never comes to 70,17'))
+})
+
+test('A great square has one name, that of its signal', () => {
+  const names = ['great square:still', 'on:road/home-still', 'road/home-still', 'gear:cable']
+  assert.deepEqual(names.map(plainly), [...Array(3).fill('road/home-still'), 'gear:cable'])
+  const nothing = {
+    land: { left: 0, top: 0, sheet: { cols: 1 } },
+    brushed: [],
+    had: [],
+    needs: new Map(),
+  }
+  const walk = { ...nothing, signals: [], rooms: [], undone: [], blocked: [] }
+  const never = (won, found) =>
+    shortcomings({ def: { ...def, id: 'still' }, source: '' }, { ...walk, won }, found).find((text) =>
+      text.includes('road/home-still'),
+    )
+  assert.ok(never([]))
+  assert.equal(never(['road/home-still']), undefined)
+  // From an earlier visit, as the save has it.
+  assert.equal(never([], ['on:road/home-still']), undefined)
 })
 
 test('Every line in tests/lands/ways says where she stands, and what is so afterwards', async () => {
