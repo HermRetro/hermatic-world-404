@@ -27,8 +27,9 @@ export function landView() {
   const cells = painted()
   const night = darkness()
   const dim = shaded()
-  // What has shone in the picture behind her, for what is painted before her.
+  // What has shone in the picture behind her, and the colour of its dark, for what is painted before her.
   let lights = []
+  let color
   const wrong = screens()
   const pools = new WeakMap()
   let world = null
@@ -216,7 +217,8 @@ export function landView() {
       wrong(ctx, g, view, scenes, things)
       // A little of the room answers her wherever she is.
       lights = [{ x: g.hero.x - ox, y: g.hero.y - 18 - oy, radius: 40, power: 0.5 }, ...shining(ctx)]
-      if (w.dark > 0.02) night(ctx, lights, w.dark, w.landOf(g.hero.x, g.hero.y - 10)?.look?.dark)
+      color = w.landOf(g.hero.x, g.hero.y - 10)?.look?.dark
+      if (w.dark > 0.02) night(ctx, lights, w.dark, color)
       ctx.save()
       ctx.translate(-ox, -oy)
       w.gear.shine(b, t, ctx)
@@ -231,7 +233,7 @@ export function landView() {
       const b = brush(ctx)
       // Leaves and posts before her go with the place when a cloud or a tunnel takes it away.
       const clear = 1 - (g.hero.ride?.cover ?? 0)
-      const shade = (paint) => dim(ctx, view, { lights, dark: w.dark }, paint)
+      const shade = (paint) => dim(ctx, view, { lights, dark: w.dark, color }, paint)
       for (const it of near(w, view)) {
         const { kind } = it
         if (!kind.near || !(it.trip || clear)) continue

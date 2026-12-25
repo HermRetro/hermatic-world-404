@@ -6,11 +6,11 @@ import { darkness } from './dark.js'
 // dark room as by day, it is painted on a sheet of its own, and the same night with the same holes falls on that.
 // What shines there itself makes its own hole.
 
-/** `(ctx, view, { lights, dark }, paint)`: paints with `paint(ctx)`, and darkens nothing but what that has drawn. */
+/** `(ctx, view, { lights, dark, color }, paint)`: paints with `paint(ctx)`, and darkens nothing but what that has drawn. */
 export function shaded() {
   const night = darkness()
   let sheet
-  return (ctx, { ox, oy }, { lights, dark }, paint) => {
+  return (ctx, { ox, oy }, { lights, dark, color }, paint) => {
     if (dark <= 0.02) return paint(ctx)
     const { width, height } = ctx.canvas
     if (sheet?.width !== width || sheet.height !== height) sheet = canvas(width, height)
@@ -24,7 +24,7 @@ export function shaded() {
     paint(own)
     own.restore()
     own.globalCompositeOperation = 'source-atop'
-    night(own, [...lights, ...lit], dark)
+    night(own, [...lights, ...lit], dark, color)
     own.globalCompositeOperation = 'source-over'
     ctx.drawImage(sheet, ox, oy)
     shining(ctx).push(...lit)
