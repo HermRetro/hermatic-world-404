@@ -19,7 +19,7 @@ const tail = (d) => 1 + 31 * ease(d / 84) ** 1.2
 
 const leftOf = (it) => R(it.x) - long / 2
 const noseOf = (it, way = it.way) => it.x + (way * long) / 2
-const groundAt = (it, x) => it.bed[Math.max(0, Math.min(it.bed.length - 1, x - it.from))]
+const groundAt = (it, x) => it.bed[Math.max(0, Math.min(it.bed.length - 1, R(x) - it.from))]
 
 function heightAt(it, x) {
   const u = x - leftOf(it)

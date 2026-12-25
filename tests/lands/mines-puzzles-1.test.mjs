@@ -761,3 +761,10 @@ test('From below the bucket always comes, and afterwards the hatch is free for g
   assert.deepEqual(later.ends(), [12, 26])
   assert.ok(later.hatch() && ends())
 })
+
+test('Its back has a height between two pixels as well', () => {
+  const { thing, w } = begin(26, 74)
+  const it = thing('old-one')
+  for (const by of [-90.4, -0.5, 0.2, 77.7])
+    assert.ok(Number.isFinite(it.kind.floor(it, it.x + by, w)), `${by} from its middle`)
+})
