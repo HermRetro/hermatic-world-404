@@ -8,6 +8,8 @@ const amber = 0xff9a51
 const jar = (radius = 70, cord = 20) => lamp({ look: 'lantern', color: amber, radius, cord })
 const candle = () => lamp({ look: 'candle', color: amber, radius: 60 })
 const moss = (radius) => glow({ look: 'moss', mood: 'calm', radius })
+// This moss grows on him and goes where his blanket goes.
+const onHim = (radius) => ({ ...moss(radius), him: true })
 
 const fires = [
   at(141, 14, campfire({ n: 1 })),
@@ -92,13 +94,13 @@ const glows = [
   at(27, 14, moss(60)),
   at(9, 13, moss(60)),
   at(2, 92, moss(70)),
-  at(25, 89, moss(60)),
-  at(37, 88, moss(70)),
+  at(25, 89, onHim(60)),
+  at(37, 88, onHim(70)),
   at(55, 85, moss(60)),
-  at(76, 89, moss(70)),
-  at(88, 88, moss(70)),
-  at(103, 90, moss(70)),
-  at(113, 89, moss(60)),
+  at(76, 89, onHim(70)),
+  at(88, 88, onHim(70)),
+  at(103, 90, onHim(70)),
+  at(113, 89, onHim(60)),
 ]
 
 export const furniture = [fires, lamps, glows]

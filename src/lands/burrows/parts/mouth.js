@@ -6,8 +6,9 @@ const R = Math.round
 // How far the middle of a root lies over the line her feet take.
 const middle = 14
 const thick = 11
-// Nobody goes through a root any faster.
+// The root carries her at the same speed whether she pushes on or not. Unpushed, a ride goes at 0.6.
 const pace = 320
+const pushed = ({ trip, way }) => trip.will * way > 0
 
 const skin = ['#a65d4a', '#7b4442', '#7b4442', '#54303f', '#54303f', '#35203a']
 
@@ -51,7 +52,7 @@ export const mouth = ride({
   pull: 0,
   run: 'rustle',
   stride: 60,
-  pace: (it) => pace / it.fast,
+  pace: (it) => pace / it.fast / (pushed(it) ? 1 : 0.6),
   depart: (it, w) => w.call('pop', it.x, it.y - middle, it),
   arrive: (it, w) => w.call('pop', it.x, it.y - middle, it),
   track(b, it, from, to, w) {
