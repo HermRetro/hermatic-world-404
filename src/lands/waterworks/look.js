@@ -1,3 +1,4 @@
+import { seams } from '../kit/paint/edges.js'
 import { growth } from '../kit/paint/fittings.js'
 import { hanging } from './look/hanging.js'
 import { pipes } from './look/inside.js'
@@ -7,10 +8,14 @@ import { back } from './look/walls.js'
 
 // A bath house under a lake: bottle green tiles and pale stone that gleam, brass, and light thrown up from
 // water. Only the towels are soft, and only lamps are warm.
+const natural = new Set([1, 4, 5])
 export const look = {
   materials,
   back,
+  air: false,
   passes: [
+    // Rock and sand lie over the edge of whatever was built into them.
+    seams({ over: (above, below) => natural.has(above) && !natural.has(below), edge: '#0a1222' }),
     pipes(),
     columns(),
     limed(),

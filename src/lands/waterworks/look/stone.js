@@ -10,6 +10,7 @@ const tones = (y) => (y > lime.nave ? wet : dry)
 
 // Pillars stand behind her every sixteen squares. The middle one carries the organ.
 const pillars = new Set([102, 119, 134])
+const piers = new Set([94, 105])
 const [head, foot] = [25, 60]
 
 function ringed(b, x, y, half, tall, c) {
@@ -19,32 +20,38 @@ function ringed(b, x, y, half, tall, c) {
   b.d(c.dark, x + R(half * 0.4), y + 1, R(half * 0.6), tall - 1)
 }
 
-/** One pillar, a square of its height at a time. */
+/** One square of a pillar whose shaft is twice `half` wide, with its rings, head and foot. */
+function shaft(b, s, x, half, { first, last, c }) {
+  const row = rowAt(s.y)
+  const { y } = s
+  b.d(c.edge, x - half - 1, y, 2 * half + 2, 16)
+  b.d(c.body, x - half, y, 2 * half, 16)
+  b.d(c.light, x - half + 2, y, 6, 16)
+  b.d(c.rim, x - half, y, 1, 16)
+  b.d(c.dark, x + half - 11, y, 11, 16)
+  // Fluted, and below the line full of barnacles.
+  for (const u of [-6, 0, 6]) b.d(c.dark, x + u, y, 1, 16)
+  if (c === wet)
+    for (let n = 0; n < 3; n++)
+      if (s.chance() < 0.4)
+        b.d(wet.rim, x - half + 4 + s.chance() * (2 * half - 8), y + s.chance() * 14, 2, 2)
+  if (row % 8 === 5) ringed(b, x, y + 4, half + 3, 6, c)
+  if (first) for (let n = 0; n < 5; n++) ringed(b, x, y + n * 5, 2 * half + 2 - n * 4, 5, c)
+  if (last) for (let n = 0; n < 3; n++) ringed(b, x, y + 3 + n * 5, half + 3 + n * 4, 5, c)
+}
+
+/** The pillars of the Nave, and the squat ones that carry its floor over the Crypt. */
 export function columns() {
   function pass(b, s, k) {
-    if (s.flags & k.solid || !(s.flags & k.air)) return
-    const col = colAt(s.x)
-    if (!pillars.has(col)) return
-    const row = rowAt(s.y)
-    if (row < 20 || row >= foot) return
-    const c = tones(s.y + 8)
-    const x = px(col + 1)
-    const { y } = s
-    b.d(c.edge, x - 17, y, 34, 16)
-    b.d(c.body, x - 16, y, 32, 16)
-    b.d(c.light, x - 14, y, 6, 16)
-    b.d(c.rim, x - 16, y, 1, 16)
-    b.d(c.dark, x + 5, y, 11, 16)
-    // Fluted, and below the line full of barnacles.
-    for (const u of [-6, 0, 6]) b.d(c.dark, x + u, y, 1, 16)
-    if (c === wet)
-      for (let n = 0; n < 3; n++)
-        if (s.chance() < 0.4) b.d(wet.rim, x - 12 + s.chance() * 24, y + s.chance() * 14, 2, 2)
-    if (row % 8 === 5) ringed(b, x, y + 4, 19, 6, c)
-    if (!s.open(0, -1) || row === head) {
-      for (let n = 0; n < 5; n++) ringed(b, x, y + n * 5, 34 - n * 4, 5, c)
+    if (s.flags & k.solid) return
+    const [col, row] = [colAt(s.x), rowAt(s.y)]
+    if (piers.has(col) && row > 62 && row < 74) {
+      const first = !s.open(0, -1)
+      shaft(b, s, px(col + 1), 20, { first, last: row === 73, c: wet })
     }
-    if (row === foot - 1) for (let n = 0; n < 3; n++) ringed(b, x, y + 3 + n * 5, 19 + n * 4, 5, c)
+    if (!(s.flags & k.air) || !pillars.has(col) || row < 20 || row >= foot) return
+    const first = !s.open(0, -1) || row === head
+    shaft(b, s, px(col + 1), 16, { first, last: row === foot - 1, c: tones(s.y + 8) })
   }
   pass.along = 2
   pass.across = 3

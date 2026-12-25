@@ -1,6 +1,7 @@
 import { at } from '../kit/place.js'
 import { hatch } from '../kit/parts/gates/hatch.js'
 import { flume, paddles, slide, tube, zip } from '../kit/parts/rides/index.js'
+import { cord } from '../kit/parts/switches/cord.js'
 import { moleStop } from '../kit/parts/travel/index.js'
 import { through } from './parts/chain.js'
 import { eyeDoor } from './parts/eyedoor.js'
@@ -19,6 +20,7 @@ const rides = [
   at(165, 4, flume({ id: 'flume', to: [[-7, 0.6], [-45, 2], [-81, 3, 2], [-86, 5, 2], [-90, 7]], when: 'pumped' })), // prettier-ignore
   // Laundry sticks in it until the pool runs over. Whoever comes from below pulls it out with the rope.
   at(6, 35, slide({ id: 'chute', to: [[0, 22, 3], [14, 33]], when: (w, it) => w.on(it.land, 'chute') || w.on(it.land, 'peg'), back: 'peg' })), // prettier-ignore
+  at(24, 63, cord({ id: 'peg', sets: 'peg', long: 3, keep: true, style: 'brass' })),
   at(74, 73, moleStop({ stop: 'waterworks', side: 1 })),
 ]
 

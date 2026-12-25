@@ -75,10 +75,16 @@ const kind = {
       row === null ? null : (topOf(it.land.row0 + row) + 3 - top) / tall,
     )
     // The frame is let into the wall and stays; the leaf goes back into it.
-    d(ink, x - 3, y - 2, wide + 6, tall + 4)
-    d(brass.base, x - 2, y - 1, wide + 4, tall + 2)
+    for (const [u, v, w1, h1] of [
+      [x - 3, y - 2, wide + 6, 4],
+      [x - 3, y + tall - 2, wide + 6, 4],
+      [x - 3, y - 2, 4, tall + 4],
+      [x + wide - 1, y - 2, 4, tall + 4],
+    ]) {
+      d(ink, u, v, w1, h1)
+      d(brass.base, u + 1, v + 1, w1 - 2, h1 - 2)
+    }
     d(brass.light, x - 2, y - 1, wide + 4, 1)
-    d('#0a1524', x + 1, y + 1, wide - 2, tall - 2)
     if (it.lies) {
       const long = Math.max(3, R((wide / 2 - 1) * (1 - open)))
       for (const [n, u] of [x + 1, x + wide - 1 - long].entries()) {

@@ -14,19 +14,20 @@ const lift = 130
 export const water = [
   vessel({
     id: 'baths',
-    parts: [[46, 13, 69, 19]],
+    parts: [[46, 13, 70, 19]],
     level: level('b'),
     marks: rows.b.slice(1),
     era: 'now',
   }),
   // Half full since anybody can remember.
-  vessel({ id: 'half', parts: [[72, 17, 75, 19]], level: 17, wave: 0.4 }),
+  vessel({ id: 'half', parts: [[71, 17, 75, 19]], level: 17, wave: 0.4 }),
   vessel({
     id: 'nave',
     parts: [
       [82, 37, 157, 59],
       [66, 37, 81, 52],
-      [72, 56, 81, 59],
+      [71, 56, 81, 59],
+      [158, 48, 158, 51],
     ],
     level: level('n'),
     marks: rows.n.slice(1),
@@ -36,7 +37,7 @@ export const water = [
     id: 'tank',
     parts: [
       [8, 37, 59, 59],
-      [60, 56, 69, 59],
+      [60, 56, 70, 59],
     ],
     level: level('t'),
     tone: old,

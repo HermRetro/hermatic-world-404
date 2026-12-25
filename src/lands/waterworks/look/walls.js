@@ -74,7 +74,7 @@ const plain = tiled(['#0f2734', '#13303e', '#183b49', '#1e4754'], 0, '#0b1f2c')
 // The Tank: the same tiles after years under water.
 // What light there is comes down in slanting bands through the floor of glass.
 const under = tiled(['#0b1f2c', '#0e2934', '#12343c', '#173f45'], lime.tank + 40, '#091824')
-const beam = ['#133843', '#184650', '#1f5560'].map((one) => tint(one))
+const beam = ['#1a4c52', '#246067', '#33777c'].map((one) => tint(one))
 const arches = arcaded(under, { from: 9, bay: 176, half: 60, spring: 47 }, [
   '#1d4f52',
   '#081724',
@@ -176,6 +176,8 @@ function wallAt(col, row) {
   return one
 }
 
+const post = ['#0a1a26', '#16414a', '#1f5c5f', '#5fb7a2'].map((one) => tint(one))
+
 export const back = {
   tone(x, y, gap) {
     const seen = windowAt(x, y)
@@ -184,6 +186,12 @@ export const back = {
     // The white line all round the Well and the room beside it.
     if (row === 67 && col > 122 && Math.abs(y - lime.well - 1.5 * Math.sin(x * 0.06)) < 2)
       return lined(x, y, gap)
-    return wallAt(col, row)(x, y, gap)
+    const own = wallAt(col, row)
+    // Where one wall ends beside another there stands a flat pillar of tiles.
+    const u = mod(x, 16)
+    const beside = u < 6 ? wallAt(col - 1, row) : u > 9 ? wallAt(col + 1, row) : own
+    if (beside === own) return own(x, y, gap)
+    const v = u < 6 ? u + 6 : u - 10
+    return mod(y - 4, 16) === 15 ? post[0] : post[v === 0 || v === 11 ? 0 : v === 1 ? 3 : v < 8 ? 2 : 1]
   },
 }
