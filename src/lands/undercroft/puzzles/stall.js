@@ -26,11 +26,23 @@ const caller = {
   },
 }
 
+// She cannot climb with the crate in her arms. Whoever drops it down a shaft finds it at its place again.
+const porter = {
+  always: true,
+  step(it, w) {
+    const box = (it.box ??= it.land.things.find((one) => one.name === 'tower-crate'))
+    const h = w.hero
+    if (!box || box === w.carried || Math.abs(box.homeY - box.y) < 32) return
+    if (Math.abs(box.x - h.x) > 380 || Math.abs(box.y - h.y) > 240) w.begin(box)
+  },
+}
+
 const lamps = [5, 14, 34, 53, 75, 87].map((col) => at(col, 35, oldLamp()))
 
 export const stall = [
   at(13, 72, greatBell({ id: 'bell', dx: -8 })),
   at(24, 72, crate({ id: 'tower-crate', era: 'now' })),
+  at(25, 72, { kind: porter, w: 1, h: 1, free: true }),
   at(60, 40, { kind: caller, id: 'called', w: 1, h: 1, free: true }),
   // Then
   at(56, 35, clothStall({ id: 'stall', when: '!supper' })),

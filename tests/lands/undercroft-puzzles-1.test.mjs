@@ -60,6 +60,17 @@ test('7: Knuckles, and a crate that is only set down, are not enough', () => {
   assert.ok(!down.w.carried && !down.on('supper'))
 })
 
+test('7: A crate that fell down the shaft lies in its place again when she is back', () => {
+  const world = play(23, 73, 'right:8 use:1 :10')
+  world.run('left', 400, () => world.h.y > at(0, 75).y)
+  world.more(':200 use:1 :100')
+  const crate = world.thing('tower-crate')
+  assert.ok(!world.w.carried && rowOf(crate.y) > 85, where(crate))
+  Object.assign(world.h, at(15, 73))
+  world.run('', 60)
+  assert.equal(where(crate), '24,73')
+})
+
 test('7: From the post office she comes as far as the stall, and at supper on past it', () => {
   const market = play(80, 36, 'use:40 use+left:600', screen)
   assert.equal(where(market.h), '60,36 then')

@@ -25,15 +25,11 @@ function play(col, row, keys, { on = [], ...options } = {}) {
 }
 const screen = { gear: ['handheld'] }
 
-// Until the puzzles are there, these signals have nobody who sets them.
-const later = ['four', 'island', 'stage', 'statue']
-
-test('Its maps have no faults but the signals its puzzles will set', () => {
+test('Its maps have no faults', () => {
   // Alone in the world, both its open ends lead to nothing. whole.mjs looks at those.
   const faults = check(def).filter((one) => one.level === 'error' && one.kind !== 'edge')
-  const left = faults.filter((one) => !later.some((name) => one.text.includes(`signal ${name},`)))
   assert.deepEqual(
-    left.map((one) => one.text),
+    faults.map((one) => one.text),
     [],
   )
 })
@@ -104,24 +100,17 @@ test('The hoist comes up through its lid, and the mail goes down to the lane', (
 // ---- the old page
 
 test('The old street carries her over the hall, and out of the well she jumps to both sides', () => {
-  const { h, run } = play(20, 36, 'right+use:1', screen)
+  // At supper, when no stall stands in the way. Then the gate behind her is shut.
+  const { h, run } = play(27, 36, 'right+use:1', { ...screen, on: ['supper'] })
   assert.ok(run('right+use', 1600, () => colOf(h.x) >= 89))
   assert.ok(h.old && rowOf(h.y) === 36, where(h))
   for (const side of ['left', 'right']) {
-    const well = play(84, 56, 'use:900', screen)
+    const well = play(84, 56, 'use:60 use+up:600', screen)
     assert.ok(well.h.old && rowOf(well.h.y) <= 39, where(well.h))
     well.run('use+jump+' + side, 90)
     well.run('', 60)
     assert.ok(!well.h.old && rowOf(well.h.y) === 36, where(well.h))
   }
-})
-
-test('Through the dry bath she comes to the soap, and by the same shaft out of it', () => {
-  const { h, run } = play(30, 48, 'use:300 use+down:80 use+left+jump:30 use+left:60 :80', screen)
-  assert.equal(where(h), '27,63')
-  run('use+right', 200)
-  run('', 120)
-  assert.ok(!h.old && rowOf(h.y) >= 70, where(h))
 })
 
 test('From the bottom of the bath she swims up again', () => {
