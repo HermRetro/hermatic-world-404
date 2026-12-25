@@ -35,6 +35,15 @@ function pipe({ d, disk }, points) {
     d('#e0a052', x - 4, y - 5, 5, 1)
     d('#1a1732', x - 1, y - 1, 3, 3)
   }
+  // At both ends a plate of brass, screwed on where it goes into the wall.
+  for (const [[x, y], [X]] of [points.slice(0, 2), points.slice(-2).reverse()]) {
+    const plate = (tone, long, thick) =>
+      x === X ? d(tone, x - long, y - thick, 2 * long + 1, 2 * thick + 1) : d(tone, x - thick, y - long, 2 * thick + 1, 2 * long + 1) // prettier-ignore
+    plate('#1a1732', 8, 4)
+    plate('#8a5236', 7, 3)
+    plate('#d99a4e', 7, 0)
+    plate('#1a1732', 5, 0)
+  }
 }
 
 const kind = {

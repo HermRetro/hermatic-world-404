@@ -262,7 +262,7 @@ export const tower = [
   at(29, 72, locker),
   at(45, 72, locker),
   at(54, 72, vane),
-  at(73, 74, trunk),
+  at(73, 73, trunk),
   at(98, 77, { ...plane, dx: 6 }),
   at(104, 77, measure),
   at(108, 77, nested),
