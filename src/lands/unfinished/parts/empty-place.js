@@ -1,5 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { speck } from '../../kit/paint/raster.js'
+import { playSong } from './whole-song.js'
 
 // Somebody has left a place free at the end of what is drawn, exactly as large as she is when she sits. Once she sits in
 // it, colour runs out of her over the hills (`behind/country.js`) and a little way over the ground to both sides.
@@ -39,6 +40,7 @@ const kind = {
   always: true,
   start(it) {
     it.grown = it.land.state.bloom = 0
+    it.song = { at: 0 }
   },
   step(it, w, dt) {
     const h = w.hero
@@ -55,6 +57,7 @@ const kind = {
     it.land.state.bloom = it.grown
     w.set(it.land, it.sets, it.grown > 0.5)
     // There is no music here, only a draught, until there is all of it.
+    playSong(it.song, w, dt, it.grown, { x: it.x, y: it.y - 40 })
     if (it.grown < 1 && Math.abs(h.x - it.x) < 420)
       w.hold('wind', {
         id: it.id,

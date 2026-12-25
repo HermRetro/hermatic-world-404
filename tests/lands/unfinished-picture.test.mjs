@@ -142,9 +142,32 @@ for (const calm of [false, true]) {
       game.run('down', 12 * second, () => birds.sits === 1),
       'they sit',
     )
-    assert.ok(game.run('left', 3 * second, () => birds.sits < 0.5), 'they rise')
+    assert.ok(
+      game.run('left', 3 * second, () => birds.sits < 0.5),
+      'they rise',
+    )
   })
 }
+
+test('With the colours comes the old song, from the country itself and with nothing left out', () => {
+  const { w, land, run } = start(222, 33)
+  const heard = []
+  const chord = () => [...w.held.values()].some((one) => one.sound === 'chord')
+  const { noise } = w
+  w.noise = (name, x, y, more) => {
+    if (name === 'pluck') heard.push(more.note)
+    return noise(name, x, y, more)
+  }
+  run('', second)
+  assert.ok(!chord())
+  run('down', 24 * second)
+  assert.ok(chord())
+  assert.ok(heard.join().includes('3,2,1,0,-1,1,2,3'), heard.join())
+  run('right', second)
+  run('', 3 * second, () => land.state.bloom === 0)
+  run('', second)
+  assert.ok(!chord())
+})
 
 test('The lamp goes out by itself every few minutes, for a breath', () => {
   const { w, land, run } = start(118, 35)
