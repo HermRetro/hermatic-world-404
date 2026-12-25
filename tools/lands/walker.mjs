@@ -72,12 +72,17 @@ const side = (d, more) => (d ? { left: d < 0, right: d > 0, ...more } : { ...mor
 /**
  * @param {any} w the world, with `boxes` and `awake` set to what is near
  * @param {any} land
- * @param {{ meet: Function, link: Function, brush: Function, tools?: boolean, page?: boolean }} on
+ * @param {{ meet: Function, link: Function, brush: Function, gone?: Function, tools?: boolean, page?: boolean }} on
  *   `meet(kind, h)` for a place she can stay in, answered with its number and whether it was `known`;
  *   `link(number)` for a place she would come to as before; `brush(h)` for every step;
+ *   `gone(h)` before every step, to have around her what is there;
  *   `tools` lets what she carries act, `page` lets her walk through the old page
  */
-export function walker(w, land, { meet: found, link, brush, tools = false, page = false }) {
+export function walker(
+  w,
+  land,
+  { meet: found, link, brush, gone = () => {}, tools = false, page = false },
+) {
   const { plane } = w
   const stings = thorny(land)
   const differs = page ? torn(land) : null
@@ -174,6 +179,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
   function step(h, input) {
     w.time += dt
     w.ticks++
+    gone(h)
     if (tools && !w.gear.press(h, input, dt) && input.use) w.gear.use(h)
     walk(w, h, input, dt)
     if (tools) w.gear.after(h, input, dt)
