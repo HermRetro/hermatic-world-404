@@ -152,8 +152,8 @@ function rings(p, { u }) {
 }
 
 export const falls = [
-  trinket({ id: 'robe', col: 94, floor: 14, ...robe }),
-  trinket({ id: 'shoes', col: 104.6, floor: 14, ...shoes }),
+  trinket({ id: 'robe', col: 106.5, floor: 14, ...robe }),
+  trinket({ id: 'shoes', col: 104.2, floor: 14, ...shoes }),
   trinket({ id: 'watering-can', col: 111, floor: 4, ...can }),
   // Whoever is behind the glass is looked at in `look/garden.js`. Here it is only tapped.
   trinket({

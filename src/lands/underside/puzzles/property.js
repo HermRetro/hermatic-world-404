@@ -26,7 +26,7 @@ export const property = [
   {
     ...label({ text: signs.drawers, look: 'brass', up: 74 }),
     id: 'drawers-sign',
-    x: place.x - 26,
+    x: place.x - 38,
     y: place.y,
   },
   {

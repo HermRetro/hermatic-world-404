@@ -33,7 +33,7 @@ const says = [
   { line: 'water', carrying: 'underside-2' },
   { line: 'moon', test: (w, it) => it.land.state.hoist > 0 && !w.on(it.land, 'moon') },
   { line: 'moonDown', when: 'moon' },
-  { line: 'wall', found: 'road/home-underside' },
+  { line: 'wall', when: 'road/home-underside' },
   { line: 'afterLetter', found: 'sent:ren', when: before },
   { line: 'afterLetterIsle', found: 'sent:ren', when: 'door' },
   { line: 'rain', weather: 'rain' },

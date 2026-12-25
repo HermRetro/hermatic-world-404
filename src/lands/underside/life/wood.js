@@ -83,7 +83,7 @@ const pebbles = {
 const drawnAlready = { wide: 18, tall: 26, high: 15 }
 
 export const wood = [
-  trinket({ id: 'cave-stones', col: 61, face: 2, ...stones }),
+  trinket({ id: 'cave-stones', col: 54, face: 0, ...stones }),
   trinket({ id: 'pebbles', col: 75, floor: 5, ...pebbles }),
   shaker({ col: 43, face: 9, long: 110 }),
   shaker({ col: 58.5, face: 12, long: 160 }),

@@ -12,7 +12,7 @@ const land = { at: [1200, 2564] }
 const pots = [106.8, 110.2, 111.9, 115.4, 116.6]
 
 export const garden = [
-  at(90, 13, sign({ id: 'sign-falls', text: signs.falls, stuff: 'teal' })),
+  at(92, 13, sign({ id: 'sign-falls', text: signs.falls, stuff: 'teal' })),
   at(99, 13, beads({ id: 'beads', wide: 4, tall: 5, dx: 8, dy: 0 })),
   leaves({ land, from: 107, to: 109, top: 1, bottom: 9.5 }),
   pots.map((col, n) =>
