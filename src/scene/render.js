@@ -271,7 +271,8 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   const time = stays ? Infinity : seen.road ? patience.sight : patience.ahead
   if (seen.road || country.past(g, near).road) background.soon(ox, W, time)
   if (seen.road) {
-    background.paint(ctx, g, t, ox, oy, W, H)
+    const behind = g.wild && (() => country.behind(ctx, g, { ox, oy, W, H }, t))
+    background.paint(ctx, g, t, ox, oy, W, H, behind)
     lakeDepths(ctx, g, t, ox, oy, W, H)
   }
   handOver('ground', ctx)

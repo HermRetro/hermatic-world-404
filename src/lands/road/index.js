@@ -4,6 +4,7 @@ import { blocks } from './blocks/index.js'
 import { hearths } from './hearths.js'
 import { holes } from './holes.js'
 import { machinery } from './hollow.js'
+import { folk } from './people.js'
 import { pockets } from './pockets/index.js'
 import { rides } from './rides.js'
 
@@ -18,5 +19,5 @@ export default {
   // And how often she has taken the hedgehog's seat.
   // And how many of its notes the goat has eaten.
   fresh: { arrow: -1, seat: 0, goat: 0 },
-  things: [machinery, hearths, blocks, rides, pockets, moles, holes],
+  things: [machinery, hearths, blocks, rides, pockets, moles, holes, folk],
 }
