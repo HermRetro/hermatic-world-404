@@ -155,3 +155,65 @@ test('Hours: who sits inside from three to four is carried round and walks out a
   assert.ok(drum.quarter === 0 && !h.ride)
   assert.ok(climbOut(world), where(h))
 })
+
+const armed = { gear: ['handheld'], found: ['tape:nightwatch'] }
+/** She lets the tape play once: a short press. */
+function plays({ run }) {
+  run('use', 4)
+  run('', 6)
+}
+
+test('Night Watch: eight men stand where she stops the first, and the blind goes up', () => {
+  const world = start(174, 36, armed)
+  const { w, h, run, thing, land } = world
+  const men = thing('watch')
+  run('', 60)
+  // Something is here: they hum the beginning in their sleep when she knocks.
+  assert.equal(men.phase, 'sleeps')
+  plays(world)
+  assert.ok(run('', 200, () => men.phase === 'marches'))
+  assert.ok(w.on(land, 'watch'))
+  assert.ok(run('right', 400, () => h.x >= at(184, 0).x - 4))
+  for (let n = 0; n < 4 && !w.on(land, 'blind'); n++) {
+    plays(world)
+    run('', 320, () => w.on(land, 'blind'))
+  }
+  assert.ok(w.on(land, 'blind'), men.phase + ' ' + men.lead)
+  assert.ok(run('', 400, () => thing('shop-window').open === 1))
+  // They go home by themselves, and sleep at the window as soon as nobody looks.
+  assert.ok(run('', 2600, () => men.phase === 'sleeps'), men.phase)
+  assert.ok(!w.on(land, 'watch'))
+  run('left', 900, () => colOf(h.x) < 150)
+  run('right+jump', 60)
+  assert.ok(men.stands || colOf(h.x) > 160, where(h))
+})
+
+test('Night Watch: left to themselves they halt anywhere, turn about at the wall and go home', () => {
+  const world = start(181, 30, armed)
+  const { w, h, run, thing, land } = world
+  const men = thing('watch')
+  plays(world)
+  // The tune ends too early: they stand as they are, some of them still on the shelf.
+  assert.ok(run('', 700, () => men.phase === 'halts'))
+  run('', 9 * 120)
+  assert.equal(men.phase, 'halts')
+  assert.ok(run('', 1500, () => men.phase === 'sleeps'))
+  assert.equal(men.lead, men.rest)
+  // Again, and again as long as they march: nobody stops them, so they turn and come back.
+  let turned = false
+  for (let n = 0; n < 9; n++) {
+    plays(world)
+    run('', 330)
+    turned ||= men.way < 0
+  }
+  assert.ok(turned)
+  assert.ok(!w.on(land, 'blind'))
+  // She stands in the wrong place: they are polite, and nothing turns.
+  assert.ok(run('right', 500, () => h.x >= at(190, 0).x))
+  for (let n = 0; n < 4; n++) {
+    plays(world)
+    run('', 300)
+  }
+  assert.ok(!w.on(land, 'blind'))
+  assert.ok(!thing('watch-train').stuck)
+})
