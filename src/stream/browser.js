@@ -21,6 +21,8 @@ const catalog = {
   lands: () => import('./country.js'),
   burrows: () => import('../lands/burrows/index.js'),
 }
+const warmed = new Set()
+const retried = new Set()
 // Background failures should be retried at most once automatically.
 // A required failure pauses at the last complete frame until retry or reset.
 const stream = createModuleStream(catalog, {
@@ -38,9 +40,20 @@ export const pack = stream.get
 export const rules = () => pack('voyage')
 export const lands = () => pack('lands')
 export const landPack = pack
+// The opening has time to spare: whatever the first minutes need arrives behind it.
+const first = ['lands', 'paths', 'lake']
+/** @param {(share: number) => void} report hears how much of it is here */
+export function gather(report) {
+  let here = 0
+  return Promise.allSettled(
+    first.map(async (id) => {
+      warmed.add(id)
+      await stream.require([id])
+      report(++here / first.length)
+    }),
+  )
+}
 export const requestJournal = () => stream.require(['voyage'])
-const warmed = new Set()
-const retried = new Set()
 function approach(id) {
   if (warmed.has(id)) return
   warmed.add(id)

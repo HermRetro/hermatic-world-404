@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { buildAtlas } from '../../src/trails/build-atlas.js'
-import { regions, ledges, byKey, start, branches, nearbyLocations, coinX, span } from '../../src/trails/atlas.js'
+import {
+  regions,
+  ledges,
+  byKey,
+  start,
+  branches,
+  nearbyLocations,
+  coinX,
+  span,
+} from '../../src/trails/atlas.js'
 import { loadProgress, saveProgress, clearProgress } from '../../src/game/progress.js'
 import { upgradeCamp } from '../../src/game/legacy.js'
 import { sceneryWindow } from '@hermretro/hermatic-engine/core/stream'

@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { chromium } from 'playwright-core'
+import { arrive } from '../helpers/site.mjs'
 import manifest from '../../dist/manifest.json' with { type: 'json' }
 
 // Serve the real export at a missing nested page. Stall only post-startup
@@ -47,20 +48,23 @@ async function open(t) {
       callback = cb
       return 1
     }
-    window.run = (n) => {
-      for (let i = 0; i < n; i++) callback((now += 50))
-    }
+    window.advance = (ms = 50) => callback((now += ms))
   })
   const response = await page.goto('https://example.test/not/found')
   assert.equal(response.status(), 404)
   await page.evaluate(() => document.fonts.ready)
-  const run = (n) => page.evaluate((n) => window.run(n), n)
+  const run = (n) =>
+    page.evaluate((n) => {
+      for (let i = 0; i < n; i++) window.advance()
+    }, n)
+  await arrive(page)
   await run(1)
-  const opening = [...seen].filter((f) => f.endsWith('.js'))
+  // Whatever is not needed at the lake stays where it is until she comes near it.
   const scripts = Object.keys(manifest.files).filter((f) => f.endsWith('.js'))
-  assert.ok(scripts.length - opening.length >= 8)
-  const bytes = opening.reduce((n, f) => n + statSync('dist/' + f).size, 0)
-  assert.ok(bytes < 255 * 1024, 'Opening JavaScript exceeded budget: ' + bytes)
+  const here = scripts.filter((f) => seen.has(f))
+  assert.ok(scripts.length - here.length >= 8)
+  const bytes = here.reduce((n, f) => n + statSync('dist/' + f).size, 0)
+  assert.ok(bytes < 640 * 1024, 'The first minutes exceeded their budget: ' + bytes)
   // The lake arrives on the way to the jetty. Only the voyage is left to stall.
   await page.keyboard.down('d')
   for (let i = 0; i < 80; i++) {
@@ -137,6 +141,7 @@ test('An interrupted fetch can retry or explicitly reload when the browser cache
     const refreshed = page.waitForEvent('load')
     await use()
     await refreshed
+    await arrive(page)
     assert.equal(await scene.getAttribute('data-region'), 'Sunset Lake')
   } else {
     assert.equal(await scene.getAttribute('data-region'), 'Forgotten Coast')

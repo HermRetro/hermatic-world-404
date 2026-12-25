@@ -31,7 +31,9 @@ if (preview) {
       e.preventDefault()
       preview.stop()
     }
-    await import('../src/main.js')
+    const { play } = await import('../src/page/play.js')
+    document.querySelector('#scene').hidden = false
+    play()
     preview.ready()
   } else {
     const { paintMap } = await import('../src/scene/render.js')

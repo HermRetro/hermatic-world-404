@@ -481,3 +481,26 @@ svg {
   min-width: 20cqw;
   font-size: 3.5cqw;
 }
+/* While the world is being made there is nothing to press yet. */
+#scene.making #hud > :not(#home),
+#scene.making .pad {
+  visibility: hidden;
+}
+#scene.making > .optics,
+#scene.making > .foreground {
+  opacity: 0;
+}
+#scene.making.lit > .optics,
+#scene.making.lit > .foreground {
+  opacity: 1;
+  transition: opacity 0.9s;
+}
+#scene.made #hud > :not(#home),
+#scene.made .pad {
+  animation: appear 0.45s;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

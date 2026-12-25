@@ -1,4 +1,5 @@
 import { $, motion } from '../page/elements.js'
+import { handOver } from './sheets.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
 let phone, pad
@@ -120,9 +121,12 @@ export function shiftSky(y, tm, travel = 0, sky = null) {
     meteors(ctx, time, skyY + (phone ? 34 : 28), phone ? clamp((H - 290) * 0.29, 13, 38) : 50)
     flock(ctx, time, sy + skyY - (phone ? 10 : 14), false)
   }
+  handOver('sky', ctx)
   if (horizon.openWater) {
     ridgeStrip(ctx, backdrop[1], Math.round(travel * 0.15))
+    handOver('far', ctx)
     ridgeStrip(ctx, backdrop[2], Math.round(travel * 0.29))
+    handOver('near', ctx)
   } else {
     ctx.drawImage(backdrop[1], 0, Math.round(step * 0.095))
     ctx.drawImage(backdrop[2], 0, Math.round(step * 0.048))
@@ -137,6 +141,7 @@ export function shiftSky(y, tm, travel = 0, sky = null) {
       ctx.drawImage(backdrop[3], left, i, width, 2, left + drift, i, width, 2)
     }
   }
+  handOver('water', ctx)
   if (horizon.openWater) return
   ctx.drawImage(backdrop[4], 0, 0)
   // Move only the upper branches. The trunks stay planted on both banks.

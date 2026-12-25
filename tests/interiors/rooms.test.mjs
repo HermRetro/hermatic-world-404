@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bridgeCoin, byKey, cabinCoin, poolCoin, floorAt, nearest, start, summit } from '../../src/trails/atlas.js'
+import {
+  bridgeCoin,
+  byKey,
+  cabinCoin,
+  poolCoin,
+  floorAt,
+  nearest,
+  start,
+  summit,
+} from '../../src/trails/atlas.js'
 import { action, advance, newGame, respawn } from '../../src/game/index.js'
 import { lakeLife } from '../../src/trails/scenery/lake-life.js'
 import { entrances, places, combination } from '../../src/interiors/places.js'

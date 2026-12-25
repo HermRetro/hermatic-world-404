@@ -20,4 +20,6 @@ export function prepare(game, width) {
   return undefined
 }
 
+/** Everything is here already. */
+export const gather = () => Promise.resolve()
 export const requestJournal = () => Promise.resolve()

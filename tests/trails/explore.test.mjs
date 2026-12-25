@@ -2,7 +2,16 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { saveProgress, loadProgress, clearProgress } from '../../src/game/progress.js'
 import { newGame, advance, respawn, percent, action } from '../../src/game/index.js'
-import { ledges, shafts, mainTrail, camps, start, summit, cabinX, poolX } from '../../src/trails/atlas.js'
+import {
+  ledges,
+  shafts,
+  mainTrail,
+  camps,
+  start,
+  summit,
+  cabinX,
+  poolX,
+} from '../../src/trails/atlas.js'
 
 test('The entire world and both ends of every side trail are connected on foot', () => {
   const g = newGame()

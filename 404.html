@@ -25,6 +25,8 @@
         overflow: hidden;
         display: grid;
         place-content: start center;
+        /* The squared paper the world is made on, before any script has arrived. */
+        background: radial-gradient(circle at 1px 1px, #34468a 1px, transparent 1.5px) 0 100% / 5svh 5svh;
       }
       img {
         position: absolute;
@@ -81,7 +83,7 @@
   </head>
   <body>
     <main id="fallback">
-      <img src="/assets/sunset.png" alt="" />
+      <noscript><img src="/assets/sunset.png" alt="" /></noscript>
       <h1><span>404</span>Page not found</h1>
       <a href="/">Back to HermRetro</a>
     </main>

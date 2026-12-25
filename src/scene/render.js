@@ -7,9 +7,9 @@ import { province } from '../stream/regions.js'
 import { skyFor } from '../nature/sky.js'
 import { setTime, forecastAt } from '../nature/simulation.js'
 import { lighting } from '../lighting/index.js'
-import { pool } from '../trails/regions/lantern-hollow.js'
 import { decorations } from '../trails/scenery/props.js'
 import { underLake } from '../trails/hollow/life.js'
+import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { doorway, cutaway } from '@hermretro/hermatic-engine/physics/doorway'
 import { brush } from '../art/brush.js'
 import { marker, trailDoors } from '../interiors/trail.js'
@@ -20,6 +20,7 @@ import { floorAt, camps, sceneryLocations, coinX, coinY, spawnX, regionAt } from
 import { visibleCoin } from '../game/index.js'
 import { title as figures } from './title.js'
 import { layoutFor } from './layout.js'
+import { handOver, rejoin, takeApart } from './sheets.js'
 import { effects } from './effects.js'
 import { landscape } from '../trails/scenery/landscape.js'
 import { campfire } from '../trails/scenery/campfire.js'
@@ -175,6 +176,20 @@ function paintInside(view, g, t, reduced, visible, clip) {
   )
   return pos
 }
+/** The first picture layer by layer, what stands under it and where she stands in it. */
+export function layers(game) {
+  const sheets = takeApart(() => paint(game, 0, null))
+  const ox = Math.round(view.x),
+    oy = Math.round(view.y - (layout.phone ? 248 : 239))
+  const picture = canvas(avatar.width, avatar.height)
+  picture.getContext('2d').drawImage(avatar, 0, 0)
+  return {
+    layout,
+    sheets,
+    floor: (x) => floorAt(x + ox) - oy,
+    girl: { x: game.hero.x - ox, y: game.hero.y - oy, picture },
+  }
+}
 // The development map frame shares the outdoor painter, with a free camera.
 export function paintMap(g, ox, oy, W, H, settings) {
   setTime(g.world, settings)
@@ -206,6 +221,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W
   scene.classList.toggle('at-bridge', atBridge && Math.abs(offset) < W * 0.52)
   if (atBridge && title) ctx.drawImage(title, offset, 0)
+  handOver('title', ctx)
   $('#message').style.left = 50 + (offset * 100) / W + '%'
   // The lake stays under the bridge as the camera descends below the horizon.
   if ((oy > 0 || layout.map) && oy < 304 && ox < 345 && ox + W > 157) {
@@ -221,6 +237,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   }
   background(ctx, g, t, ox, oy, W, H)
   lakeDepths(ctx, g, t, ox, oy, W, H)
+  handOver('ground', ctx)
   decorations(ctx, ox, oy, W, H, t)
   trailDoors(ctx, g, t, ox, oy, W)
   landing(ctx, ox, oy, floorAt, t)
@@ -254,11 +271,14 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     if (x >= ox - 100 && x <= ox + W + 100 && y >= oy - 100 && y <= oy + H + 100)
       campfire(ctx, camp, g, t, !reduced, ox, oy)
   }
+  handOver('things', ctx)
   if ((event === 'coin' || event === 'cart' || event === 'relic') && !reduced)
     spark = { x: h.x, y: h.y - 25, at: time }
   const burst = spark ? { x: X(spark.x), y: Y(spark.y) } : null
   effects(ctx, layout, platforms, t, burst, spark ? time - spark.at : 0, g.phase === 'won', { x, y })
   if (visible) air(ctx, t, { x, y }, reduced, still)
+  handOver('life', ctx)
+  rejoin(ctx, 'title', 'ground', 'things', 'life')
   optics.finish(g, layout, ox, oy, t, reduced, visible ? { x, y } : null, frame)
   if (g.wild && visible) country.front(optics.overlay, g, { ox, oy, W, H }, t)
   return { x, y }

@@ -1,7 +1,7 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright-core'
-import { fileURLToPath } from 'node:url'
+import { arrive, holdClock, revisit, serve, visit } from '../helpers/site.mjs'
 
 let browser
 before(async () => {
@@ -20,56 +20,13 @@ async function openSite(t, width, height, dpr = 1, controlTime = false, touch = 
     hasTouch: touch,
     isMobile: touch && browser.browserType() !== firefox,
   })
-  const errors = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text())
-  })
+  const errors = await serve(page)
   t.after(async () => {
     await page.close()
     assert.deepEqual(errors, [])
   })
-  // Serve the production bundle directly from disk, with all external requests blocked.
-  await page.route('**/*', async (route) => {
-    const { origin, pathname } = new URL(route.request().url())
-    if (origin !== 'https://site.test') return route.abort()
-    if (pathname === '/')
-      return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Home</title>' })
-    try {
-      const asset = fileURLToPath(new URL('../../dist' + pathname, import.meta.url))
-      await route.fulfill({ path: asset })
-    } catch {
-      errors.push(pathname)
-      await route.abort()
-    }
-  })
   page.setDefaultTimeout(3500)
-  if (controlTime)
-    await page.addInitScript(() => {
-      let frame,
-        now = 0
-      window.requestAnimationFrame = (callback) => {
-        frame = callback
-        return 1
-      }
-      // Disk responses are asynchronous even when the test clock is stepped
-      // synchronously. Simulate the first frame after a blocked transition.
-      window.advance = async (ms = 50) => {
-        frame((now += ms))
-        const scene = document.querySelector('#scene')
-        if (!scene.dataset.stream) return
-        await new Promise((resolve, reject) => {
-          const observer = new MutationObserver(() => {
-            if (scene.dataset.stream === 'loading') return
-            observer.disconnect()
-            if (scene.dataset.stream) reject(Error('Scene import failed'))
-            else resolve()
-          })
-          observer.observe(scene, { attributes: true, attributeFilter: ['data-stream'] })
-        })
-        frame(now)
-      }
-    })
+  if (controlTime) await holdClock(page)
   await page.goto('https://site.test/')
   await page.evaluate(() => document.fonts.ready)
   assert.deepEqual(errors, [])
@@ -78,7 +35,7 @@ async function openSite(t, width, height, dpr = 1, controlTime = false, touch = 
 
 test('World 4-04 keeps progress through map, focus and viewport changes until New game', async (t) => {
   const page = await openSite(t, 1280, 800, 1, true)
-  await page.goto('https://site.test/404.html')
+  await visit(page)
   assert.equal(await page.title(), 'Page not found – HermRetro')
   assert.equal(await page.getByRole('link', { name: 'HermRetro home' }).count(), 1)
   assert.equal(await page.getByRole('button', { name: 'Space to jump' }).count(), 1)
@@ -121,7 +78,7 @@ test('World 4-04 returns to Sunset Lake with only campfire discoveries on reload
   const page = await openSite(t, 390, 844, 1, true)
   const scene = page.locator('#scene')
   const counter = page.locator('#counter')
-  await page.goto('https://site.test/404.html')
+  await visit(page)
   const start = await page.locator('#avatar').boundingBox()
   async function checkStart() {
     assert.equal(await scene.getAttribute('data-region'), 'Sunset Lake')
@@ -148,12 +105,13 @@ test('World 4-04 returns to Sunset Lake with only campfire discoveries on reload
     return atFire
   }
   const saved = await walk()
-  await page.reload()
+  await revisit(page)
   await checkStart()
   await walk()
   await page.locator('#home').click()
   await page.waitForURL('https://site.test/')
   await page.goBack()
+  await arrive(page)
   await checkStart()
   // Browser automation may disable the back/forward cache. Exercise its event explicitly.
   await walk()
@@ -166,18 +124,18 @@ test('World 4-04 returns to Sunset Lake with only campfire discoveries on reload
   assert.match(await page.locator('#stats').textContent(), /3\/14 fires/)
   await page.locator('#again').click()
   await page.locator('#resume').click()
-  await page.reload()
+  await revisit(page)
   await checkStart()
   await page.keyboard.press('m')
   await page.locator('#again').click()
   await page.locator('#again').click()
-  await page.reload()
+  await revisit(page)
   assert.equal(await counter.textContent(), '0/100')
 })
 
 test('Revisiting the starting camp saves the cabin coin, while pausing and respawning do not', async (t) => {
   const page = await openSite(t, 1280, 800, 1, true)
-  await page.goto('https://site.test/404.html')
+  await visit(page)
   const counter = page.locator('#counter')
   await page.evaluate(() => window.advance())
   await reachCabin(page)
@@ -201,7 +159,7 @@ test('Revisiting the starting camp saves the cabin coin, while pausing and respa
   await page.keyboard.press('r')
   await page.evaluate(() => window.advance(250))
   await page.evaluate(() => window.advance(250))
-  await page.reload()
+  await revisit(page)
   assert.equal(await counter.textContent(), '1/100')
 })
 
@@ -252,7 +210,7 @@ test('Campfire confirmation rises and expires, stays still with reduced motion a
     return sample(200)
   }
   const idle = { checkY: null, flare: false }
-  await page.goto('https://site.test/404.html')
+  await visit(page)
   assert.deepEqual(await sample(50), idle)
   const lit = await arrive()
   assert.ok(lit.flare && lit.checkY !== null)
@@ -263,14 +221,14 @@ test('Campfire confirmation rises and expires, stays still with reduced motion a
   assert.deepEqual(await sample(250), idle)
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.reload()
+  await revisit(page)
   assert.deepEqual(await sample(50), idle)
   const still = await arrive()
   assert.ok(!still.flare && still.checkY !== null)
   assert.deepEqual(await sample(250), still)
 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.reload()
+  await revisit(page)
   await page.evaluate(() => {
     Storage.prototype.setItem = () => {
       throw new DOMException('Full', 'QuotaExceededError')
@@ -283,7 +241,7 @@ test('Campfire confirmation rises and expires, stays still with reduced motion a
 test('World 4-04 can run and jump with two independent touches', async (t) => {
   if (browser.browserType() !== chromium) return t.skip('Multi-touch injection uses Chromium CDP')
   const page = await openSite(t, 390, 844, 2, true, true)
-  await page.goto('https://site.test/404.html')
+  await visit(page)
   const client = await page.context().newCDPSession(page)
   const point = async (key, id) => {
     const box = await page.locator('[data-key=' + key + ']').boundingBox()
@@ -322,7 +280,7 @@ async function reachCabin(page) {
 
 test('World 4-04 ignores scenery clicks and E only interacts in range', async (t) => {
   const page = await openSite(t, 1280, 800, 1, true)
-  await page.goto('https://site.test/404.html')
+  await visit(page)
   await page.evaluate(() => window.advance())
   assert.equal(await page.getByRole('button', { name: 'Explore' }).count(), 0)
   await page.mouse.click(980, 470)
@@ -375,7 +333,7 @@ test('World 4-04 ignores scenery clicks and E only interacts in range', async (t
 })
 test('Touch actions replace the down arrow only beside an object and scenery taps do nothing', async (t) => {
   const page = await openSite(t, 390, 844, 2, true, true)
-  await page.goto('https://site.test/404.html')
+  await visit(page)
   const use = page.locator('[data-key=use]')
   const drop = page.locator('[data-key=drop]')
   const jump = page.locator('[data-key=jump]')
@@ -406,7 +364,7 @@ test('Every camp renders and lights in one uninterrupted walk across the world',
   const page = await openSite(t, 844, 390, 1, true)
   const { camps, left, right, start } = await import('../../src/trails/atlas.js')
   const { speed } = await import('../../src/game/index.js')
-  await page.goto('https://site.test/404.html')
+  await visit(page)
   await page.evaluate(() => window.advance())
   for (const [key, distance] of [
     ['a', start.x - left],
@@ -447,7 +405,7 @@ async function playRoom(page) {
     await page.keyboard.press(key)
     await tick(ms)
   }
-  await page.goto('https://site.test/404.html')
+  await visit(page)
   await tick()
   return { tick, move, press }
 }
@@ -543,7 +501,7 @@ test('Lantern Hollow streams between the lake, waterfall and wharf without a war
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('hermretro.world404.camp.v2')))
   for (const id of ['roots', 'boards', 'well', 'falls'])
     assert.ok(state.discoveries.includes('hollow:' + id))
-  await page.reload()
+  await revisit(page)
   await tick()
   assert.equal(await page.locator('#scene').getAttribute('data-region'), 'Sunset Lake')
   await move(308)
@@ -723,7 +681,7 @@ test('Moonstep Pool on touch keeps its exit at sunset and only persists at a cam
   assert.equal(await save(), null)
   await move(-206)
   assert.ok((await save()).discoveries.includes('nature:tide'))
-  await page.reload()
+  await revisit(page)
   await tick()
   await move(183)
   assert.equal(await page.locator('#scene.night').count(), 0)
@@ -732,7 +690,7 @@ test('Moonstep Pool on touch keeps its exit at sunset and only persists at a cam
 
 test('The Sunset Lake voyage plays from the real page and saves a repair through reload', async (t) => {
   const page = await openSite(t, 960, 540, 1, true)
-  await page.goto('https://site.test/404.html')
+  await visit(page)
   const scene = page.locator('#scene')
   const button = page.locator('[data-key="use"]')
   async function frames(n = 1) {
@@ -776,7 +734,7 @@ test('The Sunset Lake voyage plays from the real page and saves a repair through
   await use('Light lamp')
   await page.keyboard.press('m')
   assert.match(await page.locator('#stats').textContent(), /1\/12 signals/)
-  await page.reload()
+  await revisit(page)
   await frames()
   // Opening the journal before walking must validate the unloaded voyage
   // rather than briefly reporting a mainland-only completion percentage.

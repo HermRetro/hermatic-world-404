@@ -94,6 +94,10 @@ async function measure(voyage) {
   await page.addInitScript(installClock)
   await page.goto('https://site.test/' + manifest.entry)
   await page.locator('#scene:not([hidden])').waitFor({ state: 'attached' })
+  // The world is made in front of her before it is hers.
+  await page.evaluate(async () => {
+    while (document.querySelector('#scene').classList.contains('making')) await window.sample(10)
+  })
   await page.evaluate(() => document.fonts.ready)
   const scene = page.locator('#scene')
   const region = () => scene.getAttribute('data-region')
