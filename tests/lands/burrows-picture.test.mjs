@@ -159,3 +159,27 @@ test('Every room has its own music, and with the nurse it is nothing but the lul
   assert.equal(of(0, 4).air, 'below')
   assert.notEqual(of(3, 4).music.room, undefined)
 })
+
+test('Where nobody touches anything, no noise comes more than twice a second', () => {
+  for (const [col, floor] of [
+    [56, 15],
+    [20, 51],
+    [100, 55],
+    [57, 72],
+    [100, 75],
+    [60, 90],
+  ]) {
+    // prettier-ignore
+    const game = at(col, floor)
+    const heard = {}
+    const { noise } = game.w
+    game.run('', 60)
+    game.w.noise = (name, ...more) => {
+      heard[name] = (heard[name] ?? 0) + 1
+      return noise.call(game.w, name, ...more)
+    }
+    game.run('', 1200)
+    for (const [name, times] of Object.entries(heard))
+      assert.ok(times <= 40, name + ' at ' + col + ',' + floor + ' came ' + times + ' times')
+  }
+})

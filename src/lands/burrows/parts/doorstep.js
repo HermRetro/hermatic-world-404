@@ -34,7 +34,7 @@ const kind = {
   },
   step(it, w) {
     const since = w.time - it.opens
-    if (since >= 0 && !it.open) {
+    if (since >= 0 && since <= stays && !it.open) {
       it.open = true
       w.noise('creak', it.x, it.y - it.half, { soft: true })
     } else if (since > stays && it.open) {
