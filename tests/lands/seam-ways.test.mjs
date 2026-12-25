@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import def from '../../src/lands/seam/index.js'
+import { first } from '../../src/lands/seam/puzzles/first.js'
+import { second } from '../../src/lands/seam/puzzles/second.js'
 import { explore } from '../../tools/lands/explore.mjs'
 
 // Where she gets with nothing in her hands and the line left where it stands, from both ends of the land.
@@ -12,10 +14,13 @@ function ways(line, col, row) {
   const { lost, missed, signals, ranOut } = explore(land, { from, seconds: 500 })
   assert.ok(!ranOut)
   const names = missed.map((it) => it.name.split('/').pop())
-  return { lost, signals, missed: names.filter((name) => !name.includes(',')) }
+  return { lost, signals, missed: names.filter((name) => !name.includes(',') && !puzzles.has(name)) }
 }
 
-// Things of the puzzles, and what can only be opened from its other side.
+// Their own tests tell how one comes to the things of the puzzles.
+const puzzles = new Set([first, second].flat(Infinity).map(({ id }) => String(id).split('/').pop()))
+
+// What can only be opened from its other side.
 const later = [
   ...['ash-flap', 'fire-door', 'grate', 'niche', 'glass-door', 'case', 'castle-roof', 'castle-water'],
   ...['big', 'gravel'],

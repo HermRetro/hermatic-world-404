@@ -17,6 +17,8 @@ export const hooks = [55, 40, 34]
 /** So high the sea hangs when nothing pulls at it. */
 const rests = 30
 const pace = 44
+// The sea begins slowly and comes faster and faster.
+const haste = { from: 30, most: 110, more: 28 }
 // Relieved of its weight the sea hangs there for a moment before it goes.
 const lingers = 2
 const wide = 4 * size
@@ -42,6 +44,7 @@ const kind = {
     it.y = hemAt(it.land, hooks[it.land.kept.hook])
     it.weighs = false
     it.eased = lingers
+    it.haste = haste.from
     it.swing = 0
     it.run = 0
   },
@@ -62,12 +65,15 @@ const kind = {
       it.weighs = weighs
       it.swing = 1
       w.call('creak', it.x, it.y, it, 240)
+      // It is a long way up, so she is shown what has begun to come down.
+      if (weighs && it.y - state.low > 200) w.glance(it.x, state.low + 90, 1.8)
     }
     it.swing = Math.max(0, it.swing - dt)
     it.eased = weighs ? 0 : it.eased + dt
     const row = it.eased < lingers ? hooks[kept.hook] : rests
     const before = state.low
-    const there = hangTo(w, land, row, dt, pace)
+    const there = hangTo(w, land, row, dt, it.haste)
+    it.haste = state.low === before ? haste.from : Math.min(haste.most, it.haste + haste.more * dt)
     if (state.low !== before)
       w.hold('water', { id: 'hem', pitch: 0, gain: 0.5, x: it.x, y: state.low, range: 600 })
     // Something is in it that stays where it is put.

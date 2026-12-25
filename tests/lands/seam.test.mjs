@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/seam/index.js'
-import { hangTo } from '../../src/lands/seam/parts/line.js'
 import { check, sentence } from '../../tools/lands/check.mjs'
 
 // Columns and rows of the land, as in its plan. A row here is that of a floor.
@@ -12,8 +11,8 @@ const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 
 /** The land with its line at a column and some of its signals on. */
-function seam(col, row, { line = 96, on = [], ...more } = {}) {
-  const world = open({ ...def, fresh: { ...def.fresh, at: line } }, { ...at(col, row), ...more })
+function seam(col, row, { line = 96, on = [], kept = {}, ...more } = {}) {
+  const world = open({ ...def, fresh: { ...def.fresh, at: line, ...kept } }, { ...at(col, row), ...more })
   for (const name of on) world.w.set(world.land, name, true, true)
   return { ...world, lineOf: () => (world.land.state.line - def.at[0]) / 16 }
 }
@@ -26,7 +25,7 @@ function afloat(col, row, options) {
 }
 
 // Until the puzzles are there, these signals have nobody who sets them.
-const later = ['card', 'hearth', 'castle', 'whale', 'rim', 'between']
+const later = ['hearth', 'castle', 'whale', 'rim', 'between']
 
 test('Its maps have no faults but the signals its puzzles will set', () => {
   const faults = check(def).filter((one) => one.grave)
@@ -108,7 +107,7 @@ test('A wall that would come where she stands stops the line, and it goes on whe
 })
 
 test('The sea ends at the line on every storey, and in the Hem at the row it hangs down to', () => {
-  const { land, w, run } = seam(63, 38)
+  const { w, run } = seam(63, 38)
   run('', 5)
   const wet = (col, row) => w.levelAt(at(col, row).x, at(col, row).y + 8) !== null
   for (const [row, col] of [
@@ -118,8 +117,11 @@ test('The sea ends at the line on every storey, and in the Hem at the row it han
   ])
     assert.deepEqual([wet(col, row), wet(col + 1, row)], [false, true], 'row ' + row)
   assert.deepEqual([wet(20, 28), wet(20, 31)], [true, false])
-  for (let n = 0; n < 2000 && !hangTo(w, land, 40, 1 / 120); n++) run('', 1)
-  assert.deepEqual([wet(20, 38), wet(20, 41), land.kept.hem], [true, false, 40])
+  // What lies in the pan holds it lower.
+  const low = seam(63, 38, { kept: { hem: 40, hook: 1, pan: 'potatoes' } })
+  low.run('', 60)
+  const level = (row) => low.w.levelAt(at(20, row).x, at(20, row).y + 8) !== null
+  assert.deepEqual([level(38), level(41), low.land.kept.hem], [true, false, 40])
 })
 
 test('Where the line rests is in the save', () => {
