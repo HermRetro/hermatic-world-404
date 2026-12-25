@@ -98,7 +98,7 @@ export function hillsInARow({ body, shade, rim, lamp, from, period = 2560, many 
   }
   return {
     period,
-    up: 130,
+    up: 146,
     down: 40,
     over: null,
     under: null,
