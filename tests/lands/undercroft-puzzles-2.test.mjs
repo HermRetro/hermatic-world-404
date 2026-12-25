@@ -193,3 +193,64 @@ test('12: Walking off the sleeve with the cable in her hand spoils nothing', () 
   toTheGlove(back).more('use+jump:2 use:60')
   assert.ok(back.on('statue'))
 })
+
+// ---- 10. Left is down
+
+test('10: The five floors of the page hold, and behind the last wall is the den', () => {
+  const world = play(114, 78, 'jump+up:30')
+  const { h, run } = world
+  // Out of the shaft into the lowest on the right, then left, up, up, left.
+  run('up', 400, () => h.y < at(0, 74).y)
+  run('jump+left', 30)
+  run('left', 120, () => h.x < at(110, 0).x)
+  world.more(':120')
+  assert.equal(where(h), '110,74')
+  run('left', 120, () => h.x < at(107, 0).x)
+  world.more(':120')
+  assert.equal(rowOf(h.y), 74)
+  for (const row of [70, 66]) {
+    run('left', 60, () => h.x < at(106, 0).x + 4)
+    run('up', 200, () => h.y < at(0, row).y - 6)
+    run('left+jump', 30)
+    world.more(':120')
+    assert.equal(rowOf(h.y), row, where(h))
+  }
+  run('left', 200, () => h.x < at(103, 0).x)
+  world.more(':150')
+  assert.equal(rowOf(h.y), 66, where(h))
+  // The wall is only painted.
+  run('left', 200, () => colOf(h.x) <= 96)
+  assert.equal(where(h), '96,66')
+  run('left', 200)
+  assert.equal(rowOf(h.y), 66)
+  assert.ok(world.on('den'))
+  // And out by the wardrobe.
+  world.more('right:8 left:10 use:1 :60 left:200')
+  assert.ok(colOf(h.x) < 91, where(h))
+})
+
+test('10: Every other floor lets go of whoever stands, never catches her, and comes back', () => {
+  for (const [col, row] of [
+    [98, 70],
+    [102, 70],
+    [110, 70],
+    [110, 66],
+    [102, 62],
+    [106, 62],
+    [110, 62],
+    [98, 74],
+    [102, 74],
+  ]) {
+    const world = play(col, row)
+    Object.assign(world.h, at(col, row))
+    const floor = world.land.things.find((it) => it.swings && Math.abs(it.x - at(col, 0).x) < 9 && Math.abs(it.y - at(0, row).y) < 4) // prettier-ignore
+    assert.ok(
+      world.run('', 90, () => floor.state === 'open'),
+      col + ',' + row,
+    )
+    // Whatever she falls through on her way, she comes down somewhere, and the doors shut behind her.
+    world.more(':1400')
+    assert.ok(world.h.ground && rowOf(world.h.y) > row, col + ',' + row + ' ' + where(world.h))
+    assert.equal(floor.state, 'shut')
+  }
+})
