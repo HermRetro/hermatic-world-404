@@ -10,7 +10,10 @@ const R = Math.round
 // A pixel or two of difference between two pages is a step she would take anyway.
 const stride = 4
 const lifting = 0.25
-const aside = (n) => Array.from({ length: 2 * n + 1 }, (_, i) => (i % 2 ? -(i + 1) / 2 : i / 2))
+// Near by every pixel is tried. Further away every fourth will do, because she lands from there by herself.
+const tries = (most, near) =>
+  Array.from({ length: most + 1 }, (_, n) => n).filter((n) => n <= near || n % stride === 0)
+const aside = (most) => tries(most, stride).flatMap((n) => (n ? [-n, n] : [0]))
 
 /** @typedef {'wait' | 'lift' | 'refuse' | 'let'} Way what happens to somebody who is in the way */
 
@@ -43,7 +46,7 @@ export function changes(w) {
     const knees = her && !body.low && !body.hold && !body.swimming
     for (const low of knees ? [false, true] : [null]) {
       if (low) body.low = true
-      for (let n = 0; n <= (low ? Math.min(up, stature - crouch) : up); n++)
+      for (const n of tries(low ? Math.min(up, stature - crouch) : up, size))
         for (const to of wide)
           if (clear(body, n, to)) {
             if (low) body.low = false

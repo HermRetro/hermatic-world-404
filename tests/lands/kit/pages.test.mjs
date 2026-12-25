@@ -75,6 +75,15 @@ test('Rock that comes from below lifts her and the crate within a quarter of a s
   assert.deepEqual([h.y, box.y], [y(17), y(17)])
 })
 
+test('With reduced motion she is simply up there', () => {
+  const { h, w, land, run } = at(10.5)
+  run('', 40)
+  w.reduced = true
+  assert.equal(w.turn(land, { channel: 2 }, lift), true)
+  assert.ok(!h.ride)
+  assert.equal(h.y, y(16))
+})
+
 test('Five channels in every moment of a jump beside a thin wall: nobody ends inside rock', () => {
   for (const channel of [2, 3, 4, 5])
     for (let moment = 0; moment < 88; moment += 6) {
