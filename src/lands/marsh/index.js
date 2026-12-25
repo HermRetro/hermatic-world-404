@@ -1,2 +1,29 @@
-// The Marsh is not built yet: its place is in places.js, its words are in texts.js.
-export default { id: 'marsh', at: [-8400, -316], rooms: [] }
+import { backdrop } from '../kit/behind/index.js'
+import { layers, ownCountry } from './behind.js'
+import { fresh, page, step } from './house.js'
+import { lights } from './lights.js'
+import { look } from './look/index.js'
+import { passages } from './passages.js'
+import { rooms } from './rooms/index.js'
+import { waters } from './water.js'
+
+const behind = backdrop({ layers })
+
+export default {
+  id: 'marsh',
+  at: [-8400, -316],
+  rooms,
+  look: {
+    ...look,
+    backdrop: (ctx, scene) => ownCountry(ctx, scene, () => behind.paint(ctx, scene)),
+    front: behind.front,
+  },
+  things: [waters, passages, lights],
+  fresh,
+  page,
+  start: behind.start,
+  step(land, w, dt) {
+    behind.step(land, w, dt)
+    step(land, w)
+  },
+}
