@@ -265,7 +265,8 @@ test('The great balance leans towards her', () => {
 
 test('She can tug at the washing in the loft from the floor she stands on', () => {
   for (const [name, col] of [
-    ['fish', 84],
+    // A little aside: right under it Nell's page on the sewing table comes first.
+    ['fish', 82],
     ['cake', 90],
     ['spectacles', 96],
   ]) {
