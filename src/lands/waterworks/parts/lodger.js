@@ -98,6 +98,8 @@ const kind = {
       return
     }
     it.afloat = !dry
+    it.atTea = false
+    if (!dry && !it.has && tea(it, w, dt, level)) return
     if (dry) return sits(it, w, dt, leftOf(land.col0 + seat) + 8, ground)
     // Water is back. Whatever was offered is taken along again.
     it.offered = it.patience = 0
@@ -131,6 +133,33 @@ const kind = {
     wound(b, x + it.dir * 22, y)
     if (it.patience > 0.3) thought(b, x, y - 22, it.patience / thinks)
   },
+}
+
+// Somebody has rung over the water (parts/tray.js): it comes along on its back, climbs up beside the pot, eats what
+// there is, and goes home.
+function tea(it, w, dt, level) {
+  const { state } = it.land
+  const { tea: laid } = state
+  if (!laid || it.room !== 'n') return false
+  if (w.time > laid.until + 9) {
+    state.tea = null
+    dive(it, w, 1)
+    return true
+  }
+  const way = laid.x - it.x
+  it.dir = Math.sign(way) || it.dir
+  it.y = level
+  if (Math.abs(way) > 3) {
+    it.x += it.dir * Math.min(Math.abs(way), 110 * dt)
+    laid.until = Math.max(laid.until, w.time)
+    return true
+  }
+  it.afloat = false
+  it.atTea = true
+  it.dir = 1
+  it.y = named(it.land, 'tray').y - 10
+  if (Math.floor(w.time) !== Math.floor(w.time - dt)) w.noise('chew', it.x, it.y - 6, { soft: true })
+  return true
 }
 
 function settle(it) {
@@ -189,7 +218,7 @@ function sits(it, w, dt, seat, ground) {
   if (it.patience < thinks) return
   // It pushes the box over with its nose.
   it.offered = w.time
-  const box = named(it.land, 'lunch-box')
+  const box = named(it.land, 'gear:cable')
   box.x = R(it.x + it.dir * 30)
   box.y = ground
   w.noise('otter', it.x, it.y - 8)
@@ -204,7 +233,6 @@ const here = (it) => named(it.land, 'otter').offered > 0
 /** What it pushes over: the box with the cable round it. It lies wherever the two of them sat. */
 export const lunchBox = (more = {}) => ({
   ...present,
-  id: 'lunch-box',
   free: true,
   when: (w, it) => here(it),
   ...more,

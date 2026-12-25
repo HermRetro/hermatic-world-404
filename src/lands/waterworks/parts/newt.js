@@ -4,6 +4,7 @@ import { speck } from '../../kit/paint/raster.js'
 import { colAt, px, py } from '../look/places.js'
 import { long, newt as drawing, slice, thick } from '../pieces/newt.js'
 import { cross, surface } from '../waters.js'
+import { bathingCap } from './crabs.js'
 import { bent } from './newtback.js'
 
 // The big one. It is one mark of water in whatever vessel it lies in. It goes along under whoever walks on the
@@ -332,6 +333,8 @@ const kind = {
       row: w.reduced ? 1 : it.swum * 0.045 + it.clock * 0.5,
       t: w.reduced ? 0 : it.clock,
     })
+    // Somebody has left a cap that fits.
+    if (w.on(it.land, 'cap')) bathingCap(b, it.x0 - it.look * 8, it.y0 - 10)
     b.ctx.globalAlpha = 1
     // What little light there is lies on its eye.
     emit(b.ctx, it.x0 + it.look * 19, it.y0 - 6, 46, cool, 0.5 * it.fade)

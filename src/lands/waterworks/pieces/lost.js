@@ -88,7 +88,7 @@ const racked = (w, h, seed, large) =>
     h,
     layer: -4,
     paint(b) {
-      const { d, disk } = b
+      const { d } = b
       d('#0c1c2c', 3, 2, w - 6, h - 2)
       const boards = []
       for (let y = 21; y < h; y += 19) boards.push(y)
@@ -101,15 +101,6 @@ const racked = (w, h, seed, large) =>
             things[Math.floor((pick / 0.86) * things.length)](b, R(x), y, c)
           }
           x += 14 + speck(n, row, seed + 2) * 6
-        }
-        if (large && row === 1) {
-          // One cap for a head as wide as a door.
-          disk(ink, w / 2 + 2, y - 7, 19, 13)
-          disk('#a45658', w / 2 + 2, y - 7, 18, 12)
-          d(ink, w / 2 - 17, y - 6, 39, 6)
-          d('#a45658', w / 2 - 16, y - 6, 37, 5)
-          d('#fff3bb', w / 2 - 16, y - 3, 37, 2)
-          d('#ed965b', w / 2 - 9, y - 16, 9, 1)
         }
         d(ink, 0, y, w, 4)
         d(wood.light, 1, y, w - 2, 3)
@@ -130,7 +121,7 @@ const first = racked(128, 102, 3, false)
 const second = racked(80, 118, 8, true)
 /** Shelves of lost things, eight squares wide. Their square is on the floor under their middle. */
 export const shelves = (more = {}) => ({ kind: first, w: 128, h: 102, ...more })
-/** Narrower ones, on which lies the largest cap. */
+/** Narrower ones, with room on the second board for the largest cap of all (parts/crabs.js). */
 export const tallShelves = (more = {}) => ({ kind: second, w: 80, h: 118, ...more })
 
 const kept = decor({

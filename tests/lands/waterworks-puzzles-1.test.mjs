@@ -325,7 +325,7 @@ test('Puzzle 4: Sluice, Pump, Pump leave it on the dry floor of the Well, where 
   world.run('down', 480)
   assert.ok(otter.offered > 0)
   world.run('right', 24)
-  world.stand(colOf(world.thing('lunch-box').x), 74)
+  world.stand(colOf(world.thing('gear:cable').x), 74)
   world.run('use', 2)
   assert.ok(world.w.gear.has('cable'))
   world.run('', 400)
