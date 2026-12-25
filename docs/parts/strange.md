@@ -144,7 +144,7 @@ She walks up to 1.5 px for each px along; steeper she slides. A floor may sink 3
 
 ### `turn`
 
-`w.turn(it, on)` turns her, a load or an animal over: it falls the other way from then on. Without `on` it takes the other side. What she carries is turned with her. `h.turned` says which way she is; `sense(it)` from `body.js` is 1 or -1.
+`w.turn(it, on)` turns her, a load or an animal over: it falls the other way from then on. Without `on` it takes the other side. What she carries is turned with her. With `{ room: true }` as a third argument she turns only where there is room for her, and the answer is false where there is none; otherwise she is freed from whatever is in her way. `h.turned` says which way she is; `sense(it)` from `body.js` is 1 or -1.
 
 ```js
 use(it, w, h) {
