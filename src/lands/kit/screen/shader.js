@@ -15,7 +15,7 @@ uniform sampler2D picture;
 uniform int kind;
 uniform ivec2 origin;
 uniform ivec2 moved;
-uniform float knobs[11];
+uniform float knobs[12];
 uniform vec3 inks[9];
 uniform vec3 circles[12];
 uniform vec4 plots[8];
@@ -52,7 +52,7 @@ ivec2 grained(ivec2 p,ivec2 grain){
 }
 // The noise of the air belongs to the glass, the noise of the ground to the ground, and what lives brings
 // its own. How light the picture was says how much of the noise is light. Knobs: cut, still, hush, grain
-// across and down, shade, fray, line that is being written, height of the picture, bond, bright.
+// across and down, shade, fray, line that is being written, height of the picture, bond, bright, stays.
 vec3 snowed(vec3 c,ivec2 at,ivec2 world){
   if(cleared(world))return c;
   bool still=knobs[1]>0.;
@@ -70,7 +70,7 @@ vec3 snowed(vec3 c,ivec2 at,ivec2 world){
     if(still)return mix(inks[2],inks[3],shade>0.?floor(share*4.)/3.:.35);
     return speck(own)<1.-share?inks[2]:inks[3];
   }
-  float share=ground?.5:.5+shade*(1.-hush)*(clamp(lit/knobs[0],0.,1.)-.5);
+  float share=ground?.5:.5+shade*max(1.-hush,knobs[11])*(clamp(lit/knobs[0],0.,1.)-.5);
   if(still)return mix(inks[0],inks[1],shade>0.?floor(share*4.)/4.:speck(drifting)<.5?0.:.35);
   return speck(drifting)<1.-share?inks[0]:inks[1];
 }
@@ -112,6 +112,7 @@ const settings = {
       height,
       Number(one.bond),
       one.bright,
+      one.stays,
     ],
     inks: [...one.air, ...one.ground, ...one.life, ...one.tones, one.edge],
     moved,

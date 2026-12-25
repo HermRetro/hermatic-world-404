@@ -82,10 +82,10 @@ test('Every maker hands on what it is given', () => {
 })
 
 test('Snow that is asked for nothing more looks as it always did, and takes plots as well as circles', () => {
-  const { shade, fray, bond, written, bright } = snow()
+  const { shade, stays, fray, bond, written, bright } = snow()
   assert.deepEqual(
-    { shade, fray, bond, written, bright },
-    { shade: 0, fray: 0, bond: false, written: 1, bright: 2 },
+    { shade, stays, fray, bond, written, bright },
+    { shade: 0, stays: 0, fray: 0, bond: false, written: 1, bright: 2 },
   )
   const calm = [
     { x: 0, y: 0, r: 40 },

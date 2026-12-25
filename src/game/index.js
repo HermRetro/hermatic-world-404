@@ -191,8 +191,8 @@ function outdoorAction(g, input) {
   const work = input.use && interact(g)
   if (work) return work
   const p = h.ground
-  // On a crate or a cart she is not at any of these places.
-  if (!p || p.land || Math.abs(h.x - p.x) > 32 || !here(p.x)) return
+  // On a crate, a cart or the rock of a land she is not at any of these places.
+  if (!p || p.land || p.x === undefined || Math.abs(h.x - p.x) > 32 || !here(p.x)) return
   if (p === summit && g.carts.size < 3) return check(g, 'Cartridges ' + g.carts.size + '/3')
   if (p.requiresBells && g.bells !== 3) return check(g, 'Bells ' + Number(!!g.bells) + '/2')
   if (p === summit) return { label: g.restored ? 'Finish' : 'Restore', run: () => finish(g) }
