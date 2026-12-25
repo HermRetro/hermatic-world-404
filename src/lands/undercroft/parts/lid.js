@@ -1,0 +1,62 @@
+import { ink } from '../../../art/brush.js'
+import { hatch } from '../../kit/parts/gates/hatch.js'
+import { size } from '../../kit/tiles.js'
+
+const reach = 46
+
+// Somebody right under it, on a rope or a ladder, pushes it open with her head.
+const pushed = (w, it) => {
+  const h = w.hero
+  return h && Math.abs(h.x - it.x) < it.w / 2 && h.y > it.y && h.y - reach < it.y
+}
+
+/** The ring one takes hold of. It is a thing of its own, on the lid and gone with it. */
+const ring = {
+  layer: 1,
+  reach: 12,
+  prompt: (it, w) => (w.on(it.land, it.sets) ? null : it.word),
+  use(it, w) {
+    w.set(it.land, it.sets, true, true)
+    w.save()
+    return 'operate'
+  },
+  paint(it, b, w) {
+    if (w.on(it.land, it.sets)) return
+    const { x, y } = it
+    b.d(ink, x - 5, y - 5, 10, 6)
+    b.d('#a9a0bd', x - 4, y - 4, 8, 1)
+    b.d('#6f6680', x - 4, y - 4, 1, 4)
+    b.d('#6f6680', x + 3, y - 4, 1, 4)
+    b.d('#cfc5d2', x - 2, y - 4, 4, 1)
+  },
+}
+
+/**
+ * A door in a floor: E lifts it, and it stays open for good. Its square is one of the floor, the middle one or
+ * the one left of the middle, and all squares it covers are open in the map. `below` lets somebody coming up
+ * from below push it open too.
+ *
+ * @param {{ sets: string, wide?: number, word?: string, below?: boolean, style?: string, dx?: number }} options
+ */
+export function lid({ sets, wide = 2, word = 'Open', below = false, ...more }) {
+  const opens = (w, it) => {
+    if (w.on(it.land, sets)) return true
+    if (!below || !pushed(w, it)) return false
+    w.set(it.land, sets, true, true)
+    return true
+  }
+  return [
+    hatch({ id: sets, wide, when: opens, ...more }),
+    // Over the hinge line, on what one walks on.
+    {
+      kind: ring,
+      sets,
+      word,
+      free: true,
+      w: wide * size,
+      h: 10,
+      dx: wide % 2 ? 0 : size / 2,
+      dy: -size,
+    },
+  ]
+}

@@ -1,0 +1,27 @@
+import { fittings, growth } from '../kit/paint/fittings.js'
+import { joined } from './look/cupboard.js'
+import { broken, corbels, hanging, level } from './look/edges.js'
+import { materials } from './look/ground.js'
+import { back } from './look/walls.js'
+
+// Everything here was a house or a street. Lilac plaster, grey cobbles, warm wood, and light only from windows
+// and lamps; every edge she can stand on is as pale as dust.
+export const look = {
+  materials,
+  back,
+  passes: [
+    broken,
+    level,
+    corbels,
+    joined(
+      fittings({
+        plank: ['#c57351', '#9f514b', '#6d3945'],
+        rim: '#ffcc87',
+        cord: '#a9a0bd',
+        prop: ['#5d5680', '#a9a0bd'],
+      }),
+    ),
+    growth({ spikes: 0, roots: 0, stones: 0, roof: hanging }),
+  ],
+  water: { skin: '#a9d3d8', glint: '#6fa0b4', shallow: '#3b6484', deep: '#232f5c' },
+}

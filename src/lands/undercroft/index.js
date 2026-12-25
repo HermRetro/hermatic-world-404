@@ -1,2 +1,19 @@
-// The Undercroft is not built yet: its place is in places.js, its words are in texts.js.
-export default { id: 'undercroft', at: [2480, 964], rooms: [] }
+import { withBackdrop } from '../kit/behind/index.js'
+import { behind } from './behind.js'
+import { furniture } from './furniture.js'
+import { look } from './look.js'
+import { passages } from './passages.js'
+import { rooms } from './rooms/index.js'
+
+// A town that fell through the ground. Its houses lie as they landed and kept everything; on the old page its
+// street still runs level from the gate to the post office.
+export default withBackdrop(
+  {
+    id: 'undercroft',
+    at: [2480, 964],
+    rooms,
+    look,
+    things: [passages, furniture],
+  },
+  behind,
+)
