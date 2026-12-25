@@ -3,7 +3,7 @@
 const room = { width: 640, height: 320 }
 
 // Only these can be fetched and raised. The others are empty still, and rock stands in their place.
-const built = new Set(['burrows'])
+const built = new Set(['burrows', 'seam'])
 
 // Far ends of rides, where the land that made them has to be there as well: [x, y] of a stop.
 const reaches = {
