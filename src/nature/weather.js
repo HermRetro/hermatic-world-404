@@ -7,11 +7,12 @@ const S = Math.sin
 // Sample each strip independently. Drops end on the contour they hit, even
 // when the player is halfway down a shaft or looking across a region border.
 export function weather(batch, scene) {
-  const { g, ox, oy, W, H, room, t, reduced, phone } = scene
+  const { g, ox, oy, W, H, room, t, reduced, phone, clear = 1 } = scene
   if (room) return
   const local = forecastAt(g.world, ox + W / 2)
-  const shade = 0.16 * local.darkness + 0.15 * local.rain + 0.11 * local.gust
+  const shade = clear * (0.16 * local.darkness + 0.15 * local.rain + 0.11 * local.gust)
   if (!scene.underground) batch.rect(0, 0, W, H, 0x101937, shade)
+  if (!clear) return
   for (let cell = Math.floor((ox - 40) / 64); cell * 64 < ox + W + 40; cell++) {
     const origin = cell * 64
     // A whole covered strip can be skipped, allowing room for wind drift.
@@ -57,7 +58,7 @@ export function weather(batch, scene) {
       const impact = floorAt(u)
       const x = u - ox,
         y = impact - oy - (1 - p) * 395
-      const a = (0.23 + 0.49 * noise(seed + 10)) * c.strength
+      const a = (0.23 + 0.49 * noise(seed + 10)) * c.strength * clear
       if (c.rain) {
         if (p > 0.974) {
           batch.rect(x - 3, impact - oy - 1, 4, 1, 0xc3ecf5, a)

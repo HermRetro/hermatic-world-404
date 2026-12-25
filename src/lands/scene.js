@@ -135,10 +135,18 @@ export function landView() {
       ctx.save()
       ctx.translate(-view.ox, -view.oy)
       const b = brush(ctx)
-      for (const it of near(w, view)) it.kind.near?.(it, b, w, t)
+      // Leaves and posts before her go with the place when a cloud or a tunnel takes it away.
+      const clear = 1 - (g.hero.ride?.cover ?? 0)
+      for (const it of near(w, view)) {
+        ctx.globalAlpha = it.trip ? 1 : clear
+        if (ctx.globalAlpha) it.kind.near?.(it, b, w, t)
+      }
+      ctx.globalAlpha = 1
       w.gear.front(b, t, ctx)
-      for (const land of w.lands.values())
+      ctx.globalAlpha = clear
+      for (const land of clear ? w.lands.values() : [])
         if (land.look?.front && inView(land, view)) land.look.front(ctx, { ...view, t, land, g, w })
+      ctx.globalAlpha = 1
       heardRings(b, w, view)
       w.gear.glass(b, t, ctx)
       const target = !w.paper && !w.rewinding && !g.hero.ride && !g.hero.looking && w.target(g.hero)

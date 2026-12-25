@@ -3,6 +3,7 @@ import { regionAt } from '../trails/atlas.js'
 import { landsNear } from './places.js'
 import road from './road/index.js'
 import { outdoors } from './road/ground.js'
+import { stops, legs } from './stops/index.js'
 
 export { landSound } from './sound/index.js'
 
@@ -14,6 +15,7 @@ export function wake(g, saved) {
   const w = createWorld(outdoors())
   // What stands beside the old trails belongs to the old game as well.
   Object.defineProperty(w, 'game', { value: g })
+  w.travel = { stops, legs, wanted: new Set() }
   g.wild = w
   const names = (list) => (Array.isArray(list) ? list.filter((one) => typeof one === 'string') : [])
   w.restore(names(saved?.found), saved?.kept)
@@ -34,6 +36,13 @@ export const keep = (w) => ({
 /** Raises the lands around her once their rooms have arrived. */
 export function near(g, packOf) {
   const w = g.wild ?? wake(g, g.country)
+  // Somebody may be on the way to a land that is still far from here.
+  for (const id of w.travel.wanted) {
+    const pack = w.lands.has(id) || packOf(id)
+    if (!pack) continue
+    if (pack !== true) w.raise(pack.default)
+    w.travel.wanted.delete(id)
+  }
   const { x, y } = g.hero
   const last = w.surveyed
   if (last && Math.abs(x - last.x) < 64 && Math.abs(y - last.y) < 64 && last.whole) return
@@ -63,7 +72,8 @@ function leave(g, trail) {
 export function prompt(g) {
   const w = g.wild
   if (w.paper) return 'Turn'
-  if (w.rewinding || g.hero.ride) return null
+  if (w.rewinding) return null
+  if (g.hero.ride) return g.hero.ride.prompt?.() ?? null
   return w.target(g.hero)?.label ?? w.gear.prompt(g.hero) ?? null
 }
 
