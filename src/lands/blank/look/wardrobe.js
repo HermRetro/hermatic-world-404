@@ -117,6 +117,8 @@ export function peep(b, x, y, far, lit) {
     }
     b.d(tone, u - 14 - more, v + 41, 29 + 2 * more, 1 + more)
   }
+  // Two lines show what is so large here.
+  for (const n of [-1, 1]) b.line(dim, x + n, y - 2, u + 17 * n, v + 42)
   shape(chalk, 2)
   shape('#05070f', 0)
   b.d('#0e1530', u - 17, v - 15, 35, 48)

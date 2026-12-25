@@ -51,7 +51,8 @@ const kind = {
   always: true,
   layer: -1,
   reach: 14,
-  sign: { x: 0, y: -8 },
+  // Beside the board on the post, not over its words.
+  sign: { x: 26, y: 12 },
   start(it, w) {
     Object.assign(it, nowhere, { steady: true, lifting: false, raised: 0, hungAt: -9, donned: -9 })
     it.land.state.cloak = it
@@ -104,10 +105,8 @@ const kind = {
     it.held += dt
   },
   light(it, w) {
-    if (!it.on)
-      return { x: it.x + hooks.lantern[0], y: it.y + hooks.lantern[1] + drop, radius: shines.low }
-    const { x, y } = place(it, w, w.hero)
-    return { x, y, radius: shines.low + (shines.high - shines.low) * it.raised }
+    if (it.on) return null
+    return { x: it.x + hooks.lantern[0], y: it.y + hooks.lantern[1] + drop, radius: shines.low }
   },
   paint(it, b, w, t) {
     post(b.ctx, it.x, it.y)
@@ -120,18 +119,42 @@ const kind = {
     lantern(b, x - swing, y, 1, flicker(w, t))
     glow(b, x, y + drop, shines.low, 0.9)
   },
-  near(it, b, w, t) {
+}
+
+// What she carries is a thing of its own that goes with her: far from the post nobody would paint it there.
+const held = {
+  always: true,
+  layer: -1,
+  step(it, w) {
+    const { on } = it.land.state.cloak
+    it.x = on ? Math.round(w.hero.x) : it.homeX
+    it.y = on ? Math.round(w.hero.y) : it.homeY
+  },
+  light({ land }, w) {
+    const it = land.state.cloak
+    return it.on ? { ...place(it, w, w.hero), radius: reach(it) } : null
+  },
+  paint({ land }, b, w) {
+    const it = land.state.cloak
+    if (!it.on) return
+    // Its light lies on the paper behind her, the lantern itself is in her hand.
+    const { x, y } = place(it, w, w.hero)
+    glow(b, x, y + drop, reach(it), 0.9 + 0.4 * ease(it.raised))
+  },
+  near({ land }, b, w, t) {
+    const it = land.state.cloak
     const h = w.hero
-    if (!it.on || !h || w.time - it.donned < dressing / 4) return
-    const u = ease(it.raised)
+    if (!it.on || w.time - it.donned < dressing / 4) return
     const { x, y } = place(it, w, h)
     const { front } = hands(h)
     const [a, c] = busy(w, h) ? [x, y] : [front.x, front.y]
     lantern(b, a, c - 1, it.steady ? 1 : 0.5, flicker(w, t))
-    glow(b, a, c + drop, shines.low + (shines.high - shines.low) * u, 0.9 + 0.4 * u)
   },
 }
+const reach = (it) => shines.low + (shines.high - shines.low) * ease(it.raised)
 const flicker = (w, t) => (w.reduced ? 0 : Math.sin(t * 5) > 0.3 ? 1 : 0)
 const glow = (b, x, y, radius, power) => emit(b.ctx, x, y, radius, '#ffcc87', power)
 
 export const cloak = (more) => ({ kind, w: 20, h: 46, ...more })
+/** Goes beside the cloak in the list of things, after it. */
+export const inHand = (more) => ({ kind: held, w: 16, h: 16, free: true, ...more })

@@ -112,6 +112,93 @@ test('Set down on a slope the Hat slides to where it can stand', () => {
   assert.ok(w.carried !== hat && hat.under && !hat.vx, 'it has come to rest')
 })
 
+test('From the west, with Up let go half way and pressed again, the Hat still leads up', () => {
+  const other = stand(175, 40)
+  assert.ok(other.to('left', 158))
+  assert.ok(other.to('right+up', 169))
+  about(other.row(), 38.5, 1)
+  const third = stand(175, 40)
+  assert.ok(third.to('left+up', 162))
+  const { line } = third
+  third.run('', 60)
+  assert.ok(third.to('left', 160))
+  about(third.row(), 30, 0.6)
+  assert.ok(third.to('left+up', 150))
+  about(third.row(), 20, 0.6)
+  assert.ok(line.has(155, 25, falling))
+})
+
+for (const [name, col, row] of [
+  ['hat', 167.5, 40],
+  ['chair', 147, 37],
+])
+  test('Wherever the ' + name + ' is left she finds it again, and it shuts nobody in', () => {
+    for (const [c, r] of [
+      [180, 40],
+      [195, 40],
+      [144, 57],
+      [110, 57],
+      [118, 45.9],
+      [95, 37],
+      [80, 50],
+      [52, 57],
+      [38, 56],
+      [34, 51],
+      [22, 36],
+      [6, 40],
+      [180, 57],
+    ]) {
+      const { h, w, run, thing, put, again, land } = stand(col, row)
+      const it = thing(name)
+      if (name === 'chair') Object.assign(h, { x: it.x - 14, y: it.y })
+      run('', 5)
+      run('use')
+      assert.ok(w.carried === it, name + ' lifted')
+      run('', 20)
+      put(c, r)
+      const where = name + ' at column ' + c
+      if (w.carried === it) {
+        run('down', 30)
+        run('down+use')
+      }
+      run('', 500)
+      assert.ok(w.carried !== it, where)
+      assert.ok(
+        it.x > land.left && it.x < land.right && it.y < land.bottom,
+        where + ' stays in the land',
+      )
+      const x = h.x
+      run('right', 60)
+      run('right+jump', 60)
+      run('left', 130)
+      run('left+jump', 60)
+      assert.ok(Math.abs(h.x - x) > 8 || h.x !== x, where + ' leaves her free')
+      again()
+      run('', 60)
+      assert.ok(!thing(name).broken && thing(name).y < land.bottom, where + ' after a load')
+    }
+  })
+
+test('With reduced motion the Cat, the shadow and the wardrobe do the same without moving', () => {
+  const { g, w, h, run, to, land, thing, line, put } = stand(175, 40)
+  g.world.reduced = true
+  assert.ok(to('left', 169))
+  run('', 600)
+  assert.ok(w.on(land, 'cat-up') && line.has(148, 18, falling))
+  for (let c = 100; c < 170; c++) line.draw(c, 37, level)
+  put(95, 37)
+  run('use')
+  put(61, 37)
+  run('down', 160)
+  const teeth = thing('teeth')
+  assert.ok(teeth.walk && h.x > teeth.walk.x)
+  const { x } = teeth.walk
+  run('', 60)
+  assert.equal(teeth.walk.x, x)
+  run('', 700)
+  assert.ok(!teeth.walk)
+})
+
 // ---- what the Stamp keeps
 
 test('From the seat of the Chair a level line leads over the whole Stamp, both ways', () => {
