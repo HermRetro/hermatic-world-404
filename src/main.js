@@ -12,6 +12,7 @@ import { roomName } from './interiors/visit.js'
 import { $, all, motion } from './shared.js'
 import { newGame, advance, action, respawn, step, nearbyAccess } from './game.js'
 import { regions, totalCoins } from './atlas.js'
+import { landNamed } from './lands/places.js'
 import { controls } from './controls.js'
 import { paint, resize, crossing } from './render.js'
 import { chart } from './map.js'
@@ -125,7 +126,7 @@ function update() {
   const h = game.hero
   const status = panel || game.phase
   if (scene.dataset.phase !== status) scene.dataset.phase = status
-  const region = game.away?.zone.name ?? regions[game.region].name
+  const region = game.away?.zone.name ?? landNamed(game.land)?.name ?? regions[game.region].name
   if (scene.dataset.region !== region) scene.dataset.region = region
   scene.classList.toggle('voyage', !!game.away)
   scene.classList.toggle('playing', game.started)

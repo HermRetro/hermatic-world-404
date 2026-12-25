@@ -4,6 +4,7 @@ import { jetty, neighbor } from '../frontier/routes.js'
 import { entrances } from '../interiors/places.js'
 import { thresholds } from '../nature/secrets.js'
 import { province, districts } from './regions.js'
+import { landsNear } from '../lands/places.js'
 
 /** @type {Record<string,()=>Promise<unknown>>} */
 const catalog = {
@@ -17,6 +18,8 @@ const catalog = {
   valleys: () => import('../frontier/art/valleys.js'),
   highlands: () => import('../frontier/art/highlands.js'),
   rooms: () => import('../interiors/render.js'),
+  lands: () => import('./country.js'),
+  burrows: () => import('../lands/burrows/index.js'),
 }
 // Background failures should be retried at most once automatically.
 // A required failure pauses at the last complete frame until retry or reset.
@@ -33,6 +36,8 @@ const stream = createModuleStream(catalog, {
 })
 export const pack = stream.get
 export const rules = () => pack('voyage')
+export const lands = () => pack('lands')
+export const landPack = pack
 export const requestJournal = () => stream.require(['voyage'])
 const warmed = new Set()
 const retried = new Set()
@@ -58,11 +63,16 @@ export function prepare(g, width) {
     return
   }
   if (!g.started) return
+  const { x, y } = g.hero
+  for (const { id } of landsNear(x, y, 1500, 1000)) {
+    approach('lands')
+    approach(id)
+  }
+  if (g.land && !(pack('lands') && pack(g.land))) return stream.require(['lands', g.land])
   if (g.logbook && !pack('voyage')) {
     approach('voyage')
-    if (g.hero.x > summit.x - 380) return stream.require(['voyage'])
+    if (x > summit.x - 380) return stream.require(['voyage'])
   }
-  const x = g.hero.x
   if (Math.abs(x - jetty) < 270) {
     approach('voyage')
     approach(province(g.journey?.last ?? g.logbook?.last))

@@ -1,0 +1,195 @@
+import { ink, plum, violet, rose, red, peach, cream } from '../../../brush.js'
+
+// Boards, ropes, ladders and thorns in the hand the old trails were drawn in.
+// A shelf is never left hanging in the air: it is bracketed to a wall, propped
+// on posts or slung from the roof, whichever is nearest.
+const R = Math.round
+
+function bracket(b, x, y, side) {
+  for (let i = 0; i < 9; i++) {
+    b.d(ink, x - side * i - 1, y + 14 - i, 3, 3)
+    b.d(rose, x - side * i, y + 14 - i, 1, 2)
+  }
+}
+
+export function sling(b, x, from, to, tone = '#d48a59') {
+  b.d('#452b3e', x - 1, from, 3, to - from)
+  b.d(tone, x, from, 1, to - from)
+  for (let y = to - 12; y > from + 6; y -= 23) b.d(peach, x - 1, y, 3, 1)
+}
+
+function post(b, x, from, to) {
+  b.d(ink, x - 3, from, 6, to - from)
+  b.d('#694459', x - 2, from, 4, to - from)
+  b.d(rose, x - 2, from, 1, to - from)
+}
+
+/** Everything a room's text can ask for besides ground and water. */
+export function fittings({
+  plank = ['#c57351', '#9f514b', '#6d3945'],
+  rim = peach,
+  cord = '#d48a59',
+  vine = null,
+  thorns = ['#2b1b33', '#7a3a4c', '#ffb27e'],
+} = {}) {
+  function boards(b, s, k) {
+    const { x, y } = s
+    const l = x - 8
+    b.d(ink, l, y - 1, 16, 9)
+    b.d(plank[2], l, y, 16, 7)
+    b.d(plank[1], l, y, 16, 5)
+    b.d(plank[0], l, y, 5 + R(s.chance() * 9), 4)
+    b.d(rim, l, y, 16, 1)
+    b.d(ink, l + 3 + R(s.chance() * 10), y + 1, 1, 6)
+    if (s.chance() < 0.5) b.d(ink, l + 13, y + 3, 1, 1)
+    for (const side of [-1, 1]) {
+      if (s.is(side, 0, k.ledge)) continue
+      const end = x + side * 7
+      if (!s.open(side, 0)) {
+        bracket(b, end, y + 6, side)
+        continue
+      }
+      b.d(ink, x + side * 8, y, 1, 7)
+      let above = 1
+      while (above < 13 && s.open(0, -above)) above++
+      let below = 1
+      while (below < 9 && s.open(0, below)) below++
+      const stand = x + side * 4
+      if (above < 13 && above <= below + 3) sling(b, stand, y - (above - 1) * 16 - 4, y + 2, cord)
+      else if (below < 9) post(b, stand, y + 6, y + below * 16 + 5)
+      else if (above < 13) sling(b, stand, y - (above - 1) * 16 - 4, y + 2, cord)
+    }
+    b.d(rim, l, y, 16, 1)
+  }
+
+  function rope(b, s, k) {
+    const { x, y } = s
+    if (vine) return vine(b, s, k)
+    b.d('#452b3e', x - 2, y, 4, 16)
+    b.d(cord, x - 1, y, 2, 16)
+    if (s.row % 2) {
+      b.d(ink, x - 3, y + 4, 6, 5)
+      b.d(rose, x - 2, y + 5, 4, 3)
+      b.d(peach, x - 2, y + 5, 3, 1)
+    }
+    if (!s.open(0, -1)) {
+      b.d(ink, x - 5, y - 2, 10, 6)
+      b.d(plum, x - 4, y - 1, 8, 4)
+      b.d(peach, x - 2, y - 1, 4, 2)
+    }
+    if (!s.is(0, 1, k.climb) && s.open(0, 1)) {
+      b.d('#452b3e', x - 2, y + 14, 4, 4)
+      b.d(peach, x - 1, y + 15, 2, 4)
+    }
+  }
+
+  function ladder(b, s) {
+    const { x, y } = s
+    for (const u of [-7, 5]) {
+      b.d(ink, x + u - 1, y - 1, 4, 18)
+      b.d('#694459', x + u, y - 1, 2, 18)
+      b.d(rose, x + u, y - 1, 1, 18)
+    }
+    for (const v of [2, 10]) {
+      b.d(ink, x - 6, y + v - 1, 12, 5)
+      b.d('#9f514b', x - 5, y + v, 10, 3)
+      b.d(peach, x - 5, y + v, 10, 1)
+    }
+  }
+
+  // Brambles grow out of whatever they touch, in every direction it lies.
+  function bramble(b, s) {
+    const { x, y } = s
+    const [bark, stem, tip] = thorns
+    const roots = [
+      [0, 1, 0, 8],
+      [0, -1, 0, -8],
+      [-1, 0, -8, 0],
+      [1, 0, 8, 0],
+    ].filter(([dc, dr]) => !s.open(dc, dr))
+    const [, , ax, ay] = roots[0] ?? [0, 1, 0, 8]
+    for (let n = 0; n < 5; n++) {
+      const u = (s.chance() - 0.5) * 14
+      const start = ax ? [x + ax, y + 8 + u] : [x + u, y + 8 + ay]
+      const out = 7 + s.chance() * 8
+      const bend = (s.chance() - 0.5) * 9
+      const end = ax
+        ? [start[0] - Math.sign(ax) * out, start[1] + bend]
+        : [start[0] + bend, start[1] - Math.sign(ay) * out]
+      b.line(bark, start[0] - 1, start[1] - 1, end[0] - 1, end[1] - 1, 3)
+      b.line(stem, start[0], start[1], end[0], end[1], 1)
+      const mid = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2]
+      b.d(tip, mid[0] + (n % 2 ? 2 : -2), mid[1], 1, 1)
+      b.d(tip, end[0], end[1], 1, 1)
+      b.d(tip, end[0], end[1] - Math.sign(ay || 1), 1, 1)
+    }
+  }
+
+  function pass(b, s, k) {
+    const { flags } = s
+    if (flags & k.thorn) bramble(b, s)
+    if (flags & k.climb && flags & k.ledge) ladder(b, s)
+    else if (flags & k.climb) rope(b, s, k)
+    else if (flags & k.ledge) boards(b, s, k)
+  }
+  pass.along = 13
+  pass.across = 2
+  return pass
+}
+
+/** Roots, stalactites, tufts and small growth on natural floors and roofs. */
+export function growth({
+  floor = null,
+  roof = null,
+  spike = ['#191930', '#414568'],
+  spikes = 0.55,
+  roots = 0.3,
+  stones = 0.24,
+} = {}) {
+  function pass(b, s, k, scene) {
+    if (!(s.flags & k.solid)) return
+    const material = scene.land.look.materials[s.stuff] ?? scene.land.look.materials[1]
+    if (stones && s.chance() < stones && deepIn(s) && material.stones) {
+      b.rock(s.x + s.chance() * 8 - 4, s.y + 12, 5 + s.chance() * 8, 5 + s.chance() * 7, material.stones)
+    }
+    if (!material.soft) return
+    if (s.open(0, 1) && !s.is(0, 1, k.climb | k.water)) {
+      if (s.chance() < spikes) {
+        for (let n = 0; n < 2; n++) {
+          const u = s.chance() * 15
+          const long = 6 + s.chance() * 19
+          const start = s.roof(u) - 2
+          for (let j = 0; j < long; j++) {
+            const w = R(5 * (1 - j / long) ** 1.3)
+            b.d(spike[0], s.x - 8 + u - w, start + j, 2 * w + 1)
+            b.d(spike[1], s.x - 8 + u - w, start + j, w)
+          }
+        }
+      }
+      if (s.chance() < roots) {
+        const u = s.chance() * 14
+        b.hanging(s.x - 8 + u, s.roof(u) - 1, 12 + s.chance() * 34)
+      }
+      roof?.(b, s, k, scene)
+    }
+    if (s.open(0, -1) && !s.is(0, -1, k.water | k.thorn)) floor?.(b, s, k, scene)
+  }
+  pass.along = 5
+  pass.across = 3
+  return pass
+}
+
+const deepIn = (s) => {
+  for (const [x, y] of [
+    [0, -1],
+    [0, 1],
+    [-1, 0],
+    [1, 0],
+    [-1, -1],
+    [1, -1],
+  ])
+    if (s.open(x, y)) return false
+  return true
+}
+
+export const inks = { ink, plum, violet, rose, red, peach, cream }

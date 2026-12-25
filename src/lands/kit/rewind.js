@@ -1,0 +1,52 @@
+import { fits, footingAt } from './body.js'
+
+// She never dies. Thorns, deep dark and long falls wind her back along her own
+// path to the last ground that held her, like a tape.
+const spacing = 4
+const length = 240
+
+export function remember(w, h) {
+  const trail = (h.trail ??= [])
+  if (w.ticks % spacing) return
+  const steady =
+    h.ground && !h.swimming && !h.ride && (h.ground.kind === 'ground' || h.ground.kind === 'boards')
+  trail.push({ x: h.x, y: h.y, dir: h.dir, steady: !!steady, turned: h.turned })
+  if (trail.length > length) trail.shift()
+}
+
+export function rewind(w, h, why) {
+  const trail = h.trail ?? []
+  let last = trail.length - 1
+  // Skip the brink itself: stand her where she had both feet down for a while.
+  while (last > 3 && !(trail[last].steady && trail[last - 3].steady)) last--
+  const target = trail[Math.max(0, last - 3)]
+  if (!target) return
+  const start = trail.length - 1
+  const end = Math.max(0, last - 3)
+  // Long ways back take a little longer, never more than a second.
+  const time = w.reduced ? 0 : Math.min(0.95, 0.3 + (start - end) * 0.012)
+  let spent = 0
+  w.event = 'rewind'
+  w.noise('rewind', h.x, h.y, { duration: time })
+  w.gear.drop(h, why)
+  h.ground = h.hold = null
+  h.swimming = h.low = false
+  h.vx = h.vy = h.buffer = h.sit = 0
+  h.rewound = { at: w.time, why }
+  w.rewinding = (dt) => {
+    spent += dt
+    const u = time ? Math.min(1, spent / time) : 1
+    const i = Math.round(start + (end - start) * u * u * (3 - 2 * u))
+    const p = trail[i]
+    h.x = p.x
+    h.y = p.y
+    h.dir = p.dir
+    if (u < 1) return
+    trail.length = end + 1
+    h.turned = target.turned
+    h.lastFloor = h.y
+    if (fits(w, h, Math.round(h.x), Math.round(h.y)))
+      h.ground = footingAt(w, h, Math.round(h.x), Math.round(h.y))
+    w.rewinding = null
+  }
+}

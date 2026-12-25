@@ -1,6 +1,6 @@
 import { trueEnding } from './completion.js'
 import { interact } from './districts/play.js'
-import { rules } from './stream/rules.js'
+import { rules, lands, landPack } from './stream/rules.js'
 import { sail } from './stream/crossing.js'
 import { worldState, advanceWorld } from './nature/simulation.js'
 import { deviceFor, operate, explore, createMachines } from './hollow/play.js'
@@ -63,6 +63,11 @@ export function newGame() {
     room: null,
     away: null,
     journey: null,
+    // The land she is in, or null on the old trails, and what lives there.
+    land: null,
+    wild: null,
+    // What a save knows about the lands, until they are there to read it.
+    country: undefined,
     logbook: undefined,
     sailing: false,
     machines: createMachines(),
@@ -102,10 +107,15 @@ function arrive(g, p) {
   g.warp++
   g.region = p.region
   g.trail = p.trail
+  g.land = null
   g.phase = 'playing'
 }
 export function respawn(g) {
   const camp = g.checkpoint
+  if (camp.land) {
+    arrive(g, start)
+    return lands().visit(g, camp)
+  }
   arrive(g, camp)
   g.atCamp = camp
   if (camp !== start) {
@@ -122,6 +132,7 @@ export function nearbyAccess(h) {
 const useButton = { use: true }
 export function action(g) {
   if (g.away) return rules().prompt(g)
+  if (g.land) return lands().prompt(g)
   if (g.room) return fixture(g)?.label ?? null
   return outdoorAction(g, useButton)?.label ?? null
 }
@@ -130,6 +141,8 @@ export function action(g) {
 // reach a side trail while Use enters an overlapping seasonal doorway.
 function outdoorAction(g, input) {
   const pressed = input.use || input.drop || input.upTap
+  const thing = input.use && lands()?.offer(g)
+  if (thing) return thing
   const device = pressed && deviceFor(g, input)
   if (device) return { label: device.label, run: () => operate(g, device) }
   const shaft = g.trail !== hollow && nearbyAccess(g.hero)
@@ -306,13 +319,14 @@ export function advance(g, input) {
   if (g.sailing) return sail(g).run()
   // Resolve before the world clock can change a conditional entrance.
   const requested = input.use || input.drop || input.upTap || input.up
-  const target = !g.room && !g.away && requested ? outdoorAction(g, input) : null
+  const target = !g.room && !g.away && !g.land && requested ? outdoorAction(g, input) : null
   if (!g.started) {
     const moving = input.left || input.right || input.jump || input.drop || input.upTap || input.up
     if (!moving && !(input.use && (g.room ? fixture(g) : target))) return
     g.started = true
   }
   advanceWorld(g)
+  lands()?.near(g, landPack)
   g.duration = Math.max(0, g.duration - step)
   g.saveAge += step
   if (g.away) {
@@ -324,6 +338,11 @@ export function advance(g, input) {
     }
     return event
   }
+  if (g.land) {
+    const event = lands().explore(g, input, step)
+    lands().cross(g)
+    return event
+  }
   if (g.room) {
     if (g.room.scope !== null) return panScope(g, input, step)
     if (input.use || input.upTap || input.drop) {
@@ -333,12 +352,15 @@ export function advance(g, input) {
     move(g, input)
     return
   }
+  const nearby = g.wild && lands().mingle(g, input, step)
   const event = target?.run()
   if (event) return event
+  if (g.land) return nearby
   if (g.trail === hollow) {
     if (g.hero.climbing) return move(g, input)
-    return explore(g, input, step)
+    return explore(g, input, step) ?? nearby
   }
   move(g, input)
-  if (g.trail !== hollow && !g.hero.climbing?.via) return discover(g)
+  if (g.wild && lands().cross(g)) return
+  if (g.trail !== hollow && !g.hero.climbing?.via) return discover(g) ?? nearby
 }

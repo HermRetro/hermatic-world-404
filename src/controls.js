@@ -94,6 +94,7 @@ export function controls(restart, pause, map) {
         up: active('up') || taps.has('up'),
         upTap: taps.has('up'),
         use: taps.has('use'),
+        holdUse: active('use'),
         jump: taps.has('jump'),
         held: active('jump'),
         drop: taps.has('drop'),

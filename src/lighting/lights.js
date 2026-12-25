@@ -9,6 +9,8 @@ export function beginLights(ctx, lights) {
   lights.length = 0
   collectors.set(ctx, lights)
 }
+/** What has shone so far in this frame, for a painter who needs the dark parts. */
+export const shining = (ctx) => collectors.get(ctx) ?? []
 export function emit(ctx, x, y, radius, color = warm, power = 1) {
   const lights = collectors.get(ctx)
   if (!lights) return

@@ -1,4 +1,5 @@
 import { trueEnding } from './completion.js'
+import { lands } from './stream/rules.js'
 import { restoreErrands } from './districts/play.js'
 import { readJournal, writeJournal } from './stream/crossing.js'
 import { createMachines } from './hollow/play.js'
@@ -15,15 +16,18 @@ const cartIds = new Map(cartridges.map((cart, index) => [cart.id, index]))
 const locationKeys = (ids) => Array.from(ids, (id) => ledges[id].key)
 
 const milestones = new Set(['repair', 'gather', 'join', 'chime'])
+// Whatever is found in the lands stays found, wherever she rests next.
+const keepsakes = new Set(['secret', 'found', 'gear', 'square', 'mend'])
 export function recordEvent(g, event, storage) {
   if (!event) return
   if (g.errandChanged) {
     g.errandChanged = false
-    if (!saveProgress(g, storage, true)) {
+    if (!saveProgress(g, storage, 'errands')) {
       g.notice = 'Progress in memory only'
       g.duration = 3.6
     }
-  } else if (event === 'win') {
+  } else if (keepsakes.has(event)) saveProgress(g, storage, 'country')
+  else if (event === 'win') {
     const saved = saveProgress(g, storage)
     if (g.away) g.journey.saved = saved
   } else if (event === 'camp' && !g.away) g.saveAge = saveProgress(g, storage) ? 0 : Infinity
@@ -32,13 +36,15 @@ export function recordEvent(g, event, storage) {
   }
 }
 
-export function saveProgress(g, storage, errandsOnly = false) {
+/** @param {'' | 'errands' | 'country'} only */
+export function saveProgress(g, storage, only = '') {
   try {
     storage ??= window.localStorage
-    if (errandsOnly) {
-      // Preserve the mainland camp contract even when an errand auto-saves.
+    const country = g.wild ? lands().keep(g.wild) : g.country
+    if (only) {
+      // Preserve the mainland camp contract even when a part of it auto-saves.
       const saved = loadProgress(storage)
-      saved.errands = g.errands
+      if (only === 'errands') saved.errands = g.errands
       g = saved
     }
     storage.setItem(
@@ -54,6 +60,7 @@ export function saveProgress(g, storage, errandsOnly = false) {
         dials: g.dials,
         bells: g.bells,
         restored: g.restored,
+        country: only === 'errands' ? g.country : country,
       }),
     )
     return true
@@ -105,6 +112,7 @@ export function loadProgress(storage) {
     g.bells = data.bells & 3
     g.restored = data.restored === true && g.carts.size >= 3
     if (data.journey) readJournal(g, data.journey)
+    if (data.country && typeof data.country === 'object') g.country = data.country
     g.secret = trueEnding(g)
   } catch {
     // Ignore unreadable or malformed saves.

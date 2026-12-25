@@ -19,6 +19,35 @@ export function ladderX(h, reduce) {
   return lerp(h.ladderStart.x, h.x, ease(t))
 }
 
+// In the lands the ground lies in every direction, so she stands nearer the
+// middle of the view, and the camera waits until she has really left a floor.
+export function followLand(view, g, dt, { W, H }, reduce) {
+  const h = g.hero
+  const snap = view.warp !== g.warp || reduce
+  const blend = (rate) => (snap ? 1 : 1 - Math.exp(-dt * rate))
+  const lead = reduce ? 0 : h.vx * 0.22
+  const target = h.x - W / 2 + lead
+  const base = Math.round(H * (h.turned ? 0.4 : 0.64))
+  const glance = h.sit > 0.7 ? 34 : h.gazing > 0.4 ? -64 : 0
+  const settled = h.ground || h.hold || h.swimming || h.ride
+  const level = settled ? h.y : h.lastFloor
+  view.warp = g.warp
+  const { gaze } = g.wild
+  if (gaze) {
+    view.far = 1600
+    view.x = lerp(view.x, gaze.x - W / 2, blend(5))
+    view.y = lerp(view.y, gaze.y - H / 2, blend(5))
+    return
+  }
+  view.x = lerp(view.x, target, blend(7))
+  view.y = lerp(view.y, level - base + glance, blend(settled ? 6 : 9))
+  // After a look elsewhere the camera travels back instead of jumping.
+  const slack = Math.max(0, (view.far ?? 0) - dt * 900)
+  view.far = slack
+  view.x = clamp(view.x, h.x - W + 40 - slack, h.x - 40 + slack)
+  view.y = clamp(view.y, h.y - H + 46 - slack, h.y - 62 + slack)
+}
+
 export function follow(view, g, dt, width, reduce) {
   const h = g.hero
   const lead = reduce ? 0 : h.vx * 0.15

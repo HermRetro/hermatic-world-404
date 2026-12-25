@@ -6,7 +6,7 @@ export function controls() {
   const blocked = new Set()
   function clear(held) {
     remaining = 0
-    for (const key of ['left', 'right', 'up', 'down', 'jump']) {
+    for (const key of ['left', 'right', 'up', 'down', 'jump', 'use']) {
       if (held[key]) blocked.add(key)
       else blocked.delete(key)
     }
@@ -28,6 +28,7 @@ export function controls() {
       held: held.jump && !blocked.has('jump'),
       jump: press.jump,
       use: press.use || press.enter,
+      holdUse: !!held.use && !blocked.has('use'),
       up: (held.up && !blocked.has('up')) || press.up,
       upTap: press.up,
       down: held.down && !blocked.has('down'),

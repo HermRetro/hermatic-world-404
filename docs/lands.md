@@ -1,0 +1,156 @@
+# The lands
+
+The old trails are lines she walks along. The lands around them are places: rooms cut from squares, with solid ground in every direction. Both share one set of coordinates, one camera, one light and one save.
+
+```
+src/lands/
+  places.js            where every land lies (always loaded, keep it small)
+  index.js             the rules the game calls: wake, near, cross, explore, visit
+  scene.js             paints every land in sight
+  kit/                 knows nothing about any particular land
+    tiles.js           squares, the letters rooms are written in, sheetOf()
+    ground.js          turns steps of natural ground into rolling lines
+    plane.js           all loaded lands as one surface to stand on
+    body.js            walking, jumping, crawling, swimming, climbing, pushing
+    world.js           things, signals, light, sound, secrets; one step of everything
+    rewind.js          what happens instead of dying
+    bits.js            dust, sparks, drops
+    gear/              what her hands can do
+    parts/             levers, gates, lifts, crates, lamps, creatures, people, rides
+    paint/             ground, walls, water, darkness, decorations
+  <land>/              index.js (the land), rooms.js (maps and things), look.js (art), its own parts
+tools/lands/           pictures, checks and plans
+```
+
+## Squares
+
+One square is 16 px. A room is 40 by 20 squares (640 by 320 px), which is one screen. Column and row lines lie at `x = 16k` and `y = 16k + 4`; every land's origin is on that grid. `kit/tiles.js` has `colOf, rowOf, leftOf, topOf`.
+
+Rooms are text:
+
+| sign | meaning |
+| --- | --- |
+| `.` | open, with this land's wall behind it |
+| `:` | open air: the backdrop (or the sky) shows through |
+| `#` `&` `@` | solid, natural (material 1, 4, 5): steps of one square become rolling slopes |
+| `=` `%` `+` | solid, built (material 2, 3, 6): keeps its corners |
+| `/` `\` | a natural slope, up to the right and up to the left |
+| `[` `]` | the same, built |
+| `-` `_` | boards she can jump up through and drop down from (`_` in open air) |
+| `\|` `!` | rope or vine to climb (`!` in open air) |
+| `$` | ladder |
+| `~` | still water |
+| `^` | thorns: they wind her back |
+| `?` | looks solid, but she can walk into it |
+| `,` | open, but covered until the `?` it touches has been entered |
+| letters, digits | things, named in the room's `things`; the square itself is open and takes water, air or a hidden corner from its neighbours |
+
+Squares that no room mentions are solid and are not painted.
+
+```js
+export const rooms = [
+  {
+    at: [0, 1],            // column and row of rooms; a map may be several rooms large
+    name: 'The Pantry',    // optional
+    map: `...`,            // rows of 40, 80, 120 … signs, 20, 40 … rows
+    things: { a: lever({ sets: 'gate' }), b: [spec, spec], c: (n) => spec },
+    then: [{ at: [4, 6], map: ` ... ` }], // the old page: only what differs, a space means unchanged
+    back: 'pantry',        // optional, a wall from look.backs
+    dark: 0.85,            // optional, 0..1 or (w, h) => 0..1
+  },
+]
+```
+
+A land is `{ id, at: [x, y], rooms, look, natural?, dark?, things?, start?(land, w), step?(land, w, dt) }`, exported as default from `<land>/index.js`. `things` there is a list with world `x` and `y` for anything that stands outside the rooms. A land without rooms gives `bounds: [left, top, right, bottom]`.
+
+## What she can do
+
+Position is the middle of her feet. She is 16 px wide (she narrows to a point below the knees, so slopes carry her) and 34 tall, 20 when crawling.
+
+- runs 196 px/s, jump rises 63 px (3 squares, not 4), crosses about 143 px on the level (8 squares safe, 9 is the limit), one jump lasts 0.73 s
+- falls 540 px/s at most and is never hurt by falling
+- needs 3 open rows to stand, 2 to crawl; steps of 1 square in natural ground are slopes, in built ground she jumps
+- climbs ropes and ladders at 155 px/s, jumps off them sideways
+- swims at 124 px/s, dives with Down, jumps out of water onto a ledge up to 2 squares above the surface
+- crawls with Down held (70 px/s), sits when still with Down held; `w.quiet` rises to 1 in about a second and a half
+- E uses the nearest thing in reach
+
+Useful heights: a ledge 3 squares up is a normal jump, 4 needs help. A gap of 6 is comfortable, 8 is a leap, 10 needs a tool.
+
+## Things
+
+A thing is `{ kind, ...options }`. `x` is its middle, `y` its foot. It is set down on the painted ground under its letter, or on the roof above with `hang: true`, or exactly there with `free: true`. `dx`, `dy` move it, `w`, `h` give its size, `id` is needed for anything that is kept in a save, `when` names the signals it waits for (`'gate'`, `'!gate'`, `['a', 'b']` or `(w, it) => bool`).
+
+A kind is an object with any of these:
+
+| hook | called |
+| --- | --- |
+| `start(it, w)` | when the land is raised, a game is loaded or the thing goes home |
+| `step(it, w, dt)` | 120 times a second while it is awake (within 900 by 620 px of her) |
+| `use(it, w, h)` | E; may return an event name for the sound and her gesture |
+| `prompt(it, w)` | the word on the use button, or null when it does not answer |
+| `touch(it, w, h)` | she overlaps it (`margin` widens it) |
+| `hear(it, w, { name, x, y, by })` | something called out near it |
+| `box(it, w)` | `{ left, top, right, bottom, ledge? }` or a list: solid ground that can move |
+| `push(it, w, h, input, dt)` | change `h.vx`, `h.vy` before she moves: wind, belts, springs |
+| `pool(it, w)` | `{ left, top, right, bottom }` of water |
+| `light(it, w)` | `{ x, y, radius, hot? }` or a list, for the rules; painting uses `emit` |
+| `paint(it, b, w, t)` | in world coordinates, behind her, sorted by `layer` |
+| `over(it, b, w, t)` | after the water |
+| `near(it, b, w, t)` | before her |
+
+Flags on a kind: `always` (awake everywhere), `returns` (goes home after a while out of sight), `grip` (0..1, how well feet hold), `reach`, `layer`, `sign: { x, y }` for the E marker, `paintsWater`.
+
+`w` is the world:
+
+| | |
+| --- | --- |
+| `w.on(land, name)`, `w.set(land, name, value, keep)` | signals; `'other/name'` reaches another land; `keep` saves it |
+| `w.meets(it)` | whether its `when` holds |
+| `w.keep(it)`, `w.kept(it)`, `w.found` | what is remembered for good, by name |
+| `w.glide(it, x, y)` | moves a box and whoever stands on it; false if that would squeeze her |
+| `w.add(land, spec)`, `w.remove(it)` | things that come and go |
+| `w.call(name, x, y, by, range)` | a sound that creatures hear and she sees as a ring when quiet |
+| `w.noise(name, x, y, more)` | a sound only |
+| `w.quiet`, `w.dark`, `w.lit(x, y, hot?)` | how still she is, how dark it is, how much light falls somewhere |
+| `w.load(it)` | the weight resting on a thing; she is 1 |
+| `w.levelAt(x, y)` | the surface of the water there, or null |
+| `w.hurt(h, why)` | winds her back to safe ground |
+| `w.puff({...})` | dust, sparks, drops |
+| `w.glance(x, y, seconds)` | lets the camera look at what just happened elsewhere |
+| `w.say(text, it)`, `w.read(paper)` | speech, and something to read |
+| `w.time`, `w.ticks`, `w.hero`, `w.reduced`, `w.sky` | the clock, her, reduced motion, weather and hour |
+| `w.plane.filled(x, y0, y1)`, `.boards`, `.wet`, `.rope`, `.landAt` | the ground itself |
+
+`shove(w, it, dx, dy)` in `body.js` moves a box until something stops it. `h.ride = { land, step(h, input, dt) }` takes her over completely; `h.hold = { kind, step(h, input, dt) }` while she hangs from something; when a ride ends on an old trail, set `w.arrived = { trail }`.
+
+## Art
+
+`look` of a land:
+
+```js
+export const look = {
+  materials: { 1: earth({...}), 2: masonry({...}) }, // see kit/paint/matter.js
+  back: backing({...}),                               // the wall behind `.` squares
+  backs: { pantry: backing({...}) },                  // for rooms with `back: 'pantry'`
+  passes: [fittings(), growth({...}), own],           // painted into the ground once
+  backdrop(ctx, scene) {},                            // behind `:` squares, every frame
+  life(ctx, scene) {},                                // on the ground, every frame
+  front(ctx, scene) {},                               // before her, every frame
+  water: {...},
+}
+```
+
+A pass is `(b, spot, kinds, scene) => void` and runs for every square near a painted cell of 256 px. `spot` has `x` (middle), `y` (top), `flags`, `stuff`, `chance()` (the same every time), `open(dc, dr)`, `is(dc, dr, bit)`, `floor(u)` and `roof(u)`. Set `pass.along` and `pass.across` to how many squares it draws beyond its own.
+
+`b` is the brush of the old trails (`src/brush.js`): `b.d(color, x, y, w, h)`, `line`, `disk`, `rock`, `pine`, `tuft`, `hanging`, `post`. `emit(ctx, x, y, radius, color, power)` from `src/lighting/lights.js` makes a light: call it where the lamp is drawn, every frame. In rooms with `dark`, only what is lit can be seen. `still(w, h, paint)` and `decor({...})` in `kit/paint/decor.js` keep a drawing that never changes.
+
+Painting must be the same in every browser and cheap: whole pixels, `fillRect` and `drawImage`, no gradients, no blur, no rotation, no canvas text.
+
+## Pictures
+
+```
+node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys ":60 right:90 right+jump:40"
+node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:240" --every 40
+node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 --area=-3280,644,-2000,1284
+```

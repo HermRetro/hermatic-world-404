@@ -23,7 +23,7 @@ import { effects } from './effects.js'
 import { landscape } from './landscape.js'
 import { campfire } from './campfire.js'
 import { air, objects } from './objects.js'
-import { follow, ladderX, opening } from './camera.js'
+import { follow, followLand, ladderX, opening } from './camera.js'
 
 const scene = $('#scene'),
   layer = $('#game'),
@@ -37,6 +37,7 @@ const gesture = gestures()
 const crossDoor = doorway(floorAt)
 const view = { x: 0, y: 239, warp: -1 }
 let layout, title, background, frame, spark
+let country
 let clearVeil = false,
   activeGame,
   submerged = false
@@ -140,7 +141,12 @@ export function paint(game, dt, event) {
     } else shiftSky(0, t, g.room.outside - opening(W), skyFor(g.world.zones[g.region], reduced))
     pos = paintInside(view, g, t, reduced, true, clip)
   } else {
-    follow(view, g, dt, W, reduced)
+    if (g.land) {
+      // The outdoor camera counts from the ground line. Keep that one meaning.
+      view.y -= baseline
+      followLand(view, g, dt, layout, reduced)
+      view.y += baseline
+    } else follow(view, g, dt, W, reduced)
     pos = paintOutside(g, view, t, event, reduced, true, exit)
     if (edge) {
       const local = { x: view.x - edge.dx, y: view.y - baseline - edge.dy }
@@ -217,6 +223,10 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   decorations(ctx, ox, oy, W, H, t)
   trailDoors(ctx, g, t, ox, oy, W)
   landing(ctx, ox, oy, floorAt, t)
+  if (g.wild) {
+    country ??= pack('lands').landView()
+    country.paint(ctx, g, { ox, oy, W, H }, t)
+  }
   const platforms = []
   for (const s of sceneryLocations(ox - 188, ox + W + 188)) {
     if (visibleCoin(g, s)) {
@@ -249,6 +259,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   effects(ctx, layout, platforms, t, burst, spark ? time - spark.at : 0, g.phase === 'won', { x, y })
   if (visible) air(ctx, t, { x, y }, reduced, still)
   optics.finish(g, layout, ox, oy, t, reduced, visible ? { x, y } : null, frame)
+  if (g.wild && visible) country.front(optics.overlay, g, { ox, oy, W, H }, t)
   return { x, y }
 }
 function prepareHero(g, h, dt, moving, event, t, exit) {

@@ -11,7 +11,8 @@ import * as lake from '../districts/lake.js'
 import * as west from '../districts/west.js'
 import * as east from '../districts/east.js'
 import * as north from '../districts/north.js'
-const modules = { paths, lake, west, east, north, voyage, coast, valleys, highlands, rooms }
+import * as lands from './country.js'
+const modules = { paths, lake, west, east, north, voyage, coast, valleys, highlands, rooms, lands }
 export const pack = (id) => modules[id]
 
 /** @returns {Promise<void> | undefined} */
