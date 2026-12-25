@@ -38,7 +38,8 @@ const lip = (tall, way) =>
   })
 const [above, below] = [lip(upper, 1), lip(lower, -1)]
 
-const zone = (it) => ({ left: it.x - 16, right: it.x + 16, top: it.y - 48, bottom: it.y })
+// Narrower than the shut lips: whoever leans against them is not between them.
+const zone = (it) => ({ left: it.x - 14, right: it.x + 14, top: it.y - 48, bottom: it.y })
 
 function between(it, w) {
   const { left, right, top, bottom } = zone(it)
@@ -47,7 +48,7 @@ function between(it, w) {
     one.x - (one.w ?? 14) / 2 < right &&
     one.y > top &&
     one.y - tall < bottom
-  if (inside({ x: w.hero.x, y: w.hero.y, w: 14 }, 30)) return true
+  if (inside({ x: w.hero.x, y: w.hero.y, w: 12 }, 30)) return true
   return w.awake.some((one) => one.kind.tall && one !== w.carried && inside(one, one.h))
 }
 

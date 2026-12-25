@@ -235,6 +235,19 @@ test('The mouse goes through the Shy Door as if it were open, and sits down when
   assert.ok(mouse.scared > 0)
 })
 
+test('Whoever leans against the shut lips of the Shy Door does not make them flutter', () => {
+  const game = begin(30, 36)
+  const heard = []
+  const { noise } = game.w
+  game.w.noise = (name, ...more) => {
+    heard.push(name)
+    return noise(name, ...more)
+  }
+  game.run('right', 300)
+  assert.ok(heard.filter((name) => name === 'shut').length <= 1)
+  assert.ok(heard.filter((name) => name === 'heave').length <= 1)
+})
+
 test('The mole looks out at a low stone and points down', () => {
   const game = begin(27, 56)
   const mole = game.thing('mole')
