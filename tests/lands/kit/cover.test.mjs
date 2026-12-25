@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cell, covered as disguised, sitting } from '../../../src/lands/kit/paint/ground.js'
+import { cell, sitting } from '../../../src/lands/kit/paint/ground.js'
 import { earth } from '../../../src/lands/kit/paint/matter.js'
 import { lamp } from '../../../src/lands/kit/parts/lamps/lamp.js'
 import { at } from '../../../src/lands/kit/place.js'
+import { concealed, coverOf } from '../../../src/lands/kit/world/veils.js'
 import { open } from '../../helpers/land.mjs'
 
 // The pocket has a floor, a roof with a niche in it and a step, so that every kind of edge is there.
@@ -79,8 +80,8 @@ test('A gap between two covered places is rock as well while they are covered', 
     { x: 48040, y: 6480 },
   )
   assert.equal(raised.veils.length, 2)
-  assert.equal(disguised(raised.sheet, 9 * 40 + 20), true)
-  assert.equal(disguised(raised.sheet, 4 * 40 + 20), false)
+  assert.equal(concealed(raised.sheet, 9 * 40 + 20), true)
+  assert.equal(concealed(raised.sheet, 4 * 40 + 20), false)
 })
 
 test('A ladder in a covered place is covered with it', () => {
@@ -92,4 +93,16 @@ test('A ladder in a covered place is covered with it', () => {
   assert.equal(raised.veils.length, 1)
   assert.equal(raised.veils[0].cells.size, 4)
   assert.ok(w.covered({ land: raised, x: 48000 + 21 * 16 + 8, y: 6404 + 10 * 16, h: 16 }) && h)
+})
+
+test('A cover hides the edges in the rock around it and leaves what is open beside it alone', () => {
+  const { land: raised } = open(land('beside', true, []), { x: 48040, y: 6480 })
+  const rects = coverOf(raised, raised.veils[0])
+  const over = (col, row) => {
+    const [px, py] = [48000 + col * 16 + 8, 6404 + row * 16 + 8]
+    return rects.some(([x, y, w, h]) => px > x && px < x + w && py > y && py < y + h)
+  }
+  assert.ok(over(8, 8), 'the hidden place itself')
+  assert.ok(over(10, 7) && over(10, 12) && over(16, 9), 'the rock around it')
+  assert.ok(!over(7, 8) && !over(7, 10), 'the open air before it')
 })

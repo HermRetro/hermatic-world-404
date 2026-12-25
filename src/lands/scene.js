@@ -8,13 +8,12 @@ import { darkness } from './kit/paint/dark.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
 import { screens } from './kit/screen/index.js'
-import { size, air, solid, colOf, rowOf, leftOf, topOf } from './kit/tiles.js'
+import { air, colOf, rowOf } from './kit/tiles.js'
+import { coverOf } from './kit/world/veils.js'
 import { heardRings } from './sound/rings.js'
 
-// Drawings of small things reach out over them, and E stands clear of that. `rim` is how far the light on an
-// edge goes into the rock behind it; a look with a longer one says so in `reach`.
+// Drawings of small things reach out over them, and E stands clear of that.
 const tiny = 28
-const rim = 18
 
 // Draws every land the camera can see, in the same coordinates and under the
 // same light as the old trails.
@@ -60,41 +59,15 @@ export function landView() {
       .sort((a, b) => layer(a) - layer(b))
   }
 
-  // What a cover hides: the squares of the place, those that touch it, and the rock around them as far as the
-  // light on the edges goes into it. With each stands how many squares it is away.
-  function hiding({ look, sheet }, cells) {
-    const { cols, rows, bits } = sheet
-    const far = Math.ceil((look.reach ?? rim) / size)
-    const all = new Map()
-    for (const i of cells)
-      for (let r = -far; r <= far; r++)
-        for (let c = -far; c <= far; c++) {
-          const [col, row] = [(i % cols) + c, Math.floor(i / cols) + r]
-          const at = row * cols + col
-          const away = Math.max(Math.abs(r), Math.abs(c))
-          if (col < 0 || col >= cols || row < 0 || row >= rows) continue
-          if ((away < 2 || bits[at] & solid) && away < (all.get(at) ?? Infinity)) all.set(at, away)
-        }
-    return all
-  }
-
   function uncover(ctx, land, { ox, oy, W, H }, leaves) {
-    for (const v of land.veils) v.hides ??= hiding(land, v.cells)
-    const open = land.veils.filter((v) => v.open > 0)
     for (const v of land.veils) {
       if (v.open >= 1) continue
-      const squares = []
-      for (const [i, away] of v.hides) {
-        const x = leftOf(land.col0 + (i % land.sheet.cols))
-        const y = topOf(land.row0 + Math.floor(i / land.sheet.cols))
-        if (x + size <= ox || x >= ox + W || y + size <= oy || y >= oy + H) continue
-        // The rock between this and a place she has found belongs to the nearer of the two.
-        if (!open.some((other) => other !== v && other.hides.get(i) <= away)) squares.push([x, y])
-      }
-      if (!squares.length) continue
+      const inside = ([x, y, wide, tall]) => x + wide > ox && x < ox + W && y + tall > oy && y < oy + H
+      const rects = coverOf(land, v).filter(inside)
+      if (!rects.length) continue
       ctx.save()
       ctx.beginPath()
-      for (const [x, y] of squares) ctx.rect(x, y, size, size)
+      for (const rect of rects) ctx.rect(...rect)
       ctx.clip()
       ctx.globalAlpha = 1 - v.open
       cells.show(ctx, land, leaves, true)

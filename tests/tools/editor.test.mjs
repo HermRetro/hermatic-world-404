@@ -10,6 +10,7 @@ import { addLink, addTrail, base, compile, removeTrail } from '../../editor/mode
 import { editorServer } from '../../tools/editor.mjs'
 import { localRequest, writeMap } from '@hermretro/hermatic-engine/editor/server'
 import saved from '../../src/trails/design.json' with { type: 'json' }
+import { patience } from '../helpers/site.mjs'
 
 const blank = () => ({
   version: 1,
@@ -231,7 +232,7 @@ async function open(t) {
           : 'application/octet-stream'
     return route.fulfill({ body, contentType })
   })
-  page.setDefaultTimeout(4500)
+  page.setDefaultTimeout(patience)
   await page.goto('http://localhost/editor/index.html')
   await page.locator('#art iframe:visible').first().waitFor()
   return page
