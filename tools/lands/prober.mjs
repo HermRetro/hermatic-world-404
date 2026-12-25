@@ -30,7 +30,7 @@ export function prober(w, land, gear) {
       : [it.kind.box(it, w)]
           .flat()
           .filter(Boolean)
-          .map((box) => ({ ...box, thing: it }))
+          .map((box) => ({ ...box, thing: it, era: it.era }))
   const same = (a, b, slack) =>
     a.length === b.length &&
     a.every((one, n) => Math.abs(one.left - b[n].left) <= slack && Math.abs(one.top - b[n].top) <= slack)
