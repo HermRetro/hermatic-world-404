@@ -72,10 +72,10 @@ const country = [
 // The walker counts the square before a shut door as a trap. With real keys she walks away, see below.
 const sills = ['80,33', '120,33', '280,33']
 
-// The limb of the Wood goes on past the train while the walker stands on it, and all it knows is the place where
-// it was. With real keys she gets off it on to the roofs, see below.
-const onLimb = 11
-const limbs = (list) => list.filter((it) => squareOf(it)[1] !== onLimb)
+// What is real of the country hangs higher than every roof. It goes on past the train while the walker stands on
+// it, and all it knows is the place where it was. With real keys she gets off it on to the roofs, see below.
+const lowestLand = 11
+const onTrain = (it) => squareOf(it)[1] > lowestLand
 
 /** Stretches of three squares and more of `row` she never came to. */
 function unreached({ goal, reached }) {
@@ -108,7 +108,7 @@ for (const gear of [[], ['handheld', 'cable', 'umbrella']])
     )
     const why = new Set(ground.map(reasonOf))
     assert.deepEqual([...why].sort(), Object.keys(later).sort())
-    const lost = limbs(result.lost).map((it) => String(squareOf(it)))
+    const lost = result.lost.filter(onTrain).map((it) => String(squareOf(it)))
     assert.deepEqual(
       lost.filter((square) => !sills.includes(square)),
       [],
@@ -262,19 +262,18 @@ test('Hanging on a rope she is on the limb by the time she comes round', () => {
   assert.equal(squareOf(h)[1], 11, 'she is at ' + squareOf(h))
 })
 
-test('From the limb of the Wood she gets down on to the train at either end', () => {
-  for (const [way, col] of [
-    ['left', 12],
-    ['right', 26],
-  ]) {
-    const { h, run } = stand(60 + col, 12, { of: 'w', at: 60 })
-    assert.equal(h.ground?.name, 'limb')
-    assert.ok(
-      run(way, 900, () => h.ground && squareOf(h)[1] > 11),
-      `${way}: she is at ${squareOf(h)}`,
-    )
-    assert.ok(squareOf(h)[1] >= 17, `${way}: she is at ${squareOf(h)}`)
-  }
+test('From the limb of the Wood and from the hill she gets down on to the train at either end', () => {
+  for (const [of, name, col, row] of [
+    ['w', 'limb', 12, 12],
+    ['w', 'limb', 26, 12],
+    ['t', 'hill', 20, 5],
+  ])
+    for (const way of ['left', 'right']) {
+      const { h, run } = stand(60 + col, row, { of, at: 60 })
+      assert.equal(h.ground?.name, name)
+      run(way, 900, () => h.ground && squareOf(h)[1] > lowestLand)
+      assert.ok(squareOf(h)[1] >= 17, `${name}, ${way}: she is at ${squareOf(h)}`)
+    }
 })
 
 // ---- falling, and getting up again
