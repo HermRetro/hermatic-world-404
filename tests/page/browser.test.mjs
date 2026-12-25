@@ -1,6 +1,7 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { browserName, launch } from '../../tools/browser.mjs'
+import { allOpen } from '../../src/lands/road/blocks/began.js'
 import { arrive, holdClock, patience, revisit, serve, visit } from '../helpers/site.mjs'
 
 let browser
@@ -10,6 +11,15 @@ before(async () => {
 after(async () => {
   await browser?.close()
 })
+
+// Whatever the road can be shut with is open, for whoever walks far along it.
+const openRoad = (page) =>
+  page.addInitScript((found) => {
+    const key = 'hermretro.world404.camp.v2'
+    const game = { coins: [], carts: [], fires: [], seen: [], errands: [], discoveries: [] }
+    if (!localStorage.getItem(key))
+      localStorage.setItem(key, JSON.stringify({ ...game, country: { found } }))
+  }, allOpen)
 
 async function openSite(t, width, height, dpr = 1, controlTime = false, touch = false) {
   const page = await browser.newPage({
@@ -74,6 +84,7 @@ test('World 4-04 keeps progress through map, focus and viewport changes until Ne
 
 test('World 4-04 returns to Sunset Lake with only campfire discoveries on reload and Back', async (t) => {
   const page = await openSite(t, 390, 844, 1, true)
+  await openRoad(page)
   const scene = page.locator('#scene')
   const counter = page.locator('#counter')
   await visit(page)
@@ -411,12 +422,7 @@ test('Every camp renders and lights in one uninterrupted walk across the world',
   const page = await openSite(t, 844, 390, 1, true)
   const { camps, left, right, start } = await import('../../src/trails/atlas.js')
   const { speed } = await import('../../src/game/index.js')
-  const { allOpen } = await import('../../src/lands/road/blocks/began.js')
-  // Whatever the road can be shut with is open.
-  await page.addInitScript((found) => {
-    const old = { coins: [], carts: [], fires: [], seen: [], errands: [], discoveries: [] }
-    localStorage.setItem('hermretro.world404.camp.v2', JSON.stringify({ ...old, country: { found } }))
-  }, allOpen)
+  await openRoad(page)
   await visit(page)
   await page.evaluate(() => window.advance())
   for (const [key, distance] of [
@@ -488,6 +494,7 @@ test('Touch interior controls open the bookcase, descend and return without a sa
 
 test('All interiors render from the trail and the telescope pans, pauses and closes', async (t) => {
   const page = await openSite(t, 1280, 720, 1, true)
+  await openRoad(page)
   const { move, press, tick } = await playRoom(page)
   const { places } = await import('../../src/interiors/places.js')
   const { spawnX } = await import('../../src/trails/atlas.js')
@@ -603,6 +610,7 @@ test('Lantern Hollow touch controls survive rotation, a dive, a map visit and a 
 
 test('Canvas renderer keeps water moving, cellar lights hidden and the ladder clear', async (t) => {
   const page = await openSite(t, 960, 320, 1, true)
+  await openRoad(page)
   await page.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (type, options) {
@@ -818,6 +826,7 @@ test(
   { timeout: 120000 },
   async (t) => {
     const page = await openSite(t, 960, 540, 1, true)
+    await openRoad(page)
     const { move, press, tick } = await playRoom(page)
     const { ledges, spawnX, regions } = await import('../../src/trails/atlas.js')
     const scene = page.locator('#scene')
@@ -886,6 +895,7 @@ test('A touch descent through the wharf steps and a tower lift ride work in both
 
 test('Crystal Deep keeps solid rock below the cached hillside', async (t) => {
   const page = await openSite(t, 960, 540, 1, true)
+  await openRoad(page)
   const { move, press } = await playRoom(page)
   const { spawnX, shafts } = await import('../../src/trails/atlas.js')
   // The rock past the east wall fills the right of the view from floor to roof.
