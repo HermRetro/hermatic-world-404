@@ -69,11 +69,11 @@ export const water = [
     marks: rows.w.slice(1),
   }),
   vessel({ id: 'bell', parts: [[149, 67, 151, 67]], level: deeper(67), period, wave: 0.4 }),
-  // Never empty, never full, and it pushes.
+  // Never empty, and it pushes. With water in Ren's room the two are one, with no surface in between.
   vessel({
     id: 'eye',
     parts: [[136, 74, 141, 79]],
-    level: deeper(74),
+    level: level('w'),
     period,
     flow: (w) => [0, heavy(w) ? 0 : -lift],
   }),

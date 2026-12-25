@@ -156,6 +156,24 @@ test("One of Ren's stones takes her to the bottom of the Eye, and there are boot
   }
 })
 
+test('Water over the Eye leaves it no surface of its own: she swims all the way through', () => {
+  for (const [w, surface] of [
+    [0, 74],
+    [1, 67],
+    [2, 60],
+  ]) {
+    const world = stand(138, 74, { kept: { b: 0, n: 2, w, t: 3 } })
+    const { h, run } = world
+    let dry = 0
+    run('down', 3 * second, () => {
+      if (!h.swimming) dry++
+      return false
+    })
+    assert.equal(world.thing('eye').level, at(0, surface).y + 3)
+    if (w) assert.ok(dry < 5, w + ' ' + dry)
+  }
+})
+
 test("With the farthest stone on her head she goes past the others of Ren's row", () => {
   const world = stand(149, 74, { kept: { b: 0, n: 2, w: 1, t: 3 } })
   const { land, h, run } = world
