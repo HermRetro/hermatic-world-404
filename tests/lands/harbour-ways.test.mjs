@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/harbour/index.js'
 import { explore } from '../../tools/lands/explore.mjs'
 
@@ -51,8 +52,24 @@ const guarded = {
   'the biscuit floor': [170, 30], // the biscuit floor
   'the landing of the tin': [161, 30], // the biscuit floor
   'the Crown': [214, 11], // the chair on its line
-  'the cell under the lid': [208, 17], // the lid
+  'the cell under the lid': [208, 17], // the lid; her way out of it is in harbour.test.mjs
   'the Lamp Rock': [264, 21], // the kite's tail
+}
+
+// The first way out of these that anybody would try: these keys, until she stands somewhere below.
+const out = {
+  'the lantern stair': 'right+down',
+  'the biscuit floor': 'left',
+  'the landing of the tin': 'right',
+  'the Crown': 'left',
+  'the Lamp Rock': 'right',
+  'the hold': 'left',
+}
+function leaves(name) {
+  const [col, row] = { ...guarded, 'the hold': [256, 55] }[name]
+  const { h, run } = open('harbour', { x: from(col, row)[0], y: from(col, row)[1] + 2 })
+  run(out[name], 1200, () => !!h.ground && h.y > from(col, row)[1] + 40)
+  return [Math.floor((h.x - def.at[0]) / 16), Math.round((h.y - def.at[1]) / 16) - 1]
 }
 
 const all = ['umbrella', 'cable', 'handheld']
@@ -78,18 +95,12 @@ for (const gear of gears)
     // The basket is entered at the Bell Tower, and the lid has nobody yet who opens it.
     assert.deepEqual(missed(result), flies ? ['basket', 'lid'] : ['basket', 'fence', 'lid'])
     assert.equal(result.lost.length, 0)
+    // Whoever a puzzle has let up there comes down into this round again.
+    for (const name of names(out)) assert.ok(been(result, leaves(name)), `${name}: ${leaves(name)}`)
   })
 
 test('From the end of the burrows she comes over West End down to the Arrivals', () => {
   const result = explore(def, { from: from(...west['the fence']) })
   assert.deepEqual(comes(result, { ...west, ...arrivals }), names({ ...west, ...arrivals }))
   assert.equal(result.lost.length, 0)
-})
-
-test('From wherever a puzzle or a ride sets her down there is a way on to the Arrivals', () => {
-  const on = ['lid']
-  for (const [name, place] of Object.entries({ ...guarded, 'the hold': [256, 55] })) {
-    const result = explore(def, { from: from(...place), on })
-    assert.deepEqual(comes(result, arrivals), names(arrivals), name)
-  }
 })
