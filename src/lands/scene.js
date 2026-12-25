@@ -3,9 +3,14 @@ import { marker } from '../interiors/trail.js'
 import { beyond } from '../lighting/air.js'
 import { cover, shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
+import { hoursKey } from './kit/paint/key.js'
+import { cell } from './kit/paint/ground.js'
+import { alone, clearing, drawn } from './kit/paint/country.js'
 import { fringeOf } from './kit/paint/fringe.js'
-import { leaves } from './kit/paint/leaves.js'
+import { around, leaves } from './kit/paint/leaves.js'
+import { begin } from './kit/paint/patience.js'
 import { darkness } from './kit/paint/dark.js'
+import { shaded } from './kit/paint/shaded.js'
 import { coverOf } from './kit/paint/sealed.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
@@ -21,17 +26,20 @@ const tiny = 28
 export function landView() {
   const cells = painted()
   const night = darkness()
+  const dim = shaded()
+  // What has shone in the picture behind her, for what is painted before her.
+  let lights = []
   const wrong = screens()
   const pools = new WeakMap()
   let world = null
 
-  // Whether open air shows anywhere on the pages in sight.
+  // Whether open air shows anywhere on the pages in sight, or just beside it: a wall may be broken off there.
   function outdoors({ pages, col0, row0 }, leaves) {
     return leaves.some(({ name, rects }) => {
       const { bits, cols } = pages.get(name)
       return rects.some(([x, y, w, h]) => {
-        for (let r = rowOf(y) - row0; r <= rowOf(y + h - 1) - row0; r++)
-          for (let c = colOf(x) - col0; c <= colOf(x + w - 1) - col0; c++)
+        for (let r = rowOf(y) - row0 - 1; r <= rowOf(y + h - 1) - row0 + 1; r++)
+          for (let c = colOf(x) - col0 - 1; c <= colOf(x + w - 1) - col0 + 1; c++)
             if (c >= 0 && c < cols && bits[r * cols + c] & air) return true
         return false
       })
@@ -42,16 +50,6 @@ export function landView() {
 
   const inView = (land, { ox, oy, W, H }) =>
     land.right > ox && land.left < ox + W && land.bottom > oy && land.top < oy + H
-
-  /**
-   * What of a rectangle is in sight.
-   * @param {number[]} rect
-   */
-  function meeting(rect, { ox, oy, W, H }) {
-    const [x, y, w, h] = rect
-    const [left, top] = [Math.max(x, ox), Math.max(y, oy)]
-    return [left, top, Math.min(x + w, ox + W) - left, Math.min(y + h, oy + H) - top]
-  }
 
   // Things in sight, the farthest back first.
   function near(w, { ox, oy, W, H }) {
@@ -70,13 +68,19 @@ export function landView() {
       .sort((a, b) => layer(a) - layer(b))
   }
 
-  function uncover(ctx, land, { ox, oy, W, H }, leaves) {
+  function uncover(ctx, land, view, leaves) {
+    const { ox, oy, W, H } = view
+    const { cols } = land.sheet
+    /** @type {(square: number[], far: number) => boolean} */
+    const inside = ([x, y], far) =>
+      x + size > ox - far && x < ox + W + far && y + size > oy - far && y < oy + H + far
     for (const v of land.veils) {
       if (v.open >= 1) continue
-      const { cols } = land.sheet
-      const squares = coverOf(land, v)
+      const near = coverOf(land, v)
         .map((i) => [leftOf(land.col0 + (i % cols)), topOf(land.row0 + Math.floor(i / cols))])
-        .filter(([x, y]) => x + size > ox && x < ox + W && y + size > oy && y < oy + H)
+        .filter((square) => inside(square, cell))
+      cells.soon(land, leaves, near, true)
+      const squares = near.filter((square) => inside(square, 0))
       if (!squares.length) continue
       ctx.save()
       ctx.beginPath()
@@ -88,48 +92,65 @@ export function landView() {
     }
   }
 
+  /**
+   * The part of a rectangle that is in the picture.
+   * @param {number[]} rect
+   */
+  function meeting(rect, { ox, oy, W, H }) {
+    const [x, y, w, h] = rect
+    const [left, top] = [Math.max(x, ox), Math.max(y, oy)]
+    return [left, top, Math.min(x + w, ox + W) - left, Math.min(y + h, oy + H) - top]
+  }
+
+  /** The far country of a land in some rectangles, with nothing of the old road's woods left behind it. */
+  function farCountry(ctx, land, scene, rects, own = true) {
+    const { backdrop, country } = land.look
+    if (!backdrop && country) return
+    const seen = rects.map((rect) => meeting(rect, scene)).filter(([, , w, h]) => w > 0 && h > 0)
+    if (!seen.length) return
+    const only = (parts, paint) => {
+      ctx.save()
+      ctx.beginPath()
+      for (const part of parts)
+        if (country) ctx.rect(...part)
+        else clearing(ctx, scene.w, land, part)
+      ctx.clip()
+      paint()
+      ctx.restore()
+    }
+    if (!country)
+      only(own ? seen.flatMap((rect) => drawn(land, rect)) : seen, () =>
+        ctx.clearRect(scene.ox, scene.oy, scene.W, scene.H),
+      )
+    if (backdrop) only(seen, () => backdrop(ctx, scene))
+  }
+
   // The backdrop may go on past the land, so that whoever stands at its end does not see the woods of the old
   // road beside it; with `rock` it is the land's own rock that goes on. Neighbours are painted afterwards and stay
   // whole.
   function outskirts(ctx, land, scene) {
-    if (!land.look.beyond || !(land.look.backdrop || land.look.beyond.rock)) return
+    if (!land.look.beyond) return
+    if (land.look.beyond.rock) return cells.show(ctx, land, around(scene.w, land, scene))
     const { left, top, right, bottom } = beyond(land)
     const rects = [
       [left, top, right - left, land.top - top],
       [left, land.bottom, right - left, bottom - land.bottom],
       [left, land.top, land.left - left, land.bottom - land.top],
       [land.right, land.top, right - land.right, land.bottom - land.top],
-    ].filter(
-      ([x, y, w, h]) =>
-        w > 0 && h > 0 && inView({ left: x, top: y, right: x + w, bottom: y + h }, scene),
-    )
-    if (!rects.length) return
-    if (land.look.beyond.rock) {
-      // Painted a cell at a time, so only what is in sight.
-      const seen = rects.map((rect) => meeting(rect, scene))
-      return cells.show(ctx, land, [{ name: 'now', rects: seen }])
-    }
-    within(ctx, rects)
-    land.look.backdrop(ctx, scene)
-    ctx.restore()
+    ]
+    farCountry(ctx, land, scene, rects, false)
   }
 
   /** Lamps and glowing plants of the old road shine through nothing that is painted over them. */
   function smother(ctx, lands, { ox, oy }) {
-    const covering = lands.filter((land) => land.look.backdrop).map(beyond)
+    const covering = lands.filter(({ look }) => look.backdrop || !look.country).map(beyond)
     if (covering.length) cover(ctx, (x, y) => covering.some((b) => holds(b, x + ox, y + oy)))
   }
 
   function ground(ctx, land, scene) {
-    const { look } = land
-    if (look.backdrop && outdoors(land, scene.leaves)) {
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(land.left, land.top, land.right - land.left, land.bottom - land.top)
-      ctx.clip()
-      look.backdrop(ctx, scene)
-      ctx.restore()
-    }
+    const { look, left, top, right, bottom } = land
+    if (outdoors(land, scene.leaves))
+      farCountry(ctx, land, scene, [[left, top, right - left, bottom - top]])
     cells.show(ctx, land, scene.leaves)
     cells.expect(land, scene.leaves, scene)
     look.life?.(ctx, scene)
@@ -157,10 +178,19 @@ export function landView() {
   }
 
   return {
+    /**
+     * How much of what lies behind the lands is to be seen: `road` whether anything of the old road is, `sky`
+     * whether the sky is.
+     */
+    past({ wild: w }, view) {
+      const land = alone(w, view)
+      return { road: !land, sky: !land || outdoors(land, leaves(w, land, view)) }
+    },
     /** Everything behind her. */
     paint(ctx, g, view, t) {
       const w = g.wild
-      // After a new game the lands have the same names, but not the ground she has changed.
+      begin()
+      // Nobody comes back to the ground of the game before.
       if (w !== world) cells.clear()
       world = w
       const { ox, oy } = view
@@ -184,16 +214,14 @@ export function landView() {
       for (const it of things) it.kind.shade?.(it, shining(ctx), view)
       ctx.restore()
       wrong(ctx, g, view, scenes, things)
-      if (w.dark > 0.02) {
-        // A little of the room answers her wherever she is.
-        const own = { x: g.hero.x - ox, y: g.hero.y - 18 - oy, radius: 40, power: 0.5 }
-        night(ctx, [own, ...shining(ctx)], w.dark)
-      }
+      // A little of the room answers her wherever she is.
+      lights = [{ x: g.hero.x - ox, y: g.hero.y - 18 - oy, radius: 40, power: 0.5 }, ...shining(ctx)]
+      if (w.dark > 0.02) night(ctx, lights, w.dark)
       ctx.save()
       ctx.translate(-ox, -oy)
       w.gear.shine(b, t, ctx)
       ctx.restore()
-      cells.tidy()
+      cells.tidy(view)
     },
     /** Everything before her: leaves, glass, words. */
     front(ctx, g, view, t) {
@@ -203,15 +231,21 @@ export function landView() {
       const b = brush(ctx)
       // Leaves and posts before her go with the place when a cloud or a tunnel takes it away.
       const clear = 1 - (g.hero.ride?.cover ?? 0)
+      const shade = (paint) => dim(ctx, view, { lights, dark: w.dark }, paint)
       for (const it of near(w, view)) {
+        const { kind } = it
+        if (!kind.near || !(it.trip || clear)) continue
         ctx.globalAlpha = it.trip ? 1 : clear
-        if (ctx.globalAlpha) it.kind.near?.(it, b, w, t)
+        const dark = typeof kind.shaded === 'function' ? kind.shaded(it) : kind.shaded
+        if (dark) shade((own) => kind.near(it, own === ctx ? b : brush(own), w, t))
+        else kind.near(it, b, w, t)
       }
       ctx.globalAlpha = 1
       w.gear.front(b, t, ctx)
       ctx.globalAlpha = clear
       for (const land of clear ? w.lands.values() : [])
-        if (land.look?.front && inView(land, view)) land.look.front(ctx, { ...view, t, land, g, w })
+        if (land.look?.front && inView(land, view))
+          land.look.front(ctx, { ...view, t, land, g, w, shade })
       ctx.globalAlpha = 1
       heardRings(b, w, view)
       w.gear.glass(b, t, ctx)
@@ -219,9 +253,10 @@ export function landView() {
       // Whoever is speaking has the plate over them; E goes on with it.
       if (target && w.line?.it !== target.it) {
         const { it } = target
-        const { x = 0, y = Math.min(0, it.h - tiny) } = it.kind.sign ?? {}
+        const { x = 0, y = Math.min(0, it.h - tiny) } = it.sign ?? it.kind.sign ?? {}
         marker(b, it.x + x, it.y - it.h - 14 + y, t, true)
       }
+      if (!w.paper && !w.rewinding && w.sky.untold(g.hero)) hoursKey(b, g.hero.x, g.hero.y - 80, t)
       ctx.restore()
       words(ctx, w, view, t)
     },

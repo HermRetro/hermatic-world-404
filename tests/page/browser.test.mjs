@@ -382,6 +382,31 @@ test('A finger that slides from Down to Right crawls, and lets go of both', asyn
   assert.deepEqual(await held(), [])
 })
 
+test('A thumb that holds E presses Jump as well, and goes on holding E', async (t) => {
+  const page = await openSite(t, 390, 844, 2, true, true)
+  await visit(page)
+  await page.evaluate(() => window.advance())
+  const held = () =>
+    page.locator('[data-key].down').evaluateAll((all) => all.map((one) => one.dataset.key).sort())
+  const fire = (type, name) =>
+    page.locator('[data-key=' + name + ']').evaluate((target, type) => {
+      const use = document.querySelector('[data-key=use]')
+      const { x, y, width, height } = target.getBoundingClientRect()
+      use.setPointerCapture = () => {}
+      const where = { clientX: x + width / 2, clientY: y + height / 2, pointerId: 7, bubbles: true }
+      use.dispatchEvent(new PointerEvent(type, where))
+    }, type)
+  await fire('pointerdown', 'use')
+  await fire('pointermove', 'jump')
+  assert.deepEqual(await held(), ['jump', 'use'])
+  await fire('pointermove', 'use')
+  assert.deepEqual(await held(), ['use'])
+  await fire('pointermove', 'drop')
+  assert.deepEqual(await held(), ['use'], 'Down on the way to Jump is not pressed')
+  await fire('pointerup', 'jump')
+  assert.deepEqual(await held(), [])
+})
+
 test('Every camp renders and lights in one uninterrupted walk across the world', async (t) => {
   const page = await openSite(t, 844, 390, 1, true)
   const { camps, left, right, start } = await import('../../src/trails/atlas.js')

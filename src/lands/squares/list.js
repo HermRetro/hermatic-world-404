@@ -2,8 +2,8 @@
 // shows and where it was cut from. Lands, holes and the picture in the cabin all read this one list.
 //
 // `lies` and `home` are `[land, x, y]` in world pixels: the middle and the lower edge. Without x and y
-// it moves, or hangs somewhere the land must say. `from` is what it goes on doing, see faces.js; `work`
-// is how that looks where it differs, see habits.js.
+// it moves, or hangs somewhere the land must say. `from` is what it goes on doing, see faces.js of the kit; `work`
+// is how that looks where it differs, see habits.js there.
 export const squares = {
   // rust earth with one white pebble
   'burrows-1': { from: 'ground', lies: ['burrows', -792, 884], home: ['burrows', -1160, 884] },
@@ -79,7 +79,7 @@ export const squares = {
   // soot
   'edge-2': { from: 'night', work: 'soot', lies: ['edge', 11368, 228], home: ['edge', 11368, -316] },
   // blue paper with a white line
-  'edge-3': { from: 'blank', lies: ['edge', 10840, -412], home: ['unfinished', 13944, -764] },
+  'edge-3': { from: 'blank', lies: ['edge', 10840, -380], home: ['unfinished', 13944, -764] },
   // green copper with a rivet
   'edge-4': { from: 'brick', lies: ['edge', 10712, -844], home: ['road', 9577, -682] },
   // plum curtain with a brass ring
@@ -96,7 +96,7 @@ export const squares = {
   // red lacquer, half a lit window
   'sleeper-4': { from: 'window', lies: ['sleeper'], home: ['road', 8537, -835] },
   // a cream corner of a 3
-  'overflow-1': { from: 'letter:3', lies: ['overflow', -1064, 3428], home: ['overflow', -1624, 3636] },
+  'overflow-1': { from: 'letter:3', lies: ['overflow', -1064, 3428], home: ['overflow', -1624, 3684] },
   // water between two glass edges
   'overflow-2': { from: 'water', lies: ['overflow', -920, 3556], home: ['waterworks', 808, 1156] },
   // a small shop pane, a lamp behind it, no cross
@@ -155,8 +155,14 @@ export const squares = {
   'blank-2': { from: 'brick', lies: ['blank', 952, -1628], home: ['road', 436, -28] },
   // cabin boards with a hinge
   'road-1': { from: 'brick', lies: ['road', -300, 239], home: ['road', -152, 231] },
-  // gold
-  gold: { from: 'gold', lies: ['road', 140, 239], home: ['road'] },
+  // gold. It is at another of its `places` every evening, and at the `last` one when all others are home
+  gold: {
+    from: 'gold',
+    lies: ['road', 140, 239],
+    home: ['road'],
+    places: [140, 1390, 2380, 3950, 5380, 6740, 8100, 9460],
+    last: 40,
+  },
 }
 
 /**

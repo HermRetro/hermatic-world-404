@@ -1,4 +1,4 @@
-import { fits, stature } from '../../body.js'
+import { fits, loosen, stature } from '../../body.js'
 import {
   advance,
   callOut,
@@ -124,8 +124,9 @@ function go(it, w, h, trip, input, dt) {
       it.way = -it.way
     }
   }
+  const pushed = want > 0 || it.even
   const slope = Math.max(-0.6, Math.min(1, it.ty * it.way))
-  let top = it.fast * (want > 0 ? 1 : 0.6) * (1 + (art.pull ?? 0.35) * slope)
+  let top = it.fast * (pushed ? 1 : 0.6) * (1 + (art.pull ?? 0.35) * slope)
   top *= art.pace?.(it, w, h, input) ?? 1
   for (const halt of it.halts) {
     const far = (it.s - halt.s) * it.way
@@ -134,7 +135,7 @@ function go(it, w, h, trip, input, dt) {
     else if (far > -50) top *= 0.4
   }
   const goal = it.way > 0 ? waitsAt(it, w) : 0
-  const stopped = advance(it, dt, Math.max(30, top), it.fast * (want > 0 ? 2.1 : 1.3), goal)
+  const stopped = advance(it, dt, Math.max(30, top), it.fast * (pushed ? 2.1 : 1.3), goal)
   const there = stopped && (it.way < 0 || goal === it.line.length)
   settle(it, w)
   clatter(art, it, w)
@@ -163,15 +164,27 @@ function groundBy(it, w, h, which) {
   const sides = it.art.rooted ? [0, ahead, -ahead] : [ahead, -ahead, ahead * 1.6, -ahead * 1.6, 0]
   const spot = standBy(w, h, end.x, end.y, sides)
   if (spot) return spot
-  // Her side has not been read yet: she waits in her seat.
-  const read = w.plane.landAt(end.x, end.y - 8) || footAt(w, end.x, end.y) !== null
-  return read ? end : null
+  const gap = { x: end.x, y: end.y, turned: h.turned }
+  return loosen(w, gap) ? gap : null
+}
+
+// Where her side has not been read yet she waits in her seat. Where rock has closed meanwhile the ride takes
+// her back.
+function turnBack(it, w, trip) {
+  const which = farEnd(it)
+  const { x, y } = it.ends[which]
+  if (!w.plane.landAt(x, y - 8) && footAt(w, x, y) === null) return
+  Object.assign(trip, { from: which, keys: null })
+  it.way = -it.way
+  it.v = 0
+  it.jolt = 0.25
+  w.noise('knock', it.x, it.y)
 }
 
 function getOut(it, w, h, trip) {
   const which = farEnd(it)
   const spot = groundBy(it, w, h, which)
-  if (!spot) return
+  if (!spot) return turnBack(it, w, trip)
   it.v = 0
   it.jolt = 0.25
   it.brought = loadOf(it, w)

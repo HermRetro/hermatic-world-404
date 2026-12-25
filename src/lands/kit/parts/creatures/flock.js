@@ -14,6 +14,7 @@ const sitting = 2
 const leaving = 3
 
 const kind = animal('flock', {
+  leave: (it, w) => it.sets && w.set(it.land, it.sets, false),
   layer: 4,
   // They never stop in the air. What sits looks up by itself.
   holds: () => false,
@@ -281,7 +282,7 @@ function bear(it, dt) {
 }
 
 function cover(it, dt) {
-  const lamp = it.dims && it.goal === 'lamp' && it.place?.it
+  const lamp = it.dims && it.place?.it
   if (!lamp) return
   const goal = Math.min(1, it.sits / (it.n * 0.7))
   it.cover += Math.max(-dt * 2, Math.min(dt * 2, goal - it.cover))

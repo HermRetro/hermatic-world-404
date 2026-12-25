@@ -11,7 +11,7 @@ src/
   opening/             the world being made while the game downloads, up to its first picture
   page/                the running page: loop, keyboard and touch, journal, maps, shelf, reader, styles
   native/              display, keys and layers of the desktop player
-  game/                one game: rules of a step, saves, what counts as complete
+  game/                one game: rules of a step, saves and how they are joined, what counts as complete
   character/           the girl: figure, poses, stances, clothes, movement of the old trails
   scene/               one picture of the game: camera, title, crossings, order of the layers
   lighting/            lamps, mist, reflections and particles over the picture
@@ -39,8 +39,11 @@ src/lands/
   stance.js            how she looks from what she does; portrait.js, her large pictures
   map.js charted.js    the map of everywhere, and what is drawn on it once she has been there
   fires.js odds.js     every fire of the lands; the nineteen odd things
+  lists.js letters.js  what the lands agreed on and the kit is handed; the postman's rounds
   notices.js           what she has seen and left standing, for the map
+  words.js             every word of the interface, in one place for the writer
   shelf.js satchel.js  her keepsakes in the journal, and what she has with her
+  squares/             every loose and great square: where it lies, where it belongs, its picture
   stops/               every stop of everything that travels, and their pictures
   sound/               all that is heard: feet, air of places, tunes, players; voices/ what things sound like
   road/                the old trails as a land: its things have no rooms
@@ -65,7 +68,8 @@ src/lands/kit/
   ride.js rewind.js    being carried along a line; what happens instead of dying
   bits.js tunes.js     dust, sparks and drops; the tunes by name
   gear/                what her hands can do: carry, stick, handheld, cable, umbrella
-  paint/               ground, walls, water, darkness, leaves, decorations, the old page
+  paint/               ground, walls, water, darkness, leaves, decorations, the old page; patience.js says how
+                       much of a frame goes into pictures that are made once
   behind/              far places that move: layers/ and actors/ behind and before a land
   screen/              effects over the whole picture or a part of it
   text/                letters, papers, speech, sketches in papers
@@ -104,7 +108,7 @@ tools/                 builds, exports and checks
   lands/               pictures, checks and plans of lands; agreed.mjs is what they promised each other
     faults/            what check.mjs looks for, one file for each kind of fault
   play/                the finished page held open, for somebody who plays it by hand
-tests/                 the same folders as src/: character/, frontier/, interiors/, nature/, page/, scene/, trails/
+tests/                 the same folders as src/: character/, frontier/, game/, interiors/, nature/, page/, scene/, trails/
   helpers/             land.mjs opens a land, lane.mjs a bare one to measure her in, site.mjs the built page
   lands/               lands and their tools; kit/ the kit; benches/ small lands only for tests
   tools/               the tools and the adapter
@@ -116,9 +120,9 @@ vendor/                the engine, pinned to one build
 Rules that keep it that way:
 
 - A file does one thing and has a name that says which. When it needs a second heading, it wants to be two files. About 400 lines are the most.
-- `lands/kit/` never imports a land. A part that two lands use belongs in the kit, a part of one land stays in its folder. A land never imports another land.
-- Lists that all lands share (`places.js`, `fires.js`, `stops/`, `kit/parts/squares/list.js`, `tools/lands/agreed.mjs`) are changed one line at a time and never sorted anew: others change them at the same moment.
-- Texts people read stand in `texts.js` of their land, apart from the rules that show them.
+- `lands/kit/` never imports a land and names none; what lands agreed on is handed to it, see `lands/lists.js`. A part that two lands use belongs in the kit, a part of one land stays in its folder. A land never imports another land.
+- Lists that all lands share (`places.js`, `fires.js`, `stops/`, `lands/squares/list.js`, `tools/lands/agreed.mjs`) are changed one line at a time and never sorted anew: others change them at the same moment.
+- Texts people read stand in `texts.js` of their land, apart from the rules that show them. The words of the interface, what stands on the use button and what is told to whoever cannot see, stand in `src/lands/words.js`; the kit asks for them by name.
 - What a save remembers is a name. Names with a colon (`square:burrows-1`) belong to the whole world, names with a slash (`burrows/giant`) to a land.
 - Rules run without a browser: `stream/rules.js` loads them for tests and tools. Painting reads the rules and never changes them.
 - Whatever is not needed at Sunset Lake is imported through `stream/`, never from `main.js` or `page/`.

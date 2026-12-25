@@ -48,14 +48,14 @@ import { own, phrases, stretched, waltzed } from './phrases.js'
  * cut       eighths missing at the end of the tune, so that it never quite arrives
  * limp      eighths missing at the end of every second bar, but not on the old page
  * plain     true begins at once, without the opening for whoever comes for the first time
- * air       the small sounds, by name from airs.js; a room may name another with its own `air`
+ * air       the small sounds, by name from airs.js or written out like one; a room may have its own `air`
  * steps     what is under her feet, by material 1 to 6 and `boards`
  * wind      how much of the weather's wind gets in where the sky is open
  *
  * @typedef {{ tune: any[], bar?: number, rate?: number, lead: any, second?: any, floor?: string,
  *   beat?: [any, string][], run?: number[], mix?: Record<string, number>, plain?: boolean,
  *   gaps?: { keep?: number, drop?: number, thin?: number }, cut?: number, limp?: number,
- *   air: string, steps?: Record<string, string>, wind?: number, water?: number }} Place
+ *   air: string | import('./airs.js').Air, steps?: Record<string, string>, wind?: number, water?: number }} Place
  */
 const ground = { 1: 'dirt', 2: 'stone', 3: 'wood', 4: 'grass', 5: 'stone', 6: 'metal', boards: 'wood' }
 const all = (stuff) => Object.fromEntries([1, 2, 3, 4, 5, 6, 'boards'].map((one) => [one, stuff]))

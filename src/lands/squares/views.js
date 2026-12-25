@@ -1,5 +1,5 @@
-import { cream, ink, peach } from '../../../../art/brush.js'
-import { speck } from '../../paint/raster.js'
+import { cream, ink, peach } from '../../art/brush.js'
+import { speck } from '../kit/paint/raster.js'
 
 // What can be seen through the eight great holes in the old road's pictures: the land the piece fell into,
 // eighty by eighty. `shift` moves it slowly as she walks by, `t` lets it live.

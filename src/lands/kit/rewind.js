@@ -1,4 +1,4 @@
-import { fits, footingAt } from './body.js'
+import { crouch, fits, footingAt, stature } from './body.js'
 import { about } from './floors.js'
 
 // She never dies. Thorns, deep dark and long falls wind her back along her own
@@ -18,17 +18,40 @@ export function remember(w, h) {
   if (trail.length > length) trail.shift()
 }
 
+/** Whether she has room at a place now that the world is as it is: upright, on her knees (true), or null. */
+function lowAt(w, p) {
+  const self = { turned: p.turned }
+  for (const tall of [stature, crouch])
+    if (fits(w, self, Math.round(p.x), Math.round(p.y), tall)) return tall === crouch
+  return null
+}
+
+// Where she rested last, for when everything else has closed.
+function fire(w) {
+  const camp = w.game?.checkpoint
+  return camp && (camp.fire ?? camp)
+}
+
+/** Winds her back. False if there is no place left in the world where she would not be inside rock. */
 export function rewind(w, h, why) {
-  const trail = h.trail ?? []
-  let last = trail.length - 1
+  const trail = (h.trail ??= [])
+  const stands = (p) => !!p && lowAt(w, p) !== null
+  let start = trail.length - 1
   // Not on the brink itself, but a few steps before it, where she stood firmly.
   const firm = (p) => p.steady && Math.hypot(p.x - h.x, p.y - h.y) > 34
-  while (last > 3 && !(firm(trail[last]) && trail[last - 3].steady)) last--
-  if (last <= 3 && h.firm && !trail[0]?.steady) trail.unshift(h.firm)
-  const target = trail[Math.max(0, last - 3)]
-  if (!target) return
-  const start = trail.length - 1
-  const end = Math.max(0, last - 3)
+  let last = start
+  while (last > 3 && !(firm(trail[last]) && trail[last - 3].steady && stands(trail[last - 3]))) last--
+  let end = last - 3
+  if (last <= 3) {
+    end = 0
+    const [first] = trail
+    const place = [first?.steady && first, h.firm, first, fire(w)].find((p) => stands(p))
+    if (!place) return false
+    if (place !== first) {
+      trail.unshift({ dir: h.dir, turned: false, steady: true, ...place })
+      start++
+    }
+  }
   // Long ways back take a little longer, never more than a second.
   const time = w.reduced ? 0 : Math.min(0.95, 0.3 + (start - end) * 0.012)
   let spent = 0
@@ -49,10 +72,12 @@ export function rewind(w, h, why) {
     h.dir = p.dir
     if (u < 1) return
     trail.length = end + 1
-    h.turned = target.turned
+    h.turned = p.turned
     h.lastFloor = h.y
+    h.low = !!lowAt(w, p)
     if (fits(w, h, Math.round(h.x), Math.round(h.y)))
       h.ground = footingAt(w, h, Math.round(h.x), Math.round(h.y))
     w.rewinding = null
   }
+  return true
 }

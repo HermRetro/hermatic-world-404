@@ -12,7 +12,11 @@ import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
 import { air, sheetOf, turned } from '../../src/lands/kit/tiles.js'
+import { blackboard } from '../../src/lands/kit/parts/notes/blackboard.js'
+import { poster } from '../../src/lands/kit/parts/notes/poster.js'
+import { sign } from '../../src/lands/kit/parts/notes/sign.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
+import { listener } from '../../src/lands/kit/parts/tapes/listener.js'
 import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
 import { plate } from '../../src/lands/kit/parts/switches/plate.js'
@@ -21,6 +25,7 @@ import { piece } from '../../src/lands/kit/parts/pieces/piece.js'
 import { cart } from '../../src/lands/kit/parts/rides/rails.js'
 import { vessel } from '../../src/lands/kit/parts/water/vessel.js'
 import { spanOf } from '../../src/lands/kit/world/outlines.js'
+import { album } from '../../tools/lands/poses.mjs'
 import { check, report } from '../../tools/lands/check.mjs'
 import { circles } from '../../tools/lands/circles.mjs'
 import { foundOf, gearIn } from '../../tools/lands/gear.mjs'
@@ -138,6 +143,14 @@ test('Ids are used once, and what is remembered has one', () => {
   assert.deepEqual(places(twice, 'id'), [[8, 17, true]])
   assert.deepEqual(places(one(map([5, 17, 'a']), { a: { kind: kept } }), 'id'), [[5, 17, true]])
   assert.deepEqual(kinds(one(map([5, 17, 'a']), { a: { kind: kept, id: 'x' } })), [])
+  // What she reads on a wall is in her book under its id.
+  const leaves = ['One.', 'Two.']
+  for (const wall of [sign, poster, blackboard]) {
+    const read = (more) => places(one(map([15, 17, 'a']), { a: wall({ text: 'A', ...more }) }), 'id')
+    assert.deepEqual(read({ leaves }), [[15, 17, true]])
+    assert.deepEqual(read({ leaves, id: 'try-wall' }), [])
+    assert.deepEqual(read({}), [])
+  }
 })
 
 test('A signal is set somewhere and waited for somewhere, however deep it is packed', () => {
@@ -318,6 +331,15 @@ test('Nothing sits in rock, in something else or without what holds it', () => {
   assert.deepEqual(places(one(map([5, 19, 'a']), { a: { kind: use, id: 'a' } }), 'rock'), [
     [5, 19, true],
   ])
+  // Rock here may be open where another page shows, and there it stands.
+  const cave = map(...[3, 4, 5, 6, 7].flatMap((c) => [15, 16, 17].map((r) => [c, r, '#'])))
+  const pages = { cave: [{ at: [4, 16], map: ['   ', '   '].join('\n').replaceAll(' ', '.') }] }
+  const inside = (page) =>
+    land([{ at: [0, 0], map: cave, pages }], {
+      things: [{ ...at(5, 17, { kind: use, id: 'a', page })[0] }],
+    })
+  assert.deepEqual(places(inside('cave'), 'rock'), [])
+  assert.deepEqual(places(inside(undefined), 'rock'), [[5, 17, true]])
   const stones = one(map([5, 17, 'a'], [6, 17, 'b']), {
     a: { kind: { box: (it) => spanOf(it) }, w: 32, id: 'a' },
     b: { kind: { box: (it) => spanOf(it) }, w: 32, id: 'b' },
@@ -359,7 +381,7 @@ test('Options no part knows and texts nobody wrote are found in the code', () =>
     found(`import { lever } from '../kit/parts/switches/lever.js'
       import { cart } from '../kit/parts/rides/index.js'
       lever({ sets: 'a', id: 'b', dx: 2 })
-      lever({ sest: 'a' })
+      lever({ sest: 'a' }, { Y: '#fff' })
       cart({ to: [2, 0], halfwy: [1, 0], mine: 1 })
       const draw = (it) => it.mine`),
     [
@@ -377,6 +399,46 @@ test('Options no part knows and texts nobody wrote are found in the code', () =>
       ['text', 2, 'asks texts.js for people.rat, which it does not have'],
       ['text', 4, 'asks texts.js for people.mole.helo, which it does not have'],
       ['text', 5, 'asks texts.js for people.mole.late, which it does not have'],
+    ],
+  )
+})
+
+test('Sounds nobody can make are found, in the code and in what a land says about itself', () => {
+  const file = fileURLToPath(new URL('../../src/lands/burrows/try.js', import.meta.url))
+  const sounds = (def, code) =>
+    check(def, code ? { files: [{ name: 'try.js', file, code }] } : {})
+      .filter(({ kind }) => kind === 'sound')
+      .map(({ text }) => text.replace(/^.*?: /, ''))
+  assert.deepEqual(
+    sounds(
+      one(map()),
+      `w.noise('thud', 1, 2)
+      w.noise('zorble', 1, 2)
+      w.call('knokc', 1, 2, it, 200)
+      w.call('zorble', 1, 2, it, 200, { sound: it.far ? 'behind:knock' : 'tune:tide' })
+      w.hold('moter', { id: it.id })
+      const drip = source({ sound: 'tune:tied' })`,
+    ),
+    [
+      'nothing sounds like zorble',
+      'nothing sounds like knokc, perhaps knock',
+      'no sound that lasts is called moter, perhaps motor',
+      'there is no tune tied, perhaps tide',
+    ],
+  )
+  assert.deepEqual(sounds(land([{ at: [0, 0], map: map(), air: 'den' }], { sound: { air: 'fog' } })), [])
+  assert.deepEqual(
+    sounds(
+      land([{ at: [0, 0], map: map(), air: 'dne', music: { room: 'walls' } }], {
+        sound: { like: 'mine', air: { small: [['zorble', 3, 1]] }, steps: { 1: 'dirtt' } },
+      }),
+    ),
+    [
+      'no place sounds like mine, perhaps mines',
+      'in its air nothing sounds like zorble',
+      'nobody hears steps on dirtt',
+      'there is no air dne, perhaps den',
+      'music is not heard through walls, perhaps wall',
     ],
   )
 })
@@ -589,6 +651,24 @@ const beyond = [32, 17]
 /** Whether she got to the other half. */
 const across = ({ land, reached }) => reached[beyond[1] * land.sheet.cols + beyond[0]] === 1
 
+test('A trapdoor that waits for what its own handle sets is opened', () => {
+  const flaps = hatch({ when: 'own', wide: 4 })
+  const floor = [14, 15].map((row) => [1, row, '#'.repeat(20) + '....' + '#'.repeat(14)])
+  const def = land([{ at: [0, 0], map: map(...floor) }], {
+    look,
+    things: [
+      at(22, 14, {
+        ...flaps,
+        sets: 'own',
+        kind: { ...flaps.kind, use: (it, w) => (w.set(it.land, 'own', true, true), 'operate') },
+      }),
+    ],
+  })
+  const [x, y] = def.at
+  const result = explore(def, { from: [x + 40, y + 14 * 16 - 2] })
+  assert.deepEqual(result.signals, ['own'])
+})
+
 test('She goes through where a page has turned, and hears of pages that never show', () => {
   const pages = {
     ajar: [{ at: [24, 14], map: ['..', '..', '..', '..'] }],
@@ -624,6 +704,14 @@ test('She carries what a plate waits for, and says what is only open while she s
   assert.match(tell(light), /plate at .*none of the loads/)
   const alone = explore(one(room('p'), things(1)))
   assert.deepEqual([...alone.held.keys()], ['way'])
+})
+
+test('A listener has a word beside E and no list of things to say, and hears the console', () => {
+  const ear = listener({ id: 'ear', tune: 'ember', look: 'horn', sets: 'way' })
+  const things = { g: gate({ id: 'gate', when: 'way', tall: 3 }), e: ear }
+  const room = one(halves([24, 15, '..'], [24, 16, '..'], [24, 17, 'g.'], [6, 17, 'e']), things)
+  assert.ok(across(explore(room, { gear: ['handheld'] })))
+  assert.ok(!across(explore(room)))
 })
 
 test('She climbs what hangs from a thing and walks on floors that bend', () => {
@@ -864,4 +952,15 @@ test('A plan shows water, blocks and ways of things, and other pages', () => {
   const night = planOf(def, { scale: 4, page: 'night' })
   assert.notEqual(at(drawn, 30, 10), at(night, 30, 10))
   assert.throws(() => planOf(def, { page: 'day' }), /has no page day, only now, night/)
+})
+
+test('A thing that has another number of boxes every time is remembered by a few of them', () => {
+  const it = { id: 'word', x: 0, y: 0, w: 16, h: 16, many: 0, kind: { box: () => [] } }
+  const boxesOf = ({ many }) =>
+    Array.from({ length: many }, (_, n) => ({ left: 32 * n, right: 32 * n + 32, top: 0, bottom: 8 }))
+  const seen = album({ sideOf: () => 'both', boxesOf })
+  for (let n = 0; n < 40; n++) seen.note(Object.assign(it, { many: n }))
+  const list = seen.all.get('word')
+  assert.ok(list.length > 3 && list.length <= 12, list.length + ' poses')
+  assert.ok(Math.max(...list.map((one) => one.boxes.length)) > 20)
 })

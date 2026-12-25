@@ -1,6 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
+import { ahead, goOn } from '../paint/patience.js'
 import { air, colOf, rowOf, rowsOf, wide, tall } from '../tiles.js'
 
 // Where things far away seem to be. A layer of depth d moves (1 - d) times as
@@ -39,8 +40,8 @@ export function frontOf(it, w) {
 
 /** The height of the ground of its layer at `x`, for whatever stands or walks there. */
 export function groundAt(it, x) {
-  const { y, rate, art, drift = 0 } = it.layer
-  return y * rate + (art?.ground?.(x - drift) ?? 0)
+  const { y, rate, art, drift } = it.layer
+  return y * rate + (art?.ground?.(x - (Number(drift) || 0)) ?? 0)
 }
 
 /**
@@ -48,7 +49,7 @@ export function groundAt(it, x) {
  * @param {any} it
  * @param {any} w
  * @param {string} name
- * @param {{ dx?: number, volume?: number, range?: number, duration?: number }} [more]
+ * @param {{ dx?: number, volume?: number, range?: number, duration?: number, note?: number }} [more]
  */
 export function sound(it, w, name, more = {}) {
   const at = frontOf(it, w)
@@ -131,12 +132,10 @@ function seamless(ctx, period) {
   }
 }
 
-// Strips are large, and it takes a while to paint one. They are begun before
-// she can see them and painted a few milliseconds a frame; the ones nobody has
+// Strips are large, and it takes a while to paint one. They are begun before she can see them and painted a few
+// milliseconds a frame; one that is not ready yet when she sees it comes up once it is. The ones nobody has
 // looked at for longest are let go.
 const most = 16
-const budget = 3
-const clock = () => globalThis.performance?.now?.() ?? globalThis.__now?.() ?? 0
 const strips = new Map()
 
 function stripOf(art) {
@@ -146,20 +145,28 @@ function stripOf(art) {
     const image = canvas(art.period, art.up + art.down)
     const ctx = image.getContext('2d')
     ctx.translate(0, art.up)
-    strip = { image, job: art.paint(brush(seamless(ctx, art.period), 4711 + (art.seed ?? 0))) }
+    strip = { image, late: -1, job: art.paint(brush(seamless(ctx, art.period), 4711 + (art.seed ?? 0))) }
     if (strips.size >= most) strips.delete(strips.keys().next().value)
   }
   strips.set(art, strip)
   return strip
 }
 
-function finish(strip, limit = Infinity) {
-  while (strip.job) {
-    if (strip.job.next().done) strip.job = null
-    else if (clock() > limit) break
+/** How much of a strip there is to be seen: nothing until it is painted. */
+function shown(strip, { time, reduced }) {
+  if (!goOn(strip)) {
+    strip.late = time
+    return 0
   }
-  return strip.image
+  const instant = reduced || strip.late < 0 || time < strip.late
+  const part = instant ? 1 : Math.min(1, (time - strip.late) / fade)
+  if (part === 1) strip.late = -1
+  return part
 }
+
+// How far a layer has gone by itself: so many pixels a second, or as far as the land says.
+/** @param {{ drift?: number | ((w: any, t: number) => number) }} layer */
+const drifted = ({ drift = 0 }, w, t) => R(typeof drift === 'function' ? drift(w, t) : drift * t)
 
 /** What a painter needs to know about the picture, in the pixels of one layer. */
 function frame(ctx, layer, scene, alpha) {
@@ -189,8 +196,9 @@ function frame(ctx, layer, scene, alpha) {
     },
     /** Draws a piece of this layer somewhere else, as if it had been cut out. */
     piece(x, y, w, h, toX, toY) {
-      const { image } = stripOf(layer.art)
-      const from = R(x - (layer.drift ?? 0) * this.t)
+      const { image, job } = stripOf(layer.art)
+      if (job) return
+      const from = R(x) - drifted(layer, w, t)
       const u = ((from % image.width) + image.width) % image.width
       const v = R(y - this.foot + layer.art.up)
       const long = Math.min(w, image.width - u)
@@ -203,9 +211,10 @@ function frame(ctx, layer, scene, alpha) {
 function hang(layer, s) {
   const { art } = layer
   const { ctx, left, right, top, bottom, foot } = s
-  const strip = finish(stripOf(art))
-  const { width: P, height: tall } = strip
-  const shift = R((layer.drift ?? 0) * s.t)
+  const strip = stripOf(art)
+  const { image } = strip
+  const { width: P, height: tall } = image
+  const shift = drifted(layer, s.w, s.t)
   const first = Math.floor((left - shift) / P) * P + shift
   const row = (y) => {
     for (let x = first; x < right; x += P) {
@@ -214,15 +223,18 @@ function hang(layer, s) {
       const b = Math.min(P, right - x)
       const c = Math.max(0, top - y)
       const e = Math.min(tall, bottom - y)
-      if (b > a && e > c) ctx.drawImage(strip, a, c, b - a, e - c, x + a, y + c, b - a, e - c)
+      if (b > a && e > c) ctx.drawImage(image, a, c, b - a, e - c, x + a, y + c, b - a, e - c)
     }
   }
   const head = foot - art.up
+  const { globalAlpha } = ctx
+  ctx.globalAlpha = globalAlpha * shown(strip, s.w)
   if (art.endless) {
     const slide = R((layer.rise ?? 0) * s.t)
     for (let y = Math.floor((top - head - slide) / tall) * tall + head + slide; y < bottom; y += tall)
       row(y)
   } else row(head)
+  ctx.globalAlpha = globalAlpha
   const fill = (color, y0, y1) => {
     if (!color || y1 <= y0) return
     ctx.fillStyle = color
@@ -268,5 +280,5 @@ export function prepare(layers, scene) {
     const strip = strips.get(art)
     return strip ? strip.job : strips.size < most
   })
-  if (next) finish(stripOf(next.art), clock() + budget)
+  if (next) goOn(stripOf(next.art), ahead())
 }

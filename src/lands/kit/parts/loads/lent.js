@@ -35,8 +35,8 @@ export function loanOf(w, place) {
 /** Remembers that a place has a load. */
 export function lend(w, place, it) {
   w.keep(place)
-  // What only came into the world while playing is not there to be found again.
-  if (it.fresh && !it.pile) return
+  // What only came into the world while playing is not there to be found again, but for a gift.
+  if (it.fresh && !it.pile && !it.lasts) return
   const name = nameOf(it)
   listOf(w).set(name, place.id)
   w.found.add(entry(place.id, name))

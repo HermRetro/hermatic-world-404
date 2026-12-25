@@ -43,6 +43,7 @@ export const placeBy = (it, x, y) =>
 /** Sends it to a place, one after the other along its way. */
 export function send(it, goal) {
   it.bound = goal
+  it.leg = null
   if (it.spot !== goal || !there(it)) mood(it, 'climb')
 }
 
@@ -72,10 +73,13 @@ export function ponder(it, w) {
 /** On its way to the next place. */
 export function climb(it, w, dt) {
   if (w.load(it) > 0) return
-  const next = there(it) && it.spot !== it.bound ? it.spot + Math.sign(it.bound - it.spot) : it.spot
+  // Between two places of the same height it walks, and then it is at neither of them for a while.
+  if (there(it) && it.spot !== it.bound) it.leg ??= it.spot + Math.sign(it.bound - it.spot)
+  const next = it.leg ?? it.spot
   const { x, y } = it.places[next]
   if (Math.abs(it.x - x) < 6 && Math.abs(it.y - y) < 10) {
     it.spot = next
+    it.leg = null
     if (next === it.bound) return arrive(it)
     return
   }
@@ -92,7 +96,7 @@ export function climb(it, w, dt) {
   it.pace = 0
   it.halted ??= it.clock
   if (it.clock - it.halted < 0.5) return
-  it.halted = null
+  it.halted = it.leg = null
   it.spot = next
   const far = Math.hypot(x - it.x, y - it.y)
   it.jump = { x: it.x, y: it.y, X: x, Y: y, time: 0.4 + far / 420, over: 16 + far * 0.08 }
@@ -119,7 +123,7 @@ export function soar(it, w) {
   it.jump = null
   it.solid = false
   it.vy = 0
-  w.noise('land', it.x, it.y)
+  w.noise('hooves', it.x, it.y)
   w.puff({ x: it.x, y: it.y, count: 5, wide: 8 })
   mood(it, 'climb')
 }

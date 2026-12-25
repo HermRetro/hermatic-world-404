@@ -4,6 +4,7 @@ import { still } from '../../paint/decor.js'
 import { mouthX, mouthY, currents } from '../../gear/cable.js'
 import { brass, glass } from './tones.js'
 import { send } from './flow.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -324,7 +325,7 @@ export const looks = {
   // It dozes when it is left in peace, and then nothing comes out of it.
   eel: {
     ...plain(tankArt, 60, 44, [22, -20]),
-    word: 'Tap',
+    word: prompts.tap,
     tap(it, w) {
       rouse(it, w)
       w.noise('tap', it.x, it.y - 20)
@@ -347,7 +348,7 @@ export const looks = {
 
   bell: {
     ...plain(bellArt, 28, 46, [0, -21]),
-    word: 'Ring',
+    word: prompts.ring,
     tap(it, w) {
       strike(it, w)
       send(it, w, { what: 'sound', name: 'bell', steps: 0 })

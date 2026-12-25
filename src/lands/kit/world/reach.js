@@ -1,15 +1,29 @@
+import { crouch, stature } from '../body.js'
+
 // What is awake: everything within about a screen and a half of her. The rest
 // waits, and what nobody looks at goes back to where it was.
+import { prompts } from '../../words.js'
+
 const near = { x: 900, y: 620 }
+// The same round a place the camera looks at from afar: a picture and a little more.
+const shown = { x: 520, y: 340 }
+// Farther from her than this nobody sees something come home.
+const unseen = { x: 720, y: 440 }
 // So many steps it waits for her in a land, and so many beside the old trails, where she may be long away.
 const patience = { land: 240, road: 180 * 120 }
-const none = []
+// So much nearer a load seems than what cannot be moved.
+const loose = 6
+
+const around = (it, { x, y }, far) => Math.abs(it.x - x) < far.x && Math.abs(it.y - y) < far.y
+const homeOf = (it) => ({ x: it.homeX, y: it.homeY })
+
+// From her head to her feet, or from her feet to her head if she is turned over.
+const spanOf = (h, tall) => (h.turned ? [h.y, h.y + tall] : [h.y - tall, h.y])
 
 const gapTo = (it, h) => {
   const x = Math.max(0, Math.abs(it.x - h.x) - it.w / 2)
-  const above = it.y - it.h
-  const y = h.y < above ? above - h.y : h.y - 34 > it.y ? h.y - 34 - it.y : 0
-  return Math.hypot(x, y)
+  const [top, bottom] = spanOf(h, stature)
+  return Math.hypot(x, Math.max(0, it.y - it.h - bottom, top - it.y))
 }
 
 /** What is near her, and what of it answers. */
@@ -33,7 +47,7 @@ export function reach(w) {
 
   function stir(it, h) {
     if (it.gone) return
-    const close = Math.abs(it.x - h.x) < near.x && Math.abs(it.y - h.y) < near.y
+    const close = around(it, h, near) || (w.gaze && around(it, w.gaze, shown))
     if (!close && !it.kind.always && w.carried !== it) {
       it.asleep++
       return
@@ -47,29 +61,38 @@ export function reach(w) {
     for (const pool of w.poolsOf(it)) w.pools.push(Object.assign(pool, { thing: it, era }))
   }
 
-  /** Wakes what is near and lets the rest sleep. */
+  /** Wakes what is near her, and what the camera shows meanwhile, and lets the rest sleep. */
   w.waken = (h) => {
     w.awake.length = 0
     w.pools.length = 0
     for (const land of w.lands.values()) if (within(land, h)) for (const it of land.things) stir(it, h)
-    // What she carried out of a land that now lies far away.
-    for (const it of w.lifted)
-      if (it.gone) w.lifted.delete(it)
-      else if (!within(it.land, h)) stir(it, h)
+    for (const it of w.lifted) {
+      if (it.gone) {
+        w.lifted.delete(it)
+        continue
+      }
+      // What she carried out of a land that now lies far away.
+      if (!within(it.land, h)) stir(it, h)
+      // Back at its home she finds it there, also if she never passes the place again where she left it.
+      if (it.asleep && !around(homeOf(it), h, unseen)) comeHome(it)
+    }
     for (const it of w.company) {
       it.asleep = 0
       if (!it.gone && !w.awake.includes(it)) w.awake.push(it)
     }
   }
 
-  /** The solid boxes of a thing, as long as it is here at all. */
-  w.boxesOf = (it) => {
+  function addBoxes(it, list) {
     const side = it.kind.box && w.sideOf(it)
     const box = side && it.kind.box(it, w)
-    if (!box) return none
+    if (!box) return list
     const era = side === 'both' ? undefined : side
-    return [box].flat().map((one) => ({ ...one, thing: it, era }))
+    if (Array.isArray(box)) for (const one of box) list.push({ ...one, thing: it, era })
+    else list.push({ ...box, thing: it, era })
+    return list
   }
+  /** The solid boxes of a thing, as long as it is here at all. */
+  w.boxesOf = (it) => addBoxes(it, [])
 
   /** Collects everything that can carry or stop her and may move. */
   w.gather = () => {
@@ -83,7 +106,7 @@ export function reach(w) {
         if (floor) w.floors.push(it)
         if (rope) w.ropes.push(it)
       }
-      w.boxes.push(...w.boxesOf(it))
+      addBoxes(it, w.boxes)
     }
   }
 
@@ -91,10 +114,12 @@ export function reach(w) {
   // and leaves alone what needs both hands. A kind that has `wants` decides that for itself.
   function labelOf(it) {
     const { kind } = it
-    if (!w.carried) return kind.prompt ? kind.prompt(it, w) : 'Use'
+    // On a rope one hand is free: enough to pull something, but not to lift or to wind.
+    if (w.hero.hold && (it.weight !== undefined || kind.both || kind.stands)) return null
+    if (!w.carried) return kind.prompt ? kind.prompt(it, w) : prompts.use
     if (kind.wants) return kind.wants(it, w, w.carried)
     if (it.weight !== undefined || kind.both) return null
-    return kind.prompt ? kind.prompt(it, w) : 'Use'
+    return kind.prompt ? kind.prompt(it, w) : prompts.use
   }
   // A niche for just this load, before anything that answers empty hands as well.
   const takes = (it, label) => !!w.carried && !!it.kind.wants && label !== it.kind.prompt?.(it, w)
@@ -105,7 +130,7 @@ export function reach(w) {
   w.target = (h, down = h.downFor > 0) => {
     let best = null
     let gap = Infinity
-    if (h.hold || h.ride || (down && w.gear.full())) return null
+    if ((h.hold && h.hold.kind !== 'rope') || h.ride || (down && w.gear.full())) return null
     for (const it of w.awake) {
       if (!it.kind.use || !w.here(it)) continue
       const reach = it.reach ?? it.kind.reach ?? 14
@@ -114,6 +139,9 @@ export function reach(w) {
       const label = labelOf(it)
       if (!label) continue
       if (takes(it, label)) away -= 60
+      // Of two in the same place the load comes first, for it can be put aside, and then the one she is nearer to.
+      if (it.weight !== undefined) away -= loose
+      away += Math.min(1, Math.abs(it.x - h.x) / 32)
       // Prefer what she is looking at.
       if ((it.x - h.x) * h.dir < -4) away += 6
       // A ride that was just loaded answers before its load does.
@@ -131,8 +159,12 @@ export function reach(w) {
     return w.event
   }
 
-  w.touching = (it, h, margin = 0) =>
-    Math.abs(it.x - h.x) < it.w / 2 + 6 + margin &&
-    h.y > it.y - it.h - margin &&
-    h.y - (h.low ? 20 : 34) < it.y + margin
+  w.touching = (it, h, margin = 0) => {
+    const [top, bottom] = spanOf(h, h.low ? crouch : stature)
+    return (
+      Math.abs(it.x - h.x) < it.w / 2 + 6 + margin &&
+      bottom > it.y - it.h - margin &&
+      top < it.y + margin
+    )
+  }
 }

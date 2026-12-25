@@ -95,6 +95,19 @@ test('Moths dim the lamp they sit on, leave when it goes out and follow the lant
   assert.ok(seated(moths) > 20)
 })
 
+test('They dim whatever lamp a rule of the land sends them to', () => {
+  const goal = (it) => {
+    const one = it.land.things.find((other) => other.name === 'far')
+    return { x: one.x, y: one.y - 40, on: null, it: one, dy: -40 }
+  }
+  const { run, thing } = den(flat('#..............m.........b.............#'), {
+    m: flock({ id: 'moths', art: 'moth', n: 40, goal, dims: true, bold: true, dy: -57 }),
+    b: lamp({ id: 'far', look: 'street' }),
+  })
+  run('', 15 * second)
+  assert.equal(thing('far').cover, 1)
+})
+
 test('A flock that is loaded again begins at home, with nobody on the lamp', () => {
   const { w, run, thing } = open(bench, { x: bench.at[0] + 900, y: bench.at[1] + 288 })
   const moths = thing('moths')
@@ -190,6 +203,9 @@ test('A goat goes its way in sight, sleeps on the chimney and carries on after i
   const pot = thing('pot')
   let far = 0
   let last = [it.x, it.y]
+  const heard = new Set()
+  const { noise } = w
+  w.noise = (name, ...rest) => (heard.add(name), noise(name, ...rest))
   const watch = () => {
     far = Math.max(far, Math.hypot(it.x - last[0], it.y - last[1]))
     last = [it.x, it.y]
@@ -199,6 +215,7 @@ test('A goat goes its way in sight, sleeps on the chimney and carries on after i
   assert.ok(far < 9, 'it never jumps out of sight: ' + far)
   assert.ok(Math.abs(it.x - pot.x) < 6)
   assert.ok(it.under === pot)
+  assert.ok(heard.has('hooves') && !heard.has('land'), 'it comes down on its hooves')
   w.call('bell', it.homeX, it.homeY, null, 900)
   assert.ok(run('', 20 * second, () => it.spot === 0 && it.mood === 'stand'))
   assert.ok(Math.abs(it.x - it.homeX) < 8)

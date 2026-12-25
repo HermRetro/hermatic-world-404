@@ -3,7 +3,7 @@ import { brush } from '../../../../art/brush.js'
 import { emit, shining } from '../../../../lighting/lights.js'
 import { portraitOf } from '../../../portrait.js'
 import { sense } from '../../body.js'
-import { seen } from '../../paint/flood.js'
+import { doubled, seen } from '../../paint/flood.js'
 import { openings } from '../../paint/openings.js'
 import { speck } from '../../paint/raster.js'
 import { size, leftOf, topOf } from '../../tiles.js'
@@ -13,6 +13,8 @@ import { size, leftOf, topOf } from '../../tiles.js'
 // painted after that; so the picture is right, and it costs no second look at anything.
 const R = Math.round
 const after = 100
+// Even what else lies far behind comes after the picture when it is set apart.
+const apart = after + 50
 const calm = 1.5
 const reach = 48
 // The skin of the water stays free.
@@ -35,8 +37,9 @@ function levelOf(it, w) {
     return topOf(it.land.row0 + row) + 3
   }
   it.lake ??= it.land.things.find((one) => one.name === it.water)
-  // A basin has a depth instead of a level, and none at all while it is dry.
-  return R(it.lake.level ?? w.poolsOf(it.lake)[0]?.top ?? it.lake.y)
+  // Water of another kind may only have rectangles. Where all has run out, it lies on the floor.
+  const { level, y } = it.lake
+  return R(Math.min(y, level ?? w.poolsOf(it.lake)[0]?.top ?? y))
 }
 
 // What is not to be seen as it is waits until the picture has been taken.
@@ -53,7 +56,7 @@ function setApart(it, w) {
     } else if (known) known.way = way
     else {
       it.apart.set(one, { layer: one.layer, way })
-      one.layer = after + (one.layer ?? one.kind.layer ?? 0)
+      one.layer = apart + (one.layer ?? one.kind.layer ?? 0)
     }
   }
 }
@@ -117,20 +120,14 @@ function take(it, b, w, t) {
   const width = right - left
   const ink = sheetFor(it, Math.ceil(ctx.canvas.width), it.deep)
   it.view = { left, right, deep, whole: Math.min(it.deep, surface - view.top) }
-  it.shine = shining(ctx).filter(
-    ({ x, y }) => x + view.left > left && x + view.left < right && y + view.top < surface,
+  it.shine = shining(ctx).filter(({ x, y }) =>
+    doubled(it, w, { left, right, deep }, x + view.left, y + view.top),
   )
   ink.setTransform(1, 0, 0, 1, 0, 0)
   ink.globalCompositeOperation = 'source-over'
   ink.imageSmoothingEnabled = false
   ink.clearRect(0, 0, it.sheet.width, it.sheet.height)
   ink.save()
-  // Posts and banks stand in it.
-  ink.beginPath()
-  openings(w, { left, right, top: surface, bottom: surface + deep }, (x, y, u, v) =>
-    ink.rect(x - left, y - surface, u - x, v - y),
-  )
-  ink.clip()
   // From here on the world is painted upside down, with the water line along the upper edge.
   ink.setTransform(1, 0, 0, -1, -left, surface)
   const top = surface - deep
@@ -194,6 +191,13 @@ function lay(it, b, w, t) {
     ctx.drawImage(sheet, from - left, j, to - from, tall, from + shift, surface + j, to - from, tall)
   const fading = Math.min(40, whole / 3)
   const part = (j) => Math.max(1, Math.min(4, Math.ceil(((whole - j) / fading) * 4))) / 4
+  ctx.save()
+  // Posts and banks stand in it.
+  ctx.beginPath()
+  openings(w, { left, right, top: surface, bottom: surface + deep }, (x, y, u, v) =>
+    ctx.rect(x, y, u - x, v - y),
+  )
+  ctx.clip()
   for (let j = shore; j < deep;) {
     const from = j
     const [shift, bright] = [shiftAt(j, t), part(j)]
@@ -211,7 +215,7 @@ function lay(it, b, w, t) {
     ctx.globalAlpha = 0.3 * part(j)
     if (bright) ctx.fillRect(from, surface + j, to - from, 1)
   }
-  ctx.globalAlpha = 1
+  ctx.restore()
   const { e, f } = ctx.getTransform()
   for (const { x, y, radius, color, power } of it.shine)
     emit(ctx, x - e, 2 * surface - (y - f), radius * 0.6, color, power * 0.45)

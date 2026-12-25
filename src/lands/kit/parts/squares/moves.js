@@ -9,8 +9,23 @@ const onBoards = (w, x, y) => {
   return w.boxes.some((b) => b.ledge && b.top === y && b.left < x + 7 && b.right > x - 7)
 }
 
+// So far it goes up without a thought, and so far down.
+const step = 20
+const drop = 52
+
+// Two never lie in one place, nor on their way to one. Those behind her keep in line by themselves.
+const gone = new Set(['home', 'away', 'leap', 'follow'])
+function taken(w, it, x, y) {
+  return w.awake.some((one) => {
+    if (one === it || !one.kind.square || gone.has(one.mode) || w.carried === one) return false
+    const toX = one.move?.toX ?? one.x
+    const toY = one.move?.toY ?? one.y
+    return Math.abs(toX - x) < side - 2 && Math.abs(toY - y) < side - 2
+  })
+}
+
 // Where it would come to rest near a height: up a step, down a small drop, or nowhere.
-export function groundAt(w, it, x, y, up = 20, down = 52) {
+export function groundAt(w, it, x, y, up = step, down = drop) {
   for (let v = R(y) - up; v <= y + down; v++)
     if (fits(w, it, x, v) && (!fits(w, it, x, v + 1) || onBoards(w, x, v))) return v
   return null
@@ -20,21 +35,25 @@ export function sound(w, it, name = 'roll', loud = 1) {
   w.noise(name, it.x, it.y - 8, { note: it.note, volume: loud })
 }
 
-/** Over one corner onto its next side, or up and over when there is a step. */
-export function roll(it, w, way, time) {
+/**
+ * Over one corner onto its next side, or up and over when there is a step. `eager` it also jumps up again
+ * whatever it could have dropped down from: otherwise one that has fled over an edge never came back.
+ */
+export function roll(it, w, way, time, eager = false) {
   const x = it.x + way * side
-  const y = groundAt(w, it, x, it.y)
-  if (y === null) return false
+  const y = groundAt(w, it, x, it.y) ?? (eager ? groundAt(w, it, x, it.y, drop, 0) : null)
+  if (y === null || taken(w, it, x, y)) return false
   const steep = Math.abs(y - it.y) > 7
+  const leaps = it.y - y > step
   it.move = {
     x: it.x,
     y: it.y,
     toX: x,
     toY: y,
     u: 0,
-    time: steep ? 0.34 : time,
+    time: leaps ? 0.5 : steep ? 0.34 : time,
     way,
-    high: steep ? 13 : 0,
+    high: leaps ? 26 : steep ? 13 : 0,
   }
   return true
 }
@@ -45,6 +64,7 @@ export function hop(it, toX, toY, time, high, way = Math.sign(toX - it.x) || 1) 
 
 export function travel(it, w, dt) {
   const { move } = it
+  it.under = null
   move.u = Math.min(1, move.u + dt / move.time)
   const { u } = move
   it.x = move.x + (move.toX - move.x) * u

@@ -12,6 +12,7 @@ import { attend, entry, send } from './car.js'
 import { pinned } from './choose.js'
 import { choices } from './stops.js'
 import { moleCart } from './molecart.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 // Where the parts stand, in pixels from the middle of the platform towards the hole.
@@ -34,8 +35,10 @@ function tunnel(it, w) {
   const wall = [130, 180, 230].every((dx) => !openAt(w, x + side * dx, y - 20))
   const down = wall ? 0 : 76
   // Water or a cave behind the hill: the dug part ends with a square of earth before it.
-  const buried = (dx) => !openAt(w, x + side * (dx + 48), y + down - 20)
-  const end = [350, 330, 310].find(buried) ?? 290
+  // Neither may it lie in a narrow shaft and end only beyond that.
+  const buried = (dx) =>
+    [0, 16, 32, 48].every((more) => !openAt(w, x + side * (dx + more), y + down - 20))
+  const end = [350, 330, 310, 290].find(buried) ?? 270
   if (wall) return [at(0, 0), at(end, 0)]
   return [at(0, 0), at(96, 0, 40), at(226, 76, 50), at(end, 76)]
 }
@@ -44,6 +47,7 @@ const kind = {
   net: 'moles',
   mark: () => 'stop',
   layer: -2,
+  shaded: true,
   reach: 30,
   sign: { x: 0, y: -14 },
   box: boardsOf,
@@ -60,7 +64,7 @@ const kind = {
     const { back } = lined(stub, it, w)
     it.parts = [w.add(it.land, { kind: back, x: (line.left + line.right) / 2, y: line.bottom, ...area })]
   },
-  prompt: (it) => (it.car || it.due !== null ? null : 'Ring'),
+  prompt: (it) => (it.car || it.due !== null ? null : prompts.ring),
   wants: (it) => kind.prompt(it),
   use(it, w) {
     entry(it, w)
