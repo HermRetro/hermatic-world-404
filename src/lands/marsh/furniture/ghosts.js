@@ -134,9 +134,9 @@ const hand = decor({
   w: 22,
   h: 30,
   layer: -4,
-  light: { y: -14, radius: 34, color: '#8fc7b4', power: 0.8 },
+  light: { y: -14, radius: 30, color: '#8fc7b4', power: 0.5 },
   paint(b, w, h) {
-    const [dim, bright] = ['#5fa08f', '#c4ecd2']
+    const [dim, bright] = ['#3f6f6b', '#7fb3a0']
     // One finger up, three folded, a thumb and a cuff.
     b.d(dim, 8, h - 28, 5, 15)
     b.d(bright, 8, h - 28, 3, 14)
@@ -150,7 +150,7 @@ const hand = decor({
 })
 
 export const ghosts = [
-  ...[54, 51, 48].map((row) => at(112, row, { kind: hand, w: 20, h: 28, dx: 10, dy: -8, free: true })),
+  ...[54, 51, 48].map((row) => at(112, row, { kind: hand, w: 20, h: 28, dx: 10, dy: 6, free: true })),
 
   at(126, 32, ghost(0, 'tall')),
   at(120, 38, ghost(1, 'copied')),

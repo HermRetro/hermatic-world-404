@@ -241,6 +241,6 @@ export const attic = [
   at(104, 10, { kind: shelf, w: 40, h: 20, ...here, dy: -8, free: true }),
   // One bulb in the gable, and one over the stair of the hall below.
   at(100, 11, lamp({ ...here, id: 'attic-lamp', look: 'paper', cord: 6 })),
-  at(98, 18, lamp({ ...here, id: 'hall-lamp', look: 'bulb', cord: 8, radius: 96 })),
+  at(98, 18, lamp({ ...here, id: 'hall-lamp', look: 'bulb', cord: 1, radius: 96 })),
   at(107, 18, lamp({ ...here, id: 'hall-lamp-2', look: 'paper', cord: 4, radius: 70 })),
 ]

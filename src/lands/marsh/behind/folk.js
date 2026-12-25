@@ -29,7 +29,7 @@ const other = {
   },
   begin(it, w) {
     cat.start(it, w)
-    it.x = alongOf(it, w) * it.layer.rate + 50
+    it.x = alongOf(it, w) * it.layer.rate - 45
     it.homeX = it.x
     it.on = 0
   },

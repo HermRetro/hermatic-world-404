@@ -143,7 +143,7 @@ const stands = [
   { at: [223, 9], draw: (b, x, y) => nest(b, x - 8, y) },
   { at: [145, 19], draw: frame },
   ...[262, 266, 270, 274].map((col) => ({ at: [col, 24], draw: leg(4, 9) })),
-  ...[213, 215, 219, 221].map((col) => ({ at: [col, 55], draw: leg(2, 7) })),
+  ...[213, 215, 219, 221].map((col) => ({ at: [col, 55], draw: leg(3, 7) })),
   ...[93, 97, 104, 108].map((col) => ({ at: [col, 25], draw: leg(12, 7), page: 'house' })),
 ]
 

@@ -164,14 +164,14 @@ const nobody = toy({
       b.d('#fff3bb', at - 1, y - high + 15, 3, 3)
     }
     emit(b.ctx, x + 7, y - high + 17, 24, '#ffcc87', 0.5)
-    b.d(ink, x - 19, y - high - 25, 39, 16)
-    b.d(gold[1], x - 18, y - high - 24, 37, 14)
-    b.d(gold[2], x - 18, y - high - 24, 37, 1)
-    write(b, signs.sixthMirror, x + 1, y - high - 21, {
+    b.d(ink, x - 25, y - high - 28, 51, 20)
+    b.d(gold[1], x - 24, y - high - 27, 49, 18)
+    b.d(gold[2], x - 24, y - high - 27, 49, 1)
+    write(b, signs.sixthMirror, x + 1, y - high - 24, {
       font: 'small',
       align: 'center',
       color: ink,
-      width: 36,
+      width: 46,
     })
   },
 })
