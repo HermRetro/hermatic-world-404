@@ -7,6 +7,7 @@ import { hatch } from '../../src/lands/kit/parts/gates/hatch.js'
 import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { look } from '../helpers/look.js'
+import { ring } from '../../src/lands/kit/parts/sockets/ring.js'
 import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { album } from '../../tools/lands/poses.mjs'
 import { homeward } from '../../tools/lands/homeward.mjs'
@@ -326,6 +327,34 @@ test('A floor that is gone between two tries of a leap ends them, not the search
   const all = leap(Infinity)
   assert.ok(all > 1000)
   for (let asks = 0; asks < all; asks += 40) leap(asks)
+})
+
+test('A board that gives a little as she swings onto it is no trap', () => {
+  // Like a lily pad with a dragonfly on it: a few pixels lower than it was when nobody was there.
+  const kind = {
+    start: (it) => void (it.low = false),
+    box: (it) => ({ left: it.x - 24, right: it.x + 24, top: it.y - 6, bottom: it.y, ledge: true }),
+    step(it, w) {
+      it.low ||= !!w.hero.hold
+      it.y = it.homeY + (it.low ? 3 : 0)
+    },
+  }
+  const things = [
+    at(12, 9, ring({ id: 'ring' })),
+    ...[16, 20].map((col) => at(col, 15, { id: 'board-' + col, kind, w: 48, h: 6, dy: 6 })),
+  ]
+  const { lost, nodes } = explore(
+    { ...one(map()), things },
+    {
+      from: [80000 + 6 * 16, 6404 + 18 * 16],
+      gear: ['cable'],
+    },
+  )
+  assert.ok(nodes.some(({ ride }) => ride?.id === 'try/board-16'))
+  assert.deepEqual(
+    lost.map(({ x, y }) => [x, y]),
+    [],
+  )
 })
 
 test('She swims on under a roof that leaves her just enough water', () => {

@@ -412,6 +412,8 @@ export function prober(w, land, gear, views, state, tally) {
     turned: !!h.turned,
     old: !!h.old,
     ground: h.ground,
+    // Where that was just then. By the time anybody asks it has moved on.
+    was: h.ground?.kind ? { x: h.ground.x, y: h.ground.y } : null,
   })
   const stung = () => !!w.rewinding
 

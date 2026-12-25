@@ -147,14 +147,17 @@ export function search(
     if (it.id === undefined) return { ride: null, seat: null }
     if (thing.real) return { ride: it, seat: stage?.poses.get(it.id) ?? null }
     // Seen while it really moved: the picture that comes closest to that.
+    return { ride: it, seat: closest(it, it) }
+  }
+  function closest(it, { x, y }) {
     let best = null
     let away = Infinity
     for (const one of scene.stages) {
       const pose = one.poses.get(it.id)
-      const off = pose?.here ? Math.hypot(pose.x - it.x, pose.y - it.y) : Infinity
+      const off = pose?.here ? Math.hypot(pose.x - x, pose.y - y) : Infinity
       if (off < away) [best, away] = [pose, off]
     }
-    return { ride: it, seat: best }
+    return best
   }
   // A picture is set up for what is near one place. Whoever goes far from there takes it along: a long
   // floor leads past more than was near where it began.
@@ -409,7 +412,21 @@ export function search(
   function arrive(place, from = -1) {
     self = from
     stage = scene.stages[0]
-    return meet(place.kind ?? stand, place)
+    return meet(place.kind ?? stand, uponIt(place))
+  }
+  // Something that gives a little under her is remembered without that. A few pixels beside where it is
+  // known to be she would stand on nothing, and nothing would lead on from there.
+  function uponIt(place) {
+    const { ground, was } = place
+    const seat = was && closest(ground, was)
+    if (!seat) return place
+    const at = {
+      ...place,
+      x: place.x + Math.round(seat.x - was.x),
+      y: place.y + Math.round(seat.y - was.y),
+    }
+    stage = scene.stages.find((one) => one.poses.get(ground.id) === seat)
+    return { ...at, ground: seat.thing }
   }
   function begin(place) {
     enter(scene.stages[0], place)
