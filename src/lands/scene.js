@@ -3,6 +3,7 @@ import { marker } from '../interiors/trail.js'
 import { beyond } from '../lighting/air.js'
 import { cover, shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
+import { fringeOf } from './kit/paint/fringe.js'
 import { leaves } from './kit/paint/leaves.js'
 import { darkness } from './kit/paint/dark.js'
 import { coverOf } from './kit/paint/sealed.js'
@@ -31,7 +32,7 @@ export function landView() {
       return rects.some(([x, y, w, h]) => {
         for (let r = rowOf(y) - row0; r <= rowOf(y + h - 1) - row0; r++)
           for (let c = colOf(x) - col0; c <= colOf(x + w - 1) - col0; c++)
-            if (bits[r * cols + c] & air) return true
+            if (c >= 0 && c < cols && bits[r * cols + c] & air) return true
         return false
       })
     })
@@ -163,7 +164,9 @@ export function landView() {
       if (w !== world) cells.clear()
       world = w
       const { ox, oy } = view
-      const lands = [...w.lands.values()].filter((land) => land.sheet && inView(beyond(land), view))
+      const lands = [...w.lands.values()].filter(
+        (land) => land.sheet && [beyond(land), ...fringeOf(land)].some((part) => inView(part, view)),
+      )
       const scenes = lands.map((land) => ({ ...view, t, land, g, w, leaves: leaves(w, land, view) }))
       ctx.save()
       ctx.translate(-ox, -oy)
