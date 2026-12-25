@@ -4,15 +4,22 @@ import def from '../../src/lands/waterworks/index.js'
 import { explore } from '../../tools/lands/explore.mjs'
 import { always, caught, from, guarded, low, missing, names, start } from '../helpers/waterworks.mjs'
 
-for (const gear of [[], ['handheld', 'umbrella', 'cable']])
-  test(`With ${gear.join(', ') || 'nothing'} she reaches what is open and can leave it again`, () => {
-    const result = explore(def, { from: from(start), gear })
+// What lies on the low road, in the Tank, in a hole or behind a puzzle.
+const far = ['adrift-t-duck', 'call-74', 'eye-floor', 'fire-3', 'half', 'hole-waterworks-2', 'hook', 'house', 'newt', 'peg', 'plug', 'tank-chain', 'tank-hatch', 'tank-lamp', 'tap', 'waterworks-2'] // prettier-ignore
+
+// The cable fills the jar of the lift, and with the handheld she fits through the grating of the gallery.
+const lists = [
+  { gear: [], open: [], away: ['call-22', ...far, 'lift'] },
+  { gear: ['handheld', 'cable'], open: ['the Half Floor', 'the niche of the gallery'], away: far },
+]
+for (const { gear, open, away } of lists)
+  test(`With ${gear.join(' and ') || 'nothing'} she reaches what is open and can leave it again`, () => {
+    const result = explore(def, { from: from(start), gear, seconds: 400 })
+    assert.ok(!result.ranOut, 'the time ran out')
     assert.deepEqual(missing(result, always), [])
-    // Her way under the platform with the umbrella is too narrow for the explorer.
-    const shut = Object.keys(guarded).filter((name) => !gear.length || !name.startsWith('the niche'))
+    const shut = Object.keys(guarded).filter((name) => !open.includes(name))
     assert.deepEqual(missing(result, guarded), shut)
     assert.deepEqual(missing(result, low), Object.keys(low))
     assert.deepEqual(caught(result), [])
-    // The Half Room wants one mark in the pool, the rest lies on the low road.
-    assert.deepEqual(names(result).sort(), ['fire-3', 'half', 'peg', 'plug', 'tank-chain', 'tank-hatch'])
+    assert.deepEqual(names(result).sort(), [...away].sort())
   })
