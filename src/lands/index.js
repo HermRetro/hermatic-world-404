@@ -38,7 +38,8 @@ export function near(g, packOf) {
   const last = w.surveyed
   if (last && Math.abs(x - last.x) < 64 && Math.abs(y - last.y) < 64 && last.whole) return
   w.surveyed = { x, y, whole: true }
-  for (const { id } of landsNear(x, y, early.x, early.y)) {
+  const ids = landsNear(x, y, early.x, early.y).map(({ id }) => id)
+  for (const id of new Set([...ids, ...w.wanted])) {
     if (w.lands.has(id)) continue
     const pack = packOf(id)
     if (pack) w.raise(pack.default)

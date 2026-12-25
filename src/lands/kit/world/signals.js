@@ -15,6 +15,7 @@ export function signals(w) {
     const key = wire(land, name)
     w.signals.set(key, value)
     if (keep && value) w.found.add('on:' + key)
+    else if (keep) w.found.delete('on:' + key)
   }
   w.meets = (it, when = it.when) => {
     if (when === undefined) return true

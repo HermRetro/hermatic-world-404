@@ -32,6 +32,7 @@ export function drop(w, it, u = 0) {
   if (!has) return null
   release(w, has)
   has.gone = false
+  has.gently = true
   has.x = Math.round(it.x + u)
   return has
 }

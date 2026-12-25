@@ -1,6 +1,9 @@
 import { ink, violet, rose, peach, cream } from '../../../../art/brush.js'
 import { shapes, shadeOf, plot } from './pictures.js'
-import { entrust, holderOf } from './load.js'
+import { entrust, holderOf } from './holders.js'
+import { loanOf } from './lent.js'
+import { split } from './pile.js'
+import { upended } from './side.js'
 
 const R = Math.round
 const edge = 4
@@ -22,15 +25,35 @@ const styles = {
  *
  * - `takes` the name of a load ('crate', 'lantern', 'gnome' …), its id, a list of those, or `(load, w) => bool`
  * - `sets` the signal, on for as long as the load is there
- * - `keep` holds it for good, also in the save; the load must then belong to the same land
+ * - `keep` holds it for good, also in the save. The load may come from any land
+ * - `back` with `keep`: it stays there in the save, but she may take it again, and then that is forgotten
  * - `style` 'shelf', 'hook', 'niche' on a wall, 'pedestal' or 'hands' (a statue) on the ground
+ * - `turned: true` stands on its head and takes only what falls upwards
  * - `onTake(it, w, load)` whenever something is put there
  */
-export function rest({ takes, sets, keep = false, style = 'niche', onTake = null, ...more }) {
+export function rest({
+  takes,
+  sets,
+  keep = false,
+  back = false,
+  style = 'niche',
+  onTake = null,
+  ...more
+}) {
   const look = styles[style]
   const names = typeof takes === 'function' ? [] : [takes].flat()
   const fitting = (load, w) =>
     typeof takes === 'function' ? takes(load, w) : names.includes(load.what) || names.includes(load.name)
+  const paint = (it, b) => {
+    const shape = shapes.get(names[0])
+    look.paint(b, R(it.x), R(it.y), it.has, (x, y, tone, dark) => {
+      if (it.has || !shape) return
+      const put = (color, u, v) =>
+        b.ctx.drawImage(shadeOf(shape, color), x - shape.w / 2 - edge + u, y - shape.h - over + v)
+      for (const [u, v] of around) put(tone, u, v)
+      put(dark, 0, 0)
+    })
+  }
   return {
     ...more,
     w: look.w,
@@ -40,43 +63,64 @@ export function rest({ takes, sets, keep = false, style = 'niche', onTake = null
     kind: {
       layer: look.back ? -1 : 0,
       reach: 16,
-      fast: keep,
+      fast: keep && !back,
+      keeps: keep,
       start: (it) => (it.has = null),
       step(it, w) {
         if (!keep || it.has || !w.kept(it)) return
-        const mine = it.land.things.find(
-          (one) => !one.gone && one !== w.carried && isLoose(one, fitting, w),
-        )
+        const mine = given(it, w) ?? (loanOf(w, it) ? null : loose(it, w, fitting))
         if (!mine) return
+        mine.gone = false
         entrust(w, mine, it)
         mine.slipX = mine.slipY = 0
       },
-      seat: (it, one) => [R(it.x), R(it.y) + look.seat(one.h)],
-      prompt: (it) => (it.has && !keep ? 'Take' : null),
-      wants: (it, w, one) => (!it.has && fitting(one, w) ? look.word : null),
+      seat(it, one) {
+        const x = R(it.x)
+        const y = R(it.y)
+        return [x, it.turned ? y - it.h - look.seat(one.h) + one.h : y + look.seat(one.h)]
+      },
+      prompt: (it) => (it.has && (!keep || back) ? 'Take' : null),
+      wants: (it, w, one) =>
+        !it.has && !it.turned === !one.turned && fitting(one, w) ? look.word : null,
       use(it, w) {
-        const one = w.carried
-        if (!one) return w.gear.tools.carry.lift(it.has)
-        w.carried = null
+        if (!w.carried) return w.gear.tools.carry.lift(it.has)
+        const one = split(w.carried)
+        if (one === w.carried) w.carried = null
         entrust(w, one, it)
         w.call('knock', it.x, it.y - it.h / 2, it, 160)
         onTake?.(it, w, one)
         return 'operate'
       },
       paint(it, b) {
-        const shape = shapes.get(names[0])
-        look.paint(b, R(it.x), R(it.y), it.has, (x, y, tone, dark) => {
-          if (it.has || !shape) return
-          const put = (color, u, v) =>
-            b.ctx.drawImage(shadeOf(shape, color), x - shape.w / 2 - edge + u, y - shape.h - over + v)
-          for (const [u, v] of around) put(tone, u, v)
-          put(dark, 0, 0)
-        })
+        if (it.turned) upended(it, b, () => paint(it, b))
+        else paint(it, b)
       },
     },
   }
 }
-const isLoose = (one, fitting, w) => one.weight !== undefined && !holderOf(one) && fitting(one, w)
+
+// The load the save names. Where its land has not been read yet, that is asked for.
+function given(it, w) {
+  const loan = loanOf(w, it)
+  if (!loan) return null
+  const [id, name] = loan
+  const land = w.lands.get(id)
+  if (!land) {
+    if (!w.wanted.has(id)) {
+      w.wanted.add(id)
+      w.surveyed = null
+    }
+    return null
+  }
+  return land.things.find((one) => one.name === name && !holderOf(one))
+}
+
+// Older saves only say that something was put there.
+const loose = (it, w, fitting) =>
+  it.land.things.find(
+    (one) =>
+      !one.gone && one !== w.carried && one.weight !== undefined && !holderOf(one) && fitting(one, w),
+  )
 const around = [
   [0, -1],
   [-1, 0],
