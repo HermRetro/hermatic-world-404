@@ -195,27 +195,32 @@ function bowler(b, x, y, [body, dark, lit]) {
 function winds(p) {
   const look = { parts: { ...mott.parts, face: monocle, behind: null } }
   const job = (n, at) => ({
-    near: [3, 6, -3, 5],
-    far: [-10, 8, -6, 9],
+    near: [-3, 8, -11, 6],
+    far: [-9, 3, -12, -3],
     gaze: 0,
     prop(b) {
-      // His own and Min's.
-      const [x, y] = at(10, 4)
-      b.d(night, x - 6, y, 14, 7)
-      b.d('#98544e', x - 6, y, 13, 3)
-      b.d('#603449', x - 6, y + 3, 13, 2)
-      bowler(b, x, y, ['#7b4350', '#372946', '#c0705a'])
-      bowler(b, x + 1, y - 4, ['#3f3a63', '#22243f', '#857d96'])
+      // His own and Min's, far enough out on the knee that he can see over them.
+      const [x, y] = at(14, 6)
+      b.d(night, x - 11, y, 17, 5)
+      b.d('#603449', x - 11, y, 16, 4)
+      b.d('#98544e', x - 11, y, 16, 2)
+      bowler(b, x, y, ['#a5583f', '#6b3440', '#e08a5c'])
+      bowler(b, x + 2, y - 7, ['#3f3a63', '#22243f', '#857d96'])
     },
     front(b) {
-      const [x, y] = at(-6, 5)
-      b.d(night, x - 1, y - 8, 4, 3)
-      b.d('#efa855', x, y - 7, 2, 2)
-      b.disk(night, x + 1, y, 5)
-      b.disk('#efa855', x + 1, y, 4)
-      b.disk(cream, x + 1, y, 3)
-      b.d(night, x + 1, y - 2, 1, 3)
-      b.d(night, x + 1, y, 2, 1)
+      // One hand holds the watch, and the other has its crown between two fingers.
+      const [x, y] = at(-14, 4)
+      b.disk(night, x, y, 6)
+      b.disk('#efa855', x, y, 5)
+      b.disk(cream, x, y, 4)
+      b.d(night, x, y - 3, 1, 4)
+      b.d(night, x, y, 3, 1)
+      b.d(night, x - 2, y - 9, 5, 4)
+      b.d('#ffd08a', x - 1, y - 8, 3, 2)
+      b.d(night, x + 1, y - 12, 5, 6)
+      b.d(skins.pale.f, x + 2, y - 11, 3, 4)
+      b.d(night, x + 4, y + 2, 5, 5)
+      b.d(skins.pale.f, x + 5, y + 3, 3, 3)
     },
   })
   person(p, look, { x: 330, y: floor, way: -1, rim: -1 }, { seat: 10, job })
