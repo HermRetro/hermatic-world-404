@@ -4,6 +4,7 @@ const stripped = {
   roof: ['   ..   ', '  ....  ', ' ...... ', '........'],
 }
 
+// `fine`: the Stamp sticks on the paper, and the roof rests on walls that are only lines.
 export const front = [
   // The high white: another paper on the left, the Wire on the right.
   {
@@ -36,6 +37,7 @@ export const front = [
   {
     at: [2, 1],
     name: 'The Middle',
+    fine: ['island 60,17'],
     map: `
 ................................................................................
 ................................................................................
@@ -64,6 +66,7 @@ export const front = [
   {
     at: [2, 2],
     name: 'The House',
+    fine: ['island 37,6'],
     map: `
 .............#######........................................%%%%%%%%%%%%%%......
 ............########........................................%%%%%%%%%%%%%%......

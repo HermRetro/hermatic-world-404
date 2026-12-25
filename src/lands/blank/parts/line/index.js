@@ -27,6 +27,7 @@ const foothold = {
   floor(it, x, w) {
     const h = w.hero
     const col = colOf(x) - it.land.col0
+    if (!h) return null
     if (it.whose !== h || (!it.on && !h.ground)) return below(it, w, h, col, x)
     if (it.on?.col === col) return yOf(it, it.on, x)
     for (const way of [-1, 1]) {

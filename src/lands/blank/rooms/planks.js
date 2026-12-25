@@ -1,8 +1,10 @@
+// `fine`: the poles these boards stand on are only painted, see look/scaffold.js.
 export const planks = [
   // High over the scaffolding, where the sky gives up its colours.
   {
     at: [4, 0],
     name: 'The Four Posts',
+    fine: ['island 39,10'],
     map: `
 &&&&&&&&&&::::::::::::::::::::::::::::::
 ..........::::::::::::::::::::::::::::::
@@ -30,6 +32,7 @@ export const planks = [
   {
     at: [4, 1],
     name: 'The Long Planks',
+    fine: ['boards 10,16', 'boards 10,18'],
     map: `
 ..........:::::::::::::::::::::::::::::@
 ..........:::::::::::::::::::::::::::::@
@@ -57,6 +60,7 @@ export const planks = [
   {
     at: [4, 2],
     name: 'The Lower Deck',
+    fine: ['boards'],
     map: `
 ......----_____________________________@
 ..........:::::::::::::::::::::::::::::@

@@ -1,8 +1,10 @@
+// `fine`: the poles these boards stand on are only painted, and the sheet hangs on its cords.
 export const nought = [
   // Over the Nought.
   {
     at: [0, 0],
     name: 'The Evening',
+    fine: ['island'],
     map: `
 ::::::::::::::::::::::::::::::&&&&&&&&&&
 ::::::::::::::::::::::::::::::..........
@@ -30,6 +32,7 @@ export const nought = [
   {
     at: [0, 1],
     name: 'The Nought',
+    fine: ['boards 21,16', 'boards 15,18'],
     map: `
 @:::::::::::::::::::::::::::::..........
 @:::::::::::::::::::::::::::::..........
@@ -57,6 +60,7 @@ export const nought = [
   {
     at: [0, 2],
     name: 'Under the Nought',
+    fine: ['boards'],
     map: `
 @:::__________________________----......
 @:::::::::::::::::::::::::::::..........

@@ -293,9 +293,9 @@ const squareOf = ({ x, y }) => [Math.floor((x - left) / 16), Math.floor((y - top
 
 for (const [from, where, gear] of [
   ['harbour', [196, 40], []],
-  ['paper', [10, 40], ['handheld', 'cable', 'umbrella']],
+  ['paper', [10, 40], ['handheld']],
 ])
-  test(`From the ${from} with ${gear.length ? 'every' : 'no'} tool she gets everywhere, and out again`, () => {
+  test(`From the ${from} with ${gear[0] ?? 'nothing'} she gets everywhere, and out again`, () => {
     const { x, y } = place(...where)
     const result = explore(blank.def, { from: [x, y - 4], gear })
     assert.ok(result.back)
@@ -306,8 +306,8 @@ for (const [from, where, gear] of [
     assert.deepEqual(result.lost.filter((node) => !atCorner(node)).map(squareOf), [])
     const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
     assert.deepEqual(never.sort(), tops)
-    // Without the old page the inside of the wardrobe stays shut: four squares, and a few under the roof.
+    // Without the old page the inside of the wardrobe stays shut: four squares, and the corner of a podium.
     for (const { room, all, been } of result.rooms)
       if (!tops.includes(String(room.at)))
-        assert.ok(all - been <= 4, room.name + ' ' + been + ' of ' + all)
+        assert.ok(all - been <= 5, room.name + ' ' + been + ' of ' + all)
   })
