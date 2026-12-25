@@ -360,3 +360,120 @@ test('Left behind in the worst place the singing stone is back on its crate when
   near(stone.x, stone.homeX, 6, 'home')
   near(stone.y, thing('crate-hall').y - 16, 4, 'on the crate')
 })
+
+// 6, One Too Many.
+
+const lampRoom = (more) => {
+  const all = begin(75, 14, more)
+  all.beetle = all.thing('lamp-beetle')
+  all.una = all.thing('una')
+  all.needle = all.stone('high', 76, 14)
+  return all
+}
+/** Strikes the needle and runs to the lamp that went dark. */
+const chase = (all) => {
+  const { h, w, run, use, beetle } = all
+  all.go(75)
+  use()
+  assert.ok(w.time - all.needle.rang < 0.1, 'the needle rings')
+  assert.ok(run('left', 400, () => h.x < beetle.x + 6))
+  assert.ok(
+    run('', 240, () => w.time < beetle.dark),
+    'the beetle holds its breath',
+  )
+}
+
+test('At the ring of the needle all lamps flare and one goes dark; caught, it goes to Una for her fork', () => {
+  const all = lampRoom()
+  const { w, h, land, run, use, beetle, una, go } = all
+  chase(all)
+  use()
+  assert.ok(w.carried === beetle)
+  run('', 400)
+  assert.ok(w.time > beetle.dark, 'on her head it shines again')
+  const lamps = land.things.filter((it) => it.name.startsWith('great-lamp-'))
+  assert.equal(lamps.filter((it) => it.flared > 0).length, 9)
+  go(colOf(una.x) + 1)
+  use()
+  assert.ok(w.carried === null)
+  for (let n = 0; n < 6 && !w.found.has('item:fork'); n++) {
+    run('', 300)
+    use()
+  }
+  assert.ok(w.found.has('item:fork'))
+  assert.ok(beetle.gone)
+  assert.ok(h.y > 0)
+})
+
+test('Lit it nips and is on the free hook, and a lamp only swings', () => {
+  const all = lampRoom()
+  const { w, h, run, use, beetle, thing } = all
+  run('left', 400, () => h.x < beetle.x + 2)
+  run('', 10)
+  use()
+  assert.ok(w.carried === null)
+  run('', 120)
+  assert.equal(beetle.hook, 3)
+  assert.equal(beetle.x, thing('great-lamp-2').x + 16)
+  Object.assign(h, { x: thing('great-lamp-4').x, vx: 0 })
+  run('', 10)
+  use()
+  assert.ok(w.carried === null)
+  assert.ok(w.time - thing('great-lamp-4').reached < 0.1)
+})
+
+test('Too late: it shines again, waits until she is some way off, and then hangs on the other hook', () => {
+  const all = lampRoom()
+  const { w, h, run, beetle } = all
+  chase(all)
+  run('', 500)
+  assert.ok(w.time > beetle.dark)
+  assert.equal(beetle.hook, 6, 'not before her eyes')
+  run('right', 400, () => h.x > beetle.x + 150)
+  run('', 90)
+  assert.equal(beetle.hook, 3)
+  chase(all)
+  all.use()
+  assert.ok(w.carried === beetle)
+})
+
+test('Set down, thrown away or left behind the beetle is back at the beam', () => {
+  const all = lampRoom()
+  const { w, h, run, use, beetle } = all
+  chase(all)
+  use()
+  run('down+use', 3)
+  run('', 900)
+  assert.ok(w.carried === null)
+  assert.ok(Math.abs(beetle.y - (all.una.y - 36)) < 2, 'it hangs again: ' + where(beetle))
+  chase(all)
+  use()
+  run('right', 160)
+  use()
+  run('', 1200)
+  assert.ok(Math.abs(beetle.y - (all.una.y - 36)) < 2, 'it hangs again: ' + where(beetle))
+  chase(all)
+  use()
+  // Off to the first room with it, and there put down.
+  run('left', 900, () => h.x < at(24, 0).x)
+  use()
+  Object.assign(h, { ...at(140, 14) })
+  run('', 400)
+  Object.assign(h, { ...at(75, 14) })
+  run('', 120)
+  assert.ok(Math.abs(beetle.y - (all.una.y - 36)) < 2, 'it is home: ' + where(beetle))
+})
+
+test('She keeps it: after loading it is on the desk, and the fork can still be asked for', () => {
+  const { w, run, use, thing, go } = lampRoom({ found: ['mines/una/has/lamp-beetle'] })
+  assert.ok(!thing('lamp-beetle'))
+  const una = thing('una')
+  assert.ok(thing('forty-one').kind.there(thing('forty-one'), w))
+  run('', 2700)
+  go(colOf(una.x) + 1)
+  for (let n = 0; n < 6 && !w.found.has('item:fork'); n++) {
+    use()
+    run('', 300)
+  }
+  assert.ok(w.found.has('item:fork'))
+})

@@ -4,6 +4,7 @@ import { furniture } from './furniture.js'
 import { look } from './look.js'
 import { passages } from './passages.js'
 import { inside } from './parts/heart.js'
+import { people } from './people.js'
 import { puzzles } from './puzzles/index.js'
 import above from './rooms/above.js'
 import choir from './rooms/choir.js'
@@ -22,7 +23,7 @@ export default withBackdrop(
     at: [left, top],
     rooms: [...above, ...heart, ...choir, ...quiet],
     look,
-    things: [passages, furniture, puzzles],
+    things: [passages, furniture, people, puzzles],
     natural: new Set([1, 4, 5]),
     hears: { speed: 160, wet: 480, rings: 28, deaf },
     steps: true,
