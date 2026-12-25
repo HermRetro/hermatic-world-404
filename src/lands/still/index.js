@@ -2,11 +2,13 @@ import { withBackdrop } from '../kit/behind/index.js'
 import { behind } from './behind.js'
 import { furniture } from './furniture.js'
 import { look } from './look.js'
+import { never } from './parts/bell.js'
 import { startFall, stepFall } from './parts/fall.js'
 import { putBack } from './parts/hers.js'
 import { atItsTime } from './parts/tram.js'
 import { residents } from './people.js'
 import { passages } from './passages.js'
+import { first } from './puzzles/first.js'
 import { second } from './puzzles/second.js'
 import { rooms } from './rooms/index.js'
 import { tower } from './tower/index.js'
@@ -22,9 +24,9 @@ export default withBackdrop(
     at: [7600, 1284],
     rooms,
     look,
-    things: [tower, residents, passages, furniture, second],
-    // T, the turns on the Regulator's spring, and where what is hers lies.
-    fresh: { t: firstVisit, turns: 0, hers: '' },
+    things: [tower, residents, passages, furniture, first, second],
+    // T, the turns on the Regulator's spring, where what is hers lies, and when she last rang the bell.
+    fresh: { t: firstVisit, turns: 0, hers: '', rung: never },
     start(land, w) {
       startFall(land, w)
       putBack(land)

@@ -1,6 +1,6 @@
 import { at } from '../kit/place.js'
 import { door } from '../kit/parts/gates/door.js'
-import { gate } from '../kit/parts/gates/gate.js'
+import { earDoor } from './parts/ear.js'
 import { homeward } from './parts/homeward.js'
 import { rail } from './parts/rail.js'
 import { mountain } from './tower/mountain.js'
@@ -11,8 +11,8 @@ export const passages = [
   // Up through the ceiling and home to the icefall, `road/home-still`.
   { ...homeward(mountain[0]), free: true, x: 0, y: 0 },
 
-  // The Stop. Its door has an ear and waits for `ear`, which nobody says yet.
-  at(136, 10, gate({ id: 'ear-door', when: 'ear', tall: 3, style: 'stone', dx: 8 })),
+  // The Stop. Its door has an ear, and hears nothing but the bell.
+  at(136, 10, earDoor({ sets: 'ear', dx: 8 })),
   rail({ from: 17, to: 119, row: 6, cut: [34.4, 40.6] }),
 
   // The west door of the stump. Its bar is lifted from inside, and then it stays open.
