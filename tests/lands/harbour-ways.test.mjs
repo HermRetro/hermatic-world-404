@@ -17,7 +17,7 @@ const missed = (result) => result.missed.map((it) => it.name).filter((name) => !
 
 // The first thing she sees of the harbour, from the basket, the pole and the fence.
 const arrivals = { 'the jetty': [65, 55], 'the first fire': [52, 55], 'the Rope Walk': [20, 55] }
-// West End, which the walk of the ropes leads up to: the end of the burrows is there.
+// West End, which the walk of the ropes leads up to: the planks to Blank begin there.
 const west = { 'the fence': [2, 38], 'the mast of West End': [24, 32], 'before the arch': [30, 35] }
 // Everything from Puffin Row to the coach. The first string leads up there.
 const harbour = {
@@ -100,7 +100,7 @@ for (const gear of gears)
     for (const name of names(out)) assert.ok(been(result, leaves(name)), `${name}: ${leaves(name)}`)
   })
 
-test('From the end of the burrows she comes over West End down to the Arrivals', () => {
+test('From the end of the planks to Blank she comes over West End down to the Arrivals', () => {
   const result = explore(def, { from: from(...west['the fence']) })
   assert.deepEqual(comes(result, { ...west, ...arrivals }), names({ ...west, ...arrivals }))
   assert.equal(result.lost.length, 0)
