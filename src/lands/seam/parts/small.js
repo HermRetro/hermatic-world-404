@@ -1,6 +1,7 @@
 import { speck } from '../../kit/paint/raster.js'
 import { ink } from '../look/tones.js'
 import { isWet } from './sides.js'
+import { inSea } from './swim.js'
 
 // The smallest ones. Silverfish run along the skirting boards of the library and are small silver fish in the sea;
 // moths go round the lamps, and where the sea is it is something finer, that shines.
@@ -24,7 +25,7 @@ const silver = {
   step(it, w, dt) {
     const h = w.hero
     for (const one of it.all) {
-      const wet = isWet(w, one.x, it.homeY - 4)
+      const wet = inSea(w, one.x, it.homeY - 4)
       const gap = Math.hypot(h.x - one.x, h.y - it.homeY)
       // Whoever sits still is walked round, and nobody minds.
       if (gap < (h.sit > 0.5 ? 9 : 46)) {
@@ -58,7 +59,7 @@ const silver = {
       const [x, y] = [R(one.x), R(one.y)]
       const r = (tone, u, v, wide, high = 1) =>
         d(tone, one.dir > 0 ? x + u : x - u - wide + 1, y + v, wide, high)
-      if (isWet(w, one.x, it.homeY - 4)) {
+      if (inSea(w, one.x, it.homeY - 4)) {
         const flick = Math.floor(t * 6 + one.n) % 2
         r(ink, -5, -5, 11, 5)
         r('#c9dbe6', -4, -4, 9, 3)

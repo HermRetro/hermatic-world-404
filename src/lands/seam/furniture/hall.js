@@ -290,7 +290,7 @@ const stone = inSea(
 
 export const hall = [
   shelf(prints.westGallery)(58, 12),
-  shelf(prints.deskShelf)(56, 31),
+  shelf(prints.deskShelf)(54, 31),
   shelf(prints.eastGallery)(92, 15),
   shelf(prints.bookworm, { eaten: true })(114, 30),
   heap(prints.truck)(94, 37, { dy: -26 }),

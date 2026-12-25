@@ -3,7 +3,7 @@ import { measure, write } from '../../kit/text/write.js'
 import { prints } from '../texts.js'
 import { ink, paper, spines } from '../look/tones.js'
 import { drawFish } from './shoal.js'
-import { isWet } from './sides.js'
+import { inSea } from './swim.js'
 
 // A shoal of thin books of poems. In the sea they are fish and keep together. When the line passes over them they
 // come down as a rain of booklets, lie about for a while with their titles up, and flutter back to their shelf;
@@ -44,7 +44,7 @@ const ways = {
     const [X, Y] = [one.x + (x / far) * go, one.y + (y / far) * go]
     if (Math.abs(x) > 3) one.dir = Math.sign(x)
     // The end of the sea and the rock are the same to them.
-    if (isWet(w, X, Y) && !w.plane.filled(R(X), R(Y) - 8, R(Y) + 2)) Object.assign(one, { x: X, y: Y })
+    if (inSea(w, X, Y) && !w.plane.filled(R(X), R(Y) - 8, R(Y) + 2)) Object.assign(one, { x: X, y: Y })
   },
   falls(one, it, w, dt) {
     one.for += dt
@@ -88,13 +88,13 @@ const kind = {
   },
   step(it, w, dt) {
     for (const one of it.all) {
-      const wet = isWet(w, one.x, one.y)
+      const wet = inSea(w, one.x, one.y)
       if (one.is === null) one.is = wet ? 'swims' : 'gone'
       if (wet && one.is !== 'swims') {
         // Back in its element, or back from the shelf.
         if (one.is === 'gone')
           Object.assign(one, { x: it.homeX + 13 * S(one.n * 2.4), y: it.homeY - 12 })
-        if (isWet(w, one.x, one.y)) one.is = 'swims'
+        if (inSea(w, one.x, one.y)) one.is = 'swims'
       } else if (!wet && one.is === 'swims') {
         const seen = Math.abs(w.hero.x - one.x) < 420 && Math.abs(w.hero.y - one.y) < 260
         Object.assign(one, { is: seen ? 'falls' : 'gone', for: 0, floor: undefined })

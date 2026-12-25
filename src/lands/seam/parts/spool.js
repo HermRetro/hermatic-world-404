@@ -12,6 +12,7 @@ const slow = 3 * size
 const fast = 10 * size
 const gather = 2
 const stride = 4 * size
+const sight = 18 * size
 
 const stand = still(34, 44, ({ d, disk, line }) => {
   // Feet, post and the arms that hold the reel.
@@ -83,6 +84,9 @@ function wind(it, w, h, input, dt) {
     w.noise('ratchet', it.x, it.y - 24)
   if (state.line !== before) {
     it.snagged = 0
+    // Mostly the line is far away. Once for every time she takes hold, one sees what it is that moves.
+    if (!it.looked && Math.abs(state.line - it.x) > sight) w.glance(state.line, it.y - 24, 1.5)
+    it.looked = true
     const speed = Math.min(1, Math.abs(state.line - before) / dt / fast)
     w.hold('thread', { id: it.name, x: it.x, y: it.y - 24, pitch: -4 + 5 * speed, gain: 0.32 })
   }
@@ -104,6 +108,7 @@ const kind = {
   use(it, w, h) {
     it.way = it.run = it.owed = 0
     it.goal = null
+    it.looked = false
     h.vx = 0
     h.hold = {
       kind: 'spool',

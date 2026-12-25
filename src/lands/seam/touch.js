@@ -75,7 +75,7 @@ export const touch = [
   at(192, 3, both(large.sugar)),
   at(195, 3, both(large.button)),
   at(171, 37, pair(large.thermometer, sea.squirts)),
-  at(184, 37, pair(cellar.armour, sea.diver)),
+  at(186, 37, pair(cellar.armour, sea.diver)),
   at(188, 37, pair(chairs.bust, sea.sunkenHead(chairs.bust))),
   at(162, 57, pair(chairs.lampOnBooks, sea.anemone)),
   at(170, 57, pair(desk.typewriterOnTable, sea.crab)),
