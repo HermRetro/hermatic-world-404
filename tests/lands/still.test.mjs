@@ -207,12 +207,15 @@ test('In a dent she stops the stone that belongs there, and with it everything',
 
 test('The belfry comes to rest on her headphones, wherever its floor is over her', () => {
   for (const col of [95, 98, 101, 117]) {
-    const { land, w, run, h } = open('still', at(col, 66, 30))
+    const { land, w, run, h, thing } = open('still', at(col, 66, 30))
     run('', 30)
     assert.equal(advance(land, w, 40), false, 'column ' + col)
     assert.equal(land.state.stuck.it.name, 'belfry')
     assert.ok(land.kept.t > 33 && land.kept.t < 34.5, String(land.kept.t))
     assert.ok(h.ground)
+    // The sign that says why is where she is, or nobody would paint it.
+    run('', 1)
+    assert.ok(Math.hypot(thing('held').x - h.x, thing('held').y - h.y) < 4)
   }
   // Under the hole the mountain left and under the boards it only comes down around her.
   for (const col of [105, 111]) {

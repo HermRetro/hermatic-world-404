@@ -5,6 +5,11 @@ const [ink, light] = ['#2a2440', '#fff3bb']
 const kind = {
   always: true,
   layer: 9,
+  // Only what is near the picture gets painted, so it goes to where it is needed.
+  step(it) {
+    const { stuck } = it.land.state
+    if (stuck?.x !== undefined) [it.x, it.y] = [stuck.x, stuck.y]
+  },
   near(it, b, w) {
     const { stuck } = it.land.state
     if (!stuck || stuck.x === undefined) return
