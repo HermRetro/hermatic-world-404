@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, readdirSync, rmSyn
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { build, createServer } from 'vite'
-import { chromium, firefox, webkit } from 'playwright-core'
+import { launch } from '../../tools/browser.mjs'
 import { addLink, addTrail, base, compile, removeTrail } from '../../editor/model.js'
 import { editorServer } from '../../tools/editor.mjs'
 import { localRequest, writeMap } from '@hermretro/hermatic-engine/editor/server'
@@ -207,10 +207,7 @@ async function open(t) {
     build: { write: false, rolldownOptions: { input: ['editor/index.html', 'editor/frame.html'] } },
   })
   const files = new Map(result.output.map((o) => ['/' + o.fileName, o.code ?? o.source]))
-  const name = process.env.BROWSER ?? 'chromium'
-  const browser = await { chromium, chrome: chromium, firefox, webkit }[name].launch({
-    executablePath: process.env[name.toUpperCase() + '_PATH'],
-  })
+  const browser = await launch()
   const page = await browser.newPage({ viewport: { width: 1330, height: 780 }, hasTouch: true })
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
