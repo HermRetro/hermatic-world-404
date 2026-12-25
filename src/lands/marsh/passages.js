@@ -27,7 +27,7 @@ const lids = [
 ]
 
 // The well: whoever climbs up its rope pushes the lid open.
-const well = at(248, 28, hatch({ id: 'well', wide: 2, when: fromBelow('well') }))
+const well = at(248, 28, hatch({ id: 'well', wide: 2, when: fromBelow('well'), sets: 'well' }))
 
 // The sack hoist of the mill, once its trapdoor is unbolted from above; and the way out of its window.
 const mill = [
@@ -41,6 +41,7 @@ const mill = [
       id: 'mill-slide',
       // It runs out of a window, and nothing has to be dug for it.
       bore: () => false,
+      trestles: 190,
       to: [
         [-9, 7, 5],
         [-25, 17],

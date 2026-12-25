@@ -427,7 +427,7 @@ test('Lamp out in the middle of the lake, hands off: three lights take her down 
   run('', 2400, () => !h.ride)
   run('', 60)
   assert.ok(Math.abs(rowOf(h.y) - 48) < 0.2 && colOf(h.x) > 256, where())
-  assert.ok(w.on(land, 'boat'))
+  assert.ok(w.on(land, 'towed'))
   run('', 900)
   assert.equal(boat.mode, 'lake', 'the boat is back at its slip')
 })

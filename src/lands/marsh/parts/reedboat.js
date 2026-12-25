@@ -280,7 +280,7 @@ function arrives(it, w, h) {
   it.trip = null
   it.alone = 0
   stand(w, h, to)
-  if (found) done(w, it, { sets: 'boat' })
+  if (found) done(w, it, { sets: 'towed' })
 }
 
 // ---- the thing

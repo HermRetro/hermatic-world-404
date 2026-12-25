@@ -1,4 +1,5 @@
 import { fogfield } from '../kit/screen/effects.js'
+import { windowsIn } from './life/fogfair.js'
 import { farWindows } from './parts/farhouse.js'
 import { clearing, fogOver } from './parts/sight.js'
 
@@ -25,6 +26,10 @@ function front({ g, w, land }) {
   // Two lit windows far off are seen through it, and no more of the house than what stands round them.
   const far = farWindows(land, g.hero)
   if (far) clear.push(far)
+  clear.push(...windowsIn(land))
+  // The lamp on the hill has its square back: its light goes along the boards as far as the belfry.
+  if (w.found.has('home:samehill-2'))
+    for (let col = 8; col < 152; col += 7) clear.push({ x: x(col), y: y(24), r: 74 })
   // Whatever the weather does, the house stays where it is.
   if (land.kept.house) for (const col of [95, 101, 106]) clear.push({ x: x(col), y: y(17), r: 110 })
   return fogfield({
@@ -36,6 +41,8 @@ function front({ g, w, land }) {
     foot: 28,
     edge: 160,
     clear,
+    // On the false stair her head comes out of it, and it lies below her like a sea.
+    surface: land.state.above ? y(-9) + land.state.above * 21 * 16 : null,
     strength: fogOver(land),
     area: { left: x(14), top: y(-8), right: x(346), bottom: y(30) + 6 },
   })

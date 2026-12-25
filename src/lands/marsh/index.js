@@ -7,7 +7,7 @@ import { look } from './look/index.js'
 import { onlyNow } from './now.js'
 import { passages } from './passages.js'
 import { firstKept, firstPuzzles } from './puzzles/index.js'
-import { onBothPages, secondKept, secondPuzzles } from './puzzles/second.js'
+import { secondKept, secondPuzzles } from './puzzles/second.js'
 import { inTheWater } from './parts/inthewater.js'
 import { rooms } from './rooms/index.js'
 import { waters } from './water.js'
@@ -26,12 +26,11 @@ export default {
   },
   things: [
     onlyNow([firstPuzzles, secondPuzzles, waters]),
-    onBothPages,
     passages,
     lights,
     inTheWater(-8400 + 87 * 16, -316 + 30 * 16),
   ],
-  fresh: { ...fresh, ...firstKept, ...secondKept },
+  fresh: { ...fresh, ...firstKept, ...secondKept, rides: 0 },
   page,
   start: behind.start,
   step(land, w, dt) {

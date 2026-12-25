@@ -36,7 +36,9 @@ const post = (height, lit) =>
     b.d(edge, x - 6, 14, 12, 1)
   }))
 
-const burns = (it, w) => it.nature !== 'dark' && dusky(it.land, w)
+/** The sixth post burns by the light of the hill, once that lamp has its square back. */
+const reached = (it, w) => it.nature === 'dark' && w.found.has('home:samehill-2')
+const burns = (it, w) => (it.nature !== 'dark' || reached(it, w)) && dusky(it.land, w)
 
 function lampOf(it, b, w, lit) {
   const glow = Math.max(0, 1 - (w.time - it.rung) * 1.1)
@@ -61,7 +63,7 @@ const kind = {
     const goal =
       it.nature === 'false'
         ? Number(lies(it.land, w, it.x))
-        : it.nature === 'dark'
+        : it.nature === 'dark' && !reached(it, w)
           ? 1 - fogOver(it.land)
           : 1
     it.there += Math.max(-dt, Math.min(dt, goal - it.there))

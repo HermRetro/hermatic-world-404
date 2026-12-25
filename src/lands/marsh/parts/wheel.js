@@ -1,6 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
+import { done } from '../../kit/parts/finds/done.js'
 import { bar, sweep } from '../../kit/parts/machinery.js'
 import { leap, mount } from '../../kit/parts/rides/motion.js'
 import { foggy } from './sight.js'
@@ -44,6 +45,28 @@ export function turns(land, w) {
 
 // ---- the hub
 
+// The seat whose lamp blinks: whoever stays in it for a whole turn is kept at the top for a minute.
+const blinking = 3
+const minute = 60
+
+/** Eighth by eighth she has gone all the way round in the seat that blinks, and hangs at the top now. */
+function wholeTurn(it, w) {
+  const { trip } = it
+  trip.eighths = (trip.eighths ?? 0) + 1
+  const top = (Math.floor(it.part) + trip.seat) % seats === 0
+  return trip.seat === blinking && trip.eighths >= seats && top && !!w.hero
+}
+
+function stopAtTheTop(it, w) {
+  it.part = Math.floor(it.part) % seats
+  it.speed = 0
+  it.trip.eighths = 0
+  it.rest = it.view = minute
+  w.noise('settle', it.x, it.axle - radius)
+  const seat = it.land.things.find((one) => one.hub === it && one.n === blinking)
+  done(w, seat)
+}
+
 function run(it, w, dt) {
   const aboard = !!it.trip && w.hero.ride === it.trip
   if (!aboard) it.trip = null
@@ -53,7 +76,9 @@ function run(it, w, dt) {
   it.lit += Math.max(-dt, Math.min(dt * 0.8, (going ? 1 : 0) - it.lit))
   if (it.rest > 0) {
     it.rest -= dt
-    if (it.rest > 0 && !(aboard && going)) return
+    // Up there it waits for nobody but her.
+    if (it.view && (!aboard || it.rest <= 0)) it.view = it.rest = 0
+    if (it.rest > 0 && (it.view || !(aboard && going))) return
     it.rest = 0
   }
   const at = it.part % 1
@@ -67,7 +92,10 @@ function run(it, w, dt) {
   it.part += it.speed * dt
   if (Math.floor(before * 4) !== Math.floor(it.part * 4)) w.noise('creak', it.x, it.axle, { soft: true })
   if (Math.floor(before) === Math.floor(it.part)) return
-  if (aboard && going) return
+  if (aboard && going) {
+    if (wholeTurn(it, w)) stopAtTheTop(it, w)
+    return
+  }
   it.part = Math.floor(it.part) % seats
   it.speed = 0
   it.rest = waits[it.era]
@@ -83,7 +111,7 @@ const hub = {
     it.x = middleOf(it.land, it.col)
     it.axle = edgeOf(it.land, it.at)
     it.y = it.axle + radius
-    Object.assign(it, { part: 0, rest: 1, speed: 0, sway: 0, trip: null, lit: 0 })
+    Object.assign(it, { part: 0, rest: 1, view: 0, speed: 0, sway: 0, trip: null, lit: 0 })
   },
   step: run,
   paint(it, b, w, t) {
@@ -252,6 +280,7 @@ const seat = {
       land: it.land.id,
       stance: 'stand',
       phase: 'in',
+      seat: it.n,
       spent: 0,
       x: h.x,
       y: h.y,
@@ -290,7 +319,9 @@ const seat = {
   paint(it, b, w, t) {
     const [x, y] = [R(it.x), R(it.y) + 5 - sunk(it)]
     stool(it.era, it.n % 2)(b.ctx, x, y)
-    const lit = it.hub.lit > it.n / seats
+    // One of them blinks, whether the others burn or not.
+    const odd = it.era === 'now' && it.n === blinking
+    const lit = odd ? w.reduced || (t * 0.7) % 1 < 0.5 : it.hub.lit > it.n / seats
     b.d(ink, x - 2, y - 30, 5, 5)
     b.d(lit ? '#fff3bb' : '#6d6262', x - 1, y - 29, 3, 3)
     if (lit) emit(b.ctx, x, y - 26, 64, '#ffcc87', 1.4)

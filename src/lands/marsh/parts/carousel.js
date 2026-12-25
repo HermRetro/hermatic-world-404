@@ -98,6 +98,7 @@ const deck = {
         b.d('#1b1a2c', R(x) + 1, roof, 2, y - roof - 30)
         ctx.globalAlpha = before
       }
+      it.onto?.(b, w, t, n)
       if (!n && it.wet && w.ticks % 40 < 20)
         b.d('#a9cfc4', R(x) - 8, R(y) - 9 + (w.ticks % 20) / 2, 1, 3)
     }
@@ -187,13 +188,13 @@ function walk(it, out, w, dt) {
   if (out.way < 0) return void (out.phase = 'waits')
   out.phase = 'top'
   out.waited = 0
-  w.noise('snort', out.x, out.y)
+  w.noise('snuffle', out.x, out.y)
   done(w, it, { x: out.x, y: out.y - 20, sets: 'horse' })
 }
 
 function goHome(out, w) {
   Object.assign(out, { phase: 'runs', way: -1, up: false })
-  w.noise('snort', out.x, out.y)
+  w.noise('snuffle', out.x, out.y)
 }
 
 // Hooves on water splash, on boards they knock, and where it comes down from a leap one sees it.
@@ -277,7 +278,7 @@ function sitting(it, hub, w, trip, dt) {
   trip.turns = hub.speed ? trip.turns + hub.speed * dt : 0
   if (hub.out) return
   const nearly = trip.turns > 1.1
-  if (nearly && hub.ready !== it.n) w.noise('snort', it.x, it.y)
+  if (nearly && hub.ready !== it.n) w.noise('snuffle', it.x, it.y)
   hub.ready = nearly ? it.n : null
   if (trip.turns < 2 || toEdge(hub, it.n) > 0.02) return
   hub.ready = null
@@ -365,9 +366,53 @@ const peat = {
   },
 }
 
+// ---- on the day of the fair
+
+// Then it was wound up by whoever had nothing in his hands, and never stopped. All seven are there.
+const slow = 8
+const oldDeck = {
+  always: true,
+  layer: 1,
+  start(it) {
+    it.x = middleOf(it.land, it.col)
+    it.y = edgeOf(it.land, it.at)
+    Object.assign(it, { part: 0, speed: 1 / slow, out: null, beat: 0, lit: 1, wet: 0, seven: true })
+    it.onto = (b, w, t, n) => {
+      if (n) return
+      it.sits ??= it.land.things.find((one) => one.name === it.rider)
+      it.sits?.kind.mounted(it.sits, b, w, t)
+    }
+  },
+  step(it, w, dt) {
+    it.reduced = w.reduced
+    it.part += it.speed * dt
+    if (w.hero.old && Math.abs(w.hero.x - it.x) < 420) play(it, w)
+  },
+  paint: (it, b, w, t) => deck.paint(it, b, w, t),
+}
+/** The one of the old page. `rider` is the name of whoever sits on its seventh horse. */
+export const oldCarousel = ({ col, at, rider }) => ({
+  id: 'old-carousel',
+  kind: oldDeck,
+  era: 'then',
+  free: true,
+  x: 0,
+  y: 0,
+  w: 2 * reach + 60,
+  h: 120,
+  col,
+  at,
+  rider,
+})
+/** Where one sits on the horse at a place of a deck. `z` is 1 in front and -1 behind the pole. */
+export function saddleOf(it, n) {
+  const { x, y, z } = placeOf(it, n)
+  return { x, y: y - saddle, z }
+}
+
 /** By column and row of the land: the middle of the deck, and where the seventh lies. */
 export function carousel({ col, at, lies }) {
-  const all = { free: true, x: 0, y: 0 }
+  const all = { free: true, x: 0, y: 0, era: 'now' }
   return [
     { ...all, id: 'carousel', kind: deck, col, at, w: 2 * reach + 60, h: 120 },
     ...Array.from({ length: places }, (_, n) => ({

@@ -1,5 +1,6 @@
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { ink } from '../../../art/brush.js'
+import { emit } from '../../../lighting/lights.js'
 import { frog } from '../../kit/parts/creatures/index.js'
 import { blob, pose, redraw, sided } from '../../kit/parts/creatures/art.js'
 
@@ -60,7 +61,18 @@ const drawn = (it, b, w, t) => {
     blob(d, colors.e, u, v, full, full - 1)
     d('#fff5d9', u - 1, v - full + 2, 2, 1)
   }
+  if (it.glow > 0) alight(it, d, b, w)
   if (it.land.kept.concert) hat(d, crown, it.size)
+}
+
+// Whoever has swallowed a firefly shines through his waistcoat.
+function alight(it, d, b, w) {
+  const { throat } = sizes[it.size]
+  const full = Math.min(1, it.glow * 6)
+  const beat = w.reduced ? 1 : 0.8 + 0.2 * Math.sin(w.time * 2.4)
+  blob(d, '#ffcc87', throat[0] - 3, throat[1], 3, 3)
+  d('#fff9e0', throat[0] - 4, throat[1] - 1, 2, 2)
+  emit(b.ctx, it.x, it.y - 4, 34 * full, '#ffcc87', full * beat)
 }
 
 // Whoever has been ordered once by somebody who meant it wears his hat from then on.

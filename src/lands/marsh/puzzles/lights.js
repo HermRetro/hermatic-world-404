@@ -62,6 +62,13 @@ const liars = [
 ]
 
 // One that nobody ever sees who looks for it. It goes home behind whoever walks to the hill.
-const company = smallLight({ id: 'light-of-the-road', nature: 'shy', home: [51, 25.8], room: [42, 58] })
+// Should she never turn round, it moves into the lamp up there: see life/lampguest.js.
+const company = smallLight({
+  id: 'light-of-the-road',
+  nature: 'shy',
+  home: [51, 25.8],
+  room: [42, 58],
+  into: 'lamp-guest',
+})
 
 export const roadLights = [first, liars, company].flat(3)

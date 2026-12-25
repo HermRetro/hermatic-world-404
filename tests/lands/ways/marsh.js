@@ -6,7 +6,7 @@ export default [
   { enters: 'the beak of the heron', at: [227, 8], needs: ['marsh/nest'] },
   { does: 'puzzle 4: a boot scraper for the clapper', at: [221, 8], needs: ['nest'], gives: ['trade'] },
   { does: 'puzzle 6: going away from the shy light', at: [133, 55], gives: ['train'] },
-  { does: 'puzzle 7: putting the lamp of the boat out', at: [236, 27], gives: ['boat'] },
+  { does: 'puzzle 7: putting the lamp of the boat out', at: [236, 27], gives: ['towed'] },
   { does: 'puzzle 8: knocking on nothing', at: [92, 27], gives: ['house'] },
   {
     does: 'puzzle 9: air into the bell, and the clapper into it',
