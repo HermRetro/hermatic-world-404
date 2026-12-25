@@ -62,7 +62,15 @@ const kind = {
   paint(it, b, w) {
     const [x, y] = [R(it.x), R(it.y)]
     // Somebody under it cannot keep quite still.
-    if (!it.open) return cap(b, x, y - 9 - (!w.reduced && w.time % 3.1 < 0.2 ? 2 : 0))
+    if (!it.open) {
+      const lift = !w.reduced && w.time % 3.1 < 0.2 ? 2 : 0
+      b.d(ink, x - 7, y - 9 - lift, 15, 9 + lift)
+      b.d('#5a3158', x - 6, y - 9 - lift, 13, 8 + lift)
+      b.d('#8a62a0', x - 6, y - 2, 13, 1)
+      // Two eyes in the shadow of the brim.
+      if (w.time % 4.3 > 0.15) for (const u of [-4, 2]) b.d(cream, x + u, y - 6 - lift, 2, 2)
+      return cap(b, x, y - 9 - lift)
+    }
     if (it.y === it.floor || w.reduced)
       return cap(b, x, it.floor - (it.t < 0.3 && !w.reduced ? R(3 * (1 - it.t / 0.3)) : 0))
     // Rolling, it is a wheel with a dent in it.

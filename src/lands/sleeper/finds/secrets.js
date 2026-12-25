@@ -91,7 +91,7 @@ const outside = [
   at(
     300,
     9,
-    riding(label({ text: signs.treeMat, look: 'brass', ...now }), { on: 'crown', along: 173, up: 40 }),
+    riding(label({ text: signs.treeMat, look: 'brass', ...now }), { on: 'crown', along: 135, up: 43 }),
   ),
 ]
 
