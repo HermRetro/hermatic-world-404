@@ -267,3 +267,235 @@ test('On the fin of the whale she goes down along the gravel and up on its breat
   }
   assert.ok(rides >= 3, 'rides that went all the way: ' + rides + ' ' + notes.join(' '))
 })
+
+/** Up a stair of boards that take turns: `treads` are `[column, row]`, from below. */
+function climbs(s, treads) {
+  const { run, h } = s
+  for (const [col, row] of treads) {
+    const { x } = at(col, 0)
+    const way = () => (h.x < x - 5 ? 'right' : h.x > x + 5 ? 'left' : '')
+    for (let n = 0; n < 8 && !(h.ground && Math.abs(rowOf(h.y) - row) < 0.6); n++) {
+      run('jump', 1)
+      for (let k = 0; k < 80; k++) run([way(), k < 45 && 'jump'].filter(Boolean).join('+'), 1)
+    }
+    if (Math.abs(rowOf(h.y) - row) > 0.6) return false
+  }
+  return true
+}
+
+test('With nothing in her hands she falls through the well and comes back to the lift she came with', () => {
+  const s = seam(27, 18, { line: 96 })
+  const { run, h, where } = s
+  // Down the well, out of the bottom of the sea, down to the floor below the Hem.
+  run('right', 25)
+  run('', 60)
+  run('jump', 20)
+  run('', 200)
+  assert.ok(
+    run('down', 1500, () => h.y > at(0, 31).y && !h.swimming),
+    where(),
+  )
+  run('', 200)
+  assert.ok(s.go(23), where())
+  run('', 200)
+  assert.equal(Math.round(rowOf(h.y)), 58, where())
+  // East to the Low Stacks and up its stair: the grating lifts from below for everybody.
+  assert.ok(s.go(71, { most: 500 }), where())
+  run('', 30)
+  const up = climbs(s, [
+    [71, 55],
+    [74, 53],
+    [71, 50],
+    [74, 47],
+    [71, 44],
+    [74, 41],
+  ])
+  assert.ok(up, where())
+  run('jump', 60)
+  run('right', 30)
+  run('', 60)
+  assert.equal(Math.round(rowOf(h.y)), 38, 'in the hall: ' + where())
+  // She brings the sea to the pin, swims up in it, and kicks off to the gallery and home.
+  assert.ok(s.go(s.lineOf() - 1, { most: 400 }), where())
+  assert.ok(s.lead(66), [s.lineOf(), s.where(), s.w.target(s.h)?.it.name, h.hold?.kind].join(' '))
+  assert.ok(s.go(68), where())
+  assert.ok(
+    run('jump+up', 2000, () => rowOf(h.y) < 17.6),
+    where(),
+  )
+  run('left', 200, () => !h.swimming)
+  run('left', 6)
+  run('left+jump', 1)
+  run('left+jump', 120, () => h.ground)
+  assert.ok(h.ground && rowOf(h.y) < 18.2, 'on the gallery: ' + where())
+  assert.ok(s.go(12, { most: 500 }), where())
+})
+
+test('From the bucket she comes down with the river and out of the sea', () => {
+  const s = seam(194, 4, { line: 96 })
+  const { run, h, where } = s
+  run('left', 600, () => h.swimming)
+  assert.ok(h.swimming, where())
+  run('left', 2000, () => colOf(h.x) < 167)
+  assert.ok(
+    run('down', 2000, () => rowOf(h.y) >= 33),
+    where(),
+  )
+  for (let n = 0; n < 900 && h.swimming; n++)
+    run('left' + (rowOf(h.y) > 35 ? '+up' : rowOf(h.y) < 34 ? '+down' : ''), 10)
+  assert.ok(!h.swimming && colOf(h.x) < 97, where())
+})
+
+/** Why the line does not come along: where she is, what she holds and what stands near her. */
+const halted = ({ w, h, land, lineOf, where }) =>
+  [
+    lineOf(),
+    where(),
+    h.hold?.kind,
+    JSON.stringify(land.state.snag),
+    ...w.boxes
+      .filter((b) => b.right > h.x - 40 && b.left < h.x + 40 && b.bottom > h.y - 40 && b.top < h.y + 8)
+      .map((b) => b.thing?.name),
+  ].join(' ')
+
+test('From where the line rests in a new game she can walk it to the first pin, and to the table the other way', () => {
+  const west = seam(94, 38)
+  west.run('', 30)
+  assert.ok(west.lead(66), halted(west))
+  const east = seam(94, 38)
+  east.run('', 30)
+  east.lead(110)
+  assert.equal(east.lineOf(), 98, halted(east))
+})
+
+/** Walks to a column, over what is in the way, and on her knees where it is low. */
+function strides({ run, h }, goal) {
+  const way = goal > colOf(h.x) ? 'right' : 'left'
+  const there = () => (way === 'right' ? colOf(h.x) >= goal : colOf(h.x) <= goal)
+  const low = (col) => (col > 122 && col < 131.5) || (col > 148 && col < 157)
+  for (let n = 0, x = NaN; n < 400 && !there(); n++) {
+    const stuck = Math.abs(h.x - x) < 2
+    x = h.x
+    if (low(colOf(h.x)) && rowOf(h.y) > 54) run('down+' + way, 10, there)
+    else run(stuck ? way + '+jump' : way, stuck ? 24 : 10, there)
+  }
+  run('', 30)
+  return there()
+}
+
+/** From the floor of the tunnel up to the case, and the volume into one of its gaps. */
+function toTheCase(s, name) {
+  assert.ok(strides(s, 136.8), 'onto the stone below the case: ' + s.where())
+  for (let n = 0; n < 6 && rowOf(s.h.y) > 52.4; n++) {
+    s.run('', 20)
+    s.run('jump', 22)
+    s.run('jump+right', 60)
+    if (rowOf(s.h.y) > 52.4) strides(s, 136.8)
+  }
+  assert.equal(Math.round(rowOf(s.h.y)), 52, 'up to the case: ' + s.where())
+  assert.ok(s.w.carried === s.thing(name), 'it is still on her head')
+  assert.ok(s.go(141.5), s.where())
+  assert.ok(s.use('gap-1'), s.where() + ' ' + s.w.target(s.h)?.it.name)
+}
+
+const opened = ['pin1', 'pin2', 'pin3', 'card', 'cage', 'hearth']
+const doors = ['seam/fire-door', 'seam/grate']
+
+test('Volume Three goes all the way from the ash room to the case', () => {
+  const s = seam(46, 49, { line: 160, on: opened, found: doors })
+  s.run('', 20)
+  assert.ok(s.go(45.5) || s.go(45), s.where())
+  assert.ok(s.use('volume-3'), s.where() + ' ' + s.w.target(s.h)?.it.name)
+  assert.ok(
+    s.run('right', 300, () => colOf(s.h.x) >= 48.5),
+    s.where(),
+  )
+  s.run('', 160)
+  assert.ok(rowOf(s.h.y) > 55, 'down through the flap: ' + s.where())
+  toTheCase(s, 'volume-3')
+})
+
+test('Volume Four goes all the way from the last shelf to the case', () => {
+  const s = seam(192, 30, { line: 196, on: opened, found: doors })
+  s.run('', 20)
+  assert.ok(s.go(193.4), s.where())
+  assert.ok(s.use('volume-4'), s.where() + ' ' + s.w.target(s.h)?.it.name)
+  // Over the roof of the sunken house, down to the bed of the river and down the shaft.
+  assert.ok(strides(s, 172), s.where())
+  s.run('', 120)
+  assert.ok(strides(s, 164.5), s.where())
+  s.run('', 200)
+  for (let n = 0; n < 12 && rowOf(s.h.y) < 57.5; n++) {
+    s.run('down', 1)
+    s.run(n % 2 ? 'left' : 'right', 14)
+    s.run('', 70)
+  }
+  assert.equal(Math.round(rowOf(s.h.y)), 58, s.where())
+  toTheCase(s, 'volume-4')
+})
+
+const kindsOf = ({ land }, test) => land.things.filter(test)
+
+test('Poems are fish, come down as booklets when the line passes, and are fish again when it comes back', () => {
+  const s = seam(76, 58, { line: 78 })
+  const [shoal] = kindsOf(s, (it) => it.all && it.many === 4 && it.roam === 44)
+  const count = (how) => shoal.all.filter((one) => one.is === how).length
+  s.run('', 30)
+  assert.equal(count('swims'), 4, 'fish')
+  assert.ok(s.lead(89), halted(s))
+  assert.equal(count('swims'), 0)
+  assert.ok(count('falls') + count('lies') > 0, 'booklets')
+  for (const one of shoal.all) if (one.is === 'lies') assert.ok(rowOf(one.y) > 54, 'on the ground')
+  s.run('', 120 * 18)
+  assert.equal(count('gone'), 4, 'back on their shelf')
+  assert.ok(s.lead(78), halted(s))
+  s.run('', 30)
+  assert.equal(count('swims'), 4, 'and fish again')
+})
+
+test('Silverfish run from her feet, and round whoever sits still', () => {
+  const s = seam(64, 38, { line: 96 })
+  const [some] = kindsOf(s, (it) => it.all && it.roam === 130 && Math.abs(colOf(it.homeX) - 66.5) < 1)
+  let fled = false
+  for (let n = 0; n < 40 && !fled; n++) {
+    Object.assign(s.h, { x: some.all[0].x + 20 })
+    s.run('', 6)
+    fled = some.all[0].fear > 0
+  }
+  assert.ok(fled)
+  assert.ok(
+    some.all.every((one) => Math.abs(one.y - some.homeY) < 2 && Math.abs(one.x - some.homeX) < 200),
+  )
+})
+
+test('What swims over the Hem stops above whoever sits down there, and goes on afterwards', () => {
+  const s = seam(16, 58, { line: 96 })
+  const belly = s.thing('belly')
+  assert.ok(
+    sitUntil(s, () => belly.calm, 4000),
+    s.where(belly),
+  )
+  assert.ok(Math.abs(belly.x - s.h.x) < 3)
+  const { x } = belly
+  s.run('right', 120)
+  s.run('', 240)
+  assert.ok(Math.abs(belly.x - x) > 5)
+})
+
+test('Another day Etta has a new word, and one more date on the card', () => {
+  const s = seam(88, 38, { line: 92, on: ['card'] })
+  s.run('', 60)
+  const later = s.again(88, 38, { found: ['etta/met'] })
+  later.w.set(later.land, 'card', true, true)
+  later.w.visits = () => 2
+  const etta = ettaOf(later)
+  const said = new Set()
+  later.run('', 20)
+  Object.assign(later.h, { x: etta.x + 30 })
+  for (let n = 0; n < 60; n++) {
+    later.run(n % 12 === 0 ? 'use' : '', 30)
+    if (wordsNow(later)) said.add(wordsNow(later))
+  }
+  assert.equal(later.land.kept.stamps, 1, [...said].join(' | '))
+  assert.ok(said.size >= 2, [...said].join(' | '))
+})

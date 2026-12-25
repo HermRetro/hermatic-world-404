@@ -148,7 +148,7 @@ export const spout = () => ({
   kind,
   id: 'spout',
   page: wet,
-  x: 0,
+  x: 16,
   y: 0,
   w: 60,
   h: 30,

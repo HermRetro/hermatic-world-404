@@ -331,6 +331,42 @@ export const brain = {
   },
 }
 
+/** Small and round and at home in a hole. Touched it is only round, and fills the hole. */
+export const puffer = {
+  w: 26,
+  h: 16,
+  lasts: 3.4,
+  voice: 'pop',
+  sounds: { pitch: 0.7 },
+  word: says('Poke'),
+  touch: (it, w) => bubbles(w, it.x - 10, it.y - 8, { count: 4 }),
+  paint(b, x, y, { u, t }) {
+    const { d, disk } = b
+    // It is big at once, and small again little by little.
+    const big = u === null ? 0 : u < 0.06 ? u / 0.06 : u < 0.55 ? 1 : (1 - u) / 0.45
+    const [wide, high] = [5 + R(5 * big), 3 + R(4 * big)]
+    const Y = y - 8 + (t ? R((1 - big) * 1.4 * S(t * 1.4)) : 0)
+    const fan = t ? R(1.5 * S(t * 7)) : 0
+    d(ink, x + wide, Y - 3 - fan, 6, 7 + 2 * fan)
+    d('#d98a3f', x + wide, Y - 2 - fan, 5, 5 + 2 * fan)
+    if (big > 0.4)
+      for (let n = 0; n < 12; n++) {
+        const a = (n * Math.PI) / 6
+        d(ink, x + R((wide + 2) * Math.cos(a)) - 1, Y + R((high + 2) * S(a)) - 1, 3, 3)
+        d('#fff3bb', x + R((wide + 2) * Math.cos(a)), Y + R((high + 2) * S(a)))
+      }
+    disk(ink, x, Y, wide + 1, high + 1)
+    disk('#e8b04a', x, Y, wide, high)
+    disk('#fff0c0', x - 1, Y + R(high * 0.45), wide - 3, Math.max(1, R(high * 0.45)))
+    for (const n of [-1, 3]) d('#a8652f', x + n, Y - high + 2, 2, 2)
+    // One eye on whoever it is. The mouth was never big.
+    d(ink, x - wide + 1, Y - 3, 4, 4)
+    d(paper.light, x - wide + 1, Y - 3, 3, 3)
+    d(ink, x - wide + 1, Y - 2, 1, 2)
+    d(ink, x - wide - 1, Y + 1, 2, 2)
+  },
+}
+
 /** A plaster head that has been down here longer than the other one has been up there. */
 export const sunkenHead = (dryHead) => ({
   ...dryHead,

@@ -175,10 +175,11 @@ function stepped(base) {
 }
 
 /** Her own thread, from the roof or from wherever it is out of sight. */
-function thread(it, b) {
-  const { d } = b
+function thread(it, { d }, w) {
   const [x, y] = [R(it.x), R(it.y) - 30]
-  for (let v = 4; v < 260; v += 1) d(v % 5 ? cream : ink, x, y - v)
+  let top = 4
+  while (top < 260 && !w.plane.filled(x, y - top - 4, y - top)) top += 4
+  for (let v = 4; v < top + 4; v++) d(v % 5 ? cream : ink, x, y - v)
 }
 
 /**
@@ -218,7 +219,7 @@ export function etta({ occasions, ...options }) {
     paint(it, b, w, t) {
       /** @type {[number, number]} */
       const at = [it.x - 60, it.x + 60]
-      if (it.hangs) thread(it, b)
+      if (it.hangs) thread(it, b, w)
       for (const side of [dry, wet])
         onSide(b, it, side, at, () => {
           it.painted = side

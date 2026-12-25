@@ -1,5 +1,6 @@
 import { behind } from './behind.js'
 import { finds } from './finds.js'
+import { life } from './life.js'
 import { lights } from './lights.js'
 import { look } from './look.js'
 import { passages } from './passages.js'
@@ -32,7 +33,7 @@ export default {
   look: { ...look, backdrop: behind.paint, front: behind.front },
   // What is said here is said by Etta.
   texts: people.etta,
-  things: [passages, lights, first, second, gulls, folk, finds, secrets, touch],
+  things: [passages, lights, first, second, gulls, folk, finds, secrets, life, touch],
   ground(land, w) {
     lay(land)
     if (land.kept.swept) swept(land, w)
