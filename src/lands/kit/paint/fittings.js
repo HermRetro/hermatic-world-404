@@ -26,7 +26,10 @@ function post(b, x, from, to, face, light) {
   b.d(light, x - 2, from, 1, to - from)
 }
 
-/** Everything a room's text can ask for besides ground and water. `prop` is what boards stand on or lean on. */
+/**
+ * Everything a room's text can ask for besides ground and water. `prop` is what boards stand on or lean on.
+ * Boards of at most `arms` squares that touch a wall are held from there alone, by one long strut.
+ */
 export function fittings({
   plank = ['#c57351', '#9f514b', '#6d3945'],
   rim = peach,
@@ -34,7 +37,15 @@ export function fittings({
   vine = null,
   thorns = ['#2b1b33', '#7a3a4c', '#ffb27e'],
   prop = ['#694459', rose],
+  arms = 0,
 } = {}) {
+  // How many squares it is from this end of some boards to the wall at the other one, 0 if there is none.
+  function toWall(s, k, side) {
+    let long = 1
+    while (long <= arms && s.is(-side * long, 0, k.ledge)) long++
+    return long <= arms && !s.open(-side * long, 0) ? long : 0
+  }
+
   function boards(b, s, k) {
     const { x, y } = s
     const l = x - 8
@@ -53,6 +64,14 @@ export function fittings({
         continue
       }
       b.d(ink, x + side * 8, y, 1, 7)
+      const long = toWall(s, k, side)
+      if (long) {
+        const wall = x + side * 8 - side * long * 16
+        const from = x + side * 2
+        b.line(ink, wall, y + 6 + long * 7, from, y + 8, 4)
+        b.line(prop[1], wall, y + 6 + long * 7, from, y + 7, 2)
+        continue
+      }
       let above = 1
       while (above < tallest && s.open(0, -above)) above++
       let below = 1
