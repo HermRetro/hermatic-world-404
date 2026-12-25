@@ -54,6 +54,7 @@ export function newGame() {
     hero: spawn(start),
     world: worldState(),
     coins: new Set(),
+    coinUntil: 0,
     carts: new Set(),
     fires: new Set([start.id]),
     seen: new Set(
@@ -204,7 +205,7 @@ function outdoorAction(g, input) {
   if (!p || p.land || p.x === undefined || Math.abs(h.x - p.x) > 32 || !here(p.x)) return
   if (p === summit && g.carts.size < 3) return check(g, 'Cartridges ' + g.carts.size + '/3')
   if (p.requiresBells && g.bells !== 3) return check(g, 'Bells ' + Number(!!g.bells) + '/2')
-  if (p === summit) return { label: g.restored ? 'Finish' : 'Restore', run: () => finish(g) }
+  if (p === summit && !g.restored) return { label: 'Restore', run: () => restore(g) }
   if (p.bell && !(g.bells & p.bell))
     return {
       label: 'Ring',
@@ -242,12 +243,11 @@ function check(g, message) {
   }
 }
 
-function finish(g) {
+// Keep the old save and sound event. Nothing stops the clock or takes her feet away.
+function restore(g) {
   g.restored = true
   g.secret = trueEnding(g)
-  g.phase = 'won'
-  g.hero.vx = g.hero.landing = 0
-  g.hero.dir = -1
+  g.wild?.glance(summit.x - 86, summit.y - 65, 1.6)
   return 'win'
 }
 
@@ -326,6 +326,7 @@ function discover(g) {
           : Math.abs(h.x - coinX(item)) < 21 && Math.abs(h.y - coinY(item) + 15) < 43
       if (inReach) {
         g.coins.add(item.id)
+        g.coinUntil = g.world.ticks + 3 / step
         event = 'coin'
       }
     }
@@ -360,7 +361,6 @@ export const present = (g) => {
   if (!g.wild && !g.room && !g.away) lands()?.awaken(g, landPack)
 }
 export function advance(g, input) {
-  if (g.phase === 'won') return
   if (g.sailing) return sail(g).run()
   // Resolve before the world clock can change a conditional entrance.
   const requested = input.use || input.drop || input.upTap || input.up
@@ -378,7 +378,6 @@ export function advance(g, input) {
     const event = rules().exploreFrontier(g, input)
     if (event === 'repair' && trueEnding(g)) {
       g.secret = true
-      g.phase = 'won'
       return 'win'
     }
     return event

@@ -45,7 +45,7 @@ export function journal() {
   let now = 0
   let dirty = false
 
-  const short = () => panel === 'won' || panel === 'confirm'
+  const short = () => panel === 'confirm'
   const ways = () =>
     [wandered(game) && !game.away && 'map', items.length && 'shelf', 'choices'].filter(Boolean)
   const longest = () => ({ map: glyphs.length, shelf: items.length, choices: 2 })[row]
@@ -147,7 +147,7 @@ export function journal() {
     const place = short() ? rows.short : items.length ? rows.full : rows.plain
     const edge = short() ? 97 : 18
     sheet(d, edge, place.top, 569 - 2 * edge, place.bottom - place.top)
-    const heading = panel === 'won' && game.secret ? journalWords.wonAll : journalWords[panel]
+    const heading = journalWords[panel]
     text(ctx, heading, 284, place.title, peach, true, true)
     const chosen = row === 'shelf' ? items[at.shelf].name : location.textContent
     text(ctx, chosen, 284, place.place, row === 'shelf' ? peach : paper, true)

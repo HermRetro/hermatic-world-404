@@ -13,7 +13,7 @@ import {
 import { action, advance, newGame, respawn } from '../../src/game/index.js'
 import { lakeLife } from '../../src/trails/scenery/lake-life.js'
 import { entrances, places, combination } from '../../src/interiors/places.js'
-import { sights, spacing } from '../../src/interiors/visit.js'
+import { roomName, sights, sightsOf, spacing } from '../../src/interiors/visit.js'
 import { loadProgress, saveProgress } from '../../src/game/progress.js'
 
 test('the lookout flag stays red with both hidden coins and turns gold with the bridge coin', () => {
@@ -226,7 +226,28 @@ test('Each ruin mechanism reveals reversible stairs, with no way to descend whil
   use(g, 'Climb')
   assert.ok(Math.abs(g.hero.x - 460) < 0.01)
 })
-test('Looking through the telescope never moves the hero or triggers the summit ending', () => {
+test('The three cartridges show a farther shore, with or without the restored dome', () => {
+  const g = visit('observatory')
+  walk(g, 325)
+  use(g, 'Climb')
+  walk(g, 190)
+  g.restored = true
+  for (const dome of [false, true]) {
+    if (dome) g.wild.found.add('on:road/home-unfinished')
+    use(g, 'Look')
+    assert.equal(sightsOf(g).length, sights.length + (dome ? 10 : 3))
+    assert.equal(roomName(g.room), 'The Marsh')
+    run(g, 2, { right: true })
+    run(g, 120)
+    assert.equal(roomName(g.room), 'The Harbour')
+    run(g, 200, { right: true })
+    run(g, 120)
+    assert.equal(roomName(g.room), 'Dead Air')
+    assert.equal(g.room.scope.x, (sightsOf(g).length - 1) * spacing)
+    use(g, 'Back')
+  }
+})
+test('Looking through the telescope never moves the hero or restores the summit', () => {
   const g = visit('observatory')
   walk(g, 325)
   use(g, 'Climb')

@@ -76,27 +76,17 @@ const ready = () => gate.check(game, $('#game').width)
 let game = preview?.game ?? loadProgress(storage),
   panel = ''
 function show(mode) {
-  if (mode !== 'won') sound.stop()
+  sound.stop()
   panel = mode
   input.clear()
   clock.reset()
-  const won = mode === 'won',
-    confirm = mode === 'confirm'
-  scene.classList.toggle('won', won)
-  $('#heading').textContent = confirm
-    ? journalWords.confirm
-    : won
-      ? game.secret
-        ? journalWords.wonAll
-        : journalWords.won
-      : mode === 'map'
-        ? journalWords.map
-        : journalWords.paused
-  $('#inside').hidden = won || confirm
+  const confirm = mode === 'confirm'
+  $('#heading').textContent = journalWords[mode]
+  $('#inside').hidden = confirm
   $('#resume').textContent = confirm ? journalWords.cancel : journalWords.goOn
   $('#again').textContent = confirm ? journalWords.reset : journalWords.again
   if (!dialog.open) dialog.showModal()
-  if (won || confirm) chart(game)
+  if (confirm) chart(game)
   else inside.open(game)
   // Old journals are validated only once their rules arrive. A late response
   // must never replace a new game or a journal already opened at the jetty.
@@ -118,11 +108,9 @@ function show(mode) {
 }
 function close() {
   inside.close()
-  if (game.phase === 'won') game.phase = 'playing'
   panel = ''
   dialog.close()
   if (game.started) sound.resume()
-  scene.classList.remove('won')
   input.clear()
   clock.reset()
   update()
@@ -167,6 +155,7 @@ function update() {
   const notice = held[waiting] ?? (game.room ? '' : noticeOf(game))
   if (panel || (!waiting && (!game.started || atBridge))) sign.show('')
   else sign.show(place, notice)
+  $('#score').classList.toggle('picked', game.world.ticks < game.coinUntil)
   const count = game.coins.size + '/' + totalCoins
   if ($('#counter').textContent !== count) $('#counter').textContent = count
   const use = panel
@@ -212,7 +201,7 @@ function refresh(resetView = false) {
   update()
 }
 function loop(ms) {
-  if (!document.hidden && (!panel || panel === 'won')) {
+  if (!document.hidden && !panel) {
     if (scene.dataset.stream) {
       if (scene.dataset.stream !== 'loading' && input.read().use) {
         if (scene.dataset.stream === 'reload') return window.location.reload()
@@ -234,7 +223,6 @@ function loop(ms) {
     }
     if (ready() && (!motion.matches || game.started || event)) paint(game, clock.elapsed, event)
     sound.update(game, clock.elapsed, event)
-    if (event === 'win') show('won')
     update()
     if (legible()) noticeSeen(game, clock.elapsed)
   }

@@ -334,7 +334,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   const burst = spark ? { x: X(spark.x), y: Y(spark.y) } : null
   const since = spark ? time - spark.at : 0
   const sees = (u, v) => g.wild?.starry(u + ox, v + oy) ?? true
-  effects(ctx, layout, platforms, t, burst, since, g.phase === 'won', { x, y }, sees)
+  effects(ctx, layout, platforms, t, burst, since, g.restored, sees)
   if (visible) air(ctx, t, { x, y }, reduced, still)
   handOver('life', ctx)
   rejoin(ctx, 'title', 'ground', 'things', 'life')

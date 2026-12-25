@@ -76,8 +76,10 @@ test('The entire world and both ends of every side trail are connected on foot',
   assert.ok(percent(g) < 100)
   assert.equal(g.secret, false)
 
-  // Continue after winning and walk back to the last fire with the final four coins.
-  g.phase = 'playing'
+  // Nothing stops her at the summit, or asks her to finish again.
+  assert.equal(g.phase, 'playing')
+  assert.notEqual(action(g), 'Finish')
+  assert.notEqual(advance(g, { use: true }), 'win')
   walk(camps.at(-1).x)
   assert.equal(g.atCamp, camps.at(-1))
   const storage = new Map()

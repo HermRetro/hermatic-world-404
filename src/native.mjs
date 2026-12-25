@@ -35,8 +35,7 @@ export default function create({ canvas }) {
   function show(next) {
     panel = next
     if (panel) inside.open(game, panel)
-    if (!panel && game.phase === 'won') game.phase = 'playing'
-    if (panel && panel !== 'won') sound.stop()
+    if (panel) sound.stop()
     if (!panel && game.started) sound.resume()
   }
 
@@ -76,13 +75,12 @@ export default function create({ canvas }) {
     const result = advance(game, crossing.filter(input.read(held, press)))
     if (!started && game.started) sound.resume()
     recordEvent(game, result, storage)
-    if (result === 'win') show('won')
     event = result ?? event
   }
 
   function draw(dt) {
-    if (panel && panel !== 'won' && !inside.stirs) return
-    if (!panel || panel === 'won') {
+    if (panel && !inside.stirs) return
+    if (!panel) {
       sound.update(game, dt, event)
       paint(game, dt, event)
     } else if (!game.started) paint(game, 0, null)

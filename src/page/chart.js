@@ -20,6 +20,7 @@ import {
   coinY,
 } from '../trails/atlas.js'
 import { pack } from '../stream/library.js'
+import { journalWords } from '../lands/words.js'
 import { percent, visibleCoin } from '../game/index.js'
 import { $ } from './elements.js'
 import { wandered, worldChart } from './world-chart.js'
@@ -180,6 +181,6 @@ function tally(g) {
       : g.trail === hollow
         ? (chamber(g.hero)?.name ?? hollow)
         : g.trail || regions[g.region].name) +
-    (g.logbook ? '' : ' · ' + percent(g) + '%') +
+    (g.logbook ? '' : ' · ' + journalWords.trail + ' ' + percent(g) + '%') +
     (g.errands.size ? ' · ' + g.errands.size + '/' + sites.length + ' works' : '')
 }

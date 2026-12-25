@@ -153,8 +153,7 @@ export const unsaid = {
 export const journalWords = {
   paused: 'Paused',
   map: 'World map',
-  won: 'Trail restored',
-  wonAll: 'All stars found',
+  trail: 'Trail & voyage',
   confirm: 'Start over and erase this save?',
   goOn: 'Continue',
   cancel: 'Cancel',

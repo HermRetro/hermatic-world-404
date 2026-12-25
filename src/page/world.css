@@ -101,10 +101,22 @@ svg {
   shape-rendering: crispEdges;
 }
 #score {
+  opacity: 0;
   display: flex;
   align-items: center;
   gap: 1.2cqh;
   font-size: 3.9cqh;
+}
+#score.picked {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #score {
+    transition: opacity 0.35s;
+  }
+  #score.picked {
+    transition-duration: 0.08s;
+  }
 }
 #score svg {
   width: 3.6cqh;
@@ -531,19 +543,6 @@ svg {
 #choices button:hover {
   color: #1e1a35;
   background: var(--amber);
-}
-#scene.phone.won #journal {
-  margin-top: max(8dvh, env(safe-area-inset-top));
-}
-#scene.won #journal {
-  width: max-content;
-  margin: 12dvh auto auto;
-}
-#scene.won #journal::backdrop {
-  background: none;
-}
-#scene.won #journal h2 {
-  color: #ffdc92;
 }
 /* On a very tall screen the letters grow with it, and so does what stands beside them. */
 @media (min-height: 1200px) {

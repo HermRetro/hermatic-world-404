@@ -116,6 +116,7 @@ test('Walk the whole expedition, restore the twelve sites, then witness Pip retu
       const event = advance(other, { use: true })
       assert.equal(event, 'win')
       assert.equal(other.secret, true)
+      assert.equal(other.phase, 'playing')
       recordEvent(other, event, storage)
       assert.equal(loadProgress(storage).secret, true)
       assert.equal(advance(other, { use: true }), undefined)
