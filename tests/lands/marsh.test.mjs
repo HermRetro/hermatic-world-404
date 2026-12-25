@@ -66,6 +66,27 @@ test('Whoever falls into the water gets out of it by herself', () => {
   }
 })
 
+test('From the last lily pad she gets out whenever she leaves it, and with all her tools', () => {
+  for (const col of [315, 316])
+    for (const waits of [0, 20, 60, 100, 140, 240])
+      for (const way of ['left', 'right']) {
+        const { h, run, thing } = open('marsh', {
+          ...place(col, 28),
+          upon: 'pad-3',
+          gear: ['handheld', 'cable', 'umbrella'],
+        })
+        h.x = place(col, 0).x
+        run('', waits)
+        const out = () =>
+          !h.swimming && !!h.ground && h.ground !== thing('pad-3') && h.y <= place(0, 30).y
+        for (let n = 0; n < 20 && !out(); n++) {
+          run(way + '+jump', 36, out)
+          run(way, 8, out)
+        }
+        assert.ok(out(), `${way} from column ${col} after ${waits} steps she is at ${squareOf(h)}`)
+      }
+})
+
 // ---- measures that puzzles and jumps depend on
 
 test('What later parts are built on has its exact place and size', () => {
