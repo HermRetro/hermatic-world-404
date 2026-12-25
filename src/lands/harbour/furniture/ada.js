@@ -16,6 +16,7 @@ import {
   shelf,
   silk,
   slab,
+  smoke,
   stands,
   stove,
   table,
@@ -172,6 +173,19 @@ const jars = at(
 
 /** Outside: the butt under the gutter, and the paper she writes the day on. */
 const outside = [
+  hangs(
+    96,
+    3,
+    20,
+    32,
+    (b, w, h) => {
+      slab(b, 4, 5, 12, h - 5, pale)
+      for (let v = 10; v < h; v += 6) b.d('#5d6787', 4, v, 12, 1)
+      slab(b, 2, 2, 16, 4, pale)
+      b.d(ink, 6, 1, 8, 1)
+    },
+    { dy: 8, live: (it, b, w, t) => smoke(b, w, t, R(it.x) - 2, R(it.y) - 32) },
+  ),
   stands(
     81,
     17,

@@ -100,39 +100,6 @@ const cloud = stands(
   },
 )
 
-/** The chart: a drum that turns a paper by. It has drawn one straight line since the day the wind went, and small
- * waves again once both letters have come. */
-const moved = (it, w) => w.found.has('sent:ada') && w.found.has('sent:bram')
-const chart = stands(
-  174,
-  21,
-  64,
-  50,
-  (b, w, h) => {
-    table(b, w / 2, h, 58, 18)
-    slab(b, 6, h - 22, w - 12, 4, brass)
-    for (const u of [6, w - 11]) slab(b, u, h - 44, 5, 24, brass)
-    b.d(ink, 11, h - 43, w - 22, 20)
-    b.d('#ead9b4', 11, h - 42, w - 22, 18)
-    b.d('#fff3bb', 11, h - 42, w - 22, 2)
-    for (let u = 15; u < w - 12; u += 6) b.d('#c9b794', u, h - 42, 1, 18)
-    for (let v = 38; v > 25; v -= 5) b.d('#c9b794', 11, h - v, w - 22, 1)
-  },
-  {
-    live(it, b, w, t) {
-      const [x, y] = [R(it.x) - 21, R(it.y) - 33]
-      const waves = moved(it, w)
-      for (let u = 0; u < 34; u++) {
-        const v = waves ? R(3 * Math.sin((u + (w.reduced ? 0 : t * 4)) * 0.35)) : 0
-        b.d('#7a3344', x + u, y + v, 1, 1)
-      }
-      const v = waves ? R(3 * Math.sin((34 + (w.reduced ? 0 : t * 4)) * 0.35)) : 0
-      b.line(ink, x + 35, y + v, x + 44, y - 12, 1)
-      b.d(ink, x + 34, y + v - 1, 3, 3)
-    },
-  },
-)
-
 /** The end walls stop above the doors, so a post stands at each corner and carries them. */
 const corner = (b, w, h) => {
   slab(b, w / 2 - 3, 0, 6, h, blue)
@@ -238,7 +205,6 @@ const house = [
 export const bram = [
   glasses,
   cloud,
-  chart,
   house,
   at(173, 13, lamp({ look: 'bulb', cord: 14, color: teal, radius: 130 })),
 ]

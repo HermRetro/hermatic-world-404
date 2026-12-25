@@ -224,12 +224,12 @@ const quay = [
     203,
     55,
     14,
-    50,
+    72,
     (b, w, h) => {
       slab(b, 3, 3, 8, h - 3, wood)
       slab(b, 0, 1, 14, 5, wood)
     },
-    { dx: 6 },
+    { dx: -8 },
   ),
   stands(208, 55, 52, 62, (b, w, h) => {
     slab(b, 5, 12, 42, h - 12, blue)

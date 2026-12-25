@@ -16,7 +16,6 @@ test('A small kite follows her over the meadow and goes home when she lets go', 
   const { h, run, land } = game
   run('', 30)
   const kite = land.things.find((it) => it.led !== undefined && Math.abs(it.homeX - h.x) < 12)
-  const rest = kite.v
   press(game, 'use')
   assert.ok(kite.led)
   run('right', 90)
@@ -28,10 +27,7 @@ test('A small kite follows her over the meadow and goes home when she lets go', 
   press(game, 'use')
   run('', 200)
   assert.equal(kite.led, false)
-  assert.ok(
-    Math.abs(kite.u - kite.homeX) < 20 && Math.abs(kite.v - rest) < 12,
-    'it is back over its peg',
-  )
+  assert.ok(Math.abs(kite.u - kite.homeX) < 20 && kite.homeY - kite.v > 25, 'it is back over its peg')
 })
 
 test('Whoever leaves the meadow with a kite leaves the kite there', () => {

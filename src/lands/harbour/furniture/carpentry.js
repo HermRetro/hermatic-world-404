@@ -137,3 +137,18 @@ export const stands = (col, row, w, h, paint, more = {}) => {
 /** The same for what hangs on a wall or from something else. */
 export const hangs = (col, row, w, h, paint, more = {}) =>
   stands(col, row, w, h, paint, { free: true, ...more })
+
+/** Smoke from a chimney whose mouth is at `x`, `y`: up a little, and then where the wind goes, which is east up here. */
+export function smoke(b, w, t, x, y, much = 5) {
+  for (let n = 0; n < much; n++) {
+    const k = w.reduced ? (n + 0.5) / much : (t * 0.09 + n / much) % 1
+    const size = 2 + Math.round(5 * k)
+    b.d(
+      k < 0.6 ? '#aebbd04d' : '#aebbd026',
+      x + Math.round(46 * k * k),
+      y - Math.round(26 * Math.sqrt(k)) - size,
+      size + 2,
+      size,
+    )
+  }
+}

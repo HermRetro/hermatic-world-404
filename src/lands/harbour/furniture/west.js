@@ -17,6 +17,7 @@ import {
   pale,
   silk,
   slab,
+  smoke,
   stands,
   table,
   wood,
@@ -58,6 +59,29 @@ const end = [
 
 /** Under the roof of the Row it is always supper. */
 const row = [
+  // Two stovepipes for thirty households.
+  hangs(
+    50,
+    21,
+    34,
+    30,
+    (b, w, h) => {
+      for (const [x, top, lean] of [
+        [6, 8, 1],
+        [24, 3, -1],
+      ]) {
+        b.line(ink, x, h, x + lean, top + 4, 6)
+        b.line(iron[1], x + 1, h, x + lean + 1, top + 4, 4)
+        b.line(iron[2], x + 1, h, x + lean + 1, top + 4, 1)
+        b.d(ink, x - 2 + lean, top, 11, 5)
+        b.d(iron[2], x - 1 + lean, top + 1, 9, 2)
+      }
+    },
+    {
+      dy: 6,
+      live: (it, b, w, t) => smoke(b, w, t, R(it.x) + 9, R(it.y) - 28, 4),
+    },
+  ),
   stands(
     50,
     36,
