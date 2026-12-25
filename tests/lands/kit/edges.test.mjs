@@ -100,3 +100,26 @@ test('Short boards on a wall are held by one long strut if the land wants that',
   assert.equal(struts({ arms: 3 }).filter(([from]) => from === 92).length, 0)
   assert.equal(struts({}).filter(([from]) => from === 92).length, 0)
 })
+
+test('A bracket shows its wood, and there is none where a strut already holds the boards', () => {
+  const at = (n) => ({
+    x: 100 + n * 16,
+    y: 100,
+    flags: ledge,
+    chance: () => 0.5,
+    open: (dc) => n + dc >= 0,
+    is: (dc, dr, bit) => bit === ledge && !dr && n + dc >= 0 && n + dc < 4,
+  })
+  const wood = '#abcdef'
+  const wooden = (options) => {
+    const seen = new Map()
+    const d = (tone, x, y, w, h) => {
+      for (let u = 0; u < w; u++) for (let v = 0; v < h; v++) seen.set(x + u + ':' + (y + v), tone)
+    }
+    const flags = { ...k, thorn: 1 << 20, veil: 1 << 21 }
+    fittings({ prop: [wood, wood], ...options })({ d, line() {} }, at(0), flags, { land })
+    return [...seen.values()].filter((tone) => tone === wood).length
+  }
+  assert.ok(wooden({}) >= 9, 'its outline does not cover it')
+  assert.equal(wooden({ arms: 4 }), 0)
+})
