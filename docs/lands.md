@@ -158,6 +158,7 @@ export const look = {
   back: backing({...}),                               // the wall behind `.` squares
   backs: { pantry: backing({...}) },                  // for rooms with `back: 'pantry'`
   passes: [fittings(), growth({...}), own],           // painted into the ground once
+  air: false,                                        // no beams, mist and motes of the old road's woods in it
   backdrop(ctx, scene) {},                            // behind `:` squares, every frame
   life(ctx, scene) {},                                // on the ground, every frame
   front(ctx, scene) {},                               // before her, every frame
