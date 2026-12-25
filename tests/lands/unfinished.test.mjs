@@ -64,10 +64,12 @@ const behindInk = [
   ...['pot-3', 'draught', 'pot-4', 'flap-cord', 'daylight', '167,47', 'heap', 'odd:unfinished'],
   ...['mouse', 'jugs', 'folded'],
 ]
+// On a full computer it takes long, and whoever is stopped on the way seems to be lost.
+const patience = 900
 const never = ['big', 'loft', 'pot-3', 'pot-4']
 
 test('Without ink she walks from the Edge to the last line and back, and is caught nowhere', () => {
-  const { missed, lost } = explore(def, { from: at2(1, 52) })
+  const { missed, lost } = explore(def, { from: at2(1, 52), seconds: patience })
   const list = names(missed)
   assert.deepEqual(
     list.filter((name) => !behindInk.includes(name)),
@@ -86,7 +88,7 @@ function at2(col, row) {
 
 test('Who glides in above comes to everything as well, and the plane is there for the way back', () => {
   for (const gear of [[], ['umbrella'], ['cable'], ['handheld'], ['umbrella', 'cable', 'handheld']]) {
-    const { missed, lost } = explore(def, { from: at2(10, 34), gear })
+    const { missed, lost } = explore(def, { from: at2(10, 34), gear, seconds: patience })
     for (const name of names(missed)) assert.ok(behindInk.includes(name), gear + ': ' + name)
     assert.deepEqual(
       lost.map((one) => where(one)),
@@ -112,7 +114,7 @@ test('Whatever has ink, she comes back to the roller from wherever that led her'
   for (const [name, fills, [col, row]] of states) {
     const { lost, reached } = explore(
       { ...def, fresh: { ...def.fresh, fills } },
-      { from: at2(col, row) },
+      { from: at2(col, row), seconds: patience },
     )
     assert.deepEqual(
       lost.map((one) => where(one)),
