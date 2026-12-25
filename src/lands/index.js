@@ -205,7 +205,8 @@ function whereabouts(g) {
   if (at) {
     w.arrive(at.land.id)
     if (g.land !== at.land.id) enter(g, at.land.id)
-    w.seen.add(at.key)
+    // The hollows beside the rides are on no map.
+    if (at.land.def !== between) w.seen.add(at.key)
   } else if (g.land) leave(g, w.plane.ledge(Math.round(h.x), Math.round(h.y))?.trail ?? '')
   if (!g.land && h.ground && 'trail' in h.ground) g.trail = h.ground.trail
 }

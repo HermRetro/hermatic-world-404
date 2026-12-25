@@ -6,6 +6,7 @@ import { loadProgress, saveProgress } from '../../src/game/progress.js'
 import { byKey, floorAt } from '../../src/trails/atlas.js'
 import { fires } from '../../src/lands/fires.js'
 import { allOpen } from '../../src/lands/road/blocks/began.js'
+import { wandered } from '../../src/page/world-chart.js'
 import { rides } from '../../src/lands/road/rides.js'
 import { lands } from '../../src/stream/rules.js'
 
@@ -329,6 +330,13 @@ function hollow(x, y, more = {}) {
   const found = (id) => w.found.has('road/' + id)
   return { ...game, w, h, it, to, word, use, found }
 }
+
+test('The hollows are on no map and count as no land', () => {
+  const { g, w } = hollow(-1430, 340)
+  assert.equal(g.land, 'between')
+  assert.equal(w.seen.size, 0)
+  assert.ok(!wandered(g))
+})
 
 test('In the Larder the ham swings, and whoever sits down at the crumbs hears the lullaby', () => {
   const { it, to, use, run, found, w } = hollow(-1430, 340)
