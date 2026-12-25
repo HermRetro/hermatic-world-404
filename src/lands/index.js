@@ -2,6 +2,7 @@ import { createWorld } from './kit/world.js'
 import { camps, ledges, regionAt } from '../trails/atlas.js'
 import { lands as built, landsNear } from './places.js'
 import { notice } from './notices.js'
+import between from './between/index.js'
 import road from './road/index.js'
 import { begin } from './road/blocks/began.js'
 import { outdoors } from './road/ground.js'
@@ -37,6 +38,8 @@ export function wake(g, saved) {
   )
   w.restore([...found], saved?.kept)
   w.recount(saved?.visits)
+  // The hollows beside the rides come first: a ride wants to know where the floor of its halfway is.
+  w.raise(between)
   w.raise(road)
   rejoin(w, square)
   w.missing = []
@@ -140,6 +143,14 @@ export function offer(g, input) {
   const laying = w.gear.full() && (input.down || input.drop)
   const loaded = w.carried && (!input.use || laying || w.target(h)?.it.kind.wants)
   return busy || laying || loaded ? { label: prompt(g) } : null
+}
+
+/** The ride that stops at an old mouth or door of the road, for whoever gets on with Up or Down. */
+export function boarding(g, { x, y }) {
+  const w = g.wild
+  const stop = w?.awake.find((it) => it.ride && it.which < 2 && it.x === x && Math.abs(it.y - y) < 16)
+  if (!stop) return null
+  return { label: stop.kind.prompt(stop, w), run: () => stop.kind.use(stop, w, g.hero) }
 }
 
 /** One step of everything outside the houses, wherever she is. */

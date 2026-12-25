@@ -184,7 +184,7 @@ export function objects(ctx, p, g, t, animate, trip = null) {
     }
   }
   if (s.door !== null) {
-    const reach = trip?.anchor.x === s.x && trip.anchor.y === s.y ? trip.reach : 0
+    const reach = trip?.anchor.x === s.x && Math.abs(trip.anchor.y - s.y) < 16 ? trip.reach : 0
     passage(ctx, dot, s, x, y, animate ? t : 0, g.hero, reach)
   }
   if (s.bell) {

@@ -1,5 +1,4 @@
-import { ledges } from '../trails/atlas.js'
-import { passageKind, doorKind } from './entrances.js'
+import { doorKind } from './entrances.js'
 import { ease, clamp } from '@hermretro/hermatic-engine/core/math'
 
 const between = (p, lo, hi) => ease(clamp((p - lo) / (hi - lo), 0, 1))
@@ -31,12 +30,15 @@ function path(from, game) {
     }
     return { source: point(from), target: point(game), cutaway: false, duration: 0.54 }
   }
-  const source = from.hero.ground
-  const destination = source?.tunnel ?? source?.door
-  if (destination == null) return
-  const target = ledges[destination]
-  const end = (site) => ({ x: site.x, y: site.y, kind: passageKind(site) })
-  return { source: end(source), target: end(target), cutaway: false, duration: 0.78 }
+}
+
+/** The old door a ride leaves by or comes to, and how far it stands open. */
+export function passing(ride) {
+  const { line, ends, s } = ride?.ride ?? {}
+  if (!line) return null
+  const [anchor, far] = s < line.length / 2 ? [ends[0], s] : [ends[1], line.length - s]
+  const hop = { in: ride.spent / 0.3, out: 1 - ride.spent / 0.3 }[ride.phase] ?? 1
+  return { anchor, reach: clamp((90 - far) / 60, 0, 1) * clamp(hop, 0, 1) }
 }
 
 // Keep just the previous actor coordinates. The live world, its clock, and

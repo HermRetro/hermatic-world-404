@@ -157,11 +157,9 @@ export function pads(g) {
   if (room) return { up: false, down: false, all: false }
   const all = !!g.land || !!wild?.gear.full() || !!(h.looking || h.hold || h.ride)
   const climbs = !!(nearbyAccess(h) && h.ground.ascent)
-  // At an old door or device E does all that Down could.
-  const door = !all && outdoorAction(g, { use: true })
   return {
     up: all || climbs || !!wild?.gear.has('umbrella') || !!lands()?.canWait(g),
-    down: !!wild && !door,
+    down: !!wild,
     all,
   }
 }
@@ -185,14 +183,15 @@ function outdoorAction(g, input) {
   const passage = g.trail !== hollow && nearbyAccess(h)
   const shaft = full && passage?.kind === 'ladder' ? null : passage
   const along = shaft && (h.ground === shaft.top ? input.drop : input.upTap || input.up)
-  if (along && !input.use && here(shaft.x)) return access(g, shaft)
+  if (along && !input.use && here(shaft.x))
+    return shaft.kind === 'tunnel' ? board(g, h.ground) : climbing(h, shaft)
   if (!pressed || (g.trail === hollow && !input.use && !input.upTap)) return
   const boat = input.use && sail(g)
   if (boat) return emptyHanded(g, boat)
   const gate = entrance(g)
   if (gate && here(gate.outside)) return emptyHanded(g, { label: 'Enter', run: () => enter(g, gate) })
   if (g.trail === hollow) return
-  if (shaft && input.use) return access(g, shaft)
+  if (shaft && input.use && shaft.kind !== 'tunnel') return climbing(h, shaft)
 
   const work = input.use && interact(g)
   if (work) return work
@@ -211,16 +210,11 @@ function outdoorAction(g, input) {
         return 'bell'
       },
     }
-  if (p.door !== null)
-    return {
-      label: 'Enter',
-      run() {
-        arrive(g, ledges[p.door])
-        announce(g, g.trail || 'Underground passage')
-        return 'passage'
-      },
-    }
+  if (p.door !== null && !input.use) return board(g, p)
 }
+
+// E finds the ride at an old mouth by itself, like everything of the lands. Down and Up mean it as well.
+const board = (g, place) => lands()?.boarding(g, place)
 
 // Houses and boats have no room for what she carries on her head: it waits outside.
 function emptyHanded(g, { label, run }) {
@@ -254,19 +248,10 @@ function finish(g) {
 
 export { speed } from '@hermretro/hermatic-engine/physics/collision'
 
-function access(g, shaft) {
-  const h = g.hero
-  if (shaft.kind === 'tunnel')
-    return {
-      label: h.ground === shaft.top ? 'Down' : 'Climb',
-      run() {
-        arrive(g, ledges[h.ground.tunnel])
-        announce(g, g.trail || regions[g.region].name)
-        return 'passage'
-      },
-    }
-  return { label: shaft.kind === 'lift' ? 'Ride' : null, run: () => climb(h, shaft) }
-}
+const climbing = (h, shaft) => ({
+  label: shaft.kind === 'lift' ? 'Ride' : null,
+  run: () => climb(h, shaft),
+})
 function climb(h, shaft) {
   if (shaft.kind === 'ladder') h.ladderStart = { x: h.x, y: h.y, rungY: shaft.bottom.y - 5 }
   h.x = shaft.x
@@ -407,8 +392,10 @@ export function advance(g, input) {
     move(g, input)
     return discover(g)
   }
+  const riding = !!g.hero.ride
   const happened = lands().explore(g, target?.run ? { ...input, ...answered } : input, step)
   if (g.land) return happened
+  if (riding && !g.hero.ride) announce(g, g.trail || regions[g.region].name)
   if (g.hero.climbing) move(g, input)
   if (g.trail === hollow) return search(g) ?? happened
   return (!g.hero.climbing?.via && discover(g)) || happened

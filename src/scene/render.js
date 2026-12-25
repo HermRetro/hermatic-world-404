@@ -1,4 +1,4 @@
-import { crossings } from './crossing.js'
+import { crossings, passing } from './crossing.js'
 import { gestures } from './gestures.js'
 import { threshold, veil } from './threshold.js'
 import { landing } from '../frontier/landing.js'
@@ -11,8 +11,7 @@ import { decorations } from '../trails/scenery/props.js'
 import { underLake } from '../trails/hollow/life.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { doorway, cutaway } from '@hermretro/hermatic-engine/physics/doorway'
-import { brush } from '../art/brush.js'
-import { marker, trailDoors } from '../interiors/trail.js'
+import { trailDoors } from '../interiors/trail.js'
 import { $, motion } from '../page/elements.js'
 import { currentFrame, idleUpdate } from '../character/girl.js'
 import { sunset, shiftSky } from './sunset.js'
@@ -274,6 +273,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     landing(ctx, ox, oy, floorAt, t)
   }
   if (g.wild) country.paint(ctx, g, { ox, oy, W, H }, t)
+  const trip = exit ?? passing(h.ride)
   const platforms = []
   for (const s of sceneryLocations(ox - 188, ox + W + 188)) {
     if (visibleCoin(g, s)) {
@@ -289,9 +289,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     )
       continue
     const p = { source: s, x: X(s.x), left: X(s.left), w: s.right - s.left, y: Y(s.y) }
-    objects(ctx, p, g, t, !reduced, exit)
-    if (!exit && s.door !== null && h.ground === s && Math.abs(h.x - s.x) <= 32)
-      marker(brush(ctx), p.x, p.y - 76, t, true)
+    objects(ctx, p, g, t, !reduced, trip)
     if (s.flag)
       platforms.push({ flag: X(s.right - 22), y: Y(floorAt(s.right - 22, s.trail)), coin: null })
   }
