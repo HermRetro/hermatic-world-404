@@ -306,7 +306,11 @@ export function walker(
         if (!h || h.low) return
         leap(h, steer(d), full, hard ? Infinity : 40)
       }
-      for (const held of hard ? [5, 16, 24] : [10]) leap(body(at), () => d, held)
+      for (const held of hard ? [5, 16, 24] : [10]) {
+        // What moves under her may have left her place between two tries.
+        const h = body(at)
+        if (h) leap(h, () => d, held)
+      }
       if (!hard) continue
       // From the far ends of her square, for whatever is only just in reach.
       for (const u of [-7, 7]) {
