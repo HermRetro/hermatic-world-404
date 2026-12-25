@@ -41,7 +41,7 @@ function walker(from, floor) {
 }
 
 test('She walks once round the land with nothing but her feet', () => {
-  const { h, land, run, to, place } = walker(130, 96)
+  const { h, land, run, to, place, thing } = walker(130, 96)
   const all = (way) => way.forEach(([c0, c1, row]) => to([c0, c1], row))
   const crawl = (col) =>
     assert.ok(
@@ -119,8 +119,9 @@ test('She walks once round the land with nothing but her feet', () => {
   to([124, 125], 74)
   to([128, 128], 72)
   crawl(147)
-  to([147, 147], 72)
+  to([148, 149], 72)
   use()
+  assert.ok(thing('shaft').open, 'shaft still shut at ' + place())
   to([150, 152], 96)
   to([130, 131], 96)
 })
