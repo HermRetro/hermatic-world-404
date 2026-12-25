@@ -70,7 +70,7 @@ const spade = {
 
 export const beach = [
   seat({ id: 'deckchair-seat', col: 152, floor: 47, wide: 34, tall: 30, high: 7, looks: 1 }),
-  castle({ col: 149, floor: 48 }),
+  castle({ col: 148.4, floor: 48 }),
   trinket({ id: 'spade', col: 150.6, floor: 47, ...spade }),
   trinket({ id: 'beach-ball', col: 134, face: 37, ...ball }),
   whistling({ col: 155.5, floor: 47 }),

@@ -2,7 +2,7 @@ import { ink } from '../../../art/brush.js'
 import { size } from '../../kit/tiles.js'
 import { trinket } from '../parts/trinket.js'
 import { there } from './plughole.js'
-import { brass, cream, glass, rose } from './tones.js'
+import { brass, cream, glass, plum, rose } from './tones.js'
 
 // A place to sit under the world, and a pond in it that goes through.
 const R = Math.round
@@ -92,11 +92,17 @@ const logs = {
       [6, 8],
       [18, 8],
     ]) {
-      p(ink, x, y + 1, 11, 8)
-      p(ink, x + 1, y, 9, 10)
-      p(brass[1], x + 1, y + 1, 9, 8)
-      p(brass[2], x + 2, y + 2, 7, 6)
-      p(brass[3], x + 4, y + 4, 3, 2)
+      // Bark, a pale ring within it, and the heart.
+      p(ink, x + 1, y + 1, 9, 8)
+      p(ink, x + 3, y, 5, 10)
+      p(ink, x, y + 3, 11, 4)
+      p(plum[2], x + 2, y + 2, 7, 6)
+      p(plum[2], x + 1, y + 3, 9, 4)
+      p(plum[2], x + 3, y + 1, 5, 8)
+      p(brass[1], x + 3, y + 2, 5, 6)
+      p(brass[1], x + 2, y + 3, 7, 4)
+      p(plum[2], x + 4, y + 4, 3, 2)
+      p(brass[2], x + 4, y + 7, 3, 1)
     }
   },
   moves(p, { u, it }) {

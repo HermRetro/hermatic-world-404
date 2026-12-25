@@ -18,6 +18,12 @@ const towers = [
   [26, 2, 42],
 ]
 const sand = [brass[1], '#dd9a70', '#ffcc87', cream]
+// Where each row of the heap it stands on begins, and how wide it is.
+const heap = [
+  [-4, 64],
+  [0, 55],
+  [7, 40],
+]
 
 function tower(p, n, up) {
   const [x, wide, tall] = towers[n]
@@ -57,8 +63,11 @@ export const castle = (where) =>
     },
     moves(p, { u, it }) {
       const count = it.land.kept.towers
-      p(sand[0], -3, 0, 62, 2)
-      p(sand[2], -1, 1, 58, 1)
+      // A low heap, before anybody has built on it.
+      for (const [v, [from, wide]] of heap.entries()) {
+        p(sand[v ? 1 : 0], from, v, wide, 1)
+        p(sand[2], from + 2, v, wide - 8, 1)
+      }
       for (let n = 0; n < count; n++) tower(p, n, n === count - 1 && u !== null ? u : 1)
     },
     ...where,

@@ -100,7 +100,7 @@ export const passages = [
     from: 52,
     to: 60,
     thick: 42,
-    tones: ['#134551', '#1b6670', '#2a8f8d'],
+    tones: ['#134551', '#1b6670', '#17525f'],
     tide: 47,
   }),
   // A jetty went from the pier to the beach once. Its posts have stayed, and the tide has left its line on them.
