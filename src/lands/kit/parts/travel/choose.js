@@ -7,8 +7,8 @@ import { choices } from './stops.js'
 import { described } from '../../../words.js'
 
 // How she says where to: the places she knows stand in a row as small pictures, the name of the chosen one
-// under them. Left and Right go from one to the next, E goes there, Down stays. Balloon, cart and coach all
-// ask in the same way.
+// under them. Left and Right go from one to the next, E goes there, Down stays. As long as there is none, E gets
+// her out again. Balloon, cart and coach all ask in the same way.
 const wide = 24
 const tall = 16
 const gap = 5
@@ -24,7 +24,7 @@ export function card(b, stop, x, y) {
 /** The row as she finds it. `before` is where she came from last: most of the time she wants back. */
 export function offer(w, here, before) {
   const list = choices(w, here)
-  const row = { list, n: Math.max(0, list.indexOf(before)), held: null, at: w.time, shaken: -9 }
+  const row = { list, n: Math.max(0, list.indexOf(before)), held: null, at: w.time }
   tell(row, w)
   return row
 }
@@ -49,10 +49,8 @@ export function decide(row, w, input) {
   row.held = way
   if (input.drop || input.jump) return 'stay'
   if (!input.use) return null
-  if (row.list.length) return row.list[row.n]
-  row.shaken = w.time
-  w.noise('knock', w.hero.x, w.hero.y - 20)
-  return null
+  // Nowhere to go yet: the same key that brought her in lets her out.
+  return row.list[row.n] ?? 'stay'
 }
 
 function frame(b, x, y, chosen) {
@@ -75,10 +73,8 @@ export function showRow(b, row, w, x, y) {
   // As wide as the longest name, so that it stays the same under all of them.
   const broad = Math.max(long + 20, ...row.list.map((one) => measure(one.name, 'small') + 12))
   const high = tall + (name ? 26 : 14)
-  const since = w.time - row.shaken
-  const shake = since < 0.4 && !w.reduced ? Math.round(2 * Math.sin(since * 40)) : 0
   const edge = 6 - b.ctx.getTransform().e
-  const left = Math.round(Math.max(edge, Math.min(edge + W - 12 - broad, x - broad / 2))) + shake
+  const left = Math.round(Math.max(edge, Math.min(edge + W - 12 - broad, x - broad / 2)))
   const top = y - 6 - high
   plate(b.d, left, top, broad, high)
   tail(b.d, x, y - 6, x, 1)

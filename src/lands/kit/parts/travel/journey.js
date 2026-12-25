@@ -50,7 +50,7 @@ export function getIn(car, w, h) {
 }
 
 const words = {
-  choose: (trip) => (trip.row.list.length ? prompts.go : null),
+  choose: (trip) => (trip.row.list.length ? prompts.go : prompts.getOut),
   legs: () => prompts.ring,
   halt: () => prompts.getOut,
 }
