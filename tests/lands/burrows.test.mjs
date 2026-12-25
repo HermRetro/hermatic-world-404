@@ -36,8 +36,9 @@ function unreached({ goal, reached, brushed }) {
   const names = new Set()
   const others = []
   for (let i = 0; i < goal.length; i++) {
-    if (!goal[i] || reached[i] || brushed[i]) continue
     const [c, r] = [i % 160, Math.floor(i / 160)]
+    // The last row is the fall under the boards: there the land below has her already.
+    if (!goal[i] || reached[i] || brushed[i] || r === 99) continue
     const name = Object.keys(shut).find((one) => within(shut[one], c, r))
     if (name) names.add(name)
     else others.push(c + ',' + r)

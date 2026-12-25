@@ -81,7 +81,7 @@ const lamps = [
   at(47, 67, candle()),
   at(43, 73, candle()),
   at(59, 64, jar(60, 36)),
-  at(76, 53, jar(70, 196)),
+  at(76, 52, jar(70, 212)),
   // The Glow Cellar: one lamp, and she never puts it out
   at(138, 55, lamp({ look: 'street', color: amber, radius: 210 })),
   at(156, 44, candle()),
@@ -93,7 +93,7 @@ const lamps = [
   at(155, 91, candle()),
   // Blanket, low and warm
   at(90, 65, jar(80, 52)),
-  at(110, 64, jar(60, 52)),
+  at(110, 61, jar(60, 100)),
   at(117, 67, jar(60, 20)),
 ]
 
