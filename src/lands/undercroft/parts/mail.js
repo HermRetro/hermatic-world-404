@@ -6,6 +6,7 @@ import { ring } from '../../kit/parts/finds/rings.js'
 import { toward } from '../../kit/parts/machinery.js'
 import { still } from '../../kit/paint/decor.js'
 import { brass, dim, ink, iron, wood } from '../furniture/piece.js'
+import { front } from './envelopes.js'
 import { holes, picture } from './world16.js'
 
 const R = Math.round
@@ -111,7 +112,13 @@ const desk = {
     const { addresses, returned } = it.words
     w.read({
       look: 'postcard',
-      leaves: [{ title: it.misses[it.held] ? returned : undefined, text: addresses[it.held] }],
+      leaves: [
+        {
+          title: it.misses[it.held] ? returned : undefined,
+          text: addresses[it.held],
+          ...front(it.held),
+        },
+      ],
     })
     return 'read'
   },
