@@ -88,7 +88,7 @@ const alarm = put(297, 18, {
 })
 
 // The funnel has never had a fire below it. It is a very good place to knock.
-const funnel = put(387, 16, {
+const funnel = put(387, 17, {
   id: 'funnel-top',
   word: prompts.knock,
   w: 30,

@@ -518,8 +518,7 @@ test('Puzzle 12: the thirteenth piece has a chair, and whoever takes it goes the
   )
   const took = w.time - from
   assert.ok(took > 36 && took < 44, 'forty seconds, not ' + took)
-  run('', 60, () => h.ground === deck)
-  assert.ok(colOf(h) > 390 && h.ground === deck, 'at the front, on the same deck')
+  assert.ok(colOf(h) > 390 && h.hold?.thing === deck, 'at the front, still on the same chair')
   assert.ok(w.on(land, 'round'))
   assert.equal(lineOf(land).rush, 1)
 })

@@ -75,8 +75,10 @@ const front = decor({
   h: 120,
   layer: -1,
   paint(b, w, h) {
+    // Between the two platforms is a step, short enough to jump past.
     for (const [y, long] of [
       [h - 96, 60],
+      [h - 64, 62],
       [h - 32, 76],
     ]) {
       b.line(ink, 1, y + 26, long, y + 4, 5)

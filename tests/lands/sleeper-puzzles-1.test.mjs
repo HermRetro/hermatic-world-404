@@ -311,12 +311,18 @@ test('4: sitting on the bench she goes below the bar and all the way round, and 
   assert.equal(h.ride.stance, 'sit')
   assert.ok(run('right', 60 * 60, () => !land.state.round))
   assert.ok(colOf(h) > 380, 'she comes up in front, at ' + colOf(h))
-  // Off it on to the boiler, and in at the window of the cab.
-  run('left', 400, () => h.ground && h.ground.name !== 'halt-deck' && h.y - top > 18 * 16)
-  run('', 240)
-  assert.ok(colOf(h) > 366 && colOf(h) < 397, 'she got off at ' + colOf(h))
-  Object.assign(h, place(367, 34), { vx: 0, vy: 0, ground: null })
-  run('', 10)
+  // Still seated she is taken over the funnel; behind it she gets up, drops on to the boiler and walks in at the
+  // window of the cab.
+  assert.ok(run('', 400, () => colOf(h) < 382))
+  assert.equal(h.hold?.kind, 'seat')
+  press('use')
+  run('down+jump', 4)
+  run('', 60)
+  // The window is low: she crawls.
+  run('left+down', 600, () => colOf(h) < 366)
+  run('', 30)
+  run('down+jump', 4)
+  run('', 60)
   to(363.6)
   press('use')
   run('', 10)
@@ -326,6 +332,23 @@ test('4: sitting on the bench she goes below the bar and all the way round, and 
   again(w)
   run('', 5)
   assert.ok(w.on(land, 'cab'))
+})
+
+test('4: whoever gets off in front of the funnel climbs back over it, from the bedroom too', () => {
+  const { h, run, to } = stand(393, 32)
+  for (const row of [30, 28, 25, 22, 19, 17]) {
+    // From the outer step back to the platform she jumps towards the boiler, else straight up.
+    if (row > 25) to(row > 28 ? 395 : 394.4)
+    else if (row < 25) to(391.5)
+    run('', 20)
+    for (let n = 0; n < 4 && h.y - top > row * 16; n++) {
+      run([28, 25, 17].includes(row) ? 'left+jump' : 'jump', 50)
+      run('', 20)
+    }
+    assert.ok(h.y - top <= row * 16, 'she stands on row ' + (h.y - top) / 16 + ' and not on ' + row)
+  }
+  run('left', 300, () => colOf(h) < 384)
+  assert.ok(colOf(h) < 384)
 })
 
 test('4: standing up she is left behind at the bar, and so is whoever got up again', () => {

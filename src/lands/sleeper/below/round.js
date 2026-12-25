@@ -68,6 +68,7 @@ function take(w, land, h, part) {
     u: 0,
     safe: true,
     wide: part.of === 'x',
+    seat: h.hold?.kind === 'seat' ? h.hold : null,
     stance: sits ? 'sit' : hung ? 'hang' : 'stand',
     step(hero, input) {
       if (line.rest !== null && Object.values(input).some((one) => one === true)) go(land)
@@ -97,13 +98,17 @@ function wave(w, h, trip) {
   w.noise('tick', h.x, h.y)
 }
 
-function finish(w, land, h, { part, dx, dy }) {
+function finish(w, land, h, { part, dx, dy, seat }) {
   w.set(land, 'round', true, true)
   lineOf(land).rush = 1
   land.state.round = null
   const floor = part.kind.rope && part.rope ? land.top + 12 * 16 : part.y + dy
   h.dropping = 0
   stand(w, h, { x: Math.round(xOf(land, part.of, part.col)) + dx, y: floor })
+  // Whoever sat all the way still sits, and is taken over the funnel to the cab.
+  if (!seat) return
+  h.hold = seat
+  h.ground = null
 }
 
 const kind = {

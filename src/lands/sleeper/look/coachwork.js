@@ -70,7 +70,7 @@ export const tinwork = {
   tone(x, y, up, down, across) {
     const [col, row] = [colAt(x), rowAt(y)]
     if (row >= 38) return up < 1 ? tin[0] : tin[4]
-    if (col >= 370 && row >= 16 && (row >= 25 || col >= 386))
+    if (col >= 370 && row >= 17 && (row >= 25 || col >= 386))
       return iron(x, y, up, down, across, col, row)
     const name = carriageAt(col)
     if (up === 0) return name === 'cold' ? snow[0] : tin[0]
@@ -94,7 +94,7 @@ function iron(x, y, up, down, across, col, row) {
   if (edge === 0) return up === 0 ? tin[0] : tin[4]
   if (row < 25) {
     // The funnel, with a brass lip.
-    if (row < 17) return body.dining[y % 5 < 1 ? 3 : across < 5 ? 0 : 1]
+    if (row < 18) return body.dining[y % 5 < 1 ? 3 : across < 5 ? 0 : 1]
     return across < 3 ? tin[1] : mod(y, 22) < 2 ? tin[4] : tin[across > 20 ? 3 : 2]
   }
   if (up < 3) return tin[1]

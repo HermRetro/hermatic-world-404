@@ -71,7 +71,7 @@ const outside = [
     riding(toy({ ...sandwiches, id: 'picnic', word: prompts.take, ...now }), { on: 'hill', along: 322 }),
   ),
   // The funnel is warm by itself, and an umbrella is enough.
-  at(387, 15, thermal({ id: 'funnel-steam', w: 56, h: 190, source: 'none', ...now })),
+  at(387, 16, thermal({ id: 'funnel-steam', w: 56, h: 206, source: 'none', ...now })),
   at(
     300,
     9,
