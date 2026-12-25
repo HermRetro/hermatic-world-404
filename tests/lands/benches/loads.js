@@ -1,7 +1,7 @@
 import { look } from '../../helpers/look.js'
 import { ink, rose, peach, cream } from '../../../src/art/brush.js'
 import { load } from '../../../src/lands/kit/parts/loads/load.js'
-import { upended } from '../../../src/lands/kit/parts/loads/side.js'
+import { upended } from '../../../src/lands/kit/paint/upended.js'
 import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
 import { ball } from '../../../src/lands/kit/parts/loads/ball.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
@@ -291,7 +291,7 @@ export default {
         q: pot({ id: 'two' }),
         r: pot({ id: 'three' }),
         n: pot({ id: 'pots', n: 3 }),
-        s: rest({ id: 'pedestal', style: 'pedestal', takes: 'pot', sets: 'pedestal' }),
+        s: rest({ id: 'pedestal', look: 'pedestal', takes: 'pot', sets: 'pedestal' }),
         o: ball({ id: 'ball' }),
       },
     },
@@ -360,8 +360,8 @@ export const far = {
 ========================================
       `,
       things: {
-        h: rest({ id: 'hook', style: 'hook', takes: 'cog', sets: 'hook', keep: true, back: true }),
-        s: rest({ id: 'niche', style: 'niche', takes: 'pot', sets: 'niche', keep: true }),
+        h: rest({ id: 'hook', look: 'hook', takes: 'cog', sets: 'hook', keep: true, back: true }),
+        s: rest({ id: 'niche', look: 'niche', takes: 'pot', sets: 'niche', keep: true }),
         c: crate({ id: 'native' }),
         p: plate({ id: 'far-plate', sets: 'far-plate' }),
       },

@@ -1,7 +1,7 @@
 // Sets the things of a land going, to see where they end up: gates that open, lifts that travel, levers
 // that change something elsewhere. This runs the real rules of the world, one step after the other.
 import { fits } from '../../src/lands/kit/body.js'
-import { body } from './world.mjs'
+import { body, reopen } from './world.mjs'
 import { album, bodily } from './poses.mjs'
 import { cartridges } from '../../src/lands/kit/tunes.js'
 import { wiresOf } from './specs.mjs'
@@ -22,6 +22,20 @@ export const loose = (it) => it.weight !== undefined && it.kind.lifts !== undefi
 export const weighs = (it) => /\bw\.load\(/.test(String(it.kind.step))
 /** It takes a load from her hands. */
 export const takes = (it) => it.kind.wants?.length > 2 && !loose(it)
+
+// What something is that is more than a picture: she uses it, stands on it, is stopped or moved by it, or it notices
+// what she does near it.
+const lively = [
+  ...['use', 'touch', 'hear', 'wants', 'seat', 'kindle', 'rests', 'summon'],
+  ...['box', 'floor', 'rope', 'pool', 'push', 'landed', 'bumped'],
+]
+/** It is only there to be looked at, like a lamp on a high beam. */
+export const scenery = (it) =>
+  !lively.some((hook) => it.kind[hook]) &&
+  it.weight === undefined &&
+  // A find has a name that the whole world knows it by.
+  !it.name.includes(':') &&
+  !wiresOf(it).sets.length
 
 /** Whether this is somebody with a list of things to say. For others `says` is only the word beside E. */
 const tells = (it) => Array.isArray(it.says) && it.says.length > 0
@@ -52,8 +66,10 @@ const due = (it, w, beat) =>
  * @param {any} land
  * @param {string[]} gear what she carries, by the names in world.mjs
  * @param {any} views the ground as it was seen, see views.mjs
+ * @param {{ kept?: any, change?: any }} state what the land remembers, and what is different in it now
+ * @param {{ steps: number }} tally counts the steps the world takes
  */
-export function prober(w, land, gear, views) {
+export function prober(w, land, gear, views, state, tally) {
   const found = [...w.found]
   // walker.mjs puts its own in the place of these.
   const { touching, hurt, forces, puff } = w
@@ -77,7 +93,7 @@ export function prober(w, land, gear, views) {
   function set(signals) {
     Object.assign(w, { hurt, forces, touching, puff })
     views.show(null)
-    w.restore(found)
+    reopen(w, land, { found, ...state })
     for (const name of signals) w.set(land, name, true)
   }
   // Which way up she comes to the thing she tries.
@@ -92,6 +108,7 @@ export function prober(w, land, gear, views) {
   function step(h, input) {
     w.paper = w.line = null
     w.step(h, input, dt)
+    tally.steps++
     w.noises.length = 0
   }
   const nearTo = (h) =>
@@ -175,8 +192,11 @@ export function prober(w, land, gear, views) {
     // A thing that asks for more than a push of the button is taken to be solved once she can try it, and
     // people to say in the end what they have to say.
     const open = tells(it) || !takes(it)
+    // What had no word for her where she stood is not hers to solve from there. The place of a letter says what it
+    // needs instead: whoever it is for takes that from her.
+    const answers = !told.mute || !!it.needs
     const given =
-      it.kind.use && !loose(it) && open && !lacks(it).length
+      it.kind.use && !loose(it) && open && answers && !lacks(it).length
         ? offers(it, signals).filter((name) => !told.sets.has(name) && !told.brief.has(name))
         : []
     return { ...told, given, moved: count() + views.list.length > before }

@@ -1,6 +1,8 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
-import { fits, footingAt, sense, shiftX, shiftY } from './body.js'
+import { wayOf } from './keys.js'
+import { crouch, fits, footingAt, shiftX, shiftY } from './body.js'
+import { sense } from './sense.js'
 import { size, leftOf, colOf } from './tiles.js'
 
 const climbing = 155
@@ -52,12 +54,13 @@ export function hang(w, h, input, dt) {
     h.hold = null
     h.grip = 0.22
   }
-  if (!carried(w, h) || (h.hold.thing && !ropeBy(palms) && !ropeBy(1))) return letGo()
-  const middle = h.hold.thing ? h.hold.x : leftOf(colOf(h.x)) + size / 2
+  // One that is drawn into the map may be gone when the page turns.
+  const hands = h.hold.thing ? [palms, 1] : [palms, chest, 1, -2]
+  if (!carried(w, h) || !hands.some(ropeBy)) return letGo()
   h.vx = 0
-  h.x += clamp(middle - h.x, -3, 3)
+  h.x += clamp(h.hold.x - h.x, -3, 3)
   if (input.jump) {
-    const direction = Number(!!input.right) - Number(!!input.left)
+    const direction = wayOf(input)
     h.vy = -s * (input.down ? 0 : defaultMovement.jumpSpeed * 0.9)
     h.vx = direction * 150
     if (direction) h.dir = direction
@@ -71,9 +74,11 @@ export function hang(w, h, input, dt) {
   if (way > 0 && !ropeBy(palms - 2) && !ropeBy(-2)) return
   h.vy = way * s * climbing
   h.dropping = way > 0 ? 0.05 : 0
+  const before = h.y
   shiftY(w, h, h.vy * dt)
   h.hold.travel += way * climbing * dt
-  if (way > 0 || !ropeBy(12)) stepOff(w, h, x, 0)
+  // Under a low roof her head stops her just below the top: the rest of the way she goes on her knees.
+  if (way > 0 || !ropeBy(12)) stepOff(w, h, x, way < 0 && h.y === before ? 3 : 0)
 }
 
 // Off the bottom onto the ground, or over the top onto whatever is there.
@@ -82,7 +87,11 @@ function stepOff(w, h, x, reach) {
   for (let n = 0; n <= reach; n++) {
     const y = Math.round(h.y) - s * n
     const support = footingAt(w, h, x, y)
-    if (!support || !fits(w, h, x, y)) continue
+    if (!support) continue
+    if (!fits(w, h, x, y)) {
+      if (!n || !fits(w, h, x, y, crouch)) continue
+      h.low = true
+    }
     h.y = y
     h.hold = null
     h.ground = support

@@ -22,7 +22,7 @@ import * as fallen from '../../../src/lands/kit/parts/oddities/fallen.js'
 import { gapFall, squareLamp } from '../../../src/lands/kit/parts/oddities/light.js'
 import * as shadows from '../../../src/lands/kit/parts/oddities/shadows.js'
 import * as signs from '../../../src/lands/kit/parts/oddities/signs.js'
-import * as weather from '../../../src/lands/kit/parts/oddities/weather.js'
+import * as weather from '../../../src/lands/kit/parts/oddities/stuck.js'
 
 // What docs/parts/strange.md shows, in the same words: a long hall with every example in it, below it a
 // room for each recipe, and at the bottom a hall without an end. The test holds the guide to this file.
@@ -71,8 +71,8 @@ const examples = [
 
   at(84, 15, tape({ tune: 'tide' })),
   at(90, 15, listener({ id: 'flower', tune: 'tide', sets: 'bloomed' })),
-  at(98, 15, humming({ sound: 'croak', form: 'frog', id: 'frog' })),
-  at(104, 15, chime({ id: 'bell', note: 2, sets: 'rung', stay: 6 })),
+  at(98, 15, humming({ sound: 'croak', look: 'frog', id: 'frog' })),
+  at(104, 15, chime({ id: 'bell', note: 2, sets: 'rung', seconds: 6 })),
   at(110, 15, echo({ id: 'shell' })),
   at(116, 15, sings({ id: 'glasses', order: [0, 2, 4], songs: { sung: [4, 2, 0] }, keep: true })),
 

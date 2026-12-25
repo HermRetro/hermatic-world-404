@@ -62,6 +62,10 @@ export const people = {
     ],
     cough: () =>
       row(2, 0.24, () => [grit(620, 0.1, 0.055), hit(190, 0.08, 0.05, { wave: 'triangle', to: 130 })]),
+    sip: () => [
+      breath(1500, 0.2, 0.026, { to: 2500, attack: 0.15 }),
+      { hz: 250, to: 160, duration: 0.07, gain: 0.03, attack: 0.012, delay: 0.32 },
+    ],
     kiss: () => [squeak(900, 1500, 0.05, 0.03), click(1500, 0.02)],
   },
   loud: {
@@ -82,6 +86,7 @@ export const people = {
     clap: 1.8,
     sneeze: 1.1,
     cough: 1.8,
+    sip: 1.8,
     kiss: 1.6,
   },
   same: {
@@ -97,6 +102,7 @@ export const people = {
     clap: 'handclap',
     sneeze: 'atchoo sniff',
     cough: 'ahem throat',
+    sip: 'slurp',
     kiss: 'smooch',
   },
 }

@@ -1,5 +1,6 @@
 import { airs } from '../tones.js'
-import { halo, once, poses, toward } from '../marks.js'
+import { halo, once, poses } from '../marks.js'
+import { toward } from '../../numbers.js'
 import { behindOf, groundAt } from '../stage.js'
 
 const ink = '#0f1229'
@@ -84,7 +85,6 @@ export function gardener({ grows = 4, high = 74, air = airs.dusk.mid, lamp = '#f
   return {
     act: {
       name: 'gardener',
-      visits: () => grows + 1,
       start(it) {
         it.arm = it.tilt = it.idle = 0
         it.time = 4
@@ -108,7 +108,7 @@ export function gardener({ grows = 4, high = 74, air = airs.dusk.mid, lamp = '#f
         ctx.drawImage(own(), x - (wide + 20) / 2, foot - high - 60)
         s.shine(x, foot - high, 34, lamp, 0.6)
         halo(ctx, x, foot - high, 30, lamp)
-        plant(ctx, x - 6, sill, Math.max(0, Math.min(grows, it.visits - 1)))
+        plant(ctx, x - 6, sill, Math.max(0, Math.min(grows, s.w.visits(it.land.id) - 1)))
         if (it.arm <= 0) return
         const reach = R((1 - it.arm) * 14)
         const hx = x + 5 + reach

@@ -1,20 +1,20 @@
 import { floorAt } from '../../../../trails/atlas.js'
-import { act } from '../../../stance.js'
+import { act } from '../../stance.js'
 import { hand } from '../loads/holders.js'
 import { speck } from '../../paint/raster.js'
 import { kind } from './kind.js'
 import { square } from './square.js'
-import { squares } from './list.js'
+import { listed } from './listed.js'
 import { groundAt, hop, sound } from './moves.js'
 import { enter } from './moods.js'
 
-const others = Object.keys(squares).filter((art) => art !== 'gold')
 const stride = 44
 const steps = 8
 const light = 0.4
 
 /** Whether the other sixty-three are home. */
-export const allHome = (w) => others.every((art) => w.found.has('home:' + art))
+export const allHome = (w) =>
+  Object.keys(w.squares.loose).every((art) => art === 'gold' || w.found.has('home:' + art))
 
 // Evenings are counted from noon to noon, however fast the hours go by.
 function count(it, w) {
@@ -96,6 +96,13 @@ const shy = {
   ...kind,
   always: true,
   start(it, w) {
+    const { places, last } = listed(w, 'loose', 'gold')
+    it.places ??= places
+    it.last ??= last
+    if (it.homeX === undefined) {
+      move(it, it.places[0])
+      Object.assign(it, { x: it.homeX, y: it.homeY })
+    }
     it.borne = 0
     it.stays = allHome(w)
     // Opened again after everything else is home, it is by the fire already.
@@ -124,7 +131,8 @@ const shy = {
  *
  * - `places` x of where it can be. At the first it is whenever the game is opened, at another one every
  *   evening after that, never at the same twice in a row
- * - `last` x where it stays once the other sixty-three are home. Lifted then, it stays light
+ * - `last` x where it stays once the other sixty-three are home. Lifted then, it stays light. Without these
+ *   two it knows from the list of the world where it belongs
  * - `floor(x) => y` the ground at such a place, otherwise the main trail
  *
  * `square:gold` is set the first time she lifts it, `home:gold` by `deliver(w, 'gold')` of company.js, while
@@ -133,8 +141,6 @@ const shy = {
  * @param {{ places?: number[], last?: number, floor?: (x: number) => number, id?: string }} [options]
  */
 export function gold({ floor = (x) => floorAt(x, ''), ...own } = {}) {
-  const places = own.places ?? [140, 1390, 2380, 3950, 5380, 6740, 8100, 9460]
-  const at = { x: places[0], y: floor(places[0]) }
-  const nature = { kind: shy, weight: light, loner: true, free: true, last: 40, evening: 0 }
-  return { ...square({ art: 'gold' }), ...nature, places, floor, ...at, ...own }
+  const nature = { kind: shy, weight: light, loner: true, free: true, evening: 0 }
+  return { ...square({ art: 'gold' }), ...nature, floor, ...own }
 }

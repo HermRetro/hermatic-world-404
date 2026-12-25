@@ -6,9 +6,12 @@
 //   node tools/lands/explore.mjs burrows --from left           from an opening at that edge
 //        [--each]                  and then from a floor of every room she did not get to
 //        [--gear umbrella,key]     what she has: handheld, cable, umbrella, key, fork, lens, ink, flag, or `all`
+//        [--found marsh/bell]      what she has done or found before, by its name in a save
+//        [--kept '{"t":24}']       what the land remembers (`land.kept`)
+//        [--change '{"channel":2}'] what is different in it now
 //        [--on gate,flood]         signals that are set from the beginning
 //        [--shut]                  nothing she uses does anything: only what `--on` names is open
-//        [--seconds 100]           so long it may take at most
+//        [--seconds 200]           so long it may take at most
 //        [--picture out.png]       the land with everything she reached
 //        [--bench explore]         tests/lands/benches/explore.js
 //
@@ -25,25 +28,28 @@ import { beginnings } from './beginnings.mjs'
 import { hauling, waiting } from './haul.mjs'
 import { homeward } from './homeward.mjs'
 import { report } from './journey.mjs'
+import { narrow } from './narrow.mjs'
 import { bodily, tops } from './poses.mjs'
-import { loose, prober } from './prober.mjs'
+import { loose, prober, scenery } from './prober.mjs'
 import { load, started } from './read.mjs'
 import { search } from './search.mjs'
 import { staging } from './stages.mjs'
 import { wiresOf } from './specs.mjs'
 import { viewer } from './views.mjs'
 import { ceilings, goals, stand } from './walker.mjs'
-import { gearIn, gears } from './gear.mjs'
-import { open } from './world.mjs'
+import { gearIn, gears, savedAs } from './gear.mjs'
+import { open, reopen } from './world.mjs'
 
 export { report }
 
 /**
  * `found` is what she has done or found before, by its name in a save, and `also` are more places where she
  * comes in. `deeds` are what only somebody who thinks would do: `{ at: [col, row], needs, gives }`, see through.mjs.
+ * Whoever wants an answer although the time ran out asks for it with `partly`: then `ranOut` is set, and what was
+ * not reached or cannot be left may only not have been tried.
  * @param {any} def a land
  * @param {{ from?: string | number[], also?: number[][], gear?: string[], found?: string[], on?: string[],
- *   deeds?: any[], shut?: boolean, each?: boolean, seconds?: number }} options
+ *   kept?: any, change?: any, deeds?: any[], shut?: boolean, each?: boolean, seconds?: number, partly?: boolean }} options
  */
 export function explore(
   def,
@@ -52,22 +58,28 @@ export function explore(
     also = [],
     gear = [],
     found = [],
+    kept = {},
+    change = {},
     on = [],
     deeds = [],
     shut = false,
     each = false,
-    seconds = 100,
+    seconds = 200,
+    partly = false,
   } = {},
 ) {
   const begun = spent()
   const { w, land } = open(def, gear, found)
+  reopen(w, land, { found: [...w.found], kept, change })
   const { cols, rows, owner } = land.sheet
   const count = cols * rows
 
   const views = viewer(w, land, gear.includes('handheld'))
   const stages = staging(land, views)
   const signals = new Set(on)
-  const probe = prober(w, land, gear, views)
+  // All the work in steps of the world. Unlike seconds they are the same on a busy computer.
+  const tally = { steps: 0 }
+  const probe = prober(w, land, gear, views, { kept, change }, tally)
   const late = () => spent() - begun > seconds
 
   // What she could stand, hang or swim in (1), and the middle of whatever she should come to (2).
@@ -120,6 +132,7 @@ export function explore(
     late,
     touched: (i) => goal[i] === 2,
     rode: (it) => rode.add(it),
+    tally,
   })
   const { nodes, reached, overhead, brushed } = seek
 
@@ -305,6 +318,7 @@ export function explore(
     late,
     patience: seconds / 15,
     spent,
+    tally,
   })
   const mine = (it) => met.has(it.id)
   const carry = () =>
@@ -358,10 +372,17 @@ export function explore(
     seek.wake(marks, opened)
     loads.wake(marks, opened)
   }
-  const ranOut = late()
   // Trying things out has moved them about.
   if (handled.size) arrange()
   const { lost, back } = homeward(seek, { count, late })(starts)
+  // Only now: the ways home take their time as well.
+  const ranOut = late()
+  // What there is no time for is left out, it is no reason to stop.
+  const lucky = narrow(seek, { late, starts })
+  if (ranOut && !partly)
+    throw Error(
+      def.id + ': ' + seconds + ' seconds were not enough to go everywhere, give it more (`seconds`)',
+    )
   views.show(null)
   return {
     def,
@@ -378,6 +399,8 @@ export function explore(
     goal,
     lost,
     back,
+    // Leaps that lead on only from the last pixels of the ground: `{ from, to, behind }`.
+    narrow: lucky,
     signals: [...signals],
     // Those among them that a thing only promises, and those that go off without her.
     granted,
@@ -401,9 +424,10 @@ export function explore(
         (it) => !loads.given.has(it) && ![it.sets, it.over].flat().some((name) => signals.has(name)),
       ),
     ranOut,
-    missed: land.things.filter((it) => !it.fresh && !met.has(it.id)),
+    missed: land.things.filter((it) => !it.fresh && !met.has(it.id) && !scenery(it)),
     rooms: roomsOf(def, land, got, goal),
     seconds: spent() - begun,
+    steps: tally.steps,
   }
 }
 
@@ -441,12 +465,15 @@ async function main() {
     allowPositionals: true,
     options: {
       bench: { type: 'string' },
+      change: { type: 'string', default: '{}' },
       each: { type: 'boolean' },
+      found: { type: 'string', default: '' },
       from: { type: 'string' },
       gear: { type: 'string', default: '' },
+      kept: { type: 'string', default: '{}' },
       on: { type: 'string', default: '' },
       picture: { type: 'string' },
-      seconds: { type: 'string', default: '100' },
+      seconds: { type: 'string', default: '200' },
       shut: { type: 'boolean' },
     },
   })
@@ -457,10 +484,14 @@ async function main() {
   const result = explore(def, {
     from: values.from,
     gear,
+    found: list(values.found).map(savedAs),
+    kept: JSON.parse(values.kept),
+    change: JSON.parse(values.change),
     on: list(values.on),
     shut: values.shut,
     each: values.each,
     seconds: Number(values.seconds),
+    partly: true,
   })
   const [shut] = result.blocked
   if (shut) throw Error(def.id + ': she cannot stand at ' + shut.x + ',' + shut.y)

@@ -15,8 +15,8 @@ import {
   floorUnder,
   roofOver,
   spring as settle,
-  toward,
-} from '../machinery.js'
+} from './machinery.js'
+import { toward } from '../../numbers.js'
 import { slab, tell } from './shared.js'
 
 const R = Math.round

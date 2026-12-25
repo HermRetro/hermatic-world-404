@@ -1,13 +1,11 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { chromium, firefox, webkit } from 'playwright-core'
+import { browserName, launch } from '../../tools/browser.mjs'
 import { arrive, holdClock, patience, revisit, serve, visit } from '../helpers/site.mjs'
 
 let browser
 before(async () => {
-  const engine = process.env.BROWSER ?? 'chromium'
-  const type = { chrome: chromium, chromium, firefox, webkit }[engine]
-  browser = await type.launch({ executablePath: process.env[engine.toUpperCase() + '_PATH'] })
+  browser = await launch()
 })
 after(async () => {
   await browser?.close()
@@ -18,7 +16,7 @@ async function openSite(t, width, height, dpr = 1, controlTime = false, touch = 
     viewport: { width, height },
     deviceScaleFactor: dpr,
     hasTouch: touch,
-    isMobile: touch && browser.browserType() !== firefox,
+    isMobile: touch && browserName !== 'firefox',
   })
   const errors = await serve(page)
   t.after(async () => {
@@ -239,7 +237,7 @@ test('Campfire confirmation rises and expires, stays still with reduced motion a
 })
 
 test('World 4-04 can run and jump with two independent touches', async (t) => {
-  if (browser.browserType() !== chromium) return t.skip('Multi-touch injection uses Chromium CDP')
+  if (browserName !== 'chromium') return t.skip('Multi-touch injection uses Chromium CDP')
   const page = await openSite(t, 390, 844, 2, true, true)
   await visit(page)
   const client = await page.context().newCDPSession(page)
@@ -381,6 +379,31 @@ test('A finger that slides from Down to Right crawls, and lets go of both', asyn
   await fire('pointermove', 'jump')
   assert.deepEqual(await held(), ['drop', 'jump'])
   await fire('pointerup', 'right')
+  assert.deepEqual(await held(), [])
+})
+
+test('A thumb that holds E presses Jump as well, and goes on holding E', async (t) => {
+  const page = await openSite(t, 390, 844, 2, true, true)
+  await visit(page)
+  await page.evaluate(() => window.advance())
+  const held = () =>
+    page.locator('[data-key].down').evaluateAll((all) => all.map((one) => one.dataset.key).sort())
+  const fire = (type, name) =>
+    page.locator('[data-key=' + name + ']').evaluate((target, type) => {
+      const use = document.querySelector('[data-key=use]')
+      const { x, y, width, height } = target.getBoundingClientRect()
+      use.setPointerCapture = () => {}
+      const where = { clientX: x + width / 2, clientY: y + height / 2, pointerId: 7, bubbles: true }
+      use.dispatchEvent(new PointerEvent(type, where))
+    }, type)
+  await fire('pointerdown', 'use')
+  await fire('pointermove', 'jump')
+  assert.deepEqual(await held(), ['jump', 'use'])
+  await fire('pointermove', 'use')
+  assert.deepEqual(await held(), ['use'])
+  await fire('pointermove', 'drop')
+  assert.deepEqual(await held(), ['use'], 'Down on the way to Jump is not pressed')
+  await fire('pointerup', 'jump')
   assert.deepEqual(await held(), [])
 })
 

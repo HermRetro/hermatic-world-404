@@ -50,7 +50,8 @@ It has no square of its own. `parts` are rectangles `[first column, first row, l
 | `id`                     |                     | needed if a mirror or a rule asks for it                                                                                   |
 | `parts`                  |                     | the rectangles                                                                                                             |
 | `level`                  | full                | the row the surface is level with, or `(w, land) => row`. A larger row is lower. Rooms whose floor lies above it are empty |
-| `pace`                   | `2.4`               | seconds from one level to the next, however far; 0 follows at once                                                         |
+| `period`                 | `2.4`               | seconds from one level to the next, however far; 0 follows at once                                                         |
+| `speed`                  | none                | px/s instead of `period`, so that a long way takes longer                                                                  |
 | `tone`                   | the land's          | `'moss'`, `'rust'`, `'moon'`, `'tea'` or `{ skin, glint, shallow, deep }`                                                  |
 | `wave`                   | `1`                 | 0 is a sheet of glass                                                                                                      |
 | `marks`                  | none                | rows at which the wall keeps a wet edge                                                                                    |
@@ -117,13 +118,13 @@ Draw what it hangs from yourself (the chain in the bench `water`). Keep it at le
 
 `ice: 'cold'` names a signal, or several as in `when`. While it is on, the surface freezes from both banks to the middle in `freezes` seconds and thaws the same way back. It is 8 px thick and lies level with the bank, 3 px above the water. Whoever swims there is lifted out, never caught below; a square stays open as long as somebody under a low roof is in it. `grip` 0.08: from a full run she slides about three squares. Loads slide as on stone.
 
-A sound is heard, no signal is set. Ice does not carry the turned, and a [basin](#basin) cannot freeze. Leave three open rows above the surface.
+A sound is heard, no signal is set. Ice does not carry the turned. Leave three open rows above the surface.
 
 ### `basin`
 
 `import { basin } from '../kit/parts/currents/basin.js'`
 
-A pit that fills and empties with signals, and all that floats with it. The simplest water that moves.
+A vessel of one room that fills and empties with signals, and all that floats with it. The simplest water that moves.
 
 `w` and `h` in squares are the frame. Its square is the **middle of its lowest row**, the one left of the middle if `w` is even: a pit in columns 14 to 25 (`w: 12`) stands at column 19. The squares are open in the map (`.`), not `~`, and rock inside the frame is left out. It needs walls on both sides up to the highest level.
 
@@ -135,7 +136,7 @@ A pit that fills and empties with signals, and all that floats with it. The simp
 | `low`    | `0`        | squares deep when nothing holds; 0 is dry                                                                               |
 | `speed`  | `30`       | px/s. Six squares take 4 s, three squares 2.5 s                                                                         |
 | `sets`   | none       | on while it is as deep as it can be                                                                                     |
-| `style`  | the land's | a tone as for a vessel; here it is called `style`                                                                       |
+| `tone`   | the land's | as for a vessel, like everything else a vessel takes but `parts` and `level`: `wave`, `flow`, `ice`, `ends`             |
 
 It keeps nothing. After loading it stands at once at the depth its signals ask for. Every depth it knows leaves a wet mark on the wall. If it moves out of sight the camera looks there once.
 
@@ -208,13 +209,15 @@ A flame goes from thing to thing when it comes within a few pixels. She carries 
 
 | can be lit                 | gives fire to her           | lights its neighbours     | goes out                     |
 | -------------------------- | --------------------------- | ------------------------- | ---------------------------- |
-| [`campfire`](#campfire)    | yes                         | yes, 5 px                 | never                        |
+| [`campfire`](#campfire)    | yes                         | yes, 5 px                 | while water stands over it   |
 | [`brazier`](#brazier)      | yes                         | yes, 7 px                 | under water, after `seconds` |
 | [`wick`](#wick)            | no                          | at its last corner, 14 px | when it has burnt down       |
 | [`burnable`](#burnable)    | no                          | yes, 9 px                 | when it is gone              |
 | [`lantern`](#lantern)      | no                          | no                        | under water                  |
 | [`taper`](life.md#taper)   | no                          | yes, 4 px                 | by the wind of bats          |
 | `lamp({ look: 'candle' })` | no, it cannot be lit either | no                        | by its signal                |
+
+Water puts out a fire that it covers. One that was lit for good, a campfire or a brazier with `keep`, is only covered: it gives no flame, no light and no rest meanwhile, and burns again once the water has fallen. A fuse burns under water too.
 
 Fire never hurts her. Rain, wind and falling water put out none of these.
 
@@ -232,7 +235,7 @@ It goes out when she swims (wading does no harm), in [falling water](#pour) with
 
 `import { campfire } from '../kit/parts/fire/campfire.js'`
 
-Where she rests. It lights by itself when she comes near on foot, is hers from then on, and the game goes on from here. It never goes out.
+Where she rests. It lights by itself when she comes near on foot, is hers from then on, and the game goes on from here. It is never lit twice.
 
 24 by 24 px, on the ground, its square is the one it stands in; its stones follow a slope. Keep two open squares beside it to sit down.
 
@@ -248,7 +251,7 @@ It is saved as `fire:<land>-<n>`, sets `w.rest`, returns the event `camp`, and s
 at(4, 5, campfire({ n: 1 }))
 ```
 
-She [lets the hours go by](#waiting-by-a-fire-or-a-bed) here. Its light is hot and reaches 84 px. It does not know water: never put it where a level may rise, it burns on below. A cold campfire is no puzzle to be stuck at, for it is only a place to rest; a fire that opens something is a [brazier](#brazier).
+She [lets the hours go by](#waiting-by-a-fire-or-a-bed) here. Its light is hot and reaches 84 px. Under water she cannot rest at it, so do not put the only one where a level may rise. A cold campfire is no puzzle to be stuck at, for it is only a place to rest; a fire that opens something is a [brazier](#brazier).
 
 ### `brazier`
 
@@ -269,7 +272,7 @@ Counted from the lowest open row, a torch in that row or up to two rows above is
 | `sets`    | none       | on while it burns                                                                          |
 | `lit`     | `false`    | burns from the start                                                                       |
 | `seconds` | for ever   | burns so long, the flame sinks as it runs out. Passing by with a flame makes it full again |
-| `keep`    | `false`    | lit once, lit for good, the signal too                                                     |
+| `keep`    | `false`    | lit once, its signal is on for good, and without `seconds` the fire too                    |
 | `look`    | `'basket'` |                                                                                            |
 
 ```js
@@ -278,7 +281,7 @@ at(20, 5, brazier({ id: 'b', sets: 'b', keep: true, look: 'bowl' })),
 at(28, 4, brazier({ id: 'c', sets: 'c', keep: true, look: 'torch' })),
 ```
 
-It throws 96 px of hot light. Without `keep` it goes out again when she has been more than 900 px away for two seconds, and when a game is loaded. Give each its own signal: each one that goes out switches it off, although the other still burns. With `lit: true, seconds: 6` it burns out once and then has to be lit by hand. Do not give `keep` and `seconds` together: it goes out, forgets the signal, and burns again after loading.
+It throws 96 px of hot light. Without `keep` it goes out again when she has been more than 900 px away for two seconds, and when a game is loaded. Give each its own signal: each one that goes out switches it off, although the other still burns. With `lit: true, seconds: 6` it burns out and then has to be lit by hand, until she has been away. With `keep` and `seconds` together the flame burns down and the signal stays, also after loading.
 
 ### `wick`
 
@@ -288,12 +291,12 @@ A fuse. Wherever a flame comes near it, it burns both ways and lights what stand
 
 `path` is a list of corners in squares, `[right, down]`, counted from its own square; up is negative and halves are allowed. `[0, 0]` is the ground under the middle of its square. Straight pieces only, along the back wall or the floor.
 
-| option  | default |                                                              |
-| ------- | ------- | ------------------------------------------------------------ |
-| `path`  |         | at least two corners                                         |
-| `sets`  | none    | on when the flame comes to the **last** corner, and stays on |
-| `speed` | `110`   | px/s. She runs 196                                           |
-| `keep`  | `false` | burnt for good, the signal too                               |
+| option  | default |                                                |
+| ------- | ------- | ---------------------------------------------- |
+| `path`  |         | at least two corners                           |
+| `sets`  | none    | on when the flame comes to the **last** corner |
+| `speed` | `110`   | px/s. She runs 196                             |
+| `keep`  | `false` | burnt for good, the signal too                 |
 
 At the last corner it calls `pop` and lights everything within 14 px of a point 6 px above it. To light a torch, end the path at the upper edge of the torch's own square, as here: the torch at row 5, the path five squares above the floor row 10.
 
@@ -302,7 +305,7 @@ at(12, 9, wick({ id: 'fuse', path: [[0, 0], [6, 0], [6, -5], [14, -5]], keep: tr
 at(26, 5, brazier({ id: 'high', look: 'torch', sets: 'high', keep: true })),
 ```
 
-**It burns only once**, also without `keep`; only loading a game gives it back. So it must never be able to burn in vain: what it lights needs `keep`, or be lit some other way as well. Water does not stop it. She must reach some part of it: at most two squares above a floor.
+**It burns only once.** Without `keep` a new one hangs there, and its signal is off again, once she has been more than 900 px away for two seconds, or a game was loaded. While she stays it cannot be lit again, so what it lights needs `keep`, or be lit some other way as well. Water does not stop it. She must reach some part of it: at most two squares above a floor.
 
 ### `burnable`
 
@@ -379,7 +382,7 @@ A number from 0 to 1 on a room, or on the land for all rooms that say nothing: `
 
 It is asked for the room she stands in and holds for the whole picture, and it takes about a second to come or go. So two rooms beside each other should not be 0 and 1. The hour and the weather change nothing about it. `w.dark` is how dark it is around her right now. Darkness hides, it does not stop: she can walk through all of it, and thorns in the dark are a mean trick.
 
-A room that gets brighter with a signal: `dark: (w) => (w.on(null, 'mines/lamp') ? 0.3 : 0.9)`. The function gets no land, so write the name of the signal in full.
+A room that gets brighter with a signal: `dark: (w) => (w.on(null, 'mines/lamp') ? 0.3 : 0.9)`. The function gets no land, so write the name of the signal in full. `look.dark` gives the dark another colour than black, `'#1a2350'` for a blue night over pale ground: half of it is then enough.
 
 ### `lamp`
 
@@ -506,7 +509,7 @@ sky: (w) => (w.hour() >= 22 ? null : { hour: 18.5, fog: 1 }),
 
 It is asked every step: keep it cheap, no lists, no search. To give single rooms a sky, ask `w.hero.x` and `w.hero.y`. Inside it `w.hour()` and `w.weather()` answer without its own values. It comes and goes within 1.5 s, and fills the whole picture, also what is seen of the land next door.
 
-Rain, snow and fog are only painted where open air (`:`) reaches up to the sky without rock or boards between, and only in a land whose upper edge lies above the old road. A land above another keeps the rain from it. Drops end at ground, boards and `~`, but fall through the water of a basin or a vessel down to its floor. A thing that is a roof does not count. In a cave a `sky` with rain changes the word and the sound, but no drop falls: for dripping rooms take [`pour`](#pour). The weather wets nothing, fills nothing and puts out nothing, unless a part asks `w.weather()`.
+Rain, snow and fog are only painted where open air (`:`) reaches up to the sky without rock or boards between, and only in a land whose upper edge lies above the old road. A land above another keeps the rain from it. Drops end at ground, boards and water, also on that of a basin or a vessel, as high as it stands. A thing that is a roof does not count. In a cave a `sky` with rain changes the word and the sound, but no drop falls: for dripping rooms take [`pour`](#pour). The weather wets nothing, fills nothing and puts out nothing, unless a part asks `w.weather()`.
 
 ### `w.sky`
 
@@ -526,7 +529,7 @@ What has the last word: the place's `sky`, then the order, then the flag (`land.
 
 ### `beat`
 
-`beat: (w, land) => …` in the definition of a land. At 4:04 every night the lands stand still for 0.6 s; only she can move. Each raised land may do one small thing then: move a chair, count a visit. It is called once a night, never while hours fly past. The event for the game is `hour:404`. `w.stopped` is how many seconds longer all stands still.
+`beat: (w, land) => …` in the definition of a land. At 4:04 every night everything stands still for 0.6 s, the clock and the old road too; only she can move. With reduced motion only the light stands, for a second. Each raised land may do one small thing then: move a chair, count a visit. A kind with `beat(it, w)` is called when the beat is over, if it is awake and she is not indoors: then it can sound or move. Both are called once a night, never while hours fly past. The event for the game is `hour:404`. `w.stopped` is how many seconds longer all stands still.
 
 ```js
 // room hours
@@ -548,7 +551,7 @@ const bed = {
 }
 ```
 
-Orders of weather go on in real seconds meanwhile. Nothing in the game tells her about Up: the first room that needs it has to say so.
+Orders of weather go on in real seconds meanwhile. The first time she sits at such a place the key Up stands over her with a small sun going round it, until she has held it for a second once (`known:hours` in the save). No room has to say it.
 
 ### What the hour changes
 
@@ -560,17 +563,17 @@ Not by itself: lamps, fires, water, gates, animals of the lands, `dark`. Give th
 
 `w.reduced` is true if the player wants less motion. Rules stay the same for everybody; only pictures change. All `t` of the painters stand at 0 then.
 
-|           | what is different                                                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| water     | the surface stands still. **A level still glides.** If that is too much for a whole hall, let `level` step through a few rows with `pace: 0` |
-| two sides | no roll, she is simply the other way up                                                                                                      |
-| ice       | no splinters                                                                                                                                 |
-| pour      | fewer drops                                                                                                                                  |
-| mirror    | pieces of a broken picture lie still                                                                                                         |
-| fires     | the flame stands, no sparks                                                                                                                  |
-| lamps     | hanging ones do not swing, `faulty` never stutters; the firefly drifts slowly                                                                |
-| window    | the reader turns no page, the cat's tail is still                                                                                            |
-| weather   | fronts, rain and snow go on; no lightning, no falling stars                                                                                  |
+|           | what is different                                                                                                                                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| water     | the surface stands still, and no bubbles rise where it comes in. **A level still glides**, in a vessel and a basin, for she swims on it. If that is too much for a whole hall, let `level` step through a few rows with `period: 0` |
+| two sides | no roll, she is simply the other way up                                                                                                                                                                                             |
+| ice       | no splinters                                                                                                                                                                                                                        |
+| pour      | fewer drops                                                                                                                                                                                                                         |
+| mirror    | pieces of a broken picture lie still                                                                                                                                                                                                |
+| fires     | the flame stands, no sparks                                                                                                                                                                                                         |
+| lamps     | hanging ones do not swing, `faulty` never stutters; the firefly drifts slowly                                                                                                                                                       |
+| window    | the reader turns no page, the cat's tail is still                                                                                                                                                                                   |
+| weather   | fronts, rain and snow go on; no lightning, no falling stars                                                                                                                                                                         |
 
 A part of your own: `const t0 = w.reduced ? 0 : t`, no flicker, no shaking, and never a hint that only motion gives.
 

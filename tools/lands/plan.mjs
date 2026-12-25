@@ -26,8 +26,10 @@ import {
   veil,
   hidden,
   nothing,
+  size,
+  wide,
+  tall,
 } from '../../src/lands/kit/tiles.js'
-import { size, wide, tall } from '../../src/lands/kit/tiles.js'
 import { left, right, floorAt, paths, shafts, regions, regionAt } from '../../src/trails/atlas.js'
 import { load, loadAll, plansOf, started } from './read.mjs'
 import { check } from './check.mjs'

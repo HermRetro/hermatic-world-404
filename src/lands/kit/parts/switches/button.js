@@ -1,5 +1,7 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
-import { looks, sheet, shelf, bar, pilot, toward } from '../machinery.js'
+import { looks, sheet, shelf, bar, pilot } from '../movers/machinery.js'
+import { toward } from '../../numbers.js'
+import { prompts } from '../../../words.js'
 
 const mint = '#86ffdc'
 const R = Math.round
@@ -25,12 +27,13 @@ const clockFace = shelf((style) =>
 
 const buttonKind = {
   always: true,
+  runsOn: true,
   start(it, w) {
     it.on = !!w.on(it.land, it.sets)
     it.left = it.on ? it.seconds : 0
     it.pressed = it.on ? 1 : 0
   },
-  prompt: (it) => (it.on && it.keep ? null : 'Push'),
+  prompt: (it) => (it.on && it.keep ? null : prompts.push),
   use(it, w) {
     it.on = true
     it.left = it.seconds

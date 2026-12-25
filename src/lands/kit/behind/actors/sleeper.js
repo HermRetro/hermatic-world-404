@@ -1,5 +1,6 @@
 import { airs } from '../tones.js'
-import { limb, poses, toward } from '../marks.js'
+import { limb, poses } from '../marks.js'
+import { toward } from '../../numbers.js'
 import { behindOf } from '../stage.js'
 
 const S = Math.sin

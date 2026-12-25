@@ -270,6 +270,8 @@ function flow(rows, sway, rise) {
       rows[y][pad + x] = x - lock > 3 && y + down < 21 ? K : value
     }
   }
+  // Nothing of it stays behind on her shoulder.
+  if (rise > 3) rows[22].fill(0, pad + 15)
   return rows
 }
 
@@ -322,7 +324,9 @@ export function figure(pose) {
   if (stride) {
     lay(sheet, strides[stride[0]][stride[1]].sheet)
     if (worn.body) layer(sheet, (put) => worn.body(put, pose))
-    if (worn.body) crown()
+    // Running and jumping she has the head of the drawing, unless something hides or moves it.
+    if (pose.rise) loose(sheet, crownAt)
+    if (worn.body || pose.rise) crown()
   } else {
     const body = trunks[trunk]
     const [back, front] = [false, true].map((before) => legs.filter((leg) => !!leg.before === before))
@@ -341,6 +345,12 @@ export function figure(pose) {
   if (sheetAt) layer(sheet, (put) => stamp(put, paper, ...sheetAt))
   for (const arm of arms) if (!arm.behind) layer(sheet, (put) => sleeve(put, arm, worn.sleeve))
   return sheet
+}
+
+// Takes the ends of her hair out of a drawing, so that they can be somewhere else.
+function loose(sheet, [x, y]) {
+  for (let j = 17; j < 23; j++)
+    sheet.fill(0, (top + y + j) * side + left + x + 16, (top + y + j) * side + left + x + 28)
 }
 
 function lay(sheet, over) {

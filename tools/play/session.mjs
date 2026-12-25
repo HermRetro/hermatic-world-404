@@ -14,7 +14,7 @@ import { readFileSync, rmSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { foundOf, gearIn } from '../lands/gear.mjs'
 import { open } from './game.mjs'
-import { doorOf } from './play.mjs'
+import { doorOf, taken } from './play.mjs'
 
 /** Answers play.mjs until it says good-bye, or nobody has called for a while. */
 async function listen(name, game, idle) {
@@ -27,6 +27,7 @@ async function listen(name, game, idle) {
       return { ...told, picture: picture.toString('base64') }
     },
     keep: () => game.keep(),
+    there: async () => ({}),
     end: async () => ({}),
   }
   let last = Date.now()
@@ -67,6 +68,7 @@ const { values, positionals } = parseArgs({
 })
 const [name] = positionals
 if (!name) throw Error('node tools/play/session.mjs <name>')
+if (await taken(name)) throw Error('Somebody plays as ' + name + ' here already. Take another name')
 if (values.land && !values.at) throw Error('Where in ' + values.land + '? --at=<x>,<y>')
 const [x, y] = (values.at ?? '').split(',').map(Number)
 const [width, height] = values.size.split('x').map(Number)

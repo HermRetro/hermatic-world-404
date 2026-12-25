@@ -1,8 +1,9 @@
 import * as art from './art.js'
-import { ride } from '../../ride.js'
+import { ride } from './ride.js'
 import { along, facing } from './rails.js'
 import { ink, red, rose, peach, cream } from '../../../../art/brush.js'
 import { wood, iron, brass } from './art.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const water = ['#a5f3ee', '#5fb7c6', '#2f7f97']
@@ -91,8 +92,8 @@ export const slide = ride({
   h: 30,
   rooted: true,
   oneway: true,
-  word: 'Slide',
-  up: 'Climb',
+  word: prompts.slide,
+  up: prompts.climb,
   stance: 'sit',
   seat: { y: 1 },
   pull: 1.1,
@@ -154,8 +155,8 @@ export const flume = ride({
   w: 46,
   h: 22,
   oneway: true,
-  word: 'Sit on',
-  call: 'Ring',
+  word: prompts.sitOn,
+  call: prompts.ring,
   stance: 'sit',
   seat: { x: 2, y: 12 },
   deck: { half: 20, up: 14 },

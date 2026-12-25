@@ -14,6 +14,7 @@ const sitting = 2
 const leaving = 3
 
 const kind = animal('flock', {
+  leave: (it, w) => it.sets && w.set(it.land, it.sets, false),
   layer: 4,
   // They never stop in the air. What sits looks up by itself.
   holds: () => false,

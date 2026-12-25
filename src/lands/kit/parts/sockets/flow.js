@@ -1,5 +1,5 @@
 import { emit } from '../../../../lighting/lights.js'
-import { mouthX, mouthY, lengthOf, pace } from '../../gear/cable.js'
+import { mouthX, mouthY, lengthOf, pace } from '../../gear/plugs.js'
 import { pipe } from './pipe.js'
 
 // Current from a battery reaches this many sockets on. It counts its steps, so
@@ -99,6 +99,16 @@ export const jack = {
     // Lamps and wheels need a moment to come up and to die down.
     it.warm += ((it.fed || it.charge === 'power' ? 1 : 0) - it.warm) * Math.min(1, dt * 7)
     it.look.step?.(it, w, dt)
+  },
+  // No current comes through it any more, and she does not hang from it.
+  leave(it, w) {
+    w.gear.tools.cable.strain(it)
+    it.sent.length = 0
+    it.hops = Infinity
+    it.live = false
+    it.charge = null
+    if (it.sets && it.fed && !it.keeps) w.set(it.land, it.sets, false)
+    it.fed &&= !!it.keeps
   },
   hear(it, w, sound) {
     if (sound.by?.kind === jack || sound.by?.kind === overhead) return

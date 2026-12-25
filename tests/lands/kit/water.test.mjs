@@ -3,10 +3,18 @@ import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/water.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
+import { at } from '../../../src/lands/kit/place.js'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { basin } from '../../../src/lands/kit/parts/currents/basin.js'
+import { vessel } from '../../../src/lands/kit/parts/water/vessel.js'
+import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
+import { lane } from '../../helpers/lane.mjs'
 import { doubled } from '../../../src/lands/kit/paint/flood.js'
 import { air } from '../../../src/lands/kit/tiles.js'
+import { skyline } from '../../../src/nature/shelter.js'
+import { look } from '../../helpers/look.js'
 import { waters } from '../../../src/lands/kit/paint/water.js'
-import { windAt } from '../../../src/lands/kit/parts/winds.js'
+import { windAt } from '../../../src/lands/kit/parts/currents/winds.js'
 
 const [left, top] = bench.at
 const square = 16
@@ -69,6 +77,81 @@ test('A load floats up and down with its water', () => {
   run('', 500)
   assert.ok(raft.wet)
   assert.ok(Math.abs(raft.y - thing('left').level - draught) < 4)
+})
+
+/** A bare pit twelve squares deep with her and a crate floating in it. */
+function pit(water) {
+  const game = lane((col, row) => (row > 19 ? '=' : '.'), {
+    cols: 40,
+    col: 12,
+    things: [at(19, 19, water), at(24, 19, crate({ id: 'crate' }))],
+  })
+  game.run('', 240)
+  return game
+}
+/** How far she and the crate get from where they lie in the water while it moves. */
+function heaves({ h, run, thing }) {
+  const [water, box] = [thing('water'), thing('crate')]
+  const depths = () => [h.y - water.level, box.y - water.level]
+  const rest = depths()
+  const most = [0, 0]
+  let n = 0
+  run('', 900, () => {
+    for (const [i, deep] of depths().entries()) most[i] = Math.max(most[i], Math.abs(deep - rest[i]))
+    return n++ > 5 && water.part === 1
+  })
+  return most
+}
+
+for (const [name, water] of Object.entries({
+  'a basin': basin({ id: 'water', w: 38, h: 12, low: 3, when: 'tap', speed: 60 }),
+  'a vessel': vessel({
+    id: 'water',
+    parts: [[1, 8, 38, 19]],
+    level: (w, land) => (w.on(land, 'tap') ? 8 : 17),
+    speed: 60,
+  }),
+}))
+  test(
+    'Whoever swims at the surface of ' + name + ' and what floats there goes up and down with it',
+    () => {
+      const game = pit(water)
+      const { h, w, land, thing } = game
+      assert.ok(h.swimming && thing('crate').wet)
+      const { level } = thing('water')
+      for (const on of [true, false]) {
+        w.set(land, 'tap', on)
+        const [hers, its] = heaves(game)
+        assert.ok(hers < 1, 'she: ' + hers)
+        assert.ok(its < 4, 'the crate: ' + its)
+        assert.equal(thing('water').level, on ? level - 9 * square : level)
+      }
+    },
+  )
+
+test('A basin that is built into a piece takes its water along', () => {
+  const map = ['=......=', '=......=', '=..b...=', '========']
+  const things = { b: basin({ id: 'water', w: 6, h: 3 }) }
+  const { run, thing, w } = lane((col, row) => (row > 19 ? '=' : '.'), {
+    things: piece({ id: 'tray', corner: [30, 6], map, things }),
+  })
+  const tray = thing('tray')
+  const pool = () => {
+    const [{ left, top: high, right, bottom }] = w.poolsOf(thing('water'))
+    return [left - tray.x, high - tray.y, right - tray.x, bottom - tray.y].join()
+  }
+  const before = pool()
+  assert.equal(before, '-48,-61,48,-16')
+  for (let n = 0; n < 60; n++) {
+    tray.go(tray.x + 1, tray.y + 0.5)
+    run('')
+  }
+  assert.equal(pool(), before)
+})
+
+test('Waters say what their options are called now', () => {
+  assert.throws(() => vessel({ parts: [], pace: 2 }), /pace is called period/)
+  assert.throws(() => basin({ w: 4, h: 2, style: 'moss' }), /style is called tone/)
 })
 
 test('A vessel is empty where its floor is above the surface', () => {
@@ -296,6 +379,31 @@ test('The mirror breaks where something falls into it, for a while', () => {
   assert.equal(mirror.ripples.length, 0)
 })
 
+test('Whatever lies on the mirror is cut to where the water is open', () => {
+  const { thing, w, run } = start(104, 88)
+  run('', 60)
+  const it = thing('mirror')
+  const [stack, laid] = [[], []]
+  let [path, cut] = [[], null]
+  const own = {
+    save: () => stack.push(cut),
+    restore: () => (cut = stack.pop()),
+    beginPath: () => (path = []),
+    rect: (...box) => path.push(box),
+    clip: () => (cut = path),
+    drawImage: (_, ...box) => laid.push(['copy', cut, box.slice(4)]),
+    fillRect: (...box) => laid.push(['dash', cut, box]),
+    getTransform: () => ({ e: 0, f: 0 }),
+  }
+  const ctx = new Proxy(own, { get: (_, name) => own[name], set: () => true })
+  const whole = { left: it.left, right: it.right, deep: it.deep, whole: it.deep }
+  it.kind.over({ ...it, sheet: {}, shine: [], view: whole }, { ctx }, w, w.time)
+  assert.ok(laid.some(([what]) => what === 'dash'))
+  assert.ok(laid.every(([, among]) => among?.length > 0))
+  for (const [x, y, wide, tall] of laid[0][1])
+    assert.ok(!w.plane.filled(x + wide / 2, y + 1, y + Math.max(2, tall - 8)), [x, y, wide, tall].join())
+})
+
 test('A lamp has a double in the mirror only where the water shows it, and never inside the rock', () => {
   const { thing, run, w } = start(94, 88)
   run('', 2)
@@ -310,6 +418,30 @@ test('A lamp has a double in the mirror only where the water shows it, and never
 })
 
 // ---- Falling water, air and rain
+
+test('Rain ends on the water of a basin, as high as it stands, and not on its floor', () => {
+  const high = -3196
+  const map = [...Array(16).fill(':'.repeat(40)), ...Array(4).fill('#'.repeat(40))].join('\n')
+  const level = (w, land) => (land.kept.low ? 14 : 11)
+  const { w, land, run } = open(
+    {
+      id: 'wet',
+      at: [48000, high],
+      look,
+      kept: { low: false },
+      rooms: [{ at: [0, 0], map }],
+      things: [vessel({ id: 'tub', parts: [[10, 9, 20, 15]], level })],
+    },
+    { x: 48040, y: high + 16 * square },
+  )
+  run('', 2)
+  const view = { ox: 48000, oy: high, W: 640, H: 320 }
+  const at = (col) => skyline()(w, view, 0)(48000 + col * square + 8)
+  const [skin] = w.poolsOf(land.things[0])
+  assert.deepEqual(at(5), { y: high + 16 * square, wet: false })
+  assert.deepEqual(at(15), { y: skin.level ?? skin.top, wet: true })
+  assert.ok(at(15).y < high + 12 * square)
+})
 
 test('Falling water goes down with the surface it lands on', () => {
   const { land, run, thing } = start(30, 110)
@@ -364,6 +496,7 @@ test('The wind of a fan can be asked for like any other', () => {
 test('Rain asks whether anything is above a place', () => {
   const { w } = start(8, 116)
   assert.ok(w.sheltered(left + 5 * square, top + 115 * square), 'in a cave')
+  w.boxes.length = 0
   Object.assign(w.plane, { bitsAt: () => air, filled: () => false })
   assert.ok(!w.sheltered(left + 5 * square, top + 115 * square), 'under the sky')
 })

@@ -37,13 +37,13 @@ export function homeward(seek, { count, late }) {
         .filter((one) => one.near >= 0)
         .sort((a, b) => a.near - b.near)
         .map((one) => one.node)
-    const attempt = (list, tried, how, far) => {
+    const attempt = (list, tried, how) => {
       for (const node of list) {
         if (home[node.n]) continue
         if (late()) return
         node[tried] = true
         const before = nodes.length
-        seek.expand(node.n, how, far)
+        seek.expand(node.n, how)
         for (let n = before; n < nodes.length; n++) {
           seek.expand(n, seek.legs.stroll)
           connect(n)
@@ -53,11 +53,11 @@ export function homeward(seek, { count, late }) {
     }
     // Every leap may lead to a new place, from which the next one gets her home.
     const all = (tried, how, far = false) => {
-      for (let list; !late() && (list = waiting(tried, far)).length;) attempt(list, tried, how, far)
+      for (let list; !late() && (list = waiting(tried, far)).length;) attempt(list, tried, how)
     }
     all('leapt', seek.leap)
     if (seek.umbrella) all('glided', seek.legs.glide, true)
-    attempt(waiting('insisted', false).slice(0, seek.patience * 3), 'insisted', seek.leapHard, false)
+    attempt(waiting('insisted', false).slice(0, seek.patience * 3), 'insisted', seek.leapHard)
     // Behind the place that took some insisting there may be a whole cellar that only needs a hop.
     all('leapt', seek.leap)
     return nodes.filter((node) => !home[node.n])

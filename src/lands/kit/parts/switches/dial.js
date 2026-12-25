@@ -1,6 +1,8 @@
 import { ink, peach } from '../../../../art/brush.js'
-import { looks, sheet, shelf, pilot, casing, toward } from '../machinery.js'
+import { looks, sheet, shelf, pilot, casing } from '../movers/machinery.js'
+import { toward } from '../../numbers.js'
 import { picture } from './pictures.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -40,7 +42,7 @@ const dialKind = {
     it.at = it.face
     announce(it, w)
   },
-  prompt: (it, w) => (it.keep && it.sets && w.on(it.land, it.sets) ? null : 'Turn'),
+  prompt: (it, w) => (it.keep && it.sets && w.on(it.land, it.sets) ? null : prompts.turn),
   use(it, w) {
     it.face = (it.face + 1) % it.faces.length
     if (it.at > it.face) it.at -= it.faces.length

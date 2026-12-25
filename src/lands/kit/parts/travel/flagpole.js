@@ -1,8 +1,9 @@
 import { ink, plum, violet, peach, cream } from '../../../../art/brush.js'
 import { brass, iron } from '../rides/art.js'
 import { attend, entry, send } from './car.js'
-import { balloon } from './balloon.js'
+import { ferryBalloon } from './ferry-balloon.js'
 import { opened } from './stops.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const [wide, tall] = [28, 18]
@@ -43,7 +44,7 @@ const kind = {
   },
   prompt(it, w) {
     if (it.car || it.flown !== null || !has(w)) return null
-    return opened(w, entry(it, w)) ? 'Raise the flag' : null
+    return opened(w, entry(it, w)) ? prompts.raiseFlag : null
   },
   wants: (it, w) => kind.prompt(it, w),
   use(it, w) {
@@ -64,7 +65,7 @@ const kind = {
       w.call('flap', it.x, it.y - it.h, it, 200)
     }
     // Up there somebody has to see it first.
-    if (!it.car && before < hoist + looking && it.flown >= hoist + looking) send(balloon, it, w)
+    if (!it.car && before < hoist + looking && it.flown >= hoist + looking) send(ferryBalloon, it, w)
     // She takes her flag back as soon as the basket is hers, or once it has gone without her.
     if (it.flown > hoist + looking + 1 && (!it.car || it.car.trip || it.car.mode === 'leaves')) {
       it.flown = null

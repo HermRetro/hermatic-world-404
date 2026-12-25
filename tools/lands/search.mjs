@@ -40,15 +40,16 @@ const beside = [-1, 0, 1].flatMap((dr) => [-1, 0, 1].map((dc) => [dc, dr])).filt
  * @param {any} w
  * @param {any} land
  * @param {{ scene: any, gear?: string[], load?: any, missing: (i: number, turned: boolean) => boolean,
- *   touched?: (i: number) => boolean, rode?: (it: any) => void, late: () => boolean, far?: ((node: any) => number) | null }} on
+ *   touched?: (i: number) => boolean, rode?: (it: any) => void, late: () => boolean, far?: ((node: any) => number) | null,
+ *   tally: { steps: number } }} on
  *   `scene` holds the pictures of the land and `enter`; `missing(i)` says whether a square is still worth a leap,
  *   `touched(i)` whether it is the middle of a thing; `rode` hears of everything that has carried her;
- *   `late` ends it; `far` lets it go first where that is least
+ *   `late` ends it; `far` lets it go first where that is least; `tally` counts the steps she takes
  */
 export function search(
   w,
   land,
-  { scene, gear = [], load = null, missing, late, touched, rode, far: gap = null },
+  { scene, gear = [], load = null, missing, late, touched, rode, far: gap = null, tally },
 ) {
   const { cols, rows, owner } = land.sheet
   const { col0, row0 } = land
@@ -61,9 +62,13 @@ export function search(
   const known = new Int32Array(count * 6).fill(-1)
   const nodes = []
   const links = []
+  // The same without what she only reached from the last pixels of the ground.
+  const sure = []
   // Where she leaves the land, one place for every stretch of its edge.
   const ways = new Map()
   let self = -1
+  // Nothing new counts any more, she only looks at how she gets to what is known.
+  let settled = false
   let stage = null
   let fresh = []
   const later = []
@@ -76,7 +81,9 @@ export function search(
     return owner[r * cols + c] < 0 ? -1 : r * cols + c
   }
   const link = (n) => {
-    if (self >= 0 && n >= 0) links[self].add(n)
+    if (self < 0 || n < 0) return
+    links[self].add(n)
+    if (!legs.onBrink()) sure[self].add(n)
   }
   // Whole pixels. Rounded up, a place in the water or on a rope could lie in the square she has just come from,
   // and she would never get any further.
@@ -104,6 +111,7 @@ export function search(
       link(known[key])
       return { n: known[key], known: true }
     }
+    if (settled) return { n: -1, known: true }
     const n = nodes.length
     known[key] = n
     ;(h.turned && kind === stand ? overhead : reached)[i] = 1
@@ -120,6 +128,7 @@ export function search(
       ...held(kind, h),
     })
     links.push(new Set())
+    sure.push(new Set())
     if (nodes[n].ride) rode?.(nodes[n].ride)
     fresh.push(n)
     return { n, known: false }
@@ -154,13 +163,17 @@ export function search(
       (it) => Math.abs(it.x - h.x) < it.w / 2 + 700 && Math.abs(it.y - it.h / 2 - h.y) < it.h / 2 + 700,
     )
   }
+  // Answers with the square of her feet, `count` further on where she walks under the roof.
   function brush(h) {
+    tally.steps++
     const s = h.turned ? -1 : 1
     for (const up of [1, 18, 33]) {
       const i = indexAt(h.x, h.y - s * up)
       if (i >= 0) brushed[i] = 1
       else if (up === 18) leave(h)
     }
+    const feet = indexAt(h.x, h.y - s)
+    return feet < 0 ? -1 : h.turned ? feet + count : feet
   }
   const legs = walker(w, land, {
     meet,
@@ -226,25 +239,40 @@ export function search(
     near(at)
   }
 
-  function expand(n, how, far = false) {
+  // Whether she would find everything on her way as it was in another picture. What varies is marked with a square
+  // around it, so what her body goes through is all there is to compare.
+  function same(squares, { varied }, { varied: other }) {
+    for (const square of squares) {
+      const up = square >= count ? cols : -cols
+      for (let k = 0, i = square % count; k < 3; k++, i += up) if (varied[i] !== other[i]) return false
+    }
+    return true
+  }
+
+  function expand(n, how) {
     const node = nodes[n]
     self = n
-    const seen = new Set()
+    // The pictures she has tried it in, with the squares she came through there.
+    const tried = []
+    const seats = new Set()
+    const here = node.turned ? node.i + count : node.i
     const seated = (one) => node.ride && one.poses.get(node.ride.id) === node.seat
     // What carries her is where she met it, first of all.
     const { stages } = scene
     const own = node.ride ? stages.find(seated) : null
     for (const one of own ? [own, ...stages] : stages) {
-      // Only where something near her is different is a picture worth another try.
-      let sum = 0
-      for (const i of envelope(node, far)) sum = (Math.imul(sum, 31) + one.varied[i % count]) | 0
-      if (seen.has(sum) || (one.n && !sum && one !== own)) continue
-      seen.add(sum)
-      if (node.ride && !seated(one)) carry(node, one)
-      else {
-        enter(one, node)
-        how(node)
+      if (node.ride && !seated(one)) {
+        const seat = one.poses.get(node.ride.id)
+        if (!seats.has(seat)) carry(node, one)
+        seats.add(seat)
+        continue
       }
+      // Only where something is different on her way does she get anywhere else.
+      if (tried.some((was) => same(was.squares, was.one, one))) continue
+      enter(one, node)
+      legs.swept()
+      how(node)
+      tried.push({ one, squares: legs.swept().add(here) })
     }
   }
   // Carried by something that moves, she is taken along to wherever it goes.
@@ -298,7 +326,7 @@ export function search(
         const n = last.shift()
         if (nodes[n].glided || !wanted(nodes[n], lacks(nodes[n]), true)) continue
         nodes[n].glided = true
-        expand(n, legs.glide, true)
+        expand(n, legs.glide)
         continue
       }
       const n = next(later)
@@ -366,6 +394,9 @@ export function search(
   return {
     nodes,
     links,
+    sure,
+    /** From now on, or until it is told otherwise, no new places are noted. */
+    settle: (on) => void (settled = on),
     reached,
     overhead,
     brushed,

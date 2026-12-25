@@ -22,7 +22,7 @@ const named = ({ room }) => room.at + (room.name ? ' ' + room.name : '')
 
 /** The findings in plain sentences. `source` is the code of the land, for who sets what. */
 export function report(result, source = '') {
-  const { land, starts, signals, rooms, lost, seconds } = result
+  const { land, starts, signals, rooms, lost, seconds, steps } = result
   const { cols, rows } = land.sheet
   const lines = []
   const list = (title, all) => all.length && lines.push(title, ...all.map((one) => '  ' + one))
@@ -44,7 +44,15 @@ export function report(result, source = '') {
   const alive = rooms.filter((one) => one.all)
   const been = alive.filter((one) => one.been)
   lines.push(
-    'reached ' + been.length + ' of ' + count(alive.length, 'room') + ' in ' + seconds.toFixed(1) + ' s',
+    'reached ' +
+      been.length +
+      ' of ' +
+      count(alive.length, 'room') +
+      ' in ' +
+      seconds.toFixed(1) +
+      ' s and ' +
+      (steps / 1e6).toFixed(1) +
+      ' million steps',
   )
   if (result.ranOut)
     lines.push('THE TIME RAN OUT: give it more with --seconds, there may be more to find')
@@ -69,6 +77,13 @@ export function report(result, source = '') {
   list(
     'places without a way back:',
     clusters(result, lost).map((one) => placeOf(result, one[0]) + ' (' + squares(one) + ')'),
+  )
+  list(
+    'she gets on only by a leap from the last pixels of the ground:',
+    result.narrow.map(
+      ({ from, to, behind }) =>
+        placeOf(result, from.i) + ' to ' + placeOf(result, to.i) + ' (' + count(behind, 'place') + ')',
+    ),
   )
   list(
     'she walks, falls or swims out of the land at:',

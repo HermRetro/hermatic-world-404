@@ -1,8 +1,9 @@
 import { ink, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { still } from '../../paint/decor.js'
-import { ring, rising } from '../../paint/oldpage.js'
+import { ring, rising } from '../../paint/handset.js'
 import { colorOf, lengthOf } from '../../tunes.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -59,7 +60,7 @@ const echoing = {
     it.after = null
     it.due = 0
   },
-  prompt: () => 'Blow',
+  prompt: () => prompts.blow,
   use(it, w) {
     it.after = null
     say(it, w, it.last ?? 'whistle')

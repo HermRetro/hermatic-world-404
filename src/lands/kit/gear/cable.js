@@ -1,7 +1,11 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ink, peach, cream } from '../../../art/brush.js'
-import { fits, footingAt, shiftX, shiftY, sense } from '../body.js'
-import { hands as handsOf } from '../../stance.js'
+import { sense } from '../sense.js'
+import { hands as handsOf } from '../stance.js'
+import { prompts } from '../../words.js'
+import { currents, hands, lengthOf, longest, mouthX, mouthY, pace, sagging, span } from './plugs.js'
+import { strand } from './strand.js'
+import { swinging } from './swing.js'
 
 // The kind of cable two handhelds were joined with. She wears it as a belt.
 // One end in a socket and the other at her hip, it is a leash; overhead it is a
@@ -12,40 +16,13 @@ import { hands as handsOf } from '../../stance.js'
 // below its foot, and Up brings her back over the edge. How far a swing carries
 // stands with `ring` in parts/sockets/ring.js.
 
-/** How long the cable is, and how short she can pull it up. */
-export const longest = 144
-export const shortest = 24
-// Where it is tied on, and where her hands are when she hangs.
+// Where it is tied on.
 const hip = 14
-export const hands = 42
 // The last stretch of the leash, over which it slows her down.
 const give = 26
 // Further than this and a plug slips out instead of anything being dragged along.
 const slack = 34
-const pull = 1100
-const pump = 330
-const reeling = 110
-const fastest = 640
-// What the air takes off a swing: little while she drives it, more once she only hangs, and the
-// last small swings die at once.
-const dragOn = (driven, speed) => (driven ? 0.1 : 0.7 + 30 / (12 + Math.abs(speed)))
 const patience = 0.35
-
-/** Where a plug goes into a socket. `it.mouth` is measured from the foot of the thing. */
-export const mouthX = (it) => it.x + it.mouth[0]
-export const mouthY = (it) => it.y + it.mouth[1]
-export const span = (a, b) => Math.hypot(mouthX(a) - mouthX(b), mouthY(a) - mouthY(b))
-// A cable between two places hangs a little longer than the way between them.
-const sagging = (far) => Math.min(Math.max(longest, far), far * 1.15 + 9)
-/** How much cable hangs between two joined sockets. */
-export const lengthOf = (a, b) => sagging(span(a, b))
-
-// What each kind of current looks like on its way through.
-export const currents = {
-  power: ['#fff3bb', '#ffcc87'],
-  sound: ['#e6fffb', '#7fe0d4'],
-  water: ['#d8f4ff', '#5fb7e6'],
-}
 
 /**
  * What sockets ask of it:
@@ -93,6 +70,7 @@ export function cable(w) {
 
   const wound = () => !one && !left.length
   const leashed = () => one && !two
+  const swing = swinging(w, { tied: () => (two ? null : one), whistle })
 
   // From the loose end she holds it at her hip, or above her head once it carries her.
   const above = (h, it) => (h.y - sense(h) * hands - mouthY(it)) * sense(h)
@@ -120,12 +98,12 @@ export function cable(w) {
   function offer(it, h) {
     mind()
     if (!w.gear.has('cable') || !h) return null
-    if (it === one || it === two) return 'Unplug'
+    if (it === one || it === two) return prompts.unplug
     if (left.length || two) return null
-    if (one) return it.kind.ring || span(one, it) > longest ? null : 'Join'
+    if (one) return it.kind.ring || span(one, it) > longest ? null : prompts.join
     // Whatever hangs overhead is reached by throwing the plug up to it.
     if (it.hang && (above(h, it) < 10 || !within(h, it) || !clear(h, it))) return null
-    return it.kind.ring ? 'Swing' : 'Plug in'
+    return it.kind.ring ? prompts.swing : prompts.plugIn
   }
   const within = (h, it) =>
     Math.hypot(h.x - mouthX(it), h.y - sense(h) * hands - mouthY(it)) < longest - 2
@@ -172,186 +150,12 @@ export function cable(w) {
     mind()
     const h = w.hero
     if (it !== one || !h) return
-    const torn = one.gone || two?.gone
+    // A wire stays with its sockets and comes back with them. What holds her does not.
+    const torn = one.gone || two?.gone || (!two && !w.sideOf(one))
     if (!torn && (two ? span(one, two) < longest + 10 : away(h, one) < longest + slack)) return
     w.noise('unplug', mouthX(it), mouthY(it))
     w.puff({ x: mouthX(it), y: mouthY(it), count: 6, spread: 40, life: 0.35 })
     whistle(h)
-  }
-
-  function swing(h, lift = 0) {
-    const s = sense(h)
-    const long = Math.hypot(h.x - mouthX(one), h.y - s * hands - mouthY(one))
-    h.hold = {
-      kind: 'cable',
-      stance: 'hang',
-      step,
-      long: clamp(long, shortest, longest),
-      lift,
-      x: mouthX(one),
-      y: mouthY(one),
-      side: 0,
-    }
-    h.ground = null
-    h.swimming = h.low = h.aloft = h.flung = false
-    h.buffer = h.coyote = h.sit = 0
-    h.dropping = 0.05
-  }
-
-  // A pendulum with her weight at the end. The cable only ever pulls: thrown up
-  // past the ring she is free for a moment, until it draws tight again.
-  function step(h, input, dt) {
-    const { hold } = h
-    const s = sense(h)
-    if (!one || two) return (h.hold = null)
-    if (input.jump) return letGo(h, input)
-    // A socket on a lift or a carriage takes her along.
-    const x0 = mouthX(one)
-    const y0 = mouthY(one)
-    const rideX = (x0 - hold.x) / dt
-    const rideY = (y0 - hold.y) / dt
-    hold.x = x0
-    hold.y = y0
-
-    const direction = Number(!!input.right) - Number(!!input.left)
-    if (direction) h.dir = direction
-    let handsX = h.x
-    let handsY = h.y - s * hands
-    const far = Math.max(1, Math.hypot(handsX - x0, handsY - y0))
-    const steep = ((handsY - y0) * s) / far
-    if (direction && steep > 0) {
-      // Leaning with the swing drives it; leaning against it hardly slows her.
-      const help = h.vx * direction >= -4 ? 1 : 0.3
-      h.vx += direction * pump * help * steep * steep * dt
-    }
-    h.vy += s * pull * dt
-    w.forces(h, input, dt)
-
-    const way = Number(!!(input.down || input.drop)) - Number(!!(input.up || input.upTap))
-    if (way < 0 && overEdge(h, direction || Math.sign(x0 - h.x))) return
-    const before = hold.long
-    let reel = way * reeling * dt
-    if (hold.lift > 0) {
-      reel = -reeling * dt
-      hold.lift += reel
-    }
-    hold.long = clamp(before + reel, Math.min(shortest, before), longest)
-
-    handsX += h.vx * dt
-    handsY += h.vy * dt
-    const dx = handsX - x0
-    const dy = handsY - y0
-    const reach = Math.hypot(dx, dy) || 1
-    let aimX = handsX
-    let aimY = handsY
-    const tight = reach >= hold.long
-    if (tight) {
-      const ux = dx / reach
-      const uy = dy / reach
-      aimX = x0 + ux * hold.long
-      aimY = y0 + uy * hold.long
-      // Pulled shorter in full swing she goes faster, the way skaters do.
-      let round = ((h.vx - rideX) * uy - (h.vy - rideY) * ux) * (before / hold.long)
-      round = clamp(round * (1 - dragOn(direction, round) * dt), -fastest, fastest)
-      const along = (hold.long - before) / dt
-      h.vx = rideX + round * uy + along * ux
-      h.vy = rideY - round * ux + along * uy
-    }
-    settle(h, aimX, aimY + s * hands, x0, y0, tight)
-    if (!h.hold) return
-    // One creak at the end of every swing.
-    const side = Math.sign(h.vx)
-    if (side && side !== hold.side && Math.abs(h.x - x0) > 18) w.noise('creak', x0, y0, { quiet: true })
-    if (side) hold.side = side
-  }
-
-  // Up at the brink of a wall she pulls herself over it: first up, then onto it.
-  function overEdge(h, way) {
-    const s = sense(h)
-    const x = Math.round(h.x)
-    const y = Math.round(h.y)
-    if (!way || h.vx * way < -30 || fits(w, h, x + way * 2, y)) return false
-    for (let rise = 6; rise <= hands + 6; rise++)
-      for (let u = 14; u >= 8; u -= 3) {
-        const spot = { x: x + way * u, y: y - s * rise }
-        if (!fits(w, h, spot.x, spot.y) || !footingAt(w, h, spot.x, spot.y)) continue
-        if (!fits(w, h, x, spot.y)) return false
-        h.hold = {
-          kind: 'cable',
-          stance: 'climb',
-          step: climbOver,
-          long: 0,
-          from: { x, y },
-          spot,
-          u: 0,
-        }
-        h.dir = way
-        h.vx = h.vy = 0
-        return true
-      }
-    return false
-  }
-
-  function climbOver(h, input, dt) {
-    const { from, spot } = h.hold
-    const u = (h.hold.u += dt * 3.2)
-    h.y = from.y + (spot.y - from.y) * Math.min(1, u / 0.6)
-    h.x = from.x + (spot.x - from.x) * clamp((u - 0.6) / 0.4, 0, 1)
-    if (u < 1) return
-    h.hold = null
-    h.ground = footingAt(w, h, spot.x, spot.y)
-  }
-
-  function settle(h, x, y, x0, y0, tight) {
-    const { hold } = h
-    const s = sense(h)
-    if (!shiftX(w, h, x - h.x)) {
-      // Against a wall she bumps, and hangs down along it.
-      const hard = Math.abs(h.vx)
-      if (hard > 90) {
-        w.noise('bump', h.x, h.y - s * 20)
-        w.puff({ x: h.x + Math.sign(h.vx) * 8, y: h.y - s * 18, count: 5, spread: 26, life: 0.4 })
-      }
-      h.vx = hard > 50 ? -h.vx * 0.35 : 0
-      h.vy *= 0.6
-      if (tight) {
-        const lean = h.x - x0
-        const low = y0 + s * (Math.sqrt(Math.max(0, hold.long ** 2 - lean ** 2)) + hands)
-        if ((h.y - low) * s > -3) {
-          y = low
-          h.vy = 0
-        }
-      }
-    }
-    const falling = (y - h.y) * s > 0
-    const speed = h.vy
-    const support = shiftY(w, h, y - h.y)
-    if (support && falling && !(hold.lift > 0)) {
-      h.hold = null
-      h.ground = support
-      h.y = Math.round(h.y)
-      h.vy = 0
-      return
-    }
-    // Her head meets a roof: no shorter than this.
-    if (!falling && Math.abs(h.y - y) > 1) {
-      h.vy = 0
-      h.vx *= Math.abs(speed) > 60 ? 0.5 : 0.98
-      hold.long = clamp(
-        Math.max(hold.long, Math.hypot(h.x - x0, h.y - s * hands - y0)),
-        shortest,
-        longest,
-      )
-    }
-  }
-
-  function letGo(h, input) {
-    const s = sense(h)
-    whistle(h)
-    if (!(input.down || input.drop)) h.vy -= s * 120
-    h.flung = h.aloft = true
-    h.grip = 0.22
-    w.event ??= 'unplug'
   }
 
   // The leash: nothing at first, then a soft pull, then no further.
@@ -416,7 +220,7 @@ export function cable(w) {
     tight: (h) => !!leashed() && away(h, one) > longest - give * 0.7,
     forces,
     after,
-    prompt: () => (w.gear.has('cable') && !wound() && !w.hero?.hold ? 'Whistle' : null),
+    prompt: () => (w.gear.has('cable') && !wound() && !w.hero?.hold ? prompts.whistle : null),
     // It comes along to a place that looks the same if its plug does. A wire was left behind anyway.
     shift(dx, came) {
       if (leashed() && !came.has(one)) whistle(w.hero)
@@ -434,13 +238,13 @@ export function cable(w) {
       if (!h || !w.gear.has('cable')) return
       const ticks = clamp(w.ticks - moved, 0, 12)
       moved = w.ticks
-      if (one && two) {
+      if (one && two && w.sideOf(one) && w.sideOf(two)) {
         line.hang(mouthX(one), mouthY(one), mouthX(two), mouthY(two), ticks, lengthOf(one, two))
         line.paint(b)
         plugIn(b, one)
         plugIn(b, two)
         run(b, one, two)
-      } else if (one) {
+      } else if (one && !two) {
         const [x, y] = gripOf(h)
         const far = Math.hypot(x - mouthX(one), y - mouthY(one))
         const { hold } = h
@@ -532,151 +336,4 @@ export function cable(w) {
       }
     }
   }
-}
-
-/** How fast a sound or a knock runs through the cable, in pixels a second. */
-export const pace = 260
-
-// The cable as the eye sees it: a chain of points that sags, swings after her
-// and lies down on the ground. Nothing in the rules depends on it.
-const links = 18
-function strand(w) {
-  const x = new Float32Array(links + 1)
-  const y = new Float32Array(links + 1)
-  const px = new Float32Array(links + 1)
-  const py = new Float32Array(links + 1)
-  let fresh = true
-  let thrown = null
-  let bow = 0
-  const self = { long: 0, throw: toss, hang, stretch, paint, light, shift }
-
-  // The plug takes a few steps to arrive. She is held at once.
-  function toss(it, h) {
-    thrown = w.reduced ? null : { at: w.ticks, x: h.x + h.dir * 6, y: h.y - 30 }
-    fresh = true
-  }
-
-  function shift(dx) {
-    for (let i = 0; i <= links; i++) {
-      x[i] += dx
-      px[i] += dx
-    }
-    if (thrown) thrown.x += dx
-  }
-
-  function lay(ax, ay, bx, by) {
-    for (let i = 0; i <= links; i++) {
-      x[i] = px[i] = ax + ((bx - ax) * i) / links
-      y[i] = py[i] = ay + ((by - ay) * i) / links
-    }
-    fresh = false
-  }
-
-  function arrive(ax, ay) {
-    if (!thrown) return [ax, ay]
-    const u = Math.min(1, (w.ticks - thrown.at) / 9)
-    const at = [thrown.x + (ax - thrown.x) * u, thrown.y + (ay - thrown.y) * u]
-    if (u === 1) thrown = null
-    return at
-  }
-
-  // Tight under her weight, and only bent a little by its own way through the air.
-  function stretch(mx, my, bx, by, h) {
-    const [ax, ay] = arrive(mx, my)
-    const far = Math.hypot(bx - ax, by - ay) || 1
-    const ux = (by - ay) / far
-    const uy = (ax - bx) / far
-    const goal = w.reduced ? 0 : clamp(-(h.vx * ux + h.vy * uy) / 70, -7, 7)
-    bow += (goal - bow) * 0.2
-    lay(ax, ay, bx, by)
-    for (let i = 1; i < links; i++) {
-      const out = bow * Math.sin((i / links) * Math.PI)
-      px[i] = x[i] += ux * out
-      py[i] = y[i] += uy * out
-    }
-    self.long = far
-  }
-
-  function hang(mx, my, bx, by, ticks, total) {
-    const [ax, ay] = arrive(mx, my)
-    if (
-      fresh ||
-      Math.hypot(x[0] - ax, y[0] - ay) > 60 ||
-      Math.hypot(x[links] - bx, y[links] - by) > 90
-    ) {
-      lay(ax, ay, bx, by)
-      ticks = 160
-    }
-    const part = total / links
-    for (let n = 0; n < ticks; n += 2) {
-      for (let i = 1; i < links; i++) {
-        const vx = (x[i] - px[i]) * 0.975
-        const vy = (y[i] - py[i]) * 0.975
-        px[i] = x[i]
-        py[i] = y[i]
-        x[i] += vx
-        y[i] += vy + 0.16
-      }
-      x[0] = ax
-      y[0] = ay
-      x[links] = bx
-      y[links] = by
-      for (let k = 0; k < 9; k++) tie(part)
-      for (let i = 1; i < links; i++) rest(i)
-    }
-    x[0] = ax
-    y[0] = ay
-    x[links] = bx
-    y[links] = by
-    self.long = total
-  }
-
-  function tie(part) {
-    for (let i = 0; i < links; i++) {
-      const dx = x[i + 1] - x[i]
-      const dy = y[i + 1] - y[i]
-      const far = Math.hypot(dx, dy) || 1
-      const off = (far - part) / far
-      const a = i === 0 ? 0 : i === links - 1 ? 1 : 0.5
-      const b = i === links - 1 ? 0 : i === 0 ? 1 : 0.5
-      x[i] += dx * off * a
-      y[i] += dy * off * a
-      x[i + 1] -= dx * off * b
-      y[i + 1] -= dy * off * b
-    }
-  }
-
-  // Points that sank into the ground come up again and drag.
-  function rest(i) {
-    const u = Math.round(x[i])
-    const v = Math.round(y[i])
-    let n = 0
-    while (n < 7 && w.plane.filled(u, v - n, v - n + 1)) n++
-    if (!n) return
-    if (n < 7) {
-      y[i] = v - n
-      px[i] = x[i] - (x[i] - px[i]) * 0.4
-      py[i] = y[i]
-    } else {
-      x[i] = px[i]
-      y[i] = py[i]
-    }
-  }
-
-  function paint(b) {
-    for (let i = 0; i < links; i++) b.line(ink, x[i] - 1, y[i] - 1, x[i + 1] - 1, y[i + 1] - 1, 3)
-    for (let i = 0; i < links; i++) b.line(i % 4 ? '#ffffff' : '#c3bfd6', x[i], y[i], x[i + 1], y[i + 1])
-  }
-
-  function light(b, along, back, tones, size) {
-    const [core, halo] = tones
-    const u = clamp((back ? self.long - along : along) / self.long, 0, 1) * links
-    const i = Math.min(links - 1, Math.floor(u))
-    const lx = Math.round(x[i] + (x[i + 1] - x[i]) * (u - i))
-    const ly = Math.round(y[i] + (y[i + 1] - y[i]) * (u - i))
-    const r = size >> 1
-    b.d(halo, lx - r, ly - r, size + 1, size + 1)
-    b.d(core, lx - r + 1, ly - r + 1, Math.max(1, size - 1), Math.max(1, size - 1))
-  }
-  return self
 }

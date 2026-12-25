@@ -5,4 +5,6 @@ await exportNative({
   entry: 'src/native.mjs',
   width: 569,
   height: 320,
+  // Compiles the scripts. The small player interprets them and cannot keep up with the large lands.
+  fast: true,
 })
