@@ -121,6 +121,7 @@ export const upper = [
   {
     at: [3, 0],
     name: 'The Bath House',
+    air: 'cistern',
     back: 'bath',
     map: `
 ########################################

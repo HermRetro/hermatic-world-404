@@ -9,7 +9,7 @@ import { labels, signs } from '../texts.js'
 // Through the falls one is on the wrong side for the garden over them. On the old page there are no falls there,
 // only strings of beads, and whoever walks through those stays as she is.
 const land = { at: [1200, 2564] }
-const pots = [106.8, 110.8, 112.7, 114.9, 116.1]
+const pots = [106.8, 110.2, 111.9, 115.4, 116.6]
 
 export const garden = [
   at(90, 13, sign({ id: 'sign-falls', text: signs.falls, stuff: 'teal' })),

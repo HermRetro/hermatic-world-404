@@ -2,6 +2,8 @@ import { emit } from '../../../lighting/lights.js'
 import { cream, ink } from '../../../art/brush.js'
 import { vessel } from '../../kit/parts/water/vessel.js'
 import { leftOf, size, topOf } from '../../kit/tiles.js'
+import { write } from '../../kit/text/write.js'
+import { prints } from '../texts.js'
 import { submerged } from './sheet.js'
 
 // The moon is a bucket, and a very large one. It hangs on one end of a chain and a basket on the other: what
@@ -224,6 +226,10 @@ const frame = {
       b.d(iron[3], left, cy + 7, 31, 1)
       for (const u of [4, 15, 26]) b.d(iron[3], left + u, cy, 2, 1)
     }
+    // It is the hoop of a skirt. Which side of it is the right one is not to be seen from the word.
+    b.d(iron[1], cx - 17, cy + 87, 34, 11)
+    b.d(iron[2], cx - 17, cy + 87, 34, 1)
+    write(b, prints.hoop, cx, cy + 89, { align: 'center', font: 'small', color: iron[3] })
   },
 }
 

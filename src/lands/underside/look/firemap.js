@@ -39,11 +39,11 @@ export function cold(b, x, y) {
 
 const restsAt = (w, { x, y }) => !!w.rest && w.rest.x === x && w.rest.y === y && w.hero.sit > 0
 
-/** Drawn over the layer of the stars. */
-export function fireStars(b, s) {
+/** Drawn over the layer of the stars; `alone` leaves only the one nobody lit. */
+export function fireStars(b, s, alone = false) {
   const { w, t } = s
   for (const one of places) {
-    if (!burns(w, one.name)) continue
+    if (alone ? one.name !== nobodys : !burns(w, one.name)) continue
     const [x, y] = [R(corner[0] + one.map[0]), R(corner[1] + one.map[1])]
     if (x < s.left - 6 || x > s.right + 6 || y < s.top - 6 || y > s.bottom + 6) continue
     // The one she sits at goes up and down with its flames.

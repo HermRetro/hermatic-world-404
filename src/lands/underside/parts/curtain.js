@@ -38,6 +38,15 @@ const kind = {
   step(it, w, dt) {
     const goal = w.meets(it) ? 1 : 0
     it.flow += Math.max(-dt * 4, Math.min(dt * 4, goal - it.flow))
+    if (it.flow)
+      w.hold('water', {
+        id: it.id,
+        pitch: 2,
+        gain: 0.4 * it.flow,
+        x: it.x,
+        y: it.y - it.h / 2,
+        range: 380,
+      })
     for (const one of w.awake)
       if (one !== w.carried && loose(one) && crossed(it, one, one.y - one.h / 2) && it.flow > 0.5)
         w.turn(one)

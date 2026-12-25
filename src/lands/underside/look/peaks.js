@@ -35,30 +35,42 @@ function early(y) {
   }
 }
 
+const rough = rolling(720, [
+  [5, 3],
+  [13, 2.4],
+  [31, 1.6],
+])
+/** Where one of them is at a height: its middle, and how far it goes to the left and to the right. */
+function flanks(n, y) {
+  const [middle, wide, gap, lean] = peaks[n]
+  const u = Math.max(0, -gap - y) / (430 - gap)
+  // Shoulders: it narrows in steps, as rock does.
+  const half =
+    wide * (0.62 * Math.min(1.3, u) ** 1.5 + 0.38 * (Math.floor(Math.min(1.3, u) * 6) / 6) ** 1.3)
+  const wild = Math.min(1, half / 26)
+  const x = middle + lean * (1 - Math.min(1, u)) + rough(y * 2 + n * 130) * 0.6 * wild
+  const side = (salt) => 2 * Math.min(1, (-gap - y) / 24) + half + rough(salt) * wild
+  const [l, r] = [side(y * 3 + n * 90), side(-y * 3 + n * 57)]
+  return [x, Math.max(0, l), Math.max(0, r)]
+}
+
+const period = 1280
+const turns = [-period, 0, period]
+/** Whether a mountain stands before this place of the sky. */
+export const covered = (x, y) =>
+  peaks.some(([, , gap], n) => {
+    if (y >= -gap) return false
+    const [middle, l, r] = flanks(n, y)
+    return turns.some((turn) => x >= middle + turn - l - 1 && x <= middle + turn + r + 1)
+  })
+
 /** Painted into the layer that holds the horizon, whose height is 0; it repeats after `period`. */
-export function* mountains(b, period, up) {
-  const rough = rolling(720, [
-    [5, 3],
-    [13, 2.4],
-    [31, 1.6],
-  ])
-  for (const [n, [middle, wide, gap, lean]] of peaks.entries()) {
-    const long = 430 - gap
-    const at = (y) => {
-      const u = Math.max(0, -gap - y) / long
-      // Shoulders: it narrows in steps, as rock does.
-      const half =
-        wide * (0.62 * Math.min(1.3, u) ** 1.5 + 0.38 * (Math.floor(Math.min(1.3, u) * 6) / 6) ** 1.3)
-      const wild = Math.min(1, half / 26)
-      const x = middle + lean * (1 - Math.min(1, u)) + rough(y * 2 + n * 130) * 0.6 * wild
-      const side = (salt) => 2 * Math.min(1, (-gap - y) / 24) + half + rough(salt) * wild
-      const [l, r] = [side(y * 3 + n * 90), side(-y * 3 + n * 57)]
-      return [x, Math.max(0, l), Math.max(0, r)]
-    }
-    for (const turn of [-period, 0, period]) {
+export function* mountains(b, up) {
+  for (const [n, [middle, wide, gap]] of peaks.entries()) {
+    for (const turn of turns) {
       if (middle + turn + wide * 1.7 < 0 || middle + turn - wide * 1.7 > period) continue
       for (let y = -up; y < -gap; y++) {
-        const [x, l, r] = at(y)
+        const [x, l, r] = flanks(n, y)
         const [, dark, light, rim] = toneAt(y)
         b.d(dark, x + turn - l, y, l + r + 1, 1)
         // The side towards the evening, broken by gullies that run down to the tip.
@@ -78,22 +90,37 @@ export function* mountains(b, period, up) {
         b.d(v < 16 ? '#33294a' : v < 46 ? '#1c2745' : '#142040', x + turn - l + shift, v, l + r, 1)
         if (v < 60) b.d(v < 24 ? '#8a4d58' : '#33456b', x + turn + r + shift - 2, v, 3, 1)
       }
-      village(b, at, n, turn)
+      village(b, n, turn)
     }
     yield
   }
 }
 
-// Small houses stand on the steep sides, for whoever lives that way up, their roofs towards the water.
-function village(b, at, n, turn) {
+// Small houses stand on the steep sides, for whoever lives that way up, their roofs towards the water. Their
+// windows are lit in sky.js, because sometimes they go out.
+function* houses(n) {
   for (let k = 0; k < 7; k++) {
     if (speck(n, k, 41) < 0.4) continue
     const y = -90 - k * 34 - R(speck(n, k, 42) * 16)
-    const [x, l, r] = at(y)
+    const [x, l, r] = flanks(n, y)
     if (Math.min(l, r) < 9) continue
     const side = speck(n, k, 43) > 0.45 ? 1 : -1
-    const wide = 9 + R(speck(n, k, 44) * 5)
-    const u = R(x + turn + (side > 0 ? r - 4 : 4 - l))
+    yield { y, wide: 9 + R(speck(n, k, 44) * 5), u: R(x + (side > 0 ? r - 4 : 4 - l)) }
+  }
+}
+
+let panes = null
+/** The upper left corners of all windows, within one period of the layer. */
+export const homes = () =>
+  (panes ??= peaks.flatMap((_, n) =>
+    [...houses(n)].flatMap(({ u, y, wide }) =>
+      (wide > 11 ? [-3, 2] : [-3]).map((dx) => [u + dx, y - 1]),
+    ),
+  ))
+
+function village(b, n, turn) {
+  for (const { y, wide, u: middle } of houses(n)) {
+    const u = middle + turn
     const from = u - R(wide / 2)
     const [, dark, light, rim] = toneAt(y)
     b.d(dark, from - 1, y - 6, wide + 2, 14)
@@ -103,7 +130,5 @@ function village(b, at, n, turn) {
     b.d(rim, from - 2, y + 7, wide + 4, 1)
     for (let j = 0; j < 6; j++)
       b.d(y > -160 ? '#4a3350' : '#3a4a70', from - 1 + j * 1.2, y + 8 + j, wide + 2 - j * 2.4, 1)
-    b.d('#e8b09a', u - 3, y - 1, 2, 3)
-    if (wide > 11) b.d('#e8b09a', u + 2, y - 1, 2, 3)
   }
 }

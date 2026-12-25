@@ -1,6 +1,7 @@
 import { rolling } from '../../kit/behind/marks.js'
 import { speck } from '../../kit/paint/raster.js'
 import { mountains } from './peaks.js'
+import { nightAt, night as bottom } from '../waters.js'
 
 // The distance is upside down as well: hills and woods come down from the top of the picture, and the only
 // level line is a water far below everything, with the last light of an evening over it.
@@ -21,7 +22,7 @@ const air = [
 const glow = ['#33294f', '#52335a', '#7b4460', '#a3565c', '#c57351']
 const below = ['#1b2446', '#17203f', '#131a38', '#0f1530', '#0c1129']
 
-/** Air, stars, and a horizon whose height is the layer's `y`. */
+/** Air and a horizon whose height is the layer's `y`. */
 export function night() {
   const line = rolling(period, [
     [1, 9],
@@ -53,20 +54,7 @@ export function night() {
       for (const [n, tone] of glow.entries()) band(tone, [-46, -31, -19, -10, -4][n], n * 0.2)
       yield
       for (const [n, tone] of below.entries()) d(tone, 0, [0, 9, 26, 56, 100][n], period, down)
-      // Stars crowd towards the bottom, where in other places there are the lights of a town.
-      for (let n = 0; n < 420; n++) {
-        const x = R(speck(n, 1) * period)
-        const y = -40 - R(speck(n, 2) ** 1.7 * 470)
-        const bright = speck(n, 3)
-        d(bright > 0.8 ? '#fff3bb' : bright > 0.45 ? '#9fd8d8' : '#5f9fb4', x, y, 1, 1)
-        if (bright < 0.94) continue
-        d('#5f9fb4', x - 1, y, 3, 1)
-        d('#5f9fb4', x, y - 1, 1, 3)
-        d('#fff3bb', x, y, 1, 1)
-        // The large ones lie in the water too.
-        d('#4f6f98', x - 2, R(-y * 0.4) + 4, 5, 1)
-      }
-      yield* mountains({ d }, period, up)
+      yield* mountains({ d }, up)
       for (let n = 0; n < 150; n++) {
         const y = 1 + R(speck(n, 5) ** 2 * 120)
         d(
@@ -126,4 +114,17 @@ export function hanging({ tones, high, tall, seed = 0, long }) {
       }
     },
   }
+}
+
+/**
+ * With the tide up the water stands before the evening. The rock it goes round is ragged, and through every notch in
+ * it one would see the sunset under water: so the distance has the colour of the water there as well.
+ */
+export function risen(b, s) {
+  const land = s.w.lands.get('underside')
+  const { level } = land?.things.find((one) => one.name === 'night') ?? {}
+  const low = land.top + bottom.top * 16
+  if (level === undefined || level > low) return
+  for (let y = R(level) + 1; y < low + 3; y += 4)
+    b.d(nightAt(y - level), s.left, y - s.dy, s.right - s.left, 4)
 }
