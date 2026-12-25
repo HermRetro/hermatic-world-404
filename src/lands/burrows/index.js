@@ -1,11 +1,13 @@
 import { withBackdrop } from '../kit/behind/index.js'
 import { behind } from './behind.js'
+import { finds } from './finds.js'
 import { furniture } from './furniture.js'
 import { follow, turnOver } from './giant.js'
 import { look } from './look.js'
 import { startBreath, stepBreath } from './parts/breath.js'
 import { stirDust } from './parts/dust.js'
 import { passages, whiteDoor } from './passages.js'
+import { people } from './people.js'
 import { puzzles } from './puzzles/index.js'
 import deep from './rooms/deep.js'
 import east from './rooms/east.js'
@@ -21,9 +23,10 @@ const burrows = {
   // Earth, moss, bark and wool roll. What the moles have built has corners.
   natural: new Set([1, 4, 5, 6]),
   rooms: [...upper, ...hall, ...west, ...east, ...deep].map(withThen),
-  things: [passages, furniture, puzzles],
+  things: [passages, furniture, puzzles, people, finds],
   // Which drawers are out, whether the small sock hangs beside them, what is in the four beds, what she has
-  // left the museum for the handheld, and how the dials of the archive stand.
+  // left the museum for the handheld, how the dials of the archive stand, and what has come up in the bed that
+  // takes anything, and how many odd things the curator has seen.
   fresh: {
     drawers: '',
     sock: false,
@@ -31,6 +34,8 @@ const burrows = {
     beds: ['', '', '', ''],
     swap: '',
     dials: [5, 11, 7, 1],
+    planted: '',
+    odd: 0,
   },
   ground(land, w) {
     if (w.on(land, 'giant')) turnOver(land, w)
