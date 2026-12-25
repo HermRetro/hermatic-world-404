@@ -60,7 +60,7 @@ export function homeward(seek, { count, late }) {
     attempt(waiting('insisted', false).slice(0, seek.patience * 3), 'insisted', seek.leapHard)
     // Behind the place that took some insisting there may be a whole cellar that only needs a hop.
     all('leapt', seek.leap)
-    return nodes.filter((node) => !home[node.n])
+    return nodes.filter((node) => !home[node.n] && seek.holds(node))
   }
 
   /** Home is where she started, or the greatest part of the land if the start is only a way in. */

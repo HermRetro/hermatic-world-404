@@ -30,6 +30,62 @@ const words = new Map(
   Object.entries(same).flatMap(([name, list]) => list.split(' ').map((word) => [word, name])),
 )
 
+const guesses = new Map()
+
+// A fixed interval under a tuned voice keeps the order of the notes, even
+// where a run passes through the top of an octave.
+const depth = {
+  pluck: 2,
+  right: 2,
+  organ: 2,
+  hum: 2,
+  handbell: 4,
+  chime: 4,
+  crystal: 4,
+  'glass-note': 4,
+  'fork-hum': 4,
+  'music-box': 8,
+  triangle: 8,
+  whistle: 8,
+  bird: 8,
+  starling: 16,
+  lark: 16,
+}
+
+// The note and its timing stay where the puzzle put them. Let the high
+// edge of a strike go first. A bare call leaves a softer octave behind.
+function soften(voice, tones) {
+  const body = []
+  for (const one of tones) {
+    if (one.wave === 'noise') continue
+    const high = Math.max(one.hz, one.to)
+    if (high <= 520) continue
+    const delay = one.delay ?? 0
+    const under = (other) =>
+      other !== one &&
+      other.wave !== 'noise' &&
+      other.hz < 640 &&
+      Math.abs((other.delay ?? 0) - delay) < 0.045
+    if (one.duration >= 0.045 && body.length < 5 && !tones.some(under) && !body.some(under)) {
+      const octave = Math.max(depth[voice] ?? 2, 2 ** Math.ceil(Math.log2(high / 640)))
+      body.push({
+        hz: one.hz / octave,
+        to: one.to / octave,
+        gain: one.gain * 0.78 * Math.min(1, (high - 520) / 120),
+        delay,
+        duration: one.duration,
+        attack: one.attack,
+        fall: one.fall,
+      })
+    }
+    one.gain *= Math.max(0.055, (520 / high) ** 4)
+    if (high <= 640) continue
+    one.duration = Math.min(one.duration, one.fall ? 0.18 : 0.105)
+    one.attack = Math.min(one.attack, one.duration * 0.33)
+  }
+  return body.length ? tones.concat(body) : tones
+}
+
 const known = (word) =>
   Object.hasOwn(voices, word) ? word : (words.get(word) ?? words.get(word.replace(/s$/, '')))
 
@@ -53,7 +109,6 @@ function guess(name) {
   return null
 }
 
-const guesses = new Map()
 /** The voice a name is sung with, or null when nothing in the name says anything. */
 export function voiceNamed(name) {
   if (!guesses.has(name)) guesses.set(name, guess(name))
@@ -100,13 +155,14 @@ export function voiceOf(name, { r = () => 0.5, note = 0, pitch: high = 1, durati
   // rhythm and the distance between the notes of a call stay fixed.
   const pressure = r() - 0.5
   const rise = steps ? 1 : high
-  return tones.map((one, i) => ({
+  const shaped = tones.map((one, i) => ({
     ...one,
     hz: one.hz * rise,
     to: (one.to ?? one.hz) * rise,
     gain: one.gain * loud * (1 + pressure * (i ? -0.24 : 0.14)),
     attack: (one.attack ?? 0.004) * (1 - 0.27 * pressure),
   }))
+  return soften(voice, shaped)
 }
 
 /** The same sound from far behind the picture: slow, low and soft at the edges. */

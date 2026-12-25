@@ -154,7 +154,7 @@ export const kind = {
     // Somebody comes down right beside it.
     const landed = h.landing > 0.06 && h.impact > 190 && h.ground !== it
     if (landed && !it.trusts && it.mode !== 'faint')
-      if (Math.abs(h.x - it.x) < 40 && Math.abs(h.y - it.y) < 24) return startle(it)
+      if (Math.abs(h.x - it.x) < 40 && Math.abs(h.y - it.y) < 24) return startle(it, w)
     moods[it.mode](it, w)
   },
 
@@ -162,7 +162,7 @@ export const kind = {
     if (by === it || away.has(it.mode) || w.carried === it) return
     if (loud.has(name) && it.mode !== 'put') {
       if (it.trusts) hop(it, it.x, it.y, 0.3, 9)
-      else startle(it)
+      else startle(it, w)
     } else if (name.startsWith('tune:')) {
       // The one tune about going home, and every one of them comes.
       if (name === 'tune:homeward') it.called = w.time + 9

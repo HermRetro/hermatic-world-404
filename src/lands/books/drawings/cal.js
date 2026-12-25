@@ -211,15 +211,16 @@ export default {
         for (const n of [4, 9, 12, 20, 26])
           pen.line(u + n, v - 3, u + n, v).line(u + n + 1, v - 2, u + n + 1, v)
       }
-      // The platform ends, a bell on its last post.
+      // The platform ends, an iron triangle on its last post.
       pen.shape([0, 26, x - 32, 26, x - 32, 40, x - 36, 48, x - 34, 60, x - 40, foot, 0, foot], wash)
       const p = x - 44
       pen
         .line(p, 3, p, 26)
         .line(p + 1, 3, p + 1, 26)
         .line(p, 3, p + 12, 3)
-      pen.shape([p + 9, 6, p + 13, 6, p + 15, 13, p + 18, 16, p + 4, 16, p + 7, 13], 'second')
-      pen.dot(p + 11, 18, 2)
+      pen.line(p + 11, 3, p + 11, 6)
+      pen.use('second').path([p + 6, 15, p + 11, 6, p + 18, 18, p + 4, 18])
+      pen.use().line(p + 14, 13, p + 22, 10)
       slab(x - 29, 26)
       slab(x + 20, 64)
       // Down by its own dots, and back by the same ones.

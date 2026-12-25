@@ -203,7 +203,9 @@ test('Voyage interactions play once, Pip answers the signal and bigger bells sou
   assert.ok(signal[2].duration > signal[1].duration)
   const [medium, small, large] = puzzleStops.map((x) => {
     g.away.hero = onFoot(zone, x)
-    return play('chime')[0].hz
+    const chime = play('chime')
+    assert.ok(chime.every((one) => one.hz <= 640 || one.duration <= 0.18))
+    return chime[0].hz
   })
   assert.ok(large < medium && medium < small)
 })
