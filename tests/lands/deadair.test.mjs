@@ -127,7 +127,8 @@ test('Nothing behind a programme is painted so light that the snow would take it
     [0.299, 0.587, 0.114].reduce((sum, part, i) => {
       return sum + (part * parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16)) / 255
     }, 0)
-  for (const { name, art } of behind.layers) {
+  // Layers without a strip hold only figures of living grain, which the snow knows.
+  for (const { name, art } of behind.layers.filter((layer) => layer.art)) {
     const inks = new Set([art.over, art.under].filter(Boolean))
     const d = (ink) => inks.add(ink)
     for (const _ of art.paint({ d, disk: d, line: d }));

@@ -397,7 +397,11 @@ test('10: over the doormat of the Serial walk two, and the second one wipes his 
 })
 
 test('8: the sun may come first, a wrong thing is brought to the edge, and what was right stays right', () => {
-  const props = ['sun', 'mat'].map((name, n) => [name, 16 * (78.5 - 2 * n), 16 * 74, 4].join())
+  // The wrong thing is laid down at the right edge, so the sun lies well away from there.
+  const props = [
+    ['sun', 68.5],
+    ['mat', 76.5],
+  ].map(([name, col]) => [name, 16 * col, 16 * 74, 4].join())
   const { w, land, run, thing, to, reload } = play(79, 74, { kept: { props } })
   tune(land, w, 4)
   run('', 60)
