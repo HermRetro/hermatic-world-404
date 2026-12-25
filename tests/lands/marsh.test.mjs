@@ -32,7 +32,7 @@ test('The openings of the marsh lie where its neighbours expect them', () => {
 
 /** Rooms nobody can stand in without what is built later, and why. */
 const later = {
-  '1,0': 'the roof of the carousel: a rope of the fair leads there',
+  '1,0': 'the roof of the carousel: over the reed heads, or from the house with tools',
   '2,0': 'the attic: only on the page `house`',
   '4,0': 'the top of the Needle: the horse, or the wheel and the umbrella',
   '5,0': 'the nest: the heron carries her there',
@@ -168,6 +168,16 @@ test('The house stands there from the moment it is let in, and lifts out whoever
   for (let n = 0; n < 12 && h.y > place(0, 24).y + 2; n++) run('right+jump', 24)
   run('right', 90)
   assert.ok(h.x > place(92, 0).x && h.y <= place(0, 24).y + 2, 'she is at ' + squareOf(h))
+  // And from the hall up into the attic, without any tool.
+  run('right', 400, () => h.x > place(106, 0).x)
+  run('', 40)
+  run('jump', 40)
+  run('', 40)
+  run('left+jump', 34)
+  run('', 40)
+  run('jump', 40)
+  run('', 60)
+  assert.equal(squareOf(h)[1], 16, 'she is at ' + squareOf(h))
 })
 
 test('The lid of the well opens from below only, and stays open', () => {
