@@ -139,7 +139,7 @@ It breaks from 285 px/s on: a fall of about three squares, or any throw. From co
 const things = [at(8, 16, crate({ id: 'box' })), at(9, 16, crate({ id: 'box2' }))]
 ```
 
-It has no options of its own. Two on top of each other are a step of two squares. A jump from the upper one reaches 6. It stops a `draft` when it stands on its mouth and holds a `gate` open. It does not break anything. Not beside a wall that only 5 squares hold: she climbs it from the crate.
+It has no options of its own. Two on top of each other are a step of two squares. A jump from the upper one reaches 5. It stops a `draft` when it stands on its mouth and holds a `gate` open. It does not break anything. Not beside a wall of 4 squares that shall stop her: she climbs it from the crate.
 
 ### `barrel`
 
@@ -753,7 +753,7 @@ at(16, 1, swing({ id: 'boat', long: 13, map: ['=:::=', '====='] }))
 at(16, 1, pendulum({ long: 13, swing: 4 }))
 ```
 
-The deck may be 4 squares above the floor and no more, if she should get on from there.
+The deck may be 3 squares above the floor and no more, if she should get on from there.
 
 ### `wheel`
 
