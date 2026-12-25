@@ -77,7 +77,9 @@ const nimble = {
   down: 0.03,
   plain: 0.08,
   stand: 0.08,
-  climb: 0.08,
+  climb: 0.07,
+  cling: 0.1,
+  slip: 0.09,
 }
 const brisk = new Set(['push', 'turn', 'touch', 'act', 'crank'])
 // From one height to another in one picture: where she comes from is already there.
@@ -275,6 +277,8 @@ export function stances() {
     'wall',
     'act',
     'climb',
+    'cling',
+    'slip',
     'touch',
   ])
   function after(next, still) {

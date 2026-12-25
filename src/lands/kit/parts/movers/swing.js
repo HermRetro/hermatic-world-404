@@ -11,6 +11,8 @@ const S = Math.sin
 
 const reach = 36
 const pullDown = 760
+// So far the rope goes on below its knot, to her hands.
+const tail = 24
 
 function swinging(it, w, h, input, dt) {
   const side = wayOf(input)
@@ -110,12 +112,14 @@ const swingKind = {
       if (n % 2) b.d(peach, x - 1, y - 2, 4, 1)
       ;[px, py] = [x, y]
     }
+    bar(b, '#452b3e', px - 1, py, px - 1, py + tail, 4)
+    bar(b, style === 'iron' ? '#928a9c' : c.light, px, py, px, py + tail, 2)
+    for (const u of [-3, 0, 3]) b.d(u ? c.mid : c.light, px + u, py + tail, 2, 4 + (u ? 0 : 2))
     b.disk(ink, px, py, 6)
     b.disk(c.mid, px, py, 5)
     b.disk(c.light, px - 1, py - 1, 3)
     b.d(c.rim, px - 3, py - 4, 5, 1)
     bar(b, ink, px - 3, py + 3, px + 2, py - 3)
-    for (const u of [-3, 0, 3]) b.d(u ? c.mid : c.light, px + u, py + 6, 2, 5 + (u ? 0 : 2))
   },
 }
 
@@ -129,7 +133,7 @@ function take(it, w, h) {
   h.vx = h.vy = h.buffer = 0
   it.hold = h.hold = {
     kind: 'swing',
-    stance: 'hang',
+    stance: 'swing',
     step: (her, input, dt) => swinging(it, w, her, input, dt),
   }
   w.noise('rope', it.x, it.y)

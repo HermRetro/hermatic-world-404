@@ -1,5 +1,5 @@
 import { between } from './between.js'
-import { arm, leg, R, stretched, unseen } from './limbs.js'
+import { arm, leg, R, unseen } from './limbs.js'
 
 // How she holds herself, in the cells of her portrait (see figure.js). Every
 // pose has two arms and two legs, the far one first (see limbs.js). That way any
@@ -173,51 +173,73 @@ const pendulum = (sway) => [
   leg([11, 29], [R(11 + sway * 0.8), 31], [R(12 + sway * 1.8), 33], 'down'),
   leg([8, 29], [R(8 + sway), 31], [R(8 + sway * 2.2), 32], 'down'),
 ]
-/**
- * Both hands above her. `sway` from -4 (legs swung ahead) to 4 (behind), `slope` how far what
- * she hangs from leans to one side for every row.
- */
-export const hang = (sway = 0, slope = 0) => ({
+/** Hanging by both hands from a bar before her chin. `sway` from -4 (legs swung ahead) to 4 (behind). */
+export const hang = (sway = 0) => ({
   trunk: 'full',
-  crownAt: [R(-sway / 4), 0],
-  chest: [R(sway / 4), 0],
+  crownAt: [R(-sway / 4), 1],
+  chest: [R(sway / 4), 1],
   sway: R(sway / 2),
-  arms: [stretched([14, 20], [R(14 - 2 * slope), -3]), stretched([11, 20], [R(11 - 4 * slope), -5])],
+  arms: [arm([14, 25], [18, 21], 'palm'), arm([7, 25], [4, 21], 'palm')],
   legs: pendulum(sway),
 })
-/** Pumping on a swing: 1 throws her legs ahead, -1 tucks them behind her. */
-export const pump = (u, slope = 0) => ({
-  ...hang(R(-2 * u), slope),
-  crownAt: [R(2 * u), R(Math.abs(u))],
-  face: u > 0.5 ? 'up' : 'open',
-  legs:
-    u > 0
-      ? [
-          leg(
-            [11, 30],
-            [R(9 - 4 * u), R(31 - u)],
-            [R(9 - 10 * u), R(33 - 3 * u)],
-            u > 0.5 ? 'ahead' : 'down',
-          ),
-          leg(
-            [8, 30],
-            [R(6 - 5 * u), R(31 - u)],
-            [R(6 - 10 * u), R(33 - u)],
-            u > 0.5 ? 'ahead' : 'down',
-          ),
-        ]
-      : [
-          leg([11, 30], [R(11 + u), 32], [R(12 - 4 * u), R(33 + 2 * u)], u < -0.5 ? 'back' : 'down'),
-          leg([8, 30], [R(8 + u), 32], [R(8 - 5 * u), 33], u < -0.5 ? 'back' : 'down'),
-        ],
-})
-/** One hand above her on the handle of an umbrella, air under her skirt. */
+
+// The cable or rope she swings on, in the middle of her feet: she is close behind it, both hands on it before her
+// chin. `slope` is how far it leans back for every row it goes up.
+const swung = (pose, slope) => {
+  const { crownAt, chest = [0, 0], legs } = pose
+  const off = 8
+  const along = (row) => R(12 - slope * (22 - row))
+  return {
+    ...pose,
+    crownAt: [crownAt[0] + off + 2, crownAt[1]],
+    chest: [chest[0] + off + 1, chest[1]],
+    arms: [arm([15, 24], [along(24), 24], 'palm', true), arm([15, 24], [along(20), 20], 'palm')],
+    legs: legs.map((one) => ({ ...one, path: one.path.map(([x, y]) => [x + off, y]) })),
+  }
+}
+const loose = (sway) => ({ ...hang(sway), crownAt: [R(-sway / 4), 0], chest: [R(sway / 4), 0] })
+
+/** On the end of a cable or a rope that swings. */
+export const swing = (sway = 0, slope = 0) => swung(loose(sway), slope)
+
+/** Driving the swing: 1 throws her legs ahead, -1 tucks them behind her. */
+export const pump = (u, slope = 0) =>
+  swung(
+    {
+      ...loose(R(-2 * u)),
+      crownAt: [R(2 * u), R(Math.abs(u))],
+      face: u > 0.5 ? 'up' : 'open',
+      legs:
+        u > 0
+          ? [
+              leg(
+                [11, 30],
+                [R(9 - 4 * u), R(31 - u)],
+                [R(9 - 10 * u), R(33 - 3 * u)],
+                u > 0.5 ? 'ahead' : 'down',
+              ),
+              leg(
+                [8, 30],
+                [R(6 - 5 * u), R(31 - u)],
+                [R(6 - 10 * u), R(33 - u)],
+                u > 0.5 ? 'ahead' : 'down',
+              ),
+            ]
+          : [
+              leg([11, 30], [R(11 + u), 32], [R(12 - 4 * u), R(33 + 2 * u)], u < -0.5 ? 'back' : 'down'),
+              leg([8, 30], [R(8 + u), 32], [R(8 - 5 * u), 33], u < -0.5 ? 'back' : 'down'),
+            ],
+    },
+    slope,
+  )
+
+/** Under an open umbrella: its handle before her chest, the other arm out, air under her skirt. */
 export const glide = (sway = 0, flap = 0) => ({
   trunk: 'full',
-  crownAt: [0, 0],
+  crownAt: [R(sway / 4), 0],
   sway: R(sway / 2),
-  rise: 2 + flap,
-  arms: [arm([13, 24], [R(23 + sway / 3), 22 + flap], 'palm'), stretched([8, 20], [6, -1])],
+  rise: 1 + flap,
+  arms: [arm([13, 24], [19, R(24 - sway / 3) + flap], 'palm'), arm([7, 24], [1, 23])],
   legs: pendulum(sway),
 })
 
