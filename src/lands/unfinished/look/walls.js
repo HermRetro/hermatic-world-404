@@ -94,6 +94,14 @@ export const quiet = () =>
     }),
   )
 
+// Round marks in a row where pots have stood: four of them are still used, and there are eight more.
+function stood(x, y) {
+  const n = floor((x - col(50)) / 13)
+  if (n < 0 || n > 11) return 0
+  const far = Math.hypot(x - col(50) - n * 13 - 6, y - row(47) - 5)
+  return far > 5.4 || far < (n < 4 ? 3.4 : 4.4) ? 0 : n < 4 ? 2 : 1
+}
+
 /** The Ink Room: a wall of flat drawers up to the height of a head and a half, pinned sheets above. */
 export const drawers = () => {
   const front = inks('#131f45', '#172750', '#1b2f5c', '#203869', '#254276')
@@ -106,10 +114,7 @@ export const drawers = () => {
         .round([60, 43], 3)
         .round([60, 43], 2.2, { dots: [4, 3] })
         .line([54, 43], [66, 43], { dots: [9, 4] })
-      pen
-        .box([72, 41.5], [77, 45])
-        .line([72, 45], [77, 41.5])
-        .box([46, 42], [49, 45], { dots: [6, 3] })
+      pen.box([72, 41.5], [77, 45]).line([72, 45], [77, 41.5])
     }),
     (x, y, n) => {
       if (y < top || y > foot + 40) return null
@@ -119,6 +124,8 @@ export const drawers = () => {
       if (v < 2) return v ? front[0] : side[n]
       // Some have lost their label, one or the other stands open a finger wide.
       const which = speck(floor((x - col(38)) / 40), floor((y - top) / 21), 76)
+      const mark = stood(x, y)
+      if (mark) return side[mark > 1 ? 4 : 2]
       if (which > 0.86 && v > 16) return v > 18 ? front[0] : side[n]
       if (which < 0.3) return front[n]
       if (v > 8 && v < 12 && mod(u, 40) > 19 && mod(u, 40) < 27) return v === 11 ? front[0] : brass[n]

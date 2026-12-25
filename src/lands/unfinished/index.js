@@ -1,8 +1,10 @@
 import { withBackdrop } from '../kit/behind/index.js'
 import { behind } from './behind.js'
+import { furniture } from './furniture.js'
 import { inks } from './ink.js'
 import { look } from './look.js'
 import { col, row } from './look/place.js'
+import { notes } from './notes.js'
 import { outlines } from './outlines/index.js'
 import { passages } from './passages.js'
 import { rooms } from './rooms/index.js'
@@ -28,7 +30,7 @@ export default withBackdrop(
     fresh: { pots: ['', '', '', ''], shelf: 'ink-shelf', fills: [], good: [] },
     rooms,
     look,
-    things: [passages, inks, outlines],
+    things: [passages, inks, outlines, notes, furniture],
     ground,
     // Whatever weather is outside, it does not fall on paper.
     sky: () => ({ rain: 0, snow: 0, fog: 0, wind: 0 }),

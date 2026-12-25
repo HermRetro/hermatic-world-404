@@ -16,5 +16,6 @@ export const rooms = [
   ...street,
   ...line,
   ...full('#', [4, 0], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3]),
-  ...full('@', [5, 2]),
+  // The roll of paper at the end of it all goes down as far as anybody can see.
+  { at: [5, 2], map: Array(20).fill('@'.repeat(38) + '%%') },
 ]

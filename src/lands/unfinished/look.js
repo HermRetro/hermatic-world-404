@@ -1,5 +1,5 @@
 import { fittings, growth } from '../kit/paint/fittings.js'
-import { curls, eye, fringe, posts, rail, torn } from './look/dress.js'
+import { curls, eye, fringe, margin as redLine, posts, rail, strings, torn } from './look/dress.js'
 import { brass, crumpled, hatched, pads, sheets, wooden } from './look/paper.js'
 import { cellar, drawers, fronts, hall, margin, pencil, quiet, wandering } from './look/walls.js'
 
@@ -28,7 +28,9 @@ export const look = {
   },
   passes: [
     torn(),
+    redLine,
     rail,
+    strings(),
     posts(),
     eye(),
     fittings({

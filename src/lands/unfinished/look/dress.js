@@ -156,6 +156,61 @@ export function rail(b, s, k) {
   b.d('#ffcc87', x + 6, y + 4, 2, 1)
 }
 
+/** The red line every sheet has at its left, straight down through the air until there is something to stand on. */
+export function margin(b, s, k) {
+  if (s.col !== col0 + 4 || s.row <= row0 || !(s.flags & k.air)) return
+  b.d('#a45658', s.x - 1, s.y, 2, 16)
+}
+
+// Where the great sheet is held, and on which row it is there.
+const held = [
+  [35, 3],
+  [48, 9],
+  [70, 6],
+  [77, 6],
+]
+/** Strings from the batten: they carry the great sheet, and the slung one that is the Nest. */
+export function strings() {
+  const top = row(1)
+  const string = (b, x, foot) => {
+    b.d('#c9d4dc', x, top, 1, foot - top)
+    b.d(ink, x - 1, foot - 1, 3, 1)
+  }
+  function pass(b, s) {
+    const c = s.col - col0
+    if (s.row === row0 + 6 && c === 84) sling(b)
+    const one = held.find(([at, foot]) => at === c && s.row === row0 + foot)
+    if (!one) return
+    // A clip that bites into the edge.
+    const [x, y] = [s.x, s.floor(8)]
+    string(b, x, y - 11)
+    b.d(ink, x - 4, y - 11, 9, 7)
+    b.d('#a9bfd6', x - 3, y - 10, 1, 6)
+    b.d('#a9bfd6', x + 3, y - 10, 1, 6)
+    b.d(ink, x - 7, y - 5, 15, 9)
+    b.d('#a85c50', x - 6, y - 4, 13, 7)
+    b.d('#ffcc87', x - 6, y - 4, 13, 1)
+  }
+  function sling(b) {
+    const [left, right, foot] = [col(84), col(92), row(6)]
+    for (const x of [left + 5, right - 6]) {
+      string(b, x, foot - 4)
+      b.d(ink, x - 2, foot - 5, 5, 6)
+      b.d('#ed965b', x - 1, foot - 4, 3, 4)
+    }
+    for (let x = left - 3; x < right + 3; x++) {
+      const u = Math.max(0, Math.min(1, (x - left) / (right - left)))
+      const deep = R(22 * Math.sin(Math.PI * u) ** 0.7) + 5
+      b.d('#2a4478', x, foot + 5, 1, deep)
+      b.d(x % 24 ? '#213663' : '#2a4478', x, foot + 6, 1, Math.max(0, deep - 6))
+      b.d('#8fa9cc', x, foot + 4 + deep)
+    }
+  }
+  pass.along = 10
+  pass.across = 9
+  return pass
+}
+
 /** The hole of the set square, where its squares only have corners. */
 export function eye() {
   const [x0, y0] = [col(134), row(19)]

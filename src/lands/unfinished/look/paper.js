@@ -1,5 +1,6 @@
 import { plate, timber } from '../../kit/paint/matter.js'
 import { drift, speck, tint } from '../../kit/paint/raster.js'
+import { filed, unfilled } from './filed.js'
 import { col, mod, row } from './place.js'
 
 // What the ground is made of: thousands of sheets on edge, lying on a drawing board.
@@ -47,6 +48,8 @@ export function sheets() {
       const n = floor(lay / 5)
       const v = lay - n * 5
       const inside = min(up, down, across * 1.3)
+      const other = unfilled(x, y, inside) ?? filed(x, y, min(inside, -past))
+      if (other !== null) return other
       const depth = inside < 9 ? 0 : inside < 18 ? 1 : inside < 30 ? 2 : inside < 46 ? 3 : 4
       if (cut < 2) return v < 1 ? edge[0] : edge[2]
       if (v < 1) {
@@ -155,14 +158,21 @@ export function pads() {
   const face = tones('#4a6a9c', '#33507a', '#2a4478', '#213663', '#1b2850')
   const dark = tint('#16214a')
   // What has not been drawn on yet still stands at the end of it all, rolled up.
-  const roll = tones('#6f8fb8', '#c9d4dc', '#e8eef0', '#a9bfd6', '#6f8fb8', '#3f5f92', '#33507a')
+  const roll = tones(
+    ...['#11172f', '#2a4478', '#5a7aac', '#8fa9cc', '#a9bfd6', '#8fa9cc', '#5a7aac', '#33507a'],
+    ...['#2a4478', '#33507a', '#2a4478', '#1b2850', '#11172f'],
+  )
   const [end, wide] = [col(238), 32]
   return {
     soft: false,
     deep: '#16214a',
     stones: null,
     tone(x, y, up, down, across) {
-      if (x >= end) return roll[floor(((x - end) * roll.length) / wide)]
+      if (x >= end) {
+        // Its last turn does not lie quite close.
+        if (x - end === 19 + floor(2 * sin(y * 0.021))) return dark
+        return roll[floor(((x - end) * roll.length) / wide)]
+      }
       if (up < 2) return top[up]
       if (across < 4 && down > 0) return glue[across < 1 ? 1 : mod(y, 3) ? 0 : 1]
       const inside = min(up, down, across)

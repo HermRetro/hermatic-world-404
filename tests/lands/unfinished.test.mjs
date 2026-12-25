@@ -12,7 +12,13 @@ const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row
 const colOf = (x) => Math.floor((x - def.at[0]) / 16)
 const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
-const names = (list) => list.map((it) => it.name.split('/').at(-1)).sort()
+// What is only written or drawn on a wall need not be reached.
+const picture = ({ kind }) => Object.keys(kind).every((key) => ['layer', 'paint'].includes(key))
+const names = (list) =>
+  list
+    .filter((it) => !picture(it))
+    .map((it) => it.name.split('/').at(-1))
+    .sort()
 
 const bottle = ['item:ink']
 /** She stands somewhere with some of the four pots on her head, the ones named by number. */
@@ -303,4 +309,31 @@ test('The long side of the set square is a slide, and nobody stands on it', () =
   const { h, run } = start(136, 14)
   run('', 400)
   assert.ok(h.ground && rowOf(h.y) >= 35, where(h))
+})
+
+test('Through the tear in the great sheet she comes down on the cliff, and over it with a leap', () => {
+  const fallen = start(66, 7)
+  fallen.run('left', 60)
+  fallen.run('', 200)
+  assert.equal(where(fallen.h).split(',')[1], '31', where(fallen.h))
+  const { h, run } = start(68, 7)
+  run('left', 400, () => colOf(h.x) === 64)
+  run('left+jump', 90)
+  assert.ok(colOf(h.x) < 58 && rowOf(h.y) <= 10, where(h))
+})
+
+test('From the street she walks up to the house without a jump', () => {
+  const { h, run } = start(176, 36)
+  run('right', 120)
+  assert.equal(rowOf(h.y), 34, where(h))
+})
+
+test('Up the drawers she comes out of the Ink Room through the boards', () => {
+  const { h, run } = start(69, 42)
+  run('jump', 5)
+  run('left+jump', 60)
+  run('', 20)
+  run('jump', 60)
+  run('', 30)
+  assert.equal(rowOf(h.y), 36, where(h))
 })

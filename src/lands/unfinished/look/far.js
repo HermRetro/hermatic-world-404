@@ -5,9 +5,12 @@ import { ink } from '../../../art/brush.js'
 const R = Math.round
 const S = Math.sin
 
+// How far over the ground of its layer the lamp hangs.
+const lampAt = -112
+
 /** Dusk with the shade of a desk lamp in place of a sun. `middle` is how far right of the seam it hangs. */
 export function dusk({ tones, period = 1280, high = 420, low = 160 }) {
-  const line = rolling(period, [
+  const wave = rolling(period, [
     [1, 6],
     [3, 3],
     [7, 2],
@@ -19,19 +22,19 @@ export function dusk({ tones, period = 1280, high = 420, low = 160 }) {
     over: tones[0],
     under: tones.at(-1),
     ground: () => 0,
-    *paint({ d, disk }) {
+    *paint({ d, disk, line }) {
       d(tones[0], 0, -high, period, high + low)
       const every = (high + low) / tones.length
       for (const [n, tone] of tones.slice(1).entries())
         for (let x = 0; x < period; x += 2) {
-          const y = R(-high + (n + 1) * every + line(x + n * 210))
+          const y = R(-high + (n + 1) * every + wave(x + n * 210))
           d(tone, x, y, 2, low - y)
           for (let j = 0; j < 5; j++)
             if ((x / 2 + j) % (j < 2 ? 2 : 4) === 0) d(tone, x, y - 2 - j * 3, 2, 1)
         }
       yield
       for (const x of [420, 1060]) {
-        const y = -206
+        const y = lampAt
         for (const [r, tone] of [
           [58, tones[3]],
           [46, tones[4]],
@@ -42,6 +45,25 @@ export function dusk({ tones, period = 1280, high = 420, low = 160 }) {
             for (let u = -half; u < half; u += 2)
               if (r < 40 || (u / 2 + v) % 2 === 0) d(tone, x + u, y + v, 2, 1)
           }
+        // Its shade and its arm, which comes from somewhere above everything.
+        for (let v = -52; v < -6; v++) {
+          const half = R((v < -40 ? 9 : 9 + (v + 40) * 0.95) / 2) * 2
+          d(ink, x - half, y + v, 2 * half, 1)
+          d(tones[6], x - half, y + v, 2, 1)
+          d(tones[2], x - half + 4, y + v, R(half / 3) * 2, 1)
+        }
+        for (const [[a, z], [u, v]] of [
+          [
+            [0, -50],
+            [66, -104],
+          ],
+          [
+            [66, -104],
+            [-30, -300],
+          ],
+        ])
+          line(ink, x + a, y + z, x + u, y + v, 5)
+        disk(ink, x + 66, y - 104, 7)
         disk('#c9d4dc', x, y, 27)
         disk('#fff3bb', x - 3, y - 3, 21)
       }
