@@ -5,10 +5,7 @@ import { ink } from '../../../art/brush.js'
 const R = Math.round
 const S = Math.sin
 
-// How far over the ground of its layer the lamp hangs.
-const lampAt = -112
-
-/** Dusk with the shade of a desk lamp in place of a sun. `middle` is how far right of the seam it hangs. */
+/** Dusk in the light of the lamp that hangs in it, see `behind/lamp.js`. */
 export function dusk({ tones, period = 1280, high = 420, low = 160 }) {
   const wave = rolling(period, [
     [1, 6],
@@ -22,7 +19,7 @@ export function dusk({ tones, period = 1280, high = 420, low = 160 }) {
     over: tones[0],
     under: tones.at(-1),
     ground: () => 0,
-    *paint({ d, disk, line }) {
+    *paint({ d }) {
       d(tones[0], 0, -high, period, high + low)
       const every = (high + low) / tones.length
       for (const [n, tone] of tones.slice(1).entries())
@@ -32,67 +29,37 @@ export function dusk({ tones, period = 1280, high = 420, low = 160 }) {
           for (let j = 0; j < 5; j++)
             if ((x / 2 + j) % (j < 2 ? 2 : 4) === 0) d(tone, x, y - 2 - j * 3, 2, 1)
         }
-      yield
-      for (const x of [420, 1060]) {
-        const y = lampAt
-        for (const [r, tone] of [
-          [58, tones[3]],
-          [46, tones[4]],
-          [36, tones[5]],
-        ])
-          for (let v = -r; v <= r; v++) {
-            const half = R(Math.sqrt(r * r - v * v) / 2) * 2
-            for (let u = -half; u < half; u += 2)
-              if (r < 40 || (u / 2 + v) % 2 === 0) d(tone, x + u, y + v, 2, 1)
-          }
-        // Its shade and its arm, which comes from somewhere above everything.
-        for (let v = -52; v < -6; v++) {
-          const half = R((v < -40 ? 9 : 9 + (v + 40) * 0.95) / 2) * 2
-          d(ink, x - half, y + v, 2 * half, 1)
-          d(tones[6], x - half, y + v, 2, 1)
-          d(tones[2], x - half + 4, y + v, R(half / 3) * 2, 1)
-        }
-        for (const [[a, z], [u, v]] of [
-          [
-            [0, -50],
-            [66, -104],
-          ],
-          [
-            [66, -104],
-            [-30, -300],
-          ],
-        ])
-          line(ink, x + a, y + z, x + u, y + v, 5)
-        disk(ink, x + 66, y - 104, 7)
-        disk('#c9d4dc', x, y, 27)
-        disk('#fff3bb', x - 3, y - 3, 21)
-      }
     },
   }
 }
 
+const round = 1920
+/** The lines of the two rows of hills, for whoever puts something on them. */
+export const ridges = {
+  period: round,
+  back: rolling(
+    round,
+    [
+      [2, 26],
+      [5, 12],
+      [9, 4],
+    ],
+    4,
+  ),
+  front: rolling(
+    round,
+    [
+      [3, 18],
+      [4, 14],
+      [11, 3],
+    ],
+    9,
+  ),
+}
+
 /** Hills that are only an outline, one behind the other, with a road and houses nobody has filled in. */
-export function country({ period = 1920, down = 420, tones }) {
-  const [back, front] = [
-    rolling(
-      period,
-      [
-        [2, 26],
-        [5, 12],
-        [9, 4],
-      ],
-      4,
-    ),
-    rolling(
-      period,
-      [
-        [3, 18],
-        [4, 14],
-        [11, 3],
-      ],
-      9,
-    ),
-  ]
+export function country({ down = 420, tones }) {
+  const { period, back, front } = ridges
   const [far, near, thin, line] = tones
   const house = (b, x, y, w) => {
     const h = R(w * 0.8)
@@ -310,3 +277,21 @@ export function pines({ period = 1440, tones, down = 420 }) {
     },
   }
 }
+
+/** A single ridge with one line on it, for somebody to walk on. */
+export const ridge = () => ({
+  period: 640,
+  up: 40,
+  down: 200,
+  over: null,
+  under: '#152c58',
+  ground: (x) => 5 * S((x * 2 * Math.PI) / 320),
+  *paint(b) {
+    for (let x = 0; x < 640; x++) {
+      const y = R(this.ground(x))
+      b.d('#152c58', x, y, 1, 200 - y)
+      b.d('#6fa4d8', x, y)
+      if (x % 19 < 11) b.d('#28406f', x, y + 5)
+    }
+  },
+})

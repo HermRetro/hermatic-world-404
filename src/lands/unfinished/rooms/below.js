@@ -1,9 +1,12 @@
+import { under, working } from '../sound.js'
+
 export const below = [
   // A bookcase to be, and a shelf too high without it.
   {
     at: [2, 2],
     name: 'The Dog Room',
     back: 'dog',
+    music: under,
     map: `
 ########################################
 ##########..............################
@@ -32,6 +35,7 @@ export const below = [
     at: [3, 2],
     name: 'Rounds',
     back: 'pencil',
+    music: working,
     map: `
 ##########..................[=##########
 ########...................[=##########%

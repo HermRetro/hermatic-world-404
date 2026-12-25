@@ -1,3 +1,5 @@
+import { alone } from '../sound.js'
+
 export const things = [
   // The great sheet everything hangs from. Its upper side can be walked, once one is up there, and through the
   // tear in it one falls onto the step of the cliff.
@@ -34,6 +36,7 @@ export const things = [
     at: [1, 1],
     name: 'First Things',
     back: 'quiet',
+    music: alone,
     map: `
 #####...................................
 ###........::::.........................
@@ -45,7 +48,7 @@ export const things = [
 ......&&&&&&&&&&&&......................
 .....&&&&&&&&&&&&&......................
 ....&&&&&&&&&&&&&&......................
-...#&&&&&&&&&&&&&&......................
+...#&&&&&&&&&&&&&&..................----
 ####&&&&&&&&&&&&&&&&&&..................
 ####&&&&&&&&&????&&&&&..................
 ####&&&&&&&&&????&&&&&..................
@@ -80,6 +83,7 @@ export const things = [
     at: [1, 2],
     name: 'The Ink Room',
     back: 'ink',
+    air: 'parlour',
     map: `
 ####&&&&&............&####.....#########
 #######................##......#########

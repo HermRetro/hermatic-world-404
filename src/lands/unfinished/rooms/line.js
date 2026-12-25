@@ -1,3 +1,5 @@
+import { lastLine } from '../sound.js'
+
 export const line = [
   // Only depth.
   {
@@ -29,6 +31,8 @@ export const line = [
   {
     at: [5, 1],
     name: 'The Last Line',
+    music: lastLine,
+    air: 'white',
     map: `
 ::::::::::::::::::::::::::::::::::::::%%
 ::::::::::::::::::::::::::::::::::::::%%

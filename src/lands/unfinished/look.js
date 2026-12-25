@@ -1,4 +1,5 @@
 import { fittings, growth } from '../kit/paint/fittings.js'
+import { afterglow } from './look/afterglow.js'
 import { curls, eye, fringe, margin as redLine, posts, rail, strings, torn } from './look/dress.js'
 import { brass, crumpled, hatched, pads, sheets, wooden } from './look/paper.js'
 import { cellar, drawers, fronts, hall, margin, pencil, quiet, wandering } from './look/walls.js'
@@ -8,6 +9,7 @@ import { cellar, drawers, fronts, hall, margin, pencil, quiet, wandering } from 
 export const look = {
   // The hours of the day do not reach in here: a desk lamp stands behind everything.
   air: false,
+  life: afterglow,
   materials: {
     1: sheets(),
     2: wooden(),

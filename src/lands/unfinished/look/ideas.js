@@ -60,4 +60,88 @@ const fish = [
   { line: curve(-12, -12, 8, (u) => -38 + 24 * u) },
 ]
 
-export const ideas = { hills, bird, ship, fish }
+const whale = [
+  { line: curve(-78, 40, 26, (u) => -34 - 27 * Math.sin(u * Math.PI) ** 0.7) },
+  { line: curve(-78, -70, 6, (u) => -34 + 20 * u) },
+  { line: curve(40, 62, 8, (u) => -34 + 9 * Math.sin(u * Math.PI)) },
+  { line: curve(62, 88, 8, (u) => -34 - 6 * u), no: true },
+  {
+    line: [
+      [62, -34],
+      [84, -56],
+      [82, -36],
+      [92, -20],
+      [62, -30],
+    ],
+  },
+  { line: curve(62, -70, 24, (u) => -30 + 27 * Math.sin(u * 2.35) ** 0.8) },
+  { line: curve(-74, -42, 8, (u) => -26 + 6 * Math.sin(u * Math.PI)) },
+  { line: curve(-54, -50, 5, (u) => -38 - 3 * Math.sin(u * Math.PI)) },
+  { line: curve(-28, -8, 8, (u) => -14 + 17 * u ** 0.7) },
+  { line: curve(-8, -14, 6, (u) => 3 - 17 * u) },
+  { line: curve(-50, -58, 8, (u) => -58 - 20 * Math.sin(u * 2.4)) },
+  { line: curve(-50, -38, 8, (u) => -58 - 20 * Math.sin(u * 2.4)) },
+]
+// A horse, or the dog as he would like to be.
+const horse = [
+  { line: curve(-34, 26, 12, (u) => -44 + 5 * Math.sin(u * Math.PI)) },
+  { line: curve(26, 42, 6, (u) => -44 - 26 * u) },
+  {
+    line: [
+      [42, -70],
+      [45, -78],
+      [48, -70],
+      [62, -60],
+      [60, -54],
+      [48, -57],
+      [38, -40],
+      [34, -26],
+    ],
+  },
+  { line: curve(34, 30, 3, (u) => -26 + 12 * u), no: true },
+  {
+    line: [
+      [34, -26],
+      [36, 0],
+      [31, 0],
+      [27, -24],
+    ],
+  },
+  { line: curve(27, -22, 10, (u) => -24 + 4 * Math.sin(u * Math.PI)) },
+  {
+    line: [
+      [-22, -24],
+      [-24, 0],
+      [-29, 0],
+      [-34, -26],
+      [-34, -44],
+    ],
+  },
+  { line: curve(-34, -58, 12, (u) => -44 + 34 * u ** 1.6 - 14 * Math.sin(u * Math.PI)) },
+]
+const balloon = [
+  { line: curve(-30, 30, 20, (u) => -64 - 34 * Math.sin(u * Math.PI) ** 0.6) },
+  { line: curve(30, 7, 8, (u) => -64 + 40 * u ** 0.8) },
+  { line: curve(-30, -7, 8, (u) => -64 + 40 * u ** 0.8) },
+  { line: curve(-7, 7, 3, () => -24) },
+  {
+    line: [
+      [-6, -24],
+      [-7, -12],
+      [7, -12],
+      [6, -24],
+    ],
+  },
+  { line: curve(-14, -16, 6, (u) => -12 + 10 * u), no: true },
+  {
+    line: [
+      [-8, -12],
+      [-7, 0],
+      [7, 0],
+      [8, -12],
+    ],
+  },
+  { line: curve(0, 0, 8, (u) => -98 + 74 * u) },
+]
+
+export const ideas = { hills, bird, ship, fish, whale, horse, balloon }

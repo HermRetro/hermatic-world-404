@@ -6,9 +6,11 @@ import { look } from './look.js'
 import { col, row } from './look/place.js'
 import { notes } from './notes.js'
 import { outlines } from './outlines/index.js'
+import { dims, gloom } from './parts/lamp-behind.js'
 import { passages } from './passages.js'
 import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
+import { music, sound } from './sound.js'
 
 // The long side of the set square, from the ruler down to the wall that holds its foot.
 const [left, right, top, foot] = [col(132), col(149), row(10), row(28)]
@@ -33,6 +35,11 @@ export default withBackdrop(
     look,
     things: [passages, inks, outlines, notes, furniture, puzzles],
     ground,
+    step: (land, w, dt) => dims(w, land, dt),
+    // Only when the big lamp behind everything goes out.
+    dark: gloom,
+    sound,
+    music,
     // Whatever weather is outside, it does not fall on paper.
     sky: () => ({ rain: 0, snow: 0, fog: 0, wind: 0 }),
     grip: (x, y) => (x > left && x < right && y > top && y < foot ? { grip: 0, slide: 300 } : null),

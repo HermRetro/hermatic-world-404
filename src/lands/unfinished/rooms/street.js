@@ -1,9 +1,12 @@
+import { street as evening, under } from '../sound.js'
+
 export const street = [
   // Six house fronts, a manhole, a bench. The floor rises towards the end of the paper.
   {
     at: [4, 1],
     name: 'The Street',
     back: 'street',
+    music: evening,
     map: `
 ########################################
 ...#########...........................:
@@ -52,6 +55,8 @@ export const street = [
     at: [4, 2],
     name: 'The Cellar',
     back: 'cellar',
+    music: under,
+    air: 'den',
     map: `
 ###..................%%###########@@@@@@
 %....................%%###########@@@@@@
