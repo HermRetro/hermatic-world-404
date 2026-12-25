@@ -58,12 +58,13 @@ function hoist(it, w, h) {
 function clipSound(it, w, clip, name) {
   const x = it.x
   const y = it.y - 30
+  it.answer = null
   if (!name) return w.noise('click', x, y, { volume: 0.45 })
   const n = [...words, ...weathers].indexOf(name)
   const before = it.clips.slice(0, clip).filter(Boolean)
   let way = 1
   while (before.pop() === 'not') way = -way
-  const first = -8 + (n % 5)
+  const first = name === 'stars' ? -9 : -8 + (n % 5)
   const step = name === 'up' ? 3 : name === 'hold' ? 0 : n < 5 ? 1 : n < 10 ? -1 : 2
   w.noise('flap', x, y, { pitch: 0.76 + 0.06 * (n % 5), volume: 0.42 })
   w.noise('thread', x, y, { note: first, volume: 0.62 })
