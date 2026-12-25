@@ -81,7 +81,7 @@ test('Quite Still: whoever fidgets, falls or turns the knob on the way only has 
   const one = () => walkers.find((it) => it.mode === 'waits' && Math.abs(it.x - X(57)) < 20)
   assert.ok(run('', 3000, one))
   run('right+jump', 30)
-  run('', 700)
+  run('', 600)
   const mine = w.awake.find((it) => w.rests(h.ground, it))
   assert.ok(walkers.includes(mine), place())
   // Another programme: no walker, no back, and a long way down.

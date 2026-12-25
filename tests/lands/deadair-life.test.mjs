@@ -244,8 +244,8 @@ test('The Serial goes on: the kettle boils, and then there is a new part on ever
   }
   assert.deepEqual(seen, ['boiling', 'paint', 'post', 'cat', 'roof', 'paint'])
   reload(first + 3)
-  // Nobody sees them climb.
-  Object.assign(h, { x: X(124), y: Y(16) })
+  // Nobody sees them climb: she comes up from First Snow.
+  Object.assign(h, { x: X(101) + 8, y: Y(94) - 2, vx: 0, vy: 0 })
   run('', 300)
   assert.ok(rowOf(find('reader').y) < 49 && rowOf(find('cook').y) < 49, 'they sit on the roof')
 })
@@ -281,7 +281,7 @@ const small = toys.flat(Infinity).filter((it) => it.lasts && it.does)
 const channels = { now: 1, serial: 2, nature: 3, quiz: 4 }
 
 test('Every small thing to touch answers, and none of them says a word', () => {
-  assert.ok(small.length > 28, String(small.length))
+  assert.ok(small.length > 38, String(small.length))
   for (const { id, page, square, when } of small) {
     const [col, row] = square
     const found = when ? ['on:deadair/' + when] : []
