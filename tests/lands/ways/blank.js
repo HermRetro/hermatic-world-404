@@ -1,4 +1,5 @@
 export default [
+  { does: 'the Cat goes ahead when she comes near the Hat', at: [171, 40], gives: ['cat-up'] },
   { does: 'puzzle 2: over the Hat with Up held, as far as the Wire', at: [168, 38], gives: ['wind'] },
   {
     does: 'puzzle 3: from the Chair both ways, round the fold and over the gap',
