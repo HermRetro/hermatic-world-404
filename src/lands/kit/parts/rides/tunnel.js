@@ -1,5 +1,5 @@
 import * as art from './art.js'
-import { ride } from '../../ride.js'
+import { ride } from './ride.js'
 import { footAt, openAt, surfaceFrom } from './path.js'
 import { ink, violet, rose, peach, cream } from '../../../../art/brush.js'
 import { prompts } from '../../../words.js'

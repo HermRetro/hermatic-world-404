@@ -1,12 +1,12 @@
 import { warm, gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { ink, violet, rose, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
+import { size as square } from '../../tiles.js'
 import { speck } from '../../paint/raster.js'
 import { drawSquare } from './faces.js'
 import { listed, pictureOf } from './listed.js'
 
 const R = Math.round
-const side = 16
 
 // What is behind the page. `u` and `v` are a pixel's place in a much wider picture.
 const behind = {
@@ -93,8 +93,6 @@ const behind = {
     d(ink, mx + look - 1, my - R(n * 0.16), 2, R(n * 0.34))
   },
 }
-/** What can be seen through a hole. */
-export const outlooks = Object.keys(behind)
 
 /**
  * Paints the world behind the page into a window of `w` by `h` pixels: `outlook(b, 'dusk', x, y, 16)`.
@@ -111,7 +109,7 @@ export function outlook(b, view, x, y, w, h = w, shift = 0, t = 0) {
   ctx.restore()
 }
 /** How far the picture behind a hole at `x` has moved, seen from where she stands. */
-export const parallax = (w, x, n = side) => Math.max(-n / 3, Math.min(n / 3, R((x - w.hero.x) / 24)))
+export const parallax = (w, x, n = square) => Math.max(-n / 3, Math.min(n / 3, R((x - w.hero.x) / 24)))
 
 /** Closes a hole with what has just leapt into it. `face` is its picture. */
 export function fill(it, w, face) {
@@ -165,7 +163,7 @@ const cut = {
     const n = it.size
     const x = R(it.x) - n / 2
     const y = R(it.y) - n
-    if (it.filled && n === side) {
+    if (it.filled && n === square) {
       drawSquare(ctx, it.filled, x, y, pictureOf(w, it.filled))
       return seam(it, b, w, x, y, n)
     }
@@ -230,7 +228,7 @@ export function seam(it, b, w, x, y, n) {
  * - `view` dusk, stars, sea, snow, page, room or eye
  * - `size` in pixels, 16
  */
-export const hole = ({ size = side, view = 'dusk', art = null, ...own }) => ({
+export const hole = ({ size = square, view = 'dusk', art = null, ...own }) => ({
   kind: cut,
   free: true,
   w: size,

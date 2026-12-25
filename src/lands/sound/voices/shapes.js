@@ -95,9 +95,20 @@ export const bubbles = ({ r }, count, gap, low, gain) =>
     return { hz: start, to: start * 1.9, duration: 0.05 + r() * 0.04, gain: gain * (0.5 + r() / 2) }
   })
 export const foot = (low, pitch, duration, gain, more) => (note) => {
-  const side = note.r() < 0.5 ? 0.94 : 1.05
+  const side = 0.92 + 0.16 * note.r()
+  const roll = duration * (0.86 + 0.26 * note.r())
+  const pressure = 0.85 + 0.24 * note.r()
   return [
-    hit(low * side, duration * 0.8, 0.05, { to: low * 0.6 }),
-    grit(pitch * side, duration, gain * 2.4, { band: 0.8, cutoff: pitch * 2.2, ...more }),
+    hit(low * side, roll * 0.86, 0.044 * pressure, { to: low * 0.58 }),
+    grit(pitch * (0.84 + 0.32 * note.r()), roll, gain * 1.94 * pressure, {
+      band: 0.8,
+      cutoff: pitch * 2.2,
+      ...more,
+    }),
+    hit(low * 1.83, roll * 0.72, 0.018 * pressure, {
+      wave: 'triangle',
+      to: low * 1.15,
+      delay: roll * (0.29 + 0.24 * note.r()),
+    }),
   ]
 }

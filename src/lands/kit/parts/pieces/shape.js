@@ -1,6 +1,6 @@
 import { plane } from '../../plane.js'
 import { sheetOf, size, sill, wide, tall, solid, ledge, climb } from '../../tiles.js'
-import { shelf } from '../machinery.js'
+import { shelf } from '../movers/machinery.js'
 
 // What a small map comes to: what is solid in it, where its boards and ropes are, and a sheet the
 // painter of the ground can paint. All of it is made once for every map, however many pieces share it.

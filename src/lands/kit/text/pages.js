@@ -15,7 +15,7 @@ const hands = {
 }
 
 /** The name a paper has in the save. `glove` is short for `page:glove`. */
-export const nameOf = (id) => (id.includes(':') ? id : mark + id)
+const nameOf = (id) => (id.includes(':') ? id : mark + id)
 
 /** What a page of the books is written on, by its id: `page:nell-7` on a sheet of the ledger. */
 export const handOf = (id) => hands[nameOf(id).slice(mark.length).split('-')[0]] ?? 'letter'

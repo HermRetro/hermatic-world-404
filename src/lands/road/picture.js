@@ -6,7 +6,8 @@ import { paintLarge, large } from './painting.js'
 import { paintSmall, small } from './painting-small.js'
 
 // The picture in the cabin. It is made of all sixty-four loose squares: one that is home has its part
-// painted, one she has only had is a chalk line, and of the rest there is nothing but wall.
+// painted, one she has only had is a chalk line, and of the rest there is nothing but wall. Nothing shows it
+// yet: it waits for whoever builds the old road and hangs it on the wall of src/interiors/rooms/cabin.js.
 const across = 8
 const run = (land, from, to) => Array.from({ length: to - from + 1 }, (_, i) => land + '-' + (from + i))
 

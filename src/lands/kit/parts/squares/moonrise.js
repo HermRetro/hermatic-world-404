@@ -32,9 +32,3 @@ moonrise.paint = (it, b, w) => {
   ctx.restore()
   emit(ctx, x, y, 60 + n, gold, 0.5 * (1 - up))
 }
-
-/** How far the half has risen, for whoever paints the moon: null when it is not on its way. */
-export const risen = (w) => {
-  for (const it of w.company) if (it.rise) return it.rise.up
-  return null
-}

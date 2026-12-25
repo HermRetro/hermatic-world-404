@@ -1,5 +1,5 @@
 import { cream } from '../../../../art/brush.js'
-import { rising } from '../../paint/oldpage.js'
+import { rising } from '../../paint/handset.js'
 import { callOf, notesOf, tuneOf } from '../../tunes.js'
 import { choirs } from './choirs.js'
 import { renamed } from '../../renamed.js'

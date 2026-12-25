@@ -1,6 +1,7 @@
+import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ink } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
-import { toward } from '../machinery.js'
+import { toward } from '../../numbers.js'
 import { body, machine, tell } from './shared.js'
 
 const R = Math.round
@@ -10,8 +11,6 @@ const dots = 24
 // How fast it goes back, at first and at most.
 const slow = 80
 const fast = 240
-
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 
 const boarded = (it, w) => w.rests(w.hero?.ground, it)
 

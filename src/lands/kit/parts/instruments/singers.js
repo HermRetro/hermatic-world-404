@@ -1,5 +1,5 @@
 import { ink, cream, peach } from '../../../../art/brush.js'
-import { looks, shelf, sheet, bar } from '../machinery.js'
+import { looks, shelf, sheet, bar } from '../movers/machinery.js'
 
 // What a tuning fork can bring to hum. Each is drawn as the glass or wire that it is; the dashes round
 // it are drawn by `rings`, the same for all.

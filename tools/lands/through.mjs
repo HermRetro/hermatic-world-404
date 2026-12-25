@@ -30,8 +30,12 @@ import { namesOf, promisesOf } from './whole.mjs'
 export async function waysOf(id) {
   const file = new URL('../../tests/lands/ways/' + id + '.js', import.meta.url)
   const list = existsSync(file) ? (await import(file.href)).default : []
-  return { deeds: list.filter((one) => one.does), enters: list.filter((one) => one.enters) }
+  const deeds = list.filter((one) => one.does)
+  return { deeds: deeds.map(known), enters: list.filter((one) => one.enters) }
 }
+const known = (deed) => ({ ...deed, needs: deed.needs?.map(plainly), gives: deed.gives?.map(plainly) })
+/** Signals may be written as a save has them, and a great square has the name of its signal. */
+export const plainly = (name) => name.replace(/^on:/, '').replace(/^great square:/, 'road/home-')
 
 /** All ways into a land, `{ name, from, needs, x, y }`. The first is the one she most likely comes by. */
 export const waysInto = ({ id, at }, enters) => [
@@ -87,7 +91,7 @@ export function shortcomings({ def, source }, walked, found = []) {
   const on = new Set([...walked.signals, ...won])
   if (ranOut) wrong.push('the time ran out before she had been everywhere (--seconds)')
   for (const room of rooms)
-    if (room.all && !room.been) wrong.push('never gets into room ' + nameOf(room))
+    if (room.all && !room.been && !room.sky) wrong.push('never gets into room ' + nameOf(room))
   for (const { deed, been, lacking } of undone)
     wrong.push(
       'never does ' +
@@ -106,7 +110,9 @@ export function shortcomings({ def, source }, walked, found = []) {
   const hers = new Set([...found, ...gains(walked), ...on])
   const never = promisesOf(def.id).filter(
     ({ name, x, y, near = 32 }) =>
-      !hers.has(name) && !(x !== undefined && cameTo(walked, { x, y }, Math.ceil(near / size))),
+      !hers.has(name) &&
+      !hers.has(savedAs(name)) &&
+      !(x !== undefined && cameTo(walked, { x, y }, Math.ceil(near / size))),
   )
   if (never.length)
     wrong.push(

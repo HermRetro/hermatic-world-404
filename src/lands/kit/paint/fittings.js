@@ -1,4 +1,4 @@
-import { ink, plum, violet, rose, red, peach, cream } from '../../../art/brush.js'
+import { ink, plum, rose, peach } from '../../../art/brush.js'
 
 // Boards, ropes, ladders and thorns in the hand the old trails were drawn in.
 // A shelf is never left hanging in the air: it is bracketed to a wall, propped
@@ -238,5 +238,3 @@ const deepIn = (s) => {
     if (s.open(x, y)) return false
   return true
 }
-
-export const inks = { ink, plum, violet, rose, red, peach, cream }

@@ -1,5 +1,11 @@
 import { look } from '../../helpers/look.js'
-import { bagOf, handOver, keepsakeFor, letterFor, person } from '../../../src/lands/kit/parts/people.js'
+import {
+  bagOf,
+  handOver,
+  keepsakeFor,
+  letterFor,
+  person,
+} from '../../../src/lands/kit/parts/folk/person.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { chair } from '../../../src/lands/kit/parts/loads/chair.js'
 import { door } from '../../../src/lands/kit/parts/gates/door.js'

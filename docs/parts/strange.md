@@ -349,7 +349,7 @@ at(275, 11, stuckClock({ id: 'clock', sets: 'struck' })),
 
 ### `stuckRain`
 
-`oddities/weather.js`. Rain that hangs in the air and falls only as far as she moves in it. `w` (26) by `h` (128) px, foot on the ground, under open sky or a dripping roof. It is painted only and wets nothing.
+`oddities/stuck.js`. Rain that hangs in the air and falls only as far as she moves in it. `w` (26) by `h` (128) px, foot on the ground, under open sky or a dripping roof. It is painted only and wets nothing.
 
 ```js
 at(235, 15, stuckRain()),
@@ -357,7 +357,7 @@ at(235, 15, stuckRain()),
 
 ### `stuckBird`
 
-`oddities/weather.js`. A bird that does the same two things. She sits within 110 px for 1.4 s and it flies away for good. 14 by 13 px, on the ground, open air above. `sets`.
+`oddities/stuck.js`. A bird that does the same two things. She sits within 110 px for 1.4 s and it flies away for good. 14 by 13 px, on the ground, open air above. `sets`.
 
 ```js
 at(285, 15, stuckBird({ id: 'bird', sets: 'flown' })),
@@ -365,7 +365,7 @@ at(285, 15, stuckBird({ id: 'bird', sets: 'flown' })),
 
 ### `sameLeaf`
 
-`oddities/weather.js`. The same leaf falls every `every` (8) seconds from `h` (110) px up. 18 px wide, foot on the ground, something above to fall from.
+`oddities/stuck.js`. The same leaf falls every `every` (8) seconds from `h` (110) px up. 18 px wide, foot on the ground, something above to fall from.
 
 ```js
 at(292, 15, sameLeaf()),
@@ -392,7 +392,7 @@ at(134, 13, hole({ id: 'gap', keep: 'whole', view: 'stars' })),
 | `place`   |            | `(w, it) => [x, y]` holds it on something that moves until she has it                                                            |
 | `runsOff` |            | `{ way: 1, speed: 230 }`: it only runs that way, faster than she (196 px/s), until it is stopped                                 |
 | `tame`    | false      | comes without her sitting                                                                                                        |
-| `trust`   |            | signals or `(w, it) => bool`: until then it never comes                                                                          |
+| `trust`   |            | signals or `(w, it) => bool`: until then it never comes, and with `place` it does not run away either                            |
 | `note`    | its own    | 0 to 4                                                                                                                           |
 
 Sets `square:<art>` once she has it, `home:<art>` once it is home; both are for the whole world. Without `art` only its hole remembers. With `art` it follows her into other lands and through a saved game (`with:<art>`), without `art` it does neither.
@@ -733,6 +733,10 @@ Below `at` (a height in the world; without it the middle of the area) everything
 
 Rows in the wrong order. `band` (16) px, `every` (1.6) s two change places. She cannot read ground in it: walls and pictures only. Calm: one order that stays.
 
+### `rush`
+
+The whole picture runs past sideways like a tape, for the moment in which the place changes. `by` px so far, to the right, and `speed` in px/s: from 480 on it is drawn as streaks. End with `by: 0`, and everything is where it belongs. Calm: do without it and let the picture fade, as `src/lands/road/winding.js` does.
+
 ### `trails`
 
 What moves leaves `count` (3) pictures behind, `every` (0.13) s apart. Fits any room. Calm: one faint copy of her that stands where she was a step ago.
@@ -769,7 +773,7 @@ A dead channel: everything painted brighter than `cut` is noise that stays, the 
 | `drift`                 | 11       | px/s down, or `[across, down]`                                                                                     |
 | `grain`                 | 2        | px, or `[wide, high]`                                                                                              |
 | `hush`                  | 0        | 0 to 1: so much of the ground is gone from the picture. Only what lives stays to be seen. `w.quiet` is made for it |
-| `clear`                 | `[]`     | up to 12 circles `{ x, y, r }` and 8 plots `{ left, top, right, bottom }` without snow                             |
+| `clear`                 | `[]`     | up to 12 circles `{ x, y, r }` and 16 plots `{ left, top, right, bottom }` without snow                            |
 | `fray`                  | 0        | px by which the edge of a plot is frayed                                                                           |
 | `shade`                 | 0        | 0 to 1: light and shade of the picture as more or fewer light grains; from `bright` on it comes out plain          |
 | `stays`                 | 0        | 0 to 1: how much of that is left in the air while the ground is hushed                                             |
@@ -783,16 +787,17 @@ The land has to be painted for it: ground lighter than the wall, with a bright e
 
 Fog she sees `sight` squares through. Lamps open it.
 
-| Option    | Default |                                                                    |
-| --------- | ------- | ------------------------------------------------------------------ |
-| `sight`   | 9       | squares that are clear                                             |
-| `full`    | 17      | squares from which there is nothing but fog                        |
-| `surface` |         | world height, or `(x) => y`: above it the air is clear             |
-| `clear`   | `[]`    | `{ x, y, r }` places without fog, or `(w) => [...]`                |
-| `edge`    | 0       | px in which it begins at the sides of its area; 0 is a wall of fog |
-| `thick`   | 0.96    | 0 to 1                                                             |
-| `drift`   | 5       | px/s                                                               |
-| `tones`   | blues   | three colours                                                      |
+| Option           | Default |                                                                                                      |
+| ---------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `sight`          | 9       | squares that are clear                                                                               |
+| `full`           | 17      | squares from which there is nothing but fog                                                          |
+| `surface`        |         | world height, or `(x) => y`: above it the air is clear                                               |
+| `clear`          | `[]`    | `{ x, y, r }` places without fog, or `(w) => [...]`                                                  |
+| `edge`           | 0       | px in which it begins at the sides of its area; 0 is a wall of fog                                   |
+| `ground`, `foot` | none, 0 | `(x) => y` the ground it lies on: it ends within `foot` px below that line and leaves the rock alone |
+| `thick`          | 0.96    | 0 to 1                                                                                               |
+| `drift`          | 5       | px/s                                                                                                 |
+| `tones`          | blues   | three colours                                                                                        |
 
 Not under `sight` 4: she runs 12 squares a second. A leap into it needs a lamp on the other side. Calm: it lies still.
 

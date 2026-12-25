@@ -1,3 +1,4 @@
+import { size } from '../../tiles.js'
 import { aloud } from '../../text/gained.js'
 import { speck } from '../../paint/raster.js'
 import { rehome } from '../loads/holders.js'
@@ -16,7 +17,6 @@ import { show } from './show.js'
 import { described, prompts } from '../../../words.js'
 
 const R = Math.round
-const side = 16
 
 // Whoever lives in the plain window does not live in every pane that shines.
 function know(it, w) {
@@ -154,7 +154,7 @@ export const kind = {
     // Somebody comes down right beside it.
     const landed = h.landing > 0.06 && h.impact > 190 && h.ground !== it
     if (landed && !it.trusts && it.mode !== 'faint')
-      if (Math.abs(h.x - it.x) < 40 && Math.abs(h.y - it.y) < 24) return startle(it)
+      if (Math.abs(h.x - it.x) < 40 && Math.abs(h.y - it.y) < 24) return startle(it, w)
     moods[it.mode](it, w)
   },
 
@@ -162,7 +162,7 @@ export const kind = {
     if (by === it || away.has(it.mode) || w.carried === it) return
     if (loud.has(name) && it.mode !== 'put') {
       if (it.trusts) hop(it, it.x, it.y, 0.3, 9)
-      else startle(it)
+      else startle(it, w)
     } else if (name.startsWith('tune:')) {
       // The one tune about going home, and every one of them comes.
       if (name === 'tune:homeward') it.called = w.time + 9
@@ -174,7 +174,7 @@ export const kind = {
   box(it) {
     const still = !it.move && it.depth === 0 && (it.mode === 'put' || it.mode === 'wait')
     if (!still) return null
-    return { left: R(it.x) - 8, right: R(it.x) + 8, top: R(it.y) - side, bottom: R(it.y), ledge: true }
+    return { left: R(it.x) - 8, right: R(it.x) + 8, top: R(it.y) - size, bottom: R(it.y), ledge: true }
   },
 
   // Those in line behind her do not ask to be lifted until she turns round to them.

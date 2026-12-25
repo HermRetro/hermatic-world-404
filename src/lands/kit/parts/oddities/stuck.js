@@ -3,6 +3,7 @@ import { speck } from '../../paint/raster.js'
 import { pose } from '../creatures/art.js'
 import { inside, make, away, mend } from './shared.js'
 
+// What got stuck: rain that hangs in the air, and a bird and a leaf that do the same thing over and over.
 const R = Math.round
 const S = Math.sin
 
@@ -59,7 +60,7 @@ function drops(it, { d }, part) {
 export const stuckRain = make(rain, { w: 26, h: 128 })
 
 const plumage = { colors: { T: '#30546a', L: '#4a9392', H: '#99e3ca', O: '#efa855', o: '#e17c50' } }
-export const small = {
+export const birdPoses = {
   up: pose(
     [
       '......KKKK...',
@@ -153,10 +154,15 @@ const bird = {
     if (it.flown !== null) {
       const u = it.flown
       const beat = w.reduced ? 'low' : Math.floor(u * 7) % 2 ? 'low' : 'high'
-      return small[u < 0.4 ? 'up' : beat](b, x + R(70 * Math.max(0, u - 0.4)), it.y - R(26 * u * u), 1)
+      return birdPoses[u < 0.4 ? 'up' : beat](
+        b,
+        x + R(70 * Math.max(0, u - 0.4)),
+        it.y - R(26 * u * u),
+        1,
+      )
     }
     b.d(peach, x + 4, it.y - 1, 3, 1)
-    small[it.jam || it.nods % 2 ? 'down' : 'up'](b, x, it.y, 1)
+    birdPoses[it.jam || it.nods % 2 ? 'down' : 'up'](b, x, it.y, 1)
   },
 }
 /**

@@ -1,3 +1,5 @@
+import { within } from '../hours.js'
+import { seedOf } from '../numbers.js'
 import { apart, taken } from './apart.js'
 import { areasOf, inside, seen } from './stage.js'
 
@@ -15,13 +17,9 @@ const listens = 3
 
 /** @param {string} name */
 function chanceFrom(name) {
-  let seed = 7
-  for (const char of name) seed = (seed * 31 + char.charCodeAt(0)) % 2147483647
+  let seed = seedOf(name)
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647
 }
-
-const between = (hour, [from, to]) =>
-  from <= to ? hour >= from && hour < to : hour >= from || hour < to
 
 /** Whether she is somewhere this could be seen from. */
 function nearby(it, w) {
@@ -56,7 +54,7 @@ function meets(it, w, sat) {
   if (comes.hears && w.time - it.called > listens) return false
   if (comes.still && sat < comes.still) return false
   if (!comes.hour && !comes.weather) return true
-  if (comes.hour && !between(w.hour(), comes.hour)) return false
+  if (comes.hour && !within(w.hour(), comes.hour)) return false
   return !comes.weather || [comes.weather].flat().includes(w.weather())
 }
 

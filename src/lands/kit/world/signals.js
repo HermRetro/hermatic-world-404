@@ -40,26 +40,28 @@ export function signals(w) {
   /**
    * Whether a thing is there for somebody who looks at today or, with `old`, through the handheld. One with
    * `era: 'then'` is only on the old page, one with `era: 'now'` only outside it, and one with `page`, a name
-   * or several, only while its own place shows such a page. The rope and the posts of a ride are there with it,
-   * and a load with whatever holds it. What carries her stays until she has got out.
+   * or several, only while its own place shows such a page, and one with `only` as long as these signals say so.
+   * The rope and the posts of a ride are there with it, and a load with whatever holds it. What carries her stays
+   * until she has got out.
    */
   w.here = (part, old = !!w.hero?.old) => {
     const it = rootOf(part)
     if (aboard(it)) return true
     if (it.era && (it.era === 'then') !== old) return false
+    if (it.only && !w.meets(it, it.only)) return false
     return !it.page || [it.page].flat().includes(w.plane.showing(it.land, it.x, it.y - 4, old))
   }
 
   /** On which side of the handheld a thing is: `now`, `then`, `both`, or null where it is not there at all. */
   w.sideOf = (it) => {
-    const { page, era } = rootOf(it)
-    if (!page) return era ?? 'both'
+    const { page, era, only } = rootOf(it)
+    if (!page && !only) return era ?? 'both'
     const now = w.here(it, false)
     return w.here(it, true) ? (now ? 'both' : 'then') : now ? 'now' : null
   }
 
   /**
-   * One step of a thing, if it is there. When its page goes it is told once, with `leave(it, w)`: what lasts
+   * One step of a thing, if it is there. When its page or its signal goes it is told once, with `leave(it, w)`: what lasts
    * only as long as something lies on it or hangs from it is over then. What runs down says `runsOn` and does
    * so meanwhile. All else stays as it was left.
    */

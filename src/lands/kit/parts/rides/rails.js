@@ -1,6 +1,6 @@
 import * as art from './art.js'
 import { emit } from '../../../../lighting/lights.js'
-import { ride } from '../../ride.js'
+import { ride } from './ride.js'
 import { surfaceFrom } from './path.js'
 import { ink, plum, rose, peach, cream } from '../../../../art/brush.js'
 import { wood, iron, brass } from './art.js'
@@ -20,15 +20,25 @@ export function along(line, from, to, draw, step = 1) {
   for (let s = Math.ceil(from / step) * step; s <= to; s += step) draw(line.at(s), s)
 }
 
-// Two rails on sleepers. In the open they stand on trestles or hang from the roof.
-export function rails(b, it, from, to, w) {
+/**
+ * What holds a line up in the open, every `every` pixels. A ride may have them farther apart or do without:
+ * `trestles` in its options.
+ */
+export function trestles(b, it, from, to, w, { every, depth, first = 0 }) {
+  const step = it.trestles ?? every
+  if (!step) return
   along(
     it.line,
     from - 60,
     to + 60,
-    ({ x, y }, s) => s >= 0 && art.hold(b, w, x, y, { depth: 6, above: 0 }),
-    58,
+    ({ x, y }, s) => s >= first && art.hold(b, w, x, y, { depth }),
+    step,
   )
+}
+
+// Two rails on sleepers. In the open they stand on trestles or hang from the roof.
+export function rails(b, it, from, to, w) {
+  trestles(b, it, from, to, w, { every: 58, depth: 6 })
   along(
     it.line,
     from,

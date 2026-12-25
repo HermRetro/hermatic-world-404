@@ -16,6 +16,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { benchId } from './read.mjs'
 import { studio } from './shoot.mjs'
 import { list, options, startOf } from './start.mjs'
 
@@ -30,7 +31,7 @@ const { values, positionals } = parseArgs({
     size: { type: 'string', default: '1280x720' },
   },
 })
-const [folder, land = values.bench] = positionals
+const [folder, land = values.bench && (await benchId(values.bench))] = positionals
 if (!folder || !land) throw Error('node tools/lands/album.mjs <folder> <land>')
 
 const [width, height] = values.size.split('x').map(Number)
