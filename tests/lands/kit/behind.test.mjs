@@ -369,3 +369,11 @@ test('Whoever drops into the shaft of the cavern gets out again', () => {
   }
   assert.ok(h.y <= boards, String(h.y - boards))
 })
+
+test('The limb of a bough is not a post through the rooms above it', () => {
+  const { act } = far.bough({ x: 0, y: 700 })
+  const drawn = []
+  const brush = { ctx: {}, d: (...stroke) => drawn.push(stroke) }
+  act.paint({ x: 0, y: 700, homeX: 0 }, brush, { top: 0, bottom: 360, t: 0 })
+  assert.equal(drawn.length, 0)
+})

@@ -4,6 +4,7 @@ import { shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
 import { leaves } from './kit/paint/leaves.js'
 import { darkness } from './kit/paint/dark.js'
+import { rockAround } from './kit/paint/sealed.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
 import { screens } from './kit/screen/index.js'
@@ -61,17 +62,17 @@ export function landView() {
     for (const v of land.veils) {
       if (v.open >= 1) continue
       const { cols } = land.sheet
-      const squares = []
-      for (const i of v.cells) {
-        const x = leftOf(land.col0 + (i % cols))
-        const y = topOf(land.row0 + Math.floor(i / cols))
-        if (x + size > ox && x < ox + W && y + size > oy && y < oy + H) squares.push([x, y])
-      }
+      const inSight = (cells) =>
+        [...cells]
+          .map((i) => [leftOf(land.col0 + (i % cols)), topOf(land.row0 + Math.floor(i / cols))])
+          .filter(([x, y]) => x + size > ox && x < ox + W && y + size > oy && y < oy + H)
+      const squares = inSight(v.cells)
       if (!squares.length) continue
       ctx.save()
       ctx.beginPath()
       // The light on an edge reaches this far into the rock behind it, and the cover has to hide that too.
       for (const [x, y] of squares) ctx.rect(x - rim, y - rim, size + 2 * rim, size + 2 * rim)
+      for (const [x, y] of inSight(rockAround(land, v))) ctx.rect(x, y, size, size)
       ctx.clip()
       ctx.globalAlpha = 1 - v.open
       cells.show(ctx, land, leaves, true)

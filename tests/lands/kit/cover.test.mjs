@@ -6,8 +6,16 @@ import { open } from '../../helpers/land.mjs'
 
 // The pocket has a floor, a roof with a niche in it and a step, so that every kind of edge is there.
 const pocket = ['??,,,,,,', '#,,,,##,', '??,,,,,,', '??,,,,,,']
+// A way down into the ground from above, where the floor over it has to roll on as if nothing were there.
+const shaft = (r) => {
+  if (r < 5) return ':'.repeat(40)
+  const ground = '#'.repeat(r < 6 ? 14 : 40).padStart(40, r < 6 ? ':' : '#')
+  return r > 5 && r < 10 ? ground.slice(0, 20) + (r < 8 ? '???' : ',,,') + ground.slice(23) : ground
+}
 const rows = (inside) =>
   Array.from({ length: 20 }, (_, r) => {
+    if (inside === 'shaft') return shaft(r)
+    if (inside === 'hill') return shaft(r).replace(/[?,]/g, '#')
     if (r < 5) return ':'.repeat(40)
     if (!inside || r < 8 || r > 11) return ':'.repeat(8) + '#'.repeat(32)
     return ':'.repeat(8) + pocket[r - 8] + '#'.repeat(24)
@@ -29,7 +37,7 @@ const land = (id, inside, seen) => ({
 /** The first picture of a land under its cover, and everything there is to decorate in it. */
 function covered(inside) {
   const seen = []
-  const { land: raised } = open(land(inside ? 'pocket' : 'solid', inside, seen), { x: 48040, y: 6480 })
+  const { land: raised } = open(land(inside || 'solid', inside, seen), { x: 48040, y: 6480 })
   const picture = {}
   const ctx = new Proxy(
     {
@@ -50,8 +58,13 @@ function covered(inside) {
 }
 
 test('Under its cover a hidden place looks like solid rock, up to its edges', () => {
-  const [hidden, solid] = [covered(true), covered(false)]
-  assert.ok(hidden.data.some((value) => value > 0))
-  assert.equal(Buffer.compare(Buffer.from(hidden.data), Buffer.from(solid.data)), 0)
-  assert.deepEqual(hidden.seen, solid.seen)
+  for (const [secret, rock] of [
+    ['pocket', false],
+    ['shaft', 'hill'],
+  ]) {
+    const [hidden, solid] = [covered(secret), covered(rock)]
+    assert.ok(hidden.data.some((value) => value > 0))
+    assert.equal(Buffer.compare(Buffer.from(hidden.data), Buffer.from(solid.data)), 0)
+    assert.deepEqual(hidden.seen, solid.seen)
+  }
 })
