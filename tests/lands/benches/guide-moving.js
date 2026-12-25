@@ -37,6 +37,7 @@ import { pendulum } from '../../../src/lands/kit/parts/movers/pendulum.js'
 import { seesaw } from '../../../src/lands/kit/parts/movers/seesaw.js'
 import { spring } from '../../../src/lands/kit/parts/movers/spring.js'
 import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
+import { bob } from '../../../src/lands/kit/parts/movers/bob.js'
 import { walker } from '../../../src/lands/kit/parts/movers/walker.js'
 import { wheel } from '../../../src/lands/kit/parts/movers/wheel.js'
 import { belt } from '../../../src/lands/kit/parts/currents/belt.js'
@@ -80,7 +81,7 @@ export const examples = {
   roadsign: [at(8, 16, roadsign({ id: 'sign' }))],
   rest: [
     at(8, 16, lantern({ id: 'lantern' })),
-    at(16, 16, rest({ id: 'shrine', takes: 'lantern', sets: 'open', keep: true, style: 'pedestal' })),
+    at(16, 16, rest({ id: 'shrine', takes: 'lantern', sets: 'open', keep: true, look: 'pedestal' })),
   ],
   // A wall in column 20 with an opening three squares high: rows 14 to 16.
   gate: [at(10, 16, lever({ sets: 'open' })), at(20, 16, gate({ when: 'open' }))],
@@ -122,19 +123,19 @@ export const examples = {
   ],
   // The floor is open at columns 11 to 13, row 17: the deck lies level with it.
   lift: [at(12, 17, lift({ path: [[0, -6]] }))],
-  pan: [at(12, 16, pan({ id: 'scale', lift: 1.5, up: 6 })), at(6, 16, crate({ id: 'box' }))],
+  pan: [at(12, 16, pan({ id: 'scale', lift: 1.5, rise: 6 })), at(6, 16, crate({ id: 'box' }))],
   walker: [at(8, 14, walker({ id: 'slab', by: 'still', path: [[12, 0]], back: 4 }))],
   swing: [at(12, 1, swing({ long: 12 }))],
-  bob: [at(16, 1, swing({ id: 'boat', long: 13, map: ['=:::=', '====='] }))],
+  bob: [at(16, 1, bob({ id: 'boat', long: 13, map: ['=:::=', '====='] }))],
   pendulum: [at(16, 1, pendulum({ long: 13, swing: 4 }))],
-  wheel: [at(16, 10, wheel({ radius: 5, arms: 4, speed: 18 }))],
+  wheel: [at(16, 10, wheel({ radius: 5, arms: 4, period: 18 }))],
   seesaw: [at(12, 16, seesaw({ wide: 7, side: -1 })), at(6, 16, stone({ id: 'stone' }))],
   spring: [at(10, 16, spring({ power: 8 }))],
   crumble: [at(14, 14, crumble({ wide: 4 }))],
   // The roof hangs down to row 12 above it.
   icicles: [at(14, 13, icicles({ id: 'ice', wide: 2, long: 4 }))],
   // The floor is open at columns 10 to 18, row 17: the belt lies level with it.
-  belt: [at(14, 17, belt({ wide: 9, speed: 70, back: 'open' })), at(6, 16, lever({ sets: 'open' }))],
+  belt: [at(14, 17, belt({ wide: 9, speed: 70, reverse: 'open' })), at(6, 16, lever({ sets: 'open' }))],
   draft: [at(12, 16, draft({ w: 3, h: 9, power: 110 }))],
   gust: [at(20, 16, gust({ w: 480, dir: 1, speed: 160, rhythm: [4, 3] }))],
   thermal: [at(12, 16, thermal({ h: 160 }))],
@@ -356,7 +357,7 @@ export const recipes = {
 `,
     things: {
       c: cord({ sets: 'fetch', long: 8, seconds: 4 }),
-      p: pan({ id: 'grain-pan', lift: 1.5, up: 6, lower: 'fetch' }),
+      p: pan({ id: 'grain-pan', lift: 1.5, rise: 6, lower: 'fetch' }),
       k: crate({ id: 'grain-box' }),
     },
   },
@@ -523,7 +524,7 @@ export const recipes = {
         takes: 'moth-lantern',
         sets: 'moths',
         keep: true,
-        style: 'pedestal',
+        look: 'pedestal',
       }),
       g: gate({ when: 'moths' }),
     },

@@ -1,5 +1,5 @@
-import { ink, plum, violet, rose, peach, cream } from '../../../../../art/brush.js'
-import { speck } from '../../../paint/raster.js'
+import { ink, plum, violet, rose, peach, cream } from '../../../art/brush.js'
+import { speck } from '../../kit/paint/raster.js'
 import { print } from './print.js'
 
 // Great pieces of the western half of the old road. See great.js.

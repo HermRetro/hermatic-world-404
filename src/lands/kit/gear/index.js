@@ -3,6 +3,7 @@ import { stick } from './stick.js'
 import { handheld } from './handheld.js'
 import { cable } from './cable.js'
 import { umbrella } from './umbrella.js'
+import { caplamp } from './caplamp.js'
 
 /**
  * What her hands can do. A thing in reach always answers E first, then what she
@@ -25,7 +26,7 @@ import { umbrella } from './umbrella.js'
  * drop(h, why)          let go of everything, because she is being wound back
  */
 export function createGear(w) {
-  const tools = [carry(w), stick(w), handheld(w), cable(w), umbrella(w)]
+  const tools = [carry(w), stick(w), handheld(w), cable(w), umbrella(w), caplamp(w)]
   const first = (name, ...args) => {
     for (const tool of tools) {
       const answer = tool[name]?.(...args)

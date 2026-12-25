@@ -34,6 +34,10 @@ function roomAt({ def, sheet }, col, row) {
 
 /** Lands and the things in them: how they come into the world and leave it. */
 export function things(w) {
+  // How many things have come while playing, for their names, and those of them that were taken away since.
+  let added = 0
+  const litter = new Set()
+
   /**
    * Reads a land's rooms and sets its things out. Loading twice is harmless.
    * The old trails are a land too, one with things but no rooms.
@@ -149,7 +153,7 @@ export function things(w) {
 
   /** Adds something while the game runs: a seed, a spark, whatever was thrown. */
   w.add = (land, spec) => {
-    const it = free(land, spec, 'n' + w.ticks + '.' + land.things.length)
+    const it = free(land, spec, 'n' + added++)
     it.fresh = true
     land.things.push(it)
     w.begin(it)
@@ -157,12 +161,22 @@ export function things(w) {
   }
   w.remove = (it) => {
     it.gone = true
+    if (it.fresh) litter.add(it)
     if (w.carried === it) w.carried = null
     if (w.hero?.ground === it) w.hero.ground = null
   }
 
+  /** At the end of a step, when nobody is going through the lists: what came while playing and is gone is forgotten. */
+  w.sweep = () => {
+    if (!litter.size) return
+    for (const { land } of litter) land.things = land.things.filter((it) => !litter.has(it) || !it.gone)
+    litter.clear()
+  }
+
   /** Puts everything back as it was saved, for a new game or a loaded one. */
   w.restore = (found, values) => {
+    added = 0
+    litter.clear()
     w.found = new Set(found)
     w.remember(values)
     w.signals.clear()

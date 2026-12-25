@@ -2,6 +2,7 @@ import { ink, peach, cream } from '../../../../../art/brush.js'
 import { emit } from '../../../../../lighting/lights.js'
 import { still } from '../../../paint/decor.js'
 import { colorOf } from '../../../tunes.js'
+import { prompts } from '../../../../words.js'
 
 const R = Math.round
 const S = Math.sin
@@ -66,4 +67,4 @@ function paint(it, b, w, t) {
   emit(b.ctx, x, y - 14, 34 * it.open, color, 0.7 * it.open)
 }
 
-export const box = { w: 24, h: 16, says: 'Wind', paint }
+export const box = { w: 24, h: 16, says: prompts.wind, paint }

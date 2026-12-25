@@ -2,7 +2,6 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { warm, gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { brush, ink, violet, rose, red, peach, cream } from '../../../../art/brush.js'
 import { sizeOf } from '../../text/write.js'
-import { cuttings } from './art/index.js'
 
 // Loose squares of the page. Each is a piece of some other place, goes on doing
 // what it did there, is shy, and knows exactly where it belongs.
@@ -265,16 +264,22 @@ function plainSheet() {
 }
 
 const grids = new Map()
-/** The colours of a picture, row by row. `face` is the id of a square of the world, or a kind of place. */
-export function gridOf(face) {
+/**
+ * The colours of a picture, row by row. `face` is a kind of place, or the id of a square of the world, whose
+ * `picture` is then needed: `(b) => void`.
+ */
+export function gridOf(face, picture) {
   const known = grids.get(face)
   if (known) return known
   const [name, sign = '?'] = face.split(':')
   const sheet = plainSheet()
   const b = brush(sheet)
-  if (cuttings[face]) cuttings[face](b)
+  if (picture) picture(b)
   else if (faces[name]) faces[name](b.d, sign)
-  else throw Error('No square looks like ' + face + '. Try an id of list.js or ' + kinds.join(', '))
+  else
+    throw Error(
+      'No square looks like ' + face + '. Try the id of one of the world, or ' + kinds.join(', '),
+    )
   grids.set(face, sheet.grid)
   return sheet.grid
 }
@@ -283,11 +288,13 @@ export function gridOf(face) {
 // three corners of the way over. `span` leaves room for a corner.
 const span = 26
 const views = new Map()
-export function viewOf(face, turn, tip, outlined = true) {
+// As many as a screen full of them needs, and then some. The oldest goes first.
+const most = 360
+export function viewOf(face, picture, turn, tip, outlined = true) {
   const key = face + '/' + turn + '/' + tip + outlined
   let image = views.get(key)
   if (image) return image
-  const grid = gridOf(face)
+  const grid = gridOf(face, picture)
   image = canvas(span, span)
   const ctx = image.getContext('2d')
   const angle = (turn + tip / 4) * (Math.PI / 2)
@@ -304,14 +311,15 @@ export function viewOf(face, turn, tip, outlined = true) {
       ctx.fillStyle = u < 0 || v < 0 || u >= side || v >= side ? ink : grid[v * side + u]
       ctx.fillRect(x, y, 1, 1)
     }
+  if (views.size >= most) views.delete(views.keys().next().value)
   views.set(key, image)
   return image
 }
 
 /**
  * Draws the piece itself, for a picture of what has come home, a shelf or a map.
- * `(x, y)` is its upper left corner.
+ * `(x, y)` is its upper left corner, `picture` as for `gridOf`.
  */
-export function drawSquare(ctx, face, x, y) {
-  ctx.drawImage(viewOf(face, 0, 0, false), R(x) - (span - side) / 2, R(y) - (span - side) / 2)
+export function drawSquare(ctx, face, x, y, picture) {
+  ctx.drawImage(viewOf(face, picture, 0, 0, false), R(x) - (span - side) / 2, R(y) - (span - side) / 2)
 }

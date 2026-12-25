@@ -1,5 +1,5 @@
 // Where rooms meet each other and other lands.
-import { wide, tall, water, air } from '../../../src/lands/kit/tiles.js'
+import { wide, tall, solid, water, air } from '../../../src/lands/kit/tiles.js'
 import { placeAt, runs } from './site.mjs'
 import { count } from './text.mjs'
 
@@ -73,6 +73,32 @@ export function seams(site, tell) {
           )
       }
     }
+  }
+}
+
+/** Rooms of two lands may lie over each other where both are nothing but rock. */
+export function shared({ w, land, cols, rows, open, roomOf }, tell) {
+  for (const other of w.lands.values()) {
+    if (other === land || !other.sheet) continue
+    const { bits, lean, owner } = other.sheet
+    const both = []
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++) {
+        const [i, j] = [land.col0 + c - other.col0, land.row0 + r - other.row0]
+        const n = j * other.sheet.cols + i
+        if (i < 0 || i >= other.sheet.cols || !(owner[n] >= 0) || roomOf(c, r) < 0) continue
+        if (open(c, r) || !(bits[n] & solid) || lean[n]) both.push([c, r])
+      }
+    if (both.length)
+      tell.spot(
+        'shared',
+        true,
+        ...both[0],
+        other.id +
+          ' has a room here as well, and ' +
+          count(both.length, 'square') +
+          ' of it is not rock',
+      )
   }
 }
 

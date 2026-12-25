@@ -1,7 +1,9 @@
 import { air, colOf, rowOf } from '../../tiles.js'
 import { floorAt } from '../../../../trails/atlas.js'
 import { fits, footingAt, stature } from '../../body.js'
+import { leap, mount, stand } from '../rides/motion.js'
 import { footAt, surfaceFrom, track } from '../rides/path.js'
+import { prompts } from '../../../words.js'
 
 // How a great square takes her home: along its line, fast where the sky is open, slower past rooms.
 const R = Math.round
@@ -48,7 +50,7 @@ export function depart(it, w, h) {
   Object.assign(it, { s: 0, v: 0, cry: 0, held: 0, over: 0, at: -99 })
   const trip = {
     land: it.land.id,
-    stance: 'sit',
+    stance: 'rest',
     hidden: false,
     // Nothing on the way can hurt or catch her.
     safe: true,
@@ -63,8 +65,7 @@ export function depart(it, w, h) {
     step: (hero, input, dt) => travel(it, w, hero, input, dt),
     prompt: () => trip.word,
   }
-  Object.assign(h, { ride: trip, ground: null, hold: null, low: false, swimming: false })
-  h.vx = h.vy = h.buffer = h.sit = h.coyote = 0
+  mount(h, trip)
   it.trip = trip
   w.company.add(it)
   w.noise('great-lift', it.x, it.y)
@@ -95,7 +96,7 @@ function travel(it, w, h, input, dt) {
 function fly(it, w, h, input, dt) {
   const { line, trip } = it
   const last = line.length - lastBit
-  trip.word = trip.spent > 1 && it.s < last ? 'Straight there' : null
+  trip.word = trip.spent > 1 && it.s < last ? prompts.straightThere : null
   if (trip.word && input.use) {
     it.s = last
     it.v = Math.min(it.v, amongRooms)
@@ -128,17 +129,6 @@ function fly(it, w, h, input, dt) {
   return false
 }
 
-// From one footing to the next in a small arc.
-function leap(h, trip, x, y) {
-  const long = 0.3 + Math.hypot(x - trip.x, y - trip.y) / 700
-  const u = Math.min(1, trip.spent / long)
-  h.x = trip.x + (x - trip.x) * u
-  h.y = trip.y + (y - trip.y) * u - 40 * u * (1 - u)
-  if (Math.abs(x - trip.x) > 4) h.dir = Math.sign(x - trip.x)
-  h.vx = h.vy = 0
-  return u === 1
-}
-
 // The ground she steps down to: the one it knows, or the first below, beside the hole if there is none.
 function spotFor(it, w, h) {
   if (it.off) {
@@ -169,12 +159,8 @@ function alight(it, w, h) {
 function finish(it, w, h) {
   const { spot, first } = it.trip
   if (it.rounds) h.turned = first.turned
-  h.ride = it.trip = null
-  h.x = spot.x
-  h.y = h.lastFloor = spot.y
-  h.trail = []
-  h.landing = 0.08
-  h.ground = footingAt(w, h, h.x, h.y)
+  it.trip = null
+  stand(w, h, spot)
   if (it.home || it.rounds) w.company.delete(it)
 }
 

@@ -3,6 +3,7 @@ import { ride } from '../../ride.js'
 import { ink, red, peach, cream } from '../../../../art/brush.js'
 import { wood, brass } from './art.js'
 import { sway, cable } from './ropeway.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -14,8 +15,8 @@ const grip = 50
 export const zip = ride({
   w: 24,
   h: 46,
-  word: 'Grab',
-  call: 'Tug',
+  word: prompts.grab,
+  call: prompts.tug,
   ring: 'creak',
   stance: 'hang',
   seat: { y: 0 },

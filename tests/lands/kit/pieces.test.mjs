@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/pieces.js'
+import { at } from '../../../src/lands/kit/place.js'
 import { fits } from '../../../src/lands/kit/body.js'
 import { boxFits } from '../../../src/lands/kit/boxes.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
@@ -10,13 +11,17 @@ import { hands, mouthY } from '../../../src/lands/kit/gear/cable.js'
 import { goat } from '../../../src/lands/kit/parts/creatures/goat.js'
 import { socket } from '../../../src/lands/kit/parts/sockets/socket.js'
 import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
+import { seesaw } from '../../../src/lands/kit/parts/movers/seesaw.js'
 import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
 import { exchange } from '../../../src/lands/kit/parts/sockets/exchange.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
+import { clipped } from '../../../src/lands/kit/parts/pieces/frame.js'
+import { beginLights, emit } from '../../../src/lighting/lights.js'
 import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
 import { square } from '../../../src/lands/kit/parts/squares/square.js'
 
 const size = 16
+const R = Math.round
 /** Puts her down in a piece, on a square of its map. */
 function board({ h }, it, col, row) {
   Object.assign(h, { x: it.x - it.w / 2 + col * size + 8, y: it.y - it.h + row * size, vx: 0, vy: 0 })
@@ -596,4 +601,129 @@ test('What consists of several things is on one page and on one side of the hand
     assert.ok(list.length > 1)
     assert.ok(list.every(({ era, page }) => era === 'then' && page === 'night'))
   }
+})
+
+// ---- However it is set down
+
+const rows = ['...|', '.c.|', '====']
+const full = (more) => piece({ id: 'slab', map: rows, things: { c: crate({ id: 'crate' }) }, ...more })
+/** Where the crate and the rope of the piece are, counted from the piece. */
+const inside = ({ land, thing }) => {
+  const it = thing('slab')
+  return [thing('crate'), land.things.find((one) => one.kind.rope)].map((one) => placeIn(it, one).join())
+}
+
+test('What stands in a piece stands there whether it is set down by square, by corner or in a piece', () => {
+  const byCorner = yard(full({ corner: [10, 13] }))
+  const wanted = inside(byCorner)
+  assert.equal(wanted.join(' '), '-8,-16 24,-16')
+  const bySquare = yard(at(11, 15, full()))
+  assert.equal(inside(bySquare).join(), wanted.join())
+  assert.equal(bySquare.thing('slab').x, byCorner.thing('slab').x)
+  const nested = piece({ id: 'outer', corner: [8, 6], map: ['..P...', '======'], things: { P: full() } })
+  const game = yard(nested)
+  assert.equal(inside(game).join(), wanted.join())
+  const [outer, slab] = [game.thing('outer'), game.thing('slab')]
+  const before = placeIn(outer, slab)
+  game.run('', 5)
+  for (let n = 0; n < 40; n++) {
+    outer.go(outer.x + 1, outer.y + 0.5)
+    game.run('')
+  }
+  assert.equal(placeIn(outer, slab).join(), before.join())
+  assert.equal(inside(game).join(), wanted.join(), 'and all of it goes along')
+})
+
+test('A piece with things in it needs no room at the upper left corner of its land', () => {
+  const map = ['#'.repeat(40), ...Array(18).fill('#' + '.'.repeat(38) + '#'), '#'.repeat(40)].join('\n')
+  const things = full({ corner: [50, 13] })
+  const land = { id: 'far', at: [30000, 6404], look: bench.look, rooms: [{ at: [1, 0], map }], things }
+  const game = open(land, { x: 30000 + 45 * size, y: 6404 + 19 * size })
+  assert.equal(inside(game).join(' '), '-8,-16 24,-16')
+})
+
+test('The boards of a seesaw go where the piece goes that it is built into', () => {
+  const map = ['..........', '..........', '....s.....', '==========']
+  const game = yard(piece({ id: 'slab', corner: [8, 6], map, things: { s: seesaw({ id: 'plank' }) } }))
+  const { w, h, run, thing } = game
+  const [slab, plank] = [thing('slab'), thing('plank')]
+  const board = () => {
+    const [{ left, top }] = w.boxesOf(plank)
+    return [left - slab.x, top - slab.y].map(R).join()
+  }
+  const before = board()
+  game.shove(slab, 1, 0.5, 100)
+  assert.equal(board(), before)
+  Object.assign(h, { x: plank.x - 40, y: plank.y - 40, vx: 0, vy: 0, ground: null })
+  run('', 40)
+  assert.ok(h.ground === plank, 'and carry her there')
+})
+
+test('A load that falls upwards rests under a piece, goes along with it, and she turned over beside it', () => {
+  const slab = piece({ id: 'slab', map: '======', corner: [10, 8] })
+  const game = yard([slab, at(13, 9, crate({ id: 'crate', turned: true, returns: false }))])
+  const { h, w, run, thing } = game
+  const [it, load] = [thing('slab'), thing('crate')]
+  Object.assign(h, { x: it.x - 24, y: it.y + 40, vx: 0, vy: 0, ground: null })
+  w.turn(h, true)
+  run('', 60)
+  assert.equal(load.under, it)
+  assert.equal(h.ground, it)
+  const [box, her] = [placeIn(it, load), placeIn(it, h)]
+  for (const [dx, dy] of [
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+    [0, -1],
+  ])
+    // prettier-ignore
+    for (let n = 0; n < 40; n++) {
+      it.go(it.x + dx, it.y + dy)
+      run('')
+    }
+  assert.equal(placeIn(it, load).join(), box.join())
+  assert.equal(placeIn(it, h).join(), her.join())
+  assert.ok(!squeezed(game) && !crushed(game, load))
+})
+
+test('What stands in the map of a piece stands there too when the piece is set down by square', () => {
+  const deck = {
+    map: ['......', '.l....', '======'],
+    things: { l: { ...lever({ sets: 'a' }), id: 'lever' } },
+  }
+  const set = yard([at(20, 15, piece({ id: 'deck', ...deck }))])
+  const lettered = yard([piece({ id: 'deck', ...deck, corner: [17, 13] })])
+  const spots = [set, lettered].map(({ thing }) => placeIn(thing('deck'), thing('lever')))
+  assert.deepEqual(spots, [
+    [-24, -16],
+    [-24, -16],
+  ])
+  const deckAt = set.thing('deck')
+  assert.ok(set.shove(deckAt, 0, -1, 20) > 10)
+  assert.deepEqual(placeIn(deckAt, set.thing('lever')), [-24, -16])
+})
+
+test('A lamp behind a window shines only as long as it can be seen in it', () => {
+  const lights = []
+  const ctx = {
+    canvas: { width: 400, height: 400 },
+    getTransform: () => ({ e: -1000, f: -500 }),
+    ...Object.fromEntries(
+      ['save', 'restore', 'beginPath', 'rect', 'clip'].map((name) => [name, () => {}]),
+    ),
+  }
+  beginLights(ctx, lights)
+  emit(ctx, 1010, 510, 30)
+  clipped({ ctx }, [1100, 600, 1200, 700], () => {
+    emit(ctx, 1150, 650, 30)
+    emit(ctx, 1150, 720, 30)
+    emit(ctx, 1090, 650, 30)
+  })
+  assert.deepEqual(
+    lights.map(({ x, y }) => [x, y]),
+    [
+      [10, 10],
+      [150, 150],
+    ],
+  )
 })

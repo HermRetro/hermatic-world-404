@@ -4,6 +4,7 @@ import { size, air, water, colOf, rowOf, leftOf, topOf } from '../tiles.js'
 import { notesOf, colorOf, markOf } from '../tunes.js'
 import { sitting, cell } from './ground.js'
 import { cellsIn, lay, leaves, lookOf, outdated } from './leaves.js'
+import { ahead, goOn, patience } from './patience.js'
 import { tint, speck } from './raster.js'
 
 // The page as it was before it was deleted, on the screen of a small console:
@@ -77,6 +78,7 @@ function before(land, name) {
     materials: all(look.materials, matter),
     back: aged(look.back, wall),
     backs: all(look.backs, wall),
+    stuffs: land.def.rooms.map(({ materials }) => materials && all(materials, matter)),
   }
   known.set(look, old)
   return old
@@ -144,8 +146,6 @@ function lattice() {
   return mesh
 }
 
-const clock = () => globalThis.performance?.now?.() ?? globalThis.__now?.() ?? 0
-
 export function oldPage() {
   const cells = new Map()
   let frame = 0
@@ -162,11 +162,6 @@ export function oldPage() {
     entry.used = frame
     return entry
   }
-  function advance(entry) {
-    const { value, done } = entry.job.next()
-    if (done) entry.image = value
-  }
-
   // What the handheld shows of a land in a view: a page and one rectangle of it after the other.
   function* shown(w, land, x, y, wide, tall) {
     for (const { name, rects } of leaves(w, land, { ox: x, oy: y, W: wide, H: tall }, true))
@@ -218,24 +213,51 @@ export function oldPage() {
       .sort((a, b) => layer(a) - layer(b))
   }
 
-  function moving(ctx, w, view, t) {
+  /** Whatever is painted in colours, sorted into the four tones and ready on `sheet`. */
+  function seen({ x, y }, paint) {
     glass ??= canvas(screen.w, screen.h).getContext('2d', { willReadFrequently: true })
     sheet ??= canvas(screen.w, screen.h).getContext('2d')
-    const { x, y } = view
     glass.clearRect(0, 0, screen.w, screen.h)
     glass.save()
     glass.translate(-x, -y)
-    const b = brush(glass)
-    const all = company(w, view)
-    // For things that look different in here than they do on the page she stands on.
-    w.inHandheld = true
-    for (const it of all) it.kind.paint?.(it, b, w, t)
-    for (const it of all) it.kind.over?.(it, b, w, t)
-    for (const it of all) it.kind.near?.(it, b, w, t)
-    w.inHandheld = false
-    w.bits.paint(b)
+    paint(brush(glass))
     glass.restore()
     grade(glass, x, y, sheet)
+  }
+
+  // What a land had behind its open squares then: before the clouds, and only where the sky is.
+  function distance(ctx, w, view, land, areas, t) {
+    if (!land.look.former) return
+    const { x, y } = view
+    seen(view, (b) => land.look.former(b, { ...view, world: w, land, t }))
+    for (const { name, rect } of areas)
+      squares(
+        land,
+        name,
+        rect,
+      )(air, (u, v) => {
+        const [left, top] = [Math.max(u, x), Math.max(v, y)]
+        const [wide, tall] = [
+          Math.min(u + size, x + view.w) - left,
+          Math.min(v + size, y + view.h) - top,
+        ]
+        if (wide > 0 && tall > 0)
+          ctx.drawImage(sheet.canvas, left - x, top - y, wide, tall, left, top, wide, tall)
+      })
+  }
+
+  function moving(ctx, w, view, t) {
+    const { x, y } = view
+    const all = company(w, view)
+    seen(view, (b) => {
+      // For things that look different in here than they do on the page she stands on.
+      w.inHandheld = true
+      for (const it of all) it.kind.paint?.(it, b, w, t)
+      for (const it of all) it.kind.over?.(it, b, w, t)
+      for (const it of all) it.kind.near?.(it, b, w, t)
+      w.inHandheld = false
+      w.bits.paint(b)
+    })
     if (!w.reduced) linger(ctx, view)
     ctx.drawImage(sheet.canvas, x, y)
   }
@@ -262,16 +284,13 @@ export function oldPage() {
 
   return {
     /** Paints ahead of her for a few milliseconds, so that the screen never has to wait. */
-    ready(w, x, y, budget = 2) {
+    ready(w, x, y) {
       frame++
-      const limit = clock() + budget
+      const limit = ahead(patience.old)
       for (const land of w.lands.values())
         if (land.sheet)
           for (const { name, rect } of shown(w, land, x - 90, y - 90, 180, 180))
-            cellsIn(land, rect, cell, (u, v) => {
-              const entry = cellAt(land, name, u, v)
-              while (!entry.image && clock() < limit) advance(entry)
-            })
+            cellsIn(land, rect, cell, (u, v) => void goOn(cellAt(land, name, u, v), limit))
       if (cells.size > 24)
         for (const [key, entry] of cells) if (frame - entry.used > 240) cells.delete(key)
     },
@@ -285,7 +304,7 @@ export function oldPage() {
         if (land.sheet)
           for (const part of shown(w, land, x, y, view.w, view.h)) parts.push({ land, ...part })
       const drift = Math.floor(x * 0.5)
-      for (const { land, name, rect } of parts) {
+      for (const { land, name, rect } of parts)
         squares(
           land,
           name,
@@ -302,12 +321,22 @@ export function oldPage() {
             mod(v - Math.floor(y * 0.6), heaven.h),
           ),
         )
+      for (const land of new Set(parts.map((part) => part.land)))
+        distance(
+          ctx,
+          w,
+          view,
+          land,
+          parts.filter((part) => part.land === land),
+          t,
+        )
+      for (const { land, name, rect } of parts)
         cellsIn(land, rect, cell, (u, v) => {
           const entry = cellAt(land, name, u, v)
-          while (!entry.image) advance(entry)
-          lay(ctx, entry.image, u, v, cell, rect)
+          // The screen is dark where it is still coming on.
+          goOn(entry)
+          if (entry.image) lay(ctx, entry.image, u, v, cell, rect)
         })
-      }
       moving(ctx, w, view, t)
       for (const { land, name, rect } of parts)
         squares(

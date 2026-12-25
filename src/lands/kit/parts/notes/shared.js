@@ -1,5 +1,7 @@
 import { ink, rose, red, cream } from '../../../../art/brush.js'
+import { collect, register } from '../../text/pages.js'
 import { measure, seer, sizeOf, whole, wrap, write } from '../../text/write.js'
+import { prompts } from '../../../words.js'
 
 // Everything in the world that has words on it. What can be read from where she
 // stands is written on the thing itself. What needs a closer look answers E.
@@ -24,6 +26,24 @@ export const sizeOfText = (text, font, width) => {
     w: Math.max(...lines.map((line) => measure(line, font))),
     h: (lines.length - 1) * leading + height,
     lines,
+  }
+}
+
+/**
+ * What the kind of a thing on the wall needs when there is more to read on it with E, or nothing without
+ * `leaves`. `paper` is what she then has in her book, so it wants an `id`; check.mjs says so.
+ */
+export function readable({ id, title, look, leaves }) {
+  if (!leaves) return {}
+  const paper = register({ id, title, look, leaves: [leaves].flat() })
+  return {
+    paper,
+    prompt: () => prompts.read,
+    use(it, w) {
+      collect(w, paper)
+      w.read(paper)
+      return 'read'
+    },
   }
 }
 

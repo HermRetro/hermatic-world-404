@@ -38,8 +38,9 @@ All paths are below `src/lands/kit/`. `parts/loads/crate.js` means `import { cra
 
 **How she does things**
 
-- E takes the nearest thing within 14 px, else what she holds. Down + E lays down what is on her head, also in front of a lever.
+- E takes the nearest thing within 14 px, and of two in one place the load, else what she holds. Down + E lays down what is on her head, also in front of a lever.
 - With something on her head she still throws levers, buttons, cords and dials. She cannot turn a valve or hold a rope.
+- From a rope she throws levers, buttons, cords and dials within reach, but lifts nothing.
 - Running or in the air, E throws a load. To set it down she stands still.
 - She weighs 1, and what she carries weighs its own. Under an umbrella in strong or warm air she weighs a quarter.
 
@@ -97,22 +98,23 @@ What all loads have in common:
 
 `parts/loads/load.js`. The general thing to carry, for one that looks and does as your land needs it. All others on this list are made with it.
 
-| option                               | default   | meaning                                                                                        |
-| ------------------------------------ | --------- | ---------------------------------------------------------------------------------------------- |
-| `name`                               | needed    | what `rest({ takes })` and others know it by                                                   |
-| `w`, `h`                             | needed    | pixels; an odd width is rounded up. Over 16 wide or 16 high it does not go everywhere she does |
-| `paint(b, w, h)`                     | needed    | draws it once, (0, 0) is its upper left corner. A list gives poses, `it.pose` chooses          |
-| `live(it, b, w, t, x, y)`            |           | draws what moves on it, (x, y) is the middle of its foot                                       |
-| `weight`                             | 1         | from 2 on she is slow, jumps lower and sinks                                                   |
-| `floats`, `solid`, `breaks`, `rolls` | false     | swims; can be stood on; goes to pieces when it lands hard; rolls                               |
-| `seat`                               | 0         | with `solid`: only so many pixels from the ground carry her                                    |
-| `rides`, `pace`                      | false, 90 | with `rolls` and `solid`: she stays on top and rolls it, px/s                                  |
-| `lifts`                              | true      | false is too large for her head                                                                |
-| `stacks`, `nest`, `n`                | 1, 0, 1   | how many go on top of each other, how deep in px, how many it begins with                      |
-| `shards`, `holds`                    |           | colours of the pieces; a thing that falls out when it breaks                                   |
-| `returns`                            | true      | goes home when it was left                                                                     |
-| `turned`                             | false     | it falls upwards                                                                               |
-| `onLand(it, w, speed)`               |           | whenever it comes down                                                                         |
+| option                               | default    | meaning                                                                                        |
+| ------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------- |
+| `name`                               | needed     | what `rest({ takes })` and others know it by                                                   |
+| `w`, `h`                             | needed     | pixels; an odd width is rounded up. Over 16 wide or 16 high it does not go everywhere she does |
+| `paint(b, w, h)`                     | needed     | draws it once, (0, 0) is its upper left corner. A list gives poses, `it.pose` chooses          |
+| `live(it, b, w, t, x, y)`            |            | draws what moves on it, (x, y) is the middle of its foot                                       |
+| `weight`                             | 1          | from 2 on she is slow, jumps lower and sinks                                                   |
+| `floats`, `solid`, `breaks`, `rolls` | false      | swims; can be stood on; goes to pieces when it lands hard; rolls                               |
+| `seat`                               | 0          | with `solid`: only so many pixels from the ground carry her                                    |
+| `rides`, `pace`                      | false, 90  | with `rolls` and `solid`: she stays on top and rolls it, px/s                                  |
+| `lifts`                              | true       | false is too large for her head                                                                |
+| `stacks`, `nest`, `n`                | 1, 0, 1    | how many go on top of each other, how deep in px, how many it begins with                      |
+| `shards`, `holds`                    |            | colours of the pieces; a thing that falls out when it breaks                                   |
+| `slides`                             | `'scrape'` | how it sounds when it slides along; what rolls rumbles by itself                               |
+| `returns`                            | true       | goes home when it was left                                                                     |
+| `turned`                             | false      | it falls upwards                                                                               |
+| `onLand(it, w, speed)`               |            | whenever it comes down                                                                         |
 
 It also takes the hooks of a kind: `start, step, light, cold, kindle, hear, touch, over, near, landed, bumped`.
 
@@ -273,11 +275,11 @@ A `rest` knows it as `'sign'`, not as `'roadsign'`.
 | `sets`                |           | the signal that is on while it is there                               |
 | `keep`                | false     | it stays for good, also in the save                                   |
 | `back`                | false     | with `keep`: she may take it again                                    |
-| `style`               | `'niche'` | see below                                                             |
+| `look`                | `'niche'` | see below                                                             |
 | `turned`              | false     | stands on its head and takes only what falls upwards                  |
 | `onTake(it, w, load)` |           | called when something is put there                                    |
 
-| `style`      | pixels | where                                            |
+| `look`       | pixels | where                                            |
 | ------------ | ------ | ------------------------------------------------ |
 | `'niche'`    | 32×34  | on the wall: its square is where the load stands |
 | `'shelf'`    | 34×22  | on the wall, the same                            |
@@ -290,7 +292,7 @@ On the wall means: it stays exactly in the square you give it, nothing has to be
 ```js
 const things = [
   at(8, 16, lantern({ id: 'lantern' })),
-  at(16, 16, rest({ id: 'shrine', takes: 'lantern', sets: 'open', keep: true, style: 'pedestal' })),
+  at(16, 16, rest({ id: 'shrine', takes: 'lantern', sets: 'open', keep: true, look: 'pedestal' })),
 ]
 ```
 
@@ -426,7 +428,7 @@ For several dials give each its own `sets` and join them with `all`. Without `ke
 
 ### `order`
 
-`parts/switches/logic.js`. Waits for signals in the right order. A row of lamps on the wall shows how many are right. A wrong one puts them all out and turns the signals off again, so the switches go back.
+`parts/switches/logic.js`. Waits for signals in the right order. A row of lamps on the wall shows how many are right. A wrong one puts them all out and turns the signals off again, so the switches go back, those with `keep` too. After loading it counts the kept ones at the head of the list, and she goes on from there.
 
 | option  | default  | meaning                                    |
 | ------- | -------- | ------------------------------------------ |
@@ -469,11 +471,11 @@ One gate alone needs no `all`: `gate({ when: ['left', '!right'] })` does the sam
 
 `parts/switches/wire.js`. Shows what belongs to what: a line along the back wall that fills with light while its signal is on.
 
-| option  | default   | meaning                                                             |
-| ------- | --------- | ------------------------------------------------------------------- |
-| `path`  | needed    | squares counted from its own, right and down: `[[0, -5], [12, -5]]` |
-| `when`  | needed    | the signal                                                          |
-| `style` | `'cable'` | `'cable'`, `'pipe'`, `'rope'`                                       |
+| option | default   | meaning                                                             |
+| ------ | --------- | ------------------------------------------------------------------- |
+| `path` | needed    | squares counted from its own, right and down: `[[0, -5], [12, -5]]` |
+| `when` | needed    | the signal                                                          |
+| `look` | `'cable'` | `'cable'`, `'pipe'`, `'rope'`                                       |
 
 ```js
 const things = [
@@ -524,6 +526,7 @@ It needs solid squares right above the opening, or she jumps over it. Three squa
 | `when`    |          | a signal without which it is locked                                           |
 | `keep`    | true     | stays open; with `false` she can shut it again                                |
 | `tall`    | 3        | squares                                                                       |
+| `loose`   | false    | hangs aslant by one hinge and gives way when she walks or crawls against it   |
 | `style`   | `'wood'` |                                                                               |
 | `replies` |          | `'answers'` three knocks with three, or `'opens'` to them and to nothing else |
 | `code`    | 3        | another number of knocks                                                      |
@@ -533,7 +536,7 @@ It needs solid squares right above the opening, or she jumps over it. Three squa
 at(20, 16, door({ id: 'way-home', side: 'right' }))
 ```
 
-With a `side` it is the way back from a place she has reached the hard way. E at a locked door knocks at it, Down + E knocks at any.
+With a `side` it is the way back from a place she has reached the hard way. E at a locked door knocks at it, Down + E knocks at any. Where she is on her knees because there is no room to stand, E opens it as it does everywhere: a crawl may end at a door with `tall: 2`.
 
 `gate` or `door`? A door is opened by her, where it stands. A gate is opened by something else.
 
@@ -651,7 +654,7 @@ It returns a list of things: `at` and the `things` of a room take that as it is,
 | option           | default  | meaning                                                       |
 | ---------------- | -------- | ------------------------------------------------------------- |
 | `lift`           | 2        | the weight at which it stands still, also `(it, w) => number` |
-| `up`, `down`     | 6, 0     | squares it goes from there                                    |
+| `rise`, `sink`   | 6, 0     | squares it goes from there                                    |
 | `pace`           | 60       | px/s                                                          |
 | `wait`           | 0        | seconds before it makes up its mind                           |
 | `drag`           | 0.4      | seconds until it has its full speed                           |
@@ -663,10 +666,10 @@ It returns a list of things: `at` and the `things` of a room take that as it is,
 | `style`, `calls` | `'wood'` |                                                               |
 
 ```js
-const things = [at(12, 16, pan({ id: 'scale', lift: 1.5, up: 6 })), at(6, 16, crate({ id: 'box' }))]
+const things = [at(12, 16, pan({ id: 'scale', lift: 1.5, rise: 6 })), at(6, 16, crate({ id: 'box' }))]
 ```
 
-**Empty it weighs nothing and goes up at once.** So she finds it at the top, unless something lies on it or `lower` holds it down. `up: 0, down: 6, lift: 0.5` makes one that waits above and sinks under her. If she has to get on from below, add a cord as in the recipe [a pan as a scale](#a-pan-as-a-scale). `lift: 1.5` takes her but not her with a crate, `lift: 2.5` takes both but not her with a stone.
+**Empty it weighs nothing and goes up at once.** So she finds it at the top, unless something lies on it or `lower` holds it down. `rise: 0, sink: 6, lift: 0.5` makes one that waits above and sinks under her. If she has to get on from below, add a cord as in the recipe [a pan as a scale](#a-pan-as-a-scale). `lift: 1.5` takes her but not her with a crate, `lift: 2.5` takes both but not her with a stone.
 
 ### `walker`
 
@@ -701,7 +704,7 @@ Give it a `back`, or she loses it at the far end once she has jumped off. Nothin
 | `long`  | 5        | squares from the roof to the knot |
 | `style` | `'wood'` | hemp, or a chain with `'iron'`    |
 
-With `wide` or `map` it is a floor to stand on: see [`bob`](#bob).
+A floor to stand on is a [`bob`](#bob).
 
 ```js
 at(12, 1, swing({ long: 12 }))
@@ -718,28 +721,30 @@ Leave three squares below the knot. From the floor she catches it if the knot is
 
 ### `bob`
 
-`parts/movers/swing.js`, as `swing({ wide })` or `swing({ map })`; also `bob` from `parts/movers/bob.js`. A floor at the end of a long rod. A key along its motion makes it swing wider, against it narrower. Its square is the one under the roof.
+`parts/movers/bob.js`. A floor at the end of a long rod. A key along its motion makes it swing wider, against it narrower. Its square is the one under the roof.
 
-| option          | default     | meaning                                                               |
-| --------------- | ----------- | --------------------------------------------------------------------- |
-| `long`          | 11 in `bob` | squares from the roof to its upper edge                               |
-| `period`        | 3.4         | seconds to and fro                                                    |
-| `most`          | 53          | degrees to each side                                                  |
-| `push`          | 6           | degrees that a whole swing with the right key adds                    |
-| `by`            | `'her'`     | `'clock'`: it swings by itself, then `when` and `phase` (0 to 1) hold |
-| `wide` or `map` | 3           |                                                                       |
-| `held`          | true        | false if the land paints what holds it                                |
-| `calls`         |             | a sound each time it turns round                                      |
+| option          | default   | meaning                                                               |
+| --------------- | --------- | --------------------------------------------------------------------- |
+| `long`          | 11        | squares from the roof to its upper edge                               |
+| `period`        | 3.4       | seconds to and fro                                                    |
+| `most`          | 53        | degrees to each side                                                  |
+| `push`          | 6         | degrees that a whole swing with the right key adds                    |
+| `by`            | `'her'`   | `'clock'`: it swings by itself, then `when` and `phase` (0 to 1) hold |
+| `wide` or `map` | 3         |                                                                       |
+| `rails`         | see below | true or false: a low rail at both ends of a plain deck                |
+| `boards`        | false     | she jumps up through a plain deck                                     |
+| `held`          | true      | false if the land paints what holds it                                |
+| `calls`         |           | a sound each time it turns round                                      |
 
 ```js
-at(16, 1, swing({ id: 'boat', long: 13, map: ['=:::=', '====='] }))
+at(16, 1, bob({ id: 'boat', long: 13, map: ['=:::=', '====='] }))
 ```
 
-**Give it a rail of one square at both ends, as in the example.** On a plain deck the same keys walk her off it before it has begun to swing. With rails she leans against one and drives it. It takes about ten seconds to 30 degrees with `push: 6`. Set `push: 12` if she does it often. When it knocks against rock it turns round there.
+**A plain deck that she drives has a low rail at both ends, and one of your own needs them in its `map`, as in the example.** Without, the same keys walk her off it before it has begun to swing. With rails she leans against one and drives it. It takes about ten seconds to 30 degrees with `push: 6`. Set `push: 12` if she does it often. When it knocks against rock it turns round there.
 
 ### `pendulum`
 
-`parts/movers/pendulum.js`. A platform that swings by itself. She jumps up through it. Its square is the one under the roof.
+`parts/movers/pendulum.js`. A platform that swings by itself: a [`bob`](#bob) that a clock drives, and it takes everything that takes. She jumps up through it. Its square is the one under the roof.
 
 | option  | default   | meaning                                                                                                       |
 | ------- | --------- | ------------------------------------------------------------------------------------------------------------- |
@@ -766,7 +771,7 @@ The deck may be 3 squares above the floor and no more, if she should get on from
 | `radius`            | 5        | squares from the axle to the platforms                                                                      |
 | `arms`              | 4        | how many platforms                                                                                          |
 | `seats`             |          | instead of `arms`: `[{ at, far, wide }]`, where on the turn (0 is right, 0.25 below), how far out, how wide |
-| `speed`             | 18       | seconds for one turn, negative to the left, also `(it, w) => seconds`                                       |
+| `period`            | 18       | seconds for one turn, negative to the left, also `(it, w) => seconds`                                       |
 | `when`              | always   | the signal it turns for                                                                                     |
 | `stop`, `wait`      | none, 0  | where on the turn a seat waits, and how many seconds                                                        |
 | `then(w, it, seat)` |          | when one has come there                                                                                     |
@@ -777,7 +782,7 @@ The deck may be 3 squares above the floor and no more, if she should get on from
 | `style`, `calls`    | `'wood'` |                                                                                                             |
 
 ```js
-at(16, 10, wheel({ radius: 5, arms: 4, speed: 18 }))
+at(16, 10, wheel({ radius: 5, arms: 4, period: 18 }))
 ```
 
 Leave `radius + 1` squares free below the axle and `radius + 4` above it. If the lowest platform hangs one square above the floor she gets on with a jump. Its platforms are things of their own, called `id:0`, `id:1` and so on.
@@ -805,11 +810,11 @@ A stone that falls three squares or more on the raised end throws her 9 to 14 sq
 | option              | default        | meaning                                      |
 | ------------------- | -------------- | -------------------------------------------- |
 | `power`             | 6              | squares it throws her, counted from its top  |
-| `style`             | `'mushroom'`   | see below                                    |
+| `look`              | `'mushroom'`   | see below                                    |
 | `note`, `voice`     | none, `'bell'` | a step of the scale it sounds, and with what |
 | `then(w, it, body)` |                | when it has thrown somebody                  |
 
-| `style`      | pixels, wide × high |
+| `look`       | pixels, wide × high |
 | ------------ | ------------------- |
 | `'mushroom'` | 44×26               |
 | `'drum'`     | 40×20               |
@@ -839,7 +844,7 @@ It throws a crate a little lower and a stone only 3.6 squares with `power: 6`. T
 at(14, 14, crumble({ wide: 4 }))
 ```
 
-They do not come back while she or a load is where they were. Three squares or less above a floor her head is in their place when she stands below, and she waits for them in vain. Leave more room. Not in a `piece`.
+They do not come back while she or a load is where they were. Three squares or less above a floor her head is in their place when she stands below, and she waits for them in vain. Leave more room. Its squares go to pieces on the ground below. Not in a `piece`.
 
 ### `icicles`
 
@@ -864,18 +869,18 @@ It has to reach nearly down to the floor: make `long` as many squares as the ope
 
 `parts/currents/belt.js`. Carries whatever stands on it. It fills one square in height. Its square is the middle one, or the one left of the middle. In a hollow one square deep it lies level with the floor, higher up it stands on legs.
 
-| option  | default  | meaning                                       |
-| ------- | -------- | --------------------------------------------- |
-| `wide`  | 5        | squares                                       |
-| `speed` | 70       | px/s to the right, negative to the left       |
-| `when`  | always   | the signal it runs for                        |
-| `back`  |          | while this signal is on it runs the other way |
-| `style` | `'iron'` |                                               |
+| option    | default  | meaning                                       |
+| --------- | -------- | --------------------------------------------- |
+| `wide`    | 5        | squares                                       |
+| `speed`   | 70       | px/s to the right, negative to the left       |
+| `when`    | always   | the signal it runs for                        |
+| `reverse` |          | while this signal is on it runs the other way |
+| `style`   | `'iron'` |                                               |
 
 ```js
 // The floor is open at columns 10 to 18, row 17: the belt lies level with it.
 const things = [
-  at(14, 17, belt({ wide: 9, speed: 70, back: 'open' })),
+  at(14, 17, belt({ wide: 9, speed: 70, reverse: 'open' })),
   at(6, 16, lever({ sets: 'open' })),
 ]
 ```
@@ -1128,7 +1133,7 @@ First try a `piece` with `draw`, or a `load` with `live`. If you still need a ki
 | `carryLoad(w, it, dx)`, `reseat(load, it)`               | moves what lies on it sideways; call `reseat` when you have moved a load yourself |
 | `toward(value, goal, most)`                              | one step towards a goal                                                           |
 | `spring(it, name, goal, dt, stiff, damp)`                | one step that swings a little past it. Not the part [`spring`](#spring)           |
-| `reveal(w, it)`                                          | the camera looks there once if she cannot see it                                  |
+| `reveal(w, it)`                                          | the camera looks there once if she cannot see it and it is within 1600 px         |
 | `dust(w, x, y, wide, count)`                             | dust                                                                              |
 
 `machine(hooks)` and `body(kind, options)` in `parts/movers/shared.js` make a machine out of a piece, as `pan`, `walker` and `bob` do. Ask for the weight on a thing with `w.load(it)`, never add it up yourself.
@@ -1308,7 +1313,7 @@ const room = {
 `,
   things: {
     c: cord({ sets: 'fetch', long: 8, seconds: 4 }),
-    p: pan({ id: 'grain-pan', lift: 1.5, up: 6, lower: 'fetch' }),
+    p: pan({ id: 'grain-pan', lift: 1.5, rise: 6, lower: 'fetch' }),
     k: crate({ id: 'grain-box' }),
   },
 }
@@ -1526,7 +1531,7 @@ const room = {
       takes: 'moth-lantern',
       sets: 'moths',
       keep: true,
-      style: 'pedestal',
+      look: 'pedestal',
     }),
     g: gate({ when: 'moths' }),
   },

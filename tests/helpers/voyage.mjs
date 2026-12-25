@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright-core'
+import { launch } from '../../tools/browser.mjs'
 import { holdClock, patience, revisit, serve, visit } from './site.mjs'
 
 export async function openVoyage(t) {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const browser = await launch()
   t.after(() => browser.close())
   const page = await browser.newPage({
     viewport: { width: 844, height: 390 },

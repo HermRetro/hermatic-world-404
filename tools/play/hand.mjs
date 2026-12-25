@@ -1,12 +1,15 @@
 // The end of the page that play.mjs holds on to: it lets time pass, sets her down somewhere, and writes down what
 // somebody at the game would hear and be told. session.mjs puts it into the page.
 import { arrive } from '../../src/lands/sound/hearing.js'
+import { arrived } from '../lands/keys.mjs'
 import { lands, landPack } from '../../src/stream/rules.js'
 import { forecastAt, hourOf, setTime } from '../../src/nature/simulation.js'
 import { size } from '../../src/lands/kit/tiles.js'
 
 // Twenty pictures a second are enough for whoever sees only the last of them.
 const frame = 50
+// One step of the game, for whoever waits for the very moment.
+const step = 1000 / 120
 // Softer than this nobody notices a sound beside all the others.
 const faint = 0.03
 const $ = (one) => document.querySelector(one)
@@ -54,13 +57,17 @@ export function hand(page) {
   }
 
   return {
-    /** Lets so many milliseconds pass. */
-    async go(ms) {
-      for (let left = ms; left > 0.01; left -= frame) {
+    /** Lets so many milliseconds pass, or fewer if it is so far as `until` says before that. True if it is. */
+    async go(ms, until = null) {
+      const pace = until ? step : frame
+      for (let left = ms; left > 0.01; left -= pace) {
         listen()
-        await window.advance(Math.min(frame, left))
+        await window.advance(Math.min(pace, left))
         read()
+        const { wild: w, hero, land } = page.game
+        if (until && w?.lands.has(land) && arrived(until, w, hero, w.lands.get(land))) return true
       }
+      return false
     },
     /** Sets her down in a land, as if she had walked there. */
     enter({ land, x, y }) {

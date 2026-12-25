@@ -44,15 +44,6 @@ export function placed(def, plans, tell) {
         ', but places.js says ' +
         [place.left, place.top, place.right, place.bottom],
     )
-  for (const other of places)
-    if (
-      other !== place &&
-      other.left < place.right &&
-      other.right > place.left &&
-      other.top < place.bottom &&
-      other.bottom > place.top
-    )
-      tell.room('place', true, null, 0, 0, 'lies over ' + other.id + ' in places.js')
 }
 
 export function written(def, plan, tell) {

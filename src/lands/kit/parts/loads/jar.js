@@ -20,6 +20,7 @@ export function jar({ filled = 'jam', holds = null, ...more } = {}) {
     h: 14,
     weight: 0.5,
     breaks: true,
+    slides: 'glass-slide',
     shards: ['#a5d8d8', '#65818b', cream, light],
     holds,
     paint: paints.get(filled) ?? remember(paints, filled, (b) => paintJar(b, deep, light)),
