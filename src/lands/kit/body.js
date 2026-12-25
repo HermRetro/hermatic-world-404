@@ -1,3 +1,4 @@
+import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { away } from './boxes.js'
 import { floorsUnder, slopeOf, steepest } from './floors.js'
 
@@ -119,6 +120,47 @@ function settle(w, h, x, y, heights = stepping) {
   return y
 }
 
+// ---- the top of a jump. What is four squares high is a wall, though her jump rises nearly as far, so no
+// corner may help her higher than she comes by herself.
+
+const reached = (h, y) => h.peak === undefined || (y - h.peak) * sense(h) >= -1
+
+// In the air a corner lifts her a pixel: falling only back to where she has been, rising at the cost of as
+// much swing as the pixel is worth. What she holds on to, a boat for one, lifts her itself.
+function lifted(h, y) {
+  if (h.hold) return true
+  const s = sense(h)
+  if (h.vy * s >= 0) return reached(h, y)
+  const left = h.vy ** 2 - 2 * defaultMovement.gravity
+  if (left < 0) return false
+  h.vy = -s * Math.sqrt(left)
+  return true
+}
+
+// Whether the ground her toes have come upon at this height ends where she has been. In the water any does.
+function holds(w, h, x, y) {
+  if (h.swimming) return true
+  const s = sense(h)
+  const filled = (d, v) => w.plane.filled(x + d, s > 0 ? v : v - 1, s > 0 ? v + 1 : v, h.old)
+  const under = footing.filter((d) => filled(d, y))
+  const beside = !under.length || boxUnder(w, h, x, y, false) || w.plane.boards(x, y, h.old)
+  return !!beside || under.some((d) => reached(h, topOf(d)))
+  function topOf(d) {
+    let v = y
+    while (Math.abs(v - y) < half && filled(d, v - s)) v -= s
+    return v
+  }
+}
+
+/** Remembers how high she has come since she last stood, swam or held on to something. */
+export function remember(h) {
+  const s = sense(h)
+  const highest = s > 0 ? Math.min : Math.max
+  // What she holds on to sways or bobs, and may set her down a little higher than it held her last.
+  if (h.hold) h.peak = h.y - 2 * s
+  else h.peak = h.ground || h.swimming ? h.y : highest(h.peak ?? h.y, h.y)
+}
+
 // Should the ground ever close around her, she comes out at the nearest gap.
 export function loosen(w, h, reach = 40) {
   const x = Math.round(h.x)
@@ -193,8 +235,8 @@ function stepTo(w, h, x, y, step) {
     // A roof comes down to the floor she is on: no way through, and none below it either.
     return floor && floor.thing === h.ground && !footingAt(w, h, next, feet) ? undefined : feet
   }
-  const rise = h.ground || h.swimming ? 2 : 1
-  for (let u = 1; u <= rise; u++) if (fits(w, h, next, y - s * u)) return y - s * u
+  if (!h.ground && !h.swimming) return fits(w, h, next, y - s) && lifted(h, y - s) ? y - s : undefined
+  for (const u of [1, 2]) if (fits(w, h, next, y - s * u)) return y - s * u
   return undefined
 }
 
@@ -264,11 +306,12 @@ export function shiftY(w, h, dy) {
   const land = () => {
     const support = footingAt(w, h, x, y)
     if (!support || h.ground || support.kind?.floor || !fits(w, h, x, y)) return support
+    if (!holds(w, h, x, y)) return null
     h.y = settle(w, h, x, y, landing)
     return footingAt(w, h, x, h.y)
   }
   outer: while (y !== goal) {
-    if (falling && footingAt(w, h, x, y) && fits(w, h, x, y)) {
+    if (falling && footingAt(w, h, x, y) && fits(w, h, x, y) && (h.ground || holds(w, h, x, y))) {
       h.y = y
       return land()
     }

@@ -45,7 +45,8 @@ const near = 480
  * of her feet there, a little nearer the middle of the picture the deeper it is. `rooms` are names,
  * `[column, row]` or rectangles: only there does the layer show, and it takes the place of the last
  * one as she comes in. `drift` and `rise` move it by itself, in pixels a second, and
- * `sways: (w, t) => pixels` moves it up and down with everybody on it, for a hill that breathes. Lift the far ones,
+ * `sways: (w, t) => pixels` moves it up and down with everybody on it, for a hill that breathes.
+ * `shows: (w) => 0 to 1` is how much of it there is: clouds by day over the same clouds by night. Lift the far ones,
  * `y` 40 to 130 above the floor, or their ground hides behind the nearer ones.
  *
  * `actors` stand in a layer: `{ on: 'name' }`. `x` and `y` are places in the world: the actor is in

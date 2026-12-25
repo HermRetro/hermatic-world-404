@@ -195,7 +195,7 @@ const heightOf = (leaf, look, width) => {
   if (leaf.title) tall += wrap(leaf.title, width - (look.over && !top ? 22 : 0), 'plain').length * 11 + 8
   if (leaf.art) tall += (leaf.tall ?? 60) + 8
   if (leaf.text) tall += (rows(leaf.text) - 1) * leading + height
-  if (leaf.by) tall += leading + 5
+  if (leaf.by) tall += rows(leaf.by) * leading + 5
   return tall
 }
 
@@ -220,10 +220,14 @@ function parted(leaf, look) {
   return [first, ...parted({ text: words.join('').trim(), by: leaf.by }, look)]
 }
 
-/** What `w.read` puts in `w.paper`: every leaf ready to be shown. It opens at `leaf`, or at the first. */
+/**
+ * What `w.read` puts in `w.paper`: every leaf ready to be shown. It opens at `leaf`, or at the first. `leaves`
+ * may be a function of the world, for a paper on which something changes.
+ */
 export function unfold(w, paper) {
   const look = sheets[paper.look] ?? sheets.letter
-  const leaves = [paper.leaves ?? paper]
+  const { leaves: written = paper } = paper
+  const leaves = [typeof written === 'function' ? written(w) : written]
     .flat()
     .map((leaf) => (typeof leaf === 'string' ? { text: leaf } : { ...leaf }))
     .flatMap((leaf) => parted(leaf, look))
@@ -234,13 +238,29 @@ export function unfold(w, paper) {
 
 /** How large a leaf becomes in a view. */
 export function spread(leaf, name, W) {
+  if (leaf.card) return { w: leaf.card[0], h: leaf.card[1] }
   const look = sheets[name]
   const wide = Math.min(W - 8, look.wide ?? 172)
   const tall = Math.max(look.low ?? 132, heightOf(leaf, look, wide - 2 * margin))
   return { w: wide, h: tall }
 }
 
+// The side of a postcard that is a picture: painted with a brush on white card. Nobody writes on it.
+function printed(b, { art, card: [w, h], tall }) {
+  b.d('#f8f1e6', 0, 0, w, h)
+  b.d('#ffffff', 0, 0, w - 1, 1)
+  b.d('#ffffff', 0, 0, 1, h - 1)
+  b.d('#c7b6b6', w - 1, 1, 1, h - 1)
+  b.d('#c7b6b6', 1, h - 1, w - 1, 1)
+  const edge = (h - tall) / 2
+  b.ctx.save()
+  b.ctx.translate(edge, edge)
+  art(b, w - 2 * edge, tall)
+  b.ctx.restore()
+}
+
 function lay(b, leaf, look, w, h) {
+  if (leaf.card && leaf.art) return printed(b, leaf)
   const { tones, inks, font = 'plain', top = 0, rough, thick } = look
   const edge = edges[look.edge]
   const ragged = look.edge === 'torn'
@@ -267,7 +287,8 @@ function lay(b, leaf, look, w, h) {
   look.over?.(b, w, h)
   const width = w - 2 * margin
   const left = margin + (ragged ? 2 : 0)
-  let y = margin + top
+  // On a card as small as its picture the words begin below the stamp.
+  let y = margin + (leaf.card ? 15 : top)
   if (leaf.title) {
     const room = width - (look.over && !top ? 22 : 0)
     y += write(b, leaf.title, left, y, { color: inks[1], width: room }) + 3
@@ -283,11 +304,12 @@ function lay(b, leaf, look, w, h) {
     y += tall + 8
   }
   if (leaf.text) y += write(b, leaf.text, left, y, { color: inks[0], width, font })
-  if (leaf.by) write(b, leaf.by, w - margin, y + 8, { color: inks[1], align: 'right', font })
+  if (leaf.by) write(b, leaf.by, w - margin, y + 8, { color: inks[1], width, align: 'right', font })
 }
 
 const drawings = new WeakMap()
-function drawing(leaf, name, W) {
+/** A leaf as it lies open in a view `W` wide: `{ w, h, image }`. */
+export function drawing(leaf, name, W) {
   let done = drawings.get(leaf)
   if (done?.W === W) return done
   const { w, h } = spread(leaf, name, W)

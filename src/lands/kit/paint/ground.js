@@ -176,6 +176,23 @@ function measure() {
   }
 }
 
+// Beside a step the light and the shadow of an edge do not end in a straight line: they go on into the rock
+// next to it, a pixel weaker with every pixel. Only natural ground does that, what is built keeps its corners.
+// The worn face of a wall has little edges of its own, those stay where they are.
+const face = 8
+function round({ look: { materials } }) {
+  const soft = new Uint8Array(256)
+  for (let m = 1; m < foreign; m++) soft[m] = (materials[m] ?? materials[1]).soft ? 1 : 0
+  const from = (i) => soft[mask[i]] && side[i] >= face
+  for (const far of [up, down])
+    for (let y = 0; y < count; y += full) {
+      for (let i = y + 1; i < y + full; i++)
+        if (soft[mask[i]] && far[i] > far[i - 1] && from(i - 1)) far[i] = far[i - 1] + 1
+      for (let i = y + full - 2; i >= y; i--)
+        if (soft[mask[i]] && far[i] > far[i + 1] && from(i + 1)) far[i] = far[i + 1] + 1
+    }
+}
+
 // How far an open spot is from the nearest rock, two pixels at a time.
 function clearance() {
   for (let y = 0; y < coarse; y++)
@@ -315,6 +332,7 @@ export function* sitting(around, x0, y0, { page: name = 'now', old = false, cove
   // Shared memory: carve to colour has to happen in one go.
   carve(land, page, x0, y0, cover)
   measure()
+  round(land)
   clearance()
   const data = ctx.createImageData(cell, cell)
   colour(land, x0, y0, data)
