@@ -86,7 +86,8 @@ export function sky(w) {
       moveClock(nature, dt * (hourLong / wound - 1))
     },
   }
-  w.held = 0
+  // So many seconds longer everything outside stands still.
+  w.stopped = 0
 
   w.hour = () => w.sky.at().hour
   w.weather = () => nameOf(w.sky.at(), here().air)
@@ -108,7 +109,7 @@ export function sky(w) {
   function step(dt, indoors = false) {
     if (order && (order.left -= dt) <= 0) order = null
     place(indoors)
-    w.held = Math.max(0, w.held - dt)
+    w.stopped = Math.max(0, w.stopped - dt)
     w.sky.struck = null
     const now = hourOf(nature)
     // Only what a clock can do by itself counts: neither a hand on it nor a jump.
@@ -121,7 +122,7 @@ export function sky(w) {
 
   // Four minutes past four: everything stops for a beat, and each land may do one small thing.
   function hold() {
-    w.held = beat
+    w.stopped = beat
     w.event = 'hour:404'
     for (const land of w.lands.values()) land.def.beat?.(w, land)
   }

@@ -120,7 +120,7 @@ export function createWorld(outside) {
     w.hero = h
     w.event = undefined
     w.sky.step(dt)
-    if (!w.held) w.time += dt
+    if (!w.stopped) w.time += dt
     w.ticks++
     w.shake = Math.max(0, w.shake - dt)
     w.hush()
@@ -148,8 +148,8 @@ export function createWorld(outside) {
     }
     w.kindle()
     for (const land of w.lands.values()) land.def.step?.(land, w, dt)
-    if (!w.held) for (const it of w.awake) if (w.sideOf(it)) it.kind.step?.(it, w, dt)
-    if (h.ride) w.held || h.ride.step(h, input, dt)
+    if (!w.stopped) for (const it of w.awake) if (w.sideOf(it)) it.kind.step?.(it, w, dt)
+    if (h.ride) w.stopped || h.ride.step(h, input, dt)
     // The ropes and vines of the old trails take her up by themselves.
     else if (!h.climbing) {
       walk(w, h, input, dt)

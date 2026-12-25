@@ -40,7 +40,7 @@ test('A room says only what differs, and every page answers for feet and thorns 
   ])
   assert.equal(w.plane.pageAt(x(5), y(5)), 'now')
   assert.equal(w.plane.filled(x(12), y(16), y(17)), false)
-  assert.equal(w.turn(land, { channel: 2 }, lift), true)
+  assert.equal(w.change(land, { channel: 2 }, lift), true)
   assert.equal(w.plane.pageAt(x(5), y(5)), 'ch2')
   assert.equal(w.plane.filled(x(12), y(16), y(17)), true)
   assert.equal(w.plane.wet(x(115), y(5)), true)
@@ -56,7 +56,7 @@ test('Rock that comes from below lifts her and the crate within a quarter of a s
   const box = thing('box')
   const from = [h.x, h.y, box.x]
   assert.equal(box.y, y(17))
-  assert.equal(w.turn(land, { channel: 2 }, lift), true)
+  assert.equal(w.change(land, { channel: 2 }, lift), true)
   let steps = 0
   let last = h.y
   run('', 60, () => {
@@ -70,7 +70,7 @@ test('Rock that comes from below lifts her and the crate within a quarter of a s
   assert.deepEqual([h.x, h.y], [from[0], y(16)])
   assert.deepEqual([box.x, box.y], [from[2], y(16)])
   assert.ok(h.ground && !stuck(w, h) && !stuck(w, box))
-  assert.equal(w.turn(land, { channel: 1 }, lift), true, 'air comes at once')
+  assert.equal(w.change(land, { channel: 1 }, lift), true, 'air comes at once')
   run('', 60)
   assert.deepEqual([h.y, box.y], [y(17), y(17)])
 })
@@ -79,7 +79,7 @@ test('With reduced motion she is simply up there', () => {
   const { h, w, land, run } = at(10.5)
   run('', 40)
   w.reduced = true
-  assert.equal(w.turn(land, { channel: 2 }, lift), true)
+  assert.equal(w.change(land, { channel: 2 }, lift), true)
   assert.ok(!h.ride)
   assert.equal(h.y, y(16))
 })
@@ -92,7 +92,7 @@ test('Five channels in every moment of a jump beside a thin wall: nobody ends in
       run('', 30)
       run('jump+right', moment)
       const { vx } = h
-      w.turn(land, { channel }, { if: 'lift', room: [4, 5] })
+      w.change(land, { channel }, { if: 'lift', room: [4, 5] })
       const seen = [h.x, h.y]
       for (let i = 0; i < 80; i++) {
         run('right')
@@ -109,7 +109,7 @@ test('Five channels in every moment of a jump beside a thin wall: nobody ends in
 test('Where lifting is not enough the place stays open until she is out of it', () => {
   const { h, w, land, run } = at(8)
   run('', 40)
-  assert.equal(w.turn(land, { channel: 3 }, { if: 'lift', room: [4, 5] }), false)
+  assert.equal(w.change(land, { channel: 3 }, { if: 'lift', room: [4, 5] }), false)
   assert.ok(land.caught.includes(h))
   assert.ok(land.held.size > 0 && land.held.size <= 50, 'only around her and the crate')
   assert.equal(w.plane.pageAt(h.x, h.y - 8), 'now')
@@ -126,13 +126,13 @@ test('Where lifting is not enough the place stays open until she is out of it', 
 test('A roof that comes down puts her on her knees', () => {
   const { h, w, land, run } = at(17)
   run('', 40)
-  assert.equal(w.turn(land, { channel: 4 }, lift), true)
+  assert.equal(w.change(land, { channel: 4 }, lift), true)
   run('', 2)
   assert.ok(h.low && h.ground && !stuck(w, h))
   run('left', 40)
   assert.ok(h.low)
   run('right', 200)
-  assert.equal(w.turn(land, { channel: 1 }, lift), true)
+  assert.equal(w.change(land, { channel: 1 }, lift), true)
   run('', 2)
   assert.ok(!h.low)
 })
@@ -140,12 +140,12 @@ test('A roof that comes down puts her on her knees', () => {
 test('A land may ask first, and a refusal changes nothing', () => {
   const { h, w, land, run, thing } = at(8)
   run('', 40)
-  assert.equal(w.turn(land, { channel: 3 }, { if: 'refuse', check: true }), false)
+  assert.equal(w.change(land, { channel: 3 }, { if: 'refuse', check: true }), false)
   assert.deepEqual([land.caught.length, land.caught.includes(thing('box'))], [2, true])
   assert.equal(land.state.channel, 1)
-  assert.equal(w.turn(land, { channel: 2 }, { if: 'lift', check: true }), true)
+  assert.equal(w.change(land, { channel: 2 }, { if: 'lift', check: true }), true)
   assert.equal(land.state.channel, 1)
-  assert.equal(w.turn(land, { channel: 3 }, { if: 'refuse' }), false)
+  assert.equal(w.change(land, { channel: 3 }, { if: 'refuse' }), false)
   assert.equal(land.state.channel, 1)
   assert.equal(land.held.size, 0)
   assert.deepEqual([h.y, thing('box').y], [y(17), y(17)])
@@ -160,7 +160,7 @@ test('A thing with a page is only there while its place shows it', () => {
   assert.ok(h.x > x(25))
   const glow = thing('glow')
   assert.ok(!w.lights.some((one) => one.x === glow.x))
-  w.turn(land, { channel: 2 }, lift)
+  w.change(land, { channel: 2 }, lift)
   run('', 60)
   assert.equal(w.sideOf(box), 'both')
   assert.ok(w.boxes.some((one) => one.thing === box))
@@ -168,7 +168,7 @@ test('A thing with a page is only there while its place shows it', () => {
   h.x = x(27.5)
   run('', 20)
   assert.ok(w.target(h)?.it === box)
-  w.turn(land, { channel: 1 }, lift)
+  w.change(land, { channel: 1 }, lift)
   assert.equal(w.target(h), null)
   // What is not there does not fall either.
   const { y: rest } = box
@@ -350,7 +350,7 @@ test('The handheld shows the page behind, on both sides of a line, and it is rea
 test('Under a low roof the handheld closes onto her knees, and refuses only in the middle of rock', () => {
   const { h, w, land, run } = at(17, 15, { gear: ['handheld'] })
   run('', 40)
-  w.turn(land, { channel: 4 }, lift)
+  w.change(land, { channel: 4 }, lift)
   run('', 2)
   assert.ok(h.low)
   run('use', 60)

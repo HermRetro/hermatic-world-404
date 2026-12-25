@@ -70,7 +70,7 @@ A land is `{ id, at: [x, y], rooms, look, natural?, dark?, things?, start?(land,
 
 A land with several pages says which of them shows where: `page(x, y, w, land)` returns a name, `'now'` for the map itself, and `behind(name, w, land)` the page the handheld shows there (`then` if it is left out). It is asked for every pixel column and every row of squares, so it has to be quick and may only read what is kept in `land.state` or `land.kept`. Set the first values in `ground(land, w)`, which runs before anything stands on the land. A thing with `page: 'night'` is only there where that page shows. `look.pages.night` replaces parts of the look.
 
-- `w.turn(land, { channel: 2 }, { if: 'lift' })` changes what `page` reads. Never write such a value directly while she is there, or somebody may end in rock.
+- `w.change(land, { channel: 2 }, { if: 'lift' })` changes what `page` reads. Never write such a value directly while she is there, or somebody may end in rock.
 - `w.plane.put(land, { at: [col, row], map, page })` changes squares for good. The land does not save that: keep a value and put the squares again in `ground`.
 
 Both return true once it is done everywhere. `if` says what happens to whoever would be inside rock: `wait` (the usual), `lift` or `refuse`. A page that is not in sight is painted ahead, squares that are put in sight are painted at once; for something large that changes often, take a page. `tests/lands/benches/pages.js` shows all of it.
@@ -132,7 +132,7 @@ Flags on a kind: `always` (awake everywhere), `returns` (goes home after a while
 | `w.glance(x, y, seconds)`                                          | lets the camera look at what just happened elsewhere                  |
 | `w.say(text, it)`, `w.read(paper)`                                 | speech, and something to read                                         |
 | `w.time`, `w.ticks`, `w.hero`, `w.reduced`, `w.sky`                | the clock, her, reduced motion, weather and hour                      |
-| `w.turn(land, values, options)`, `w.plane.put(land, {...})`        | ground that changes                                                   |
+| `w.change(land, values, options)`, `w.plane.put(land, {...})`      | ground that changes                                                   |
 | `w.plane.pageAt(x, y, old)`                                        | the name of the page that shows there                                 |
 | `w.plane.filled(x, y0, y1)`, `.boards`, `.wet`, `.rope`, `.landAt` | the ground itself                                                     |
 

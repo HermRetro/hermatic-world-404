@@ -248,9 +248,9 @@ export default {
   step(land, w, dt) {
     const { state, kept } = land
     const sharp = sharpened(w)
-    if (!same(sharp, state.sharp)) w.turn(land, { sharp }, { if: 'wait', up: size })
+    if (!same(sharp, state.sharp)) w.change(land, { sharp }, { if: 'wait', up: size })
     if (state.wind)
-      state.snagged = !w.turn(
+      state.snagged = !w.change(
         land,
         { line: kept.line + state.wind * dt },
         { if: (body) => (body === w.hero ? 'refuse' : 'lift'), or: 'refuse', up: 6 * size },

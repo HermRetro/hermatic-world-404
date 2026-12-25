@@ -245,7 +245,7 @@ export function changes(w) {
    * enough. `if` may be a function that is asked for everybody by themselves. With `check` it only answers;
    * `land.caught` lists who was in the way the last time.
    */
-  w.turn = (land, values, options = {}) => {
+  w.change = (land, values, options = {}) => {
     const home = (name) => (name in land.kept ? land.kept : land.state)
     const former = Object.fromEntries(Object.keys(values).map((name) => [name, home(name)[name]]))
     const set = (all) => {
