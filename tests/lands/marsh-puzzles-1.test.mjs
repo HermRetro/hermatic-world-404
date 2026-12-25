@@ -316,7 +316,7 @@ test('Under the unseen floor the road goes on, and a jump there only bumps her h
 })
 
 test('The far house stays on the side she is not going to, and is gone after the knock', () => {
-  const { h, run, land, where } = stand(233, 28, { sky: 'fog' })
+  const { h, run, land, where } = stand(211, 28, { sky: 'fog' })
   const far = land.state.farHouse
   run('left', 60)
   run('', 600)
@@ -328,4 +328,79 @@ test('The far house stays on the side she is not going to, and is gone after the
   land.kept.house = true
   run('', 300)
   assert.equal(far.shown, 0)
+})
+
+// ---- puzzle 7, lights out
+
+/** From the boards at the slip into the boat, and out to a column of the lake. */
+function embark(world, col) {
+  const { h, run, thing } = world
+  const boat = thing('reed-boat')
+  run('left', 60, () => h.x < boat.x + 8)
+  run('use', 1)
+  run('', 60)
+  assert.ok(boat.trip && h.ride === boat.trip, 'she is in the boat')
+  run('', 1500, () => colOf(boat.x) < col)
+  return boat
+}
+
+test('By lamplight the boat goes along before the pier, and back, and sets her down at both ends', () => {
+  const world = stand(237, 28, { hour: 22 })
+  const { h, run, dry, where, thing } = world
+  const boat = embark(world, 212)
+  run('', 240)
+  assert.ok(!h.ride && dry() && Math.abs(colOf(h.x) - 211) < 1, where())
+  run('use', 1)
+  run('', 2400, () => !h.ride)
+  run('', 60)
+  assert.ok(dry() && colOf(h.x) > 233, where())
+  assert.equal(thing('reed-boat'), boat)
+})
+
+test('Lamp out in the middle of the lake, hands off: three lights take her down and up into the cave', () => {
+  const world = stand(237, 28, { hour: 22 })
+  const { h, w, run, where, land } = world
+  const boat = embark(world, 229)
+  run('use', 1)
+  assert.equal(boat.lit, false)
+  run('', 900, () => boat.mode === 'under')
+  assert.equal(boat.mode, 'under', `${boat.helped} at ${colOf(boat.x)}`)
+  run('', 2400, () => !h.ride)
+  run('', 60)
+  assert.ok(Math.abs(rowOf(h.y) - 48) < 0.2 && colOf(h.x) > 256, where())
+  assert.ok(w.on(land, 'boat'))
+  run('', 900)
+  assert.equal(boat.mode, 'lake', 'the boat is back at its slip')
+})
+
+test('With hands on it, by day, or too far out nobody comes, and the lamp is lit again by itself', () => {
+  for (const [hour, col, keys] of [
+    [22, 230, 'right'],
+    [12, 228, ''],
+    [22, 213.5, ''],
+  ]) {
+    const world = stand(237, 28, { hour })
+    const { run, h } = world
+    const boat = embark(world, col)
+    run('use', 1)
+    run(keys, 200)
+    assert.ok(boat.mode === 'lake' && boat.helped < 1, `${hour} h, column ${col}`)
+    run('', keys ? 1 : 1000)
+    if (!keys) assert.ok(boat.lit)
+    assert.ok(h.ride || !h.swimming)
+  }
+})
+
+test('A jump leaves the boat anywhere, also under water, and it is found at the slip again', () => {
+  const world = stand(237, 28, { hour: 22 })
+  const { h, run, thing } = world
+  const boat = embark(world, 230)
+  run('use', 1)
+  run('', 900, () => boat.mode === 'under')
+  run('', 300)
+  run('jump', 1)
+  assert.ok(!h.ride)
+  run('', 700)
+  assert.ok(boat.mode === 'lake' && Math.abs(colOf(boat.x) - 234) < 0.5 && !thing('reed-boat').trip)
+  assert.ok(h.swimming)
 })

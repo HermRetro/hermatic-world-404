@@ -129,11 +129,20 @@ function wings(b, { x, y, flies, n }, w, t) {
   const wide = flies && Math.floor(t * 9 + n) % 2 ? 1 : 3
   b.d('#c9b48c', x - wide, y, 2 * wide + 1, 2)
   b.d('#fff3bb', x, y, 1, 3)
-  if (wide > 1) b.d('#6d6262', x - wide, y + 1), b.d('#6d6262', x + wide, y + 1)
+  if (wide > 1) (b.d('#6d6262', x - wide, y + 1), b.d('#6d6262', x + wide, y + 1))
 }
 
 /** Its solid parts, set down once for the land. */
-export const unseenHouse = { id: 'unseen-house', kind: house, free: true, x: 0, y: 0, w: 300, h: 60, twin: false }
+export const unseenHouse = {
+  id: 'unseen-house',
+  kind: house,
+  free: true,
+  x: 0,
+  y: 0,
+  w: 300,
+  h: 60,
+  twin: false,
+}
 
 // ---- its door
 
