@@ -126,13 +126,16 @@ test('Each mainland and voyage region has its own opening and night adds an echo
 test('Footfalls follow the active hero, stop on a ride and give way to the travelling rhythm', (t) => {
   const { sound, notes, messages } = native(t)
   const g = newGame()
+  // Her own steps are heard right in the middle, and what runs on ahead of her is not.
+  const steps = () =>
+    notes('effects').filter((n) => !n.delay && !n.pan && n.wave !== 'noise' && n.to < n.hz)
   sound.resume()
   sound.update(g, 0)
   for (let i = 0; i < 45; i++) {
     advance(g, { right: true })
     sound.update(g, step)
   }
-  assert.equal(notes('effects').filter((n) => !n.delay && n.wave !== 'noise' && n.to < n.hz).length, 2)
+  assert.equal(steps().length, 2)
   const zone = byId.get('rail')
   g.away = { zone, hero: onFoot(zone, 100), ride: null }
   messages.length = 0
@@ -142,7 +145,7 @@ test('Footfalls follow the active hero, stop on a ride and give way to the trave
   assert.deepEqual(notes('effects'), [])
   g.away.hero.x += 50
   sound.update(g, step)
-  assert.equal(notes('effects').filter((n) => !n.delay && n.wave !== 'noise' && n.to < n.hz).length, 1)
+  assert.equal(steps().length, 1)
   board(g.away, 394)
   messages.length = 0
   for (let i = 0; i < 120; i++) {

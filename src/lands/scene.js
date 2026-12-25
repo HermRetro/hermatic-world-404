@@ -241,6 +241,25 @@ export function landView() {
       ctx.restore()
       cells.tidy(view)
     },
+    /** Whoever lives far behind the old road, in front of its woods and behind its hills. */
+    behind(ctx, g, view, t) {
+      const w = g.wild
+      const road = w.lands.get('road')
+      if (!road.look?.backdrop) return
+      ctx.save()
+      ctx.translate(-view.ox, -view.oy)
+      road.look.backdrop(ctx, { ...view, t, land: road, g, w })
+      ctx.restore()
+    },
+    /** What stands before the old doors, posts and cliffs of the road, and still behind her. */
+    atop(ctx, g, view, t) {
+      const w = g.wild
+      ctx.save()
+      ctx.translate(-view.ox, -view.oy)
+      const b = brush(ctx)
+      for (const it of near(w, view)) it.kind.atop?.(it, b, w, t)
+      ctx.restore()
+    },
     /** Everything before her: leaves, glass, words. */
     front(ctx, g, view, t) {
       const w = g.wild

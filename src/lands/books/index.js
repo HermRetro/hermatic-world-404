@@ -1,12 +1,15 @@
 import { drawn, handOf, journal, register } from '../kit/text/pages.js'
 import * as drawings from './drawings/index.js'
-import { card, front, order } from './postcards/index.js'
+import { board, boardSize, card, front, order } from './postcards/index.js'
 import * as texts from './texts.js'
 
 // All papers that belong to the world and not to one land: the five books, loose notes and the letters.
 // Nothing imports this file but `stream/`, which fetches it when the first page is near. The words stand in
 // `texts.js`, the drawings beside them in `drawings/`. A land places a page with `note({ id: 'page:nell-1' })`
 // and needs nothing from here.
+
+/** Pim's board with all his cards, for whoever looks at one: `board(b, x, y, has)` and its `size`. */
+export const pinboard = { board, size: boardSize }
 
 const books = {
   nell: "Nell's Mending Ledger",

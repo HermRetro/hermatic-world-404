@@ -10,7 +10,7 @@ const closest = zooms.length - 1
 const square = 16
 
 /** Whether there is more to show than the old road. */
-export const wandered = (g) => !!g.wild?.seen.size
+export const wandered = (g) => [...(g.wild?.seen ?? [])].some((key) => !key.includes('@'))
 
 const look = { x: 0, y: 0, zoom: zooms[3] }
 let step = 3

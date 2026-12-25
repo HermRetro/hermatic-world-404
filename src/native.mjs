@@ -1,7 +1,7 @@
 // Scene modules cache their drawing surfaces at import time.
 import { compose, scene } from './native/layers.mjs'
 import { paint, resize, crossing, facing, upright } from './scene/render.js'
-import { action, advance, percent, respawn } from './game/index.js'
+import { action, advance, percent, present, respawn } from './game/index.js'
 import { loadProgress, recordEvent, saveUnseen, startOver } from './game/progress.js'
 import { setTime } from './nature/simulation.js'
 import { sunsetHour } from './nature/sun.js'
@@ -20,6 +20,7 @@ export default function create({ canvas }) {
   const inside = journal()
   let panel = ''
   let event
+  present(game)
   scene.clientWidth = canvas.width
   scene.clientHeight = canvas.height
   resize(game, true)
@@ -38,6 +39,7 @@ export default function create({ canvas }) {
     if (which !== 'again') return
     if (panel !== 'confirm') return show('confirm')
     game = startOver(game, storage)
+    present(game)
     resize(game, true)
     show('')
   }

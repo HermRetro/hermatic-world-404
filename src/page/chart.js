@@ -2,6 +2,7 @@ import { sites } from '../trails/districts/play.js'
 import { chartRoutes } from '../frontier/map.js'
 import { thresholds } from '../nature/secrets.js'
 import { vines, floors, chamber, hollow } from '../trails/regions/lantern-hollow.js'
+import { noticed } from '../lands/notices.js'
 import { roomName } from '../interiors/visit.js'
 import { entrances, open } from '../interiors/places.js'
 import {
@@ -134,6 +135,14 @@ export function chart(g, waiting = true) {
     dot(c, u - 2, v, 5)
     dot(c, u, v - 2, 1, 5)
   }
+  if (g.wild)
+    for (const { sort, x, y } of noticed(g.wild)) {
+      if (sort !== 'bar') continue
+      dot('#cbc6de', X(x) - 3, Y(y) - 7, 1, 7)
+      dot('#cbc6de', X(x) + 3, Y(y) - 7, 1, 7)
+      dot('#e2564f', X(x) - 4, Y(y) - 6, 9, 3)
+      dot('#fff3bb', X(x) - 1, Y(y) - 6, 2, 3)
+    }
   const x = X(g.room?.outside ?? g.hero.x),
     y = Y(g.room ? g.room.altitude : g.hero.y)
   for (let j = 0; j < 7; j++) dot('#ffffff', x - 6 + j, y - 10 + j, 13 - 2 * j, 1)

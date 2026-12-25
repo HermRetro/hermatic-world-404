@@ -67,6 +67,7 @@ export const prompts = {
   call: 'Call',
   stuck: 'Stuck', // it cannot come or go right now
   climb: 'Climb',
+  down: 'Down', // into the ground, at an old flight of steps
   climbIn: 'Climb in',
   climbOn: 'Climb on',
   crawlIn: 'Crawl in',

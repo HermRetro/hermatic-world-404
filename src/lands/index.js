@@ -1,8 +1,10 @@
 import { createWorld } from './kit/world.js'
-import { camps, regionAt } from '../trails/atlas.js'
+import { camps, ledges, regionAt } from '../trails/atlas.js'
 import { lands as built, landsNear } from './places.js'
 import { notice } from './notices.js'
+import between from './between/index.js'
 import road from './road/index.js'
+import { begin } from './road/blocks/began.js'
 import { outdoors } from './road/ground.js'
 import { rejoin } from './kit/parts/squares/company.js'
 import { square } from './kit/parts/squares/square.js'
@@ -10,6 +12,7 @@ import { nameFires } from './road/hearths.js'
 import { lists } from './lists.js'
 import { prompts } from './words.js'
 
+export { lookAt, looking } from './road/homes/gaze.js'
 export { landSound } from './sound/index.js'
 
 // Rooms are read a good way before she can see them.
@@ -26,12 +29,19 @@ export function wake(g, saved) {
   w.seen = new Set(names(saved?.seen))
   w.rest = restOf(saved?.rest)
   w.sky.over(g.world)
+  w.visit = (place) => visit(g, place)
   // The weather at the harbour's mast hangs over everything until somebody takes it down.
   w.sky.flag = () => w.keptOf('harbour').weather
   const found = new Set(names(saved?.found))
   nameFires({ found }, litFires(g))
+  begin(
+    found,
+    [...g.seen].map((id) => ledges[id].key),
+  )
   w.restore([...found], saved?.kept)
   w.recount(saved?.visits)
+  // The hollows beside the rides come first: a ride wants to know where the floor of its halfway is.
+  w.raise(between)
   w.raise(road)
   rejoin(w, square)
   w.missing = []
@@ -57,6 +67,10 @@ export const keep = (w) => ({
 export const begun = (w) => w.begun
 /** What `keep` gave has been written down. */
 export const written = (w) => w.written()
+/** She rested at a fire of the old road. The one on the shore is where every visit begins, so it is not kept. */
+export function restAt(g, { x, y }) {
+  if (g.wild) g.wild.rest = { land: 'road', x, y }
+}
 /** Whether something waits to be written down. */
 export const unwritten = (w) => w.unwritten()
 
@@ -92,6 +106,36 @@ export function near(g, packOf) {
   })
 }
 
+/** Everything around her is there before she takes her first step, for the first picture. */
+export function awaken(g, packOf) {
+  near(g, packOf)
+  g.wild.hero = g.hero
+  g.wild.waken(g.hero)
+}
+
+/**
+ * The gold stone in the grass, for whoever lets it fall out of the zero: where it lies, and `paint(b, t)`. Nothing
+ * once it has gone home. `without(draw)` draws the world as if it were not there.
+ */
+export function fallen({ wild: w }) {
+  const it = w?.lands.get('road').things.find(({ art }) => art === 'gold')
+  if (!it || it.mode === 'home') return null
+  return {
+    x: it.x,
+    y: it.y,
+    paint: (b, t) => it.kind.atop(it, b, w, t),
+    without(draw) {
+      const { awake } = w
+      w.awake = awake.filter((one) => one !== it)
+      try {
+        return draw()
+      } finally {
+        w.awake = awake
+      }
+    },
+  }
+}
+
 // Whatever she did in the land behind her is written down.
 const parting = (g, id) => g.land && g.land !== id && g.wild?.save()
 
@@ -125,7 +169,7 @@ export function prompt(g) {
   return w.target(g.hero)?.label ?? w.gear.prompt(g.hero) ?? null
 }
 
-/** What comes before doors, bells and ropes on the old trails: whatever has her busy, or a place for her load. */
+/** What comes before doors, bells and ropes on the old trails: whatever has her busy, a place for her load, a ride. */
 export function offer(g, input) {
   const w = g.wild
   const h = g.hero
@@ -133,8 +177,19 @@ export function offer(g, input) {
   const busy = w.paper || w.rewinding || h.hold || h.looking || h.ride
   // With a load on her head Up and Down are for the load, and with Down so is E.
   const laying = w.gear.full() && (input.down || input.drop)
-  const loaded = w.carried && (!input.use || laying || w.target(h)?.it.kind.wants)
-  return busy || laying || loaded ? { label: prompt(g) } : null
+  const near = w.target(h)?.it
+  const loaded = w.carried && (!input.use || laying || near?.kind.wants)
+  // A way on is more to her than what is written beside it. Down and Up find their rides by themselves.
+  const leaves = (near?.ride || near?.kind.opens) && !input.drop && !input.upTap
+  return busy || laying || loaded || leaves ? { label: prompt(g) } : null
+}
+
+/** The ride that stops at an old mouth or door of the road, for whoever gets on with Up or Down. */
+export function boarding(g, { x, y }) {
+  const w = g.wild
+  const stop = w?.awake.find((it) => it.ride && it.which < 2 && it.x === x && Math.abs(it.y - y) < 16)
+  if (!stop) return null
+  return { label: stop.kind.prompt(stop, w), run: () => stop.kind.use(stop, w, g.hero) }
 }
 
 /** One step of everything outside the houses, wherever she is. */
@@ -184,7 +239,8 @@ function whereabouts(g) {
   if (at) {
     w.arrive(at.land.id)
     if (g.land !== at.land.id) enter(g, at.land.id)
-    w.seen.add(at.key)
+    // The hollows beside the rides are on no map.
+    if (at.land.def !== between) w.seen.add(at.key)
   } else if (g.land) leave(g, w.plane.ledge(Math.round(h.x), Math.round(h.y))?.trail ?? '')
   if (!g.land && h.ground && 'trail' in h.ground) g.trail = h.ground.trail
 }

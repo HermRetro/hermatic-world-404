@@ -23,7 +23,7 @@ export const people = {
     // Root Hollow, top of the lift after burrows/giant, only while away from the cabin.
     bucket: "Mind the bucket, dear. It's older than the rope.",
     wheel: 'The mole at the wheel likes a knock.',
-    rootBridge: 'I mend the bridge down there. It mends me back.',
+    rootBridge: 'I lent that bridge my belt. Mind the buckle.',
     // She is carrying something. Nell takes her first knot silently.
     square: "There's a brick on your head, dear.",
     stick: 'Not near the rope. Not near me, either.',
@@ -40,7 +40,7 @@ export const people = {
     snow: 'A tunnel. That saves me digging the path out.',
     ice: 'I sat on the sledge. First time it ever stayed put.',
     brambles: 'You read the note. And then you did it.',
-    sequoia: 'I wanted a table. I shall need a longer cloth.',
+    sequoia: 'I wanted a table. Have you got six more cloths?',
     canvas: 'Now you know why I put a lid on it.',
     // The eight large squares, road/home-<land>. Offer on a later meeting.
     overflow: 'I had to let out the rope on the boat.',
@@ -63,7 +63,7 @@ export const people = {
     // Only after she stands and people start to go home.
     afterwards: "Kettle's on. As if anything had happened.",
     later: [
-      'Half of here is knots. The rest is me.',
+      'I tie that knot with my teeth. Give me the end.',
       "I fixed that Tuesday. It's Tuesday's fault now.",
       'One nail in my pocket. I know where it goes when I sit down.',
       'Third plank spoke to me today. I walked on.',

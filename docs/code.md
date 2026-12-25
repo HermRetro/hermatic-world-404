@@ -47,6 +47,10 @@ src/lands/
   stops/               every stop of everything that travels, and their pictures
   sound/               all that is heard: feet, air of places, tunes, players; voices/ what things sound like
   road/                the old trails as a land: its things have no rooms
+    vehicles/          what carries her through the rock from one old mouth to the other, one file for each
+    pockets/           what lies in the hollows beside those ways
+    homes/             what has fallen out of the road, what each piece mends, and the picture in the cabin
+  between/             the ground of these hollows; no land with a name, and not on the map
   books/               papers that belong to the world and not to one land
   <land>/              one folder for each land
 ```

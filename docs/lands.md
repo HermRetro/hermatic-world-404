@@ -234,8 +234,9 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | `follows(it, w)`             | true if it goes with her over a `w.shift`; `shifted(it, w, dx)` moves what it remembers                                    |
 | `paint(it, b, w, t)`         | in paint: behind her, in world pixels, sorted by `layer`                                                                   |
 | `over(it, b, w, t)`          | in paint: after the water; `near(it, b, w, t)` before her, in the dark with `shaded`                                       |
+| `atop(it, b, w, t)`          | in paint, on the old road: after everything the old trails have standing there, and behind her                             |
 | `shade(it, lights, view)`    | in paint: takes light away; `screen(it, w)` answers effects over the picture                                               |
-| `mark(it, w)`                | for the map: `'fire'`, `'stop'`, `'left'` or null                                                                          |
+| `mark(it, w)`                | for the map: `'fire'`, `'stop'`, `'left'`, `'bar'` or null                                                                 |
 | `hum(it, w)`                 | what the handheld records there, a name or `{ name, loud }`                                                                |
 
 Flags: `always`, `returns`, `shaded`, `reach`, `layer`, `grip`, `steps`, `sign: { x, y }` (place of the E mark; a wide thing may write `it.sign` itself), `both` (needs both hands), `stands` (not from a rope), `runsOn` (a clock in it: it steps while its page is gone), `paintsWater`, `floats`, `animal`, `sound`, `name`. Only their own families of parts read `hole`, `net`, `plugs`, `ring`, `outline`, `shapes`, `tall`, `nest`, `breaks`, `shards`, `buried`, `rolls`, `pace`, `lifts`, `naps`, `place`, `square`.

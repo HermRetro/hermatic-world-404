@@ -2,6 +2,7 @@ import { pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { stones, title } from '../scene/title.js'
 import { bodyAt, sunsetHour } from '../nature/sun.js'
 import { chance, plan, size } from './squares.js'
+import { stone } from './stone.js'
 
 const R = Math.round
 const turn = 1.15
@@ -17,7 +18,10 @@ export function draft(layout, calm) {
     ...one,
     at: calm ? 0 : one.k * 0.13 + (8 - one.j) * 0.06 + chance(n) * 0.1,
   }))
-  const landed = Math.max(...blocks.map(({ at }) => at)) + 0.36
+  // One comes later than all the others, and will not stay.
+  const last = stone(layout)
+  const late = Math.max(...blocks.map(({ at }) => at)) + 0.5
+  const landed = late + 0.36
   const cols = Math.ceil(W / size)
   const middle = Math.floor(cols / 2)
   // How many squares high the land stands in every column, and how high it wants to.
@@ -56,6 +60,7 @@ export function draft(layout, calm) {
   return {
     sun,
     landed,
+    stone: last,
     get settled() {
       return settled
     },
@@ -179,6 +184,7 @@ export function draft(layout, calm) {
     title(ctx, t) {
       if (calm || t >= landed) {
         ctx.drawImage(picture, 0, 0)
+        if (!calm) last.hold(ctx)
         return
       }
       for (const { x, y, w, h, at } of blocks) {
@@ -188,6 +194,8 @@ export function draft(layout, calm) {
         const lift = u < 1 ? (1 - u * u) * (y + h) : u < 1.2 ? -1 : 0
         ctx.drawImage(picture, x, y, w, h, x, R(y - lift), w, h)
       }
+      const u = (t - late) / 0.3
+      if (u >= 0) last.hold(ctx, 0, u < 1 ? (u * u - 1) * 150 : u < 1.2 ? 1 : 0)
     },
   }
 }

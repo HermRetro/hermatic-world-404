@@ -17,6 +17,7 @@ const door = (outside, floor, x, needs = '', site = null) => ({
 const outlet = (site, floor, x, needs) => door(site.x, floor, x, needs, site)
 const passage = (top, bottom, x, needs = '', run = 0) => ({ top, bottom, x, needs, run })
 const switchAt = (floor, x, label, unlock) => ({ floor, x, label, unlock })
+const lookAt = (floor, x, look) => ({ ...switchAt(floor, x, 'Look', ''), look })
 
 const home = deck('cabin', 'Keeper’s Cabin', 0, 12, 478)
 const attic = deck('attic', 'Keeper’s Attic', -1, 95, 435)
@@ -41,7 +42,11 @@ export const places = [
     floors: [home, attic, cellar],
     doors: [door(cabinX, home, 204)],
     links: [passage(attic, home, 376, '', 60), passage(home, cellar, 86, 'bookcase', 80)],
-    devices: [switchAt(home, 86, 'Pull', 'bookcase')],
+    devices: [
+      switchAt(home, 86, 'Pull', 'bookcase'),
+      lookAt(home, 236, 'picture'),
+      lookAt(cellar, 327, 'board'),
+    ],
   },
   {
     id: 'mill',
@@ -95,9 +100,12 @@ export const open = (g, gate) => !gate.needs || g.discoveries.has(gate.needs)
 export function entrance(g) {
   const secret = nearbySecret(g)
   if (secret) return secret
-  if (g.room || !g.hero.ground) return
+  const { x, y, ground } = g.hero
+  if (g.room || !ground) return
+  // What stands high above a door belongs to somebody else.
+  const above = ({ altitude }) => altitude - y > 50
   return entrances.find(
-    (gate) => gate.trail === g.trail && Math.abs(g.hero.x - gate.outside) < 28 && open(g, gate),
+    (gate) => gate.trail === g.trail && Math.abs(x - gate.outside) < 28 && !above(gate) && open(g, gate),
   )
 }
 

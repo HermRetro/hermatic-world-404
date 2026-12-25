@@ -97,6 +97,8 @@ export function prepare(g, width) {
   }
   if (g.room) {
     if (!pack('rooms')) return stream.require(['rooms'])
+    // The board of cork in the cabin shows what the books of the world have drawn.
+    if (g.room.place.id === 'cabin') approach('books')
     return
   }
   if (!g.started) return

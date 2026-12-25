@@ -1,6 +1,7 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { browserName, launch } from '../../tools/browser.mjs'
+import { allOpen } from '../../src/lands/road/blocks/began.js'
 import { arrive, holdClock, patience, revisit, serve, visit } from '../helpers/site.mjs'
 
 let browser
@@ -10,6 +11,15 @@ before(async () => {
 after(async () => {
   await browser?.close()
 })
+
+// Whatever the road can be shut with is open, for whoever walks far along it.
+const openRoad = (page) =>
+  page.addInitScript((found) => {
+    const key = 'hermretro.world404.camp.v2'
+    const game = { coins: [], carts: [], fires: [], seen: [], errands: [], discoveries: [] }
+    if (!localStorage.getItem(key))
+      localStorage.setItem(key, JSON.stringify({ ...game, country: { found } }))
+  }, allOpen)
 
 async function openSite(t, width, height, dpr = 1, controlTime = false, touch = false) {
   const page = await browser.newPage({
@@ -74,6 +84,7 @@ test('World 4-04 keeps progress through map, focus and viewport changes until Ne
 
 test('World 4-04 returns to Sunset Lake with only campfire discoveries on reload and Back', async (t) => {
   const page = await openSite(t, 390, 844, 1, true)
+  await openRoad(page)
   const scene = page.locator('#scene')
   const counter = page.locator('#counter')
   await visit(page)
@@ -329,7 +340,7 @@ test('World 4-04 ignores scenery clicks and E only interacts in range', async (t
     }
   }
 })
-test('Touch actions replace the down arrow only beside an object and scenery taps do nothing', async (t) => {
+test('Touch actions come beside the down arrow and jump, which stay, and scenery taps do nothing', async (t) => {
   const page = await openSite(t, 390, 844, 2, true, true)
   await visit(page)
   const use = page.locator('[data-key=use]')
@@ -343,7 +354,8 @@ test('Touch actions replace the down arrow only beside an object and scenery tap
   await page.evaluate(() => window.advance(250))
   assert.equal(await page.locator('#scene.playing').count(), 0)
   await reachCabin(page)
-  assert.ok(await drop.isHidden())
+  assert.ok(await drop.isVisible())
+  assert.ok(await use.isVisible())
   assert.deepEqual(await jump.boundingBox(), position)
   await page.getByRole('button', { name: 'Enter', exact: true }).tap()
   await page.evaluate(() => window.advance())
@@ -411,6 +423,7 @@ test('Every camp renders and lights in one uninterrupted walk across the world',
   const page = await openSite(t, 844, 390, 1, true)
   const { camps, left, right, start } = await import('../../src/trails/atlas.js')
   const { speed } = await import('../../src/game/index.js')
+  await openRoad(page)
   await visit(page)
   await page.evaluate(() => window.advance())
   for (const [key, distance] of [
@@ -482,6 +495,7 @@ test('Touch interior controls open the bookcase, descend and return without a sa
 
 test('All interiors render from the trail and the telescope pans, pauses and closes', async (t) => {
   const page = await openSite(t, 1280, 720, 1, true)
+  await openRoad(page)
   const { move, press, tick } = await playRoom(page)
   const { places } = await import('../../src/interiors/places.js')
   const { spawnX } = await import('../../src/trails/atlas.js')
@@ -597,6 +611,7 @@ test('Lantern Hollow touch controls survive rotation, a dive, a map visit and a 
 
 test('Canvas renderer keeps water moving, cellar lights hidden and the ladder clear', async (t) => {
   const page = await openSite(t, 960, 320, 1, true)
+  await openRoad(page)
   await page.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (type, options) {
@@ -808,10 +823,11 @@ test('The Sunset Lake voyage plays from the real page and saves a repair through
 })
 
 test(
-  'Forest, waterfall and railway passages work in both directions with repeated and reduced-motion input',
-  { timeout: 120000 },
+  'Forest, waterfall and railway rides work in both directions with repeated and reduced-motion input',
+  { timeout: 240000 },
   async (t) => {
     const page = await openSite(t, 960, 540, 1, true)
+    await openRoad(page)
     const { move, press, tick } = await playRoom(page)
     const { ledges, spawnX, regions } = await import('../../src/trails/atlas.js')
     const scene = page.locator('#scene')
@@ -830,23 +846,26 @@ test(
       await change.evaluate((state) => state.ready)
       await change.dispose()
     }
+    // The first press may only call what stands at the other end. Aboard, another one changes nothing.
+    const ride = async (to) => {
+      await press('e', 2200)
+      await press('e', 14000)
+      assert.equal(await scene.getAttribute('data-region'), regions[to.region].name)
+      // In the snowshed she gets off past the station, right before the way down into the clockwork.
+      if (to.key === 'main:57') await move(-32)
+    }
+    const area = page.locator('#area')
     let x = spawnX
     for (const site of ledges.filter((s) => !s.trail && s.door !== null)) {
       await move(site.x - x)
       x = site.x
       const other = ledges[site.door]
-      await press()
-      await press()
-      assert.equal(await scene.getAttribute('data-region'), regions[other.region].name)
-      // A cartridge found on arrival briefly takes priority over the trail name.
-      await tick(2100)
-      assert.equal(await page.locator('#area').textContent(), other.trail || regions[other.region].name)
+      await ride(other)
       await preference('reduce')
-      await press()
-      assert.equal(await scene.getAttribute('data-region'), regions[site.region].name)
-      await press()
-      assert.equal(await scene.getAttribute('data-region'), regions[other.region].name)
-      await press()
+      await ride(site)
+      assert.equal(await area.textContent(), regions[site.region].name)
+      await ride(other)
+      await ride(site)
       await preference('no-preference')
       await tick(300)
     }
@@ -855,23 +874,26 @@ test(
 
 test('A touch descent through the wharf steps and a tower lift ride work in both directions', async (t) => {
   const page = await openSite(t, 844, 390, 1, true, true)
+  await openRoad(page)
   const { move, tick } = await playRoom(page)
   const { spawnX, shafts } = await import('../../src/trails/atlas.js')
   const steps = shafts.find((s) => s.kind === 'tunnel' && s.bottom.trail === 'Sunken Wharf')
   const tower = shafts.find((s) => s.kind === 'lift' && s.top.trail === 'Bell Tower')
   const area = page.locator('#area')
+  const button = page.locator('[data-key=use]')
   const use = async (label, ms) => {
-    const button = page.locator('[data-key=use]')
     assert.equal(await button.textContent(), label)
     await button.tap()
     await tick(ms)
   }
   await move(steps.x - spawnX)
-  await use('Down', 1000)
+  await use('Down', 8000)
   assert.equal(await area.textContent(), steps.bottom.trail)
-  await use('Climb', 1000)
+  await use('Climb', 8000)
   assert.equal(await area.textContent(), 'Sunset Lake')
-  await move(tower.x - steps.x)
+  // The tub has put her down beside it, on one side or the other.
+  await move(tower.x - steps.x - 45)
+  for (let i = 0; i < 8 && (await button.textContent()) !== 'Ride'; i++) await move(12)
   await use('Ride', 4000)
   assert.equal(await area.textContent(), tower.top.trail)
   await use('Ride', 4000)
@@ -880,12 +902,13 @@ test('A touch descent through the wharf steps and a tower lift ride work in both
 
 test('Crystal Deep keeps solid rock below the cached hillside', async (t) => {
   const page = await openSite(t, 960, 540, 1, true)
+  await openRoad(page)
   const { move, press } = await playRoom(page)
   const { spawnX, shafts } = await import('../../src/trails/atlas.js')
   // The rock past the east wall fills the right of the view from floor to roof.
   const stairs = shafts.findLast((s) => s.bottom.trail === 'Crystal Deep')
   await move(stairs.x - spawnX)
-  await press('e', 1200)
+  await press('e', 8000)
   assert.equal(await page.locator('#area').textContent(), 'Crystal Deep')
   const rock = await page.locator('#game').evaluate((canvas) => {
     const ctx = canvas.getContext('2d')

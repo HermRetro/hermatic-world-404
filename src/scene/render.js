@@ -1,4 +1,4 @@
-import { crossings } from './crossing.js'
+import { crossings, passing } from './crossing.js'
 import { onOldTrails } from './gestures.js'
 import { threshold, veil } from './threshold.js'
 import { landing } from '../frontier/landing.js'
@@ -10,9 +10,9 @@ import { lighting } from '../lighting/index.js'
 import { decorations } from '../trails/scenery/props.js'
 import { underLake } from '../trails/hollow/life.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import { doorway, cutaway } from '@hermretro/hermatic-engine/physics/doorway'
 import { brush } from '../art/brush.js'
-import { marker, trailDoors } from '../interiors/trail.js'
+import { doorway, cutaway } from '@hermretro/hermatic-engine/physics/doorway'
+import { trailDoors } from '../interiors/trail.js'
 import { $, motion } from '../page/elements.js'
 import { idleFrame, idleUpdate } from '../character/girl.js'
 import { stances } from '../lands/kit/stance.js'
@@ -52,6 +52,8 @@ const stance = stances()
 const crossDoor = doorway(floorAt)
 const view = { x: 0, y: 239, warp: -1 }
 let layout, title, background, frame, spark
+// Whether the zero has its last stone.
+let whole = false
 // Arrives with the lands.
 let country
 let clearVeil = false,
@@ -64,6 +66,10 @@ const optics = lighting(ctx, avatar, () => {
 let time = 0,
   outside = 0,
   still = 0
+// Half of the moon lies in another land, and on its last evening it takes a while to rise.
+const halfMoon = ({ wild }) =>
+  !!wild && (!wild.on(null, 'road/home-deadair') || [...wild.company].some((one) => one.rise))
+const mended = (game) => !!game.wild?.found.has('home:gold')
 export function resize(game, reset = false) {
   crossing.reset()
   if (reset) idleUpdate(0, 1, false, time, false)
@@ -76,7 +82,8 @@ export function resize(game, reset = false) {
   ctx.imageSmoothingEnabled = false
   sunset({ phone, pad: 0, rise: 0, stage: { width: W, height: H } }, Number(layout.night))
   background ??= landscape()
-  title = figures(layout)
+  whole = mended(game)
+  title = figures(layout, whole)
   avatar.width = avatar.height = 104
   const size = ((phone ? 0.42 : 0.5) * 104 * scene.clientHeight) / H
   avatar.style.width = avatar.style.height = size + 'px'
@@ -110,6 +117,7 @@ export function paint(game, dt, event) {
         g.world.zones[g.region],
         reduced,
         ['silent', 'shore', 'basin'].includes(g.away.zone.id) ? 65 : 24,
+        halfMoon(g),
       ),
     )
     if (view.warp !== g.warp || exit || clearVeil) {
@@ -155,7 +163,10 @@ export function paint(game, dt, event) {
       )
       scene.classList.remove('at-bridge')
       clip = cutaway(ctx, layout, edge, view)
-    } else shiftSky(0, t, g.room.outside - opening(W), skyFor(g.world.zones[g.region], reduced))
+    } else {
+      const sky = skyFor(g.world.zones[g.region], reduced, 0, halfMoon(g))
+      shiftSky(0, t, g.room.outside - opening(W), sky)
+    }
     pos = paintInside(view, g, t, reduced, true, clip)
   } else {
     if (g.land) {
@@ -193,7 +204,12 @@ function paintInside(view, g, t, reduced, visible, clip) {
 }
 /** The first picture layer by layer, what stands under it and where she stands in it. */
 export function layers(game) {
-  const sheets = takeApart(() => paint(game, 0, null))
+  // The gold stone is on its way into the grass all the while.
+  const gold = game.wild && pack('lands').fallen(game)
+  const draw = () => paint(game, 0, null)
+  const sheets = takeApart(gold ? () => gold.without(draw) : draw)
+  // The lamps come on when it is down, and it shines among them.
+  if (gold) draw()
   const ox = Math.round(view.x),
     oy = Math.round(view.y - (layout.phone ? 248 : 239))
   const picture = canvas(avatar.width, avatar.height)
@@ -203,7 +219,15 @@ export function layers(game) {
     sheets,
     floor: (x) => floorAt(x + ox) - oy,
     girl: { x: game.hero.x - ox, y: game.hero.y - oy, picture },
+    block: gold && { x: Math.round(gold.x) - ox, y: Math.round(gold.y) - oy, picture: lying(gold) },
   }
+}
+function lying({ x, y, paint }) {
+  const picture = canvas(48, 48)
+  const ctx = picture.getContext('2d')
+  ctx.translate(24 - x, 32 - y)
+  paint(brush(ctx), 0)
+  return picture
 }
 // The development map frame shares the outdoor painter, with a free camera.
 export function paintMap(g, ox, oy, W, H, settings) {
@@ -233,7 +257,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     y = Y(h.y)
   // Where she was moved to a place that looks the same, the sky has not moved.
   const slid = g.wild?.shifted ?? 0
-  const sky = skyFor(forecastAt(g.world, ox + W / 2), reduced && !layout.map)
+  const sky = skyFor(forecastAt(g.world, ox + W / 2), reduced && !layout.map, 0, halfMoon(g))
   // Inside a land there may be nothing to see of the road, or not even of the sky.
   if (g.wild) country ??= pack('lands').landView()
   const seen = g.wild ? country.past(g, { ox, oy, W, H }) : { road: true, sky: true }
@@ -243,6 +267,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   const drop = Math.max(0, -oy - 120)
   const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W && drop < H && oy < H
   scene.classList.toggle('at-bridge', atBridge && Math.abs(offset) < W * 0.52)
+  if (title && whole !== mended(g)) title = figures(layout, (whole = !whole))
   if (atBridge && title) ctx.drawImage(title, offset, drop)
   handOver('title', ctx)
   $('#message').style.left = 50 + (offset * 100) / W + '%'
@@ -265,7 +290,8 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   const time = stays ? Infinity : seen.road ? patience.sight : patience.ahead
   if (seen.road || country.past(g, near).road) background.soon(ox, W, time)
   if (seen.road) {
-    background.paint(ctx, g, t, ox, oy, W, H)
+    const behind = g.wild && (() => country.behind(ctx, g, { ox, oy, W, H }, t))
+    background.paint(ctx, g, t, ox, oy, W, H, behind)
     lakeDepths(ctx, g, t, ox, oy, W, H)
   }
   handOver('ground', ctx)
@@ -275,6 +301,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     landing(ctx, ox, oy, floorAt, t)
   }
   if (g.wild) country.paint(ctx, g, { ox, oy, W, H }, t)
+  const trip = exit ?? passing(h.ride)
   const platforms = []
   for (const s of sceneryLocations(ox - 188, ox + W + 188)) {
     if (visibleCoin(g, s)) {
@@ -290,9 +317,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     )
       continue
     const p = { source: s, x: X(s.x), left: X(s.left), w: s.right - s.left, y: Y(s.y) }
-    objects(ctx, p, g, t, !reduced, exit)
-    if (!exit && s.door !== null && h.ground === s && Math.abs(h.x - s.x) <= 32)
-      marker(brush(ctx), p.x, p.y - 76, t, true)
+    objects(ctx, p, g, t, !reduced, trip)
     if (s.flag)
       platforms.push({ flag: X(s.right - 22), y: Y(floorAt(s.right - 22, s.trail)), coin: null })
   }
@@ -301,6 +326,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     if (x >= ox - 100 && x <= ox + W + 100 && y >= oy - 100 && y <= oy + H + 100)
       campfire(ctx, camp, g, t, !reduced, ox, oy)
   }
+  if (g.wild) country.atop(ctx, g, { ox, oy, W, H }, t)
   handOver('things', ctx)
   if ((event === 'coin' || event === 'cart' || event === 'relic') && !reduced)
     spark = { x: h.x, y: h.y - 25, at: time }

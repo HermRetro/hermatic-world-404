@@ -96,6 +96,15 @@ const signs = {
     dot('#fff3bb', x - 3, y - 2, 6, 1)
     dot('#fff3bb', x + 2, y - 4, 1, 3)
   },
+  // A bar across the road, on two posts.
+  bar(dot, x, y, far) {
+    if (far) return dot('#e2564f', x - 2, y - 2, 4, 2)
+    dot(night, x - 6, y - 8, 13, 9)
+    dot('#cbc6de', x - 4, y - 7, 1, 7)
+    dot('#cbc6de', x + 4, y - 7, 1, 7)
+    dot('#e2564f', x - 5, y - 6, 11, 3)
+    for (const u of [-3, 1, 5]) dot('#fff3bb', x + u, y - 6, 1, 3)
+  },
 }
 
 /**

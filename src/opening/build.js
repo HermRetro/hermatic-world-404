@@ -65,7 +65,7 @@ export function build(sheets, options) {
 }
 
 /** Every layer comes out of the paper where it belongs. */
-function appear(sheets, { draft, girl }) {
+function appear(sheets, { draft, girl, block }) {
   function fade(ctx, sheet, b, from) {
     ctx.globalAlpha = clamp((b - from) / 0.45, 0, 1)
     ctx.drawImage(sheet, 0, 0)
@@ -85,6 +85,7 @@ function appear(sheets, { draft, girl }) {
       ctx.drawImage(sheets.title, 0, 0)
       fade(ctx, sheets.ground, b, 0.55)
       fade(ctx, sheets.things, b, 0.9)
+      if (block && b > 1.1) draft.stone.lie(ctx, block)
       fade(ctx, sheets.life, b, 1.1)
     },
     girl(ctx, b) {
@@ -95,7 +96,7 @@ function appear(sheets, { draft, girl }) {
 }
 
 /** Light, sky, hills, water, land, everything that stands on it, and at last her. */
-function assemble(sheets, { layout, draft, girl, floor }) {
+function assemble(sheets, { layout, draft, girl, floor, block }) {
   const { W, H, y0 } = layout
   const { sun } = draft
   const near = (cell) => Math.hypot(cell.x + 8 - sun.x, cell.y + 8 - sun.y) / size
@@ -204,6 +205,7 @@ function assemble(sheets, { layout, draft, girl, floor }) {
       lay(ctx, below, land, b, 1)
       grow(ctx, plants, b)
       grow(ctx, things, b)
+      if (block) draft.stone.fall(ctx, b, block)
       grow(ctx, life, b)
     },
     /** She comes last, from her boots up. */

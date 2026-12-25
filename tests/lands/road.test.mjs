@@ -2,14 +2,18 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { action } from '../../src/game/index.js'
-import { branches, floorAt } from '../../src/trails/atlas.js'
+import { branches, floorAt, shafts } from '../../src/trails/atlas.js'
 import { basin, lift, pool } from '../../src/trails/regions/lantern-hollow.js'
 import { lands } from '../../src/stream/rules.js'
+import { allOpen } from '../../src/lands/road/blocks/began.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
 import bench from './benches/body.js'
 import { crate } from '../../src/lands/kit/parts/loads/crate.js'
 
-const road = (x, more = {}) => open('road', { x, y: floorAt(x, more.trail) - 6, ...more })
+// Everything the road was ever shut with is open: that is tried in road-blocks.test.mjs.
+const road = (x, more = {}) =>
+  open('road', { x, y: floorAt(x, more.trail) - 6, found: allOpen, ...more })
+const tower = shafts.find((s) => s.kind === 'lift' && s.top.trail === 'Bell Tower')
 
 test('On every slope of the road the ground carries her under the middle of her feet', () => {
   for (const [from, way] of [
@@ -41,8 +45,8 @@ test('She crawls, sits and stands up again on the old trails', () => {
 })
 
 test('A crate goes along the road on her head, and she stands on it', () => {
-  const { g, h, w, run } = road(700)
-  w.add(w.lands.get('road'), { ...crate(), x: 720, y: floorAt(720) })
+  const { g, h, w, run } = road(520)
+  w.add(w.lands.get('road'), { ...crate(), x: 540, y: floorAt(540) })
   run('', 30)
   assert.equal(action(g), 'Lift')
   run('use', 2)
@@ -122,7 +126,8 @@ test('Down opens a door only right before it, and is for sitting beside it', () 
 })
 
 test('What she throws on the road lies on its ground and is still there after she was in a land', () => {
-  const { g, h, w, run, box } = loadedAt(760)
+  // Past the letterbox at 800, which swallows whatever she lays down before it.
+  const { g, h, w, run, box } = loadedAt(890)
   run('right', 30)
   run('right+use', 2)
   assert.equal(w.carried, null)
@@ -134,23 +139,42 @@ test('What she throws on the road lies on its ground and is still there after sh
   lands().visit(g, { land: 'body', x: bench.at[0] + 1920, y: bench.at[1] + 240 })
   run('right', 1200)
   assert.equal(g.land, 'body')
-  lands().visit(g, { land: 'road', x: 760, y: floorAt(760) - 6 })
+  lands().visit(g, { land: 'road', x: 890, y: floorAt(890) - 6 })
   run('', 60)
   assert.ok(w.awake.includes(box))
   assert.ok(Math.hypot(box.x - x, box.y - y) < 2, box.x - x + ', ' + (box.y - y))
 })
 
+test('What moves in a land far away does not push her while an old rope takes her through the rock', () => {
+  const { h, w, run } = road(tower.x, { trail: tower.top.trail })
+  const far = w.add(w.lands.get('road'), { ...crate(), x: 1400, y: floorAt(1400) })
+  Object.assign(h, { ground: tower.top, x: tower.x, y: tower.top.y })
+  run('down', 2)
+  assert.ok(h.climbing)
+  for (let i = 0; i < 300; i++) {
+    const { y } = h
+    assert.ok(w.glide(far, far.x, far.y - 1))
+    assert.equal(h.y, y)
+    run('', 1)
+    assert.ok(Math.abs(h.y - y - 155 / 120) < 0.001, 'pushed at ' + y)
+  }
+})
+
 test('A stone out of a land comes along to the road, over a crate and back into her hands', () => {
-  const { g, h, w, run } = open(bench, { x: bench.at[0] + 1900, y: bench.at[1] + 240 })
+  const { g, h, w, run } = open(bench, {
+    x: bench.at[0] + 1900,
+    y: bench.at[1] + 240,
+    found: allOpen,
+  })
   const box = w.add(w.lands.get('body'), { ...stone(), x: h.x + 14, y: h.y })
   run('', 30)
   run('use', 2)
   assert.ok(w.carried === box)
   h.ride = { land: 'road', step: () => {} }
-  Object.assign(h, { x: 1400, y: floorAt(1400) })
+  Object.assign(h, { x: 700, y: floorAt(700) })
   run('', 5)
   h.ride = null
-  const block = w.add(w.lands.get('road'), { ...crate(), x: 1440, y: floorAt(1440) })
+  const block = w.add(w.lands.get('road'), { ...crate(), x: 740, y: floorAt(740) })
   run('', 20)
   assert.ok(w.carried === box)
   run('up+use', 2)

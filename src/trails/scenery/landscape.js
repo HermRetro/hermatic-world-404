@@ -257,10 +257,12 @@ export function landscape() {
       for (const it of [...hills(x, x + W, more), ...near.about(x, W, more), ...far.about(x, W, more)])
         if (!goOn(it, limit)) return
   }
-  function paint(ctx, g, t, x, y, W, H) {
+  /** `behind` paints what moves between the woods and the hills she walks on. */
+  function paint(ctx, g, t, x, y, W, H, behind = null) {
     const drift = R(52 * Math.tanh((y - 8) / 150))
     far.paint(ctx, x, drift, t)
     near.paint(ctx, x, drift * 2, t)
+    behind?.()
     for (const it of hills(x, x + W)) {
       // She stands on them.
       goOn(it, Infinity)

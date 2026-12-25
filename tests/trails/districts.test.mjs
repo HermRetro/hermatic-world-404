@@ -6,6 +6,7 @@ import { loadProgress, recordEvent, saveProgress } from '../../src/game/progress
 import { floorAt, nearest, ledges, shafts } from '../../src/trails/atlas.js'
 import { entrances } from '../../src/interiors/places.js'
 import { thresholds } from '../../src/nature/secrets.js'
+import { cross, openRoad } from '../helpers/open-road.mjs'
 import { jetty } from '../../src/frontier/routes.js'
 
 function memory() {
@@ -48,7 +49,7 @@ test('Sparse discoveries are accessible without conversations, overlap or cycles
 })
 
 test('Follow all four mainland chains and climb to each branch mechanism on foot with autosaves', () => {
-  const g = newGame(),
+  const g = openRoad(),
     local = memory()
   function step(input) {
     const event = advance(g, input)
@@ -64,8 +65,7 @@ test('Follow all four mainland chains and climb to each branch mechanism on foot
   function climb(shaft) {
     walk(shaft.x)
     const down = g.hero.ground === shaft.top
-    step(down ? { drop: true } : { upTap: true })
-    for (let i = 0; i < 1000 && g.hero.climbing; i++) step({})
+    cross(g, step, down ? { drop: true } : { upTap: true })
     assert.equal(g.hero.ground, down ? shaft.bottom : shaft.top)
   }
   for (const trail of new Set(sites.map((site) => site.trail))) {

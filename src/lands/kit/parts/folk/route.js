@@ -168,6 +168,7 @@ function shutOff(it, w, { x, y, how }, way) {
     if (
       b.thing === it ||
       b.ledge ||
+      it.route.passes?.(b.thing) ||
       b.thing.name === it.trip.chair ||
       b.top >= y - high ||
       b.bottom <= y - tall

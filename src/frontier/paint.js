@@ -10,6 +10,7 @@ import { wildlife, transport } from './art/actors.js'
 import { edge, lamp, waymark, bench } from './art/ground.js'
 import { anchor } from './travel.js'
 import { boarding, wake } from './art/actors/boarding.js'
+import { paintLeft } from '../lands/road/keepsakes.js'
 
 const climate = createClimate(404, { seasonDays: 1 })
 // At most four 1440 x 370 surfaces (8.2 MiB). A repair repaints the
@@ -189,6 +190,7 @@ export function paintFrontier(ctx, g, layout, t, reduced, paint) {
   }
   landscape(ctx, zone, f, paint)
   stations(ctx, g, f, state, boat)
+  paintLeft(brush(ctx), g, f.ox, f.t)
   if (id !== 'root' && id !== 'drowned') {
     const frost = id === 'frost'
     const relay = relayAt(zone)
