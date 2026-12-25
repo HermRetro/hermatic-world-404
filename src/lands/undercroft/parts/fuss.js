@@ -10,6 +10,7 @@ import { xOf, yOf } from '../look/where.js'
 const R = Math.round
 
 const kind = {
+  passing: true,
   first: () => -20,
   start(it) {
     it.k = it.want = it.n = it.since = 0

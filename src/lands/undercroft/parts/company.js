@@ -161,7 +161,8 @@ const nailed = {
     it.n = 0
     it.hit = -9
   },
-  prompt: (it, w) => (w.hero.ground && w.time - it.hit > 0.3 ? prompts.poke : null),
+  // It is one of the lowest, behind the table: she has to crouch for it.
+  prompt: (it, w) => (w.hero.ground && w.hero.low && w.time - it.hit > 0.3 ? prompts.poke : null),
   wants: () => null,
   first: () => 6,
   use(it, w) {
@@ -177,6 +178,10 @@ const nailed = {
     // The upper board has lost one of its nails, and the other is bent.
     const age = w.time - it.hit
     const far = it.seen && age < 3 ? Math.min(1, age * 5, (3 - age) * 4) : age < 0.25 ? 0.25 : 0
+    // Now and then something in there blinks.
+    if (!far && (w.time + 3) % 9 < 1.1 && !w.reduced)
+      for (const u of [-3, 3])
+        d('#ffe29c', x + u, y - 12, 2, (w.time + 3) % 9 > 0.5 && (w.time + 3) % 9 < 0.62 ? 0 : 2)
     if (!far) return
     const v = R(9 * far)
     d(ink, x - 9, y - 18, 19, v)

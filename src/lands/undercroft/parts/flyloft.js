@@ -103,6 +103,7 @@ export const scenery = (options) => ({
 })
 
 const cord = {
+  passing: true,
   layer: 0,
   reach: 2,
   start: (it) => (it.hit = -9),

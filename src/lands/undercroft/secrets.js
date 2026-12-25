@@ -6,6 +6,7 @@ import { piece, today } from './furniture/piece.js'
 import { landing, nailedHole, nightPigeon, relief } from './parts/company.js'
 import { scenery, sceneryCord } from './parts/flyloft.js'
 import { innerEar, lastLeaf, orchestrion, returned, stampHorse } from './parts/places.js'
+import { breathing, justNow, rattles } from './parts/justnow.js'
 import { storeDoor } from './parts/storedoor.js'
 import { ink, wood, brass, slab } from './furniture/piece.js'
 import { murmurs } from './texts.js'
@@ -16,7 +17,7 @@ import { murmurs } from './texts.js'
 // 4. The attic behind a wall that is one square too short
 const attic = [piece(104, 105, 22, 48, returned, today), at(106, 21, stampHorse({ id: 'horse', dx: 4 }))]
 
-// 9. Moon, cloud, moon
+// 9. Moon, cloud, moon. As long as the moon is up it hangs before the loft.
 const loft = [
   at(153, 32, scenery({ id: 'scenery', sets: 'scenery' })),
   at(140, 32, sceneryCord({ of: 'scenery', what: 'moon' })),
@@ -78,4 +79,8 @@ export const secrets = [
   // 20. One nail is bent
   at(92, 33, nailedHole({ id: 'nailed-hole', dx: 8 })),
   at(65, 1, nightPigeon({ of: 'heavy-bob' })),
+  // Not secrets, only for whoever stays a moment
+  at(95, 35, breathing({ dx: 8 })),
+  at(111, 49, justNow({})),
+  at(131, 73, rattles({ w: 176 })),
 ]

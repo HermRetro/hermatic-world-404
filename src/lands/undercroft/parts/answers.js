@@ -7,6 +7,7 @@ import { prompts } from '../../words.js'
 const R = Math.round
 
 const kind = {
+  passing: true,
   reach: 6,
   start(it) {
     it.hit = -99

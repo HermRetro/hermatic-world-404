@@ -128,6 +128,7 @@ export const orchestrion = (options) => ({ kind: cabinet, w: 80, h: 60, era: 'no
 // ---- the horse of stamps
 
 const horse = {
+  passing: true,
   layer: 0,
   reach: 8,
   start: (it) => (it.hit = -99),

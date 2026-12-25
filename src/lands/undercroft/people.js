@@ -132,7 +132,7 @@ const pim = person({
   ],
 })
 
-// Nobody ever wrote to him. He turns it over twice and puts it by the scarf, and opens it when nobody looks.
+// Nobody ever wrote to him. He turns it over twice and puts it up by the scarf, and opens it when nobody looks.
 const envelope = ({ d }, x, y) => {
   d(ink, x - 8, y - 11, 17, 12)
   d('#f4e3d2', x - 7, y - 10, 15, 10)
@@ -149,12 +149,25 @@ const opened = ({ d }, x, y) => {
   for (let v = -13; v < -2; v += 3) d('#8d82a6', x - 5, y + v, v === -4 ? 6 : 11)
   d('#cfc5d2', x - 7, y - 8, 15)
 }
+// It hangs where the stove warms it, on a nail.
+function scarf(it, { d }) {
+  const [x, y] = [Math.round(it.x), Math.round(it.y) - 62]
+  d(ink, x - 1, y - 2, 3, 3)
+  for (const [u, long] of [
+    [-5, 30],
+    [0, 24],
+  ]) {
+    d(ink, x + u, y, 6, long + 1)
+    for (let v = 0; v < long; v++) d((v >> 2) % 3 ? '#8a4a5b' : '#e0a052', x + u + 1, y + v, 4)
+    for (const w of [1, 3]) d('#e0a052', x + u + w, y + long, 1, 3)
+  }
+}
 const his = letterFor({
   who: 'pim',
   paper: false,
   shows: (b, x, y) => envelope(b, x, y),
   stays: (b, x, y, w) => (later(w, 'letter') ? opened : envelope)(b, x, y),
-  up: 38,
+  up: 42,
   says: { say: people.pim.letter },
   then(w, who) {
     who.land.kept.letter = w.visits('undercroft')
@@ -164,7 +177,8 @@ const his = letterFor({
 const post = [
   at(91, 35, { ...pim, dx: -4 }),
   at(99, 35, hisDay({ id: 'his-day', inn: { left: 4400, right: 5024, top: 1920, bottom: 2200 } })),
-  at(105, 35, { ...his, dx: 4 }),
+  at(106, 35, { ...his, dx: 12 }),
+  at(106, 35, { kind: { layer: -1, paint: scarf }, w: 10, h: 60, free: true, era: 'now' }),
   // Then he had no sack yet, two letters and a great deal of time.
   at(96, 35, bygone({ does: 'carry', coat: 2, walk: 90 })),
 ]

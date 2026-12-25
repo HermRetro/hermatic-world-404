@@ -5,6 +5,7 @@ import { loaf } from '../kit/parts/loads/loaf.js'
 import { note } from '../kit/parts/notes/note.js'
 import { sign } from '../kit/parts/notes/sign.js'
 import { broken } from '../kit/text/write.js'
+import { tones } from '../kit/paint/oldpage.js'
 import { at } from '../kit/place.js'
 import { answers } from './parts/answers.js'
 import { matchbox, moreLamps } from './parts/places.js'
@@ -29,6 +30,15 @@ const squares = [
   at(104, 93, hole({ art: 'seam-2', view: 'sea' })),
 ]
 
+// Under a table one has to crouch, and standing before it E belongs to what lies on it.
+const under = (thing) => {
+  const { prompt } = thing.kind
+  return {
+    ...thing,
+    kind: { ...thing.kind, first: () => 5, prompt: (it, w) => (w.hero.low ? prompt(it, w) : null) },
+  }
+}
+
 const pages = [
   at(26, 62, note({ id: 'page:nell-3', lies: 'leaning', era: 'now' })),
   at(108, 21, note({ id: 'page:cal-6', lies: 'leaning', era: 'now' })),
@@ -37,7 +47,9 @@ const pages = [
   at(
     93,
     35,
-    note({ id: 'table-note', leaves: papers.table, sets: 'wobble', stays: true, dx: 4, era: 'now' }),
+    under(
+      note({ id: 'table-note', leaves: papers.table, sets: 'wobble', stays: true, dx: 4, era: 'now' }),
+    ),
   ),
   at(140, 7, note({ id: 'desk-note', leaves: papers.desk, stays: true, era: 'now' })),
   at(101, 55, note({ id: 'bowl-note', leaves: papers.bowl, when: 'loaf-eaten', dx: -2, era: 'now' })),
@@ -75,24 +87,58 @@ const things = [
   at(126, 55, moreLamps({ id: 'more-lamps', when: 'home:overflow-3', places: [[22, 118], [66, 118], [8, 70], [96, 70], [52, 22], [152, 22], [186, 70], [218, 118], [36, 70], [170, 118], [204, 22], [80, 22]] })), // prettier-ignore
 ]
 
+// What hangs there only while something is so.
+const hangs = (when, thing) => {
+  const { paint, light } = thing.kind
+  return {
+    ...thing,
+    kind: {
+      ...thing.kind,
+      paint: (it, b, w, t) => w.meets(it, when) && paint(it, b, w, t),
+      ...(light && { light: (it, w) => (w.meets(it, when) ? light(it, w) : null) }),
+    },
+  }
+}
+
 const shut = { look: 'panel', stuff: 'pale', font: 'small', text: signs.shutters, up: 34, era: 'then' }
 const plates = [
   // All of them have slipped the way the blackboard has, and whoever put that right can read these too.
   at(33, 35, sign({ text: broken(signs.westGate), look: 'panel', up: 52, width: 150, era: 'now' })),
-  at(5, 46, sign({ text: signs.bath, look: 'panel', stuff: 'blue', up: 40, era: 'now' })),
+  at(12, 45, sign({ text: signs.bath, look: 'panel', stuff: 'blue', up: 40, free: true, era: 'now' })),
   at(85, 35, sign({ text: broken(signs.post), look: 'panel', stuff: 'red', up: 58, era: 'now' })),
   at(129, 35, sign({ text: signs.theatre, look: 'panel', stuff: 'brass', up: 58, era: 'now' })),
   at(
     124,
     55,
-    sign({ text: signs.lampShop, look: 'panel', up: 60, era: 'now', when: '!home:overflow-3' }),
+    hangs('!home:overflow-3', sign({ text: signs.lampShop, look: 'panel', up: 60, era: 'now' })),
   ),
-  at(124, 55, sign({ text: signs.lampShopLit, look: 'panel', up: 60, lit: true, era: 'now', when: 'home:overflow-3' })), // prettier-ignore
-  at(101, 77, sign({ text: signs.cupboards, look: 'panel', up: 58, era: 'now' })),
+  at(
+    124,
+    55,
+    hangs(
+      'home:overflow-3',
+      sign({ text: signs.lampShopLit, look: 'panel', up: 60, lit: true, era: 'now' }),
+    ),
+  ),
+  at(88, 76, sign({ text: signs.cupboards, look: 'panel', up: 46, era: 'now' })),
   at(130, 95, sign({ text: signs.doorStore, look: 'panel', up: 62, era: 'now' })),
   ...[38, 68, 78].map((col) => at(col, 35, sign(shut))),
 ]
 
-const girl = [at(69, 30, girlThen({ id: 'girl:undercroft', says: null, sits: true, face: -1 }))]
+// She sits on a stone that sticks out of the arch, low enough to be seen from the street.
+const ledge = {
+  paint(it, { d }) {
+    const [x, y] = [Math.round(it.x), Math.round(it.y)]
+    const [dark, mild, , light] = tones
+    d(dark, x - 12, y - 1, 26, 6)
+    d(light, x - 11, y, 24, 2)
+    d(mild, x - 11, y + 2, 24, 2)
+    for (const u of [-8, 7]) d(dark, x + u, y + 5, 4, 4)
+  },
+}
+const girl = [
+  at(69, 30, { kind: ledge, w: 26, h: 10, dy: 44, free: true, era: 'then' }),
+  at(69, 30, girlThen({ id: 'girl:undercroft', says: null, sits: true, face: -1, dy: 44, free: true })),
+]
 
 export const finds = [squares, pages, things, plates, girl]

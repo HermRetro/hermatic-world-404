@@ -426,7 +426,7 @@ const shaft = (world) => {
 }
 
 test('3: Water holds her up only today: down the shaft, off the ladder and into the cellar, and out again', () => {
-  const world = play(24, 56, 'use:60 use+right:180', screen)
+  const world = play(24, 56, 'use:60 use+right:180', { ...screen, found: ['page:nell-3'] })
   const { h } = world
   assert.ok(h.old && !h.swimming)
   shaft(world)

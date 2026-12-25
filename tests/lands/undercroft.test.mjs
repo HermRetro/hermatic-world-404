@@ -101,7 +101,7 @@ test('The hoist comes up through its lid, and the mail goes down to the lane', (
 
 test('The old street carries her over the hall, and out of the well she jumps to both sides', () => {
   // At supper, when no stall stands in the way. Then the gate behind her is shut.
-  const { h, run } = play(27, 36, 'right+use:1', { ...screen, on: ['supper'] })
+  const { h, run } = play(27, 36, 'use:60', { ...screen, on: ['supper'] })
   assert.ok(run('right+use', 1600, () => colOf(h.x) >= 89))
   assert.ok(h.old && rowOf(h.y) === 36, where(h))
   for (const side of ['left', 'right']) {
@@ -136,7 +136,8 @@ test('From wherever she stands on the dry floor of the bath she swims up once th
 })
 
 test('Into the attic and out of it leads the old window', () => {
-  const { h, run } = play(98, 36, 'use:40 use+right:80', screen)
+  // The page that lies up there she has already.
+  const { h, run } = play(98, 36, 'use:40 use+right:80', { ...screen, found: ['page:cal-6'] })
   run('use+right+up', 100)
   run('use+up', 200)
   // From the top of the ladder she leaps back onto the upper floor.

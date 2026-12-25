@@ -52,6 +52,7 @@ export const littleStool = (options) => ({ kind: stool, w: 20, h: 12, era: 'now'
 // ---- the hat
 
 const hat = {
+  passing: true,
   layer: 1,
   reach: 10,
   always: true,

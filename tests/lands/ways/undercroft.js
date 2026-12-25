@@ -34,4 +34,16 @@ export default [
   { does: 'puzzle 12: the cable goes round by the old page', at: [60, 15], needs: ['gear:handheld', 'gear:cable', 'sundial'], gives: ['statue'] }, // prettier-ignore
   { does: 'puzzle 13: the round of the postman, two knocks and a wait', at: [116, 9], gives: ['four'] },
   { does: 'puzzle 14: the lift goes up empty, and the tin man has a free way', at: [124, 55], needs: ['item:key'], gives: ['tin'] }, // prettier-ignore
+  // who lives here, and what there is to find
+  {
+    does: 'a letter for the postman himself',
+    at: [105, 35],
+    needs: ['letter:pim'],
+    gives: ['sent:pim'],
+  },
+  { does: 'secret: moon, cloud, moon, and up to where the scenery sleeps', at: [140, 32], gives: ['scenery', 'square:undercroft-3'] }, // prettier-ignore
+  { does: 'secret: three knocks at the warm door', at: [142, 95], gives: ['warm-door'] },
+  { does: 'secret: the bell jar hums back', at: [108, 95], gives: ['glass'] },
+  { does: 'secret: the duck comes along to the shore', at: [6, 46], gives: ['duck-ashore'] },
+  { does: 'secret: a seat at the long table, then a look at supper', at: [133, 75], needs: ['gear:handheld', 'supper'], gives: ['toasted'] }, // prettier-ignore
 ]
