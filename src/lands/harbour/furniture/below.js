@@ -26,24 +26,31 @@ import {
 const R = Math.round
 
 /** Three toes. All of them. They hang dead straight, for this is the Lee. */
-const stockings = hangs(100, 51, 72, 40, (b, w) => {
-  for (let u = 0; u < w; u++) b.d(hemp[2], u, 1 + R(4 * Math.sin((u / w) * Math.PI)), 1, 1)
-  for (const u of [0, w - 3]) b.d(iron[2], u, 0, 3, 3)
-  for (let n = 0; n < 4; n++) {
-    const x = 8 + n * 15
-    const y = 3 + R(4 * Math.sin((x / w) * Math.PI))
-    b.d(ink, x - 1, y, 8, 27)
-    b.d(silk[1], x, y + 1, 6, 25)
-    b.d(silk[2], x, y + 1, 1, 25)
-    for (const v of [4, 9]) b.d('#ead9b4', x, y + v, 6, 2)
-    for (const u of [-3, 1, 5]) {
-      b.d(ink, x + u - 1, y + 24, 5, 7)
-      b.d(silk[1], x + u, y + 25, 3, 5)
-      b.d(silk[2], x + u, y + 25, 1, 4)
+const stockings = hangs(
+  100,
+  51,
+  72,
+  40,
+  (b, w) => {
+    for (let u = 0; u < w; u++) b.d(hemp[2], u, 1 + R(4 * Math.sin((u / w) * Math.PI)), 1, 1)
+    for (const u of [0, w - 3]) b.d(iron[2], u, 0, 3, 3)
+    for (let n = 0; n < 4; n++) {
+      const x = 8 + n * 15
+      const y = 3 + R(4 * Math.sin((x / w) * Math.PI))
+      b.d(ink, x - 1, y, 8, 27)
+      b.d(silk[1], x, y + 1, 6, 25)
+      b.d(silk[2], x, y + 1, 1, 25)
+      for (const v of [4, 9]) b.d('#ead9b4', x, y + v, 6, 2)
+      for (const u of [-3, 1, 5]) {
+        b.d(ink, x + u - 1, y + 24, 5, 7)
+        b.d(silk[1], x + u, y + 25, 3, 5)
+        b.d(silk[2], x + u, y + 25, 1, 4)
+      }
+      b.d('#ffcc87', x + 2, y - 2, 2, 4)
     }
-    b.d('#ffcc87', x + 2, y - 2, 2, 4)
-  }
-})
+  },
+  { era: 'now' },
+)
 
 const wash = [
   stockings,

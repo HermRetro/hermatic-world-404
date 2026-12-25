@@ -261,7 +261,7 @@ const quay = [
         b.d(n % 15 < 7 ? silk[2] : pale[2], 12 + Math.cos(a) * 10 - 1, 15 + Math.sin(a) * 10 - 1, 4, 4)
       }
     },
-    { dx: 8, dy: -10 },
+    { dx: 8, dy: -10, era: 'now' },
   ),
   // It once went on for the whole wall: SHIP WHERE, SHIP WHERE.
   hangs(
@@ -279,7 +279,7 @@ const quay = [
         b.d('#11172f66', u, y(u + 7) + 2, 14, 9)
       }
     },
-    { dy: 2 },
+    { dy: 2, era: 'now' },
   ),
   stands(
     200,

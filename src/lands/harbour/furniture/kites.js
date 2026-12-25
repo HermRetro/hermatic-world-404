@@ -92,5 +92,12 @@ const pegs = [
 ]
 
 export const kites = pegs.map(([col, row], n) =>
-  at(col, row, { kind, id: 'small-kite-' + (n + 1), w: 12, h: 22, paper: papers[n % papers.length] }),
+  at(col, row, {
+    kind,
+    era: 'now',
+    id: 'small-kite-' + (n + 1),
+    w: 12,
+    h: 22,
+    paper: papers[n % papers.length],
+  }),
 )
