@@ -5,6 +5,7 @@ import { behind } from '../../src/lands/underside/behind.js'
 import { open } from '../helpers/land.mjs'
 import { faults } from '../../tools/lands/whole.mjs'
 import { load } from '../../tools/lands/read.mjs'
+import { hand } from '../../src/lands/kit/parts/loads/load.js'
 
 const [left, top] = underside.at
 const x = (col) => left + 16 * col + 8
@@ -213,6 +214,15 @@ test('The crabs go up through the shower and come down on the gallery', () => {
   assert.deepEqual([...seen], ['up', 'gallery'])
 })
 
+test('A crab that stops beside her leaves E to the iron over her head', () => {
+  const game = at(142, 23)
+  const [iron, crab] = [game.thing('iron'), game.thing('crabs-0')]
+  hand(game.w, iron, x(142), y(18) + 12 + 16)
+  iron.turned = true
+  Object.assign(crab, { x: game.h.x, y: y(23), turned: false, step: () => {} })
+  assert.match(near(game), /^iron: /)
+})
+
 test('With the shower off nobody of the crabs goes in', () => {
   const game = at(144, 35)
   game.w.set(game.land, 'shower-off', true)
@@ -267,14 +277,14 @@ const touches = {
     ['plant', 32, 14],
   ],
   'The Hanging Wood': [
-    ['cave-stones', 61, 5],
+    ['cave-stones', 54, 5],
     ['pebbles', 75, 5],
     ['chair-below', 69, 5],
     ['pine-58.5', 59, 13, true],
   ],
   'The Falls': [
-    ['robe', 94, 14],
-    ['shoes', 105, 14],
+    ['robe', 106, 14],
+    ['shoes', 104, 14],
     ['watering-can', 111, 4],
   ],
   'The Bath House': [
@@ -315,7 +325,7 @@ const touches = {
   ],
   'The Beach': [
     ['deckchair-seat', 152, 47],
-    ['castle', 149, 48],
+    ['castle', 148, 48],
     ['cabin-knock', 155, 47],
     ['beach-ball', 134, 38, true],
   ],
@@ -351,12 +361,12 @@ test('The lost things of the lake answer whoever swims up to them', () => {
 })
 
 test('Her castle has at most nine towers, and keeps them', () => {
-  const game = at(149, 48)
+  const game = at(148, 48)
   for (let n = 0; n < 12; n++) {
     game.run('use')
     game.run('', 80)
   }
   assert.equal(game.land.kept.towers, 9)
-  const later = at(149, 48, { kept: { towers: 4 } })
+  const later = at(148, 48, { kept: { towers: 4 } })
   assert.equal(later.land.kept.towers, 4)
 })

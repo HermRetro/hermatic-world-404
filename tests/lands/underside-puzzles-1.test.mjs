@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import underside from '../../src/lands/underside/index.js'
+import { look } from '../../src/lands/underside/look.js'
 import { lands } from '../../src/stream/rules.js'
 import { open } from '../helpers/land.mjs'
 
@@ -507,4 +508,46 @@ test('His three slates can be read where she stands on her head, and are in her 
     run('use', 2)
     assert.ok(w.found.has('page:underside-' + name), name)
   }
+})
+
+test('Ren has noticed that a wall of the bath house went home', () => {
+  const { w, run, thing } = at(28, 43, {
+    found: ['on:underside/door', 'on:underside/moon', 'on:road/home-underside'],
+  })
+  const man = thing('ren')
+  const said = new Set()
+  for (let n = 0; n < 40 && ![...said].some((text) => text.startsWith("They've taken the wall")); n++) {
+    if (w.target(w.hero)?.it === man) run('use', 2)
+    run('', 60)
+    if (w.line) said.add(w.line.text)
+  }
+  assert.ok(
+    [...said].some((text) => text.startsWith("They've taken the wall")),
+    [...said].join(' | '),
+  )
+})
+
+// ---- the way up
+
+test('Whoever falls into the well floats there, and only a held Down takes her up to the works', async () => {
+  const game = at(19, 3)
+  const { h, w, run } = game
+  const hall = '#' + '.'.repeat(38) + '#'
+  const shaft = '#'.repeat(16) + '.'.repeat(6) + '#'.repeat(18)
+  const map = Array.from({ length: 20 }, (_, r) => (r > 1 && r < 19 ? hall : shaft)).join('\n')
+  w.raise({ id: 'waterworks', at: [left, top - 640], look, rooms: [{ at: [0, 0], map }], things: [] })
+  const lived = async (keys, ticks) => {
+    for (let n = 0; n < ticks && !h.ride; n++) {
+      run(keys)
+      // Its pictures come between two steps.
+      if (n % 40 === 0) await new Promise((next) => setTimeout(next, 5))
+    }
+  }
+  await lived('', 400)
+  assert.ok(!h.ride && h.swimming && !h.turned, 'she floats: ' + where(h))
+  assert.ok(w.lands.get('waterworks').sheet)
+  await lived('down', 60)
+  assert.ok(h.ride, 'and is taken up')
+  run('', 120 * 5)
+  assert.ok(!h.ride && h.y < top - 300, where(h))
 })
