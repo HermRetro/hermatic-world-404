@@ -4,7 +4,7 @@ import { figure, picture } from '../../src/character/figure.js'
 import { garments } from '../../src/character/wardrobe.js'
 import { dressed } from '../../src/character/dressed.js'
 import { between } from '../../src/character/between.js'
-import { climbing } from '../../src/character/climbing.js'
+import { climbing, laddering } from '../../src/character/climbing.js'
 import { against, striding } from '../../src/character/gait.js'
 import { aloft } from '../../src/character/leaps.js'
 import { lifting } from '../../src/character/acts.js'
@@ -43,7 +43,7 @@ const onFeet = {
 const inTheAir = {
   run: turns(11, (u) => striding({ foot: 1, gone: Math.round(u * 44), half: 44, vigour: 1 })),
   jump: [-1, 0, 1].map(aloft),
-  climb: turns(12, climbing),
+  climb: [...turns(12, climbing), ...turns(12, laddering)],
   hang: [as.hang(), as.pump(0.5), as.dangle(), as.glide()],
   swim: [...turns(14, as.tread), ...turns(18, as.stroke), ...turns(10, as.dive)],
   lift: turns(12, (u) => lifting([-6, 38]).over(as.stand(), u)),

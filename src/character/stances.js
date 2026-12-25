@@ -1,5 +1,5 @@
 import { between } from './between.js'
-import { arm, leg, R, stretched, unseen } from './limbs.js'
+import { arm, leg, mix, R, stretched, unseen } from './limbs.js'
 
 // How she holds herself, in the cells of her portrait (see figure.js). Every
 // pose has two arms and two legs, the far one first (see limbs.js). That way any
@@ -216,6 +216,17 @@ export const glide = (sway = 0, flap = 0) => ({
   legs: pendulum(sway),
 })
 
+/** Under a bar that is before her chest, her legs trailing. */
+export const underBar = (sway = 0, wind = 0) => ({
+  trunk: 'full',
+  crownAt: [-1, 0],
+  chest: [0, 0],
+  sway: wind,
+  hem: Math.min(2, wind),
+  arms: [arm([13, 23], [18, 21], 'fist', true), arm([9, 23], [3, 20], 'fist')],
+  legs: pendulum(sway),
+})
+
 // ---- reaching, talking ----
 
 const nodding = (dy, tilt = 0, face = 'open', dx = 0) => ({ ...stand(0, face), crownAt: [dx, dy], tilt })
@@ -227,6 +238,11 @@ export const startled = {
   arms: [arm([13, 23], [23, 19], 'palm'), arm([7, 23], [-3, 19], 'palm')],
   legs: [leg([11, 28], [12, 31], [14, 33]), leg([8, 28], [6, 31], [6, 33])],
 }
+const shaking = (side) => ({
+  ...nodding(1, side * 2, 'shut', side),
+  sway: side * 4,
+  arms: [arm([12, 24], [17, 27], 'palm', true), arm([8, 24], [3, 27])],
+})
 const once = (time, ...keys) => ({ time, keys: [[0, stand()], ...keys, [1, stand()]] })
 /** @typedef {{ time: number, keys: [number, any][] }} Clip */
 /** @type {Record<string, Clip>} */
@@ -245,6 +261,15 @@ const clips = {
     [0.38, nodding(0, 0, 'back', 1)],
     [0.58, nodding(0, 0, 'ahead', -1)],
     [0.78, nodding(0, 0, 'back', 1)],
+  ),
+  // Out of the water: it flies from her hair, to one side and the other.
+  shake: once(
+    0.6,
+    [0.14, shaking(-1)],
+    [0.3, shaking(1)],
+    [0.46, shaking(-1)],
+    [0.62, shaking(1)],
+    [0.8, nodding(1, 0, 'shut')],
   ),
   startle: once(0.9, [0.08, startled], [0.7, startled]),
   turn: {
@@ -289,22 +314,40 @@ export const tread = (u) => {
     ],
   }
 }
-/** A slow breast stroke: hands ahead, out and back, then the legs push. */
-export function stroke(u, dive = 0) {
-  const pull = u < 0.45 ? u / 0.45 : 1 - (u - 0.45) / 0.55
-  const kick = u > 0.55 ? S(((u - 0.55) / 0.45) * Math.PI) : 0
-  const near = [R(-9 + 14 * pull), R(24 + dive + 5 * S(pull * Math.PI))]
+// How far one hand is around her shoulder (0 ahead of her, a quarter under it), how far it is stretched, and how
+// far her knees are drawn up. She glides, pulls, gathers herself and kicks off again.
+const strokes = [
+  [0, 0, 6, 0],
+  [0.24, 0, 6, 0],
+  [0.48, 0.36, 6, 0.1],
+  [0.6, 0.3, 3, 0.7],
+  [0.76, 0.06, 3, 1],
+  [0.86, 0, 5, 0.3],
+  [1, 0, 6, 0],
+]
+/** A slow breast stroke. */
+export function stroke(u) {
+  const n = Math.max(
+    1,
+    strokes.findIndex(([at]) => at >= u),
+  )
+  const [a, b] = [strokes[n - 1], strokes[n]]
+  const [, around, far, knees] = a.map((one, i) => mix(one, b[i], (u - a[0]) / (b[0] - a[0])))
+  const hand = ([x, y]) => [R(x - far * C(turn * around)), R(y + far * S(turn * around))]
+  // Her head comes up with the pull and goes down between her hands as she glides.
+  const lift = R(1.6 * around * 3)
+  const drawn = (x, y) => [R(18 + x - 4 * knees), R(30 + y + 2 * knees)]
+  const ankle = (x, y) => [R(24 + x - 6 * knees), R(30 + y + knees)]
   return {
     trunk: 'bent',
     chest: [2, 1],
-    crownAt: [-3, u > 0.2 && u < 0.6 ? 0 : 1],
-    face: dive ? 'down' : 'open',
-    sway: 2,
+    crownAt: [-3, 2 - lift],
+    sway: 3 - lift,
     rise: 1,
-    arms: [arm([12, 24], [near[0] + 3, near[1] - 2], 'palm', true), arm([9, 25], near)],
+    arms: [arm([9, 27], hand([8, 26]), 'palm', true), arm([7, 27], hand([6, 28]))],
     legs: [
-      leg([14, 29], [R(18 - 2 * kick), R(31 + kick)], [R(24 - 4 * kick), R(31 - 2 * kick)], 'back'),
-      leg([12, 29], [R(16 - 3 * kick), R(32 + kick)], [R(22 - 3 * kick), R(33 + kick)], 'back'),
+      leg([14, 29], drawn(1, 0), ankle(1, -1), 'back'),
+      leg([12, 29], drawn(-1, 2), ankle(0, 3), 'back'),
     ],
   }
 }
@@ -335,7 +378,7 @@ export function dive(u, up = false) {
     face: 'down',
     sway: 3,
     rise: 2,
-    arms: [arm([10, 26], [-4, 35], 'palm', true), arm([13, 28], [1, 37], 'palm')],
+    arms: [arm([-1, 28], [-6, 32], 'palm', true), arm([4, 31], [0, 36], 'palm')],
     legs: [
       leg([24, 17], [28, 14 + kick], [31, 10 + kick], 'back'),
       leg([22, 16], [27, 12 - kick], [29, 8 - kick], 'back'),

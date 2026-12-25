@@ -15,7 +15,7 @@ import { portraits } from './portrait.js'
 // How she looks follows from what she does. Nothing here changes the game: it
 // reads her state once for every picture and picks the drawing that belongs to
 // it, with a few drawings in between so that she never jumps from one to the
-// other. Where nothing new applies, her old frame passes through untouched.
+// other. Only while she stands and does nothing her own portrait with its small habits passes through.
 
 const S = Math.sin
 const R = Math.round
@@ -23,7 +23,6 @@ const R = Math.round
 // Where her hands are in the drawing that is shown, for `hands`.
 const shown = new WeakMap()
 const atRest = { front: [7, 27], back: [12, 27], load: [middle, 4], tilt: 0 }
-const onRails = { ...atRest, front: [4, 18], back: [19, 23] }
 
 /**
  * Where her hands are in the picture that is shown, in world pixels:
@@ -99,8 +98,8 @@ const answers = {
 // Her hand goes to these. It is on them in the picture in which they answer, stays with them and lets go.
 const handled = new Set(['plug', 'unplug', 'operate', 'light'])
 const touch = { time: 0.22 }
-// On the old trails these have their own gesture already.
-const known = new Set(['operate', 'locked', 'light'])
+// So long after a swim she still shakes the water off when she comes to stand.
+const dripping = 2
 
 /** Keeps her picture. Call what it returns once a frame with her ordinary one. */
 export function stances() {
@@ -113,7 +112,9 @@ export function stances() {
   let clip = null
   let turns = 0
   let owner = null
+  let place = null
   let before = {}
+  let wet = -Infinity
   let aired = Infinity
   const path = []
   const pictures = new Map()
@@ -136,24 +137,34 @@ export function stances() {
   const plain = { name: 'plain', at: atRest }
 
   // Something she does once, over or instead of what her legs do.
-  function gesture(g, h, event, still) {
-    const w = g.wild
+  function gesture(w, h, event, still, goal) {
     const asked = h.act !== before.act && h.act && as.clipNamed(h.act.name)
     const shaken = w?.shake > (before.shake ?? 0) + 0.05 && as.clipNamed('startle')
     const turned = !!h.turned !== before.turned && as.clipNamed('turn')
-    before = { act: h.act, shake: w?.shake ?? 0, turned: !!h.turned }
-    const own = g.land || !known.has(event)
-    const answer = own && (handled.has(event) ? touch : answers[event]?.(w, h, turns))
-    const next = answer || turned || asked || shaken
+    before = { ...before, act: h.act, shake: w?.shake ?? 0, turned: !!h.turned }
+    const it = handled.has(event) ? w?.target(h)?.it : null
+    const reach = it || goal ? { ...touch, ...goal, it } : handled.has(event) && w && touch
+    const answer = reach || answers[event]?.(w, h, turns)
+    const next = answer || turned || asked || shaken || dried(h)
     if (event === 'talk') turns++
-    if (next && !still) clip = { ...next, at: clock, it: next === touch ? w?.target(h)?.it : null }
-    else if (next === touch) clip = { ...next, at: clock, it: w?.target(h)?.it }
+    if (next && (!still || next === reach)) clip = { ...next, at: clock }
     if (clip && clock - clip.at >= clip.time) clip = null
     return clip
   }
 
-  // Where her hand belongs on a thing: a kind may say it with `grip(it)`.
-  function gripOf(it, h) {
+  // Once after a swim, when she stands again.
+  function dried(h) {
+    if (h.swimming) wet = clock
+    const now = h.ground && Math.abs(h.vx) < 1 && clock > wet
+    if (!now) return null
+    const drips = clock - wet < dripping
+    wet = -Infinity
+    return drips && as.clipNamed('shake')
+  }
+
+  // Where her hand belongs on a thing: a kind may say it with `grip(it)`. The old trails say the `spot`.
+  function gripOf({ it, spot }, h) {
+    if (spot) return cellOf(h, ...spot)
     if (!it) return [-2, 24]
     if (it.kind.grip) return cellOf(h, ...it.kind.grip(it))
     // A socket says where its mouth is. For an outline the word only tells that it has one.
@@ -174,23 +185,23 @@ export function stances() {
     return { name, pose: holding(hold, { ...pose, low }) }
   }
 
-  function choose(g, h, event, still) {
-    const w = g.wild
-    const once = gesture(g, h, event, still)
+  function choose(w, h, event, still, trail) {
+    const once = gesture(w, h, event, still, trail?.goal)
+    if (trail?.pose) return trail.pose(walks.pose(w, h, { still, heavy: 0 })?.pose)
     if (h.ride) return postured.aboard(w, h, still)
     if (h.hold) return postured.held(w, h, still)
     if (h.swimming) return postured.afloat(w, h, still)
     if (h.low) return postured.low(w, h, still, last.name)
     if (h.sliding && h.ground && Math.abs(h.vx) > 40) return postured.slide(h, still)
-    if (h.climbing) return { ...plain, at: onRails }
+    if (h.climbing) return postured.climb(h.y, still, !!h.ladderStart)
     if (h.gliding && !h.ground) return postured.gliding(still)
     const next = afoot(w, h, still)
     if (!once) return next
     const u = (clock - once.at) / once.time
     if (once.over) return { ...next, name: 'act', pose: once.over(next.pose ?? as.stand(), u) }
     const moving = Math.abs(h.vx) > 6 || !h.ground
-    if (once.it !== undefined && once.it !== null) {
-      const pose = touching(gripOf(once.it, h))
+    if (once.it || once.spot) {
+      const pose = touching(gripOf(once, h))
       if (!moving) return { name: 'touch', pose }
       return { ...next, pose: { ...next.pose, arms: [next.pose.arms[0], pose.arms[1]] } }
     }
@@ -201,10 +212,7 @@ export function stances() {
 
   // Under a cloak or a coat her finished pictures give way to a pose of the same kind.
   function clothed(next, h, still) {
-    return h.wears ? { ...next, pose: dressed(next.pose ?? poseLike(h, still), h.wears) } : next
-  }
-  function poseLike(h, still) {
-    return h.climbing ? postured.climb(h.y, still).pose : postured.standing(still)
+    return h.wears ? { ...next, pose: dressed(next.pose ?? postured.standing(still), h.wears) } : next
   }
 
   // What comes after her: hair, skirt and load.
@@ -266,7 +274,7 @@ export function stances() {
   function trailing(next, h, now) {
     const at = now.still ? hair.length : Math.floor(aired / strand)
     if (at >= hair.length) return next
-    const pose = next.pose ?? poseLike(h, false)
+    const pose = next.pose ?? postured.standing(false)
     const [rise, sway] = hair[at]
     return { ...next, pose: { ...pose, rise, sway: (pose.sway ?? 0) + sway } }
   }
@@ -280,7 +288,7 @@ export function stances() {
       return next
     const wave = now.still || S(clock * 6) < 0.2 ? 0 : 1
     const far = Math.min(4, R(strong / 95) + (strong > 210 ? 2 * wave : wave))
-    const pose = next.pose ?? poseLike(h, now.still)
+    const pose = next.pose ?? postured.standing(now.still)
     return { ...next, pose: { ...pose, sway: (pose.sway ?? 0) - Math.sign(air) * h.dir * far } }
   }
 
@@ -297,42 +305,57 @@ export function stances() {
     postured.follow(h, dt, still)
   }
 
+  const placeOf = (g) => g.room ?? g.away?.zone ?? null
+
+  function reset(g, h) {
+    owner = g
+    place = placeOf(g)
+    path.length = 0
+    last = plain
+    shape = clip = null
+    wet = -Infinity
+    before = { act: h.act, turned: !!h.turned, shake: 0 }
+    aired = Infinity
+    walks.clear(h)
+    loose.clear()
+    shown.set(h, atRest)
+  }
+
   /**
-   * Her picture now. `base` is her ordinary frame and comes back as it is where nothing else applies.
-   * @param {{ dt: number, time: number, still: boolean, away: boolean }} now
+   * Her picture now. `base` is her portrait with whatever she does out of habit, and is shown as it is while she
+   * stands. In the houses and on the far shores she is `away` from the ground of the lands, and `trail` has what
+   * only the old trails ask of her (scene/gestures.js).
+   * @param {{ dt: number, time: number, still: boolean, away: boolean, trail?: any }} now
    */
-  return (base, g, h, event, now) => {
-    const { dt, still, away } = now
-    if (owner !== g || away || !g.started) {
-      owner = g
-      path.length = 0
-      last = plain
-      shape = clip = null
-      before = { act: h.act, turned: !!h.turned, shake: 0 }
-      aired = Infinity
-      walks.clear(h)
-      loose.clear()
-      shown.set(h, atRest)
-      return base
-    }
+  return (base, g, hero, event, now) => {
+    const { dt, still, away, trail } = now
+    const w = away ? null : (g.wild ?? null)
+    if (owner !== g || place !== placeOf(g) || !g.started) reset(g, hero)
+    if (!g.started) return base
     clock += dt
+    const h = w ? hero : bare(hero)
     aired = !!h.turned !== before.turned && !h.ride ? 0 : aired + dt
-    if (g.wild?.rewinding) {
+    if (w?.rewinding) {
       const frame = wind(h)
       if (!frame) return base
       shown.set(h, frame.at)
       return frame.image ?? drawn(frame.pose)
     }
-    follow(g.wild, h, dt, still)
-    const next = after(pass(clothed(choose(g, h, event, still), h, still), dt, still), still)
+    follow(w, h, dt, still)
+    const next = after(pass(clothed(choose(w, h, event, still, trail), h, still), dt, still), still)
     shape = next.pose ?? null
-    const { pose, image } = trailing(blown(next, h, g.wild, now), h, now)
+    const { pose, image } = trailing(blown(next, h, w, now), h, now)
     const at = next.pose ? placesOf(next.pose, still ? null : loose) : next.at
     const frame = { name: next.name, pose, image: pose ? null : (image ?? base), at }
     record(h, frame)
-    shown.set(h, at)
-    return portrait(h, frame.image ?? drawn(frame.pose), dt, still)
+    shown.set(hero, at)
+    return portrait(hero, frame.image ?? drawn(frame.pose), dt, still)
   }
+}
+
+// Of what the lands know about her nothing holds indoors and on the far shores.
+function bare({ x, y, vx, vy, dir, ground, climbing, ladderStart, swimming, wears, act }) {
+  return { x, y, vx, vy, dir, ground, climbing, ladderStart, swimming, wears, act }
 }
 
 const placesOf = (pose, loose) => {

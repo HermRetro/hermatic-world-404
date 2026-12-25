@@ -56,7 +56,8 @@ export function feet() {
       const ground = !!h.ground
       const speed = Math.abs(h.vx)
       if (ground && !was.ground && !h.swimming) {
-        const dip = clamp(((h.impact ?? 0) - 190) / 45, h.impact > 60 ? 1 : 0, 6)
+        const hard = h.impact ?? Math.abs(was.vy)
+        const dip = clamp((hard - 190) / 45, hard > 60 ? 1 : 0, 6)
         down = { at: clock, dip, time: 0.1 + dip * 0.036 }
       }
       // Jumping again as she comes down she is on the ground between two pictures only.

@@ -37,3 +37,33 @@ export function climbing(u) {
     ],
   }
 }
+
+/**
+ * On a ladder, which she faces. A hand is on each rail and both her boots are on the rungs, one side after the
+ * other. `u` runs once around for `pull` cells.
+ */
+export function laddering(u) {
+  const surge = R(1.4 * Math.cos(4 * Math.PI * u))
+  const side = (v, sign) => {
+    const { row, on } = gripAt(v)
+    const y = clamp(R(row) - 2, 17 + surge, 28 + surge)
+    const shoulder = [rope - 1 + sign * 2, 24 + surge]
+    return arm(shoulder, [rope - 1 + sign * (on ? 7 : 6), y], 'palm')
+  }
+  // The boot of one side comes up while the hand of the other does.
+  const boot = (v, sign) => {
+    const { row, on } = gripAt(v)
+    const up = R(((29 - row) / 12) * 5)
+    return leg(
+      [rope - 1 + sign * 2, 29 + surge],
+      [rope - 1 + sign * (on ? 3 : 4), Math.max(30, 31 - R(up / 2))],
+      [rope - 1 + sign * 3, 33 - up],
+    )
+  }
+  return {
+    crownAt: [1, surge],
+    chest: [1, surge],
+    arms: [side(u + 0.5, 1), side(u, -1)],
+    legs: [boot(u, 1), boot(u + 0.5, -1)],
+  }
+}

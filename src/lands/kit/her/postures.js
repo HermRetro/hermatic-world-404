@@ -1,7 +1,7 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ground } from '../../../character/figure.js'
 import * as as from '../../../character/stances.js'
-import { climbing, pull } from '../../../character/climbing.js'
+import { climbing, laddering, pull } from '../../../character/climbing.js'
 import { holding } from '../../../character/holding.js'
 import { aloft } from '../../../character/leaps.js'
 import { firm, fits, stature } from '../body.js'
@@ -108,7 +108,7 @@ export function postures() {
     const v = h.vy * s
     const u = still ? 0 : beat(0.9, 14)
     if (v > 55) return { name: 'dive', pose: as.dive(still ? 0 : beat(1.6, 10)) }
-    if (v < -55 && depth > 34) return { name: 'rise', pose: as.dive(u, true) }
+    if (v < -55 && (!w || depth > 34)) return { name: 'rise', pose: as.dive(u, true) }
     if (Math.abs(h.vx) > 24) return { name: 'stroke', pose: as.stroke(still ? 0 : cycle(128, 18)) }
     return { name: 'tread', pose: as.tread(u) }
   }
@@ -121,11 +121,14 @@ export function postures() {
     return clamp(R((((x - h.x) * -h.dir) / rise) * 4) / 4, -1.5, 1.5)
   }
 
-  function climb(travel, still) {
+  // On a rope or a vine; a ladder she faces.
+  function climb(travel, still, ladder = false) {
     const u = -travel / pull
     return {
       name: 'climb',
-      pose: climbing(Math.floor((u - Math.floor(u)) * (still ? 4 : 32)) / (still ? 4 : 32)),
+      pose: (ladder ? laddering : climbing)(
+        Math.floor((u - Math.floor(u)) * (still ? 4 : 32)) / (still ? 4 : 32),
+      ),
     }
   }
 
