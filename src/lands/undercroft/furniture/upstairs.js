@@ -242,7 +242,7 @@ function pegs({ d }, w) {
 
 const three = [
   piece(91, 94, 16, 48, sideboard),
-  piece(96, 102, 16, 96, upper),
+  piece(96, 103, 16, 96, upper),
   piece(98, 101, 10, 34, made),
   piece(99, 101, 15, 40, pegs),
 ]

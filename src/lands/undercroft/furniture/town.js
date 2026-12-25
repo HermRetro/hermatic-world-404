@@ -118,6 +118,9 @@ function proscenium({ d }, w, h) {
     d('#e0a052', x, deep - 3, 1, 2)
     if (x % 3 === 0) d('#b9743f', x, deep - 1, 1, 3)
   }
+  d(ink, 0, 0, w, 5)
+  d('#8a5236', 0, 1, w, 3)
+  d('#e0a052', 0, 1, w, 1)
   for (const side of [0, 1])
     for (let y = 20; y < h; y++) {
       // Tied together at a third of its height.
