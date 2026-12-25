@@ -1,4 +1,4 @@
-import { toward } from '../marks.js'
+import { toward } from '../../numbers.js'
 
 const R = Math.round
 
@@ -12,14 +12,12 @@ const R = Math.round
 export function tableau({ stages, at = null, live = false, ...rest }) {
   const last = stages.length - 1
   const wanted = (it, w) => {
-    const n = at ? Number(at(w)) : (w.visits?.(it.land.id) ?? it.visits) - 1
+    const n = at ? Number(at(w)) : w.visits(it.land.id) - 1
     return Math.max(0, Math.min(last, Math.floor(n || 0)))
   }
   return {
     act: {
       name: 'tableau',
-      // So many visits are worth remembering.
-      visits: () => (at ? 0 : stages.length),
       start(it, w) {
         it.stage = it.old = wanted(it, w)
         it.fading = 0

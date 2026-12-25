@@ -1,7 +1,8 @@
 import { red, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
-import { label } from '../../paint/oldpage.js'
+import { label } from '../../paint/handset.js'
 import { speck } from '../../paint/raster.js'
+import { got } from '../../text/gained.js'
 import { callOf, colorOf } from '../../tunes.js'
 
 const R = Math.round
@@ -23,6 +24,7 @@ const loose = {
     if (it.taken !== null) return
     it.taken = w.time
     w.found.add('tape:' + it.tune)
+    got(w, 'tape:' + it.tune)
     w.event = 'found'
     const colors = [colorOf(it.call), cream]
     w.puff({ x: it.x, y: it.y - 8, count: 10, vy: -30, gravity: 40, colors })

@@ -1,9 +1,10 @@
 import * as art from './art.js'
 import { emit } from '../../../../lighting/lights.js'
-import { ride } from '../../ride.js'
+import { ride } from './ride.js'
 import { along, overhead } from './rails.js'
 import { ink, violet, red, rose, peach, cream } from '../../../../art/brush.js'
 import { wood, iron, brass } from './art.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -132,13 +133,12 @@ function birds(it, b, w, t) {
 export const ropeway = ride({
   w: 38,
   h: 72,
-  word: 'Climb in',
-  call: 'Ring',
+  word: prompts.climbIn,
+  call: prompts.ring,
   stance: 'stand',
   seat: { y: 4 },
   deck: { half: 16, up: 4 },
   sag: 34,
-  cable: rise,
   pull: 0.6,
   bore: { w: 60, h: 92 },
   run: 'pulley',

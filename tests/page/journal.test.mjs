@@ -1,7 +1,7 @@
 // The map, the shelf, the live region and the keys of the lands, in the real page.
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright-core'
+import { launch } from '../../tools/browser.mjs'
 import { serveBench } from '../helpers/bench-site.mjs'
 import { arrive, holdClock, patience, serve, visit } from '../helpers/site.mjs'
 import bench, { everywhere } from '../lands/benches/interface.js'
@@ -12,7 +12,7 @@ const saved = 'hermretro.world404.camp.v2'
 
 let browser
 before(async () => {
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  browser = await launch()
 })
 after(() => browser?.close())
 
@@ -412,4 +412,54 @@ test('Without a connection the journal still shows the old road and closes', asy
   assert.match(await page.locator('#stats').textContent(), /fires/)
   await page.keyboard.press('Escape')
   assert.ok(await page.locator('#journal').isHidden())
+})
+
+test('At a fire the button for Up is lit until she has let the hours go by once', async (t) => {
+  const { page, run } = await enter(t, { col: 3.5 })
+  const lit = () => page.locator('[data-key="up"].ready').count()
+  const hold = (key, down) =>
+    page.locator('[data-key=' + key + ']').evaluate((button, down) => {
+      button.setPointerCapture = () => {}
+      const type = down ? 'pointerdown' : 'pointercancel'
+      button.dispatchEvent(
+        new PointerEvent(type, { pointerId: button.dataset.key.length, bubbles: true }),
+      )
+    }, down)
+  assert.equal(await lit(), 0)
+  await hold('drop', true)
+  await run(60)
+  assert.equal(await lit(), 1)
+  await hold('up', true)
+  await run(80)
+  assert.equal(await lit(), 0)
+  assert.ok(await page.evaluate(() => window.bench.game.wild.found.has('known:hours')))
+})
+
+test('Two tabs with the same game open lose nothing of each other', async (t) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } })
+  t.after(() => context.close())
+  const tabs = []
+  for (let i = 0; i < 2; i++) {
+    const page = await context.newPage()
+    await serveBench(page)
+    await holdClock(page)
+    await page.goto('https://site.test/404.html')
+    await arrive(page)
+    await page.evaluate((place) => window.bench.enter(...place, [], []), [left + 12 * 16, top + 240])
+    tabs.push(page)
+  }
+  const [first, second] = tabs
+  const find = (page, name) =>
+    page.evaluate((name) => {
+      window.bench.game.wild.found.add(name)
+      window.dispatchEvent(new Event('pagehide'))
+    }, name)
+  await find(first, 'gear:cable')
+  await find(second, 'gear:umbrella')
+  await find(first, 'item:key')
+  const { found } = await second.evaluate((key) => JSON.parse(localStorage.getItem(key)).country, saved)
+  assert.deepEqual(
+    ['gear:cable', 'gear:umbrella', 'item:key'].filter((name) => !found.includes(name)),
+    [],
+  )
 })

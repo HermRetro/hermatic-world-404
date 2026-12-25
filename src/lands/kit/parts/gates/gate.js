@@ -13,7 +13,7 @@ import {
   reveal,
   dust,
   roofOver,
-} from '../machinery.js'
+} from '../movers/machinery.js'
 
 const R = Math.round
 const lip = 5

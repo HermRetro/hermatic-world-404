@@ -1,5 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
+import { mod } from '../numbers.js'
 import { speck } from '../paint/raster.js'
 import { size } from '../tiles.js'
 
@@ -8,7 +9,6 @@ import { size } from '../tiles.js'
 const [wide, tall] = [384, 192]
 const R = Math.round
 const S = Math.sin
-const mod = (a, n) => ((a % n) + n) % n
 const rings = 5
 
 /** One tile of wisps, long flat lenses that lie over one another. It ends where it begins. */
@@ -121,14 +121,18 @@ export function fogs() {
     }
   }
 
-  /** The sheet for one frame, as large as the picture. */
-  return (picture, one, view, { w, g, t, level }) => {
+  /** The sheet for one frame, as large as the picture. Only the box is laid, which is all that anybody sees. */
+  return (picture, one, view, { w, g, t, level, box }) => {
     const { width, height } = picture
     if (sheet?.width !== width || sheet.height !== height) sheet = canvas(width, height)
     const ctx = sheet.getContext('2d')
     const { ox, oy } = view
     const { hero } = g
     const [base, light, dark] = one.tones
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(box.x, box.y, box.w, box.h)
+    ctx.clip()
     ctx.globalCompositeOperation = 'copy'
     ctx.globalAlpha = 1
     ctx.fillStyle = base
@@ -168,8 +172,7 @@ export function fogs() {
     if ((one.edge || one.foot) && 'left' in one.area) fray(ctx, one.area, one, view)
     ctx.globalAlpha = 1 - one.thick * level
     ctx.fillRect(0, 0, width, height)
-    ctx.globalAlpha = 1
-    ctx.globalCompositeOperation = 'source-over'
+    ctx.restore()
     return sheet
   }
 }

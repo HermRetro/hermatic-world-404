@@ -1,11 +1,13 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, rose, peach, cream } from '../../art/brush.js'
 import { gridOf } from '../kit/parts/squares/faces.js'
+import { allSquares } from '../squares/index.js'
 import { paintLarge, large } from './painting.js'
 import { paintSmall, small } from './painting-small.js'
 
 // The picture in the cabin. It is made of all sixty-four loose squares: one that is home has its part
-// painted, one she has only had is a chalk line, and of the rest there is nothing but wall.
+// painted, one she has only had is a chalk line, and of the rest there is nothing but wall. Nothing shows it
+// yet: it waits for whoever builds the old road and hangs it on the wall of src/interiors/rooms/cabin.js.
 const across = 8
 const run = (land, from, to) => Array.from({ length: to - from + 1 }, (_, i) => land + '-' + (from + i))
 
@@ -75,7 +77,7 @@ const drawings = new Map()
 // Where its picture goes from dark to light, somebody has drawn a line: pixels of sixteen by sixteen.
 function lines(art) {
   if (drawings.has(art)) return drawings.get(art)
-  const tones = gridOf(art).map((tone) => (tone ? light(tone) : 0))
+  const tones = gridOf(art, allSquares.loose[art].picture).map((tone) => (tone ? light(tone) : 0))
   const list = []
   for (let y = 1; y < 15; y++)
     for (let x = 1; x < 15; x++) {

@@ -9,7 +9,7 @@ const between = 7
 const pale = '#857d96'
 
 /** Which of the five heights a step of the scale has, and in which octave. */
-export const heightOf = (note) => {
+const heightOf = (note) => {
   const step = Math.round(note)
   const octave = Math.floor(step / 5)
   return { height: step - octave * 5, octave }
@@ -29,7 +29,7 @@ function round(b, x, y, radius, color) {
 }
 
 /** The marks of one instrument with a note on them. `age` counts from 0 to 1. */
-export function stave(b, x, y, note, age, { color = cream, still = false } = {}) {
+function stave(b, x, y, note, age, { color = cream, still = false } = {}) {
   const { d } = b
   const { height, octave } = heightOf(note)
   for (let i = 0; i < 5; i++) {

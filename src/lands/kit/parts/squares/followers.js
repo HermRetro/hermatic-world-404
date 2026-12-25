@@ -1,7 +1,7 @@
-import { sense } from '../../body.js'
+import { size } from '../../tiles.js'
+import { sense } from '../../sense.js'
 import { groundAt } from './moves.js'
 
-const side = 16
 const R = Math.round
 
 // Every world has one line of them. They walk where she walked, so wherever she
@@ -23,17 +23,19 @@ function record(w) {
   const gone = last ? Math.hypot(h.x - last.x, h.y - last.y) : 0
   // Taken somewhere else at once: the line starts again where she is.
   if (gone > 160) path.length = 0
+  const now = { steady: steady(h), on: h.ground?.land ? h.ground : null, turned: !!h.turned }
   if (last && gone < 2 && path.length) {
-    last.steady = steady(h)
-    last.turned = !!h.turned
+    Object.assign(last, now)
     return line
   }
-  path.push({ x: h.x, y: h.y, s: (path.at(-1)?.s ?? 0) + gone, steady: steady(h), turned: !!h.turned })
+  path.push({ x: h.x, y: h.y, s: (path.at(-1)?.s ?? 0) + gone, ...now })
   if (path.length > 700) path.splice(0, 200)
   return line
 }
-// Ground that stays where it is. On a lift they would be left hanging.
-const steady = (h) => !!h.ground && !h.ground.land && !h.ride && !h.swimming
+// Ground that stays where it is. On a lift they would be left hanging. A thing that can leave says itself with
+// `firm` for how long it does not.
+const steady = (h) => !!h.ground && !h.ride && !h.swimming
+const holds = (at) => !!at?.steady && (!at.on || !!at.on.firm)
 
 function pointAt(path, s) {
   let a = 0
@@ -49,8 +51,8 @@ function pointAt(path, s) {
 function restOf(path, s) {
   const i = pointAt(path, s)
   for (let n = 0; n < path.length; n++) {
-    if (path[i + n]?.steady) return path[i + n]
-    if (path[i - n]?.steady) return path[i - n]
+    if (holds(path[i + n])) return path[i + n]
+    if (holds(path[i - n])) return path[i - n]
   }
   return null
 }
@@ -88,9 +90,9 @@ export function follow(it, w, dt) {
   it.perched = aboard && waiting
   const before = list.slice(0, place)
   let lift = 0
-  if (it.perched) lift = (h.low ? 19 : 33) + side * before.filter((one) => one.perched).length
+  if (it.perched) lift = (h.low ? 19 : 33) + size * before.filter((one) => one.perched).length
   else if (waiting)
-    lift = side * before.filter((one) => !one.perched && one.still && Math.abs(one.x - at.x) < 13).length
+    lift = size * before.filter((one) => !one.perched && one.still && Math.abs(one.x - at.x) < 13).length
   it.still = waiting
   it.lift += (lift - it.lift) * Math.min(1, dt * 14)
   if (waiting && Math.abs(it.lift - lift) < 0.6) it.lift = lift
@@ -103,7 +105,7 @@ export function follow(it, w, dt) {
   // Where she went over ceilings it hangs from them as she did, and falls upwards if it is let go there.
   it.turned = at.turned
   const s = sense(at)
-  it.y = (it.floorY ?? at.y) - s * it.lift + (s > 0 ? 0 : side)
+  it.y = (it.floorY ?? at.y) - s * it.lift + (s > 0 ? 0 : size)
 }
 
 /** She was moved to a place that looks the same, and the way she came by with her. */

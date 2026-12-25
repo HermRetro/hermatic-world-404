@@ -20,6 +20,7 @@ const order = [
   'tear',
   'ripple',
   'smear',
+  'rush',
   'mosaic',
   'snow',
   'fog',
@@ -33,6 +34,8 @@ const hushing = 0.28
 // Each of these costs as much as all the rest of a picture together, so there is one at a time.
 const large = new Set(['mosaic', 'snow', 'smear', 'tear'])
 
+const pixels = new Set(['snow', 'swapped', 'missing', 'tones'])
+
 const boxOf = (it) => ({
   left: it.x - it.w / 2,
   top: it.y - it.h,
@@ -44,9 +47,9 @@ export function screens() {
   const owners = new WeakMap()
   const coarse = mosaic()
   const exact = shader()
-  const rough = plain()
+  const simple = plain()
   const foggy = fogs()
-  let sheet, back, apart, reigning
+  let sheet, apart, reigning
 
   const page = (one, { width, height }) => {
     if (one?.width === width && one.height === height) return one
@@ -95,13 +98,9 @@ export function screens() {
   function skyUnder(ctx, boxes) {
     const sky = $('#F canvas')
     if (!sky?.width) return
-    back = page(back, ctx.canvas)
-    const own = back.getContext('2d')
-    own.globalCompositeOperation = 'copy'
-    own.drawImage(sky, 0, 0)
-    own.globalCompositeOperation = 'source-over'
-    own.drawImage(ctx.canvas, 0, 0)
-    for (const { x, y, w, h } of boxes) ctx.drawImage(back, x, y, w, h, x, y, w, h)
+    ctx.globalCompositeOperation = 'destination-over'
+    for (const { x, y, w, h } of boxes) ctx.drawImage(sky, x, y, w, h, x, y, w, h)
+    ctx.globalCompositeOperation = 'source-over'
   }
 
   function within(ctx, squares, draw) {
@@ -115,7 +114,8 @@ export function screens() {
     ctx.restore()
   }
 
-  function showPast(ctx, { state, one, box, squares, view, g, time }) {
+  function showPast(ctx, { state, one, box, squares, view, w, g, time }) {
+    if (w.reduced) return calmPast(ctx, { state, one, squares, view, g })
     state.past ??= past()
     const girl = (own, frame) => stamp(own, frame, view, g)
     if (one.kind === 'late') {
@@ -141,6 +141,21 @@ export function screens() {
         ),
       )
     }
+  }
+
+  // Reduced motion: nothing comes late, and instead of a trail there is one faint copy of her. It stands where she
+  // was a step ago until she has gone a step further.
+  const step = 24
+  function calmPast(ctx, { state, one, squares, view, g }) {
+    if (one.kind === 'late') return
+    const { x, y, dir } = g.hero
+    const [last, before] = (state.stood ??= [{ x, y, dir }])
+    if (Math.hypot(x - last.x, y - last.y) > step) state.stood = [{ x, y, dir }, last]
+    if (!before) return
+    within(ctx, squares, () => {
+      ctx.globalAlpha = 0.3
+      stamp(ctx, { x: 0, y: 0 }, view, { hero: before })
+    })
   }
 
   // She stands before the picture, so what the picture remembers has to be told of her.
@@ -237,12 +252,28 @@ export function screens() {
     return snow
   }
 
-  function showPixels(ctx, job) {
-    const { state, one, box, squares, view, w } = job
-    const come = one.kind === 'snow' ? snowing(state, one, job) : null
-    const image =
-      exact(ctx.canvas, one, view, come, w.reduced, box) ?? rough(ctx.canvas, one, view, come)
-    within(ctx, squares, () => ctx.drawImage(image, 0, 0))
+  // Effects that need every pixel. Those that follow each other go through the small program together.
+  function showPixels(ctx, jobs) {
+    const [{ view, w }] = jobs
+    const effects = jobs.map((job) => ({
+      one: job.one,
+      come: job.one.kind === 'snow' ? snowing(job.state, job.one, job) : null,
+      // The picture is cut to its squares in the end, so one effect alone need not mind them.
+      squares: jobs.length > 1 ? job.squares : [[job.box.x, job.box.y, job.box.w, job.box.h]],
+    }))
+    const image = exact(ctx.canvas, view, effects, w.reduced)
+    if (image) {
+      within(
+        ctx,
+        jobs.flatMap(({ squares }) => squares),
+        () => ctx.drawImage(image, 0, 0),
+      )
+      return
+    }
+    for (const [n, { one, come }] of effects.entries()) {
+      const rough = simple(ctx.canvas, one, view, come)
+      within(ctx, jobs[n].squares, () => ctx.drawImage(rough, 0, 0))
+    }
   }
 
   function showFog(ctx, job) {
@@ -257,7 +288,6 @@ export function screens() {
     elsewhere: showElsewhere,
     mosaic: showMosaic,
     ...Object.fromEntries(Object.keys(strips).map((name) => [name, showStrips])),
-    ...Object.fromEntries(['snow', 'swapped', 'missing', 'tones'].map((name) => [name, showPixels])),
   }
 
   // Whichever large effect is there stays until it has gone. The others wait outside and come in then.
@@ -305,6 +335,13 @@ export function screens() {
       jobs.map(({ box }) => box),
     )
     jobs.sort((a, b) => order.indexOf(a.one.kind) - order.indexOf(b.one.kind))
-    for (const job of jobs) show[job.one.kind](ctx, job)
+    for (let n = 0; n < jobs.length;) {
+      const rest = jobs.slice(n)
+      const other = rest.findIndex(({ one }) => !pixels.has(one.kind))
+      const together = other < 0 ? rest : rest.slice(0, other)
+      if (together.length) showPixels(ctx, together)
+      else show[rest[0].one.kind](ctx, rest[0])
+      n += together.length || 1
+    }
   }
 }

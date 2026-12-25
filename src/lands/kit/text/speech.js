@@ -77,14 +77,16 @@ export function listen(w) {
   const { it } = line
   if (!it || line.murmur || line.whole || letters === line.voiced || letters % 13 !== 1) return
   line.voiced = letters
-  w.noise('talk', it.x, it.y - it.h, { note: it.voice ?? 0 })
+  // Not everything that says something once keeps the height of its voice there: a bell has the name of its sound.
+  w.noise('talk', it.x, it.y - it.h, { note: Number.isFinite(it.voice) ? it.voice : 0 })
 }
 
 const night = '#171b3a'
 const dusk = '#232849'
 const edge = '#6b5170'
 
-function plate(d, x, y, w, h, murmur) {
+/** The dark plate under words. */
+export function plate(d, x, y, w, h, murmur = false) {
   d(ink, x + 1, y - 1, w - 2, h + 2)
   d(ink, x - 1, y + 1, w + 2, h - 2)
   d(ink, x, y, w, h)
@@ -96,8 +98,8 @@ function plate(d, x, y, w, h, murmur) {
   d(peach, x + w - 2, y + 1)
 }
 
-// A tail that leans towards the mouth, or two dots when it is only a thought.
-function tail(d, x, y, to, way, murmur) {
+/** Its tail, which leans towards the mouth at `to`, or two dots when it is only a thought. */
+export function tail(d, x, y, to, way, murmur = false) {
   if (murmur) {
     for (const [n, size] of [
       [0, 3],

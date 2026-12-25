@@ -4,7 +4,7 @@ import { newGame, advance } from '../../../src/game/index.js'
 import { keep, near, prompt, visit } from '../../../src/lands/index.js'
 import { legs, stops } from '../../../src/lands/stops/index.js'
 import { landPack, lands } from '../../../src/stream/rules.js'
-import { summon } from '../../../src/lands/kit/ride.js'
+import { summon } from '../../../src/lands/kit/parts/rides/ride.js'
 import { cart } from '../../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../../src/lands/kit/parts/travel/index.js'
 import { floorAt } from '../../../src/trails/atlas.js'
@@ -186,11 +186,30 @@ test('A stop can be chosen once she has stood at it, and not before', () => {
   assert.ok(w.on(null, 'travel/moles-road'))
 })
 
+test('The chosen stop is told by its name, when she sits down and whenever the choice moves', () => {
+  const world = at('moles', 'home')
+  const { w, run, h } = world
+  call(world)
+  run('', 3)
+  const { row } = h.ride
+  const heard = [w.beside.text]
+  for (let n = 1; n < row.list.length; n++) {
+    run('right')
+    run('', 3)
+    heard.push(w.beside.text)
+  }
+  assert.equal(new Set(heard).size, row.list.length)
+  assert.equal(heard.at(-1).startsWith(row.list[row.n].name + ', '), true)
+  const alone = at('moles', 'home', { found: [] })
+  call(alone)
+  assert.equal(alone.w.beside.text, 'She knows only this stop.')
+})
+
 test('A pole is bare without her flag, and she has the flag again as soon as she sits', () => {
   const bare = at('balloon', 'home', { found: [] })
   assert.equal(prompt(bare.g), null)
   const world = at('balloon', 'home')
-  assert.equal(prompt(world.g), 'Raise the flag')
+  assert.equal(prompt(world.g), 'Raise flag')
   world.run('use')
   world.run('', 200)
   assert.equal(world.place.raised, 1)
@@ -317,7 +336,7 @@ test('What she carries comes along', () => {
 test('With only the touch buttons there is always a word on the one she needs', () => {
   const world = at('coach', 'home', { raise: [halfway, abroad] })
   const { g, run, h } = world
-  assert.equal(prompt(g), 'Raise the signal')
+  assert.equal(prompt(g), 'Raise signal')
   call(world)
   assert.equal(prompt(g), 'Go')
   choose(world, 'far')
@@ -333,7 +352,7 @@ test('A platform that is still closed says so, and its coach does not come', () 
   world.run('', 400)
   assert.equal(world.place.car, null)
   world.w.set(null, 'travel/stops', true, true)
-  assert.equal(prompt(world.g), 'Raise the signal')
+  assert.equal(prompt(world.g), 'Raise signal')
 })
 
 test('Reduced motion goes the same way, the coach through a cloud', () => {
@@ -446,7 +465,7 @@ test('An ordinary ride calls out, and waits for a land that is not there yet', (
   const end = { x: abroad.at[0] + 800, y: abroad.at[1] + 288 }
   // So short a line only for the test: its far end lies in a land that is still to come.
   const calls = { name: 'bell', every: 200 }
-  const it = w.add(land, { ...cart({ to: end, into: 'abroad', calls, speed: 2 }), x, y, id: 'late' })
+  const it = w.add(land, { ...cart({ to: end, into: 'abroad', calls, brisk: 2 }), x, y, id: 'late' })
   w.travel.slow = 1e9
   let bells = 0
   const { call: said } = w
@@ -491,6 +510,7 @@ test('The list of stops is whole: pictures, signals and lines that lead somewher
   assert.equal(names.size, stops.length)
   for (const stop of stops) {
     assert.equal(typeof stop.picture, 'function', stop.id)
+    assert.match(stop.name, /^[A-Z][A-Za-z ]+$/)
     assert.match(stop.kept, /^[a-z]+\/[a-z]+-[a-z]+$/)
   }
   for (const leg of legs) {

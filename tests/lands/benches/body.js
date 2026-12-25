@@ -242,7 +242,7 @@ export default {
         v: { kind: vine, id: 'vine', w: 16, h: 150 },
         m: lever({ id: 'lever', sets: 'pulled' }),
         t: stone({ id: 'stone' }),
-        r: rest({ id: 'niche', style: 'niche', takes: 'crate', sets: 'given' }),
+        r: rest({ id: 'niche', look: 'niche', takes: 'crate', sets: 'given' }),
         a: crate({ id: 'crate' }),
         s: crate({ id: 'other' }),
         d: door({ id: 'door', when: 'pulled' }),

@@ -2,10 +2,17 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { lane } from '../../helpers/lane.mjs'
 import { open } from '../../helpers/land.mjs'
+import { fits, loosen } from '../../../src/lands/kit/body.js'
+import { at as square } from '../../../src/lands/kit/place.js'
+import { cost } from '../../helpers/cost.mjs'
+import { lands } from '../../../src/stream/rules.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
 import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
-import { gust } from '../../../src/lands/kit/parts/winds.js'
+import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
+import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
+import { keyhole } from '../../../src/lands/kit/parts/instruments/index.js'
+import { gust } from '../../../src/lands/kit/parts/currents/winds.js'
 import body from '../benches/body.js'
 import ground from '../benches/ground.js'
 
@@ -340,6 +347,16 @@ test('Boards: a tap lets her through, holding sits, a direction crawls, Down and
   assert.ok(h.vy > 0)
 })
 
+test('Let sit down by herself she stays until she moves her feet, and holds nothing for it', () => {
+  const { h, run } = drop(116, 11)
+  run('', 30)
+  h.settled = true
+  run('', 120)
+  assert.ok(h.settled && h.ground && h.sit > 0.5)
+  run('right', 20)
+  assert.ok(!h.settled && !h.sit && h.vx > 0)
+})
+
 test('Two joined blocks are told once of a landing and once of a knock', () => {
   const { h, run, thing } = drop(125.5, 8)
   const block = thing('block')
@@ -539,7 +556,7 @@ test('What a land puts on her comes off at its border', () => {
   run('right', 60)
   assert.equal(h.wears, 'coat')
   h.y = body.at[1] - 200
-  run('', 2)
+  run('', 1)
   assert.equal(g.land, null)
   assert.equal(h.wears, null)
   assert.equal(h.holds, null)
@@ -588,6 +605,20 @@ test('A floor that rises into a roof goes on without her', () => {
   assert.equal(h.ground.kind, 'ground')
 })
 
+test('A floor whose height is no number holds nobody, and her fall goes on to the ground', () => {
+  for (const broken of [() => true, (x) => !Number.isInteger(x)]) {
+    const { w, h, land, run } = drop(110, 6)
+    const kind = { floor: (it, x) => (it.old && broken(x) ? NaN : it.y), floorAt: { slip: 60 } }
+    const it = w.add(land, slab({ x: h.x, y: h.y, kind }))
+    run('', 10)
+    assert.ok(h.ground === it)
+    it.old = true
+    run('right', 60)
+    run('left+down', 200)
+    assert.ok(h.ground && h.ground !== it)
+  }
+})
+
 test('Glass that turns coarse holds her', () => {
   const { h, land, run } = drop(166, 6)
   run('', 40)
@@ -603,6 +634,96 @@ test('Glass that turns coarse holds her', () => {
   } finally {
     land.def.grip = grip
   }
+})
+
+test('Up a ladder under a low roof she comes out on her knees, and stands up where there is room', () => {
+  const { h, run, x, y } = lane(
+    (c, r) => {
+      if (r === 14 && c === 20) return '$'
+      if (r > 14 && r < 20 && c === 20) return '$'
+      if (r === 14 && c > 10 && c < 30) return '-'
+      if (r <= 11 && c > 14 && c < 26) return '='
+      return r >= 20 ? '=' : '.'
+    },
+    { col: 20 },
+  )
+  run('up', 200)
+  assert.deepEqual([h.hold, h.y, h.low], [null, y(14), true])
+  run('down+right', 200)
+  run('', 20)
+  assert.ok(h.x > x(26) && h.y === y(14))
+  assert.equal(h.low, false)
+})
+
+test('Wherever she takes hold of a rope, she hangs in its middle', () => {
+  const rope = (c, r) => (r >= 20 ? '=' : c === 20 ? '|' : '.')
+  // Rounded, her place lies in the square of the rope a little earlier than she does herself.
+  for (const off of [-0.3, 1, 15.4]) {
+    const { h, run, x } = lane(rope)
+    h.x = x(20) + off
+    run('up', 40)
+    assert.deepEqual([h.hold?.kind, h.x], ['rope', x(20) + 8])
+  }
+})
+
+test('Hanging on a rope she pulls what is in reach of her hands, but lifts and winds nothing', () => {
+  const rope = (c, r) => (c === 20 && r > 5 && r < 20 ? '|' : r >= 20 ? '=' : '.')
+  const { h, w, land, run } = lane(rope, {
+    things: [square(20, 9, { ...lever({ id: 'bolt', sets: 'drawn' }), free: true })],
+  })
+  run('up', 120)
+  assert.equal(h.hold?.kind, 'rope')
+  run('', 200, () => !!w.target(h))
+  run('up', 200, () => w.target(h)?.label === 'Pull')
+  run('use')
+  assert.deepEqual([w.on(land, 'drawn'), h.hold?.kind], [true, 'rope'])
+
+  const none = lane(rope, {
+    things: [
+      square(20, 9, { ...keyhole({ id: 'key' }), free: true }),
+      square(20, 13, { ...crate({ id: 'box' }), kind: { ...crate().kind, step: null }, free: true }),
+    ],
+  })
+  for (let n = 0; n < 40; n++) {
+    none.run('up', 5)
+    if (none.h.hold) assert.equal(none.w.target(none.h), null)
+  }
+})
+
+test('Set down where something solid stands, she finds a place beside it', () => {
+  const { g, w, h, land, run, x, y } = lane((c, r) => (r >= 20 ? '=' : '.'), {
+    things: [piece({ id: 'large', corner: [30, 12], map: Array(8).fill('='.repeat(20)) })],
+  })
+  lands().visit(g, { land: land.id, x: x(40), y: y(14) })
+  run('')
+  assert.equal(fits(w, h, Math.round(h.x), Math.round(h.y)), true)
+  run('', 60)
+  assert.equal(fits(w, h, Math.round(h.x), Math.round(h.y)), true)
+})
+
+test('Shut in where nothing is open far around, no step searches again and again', () => {
+  const { w, h, run, x, y } = lane((c, r) => (r >= 20 ? '=' : '.'))
+  // No place in the world is left for her.
+  h.trail = []
+  h.firm = null
+  w.game.checkpoint = { x: x(40), y: y(35) }
+  Object.assign(h, { x: x(40), y: y(35), ground: null })
+  const once = cost(() => loosen(w, h), { rounds: 4, steps: 2 })
+  const step = cost(() => {
+    h.trail.length = 0
+    run('')
+  })
+  assert.equal(w.rewinding, null)
+  assert.ok(step < once / 3, step + ' ms a step, ' + once + ' ms a search')
+})
+
+test('A number that is none stops her instead of the game', () => {
+  const { h, run, x } = lane((c, r) => (r >= 20 ? '=' : '.'))
+  h.vy = NaN
+  run('', 2)
+  h.vx = NaN
+  run('right', 30)
+  assert.ok(h.x >= x(20) && Number.isFinite(h.y))
 })
 
 test('Shut in on all sides she looks for a gap only now and then, and is out soon after there is one', () => {
@@ -626,4 +747,13 @@ test('Shut in on all sides she looks for a gap only now and then, and is out soo
   } finally {
     w.plane.filled = filled
   }
+})
+
+test('On her knees she does not get up a step of one square', () => {
+  const { h, run, up } = lane((c, r) => (r >= 20 - (c > 24) ? '=' : '.'))
+  run('down+right', 200)
+  assert.ok(h.low && up() === 0)
+  run('right+jump', 20)
+  run('right', 90, () => !!h.ground)
+  assert.equal(up(), 16, 'on her feet she jumps onto it')
 })

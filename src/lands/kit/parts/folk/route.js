@@ -1,5 +1,8 @@
-import { placeOf, pointOn, trace } from './path.js'
+import { floorsAt } from '../../floors.js'
+import { footing, stand } from '../../steer.js'
+import { floorNear, placeOf, pointOn, trace } from './path.js'
 import { timetable } from './timetable.js'
+import { unsaid } from '../../../words.js'
 
 // Somebody on their way through the day. The clock says where they belong; as long as she can see them they
 // walk there, a little faster when they are late, and where nobody looks they simply are.
@@ -23,10 +26,39 @@ export function routeOf(id, given) {
   for (const [n, stop] of stops.entries())
     if (stop.at < (stops[n - 1]?.at ?? -Infinity))
       throw Error(id + ' is told to be somewhere before that')
-  return { pace: 34, excuse: 'Excuse me.', ...known, ...more, stops }
+  return { pace: 34, excuse: unsaid.excuse, ...known, ...more, stops }
 }
 
-// The stops that count now, and the ways between them. Looked up once for every choice of stops.
+// The step in which each world last had a way looked up. That takes a while, so there is only one in a step.
+const latest = new WeakMap()
+function turnFor(w) {
+  if (latest.get(w) === w.ticks) return false
+  latest.set(w, w.ticks)
+  return true
+}
+
+const standing = ([x, y]) => [{ x, y, along: 0, how: 'walk' }]
+const planned = (route, stops, ways) => ({
+  stops,
+  ways,
+  table: timetable(
+    stops.map(({ at }, n) => ({ at, long: ways[n].at(-1).along })),
+    route,
+  ),
+})
+
+// The way to stop `n` from the one before it, or null while others are looking for theirs.
+function wayTo(it, w, { stops, places }, n) {
+  const { route } = it
+  const [x, y] = places[n]
+  const from = n ? places[n - 1] : route.every ? places.at(-1) : places[n]
+  const still = !route.second || (from[0] === x && from[1] === y && !stops[n].by)
+  if (still) return standing(places[n])
+  return turnFor(w) ? trace(it, w, from, places[n], stops[n].by) : null
+}
+
+// The stops that count now, and the ways between them, looked up once for every choice of stops. Until all
+// of them are known they go on as before, or are simply where the hour wants them.
 function planOf(it, w) {
   const { route } = it
   const stops = route.stops.filter((one) => one.when === undefined || w.meets(it, one.when))
@@ -34,20 +66,16 @@ function planOf(it, w) {
   const key = stops.map((one) => route.stops.indexOf(one)).join()
   if (!it.plans.has(key)) {
     const places = stops.map((one) => placeOf(it, w, one.to ?? [0, 0]))
-    const ways = stops.map((one, n) => {
-      const from = n ? places[n - 1] : route.every ? places.at(-1) : places[n]
-      const still = !route.second || (from[0] === places[n][0] && from[1] === places[n][1] && !one.by)
-      return still
-        ? [{ x: places[n][0], y: places[n][1], along: 0, how: 'walk' }]
-        : trace(it, w, from, places[n], one.by)
-    })
-    const table = timetable(
-      stops.map(({ at }, n) => ({ at, long: ways[n].at(-1).along })),
-      route,
-    )
-    it.plans.set(key, { stops, ways, table })
+    it.plans.set(key, { stops, places, ways: [], whole: null, first: null })
   }
-  return it.plans.get(key)
+  const draft = it.plans.get(key)
+  const { ways } = draft
+  while (ways.length < stops.length) {
+    const way = wayTo(it, w, draft, ways.length)
+    if (!way) return it.trip.plan ?? (draft.first ??= planned(route, stops, draft.places.map(standing)))
+    ways.push(way)
+  }
+  return (draft.whole ??= planned(route, stops, ways))
 }
 
 const spotOn = ({ table, ways }, along) => {
@@ -109,9 +137,12 @@ function she(it, w, way, dt) {
   return !trip.passing
 }
 
-// The box one stands on at a place: a crate to climb over, a bridge, a deck. Not the chair they walk up to.
+// What one stands on at a place besides the ground: a crate to climb over, a bridge, a deck, a bough. Not the
+// chair they walk up to.
 function deckAt(it, w, x, y) {
   let best = null
+  for (const { thing, y: top } of floorsAt(w, x, it.era === 'then'))
+    if (top >= y - high && top <= y + 3 && (!best || top < best.top)) best = { thing, top }
   for (const b of w.boxes)
     if (
       b.thing !== it &&
@@ -125,11 +156,14 @@ function deckAt(it, w, x, y) {
   return best
 }
 
+// Whether anything holds a foot there: the ground as it is on this page now, or something that lies on it.
+const holds = (it, w, x, y) =>
+  floorNear(it, w, Math.round(x), Math.round(y), 3) !== null || !!deckAt(it, w, x, y)
+
 function shutOff(it, w, { x, y, how }, way) {
-  // The first foot on it is the one that counts, and the last one is off it again.
-  if (how === 'bridge' && !deckAt(it, w, x, y) && !deckAt(it, w, x + 3 * way, y))
-    return !w.plane.filled(Math.round(x + 3 * way), Math.round(y), Math.round(y) + 1)
   if (how === 'climb') return false
+  // The first foot on it is the one that counts, and the last one is off it again.
+  if (how !== 'stair' && !holds(it, w, x, y) && !holds(it, w, x + 3 * way, y)) return true
   for (const b of w.boxes) {
     if (
       b.thing === it ||
@@ -223,6 +257,8 @@ function move(it, w, dt, plan, gap) {
   if (way) it.dir = way
   if (she(it, w, way, dt) || shutOff(it, w, spot, way)) {
     if (next && spot.how === 'bridge') call(w, next.lift, next.y)
+    // Where the ground went away under them, they are down there until it is back.
+    if (/walk|bridge/.test(spot.how) && !footing(w, it)) stand(w, it, dt)
     it.walking = it.climbing = false
     return
   }
@@ -256,7 +292,7 @@ export function follow(it, w, dt, unseen) {
     trip.plan = plan
     trip.on = false
     trip.clock = null
-    const near = it.awake && !unseen ? nearest(it, plan) : null
+    const near = it.awake && !unseen ? nearest(it, plan, now) : null
     if (near === null) put(it, plan, now)
     else trip.along = near
   }
@@ -279,14 +315,20 @@ export function follow(it, w, dt, unseen) {
   return true
 }
 
-function nearest(it, plan) {
+// The point of the day that leads past where they stand. If they come by there several times, it is the time
+// closest to the clock.
+function nearest(it, plan, now) {
+  const { table } = plan
   let best = null
-  let least = 24
+  let least = Infinity
   for (const [n, way] of plan.ways.entries())
     for (let part = 0; part <= way.at(-1).along; part += 4) {
       const { x, y } = pointOn(way, part)
       const away = Math.abs(x - it.x) + Math.abs(y - it.y)
-      if (away < least) [best, least] = [plan.table.from[n] + part, away]
+      if (away >= 24) continue
+      const along = table.from[n] + part
+      const detour = away + Math.abs(table.gap(along, now.along)) / 16
+      if (detour < least) [best, least] = [along, detour]
     }
   return best
 }

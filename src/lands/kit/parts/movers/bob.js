@@ -1,6 +1,9 @@
 import { ink } from '../../../../art/brush.js'
+import { wayOf } from '../../keys.js'
 import { size } from '../../tiles.js'
-import { looks, bar, casing, toward } from '../machinery.js'
+import { looks, bar, casing } from './machinery.js'
+import { toward } from '../../numbers.js'
+import { pieceKind } from '../pieces/piece.js'
 import { body, machine, tell } from './shared.js'
 
 const R = Math.round
@@ -13,7 +16,7 @@ const spot = (it, angle) => [it.homeX + it.long * S(angle), pivotOf(it) + it.lon
 
 /** Her keys, once she has stood on it for a second: 1 with its motion, -1 against it. */
 function driven(it, w, input) {
-  const side = Number(!!input.right) - Number(!!input.left)
+  const side = wayOf(input)
   if (it.stood < 1 || !side) return 0
   // From rest it sets off to the side she leans to.
   if (it.width < 0.4 * degree) {
@@ -23,7 +26,17 @@ function driven(it, w, input) {
   return side * Math.sign(C(it.turn)) || 1
 }
 
+// Without rails the keys that drive it would walk her off its plain deck before it has begun to swing.
+const railing = 14
+function rails(it) {
+  const [left, right] = [R(it.x) - it.w / 2, R(it.x) + it.w / 2]
+  const bottom = R(it.y) - it.h
+  const post = (x) => ({ left: x, top: bottom - railing, right: x + 3, bottom, ledge: false })
+  return [post(left), post(right - 3)]
+}
+
 const bobKind = machine({
+  box: (it) => (it.railed ? [...pieceKind.box(it), ...rails(it)] : pieceKind.box(it)),
   start(it, w) {
     it.turn = it.phase * 2 * Math.PI
     it.width = it.by === 'clock' && w.meets(it) ? it.most * degree : 0
@@ -72,6 +85,12 @@ const bobKind = machine({
       bar(b, c.mid, u - 1, pivot + 4, v - 1, top + 2, 3)
       bar(b, c.light, u - 1, pivot + 4, v - 1, top + 2)
     }
+    for (const { left, top: high, bottom } of it.railed ? rails(it) : []) {
+      b.d(ink, left - 1, high - 1, 5, bottom - high + 1)
+      b.d(c.mid, left, high, 3, bottom - high)
+      b.d(c.light, left, high, 1, bottom - high)
+      b.d(c.rim, left, high, 3, 1)
+    }
     b.disk(ink, it.homeX, pivot + 4, 4)
     b.disk('#ef9954', it.homeX, pivot + 4, 2)
   },
@@ -88,7 +107,8 @@ const bobKind = machine({
  * - `most` degrees it swings to each side at most
  * - `push` degrees a whole swing with the right key adds
  * - `by` 'her' or 'clock'; with a clock `when` are the signals it waits for and `phase` where it begins, 0 to 1
- * - `wide` squares of a plain deck in `style`, or `map` for one of any shape
+ * - `wide` squares of a plain deck in `style`, with a rail at both ends if she drives it; `rails` false or true
+ *   says otherwise, and with `boards` she jumps up through it. Or `map` for one of any shape
  * - `held` false if the land paints what holds it
  * - `calls` the name of a sound it calls each time it turns round
  *
@@ -104,9 +124,12 @@ export function bob({
   by = 'her',
   phase = 0,
   dy = 0,
+  map,
+  rails: railed = by === 'her' && !map,
   ...more
 } = {}) {
-  const [it, ...crew] = body(bobKind, { long: long * size, period, most, push, by, phase, ...more })
+  const how = { long: long * size, period, most, push, by, phase, map, railed }
+  const [it, ...crew] = body(bobKind, { ...how, ...more })
   // Its letter is a square under the roof, and it hangs that much lower.
   const lower = long * size + it.h - size + dy
   return [{ ...it, dy: lower }, ...crew.map((one) => ({ ...one, dy: lower }))]

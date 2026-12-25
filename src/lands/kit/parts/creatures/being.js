@@ -1,6 +1,7 @@
+import { seedOf } from '../../numbers.js'
 import { speck } from '../../paint/raster.js'
 import { drop } from './mouths.js'
-import { upended } from '../loads/side.js'
+import { upended } from '../../paint/upended.js'
 
 // What all animals share: a clock of their own, ears, a little fear and the sense
 // of how near she is and how she moves. Each animal only says what it does with it.
@@ -15,15 +16,12 @@ import { upended } from '../loads/side.js'
 /** What frightens everybody. */
 export const startling = new Set(['thud', 'crack', 'roar', 'pop'])
 
-const seedOf = (text) => {
-  let n = 7
-  for (const char of text) n = (n * 31 + char.charCodeAt(0)) % 2147483647
-  return n
-}
-
-/** An animal's kind. `start`, `step`, `hear` and `paint` are its own; the rest is taken care of. */
+/**
+ * An animal's kind. `start`, `step`, `hear` and `paint` are its own; the rest is taken care of. `alarms(h)`
+ * says which of her ways frighten it when she is near: by itself all haste does.
+ */
 export function being(name, hooks) {
-  const { start, step, hear, ...rest } = hooks
+  const { start, step, hear, alarms = hasty, ...rest } = hooks
   const kind = { name, returns: true, layer: 1 }
   for (const [hook, does] of Object.entries(rest))
     kind[hook] =
@@ -61,7 +59,7 @@ export function being(name, hooks) {
     const h = w.hero
     it.gap = Math.hypot(h.x - it.x, h.y - 16 - (it.y - it.h / 2))
     it.fear = Math.max(0, it.fear - dt * 0.6)
-    if (it.gap < (it.shy ?? 70) && hasty(h)) it.fear = Math.min(1, it.fear + dt * 6)
+    if (it.gap < (it.shy ?? 70) && alarms(h)) it.fear = Math.min(1, it.fear + dt * 6)
     step(it, w, dt)
   }
   kind.hear = (it, w, call) => {

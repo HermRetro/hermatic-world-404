@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { newGame, step } from '../../../src/game/index.js'
 import { soundtrack } from '../../../src/frontier/audio.js'
 import { airs } from '../../../src/lands/sound/airs.js'
@@ -8,7 +9,7 @@ import { arrive, roomAround } from '../../../src/lands/sound/hearing.js'
 import { played } from '../../../src/lands/sound/played.js'
 import { behind, voiceNamed, voiceOf, voices } from '../../../src/lands/sound/voices.js'
 import { tunes } from '../../../src/lands/kit/tunes.js'
-import { trodden } from '../../../src/lands/kit/world/words.js'
+import { soundsIn, unheard } from '../../../tools/lands/faults/sounds.mjs'
 import { open } from '../../helpers/land.mjs'
 import bench from '../benches/sound.js'
 
@@ -47,17 +48,16 @@ function listening(t, { x = 16520, y = 6660, def = bench, ...more } = {}) {
 test('Every name that is called out anywhere has a voice', () => {
   const root = new URL('../../../src/lands/', import.meta.url)
   const names = new Set()
-  for (const file of readdirSync(root, { recursive: true })) {
-    if (!String(file).endsWith('.js') || String(file).startsWith('sound')) continue
-    const text = readFileSync(new URL(String(file), root), 'utf8')
-    for (const [, first] of text.matchAll(/\bw(?:orld)?\.(?:noise|call)\(([^,]*),/g))
-      for (const [, name] of first.matchAll(/'([^':]+)'/g)) names.add(name)
+  const missing = []
+  for (const name of readdirSync(root, { recursive: true }).map(String)) {
+    if (!name.endsWith('.js') || name.startsWith('sound')) continue
+    const file = fileURLToPath(new URL(name, root))
+    const one = { file, code: readFileSync(file, 'utf8') }
+    for (const { name: sound } of soundsIn(one)) names.add(sound)
+    for (const { line, text } of unheard(one)) missing.push(name + ':' + line + ' ' + text)
   }
-  assert.ok(names.size > 25)
-  assert.deepEqual(
-    [...names].filter((name) => !trodden.has(name) && !voiceNamed(name)),
-    [],
-  )
+  assert.ok(names.size > 100)
+  assert.equal(missing.join('\n'), '')
 })
 
 test('Words both sides agreed on have their own voice and other words find the nearest one', () => {
@@ -68,6 +68,12 @@ test('Words both sides agreed on have their own voice and other words find the n
   assert.equal(voiceNamed('iron-gate'), 'gate')
   assert.equal(voiceNamed('birdCall'), 'bird')
   assert.equal(voiceNamed('constructor'), null)
+})
+
+test('What the kit does has a voice of its own and does not borrow that of something else', () => {
+  const own =
+    'glass-slide stack turn-over thud-above freeze thaw level canopy great-lift great-slide great-home gold-creak gold-drop ice chain needle envelope sip'
+  for (const name of own.split(' ')) assert.equal(voiceNamed(name), name)
 })
 
 test('A name nobody knows gets two soft notes of its own, in key and always the same', () => {
@@ -115,6 +121,21 @@ test('A tune comes out of a small speaker at its own pace', () => {
   assert.equal(played('thud'), null)
 })
 
+test('A land may bring an air of its own, and a room another', (t) => {
+  const loft = { breath: [700, 1, 0.03], small: [['thud', 0.5, 1]], music: 0.5 }
+  const quiet = { small: [] }
+  const lofty = { ...bench, sound: { like: 'mines', air: loft } }
+  const bed = (air) => {
+    const { live, notes } = listening(t, {
+      def: air ? { ...lofty, rooms: [{ ...bench.rooms[0], air }] } : lofty,
+    })
+    live('', 1200)
+    return notes('effects').filter((one) => one.wave === 'noise' && one.duration === 6).length
+  }
+  assert.ok(bed() > 2)
+  assert.equal(bed(quiet), 0)
+})
+
 test('Sounds come from where they are, and rock makes them dull', () => {
   const { w, h, run } = open(bench, { x: 16520, y: 6660 })
   run('', 30)
@@ -152,6 +173,29 @@ test('Sitting still takes the headphones off: music fades, hidden sounds come up
   assert.ok(notes('effects').length)
   live('', 480)
   assert.ok(mix().music > loud * 0.9)
+})
+
+test('What is hidden keeps quiet until she listens, wherever it stands', () => {
+  // 29 places in a row, because how long it waits comes from its place.
+  for (let dx = 0; dx < 29; dx++) {
+    const { w, h, run, thing } = open(bench, { x: 16600, y: 6660 })
+    const it = Object.assign(thing('b'), { homeX: 16592 + dx, homeY: 6660 })
+    const heard = []
+    w.noise = (name) => void heard.push(name)
+    it.x = h.x
+    run('', 240)
+    assert.ok(!heard.includes('knock'), 'silent while she stands, moved by ' + dx)
+  }
+})
+
+test('Where a place says that its music stays, it does while she sits', (t) => {
+  const def = { ...bench, music: () => ({ stays: 1 }) }
+  const { w, live, mix } = listening(t, { def })
+  live('', 600)
+  const loud = mix().music
+  live('down', 480)
+  assert.equal(w.quiet, 1)
+  assert.ok(Math.abs(mix().music - loud) < loud * 0.02, mix().music + ' of ' + loud)
 })
 
 test('Few sounds begin at once and the same one wears off', (t) => {
@@ -215,8 +259,25 @@ test('The old trails and the lands hand the music over on one clock', (t) => {
   for (let i = 0; i < 480; i++) sound.update(trail, step)
   assert.ok(!messages.some((one) => one.type === 'stop'))
   assert.ok(Math.min(...notes('music').map((one) => one.scoreAt)) >= clock)
-  assert.ok(Math.abs(mix().music - 0.52 * 0.76) < 0.001)
+  assert.ok(Math.abs(mix().music - 0.76) < 0.001)
   messages.length = 0
   live('', 600)
   assert.ok(notes('music').length && !messages.some((one) => one.type === 'stop'))
+})
+
+test('Her headphones work on the road even with nothing calling out', (t) => {
+  const { g, w, sound, mix } = listening(t)
+  const road = newGame()
+  road.started = true
+  road.wild = g.wild
+  const advance = (quiet, ticks) => {
+    w.quiet = quiet
+    for (let i = 0; i < ticks; i++) sound.update(road, step)
+    return mix().music
+  }
+  const before = advance(0, 60)
+  const middle = advance(1, 36)
+  assert.ok(middle < before && middle > before * 0.3)
+  assert.ok(advance(1, 120) < before * 0.02)
+  assert.ok(advance(0, 120) > before * 0.99)
 })
