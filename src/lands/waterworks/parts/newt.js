@@ -4,6 +4,7 @@ import { speck } from '../../kit/paint/raster.js'
 import { colAt, px, py } from '../look/places.js'
 import { long, newt as drawing, slice, thick } from '../pieces/newt.js'
 import { cross, surface } from '../waters.js'
+import { bent } from './newtback.js'
 
 // The big one. It is one mark of water in whatever vessel it lies in. It goes along under whoever walks on the
 // glass, comes when a bell rings for it, and passes through the Throat only while the water stands equally high
@@ -60,7 +61,10 @@ function spread(it) {
     // Its tail never quite lies still.
     const sway = 7 * (s / long) ** 1.5 * sin(it.swum * 0.05 + it.clock * 0.9 - s * 0.022)
     it.spine[n][0] = x
-    it.spine[n][1] = held(it, x, y + sway, thick(s))
+    const low = held(it, x, y + sway, thick(s))
+    // Somebody is lifted: its back stands out of the water, right under her feet.
+    const over = bent(it.back, s)
+    it.spine[n][1] = over ? low + (it.back.y - it.back.h + thick(s) + 1 - low) * over : low
   }
   const xs = it.spine.map((p) => p[0])
   const ys = it.spine.map((p) => p[1])
@@ -96,6 +100,7 @@ function start(it, w) {
   it.gaze = it.wary = 0
   it.fade = 1
   it.lit = w.on(it.land, 'main')
+  it.back = it.land.things.find((one) => one.name === 'newt-back')
   it.goal = it.where === 't' ? [px(30), py(48)] : [px(124), py(50)]
   lie(it, ...it.goal, 1)
 }
@@ -149,6 +154,12 @@ function through(it, w) {
   it.errand = { to: errand.crosses.at(-1), gaze: 5, pace: 120 }
 }
 
+// Along under her, and then it only waits until its back has carried her.
+function lift(it, to, pace) {
+  if ((to[0] - it.x0) * it.errand.way < 6) it.errand.ready = true
+  return [to, it.errand.ready ? 0 : pace]
+}
+
 // Where it would like to be, and how fast.
 function wish(it, w, dt) {
   const { errand } = it
@@ -157,6 +168,7 @@ function wish(it, w, dt) {
     const { to, pace, asks, gaze } = it.errand
     const [x] = to
     if (it.errand.crosses) return [to, pace]
+    if (it.errand.lifts) return lift(it, to, pace)
     if (abs(x - it.x0) < 30) {
       if (asks) knock(it, w)
       else {
@@ -246,6 +258,7 @@ function appear(it, [x, y], dt) {
     const col = it.where === 't' ? 40 : 124
     return lie(it, px(col), 0, 1)
   }
+  if (errand?.lifts) return lie(it, x, y, errand.way)
   lie(it, x, y, it.where === 't' ? (x > px(38) ? 1 : -1) : x > px(122) ? 1 : -1)
 }
 

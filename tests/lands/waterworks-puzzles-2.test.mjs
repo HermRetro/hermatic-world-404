@@ -236,3 +236,48 @@ test('In warm steam a finger writes on the long mirror while she stands before i
   assert.ok(w.kept(thing('steam-writing')))
   assert.ok(world.again().thing('steam-writing').at > 9)
 })
+
+test('Whoever floats in the full Nave and wants nothing is lifted to the Swallow Shelf', () => {
+  const kept = { b: 0, n: 3, w: 1, t: 2, newt: 'n' }
+  const world = stand(106, 60, { kept })
+  const { land, h, run, thing, w } = world
+  run('up', 3 * second)
+  const back = thing('newt-back')
+  // She wants to: a stroke now and then, and it stays away.
+  for (let n = 0; n < 5; n++) {
+    run('', 2 * second)
+    run(n % 2 ? 'left' : 'right', 20)
+  }
+  assert.equal(back.busy, false)
+  assert.ok(
+    run('', 40 * second, () => h.ground === back),
+    where(h) + ' ' + thing('newt').x0,
+  )
+  assert.ok(run('', 6 * second, () => w.kept(back)))
+  assert.ok(rowOf(h.y) <= 35, where(h))
+  run('left', 25)
+  run('left+jump', 40)
+  run('left', 40)
+  assert.ok(h.ground && rowOf(h.y) === 31, where(h))
+  // Then it sinks again, and nothing is left in the air.
+  run('', 8 * second)
+  assert.equal(back.up, 0)
+  assert.equal(land.kept.newt, 'n')
+})
+
+test('A newt that carries her leaves when the water does, and only the full Nave wakes it', () => {
+  const low = stand(106, 60, { kept: { b: 0, n: 2, w: 2, t: 2, newt: 'n' } })
+  low.run('up', 3 * second)
+  low.run('', 12 * second)
+  assert.equal(low.thing('newt-back').up, 0)
+  const world = stand(106, 60, { kept: { b: 0, n: 3, w: 1, t: 2, newt: 'n' } })
+  const { land, h, run, thing } = world
+  run('up', 3 * second)
+  const back = thing('newt-back')
+  assert.ok(run('', 40 * second, () => h.ground === back))
+  run('', second)
+  Object.assign(land.kept, { n: 2, w: 2 })
+  run('', 8 * second)
+  assert.equal(back.up, 0)
+  assert.ok(h.swimming, where(h))
+})
