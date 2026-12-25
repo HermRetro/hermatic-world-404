@@ -120,26 +120,6 @@ function rules(b, s, c, r) {
   }
 }
 
-// The wardrobe, shut. Something orange lies behind the keyhole.
-function wardrobe(b, s, c, r) {
-  if (c !== 31 || r !== 51) return
-  const x = s.x - 8
-  const chalk = '#d3cdc2'
-  const dim = '#5b5b66'
-  b.d('#0b0f22', x, s.y, 96, 80)
-  b.d(chalk, x, s.y, 98, 1)
-  b.d(dim, x, s.y + 5, 98, 1)
-  b.d(chalk, x, s.y + 80, 96, 1)
-  for (const u of [0, 47, 95]) b.d(chalk, x + u, s.y + (u === 47 ? 8 : 0), 1, u === 47 ? 68 : 80)
-  for (const u of [7, 54]) {
-    b.d(dim, x + u, s.y + 13, 34, 1)
-    b.d(dim, x + u, s.y + 70, 35, 1)
-    for (const a of [0, 34]) b.d(dim, x + u + a, s.y + 13, 1, 57)
-  }
-  b.d(chalk, x + 51, s.y + 40, 1, 7)
-  b.d('#ed965b', x + 44, s.y + 42, 1, 3)
-}
-
 function peg(b, s, c, r) {
   if (r !== 0 || !pegs.includes(inFront(c) ? c : opposite(c))) return
   const y = s.y + 1
@@ -172,7 +152,7 @@ function knob(b, s, c, r) {
   side('#d48a59', 5, 2, 4, 1)
 }
 
-const today = [wardrobe, window, corners, home, barrel, printing]
+const today = [window, corners, home, barrel, printing]
 
 function prints(b, spot, kinds, scene) {
   const c = spot.col - col0

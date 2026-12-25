@@ -235,3 +235,83 @@ test('The cloak stays in the land and at its hook, whatever becomes of her', () 
   run('', 60)
   assert.ok(h.ride && !land.state.cloak.on && !h.wears)
 })
+
+// ---- the Wardrobe
+
+const inside = (x) => x > left + 32 * 16 && x < left + 36 * 16
+
+test('Today the wardrobe does not open, and its keyhole shows what is in it', () => {
+  const { h, w, land, run, to, thing, put, row } = stand(40, 56)
+  const door = thing('side-door')
+  run('left', 180)
+  assert.ok(h.x > left + 36.9 * 16, 'its side is shut')
+  assert.equal(door.kind.prompt(door, w), 'Open')
+  run('use')
+  run('', 60)
+  assert.ok(door.shut && door.held)
+  assert.ok(w.time - land.state.wardrobe.pushed < 1, 'and in there something swings')
+  assert.equal(door.kind.prompt(door, w), 'Look')
+  run('use')
+  run('', 60)
+  assert.ok(door.shut && w.time - door.looked < 1)
+  run('down', 40)
+  run('down+use')
+  run('', 10)
+  assert.equal(door.knocks.length, 1, 'on her knees she knocks, as at every door')
+  to('right', 40)
+  assert.ok(door.looked < 0 && !w.found.has('page:crayon-8'))
+  // Over its top there is no way in either.
+  put(34, 51)
+  assert.equal(row(), 51)
+})
+
+test('On the old page its door stands open. Inside are a page and a mark, and from there it opens', () => {
+  const world = stand(42, 56, { gear: ['handheld'] })
+  const { h, w, run, thing, to, put } = world
+  run('use', 40)
+  assert.ok(h.old)
+  run('use+left', 1500, () => h.x < left + 34.6 * 16)
+  run('', 60)
+  assert.ok(inside(h.x) && !h.old)
+  assert.equal(thing('wardrobe').open, 1)
+  run('use')
+  assert.ok(w.found.has('page:crayon-8'))
+  run('', 60)
+  run('use')
+  run('', 200)
+  assert.ok(to('left', 32.5))
+  run('', 200)
+  assert.ok(w.kept(thing('last-mark')), 'one more stroke, as high as she is')
+  // Saved in here and loaded, she is still in here and the way out is the same.
+  world.again()
+  run('', 10)
+  assert.ok(inside(h.x) && thing('side-door').shut)
+  run('right', 200)
+  assert.ok(inside(h.x), 'it does not open by itself')
+  run('use')
+  run('', 30)
+  assert.ok(!thing('side-door').shut && w.kept(thing('wardrobe')))
+  assert.ok(to('right', 41))
+  world.again()
+  run('', 5)
+  put(41, 56)
+  assert.ok(to('left', 34), 'and now one simply walks in')
+  assert.ok(to('right', 41))
+})
+
+test('Wherever on the way in she takes the handheld down, she comes out of it', () => {
+  for (let goal = 37.4; goal > 34; goal -= 0.15) {
+    const { h, run } = stand(42, 56, { gear: ['handheld'] })
+    run('use', 40)
+    run('use+left', 1500, () => h.x < left + goal * 16)
+    run('', 90)
+    // Either she stands before it, or inside, or the doorway lets her go.
+    if (h.x < left + 36 * 16) {
+      run('right', 60)
+      run('use')
+      run('', 60)
+    }
+    run('right', 200)
+    assert.ok(h.x > left + 38 * 16, 'let go at column ' + goal)
+  }
+})

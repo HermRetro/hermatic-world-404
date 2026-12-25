@@ -7,6 +7,7 @@ import { puddles } from './parts/puddles.js'
 import { firstStep } from './puzzles/first-step.js'
 import { hooks } from './puzzles/hooks.js'
 import { stampKeeps } from './puzzles/stamp.js'
+import { theWardrobe } from './puzzles/wardrobe.js'
 import { back } from './rooms/back.js'
 import { front } from './rooms/front.js'
 import { nought } from './rooms/nought.js'
@@ -35,5 +36,5 @@ export default {
   sky: () => ({ rain: 0, snow: 0, fog: 0 }),
   ground: drawing.ground,
   step: drawing.step,
-  things: [passages, drawing.things, puddles, firstStep, stampKeeps, hooks],
+  things: [passages, drawing.things, puddles, firstStep, stampKeeps, hooks, theWardrobe],
 }

@@ -5,9 +5,13 @@ export const print = { w: 204, h: 62, dx: 10, dy: 9 }
 
 /**
  * Prints it with its upper left corner at `x, y`.
- * @param {{ ink: string, grey: string, paper: string }} tones
+ * @param {(tone: string, x: number, y: number, w?: number, h?: number) => void} d
+ * @param {number} x
+ * @param {number} y
+ * @param {{ ink: string, grey: string, paper: string }} tones its three tones
  */
-export function printed(d, x, y, { ink, grey, paper }) {
+export function printed(d, x, y, tones) {
+  const { ink, grey, paper } = tones
   const { w, h } = print
   d(ink, x, y, w, 1)
   d(ink, x, y + h - 1, w, 1)

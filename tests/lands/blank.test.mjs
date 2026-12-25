@@ -241,7 +241,7 @@ test('With the handheld she walks on the ruled lines and draws where today the S
 })
 
 test('The wardrobe can be entered on the old page, and left the same way', () => {
-  const { h, run, col } = stand(42, 56, { gear: ['handheld'] })
+  const { h, run, col } = stand(42, 56, { gear: ['handheld'], found: ['page:crayon-8'] })
   run('use', 40)
   run('use+left', 1500, () => h.x < left + 34.5 * 16)
   run('', 60)

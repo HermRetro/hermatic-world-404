@@ -57,6 +57,7 @@ export function hat(more) {
     kind: {
       ...kind,
       floorAt: { kind: 'boards', slip: 260 },
+      steps: 'paper',
       floor(it, x, w) {
         const u = Math.round(x) - it.x
         if (u < -half || u >= half || !lying(it, w)) return null

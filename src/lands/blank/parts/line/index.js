@@ -20,6 +20,7 @@ const reach = 3
 const foothold = {
   always: true,
   floorAt: { kind: 'boards', slip: slide, firm: true, hers: true },
+  steps: 'paper',
   start(it) {
     Object.assign(it, { on: null, next: {}, left: null })
     it.land.state.foot = it
@@ -113,6 +114,10 @@ function ink(it, w, h) {
   if (!line.draw(col, row, kind)) return
   threads.add(col, row, kind)
   wet.push({ col, row, kind, way, at: w.time })
+  // The pen: every second square is enough, and one hears whether it goes up or down.
+  if (col % 2) return
+  const tilt = tiltOf(kind, way)
+  w.noise('pencil-paper', h.x, h.y, { volume: 0.3, pitch: 1 - tilt * 0.15 + (row % 3) * 0.02 })
 }
 
 /** Decides where the line goes on to both sides of her. */
