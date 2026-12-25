@@ -2,7 +2,7 @@ import { warm } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../lighting/lights.js'
 import { looks } from '../../kit/parts/folk/index.js'
 import { leftOf, topOf } from '../../kit/tiles.js'
-import { between } from '../tower/times.js'
+import { beginning, between } from '../tower/times.js'
 import { chairs, laid, seats } from '../look/table.js'
 
 // The long table, and those who sat at it with Otis: Mrs D., the two from the bridge, and the clockmaker. They are only
@@ -55,8 +55,9 @@ const kind = {
         look.show(b.ctx, at.x, at.y, p, at.sits ? seats[n].dir : -1)
       }
     laid(b, x, y, now, w.reduced)
-    // Before the beginning everything is warmer.
-    if (now < 0) emit(b.ctx, x, y - 60, 220, warm, 0.7 * Math.min(1, -now))
+    // Before the beginning everything is warmer, and a little of it comes while she waits on the sixth chair.
+    const comes = now < 0 ? Math.min(1, 0.4 - now) : (0.4 * (it.land.state.waits ?? 0)) / 3
+    if (comes) emit(b.ctx, x, y - 60, 220, warm, 0.7 * comes)
   },
 }
 
@@ -71,16 +72,29 @@ const way = [
   [-8, 14.5, 74],
   [-2.6, 20.5, 74],
   [-1.9, 25, 74],
-  [-1.65, 27.2, 71, 14],
-  [-1.5, 28.6, 71],
-  [-1.25, 31, 68, 14],
-  [-1.15, 31, 68],
+  [-1.65, 27.2, 72, 10],
+  [-1.5, 28.6, 72],
+  [-1.25, 31, 69, 14],
+  [-1.15, 31, 69],
   [-0.9, 28.6, 66, 14],
   [0.7, 16.4, 66],
 ]
 // Out there stands a pier, and he goes round behind it.
 const pier = 18
 const gone = way.at(-1)[0]
+// He has lifted the bar of the west door, and at the beginning it falls shut behind him.
+const lifted = -0.9
+
+function westDoor(it, w, t) {
+  const door = (it.door ??= it.land.things.find((one) => one.name === 'west-door'))
+  if (w.kept(door)) return
+  const stands = t > lifted && t < beginning
+  if (stands === !door.shut) return
+  if (!stands && Math.abs(w.hero.x - door.x) < 26) return
+  door.shut = !stands
+  door.closing = !stands
+  door.fold = -1
+}
 
 /** Where he is at a time: column, row, and how far off the floor. */
 function stewardAt(t) {
@@ -101,6 +115,7 @@ const steward = {
     const before = it.x
     ;[it.x, it.y] = [leftOf(land.col0) + 16 * col, topOf(land.row0) + 16 * row - off]
     it.dir = t < -1.15 ? 1 : -1
+    westDoor(it, w, t)
     if (t > -2.6 && Math.floor(it.x / 40) !== Math.floor(before / 40))
       w.noise('glass', it.x, it.y - 20, { quiet: true })
   },

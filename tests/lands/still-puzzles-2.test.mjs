@@ -61,6 +61,29 @@ function start(col, row, t, more) {
       }
       run('', 8)
     },
+    /** Leaps to a column, with or without something on her head, steers there and stands. */
+    leap(goal, hold = 50) {
+      run('', 6)
+      const way = col0(h) < goal ? 'right' : 'left'
+      const back = way === 'right' ? 'left' : 'right'
+      for (let n = 0; n < 260 && !(n > 15 && h.ground); n++) {
+        const off = (goal - col0(h)) * (way === 'right' ? 1 : -1)
+        run(
+          [off > 0.3 ? way : off < -0.3 ? back : '', n < hold ? 'jump' : ''].filter(Boolean).join('+'),
+          1,
+        )
+      }
+      run('', 6)
+    },
+    /** Up from the hall to the belfry, where all the boards of all storeys meet. */
+    climbStairs() {
+      for (let n = 0; n < 30 && row0(h) > 24.5; n++) {
+        for (let i = 0; i < 80 && Math.abs(col0(h) - 44) > 0.12; i++)
+          run(col0(h) < 44 ? 'right' : 'left', 1)
+        all.leap(44)
+      }
+      return row0(h) < 24.5
+    },
     sitTo(goal, most = 6000) {
       run('', 20)
       const came = run('down', most, () => land.kept.t <= goal)
@@ -156,6 +179,32 @@ test('7: the light stays in her cable, and the tram wakes, goes while she walks,
   assert.ok(stop.colOf(stop.h) < 8.5, stop.where())
 })
 
+test('7: from the Lip she steps onto the passing roof, too late at first, and sits until the light is back', () => {
+  const world = start(121, 34, 26, { gear: ['cable'] })
+  const { h, run, t, thing, press, signal } = world
+  world.pace(27)
+  world.to(118.8)
+  world.leap(114)
+  assert.equal(h.ground?.name, 'belfry', world.where())
+  world.to(world.colOf(thing('rod')) + 0.3)
+  assert.equal(world.label(), 'Plug in', world.where())
+  world.pace(28.3)
+  press()
+  run('', 30)
+  assert.ok(!signal('spark'), world.where())
+  assert.ok(
+    run('down', 400, () => signal('spark')),
+    world.where(),
+  )
+  assert.ok(t() < 28 && t() > 27.2)
+  // She pulls it out again, and it is still in there when the storm is long over.
+  run('', 20)
+  press()
+  assert.ok(!world.w.gear.tools.cable.holds(thing('rod')), world.where())
+  world.pace(40)
+  assert.ok(signal('spark') && !signal('tram'))
+})
+
 test('7: a plug that sat there too early catches it all the same, one that came too late has nothing', () => {
   const early = start(107.5, 30, 26.4, { gear: ['cable'] })
   early.onTheRoof()
@@ -222,6 +271,26 @@ test('8: with column four given away the way is free, from the pit up to the cei
   run('use', 1)
   assert.ok(run('', 6000, () => thing('big').done))
   assert.ok(w.on(world.land, 'road/home-still'))
+})
+
+test('8: with column four in her pocket she stops under his slippers, gives it to him, and goes home', () => {
+  const world = start(33, 74, 30, { found: ['page:still-column-four'] })
+  const { h, w, land, run, thing, t } = world
+  world.leap(37.5)
+  assert.equal(h.ground?.name, 'mountain', world.where())
+  assert.ok(!world.sitTo(1, 3000))
+  assert.equal(land.state.stuck?.it.name, 'otis')
+  assert.ok(t() > 12.5, world.where())
+  run('', 20)
+  assert.equal(world.label(), 'Give')
+  world.press()
+  run('', 1500, () => w.paper)
+  world.press()
+  assert.ok(world.sitTo(1), world.where())
+  world.press()
+  assert.ok(run('', 6000, () => thing('big').done))
+  // What falls from now on is an empty square, and it falls as before.
+  assert.ok(thing('mountain').empty)
 })
 
 test('8: whatever of hers lies in the pit holds the mountain up, and can be had back', () => {
@@ -345,6 +414,55 @@ test('10: anything of hers in the seventh dent keeps the lightning, in every oth
     }
 })
 
+test('10: from the cellar to the attic, all of it with her own hands and feet', () => {
+  const world = start(47, 74, 24)
+  const { h, w, land, run, thing, t, where } = world
+  world.press()
+  assert.equal(w.carried, thing('barrel'))
+  // Over the mountain in its pit, up the boards, through the hall and out of the breach.
+  world.over(41)
+  world.leap(37)
+  world.leap(33)
+  world.to(29.2)
+  world.leap(29)
+  world.leap(31.4)
+  world.leap(34.4)
+  assert.ok(world.rowOf(h) < 66.1, where())
+  world.leap(41.5)
+  assert.ok(world.rowOf(h) < 66.1, where())
+  assert.ok(world.over(57), where())
+  world.sitTo(18.5)
+  // In the seventh dent, while the stone for it is still far up.
+  assert.ok(world.over(78.6), where())
+  run('down+use', 2)
+  run('', 40)
+  assert.equal(w.carried, null)
+  assert.ok(world.over(45), where())
+  assert.ok(world.sitTo(0), where())
+  assert.ok(world.climbStairs(), where())
+  world.over(world.colOf(thing('crank')) - 0.5)
+  run('use', 2000, () => t() >= 24)
+  run('right', 400, () => world.colOf(h) > 114.6)
+  run('right+jump', 50)
+  run('', 60, () => h.ground)
+  assert.ok(world.colOf(h) > 117, where())
+  world.pace(29)
+  assert.equal(land.state.stuck?.by, thing('barrel'), where())
+  world.to(119)
+  world.leap(114)
+  assert.equal(h.ground?.name, 'belfry', where())
+  world.to(world.colOf(thing('lightning')))
+  run('up', 900, () => world.rowOf(h) < 5.2)
+  run('left+jump', 60)
+  run('left', 20)
+  run('', 60)
+  assert.ok(Math.abs(world.rowOf(h) - 5) < 0.3, where())
+  world.to(102)
+  assert.equal(world.label(), 'Set up')
+  world.press()
+  assert.ok(w.kept(thing('model')))
+})
+
 test('10: up the light that stands she gets into the attic, and there sets seven towers upright', () => {
   const world = start(107, 31, 26.6)
   const { h, w, land, run, thing } = world
@@ -442,6 +560,51 @@ test('11: on the sixth chair the hand waits at the beginning and then goes on to
   assert.ok(land.kept.t < -7.98)
   run('', 60)
   assert.ok(t() < -7.98)
+})
+
+test('11: she brings the chair over the rug, and whoever sits down right before it sits on it', () => {
+  const world = start(42, 35, 1)
+  const { h, w, run, thing, t } = world
+  assert.equal(world.onto(41.5, 35)?.name, 'supper')
+  w.gear.tools.carry.lift(thing('chair'))
+  run('', 40)
+  world.to(32)
+  assert.equal(world.label(), 'Place', world.where())
+  world.press()
+  assert.ok(world.signal('chair'))
+  assert.equal(h.ground?.name, 'supper')
+  // Beside it she only sits on the floor.
+  world.to(33.6)
+  run('down', 700)
+  assert.equal(t(), 0)
+  run('', 10)
+  world.to(32)
+  run('down', 1500, () => t() < -7.99)
+  assert.equal(h.ground?.name, 'sixth', world.where())
+  assert.ok(t() < -7.98, world.where())
+})
+
+test('11: the steward finds the west door open and it is barred behind him, unless she stands in it', () => {
+  const world = start(29, 66, -2)
+  const { h, w, run, thing, t } = world
+  const door = thing('west-door')
+  assert.ok(door.shut)
+  world.pace(-0.7)
+  run('', 30)
+  assert.ok(!door.shut, world.where())
+  world.pace(0.2)
+  run('', 60)
+  assert.ok(door.shut && !w.kept(door), world.where())
+  // Back again, and she goes through it herself.
+  const other = start(27.8, 66, -0.5)
+  other.run('', 10)
+  other.to(26.6, 60)
+  other.pace(0.3)
+  assert.ok(!other.thing('west-door').shut, other.where())
+  assert.ok(other.to(24, 200), other.where())
+  other.run('', 60)
+  assert.ok(other.thing('west-door').shut)
+  assert.ok(t() > 0 && h.ground)
 })
 
 test('11: anywhere else the beginning is the beginning', () => {
@@ -551,6 +714,9 @@ test('Wherever she drops the chair, and whatever T does with it, it stays in the
     assert.ok(!w.plane.filled(Math.round(chair.x), chair.y - 10, chair.y - 4), where() + ' in rock')
     world.to(122.3)
     run('', 20)
-    assert.ok(run('down', 8000, () => Math.abs(chair.x - chair.homeX) < 1), where())
+    assert.ok(
+      run('down', 8000, () => Math.abs(chair.x - chair.homeX) < 1),
+      where(),
+    )
   }
 })

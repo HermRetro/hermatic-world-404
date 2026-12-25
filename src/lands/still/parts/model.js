@@ -1,5 +1,6 @@
 import { warm } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../lighting/lights.js'
+import { done } from '../../kit/parts/finds/done.js'
 
 // A small tower of wood that somebody has carved up here, with everything a tower has. It lies on its side. Set
 // upright, it stands for ten seconds, and so do the seven outside. In it a black and white speck goes about, and
@@ -37,8 +38,8 @@ const kind = {
   prompt: (it) => (it.land.state.whole > 0 ? null : 'Set up'),
   use(it, w) {
     it.land.state.whole = stands
-    w.keep(it)
     w.noise('wood', it.x, it.y)
+    done(w, it, { y: it.y - 20 })
     w.play(it, 4, { name: 'chime', up: 40, range: 300 })
     return 'operate'
   },
@@ -64,6 +65,7 @@ const kind = {
       b.d(rim, x - 5, y - 42, 10, 1)
       b.d(rim, x - 1, y - 47, 2, 5)
       emit(b.ctx, x, y - 20, 50, warm, 0.8)
+      if (w.kept(it)) candle(b, x, y - 2)
       speck(b, x + R(it.u), y - 1, h)
       return
     }
@@ -75,8 +77,17 @@ const kind = {
     for (const u of [-17, -4, 9]) b.d('#2f1f36', x + u, y - 16, 10, 12)
     b.d(dark, x + 20, y - 15, 5, 9)
     b.d(rim, x + 25, y - 11, 4, 1)
+    if (w.kept(it)) candle(b, x + 13, y - 4)
     speck(b, x + R(it.u * 2.4), y - 4, h)
   },
+}
+
+// Since it has stood once there is light in its lowest storey, and the hole in the roof of the cave is no longer dark.
+function candle(b, x, y) {
+  b.d(ink, x - 1, y - 4, 3, 4)
+  b.d(rim, x, y - 3, 1, 3)
+  b.d(light, x, y - 5, 1, 2)
+  emit(b.ctx, x, y - 6, 120, warm, 1)
 }
 
 // Black and white, two pixels wide. When she sits down it looks up.
