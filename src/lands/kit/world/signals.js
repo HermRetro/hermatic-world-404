@@ -31,11 +31,16 @@ export function signals(w) {
 
   // The posts and the rope of a ride know it as `ride`. What a kind of a land keeps under that name may be anything.
   const rootOf = (part) => {
-    const it = part.ride?.kind ? part.ride : part
+    const { ride } = part
+    const it = ride?.kind ? ride : part
     const holder = holderOf(it)
     return holder ? rootOf(holder) : it
   }
   const aboard = (it) => !!it.trip && it.trip === w.hero?.ride
+  const shows = ({ page, land, x, y }, old) => {
+    const now = w.plane.showing(land, x, y - 4, old)
+    return typeof page === 'string' ? page === now : [page].flat().includes(now)
+  }
 
   /**
    * Whether a thing is there for somebody who looks at today or, with `old`, through the handheld. One with
@@ -46,10 +51,12 @@ export function signals(w) {
    */
   w.here = (part, old = !!w.hero?.old) => {
     const it = rootOf(part)
+    const { era, page, only } = it
+    if (!era && !page && !only) return true
     if (aboard(it)) return true
-    if (it.era && (it.era === 'then') !== old) return false
-    if (it.only && !w.meets(it, it.only)) return false
-    return !it.page || [it.page].flat().includes(w.plane.showing(it.land, it.x, it.y - 4, old))
+    if (era && (era === 'then') !== old) return false
+    if (only && !w.meets(it, only)) return false
+    return !page || shows(it, old)
   }
 
   /** On which side of the handheld a thing is: `now`, `then`, `both`, or null where it is not there at all. */
@@ -68,8 +75,10 @@ export function signals(w) {
   w.live = (it, dt) => {
     const { kind } = it
     const here = !!w.sideOf(it)
-    if (!here && it.absent === false) kind.leave?.(it, w)
-    it.absent = !here
+    if (it.absent !== !here) {
+      if (!here && it.absent === false) kind.leave?.(it, w)
+      it.absent = !here
+    }
     if (here || kind.runsOn) kind.step?.(it, w, dt)
   }
 }
