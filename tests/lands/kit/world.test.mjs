@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readdirSync } from 'node:fs'
 import { inspect } from 'node:util'
-import { newGame } from '../../../src/game/index.js'
 import { lands as places } from '../../../src/lands/places.js'
+import { action, newGame, respawn } from '../../../src/game/index.js'
+import { ring } from '../../../src/lands/kit/parts/finds/rings.js'
+import { floorAt } from '../../../src/trails/atlas.js'
+import { look } from '../../helpers/look.js'
 import { at } from '../../../src/lands/kit/place.js'
 import { lands } from '../../../src/stream/rules.js'
 import { open } from '../../helpers/land.mjs'
@@ -119,3 +122,21 @@ test('What belongs to the world is asked for by its bare name', () => {
   w.set(land, 'item:key', false)
   assert.equal(w.on(land, 'item:key'), true, 'she never loses what she has found')
 })
+
+test('What is put over a pool stands in the air, and what stands in it in the water', () => {
+  const rows = plot.split('\n')
+  rows[14] = '..........a...bc........................'
+  rows[15] = '........~~~~~~~~~~~~....................'
+  rows[16] = '........~~~d~~ef~~~~....................'
+  const things = Object.fromEntries([...'abcdef'].map((one) => [one, { kind: {} }]))
+  const { w, land } = open(field('pool', { rooms: [{ at: [0, 0], map: rows.join('\n'), things }] }), {
+    x: -3200,
+    y: 700,
+  })
+  const wet = [...'abcdef'].map((one) => {
+    const it = land.things.find(({ name }) => name.endsWith('/' + one))
+    return w.plane.wet(it.homeX, land.top + (it.row - land.row0) * 16 + 8)
+  })
+  assert.deepEqual(wet, [false, false, false, true, true, true])
+})
+

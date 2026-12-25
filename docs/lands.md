@@ -81,7 +81,7 @@ One square is 16 px. A room is 40 by 20 squares, one screen, or a multiple of it
 | `^`         | thorn                        | winds her back                                                                       |
 | `*`         | solid nothing                | nothing of this land: whoever lies below answers, another land, the old road or rock |
 
-Letters and digits are things from the room's `things`. Their square is open and takes water, air or a hidden corner from its neighbours.
+Letters and digits are things from the room's `things`. Their square is open and takes water, air or a hidden corner from its neighbours, water never from below.
 
 `at(col, row, ...things)` from `kit/place.js` sets things down without a letter. Squares are counted from the land's upper left corner across all rooms, and a thing stands there as on a letter: on a floor whose first solid row is 30 it is at row 29. So a puzzle lies in one file and leaves the maps alone. `tools/lands/read.mjs` prints both ways of counting. A thing without `at` or letter has world `x` and `y`. `turned(map, quarters)` from `kit/tiles.js` turns a map.
 

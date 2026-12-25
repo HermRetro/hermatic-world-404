@@ -63,14 +63,16 @@ export function rowsOf(map) {
 }
 
 // A named square is open. It takes water, sky or a hidden corner from the
-// squares around it, so a room never has to say so twice.
+// squares around it, so a room never has to say so twice. Water does not rise
+// into it: what stands just over a pool stands in the air.
 function surroundings(bits, cols, rows, i) {
   const col = i % cols
   const near = []
   if (col) near.push(bits[i - 1])
   if (col + 1 < cols) near.push(bits[i + 1])
   if (i >= cols) near.push(bits[i - cols])
-  if (i < cols * (rows - 1)) near.push(bits[i + cols])
+  const under = i < cols * (rows - 1) ? bits[i + cols] : solid
+  if (!(under & solid)) near.push(under & ~water)
   const open = near.filter((b) => !(b & solid))
   return open.reduce((all, b) => all | (b & (water | air | hidden)), 0)
 }
