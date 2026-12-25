@@ -59,7 +59,11 @@ const kind = {
   },
   prompt: (it, w) => (pulls(it, w) ? (w.on(it.land, 'colour') ? 'Push' : 'Pull') : 'Turn'),
   use(it, w) {
-    if (!pulls(it, w)) return tune(it.land, w) ? 'operate' : undefined
+    if (!pulls(it, w)) {
+      if (!tune(it.land, w)) return
+      w.noise('key-ratchet', it.x + 14, it.y - 38, { volume: 0.7 })
+      return 'operate'
+    }
     w.set(it.land, 'colour', !w.on(it.land, 'colour'), true)
     w.noise('switch', it.x + 14, it.y - 38)
     return 'operate'

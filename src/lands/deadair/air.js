@@ -8,20 +8,23 @@ import { calmAt } from './places.js'
 export const sound = {
   // The hum of a set, and now and then another station.
   air: {
-    breath: [2600, 0.4, 0.007],
+    transmit: true,
     hum: [45, 0.03],
-    small: [
-      ['static', 9, 0.45],
-      ['radio-far', 17, 0.45],
-    ],
+    small: [['radio-far', 31, 0.22]],
     music: 1,
   },
   steps: { 1: 'snow', 2: 'wood', 3: 'metal', 4: 'snow', 5: 'grass', 6: 'wood', boards: 'metal' },
 }
 
-/** The rooms behind the noise have an air of their own, and the Dead Spot has none. */
+/** The rooms behind the noise have an air of their own, and only breathing crosses the Dead Spot. */
 export const airs = {
-  spot: 'hush',
+  spot: {
+    music: 0,
+    small: [
+      ['breath', 4.8, 0.48],
+      ['behind:breath', 13, 0.32],
+    ],
+  },
   // Valves that are warm, and somebody rewinding far away.
   interval: {
     breath: [220, 1.2, 0.012],
@@ -78,6 +81,7 @@ export function music(w, land) {
   const channel = channelOf(land.state)
   const { x, y } = w.hero
   const near = calmAt(x, y - 8)?.name
+  if (near === 'spot') return { mix: 0, room: 'wall' }
   const all = w.on(land, 'colour') ? whole : w.on(land, 'carrier') ? together : 0
   const mix = Object.fromEntries(parts.map((part, n) => [part, all || (n + 1 === channel ? alone : 0)]))
   // Behind the sets it comes through the wall, in the halls out of forty small loudspeakers.

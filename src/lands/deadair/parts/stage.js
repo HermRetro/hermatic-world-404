@@ -104,7 +104,10 @@ const stand = {
       dog?.lies &&
       Math.abs(dog.x - it.x) < half + long &&
       Math.abs(dog.y - it.y) < 10
-    if (nobody && !it.nobody) w.call('step', it.x, it.y, it, 160)
+    if (nobody && !it.nobody) {
+      w.call('step', it.x, it.y, it, 160)
+      w.noise('land', it.x, it.y, { material: 'wood', weight: 0.55, volume: 0.55, range: 160 })
+    }
     it.nobody = nobody
     it.waits = nobody ? it.waits + dt : 0
     if (it.waits > patience) opens(it, w)

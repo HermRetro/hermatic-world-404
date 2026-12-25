@@ -27,6 +27,7 @@ export function seat(options) {
       },
       prompt: (it, w) => (w.hero.ride ? null : 'Sit'),
       use(it, w, h) {
+        w.noise('creak', it.x, it.y - 12, { volume: 0.32 })
         it.sat = 0
         const trip = {
           land: it.land.id,

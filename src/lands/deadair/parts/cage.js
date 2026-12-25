@@ -41,7 +41,17 @@ function move(it, w, dt) {
   if (!way) return false
   it.v = Math.min(speed, (it.v ?? 0) + 160 * dt, 14 + Math.abs(gap) * 3)
   it.y = Math.abs(gap) <= it.v * dt ? it.goal : it.y + way * it.v * dt
-  if (it.y !== it.goal) return true
+  if (it.y !== it.goal) {
+    w.hold('motor', {
+      id: it.id,
+      pitch: -6 + it.v / 40,
+      gain: 0.22,
+      x: it.x,
+      y: it.y - tall,
+      range: 290,
+    })
+    return true
+  }
   it.v = 0
   w.call('bell', it.x, it.y - tall, it, 260)
   return false
