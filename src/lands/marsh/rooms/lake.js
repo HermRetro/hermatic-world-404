@@ -91,6 +91,8 @@ export const lake = [
   // The head of the Needle, and a chair on it that is seen from everywhere.
   {
     at: [4, 0],
+    // The rock at the back of the arch below carries it.
+    fine: ['island 16,14'],
     name: 'the top of the Needle',
     map: `
       ::::::::::::::::::::::::::::::::::::::::
