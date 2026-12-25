@@ -8,7 +8,6 @@ import { balloon, paddles, slide, zip } from '../kit/parts/rides/index.js'
 import { valve } from '../kit/parts/switches/valve.js'
 import { flagpole, platform } from '../kit/parts/travel/index.js'
 import { cable } from './parts/cable.js'
-import { fence } from './parts/fence.js'
 import { net } from './parts/net.js'
 
 const fires = [
@@ -37,7 +36,6 @@ const arrivals = [
 
 // What stands between the west and the nothing beyond it, and the door in the arch.
 const west = [
-  at(0, 39, fence({ id: 'fence', when: 'planks' })),
   at(39, 36, door({ id: 'arch', side: 'left' })),
   // At the end of the low way where there is room to stand up.
   at(82, 55, door({ id: 'boards', side: 'right', tall: 2 })),

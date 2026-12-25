@@ -121,3 +121,66 @@ test('once she has risen, the hold is reached by the rope from the warm room', (
   hold('', 1)
   assert.ok(floor(h) === 42 && h.ground, `stands in the hold, not on ${col(h)},${floor(h)}`)
 })
+
+/** Takes the line in West End and hoists it as bare as it is. */
+function bare({ w, h, thing, hold, land }) {
+  assert.ok(w.target(h)?.it === thing('line-west'), 'the line is in reach')
+  hold('use', 0.05)
+  hold('', 0.1)
+  hold('up', 0.05)
+  hold('', 1)
+  assert.ok(land.state.lines.west?.read.nothing, 'a line of no words flies')
+}
+
+test('Tibb lays the planks for whoever says nothing at all', () => {
+  const game = harbour([23, 33])
+  const { w, h, land, hold, thing, again } = game
+  const [tibb, fence] = [thing('tibb'), thing('fence')]
+  // Sitting beside him with nothing on the mast is only sitting.
+  hold('down', 6)
+  assert.ok(!tibb.eye && tibb.does === 'sleep')
+  hold('', 0.2)
+  bare(game)
+  assert.ok(tibb.eye, 'one eye')
+  // Standing about does not convince him, and a step is a word.
+  hold('', 6)
+  assert.ok(tibb.does === 'sleep' && tibb.trust === 1)
+  hold('left', 0.2)
+  hold('', 0.1)
+  assert.ok(!tibb.eye && tibb.trust === 0, 'he shuts it again')
+  hold('down', 3)
+  hold('right', 0.1)
+  hold('', 0.2)
+  assert.ok(tibb.does === 'sleep' && !w.on(land, 'planks'), 'too short')
+  assert.ok(hold('down', 7, () => tibb.does === 'rise'))
+  // From here on she may do what she likes.
+  hold('right', 0.5)
+  assert.ok(fence.kind.box(fence, w), 'the way is still shut')
+  hold('', 25)
+  assert.ok(w.on(land, 'planks') && fence.fallen.every((one) => one === 1))
+  hold('', 12)
+  assert.ok(tibb.does === 'rest')
+  const later = again([4, 40])
+  assert.ok(later.thing('tibb').does === 'rest')
+  later.hold('left', 3, () => col(later.h) < 0)
+  assert.ok(col(later.h) < 0, 'the way is open for good')
+})
+
+test('who has ink opens the door that somebody has drawn, and Tibb can still be woken', () => {
+  const none = harbour([3, 40])
+  assert.ok(none.w.target(none.h)?.it === none.thing('drawn-door'))
+  none.hold('use', 0.05)
+  none.hold('', 2)
+  none.hold('left', 2)
+  assert.ok(!none.w.on(none.land, 'inked') && col(none.h) >= 2)
+  const { w, h, land, hold, thing, again } = harbour([3, 40], [], { found: ['item:ink'] })
+  hold('use', 0.05)
+  hold('', 2)
+  assert.ok(w.on(land, 'inked') && !w.on(land, 'planks'))
+  hold('left', 3, () => col(h) < 0)
+  assert.ok(col(h) < 0, 'through the door')
+  const later = again([22, 33])
+  assert.ok(
+    later.w.on(later.land, 'inked') && later.thing('fence').kind.box(later.thing('fence'), later.w),
+  )
+})
