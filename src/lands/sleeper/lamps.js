@@ -13,7 +13,7 @@ const green = 0xb8e09a
 
 export const lamps = [
   hung('lantern', amber, 14, [15, 23], [34, 23]),
-  hung('lantern', rose, 16, [50, 21], [67, 24]),
+  hung('lantern', rose, 16, [50, 21], [67, 21]),
   hung('bulb', ice, 20, [87, 22], [110, 27]),
   hung('lantern', amber, 18, [126, 21], [138, 21]),
   hung('lantern', amber, 3, [180, 29]),
