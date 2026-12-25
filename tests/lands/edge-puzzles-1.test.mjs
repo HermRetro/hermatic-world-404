@@ -157,7 +157,13 @@ test('Each key plays its note once, and when all lie the lid opens and stays ope
   const { w, land, to, run, thing } = stand(48, 65)
   const notes = []
   const play = w.play
-  w.play = (it, note, how) => (how?.name === 'key' && notes.push(note), play(it, note, how))
+  w.play = (it, note, how) => {
+    if (how?.name === 'key') {
+      assert.equal(how.pitch, 0.25)
+      notes.push(note)
+    }
+    return play(it, note, how)
+  }
   to(70)
   run('', 240)
   assert.deepEqual(notes, [0, 1, 2, 3, 4, 5, 6, 7, 5, 8, 10])

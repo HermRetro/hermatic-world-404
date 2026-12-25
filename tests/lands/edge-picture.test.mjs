@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { voiceOf } from '../../src/lands/sound/voices.js'
 import { open } from '../helpers/land.mjs'
 import { setTime } from '../../src/nature/simulation.js'
 import { darkOf } from '../../src/lands/edge/look/evening.js'
@@ -181,4 +182,17 @@ test('It is evening at noon, and night from ten to five', () => {
   assert.equal(at(12), 0)
   assert.ok(at(23) > 0.4)
   assert.equal(at(5.5), 0)
+})
+
+test('The bell and the slabs leave no high ringing behind', () => {
+  const check = (voice, options) => {
+    for (const tone of voiceOf(voice, options))
+      if (tone.hz > 700) assert.ok(tone.duration < 1, voice + ' ' + tone.hz)
+  }
+  check('triangle', { note: 0 })
+  for (const list of Object.values(replies))
+    for (const [, , , voice, more] of list)
+      if (voice === 'triangle' || voice === 'glass-note') check(voice, more)
+  for (const base of Object.values(notes))
+    for (const step of [-5, 0, 2]) check('glass-note', { note: base + step, pitch: 0.25 })
 })

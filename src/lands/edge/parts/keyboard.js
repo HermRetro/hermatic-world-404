@@ -25,6 +25,7 @@ const chamber = (n) =>
 const chambers = Array.from({ length: turns }, (_, n) => chamber(n))
 // What it plays by itself once all of them lie.
 const closing = [5, 8, 10]
+const ivory = { name: 'key', sound: 'glass-note', pitch: 0.25, color: bone }
 // Keys that somebody has given up on swing back by themselves after so long, or a few of them would leave a gap
 // too wide to leap, with the bell on its far side.
 const patience = 5
@@ -45,7 +46,7 @@ const kind = {
   step(it, w, dt) {
     for (const [n, key] of it.keys.entries()) {
       const touched = key.mode === 'home' ? key.shaking > 0 : key.mode === 'flies'
-      if (touched && !it.rung[n]) w.play(key, n, { name: 'key', sound: 'glass-note', color: bone })
+      if (touched && !it.rung[n]) w.play(key, n, ivory)
       it.rung[n] = touched || (it.rung[n] && key.mode !== 'home')
     }
     if (it.ended === null && it.keys.every((key) => key.mode === 'lies') && done(w, it)) {
@@ -59,7 +60,7 @@ const kind = {
     }
     if (it.ended === null || it.ended >= closing.length) return
     if (w.time - it.solvedAt < 0.5 + 0.22 * it.ended) return
-    w.play(it, closing[it.ended++], { name: 'key', sound: 'glass-note', color: bone })
+    w.play(it, closing[it.ended++], ivory)
   },
   paint(it, b, w) {
     for (const [n, key] of it.keys.entries())
