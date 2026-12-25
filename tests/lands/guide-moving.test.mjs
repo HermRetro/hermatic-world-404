@@ -549,7 +549,7 @@ test('What the chapter shows is what is played here', () => {
 test('Every part of the chapter is where it says', async () => {
   for (const [, name, path] of text.matchAll(/^### `(\w+)`\n\n`(parts\/[\w/-]+\.js)`/gm)) {
     const module = await import(new URL('src/lands/kit/' + path, root))
-    assert.equal(typeof module[name === 'bob' ? 'swing' : name], 'function', name)
+    assert.equal(typeof module[name], 'function', name)
   }
 })
 

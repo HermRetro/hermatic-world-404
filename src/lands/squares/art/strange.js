@@ -1,4 +1,4 @@
-import { ink, plum, violet, rose, peach, cream } from '../../../../../art/brush.js'
+import { ink, plum, violet, rose, peach, cream } from '../../../art/brush.js'
 import { dots } from './print.js'
 
 // Pieces cut out of the lands behind the world, where nothing is quite what it was.

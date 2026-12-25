@@ -41,6 +41,17 @@ function elsewhere(view, g, dx, dy, weight) {
 // Afterwards it travels back to her instead of jumping.
 const back = (view, dt) => (view.far = Math.max(0, (view.far ?? 0) - dt * 900))
 
+// Turned over she stands on the other half of the picture. In the water, where she may turn again at any moment,
+// the picture waits for her to get out; then it goes over slowly and evenly.
+const turning = 1 / 2.5
+const middle = 17
+function sideOf(view, h, dt, snap) {
+  const goal = h.turned ? 1 : 0
+  if (snap || view.side === undefined) view.side = goal
+  else if (!h.swimming) view.side += clamp(goal - view.side, -dt * turning, dt * turning)
+  return view.side
+}
+
 // In the lands the ground lies in every direction, so she stands nearer the
 // middle of the view, and the camera waits until she has really left a floor.
 export function followLand(view, g, dt, { W, H }, reduce) {
@@ -50,14 +61,17 @@ export function followLand(view, g, dt, { W, H }, reduce) {
   const blend = (rate) => (snap ? 1 : 1 - Math.exp(-dt * rate))
   const lead = reduce ? 0 : h.vx * 0.22
   const target = h.x - W / 2 + lead
-  const base = Math.round(H * (h.turned ? 0.4 : 0.64))
+  // The middle of her body is where it was when she turns over, her feet are not.
+  const over = h.turned ? -middle : middle
+  const upright = Math.round(H * 0.64) - middle
+  const base = Math.round(lerp(upright, Math.round(H * 0.4) + middle, sideOf(view, h, dt, snap)))
   const glance = h.sit > 0.7 ? 34 : h.gazing > 0.4 ? -64 : 0
   const settled = h.ground || h.hold || h.swimming || h.ride
   const level = settled ? h.y : h.lastFloor
   view.warp = g.warp
   if (elsewhere(view, g, W / 2, H / 2, blend(5))) return
   view.x = lerp(view.x, target, blend(7))
-  view.y = lerp(view.y, level - base + glance, blend(settled ? 6 : 9))
+  view.y = lerp(view.y, level - over - base + glance, blend(settled ? 6 : 9))
   const slack = back(view, dt)
   view.x = clamp(view.x, h.x - W + 40 - slack, h.x - 40 + slack)
   view.y = clamp(view.y, h.y - H + 46 - slack, h.y - 62 + slack)

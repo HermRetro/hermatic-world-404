@@ -24,7 +24,9 @@ export const about = (it, w) =>
 
 const heightAt = (it, x, w) => {
   if (Math.abs(x - it.x) > it.w / 2) return null
-  return it.kind.floor(it, x, w) ?? null
+  const y = it.kind.floor(it, x, w)
+  // A height that is no number would never be reached: her fall through it would not end.
+  return Number.isFinite(y) ? y : null
 }
 
 /** Yields every floor that has a height in this column, for whoever is on this page. */

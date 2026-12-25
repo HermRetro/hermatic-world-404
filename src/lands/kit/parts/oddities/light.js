@@ -4,6 +4,7 @@ import { emit } from '../../../../lighting/lights.js'
 import { topOf } from '../../tiles.js'
 import { make, inside } from './shared.js'
 import { small } from './weather.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -12,7 +13,7 @@ const lantern = {
   start(it) {
     it.on = it.lit
   },
-  prompt: (it) => (it.on ? 'Put out' : 'Light'),
+  prompt: (it) => (it.on ? prompts.putOut : prompts.light),
   use(it) {
     it.on = !it.on
     return 'light'

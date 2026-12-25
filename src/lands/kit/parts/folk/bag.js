@@ -1,15 +1,11 @@
-// What Pim has in his bag for her: the further she has come round, the more. Sixteen people get a letter
-// from her hand, Cal and Wyn one between them. The last one is his own.
-const rounds = [
-  { after: 0, names: ['toma', 'fen', 'una', 'mott', 'ren', 'hob'] },
-  { after: 2, names: ['osa', 'ada', 'bram', 'ash', 'ori'] },
-  { after: 6, names: ['calwyn', 'luz', 'sol', 'arrow'] },
-  { after: 15, names: ['nell'] },
-  { after: 16, names: ['pim'] },
-]
+import { got } from '../../text/gained.js'
+
+// The postman's bag. Which letters there are, and when he has them, is in `w.rounds`: a list of
+// `{ after, names }`, handed in by whoever makes the world.
 
 /** The names of all letters he would give her now, in the order of his rounds: not in her bag, not sent. */
 export function bagOf(w) {
+  const { rounds } = w
   const names = rounds.flatMap((round) => round.names)
   const sent = names.filter((name) => w.found.has('sent:' + name)).length
   return rounds
@@ -22,5 +18,6 @@ export function bagOf(w) {
 export function handOver(w) {
   const names = bagOf(w)
   for (const name of names) w.found.add('letter:' + name)
+  got(w, ...names.map((name) => 'letter:' + name))
   return names
 }
