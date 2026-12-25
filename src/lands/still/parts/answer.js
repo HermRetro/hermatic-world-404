@@ -29,7 +29,7 @@ const kind = {
     it.lives?.(it, w, dt)
   },
   // What a riddle needs comes before what is only there.
-  first: () => -14,
+  first: () => -40,
   prompt: (it, w) => (it.says && present(it) && w.meets(it) && !it.busy?.(it, w) ? it.says : null),
   use(it, w, h) {
     it.touched = it.land.kept.t

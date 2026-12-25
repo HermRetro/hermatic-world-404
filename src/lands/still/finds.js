@@ -11,7 +11,7 @@ import { cloakroom } from './parts/hollow.js'
 import { longTable, ticks } from './parts/longtable.js'
 import { bouncer, coilOf, lookout, sweeper } from './parts/mole.js'
 import { boy, inLine, stalls } from './parts/town.js'
-import { guestList, sixthPlace } from './papers.js'
+import { columnThree, guestList, sixthPlace } from './papers.js'
 import { signs } from './texts.js'
 import { broken } from './tower/times.js'
 
@@ -41,6 +41,8 @@ const secrets = [
   // A door in the air, and what is behind it on the old page.
   at(26, 34, airDoor()),
   at(28, 34, guestList()),
+  // On the papers of every Tuesday, once it is Wednesday.
+  at(117, 65, { ...columnThree(), dx: 9, dy: -13 }),
 ]
 
 const girl = girlThen(/** @type {any} */ ({ id: 'girl:still', does: 'look', sits: true, dy: -13 }))
@@ -51,10 +53,10 @@ const longAgo = [
   at(31, 34, girl),
   at(33, 29, ticks(0)),
   at(29, 38, ticks(0)),
-  at(56, 65, sign({ text: signs.inn, look: 'board', era: 'then' })),
-  at(60, 65, stalls[0]),
-  at(68, 65, stalls[1]),
-  at(64, 65, boy()),
+  at(54, 65, sign({ text: signs.inn, look: 'board', era: 'then' })),
+  at(66, 65, stalls[0]),
+  at(72, 65, stalls[1]),
+  at(63, 65, boy()),
   [76, 78, 80, 82].map((col, n) => at(col, 65, inLine[n])),
   at(84, 65, sign({ text: signs.queue, look: 'board', era: 'then' })),
 ]

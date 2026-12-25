@@ -53,4 +53,27 @@ export default [
     at: [25, 74],
     gives: ['chair', 'cellar'],
   },
+  // What is hidden, and found by whoever thinks of the hour.
+  {
+    does: 'secret: while the bridge hangs, from it onto one dove and the next, and into their hole',
+    at: [16, 28],
+    gives: ['still/nest'],
+  },
+  {
+    does: 'secret: something of hers under the edge of the table, before the cup',
+    at: [34, 35],
+    gives: ['cup'],
+  },
+  {
+    does: 'secret: through the handheld over the old bridge into the old supper',
+    at: [30, 35],
+    needs: ['gear:handheld'],
+    gives: ['page:still-guests', 'girl:still'],
+  },
+  {
+    does: 'secret: the wall in which the rain leaves a tunnel',
+    at: [90, 66],
+    gives: ['still/cloakroom'],
+  },
+  { does: 'secret: below the lid that somebody lifts', at: [70, 74], gives: ['still/mole-spring'] },
 ]

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/still/index.js'
-import { doveAt } from '../../src/lands/still/parts/doves.js'
 
 // Who lives in the Still, what can be found there and what answers, played with her keys. Columns and rows are those of
 // the land, a row that of the floor she stands on.
@@ -101,18 +100,44 @@ test('The Watch Room: time leaves her alone there, and once the cushion ticks th
 })
 
 test('The doves: a bird that hangs is as firm as a stone, and there is a way over two of them to their nest', () => {
-  const game = start(16.5, 35, 5.4)
-  const { h, run, thing, t } = game
-  const dove = thing('dove-0')
-  assert.ok(dove)
-  game.set(doveAt(0, 5.6)[0], doveAt(0, 5.6)[1] - 0.2)
-  assert.ok(h.ground === dove, 'she stands on ' + h.ground?.name + ' ' + game.where())
-  run('', 120)
-  assert.ok(h.ground === dove)
-  assert.ok(t() < 7)
-  // In the hole.
-  game.set(17.3, 28)
-  game.to(15.6)
+  // While the bridge still hangs, and with nothing but her own legs.
+  for (const [col, t] of [
+    [19, 5.2],
+    [24, 5.8],
+  ]) {
+    const game = start(16, 35, t)
+    const { h, run, thing } = game
+    game.set(col, 35)
+    const leap = (goal) => {
+      run('', 2)
+      for (let n = 0; n < 260 && !(n > 15 && h.ground); n++) {
+        const off = goal() - game.col()
+        run(
+          [off > 0.3 ? 'right' : off < -0.3 ? 'left' : '', n < 48 ? 'jump' : '']
+            .filter(Boolean)
+            .join('+'),
+          1,
+        )
+      }
+      run('', 4)
+    }
+    for (const name of ['dove-0', 'dove-1']) {
+      const dove = thing(name)
+      leap(() => (dove.x - left) / 16)
+      assert.ok(h.ground === dove, name + ' ' + game.where())
+      // While she stands it hangs, and she could stand there all evening.
+      run('', 60)
+      assert.ok(h.ground === dove, name)
+    }
+    leap(() => 17.3)
+    assert.ok(Math.abs(game.row() - 28) < 0.1, game.where())
+    run('down+left', 200)
+    assert.ok(game.has('still/nest'), game.where())
+  }
+})
+
+test('The nest is kept: an egg first, a chick later, and an egg again when she winds it back', () => {
+  const game = start(16, 24, 30, { found: ['still/nest'] })
   assert.ok(game.has('still/nest'), game.where())
   reload(game)
   assert.ok(game.has('still/nest'))
@@ -163,7 +188,7 @@ test('The mole lifts his lid once in a fall, also with her on it, and in his bur
 })
 
 test('Behind the door in the air: over the old bridge into the old supper, with the list and the girl', () => {
-  const game = start(12, 35, 30, { gear: ['handheld'] })
+  const game = start(17, 35, 30, { gear: ['handheld'] })
   const { h, w, run, has } = game
   run('use', 40)
   assert.ok(h.old, 'the handheld is up')
@@ -209,4 +234,109 @@ test('The cat goes backwards through the evening and purrs where she is met', ()
   game.land.kept.t = 20
   game.run('', 5)
   assert.ok(Math.abs(cat.x - x) > 100)
+})
+
+// ---- what answers
+
+test('Everything small answers, also with reduced motion, at any time, and forgets when time goes back before it', () => {
+  const game = start(12, 24, 20)
+  const { w, land, h } = game
+  const small = land.things.filter((it) => it.says && it.times === 0 && it.touched === null)
+  assert.ok(small.length > 50, 'there are ' + small.length)
+  for (const calm of [false, true]) {
+    w.reduced = calm
+    for (const it of small) {
+      it.kind.use(it, w, h)
+      const { times } = it
+      assert.ok(times > 0 && it.touched === land.kept.t, it.name)
+      const { t } = land.kept
+      land.kept.t = t - 3
+      it.kind.step(it, w, 1 / 120)
+      assert.equal(it.touched, null, it.name)
+      land.kept.t = t
+    }
+  }
+})
+
+test('What she blows out burns again after a while, and what hangs in the air goes back when she sits', () => {
+  const game = start(45, 45, 3)
+  const { land, run, t } = game
+  game.set(30.4, 35)
+  assert.equal(game.label(), 'Blow')
+  game.press()
+  assert.ok(land.state.snuffed)
+  run('', 400)
+  assert.ok(land.state.snuffed, 'nothing goes on while she stands')
+  const came = t()
+  assert.ok(game.sitTo(came - 1))
+  assert.ok(!land.state.snuffed)
+})
+
+// ---- the same things in the save, and on another day
+
+test('Leaving in the middle: whoever looks into the land again finds the cup, the nest, the papers and Otis as they are', () => {
+  const found = [
+    'still/nest',
+    'on:still/cup',
+    'on:still/sheet',
+    'page:still-cushion',
+    'girl:still',
+    'still/cloakroom',
+  ]
+  const game = start(117.6, 66, 38, { found })
+  const { land, w, thing } = game
+  assert.ok(land.state.fireside)
+  assert.equal(game.label(), 'Read')
+  reload(game)
+  for (const name of found) assert.ok(game.has(name), name)
+  assert.ok(land.state.fireside)
+  // Now the cat knows a better way through her evening.
+  const cat = thing('cat')
+  game.run('', 10)
+  land.kept.t = 5
+  game.run('', 5)
+  assert.ok(Math.abs((cat.x - left) / 16 - 34) < 1.5, 'the cat is at ' + (cat.x - left) / 16)
+  assert.ok(w.meets(cat))
+})
+
+test('Of what the cat does there is a tag, and she lies by the fire at the end of every fall', () => {
+  const game = start(125, 66, 39)
+  const cat = game.thing('cat')
+  assert.ok(cat.lies)
+  assert.ok(Math.abs((cat.x - left) / 16 - 123.7) < 0.2)
+})
+
+test('What is read once in the Watch Room and behind the door stays in the book', () => {
+  const game = start(3, 24, 9)
+  game.to(2.6)
+  game.press()
+  assert.ok(game.has('page:still-cushion'))
+  reload(game)
+  assert.ok(game.has('page:still-cushion'))
+})
+
+test('In the Watch Room nothing starts by itself, and it stops when time has run out', () => {
+  const game = start(3, 24, 39.4)
+  const { run, t, thing } = game
+  game.to(2.6)
+  run('down', 200)
+  assert.equal(t(), 39.4)
+  run('', 10)
+  game.press()
+  run('', 20)
+  if (game.w.reading) game.press()
+  run('down', 300)
+  assert.equal(t(), 40)
+  assert.ok(thing('cushion').ticks)
+})
+
+test('What saves the cup is not used up, and it is saved every time', () => {
+  const game = start(42, 35, 7)
+  game.put('chair', 34, 35)
+  assert.ok(game.pace(9))
+  assert.ok(game.signal('cup'))
+  assert.ok(!game.thing('chair').gone)
+  assert.ok(game.sitTo(6))
+  assert.ok(game.pace(9))
+  assert.ok(game.signal('cup'))
 })

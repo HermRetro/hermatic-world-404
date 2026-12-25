@@ -22,6 +22,16 @@ export const guestList = () =>
     lies: 'pinned',
     era: 'then',
   })
+// By the fire he leaves it lying about, and it can be read as often as she likes.
+export const columnThree = () =>
+  note({
+    id: 'still-column-three',
+    title: sheets.columnThree.title,
+    leaves: sheets.columnThree,
+    look: 'notice',
+    stays: true,
+    when: (w, it) => !!it.land.state.fireside,
+  })
 export const sixthPlace = () =>
   note({
     id: 'still-sixth-place',
