@@ -19,15 +19,20 @@ const lengthOf = (left) => 5 + Math.round((longest - 5) * Math.min(1, left / bur
 const strength = (left) => (left > 7 ? 1 : left > 2.6 ? 0.72 : 0.46)
 const glowOf = (left) => 60 + 30 * strength(left)
 
-function draw(b, x, y, left, t, still) {
+// `lean` is which way it leans in her hand, away from her hair; in the ground it stands.
+function draw(b, x, y, left, t, still, lean = 0) {
   const tall = lengthOf(left)
-  b.d(ink, x - 1, y - tall, 4, tall)
-  b.d('#6d3746', x, y - tall, 2, tall)
-  b.d(rose, x, y - tall, 1, tall)
+  const at = (up) => x + lean * Math.floor(up / 4)
+  for (let up = tall; up > 0; up -= 4) b.d(ink, at(up) - 1, y - up, 4, Math.min(4, up))
+  for (let up = tall; up > 0; up -= 4) {
+    const high = Math.min(4, up)
+    b.d('#6d3746', at(up), y - up, 2, high)
+    b.d(rose, at(up), y - up, 1, high)
+  }
   // The end that has been in the fire.
-  b.d('#2f2137', x, y - tall, 2, 4)
-  b.d('#ff8051', x, y - tall, 1, 2)
-  flame(b, x + 1, y - tall + 2, strength(left) * 0.62, still ? 0 : t)
+  b.d('#2f2137', at(tall), y - tall, 2, 4)
+  b.d('#ff8051', at(tall), y - tall, 1, 2)
+  flame(b, at(tall) + 1, y - tall + 2, strength(left) * 0.62, still ? 0 : t)
 }
 
 const fume = (w, x, y) => {
@@ -181,7 +186,7 @@ export function stick(w) {
     shine(b, t) {
       if (left <= 0 || !w.hero) return
       const { x, y } = fistOf(w.hero)
-      draw(b, x - 1, y + 4, left, t, w.reduced)
+      draw(b, x - 1, y + 4, left, t, w.reduced, w.hero.dir)
     },
 
     drop() {

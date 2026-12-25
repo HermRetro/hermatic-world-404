@@ -277,7 +277,7 @@ at(42, 53, life.fireflies({ id: 'fireflies', sets: 'glowing', at: [128, 10] })),
 
 Crawls along floors, up walls and along roofs, and carries her on its house. 18 by 14 px, a ledge she can jump onto; it carries her at once.
 
-`speed: 15` pixels a second, 2.6 times that to a tune; `way: 1` or `-1`; `hang` to begin under the roof. It turns back at an edge of a page and draws in for 1.3 s when frightened. Slow: not as the only way over more than ten squares.
+`speed: 15` pixels a second, 2.6 times that to a tune; `way: 1` or `-1`; `hang` to begin under the roof. It turns back at an edge of a page and draws in for 1.3 s when frightened. Slow: not as the only way over more than ten squares. `drawSnail(b, x, y, { dir, quarters, shy })` from `parts/creatures/snail.js` paints it alone, for a kind that goes a way of its own.
 
 ```js
 at(56, 55, life.snail({ id: 'snail' })),

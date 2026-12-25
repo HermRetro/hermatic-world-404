@@ -45,9 +45,10 @@ const acts = {
   carry: (p, at) => {
     const load = burdens[p.holds] ?? burdens.parcel
     const [x, y] = at(8, 8)
+    // On one small hand before the belly.
     return {
-      near: [4, 7, 8, 9],
-      far: [-2, 8, 5, 9],
+      near: [4, 7, 9, 10],
+      far: acts.walk(p).far,
       prop: (b) => load(b, x + 3, y),
     }
   },

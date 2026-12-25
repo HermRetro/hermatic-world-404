@@ -11,6 +11,7 @@ The tools stand in `tools/lands`. All of them take the name of a land, or `--ben
 | before a land is called finished               | `roam.mjs`, `whole.mjs`                | no              |
 | to go through a whole land, or the whole world | `through.mjs`, `tour.mjs`              | no              |
 | to see and hear it                             | `shoot.mjs`, `album.mjs`, `listen.mjs` | yes             |
+| to see where a land goes over into the next    | `borders.mjs`                          | yes             |
 | to play it like a stranger                     | `play/session.mjs`, `play/play.mjs`    | yes             |
 | to be sure that nothing flickers               | `flashes.mjs`                          | yes             |
 | to find floors on which nothing answers        | `barren.mjs`                           | no              |
@@ -29,7 +30,7 @@ node tools/lands/check.mjs burrows --quiet
 - the text: `size`, `sign`, `letter`, `overlap`, `grid`, `place`, `matter` (a sign or wall that `look` has no material for), `page` (a page that is drawn wrong, shown by nobody or asked for and never drawn), `text` (too long for its place, or asked of `texts.js` by a name it does not have)
 - the parts: `when` (it waits for something that is neither a signal, a list of them nor a function), `option` (no part and no thing knows it, or the world uses the name for something else, with the file and line and what was perhaps meant), `kind`, `id` (used twice, or missing where something is kept or can be read), `raise` and `broken` (it cannot be set down or drawn, for example with a `style` that does not exist), `signal` (waited for and never set, or the other way round), `sound` (a voice, a tune, an air or a sound that lasts which does not exist, with what was perhaps meant)
 - where they stand: `float` (no ground, wall or roof that holds it), `rock` (a letter in the rock), `crowd` (two in one place), `top` (a box that ends between two pixels, which carries nobody), `piece` (its window, its chains, its beginning), `under` (it hangs over a floor so low that she has to crawl under it or cannot pass), `today` (a door, a gate or a flap that is only there now, `era: 'now'`, while the old page is open in its place: whoever has the handheld walks through; draw its squares in `then`, or say that it is fine), `water` (a vessel that ends in the open), `ride` (an end in rock or over nothing)
-- the ground: `edge` (rooms and lands that do not meet), `island` (also a block alone at the lower edge, with nothing painted below it), `boards`, `low`, `gap`, `step` (natural ground one square above a built floor: it looks like a slope and is a wall), `thorns`, `shut`, `pocket`, `pit`, `empty`
+- the ground: `edge` (rooms and lands that do not meet), `island` (also a block alone at the lower edge, with nothing painted below it), `boards`, `low`, `gap`, `thorns`, `shut`, `pocket`, `pit`, `empty`
 
 It looks at the land as it is in the beginning: a piece that runs into something on its way is for the next tools. An option that another part would know is found, a wrong value only if the part refuses it. Of a name that code puts together from pieces, like `'call-' + side`, it knows the beginning or the end, and takes every signal for meant that fits. Posts, strings and walls that are only painted hold nothing for it: that is what `fine` is for, with a note of what holds the place.
 
@@ -109,11 +110,14 @@ node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:2
 node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 --area=-3280,644,-2000,1284
 node tools/lands/shoot.mjs out.png --bench pages --at=36100,6600 --change '{"channel":2}'
 node tools/lands/album.mjs folder burrows --hours 12,23
+node tools/lands/borders.mjs folder burrows --hours 12,23
 node tools/lands/papers.mjs out.png seam unfinished/jugs
 node tools/lands/listen.mjs out.png --land burrows --at=-3000,850 --keys "right:240 down:600"
 ```
 
 `shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). The land has lived for half a second before the first picture and the first key, so that its things are there; `--after 3` waits longer, for something that comes. `--at` is a place in the world or the id of a thing she is set down upon, `--at=raft`; with `--over` she begins turned over, under whatever is above that place.
+
+`borders.mjs` shows every way from one land into another from both sides, and both ends of every ride, nine to a sheet; with names only theirs, with `--single` each in full size. It needs both lands in one checkout. How two of them meet stands in [look and sound](parts/look-and-sound.md#where-two-lands-meet).
 
 Keys are held for so many steps, 120 a second, and tapped without a number: `down` drops her through boards, `down:90` sits her down, `down+use` lays a load at her feet. `right:@212` is held until she is in column 212 of the land, `:@gate` waits until this signal is on and `:@!gate` until it is off. `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet; `--keys "right:20 left:20"` are held just before, for a land that looks different while she walks. Both know `--size 390x844` (a phone) and, like `flashes.mjs`, how the land is when she comes:
 

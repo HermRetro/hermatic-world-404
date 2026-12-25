@@ -1,3 +1,4 @@
+import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { looks, sheet, shelf, bar, pilot } from '../movers/machinery.js'
 import { toward } from '../../numbers.js'
@@ -24,6 +25,8 @@ const clockFace = shelf((style) =>
     b.disk('#1a2140', 14, 14, 10)
   }),
 )
+
+const deepOf = (it) => R(3 * Math.min(1.3, it.pressed))
 
 const buttonKind = {
   always: true,
@@ -62,6 +65,8 @@ const buttonKind = {
     w.set(it.land, it.sets, false)
     w.noise('spring', it.x, it.y - 12)
   },
+  // The knob from above, on her side of it.
+  grip: (it, h) => [it.x + clamp(h.x - it.x, -4, 4), it.y - 13 + deepOf(it)],
   paint(it, b) {
     const { x, y, style } = it
     clockFace(style)(b.ctx, x - 14, y - 45)
@@ -77,7 +82,7 @@ const buttonKind = {
     bar(b, cream, cx, cy, cx + 6 * Math.sin(a), cy - 6 * Math.cos(a))
     b.d('#ff8a66', cx - 1, cy - 1, 3, 3)
     // The knob goes in under her hand and creeps out again.
-    const deep = R(3 * Math.min(1.3, it.pressed))
+    const deep = deepOf(it)
     b.d(ink, x - 6, y - 15, 13, 11)
     b.d('#6e3345', x - 5, y - 14, 11, 9)
     b.d(it.on ? '#a45658' : '#c75b55', x - 5, y - 14 + deep, 11, 8 - deep)

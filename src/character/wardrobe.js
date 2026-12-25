@@ -1,4 +1,5 @@
 import { cells, stamp, trace, K, W } from './cells.js'
+import { clamp } from './limbs.js'
 
 // What a land may dress her in, over every pose she has (see stances.js). Nothing of her own is drawn
 // anew: each garment hangs from her neck and hips, wherever the pose has them, and goes on in layers
@@ -25,7 +26,7 @@ const halfway = (list) => {
  * Neck, hips and hem of whatever she is doing.
  * @returns {[Point, Point, Point]}
  */
-function spineOf({ crownAt = [0, 0], legs, trunk, low = 0, sway = 0, stride }, long) {
+function spineOf({ crownAt = [0, 0], legs, trunk, low = 0, sway = 0, hem = 0 }, long) {
   const [dx, dy] = crownAt
   const flat = trunk === 'flat'
   /** @type {Point} */
@@ -35,8 +36,8 @@ function spineOf({ crownAt = [0, 0], legs, trunk, low = 0, sway = 0, stride }, l
   /** @type {Point} */
   const knees = legs.length ? halfway(legs.map((leg) => leg.path[1])) : [dx + 10, dy + 34]
   // On her way the hem trails behind. On the run it flaps, and is high enough to show her boots.
-  const flap = stride ? 1.5 + 1.5 * Math.sin((stride[1] / 4) * Math.PI) : Math.min(3, sway)
-  const [x, y] = along(hips, unit(hips, knees), stride ? long - 2 : long)
+  const flap = clamp(sway * 0.6 + hem, -3, 4)
+  const [x, y] = along(hips, unit(hips, knees), long - Math.min(2, Math.max(0, hem)))
   return [neck, hips, [x + flap, y]]
 }
 

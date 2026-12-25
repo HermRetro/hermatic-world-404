@@ -17,6 +17,7 @@ import {
   topOf,
 } from '../tiles.js'
 import { fringeOf, frayed, sound } from './fringe.js'
+import { jointOf } from './joint.js'
 import { grounds, lookOf } from './leaves.js'
 import { sealed } from './sealed.js'
 import { speck } from './raster.js'
@@ -62,52 +63,76 @@ const alike = (land, c) => {
   return repeats ? c % (repeats / size) : c
 }
 
-function* carve({ mask }, land, page, { list, numberOf }, x0, y0) {
-  const { cols, rows, owner, bits, stuff, lean } = page
+/**
+ * What a cell asks about its squares, by column and row of the land. Past its own edge a land carries on as it was,
+ * so doorways stay open; where a neighbour lies there, it is the neighbour's square that counts.
+ */
+function yard(land, page, { numberOf }, joint) {
+  const { cols, rows, owner, bits, stuff } = page
+  const own = (c, r) => {
+    const i = Math.max(0, Math.min(rows - 1, r)) * cols + Math.max(0, Math.min(cols - 1, c))
+    return { page, i, matter: numberOf(owner[i], stuff[i] || 1), bits: bits[i] }
+  }
+  if (!joint) return own
+  return (c, r) => {
+    if (c >= 0 && r >= 0 && c < cols && r < rows) return own(c, r)
+    const next = joint.square(land.col0 + c, land.row0 + r)
+    return next ? { ...next, bits: next.page.bits[next.i] } : own(c, r)
+  }
+}
+
+function* carve({ mask }, land, square, list, x0, y0) {
   const left = x0 - margin
   const top = y0 - margin
   const c0 = colOf(left) - land.col0
   const r0 = rowOf(top) - land.row0
   const span = Math.ceil(full / size) + 1
-  // Past its own edge a land carries on as it was, so doorways stay open.
-  const at = (c, r) => Math.max(0, Math.min(rows - 1, r)) * cols + Math.max(0, Math.min(cols - 1, c))
-  const isSolid = (i) => (bits[i] & solid) > 0
-  const kind = (i) => numberOf(owner[i], stuff[i] || 1)
+  const isSolid = (one) => (one.bits & solid) > 0
+  const floorOf = ({ page, i }) => page.floors.get(i)
+  const roofOf = ({ page, i }) => page.roofs.get(i)
   mask.fill(1)
   for (let r = r0; r < r0 + span; r++) {
     yield
     const y = topOf(land.row0 + r) - top
     for (let c = c0; c < c0 + span; c++) {
-      const i = at(c, r)
+      const it = square(c, r)
+      const { page, i, bits } = it
       const like = alike(land, c)
       const x = leftOf(land.col0 + c) - left
-      if (owner[i] < 0 || stuff[i] === nothing) {
+      if (page.owner[i] < 0 || page.stuff[i] === nothing) {
         for (let v = Math.max(0, y); v < Math.min(full, y + size); v++)
           mask.fill(foreign, v * full + Math.max(0, x), v * full + Math.min(full, x + size))
         continue
       }
-      const own = isSolid(i)
-      const matter = own ? kind(i) : 0
+      const [above, below, west1, east1] = [
+        square(c, r - 1),
+        square(c, r + 1),
+        square(c - 1, r),
+        square(c + 1, r),
+      ]
+      const lean = page.lean[i]
+      const own = isSolid(it)
+      const matter = own ? it.matter : 0
       const soft = own && (list[matter] ?? list[1]).soft
-      const floor = own ? page.floors.get(i) : undefined
-      const roof = own ? page.roofs.get(i) : undefined
-      const slope = !own && lean[i] ? page.floors.get(i) : undefined
-      const mound = own ? undefined : page.floors.get(at(c, r + 1))
-      const lip = own ? undefined : page.roofs.get(at(c, r - 1))
-      const open = !own && bits[i] & air ? sky : 0
+      const floor = own ? floorOf(it) : undefined
+      const roof = own ? roofOf(it) : undefined
+      const slope = !own && lean ? floorOf(it) : undefined
+      const mound = own ? undefined : floorOf(below)
+      const lip = own ? undefined : roofOf(above)
+      const open = !own && bits & air ? sky : 0
       // Where a square of rock is worn away, what lies beside it shows.
-      const past = (n) => (!isSolid(n) && bits[n] & air ? sky : 0)
-      const [over, under] = own ? [past(at(c, r - 1)), past(at(c, r + 1))] : [0, 0]
-      const [before, behind] = own ? [past(at(c - 1, r)), past(at(c + 1, r))] : [0, 0]
-      const west = soft && !isSolid(at(c - 1, r))
-      const east = soft && !isSolid(at(c + 1, r))
+      const past = (one) => (!isSolid(one) && one.bits & air ? sky : 0)
+      const [over, under] = own ? [past(above), past(below)] : [0, 0]
+      const [before, behind] = own ? [past(west1), past(east1)] : [0, 0]
+      const west = soft && !isSolid(west1)
+      const east = soft && !isSolid(east1)
       // Beside a step the slope has already filled part of the neighbour.
-      const westTo = west ? (page.floors.get(at(c - 1, r + 1))?.[size - 1] ?? Infinity) : 0
-      const eastTo = east ? (page.floors.get(at(c + 1, r + 1))?.[0] ?? Infinity) : 0
-      const westFrom = west ? (page.roofs.get(at(c - 1, r - 1))?.[size - 1] ?? -Infinity) : 0
-      const eastFrom = east ? (page.roofs.get(at(c + 1, r - 1))?.[0] ?? -Infinity) : 0
-      const cap = soft && !isSolid(at(c, r - 1))
-      const foot = soft && !isSolid(at(c, r + 1))
+      const westTo = west ? (floorOf(square(c - 1, r + 1))?.[size - 1] ?? Infinity) : 0
+      const eastTo = east ? (floorOf(square(c + 1, r + 1))?.[0] ?? Infinity) : 0
+      const westFrom = west ? (roofOf(square(c - 1, r - 1))?.[size - 1] ?? -Infinity) : 0
+      const eastFrom = east ? (roofOf(square(c + 1, r - 1))?.[0] ?? -Infinity) : 0
+      const cap = soft && !isSolid(above)
+      const foot = soft && !isSolid(below)
       const base = topOf(land.row0 + r)
       for (let u = 0; u < size; u++) {
         const px = x + u
@@ -135,10 +160,10 @@ function* carve({ mask }, land, page, { list, numberOf }, x0, y0) {
               if (west && u < bite && wy < westTo && wy >= westFrom) value = before
               else if (east && size - 1 - u < bite && wy < eastTo && wy >= eastFrom) value = behind
             }
-          } else if (slope ? v >= slope[u] - base : lean[i] && v >= (lean[i] > 0 ? size - u : u + 1)) {
-            value = kind(i)
-          } else if (v >= m) value = kind(at(c, r + 1))
-          else if (v < l) value = kind(at(c, r - 1))
+          } else if (slope ? v >= slope[u] - base : lean && v >= (lean > 0 ? size - u : u + 1)) {
+            value = it.matter
+          } else if (v >= m) value = below.matter
+          else if (v < l) value = above.matter
           mask[py * full + px] = value
         }
       }
@@ -174,7 +199,7 @@ function* measure({ mask, up, down, side }) {
 // next to it, a pixel weaker with every pixel. Only natural ground does that, what is built keeps its corners.
 // The worn face of a wall has little edges of its own, those stay where they are.
 const face = 8
-function* round({ mask, up, down, side }, { list }) {
+function* round({ mask, up, down, side }, list) {
   const soft = new Uint8Array(256)
   for (let m = 1; m < foreign; m++) soft[m] = (list[m] ?? list[1]).soft ? 1 : 0
   const from = (i) => soft[mask[i]] && side[i] >= face
@@ -259,7 +284,7 @@ function beside(mask, i, x, y) {
   return mask[i + along * full + across]
 }
 
-function* colour({ mask, up, down, side, gap }, land, { list }, x0, y0, image) {
+function* colour({ mask, up, down, side, gap }, land, list, joint, x0, y0, image) {
   const wall = wallOf(land, x0, y0)
   const out = new Uint32Array(image.data.buffer)
   const place = placing(land)
@@ -273,7 +298,19 @@ function* colour({ mask, up, down, side, gap }, land, { list }, x0, y0, image) {
       const g = ((y + margin) >> 1) * coarse
       for (let x = first; x < last; x++, i++) {
         const m = mask[i]
-        if (m >= foreign || (part.frays && frayed(part, x0 + x, wy))) continue
+        if (m === foreign || (part.frays && frayed(part, x0 + x, wy))) continue
+        const next = joint ? joint.looks(x0 + x, wy) : null
+        if (next) {
+          const along = next.border.upright ? wy : x0 + x
+          const near = along + 6 * Math.sin(along * 0.083) + 5 * speck(x0 + x, wy, 7)
+          const u = next.place(x0 + x, wy)
+          if (m === sky && !next.inside(x0 + x, wy)) continue
+          out[y * cell + x] = ground(m)
+            ? next.rock(near).tone(u, wy, up[i], down[i], side[i])
+            : next.wall(near).tone(u, wy, gap[g + ((x + margin) >> 1)])
+          continue
+        }
+        if (m === sky) continue
         const wx = place(x0 + x, wy)
         if (!m) {
           out[y * cell + x] = wall(x0 + x, wx, wy).tone(wx, wy, gap[g + ((x + margin) >> 1)])
@@ -367,12 +404,14 @@ export function* sitting(around, x0, y0, { page: name = 'now', old = false, cove
   const ctx = image.getContext('2d')
   const own = sheets()
   const matters = stuffs(land)
-  yield* carve(own, land, page, matters, x0, y0)
+  const joint = jointOf(around, x0 - margin, y0 - margin, x0 + cell + margin, y0 + cell + margin)
+  const list = joint ? joint.list(matters.list) : matters.list
+  yield* carve(own, land, yard(land, page, matters, joint), list, x0, y0)
   yield* measure(own)
-  yield* round(own, matters)
+  yield* round(own, list)
   yield* clearance(own)
   const data = ctx.createImageData(cell, cell)
-  yield* colour(own, land, matters, x0, y0, data)
+  yield* colour(own, land, list, joint, x0, y0, data)
   spare.push(own)
   yield
   ctx.putImageData(data, 0, 0)

@@ -71,7 +71,7 @@ export const places = [
   land('unfinished', 'The Unfinished', 13520, -1180, 6, 4, '#4a78d0'),
   land('samehill', 'Same Hill', -12240, -316, 6, 2, '#7d8cab'),
   land('thumbnail', 'The Thumbnail', -9680, -1916, 6, 4, '#a39a4a'),
-  land('deadair', 'Dead Air', 3120, -3516, 4, 5, '#8d939c'),
+  land('deadair', 'Dead Air', 3120, -3516, 5, 5, '#8d939c'),
   land('blank', 'Blank', -1360, -1916, 5, 3, '#e8e8e8'),
 ]
 
