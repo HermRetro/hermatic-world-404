@@ -2,7 +2,7 @@
 import { lands as places } from '../../../src/lands/places.js'
 import { wide, tall, size, leftOf, topOf, patchOf } from '../../../src/lands/kit/tiles.js'
 
-const signs = /^[.:,?#=%&@+\-_~|!$^*/\\[\]]$/
+const signs = /^[.:,?#=%&@+\-_~|!$;^*/\\[\]]$/
 const letter = /^[a-zA-Z0-9]$/
 const matter = { '#': 1, '/': 1, '\\': 1, '=': 2, '[': 2, ']': 2, '%': 3, '&': 4, '@': 5, '+': 6 }
 export const count = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many)
