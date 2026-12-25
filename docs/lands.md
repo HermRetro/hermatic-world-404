@@ -64,7 +64,7 @@ export const rooms = [
 ]
 ```
 
-A land is `{ id, at: [x, y], rooms, look, natural?, dark?, things?, start?(land, w), step?(land, w, dt) }`, exported as default from `<land>/index.js`. A land without rooms gives `bounds: [left, top, right, bottom]`.
+A land is `{ id, at: [x, y], rooms, look, natural?, sinks?, dark?, things?, start?(land, w), step?(land, w, dt) }`, exported as default from `<land>/index.js`. A land without rooms gives `bounds: [left, top, right, bottom]`. `sinks: true` is for a land in the sky: its rocks go on below the lowest row, where clouds hide them, and `check.mjs` does not call them adrift.
 
 `things` is for everything without a letter in a map, as a list that may hold lists. `at(col, row, ...things)` from `kit/place.js` sets things down by square, counted from the land's upper left corner across all its rooms: they stand there as they would on a letter in that square. So a puzzle can lie in one file of its own and leave the maps alone. `read.mjs` prints both ways of counting. Anything else in the list has world `x` and `y`.
 
