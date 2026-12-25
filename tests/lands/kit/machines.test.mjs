@@ -21,6 +21,7 @@ import { listener } from '../../../src/lands/kit/parts/tapes/listener.js'
 import { sings } from '../../../src/lands/kit/parts/tapes/sings.js'
 import { vessel } from '../../../src/lands/kit/parts/water/vessel.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
+import { reveal } from '../../../src/lands/kit/parts/machinery.js'
 
 const [left, top] = machines.at
 /** A spot in the bench: a square, counted from its upper left corner. */
@@ -236,6 +237,15 @@ test('A cord is pulled by hanging from it for a moment', () => {
   run('', 200)
   assert.ok(!h.hold && h.ground)
   assert.ok(on(game, 'sunk'), 'one jump is one pull')
+})
+
+test('The camera looks at what moves out of her sight, and leaves alone what is in sight or lands away', () => {
+  const looks = (away) => {
+    const { w, h } = start(5)
+    reveal(w, { x: h.x + away, y: h.y, h: 0 })
+    return w.gaze?.x === h.x + away
+  }
+  assert.deepEqual([100, 700, -1500, 2400].map(looks), [false, true, true, false])
 })
 
 test('A valve is turned by holding E, and back again', () => {

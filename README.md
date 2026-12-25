@@ -13,7 +13,7 @@ npm test
 npm run dev
 ```
 
-Open [the game](http://localhost:5174/404.html) or [the editor](http://localhost:5174/editor/). To run browser checks on another installed browser, use `BROWSER=firefox node --test tests/page/browser.test.mjs tests/tools/editor.test.mjs` or set `BROWSER=webkit`.
+Open [the game](http://localhost:5174/404.html) or [the editor](http://localhost:5174/editor/). To run the browser checks and tools in another installed browser, set `BROWSER=firefox` or `BROWSER=webkit`, as in `BROWSER=firefox node --test tests/page/browser.test.mjs`.
 
 The verified engine package in `vendor/` keeps ordinary builds independent of private GitHub access. To test an upgrade locally, run `npm run pin-engine` with the GitHub CLI signed in. It takes the latest stable engine release. Test and commit the archive and both package files together.
 
@@ -23,11 +23,12 @@ The default browser game draws the making of the world while the first scenes do
 
 Each build replaces `dist/`. Copy out the edition you want to keep before building another.
 
-- `npm run build:native` compiles the desktop player and packages World 4-04. Install stable Rust and a C compiler first. On Linux install pkg-config and the ALSA and udev development headers. On macOS install the Xcode Command Line Tools. On Linux run `dist/world-404` with `game.hpk` beside it. On macOS open the unsigned app bundle. The game runs locally without a browser or development server.
+- `npm run build:native` compiles the desktop player and packages World 4-04. Install stable Rust and a C compiler first. On Linux install pkg-config and the ALSA and udev development headers. On macOS install the Xcode Command Line Tools. The first build downloads V8, which runs the scripts, as a finished library of about 40 MB and needs Python 3 or curl for it. On Linux run `dist/world-404` with `game.hpk` beside it. On macOS open the unsigned app bundle. The game runs locally without a browser or development server.
 - `npm run test:native` builds the desktop edition and replays a circuit of all twelve voyage regions using the exported game. It checks the return route, a restored signal, a completed boat trial, the map and the surface memory budget. The replay leaves player saves alone.
 - `npm run build:portable` produces a single `dist/404.html` for offline play. Browser storage for local files varies, so use a hosted build or desktop app for longer adventures.
 - `npm run build:pwa` adds installable offline play when hosted over HTTPS or localhost. Open the game online first so its service worker can cache the files. `npm run build:webview` produces relative assets for an app shell that serves modules from a local origin.
 - `npm run build:wasm` uses the Rust traversal code for browser rides. Install the target with `rustup target add wasm32-unknown-unknown`. The default web build has matching JavaScript physics.
+- `npm run check:web -- portable` opens the edition that lies in `dist/` the way a player gets it, walks a little way and opens the map. Name the edition that was built: `web`, `wasm`, `portable`, `pwa` (which it opens once more without a network) or `webview`.
 
 ## Web export
 

@@ -28,14 +28,15 @@ function hole(radius) {
   return image
 }
 
-export function darkness(color = '#060917') {
+export function darkness() {
   let sheet, ink
   /**
    * @param {CanvasRenderingContext2D} ctx
    * @param {{ x: number, y: number, radius: number, power?: number }[]} lights in view coordinates
    * @param {number} depth 0 is daylight, 1 is a cave nobody lit
+   * @param {string} [color] what it is dark with, for a land whose nights are blue: `look.dark`
    */
-  return (ctx, lights, depth) => {
+  return (ctx, lights, depth, color = '#060917') => {
     if (depth < 0.03) return
     const { width, height } = ctx.canvas
     if (sheet?.width !== width || sheet.height !== height) {

@@ -595,6 +595,20 @@ test('A floor that rises into a roof goes on without her', () => {
   assert.equal(h.ground.kind, 'ground')
 })
 
+test('A floor whose height is no number holds nobody, and her fall goes on to the ground', () => {
+  for (const broken of [() => true, (x) => !Number.isInteger(x)]) {
+    const { w, h, land, run } = drop(110, 6)
+    const kind = { floor: (it, x) => (it.old && broken(x) ? NaN : it.y), floorAt: { slip: 60 } }
+    const it = w.add(land, slab({ x: h.x, y: h.y, kind }))
+    run('', 10)
+    assert.ok(h.ground === it)
+    it.old = true
+    run('right', 60)
+    run('left+down', 200)
+    assert.ok(h.ground && h.ground !== it)
+  }
+})
+
 test('Glass that turns coarse holds her', () => {
   const { h, land, run } = drop(166, 6)
   run('', 40)

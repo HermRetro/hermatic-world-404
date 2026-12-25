@@ -53,6 +53,12 @@ test('A near side that says so lies in the dark, any other is as bright as befor
   assert.equal(before({ shaded: () => false }).straight, 1)
 })
 
+test('It is as blue or brown there as the dark of the land', () => {
+  const night = (more) => before({ shaded: true }, { look: more }).sheets[0].drawn.at(-1)
+  assert.equal(night({}).getContext().fillStyle, '#060917')
+  assert.equal(night({ dark: '#1a2350' }).getContext().fillStyle, '#1a2350')
+})
+
 test('What a land draws before her can go through the dark, and whoever passes there does', () => {
   const mark = (ctx) => ctx.fillRect(at[0] + 100, at[1] + 100, 8, 8)
   const front = (ctx, { shade }) => shade(mark)
