@@ -75,12 +75,14 @@ function draw(it, { d }, front, w) {
     if (!front) d(ink, x0 + u, y - tall - 1, 1, 2)
     d(tones[1], x0 + u, y - tall, 1, tall)
     d(tones[0], x0 + u, y - tall, 1, front ? 1 : 3)
-    // Bundles that lean on one another, and the dark between them.
-    const fold = Math.floor((u + 6 * Math.sin(u * 0.4)) / 13)
-    const at = R(tall * (0.25 + 0.5 * speck(fold, front, 43)))
-    d(tones[2], x0 + u, y - at, 1, at)
-    if (speck(u, front, 44) < 0.22) d(tones[3], x0 + u, y - R(at * speck(u, 5, 45)), 1, R(at * 0.4))
-    if (speck(u, 7, 46) < 0.3) d(tones[0], x0 + u, y - R(tall * speck(u, 8, 47)), 1, 4)
+    // The dark at its foot, and layer upon layer of straws that hang down on both sides.
+    const foot = R(tall * (0.2 + 0.06 * Math.sin(u * 0.35)) + 3 * speck(u, front, 43))
+    d(tones[2], x0 + u, y - foot, 1, foot)
+    const hangs = Math.abs(u / it.w - 0.4) * 9
+    for (let v = 4 + ((u * 5) % 7) + R(hangs); v < tall - 4; v += 7 + R(4 * speck(u, v, 44))) {
+      const tone = speck(u, v, 45)
+      if (tone < 0.62) d(tones[tone < 0.16 ? 0 : tone < 0.42 ? 2 : 3], x0 + u, y - v, 1, 3)
+    }
     // Straws that stand out of it and sway.
     if (speck(u, front, 48) < 0.13) {
       const long = 4 + R(5 * speck(u, 9, 49))

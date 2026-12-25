@@ -7,14 +7,13 @@ import { glider as drawn } from '../look/terrace.js'
 const R = Math.round
 const S = Math.sin
 const [slow, fast] = [70, 168]
-// Its middle in the drawing, and where the second seat is, seen from its foot.
-const [mid, tall] = [60, 54]
+// Where the second seat is, seen from its foot.
 const seat = [14, -17]
 const goingHome = 260
 
 const dockOf = (it) => {
   const { x, y, w } = it.host
-  return [x - w / 2 + 18.5 * 16 + mid, y - 15]
+  return [x - w / 2 + 18.5 * 16, y - 15]
 }
 const placeOf = (it, name) =>
   name === 'house'
@@ -203,16 +202,16 @@ const kind = {
     const sways = it.at || w.reduced ? 0 : R(2 * S(t * 1.7))
     const bump = it.crew && it.at ? -Math.abs(S(it.bumps * 14)) * 5 * Math.max(0, 1 - it.bumps * 2) : 0
     const ctx = b.ctx
-    const [x, y] = [R(it.x), R(it.y + bump) - tall + sways + (it.at === 'house' ? 0 : 14)]
+    const [x, y] = [R(it.x), R(it.y + bump) + sways + (it.at === 'house' ? 0 : 14)]
     // On its trestles its tail is to the right, and it flies nose first.
     if (it.dir > 0 && it.at !== 'house') {
       ctx.save()
       ctx.translate(x, 0)
       ctx.scale(-1, 1)
-      drawn(ctx, -mid, y)
+      drawn(ctx, 0, y)
       ctx.restore()
-    } else drawn(ctx, x - mid, y)
-    if (it.crew) pilot(b, x + 18 * it.dir, y + 36, it.dir, w, t)
+    } else drawn(ctx, x, y)
+    if (it.crew) pilot(b, x + 18 * it.dir, y - 18, it.dir, w, t)
   },
 }
 

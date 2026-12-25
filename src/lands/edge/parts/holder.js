@@ -115,7 +115,8 @@ function catches(it, w, h) {
     her.y = y + dip + (goalY - y) * v
     her.vx = her.vy = 0
     own.stance = u > 0.12 && u < 0.7 ? 'sit' : 'stand'
-    Object.assign(it, { carries: Math.min(1, own.t * 2.5), at: [her.x, her.y] })
+    // It is where she is, or nobody would paint it there.
+    Object.assign(it, { carries: Math.min(1, own.t * 2.5), at: [her.x, her.y], x: her.x, y: her.y })
     if (u < 1) return
     ;[her.x, her.y] = [goalX, goalY]
     her.ride = null

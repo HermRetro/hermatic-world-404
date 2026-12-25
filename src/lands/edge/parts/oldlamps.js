@@ -31,7 +31,7 @@ const kind = {
     for (let col = it.from; col <= it.to; col += 4) {
       const x = it.land.left + col * 16 + 8
       const bright = it.bright.includes(col)
-      ;(bright ? warm : cold)(b.ctx, x - 10, y - 66)
+      ;(bright ? warm : cold)(b.ctx, x, y)
       if (!bright) {
         emit(b.ctx, x, y - 55, 40, 0xffe2b0, 0.35)
         continue

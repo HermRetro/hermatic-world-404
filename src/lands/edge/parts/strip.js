@@ -40,11 +40,11 @@ const kind = {
   paint(it, b) {
     const x0 = R(it.x - it.w / 2)
     const y = R(it.y)
-    mat(b.ctx, R(it.x) - 26, y - 4)
+    mat(b.ctx, R(it.x), y + 3)
     for (let n = 0; n < many; n++) {
       const x = x0 + 4 + R((n * (it.w - 12)) / (many - 1))
       const on = it.lit > n + 0.5
-      ;(on ? bright : dark)(b.ctx, x - 6, y - 19)
+      ;(on ? bright : dark)(b.ctx, x, y + 1)
       if (on) emit(b.ctx, x, y - 14, 46, 0xffcc87, 0.9)
     }
   },
