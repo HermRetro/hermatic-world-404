@@ -3,6 +3,7 @@ import { inFlower } from './bees.js'
 import { bellPuzzle, breath } from './bell.js'
 import { ridingOut } from './carousel.js'
 import { cloakroom } from './cloakroom.js'
+import { hiddenStreet } from './lower-ebb.js'
 import { tide } from './tide.js'
 import { highSeat, wheelPuzzle } from './wheel.js'
 
@@ -13,6 +14,7 @@ export const secondPuzzles = [
   wheelPuzzle,
   cloakroom,
   tide,
+  hiddenStreet,
   inFlower,
   highSeat,
   bandstand,

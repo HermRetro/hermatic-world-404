@@ -13,6 +13,7 @@ import { folk } from './people.js'
 import { pockets } from './pockets/index.js'
 import { puzzles } from './puzzles/index.js'
 import { rides } from './rides.js'
+import { wetPost } from './second-post.js'
 import { shore } from './shore.js'
 
 // The moles have dug on as far as the owl's hill. Whoever rings there once can come and go with their cart.
@@ -31,7 +32,18 @@ export default {
   // And how many of its notes the goat has eaten.
   // What the letterbox has swallowed and what lies in the nest, the roofs of the goat, and the stones that burn.
   // And which parts of the picture in the cabin she has seen painted, by their numbers.
-  fresh: { arrow: -1, seat: 0, goat: 0, posted: [], nest: '', roofs: 0, stones: 0, moon: 0, hung: [] },
+  fresh: {
+    arrow: -1,
+    seat: 0,
+    goat: 0,
+    posted: [],
+    nest: '',
+    roofs: 0,
+    stones: 0,
+    moon: 0,
+    hung: [],
+    deliveries: 0,
+  },
   things: [
     machinery,
     hearths,
@@ -49,5 +61,6 @@ export default {
     shore,
     puzzles,
     finds,
+    wetPost,
   ],
 }
