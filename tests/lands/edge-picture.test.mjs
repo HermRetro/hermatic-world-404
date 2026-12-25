@@ -196,3 +196,13 @@ test('The bell and the slabs leave no high ringing behind', () => {
   for (const base of Object.values(notes))
     for (const step of [-5, 0, 2]) check('glass-note', { note: base + step, pitch: 0.25 })
 })
+
+test('Only the paper and her own answers remain at the last square', () => {
+  const { w, land, h } = stand(228, 52)
+  assert.notEqual(land.def.music(w, land).wind, 0)
+  Object.assign(h, place(239, 52))
+  const end = land.def.music(w, land)
+  assert.equal(end.mix, 0)
+  assert.equal(end.wind, 0)
+  assert.ok(!land.def.sound.silent)
+})
