@@ -141,6 +141,17 @@ export function action(g) {
   return label ?? (g.wild ? lands().prompt(g) : null)
 }
 
+/** Which of Up and Down she has a use for beside E, for whoever plays with fingers. */
+export function pads(g) {
+  const { hero: h, wild, away, room } = g
+  if (away) return { up: away.zone.id === 'drowned', down: false }
+  if (room) return { up: false, down: false }
+  const busy = !!wild && (wild.gear.full() || wild.gear.has('umbrella') || !!h.hold)
+  // At an old door or device E does all that Down could.
+  const door = !g.land && outdoorAction(g, { use: true })
+  return { up: !!g.land || busy || !!(nearbyAccess(h) && h.ground.ascent), down: !!wild && !door }
+}
+
 // Resolve the prompt and its effect together. Directional controls can still
 // reach a side trail while Use enters an overlapping seasonal doorway.
 function outdoorAction(g, input) {
