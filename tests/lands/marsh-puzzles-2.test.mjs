@@ -323,3 +323,138 @@ test('Puzzle 11, the wrong way: getting up in time, hanging up twice, a night at
   run('', 60)
   sinkIn(world)
 })
+
+// ---- 12, the song of seven
+
+const lowTide = [2, 0, 4, 4, 0, 2, 0]
+/** The three gentlemen sing as they are poked. */
+function order({ run, land, w }, notes) {
+  for (const note of notes) {
+    const voice = land.things.find((it) => it.size && it.on !== undefined && it.note === note)
+    voice.kind.use(voice, w, w.hero)
+    run('', 60)
+  }
+}
+
+/** With the lantern of the yard to the stove, while the water is away. */
+function carryDown(world) {
+  const { h, run, w } = world
+  Object.assign(h, { x: X(244), y: Y(25), trail: [] })
+  run('', 60)
+  goTo(world, 246)
+  run('use', 2)
+  run('', 40)
+  assert.match(w.carried?.name ?? '', /yard-lantern/)
+  goTo(world, 234)
+  // Through the boards, and then down the steps of the bed.
+  for (let n = 0; n < 4 && rowOf(h) < 31; n++) {
+    run('down', 6)
+    run('', 60)
+  }
+  goTo(world, 216.5, { near: 4, ticks: 4000 })
+}
+function toStove(world) {
+  const { h, run } = world
+  for (let n = 0; n < 5 && rowOf(h) !== 54; n++) {
+    run('jump', 40)
+    run('right+jump', 14)
+    run('', 40)
+  }
+  assert.equal(rowOf(h), 54, 'she stands in the cabin')
+  goTo(world, 219)
+}
+
+test('Puzzle 12: the lake goes away, a flame gets to the stove, and the fair is lit for good', () => {
+  const world = stand(320, 28)
+  const { h, run, w, land, thing } = world
+  // The stand means nothing to them before they have sung it once.
+  run('use', 2)
+  run('', 600)
+  assert.ok(!w.on(land, 'low'))
+  order(world, lowTide)
+  run('', 200)
+  assert.equal(w.on(land, 'low'), true)
+  const from = w.time
+  assert.equal(thing('small').kind.prompt(thing('small'), w), null, 'nobody sings now')
+  run('', 800)
+  assert.equal(land.state.tide, 1)
+  assert.equal(w.levelAt(X(200), Y(50)), null)
+  carryDown(world)
+  assert.ok(w.time - from < 60, 'there is time: ' + (w.time - from))
+  toStove(world)
+  run('use', 2)
+  run('', 10)
+  assert.equal(w.on(land, 'fair'), true)
+  // The water comes back, and she and the fire in the cabin have air.
+  run('', 120 * 180)
+  assert.ok(!w.on(land, 'low'))
+  assert.equal(land.state.tide, 0)
+  assert.equal(rowOf(h), 54)
+  assert.equal(w.on(land, 'fair'), true)
+  assert.equal(thing('stove').lit, true)
+  const later = reload(world, { x: X(320), y: Y(28) })
+  later.run('', 60)
+  assert.equal(later.w.on(later.land, 'fair'), true)
+  assert.equal(later.thing('stove').lit, true)
+})
+
+test('Puzzle 12, the wrong way: wrong notes, a flame that drowns, and the frogs sing it again', () => {
+  const world = stand(320, 28)
+  const { h, run, w, land, thing } = world
+  const listeners = thing('listeners')
+  const heads = () => listeners.up.filter((up) => up > 0.5).length
+  order(world, lowTide.slice(0, 2))
+  assert.equal(heads(), 0)
+  order(world, [4])
+  assert.equal(heads(), 1)
+  order(world, [4])
+  assert.equal(heads(), 2)
+  order(world, [4])
+  assert.equal(heads(), 0, 'all of them duck')
+  run('', 900)
+  assert.ok(!w.on(land, 'low'))
+  order(world, lowTide)
+  run('', 200)
+  assert.equal(w.on(land, 'low'), true)
+  run('', 700)
+  // She stays too long at the bottom.
+  carryDown(world)
+  goTo(world, 206)
+  w.set(land, 'low', false)
+  run('', 120 * 15)
+  assert.equal(land.state.tide, 0)
+  assert.ok(rowOf(h) < 33, 'the water has carried her up softly: ' + rowOf(h))
+  // With her head over it the flame is dry. Down there it would not be.
+  run('down', 90)
+  assert.equal(thing('yard-lantern').lit, false)
+  // She lets go of it in the lake, and it is back in the yard, lit, by the time she comes there.
+  run('use', 2)
+  Object.assign(h, { x: X(320), y: Y(28), vx: 0, vy: 0, trail: [] })
+  run('', 1200)
+  const lantern = thing('yard-lantern')
+  assert.equal(Math.round(colOf(lantern)), 246)
+  assert.equal(lantern.lit, true)
+  // Once they have sung it, a knock on the stand is enough.
+  goTo(world, 320)
+  run('use', 2)
+  run('', 900)
+  assert.equal(w.on(land, 'low'), true)
+})
+
+test('While the lake is away the bell and the wheel come to no harm', () => {
+  const world = stand(194, 28)
+  const { run, w, land, thing } = world
+  w.sky.setHour(23)
+  run('', 900)
+  const it = thing('bell')
+  it.air = 4
+  run('', 240)
+  w.set(land, 'low', true)
+  run('', 1400)
+  assert.ok(rowOf(it) > 46 && rowOf(it) <= 58, 'the bell stands on the bed: ' + rowOf(it))
+  const { part } = thing('wheel')
+  assert.equal(part % 1, 0, 'the wheel waits')
+  w.set(land, 'low', false)
+  run('', 2400)
+  assert.notEqual(thing('wheel').part, part)
+})

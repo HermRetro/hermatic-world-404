@@ -135,17 +135,14 @@ function hook(it, b) {
   rope(b, x, it.beam + 3, y - 8, it.tip)
   b.d(ink, x - 3, y - 9, 7, 4)
   b.d('#978677', x - 2, y - 8, 5, 2)
-  for (const [tone, grow] of [
-    [ink, 1],
-    ['#c9b48c', 0],
-  ])
+  for (const grow of [1, 0])
     for (const [u, v, long, high] of [
       [0, -6, 2, 5],
       [0, -1, 2, 3],
       [-4, 1, 5, 2],
       [-5, -2, 2, 4],
     ])
-      b.d(tone, x + u - grow, y + v - grow, long + 2 * grow, high + 2 * grow)
+      b.d(grow ? ink : '#c9b48c', x + u - grow, y + v - grow, long + 2 * grow, high + 2 * grow)
   if (it.weed) {
     b.d('#44634f', x - 3, y + 3, 1, 7)
     b.d('#6f8a5e', x - 1, y + 3, 1, 11)
@@ -164,7 +161,7 @@ const pull = {
     it.pulled = -9
     measure(it)
   },
-  prompt(it) {
+  prompt(it, _w) {
     const bell = bellOf(it)
     return bell?.hung ? (bell.tongue ? 'Ring' : 'Pull') : null
   },

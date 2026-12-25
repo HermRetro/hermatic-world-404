@@ -19,7 +19,7 @@ const gentlemen = [
 ]
 
 /** Middle, Big, Small, Small, Big, Middle, Big: read from the lamps of the west, from the hill homeward. */
-const lowTide = [2, 0, 4, 4, 0, 2, 0]
+export const lowTide = [2, 0, 4, 4, 0, 2, 0]
 
 export const frogHall = [
   pads,

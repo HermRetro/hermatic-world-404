@@ -283,7 +283,7 @@ const seat = {
 }
 
 /** The wheel with its eight seats. `col`, `at` are column and row of its axle, `era: 'then'` the one of the old page. */
-export function wheel({ col, at, era, id }) {
+export function wheel({ col, at, id, era = undefined }) {
   const all = { col, at, free: true, x: 0, y: 0, ...(era && { era }) }
   return [
     { ...all, id, kind: hub, w: 2 * radius, h: 2 * radius },

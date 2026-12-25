@@ -10,12 +10,23 @@ const [shade, body, light, rim] = ['#0a1626', '#275562', '#3d7680', '#66a6a2']
 const [plum, faded] = ['#553f76', '#7d5a80']
 const bulb = '#8fc7b4'
 
-/** A wire with dead bulbs on it that hangs through between two points. */
-function garland(b, x0, y0, x1, y1, sag) {
+/** Every place on a wire that hangs through between two points. */
+function wire([x0, y0, x1, y1, sag]) {
   const n = Math.max(2, R(Math.abs(x1 - x0) / 3))
-  for (let i = 0; i <= n; i++) {
+  return Array.from({ length: n + 1 }, (_, i) => {
     const u = i / n
-    const [x, y] = [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + sag * 4 * u * (1 - u)]
+    return [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + sag * 4 * u * (1 - u)]
+  })
+}
+/** The two wires from the hub of the wheel to everything around. */
+const wires = (x, y) => [
+  [x - 34, y + 128, x - 214, y + 96, 34],
+  [x + 34, y + 128, x + 214, y + 98, 30],
+]
+
+/** Dead bulbs on it. */
+function garland(b, ends) {
+  for (const [i, [x, y]] of wire(ends).entries()) {
     b.d(light, x, y, 3, 1)
     if (i % 5 !== 2) continue
     b.d(shade, x - 1, y + 1, 4, 5)
@@ -101,7 +112,7 @@ function tower(b, x, y) {
 }
 
 /** A stall under a striped roof. Whoever sold here has let the shutter down. */
-const stall = (wide, lean) =>
+export const stall = (wide, lean) =>
   function (b, x, y) {
     const tall = 44
     for (const side of [-1, 1]) {
@@ -146,16 +157,37 @@ function pylon(b, x, y) {
   b.disk(faded, x, y, 9)
   b.disk(body, x, y, 5)
   b.d(rim, x - 6, y - 7, 9, 1)
-  garland(b, x - 34, y + 128, x - 214, y + 96, 34)
-  garland(b, x + 34, y + 128, x + 214, y + 98, 30)
+  for (const ends of wires(x, y)) garland(b, ends)
 }
 
-/** By column and row of the land. */
+/**
+ * Where bulbs hang in the fair: on the wires, along the first hill of the big dipper, round the roof of the
+ * tower and under those of the stalls. `far` is how far each is from `x, y`.
+ */
+export function strings(x, y, { left, top }) {
+  const place = ([col, row]) => [left + col * 16 + 8, top + row * 16]
+  const all = wires(...place([200, 41])).flatMap((ends) => wire(ends).filter((_, i) => i % 5 === 2))
+  const [dx, dy] = place([143, 34])
+  for (let n = 0; n <= 14; n++)
+    all.push([dx + (150 * n) / 14, dy + 34 - 96 * S((n / 14) * 1.9) + 62 * (n / 14) ** 2])
+  const [tx, ty] = place([185, 56])
+  for (let n = 0; n < 5; n++) all.push([tx + 26 - 22 + n * 11, ty - 209 + n])
+  for (let n = 0; n < 4; n++) all.push([tx + ((38 + n * 46) / 214) ** 1.4 * 26, ty - 33 - n * 46])
+  for (const [spot, wide, lean] of stalls)
+    for (let u = 6; u < wide; u += 13)
+      all.push([place(spot)[0] - wide / 2 + u + lean, place(spot)[1] - 38])
+  return all.map(([u, v]) => ({ x: R(u), y: R(v), far: Math.hypot(u - x, v - y) }))
+}
+/** @type {[[number, number], number, number][]} */
+const stalls = [
+  [[164, 56], 74, 5],
+  [[156, 45], 58, -3],
+]
+
+/** By column and row of the land. The stall over the mound between the wheel and the cabin moves: see mound.js. */
 export const fair = [
   { at: [143, 34], draw: dipper },
   { at: [185, 56], draw: tower },
   { at: [200, 41], draw: pylon },
-  { at: [164, 56], draw: stall(74, 5) },
-  { at: [208, 56], draw: stall(66, -7) },
-  { at: [156, 45], draw: stall(58, -3) },
+  ...stalls.map(([at, wide, lean]) => ({ at, draw: stall(wide, lean) })),
 ]

@@ -234,7 +234,7 @@ export const lake = [
   // The foot of the drowned Wheel, the ticket cabin, and the way in between the roots.
   {
     at: [5, 2],
-    // The ticket cabin stands on its stilts.
+    // The ticket cabin stands on its stilts. A step under the hole in its floor is for when there is no water.
     fine: ['island 14,6'],
     name: 'the wheel below',
     dark: below,
@@ -256,7 +256,7 @@ export const lake = [
       .............%%%..%%%%...###............
       .........................########......#
       .....######..............###############
-      ############....##.....#################
+      ############....__.....#################
       ########################################
       ########################################
     `,
