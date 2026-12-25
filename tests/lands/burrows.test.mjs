@@ -260,6 +260,17 @@ test('The rope in the shaft falls to its full length once she has come down on i
   assert.equal(rope.end, y(15))
 })
 
+test('At the top of a rope she stands in the open flap and walks on', () => {
+  const on = ['hatch', 'flap', 'bell'].map((name) => 'on:burrows/' + name)
+  for (const [c, from, floor] of [[146, 28, 15], [154, 45, 36], [52, 86, 76]]) {
+    const { h, run } = at(c, from, { found: on })
+    run('up', 900, () => h.ground && row(h) < floor + 0.1)
+    assert.ok(h.ground && row(h) === floor, c + ': ' + row(h))
+    run('right', 60)
+    assert.ok(col(h) > c + 1.5 && row(h) <= floor, c + ': ' + col(h) + ',' + row(h))
+  }
+}) // prettier-ignore
+
 test('Once he has turned over the way to the drop is free, and it stays so', () => {
   const { w, land, run } = at(141, 15)
   const open = () => !w.plane.filled(x(118), y(88), y(91))

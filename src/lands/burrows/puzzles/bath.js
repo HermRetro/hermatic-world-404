@@ -8,7 +8,8 @@ import { bathers, bathtub, fishpipe } from '../parts/bath.js'
 const main = 'waterworks/main'
 
 export const bath = [
-  at(66, 78, bathtub({ id: 'tub' })),
+  // Between it and the right bank there is just room for her to come up for air.
+  at(65, 78, bathtub({ id: 'tub', dx: 6 })),
   // Asleep. It does not hear her down there, however still she sits.
   at(66, 67, square({ art: 'burrows-2', trust: (w, it) => w.hero.y < it.y + 20 })),
   at(63, 66, fishpipe({ dy: 2 })),

@@ -33,7 +33,8 @@ export const worksPeople = [
   at(47, 43, busyMole({ does: 'sweeps', n: 4, range: 26 })),
   at(98, 49, busyMole({ does: 'paints', n: 2, dx: -4 })),
   at(112, 27, busyMole({ does: 'hammers', n: 6, face: -1 })),
-  // At the turning of the works, and on him, where the moss is watered on Thursdays.
+  // At the turning of the works, and on him, where the moss is watered on Thursdays. There it is level for as far as
+  // the mole goes, whichever way he lies.
   at(149, 27, busyMole({ does: 'sweeps', n: 7, range: 20 })),
-  { ...at(74, 89, busyMole({ does: 'waters', n: 3, range: 60 }))[0], him: true },
+  { ...at(75, 89, busyMole({ does: 'waters', n: 3, range: 30 }))[0], him: true },
 ]

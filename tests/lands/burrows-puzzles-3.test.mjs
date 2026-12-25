@@ -38,6 +38,19 @@ test('13: with the main open the tub carries her up to the shelf, and without it
   assert.ok(w.found.has('home:burrows-2'))
 })
 
+test('In the low water she comes up beside the tub, never for good under it', () => {
+  for (const keys of ['right', 'down+right']) {
+    const game = at(62, 74)
+    game.run('', 120)
+    game.run(keys, 200)
+    for (let i = 0; i < 4 && !(game.h.ground && row(game.h) < 74.1); i++) {
+      game.run('right+jump', 60)
+      game.run('', 10)
+    }
+    assert.ok(game.h.ground && row(game.h) < 74.1, keys + ' ' + col(game.h) + ',' + row(game.h))
+  }
+})
+
 test('13: she swims across the full bath both ways, and out of it', () => {
   const game = at(57, 73, { found: ['on:waterworks/main'] })
   const { h, run } = game
