@@ -34,12 +34,16 @@ const swapping = (it) => it.change >= 0
 
 const kind = {
   layer: 6,
-  start(it) {
+  start(it, w) {
     Object.assign(it, { flipped: false, change: -1, clock: 0, spoke: [-9, -9], next: 3, turn: 0 })
+    it.met = w.on(it.land, 'swimmer')
   },
   step(it, w, dt) {
     it.clock += dt
     const h = w.hero
+    // Somebody has shown them the way through. Now they are on the same side, and that is where they stay.
+    if (it.met) return chat(it, w)
+    if (w.on(it.land, 'swimmer')) meet(it, w)
     const inside =
       h.swimming && Math.abs(h.x - it.x) < it.w / 2 + 8 && h.y > it.skins[0] && h.y - 34 < it.skins[1]
     // Something goes past under them, to the other side.
@@ -62,7 +66,7 @@ const kind = {
   },
   paint(it, b, w, t) {
     for (const n of [0, 1]) {
-      const { x, y, right, turned } = duckAt(it, n)
+      const { x, y, right, turned } = it.met ? pairAt(it, n) : duckAt(it, n)
       const bob = w.reduced || swapping(it) ? 0 : R(0.8 * Math.sin(t * 1.7 + n * 2))
       const rows = it.clock - it.spoke[n] < 0.35 ? calling : floating
       const foot = R(y) + (turned ? 6 - bob : 3 + bob)
@@ -71,6 +75,30 @@ const kind = {
       else draw()
     }
   },
+}
+
+// The lower one comes up through the water and is as surprised as the other.
+function meet(it, w) {
+  it.met = true
+  it.came = it.clock
+  w.call('quack', it.x, it.skins[0], it, 260)
+  w.noise('splash', it.x, it.skins[0], { volume: 0.5 })
+}
+
+// Both at once, and none of them listens.
+function chat(it, w) {
+  if (it.clock < it.next) return
+  it.spoke = [it.clock, it.clock]
+  it.next = it.clock + 6
+  if (Math.hypot(w.hero.x - it.x, w.hero.y - it.skins[0]) < 320)
+    w.call('quack', it.x, it.skins[0], it, 150)
+}
+
+function pairAt(it, n) {
+  const u = it.came === undefined ? 1 : Math.min(1, (it.clock - it.came) / swap)
+  const from = n && u < 1 ? it.skins[1] : it.skins[0]
+  const x = it.x + 14 * Math.sin(it.clock * 0.3) + (n ? 9 : -9)
+  return { x, y: from + (it.skins[0] - from) * u * u, right: !n, turned: false }
 }
 
 // Where the one or the other is. One drifts left while the other drifts right.

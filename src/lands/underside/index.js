@@ -1,6 +1,8 @@
 import { withBackdrop } from '../kit/behind/index.js'
 import { behind } from './behind.js'
+import { finds } from './finds.js'
 import { furniture } from './furniture.js'
+import { life } from './life/index.js'
 import { look } from './look.js'
 import { passages } from './passages.js'
 import { puzzles } from './puzzles/index.js'
@@ -19,9 +21,10 @@ export default withBackdrop(
     look,
     sound,
     music,
-    things: [passages, furniture, puzzles, heard],
-    // Which of the heavy stones lie in the basket, one bit for each.
-    fresh: { stones: 0 },
+    things: [passages, furniture, puzzles, finds, life, heard],
+    // Which of the heavy stones lie in the basket, one bit for each; how many towers her castle has; and on which
+    // visit the girl of the old page has waved to her.
+    fresh: { stones: 0, towers: 0, waved: 0 },
     ground(land, w) {
       // Two of them keep the moon up by themselves.
       land.state.hoist = stonesIn(land) >= enough ? 1 : 0

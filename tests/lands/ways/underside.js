@@ -32,4 +32,18 @@ export default [
     gives: ['moon', 'tide', 'square:underside-2'],
   },
   { enters: 'puzzle 11: through the wall as the basket goes by', at: [90, 21], needs: ['moon'] },
+  { does: 'the tin swimmer, wound up', at: [35, 4], needs: ['item:key'], gives: ['swimmer'] },
+  { does: "Ren's mug, from the pond onto its ring", at: [29, 13], gives: ['mug'] },
+  {
+    does: 'the hair dryer, with a cable from one socket to the other',
+    at: [152, 13],
+    needs: ['gear:cable'],
+    gives: ['dryer'],
+  },
+  {
+    does: 'the girl under the boards of the old page',
+    at: [44, 49],
+    needs: ['gear:handheld'],
+    gives: ['girl:underside'],
+  },
 ]

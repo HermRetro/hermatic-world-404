@@ -1,6 +1,8 @@
 import { ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
+import { done } from '../../kit/parts/finds/done.js'
 import { links } from '../parts/hoist.js'
+import { seated } from '../parts/seat.js'
 import { size } from '../../kit/tiles.js'
 import { lone, twice } from './pair.js'
 
@@ -29,12 +31,31 @@ export const chair = {
   },
 }
 
+const steel = ['#171a34', '#565079', '#ed965b']
+const apart = 11
 const between = {
   layer: -4,
+  start: (it, w) => (it.parted = w.kept(it) ? 1 : 0),
+  // Whoever sits on the upper chair as well sees that it has been two lamps, back to back, one for each.
+  step(it, w, dt) {
+    if (it.parted === 1 || !seated(w.hero, 'chair-above')) return
+    it.parted = w.reduced ? 1 : Math.min(1, it.parted + dt * 0.7)
+    if (it.parted === 1) done(w, it)
+  },
   paint(it, b) {
     const [x, top, y] = [Math.round(it.x), Math.round(it.y - it.h), Math.round(it.y - it.h / 2)]
-    links(b, x, top, y - 9, ['#171a34', '#565079', '#ed965b'])
-    links(b, x, y + 9, Math.round(it.y), ['#171a34', '#565079', '#ed965b'])
+    links(b, x, top, Math.round(it.y), steel)
+    if (it.parted) {
+      const far = Math.round(apart * it.parted)
+      for (const s of [-1, 1]) {
+        b.d(ink, x - 5, y + s * far - 6, 11, 13)
+        b.d(wood[1], x - 4, y + s * (far + 4) - 1, 9, 3)
+        b.d('#ffcc87', x - 3, y + s * (far - 1) - 3, 7, 7)
+        b.d('#fff3bb', x - 1, y + s * (far - 1) - 2, 3, 4)
+        emit(b.ctx, x, y + s * far, 76, 0xffcc87, 0.9)
+      }
+      return
+    }
     // Both its ends are the upper one.
     b.d(ink, x - 6, y - 9, 13, 19)
     b.d(wood[1], x - 5, y - 9, 11, 3)
