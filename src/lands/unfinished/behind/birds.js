@@ -56,7 +56,7 @@ export const birds = (rest) => ({
         const [px, py] = [x + one.perch, y + sag(one.perch)]
         const [bx, by] = [R(fx + (px - fx) * g), R(fy + (py - fy) * g - 22 * S(g * Math.PI))]
         if (g === 1) sitting(b, bx, by, it.way, s.w.reduced ? 1 : (s.t * 0.21 + one.beat) % 1)
-        else flying(b, bx, by, Math.floor(s.t * (g ? 5 : 2.6) + one.beat * 2) % 2)
+        else flying(b, bx, by, Math.floor((s.w.reduced ? 0 : s.t * (g ? 5 : 2.6)) + one.beat * 2) % 2)
       }
     },
   },
