@@ -118,6 +118,12 @@ export function prober(w, land, gear, views, state, tally) {
 
   // What is on by itself, with nobody near.
   let always = []
+  // Wind and springs as they are once everything has come to rest. Trying something out begins the land anew, and
+  // then the air stands still.
+  let winds = []
+  const calm = () => {
+    for (const [it, how] of winds) Object.assign(it, how)
+  }
 
   /** Lets everything come to rest with these signals set, and notes where things are. */
   function settle(signals) {
@@ -139,6 +145,7 @@ export function prober(w, land, gear, views, state, tally) {
     for (const it of resting) rest(it)
     views.look()
     always = signalsOn()
+    winds = land.things.filter((it) => it.kind.push && !it.kind.lifts).map((it) => [it, { ...it }])
     return { poses, view: views.list.at, on: always }
   }
 
@@ -454,5 +461,5 @@ export function prober(w, land, gear, views, state, tally) {
     return [...on]
   }
 
-  return { settle, ready, lacks, handle, put, push, spots }
+  return { settle, calm, ready, lacks, handle, put, push, spots }
 }

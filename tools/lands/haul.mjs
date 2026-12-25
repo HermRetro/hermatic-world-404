@@ -109,6 +109,7 @@ export function hauling(w, land, { scene, probe, missing, walked, late, patience
     for (const node of from.slice(0, 6)) one.begin(node)
     const got = () =>
       list.map((it) => [it, one.nodes.find((node) => nextTo(node, it))]).filter(([, node]) => node)
+    probe.calm()
     const begun = spent()
     // All of it together takes at most six times that long.
     const until = begun + Math.min(patience, Math.max(0.2, 6 * patience - used))
