@@ -4,7 +4,7 @@ import { crouch, stature } from '../../body.js'
 import { sense } from '../../sense.js'
 import { boxFits, footOf } from '../../boxes.js'
 import { carries, sunk } from './ground.js'
-import { holderOf, rehome, replant, steady } from './holders.js'
+import { arrive, holderOf, rehome, replant, steady } from './holders.js'
 import { lent } from './lent.js'
 import { imageOf, shapeOf } from './pictures.js'
 import { count, heap, rejoin, restack } from './pile.js'
@@ -170,9 +170,7 @@ export function load({
       more.start?.(it, world)
     },
     step(it, world, dt) {
-      const ease = Math.max(0, 1 - dt * 16)
-      it.slipX *= ease
-      it.slipY *= ease
+      arrive(it, dt)
       it.loose += dt
       if (it.stuck) {
         // Something stands where it belongs. It waits until there is room again.

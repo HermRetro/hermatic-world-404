@@ -1,5 +1,5 @@
 import { emit } from '../../../../lighting/lights.js'
-import { aloft, keep } from './moment.js'
+import { inHerHand, keep } from './moment.js'
 import { overHer } from './find.js'
 import { known, skyTile } from './weathers.js'
 import { prompts } from '../../../words.js'
@@ -23,7 +23,8 @@ const patch = {
     emit(b.ctx, it.x, it.y - 8, 26, '#a5f3ee', 0.4)
   },
   near(it, b, w, t) {
-    if (it.taken !== null) aloft(it, b, w, (b, x, y) => skyTile(b, it.sky, x, y, w.reduced ? 0 : t), 16)
+    if (it.taken !== null)
+      inHerHand(it, b, w, (b, x, y) => skyTile(b, it.sky, x, y, w.reduced ? 0 : t), 16)
   },
 }
 

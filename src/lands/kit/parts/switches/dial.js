@@ -34,6 +34,8 @@ const drum = shelf((...faces) =>
   }),
 )
 
+const handleOf = (it) => R(Math.sin(it.at * Math.PI * 2) * 3)
+
 const dialKind = {
   start(it, w) {
     const { faces, right } = it
@@ -55,6 +57,8 @@ const dialKind = {
     it.at = toward(it.at, it.face, dt * 5.5)
     if (before !== it.face && it.at === it.face) w.noise('clank', it.x, it.y - 30)
   },
+  // The crank on her side; the axle goes through.
+  grip: (it, h) => [it.x + (h.x < it.x ? -18 : 18), it.y - 23 + handleOf(it)],
   paint(it, b, w) {
     const { x, y, faces } = it
     const n = faces.length
@@ -63,10 +67,12 @@ const dialKind = {
     b.d('#452b3e', x - 8, y - 38, 17, 1)
     b.d('#9b4c40', x - 8, y - 22, 17, 1)
     dialFrame(it.style)(b.ctx, x - 16, y - 46)
-    const handle = R(Math.sin(it.at * Math.PI * 2) * 3)
-    b.d(ink, x + 16, y - 33 + handle, 6, 5)
-    b.d('#ff8a66', x + 17, y - 32 + handle, 4, 3)
-    b.d(peach, x + 17, y - 32 + handle, 3, 1)
+    const v = y - 25 + handleOf(it)
+    for (const u of [x - 21, x + 16]) {
+      b.d(ink, u, v, 6, 5)
+      b.d('#ff8a66', u + 1, v + 1, 4, 3)
+      b.d(peach, u + 1, v + 1, 3, 1)
+    }
     if (it.sets && w.on(it.land, it.sets)) pilot(b, x, y - 8, true)
   },
 }
