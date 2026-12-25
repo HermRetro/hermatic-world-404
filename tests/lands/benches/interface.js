@@ -3,7 +3,7 @@ import { places } from '../../../src/lands/places.js'
 import { campfire } from '../../../src/lands/kit/parts/fire/campfire.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { door } from '../../../src/lands/kit/parts/gates/door.js'
-import { page } from '../../../src/lands/kit/parts/finds/page.js'
+import { note } from '../../../src/lands/kit/parts/notes/note.js'
 import { sign } from '../../../src/lands/kit/parts/notes/sign.js'
 import { square } from '../../../src/lands/kit/parts/squares/square.js'
 
@@ -23,7 +23,7 @@ const first = {
   ].join('\n'),
   things: {
     f: campfire({ id: 'fire-1' }),
-    n: page({ id: 'page:nell-1' }),
+    n: note({ id: 'page:nell-1', lies: 'leaning' }),
     s: sign({ text: 'Mind the step' }),
     q: square({ id: 'square-1', from: 'grass', home: 'gap-1' }),
     c: crate(),

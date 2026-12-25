@@ -5,9 +5,10 @@ import { emit } from '../../../../lighting/lights.js'
 import { act } from '../../../stance.js'
 import { depart, giveUp, uprightness } from './flight.js'
 import { faceOf, within } from './great-hole.js'
-import { outlook, seam } from './hole.js'
-import { greats } from './list.js'
+import { fill, outlook, seam } from './hole.js'
+import { complete, listed } from './listed.js'
 import { moonrise } from './moonrise.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const large = 80
@@ -17,7 +18,7 @@ const hover = 10
 
 function pictureOf(it) {
   if (it.image) return it.image
-  if (!it.face) return (it.image = faceOf(it.art))
+  if (!it.face) return (it.image = faceOf(it))
   it.image = canvas(large, large)
   it.face(brush(it.image.getContext('2d')), large, large)
   return it.image
@@ -71,6 +72,10 @@ const heavy = {
   reach: 14,
 
   start(it, w) {
+    if (it.art) {
+      const { home, to, speed, off, gap, sets, picture } = listed(w, 'great', it.art)
+      complete(it, { home, to, speed, off, gap, sets, picture })
+    }
     giveUp(it, w, w.hero ?? {})
     it.done = w.kept(it)
     it.at = -99
@@ -95,7 +100,7 @@ const heavy = {
   },
 
   mark: (it) => (it.trip || it.done ? null : 'left'),
-  prompt: (it) => (it.trip || it.done ? null : 'Sit on it'),
+  prompt: (it) => (it.trip || it.done ? null : prompts.sitOnIt),
   wants: (it, w) => heavy.prompt(it),
   use(it, w, h) {
     if (w.meets(it)) return depart(it, w, h)
@@ -148,9 +153,11 @@ function resting(it, b, w) {
   if (!it.own) return
   const [x, y] = [R(it.x) - 40, R(it.y) - large]
   if (it.face) b.ctx.drawImage(pictureOf(it), x, y)
-  else within(b.ctx, it.art, x, y, () => b.ctx.drawImage(pictureOf(it), x, y))
+  else within(b.ctx, it.gap, x, y, () => b.ctx.drawImage(pictureOf(it), x, y))
   if (w.time - it.at < 2.4) seam(it, b, w, x, y, large)
 }
+
+const near = (one, it) => Math.abs(one.x - it.x) < 8 && Math.abs(one.y - it.y) < 8
 
 function arrive(it, w) {
   if (it.rounds) {
@@ -164,6 +171,9 @@ function arrive(it, w) {
   if (it.home) Object.assign(it, it.home)
   w.keep(it)
   if (it.sets) w.set(it.land, it.sets, true, true)
+  // The hole its land has cut for it is closed now.
+  const hole = it.own && w.awake.find((one) => one.kind.hole && one.size === large && near(one, it))
+  if (hole && !hole.filled) fill(hole, w, 'big')
   w.event ??= 'square'
   w.shake = w.reduced ? 0 : 0.25
   w.noise('great-home', it.x, it.y - 40)
@@ -182,8 +192,8 @@ function arrive(it, w) {
  *
  *   b: big({ art: 'seam' })
  *
- * - `art` which of the eight, by its land. That gives its picture, its way, its speed, its hole and
- *   `road/home-<land>`, see list.js. Every one of the following replaces what the list says
+ * - `art` which of the eight, by its land. That gives its picture, its way, its speed, its hole and its
+ *   signal, see `w.squares`. Every one of the following replaces what the list says
  * - `to` the way, as `[x, y]` in world pixels of its middle; `home` `{ x, y }` the middle of the lower edge of
  *   the hole; `speed` in open sky or rock, past rooms it is never faster than 620; `sets` a signal for good
  * - `off` `{ x, y }` or `{ x, trail }`, where she steps down; otherwise the first ground below
@@ -195,12 +205,7 @@ function arrive(it, w) {
  * A land may move it before the ride by writing `it.x` and `it.y`. It sets off from wherever it is.
  */
 export function big({ art = null, ...own }) {
-  const known = art ? greats[art] : null
-  if (art && !known) throw Error('There is no great square ' + art + ' in squares/list.js')
-  const listed = known
-    ? { ...known, id: 'big', sets: 'road/home-' + art }
-    : { id: 'big', gap: [4, 0], speed: 900 }
-  const it = { kind: heavy, w: large, h: large, art, own: !!own.home, ...listed, ...own }
   if (!art && !own.face) throw Error('A great square without a name needs a face')
-  return it
+  const plain = art ? {} : { gap: [4, 0], speed: 900 }
+  return { kind: heavy, w: large, h: large, id: 'big', art, own: !!own.home, ...plain, ...own }
 }

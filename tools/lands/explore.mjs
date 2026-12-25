@@ -8,7 +8,7 @@
 //        [--gear umbrella,key]     what she has: handheld, cable, umbrella, key, fork, lens, ink, flag, or `all`
 //        [--on gate,flood]         signals that are set from the beginning
 //        [--shut]                  nothing she uses does anything: only what `--on` names is open
-//        [--seconds 100]           so long it may take at most
+//        [--seconds 200]           so long it may take at most
 //        [--picture out.png]       the land with everything she reached
 //        [--bench explore]         tests/lands/benches/explore.js
 //
@@ -41,9 +41,11 @@ export { report }
 /**
  * `found` is what she has done or found before, by its name in a save, and `also` are more places where she
  * comes in. `deeds` are what only somebody who thinks would do: `{ at: [col, row], needs, gives }`, see through.mjs.
+ * Whoever wants an answer although the time ran out asks for it with `partly`: then `ranOut` is set, and what was
+ * not reached or cannot be left may only not have been tried.
  * @param {any} def a land
  * @param {{ from?: string | number[], also?: number[][], gear?: string[], found?: string[], on?: string[],
- *   deeds?: any[], shut?: boolean, each?: boolean, seconds?: number }} options
+ *   deeds?: any[], shut?: boolean, each?: boolean, seconds?: number, partly?: boolean }} options
  */
 export function explore(
   def,
@@ -56,7 +58,8 @@ export function explore(
     deeds = [],
     shut = false,
     each = false,
-    seconds = 100,
+    seconds = 200,
+    partly = false,
   } = {},
 ) {
   const begun = spent()
@@ -358,10 +361,15 @@ export function explore(
     seek.wake(marks, opened)
     loads.wake(marks, opened)
   }
-  const ranOut = late()
   // Trying things out has moved them about.
   if (handled.size) arrange()
   const { lost, back } = homeward(seek, { count, late })(starts)
+  // Only now: the ways home take their time as well.
+  const ranOut = late()
+  if (ranOut && !partly)
+    throw Error(
+      def.id + ': ' + seconds + ' seconds were not enough to go everywhere, give it more (`seconds`)',
+    )
   views.show(null)
   return {
     def,
@@ -446,7 +454,7 @@ async function main() {
       gear: { type: 'string', default: '' },
       on: { type: 'string', default: '' },
       picture: { type: 'string' },
-      seconds: { type: 'string', default: '100' },
+      seconds: { type: 'string', default: '200' },
       shut: { type: 'boolean' },
     },
   })
@@ -461,6 +469,7 @@ async function main() {
     shut: values.shut,
     each: values.each,
     seconds: Number(values.seconds),
+    partly: true,
   })
   const [shut] = result.blocked
   if (shut) throw Error(def.id + ': she cannot stand at ' + shut.x + ',' + shut.y)

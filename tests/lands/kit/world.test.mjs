@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readdirSync } from 'node:fs'
 import { inspect } from 'node:util'
-import { newGame } from '../../../src/game/index.js'
 import { lands as places } from '../../../src/lands/places.js'
+import { action, newGame, respawn } from '../../../src/game/index.js'
+import { ring } from '../../../src/lands/kit/parts/finds/rings.js'
+import { floorAt } from '../../../src/trails/atlas.js'
+import { look } from '../../helpers/look.js'
 import { at } from '../../../src/lands/kit/place.js'
 import { lands } from '../../../src/stream/rules.js'
 import { open } from '../../helpers/land.mjs'
@@ -118,6 +121,65 @@ test('What belongs to the world is asked for by its bare name', () => {
   assert.equal(w.meets({ land }, ['item:key', 'lamp']), true)
   w.set(land, 'item:key', false)
   assert.equal(w.on(land, 'item:key'), true, 'she never loses what she has found')
+})
+
+test('What is put over a pool stands in the air, and what stands in it in the water', () => {
+  const rows = plot.split('\n')
+  rows[14] = '..........a...bc........................'
+  rows[15] = '........~~~~~~~~~~~~....................'
+  rows[16] = '........~~~d~~ef~~~~....................'
+  const things = Object.fromEntries([...'abcdef'].map((one) => [one, { kind: {} }]))
+  const { w, land } = open(field('pool', { rooms: [{ at: [0, 0], map: rows.join('\n'), things }] }), {
+    x: -3200,
+    y: 700,
+  })
+  const wet = [...'abcdef'].map((one) => {
+    const it = land.things.find(({ name }) => name.endsWith('/' + one))
+    return w.plane.wet(it.homeX, land.top + (it.row - land.row0) * 16 + 8)
+  })
+  assert.deepEqual(wet, [false, false, false, true, true, true])
+})
+
+test('On ground that no land has named no button does anything, and none throws', () => {
+  const left = 3008
+  const top = Math.floor((floorAt(3300, '') - 264) / 16) * 16 + 4
+  const map = Array.from({ length: 20 }, (_, r) =>
+    r === 8 ? '*'.repeat(8) + '='.repeat(20) + '*'.repeat(12) : '*'.repeat(40),
+  ).join('\n')
+  const def = { id: 'star', at: [left, top], look, rooms: [{ at: [0, 0], map }] }
+  const { g, h, run } = open(def, { x: left + 256, y: top + 112 })
+  run('', 60)
+  assert.deepEqual([g.land, h.ground.kind], [null, 'ground'])
+  assert.equal(action(g), null)
+  for (const key of ['use', 'up', 'down']) run(key, 2)
+  assert.equal(h.x, left + 256)
+})
+
+test('What came while playing and is gone again is forgotten, and no two have the same name', () => {
+  const { w, h, land, run } = open(field('tidy'), { x: -3000, y: 900 })
+  run('', 30)
+  const before = land.things.length
+  for (let i = 0; i < 300; i++) {
+    ring(w, land, h.x, h.y)
+    if (i % 30 === 29) run('', 130)
+  }
+  run('', 300)
+  assert.equal(land.things.length, before)
+  const [a, b] = [0, 1].map(() => w.add(land, { kind: {}, x: h.x, y: h.y }))
+  w.remove(a)
+  run('')
+  const c = w.add(land, { kind: {}, x: h.x, y: h.y })
+  assert.equal(new Set([a.id, b.id, c.id]).size, 3)
+  assert.equal(land.things.includes(a), false)
+  assert.equal(land.things.includes(b), true)
+})
+
+test('Sent back to the fire she has nothing open in her hands', () => {
+  const { g, w } = open(field('sheet'), { x: -3000, y: 900 })
+  w.read({ leaves: [{ text: 'One.' }] })
+  assert.ok(w.paper)
+  respawn(g)
+  assert.equal(w.paper, null)
 })
 
 test('What the camera looks at far away is awake as long as it does', () => {

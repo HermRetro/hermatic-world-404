@@ -3,6 +3,7 @@ import { brass, iron } from '../rides/art.js'
 import { attend, entry, send } from './car.js'
 import { balloon } from './balloon.js'
 import { opened } from './stops.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 const [wide, tall] = [28, 18]
@@ -43,7 +44,7 @@ const kind = {
   },
   prompt(it, w) {
     if (it.car || it.flown !== null || !has(w)) return null
-    return opened(w, entry(it, w)) ? 'Raise the flag' : null
+    return opened(w, entry(it, w)) ? prompts.raiseFlag : null
   },
   wants: (it, w) => kind.prompt(it, w),
   use(it, w) {

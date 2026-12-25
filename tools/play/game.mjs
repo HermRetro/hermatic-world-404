@@ -1,7 +1,7 @@
 // The whole game in a page whose clock stands still until keys are pressed. session.mjs keeps one open.
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
-import { chromium } from 'playwright-core'
+import { launch } from '../browser.mjs'
 import { arrive, holdClock } from '../../tests/helpers/site.mjs'
 import { newGame } from '../../src/game/index.js'
 import { saveProgress } from '../../src/game/progress.js'
@@ -73,7 +73,7 @@ function savedWith(found) {
   const kept = {}
   const g = newGame()
   g.country = { found }
-  saveProgress(g, { setItem: (name, text) => (kept[name] = text) })
+  saveProgress(g, { getItem: () => null, setItem: (name, text) => (kept[name] = text) })
   return kept
 }
 
@@ -92,7 +92,7 @@ export async function open({
   calm = false,
 } = {}) {
   const files = await pages()
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const browser = await launch()
   const reducedMotion = calm ? 'reduce' : 'no-preference'
   const page = await browser.newPage({ viewport, reducedMotion, serviceWorkers: 'block' })
   let problems = []

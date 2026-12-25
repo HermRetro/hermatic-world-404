@@ -3,6 +3,7 @@ import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import { keep } from '../../../src/lands/index.js'
 import bench, { bough, far } from '../benches/loads.js'
+import { chair } from '../../../src/lands/kit/parts/loads/chair.js'
 import { lantern } from '../../../src/lands/kit/parts/loads/lantern.js'
 import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
@@ -154,20 +155,19 @@ test('Boards and ledges hold nothing that falls up, and a lying load holds up an
   assert.equal(w.load(a), 2)
 })
 
-test('What sinks between two skins comes to rest where they meet', () => {
-  const { w, run, thing } = open(bench, at(18))
-  const it = thing('upright')
-  const middle = top + 9.5 * 16
-  Object.assign(it, { x: at(20).x, y: top + 6 * 16 })
+test('She is turned over only where there is room, if that is asked for', () => {
+  const { w, h, run } = open(bench, at(33))
   run('', 5)
-  let turns = 0
-  run('', 600, () => {
-    if (it.wet && w.turn(it, it.y - it.h / 2 > middle)) turns++
-    return false
-  })
-  assert.ok(it.midway)
-  assert.ok(turns <= 3, String(turns))
-  assert.ok(Math.abs(it.y - it.h / 2 - middle) < 3)
+  const from = [h.x, h.y]
+  assert.ok(w.turn(h, true, { room: true }))
+  assert.equal(from[1] - h.y, 34, 'she takes up the same room as before')
+  w.turn(h, false)
+  const [x, y] = [h.x, h.y]
+  const { filled } = w.plane
+  // She stands in a niche that is as high as she is, but only as long as she stands upright.
+  w.plane.filled = (u, a, b, ...more) => filled(u, a, b, ...more) || (h.turned && b > a)
+  assert.equal(w.turn(h, true, { room: true }), false)
+  assert.ok(!h.turned && h.x === x && h.y === y, 'and nothing of her has changed')
 })
 
 test('An animal lives on the ceiling as well', () => {
@@ -781,4 +781,21 @@ test('A lantern put away for good burns there when the game is loaded', () => {
   later.run('', 4)
   assert.ok(later.thing('shelf').has === later.thing('lantern'))
   assert.ok(later.thing('lantern').lit)
+})
+
+test('The seat of a chair carries her, and she can walk past it as well', () => {
+  const { h, w, land, run } = open(bench, at(2))
+  const it = w.add(land, { ...chair({ id: 'stool' }), ...at(5) })
+  run('', 30)
+  run('right', 200, () => h.x >= it.x)
+  assert.equal(h.y, floor)
+  run('jump', 30)
+  run('', 120)
+  assert.ok(h.ground === it)
+  assert.equal(h.y, it.y - 11)
+  run('', 60)
+  assert.ok(h.ground === it)
+  run('right', 30)
+  run('', 30)
+  assert.equal(h.y, floor)
 })
