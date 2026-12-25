@@ -13,7 +13,7 @@ import { homeward } from '../../tools/lands/homeward.mjs'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
 import { explore, report as tell } from '../../tools/lands/explore.mjs'
 import { shortcomings } from '../../tools/lands/through.mjs'
-import { counted } from '../../tools/lands/views.mjs'
+import { counted, viewer } from '../../tools/lands/views.mjs'
 import { stand, walker } from '../../tools/lands/walker.mjs'
 import { open } from '../../tools/lands/world.mjs'
 import ground from './benches/ground.js'
@@ -29,6 +29,28 @@ test('The counted ground is the same as the real one', () => {
     for (let y = raised.top; y < raised.bottom - 40; y += 5)
       for (const tall of [1, 13, 34])
         if (quick(x, y, y + tall) !== w.plane.filled(x, y, y + tall)) wrong++
+  assert.equal(wrong, 0)
+})
+
+test('Where two pages meet in the middle of a square, a view of it has the ground of both', () => {
+  // A tall case on one page, a low bank on the other.
+  const wall = map([20, 10, '######'], [20, 11, '######'], [20, 12, '######'], [20, 13, '######'])
+  const bank = map([20, 13, '######'])
+  const w = createWorld()
+  const raised = w.raise(
+    one(
+      wall,
+      {},
+      { pages: { wet: [{ at: [0, 0], map: bank }] } },
+      { page: (x) => (x >= 80000 + 20 * 16 + 3 ? 'wet' : 'now') },
+    ),
+  )
+  const { filled } = w.plane
+  const { now } = viewer(w, raised).look()
+  let wrong = 0
+  for (let x = raised.left + 18 * 16; x < raised.left + 28 * 16; x++)
+    for (let y = raised.top + 8 * 16; y < raised.top + 15 * 16; y++)
+      if (now.filled(x, y, y + 1) !== filled(x, y, y + 1)) wrong++
   assert.equal(wrong, 0)
 })
 
