@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
-import { check, circles, report } from '../../tools/lands/check.mjs'
 import { at } from '../../src/lands/kit/place.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
+import { look } from '../helpers/look.js'
+import { check, circles, report } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { blank, frame, loadAll, plansOf, ruled, whereIs } from '../../tools/lands/read.mjs'
 import { picture } from '../../tools/lands/picture.mjs'
@@ -343,6 +344,14 @@ test('The umbrella and the cable carry her over the gap, the handheld opens the 
   assert.deepEqual(names(explore(bench, { gear: ['handheld'] })), ['far'])
 })
 
+test('A stop of the moles is no hindrance to finding out where she can get', () => {
+  const halt = land([{ at: [0, 0], map: map() }], {
+    look,
+    things: [at(12, 17, moleStop({ stop: 'marsh' }))],
+  })
+  assert.deepEqual(names(explore(halt)), [])
+})
+
 // ---- somebody who does not know what anything is for
 
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
@@ -371,20 +380,4 @@ test('The random player says where she cannot get away', () => {
     lives.map(({ stuck }) => !!stuck),
     [true],
   )
-})
-
-test('The explorer knows the stops of the world, so a land may have one', () => {
-  const map = [...Array(20)].map((_, r) =>
-    r > 4 && r < 15 ? '#' + '.'.repeat(38) + '#' : '#'.repeat(40),
-  )
-  const things = [at(20, 14, moleStop({ stop: 'burrows', side: 1 }))]
-  const { land, missed } = explore({
-    id: 'bench',
-    at: [0, 4],
-    look: bench.look,
-    rooms: [{ at: [0, 0], map }],
-    things,
-  })
-  assert.ok(land.things.length > 0)
-  assert.equal(missed.length, 0)
 })
