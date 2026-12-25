@@ -18,7 +18,8 @@ function standing(w, land, room) {
   for (let away = 0; away < 320; away += 16)
     for (const x of [middle + away + 8, middle - away - 8])
       for (const y of heights(room)) if (stands(w, land, x, y)) return { x, y }
-  return { x: middle, y: (room.top + room.bottom) / 2 }
+  // Nothing but air: she would fall as soon as anything moves.
+  return { x: middle, y: (room.top + room.bottom) / 2, falls: true }
 }
 const heights = ({ top, bottom }) => {
   const all = []

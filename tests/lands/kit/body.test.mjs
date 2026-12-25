@@ -690,3 +690,26 @@ test('A number that is none stops her instead of the game', () => {
   run('right', 30)
   assert.ok(h.x >= x(20) && Number.isFinite(h.y))
 })
+
+test('Shut in on all sides she looks for a gap only now and then, and is out soon after there is one', () => {
+  let shut = true
+  const { w, h, run } = lane((c, r) => (r >= 20 ? '=' : '.'), { col: 30 })
+  run('', 10)
+  const { filled } = w.plane
+  let asked = 0
+  w.plane.filled = (...where) => {
+    asked++
+    return shut || filled(...where)
+  }
+  try {
+    run('', 1)
+    const once = asked
+    run('', 25)
+    assert.ok(asked < once * 1.6, asked + ' against ' + once)
+    shut = false
+    run('', 40)
+    assert.equal(h.ground.kind, 'ground')
+  } finally {
+    w.plane.filled = filled
+  }
+})
