@@ -94,5 +94,7 @@ export const look = {
     growth({ spikes: 0, roots: 0, stones: 0, roof: hung }),
   ],
   life: motion,
+  // So deep the light of a floor goes into this rock, and so far covered places have to be covered.
+  reach: 44,
   air: false,
 }

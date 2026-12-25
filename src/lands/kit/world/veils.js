@@ -2,8 +2,6 @@ import { size, colOf, rowOf, leftOf, topOf, hidden, solid } from '../tiles.js'
 
 // The light on an edge reaches this far into the rock behind it.
 const rim = 18
-// And in a land with deep edges as many squares.
-const deepest = 3
 
 // Corners of a land that are covered until she walks into them, as sets of squares.
 export function veilsOf(land, w) {
@@ -26,51 +24,48 @@ export function veilsOf(land, w) {
   return veils
 }
 
-/**
- * What the cover of a hidden place lies over, as rectangles: its squares, and the edge of the rock around
- * them. What is open beside it stays as it is, with everything that stands there.
- */
-export function coverOf(land, { cells }) {
-  const { bits, cols, rows } = land.sheet
-  const rects = []
-  for (const i of cells) {
-    const [c, r] = [i % cols, Math.floor(i / cols)]
-    const [x, y] = [leftOf(land.col0 + c), topOf(land.row0 + r)]
-    rects.push([x, y, size, size])
-    for (const dr of [-1, 0, 1])
-      for (const dc of [-1, 0, 1]) {
-        const beside = c + dc >= 0 && c + dc < cols && r + dr >= 0 && r + dr < rows
-        if (beside && !(bits[i + dr * cols + dc] & solid)) continue
-        rects.push([
-          dc < 0 ? x - rim : dc ? x + size : x,
-          dr < 0 ? y - rim : dr ? y + size : y,
-          dc ? rim : size,
-          dr ? rim : size,
-        ])
+/** Squares that look like rock while their place is covered: also a gap between two covered ones. */
+export function concealed({ cols, bits }, i) {
+  const of = (j) => (bits[j] & hidden) > 0
+  if (of(i)) return true
+  return !(bits[i] & solid) && ((of(i - 1) && of(i + 1)) || (of(i - cols) && of(i + cols)))
+}
+
+// The squares a cover lies over, and how far each is from the hidden place: the place itself, gaps in it, and
+// the rock around it as far as the light on its edges goes, which a look may say in `reach`.
+function squaresOf({ look, sheet }, cells) {
+  const { cols, rows, bits } = sheet
+  const far = Math.ceil((look?.reach ?? rim) / size)
+  const all = new Map()
+  for (const i of cells)
+    for (let r = -far; r <= far; r++)
+      for (let c = -far; c <= far; c++) {
+        const [col, row] = [(i % cols) + c, Math.floor(i / cols) + r]
+        const at = row * cols + col
+        const away = Math.max(Math.abs(r), Math.abs(c))
+        if (col < 0 || col >= cols || row < 0 || row >= rows) continue
+        if (!(bits[at] & solid) && !(away < 2 && concealed(sheet, at))) continue
+        if (away < (all.get(at) ?? Infinity)) all.set(at, away)
       }
-  }
-  return rects
+  return all
 }
 
 /**
- * The rock farther around a hidden place, which its light may reach in a land with deep edges. This part of the
- * cover lies under everything that stands there, since nothing but the rock itself could tell of the place.
+ * What the cover of a hidden place lies over, as rectangles: its squares, and the rock around them. What is
+ * open beside it stays as it is, with everything that stands there, and so does a place she has found.
  */
-export function rockAround(land, { cells }) {
-  const { bits, cols, rows } = land.sheet
-  const around = new Set()
-  for (const i of cells) {
-    const [c, r] = [i % cols, Math.floor(i / cols)]
-    for (let row = Math.max(0, r - deepest); row <= Math.min(rows - 1, r + deepest); row++)
-      for (let col = Math.max(0, c - deepest); col <= Math.min(cols - 1, c + deepest); col++)
-        if (bits[row * cols + col] & solid) around.add(row * cols + col)
+export function coverOf(land, veil) {
+  for (const v of land.veils) v.hides ??= squaresOf(land, v.cells)
+  const others = land.veils.filter((v) => v !== veil && v.open > 0)
+  const rects = []
+  for (const [i, away] of veil.hides) {
+    // The rock between two places belongs to the nearer one.
+    if (others.some((v) => v.hides.get(i) <= away)) continue
+    const c = i % land.sheet.cols
+    const r = Math.floor(i / land.sheet.cols)
+    rects.push([leftOf(land.col0 + c), topOf(land.row0 + r), size, size])
   }
-  return [...around].map((i) => [
-    leftOf(land.col0 + (i % cols)),
-    topOf(land.row0 + Math.floor(i / cols)),
-    size,
-    size,
-  ])
+  return rects
 }
 
 const indexAt = (land, x, y) => (rowOf(y) - land.row0) * land.sheet.cols + colOf(x) - land.col0
@@ -80,8 +75,9 @@ export function veils(w) {
   w.covered = (it) => {
     const { land } = it
     if (!land.sheet) return false
-    const index = indexAt(land, it.x, it.y - 4)
-    return land.veils.some((v) => v.open < 0.5 && v.cells.has(index))
+    // What hangs has its place on the roof, and is itself below it.
+    const places = [it.y - 4, it.hang ? it.y + 8 : it.y - 4].map((y) => indexAt(land, it.x, y))
+    return land.veils.some((v) => v.open < 0.5 && places.some((index) => v.cells.has(index)))
   }
 }
 
