@@ -35,6 +35,9 @@ const says = [
 ]
 
 // The cases on the balcony, from the door on. He never gets to the end of them, so he begins again.
+// Beside the balcony the stair goes on down, so he is told to step over.
+const over = [[-5, 3], { straight: [-7, 4] }] // prettier-ignore
+const back = [[-7, 4], { straight: [-5, 3] }] // prettier-ignore
 const cases = [25, 23, 21, 19, 17, 15, 13, 11].map((col, n) => ({
   at: 24 + 15 * n,
   to: [col - 36, 4],
@@ -43,13 +46,14 @@ const cases = [25, 23, 21, 19, 17, 15, 13, 11].map((col, n) => ({
   face: n % 2 ? 1 : -1,
   name: 'case',
   when: 'bar',
+  by: n ? undefined : over,
 }))
 const round = {
   clock: (w) => w.time,
   second: 1,
   every: 190,
   pace: 30,
-  stops: [{ at: 0, to: [0, 0], act: 'work', job: 'waters', face: 1, name: 'booth' }, ...cases],
+  stops: [{ at: 0, to: [0, 0], act: 'work', job: 'waters', face: 1, name: 'booth', by: back }, ...cases],
 }
 
 export const museumPeople = [
