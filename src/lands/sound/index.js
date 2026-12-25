@@ -190,7 +190,8 @@ export function landSound({ sound, context }) {
     own(slipped ? 'headphones' : 'pads', 0.76)
   }
 
-  const through = () => 1 - 0.985 * ease(Math.min(1, opening * 1.16))
+  // How much of the music is left while she sits. A place may say that some or all of it stays.
+  const through = (stays = 0) => 1 - 0.985 * ease(Math.min(1, opening * 1.16)) * (1 - stays)
 
   const levels = (w, size) =>
     out.levels({
@@ -269,7 +270,7 @@ export function landSound({ sound, context }) {
         water: h.swimming ? 0.35 : (place.water ?? 0),
         interior: 1 - sky,
         volume,
-        music: mix.music * left * through(),
+        music: mix.music * left * through(stage.mood.stays),
         ambience: 0.53,
         effects: mix.effects,
       })
