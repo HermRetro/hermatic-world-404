@@ -4,7 +4,7 @@ import * as as from '../../../character/stances.js'
 import { climbing, pull } from '../../../character/climbing.js'
 import { holding } from '../../../character/holding.js'
 import { reaching, wanting } from '../../../character/handling.js'
-import { aloft } from '../../../character/leaps.js'
+import { aloft, balancing, landed } from '../../../character/leaps.js'
 import { firm, fits, stature } from '../body.js'
 import { hop } from '../parts/rides/motion.js'
 import { sense } from '../sense.js'
@@ -32,6 +32,7 @@ export function postures() {
   let spin = 0
   let speed = 0
   let stood = null
+  let late = 0
 
   const breathing = (still) => (still || S(clock * 2.7) < 0.3 ? 0 : 1)
 
@@ -44,6 +45,8 @@ export function postures() {
     const goal = still ? 0 : clamp(ahead / 45, -4, 4)
     spin += ((goal - sway) * 70 - spin * 9) * dt
     sway = still ? 0 : clamp(sway + spin * dt, -4, 4)
+    // What carries her sets off or stops, and her head comes a moment later.
+    late = still ? 0 : clamp(R((goal - sway) / 1.6), -2, 2)
   }
 
   const gliding = (still) => ({
@@ -139,7 +142,9 @@ export function postures() {
     const wind = Math.min(3, R(Math.hypot(h.vx, h.vy) / 110))
     switch (by.stance) {
       case 'sit':
-        return { name: 'ride', pose: as.ride({ breath, sway: wind, grip: wind > 1 }) }
+        return { name: 'ride', pose: as.ride({ breath, sway: wind, lean: late, grip: wind > 1 }) }
+      case 'slide':
+        return slide(h, still)
       // Flat on what carries her, as on the ground.
       case 'rest':
         return { name: 'sit', pose: { ...as.sit(rest(w, h, still)), sway: wind } }
@@ -161,7 +166,15 @@ export function postures() {
       case 'climb':
         return climb(h.y, still)
     }
-    return { name: 'stand', pose: holding(busy(w, h), { ...as.stand(breath), sway: wind }) }
+    return { name: 'stand', pose: holding(busy(w, h), { ...riding(breath), sway: wind }) }
+  }
+
+  // On her feet on something that moves: her knees give when it sets off and when it stops.
+  function riding(breath) {
+    const pose = as.stand(breath)
+    if (!late) return pose
+    const [x, y] = pose.crownAt
+    return landed({ ...balancing(1), crownAt: [x + late, y] }, 1)
   }
 
   // Hands on what goes round or up and down. Her feet stay where they were when she took hold of it.

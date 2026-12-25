@@ -58,7 +58,7 @@ const dialKind = {
     if (before !== it.face && it.at === it.face) w.noise('clank', it.x, it.y - 30)
   },
   // The crank on her side; the axle goes through.
-  grip: (it, h) => [it.x + (h.x < it.x ? -18 : 18), it.y - 31 + handleOf(it)],
+  grip: (it, h) => [it.x + (h.x < it.x ? -18 : 18), it.y - 23 + handleOf(it)],
   paint(it, b, w) {
     const { x, y, faces } = it
     const n = faces.length
@@ -67,7 +67,7 @@ const dialKind = {
     b.d('#452b3e', x - 8, y - 38, 17, 1)
     b.d('#9b4c40', x - 8, y - 22, 17, 1)
     dialFrame(it.style)(b.ctx, x - 16, y - 46)
-    const v = y - 33 + handleOf(it)
+    const v = y - 25 + handleOf(it)
     for (const u of [x - 21, x + 16]) {
       b.d(ink, u, v, 6, 5)
       b.d('#ff8a66', u + 1, v + 1, 4, 3)

@@ -243,6 +243,12 @@ const clips = {
     [0.6, nodding(2, 0, 'shut')],
     [0.8, nodding(0)],
   ),
+  // A word with one hand.
+  tell: once(
+    0.8,
+    [0.2, { ...nodding(1), arms: [hidden[0], arm([8, 24], [2, 22])] }],
+    [0.7, { ...nodding(0), arms: [hidden[0], arm([8, 24], [3, 24])] }],
+  ),
   tilt: once(1, [0.18, nodding(1, -3, 'ahead')], [0.8, nodding(1, -3, 'ahead')]),
   no: once(
     0.7,

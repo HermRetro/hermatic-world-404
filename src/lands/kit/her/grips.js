@@ -18,24 +18,26 @@ export function gripOf(it, h) {
   )
 }
 
+const reach = Math.PI / 4
+
 /**
  * @param {any} h
  * @param {number[]} middle
  * @param {number} radius
  * @param {number} turn
  *
- * Hand over hand at the lower edge of a wheel with four knobs: the one that holds and the one that goes back for
- * the next. `turn` counts whole turns, `round` is its middle.
+ * Hand over hand at the lower edge of a wheel, an eighth of it at a time: the hand that holds it and the one that
+ * goes back. `turn` counts whole turns, `round` is its middle.
  */
 export function wheeled(h, [x, y], radius, turn) {
-  const under = Math.PI / 2 + clamp((x - h.x - h.dir * 9) / 20, -1, 1) * 0.35
-  const from = under - Math.PI / 4
-  const quarter = (turn * 2 * Math.PI - from) / (Math.PI / 2)
-  const n = Math.floor(quarter)
+  const before = Math.acos(clamp((h.x + h.dir * 11 - x) / radius, -0.6, 0.6))
+  const from = before - reach / 2
+  const eighths = (turn * 2 * Math.PI - from) / reach
+  const n = Math.floor(eighths)
   const at = (part) => {
-    const a = from + (part * Math.PI) / 2
+    const a = from + part * reach
     return [x + radius * Math.cos(a), y + radius * Math.sin(a)]
   }
-  const both = [at(quarter - n), at(1 - quarter + n)]
+  const both = [at(eighths - n), at(1 - eighths + n)]
   return n % 2 ? both.reverse() : both
 }

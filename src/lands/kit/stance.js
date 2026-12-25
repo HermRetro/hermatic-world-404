@@ -79,7 +79,7 @@ const nimble = {
   stand: 0.08,
   climb: 0.08,
 }
-const brisk = new Set(['push', 'turn', 'touch', 'act'])
+const brisk = new Set(['push', 'turn', 'touch', 'act', 'crank'])
 // From one height to another in one picture: where she comes from is already there.
 const sudden = { seat: settling }
 
@@ -105,7 +105,7 @@ const answers = {
   throw: () => tossing,
   lift: (w, h) =>
     lifting(cellOf(h, w.carried?.fetched?.x ?? h.x, w.carried?.fetched?.y ?? h.y), w.carried?.weight),
-  talk: (w, h, turns) => as.clipNamed(turns % 3 === 1 ? 'tilt' : 'nod'),
+  talk: (w, h, turns) => as.clipNamed(['nod', 'tell', 'tilt'][turns % 3]),
 }
 // Her hand goes to these. It is on them in the picture in which they answer, stays with them and lets go.
 const handled = new Set([
@@ -211,6 +211,8 @@ export function stances() {
   // Her hand on what she uses. In passing only the hand goes there.
   function handed(once, next, h, u) {
     const to = gripOf(once.it, h)
+    // A knock is there and off again.
+    if (once.it?.knocks?.length && u > 0.12) to[0] += 3
     const pose = next.pose ?? as.stand()
     if (Math.abs(h.vx) > 6 || !h.ground)
       return u > 0.5 ? next : { ...next, pose: { ...pose, arms: [pose.arms[0], reaching(to).arms[1]] } }
