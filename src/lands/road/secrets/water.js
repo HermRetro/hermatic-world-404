@@ -80,7 +80,7 @@ const fish = {
   start: (it) => Object.assign(it, { sides: 0, since: [0, 0] }),
   step(it, w, dt) {
     const h = w.hero
-    if (w.found.has('home:still')) return
+    if (w.found.has('road/home-still')) return
     for (const [n, side] of [-1, 1].entries()) {
       const there =
         stands(h) &&
@@ -94,7 +94,7 @@ const fish = {
   },
   atop(it, b, w) {
     // As soon as the ice has gone, so has it.
-    if (w.on(it.land, 'home-still')) return
+    if (w.found.has('road/home-still')) return
     const { d, disk } = b
     // A long shadow, and an eye as large as a plate that looks at her from wherever she is.
     b.ctx.globalAlpha = 0.45

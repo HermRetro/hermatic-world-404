@@ -124,10 +124,10 @@ function says(it, w, mark) {
   again(it, w, 1.4)
 }
 
-/** One long mark and one short one, on a card at the signal. */
+/** One long mark and one short one, on a card nailed to the post of the lamp. */
 const card = {
   layer: 1,
-  paint(it, { d }) {
+  atop(it, { d }) {
     const [x, y] = [R(it.x), R(it.y) - 30]
     d(ink, x - 7, y - 5, 14, 11)
     d('#d9c3b0', x - 6, y - 4, 12, 9)
@@ -217,7 +217,7 @@ const chair = {
 
 export const farlamp = [
   { kind: signal, id: 'farlamp', ...place, w: 16, h: 38 },
-  { kind: card, id: 'signal-card', x: 8447, y: at(8447, rail), w: 14, h: 14 },
+  { kind: card, id: 'signal-card', x: place.x - 2, y: place.y + 14, w: 14, h: 14 },
   { kind: other, id: 'other-half', x: 8092, y: at(8092, rail), w: 230, h: 150 },
   { kind: chair, id: 'other-chair', x: 8092, y: at(8092, rail), w: 40, h: 28 },
 ]

@@ -30,7 +30,7 @@ const seat = {
         ctx.globalAlpha = 1
       }
     for (let v = 0; v < 52; v++) {
-      const half = R(18 - v * 0.24 + 2 * speck(v >> 2, 4))
+      const half = R(18 * Math.sqrt(1 - (v / 53) ** 2) + 3 * speck(v >> 2, 4))
       d(ink, x - half - 1, y - v, 2 * half + 2)
       d('#1a1c3c', x - half + 2, y - v, 2 * half - 5)
     }

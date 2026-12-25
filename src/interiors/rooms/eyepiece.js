@@ -86,14 +86,18 @@ function behind(b, nods) {
   const y = nods ? 5 : 0
   d('#283264', -88, -88, 177, 177)
   for (let j = 0; j < 40; j++) d(j % 5 ? '#70679b' : cream, ((j * 61) % 171) - 85, ((j * 37) % 97) - 85)
-  for (let v = 0; v < 60; v++) d(v % 9 ? '#8e464b' : '#a45658', -34 - v * 0.5, 50 + v, 69 + v)
+  for (let v = 0; v < 60; v++) {
+    d(cream, -36 - v * 0.5, 50 + v, 73 + v)
+    d(v % 9 ? '#1a1e38' : '#2b3050', -34 - v * 0.5, 50 + v, 69 + v)
+  }
   d(ink, -18, 34 + y, 37, 20)
-  d('#d8a58c', -15, 34, 31, 18)
-  disk(ink, 0, y, 47, 45)
-  disk('#4a2f4f', 0, y, 45, 43)
+  d(cream, -15, 34, 31, 18)
+  disk(cream, 0, y, 48, 46)
+  disk(ink, 0, y, 46, 44)
+  disk('#14172c', 0, y, 44, 42)
   for (let u = -36; u <= 36; u += 9) {
     const v = Math.round(35 * Math.sqrt(1 - (u / 45) ** 2))
-    d('#6a4362', u, y - v + 9, 2, v * 2 - 8)
+    d('#2b3050', u, y - v + 9, 2, v * 2 - 8)
   }
   for (let j = 0; j <= 60; j++) {
     const a = Math.PI * (1 + j / 60)
@@ -101,12 +105,12 @@ function behind(b, nods) {
   }
   for (let j = 0; j <= 60; j++) {
     const a = Math.PI * (1 + j / 60)
-    d('#ed965b', 49 * Math.cos(a) - 2, 47 * Math.sin(a) + y - 2, 5, 5)
+    d(cream, 49 * Math.cos(a) - 2, 47 * Math.sin(a) + y - 2, 5, 5)
   }
   for (const side of [-1, 1]) {
     disk(ink, side * 48, y + 6, 12, 19)
-    disk('#c95f5f', side * 48, y + 6, 10, 17)
-    disk('#ed965b', side * 48 - 2, y + 2, 5, 9)
+    disk(cream, side * 48, y + 6, 10, 17)
+    disk('#c5b6b1', side * 48 - 2, y + 2, 5, 9)
   }
 }
 

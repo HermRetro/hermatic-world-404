@@ -89,8 +89,8 @@ export const tollFinds = [
   load({
     name: 'seed',
     id: 'change-seed',
-    x: 2506,
-    y: at(2506),
+    x: 2532,
+    y: at(2532),
     w: 10,
     h: 9,
     weight: 0.5,

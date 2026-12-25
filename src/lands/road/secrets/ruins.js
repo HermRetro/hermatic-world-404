@@ -138,10 +138,10 @@ const stare = {
 // ---- 7, a goat that belongs to nobody
 
 const roofs = [
-  [-100, 134],
-  [2466, 38],
-  [2950, -44],
-  [6325, -10],
+  [-100, 138],
+  [2466, 45],
+  [2972, -76],
+  [6325, 44],
   [9545, -708],
 ]
 const ownless = {
@@ -183,10 +183,11 @@ const ownless = {
     // By now it has got hold of the cap of a customs officer.
     if (it.seen !== 31) return
     const x = it.x + way * 8
-    b.d(ink, x - 5, it.y - 18, 11, 5)
-    b.d('#4d6a8a', x - 4, it.y - 18, 9, 3)
-    b.d(peach, x - 1, it.y - 18, 3, 1)
-    b.d(ink, x - 6 + (way > 0 ? 4 : 0), it.y - 14, 9, 1)
+    const top = it.y - 15
+    b.d(ink, x - 5, top, 11, 5)
+    b.d('#4d6a8a', x - 4, top, 9, 3)
+    b.d(peach, x - 1, top, 3, 1)
+    b.d(ink, x - 6 + (way > 0 ? 4 : 0), top + 4, 9, 1)
   },
 }
 

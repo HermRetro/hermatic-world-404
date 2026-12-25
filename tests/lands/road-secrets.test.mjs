@@ -3,6 +3,9 @@ import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { floorAt } from '../../src/trails/atlas.js'
 import { allOpen } from '../../src/lands/road/blocks/began.js'
+import { steps } from '../../src/lands/road/blocks/rocks.js'
+import { enter } from '../../src/interiors/visit.js'
+import { entrances, fixtures } from '../../src/interiors/places.js'
 import { crate } from '../../src/lands/kit/parts/loads/crate.js'
 
 // The secrets that stand on the road itself, each found with keys as somebody would who has seen what gives it away,
@@ -14,6 +17,7 @@ function road(x, { hour, weather, trail, ...more } = {}) {
   if (hour !== undefined) w.sky.setHour(hour)
   if (weather) w.sky.setWeather(weather, 9999)
   run('', 12)
+  if (weather) run('', 1200, () => w.weather() === weather)
   const to = (goal, ticks = 900) => {
     const way = h.x < goal ? 'right' : 'left'
     const there = run(way, ticks, () => (way === 'right' ? h.x >= goal : h.x <= goal))
@@ -37,7 +41,8 @@ test('1, the moon goes through the zero for whoever stands still at midnight', (
   day.to(100)
   day.run('', 600)
   assert.ok(!day.has('moonzero'))
-  const her = road(78, { hour: 23.8, weather: 'clear' })
+  const her = road(78, { weather: 'clear' })
+  her.w.sky.setHour(23.8)
   her.to(100)
   assert.ok(!her.has('moonzero'))
   assert.ok(her.run('', 900, () => her.has('moonzero')))
@@ -124,4 +129,196 @@ test('29, to the way home the loose squares of the road sit down round the flowe
   assert.ok(her.run('', 600, () => sitting.every((one) => Math.abs(one.x - one.goal) <= 16)))
   her.run('', 1800)
   assert.ok(sitting.every((one) => one.mode !== 'circle'))
+})
+
+test('7, the goat that belongs to nobody is looked up to on five roofs', () => {
+  const her = road(-60)
+  her.run('right', 60)
+  assert.equal(her.land.kept.roofs, 0)
+  for (const x of [-60, 2440, 2950, 6330]) {
+    her.w.visit({ land: 'road', x, y: floorAt(x) - 6 })
+    her.run('', 260)
+  }
+  assert.equal(her.land.kept.roofs, 15)
+  assert.ok(!her.has('goat'))
+  her.w.visit({ land: 'road', x: 9520, y: floorAt(9520) - 6 })
+  her.run('', 260)
+  assert.ok(her.has('goat'))
+})
+
+test('8, the cat leads whoever follows it quietly to the gold stone, and hides from whoever runs', () => {
+  const her = road(-150, { hour: 21 })
+  const it = her.thing('cat-leads')
+  assert.ok(it.there)
+  // It waits, and goes on when she comes.
+  her.run('right', 700, () => her.has('cat-leads'))
+  assert.ok(her.has('cat-leads'), it.x + ' ' + it.led + ' ' + her.h.x)
+  assert.ok(her.has('cat'))
+  const day = road(-150, { hour: 12 })
+  assert.ok(!day.thing('cat-leads').there)
+})
+
+test('9, the sixth step of the rockfall is wood, and gives way to the second jump', () => {
+  const { x, y } = steps[5]
+  const her = road(x)
+  her.w.visit({ land: 'road', x, y: y - 2 })
+  her.run('', 40)
+  const jump = () => {
+    her.run('jump', 4)
+    her.run('', 160, () => her.h.ground)
+    her.run('', 10)
+  }
+  jump()
+  assert.ok(!her.has('knot-step'))
+  jump()
+  assert.ok(her.has('knot-step'))
+  her.run('jump', 4)
+  her.run('', 100)
+  assert.ok(her.has('knot'))
+})
+
+test('20, the organ in the toll booth, and the change that was in its drawer', () => {
+  const her = road(2466, { found: [...allOpen, 'item:key'] })
+  her.run('use', 260)
+  her.run('', 400)
+  assert.ok(her.has('toadorgan'))
+  assert.ok(!her.w.meets(her.thing('drawer')))
+  const paid = road(2492, { found: [...allOpen, 'home:overflow-6'] })
+  paid.use(4)
+  assert.ok(paid.events.includes('found'), paid.events.join())
+})
+
+test('21, a tap on the wall of the cave, and a child has drawn it open', () => {
+  const her = road(4096, { found: [...allOpen, 'item:fork'] })
+  assert.equal(her.thing('inner').open, 0)
+  her.use(420)
+  assert.ok(her.has('inner'))
+  her.to(4120)
+  her.use(4)
+  assert.ok(her.w.found.has('page:road/cave'))
+})
+
+test('23, the little wheel under the falls lights a street under water', () => {
+  const her = road(1182, { gear: ['cable'] })
+  her.use(20)
+  assert.ok(!her.has('lakelamps'))
+  her.to(1112)
+  her.use(500)
+  assert.ok(her.has('lakelamps'))
+})
+
+test('24, the lamp turned back to the east finds a mirror', () => {
+  const her = road(5490, { found: [...allOpen, 'road/thorns'] })
+  her.run('', 200)
+  if (her.thing('thorns-lamp').west) her.use(20)
+  her.to(5520)
+  her.run('', 500)
+  assert.ok(her.has('crack'))
+})
+
+test('25, a red thread in the ice comes free over a flame, and only over a flame', () => {
+  const her = road(6832, { gear: ['stick'] })
+  her.run('', 600)
+  assert.equal(her.thing('mitten-ice').melt, 0)
+  her.w.gear.tools.stick.take(12)
+  her.run('', 400)
+  assert.ok(her.has('mitten-ice'))
+  her.to(6800)
+  her.to(6834)
+  assert.ok(her.has('mitten') && her.w.found.has('item:mitten'))
+})
+
+test('26, the eye in the ice looks at her from both sides', () => {
+  const her = road(8130)
+  her.run('', 200)
+  assert.ok(!her.has('fish'))
+  her.to(8215)
+  her.run('', 200)
+  assert.ok(her.has('fish'))
+})
+
+test('27, the nest on the arch takes what matches nothing', () => {
+  const her = road(3587)
+  const nest = her.thing('nest')
+  // As she comes down from the hanging cart.
+  Object.assign(her.h, { x: 3587, y: 2, ground: null, lastFloor: 2 })
+  her.run('', 60)
+  assert.ok(her.h.ground === nest)
+  assert.ok(her.has('nest'))
+  const box = her.w.add(her.land, { ...crate(), id: 'laid', x: 3600, y: 19 })
+  her.run('', 20)
+  her.to(3598)
+  her.use(30)
+  assert.ok(her.w.carried === box)
+  her.use(20)
+  assert.equal(her.land.kept.nest, 'crate')
+  assert.ok(her.w.carried === null)
+})
+
+test('31, whoever stares at the owl long enough wins', () => {
+  const her = road(3200, { hour: 23, weather: 'clear' })
+  her.to(3258)
+  her.run('', 700)
+  assert.ok(!her.has('owl'))
+  her.run('', 600)
+  assert.ok(her.has('owl'))
+})
+
+test('32 and 34, sitting on the ridge at night and by the road at sunset', () => {
+  const her = road(9470, { hour: 22 })
+  her.run('', 700)
+  assert.ok(!her.has('lights'))
+  her.sit(700)
+  assert.ok(her.has('lights'))
+  const dusk = road(2300, { hour: 17.5 })
+  dusk.sit(1300)
+  assert.ok(dusk.has('redbarn'))
+  const noon = road(2300, { hour: 12 })
+  noon.sit(1300)
+  assert.ok(!noon.has('redbarn'))
+})
+
+test('33, the telescope slips past its last notch and has gone all the way round', () => {
+  const her = road(9560)
+  const { g, run } = her
+  enter(
+    g,
+    entrances.find(({ place }) => place.id === 'observatory'),
+  )
+  const upper = g.room.place.floors[1]
+  g.room.floor = upper
+  const glass =
+    fixtures(g).find((one) => one.label === 'Scope' || one.look === 'scope' || one.scope) ?? null
+  Object.assign(g.hero, { x: glass?.x ?? 190, y: upper.y, ground: upper })
+  run('use', 2)
+  assert.ok(g.room.scope, JSON.stringify(fixtures(g).map(({ label, x }) => [label, x])))
+  const push = () => {
+    run('left', 4)
+    run('', 60)
+  }
+  push()
+  push()
+  run('right', 4)
+  run('', 200)
+  run('left', 4)
+  run('', 200)
+  assert.ok(!her.has('head'))
+  for (let n = 0; n < 3; n++) push()
+  assert.ok(her.has('head'))
+  run('right', 4)
+  assert.equal(g.room.scope.past, 0)
+})
+
+test('35, somebody in the heap dreams of the way home', () => {
+  const her = road(4830)
+  her.w.call('tune:homeward', her.h.x, her.h.y - 20, her.h, 260)
+  her.run('', 400)
+  assert.ok(her.has('heap-dreams'))
+})
+
+test('the crayon in the old nest', () => {
+  const her = road(-1210)
+  her.run('jump', 40)
+  her.run('', 60)
+  assert.ok(her.has('crayon'))
 })

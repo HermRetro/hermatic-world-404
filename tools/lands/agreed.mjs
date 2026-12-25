@@ -63,7 +63,15 @@ export const sources = {
   sleeper: ['item:scarf'],
   thumbnail: ['item:lens'],
   unfinished: ['item:ink'],
-  road: ['item:cap', 'item:bowls', 'item:nightcap', 'item:coat', 'item:hat', 'item:sparrow'],
+  road: [
+    'item:cap',
+    'item:bowls',
+    'item:nightcap',
+    'item:coat',
+    'item:hat',
+    'item:sparrow',
+    'item:mitten',
+  ],
 }
 
 /** Where a letter is handed over, `sent:<name>`. Ren takes his in either of two lands. */
