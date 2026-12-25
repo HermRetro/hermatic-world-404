@@ -26,7 +26,7 @@ const lost = [
   at(
     66,
     70,
-    sign({ id: 'caps', text: signs.caps, look: 'panel', font: 'small', up: 6, dx: 8, free: true }),
+    sign({ id: 'caps', text: signs.caps, look: 'panel', font: 'small', up: 16, dx: 30, free: true }),
   ),
   at(47, 71, gloveShelf()),
 ]

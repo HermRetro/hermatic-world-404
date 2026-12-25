@@ -68,10 +68,11 @@ const pumpHouse = [
       ],
     }),
   ),
+  // Over the door, where neither the gauges nor the planks of the chain hide it.
   at(
-    186,
+    180,
     54,
-    sign({ id: 'puddle-sign', text: signs.puddle, look: 'panel', font: 'small', up: 34, ...wall }),
+    sign({ id: 'puddle-sign', text: signs.puddle, look: 'panel', font: 'small', up: 128, ...wall }),
   ),
   at(193, 55, ringing({ long: 56, up: 92, name: 'spanners' })),
   at(196, 55, leg()),
