@@ -7,11 +7,14 @@ const R = Math.round
 const light = 0.25
 const [tries, each, holds] = [3, 0.95, 0.7]
 
+// So far around his nose it tickles. Whoever faces him sets it down behind herself, on the side of his ear.
+const [before, behind] = [42, 90]
+
 const tickles = (one) => one.what !== undefined && one.weight <= light && !one.gone
 
 /** Something light that lies or sinks about his nose. */
 const found = (it, w) =>
-  w.awake.find((one) => tickles(one) && one !== w.carried && Math.abs(one.x - it.x) < it.w / 2 && one.y > it.y - it.h && one.y < it.y + 6) // prettier-ignore
+  w.awake.find((one) => tickles(one) && one !== w.carried && one.x > it.x - before && one.x < it.x + behind && one.y > it.y - it.h && one.y < it.y + 6) // prettier-ignore
 
 const kind = {
   layer: 3,
@@ -91,7 +94,7 @@ export const nose = ({ sets, hole, ...more }) => ({
   sets,
   hole,
   when: '!giant',
-  w: 84,
+  w: 2 * before,
   h: 104,
   ...more,
 })

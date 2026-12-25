@@ -199,6 +199,30 @@ test('10: by hand at his nose, while she stands in his way he waits, and the cor
   assert.ok(!thing('nose') || !w.meets(thing('nose')))
 })
 
+test('10: she walks to his nose with the feather, and E before his face is enough', () => {
+  const game = at(56, 90)
+  const { w, h, land, run, thing } = game
+  run('', 60)
+  w.gear.tools.carry.lift(thing('feather'))
+  walk(game, 20, 1500)
+  walk(game, 15)
+  run('left', 60)
+  run('use')
+  assert.equal(w.carried, null)
+  assert.ok(
+    run('', 900, () => w.on(land, 'sneeze')),
+    'he sneezes at ' + col(h),
+  )
+})
+
+test('10: once he has turned she walks from his beard over his chest and back', () => {
+  const game = at(20, 92, { found: ['on:burrows/sneeze', 'on:burrows/giant'] })
+  game.run('', 60)
+  assert.ok(game.land.state.turned)
+  walk(game, 50)
+  walk(game, 20)
+})
+
 test('10: the lullaby alone is enough', () => {
   const game = at(4, 93)
   const { w, h, land, run } = game
