@@ -144,3 +144,47 @@ test('A door that is barred on its other side stays shut for whoever comes creep
   assert.ok(Math.max(...far(17)) < 20)
   assert.ok(Math.min(...far(24)) < 18)
 })
+
+test('A door that opens for a mouse is no way for her', () => {
+  // The door is barred on her side, and the mouse runs to and fro through it.
+  const mouse = {
+    paint() {},
+    step(it, w) {
+      it.x = it.homeX + 60 * Math.sin(w.time * 2)
+      const flap = it.land.things.find((other) => other.name === 'flap')
+      if (Math.abs(it.x - flap.x) < 20) flap.kind.admit(flap, w, it)
+    },
+  }
+  const room = halves(...[15, 16].map((row) => [24, row, '..']), [24, 17, 'd.'])
+  const def = one(room, {
+    d: [door({ id: 'flap', side: 'right' }), { kind: mouse, id: 'mouse', free: true }],
+  })
+  const result = explore(def)
+  assert.ok(!across(result))
+  // Whatever is only there to be looked at is not among what she has missed.
+  assert.deepEqual(names(result), [])
+})
+
+test('What is only there to be looked at is not called out of reach', () => {
+  const lantern = { paint() {}, light: (it) => ({ x: it.x, y: it.y, radius: 60 }) }
+  const high = [20, 4]
+  const def = (more) =>
+    one(map([...high, 'a'], [19, 5, '====']), { a: { kind: lantern, id: 'high', free: true, ...more } })
+  assert.deepEqual(names(explore(def())), [])
+  for (const more of [{ sets: 'seen' }, { id: 'girl:try' }, { kind: { use() {} } }])
+    assert.equal(explore(def(more)).missed.length, 1)
+})
+
+test('What has no word for her where she stands is not taken for solved', () => {
+  // A bolt over the way, with a word only for whoever stands above it.
+  const bolt = (word) => ({
+    kind: { paint() {}, use() {}, prompt: (it, w) => (word || w.hero.y < it.y - 8 ? 'Open' : null) },
+    sets: 'way',
+  })
+  const room = halves([24, 15, '..'], [24, 16, '..'], [24, 17, 'g.'], [6, 17, 'b'])
+  const things = (word) => ({ g: gate({ id: 'gate', when: 'way', tall: 3 }), b: bolt(word) })
+  const known = explore(one(room, things(true)))
+  assert.deepEqual([across(known), [...known.granted.keys()]], [true, ['way']])
+  const dumb = explore(one(room, things(false)))
+  assert.deepEqual([across(dumb), [...dumb.granted.keys()]], [false, []])
+})
