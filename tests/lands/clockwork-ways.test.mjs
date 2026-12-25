@@ -62,12 +62,37 @@ const standing = (parlour, hour) => ({
   },
 })
 
+/**
+ * On either side of the parlour's left door she stands while the room has it open, and the search calls that lost
+ * as soon as the room is turned back. Played: with the door open she walks out by it. With the door shut she
+ * comes down behind the table and jumps out over that, and outside she has the corridor before her.
+ */
+const doorstep = ['52,52', '54,52']
+function leavesTheDoorstep() {
+  const [x, y] = [at(54, 52).x - 5, at(54, 52).y]
+  const door = open('clockwork', { x, y, kept: { parlour: 2 } })
+  door.run('left+jump', 30)
+  door.run('left', 60)
+  assert.ok(colOf(door.h.x) < 53, where(door.h))
+  const shut = open('clockwork', { x, y, kept: { parlour: 1 } })
+  shut.run('', 60)
+  shut.run('right+jump', 60)
+  shut.run('right', 60)
+  assert.ok(colOf(shut.h.x) > 57, where(shut.h))
+  const outside = open('clockwork', { ...at(52, 52), kept: { parlour: 1 } })
+  outside.run('left', 60)
+  assert.ok(colOf(outside.h.x) < 50, where(outside.h))
+}
+const lostBut = (result, ...played) =>
+  result.lost.map(where).filter((square) => !played.includes(square))
+
 test('With nothing she reaches everything that is open, and at XII the Fourth Room as well', () => {
   const result = explore(standing(1, 12.1), { from: from(3, 36), seconds, on: ['cuckoo-up'] })
   for (const [name, square] of Object.entries({ ...openly, ...byTheHour }))
     assert.ok(been(result, square), name)
   for (const [name, square] of Object.entries(guarded)) assert.ok(!been(result, square), name)
-  assert.deepEqual(result.lost.map(where), [])
+  leavesTheDoorstep()
+  assert.deepEqual(lostBut(result, ...doorstep), [])
 })
 
 test('With every tool she comes nowhere she should not be, and gets out of everywhere', () => {
@@ -97,16 +122,14 @@ test('With every tool she comes nowhere she should not be, and gets out of every
     assert.equal(rowOf(shut.h.y), 36)
   }
   const played = [sill, ...hole].map(([col, row]) => col + ',' + row)
-  assert.deepEqual(
-    result.lost.map(where).filter((square) => !played.includes(square)),
-    [],
-  )
+  assert.deepEqual(lostBut(result, ...played), [])
 })
 
 test('Whoever comes in from below can leave again, and behind the last wheel the chain leads down', () => {
   const low = explore(standing(1, 12.1), { from: from(33, 94), seconds })
   assert.ok(been(low, openly['the moles']) && been(low, openly['the boards over the water']))
-  assert.deepEqual(low.lost.map(where), [])
+  leavesTheDoorstep()
+  assert.deepEqual(lostBut(low, ...doorstep), [])
   const still = explore(def, { from: from(216, 94), seconds })
   assert.ok(been(still, guarded['the Long Quiet']) && been(still, guarded['the chain to the still']))
   assert.ok(!been(still, openly['the boards over the water']))
