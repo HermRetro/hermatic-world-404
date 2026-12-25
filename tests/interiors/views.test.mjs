@@ -113,7 +113,7 @@ test('Room views and thresholds at native pixel resolution', async (t) => {
         const draw = () => {
           ctx.clearRect(0, 0, 240, 300)
           trailDoors(ctx, g, 0, x - 120, Math.round(y) - 200, 240)
-          return new Uint32Array(ctx.getImageData(111, 114, 19, 21).data.buffer).filter(Boolean).length
+          return new Uint32Array(ctx.getImageData(111, 86, 19, 21).data.buffer).filter(Boolean).length
         }
         const hidden = draw()
         g.discoveries.add(place.id)

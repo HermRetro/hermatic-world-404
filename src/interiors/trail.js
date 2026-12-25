@@ -20,6 +20,9 @@ export function marker(b, x, y, t, active, opening = false) {
   for (const j of [-5, 0, 4]) d(cream, x - 3, y + j, 7, 2)
 }
 
+// At the pool the highest note of the singing bridge rises above the other door signs.
+const over = (gate) => Math.round(gate.altitude) - (gate.place.kind === 'tide' ? 104 : 76)
+
 export function trailDoors(ctx, g, t, ox, oy, W) {
   hiddenDoors(ctx, g, t, ox, oy, W)
   const nearby = !g.wild && entrance(g)
@@ -44,13 +47,12 @@ export function trailDoors(ctx, g, t, ox, oy, W) {
     if (!g.started && id === 'cabin' && gate !== nearby) marker(b, x, y - 76, t, false, true)
   }
   // On a slow connection she can already reach both the cabin and Moonstep Pool.
-  if (nearby && !g.hero.climbing)
-    marker(brush(ctx), nearby.outside - ox, Math.round(nearby.altitude) - oy - 76, t, true)
+  if (nearby && !g.hero.climbing) marker(brush(ctx), nearby.outside - ox, over(nearby) - oy, t, true)
 }
 
 /** Paint only the place that answers, above any scenery in front of it. */
 export function trailSign(b, g, t, { gate, site, device, jetty, rope, tower }) {
-  if (gate) marker(b, gate.outside, Math.round(gate.altitude) - 76, t, true)
+  if (gate) marker(b, gate.outside, over(gate), t, true)
   if (device) marker(b, device.goal ? device.x : g.hero.x, g.hero.y - 62, t, true)
   if (jetty) marker(b, jetty, floorAt(jetty) - 66, t, true)
   if (rope) marker(b, rope.x, rope.y - 52, t, true)

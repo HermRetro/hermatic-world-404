@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
-import { action, roadAction } from '../../src/game/index.js'
-import { landView } from '../../src/lands/scene.js'
+import { action } from '../../src/game/index.js'
+import { keys } from '../helpers/keys.mjs'
 import { slow } from '../helpers/slow.mjs'
 import { setTime } from '../../src/nature/simulation.js'
 import { branches, floorAt, mainTrail, shafts } from '../../src/trails/atlas.js'
@@ -37,13 +37,8 @@ test('At a crowded stop only the thing that answers Use wears the key', () => {
       setTime(g.world, { hour: 23, weather: 'clear' })
       run('', 10)
       assert.equal(action(g), label, String(x))
-      const view = { ox: x - 240, oy: g.hero.y - 220, W: 480, H: 320 }
-      page.screen.calls.length = 0
-      landView().front(page.screen.getContext(), g, view, 0, roadAction(g))
-      // The outer border of the E key, in world coordinates.
-      const keys = page.screen.calls.filter((s) => s.startsWith('fillRect,') && s.endsWith(',19,21'))
       assert.deepEqual(
-        keys.map((s) => Number(s.split(',')[1]) + 9),
+        keys(page, g).map(([u]) => u),
         [at],
         String(x),
       )

@@ -9,12 +9,15 @@ import { brass } from '../pieces/metal.js'
 const R = Math.round
 const metal = { light: '#ed965b', face: '#a85c50', dark: '#6d3945', deep: '#3a2530' }
 const reach = 230
+const cord = 18
 const wet = (it, w) => w.levelAt(R(it.x), R(it.y - 6)) !== null
 const hub = (it) => it.y - it.h + it.drop
 
 const kind = {
   reach: 16,
   layer: -3,
+  sign: { x: cord, rise: 59 },
+  grip: (it, h) => [it.x + cord, Math.max(hub(it) + 2, Math.min(it.y - 18, h.y - 16))],
   mark: (it, w) => (w.kept(it) ? null : 'left'),
   start(it, w) {
     it.on = w.kept(it)
@@ -50,11 +53,14 @@ const kind = {
     const give = age < 0.3 ? 5 : 0
     chain(b, x, top, y - 22, 0, metal)
     // Its cord, down to a ring one can take hold of.
-    d(ink, x + 17, y + 2, 3, it.y - y - 24 + give)
-    d('#d9bb8c', x + 18, y + 2, 1, it.y - y - 24 + give)
-    disk(ink, x + 18, it.y - 18 + give, 6)
-    disk(brass.rim, x + 18, it.y - 18 + give, 5)
-    disk(ink, x + 18, it.y - 18 + give, 3)
+    const u = x + cord,
+      v = it.y - 18 + give
+    d(ink, u - 1, y + 2, 3, v - y - 6)
+    d('#d9bb8c', u, y + 2, 1, v - y - 6)
+    disk(ink, u, v, 7)
+    disk(brass.rim, u, v, 6)
+    disk(ink, u, v, 4)
+    d('#fff3bb', u - 3, v - 5, 4, 2)
     // A cap, the glass in its cage, and a foot.
     d(ink, x - 5, y - 24, 11, 6)
     d(brass.light, x - 4, y - 23, 9, 4)

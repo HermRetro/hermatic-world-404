@@ -1,3 +1,4 @@
+import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { brush } from '../art/brush.js'
 import { trailSign, marker } from '../interiors/trail.js'
 import { beyond } from '../lighting/air.js'
@@ -292,8 +293,12 @@ export function landView() {
       // Whoever is speaking has the plate over them; E goes on with it.
       if (target && w.line?.it !== target.it) {
         const { it } = target
-        const { x = 0, y = Math.min(0, it.h - tiny) } = it.sign ?? it.kind.sign ?? {}
-        marker(b, it.x + x, it.y - it.h - 14 + y, t, true)
+        const { x = 0, y = Math.min(0, it.h - tiny), rise } = it.sign ?? it.kind.sign ?? {}
+        // She can reach a cord or pane of glass even when its top is well out of sight.
+        const at = rise ? Math.min(g.hero.y, it.y) - rise : it.y - it.h - 14 + y
+        // On a narrow screen the nearer end of a broad thing may be all she sees.
+        const edge = clamp(it.x + x, view.ox + 12, view.ox + view.W - 12)
+        marker(b, Math.abs(edge - it.x) <= it.w / 2 ? edge : it.x + x, at, t, true)
       }
       if (!w.paper && !w.rewinding && w.sky.untold(g.hero)) hoursKey(b, g.hero.x, g.hero.y - 80, t)
       ctx.restore()
