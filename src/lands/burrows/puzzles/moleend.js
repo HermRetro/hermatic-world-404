@@ -13,6 +13,6 @@ export const moleEnd = [
   at(155, 14, square({ art: 'burrows-1', roam: 8, trust: (w) => w.hero.x > -3280 + 16 * 153 })),
   at(132, 14, hole({ art: 'burrows-1' })),
   at(134, 13, signpost({ text: signs.moleEnd, points: -1, when: 'home:burrows-1' })),
-  at(122, 9, supper({ holds: 'loaf' })),
-  at(122, 9, bread({ id: 'loaf' })),
+  at(122, 9, supper({ holds: 'loaf', dx: 6 })),
+  at(122, 9, bread({ id: 'loaf', dx: 6 })),
 ]
