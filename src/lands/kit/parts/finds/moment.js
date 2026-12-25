@@ -55,6 +55,9 @@ export function inHerHand(it, b, w, draw, tall) {
   write(b, it.called, over, top + 3, { font: 'small', align: 'center', color: cream })
 }
 
+// Lands know it by the name it had while she held things over her head.
+export { inHerHand as aloft }
+
 // Every three seconds or so a light runs over it.
 export function glint(b, w, x, y, wide, tall) {
   const age = w.reduced ? 0.12 : (w.time + 3 * speck(x, y)) % 3

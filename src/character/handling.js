@@ -63,9 +63,6 @@ export const kneeling = (pose, [x, y]) => ({
   arms: [pose.arms[0], arm([6, 31], [x, Math.max(26, y)])],
 })
 
-/** Something small before her chest, in one hand. */
-export const showing = ([x, y]) => [null, arm([8 + x, 24 + y], [2 + x, 25 + y])]
-
 /**
  * One hand goes to a thing and comes back to her. In the first picture it is there already. `over` lays it on
  * whatever she does otherwise, and `to` may move meanwhile.

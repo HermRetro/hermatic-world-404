@@ -1,5 +1,6 @@
 import { between } from './between.js'
 import { arm, leg, mix, R, unseen } from './limbs.js'
+export { arm, holding, moving, walking } from './likeness.js'
 
 // How she holds herself, in the cells of her portrait (see figure.js). Every
 // pose has two arms and two legs, the far one first (see limbs.js). That way any

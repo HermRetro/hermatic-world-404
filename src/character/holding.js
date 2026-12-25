@@ -1,4 +1,3 @@
-import { showing } from './handling.js'
 import { arm, unseen } from './limbs.js'
 
 // What one small hand holds while her feet do something else. A load is not among it: that sits on her head,
@@ -14,7 +13,7 @@ const holds = {
     arm([7 + x, 25 + y], [1 + x, 23 + y]),
   ],
   // Something small that she has just got.
-  gift: showing,
+  gift: ([x, y]) => [null, arm([8 + x, 24 + y], [2 + x, 25 + y])],
   read: ([x, y]) => [arm([12 + x, 25 + y], [6 + x, 25 + y]), arm([7 + x, 25 + y], [1 + x, 25 + y])],
 }
 
