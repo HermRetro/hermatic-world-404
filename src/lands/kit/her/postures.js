@@ -1,8 +1,8 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ground } from '../../../character/figure.js'
 import * as as from '../../../character/stances.js'
-import { hangs } from './hangs.js'
-import { laddering, pull } from '../../../character/climbing.js'
+import { drawnPull, hangs, pullAt } from './hangs.js'
+import { laddering } from '../../../character/climbing.js'
 import { clutching, holding } from '../../../character/holding.js'
 import { reaching, wanting } from '../../../character/handling.js'
 import { hauling, pacing } from '../../../character/gait.js'
@@ -11,14 +11,12 @@ import { leaning, sunk } from '../../../character/limbs.js'
 import { firm, fits, slopeUnder, stature } from '../body.js'
 import { hop } from '../parts/rides/motion.js'
 import { sense } from '../sense.js'
+import { sitting, strokeAt, swimming, travel } from './timing.js'
 import { cellOf } from './cells.js'
 
 // How she looks where she is not on her feet: on the ground, in the water, on a rope and on whatever holds or
 // carries her.
 
-// Faster than this she swims up or down, and does not only bob.
-const bobbing = 85
-const plunge = 0.3
 // Her body bends no further along a slope than two cells in four.
 const steepest = 2
 const S = Math.sin
@@ -45,7 +43,8 @@ export function postures() {
   const ropes = hangs()
   let lean = 0
   let bank = 0
-  let fell = { at: -1, wet: false }
+  const swim = swimming()
+  let water = ''
 
   const breathing = (still) => (still || S(clock * 2.7) < 0.3 ? 0 : 1)
 
@@ -57,9 +56,8 @@ export function postures() {
     lean += (falls - lean) * Math.min(1, dt * 14)
     if (Math.abs(lean - bank) > 0.7) bank = clamp(R(lean), -steepest, steepest)
     const ahead = h.vx * h.dir
-    if (h.swimming && !fell.wet) fell.at = !still && h.vy * sense(h) > 150 ? clock : -1
-    fell.wet = !!h.swimming
-    if (Math.abs(h.vx) > 1) way += Math.abs(h.vx) * dt
+    water = swim(w, h, dt, still)
+    way += travel(h, dt)
     speed = h.vx
     // Her legs trail behind what her hands do, and swing on for a moment.
     const goal = still ? 0 : clamp(ahead / 45, -4, 4)
@@ -98,7 +96,7 @@ export function postures() {
   function lowly(w, h, still, last) {
     if (h.sliding) return seated(h, still)
     if (Math.abs(h.vx) > 1) return { name: 'crawl', pose: as.crawl(still ? 0 : cycle(20, 20)) }
-    if (!(h.sit > 0.16)) {
+    if (!(h.sit > sitting)) {
       const crawled = last === 'crawl'
       const under = !fits(w, h, R(h.x), R(h.y), stature)
       return under || crawled ? { name: 'crawl', pose: as.crawl(0) } : { name: 'duck', pose: as.duck() }
@@ -135,17 +133,12 @@ export function postures() {
   const beat = (rate, count) => Math.floor(((clock * rate) % 1) * count) / count
 
   function afloat(w, h, still) {
-    const s = sense(h)
-    const surface = w?.surface(h) ?? null
-    const depth = surface === null ? 0 : (h.y - surface) * s
-    const v = h.vy * s
     const u = still ? 0 : beat(0.9, 14)
     // Fallen in she goes under feet first, before she thinks of swimming.
-    if (fell.at >= 0 && clock - fell.at < plunge && v > 0)
-      return { name: 'plunge', pose: { ...aloft(1), rise: 3, face: 'shut' } }
-    if (v > bobbing) return { name: 'dive', pose: as.dive(still ? 0 : beat(1.6, 10)) }
-    if (v < -bobbing && (!w || depth > 34)) return { name: 'rise', pose: as.dive(u, true) }
-    if (Math.abs(h.vx) > 24) return { name: 'stroke', pose: as.stroke(still ? 0 : cycle(128, 18)) }
+    if (water === 'plunge') return { name: 'plunge', pose: { ...aloft(1), rise: 3, face: 'shut' } }
+    if (water === 'dive') return { name: 'dive', pose: as.dive(still ? 0 : beat(1.6, 10)) }
+    if (water === 'rise') return { name: 'rise', pose: as.dive(u, true) }
+    if (water === 'stroke') return { name: 'stroke', pose: as.stroke(still ? 0 : strokeAt(way)) }
     return { name: 'tread', pose: as.tread(u) }
   }
 
@@ -160,8 +153,8 @@ export function postures() {
   // On the ropes and vines of the old trails, and on their ladders, which she faces.
   function climb(w, h, still) {
     if (!h.ladderStart) return ropes.pose(w, h, still)
-    const [u, turns] = [-h.y / pull, still ? 4 : 32]
-    return { name: 'climb', pose: laddering(Math.floor((u - Math.floor(u)) * turns) / turns) }
+    const u = drawnPull(pullAt(h), still, true)
+    return { name: 'climb', pose: laddering(u - Math.floor(u)) }
   }
 
   // What holds or carries her may say how she does it.

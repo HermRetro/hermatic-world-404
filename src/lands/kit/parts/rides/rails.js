@@ -185,10 +185,11 @@ function lampOf(it) {
   const side = facing(it)
   return { x: it.x + side * 25, y: it.y - 22 + side * 25 * slopeOf(it), radius: 74 }
 }
+const angle = (it) => it.travel * 0.045
 function pumpOf(it, y) {
   const side = facing(it)
   return {
-    beat: Math.sin(it.travel * 0.045) * 6,
+    beat: Math.sin(angle(it)) * 6,
     u: R(it.x + side * 10),
     v: R(y + side * 10 * slopeOf(it)),
   }
@@ -221,7 +222,15 @@ export const cart = ride({
   stride: 48,
   toot: 'bell',
   start: overhead.start,
-  aboard: overhead.aboard,
+  aboard(it, w, h, input) {
+    overhead.aboard(it, w, h, input)
+    // At each end of its stroke the handle comes back against her palms.
+    const turn = Math.floor(angle(it) / Math.PI + 0.5)
+    const { trip } = it
+    if (trip.stance === 'crank' && trip.pump !== undefined && trip.pump !== turn)
+      w.noise('grip', h.x, h.y - 20, { material: 'wood', volume: 0.33 })
+    trip.pump = turn
+  },
   light: lampOf,
   step(it, w, dt) {
     it.bonk = Math.max(0, (it.bonk ?? 0) - dt)

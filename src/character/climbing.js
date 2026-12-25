@@ -13,6 +13,9 @@ const pulls = 0.27
 const foot = 25
 const steps = 0.23
 
+// Down a ladder a hand takes hold at the other end of the same pull.
+export const handAt = (u, down) => Math.floor((u - (down ? pulls : 0)) * 2)
+
 const part = (u) => ((u % 1) + 1) % 1
 const along = (v, k) => (v < k ? v / k : (1 - v) / (1 - k))
 // Something that holds for a while and stays where it is on the rope, then goes on to its next place.

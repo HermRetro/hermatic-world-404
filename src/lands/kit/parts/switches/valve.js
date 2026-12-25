@@ -1,7 +1,7 @@
 import { ink } from '../../../../art/brush.js'
 import { wayOf } from '../../keys.js'
 import { looks, sheet, shelf, bar, pilot } from '../movers/machinery.js'
-import { wheeled } from '../../her/grips.js'
+import { eighthsOf, wheeled } from '../../her/grips.js'
 import { prompts } from '../../../words.js'
 
 const mint = '#86ffdc'
@@ -33,6 +33,7 @@ const handwheel = shelf((style) => {
   )
 })
 
+const radius = 13
 const middleOf = ({ x, y }) => [x, y - 28]
 
 function crank(it, w, h, input, dt) {
@@ -49,8 +50,8 @@ function crank(it, w, h, input, dt) {
   // It is stiff at first and then runs.
   it.pace = Math.min(1, it.pace + dt * 2.5)
   it.turn = Math.max(0, Math.min(1, it.turn + (way * it.pace * dt) / (it.turns * 0.85)))
-  const notch = it.turns * 8
-  if (Math.floor(before * notch) !== Math.floor(it.turn * notch)) w.noise('ratchet', it.x, it.y - 20)
+  const hand = (turn) => Math.floor(eighthsOf(h, it.x, radius, turn * it.turns))
+  if (hand(before) !== hand(it.turn)) w.noise('ratchet', it.x, it.y - 20, { volume: 0.18 })
   const on = it.turn === 1
   if (on !== it.on && (on || it.turn < 0.98)) {
     it.on = on
@@ -77,7 +78,7 @@ const valveKind = {
       kind: 'valve',
       stance: 'crank',
       turn: it.turn * it.turns,
-      hands: (her) => wheeled(her, middleOf(it), 13, it.turn * it.turns),
+      hands: (her) => wheeled(her, middleOf(it), radius, it.turn * it.turns),
       step: (her, input, dt) => crank(it, w, her, input, dt),
     }
     return 'operate'
