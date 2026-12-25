@@ -4,6 +4,8 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { at } from '../../src/lands/kit/place.js'
 import { air, sheetOf, turned } from '../../src/lands/kit/tiles.js'
+import { gate } from '../../src/lands/kit/parts/gates/gate.js'
+import { hatch } from '../../src/lands/kit/parts/gates/hatch.js'
 import { blackboard } from '../../src/lands/kit/parts/notes/blackboard.js'
 import { poster } from '../../src/lands/kit/parts/notes/poster.js'
 import { sign } from '../../src/lands/kit/parts/notes/sign.js'
@@ -42,6 +44,65 @@ test('A room that is in order has no problems', () => {
     a: { kind: lamp },
   })
   assert.deepEqual(report(check(def)), [])
+})
+
+test('What `when` cannot be is named with the thing that has it', () => {
+  const wrong = (when) => places(one(map([7, 17, 'a']), { a: { kind: lamp, when } }), 'when')
+  for (const when of [undefined, 'gate', '!gate', ['a', '!b'], () => true])
+    assert.deepEqual(wrong(when), [])
+  for (const when of [true, 5, null, '', '!', { gate: true }, ['a', 3]])
+    assert.deepEqual(wrong(when), [[7, 17, true]], JSON.stringify(when))
+  const person = { kind: lamp, id: 'ash', says: [{ say: 'Hello.' }, { when: 3, say: 'Rain.' }] }
+  assert.match(report(check(one(map([7, 17, 'a']), { a: person })))[0], /the thing ash waits for '3'/)
+})
+
+test('A flap of today over a shaft that is open on the old page too is named', () => {
+  // A floor with a hole for a flap, and a cellar below it.
+  const cellar = [12, 13].map((row) => [1, row, '#'.repeat(18) + '..' + '#'.repeat(18)])
+  const floor = (more, room = {}) => ({
+    ...one(map(...cellar), {}, room),
+    things: [at(19, 12, hatch({ id: 'flap', when: 'open', wide: 2, ...more }))],
+  })
+  assert.deepEqual(places(floor({ era: 'now' }), 'today'), [[19, 12, false]])
+  assert.deepEqual(places(floor({}), 'today'), [])
+  assert.deepEqual(places(floor({ era: 'now' }, { then: [{ at: [19, 12], map: '##' }] }), 'today'), [])
+  // The same for a gate in a passage.
+  const roof = Array.from({ length: 11 }, (_, n) => [1, n + 1, '#'.repeat(38)])
+  const passage = (more) => ({
+    ...one(map(...roof)),
+    things: [at(20, 17, gate({ id: 'bars', when: 'open', tall: 6, ...more }))],
+  })
+  assert.deepEqual(places(passage({ era: 'now' }), 'today'), [[20, 17, false]])
+  assert.deepEqual(places(passage({}), 'today'), [])
+})
+
+test('What hangs so low over a floor that she has to crawl is named, and what lies on it is not', () => {
+  const kind = { box: ({ x, y }) => ({ left: x - 8, right: x + 8, top: y - 40, bottom: y }), paint() {} }
+  const over = (dy, more) =>
+    check(one(map([20, 17, 'a']), { a: { kind, id: 'bin', h: 40, free: true, dy, ...more } }))
+      .filter(({ kind: of }) => of === 'under')
+      .map(({ text }) => text)
+  assert.deepEqual(over(-32), ['the thing bin hangs 32 px over a floor, she can only crawl under it'])
+  assert.deepEqual(over(-16), [
+    'the thing bin hangs 16 px over a floor, she cannot get through under it',
+  ])
+  for (const dy of [0, -48]) assert.deepEqual(over(dy), [])
+  assert.deepEqual(over(-32, { path: [[0, -4]] }), [])
+})
+
+test('A block at the lower edge of a land with open squares on both sides hangs in the air', () => {
+  const open = map([10, 18, '.'.repeat(20)], [10, 19, '.'.repeat(20)])
+  const rows = open.split('\n')
+  const lower = (signs) =>
+    one(
+      [...rows.slice(0, 19), rows[19].slice(0, 18) + signs + rows[19].slice(18 + signs.length)].join(
+        '\n',
+      ),
+    )
+  const islands = (def) => places(def, 'island')
+  assert.deepEqual(islands(lower('.')), [])
+  assert.deepEqual(islands(lower('##')), [[18, 19, false]])
+  assert.deepEqual(islands({ ...lower('##'), sinks: true }), [])
 })
 
 test('Every row of the wrong length is named at once', () => {
