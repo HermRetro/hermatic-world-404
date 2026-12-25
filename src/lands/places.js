@@ -31,6 +31,11 @@ const reaches = {
     [6232, -1388],
     [11272, 228],
   ],
+  // The hole and the button in the floor of the burrows, and the plughole of the works.
+  overflow: [
+    [-960, 2116],
+    [1040, 2148],
+  ],
   // The shore where the paper ride lands.
   blank: [[70, 238]],
 }

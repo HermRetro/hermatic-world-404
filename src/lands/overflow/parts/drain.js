@@ -8,10 +8,11 @@ const water = ['#dff7f4', '#a5f3ee', '#5fb7c6', '#2f7f97']
 const wide = 34
 const apart = 56
 
-// Only the parts of the line that hang straight down in the open are a fall.
+// It falls as far as the water stands in the basin, and that far the chain hangs too.
 function drops(it) {
   const [{ x, y }] = it.ends
-  return { x, foot: y, head: it.head }
+  const foot = it.bath ? Math.max(y, it.bath.y - it.bath.deep + 3) : y
+  return { x, foot, head: it.head }
 }
 
 function fallen(it, b, w, t) {
@@ -78,6 +79,7 @@ export const drain = ride({
   aboard: (it) => (it.trip.stance = it.way > 0 ? 'stand' : 'sit'),
   start(it) {
     it.head = it.land.top
+    it.bath = it.land.things.find((one) => one.name === 'basin')
     it.turned = 0
   },
   step(it, w, dt) {

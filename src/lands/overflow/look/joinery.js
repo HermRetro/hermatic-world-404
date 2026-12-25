@@ -71,6 +71,23 @@ export function jambs() {
   return pass
 }
 
+/** The holes in the roof of the land: the wall of the rock above goes over into open air, thread by thread. */
+export function mouths() {
+  function pass(b, s, k, { land }) {
+    if (s.row !== land.row0 || !(s.flags & k.air)) return
+    for (let u = -8; u < 8; u += 2) {
+      const x = s.x + u
+      const long = 9 + Math.round(4 * Math.sin(x * 0.11) + 3 * Math.sin(x * 0.37))
+      b.d('#2b3868', x, s.y - 2, 2, long)
+      b.d('#222d58', x, s.y - 2 + long, 2, 7)
+      for (let n = 0; n < 5; n++) if ((x / 2 + n) % 2) b.d('#222d58', x, s.y + long + 6 + n * 3, 2, 1)
+    }
+  }
+  pass.along = 2
+  pass.across = 1
+  return pass
+}
+
 /** A rope that begins in an opening is tied to an iron bar from one side of it to the other. */
 export function anchors() {
   function pass(b, s, k) {

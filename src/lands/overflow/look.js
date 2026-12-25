@@ -4,7 +4,7 @@ import { rowOf } from '../kit/tiles.js'
 import { brass } from './look/brass.js'
 import { written } from './look/text-rock.js'
 import { heaped } from './look/heap.js'
-import { hung, jambs, anchors } from './look/joinery.js'
+import { hung, jambs, mouths, anchors } from './look/joinery.js'
 import { rope, roots } from './look/growing.js'
 import { shaft } from './look/light.js'
 
@@ -69,6 +69,7 @@ export const look = {
   back: backing({ tones: ['#1b2448', '#222d58', '#2b3868', '#364679'], reach: 40 }),
   passes: [
     jambs(),
+    mouths(),
     anchors(),
     fittings({
       plank: ['#a58a97', '#7a6480', '#4d4060'],
