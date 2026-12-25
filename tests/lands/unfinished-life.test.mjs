@@ -318,6 +318,7 @@ test('Everything small answers to E, and none of it opens a sheet to read or loc
     (it) => it.kind.wants && !it.kind.outline && !it.gone && it.era !== 'then',
   )
   const seen = new Map()
+  const answered = new Set()
   for (const it of small) {
     const file = it.kind
     if (seen.has(file) && it.word === seen.get(file)) continue
@@ -331,8 +332,10 @@ test('Everything small answers to E, and none of it opens a sheet to read or loc
     run('use', 1)
     run('', 30)
     assert.ok(!w.paper, it.name)
+    answered.add(file)
   }
-  assert.ok(seen.size > 8, seen.size + ' kinds')
+  const silent = [...seen.keys()].filter((file) => !answered.has(file)).length
+  assert.ok(answered.size > 8 && silent < 4, `${answered.size} kinds answered, ${silent} did not`)
 })
 
 test('Maybe talks about what has happened: bread with corners, a cat, a tick, somebody on her hat', () => {

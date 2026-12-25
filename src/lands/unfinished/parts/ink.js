@@ -20,6 +20,9 @@ const cup = {
 }
 
 const has = (it) => it.cup.has
+// While somebody talks to her E is for the next words, and must not take away what stands beside them. Only their own
+// ring still answers.
+const listens = (it, w) => !!w.line?.it?.telling && !it.along.includes(w.line.it.name)
 const rings = (land) => land.things.filter((it) => it.kind === kind)
 const named = (land, name) => rings(land).find((it) => it.name === name)
 
@@ -160,6 +163,7 @@ const kind = {
   prompt(it, w) {
     if (!it.mouth || it.turn === 'in' || !w.meets(it)) return null
     if (it.quiet && w.on(it.land, it.quiet)) return null
+    if (it.real && listens(it, w)) return null
     if (has(it)) return 'Take'
     if (it.real) return it.source === it || !it.source ? 'Take back' : null
     return owns(w, it, bottle) ? 'Pour' : 'Touch'

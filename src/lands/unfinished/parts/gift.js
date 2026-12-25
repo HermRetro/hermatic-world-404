@@ -3,7 +3,7 @@ import { cream, ink } from '../../../art/brush.js'
 // The bottle somebody gives her. While the words are said it is put on the table and pushed across to her side, and
 // when she has it, it goes up to her hand. What she owns is a matter for the person who gives it.
 const R = Math.round
-const [waits, slides, lifts] = [0.8, 1.6, 0.7]
+const [waits, slides, lifts] = [0.3, 1.4, 0.7]
 
 function bottle({ d }, x, y) {
   d(ink, x - 5, y - 9, 10, 9)
@@ -26,11 +26,13 @@ const kind = {
   },
   step(it, w) {
     const owned = w.found.has(it.gives)
-    const told = !!it.host.telling && w.on(it.land, it.when) && !owned
+    // The last thing they say is what it is.
+    const last = w.line && w.line === it.host.telling?.line && !w.line.rest.length
+    const told = last && w.on(it.land, it.when) && !owned
     if (told) it.since ??= w.time
     else if (owned && it.since !== null) it.taken ??= w.time
     // She got up in the middle: it goes back, and is given another time.
-    else if (!owned) it.since = null
+    else if (!owned && !it.host.telling) it.since = null
     if (it.taken === null || w.time - it.taken < lifts) return
     it.since = it.taken = null
   },

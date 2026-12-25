@@ -68,13 +68,16 @@ const deskLight = decor({
   light: { x: 14, y: -52, radius: 112, color: 0xffcc87, power: 0.75 },
 })
 
+// Not there yet on the old page: this land was emptier when it had only just been begun.
+const later = (col, row, it) => at(col, row, { ...it, era: 'now' })
+
 export const furniture = [
   at(47, 53, { kind: deskLight }),
 
   // On the great sheet: somebody much larger than anybody here has put down a mug, and it is still warm.
   at(27, 8, mug),
   at(51, 7, pinwheel({ id: 'pinwheel' })),
-  at(74, 4, tape),
+  later(74, 4, tape),
   at(144, 1, hung({ id: 'mobile-birds', what: ['bird', 'bird', 'bird', 'bird', 'star'], long: 52 })),
   at(
     214,
@@ -93,21 +96,21 @@ export const furniture = [
   at(51, 25, bottle),
 
   // The Ink Room and the Dog Room are lived in.
-  at(65, 53, stool),
-  at(76, 53, rolls),
+  later(65, 53, stool),
+  later(76, 53, rolls),
   at(97, 41, lamp({ look: 'paper', cord: 34 })),
-  at(91, 53, bowl),
-  at(108, 53, bed),
+  later(91, 53, bowl),
+  later(108, 53, bed),
 
   // Rounds.
-  at(121, 53, jar),
+  later(121, 53, jar),
   at(133, 53, sharpener),
   at(126, 42, lamp({ look: 'bulb', cord: 22 })),
 
   // The Hall: whoever cannot decide between two towers works here at night as well.
-  at(98, 35, easel),
-  at(96, 35, lamp({ look: 'storm', radius: 74 })),
-  at(143, 35, stool),
+  later(98, 35, easel),
+  later(96, 35, lamp({ look: 'storm', radius: 74 })),
+  later(143, 35, stool),
 
   // The Street, up at the house, and what is in its cellar.
   at(
@@ -124,7 +127,7 @@ export const furniture = [
     }),
   ),
   at(169, 41, { ...jars, free: true }),
-  at(178, 47, heap),
+  later(178, 47, heap),
 
   // The end of what is drawn, and one place that has been left free.
   at(222, 33, emptyPlace({ id: 'country', sets: 'country', left: col(200), right: col(224) })),

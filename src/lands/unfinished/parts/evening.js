@@ -1,5 +1,4 @@
 import { warm } from '@hermretro/hermatic-engine/rendering/batch'
-import { cream, ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
 
@@ -71,6 +70,8 @@ const kind = {
     }
     it.all = all
     it.sat = seated(it, w) ? it.sat + dt : 0
+    // Across the table one is heard: E is for the next words.
+    host.reach = host.telling ? 110 : undefined
     if (all && it.sat > settles && !w.kept(it)) {
       it.since = w.time + 0.6
       done(w, it, { x: w.hero.x, y: w.hero.y - 16 })
@@ -134,9 +135,8 @@ function steam(it, b, w, t) {
     const u = w.reduced ? (n + 0.6) / many : (t * (it.all ? 0.5 : 0.22) + n / many) % 1
     if (!it.all && u > 0.55) continue
     const sway = R(Math.sin(u * 7 + n) * 3 * u)
-    const size = u < 0.3 ? 2 : u < 0.75 ? 3 : 2
-    b.d(ink, x + sway - 1, y - R(u * 26) - 1, size + 2, size + 1)
-    b.d(cream, x + sway, y - R(u * 26), size, size - 1)
+    const size = u < 0.3 ? 2 : u < 0.75 ? 4 : 3
+    b.d(u < 0.5 ? '#a9cdf0' : '#6fa4d8', x + sway, y - R(u * 26), size, 2)
   }
 }
 
