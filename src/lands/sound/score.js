@@ -65,13 +65,14 @@ function greet(now, first, n, eighth) {
 const louder = (notes, by, pan) => notes.map((one) => ({ pan, ...one, gain: one.gain * by }))
 // Whoever plays the bass can play the tune as well, two octaves down, and the other way round.
 const deep = { wave: 'triangle', cutoff: 620, attack: 0.012, length: 2.6, shift: -10 }
-const raised = (notes, lead) =>
+// Lift the pluck two octaves, the answering strings only one.
+const raised = (notes, lead, beat) =>
   notes.map((one) => ({
     ...one,
-    hz: one.hz * 4,
+    hz: one.hz * (beat ? 2 : 4),
     wave: lead.wave,
     cutoff: lead.cutoff,
-    gain: one.gain * 0.5,
+    gain: one.gain * 0.65,
   }))
 
 // The walls the music comes through: duller, softer, and once more from the far side.
@@ -83,16 +84,19 @@ function through(notes, { dull, loud, echo }, eighth) {
     cutoff: Math.max(160, Math.min(one.cutoff ?? 9000, 9000) * dull),
   }))
   if (echo < 0.05) return near
-  const back = near
-    .filter((one) => one.wave !== 'noise' && one.hz > 200 && !one.delay)
-    .map((one) => ({
-      ...one,
+  // One clear reflection. Doubling every partial can drown out the next attack.
+  let back
+  for (const one of near)
+    if (one.wave !== 'noise' && one.hz > 200 && !one.delay && (!back || one.gain > back.gain)) back = one
+  if (back)
+    near.push({
+      ...back,
       delay: 1.5 * eighth,
-      gain: one.gain * echo,
-      cutoff: one.cutoff * 0.6,
-      pan: -(one.pan ?? 0),
-    }))
-  return [...near, ...back]
+      gain: back.gain * echo,
+      cutoff: back.cutoff * 0.6,
+      pan: -(back.pan ?? 0),
+    })
+  return near
 }
 
 /**
@@ -105,6 +109,22 @@ function through(notes, { dull, loud, echo }, eighth) {
 export function band() {
   let place = null
   let last = -1
+  // The page has 32 voices. Leave eight for gestures and the crossing back to
+  // the road. Count scheduled notes from the moment their sources are made.
+  let ends = []
+  function roomFor(notes, tick, eighth) {
+    const now = tick * eighth
+    ends = ends.filter((end) => end > now - 0.075)
+    const room = Math.min(most, 24 - ends.length)
+    if (notes.length > room) {
+      // Leave out a soft partial or echo now rather than stop a ringing note.
+      notes.sort((a, b) => b.gain - a.gain)
+      notes.length = room
+    }
+    for (const one of notes) ends.push(now + (one.delay ?? 0) + one.duration)
+    return notes
+  }
+
   // How far into the music she is, in its own eighths, which may be longer or shorter than the clock's.
   let at = 0
   let rate = 1
@@ -212,7 +232,7 @@ export function band() {
     if (mix.floor > audible && !(lone && within) && !(verse === 4 && beat)) {
       const low = floor(place.floor, beat, root, eighth, mix.floor * (bare ? 0.7 : 1))
       if (swap < 0.98) notes.push(...louder(low, 1 - swap, 0))
-      if (swap > 0.02) notes.push(...louder(raised(low, place.lead), swap, -0.1))
+      if (swap > 0.02) notes.push(...louder(raised(low, place.lead, beat), swap, -0.1))
     }
 
     if (canAnswer && !thin && within >= bar() && line()[turn] !== null)
@@ -304,6 +324,15 @@ export function band() {
     const notes = opened
       ? through(greet(now, current(), opening - opened, eighth), now.mood, eighth)
       : layers(now, eighth)
+    // The upper notes of a greeting, a ride or a night answer are only a glint.
+    if (!place.longOctaves && !now.mood.tune)
+      for (const note of notes) {
+        if (note.hz > 700 && !note.to && note.wave !== 'noise') {
+          note.duration = Math.min(note.duration, 0.48)
+          note.attack = Math.min(note.attack, 0.08)
+          note.gain *= 0.45
+        }
+      }
     if (opened) opened--
     else within++
     return notes
@@ -311,6 +340,7 @@ export function band() {
 
   function score(tick, around, eighth) {
     const now = { ...around, mood: around.mood ?? calm(around.place) }
+    if (tick < last) ends = []
     if (now.place !== place) {
       place = now.place
       // What still rings may ring out until the next bar begins.
@@ -340,7 +370,7 @@ export function band() {
     }
     // At the pace of the old trails it falls in with their beat again.
     at = rate === 1 ? Math.round(end) : end
-    return notes.slice(0, most)
+    return roomFor(notes, tick, eighth)
   }
   /** How far through its bar the music is, 0 to 1, and how many seconds a bar takes. */
   score.bar = (eighth) => ({ at: phase, long: (bar() * eighth) / rate })

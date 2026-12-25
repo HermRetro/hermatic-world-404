@@ -2,6 +2,7 @@ import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { speed } from '@hermretro/hermatic-engine/physics/collision'
 import { colOf, rowOf } from '../kit/tiles.js'
 import { airAround } from './air.js'
+import { acts, contact } from './contact.js'
 import { feet } from './feet.js'
 import { sustain } from './held.js'
 import { arrive, roomAround } from './hearing.js'
@@ -81,9 +82,27 @@ export function landSound({ sound, context }) {
     mood: calm(null),
   }
 
-  const own = (name, loud, more) =>
-    out.play(voiceOf(name, { r, ...more }), { gain: loud, tail: room.tail })
-  const walk = feet((name, loud) => own(name, loud))
+  let load
+  let umbrella = false
+  let walk = feet(own)
+
+  function own(name, loud, more = undefined) {
+    const options = { r, ...more }
+    const act = more?.act ?? name
+    const tones = acts.has(act) ? contact(act, options) : voiceOf(name, options)
+    out.play(tones, { gain: loud, tail: room.tail })
+  }
+
+  function hands(w, h, event, noises) {
+    const open = w.gear?.tools?.umbrella?.open === 1
+    if (open !== umbrella) own(open ? 'umbrella' : 'fold-up', 0.65)
+    umbrella = open
+    if (event && (gestures.has(event) || (land && Object.hasOwn(voices, event)))) {
+      const it = event === 'lift' ? w.carried : load
+      gesture(h, event, noises, it)
+    }
+    load = w.carried
+  }
 
   // The same sound again and again wears off, until it has been quiet for a while.
   function tired(name, x, loud) {
@@ -121,7 +140,10 @@ export function landSound({ sound, context }) {
     } else if (!tones) {
       const pitch = (noise.pitch ?? 1) * (last ? 1.3 : 1) * size ** -0.6
       const duration = noise.duration ?? noise.seconds
-      tones = voiceOf(far ? name.slice(7) : name, { r, note, pitch, duration })
+      tones =
+        noise.material && acts.has(name)
+          ? contact(name, { r, material: noise.material, weight: noise.weight })
+          : voiceOf(far ? name.slice(7) : name, { r, note, pitch, duration })
       if (small) tones = recorded(tones)
       if (far || noise.depth > 0.4) tones = behind(tones)
     }
@@ -149,12 +171,13 @@ export function landSound({ sound, context }) {
   }
 
   // What she does has already been heard if the thing itself made a sound.
-  function gesture(h, event, noises) {
+  function gesture(h, event, noises, it) {
     const close = ({ x = h.x, y = h.y }) => Math.hypot(x - h.x, y - h.y) < 90
     const answered = noises.some(
-      (one) => one.sound === event || (/^(operate|lift|drop|throw|play)$/.test(event) && close(one)),
+      (one) => one.sound === event || (/^(operate|play)$/.test(event) && close(one)),
     )
-    if (!answered) own(event, 0.9)
+    const material = it?.steps ?? it?.kind?.steps ?? (it?.what === 'stone' ? 'stone' : 'wood')
+    if (!answered) own(event, 0.9, { weight: it?.weight, material })
   }
 
   function headphones(w, dt) {
@@ -164,11 +187,11 @@ export function landSound({ sound, context }) {
     levels(w, room.size)
     if (w.quiet > 0.06 === slipped) return
     slipped = !slipped
-    own('switch', slipped ? 0.3 : 0.22)
-    if (slipped) own('cloth', 0.35)
+    own(slipped ? 'headphones' : 'pads', 0.76)
   }
 
-  const through = () => 1 - 0.985 * ease(Math.min(1, opening * 1.16))
+  // How much of the music is left while she sits. A place may say that some or all of it stays.
+  const through = (stays = 0) => 1 - 0.985 * ease(Math.min(1, opening * 1.16)) * (1 - stays)
 
   const levels = (w, size) =>
     out.levels({
@@ -247,17 +270,23 @@ export function landSound({ sound, context }) {
         water: h.swimming ? 0.35 : (place.water ?? 0),
         interior: 1 - sky,
         volume,
-        music: mix.music * left * through(),
+        music: mix.music * left * through(stage.mood.stays),
         ambience: 0.53,
         effects: mix.effects,
       })
       held(w, h, silent ? 0.04 : 1)
       const noises = listen(w, h, event)
-      if (event && Object.hasOwn(voices, event)) gesture(h, event, noises)
-      walk(w, h, place.steps, { ...weather, sky })
+      hands(w, h, event, noises)
+      walk(w, h, place.steps, { ...weather, sky }, dt, marked(noises, h))
+    },
+    // In houses and on the voyage there is no plane to look into.
+    travel(h, surface, dt, reset) {
+      if (reset) walk = feet(own)
+      out.levels({ effects: volume * mix.effects, ambience: volume * mix.ambience, open: 0, size: 0 })
+      walk(null, h, surface, null, dt)
     },
     /** One frame on an old trail, where only what was added to it is heard from here. */
-    beside(g, dt, event) {
+    beside(g, dt, event, surface, reset) {
       const w = g.wild
       time += dt
       out.step?.(dt)
@@ -267,13 +296,18 @@ export function landSound({ sound, context }) {
       headphones(w, dt)
       held(w, g.hero)
       const noises = listen(w, g.hero, event)
-      if (gestures.has(event)) gesture(g.hero, event, noises)
+      hands(w, g.hero, event, noises)
+      if (reset) walk = feet(own)
+      walk(w, g.hero, surface, null, dt, marked(noises, g.hero))
       return through() * (time < hushed ? 0 : 1)
     },
     /** How closed in it sounds: in the caves of the old trails, or just after she came out of a land. */
     shelter: () => 1 - sky,
     stop() {
       out.stop()
+      walk = feet(own)
+      load = null
+      umbrella = false
       opening = 0
       slipped = false
       moving = 0
@@ -281,6 +315,9 @@ export function landSound({ sound, context }) {
     },
   }
 }
+
+const marked = (noises, h) =>
+  noises.some((one) => one.material && acts.has(one.sound) && Math.hypot(one.x - h.x, one.y - h.y) < 24)
 
 function roomOf(land, h) {
   if (!land?.sheet) return null

@@ -18,7 +18,7 @@ uniform ivec2 moved;
 uniform float knobs[12];
 uniform vec3 inks[9];
 uniform vec3 circles[12];
-uniform vec4 plots[8];
+uniform vec4 plots[16];
 out vec4 pixel;
 const int dots[16]=int[](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
 
@@ -41,7 +41,7 @@ bool cleared(ivec2 world){
   vec2 square=vec2(world&~7)+4.;
   for(int i=0;i<12&&circles[i].z>0.;i++)if(distance(square,circles[i].xy)<circles[i].z)return true;
   float fray=knobs[6]*speck((world>>3)+313);
-  for(int i=0;i<8&&plots[i].z>plots[i].x;i++)
+  for(int i=0;i<16&&plots[i].z>plots[i].x;i++)
     if(square.x>plots[i].x+fray&&square.x<plots[i].z-fray&&square.y>plots[i].y+fray&&square.y<plots[i].w-fray)return true;
   return false;
 }
@@ -169,7 +169,7 @@ const none = { x: 0, y: 0, r: 0, left: 0, top: 0, right: 0, bottom: 0 }
 const full = (list, n, of) => Array.from({ length: n }, (_, i) => list[i] ?? none).flatMap(of)
 const round = (list) => full(list, 12, ({ x, y, r }) => [x, y - 4, r])
 const square = (list) =>
-  full(list, 8, ({ left, top, right, bottom }) => [left, top - 4, right, bottom - 4])
+  full(list, 16, ({ left, top, right, bottom }) => [left, top - 4, right, bottom - 4])
 
 /**
  * `(picture, view, effects, reduced) => canvas`, or null without WebGL2. Every effect is `{ one, come, squares }`

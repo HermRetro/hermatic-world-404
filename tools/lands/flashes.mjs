@@ -3,7 +3,7 @@
 //
 //   node tools/lands/flashes.mjs burrows
 //        [--rooms "0,0 1,2"]     only these, by column and row
-//        [--seconds 4]           so long each room is watched
+//        [--seconds 4]           so long each room is watched, once the camera has come to rest
 //        [--hour ...] [--weather ...] [--gear ...] [--found ...] [--on ...] [--kept ...] [--visits ...]
 //        [--change ...] [--calm] [--bench ...]   how the land is, see start.mjs
 //
@@ -19,6 +19,8 @@ import { options, startOf } from './start.mjs'
 const across = 64
 const down = 36
 const rate = 60
+// So many seconds the camera takes to come to rest over a room she has just come into.
+const gliding = 1
 // Three times bright and dark again are six changes, the seventh is one too many.
 const allowed = 6
 
@@ -93,6 +95,9 @@ export function verdict(frames, size = { across, down, rate }) {
   return share > 0.05 ? { danger: false, share, second: flicker.second } : null
 }
 
+/** The frames of a room without its first moments: a picture that glides past makes every edge on it flicker. */
+export const rested = (frames) => frames.slice(gliding * rate)
+
 // In the page: lets the world run and reads all layers of the picture, one on the other, very small.
 const watch = ([seconds, across, down]) => {
   const small = document.createElement('canvas')
@@ -161,8 +166,8 @@ async function main() {
       await desk.open({ ...start, x, y })
       await desk.steady()
       if (room.falls && floors[0]) await desk.look(room.x, room.y)
-      const frames = await desk.page.evaluate(watch, [Number(values.seconds), across, down])
-      const found = verdict(frames)
+      const frames = await desk.page.evaluate(watch, [gliding + Number(values.seconds), across, down])
+      const found = verdict(rested(frames))
       if (!found) continue
       bad++
       const share = Math.round(found.share * 100) + '%'

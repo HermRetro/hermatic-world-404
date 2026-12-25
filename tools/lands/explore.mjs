@@ -87,6 +87,8 @@ export function explore(
   // The same for whoever has been turned over, once somebody has.
   let over = null
   const asked = new Set()
+  // What could hold her on the old page only, for whoever has the handheld.
+  const past = new Uint8Array(count)
   // Every square that is open on some page, so that she could pass there.
   const airy = new Uint8Array(count)
   const scene = {
@@ -113,6 +115,13 @@ export function explore(
         if (above?.[i]) over[i] = 1
         if (!(view.now.bits[i] & solid)) airy[i] = 1
       }
+      if (!view.then) continue
+      const old = goals(w, land, view.then, true)
+      for (let i = 0; i < count; i++) {
+        if (owner[i] < 0) continue
+        if (old[i] && !list[i]) past[i] = 1
+        if (!(view.then.bits[i] & solid)) airy[i] = 1
+      }
     }
   }
 
@@ -122,7 +131,8 @@ export function explore(
   // Whatever could carry her is worth a leap wherever it has been, until it has.
   const perches = new Map()
   const rode = new Set()
-  const missing = (i, turned = false) =>
+  const missing = (i, turned = false, old = false) =>
+    (old && past[i] && !glimpsed[i]) ||
     (turned ? over && over[i] && !overhead[i] : goal[i] && !got(i)) ||
     (perches.has(i) && !rode.has(perches.get(i)))
   const seek = search(w, land, {
@@ -134,7 +144,7 @@ export function explore(
     rode: (it) => rode.add(it),
     tally,
   })
-  const { nodes, reached, overhead, brushed } = seek
+  const { nodes, reached, overhead, glimpsed, brushed } = seek
 
   function indexAt(x, y) {
     const c = colOf(x) - land.col0
@@ -195,6 +205,8 @@ export function explore(
     const spots = it.aboard ? spotsOf(it) : [[it.x, it.y]]
     for (const node of nodes) {
       if (node.kind !== stand || (node.ride && !it.aboard)) continue
+      // What is only there today answers nobody who looks through the handheld, and the other way round.
+      if (node.old ? it.era !== 'then' : it.era === 'then' && gear.includes('handheld')) continue
       for (const [x, y] of spots) {
         if ((node.x - x) * way < 0) continue
         const away = Math.abs(node.x - x) + Math.max(0, y - it.h - node.y, node.y - y)
@@ -359,6 +371,7 @@ export function explore(
       survey()
     }
     if (!handle() && !think() && !(!shut && carry())) {
+      probe.calm()
       if (seek.insist()) continue
       if (!(!shut && guess())) {
         if (another()) continue

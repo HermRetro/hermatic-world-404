@@ -127,14 +127,36 @@ test('Notes that are not there come back when a land asks for the whole tune', (
 
 test('Turned over, the tune sits low and the bass tinkles high', () => {
   const mean = (notes) => notes.reduce((sum, one) => sum + keyOf(one), 0) / notes.length
-  const upright = perform('underside', { moving: 0 }).flat()
+  const upright = perform('underside', { moving: 0 })
   const turned = perform('underside', { moving: 0, mood: { swap: 1 } }).flat()
-  const slow = (all) => all.filter((one) => one.attack > 0.1 && one.pan === 0.16)
-  assert.ok(slow(upright).length && !slow(turned).length)
+  const melody = lead(upright)
+    .map(([first]) => first)
+    .filter(Boolean)
   const tune = turned.filter((one) => one.pan === 0)
-  const bass = turned.filter((one) => one.pan !== 0)
-  assert.ok(mean(tune) < mean(slow(upright)) - 20)
-  assert.ok(mean(bass) > mean(tune))
+  const bass = turned.filter((one) => one.pan === -0.1)
+  assert.ok(!turned.some((one) => one.pan === 0.16))
+  const octaves = 2 + places.underside.lead.shift / 5
+  assert.ok(octaves >= 1)
+  assert.deepEqual(
+    tune.map((one) => Math.round(keyOf(one))),
+    melody.map((one) => Math.round(keyOf(one)) - 12 * octaves),
+  )
+  assert.ok(mean(bass) > mean(tune) + 11)
+})
+
+test('High notes fall away before the next beat, even in a hall or on a ride', () => {
+  for (const id of ['underside', 'canopy', 'edge', 'overflow', 'thumbnail']) {
+    for (const more of [
+      {},
+      { greeting: true, night: 1, home: 24 },
+      { ride: true, mood: { echo: 0.35, whole: 1 } },
+      { mood: { swap: 1, echo: 0.35 } },
+    ]) {
+      for (const one of perform(id, more).flat())
+        if (pitched(one) && one.hz > 700)
+          assert.ok(one.duration <= 0.5 && one.gain < 0.025, id + JSON.stringify(one))
+    }
+  }
 })
 
 test('A slower piece keeps its bars and falls in with the beat again afterwards', () => {
@@ -353,4 +375,56 @@ test('Players take turns, leave whole bars empty, and a mended world adds an ans
   const play = (more) => perform('clockwork', more, 40).flat()
   assert.notDeepEqual(play({ rain: 1 }), play({}))
   assert.ok(play({ old: true }).every((one) => one.pan === 0 && (one.hz >= 125 || one.gain < 0.02)))
+})
+
+test('A ride in a hall leaves eight voices free, including notes already scheduled', () => {
+  for (const id of lands) {
+    const play = band()
+    const now = stage(id, {
+      ride: true,
+      moving: 1,
+      home: 24,
+      night: 0.9,
+      rain: 1,
+      mood: { mix: everything, whole: 1, echo: 0.35 },
+    })
+    let ends = []
+    for (let tick = 0; tick < 400; tick++) {
+      const at = tick * eighth
+      ends = ends.filter((end) => end > at - 0.075)
+      for (const note of play(tick, now, eighth)) ends.push(at + (note.delay ?? 0) + note.duration)
+      assert.ok(ends.length <= 24, id + ' ' + tick)
+    }
+  }
+})
+
+test('A square has a little turn when it first follows, another when it goes home', (t) => {
+  const notes = []
+  globalThis.__hermaticAudio = (json) => {
+    const one = JSON.parse(json)
+    if (one.bus === 'effects') notes.push(one)
+  }
+  t.after(() => delete globalThis.__hermaticAudio)
+  const { g, w } = open(bench, { x: 16520, y: 6660, found: ['square:old'] })
+  const sound = soundtrack()
+  sound.resume()
+  const hear = (event = undefined) => {
+    notes.length = 0
+    sound.update(g, step, event)
+    return notes.filter((one) => one.attack === 0.16).map((one) => one.hz)
+  }
+  w.company.add({ art: 'old', along: true })
+  assert.deepEqual(hear(), [])
+  const square = { art: 'new', along: true }
+  w.company.add(square)
+  w.found.add('square:new')
+  assert.deepEqual(hear(), [hz(pitch(0)), hz(pitch(3))])
+  square.along = false
+  hear()
+  square.along = true
+  assert.deepEqual(hear(), [])
+  w.noise('great-home', g.hero.x, g.hero.y)
+  hear('square')
+  assert.ok(notes.some((one) => one.hz === hz(pitch(0)) && one.delay === 1.21))
+  sound.stop()
 })

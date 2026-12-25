@@ -26,16 +26,23 @@ async function render(seconds, frame) {
   const frames = Math.floor(seconds * 60)
   let spent = 0
   const at = (n) => (Math.round((n * rate) / 60 / block) * block) / rate
+  // A failed frame must reject the render instead of leaving it suspended.
+  let failed
+  const failure = new Promise((_, reject) => (failed = reject))
   const visit = async (n) => {
     const start = performance.now()
     frame(n, context)
     spent += performance.now() - start
-    if (n + 1 < frames) offline.suspend(at(n + 1)).then(() => visit(n + 1))
+    if (n + 1 < frames)
+      offline
+        .suspend(at(n + 1))
+        .then(() => visit(n + 1))
+        .catch(failed)
     if (n) offline.resume()
   }
   await visit(0)
   const start = performance.now()
-  const buffer = await offline.startRendering()
+  const buffer = await Promise.race([offline.startRendering(), failure])
   return { buffer, scripted: spent / seconds, whole: (performance.now() - start) / seconds }
 }
 

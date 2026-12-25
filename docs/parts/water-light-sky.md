@@ -442,7 +442,7 @@ Take `lamp` for what belongs to people and `glow` for what grows. [`fireflies`](
 
 `import { window as pane } from '../kit/parts/lamps/window.js'` (the browser has a `window` already)
 
-A lit window with somebody behind the curtain. E knocks: they come closer, the light goes out for 2.5 s, two eyes look at her, and life goes on.
+A lit window with somebody behind the curtain. E knocks: they come closer, the light goes out for 2.5 s, two eyes look at her, and life goes on. From a rope she cannot knock.
 
 The glass is 30 by 36 px, with its frame 40 by 46. The foot is the sill, at the lower edge of its square, hung on the back wall. Two rows above the lowest open one is right, there she knocks standing. Higher up she has to jump, and more than four rows up she cannot reach it.
 

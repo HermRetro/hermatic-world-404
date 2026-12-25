@@ -132,7 +132,7 @@ test('Footfalls follow the active hero, stop on a ride and give way to the trave
     advance(g, { right: true })
     sound.update(g, step)
   }
-  assert.equal(notes('effects').filter((n) => n.wave === 'noise').length, 1)
+  assert.equal(notes('effects').filter((n) => !n.delay && n.wave !== 'noise' && n.to < n.hz).length, 2)
   const zone = byId.get('rail')
   g.away = { zone, hero: onFoot(zone, 100), ride: null }
   messages.length = 0
@@ -142,7 +142,7 @@ test('Footfalls follow the active hero, stop on a ride and give way to the trave
   assert.deepEqual(notes('effects'), [])
   g.away.hero.x += 50
   sound.update(g, step)
-  assert.equal(notes('effects').filter((n) => n.wave === 'noise').length, 1)
+  assert.equal(notes('effects').filter((n) => !n.delay && n.wave !== 'noise' && n.to < n.hz).length, 1)
   board(g.away, 394)
   messages.length = 0
   for (let i = 0; i < 120; i++) {
@@ -203,7 +203,9 @@ test('Voyage interactions play once, Pip answers the signal and bigger bells sou
   assert.ok(signal[2].duration > signal[1].duration)
   const [medium, small, large] = puzzleStops.map((x) => {
     g.away.hero = onFoot(zone, x)
-    return play('chime')[0].hz
+    const chime = play('chime')
+    assert.ok(chime.every((one) => one.hz <= 640 || one.duration <= 0.18))
+    return chime[0].hz
   })
   assert.ok(large < medium && medium < small)
 })
