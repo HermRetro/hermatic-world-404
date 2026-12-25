@@ -1,7 +1,7 @@
 import { size, colOf, rowOf, leftOf, topOf, water } from '../tiles.js'
 
 /** Waters with a name, for whoever wants another one than the land's own. */
-export const tints = {
+const tints = {
   moss: { skin: '#b9f5c0', glint: '#5fae8a', shallow: '#2f7f6d', deep: '#163f4c' },
   rust: { skin: '#ffcc87', glint: '#c57351', shallow: '#8a4d4c', deep: '#3a2a48' },
   moon: { skin: '#eafff6', glint: '#93beff', shallow: '#5b6fa8', deep: '#262f62' },

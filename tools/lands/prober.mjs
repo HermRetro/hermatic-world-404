@@ -67,8 +67,9 @@ const due = (it, w, beat) =>
  * @param {string[]} gear what she carries, by the names in world.mjs
  * @param {any} views the ground as it was seen, see views.mjs
  * @param {{ kept?: any, change?: any }} state what the land remembers, and what is different in it now
+ * @param {{ steps: number }} tally counts the steps the world takes
  */
-export function prober(w, land, gear, views, state = {}) {
+export function prober(w, land, gear, views, state, tally) {
   const found = [...w.found]
   // walker.mjs puts its own in the place of these.
   const { touching, hurt, forces, puff } = w
@@ -107,6 +108,7 @@ export function prober(w, land, gear, views, state = {}) {
   function step(h, input) {
     w.paper = w.line = null
     w.step(h, input, dt)
+    tally.steps++
     w.noises.length = 0
   }
   const nearTo = (h) =>

@@ -21,7 +21,7 @@ import { listener } from '../../../src/lands/kit/parts/tapes/listener.js'
 import { sings } from '../../../src/lands/kit/parts/tapes/sings.js'
 import { vessel } from '../../../src/lands/kit/parts/water/vessel.js'
 import { hand } from '../../../src/lands/kit/parts/loads/load.js'
-import { reveal } from '../../../src/lands/kit/parts/machinery.js'
+import { reveal } from '../../../src/lands/kit/parts/movers/machinery.js'
 
 const [left, top] = machines.at
 /** A spot in the bench: a square, counted from its upper left corner. */

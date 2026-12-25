@@ -1,18 +1,7 @@
 import { ink } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
-import {
-  looks,
-  sheet,
-  shelf,
-  deck,
-  bar,
-  cog,
-  casing,
-  sweep,
-  reveal,
-  floorUnder,
-  toward,
-} from '../machinery.js'
+import { looks, sheet, shelf, deck, bar, cog, casing, sweep, reveal, floorUnder } from './machinery.js'
+import { toward } from '../../numbers.js'
 import { slab, tell } from './shared.js'
 import { renamed } from '../../renamed.js'
 

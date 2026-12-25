@@ -89,7 +89,7 @@ Letters and digits are things from the room's `things`. Their square is open and
 
 ### Look
 
-`look` holds `materials: { 1: earth({}), 2: masonry({}), 3: timber({}) }`, `back: backing({})` and `backs` for the walls, `passes: [fittings(), growth({})]` (needed, painted into the ground once), `water`, `air: false` for no beams, mist and motes of the old road's woods, `backdrop(ctx, scene)` behind open air, `country: true` for the old road's woods there, `life(ctx, scene)` on the ground, `front(ctx, scene)` before her, `screen(scene)` for effects, `wave(call, w)` for the colour of rings and `pages: { night: { ... } }` for what differs on a page. `burrows/look.js` is a short example; the chapter look-and-sound explains each of them, the brush and the lamps.
+`look` holds `materials: { 1: earth({}), 2: masonry({}), 3: timber({}) }`, `back: backing({})` and `backs` for the walls, `passes: [fittings(), growth({})]` (needed, painted into the ground once), `water`, `air: false` for no beams, mist and motes of the old road's woods, `backdrop(ctx, scene)` behind open air, `country: true` for the old road's woods there, `life(ctx, scene)` on the ground, `front(ctx, scene)` before her, `stands: [[12, 18], ...]` for the squares of the land where painted stands carry ground, so that `check.mjs` does not call it adrift, `screen(scene)` for effects, `wave(call, w)` for the colour of rings and `pages: { night: { ... } }` for what differs on a page. `burrows/look.js` is a short example; the chapter look-and-sound explains each of them, the brush and the lamps.
 
 ### Switched on, loaded, left
 
@@ -206,6 +206,7 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | `prompt(it, w)`              | the word on the button, best one of `prompts` in `src/lands/words.js`, or null when it does not answer now                 |
 | `wants(it, w, load)`         | the word instead of `prompt` while she carries something; without it `prompt` answers then too, except on loads and `both` |
 | `first(it, w)`               | px by which it is preferred when several are in reach                                                                      |
+| `passing`                    | true for a small thing nothing depends on: whoever goes on holding E after it has answered opens her handheld              |
 | `touch(it, w, h)`            | every step in which she overlaps it, after she has moved                                                                   |
 | `hear(it, w, call)`          | something was called near it: `{ name, x, y, by, range, note, voice, sound, after, from, through }`                        |
 | `box(it, w)`                 | `{ left, top, right, bottom, ledge? }` or a list: solid, collected before the step                                         |
@@ -296,9 +297,9 @@ Of the tools, parts use `stick.left` seconds, `stick.lit`, `stick.take(seconds)`
 
 Rules may change `h.vx`, `h.vy`, `h.flung`, and take her over:
 
-- `h.ride = { land, step(h, input, dt), stance, safe, prompt(), cover }` moves her completely; whoever set it ends it with null. Use `kit/ride.js` for anything on a line. `h.hold = { kind, step(h, input, dt), stance, weight, turn, prompt() }` while she hangs from something; `prompt` is the word on the button meanwhile.
+- `h.ride = { land, step(h, input, dt), stance, safe, prompt(), cover }` moves her completely; whoever set it ends it with null. Use `kit/parts/rides/ride.js` for anything on a line. `h.hold = { kind, step(h, input, dt), stance, weight, turn, prompt() }` while she hangs from something; `prompt` is the word on the button meanwhile.
 - `stance`: `stand`, `sit` (on a seat), `rest` (flat on what carries her), `hang`, `climb`, `glide`, `crank` (with `turn`), `lie`, `hold`. `h.wears = 'cloak' | 'coat' | 'boots'` and `h.holds = 'stick' | 'carry' | 'look' | 'read'` dress her until she leaves the land.
-- `act(h, 'nod' | 'tilt' | 'no' | 'startle')` from `src/lands/stance.js` is a gesture. `hands(h)` gives places of her hands, in paint only.
+- `act(h, 'nod' | 'tilt' | 'no' | 'startle')` from `kit/stance.js` is a gesture. `hands(h)` gives places of her hands, in paint only.
 - `input` in `push`, `ride` and `hold`: `left right up down`, `held` (Jump), `holdUse` (E) while pressed; `jump use upTap drop` only in the first step.
 
 ## What everybody agreed on
@@ -319,7 +320,7 @@ Rules may change `h.vx`, `h.vy`, `h.flung`, and take her over:
 - Nothing hangs on colour alone or on hearing alone. Nothing flashes more than three times a second. Everything works and can be understood with `w.reduced`. The words page, game, glitch, lost and deleted are never to be read in the world.
 - One thing costs at most 0.1 ms a step. Look around in `w.awake` every twelfth step, not in each (`beat(it, w)` in `creatures/being.js`).
 
-**A kind of your own.** Look in [every ready part](parts.md) first; an option for a ready part is better than a second part. If two lands need it, it belongs in the kit. Write a function that returns `{ kind, ...options }` and one kind for all of them. Helpers that are there already: `shove(w, it, dx, dy)` and `boxFits` in `kit/boxes.js`, walking, flying, swimming and seeing in `kit/steer.js`, `load({})` in `parts/loads/load.js`, `being(name, hooks)` in `parts/creatures/being.js`, `ride(art)` in `kit/ride.js`, `pack` and `unpack` for long lists in `land.kept` in `kit/world/pack.js`.
+**A kind of your own.** Look in [every ready part](parts.md) first; an option for a ready part is better than a second part. If two lands need it, it belongs in the kit. Write a function that returns `{ kind, ...options }` and one kind for all of them. Helpers that are there already: `shove(w, it, dx, dy)` and `boxFits` in `kit/boxes.js`, walking, flying, swimming and seeing in `kit/steer.js`, `load({})` in `parts/loads/load.js`, `being(name, hooks)` in `parts/creatures/being.js`, `ride(art)` in `kit/parts/rides/ride.js`, `pack` and `unpack` for long lists in `land.kept` in `kit/world/pack.js`.
 
 ```js
 const kind = {

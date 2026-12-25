@@ -68,19 +68,20 @@ const kitchen = new Map(filesIn('').map((file) => [file, given(file)]))
 // Files and names that parts are made of. A land has no need of them, or finds them in the text of a chapter.
 const inner = new Set(
   `behind/director.js behind/stage.js paint/ball.js paint/cells.js paint/country.js paint/dark.js
-  paint/key.js paint/leaves.js paint/oldpage.js paint/patience.js paint/shaded.js paint/squares.js paint/stuffs.js
-  paint/raster.js paint/sealed.js parts/creatures/climb.js parts/finds/curios.js parts/finds/rings.js
-  parts/finds/treasures.js parts/finds/weathers.js parts/fire/flames.js parts/loads/ground.js
-  parts/loads/pile.js parts/loads/side.js parts/loads/tumble.js parts/machinery.js parts/pieces/frame.js
-  parts/rides/art.js parts/squares/company.js parts/squares/faces.js parts/squares/flight.js
-  parts/squares/gold.js parts/squares/great-hole.js parts/squares/listed.js parts/squares/moonrise.js
-  parts/creatures/wings.js parts/instruments/singers.js parts/loads/lent.js parts/loads/roll.js
-  parts/rides/rails.js parts/sockets/pipe.js parts/sockets/looks.js parts/squares/kind.js
-  parts/squares/moods.js parts/squares/show.js parts/tapes/choirs.js parts/travel/burrow.js
-  parts/travel/coach.js parts/travel/molecart.js paint/flood.js paint/openings.js parts/water/sides.js
-  parts/travel/balloon.js parts/travel/cloud.js screen/fog.js screen/index.js screen/past.js
-  screen/plain.js screen/shader.js screen/strips.js screen/area.js
-  backdrop mousePoses inks tints waters oddCount outlooks squareAt rightIn grain living`.split(/\s+/),
+  paint/flood.js paint/handset.js paint/key.js paint/leaves.js paint/oldpage.js paint/openings.js
+  paint/patience.js paint/raster.js paint/sealed.js paint/shaded.js paint/squares.js paint/stuffs.js
+  paint/upended.js parts/creatures/climb.js parts/creatures/stroller.js parts/creatures/wings.js
+  parts/finds/curios.js parts/finds/treasures.js parts/finds/weathers.js parts/fire/flames.js
+  parts/instruments/singers.js parts/lamps/looks.js parts/loads/ground.js parts/loads/lent.js
+  parts/loads/pile.js parts/loads/roll.js parts/loads/tumble.js parts/movers/machinery.js
+  parts/pieces/frame.js parts/rides/art.js parts/rides/rails.js parts/sockets/looks.js
+  parts/sockets/pipe.js parts/squares/company.js parts/squares/faces.js parts/squares/flight.js
+  parts/squares/gold.js parts/squares/great-hole.js parts/squares/kind.js parts/squares/listed.js
+  parts/squares/moods.js parts/squares/moonrise.js parts/squares/show.js parts/tapes/choirs.js
+  parts/travel/burrow.js parts/travel/cloud.js parts/travel/coach.js parts/travel/ferry-balloon.js
+  parts/travel/molecart.js parts/water/sides.js screen/area.js screen/fog.js screen/index.js
+  screen/past.js screen/plain.js screen/shader.js screen/strips.js
+  backdrop mousePoses waters oddCount squareAt rightIn grain living`.split(/\s+/),
 )
 const imports = [...kitchen].flatMap(([file, { code }]) =>
   [...code.matchAll(/^import \{([^}]*)\} from '(\.[^']+)'/gm)].flatMap(([, list, from]) =>

@@ -1,4 +1,4 @@
-import { sense } from '../../body.js'
+import { sense } from '../../sense.js'
 import { poses, stamp } from '../marks.js'
 import { behindOf, groundAt } from '../stage.js'
 

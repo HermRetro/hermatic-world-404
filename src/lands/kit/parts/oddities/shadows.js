@@ -2,7 +2,8 @@ import { ink, rose, peach } from '../../../../art/brush.js'
 import { speck } from '../../paint/raster.js'
 import { pose } from '../creatures/art.js'
 import { outlook, parallax } from '../squares/hole.js'
-import { make, clamp, groundAt, frame } from './shared.js'
+import { make, groundAt, frame } from './shared.js'
+import { clamp } from '@hermretro/hermatic-engine/core/math'
 
 const R = Math.round
 
@@ -235,7 +236,7 @@ function likeness(d, x, y, dir, low) {
 }
 /**
  * A standing mirror that shows this place as it used to be, and her in it a second late, or `late` seconds.
- * `view` is one of the `outlooks` in squares.js.
+ * `view` is one of those of a `hole`.
  */
 export const oldMirror = make(mirror, { w: 30, h: 54, view: 'room', late: 1 })
 

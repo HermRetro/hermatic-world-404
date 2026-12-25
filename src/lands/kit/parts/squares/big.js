@@ -2,7 +2,8 @@ import { gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, cream, ink, peach } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
-import { act } from '../../../stance.js'
+import { size } from '../../tiles.js'
+import { act } from '../../stance.js'
 import { depart, giveUp, uprightness } from './flight.js'
 import { faceOf, within } from './great-hole.js'
 import { fill, outlook, seam } from './hole.js'
@@ -12,7 +13,6 @@ import { prompts } from '../../../words.js'
 
 const R = Math.round
 const large = 80
-const cell = 16
 // A hand above its place.
 const hover = 10
 
@@ -27,19 +27,19 @@ function pictureOf(it) {
 // The corner that stayed behind in the landmark. Out of the dark in it an eye follows her.
 function corner(it, b, w, x, y, t) {
   const [col, row] = it.gap
-  const [u, v] = [x + col * cell, y + row * cell]
+  const [u, v] = [x + col * size, y + row * size]
   outlook(
     b,
     'eye',
     u,
     v,
-    cell,
-    cell,
+    size,
+    size,
     Math.max(-4, Math.min(4, R((w.hero.x - it.x) / 30))),
     w.reduced ? 0 : t,
   )
-  b.d(ink, u, v, cell, 2)
-  b.d(ink, u, v, 2, cell)
+  b.d(ink, u, v, size, 2)
+  b.d(ink, u, v, 2, size)
 }
 
 function piece(it, b, w, x, y, t) {

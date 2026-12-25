@@ -1,4 +1,4 @@
-import { createSoundscape } from '@hermretro/hermatic-engine/core/soundscape'
+import { master, mix } from './audio/mix.js'
 import { createClimate } from '@hermretro/hermatic-engine/ecology'
 import { speed } from '@hermretro/hermatic-engine/physics/collision'
 import { doorKind, passageKind } from '../scene/entrances.js'
@@ -7,6 +7,7 @@ import { forecastAt } from '../nature/simulation.js'
 import { bridge, hollow, pool, wharf } from '../trails/regions/lantern-hollow.js'
 import { lands } from '../stream/rules.js'
 import { puzzleStops } from './routes.js'
+import { turn } from './audio/turns.js'
 import { hz, score, signal, themes } from './audio/score.js'
 
 const spring = ledges.find((site) => site.door !== null && passageKind(site) === 'waterfall')
@@ -15,7 +16,6 @@ const climate = createClimate(404, { seasonDays: 1 })
 const phrases = {
   coin: [81, 86],
   cart: [74, 78, 81, 86],
-  camp: [57, 62, 66],
   relic: [71, 78, 83, 86],
   unlock: [62, 69, 78],
   win: [62, 69, 66, 64, 69, 74, 81, 86],
@@ -81,7 +81,7 @@ function cue(sound, g, event, previous) {
   else if (event === 'turn' || event === 'operate' || event === 'climb')
     sound.step(event === 'climb' ? 'wood' : 'metal', { volume: 0.62 })
   else if (Object.hasOwn(phrases, event)) {
-    const long = event === 'win' || event === 'camp'
+    const long = event === 'win'
     phrases[event].forEach((key, index) =>
       sound.note({
         wave: 'triangle',
@@ -133,23 +133,51 @@ function surfaceAt(g, theme, weather) {
   return theme.surface
 }
 
-// The lands bring their own music and keep the same clock.
-const play = (tick, state, eighth) =>
-  state.land ? state.land.score(tick, state.land, eighth) : score(tick, state, eighth)
-
 export function soundtrack() {
   let sound, context, previous, wild
   let active = false
   let stride = 0
   let intensity = 0
+  let made = false
+  let found
+  const perform = (name) => {
+    for (const note of turn(name)) sound.note(note)
+  }
+
+  // A gesture can arrive while the page is still laying out the first picture.
+  function making() {
+    if (!active || made) return
+    made = true
+    if (context?.state === 'suspended') {
+      context
+        .resume()
+        .then(() => {
+          if (active) perform('making')
+        })
+        .catch(() => {})
+    } else perform('making')
+  }
+
+  // The lands bring their own music and keep the same clock.
+  function play(tick, state, eighth) {
+    const { land, rain, interior } = state
+    let home = 0
+    if (found)
+      for (const name of found) {
+        if (name.startsWith('home:')) home++
+        if (name.startsWith('on:road/home-')) home += 4
+      }
+    if (!land) return score(tick, { ...state, home }, eighth)
+    return land.score(tick, { ...land, home, rain: rain * (1 - interior) }, eighth)
+  }
 
   function resume() {
     try {
       const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext
       if (!Audio && typeof globalThis.__hermaticAudio !== 'function') return
-      if (Audio && !context) context = new Audio()
+      if (Audio && !context) context = master(new Audio())
       if (context && context.state !== 'running') context.resume().catch(() => {})
-      sound ??= createSoundscape({ context, bpm: 82, score: play })
+      sound ??= mix(context, play)
       active = true
     } catch {
       // A browser may deny audio entirely. The game still runs without it.
@@ -165,7 +193,16 @@ export function soundtrack() {
     stride = intensity = 0
   }
 
+  // A great square and a small one share a save event. Listen before the land
+  // takes its noises, then play the answer through this frame's levels.
   function update(g, dt, event) {
+    found = g.wild?.found
+    const big = g.wild?.noises.some((one) => one.sound === 'great-home')
+    frame(g, dt, event)
+    if (active && (big || event)) perform(big ? 'great-home' : event)
+  }
+
+  function frame(g, dt, event) {
     if (!active) {
       // What nobody could hear is not made up for later.
       if (g.wild) g.wild.noises.length = 0
@@ -176,7 +213,7 @@ export function soundtrack() {
       previous = undefined
       return wild.update(g, dt, event, weatherAt(g))
     }
-    if (wild && g.wild && !g.away && !g.room) wild.beside(g, dt, event)
+    const music = wild && g.wild && !g.away && !g.room ? wild.beside(g, dt, event) : 1
     const h = g.away?.hero ?? g.hero
     const riding = !!g.away?.ride
     const below = !g.away && g.trail === hollow
@@ -199,7 +236,7 @@ export function soundtrack() {
       water: waterAt(g, theme),
       interior: g.room ? 1 : below || id === 'root' || id === 'drowned' ? 0.6 : (wild?.shelter() ?? 0),
       volume: 0.52,
-      music: 0.76,
+      music: 0.76 * music,
       ambience: 0.53,
       effects: 0.8,
     })
@@ -238,5 +275,5 @@ export function soundtrack() {
     }
   }
 
-  return { resume, stop, update }
+  return { resume, stop, update, making }
 }

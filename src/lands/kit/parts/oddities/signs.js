@@ -2,7 +2,8 @@ import { ink, plum, violet, rose, red, peach, cream } from '../../../../art/brus
 import { speck } from '../../paint/raster.js'
 import { measure, write } from '../../text/write.js'
 import { outlook, parallax } from '../squares/hole.js'
-import { plate, clamp, make, mend, frame, away, nail } from './shared.js'
+import { plate, make, mend, frame, away, nail } from './shared.js'
+import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { prompts, unsaid } from '../../../words.js'
 
 const R = Math.round
@@ -62,7 +63,7 @@ const gap = {
 }
 /**
  * A locked door with one row of squares missing at the height of her eyes. Something else lies behind it
- * (`view`, one of the `outlooks`), and when she looks, somebody looks back. With `to: [right, down]` in
+ * (`view`, one of those of a `hole`), and when she looks, somebody looks back. With `to: [right, down]` in
  * squares the camera looks there for a moment: a place she cannot reach yet.
  */
 export const gapDoor = make(gap, { w: 34, h: 54, view: 'dusk' })
@@ -256,7 +257,7 @@ const lost = {
 }
 /**
  * A picture on a nail that never arrived: a white card with the small mark for it. E looks at it, and
- * while she stays it comes in from the top, four rows at a time. `view` is one of the `outlooks`. `sets`
+ * while she stays it comes in from the top, four rows at a time. `view` is one of those of a `hole`. `sets`
  */
 export const lostPicture = make(lost, { w: 40, h: 32, free: true, view: 'sea' })
 

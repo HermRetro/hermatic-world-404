@@ -1,6 +1,6 @@
 import { ink, cream } from '../../../../art/brush.js'
 import { still } from '../../paint/decor.js'
-import { looks, shelf, bar, pilot, spring } from '../machinery.js'
+import { looks, shelf, bar, pilot, spring } from '../movers/machinery.js'
 import { prompts } from '../../../words.js'
 
 const leverFoot = shelf((style) =>

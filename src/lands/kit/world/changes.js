@@ -1,4 +1,5 @@
-import { fits, sense, stature, crouch } from '../body.js'
+import { fits, stature, crouch } from '../body.js'
+import { sense } from '../sense.js'
 import { boxFits } from '../boxes.js'
 import { squareAt, closes } from '../plane.js'
 import { size, colOf, rowOf, leftOf, topOf } from '../tiles.js'

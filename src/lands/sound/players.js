@@ -1,22 +1,27 @@
+import { soundOf } from '../../frontier/audio/players.js'
+export { flute, harp, reed, bell } from '../../frontier/audio/players.js'
 import { hz, pitch } from '../../frontier/audio/score.js'
 
 // Who plays, and how. An instrument is a wave, how bright it is (`cutoff`), how
 // slowly it speaks (`attack`), how many eighths a note lasts (`length`), how much
 // of the octave above it has (`over`) and how far a second reed beside the first
 // is out of tune with it (`two`).
-export const flute = { wave: 'triangle', cutoff: 1500, attack: 0.11, length: 3.8 }
 export const wood = { wave: 'triangle', cutoff: 980, attack: 0.03, length: 2.4 }
-export const harp = { wave: 'triangle', cutoff: 2900, attack: 0.008, length: 2.6 }
-export const reed = { wave: 'square', cutoff: 760, attack: 0.06, length: 2.2 }
-export const clarinet = { wave: 'square', cutoff: 560, attack: 0.05, length: 3 }
-export const accordion = { wave: 'square', cutoff: 820, attack: 0.09, length: 3, two: 0.005 }
-export const organ = { wave: 'square', cutoff: 640, attack: 0.16, length: 5, over: 0.2 }
+export const clarinet = {
+  wave: 'triangle',
+  cutoff: 720,
+  attack: 0.065,
+  length: 3.4,
+  over: 0.16,
+  bloom: true,
+}
+export const accordion = { wave: 'triangle', cutoff: 1080, attack: 0.082, length: 3.4, two: 0.004 }
+export const organ = { wave: 'sine', cutoff: 990, attack: 0.16, length: 5, over: 0.34, bloom: true }
 export const box = { wave: 'sine', cutoff: 5200, attack: 0.004, length: 2.2, over: 0.4 }
-export const bell = { wave: 'sine', cutoff: 4200, attack: 0.006, length: 5, over: 0.28 }
 export const celesta = { wave: 'sine', cutoff: 4600, attack: 0.005, length: 3, over: 0.35 }
 export const vibraphone = { wave: 'sine', cutoff: 3000, attack: 0.008, length: 6, over: 0.12 }
 export const piano = { wave: 'triangle', cutoff: 1500, attack: 0.006, length: 3.2, over: 0.16 }
-export const glasses = { wave: 'sine', cutoff: 3600, attack: 0.38, length: 7, over: 0.14 }
+export const glasses = { wave: 'sine', cutoff: 3600, attack: 0.38, length: 7, over: 0.17, bloom: true }
 export const plucked = { wave: 'triangle', cutoff: 2100, attack: 0.006, length: 2.2, over: 0.1 }
 export const choir = { wave: 'triangle', cutoff: 700, attack: 0.5, length: 7 }
 
@@ -32,26 +37,14 @@ export const brush = { wave: 'noise', cutoff: 2600, duration: 0.14, gain: 0.012,
 export const pencil = { wave: 'noise', cutoff: 3800, duration: 0.03, gain: 0.02 }
 
 /** What comes out of the console in her hands, whoever played it. */
-export const speaker = { wave: 'square', cutoff: 1050, attack: 0.005, length: 1.6, over: 0, two: 0 }
+export const speaker = { wave: 'triangle', cutoff: 1150, attack: 0.009, length: 1.65, over: 0, two: 0 }
 
 const longest = 7.8
 const lasting = (eighths, eighth) => Math.min(longest, eighths * eighth)
 
 /** A note of the tune in someone's voice, with the soft partial above it that bells have. */
-export function sung(voice, step, eighth, gain, under = 0) {
-  const { wave, attack, cutoff, length, over = 0, two = 0, shift = 0 } = voice
-  const note = {
-    wave,
-    attack,
-    hz: hz(pitch(step + shift)),
-    duration: lasting(length, eighth),
-    cutoff: cutoff * (1 - 0.55 * under),
-    gain: two ? gain * 0.6 : gain,
-  }
-  const notes = [note]
-  if (over) notes.push({ ...note, hz: note.hz * 2, gain: gain * over, duration: note.duration * 0.55 })
-  if (two) notes.push({ ...note, hz: note.hz * (1 + two) })
-  return notes
+export function sung(voice, step, eighth, gain, under = 0, at = 0) {
+  return soundOf(voice, hz(pitch(step + (voice.shift ?? 0))), eighth, gain, under, at)
 }
 
 // What lies under the tune. `n` counts from the beginning of the bar.
@@ -82,13 +75,37 @@ const floors = {
     if (n !== 0 && n !== 5) return []
     const key = n ? root + 7 : root
     return [
-      { hz: hz(key - 12), gain: 0.085, attack: 0.012, duration: 2.6 * eighth },
-      { hz: hz(key), wave: 'triangle', cutoff: 700, gain: 0.03, attack: 0.008, duration: 1.4 * eighth },
+      {
+        hz: hz(key - 12),
+        wave: 'triangle',
+        cutoff: 470,
+        gain: 0.076,
+        attack: 0.018,
+        duration: 2.6 * eighth,
+      },
+      {
+        hz: hz(key),
+        wave: 'triangle',
+        cutoff: 700,
+        gain: 0.045,
+        attack: 0.011,
+        duration: 1.85 * eighth,
+      },
     ]
   },
   // One low, two high.
   waltz(n, root, eighth) {
-    if (!n) return [{ hz: hz(root - 12), gain: 0.08, attack: 0.014, duration: 3.4 * eighth }]
+    if (!n)
+      return [
+        {
+          hz: hz(root - 12),
+          wave: 'triangle',
+          cutoff: 480,
+          gain: 0.08,
+          attack: 0.018,
+          duration: 3.4 * eighth,
+        },
+      ]
     if (n !== 2 && n !== 4) return []
     return [7, 12].map((up, i) => ({
       hz: hz(root + up),

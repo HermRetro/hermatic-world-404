@@ -56,6 +56,7 @@ export function landSound({ sound, context }) {
   let sky = 1
   let left = 1
   let slipped = false
+  let opening = 0
   let moving = 0
   // The last tune that was heard, and until when a played silence lasts.
   let tune = { name: '', x: 0, at: -9 }
@@ -156,18 +157,24 @@ export function landSound({ sound, context }) {
     if (!answered) own(event, 0.9)
   }
 
-  function headphones(w) {
+  function headphones(w, dt) {
+    // Her fingers catch the cup first. The music falls away just before
+    // the room opens out. Putting it back takes longer than standing up.
+    opening = near(opening, w.quiet, dt, opening < w.quiet ? 1.25 : 1.5)
+    levels(w, room.size)
     if (w.quiet > 0.06 === slipped) return
     slipped = !slipped
     own('switch', slipped ? 0.3 : 0.22)
     if (slipped) own('cloth', 0.35)
   }
 
+  const through = () => 1 - 0.985 * ease(Math.min(1, opening * 1.16))
+
   const levels = (w, size) =>
     out.levels({
       effects: volume * mix.effects,
-      ambience: volume * mix.ambience * (time < hushed ? 0 : 0.36 + 1.3 * ease(w.quiet)),
-      open: ease(w.quiet),
+      ambience: volume * mix.ambience * (time < hushed ? 0 : 0.36 + 1.45 * ease(opening)),
+      open: ease(opening),
       size,
     })
 
@@ -228,7 +235,7 @@ export function landSound({ sound, context }) {
       const silent = time < hushed
       const wanted = silent ? 0 : music * (w.rewinding ? 0.15 : 1) * (w.paper ? 0.6 : 1)
       left = near(left, wanted, dt, silent || w.rewinding ? 6 : 0.9)
-      levels(w, room.size)
+      headphones(w, dt)
       sound.update(dt, {
         x: h.x,
         y: h.y,
@@ -240,11 +247,10 @@ export function landSound({ sound, context }) {
         water: h.swimming ? 0.35 : (place.water ?? 0),
         interior: 1 - sky,
         volume,
-        music: mix.music * left * (1 - 0.97 * ease(w.quiet)),
+        music: mix.music * left * through(),
         ambience: 0.53,
         effects: mix.effects,
       })
-      headphones(w)
       held(w, h, silent ? 0.04 : 1)
       const noises = listen(w, h, event)
       if (event && Object.hasOwn(voices, event)) gesture(h, event, noises)
@@ -258,16 +264,18 @@ export function landSound({ sound, context }) {
       land = null
       look(w, g.hero, dt)
       sky = near(sky, room.sky, dt, 0.8)
-      if (!w.noises.length && !w.held.size && !gestures.has(event)) return held(w, g.hero)
-      levels(w, room.size)
+      headphones(w, dt)
       held(w, g.hero)
       const noises = listen(w, g.hero, event)
       if (gestures.has(event)) gesture(g.hero, event, noises)
+      return through() * (time < hushed ? 0 : 1)
     },
     /** How closed in it sounds: in the caves of the old trails, or just after she came out of a land. */
     shelter: () => 1 - sky,
     stop() {
       out.stop()
+      opening = 0
+      slipped = false
       moving = 0
       untilRoom = 0
     },

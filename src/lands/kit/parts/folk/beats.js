@@ -1,6 +1,6 @@
 import { register } from '../../text/pages.js'
 import { giftName, lies } from './gifts.js'
-import { within } from './hours.js'
+import { within } from '../../hours.js'
 
 // What somebody could say, and when it would be the thing to say.
 const memory = 25

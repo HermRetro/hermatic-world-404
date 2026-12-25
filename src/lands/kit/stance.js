@@ -1,9 +1,10 @@
 import { clamp, ease } from '@hermretro/hermatic-engine/core/math'
-import { pose } from '../character/poses.js'
-import { figure, picture, ground, middle } from '../character/figure.js'
-import * as as from '../character/stances.js'
-import { climbing, dressed, leaning } from '../character/dressed.js'
-import { firm, fits, sense, stature } from './kit/body.js'
+import { pose } from '../../character/poses.js'
+import { figure, picture, ground, middle } from '../../character/figure.js'
+import * as as from '../../character/stances.js'
+import { climbing, dressed, leaning } from '../../character/dressed.js'
+import { firm, fits, stature } from './body.js'
+import { sense } from './sense.js'
 import { portraits } from './portrait.js'
 
 // How she looks follows from what she does. Nothing here changes the game: it

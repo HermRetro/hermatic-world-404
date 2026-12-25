@@ -26,7 +26,10 @@ test('Only a gesture starts audio and pause stays silent until another gesture',
   sound.resume()
   sound.update(g, 0)
   assert.equal(messages[0].type, 'mix')
-  for (const bus of ['music', 'effects', 'ambience']) assert.ok(messages[0][bus] < 0.5)
+  assert.deepEqual(
+    ['music', 'effects', 'ambience'].map((bus) => messages[0][bus]),
+    [0.76, 0.8, 0.53],
+  )
   assert.ok(notes('music').length)
   assert.deepEqual(notes('effects'), [])
   sound.stop()
@@ -150,6 +153,35 @@ test('Footfalls follow the active hero, stop on a ride and give way to the trave
   assert.deepEqual(notes('effects'), [])
 })
 
+test('The first picture waits for a gesture and makes its sound only once', (t) => {
+  const { sound, notes, messages } = native(t)
+  sound.making()
+  assert.deepEqual(messages, [])
+  sound.resume()
+  sound.making()
+  const first = notes('effects')
+  assert.ok(first.length && first.at(-1).delay > 1)
+  sound.making()
+  assert.deepEqual(notes('effects'), first)
+  sound.stop()
+})
+
+test('One musical answer to a discovery, a repair or a return', (t) => {
+  const { sound, notes, messages } = native(t)
+  const g = newGame()
+  sound.resume()
+  const pieces = new Set()
+  for (const event of ['camp', 'found', 'secret', 'square', 'mend', 'rewind']) {
+    messages.length = 0
+    sound.update(g, step, event)
+    const played = notes('effects')
+    assert.ok(played.length >= 2 && played.every((one) => one.gain < 0.09 && one.delay < 2))
+    pieces.add(JSON.stringify(played))
+  }
+  assert.equal(pieces.size, 6)
+  sound.stop()
+})
+
 test('Voyage interactions play once, Pip answers the signal and bigger bells sound lower', (t) => {
   const { sound, messages, notes } = native(t)
   const g = newGame()
@@ -174,4 +206,16 @@ test('Voyage interactions play once, Pip answers the signal and bigger bells sou
     return play('chime')[0].hz
   })
   assert.ok(large < medium && medium < small)
+})
+
+test('The last stage lifts quiet sounds without overshooting or changing the next sample', async () => {
+  const { limit } = await import('../../src/frontier/audio/mix.js')
+  assert.equal(limit(0), 0)
+  assert.ok(Math.abs(limit(0.04) - 0.2) < 1e-6)
+  for (let i = 1; i <= 2000; i++) {
+    const level = limit(i / 1000)
+    assert.ok(level >= limit((i - 1) / 1000) && level <= 0.781)
+    assert.equal(limit(-i / 1000), -level)
+  }
+  assert.ok(Math.abs(limit(0.04) - 0.2) < 1e-6)
 })
