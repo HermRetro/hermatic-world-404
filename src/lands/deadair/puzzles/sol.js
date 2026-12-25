@@ -42,6 +42,7 @@ export const sol = [
         { say: words.valve, carrying: 'valve' },
         { say: words.emptySocket, test: (w, it) => !w.on(it.land, 'carrier') && gone(w, it) },
         { say: words.first, first: true },
+        { say: words.flowers, found: 'deadair/flowers', once: true },
         { say: words.sitting, saw: 'sit', once: true },
         { say: words.headphones, first: false, once: true },
         { say: words.bowl[0], when: '!dot', once: true },

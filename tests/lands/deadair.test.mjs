@@ -182,6 +182,50 @@ test('The cage comes to a bell and takes her to every floor of the mast', () => 
   assert.ok(run('', 1500, () => rowOf(lift.y) === 56 && lift.v === 0))
 })
 
+test('She can carry the crooked pot out of Interval and leave it with Sol', () => {
+  const { w, h, run, thing } = open('deadair', {
+    ...at(144, 52),
+    found: ['on:deadair/cage', 'on:deadair/carrier'],
+  })
+  const walk = (col) => {
+    assert.ok(run(h.x < at(col, 0).x ? 'right' : 'left', 500, () => Math.abs(h.x - at(col, 0).x) < 5))
+    run('', 10)
+  }
+  const lift = thing('cage')
+  const wait = () => assert.ok(run('', 1500, () => lift.v === 0 && lift.y === lift.goal))
+  run('', 50)
+  run('use')
+  run('', 20)
+  assert.equal(w.carried, thing('pot'))
+  run('down', 5)
+  run('', 40)
+  walk(134)
+  run('use')
+  wait()
+  walk(139.5)
+  run('use')
+  for (const floor of [36, 28, 16]) {
+    run('up', 5)
+    wait()
+    assert.equal(rowOf(h.y), floor)
+  }
+  run('right', 60)
+  walk(151)
+  assert.equal(w.carried, thing('pot'))
+  run('down+use', 2)
+  run('', 70)
+  assert.ok(!w.carried)
+  assert.ok(thing('pot'))
+  assert.ok(!w.found.has('deadair/flowers'))
+  walk(129)
+  assert.ok(w.found.has('deadair/flowers'))
+  assert.ok(!thing('pot'))
+  const next = open('deadair', { ...at(144, 52), found: [...w.found] })
+  next.run('', 60)
+  assert.ok(!next.thing('pot'))
+  assert.ok(next.w.kept(next.thing('flowers')))
+})
+
 test('Until its rails are free the piece of the moon lies behind the last wall', () => {
   const { w, land, run, thing } = open('deadair', at(124, 16))
   run('', 5)

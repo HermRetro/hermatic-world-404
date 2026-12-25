@@ -1,10 +1,10 @@
 import { emit } from '../../../lighting/lights.js'
 import { at } from '../../kit/place.js'
 import { still } from '../../kit/paint/decor.js'
-import { load } from '../../kit/parts/loads/load.js'
 import { oldMirror } from '../../kit/parts/oddities/shadows.js'
 import { toy } from '../../kit/parts/toy.js'
 import { prompts } from '../../words.js'
+import { pot } from './pot.js'
 import { box, cloth, ink, iron, paper, piece, R, wood } from './tones.js'
 
 // Interval: a film that bridges the time until something begins. It has been running for years.
@@ -285,39 +285,6 @@ const sconce = piece(
   },
   { layer: -4, light: { y: -20, radius: 56, color: '#ffb765', power: 0.6 } },
 )
-
-/** The pot out of the film, once somebody has let it go on to its end: slightly crooked. */
-const finished = load({
-  id: 'pot',
-  name: 'pot',
-  w: 18,
-  h: 20,
-  breaks: false,
-  paint({ d }) {
-    for (let v = 0; v < 20; v++) {
-      const half = 3 + 5 * Math.sin((v / 20) * 2.6 + 0.45)
-      const lean = v < 9 ? 1 : 0
-      d(ink, 9 - half - 1 + lean, 19 - v, half * 2 + 2, 1)
-      d('#5fb3a5', 9 - half + lean, 19 - v, half * 2, 1)
-      d('#99e3ca', 9 - half + 1 + lean, 19 - v, 2, 1)
-      if (v > 12 && v < 16) d('#fff3bb', 9 - half + lean, 19 - v, half * 2, 1)
-    }
-    d(ink, 5, 0, 10, 2)
-  },
-})
-
-// It stands on the shelf only after the mast has begun to send.
-const pot = {
-  kind: {
-    always: true,
-    step(it, w) {
-      if (it.made || !w.on(it.land, 'carrier')) return
-      it.made = w.add(it.land, { ...finished, x: it.x, y: it.y })
-    },
-  },
-  w: 0,
-  h: 0,
-}
 
 /** What she has seen of the land already, or will: a hill, a house, a moor, a stage, framed one over the other. */
 const inks = {
