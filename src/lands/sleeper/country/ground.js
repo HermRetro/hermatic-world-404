@@ -81,9 +81,14 @@ export const tones = (glow, seed) => ({
   glow,
   far: mix('#252c55', glow, 0.3),
   rim: mix('#3a3a66', glow, 0.75),
+  range: mix('#262a58', glow, 0.24),
+  slope: mix('#30346a', glow, 0.42),
+  edge: mix('#4a4a7a', glow, 0.85),
   middle: mix('#1f2549', glow, 0.17),
   lit: mix('#3a3a66', glow, 0.4),
   near: mix('#161c3a', glow, 0.08),
+  wool: mix('#3f4274', glow, 0.62),
+  fleece: mix('#8f8ab0', glow, 0.55),
   grass: mix('#3a3a66', glow, 0.55),
   dark: '#11172f',
 })
@@ -100,15 +105,40 @@ export function skyline(letter, x) {
   return Math.round(at(30) - 10 * (between(x, a, b) - 1) - held(x) * bumps)
 }
 
+/**
+ * The mountains behind the hills, seen over the roofs. They leave a piece as high as the hills do, only that
+ * their steps are larger: whoever hangs the hills right has hung the mountains right as well.
+ */
+export function mountains(letter, x) {
+  const [[a], [b]] = edges[letter]
+  const n = letter.charCodeAt(0)
+  const peak = (stretch, seed) => 1 - 2 * Math.abs(drift(x * stretch, n, seed) - 0.5)
+  const high = 74 * peak(0.011, 21) ** 1.4 + 14 * peak(0.045, 22) - 30
+  return Math.round(at(21.5) - 15 * (between(x, a, b) - 1) - held(x) * high)
+}
+
+function range({ d }, letter, c) {
+  for (let x = 0; x < wide; x++) {
+    const y = mountains(letter, x)
+    d(c.range, x, y, 1, at(34) - y)
+    // The evening lies on whatever slope falls to the left.
+    const lit = mountains(letter, Math.min(wide - 1, x + 3)) < y
+    const deep = 5 + Math.round(26 * drift(x * 0.09, c.seed, 23))
+    if (lit) d(c.slope, x, y, 1, deep)
+    d(c.edge, x, y, 1, lit ? 2 : 1)
+  }
+}
+
 function haze({ d, ctx }, letter, c) {
   // Soft sheets of light, each a little higher and thinner than the one before.
   const before = ctx.globalAlpha
   for (const [n, [row, power]] of [
-    [12.5, 0.1],
-    [16, 0.13],
-    [19.5, 0.16],
-    [22.5, 0.2],
-    [25, 0.26],
+    [9.5, 0.09],
+    [12.5, 0.12],
+    [15.5, 0.16],
+    [18.5, 0.2],
+    [21.5, 0.24],
+    [25, 0.28],
   ].entries()) {
     ctx.globalAlpha = power
     for (let x = 0; x < wide; x += 2) {
@@ -116,6 +146,18 @@ function haze({ d, ctx }, letter, c) {
       d(c.glow, x, y, 2, at(33) - y)
     }
   }
+  ctx.globalAlpha = before
+}
+
+// Between the mountains and the hills lies what is left of the light.
+function mist({ d, ctx }, letter, c) {
+  const before = ctx.globalAlpha
+  ctx.globalAlpha = 0.16
+  for (const row of [23, 25, 27])
+    for (let x = 0; x < wide; x += 2) {
+      const y = at(row) + Math.round(10 * (drift(x * 0.02 + row, letter.charCodeAt(0), 7) - 0.5)) * 2
+      d(c.glow, x, y, 2, at(33) - y)
+    }
   ctx.globalAlpha = before
 }
 
@@ -128,6 +170,8 @@ export function bush(b, x, y, r, dark, light) {
 export function base(b, letter, c, { level = 32.6, spruce = false } = {}) {
   const { d } = b
   haze(b, letter, c)
+  range(b, letter, c)
+  mist(b, letter, c)
   const [[, a], [, z]] = edges[letter]
   for (let x = 0; x < wide; x++) {
     const y = skyline(letter, x)

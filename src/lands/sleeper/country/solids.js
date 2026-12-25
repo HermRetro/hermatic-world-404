@@ -194,43 +194,36 @@ const wood = (land) => [
 // How far in from its ends each row of the hill begins, from the lowest up.
 const steps = [0, 1, 2, 4, 6, 9, 13]
 const lowest = 11
+const turf = ['#d8cc86', '#b4b06c', '#7f9562', '#6f8a5e', '#5d7a5a', '#4b6a58', '#3d5a58']
 const hillArt = sheet(640, 9 * size, (b, w, h) => {
   const { d } = b
+  const body = h - 16
   const top = (x) => {
     const near = Math.min(x, w - 1 - x) / size
     const n = steps.filter((one) => near >= one).length - 1
-    return h - 16 - (n + 1) * size
+    return body - (n + 1) * size
   }
-  const turf = [
-    '#c8c47a',
-    '#c8c47a',
-    '#6f8a5e',
-    '#6f8a5e',
-    '#6f8a5e',
-    '#6f8a5e',
-    '#3d5a58',
-    '#3d5a58',
-    '#3d5a58',
-  ]
+  // The rock is one mass from end to end, laid in slanting beds.
+  for (let x = 0; x < w; x++)
+    for (let v = top(x); v < body; v++) {
+      const bed = drift(x * 0.018 + v * 0.02, v * 0.11 - x * 0.012, 90)
+      const crack = Math.abs(drift(x * 0.03, v * 0.05, 93) - 0.5) < 0.012
+      d(crack ? '#1b2346' : bed > 0.62 ? '#3a4474' : bed < 0.36 ? '#232c52' : '#2c3661', x, v, 1, 1)
+    }
   for (let x = 0; x < w; x++) {
     const y = top(x)
-    // How far it is to the open side of a step, so that every step has a front.
-    const side = [1, 2, 3, 4, 5, 6].find((n) => Math.max(top(x - n), top(x + n)) > y + 8) ?? 9
-    for (let v = y; v < h - 16; v++) {
-      const n = drift(x * 0.05, v * 0.12, 90)
-      const earth =
-        side < 3
-          ? '#4d6a66'
-          : side < 7
-            ? '#35486a'
-            : n > 0.66
-              ? '#36406e'
-              : n < 0.3
-                ? '#232c52'
-                : '#2b3560'
-      d(turf[v - y] ?? earth, x, v, 1, 1)
+    const away = [1, 2, 3, 4, 5, 6, 7, 8].find((n) => Math.max(top(x - n), top(x + n)) > y + 8)
+    const next = [1, 2, 3, 4, 5, 6, 7].find((n) => Math.min(top(x - n), top(x + n)) < y - 8)
+    // Grass hangs over the edge of a step in tongues and has gathered in the corner below it.
+    const tongue = 3 + Math.round(5 * drift(x * 0.16, 7, 94))
+    const long = away ? tongue + 9 - Math.abs(away - 2) * 2 : next ? tongue + 3 : tongue
+    for (let v = 0; v < long; v++) d(turf[Math.min(6, Math.floor((v * 9) / long))], x, y + v, 1, 1)
+    if (next) for (let v = 1; v < 9 - next; v++) d(turf[2 + (v >> 1)], x, y - v, 1, 1)
+    if (drift(x * 0.7, 3, 91) > 0.62) {
+      const blade = 2 + Math.round(4 * drift(x * 1.3, 4, 95))
+      d('#a9b27a', x, y - blade, 1, blade)
     }
-    if (drift(x * 0.7, 3, 91) > 0.62) d('#a9b27a', x, y - 3, 1, 4)
+    if (drift(x * 0.9, 9, 96) > 0.8) d(x % 2 ? '#f0a0a8' : '#ffcc87', x, y - 3, 2, 2)
   }
   // The lower edge is the brick of the vault.
   for (let x = 0; x < w; x += 12) {

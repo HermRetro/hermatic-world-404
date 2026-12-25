@@ -86,6 +86,8 @@ const cold3a = {
 const cold3b = {
   at: [3, 1],
   name: 'The Mail Van',
+  // The iron, the pole or the brackets that carry these are painted.
+  fine: ['boards 39,3', 'boards 13,6', 'island 34,14'],
   map: `
 ::[++++++++++++++++++++++++++++++++++]::
 ::++++++++++++++++++++++++++++++++++++::

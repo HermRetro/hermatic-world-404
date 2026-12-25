@@ -30,6 +30,8 @@ const front8a = {
 const front8b = {
   at: [8, 1],
   name: 'The Works',
+  // Brackets are painted under every fourth board.
+  fine: ['boards 23,8'],
   map: `
 ::[+++++++++++++++++++++++::::+++++++]::
 ::++++++++++++++++++++++++::::++++++++::

@@ -86,7 +86,25 @@ const front = decor({
   },
 })
 
+// The head of the letterbox pole, which carries its platform.
+const poleHead = decor({
+  w: 72,
+  h: 40,
+  layer: -1,
+  paint(b, w, h) {
+    const x = 36
+    b.d(ink, x - 5, 0, 10, h)
+    b.d('#7c4650', x - 4, 0, 8, h)
+    b.d('#d4825f', x - 4, 0, 2, h)
+    for (const u of [2, 56]) {
+      b.line(ink, x, 34, u, 5, 5)
+      b.line('#a85c50', x, 34, u, 5, 3)
+    }
+  },
+})
+
 export const holds = [
+  at(194, 24, { kind: poleHead, id: 'pole-head', free: true }),
   at(5, 33, { kind: mast, id: 'mast' }),
   at(164, 32, { kind: tree, id: 'tree' }),
   at(394, 33, { kind: front, id: 'front', dx: 8 }),

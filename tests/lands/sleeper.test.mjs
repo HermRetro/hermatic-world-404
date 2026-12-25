@@ -5,6 +5,7 @@ import { explore } from '../../tools/lands/explore.mjs'
 import { load } from '../../tools/lands/read.mjs'
 import { faults } from '../../tools/lands/whole.mjs'
 import { ledge, solid, veil } from '../../src/lands/kit/tiles.js'
+import { edges, mountains, skyline } from '../../src/lands/sleeper/country/ground.js'
 import { around, go, hookOf, leftOf, lineOf, mark, stop, wide } from '../../src/lands/sleeper/line.js'
 
 const sleeper = await load('sleeper')
@@ -171,6 +172,17 @@ test('Pieces exchanged on the board come in at the front and never change beside
   assert.deepEqual(line.hooks, swapped)
 })
 
+test('Hills and mountains both meet without a step where two edges are the same, and only there', () => {
+  for (const a of Object.keys(edges))
+    for (const b of Object.keys(edges)) {
+      const same = edges[a][1][0] === edges[b][0][0]
+      for (const line of [skyline, mountains]) {
+        const step = Math.abs(line(a, wide - 1) - line(b, 0))
+        assert.ok(same ? step <= 1 : step >= 9, `${line.name} from ${a} to ${b}: ${step}`)
+      }
+    }
+})
+
 // ---- the great round
 
 test('Standing on the platform she is held back by the gauge and set down on the roof', () => {
@@ -250,7 +262,7 @@ test('Who drops between two carriages is taken to the tail, ducks by herself and
 })
 
 test('Whoever walks or leaps off the tail comes back to the veranda', () => {
-  for (const keys of ['left', 'left jump']) {
+  for (const keys of ['left', 'left+jump']) {
     const { h, run } = stand(4, 34)
     run('left', 10)
     const off = run(keys, 90, () => squareOf(h)[0] < 0)

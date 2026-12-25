@@ -86,6 +86,8 @@ const sleeping7a = {
 const sleeping7b = {
   at: [7, 1],
   name: 'Baggage',
+  // The iron, the pole or the brackets that carry these are painted.
+  fine: ['boards 18,5'],
   map: `
 &&&&&&&&&&&&&&&&&&....&&+++++++++++++]::
 &&&&&&&&&&&&&&&&&&....&&++++++++++++++::

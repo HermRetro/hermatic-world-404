@@ -30,6 +30,8 @@ const lane4a = {
 const lane4b = {
   at: [4, 1],
   name: 'Upper Lane',
+  // The iron, the pole or the brackets that carry these are painted.
+  fine: ['boards 32,2'],
   map: `
 :::::::::::::::[=......=]:::::::::::::::
 ::::::::::::::[=........=]::::::::::::::
@@ -86,6 +88,8 @@ const lane5a = {
 const lane5b = {
   at: [5, 1],
   name: 'The Dining Car',
+  // Brackets are painted under every fourth board.
+  fine: ['boards 19,7'],
   map: `
 ::[+++++++++..............+++++++++++]::
 ::++++++++++----..:::.:::.++++++++++++::

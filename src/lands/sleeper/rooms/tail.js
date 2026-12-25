@@ -30,6 +30,8 @@ const tail0a = {
 const tail0b = {
   at: [0, 1],
   name: "The Guard's Van",
+  // The iron, the pole or the brackets that carry these are painted.
+  fine: ['boards 1,5'],
   map: `
 ::::::::::::::::::::[++++++++++]::::::::
 ::::::::::::::::::::++++++++++++::::::::

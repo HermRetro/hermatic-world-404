@@ -1,14 +1,10 @@
 import { ink, peach, cream } from '../../../art/brush.js'
 import { drift } from '../../kit/paint/raster.js'
 import { at, base, seam, tones, tall, wide } from './ground.js'
+import { blown, great, reeds, scarecrow, warm } from './giants.js'
 import { sheet } from './sheet.js'
 
 // The twelve pieces, each with one thing that is as high as the train and one that is small.
-
-const warm = (b, x, y, w = 3, h = 4) => {
-  b.d('#7a4260', x - 1, y - 1, w + 2, h + 2)
-  b.d(peach, x, y, w, h)
-}
 
 function trunk(b, x, y, high, thick, dark, light, lean = 0) {
   for (let v = 0; v < high; v++) {
@@ -17,18 +13,6 @@ function trunk(b, x, y, high, thick, dark, light, lean = 0) {
     const at = Math.round(x + lean * u * u)
     b.d(dark, at - (w >> 1), y - v, w, 1)
     b.d(light, at - (w >> 1), y - v, Math.max(1, w >> 2), 1)
-  }
-}
-
-function crown(b, x, y, r, dark, light, seed) {
-  for (let n = 0; n < 11; n++) {
-    const a = n * 2.4
-    const far = r * 0.75 * Math.sqrt(n / 11)
-    b.disk(dark, x + far * Math.cos(a) * 1.35, y + far * Math.sin(a) * 0.8, r * 0.5)
-  }
-  for (let n = 0; n < 60; n++) {
-    const [u, v] = [drift(n * 3.1, seed, 31) - 0.5, drift(n * 5.7, seed, 32) - 0.5]
-    b.d(light, x + u * r * 2.6, y - r * 0.2 + v * r * 1.5, 4, 1)
   }
 }
 
@@ -51,9 +35,9 @@ const paint = {
   h(b, c) {
     base(b, 'h', c)
     for (const x of [60, 92, 566]) {
-      for (let v = 0; v < 190; v++) {
+      for (let v = 0; v < 330; v++) {
         const w = Math.round(
-          11 * Math.sin((Math.PI * Math.min(v, 178)) / 190) ** 0.6 + drift(v * 0.3, x, 5) * 4,
+          17 * Math.sin((Math.PI * Math.min(v, 318)) / 330) ** 0.6 + drift(v * 0.3, x, 5) * 5,
         )
         b.d(c.middle, x - (w >> 1), at(33) - v, w, 1)
         if (v % 3) b.d(c.lit, x - (w >> 1), at(33) - v, 2, 1)
@@ -72,11 +56,10 @@ const paint = {
       }
     }
   },
-  // Eleven sheep, and a shepherd's hut on a high back.
+  // Eleven sheep, and behind them one as large as a hill, with a hut on its back.
   s(b, c) {
     base(b, 's', c)
-    trunk(b, 470, at(33), 170, 15, c.near, c.lit, -26)
-    crown(b, 440, at(21), 44, c.near, c.lit, 4)
+    great(b, c)
     for (let n = 0; n < 11; n++) {
       const x = 46 + n * 38 + Math.round(16 * drift(n * 1.7, 2, 40))
       const y = at(32.4) - Math.round(10 * drift(n * 2.3, 3, 41))
@@ -87,10 +70,6 @@ const paint = {
       const way = n % 3 ? -1 : 1
       b.disk(ink, x + way * 9, y - 8 + (n % 4 === 1 ? 4 : 0), 3)
     }
-    b.d(ink, 548, at(29.6), 40, 26)
-    b.d(c.middle, 549, at(29.6) + 1, 38, 24)
-    for (let v = 0; v < 12; v++) b.d(ink, 544 + v, at(29.6) - v, 48 - 2 * v, 1)
-    warm(b, 562, at(30.2), 6, 6)
   },
   // One tree as high as a house of five floors. Its limbs are in `solids.js`.
   w(b, c) {
@@ -168,7 +147,7 @@ const paint = {
       b.d('#4d5a86', x, at(14), 8, at(33) - at(14))
       b.d('#8993ae', x, at(14), 2, at(33) - at(14))
     }
-    for (let row = 15; row < 32; row += 5.6) {
+    for (let row = 15; row < 28; row += 5.6) {
       b.line('#303a63', l + 14, at(row), l + 68, at(row + 5), 2)
       b.line('#303a63', r - 16, at(row), l + 72, at(row + 5), 2)
       b.d('#303a63', l + 8, at(row), r - l - 18, 3)
@@ -214,10 +193,11 @@ const paint = {
       d('#2a2c55', x + 38, at(27), 6, 8)
     }
   },
-  // Still water with a rowing boat and a willow.
+  // Still water with a rowing boat, a willow, and reeds that are far too tall.
   o(b, c) {
     base(b, 'o', c)
     lake(b, c)
+    reeds(b, c)
     trunk(b, 520, at(33), 190, 20, c.near, c.lit, -30)
     for (let n = 0; n < 42; n++) {
       const x = 416 + n * 5
@@ -285,8 +265,8 @@ const paint = {
     for (const [x, w, high, lean] of [
       [70, 40, 200, 8],
       [150, 34, 262, -10],
-      [262, 48, 320, 6],
-      [372, 40, 290, -4],
+      [262, 48, 310, 6],
+      [372, 40, 310, -4],
       [452, 30, 236, 12],
       [560, 44, 180, -8],
     ])
@@ -351,11 +331,7 @@ const paint = {
   // Gorse in flower, and one thorn tree the wind has made.
   g(b, c) {
     base(b, 'g', c)
-    trunk(b, 210, at(33), 150, 14, c.near, c.lit, 40)
-    for (let n = 0; n < 7; n++) {
-      b.disk(c.near, 262 + n * 24, at(24) - n * 5 + (n % 2) * 6, 26 - n * 2, 12)
-      b.d(c.lit, 248 + n * 24, at(24) - n * 5 - 11 + (n % 2) * 6, 26, 1)
-    }
+    blown(b, c)
     for (let n = 0; n < 46; n++) {
       const x = Math.round(wide * drift(n * 3.7, 1, 60) * 1.3 - 90)
       const y = at(33) - Math.round(14 * drift(n * 2.1, 2, 61))
@@ -376,18 +352,7 @@ const paint = {
       b.d('#d4825f', x, y - high + 1, 2, high)
       for (const v of [12, 27]) b.d('#5c344a', x + 6, y - v - 6, 16, 4)
     }
-    b.d('#3a2233', 398, at(16), 7, at(33) - at(16))
-    b.d('#5c344a', 340, at(20), 124, 6)
-    for (let v = 0; v < 96; v++)
-      b.d(v % 13 ? '#41234b' : '#5a3158', 376 - v * 0.14, at(19.4) + v, 50 + v * 0.28, 1)
-    b.d('#7a4260', 338, at(19.6), 44, 20)
-    b.d('#7a4260', 420, at(19.6), 44, 20)
-    b.disk('#e8c99a', 401, at(17.6), 15)
-    b.d(ink, 394, at(17.4), 3, 3)
-    b.d(ink, 405, at(17.4), 3, 3)
-    b.d(ink, 378, at(16.6), 48, 5)
-    b.d(ink, 388, at(15), 28, 26)
-    b.d('#a45658', 388, at(16.3), 28, 3)
+    scarecrow(b)
   },
 }
 

@@ -21,7 +21,7 @@ const leather = [38, 78, 118, 238, 318, 358].map((col, n) =>
 
 const doors = [
   // Hangs across the upper half of the way; under it she crawls through.
-  at(36, 31, gate({ id: 'barrier', era: 'now', when: 'barrier', tall: 2, style: 'brass' })),
+  at(36, 31, gate({ id: 'barrier', free: true, era: 'now', when: 'barrier', tall: 2, style: 'brass' })),
   at(80, 33, door({ id: 'frozen', era: 'now', side: 'right', tall: 4, style: 'iron' })),
   at(120, 33, door({ id: 'latch', era: 'now', side: 'right', tall: 4 })),
   at(280, 33, gate({ id: 'luggage', era: 'now', when: 'gangway', tall: 4, style: 'wood' })),
