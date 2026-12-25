@@ -1,4 +1,4 @@
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { speck } from '../../kit/paint/raster.js'
 import { ink } from '../../../art/brush.js'
 

@@ -1,5 +1,5 @@
 import { done } from '../../kit/parts/finds/done.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { chalk, ink, silk, wood } from '../look/tones.js'
 
 // Somebody's chair, as far out as there is a floor. A cup beside it steams, and nobody has ever been seen here.

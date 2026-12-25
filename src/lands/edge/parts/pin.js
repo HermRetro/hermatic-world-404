@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { ring } from '../../kit/parts/sockets/ring.js'
 
 // One iron pin, as thick as she is, through the ground of Ori's house from below. It sits so tight that

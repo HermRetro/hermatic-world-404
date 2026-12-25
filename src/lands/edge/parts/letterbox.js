@@ -1,7 +1,7 @@
 import { still } from '../../kit/paint/decor.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { entrust, hand, release } from '../../kit/parts/loads/load.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 
 // The slot in the cliff: a brass flap at its mouth, and far behind it the wedge that has kept the post waiting.
 const R = Math.round

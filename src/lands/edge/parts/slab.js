@@ -3,7 +3,7 @@ import { shove } from '../../kit/boxes.js'
 import { speck } from '../../kit/paint/raster.js'
 import { size } from '../../kit/tiles.js'
 import { body, machine } from '../../kit/parts/movers/shared.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { drawSlab } from '../look/slabs.js'
 
 // Ground that leaves. It shakes under a weight, lets go, sinks and drifts to where it is loaded, and a bell

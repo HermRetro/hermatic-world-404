@@ -1,5 +1,5 @@
 import { emit } from '../../../lighting/lights.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { still } from '../../kit/paint/decor.js'
 
 // The landing place on top of the needle: a mat, a kettle, and a row of lamps that have waited for an evening

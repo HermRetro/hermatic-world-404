@@ -1,4 +1,4 @@
-import { person } from '../../kit/parts/people.js'
+import { person } from '../../kit/parts/folk/person.js'
 
 // Ori lives in a house that may leave, so he belongs to the house and not to a place: where it goes he goes, with
 // his tea. While his glider stands somewhere else he stands beside it.

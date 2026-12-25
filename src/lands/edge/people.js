@@ -1,5 +1,5 @@
 import { at } from '../kit/place.js'
-import { keepsakeFor, letterFor } from '../kit/parts/people.js'
+import { keepsakeFor, letterFor } from '../kit/parts/folk/person.js'
 import { oriOf } from './parts/ori.js'
 import { thrown } from './parts/paperplane.js'
 import { murmurs, people as words } from './texts.js'

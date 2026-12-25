@@ -1,6 +1,6 @@
 import { done } from '../../kit/parts/finds/done.js'
-import { ring } from '../../kit/parts/finds/rings.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { ring } from '../../kit/ring.js'
+import { toward } from '../../kit/numbers.js'
 import { drawRay, eyeOf, fall } from '../look/ray.js'
 import { before, ends } from '../look/swim.js'
 

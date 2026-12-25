@@ -1,4 +1,4 @@
-import { toward } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { sound } from '../../kit/behind/stage.js'
 import { at, hand, tone } from '../look/distance.js'
 import { atPeace } from './peace.js'

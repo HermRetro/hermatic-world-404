@@ -1,5 +1,5 @@
 import { done } from '../../kit/parts/finds/done.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { glider as drawn } from '../look/terrace.js'
 
 // The glider: half a wing, half a bed sheet, two seats. It stands on its trestles until somebody finds out that

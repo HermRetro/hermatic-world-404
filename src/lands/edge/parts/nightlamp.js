@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { callOf, lengthOf } from '../../kit/tunes.js'
 import { chalk, ink, light, silk, wood } from '../look/tones.js'
 import { swing } from './toy.js'

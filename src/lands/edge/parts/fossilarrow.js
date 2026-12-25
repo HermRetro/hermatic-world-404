@@ -1,5 +1,5 @@
-import { ring } from '../../kit/parts/finds/rings.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { ring } from '../../kit/ring.js'
+import { toward } from '../../kit/numbers.js'
 import { chalk, silk } from '../look/tones.js'
 
 // Among the ferns and fishes in the wall lies one that nobody will find in a book. Asked, it turns, and shows
