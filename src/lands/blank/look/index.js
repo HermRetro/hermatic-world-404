@@ -24,6 +24,8 @@ export const look = {
   passes: [prints, traces, scaffold],
   // Beams of light and mist belong to the woods.
   air: false,
+  // Beside the sheet stands the evening somebody put up here, and it has the woods of the old road in it.
+  country: true,
   backdrop(ctx, scene) {
     paintNought(ctx, scene)
     paintSheets(ctx, scene)
