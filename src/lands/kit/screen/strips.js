@@ -96,6 +96,26 @@ function shuffled({ band, every, area }, box, { oy }, t) {
   return list
 }
 
-export const strips = { tear, ripple, smear, mirror, shuffled }
+// The picture runs past sideways like a tape, every band a little faster or slower than the next. The faster,
+// the longer the streaks, so nothing in it can flicker.
+const tape = 24
+const quickest = 40
+function rush({ by, speed = 0 }, box) {
+  const list = []
+  const long = R(Math.min(quickest, speed / 60))
+  for (let y = box.y; y < box.y + box.h; y += tape) {
+    const h = Math.min(tape, box.y + box.h - y)
+    const gone = R(by * (1 - 0.3 * speck(y / tape, 5, 47)))
+    if (long < 8) {
+      slide(list, box, y, h, gone)
+      continue
+    }
+    for (let x = 0; x < box.w; x += long)
+      list.push([box.x + mod(x - gone, box.w), y, 1, h, box.x + x, y, Math.min(long, box.w - x), h])
+  }
+  return list
+}
+
+export const strips = { tear, ripple, smear, mirror, shuffled, rush }
 /** These grow from nothing instead of arriving square by square. */
-export const grows = new Set(['tear', 'ripple', 'smear'])
+export const grows = new Set(['tear', 'ripple', 'smear', 'rush'])

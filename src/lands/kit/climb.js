@@ -54,10 +54,11 @@ export function hang(w, h, input, dt) {
     h.hold = null
     h.grip = 0.22
   }
-  if (!carried(w, h) || (h.hold.thing && !ropeBy(palms) && !ropeBy(1))) return letGo()
-  const middle = h.hold.thing ? h.hold.x : leftOf(colOf(h.x)) + size / 2
+  // One that is drawn into the map may be gone when the page turns.
+  const hands = h.hold.thing ? [palms, 1] : [palms, chest, 1, -2]
+  if (!carried(w, h) || !hands.some(ropeBy)) return letGo()
   h.vx = 0
-  h.x += clamp(middle - h.x, -3, 3)
+  h.x += clamp(h.hold.x - h.x, -3, 3)
   if (input.jump) {
     const direction = wayOf(input)
     h.vy = -s * (input.down ? 0 : defaultMovement.jumpSpeed * 0.9)

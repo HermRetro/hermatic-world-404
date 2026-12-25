@@ -645,6 +645,17 @@ test('Up a ladder under a low roof she comes out on her knees, and stands up whe
   assert.equal(h.low, false)
 })
 
+test('Wherever she takes hold of a rope, she hangs in its middle', () => {
+  const rope = (c, r) => (r >= 20 ? '=' : c === 20 ? '|' : '.')
+  // Rounded, her place lies in the square of the rope a little earlier than she does herself.
+  for (const off of [-0.3, 1, 15.4]) {
+    const { h, run, x } = lane(rope)
+    h.x = x(20) + off
+    run('up', 40)
+    assert.deepEqual([h.hold?.kind, h.x], ['rope', x(20) + 8])
+  }
+})
+
 test('Hanging on a rope she pulls what is in reach of her hands, but lifts and winds nothing', () => {
   const rope = (c, r) => (c === 20 && r > 5 && r < 20 ? '|' : r >= 20 ? '=' : '.')
   const { h, w, land, run } = lane(rope, {

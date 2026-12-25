@@ -265,3 +265,20 @@ test('Whoever arrives where rock stands stays there if the land shows her anothe
   assert.equal(land.state.shows, 'now')
   assert.ok(Math.abs(h.x - X(18)) < 2 && fits(w, h, Math.round(h.x), Math.round(h.y)))
 })
+
+test('She falls once the rope she hangs on is gone', () => {
+  const { h, run, turn } = place(6, [], {
+    draw: (c) => (c === 6 ? '|' : null),
+    other: Array(floor - 1)
+      .fill('      .')
+      .join('\n'),
+    high: 1,
+  })
+  run('up', 60)
+  run('', 30)
+  assert.equal(h.hold?.kind, 'rope')
+  assert.ok(h.y < Y(floor) - 60)
+  turn('b')
+  run('', 200)
+  assert.deepEqual([h.hold, h.y], [null, Y(floor)])
+})

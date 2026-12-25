@@ -10,6 +10,8 @@ import { prompts } from '../../words.js'
 // page was deleted, and as long as it does, that is the place she is in. A
 // short tap plays the cartridge that is in it. Sitting down, it listens.
 const tap = 0.2
+// Something small has answered E. Whoever goes on holding it wants to look.
+const insists = 0.3
 const raise = 0.1
 const unfold = 0.12
 const carries = 260
@@ -235,7 +237,12 @@ export function handheld(w) {
       if (playing) listenTo(h)
       if (!mode) {
         open = w.reduced ? 0 : Math.max(0, open - dt / unfold)
-        return false
+        if (!input.holdUse || input.use) w.passed = null
+        else if (w.passed && w.time - w.passed.at > insists) {
+          w.passed = null
+          if (this.use(h)) held = tap
+        }
+        return !!mode
       }
       if (h.ride) {
         this.drop(h)
