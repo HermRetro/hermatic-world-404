@@ -181,6 +181,8 @@ export function postures() {
       // What she drags is tied to something behind her.
       case 'haul':
         return { name: 'haul', pose: hauling(pacing(still ? 0 : h.x * h.dir)) }
+      case 'swim':
+        return afloat(w, h, still)
       case 'fall':
         return { name: 'air', pose: aloft(0.6) }
       case 'lie':
