@@ -47,8 +47,8 @@ export function moving(w) {
   w.glide = (it, x, y) => {
     if (Array.isArray(it)) return alongside(it)
     if (it.shape) return alongside([[it, x, y]])
-    // A ride takes her through rock, so nothing can squeeze her there.
-    const h = w.hero?.ride ? null : w.hero
+    // A ride and the ropes of the old trails take her through rock, so nothing can squeeze her there.
+    const h = w.hero?.ride || w.hero?.climbing ? null : w.hero
     const dx = Math.round(x) - Math.round(it.x)
     const dy = Math.round(y) - Math.round(it.y)
     const from = [it.x, it.y]

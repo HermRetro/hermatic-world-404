@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { cross as carry, openRoad } from '../helpers/open-road.mjs'
 import { saveProgress, loadProgress, clearProgress } from '../../src/game/progress.js'
+import { prints } from '../../src/lands/road/texts.js'
 import { newGame, advance, respawn, percent, action } from '../../src/game/index.js'
 import {
   ledges,
@@ -43,8 +44,10 @@ test('The entire world and both ends of every side trail are connected on foot',
     walk(p.x)
     if (p.bell) {
       assert.equal(action(g), 'Ring')
-      advance(g, { use: true })
-      assert.equal(action(g), null)
+      assert.equal(advance(g, { use: true }), 'bell')
+      assert.equal(g.bells & p.bell, p.bell)
+      // It rings once. What is said there now is about the sails of the mill, which turn past the bell.
+      assert.ok([null, prints.holdOn].includes(action(g)), action(g))
     }
     if (Math.abs(p.x - poolX) < 55) for (let j = 0; j < 270; j++) advance(g, {})
   }
