@@ -88,7 +88,8 @@ export function footingAt(w, h, x, y, through = h.dropping > 0) {
 }
 
 /** Whether what she stands on holds from above only, so that she can drop through it. */
-export const loose = (w, h) => !!h.ground && !footingAt(w, h, Math.round(h.x), Math.round(h.y), true)
+export const loose = (w, h) =>
+  !!h.ground && !h.stair && !footingAt(w, h, Math.round(h.x), Math.round(h.y), true)
 
 // Whether the middle of her feet touches something at this height.
 function centred(w, h, x, y) {

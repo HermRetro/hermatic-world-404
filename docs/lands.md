@@ -161,6 +161,7 @@ She runs at full speed after 8 px and stops within 3. Jump still works 0.08 s af
 
 | limits                                             | works | does not |
 | -------------------------------------------------- | ----- | -------- |
+| a step she walks up, also crawling or with a load  | 1     | 2        |
 | a wall she jumps up, in squares                    | 3     | 4        |
 | the same with a stone on her head                  | 3     | 4        |
 | boards overhead she jumps up through               | 3     | 4        |
@@ -177,7 +178,7 @@ She runs at full speed after 8 px and stops within 3. Jump still works 0.08 s af
 So **a step up is 3 squares, and a wall she must not climb is 4**: her jump rises nearly as far, but no corner helps her over the last pixels.
 
 - **Low places.** She walks through 3 open rows, also with a load on her head. Through 2 rows she crawls with Down held; a stone fits, a crate falls off. Jumping under 3 rows lifts her 14 px, under 4 rows 30, under 5 rows 46.
-- **Ground.** She walks up and down slopes of 45 degrees at full speed, on `/`, `[` and on stairs of `#`. A step of one square in built ground has to be jumped, one of two in natural ground as well. She runs over a hole one square wide and falls through when she stands still on it.
+- **Ground.** She walks up and down slopes of 45 degrees at full speed, on `/`, `[` and on stairs of `#`. A step of one square of the map she walks up and down by herself, one of two has to be jumped; a thing of that height stops her. She runs over a hole one square wide and falls through when she stands still on it.
 - **Down** makes her crawl while she goes and sit when she stands and it is held for 0.2 s. Tapped on boards it drops her through; with Jump at once.
 - **Water.** From two squares deep she swims, her feet 19 px under the skin. Out of it she jumps onto a ledge up to 2 squares above its surface, for more she needs steps, a slope or a rope that reaches into the water. A crate carries her. With a stone she walks on the bottom and cannot come out except by a slope or by dropping it.
 - **Ropes.** She takes one within 8 px of its middle, with Up from the ground if it ends no higher than one square above, else out of a jump. She jumps off it 7 squares wide and 50 px high, and to a rope 12 columns away if she may land 8 rows lower. `|` leaves her hanging at its end, `$` lets her stand on top: let a rope reach two rows over the floor it leads to, or use `$`. Where only two rows are open above, she comes up on her knees. She does not climb with a load.

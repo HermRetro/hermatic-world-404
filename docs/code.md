@@ -62,6 +62,7 @@ src/lands/kit/
   tiles.js place.js    the signs of a map; things set down by square
   ground.js plane.js   slopes out of steps; all loaded lands as one surface
   body.js walk.js      her body and any other; walking, jumping, swimming
+  stairs.js            up and down a step of one square without a jump
   climb.js floors.js   ropes; ground that is curved or leans
   boxes.js             solid boxes and what pushes against them
   steer.js             how anything that lives walks, flies, swims and sees
