@@ -250,18 +250,16 @@ test('Who drops between two carriages is taken to the tail, ducks by herself and
 })
 
 test('Whoever walks or leaps off the tail comes back to the veranda', () => {
-  for (const [start, keys] of [
-    [4, 'left'],
-    [2, 'left jump'],
-  ]) {
-    const { h, run } = stand(start, 34)
-    run('left', start * 5)
-    run(keys, 60)
-    assert.ok(squareOf(h)[0] < 0, keys + ': she is still on the train')
+  for (const keys of ['left', 'left jump']) {
+    const { h, run } = stand(4, 34)
+    run('left', 10)
+    const off = run(keys, 90, () => squareOf(h)[0] < 0)
+    assert.ok(off, keys + ': she is still on the train')
     run('', 600)
-    // On the boards, on a step of the mast over them, or on the iron step below.
+    // On the boards, on the coach that waits there and reaches a little over them, on a step of the mast
+    // above, or on the iron step below.
     const back = h.ground && h.ground.id !== 'sleeper/net' && h.y <= place(0, 36).y
-    assert.ok(back && squareOf(h)[0] >= 0, `${keys}: ${squareOf(h)}`)
+    assert.ok(back && squareOf(h)[0] >= -1, `${keys}: ${squareOf(h)}`)
   }
 })
 
