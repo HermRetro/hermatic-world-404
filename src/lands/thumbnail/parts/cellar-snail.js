@@ -117,6 +117,12 @@ const kind = {
     it.open = false
     it.felt = false
     it.moved = 0
+    it.listens = 0
+  },
+  // It likes to hear what it cleans.
+  hear(it, w, { name, x, y }) {
+    if (name.startsWith('note-') && Math.hypot(x - it.x, y - it.y) < 260)
+      it.listens = Math.max(it.listens, w.time + 1.6)
   },
   prompt: (it) => (it.shut > 0 ? null : 'Stroke'),
   use(it, w) {
@@ -131,7 +137,7 @@ const kind = {
     it.shut = Math.max(0, it.shut - dt)
     // Nobody in the room: it naps, but never in the door.
     const alone = Math.abs(h.x - it.x) > 640 || Math.abs(h.y - it.y) > 400
-    if (it.shut > 0 || (alone && !inside)) return
+    if (it.shut > 0 || (alone && !inside) || w.time < it.listens) return
     if (it.still > 0) {
       it.still -= dt
       if (it.still <= 0 && it.felt) {
@@ -164,7 +170,7 @@ const kind = {
   },
   paint(it, b, w) {
     const resting = it.shut > 0
-    const feels = it.still > 0 && it.felt && !it.open
+    const feels = (it.still > 0 && it.felt && !it.open) || w.time < it.listens
     const long = !w.reduced && !it.still && Math.floor(it.moved / 5) % 2
     const pose = resting ? 'tucked' : feels ? 'feels' : long ? 'long' : 'out'
     poses[pose](b, it.x, it.y + 1, it.dir)

@@ -55,4 +55,24 @@ export default [
     needs: ['item:sparrow', 'item:key'],
     gives: ['perched', 'sparrow', 'item:lens'],
   },
+
+  // What there is to find.
+  { does: 'the page in the porch', at: [163, 51], gives: ['page:crayon-5'] },
+  { does: 'the third rack is knocked and slides', at: [137, 73], gives: ['rack'] },
+  { does: 'the page behind it', at: [137, 73], needs: ['rack'], gives: ['page:crayon-4'] },
+  { does: 'five racks from low to high', at: [140, 73], needs: ['rack'], gives: ['bottles'] },
+  {
+    does: 'the page at the end of the board, under its lamp',
+    at: [188, 31],
+    gives: ['page:visitors-9'],
+  },
+  { does: 'a jump off the stone, with it off to the right', at: [184, 31], gives: ['odd:thumbnail'] },
+  {
+    does: 'somebody on a bench, held still in the handheld',
+    at: [174, 31],
+    needs: ['gear:handheld'],
+    gives: ['girl:thumbnail'],
+  },
+  { does: 'the letter', at: [139, 55], needs: ['letter:luz'], gives: ['sent:luz'] },
+  { does: 'the lens in the third ring', at: [194, 50], needs: ['lent'], gives: ['farbench'] },
 ]

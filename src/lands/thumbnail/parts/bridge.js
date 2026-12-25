@@ -51,8 +51,9 @@ const kind = {
     const y = R(it.y)
     const solved = w.kept(it)
     const xOf = (col) => corner[0] + col * size
+    const thick = w.found.has('home:thumbnail-1')
     const seen = (col) =>
-      col <= pier + 1 || col === ledge - 1 || w.plane.pageAt(xOf(col) + 8, y - 8) === 'now'
+      thick || col <= pier + 1 || col === ledge - 1 || w.plane.pageAt(xOf(col) + 8, y - 8) === 'now'
     for (let col = pier; col <= ledge - 1; col++) {
       if (!seen(col)) continue
       const x = xOf(col)

@@ -1,4 +1,5 @@
 import land from '../../src/lands/thumbnail/index.js'
+import { life } from '../../src/lands/thumbnail/life.js'
 import { corner } from '../../src/lands/thumbnail/lattice.js'
 import { lit, mapUnder } from '../../src/lands/thumbnail/parts/focus.js'
 import { wayDown } from '../../src/lands/thumbnail/parts/stubborn-block.js'
@@ -42,12 +43,14 @@ export function hill({ out = [], lamps = [], lanterns = [], held = [], shift = 0
     for (const c of [2 * col, 2 * col + 1])
       for (const r of [2 * row, 2 * row + 1]) map[r][c] = fine[r][c]
   for (const [col, row, sign] of held) map[row][col] = sign
-  const { page, step, start, look, rooms, things, ...rest } = land
-  const { pages, screen, life, ...seen } = look
+  const { page, behind, step, start, look, rooms, things, ...rest } = land
+  const { pages, screen, life: moods, ...seen } = look
+  const animals = new Set(life.flat(Infinity))
   return {
     ...rest,
     // The snail takes the little door with it wherever it goes, and nothing stands still while it is there.
-    things: things.flat(Infinity).filter((it) => it.id !== 'snail'),
+    // Whoever only lives here is not in anybody's way.
+    things: things.flat(Infinity).filter((it) => it.id !== 'snail' && !animals.has(it)),
     look: seen,
     grip: (x, y, w) => {
       const [col, row] = [Math.floor((x - corner[0]) / 16), Math.floor((y - corner[1]) / 16)]

@@ -1,4 +1,5 @@
 import { coarseMap } from '../lattice.js'
+import { rampRooms } from '../parts/secrets/bench-of-old.js'
 import { cliff } from './cliff.js'
 import { inside } from './inside.js'
 import { top } from './top.js'
@@ -50,6 +51,25 @@ export const fine = squares.map((line) => line.join(''))
 export const coarse = coarseMap(fine)
 export const coarse1 = coarseMap(fine, 1)
 
+// In the old days a ramp led up here from the jetty. For the feet everything else in the handheld is as it is
+// today, in light and in the dark: looking never drops anybody.
+const old = (map) =>
+  map.map((line, row) => {
+    const step = rampRooms.map[row - rampRooms.at[1]]
+    const col = rampRooms.at[0]
+    if (!step) return line
+    // Nobody had thought of a board yet: it would lie across the upper end.
+    const open = row === rampRooms.at[1] ? line.replaceAll('+', ':') : line
+    return [...open].map((sign, c) => (step[c - col] ?? ' ').trim() || sign).join('')
+  })
+const pages = {
+  coarse,
+  coarse1,
+  then: old(fine),
+  'then-coarse': old(coarse),
+  'then-coarse1': old(coarse1),
+}
+
 /** @type {(map: string[], at: number[]) => { at: number[], map: string[] }[]} */
 const cut = (map, [col, row]) => [
   {
@@ -60,5 +80,5 @@ const cut = (map, [col, row]) => [
 
 export const rooms = all.map((room) => ({
   ...room,
-  pages: { coarse: cut(coarse, room.at), coarse1: cut(coarse1, room.at) },
+  pages: Object.fromEntries(Object.entries(pages).map(([name, map]) => [name, cut(map, room.at)])),
 }))

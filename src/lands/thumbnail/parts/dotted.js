@@ -3,12 +3,15 @@ import { brush } from '../../../art/brush.js'
 
 // Whoever lives here obeys the law of the land as well: without light on it a thing is a few squares and no more.
 
+/** For `first` of a kind: E is for whatever else is there before it is for this. */
+export const last = () => -24
+
 /** The side of one dot of a small thing in the dark. */
 export const dot = 8
 const R = Math.round
 
 /** Whether there is light where a thing stands, so that it is as it was drawn. The old view has no dots. */
-export const clear = (w, it, up = 6) => !!w.hero?.old || w.plane.pageAt(it.x, it.y - up) === 'now'
+export const clear = (w, it, up = 6) => !!w.inHandheld || w.plane.pageAt(it.x, it.y - up) === 'now'
 
 // The mean of what was drawn there, without the dark line round it.
 function mean(data, wide, from, to) {
@@ -102,6 +105,7 @@ export function inDots(animal, steps, tones, { up = 6, n = dot } = {}) {
   return {
     ...animal,
     kind: {
+      first: last,
       ...kind,
       paint(it, b, w, t) {
         if (it.away) return

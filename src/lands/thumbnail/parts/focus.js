@@ -115,6 +115,7 @@ export function settle(land, w) {
     !it.cover && w.sideOf(it) ? (it.kind.light?.(it, w) ?? []) : [],
   )
   land.state.sharp = survey(sources(lights), 0, null)
+  for (const blocks of land.state.asked.values()) for (const i of blocks) land.state.sharp[i] = 1
 }
 
 /** The page of the squares at a place: `now` is the land as drawn. */

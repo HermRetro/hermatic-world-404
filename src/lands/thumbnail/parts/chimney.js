@@ -105,16 +105,14 @@ function rise(it, w, h) {
 /** A great square made with `big`, that does not go home before its signal is on but tries to. */
 export function jamming(square, word) {
   const { kind } = square
-  return {
-    ...square,
-    kind: {
-      ...kind,
-      prompt: (it, w) => (kind.prompt(it, w) ? word : null),
-      wants: (it, w) => (kind.prompt(it, w) ? word : null),
-      use: (it, w, h) => (w.meets(it) ? kind.use(it, w, h) : rise(it, w, h)),
-      light: (it, w) => (it.trip?.jams ? null : kind.light(it, w)),
-    },
+  const own = {
+    prompt: (it, w) => (kind.prompt(it, w) ? word : null),
+    wants: (it, w) => (kind.prompt(it, w) ? word : null),
+    use: (it, w, h) => (w.meets(it) ? kind.use(it, w, h) : rise(it, w, h)),
+    light: (it, w) => (it.trip?.jams ? null : kind.light(it, w)),
   }
+  // In everything else it is one of the great squares, and is still known as one.
+  return { ...square, kind: Object.assign(Object.create(kind), own) }
 }
 
 // What it has left on the bricks, again and again.

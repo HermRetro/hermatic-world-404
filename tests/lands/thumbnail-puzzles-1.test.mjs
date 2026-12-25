@@ -498,6 +498,8 @@ test('4: Over the cliff, through the little door and the porch: the kettle gets 
   run('', 200)
   assert.ok(rowOf(h.y) >= 50, 'she fell to ' + where(h))
   assert.ok(w.carried === out)
+  // One step up to where the lantern shines.
+  over(world, 195)
   assert.ok(to(184, 'down'), 'crawls as far as ' + where(h))
   assert.ok(w.carried === out, 'still has it')
   run('', 30)
