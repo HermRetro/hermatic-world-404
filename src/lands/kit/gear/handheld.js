@@ -104,8 +104,7 @@ export function handheld(w) {
   function play(h) {
     sort()
     const call = cases[chosen] ?? 'click'
-    w.call(call, h.x, h.y - 24, h, carries)
-    own = w.rings.at(-1)
+    own = w.call(call, h.x, h.y - 24, h, carries, { shown: true })
     playing = { call, x: Math.round(h.x), y: Math.round(h.y) - 30, at: w.time, nods: 0 }
     w.event = 'play'
   }
@@ -353,17 +352,23 @@ export function handheld(w) {
     }
   }
 
+  function spread(b, age, x, y, color) {
+    if (w.reduced) {
+      if (age < 0.8) ring(b, x, y, 48, color)
+      return
+    }
+    for (const late of [0, 0.22]) {
+      const u = (age - late) / 0.9
+      if (u > 0 && u < 1) ring(b, x, y, carries * u, color)
+    }
+  }
+
   function sing(b) {
     const age = w.time - playing.at
     const { call, x, y } = playing
     const color = colorOf(call)
-    if (w.reduced) {
-      if (age < 0.8) ring(b, x, y, 48, color)
-    } else
-      for (const late of [0, 0.22]) {
-        const u = (age - late) / 0.9
-        if (u > 0 && u < 1) ring(b, x, y, carries * u, color)
-      }
+    // Where sound is slow, the land itself shows how far it has come.
+    if (own?.wave === undefined) spread(b, age, x, y, color)
     if (call !== 'silence') rising(b, call, x, y, age, w.reduced)
   }
 }

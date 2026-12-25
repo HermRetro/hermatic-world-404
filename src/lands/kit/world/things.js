@@ -153,6 +153,7 @@ export function things(w) {
     w.carried = null
     w.rewinding = null
     w.line = w.paper = null
+    w.silence()
     for (const land of w.lands.values()) {
       for (const v of land.veils) {
         v.found = w.found.has(v.id)

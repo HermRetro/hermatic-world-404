@@ -1,65 +1,82 @@
-import { melody, bass } from '../../frontier/audio/score.js'
+import {
+  accordion,
+  bell,
+  box,
+  brush,
+  celesta,
+  choir,
+  clarinet,
+  drop,
+  flute,
+  glasses,
+  harp,
+  heart,
+  knock,
+  organ,
+  pencil,
+  piano,
+  plucked,
+  reed,
+  shaker,
+  tap,
+  tick,
+  tock,
+  vibraphone,
+  wood,
+} from './players.js'
+import { own, phrases, stretched, waltzed } from './phrases.js'
 
 // The music of every land is the song of the old trails, played by other hands.
 // A place picks its phrases from the song, adds one of its own, and has its own
-// voices, register and pulse. The glitched ones play the same song broken, each
-// in one way only.
-const flute = { wave: 'triangle', cutoff: 1500, attack: 0.11, length: 3.8 }
-const wood = { wave: 'triangle', cutoff: 980, attack: 0.03, length: 2.4 }
-const harp = { wave: 'triangle', cutoff: 2900, attack: 0.008, length: 2.6 }
-const reed = { wave: 'square', cutoff: 760, attack: 0.06, length: 2.2 }
-const box = { wave: 'sine', cutoff: 5200, attack: 0.004, length: 2.2, over: 0.4 }
-const bell = { wave: 'sine', cutoff: 4200, attack: 0.006, length: 5, over: 0.28 }
-const brass = { wave: 'sawtooth', cutoff: 620, attack: 0.09, length: 2.6 }
-const chip = { wave: 'square', cutoff: 1300, attack: 0.004, length: 1.7 }
-const choir = { wave: 'triangle', cutoff: 700, attack: 0.5, length: 7 }
-
-/** Two bars of the song: `notes` by eighth, `roots` by bar. */
-export const phrases = melody.map((notes, i) => ({ notes, roots: [bass[i * 2], bass[i * 2 + 1]] }))
-const own = (notes, ...roots) => ({ notes, roots })
-
-const knock = { hz: 150, to: 92, duration: 0.09, gain: 0.05 }
-const heart = { hz: 105, to: 48, duration: 0.17, gain: 0.07 }
-const tap = { wave: 'noise', cutoff: 1500, duration: 0.035, gain: 0.03 }
-const shaker = { wave: 'noise', cutoff: 5200, duration: 0.05, gain: 0.016 }
-const pick = { wave: 'triangle', hz: 1480, to: 1420, duration: 0.09, gain: 0.014 }
-const drop = { hz: 900, to: 1500, duration: 0.05, gain: 0.018 }
+// voices, register, metre and pace. Some leave notes out, and what a land does to
+// its music while she is in it is up to its `music`, see mood.js.
 
 /**
- * What a land may say about its sound. Everything is optional.
+ * What a land may say about its sound. Everything but `tune`, `lead` and `air` is optional.
  *
  * tune      the order of phrases, two bars each: a number of the song (0 to 7), one of its own, or null for a rest
+ * bar       eighths to a bar: 8, or 6 for a waltz, which bends the phrases of the song to three
+ * rate      how fast, 1 is the pace of the old trails
  * lead      who plays it, `shift` steps of the scale higher or lower
- * second    who answers: the same tune `late` eighths behind
- * floor     what carries it: 'bass', 'drone', 'pluck' or null
- * beat      eight signs a bar for each drum: `x` strikes, `.` rests, `-` only while she moves
+ * second    who answers: the same tune `late` eighths behind, `soft` as loud, or only `every` so many
+ * floor     what carries it: 'bass', 'drone', 'pluck', 'waltz', 'strings' or null
+ * beat      signs for a bar for each drum: `x` strikes, `.` rests, `-` only while she moves
  * run       the figure that joins when she moves, in semitones over the root
- * broken    how the song is broken here, see score.js
+ * mix       how loud `lead`, `second`, `floor`, `beat` and `run` are where nobody says anything else
+ * gaps      which notes are not there until `whole` brings them back: `{ keep: 4 }` leaves only every
+ *           fourth, `{ drop: 4 }` leaves out every fourth, `{ thin: 0.6 }` loses six in ten
+ * cut       eighths missing at the end of the tune, so that it never quite arrives
+ * limp      eighths missing at the end of every second bar, but not on the old page
+ * plain     true begins at once, without the opening for whoever comes for the first time
  * air       the small sounds, by name from airs.js; a room may name another with its own `air`
  * steps     what is under her feet, by material 1 to 6 and `boards`
  * wind      how much of the weather's wind gets in where the sky is open
  *
- * @typedef {{ tune: any[], lead: any, second?: any, floor?: string, beat?: [any, string][], run?: number[],
- *   broken?: string, air: string, steps?: Record<string, string>, wind?: number, water?: number }} Place
+ * @typedef {{ tune: any[], bar?: number, rate?: number, lead: any, second?: any, floor?: string,
+ *   beat?: [any, string][], run?: number[], mix?: Record<string, number>, plain?: boolean,
+ *   gaps?: { keep?: number, drop?: number, thin?: number }, cut?: number, limp?: number,
+ *   air: string, steps?: Record<string, string>, wind?: number, water?: number }} Place
  */
 const ground = { 1: 'dirt', 2: 'stone', 3: 'wood', 4: 'grass', 5: 'stone', 6: 'metal', boards: 'wood' }
+const all = (stuff) => Object.fromEntries([1, 2, 3, 4, 5, 6, 'boards'].map((one) => [one, stuff]))
 
 /** @type {Record<string, Place>} */
 export const places = {
-  // Low and round, a tune to hum while carrying something.
+  // Low and round, a tune to hum while carrying something. The bass stops now and then to look.
   burrows: {
     tune: [0, own({ 0: 0, 2: 1, 3: 2, 6: 0, 8: -1, 10: 0, 11: 1, 14: -2 }, 50, 47), 3, null, 6, 7],
-    lead: { ...wood, shift: -5 },
+    rate: 0.92,
+    lead: { ...clarinet, shift: -5 },
     second: { ...harp, shift: 0, late: 8, soft: 0.45 },
     floor: 'pluck',
     beat: [
-      [knock, 'x.....x.'],
+      [knock, 'x.....x.........'],
       [tap, '..-...-.'],
     ],
     run: [0, 7, 12, 7],
     air: 'warren',
   },
-  // Everything falls in threes, like drops into a full bucket.
+  // In four, over an organ that is pumped: drops into a full bucket.
   waterworks: {
     tune: [
       own({ 0: 4, 3: 2, 6: 0, 9: 4, 12: 1 }, 43, 45),
@@ -69,8 +86,8 @@ export const places = {
       own({ 1: 5, 4: 3, 7: 1, 10: 0 }, 47, 43),
       1,
     ],
-    lead: { ...bell, shift: 0 },
-    second: { ...harp, shift: -5, late: 3, soft: 0.7 },
+    lead: { ...vibraphone, shift: 0 },
+    second: { ...organ, shift: -5, late: 8, soft: 0.55, every: 2 },
     floor: 'bass',
     beat: [
       [drop, 'x..x..x.'],
@@ -81,32 +98,33 @@ export const places = {
     steps: { 1: 'stone', 4: 'mud' },
     water: 0.12,
   },
-  // A music box in a house on its side.
+  // A waltz in a house on its side. Every second bar trips over a beat that is not there.
   undercroft: {
-    tune: [2, own({ 0: 2, 4: 1, 6: 2, 8: 3, 12: 1 }, 47, 42), null, 7, 3, null],
-    lead: { ...box, shift: 5 },
-    second: { ...reed, shift: -5, late: 16, soft: 0.5 },
-    floor: 'drone',
-    beat: [[tap, 'x...-.x.']],
+    tune: [2, own({ 0: 2, 2: 1, 4: 2, 6: 3, 8: 1 }, 47, 42), null, 7, 3, null],
+    bar: 6,
+    limp: 2,
+    rate: 0.94,
+    lead: { ...harp, shift: 0 },
+    second: { ...reed, shift: -5, late: 12, soft: 0.5 },
+    floor: 'waltz',
+    beat: [[tap, 'x...-.']],
     run: [0, 7, 14, 7],
     air: 'street',
     steps: { 1: 'stone', 4: 'paper' },
   },
-  // One bell and what the dark gives back.
+  // One low tone that is held, and nothing over it. What sounds here, she wakes.
   mines: {
     tune: [own({ 0: 0, 8: 3 }, 50, 43), 1, null, 4, own({ 2: 5, 10: 2 }, 47, 45), null],
+    plain: true,
     lead: { ...bell, shift: -5 },
     second: { ...bell, shift: 0, late: 3, soft: 0.5 },
     floor: 'drone',
-    beat: [
-      [pick, 'x..x....'],
-      [heart, '-...-..-'],
-    ],
     run: [0, 12, 7, 19],
+    mix: { lead: 0, second: 0, floor: 0.7, run: 0 },
     air: 'mine',
     steps: { 1: 'stone' },
   },
-  // Gears: nothing is loud and nothing ever stops.
+  // The beat is the music: a high tick on the right, a low tock on the left.
   clockwork: {
     tune: [
       own({ 0: 0, 1: 2, 2: 3, 3: 2, 4: 4, 5: 2, 6: 3, 7: 2, 8: 1, 9: 2, 10: 3, 11: 2, 12: 0 }, 50, 45),
@@ -114,37 +132,42 @@ export const places = {
       own({ 0: 3, 2: 1, 4: 2, 6: 0, 8: 1, 10: -1, 12: 0 }, 47, 43),
       4,
     ],
-    lead: { ...box, shift: 0 },
-    second: { ...brass, shift: -5, late: 16, soft: 0.55, every: 2 },
+    lead: { ...celesta, shift: 0 },
+    second: { ...reed, shift: -5, late: 16, soft: 0.55, every: 2 },
     floor: 'pluck',
     beat: [
-      [tap, 'x.x.x.x.'],
-      [knock, '-...x...'],
+      [tick, 'x...x...'],
+      [tock, '..x...x.'],
+      [knock, '-.......'],
     ],
     run: [0, 7, 12, 19, 12, 7],
+    mix: { second: 0 },
     air: 'works',
     steps: { 1: 'stone', 2: 'metal', 3: 'wood', 4: 'ice' },
   },
-  // High up, and swinging.
+  // High up, slow and in three, and the harp a third part behind the flute.
   canopy: {
-    tune: [own({ 0: 3, 1: 4, 2: 5, 5: 4, 8: 3, 10: 5, 11: 6, 14: 4 }, 43, 50), 4, 0, null, 6, 2],
+    tune: [own({ 0: 3, 1: 4, 2: 5, 4: 4, 6: 3, 8: 5, 9: 6, 11: 4 }, 43, 50), 4, 0, null, 6, 2],
+    bar: 6,
+    rate: 0.84,
     lead: { ...flute, shift: 4 },
-    second: { ...harp, shift: 0, late: 4, soft: 0.6 },
-    floor: 'bass',
+    second: { ...harp, shift: 0, late: 2, soft: 0.6 },
+    floor: 'waltz',
     beat: [
-      [shaker, 'x..x..x.'],
-      [heart, '-.....-.'],
+      [shaker, 'x...x.'],
+      [heart, '-.....'],
     ],
     run: [0, 7, 14, 19, 14, 7],
     air: 'treetops',
     steps: { 1: 'wood', 4: 'grass', 5: 'wood' },
     wind: 1.4,
   },
-  // Long notes in the fog. The frogs keep time.
+  // Long notes far apart in the fog. The frogs keep time.
   marsh: {
-    tune: [own({ 2: -2, 6: -1, 8: 0, 13: -2 }, 47, 45), null, 3, 1, null, 7],
-    lead: { ...reed, shift: -5, length: 4.6 },
-    second: { ...flute, shift: 0, late: 8, soft: 0.5 },
+    tune: [own({ 2: -2, 8: 0, 13: -2 }, 47, 45), null, 3, own({ 0: 1, 8: -2 }, 43, 47), null, 7],
+    rate: 0.72,
+    lead: { ...accordion, shift: 0, length: 5 },
+    second: { ...flute, shift: 5, late: 8, soft: 0.35, every: 4 },
     floor: 'drone',
     beat: [[tap, 'x.....-.']],
     run: [0, 7, 12, 7],
@@ -152,11 +175,12 @@ export const places = {
     steps: { 1: 'mud', 4: 'grass', 5: 'mud' },
     wind: 0.8,
   },
-  // Work, wind and washing lines: a song to pull ropes to.
+  // Work, wind and washing lines: a song to pull ropes to that is always a bar short.
   harbour: {
-    tune: [own({ 0: 0, 2: 3, 3: 4, 4: 3, 7: 1, 8: 2, 10: 3, 12: 0 }, 50, 45), 0, 6, 4, null, 5],
-    lead: { ...reed, shift: 0 },
-    second: { ...flute, shift: 5, late: 16, soft: 0.6 },
+    tune: [own({ 0: 0, 2: 3, 3: 4, 4: 3, 7: 1, 8: 2, 10: 3, 12: 0 }, 50, 45), 0, 6, 4, 5],
+    cut: 8,
+    lead: { ...accordion, shift: 0 },
+    second: { ...plucked, shift: 0, late: 4, soft: 0.6 },
     floor: 'pluck',
     beat: [
       [heart, 'x..-x.-.'],
@@ -167,19 +191,21 @@ export const places = {
     steps: { 1: 'stone', 2: 'wood', 3: 'wood', 4: 'grass' },
     wind: 1.8,
   },
-  // One flute with nothing behind it.
+  // One held chord, and a harp that says something about every ten seconds.
   edge: {
-    tune: [own({ 0: 5, 6: 4, 12: 3 }, 43, 47), null, 7, null, own({ 0: 2, 6: 0, 9: -1 }, 50, 43), null],
-    lead: { ...flute, shift: 3, length: 5.5 },
+    tune: [own({ 0: 5 }, 43, 43), own({ 8: 3 }, 43, 47), null, own({ 0: 4 }, 47, 47), null, 7, null],
+    rate: 0.76,
+    lead: { ...harp, shift: 3, length: 6 },
     second: null,
-    floor: 'bass',
-    beat: [[heart, '-.......']],
+    floor: 'strings',
+    beat: [],
     run: [0, 12, 19, 24],
+    mix: { run: 0.5 },
     air: 'cliff',
     steps: { 1: 'stone', 4: 'grass' },
     wind: 1.7,
   },
-  // A lullaby in time with the rails.
+  // A lullaby over two and two beats of the rails.
   sleeper: {
     tune: [
       own({ 0: 3, 3: 2, 4: 3, 6: 4, 8: 3, 11: 2, 12: 1 }, 50, 47),
@@ -187,6 +213,7 @@ export const places = {
       own({ 0: 2, 3: 1, 4: 2, 8: 0 }, 43, 45),
       null,
     ],
+    rate: 0.9,
     lead: { ...wood, shift: 0 },
     second: { ...box, shift: 5, late: 16, soft: 0.45 },
     floor: 'bass',
@@ -199,130 +226,126 @@ export const places = {
     steps: { 1: 'metal', 2: 'wood', 4: 'grass' },
   },
 
-  // The song in pieces, put back in the wrong order.
+  // The song of the old trails, so slow that nobody knows it any more: five notes far apart.
   overflow: {
-    tune: [0, 4, 6, 2],
-    lead: { ...chip, shift: 0 },
-    second: { ...box, shift: 5, late: 8, soft: 0.4 },
-    floor: 'pluck',
-    beat: [[knock, 'x..-..x.']],
+    tune: stretched(phrases[0], 4),
+    rate: 0.8,
+    lead: { ...glasses, shift: 5 },
+    second: { ...glasses, shift: 0, late: 6, soft: 0.35 },
+    floor: null,
+    beat: [[knock, '-.....-.']],
     run: [0, 7, 12, 14],
-    broken: 'shuffled',
+    mix: { run: 0.4 },
     air: 'heap',
-    steps: {
-      1: 'square',
-      2: 'square',
-      3: 'wood',
-      4: 'metal',
-      5: 'square',
-      6: 'square',
-      boards: 'square',
-    },
+    steps: { ...all('square'), 3: 'wood', 4: 'metal' },
   },
-  // Only a pencil keeping time, until she moves and the notes come after her.
+  // Somebody is still working on it: every fourth note is not there yet.
   unfinished: {
     tune: [0, 1, 2, 3],
-    lead: { ...harp, shift: 5 },
-    second: null,
-    floor: 'bass',
-    beat: [],
+    lead: { ...plucked, shift: 0 },
+    second: { ...piano, shift: -5, late: 0, soft: 0.7, every: 2 },
+    floor: null,
+    beat: [[pencil, 'x..x..x.']],
     run: [0, 7, 12, 19],
-    broken: 'outline',
+    mix: { run: 0.5 },
+    gaps: { drop: 4 },
     air: 'drawing',
-    steps: { 1: 'paper', 2: 'paper', 3: 'paper', 4: 'paper', 5: 'paper', 6: 'paper', boards: 'paper' },
+    steps: all('paper'),
   },
-  // Two bars that never get to their last note, and begin again.
+  // The same eight bars, over and over. A land may change one note of them.
   samehill: {
-    tune: [0],
-    lead: { ...flute, shift: -1 },
-    second: null,
-    floor: 'bass',
-    beat: [[knock, 'x..x....']],
-    run: [0, 7, 12, 7],
-    broken: 'stuck',
-    air: 'fog',
-    steps: { 1: 'grass', 4: 'grass' },
-  },
-  // Half as fast, and only while she moves. Otherwise the last note hangs there.
-  still: {
     tune: [0, 1, 2, 3],
-    lead: { ...bell, shift: 0 },
-    second: null,
-    floor: 'bass',
-    beat: [[tap, '--------']],
-    run: [0, 12],
-    broken: 'held',
-    air: 'halt',
-    steps: { 1: 'stone' },
-  },
-  // From the last note to the first, and every note swells where it should fade.
-  underside: {
-    tune: [3, 2, 1, 0],
-    lead: { ...flute, shift: 0 },
+    rate: 0.86,
+    lead: { ...piano, shift: 0 },
     second: null,
     floor: 'drone',
     beat: [],
+    run: [0, 7, 12, 7],
+    mix: { floor: 0.75, run: 0 },
+    air: 'fog',
+    steps: { 1: 'grass', 4: 'grass' },
+  },
+  // Nothing goes on here, so there is no tune. Its one chord belongs to the land, see held.js.
+  still: {
+    tune: [null],
+    plain: true,
+    lead: { ...bell, shift: 0 },
+    second: null,
+    floor: null,
+    beat: [],
+    run: [],
+    air: 'halt',
+    steps: { 1: 'stone' },
+  },
+  // A slow waltz on wet glasses. Turned upside down, the tune and the bass change places.
+  underside: {
+    tune: [3, 2, own({ 0: 3, 4: 2, 6: 1, 10: 0 }, 43, 45), 0],
+    bar: 6,
+    rate: 0.878,
+    lead: { ...glasses, shift: 5, attack: 0.2, length: 5 },
+    second: null,
+    floor: 'waltz',
+    beat: [],
     run: [12, 7, 0],
-    broken: 'backwards',
+    mix: { run: 0.6 },
     air: 'below',
     steps: { 1: 'stone' },
     water: 0.2,
   },
-  // No song. Who takes the headphones off hears that it is still being sent.
+  // Four programmes that play the same tune and never hear each other: a clarinet, a piano, a string
+  // and a brush. Where no land turns one up there is only a low tone, and the song is still being
+  // sent, for whoever takes the headphones off.
   deadair: {
     tune: [0, 1, 6, 7],
-    lead: { ...box, shift: 5 },
-    second: null,
-    floor: null,
-    beat: [],
+    plain: true,
+    lead: { ...clarinet, shift: 0 },
+    second: { ...piano, shift: -5, late: 0, soft: 1 },
+    floor: 'strings',
+    beat: [[brush, 'x..xx.x.']],
     run: [],
-    broken: 'offair',
+    mix: { lead: 0, second: 0, floor: 0, beat: 0 },
     air: 'dead',
     steps: { 1: 'metal', 2: 'metal' },
     wind: 0.5,
   },
-  // The song in the fewest blocks that still make it. Light makes them smaller.
+  // A music box with every fourth note of the evening song. Light brings the others back.
   thumbnail: {
     tune: [0, 3, 6, 7],
-    lead: { ...chip, shift: 0, length: 2 },
-    second: null,
-    floor: 'pluck',
-    beat: [[knock, 'x...x...']],
+    lead: { ...box, shift: 5 },
+    second: { ...wood, shift: 0, late: 0, soft: 0.7 },
+    floor: 'bass',
+    beat: [],
     run: [0, 7],
-    broken: 'coarse',
+    mix: { second: 0, floor: 0, run: 0.4 },
+    gaps: { keep: 4 },
     air: 'coarse',
-    steps: {
-      1: 'square',
-      2: 'square',
-      3: 'square',
-      4: 'square',
-      5: 'square',
-      6: 'square',
-      boards: 'square',
-    },
+    steps: all('square'),
   },
-  // The same song twice at once, and one of them is a step too low.
+  // One tune in two arrangements at once: a piano with its lid down, and glasses in the water.
   seam: {
     tune: [2, 3, null, 0, 7, null],
-    lead: { ...reed, shift: 0 },
-    second: null,
+    rate: 0.85,
+    lead: { ...piano, shift: 0, cutoff: 1100 },
+    second: { ...glasses, shift: 0, late: 0, soft: 0.9 },
     floor: 'drone',
-    beat: [[tap, 'x...x.-.']],
+    beat: [],
     run: [0, 7, 14, 7],
-    broken: 'double',
+    mix: { second: 0.4, floor: 0.5, run: 0.4 },
     air: 'between',
   },
-  // Most of the notes are gone. What is left has all the room in the world.
+  // The harbour's hands, but most of the notes are gone. What is left has all the room in the world.
   blank: {
-    tune: [0, null, 1, null, 2, null, 3, null],
-    lead: { ...bell, shift: 0, over: 0 },
-    second: null,
+    tune: [own({ 0: 0, 2: 3, 3: 4, 4: 3, 7: 1, 8: 2, 10: 3, 12: 0 }, 50, 45), 0, null, 6, 4, null],
+    rate: 0.9,
+    lead: { ...accordion, shift: 0 },
+    second: { ...plucked, shift: 0, late: 4, soft: 0.6 },
     floor: null,
     beat: [],
     run: [],
-    broken: 'missing',
+    mix: { second: 0.7 },
+    gaps: { thin: 0.6 },
     air: 'white',
-    steps: { 1: 'paper', 2: 'paper', 3: 'paper', 4: 'paper', 5: 'paper', 6: 'paper', boards: 'paper' },
+    steps: all('paper'),
   },
 
   // Whatever lies between two lands and says nothing of its own.
@@ -336,6 +359,11 @@ export const places = {
     air: 'cave',
   },
 }
+
+const bent = phrases.map(waltzed)
+/** The phrase a place means: by number from the song, bent to three if it needs to be, or its own. */
+export const phraseOf = ({ bar }, one) =>
+  typeof one === 'number' ? (bar === 6 ? bent : phrases)[one] : one
 
 const ready = new WeakMap()
 /**
