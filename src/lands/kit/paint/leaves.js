@@ -149,7 +149,10 @@ function first(land, name, squares) {
 }
 
 /** Where a land's ground is painted: in the land, and past it where `look.beyond` says that its rock goes on. */
-export const extent = (land) => (land.look?.beyond?.rock ? beyond(land) : land)
+const extent = (land) => (land.look?.beyond?.rock ? beyond(land) : land)
+
+/** All of it: the land with what goes on around it first, then the single pieces past its edge. */
+export const grounds = (land) => [extent(land), ...fringeOf(land)]
 
 /** All of it: the land with what goes on around it first, then the single pieces past its edge. */
 export const grounds = (land) => [extent(land), ...fringeOf(land)]
