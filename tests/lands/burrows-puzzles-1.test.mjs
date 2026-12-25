@@ -5,6 +5,7 @@ import { stone } from '../../src/lands/kit/parts/loads/stone.js'
 import { loaf } from '../../src/lands/kit/parts/loads/loaf.js'
 import { crate } from '../../src/lands/kit/parts/loads/crate.js'
 import { sneezeAll } from '../../src/lands/burrows/parts/root.js'
+import { seed } from '../../src/lands/burrows/parts/seed.js'
 import { open } from '../helpers/land.mjs'
 
 const x = (col) => burrows.at[0] + 16 * col + 8
@@ -63,4 +64,110 @@ test('A sneeze throws out what is in a root', () => {
   assert.ok(one.gone)
   sneezeAll(game.land, game.w)
   assert.ok(!one.gone)
+})
+
+const bedOf = ({ land }, n) => land.things.find((it) => it.n === n && 'vineX' in it)
+/** Puts one of the drawers' seeds down in a square. */
+const sow = (game, sort, c, floor) => put(game, seed({ sort }), c, floor)
+
+test('A bean has fourteen squares: the bed under the chute reaches the daylight', () => {
+  const game = at(28, 30)
+  const one = sow(game, 'bean', 31, 30)
+  game.run('', 30)
+  const bed = bedOf(game, 1)
+  assert.ok(one.gone && game.land.kept.beds[1] === 'b')
+  // Dry it does nothing, for as long as one likes.
+  game.run('', 600)
+  assert.ok(game.land.kept.beds[1] === 'b' && !bed.len)
+  bed.kind.fill(bed, game.w)
+  game.run('', 200)
+  assert.ok(game.land.kept.beds[1] === 'B' && bed.len === 14, 'grown ' + bed.len)
+  // Up it, hand over hand, and off at the top.
+  game.run('right', 400, () => col(game.h) > 30.9)
+  game.run('', 20)
+  game.h.x = bed.vineX
+  game.run('up', 700, () => row(game.h) < 16.2)
+  game.run('up', 60)
+  game.run('right+jump', 60)
+  game.run('right', 40)
+  assert.ok(row(game.h) <= 15.1 && col(game.h) > 31.9, col(game.h) + ',' + row(game.h))
+})
+
+test('Pulled out, a plant is a seed again, and the next one grows as well', () => {
+  const game = at(12.4, 14)
+  sow(game, 'cap', 14, 14)
+  // The drip over this bed does the rest.
+  game.run('', 400)
+  assert.ok(game.land.kept.beds[0] === 'C')
+  game.run('jump', 12)
+  game.run('right+jump', 60, () => col(game.h) > 13.6)
+  const top = Math.min(...Array.from({ length: 120 }, () => (game.run('', 1), row(game.h))))
+  assert.ok(top < 9.5, 'thrown to ' + top)
+  game.run('', 200)
+  const bed = bedOf(game, 0)
+  Object.assign(game.h, { x: bed.x - 70, vx: 0, vy: 0 })
+  game.run('', 200)
+  game.run('right', 60, () => game.h.x > bed.x - 24)
+  game.run('use', 2)
+  game.run('', 30)
+  assert.ok(game.w.carried?.sort === 'cap', 'in her hands')
+  assert.ok(game.land.kept.beds[0] === '')
+})
+
+/** Into the hands of whoever stands there. */
+const give = (game, spec) => {
+  const one = put(game, spec, col(game.h), row(game.h))
+  game.w.gear.tools.carry.lift(one)
+  return one
+}
+
+test('From the Seed Store: a bean and then a boot full of water, both ahead of her', () => {
+  const game = at(20, 30)
+  const boot = game.thing('boot')
+  const bed = bedOf(game, 2)
+  // The boot hangs on its peg. Off it, into the tub, and off to the right while it leaks.
+  game.run('right', 100, () => col(game.h) > 22)
+  game.run('use', 2)
+  game.run('', 20)
+  assert.ok(game.w.carried === boot, 'lifted')
+  game.run('left', 100, () => col(game.h) < 21)
+  game.run('', 10)
+  game.run('use', 2)
+  assert.ok(boot.water > 0.9, 'filled')
+  game.run('right', 400, () => col(game.h) > 36.6)
+  assert.ok(boot.water > 0.3 && boot.trail.length > 1, 'on its way ' + boot.water)
+  // Without a bean in the bed the water is wasted, and nothing is lost by it.
+  game.run('use', 2)
+  game.run('', 300)
+  assert.ok(near(boot, 43.5, 38, 2), 'boot at ' + col(boot) + ',' + row(boot))
+  assert.ok(game.land.kept.beds[2] === '')
+  // Now in the right order.
+  const one = give(game, seed({ sort: 'bean' }))
+  game.run('use', 2)
+  game.run('', 300)
+  assert.ok(one.gone && game.land.kept.beds[2] === 'b', 'bean at ' + col(one) + ',' + row(one))
+  boot.land = game.land
+  give(game, { ...boot, kind: boot.kind, id: undefined }).water = 0.6
+  game.run('use', 2)
+  game.run('', 200)
+  assert.ok(game.land.kept.beds[2] === 'B')
+  game.run('', 1500)
+  assert.ok(bed.len === 5 && bed.tail === 9, bed.len + ' and ' + bed.tail)
+})
+
+test('What is left of the bean hangs into the Hall, and she climbs from the ledge to the Rafters', () => {
+  // As it is after loading: grown long ago.
+  const game = at(113, 28, { kept: { beds: ['', '', 'B', ''] } })
+  game.run('', 30)
+  const tail = game.w.ropes.find((it) => it.bed)
+  assert.ok(tail && Math.abs(col(tail) - 111.5) < 0.6, 'hangs at ' + (tail && col(tail)))
+  game.run('left', 60, () => game.h.x < tail.x + 12)
+  game.run('', 30)
+  game.run('jump', 1)
+  game.run('jump+up', 60)
+  assert.ok(game.h.hold?.kind === 'rope', 'holds on, ' + (game.h.x - tail.x) + ' beside it')
+  game.run('up', 500, () => row(game.h) < 16.4)
+  game.run('right+jump', 50)
+  game.run('right', 60)
+  assert.ok(row(game.h) <= 15.05 && col(game.h) > 112, col(game.h) + ',' + row(game.h))
 })

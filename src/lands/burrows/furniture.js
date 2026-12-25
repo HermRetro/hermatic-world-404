@@ -48,7 +48,7 @@ const lamps = [
   at(37, 25, jar(60, 36)),
   // The Great Root
   at(42, 29, candle()),
-  at(43, 37, candle()),
+  at(50, 37, candle()),
   at(46, 43, candle()),
   at(110, 27, candle()),
   at(116, 35, candle()),
