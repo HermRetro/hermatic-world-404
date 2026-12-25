@@ -105,6 +105,36 @@ export function near(g, packOf) {
   })
 }
 
+/** Everything around her is there before she takes her first step, for the first picture. */
+export function awaken(g, packOf) {
+  near(g, packOf)
+  g.wild.hero = g.hero
+  g.wild.waken(g.hero)
+}
+
+/**
+ * The gold stone in the grass, for whoever lets it fall out of the zero: where it lies, and `paint(b, t)`. Nothing
+ * once it has gone home. `without(draw)` draws the world as if it were not there.
+ */
+export function fallen({ wild: w }) {
+  const it = w?.lands.get('road').things.find(({ art }) => art === 'gold')
+  if (!it || it.mode === 'home') return null
+  return {
+    x: it.x,
+    y: it.y,
+    paint: (b, t) => it.kind.paint(it, b, w, t),
+    without(draw) {
+      const { awake } = w
+      w.awake = awake.filter((one) => one !== it)
+      try {
+        return draw()
+      } finally {
+        w.awake = awake
+      }
+    },
+  }
+}
+
 // Whatever she did in the land behind her is written down.
 const parting = (g, id) => g.land && g.land !== id && g.wild?.save()
 

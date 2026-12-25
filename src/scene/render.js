@@ -10,6 +10,7 @@ import { lighting } from '../lighting/index.js'
 import { decorations } from '../trails/scenery/props.js'
 import { underLake } from '../trails/hollow/life.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { brush } from '../art/brush.js'
 import { doorway, cutaway } from '@hermretro/hermatic-engine/physics/doorway'
 import { trailDoors } from '../interiors/trail.js'
 import { $, motion } from '../page/elements.js'
@@ -50,6 +51,8 @@ const gesture = gestures()
 const crossDoor = doorway(floorAt)
 const view = { x: 0, y: 239, warp: -1 }
 let layout, title, background, frame, spark
+// Whether the zero has its last stone.
+let whole = false
 // Both arrive with the lands.
 let country, stance
 let clearVeil = false,
@@ -62,13 +65,13 @@ const optics = lighting(ctx, avatar, () => {
 let time = 0,
   outside = 0,
   still = 0
-export function resize(game, reset = false) {
-  crossing.reset()
-  if (reset) idleUpdate(0, 1, false, time, false)
 // Half of the moon lies in another land, and on its last evening it takes a while to rise.
 const halfMoon = ({ wild }) =>
   !!wild && (!wild.on(null, 'road/home-deadair') || [...wild.company].some((one) => one.rise))
 const mended = (game) => !!game.wild?.found.has('home:gold')
+export function resize(game, reset = false) {
+  crossing.reset()
+  if (reset) idleUpdate(0, 1, false, time, false)
   layout = { ...layoutFor(scene), night: game.world.zones[game.region].night > 0.5 }
   const { W, H, phone } = layout
   scene.classList.toggle('phone', phone)
@@ -78,7 +81,8 @@ const mended = (game) => !!game.wild?.found.has('home:gold')
   ctx.imageSmoothingEnabled = false
   sunset({ phone, pad: 0, rise: 0, stage: { width: W, height: H } }, Number(layout.night))
   background ??= landscape()
-  title = figures(layout)
+  whole = mended(game)
+  title = figures(layout, whole)
   avatar.width = avatar.height = 104
   const size = ((phone ? 0.42 : 0.5) * 104 * scene.clientHeight) / H
   avatar.style.width = avatar.style.height = size + 'px'
@@ -112,11 +116,11 @@ export function paint(game, dt, event) {
         g.world.zones[g.region],
         reduced,
         ['silent', 'shore', 'basin'].includes(g.away.zone.id) ? 65 : 24,
+        halfMoon(g),
       ),
     )
     if (view.warp !== g.warp || exit || clearVeil) {
       optics.clear(layout)
-        halfMoon(g),
       clearVeil = !!exit
       view.warp = g.warp
     }
@@ -199,7 +203,10 @@ function paintInside(view, g, t, reduced, visible, clip) {
 }
 /** The first picture layer by layer, what stands under it and where she stands in it. */
 export function layers(game) {
-  const sheets = takeApart(() => paint(game, 0, null))
+  // The gold stone is on its way into the grass all the while.
+  const gold = game.wild && pack('lands').fallen(game)
+  const draw = () => paint(game, 0, null)
+  const sheets = takeApart(gold ? () => gold.without(draw) : draw)
   const ox = Math.round(view.x),
     oy = Math.round(view.y - (layout.phone ? 248 : 239))
   const picture = canvas(avatar.width, avatar.height)
@@ -209,7 +216,15 @@ export function layers(game) {
     sheets,
     floor: (x) => floorAt(x + ox) - oy,
     girl: { x: game.hero.x - ox, y: game.hero.y - oy, picture },
+    block: gold && { x: Math.round(gold.x) - ox, y: Math.round(gold.y) - oy, picture: lying(gold) },
   }
+}
+function lying({ x, y, paint }) {
+  const picture = canvas(48, 48)
+  const ctx = picture.getContext('2d')
+  ctx.translate(24 - x, 32 - y)
+  paint(brush(ctx), 0)
+  return picture
 }
 // The development map frame shares the outdoor painter, with a free camera.
 export function paintMap(g, ox, oy, W, H, settings) {
@@ -249,6 +264,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   const drop = Math.max(0, -oy - 120)
   const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W && drop < H
   scene.classList.toggle('at-bridge', atBridge && Math.abs(offset) < W * 0.52)
+  if (title && whole !== mended(g)) title = figures(layout, (whole = !whole))
   if (atBridge && title) ctx.drawImage(title, offset, drop)
   handOver('title', ctx)
   $('#message').style.left = 50 + (offset * 100) / W + '%'

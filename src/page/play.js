@@ -10,7 +10,7 @@ import { preview } from '../trails/design.js'
 import { hollow, chamber } from '../trails/regions/lantern-hollow.js'
 import { roomName } from '../interiors/visit.js'
 import { $, all, motion } from './elements.js'
-import { advance, action, pads, respawn, step } from '../game/index.js'
+import { advance, action, pads, present, respawn, step } from '../game/index.js'
 import { regions, totalCoins } from '../trails/atlas.js'
 import { landNamed } from '../lands/places.js'
 import { journalWords } from '../lands/words.js'
@@ -279,6 +279,7 @@ function restart(next) {
   gate.clear()
   voice.hush()
   game = next
+  present(game)
   close()
   refresh(true)
 }
@@ -294,6 +295,7 @@ export { gather }
 export const known = game.fires.size > 1 || game.coins.size > 0
 /** What the opening puts together: the first picture in layers. */
 export function picture() {
+  present(game)
   resize(game, true)
   return layers(game)
 }

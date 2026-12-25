@@ -11,6 +11,7 @@ import { oddities } from './oddities.js'
 import { folk } from './people.js'
 import { pockets } from './pockets/index.js'
 import { rides } from './rides.js'
+import { shore } from './shore.js'
 
 // The moles have dug on as far as the owl's hill. Whoever rings there once can come and go with their cart.
 const moles = moleStop({ id: 'moles', stop: 'road', x: -985, y: 184, side: -1 })

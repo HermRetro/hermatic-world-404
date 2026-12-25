@@ -350,6 +350,10 @@ function discover(g) {
   }
   return event
 }
+/** Sets out what lives around her before the first picture, as far as it has arrived. */
+export const present = (g) => {
+  if (!g.wild && !g.room && !g.away) lands()?.awaken(g, landPack)
+}
 export function advance(g, input) {
   if (g.phase === 'won') return
   if (g.sailing) return sail(g).run()

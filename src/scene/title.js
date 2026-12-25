@@ -24,7 +24,11 @@ const zero = [
 ]
 const figures = [four, zero, four]
 const r = Math.round
-const stone = (figure, i, j) => figures[figure][j]?.[i] === '#'
+// One stone of the zero has never stayed where it belongs. It lies in the grass, and rolls away.
+const gap = { k: 1, i: 6, j: 4 }
+const isGap = (k, i, j) => k === gap.k && i === gap.i && j === gap.j
+const stone = (figure, i, j, whole = false) =>
+  figures[figure][j]?.[i] === '#' && (whole || !isGap(figure, i, j))
 
 // How large one stone is and where the first figure begins.
 function masonry({ W, H, phone }) {
@@ -32,6 +36,14 @@ function masonry({ W, H, phone }) {
   const x0 = r((W - 25 * tile) / 2),
     y0 = r(H * (phone ? 0.142 : 0.148))
   return { tile, x0, y0, depth: r(tile * 0.51) }
+}
+
+/** The place in the zero that is empty: a square of `tile` pixels. */
+export function gapOf(layout) {
+  const { tile, x0, y0 } = masonry(layout)
+  const x = r(x0 + tile * (gap.k * 9 + gap.i))
+  const y = r(y0 + tile * gap.j)
+  return { x, y, w: r(x0 + tile * (gap.k * 9 + gap.i + 1)) - x, h: r(y0 + tile * (gap.j + 1)) - y }
 }
 
 /** Every stone of the three figures with the piece of the picture that belongs to it. */
@@ -52,8 +64,8 @@ export function stones(layout) {
   return list
 }
 
-/** The great 404 over the shore. */
-export function title(layout) {
+/** The great 404 over the shore, `whole` once its last stone has come home. That one is a little warmer than the rest. */
+export function title(layout, whole = false) {
   const { W, H, night } = layout
   let seed = 52
   const target = canvas(W, H)
@@ -92,11 +104,15 @@ export function title(layout) {
     const edge = '#1b1836'
     for (let k = 0; k < figures.length; k++) {
       const ox = x0 + tile * k * 9
-      const at = (i, j) => stone(k, i, j)
+      const at = (i, j) => stone(k, i, j, whole)
       for (let pass = 0; pass < 3; pass++)
         for (let j = 0; j < 9; j++)
           for (let i = 0; i < 7; i++) {
-            if (!at(i, j)) continue
+            if (!at(i, j)) {
+              // The others look the same with it and without it.
+              if (pass === 2 && isGap(k, i, j)) for (let n = 0; n < 2; n++) rand()
+              continue
+            }
             const x = r(ox + tile * i),
               y = r(y0 + tile * j),
               a = r(ox + tile * (i + 1)) - x,
@@ -113,6 +129,7 @@ export function title(layout) {
             const band = j < 3 ? 1 : j < 6 ? 2 : 3
             px(shades[4], x, y, a, b)
             px(shades[band], x, y, a - 1, b - 1)
+            if (isGap(k, i, j)) px(night ? '#ffe3a6' : '#ffe08c', x, y, a - 1, b - 1)
             px(shades[band - 1], x, y, a - 1, 1)
             if (!at(i, j - 1)) {
               px(shades[0], x, y, a, 1)
