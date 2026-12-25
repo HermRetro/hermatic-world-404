@@ -1,5 +1,4 @@
-import { drain, outline, pour } from '../../kit/parts/instruments/index.js'
-import { outlined } from '../../kit/parts/instruments/outline.js'
+import { drain, outline, outlined, pour } from '../../kit/parts/instruments/index.js'
 import { takeOut, owns } from '../../kit/parts/instruments/hand.js'
 import { entrust, holderOf, release } from '../../kit/parts/loads/load.js'
 import { count, heap, split } from '../../kit/parts/loads/pile.js'
