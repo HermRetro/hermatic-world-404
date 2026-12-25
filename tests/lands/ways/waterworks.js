@@ -1,7 +1,7 @@
 // The Waterworks: what a stranger has to think of. Signals of this land have their short names.
 export default [
   // Second half of the puzzles, 8 to 14, and the secret that belongs to them.
-  { does: 'puzzle 8: hook the plug on the lift, leave, and ring for it from the Nave', at: [92, 74], needs: ['lift'], gives: ['drain'] }, // prettier-ignore
+  { does: 'puzzle 8: hook the plug on the lift, leave, and ring for it from the Nave', at: [96, 74], needs: ['lift'], gives: ['drain'] }, // prettier-ignore
   { does: 'puzzle 9: N and T at two, ring, let out the rest, pull the cord in the dry Tank', at: [28, 60], needs: ['pumped'], gives: ['lamp'] }, // prettier-ignore
   { does: 'puzzle 10: four verses, each a state of the whole house', at: [119, 36], needs: ['pumped', 'lamp', 'gear:handheld'], gives: ['verse-1', 'verse-2', 'verse-3', 'verse-4', 'organ'] }, // prettier-ignore
   { does: "puzzle 11: into the Eye with one of Ren's stones", at: [142, 74], gives: ['ren-down'] },

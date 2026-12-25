@@ -366,3 +366,100 @@ test('The square from the Tank goes home in the Half Room, and the lamp under th
   world.put(77, 16)
   assert.ok(run('', 10 * second, () => w.found.has('home:waterworks-2')))
 })
+
+const dry = { b: 2, n: 0, w: 1, t: 3 }
+const running = ['on:waterworks/lift', 'waterworks/lift', 'waterworks/jar-of-lift']
+/** The car is down in the Crypt, and she stands beside the hook of the plug. */
+function below(more = {}) {
+  const world = stand(97, 74, { kept: dry, found: running, ...more })
+  const car = world.thing('lift')
+  Object.assign(car, { goal: 74 })
+  world.run('', 12 * second)
+  return { ...world, car, plug: world.land.things.find((it) => it.name === 'plug') }
+}
+
+test('The plug is too heavy with her in the car, and comes out as soon as somebody rings for it from above', () => {
+  const world = below()
+  const { land, h, run, thing, car, plug, w } = world
+  const hook = thing('hook')
+  assert.equal(rowOf(car.y), 74)
+  run('use', 1)
+  assert.ok(hook.on)
+  // With her in it: one square, a groan, and back.
+  run('left', 80, () => colOf(h.x) === 88)
+  run('', 20)
+  run('use', 1)
+  assert.ok(
+    run('', 3 * second, () => plug.up > 14),
+    where(h),
+  )
+  run('', 5 * second)
+  assert.equal(plug.up, 0)
+  assert.equal(rowOf(car.y), 74)
+  assert.ok(hook.on && !w.on(land, 'drain'))
+  // From the ledge in the Nave.
+  world.put(87, 36)
+  run('use', 1)
+  assert.ok(
+    run('', 30 * second, () => w.on(land, 'drain')),
+    'plug ' + plug.up + ' car ' + rowOf(car.y),
+  )
+  assert.ok(
+    run('', 20 * second, () => rowOf(car.y) === 36),
+    'and the car goes on to her',
+  )
+  assert.ok(!car.hooked && !hook.on)
+  assert.equal(colOf(plug.x), 114)
+  const later = world.again()
+  assert.ok(later.land.things.find((it) => it.name === 'plug').out)
+  // The hole is open, and nobody has to climb over what lay in it.
+  world.put(107, 74)
+  run('right', 200)
+  assert.ok(colOf(h.x) > 116, where(h))
+  world.put(110, 74)
+  run('down+jump', 4)
+  run('', 60)
+  assert.ok(rowOf(h.y) >= 76, where(h))
+  run('up+jump', 40)
+  run('left+jump', 60)
+})
+
+test('Unhooked, whistled for, flooded or left alone, the plug never ends up half way', () => {
+  // Hooked on and off again.
+  const first = below()
+  first.run('use', 1)
+  first.run('', 60)
+  first.run('use', 1)
+  assert.ok(!first.car.hooked)
+  first.car.goal = 60
+  first.run('', 4 * second)
+  assert.equal(first.plug.up, 0)
+  // Whistled for from beside the car it goes up by itself, and she sees it all.
+  const second_ = below()
+  second_.run('use', 1)
+  second_.w.call('tune:errand', second_.h.x, second_.h.y, second_.h, 400)
+  assert.ok(second_.run('', 20 * second, () => second_.w.on(second_.land, 'drain')))
+  // The water comes back: the car goes up before the flaps shut.
+  const third = below()
+  third.run('use', 1)
+  Object.assign(third.land.kept, { n: 1, b: 1 })
+  assert.ok(third.run('', 20 * second, () => third.w.on(third.land, 'drain')))
+  // Standing on it when it is pulled, she goes along or falls in, and gets away.
+  const fourth = below()
+  fourth.run('use', 1)
+  fourth.put(110, 73)
+  assert.ok(fourth.h.ground, where(fourth.h))
+  fourth.car.goal = 36
+  fourth.run('', 12 * second)
+  assert.ok(fourth.w.on(fourth.land, 'drain'))
+  assert.ok(fourth.h.ground, where(fourth.h))
+  // Loaded while it hangs in the air, everything is where it was at first.
+  const fifth = below()
+  fifth.run('use', 1)
+  fifth.car.goal = 36
+  fifth.run('', second)
+  assert.ok(fifth.plug.up > 5)
+  const loaded = fifth.again()
+  const plug = loaded.land.things.find((it) => it.name === 'plug')
+  assert.ok(!plug.out && plug.up === 0 && !loaded.thing('hook').on)
+})
