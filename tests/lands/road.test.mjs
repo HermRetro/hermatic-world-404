@@ -11,7 +11,8 @@ import bench from './benches/body.js'
 import { crate } from '../../src/lands/kit/parts/loads/crate.js'
 
 // Everything the road was ever shut with is open: that is tried in road-blocks.test.mjs.
-const road = (x, more = {}) => open('road', { x, y: floorAt(x, more.trail) - 6, found: allOpen, ...more })
+const road = (x, more = {}) =>
+  open('road', { x, y: floorAt(x, more.trail) - 6, found: allOpen, ...more })
 
 test('On every slope of the road the ground carries her under the middle of her feet', () => {
   for (const [from, way] of [
@@ -143,7 +144,11 @@ test('What she throws on the road lies on its ground and is still there after sh
 })
 
 test('A stone out of a land comes along to the road, over a crate and back into her hands', () => {
-  const { g, h, w, run } = open(bench, { x: bench.at[0] + 1900, y: bench.at[1] + 240 })
+  const { g, h, w, run } = open(bench, {
+    x: bench.at[0] + 1900,
+    y: bench.at[1] + 240,
+    found: allOpen,
+  })
   const box = w.add(w.lands.get('body'), { ...stone(), x: h.x + 14, y: h.y })
   run('', 30)
   run('use', 2)

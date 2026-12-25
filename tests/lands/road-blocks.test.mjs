@@ -102,7 +102,7 @@ for (const id of ids)
     assert.ok(!near.to(beside(place, side), 300), 'walked through')
     for (let i = 0; i < 6; i++) near.run(side > 0 ? 'right+jump' : 'left+jump', 80)
     near.run(side > 0 ? 'right+down' : 'left+down', 200)
-    assert.ok(side > 0 ? near.h.x < place.left : near.h.x > place.right, 'got in at ' + near.h.x)
+    assert.ok(side > 0 ? near.h.x < place.left - 4 : near.h.x > place.right + 4, 'got in at ' + near.h.x)
     near.run('use', 2)
     near.run('', 120)
     assert.equal(near.it(id).since, null)
@@ -132,21 +132,20 @@ test('Every one of them opens as well when nothing may move', () => {
   }
 })
 
-test('At the foot of each there is room for a loose square, and for nothing larger', () => {
+test('Through the gap at its foot a loose square gets from side to side, and nothing gets over it', () => {
   for (const id of ids) {
     const { left, right } = places[id]
     const { w, it } = road(beside(places[id], farSide(places[id])))
-    const boxes = [w.boxesOf(it(id))].flat().filter(Boolean)
-    const list = boxes.length ? boxes : w.boxes.filter((box) => box.thing === it(id))
-    assert.ok(list.length, id)
-    for (let x = left + 1; x < right; x++) {
-      const over = list.filter((box) => box.left <= x && x < box.right)
-      assert.ok(over.length, id + ' has a hole at ' + x)
-      const low = Math.max(...over.map((box) => box.bottom))
-      const high = Math.min(...over.map((box) => box.top))
-      assert.ok(floorAt(x) - low >= 15, id + ' leaves too little at ' + x)
-      assert.ok(floorAt(x) - low < 34, id + ' leaves too much at ' + x)
-      assert.ok(floorAt(x) - high >= 108, id + ' is too low at ' + x)
+    const list = w.boxesOf(it(id))
+    const under = (from, to) => list.filter((box) => box.left < to && box.right > from)
+    for (let x = left - 8; x <= right + 8; x++) {
+      let lies = Infinity
+      for (let u = x - 8; u <= x + 8; u++) lies = Math.min(lies, Math.round(floorAt(u)))
+      for (const { bottom, top } of under(x - 8, x + 8)) {
+        assert.ok(lies - bottom >= 16, id + ' leaves too little at ' + x)
+        assert.ok(Math.round(floorAt(x)) - top >= 100, id + ' is too low at ' + x)
+      }
+      if (x > left && x < right) assert.ok(under(x, x + 1).length, id + ' has a hole at ' + x)
     }
   }
 })

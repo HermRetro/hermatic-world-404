@@ -23,10 +23,8 @@ const [grey, pale, dark] = ['#8d89ab', '#cbc6de', '#5b5678']
 
 const body = still(64, 34, ({ d }) => {
   // Two runners of stone, bent up in front, and a slab on them.
-  for (const [v, tone] of [
-    [0, ink],
-    [1, grey],
-  ]) {
+  for (const v of [0, 1]) {
+    const tone = [ink, grey][v]
     d(tone, 7 + v, 27 + v, 52 - 2 * v, 5 - 2 * v)
     for (let i = 0; i < 9; i++) d(tone, 3 + (i >> 1) + v, 27 - 9 + i + v, 6 - 2 * v, 4)
   }
@@ -70,8 +68,7 @@ const sacks = still(22, 20, (b) => {
   b.ctx.translate(2, 4)
   sack(b, 18, 15)
 })
-export const sandbag = (more) =>
-  load({ name: 'sandbag', w: 18, h: 15, weight: 2, paint: sack, solid: true, ...more })
+export const sandbag = (more) => load({ name: 'sandbag', w: 18, h: 15, weight: 2, paint: sack, ...more })
 
 const gallows = still(44, 120, ({ d, disk }) => {
   const x = 22

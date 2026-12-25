@@ -15,6 +15,7 @@ const notes = [signs.goat, signs.goatAgain, signs.goatLast].map((text) =>
   label({ text, width: 64, up: 14 }),
 )
 
+/** @type {any} */
 const free = goat({ keen: 90 }).kind
 const pace = 74
 
@@ -78,6 +79,7 @@ const does = {
 const kind = {
   ...free,
   name: 'goat',
+  paint: undefined,
   start(it, w) {
     free.start(it, w)
     it.chewed = it.waited = 0
@@ -121,14 +123,13 @@ const kind = {
     }
   },
 }
-delete kind.paint
 
 const stake = {
   reach: 14,
   layer: -1,
   start: (it) => (it.beside = false),
-  step(it, w, dt) {
-    if (it.land.state.note) notes[it.land.kept.goat].kind.step(it, w, dt)
+  step(it, w) {
+    if (it.land.state.note) notes[it.land.kept.goat].kind.step(it, w)
   },
   prompt: (it, w) => (goatOf(w).does === 'tied' ? prints.untie : null),
   use(it, w) {

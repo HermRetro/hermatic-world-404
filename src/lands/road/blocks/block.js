@@ -4,7 +4,7 @@ import { places } from './places.js'
 
 // What all eight have in common: something fills the road from a gap at its foot, through which only a loose
 // square slips, up to a height she cannot reach. From the far side she can open it, once and for good.
-const step = 8
+const step = 4
 /** What a loose square needs. She needs 20 even on her knees. */
 export const gap = 16
 const R = Math.round
@@ -12,15 +12,26 @@ const R = Math.round
 /** The ground of the road there, as her feet find it. */
 export const ground = (x) => R(floorAt(x))
 
-// The solid part, a strip for every few pixels, because the road under it goes up and down.
+// The solid part, a strip for every few pixels, because the road under it goes up and down. A square lies on
+// the highest ground beneath it, so that is what its gap is counted from.
 function strips({ left, right }, tall) {
   const list = []
   for (let x = left; x < right; x += step) {
     const to = Math.min(x + step, right)
-    const bottom = Math.max(ground(x), ground(to))
-    list.push({ left: x, right: to, top: Math.min(ground(x), ground(to)) - tall, bottom: bottom - gap })
+    let highest = Infinity
+    for (let u = x - gap; u <= to + gap; u++) highest = Math.min(highest, ground(u))
+    list.push({ left: x, right: to, top: Math.min(ground(x), ground(to)) - tall, bottom: highest - gap })
   }
   return list
+}
+
+// On a steep piece of road there is more room under it, but she never crawls into something that is shut.
+function stop(it, h) {
+  const half = it.w / 2 + 6
+  const off = h.x - it.x
+  if (it.since !== null || h.ride || Math.abs(off) >= half || Math.abs(h.y - ground(h.x)) > gap) return
+  h.x = it.x + (Math.sign(off) || 1) * half
+  h.vx = 0
 }
 
 const opening = (it) => it.since !== null && it.since < it.lasts
@@ -71,6 +82,10 @@ export function block({ id, tall, lasts, layer = -1, ...own }) {
         }
       }
       own.step?.(it, w, dt)
+    },
+    push(it, w, h, input, dt) {
+      stop(it, h)
+      own.push?.(it, w, h, input, dt)
     },
     // Over the old cliffs and arches: whatever fell on the road lies before them.
     paint: undefined,

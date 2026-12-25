@@ -16,8 +16,6 @@ const R = Math.round
 const S = Math.sin
 const lasts = 1.6
 const floor = ground(middle)
-const foot = Math.max(ground(left), ground(right)) + 3
-const tall = floor - crystalRoof(middle, floor)
 const [bright, pale, grey, dark] = ['#fbf3ee', '#cdbfd2', '#8d80a3', '#51496c']
 
 // ---- stems
@@ -91,13 +89,13 @@ function grow({ d }, { n, path, top, low, hangs, at }) {
     d(pale, x + side * u, y + v)
   }
 }
-for (const stem of stems) stem.image = null
+const images = []
 function imageOf(stem) {
-  if (!stem.image) {
-    stem.image = canvas(wide, stem.low - stem.top + 4)
-    grow(brush(stem.image.getContext('2d')), stem)
+  if (!images[stem.n]) {
+    images[stem.n] = canvas(wide, stem.low - stem.top + 4)
+    grow(brush(images[stem.n].getContext('2d')), stem)
   }
-  return stem.image
+  return images[stem.n]
 }
 
 // How wide the arch is that they leave, so high over the road.
