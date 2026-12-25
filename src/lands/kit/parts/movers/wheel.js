@@ -35,7 +35,7 @@ function passed(it, before) {
 const wheelKind = {
   layer: -2,
   start(it, w) {
-    it.angle = it.turned ? it.turned(w, it) * whole : it.begin
+    it.angle = it.byClock ? it.byClock(w, it) * whole : it.begin
     it.pace = w.meets(it) ? turning(it, w) : 0
     it.rested = 0
     it.foot = floorUnder(w, it.homeX, axleOf(it), it.radius / size + 5)
@@ -44,7 +44,7 @@ const wheelKind = {
   step(it, w, dt) {
     const axle = axleOf(it)
     const before = it.angle
-    if (it.turned) it.angle = it.turned(w, it) * whole
+    if (it.byClock) it.angle = it.byClock(w, it) * whole
     else if (it.rested > 0) {
       it.rested -= dt
       if (it.rested <= 0) tell(it, w, 'leaves')
@@ -204,7 +204,7 @@ export function wheel({
     radius: r,
     seats,
     speed,
-    turned: angle,
+    byClock: angle,
     stop,
     wait,
     then,
