@@ -25,4 +25,44 @@ export default [
   { does: 'puzzle 6: the waking eel up into the Nave with the Sluice, lulled, plugged to the jar', at: [86, 36], needs: ['gear:cable'], gives: ['lift'] }, // prettier-ignore
   { does: 'puzzle 6: the waking eel up into the Baths with the Plug, lulled, plugged to the clamp', at: [44, 12], needs: ['gear:cable'], gives: ['jar-table'] }, // prettier-ignore
   { does: 'puzzle 7: the Nave full, the eel asleep in it, its pot plugged to the rod', at: [83, 36], needs: ['gear:cable', 'pumped'], gives: ['main'] }, // prettier-ignore
+  // People, finds and secrets.
+  { does: 'a letter for Toma', at: [87, 16], needs: ['letter:toma'], gives: ['sent:toma'] },
+  { does: 'a letter for Ren in his bell', at: [149, 67], needs: ['letter:ren'], gives: ['sent:ren'] },
+  {
+    does: 'square 1: sit down beside it on the glass floor',
+    at: [51, 36],
+    gives: ['square:waterworks-1'],
+  },
+  {
+    does: 'square 4: sit in the dry Eye',
+    at: [127, 74],
+    needs: ['pumped'],
+    gives: ['square:waterworks-4'],
+  },
+  { does: 'the whistle: a jump off the diving board', at: [60, 9], gives: ['odd:waterworks'] },
+  { does: 'the other girl under the high chair', at: [47, 13], needs: ['gear:handheld'], gives: ['girl:waterworks'] }, // prettier-ignore
+  { does: 'secret: sit with the swallows', at: [96, 31], gives: ['swallows'] },
+  {
+    does: 'secret: ring for tea on the hanging tray',
+    at: [131, 45],
+    needs: ['gear:cable'],
+    gives: ['tray'],
+  },
+  { does: 'secret: up onto the high chair and look', at: [45, 12], needs: ['gear:handheld'], gives: ['high-chair'] }, // prettier-ignore
+  {
+    does: 'secret: the small cap from the cubicle to the smallest crab',
+    at: [44, 72],
+    gives: ['crabs'],
+  },
+  { does: 'secret: the largest cap left in the Nave', at: [100, 38], needs: ['crabs'], gives: ['cap'] },
+  {
+    does: 'secret: the striped sock into its frame',
+    at: [32, 72],
+    needs: ['chute'],
+    gives: ['socks', 'mangle'],
+  },
+  { does: 'secret: a knock at the round window, on three days', at: [74, 46], gives: ['knock-1', 'knock-2', 'knock-3'] }, // prettier-ignore
+  { does: 'secret: eight seconds behind the organ', at: [129, 22], gives: ['other'] },
+  { does: 'secret: a burning stick to the stove', at: [115, 36], gives: ['stove'] },
+  { does: 'secret: marks on the door post of the Cubby', at: [158, 44], gives: ['measured'] },
 ]

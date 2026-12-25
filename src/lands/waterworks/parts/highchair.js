@@ -2,10 +2,10 @@ import { ink } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
 import { done } from '../../kit/parts/finds/done.js'
 
-// The lifeguard's chair, high over the shallow end. Its seat is warm. Whoever sits on it and looks through the
-// handheld sees who is sitting there as well.
-const high = 42
-const wood = still(38, 76, ({ d, line }, w, h) => {
+// The lifeguard's chair, high over the shallow end. Its seat is warm. Whoever climbs up and looks through the
+// handheld sees who is sitting there already.
+const high = 54
+const wood = still(38, 88, ({ d, line }, w, h) => {
   for (const [a, z] of [
     [8, 1],
     [w - 9, w - 2],
@@ -35,7 +35,7 @@ const kind = {
   step(it, w, dt) {
     if (w.kept(it)) return
     const h = w.hero
-    const seen = w.rests(h.ground, it) && h.low && w.gear.tools.handheld.sees(it.x, it.y - high - 14)
+    const seen = w.rests(h.ground, it) && w.gear.tools.handheld.sees(it.x, it.y - high - 14)
     it.looked = seen ? it.looked + dt : 0
     if (it.looked < 1.2) return
     // He looks down at her for a while, and gets up.
@@ -62,4 +62,4 @@ const kind = {
     b.d('#ffb0a0', x - 10, y - high - 2, 21, 1)
   },
 }
-export const highChair = (more = {}) => ({ kind, w: 38, h: 76, ...more })
+export const highChair = (more = {}) => ({ kind, w: 38, h: 88, ...more })

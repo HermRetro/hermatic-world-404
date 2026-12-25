@@ -28,7 +28,7 @@ const baths = [
   at(53, 7, sign({ id: 'bath-rules', text: broken(signs.bathRules), look: 'panel', stuff: 'white', font: 'small', up: 0, ...wall })), // prettier-ignore
   at(66, 19, sign({ id: 'closed', text: signs.poolDry, look: 'board', era: 'now' })),
   at(56, 19, cake()),
-  at(79, 11, shower()),
+  at(75, 11, shower({ era: 'now' })),
   // The half room.
   at(73, 18, tap()),
   at(72, 19, jam({ dx: -4 })),
@@ -38,7 +38,7 @@ const landing = [
   at(82, 15, duckRow()),
   at(91, 15, label({ text: signs.lift, look: 'card', up: 8, ...wall })),
   at(
-    107,
+    108,
     12,
     sign({ id: 'five-marks', text: signs.gauges, look: 'panel', font: 'small', up: 0, ...wall }),
   ),
@@ -91,8 +91,8 @@ const nave = [
   at(83, 21, kettle()),
   at(94, 29, loose({ tones: ['#42596f', '#6d8799', '#2c3f56'] })),
   // Behind the organ, and on the ledge under the bell.
-  at(134, 21, music()),
-  at(127, 21, shell()),
+  at(126, 21, music({ dx: 4 })),
+  at(134, 21, shell()),
   at(153, 35, wish({ far: -44, fall: 210 })),
 ]
 

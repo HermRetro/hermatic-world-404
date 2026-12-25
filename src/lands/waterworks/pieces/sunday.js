@@ -121,3 +121,29 @@ const gloveKind = decor({
   },
 })
 export const gloveShelf = (more = {}) => ({ kind: gloveKind, w: 96, h: 60, era: 'then', ...more })
+
+const ironKind = decor({
+  w: 26,
+  h: 74,
+  layer: -4,
+  paint({ d, line }, w, h) {
+    // Three of them, one lower than the other, for a stair nobody can see any longer.
+    // prettier-ignore
+    for (const [x, y] of [[2, 4], [9, 28], [16, 52]]) {
+      d(ink, x, y, 4, 15)
+      d(ink, x, y, 11, 4)
+      line(ink, x + 2, y + 12, x + 9, y + 3, 3)
+      d('#6d8799', x + 1, y + 1, 9, 1)
+      d('#42596f', x + 1, y + 2, 2, 12)
+    }
+  },
+})
+/** What is left of the stair to the gallery. */
+export const brackets = (more = {}) => ({
+  kind: ironKind,
+  w: 26,
+  h: 74,
+  era: 'now',
+  free: true,
+  ...more,
+})

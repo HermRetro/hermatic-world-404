@@ -4,7 +4,6 @@ import { odd } from '../../kit/parts/finds/odd.js'
 import { girlThen } from '../../kit/parts/finds/girl.js'
 import { label } from '../../kit/parts/notes/label.js'
 import { note } from '../../kit/parts/notes/note.js'
-import { sign } from '../../kit/parts/notes/sign.js'
 import { drawn } from '../../kit/text/pages.js'
 import { at } from '../../kit/place.js'
 import { odds } from '../../odds.js'
@@ -15,7 +14,7 @@ import { catWindow } from '../parts/catwindow.js'
 import { highChair } from '../parts/highchair.js'
 import { runningWaves, tailedCork } from '../parts/mended.js'
 import { string } from '../parts/string.js'
-import { jamJar, palm, ticketWindow } from '../pieces/sunday.js'
+import { brackets, jamJar, palm, ticketWindow } from '../pieces/sunday.js'
 import { papers, prints, signs } from '../texts.js'
 
 // What there is to find in the Baths, on the Landing and in the Changing Rooms.
@@ -23,20 +22,25 @@ const pages = drawn(papers, drawings)
 
 const baths = [
   // The whistle swings beyond the tip of the diving board.
-  at(63, 7, string({ id: 'whistle-string', tall: 84 })),
-  at(63, 7, odd({ ...odds.waterworks, free: true })),
+  at(63, 5, string({ id: 'whistle-string', tall: 52 })),
+  at(63, 5, odd({ ...odds.waterworks, free: true })),
   // Sunday. She feeds what she is not to feed.
-  at(70, 11, girlThen({ id: 'girl:waterworks', does: 'feed', face: 1, says: described.girlAgain })),
-  at(71, 11, jamJar({ dx: 2 })),
-  at(71, 7, sign({ id: 'do-not-feed', text: signs.jar, look: 'panel', era: 'then', free: true })),
+  at(
+    45,
+    11,
+    girlThen({ id: 'girl:waterworks', does: 'feed', face: 1, says: described.girlAgain, dx: 10 }),
+  ),
+  at(46, 11, jamJar({ dx: 6, free: true })),
+  at(43, 11, label({ text: signs.jar, look: 'stake', era: 'then', dx: 4 })),
   at(78, 11, palm()),
   // The chair of whoever blows the whistle, and who sits there on Sundays.
   at(45, 11, highChair({ id: 'high-chair', sets: 'high-chair', says: guardSays })),
   at(45, 11, guard),
   // Along the gallery of the old tower to a niche in the west wall. One falls out of it into the doorway.
+  at(77, 10, brackets()),
   at(48, 5, ticketWindow()),
   at(52, 5, label({ text: prints.ticket, look: 'card', era: 'then' })),
-  at(43, 5, note({ id: 'programme', ...pages.programme, lies: 'leaning' })),
+  at(43, 5, note({ id: 'programme', leaves: pages.programme, look: 'notice', lies: 'leaning' })),
 ]
 
 const landing = [

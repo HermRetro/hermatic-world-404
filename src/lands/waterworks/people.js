@@ -128,7 +128,7 @@ const sunday = [
   then(92, 16, { id: 'lift-boy', look: 'toma', act: 'wave', face: -1 }),
   then(100, 16, { id: 'with-tickets', look: 'lady', face: -1 }),
   // The edge of the pool.
-  then(42, 12, { id: 'floater', look: 'gentleman', face: 1, act: 'point', up: -1 }),
+  then(79, 12, { id: 'floater', look: 'gentleman', face: -1, act: 'point', up: -1 }),
   then(49, 15, { id: 'swimmer', look: 'pupil', face: 1, act: 'wave', free: true }),
   // Behind the half doors somebody has been changing for a very long time.
   then(52, 36, {
@@ -153,7 +153,7 @@ export const guard = person({
   look: 'sailor',
   era: 'then',
   act: 'sit',
-  seat: 40,
+  seat: 52,
   face: 1,
   at: [{ when: 'high-chair', to: [4, 0], act: 'work' }],
   strolls: [-1, 1],

@@ -11,7 +11,7 @@ const reach = 46
 
 const kind = {
   layer: 0,
-  always: false,
+  always: true,
   start(it) {
     it.x = px((it.from + it.to + 1) / 2)
     it.y = py(it.floor)
