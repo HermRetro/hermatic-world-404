@@ -74,7 +74,8 @@ function standIn(it, pose) {
 
 /** A pose with what stands in for the thing: her own ground, the boxes, floors, ropes and pools for `w`. */
 function ready(it, pose) {
-  const thing = standIn(it, pose)
+  // A floor that is hers alone goes by what she does. No moment of it can stand in for that.
+  const thing = pose.floor?.about.hers ? it : standIn(it, pose)
   pose.thing = thing
   for (const one of [...pose.boxes, ...pose.pools]) one.thing = thing
   return pose

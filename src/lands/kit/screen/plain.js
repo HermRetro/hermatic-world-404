@@ -67,7 +67,7 @@ export function plain() {
     ctx.globalCompositeOperation = 'lighter'
     lay(ctx, sheetOf([...one.air, ...grain]), -moved[0], -moved[1])
     ctx.globalCompositeOperation = 'source-over'
-    ctx.globalAlpha = 0.6 * hush
+    ctx.globalAlpha = 0.6 * hush * (1 - 0.5 * one.stays)
     lay(ctx, sheetOf([...one.air, ...grain]), -moved[0], -moved[1])
     ctx.globalAlpha = 1
     const copy = (x, y, w, h) => w > 0 && h > 0 && ctx.drawImage(picture, x, y, w, h, x, y, w, h)
