@@ -2,7 +2,7 @@ import { gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { curio } from './curios.js'
-import { aloft, keep } from './moment.js'
+import { inHerHand, keep } from './moment.js'
 
 const R = Math.round
 
@@ -34,7 +34,7 @@ const curiosity = {
     emit(b.ctx, x, y - it.h / 2, 20, gold, 0.4)
   },
   near(it, b, w) {
-    if (it.taken !== null) aloft(it, b, w, curio(it.art).draw, it.h)
+    if (it.taken !== null) inHerHand(it, b, w, curio(it.art).draw, it.h)
   },
 }
 

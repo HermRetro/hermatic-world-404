@@ -2,7 +2,7 @@ import { fits, footingAt, stature } from '../../body.js'
 import { footAt } from './path.js'
 
 // How a ride moves along its line, and how she gets into it.
-const hop = 0.3
+export const hop = 0.3
 
 /** Long rides grow fast: a short one takes about two seconds, two thousand pixels about five. */
 export const topSpeed = (length) => Math.max(120, Math.min(620, (1.22 * length) / (1.3 + length / 520)))

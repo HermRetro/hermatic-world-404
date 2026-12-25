@@ -94,7 +94,7 @@ export const slide = ride({
   oneway: true,
   word: prompts.slide,
   up: prompts.climb,
-  stance: 'sit',
+  stance: 'slide',
   seat: { y: 1 },
   pull: 1.1,
   bore: { w: 46, h: 48 },
@@ -102,7 +102,7 @@ export const slide = ride({
   stride: 60,
   pace: (it) => (it.way > 0 ? 1.1 : Math.min(1.6, 300 / it.fast)),
   aboard(it, w, h) {
-    it.trip.stance = it.way > 0 ? 'sit' : 'climb'
+    it.trip.stance = it.way > 0 ? 'slide' : 'climb'
     if (it.way > 0 && it.v > 200 && w.ticks % 8 === 0)
       w.puff({ x: h.x - h.dir * 8, y: h.y - 2, count: 1, vy: -30, life: 0.4, colors: [peach, rose] })
   },
@@ -157,7 +157,7 @@ export const flume = ride({
   oneway: true,
   word: prompts.sitOn,
   call: prompts.ring,
-  stance: 'sit',
+  stance: 'slide',
   seat: { x: 2, y: 12 },
   deck: { half: 20, up: 14 },
   pull: 1.1,

@@ -8,6 +8,8 @@ import { prompts } from '../../../words.js'
 const R = Math.round
 
 const grip = 50
+// Where her hands are when she hangs from it.
+const bar = 17
 /**
  * A big coat hanger on a slanting rope. Down it is quick, up it goes hand over hand. Jump lets go anywhere.
  * Options: `to`, `sag`, `from`, `far`, `when`, `halfway`, `sets`. The rope runs 50 pixels above the points.
@@ -41,21 +43,27 @@ export const zip = ride({
     const since = w.time - (end.rung ?? -9)
     if (since < 0.6) b.d(cream, u - 6, end.y - grip - 14, 13, 1)
   },
-  near(it, b) {
-    const x = R(it.x - it.dx)
-    const y = R(it.y) - grip
+  // The hanger is behind her head, only its bar lies before her chin with her hands on it.
+  paint(it, b) {
+    const [x, y] = [R(it.x - it.dx), R(it.y) - grip]
+    const [u, v] = [R(it.x), R(it.y) - bar]
     art.wheel(b, x, y - 3, 4, it.travel / 4, brass, 4)
-    const u = R(x + it.dx * 0.2)
-    b.d(ink, u - 1, y, 4, 8)
-    b.d(brass.face, u, y, 2, 7)
-    for (let i = 0; i < 12; i++)
-      for (const side of [-1, 1]) {
-        const v = y + 7 + R(i * 0.42)
-        b.d(ink, u + side * i, v - 1, 2, 4)
-        b.d(i < 9 ? brass.light : brass.face, u + side * i, v, 2, 1)
-        b.d(brass.dark, u + side * i, v + 1, 2, 1)
-      }
-    b.d(ink, u - 12, y + 12, 25, 3)
-    b.d(brass.face, u - 11, y + 13, 23, 1)
+    b.line(ink, x - 1, y, u - 1, y + 9, 4)
+    b.line(brass.face, x, y, u, y + 9, 2)
+    for (const side of [-1, 1]) {
+      b.line(ink, u - 1, y + 8, u + side * 12 - 1, v - 1, 4)
+      b.line(side < 0 ? brass.light : brass.face, u, y + 9, u + side * 12, v, 2)
+    }
+  },
+  near(it, b) {
+    const [u, v] = [R(it.x), R(it.y) - bar]
+    b.d(ink, u - 14, v - 1, 29, 4)
+    b.d(brass.face, u - 13, v, 27, 2)
+    b.d(brass.light, u - 13, v, 27, 1)
+    if (it.trip?.phase !== 'go') return
+    for (const side of [-8, 6]) {
+      b.d(ink, u + side - 1, v - 2, 5, 5)
+      b.d('#ffffff', u + side, v - 1, 3, 3)
+    }
   },
 })

@@ -43,6 +43,12 @@ function run(it, w) {
   it.onWound?.(it, w)
 }
 
+// Where a wing of the key is, for her hand.
+function wingOf(it) {
+  const a = it.wound * turns * 2 * Math.PI
+  return [it.x + 2 * Math.cos(a), it.y - it.h + 7 + 2 * Math.sin(a)]
+}
+
 const keyholes = {
   always: true,
   runsOn: true,
@@ -57,6 +63,7 @@ const keyholes = {
     it.until = it.wound = 0
     it.dull = -9
   },
+  grip: (it) => [it.x, it.y - it.h + 6],
   prompt(it, w) {
     if (it.done || !w.meets(it) || (it.runs && !it.again)) return null
     return owns(w, it, 'item:key') ? prompts.wind : prompts.try
@@ -73,6 +80,8 @@ const keyholes = {
       kind: 'keyhole',
       stance: 'crank',
       turn: 0,
+      hands: () => [wingOf(it)],
+      room: 3,
       still: false,
       step: (her, input, dt) => wind(it, w, her, input, dt),
     }

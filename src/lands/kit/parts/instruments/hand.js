@@ -1,10 +1,12 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { hands } from '../../stance.js'
-import { sense } from '../../sense.js'
 
 // The four instruments she finds are used up by nothing and lie in no menu. She takes one out
 // where it answers, and it is seen in her hand for as long as that takes.
 const R = Math.round
+
+// So far before her hand its middle is, that her face stays free.
+const ahead = { fork: 4, lens: 6, ink: 5 }
 
 const pictures = {
   fork(b, x, y, dir, w) {
@@ -55,10 +57,8 @@ export function inHand(it, b, w) {
   if (!it.shows || w.time > it.shows.until || h.ride) return
   // Gone on already, she has put it away.
   if (Math.hypot(h.x - it.x, h.y - 17 - it.y + it.h / 2) > 74) return
-  // With a load on her head, or in the water, she reaches out from below.
-  const free = !w.carried && !h.swimming
-  const { x, y } = free ? hands(h).front : { x: R(h.x) + h.dir * 11, y: R(h.y) - sense(h) * 15 }
-  pictures[it.shows.name](b, x, y, h.dir, w)
+  const { x, y } = hands(h).front
+  pictures[it.shows.name](b, x + h.dir * ahead[it.shows.name], y, h.dir, w)
 }
 
 /**

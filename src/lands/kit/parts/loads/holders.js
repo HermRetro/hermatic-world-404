@@ -52,10 +52,45 @@ export function hand(w, it, x, y) {
   y = R(y)
   it.slipX += it.x - x
   it.slipY += it.y - y
+  it.slide = null
   it.x = x
   it.y = y
   steady(it)
   rehome(it, w.landOf(x, y - 4))
+}
+
+// Off her head it goes level first and then falls. What is to lie at her own feet comes round before her.
+const level = 0.1
+const dropping = 0.02
+const lands = 0.21
+// Her head has dipped by so much when it goes.
+const dip = 6
+/** Set down it slides off her head, `way` is where she looks. */
+export function slideOff(it, way) {
+  it.slide = {
+    x: it.slipX,
+    y: Math.abs(it.slipY) > dip * 2 ? it.slipY - Math.sign(it.slipY) * dip : it.slipY,
+    t: 0,
+    round: Math.abs(it.slipX) < 6 ? way * 16 : 0,
+  }
+}
+
+/** One step of the way from where a load was to where it stands. It is only seen there: its place is the new one. */
+export function arrive(it, dt) {
+  const { slide } = it
+  if (!slide) {
+    const ease = Math.max(0, 1 - dt * 16)
+    it.slipX *= ease
+    it.slipY *= ease
+    return
+  }
+  slide.t += dt
+  const off = Math.max(0, 1 - slide.t / level)
+  const u = Math.min(1, slide.t / lands)
+  const down = Math.max(0, (slide.t - dropping) / (lands - dropping))
+  it.slipX = slide.x * off ** 2 + slide.round * Math.sin(Math.PI * Math.sqrt(u))
+  it.slipY = slide.y * (1 - Math.min(1, down) ** 2)
+  if (u >= 1) it.slide = null
 }
 
 /** Takes a load out of the hook or niche it was in, and says which one that was. */

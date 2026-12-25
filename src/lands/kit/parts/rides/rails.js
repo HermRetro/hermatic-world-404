@@ -185,6 +185,14 @@ function lampOf(it) {
   const side = facing(it)
   return { x: it.x + side * 25, y: it.y - 22 + side * 25 * slopeOf(it), radius: 74 }
 }
+function pumpOf(it, y) {
+  const side = facing(it)
+  return {
+    beat: Math.sin(it.travel * 0.045) * 6,
+    u: R(it.x + side * 10),
+    v: R(y + side * 10 * slopeOf(it)),
+  }
+}
 const slopeOf = (it) => (Math.abs(it.tx) < 0.2 ? 0 : it.ty / it.tx)
 
 /**
@@ -200,6 +208,12 @@ export const cart = ride({
   call: prompts.ring,
   stance: 'crank',
   seat: { x: -7, y: 9 },
+  // Both on the end of the handle that is hers.
+  hands(it) {
+    const { beat, u, v } = pumpOf(it, it.y)
+    const side = facing(it)
+    return [-13, -11].map((far) => [u + side * far, v - 28 + beat])
+  },
   deck: { half: 21, up: 9 },
   pull: 0.8,
   bore: { w: 58, h: 68 },
@@ -248,9 +262,7 @@ export const cart = ride({
     const y = it.y - (it.jolt > 0 && !w.reduced ? 1 : 0)
     tub(b.ctx, it.x, y - 1, { slope })
     // The pump handle goes up and down as often as the wheels go round.
-    const beat = Math.sin(it.travel * 0.045) * 6
-    const u = R(it.x + side * 10)
-    const v = R(y + side * 10 * slope)
+    const { beat, u, v } = pumpOf(it, y)
     art.beam(b, u, v - 27, v - 9, 4)
     art.cord(b, u - 13, v - 28 + beat * side, u + 13, v - 28 - beat * side, 0, peach, ink)
     for (const end of [-1, 1]) {
