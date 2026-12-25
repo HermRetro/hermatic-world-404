@@ -3,6 +3,7 @@ import { after, before, test } from 'node:test'
 import { browserName, launch } from '../../tools/browser.mjs'
 import { holdClock, patience, revisit, serve, visit } from '../helpers/site.mjs'
 import { unpack } from '../../src/lands/kit/world/pack.js'
+import { pages } from '../../src/game/notes.js'
 
 const key = 'hermretro.world404.camp.v2'
 let browser
@@ -110,6 +111,17 @@ test('At the lake her pencil, observation and collected leaf survive closing the
   assert.ok(await page.locator('#journal').isHidden())
 })
 
+function pinHeads(page) {
+  return page.locator('#pin-map').evaluate((cv) => {
+    const box = cv.getBoundingClientRect()
+    return cv.pins.map((pin) => {
+      const x = box.left + (pin.x * box.width) / cv.width
+      const y = box.top + (pin.y * box.height) / cv.height
+      return { x, y, place: pin.entry.place, reachable: document.elementFromPoint(x, y) === cv }
+    })
+  })
+}
+
 test('A long thread keeps both pins clear of the zoom buttons when a phone turns', async (t) => {
   const { page, use } = await start(t, true, {
     entries: [
@@ -120,26 +132,38 @@ test('A long thread keeps both pins clear of the zoom buttons when a phone turns
   })
   await page.setViewportSize({ width: 900, height: 412 })
   await use('#field')
-  const map = page.locator('#pin-map')
   for (const [width, height] of [
     [900, 412],
     [320, 568],
   ]) {
     await page.setViewportSize({ width, height })
     await page.evaluate(() => window.dispatchEvent(new Event('resize')))
-    const points = await map.evaluate((cv) => {
-      const box = cv.getBoundingClientRect()
-      return cv.pins.map((pin) => ({
-        x: box.left + (pin.x * box.width) / cv.width,
-        y: box.top + (pin.y * box.height) / cv.height,
-        place: pin.entry.place,
-      }))
-    })
+    const points = await pinHeads(page)
     assert.equal(points.length, 2)
     for (const point of points) {
       await page.touchscreen.tap(point.x, point.y)
       assert.equal(await page.locator('#field-place').textContent(), point.place)
     }
+  }
+})
+
+test('A full book written on one stone still leaves every pin within reach', async (t) => {
+  const entries = Array.from({ length: pages }, (_, i) => ({
+    id: 'note-' + i,
+    place: 'Sunset Lake',
+    words: 'Visit ' + i,
+    x: 55,
+    y: 225,
+  }))
+  const { page, use } = await start(t, true, { entries })
+  await use('#field')
+  const points = await pinHeads(page)
+  assert.equal(points.length, pages)
+  assert.ok(points.every((pin) => pin.reachable))
+  assert.equal(new Set(points.map(({ x, y }) => x + ',' + y)).size, pages)
+  for (const i of [0, 31, 1, pages - 1]) {
+    await page.touchscreen.tap(points[i].x, points[i].y)
+    assert.equal(await page.locator('#observation').textContent(), entries[i].words)
   }
 })
 

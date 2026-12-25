@@ -139,7 +139,7 @@ export function pinMap(cv, tools, book, select, location) {
       book.pan(x - cv.width / 2, y - cv.height / 2)
       draw()
     } else {
-      const id = closestPin(cv.pins, x, y - 4, 20)
+      const id = closestPin(cv.pins, x, y, 20)
       if (id) select(id)
     }
   }
