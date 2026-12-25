@@ -274,6 +274,6 @@ test('From the shelves she gets over the stone head, and into its ear all the sa
 })
 
 test('What looks like a ladder in the tower is one: from its floor she climbs up into the hall', () => {
-  const world = play(57, 73, 'jump+up:30 up:900')
+  const world = play(57, 73, 'up:930')
   assert.ok(rowOf(world.h.y) <= 57, where(world.h))
 })
