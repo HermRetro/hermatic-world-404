@@ -9,6 +9,7 @@ import { ropeway } from '../../../src/lands/kit/parts/rides/index.js'
 import { ring } from '../../../src/lands/kit/parts/sockets/ring.js'
 import { button } from '../../../src/lands/kit/parts/switches/button.js'
 import { plate } from '../../../src/lands/kit/parts/switches/plate.js'
+import { lands } from '../../../src/stream/rules.js'
 import { open } from '../../helpers/land.mjs'
 import { look } from '../../helpers/look.js'
 
@@ -253,4 +254,14 @@ test('A thing of a land may keep whatever carries her as its own `ride`, and has
   turn('b')
   run('', 5)
   assert.equal(w.here(thing('cage')), false)
+})
+
+test('Whoever arrives where rock stands stays there if the land shows her another page in its first step', () => {
+  const { g, w, land, h, run } = place(4, [], { other: shut(12, 24), high: 3 })
+  land.state.shows = 'b'
+  land.def.step = () => (land.state.shows = 'now')
+  lands().visit(g, { land: land.id, x: X(18), y: Y(floor) - 4 })
+  run('')
+  assert.equal(land.state.shows, 'now')
+  assert.ok(Math.abs(h.x - X(18)) < 2 && fits(w, h, Math.round(h.x), Math.round(h.y)))
 })

@@ -660,6 +660,7 @@ test('Set down where something solid stands, she finds a place beside it', () =>
     things: [piece({ id: 'large', corner: [30, 12], map: Array(8).fill('='.repeat(20)) })],
   })
   lands().visit(g, { land: land.id, x: x(40), y: y(14) })
+  run('')
   assert.equal(fits(w, h, Math.round(h.x), Math.round(h.y)), true)
   run('', 60)
   assert.equal(fits(w, h, Math.round(h.x), Math.round(h.y)), true)

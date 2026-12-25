@@ -202,12 +202,21 @@ function tread(w, h, moved, landed) {
 // Whether something solid has closed around her and she cannot get out. There may be a gap close by, and if
 // there is none she is wound back to the last place that is still open. Looking for either takes long.
 const search = 30
+// Where she has only just been set down something may stand, and the way round it is longer. By now the land has
+// had its first step and shows her the ground it wants her to find.
+const nearby = 40
+const wider = 160
 function shutIn(w, h) {
+  const { arrived } = h
+  h.arrived = false
   const [x, y] = [Math.round(h.x), Math.round(h.y)]
   if (fits(w, h, x, y)) return false
   if (!h.hold && !h.swimming && fits(w, h, x, y, laden(w, crouch))) return void (h.low = true)
-  if (w.ticks < h.searched) return true
-  if (loosen(w, h)) return false
+  if (!arrived && w.ticks < h.searched) return true
+  if (loosen(w, h, arrived ? wider : nearby)) {
+    h.lastFloor = h.y
+    return false
+  }
   h.searched = w.ticks + search
   w.hurt(h, 'rock')
   return true
