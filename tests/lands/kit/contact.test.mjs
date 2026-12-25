@@ -50,7 +50,7 @@ test('She plants a foot, turns, brakes, then crouches. A marked contact replaces
   next(150)
   assert.deepEqual(
     heard.map((one) => one[0]),
-    ['start', 'turn', 'stop', 'crawl', 'slide'],
+    ['start', 'step', 'turn', 'stop', 'crawl', 'slide'],
   )
 })
 

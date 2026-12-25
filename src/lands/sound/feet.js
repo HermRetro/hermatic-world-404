@@ -73,7 +73,7 @@ export function feet(say) {
     const water = swim(w, h, dt, w?.reduced)
     distance += travel(h, dt)
     const stroke = strokeAt(distance)
-    const { brake, slipping, planted } = walk.watch(h, last ?? h, dt, w?.reduced)
+    const { brake, slipping, planted } = walk.watch(h, last ?? h, dt)
     const ice = slipping && !h.low && !h.sliding && onIce(w, h)
     const sat = h.low && !h.recording && h.sit > sitting + (w?.reduced ? 0 : seated)
     dry = h.swimming ? 0 : dry + dt

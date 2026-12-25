@@ -44,10 +44,9 @@ const stride = 44
 const loudness = { step: 96, land: 128 }
 const heavily = 110
 
-// Her load slows her down and takes from her jump. One that falls the other way bears her up instead.
+// Her load takes from her jump and never from her speed. One that falls the other way bears her up instead.
 const buoyed = { jump: 404, fall: 160 }
 const burden = (w, h) => (lightens(w, h) ? 0 : (w.carried?.weight ?? 0))
-const pace = (w, h) => Math.max(0.5, 1 - 0.12 * burden(w, h))
 const spring = (w, h) =>
   lightens(w, h) ? buoyed.jump : defaultMovement.jumpSpeed * clamp(1.1 - 0.1 * burden(w, h), 0.7, 1)
 
@@ -262,7 +261,7 @@ function go(w, h, input, dt) {
     h.sit = 0
     swim(h, input, dt, surface)
   } else {
-    const slow = h.low ? 70 : h.looking ? 98 : defaultMovement.speed * (deep ? 0.7 : 1) * pace(w, h)
+    const slow = h.low ? 70 : h.looking ? 98 : defaultMovement.speed * (deep ? 0.7 : 1)
     const slide = slideOf(w, h, input)
     h.sliding = slide !== null
     const direction = sideways(h, input, dt, slow, h.ground ? w.grip(h) : 1, slide)

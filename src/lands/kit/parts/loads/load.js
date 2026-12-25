@@ -91,7 +91,7 @@ const own = new Set('start step light cold kindle hear near over touch landed bu
  * fit wherever she does; an odd width is rounded up.
  *
  * - `name` what places like `rest({ takes: name })` know it by
- * - `weight` 1 is her own; 2 makes her slow, jump lower and sink in water
+ * - `weight` 1 is her own; 2 makes her jump lower and sink in water
  * - `paint(b, w, h)` draws it once, (0, 0) being its top left corner. It may reach 4 px past its sides
  *   and 10 px above. A list gives several poses, chosen by `it.pose`
  * - `live(it, b, w, t, x, y)` draws what moves on it every frame, (x, y) being the middle of its foot

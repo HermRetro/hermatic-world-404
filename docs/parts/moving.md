@@ -78,19 +78,19 @@ What all loads have in common:
 - When a wall closes on a load it moves up to 64 px aside, else it goes home. So nothing she needs can be lost.
 - `returns: false` lets it lie wherever it was left, until the game is loaded.
 
-| part       | size  | weight | stands on it | in water | more                                    |
-| ---------- | ----- | ------ | ------------ | -------- | --------------------------------------- |
-| `crate`    | 16×16 | 1      | yes          | floats   |                                         |
-| `barrel`   | 16×20 | 1      | yes          | floats   | rolls                                   |
-| `ball`     | 48×48 | 2      | yes          | sinks    | is pushed and ridden, never lifted      |
-| `stone`    | 16×14 | 2      | yes          | sinks    | slows her to 149 px/s, breaks `cracked` |
-| `hatbox`   | 16×14 | 1      | no           | sinks    | a hedgehog sleeps in it                 |
-| `chair`    | 14×20 | 1      | on its seat  | floats   |                                         |
-| `gnome`    | 12×20 | 1      | no           | sinks    | turns to her when she looks away        |
-| `jar`      | 12×14 | 0.5    | no           | sinks    | breaks                                  |
-| `lantern`  | 12×12 | 0.5    | no           | goes out | light                                   |
-| `loaf`     | 16×9  | 0.5    | no           | floats   | warm air lifts it                       |
-| `roadsign` | 16×21 | 1      | no           | sinks    | points home                             |
+| part       | size  | weight | stands on it | in water | more                                        |
+| ---------- | ----- | ------ | ------------ | -------- | ------------------------------------------- |
+| `crate`    | 16×16 | 1      | yes          | floats   |                                             |
+| `barrel`   | 16×20 | 1      | yes          | floats   | rolls                                       |
+| `ball`     | 48×48 | 2      | yes          | sinks    | is pushed and ridden, never lifted          |
+| `stone`    | 16×14 | 2      | yes          | sinks    | takes 12 px from her jump, breaks `cracked` |
+| `hatbox`   | 16×14 | 1      | no           | sinks    | a hedgehog sleeps in it                     |
+| `chair`    | 14×20 | 1      | on its seat  | floats   |                                             |
+| `gnome`    | 12×20 | 1      | no           | sinks    | turns to her when she looks away            |
+| `jar`      | 12×14 | 0.5    | no           | sinks    | breaks                                      |
+| `lantern`  | 12×12 | 0.5    | no           | goes out | light                                       |
+| `loaf`     | 16×9  | 0.5    | no           | floats   | warm air lifts it                           |
+| `roadsign` | 16×21 | 1      | no           | sinks    | points home                                 |
 
 **Which one to take.** A `crate` to climb on and to weigh 1. A `stone` where she alone must not be enough, and to break things. A `jar`, `lantern` or `loaf` for scales finer than 1. `load` for anything that belongs to your land.
 
@@ -104,7 +104,7 @@ What all loads have in common:
 | `w`, `h`                             | needed     | pixels; an odd width is rounded up. Over 16 wide or 16 high it does not go everywhere she does |
 | `paint(b, w, h)`                     | needed     | draws it once, (0, 0) is its upper left corner. A list gives poses, `it.pose` chooses          |
 | `live(it, b, w, t, x, y)`            |            | draws what moves on it, (x, y) is the middle of its foot                                       |
-| `weight`                             | 1          | from 2 on she is slow, jumps lower and sinks                                                   |
+| `weight`                             | 1          | from 2 on she jumps lower and sinks, but runs as fast as ever                                  |
 | `floats`, `solid`, `breaks`, `rolls` | false      | swims; can be stood on; goes to pieces when it lands hard; rolls                               |
 | `seat`                               | 0          | with `solid`: only so many pixels from the ground carry her                                    |
 | `rides`, `pace`                      | false, 90  | with `rolls` and `solid`: she stays on top and rolls it, px/s                                  |
@@ -173,7 +173,7 @@ Its square is the middle, and it needs three free squares in width and height. S
 
 ### `stone`
 
-`parts/loads/stone.js`. A squared stone that weighs 2. She walks slower with it, jumps shorter (gaps of 5 instead of 8) and goes to the bottom in water. No options of its own.
+`parts/loads/stone.js`. A squared stone that weighs 2. She runs as fast with it, jumps lower (gaps of 7 instead of 8) and goes to the bottom in water. No options of its own.
 
 ```js
 const things = [at(8, 16, stone({ id: 'stone' })), at(14, 16, plate({ sets: 'open', weight: 2 }))]
