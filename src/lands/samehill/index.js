@@ -25,7 +25,10 @@ export default withEnd(
       at: [-12240, -316],
       rooms,
       look: { ...look, screen: fogs },
-      sound: { steps: { 1: 'grass', 2: 'stone', 3: 'wood', 4: 'sand', 5: 'mud', 6: 'metal' } },
+      sound: {
+        air: sounds.fog,
+        steps: { 1: 'grass', 2: 'stone', 3: 'wood', 4: 'sand', 5: 'mud', 6: 'metal' },
+      },
       music: sounds.music,
       things: [passages, furniture, riddles.puzzles, people, finds],
       fresh: { ...fold.fresh, ...riddles.fresh },

@@ -84,7 +84,7 @@ function tread(it, w) {
   const u = (((h.x - lineOf(it.land, west)) % round) + round) % round
   it.prints.push({ u: R(u) + (it.foot ? 2 : -2), dir: h.dir })
   if (it.prints.length > most) it.prints.shift()
-  w.noise('step snow', h.x, h.y, { volume: 0.7 })
+  w.noise('step', h.x, h.y, { material: 'snow', volume: 0.7 })
 }
 
 /** While she looks elsewhere one more step is there, on the bark. And something up there shakes off snow. */

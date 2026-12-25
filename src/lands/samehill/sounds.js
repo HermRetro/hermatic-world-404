@@ -1,3 +1,4 @@
+import { airs } from '../sound/airs.js'
 import { changed, phrases } from '../sound/phrases.js'
 import { ring } from '../kit/ring.js'
 import { indoors } from './fog.js'
@@ -7,6 +8,9 @@ import { thing } from './parts/find.js'
 // oldest hill of all has them as they were.
 const size = 16
 const breath = 4
+// The feet keep their 11.7 seconds even across a fold.
+const passing = 1404
+export const fog = { ...airs.fog, small: airs.fog.small.filter(([name]) => name !== 'behind:steps') }
 const bell = 23
 
 /** What each hill does to the tune: which of the four phrases, which eighth, and the step that stands there now. */
@@ -34,6 +38,8 @@ const isInside = (h, land) =>
 export function music(w, land) {
   const h = w.hero
   const { hill } = land.kept
+  if (hill === 6) return { mix: 0 }
+  if (hill === 8) return { mix: { lead: thing(land, 'newcomer')?.sat ? 1 : 0 } }
   // The soft way hums by itself.
   if (isInside(h, land)) return { room: 'wall', mix: { lead: 0, floor: 0.9 } }
   if (indoors(h) && h.x > land.left + 126 * size) return { room: 'speaker', tune: tuneOf(hill) }
@@ -41,8 +47,6 @@ export function music(w, land) {
   const beside = Math.max(land.left + 77 * size - h.x, h.x - land.left - 203 * size)
   if (beside > 0)
     return { room: 'far', tune: tuneOf(hill), mix: { lead: Math.max(0.45, 1 - beside / 900) } }
-  if (hill === 6) return { mix: 0 }
-  if (hill === 8) return { mix: { lead: thing(land, 'newcomer')?.sat ? 1 : 0 } }
   if (hill === 3 && !w.on(land, 'warm')) return { room: 'wall', tune: tuneOf(hill) }
   return { room: hill === 7 ? 'hall' : 'near', tune: tuneOf(hill) }
 }
@@ -85,6 +89,8 @@ export function step(land, w) {
   if (h.old || h.y < land.top || h.x < land.left || h.x > land.right) return
   const beat = (seconds) => w.ticks % (seconds * 120) === 0
   if (beat(breath)) w.noise('great-breath', h.x, h.y + 130, { volume: isInside(h, land) ? 0.55 : 0.16 })
+  if (land.kept.hill && w.ticks % passing === passing / 2)
+    w.noise('behind:steps', h.x - 240, h.y - 16, { volume: 1.35 })
   // The marsh's own bell: on the ring east is always the way out, whatever the signpost says.
   if (beat(bell) && isInDip(h, land) && w.on(land, 'marsh/bell')) {
     const [x, y] = [h.x + 330, h.y - 60]
