@@ -201,6 +201,33 @@ test('The flame stays tall on the line, and what she passes with it stays bright
   assert.equal(state.round.ember, null)
 })
 
+test('Hung up in the middle, saved in the middle, or begun with a jump, a round only begins again', () => {
+  const world = stand(98, 37)
+  const { state, to, run, w, thing, land } = world
+  world.draw(net[0])
+  wear(world)
+  assert.ok(to('left', 80))
+  assert.equal(state.round.seen.size, 2)
+  const later = world.again()
+  assert.equal(later.state.round.seen.size, 0)
+  assert.ok(!later.w.on(later.land, 'round'))
+  assert.ok(to('right', 96.5))
+  run('', 60)
+  w.operate(thing('cloak'))
+  run('', 10)
+  assert.equal(state.round.seen.size, 0)
+  w.operate(thing('cloak'))
+  run('jump', 20)
+  run('', 120)
+  // At the Hooks the flame comes back by itself.
+  assert.ok(state.cloak.steady)
+  // Without the cloak nobody makes a round.
+  w.operate(thing('cloak'))
+  to('left', 80)
+  assert.equal(state.round.seen.size, 0)
+  assert.ok(!w.on(land, 'round'))
+})
+
 test('One walk without a gap passes all eighteen windows and ends at the sill, and somebody comes', () => {
   const world = stand(98, 37)
   const { state, run, to, col, row, w, land, h } = world
@@ -338,6 +365,34 @@ test('A square on the open leaf holds her in front and behind, and a corner is n
     assert.ok(world.to(keys === 'left' ? 'right' : 'left', col), 'back at ' + world.col())
     assert.ok(Math.abs(world.row() - 4) < 0.7)
   }
+})
+
+test('With the Chair on her head she sets it down before she draws', () => {
+  const world = stand(114.5, 56)
+  const { thing, run, w, h, state } = world
+  Object.assign(thing('chair'), place(115, 56), { vx: 0, vy: 0 })
+  run('', 30)
+  w.gear.tools.carry.lift(thing('chair'))
+  run('', 60)
+  world.to('right', 116.5)
+  run('', 20)
+  run('use', 2)
+  run('', 60)
+  assert.ok(!h.ride && !state.desk.open)
+})
+
+test('A line can be led out of the drawing, and a square taken away lets her fall softly', () => {
+  const world = stand(110, 12)
+  const { h, state, run, to } = world
+  drawn(world)
+  Object.assign(h, place(110, 11.9), { vx: 0, vy: 0 })
+  run('', 30)
+  assert.ok(to('left', 100))
+  for (let c = 101; c < 106; c++) assert.ok(state.line.has(c, 12, 1), 'line at ' + c)
+  assert.ok(to('right', 110))
+  state.shown.fill(0)
+  run('', 400)
+  assert.ok(h.ground && world.row() > 30)
 })
 
 test('Four leaves, and only the open one stands on the sheet', () => {

@@ -42,9 +42,6 @@ const heightOf = (land, { u, v, from = 0 }, at) =>
 
 const row = {
   floorAt: { kind: 'boards', firm: true, others: true },
-  start(it) {
-    it.land.state.shown ??= new Uint8Array(wide * tall)
-  },
   floor({ land, row: v }, x) {
     const { u, at } = under(Math.floor(x))
     return open(land, u, v) ? heightOf(land, { u, v, from: 0 }, at) : null
@@ -62,7 +59,7 @@ const tread = {
   always: true,
   floorAt: { kind: 'boards', firm: true, hers: true },
   start(it) {
-    Object.assign(it, { on: null, next: {} })
+    Object.assign(it, { on: null, next: {}, rows: rowsOf(it.land) })
     it.land.state.tread = it
   },
   floor(it, x, w) {
@@ -76,6 +73,10 @@ const tread = {
     // Out of the air she comes down on the first one below her feet.
     const heights = column(it.land, u).map((one) => heightOf(it.land, one, at))
     return heights.find((y) => y >= h.y - reach) ?? null
+  },
+  // Puts out for this step what holds everybody else.
+  step(it, w) {
+    if (it.land.state.shown.includes(1)) w.floors.push(...it.rows)
   },
   push(it, w, h) {
     if (h.ground !== it) return void (it.on = null)
@@ -102,16 +103,12 @@ const tread = {
 
 const [left, right] = [across(opposite(picture.right - 1)), across(picture.right)]
 /** One floor for every row of the leaf, on both sides of the sheet. */
-export const rows = Array.from({ length: tall }, (_, v) => ({
-  kind: row,
-  id: 'row-' + v,
-  row: v,
-  free: true,
-  x: (left + right) / 2,
-  y: down(picture.top + v + 1),
-  w: right - left,
-  h: size,
-}))
+const rowsOf = (land) =>
+  Array.from({ length: tall }, (_, v) => {
+    const y = down(picture.top + v + 1)
+    const it = { kind: row, row: v, x: (left + right) / 2, y, w: right - left, h: size }
+    return Object.defineProperty(it, 'land', { value: land })
+  })
 
 /** The one that holds her. */
 export const treads = {

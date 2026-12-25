@@ -11,7 +11,7 @@ import { ease } from '@hermretro/hermatic-engine/core/math'
 import { emit } from '../../../lighting/lights.js'
 import { patience } from '../../kit/walk.js'
 import { hands } from '../../stance.js'
-import { cloak as cloth, drop, hooks, lantern, post } from '../look/post.js'
+import { cloak as cloth, deep, drop, hooks, lantern, post } from '../look/post.js'
 import { across, fold } from '../look/places.js'
 
 /** So far the lantern shines, hanging and lifted. */
@@ -109,7 +109,7 @@ const kind = {
     return { x: it.x + hooks.lantern[0], y: it.y + hooks.lantern[1] + drop, radius: shines.low }
   },
   paint(it, b, w, t) {
-    post(b.ctx, it.x, it.y)
+    post(b.ctx, it.x, it.y + deep)
     if (it.on) return
     // Just hung up, both swing a little.
     const since = w.time - it.hungAt
@@ -155,6 +155,6 @@ const reach = (it) => shines.low + (shines.high - shines.low) * ease(it.raised)
 const flicker = (w, t) => (w.reduced ? 0 : Math.sin(t * 5) > 0.3 ? 1 : 0)
 const glow = (b, x, y, radius, power) => emit(b.ctx, x, y, radius, '#ffcc87', power)
 
-export const cloak = (more) => ({ kind, w: 20, h: 46, ...more })
+export const cloak = (more) => ({ kind, w: 20, h: 46, free: true, ...more })
 /** Goes beside the cloak in the list of things, after it. */
 export const inHand = (more) => ({ kind: held, w: 16, h: 16, free: true, ...more })

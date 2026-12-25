@@ -67,7 +67,7 @@ const paper = ['#fffdf2', '#f4efdf', '#d3cdc2']
 
 /** How large a square of the leaf is drawn, and how many of them fit side by side. */
 export function measures(W, H) {
-  const cell = Math.max(8, Math.min(12, Math.floor((W - 44) / wide), Math.floor((H - 120) / tall)))
+  const cell = Math.max(8, Math.min(10, Math.floor((W - 44) / wide), Math.floor((H - 120) / tall)))
   const across = Math.min(wide, Math.floor((W - 36) / cell))
   return { cell, across, w: across * cell, h: tall * cell }
 }
@@ -88,7 +88,7 @@ const pencil = still(20, 26, ({ d }) => {
 export function paintLeaf(b, { land, w, t, ox, oy, W, H }, desk) {
   const { cell, across: seen, w: long, h: high } = measures(W, H)
   const from = Math.max(0, Math.min(wide - seen, Math.round(desk.view - seen / 2)))
-  const [x, y] = [ox + ((W - long) >> 1), oy + Math.max(18, ((H - high) >> 1) - 34) + desk.rise]
+  const [x, y] = [ox + ((W - long) >> 1), oy + Math.max(18, ((H - high) >> 1) - 70) + desk.rise]
   const { book } = land.state
   const { leaf } = land.kept
   const [l, top, wideAll, highAll] = [

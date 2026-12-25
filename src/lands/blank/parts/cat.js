@@ -33,7 +33,6 @@ function settle(it, gone) {
 
 const { paint } = tom().kind
 const kind = animal('cat', {
-  layer: 1,
   start(it, w) {
     it.dir = 1
     it.pace = 0
@@ -80,5 +79,6 @@ export const cat = (more) => ({
   minds: false,
   dye: coat,
   free: true,
+  layer: 1,
   ...more,
 })

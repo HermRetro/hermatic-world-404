@@ -19,7 +19,7 @@ const supper = {
 }
 
 export const rounds = [
-  at(98, 36, round({ id: 'round', sets: 'round' })),
-  at(95, 36, little({ id: 'little', free: true })),
+  round({ id: 'round', sets: 'round' }),
+  little({ id: 'little' }),
   at(93, 39, { ...supper, id: 'supper' }),
 ]

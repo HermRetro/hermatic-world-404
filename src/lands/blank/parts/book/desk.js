@@ -128,7 +128,7 @@ function close(it, w) {
   const each = Math.min(laying.one, laying.all / list.length)
   state.laying = { list, goal, each, at: -0.7, last: -1, wet: 1 }
   const [u, v] = middle(list)
-  w.glance(across(picture.left + u), down(picture.top + v), 1.6 + list.length * each)
+  w.glance(across(picture.left + u), down(picture.top + v), 3 + list.length * each)
   w.save()
 }
 
@@ -173,6 +173,8 @@ const kind = {
     state.laying = null
   },
   prompt: () => 'Draw',
+  // With something on her head she sets that down first.
+  wants: () => null,
   use(it, w, h) {
     openBook(it, w, h)
     return 'read'

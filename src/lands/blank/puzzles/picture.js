@@ -3,10 +3,9 @@
 import { at } from '../../kit/place.js'
 import { bird } from '../parts/book/bird.js'
 import { desk } from '../parts/book/desk.js'
-import { rows, treads } from '../parts/book/ground.js'
+import { treads } from '../parts/book/ground.js'
 
 export const picture = [
-  rows,
   treads,
   // Between the door and the window. Its worn place lies left of it, at column 116.
   at(118, 55, desk({ id: 'desk', dx: -8 })),

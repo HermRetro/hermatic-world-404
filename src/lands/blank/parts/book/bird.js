@@ -6,7 +6,7 @@ import { ink } from '../line/paint.js'
 import { tall, wide } from './leaves.js'
 import { open } from './ground.js'
 
-const speed = 150
+const speed = 210
 const shy = { x: 60, y: 50 }
 const rests = 5
 

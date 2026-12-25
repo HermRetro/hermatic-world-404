@@ -7,8 +7,11 @@ import { still } from '../../kit/paint/decor.js'
 import { size } from '../../kit/tiles.js'
 import { across, down } from '../look/places.js'
 import { hooks } from '../look/post.js'
+import { everywhere } from './everywhere.js'
 import { level, opposite, rising } from './line/strokes.js'
 
+/** The foot of the post with the second hook. */
+const post = { x: across(95) + size / 2, y: down(37) }
 /** Pixels a second, and how far one step of it carries. */
 const pace = 62
 const stride = 15
@@ -181,7 +184,7 @@ const kind = {
   always: true,
   layer: 3,
   start(it) {
-    Object.assign(it, { visit: null, trail: [], there: false, px: it.x, py: it.y, way: -1, step: 0 })
+    Object.assign(it, { visit: null, trail: [], there: false, px: post.x, py: post.y, way: -1, step: 0 })
     Object.assign(it, { lift: false, rested: 0, went: 0 })
     it.land.state.little = it
   },
@@ -198,11 +201,12 @@ const kind = {
   light(it, w) {
     if (it.there) return { x: it.px, y: it.py - 12, radius: 74 }
     return w.on(it.land, 'came') && !it.visit
-      ? { x: it.x + hooks.small[0], y: it.y - 8, radius: 60 }
+      ? { x: post.x + hooks.small[0], y: post.y - 8, radius: 60 }
       : null
   },
-  // What hangs on the second hook as long as nobody has it on.
-  over(it, b, w, t) {
+  // Itself, or what hangs on the second hook as long as nobody has it on. Drawn as she is, after the dark, or
+  // it would be lost before a lit window.
+  near(it, b, w, t) {
     const beat = !w.reduced && Math.sin(t * 4.3) > 0.2 ? 1 : 0
     if (it.there) {
       const [x, y] = [Math.round(it.px), Math.round(it.py)]
@@ -212,11 +216,11 @@ const kind = {
         for (let n = 0; n < 6; n++) b.d(black, x + it.way * (4 + (n >> 1)), y - 14 - n * 2, 2, 2)
       lamp(b, x + u, y + v, it.lift ? 1.1 : 0.8, beat)
     } else if (w.on(it.land, 'came') && !it.visit) {
-      const [x, y] = [it.x + hooks.small[0], it.y + hooks.small[1]]
+      const [x, y] = [post.x + hooks.small[0], post.y + hooks.small[1]]
       hung(b.ctx, x + 1, y + 21)
       lamp(b, x - 8, y + 11, 0.5, beat)
     }
   },
 }
 
-export const little = (more) => ({ kind, w: 16, h: 32, ...more })
+export const little = (more) => ({ kind, ...everywhere, ...more })

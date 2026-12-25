@@ -339,8 +339,9 @@ for (const [from, where, gear] of [
     const { x, y } = place(...where)
     const result = explore(blank.def, { from: [x, y - 4], gear })
     assert.ok(result.back)
+    // What hangs behind the Picture and sits on it needs a drawing.
     assert.deepEqual(
-      result.missed.map((it) => it.name),
+      result.missed.map((it) => it.name).filter((name) => !['lit-deadair', 'bird'].includes(name)),
       [],
     )
     assert.deepEqual(result.lost.filter((node) => !atCorner(node)).map(squareOf), [])

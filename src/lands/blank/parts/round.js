@@ -9,6 +9,7 @@ import { done } from '../../kit/parts/finds/done.js'
 import { size } from '../../kit/tiles.js'
 import { across, corner, down, pane, sheet } from '../look/places.js'
 import { flame } from '../look/post.js'
+import { everywhere } from './everywhere.js'
 
 const windows = 18
 /** A foot may miss the line for so long, in seconds, before the flame notices. */
@@ -108,4 +109,4 @@ const kind = {
   },
 }
 
-export const round = (more) => ({ kind, w: 16, h: 16, ...more })
+export const round = (more) => ({ kind, ...everywhere, ...more })
