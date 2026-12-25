@@ -4,7 +4,7 @@ import { second } from '../../../trails/branches/heights.js'
 import { iron, brass, lamp } from '../../kit/parts/rides/art.js'
 import { still } from '../../kit/paint/decor.js'
 import { gapOf, mend, night, placeOf } from './mend.js'
-import { ground } from './landmark.js'
+import { ground, homeOf } from './landmark.js'
 
 // Three small holes of the east: the station clock, the last carriage and the dome.
 const R = Math.round
@@ -142,7 +142,7 @@ const light = mend('edge-4', {
   layer: 3,
   atop(it, b, w, t, home) {
     const lit = night(w)
-    const whole = w.on(null, 'road/home-unfinished')
+    const whole = w.on(null, 'road/' + homeOf('unfinished'))
     if (!home) {
       // It drips beside the telescope, from the cut in the copper.
       const p = w.reduced ? 0.4 : (t * 0.8) % 1

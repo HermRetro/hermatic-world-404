@@ -4,6 +4,7 @@ import { emit } from '../../../lighting/lights.js'
 import { speck } from '../../kit/paint/raster.js'
 import { block, gap, ground, open } from './block.js'
 import { places } from './places.js'
+import { homeOf } from '../homes/landmark.js'
 
 // The icefall. The tank of the railway high above has leaked since Tuesday, and here it stands. The sledge
 // that breaks it is in `sledge.js`; what stays open is the shape of the sledge and all that was on it.
@@ -20,7 +21,7 @@ const low = ground(west) + 2
 const [white, light, mid, blue, deep] = ['#f4fdff', '#bfe6f6', '#83bfe0', '#4f86b8', '#2f5688']
 
 // Once the piece from the bottom of the frozen lake is home it all lets go, and what runs here is `homes/still.js`.
-const thawed = 'home-still'
+const thawed = homeOf('still')
 const falls = 1.5
 
 // ---- the ice

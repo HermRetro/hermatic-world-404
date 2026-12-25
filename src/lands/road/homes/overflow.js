@@ -9,7 +9,7 @@ import { prompts } from '../../words.js'
 import { signs } from '../texts.js'
 import { afloat, filled, moving } from '../vehicles/barrel.js'
 import { lift } from '../vehicles/shaft.js'
-import { afterwards, birds, ground, landmark } from './landmark.js'
+import { afterwards, birds, ground, landmark, homeOf } from './landmark.js'
 import { water } from './water.js'
 
 // The lake. Something has fallen out of its floor, and the light from below shines up through the water. Nell has tied
@@ -32,11 +32,11 @@ const canvas = {
   sign: { x: 0, y: -26 },
   mark: (it, w) => (w.kept(it) ? null : 'bar'),
   start(it, w) {
-    it.off = w.kept(it) || w.on(it.land, 'home-overflow') ? Infinity : null
+    it.off = w.kept(it) || w.on(it.land, homeOf('overflow')) ? Infinity : null
   },
   step(it, w, dt) {
     if (it.off !== null) it.off += dt
-    else if (w.on(it.land, 'home-overflow')) it.off = 0
+    else if (w.on(it.land, homeOf('overflow'))) it.off = 0
   },
   prompt: (it) => (it.off === null ? prompts.pull : null),
   use(it, w) {
@@ -64,9 +64,9 @@ const canvas = {
       }
       for (let x = 4; x < wide - 4; x += 9) b.d('#94404f', at + x, top + 6, 4, 1)
       for (const x of [2, 32, 64, 94]) if (x < wide + 2) float(b, at + x, top + 4 + bob(w, x))
+      if (it.off === null) board(b, at + 48, top + 3 + bob(w, 48))
       art.cord(b, at + wide, top + 4, 340, 246, 3)
     } else roll(b, 334, 252)
-    if (!w.on(it.land, 'home-overflow')) board(b)
   },
 }
 /** How far to the right the left edge of the cloth has been pulled. */
@@ -91,9 +91,8 @@ function roll(b, x, y) {
   b.d('#8a7f96', x - 4, y + 1, 2, 32)
   for (const v of [6, 24]) b.d('#c8434f', x - 6, y + v, 13, 2)
 }
-// Her board is nailed low to the lamp post at the end of the bridge.
-function board(b) {
-  const [x, y] = [340, ground(340) - 21]
+// Her board is nailed across two of the barrels.
+function board(b, x, y) {
   b.d(ink, x - 20, y - 1, 41, 20)
   b.d(wood.dark, x - 19, y, 39, 18)
   b.d(wood.deep, x - 19, y + 9, 39, 1)
