@@ -45,16 +45,19 @@ What follows from it:
 
 What `<land>/look.js` exports and the land names as `look`.
 
-| key                         | default |                                                                    |
-| --------------------------- | ------- | ------------------------------------------------------------------ |
-| `materials`                 | needed  | `{ 1: …, 2: … }` up to 6. One that is missing looks like 1         |
-| `back`                      | needed  | the wall behind `.`                                                |
-| `backs`                     | none    | walls by name, for rooms with `back: 'name'`                       |
-| `passes`                    | `[]`    | what is painted into the ground, in this order                     |
-| `backdrop`, `front`, `life` | none    | `(ctx, scene) => void`, every frame                                |
-| `pages`                     | none    | `{ night: { materials, back, backs, passes } }`, only what differs |
-| `water`                     | blue    | see [water](water-light-sky.md#still-water)                        |
-| `wave`, `screen`            | none    | see [strange](strange.md#effects-on-the-picture)                   |
+| key                         | default |                                                                                                                             |
+| --------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `materials`                 | needed  | `{ 1: …, 2: … }` up to 6. One that is missing looks like 1                                                                  |
+| `back`                      | needed  | the wall behind `.`                                                                                                         |
+| `backs`                     | none    | walls by name, for rooms with `back: 'name'`                                                                                |
+| `passes`                    | `[]`    | what is painted into the ground, in this order                                                                              |
+| `backdrop`, `front`, `life` | none    | `(ctx, scene) => void`, every frame                                                                                         |
+| `beyond`                    | none    | `{ left, top, right, bottom }`: the backdrop goes on so many pixels past the land, or the woods of the old road begin there |
+| `air`                       | `true`  | `false`: no beams, mist and motes of the old road's woods                                                                   |
+| `reach`                     | 32      | how many pixels deep the light on edges goes into the rock, so that covers hide all of it                                   |
+| `pages`                     | none    | `{ night: { materials, back, backs, passes } }`, only what differs                                                          |
+| `water`                     | blue    | see [water](water-light-sky.md#still-water)                                                                                 |
+| `wave`, `screen`            | none    | see [strange](strange.md#effects-on-the-picture)                                                                            |
 
 Signs in the map and their material: `#` 1, `=` 2, `%` 3, `&` 4, `@` 5, `+` 6. 1, 4 and 5 are natural and roll, 2, 3 and 6 keep their corners. That is a matter of the sign, not of the paint: `masonry` on `#` gives rolling bricks.
 
@@ -246,6 +249,18 @@ growth({ roots: 0.12, floor: (b, s) => s.chance() < 0.3 && b.tuft(s.x, s.floor(8
 ```
 
 If something of your own hangs from the roof as well, take `roots: 0.12` or less.
+
+### `torn` and `seams`
+
+From `../kit/paint/edges.js`, for `look.passes` before the fittings: nothing ends along the squares any more.
+
+`torn({ edge, most, straight })` lets the wall behind `.` break off unevenly in the `:` squares beside it. `edge` is the colour of the line along the break (`null` for none), `most` how far it reaches into the open, up to 15 px. `straight(s)` says whether it ends in a frame at this square instead.
+
+`seams({ over, edge, most })` lays one ground unevenly over the other. `over(a, z)` says whether material `a` covers the edge of `z`.
+
+```js
+passes: [torn({ edge: '#0a0e20' }), seams({ over: (a, z) => a > 3 && z === 1 }), fittings(), growth()]
+```
 
 ### A pass of your own
 
@@ -1107,7 +1122,7 @@ const knocking = {
 }
 ```
 
-The `,` have to touch the `?`. From outside nothing of it is painted, neither rim nor floor. Lights in it do shine through, so put none there.
+The `,` have to touch the `?`. From outside nothing of it is painted, neither rim nor floor. A lamp in it shines only once she has been there.
 
 ### 11. A dyed wall
 

@@ -1,10 +1,11 @@
 import { brush } from '../art/brush.js'
 import { marker } from '../interiors/trail.js'
-import { shining } from '../lighting/lights.js'
+import { beyond } from '../lighting/air.js'
+import { cover, shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
 import { leaves } from './kit/paint/leaves.js'
 import { darkness } from './kit/paint/dark.js'
-import { rockAround } from './kit/paint/sealed.js'
+import { coverOf } from './kit/paint/sealed.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
 import { screens } from './kit/screen/index.js'
@@ -36,6 +37,8 @@ export function landView() {
     })
   }
 
+  const holds = ({ left, top, right, bottom }, x, y) => x >= left && x < right && y >= top && y < bottom
+
   const inView = (land, { ox, oy, W, H }) =>
     land.right > ox && land.left < ox + W && land.bottom > oy && land.top < oy + H
 
@@ -56,12 +59,11 @@ export function landView() {
       .sort((a, b) => layer(a) - layer(b))
   }
 
-  function uncover(ctx, land, view, leaves) {
-    const { ox, oy, W, H } = view
+  function uncover(ctx, land, { ox, oy, W, H }, leaves) {
     for (const v of land.veils) {
       if (v.open >= 1) continue
       const { cols } = land.sheet
-      const squares = [...v.cells, ...rockAround(land, v)]
+      const squares = coverOf(land, v)
         .map((i) => [leftOf(land.col0 + (i % cols)), topOf(land.row0 + Math.floor(i / cols))])
         .filter(([x, y]) => x + size > ox && x < ox + W && y + size > oy && y < oy + H)
       if (!squares.length) continue
@@ -73,6 +75,32 @@ export function landView() {
       cells.show(ctx, land, leaves, true)
       ctx.restore()
     }
+  }
+
+  // The backdrop may go on past the land, so that whoever stands at its end does not see the woods of the old
+  // road beside it. Neighbours are painted afterwards and stay whole.
+  function outskirts(ctx, land, scene) {
+    if (!land.look.beyond || !land.look.backdrop) return
+    const { left, top, right, bottom } = beyond(land)
+    const rects = [
+      [left, top, right - left, land.top - top],
+      [left, land.bottom, right - left, bottom - land.bottom],
+      [left, land.top, land.left - left, land.bottom - land.top],
+      [land.right, land.top, right - land.right, land.bottom - land.top],
+    ].filter(
+      ([x, y, w, h]) =>
+        w > 0 && h > 0 && inView({ left: x, top: y, right: x + w, bottom: y + h }, scene),
+    )
+    if (!rects.length) return
+    within(ctx, rects)
+    land.look.backdrop(ctx, scene)
+    ctx.restore()
+  }
+
+  /** Lamps and glowing plants of the old road shine through nothing that is painted over them. */
+  function smother(ctx, lands, { ox, oy }) {
+    const covering = lands.filter((land) => land.look.backdrop).map(beyond)
+    if (covering.length) cover(ctx, (x, y) => covering.some((b) => holds(b, x + ox, y + oy)))
   }
 
   function ground(ctx, land, scene) {
@@ -119,11 +147,13 @@ export function landView() {
       if (w !== world) cells.clear()
       world = w
       const { ox, oy } = view
-      const lands = [...w.lands.values()].filter((land) => land.sheet && inView(land, view))
+      const lands = [...w.lands.values()].filter((land) => land.sheet && inView(beyond(land), view))
       const scenes = lands.map((land) => ({ ...view, t, land, g, w, leaves: leaves(w, land, view) }))
       ctx.save()
       ctx.translate(-ox, -oy)
       const b = brush(ctx)
+      smother(ctx, lands, view)
+      for (const scene of scenes) outskirts(ctx, scene.land, scene)
       for (const scene of scenes) ground(ctx, scene.land, scene)
       const things = near(w, view)
       for (const it of things) it.kind.paint?.(it, b, w, t)

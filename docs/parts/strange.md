@@ -106,7 +106,7 @@ It is real for her only: loads stay on the plain page unless they have `era: 'th
 `?` looks solid and lets her in. `,` is open but painted over until she has been in the `?` it touches. All hidden squares that touch, side by side or one above the other, are one veil and open together in a third of a second, with the event `secret`. It is kept for good.
 
 - Three rows high, or two if she has to crawl.
-- A letter among them is hidden too, and its thing is not painted before. Boards, ropes, ladders and water among them are not hidden: use only `?`, `,` and letters.
+- A letter among them is hidden too, and its thing is not painted before. A rope or a ladder right beside one of them is hidden with it. Boards and water are not.
 - From outside nothing at all shows that it is there, not even an edge.
 - At least one `?` has to be where she can walk in. A `,` alone is an open place nobody can see into, for her as well.
 - The name in the save is made of the place of the veil. Do not move it once somebody has played.
@@ -136,6 +136,7 @@ const bough = {
 | `slip`    | 200     | px/s at which she slides where it is steep, or with Down held |
 | `side`    | `'top'` | `'under'` holds only those who are turned over                |
 | `firm`    | false   | it never moves: she may be wound back to it                   |
+| `others`  | false   | holds loads and animals, never her                            |
 
 `floorAt` may be a function `(it, w) => ({...})`. `landed(it, w, body, speed)` is called when somebody comes down on it.
 

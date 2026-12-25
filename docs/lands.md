@@ -202,7 +202,7 @@ A kind is an object with any of these. **In paint** means it is called for the p
 | `touch(it, w, h)`            | every step in which she overlaps it, after she has moved                                                                   |
 | `hear(it, w, call)`          | something was called near it: `{ name, x, y, by, range, note, voice, sound, after, from, through }`                        |
 | `box(it, w)`                 | `{ left, top, right, bottom, ledge? }` or a list: solid, collected before the step                                         |
-| `floor(it, x, w)`            | height of its curved ground there or null; `floorAt` adds `{ slip, side, firm }`                                           |
+| `floor(it, x, w)`            | height of its curved ground there or null; `floorAt` adds `{ slip, side, firm, others }`                                   |
 | `rope(it, w)`                | `[x, top, bottom]` to climb, or null                                                                                       |
 | `pool(it, w)`                | `{ left, top, right, bottom, level?, under? }` of water, or a list                                                         |
 | `push(it, w, h, input, dt)`  | before she moves: change `h.vx`, `h.vy`                                                                                    |

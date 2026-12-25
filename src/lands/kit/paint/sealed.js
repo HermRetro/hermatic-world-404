@@ -1,5 +1,5 @@
 import { retrace } from '../ground.js'
-import { solid, veil, hidden } from '../tiles.js'
+import { size, solid, veil, hidden } from '../tiles.js'
 
 // A corner nobody has found yet must not show from outside. So the ground over it is painted from a page
 // on which it is rock, with the lines, the rims and the growth that rock would have there.
@@ -13,6 +13,13 @@ const beside = ({ cols, rows }, i) => {
   )
 }
 
+/** Squares that look like rock while their corner is covered: also a gap between two covered ones. */
+export function concealed({ cols, bits }, i) {
+  const of = (n) => (bits[n] & covered) > 0
+  if (of(i)) return true
+  return !(bits[i] & solid) && ((of(i - 1) && of(i + 1)) || (of(i - cols) && of(i + cols)))
+}
+
 /** The page of a land as it looks to somebody who knows none of its hidden corners. */
 export function sealed(land, page) {
   const { cols, rows, owner, changed } = page
@@ -23,7 +30,7 @@ export function sealed(land, page) {
   const now = { name: page.name, cols, rows, owner, changed, bits, stuff, lean, floors, roofs }
   const left = new Set()
   for (let i = 0; i < now.bits.length; i++) {
-    if (!(now.bits[i] & covered) || now.bits[i] & solid) continue
+    if (page.bits[i] & solid || !concealed(page, i)) continue
     now.bits[i] = solid
     now.lean[i] = 0
     left.add(i)
@@ -52,22 +59,42 @@ export function sealed(land, page) {
   return now
 }
 
-// So far around a corner its rims, slopes and growth reach into the rock.
+// So many squares around a corner its rims, slopes and growth reach into the rock. The light on its edges may go
+// deeper: a look says so in `reach`, in pixels.
 const reach = 2
 const areas = new WeakMap()
 
-/** The rock right around a corner: it is painted over as well while the corner is covered. */
-export function rockAround({ sheet }, corner) {
+/** Every square that belongs to a corner, and how far it is from there: gaps in it and the rock around it too. */
+function areaOf({ look, sheet }, corner) {
   const { cols, rows, bits, changed } = sheet
   const known = areas.get(corner)
-  if (known?.stamp === changed.length) return known.squares
-  const squares = new Set()
+  if (known?.stamp === changed.length) return known.area
+  const far = Math.max(reach, Math.ceil((look?.reach ?? 0) / size))
+  const area = new Map()
   for (const i of corner.cells) {
     const [c, r] = [i % cols, Math.floor(i / cols)]
-    for (let y = Math.max(0, r - reach); y <= Math.min(rows - 1, r + reach); y++)
-      for (let x = Math.max(0, c - reach); x <= Math.min(cols - 1, c + reach); x++)
-        if (bits[y * cols + x] & solid) squares.add(y * cols + x)
+    for (let y = Math.max(0, r - far); y <= Math.min(rows - 1, r + far); y++)
+      for (let x = Math.max(0, c - far); x <= Math.min(cols - 1, c + far); x++) {
+        const at = y * cols + x
+        const away = Math.max(Math.abs(y - r), Math.abs(x - c))
+        const rock = bits[at] & solid || (away < 2 && concealed(sheet, at))
+        if (rock && away < (area.get(at) ?? Infinity)) area.set(at, away)
+      }
   }
-  areas.set(corner, { stamp: changed.length, squares })
+  areas.set(corner, { stamp: changed.length, area })
+  return area
+}
+
+/**
+ * The squares the cover of a corner lies over. The rock between it and one she has found belongs to the nearer
+ * of them, and what is open beside it stays as it is.
+ */
+export function coverOf(land, corner) {
+  const others = land.veils
+    .filter((one) => one !== corner && one.open > 0)
+    .map((one) => areaOf(land, one))
+  const squares = []
+  for (const [i, away] of areaOf(land, corner))
+    if (!others.some((area) => area.get(i) <= away)) squares.push(i)
   return squares
 }

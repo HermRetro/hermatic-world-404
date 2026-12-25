@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { rockAround, sealed } from '../../../src/lands/kit/paint/sealed.js'
+import { concealed, coverOf, sealed } from '../../../src/lands/kit/paint/sealed.js'
 import { hidden, solid } from '../../../src/lands/kit/tiles.js'
 import { look } from '../../helpers/look.js'
 import { open } from '../../helpers/land.mjs'
@@ -39,13 +39,48 @@ test('A corner nobody has found is rock with the lines and the kind of the rock 
   assert.ok(sealed(land, land.pages.get('now')) === page, 'it is made once')
 })
 
+const hides = (land, corner) => {
+  const squares = new Set(coverOf(land, corner))
+  return (c, r) => squares.has(r * land.sheet.cols + c)
+}
+
 test('The rock around a corner is covered too, and open squares are left alone', () => {
   const land = raise(hall(true))
   const [corner] = land.veils
-  const { bits, cols } = land.sheet
-  const squares = rockAround(land, corner)
-  const at = (c, r) => squares.has(r * cols + c)
+  const { bits } = land.sheet
+  const at = hides(land, corner)
   // Two squares below the floor of the corner, none in the hall before it.
-  assert.deepEqual([at(24, 17), at(24, 18), at(21, 15)], [true, false, false])
-  assert.ok([...squares].every((i) => bits[i] & solid))
+  assert.deepEqual([at(24, 15), at(24, 17), at(24, 18), at(21, 15)], [true, true, false, false])
+  assert.ok(coverOf(land, corner).every((i) => bits[i] & (solid | hidden)))
+})
+
+test('A cover goes as deep into the rock as the light on its edges', () => {
+  const land = raise(hall(true))
+  land.look = { ...look, reach: 60 }
+  const at = hides(land, land.veils[0])
+  assert.deepEqual([at(24, 18), at(24, 19)], [true, true])
+})
+
+/** Two corners back to back with something between them, and a hall on either side. */
+const pair = (between) => {
+  const halls = ('#' + '.'.repeat(9) + '??,,,' + between + ',,,??').padEnd(39, '.') + '#'
+  return [...Array(12).fill(wall), ...Array(4).fill(halls), ...Array(4).fill(wall)].join('\n')
+}
+
+test('The rock between two corners belongs to the nearer one, once that is found', () => {
+  const land = raise(pair('###'))
+  const [one, other] = land.veils
+  assert.equal(land.veils.length, 2)
+  assert.equal(hides(land, other)(16, 13), true)
+  one.open = 1
+  assert.deepEqual([hides(land, other)(16, 13), hides(land, other)(17, 13)], [false, true])
+})
+
+test('A gap between two corners is rock as well while they are covered', () => {
+  const land = raise(pair('.'))
+  const gap = 13 * 40 + 15
+  assert.equal(land.veils.length, 2)
+  assert.deepEqual([concealed(land.sheet, gap), concealed(land.sheet, 13 * 40 + 5)], [true, false])
+  assert.ok(sealed(land, land.pages.get('now')).bits[gap] & solid)
+  assert.ok(hides(land, land.veils[0])(15, 13))
 })

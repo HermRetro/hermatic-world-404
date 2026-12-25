@@ -1016,7 +1016,7 @@ A log in running water, down only; it is hauled up again by itself. `f: flume({ 
 
 ### `tube`
 
-A pipe that sucks a capsule through; may turn any way, and she cannot get out on the way. `t: tube({ id: 'tube', to: [[0, -6], [16, -6], [16, -15], [90, -15], [96, -23], [104, -23]] })`
+A pipe that sucks a capsule through; may turn any way, and she cannot get out on the way. With `buried: true` it runs unseen between its two mouths, through rock and behind whatever rooms lie on its way. `t: tube({ id: 'tube', to: [[0, -6], [16, -6], [16, -15], [90, -15], [96, -23], [104, -23]] })`
 
 ### `boat`
 

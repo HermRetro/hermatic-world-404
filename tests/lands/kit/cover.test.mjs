@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { cell, sitting } from '../../../src/lands/kit/paint/ground.js'
 import { earth } from '../../../src/lands/kit/paint/matter.js'
+import { lamp } from '../../../src/lands/kit/parts/lamps/lamp.js'
+import { at } from '../../../src/lands/kit/place.js'
 import { open } from '../../helpers/land.mjs'
 
 // The pocket has a floor, a roof with a niche in it and a step, so that every kind of edge is there.
@@ -67,4 +69,27 @@ test('Under its cover a hidden place looks like solid rock, up to its edges', ()
     assert.equal(Buffer.compare(Buffer.from(hidden.data), Buffer.from(solid.data)), 0)
     assert.deepEqual(hidden.seen, solid.seen)
   }
+})
+
+test('A lamp that hangs in a covered place is neither seen nor felt before the place is found', () => {
+  const things = [at(12, 9, lamp({ id: 'low', look: 'paper', cord: 6 }))]
+  const { w, run, thing } = open({ ...land('dim', 'pocket', []), things }, { x: 48040, y: 6480 })
+  run('', 2)
+  assert.equal(w.covered(thing('low')), true)
+  assert.equal(w.lights.length, 0)
+  for (const veil of thing('low').land.veils) veil.found = true
+  run('', 60)
+  assert.equal(w.covered(thing('low')), false)
+  assert.equal(w.lights.length, 1)
+})
+
+test('A ladder in a covered place is covered with it', () => {
+  const map = rows(false).map((row, r) =>
+    r === 8 || r === 9 ? row.slice(0, 20) + ',|' + row.slice(22) : row,
+  )
+  const well = { ...land('well', false, []), rooms: [{ at: [0, 0], map: map.join('\n') }] }
+  const { land: raised, w } = open(well, { x: 48040, y: 6480 })
+  assert.equal(raised.veils.length, 1)
+  assert.equal(raised.veils[0].cells.size, 4)
+  assert.ok(w.covered({ land: raised, x: 48000 + 21 * 16 + 8, y: 6404 + 10 * 16, h: 16 }))
 })
