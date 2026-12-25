@@ -23,7 +23,7 @@
 // The report names the rooms she got into, the things she could not reach, places she cannot leave, what she got
 // only by taking something for granted, and what was not tried at all.
 import { parseArgs } from 'node:util'
-import { solid, colOf, rowOf } from '../../src/lands/kit/tiles.js'
+import { air, solid, colOf, rowOf } from '../../src/lands/kit/tiles.js'
 import { beginnings } from './beginnings.mjs'
 import { hauling, waiting } from './haul.mjs'
 import { homeward } from './homeward.mjs'
@@ -445,7 +445,10 @@ const around = (it) => ({
   bottom: it.y + 32,
 })
 
-/** Every room with how much of it she could stand, hang or swim in, and how much of that she reached. */
+/**
+ * Every room with how much of it she could stand, hang or swim in, and how much of that she reached,
+ * and whether it is only sky she never came into.
+ */
 function roomsOf(def, land, got, goal) {
   const { owner } = land.sheet
   return def.rooms.map((room, n) => {
@@ -456,8 +459,20 @@ function roomsOf(def, land, got, goal) {
       all++
       if (got(i)) been++
     }
-    return { room, all, been }
+    return { room, all, been, sky: !been && all > 0 && onlySky(land, n) }
   })
+}
+
+// Whether a room holds nothing but air. What she could stand on there is the roof of the room below it.
+function onlySky(land, n) {
+  const { cols, owner } = land.sheet
+  const pages = [...land.pages.values()]
+  const within = ({ homeX, homeY }) =>
+    owner[(rowOf(homeY - 1) - land.row0) * cols + colOf(homeX) - land.col0] === n
+  return (
+    owner.every((one, i) => one !== n || pages.every((page) => page.bits[i] === air)) &&
+    !land.things.some((it) => !scenery(it) && within(it))
+  )
 }
 
 async function main() {

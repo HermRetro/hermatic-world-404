@@ -10,6 +10,7 @@ import { look } from '../helpers/look.js'
 import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { album } from '../../tools/lands/poses.mjs'
 import { explore, report as tell } from '../../tools/lands/explore.mjs'
+import { shortcomings } from '../../tools/lands/through.mjs'
 import { counted } from '../../tools/lands/views.mjs'
 import { stand, walker } from '../../tools/lands/walker.mjs'
 import { open } from '../../tools/lands/world.mjs'
@@ -54,6 +55,28 @@ test('A search tells how much it worked, the same every time', () => {
   assert.ok(first.steps > 1000)
   assert.equal(first.steps, second.steps)
   assert.match(tell(first), / s and \d+\.\d million steps/)
+})
+
+test('A room of nothing but sky over a roof is none she ought to get into', () => {
+  const sky = Array(20).fill(':'.repeat(40))
+  const house = map([0, 0, '#'.repeat(40)])
+  const rooms = (above) => {
+    const def = land([
+      { at: [0, 0], map: above.join('\n') },
+      { at: [0, 1], map: house },
+    ])
+    const walked = explore(def, { from: [80000 + 6 * 16, 6404 + 38 * 16 - 2] })
+    return [
+      shortcomings({ def, source: '' }, walked).filter((one) => one.includes('room')),
+      tell(walked),
+    ]
+  }
+  const [none, told] = rooms(sky)
+  assert.deepEqual(none, [])
+  assert.match(told, /reached 1 of 1 room /)
+  // A sill in it is somebody's work, and she ought to come to it.
+  const sill = sky.with(9, ':'.repeat(20) + '---' + ':'.repeat(17))
+  assert.deepEqual(rooms(sill)[0], ['never gets into room 0,0'])
 })
 
 test('What moves where no leap of hers comes to is no reason to try them all again', () => {
