@@ -128,6 +128,21 @@ test('From the bottom of the bath she swims up again', () => {
   assert.ok(h.ground)
 })
 
+test('From wherever she stands on the dry floor of the bath she swims up once the screen is down', () => {
+  for (let col = 18; col <= 27; col++) {
+    const { h, run } = play(col, 48, 'use:400', screen)
+    assert.ok(h.old && h.ground && rowOf(h.y) >= 56, col + ' lands at ' + where(h))
+    run('', 20)
+    assert.ok(!h.old && h.swimming, col + ' is in the water at ' + where(h))
+    run('up', 400)
+    run('left', 300)
+    run('left+jump', 200)
+    run('', 10)
+    assert.ok(h.ground, String(col))
+    assert.equal(where(h), '5,47')
+  }
+})
+
 test('Into the attic and out of it leads the old window', () => {
   const { h, run } = play(98, 36, 'use:40 use+right:80', screen)
   run('use+right+up', 100)
@@ -223,8 +238,8 @@ test('With nothing she reaches every room that is not shut in, and is caught in 
 })
 
 // The explorer takes the old page only for ground to walk on. The ways back out of these two it does not
-// find, the tests above do: the bottom of the bath, the attic.
-const doubted = ([col, row]) => (row >= 56 && col >= 28 && col <= 30) || (row === 21 && col >= 104)
+// find, the tests above do: the floor of the bath with the shaft in it, the attic.
+const doubted = ([col, row]) => (row >= 56 && col >= 18 && col <= 30) || (row === 21 && col >= 104)
 
 test('With everything she comes into the shut houses too, but not into what has to be solved', () => {
   const result = explore(def, { from: from(92, 56), gear: ['handheld', 'cable', 'umbrella'] })
