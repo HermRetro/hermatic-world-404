@@ -69,3 +69,16 @@ test('Every maker hands on what it is given', () => {
   assert.equal(snow().clear.length, 0)
   assert.equal(fogfield({ sight: 4 }).full, 17)
 })
+
+test('Snow that is asked for nothing more looks as it always did, and takes plots as well as circles', () => {
+  const { shade, fray, bond, written, bright } = snow()
+  assert.deepEqual(
+    { shade, fray, bond, written, bright },
+    { shade: 0, fray: 0, bond: false, written: 1, bright: 2 },
+  )
+  const calm = [
+    { x: 0, y: 0, r: 40 },
+    { left: 0, top: 0, right: 64, bottom: 64 },
+  ]
+  assert.deepEqual(snow({ clear: calm, shade: 0.8 }).clear, calm)
+})

@@ -71,7 +71,7 @@ export const drain = 72
 
 export default {
   id: 'sky',
-  at: [-7200, -316],
+  at: [-20800, -316],
   look,
   fresh: { flag: '', beats: 0 },
   rooms: [

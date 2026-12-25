@@ -7,6 +7,8 @@
 // slip   px/s along the slope: what she does with Down held, and what always slides on it
 // side   'under' for a floor that holds whoever has been turned over
 // firm   true if it never moves or goes away, so that she may be wound back to it
+// others true for one that holds loads and animals but never her, because something else decides for her
+// hers   true for that something: it holds her alone
 
 /** The steepest ground she can walk on, in pixels down for every pixel along. */
 export const steepest = 1.5
@@ -26,7 +28,7 @@ const heightAt = (it, x, w) => {
 /** Yields every floor that has a height in this column, for whoever is on this page. */
 export function* floorsAt(w, x, old = false, side = 'top') {
   for (const it of w.floors) {
-    if ((about(it, w).side ?? 'top') !== side || !w.here(it, old)) continue
+    if (about(it, w).hers || (about(it, w).side ?? 'top') !== side || !w.here(it, old)) continue
     const y = heightAt(it, x, w)
     if (y !== null) yield { thing: it, y: Math.round(y) }
   }
@@ -35,7 +37,7 @@ export function* floorsAt(w, x, old = false, side = 'top') {
 function survey(w, x, old, side) {
   const found = []
   for (const it of w.floors) {
-    if (Math.abs(x - it.x) > it.w / 2 + 5) continue
+    if (Math.abs(x - it.x) > it.w / 2 + 5 || about(it, w).others) continue
     if ((about(it, w).side ?? 'top') !== side || !w.here(it, old)) continue
     for (const d of toes) {
       const y = heightAt(it, x + d, w)
