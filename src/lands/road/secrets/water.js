@@ -11,7 +11,7 @@ const R = Math.round
 
 // ---- the drowned street
 
-const [west, east, level] = [1060, 1322, 344]
+const [west, east, level] = [1060, 1322, 328]
 const lamps = [1072, 1104, 1138, 1170, 1204, 1236, 1268, 1300]
 const street = still(east - west, 26, (b) => {
   const { d } = b
@@ -115,8 +115,8 @@ const fish = {
 
 export const waterFinds = [
   { kind: lakelamps, id: 'lakelamps', x: 1190, y: level, w: east - west, h: 30, free: true },
-  { kind: wheel, id: 'fall-wheel', x: 1268, y: at(1268) + 1, w: 24, h: 26 },
-  socket({ id: 'fall-power', gives: 'power', look: 'generator', x: 1290, y: at(1290) }),
-  socket({ id: 'lake-socket', takes: 'power', sets: 'lake-power', look: 'post', x: 1335, y: at(1335) }),
+  { kind: wheel, id: 'fall-wheel', x: 1204, y: at(1204) + 1, w: 24, h: 26 },
+  socket({ id: 'fall-power', gives: 'power', look: 'generator', x: 1182, y: at(1182) }),
+  socket({ id: 'lake-socket', takes: 'power', sets: 'lake-power', look: 'post', x: 1112, y: at(1112) }),
   { kind: fish, id: 'fish', x: 8195, y: at(8195), w: 120, h: 130 },
 ]

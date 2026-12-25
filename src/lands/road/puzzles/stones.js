@@ -53,7 +53,7 @@ function figure({ d }, x, y, n, from, to, dark, light) {
     }
 }
 
-const all = (it) => it.land.things.find(({ name }) => name === 'stones')
+const all = (it) => it.land.things.find(({ kind }) => kind === whole)
 const lit = (it) => it.land.kept.stones
 
 const milestone = {

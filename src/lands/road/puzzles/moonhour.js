@@ -10,6 +10,8 @@ import { at, clear, near } from '../secrets/watch.js'
 // and touches three of them at nine, at eleven and at one. The other two belong to the sun and will have none of it.
 const R = Math.round
 const dial = 3210
+// The dial has a cellar of its own right below it. These steps go down beside the road, a little before.
+const hatch = 3092
 const stonesAt = [
   { x: 3130 },
   { x: 3170, hour: 25, bit: 4 },
@@ -50,7 +52,7 @@ const stone = {
   start: (it) => Object.assign(it, { air: false, sprung: -9, fell: -9 }),
   step(it, w) {
     const h = w.hero
-    const whole = it.land.things.find(({ name }) => name === 'moonhour')
+    const whole = it.land.things.find(({ kind }) => kind === under)
     if (!h.ground) it.air ||= h.vy < -60
     if (!h.ground || !it.air) return
     it.air = false
@@ -58,7 +60,7 @@ const stone = {
     press(it, w, whole)
   },
   atop(it, b, w) {
-    const whole = it.land.things.find(({ name }) => name === 'moonhour')
+    const whole = it.land.things.find(({ kind }) => kind === under)
     const down = w.kept(whole) || !!(it.land.kept.moon & it.bit)
     const jumps = w.time - it.sprung < 0.3 && !w.reduced ? 3 : 0
     const y = R(it.y) + 5 - jumps + (down ? 3 : 0)
@@ -82,7 +84,7 @@ function press(it, w, whole) {
     kept.moon |= it.bit
     w.noise('stone', it.x, it.y)
     w.noise('crystal', it.x, it.y, { note: [0, 1, 2, 2, 4][it.bit] })
-    if (kept.moon === 7) done(w, whole, { x: dial, y: at(dial) - 20 })
+    if (kept.moon === 7) done(w, whole, { x: hatch, y: at(hatch) - 10 })
     return
   }
   it.sprung = w.time
@@ -162,7 +164,7 @@ function below({ d, disk, ctx }, x, y, w, t, u) {
 }
 
 export const moonhour = [
-  { kind: under, id: 'moonhour', x: dial, y: at(dial), w: 30, h: 40 },
+  { kind: under, id: 'moonhour', x: hatch, y: at(hatch), w: 30, h: 40 },
   ...stonesAt.map((one, n) => ({
     kind: stone,
     id: 'moon-stone-' + n,

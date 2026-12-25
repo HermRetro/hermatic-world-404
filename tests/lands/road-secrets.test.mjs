@@ -10,7 +10,7 @@ import { crate } from '../../src/lands/kit/parts/loads/crate.js'
 function road(x, { hour, weather, trail, ...more } = {}) {
   const game = open('road', { x, y: floorAt(x, trail) - 6, found: allOpen, ...more })
   const { h, w, run } = game
-  w.reduced = !!more.reduced
+  game.g.world.reduced = !!more.reduced
   if (hour !== undefined) w.sky.setHour(hour)
   if (weather) w.sky.setWeather(weather, 9999)
   run('', 12)

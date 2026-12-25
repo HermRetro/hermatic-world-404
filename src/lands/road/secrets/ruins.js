@@ -47,7 +47,7 @@ const sixth = {
 }
 // ---- 27, the nest on the last arch
 
-const top = 6
+const top = 19
 const odds = {
   spoon: ({ d }, x, y) => {
     d(ink, x - 1, y - 12, 4, 12)
@@ -276,7 +276,7 @@ export const ruinFinds = [
     free: true,
   }),
   { kind: ownless, id: 'goat', x: roofs[0][0], y: roofs[0][1], w: 22, h: 18, free: true },
-  { kind: redbarn, id: 'redbarn', x: 2215, y: at(2300) - 66, w: 70, h: 26, free: true },
+  { kind: redbarn, id: 'redbarn', x: 2268, y: at(2300) - 20, w: 70, h: 26, free: true },
   { kind: oldnest, id: 'old-nest', x: -1210, y: 126, w: 26, h: 12, free: true },
   trinket({
     id: 'crayon',
