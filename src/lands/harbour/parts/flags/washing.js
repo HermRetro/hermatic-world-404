@@ -5,7 +5,7 @@ import { within } from '../../../kit/hours.js'
 const R = Math.round
 /** @type {[number, number]} */
 const hours = [11.5, 14]
-const [high, long] = [27, 64]
+const high = 27
 /** @type {[number, string, string, string][]} */
 const rags = [
   [10, 'scarf', '#e17c50', '#b5533f'],
@@ -36,16 +36,25 @@ const kind = {
   layer: -3,
   step(it, w) {
     if (it.foot !== undefined) return
-    const x = R(it.x) + it.side * long
+    const x = R(it.x) + it.side * it.long
     it.foot = R(it.y) - 24
-    while (!w.plane.filled(x, it.foot, it.foot + 1) && it.foot < it.y + 24) it.foot++
+    while (
+      !w.plane.filled(x, it.foot, it.foot + 1) &&
+      !w.plane.boards(x, it.foot) &&
+      it.foot < it.y + 24
+    )
+      it.foot++
   },
   paint(it, b, w, t) {
     if (it.foot === undefined || !within(w.hour(), hours)) return
     const [x, y] = [R(it.x), R(it.y) - high]
+    const { long } = it
     const end = x + it.side * long
-    b.d(ink, end - 1, y - 3, 4, it.foot - y + 3)
-    b.d('#c57351', end, y - 2, 2, it.foot - y + 2)
+    if (it.tied) b.d(ink, end - 1, y - 2, 4, 5)
+    else {
+      b.d(ink, end - 1, y - 3, 4, it.foot - y + 3)
+      b.d('#c57351', end, y - 2, 2, it.foot - y + 2)
+    }
     const hang = (u) => y + R(5 * 4 * (u / long) * (1 - u / long))
     for (let u = 0; u <= long; u++) b.d('#d48a59', x + it.side * u, hang(u), 1, 1)
     for (const [n, [u, what, tone, shade]] of rags.entries())
@@ -53,12 +62,17 @@ const kind = {
   },
 }
 
-/** The washing line of a crew, on the `side` of the mast where its toys are not. */
-export const washing = ({ mast, side }) => ({
+/**
+ * The washing line of a crew, on the `side` of the mast where its toys are not. It is so `long`, and ends at a pole
+ * of its own or is `tied` to what stands there.
+ */
+export const washing = ({ mast, side, long = 64, tied = false }) => ({
   kind,
   era: 'now',
   id: 'washing-' + mast,
   side,
+  long,
+  tied,
   w: 140,
   h: 40,
 })

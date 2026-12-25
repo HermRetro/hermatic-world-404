@@ -26,7 +26,13 @@ const masts = [
   at(
     66,
     36,
-    station('row', { way: -1, crew: { seats: [21, 33, 45, 91], toyX: 71 }, relay: { crate: 71 } }),
+    station('row', {
+      way: -1,
+      crew: { seats: [18, 30, 42, 54], toyX: 71 },
+      relay: { crate: 71 },
+      // Beside this rock is a gap: their line goes over to the post of the bunkhouse.
+      wash: { long: 131, tied: true },
+    }),
   ),
   at(91, 55, station('lee', { line: { pinned: 11, top: 92 }, relay: null })),
   at(106, 17, station('ada', { line: { says: ['kettle', 'come'] } })),
@@ -44,7 +50,7 @@ const masts = [
     }),
   ),
   at(218, 11, station('crown', { arm: 44, line: { more: spare }, crew: { seats: [32] } })),
-  at(226, 33, station('field', { way: -1, arm: 44 })),
+  at(226, 33, station('field', { way: -1, arm: 44, wash: null })),
   at(236, 51, station('dock', { way: -1, top: 92, line: { gap: 21 } })),
 ]
 
@@ -113,7 +119,7 @@ const balloons = [
   at(100, 17, cleat({ mast: 'ada', fills: false })),
   at(158, 21, cleat({ mast: 'bram', fills: false })),
   at(183, 39, cleat({ mast: 'hall', fills: false })),
-  at(211, 11, cleat({ mast: 'crown', fills: false })),
+  at(209, 11, cleat({ mast: 'crown', fills: false })),
   at(223, 33, cleat({ mast: 'field', fills: false })),
   at(231, 51, cleat({ mast: 'dock', fills: false })),
 ]
