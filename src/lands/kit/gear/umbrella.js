@@ -27,7 +27,7 @@ const flapping = 240
 // How high the handle is when it carries her, and the canopy above that.
 const grip = 42
 const tall = 26
-const canopy = 42
+const canopy = 46
 const paddling = 84
 // Air as fast as this bears most of her weight for her.
 const bearing = 100
@@ -262,8 +262,10 @@ export function umbrella(w) {
       inside > 0 ? (w.reduced || inside % 0.36 > 0.18 ? 5 : 6) : billow > 0 ? 4 : Math.ceil(open * 3)
     // On her feet she leans it back over her head, or the wind leans it.
     const air = h.ground ? windAt(w, h.x, h.y - 40) : 0
-    const angle = h.ground ? (Math.abs(air) < 90 ? -h.dir : Math.sign(air)) * 0.33 : slant(h)
-    draw(b.ctx, x, y, shape, 'all', angle, sense(h))
+    const angle = h.ground
+      ? (Math.abs(air) < 90 ? -h.dir : Math.sign(air)) * 0.33
+      : slant(h) - h.dir / 4.5
+    draw(b.ctx, x, y, shape, 'all', angle, sense(h), Math.ceil(open * 3) * 5)
   }
 
   // Shut, it hangs across her back with the handle up.
@@ -350,10 +352,11 @@ function stick({ hem, tall, out = false }, u, v) {
 
 const inks = { black: '#000000', white: '#ffffff', in: '#3a3656' }
 
-function plot(shape, part, angle) {
+function plot(shape, part, angle, up) {
   const image = canvas(size, size)
   const ctx = image.getContext('2d')
-  const stage = stages[shape]
+  // In her hand it is pushed up: its handle is before her chest and the canopy over her hair.
+  const stage = { ...stages[shape], hem: stages[shape].hem + up }
   const cos = Math.cos(angle)
   const sin = Math.sin(angle)
   const cells = new Array(size * size).fill(null)
@@ -379,11 +382,11 @@ function plot(shape, part, angle) {
   return image
 }
 
-function draw(ctx, x, y, shape, part, angle, s) {
+function draw(ctx, x, y, shape, part, angle, s, up = 0) {
   const step = R(angle * 9)
-  const key = shape + part + step
+  const key = [shape, part, step, up].join()
   let image = drawings.get(key)
-  if (!image) drawings.set(key, (image = plot(shape, part, step / 9)))
+  if (!image) drawings.set(key, (image = plot(shape, part, step / 9, up)))
   if (s > 0) return ctx.drawImage(image, x - canopy, y - canopy)
   ctx.save()
   ctx.translate(x, y)

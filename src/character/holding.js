@@ -7,7 +7,7 @@ const holds = {
   // Ahead of her, away from her hair.
   stick: ([x, y]) => [null, arm([8 + x, 24 + y], [2 + x, 21 + y])],
   // The handle before her chest.
-  umbrella: ([x, y]) => [null, arm([8 + x, 24 + y], [3 + x, 23 + y])],
+  umbrella: ([x, y]) => [null, arm([7 + x, 24 + y], [1 + x, 23 + y])],
   look: ([x, y]) => [
     arm([11 + x, 25 + y], [5 + x, 24 + y], 'palm', true),
     arm([7 + x, 25 + y], [1 + x, 23 + y]),

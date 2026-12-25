@@ -25,8 +25,6 @@ export const arm = (shoulder, to, hand = 'palm', behind = false) => ({
   hand,
   behind,
 })
-/** Hanging from both hands her whole body is stretched, and behind her head the arms go straight up. */
-export const stretched = (shoulder, to) => ({ path: [shoulder, to], hand: 'fist', behind: true })
 /** An arm that is not seen: before her black shirt, or behind her. */
 export const unseen = (x, y) => ({
   path: [

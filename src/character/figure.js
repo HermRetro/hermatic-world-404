@@ -286,7 +286,7 @@ function flow(rows, sway, rise) {
     }
   }
   // Nothing of it stays behind on her shoulder.
-  if (rise > 3) rows[22].fill(0, pad + 15)
+  if (rise > 1) rows[22].fill(0, pad + 15)
   return rows
 }
 

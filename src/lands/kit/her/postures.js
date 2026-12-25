@@ -1,7 +1,7 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ground } from '../../../character/figure.js'
 import * as as from '../../../character/stances.js'
-import { climbing, pull } from '../../../character/climbing.js'
+import { hangs } from './hangs.js'
 import { holding } from '../../../character/holding.js'
 import { aloft } from '../../../character/leaps.js'
 import { firm, fits, stature } from '../body.js'
@@ -28,11 +28,13 @@ export function postures() {
   let sway = 0
   let spin = 0
   let speed = 0
+  const ropes = hangs()
 
   const breathing = (still) => (still || S(clock * 2.7) < 0.3 ? 0 : 1)
 
   function follow(h, dt, still) {
     clock += dt
+    ropes.follow(h, dt)
     const ahead = h.vx * h.dir
     if (Math.abs(h.vx) > 1) way += Math.abs(h.vx) * dt
     speed = h.vx
@@ -121,14 +123,6 @@ export function postures() {
     return clamp(R((((x - h.x) * -h.dir) / rise) * 4) / 4, -1.5, 1.5)
   }
 
-  function climb(travel, still) {
-    const u = -travel / pull
-    return {
-      name: 'climb',
-      pose: climbing(Math.floor((u - Math.floor(u)) * (still ? 4 : 32)) / (still ? 4 : 32)),
-    }
-  }
-
   // What holds or carries her may say how she does it.
   function stanced(w, h, by, still) {
     const breath = breathing(still)
@@ -153,20 +147,21 @@ export function postures() {
       case 'glide':
         return { name: 'glide', pose: as.glide(R(sway)) }
       case 'climb':
-        return climb(h.y, still)
+        return ropes.pose(w, h, still)
     }
     return { name: 'stand', pose: holding(busy(w, h), { ...as.stand(breath), sway: wind }) }
   }
 
   // Quick on a swing she throws her legs ahead and tucks them behind her.
   function hanging(h, still) {
-    if (still || Math.abs(speed) < 90) return as.hang(R(sway), slopeOf(h))
+    if (h.hold?.x === undefined) return as.hang(R(sway))
+    if (still || Math.abs(speed) < 90) return as.swing(R(sway), slopeOf(h))
     return as.pump(R(clamp(-sway / 3, -1, 1) * 4) / 4, slopeOf(h))
   }
 
   function held(w, h, still) {
     const { hold } = h
-    if (hold.kind === 'rope') return climb(hold.travel, still)
+    if (hold.kind === 'rope') return ropes.pose(w, h, still)
     // Afloat in her umbrella she sits as she does on the ground.
     if (hold.kind === 'boat') return { name: 'sit', pose: as.sit(rest(w, h, still)) }
     return stanced(w, h, hold, still)
@@ -183,7 +178,7 @@ export function postures() {
     low,
     slide,
     afloat,
-    climb,
+    climb: ropes.pose,
     held,
     aboard,
     gliding,
