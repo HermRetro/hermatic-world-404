@@ -2,6 +2,7 @@ export const shed = [
   // The end of the line, under the snowshed. The floor of the shed is a turntable, columns 16 to 27.
   {
     at: [0, 1],
+    air: 'station',
     dark: 0.5,
     map: `
 ****************************************

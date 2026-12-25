@@ -3,6 +3,7 @@ export const cold = [
   // the boiler.
   {
     at: [0, 2],
+    air: 'cliff',
     back: 'frost',
     fine: ['boards'],
     dark: 0.35,
@@ -32,6 +33,7 @@ export const cold = [
   // An attic, and through its shutter a terrace in the snow.
   {
     at: [4, 0],
+    air: 'cliff',
     back: 'attic',
     dark: 0.3,
     map: `

@@ -1,8 +1,21 @@
-import { fog, hills } from '../kit/behind/index.js'
+import { airs, fog, hills, passing, somebody } from '../kit/behind/index.js'
 import { air, leftOf, size, topOf } from '../kit/tiles.js'
+import {
+  cuckoos,
+  everyWindow,
+  lid,
+  oiler,
+  otherBob,
+  shyHouse,
+  takenLamp,
+  tram,
+} from './look/behind/case.js'
+import { chains, rolls } from './look/behind/close.js'
+import { leaper, snowman } from './look/behind/cold.js'
+import { falling, limping, lost, menders } from './look/behind/tooth.js'
 import { glow, range, rods } from './look/far.js'
 
-// What lies behind the land. Nothing happens there yet but the beat: `actors` and `front` are for whoever brings life.
+// What lies behind the land, who lives there, and what passes between her and us.
 const far = { body: '#5b3a35', shade: '#4c302f', rim: '#a06c42', lamp: '#ffcc87' }
 const mid = { body: '#3b2629', shade: '#2f1f25', rim: '#7d5138', lamp: '#ffb978' }
 const near = { body: '#241822', shade: '#1c131c', rim: '#46302e', lamp: '#ffb978' }
@@ -24,6 +37,7 @@ const wheels = range({
   ],
   long: 1440,
   seed: 1,
+  worn: 0,
 })
 const town = range({
   tones: mid,
@@ -47,7 +61,7 @@ const hung = rods({ tones: near })
 const [below, above] = [900, 292]
 const country = (floor, rooms, name, bright = 60) => [
   { name: 'glow' + name, depth: 0.94, y: floor - bright, rooms, art: haze },
-  { name: 'wheels' + name, depth: 0.84, y: floor - 40, rooms, art: wheels },
+  { name: 'wheels' + name, depth: 0.84, y: floor - 40, rooms, art: wheels, lost, beat: limping },
   { name: 'town' + name, depth: 0.68, y: floor + 10, rooms, art: town },
   { name: 'rods' + name, depth: 0.42, y: floor, rooms, art: hung },
 ]
@@ -124,6 +138,77 @@ export const layers = [
   ...winter(580, [[0, 2]], ''),
   ...winter(-28, [[4, 0]], ' above'),
   ...silent([[3, 4], [4, 4], [5, 4]]), // prettier-ignore
+]
+
+// Places in the world for what belongs to a wheel of a range: the camera is there when it is in the middle.
+const [rateOfWheels, rateOfTown] = [0.16, 0.32]
+const axle = (art, n, floor, rate, turn = 1) => ({
+  x: (art.wheels[n].x + turn * art.period) / rate,
+  y: floor + art.wheels[n].y / rate,
+})
+const great = axle(wheels, 0, below - 40, rateOfWheels)
+const oiled = axle(town, 4, below + 10, rateOfTown)
+const inCase = [[2, 2]]
+
+export const actors = [
+  // From the Case.
+  otherBob({ on: 'glow', x: 8100, y: 640 }),
+  lid({ on: 'glow', x: 8240, y: 700, rooms: inCase, comes: { still: 16, rest: 300 } }),
+  falling({
+    id: 'tooth',
+    on: 'wheels',
+    ...great,
+    rooms: inCase,
+    comes: { rooms: inCase, when: 'hour', after: 6, once: true },
+  }),
+  menders({ on: 'wheels', x: great.x - 700, y: below - 40 }),
+  passing({ on: 'wheels', paint: tram, wide: 60, pace: 15, sits: 'stops', large: false, rooms: inCase }),
+  everyWindow(town, { on: 'town', rooms: inCase }),
+  oiler({ on: 'town', ...oiled, r: town.wheels[4].r, teeth: town.wheels[4].teeth }),
+  shyHouse({ on: 'town', x: 7990, y: below + 10 }),
+  // Whoever took the lamp from Mott's hook walks when she walks. He does not like to be followed.
+  somebody(
+    /** @type {any} */ ({
+      on: 'town',
+      x: 7600,
+      to: { x: 8330 },
+      walks: 'with',
+      sits: 'sits',
+      carries: takenLamp,
+      air: { ...airs.ember.near, rim: '#7d5138' },
+    }),
+  ),
+  cuckoos({ on: 'rods', x: 8640, y: 512 }),
+  // From the dial.
+  passing({
+    on: 'wheels above',
+    paint: tram,
+    wide: 60,
+    way: -1,
+    pace: 15,
+    sits: 'stops',
+    large: false,
+    rooms: [[2, 0], [0, 1]], // prettier-ignore
+  }),
+  everyWindow(town, { on: 'town above', rooms: [[2, 0]] }),
+  // Winter.
+  snowman({ on: 'woods', x: 6744 }),
+  snowman({ on: 'woods above', x: 8750 }),
+  // Where nothing moves.
+  leaper({ on: 'dark', x: 8960 }),
+]
+
+export const front = [
+  rolls({ id: 'rolls-hall', y: 56, rooms: [[1, 1]], comes: { after: 14, chance: 0.7, rest: 160 } }),
+  rolls({
+    id: 'rolls-case',
+    y: 1026,
+    way: -1,
+    rooms: inCase,
+    comes: { after: 20, chance: 0.5, rest: 200 },
+  }),
+  chains({ x: 7050, y: 110, at: [-14, 12], rooms: [[1, 1]] }),
+  chains({ x: 7480, y: 1130, at: [0], rooms: [[1, 4]] }),
 ]
 
 // Rock is rounded off at its edges, and there what lies behind has to go on.

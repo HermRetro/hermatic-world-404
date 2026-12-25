@@ -2,6 +2,7 @@ export const toys = [
   // Shelves at 33, 30, 27, 24 and 21, and through the ceiling into the attic.
   {
     at: [4, 1],
+    air: 'parlour',
     back: 'toys',
     dark: 0.55,
     map: `

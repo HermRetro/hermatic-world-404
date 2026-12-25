@@ -58,6 +58,7 @@ export const bottom = [
   // over it.
   {
     at: [3, 4],
+    air: 'halt',
     back: 'still',
     dark: 0.6,
     map: `
@@ -86,6 +87,7 @@ export const bottom = [
   // Then it opens, and in the hollow lies the dial of another clock.
   {
     at: [4, 4],
+    air: 'halt',
     back: 'still',
     dark: 0.25,
     map: `
@@ -114,6 +116,7 @@ export const bottom = [
   // Sand that no longer falls, and the chain down to the Still.
   {
     at: [5, 4],
+    air: 'white',
     back: 'still',
     dark: 0.45,
     map: `

@@ -2,6 +2,7 @@ export const mott = [
   // The boiler is a sleeping bear of brass. Below, the pails go down with their coal.
   {
     at: [0, 3],
+    air: 'pipes',
     back: 'soot',
     dark: 0.6,
     map: `

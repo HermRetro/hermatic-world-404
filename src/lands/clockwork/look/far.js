@@ -1,6 +1,6 @@
 import { speck } from '../../kit/paint/raster.js'
 import { rolling } from '../../kit/behind/marks.js'
-import { beaten, gear, meshed } from './gear.js'
+import { beaten, gear, meshed, toothOn } from './gear.js'
 
 // Country inside the clock. Where other lands have hills there are wheels here, as large as hills, one behind the
 // other down to a glow that must come from somewhere below. People live on the towers that carry their axles.
@@ -37,11 +37,22 @@ export function glow({ tones, high = 520, low = 200, every = 58 }) {
   }
 }
 
+// The floors of a tower and the windows on them, `[x, y, row]`.
+function* windowsOf({ x, y, r }, down) {
+  for (let v = y + 24, row = 0; v < down - 6; v += 19, row++) {
+    const wide = towerAt(r, v - y)
+    for (let u = -wide + 6; u < wide - 6; u += 11) yield [x + u, v, row]
+  }
+}
+const towerAt = (r, v) => R(12 + r * 0.1) + R(v * 0.05)
+
 const tooth = (r) => Math.max(3, R(r * 0.09))
 
 /**
  * A range of wheels. `chain` is a list of `[teeth, angle]`: each wheel lies at that angle, in degrees, from the one
- * before and fits into it. `size` is how many pixels of radius there are to a tooth. Towers carry the axles.
+ * before and fits into it. `size` is how many pixels of radius there are to a tooth. Towers carry the axles. `worn` is
+ * the number of a wheel whose teeth are set in one by one; the layer says with `lost(w, tooth)` which colours one of
+ * them has instead, or null for none at all, and with `beat(w)` how far everything has gone.
  */
 export function range({
   tones,
@@ -53,6 +64,7 @@ export function range({
   down = 420,
   lamps = 0.4,
   seed = 0,
+  worn = -1,
 }) {
   const wheels = []
   let [x, y] = start
@@ -75,7 +87,7 @@ export function range({
       teeth,
       way,
       phase,
-      show: gear({ r, teeth, tones, arms: teeth / 4 }),
+      show: gear({ r, teeth, tones, arms: teeth / 4, bare: n === worn }),
     })
     way = -way
   }
@@ -95,23 +107,23 @@ export function range({
         d(tones.rim, 0, v, long, 1)
         for (let n = u; n < long; n += 36) d(tones.shade, n, v + 3, 2, w - 5)
       }
-      for (const { x, y, r } of wheels) {
+      for (const wheel of wheels) {
         // A tower up to the axle, with floors in it, and light on some of them.
-        const w = R(12 + r * 0.1)
+        const { x, y, r } = wheel
         for (let v = y; v < down; v++) {
-          const wide = w + R((v - y) * 0.05)
+          const wide = towerAt(r, v - y)
           d(tones.shade, x - wide, v, 2 * wide)
           d(tones.body, x - wide, v, R(1.35 * wide))
           d(tones.rim, x - wide, v, 1)
         }
-        for (let v = y + 24; v < down - 6; v += 19) {
-          const wide = w + R((v - y) * 0.05)
-          if (((v - y) / 19) % 3 < 1) d(tones.rim, x - wide - 2, v - 5, 2 * wide + 3, 1)
-          for (let u = -wide + 6; u < wide - 6; u += 11) {
-            const on = speck(x + u, v, 3 + seed) < lamps * 0.5
-            d(on ? tones.lamp : tones.shade, x + u, v, 4, 7)
-            if (on) d('#fff3bb', x + u, v, 4, 2)
-          }
+        for (let v = y + 24; v < down - 6; v += 57) {
+          const wide = towerAt(r, v - y)
+          d(tones.rim, x - wide - 2, v - 5, 2 * wide + 3, 1)
+        }
+        for (const [u, v] of windowsOf(wheel, down)) {
+          const on = speck(u, v, 3 + seed) < lamps * 0.5
+          d(on ? tones.lamp : tones.shade, u, v, 4, 7)
+          if (on) d('#fff3bb', u, v, 4, 2)
         }
         yield
       }
@@ -130,14 +142,26 @@ export function range({
       disk(tones.shade, 0, 0, 1)
       yield
     },
-    live({ ctx, d }, s, layer) {
+    /** All windows of all towers, for whoever wants to light them. */
+    windows: () => wheels.flatMap((one) => [...windowsOf(one, down)]),
+    live(b, s, layer) {
+      const { ctx, d } = b
       const first = Math.floor(s.left / long) * long
-      const beat = beaten(s.w, layer.pace ?? 1)
+      const beat = layer.beat?.(s.w) ?? beaten(s.w, layer.pace ?? 1)
       for (let at = first - long; at < s.right + long; at += long)
-        for (const { x, y, r, way, phase, show } of wheels) {
+        for (const [n, { x, y, r, teeth, way, phase, show }] of wheels.entries()) {
           const [u, v, far] = [at + x, s.foot + y, r + 24]
           if (u + far < s.left || u - far > s.right || v + far < s.top || v - far > s.bottom) continue
-          show(ctx, u, v, phase + way * beat)
+          const pose = phase + way * beat
+          if (n === worn)
+            for (let k = 0; k < teeth; k++) {
+              const a = ((k + 0.5 + pose / 4) / teeth) * 2 * Math.PI
+              const [p, q] = [u + r * Math.cos(a), v + r * S(a)]
+              if (p < s.left - 24 || p > s.right + 24 || q < s.top - 24 || q > s.bottom + 24) continue
+              const own = layer.lost ? layer.lost(s.w, k) : tones
+              if (own) toothOn(b, { r, teeth }, u, v, k, pose, own)
+            }
+          show(ctx, u, v, pose)
           // The house on the axle does not turn.
           d(tones.shade, u - 9, v - 11, 18, 20)
           d(tones.body, u - 8, v - 10, 14, 18)

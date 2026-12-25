@@ -1,3 +1,4 @@
+import { hull } from '../../kit/behind/marks.js'
 import { speck, tint } from '../../kit/paint/raster.js'
 import { etched } from './etch.js'
 
@@ -15,15 +16,30 @@ export function beaten(w, pace = 1) {
   return full * 4 + Math.min(4, Math.floor(((t - full) * pace) / 0.05))
 }
 
+const tallOf = (r) => Math.max(3, Math.round(r * 0.09))
+
+/** Tooth `n` of a wheel round (x, y), for one that has lost some. It is as `gear` would have drawn it. */
+export function toothOn(b, { r, teeth }, x, y, n, pose, { body, rim }) {
+  const pitch = whole / teeth
+  const a = (n + 0.5 + pose / 4) * pitch
+  const [s, c] = [Math.sin(a), Math.cos(a)]
+  const corner = (far, side) => [x + far * c - side * s, y + far * s + side * c]
+  const [foot, tip] = [r * pitch * 0.31, r * pitch * 0.18]
+  const top = r + tallOf(r)
+  hull(b, body, [corner(r - 2, -foot), corner(top, -tip), corner(top, tip), corner(r - 2, foot)])
+  if (s < 0) b.line(rim, ...corner(top - 1, -tip), ...corner(top - 1, tip), 1)
+}
+
 /**
  * A wheel with `teeth` of them, as `show(ctx, x, y, pose)`. `tones` are `body`, `shade`, `rim` and, where nothing
- * shall be seen between its arms, `hole`. Drawn when first seen, one pose at a time.
+ * shall be seen between its arms, `hole`. A `bare` one has no teeth: `toothOn` puts them on one by one. Drawn when
+ * first seen, one pose at a time.
  */
-export function gear({ r, teeth, tones, arms = Math.max(3, teeth / 4) }) {
+export function gear({ r, teeth, tones, arms = Math.max(3, teeth / 4), bare = false }) {
   const [body, shade, rim] = [tones.body, tones.shade, tones.rim].map((one) => tint(one))
   const hole = tones.hole ? tint(tones.hole) : 0
   const pitch = whole / teeth
-  const tall = Math.max(3, Math.round(r * 0.09))
+  const tall = tallOf(r)
   const half = Math.ceil(r + tall + 1)
   const size = 2 * half + 1
   const inner = r > 20 ? r * 0.76 : 0
@@ -33,7 +49,7 @@ export function gear({ r, teeth, tones, arms = Math.max(3, teeth / 4) }) {
     etched(size, size, (i, j) => {
       const [x, y] = [i - half, j - half]
       const far = Math.hypot(x, y)
-      if (far > r + tall) return 0
+      if (far > r + (bare ? 0 : tall)) return 0
       const angle = Math.atan2(y, x) - (pose / 4) * pitch
       const lit = x * 0.5 + y < -r * 0.12
       if (far > r - 0.5) {

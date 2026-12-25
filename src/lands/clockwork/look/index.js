@@ -1,5 +1,6 @@
 import { earth, plate, timber } from '../../kit/paint/matter.js'
 import { fittings, growth } from '../../kit/paint/fittings.js'
+import { buried, taken } from './buried.js'
 import { cabinet } from './cabinet.js'
 import { chain, dropped, ice, jambs, loose } from './joinery.js'
 import { overhead } from './overhead.js'
@@ -20,6 +21,22 @@ const slowed = (x, y, _w) => {
   const far = quiet(x, y)
   return far < 1 ? [1, 2, 3, 5, 8][Math.floor(far * 5)] : Infinity
 }
+
+// Walls on which the works show.
+const works = trains({
+  walls: [
+    [40, 21, 79, 30],
+    [51, 31, 52, 35],
+    [1, 60, 39, 73],
+    [59, 63, 79, 71],
+    [24, 82, 39, 91],
+    [40, 78, 58, 93],
+    [101, 81, 135, 92],
+    [161, 66, 172, 74],
+  ],
+  but: taken,
+  pace: slowed,
+})
 
 export const look = {
   materials: {
@@ -107,19 +124,9 @@ export const look = {
       floor: dropped,
     }),
   ],
-  life: trains({
-    // Walls on which the works show.
-    walls: [
-      [40, 21, 79, 30],
-      [51, 31, 52, 35],
-      [1, 60, 39, 73],
-      [59, 63, 79, 71],
-      [24, 82, 39, 91],
-      [40, 78, 58, 93],
-      [101, 81, 135, 92],
-      [161, 66, 172, 74],
-    ],
-    pace: slowed,
-  }),
+  life(ctx, scene) {
+    buried(ctx, scene)
+    works(ctx, scene)
+  },
   water: { skin: '#d5f2ea', glint: '#68b3bf', shallow: '#2f6d80', deep: '#152a4a' },
 }

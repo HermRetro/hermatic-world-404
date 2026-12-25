@@ -3,6 +3,7 @@ export const drums = [
   // quarter 0. To the right, Mott's shelf over the ledge.
   {
     at: [1, 2],
+    air: 'parlour',
     fine: ['island'],
     dark: 0.5,
     map: `
@@ -31,6 +32,7 @@ export const drums = [
   // The other round room, columns 173 to 186, and the Fourth Room.
   {
     at: [4, 2],
+    air: 'parlour',
     fine: ['island', 'pit'],
     dark: 0.5,
     map: `

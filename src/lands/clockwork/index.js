@@ -1,8 +1,9 @@
 import { backdrop } from '../kit/behind/index.js'
-import { layers, ownAir } from './behind.js'
+import { actors, front, layers, ownAir } from './behind.js'
 import { furniture } from './furniture.js'
 import { look } from './look/index.js'
 import { panes } from './look/panes.js'
+import { music } from './music.js'
 import { drums, passages } from './passages.js'
 import { first } from './puzzles/first.js'
 import { stillness } from './quiet.js'
@@ -12,7 +13,7 @@ import { rooms } from './rooms/index.js'
 
 // A mountain that is a clock, seen from the inside. One swing of its pendulum takes four seconds, and everything
 // here does what it does on that beat, whether anybody is there or not.
-const behind = backdrop({ layers })
+const behind = backdrop({ layers, actors, front })
 
 export default {
   id: 'clockwork',
@@ -24,8 +25,9 @@ export default {
     front: behind.front,
   },
   things: [panes, furniture, passages, shed, stillness, first, second],
-  // At which quarter the Parlour stands.
-  fresh: { parlour: 1 },
+  music,
+  // At which quarter the Parlour stands, and on which visit the far wheel has lost its tooth.
+  fresh: { parlour: 1, toothAt: 0 },
   ground: (land, w) => drums.forEach((one) => one.ground(land, w)),
   start: behind.start,
   step: behind.step,

@@ -104,6 +104,13 @@ const web = still(2 * radius + 40, 2 * radius + 40, ({ d, disk, line }, w) => {
 
 /** Where the hands are, in parts of a turn, from `w.sky.clock()`. */
 const partsOf = (hour) => ({ minute: hour % 1, hour: (hour / 12) % 1 })
+// What it shows is the true hour, but for a moment after something has pushed the hand back: `slip` is in hours.
+const shownOn = (dial, w) => w.sky.clock() - (dial.slip ?? 0)
+/** A place on the minute hand, `far` from the hub, in the world. */
+export function minuteAt(dial, w, far = 130) {
+  const [u, v] = spot(partsOf(shownOn(dial, w)).minute, far)
+  return [dial.x + u, dial.y + v]
+}
 
 function hand(b, x, y, part, far, wide) {
   const [u, v] = spot(part, far)
@@ -180,7 +187,7 @@ const treadKind = {
   paint(it, b, w) {
     const [x, y] = [R(it.x), R(it.y)]
     if (it.which === 'hub') {
-      const { minute, hour } = partsOf(w.sky.clock())
+      const { minute, hour } = partsOf(shownOn(it.dial, w))
       hand(b, x, y, hour, 116, 6)
       hand(b, x, y, minute, 170, 5)
       b.disk(ink, x, y, 21)
@@ -199,7 +206,7 @@ const treadKind = {
 function goalOf(it, w) {
   const { x, y } = it.dial
   if (it.which === 'hub') return [x, y]
-  const [u, v] = spot(partsOf(w.sky.clock())[it.which], it.far)
+  const [u, v] = spot(partsOf(shownOn(it.dial, w))[it.which], it.far)
   return [x + u, y + v]
 }
 

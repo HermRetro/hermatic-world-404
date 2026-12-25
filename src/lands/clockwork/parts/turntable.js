@@ -5,6 +5,7 @@ import { carryLoad, toward } from '../../kit/parts/machinery.js'
 import { at } from '../../kit/place.js'
 import { size } from '../../kit/tiles.js'
 import { gear, meshed } from '../look/gear.js'
+import { signs } from '../texts.js'
 
 // The floor of the old engine shed. It turns under whoever walks on it, the other way of course, and then goes on
 // for a while with whoever stands on it. A row of wheels over it copies every step, and the last of them winds up
@@ -97,13 +98,34 @@ const wrapped = (a) => {
   return turn > Math.PI * 1.9 ? turn - 2 * Math.PI : turn
 }
 
+// What stands on its arms, three pixels to a letter, and how long each has to be for that.
+const words = signs.turntable.map((one) => one.toUpperCase())
+const reach = words.map((one) => 4 * one.length + 6)
+const glyphs = {
+  A: ['.#.', '#.#', '###', '#.#', '#.#'],
+  E: ['###', '#..', '##.', '#..', '###'],
+  L: ['#..', '#..', '#..', '#..', '###'],
+  O: ['###', '#.#', '#.#', '#.#', '###'],
+  S: ['###', '#..', '###', '..#', '###'],
+  T: ['###', '.#.', '.#.', '.#.', '.#.'],
+}
+/** Written round `x`. Turned away from us the letters stand closer, until they cannot be read any more. */
+function write(d, word, x, y, turned) {
+  const pitch = 4 * Math.abs(turned)
+  if (pitch < 2) return
+  for (const [n, one] of [...word].entries())
+    for (const [v, row] of (glyphs[one] ?? []).entries())
+      for (let u = 0; u < 3; u++)
+        if (row[u] === '#') d(ink, x + (n - word.length / 2) * pitch + (u * pitch) / 4, y + v)
+}
+
 // A signpost in the middle of it goes round as well. Three of its arms are of one opinion.
 function sign(it, b, x, top) {
   post(b.ctx, x, top)
   const arms = [0, 1, 2, 3].map((n) => ({ n, a: -it.angle + (n * Math.PI) / 2 + 0.35 }))
   arms.sort((one, other) => S(one.a) - S(other.a))
   for (const { n, a } of arms) {
-    const long = R(29 * C(a))
+    const long = R(reach[n] * C(a))
     const y = top - 54 + n * 9
     const [from, wide] = [Math.min(0, long), Math.abs(long)]
     if (wide < 3) continue
@@ -120,8 +142,7 @@ function sign(it, b, x, top) {
         1,
         8 - 2 * k,
       )
-    // Something has been written on it, once.
-    for (let k = 5; k < wide - 4; k += 4) b.d(ink, x + from + k, y + 3 + (k % 3), 3, 2)
+    if (near) write(b.d, words[n], x + long / 2, y + 2, C(a))
   }
 }
 

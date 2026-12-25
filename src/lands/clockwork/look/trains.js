@@ -79,11 +79,16 @@ function lay(land, fits, { every, near }) {
 }
 
 const laid = new WeakMap()
-function trainsOf(land, walls) {
+function trainsOf(land, walls, but) {
   let all = laid.get(land)
   if (all) return all
   const { cols, bits, stuff, owner } = land.sheet
-  const rock = lay(land, (i) => owner[i] >= 0 && bits[i] & solid && stuff[i] < 7, {
+  const within = (i, areas) => {
+    const [col, row] = [i % cols, Math.floor(i / cols)]
+    return areas.some(([a, b, c, d]) => col >= a && row >= b && col <= c && row <= d)
+  }
+  const ground = (i) => owner[i] >= 0 && bits[i] & solid && stuff[i] < 7 && !within(i, but)
+  const rock = lay(land, ground, {
     every: 88,
     near: crust,
   })
@@ -93,11 +98,7 @@ function trainsOf(land, walls) {
     const tones = quiet(one.x, one.y) > 0.6 ? inFrost : tonesOf[stuff[row * cols + col]]
     one.show = shown(tones ?? inRock, one)
   }
-  const inside = (i) => {
-    const [col, row] = [i % cols, Math.floor(i / cols)]
-    return walls.some(([a, b, c, d]) => col >= a && row >= b && col <= c && row <= d)
-  }
-  const wall = lay(land, (i) => !(bits[i] & (solid | hidden | veil)) && inside(i), {
+  const wall = lay(land, (i) => !(bits[i] & (solid | hidden | veil)) && within(i, walls), {
     every: 72,
     near: 2,
   })
@@ -108,12 +109,12 @@ function trainsOf(land, walls) {
 
 /**
  * Draws the wheels in the ground, and on the walls inside `walls`, `[column, row, column, row]` of the land.
- * `pace(x, y, w)` is how many seconds a tooth takes there.
- * @param {{ walls?: number[][], pace?: (x: number, y: number, w: any) => number }} [options]
+ * `but` are places in the ground where something else lies. `pace(x, y, w)` is how many seconds a tooth takes there.
+ * @param {{ walls?: number[][], but?: number[][], pace?: (x: number, y: number, w: any) => number }} [options]
  */
-export function trains({ walls = [], pace = () => 1 } = {}) {
+export function trains({ walls = [], but = [], pace = () => 1 } = {}) {
   return (ctx, { land, w, ox, oy, W, H }) => {
-    for (const one of trainsOf(land, walls)) {
+    for (const one of trainsOf(land, walls, but)) {
       const { x, y, r, way, phase, show } = one
       const far = r + tooth
       if (x + far < ox || x - far > ox + W || y + far < oy || y - far > oy + H) continue
