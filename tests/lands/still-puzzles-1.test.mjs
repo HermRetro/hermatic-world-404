@@ -502,3 +502,121 @@ test('Left alone it rolls into the gap of the belfry and holds up nothing', () =
   assert.ok(Math.abs(colOf(thing('still-1').x) - 104.5) < 0.1)
   assert.equal(world.w.target(world.h)?.label === 'Set', false)
 })
+
+// ---- played wrong, or with her hands full
+
+/** The chair of One Chair, on her head. */
+const withChair = (world) => {
+  const { w, h, run, thing } = world
+  const chair = thing('chair')
+  run('', 5)
+  w.place([[chair, h.x, h.y]])
+  w.gear.tools.carry.lift(chair)
+  run('', 40)
+  assert.equal(w.carried, chair)
+  return chair
+}
+
+test('2 and 6: With a chair on her head the hatch is still in reach', () => {
+  const world = underHatch(32)
+  const chair = withChair(world)
+  pace(world, 36, 8)
+  goTo(world, 98.5)
+  assert.ok(world.land.state.stuck, where(world))
+  press(world, 'Open')
+  assert.ok(world.w.on(world.land, 'hatch'))
+  assert.equal(world.w.carried, chair)
+})
+
+test('5: Under his slippers with a chair on her head she can give him column four', () => {
+  const world = start(33, 74, 30, { found: [sheet] })
+  const { w, h, land, run } = world
+  run('right+jump', 60, () => colOf(h.x) > 37.5)
+  run('', 80)
+  withChair(world)
+  assert.equal(sitTo(world, 5, 3000), false)
+  assert.ok(land.kept.t > 12, where(world))
+  run('', 20)
+  press(world, 'Give')
+  assert.ok(w.on(land, 'sheet'))
+  run('', 1500, () => w.paper)
+  assert.equal(w.paper?.id, 'page:still-steward')
+})
+
+test('5: Gone before he has handed over the slip, she gets it by the fire', () => {
+  const world = onTheMountain({ found: [sheet] })
+  sitTo(world, 5, 3000)
+  world.run('', 20)
+  press(world, 'Give')
+  world.run('', 10)
+  assert.equal(world.w.found.has('page:still-steward'), false)
+  const later = open('still', { x: X(121.4), y: Y(66), found: [...world.w.found], kept: { t: 38 } })
+  later.run('', 10)
+  goTo(later, 120.4)
+  later.run('', 10)
+  const it = later.thing('otis-by-the-fire')
+  assert.equal(later.w.target(later.h)?.it === it, true, where(later))
+  for (let n = 0; n < 12 && !later.w.found.has('page:still-steward'); n++) {
+    later.run('use', 1)
+    later.run('', 120)
+  }
+  assert.ok(later.w.found.has('page:still-steward'))
+})
+
+test('4: Whoever stands in the door as the ring goes by is not shut in it, and gets out on either side', () => {
+  for (const [way, side] of [
+    ['left', 134],
+    ['right', 138.4],
+  ]) {
+    const world = start(137.8, 11, 28.4, { kept: { rung: 15.5 } })
+    const { h, w, land, run } = world
+    run('', 60)
+    for (let n = 0; n < 100 && !w.on(land, 'ear'); n++) run(n % 2 ? 'right' : 'left', 4)
+    assert.ok(w.on(land, 'ear'), where(world))
+    run('', 80)
+    goTo(world, 136.5)
+    pace(world, land.kept.t + 6, 3)
+    assert.equal(w.on(land, 'ear'), false)
+    assert.ok(h.ground, where(world))
+    until(world, way, () => (way === 'left' ? colOf(h.x) < side : colOf(h.x) > side), 200)
+    assert.ok(way === 'left' ? colOf(h.x) < side : colOf(h.x) > side, where(world))
+    run('', 200)
+    assert.ok(thingShut(world), where(world))
+  }
+})
+const thingShut = ({ thing, w }) => w.boxesOf(thing('ear-door')).length > 0
+
+test('With the time held by a chair the Grandfather clanks and lets her go', () => {
+  const world = start(125.6, 66, 30, { found: ['square:still-1', 'home:still-1'] })
+  const { w, h, land, run, thing } = world
+  const chair = thing('chair')
+  run('', 5)
+  w.place([[chair, X(98.5), Y(66)]])
+  goTo(world, 127)
+  run('', 10)
+  press(world, 'Set')
+  for (let n = 0; n < 3; n++) {
+    run('up', 1)
+    run('', 300)
+  }
+  assert.ok(land.kept.t > 33 && land.kept.t < 35, where(world))
+  assert.equal(land.state.stuck?.by, chair)
+  // Back it goes, and she can let go of it.
+  run('down', 1)
+  run('', 200)
+  near(land.kept.t, 30)
+  run('use', 1)
+  run('', 5)
+  assert.equal(h.hold, null)
+})
+
+test('With reduced motion all of this is the same, only calmer', () => {
+  const world = ringAt(16)
+  world.g.world.reduced = true
+  const { land, run } = world
+  toCrank(world)
+  run('', 30)
+  const { t } = land.kept
+  run('down', 600)
+  assert.ok(t - land.kept.t < 10.1 && t - land.kept.t > 8, 'two for every second: ' + (t - land.kept.t))
+})

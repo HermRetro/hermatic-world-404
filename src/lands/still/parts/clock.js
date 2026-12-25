@@ -25,10 +25,13 @@ const kind = {
       b.d(light, x - 1, y + 8, 1, it.lift - 8)
       b.d(ink, x - 5, R(it.y) - 2, 10, 2)
     } else {
-      // A hook in the wall, and a chain.
-      b.d(ink, x - 2, y - radius - 8, 4, 4)
-      b.d(light, x - 1, y - radius - 7, 2, 1)
-      b.d(brass, x, y - radius - 5, 1, 5)
+      // A thick peg, driven into wall or rock, and a chain over it.
+      b.d(ink, x - 5, y - radius - 12, 10, 7)
+      b.d(brass, x - 4, y - radius - 11, 8, 5)
+      b.d(light, x - 4, y - radius - 11, 8, 1)
+      for (const u of [-2, 1]) b.d(ink, x + u, y - radius - 6, 1, 4)
+      b.d(light, x - 2, y - radius - 9, 4, 3)
+      b.d(ink, x - 1, y - radius - 2, 2, 2)
     }
     small(b, x, y, shown(it.land, w))
     glowing(b, it.land, w, x, y, radius)
