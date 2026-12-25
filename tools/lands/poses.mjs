@@ -3,6 +3,8 @@
 // while the thing itself is somewhere else.
 const most = 12
 const near = 24
+// Farther apart than this nothing in a land is.
+const farthest = 1e4
 const round = Math.round
 
 /** Whether a thing can carry her, stop her, be climbed or swum in. */
@@ -74,7 +76,8 @@ function standIn(it, pose) {
 
 /** A pose with what stands in for the thing: her own ground, the boxes, floors, ropes and pools for `w`. */
 function ready(it, pose) {
-  const thing = standIn(it, pose)
+  // A floor that is hers alone goes by what she does. No moment of it can stand in for that.
+  const thing = pose.floor?.about.hers ? it : standIn(it, pose)
   pose.thing = thing
   for (const one of [...pose.boxes, ...pose.pools]) one.thing = thing
   return pose
@@ -99,8 +102,12 @@ export function album(w) {
     const kept = []
     for (const one of all.get(id)) if (!kept.some((other) => alike(other, one, slack))) kept.push(one)
     slacks.set(id, slack)
-    if (kept.length > most) return thin(id, slack * 2)
-    all.set(id, kept)
+    if (kept.length > most && slack < farthest) return thin(id, slack * 2)
+    // What has another number of boxes every time is never alike, however far one looks: every so many stays.
+    all.set(
+      id,
+      kept.length > most ? kept.filter((one, n) => n % Math.ceil(kept.length / most) === 0) : kept,
+    )
   }
   return {
     all,

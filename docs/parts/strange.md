@@ -760,7 +760,11 @@ A dead channel: everything painted brighter than `cut` is noise that stays, the 
 | `drift`                 | 11       | px/s down, or `[across, down]`                                                                                     |
 | `grain`                 | 2        | px, or `[wide, high]`                                                                                              |
 | `hush`                  | 0        | 0 to 1: so much of the ground is gone from the picture. Only what lives stays to be seen. `w.quiet` is made for it |
-| `clear`                 | `[]`     | up to 8 circles `{ x, y, r }` without snow                                                                         |
+| `clear`                 | `[]`     | up to 12 circles `{ x, y, r }` and 8 plots `{ left, top, right, bottom }` without snow                             |
+| `fray`                  | 0        | px by which the edge of a plot is frayed                                                                           |
+| `shade`                 | 0        | 0 to 1: light and shade of the picture as more or fewer light grains; from `bright` on it comes out plain          |
+| `stays`                 | 0        | 0 to 1: how much of that is left in the air while the ground is hushed                                             |
+| `written`               | 1        | 0 to 1: a new picture is written from top to bottom                                                                |
 | `tones`                 | `living` | the two colours of what lives                                                                                      |
 | `air`, `ground`, `life` | blues    | colours                                                                                                            |
 
