@@ -21,6 +21,8 @@ export function prober(w, land, gear) {
   // walker.mjs puts its own in the place of these.
   const { touching, hurt, forces } = w
   const solids = land.things.filter((it) => it.kind.box)
+  // Without boxes, but it has to come to rest all the same.
+  const restless = land.things.some(({ kind }) => kind.pool || kind.floor || kind.rope)
   // Every way a solid thing has been seen, as lists of boxes. The first is how it is by itself.
   const poses = new Map()
 
@@ -88,7 +90,7 @@ export function prober(w, land, gear) {
         // Carried by nothing: only there so that the things around her are awake.
         h.ride = { land: land.id, step: () => null }
         const around = nearTo(h)
-        if (!around.length && !land.things.some((it) => it.kind.pool)) continue
+        if (!around.length && !restless) continue
         for (let n = 0; n < 600; n++) {
           step(h, idle)
           if (n > 240 && n % 12 === 0) look(around)

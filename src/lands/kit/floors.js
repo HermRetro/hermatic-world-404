@@ -7,6 +7,8 @@
 // slip   px/s along the slope: what she does with Down held, and what always slides on it
 // side   'under' for a floor that holds whoever has been turned over
 // firm   true if it never moves or goes away, so that she may be wound back to it
+//
+// `borne(it, x, w)` beside it tells tools/lands/explore.mjs the height of what sinks under her alone.
 
 /** The steepest ground she can walk on, in pixels down for every pixel along. */
 export const steepest = 1.5

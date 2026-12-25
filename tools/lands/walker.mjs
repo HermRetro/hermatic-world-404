@@ -1,6 +1,7 @@
 // Her real body, let loose on a land. From any place she can be, `tries` runs, jumps, climbs and swims
 // through walk() and tells `meet` about every square she comes to rest in. explore.mjs decides where from.
 import { fits, footingAt, crouch } from '../../src/lands/kit/body.js'
+import { ropeAt } from '../../src/lands/kit/climb.js'
 import { walk } from '../../src/lands/kit/walk.js'
 import {
   solid,
@@ -153,7 +154,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
     if (place.kind === hang) {
       h.hold = { kind: 'rope', travel: 0 }
       // On a rope she comes to its middle by herself.
-      h.x = leftOf(colOf(place.x)) + size / 2
+      h.x = ropeAt(w, Math.round(place.x), place.y - palms)?.x ?? place.x
     }
     if (place.kind === swim) h.swimming = true
     if (place.kind !== stand) return h
@@ -180,7 +181,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
     if (stings(h)) w.danger(h)
     if (hurt) return false
     brush(h)
-    if (!h.hold && !h.low && !(h.grip > 0) && plane.rope(Math.round(h.x), h.y - palms)) meet(hang, h)
+    if (!h.hold && !h.low && !(h.grip > 0) && ropeAt(w, Math.round(h.x), h.y - palms)) meet(hang, h)
     return true
   }
 
@@ -402,7 +403,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
       over(at, -1)
       over(at, 1)
       const under = plane.bitsAt(colOf(at.x), rowOf(at.y))
-      if (under & (ledge | climb)) dropThrough(at)
+      if (under & (ledge | climb) || body(at)?.ground?.kind?.floor) dropThrough(at)
       if (differs?.(at)) for (const d of [-1, 1]) lookThrough(at, d)
     },
     /** What she could do from there with the umbrella open. */
@@ -452,10 +453,19 @@ const torn = (land) => {
 
 /**
  * Every square that could hold her, if only she got there: room to stand or to crawl on something, a rope
- * or water. Asked of the ground as it is painted, because natural floors leave their squares.
+ * or water. Asked of the ground as it is painted, because natural floors leave their squares; `w.floors`
+ * are asked as well.
  */
 export function goals(w, land) {
   const { cols, rows, bits, lean } = land.sheet
+  const bent = new Set()
+  for (const it of w.floors)
+    for (let u = -it.w / 2; u < it.w / 2; u += 8) {
+      const y = it.kind.floor(it, it.x + u, w)
+      if (y === null || y === undefined) continue
+      const i = (rowOf(y - 1) - land.row0) * cols + colOf(it.x + u) - land.col0
+      bent.add(i).add(i - cols)
+    }
   const open = (c, r) => r >= 0 && r < rows && !(bits[r * cols + c] & solid)
   const list = new Uint8Array(cols * rows)
   const h = { old: false, dropping: 0 }
@@ -471,7 +481,13 @@ export function goals(w, land) {
     for (let c = 0; c < cols; c++) {
       const i = r * cols + c
       if (bits[i] & thorn || !(open(c, r) || open(c, r - 1))) continue
-      const floor = !open(c, r) || !open(c, r + 1) || lean[i] || lean[i + cols] || bits[i + cols] & ledge
+      const floor =
+        !open(c, r) ||
+        !open(c, r + 1) ||
+        lean[i] ||
+        lean[i + cols] ||
+        bits[i + cols] & ledge ||
+        bent.has(i)
       if (bits[i] & (water | climb) || (floor && holds(c, r))) list[i] = 1
     }
   return list

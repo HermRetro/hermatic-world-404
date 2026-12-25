@@ -31,6 +31,7 @@ import {
 } from '../../src/lands/kit/tiles.js'
 import { outdoors } from '../../src/lands/road/ground.js'
 import * as travel from '../../src/lands/stops/index.js'
+import { bentOf } from './bent.mjs'
 import { load, placeName, started } from './read.mjs'
 import { circles } from './check.mjs'
 import { walker, counted, goals, stand, hang, swim, palms } from './walker.mjs'
@@ -58,7 +59,6 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
 
   const signals = new Set(on)
   const probe = prober(w, land, gear)
-  const goal = goals(w, land)
   const reached = new Uint8Array(count)
   const brushed = new Uint8Array(count)
   const known = new Int32Array(count * 3).fill(-1)
@@ -90,13 +90,15 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     known[key] = nodes.length
     reached[i] = 1
     link(nodes.length)
-    const at = h.ground?.x === undefined ? null : h.ground
+    // A floor that bends stays where it is, a box may move on.
+    const at = h.ground?.x === undefined || h.ground.kind.floor ? null : h.ground
     nodes.push({
       n: nodes.length,
       i,
       kind,
       x: Math.round(h.x),
-      y: Math.round(h.y),
+      // On a rope rounding up would put her hands back into the square below, and she would climb no further.
+      y: kind === hang ? Math.floor(h.y) : Math.round(h.y),
       low: h.low,
       stage,
       ride: at,
@@ -154,6 +156,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
 
   let stages = []
   let pools = []
+  let bent = []
   let stands = new Map()
   const pushers = land.things.filter((it) => it.kind.push)
 
@@ -175,6 +178,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   function arrange() {
     const seen = probe.settle([...signals])
     pools = seen.pools
+    bent = bentOf(w, land)
     // Some signals follow from others.
     if (!shut) for (const name of seen.on) signals.add(name)
     const solids = land.things
@@ -207,6 +211,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   function changes(solids) {
     const now = new Map(pools.map((pool) => ['pool ' + pool.left + ',' + pool.top, [pool]]))
     for (const { it, rest, stops } of solids) now.set(it.id, [...rest, ...stops.flat()])
+    for (const one of bent) now.set('bent ' + one.id, [one.box])
     const placed = (list = []) => list.map((b) => [b.left, b.top, b.right, b.bottom]).join(' ')
     const marks = new Uint8Array(count)
     for (const name of new Set([...now.keys(), ...stands.keys()]))
@@ -215,14 +220,18 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     stands = now
     return marks
   }
+  // Under the umbrella she comes a long way before she lands, and a gate there is shut all the same.
+  const [aside, below] = gear.includes('umbrella') ? [1600, 1800] : [420, 900]
   const close = (b, at) =>
-    b.left < at.x + 420 && b.right > at.x - 420 && b.top < at.y + 900 && b.bottom > at.y - 260
+    b.left < at.x + aside && b.right > at.x - aside && b.top < at.y + below && b.bottom > at.y - 260
 
   function enter(one, at) {
     stage = one.n
     legs.take(one.falls)
     w.boxes = one.boxes.filter((b) => close(b, at))
     w.pools = pools
+    w.floors = bent.filter((it) => it.kind.floor && close(it.box, at))
+    w.ropes = bent.filter((it) => it.kind.rope && close(it.box, at))
     w.awake = pushers.filter((it) => Math.abs(it.x - at.x) < 700 && Math.abs(it.y - at.y) < 700)
   }
 
@@ -454,6 +463,9 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
 
   const begun = performance.now()
   arrange()
+  w.floors = bent.filter((it) => it.kind.floor)
+  w.ropes = bent.filter((it) => it.kind.rope)
+  const goal = goals(w, land)
   for (const it of land.things) {
     if (!it.kind.use && !it.kind.touch) continue
     const i = middleOf(it)

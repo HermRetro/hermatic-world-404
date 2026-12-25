@@ -362,6 +362,27 @@ test('A stop of the moles is no hindrance to finding out where she can get', () 
   assert.deepEqual(names(explore(halt)), [])
 })
 
+test('Boughs that bend and ropes that somebody hangs up are ground for the explorer as well', () => {
+  const bough = { floor: (it, x) => it.y + (x - it.x) / 20 }
+  const rope = { rope: (it, w) => (w.on(it.land, 'down') ? [it.x, it.y - it.h, it.y] : null) }
+  const high = land([{ at: [0, 0], map: map([30, 8, '#########']) }], {
+    look,
+    things: [
+      at(20, 7, { id: 'bough', kind: bough, w: 220, h: 16 }),
+      at(12, 16, { id: 'rope', kind: rope, w: 6, h: 160 }),
+    ],
+  })
+  const shelf = (options) => {
+    const { land: one, reached } = explore(high, options)
+    return [32, 20].map((col) => {
+      const { cols, rows } = one.sheet
+      return Array.from({ length: rows }, (_, r) => r).some((r) => r < 9 && reached[r * cols + col])
+    })
+  }
+  assert.deepEqual(shelf({}), [false, false])
+  assert.deepEqual(shelf({ on: ['down'] }), [true, true])
+})
+
 // ---- somebody who does not know what anything is for
 
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
