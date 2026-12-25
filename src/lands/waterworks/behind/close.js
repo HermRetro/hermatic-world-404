@@ -58,11 +58,23 @@ export const hand = (options) => ({
           [44, 76],
           [62, 80],
         ].entries()) {
-          // prettier-ignore
-          const run = R((age - 4.6) * (4 + 7 * speck(n, 1, 9)))
-          d('#a5f3ee40', x + u - 5, y + v - 3, 11, 7)
-          d('#a5f3ee50', x + u, y + v + 4, 1, run)
-          d('#d8f4ff90', x + u - 1, y + v + 4 + run, 3, 3)
+          const run = R((age - 4.6) * (1.5 + 5 * speck(n, 1, 9)))
+          const [l, top] = [x + u, y + v]
+          // The print of a finger is round, with a brighter rim below where the water gathers.
+          for (const [dy, half] of [
+            [-4, 2],
+            [-3, 4],
+            [-2, 5],
+            [2, 4],
+            [3, 2],
+          ])
+            // prettier-ignore
+            d('#a5f3ee38', l - half, top + dy, 2 * half + 1, dy === -2 ? 4 : 1)
+          d('#d8f4ff70', l - 2, top + 3, 5, 1)
+          if (run < 3) continue
+          d('#a5f3ee30', l, top + 4, 1, run)
+          d('#d8f4ff80', l - 1, top + 3 + run, 3, 2)
+          d('#d8f4ff80', l, top + 5 + run, 1, 1)
         }
       }
       if (on > 0) {

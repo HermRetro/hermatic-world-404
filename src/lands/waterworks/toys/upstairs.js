@@ -36,7 +36,7 @@ const baths = [
 
 const landing = [
   at(82, 15, duckRow()),
-  at(91, 15, label({ text: signs.lift, look: 'card', up: 8, ...wall })),
+  at(91, 15, label({ text: signs.lift, look: 'card', up: 8, when: '!lift', ...wall })),
   at(
     108,
     12,
