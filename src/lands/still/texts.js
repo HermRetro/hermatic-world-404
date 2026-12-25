@@ -9,7 +9,7 @@ export const people = {
     // At Supper as the others leave, T -4 to 0. The toast itself is silent.
     staying: "I'll finish this column, if you don't mind.",
     // T 0 to 10.5 at the head of the table.
-    tuesday: "It's Tuesday, isn't it? It feels like one.",
+    tuesday: "Tuesday, isn't it? I've only got as far as Tuesday.",
     // From T 10.5, as the sheet goes up past him. Leave the last word bare.
     column: 'Column three ends in the middle of a',
     // On the way down the Stump, before she has caught the sheet.
@@ -54,7 +54,7 @@ export const people = {
     post: 'Wednesday. There may be something for me tomorrow.',
     night: 'Do you need the light? I know this bit by heart.',
     later: [
-      'The soup was good. It was always about to be.',
+      'The soup was very good. I read the recipe twice.',
       'The two from the bridge share a pair of glasses. They sit very close.',
       'Mrs D. had a bone in her bag. She was going straight home.',
       'I have read the paper right through. Even the price.',
@@ -77,8 +77,6 @@ export const signs = {
 }
 
 export const labels = {
-  // The red egg timer on the Workshop shelf.
-  odd: ['BEETLE. DO NOT HATCH INDOORS', 'Rings when done. So can you.'],
   catTag: 'M.',
 }
 
@@ -118,8 +116,6 @@ export const papers = {
 }
 
 export const prints = {
-  // The five written cards on the Supper table. The two from the bridge have one each.
-  placeCards: ['MR O.', 'THE TWO', 'THE TWO', 'M.', 'MRS D.'],
   // Scratched in the wood of the model in the Attic.
   attic: 'It was like this when I found it.',
   // The cab at the Stop, also when the hour strikes 4:04.
@@ -127,15 +123,4 @@ export const prints = {
   // E on the empty bucket at the Lip and on the fallen bell from T 30.
   bucket: 'ting',
   fallenBell: 'tock',
-  // Wine room, left to right. Pictures only, including the toast bottle.
-  bottles: [
-    { shows: 'Rain in a bed of reeds.' },
-    { shows: 'Snow at a high window in a cog wheel.' },
-    { shows: 'Wind in the top of a tree.' },
-    { shows: 'A hare in fog.' },
-    { shows: 'Lightning above a kite.' },
-    { shows: 'Stars falling past a cliff.' },
-    { shows: 'An empty bottle with no label.' },
-    { shows: 'A pair of headphones.' },
-  ],
 }
