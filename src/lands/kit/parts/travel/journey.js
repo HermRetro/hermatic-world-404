@@ -184,10 +184,15 @@ export function drive(car, w, dt, top = car.art.fast, goal = car.way > 0 ? car.l
   const u = Math.max(0, Math.min(1, (car.s - from) / (to - from)))
   car.veil = car.trip && !car.trip.legs ? u * u * (3 - 2 * u) : 0
   car.open = 1 - car.veil
-  const beat = Math.floor(car.travel / car.art.stride)
-  if (beat !== car.beat) w.noise(car.art.run, car.x, car.y, { speed: Math.min(1, car.v / car.art.fast) })
-  car.beat = beat
+  beats(car, w, car.travel, car.v / car.art.fast)
   return there
+}
+
+// The sound of its going, once every so many pixels.
+function beats(car, w, gone, speed) {
+  const beat = Math.floor(gone / car.art.stride)
+  if (beat !== car.beat) w.noise(car.art.run, car.x, car.y, { speed: Math.min(1, Math.abs(speed)) })
+  car.beat = beat
 }
 
 function turnTo(car) {
@@ -201,6 +206,7 @@ export function stir(car, w, dt) {
   const goal = car.heading * (car.v + (car.art.pace - car.v) * car.veil)
   car.rush += Math.max(-900 * dt, Math.min(900 * dt, goal - car.rush))
   car.roll += car.rush * dt
+  if (car.veil === 1 && !car.v) beats(car, w, car.roll, car.rush / car.art.pace)
   car.jolt = Math.max(0, car.jolt - dt)
   car.art.stir?.(car, w, dt)
 }

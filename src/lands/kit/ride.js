@@ -179,7 +179,7 @@ function replan(art, it, w) {
 }
 
 // A land wakes for its rides too, however far they reach.
-function widen(land, line) {
+export function widen(land, line) {
   const a = (land.around ??= { left: land.left, top: land.top, right: land.right, bottom: land.bottom })
   a.left = Math.min(a.left, line.left)
   a.right = Math.max(a.right, line.right)

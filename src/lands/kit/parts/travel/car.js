@@ -59,7 +59,9 @@ export function carKind(art) {
     wants: (car) => (car.mode === 'waits' && !car.trip ? art.word : null),
     use: (car, w, h) => getIn(car, w, h),
     light: art.light,
-    paint: art.paint,
+    // What hides the place hides its water too, which is painted after everything that stands there.
+    paint: (car, b, w, t) => car.veil || art.paint(car, b, w, t),
+    over: (car, b, w, t) => car.veil && art.paint(car, b, w, t),
     near: art.near,
   }
 }

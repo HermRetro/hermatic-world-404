@@ -1,6 +1,6 @@
 import { look } from '../../../src/lands/burrows/look.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
-import { flagpole } from '../../../src/lands/kit/parts/travel/index.js'
+import { flagpole, moleStop } from '../../../src/lands/kit/parts/travel/index.js'
 import * as pictures from '../../../src/lands/stops/pictures.js'
 
 // Two lands far apart, and the old road: everything that travels goes from the one to the other.
@@ -36,6 +36,9 @@ export const stops = [
   ['balloon', 'home', 'travel', at(here, 20, 18), 'harbour'],
   ['balloon', 'hill', 'abroad', at(there, 20, 18), 'canopy'],
   ['balloon', 'shaft', 'abroad', at(there, 44, 34), 'burrows'],
+  ['moles', 'home', 'travel', at(here, 34, 18), 'undercroft'],
+  ['moles', 'cave', 'abroad', at(there, 16, 34), 'mines'],
+  ['moles', 'wall', 'abroad', at(there, 60, 18), 'clockwork'],
 ].map(([net, id, land, [x, y], picture, opens]) => ({
   net,
   id,
@@ -59,8 +62,12 @@ export const abroad = {
       map: valley([
         ['f', 20, 17],
         ['g', 40, 33],
+        ['m', 16, 33],
+        ['n', 60, 17],
       ]),
       things: {
+        m: moleStop({ stop: 'cave', side: -1 }),
+        n: moleStop({ stop: 'wall', side: 1 }),
         f: flagpole({ stop: 'hill', set: [4, 0], sets: 'flown' }),
         g: flagpole({ stop: 'shaft', set: [4, 0], rope: true, side: -1 }),
       },
@@ -78,8 +85,10 @@ export default {
       map: valley([
         ['f', 20, 17],
         ['c', 12, 17],
+        ['m', 34, 17],
       ]),
       things: {
+        m: moleStop({ stop: 'home', side: 1 }),
         f: flagpole({ stop: 'home', set: [4, 0] }),
         c: crate({ id: 'crate' }),
       },
