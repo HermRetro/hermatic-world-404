@@ -84,7 +84,7 @@ const kind = {
   over(it, { ctx }) {
     if (it.land.kept.house) return
     for (const [col, row, radius] of lit)
-      emit(ctx, it.x - wide / 2 + col * 16, it.y + (row - 30) * 16, radius, '#ffcc87', 0.55)
+      emit(ctx, it.x - wide / 2 + col * 16, it.y + (row - 30) * 16, radius, '#ffcc87', 0.85)
   },
 }
 

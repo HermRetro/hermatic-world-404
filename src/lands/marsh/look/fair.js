@@ -6,8 +6,8 @@ import { hull, limb } from '../../kit/behind/marks.js'
 const R = Math.round
 const S = Math.sin
 const C = Math.cos
-const [shade, body, light, rim] = ['#0a1626', '#1c3f4b', '#2c5b63', '#4a8486']
-const [plum, faded] = ['#40305a', '#5d4264']
+const [shade, body, light, rim] = ['#0a1626', '#275562', '#3d7680', '#66a6a2']
+const [plum, faded] = ['#553f76', '#7d5a80']
 const bulb = '#8fc7b4'
 
 /** A wire with dead bulbs on it that hangs through between two points. */
@@ -45,7 +45,10 @@ function dipper(b, x, y) {
     for (let w = v + 16; w < y + 180; w += 34) b.line(body, u - 7, w, u + 9, w + 30)
   }
   for (const [n, tone] of [shade, body, light].entries())
-    for (const [u, v] of way) b.d(tone, u - 2 + n, v - 2 + n, 7 - 2 * n, 7 - 2 * n)
+    for (const [i, [u, v]] of way.entries()) {
+      const [x0, y0] = way[Math.max(0, i - 1)]
+      b.line(tone, x0 - 2 + n, y0 - 2 + n, u - 2 + n, v - 2 + n, 7 - 2 * n)
+    }
   for (const [n, [u, v]] of way.entries()) if (n % 4 === 0) b.d(rim, u, v - 1, 2, 1)
   // One car has stopped at the very top and has not made up its mind.
   const [u, v] = way[22]

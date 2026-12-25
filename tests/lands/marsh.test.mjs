@@ -172,7 +172,11 @@ test('The house stands there from the moment it is let in, and lifts out whoever
   assert.ok(rope.parts.every((part) => w.here(part)))
   // Its stairs are steps of one square, so nobody who has seen them needs a jump of more than that.
   h.x = place(86, 0).x
-  for (let n = 0; n < 12 && h.y > place(0, 24).y + 2; n++) run('right+jump', 24)
+  for (let n = 0; n < 5; n++) {
+    run('right+jump', 6)
+    run('right', 14)
+    run('', 40)
+  }
   run('right', 90)
   assert.ok(h.x > place(92, 0).x && h.y <= place(0, 24).y + 2, 'she is at ' + squareOf(h))
   // And from the hall up into the attic, without any tool.
@@ -199,7 +203,9 @@ test('The lid of the well opens from below only, and stays open', () => {
   Object.assign(h, { vy: 0 })
   run('up', 900, () => w.on(land, 'well'))
   assert.ok(w.on(land, 'well'), 'she is at ' + squareOf(h))
-  run('up+right+jump', 60)
+  // She hangs under the lid until it has swung out of the way.
+  run('up', 80)
+  run('up+right+jump', 20)
   run('right', 60)
   assert.ok(h.y <= place(0, 28).y + 2 && !!h.ground, 'she is at ' + squareOf(h))
 })

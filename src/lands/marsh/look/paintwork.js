@@ -12,10 +12,9 @@ const cloth = [
   ['#9f514b', '#c57351', '#694459'],
   ['#c9ab8a', '#e2c79a', '#8d6f74'],
 ]
-/** Half the width of each ring in pixels, from the top one down; they are one square high. */
-const rings = [40, 72, 104, 136]
 
-export function tiers(b, x, y) {
+// `rings` is half the width of each in pixels, from the top one down; they are one square high.
+const tent = (rings) => (b, x, y) => {
   for (const [n, half] of rings.entries()) {
     const from = y + n * 16
     for (let u = -half; u < half; u++) {
@@ -32,7 +31,7 @@ export function tiers(b, x, y) {
     b.d(ink, x + half, from, 1, 16)
   }
   // Under the lowest one a fringe hangs all the way round, and a knob sits on top.
-  const [half, foot] = [rings[3], y + 64]
+  const [half, foot] = [rings.at(-1), y + 16 * rings.length]
   for (let u = -half; u < half; u++) {
     const deep = 5 + R(5 * Math.abs(S((u * Math.PI) / 17)))
     b.d(ink, x + u, foot, 1, deep + 1)
@@ -46,6 +45,9 @@ export function tiers(b, x, y) {
   b.disk('#ffcc87', x - 1, y - 18, 3)
   b.d('#fff3bb', x - 3, y - 20, 2, 2)
 }
+export const tiers = tent([40, 72, 104, 136])
+/** The cabin at the bottom of the lake was sewn from the same cloth. */
+export const cabinRoof = tent([56, 88])
 
 // ---- the mouth of the ghost train: a face of boards on top of the hill, whose mouth is the hole in it
 

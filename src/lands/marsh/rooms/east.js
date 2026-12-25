@@ -2,6 +2,8 @@ export const east = [
   // A dry mill: a door from the high channel, two boards, a loft with a window west.
   {
     at: [6, 0],
+    // The mill stands on its posts.
+    fine: ['island 20,11', 'island 21,14'],
     name: 'the mill loft',
     map: `
       ::::::::::::::::::::::::::::::::::::::::
@@ -29,6 +31,8 @@ export const east = [
   // The mound, the fire, the moles, and a mill the road runs under.
   {
     at: [6, 1],
+    // The mill stands on its posts.
+    fine: ['island 30,1'],
     name: "Osa's yard",
     map: `
       :::::::::::::::::::::=..............::::
@@ -84,6 +88,8 @@ export const east = [
   // Shelves of fungus up to the canopy, and a niche with a window: the quiet room.
   {
     at: [7, 0],
+    // A piece of bark that the painted wall of the trunk holds.
+    fine: ['island 6,15'],
     name: 'the hollow trunk',
     map: `
       ::::::@@@@....@@@@::::::::::::::::::::::
@@ -220,6 +226,8 @@ export const east = [
   // Daylight at one end and amber at the other.
   {
     at: [8, 2],
+    // The hares have nailed a bracket under their ledge.
+    fine: ['boards 17,9'],
     name: "the hares' shaft",
     dark: 0.55,
     map: `

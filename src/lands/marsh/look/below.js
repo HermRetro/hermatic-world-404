@@ -82,10 +82,10 @@ beds.along = 5
 beds.across = 1
 
 /** Rails on the floor of the ghost train. They stop at the edge of the drop, and go on where one lands. */
-export function rails(b, s) {
+export function rails(b, s, k) {
   const [col, row] = [(s.x - 8 - left) / 16, (s.y - top) / 16]
   const inside = (col > 113 && col < 138 && row < 45) || (col > 109 && col < 138 && row > 54)
-  if (row < 28 || !inside || s.open(0, 0) || !s.open(0, -1)) return
+  if (s.is(0, -1, k.air) || row < 28 || !inside || s.open(0, 0) || !s.open(0, -1)) return
   if (col === 137 && row < 45) return
   for (let u = 0; u < 16; u++) {
     const y = s.floor(u)

@@ -4,7 +4,7 @@ import { below } from './below.js'
 import { pile } from './boards.js'
 import { buried } from './buried.js'
 import { fair } from './fair.js'
-import { mouth, nest, tiers } from './paintwork.js'
+import { cabinRoof, mouth, nest, tiers } from './paintwork.js'
 
 // What carries the heavy things over open ground and water: legs, poles and one dead tree. None of it is in
 // the way, she walks past in front of it. Columns and rows of the land; a stand is painted from the square it
@@ -138,6 +138,7 @@ const stands = [
   { at: [286, 18], draw: edges },
   { at: [70, 19], draw: twisted },
   { at: [70, 15], draw: tiers },
+  { at: [217, 46], draw: cabinRoof },
   { at: [223, 12], draw: deadTree },
   { at: [223, 9], draw: (b, x, y) => nest(b, x - 8, y) },
   { at: [145, 19], draw: frame },

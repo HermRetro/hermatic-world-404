@@ -11,7 +11,7 @@ const rock = backing({ tones: ['#0c1526', '#101d30', '#15293b', '#1b3646'] })
 const wood = backing({ tones: ['#231d30', '#2b2436', '#352c3b', '#3f3541'], reach: 26 })
 
 // Black water has nothing behind it, only less light the deeper one looks.
-const depths = ['#1c3d49', '#17323f', '#132837', '#0f1f30', '#0c182a', '#0a1324'].map((one) => tint(one))
+const depths = ['#1c3d49', '#17323f', '#132837', '#0f1f30', '#0d1b2e', '#0c1729'].map((one) => tint(one))
 const water = {
   tone(x, y) {
     const down = (y - 164) / 74 + (drift(x * 0.011, y * 0.03, 23) - 0.5) * 1.5

@@ -31,6 +31,8 @@ export const lake = [
   // An island with a fire, a hill with a mouth, and a frame that has lost its bell.
   {
     at: [3, 1],
+    // The landings are nailed to the piles of the pier.
+    fine: ['boards 27,10', 'boards 32,10'],
     name: 'the halt',
     map: `
       ::::::::::::::::::::::::::::::::::::::::
@@ -58,6 +60,8 @@ export const lake = [
   // Down through the throat, down the drop, and east along the hall to the lift.
   {
     at: [3, 2],
+    // The bed of the lake: she swims up from it.
+    fine: ['pit 24,5'],
     name: 'the ghost train',
     dark: 0.8,
     map: `
@@ -113,6 +117,8 @@ export const lake = [
   // The western half of the lake: boards, the arch through the Needle, a gap of eight.
   {
     at: [4, 1],
+    // The Needle goes on through the open water; the landings are nailed to the piles.
+    fine: ['island 14,8', 'boards 11,10', 'boards 34,10'],
     name: 'the long water',
     dark: below,
     map: `
@@ -169,6 +175,8 @@ export const lake = [
   // A bowl of branches, fourteen squares wide.
   {
     at: [5, 0],
+    // The dead tree carries the nest.
+    fine: ['island 16,8'],
     name: 'the nest',
     map: `
       ::::::::::::::::::::::::::::::::::::::::
@@ -196,6 +204,8 @@ export const lake = [
   // The eastern half of the lake, and the steps of its bed up to the yard.
   {
     at: [5, 1],
+    // The landings are nailed to the piles of the pier.
+    fine: ['boards 4,10', 'boards 26,10'],
     name: 'the long pier',
     dark: below,
     map: `
@@ -224,6 +234,8 @@ export const lake = [
   // The foot of the drowned Wheel, the ticket cabin, and the way in between the roots.
   {
     at: [5, 2],
+    // The ticket cabin stands on its stilts.
+    fine: ['island 14,6'],
     name: 'the wheel below',
     dark: below,
     map: `
