@@ -455,6 +455,8 @@ test('Pictures are written without a browser', () => {
 })
 
 test('Every land and the whole world can be drawn', () => {
+  // Also one with rock that another land answers for.
+  planOf(land([{ at: [0, 0], map: map([0, 0, '*']) }]), { scale: 4 })
   const plan = planOf(bench, { scale: 4 })
   assert.deepEqual([plan.width, plan.height], [2 * 160 + 28, 160 + 28])
   assert.ok(worldPlan(written, { scale: 1 }).width > 500)
