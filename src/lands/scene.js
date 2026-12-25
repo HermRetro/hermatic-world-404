@@ -216,7 +216,7 @@ export function landView() {
       wrong(ctx, g, view, scenes, things)
       // A little of the room answers her wherever she is.
       lights = [{ x: g.hero.x - ox, y: g.hero.y - 18 - oy, radius: 40, power: 0.5 }, ...shining(ctx)]
-      if (w.dark > 0.02) night(ctx, lights, w.dark)
+      if (w.dark > 0.02) night(ctx, lights, w.dark, w.landOf(g.hero.x, g.hero.y - 10)?.look?.dark)
       ctx.save()
       ctx.translate(-ox, -oy)
       w.gear.shine(b, t, ctx)
