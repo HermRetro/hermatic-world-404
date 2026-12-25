@@ -146,7 +146,7 @@ export function worldMap(g, cv, look) {
 
   for (const [x, y] of unknown) dot('#ffcc87', X(x) - 1, Y(y) - 1, 3, 3)
   const waiting = [...noticed(w)]
-  for (const sort of ['left', 'stop', 'fire'])
+  for (const sort of ['bar', 'left', 'stop', 'fire'])
     for (const one of waiting)
       if (one.sort === sort)
         signs[sort](dot, X(one.x), Y(one.y), far, w.rest?.x === one.x && w.rest?.y === one.y)
