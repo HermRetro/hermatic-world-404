@@ -655,6 +655,16 @@ test('She swims on under a roof that leaves her just enough water', () => {
   assert.deepEqual(dry, [])
 })
 
+test('She swims up from the bottom of a well', () => {
+  const well = map(...Array.from({ length: 13 }, (_, n) => [10, n + 5, '~~'])).split('\n')
+  for (let r = 3; r < 18; r++) well[r] = '#'.repeat(10) + well[r].slice(10, 12) + '#'.repeat(28)
+  const { reached } = explore(land([{ at: [0, 0], map: well.join('\n') }]), {
+    from: [80000 + 11 * 16 + 8, 6404 + 18 * 16],
+  })
+  const dry = Array.from({ length: 13 }, (_, n) => n + 5).filter((r) => !reached[r * 40 + 11])
+  assert.deepEqual(dry, [])
+})
+
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
   const trap = {
     paint() {},
