@@ -1,43 +1,50 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { cream } from '../../../../art/brush.js'
-import { boxFits, shove } from '../../boxes.js'
+import { sense } from '../../body.js'
+import { boxFits, footOf, shove } from '../../boxes.js'
+import { bends, carries, footing, gapToFloor, hold, lean } from './ground.js'
 
 const R = Math.round
 const fastest = 460
 const gravity = 900
+// A floor that rises faster than this throws what lies on it, and one that sinks faster leaves it behind.
+const swift = 360
+const highest = 540
 
-const span = (it) => [it.x - it.w / 2, it.y - it.h, it.x + it.w / 2, it.y]
-const free = (w, it) => boxFits(w, it, ...span(it))
-
-// What carries it: another thing, the ground, or null for nothing.
-const soil = { kind: 'ground' }
-function footing(w, it) {
-  const [left, , right, y] = span(it)
-  for (const b of w.boxes)
-    if (b.thing !== it && b.top === y && b.left < right && b.right > left) return b.thing ?? soil
-  for (const x of [left + 1, it.x, right - 1]) if (w.plane.boards(x, y)) return soil
-  return boxFits(w, it, left, y, right, y + 1) ? null : soil
-}
+const free = (w, it) => boxFits(w, it, it.x - it.w / 2, it.y - it.h, it.x + it.w / 2, it.y)
 
 // Should something close around it, it comes out at the nearest gap, upwards first.
 function loosen(w, it, reach = 64) {
   const { x, y } = it
+  const up = -sense(it)
   for (let n = 1; n <= reach; n++) {
     for (const [i, j] of [
-      [0, -n],
-      [-n, 0],
-      [n, 0],
-      [-n, -n],
-      [n, -n],
-      [0, n],
+      [0, up],
+      [-1, 0],
+      [1, 0],
+      [-1, up],
+      [1, up],
+      [0, -up],
     ]) {
-      it.x = x + i
-      it.y = y + j
-      if (free(w, it)) return
+      it.x = x + i * n
+      it.y = y + j * n
+      if (!free(w, it)) continue
+      it.slipX = (it.slipX ?? 0) + x - it.x
+      it.slipY = (it.slipY ?? 0) + y - it.y
+      // Known at once, or the next one looks for room in the same gap.
+      for (const box of w.boxes) {
+        if (box.thing !== it) continue
+        box.left += it.x - x
+        box.right += it.x - x
+        box.top += it.y - y
+        box.bottom += it.y - y
+      }
+      return true
     }
   }
   it.x = x
   it.y = y
+  return false
 }
 
 // One move, with whoever stands on it. Being held up by her counts as a bump.
@@ -51,52 +58,96 @@ function move(w, it, dx, dy) {
   return w.glide(it, ...to) ? hit : { hitX: true, hitY: true }
 }
 
-// The ground under its two lower corners, to lean on a slope instead of
-// standing on one toe. Past an edge it stays level.
-function lean(w, it) {
-  const at = (x) => {
-    for (let n = 0; n <= 14; n++) if (w.plane.filled(x, it.y + n, it.y + n + 1)) return n
-    return null
+// What rolls gets over a pixel or two in its way.
+function climb(w, it, dx) {
+  const up = -sense(it)
+  for (const n of [1, 2]) {
+    const x = it.x + Math.sign(dx)
+    const y = it.y + up * n
+    if (!boxFits(w, it, x - it.w / 2, y - it.h, x + it.w / 2, y)) continue
+    const { hitY } = move(w, it, 0, up * n)
+    return !hitY && !move(w, it, Math.sign(dx), 0).hitX
   }
-  const a = it.under === soil ? at(it.x - it.w / 2 + 1) : null
-  const b = a === null ? null : at(it.x + it.w / 2 - 2)
-  const level = b === null || Math.abs(a - b) < 2
-  it.leanA = level ? 0 : a
-  it.leanB = level ? 0 : b
+  return false
 }
-export const sunk = (it) => R(((it.leanA ?? 0) + (it.leanB ?? 0)) / 2)
 
-// Lifts, plates and other loads, as opposed to plain ground.
-export const carries = (under) => !!under && under !== soil && !under.gone
-export const seatOn = (it, under) => [R(under.x) + it.seatX, R(under.y) + it.seatY]
+// Sliding down a slope it stays on the ground instead of hopping from pixel to pixel.
+function press(w, it, reach) {
+  const s = sense(it)
+  const { y } = it
+  for (let n = 0; n <= reach; n++) {
+    it.y = y + s * n
+    if (!free(w, it)) break
+    if (!footing(w, it)) continue
+    it.y = y
+    if (n) move(w, it, 0, s * n)
+    return
+  }
+  it.y = y
+}
+
+// Goes where the thing under it went.
+function follow(w, it, under, dt) {
+  const x = R(under.x) + it.seatX
+  if (bends(under)) return bend(w, it, under, x, dt)
+  const y = R(under.y) + it.seatY
+  // What it lay on went on its way while nobody was near.
+  if (Math.abs(x - it.x) + Math.abs(y - it.y) > 24) Object.assign(it, { x, y })
+  else if (x !== it.x || y !== it.y) move(w, it, x - it.x, y - it.y)
+}
+
+// The same on a floor that has another height every moment.
+function bend(w, it, under, x, dt) {
+  const s = sense(it)
+  const y = under.kind.floor(under, x, w)
+  if (y === null || y === undefined) return void (it.under = null)
+  const way = (it.floorY - y) * s
+  const gap = R(y) - footOf(it)
+  if (Math.abs(way) > 24) {
+    it.heave = 0
+    Object.assign(it, { x, y: it.y + gap })
+    return
+  }
+  const rise = way / dt
+  if (it.heave > swift && rise < it.heave - gravity * dt) {
+    // It was going up faster than the floor does now, and goes on.
+    it.vy = -s * Math.min(highest, it.heave)
+    it.heave = 0
+    it.under = null
+    return
+  }
+  it.heave = rise
+  if (rise < -swift) it.under = null
+  else move(w, it, x - it.x, gap)
+}
 
 function drift(w, it, level, dt) {
-  const deep = it.y - level
+  const s = sense(it)
+  let down = it.vy * s
   if (it.kind.floats) {
     // Half in the water, and a little deeper with somebody on it.
     const draft = it.h * 0.55 + Math.min(4, 3 * w.load(it))
-    it.vy += (clamp((draft - deep) * 7, -110, 90) - it.vy) * Math.min(1, dt * 7)
-  } else it.vy += (58 - it.vy) * Math.min(1, dt * 9)
+    const deep = (footOf(it) - level) * s
+    down += (clamp((draft - deep) * 7, -110, 90) - down) * Math.min(1, dt * 7)
+  } else down += (58 - down) * Math.min(1, dt * 9)
+  it.vy = down * s
   it.vx -= it.vx * Math.min(1, dt * 1.6)
 }
 
-function slide(it, dt) {
-  const slope = ((it.leanB ?? 0) - (it.leanA ?? 0)) / it.w
-  const { rolls } = it.kind
-  if (Math.abs(slope) > (rolls ? 0.14 : 0.62)) {
-    const goal = Math.sign(slope) * (rolls ? 130 : 46)
+function slide(w, it, dt) {
+  const slope = (((it.leanB ?? 0) - (it.leanA ?? 0)) / it.w) * sense(it)
+  const { from, pace, brake } = hold(w, it)
+  if (Math.abs(slope) > from) {
+    const goal = Math.sign(slope) * pace
     it.vx += clamp(goal - it.vx, -300 * dt, 300 * dt)
-  } else {
-    const rub = (rolls ? 90 : 620) * dt
-    it.vx -= clamp(it.vx, -rub, rub)
-  }
+  } else it.vx -= clamp(it.vx, -brake * dt, brake * dt)
 }
 
 function splash(w, it) {
   w.call('splash', it.x, it.y, it, 160 + 40 * it.weight)
   w.puff({
     x: it.x,
-    y: it.y - 2,
+    y: footOf(it) - 2 * sense(it),
     vy: -70,
     spread: 34,
     wide: it.w / 2,
@@ -112,7 +163,15 @@ function strike(w, it, speed) {
   if (speed < 110) return
   if (it.kind.breaks && speed > 285) return shatter(w, it)
   w.call('thud', it.x, it.y - it.h / 2, it, 110 + speed * 0.45)
-  w.puff({ x: it.x, y: it.y - 1, vy: -14, spread: 20, wide: it.w / 2, count: 3 + 2 * it.weight })
+  const s = sense(it)
+  w.puff({
+    x: it.x,
+    y: footOf(it) - s,
+    vy: -14 * s,
+    spread: 20,
+    wide: it.w / 2,
+    count: 3 + 2 * it.weight,
+  })
 }
 
 function shatter(w, it) {
@@ -133,57 +192,103 @@ function shatter(w, it) {
   if (it.holds) it.spilled = w.add(it.land, { ...it.holds, x: it.x, y: it.y })
 }
 
+// It has come down on something, or on her.
+function comeDown(w, it, speed, on) {
+  // The little hop after a fall is part of it.
+  const again = it.hopped && speed < 160
+  it.hopped = speed > 210
+  it.vy = it.hopped ? -it.vy * 0.2 : 0
+  const gently = it.gently && speed < 200
+  it.gently = false
+  if (again || gently) return
+  if (carries(on)) on.kind.landed?.(on, w, it, speed)
+  strike(w, it, speed)
+}
+
+// It has struck something overhead.
+function knock(w, it, speed) {
+  it.vy = 0
+  const s = sense(it)
+  const head = s > 0 ? it.y - it.h : it.y
+  const on = w.boxes.find(
+    (b) =>
+      !b.ledge &&
+      b.thing !== it &&
+      (s > 0 ? b.bottom : b.top) === head &&
+      b.left < it.x + it.w / 2 &&
+      b.right > it.x - it.w / 2,
+  )
+  if (on?.thing) on.thing.kind.bumped?.(on.thing, w, it, speed)
+}
+
+// Falling, floating and sliding, before it has moved. Answers whether something carries it.
+function drive(w, it, dt) {
+  const s = sense(it)
+  const level = w.levelAt(R(it.x), footOf(it) - s, s, it.era === 'then')
+  if (level !== null && !it.wet && it.vy * s > 90) splash(w, it)
+  it.wet = level !== null
+  // Between two skins of water, where down meets down, what is heavy comes to rest.
+  if (it.midway && it.wet) {
+    it.vy = it.restY = 0
+    it.vx -= it.vx * Math.min(1, dt * 6)
+    return true
+  }
+  it.midway = false
+  if (it.wet) drift(w, it, level, dt)
+  const held = it.vy * s >= 0 && !!footing(w, it) && !(it.wet && it.kind.floats)
+  if (held) {
+    it.vy = it.restY = 0
+    if (!it.wet) slide(w, it, dt)
+  } else if (!it.wet) it.vy = s * Math.min(fastest, it.vy * s + gravity * dt)
+  return held
+}
+
 /**
- * One step of falling, floating, sliding and riding along. Give any thing with
- * `x, y, w, h`, `weight` and a `kind` to it and it behaves like a load.
+ * One step of falling, floating, sliding and riding along. Give any thing with `x, y, w, h`, `weight` and
+ * a `kind` to it and it behaves like a load. With `it.turned` it does all that upwards.
+ * Its kind may say what happens when no room at all is left for it: `buried(it, w)`.
  */
 export function tumble(it, w, dt) {
   it.vx ??= 0
   it.vy ??= 0
   const { under } = it
-  if (carries(under)) {
-    const [x, y] = seatOn(it, under)
-    // What it lay on went on its way while nobody was near.
-    if (Math.abs(x - it.x) + Math.abs(y - it.y) > 24) Object.assign(it, { x, y })
-    else if (x !== it.x || y !== it.y) move(w, it, x - it.x, y - it.y)
-  }
-  if (!free(w, it)) loosen(w, it)
+  if (carries(under)) follow(w, it, under, dt)
+  if (!free(w, it) && !loosen(w, it)) return void it.kind.buried?.(it, w)
 
-  const level = w.levelAt(it.x, it.y - 1)
-  if (level !== null && !it.wet && it.vy > 90) splash(w, it)
-  it.wet = level !== null
-  if (it.wet) drift(w, it, level, dt)
-  const held = it.vy >= 0 ? footing(w, it) : null
-  if (held && !(it.wet && it.kind.floats)) {
-    it.vy = it.restY = 0
-    if (!it.wet) slide(it, dt)
-  } else if (!it.wet) it.vy = Math.min(fastest, it.vy + gravity * dt)
-
+  const s = sense(it)
+  const held = drive(w, it, dt)
   const { vx, vy, x, y } = it
-  const { hitX, hitY } = vx || vy ? move(w, it, vx * dt, vy * dt) : {}
-  if (hitX) {
+  const ways = [vx * dt, vy * dt]
+  const { hitX, hitY } = vx || vy ? move(w, it, ...ways) : {}
+  if (hitX && !(it.kind.rolls && held && climb(w, it, vx))) {
     it.vx = Math.abs(vx) > 60 ? -vx * 0.28 : 0
     if (Math.abs(vx) > 60) strike(w, it, Math.hypot(vx, vy))
   }
-  if (hitY) {
-    if (vy > 0 && !it.broken) strike(w, it, vy)
-    it.vy = vy > 210 ? -vy * 0.2 : 0
+  const down = vy * s
+  if (hitY && down < 0) knock(w, it, -down)
+  if (down >= 0 && w.floors.length && !it.midway) {
+    const gap = gapToFloor(w, it, it.under)
+    if (gap) move(w, it, 0, gap * s)
   }
-  const now = it.vy >= 0 ? footing(w, it) : null
-  if (now !== under || it.x !== x || it.y !== y) {
-    it.under = now
-    lean(w, it)
+  if (held && it.x !== x && !it.midway) press(w, it, Math.abs(it.x - x) + 1)
+  const now = it.vy * s >= 0 ? footing(w, it) : null
+  if (down > 0 && (hitY || now) && !it.broken) {
+    // What floats may touch the bottom all the time, which is no landing.
+    if (now && now === under) it.vy = 0
+    else comeDown(w, it, down, now)
   }
-  if (carries(now)) {
-    it.seatX = it.x - R(now.x)
-    it.seatY = it.y - R(now.y)
-  }
+  rest(w, it, it.vy * s < 0 ? null : now, it.x !== x || it.y !== y)
 }
 
-// What is round starts to roll when she walks into it.
-export function roll(it, w, dt) {
-  const h = w.hero
-  if (!h.against || !h.ground || h.ground === it || Math.abs(h.y - it.y) > it.h - 4) return
-  const ahead = (it.x - h.x) * h.against
-  if (ahead > 0 && ahead < it.w / 2 + 11 && it.vx * h.against < 150) it.vx += h.against * 700 * dt
+function rest(w, it, on, moved) {
+  const fresh = on !== it.under
+  if (fresh || moved || bends(on)) {
+    it.under = on
+    lean(w, it)
+  }
+  if (!carries(on)) return
+  it.seatX = it.x - R(on.x)
+  it.seatY = it.y - R(on.y)
+  if (bends(on)) it.floorY = on.kind.floor(on, it.x, w)
+  if (fresh) it.heave = 0
 }

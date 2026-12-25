@@ -1,7 +1,7 @@
 import { createWorld } from './kit/world.js'
 import { camps, regionAt } from '../trails/atlas.js'
 import { stopsAt } from './fires.js'
-import { landsNear } from './places.js'
+import { lands as built, landsNear } from './places.js'
 import road from './road/index.js'
 import { outdoors } from './road/ground.js'
 import { nameFires } from './road/hearths.js'
@@ -53,6 +53,11 @@ export const unwritten = (w) => w.unwritten()
 /** Whether she sits where the hours can be let go by with Up, for the buttons on a phone. */
 export const canWait = (g) => !!g.wild && g.hero.sit > 0 && g.wild.sky.restful(g.hero)
 
+// Those around her, and those far away of which something hangs here.
+const needed = (w, x, y) => [
+  ...new Set([...landsNear(x, y, early.x, early.y), ...built.filter(({ id }) => w.wanted.has(id))]),
+]
+
 /**
  * Raises the lands around her once their rooms have arrived, and lets the time outside go on, wherever she is.
  * What has not arrived yet stands in `w.missing`.
@@ -66,7 +71,7 @@ export function near(g, packOf) {
   const still = last && Math.abs(x - last.x) < 64 && Math.abs(y - last.y) < 64
   if (still && !w.missing.length) return
   w.surveyed = { x, y }
-  w.missing = landsNear(x, y, early.x, early.y).filter(({ id }) => {
+  w.missing = needed(w, x, y).filter(({ id }) => {
     if (w.lands.has(id)) return false
     const pack = packOf(id)
     if (pack) w.raise(pack.default)

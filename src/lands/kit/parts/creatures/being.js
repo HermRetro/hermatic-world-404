@@ -1,5 +1,6 @@
 import { speck } from '../../paint/raster.js'
 import { drop } from './mouths.js'
+import { upended } from '../loads/side.js'
 
 // What all animals share: a clock of their own, ears, a little fear and the sense
 // of how near she is and how she moves. Each animal only says what it does with it.
@@ -9,6 +10,8 @@ import { drop } from './mouths.js'
 //   dye     other colours, by the letters its drawings are written in
 //   range   how far it strays from home, in pixels
 //   tune    the name of the one tune it answers; without it, any tune will do
+//   turned  it lives on the ceiling: it falls upwards and is drawn standing on its head. A kind that
+//           draws that itself says `turns: true`
 /** What frightens everybody. */
 export const startling = new Set(['thud', 'crack', 'roar', 'pop'])
 
@@ -27,6 +30,13 @@ export function being(name, hooks) {
       typeof does === 'function' && hook !== 'seat'
         ? (it, ...more) => (it.away ? null : does(it, ...more))
         : does
+  if (!rest.turns)
+    for (const hook of ['paint', 'over', 'near']) {
+      const draw = kind[hook]
+      if (!draw) continue
+      kind[hook] = (it, b, w, t) =>
+        it.turned ? upended(it, b, () => draw(it, b, w, t)) : draw(it, b, w, t)
+    }
   kind.start = (it, w) => {
     it.seed = seedOf(it.id)
     it.clock = 0
@@ -35,6 +45,9 @@ export function being(name, hooks) {
     it.fear = 0
     it.vx = it.vy = 0
     it.under = null
+    it.upwards ??= !!it.turned
+    it.turned = it.upwards
+    if (it.turned && it.hang) it.y = it.homeY + it.h
     // Whatever it had in its mouth stays where it was. Nothing is held by a game that was just loaded.
     drop(w, it)
     it.has = null

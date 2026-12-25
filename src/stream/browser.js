@@ -79,6 +79,7 @@ export function prepare(g, width) {
   const farther = g.trail || g.land || Math.abs(x - spawnX) > 240
   if (farther && !pack('lands')) return stream.require(['lands'])
   for (const { id } of landsNear(x, y, 1500, 1000)) approach(id)
+  for (const id of g.wild?.wanted ?? []) approach(id)
   // Neither a room nor a wall of it may be missing once it can be seen.
   const seen = landsNear(x, y, width / 2 + 60, 260).filter(({ id }) => !pack(id))
   if (seen.length) return stream.require(seen.map(({ id }) => id))

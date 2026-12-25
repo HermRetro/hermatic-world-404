@@ -4,6 +4,7 @@ import { walk, footingAt, sense } from './body.js'
 import { rewind, remember } from './rewind.js'
 import { createGear } from './gear/index.js'
 import { bits } from './bits.js'
+import { gatherStrays } from './parts/loads/strays.js'
 import { changes } from './world/changes.js'
 import { kept } from './world/kept.js'
 import { light, dusk } from './world/light.js'
@@ -12,6 +13,7 @@ import { reach } from './world/reach.js'
 import { signals } from './world/signals.js'
 import { sky } from './world/sky.js'
 import { things } from './world/things.js'
+import { turning } from './world/turning.js'
 import { veils, unveil } from './world/veils.js'
 import { water } from './world/water.js'
 import { words, leaf } from './world/words.js'
@@ -24,6 +26,8 @@ export function createWorld(outside) {
   const w = {
     plane: null,
     lands: new Map(),
+    // Lands that are needed although she is far away, because something of theirs hangs here.
+    wanted: new Set(),
     // Everything found, opened or mended for good, by name.
     found: new Set(),
     // Rooms she has stood in, for the map.
@@ -55,7 +59,7 @@ export function createWorld(outside) {
     reduced: false,
   }
   w.plane = plane(w, outside)
-  const parts = [kept, things, signals, words, water, light, moving, reach, veils, changes, sky]
+  const parts = [kept, things, signals, words, water, light, moving, turning, reach, veils, changes, sky]
   for (const part of parts) part(w)
 
   w.gear = createGear(w)
@@ -158,6 +162,7 @@ export function createWorld(outside) {
     for (const it of w.awake)
       if (it.kind.touch && it !== w.carried && w.here(it) && w.touching(it, h, it.margin ?? 0))
         it.kind.touch(it, w, h)
+    gatherStrays(w, h)
     w.danger(h)
     unveil(w, h)
     dusk(w, h, dt)
