@@ -1,10 +1,16 @@
 import { fits, shiftX, shiftY } from '../body.js'
+import { together } from './together.js'
 
 /** What rests on what, and how a box takes along whatever stands on it. */
 export function moving(w) {
-  /** What rests on a thing: herself counts one, a crate counts its own weight. */
+  const alongside = together(w)
+
+  /** How much she weighs with what she carries: one, unless something lifts her. */
+  w.burden = () => (w.hero?.weight?.() ?? 1) + (w.carried?.weight ?? 0)
+
+  /** What rests on a thing: herself, a crate its own weight. */
   w.load = (it) => {
-    let sum = w.hero?.ground === it ? 1 + (w.carried?.weight ?? 0) : 0
+    let sum = w.hero?.ground === it ? w.burden() : 0
     for (const other of w.awake) if (other.under === it) sum += (other.weight ?? 1) + w.load(other)
     return sum
   }
@@ -34,9 +40,13 @@ export function moving(w) {
 
   /**
    * Moves a box to a new place and takes along whoever stands on it.
-   * Returns false and stays where it was if that would squeeze her.
+   * Returns false and stays where it was if that would squeeze her. With a list, `[[a, x, y], [b, x, y]]`,
+   * all of them go or none does, and rock, loads and other solid things count as well: see `together.js`.
+   * Pieces always move that way.
    */
   w.glide = (it, x, y) => {
+    if (Array.isArray(it)) return alongside(it)
+    if (it.shape) return alongside([[it, x, y]])
     // A ride takes her through rock, so nothing can squeeze her there.
     const h = w.hero?.ride ? null : w.hero
     const dx = Math.round(x) - Math.round(it.x)
