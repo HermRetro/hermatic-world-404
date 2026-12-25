@@ -109,7 +109,7 @@ const basket = {
   reach: 14,
   prompt: (it, w) => (w.on(it.land, 'ticket') ? null : 'Take'),
   use(it, w) {
-    w.set(it.land, 'ticket', true, true)
+    w.set(it.land, it.sets, true, true)
     w.event = 'found'
     w.say(prints.ticket, w.hero, { murmur: true })
     w.noise('paper', it.x, it.y - 8)
@@ -139,4 +139,4 @@ const basket = {
     d(wood.rim, x - 7, y - 7, 15)
   },
 }
-export const sewing = (options) => ({ kind: basket, w: 16, h: 18, ...options })
+export const sewing = (options) => ({ kind: basket, w: 16, h: 18, sets: 'ticket', ...options })

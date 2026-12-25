@@ -42,7 +42,6 @@ export const touch = [
   at(101, 34, pair(desk.typewriter, sea.squirts)),
   at(113, 34, pair(chairs.lamp, sea.anemone)),
   at(118, 37, pair(desk.papers, sea.brain)),
-  at(120, 20, pair(null, sea.puffer, { ...free, dx: 9 })),
 
   // The Low Stacks, the cellar and the tunnel.
   at(49, 55, pair(desk.tube)),

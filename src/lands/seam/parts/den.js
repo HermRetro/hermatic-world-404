@@ -2,14 +2,29 @@ import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { ink } from '../look/tones.js'
 import { wet } from './line.js'
+import { bubbles } from '../toys/draw.js'
 import { drawFish } from './shoal.js'
 
 // A hole of one square with somebody in it, who looks out. A fish that wants a small room moves in, and whoever
 // lived there has to move out.
 const R = Math.round
 
+// So long it keeps its eyes shut after somebody has knocked.
+const hiding = 1.6
+
 const kind = {
   layer: 1,
+  reach: 14,
+  start(it) {
+    it.knocked = -9
+  },
+  prompt: () => 'Knock',
+  use(it, w) {
+    it.knocked = w.time
+    w.noise('knock', it.x, it.y - 8, { soft: true })
+    bubbles(w, it.x - 8, it.y - 9, { count: 5 })
+    return 'operate'
+  },
   den(it, w) {
     done(w, it)
     w.call('pop', it.x, it.y - 8, it, 200)
@@ -29,7 +44,7 @@ const kind = {
       b.d(tone, x - 6 + n * 3, y - 14 + (n % 2), 2, 13 - (n % 2))
       b.d('#d6a066', x - 6 + n * 3, y - 6, 2, 1)
     }
-    const shut = !w.reduced && (t + 1) % 4.3 < 0.16
+    const shut = w.time - it.knocked < hiding || (!w.reduced && (t + 1) % 4.3 < 0.16)
     const look = Math.sign(w.hero.x - x)
     for (const u of [-5, 1]) {
       b.d('#fff3bb', x + u, y - 11, 4, shut ? 1 : 4)

@@ -67,8 +67,8 @@ export const pin = ({ id, col, ...more }) => ({
   id0: id,
   stop: col,
   w: 2 * size,
-  h: 26,
-  // Whoever comes by on something that does not stop has to get at it as well.
+  h: 44,
+  // Whoever comes by on something that does not stop, a little above it, has to get at it as well.
   reach: 28,
   free: true,
   ...more,

@@ -36,8 +36,8 @@ export const east = [
   {
     at: [3, 1],
     name: 'The Narrows',
-    // The cabinet stands on legs.
-    fine: ['island 12,12'],
+    // The cabinet stands on legs. In the hole beside the door somebody lives until somebody else moves in.
+    fine: ['island 12,12', 'crowd 0,0'],
     back: 'narrows',
     map: `
 ########################################
