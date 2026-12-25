@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { action } from '../../src/game/index.js'
-import { branches, floorAt, shafts } from '../../src/trails/atlas.js'
+import { branches, floorAt, mainTrail, shafts } from '../../src/trails/atlas.js'
 import { basin, lift, pool } from '../../src/trails/regions/lantern-hollow.js'
-import { lands } from '../../src/stream/rules.js'
+import { landPack, lands } from '../../src/stream/rules.js'
+import { lands as built } from '../../src/lands/places.js'
 import { allOpen } from '../../src/lands/road/blocks/began.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
 import bench from './benches/body.js'
@@ -29,6 +30,18 @@ test('On every slope of the road the ground carries her under the middle of her 
       assert.ok(Math.abs(h.y - floorAt(Math.round(h.x))) <= 1.01, 'off the ground at ' + h.x)
       return false
     })
+  }
+})
+
+test('No land reaches up through the road, and none leaves a hole in it', () => {
+  const { w } = road(78)
+  for (const { id } of built) if (!w.lands.has(id) && landPack(id)) w.raise(landPack(id).default)
+  for (let x = mainTrail[0].x; x <= mainTrail.at(-1).x; x++) {
+    const y = floorAt(x)
+    // What she steps up by herself is no wall.
+    const over = w.plane.filled(x, y - 64, y - 3)
+    assert.ok(!over, 'rock of ' + w.plane.landAt(x, y - 4)?.id + ' at ' + x)
+    assert.ok(w.plane.filled(x, y - 3, y + 3), 'no ground at ' + x)
   }
 })
 
