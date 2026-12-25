@@ -148,8 +148,9 @@ export function load({
       const { spilled } = it
       if (spilled && !spilled.gone && inUse(spilled, world)) return
       goHome(it, world)
-      if (lent(world, it)) return void (it.gone = true)
-      if (stacks > 1 && !rejoin(world, it)) restack(world, it)
+      // Put away for good somewhere else, it is not here, but as it should be when it is brought there.
+      it.gone = lent(world, it)
+      if (!it.gone && stacks > 1 && !rejoin(world, it)) restack(world, it)
       more.start?.(it, world)
     },
     step(it, world, dt) {
