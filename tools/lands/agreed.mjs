@@ -1,6 +1,6 @@
 // What the lands promised each other, as far as no list of the game says it: who has which find, what a land
 // sets for others to read, where one goes over into the next. whole.mjs holds the finished lands against it.
-// The squares stand in src/lands/kit/parts/squares/list.js, fires in src/lands/fires.js and the stops of
+// The squares stand in src/lands/squares/list.js, fires in src/lands/fires.js and the stops of
 // cart, balloon and coach in src/lands/stops/index.js.
 
 /** Where she sits to see the far light, `lantern:<land>`: the middle of her feet. The road's is anywhere. */

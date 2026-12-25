@@ -42,6 +42,7 @@ export function giveAgain(it, w, gift) {
 /** Somebody takes what is on her head, for good. `place` is the name that is kept for it. */
 export function takeFrom(w, place) {
   const load = split(w.carried)
+  load.kind.given?.(load, w)
   lend(w, { id: place }, load)
   w.remove(load)
 }

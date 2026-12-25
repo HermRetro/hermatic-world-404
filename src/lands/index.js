@@ -7,7 +7,7 @@ import { outdoors } from './road/ground.js'
 import { rejoin } from './kit/parts/squares/company.js'
 import { square } from './kit/parts/squares/square.js'
 import { nameFires } from './road/hearths.js'
-import { stops, legs } from './stops/index.js'
+import { lists } from './lists.js'
 
 export { landSound } from './sound/index.js'
 
@@ -19,7 +19,7 @@ export function wake(g, saved) {
   const w = createWorld(outdoors())
   // What stands beside the old trails belongs to the old game as well.
   Object.defineProperty(w, 'game', { value: g })
-  w.travel = { stops, legs }
+  Object.assign(w, lists())
   g.wild = w
   const names = (list) => (Array.isArray(list) ? list.filter((one) => typeof one === 'string') : [])
   w.seen = new Set(names(saved?.seen))

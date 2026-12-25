@@ -374,18 +374,18 @@ at(124, 15, square({ id: 'moss', from: 'grass', home: 'gap' })),
 at(134, 13, hole({ id: 'gap', keep: 'whole', view: 'stars' })),
 ```
 
-| Option    | Default    |                                                                                                                              |
-| --------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `art`     |            | one of the sixty-four in `parts/squares/list.js`, such as `'marsh-2'`. Gives picture, habits and hole. An unknown one throws |
-| `id`      |            | needed without `art`                                                                                                         |
-| `from`    | `'ground'` | `ground grass brick water sea night snow window fire coin wheat dusk gold blank letter:W`                                    |
-| `home`    |            | the `id` of its hole, `'land/id'` in another land                                                                            |
-| `roam`    | 40         | pixels it potters about; 0: it stays                                                                                         |
-| `place`   |            | `(w, it) => [x, y]` holds it on something that moves until she has it                                                        |
-| `runsOff` |            | `{ way: 1, speed: 230 }`: it only runs that way, faster than she (196 px/s), until it is stopped                             |
-| `tame`    | false      | comes without her sitting                                                                                                    |
-| `trust`   |            | signals or `(w, it) => bool`: until then it never comes                                                                      |
-| `note`    | its own    | 0 to 4                                                                                                                       |
+| Option    | Default    |                                                                                                                                  |
+| --------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `art`     |            | one of the sixty-four in `src/lands/squares/list.js`, such as `'marsh-2'`. Gives picture, habits and hole. An unknown one throws |
+| `id`      |            | needed without `art`                                                                                                             |
+| `from`    | `'ground'` | `ground grass brick water sea night snow window fire coin wheat dusk gold blank letter:W`                                        |
+| `home`    |            | the `id` of its hole, `'land/id'` in another land                                                                                |
+| `roam`    | 40         | pixels it potters about; 0: it stays                                                                                             |
+| `place`   |            | `(w, it) => [x, y]` holds it on something that moves until she has it                                                            |
+| `runsOff` |            | `{ way: 1, speed: 230 }`: it only runs that way, faster than she (196 px/s), until it is stopped                                 |
+| `tame`    | false      | comes without her sitting                                                                                                        |
+| `trust`   |            | signals or `(w, it) => bool`: until then it never comes                                                                          |
+| `note`    | its own    | 0 to 4                                                                                                                           |
 
 Sets `square:<art>` once she has it, `home:<art>` once it is home; both are for the whole world. Without `art` only its hole remembers. With `art` it follows her into other lands and through a saved game (`with:<art>`), without `art` it does neither.
 
@@ -393,7 +393,7 @@ It goes on doing its work: `fire` is hot light, `window` light, `night` dark, `w
 
 To ask: `squareAt(w, x, y, from)` from `square.js` finds one that lies or is carried near a place, `isWithHer(w, art)` and `deliver(w, art)` are in `parts/squares/company.js`.
 
-Each of the sixty-four is in one place only. If you move one, change `parts/squares/list.js` too.
+Each of the sixty-four is in one place only. If you move one, change `src/lands/squares/list.js` too.
 
 ### `hole`
 
@@ -418,7 +418,7 @@ Something that mends waits for `home:<art>` or for the signal of `keep`. The hol
 
 | Option   | Default            |                                                                                   |
 | -------- | ------------------ | --------------------------------------------------------------------------------- |
-| `art`    |                    | one of the eight in `parts/squares/list.js`, by its land. Gives all below         |
+| `art`    |                    | one of the eight in `src/lands/squares/list.js`, by its land. Gives all below     |
 | `to`     | from `art`         | `[[x, y], ...]` the corners of its way, world pixels, its middle                  |
 | `home`   | from `art`         | `{ x, y }` middle of the lower edge of its hole, world pixels                     |
 | `speed`  | 900                | px/s in open sky and rock; past rooms never over 620                              |
@@ -432,7 +432,7 @@ Something that mends waits for `home:<art>` or for the signal of `keep`. The hol
 
 Its `id` is `'big'` unless you give one: two in one land need two. It flies through walls behind the furniture; no path has to be open. End `to` above or beside `home`, with ground below for her. Do not put anything she needs under it.
 
-`greatHole({ art })` (`great-hole.js`), `gold()` and `allHome(w)` (`gold.js`) are made for the old road and stand there already. In a land take `hole({ size: 80, when: '!<sets>' })`, or draw the landmark with the piece missing.
+`greatHole({ art })` (`great-hole.js`), `gold()` and `allHome(w)` (`gold.js`) are made for the old road and stand there already. In a land put a `hole({ id, size: 80 })` where `home` is: the piece closes it. Or draw the landmark with the piece missing.
 
 Example: recipe 13.
 
@@ -1116,7 +1116,7 @@ const blurred = {
 
 ### 13. A great square of your own
 
-It flies with her into the window. Once home it closes the hole itself, so the `hole` behind it waits for `'!pane-home'`: without that the hole would still be painted, over the piece. `left` and `top` are the corner of the land in the world.
+It flies with her into the window. The `hole` lies where its `home` is, and the piece closes it. `left` and `top` are the corner of the land in the world.
 
 ```js
 const flown = {
@@ -1135,7 +1135,7 @@ const flown = {
 ########################################
 `,
   things: {
-    h: hole({ id: 'window', size: 80, dy: 32, when: '!pane-home' }),
+    h: hole({ id: 'window', size: 80, dy: 32 }),
     b: big({
       id: 'pane',
       face: (b, w, h) => b.d('#8d5270', 0, 0, w, h),

@@ -295,7 +295,7 @@ const flown = {
 ########################################
 `,
   things: {
-    h: hole({ id: 'window', size: 80, dy: 32, when: '!pane-home' }),
+    h: hole({ id: 'window', size: 80, dy: 32 }),
     b: big({
       id: 'pane',
       face: (b, w, h) => b.d('#8d5270', 0, 0, w, h),

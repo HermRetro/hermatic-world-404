@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { looks } from '../../src/lands/kit/parts/folk/index.js'
+import { places } from '../../src/lands/places.js'
 import { optionsOf } from '../../tools/lands/faults/code.mjs'
 import { open } from '../helpers/land.mjs'
 import bench from './benches/guide.js'
@@ -71,7 +72,7 @@ const inner = new Set(
   parts/finds/treasures.js parts/finds/weathers.js parts/fire/flames.js parts/loads/ground.js
   parts/loads/pile.js parts/loads/side.js parts/loads/tumble.js parts/machinery.js parts/pieces/frame.js
   parts/rides/art.js parts/squares/company.js parts/squares/faces.js parts/squares/flight.js
-  parts/squares/gold.js parts/squares/great-hole.js parts/squares/list.js parts/squares/moonrise.js
+  parts/squares/gold.js parts/squares/great-hole.js parts/squares/listed.js parts/squares/moonrise.js
   parts/creatures/wings.js parts/instruments/singers.js parts/loads/lent.js parts/loads/roll.js
   parts/rides/rails.js parts/sockets/pipe.js parts/sockets/looks.js parts/squares/kind.js
   parts/squares/moods.js parts/squares/show.js parts/tapes/choirs.js parts/travel/burrow.js
@@ -104,7 +105,7 @@ function makers() {
       for (const name of new Set([...own, ...whole])) {
         const alone = !used.has(new URL(file, kit).href + ' ' + name)
         const main = name.toLowerCase() === itself
-        const listed = whole.includes(name) && file !== 'parts/squares/art/index.js'
+        const listed = whole.includes(name)
         if (!inner.has(name) && (alone || main || listed)) found.push([file, name])
       }
     }
@@ -188,6 +189,16 @@ test('Every import in the guide is of a file that is there and has the name', as
       }
     }
   assert.ok(count > 40)
+  assert.deepEqual(wrong, [])
+})
+
+test('No part of the kit knows a signal of one land', () => {
+  const lands = places.map(({ id }) => id).join('|')
+  const signal = new RegExp("'(?:[a-z]+:)?(?:" + lands + '|road)/')
+  const wrong = []
+  for (const [file, { code }] of kitchen)
+    for (const line of code.split('\n'))
+      if (signal.test(line) && !/^\s*(\*|\/\/|\/\*)/.test(line)) wrong.push(file + ': ' + line.trim())
   assert.deepEqual(wrong, [])
 })
 
