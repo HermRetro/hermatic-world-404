@@ -19,7 +19,7 @@ const rides = [
   // The Pump lifts water into it with its first stroke.
   at(165, 4, flume({ id: 'flume', to: [[-7, 0.6], [-45, 2], [-81, 3, 2], [-86, 5, 2], [-90, 7]], when: 'pumped' })), // prettier-ignore
   // Laundry sticks in it until the pool runs over. Whoever comes from below pulls it out with the rope.
-  at(6, 35, slide({ id: 'chute', to: [[0, 22, 3], [14, 33]], when: (w, it) => w.on(it.land, 'chute') || w.on(it.land, 'peg'), back: 'peg' })), // prettier-ignore
+  at(6, 35, slide({ id: 'chute', to: [[0, 26, 3], [14, 33]], when: (w, it) => w.on(it.land, 'chute') || w.on(it.land, 'peg'), back: 'peg' })), // prettier-ignore
   at(24, 63, cord({ id: 'peg', sets: 'peg', long: 3, keep: true, style: 'brass' })),
   at(74, 73, moleStop({ stop: 'waterworks', side: 1 })),
 ]

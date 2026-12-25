@@ -142,10 +142,11 @@ const ashlar = {
     if (v === 15 || u === 47) return joint
     const which = speck(Math.floor((x + shift) / 48), row, 11)
     // What stands free is stone all through; only where rock begins behind it there is nothing to see.
-    const free =
-      (y > py(54) && y < py(62) && col > 88 && col < 122) || (col > 91 && col < 104 && y < py(33))
+    const ledge = y > py(34) && y < py(57) && ((col > 81 && col < 88) || (col > 149 && col < 158))
+    const floor = y > py(54) && y < py(62) && col > 88 && col < 122
+    const free = ledge || floor || (col > 91 && col < 104 && y < py(33))
     if (!free && inside > 34 + 12 * which) return dark
-    if (inside > 24) return c[5]
+    if (!free && inside > 24) return c[5]
     if (v === 0 || (u < 2 && which > 0.4)) return c[2]
     // Old faces are pitted, and the wet ones have barnacles on them.
     if (speck(x >> 1, y >> 1, 13) < (c === stone.wet ? 0.035 : 0.015)) return c[c === stone.wet ? 1 : 5]

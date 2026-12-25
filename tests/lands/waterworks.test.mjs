@@ -158,3 +158,36 @@ test('The weed in the Nave stays under the water, and the great wheel waits for 
   world.run('', 60)
   assert.ok(wheel.turned > 0)
 })
+
+test('On the dry floor of the Nave she runs over the feet of the pillars without a jump', () => {
+  const { h, run } = put({ b: 2, n: 0, w: 1 }, at(104, 60))
+  let high = 60
+  assert.ok(
+    run('right', 600, () => ((high = Math.min(high, rowOf(h.y))), colOf(h.x) >= 148)),
+    where(h),
+  )
+  assert.equal(high, 59)
+})
+
+test('The chute runs past the wall of the Tank onto the towels, and its rope leads up again', () => {
+  const { h, land, w, run } = put({ b: 0, n: 2, w: 1 }, at(6, 36))
+  run('use', 1)
+  run('', 200)
+  assert.equal(where(h), '6,36', 'something sticks in it')
+  w.set(land, 'chute', true)
+  run('', 10)
+  run('use', 1)
+  assert.ok(
+    run('', 1500, () => h.ride === null && h.ground && rowOf(h.y) > 66),
+    where(h),
+  )
+  assert.ok(colOf(h.x) >= 17 && colOf(h.x) <= 25, where(h))
+  w.set(land, 'peg', true)
+  Object.assign(h, { ...at(20, 69), vx: 0, vy: 0 })
+  run('', 30)
+  run('use', 1)
+  assert.ok(
+    run('', 3000, () => h.ride === null && h.ground && rowOf(h.y) === 36),
+    where(h),
+  )
+})

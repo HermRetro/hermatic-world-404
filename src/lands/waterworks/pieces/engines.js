@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { decor } from '../../kit/paint/decor.js'
+import { decor, still } from '../../kit/paint/decor.js'
 import { brass, dial, drum, flange, green, iron, lying } from './metal.js'
 
 // What the cellars are there for. All of it stands still and is cold.
@@ -150,3 +150,51 @@ const strained = decor({
 })
 /** A sieve as large as a door, full of ducks. */
 export const strainer = (more = {}) => ({ kind: strained, w: 60, h: 72, ...more })
+
+const [size, steps, spokes] = [116, 12, 6]
+/** The wheel of the Long Chain, `n` twelfths of the way from one spoke to the next. */
+const cogged = (n) =>
+  still(size, size, ({ d, disk, line }) => {
+    const c = size / 2
+    const turn = ((n / steps) * 2 * Math.PI) / spokes
+    for (let i = 0; i < 24; i++) {
+      const a = turn + (i * Math.PI) / 12
+      const [x, y] = [c + Math.cos(a) * 53, c + Math.sin(a) * 53]
+      d(ink, x - 4, y - 4, 8, 8)
+      d(iron.body, x - 3, y - 3, 6, 6)
+    }
+    for (let v = -51; v <= 51; v++) {
+      const out = Math.round(Math.sqrt(51 * 51 - v * v))
+      const into = Math.abs(v) < 41 ? Math.round(Math.sqrt(41 * 41 - v * v)) : 0
+      for (const side of [-1, 1]) {
+        const x = side < 0 ? c - out : c + into
+        const wide = out - into
+        d(ink, x - 1, c + v, wide + 2)
+        d(iron.body, x, c + v, wide)
+        if (into) d(iron.dark, side < 0 ? x + wide - 3 : x, c + v, 3)
+        if (v < 10) d(iron.rim, side < 0 ? x : x + wide - 1, c + v)
+      }
+    }
+    for (let i = 0; i < spokes; i++) {
+      const a = turn + (i * 2 * Math.PI) / spokes
+      const [x, y] = [Math.cos(a), Math.sin(a)]
+      line(ink, c + x * 12 - 3, c + y * 12 - 3, c + x * 43 - 3, c + y * 43 - 3, 7)
+      line(iron.light, c + x * 12 - 2, c + y * 12 - 2, c + x * 43 - 2, c + y * 43 - 2, 5)
+      disk(brass.rim, c + x * 46, c + y * 46, 2)
+    }
+  })
+const cogs = Array.from({ length: steps }, (_, n) => cogged(n))
+
+const hoisting = {
+  layer: -5,
+  start(it) {
+    it.chain = it.land.things.find((one) => one.id === `${it.land.id}/${it.of}`)
+  },
+  paint(it, b, w) {
+    // As fast as its chain runs over it.
+    const turned = w.reduced ? 0 : (-(it.chain?.s ?? 0) / 27 / (2 * Math.PI)) * spokes * steps
+    cogs[((Math.floor(turned) % steps) + steps) % steps](b.ctx, it.x, it.y)
+  },
+}
+/** The great cogged wheel behind the upper end of the chain called `of`, whose axle sits in its middle. */
+export const chainWheel = (more = {}) => ({ kind: hoisting, w: size, h: size, free: true, ...more })

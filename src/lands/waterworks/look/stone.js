@@ -51,7 +51,7 @@ export function columns() {
     }
     if (!(s.flags & k.air) || !pillars.has(col) || row < 20 || row >= foot) return
     const first = !s.open(0, -1) || row === head
-    shaft(b, s, px(col + 1), 16, { first, last: row === foot - 1, c: tones(s.y + 8) })
+    shaft(b, s, px(col + 1), 16, { first, last: !s.open(0, 1), c: tones(s.y + 8) })
   }
   pass.along = 2
   pass.across = 3

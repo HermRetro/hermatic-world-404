@@ -7,10 +7,10 @@ import { leaks, tangle } from './parts/leaks.js'
 import { stars } from './parts/stars.js'
 import { weed } from './parts/weed.js'
 import { cabins, chair, curtain, gate, mirror, newtling } from './pieces/bathing.js'
-import { boiler, pump, strainer } from './pieces/engines.js'
+import { boiler, chainWheel, pump, strainer } from './pieces/engines.js'
 import { keepsakes, shelves, tallShelves } from './pieces/lost.js'
 import { mosaic } from './pieces/mosaic.js'
-import { hoops, mainWheel, organ } from './pieces/nave.js'
+import { fallen, hoops, mainWheel, organ, stool } from './pieces/nave.js'
 
 const lamps = [
   // Damp Door and the pipe, Boiler Room.
@@ -44,10 +44,13 @@ const built = [
   at(149, 13, curtain('right')),
   at(180, 5, tangle()),
   at(171, 5, leaks({ wide: 13 })),
+  at(188, 15, chainWheel({ dy: 10, of: 'long-chain' })),
   at(195, 35, gate()),
   at(119, 35, organ()),
   at(141, 59, mainWheel({ dx: 8, tall: 592, hub: 128, dry: 355, when: 'main' })),
   [131, 138, 145].map((col) => at(col, 28, hoops())),
+  at(95, 59, fallen({ dx: 8 })),
+  at(121, 58, stool()),
   at(104, 61, mosaic()),
   weeds.map(([col, tall]) => at(col, 59, weed({ tall, era: 'now' }))),
   at(162, 43, chair()),

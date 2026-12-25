@@ -243,3 +243,101 @@ const hooped = decor({
 })
 /** Hoops of brass with bulbs on them. Its square is the one it hangs down to; the chain is the look's. */
 export const hoops = (more = {}) => ({ kind: hooped, w: 96, h: 40, free: true, ...more })
+
+const [lies, stands] = [
+  { w: 128, h: 48 },
+  { w: 64, h: 48 },
+]
+const broken = decor({
+  w: lies.w,
+  h: lies.h + stands.h,
+  layer: -3,
+  paint({ d, line }, w, h) {
+    // One piece of the shaft lies, with a ring round it that has held.
+    d('#1f424d', 0, stands.h, lies.w, lies.h)
+    for (const [v, tall, tone] of /** @type {[number, number, string][]} */ ([
+      [3, 11, '#4a8583'],
+      [15, 8, '#3a7577'],
+      [24, 8, '#2f6167'],
+      [33, 7, '#29545c'],
+    ]))
+      d(tone, 0, stands.h + v, lies.w, tall)
+    for (const u of [34, 88]) {
+      d(ink, u - 1, stands.h, 14, lies.h)
+      d('#5fa39a', u, stands.h + 2, 12, 14)
+      d('#3a7577', u, stands.h + 16, 12, 18)
+      d('#1f424d', u, stands.h + 34, 12, 14)
+      d('#79b8a8', u + 1, stands.h + 3, 2, 30)
+    }
+    // Where it broke it is lighter, and it has cracked from there.
+    for (let v = 0; v < lies.h; v += 3) {
+      const deep = 3 + ((v * 7) % 8)
+      d('#79b8a8', 0, stands.h + v, deep, 3)
+      d('#4a8583', w - deep, stands.h + v, deep, 3)
+    }
+    line(ink, 8, stands.h + 12, 20, stands.h + 22)
+    line(ink, 20, stands.h + 22, 27, stands.h + 41)
+    line(ink, w - 9, stands.h + 30, w - 19, stands.h + 19)
+    // Its head came down on top and stands as if it had been put there: five rings, the widest above.
+    const c = w / 2
+    for (let n = 0; n < 4; n++) {
+      const [half, v] = [32 - (n % 2) * 2, n * 7]
+      d(ink, c - half, v, 2 * half, 8)
+      d('#3a7577', c - half + 1, v + 1, 2 * half - 2, 6)
+      d('#79b8a8', c - half + 1, v + 1, 2 * half - 2, 1)
+      d('#5fa39a', c - half + 2, v + 2, 8, 4)
+      d('#29545c', c + half - 13, v + 2, 12, 5)
+    }
+    d(ink, c - 32, 28, 64, 20)
+    d('#2f6167', c - 31, 28, 62, 20)
+    d('#4a8583', c - 28, 28, 9, 20)
+    d('#1f424d', c + 15, 28, 16, 20)
+    for (const u of [-14, -4, 6, 16]) d('#1f424d', c + u, 28, 1, 20)
+    for (let n = 0; n < 8; n++) d('#79b8a8', c - 31 + n * 8, 45 - ((n * 5) % 4), 7, 3)
+    // One can stand on both, so both have the light edge of every floor here.
+    for (const [x, y, wide] of [
+      [0, stands.h, 32],
+      [96, stands.h, 32],
+      [c - 32, 0, 64],
+    ]) {
+      d('#cfeadb', x, y, wide)
+      d('#79b8a8', x, y + 1, wide, 2)
+    }
+    for (let i = 0; i < 40; i++) {
+      const [x, y] = [(i * i * 11 + i * 29) % w, stands.h + 6 + ((i * i * 7 + i * 13) % 40)]
+      d(i % 3 ? '#5fb7a2' : '#93cbb9', x, y, 2, 2)
+    }
+    d(ink, 0, h - 1, w)
+  },
+})
+/** A pillar that fell long ago: a piece of its shaft and, on top of it, its head. The maps hold what is solid. */
+export const fallen = (more = {}) => ({
+  kind: broken,
+  w: lies.w,
+  h: lies.h + stands.h,
+  free: true,
+  ...more,
+})
+
+const small = decor({
+  w: 26,
+  h: 20,
+  layer: -4,
+  paint({ d }) {
+    d(ink, 1, 0, 24, 7)
+    d('#5d3560', 2, 1, 22, 3)
+    d('#8b5a7d', 3, 1, 20, 1)
+    d(brass.body, 2, 4, 22, 2)
+    for (const x of [4, 18]) {
+      d(ink, x - 1, 7, 6, 13)
+      d(brass.dark, x, 7, 4, 13)
+      d(brass.light, x, 7, 1, 12)
+    }
+    d(ink, 6, 13, 14, 3)
+    d(brass.dark, 7, 14, 12, 1)
+    // Weed has made itself at home on it.
+    for (const [x, tall] of [[5, 4], [7, 6], [20, 5]]) d(green.rim, x, 6, 1, tall) // prettier-ignore
+  },
+})
+/** The stool of whoever plays down here. */
+export const stool = (more = {}) => ({ kind: small, w: 26, h: 20, ...more })
