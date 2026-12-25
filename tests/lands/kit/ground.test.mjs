@@ -163,9 +163,7 @@ test('A room may have materials of its own for the same signs', async () => {
 })
 
 test('Pixels are only handed to canvases in ordinary memory, for Safari loses them in the other', () => {
-  let asked = null
-  plain({ getContext: (_, options) => (asked = options) })
-  assert.equal(asked.willReadFrequently, true)
+  assert.equal(plain({ getContext: (_, options) => options.willReadFrequently }), true)
   const root = new URL('../../../src/', import.meta.url)
   const painters = globSync('**/*.js', { cwd: root }).filter((name) =>
     readFileSync(new URL(name, root), 'utf8').includes('putImageData('),
