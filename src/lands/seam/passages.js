@@ -76,18 +76,6 @@ const zip = [
   ...pins.map(({ id, col, row, clasp }) => at(col, row, pin({ id, col, clasp }))),
 ]
 
-// She opens the cage by standing in it, until its floor is a scale for whatever falls onto it.
-const inCage = (w, it) => {
-  if (w.on(it.land, 'cage')) return true
-  if (!w.hero) return false
-  const { x, y } = w.hero
-  const { left, top } = it.land
-  const inside = x > left + 151 * 16 && x < left + 160 * 16 && y > top + 22 * 16 && y < top + 30 * 16
-  if (inside && w.plane.pageAt(Math.round(x), Math.round(y) - 20) === dry)
-    w.set(it.land, 'cage', true, true)
-  return inside
-}
-
 const gates = [
   // The well. Its lid opens from above and from below.
   at(29, 18, lid({ id: 'well-lid', wide: 4, style: 'stone' })),
@@ -98,7 +86,7 @@ const gates = [
   // The iron door of the cellar is bolted on its inside, the grate of the tunnel on the side of the tunnel.
   at(97, 57, door({ id: 'fire-door', side: 'right', tall: 4, style: 'iron', page: dry })),
   at(120, 57, door({ id: 'grate', side: 'right', tall: 4, style: 'iron' })),
-  at(150, 28, gate({ id: 'cage-door', tall: 7, when: inCage, page: dry })),
+  at(150, 28, gate({ id: 'cage-door', tall: 7, when: 'cage', page: dry })),
   // A chair stands behind this one, and one of the five volumes that are not from here.
   at(26, 43, door({ id: 'niche', side: 'right', page: dry })),
   // The glass case can be opened by whoever is shut in it.

@@ -7,11 +7,12 @@ import { size } from '../../kit/tiles.js'
 //
 //   land.kept.at      the column where the line rests         land.state.line   where it is, in world pixels
 //   land.kept.hem     the row down to which the sea hangs    land.state.low    the same in world pixels
+//   land.kept.hook    which hook the pan of the Hem is on     land.kept.pan     what stays in it, see pan.js
 export const dry = 'now'
 export const wet = 'wet'
 export const first = 40
 export const last = 196
-export const fresh = { at: 96, hem: 30 }
+export const fresh = { at: 96, hem: 30, hook: 0, pan: '' }
 
 /** The pins: how far the line may go while each of them sticks, and the side its clasp is on. */
 export const pins = [

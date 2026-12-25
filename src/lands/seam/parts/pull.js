@@ -2,6 +2,7 @@ import { cream, ink } from '../../../art/brush.js'
 import { shiftX, shiftY } from '../../kit/body.js'
 import { size } from '../../kit/tiles.js'
 import { leadTo, limits, lineAt, pins } from './line.js'
+import { turtleAt } from './stool.js'
 
 // The brass pull of the zip. It hangs on the line at the height of her hand, on whatever storey she is, as long
 // as there is a floor there. While she holds it the line goes with her: her one half is in the library, the other
@@ -27,6 +28,14 @@ function lead(it, w, h, input, dt) {
   const { state } = land
   // The press that took it is still in her hand in the first step.
   const again = input.use && w.ticks > it.since + 1
+  const turtle = turtleAt(w, land, h.y)
+  it.offer = turtle ? 'Tie on' : 'Let go'
+  if (again && turtle) {
+    turtle.tied = true
+    turtle.wait = 0
+    w.noise('thread', turtle.x, turtle.y)
+    w.call('snap', turtle.x, turtle.y, it, 120)
+  }
   if (input.jump || again || input.drop) return void (h.hold = null)
   const way = Number(!!input.right) - Number(!!input.left)
   const [from, to] = limits(w, land).map((col) => lineAt(land, col))
@@ -95,7 +104,13 @@ const kind = {
     // She takes it where it is: the middle of her body goes to the line.
     if (!shiftX(w, h, it.land.state.line - h.x)) return 'locked'
     it.since = w.ticks
-    h.hold = { kind: 'pull', stance: 'hold', step: (her, input, dt) => lead(it, w, her, input, dt) }
+    it.offer = 'Let go'
+    h.hold = {
+      kind: 'pull',
+      stance: 'hold',
+      prompt: () => it.offer,
+      step: (her, input, dt) => lead(it, w, her, input, dt),
+    }
     return 'operate'
   },
   over(it, b, w, t) {

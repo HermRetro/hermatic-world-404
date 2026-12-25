@@ -17,6 +17,7 @@ const strong = (it, w, x, y) =>
 
 const kind = {
   layer: 6,
+  strong,
   step(it, w, dt) {
     for (const one of w.awake)
       if (one !== w.carried && loose(one) && one.wet && strong(it, w, one.x, one.y - one.h / 2))
