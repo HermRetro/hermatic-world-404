@@ -2,6 +2,7 @@ import { fits, stature, crouch } from '../body.js'
 import { sense } from '../sense.js'
 import { boxFits } from '../boxes.js'
 import { squareAt, closes } from '../plane.js'
+import { roll } from './reach.js'
 import { size, colOf, rowOf, leftOf, topOf } from '../tiles.js'
 
 // Ground that changes while somebody is there. Whatever changes, squares that are put or a page that turns,
@@ -65,6 +66,7 @@ export function changes(w) {
   function regather() {
     if (!w.hero) return
     w.awake = []
+    w.among = roll()
     w.pools = []
     w.boxes = []
     w.floors = []
