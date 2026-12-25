@@ -130,6 +130,7 @@ All set a signal with `sets`. What answers says `when`.
 | [`plate`](parts/moving.md#plate)                                            | pressure plate, down while enough weight rests on it                         | `parts/switches/plate.js`    |
 | [`valve`](parts/moving.md#valve)                                            | wheel she turns by holding E: a crank, a tap                                 | `parts/switches/valve.js`    |
 | [`dial`](parts/moving.md#dial)                                              | drum with pictures: a combination lock of several of them                    | `parts/switches/dial.js`     |
+| [`drawSnail`](parts/life.md#snail)                                          | paints the snail alone, for a kind that goes a way of its own                | `parts/creatures/snail.js`   |
 | [`picture`](parts/moving.md#picture), [`pictures`](parts/moving.md#picture) | draws the pictures of the dials anywhere, as a clue on a wall                | `parts/switches/pictures.js` |
 | [`order`](parts/moving.md#order)                                            | signals in the right order, with lamps that count; a wrong one puts them out | `parts/switches/logic.js`    |
 | [`all`](parts/moving.md#all)                                                | one signal once several others hold: this and that                           | `parts/switches/logic.js`    |

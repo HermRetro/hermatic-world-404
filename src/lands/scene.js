@@ -2,16 +2,20 @@ import { brush } from '../art/brush.js'
 import { marker } from '../interiors/trail.js'
 import { beyond } from '../lighting/air.js'
 import { cover, shining } from '../lighting/lights.js'
+import { borders } from './borders.js'
+import { neighbours } from './kit/paint/borders.js'
 import { painted } from './kit/paint/cells.js'
 import { hoursKey } from './kit/paint/key.js'
 import { cell } from './kit/paint/ground.js'
 import { alone, clearing, drawn } from './kit/paint/country.js'
 import { fringeOf } from './kit/paint/fringe.js'
+import { hems } from './kit/paint/hems.js'
 import { around, leaves } from './kit/paint/leaves.js'
 import { begin } from './kit/paint/patience.js'
 import { darkness } from './kit/paint/dark.js'
 import { shaded } from './kit/paint/shaded.js'
 import { coverOf } from './kit/paint/sealed.js'
+import { skies } from './kit/paint/skies.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
 import { screens } from './kit/screen/index.js'
@@ -27,6 +31,9 @@ export function landView() {
   const cells = painted()
   const night = darkness()
   const dim = shaded()
+  const meet = neighbours()
+  const mingle = skies()
+  const hang = hems()
   // What has shone in the picture behind her, and the colour of its dark, for what is painted before her.
   let lights = []
   let color
@@ -150,8 +157,10 @@ export function landView() {
 
   function ground(ctx, land, scene) {
     const { look, left, top, right, bottom } = land
-    if (outdoors(land, scene.leaves))
+    if (outdoors(land, scene.leaves)) {
       farCountry(ctx, land, scene, [[left, top, right - left, bottom - top]])
+      mingle(ctx, land, scene, (own, other) => other.look.backdrop(own, { ...scene, land: other }))
+    }
     cells.show(ctx, land, scene.leaves)
     cells.expect(land, scene.leaves, scene)
     look.life?.(ctx, scene)
@@ -194,6 +203,7 @@ export function landView() {
       // Nobody comes back to the ground of the game before.
       if (w !== world) cells.clear()
       world = w
+      meet(w.lands.values(), borders)
       const { ox, oy } = view
       const lands = [...w.lands.values()].filter(
         (land) => land.sheet && [beyond(land), ...fringeOf(land)].some((part) => inView(part, view)),
@@ -203,8 +213,14 @@ export function landView() {
       ctx.translate(-ox, -oy)
       const b = brush(ctx)
       smother(ctx, lands, view)
-      for (const scene of scenes) outskirts(ctx, scene.land, scene)
+      // Where two of them go on past their ends, the one she is nearer to is right.
+      const away = ({ land: { left, right, top, bottom } }) =>
+        Math.max(left - ox - view.W / 2, ox + view.W / 2 - right, 0) +
+        Math.max(top - oy - view.H / 2, oy + view.H / 2 - bottom, 0)
+      for (const scene of [...scenes].sort((a, b) => away(b) - away(a)))
+        outskirts(ctx, scene.land, scene)
       for (const scene of scenes) ground(ctx, scene.land, scene)
+      hang(ctx, w, lands, view)
       const things = near(w, view)
       for (const it of things) it.kind.paint?.(it, b, w, t)
       for (const scene of scenes) water(ctx, scene.land, scene)
