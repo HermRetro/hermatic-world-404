@@ -161,6 +161,7 @@ export const look = {
   air: false,                                        // no beams, mist and motes of the old road's woods in it
   backdrop(ctx, scene) {},                            // behind `:` squares, every frame
   beyond: { left: 640, top: 320 },                    // how far the backdrop goes on past the land, in pixels
+                                                      // (with `rock: true` the rock of its edge does instead)
   reach: 46,                                         // how deep the light on edges goes into the rock, if over 18 px
   life(ctx, scene) {},                                // on the ground, every frame
   front(ctx, scene) {},                               // before her, every frame
