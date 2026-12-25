@@ -64,19 +64,19 @@ export const passages = [
   at(8, 93, moleStop({ stop: 'clockwork', side: -1 })),
   at(25, 93, paddles({ id: 'pails', to: [0, -19], turn: -1, gap: 5, holds: [''] })),
 
-  at(60, 49, parlourDrum.thing),
+  at(60, 49, { ...parlourDrum.thing, era: 'now' }),
   at(180, 49, cuckooDrum.thing),
   // Cords: in the middle of the room, in both corridors and above.
-  at(59, 49, bellCord({ id: 'cord', turns: 'parlour', way: parlourWay, dx: 8, long: 74 })),
-  at(51, 50, bellCord({ id: 'cord-left', turns: 'parlour', way: parlourWay })),
-  at(68, 50, bellCord({ id: 'cord-right', turns: 'parlour', way: parlourWay })),
-  at(57, 34, bellCord({ id: 'cord-top', turns: 'parlour', way: parlourWay, long: 64 })),
+  at(59, 49, bellCord({ id: 'cord', era: 'now', turns: 'parlour', way: parlourWay, dx: 8, long: 74 })),
+  at(51, 50, bellCord({ id: 'cord-left', era: 'now', turns: 'parlour', way: parlourWay })),
+  at(68, 50, bellCord({ id: 'cord-right', era: 'now', turns: 'parlour', way: parlourWay })),
+  at(57, 34, bellCord({ id: 'cord-top', era: 'now', turns: 'parlour', way: parlourWay, long: 64 })),
   // The shop's floor opens when the room below is open to it.
   // Nobody's eyes are drawn to it: it does so three times a day.
   at(180, 36, hatch({ id: 'trap', when: ['cuckoo-up', '!watch'], wide: 4, shown: true })),
 
-  // The pendulum, for ever.
-  bob({ id: 'bob', x: 8240, y: 340 }),
+  // The pendulum, for ever. When all this was a toy shop its clock was slow and small.
+  bob({ id: 'bob', x: 8240, y: 340, era: 'now' }),
   // Down from the Face, once the clock goes.
   at(96, 37, goingWeight({ id: 'weight', when: 'hour', to: [0, 20], dx: -8, free: true })),
   // To the lowest floor, and nobody knows how it came loose.

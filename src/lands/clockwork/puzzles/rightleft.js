@@ -72,7 +72,7 @@ export const rightLeft = [
   ),
   at(46, 35, footprints()),
   at(41, 35, cog({ id: 'wheel-a', dx: -4 })),
-  at(50, 35, rackGate({ id: 'gate', by: 'gate-train', wheel: 'gate', sets: 'gate' })),
+  at(50, 35, rackGate({ id: 'gate', era: 'now', by: 'gate-train', wheel: 'gate', sets: 'gate' })),
 
   // The lift, and what drives it down.
   at(67, 35, liftTrain),
@@ -88,6 +88,7 @@ export const rightLeft = [
     36,
     lift({
       id: 'lift',
+      era: 'now',
       when: ['lift', '!lift-call'],
       path: [[0, -5]],
       wide: 4,

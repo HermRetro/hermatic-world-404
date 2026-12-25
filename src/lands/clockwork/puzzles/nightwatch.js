@@ -5,6 +5,7 @@ import { note } from '../../kit/parts/notes/note.js'
 import { at } from '../../kit/place.js'
 import drawings from '../drawings.js'
 import { blindCord, shopWindow } from '../parts/shopwindow.js'
+import { only } from '../parts/only.js'
 import { crown, soldiers, watchMarks } from '../parts/soldiers.js'
 import { train } from '../parts/train.js'
 import { labels, papers } from '../texts.js'
@@ -36,7 +37,15 @@ export const nightWatch = [
   at(168, 35, watchMarks({ id: 'watch-marks', leaf: [5, 6] })),
   at(166, 35, watchTrain),
   at(175, 32, soldiers({ id: 'watch', train: 'watch-train', dx: -6 })),
-  at(177, 35, label({ text: labels.soldiers, look: 'card', width: 130, up: 20, dx: -4 })),
+  // It hangs on a piece of the wall that can swing away.
+  at(
+    177,
+    35,
+    only(
+      label({ text: labels.soldiers, look: 'card', width: 130, up: 20, dx: -4 }),
+      (w, it) => !w.on(it.land, 'cupboard'),
+    ),
+  ),
   at(185, 35, blindCord({ id: 'blind-cord', to: 'shop-window', dy: -crown, up: 136, over: 16 * 16 })),
   at(166, 29, shopWindow({ id: 'shop-window', of: 'watch' })),
   at(167, 29, note({ id: 'window-leaf', leaves: leaves.soldiers, when: 'blind', dx: 4 })),

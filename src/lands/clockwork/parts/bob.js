@@ -1,9 +1,13 @@
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
-import { sweep } from '../../kit/parts/machinery.js'
+import { dust, sweep } from '../../kit/parts/machinery.js'
+
+import { cosy, floor, stoveAt, roomy } from '../look/bobroom.js'
 
 // The pendulum of the great clock. Its bob is a house of brass, nine squares across, and somebody lives in it. It
-// swings to and fro in four seconds, for ever, and takes no notice of anybody. She rides on its roof.
+// swings to and fro in four seconds, for ever, and takes no notice of anybody. She rides on its roof, and by the
+// chimney she gets in: there stands an armchair that nobody has ever fallen out of. Wound up from inside it goes
+// farther to the right than it ought to, five times, and knocks there.
 const ink = '#17101c'
 const [deep, dark, face, light, rim, cream] = [
   '#5c344a', '#85494a', '#a85c50', '#d07f4f', '#ffcc87', '#fff3bb',
@@ -87,8 +91,19 @@ const house = still(180, 190, ({ d, disk, line }, w, h) => {
   d(rim, cx - 15, cy + 31, 31, 1)
 }) // prettier-ignore
 
+/** Where the chimney stands on the ridge, and how near she has to be to it. */
+const chimney = { x: 32, wide: 17 }
+const five = 5
+
+// Only to the right, and only from the moment it hangs straight down: so it never jumps.
+const leans = (it, time) => {
+  const swing = Math.floor(time / it.period)
+  return time % it.period < it.period / 2 && swing >= it.wide && swing < it.wide + five
+    ? it.farLean
+    : it.lean
+}
 const where = (it, time) => {
-  const a = it.lean * Math.sin((time / it.period) * 2 * Math.PI)
+  const a = leans(it, time) * Math.sin((time / it.period) * 2 * Math.PI)
   return [it.homeX + it.long * Math.sin(a), it.homeY + it.long * Math.cos(a)]
 }
 
@@ -97,19 +112,37 @@ const kind = {
   layer: -1,
   grip: 1,
   steps: 'metal',
+  reach: 40,
   start(it, w) {
+    it.wide = Infinity
     ;[it.x, it.y] = where(it, w.time)
-    it.side = 0
+    it.side = it.lid = it.front = 0
+    it.inside = false
   },
   box(it) {
     const [x, y] = [R(it.x), R(it.y)]
-    return { left: x - ridge.half, right: x + ridge.half, top: y - ridge.up, bottom: y - ridge.up + 6, ledge: true } // prettier-ignore
+    const roof = { left: x - ridge.half, right: x + ridge.half, top: y - ridge.up, bottom: y - ridge.up + 6, ledge: true } // prettier-ignore
+    if (!it.inside) return roof
+    return [roof, { left: x - roomy, right: x + roomy, top: y + floor, bottom: y + floor + 6 }]
   },
-  step(it, w) {
+  prompt(it, w) {
+    const h = w.hero
+    if (it.inside) return Math.abs(h.x - it.x - stoveAt) < 18 ? 'Climb out' : null
+    return onLid(it, h) ? 'Climb in' : null
+  },
+  use(it, w) {
+    pass(it, w, !it.inside)
+    return 'operate'
+  },
+  step(it, w, dt) {
+    lives(it, w, dt)
     const before = it.x
     sweep(w, it, ...where(it, w.time))
     const side = Math.sign(it.x - before) || it.side
-    if (side !== it.side && it.side) w.noise(side > 0 ? 'tick' : 'tock', it.x, it.y, { range: 700 })
+    if (side !== it.side && it.side) {
+      w.noise(side > 0 ? 'tick' : 'tock', it.x, it.y, { range: 700 })
+      if (side < 0 && it.x - it.homeX > it.far + 30) knocks(it, w)
+    }
     it.side = side
   },
   light: (it) => [-34, 34].map((u) => ({ x: it.x + u, y: it.y, radius: 90 })),
@@ -117,6 +150,14 @@ const kind = {
     const [x, y] = [R(it.x), R(it.y)]
     rod(b, it.homeX, it.homeY - 40, x, y - 110, 5)
     house(b.ctx, x, y + radius + 6)
+    if (it.front) cosy(b, x, y, it.front, w, w.reduced ? 0 : t)
+    if (it.lid) {
+      // The lid stands up as long as somebody is in the chimney.
+      const top = y - ridge.up - 26
+      b.d('#3a2030', x + 15, top, 34, 5)
+      b.line(ink, x + 48, top + 3, x + 48 - R(20 * (1 - it.lid)), top - R(30 * it.lid), 5)
+      b.line(light, x + 48, top + 3, x + 48 - R(20 * (1 - it.lid)), top - R(29 * it.lid), 3)
+    }
     for (const u of [-34, 34]) emit(b.ctx, x + u, y, 96, 0xffb35c, 0.9)
     // Smoke stays behind a little when the house goes on.
     for (let n = 0; n < 5; n++) {
@@ -130,17 +171,63 @@ const kind = {
   },
 }
 
+const onLid = (it, h) => h.ground === it && !it.inside && Math.abs(h.x - it.x - chimney.x) < chimney.wide
+
+/** In by the chimney, or out of it again. */
+function pass(it, w, into) {
+  const h = w.hero
+  it.inside = into
+  it.lid = 1
+  h.x = R(it.x) + (into ? stoveAt - 8 : chimney.x)
+  h.y = R(it.y) + (into ? floor : -ridge.up)
+  h.vx = h.vy = 0
+  h.ground = it
+  h.lastFloor = h.y
+  w.noise('shut', it.x, it.y - ridge.up)
+  if (into) w.puff({ x: h.x, y: h.y - 4, count: 6, spread: 30, vy: -10, life: 0.8, colors: ['#605878', '#3a3440'] }) // prettier-ignore
+}
+
+function lives(it, w, dt) {
+  const h = w.hero
+  it.lid = Math.max(0, it.lid - dt * 2)
+  it.front = Math.max(0, Math.min(1, it.front + (it.inside ? dt : -dt) * 4))
+  // For whoever plays the music: this is the quietest place of the land.
+  it.land.state.inBob = it.inside
+  if (it.inside) {
+    // Away with her by other means: wound back, or called to another land.
+    if (Math.hypot(h.x - it.x, h.y - it.y) > 110) it.inside = false
+    else h.x = Math.max(R(it.x) - roomy + 9, Math.min(R(it.x) + roomy - 9, h.x))
+  } else if (onLid(it, h) && h.sit > 0.7) pass(it, w, true)
+}
+
+/** Wound up from inside: the next five swings to the right go farther. */
+export const windBob = (it, w) => (it.wide = Math.ceil(w.time / it.period))
+
+// The wall gives a little with every knock, and at the first it finds out that it is a door.
+function knocks(it, w) {
+  w.call('knock', it.x + radius, it.y + 30, it, 500)
+  w.shake = Math.max(w.shake, w.reduced ? 0 : 0.12)
+  dust(w, it.x + radius, it.y + 60, 6, 8)
+  it.knocked = w.time
+  if (!w.on(it.land, 'hollow')) {
+    w.set(it.land, 'hollow', true, true)
+    w.event ??= 'secret'
+  }
+}
+
 /**
- * `long` pixels from its nail to the middle of the bob, `far` pixels to each side, `period` seconds to and fro.
+ * `long` pixels from its nail to the middle of the bob, `far` pixels to each side, `wide` when it was wound up, `period` seconds to and fro.
  * @param {any} [options]
  */
-export const bob = ({ long = 27 * 16, far = 14 * 16, period = 4, ...more } = {}) => ({
+export const bob = ({ long = 27 * 16, far = 14 * 16, wide = 17.5 * 16, period = 4, ...more } = {}) => ({
   kind,
   w: 2 * radius,
   h: 2 * radius,
   free: true,
   long,
+  far,
   period,
   lean: Math.asin(far / long),
+  farLean: Math.asin(wide / long),
   ...more,
 })

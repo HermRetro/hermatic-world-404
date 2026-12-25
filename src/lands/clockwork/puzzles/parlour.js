@@ -79,6 +79,8 @@ export const leftHanded = [
       // Things do not stay on it.
       then(w, it, body) {
         if (body !== w.hero) body.vx = (body.x < it.x ? -1 : 1) * 80
+        // Mott has seen it, and has something to say.
+        else it.land.state.fell = w.time
       },
     }),
   ),

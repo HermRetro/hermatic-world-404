@@ -1,0 +1,180 @@
+import { fish, mouse, snail } from '../../kit/parts/creatures/index.js'
+import { at } from '../../kit/place.js'
+import { small, sway } from '../parts/small.js'
+
+// Between one puzzle and the next: what those who work here have put down for a moment, some of them long ago.
+const ink = '#17101c'
+const R = Math.round
+
+/** An oil can. It has a beak, and it is a little sorry each time. */
+const oilCan = small({
+  id: 'oil-can',
+  w: 20,
+  h: 16,
+  word: 'Push',
+  lasts: 1.2,
+  sounds: ['clank', [0.3, 'plip'], [0.6, 'plip', { volume: 0.6 }]],
+  draw(b, x, y, age) {
+    const u = R(sway(age, 1.2, 3, 12))
+    b.d(ink, x - 7, y - 9, 13, 9)
+    b.d('#9f514b', x - 6, y - 8, 11, 7)
+    b.d('#ed965b', x - 6, y - 8, 11, 1)
+    b.d(ink, x - 4 + u, y - 13, 7, 5)
+    b.d('#c57351', x - 3 + u, y - 12, 5, 4)
+    b.line(ink, x + 2 + u, y - 11, x + 11 + u, y - 16, 3)
+    b.line('#ffcc87', x + 2 + u, y - 11, x + 11 + u, y - 16, 1)
+    for (let n = 0; n < 2; n++) {
+      const v = (age - 0.2 - n * 0.3) * 70
+      if (v > 0 && v < 16) b.d(ink, x + 11, y - 15 + R(v), 2, 2)
+    }
+  },
+})
+
+/** A broom that falls over, thinks about it, and stands up again when it believes that nobody looks. */
+const broom = small({
+  id: 'broom',
+  w: 18,
+  h: 34,
+  word: 'Push',
+  lasts: 3.4,
+  sounds: [
+    [0.4, 'wood'],
+    [2.6, 'creak'],
+    [3.3, 'cloth', { volume: 0.5 }],
+  ],
+  draw(b, x, y, age) {
+    const down = Math.min(1, age / 0.4) ** 2 - Math.max(0, Math.min(1, (age - 2.6) / 0.7))
+    const a = 0.12 + 1.4 * Math.max(0, age < 3.4 ? down : 0)
+    const [u, v] = [Math.sin(a), -Math.cos(a)]
+    b.line(ink, x, y - 4, x + 34 * u, y - 4 + 34 * v, 3)
+    b.line('#d98a52', x, y - 4, x + 34 * u, y - 4 + 34 * v, 1)
+    b.d(ink, x - 6, y - 8, 12, 8)
+    b.d('#e4b45f', x - 5, y - 7, 10, 7)
+    b.d('#9f514b', x - 5, y - 7, 10, 2)
+    for (const k of [-3, 0, 3]) b.d('#a8744a', x + k, y - 4, 1, 4)
+  },
+})
+
+/** Ear muffs on a nail under the great bell. They have been worn twelve times a day. */
+const earMuffs = small({
+  id: 'ear-muffs',
+  layer: -2,
+  w: 20,
+  h: 40,
+  word: 'Tap',
+  sounds: ['cloth', [0.3, 'muffled']],
+  draw(b, x, y, age) {
+    const u = R(sway(age, 1, 4, 11))
+    b.d(ink, x - 1, y - 40, 3, 3)
+    for (let n = -6; n <= 6; n++) {
+      const v = y - 37 + R((n * n) / 9)
+      b.d(ink, x + n + R(u / 2), v - 1, 1, 4)
+      b.d('#a9a2c0', x + n + R(u / 2), v, 1, 1)
+    }
+    for (const k of [-7, 7]) {
+      b.disk(ink, x + k + u, y - 28, 4, 5)
+      b.disk('#d9655a', x + k + u, y - 28, 3, 4)
+      b.d('#ed965b', x + k + u - 2, y - 31, 2, 1)
+    }
+  },
+})
+
+/** One of the forty is a cuckoo clock. Its bird would like it to be known that it was asked. */
+const oneOfForty = small({
+  id: 'one-of-forty',
+  layer: -2,
+  w: 30,
+  h: 34,
+  word: 'Tap',
+  lasts: 2.6,
+  sounds: ['tick', [0.3, 'bird'], [1.1, 'bird'], [1.9, 'bird'], [2.5, 'shut', { volume: 0.4 }]],
+  draw(b, x, y, age) {
+    b.d(ink, x - 11, y - 40, 22, 26)
+    b.d('#6d3945', x - 10, y - 39, 20, 24)
+    for (let v = 0; v < 8; v++) b.d(ink, x - 13 + v, y - 40 - v, 26 - 2 * v, 1)
+    for (let v = 1; v < 7; v++) b.d('#9f514b', x - 12 + v, y - 40 - v, 24 - 2 * v, 1)
+    b.disk(ink, x, y - 24, 7)
+    b.disk('#f2e3c4', x, y - 24, 6)
+    b.line(ink, x, y - 24, x + 3, y - 27, 1)
+    b.line(ink, x, y - 24, x - 3, y - 27, 1)
+    b.d(ink, x - 4, y - 39, 8, 7)
+    b.d('#ed965b', x - 4, y - 39, 8, 1)
+    const out = age < 2.5 && age % 0.8 > 0.25 && age % 0.8 < 0.75
+    if (out) {
+      b.line('#a9a2c0', x, y - 35, x - 8, y - 35, 1)
+      b.d(ink, x - 16, y - 40, 9, 8)
+      b.d('#4fa088', x - 15, y - 39, 7, 6)
+      b.d(ink, x - 13, y - 38, 1, 1)
+      b.d('#ffcc87', x - 18, y - 37, 3, 2)
+    }
+    // Two cones on chains.
+    for (const [k, long] of [
+      [-5, 9],
+      [5, 6],
+    ]) {
+      // prettier-ignore
+      b.d('#605878', x + k, y - 14, 1, long)
+      b.d(ink, x + k - 1, y - 14 + long, 3, 5)
+    }
+  },
+})
+
+/** A key on a string of its own. It hums the note of the door it belongs to, wherever that is. */
+const stringKey = small({
+  id: 'string-key',
+  w: 16,
+  h: 40,
+  word: 'Tap',
+  lasts: 2.4,
+  sounds: [
+    [0, 'key-click'],
+    [0.2, 'fork-hum'],
+  ],
+  draw(b, x, y, age) {
+    const u = R(sway(age, 2.4, 6, 8))
+    b.line('#cdb79a', x, y - 46, x + u, y - 34, 1)
+    b.disk(ink, x + u, y - 30, 5)
+    b.disk('#ffcc87', x + u, y - 30, 4)
+    b.disk(ink, x + u, y - 30, 2)
+    b.d(ink, x + u - 2, y - 26, 4, 15)
+    b.d('#ffcc87', x + u - 1, y - 26, 2, 14)
+    b.d(ink, x + u + 1, y - 17, 5, 6)
+    b.d('#ffcc87', x + u + 1, y - 16, 4, 1)
+    b.d('#ffcc87', x + u + 1, y - 13, 4, 1)
+  },
+})
+
+/** A flag for trains that do not come this way. */
+const flag = small({
+  id: 'flag',
+  w: 18,
+  h: 34,
+  word: 'Pull',
+  lasts: 2.6,
+  sounds: ['ratchet', [0.4, 'flap'], [2.2, 'clack']],
+  draw(b, x, y, age) {
+    b.d(ink, x - 2, y - 40, 4, 40)
+    b.d('#a9a2c0', x - 1, y - 39, 1, 39)
+    const up = age < 2.6 ? Math.min(1, age * 2.5, (2.6 - age) * 2.5) : 0
+    const v = y - 16 - R(20 * up)
+    for (let u = 0; u < 16; u++) {
+      const wave = up ? R(1.5 * Math.sin(u * 0.6 - age * 9)) : R(u * 0.35)
+      b.d(ink, x + 2 + u, v + wave - 1, 1, 12)
+      b.d(u % 8 < 4 ? '#d9655a' : '#f2e3c4', x + 2 + u, v + wave, 1, 10)
+    }
+  },
+})
+
+export const alongTheWay = [
+  at(113, 37, oilCan),
+  at(86, 29, { ...mouse(), id: 'balcony-mouse', nest: -40 }),
+  at(89, 29, { ...broom, id: 'balcony-broom' }),
+  at(150, 17, earMuffs),
+  at(57, 71, { ...oneOfForty, dx: 6 }),
+  at(96, 75, broom),
+  at(152, 75, stringKey),
+  at(100, 93, flag),
+  at(114, 93, { ...snail({ id: 'low-snail' }) }),
+  // They gather under whoever hangs still in the cold water, and know the way to the wheel that does not stop.
+  at(58, 96, fish({ id: 'channel-fish', count: 9, points: [260, -20] })),
+]

@@ -54,4 +54,24 @@ export default [
   },
   { does: 'puzzle 11: on the empty disc at four', at: [110, 38], gives: ['four'] },
   { does: 'puzzle 12: one stroke more after twelve', at: [148, 18], gives: ['thirteen'] },
+  { does: 'five seconds of snow in the pan of the scale', at: [181, 17], gives: ['snow-door'] },
+  {
+    does: 'by the chimney into the bob, and the key in its wall: it knocks',
+    at: [120, 46],
+    needs: ['item:key'],
+    gives: ['hollow'],
+  },
+  {
+    does: 'the tune of the post at the flaps of the station',
+    at: [67, 71],
+    needs: ['gear:handheld', 'tape:errand'],
+    gives: ['errand'],
+  },
+  { does: 'sitting before door VII at its hour', at: [120, 35], gives: ['page:visitors-4'] },
+  { does: 'sitting beside the hill on the doily', at: [181, 26], gives: ['clockwork/mouse-button'] },
+  {
+    does: 'three seconds on the left ledge of the Case',
+    at: [86, 51],
+    gives: ['lantern:clockwork'],
+  },
 ]

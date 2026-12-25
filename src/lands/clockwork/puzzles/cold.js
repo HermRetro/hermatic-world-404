@@ -41,12 +41,17 @@ export const letTheColdIn = [
   // Everything wet in the room, and what hangs on the same pipe in the next one.
   vessel({
     id: 'pool',
+    era: 'now',
     parts: [[8, 56, 20, 58]],
     ice: 'cold',
     freezes: 4,
   }),
-  at(12, 55, icefall({ id: 'fall', dx: -8, dy: 3, h: 307, treads: [18, 66, 114, 162, 210, 258] })),
-  at(14, 55, skaters({ id: 'skaters', dx: 0, dy: 0, w: 208 })),
+  at(
+    12,
+    55,
+    icefall({ id: 'fall', era: 'now', dx: -8, dy: 3, h: 307, treads: [18, 66, 114, 162, 210, 258] }),
+  ),
+  at(14, 55, skaters({ id: 'skaters', era: 'now', dx: 0, dy: 0, w: 208 })),
   at(22, 55, iceTray({ id: 'tray', dx: -5 })),
   at(34, 47, pour({ id: 'leak', when: '!cold', wide: 6 })),
   at(38, 65, pour({ id: 'drops', when: '!cold', wide: 40 })),

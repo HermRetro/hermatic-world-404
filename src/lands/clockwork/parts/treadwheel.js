@@ -61,8 +61,11 @@ const leave = (it, w) => {
   w.noise('settle', it.x, it.y)
 }
 
-/** The hour the hands settle on when nobody drives them. */
-const quarter = (hour) => Math.round(hour * 4) / 4
+/** Where the hands settle when nobody drives them: on a quarter, and with a second hand on the very minute. */
+const settled = (w, hour) => {
+  const parts = w.found.has('home:still-2') ? 60 : 4
+  return Math.round(hour * parts) / parts
+}
 
 const kind = {
   layer: -3,
@@ -156,7 +159,7 @@ function turnHands(it, w, dt) {
     return
   }
   if (!it.settles) return
-  const goal = quarter(now)
+  const goal = settled(w, now)
   const far = goal - now
   if (Math.abs(far) < 0.004) {
     it.settles = false

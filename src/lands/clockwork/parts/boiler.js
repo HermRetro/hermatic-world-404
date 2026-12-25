@@ -202,7 +202,7 @@ const kind = {
     bear(b.ctx, x, y)
     // Curled up behind the glass, and it breathes: once in four seconds.
     const time = w.reduced ? 0 : t
-    const up = R(Math.sin((time * Math.PI) / 2))
+    const up = R(Math.sin((time * Math.PI) / 2) * (it.purrs ? 2 : 1))
     const [u, v] = [x + 8, y - 30]
     const age = it.woke === null ? -1 : w.time - it.woke
     if (age < 2) asleep(b, u, v, up)
@@ -215,10 +215,21 @@ const kind = {
         b.d('#fff3bb', u - 10, v + 2, 3, 2)
       }
     }
-    if (age >= 2) awake(b, u, v, up, time, time % 4.3 < 0.14)
+    if (age >= 2) {
+      // For whoever lies on its roof or strokes it, it turns over and shuts its eyes.
+      const glad = it.purrs || w.time - (it.stroked ?? -9) < 1.4
+      b.ctx.save()
+      if (it.purrs) {
+        b.ctx.translate(2 * u, 0)
+        b.ctx.scale(-1, 1)
+      }
+      awake(b, u, v, up, time, glad || time % 4.3 < 0.14)
+      b.ctx.restore()
+    }
     b.d('#d5f2ea', u - 14, v - 11, 7, 2)
     b.d('#d5f2ea', u - 16, v - 8, 3, 2)
     emit(b.ctx, u, v, 64 + 66 * it.hot, 0xff8a3c, 0.55 + 0.1 * up + 0.35 * it.hot)
+    it.sinceTap = w.reduced ? 1 : w.time - (it.tapped ?? -9)
     gauge(it, b, x + 116, y - 92, age, time)
   },
 }
@@ -247,9 +258,12 @@ function gauge(it, b, x, y, age, t) {
   b.d('#8fa6c8', x - 11, y + 5, 9, 5)
   b.d('#d5e4f0', x - 11, y + 5, 9, 2)
   const u = Math.max(0, Math.min(1, (age - 2) / 2.4))
+  // Somebody has tapped on the glass, as one does.
+  const tapped = Math.min(1, it.sinceTap ?? 1)
+  const knock = 0.5 * (1 - tapped) * Math.sin(tapped * 22)
   // Up from its pillow, once too far, and then it stands and trembles.
   const over = u < 1 ? Math.sin(u * Math.PI) * 0.35 : 0.04 * Math.sin(t * 9)
-  const a = Math.PI * (0.86 + 0.94 * u * u * (3 - 2 * u)) + (u ? over : 0.03 * Math.sin(t * 1.6))
+  const a = Math.PI * (0.86 + 0.94 * u * u * (3 - 2 * u)) + (u ? over : 0.03 * Math.sin(t * 1.6)) + knock
   const [c, s] = [Math.cos(a), Math.sin(a)]
   b.line(ink, x, y, x + 11 * c, y + 11 * s, 2)
   b.disk('#9f514b', x, y, 2)

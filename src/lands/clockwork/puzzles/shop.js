@@ -42,6 +42,6 @@ export const letHimSit = [
   ),
   at(194, 35, pin({ id: 'pin-w', up: 24 })),
   at(194, 35, cog({ id: 'wheel-w', hangs: 'pin-w' })),
-  at(194, 35, card(labels.drummer, false)),
-  at(194, 35, card(labels.drummerThen, true)),
+  at(194, 35, { ...card(labels.drummer, false), era: 'now' }),
+  at(194, 35, { ...card(labels.drummerThen, true), era: 'now' }),
 ]

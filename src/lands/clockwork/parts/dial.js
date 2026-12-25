@@ -12,7 +12,8 @@ const full = 2 * Math.PI
 const ink = '#17101c'
 const [deep, dark, face, light, rim] = ['#3a2030', '#6d3945', '#a8624a', '#d98a52', '#ffe3a0']
 const radius = 192
-const doors = 176
+/** How far from the hub the twelve doors lie. */
+export const doors = 176
 
 // The glass by the hour: from the middle outwards.
 const skies = {
@@ -54,7 +55,7 @@ const letters = {
 const wideOf = { I: 4, V: 8, X: 8 }
 const numerals = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
 // Seen from behind the hours go round to the left.
-const spot = (part, far) => [-far * Math.sin(part * full), -far * Math.cos(part * full)]
+export const spot = (part, far) => [-far * Math.sin(part * full), -far * Math.cos(part * full)]
 
 const web = still(2 * radius + 40, 2 * radius + 40, ({ d, disk, line }, w) => {
   const c = w / 2
@@ -103,7 +104,7 @@ const web = still(2 * radius + 40, 2 * radius + 40, ({ d, disk, line }, w) => {
 }) // prettier-ignore
 
 /** Where the hands are, in parts of a turn, from `w.sky.clock()`. */
-const partsOf = (hour) => ({ minute: hour % 1, hour: (hour / 12) % 1 })
+export const partsOf = (hour) => ({ minute: hour % 1, hour: (hour / 12) % 1 })
 // What it shows is the true hour, but for a moment after something has pushed the hand back: `slip` is in hours.
 const shownOn = (dial, w) => w.sky.clock() - (dial.slip ?? 0)
 /** A place on the minute hand, `far` from the hub, in the world. */
@@ -134,6 +135,7 @@ const dialKind = {
     const tread = (which, far, wide = 20) =>
       w.add(it.land, {
         kind: treadKind,
+        era: it.era,
         dial: it,
         which,
         far,
@@ -149,7 +151,7 @@ const dialKind = {
       ...Array.from({ length: 6 }, (_, n) => tread('hour', 28 + n * 15)),
     ]
   },
-  light: (it) => ({ x: it.x, y: it.y, radius: 300 }),
+  light: (it) => ({ x: it.x, y: it.y, radius: 300 * (it.lit ?? 1) }),
   paint(it, b, w) {
     const [x, y] = [R(it.x), R(it.y)]
     const hour = w.sky.clock()
@@ -162,9 +164,15 @@ const dialKind = {
     for (const r of [40, 30, 22]) b.disk(part === 'night' ? '#d5f2ea' : '#fff6cf', u, v, r)
     b.ctx.globalAlpha = 1
     web(b.ctx, x, y + radius + 20)
-    emit(b.ctx, x, y, 330, glows[part], part === 'night' ? 0.5 : 0.7)
+    // Behind door XI somebody can put its lamps out, one by one.
+    emit(b.ctx, x, y, 330, glows[part], (part === 'night' ? 0.5 : 0.7) * (it.lit ?? 1))
   },
 }
+
+/** The fourth tread of the hour hand has a piece missing, until that is back. */
+const lacks = (it, w) => it.which === 'hour' && it.far === gap && !w.found.has('home:clockwork-2')
+/** How far from the hub that tread is. */
+export const gap = 73
 
 const treadKind = {
   always: true,
@@ -190,11 +198,18 @@ const treadKind = {
       const { minute, hour } = partsOf(shownOn(it.dial, w))
       hand(b, x, y, hour, 116, 6)
       hand(b, x, y, minute, 170, 5)
+      if (w.found.has('home:clockwork-2')) {
+        // Whole again, the hour hand carries a lamp at its tip.
+        const [u, v] = spot(hour, 116)
+        b.disk('#fff3bb', x + u, y + v, 5)
+        emit(b.ctx, x + u, y + v, 90, 0xffd9a0, 0.9)
+      }
       b.disk(ink, x, y, 21)
       b.disk(light, x, y, 19)
       b.disk(face, x + 1, y + 1, 17)
       b.disk(dark, x, y + 2, 9)
     }
+    if (lacks(it, w)) return
     b.d(ink, x - it.w / 2 - 1, y - 5, it.w + 2, 7)
     b.d(it.there ? face : deep, x - it.w / 2, y - 4, it.w, 5)
     if (!it.there) return
@@ -211,7 +226,7 @@ function goalOf(it, w) {
 }
 
 // Near the ground a tread folds away, or somebody would be pressed between them.
-const clear = (it, w) => it.which === 'hub' || !bitsAround(w, it.x, it.y, 26, 48)
+const clear = (it, w) => it.which === 'hub' || (!lacks(it, w) && !bitsAround(w, it.x, it.y, 26, 48))
 
 /** `x, y` is the hub, in pixels of the world. */
 export const dial = (more) => ({ kind: dialKind, w: 2 * radius, h: 2 * radius, free: true, ...more })
