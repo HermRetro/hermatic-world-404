@@ -77,7 +77,8 @@ export function listen(w) {
   const { it } = line
   if (!it || line.murmur || line.whole || letters === line.voiced || letters % 13 !== 1) return
   line.voiced = letters
-  w.noise('talk', it.x, it.y - it.h, { note: it.voice ?? 0 })
+  // Not everything that says something once keeps the height of its voice there: a bell has the name of its sound.
+  w.noise('talk', it.x, it.y - it.h, { note: Number.isFinite(it.voice) ? it.voice : 0 })
 }
 
 const night = '#171b3a'
