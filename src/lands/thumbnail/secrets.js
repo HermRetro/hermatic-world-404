@@ -9,6 +9,7 @@ import { cliffWindow } from './parts/secrets/cliff-window.js'
 import { wanderer } from './parts/secrets/gnome-walk.js'
 import { rack } from './parts/secrets/racks.js'
 import { worldStrip } from './parts/secrets/world-strip.js'
+import { inLight } from './parts/dotted.js'
 import { murmurs, signs } from './texts.js'
 
 const find = (it, name) => it.land.things.find((one) => one.name === name)
@@ -23,7 +24,7 @@ const racks = [
   { col: 133, row: 73, height: 4 },
   { col: 135, row: 73, height: 2 },
   { col: 137, row: 73, height: 5, loose: true, dx: -4 },
-  { col: 143, row: 72, height: 1, dx: -8 },
+  { col: 143, row: 71, height: 1, dx: -8 },
   { col: 146, row: 69, height: 3, dx: 5 },
 ].map(({ col, row, ...more }, n) =>
   at(col, row, rack({ id: 'rack-' + (n + 1), n, then: agreed, ...more })),
@@ -34,7 +35,7 @@ export const secrets = [
   racks,
 
   // The smallest room: a chair, and on the wall the whole world.
-  at(177, 39, worldStrip),
+  at(177, 39, inLight(worldStrip)),
   at(175, 39, Object.assign(chair(), { id: 'small-chair' })),
 
   // Up the chimney there is wind since the mill has its shaft again: from the hall to the summit under an umbrella.

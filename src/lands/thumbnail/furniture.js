@@ -40,9 +40,9 @@ export const furniture = [
   at(170, 32, pullLamp({ id: 'flock-lamp', letter: 'f', radius: 92, herds: true })),
   // As far as the end of the board, where something lies.
   at(188, 31, pullLamp({ id: 'board-lamp', letter: 'b', radius: 137, herds: true })),
-  // The last chamber of the album, and the smallest room.
+  // The last chamber of the album, and the smallest room: nobody shows what is in there before it opens.
   at(149, 41, lamp({ id: 'album-lamp', look: 'candle', radius: 43 })),
-  at(178, 39, lamp({ id: 'small-lamp', look: 'storm', radius: 86 })),
+  at(178, 39, lamp({ id: 'small-lamp', look: 'storm', radius: 86, when: 'stamps' })),
 
   // Out there it is too windy for moths.
   at(198, 50, hungLantern({ id: 'lantern-1', windy: true })),
