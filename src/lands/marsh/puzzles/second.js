@@ -1,3 +1,4 @@
+import { inFlower } from './bees.js'
 import { bellPuzzle, breath } from './bell.js'
 import { ridingOut } from './carousel.js'
 import { cloakroom } from './cloakroom.js'
@@ -12,6 +13,7 @@ export const secondPuzzles = [
   cloakroom,
   tide,
   ridingOut,
+  inFlower,
   highSeat,
 ].flat(3)
 

@@ -551,3 +551,59 @@ test('Puzzle 13, the wrong way: no key, off too early, off on the lake, and back
   run('', 120)
   assert.equal(rowOf(h), 27)
 })
+
+// ---- 14, too short a hop
+
+/** Up over the three heads and onto the roof. */
+function climbReeds(world) {
+  const { h, run } = world
+  goTo(world, 80.4, { near: 3 })
+  run('jump', 50)
+  run('', 40)
+  assert.equal(Math.round(rowOf(h)), 25, 'the first head bears her')
+  run('right+jump', 40)
+  run('', 50)
+  assert.equal(Math.round(rowOf(h)), 22)
+  run('left+jump', 40)
+  run('', 50)
+  assert.equal(Math.round(rowOf(h)), 19)
+}
+
+test('Puzzle 14: with bees about, three reeds open by day and lead onto the roof', () => {
+  const world = stand(82, 28, { found: ['on:canopy/bees'] })
+  const { h, run, w, thing } = world
+  w.sky.setHour(12)
+  run('', 400)
+  climbReeds(world)
+  assert.ok(w.kept(thing('reed-head-3')))
+  for (let n = 0; n < 5 && Math.round(rowOf(h)) > 15; n++) {
+    run('left+jump', 30)
+    run('', 40)
+  }
+  run('', 60)
+  assert.equal(Math.round(rowOf(h)), 15, 'she stands on the roof')
+  goTo(world, 70)
+  // In the evening they shut under her, and that is a fall into the pond or onto the boards.
+  goTo(world, 77.5, { near: 8 })
+  run('right', 14)
+  run('', 100)
+  w.sky.setHour(19)
+  run('', 600)
+  assert.ok(!w.boxesOf(thing('reed-head-3')).length)
+  run('right', 200, () => rowOf(h) > 27)
+  assert.ok(rowOf(h) > 27)
+})
+
+test('Puzzle 14, the wrong way: without bees, or at night, they are buds', () => {
+  for (const [found, hour] of [
+    [[], 12],
+    [['on:canopy/bees'], 23],
+  ]) {
+    const { h, run, w } = stand(80.4, 28, { found })
+    w.sky.setHour(hour)
+    run('', 400)
+    run('jump', 50)
+    run('', 60)
+    assert.ok(rowOf(h) > 27.5)
+  }
+})
