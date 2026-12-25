@@ -113,9 +113,15 @@ One name means one thing in every part, and a part that is given an old name say
 
 `if` says what happens to whoever would be inside rock: `wait` (as a rule; the change leaves out their place, `put` waits as a whole), `lift` (straight up as far as `up: 16` px, only then `aside: 4` px as well, then `or`), `refuse`, `let`, or a function of the body. Both answer true once it holds everywhere, so ask again each step; with `check: true` they only answer. Many squares that change often want a page. `tests/lands/benches/pages.js` shows all of it.
 
+Three things that surprise everybody once:
+
+- A load belongs to the land it lies in. Carried into another one it is no longer in `land.things`, so `land.things.find(…)` of its home gives nothing: keep the thing itself from `start` on, or be ready for `undefined`.
+- A thing is painted only while its own place, `it.x` and `it.y`, is near the picture. Whatever it draws far from there, and whatever it takes far away, disappears with it: move the thing, or make a thing of its own there.
+- A floor that moves sideways hangs level with the ground beside it or three pixels and more above. In between she steps from it onto the ground.
+
 ## Her body
 
-`h.x`, `h.y` is the middle of her feet. She is 16 px wide and 34 tall, 20 when she crawls; below the knees she narrows, so slopes carry her. All of this was played with keys.
+`h.x`, `h.y` is the middle of her feet. She is 16 px wide and 34 tall, 20 when she crawls; below the knees she narrows, so slopes carry her. On her knees she does not get up a step of a whole square: a crawl needs level ground in front of it and all the way. All of this was played with keys.
 
 | her numbers                               |          |
 | ----------------------------------------- | -------- |

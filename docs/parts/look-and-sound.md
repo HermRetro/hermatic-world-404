@@ -266,7 +266,7 @@ From `../kit/paint/edges.js`, for `look.passes` before the fittings: nothing end
 
 `torn({ edge, most, straight })` lets the wall behind `.` break off unevenly in the `:` squares beside it. `edge` is the colour of the line along the break (`null` for none), `most` how far it reaches into the open, up to 15 px. `straight(s)` says whether it ends in a frame at this square instead.
 
-`seams({ over, edge, most })` lays one ground unevenly over the other. `over(a, z)` says whether material `a` covers the edge of `z`.
+`seams({ over, edge, most })` lays one ground unevenly over the other. `over(a, z)` says whether material `a` covers the edge of `z`, up to 15 px far and only where the two squares touch. For a wider border mix the two in the `tone` of a material of your own.
 
 ```js
 passes: [torn({ edge: '#0a0e20' }), seams({ over: (a, z) => a > 3 && z === 1 }), fittings(), growth()]
@@ -290,6 +290,8 @@ From `../kit/paint/sunk.js`. Solid ground is a third of most pictures; these fil
 Keep all of it a little lighter than `deep` and no more, or somebody takes it for a way. An example is [recipe 14](#14-things-in-the-rock).
 
 ### A pass of your own
+
+The ground is painted in cells of 256 px, and `b.rnd` begins anew in each: a drawing that reaches over the edge of a cell and asks `b.rnd` for its shape breaks there. Take `s.chance()` of its own square, or `speck` and `drift` of the place in the world (`kit/paint/raster.js`), which are the same from both sides.
 
 `(b, spot, kinds, scene) => void`, run for every square near a cell. It draws once, so nothing in it moves and nothing in it shines.
 
