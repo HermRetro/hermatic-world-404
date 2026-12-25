@@ -40,6 +40,14 @@ test('What she takes along is not left there any more', () => {
   assert.deepEqual(marks(w), [])
 })
 
+test('What stands there says itself what it is to her, and is only one thing at a time', (t) => {
+  const { w, run, thing } = open(bench, at(8))
+  run('', 30)
+  t.mock.method(thing('square-1').kind, 'mark', () => 'stop')
+  run('', 30)
+  assert.deepEqual(marks(w), ['stop'])
+})
+
 test('Damaged notes in a save are left aside', () => {
   const { w } = open(bench, at(12))
   for (const key of ['left@', 'left@a,b', 'cat@1,2', '@', 'nowhere:1,1']) w.seen.add(key)
