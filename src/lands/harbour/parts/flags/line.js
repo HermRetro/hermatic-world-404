@@ -54,6 +54,22 @@ function hoist(it, w, h) {
   w.event = 'operate'
 }
 
+// The second stitch goes the other way after NOT. Two NOTs cancel.
+function clipSound(it, w, clip, name) {
+  const x = it.x
+  const y = it.y - 30
+  if (!name) return w.noise('click', x, y, { volume: 0.45 })
+  const n = [...words, ...weathers].indexOf(name)
+  const before = it.clips.slice(0, clip).filter(Boolean)
+  let way = 1
+  while (before.pop() === 'not') way = -way
+  const first = -8 + (n % 5)
+  const step = name === 'up' ? 3 : name === 'hold' ? 0 : n < 5 ? 1 : n < 10 ? -1 : 2
+  w.noise('flap', x, y, { pitch: 0.76 + 0.06 * (n % 5), volume: 0.42 })
+  w.noise('thread', x, y, { note: first, volume: 0.62 })
+  it.answer = { at: w.time + 0.11, note: first + way * step }
+}
+
 function turnOver(it, w, way) {
   const all = [null, ...wordsOf(it, w)]
   const { clip } = it.hand
@@ -63,8 +79,7 @@ function turnOver(it, w, way) {
   it.hand.age = 0
   const name = it.clips[clip]
   const n = words.indexOf(name)
-  // Every flag has its own two beats of cloth.
-  w.noise('flap', it.x, it.y - 30, { pitch: n < 0 ? 0 : n % 5 })
+  clipSound(it, w, clip, name)
   w.beside = { text: name ? (prints.flags[n] ?? name.toUpperCase()) : '-', until: w.time + 3 }
 }
 
@@ -156,6 +171,10 @@ const lineKind = {
     return 'operate'
   },
   step(it, w, dt) {
+    if (it.answer && w.time >= it.answer.at) {
+      w.noise('thread', it.x, it.y - 30, { note: it.answer.note, volume: 0.5 })
+      it.answer = null
+    }
     // Wound back, or taken away by something else.
     if (it.hand && w.hero.hold !== it.held) it.hand = null
     if (it.up && it.rise < 1) it.rise = toward(it.rise, 1, dt / 0.7)

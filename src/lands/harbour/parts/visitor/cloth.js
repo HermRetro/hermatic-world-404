@@ -28,7 +28,7 @@ function slip(it, w) {
   it.falls = 0.0001
   it.way = Math.sign(w.hero.vx) || 1
   it.wait = again
-  w.noise('flap', it.x, it.y, { pitch: 3 })
+  w.noise('cloth', it.x, it.y, { pitch: 0.85 })
 }
 
 const clothKind = {

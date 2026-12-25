@@ -50,10 +50,18 @@ const phases = {
     if (!shiftX(w, h, h.vx * dt)) h.vx = 0
     shiftY(w, h, 60 * dt)
     it.end = { x: h.x, y: h.y - 20 }
+    if (n > 1)
+      w.hold('wire', {
+        id: it.name,
+        pitch: n / 5 - 3,
+        gain: Math.min(0.35, n / 70),
+        x: h.x,
+        y: h.y - 20,
+      })
     if (rings(n) !== it.rings) {
       it.rings = rings(n)
       it.hum = 1
-      w.noise('creak', h.x, h.y, { pitch: it.rings * 3 })
+      w.noise('creak', h.x, h.y, { pitch: 0.65 + it.rings * 0.13 })
     }
   },
   back(it, w, h, input, dt) {
@@ -106,7 +114,7 @@ function fly(it, w, h) {
   h.coyote = h.buffer = 0
   h.flung = h.aloft = true
   h.vy = -Math.sqrt(2 * defaultMovement.gravity * (it.pulled * share + extra) * size)
-  w.noise('creak', h.x, h.y, { pitch: 14 })
+  w.noise('twang', h.x, h.y, { pitch: 1.1 })
   w.noise('whoosh', h.x, h.y)
 }
 

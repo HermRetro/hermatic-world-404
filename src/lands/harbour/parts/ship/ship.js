@@ -59,8 +59,9 @@ function watched(it, w, dt) {
   const h = w.hero
   const [x, y] = footOf(it)
   const seen = h.old && it.rise >= tight - 1 && w.gear.tools.handheld.sees(x, y - 6)
+  const before = it.seen
   it.seen = seen ? it.seen + dt : 0
-  if (it.seen > 0.25 && R(it.seen * 20) % 5 === 0) w.noise('ropes', x, y, { soft: true })
+  if (Math.floor(it.seen * 4) > Math.floor(before * 4)) w.noise('chain', x, y, { soft: true })
   if (it.seen < needs) return
   done(w, it, { x, y })
   w.call('clank', x, y, it, 420)
@@ -116,7 +117,9 @@ const hull = machine({
       const n = Math.floor((2.6 - it.strain) / 0.7)
       if (n >= it.groans && it.groans < (loose(it, w) ? 1 : 3)) {
         it.groans++
-        w.call('creak', it.x - it.w / 2 + ropes[n]?.u, it.y - 100, it, 260)
+        const x = it.x - it.w / 2 + ropes[n].u
+        w.call('creak', x, it.y - 100, it, 260, { sound: 'rope', pitch: [0.82, 0.68, 1.12][n] })
+        w.noise('wires', x, it.y - 100, { note: [0, -2, 3][n], volume: 0.6 })
       }
       it.strain -= dt
     }

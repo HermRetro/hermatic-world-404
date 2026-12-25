@@ -46,6 +46,10 @@ const balanceKind = {
     const h = w.hero
     const off = (h.x - it.x) / it.half
     const here = h.ground && Math.abs(off) < 1.5 && h.y > it.y && h.y < it.y + 17 * size
+    if (!!here !== !!it.loaded) {
+      it.loaded = !!here
+      w.noise(here ? 'creak' : 'chain', it.x, it.y, { volume: 0.45 })
+    }
     settle(it, 'tilt', here ? h.weight() * most * Math.max(-1, Math.min(1, off)) : 0, dt, 9, 2.6)
   },
   paint(it, b) {

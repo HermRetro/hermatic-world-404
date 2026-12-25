@@ -21,6 +21,8 @@ const known = ({ land }, order) =>
   land.things.find(({ obeys }) => obeys && [obeys].flat().some((name) => means(order, name)))
 
 function turnTo(it, mood, w) {
+  if (mood === 'clap') w.noise('applause', it.x, it.y, { volume: 0.35, pitch: 0.8 })
+  if (mood === 'laugh') w.noise('giggle', it.x, it.y, { pitch: 0.72 })
   it.mood = mood
   it.at = w.time
 }
@@ -42,7 +44,7 @@ export function release(it, w) {
 function refuse(it, w, name) {
   turnTo(it, 'doubt', w)
   tell(it, w, it.many === 1 ? 'alone' : name)
-  w.noise('knock', it.x, it.y)
+  w.noise('puffin', it.x, it.y, { pitch: 0.76 })
 }
 
 // They have read it and stamped. Now it happens, or it does not.
@@ -106,6 +108,7 @@ const next = {
     const order = it.entry.read
     it.heavy =
       order.act && order.act !== 'where' && targets(it, order, it.mast).some((one) => one.kind.heavy)
+    w.noise('puffin', it.x, it.y, { volume: 0.62 })
     turnTo(it, 'stamp', w)
   },
   stamp(it, w, age) {
@@ -114,7 +117,7 @@ const next = {
     if (age * (beats / long) > it.beats && it.beats < beats) {
       it.beats++
       w.call('step', it.x, it.y, it, 140)
-      w.noise('knock', it.x, it.y, { size: 0.6 })
+      w.noise('step wood', it.x, it.y, { size: it.heavy ? 1.25 : 0.75, volume: 0.75 })
       w.puff({ x: it.x, y: it.y - 1, vy: -12, spread: 24, wide: 26, count: 4, life: 0.4 })
     }
     // What is heavy sets off when they have stamped five times, and it counts for itself.

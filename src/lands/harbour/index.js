@@ -7,6 +7,7 @@ import { swimmersWhite } from './parts/swimmer/swimmer.js'
 import { puzzles1 } from './puzzles/first.js'
 import { puzzles2 } from './puzzles/second.js'
 import { rooms } from './rooms/index.js'
+import { aired, heard } from './sound.js'
 import { keepers } from './talk.js'
 
 export default {
@@ -15,7 +16,7 @@ export default {
   sinks: true,
   // Roofs and the dome of the glass house are pitched, so they are smoothed like rock.
   natural: new Set([1, 4, 5, 6]),
-  rooms,
+  rooms: rooms.map(aired),
   // The weather that was asked for from the Crown and is up everywhere, and on which visit the ship arrived.
   fresh: { weather: '', arrived: 0 },
   look: {
@@ -28,7 +29,7 @@ export default {
       swimmersWhite(ctx, scene)
     },
   },
-  things: [passages, lights, signs, puzzles1, puzzles2],
+  things: [passages, lights, signs, puzzles1, puzzles2, heard],
   start: behind.start,
   step(land, w, dt) {
     behind.step(land, w, dt)
