@@ -6,6 +6,7 @@ import { brass, iron, wood } from '../rides/art.js'
 import { openAt, track } from '../rides/path.js'
 import { boardsOf, lay, standOn } from './deck.js'
 import { rails } from '../rides/rails.js'
+import { speck } from '../../paint/raster.js'
 import { lined } from '../rides/way.js'
 import { foresee } from './burrow.js'
 import { attend, entry, send } from './car.js'
@@ -54,7 +55,9 @@ const kind = {
   start(it, w) {
     lay(it, w, left, right)
     for (const part of it.parts ?? []) w.remove(part)
-    Object.assign(it, { car: null, known: false, rung: -9, due: null })
+    Object.assign(it, { car: null, known: false, rung: -9, due: null, thin: 0 })
+    it.sunk = depths(it, w)
+    it.hill = hillOf(it)
     it.points = tunnel(it, w)
     // The dug part is drawn like that of any ride, only that nothing but the cart ever runs on it.
     Object.assign(it, { art: stub, line: track(it.points), halts: [], trip: null, bound: null, s: 0 })
@@ -75,6 +78,7 @@ const kind = {
   },
   step(it, w, dt) {
     attend(it, w)
+    it.thin = Math.max(0, Math.min(1, it.thin + (hides(it, w.hero) ? dt : -dt) * 5))
     if (it.due === null) return
     if (it.due === answer) w.noise('rumble', it.x + it.side * 200, it.y)
     it.due -= dt
@@ -88,6 +92,7 @@ const kind = {
     const [x, y] = [R(it.x), R(it.y)]
     const at = (dx) => x + side * dx
     if (it.car) foresee()
+    if (it.sunk[0] > 2) tip(b, it, at(hole))
     portal(b, at(hole), y, side)
     // A bent pole, with the lamp on the side of the platform.
     const pole = at(lantern)
@@ -111,8 +116,18 @@ const kind = {
       b.d(ink, x + u - 1, y + 6, 6, 5)
       b.d(wood.dark, x + u, y + 6, 4, 4)
     }
-    hill(b, x + side * hole, y, side)
+    const { ctx } = b
+    const before = ctx.globalAlpha
+    ctx.globalAlpha = before * (1 - 0.6 * it.thin)
+    it.hill(ctx, x + side * hole, y + under)
+    ctx.globalAlpha = before
   },
+}
+
+// Whether she walks behind the near half of the hill. In the cart she is meant to disappear there.
+function hides(it, { x, y, ride }) {
+  const u = (x - it.x) * it.side - hole
+  return !ride && u > -8 && u < back && y > it.y - tall && y <= it.y + 4
 }
 
 // The post with the bell on a string and the pictures of all the places she knows.
@@ -162,7 +177,9 @@ function portal(b, x, y, side) {
   for (let v = 0; v < tall; v++) {
     const wide = R(front * ridge(v) + 6)
     b.d(ink, side > 0 ? x - wide - 1 : x, y - v - 1, wide + 1, 1)
-    b.d(v > tall * 0.7 ? '#8a5262' : '#533951', side > 0 ? x - wide : x, y - v - 1, wide, 1)
+    b.d('#533951', side > 0 ? x - wide : x, y - v - 1, wide, 1)
+    const lit = R(3 + 5 * (v / tall) ** 2)
+    b.d('#8a5262', side > 0 ? x - wide : x + wide - lit, y - v - 1, lit, 1)
     b.d(v > tall * 0.4 ? peach : rose, side > 0 ? x - wide : x + wide - 2, y - v - 1, 2, 1)
   }
   const middle = y - ry + 2
@@ -178,22 +195,67 @@ function portal(b, x, y, side) {
   b.disk('#1b1730', x + side * 3, middle + 1, rx - 5, ry - 6)
 }
 
+// How wide the hole is at a height over the rails, from its middle to its edge.
+const rim = (v) => R(rx * Math.sqrt(Math.max(0, 1 - ((v - ry + 2) / ry) ** 2)))
+
+// The near half as one picture, so that it can turn thin as a whole.
+const under = 40
+const hillOf = ({ side, sunk }) =>
+  art.sprite(2 * (back + 10), tall + 16 + under, (b) => {
+    hill(b, back + 10, tall + 16, side)
+    foot(b, back + 10, tall + 16, side, sunk)
+  })
+
+// Where the ground lies higher than the rails the hill does not stand on it but goes down into it, and is
+// ragged below like the ground beside it. `sunk` is how deep, for every pixel from the hole outwards.
+function foot(b, x, y, side, sunk) {
+  sunk.forEach((deep, u) => {
+    if (deep < 3) return
+    const at = side > 0 ? x + u : x - u
+    b.ctx.clearRect(at, y - deep, 1, deep)
+    const long = Math.min(deep + 6, 4 + (back - u) * 1.5) + speck(u, 3) * 5
+    for (let v = 0; v < long; v++) {
+      const edge = rim(deep - v - 1)
+      if (u < edge) continue
+      const earthy = v < long * 0.45 ? '#533951' : v < long * 0.75 ? '#3a3455' : '#262746'
+      b.d(edge && u < edge + 2 ? rose : earthy, at, y - deep + v)
+    }
+  })
+}
+
+const depths = (it, w) =>
+  Array.from({ length: back + 2 }, (_, u) => {
+    const x = it.x + it.side * (hole + u)
+    for (let deep = 0; deep < 24; deep++) if (openAt(w, x, it.y - deep - 1)) return deep
+    return 0
+  })
+
+// Dug down through a floor, the lit edge under the rails begins in the middle of the earth: there it runs out thin.
+function tip(b, { line, side }, x) {
+  for (let u = -2; u < 32; u++) {
+    // The way is as wide as its bore, so its floor there is as deep as the rails half a bore further on.
+    const floor = R(line.at(hole - seat + u + stub.bore.w / 2).y)
+    const thick = Math.max(0, R(u * 0.6 + speck(u, 5) * 3 - 1))
+    b.d('#11172f', side > 0 ? x + u : x - u, floor + thick, 1, 24 - thick)
+  }
+}
+
 // The near half. It ends in the round edge of the hole, so whatever goes in goes in behind it.
 function hill(b, x, y, side) {
   const middle = ry - 2
   for (let v = 0; v < tall; v++) {
-    const dy = (v - middle) / ry
-    const edge = Math.abs(dy) < 1 ? R(rx * Math.sqrt(1 - dy * dy)) : 0
+    const cut = Math.abs(v - middle) < ry
+    const edge = rim(v)
     const far = R(back * ridge(v))
     if (far <= edge) continue
     const row = (tone, from, to) =>
       b.d(tone, side > 0 ? x + from : x - to + 1, y - v - 1, Math.max(0, to - from), 1)
-    const cut = Math.abs(dy) < 1
+    const inner = edge + (cut ? 1 : 0)
     row(ink, edge, far + 1)
-    row('#3a3455', edge + (cut ? 1 : 0), far)
+    row('#3a3455', inner, far)
     // Light lies along its back and thins out towards the foot.
-    row('#533951', Math.max(edge + 1, R(far * 0.45 - v * 0.42)), far)
-    row('#8a5262', Math.max(edge + 1, far - R(4 + 14 * (v / tall) ** 2)), far)
+    row('#533951', Math.max(inner, R(far * 0.45 - v * 0.42)), far)
+    row('#8a5262', Math.max(inner, far - R(4 + 14 * (v / tall) ** 2)), far)
     if (cut) row(rose, edge + 1, edge + 3)
     row(v > tall * 0.4 ? peach : rose, far - (v > tall * 0.86 ? 9 : 2), far)
   }

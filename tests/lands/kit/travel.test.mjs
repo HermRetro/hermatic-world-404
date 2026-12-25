@@ -189,6 +189,26 @@ test('A stop can be chosen once she has stood at it, and not before', () => {
   assert.ok(w.on(null, 'travel/moles-road'))
 })
 
+test('The hill of the moles turns thin while she walks behind it, and is whole again while she is in the cart', () => {
+  const world = at('moles', 'road')
+  const { h, run, place } = world
+  assert.equal(place.thin, 0)
+  run('left', 400, () => h.x < place.x - 110)
+  run('', 40)
+  assert.equal(place.thin, 1, 'she is to be seen behind it')
+  run('left', 400, () => h.x < place.x - 170)
+  run('', 40)
+  assert.equal(place.thin, 0)
+  run('right', 600, () => h.x > place.x - 24)
+  run('', 30)
+  call(world)
+  choose(world, 'home')
+  run('', 2000, () => {
+    assert.equal(place.thin, 0)
+    return h.ride.stage === 'between'
+  })
+})
+
 test('The chosen stop is told by its name, when she sits down and whenever the choice moves', () => {
   const world = at('moles', 'home')
   const { w, run, h } = world
