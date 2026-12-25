@@ -1,2 +1,32 @@
-// The Edge is not built yet: its place is in places.js, its words are in texts.js.
-export default { id: 'edge', at: [9680, -1180], rooms: [] }
+import { backdrop } from '../kit/behind/index.js'
+import { layers, ownCountry } from './behind.js'
+import { far, keepStones } from './far.js'
+import { look } from './look/index.js'
+import { passages } from './passages.js'
+import { rooms } from './rooms/index.js'
+import { slabs } from './slabs.js'
+
+const behind = backdrop({ layers })
+
+// Where the land stops. Some of the ground stays and some of it leaves, and past the last of it there is a
+// white evening that goes on for ever.
+export default {
+  id: 'edge',
+  at: [9680, -1180],
+  rooms,
+  look: {
+    ...look,
+    backdrop: (ctx, scene) => ownCountry(ctx, scene, () => behind.paint(ctx, scene)),
+    front: behind.front,
+  },
+  things: [far, slabs, passages],
+  // It is always evening here, until somebody lets the stars down.
+  sky: (w) => (w.hour() >= 22 || w.hour() < 5 ? null : evening),
+  start: behind.start,
+  step(land, w, dt) {
+    behind.step(land, w, dt)
+    keepStones(land, w)
+  },
+}
+
+const evening = { hour: 18.4, fog: 0, rain: 0, snow: 0 }
