@@ -20,7 +20,7 @@ for (const [id, title] of Object.entries(books)) {
   const pages = drawn(texts[id], drawings[id])
   // Once she has been over Same Hill to the end, her ears have been laid down on its leaf as well.
   if (id === 'visitors') {
-    const [before, after] = [[pages[6]], [listened(pages[6])]]
+    const [before, after] = [[pages[6]], [listened({ ...pages[6], ...texts.keptVisitor })]]
     pages[6] = (w) => (w.found.has('on:samehill/kept') ? after : before)
   }
   journal(id, { title, look: handOf(id), pages })
