@@ -151,6 +151,26 @@ test('A string that bears her carries her up to a ledge she cannot jump to', () 
   assert.ok(thing('cleat-string').has)
 })
 
+test('The pail on the quay leaves the cleat free for a balloon', () => {
+  const pail = harbour([232, 52])
+  assert.equal(pail.w.target(pail.h)?.label, 'Kick')
+  const { w, h, thing, hoist, run, walk, press } = harbour('dock')
+  hoist('dock', 'balloon come')
+  const cleat = thing('cleat-dock')
+  assert.ok(run('', seconds(8), () => cleat.has))
+  assert.ok(walk(231))
+  assert.equal(w.target(h)?.label, 'Untie')
+  press('use')
+  const balloon = w.carried
+  assert.equal(balloon?.what, 'balloon')
+  assert.equal(w.target(h)?.it?.name, 'cleat-dock')
+  press('use')
+  assert.ok(cleat.has === balloon)
+  assert.equal(w.target(h)?.label, 'Untie')
+  press('use')
+  assert.ok(w.carried === balloon)
+})
+
 test('At most three strings are about, and the first goes home when a fourth is untied', () => {
   const { w, h, land, run, press } = harbour([57, 37])
   for (let n = 0; n < 6; n++) {

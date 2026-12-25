@@ -62,6 +62,9 @@ test('Both letters are taken, and in the evening they sit back to back in one ho
   east.run('use', 3)
   east.run('', seconds(6))
   assert.ok(east.w.found.has('sent:bram'))
+  const desk = harbour([171, 22], { found: [...east.w.found] })
+  assert.equal(button(desk), 'harbour/letter-bram')
+  assert.equal(desk.w.target(desk.h)?.label, 'Read')
   const night = harbour([124, 42], { hour: 20, found: ['sent:ada', 'sent:bram'] })
   const there = (id) => night.w.here(night.thing(id)) && !night.thing(id).away
   night.run('', seconds(1))
