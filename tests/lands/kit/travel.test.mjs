@@ -490,6 +490,33 @@ test('An ordinary ride calls out, and waits for a land that is not there yet', (
   assert.equal(it.trip, null)
 })
 
+test('A ride to a land that never comes brings her back to where she got in, and sets nothing', () => {
+  const world = open(bench, { x: bench.at[0] + 200, y: bench.at[1] + 270 })
+  const { w, h, land, run } = world
+  const [x, y] = [bench.at[0] + 5 * 16, bench.at[1] + 288]
+  const end = { x: abroad.at[0] + 800, y: abroad.at[1] + 288 }
+  const it = w.add(land, {
+    ...cart({ to: end, into: 'abroad', sets: 'over', brisk: 2 }),
+    x,
+    y,
+    id: 'late',
+  })
+  w.travel.slow = 1e9
+  visit(world.g, { land: 'travel', x, y: y - 4 })
+  run('', 20)
+  run('use')
+  run('', 20)
+  assert.ok(h.ride)
+  it.s = it.line.length - 600
+  run('right', 900)
+  assert.ok(h.ride && it.way > 0, 'first she waits in it')
+  assert.ok(run('right', 1500, () => it.way < 0))
+  it.s = 900
+  assert.ok(run('', 2400, () => !h.ride))
+  assert.ok(Math.abs(h.x - x) < 60)
+  assert.ok(!w.on(land, 'over'))
+})
+
 test('A ride is laid again when the land under its far end arrives', () => {
   const world = open(bench, { x: bench.at[0] + 200, y: bench.at[1] + 270 })
   const { w, land, run } = world

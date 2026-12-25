@@ -9,6 +9,8 @@ import { tunes } from '../kit/tunes.js'
 //   music: (w) => ({ mix: { lead: 0, second: 1 }, swap: false, rate: 1, shift: 0, tune: null, room: 'hall' })
 //
 //   mix    how loud `lead`, `second`, `floor`, `beat` and `run` are, 0 to 1, or one number for all five
+//   wind   how much of the outside wind reaches her here
+//   tock   how much of the low clock stroke remains under the beat
 //   stays  how much of it stays while she sits and her headphones slip, 0 to 1
 //   whole  how much is heard of the notes this place leaves out. At 0.5 the missing beat returns.
 //   swap   tune and bass change places, true or anything between 0 and 1
@@ -47,6 +49,8 @@ export const calm = (place) => ({
   mix: { ...allOf(1), ...place?.mix },
   whole: 0,
   stays: 0,
+  tock: 1,
+  wind: 1,
   swap: 0,
   rate: 1,
   shift: 0,
@@ -70,6 +74,8 @@ export function moods() {
     place = at
     for (const part of parts) mood.mix[part] = toward(mood.mix[part], clamp(mix[part], 0, 1), most)
     mood.whole = toward(mood.whole, clamp(asked.whole, 0, 1), most)
+    mood.wind = toward(mood.wind, clamp(asked.wind ?? 1, 0, 1), most)
+    mood.tock = toward(mood.tock, clamp(asked.tock ?? 1, 0, 1), most)
     mood.stays = toward(mood.stays, clamp(asked.stays, 0, 1), most)
     mood.swap = toward(mood.swap, clamp(Number(asked.swap), 0, 1), most)
     for (const [name, value] of Object.entries(heardThrough[asked.room] ?? heardThrough.near))
