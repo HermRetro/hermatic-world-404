@@ -3,6 +3,7 @@ import test from 'node:test'
 import { neighbours, bordersOf, second } from '../../../src/lands/kit/paint/borders.js'
 import { painted } from '../../../src/lands/kit/paint/cells.js'
 import { cell, sitting } from '../../../src/lands/kit/paint/ground.js'
+import { hems } from '../../../src/lands/kit/paint/hems.js'
 import { begin } from '../../../src/lands/kit/paint/patience.js'
 import { share } from '../../../src/lands/kit/paint/skies.js'
 import { colOf, rowOf, solid } from '../../../src/lands/kit/tiles.js'
@@ -86,6 +87,27 @@ test('Rock stays rock and air stays air: a border only changes what they look li
   })
 })
 
+test('The wall of a room goes on into open air next to it, and rock does not', () => {
+  const page = slow({ price: 0 })
+  try {
+    const { w, land: left } = open(def('left', x0), { x: line - 100, y: y0 + 14 * 16 })
+    const outside = map
+      .replaceAll('.', ':')
+      .replace(/^([^\n]*\n){8}/, (rows) => rows.replaceAll('#', ':'))
+    const right = w.raise(def('right', line, { rooms: [{ at: [0, 0], map: outside }] }))
+    neighbours()(w.lands.values())
+    assert.equal(bordersOf(left).length, 1)
+    const pixels = finished(right, line - 128)
+    const row = (y) => new Set(pixels.subarray(y * cell + 128, (y + 1) * cell))
+    const all = (from, to) =>
+      new Set(Array.from({ length: to - from }, (_, n) => [...row(from + n)]).flat())
+    assert.deepEqual([...all(0, 96)], [0], 'beside rock the air stays empty')
+    assert.deepEqual(all(96, 128), new Set([0, tones.left.wall]))
+  } finally {
+    page.end()
+  }
+})
+
 test('Both lands answer the same about a place, and their skies too', () => {
   pair(({ left, right }) => {
     const [border] = bordersOf(left)
@@ -138,4 +160,34 @@ test('What changes on the other side is painted on this side too, and who leaves
     assert.ok(alone !== last)
     assert.ok(alone.pixels.every((tone) => tone === 0 || Object.values(tones.left).includes(tone)))
   })
+})
+
+test('What hangs under a land hangs only where there is rock above it and open air below', () => {
+  const page = slow({ price: 0 })
+  try {
+    const ground = Array.from({ length: 20 }, () => '#'.repeat(40)).join('\n')
+    // A shaft in the middle of the upper land, and a wall below its right half.
+    const above = Array.from({ length: 20 }, () => '#'.repeat(18) + '....' + '#'.repeat(18)).join('\n')
+    const below = Array.from({ length: 20 }, () => ':'.repeat(30) + '#'.repeat(10)).join('\n')
+    const one = def('left', x0, { rooms: [{ at: [0, 0], map: above }] })
+    const { w, land } = open(one, { x: x0 + 100, y: y0 + 100 })
+    const under = def('right', x0 - 640, { rooms: [{ at: [0, 0], map: ground.replaceAll('#', ':') }, { at: [1, 0], map: below }] }) // prettier-ignore
+    under.at = [x0 - 640, y0 + 320]
+    w.raise(under)
+    neighbours()(w.lands.values(), { 'left right': { hem: 'crowns', tones: ['#111111', '#222222', '#333333', '#444444'] } }) // prettier-ignore
+    const drawn = new Map()
+    const ctx = { drawImage: (image, x) => drawn.set(x, image) }
+    hems()(ctx, w, [land], { ox: x0 - 200, oy: y0 + 200, W: 1000, H: 360 })
+    const covered = (x) => {
+      const left = Math.floor(x / 256) * 256
+      const pixels = drawn.get(left)?.pixels
+      return pixels ? pixels.some((tone, i) => tone !== 0 && i % 256 === x - left) : false
+    }
+    assert.ok(covered(x0 + 150))
+    for (let x = x0 - 40; x < x0; x++) assert.equal(covered(x), false, 'past the end of the wood')
+    for (let x = x0 + 18 * 16; x < x0 + 22 * 16; x++) assert.equal(covered(x), false, 'in the shaft')
+    for (let x = x0 + 30 * 16; x < x0 + 640; x++) assert.equal(covered(x), false, 'before the wall')
+  } finally {
+    page.end()
+  }
 })
