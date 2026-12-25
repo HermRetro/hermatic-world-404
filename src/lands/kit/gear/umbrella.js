@@ -11,7 +11,7 @@ import { air, colOf, rowOf } from '../tiles.js'
 // over her head where she stands.
 //
 // For whoever builds a place: a glide goes 2.3 squares for every square it falls,
-// a leap over level ground 14 squares instead of 8. The boat makes 84 px a second.
+// a leap over level ground 13 squares instead of 8. The boat makes 84 px a second.
 // Open it needs 68 px above her feet, a little more than four squares.
 const sinking = 70
 // How fast she has to fall before a held Jump opens it: a jump that lands no lower than it began
