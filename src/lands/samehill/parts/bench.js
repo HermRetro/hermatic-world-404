@@ -13,8 +13,8 @@ import { placeIn } from './thrice.js'
 const size = 16
 /** The square under its middle. */
 const home = 140
-/** In the last hill it lies on its back in the dip. */
-const fallen = 173
+/** In the last hill it lies on its back in the dip, or in the other one if she would see it fall. */
+const [fallen, elsewhere] = [173, 116]
 const R = Math.round
 const paces = { follows: 60, hurries: 170, comes: 96, trots: 150, shies: 250 }
 /** So far behind her it stops, so far it still feels her, and so near she must not come to it. */
@@ -301,6 +301,17 @@ function goAhead(it, far) {
   return it.dressed === 8
 }
 
+/** It stands or lies as this hill wants it, where she does not see that happen. */
+function dress(it, far) {
+  const { land } = it
+  const { hill } = land.kept
+  const places = lying(land, hill) ? [fallen, elsewhere].map((col) => xAt(land, col)) : [homeOf(land)]
+  const x = places.find(far)
+  if (x === undefined) return
+  goHome(it, hill, x)
+  it.nudged = false
+}
+
 const kind = {
   always: true,
   ringed: true,
@@ -327,11 +338,9 @@ const kind = {
     const far = (x) => Math.abs(x - w.hero.x) > sight
     if (goAhead(it, far)) return
     keepNear(it, w)
-    if (it.dressed !== land.kept.hill && far(it.x) && far(placeOf(land, land.kept.hill))) {
-      goHome(it)
-      it.nudged = false
-    }
-    if (!restless(land) || it.mode === 'lies') return
+    const { hill } = land.kept
+    if (it.dressed !== hill && far(it.x)) dress(it, far)
+    if (!restless(land) || it.mode === 'lies' || (hill === 8 && it.dressed !== 8)) return
     const { x, y } = it
     roam(it, w, dt)
     bring(it, w, x, y)

@@ -18,7 +18,7 @@ export function righted(land, w, name, it) {
 
 /** And now it is not any more. */
 export function unrighted(land, w, name) {
-  if (land.kept.hill !== 8) return
+  if (land.kept.hill !== 8 || !isRight(land, name)) return
   land.kept.right &= ~things[name]
   w.save()
 }
