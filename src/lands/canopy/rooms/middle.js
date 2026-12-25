@@ -1,9 +1,13 @@
+import { airs, heard } from '../sound.js'
+
 // Half way down: the way in, the long limb, and a great deal of air.
 export const middle = [
   // The foot of the ladder, and a niche with room for one. This one stays quiet.
   {
     at: [0, 2],
     name: 'The Chair Below',
+    air: airs.quiet,
+    music: heard.quiet,
     map: `
       ###############::!::::::::::::::::::::::
       ###############::!::::::::::::::::::::::
@@ -31,6 +35,8 @@ export const middle = [
   {
     at: [1, 2],
     name: 'The Inside Stair',
+    air: airs.shaft,
+    music: heard.shaft,
     map: `
       ::::###.........####::::::::::::::::::::
       ::::###.........####::::::::::::::::::::
@@ -87,6 +93,7 @@ export const middle = [
   {
     at: [3, 2],
     name: 'First Weights',
+    air: airs.street,
     // Held by limbs and slings that look/ paints, or open over nothing.
     fine: ['edge 1,19', 'edge 30,19', 'boards 37,5', 'low 1,19'],
     map: `
@@ -116,6 +123,7 @@ export const middle = [
   {
     at: [4, 2],
     name: 'The Landing',
+    air: airs.street,
     // Held by limbs and slings that look/ paints, or open over nothing.
     fine: ['edge 1,19', 'boards 1,2'],
     map: `

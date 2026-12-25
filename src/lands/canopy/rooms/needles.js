@@ -1,9 +1,13 @@
+import { airs, heard } from '../sound.js'
+
 // The bottom, as far as anybody here is concerned: needles, roots, and a hole to the marsh.
 export const needles = [
   // Orange dunes, and under one of them a cellar two squares high.
   {
     at: [0, 3],
     name: 'Needle Heaps',
+    air: airs.needles,
+    music: heard.needles,
     map: `
       #################:::::::::::::::::::::::
       #################:::::::::::::::::::::::
@@ -31,6 +35,8 @@ export const needles = [
   {
     at: [1, 3],
     name: 'The Warm Heap',
+    air: airs.needles,
+    music: heard.needles,
     // Held by limbs and slings that look/ paints, or open over nothing.
     fine: ['edge 10,19'],
     map: `
@@ -60,6 +66,8 @@ export const needles = [
   {
     at: [2, 3],
     name: 'Lost Property',
+    air: airs.shelves,
+    music: heard.shelves,
     map: `
       ::::::::::::::##########################
       ::::::::::::::##########################

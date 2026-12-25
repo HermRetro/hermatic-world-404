@@ -42,7 +42,6 @@ export const hoist = ride({
   stance: 'stand',
   seat: { y: 4 },
   deck: { half: 17, up: 4 },
-  cable: rise,
   bore: { w: 64, h: 92 },
   run: 'pulley',
   stride: 56,

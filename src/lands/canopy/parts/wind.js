@@ -27,6 +27,13 @@ function breath(time, along) {
   return calm + (0.22 + 0.18 * speck(n, 2)) * rise
 }
 
+/**
+ * How much of a gust there is in a lane over a place in the world, 0 between two gusts and 1 in a strong one. Whoever
+ * shows the wind without standing in it, a crown behind the boards or one far away, asks for this.
+ */
+export const gustIn = (it, x) =>
+  it.still ? 0.4 : (breath(it.time, alongOf(it, (x - left) / size)) - calm) / 0.4
+
 /** The rows a crown or a curtain takes up now, as `[first, last + 1]` in squares, with fractions. */
 function rowsOf({ bough, over = 2, under = 2, rows }) {
   const tip = bough.homeRow + bough.sunk

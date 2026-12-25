@@ -1,4 +1,5 @@
 import { boards, rail } from './boards.js'
+import { breeze } from './breeze.js'
 import { cones, edges, foot, hanging, seams, sward, twigs } from './growth.js'
 import { giantCones, inkcaps } from './cones.js'
 import { materials } from './ground.js'
@@ -15,6 +16,7 @@ export const look = {
   // The evening behind the trees does not end at the first of them.
   beyond: { right: 640 },
   back: walls,
+  life: breeze,
   passes: [
     ...behindBoards,
     stories,
