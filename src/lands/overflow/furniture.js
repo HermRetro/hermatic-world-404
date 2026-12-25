@@ -8,7 +8,7 @@ import { rule } from './parts/rule.js'
 export const furniture = [
   at(87, 51, campfire({ n: 1 })),
   at(197, 55, campfire({ n: 2 })),
-  at(141, 36, bin({ id: 'bin', dx: 8 })),
+  at(141, 35, bin({ id: 'bin', dx: 8 })),
   at(97, 73, cube({ id: 'sea', wide: 12, tall: 12 })),
   at(237, 46, porthole({ id: 'round-window', dx: 6 })),
   // Whatever the hillside does behind it, there is always a way up and down beside the track.

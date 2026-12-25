@@ -649,3 +649,158 @@ test('5: small things that lie about are taken as well, and are not lost', () =>
   assert.equal(rowOf(ball.y), 26)
   assert.ok(colOf(ball.x) >= 76 && colOf(ball.x) <= 81)
 })
+
+// ---- beside the way of the Arrow
+
+test('The paper kicked down the ramp gives her feet a hold, for good', () => {
+  const world = start(144, 39)
+  const { w, h, run } = world
+  run('right', 40, () => w.target(h)?.it.name === 'ramp-paper')
+  assert.equal(w.target(h)?.label, 'Kick')
+  run('use', 1)
+  run('', 200)
+  assert.notEqual(w.target(h)?.label, 'Kick')
+  goTo(world, at(133, 0).x)
+  run('', 60)
+  const { x } = h
+  run('', 60)
+  assert.equal(h.x, x, 'she stands still in the middle of it')
+  goTo(world, at(127, 0).x)
+  const next = open('overflow', { x: h.x, y: h.y, found: [...w.found] })
+  next.run('', 30)
+  assert.ok(next.run('right', 400, () => next.h.x > at(144, 0).x && rowOf(next.h.y) === 39))
+})
+
+test('The dictionaries are a step to the rim of the bin, and nobody is shut in behind them', () => {
+  const { h, run } = start(147, 36)
+  run('right+jump', 40)
+  run('right', 30, () => h.x > at(148, 0).x)
+  run('', 60, () => h.ground)
+  assert.equal(rowOf(h.y), 33, where(h))
+  run('left+jump', 60, () => h.x < at(145, 0).x + 6)
+  run('jump', 20)
+  run('', 90, () => h.ground)
+  assert.ok(rowOf(h.y) === 30 && colOf(h.x) >= 144, where(h))
+  // And over its mouth to the other one.
+  run('left', 40, () => h.x < at(145, 0).x - 4)
+  run('left+jump', 70, () => h.x < at(138, 0).x + 8)
+  run('', 60, () => h.ground)
+  assert.equal(where(h), '138,30')
+  const other = start(151, 35)
+  other.run('left', 60)
+  other.run('left+jump', 60)
+  other.run('left', 60)
+  assert.ok(colOf(other.h.x) < 148, where(other.h))
+})
+
+// ---- Halfway up nowhere: the Arrow asleep
+
+const listening = { gear: ['handheld'], found: ['tape:lullaby', 'tape:errand'] }
+
+/** She stands on the left rim of the bin while the Arrow goes to and fro with something that finds no room. */
+function onTheRim() {
+  const world = start(83, 51, { ...listening, kept: { ...def.fresh, crumb: 5, sock: 6 } })
+  const ball = throwIn(world, dot({ id: 'ball' }), 83, 50)
+  assert.ok(world.run('', 3000, () => world.thing('arrow').held === ball))
+  Object.assign(world.h, { x: at(138, 0).x, y: at(0, 30).y, vx: 0, vy: 0 })
+  world.run('', 40)
+  assert.equal(where(world.h), '138,30')
+  return { ...world, ball, one: world.thing('arrow') }
+}
+/** Chooses a tape by its name and plays it. */
+function play({ w, h, run }, name) {
+  for (let n = 0; n < 9 && w.gear.tools.handheld.chosen() !== 'tune:' + name; n++) {
+    run('use', 60)
+    run('use+down', 6)
+    run('use', 20)
+    run('', 20)
+  }
+  assert.equal(w.gear.tools.handheld.chosen(), 'tune:' + name)
+  run('use', 8)
+  run('', 30)
+  assert.ok(h.ground)
+}
+
+test('Halfway: to its own tune the Arrow sags halfway, and over it she gets to the rope in the roof', () => {
+  const world = onTheRim()
+  const { h, run, thing, one, ball } = world
+  assert.ok(run('', 3000, () => one.x > at(122, 0).x))
+  play(world, 'lullaby')
+  assert.ok(
+    run('', 4000, () => one.solid),
+    one.doze + ' ' + colOf(one.x),
+  )
+  assert.equal(colOf(one.x), 131)
+  assert.ok(thing('mouse').dozes, 'and the mouse sleeps as well')
+  assert.ok(one.held === ball)
+  run('left', 60, () => h.x < at(138, 0).x - 4)
+  run('left+jump', 50)
+  run('left', 60, () => h.ground)
+  assert.ok(h.ground === one, where(h))
+  assert.equal(rowOf(h.y), 27)
+  // It stays under her for as long as she likes.
+  run('', 120 * 130)
+  assert.ok(h.ground === one)
+  goTo(world, at(130, 0).x)
+  run('left+jump', 12)
+  assert.ok(run('left+jump+up', 60, () => h.hold))
+  assert.ok(run('up', 900, () => rowOf(h.y) <= 14))
+  run('right+jump', 40)
+  run('right', 60, () => h.ground)
+  assert.equal(rowOf(h.y), 14, where(h))
+})
+
+test('Halfway: another tune wakes it, it goes on where it was, and nothing it held is lost', () => {
+  const world = onTheRim()
+  const { h, run, thing, one, ball } = world
+  assert.ok(run('', 3000, () => one.x > at(122, 0).x))
+  play(world, 'lullaby')
+  assert.ok(run('', 4000, () => one.solid))
+  play(world, 'errand')
+  assert.ok(!one.solid)
+  assert.ok(run('', 300, () => !one.doze && one.sag === 0))
+  assert.ok(one.held === ball)
+  assert.ok(run('', 4000, () => colOf(ball.x) === 83 && !one.held))
+  assert.ok(thing('mouse').has === null && h.ground)
+})
+
+test('Halfway: left alone it wakes by itself after two minutes', () => {
+  const world = onTheRim()
+  const { run, one } = world
+  assert.ok(run('', 3000, () => one.x > at(122, 0).x))
+  play(world, 'lullaby')
+  assert.ok(run('', 4000, () => one.solid))
+  assert.ok(run('', 120 * 125, () => !one.solid))
+  assert.ok(run('', 300, () => !one.doze))
+})
+
+test('Halfway: with the lake in its grip that is the step, and it carries her down and up', () => {
+  const { w, h, run, thing } = start(120, 58, listening)
+  const [one, piece] = [thing('arrow'), thing('big')]
+  assert.ok(run('', 1500, () => one.held === piece))
+  Object.assign(h, { x: piece.x - 24, y: piece.y - 82, vx: 0, vy: 0 })
+  assert.ok(run('', 20, () => h.ground === piece))
+  w.call('tune:lullaby', one.x, one.y, h)
+  assert.ok(run('', 3000, () => one.doze === 'hangs' && one.sag === 80))
+  assert.ok(h.ground === piece && !one.solid)
+  assert.equal(rowOf(h.y), 27)
+  w.call('tune:tide', one.x, one.y, h)
+  assert.ok(run('', 400, () => !one.doze))
+  assert.ok(h.ground === piece)
+  assert.ok(run('', 1500, () => one.held !== piece))
+})
+
+test('Halfway: whoever is in the way when it falls asleep is not shut in', () => {
+  const { w, h, run, thing } = start(100, 53, { kept: { ...def.fresh, crumb: 5, sock: 6 } })
+  const one = thing('arrow')
+  Object.assign(one, { x: at(130, 0).x, y: at(0, 22).y, route: null, goal: null })
+  w.call('tune:lullaby', one.x, one.y, h)
+  // She falls through where it hangs, all the time.
+  for (let n = 0; n < 60; n++) {
+    Object.assign(h, { x: at(131, 0).x, y: at(0, 30).y, vx: 0, vy: 0, ground: null })
+    run('', 10)
+  }
+  assert.ok(!one.solid)
+  assert.ok(run('', 400, () => one.solid || one.doze !== 'hangs'))
+  assert.ok(!h.rewound)
+})

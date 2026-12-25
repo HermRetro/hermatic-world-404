@@ -29,8 +29,11 @@ export default withBackdrop(
       // The saucer whose place the Window stands at.
       window: 6,
     },
-    // Polished by what comes down it all day: nothing holds on the ramp.
-    grip: (x, y) => (x > -688 && x < -404 && y > 3180 && y < 3372 ? { grip: 0, slide: 300 } : null),
+    // Polished by what comes down it all day: nothing holds on the ramp, unless paper lies on it.
+    grip: (x, y, w) =>
+      x > -688 && x < -404 && y > 3180 && y < 3372 && !w.found.has('overflow/ramp-paper')
+        ? { grip: 0, slide: 300 }
+        : null,
   },
   behind,
 )

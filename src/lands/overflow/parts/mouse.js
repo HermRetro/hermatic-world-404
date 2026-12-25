@@ -141,6 +141,10 @@ const kind = {
     Object.assign(it, { has: null, dir: 1, pace: 0, climbs: 0, clock: 0, calm: -9, since: -9 })
     it.mood = 'go'
   },
+  hear(it, w, { name }) {
+    const one = arrowOf(it.land)
+    if (one) one.kind.listens(one, w, name)
+  },
   seat: (it) => [it.x + it.dir * 7, it.y - (it.pace ? 1 : 2)],
   step(it, w, dt) {
     const one = arrowOf(it.land)
@@ -150,7 +154,10 @@ const kind = {
       if (scared(it, w)) it.calm = w.time + wary
       else moves(it, w)
       it.ducks = w.time < it.calm
-      if (!it.ducks) moods[it.mood](it, w, dt, one)
+      const still = it.mood === 'sleep' || (it.mood === 'wait' && w.time > it.since + looking / 2)
+      it.dozes = one.kind.dozes(one, w, dt, still)
+      if (it.dozes) it.since += dt
+      else if (!it.ducks) moods[it.mood](it, w, dt, one)
       else if (it.mood !== 'sleep') it.since += dt
       ;[it.x, it.y] = small(cabinetOf(it.land), one)
     }
@@ -159,6 +166,7 @@ const kind = {
     const [x, y] = [Math.round(it.x), Math.round(it.y)]
     const step = w.reduced ? 0 : Math.floor(it.clock * 12) % 2
     const { ctx } = b
+    if (it.dozes) return asleep(b, x, y, it, w, t)
     if (it.pace && it.climbs) {
       // Up and down the pegs it goes along the wall.
       ctx.save()

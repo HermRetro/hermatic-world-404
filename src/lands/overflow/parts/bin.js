@@ -6,7 +6,7 @@ import { surfaceFrom } from '../../kit/parts/rides/path.js'
 // The basket without a bottom, eight squares across, plaited like a creel, on a chain from the roof.
 const ink = '#0e1530'
 const R = Math.round
-const [wide, tall] = [128, 112]
+const [wide, tall] = [128, 96]
 const iron = { light: '#a9a2c0', face: '#605878', dark: '#3a3656', deep: '#242644' }
 
 // How far its side has come in at a height: it is a little narrower below.
@@ -79,9 +79,9 @@ const basket = {
     b.d('#a9a2c0', it.x - 2, knot - 4, 4, 1)
     b.ctx.drawImage(back, left - 8, top - 6)
     // Somebody once threw something away and it caught in the wire.
-    b.disk('#6f86ad', left + 98, top + 84, 6)
-    b.disk('#e4f0f5', left + 97, top + 83, 5)
-    b.d('#a9bfd6', left + 94, top + 84, 6, 1)
+    b.disk('#6f86ad', left + 98, top + 72, 6)
+    b.disk('#e4f0f5', left + 97, top + 71, 5)
+    b.d('#a9bfd6', left + 94, top + 72, 6, 1)
     b.ctx.drawImage(front, left - 8, top - 6)
   },
 }

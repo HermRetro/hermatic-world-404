@@ -3,7 +3,17 @@ export default [
   { enters: 'puzzle 2: up the stair of eight boxes that wanted to be agreed with', at: [182, 35] },
   { enters: 'puzzle 4: across the second gap on the word snail, its dot in her hands', at: [196, 30] },
   { does: 'puzzle 5: the sock on the shelf that is the cliff', at: [24, 33], gives: ['free'] },
-  { does: 'puzzle 5: and home on the lake', at: [43, 35], needs: ['free'], gives: ['road/home-overflow'] },
+  {
+    does: 'puzzle 5: and home on the lake',
+    at: [43, 35],
+    needs: ['free'],
+    gives: ['road/home-overflow'],
+  },
+  {
+    enters: 'halfway up nowhere: over the Arrow, asleep to its lullaby, from the rim of the bin',
+    at: [130, 13],
+    needs: ['gear:handheld', 'tape:lullaby'],
+  },
   // Puzzles 6 to 10
   {
     enters: 'puzzle 6: into the Window, set down on the cliff',

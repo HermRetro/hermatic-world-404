@@ -1,4 +1,5 @@
 import { hand, release, entrust, holderOf } from '../../kit/parts/loads/holders.js'
+import { asleep, dozes, firm, halt, hang, listens, sway } from './doze.js'
 import { broad, dashes, drawNo, drawPointer, high } from '../look/pointer.js'
 
 // The Arrow. It goes where the mouse in the Margin goes, eight times as large and eight times as fast, and
@@ -15,7 +16,7 @@ const [aside, below] = [-10, 32]
 // So far over a place where something large stands already it stops.
 const above = 150
 // It would hide her, so she hangs on its outer side.
-const beside = -20
+const beside = -30
 
 // Where its tip comes to rest. A large thing is held by the middle of its upper edge, eighty pixels above
 // its foot and a hand above the floor; small ones stand two squares below the tip.
@@ -177,9 +178,13 @@ const kind = {
   start(it) {
     const { x, y } = places[it.land.kept.crumb] ?? places[1]
     Object.assign(it, { x, y, held: null, has: null, route: null, goal: null, crawl: 0 })
+    Object.assign(it, { doze: null, dozed: 0, sag: 0, solid: false, sways: -99 })
     it.no = it.turned = it.pressed = -99
   },
-  seat: (it) => [it.x + it.grip.x, it.y + it.grip.y],
+  seat: (it) => [it.x + it.grip.x, it.y + it.sag + it.grip.y],
+  // Hard only while it sleeps halfway.
+  box: firm,
+  hear: (it, w, { name }) => listens(it, w, name),
   step(it, w, dt) {
     // Wound back or carried off by something else, she is not here any more.
     if (isHer(it, w) && w.hero.hold?.kind !== 'arrow') it.held = null
@@ -202,6 +207,11 @@ const kind = {
       const far = Math.hypot(to.x - it.x, to.y - it.y)
       const u = far > left ? left / far : 1
       const [x, y] = u < 1 ? [it.x + (to.x - it.x) * u, it.y + (to.y - it.y) * u] : [to.x, to.y]
+      const rest = to.x === it.x ? null : halt(it, w, it.x, x)
+      if (rest !== null) {
+        if (lead(it, w, rest, it.y)) hang(it, w)
+        return false
+      }
       if (shies(it, w, x, y) || !lead(it, w, x, y)) return false
       if (u === 1) it.route.shift()
       left -= far
@@ -252,6 +262,9 @@ const kind = {
     w.call('clack', it.x, it.y, it, 420)
     return true
   },
+  /** Whether both of them sleep for a while. `still` is a mouse that only waits. */
+  dozes,
+  listens,
   /** Whether it is still saying no. */
   shakes: (it, w) => w.time - it.no < shaking,
   /** Round once on the spot, as a dog does before it lies down. */
@@ -260,9 +273,10 @@ const kind = {
     w.noise('hull', it.x, it.y, { note: 3 })
   },
 
-  near(it, b, w) {
+  near(it, b, w, t) {
     const { held } = it
     if (held) round(it, b, held, isHer(it, w))
+    if (asleep(it, b, w, t)) return
     const since = w.time - it.no
     if (since < shaking) {
       const shake = w.reduced ? 0 : Math.round(Math.sin((since / shaking) * 4 * Math.PI) * 7)
@@ -270,8 +284,8 @@ const kind = {
     }
     const press = w.time - it.pressed < 0.16 ? 3 : 0
     const u = (w.time - it.turned) / turning
-    const bob = it.route?.length || w.reduced ? 0 : Math.sin(w.time * 0.9) * 1.6
-    drawPointer(b, it.x + press, it.y + press + bob, {
+    const bob = it.route?.length || it.doze || w.reduced ? 0 : Math.sin(w.time * 0.9) * 1.6
+    drawPointer(b, it.x + press + sway(it, w), it.y + press + bob, {
       turn: u < 1 && !w.reduced ? u : 0,
     })
   },
