@@ -14,7 +14,7 @@ import {
 } from '../helpers/waterworks.mjs'
 
 // The house is large. On a slow day the usual time is over before every way back has been found.
-const seconds = 400
+const seconds = 900
 
 test('A dry Nave and a dry Well both open the low road, and the chute leads up again', () => {
   // She may also have come through the crack or with the moles, or stand behind a puzzle already.

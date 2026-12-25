@@ -4,8 +4,8 @@ import def from '../../src/lands/waterworks/index.js'
 import { explore } from '../../tools/lands/explore.mjs'
 import { always, caught, from, guarded, low, missing, names, start } from '../helpers/waterworks.mjs'
 
-// What lies on the low road, in the Tank, in a hole or behind a puzzle.
-const far = ['adrift-t-duck', 'call-74', 'eye-floor', 'fire-3', 'half', 'hole-waterworks-2', 'hook', 'house', 'newt', 'peg', 'plug', 'tank-chain', 'tank-hatch', 'tank-lamp', 'tap', 'waterworks-2'] // prettier-ignore
+// What lies on the low road, in the Tank, in the Listening Room, in a hole or behind a puzzle.
+const far = ['call-74', 'caps', 'counter', 'counter-sign', 'crabs', 'deck-chair', 'eye-floor', 'fire-3', 'framed-pairs', 'half', 'hole-waterworks-2', 'hook', 'lake', 'mangle', 'newt', 'peg', 'plug', 'sock-line', 'tank-chain', 'tank-hatch', 'tank-lamp', 'tap', 'wardrobe', 'waterworks-2'] // prettier-ignore
 
 // The cable fills the jar of the lift, and with the handheld she fits through the grating of the gallery.
 const lists = [
@@ -14,7 +14,7 @@ const lists = [
 ]
 for (const { gear, open, away } of lists)
   test(`With ${gear.join(' and ') || 'nothing'} she reaches what is open and can leave it again`, () => {
-    const result = explore(def, { from: from(start), gear, seconds: 400 })
+    const result = explore(def, { from: from(start), gear, seconds: 900 })
     assert.ok(!result.ranOut, 'the time ran out')
     assert.deepEqual(missing(result, always), [])
     const shut = Object.keys(guarded).filter((name) => !open.includes(name))

@@ -38,7 +38,7 @@ function feet({ d }, x, y, t) {
 /** The door with the number `n` from the left, 0 to 5. */
 export const cubicle = ({ n, ...more }) => {
   const sound = cues(['knock', 0], ['creak', 0.12], ['wood', 1.7])
-  return toy({
+  const door = toy({
     w: 30,
     h: 44,
     layer: -3,
@@ -72,4 +72,6 @@ export const cubicle = ({ n, ...more }) => {
     },
     ...more,
   })
+  // With something in her arms she puts that down first, or the whole row would keep her from it.
+  return { ...door, kind: { ...door.kind, both: true } }
 }
