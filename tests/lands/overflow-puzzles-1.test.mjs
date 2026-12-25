@@ -599,7 +599,10 @@ test('5: whoever sits where the lake is to be set down is not crushed', () => {
   assert.ok(!h.rewound && h.ground, where(h))
   assert.ok(rowOf(h.y) <= 38, where(h))
   run('right', 200)
-  assert.ok(run('', 6000, () => w.on(land, 'free')), thing('mouse').mood + ' ' + where(h))
+  assert.ok(
+    run('', 6000, () => w.on(land, 'free')),
+    thing('mouse').mood + ' ' + where(h),
+  )
 })
 
 test('5: with the letter it stops all by itself', () => {
@@ -617,7 +620,10 @@ test('5: free, she sits down on the lake and it takes her home', () => {
   run('right', 40, () => w.target(h)?.it === piece)
   assert.ok(w.target(h)?.it === piece, where(h))
   run('use', 1)
-  assert.ok(run('', 600, () => h.ride), 'she is on her way')
+  assert.ok(
+    run('', 600, () => h.ride),
+    'she is on her way',
+  )
 })
 
 test('5: small things that lie about are taken as well, and are not lost', () => {
