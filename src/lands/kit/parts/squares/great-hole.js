@@ -2,12 +2,12 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink } from '../../../../art/brush.js'
 import { gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../../lighting/lights.js'
+import { size } from '../../tiles.js'
 import { complete, listed } from './listed.js'
 import { seam } from './hole.js'
 
 const R = Math.round
-const cell = 16
-const large = 5 * cell
+const large = 5 * size
 
 /**
  * Which pixels a great square is made of, as `[x, y, w, h]` from its upper left corner. One part in
@@ -15,10 +15,10 @@ const large = 5 * cell
  */
 export function maskOf([col, row]) {
   const rects = []
-  if (row > 0) rects.push([0, 0, large, row * cell])
-  if (col > 0) rects.push([0, row * cell, col * cell, cell])
-  if (col < 4) rects.push([(col + 1) * cell, row * cell, (4 - col) * cell, cell])
-  if (row < 4) rects.push([0, (row + 1) * cell, large, (4 - row) * cell])
+  if (row > 0) rects.push([0, 0, large, row * size])
+  if (col > 0) rects.push([0, row * size, col * size, size])
+  if (col < 4) rects.push([(col + 1) * size, row * size, (4 - col) * size, size])
+  if (row < 4) rects.push([0, (row + 1) * size, large, (4 - row) * size])
   return rects
 }
 
@@ -52,7 +52,7 @@ function rim(b, gap, x, y) {
     b.d(pale, x, y + large - 1, large, 1)
     b.d(pale, x, y, 1, large)
     b.d(pale, x + large - 1, y, 1, large)
-    b.d(pale, x + col * cell - 1, y + row * cell - 1, cell + 2, cell + 2)
+    b.d(pale, x + col * size - 1, y + row * size - 1, size + 2, size + 2)
   })
 }
 

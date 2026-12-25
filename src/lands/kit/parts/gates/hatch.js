@@ -1,6 +1,6 @@
 import { ink } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
-import { looks, sheet, shelf, span, reveal, dust, spring } from '../machinery.js'
+import { looks, sheet, shelf, span, reveal, dust, spring } from '../movers/machinery.js'
 
 const R = Math.round
 

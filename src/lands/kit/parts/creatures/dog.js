@@ -1,7 +1,7 @@
 import { breath } from './being.js'
 import { blinks } from './manners.js'
 import { cast, hull, limb, pose, sided } from './art.js'
-import { walker, go, plain } from './walker.js'
+import { stroller, go, plain } from './stroller.js'
 import { face } from '../../steer.js'
 import { ink } from '../../../../art/brush.js'
 
@@ -87,7 +87,7 @@ const sitting = cast(32, 22, 15, (d, dye) => {
   for (let u = -11; u < 11; u += 2) d(u % 4 ? fur[1] : fur[2], u, -5 - (u > 0 ? 2 : 0), 1, 3)
 })
 
-const kind = walker('dog', {
+const kind = stroller('dog', {
   pace: 40,
   run: 110,
   acts: 1.8,

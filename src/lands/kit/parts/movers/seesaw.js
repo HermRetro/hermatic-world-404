@@ -1,7 +1,7 @@
 import { ink, cream } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { fits } from '../../body.js'
-import { looks, slide, reseat, dust } from '../machinery.js'
+import { looks, slide, reseat, dust } from './machinery.js'
 
 const R = Math.round
 

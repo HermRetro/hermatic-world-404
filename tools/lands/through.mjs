@@ -91,7 +91,7 @@ export function shortcomings({ def, source }, walked, found = []) {
   const on = new Set([...walked.signals, ...won])
   if (ranOut) wrong.push('the time ran out before she had been everywhere (--seconds)')
   for (const room of rooms)
-    if (room.all && !room.been) wrong.push('never gets into room ' + nameOf(room))
+    if (room.all && !room.been && !room.sky) wrong.push('never gets into room ' + nameOf(room))
   for (const { deed, been, lacking } of undone)
     wrong.push(
       'never does ' +

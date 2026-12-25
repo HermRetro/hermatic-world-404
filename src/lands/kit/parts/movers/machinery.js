@@ -1,9 +1,9 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
-import { brush, ink, peach, cream, rose } from '../../../art/brush.js'
-import { emit } from '../../../lighting/lights.js'
-import { boxFits } from '../boxes.js'
-import { size } from '../tiles.js'
+import { brush, ink, peach, cream, rose } from '../../../../art/brush.js'
+import { emit } from '../../../../lighting/lights.js'
+import { boxFits } from '../../boxes.js'
+import { size } from '../../tiles.js'
 
 // What gates, switches, movers and currents have in common: four materials,
 // the small iron parts they are put together from, and how a box moves with
@@ -359,9 +359,6 @@ export const dust = (w, x, y, wide = 10, count = 8) =>
     count,
     colors: ['#bf7161', '#77708c', '#555073'],
   })
-
-/** Moves a value towards a goal, never past it. */
-export const toward = (value, goal, most) => value + Math.max(-most, Math.min(most, goal - value))
 
 /** One step of a spring that swings a little past its goal; keeps its speed in `it[name + 'V']`. */
 export function spring(it, name, goal, dt, stiff = 260, damp = 15) {

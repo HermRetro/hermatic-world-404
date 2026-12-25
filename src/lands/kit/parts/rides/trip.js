@@ -1,3 +1,4 @@
+import { wayOf } from '../../keys.js'
 import { fits, loosen, stature } from '../../body.js'
 import {
   advance,
@@ -98,7 +99,7 @@ function travel(it, w, h, input, dt) {
 // Which way she wants to go stays decided for as long as she holds the same keys,
 // so a tunnel may turn without turning her back.
 function will(it, trip, input) {
-  const x = Number(!!input.right) - Number(!!input.left)
+  const x = wayOf(input)
   const y = Number(!!input.down) - Number(!!input.up)
   const keys = x * 3 + y
   if (keys === trip.keys) return trip.will

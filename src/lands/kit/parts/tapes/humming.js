@@ -1,6 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { still } from '../../paint/decor.js'
-import { rising } from '../../paint/oldpage.js'
+import { rising } from '../../paint/handset.js'
 import { callOf, colorOf, lengthOf, tuneOf } from '../../tunes.js'
 import { renamed } from '../../renamed.js'
 import { prompts } from '../../../words.js'

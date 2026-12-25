@@ -1,5 +1,5 @@
 import { floorAt } from '../../../../trails/atlas.js'
-import { act } from '../../../stance.js'
+import { act } from '../../stance.js'
 import { hand } from '../loads/holders.js'
 import { speck } from '../../paint/raster.js'
 import { kind } from './kind.js'

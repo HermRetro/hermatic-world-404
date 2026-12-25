@@ -40,15 +40,16 @@ const beside = [-1, 0, 1].flatMap((dr) => [-1, 0, 1].map((dc) => [dc, dr])).filt
  * @param {any} w
  * @param {any} land
  * @param {{ scene: any, gear?: string[], load?: any, missing: (i: number, turned: boolean) => boolean,
- *   touched?: (i: number) => boolean, rode?: (it: any) => void, late: () => boolean, far?: ((node: any) => number) | null }} on
+ *   touched?: (i: number) => boolean, rode?: (it: any) => void, late: () => boolean, far?: ((node: any) => number) | null,
+ *   tally: { steps: number } }} on
  *   `scene` holds the pictures of the land and `enter`; `missing(i)` says whether a square is still worth a leap,
  *   `touched(i)` whether it is the middle of a thing; `rode` hears of everything that has carried her;
- *   `late` ends it; `far` lets it go first where that is least
+ *   `late` ends it; `far` lets it go first where that is least; `tally` counts the steps she takes
  */
 export function search(
   w,
   land,
-  { scene, gear = [], load = null, missing, late, touched, rode, far: gap = null },
+  { scene, gear = [], load = null, missing, late, touched, rode, far: gap = null, tally },
 ) {
   const { cols, rows, owner } = land.sheet
   const { col0, row0 } = land
@@ -164,6 +165,7 @@ export function search(
   }
   // Answers with the square of her feet, `count` further on where she walks under the roof.
   function brush(h) {
+    tally.steps++
     const s = h.turned ? -1 : 1
     for (const up of [1, 18, 33]) {
       const i = indexAt(h.x, h.y - s * up)

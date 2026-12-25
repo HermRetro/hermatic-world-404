@@ -1,4 +1,4 @@
-import { deck, roofOver } from '../machinery.js'
+import { deck, roofOver } from './machinery.js'
 import { piece, pieceKind } from '../pieces/piece.js'
 
 const R = Math.round

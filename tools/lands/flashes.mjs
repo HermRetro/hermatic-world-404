@@ -139,9 +139,10 @@ async function main() {
       seconds: { type: 'string', default: '4' },
     },
   })
+  const { benchId } = await import('./read.mjs')
   const { studio } = await import('./shoot.mjs')
   const { bench, calm } = values
-  const land = positionals[0] ?? bench
+  const land = positionals[0] ?? (bench && (await benchId(bench)))
   if (!land) throw Error('node tools/lands/flashes.mjs <land>')
   const start = startOf(values, land)
   const wanted = values.rooms?.split(' ').filter(Boolean)

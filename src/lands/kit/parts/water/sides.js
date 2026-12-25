@@ -1,5 +1,6 @@
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
-import { heightOf, sense } from '../../body.js'
+import { heightOf } from '../../body.js'
+import { sense } from '../../sense.js'
 import { holds, skins } from '../../world/water.js'
 import { size } from '../../tiles.js'
 import { drops } from '../currents/shared.js'

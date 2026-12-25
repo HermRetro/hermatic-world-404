@@ -1,7 +1,7 @@
 import { since } from './being.js'
 import { blinks } from './manners.js'
 import { pose, sided } from './art.js'
-import { walker, stepOf, plain } from './walker.js'
+import { stroller, stepOf, plain } from './stroller.js'
 import { ink } from '../../../../art/brush.js'
 
 const colors = { h: '#d06b48', H: '#98423f', q: '#f2c29a' }
@@ -48,7 +48,7 @@ const dash = [
 ].map((rows) => pose(rows, { foot: 9, colors }))
 const cone = pose(['.KK.', 'KLoK', 'KoLK', 'KLoK', '.KK.'], { foot: 2 })
 
-const kind = walker('squirrel', {
+const kind = stroller('squirrel', {
   pace: 70,
   run: 130,
   acts: 4,
