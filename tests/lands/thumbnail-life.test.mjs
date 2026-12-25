@@ -258,6 +258,11 @@ test('In the smallest room hangs the world, and it can be held closer', () => {
   // Until the block over it has given in nobody sees that there is anything.
   const before = stand(178, 40)
   assert.equal(before.sharp(178, 40), false)
+  const hidden = before.thing('world-strip')
+  assert.equal(before.w.here(hidden, true), true, 'still on the old page in the handheld')
+  assert.notEqual(before.w.target(before.h)?.it, hidden)
+  before.press()
+  assert.equal(hidden.near, 0)
   const one = stand(178, 40, { found: ['on:thumbnail/stamps'] })
   assert.ok(one.sharp(178, 40))
   const strip = one.thing('world-strip')
@@ -265,6 +270,13 @@ test('In the smallest room hangs the world, and it can be held closer', () => {
   assert.equal(strip.near, 1)
   one.run('right', 40)
   assert.equal(strip.near, 0)
+  // At the far end of the frame it used to close as soon as she took it down.
+  const end = stand(183, 40, { found: ['on:thumbnail/stamps'] })
+  assert.equal(end.w.target(end.h)?.label, 'Look')
+  end.press()
+  assert.equal(end.w.target(end.h)?.label, 'Close')
+  end.press()
+  assert.equal(end.thing('world-strip').near, 0)
 })
 
 test('A window in the cliff answers the light of the canopy, once', () => {

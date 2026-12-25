@@ -99,14 +99,10 @@ export function squares(b, rows, tones, x, y, dir = 1, n = dot) {
     }
 }
 
-/** A thing that cannot be made out at all without light, neither seen nor read. */
+/** The old view always has fine detail. In today's dark there is nothing to see or to read. */
 export const inLight = (thing) => ({
   ...thing,
-  kind: {
-    ...thing.kind,
-    step: (it, w, dt) => clear(w, it) && thing.kind.step?.(it, w, dt),
-    paint: (it, b, w, t) => clear(w, it) && thing.kind.paint(it, b, w, t),
-  },
+  page: ['now', 'then', 'then-coarse', 'then-coarse1'],
 })
 
 /**
