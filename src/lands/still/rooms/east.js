@@ -5,6 +5,8 @@ export const east = [
   {
     at: [3, 0],
     name: 'The Stop',
+    back: 'stop',
+    air: 'station',
     map: `
 ##################......################
 ##################......################
@@ -60,6 +62,7 @@ export const east = [
   {
     at: [3, 2],
     name: 'The Glass',
+    air: 'white',
     map: `
 ########################################
 ########################################
@@ -87,6 +90,7 @@ export const east = [
   {
     at: [3, 3],
     name: 'The Porch',
+    air: 'den',
     back: 'porch',
     map: `
 ::::............#####============#######

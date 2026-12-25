@@ -73,6 +73,7 @@ function pane({ d }, color, x, y, tall) {
 }
 
 function storey(w, h, tones, seed, stump, top, clock) {
+  const windows = []
   const paint = (lit) =>
     once(w + 6, h + 34, (b) => {
       const { d } = b
@@ -99,11 +100,12 @@ function storey(w, h, tones, seed, stump, top, clock) {
           // Here and there one was walled up.
           if (y + long > y0 + h || speck(c, r, seed + 40) < 0.16) continue
           if (clock && Math.hypot(x + 2 - cx, y + 4 - cy) < 17) continue
+          if (!lit) windows.push([x, y, long])
           pane(b, lit && speck(c, r, seed) > 0.25 ? tones.lit : tones.dim, x, y, long)
         }
       if (clock) face(b, tones, cx, cy)
     })
-  return [paint(false), paint(true)]
+  return { images: [paint(false), paint(true)], windows }
 }
 
 // Place, height, width, how many seconds behind this one it is, which way it falls, and what is on top.
@@ -131,18 +133,43 @@ const all = rows.map(([x, tall, w, late, way, tones, top, clock], n) => ({
       wide,
       h,
       clock: last(i) && clock,
-      images: storey(wide, h, tones, n * 7 + i, !i, last(i) && top, last(i) && clock),
+      ...storey(wide, h, tones, n * 7 + i, !i, last(i) && top, last(i) && clock),
     }
   }),
 }))
 
 const ease = (u) => 1 - (1 - u) ** 2
 
-function tower(ctx, s, one, t) {
+/** For as long as something holds the time there is light in every other window, and somebody who looks this way. */
+function watching(ctx, windows, x, y) {
+  for (const [n, [u, v, tall]] of windows.entries()) {
+    if (n % 2) continue
+    ctx.fillStyle = '#fff3bb'
+    ctx.fillRect(x + u, y + v, 4, tall + 1)
+    ctx.fillStyle = '#3d3452'
+    ctx.fillRect(x + u + 1, y + v + tall - 5, 2, 2)
+    ctx.fillRect(x + u, y + v + tall - 2, 4, 3)
+  }
+}
+
+/** A long window under its roof, a table, and somebody who goes to and fro with plates. */
+function laying({ d }, x, y, t) {
+  d('#fff3bb', x - 17, y, 34, 11)
+  d('#e6c28a', x - 17, y, 34, 2)
+  d('#8f4d49', x - 12, y + 7, 24, 1)
+  for (let n = 0; n < 6; n++) d('#5a3142', x - 11 + n * 4, y + 8, 1, 3)
+  for (const u of [-6, 5]) d('#c57351', x + u, y + 4, 1, 3)
+  const at = x + R(12 * Math.sin(t * 0.6))
+  d('#5a3142', at, y + 3, 3, 3)
+  d('#5a3142', at - 1, y + 6, 5, 5)
+}
+
+function tower(b, s, one, t, stuck) {
+  const { ctx } = b
   const own = Math.max(0, Math.min(40, t - one.late))
   const lit = own < 3 ? 1 : 0
   let above = 0
-  for (const { wide, h, images, stays, out, start, land, clock } of one.parts) {
+  for (const { wide, h, images, windows, stays, out, start, land, clock } of one.parts) {
     above += h
     let [dx, y] = [0, -above]
     if (!stays) {
@@ -158,11 +185,28 @@ function tower(ctx, s, one, t) {
     }
     const x = R(one.x + dx - wide / 2)
     ctx.drawImage(images[lit](), x - 3, R(s.foot + y) - 34)
+    if (stuck) watching(ctx, windows, x - 3, R(s.foot + y) - 34)
     if (!clock) continue
     const [c, v] = pointAt(own)
     ctx.fillStyle = '#5a3142'
     for (let i = -1; i < 7; i++)
       ctx.fillRect(x + (wide >> 1) + R(c * i), R(s.foot + y) + middle + R(v * i), 1, 1)
+  }
+}
+
+/** Nine of them live on the seventh tower. They leave it when its roof goes, and are there again before it does. */
+function birds({ d }, y, x, t) {
+  const since = t - 5.5
+  if (since <= 0 || since > 30) return
+  for (let n = 0; n < 9; n++) {
+    const age = since - n * 0.22
+    if (age <= 0) continue
+    const u = x - R(age * (21 + (n % 3) * 1.4)) + (n % 2 ? 7 : -6)
+    const v = y - R(46 * (1 - 1 / (1 + age * 0.5)) + 5 * Math.sin(age * 0.9 + n)) - (n % 4) * 5
+    const up = Math.floor(t * 3 + n * 0.7) % 2
+    d('#47405a', u - 1, v, 3, 1)
+    d('#47405a', u - 4, v - (up ? 2 : -1), 3, 1)
+    d('#47405a', u + 2, v - (up ? 2 : -1), 3, 1)
   }
 }
 
@@ -197,11 +241,19 @@ export function towers() {
       const t = state.whole > 0 ? 0 : kept.t
       // With reduced motion it is one of nine still pictures.
       const now = s.w.reduced ? R(t / 5) * 5 : t
+      const visits = s.w.visits('still')
+      const held = !!state.stuck
       for (let x = Math.floor((s.left - 400) / long) * long; x < s.right + 400; x += long) {
         b.ctx.save()
         b.ctx.translate(x, 0)
-        for (const one of all)
-          if (x + one.x > s.left - 420 && x + one.x < s.right + 420) tower(b.ctx, s, one, now)
+        for (const [n, one] of all.entries()) {
+          if (x + one.x < s.left - 420 || x + one.x > s.right + 420) continue
+          // Every time she comes back one more of them has thought better of it.
+          const stands = n < visits - 1
+          tower(b, s, one, stands ? 0 : now, held)
+          if (n === 4 && visits > 7) laying(b, one.x, s.foot - 156, kept.t)
+        }
+        if (!s.w.reduced) birds(b, s.foot - 240, 1050, visits > 7 ? 0 : kept.t)
         b.ctx.restore()
       }
     },

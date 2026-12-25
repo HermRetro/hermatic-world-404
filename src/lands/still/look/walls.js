@@ -139,3 +139,22 @@ export function pegged(top = first) {
     },
   }
 }
+
+/** Tiles, as in every station, with a band at the height of the eyes. Some have come off, and there is the rock. */
+export function tiled(rock, floor) {
+  const [face, light, dark, joint, band] = inks(['#6b5a66', '#7b6872', '#5a4c5e', '#443a52', '#8a5a56'])
+  return {
+    tone(x, y, gap) {
+      const v = floor - y
+      const [i, j] = [Math.floor(x / 10), Math.floor(v / 10)]
+      // They go up as far as a man can reach, and fewer of them the higher it is.
+      if (v < 0 || v > 74 || drift(i * 0.31, j * 0.37, 52) > 0.78 - v * 0.004)
+        return rock.tone(x, y, gap)
+      const [u, w] = [mod(x, 10), mod(v, 10)]
+      if (gap < 4 || !u || !w) return joint
+      if (j === 4) return band
+      if (w === 9 || u === 1) return light
+      return speck(i, j, 53) < 0.18 ? dark : face
+    },
+  }
+}

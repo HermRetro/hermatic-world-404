@@ -4,8 +4,10 @@ import { spring } from '../kit/parts/movers/spring.js'
 import { clock } from './parts/clock.js'
 import { glimpse } from './parts/glimpse.js'
 import { held } from './parts/held.js'
+import { oneDrop } from './parts/onedrop.js'
 import { oldBell } from './parts/oldbell.js'
 import { lies, trickle } from './parts/sand.js'
+import { score } from './parts/score.js'
 import * as cellar from './look/cellar.js'
 import * as east from './look/east.js'
 import * as stump from './look/stump.js'
@@ -41,6 +43,8 @@ const language = [
   at(24, 73, glimpse({ when: '!cellar' })),
 
   held(),
+  score(),
+  oneDrop(),
 ]
 
 // What stands in the tower's upper storeys is drawn with them, see look/.

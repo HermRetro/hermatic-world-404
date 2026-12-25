@@ -12,10 +12,12 @@ import {
   papered,
   pegged,
   plastered,
+  tiled,
   vaulted,
 } from './look/walls.js'
 import { hung } from './look/roof.js'
 import { motion } from './look/motion.js'
+import { rain } from './look/rain.js'
 import { frayed, hinges } from './look/edges.js'
 
 // Bone, pale gold and dust under a light that comes from low on the left and does not flicker. There is no
@@ -50,6 +52,7 @@ function stump(x, y) {
 }
 
 // The one room on the solid side that was built has the paper of the dining room.
+const tiles = tiled(cavern, rowAt(11))
 const parlour = papered(pale, rowAt(61), 46)
 const porch = (x, y) => (x > colAt(142) && y > rowAt(60) ? parlour : walls.rock)
 
@@ -114,6 +117,7 @@ export const look = {
   back: cavern,
   backs: {
     stump: around(stump),
+    stop: around((x) => (x > colAt(124.5) && x < colAt(136) ? tiles : cavern)),
     porch: around(porch),
     belfry: plastered(),
     supper: papered(),
@@ -128,6 +132,7 @@ export const look = {
     growth({ spikes: 0, roots: 0, stones: 0, roof: hung }),
   ],
   life: motion,
+  front: rain,
   // So deep the light of a floor goes into this rock, and so far covered places have to be covered.
   reach: 44,
   // Beside it and below it lies nothing yet, and the rock does not know that it ends.
