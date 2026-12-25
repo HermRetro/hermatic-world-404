@@ -179,12 +179,22 @@ function tally(g) {
     g.carts.size + '/' + cartridges.length + ' cartridges',
     g.fires.size + '/' + camps.length + ' fires',
   ].join(' · ')
-  $('#location').textContent =
-    (g.room
-      ? roomName(g.room)
-      : g.trail === hollow
-        ? (chamber(g.hero)?.name ?? hollow)
-        : g.trail || regions[g.region].name) +
-    (g.logbook ? '' : ' · ' + journalWords.trail + ' ' + percent(g) + '%') +
-    (g.errands.size ? ' · ' + g.errands.size + '/' + sites.length + ' works' : '')
+  const location = $('#location')
+  location.textContent = g.room
+    ? roomName(g.room)
+    : g.trail === hollow
+      ? (chamber(g.hero)?.name ?? hollow)
+      : g.trail || regions[g.region].name
+  const counts = []
+  if (!g.logbook) counts.push(journalWords.trail + ' ' + percent(g) + '%')
+  if (g.errands.size) counts.push(g.errands.size + '/' + sites.length + ' works')
+  if (!counts.length) return
+  const progress = counts.join(' · ')
+  // The desktop has one line of its own above the map.
+  if (!location.isConnected) location.textContent += ' · ' + progress
+  else {
+    const small = document.createElement('small')
+    small.textContent = progress
+    location.append(' ', small)
+  }
 }

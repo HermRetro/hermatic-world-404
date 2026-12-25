@@ -39,7 +39,7 @@ const street = {
     if (!it.dry) return
     bootprints(b, it.x, it.y)
     if (!it.wet) return
-    houses(b, it.x, it.y, t, w.reduced)
+    houses(b, it.x, it.y, t, w.reduced, w.hero)
     steps(b, it.x, it.y, t, w.reduced)
   },
   landed(it, w, body) {
@@ -52,6 +52,7 @@ const street = {
 const counter = {
   layer: 3,
   reach: 12,
+  sign: { x: -46 },
   start(it) {
     it.knocked = -9
   },

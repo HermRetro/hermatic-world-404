@@ -59,7 +59,7 @@ function waiting(b, x, y, w, t) {
   const { d, ctx } = b
   const n = w.reduced ? 2 : Math.floor(t * 4) % 8
   const together = w.hero.hold?.thing?.name === 'bench-' + x
-  const pause = together && Math.floor(t / 3) % 2 === 0
+  const pause = together && (w.reduced || Math.floor(t / 3) % 2 === 0)
   knitter.show(
     ctx,
     x + 13,

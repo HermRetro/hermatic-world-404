@@ -90,7 +90,7 @@ export function fieldBook(g, save) {
         look.zoom = Math.max(1 / 16, Math.min(6, 16 * fit))
         if (!placing) look.x += (tools / 2) * (16 / look.zoom)
       }
-      const dots = worldMap(g, cv, look, { big: !placing, selected: page.id, from })
+      const dots = worldMap(g, cv, look, { big: !placing, selected: page.id, from, tools })
       if (placing) crosshair(cv)
       return dots
     },

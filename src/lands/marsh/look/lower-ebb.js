@@ -45,11 +45,15 @@ function eave(b, x, y, width, t, still) {
   for (let u = -width; u <= width; u += 3) {
     const edge = y + R(Math.abs(u) * 0.61)
     const p = (t * 1.4 + (u + width) * 0.431) % 1
-    const fall = R(30 * (1 - p))
-    if (p < 0.86) line(blue, x + u, edge - fall, x + u + 1, edge - fall - 4)
-    else {
-      d(glint, x + u - 2, edge - 3)
-      d(glint, x + u + 2, edge - 2)
+    if (p < 0.78) {
+      const fall = R(30 * (1 - (p / 0.78) ** 2))
+      line(blue, x + u, edge - fall, x + u + 1, edge - fall - 4)
+    } else {
+      const after = (p - 0.78) / 0.22
+      const away = R(4 * after)
+      const up = R(16 * after * (1 - after))
+      d(glint, x + u - away, edge - up, 2)
+      d(blue, x + u + away, edge - up + 1)
     }
     if (p > 0.42 || still) d(p > 0.78 ? glint : blue, x + u, edge, 3)
     if (u % 6 === 0) d(wet, x + u, edge + 1, 4)
@@ -77,7 +81,8 @@ export function roofs(b, x, y, t, still, known) {
   }
 }
 
-// Two sizes of boots, the same tread, the prints alternating left and right.
+// Toes point uphill towards the post office. A gap before the heel, and
+// a nick in the outside edge of each sole, left and right by turns.
 export function bootprints({ d }, x, y) {
   for (const [u, up, n] of [
     [-68, 176, 5],
@@ -85,11 +90,14 @@ export function bootprints({ d }, x, y) {
   ]) {
     for (let i = 0; i < n; i++) {
       const a = x + u + i * 11
-      const v = y - up + (i % 2 ? 2 : 0)
-      d('#24343c', a - 1, v - 1, 8, 4)
-      d('#cb9970', a, v, 4, 2)
-      d('#cb9970', a + 5, v, 2, 2)
-      d('#ffe3a1', a, v, 2)
+      const v = y - up + (i % 2 ? 2 : -1)
+      d('#1d2636', a - 1, v - 1, 10, 5)
+      d('#9c634f', a, v, 8, 3)
+      d('#f2bb88', a + 1, v, 3, 3)
+      d('#ffc995', a, v + 1, 2)
+      d('#d79a6b', a + 6, v, 2, 3)
+      d('#382e39', a + 4, v, 2, 3)
+      d('#694238', a + 3, v + (i % 2 ? 2 : 0))
     }
   }
 }
@@ -126,7 +134,7 @@ export function steps(b, x, y, t, still) {
   }
 }
 
-export function houses(b, x, y, t, still) {
+export function houses(b, x, y, t, still, her) {
   for (const [u, span] of [
     [-58, 35],
     [22, 42],
@@ -135,17 +143,27 @@ export function houses(b, x, y, t, still) {
     const a = x + u
     const v = y - above(u)
     eave(b, a, v - 87, span, t, still)
-    // The panes fog in the rain. A face follows whoever goes by.
+    // Light in the next window, then the one after it. The watcher turns
+    // to follow her and the other pane is just rain on cold glass.
+    const close = Math.hypot(her.x - a, her.y - v) < 68
     for (const side of [-1, 1]) {
       const j = a + side * 13
+      const occupied = side === (u === 22 ? -1 : 1)
+      const warm = occupied && close
       b.d('#223953', j - 7, v - 55, 15, 24)
       b.d(violet, j - 6, v - 54, 13, 22)
-      b.d(side > 0 ? '#6ea3ad' : '#8dbdbf', j - 5, v - 53, 11, 21)
+      b.d(warm ? '#ffbe79' : occupied ? '#6ea3ad' : '#8dbdbf', j - 5, v - 53, 11, 21)
       b.d(glint, j - 6, v - 55, 12)
-      if (side > 0) {
-        b.disk(soot, j, v - 39, 4, 5)
+      if (occupied) {
+        const dir = her.x < j ? -1 : 1
+        b.disk(soot, j + dir, v - 39, 4, 5)
         b.d(soot, j - 5, v - 34, 11, 3)
-        b.d(peach, j - 3, v - 40)
+        b.d(cream, j + dir * 3, v - 40)
+        if (warm) emit(b.ctx, j, v - 42, 44, peach, 0.44)
+      } else {
+        b.d(wet, j, v - 53, 1, 22)
+        b.d(glint, j - 4, v - 52, 1, 5)
+        b.d(blue, j + 3, v - 43, 1, 8)
       }
       b.d('#23364d', j - 6, v - 46, 13)
       b.d(wet, j - 9, v - 31, 19, 2)
@@ -222,9 +240,20 @@ export function office(b, x, y, t, reduced, age, known) {
   }
   d(ink, x - 28, y - 53, 58, 29 - high)
   for (let i = 0; i < 27 - high; i++) d(i % 5 === 0 ? '#5d7782' : '#384256', x - 27, y - 52 + i, 56)
+  // The office is open, even though the shutter is down.
+  if (high < 19) {
+    d('#ffad5a', x - 27, y - 26 - high, 56, 2)
+    d(cream, x - 23, y - 26 - high, 19)
+  }
+  if (high < 9) {
+    d('#e69058', x - 27, y - 38 - high, 15)
+    d('#e69058', x + 17, y - 43 - high, 12)
+    d(cream, x + 8, y - 34, 2)
+    d(cream, x + 13, y - 34, 2)
+  }
   d(peach, x - 5, y - 31 - high, 10, 2)
   disk('#ffb85e', x + 25, y - 28, 3)
   d(ink, x + 21, y - 25, 9, 2)
-  emit(b.ctx, x + 12, y - 33, 78, peach, known ? 0.78 : 0.45)
+  emit(b.ctx, x + 12, y - 33, 78, peach, known ? 0.78 : 0.61)
   emit(b.ctx, x, y - 89, 39, cream, 0.38)
 }

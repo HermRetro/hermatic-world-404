@@ -263,7 +263,8 @@ const cabinBulb = {
 
 export const fairground = [
   at(164, 56, hoopla),
-  at(156, 45, { id: 'gallery', kind: gallery, w: 54, h: 40, dx: -1 }),
+  // Leave room in front of the awning for her on the street in the rain.
+  at(156, 45, { id: 'gallery', kind: gallery, w: 54, h: 40, dx: -1, sign: { x: 25, y: -19 } }),
   at(191, 56, drum),
   at(215, 53, { ...cabinWindow, dx: -2, dy: -40 }),
   at(218, 53, { kind: hungChair, w: 20, h: 32, dx: -4, dy: -46, free: true }),
