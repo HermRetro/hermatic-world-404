@@ -371,11 +371,17 @@ test('A gate at the far end of a long floor stops her as well', () => {
     rooms: [{ at: [0, 0], map, things: {} }],
     things: [at(44, 10, gate({ id: 'far', when: 'never' }))],
   }
-  for (const gear of [[], ['umbrella']]) {
+  // Whether she comes to the gate, and past it.
+  const past = (gear) => {
     const { reached, land } = explore(hall, { from: [52000 + 6 * 16, 6404 + 11 * 16 - 2], gear })
-    const been = (c) => [9, 10].some((r) => reached[r * land.sheet.cols + c])
-    assert.ok(been(42) && !been(47), gear.join())
+    return [42, 47].map((c) => [9, 10].some((r) => reached[r * land.sheet.cols + c] === 1))
   }
+  assert.deepEqual(past([]), [true, false])
+  assert.deepEqual(past(['umbrella']), [true, false])
+  // What is only there now lets her pass on the old page.
+  hall.things = [at(44, 10, gate({ id: 'far', when: 'never', era: 'now' }))]
+  hall.rooms = [{ at: [0, 0], map, things: {}, then: [{ at: [44, 11], map: '=' }] }]
+  assert.ok(past(['handheld'])[1])
 })
 
 test('The umbrella and the cable carry her over the gap, the handheld opens the closet', () => {
