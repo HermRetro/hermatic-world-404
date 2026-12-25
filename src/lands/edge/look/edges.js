@@ -157,10 +157,10 @@ export function dusk(b, s, k, { land }) {
 export function sunk(b, s, k, { land }) {
   const [col, row] = [s.col - land.col0, s.row - land.row0]
   // The great rock under the Shelf goes further down than the needles.
-  const [from, deep] = col < 120 ? [96, 3] : [91, 7.4]
-  if (row < from || col < 60 || !(s.flags & k.solid)) return
+  const [from, deep] = col < 120 ? [98, 2] : [91, 7.4]
+  if (row < from || col < 72 || !(s.flags & k.solid)) return
   for (let v = 0; v < 16; v += 2) {
-    const part = Math.min(1, (col - 59) / 6) * ((row - from + v / 16) / deep)
+    const part = Math.min(1, (col - 71) / 8) * ((row - from + v / 16) / deep)
     for (let u = 0; u < 16; u += 2) {
       const [x, y] = [s.x - 8 + u, s.y + v]
       if (part > speck(x >> 1, y >> 1, 79) * 0.45 + drift(x * 0.04, y * 0.07, 80) * 0.55)
