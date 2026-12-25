@@ -4,6 +4,7 @@ import test from 'node:test'
 import { regions, poolX } from '../../src/trails/atlas.js'
 import { advance, newGame, step } from '../../src/game/index.js'
 import { setTime } from '../../src/nature/simulation.js'
+import { lands } from '../../src/stream/rules.js'
 import { soundtrack } from '../../src/frontier/audio.js'
 import { routes, byId, puzzleStops } from '../../src/frontier/routes.js'
 import { onFoot, board, move } from '../../src/frontier/travel.js'
@@ -220,4 +221,25 @@ test('The last stage lifts quiet sounds without overshooting or changing the nex
     assert.equal(limit(-i / 1000), -level)
   }
   assert.ok(Math.abs(limit(0.04) - 0.2) < 1e-6)
+})
+
+test('The climb cue takes the place of the first grip, even before the lands arrive', (t) => {
+  const { sound, notes, messages } = native(t)
+  sound.resume()
+  for (const ready of [false, true]) {
+    const g = newGame()
+    if (ready) lands().wake(g)
+    sound.update(g, 0)
+    messages.length = 0
+    sound.update(g, step, 'climb')
+    const first = notes('effects').length
+    assert.ok(first > 0)
+    messages.length = 0
+    Object.assign(g.hero, { ground: null, climbing: { y: 0 } })
+    sound.update(g, step, 'climb')
+    assert.equal(notes('effects').length, first)
+    messages.length = 0
+    sound.update(g, step)
+    assert.deepEqual(notes('effects'), [])
+  }
 })

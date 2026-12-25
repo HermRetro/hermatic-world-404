@@ -270,10 +270,10 @@ export function landSound({ sound, context }) {
       walk(w, h, place.steps, { ...weather, sky }, dt, marked(noises, h))
     },
     // In houses and on the voyage there is no plane to look into.
-    travel(h, surface, dt, reset) {
+    travel(h, surface, dt, reset, event) {
       if (reset) walk = feet(own)
       out.levels({ effects: volume * mix.effects, ambience: volume * mix.ambience, open: 0, size: 0 })
-      walk(null, h, surface, null, dt)
+      walk(null, h, surface, null, dt, event === 'climb')
     },
     /** One frame on an old trail, where only what was added to it is heard from here. */
     beside(g, dt, event, surface, reset) {
@@ -288,7 +288,8 @@ export function landSound({ sound, context }) {
       const noises = listen(w, g.hero, event)
       handle(w, g.hero, time, event, noises, land)
       if (reset) walk = feet(own)
-      walk(w, g.hero, surface, null, dt, marked(noises, g.hero))
+      // On the old trail the first rung already sounds with the climb event.
+      walk(w, g.hero, surface, null, dt, event === 'climb' || marked(noises, g.hero))
       return through() * (time < hushed ? 0 : 1)
     },
     /** How closed in it sounds: in the caves of the old trails, or just after she came out of a land. */
