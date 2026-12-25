@@ -64,6 +64,10 @@ const pantry = [
 
 // On the hill, and in the crown of the great tree.
 const treeSeat = seat({ id: 'tree-seat', rides: 'crown', along: 71, high: 10, free: true })
+// Nailed to the thatch above the door, so it is painted after the house.
+const plate = label({ text: signs.treeMat, look: 'brass', ...now })
+const doorSign = { ...plate, kind: { ...plate.kind, layer: 4 } }
+
 const outside = [
   at(
     300,
@@ -88,11 +92,7 @@ const outside = [
     9,
     riding(toy({ ...door, id: 'tree-door', word: prompts.knock, ...now }), { on: 'crown', along: 173 }),
   ),
-  at(
-    300,
-    9,
-    riding(label({ text: signs.treeMat, look: 'brass', ...now }), { on: 'crown', along: 135, up: 43 }),
-  ),
+  at(300, 9, riding(doorSign, { on: 'crown', along: 135, up: 16 })),
 ]
 
 const dreams = [
