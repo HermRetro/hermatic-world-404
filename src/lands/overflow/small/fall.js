@@ -15,8 +15,12 @@ const hooks = toy({
   dx: -20,
   word: prompts.touch,
   lasts: 1.6,
-  does: (it, w) =>
-    pegs.slice(0, 5).forEach((n) => w.play(it, n, { name: 'clank', up: 46, over: -18 + n * 13 })),
+  does: (it) => void (it.next = 0),
+  lives(it, w) {
+    if (!(it.next < 5) || w.time - it.at < it.next * 0.128) return
+    const n = it.next++
+    w.play(it, n, { name: 'clank', sound: 'brass', up: 46, aside: -10 + n * 13 })
+  },
   paint(b, x, y, u) {
     // A little light runs along with the finger.
     for (const n of pegs) {

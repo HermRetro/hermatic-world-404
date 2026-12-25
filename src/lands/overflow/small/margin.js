@@ -32,7 +32,7 @@ const spring = toy({
   lasts: 1.4,
   does: (it, w) => {
     w.noise('spring', it.x, it.y - 16)
-    w.play(it, it.times % 5, { name: 'clank', up: 18 })
+    w.play(it, it.times % 5, { name: 'clank', sound: 'pluck', up: 18 })
   },
   paint(b, x, y, u) {
     const long = u ? R(5 + 13 * Math.abs(wobble(u, 3)) + 3 * out(u)) : 5

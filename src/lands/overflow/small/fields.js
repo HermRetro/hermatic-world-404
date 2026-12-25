@@ -44,13 +44,13 @@ const wonders = toy({
   h: 32,
   lasts: 2.4,
   does: (it, w) => {
-    w.play(it, 1, { name: 'clank', up: 36 })
+    w.play(it, 1, { name: 'clank', sound: 'pluck', up: 36 })
     it.sure = false
   },
   lives(it, w) {
     if (it.sure !== false || w.time - it.at < 0.5) return
     it.sure = true
-    w.play(it, 4, { name: 'clank', up: 40 })
+    w.play(it, 4, { name: 'clank', sound: 'pluck', up: 40 })
   },
   paint(b, x, y, u) {
     const up = part(u, 0.1, 0.25) - part(u, 0.6, 0.95)

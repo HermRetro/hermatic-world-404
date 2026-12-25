@@ -218,7 +218,7 @@ const kind = {
     }
     if (it.route.length && w.time > (it.groans ?? 0)) {
       it.groans = w.time + 5
-      w.noise('hull', it.x + broad / 2, it.y + high / 2, { note: -4 })
+      w.noise('hull', it.x + broad / 2, it.y + high / 2, { note: -4, volume: 0.4 })
     }
     return !it.route.length
   },
@@ -270,7 +270,7 @@ const kind = {
   /** Round once on the spot, as a dog does before it lies down. */
   settle(it, w) {
     it.turned = w.time
-    w.noise('hull', it.x, it.y, { note: 3 })
+    w.noise('hull', it.x, it.y, { note: 3, volume: 0.4 })
   },
 
   near(it, b, w, t) {

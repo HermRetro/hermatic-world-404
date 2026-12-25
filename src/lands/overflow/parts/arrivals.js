@@ -59,6 +59,9 @@ const kind = {
     it.lay ||= lies
     let left = false
     for (const one of it.drops) if (!one.down && fall(it, w, one, dt)) left = true
+    // Let the door finish the opening before the score comes back.
+    if (it.clock > 0 && !it.drops.some((one) => one.pace > 50 && !one.down))
+      it.land.state.arriving = false
     if (!left) it.clock = null
   },
   paint(it, b, w) {
@@ -79,6 +82,7 @@ function place(it, one) {
 
 function begin(it, w) {
   it.clock = -ahead
+  it.land.state.arriving = true
   it.lay = false
   for (const one of it.drops) {
     if (one.once && settled(it, w)) continue
@@ -121,9 +125,17 @@ function fall(it, w, one, dt) {
   }
   if (one.once) land(it, w)
   const n = order.findIndex(({ what }) => what === one.what)
-  w.play(it, [0, 2, 4, 6, 7][n], { name: 'clank', up: it.y - one.y + 12, over: one.x - it.x })
+  // The first five notes of the road, one for each landing.
+  w.play(it, [0, 3, 2, 1, 0][n], {
+    name: 'clank',
+    sound: 'glass-note',
+    pitch: 0.5,
+    up: it.y - one.y + 12,
+    aside: one.x - it.x,
+  })
   if (one.pace > 50) {
-    w.noise(door ? 'slam' : 'thud', one.x, one.y)
+    const sound = door ? 'slam' : one.what === 'cup' ? 'porcelain' : 'wood'
+    w.noise(sound, one.x, one.y, { volume: door ? 0.88 : 0.55 })
     w.puff({
       x: one.x,
       y: one.y - 2,

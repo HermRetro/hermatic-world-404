@@ -19,7 +19,7 @@ const horn = toy({
     const age = w.time - it.at
     const tune = [0, 2, 4, 3, 1, 2, 0]
     if (age > 2.8 || it.sung >= tune.length || age < it.sung * 0.38) return
-    w.play(it, tune[it.sung++], { name: 'clank', up: 30, over: 8 })
+    w.play(it, tune[it.sung++], { name: 'clank', sound: 'organ', up: 30, over: 8 })
   },
   paint(b, x, y, u, it, t) {
     const swell = u && u < 0.92 ? R(1.2 + 1.2 * Math.sin(t * 8)) : 0

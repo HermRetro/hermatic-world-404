@@ -355,7 +355,8 @@ function groove(it, b, w, n) {
  *   rule?: (it: any, w: any) => void, dx?: number, dy?: number }} options
  */
 export const number = ({ digits, ...options }) => ({
-  kind,
+  // The great counter can turn while she is still at the other end of the shaft.
+  kind: options.keeps ? { ...kind, always: true } : kind,
   first: digits,
   h: side,
   free: true,

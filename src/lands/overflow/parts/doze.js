@@ -42,7 +42,7 @@ function wake(it, w) {
   it.solid = false
   it.doze = it.sag ? 'wakes' : null
   it.dozed = w.time
-  w.noise('hull', it.x, it.y, { note: 5 })
+  w.noise('hull', it.x, it.y, { note: 5, volume: 0.4 })
 }
 
 /** Where on its way from `x` to `to` it stays hanging, or null. */
@@ -54,7 +54,7 @@ export const halt = (it, w, x, to) =>
 export function hang(it, w) {
   it.doze = 'hangs'
   it.dozed = w.time
-  w.noise('hull', it.x, it.y, { note: -7 })
+  w.noise('hull', it.x, it.y, { note: -7, volume: 0.4 })
 }
 
 // A large thing it holds goes down and up with it, and whoever stands there too.

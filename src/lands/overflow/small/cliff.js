@@ -74,7 +74,7 @@ const typewriter = toy({
   does: (it, w) => {
     const full = it.times % 6 === 0
     w.noise(full ? 'clack' : 'typewriter', it.x, it.y - 12)
-    if (full) w.play(it, 3, { name: 'clank', up: 24 })
+    if (full) w.play(it, 3, { name: 'clank', sound: 'brass', up: 24 })
   },
   paint(b, x, y, u, it) {
     const typed = it.times % 6

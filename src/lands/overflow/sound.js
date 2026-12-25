@@ -14,9 +14,9 @@ const quiet = { right: -2640 + 94 * size, bottom: 2564 + 18 * size }
 const falls = (h) => !h.ground && !h.hold && (h.vy > 300 || (h.ride?.safe && h.vy > 60))
 
 /** Falling there is only the wind. What follows her down brings its own notes. */
-export function music(w) {
+export function music(w, land = null) {
   const h = w.hero
-  if (falls(h)) return { mix: nothing }
+  if (falls(h) || land?.state.arriving) return { mix: nothing }
   if (h.x < quiet.right && h.y < quiet.bottom) return { mix: { ...nothing, second: 0.5 }, room: 'far' }
   // Whoever sits down hears the notes that were left out.
   return { whole: w.quiet >= 1 ? 1 : 0 }
@@ -30,13 +30,13 @@ export const airs = {
   falling: { air: 'white' },
   // Somebody's home, and somebody plays next door.
   six: { air: 'parlour', music: { room: 'wall', mix: { second: 0, run: 0, beat: 0 } } },
-  tunnel: { air: 'between', music: { room: 'hall', mix: { lead: 0.5 } } },
+  tunnel: { air: 'between', music: { room: 'hall' } },
   // Fields wait to be filled in. Time does as well.
   fields: { air: 'halt' },
   post: { air: 'station', music: { room: 'hall' } },
   hill: { air: 'open', music: { room: 'far', whole: 1 } },
   // A picture that is on, with nobody to look at it.
   nobody: { air: 'dead', music: { room: 'speaker', mix: { second: 0, run: 0 } } },
-  counter: { air: 'works', music: { room: 'hall', mix: { lead: 0.6 } } },
+  counter: { air: 'works', music: { room: 'hall' } },
   sea: { air: 'cistern', music: { room: 'far', rate: 0.75, mix: { beat: 0, run: 0 } } },
 }
