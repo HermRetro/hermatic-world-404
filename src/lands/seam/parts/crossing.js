@@ -201,7 +201,11 @@ export function crossing({ fish, dries = null, stays = null, ...dry }) {
       else plain.step(it, w, dt)
       strayed(it, w, dt)
     },
-    box: (it, w) => (it.side === wet ? null : plain.box(it, w)),
+    // She can stand on it, but it is never in her way.
+    box(it, w) {
+      const box = it.side === wet ? null : plain.box(it, w)
+      return box && { ...box, ledge: true }
+    },
     prompt: (it, w) => (it.side !== wet || inReach(it, w) ? plain.prompt(it, w) : null),
     use(it, w, h) {
       if (it.side !== wet) return plain.use(it, w, h)

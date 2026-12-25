@@ -14,7 +14,9 @@ function ways(line, col, row) {
   const { lost, missed, signals, ranOut } = explore(land, { from, seconds: 500 })
   assert.ok(!ranOut)
   const names = missed.map((it) => it.name.split('/').pop())
-  return { lost, signals, missed: names.filter((name) => !name.includes(',') && !puzzles.has(name)) }
+  // Without a name of its own a thing is called after its place and its number there.
+  const named = names.filter((name) => !name.includes(',') && Number.isNaN(Number(name)))
+  return { lost, signals, missed: named.filter((name) => !puzzles.has(name)) }
 }
 
 // Their own tests tell how one comes to the things of the puzzles.
