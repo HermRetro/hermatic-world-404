@@ -10,6 +10,15 @@ const R = Math.round,
   abs = Math.abs
 /** The middle of the mill's sails in the world. */
 export const hub = { x: 2150 + lakeOrigin, y: ground(2150) - 88 }
+/**
+ * How far the sails of the mill have turned, for a picture and for whoever hangs on to one of them. `t` is the time
+ * of the picture where no lands are awake.
+ */
+export function turned(w, t = 0) {
+  const { hold = null } = w?.hero ?? {}
+  if (hold?.kind === 'sail') return hold.angle
+  return 0.42 * (w && !w.reduced ? w.time : t)
+}
 /** The four sails of the mill round `x, y`, the first of them turned by `angle`. */
 export function sails({ d, line, disk }, x, y, angle) {
   for (let j = 0; j < 4; j++) {
@@ -187,7 +196,7 @@ export function lakeLife(lanterns, grass, flowers, drips = []) {
         )
       }
     }
-    if (right > 2060 && x < 2240) sails({ d, line, disk }, hub.x - lakeOrigin, hub.y, t * 0.42)
+    if (right > 2060 && x < 2240) sails({ d, line, disk }, hub.x - lakeOrigin, hub.y, turned(g.wild, t))
     if (right > 2400 && x < 2441) flag(t)
     if (x < 2290 && right > 2258) fox(2260, ground(2260), t)
     if (c.night < 0.5 && c.rain < 0.2) butterflies(t)

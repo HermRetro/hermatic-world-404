@@ -3,6 +3,7 @@ import { moleStop } from '../kit/parts/travel/index.js'
 import { animals } from './animals.js'
 import { behind, shows } from './behind.js'
 import { blocks } from './blocks/index.js'
+import { finds } from './finds.js'
 import { hearths } from './hearths.js'
 import { holes } from './holes.js'
 import { machinery } from './hollow.js'
@@ -10,6 +11,7 @@ import { lastscene } from './lastscene.js'
 import { oddities } from './oddities.js'
 import { folk } from './people.js'
 import { pockets } from './pockets/index.js'
+import { puzzles } from './puzzles/index.js'
 import { rides } from './rides.js'
 import { shore } from './shore.js'
 
@@ -25,7 +27,8 @@ export default {
   // The day somebody last saw the great arrow behind a land. There is one sighting a day.
   // And how often she has taken the hedgehog's seat.
   // And how many of its notes the goat has eaten.
-  fresh: { arrow: -1, seat: 0, goat: 0 },
+  // What the letterbox has swallowed and what lies in the nest, the roofs of the goat, and the stones that burn.
+  fresh: { arrow: -1, seat: 0, goat: 0, posted: [], nest: '', roofs: 0, stones: 0, moon: 0 },
   things: [
     machinery,
     hearths,
@@ -40,5 +43,7 @@ export default {
     oddities,
     lastscene,
     shore,
+    puzzles,
+    finds,
   ],
 }
