@@ -123,7 +123,7 @@ export function fallen({ wild: w }) {
   return {
     x: it.x,
     y: it.y,
-    paint: (b, t) => it.kind.paint(it, b, w, t),
+    paint: (b, t) => it.kind.atop(it, b, w, t),
     without(draw) {
       const { awake } = w
       w.awake = awake.filter((one) => one !== it)
@@ -180,7 +180,7 @@ export function offer(g, input) {
   const near = w.target(h)?.it
   const loaded = w.carried && (!input.use || laying || near?.kind.wants)
   // A way on is more to her than what is written beside it. Down and Up find their rides by themselves.
-  const leaves = near?.ride && !input.drop && !input.upTap
+  const leaves = (near?.ride || near?.kind.opens) && !input.drop && !input.upTap
   return busy || laying || loaded || leaves ? { label: prompt(g) } : null
 }
 

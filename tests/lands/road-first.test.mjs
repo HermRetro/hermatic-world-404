@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
-import { offer } from '../../src/lands/index.js'
+import { fallen, offer } from '../../src/lands/index.js'
 import { nearbyAccess } from '../../src/game/index.js'
 import { floorAt } from '../../src/trails/atlas.js'
 import { places } from '../../src/lands/road/blocks/places.js'
@@ -24,6 +24,18 @@ test('The gold stone lies in the grass and rolls four squares on when she comes 
   assert.ok(it.x - h.x > 40)
   run('', 60)
   assert.equal((it.x - from) / 16, 4)
+})
+
+test('The opening paints the stone the way the grass will show it', () => {
+  const { g, it } = road(78)
+  const painted = []
+  it.kind = { ...it.kind, paint: () => painted.push('paint'), atop: () => painted.push('atop') }
+  const one = fallen(g)
+  assert.equal(one.x, it.x)
+  one.paint({}, 0)
+  assert.deepEqual(painted, ['atop'])
+  one.without(() => assert.ok(!g.wild.awake.includes(it)))
+  assert.ok(g.wild.awake.includes(it))
 })
 
 test('Behind her back it creeps up, and stops short of her', () => {
@@ -65,6 +77,16 @@ test('Whoever runs to the end of the high walk can take the lift from there', ()
   run('', 30)
   assert.ok(h.y === Math.round(y) || Math.abs(h.y - y) < 1)
   assert.equal(nearbyAccess(h)?.kind, 'lift')
+})
+
+test('Where the thorns stop her on the way back east, E unties the goat', () => {
+  const { h, g, run } = road(-1400)
+  run('right', 400)
+  run('', 10)
+  const at = h.x
+  run('right', 60)
+  assert.ok(Math.abs(h.x - at) < 4)
+  assert.equal(offer(g, {}).label, 'Untie')
 })
 
 test('She can be as fast as she likes and never has it in her way', () => {

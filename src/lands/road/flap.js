@@ -34,7 +34,7 @@ function flee(it, w) {
     return enter(it, 'wait', 0.5)
   }
   // From here it can see its place, and nothing else matters to it any more.
-  if (it.way > 0 && it.x > door.x - 150) {
+  if (it.way > 0 && it.x > door.x - 118) {
     it.trusts = true
     it.steps = 3
   }

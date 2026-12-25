@@ -125,7 +125,9 @@ const kind = {
 }
 
 const stake = {
-  reach: 14,
+  // The thorns stop her a few steps past the post, and there she has to be able to do something about them.
+  reach: 40,
+  opens: true,
   layer: -1,
   start: (it) => (it.beside = false),
   step(it, w) {
