@@ -738,3 +738,30 @@ test('the lamp of the picture burns once the corner of its frame is back', () =>
   assert.ok(!paintFrame(canvasOf().b, 0, 0, new Set()))
   assert.ok(paintFrame(canvasOf().b, 0, 0, new Set(['home:blank-2'])))
 })
+
+test('a square walks to her over a floor that is only a thing, as over ground', () => {
+  const air = ('.'.repeat(40) + '\n').repeat(19) + '#'.repeat(40)
+  const bough = {
+    floorAt: { kind: 'boards' },
+    floor: (it, x) => (Math.abs(x - it.x) < 200 ? it.y : null),
+  }
+  const def = {
+    id: 'high-line',
+    at: bench.at,
+    rooms: [{ at: [0, 0], name: 'High up', map: air }],
+    things: [
+      { kind: bough, id: 'bough', x: left + 320, y: top + 160, w: 400, h: 4, free: true },
+      { ...square({ art: 'marsh-2', roam: 0 }), x: left + 230, y: top + 160, free: true },
+    ],
+  }
+  const { h, w, run, land } = open(def, { x: left + 340, y: top + 150 })
+  const it = land.things.find((one) => one.art === 'marsh-2')
+  // The game puts her down on solid ground first.
+  h.y = top + 150
+  run('', 60)
+  assert.equal(h.y, top + 160)
+  run('down', 1500)
+  assert.equal(h.y, top + 160)
+  assert.ok(Math.abs(it.x - h.x) < 40, 'it has come to her')
+  assert.ok(w.found.has('square:marsh-2'))
+})
