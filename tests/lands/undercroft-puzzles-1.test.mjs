@@ -463,3 +463,65 @@ test('4: Whoever lets go in the well stands in the lane again', () => {
   const world = play(83, 56, 'use:60 use+up:100 :120', screen)
   assert.equal(where(world.h), '83,56')
 })
+
+// ---- The plain places
+
+test('The tower: steps she runs past give notes, and then somebody comes down and goes up again', () => {
+  const world = play(20, 73, 'right:120')
+  const stair = () =>
+    world.land.things.find((one) => one.steps && one.up && Math.abs(one.x - world.h.x) < 130)
+  const it = stair()
+  assert.ok(it.played >= 3, String(it.played))
+  assert.ok(!it.guest)
+  world.run('', 500, () => it.guest)
+  assert.ok(it.guest)
+  world.run('', 1200, () => !it.guest)
+  assert.ok(!it.guest && it.prints.some((one) => one > 0.4))
+  // He comes once for each tune.
+  world.run('', 600)
+  assert.ok(!it.guest)
+  // Walking by quietly without having played brings nobody.
+  const quiet = play(26, 73, ':600')
+  assert.ok(quiet.land.things.every((one) => !one.steps || !one.guest))
+})
+
+test('The small room: she sits down, hears the land above her, and gets up in every way', () => {
+  for (const [key, side] of [
+    ['left', -1],
+    ['right', 1],
+    ['jump', 0],
+    ['use', 1],
+  ]) {
+    const world = play(17, 94, 'right:4 use:1 :600')
+    assert.equal(world.h.hold?.kind, 'armchair', key)
+    assert.ok(world.thing('armchair').turn > 1)
+    const { x } = world.h
+    world.run(key, 6)
+    world.run('', 120)
+    assert.ok(!world.h.hold && world.h.ground, key)
+    if (side) assert.ok(Math.sign(world.h.x - x) === side, key + ' ' + where(world.h))
+  }
+})
+
+test('The small room: the lamp goes on again by itself, three times, and then it is hers', () => {
+  const world = play(21, 94, 'left:14')
+  const lamp = world.thing('reading-lamp')
+  for (let n = 1; n <= 3; n++) {
+    world.run('use', 1)
+    world.run('', 10)
+    assert.ok(!lamp.on, String(n))
+    world.run('', 260)
+    assert.ok(lamp.on === n < 3, String(n))
+  }
+  world.run('use', 1)
+  world.run('', 10)
+  assert.ok(lamp.on)
+  // Nobody reads there any more.
+  world.run('right', 300)
+  assert.ok(!world.thing('armchair').reads)
+  // In a game that is loaded he is back, and only while she keeps away.
+  const later = again(world, 24, 94)
+  assert.ok(later.thing('armchair').reads)
+  later.run('left', 200, () => colOf(later.h.x) <= 19)
+  assert.ok(!later.thing('armchair').reads)
+})

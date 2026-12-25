@@ -188,7 +188,7 @@ const niche = {
     return 'operate'
   },
   step(it, w, dt) {
-    hide(it, 'own', () => find(it, it.dial))
+    hide(it, 'own', () => find(it, it.of))
     const { own } = it
     const h = w.hero
     const solved = w.on(it.land, 'sundial')

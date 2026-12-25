@@ -23,7 +23,7 @@ const pointer = {
   step(it, w, dt) {
     if (!it.lid)
       Object.defineProperty(it, 'lid', {
-        value: it.land.things.find((one) => one.dial === it.of && one.n === it.n),
+        value: it.land.things.find((one) => one !== it && one.of === it.of && one.n === it.n),
       })
     spring(it, 'turned', w.on(it.land, 'sundial') ? 1 : 0, dt, 60, 7)
   },

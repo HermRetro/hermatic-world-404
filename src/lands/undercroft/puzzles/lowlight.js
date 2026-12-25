@@ -21,7 +21,7 @@ export const lowlight = [
   at(65, 0, heavyBob({ id: 'heavy-bob', long: 11, period: 3.4, most: 52, push: 9 })),
   at(68, 15, bobBrake({ dx: -6, swings: 'heavy-bob' })),
   niches.map(([col, row, tall, to], n) => [
-    at(col, row, lid({ dial: 'dial', n, tall, to })),
+    at(col, row, lid({ of: 'dial', n, tall, to })),
     at(col + to, row, dialPointer({ id: 'pointer-' + n, of: 'dial', n })),
   ]),
 ]

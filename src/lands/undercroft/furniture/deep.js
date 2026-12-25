@@ -3,28 +3,6 @@ import { brass, dim, ink, iron, piece, slab, today, wood } from './piece.js'
 
 // The rooms under the lane.
 
-// ---- the tower
-
-// A staircase one walks along the side of: its steps stand upright, its rail runs overhead.
-const flight = (up) => (b, w, h) => {
-  const { d, line } = b
-  const slope = (h - 22) / w
-  for (let x = 0; x < w; x += 9) {
-    const y = Math.round(6 + (up ? w - x : x) * slope)
-    d('#1c1934', x, y - 1, 9, 17)
-    d('#3d355d', x, y, 8, 14)
-    d('#544c74', x, y, 1, 14)
-    d('#322b55', x + 5, y + 2, 3, 12)
-  }
-  for (let x = 5; x < w; x += 9) {
-    const y = Math.round(6 + (up ? w - x : x) * slope)
-    if (y > 24) d('#574a72', x, y - 20, 1, 20)
-  }
-  const [from, to] = up ? [w * slope - 14, -14] : [-14, w * slope - 14]
-  line('#1c1934', 0, from, w, to, 4)
-  line('#4f3452', 0, from + 1, w, to + 1, 2)
-}
-
 // ---- Number 8
 
 // Where the cupboards were made to measure. The next one has not been measured yet.
@@ -146,37 +124,6 @@ const mugs = ({ d }, w, h) => {
   }
 }
 
-// ---- the small room
-
-function armchair({ d }, w, h) {
-  const cover = ['#3b3a62', '#4a4a78', '#5d6090', '#7f86b0']
-  d(ink, 3, 1, 13, h - 5)
-  d(cover[1], 4, 2, 11, h - 8)
-  d(cover[3], 5, 2, 8, 1)
-  d(cover[2], 4, 3, 3, h - 10)
-  d(ink, 8, h - 15, w - 11, 11)
-  d(cover[2], 9, h - 14, w - 13, 4)
-  d(cover[3], 9, h - 14, w - 13, 1)
-  d(cover[1], 9, h - 10, w - 13, 5)
-  d(ink, 8, h - 20, w - 12, 5)
-  d(cover[2], 9, h - 19, w - 14, 3)
-  for (const u of [5, w - 7]) d(ink, u, h - 4, 3, 4)
-}
-
-function readingLamp({ d }, w, h) {
-  const x = w >> 1
-  d(ink, x - 1, 12, 3, h - 12)
-  d(brass[2], x, 12, 1, h - 13)
-  d(ink, x - 6, h - 3, 13, 3)
-  d(brass[1], x - 5, h - 2, 11, 1)
-  for (let v = 0; v < 13; v++) {
-    const half = 4 + (v >> 1)
-    d(ink, x - half - 1, v, 2 * half + 3)
-    if (v) d(v > 10 ? '#fff3bb' : '#ed965b', x - half, v, 2 * half + 1)
-    if (v) d('#ffcc87', x - half + 2, v, half)
-  }
-}
-
 // ---- the store of doors
 
 // Doors that lie on each other: one sees their edges, and the handle of each.
@@ -198,19 +145,12 @@ const stack = (rows) => (b, w, h) => {
 }
 
 export const deep = [
-  // The tower
-  piece(21, 33, 73, 128, flight(true), { ...today, layer: -4 }),
-  piece(35, 47, 73, 128, flight(false), { ...today, layer: -4 }),
-  piece(49, 58, 73, 128, flight(true), { ...today, layer: -4 }),
   // Number 8
   piece(97, 100, 78, 40, workbench, today),
   // The inn
   piece(150, 154, 76, 192, hearth),
   piece(126, 136, 76, 52, table),
   piece(137, 145, 70, 96, mugs, { layer: -3 }),
-  // The small room
-  piece(17, 18, 94, 32, armchair),
-  piece(19, 20, 94, 52, readingLamp, { light: { y: -40, radius: 92, color: 0xffb070, hot: false } }),
   // The store of doors
   piece(128, 130, 94, 16, stack(2)),
   piece(126, 130, 96, 32, stack(4)),

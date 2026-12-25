@@ -3,6 +3,7 @@ import { below } from './below.js'
 import { cupboard } from './cupboard.js'
 import { hours } from './hour.js'
 import { lantern } from './lantern.js'
+import { plain } from './plain.js'
 import { post } from './post.js'
 import { round } from './round.js'
 import { lesson } from './lesson.js'
@@ -18,6 +19,7 @@ export const puzzles = [
   lesson,
   lowlight,
   post,
+  plain,
   stall,
   round,
   lantern,
