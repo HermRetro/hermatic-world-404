@@ -18,6 +18,93 @@ test('Room views and thresholds at native pixel resolution', async (t) => {
   const page = await browser.newPage()
   await page.addScriptTag({ content: result.output[0].code })
 
+  await t.test(
+    'Keepsakes and her own drawing fit the frame without covering a single square',
+    async () => {
+      const counts = await page.evaluate(() => {
+        const { paintInterior, sketchbook, cells } = art
+        const pen = sketchbook()
+        pen.color = 3
+        pen.start(4, 4)
+        pen.move(58, 37)
+        const all = cells.map((cell) => 'home:' + cell)
+        return [185, 360].map((W) => {
+          const H = 320
+          const ctx = Object.assign(document.createElement('canvas'), {
+            width: W,
+            height: H,
+          }).getContext('2d')
+          const found = new Set(all)
+          const g = { wild: { found }, room: { scope: { look: 'picture', fresh: [], t: 0 } } }
+          function draw() {
+            paintInterior(ctx, {}, g, { W, H, night: true }, 0)
+            return new Uint32Array(ctx.getImageData(0, 0, W, H).data.buffer)
+          }
+          const before = draw()
+          for (const id of ['marsh/lower-ebb', 'page:lower-ebb', 'road/shared-bench', 'deadair/flowers'])
+            found.add(id)
+          g.restored = true
+          const after = draw()
+          g.notes = { entries: [{ sketch: pen.drawing }], threads: ['a/b'] }
+          const hung = draw()
+          const size = W < 218 ? 144 : 192
+          const x = Math.round((W - size) / 2)
+          const y = Math.round(H * 0.47 - size / 2)
+          for (let j = 0; j < size; j++)
+            for (let i = 0; i < size; i++) {
+              const at = (j + y) * W + x + i
+              if (before[at] !== hung[at]) throw Error('Something covers the picture at ' + [i, j])
+            }
+          return [
+            before.filter((v, i) => v !== after[i]).length,
+            after.filter((v, i) => v !== hung[i]).length,
+          ]
+        })
+      })
+      for (const [gifts, sketch] of counts) {
+        assert.ok(gifts > 300)
+        assert.ok(sketch > 150)
+      }
+    },
+  )
+
+  await t.test(
+    'The glass shows three different places, and the Marsh light stays on after a visit',
+    async () => {
+      const changed = await page.evaluate(() => {
+        const { paintInterior, sights, spacing, distant } = art
+        const W = 320,
+          H = 320
+        const ctx = Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext(
+          '2d',
+        )
+        const g = {
+          restored: true,
+          wild: { found: new Set(), on: () => false },
+          world: { reduced: true },
+          room: {},
+        }
+        function draw(i, t) {
+          g.room.scope = { x: (sights.length + i) * spacing }
+          paintInterior(ctx, {}, g, { W, H, night: true }, t)
+          return new Uint32Array(ctx.getImageData(78, 84, 164, 164).data.buffer)
+        }
+        const difference = (a, b) => a.filter((v, i) => v !== b[i]).length
+        const views = distant.map((_, i) => draw(i, 0))
+        for (const [i, view] of views.entries())
+          if (difference(view, draw(i, 6))) throw Error('Motion in ' + distant[i])
+        g.wild.found.add('marsh/lower-ebb')
+        return [
+          difference(views[0], views[1]),
+          difference(views[1], views[2]),
+          difference(views[0], draw(0, 0)),
+        ]
+      })
+      assert.ok(changed[0] > 5000 && changed[1] > 5000)
+      assert.ok(changed[2] > 50 && changed[2] < 400)
+    },
+  )
+
   await t.test('Revealing a sanctuary moves no rock outside its opening', async () => {
     const changed = await page.evaluate(() => {
       const { thresholds, buildExterior } = art
