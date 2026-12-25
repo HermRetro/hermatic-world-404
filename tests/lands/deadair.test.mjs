@@ -185,7 +185,8 @@ function ways([col, row], { first = [0], gear = [], on = [] } = {}) {
       if (turned.has(square) || !been.some((one) => one.has(square))) continue
       turned.add(square)
       more = true
-      for (const n of been.keys()) go(n, c, r + 1)
+      // Where she has walked to on a channel, everything beyond it has been seen on that channel too.
+      for (const n of been.keys()) if (!been[n].has(square)) go(n, c, r + 1)
     }
   }
   const everywhere = new Set(been.flatMap((one) => [...one]))
