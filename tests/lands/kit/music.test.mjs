@@ -431,3 +431,13 @@ test('A square has a little turn when it first follows, another when it goes hom
   assert.ok(notes.some((one) => one.hz === hz(pitch(0)) && one.delay === 1.21))
   sound.stop()
 })
+
+test('Removing the low tock leaves every other clock stroke where it was', () => {
+  const full = perform('clockwork', {}, 48).flat()
+  const left = perform('clockwork', { mood: { tock: 0 } }, 48).flat()
+  assert.ok(left.length < full.length)
+  assert.deepEqual(
+    left,
+    full.filter((note) => note.hz !== 620),
+  )
+})

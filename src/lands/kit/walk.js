@@ -57,6 +57,9 @@ const spring = (w, h) =>
  * and neither is Down followed by a direction: that means crawling.
  */
 function heed(h, input, dt) {
+  // Something has let her sit down by herself. Whatever she does with her feet gets her up again.
+  h.settled &&= !(wayOf(input) || input.down || input.drop || input.jump) && !!h.ground
+  if (h.settled) return void spent(h)
   const down = input.down || input.drop
   const way = wayOf(input)
   h.tapped = !down && h.downFor > 0 && h.downFor < patience
