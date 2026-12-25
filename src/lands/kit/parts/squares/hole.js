@@ -224,6 +224,7 @@ export function seam(it, b, w, x, y, n) {
  * - `keep` a signal that is set for good once the square is back, to open or start something
  * - `when` signals it waits for: until then there is no hole
  * - `place(w, it) => [x, y]` holds it on something that moves: the middle of its lower edge
+ * - `turned` it is missing from a ceiling: a square goes into it only when it has been turned over
  * - `solid` once filled it can be stood on
  * - `view` dusk, stars, sea, snow, page, room or eye
  * - `size` in pixels, 16

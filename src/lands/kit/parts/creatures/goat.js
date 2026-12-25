@@ -287,7 +287,8 @@ const moods = {
       it.meal = null
       return mood(it, 'stand')
     }
-    if (Math.abs(meal.x - it.x) > 19 || Math.abs(meal.y - it.y) > 12) {
+    // On a bough that hangs steeply its meal lies as much lower as it lies farther out.
+    if (Math.abs(meal.x - it.x) > 19 || Math.abs(meal.y - it.y) > 20) {
       it.moodAt = it.clock
       if (go(it, w, meal.x, 70, dt, 16) && Math.abs(meal.x - it.x) > 22) {
         // Out of reach. It will not think of it again.
