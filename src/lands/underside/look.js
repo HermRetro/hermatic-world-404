@@ -152,7 +152,7 @@ export const look = {
   beyond: { left: 0, top: 0, right: 0, bottom: 360, rock: true },
   fringe: [
     { at: [-6, -20], size: [86, 20], frays: 'left', joins: 'waterworks' },
-    { at: [160, 0], size: [40, 20], frays: 'right' },
+    { at: [160, 0], size: [40, 20], frays: 'right', joins: 'undercroft' },
   ],
   air: false,
   water: { skin: '#9fd8d8', glint: '#4f8fa8', shallow: '#1a2c56', deep: '#0b1128' },
