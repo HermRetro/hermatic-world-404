@@ -177,26 +177,29 @@ const draw = {
     p.d(ink, -6, y - 12, 13, 3)
     p.d('#27304a', -4, y - 18, 9, 7)
   },
-  // The girl, in the only two paints that were left.
-  4(p) {
-    const y = body(p, '#17171c', '#17171c', { wide: 6, tall: 15, skin: '#ffffff', eyes: false })
-    p.d('#ffffff', -9, -4, 14, 1)
-    // Hair to her chin, and what she never takes off.
-    p.disk('#17171c', 0, y - 2, 7, 5)
-    p.d('#17171c', -7, y - 1, 3, 7)
-    p.d('#17171c', 5, y - 1, 3, 7)
-    p.d('#ffffff', -4, y, 8, 5)
-    p.d('#17171c', -2, y + 1, 1, 2)
-    p.d('#17171c', 2, y + 1, 1, 2)
-    p.d('#ffffff', -6, y - 8, 13, 1)
-    p.d('#ffffff', -8, y - 6, 1, 5)
-    p.d('#ffffff', 8, y - 6, 1, 5)
-    p.d('#ffffff', -9, y - 2, 3, 5)
-    p.d('#ffffff', 7, y - 2, 3, 5)
-    p.d('#ffffff', -4, -12, 9, 1)
-    // An edge of light, or nobody would see her in the dark.
-    for (let v = -19; v < -4; v += 1) p.d('#8a84a6', -7 + Math.round((-4 - v) / 8), v, 1, 1)
-  },
+  4: (p) => girl(p),
+}
+
+/** The girl, in the only two paints that were left, and what she never takes off. */
+function girl(p, phones = true) {
+  const y = body(p, '#17171c', '#17171c', { wide: 6, tall: 15, skin: '#ffffff', eyes: false })
+  p.d('#ffffff', -9, -4, 14, 1)
+  // Hair to her chin.
+  p.disk('#17171c', 0, y - 2, 7, 5)
+  p.d('#17171c', -7, y - 1, 3, 7)
+  p.d('#17171c', 5, y - 1, 3, 7)
+  p.d('#ffffff', -4, y, 8, 5)
+  p.d('#17171c', -2, y + 1, 1, 2)
+  p.d('#17171c', 2, y + 1, 1, 2)
+  p.d('#ffffff', -4, -12, 9, 1)
+  // An edge of light, or nobody would see her in the dark.
+  for (let v = -19; v < -4; v += 1) p.d('#8a84a6', -7 + Math.round((-4 - v) / 8), v, 1, 1)
+  if (!phones) return
+  p.d('#ffffff', -6, y - 8, 13, 1)
+  p.d('#ffffff', -8, y - 6, 1, 5)
+  p.d('#ffffff', 8, y - 6, 1, 5)
+  p.d('#ffffff', -9, y - 2, 3, 5)
+  p.d('#ffffff', 7, y - 2, 3, 5)
 }
 
 export function bearHead({ d, disk }, x, y) {
@@ -224,6 +227,21 @@ export const figures = Object.fromEntries(
     still(wide, tall, (b) => one(shifted(b, wide / 2, tall))),
   ]),
 )
+/** How she came about: bare wood, white all over, and black on it but her ears still free. */
+const only = (color) =>
+  still(wide, tall, (b) => {
+    girl(shifted(b, wide / 2, tall))
+    b.ctx.globalCompositeOperation = 'source-in'
+    b.d(color, 0, 0, wide, tall - 4)
+    b.ctx.globalCompositeOperation = 'source-over'
+    b.d(ink, wide / 2 - 10, tall - 4, 21, 4)
+    b.d(wood, wide / 2 - 9, tall - 4, 19, 3)
+  })
+export const unpainted = [
+  only('#c08a5c'),
+  only('#f4f0ee'),
+  still(wide, tall, (b) => girl(shifted(b, wide / 2, tall), false)),
+]
 /** The bear off duty has his head under his arm. */
 export const headless = still(wide, tall, (b) => {
   const p = shifted(b, wide / 2, tall)

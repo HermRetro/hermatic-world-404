@@ -42,7 +42,7 @@ export const furniture = [
   hang(63, 20, 60),
   hang(75, 24, 40),
   // Underneath, the corridors of the Parlour.
-  hang(43, 46, 34),
+  hang(41, 45, 46),
   hang(73, 48, 14),
   // Mott's bench has two.
   hang(48, 63, 78, { radius: 150 }),
@@ -75,5 +75,5 @@ export const furniture = [
   hang(169, 23, 24),
   hang(177, 25, 20),
   hang(182, 31, 20),
-  hang(192, 23, 120),
+  hang(192, 23, 60),
 ]
