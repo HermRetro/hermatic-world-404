@@ -392,6 +392,7 @@ Every lamp of the kit. It is there to be seen by; she can only bump into it, whi
 | `'paper'`    | 20 by 24   | 78          | hangs                        |
 | `'bulb'`     | 12 by 16   | 74          | hangs                        |
 | `'lantern'`  | 18 by 22   | 82          | hangs                        |
+| `'jar'`      | 16 by 22   | 70          | hangs, a candle in a jam jar |
 | `'storm'`    | 18 by 22   | 90          | stands                       |
 | `'candle'`   | 16 by 14   | 56          | stands, hot                  |
 | `'street'`   | 30 by 66   | 104         | stands                       |
