@@ -123,6 +123,37 @@ test('The cage goes up to the Crystal Deep and comes back', () => {
   run('', 20)
   assert.deepEqual([cage.ends.at(-1).x, cage.ends.at(-1).y], [5328, 1508])
   assert.deepEqual([cage.ends[0].x, cage.ends[0].y], [5328, 862])
+  Object.assign(h, { x: cage.ends[1].x })
+  run('', 20)
+  run('use', 1)
+  if (!run('', 1200, () => h.ride)) run('use', 1)
+  assert.ok(
+    run('', 900, () => h.y < 870 && !h.ride),
+    where(h),
+  )
+  run('', 60)
+  run('use', 1)
+  assert.ok(
+    run('', 900, () => h.y > 1480 && !h.ride),
+    where(h),
+  )
+})
+
+test('The cart runs down to the Points and back up to its station', () => {
+  const { h, run } = open('mines', at(102, 16))
+  run('', 30)
+  run('use', 1)
+  assert.ok(
+    run('', 1200, () => rowOf(h.y) >= 36 && !h.ride),
+    where(h),
+  )
+  assert.ok(colOf(h.x) > 138)
+  run('', 60)
+  run('use', 1)
+  assert.ok(
+    run('', 1200, () => rowOf(h.y) === 16 && !h.ride),
+    where(h),
+  )
 })
 
 test('A middle voice opens a leaf for four seconds, other voices pass it by', () => {
