@@ -162,10 +162,10 @@ export const bar = [
       id: 'word-moon',
       text: prints.words.readingRoomFrame,
       on: 'plate',
-      dx: 16,
+      dx: 8,
       dy: -14,
       free: true,
-      reach: 20,
+      reach: 4,
     }),
   ),
 ]

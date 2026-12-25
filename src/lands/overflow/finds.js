@@ -84,7 +84,7 @@ const secrets = [
       rug: [col(30) + 8, 36],
     }),
   ),
-  at(204, 40, moonFrame({ id: 'moon-frame', waits: 'road/home-deadair', dx: 8, dy: -34 })),
+  at(204, 40, moonFrame({ id: 'moon-frame', waits: 'road/home-deadair', dx: 0, dy: -34 })),
   at(
     206,
     40,
