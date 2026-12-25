@@ -128,6 +128,42 @@ const looks = {
       d(rose, x - 1, y - 2, 3)
     },
   },
+  jar: {
+    w: 16,
+    h: 22,
+    at: -8,
+    radius: 70,
+    hangs: true,
+    // A jam jar on a wire, with a stump of candle in it.
+    paint({ d }, x, y, lit) {
+      const glass = lit ? ['#8a4a3f', '#e08a4c', '#ffcc87'] : ['#33304f', '#454666', '#8da0c0']
+      for (const [u, v] of [
+        [-4, 17],
+        [-3, 19],
+        [-1, 21],
+        [1, 21],
+        [3, 19],
+        [4, 17],
+      ])
+        d('#8a7f9e', x + u, y - v, 1, 2)
+      d(ink, x - 5, y - 17, 11, 4)
+      d('#8a7f9e', x - 4, y - 16, 9, 2)
+      d(peach, x - 4, y - 16, 4)
+      d(ink, x - 7, y - 13, 15, 12)
+      d(ink, x - 6, y - 14, 13, 14)
+      d(glass[0], x - 5, y - 13, 11, 12)
+      d(glass[0], x - 6, y - 12, 13, 10)
+      if (lit) {
+        d(glass[1], x - 4, y - 11, 9, 9)
+        d('#ffb45e', x - 3, y - 10, 7, 7)
+        d('#ffdf85', x - 1, y - 11, 3, 6)
+        d(cream, x, y - 10, 1, 4)
+      }
+      d('#e3b98f', x - 2, y - 4, 5, 3)
+      d(cream, x - 2, y - 4, 2, 3)
+      d(glass[2], x - 5, y - 11, 1, 7)
+    },
+  },
   candle: {
     w: 16,
     h: 14,
@@ -326,7 +362,7 @@ const lampX = (it) => it.x + it.sway
 const lampY = (it) => it.y + (it.hang ? it.cord + looks[it.look].h : 0)
 
 /**
- * A lamp. `look` is 'paper', 'storm', 'bulb', 'lantern', 'candle', 'mushroom', 'crystal', 'street', 'sign',
+ * A lamp. `look` is 'paper', 'storm', 'bulb', 'lantern', 'jar', 'candle', 'mushroom', 'crystal', 'street', 'sign',
  * 'moss' or 'firefly'.
  *
  * - `when` the signal it waits for; without one it always shines
