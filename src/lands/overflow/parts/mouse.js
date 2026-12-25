@@ -62,7 +62,7 @@ const moods = {
     if (!one.held) return mood(it, w, 'back')
     const sock = whereIs(it.land, 'sock')
     if (!sock) return void (it.pace = 0)
-    if (!walk(it, w, dt, one, sock)) return
+    if (!one.kind.crowded(one, w, sock) && !walk(it, w, dt, one, sock)) return
     if (!one.kind.put(one, w, sock)) return mood(it, w, 'no')
     it.at = sock
     mood(it, w, 'eat')

@@ -140,7 +140,7 @@ const bar = {
     const { x } = it
     const hop = w.reduced || !it.ruffled ? 0 : R(Math.sin(it.s * 0.8))
     cap(b.ctx, x + hop, it.y)
-    emit(b.ctx, x, it.y - h, 58, '#c9c8dc', it.pace ? 0.7 : 0.4)
+    emit(b.ctx, x, it.y - it.h, 58, '#c9c8dc', it.pace ? 0.7 : 0.4)
   },
 }
 

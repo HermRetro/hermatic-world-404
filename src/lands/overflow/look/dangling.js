@@ -23,10 +23,11 @@ function hanger(b, x, y) {
 }
 
 // Where something will stand or move that needs the air for itself: `[left, right, top, bottom]` in columns
-// and rows of the land. The cabinet and the frame in the Margin, the pictures of the First Six, the place of
+// and rows of the land. The cabinet and the frame in the Margin, the comb, the pictures of the First Six, the place of
 // the Window, the boxes, the hillside.
 const clear = [
   [11, 37, 28, 36],
+  [46, 78, 12, 28],
   [127, 143, 4, 14],
   [150, 160, 20, 30],
   [160, 200, 40, 56],

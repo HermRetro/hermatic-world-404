@@ -19,11 +19,11 @@ export function evening(b, w, h) {
   b.d(bands.at(-1), 0, sea - 62, w, 64)
   // A low sun that is nearly in the water, and far islands.
   b.disk('#fff3d6', 92, sea - 12, 17)
-  for (const [x, wide, high, tone] of [
+  for (const [x, wide, high, tone] of /** @type {[number, number, number, string][]} */ ([
     [210, 90, 26, '#8b9ca6'],
     [320, 70, 40, '#7488a0'],
     [18, 50, 15, '#8b9ca6'],
-  ])
+  ]))
     for (let v = 0; v < high; v++)
       b.d(tone, x - (wide * v) / high / 1.6, sea - high + v, (wide * v * 1.25) / high, 1)
   ;['#5a8794', '#4a7586', '#3b6379', '#2f526b', '#26445d', '#1d3750'].forEach((tone, n) =>
@@ -161,12 +161,12 @@ const room = still(128, 96, (b, w, h) => {
   b.d('#fff3d6', 13, 43, 32, 1)
   b.d(ink, 58, 30, 44, 4)
   b.d('#b48f86', 58, 30, 44, 2)
-  for (const [u, tone] of [
+  for (const [u, tone] of /** @type {[number, string][]} */ ([
     [62, '#8fc09a'],
     [72, '#fff3d6'],
     [82, '#ff8a66'],
     [92, '#a9bfd6'],
-  ]) {
+  ])) {
     b.d(ink, u, 21, 8, 9)
     b.d(tone, u + 1, 22, 6, 7)
     b.d(ink, u + 7, 23, 3, 4)

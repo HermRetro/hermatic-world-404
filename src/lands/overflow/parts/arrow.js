@@ -12,6 +12,8 @@ const turning = 1.3
 const shy = 64
 // What hangs from it hangs so far below its tip.
 const [aside, below] = [-10, 32]
+// So far over a place where something large stands already it stops.
+const above = 150
 // It would hide her, so she hangs on its outer side.
 const beside = -20
 
@@ -210,6 +212,11 @@ const kind = {
     }
     return !it.route.length
   },
+  /** Whether a large thing it brings would come down on another. It says no before they touch. */
+  crowded: (it, w, n) =>
+    !!it.held?.rests &&
+    Math.hypot(it.x - places[n].x, it.y - places[n].y) < above &&
+    !roomAt(it, w, String(n)),
   /** What it could take at a saucer just now. */
   sees: (it, w, n) => reaching(it, w, String(n)),
   /** Takes hold of what is there. */

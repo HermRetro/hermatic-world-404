@@ -16,7 +16,19 @@ export default withBackdrop(
     rooms,
     look,
     things: [passages, furniture, puzzles],
-    fresh: { word: prints.words.first, crumb: 1, sock: 2, thumb: 0, address: '' },
+    fresh: {
+      word: prints.words.first,
+      crumb: 1,
+      sock: 2,
+      thumb: 0,
+      address: '',
+      // The great counter, whether it is whole and counts people, and whether nobody has helped it down.
+      counter: '000403',
+      counts: false,
+      gold: false,
+      // The saucer whose place the Window stands at.
+      window: 6,
+    },
     // Polished by what comes down it all day: nothing holds on the ramp.
     grip: (x, y) => (x > -688 && x < -404 && y > 3180 && y < 3372 ? { grip: 0, slide: 300 } : null),
   },

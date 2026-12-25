@@ -6,6 +6,8 @@ import { hillside } from '../look/hillside.js'
 import { apple, bench, dinghy, evening, kitchen, pine, pump } from '../look/uphill.js'
 import { loose } from '../parts/loose.js'
 import { groove, outlook, thumb, upward } from '../parts/scroll.js'
+import { word } from '../parts/words.js'
+import { prints } from '../texts.js'
 
 // Not quite the end. A hillside twenty-two squares wide and seventy-six high, of which thirty-three rows can
 // be seen at a time. The bar beside it sinks under whatever weighs something, and the hill comes up twice as
@@ -148,4 +150,18 @@ export const bar = [
   at(233, 33, thumb({ id: 'bar', moves: 'hillside', track: 22, nest: 16, spares: reading })),
   at(207, 30, upward({ id: 'arrow-up', of: 'bar' })),
   at(206, 55, upward({ id: 'arrow-below', of: 'bar' })),
+  // What is missing in the frame opposite the chair is written under it.
+  at(
+    203,
+    40,
+    word({
+      id: 'word-moon',
+      text: prints.words.readingRoomFrame,
+      on: 'picture',
+      dx: 5,
+      dy: -24,
+      free: true,
+      reach: 34,
+    }),
+  ),
 ]
