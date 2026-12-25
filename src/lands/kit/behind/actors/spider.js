@@ -8,6 +8,8 @@ const S = Math.sin
  * A spider on her thread, right before our eyes. She comes down to look while everything is still and is
  * gone upwards at the first loud sound or quick step. `x`, `y` is where her thread is tied, `long` how
  * far down she comes.
+ *
+ * @param {{ long?: number, [more: string]: any }} [options]
  */
 export function spider({ long = 150, ...rest } = {}) {
   const show = poses(
