@@ -16,8 +16,10 @@ const middle = (left + right) / 2
 const tall = 112
 const top = ground(middle) - tall
 const board = right + 12
-const booth = 2454
+export const booth = 2454
 const base = ground(booth + 9) + 3
+/** The front of the counter, where a drawer is. */
+export const counter = { x: booth, y: base - 8 }
 const thinks = 1.35
 const lasts = 2.5
 const bars = [0, 1, 2, 3, 4].map((n) => left + 6 + n * 5)
@@ -184,7 +186,14 @@ const cabin = still(70, 100, (b) => {
   write(b, rest.join(' '), booth, base - 52, { font: 'small', align: 'center', color: ink })
 })
 
+/** Once his piece of lawn is back he sits out there in the evening, with his cap on. */
+const out = (w) => w.found.has('home:overflow-6') && (w.hour() >= 17.75 || w.hour() < 5)
+export function toadAt(b, x, y, w, t) {
+  asleep(b, x, y - (!w.reduced && t % 3 < 1.4 ? 1 : 0))
+}
+
 function keeper(it, b, w, t) {
+  if (out(w)) return
   const h = w.hero
   const woken = it.since > thinks + 0.3 && it.since < Infinity
   const x = booth

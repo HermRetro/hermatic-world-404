@@ -78,6 +78,9 @@ function carriage({ d, disk }, x, y) {
   d('#ff6954', x - 40, y + 24, 3, 5)
 }
 
+/** Where the second of them hangs just now, for whoever paints something on it. It stands at the end of the line first. */
+export const second = { x: 8512, y: -871 }
+
 export function railway(b) {
   const { d, line, floor, route, site, live, left, right } = b
   const x = site.x,
@@ -122,5 +125,6 @@ export function railway(b) {
     const phase = Number.isFinite(elapsed) ? Math.max(0, elapsed - 0.35) : t + 4
     const u = R(x - (x - a - 94) * (0.5 - 0.5 * C(phase * 0.42)))
     for (const dx of [-42, 42]) carriage(art, u + dx, track + 3)
+    Object.assign(second, { x: u + 42, y: R(track) + 3 })
   })
 }

@@ -1,7 +1,11 @@
 import { greatHole } from '../kit/parts/squares/great-hole.js'
+import { deadair } from './homes/deadair.js'
 import { overflow } from './homes/overflow.js'
 import { samehill } from './homes/samehill.js'
 import { seam } from './homes/seam.js'
+import { smallEast } from './homes/small-east.js'
+import { smallMiddle } from './homes/small-middle.js'
+import { smallWest } from './homes/small-west.js'
 import { still } from './homes/still.js'
 import { thumbnail } from './homes/thumbnail.js'
 import { underside } from './homes/underside.js'
@@ -18,5 +22,9 @@ export const holes = [
   still,
   unfinished,
   samehill,
+  deadair,
+  smallWest,
+  smallMiddle,
+  smallEast,
   underside,
 ]

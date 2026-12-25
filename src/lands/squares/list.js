@@ -60,7 +60,7 @@ export const squares = {
   // four coarse blocks
   'marsh-3': { from: 'brick', lies: ['marsh', -4840, -172], home: ['thumbnail', -6648, -1372] },
   // bark with half a knothole
-  'marsh-4': { from: 'brick', lies: ['marsh', -5560, -92], home: ['road', -1136, 126] },
+  'marsh-4': { from: 'brick', lies: ['marsh', -5560, -92], home: ['road', -1102, 106] },
   // planks with a rope's end
   'harbour-1': { from: 'brick', lies: ['harbour', 2696, -1308], home: ['harbour', 2536, -1324] },
   // blue noon sky with a gull
