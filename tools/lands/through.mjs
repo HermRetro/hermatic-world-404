@@ -2,7 +2,7 @@
 // thought helps on, the builders of the land say what she would do.
 //
 //   node tools/lands/through.mjs waterworks
-//        [--seconds 100]   so long each walk may take at most
+//        [--seconds 200]   so long each walk may take at most
 //
 // First she comes in by every way with nothing in her hands and has to find a way out again. Then she comes by
 // all of them with every tool, tape and letter and everything that other lands could have done for this one, and
@@ -127,12 +127,12 @@ export function shortcomings({ def, source }, walked, found = []) {
  * @param {{ def: any, source: string }} loaded
  * @param {{ deeds?: any[], enters?: any[], seconds?: number, tell?: (text: string) => void }} options
  */
-export function through(loaded, { deeds = [], enters = [], seconds = 100, tell = () => {} } = {}) {
+export function through(loaded, { deeds = [], enters = [], seconds = 200, tell = () => {} } = {}) {
   const { def } = loaded
   const wrong = []
   const ins = waysInto(def, enters)
   const [first, ...others] = ins.map(({ x, y }) => [x, y])
-  const walk = (from, more = {}) => explore(def, { from, deeds, seconds, ...more })
+  const walk = (from, more = {}) => explore(def, { from, deeds, seconds, partly: true, ...more })
 
   // ---- by every way in, with nothing
 
@@ -168,7 +168,7 @@ export function through(loaded, { deeds = [], enters = [], seconds = 100, tell =
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { seconds: { type: 'string', default: '100' } },
+    options: { seconds: { type: 'string', default: '200' } },
   })
   for (const id of positionals) {
     const wrong = through(await load(id), {

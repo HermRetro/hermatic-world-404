@@ -174,7 +174,7 @@ export function landView() {
       if (w.dark > 0.02) {
         // A little of the room answers her wherever she is.
         const own = { x: g.hero.x - ox, y: g.hero.y - 18 - oy, radius: 40, power: 0.5 }
-        night(ctx, [own, ...shining(ctx)], w.dark)
+        night(ctx, [own, ...shining(ctx)], w.dark, w.landOf(g.hero.x, g.hero.y - 10)?.look?.dark)
       }
       ctx.save()
       ctx.translate(-ox, -oy)

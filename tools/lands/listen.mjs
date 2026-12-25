@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { build } from 'vite'
-import { chromium } from 'playwright-core'
+import { launch } from '../browser.mjs'
 import { gearIn } from './gear.mjs'
 import { keysOf } from './shoot.mjs'
 
@@ -51,7 +51,7 @@ export async function listener({ bench = '' } = {}) {
       },
     })
   )
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const browser = await launch()
   const problems = []
   // A page of its own for every piece of work, so its sound is gone when it closes.
   async function work(run, input) {

@@ -18,6 +18,7 @@
     "build:pwa": "node tools/export-web.mjs pwa",
     "build:webview": "node tools/export-web.mjs webview",
     "build:wasm": "node node_modules/@hermretro/hermatic-engine/tools/native/build.mjs wasm && node tools/export-web.mjs web --wasm",
+    "check:web": "node tools/check-web.mjs",
     "test:native": "npm run build:native && node tools/check-native.mjs"
   },
   "devDependencies": {

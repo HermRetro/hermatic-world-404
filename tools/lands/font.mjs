@@ -2,13 +2,13 @@
 // a time, and writes it down as rows: node tools/lands/font.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright-core'
+import { launch } from '../browser.mjs'
 
 const at = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
 const letters = `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?'"-:;/()&+=[]_`
 // The font is drawn on squares of 80 units in an em of 1000.
 const square = 8
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+const browser = await launch()
 const page = await browser.newPage()
 const glyphs = await page.evaluate(
   async ([source, list, unit]) => {
