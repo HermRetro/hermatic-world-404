@@ -3,8 +3,8 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { paintClimate } from '@hermretro/hermatic-engine/rendering/climate'
 import { createClimate } from '@hermretro/hermatic-engine/ecology'
-import { brush, cream, peach, ink } from '../art/brush.js'
-import { relayAt, width } from './routes.js'
+import { brush, cream, peach, ink, pointer } from '../art/brush.js'
+import { neighbor, relayAt, width } from './routes.js'
 import { nearestSite } from './journey.js'
 import { flash } from './signal.js'
 import { wildlife, transport } from './art/actors.js'
@@ -78,9 +78,12 @@ function stations(ctx, g, f, state, boat) {
     if (x < -96 || x > W + 96) continue
     switch (site.kind) {
       case 'west':
-      case 'east':
-        waymark(b, x, y, site.kind === 'west' ? -1 : 1)
+      case 'east': {
+        const dir = site.kind === 'west' ? -1 : 1
+        const { id } = neighbor(zone, dir)
+        waymark(b, x, y, dir, g.journey.seen.has(id), g.journey.tales.state(id).restored)
         break
+      }
       case 'home':
         ferry(b, x, (u) => ground(site.x + u), t, f.id)
         break
@@ -150,12 +153,28 @@ function stations(ctx, g, f, state, boat) {
   }
   wildlife(ctx, f, hero)
   g.journey.puzzles.paint(ctx, f)
+}
+
+// Leave the bell score, gauges and clock hands legible at every setting,
+// including the highest possible stack of ice.
+const clearance = {
+  shore: 119,
+  drowned: 130,
+  amber: 99,
+  frost: 106,
+  glass: 111,
+  root: 110,
+  silent: 98,
+  basin: 130,
+}
+
+function pointToSite(ctx, g, { id, ox, ground, t }, boat) {
+  const { ride, hero } = g.away
   const site = !ride && !boat?.stepping && nearestSite(g)
-  if (site) {
-    const x = site.x - ox,
-      y = Math.min(hero.y, ground(site.x)) - 56 + Math.sin(t * 4) * 2
-    for (let i = 0; i < 4; i++) d(cream, x - 3 + i, y + i, 7 - i * 2)
-  }
+  if (!site) return
+  const rise = site.kind === 'puzzle' ? clearance[id] : 65
+  const y = Math.min(hero.y - 55, ground(site.x) - rise)
+  pointer(brush(ctx), site.x - ox, y + Math.sin(t * 4) * 2)
 }
 export function paintFrontier(ctx, g, layout, t, reduced, paint) {
   const { zone, hero } = g.away,
@@ -223,6 +242,7 @@ export function paintFrontier(ctx, g, layout, t, reduced, paint) {
       },
     )
   }
+  pointToSite(ctx, g, f, boat)
   ctx.restore()
   return { x: Math.round(feet.x) - ox + pad, y: Math.round(feet.y) }
 }

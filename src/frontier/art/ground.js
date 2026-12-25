@@ -70,14 +70,25 @@ function bank(b, zone, H, start, end) {
   subsoil(b, zone, start, end, earth)
 }
 
-export function waymark(b, x, y, dir = 1) {
-  const { d, post } = b
-  post(x, y, 34)
-  d(ink, x - 13, y - 34, 27, 13)
-  d('#8b4851', x - 12, y - 33, 25, 10)
-  d(peach, x - 12, y - 33, 25)
-  d(cream, x - 6, y - 28, 13)
-  for (let i = -3; i <= 3; i++) d(cream, x + dir * (6 - Math.abs(i)), y - 28 + i, 2)
+// The enamel button follows the far shore's dot on the chart. Blue for
+// somewhere she has been, with a lit centre if its signal is working.
+export function waymark(b, x, y, dir, seen, lit) {
+  const { d, disk, post } = b
+  post(x, y, 55)
+  const v = y - 48
+  for (let j = -8; j <= 8; j++) {
+    const w = 22 - Math.abs(j)
+    const left = x - (dir < 0 ? w : 17)
+    d(ink, left, v + j, w + 18)
+    if (Math.abs(j) < 8) d(j === -7 ? peach : j > 4 ? '#643b50' : '#955256', left + 2, v + j, w + 14)
+  }
+  const u = x - dir * 9
+  disk(ink, u, v, 7)
+  disk(seen || lit ? '#95b6dc' : '#55527a', u, v, 5)
+  disk(lit ? '#ff9f55' : '#23264a', u, v, 3)
+  if (lit) d(cream, u - 1, v - 1, 2, 2)
+  d(cream, x + (dir < 0 ? -12 : 0), v, 13, 2)
+  for (let i = -4; i <= 4; i++) d(cream, x + dir * (12 - Math.abs(i)) - 1, v + i, 3, 2)
 }
 
 export function lamp(b, x, y, active, t, wet = false) {

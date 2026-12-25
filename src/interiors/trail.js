@@ -1,6 +1,6 @@
 import { exterior } from './exteriors.js'
 import { hiddenDoors } from '../nature/hidden-doors.js'
-import { brush, ink, peach, cream } from '../art/brush.js'
+import { brush, ink, peach, cream, pointer } from '../art/brush.js'
 import { floorAt } from '../trails/atlas.js'
 import { entrance, entrances, open } from './places.js'
 import { glow, lamp } from './details.js'
@@ -12,11 +12,7 @@ export function marker(b, x, y, t, active, opening = false) {
   if (!active && !opening) return
   const { d } = b
   y += R(1.5 * S(t * 3))
-  if (!active || touch.matches) {
-    for (let i = 0; i < 5; i++) d(ink, x - 6 + i, y + i - 2, 13 - i * 2, 5)
-    for (let i = 0; i < 5; i++) d(active ? cream : peach, x - 4 + i, y + i, 9 - i * 2)
-    return
-  }
+  if (!active || touch.matches) return pointer(b, x, y, active ? cream : peach)
   d(ink, x - 9, y - 10, 19, 21)
   d(peach, x - 8, y - 9, 17, 18)
   d(ink, x - 7, y - 8, 15, 16)
@@ -45,9 +41,11 @@ export function trailDoors(ctx, g, t, ox, oy, W) {
       }
       glow(b, x, y - 23, 23, true)
     }
-    if (g.trail === gate.trail && !g.hero.climbing)
-      marker(b, x, y - 76, t, nearby === gate, !g.started && id === 'cabin')
+    if (!g.started && id === 'cabin' && gate !== nearby) marker(b, x, y - 76, t, false, true)
   }
+  // On a slow connection she can already reach both the cabin and Moonstep Pool.
+  if (nearby && !g.hero.climbing)
+    marker(brush(ctx), nearby.outside - ox, Math.round(nearby.altitude) - oy - 76, t, true)
 }
 
 /** Paint only the place that answers, above any scenery in front of it. */
