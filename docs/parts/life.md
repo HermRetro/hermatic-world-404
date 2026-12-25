@@ -1469,7 +1469,6 @@ things: {
 - `console.log(it)` prints the whole world, for minutes. Print `it.x`, `it.name`.
 - `at` of a stop is the hour somebody **sets out**. At 12 sharp he is still at work.
 - Things animals and `moths` set are gone when they leave. A gate behind such a signal shuts again, behind her as well: leave a way back, or let the gate lead to something that is kept.
-- `shelf` wants `'<land>/<id>'`, everything else the bare `id`.
 - `letterFor` finds its person by `id`. A person with the look `fen` and the id `keeper` never gets a letter for `fen`, unless `by: 'keeper'`.
 - `hint`, `x`, `to` of actors are world pixels, `at` and `path` of animals are pixels from their square, `to` of rides and people are squares from theirs.
 - A `flock` without a `goal` never sits, and without `sets` nobody knows.
