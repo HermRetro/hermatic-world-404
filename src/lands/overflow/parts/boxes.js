@@ -21,7 +21,8 @@ const bare = 1.4
 const parting = 0.9
 
 const family = (it) => it.land.things.filter((one) => one.kind === box && one.group === it.group)
-const right = (it, h) => h.x >= it.x
+// Yes lies nearer: whoever has just been carried up looks right and can go on pressing. No wants her to turn round.
+const right = (it, h) => h.x >= it.x || (h.ground === it && h.dir > 0)
 
 function open(it, w, below) {
   it.state = 'open'
@@ -164,7 +165,7 @@ const box = {
     says(it, b, w, x, y)
     if (it.cancelled) return
     for (const [n, name] of it.buttons.entries()) {
-      const near = w.hero.x >= it.x === !!n && within(it, w.hero) && !over(it, w.hero)
+      const near = right(it, w.hero) === !!n && within(it, w.hero) && !over(it, w.hero)
       const down = w.time - it.pressed < 0.15 && near
       button(b, name, R(it.x) + (n ? 8 : -60), y + 24 + (down ? 1 : 0), 52, near)
     }

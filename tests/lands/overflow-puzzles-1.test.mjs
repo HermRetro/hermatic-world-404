@@ -334,6 +334,16 @@ test('2: agreeing eight times builds a stair, takes her up, and from the last bo
   assert.deepEqual(standing(next.land), [0, 1, 2, 3, 4, 5, 6])
 })
 
+test('2: whoever only keeps pressing goes on agreeing', () => {
+  const world = start(161, 56)
+  const { h, run, land } = world
+  agree(world, 2)
+  run('use', 1)
+  run('', 60)
+  assert.deepEqual(standing(land), [0, 1, 2])
+  assert.equal(h.ground.name, 'box-2')
+})
+
 test('2: agreeing to the last one shuts them all under her, and then it begins anew', () => {
   const world = start(161, 56)
   const { h, run, land } = world
@@ -355,12 +365,14 @@ test('2: no closes a box and those above it, the first one stays, and to the las
   goTo(world, thing('box-1').x - 40)
   run('', 60)
   goTo(world, thing('box-1').x - 40)
+  run('left', 2)
   assert.equal(h.ground?.name, 'box-1', where(h))
   assert.equal(w.target(h)?.label, 'Cancel')
   run('use', 1)
   run('', 260)
   assert.deepEqual(standing(land), [0])
   goTo(world, thing('box-0').x - 40)
+  run('left', 2)
   run('use', 1)
   run('', 200)
   assert.deepEqual(standing(land), [0])
@@ -368,7 +380,7 @@ test('2: no closes a box and those above it, the first one stays, and to the las
   const other = start(161, 56)
   agree(other, 8)
   goTo(other, other.thing('box-7').x - 45)
-  other.run('', 10)
+  other.run('left', 2)
   other.run('use', 1)
   other.run('', 300)
   assert.equal(standing(other.land).length, 8)
