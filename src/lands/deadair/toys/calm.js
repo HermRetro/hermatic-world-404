@@ -244,7 +244,7 @@ export const inside = [
   at(122, 55, { ...sweets, dx: 2 }),
   at(145, 55, { ...tin, dx: -5 }),
   at(153, 55, { ...armchair, dx: 4 }),
-  at(134, 71, back),
+  at(132, 71, back),
   at(149, 71, { ...dot, dx: 6 }),
   at(148, 15, kettle),
   at(150, 15, { ...receivers, dx: 4 }),
