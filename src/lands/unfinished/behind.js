@@ -1,6 +1,6 @@
 import { lanternFar } from '../kit/behind/index.js'
 import { birds } from './behind/birds.js'
-import { colours, coloured } from './behind/country.js'
+import { colours, coloured, ready } from './behind/country.js'
 import { dividers } from './behind/dividers.js'
 import { hand } from './behind/hand.js'
 import { hill } from './behind/hills.js'
@@ -55,13 +55,19 @@ const hills = country({ tones: ['#1d3a68', '#1a3260', '#3f6fa6', '#8db8e0'] })
 const hanging = pages({ tones: ['#1b3b70', '#152c58', '#4f86bd', '#6fa4d8'] })
 const stuck = pines({ tones: ['#121d42', '#1c2e5c', '#35588c', '#28406f'] })
 
-// Sheets and pencils stand before the hills. When those get their colours nothing blank may be in the way.
-const shows = (w) => 1 - coloured(w.lands.get('unfinished'))
+// Sheets and pencils stand before the hills. Before those get their colours the sheets are pulled up on their strings
+// and the pencils go down behind the hills, so that nothing blank is in the way. With reduced motion they are gone.
+const away = (w) => {
+  const u = Math.min(1, coloured(w.lands.get('unfinished')) / ready)
+  return u * u * (3 - 2 * u)
+}
+const goes = (far) => (w) => (w.reduced ? 0 : far * away(w))
+const shows = (w) => Number(away(w) < (w.reduced ? 0.01 : 1))
 const set = (name, y, rooms) => [
   { name: 'lamp' + name, depth: 0.95, y, rooms, art: air },
   { name: 'country' + name, depth: 0.8, y: y - 74, rooms, art: hills },
-  { name: 'sheets' + name, depth: 0.6, y: y - 30, rooms, art: hanging, shows },
-  { name: 'near' + name, depth: 0.35, y: y - 4, rooms, art: stuck, shows },
+  { name: 'sheets' + name, depth: 0.6, y: y - 30, rooms, art: hanging, sways: goes(-560), shows },
+  { name: 'near' + name, depth: 0.35, y: y - 4, rooms, art: stuck, sways: goes(420), shows },
 ]
 // The ridge that is only seen through the hole over the cliff, from the step below it.
 const step = { x: col(60) + 8, y: row(31) }

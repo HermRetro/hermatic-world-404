@@ -7,13 +7,19 @@ const glass = '#1b3566'
 const deep = '#0e1530'
 const cork = '#c57351'
 
+// Dark blue before dark blue she would walk past it: its label is what one sees from afar.
+const label = '#fff3bb'
 function upright({ d }) {
   d(ink, 0, 2, 12, 8)
   d(ink, 3, -1, 6, 4)
   d(glass, 1, 3, 10, 6)
-  d(deep, 1, 6, 10, 3)
-  d('#2f649c', 1, 3, 10, 1)
-  d(cream, 2, 4, 1, 3)
+  d('#5b92c4', 1, 3, 10, 1)
+  d(deep, 1, 8, 10, 1)
+  d(label, 3, 4, 7, 4)
+  d('#dcd9cf', 3, 7, 7, 1)
+  d(glass, 6, 4, 1, 1)
+  d(glass, 5, 5, 3, 2)
+  d(cream, 1, 4, 1, 3)
   d(cork, 4, 0, 4, 2)
   d('#ffcc87', 4, 0, 4, 1)
 }
@@ -24,7 +30,8 @@ function tipped({ d }) {
   d(glass, 1, 1, 10, 6)
   d('#5b92c4', 1, 1, 10, 1)
   d('#2f649c', 1, 4, 10, 3)
-  d(cream, 2, 3, 1, 3)
+  d(label, 2, 2, 7, 3)
+  d(glass, 4, 3, 3, 1)
   d('#a9cdf0', 4, 8, 4, 1)
 }
 

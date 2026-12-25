@@ -9,6 +9,8 @@ import { cellar, drawers, fronts, hall, margin, pencil, quiet, wandering } from 
 export const look = {
   // The hours of the day do not reach in here: a desk lamp stands behind everything.
   air: false,
+  // Over the batten it is as dark as behind the paper, for whoever flies up there.
+  beyond: { top: 480 },
   life: afterglow,
   materials: {
     1: sheets(),

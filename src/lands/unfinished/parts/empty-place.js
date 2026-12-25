@@ -5,7 +5,7 @@ import { playSong } from './whole-song.js'
 // Somebody has left a place free at the end of what is drawn, exactly as large as she is when she sits. Once she sits in
 // it, colour runs out of her over the hills (`behind/country.js`) and a little way over the ground to both sides.
 const R = Math.round
-const [grows, ebbs] = [5, 2.4]
+const [grows, ebbs] = [6, 3]
 // Head with headphones, back, knees, in pixels from the middle of her foot. Gaps between the strokes: it is only sketched.
 const outline = [
   [

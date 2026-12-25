@@ -127,6 +127,13 @@ const shyly = (picture) => ({
   },
 })
 
+// Drawn on something that covers what lies behind it: the lines lie over that as well.
+const upon = (picture) => ({
+  ...picture,
+  paint: (it, b, w, t) => it.outline.real && picture.paint(it, b, w, t),
+  near: (it, b, w, t) => !it.outline.real && picture.paint(it, b, w, t),
+})
+
 const kind = {
   ...outlined,
   reach: 40,
@@ -145,6 +152,7 @@ const kind = {
     it.real = fills.some((one) => one.startsWith(it.name + '<'))
     it.cut = it.real
     if (it.seen) it.sheet.kind = shyly(it.sheet.kind)
+    if (it.upon) it.sheet.kind = upon(it.sheet.kind)
   },
   paint(it, b, w) {
     if (!it.seen || it.seen(it, w)) outlined.paint(it, b, w)
@@ -211,6 +219,7 @@ const kind = {
  * - `opens` `{ at: [col, row], hole, whole }` squares that are cut out of the ground while it is real
  * - `along` names of things that are only there while it is real
  * - `seen(it, w)` whether its lines can be seen now. Its ring answers all the same
+ * - `upon` it is drawn on the cover of a hidden corner and has to lie over that
  * - `quiet` a signal: while it is on, the ring offers nothing, since somebody else answers there
  * - `last` it answers only where nothing else does
  * - `not` the outline that cannot be real at the same time, unless the same ink has filled both

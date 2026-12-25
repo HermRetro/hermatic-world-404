@@ -150,6 +150,7 @@ export const west = [
   drawn({
     id: 'mouse-hole',
     ring: [55, 52],
+    upon: true,
     parts: [
       {
         area: [

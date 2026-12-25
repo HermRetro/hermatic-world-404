@@ -7,13 +7,18 @@ import { down, finished, up } from '../look/evening-hills.js'
 // column after column, and back to her feet when she gets up. `parts/empty-place.js` says how far it has come.
 const R = Math.round
 const S = Math.sin
-const column = 16
+const [column, strand] = [16, 4]
 const half = 470
-// So far it has to run until no picture is left uncovered.
-const reach = 420
+/** So far `coloured` has come when the first of it is seen. Whatever hangs before the hills has to be gone by then. */
+export const ready = 0.22
+// How the colours soak in: every pixel to the side holds them up by `aside` pixels of height, and each column takes them
+// up a little faster or slower than its neighbours. So the ground comes first, then the hills, and the sky last of all.
+const [aside, uneven, drips] = [0.62, 84, 26]
 
 /** How far the colours are out, 0 to 1. */
 export const coloured = (land) => land.state.bloom ?? 0
+
+const whole = up + down + half * aside + uneven + drips
 
 let image = null
 let own = null
@@ -63,21 +68,30 @@ export const colours = ({ on, x }) => ({
       const last = Math.ceil((s.right - middle) / column)
       const calm = s.w.reduced || grown === 1
       if (calm) ctx.globalAlpha = alpha * grown
+      const soaked = Math.max(0, (grown - ready) / (1 - ready)) * whole
       for (let n = first; n < last; n++) {
         const u = n * column + half
         if (u < 0 || u + column > 2 * half) continue
         const x = middle + n * column
-        const far = Math.abs(n * column + 8) + 60 * speck(n, 7, 97)
-        const part = calm ? 1 : Math.max(0, Math.min(1, (grown * (reach + 90) - far) / 46))
-        if (!part) continue
-        // Each column fills from the ground upwards.
-        const tall = R((up + down) * part)
-        const from = up + down - tall
-        if (top > s.top && part === 1) d('#352f51', x, s.top, column, top - s.top + 1)
-        ctx.drawImage(all, u, from, column, tall, x, top + from, column, tall)
-        if (part < 1) d('#fff3bb', x, top + from, column, 2)
+        const slow = Math.abs(n * column + 8) * aside + uneven * speck(n, 7, 97)
+        if (calm || soaked - slow - drips > up + down) {
+          if (top > s.top) d('#352f51', x, s.top, column, top - s.top + 1)
+          ctx.drawImage(all, u, 0, column, up + down, x, top, column, up + down)
+          continue
+        }
+        for (let v = 0; v < column; v += strand) {
+          const tall = Math.min(up + down, R(soaked - slow - drips * speck(n * 4 + v / strand, 8, 97)))
+          if (tall <= 0) continue
+          const from = up + down - tall
+          ctx.drawImage(all, u + v, from, strand, tall, x + v, top + from, strand, tall)
+          // The paper is wet before the colour is there.
+          const wet = 5 + R(12 * speck(n * 4 + v / strand, 9, 97))
+          d('#16244f', x + v, top + from - wet, strand, wet)
+          d('#5b92c4', x + v, top + from - wet, strand, 1)
+        }
       }
-      if (grown > 0.5) alive(it, b, s, middle)
+      ctx.globalAlpha = alpha * Math.max(0, (grown - 0.8) / 0.2)
+      if (grown > 0.8) alive(it, b, s, middle)
       ctx.globalAlpha = alpha
     },
   },
