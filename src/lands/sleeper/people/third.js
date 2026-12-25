@@ -1,10 +1,12 @@
 import { at } from '../../kit/place.js'
 import { person } from '../../kit/parts/folk/person.js'
+import { withFog } from '../parts/boots.js'
+import { aboard } from '../parts/counting.js'
 import { plays } from '../parts/duet.js'
 import { errands } from '../parts/errands.js'
 import { about } from '../parts/leaves.js'
 import { family } from '../parts/family.js'
-import { people, talks } from '../texts.js'
+import { murmurs, people, talks } from '../texts.js'
 
 // Third Class. Whoever sits here has sat here since the beginning and keeps a place free for everybody else.
 const { burl: his, pipkin: hers, sheep: its, children } = people
@@ -19,6 +21,7 @@ const burlSays = [
   { line: 'hands', when: ['!case-burl', '!lane'], again: 1 },
   { line: 'post', when: '!lane' },
   { line: 'leak', when: '!lane' },
+  { line: 'hat', carrying: 'bowler' },
   { line: 'four', when: '!four', again: 1 },
   { line: 'night', hour: [22, 5] },
   { line: 'again', first: false, when: '!lane' },
@@ -101,19 +104,35 @@ const pipkin = person({
   mutters: [{ line: 'wood', test: (w, it) => about(it.land, 'w', 1) }],
 })
 
+// After seven she is asleep, and then she is always right.
+const many = (w, it) => {
+  const here = murmurs[w.on(it.land, 'arrival') ? 'sheepAboard' : 'sheep']
+  return aboard(w, it.land) + here[0]
+}
+const awake = (beat) => {
+  const full = typeof beat === 'string' ? { say: beat } : beat
+  return { ...full, when: [full.when ?? [], '!counted'].flat() }
+}
 const count = person({
   id: 'sheep',
   look: 'sheep',
   act: 'sit',
   seat: 17,
+  at: [{ when: 'counted', to: [0, 0], act: 'doze', seat: 17 }],
   lines: its,
+  mutters: [{ when: 'counted', say: many }],
   says: [
-    { line: 'first', first: true },
-    { line: 'arrival', when: 'arrival' },
-    { line: 'spring', found: 'home:sleeper-1' },
-    { line: 'night', hour: [22, 5] },
-    { line: 'again', first: false },
-    ...its.later,
+    { say: many, when: 'counted' },
+    // Asleep she knows only one thing.
+    ...[
+      { line: 'first', first: true },
+      { line: 'arrival', when: 'arrival' },
+      { line: 'spring', found: 'home:sleeper-1' },
+      { line: 'fog', test: withFog },
+      { line: 'night', hour: [22, 5] },
+      { line: 'again', first: false },
+      ...its.later,
+    ].map((beat) => awake(beat)),
   ],
 })
 

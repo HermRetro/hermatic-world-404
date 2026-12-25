@@ -61,11 +61,8 @@ const kind = {
   },
   paint(it, b, w) {
     const [x, y] = [R(it.x), R(it.y)]
-    // It sits on whatever is under it, and moves when that moves.
-    if (!it.open) {
-      it.under ??= it.land.things.find((one) => one.art === it.hides)
-      return cap(b, x, (it.under ? R(it.under.y) : y) - 9)
-    }
+    // Somebody under it cannot keep quite still.
+    if (!it.open) return cap(b, x, y - 9 - (!w.reduced && w.time % 3.1 < 0.2 ? 2 : 0))
     if (it.y === it.floor || w.reduced)
       return cap(b, x, it.floor - (it.t < 0.3 && !w.reduced ? R(3 * (1 - it.t / 0.3)) : 0))
     // Rolling, it is a wheel with a dent in it.
@@ -79,7 +76,7 @@ const kind = {
 
 /**
  * The third hat on a rack. Lifted, it rolls to world x `edge`, drops, and lies on the bench at `to`, `floor`.
- * `hides` is the loose square under it, `sets` is kept.
- * @param {{ hides: string, edge: number, to: number, floor: number, sets: string, [more: string]: any }} options
+ * `sets` is kept, and what was under it waits for that.
+ * @param {{ edge: number, to: number, floor: number, sets: string, [more: string]: any }} options
  */
 export const hiding = (options) => ({ kind, w: 18, h: 12, free: true, ...options })

@@ -6,10 +6,10 @@ import { still } from '../../kit/paint/decor.js'
 const R = Math.round
 
 const pair = still(46, 26, ({ d }, w, h) => {
-  for (const [x, tone, light] of [
+  for (const [x, tone, light] of /** @type {[number, string, string][]} */ ([
     [3, '#7c4650', '#d4825f'],
     [24, '#5c344a', '#a85c50'],
-  ]) {
+  ])) {
     d(ink, x, 1, 12, h - 1)
     d(tone, x + 1, 3, 10, h - 5)
     d(light, x + 1, 3, 2, h - 9)
@@ -66,3 +66,7 @@ export const boots = (more = {}) => ({
   free: true,
   ...more,
 })
+
+/** Whether the fog out of the left boot has come along. */
+export const withFog = (w) =>
+  [...w.company].some((one) => one.art === 'sleeper-3') || w.carried?.art === 'sleeper-3'

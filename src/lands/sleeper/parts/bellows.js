@@ -12,6 +12,8 @@ const throwing = Math.sqrt(2 * defaultMovement.gravity * (rows * 16 + 6))
 function wheeze(it, w, body, part) {
   body.vy = -throwing * part
   it.flat = 1
+  // Whoever plays all seven of them is heard by the whole train (`parts/scale.js`).
+  if (body === w.hero) it.land.state.wheeze = { note: it.note, x: it.x, y: it.y }
   w.play(it, it.note % 5, { name: 'bellows', sound: 'puff', up: 40 })
   w.puff({ x: it.x, y: it.y - high, wide: 26, vy: -20, count: 5, colors: ['#7a4260', '#c57351'] })
 }

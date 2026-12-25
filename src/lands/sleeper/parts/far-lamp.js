@@ -41,7 +41,7 @@ const kind = {
     it.held = held
     it.raised = w.reduced
       ? Number(held)
-      : it.raised + Math.max(-dt * 1.3, Math.min(dt * 1.3, held - it.raised))
+      : it.raised + Math.max(-dt * 1.3, Math.min(dt * 1.3, Number(held) - it.raised))
     // On her left, about a dozen steps ahead of her.
     const goal = h.x - 110
     const gap = goal - it.goes

@@ -5,7 +5,7 @@ import { prompts } from '../../words.js'
 // front as soon as it hears steps behind it. It only knows about people who follow. Met from the front it sits
 // down, thinks, and opens.
 const size = 16
-const homes = [58, 96, 146, 216, 252, 306, 338]
+const homes = [58, 96, 146, 216, 252, 304, 338]
 const last = 352
 const trot = 170
 const R = Math.round
@@ -40,9 +40,11 @@ const kind = {
     const seen = Math.abs(h.x - it.x) < 430 && h.y > land.top + 12 * size
     if (it.spot === null || (!seen && it.state !== 'runs')) {
       const next = homes.find((one) => one > col + 26) ?? null
-      const back = homes.findLast((one) => one < col - 30) ?? null
-      // Whoever comes from the front meets it on its way.
-      const goal = it.spot !== null && it.spot < col ? (back ?? it.spot) : (next ?? back ?? homes[0])
+      const back = homes.filter((one) => one < col - 30).pop() ?? null
+      // Whoever comes from the front meets it on its way; it has not heard anybody yet.
+      const before = it.spot !== null && it.spot < col
+      if (before && col - it.spot < 70) return
+      const goal = before ? (back ?? it.spot) : (next ?? back ?? homes[0])
       if (it.spot === goal) return
       if (Math.abs(xOf(land, goal) - h.x) < 430) return
       Object.assign(it, { spot: goal, x: xOf(land, goal), state: 'stands' })

@@ -27,6 +27,7 @@ import { arrival } from './puzzles/wanting.js'
 import { departure } from './puzzles/whistle.js'
 import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
+import { small } from './small/index.js'
 
 const at = [6960, -2236]
 
@@ -52,6 +53,7 @@ export default {
     lamps,
     furniture,
     finds,
+    small,
     passages,
     puzzles,
     arrival(at),

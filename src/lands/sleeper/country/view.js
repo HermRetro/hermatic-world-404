@@ -1,5 +1,6 @@
 import { brush } from '../../../art/brush.js'
 import { folk } from '../behind/folk.js'
+import { cowHat } from '../parts/cow-hat.js'
 import { farLamp } from '../parts/far-lamp.js'
 import { arm } from '../parts/post.js'
 import { drops } from '../parts/rain.js'
@@ -50,6 +51,7 @@ export const backdrop = (far) => (ctx, scene) => {
   }
   const b = brush(ctx)
   farLamp(ctx, land)
+  cowHat(ctx, land, ox, ox + W, w.reduced)
   folk(b, scene)
   arm(b, land, ox, ox + W, w.reduced)
   drops(b, land, ox, ox + W, t)

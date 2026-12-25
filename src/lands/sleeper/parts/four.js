@@ -163,7 +163,7 @@ const kind = {
       return
     }
     it.u += dt / minute
-    w.hold('train', { x: it.x, y: it.y, gain: 0.3, range: 300, pitch: 0 })
+    w.hold('motor', { x: it.x, y: it.y, gain: 0.3, range: 300, pitch: 0 })
     if (it.u < 1) return
     it.u = 0
     it.met = true

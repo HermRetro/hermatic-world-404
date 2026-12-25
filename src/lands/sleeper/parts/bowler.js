@@ -24,6 +24,7 @@ const paint = (b, w, h) => {
 }
 
 const hat = load({ name: 'bowler', w: 18, h: 13, weight: 0.4, paint, slides: 'rustle' })
+/** @type {any} */
 const base = hat.kind
 
 const turned = (n) => ((n % around) + around) % around

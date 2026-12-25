@@ -11,6 +11,8 @@ const owl = inspector({
   says: [
     { line: 'first', first: true, hail: true },
     { line: 'punch', found: 'odd:sleeper', once: true },
+    { line: 'returnTicket', when: 'ticket', once: true, sets: 'colleague' },
+    { line: 'cursor', when: 'cursor', once: true },
     { line: 'arrival', when: 'arrival' },
     { line: 'lantern', carrying: 'lantern', when: '!nap' },
     { line: 'lamp', when: ['barrier', '!nap'], hour: [19, 6] },

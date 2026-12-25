@@ -12,6 +12,8 @@ const fast = 180
 /** Nobody can say that he did not look closely. */
 const least = 5
 const report = 8
+/** Between colleagues one polishes one's glasses first. */
+const polishes = 10
 const farthest = 270
 const desk = { col: 23, floor: 28, seat: 16 }
 const corridor = 34
@@ -93,12 +95,13 @@ const tasks = {
     it.dir = -(it.side || -1)
     const waited = w.time - goal.at
     const first = !w.on(land, 'inspected')
+    const slow = !first && w.on(land, 'colleague') ? polishes : 0
     if (!it.asked && it.spent > 0.9 && (!first || waited > 3.6)) {
       it.asked = true
-      const { pulled, distant, cord } = it.lines
-      remark(it, w, first ? pulled : it.way > 1600 ? distant : cord)
+      const { pulled, distant, cord, polishing } = it.lines
+      remark(it, w, first ? pulled : slow ? polishing : it.way > 1600 ? distant : cord)
     }
-    if (it.spent < (first ? 4 : 1.8) || waited < least) return
+    if (it.spent < (first ? 4 : 1.8 + slow) || waited < least) return
     w.set(land, 'inspected', true, true)
     w.call('bell', it.x, it.y - 30, it, 200)
     go(land)

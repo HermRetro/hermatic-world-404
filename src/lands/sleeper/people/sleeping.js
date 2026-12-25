@@ -1,5 +1,6 @@
 import { at } from '../../kit/place.js'
 import { person } from '../../kit/parts/folk/person.js'
+import { withFog } from '../parts/boots.js'
 import { about, leavesFor } from '../parts/leaves.js'
 import { murmurs, people, talks } from '../texts.js'
 
@@ -25,7 +26,7 @@ const delve = person({
     { line: 'complaint', when: '!case-delve' },
     { line: 'hole', when: 'case-delve' },
     { line: 'arrival', when: 'arrival' },
-    { line: 'sample', carrying: true },
+    { line: 'sample', when: 'sample' },
     { line: 'four', when: '!four', again: 1 },
     { line: 'night', hour: [22, 5] },
     { line: 'again', first: false },
@@ -55,6 +56,7 @@ const amble = person({
     { line: 'moon', when: '!case-amble' },
     { line: 'portrait', when: ['!case-amble', '!arrival'] },
     { line: 'whiteCase', carrying: 'case', test: (w, it) => it.land.kept.cases[4] === 'n' },
+    { line: 'fog', test: withFog },
     { line: 'night', hour: [22, 5] },
     { line: 'again', first: false },
     ...long.later,

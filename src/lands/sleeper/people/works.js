@@ -1,6 +1,6 @@
 import { at } from '../../kit/place.js'
 import { keepsakeFor, letterFor, person } from '../../kit/parts/folk/person.js'
-import { people, talks } from '../texts.js'
+import { murmurs, people, talks } from '../texts.js'
 
 // The Works. Cal hangs the country and Wyn keeps it clean, and nobody on board asks where it comes from.
 const { cal: his, wyn: hers } = people
@@ -45,6 +45,8 @@ const wyn = person({
     { line: 'fits', when: 'fits' },
     { line: 'arrival', when: 'arrival' },
     { line: 'lane', when: 'lane' },
+    { line: 'turnip', carrying: 'turnip' },
+    { line: 'thanks', when: 'thanks', once: true },
     { line: 'ribbon', when: '!fits' },
     { line: 'rainOff', test: (w, it) => it.land.kept.dry },
     { line: 'rainOn', test: (w, it) => !it.land.kept.dry },
@@ -59,6 +61,7 @@ const wyn = person({
     { line: 'again', first: false },
     ...hers.later,
   ],
+  mutters: [{ say: murmurs.wyn }],
 })
 
 export const works = [

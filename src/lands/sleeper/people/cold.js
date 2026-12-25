@@ -16,13 +16,19 @@ const hodge = person({
   lines: his,
   wears: { scarf: 'given-scarf' },
   // To the window by the stove, when the Moon goes by.
-  at: [{ when: 'moonlit', to: [9, 0], face: 1, act: 'stand' }],
+  // With something warm round his neck he goes up and looks at it from the ridge of the yellow house.
+  at: [
+    { when: ['given-scarf', 'ridge-moon'], to: [78, -17], face: 1, act: 'stand' },
+    { when: 'moonlit', to: [9, 0], face: 1, act: 'stand' },
+  ],
   says: [
     { line: 'dry', first: true, when: 'case-hodge' },
     { line: 'first', first: true },
     { line: 'longDrink', test: long },
     { line: 'shortDrink', test: short },
     { line: 'moon', when: ['moonlit', '!given-scarf'] },
+    { line: 'roof', when: ['given-scarf', '!case-hodge'] },
+    { line: 'carrot', when: 'carrot', once: true },
     { line: 'complaint', when: '!case-hodge' },
     { line: 'shelf', when: '!cold' },
     { line: 'key', found: 'square:sleeper-2' },

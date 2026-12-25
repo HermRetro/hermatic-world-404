@@ -1,11 +1,12 @@
 import { at } from '../../kit/place.js'
 import { person } from '../../kit/parts/folk/person.js'
 import { about, leavesFor } from '../parts/leaves.js'
-import { murmurs, people, talks } from '../texts.js'
+import { murmurs, people, prints, talks } from '../texts.js'
 
 // The Dining Car. The bear has two seats and dreams of a table for two; Miss Marten sits with her back to the
 // wall, where one sees everybody.
 const { bear: his, marten: hers } = people
+const ticket = prints.returnTicket.split('\n')
 
 const bear = person({
   id: 'bear',
@@ -23,7 +24,8 @@ const bear = person({
     { line: 'first', first: true },
     { line: 'arrival', when: 'arrival' },
     { line: 'neighbour', when: 'arrival' },
-    { line: 'pantry', found: 'sleeper/pantry', when: '!arrival' },
+    { line: 'pantry', when: ['pantry', '!arrival'], once: true },
+    { line: 'turnip', carrying: 'turnip' },
     { line: 'heat', test: (w) => !!w.on(null, 'clockwork/heat') },
     { line: 'four', when: '!four', again: 1 },
     { line: 'night', hour: [22, 5] },
@@ -47,7 +49,26 @@ const marten = person({
     { line: 'brownCase', carrying: 'case', test: (w, it) => it.land.kept.cases[4] !== 'n' },
     { line: 'whiteCase', carrying: 'case', test: (w, it) => it.land.kept.cases[4] === 'n' },
     { line: 'first', first: true },
-    { line: 'solved', when: ['clue-1', 'clue-2', 'clue-3', 'clue-4', 'clue-5'] },
+    {
+      line: 'solved',
+      when: ['clue-1', 'clue-2', 'clue-3', 'clue-4', 'clue-5'],
+      once: true,
+      sets: 'ticket',
+      gives: {
+        id: 'return-ticket',
+        title: ticket[0],
+        look: 'notice',
+        leaves: ticket.slice(1).join('\n'),
+      },
+    },
+    // Each of her findings once, in whatever order they came.
+    ...['cow', 'tea', 'rainOff', 'turnips', 'back'].map((line, n) => ({
+      line,
+      first: false,
+      when: 'clue-' + (n + 1),
+      once: true,
+    })),
+    { line: 'ticket', when: ['ticket', '!colleague'] },
     { line: 'arrival', when: 'arrival' },
     { line: 'photograph', when: ['arrival', 'case-amble'] },
     { line: 'handle', saw: 'locked' },

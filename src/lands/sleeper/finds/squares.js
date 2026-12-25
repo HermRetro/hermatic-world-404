@@ -5,6 +5,7 @@ import { armchair } from '../parts/armchair.js'
 import { boots } from '../parts/boots.js'
 import { bowler, inBowler } from '../parts/bowler.js'
 import { hiding } from '../parts/hiding.js'
+import { only } from '../parts/only.js'
 import { piano } from '../parts/piano.js'
 import { seat } from '../parts/seat.js'
 import { springs } from '../parts/springs.js'
@@ -20,13 +21,12 @@ const beside = (w, it) => Math.abs(w.hero.x - it.homeX) < 76 && Math.abs(w.hero.
 
 export const squares = [
   // Under a hat that lies too high, and the back of the bench below it.
-  at(60, 27, square({ art: 'sleeper-1', roam: 0, trust: rackHat, tame: true })),
+  at(60, 27, only(square({ art: 'sleeper-1', roam: 0, tame: true, when: rackHat }))),
   at(
     60,
     27,
     hiding({
       id: 'rack-hat',
-      hides: 'sleeper-1',
       sets: rackHat,
       edge: col(55) + 8,
       to: col(52) + 6,
@@ -43,9 +43,9 @@ export const squares = [
   at(253, 33, boots({ dx: 8 })),
   // On the rails, in a bowler, once round with the country.
   at(142, 37, square({ art: 'sleeper-4', place: inBowler, trust: 'hat-caught', tame: true })),
-  at(142, 37, bowler()),
+  at(142, 37, only(bowler())),
   // The chair Miss Marten leaves to whoever has mended it.
   at(215, 33, armchair()),
   at(215, 32, hole({ art: 'clockwork-3', view: 'page' })),
-  at(215, 33, seat({ id: 'good-chair', high: 17, sighs: true, when: 'home:clockwork-3' })),
+  at(215, 33, only(seat({ id: 'good-chair', high: 17, sighs: true, when: 'home:clockwork-3' }))),
 ]
