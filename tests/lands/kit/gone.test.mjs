@@ -240,3 +240,17 @@ test('What carries her stays until she has got out, although its page has gone',
   assert.equal(h.y, Y(floor))
   assert.equal(w.here(thing('way')), false)
 })
+
+test('A thing of a land may keep whatever carries her as its own `ride`, and has its page all the same', () => {
+  const kind = {
+    reach: 12,
+    use: () => 'operate',
+    start: (it) => (it.ride = { land: 'here', step: () => {} }),
+  }
+  const { run, turn, thing, w } = place(4, [at(12, 16, { id: 'cage', kind, w: 16, h: 32, page: 'now' })])
+  run('', 5)
+  assert.equal(w.here(thing('cage')), true)
+  turn('b')
+  run('', 5)
+  assert.equal(w.here(thing('cage')), false)
+})

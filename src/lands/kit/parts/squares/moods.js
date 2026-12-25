@@ -80,7 +80,8 @@ export const moods = {
     const chance = speck(R(it.homeX), it.count, 82)
     const out = it.x - it.homeX
     const way = Math.abs(out) > it.roam ? -Math.sign(out) : chance < 0.5 ? -1 : 1
-    if (it.roam && speck(R(it.homeX), it.count, 83) < 0.75) roll(it, w, way, 0.42)
+    if (it.roam && speck(R(it.homeX), it.count, 83) < 0.75)
+      roll(it, w, way, 0.42, Math.abs(out) > it.roam)
     else hop(it, it.x, it.y, 0.3, 5)
   },
 
@@ -145,7 +146,7 @@ export const moods = {
     }
     if (it.wait > 0) return
     it.wait = 0.05 + 0.3 * speck(R(it.homeX), R(it.x), 84)
-    if (Math.abs(gap) < side || !roll(it, w, Math.sign(gap), 0.3)) {
+    if (Math.abs(gap) < side / 2 || !roll(it, w, Math.sign(gap), 0.3, true)) {
       hop(it, it.x, it.y, 0.3, 7)
       it.wait = 0.9
     }

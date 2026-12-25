@@ -29,8 +29,9 @@ export function signals(w) {
   w.keep = (it) => w.found.add(savedAs(it))
   w.kept = (it) => w.found.has(savedAs(it))
 
+  // The posts and the rope of a ride know it as `ride`. What a kind of a land keeps under that name may be anything.
   const rootOf = (part) => {
-    const it = part.ride ?? part
+    const it = part.ride?.kind ? part.ride : part
     const holder = holderOf(it)
     return holder ? rootOf(holder) : it
   }

@@ -36,7 +36,8 @@ const homeOf = (it) => (it.home.includes('/') ? it.home : (it.native ?? it.land)
 
 function findHole(it, w) {
   if (!it.art && !it.home) return null
-  const open = (one) => !one.filled && w.meets(one) && w.here(one)
+  // What is missing from a ceiling only takes what falls that way.
+  const open = (one) => !one.filled && (!one.turned || !!it.turned) && w.meets(one) && w.here(one)
   return w.awake.find((one) => one.kind.hole && fitting(it, one) && open(one)) ?? null
 }
 
@@ -99,6 +100,8 @@ export const kind = {
     Object.assign(it, { vx: 0, vy: 0, slipX: 0, slipY: 0, loose: 1, under: null, fall: 0, s: null })
     Object.assign(it, { called: 0, alone: 0, along: false, runs: it.runsOff ?? null })
     it.beat = Math.floor(12 * speck(R(it.homeX), 6))
+    it.upwards ??= !!it.turned
+    it.turned = it.upwards
     // What she has set down elsewhere belongs there for a while.
     if (it.native) rehome(it, it.native)
     it.known = !!it.art && !it.loner && w.found.has('square:' + it.art)

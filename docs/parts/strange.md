@@ -407,16 +407,17 @@ Each of the sixty-four is in one place only. If you move one, change `src/lands/
 
 `parts/squares/hole.js`. The clean cut a square is missing from. Free: it lies exactly on its square of the grid. In a map a letter is open air, so to cut it into a wall put the letter beside the wall and move it with `dx: 16` or `dy: 16`.
 
-| Option  | Default  |                                                                 |
-| ------- | -------- | --------------------------------------------------------------- |
-| `art`   |          | takes that one of the sixty-four; its `id` is then `hole-<art>` |
-| `id`    |          | needed without `art`; takes the square whose `home` it is       |
-| `keep`  |          | a signal, on for good once the square is back                   |
-| `when`  |          | until then there is no hole                                     |
-| `solid` | false    | filled it can be stood on                                       |
-| `view`  | `'dusk'` | what is behind the page                                         |
-| `size`  | 16       | pixels. Larger ones are for the eye; no small square fills them |
-| `place` |          | `(w, it) => [x, y]` holds it on something that moves            |
+| Option   | Default  |                                                                 |
+| -------- | -------- | --------------------------------------------------------------- |
+| `art`    |          | takes that one of the sixty-four; its `id` is then `hole-<art>` |
+| `id`     |          | needed without `art`; takes the square whose `home` it is       |
+| `keep`   |          | a signal, on for good once the square is back                   |
+| `when`   |          | until then there is no hole                                     |
+| `solid`  | false    | filled it can be stood on                                       |
+| `turned` | false    | missing from a ceiling: takes only a square that is turned over |
+| `view`   | `'dusk'` | what is behind the page                                         |
+| `size`   | 16       | pixels. Larger ones are for the eye; no small square fills them |
+| `place`  |          | `(w, it) => [x, y]` holds it on something that moves            |
 
 Something that mends waits for `home:<art>` or for the signal of `keep`. The hole has to be awake (within 900 by 620 px of her). Nobody mends for her: Nell the mender only talks, see life.
 

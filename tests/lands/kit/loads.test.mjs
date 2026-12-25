@@ -3,6 +3,7 @@ import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import { keep } from '../../../src/lands/index.js'
 import bench, { bough, far } from '../benches/loads.js'
+import { chair } from '../../../src/lands/kit/parts/loads/chair.js'
 import { lantern } from '../../../src/lands/kit/parts/loads/lantern.js'
 import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
@@ -780,4 +781,21 @@ test('A lantern put away for good burns there when the game is loaded', () => {
   later.run('', 4)
   assert.ok(later.thing('shelf').has === later.thing('lantern'))
   assert.ok(later.thing('lantern').lit)
+})
+
+test('The seat of a chair carries her, and she can walk past it as well', () => {
+  const { h, w, land, run } = open(bench, at(2))
+  const it = w.add(land, { ...chair({ id: 'stool' }), ...at(5) })
+  run('', 30)
+  run('right', 200, () => h.x >= it.x)
+  assert.equal(h.y, floor)
+  run('jump', 30)
+  run('', 120)
+  assert.ok(h.ground === it)
+  assert.equal(h.y, it.y - 11)
+  run('', 60)
+  assert.ok(h.ground === it)
+  run('right', 30)
+  run('', 30)
+  assert.equal(h.y, floor)
 })
