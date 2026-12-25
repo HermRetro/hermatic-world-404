@@ -24,27 +24,28 @@ function tired(it, w) {
   return hour !== undefined && between(hour, naps)
 }
 
-function heed(it, { name, x, seconds }) {
+function heed(it, { name, x, seconds = 6 }) {
   if (name === 'done') {
     if (it.awe > 0) return
     it.awe = looks
-  } else it.hushed = Math.max(it.hushed, seconds ?? 6)
+  } else it.hushed = Math.max(it.hushed, seconds)
   if (it.under) face(it, x)
 }
 
 // It stays where it is, on whatever carries it.
 function pause(it, w, dt) {
   it.pace = 0
-  if (it.under) bring(w, it, () => stand(w, it, dt))
+  if (it.under && !it.afloat) bring(w, it, () => stand(w, it, dt))
 }
 
 /**
- * An animal's kind: a `being` with manners. Beside the hooks of a being it takes `naps`, hours to sleep, and
- * `holds(it)`, whether it can stop right now; by itself that is whenever something carries it.
+ * An animal's kind: a `being` with manners. Beside the hooks of a being it takes `naps`, hours to sleep,
+ * `dozes(it, w, dt)`, what it does then if it is more than standing still, and `holds(it)`, whether it can
+ * stop right now; by itself that is whenever something carries it.
  */
 export function animal(name, hooks) {
-  const { start, step, hear, paint, hum, holds = (it) => !!it.under, ...rest } = hooks
-  return being(name, {
+  const { start, step, hear, paint, hum, dozes = pause, holds = (it) => !!it.under, ...rest } = hooks
+  const kind = being(name, {
     ...rest,
     animal: true,
     start(it, w) {
@@ -70,7 +71,9 @@ export function animal(name, hooks) {
       it.woken = Math.max(0, it.woken - dt)
       if (it.fear > 0.6) it.woken = wakeful
       if (beat(it, w)) it.dreams = tired(it, w)
-      if ((it.awe > 0 || it.hushed > 0 || it.dreams) && holds(it)) pause(it, w, dt)
+      if (!holds(it)) step(it, w, dt)
+      else if (it.awe > 0 || it.hushed > 0) pause(it, w, dt)
+      else if (it.dreams) dozes(it, w, dt)
       else step(it, w, dt)
     },
     ...(hum && { hum: (it, w) => (it.hushed > 0 || it.dreams ? null : hum(it, w)) }),
@@ -84,6 +87,9 @@ export function animal(name, hooks) {
       it.y = y
     },
   })
+  // Something was finished beside it, at `x`.
+  kind.regard = (it, w, x) => !it.away && it.minds !== false && heed(it, { name: 'done', x })
+  return kind
 }
 
 /** Whether the eyes are shut: for a moment, or for the night. One eye opens for whatever was done. */

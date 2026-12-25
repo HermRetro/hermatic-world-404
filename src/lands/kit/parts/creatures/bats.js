@@ -102,7 +102,8 @@ const kind = animal('bats', {
       if (u === 0 || u === 1) {
         const spot = u ? to.spots[n] : a
         const shiver = it.mood === 'stir' && !w.reduced && Math.floor(t * 14 + n) % 2
-        const draw = it.mood === 'sleep' && it.awe <= 0 && Math.sin(t * 0.7 + n * 2.1) < 0.93 ? asleep : awake
+        const draw =
+          it.mood === 'sleep' && it.awe <= 0 && Math.sin(t * 0.7 + n * 2.1) < 0.93 ? asleep : awake
         draw(b, spot.x + (shiver ? 1 : 0), spot.y, n % 2 ? 1 : -1, it.dye)
         continue
       }
