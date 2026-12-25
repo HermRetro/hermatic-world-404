@@ -157,7 +157,7 @@ const pieces = [
   at(123, 45, changer()),
   // The pony's stall on the haulage way, and rails that run into the rock
   at(86, 74, stall()),
-  at(115, 55, rails()),
+  at(115, 55, rails({ dx: 9 })),
   at(61, 13, arches({ id: 'arches', dx: 8 })),
   at(155, 11, window({ id: 'window', dy: 8, free: true })),
   at(70, 26, sun({ id: 'sun', long: 8, burns: 'home:mines-2' })),

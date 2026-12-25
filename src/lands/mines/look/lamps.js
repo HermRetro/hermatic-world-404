@@ -55,10 +55,12 @@ export const watchmen = (options) => ({
         d(body, x - 1, y - tall + 1, 4, 4)
         d(ink, x - 1 + step, y - 2, 2, 3)
         if (posed) d('#c5a08c', x - 1, y - tall + 2, 3, 2)
-        // The arm goes where the lamp is.
-        const high = R(one.high * posed + 8 * (1 - posed))
+        // The arm goes where the lamp is. In the light of the lens the last of them waves with his.
+        const waves = !n && !posed && s.w.on(it.land, 'beam')
+        const high = R(one.high * posed + (waves ? 20 : 8) * (1 - posed))
         const u = x + (posed ? 5 : 5 * way)
-        const sway = one.swings && posed && !s.w.reduced ? R(2 * S(s.w.time * 3)) : 0
+        const swing = s.w.reduced ? 0 : waves ? 4 : one.swings && posed ? 2 : 0
+        const sway = R(swing * S(s.w.time * 3))
         const v = y - high - 3
         d(
           ink,

@@ -184,15 +184,15 @@ export const changer = piece(78, 74, (b) => {
   d('#a45658', 61, 60, 10, 2)
 })
 
-/** Rails on sleepers, straight at the rock as if there were none. */
-export const rails = piece(74, 9, (b) => {
+/** Rails on sleepers, straight at the rock as if there were none. They go on from the loose end that can be tapped. */
+export const rails = piece(74, 16, (b) => {
   const { d } = b
-  for (let x = 2; x < 72; x += 12) plank(b, x, 5, 8, 3, dull)
-  d(ink, 0, 1, 74, 5)
-  d(iron.face, 0, 2, 74, 3)
-  d(iron.light, 0, 2, 74, 1)
+  for (let x = 8; x < 72; x += 15) plank(b, x, 14, 8, 2, dull)
+  d(ink, 0, 10, 74, 4)
+  d(iron.face, 0, 11, 74, 2)
+  d(iron.light, 0, 11, 6, 1)
   // Bright where something has gone over it not long ago.
-  d(peach, 33, 2, 41, 1)
+  d(peach, 6, 11, 68, 1)
 })
 
 // What a very long animal has pushed before it for years, up to the end of its way. It has been sorted.
@@ -223,7 +223,7 @@ const heapKind = {
   layer: -2,
   hear(it, w) {
     it.reached = w.time
-    w.noise('rattle', it.x, it.y, { range: 260, volume: 0.4 })
+    w.noise('rubble', it.x, it.y, { range: 260, volume: 0.4 })
   },
   paint(it, b, w) {
     pushedUp(b.ctx, it.x, it.y - Math.abs(R(pushed(it, w, 1.4, 0.8))))

@@ -51,10 +51,11 @@ export const lower = [
     }),
   ),
   at(
-    111,
+    113,
     55,
     trifle({
       id: 'rail-east',
+      dx: -8,
       word: 'Tap rail',
       draw: small.rails,
       w: 26,

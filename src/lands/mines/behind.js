@@ -79,7 +79,7 @@ export const behind = {
   ],
   actors: [
     watchmen({ on: 'ledge', id: 'watchmen', x: 7220, rooms: watch }),
-    eyelid({ on: 'nothing', id: 'eyelid', x: 2000, y: -700, from: spot(146, 10), rooms: watch }),
+    eyelid({ on: 'nothing', id: 'eyelid', x: 2600, y: -700, from: spot(146, 10), rooms: watch }),
     // The one the lantern looks for: over the rock that is not real.
     far.lanternFar({
       on: 'gantry',

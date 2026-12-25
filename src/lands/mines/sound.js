@@ -37,7 +37,7 @@ export const voices = [
   quietly(114, 6, { id: 'sounds-shaft', sound: 'gust', every: 11, hidden: true, range: 480 }),
   quietly(127, 13, {
     id: 'sounds-watch',
-    sound: 'step',
+    sound: 'steps',
     every: 1.6,
     hidden: true,
     volume: 0.25,
