@@ -180,7 +180,8 @@ export function prober(w, land, gear, views) {
   }
   // What she would get out of it, or what it would set. What people do for a load is not said here.
   function offers(it, signals) {
-    if (!it.says?.length) return wiresOf(it).sets
+    // A cup has a text to say, not beats.
+    if (!Array.isArray(it.says) || !it.says.length) return wiresOf(it).sets
     set(signals)
     return wiresOf({ says: it.says.filter((beat) => due(it, w, beat)) }).sets
   }
