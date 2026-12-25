@@ -154,8 +154,11 @@ export function inspector({ id, lines, ...more }) {
       it.spent += dt
       const napped = it.naps
       it.naps = false
+      const flying = it.flies
       called(it, w)
       tasks[it.task](it, w, dt)
+      if (!flying && it.flies) w.noise('wings', it.x, it.y - 24, { volume: 0.45 })
+      if (napped && !it.naps) w.noise('owl', it.x, it.y - 24, { volume: 0.5 })
       if (napped && !it.naps) remark(it, w, it.lines.awake)
       // Once he is off his chair the barrier is nobody's business.
       if (it.task === 'cord' && Math.abs(it.x - xAt(it.land, desk.col)) > 40) unbar(it, w)

@@ -46,7 +46,7 @@ const kit = backdrop({
   ],
   front: [
     {
-      ...passing({ paint: porter, wide: 420, pace: 250, y: y(41) }),
+      ...passing({ paint: porter, calls: 'whoosh', calling: 630, wide: 420, pace: 250, y: y(41) }),
       depth: -0.3,
       comes: { rooms: inside, after: 8, chance: 0.35, rest: 200 },
     },

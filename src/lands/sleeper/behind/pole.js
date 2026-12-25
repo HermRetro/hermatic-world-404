@@ -1,6 +1,6 @@
 import { lineOf } from '../line.js'
 import { toward } from '../../kit/numbers.js'
-import { alongOf } from '../../kit/behind/stage.js'
+import { alongOf, sound } from '../../kit/behind/stage.js'
 
 // Close before the roofs a telegraph pole goes by, nearly black and nearly too fast. It belongs to the country, so
 // when that stands it stands as well.
@@ -23,6 +23,7 @@ export const pole = {
   step(it, w, dt) {
     const way = lineOf(it.land).speed * faster * dt
     it.x -= way
+    if (it.gone < edge && it.gone + way >= edge) sound(it, w, 'whoosh', { volume: 0.5 })
     it.gone += way
     it.waited = toward(it.waited ?? 0, way ? 0 : 1, dt / 20)
     if (it.gone > 2 * edge || it.waited === 1) it.over = true

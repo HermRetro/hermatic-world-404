@@ -1,3 +1,4 @@
+import { carriage } from '../sound.js'
 import { cold } from './cold.js'
 import { front } from './front.js'
 import { lane } from './lane.js'
@@ -8,7 +9,7 @@ import { then } from './then.js'
 // What is heard in them besides whoever talks. Over the snow and on the ridge of the yellow house it is quiet.
 const airs = [
   ['cliff', 'cliff', 'white', 'cliff', 'hush', 'cliff', 'cliff', 'heap', 'cliff', 'cliff'],
-  ['station', 'carriage', 'white', 'station', 'parlour', 'carriage', 'den', 'heap', 'works', 'den'],
+  ['station', carriage, 'white', 'station', 'parlour', carriage, 'den', 'heap', 'works', 'den'],
 ]
 
 /** Ten carriages from the tail to the front, and the air over each of them. */

@@ -573,7 +573,7 @@ test('A join of the country clicks where the hills do not meet, and only there',
     let heard = 0
     const noise = w.noise
     w.noise = (name, x, y, more) => {
-      if (name === 'knock' && y === land.top + 38 * 16) heard++
+      if (name === 'joint' && y === land.top + 38 * 16) heard++
       return noise(name, x, y, more)
     }
     country(world, order[0], 220)

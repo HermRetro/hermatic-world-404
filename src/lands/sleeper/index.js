@@ -27,6 +27,7 @@ import { arrival } from './puzzles/wanting.js'
 import { departure } from './puzzles/whistle.js'
 import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
+import { music } from './sound.js'
 import { small } from './small/index.js'
 
 const at = [6960, -2236]
@@ -36,6 +37,7 @@ export default {
   id: 'sleeper',
   at,
   rooms,
+  music,
   look: { ...look, backdrop: backdrop(behind.far), beyond, front: behind.front },
   fresh,
   things: [

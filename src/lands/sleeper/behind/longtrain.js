@@ -6,6 +6,7 @@ import { lineOf, standing } from '../line.js'
 
 // The other train. When the country has stood still for a while one can make it out behind the mountains: as long
 // as the sky and ten times as high as this one, and dark but for one window, where somebody is having tea.
+const distantHorn = { volume: 0.35, pitch: 0.65 }
 const patience = 20
 const car = 560
 const body = 190
@@ -68,7 +69,7 @@ export const longtrain = {
   begin(it, w) {
     it.x = R(alongOf(it, w) * it.layer.rate) + 74
     it.cup = 0
-    sound(it, w, 'horn', { volume: 0.35 })
+    sound(it, w, 'horn', distantHorn)
   },
   step(it, w, dt) {
     it.cup = toward(it.cup, w.quiet >= 1 ? 1 : 0, dt * 0.7)

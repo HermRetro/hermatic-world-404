@@ -1,3 +1,4 @@
+import { passing, ridge } from '../sound.js'
 import { meet } from '../fits.js'
 import { leftOf, lineOf, wide } from '../line.js'
 
@@ -14,9 +15,12 @@ const kind = {
     const hook = hooks.findIndex((_, n) => leftOf(land, n) <= h.x && leftOf(land, n) + wide > h.x)
     const from = it.last
     it.last = hook
-    if (!inside || !speed || hook === from || from === undefined || (from + 1) % 13 !== hook) return
+    if (!inside || hook < 0) return
+    const crossed = from >= 0 && (from + 1) % 13 === hook
+    passing(it, w, hooks[hook], crossed)
+    if (!speed || !crossed || ridge(h, land) || w.on(land, 'fits')) return
     if (meet(hooks[from], hooks[hook])) return
-    w.noise('knock', h.x, it.y, { soft: true })
+    w.noise('joint', h.x, it.y, { pitch: 0.82, range: 760, volume: 0.82 })
     w.puff({
       x: h.x,
       y: it.y,

@@ -65,6 +65,13 @@ const kind = {
     // Round the corners of a roof it does not go.
     it.runs = it.runs.filter(({ left, right }) => right - left > 3 * size)
   },
+  step(it, w) {
+    if (!rains(it.land) || w.time < it.nextDrop) return
+    it.nextDrop = w.time + 2.3
+    const { x, y } = w.hero
+    const pipe = it.runs.find((run) => x >= run.left && x < run.right)
+    if (pipe) w.noise('rain', x, pipe.y, { pitch: 0.57, volume: y <= pipe.y ? 0.37 : 0.22 })
+  },
   paint(it, { d, ctx }, w, t) {
     const middle = -ctx.getTransform().e + ctx.canvas.width / 2
     const far = ctx.canvas.width / 2 + 20
