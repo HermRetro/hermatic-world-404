@@ -3,8 +3,8 @@ import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/deadair/index.js'
 import { behind } from '../../src/lands/deadair/behind.js'
-import { channelOf, developed, slip, stands, tune } from '../../src/lands/deadair/channels.js'
-import { cut } from '../../src/lands/deadair/look/screen.js'
+import { channelOf, developed, leaving, slip, stands, tune } from '../../src/lands/deadair/channels.js'
+import { cut, noise } from '../../src/lands/deadair/look/screen.js'
 import { calmAt } from '../../src/lands/deadair/places.js'
 import { check } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
@@ -268,6 +268,26 @@ const guarded = {
   'cloud nine': [[97, 45], 'the birds, while she is on the gangway'],
 }
 const all = ['umbrella', 'cable', 'handheld']
+
+test('On her way home on the piece of the moon she sees the mountain and the sky over it', () => {
+  const { h, land, w, run } = open('deadair', at(83, 16))
+  w.set(land, 'rail', true)
+  run('', 30)
+  run('right', 10)
+  run('use', 2)
+  assert.ok(
+    run('', 400, () => h.y < land.top - 30),
+    'she never came out over the roof',
+  )
+  assert.ok(leaving(land, w))
+  assert.equal(stands(land, w), false)
+  run('', 60)
+  assert.equal(land.state.away, 1)
+  // From above the snow ends before the land does, and there is some of it on the mountain.
+  const [snow] = noise({ land, w, ox: h.x - 320, oy: h.y - 180, W: 640, H: 360 })
+  assert.ok(snow.clear.filter((one) => 'left' in one).length <= 8)
+  assert.ok(snow.clear.some((one) => one.name === 'sky'))
+})
 
 test('With nothing in her hands she comes to what is open, and to nothing else', () => {
   const found = ways(entrance)

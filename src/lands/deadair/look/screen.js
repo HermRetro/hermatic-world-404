@@ -1,6 +1,6 @@
 import { snow } from '../../kit/screen/effects.js'
-import { channelOf, stands, sweep } from '../channels.js'
-import { calm, fray } from '../places.js'
+import { channelOf, leaving, stands, sweep } from '../channels.js'
+import { aloft, calm, fray, open } from '../places.js'
 
 // The noise itself. The noise of the ground stays with the ground, the noise of the air drifts against the way
 // she goes, so shapes stand out while she walks. When she stands there is only air, and what lives in it.
@@ -54,7 +54,7 @@ export function noise(scene) {
       stays: w.reduced ? 1 : state.tuned,
       drift: still ? [0, 0] : [away(hero.vx), away(hero.vy)],
       written: w.reduced ? 1 : Math.min(1, (w.time - state.turned) / sweep),
-      clear: [...calm, ...circles(scene)],
+      clear: [...(leaving(land, w) ? [...aloft, ...open] : calm), ...circles(scene)],
     }),
   ]
 }

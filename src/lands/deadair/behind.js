@@ -5,7 +5,8 @@ import { curtain, moors, night, street, weather } from './look/far.js'
 // for whoever brings life. Whoever lives there wears the two tones of the snow, see kit/screen/alive.js.
 const on = (channel) => (w) => {
   const land = w.lands.get('deadair')
-  return Number(!!land && channelOf(land.state) === channel)
+  // Over the summit she sees the sky everybody has.
+  return land && channelOf(land.state) === channel ? 1 - (land.state.away ?? 0) : 0
 }
 // Where her feet are in the hall.
 const floor = -2300

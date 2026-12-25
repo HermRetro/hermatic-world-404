@@ -10,6 +10,7 @@ import {
   stairs,
   stars,
 } from './look/fixtures.js'
+import { summit } from './look/summit.js'
 import { develop } from './look/develop.js'
 import { materials } from './look/materials.js'
 import { numeral, step } from './look/numerals.js'
@@ -23,6 +24,7 @@ const lamps = [4, 22, 40, 64, 84].map((row) => [xOf(140), yOf(row)])
 function life(ctx, scene) {
   const { ox, oy, W, H, w } = scene
   develop(ctx, scene)
+  summit(ctx, scene)
   for (const [x, y] of lamps) {
     if (x < ox - 90 || x > ox + W + 90 || y < oy - 90 || y > oy + H + 90) continue
     ctx.fillStyle = '#c57351'

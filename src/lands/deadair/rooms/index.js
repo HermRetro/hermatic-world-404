@@ -42,4 +42,52 @@ const slope = Array.from({ length: 5 }, (_, n) => ({
   }),
 }))
 
-export const rooms = [moon, deck, spot, aerials, hall, interval, duct, snow, standby, ...rock, ...slope]
+// The top of the mountain: `[last column, how many rows of sky lie over it]`. The mast stands on its summit.
+const skyline = [
+  [40, 0],
+  [47, 3],
+  [55, 2],
+  [62, 1],
+  [70, 2],
+  [77, 1],
+  [81, 0],
+  [92, 2],
+  [97, 1],
+  [106, 2],
+  [115, 1],
+  [124, 2],
+  [133, 1],
+  [146, 0],
+  [156, 1],
+]
+/** The same room with the sky over it instead of a straight upper edge. */
+function crowned(room) {
+  const under = (map) =>
+    map.map((row, r) =>
+      [...row]
+        .map((sign, i) => {
+          const [, sky] = skyline.find(([last]) => last >= room.at[0] * 40 + i) ?? [0, 0]
+          return r < sky && sign === '#' ? ':' : sign
+        })
+        .join(''),
+    )
+  const pages = Object.entries(room.pages ?? {}).map(([name, [page]]) => [
+    name,
+    [{ ...page, map: under(page.map) }],
+  ])
+  return { ...room, map: under(room.map), ...(pages.length ? { pages: Object.fromEntries(pages) } : {}) }
+}
+
+export const rooms = [
+  crowned(moon),
+  crowned(deck),
+  spot,
+  aerials,
+  hall,
+  interval,
+  duct,
+  snow,
+  standby,
+  ...rock.map((room) => (room.at[1] ? room : crowned(room))),
+  ...slope,
+]

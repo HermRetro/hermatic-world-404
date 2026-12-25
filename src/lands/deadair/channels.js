@@ -46,6 +46,12 @@ export function slip(land, w, up) {
   show(land, w)
 }
 
+/** Whether she is on her way home on the piece of the moon. */
+export function leaving(land, w) {
+  const moon = land.things.find((one) => one.name === 'big')
+  return !!moon?.trip && w.hero.ride === moon.trip
+}
+
 const inside = ({ left, top, right, bottom }, { x, y }) =>
   x > left - 32 && x < right + 32 && y > top - 64 && y < bottom + 64
 
@@ -58,8 +64,10 @@ export function step(land, w, dt) {
     if (state.knob !== 1 || state.slip) Object.assign(state, { knob: 1, slip: 0 })
     return
   }
-  // Whatever carries her does the walking itself: then she stands.
-  if (!h.ride && Math.max(Math.abs(h.vx), Math.abs(h.vy)) > slow) state.moved = w.time
+  // Whatever carries her does the walking itself: then she stands. But she goes home over the whole mountain.
+  const away = leaving(land, w)
+  state.away = Math.max(0, Math.min(1, (state.away ?? 0) + (away ? dt : -dt)))
+  if (away || (!h.ride && Math.max(Math.abs(h.vx), Math.abs(h.vy)) > slow)) state.moved = w.time
   const up = developed(land, w) ? dt / comes : -dt / goes
   state.tuned = Math.max(0, Math.min(1, state.tuned + up))
 }

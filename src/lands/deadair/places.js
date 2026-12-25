@@ -28,6 +28,20 @@ export const calm = [
   plot('below', 30, 98, 172, 112),
 ]
 
+// Over the summit and past the flank the land ends too. Only whoever leaves on the piece of the moon sees it from
+// there, and only then does the snow fray out against the sky.
+const [high, far] = [-60, 260]
+export const open = [
+  plot('sky', -20, high, 134, 2),
+  plot('summit', 130, high, 160, 1),
+  plot('slope', 158, high, far, 5),
+  plot('foot', 172, high, far, 26),
+  plot('side', 184, high, far, 62),
+  plot('beyond', 196, high, far, 160),
+]
+/** The calm places one can see from up there. */
+export const aloft = calm.filter(({ name }) => name === 'mast' || name === 'sol')
+
 const within = (one, x, y, edge = 0) =>
   x > one.left + edge && x < one.right - edge && y > one.top + edge && y < one.bottom - edge
 

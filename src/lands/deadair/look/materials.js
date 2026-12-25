@@ -114,9 +114,14 @@ const floorboards = timber({
   deep: '#2c1a38',
   fade: 26,
 })
+// A floor is only so thick. Behind its boards the rock goes on, with its cables and all.
+const thick = 26
 const calmIron = {
   soft: false,
-  tone: (x, y, up, down, across) => (mastWall(x) ? lattice : floorboards).tone(x, y, up, down, across),
+  tone(x, y, up, down, across) {
+    const material = mastWall(x) ? lattice : Math.min(up, down, across) < thick ? floorboards : cellar
+    return material.tone(x, y, up, down, across)
+  },
 }
 
 const house = edged(
