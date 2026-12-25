@@ -9,7 +9,8 @@ const guarded = {
   'the First Six': [130, 13, 'the Arrow asleep, or the umbrella from shelf b'],
   'the hanging step': [78, 25, 'the Arrow, or the address'],
   'the Site Map': [30, 25, 'the address'],
-  'the shelf of the Window': [155, 29, 'the Arrow, or the pile of dictionaries'],
+  // The house takes up the whole of it, so this is its roof.
+  'the shelf of the Window': [155, 23, 'the Arrow, or the umbrella'],
   'the ledge of the second field': [196, 30, 'a word'],
   'the Reading Room': [203, 40, 'the hillside'],
   "Nobody's Room": [33, 75, 'the counter at nought'],
