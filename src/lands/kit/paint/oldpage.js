@@ -213,21 +213,48 @@ export function oldPage() {
       .sort((a, b) => layer(a) - layer(b))
   }
 
-  function moving(ctx, w, view, t) {
+  /** Whatever is painted in colours, sorted into the four tones and ready on `sheet`. */
+  function seen({ x, y }, paint) {
     glass ??= canvas(screen.w, screen.h).getContext('2d', { willReadFrequently: true })
     sheet ??= canvas(screen.w, screen.h).getContext('2d')
-    const { x, y } = view
     glass.clearRect(0, 0, screen.w, screen.h)
     glass.save()
     glass.translate(-x, -y)
-    const b = brush(glass)
-    const all = company(w, view)
-    for (const it of all) it.kind.paint?.(it, b, w, t)
-    for (const it of all) it.kind.over?.(it, b, w, t)
-    for (const it of all) it.kind.near?.(it, b, w, t)
-    w.bits.paint(b)
+    paint(brush(glass))
     glass.restore()
     grade(glass, x, y, sheet)
+  }
+
+  // What a land had behind its open squares then: before the clouds, and only where the sky is.
+  function distance(ctx, w, view, land, areas, t) {
+    if (!land.look.former) return
+    const { x, y } = view
+    seen(view, (b) => land.look.former(b, { ...view, world: w, land, t }))
+    for (const { name, rect } of areas)
+      squares(
+        land,
+        name,
+        rect,
+      )(air, (u, v) => {
+        const [left, top] = [Math.max(u, x), Math.max(v, y)]
+        const [wide, tall] = [
+          Math.min(u + size, x + view.w) - left,
+          Math.min(v + size, y + view.h) - top,
+        ]
+        if (wide > 0 && tall > 0)
+          ctx.drawImage(sheet.canvas, left - x, top - y, wide, tall, left, top, wide, tall)
+      })
+  }
+
+  function moving(ctx, w, view, t) {
+    const { x, y } = view
+    const all = company(w, view)
+    seen(view, (b) => {
+      for (const it of all) it.kind.paint?.(it, b, w, t)
+      for (const it of all) it.kind.over?.(it, b, w, t)
+      for (const it of all) it.kind.near?.(it, b, w, t)
+      w.bits.paint(b)
+    })
     if (!w.reduced) linger(ctx, view)
     ctx.drawImage(sheet.canvas, x, y)
   }
@@ -274,7 +301,7 @@ export function oldPage() {
         if (land.sheet)
           for (const part of shown(w, land, x, y, view.w, view.h)) parts.push({ land, ...part })
       const drift = Math.floor(x * 0.5)
-      for (const { land, name, rect } of parts) {
+      for (const { land, name, rect } of parts)
         squares(
           land,
           name,
@@ -291,13 +318,22 @@ export function oldPage() {
             mod(v - Math.floor(y * 0.6), heaven.h),
           ),
         )
+      for (const land of new Set(parts.map((part) => part.land)))
+        distance(
+          ctx,
+          w,
+          view,
+          land,
+          parts.filter((part) => part.land === land),
+          t,
+        )
+      for (const { land, name, rect } of parts)
         cellsIn(land, rect, cell, (u, v) => {
           const entry = cellAt(land, name, u, v)
           // The screen is dark where it is still coming on.
           goOn(entry)
           if (entry.image) lay(ctx, entry.image, u, v, cell, rect)
         })
-      }
       moving(ctx, w, view, t)
       for (const { land, name, rect } of parts)
         squares(
