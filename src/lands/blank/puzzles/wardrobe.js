@@ -8,7 +8,7 @@ import { isInside, itsFront, onceOpen, sideOfIt, wardrobe } from '../parts/wardr
 export const theWardrobe = [
   at(34, 55, wardrobe({ id: 'wardrobe', dx: -8 })),
   // Where the page of today hangs, on the old one.
-  at(33, 53, onceOpen({ era: 'then', dx: 14 })),
+  at(33, 53, onceOpen({ era: 'then', free: true, dx: 14 })),
   at(33, 53, page({ id: 'page:crayon-8', pinned: true, dx: 14, when: (w, it) => isInside(it) })),
   at(32, 55, heightMarks({ id: 'last-mark', from: 12, to: 12, last: 13, era: 'now' })),
   at(34, 55, itsFront({ era: 'now', dx: -8 })),

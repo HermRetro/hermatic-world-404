@@ -22,11 +22,14 @@ const arm = (d, x, y, way, long) => {
   d(wood[3], x + way * long, y - 3, 1, 3)
 }
 
+/** So far below the level of the Hooks it goes down: it stands where the slope already falls away. */
+export const deep = 20
+
 /** The bare post, with a pale patch where something small once hung for a long time. */
-export const post = still(64, 60, ({ d }) => {
-  d(wood[0], 28, 4, 8, 56)
-  d(wood[1], 29, 5, 6, 55)
-  d(wood[2], 29, 5, 2, 55)
+export const post = still(64, 60 + deep, ({ d }) => {
+  d(wood[0], 28, 4, 8, 56 + deep)
+  d(wood[1], 29, 5, 6, 55 + deep)
+  d(wood[2], 29, 5, 2, 55 + deep)
   d(wood[0], 26, 2, 12, 5)
   d(wood[2], 27, 3, 10, 2)
   d(wood[3], 27, 3, 10, 1)
