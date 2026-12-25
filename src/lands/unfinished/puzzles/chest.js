@@ -13,7 +13,7 @@ const drawnPapers = papersOf(papers, drawings)
 
 export const chest = [
   at(60, 53, mouse({ id: 'mouse' })),
-  at(60, 52, writing({ text: signs.mouse, dx: -22, dy: 2, width: 80 })),
+  at(60, 52, writing({ text: signs.mouse, dx: -7, dy: 4, width: 44 })),
   at(58, 53, jugs({ id: 'jugs', dy: -10, ...drawnPapers.jugs })),
   at(
     54,
