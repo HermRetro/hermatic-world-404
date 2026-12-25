@@ -1,5 +1,18 @@
 // Doors, engines and whatever turns.
-import { hit, grit, breath, tone, metal, row, click, squeak, hinge, rattle, hz } from './shapes.js'
+import {
+  hit,
+  grit,
+  breath,
+  tone,
+  metal,
+  row,
+  click,
+  squeak,
+  hinge,
+  rattle,
+  bubbles,
+  hz,
+} from './shapes.js'
 
 export const machines = {
   voices: {
@@ -62,6 +75,42 @@ export const machines = {
       hit(150, 0.09, 0.05, { delay: 0.05 }),
     ],
     close: () => [breath(1100, 0.2, 0.035, { to: 480 }), hit(140, 0.1, 0.055, { delay: 0.12 })],
+    joint: () => [
+      ...row(2, 0.13, (i) => [
+        hit(132 - i * 12, 0.07, 0.07, { wave: 'triangle' }),
+        grit(1100, 0.03, 0.04),
+      ]),
+    ],
+    kettle: ({ r }) => [
+      breath(1500, 1.1, 0.024, { to: 2300, attack: 0.5 }),
+      ...bubbles({ r }, 5, 0.17, 240, 0.024),
+      { hz: 1180, to: 1320, duration: 0.7, gain: 0.006, attack: 0.4, delay: 0.4 },
+    ],
+    puff: () => [
+      breath(1900, 0.32, 0.045, { attack: 0.02, to: 900 }),
+      hit(150, 0.09, 0.035, { to: 90 }),
+    ],
+    typewriter: ({ r }) =>
+      row(3, 0.13 + r() * 0.04, () => [
+        grit(2300, 0.018, 0.045, { band: 3 }),
+        hit(320 + r() * 60, 0.03, 0.03, { wave: 'triangle' }),
+      ]),
+    stamp: () => [hit(128, 0.12, 0.09, { to: 70 }), grit(1300, 0.03, 0.045), click(700, 0.03)],
+    punch: () => [grit(1900, 0.02, 0.055, { band: 3 }), hit(240, 0.05, 0.06, { wave: 'triangle' })],
+    sewing: () => row(8, 0.065, (i) => grit(i % 2 ? 1500 : 2100, 0.02, 0.032, { band: 3 })),
+    // A board of flaps turns over to something else.
+    flaps: ({ r }) =>
+      row(9, 0.05, (i) => [
+        grit(1500 + r() * 700, 0.022, 0.045 - i * 0.003, { band: 2.4 }),
+        hit(330, 0.02, 0.018, { wave: 'triangle' }),
+      ]),
+    // The same far away over the fields: wheels on joints, and one long call.
+    'far-train': (note) => [
+      breath(170, 3.4, 0.05, { to: 150 }),
+      ...row(6, 0.5, () => hit(92, 0.09, 0.03, { delay: note.r() * 0.02 })),
+      tone(66, 1.5, 0.016, { delay: 0.7, attack: 0.3, wave: 'triangle', cutoff: 700 }),
+      tone(71, 1.5, 0.012, { delay: 0.7, attack: 0.35, wave: 'triangle', cutoff: 700 }),
+    ],
   },
   loud: {
     door: 2,
@@ -83,6 +132,15 @@ export const machines = {
     fuse: 5,
     open: 1.2,
     close: 2,
+    joint: 2,
+    kettle: 2,
+    puff: 1.3,
+    typewriter: 3,
+    stamp: 1.6,
+    punch: 2.2,
+    sewing: 3,
+    flaps: 2.6,
+    'far-train': 1.6,
   },
   same: {
     door: 'hatch lid drawer cupboard trapdoor',
@@ -101,5 +159,13 @@ export const machines = {
     slide: 'move moving block sliding',
     open: 'opens unfold reveal appear',
     close: 'closes shut fold vanish disappear',
+    joint: 'points sleepers rail-joint',
+    kettle: 'teapot samovar simmer',
+    puff: 'chuff pff',
+    typewriter: 'typing keyboard typewrite',
+    stamp: 'postmark seal',
+    punch: 'ticket-punch puncher',
+    sewing: 'sew loom',
+    flaps: 'timetable departures board-flap',
   },
 }

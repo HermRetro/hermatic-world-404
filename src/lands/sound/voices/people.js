@@ -1,5 +1,5 @@
 // Somebody is there: voices, breath and steps.
-import { hit, grit, breath, tone, row, tune, squeak, keyOf, hz } from './shapes.js'
+import { hit, grit, breath, tone, row, tune, click, squeak, keyOf, hz } from './shapes.js'
 
 export const people = {
   voices: {
@@ -45,6 +45,23 @@ export const people = {
     ],
     jump: () => [{ wave: 'triangle', hz: 247, to: 440, gain: 0.05, duration: 0.14 }],
     land: () => [hit(96, 0.12, 0.075, { to: 52 }), grit(560, 0.09, 0.045)],
+    // Something large breathes in, and after a while out.
+    'great-breath': () => [
+      breath(300, 2.6, 0.06, { to: 520, attack: 1.4 }),
+      breath(420, 3, 0.055, { to: 210, attack: 0.6, delay: 3 }),
+    ],
+    inhale: () => [breath(700, 0.7, 0.03, { to: 1300, attack: 0.5 })],
+    applause: ({ r }) =>
+      row(14, 0.05, () => grit(1100 + r() * 900, 0.03, 0.02 + r() * 0.03, { band: 1.2 })),
+    clap: () => [grit(1300, 0.04, 0.07, { band: 1.2 }), hit(320, 0.03, 0.03, { wave: 'triangle' })],
+    sneeze: () => [
+      breath(1200, 0.3, 0.03, { to: 1700, attack: 0.24 }),
+      breath(2300, 0.22, 0.06, { to: 900, attack: 0.01, delay: 0.34 }),
+      squeak(520, 300, 0.12, 0.04, { delay: 0.34, cutoff: 1500 }),
+    ],
+    cough: () =>
+      row(2, 0.24, () => [grit(620, 0.1, 0.055), hit(190, 0.08, 0.05, { wave: 'triangle', to: 130 })]),
+    kiss: () => [squeak(900, 1500, 0.05, 0.03), click(1500, 0.02)],
   },
   loud: {
     talk: 2.1,
@@ -58,6 +75,13 @@ export const people = {
     whistle: 0.7,
     jump: 2,
     land: 1.9,
+    'great-breath': 1.2,
+    inhale: 1.4,
+    applause: 2.4,
+    clap: 1.8,
+    sneeze: 1.1,
+    cough: 1.8,
+    kiss: 1.6,
   },
   same: {
     talk: 'say speak voice mumble murmur chat',
@@ -66,5 +90,12 @@ export const people = {
     giggle: 'laugh chuckle snicker',
     sigh: 'breathe breath yawn',
     steps: 'footsteps walking walk',
+    'great-breath': 'sleeper-breath earth-breath',
+    inhale: 'gasp',
+    applause: 'clapping cheer',
+    clap: 'handclap',
+    sneeze: 'atchoo sniff',
+    cough: 'ahem throat',
+    kiss: 'smooch',
   },
 }

@@ -107,7 +107,7 @@ const floors = {
       hz: hz(root + up),
       wave: 'sawtooth',
       cutoff: 420,
-      gain: [0.03, 0.02, 0.016][i],
+      gain: [0.045, 0.03, 0.024][i],
       attack: 1.1,
       duration: lasting(11, eighth),
       pan: [0, -0.4, 0.4][i],

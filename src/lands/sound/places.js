@@ -243,7 +243,7 @@ export const places = {
   unfinished: {
     tune: [0, 1, 2, 3],
     lead: { ...plucked, shift: 0 },
-    second: { ...piano, shift: -5, late: 0, soft: 0.5, every: 4 },
+    second: { ...piano, shift: -5, late: 0, soft: 0.7, every: 2 },
     floor: null,
     beat: [[pencil, 'x..x..x.']],
     run: [0, 7, 12, 19],

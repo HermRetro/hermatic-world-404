@@ -1,5 +1,5 @@
 // What things are made of, and what happens to them.
-import { hit, grit, breath, metal, row, hinge, rattle, keyOf, hz } from './shapes.js'
+import { hit, grit, breath, tone, metal, row, hinge, rattle, keyOf, hz } from './shapes.js'
 
 export const stuff = {
   voices: {
@@ -61,6 +61,44 @@ export const stuff = {
         hit(236 - i * 14, 0.09, 0.07, { wave: 'triangle' }),
         grit(900, 0.035, 0.045, { band: 3 }),
       ]),
+    // Something heavy meets felt, and a slab leaves its bed.
+    muffled: () => [hit(92, 0.22, 0.1, { to: 54 }), grit(260, 0.12, 0.05)],
+    loosen: () => [
+      grit(900, 0.05, 0.04, { band: 2 }),
+      breath(210, 0.5, 0.07, { to: 260, attack: 0.05 }),
+      hit(74, 0.25, 0.06, { to: 62, delay: 0.05 }),
+    ],
+    porcelain: ({ r }) =>
+      row(2, 0.05 + r() * 0.03, () => metal(88 + Math.floor(r() * 3) * 2, 0.16, 0.03, [1, 1.9, 2.7])),
+    spoon: () => [
+      ...metal(91, 0.22, 0.03, [1, 2.2]),
+      ...metal(88, 0.3, 0.022, [1, 2.2]).map((one) => ({ ...one, delay: 0.13 })),
+    ],
+    cards: ({ r }) => row(9, 0.032, (i) => grit(2300 + r() * 900, 0.022, 0.02 + 0.002 * i, { band: 2 })),
+    chalk: ({ r }) => [
+      breath(2700, 0.2, 0.022, { band: 3 }),
+      grit(1500 + r() * 300, 0.03, 0.04, { band: 3 }),
+    ],
+    pencil: ({ r }) => row(3, 0.1, () => breath(3300 + r() * 700, 0.08, 0.018, { band: 2.4 })),
+    scissors: () =>
+      row(2, 0.16, () => [
+        breath(3600, 0.07, 0.02, { band: 2.4 }),
+        ...metal(93, 0.05, 0.014, [1, 1.7]).map((one) => ({ ...one, delay: 0.07 })),
+      ]),
+    // Wood under more than it likes: a bough, a deck, the ribs of a ship.
+    bough: (note) => hinge(note, 82, 11, 0.04, 480),
+    hull: (note) => [
+      ...hinge(note, 52, 13, 0.05, 300),
+      { hz: 98, to: 84, duration: 0.9, gain: 0.03, attack: 0.3 },
+    ],
+    halyard: ({ r }) =>
+      row(2 + Math.floor(r() * 2), 0.21, () => metal(81, 0.14, 0.03, [1, 2.76]).slice(0, 2)),
+    // Wind in a wire: it speaks slowly and lets go slowly.
+    wires: ({ n, long = 2.4 }) => [
+      tone(keyOf(n - 5), long, 0.034, { attack: long * 0.4 }),
+      tone(keyOf(n - 5) + 12, long * 0.8, 0.014, { attack: long * 0.4, delay: 0.1 }),
+    ],
+    thread: ({ n }) => [hit(hz(keyOf(n + 5)), 0.3, 0.035, { wave: 'triangle', to: hz(keyOf(n + 5)) })],
   },
   loud: {
     thud: 1.5,
@@ -89,6 +127,19 @@ export const stuff = {
     clack: 3,
     settle: 2.8,
     knock: 2.2,
+    muffled: 1.4,
+    loosen: 1.2,
+    porcelain: 1.6,
+    spoon: 1.2,
+    cards: 3.5,
+    chalk: 2.4,
+    pencil: 3,
+    scissors: 2.4,
+    bough: 4,
+    hull: 3,
+    halyard: 1.6,
+    wires: 1.2,
+    thread: 1.5,
   },
   same: {
     thud: 'thump bump impact fall slam stomp stamp boulder crate crash heavy',
@@ -101,7 +152,7 @@ export const stuff = {
     slab: 'grind grinding shift monument wall',
     rubble: 'collapse rockfall debris avalanche',
     iron: 'metal clang pipe anvil rail steel tin bucket pot',
-    brass: 'cup kettle dial globe valve',
+    brass: 'cup dial globe valve',
     chain: 'chains shackle anchor keys key',
     coin: 'money gold penny',
     glass: 'bottle jar window lens',
@@ -114,5 +165,18 @@ export const stuff = {
     spring: 'bounce boing trampoline sproing',
     creak: 'groan strain hinge squeal sway swing',
     knock: 'tap rap hammer pick',
+    muffled: 'felt cushion pillow muffle padded',
+    loosen: 'unstick',
+    porcelain: 'plates dishes crockery teacup china saucer plate-clink',
+    spoon: 'fork knife cutlery',
+    cards: 'shuffle deck',
+    chalk: 'draw blackboard',
+    pencil: 'sketch scribble write pen',
+    scissors: 'cut snip shears',
+    bough: 'bend timber',
+    hull: 'keel ribs ship-creak',
+    halyard: 'mast rigging tackle',
+    wires: 'aeolian',
+    thread: 'yarn needle stitch',
   },
 }

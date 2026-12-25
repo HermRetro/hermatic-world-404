@@ -1,5 +1,5 @@
 // Water, fire, air and ice.
-import { hit, grit, breath, metal, row, bubbles } from './shapes.js'
+import { hit, grit, breath, metal, row, squeak, bubbles, keyOf, hz } from './shapes.js'
 
 export const weather = {
   voices: {
@@ -40,6 +40,20 @@ export const weather = {
       hit(58, 0.8, 0.09, { to: 36 }),
       breath(300, 1.2, 0.03, { delay: 0.2 }),
     ],
+    // Ice under weight, long before it breaks.
+    'ice-creak': ({ r }) => [
+      squeak(1900, 700, 0.34, 0.016, { cutoff: 3200 }),
+      ...row(3, 0.08 + r() * 0.04, () => grit(2400 + r() * 800, 0.03, 0.03, { band: 3 })),
+      hit(70, 0.5, 0.04, { to: 44, delay: 0.1 }),
+    ],
+    lapping: ({ r }) =>
+      row(2, 0.5 + r() * 0.2, () => breath(620 + r() * 200, 0.42, 0.034, { to: 380, attack: 0.12 })),
+    plip: ({ n }) => [
+      { hz: hz(keyOf(n + 5)), to: hz(keyOf(n + 7)), duration: 0.09, gain: 0.05, attack: 0.003 },
+    ],
+    rain: ({ r }) =>
+      row(8, 0.05, () => grit(2600 + r() * 2200, 0.025, 0.014 + r() * 0.016, { band: 1.6 })),
+    sand: () => [breath(2900, 0.9, 0.022, { band: 0.6 }), breath(1300, 0.7, 0.014)],
   },
   loud: {
     splash: 1.7,
@@ -54,12 +68,17 @@ export const weather = {
     whoosh: 0.7,
     ice: 1.2,
     thunder: 1.8,
+    'ice-creak': 1.8,
+    lapping: 1.4,
+    plip: 1,
+    rain: 3,
+    sand: 1.4,
   },
   same: {
     splash: 'plunge dive splosh',
-    water: 'stream brook flow river tide wave waves lap flood',
+    water: 'stream brook flow river tide wave waves flood',
     drip: 'trickle droplet leak dew',
-    pour: 'fill spill waterfall fountain sluice drain rain',
+    pour: 'fill spill waterfall fountain sluice drain',
     bubble: 'bubbles gurgle blub boil brew',
     swim: 'paddle row stroke',
     fire: 'burn crackle ember campfire',
@@ -70,5 +89,10 @@ export const weather = {
     whoosh: 'leap swoosh swish dash fly glide warp teleport',
     ice: 'icicle freeze frozen frost',
     thunder: 'lightning storm rumble quake tremor',
+    'ice-creak': 'ice-crack crackling-ice',
+    lapping: 'lap shore ripple',
+    plip: 'plop drop-ring',
+    rain: 'patter drizzle',
+    sand: 'hourglass trickling grain',
   },
 }

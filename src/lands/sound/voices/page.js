@@ -24,6 +24,21 @@ export const page = {
       tone(keyOf(n + 3), 0.09, 0.03, { wave: 'square', cutoff: 1700 }),
       tone(keyOf(n + 3), 0.09, 0.022, { wave: 'square', cutoff: 1200, delay: 0.11 }),
     ],
+    // A set far away, between two stations, as soft as rain on felt.
+    'radio-far': ({ r, n }) => [
+      breath(1500, 1, 0.02, { band: 0.6 }),
+      ...row(3, 0.22, () =>
+        tone(keyOf(n + Math.floor(r() * 4)), 0.18, 0.01, {
+          wave: 'triangle',
+          cutoff: 1300,
+          attack: 0.05,
+        }),
+      ),
+    ],
+    tuning: () => [
+      { hz: 420, to: 1150, duration: 0.5, gain: 0.014, attack: 0.1 },
+      breath(1700, 0.55, 0.024, { to: 2500, band: 0.9 }),
+    ],
   },
   loud: {
     static: 2.1,
@@ -31,6 +46,8 @@ export const page = {
     tear: 2.2,
     hop: 1.7,
     roll: 2.7,
+    'radio-far': 2.2,
+    tuning: 1.6,
   },
   same: {
     static: 'noise snow radio channel crackling',
@@ -39,5 +56,7 @@ export const page = {
     hop: 'crumb loose',
     roll: 'tumble',
     copy: 'paste duplicate',
+    'radio-far': 'far-radio wireless',
+    tuning: 'tune-in dial-turn',
   },
 }

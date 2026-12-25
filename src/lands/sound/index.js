@@ -3,6 +3,7 @@ import { speed } from '@hermretro/hermatic-engine/physics/collision'
 import { colOf, rowOf } from '../kit/tiles.js'
 import { airAround } from './air.js'
 import { feet } from './feet.js'
+import { sustain } from './held.js'
 import { arrive, roomAround } from './hearing.js'
 import { audible, output } from './output.js'
 import { calm, moods } from './mood.js'
@@ -39,6 +40,7 @@ export function landSound({ sound, context }) {
   const out = output(sound, context)
   const score = band()
   const mood = moods()
+  const held = sustain(out)
   let seed = 4041
   const r = () => {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
@@ -184,6 +186,7 @@ export function landSound({ sound, context }) {
       const here = w.lands.get(g.land)
       const place = here ? placeOf(here.def) : (stage.place ?? placeOf({ id: 'between' }))
       time += dt
+      out.step?.(dt)
       if (g.land !== land) {
         // The first look at a land that no save remembers.
         if (land === null) sky = 1
@@ -242,6 +245,7 @@ export function landSound({ sound, context }) {
         effects: mix.effects,
       })
       headphones(w)
+      held(w, h, silent ? 0.04 : 1)
       const noises = listen(w, h, event)
       if (event && Object.hasOwn(voices, event)) gesture(h, event, noises)
       walk(w, h, place.steps, { ...weather, sky })
@@ -250,11 +254,13 @@ export function landSound({ sound, context }) {
     beside(g, dt, event) {
       const w = g.wild
       time += dt
+      out.step?.(dt)
       land = null
       look(w, g.hero, dt)
       sky = near(sky, room.sky, dt, 0.8)
-      if (!w.noises.length && !gestures.has(event)) return
+      if (!w.noises.length && !w.held.size && !gestures.has(event)) return held(w, g.hero)
       levels(w, room.size)
+      held(w, g.hero)
       const noises = listen(w, g.hero, event)
       if (gestures.has(event)) gesture(g.hero, event, noises)
     },

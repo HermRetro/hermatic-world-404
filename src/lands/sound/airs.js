@@ -19,6 +19,8 @@ export const airs = {
       ['chew', 23, 0.4],
       ['behind:snore', 19, 0.8],
       ['rubble', 37, 0.25],
+      ['kettle', 31, 0.4],
+      ['behind:great-breath', 16, 0.5],
     ],
   },
   den: {
@@ -48,6 +50,7 @@ export const airs = {
       ['bubble', 13, 0.6],
       ['behind:pump', 7, 0.8],
       ['behind:iron', 31, 0.6],
+      ['lapping', 6.3, 0.4],
     ],
   },
   pipes: {
@@ -101,6 +104,7 @@ export const airs = {
       ['steam', 13, 0.4],
       ['behind:drum', 2.927, 0.7],
       ['ratchet', 17, 0.35],
+      ['kettle', 37, 0.35],
     ],
   },
   treetops: {
@@ -113,6 +117,10 @@ export const airs = {
       ['owl', 14, 0.7, 'night'],
       ['cricket', 2.6, 0.7, 'night'],
       ['creak', 17, 0.3],
+      ['bough', 19, 0.35],
+      ['pigeon', 23, 0.4, 'day'],
+      ['cuckoo', 67, 0.4, 'day'],
+      ['lark', 31, 0.3, 'day'],
     ],
   },
   reeds: {
@@ -125,6 +133,8 @@ export const airs = {
       ['heron', 43, 0.5],
       ['bubble', 11, 0.5],
       ['behind:horn', 59, 0.7],
+      ['duck', 37, 0.4, 'day'],
+      ['rain', 1.7, 0.35, 'rain'],
     ],
   },
   rigging: {
@@ -136,6 +146,11 @@ export const airs = {
       ['iron', 21, 0.25],
       ['behind:bell', 37, 0.7],
       ['twang', 27, 0.3],
+      ['halyard', 3.7, 0.35],
+      ['wires', 15, 0.4],
+      ['puffin', 23, 0.45],
+      ['lapping', 5.9, 0.5],
+      ['hull', 29, 0.35],
     ],
   },
   cliff: {
@@ -146,6 +161,8 @@ export const airs = {
       ['rubble', 19, 0.35],
       ['behind:water', 7, 0.8],
       ['behind:thunder', 71, 0.6],
+      ['behind:great-breath', 9, 0.7],
+      ['wires', 21, 0.35],
     ],
   },
   carriage: {
@@ -156,6 +173,9 @@ export const airs = {
       ['glass', 13, 0.25],
       ['behind:snore', 17, 0.8],
       ['behind:whistle', 53, 0.9],
+      ['joint', 5.3, 0.7],
+      ['porcelain', 19, 0.25],
+      ['rain', 1.1, 0.4, 'rain'],
     ],
   },
   station: {
@@ -165,6 +185,8 @@ export const airs = {
       ['tick', 1, 0.3],
       ['paper', 17, 0.5],
       ['behind:whistle', 41, 0.9],
+      ['flaps', 29, 0.4],
+      ['behind:far-train', 47, 0.8],
     ],
   },
   heap: {
@@ -175,6 +197,7 @@ export const airs = {
       ['coin', 19, 0.3],
       ['behind:rubble', 13, 0.8],
       ['copy', 23, 0.3],
+      ['behind:hull', 23, 0.7],
     ],
   },
   drawing: {
@@ -183,6 +206,8 @@ export const airs = {
       ['paper', 7.3, 0.6],
       ['scrape', 13, 0.3],
       ['behind:sigh', 29, 0.8],
+      ['pencil', 5.3, 0.5],
+      ['scissors', 31, 0.25],
     ],
   },
   fog: {
@@ -191,6 +216,7 @@ export const airs = {
       ['frog', 5.85, 0.6],
       ['behind:steps', 11.7, 1],
       ['behind:owl', 23.4, 0.9],
+      ['snail', 27, 0.3],
     ],
   },
   halt: { hum: [50, 0.02], small: [['behind:tick', 4, 0.9]] },
@@ -201,16 +227,28 @@ export const airs = {
       ['bubble', 5, 0.7],
       ['behind:giant', 31, 0.8],
       ['behind:bell', 23, 0.8],
+      ['lapping', 4.3, 0.6],
+      ['plip', 3.1, 0.5],
+      ['behind:giggle', 29, 0.5],
     ],
   },
   // The hum of a set that is on with nothing to show.
-  dead: { breath: [2600, 0.4, 0.006], hum: [45, 0.03], small: [['static', 9, 0.4]], music: 0.5 },
+  dead: {
+    breath: [2600, 0.4, 0.006],
+    hum: [45, 0.03],
+    small: [
+      ['static', 9, 0.4],
+      ['radio-far', 17, 0.35],
+    ],
+    music: 0.5,
+  },
   coarse: {
     breath: [500, 3, 0.016],
     small: [
       ['step square', 3, 0.3],
       ['hop', 11, 0.3],
       ['behind:glitch', 19, 0.6],
+      ['cards', 23, 0.3],
     ],
   },
   between: {
@@ -220,6 +258,10 @@ export const airs = {
       ['tear', 17, 0.25],
       ['behind:knock', 13, 1],
       ['drip', 7, 0.5],
+      ['paper', 11, 0.35],
+      ['tick', 1, 0.2],
+      ['behind:plip', 5, 0.8],
+      ['thread', 19, 0.3],
     ],
   },
   white: { small: [['behind:sigh', 37, 0.5]] },

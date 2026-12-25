@@ -1,4 +1,5 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
+import { lastingNotes, lastingWeb } from './lasting.js'
 
 // Where the sounds of the lands leave the game. A browser gets struck sounds
 // that fade like real ones, narrow bands of noise and a cave that answers. The
@@ -137,6 +138,31 @@ function browserOutput(context) {
 
   const playing = new Set()
 
+  // A source that goes on until it is told otherwise, silent at first.
+  const lasting = lastingWeb(context, ({ wave = 'sine', hz, cutoff, band = 0.7 }, into) => {
+    const noisy = wave === 'noise'
+    const level = gain(0, into)
+    const source = noisy ? context.createBufferSource() : context.createOscillator()
+    let head = level
+    if (cutoff) head = filter('lowpass', cutoff, -3, head)
+    if (noisy) {
+      source.buffer = hiss()
+      source.loop = true
+      head = filter('bandpass', hz, band, head)
+    } else {
+      source.type = wave
+      source.frequency.value = hz
+    }
+    source.connect(head)
+    source.start()
+    return {
+      source,
+      level,
+      pitch: noisy ? head.frequency : source.frequency,
+      lift: noisy ? lift(hz, band) : 1,
+    }
+  })
+
   return {
     /** Plays the tones of one sound from one place. */
     play(tones, { gain: loud = 1, pan = 0, cutoff = 16000, tail = 0 }, bus = 'effects') {
@@ -162,6 +188,11 @@ function browserOutput(context) {
       }
       return true
     },
+    /** Begins a sound that lasts, or turns it higher, lower, louder or softer. */
+    hold(key, tones, place) {
+      if (context.state === 'running') lasting.hold(key, tones, place, () => (desk ?? open()).effects)
+    },
+    release: lasting.release,
     /** How loud things are, how far the window stands open and how large the room is. */
     levels({ effects, ambience, open: wide, size }) {
       if (context.state !== 'running') return
@@ -179,6 +210,7 @@ function browserOutput(context) {
     },
     stop() {
       if (!desk) return
+      lasting.stop()
       const { out, echo } = desk
       const now = context.currentTime
       out.gain.setValueAtTime(1, now)
@@ -208,7 +240,9 @@ function plain(tone, { gain, pan, cutoff }) {
 
 function bridgeOutput(sound) {
   let level = { effects: 1, ambience: 0.5, open: 0, size: 0 }
+  const lasting = lastingNotes((tone, place) => sound.note(plain(tone, place)))
   return {
+    ...lasting,
     play(tones, place, bus = 'effects') {
       const quiet = bus === 'ambience'
       const { gain = 1, pan = 0, cutoff = 16000, tail = 0 } = place
@@ -227,7 +261,6 @@ function bridgeOutput(sound) {
     levels(next) {
       level = next
     },
-    stop() {},
   }
 }
 
