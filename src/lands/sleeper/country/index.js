@@ -1,8 +1,8 @@
-import { leftOf, lineOf, pieceAt, below, standing } from '../line.js'
+import { hookOf, leftOf, lineOf, pieceAt, below, standing } from '../line.js'
 import { back } from './back.js'
 import { bend } from './fold.js'
 import { from, wide } from './ground.js'
-import { pieces } from './pieces.js'
+import { bare, borne, pieces } from './pieces.js'
 
 const size = 16
 
@@ -22,7 +22,8 @@ export function country(ctx, land, [left, right], t) {
 
 /**
  * With reduced motion the country does not run past: beside every carriage stands a still picture of the piece
- * that covers most of it, and the next one comes up over it.
+ * that covers most of it, and the next one comes up over it. Only what one can stand on goes by, with what
+ * bears it.
  */
 export function stills(ctx, land, [left, right]) {
   const y = land.top + from * size
@@ -33,12 +34,18 @@ export function stills(ctx, land, [left, right]) {
     if (!here) continue
     const come = here.left + wide - (x + wide / 2)
     const before = here.hook ? here.hook - 1 : 12
-    const show = (letter) => (pieces[letter] ?? back(0, { still: true })).flat(ctx, x, y)
+    const show = (letter) => (bare[letter] ?? pieces[letter] ?? back(0, { still: true })).flat(ctx, x, y)
     const alpha = ctx.globalAlpha
     const fade = Math.min(1, come / 90)
     if (fade < 1) show(lineOf(land).hooks[before])
     ctx.globalAlpha = alpha * fade
     show(here.letter)
     ctx.globalAlpha = alpha
+  }
+  for (const [letter, art] of Object.entries(borne)) {
+    const hook = hookOf(land, letter)
+    const x = leftOf(land, hook)
+    if (!below(land, hook) && x < right && x + wide > left)
+      bend(ctx, land, () => {}, { left: x, right: x + wide, art, y })
   }
 }

@@ -2,7 +2,9 @@ import { ink, peach, cream } from '../../../art/brush.js'
 import { drift } from '../../kit/paint/raster.js'
 import { at, base, seam, tones, tall, wide } from './ground.js'
 import { blown, great, reeds, scarecrow, warm } from './giants.js'
+import { bearers } from './bearers.js'
 import { sheet } from './sheet.js'
+import { cow } from './cow.js'
 
 // The twelve pieces, each with one thing that is as high as the train and one that is small.
 
@@ -13,20 +15,6 @@ function trunk(b, x, y, high, thick, dark, light, lean = 0) {
     const at = Math.round(x + lean * u * u)
     b.d(dark, at - (w >> 1), y - v, w, 1)
     b.d(light, at - (w >> 1), y - v, Math.max(1, w >> 2), 1)
-  }
-}
-
-// Foliage in tufts: a dark body with lit edges on the left and above.
-function leaves(b, x, y, w, h, dark, light, seed) {
-  for (let n = 0; n < 60; n++) {
-    const [a, u] = [6.28 * drift(n * 7.3, seed, 71), Math.sqrt(drift(n * 3.9, seed, 72))]
-    b.disk(dark, x + Math.cos(a) * u * w, y + Math.sin(a) * u * h, 17, 12)
-  }
-  for (let n = 0; n < 70; n++) {
-    const [a, u] = [6.28 * drift(n * 5.3, seed, 73), Math.sqrt(drift(n * 2.9, seed, 74))]
-    const [p, q] = [x + Math.cos(a) * u * w, y + Math.sin(a) * u * h]
-    b.disk(light, p, q, 7, 4)
-    b.d(n % 4 ? '#3f7f7a' : '#8fb48c', p - 5, q - 4, 7, 1)
   }
 }
 
@@ -41,18 +29,6 @@ const paint = {
         )
         b.d(c.middle, x - (w >> 1), at(33) - v, w, 1)
         if (v % 3) b.d(c.lit, x - (w >> 1), at(33) - v, 2, 1)
-      }
-    }
-    for (let x = 136; x < 512; x += 74) {
-      for (const u of [0, 34]) {
-        b.d(ink, x + u - 1, at(17.4), 8, at(33.4) - at(17.4))
-        b.d('#5c344a', x + u, at(17.4), 6, at(33.4) - at(17.4))
-        b.d('#a85c50', x + u, at(17.4), 2, at(33.4) - at(17.4))
-      }
-      for (let r = 18.2; r < 32; r += 4.6) {
-        b.line('#5c344a', x + 3, at(r), x + 36, at(r + 4), 2)
-        b.line('#3a2233', x + 36, at(r), x + 3, at(r + 4), 2)
-        b.d('#7c4650', x - 3, at(r) - 2, 46, 3)
       }
     }
   },
@@ -81,34 +57,6 @@ const paint = {
       [612, 130],
     ])
       b.pine(x, at(33), high, c.middle, c.lit)
-    // The great trunk, with its roots.
-    for (let v = 0; v < at(33.6) - at(8); v++) {
-      const u = v / (at(33.6) - at(8))
-      const w = Math.round(38 - 12 * u + 34 * Math.max(0, 1 - v / 60) ** 2 + 6 * drift(v * 0.05, 1, 44))
-      const x = 306 + Math.round(10 * Math.sin(v * 0.012))
-      const y = at(33.6) - v
-      b.d(ink, x - (w >> 1) - 1, y, w + 2, 1)
-      b.d('#3a2233', x - (w >> 1), y, w, 1)
-      for (let k = 0; k < w; k += 5)
-        if (drift(k * 0.8 + v * 0.01, v * 0.03, 45) > 0.45)
-          b.d(k < w / 3 ? '#a85c50' : '#5c344a', x - (w >> 1) + k, y, 2, 1)
-    }
-    // The crown, wider than a carriage is long.
-    for (const [n, [x, r, w, h]] of [
-      [110, 10.5, 78, 46],
-      [210, 7.6, 92, 60],
-      [330, 6.4, 112, 58],
-      [446, 8, 90, 58],
-      [532, 11, 70, 40],
-      [300, 11.4, 200, 34],
-    ].entries()) {
-      leaves(b, x, at(r), w, h, '#16243c', '#1f3a4c', n)
-    }
-    b.disk(ink, 300, at(26), 13, 17)
-    b.disk('#ed965b', 300, at(26), 10, 14)
-    b.disk('#ffcc87', 299, at(26) + 3, 6, 8)
-    b.d(ink, 299, at(25), 2, 30)
-    b.d(ink, 290, at(26), 20, 2)
   },
   // Telegraph poles, their wires and nine birds.
   p(b, c) {
@@ -177,21 +125,6 @@ const paint = {
   // Inside the hill it is dark. The hill itself is in `solids.js`.
   t(b, c) {
     base(b, 't', c)
-    const { d } = b
-    for (let x = 0; x < wide; x++) {
-      const mouth = Math.min(x, wide - 1 - x)
-      const top = at(12.5)
-      d(mouth < 4 ? '#5c344a' : '#0a0d1e', x, top, 1, at(38) - top)
-      for (let y = top; y < at(36); y += 2)
-        if (drift(x * 0.045, y * 0.09, 51) > 0.64) d('#151a35', x, y, 1, 2)
-    }
-    // Ribs of brick, and in every bay a small lamp that is out.
-    for (let x = 24; x < wide; x += 74) {
-      d('#1d2142', x, at(13), 9, at(35.4) - at(13))
-      d('#2a2c55', x, at(13), 2, at(35.4) - at(13))
-      for (let y = at(13); y < at(35); y += 9) d('#0a0d1e', x, y, 9, 1)
-      d('#2a2c55', x + 38, at(27), 6, 8)
-    }
   },
   // Still water with a rowing boat, a willow, and reeds that are far too tall.
   o(b, c) {
@@ -313,20 +246,13 @@ const paint = {
     for (let v = 0; v < 24; v++)
       b.d(v ? '#303a63' : '#8993ae', 488 + v * 1.4, at(16) - v, 106 - v * 2.8, 1)
     for (const x of [508, 536, 562]) warm(b, x, at(17), 14, 20)
-    // The cow leans over the gate.
-    b.d(ink, 286, at(31) - 4, 54, 20)
-    b.d(cream, 287, at(31) - 3, 52, 17)
-    for (const [u, v, w, h] of [
-      [8, 1, 14, 9],
-      [30, 5, 12, 8],
-    ])
-      b.d('#5c344a', 287 + u, at(31) - 3 + v, w, h)
-    for (const u of [3, 10, 40, 47]) b.d(ink, 287 + u, at(32), 4, 16)
-    b.d(ink, 270, at(30.4) - 6, 20, 15)
-    b.d(cream, 271, at(30.4) - 5, 18, 12)
-    b.d('#d4825f', 270, at(30.4) + 2, 7, 6)
-    b.d(ink, 278, at(30.4) - 2, 2, 2)
-    b.d(ink, 240, at(32) - 4, 92, 4)
+    // The cow looks over her gate.
+    cow(b, 286, at(31) - 4)
+    for (const y of [at(32) - 5, at(32) + 5]) b.d('#5c344a', 238, y, 96, 3)
+    for (const x of [238, 284, 331]) {
+      b.d(ink, x, at(32) - 10, 6, at(33) - at(32) + 10)
+      b.d('#7a4a52', x + 1, at(32) - 9, 3, at(33) - at(32) + 9)
+    }
   },
   // Gorse in flower, and one thorn tree the wind has made.
   g(b, c) {
@@ -382,16 +308,26 @@ const evenings = {
   f: ['#a868a8', '#7a4a90'],
 }
 
+const made = (letter, draw) => {
+  const c = tones(evenings[letter], 20 + Object.keys(paint).indexOf(letter))
+  return sheet(wide, tall, (b) => draw(b, c))
+}
+const each = (list, draw) => Object.fromEntries(list.map((letter) => [letter, draw(letter)]))
+
 /** The drawings by letter. The gap has none. */
-export const pieces = Object.fromEntries(
-  Object.entries(paint).map(([letter, draw], n) => {
-    const c = tones(evenings[letter], 20 + n)
-    return [
-      letter,
-      sheet(wide, tall, (b) => {
-        draw(b, c)
-        seam(b)
-      }),
-    ]
+export const pieces = each(Object.keys(paint), (letter) =>
+  made(letter, (b, c) => {
+    paint[letter](b, c)
+    bearers[letter]?.(b)
+    seam(b)
+  }),
+)
+
+/** Apart from each other what bears a floor, and the country behind it, for a picture that stands still. */
+export const borne = each(Object.keys(bearers), (letter) => made(letter, bearers[letter]))
+export const bare = each(Object.keys(bearers), (letter) =>
+  made(letter, (b, c) => {
+    paint[letter](b, c)
+    seam(b)
   }),
 )
