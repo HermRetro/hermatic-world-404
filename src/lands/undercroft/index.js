@@ -3,6 +3,7 @@ import { behind } from './behind.js'
 import { furniture } from './furniture/index.js'
 import { look } from './look.js'
 import { passages } from './passages.js'
+import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
 
 // A town that fell through the ground. Its houses lie as they landed and kept everything; on the old page its
@@ -13,7 +14,7 @@ export default withBackdrop(
     at: [2480, 964],
     rooms,
     look,
-    things: [passages, furniture],
+    things: [passages, furniture, puzzles],
   },
   behind,
 )
