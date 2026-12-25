@@ -5,7 +5,7 @@ import * as as from '../../character/stances.js'
 import { climbing, dressed, leaning } from '../../character/dressed.js'
 import { firm, fits, stature } from './body.js'
 import { sense } from './sense.js'
-import { windAt } from './parts/winds.js'
+import { windAt } from './parts/currents/winds.js'
 import { portraits } from './portrait.js'
 
 // How she looks follows from what she does. Nothing here changes the game: it

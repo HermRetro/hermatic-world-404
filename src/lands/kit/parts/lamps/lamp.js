@@ -2,7 +2,7 @@ import { warm } from '@hermretro/hermatic-engine/rendering/batch'
 import { ink, violet, rose } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { flame } from '../fire/flames.js'
-import { windAt } from '../winds.js'
+import { windAt } from '../currents/winds.js'
 import { looks, shown } from './looks.js'
 
 // Lamps, and small living lights. Every one is drawn twice, lit and out, and

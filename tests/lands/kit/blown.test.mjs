@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { stances } from '../../../src/lands/stance.js'
+import { stances } from '../../../src/lands/kit/stance.js'
 import { lamp } from '../../../src/lands/kit/parts/lamps/lamp.js'
-import { gust } from '../../../src/lands/kit/parts/winds.js'
+import { gust } from '../../../src/lands/kit/parts/currents/winds.js'
 import { open } from '../../helpers/land.mjs'
 
 // A hall with one lamp on a cord, and the same with a wind in it.

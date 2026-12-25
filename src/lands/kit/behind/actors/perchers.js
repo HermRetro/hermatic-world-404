@@ -16,11 +16,19 @@ const flights = Object.keys(bird)
 
 /**
  * A row of birds on a wire between two poles. All of them look at her, wherever she goes; when she sits
- * still they all look at the `hint`. Something loud sends them up, and they come back one by one.
+ * still they all look at the `hint`. Something loud sends them up, and they come back one by one. The poles
+ * go `foot` pixels into the ground of their layer, more where that is the top of a wood.
  *
- * @param {{ many?: number, wide?: number, high?: number, air?: any, [more: string]: any }} [options]
+ * @param {{ many?: number, wide?: number, high?: number, foot?: number, air?: any, [more: string]: any }} [options]
  */
-export function perchers({ many = 9, wide = 130, high = 58, air = airs.dusk.near, ...rest } = {}) {
+export function perchers({
+  many = 9,
+  wide = 130,
+  high = 58,
+  foot = 9,
+  air = airs.dusk.near,
+  ...rest
+} = {}) {
   const ink = '#0f1229'
   const show = poses(
     12,
@@ -51,7 +59,7 @@ export function perchers({ many = 9, wide = 130, high = 58, air = airs.dusk.near
         const left = it.x - wide / 2
         const top = it.y - high
         for (const x of [left, left + wide]) {
-          d(ink, x - 1, top - 5, 3, R(groundAt(it, x)) + 9 - top)
+          d(ink, x - 1, top - 5, 3, R(groundAt(it, x)) + foot - top)
           d(air.rim, x - 1, top - 4, 1, high * 0.7)
           d(ink, x - 6, top - 2, 13, 2)
         }
