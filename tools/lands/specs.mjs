@@ -5,8 +5,9 @@ import { plain, marked } from '../../src/lands/kit/text/letters.js'
 import { gears } from './gear.mjs'
 import { thingsOf } from './read.mjs'
 
-// These lead back out of a spec, into the land or the world.
-const outward = new Set(['land', 'room', 'under', 'hero', 'thing', 'kind'])
+// These lead back out of a spec, into the land or the world. What somebody can say, `lines`, is no wiring either:
+// Nell has a line about the ice.
+const outward = new Set(['land', 'room', 'under', 'hero', 'thing', 'kind', 'lines'])
 
 /** Calls `visit(key, value, owner)` for everything inside a spec. */
 export function walk(spec, visit, seen = new Set()) {
