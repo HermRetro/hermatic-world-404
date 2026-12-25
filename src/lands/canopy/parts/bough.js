@@ -2,6 +2,7 @@ import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { ink } from '../../../art/brush.js'
 import { size } from '../../kit/tiles.js'
 import { still } from '../../kit/paint/decor.js'
+import { windAt } from '../../kit/parts/winds.js'
 import { clump } from '../look/leaves.js'
 
 // A bough is held at its trunk and free at its tip. Whatever lies on it weighs as much as it is far out, the
@@ -11,13 +12,33 @@ const { gravity } = defaultMovement
 // Squares a second at which it gives way, and px a second at which it comes back.
 const slow = 12
 const quick = 540
+// So many squares over where it rests by itself it throws at the most.
+const highest = 7
 // For so long it remembers what lay on it a moment ago.
 const memory = 0.15
-const enough = 1
+const enough = 0.8
+// So long after her own leap it still takes her along, if the others only leave then.
+const late = 0.4
 
 const along = (it, x) => ((x - it.x) * it.dir) / it.w + 0.5
 const lever = (u) => Math.max(0, Math.min(1, u * 1.5))
 const sag = (it, u) => it.sunk * size * u * u
+
+// What she has just put down has not come to lie yet. It does not bend the bough, and it is not gone either.
+function falls(it, w, other) {
+  if (!other.what || other.under || other === w.carried || !(Math.abs(other.vy) < 160)) return false
+  const u = along(it, other.x)
+  const gap = u < 0 || u > 1 ? 99 : it.homeY + sag(it, u) - other.y
+  return gap > -6 && gap < 14 && other.vy >= 0
+}
+
+// Nor is she, while it gives way under her faster than she falls, or under a stone she stands on.
+function sinks(it, h) {
+  if (!h || h.ground || h.ride || h.hold || h.vy < 0) return false
+  const u = along(it, h.x)
+  const gap = u < 0 || u > 1 ? 99 : it.homeY + sag(it, u) - h.y
+  return gap > -6 && gap < 26
+}
 
 /** Everybody who stands or lies on it, as `[body, weight, place]`. */
 function guests(it, w) {
@@ -29,19 +50,38 @@ function guests(it, w) {
   return list
 }
 
-function fling(it, w, rise) {
-  const up = Math.min(quick, Math.sqrt(2 * gravity * 2 * rise * size))
-  for (const [body, , u] of guests(it, w)) {
-    if (u < 0.5) continue
-    body.vy = -up
-    if (body === w.hero)
-      Object.assign(body, { ground: null, coyote: 0, buffer: 0, flung: true, aloft: true })
-    else {
-      body.under = null
-      body.vx = it.dir * 60
-    }
+/** Whether she leapt off its outer half a moment ago and is still close enough to be caught by it. */
+function leapt(it, w) {
+  const h = w.hero
+  if (!h || h.ground || h.ride || h.hold || w.time - it.stood > late) return false
+  const u = along(it, h.x)
+  return u >= 0.5 && u <= 1.2 && h.y > it.homeY + sag(it, Math.min(1, u)) - 40
+}
+
+/** Sends somebody up with it, and twice as far again as it rises itself. */
+function send(it, w, body, goal) {
+  const over = Math.max(1, Math.min(highest, 2 * (it.sunk - goal) - goal / 3))
+  const to = it.homeY - over * size
+  body.vy = -Math.sqrt(2 * gravity * Math.max(0, body.y - to))
+  if (body === w.hero) {
+    // Whoever waits up there for her knows by whom she was sent.
+    it.threw = w.time
+    Object.assign(body, { ground: null, coyote: 0, buffer: 0, dropping: 0, flung: true, aloft: true })
+    return
   }
+  body.under = null
+  body.vx = it.dir * 60
+  body.thrown?.(body, w, it)
+}
+
+function snap(it, w, all, goal) {
+  for (const [body, , u] of all) if (u >= 0.5) send(it, w, body, goal)
+  const rise = it.sunk - goal
   w.call('creak', it.x, it.y, it, 200)
+  w.shake = Math.max(w.shake, 0.04 * rise)
+  // Leaves come off its crown.
+  const tip = it.x + (it.dir * it.w) / 2
+  w.puff({ x: tip - it.dir * 12, y: it.homeY + it.sunk * size, vy: -40, spread: 60, wide: 40, count: 4 + R(rise * 2), life: 1.1, gravity: 130, size: 2, colors: ['#6fa05c', '#b9c46a', '#3a7a55'] }) // prettier-ignore
 }
 
 const kind = {
@@ -59,29 +99,43 @@ const kind = {
   },
   start(it) {
     // `extra` is what weighs on its tip without being a load: birds, a goat, bees.
-    Object.assign(it, { sunk: 0, extra: 0, past: [], from: null })
+    Object.assign(it, {
+      sunk: 0,
+      extra: 0,
+      past: [],
+      from: null,
+      stood: -9,
+      shared: false,
+      sway: 0,
+      threw: -9,
+    })
   },
   step(it, w, dt) {
-    const m = guests(it, w).reduce((sum, [, weight, u]) => sum + weight * lever(u), it.extra)
+    const all = guests(it, w)
+    const sum = (list) => list.reduce((m, [, weight, u]) => m + weight * lever(u), it.extra)
+    const m = sum(all)
+    const almost =
+      w.awake.reduce((sum, one) => sum + (falls(it, w, one) ? one.weight : 0), 0) +
+      (sinks(it, w.hero) ? w.hero.weight() : 0)
+    const others = sum(all.filter(([body]) => body !== w.hero))
+    if (w.hero?.ground === it) it.stood = w.time
     it.past = it.past.filter(([, at]) => w.time - at < memory)
-    const goal = Math.min(it.most, it.give * m)
-    if (
-      it.from === null &&
-      Math.max(m, ...it.past.map(([was]) => was)) - m >= enough &&
-      it.sunk > goal
-    ) {
-      it.from = it.sunk
-      it.past = []
+    const goal = Math.max(it.held && w.on(it.land, it.held) ? 4 : 0, Math.min(it.most, it.give * m))
+    const lost = Math.max(m, ...it.past.map(([was]) => was)) - m - almost
+    const left = Math.max(others, ...it.past.map(([, , was]) => was)) - others
+    it.past.push([m, w.time, others])
+    if (lost >= enough && it.sunk > goal) {
+      // She may have been the first to leap, and the others left a moment after her.
+      if (left >= enough && leapt(it, w)) send(it, w, w.hero, goal)
+      snap(it, w, all, goal)
+      it.quick = true
+      it.past = [[m, w.time, others]]
     }
-    it.past.push([m, w.time])
-    if (it.from !== null) {
+    if (it.quick) {
       it.sunk = Math.max(goal, it.sunk - (quick / size) * dt)
-      if (it.sunk === goal) {
-        fling(it, w, it.from - goal)
-        it.from = null
-        it.past = []
-      }
+      it.quick = it.sunk > goal
     } else it.sunk += Math.max(-slow * dt, Math.min(slow * dt, goal - it.sunk))
+    bend(it, w, all, dt)
     const low = it.sunk >= 3.5
     if (low !== !!it.low) w.set(it.land, it.name + '-low', (it.low = low))
   },
@@ -111,8 +165,19 @@ const kind = {
       leaf(b, R(from + it.dir * it.w * u), R(hung(u)), it.sunk >= n + 0.5)
     }
     if (it.nest) nested(b, from, it, hung, tip)
-    if (it.crown) balls[it.crown === 'small' ? 1 : 0](b.ctx, tip - it.dir * 10, end + 40)
+    if (it.crown) balls[it.crown === 'small' ? 1 : 0](b.ctx, tip - it.dir * 10 + R(it.sway), end + 40)
   },
+}
+
+// What one hears and sees of it: it creaks while it gives way, and its crown leans with the wind.
+function bend(it, w, all, dt) {
+  const deep = Math.floor(it.sunk / 1.5)
+  if (deep > (it.deep ?? 0) && all.length) w.call('creak', it.x + (it.dir * it.w) / 3, it.y, it, 120)
+  it.deep = deep
+  if (!it.crown) return
+  const tip = it.x + (it.dir * it.w) / 2
+  const air = windAt(w, tip - it.dir * 60, it.homeY + it.sunk * size) / 70
+  it.sway += (Math.max(-4, Math.min(4, air)) - it.sway) * Math.min(1, dt * 5)
 }
 
 function collar(b, x, y, dir, stout) {
@@ -171,10 +236,11 @@ export const hangs = (it) => it.sunk * size
  * `row` is how high it rests. The tip sinks `give` squares for every weight at it, `most` at the most. While it
  * hangs 3.5 squares or lower, `<id>-low` is set.
  *
+ * - `held` a signal that keeps it down for good, four squares deep
  * - `extra` on the thing: weight at the tip that is no load, for whoever sits there. Taking it away throws.
  * - `crown` a ball of leaves at the tip (`'small'` for less), `nest` a flock lives there
  *
- * @param {{ id: string, root: number, tip: number, row: number, give?: number, most?: number, stout?: number,
+ * @param {{ id: string, root: number, tip: number, row: number, give?: number, most?: number, stout?: number, held?: string,
  *   crown?: boolean | string, nest?: boolean, era?: string }} options
  */
 export function bough({ root, tip, row, give = 2, most = 6, stout = 1, ...more }) {

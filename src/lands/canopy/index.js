@@ -7,9 +7,11 @@ import { lights } from './lights.js'
 import { look } from './look/index.js'
 import { hems } from './parts/hem.js'
 import { hill } from './parts/hill.js'
+import { relay } from './parts/keeps.js'
 import { passages } from './passages.js'
 import { fresh, puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
+import { winds } from './winds.js'
 
 const canopy = {
   id: 'canopy',
@@ -20,7 +22,8 @@ const canopy = {
   look,
   dark,
   fresh,
-  things: [boughs, hill(), passages, furniture, lights, hems, puzzles],
+  start: relay,
+  things: [boughs, hill(), passages, furniture, lights, hems, winds, puzzles],
 }
 
 export default withBackdrop(canopy, { layers })

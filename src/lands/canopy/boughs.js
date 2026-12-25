@@ -13,7 +13,7 @@ export const boughs = [
   bough({ id: 'bench', root: 185, tip: 174, row: 29, nest: true, stout: 1.1 }),
   // A and B: their crowns can be let down into the draught.
   bough({ id: 'draught', root: 133, tip: 126, row: 29, crown: true }),
-  bough({ id: 'draught-2', root: 93, tip: 85, row: 29, crown: true }),
+  bough({ id: 'draught-2', root: 93, tip: 85, row: 29, crown: true, held: 'bees' }),
   // H, in front of the Eye.
   bough({ id: 'eye', root: 60, tip: 71, row: 31, nest: true }),
   // C, with too much on it.

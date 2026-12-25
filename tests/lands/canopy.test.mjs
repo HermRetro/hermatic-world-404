@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import canopy from '../../src/lands/canopy/index.js'
-import { at } from '../../src/lands/kit/place.js'
-import { stone } from '../../src/lands/kit/parts/loads/stone.js'
 import { explore } from '../../tools/lands/explore.mjs'
 import { open } from '../helpers/land.mjs'
 
 const x = (col) => canopy.at[0] + 16 * col + 8
 const y = (floor) => canopy.at[1] + 16 * floor
 // The helper sets her down on the ground; a bough is nothing it knows, so she is let go over it.
-function enter(c, floor, { things = [], ...more } = {}) {
+function enter(c, floor, more = {}) {
   const place = { x: x(c), y: y(floor) - 4 }
-  const all = open({ ...canopy, things: [...canopy.things, ...things] }, { ...place, ...more })
+  const all = open(canopy, { ...place, ...more })
   all.run('', 2)
   Object.assign(all.h, place, { ground: null, vy: 0 })
   return all
@@ -131,8 +129,9 @@ test('Along the Street she only has to run: where it sags, a wedge leads up to t
 })
 
 test('A bough gives way by what lies on it and how far out, and comes back up', () => {
-  const { h, thing, run } = enter(152, 50)
+  const { h, w, thing, run } = enter(152, 50)
   const first = thing('first')
+  w.remove(thing('weight'))
   run('', 200)
   assert.ok(h.ground === first)
   near(first.sunk, 2, 0.1, 'under her alone')
@@ -142,9 +141,7 @@ test('A bough gives way by what lies on it and how far out, and comes back up', 
 })
 
 test('First Weights: the stone goes, she flies up to the ledge', () => {
-  const { h, w, thing, run } = enter(154, 50, {
-    things: [at(155, 49, stone({ id: 'weight', dx: -4 }))],
-  })
+  const { h, w, thing, run } = enter(154, 50)
   const first = thing('first')
   run('', 240)
   near(first.sunk, 6, 0.1, 'under both')
