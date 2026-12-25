@@ -1,4 +1,4 @@
-import { onward, hush, arrived } from '../../text/speech.js'
+import { onward, breakOff } from '../../text/speech.js'
 import { choose, fits, fresh, is, owing, wordsOf } from './beats.js'
 import { give, giveAgain, takeFrom } from './gifts.js'
 
@@ -79,12 +79,14 @@ export function attend(it, w, dt, gap) {
   it.nod = Math.max(0, it.nod - dt)
   const { telling } = it
   if (!telling) return
-  if (!telling.line || telling.line.over) return conclude(it, w)
-  if (gap < lost && Math.abs(h.y - it.y) < 170) return
-  const read = !telling.line.rest.length && arrived(w, telling.line) === telling.line.text.length
-  hush(w)
-  if (read) conclude(it, w)
-  else it.telling = null
+  const { line } = telling
+  if (line && !line.over) {
+    if (gap < lost && Math.abs(h.y - it.y) < 170) return
+    breakOff(w, line)
+  }
+  // What she has not heard to the end is still to be said.
+  if (line?.cut) it.telling = null
+  else conclude(it, w)
 }
 
 // Two who talk to each other: both have to be there, awake, and near enough to be heard.

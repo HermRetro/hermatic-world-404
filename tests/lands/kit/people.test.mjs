@@ -12,6 +12,7 @@ import { door } from '../../../src/lands/kit/parts/gates/door.js'
 import { jar } from '../../../src/lands/kit/parts/loads/jar.js'
 import { rest } from '../../../src/lands/kit/parts/loads/rest.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { interrupt } from '../../../src/lands/index.js'
 import { spoken } from '../../../src/lands/kit/text/front.js'
 import '../../../src/lands/books/index.js'
 
@@ -485,6 +486,25 @@ test('Holding E lets a long talk go by, and a jump is a jump', () => {
   game.run('jump', 12)
   assert.ok(game.h.y < y - 10)
   assert.ok(game.w.line)
+})
+
+test('What was cut off when she went back to her fire is said again from the beginning', () => {
+  const says = [['The first thing there is to say.', 'And its end.'], ['The second thing.']]
+  const game = open(lane({ a: person({ id: 'fen', look: 'fen', says }) }), spot(3))
+  const { w, run, thing } = game
+  press(game)
+  run('', 10)
+  interrupt(w)
+  assert.equal(w.line, null)
+  run('', 2)
+  assert.equal(thing('fen').talks, 0)
+  press(game)
+  assert.equal(w.line.text, says[0][0])
+  // Read to the end it is not said again.
+  run('', second * 12)
+  assert.equal(thing('fen').talks, 1)
+  press(game)
+  assert.equal(w.line.text, says[1][0])
 })
 
 test('Two of them talk to each other when she sits down near, and stop for her', () => {

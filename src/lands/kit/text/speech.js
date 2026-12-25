@@ -70,11 +70,17 @@ export function hush(w) {
   w.line = null
 }
 
+/** She is gone before the end of it. Unless all of it was there to read, it is still to be said. */
+export function breakOff(w, line = w.line) {
+  if (line) line.cut = line.rest.length > 0 || arrived(w, line) < line.text.length
+  hush(w)
+}
+
 /** Called once a step: a line that has been read makes room for the next. */
 export function listen(w) {
   const { line } = w
   if (!line) return
-  if (leftBehind(w, line)) return hush(w)
+  if (leftBehind(w, line)) return breakOff(w)
   if (w.time > line.until) {
     if (line.rest.length) next(w, line)
     else return hush(w)
