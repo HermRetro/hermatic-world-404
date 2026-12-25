@@ -37,10 +37,10 @@ function sleeper(b, x, y, up, deep) {
   for (let u = -3; u < 13; u += 2) b.d('#fff3bb', x + u, y - 10 - tall, 1, 1)
 }
 
-/** The lift she is in, if it goes by here. */
+/** The lift of the burrows she is in, if it goes by here. A way of the old road runs close by and is none of his. */
 const passing = (it, w) => {
   const trip = w.hero.ride
-  return trip?.ride?.halts && Math.abs(w.hero.x - it.x) < 60 ? trip : null
+  return trip?.ride?.halts && trip.ride.land === it.land && Math.abs(w.hero.x - it.x) < 60 ? trip : null
 }
 
 const kind = {
