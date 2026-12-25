@@ -184,4 +184,4 @@ export function takeOff(w, bench, input = {}) {
 }
 
 /** The peg, the coat on it, and the rail of the bench. */
-export const coatAnd = [at(148, 27, peg), rail, at(148, 27, { ...own, kind, id: 'coat', free: true })]
+export const coatAnd = [at(140, 27, peg), rail, at(140, 27, { ...own, kind, id: 'coat', free: true })]

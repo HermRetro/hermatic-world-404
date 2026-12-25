@@ -17,15 +17,25 @@ const circle = Array.from({ length: 29 }, (_, n) => {
   return [R(r * Math.sin(a)), R(-up - r * Math.cos(a))]
 })
 
+/** Half the width of a circle, so many rows from its middle. */
+const half = (wide, v) => (Math.abs(v) > wide ? -1 : R(Math.sqrt(wide * wide - v * v)))
+
+/** A round of wood three pixels thick, lit from the left. */
 function frame(b, x, y, wide) {
-  for (let v = -wide - 3; v <= wide + 3; v++) {
-    const [outer, inner] = [wide + 3, wide].map((one) => R(Math.sqrt(Math.max(0, one * one - v * v))))
-    for (const side of [-1, 1]) {
-      const long = Math.max(1, outer - (Math.abs(v) > wide ? 0 : inner))
-      const left = side < 0 ? x - outer : x + outer - long + 1
-      b.d(ink, left, y + v, long + (Math.abs(v) > wide ? outer * 2 + 1 : 0), 1)
-      if (long > 2) b.d(side < 0 ? lit : wood, left + 1, y + v, long - 2, 1)
+  const all = wide + 3
+  for (let v = -all; v <= all; v++) {
+    const [outer, inner] = [half(all, v), half(wide, v)]
+    if (inner < 0) {
+      b.d(ink, x - outer, y + v, 2 * outer + 1, 1)
+      if (Math.abs(v) < all) b.d(v < 0 ? lit : wood, x - outer + 2, y + v, 2 * outer - 3, 1)
+      continue
     }
+    const thick = outer - inner
+    b.d(ink, x - outer, y + v, thick, 1)
+    b.d(ink, x + inner + 1, y + v, thick, 1)
+    if (thick < 3) continue
+    b.d(lit, x - outer + 1, y + v, thick - 2, 1)
+    b.d(wood, x + inner + 2, y + v, thick - 2, 1)
   }
 }
 
@@ -73,7 +83,8 @@ const pane = {
     near(it, b, w, t) {
       if (!it.open) return
       const wide = R(r + (large - r) * it.open)
-      const [x, y] = [R(it.x) - R(30 * it.open), R(it.y) - up - R(34 * it.open)]
+      // It opens beside her, so that nothing stands in front of it.
+      const [x, y] = [R(it.x) - R(86 * it.open), R(it.y) - up - R(26 * it.open)]
       const curious = Math.max(0, Math.min(1, (it.since - 3.4) / 0.8))
       const seen = w.reduced ? Math.round(curious) : curious * curious * (3 - 2 * curious)
       smallView(b, { land: it.land, w, snail: small(it.land) }, x, y, wide, t, it.looks ? seen : 0)

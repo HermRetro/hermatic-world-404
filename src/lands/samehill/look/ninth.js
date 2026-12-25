@@ -80,13 +80,19 @@ function flank(land) {
   return picture
 }
 
-/** Painted over the rock, from the top down, as far as the fog has gone. */
+const strip = 8
+/** Painted over the rock, from the top down, as far as the fog has gone. Its lower edge is that of the fog. */
 export function shell(b, land, part) {
   const image = flank(land)
-  const high = R((image.height * clamp(part)) / grain) * grain
-  if (!high) return
+  const deep = image.height * clamp(part)
+  if (!deep) return
   const [x, y] = [land.left + from * size, land.top + top * size]
-  b.ctx.drawImage(image, 0, 0, image.width, high, x, y, image.width, high)
+  if (part >= 1) return void b.ctx.drawImage(image, x, y)
+  for (let u = 0; u < image.width; u += strip) {
+    const ragged = 26 * drift(u * 0.012, 1, 3) + 9 * drift(u * 0.06, 2, 4)
+    const high = R(Math.min(image.height, deep - ragged * Math.min(1, deep / 60)) / grain) * grain
+    if (high > 0) b.ctx.drawImage(image, u, 0, strip, high, x + u, y, strip, high)
+  }
 }
 
 // ---- the eyes
