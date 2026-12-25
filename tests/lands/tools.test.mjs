@@ -392,6 +392,21 @@ test('The random player finds a thing that breaks when it is used, and plays the
   assert.deepEqual(tried().errors, errors)
 })
 
+test('Behind the screen the random player goes where today there is rock, and that is no fault', () => {
+  const rows = blank().map((row, r) => (r > 3 && r < 18 ? '#' + '.'.repeat(38) + '#' : row))
+  const walled = rows.map((row, r) =>
+    r > 3 && r < 18 ? row.replace(/^(.{12}).{8}(.{4}).{8}/, '$1########$2########') : row,
+  )
+  const def = one(walled.join('\n'), {}, { then: [{ at: [0, 0], map: rows.join('\n') }] })
+  const { lives, visited } = roam(def, { seconds: 60, seed: 2, gear: ['handheld'] })
+  const wall = [...visited].map((square) => Number(square.split(',')[0]) - 5000)
+  assert.ok(wall.some((col) => col >= 14 && col < 18) || wall.some((col) => col >= 26 && col < 30))
+  assert.deepEqual(
+    lives.map(({ rock }) => rock),
+    [0],
+  )
+})
+
 test('The random player says where she cannot get away', () => {
   const rows = blank().map((row) => row.replaceAll('.', '#'))
   for (const r of [15, 16, 17]) rows[r] = rows[r].slice(0, 20) + '.' + rows[r].slice(21)
