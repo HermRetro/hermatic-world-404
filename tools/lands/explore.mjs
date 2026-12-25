@@ -77,7 +77,9 @@ export function explore(
   const views = viewer(w, land, gear.includes('handheld'))
   const stages = staging(land, views)
   const signals = new Set(on)
-  const probe = prober(w, land, gear, views, { kept, change })
+  // All the work in steps of the world. Unlike seconds they are the same on a busy computer.
+  const tally = { steps: 0 }
+  const probe = prober(w, land, gear, views, { kept, change }, tally)
   const late = () => spent() - begun > seconds
 
   // What she could stand, hang or swim in (1), and the middle of whatever she should come to (2).
@@ -130,6 +132,7 @@ export function explore(
     late,
     touched: (i) => goal[i] === 2,
     rode: (it) => rode.add(it),
+    tally,
   })
   const { nodes, reached, overhead, brushed } = seek
 
@@ -315,6 +318,7 @@ export function explore(
     late,
     patience: seconds / 15,
     spent,
+    tally,
   })
   const mine = (it) => met.has(it.id)
   const carry = () =>
@@ -423,6 +427,7 @@ export function explore(
     missed: land.things.filter((it) => !it.fresh && !met.has(it.id) && !scenery(it)),
     rooms: roomsOf(def, land, got, goal),
     seconds: spent() - begun,
+    steps: tally.steps,
   }
 }
 

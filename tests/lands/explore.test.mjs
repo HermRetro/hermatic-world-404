@@ -48,6 +48,14 @@ test('A spring throws her onto what no jump reaches', () => {
   assert.ok(upon(thrown('s', { s: spring() })))
 })
 
+test('A search tells how much it worked, the same every time', () => {
+  const search = () => explore(one(map([20, 17, 's']), { s: spring() }))
+  const [first, second] = [search(), search()]
+  assert.ok(first.steps > 1000)
+  assert.equal(first.steps, second.steps)
+  assert.match(tell(first), / s and \d+\.\d million steps/)
+})
+
 test('What moves where no leap of hers comes to is no reason to try them all again', () => {
   // Wind that does nothing counts her steps while a raft glides to and fro under the roof.
   const stepsWith = (sway) => {
