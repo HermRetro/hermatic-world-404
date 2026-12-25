@@ -81,8 +81,7 @@ const lamps = [
   at(43, 73, candle()),
   at(59, 64, jar(60, 36)),
   at(76, 52, jar(70, 212)),
-  // The Glow Cellar: one lamp, and she never puts it out
-  at(138, 55, lamp({ look: 'street', color: amber, radius: 210 })),
+  // The Glow Cellar has one lamp more, see puzzles/caps.js
   at(156, 44, candle()),
   // The Boot Room and The Drop
   at(122, 71, candle()),

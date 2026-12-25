@@ -71,7 +71,6 @@ const shut = [
   at(9, 47, stopper({ when: 'six', tall: 3, look: 'cloth' })),
   at(4, 51, stopper({ when: 'twelve', tall: 3, look: 'cloth' })),
   at(30, 68, gate({ when: 'archive', style: 'stone' })),
-  at(54, 67, gate({ when: 'kitchen', tall: 5, style: 'wood' })),
   at(121, 48, stopper({ when: 'moths', tall: 2 })),
   at(159, 91, stopper({ when: 'giant', look: 'stone' })),
 ]

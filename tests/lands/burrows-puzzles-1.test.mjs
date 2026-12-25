@@ -282,3 +282,50 @@ test('Whoever comes from the light finds the soles of his feet', () => {
   game.run('', 60)
   assert.ok(col(who) < 36 && !game.w.boxes.some((it) => it.thing.who === 'stout'))
 })
+
+test('The mouse runs from feet, comes to whoever sits, and shows the way to the first loose square', () => {
+  const game = at(143, 15)
+  const it = game.thing('guide')
+  game.run('', 60)
+  game.run('right', 60)
+  game.run('', 60)
+  assert.ok(it.fear > 0 || Math.abs(it.x - it.homeX) > 20, 'it has bolted')
+  // Sitting beside the root, she only has to wait.
+  game.run('left', 200, () => col(game.h) < 146.6)
+  assert.ok(
+    game.run('down', 2400, () => it.leads),
+    'it comes',
+  )
+  game.run('', 20)
+  game.run('right', 60)
+  game.run('right+down', 1500, () => col(game.h) > 154)
+  assert.ok(col(it) > 153, 'mouse at ' + col(it) + ', she at ' + col(game.h))
+  assert.ok(
+    game.run('down', 900, () => game.w.on(game.land, 'square:burrows-1')),
+    'hers',
+  )
+  // Back with it, past the fire: the post stands up straight.
+  game.run('', 20)
+  game.run('left+down', 1500, () => col(game.h) < 149)
+  game.run('left', 1200, () => col(game.h) < 137)
+  assert.ok(
+    game.run('', 900, () => game.w.on(game.land, 'home:burrows-1')),
+    'home',
+  )
+  game.run('', 400)
+  assert.ok(game.land.things.find((one) => one.says)?.sign, 'upright')
+})
+
+test('A loaf goes in and toast comes out', () => {
+  const game = at(123, 10)
+  const one = game.thing('loaf')
+  game.run('', 60)
+  game.run('use', 2)
+  game.run('', 20)
+  assert.ok(game.w.carried === one)
+  game.run('right', 20)
+  game.run('use', 2)
+  assert.ok(one.gone, 'in')
+  game.run('', 600)
+  assert.ok(!one.gone && one.what === 'toast' && near(one, 142, 15), col(one) + ',' + row(one))
+})

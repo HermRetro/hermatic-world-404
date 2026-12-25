@@ -9,7 +9,8 @@ const tones = {
 }
 
 /** One stitch as large as a square: two soft halves that lean on each other. */
-function stitch(b, x, y, [shade, wool, light]) {
+function stitch(b, x, y, tone) {
+  const [shade, wool, light] = tone
   b.d(shade, x, y, size, size)
   for (let v = 0; v < size; v++) {
     const lean = Math.min(3, v >> 2)

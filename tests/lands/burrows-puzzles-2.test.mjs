@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import burrows from '../../src/lands/burrows/index.js'
+import { upright } from '../../src/lands/burrows/parts/pattern.js'
+import { open } from '../helpers/land.mjs'
+
+// Puzzles 8 to 14, played with keys.
+const x = (col) => burrows.at[0] + 16 * col + 8
+const y = (floor) => burrows.at[1] + 16 * floor
+const at = (col, floor, more = {}) => open('burrows', { x: x(col), y: y(floor) - 2, ...more })
+const col = (h) => (h.x - burrows.at[0]) / 16
+const row = (h) => (h.y - burrows.at[1]) / 16
+/** Runs to a column of the land and stands still there. */
+function walk({ h, run }, to, most = 900) {
+  const goal = x(to)
+  const way = goal > h.x ? 'right' : 'left'
+  assert.ok(run(way, most, () => (way === 'right' ? h.x >= goal - 3 : h.x <= goal + 3)), 'to ' + to + ': ' + col(h) + ',' + row(h)) // prettier-ignore
+  run('', 12)
+}
+/** One jump, held to the top, that goes to the side only as far as a column. */
+function hop({ h, run }, to) {
+  const goal = x(to)
+  const way = goal > h.x ? 'right' : 'left'
+  run(way + '+jump', 86, () => (way === 'right' ? h.x >= goal - 6 : h.x <= goal + 6))
+  run('jump', 40, () => h.vy > 0)
+  run('', 60)
+}
+/** Loads the game as it was saved now, and sets her down there. */
+function reload(game, c, floor) {
+  const saved = [...game.w.found]
+  const { kept } = structuredClone(game.w.memories())
+  game.w.restore(saved, kept)
+  Object.assign(game.h, { x: x(c), y: y(floor) - 2, vx: 0, vy: 0, ground: null })
+  game.run('', 30)
+}
+
+test('8: she lights the way for the moths, they cover the lamp, and up the caps she comes to the flap', () => {
+  const game = at(133, 55)
+  const { h, w, land, run, thing } = game
+  const caps = land.things.filter((it) => it.shy)
+  run('', 60)
+  assert.ok(caps.every((one) => one.open < 0.75))
+  walk(game, 131)
+  run('use', 5)
+  assert.equal(w.carried?.name, 'spare-lantern')
+  // Up over the boards to the shelf.
+  walk(game, 131)
+  run('left', 10)
+  run('left+jump', 60)
+  run('', 40)
+  assert.ok(row(h) < 52.2, 'on the boards: ' + col(h) + ',' + row(h))
+  run('left+jump', 70)
+  run('', 30)
+  assert.ok(thing('moths').goal, 'the moths have noticed')
+  run('', 240)
+  // With them down again and on to the lamp.
+  walk(game, 132)
+  run('', 200)
+  walk(game, 136)
+  assert.ok(
+    run('', 900, () => thing('moths').settled),
+    'they stay with hers',
+  )
+  run('', 200)
+  // She brings her own light along, and nothing is won.
+  walk(game, 139)
+  run('right+jump', 60)
+  run('right', 20)
+  run('', 200)
+  assert.ok(caps[0].open < 0.75, 'folds before her lantern')
+  // Back and set down at the other end.
+  walk(game, 143.3)
+  run('left+jump', 70)
+  walk(game, 134)
+  run('down+use', 3)
+  run('', 20)
+  assert.equal(w.carried, null)
+  walk(game, 139)
+  run('right+jump', 60)
+  run('', 240)
+  assert.ok(w.on(land, 'moths'))
+  assert.ok(caps.every((one) => one.open === 1))
+  walk(game, 146)
+  for (const [to, floor] of [
+    [146, 53],
+    [149, 50],
+    [146, 47],
+    [151.5, 45],
+  ]) {
+    if (to === 146 && floor === 53) run('jump', 60)
+    else hop(game, to)
+    run('', 30)
+    assert.ok(Math.abs(row(h) - floor) < 0.2, 'up to ' + floor + ': ' + col(h) + ',' + row(h))
+  }
+  reload(game, 146, 56)
+  run('', 200)
+  assert.ok(w.on(land, 'moths') && land.things.filter((it) => it.shy).every((one) => one.open === 1))
+})
+
+const lift = ({ run, w }, what) => {
+  run('use', 4)
+  run('', 30)
+  assert.equal(w.carried?.what, what, 'lifted')
+}
+/** Sets down what she carries, one square before her. */
+const put = ({ run, w }) => {
+  run('down+use', 3)
+  run('', 50)
+  assert.equal(w.carried, null)
+}
+
+test('9: pots in the wrong order make some tune, five in the right one undo the knots', () => {
+  const game = at(47, 74)
+  const { w, h, land, run, thing } = game
+  const gate = () => land.things.find((it) => it.when === 'kitchen')
+  const carry = (from, to) => {
+    walk(game, from)
+    lift(game, 'pot')
+    walk(game, to)
+    put(game)
+  }
+  run('', 120 * 14)
+  assert.ok(!w.on(land, 'kitchen') && gate().kind.box(gate()))
+  assert.equal(thing('kitchen').told.right, false)
+  walk(game, 44.4)
+  carry(45, 46.6)
+  carry(49, 46.3)
+  walk(game, 42.5)
+  carry(43, 48)
+  // The two from elsewhere, as if she had brought them.
+  for (const [id, c] of [['pot-4', 42], ['pot-5', 44]])
+    Object.assign(thing(id), { x: x(c), y: y(74), vy: 0, under: null, pose: 0 }) // prettier-ignore
+  run('', 20)
+  walk(game, 45)
+  carry(44, 43.7)
+  carry(42, 41.7)
+  assert.deepEqual(land.kept.pots.map((one) => one.slice(-1)), [4, 5, 3, 2, 1].map(String)) // prettier-ignore
+  run('', 120 * 22)
+  assert.ok(w.on(land, 'kitchen') && !gate().kind.box(gate()))
+  reload(game, 47, 74)
+  assert.deepEqual(land.things.filter((it) => it.what === 'pot').map((it) => Math.round(col(it) - 0.5)).sort(), [41, 43, 45, 47, 49]) // prettier-ignore
+  // One she takes away for good comes home, and nothing is shut again.
+  walk(game, 49)
+  lift(game, 'pot')
+  Object.assign(h, { x: x(20), y: y(76) - 2 })
+  run('', 60)
+  put(game)
+  Object.assign(h, { x: x(140), y: y(15) - 2 })
+  run('', 1600)
+  Object.assign(h, { x: x(20), y: y(76) - 2 })
+  run('', 30)
+  Object.assign(h, { x: x(47), y: y(74) - 2 })
+  run('', 60)
+  assert.ok(land.kept.pots[4] === '' && Math.round(col(thing('pot-1')) - 0.5) === 43)
+  assert.ok(!gate().kind.box(gate()))
+})
+
+test('9: the tune from her handheld lays the table too', () => {
+  const game = at(47, 74)
+  const { w, h, land, run } = game
+  run('', 30)
+  w.call('tune:evergreen', h.x, h.y - 20, h, 300)
+  run('', 600)
+  assert.ok(w.on(land, 'kitchen'))
+})

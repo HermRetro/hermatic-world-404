@@ -1,4 +1,5 @@
 import { at } from '../../kit/place.js'
+import { toast } from '../parts/bread.js'
 import { root } from '../parts/root.js'
 
 // The small roots. What is put in at one mouth comes out at the other; the squares are those of the first.
@@ -9,7 +10,7 @@ const down = { face: 'roof' }
 
 export const roots = [
   // Mole End: from the shelf into the great root and out of it again over the fire.
-  at(124, 9, root({ id: 'toast-root', to: [[0, -2.8, 1], [5, -1.94], [17, -0.9], [18, -0.85, 1], [18, 1]], ends: [right, down], inner: (x) => x > -1260 && x < -1030 })), // prettier-ignore
+  at(124, 9, root({ id: 'toast-root', to: [[0, -2.8, 1], [5, -1.94], [17, -0.9], [18, -0.85, 1], [18, 1]], ends: [right, down], gets: toast, inner: (x) => x > -1260 && x < -1030 })), // prettier-ignore
   // Rabbit Row: two mouths side by side. One leads down to the street, the other through the wall to the daylight.
   at(72, 9, root({ id: 'short-root', to: [[0, 1.9, 1], [-27, 1.9, 1], [-27, 5]], ends: [left, left] })), // prettier-ignore
   at(77, 9, root({ id: 'pale-root', to: [[0, -2.05, 1], [-41, -2.05, 2], [-41, 5]], ends: [left, right] })), // prettier-ignore
