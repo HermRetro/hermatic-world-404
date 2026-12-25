@@ -2,16 +2,13 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
 import { drift, speck, tint } from '../../kit/paint/raster.js'
 import { cloudTall, clouds, cloudWide, discAt, drifting, footOf, lineOf, treeAt } from './scene.js'
+import { pieceOf, side } from './pieces.js'
 import { airAt, mix } from './tones.js'
 
 // The same distance as `far.js`, as it really looks. A lamp shows it: in its circle there are no dots, there
-// are leaves on the trees and somebody's bench. It is painted a piece at a time, for only where light falls.
+// are leaves on the trees and somebody's bench. It is painted a piece at a time, see `pieces.js`.
 
-const side = 128
-const most = 180
-const pieces = new Map()
-let sketches = new Map()
-let sketched = ''
+const sketches = new Map()
 
 const steps = (a, b, n) => Array.from({ length: n }, (_, i) => tint(mix(a, b, i / (n - 1))))
 // Two tones into each other in the way of a pixel painter.
@@ -124,14 +121,26 @@ function rangeTone(one, foot, hour) {
   }
 }
 
-function piece(tone, x0, y0) {
-  const image = canvas(side, side)
-  const ctx = image.getContext('2d')
-  const data = ctx.createImageData(side, side)
-  const out = new Uint32Array(data.data.buffer)
-  for (let u = 0; u < side; u++) for (let v = 0; v < side; v++) out[v * side + u] = tone(x0 + u, y0 + v)
-  ctx.putImageData(data, 0, 0)
-  return image
+// The painters of one hour, one for each layer.
+const painters = new Map()
+function painterOf(layer, foot, at) {
+  const name = layer === 'sky' ? 'sky' : layer.name
+  const own = painters.get(name)
+  if (own?.at === at && own.foot === foot) return own.tone
+  const tone = layer === 'sky' ? skyTone(foot, at) : rangeTone(layer, foot, at)
+  painters.set(name, { at, foot, tone })
+  return tone
+}
+
+// The highest there is of a range, over its foot. What lies above it need not be painted at all.
+const heights = new Map()
+function heightOf(one) {
+  let high = heights.get(one)
+  if (high) return high
+  const hills = one.waves.reduce((sum, [, own]) => sum + own, 0)
+  high = hills + Math.max(0, ...(one.knolls ?? []).map((own) => own.high)) + (one.wood?.high ?? 0) + 8
+  heights.set(one, high)
+  return high
 }
 
 // How deep every pixel of a cloud lies in it. Its shape never changes, only the light on it does.
@@ -171,132 +180,180 @@ function cloudOf(puff, air) {
   return image
 }
 
-function drawn(name, w, h, paint) {
-  let image = sketches.get(name)
-  if (!image) {
-    image = canvas(w, h)
-    paint(brush(image.getContext('2d')))
-    sketches.set(name, image)
-  }
+// Drawings that only the light changes. The old one will do until there is time for the new one: one in a frame.
+let spare = 1
+function kept(name, at, make) {
+  const own = sketches.get(name)
+  if (own && (own.at === at || spare-- <= 0)) return own.image
+  const image = make()
+  sketches.set(name, { at, image })
   return image
 }
+const drawn = (name, w, h, paint) => (tones) =>
+  kept(name, tones.dark + tones.rim, () => {
+    const image = canvas(w, h)
+    paint(brush(image.getContext('2d')), tones)
+    return image
+  })
 
 // How far apart the outermost feet of these are.
-const feet = { lamp: 50, mill: 50, house: 60 }
+const feet = { lamp: 50, mill: 50, house: 60, crown: 40, roof: 60, church: 40, sheep: 20 }
+
+// The mill, its sails turned by so many eighths of a quarter of a turn.
+const sails =
+  (n) =>
+  ({ d, line }, tones) => {
+    for (let v = 0; v < 74; v++) {
+      const half = 13 + Math.floor(v * 0.16)
+      d(v % 7 ? tones.dark : tones.mid, 50 - half, 50 + v, half * 2)
+      d(tones.rim, 50 - half, 50 + v, 2)
+    }
+    for (let v = 0; v < 14; v++) d(tones.mid, 50 - 4 - v, 38 + v, 8 + v * 2)
+    d(tones.rim, 46, 37, 8, 1)
+    d('#fff3bb', 47, 74, 6, 8)
+    d(tones.dark, 50, 74, 1, 8)
+    for (let k = 0; k < 4; k++) {
+      const turn = ((k + 0.5 + n / 4) * Math.PI) / 2
+      const [u, v] = [Math.cos(turn) * Math.SQRT2, Math.sin(turn) * Math.SQRT2]
+      const at = (far, aside) => [50 + u * far - v * aside, 46 + v * far + u * aside]
+      line(tones.dark, 50, 46, ...at(33, 0), 2)
+      for (let far = 10; far < 34; far += 4) line(tones.mid, ...at(far, 0), ...at(far, 7))
+      line(tones.mid, ...at(10, 7), ...at(33, 7))
+    }
+  }
 
 const views = {
-  lamp: (tones) =>
-    drawn('lamp' + tones.dark, 72, 66, ({ d }) => {
-      d(tones.dark, 10, 10, 3, 56)
-      d(tones.rim, 10, 10, 1, 56)
-      d(tones.dark, 6, 6, 11, 6)
-      d('#fff3bb', 7, 7, 9, 4)
-      d(tones.dark, 8, 3, 7, 3)
-      d(tones.dark, 26, 50, 40, 3)
-      d(tones.rim, 26, 50, 40, 1)
-      for (const v of [36, 41, 46]) d(tones.mid, 28, v, 36, 3)
-      for (const u of [30, 60]) d(tones.dark, u, 34, 2, 32)
-    }),
-  mill: (tones) =>
-    drawn('mill' + tones.dark, 100, 124, ({ d, line }) => {
-      for (let v = 0; v < 74; v++) {
-        const half = 13 + Math.floor(v * 0.16)
-        d(v % 7 ? tones.dark : tones.mid, 50 - half, 50 + v, half * 2)
-        d(tones.rim, 50 - half, 50 + v, 2)
+  lamp: drawn('lamp', 72, 66, ({ d }, tones) => {
+    d(tones.dark, 10, 10, 3, 56)
+    d(tones.rim, 10, 10, 1, 56)
+    d(tones.dark, 6, 6, 11, 6)
+    d('#fff3bb', 7, 7, 9, 4)
+    d(tones.dark, 8, 3, 7, 3)
+    d(tones.dark, 26, 50, 40, 3)
+    d(tones.rim, 26, 50, 40, 1)
+    for (const v of [36, 41, 46]) d(tones.mid, 28, v, 36, 3)
+    for (const u of [30, 60]) d(tones.dark, u, 34, 2, 32)
+  }),
+  ...Object.fromEntries([0, 1, 2, 3].map((n) => ['mill' + n, drawn('mill' + n, 100, 124, sails(n))])),
+  house: drawn('house', 84, 84, ({ d }, tones) => {
+    d(tones.dark, 60, 12, 9, 30)
+    d(tones.rim, 60, 12, 9, 2)
+    for (let v = 0; v < 30; v++) d(v % 5 ? tones.mid : tones.dark, 38 - v, 18 + v, 8 + v * 2)
+    d(tones.rim, 38, 17, 8, 1)
+    d(tones.dark, 12, 48, 60, 36)
+    for (let v = 52; v < 84; v += 6) d(tones.mid, 12, v, 60, 1)
+    d('#ffd98a', 20, 56, 13, 13)
+    d(tones.dark, 26, 56, 1, 13)
+    d(tones.dark, 20, 62, 13, 1)
+    d(tones.mid, 46, 58, 14, 26)
+    d(tones.dark, 57, 70, 1, 2)
+  }),
+  // One oak that is a wood by itself, with a lantern hung in it.
+  crown: drawn('crown', 156, 150, ({ d, disk, rnd }, tones) => {
+    for (let v = 60; v < 150; v++) {
+      const half = 5 + Math.round(Math.max(0, v - 128) ** 1.5 / 10)
+      d(tones.dark, 78 - half, v, half * 2)
+      d(tones.mid, 78 - half, v, 2)
+    }
+    const heads = [
+      [34, 72, 26],
+      [118, 70, 28],
+      [56, 46, 30],
+      [98, 44, 32],
+      [76, 70, 30],
+      [76, 28, 22],
+    ]
+    for (const [x, y, r] of heads) disk(tones.dark, x, y, r)
+    for (const [x, y, r] of heads) disk(tones.leaf, x - 2, y - 3, r - 3)
+    for (const [x, y, r] of heads)
+      for (let n = 0; n < r * 2; n++) {
+        const [u, v] = [rnd() * 2 - 1, rnd() * 2 - 1]
+        if (u * u + v * v > 0.8) continue
+        d(u + v < -0.3 ? tones.rim : u + v < 0.3 ? tones.mid : tones.dark, x + u * r, y + v * r, 3, 1)
       }
-      for (let v = 0; v < 14; v++) d(tones.mid, 50 - 4 - v, 38 + v, 8 + v * 2)
-      d(tones.rim, 46, 37, 8, 1)
-      d('#fff3bb', 47, 74, 6, 8)
-      d(tones.dark, 50, 74, 1, 8)
-      for (const [u, v] of [
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-        [1, 1],
-      ]) {
-        line(tones.dark, 50, 46, 50 + u * 38, 46 + v * 38, 2)
-        for (let n = 10; n < 38; n += 4)
-          line(tones.mid, 50 + u * n, 46 + v * n, 50 + u * n + v * 7, 46 + v * n - u * 7)
-        line(
-          tones.mid,
-          50 + u * 10 + v * 7,
-          46 + v * 10 - u * 7,
-          50 + u * 37 + v * 7,
-          46 + v * 37 - u * 7,
-        )
-      }
-    }),
-  house: (tones) =>
-    drawn('house' + tones.dark, 84, 84, ({ d }) => {
-      d(tones.dark, 60, 12, 9, 30)
-      d(tones.rim, 60, 12, 9, 2)
-      for (let v = 0; v < 30; v++) d(v % 5 ? tones.mid : tones.dark, 38 - v, 18 + v, 8 + v * 2)
-      d(tones.rim, 38, 17, 8, 1)
-      d(tones.dark, 12, 48, 60, 36)
-      for (let v = 52; v < 84; v += 6) d(tones.mid, 12, v, 60, 1)
-      d('#ffd98a', 20, 56, 13, 13)
-      d(tones.dark, 26, 56, 1, 13)
-      d(tones.dark, 20, 62, 13, 1)
-      d(tones.mid, 46, 58, 14, 26)
-      d(tones.dark, 57, 70, 1, 2)
-    }),
+    d(tones.dark, 110, 92, 1, 14)
+    d('#ffd98a', 108, 106, 5, 6)
+  }),
+  roof: drawn('roof', 72, 60, ({ d }, tones) => {
+    d(tones.dark, 50, 6, 8, 24)
+    d(tones.rim, 50, 6, 8, 1)
+    for (let v = 0; v < 24; v++) d(v % 4 ? tones.mid : tones.dark, 32 - v, 12 + v, 8 + v * 2)
+    d(tones.rim, 32, 11, 8, 1)
+    d(tones.dark, 12, 36, 48, 24)
+    d('#ffd98a', 38, 42, 9, 9)
+    d(tones.dark, 42, 42, 1, 9)
+    d(tones.mid, 20, 42, 9, 18)
+  }),
+  church: drawn('church', 60, 96, ({ d }, tones) => {
+    for (let v = 0; v < 34; v++) d(tones.mid, 30 - (v >> 2), v, 1 + (v >> 1))
+    d(tones.rim, 30, 0, 1, 34)
+    d(tones.dark, 20, 34, 20, 62)
+    d(tones.rim, 20, 34, 1, 62)
+    d('#ffd98a', 27, 42, 6, 9)
+    d(tones.dark, 29, 42, 2, 9)
+    for (let v = 0; v < 16; v++) d(tones.mid, 38, 60 + v, 6 + v)
+    d(tones.dark, 38, 76, 22, 20)
+  }),
+  // It has been there all the time.
+  sheep: drawn('sheep', 34, 26, ({ d, disk }, tones) => {
+    for (const x of [9, 13, 21, 25]) d(tones.dark, x, 18, 2, 8)
+    disk(tones.dark, 17, 13, 12, 8)
+    disk('#e9dfc4', 17, 12, 11, 7)
+    d('#fff3bb', 10, 6, 12, 2)
+    d(tones.dark, 25, 3, 7, 8)
+    d(tones.dark, 23, 4, 3, 2)
+    d('#fff3bb', 29, 5)
+  }),
 }
 
 /**
  * Paints one layer as it really looks. `rows` are the long rows of blocks that have light on them; the
- * picture is already cut to them. `layer` is 'sky' or one of `ranges`.
+ * picture is already cut to them. `layer` is 'sky' or one of `ranges`, `fine` the size of its smallest dots,
+ * `sail` how far the sails of the mill have turned.
  */
-export function clear(s, rows, hour, layer) {
+export function clear(s, rows, hour, layer, fine = 1, sail = 0) {
   const { ctx, foot } = s
   const at = Math.round(hour * 3) / 3
   const name = layer === 'sky' ? 'sky' : layer.name
   const air = airAt(hour)
+  const head = layer === 'sky' ? -Infinity : foot - heightOf(layer)
   const wanted = new Set()
   for (const { x, y, w } of rows)
-    for (let v = Math.floor(y / side); v * side < y + 32; v++)
+    for (let v = Math.floor(y / side); v * side < y + 32; v++) {
+      if ((v + 1) * side <= head) continue
       for (let u = Math.floor(x / side); u * side < x + w; u++) wanted.add(u + ',' + v)
-  // One that has the light of a quarter of an hour ago will do until there is time for a new one.
-  let spare = 1
-  let tone
-  for (const spot of wanted) {
-    const key = name + ' ' + spot
-    const [u, v] = spot.split(',').map(Number)
-    let own = pieces.get(key)
-    if (!own || (own.at !== at && spare-- > 0)) {
-      tone ??= layer === 'sky' ? skyTone(foot, at) : rangeTone(layer, foot, at)
-      own = { at, image: piece(tone, u * side, v * side) }
     }
-    pieces.delete(key)
-    pieces.set(key, own)
-    if (pieces.size > most) pieces.delete(pieces.keys().next().value)
-    ctx.drawImage(own.image, u * side, v * side)
+  const tone = () => painterOf(layer, foot, at)
+  for (const spot of wanted) {
+    const [u, v] = spot.split(',').map(Number)
+    ctx.drawImage(pieceOf(name, u, v, at, tone, fine), u * side, v * side)
   }
-  const day = String(at)
-  if (sketched !== day) {
-    sketches = new Map()
-    sketched = day
-  }
+  spare = 1
   if (layer === 'sky') {
     for (const [n, cloud] of clouds.entries())
-      drifting(cloud, s.t, s.left, s.right, (x) => {
-        let image = sketches.get(n)
-        if (!image) sketches.set(n, (image = cloudOf(cloud.puff, air)))
-        ctx.drawImage(image, x, foot - cloud.up)
-      })
+      drifting(cloud, s.t, s.left, s.right, (x) =>
+        ctx.drawImage(
+          kept(n, at, () => cloudOf(cloud.puff, air)),
+          x,
+          foot - cloud.up,
+        ),
+      )
     return
   }
+  if (fine > 1) return
   const [body, edge] = air[name]
   const tones = {
     dark: mix(body, '#11172f', 0.45),
     mid: mix(body, edge, 0.35),
     rim: mix(edge, air.disc, 0.4),
+    leaf: air.wood[name],
   }
-  for (const { what, x } of layer.stands ?? []) {
-    const image = views[what](tones)
+  for (const { what, x, deep = 0 } of layer.stands ?? []) {
+    const image = views[what === 'mill' ? what + (sail % 4) : what](tones)
     ctx.drawImage(
       image,
       x - (image.width >> 1),
-      Math.round(foot + footOf(layer, x, feet[what])) - image.height + 3,
+      Math.round(foot + footOf(layer, x, feet[what]) + deep) - image.height + 3,
     )
   }
 }

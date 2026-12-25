@@ -59,6 +59,8 @@ export const ranges = {
       [170, 9],
     ],
     wood: { every: 9, low: 7, high: 15, share: 0.6, pines: 0.8 },
+    // The first tree of the canopy, a day's walk to the east.
+    stands: [{ what: 'crown', x: -858 }],
   },
   mid: {
     name: 'mid',
@@ -69,7 +71,12 @@ export const ranges = {
       [310, 20],
     ],
     // The mill stands on a hill of its own, just where the large frame on the path is looked through.
-    knolls: [{ x: -2125, half: 170, high: 100 }],
+    // The far hill, on which somebody stands, is before the jetty, and one more looks over the glass.
+    knolls: [
+      { x: -2125, half: 170, high: 100 },
+      { x: -1770, half: 200, high: 60 },
+      { x: -2395, half: 120, high: 70 },
+    ],
     wood: { every: 21, low: 26, high: 52, share: 0.5, pines: 0.35 },
     stands: [
       { what: 'lamp', x: -2600 },
@@ -90,6 +97,12 @@ export const ranges = {
     stands: [
       { what: 'lamp', x: -4560 },
       { what: 'house', x: -3270 },
+      { what: 'sheep', x: -3440 },
+      // Down in the mist there are roofs. In the west it is a village, in the east one house by itself.
+      { what: 'roof', x: -4800, deep: 92 },
+      { what: 'church', x: -4712, deep: 126 },
+      { what: 'roof', x: -4622, deep: 150 },
+      { what: 'roof', x: -3010, deep: 116 },
     ],
   },
 }
