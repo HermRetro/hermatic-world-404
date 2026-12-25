@@ -11,6 +11,7 @@ The tools stand in `tools/lands`. All of them take the name of a land, or `--ben
 | before a land is called finished               | `roam.mjs`, `whole.mjs`                | no              |
 | to go through a whole land, or the whole world | `through.mjs`, `tour.mjs`              | no              |
 | to see and hear it                             | `shoot.mjs`, `album.mjs`, `listen.mjs` | yes             |
+| to play it like a stranger                     | `play/session.mjs`, `play/play.mjs`    | yes             |
 | to be sure that nothing flickers               | `flashes.mjs`                          | yes             |
 
 ## Is it in order
@@ -104,6 +105,20 @@ node tools/lands/flashes.mjs burrows --weather storm
 ```
 
 `flashes.mjs` lets every room live for a few seconds and counts how often each part of the picture goes bright and dark again. More than three times a second on a large part can bring on a fit: that is DANGER and may never be. A flicker is a weaker change on a smaller part, our own measure. Look at a land with everything switched on (`--on`) and in a storm as well.
+
+## Playing by hand
+
+```
+node tools/play/session.mjs anna --size 1280x720
+node tools/play/play.mjs anna ":1200 right:240" out.png
+node tools/play/play.mjs anna "right+jump:40 :30" out.png --every 10
+node tools/play/play.mjs anna --keep anna.json
+node tools/play/play.mjs anna --end
+```
+
+`session.mjs` holds the finished page open under a name and belongs into the background. `play.mjs` presses keys in it and brings back the picture, and in words what is not in the picture: where she is, the hour and the weather, what E would do, what is said, what she hears and from which side, and the text of an open page. Time passes only while keys are sent, so there is as much of it to think as one likes. This is how somebody who has never seen a land finds out whether it can be understood.
+
+A session begins at the missing page like every visit, or with `--land marsh --at=-4000,500` in the middle of the world, with `--gear` and `--found`, at an `--hour`, in a `--weather`, on a phone with `--size 390x844`, with `--calm`. `--save anna.json` goes on from what `--keep` wrote down.
 
 ## In a test
 

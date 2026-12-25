@@ -97,38 +97,40 @@ export async function studio({
       const url = await page.evaluate(([l, s, a]) => window.studio.sheet(l, s, a), [land, scale, area])
       return Buffer.from(url.split(',')[1], 'base64')
     },
-    // Several pictures on one page, in reading order, with their names if there are any.
-    async board(shots, across = 3, names = []) {
-      const urls = shots.map((shot) => 'data:image/png;base64,' + shot.toString('base64'))
-      const url = await page.evaluate(
-        async ([list, n, titles]) => {
-          const images = await Promise.all(
-            list.map(async (src) => createImageBitmap(await (await fetch(src)).blob())),
-          )
-          const w = Math.round(images[0].width / 2)
-          const h = Math.round(images[0].height / 2)
-          const sheet = document.createElement('canvas')
-          sheet.width = n * w
-          sheet.height = Math.ceil(images.length / n) * h
-          const ctx = sheet.getContext('2d')
-          ctx.font = '14px monospace'
-          for (const [i, image] of images.entries()) {
-            const [x, y] = [(i % n) * w, Math.floor(i / n) * h]
-            ctx.drawImage(image, x, y, w - 2, h - 2)
-            if (!titles[i]) continue
-            ctx.fillStyle = '#000'
-            ctx.fillRect(x, y, 10 + ctx.measureText(titles[i]).width, 19)
-            ctx.fillStyle = '#fff'
-            ctx.fillText(titles[i], x + 5, y + 14)
-          }
-          return sheet.toDataURL('image/png')
-        },
-        [urls, across, names],
-      )
-      return Buffer.from(url.split(',')[1], 'base64')
-    },
+    board: (shots, across, names) => board(page, shots, across, names),
     close: () => browser.close(),
   }
+}
+
+/** Several pictures on one, in reading order, with their names if there are any. Any page can lay them out. */
+export async function board(page, shots, across = 3, names = []) {
+  const urls = shots.map((shot) => 'data:image/png;base64,' + shot.toString('base64'))
+  const url = await page.evaluate(
+    async ([list, n, titles]) => {
+      const images = await Promise.all(
+        list.map(async (src) => createImageBitmap(await (await fetch(src)).blob())),
+      )
+      const w = Math.round(images[0].width / 2)
+      const h = Math.round(images[0].height / 2)
+      const sheet = document.createElement('canvas')
+      sheet.width = n * w
+      sheet.height = Math.ceil(images.length / n) * h
+      const ctx = sheet.getContext('2d')
+      ctx.font = '14px monospace'
+      for (const [i, image] of images.entries()) {
+        const [x, y] = [(i % n) * w, Math.floor(i / n) * h]
+        ctx.drawImage(image, x, y, w - 2, h - 2)
+        if (!titles[i]) continue
+        ctx.fillStyle = '#000'
+        ctx.fillRect(x, y, 10 + ctx.measureText(titles[i]).width, 19)
+        ctx.fillStyle = '#fff'
+        ctx.fillText(titles[i], x + 5, y + 14)
+      }
+      return sheet.toDataURL('image/png')
+    },
+    [urls, across, names],
+  )
+  return Buffer.from(url.split(',')[1], 'base64')
 }
 
 export const keysOf = (text) =>

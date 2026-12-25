@@ -103,6 +103,7 @@ tools/                 builds, exports and checks
   agent/               the adapter for agents
   lands/               pictures, checks and plans of lands; agreed.mjs is what they promised each other
     faults/            what check.mjs looks for, one file for each kind of fault
+  play/                the finished page held open, for somebody who plays it by hand
 tests/                 the same folders as src/: character/, frontier/, interiors/, nature/, page/, scene/, trails/
   helpers/             land.mjs opens a land, lane.mjs a bare one to measure her in, site.mjs the built page
   lands/               lands and their tools; kit/ the kit; benches/ small lands only for tests
