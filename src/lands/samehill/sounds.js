@@ -10,7 +10,11 @@ const size = 16
 const breath = 4
 // The feet keep their 11.7 seconds even across a fold.
 const passing = 1404
-export const fog = { ...airs.fog, small: airs.fog.small.filter(([name]) => name !== 'behind:steps') }
+export const fog = {
+  ...airs.fog,
+  breath: [235, 1.35, 0.019],
+  small: airs.fog.small.filter(([name]) => name !== 'behind:steps'),
+}
 const bell = 23
 
 /** What each hill does to the tune: which of the four phrases, which eighth, and the step that stands there now. */
@@ -39,7 +43,11 @@ export function music(w, land) {
   const h = w.hero
   const { hill } = land.kept
   if (hill === 6) return { mix: 0 }
-  if (hill === 8) return { mix: { lead: thing(land, 'newcomer')?.sat ? 1 : 0 } }
+  if (hill === 8) {
+    const sat = thing(land, 'newcomer')?.sat
+    if (sat && h.ride?.bench) return { mix: { lead: 1 }, stays: 0.55 }
+    return { mix: { lead: sat ? 1 : 0 } }
+  }
   // The soft way hums by itself.
   if (isInside(h, land)) return { room: 'wall', mix: { lead: 0, floor: 0.9 } }
   if (indoors(h) && h.x > land.left + 126 * size) return { room: 'speaker', tune: tuneOf(hill) }
