@@ -408,3 +408,171 @@ test('2: behind her back, from the third box, somebody says thank you', () => {
   run('use', 1)
   assert.ok(w.found.has('overflow/z'))
 })
+
+// ---- 5, The last thing it was told
+
+const lying = (land) => [land.kept.crumb, land.kept.sock]
+/** Up on a chest of drawers, and to a saucer. */
+function upTo(world, col, x) {
+  const { h, run } = world
+  goTo(world, at(col, 0).x)
+  run('', 10)
+  run('jump', 30)
+  run('', 60, () => h.ground)
+  goTo(world, x)
+  run('', 10)
+  return h.ground
+}
+
+test('5: left alone the piece goes round: up, into the bin, out below, down the ramp and home', () => {
+  const { w, h, run, thing } = start(100, 53)
+  const [piece, line, one] = [thing('big'), thing('dashed-line'), thing('arrow')]
+  for (let round = 0; round < 2; round++) {
+    assert.ok(run('', 1200, () => one.held === piece))
+    assert.ok(run('', 1800, () => line.phase === 'fall'))
+    assert.equal(colOf(piece.x), 142)
+    assert.ok(run('', 900, () => line.phase === 'cradle'))
+    assert.equal(colOf(piece.x) + ',' + rowOf(piece.y), '117,57')
+  }
+  assert.ok(!w.on(w.lands.get('overflow'), 'free'))
+  assert.ok(h.ground)
+})
+
+test('5: in the Margin she lays the sock on the shelf of the cliff, goes away, and the lake is set down', () => {
+  const world = start(30, 35)
+  const { w, h, run, land, thing } = world
+  const [piece, mouse, one] = [thing('big'), thing('mouse'), thing('arrow')]
+  assert.ok(mouse.ducks, 'it has seen her')
+  const { x, y } = one
+  run('', 240)
+  assert.ok(one.x === x && one.y === y, 'and outside the Arrow stands still')
+  upTo(world, 24, thing('sock').x)
+  assert.equal(rowOf(h.y), 34)
+  assert.equal(w.target(h)?.it.name, 'sock')
+  run('use', 1)
+  assert.ok(w.carried === thing('sock'))
+  run('left', 200, () => colOf(h.x) < 20)
+  upTo(world, 15, thing('saucer-3').x)
+  assert.equal(w.target(h)?.label, 'Place')
+  run('use', 1)
+  assert.deepEqual(lying(land), [1, 3])
+  run('right', 30)
+  goTo(world, at(38, 0).x)
+  run('right', 200, () => colOf(h.x) >= 42)
+  assert.ok(run('', 6000, () => w.on(land, 'free')))
+  assert.equal(colOf(piece.x) + ',' + rowOf(piece.y), '46,35')
+  assert.ok(run('', 1200, () => w.found.has('overflow/mouse')))
+  assert.ok(run('', 6000, () => mouse.mood === 'sleep'))
+  assert.equal(colOf(one.x), 142)
+  // Loaded again it lies there still, and she can sit down on it.
+  const next = open('overflow', { ...at(44, 35), found: [...w.found, 'overflow/free'], kept: land.kept })
+  next.run('', 30)
+  assert.equal(colOf(next.thing('big').x), 46)
+})
+
+test('5: on every other shelf the lake finds no room and goes home, whatever lies where', () => {
+  for (const sock of [4, 5, 6]) {
+    const { w, run, thing, land } = start(96, 53, { kept: { ...def.fresh, sock } })
+    const [piece, mouse, line] = [thing('big'), thing('mouse'), thing('dashed-line')]
+    assert.ok(
+      run('', 4000, () => mouse.mood === 'no'),
+      'sock on ' + sock,
+    )
+    assert.ok(run('', 4000, () => line.phase === 'cradle'))
+    assert.equal(colOf(piece.x) + ',' + rowOf(piece.y), '117,57')
+    assert.deepEqual(lying(land), [1, sock])
+    assert.ok(!w.on(land, 'free'))
+  }
+})
+
+test('5: crumb and sock do not leave the room and are never lost', () => {
+  const world = start(30, 35)
+  const { w, h, run, land, thing } = world
+  upTo(world, 24, thing('sock').x)
+  run('use', 1)
+  assert.ok(w.carried)
+  // Out over the brink with it.
+  run('right', 600, () => colOf(h.x) > 41)
+  run('', 30)
+  assert.ok(!w.carried)
+  assert.deepEqual(lying(land), [1, 2])
+  assert.equal(thing('sock').x, thing('saucer-2').x)
+  // The crumb, thrown on the floor and left there.
+  const other = start(20, 35)
+  goTo(other, other.thing('crumb').x)
+  other.run('', 10)
+  assert.equal(other.w.target(other.h)?.it.name, 'crumb')
+  other.run('use', 1)
+  goTo(other, at(9, 0).x)
+  other.run('use', 1)
+  other.run('', 60)
+  assert.ok(!other.w.carried)
+  goTo(other, at(5, 0).x)
+  goTo(other, at(33, 0).x)
+  assert.ok(other.run('right', 400, () => colOf(other.h.x) > 40))
+  other.run('', 60)
+  assert.equal(other.thing('crumb').x, other.thing('saucer-1').x)
+})
+
+test('5: she may ride the lake round, but it does not take her home before it is free', () => {
+  const { h, run, thing, w } = start(125, 50)
+  const piece = thing('big')
+  Object.assign(h, at(118, 51))
+  run('', 60, () => h.ground)
+  assert.ok(h.ground === piece, where(h))
+  assert.ok(w.target(h)?.it === piece)
+  run('use', 1)
+  assert.ok(!h.ride)
+  assert.ok(run('', 4000, () => thing('dashed-line').phase === 'fall'))
+  assert.ok(h.ground === piece, where(h))
+  assert.ok(run('', 1200, () => thing('dashed-line').phase === 'cradle'))
+  // The side of the bin has brushed her off, and she has slid down behind it.
+  assert.ok(
+    run('', 600, () => h.ground && rowOf(h.y) === 58),
+    where(h),
+  )
+  assert.ok(run('left+jump', 60) || rowOf(h.y) < 58, where(h))
+})
+
+test('5: whoever stands in the dip is not hit: the piece waits on the ramp', () => {
+  const { w, h, run, thing } = start(128, 53)
+  assert.ok(run('', 3000, () => thing('dashed-line').phase === 'fall'))
+  Object.assign(h, at(119, 57))
+  run('', 1200)
+  assert.equal(thing('dashed-line').phase, 'slide')
+  assert.ok(thing('big').x > at(121, 0).x)
+  assert.equal(colOf(h.x), 119)
+  run('left+jump', 40)
+  Object.assign(h, at(110, 50))
+  assert.ok(run('', 900, () => thing('dashed-line').phase === 'cradle'))
+  assert.ok(w)
+})
+
+test('8: with the crumb on the flat stone and the sock on the step it takes whoever sits there', () => {
+  const kept = { ...def.fresh, crumb: 5, sock: 4 }
+  const world = start(83, 50, { kept })
+  const { h, run, thing, land } = world
+  const one = thing('arrow')
+  run('', 300)
+  assert.ok(!one.held, 'standing about is nothing')
+  assert.ok(
+    run('down', 1200, () => one.held === h),
+    where(h),
+  )
+  assert.ok(
+    run('down', 4000, () => !h.hold),
+    where(h),
+  )
+  run('', 30)
+  assert.equal(rowOf(h.y), 26, where(h))
+  assert.ok(colOf(h.x) >= 76 && colOf(h.x) <= 81)
+  assert.ok(run('', 1200, () => land.kept.crumb === 1))
+
+  const again = start(83, 50, { kept })
+  assert.ok(again.run('down', 1500, () => again.thing('arrow').held === again.h))
+  again.run('down', 200)
+  assert.ok(again.run('', 600, () => again.h.ground))
+  assert.ok(!again.thing('arrow').held)
+  again.run('', 2400)
+  assert.equal(again.land.kept.crumb, 5, 'and it can be done once more')
+})

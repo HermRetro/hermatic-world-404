@@ -1,10 +1,10 @@
 import { at } from '../kit/place.js'
 import { basin } from '../kit/parts/currents/basin.js'
 import { gate } from '../kit/parts/gates/gate.js'
-import { big } from '../kit/parts/squares/big.js'
 import { drain } from './parts/drain.js'
 import { fall } from './parts/fall.js'
 import { grate } from './parts/grate.js'
+import { lake } from './parts/lake.js'
 import { post } from './parts/post.js'
 import { trap } from './parts/trap.js'
 
@@ -36,8 +36,8 @@ export const passages = [
   at(111, 13, grate({ id: 'shelf-grate', wide: 4 })),
   at(112, 56, grate({ id: 'grate' })),
 
-  // The piece of lake. Until it is told to be let go it lies in the cradle, see index.js.
-  at(46, 35, big({ art: 'overflow', when: 'free' })),
+  // The piece of lake. Until it is let go here it is always on its way, see puzzles/told.js.
+  at(46, 35, lake()),
 
   // From the Margin down to the counter.
   at(35, 36, trap({ id: 'hatch', sets: 'hatch', wide: 4, style: 'iron' })),

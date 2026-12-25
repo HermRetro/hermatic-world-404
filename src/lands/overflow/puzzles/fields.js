@@ -23,7 +23,15 @@ export const wordsAbout = [
   at(
     30,
     35,
-    word({ id: 'word-snail', text: words.marginFrame, on: 'picture', dy: -46, free: true, reach: 34 }),
+    word({
+      id: 'word-snail',
+      text: words.marginFrame,
+      on: 'picture',
+      dx: 8,
+      dy: -46,
+      free: true,
+      reach: 34,
+    }),
   ),
   at(
     88,
