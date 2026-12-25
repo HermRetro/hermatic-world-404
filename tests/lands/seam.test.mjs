@@ -254,3 +254,42 @@ test('The gate over the stair holds her, lets her through with a card and always
   up.run('', 60)
   assert.equal(rowOf(up.h.y), 38, where(up.h))
 })
+
+/** She walks a way, crawls where `low` says so, and jumps over whatever is in it. */
+function strides(run, h, way, enough, low = () => false) {
+  for (let n = 0, x = NaN; n < 400 && !enough(); n++) {
+    const stuck = Math.abs(h.x - x) < 2
+    x = h.x
+    if (low(colOf(h.x))) run('down+' + way, 10)
+    else run(stuck ? way + '+jump' : way, stuck ? 24 : 10)
+  }
+  return enough()
+}
+
+test('From the dry Bottom she comes home on her knees, through the grate and the iron door, to a crank', () => {
+  const { run, h } = seam(166, 58, { line: 196 })
+  run('', 20)
+  const crawl = (col) => (col > 122 && col < 131) || (col > 148 && col < 157)
+  for (const col of [121, 98, 56]) {
+    assert.ok(
+      strides(run, h, 'left', () => colOf(h.x) <= col, crawl),
+      where(h),
+    )
+    run('', 40)
+    if (col > 56) run('use', 1)
+    run('', 60)
+  }
+  assert.equal(rowOf(h.y), 58)
+})
+
+test('Where the line stands in the river she is washed out to the dry side of it', () => {
+  for (const row of [38, 35]) {
+    const { run, h } = afloat(160, row, { line: 160 })
+    run('', 120)
+    assert.ok(h.x < at(160, 0).x - 8, where(h))
+    assert.ok(
+      strides(run, h, 'left', () => colOf(h.x) < 140),
+      where(h),
+    )
+  }
+})
