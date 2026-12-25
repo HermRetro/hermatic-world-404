@@ -61,10 +61,10 @@ const frameOf = ({ col0, row0 }, [col, row, wide, high]) => [
 
 // Where in the piece something stands or hangs, as `place` in world/things.js does it for rooms.
 function berthOf(shape, one) {
-  const { square, dx = 0, dy = 0 } = one
-  const x = square[0] * size + size / 2 + dx
-  if (one.hang) return [x, shape.settle(R(x), square[1] * size + dy, -1)]
-  const y = (square[1] + 1) * size + dy
+  const { cell, dx = 0, dy = 0 } = one
+  const x = cell[0] * size + size / 2 + dx
+  if (one.hang) return [x, shape.settle(R(x), cell[1] * size + dy, -1)]
+  const y = (cell[1] + 1) * size + dy
   return [x, one.loose ? y : shape.settle(R(x), y, 1)]
 }
 
@@ -210,6 +210,8 @@ function passengers(rows, things, tickets, more) {
           page: more.page,
           ...one,
           square: [c, r],
+          // Its square in the map of the piece, wherever `at` sets all of them down.
+          cell: [c, r],
           loose: !!one.free,
           free: true,
           ticket: tickets,
@@ -274,6 +276,7 @@ export function piece({ map, things = {}, front, window, blocked = 'stop', ...mo
     era,
     page,
     square: [Math.floor(u / size), bottom / size - 1],
+    cell: [Math.floor(u / size), bottom / size - 1],
     loose: true,
     free: true,
     ticket: tickets,

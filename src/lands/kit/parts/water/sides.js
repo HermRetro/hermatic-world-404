@@ -63,6 +63,7 @@ export function somersault(w, h) {
 
 // A long fall is not held up by the water. Up or Jump ends it.
 function through(it, h, input, pool, s) {
+  if (it.whose !== h) Object.assign(it, { whose: h, plunge: null, fell: 0 })
   if (!h.swimming && !it.plunge) it.fell = h.vy
   else if (h.swimming && it.fell && pool) {
     const depth = (h.y - skins(pool, R(h.x))[s > 0 ? 0 : 1]) * s

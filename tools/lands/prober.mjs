@@ -23,6 +23,9 @@ export const weighs = (it) => /\bw\.load\(/.test(String(it.kind.step))
 /** It takes a load from her hands. */
 export const takes = (it) => it.kind.wants?.length > 2 && !loose(it)
 
+/** Whether this is somebody with a list of things to say. For others `says` is only the word beside E. */
+const tells = (it) => Array.isArray(it.says) && it.says.length > 0
+
 /** What this thing asks of her pocket and is not there, by its name in a save: `item:key`, `letter:una`. */
 export function needs(it, found) {
   const hooks = Object.values(it.kind).filter((hook) => typeof hook === 'function')
@@ -77,6 +80,9 @@ export function prober(w, land, gear, views) {
     w.restore(found)
     for (const name of signals) w.set(land, name, true)
   }
+  // Which way up she comes to the thing she tries.
+  let over = false
+  const herself = (x, y) => ({ ...body(x, y), turned: over })
   // Carried by nothing: only there so that the things around her are awake.
   function nobody(x, y) {
     const h = body(x, y)
@@ -129,7 +135,8 @@ export function prober(w, land, gear, views) {
   /** Whether a thing would answer now: its own signals are set, and she has what it takes. */
   function ready(it, signals) {
     if (it.mouth && !gear.includes('cable')) return false
-    if (it.when === undefined) return true
+    // What waits for the signal it sets itself is only not open yet, like a trapdoor with a handle.
+    if (it.when === undefined || (it.when === it.sets && it.kind.use)) return true
     set(signals)
     w.hero = body(it.x, it.y)
     return w.meets(it)
@@ -158,14 +165,16 @@ export function prober(w, land, gear, views) {
     const before = count() + views.list.length
     const tries = []
     const near = at && beside(it, at)
+    over = !!at?.turned
     if (near && it.kind.use && (it.hang || it.mouth)) swings(it, near, signals, told.places)
     if (near && it.kind.use && !loose(it)) tries.push([near.x, near.y, 'use'])
     if (it.kind.touch) tries.push([it.x, it.y, 'touch'])
     if (it.kind.step && !loose(it)) for (const [x, y] of seats(it, signals)) tries.push([x, y, 'ride'])
     for (const [x, y, how] of tries) attempt(it, Math.round(x), Math.round(y), how, signals, told)
+    over = false
     // A thing that asks for more than a push of the button is taken to be solved once she can try it, and
     // people to say in the end what they have to say.
-    const open = it.says?.length || !takes(it)
+    const open = tells(it) || !takes(it)
     const given =
       it.kind.use && !loose(it) && open && !lacks(it).length
         ? offers(it, signals).filter((name) => !told.sets.has(name) && !told.brief.has(name))
@@ -174,7 +183,7 @@ export function prober(w, land, gear, views) {
   }
   // What she would get out of it, or what it would set. What people do for a load is not said here.
   function offers(it, signals) {
-    if (!it.says?.length) return wiresOf(it).sets
+    if (!tells(it)) return wiresOf(it).sets
     set(signals)
     return wiresOf({ says: it.says.filter((beat) => due(it, w, beat)) }).sets
   }
@@ -208,7 +217,7 @@ export function prober(w, land, gear, views) {
   function attempt(what, x, y, how, signals, told, uses = turns) {
     set(signals)
     const it = again(what)
-    const h = body(x, y)
+    const h = herself(x, y)
     // Where she could only have crept she lies down, or she would be pushed out, past a barred door even.
     h.low = !fits(w, h, x, y)
     const watch = nearTo(h)
@@ -318,7 +327,7 @@ export function prober(w, land, gear, views) {
           for (const late of [false, true])
             for (const length of [idle, { up: true }, { down: true }]) {
               set(signals)
-              const h = body(from.x, from.y)
+              const h = herself(from.x, from.y)
               if (!reachFor(it, h, grab)) return
               if (length !== idle && h.hold.long === undefined) continue
               letFly(h, d, wait, late, length)

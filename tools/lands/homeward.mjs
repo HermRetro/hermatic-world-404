@@ -12,13 +12,14 @@ export function homeward(seek, { count, late }) {
   function returning(seed) {
     const back = []
     const home = []
-    const squares = new Uint8Array(count)
-    const there = (i) => squares[i] > 0
+    // For either way up.
+    const squares = [new Uint8Array(count), new Uint8Array(count)]
+    const there = (node) => (n) => squares[+seek.turnedIn(node, n)][n % count] > 0
     const spread = (list) => {
       for (const n of list) {
         if (home[n]) continue
         home[n] = true
-        squares[nodes[n].i] = 1
+        squares[+nodes[n].turned][nodes[n].i] = 1
         for (const from of back[n] ?? []) list.push(from)
       }
     }
@@ -32,7 +33,7 @@ export function homeward(seek, { count, late }) {
     const waiting = (tried, far) =>
       nodes
         .filter((node) => !home[node.n] && !node[tried])
-        .map((node) => ({ node, near: seek.envelope(node, far).findIndex(there) }))
+        .map((node) => ({ node, near: seek.envelope(node, far).findIndex(there(node)) }))
         .filter((one) => one.near >= 0)
         .sort((a, b) => a.near - b.near)
         .map((one) => one.node)
@@ -57,6 +58,8 @@ export function homeward(seek, { count, late }) {
     all('leapt', seek.leap)
     if (seek.umbrella) all('glided', seek.legs.glide, true)
     attempt(waiting('insisted', false).slice(0, seek.patience * 3), 'insisted', seek.leapHard, false)
+    // Behind the place that took some insisting there may be a whole cellar that only needs a hop.
+    all('leapt', seek.leap)
     return nodes.filter((node) => !home[node.n])
   }
 
