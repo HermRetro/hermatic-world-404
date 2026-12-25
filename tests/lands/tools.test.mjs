@@ -9,6 +9,7 @@ import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
+import { air, sheetOf, turned } from '../../src/lands/kit/tiles.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
 import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
@@ -89,11 +90,20 @@ test('Every row of the wrong length is named at once', () => {
 })
 
 test('Signs and letters have to mean something', () => {
-  assert.deepEqual(places(one(map([7, 9, ';'])), 'sign'), [[7, 9, true]])
+  assert.deepEqual(places(one(map([7, 9, '"'])), 'sign'), [[7, 9, true]])
   assert.deepEqual(places(one(map([7, 17, 'a'])), 'letter'), [[7, 17, true]])
   assert.deepEqual(places(one(map(), { a: { kind: lamp } }), 'letter'), [[0, 0, true]])
   const look = { materials: { 1: {} } }
   assert.deepEqual(kinds(land([{ at: [0, 0], map: map([9, 18, '===']) }], { look })), ['matter'])
+})
+
+test('A ladder in open air is a ladder, and boards when the map is laid on its side', () => {
+  const [plain, free] = ['$', ';'].map((sign) =>
+    sheetOf([{ at: [0, 0], map: map([7, 9, sign]) }], 'try'),
+  )
+  const i = 9 * plain.cols + 7
+  assert.equal(free.bits[i], plain.bits[i] | air)
+  assert.deepEqual(turned([';'], 1), ['_'])
 })
 
 test('The old page of a room names no things and stays inside of it', () => {
@@ -589,6 +599,16 @@ test('She climbs what hangs from a thing and walks on floors that bend', () => {
   assert.ok(result.nodes.some((node) => node.ride?.name === 'bough'))
   const nothing = def({ r: thing({}, { id: 'vine' }), b: thing({}, { id: 'bough' }) })
   assert.ok(!shelf(explore(nothing)))
+})
+
+test('What sinks under her is as low for the explorer as it is with her on it', () => {
+  // Boards three squares above a bough that lies three squares above the ground.
+  const bough = { floor: (it) => it.y, paint() {} }
+  const def = (kind) =>
+    one(map([10, 12, '====='], [22, 14, 'b']), { b: { kind, id: 'bough', w: 96, free: true } })
+  const shelf = ({ land, reached }) => reached[11 * land.sheet.cols + 12] === 1
+  assert.ok(shelf(explore(def(bough))))
+  assert.ok(!shelf(explore(def({ ...bough, borne: (it) => it.y + 40 }))))
 })
 
 test('Water with two sides turns her over, and she walks under the roof', () => {
