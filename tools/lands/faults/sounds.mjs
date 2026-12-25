@@ -121,7 +121,8 @@ function* inSound({ like, air, steps = {} } = {}) {
   yield* inAir(air)
   const { pages = {}, ...everywhere } = steps
   for (const under of [everywhere, ...Object.values(pages)].flatMap((one) => Object.values(one)))
-    if (!has(voices, 'step ' + under)) yield 'nobody hears steps on ' + under
+    // A ground that swallows her steps says false.
+    if (under !== false && !has(voices, 'step ' + under)) yield 'nobody hears steps on ' + under
 }
 
 /** The same for what a land and its rooms say about their air, their music and the ground under her feet. */
