@@ -125,8 +125,12 @@ async function measure(voyage) {
     await page.evaluate(() => window.sample(1))
     await page.keyboard.down('d')
     report.lakeside = await sample(366)
+    // She waits where the shore is still on its way, so she may be a few steps short of the sign.
+    const use = page.locator('[data-key="use"]')
+    for (let n = 0; n < 60 && (await use.textContent()) !== 'Voyage'; n++)
+      await page.evaluate(() => window.sample(5))
     await page.keyboard.up('d')
-    assert.equal(await page.locator('[data-key="use"]:visible').textContent(), 'Voyage')
+    assert.equal(await use.textContent(), 'Voyage')
     await page.keyboard.press('e')
     report.coast = await sample(60)
     assert.equal(report.coast.region, 'Forgotten Coast')

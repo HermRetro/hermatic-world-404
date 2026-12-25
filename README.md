@@ -34,7 +34,11 @@ Each build replaces `dist/`. Copy out the edition you want to keep before buildi
 
 Run `npm run export:web` to build the game or `npm test` to build and verify it. The exporter writes `404.html`, fingerprinted files in `assets/world-404/` and a checksum manifest under `dist/`. It excludes development tools and source maps. The manifest records the game commit for a clean working tree. Uncommitted builds work locally but cannot be installed on the website.
 
+Vite builds `404.html` as the game's entry point. The dev and preview servers return it with status 404 for missing page requests. Without scripts the page shows a still landscape and a link home.
+
 Deploy the complete export together. Serve the missing-page entry at any depth and keep the assets at their exported root paths. Retain the previous fingerprinted assets during updates if possible so open tabs can finish their journeys. If a download fails, retry with E or the action button. A second failure offers a reload from the last save.
+
+`npm test` runs every test there is, and the walks through whole lands take most of the time. The checks on GitHub divide the same files into parts that run beside each other: `node tools/test-part.mjs` lists them, and `node tools/test-part.mjs rooms-1` runs one. The part `pages` needs a finished build and Chromium. A new test file finds its part by itself. If a very long one is added, write its seconds into `tools/test-weights.json`.
 
 Run `npm run measure:web` against the finished export for startup bytes, gzip estimates and Chromium frame timings. Use `npm run measure:web -- dist .hermatic/measure previous-opening.png` to save the report and check the opening against a reference captured with the same browser and display settings.
 
@@ -42,43 +46,40 @@ Develop and target pull requests on `main`. Pushes run checks only. With the Git
 
 Run `npm run release -- --prepare` to adopt the latest stable engine. Preparation verifies the GitHub asset digest and package metadata, runs tests and pushes a candidate commit to `main` if the pin changed. Wait for the Linux and macOS checks. An initial stable engine release is required.
 
-When explicitly approved, run `npm run release -- --publish`. It also prepares a changed engine and stops for checks in that case. Run the same command again once green. The only uploaded assets are `world-404-web.tar.gz` (the hosted browser game) and `manifest.json` (versions, commits and SHA-256 checksums). Desktop and offline builds remain available locally. The [website](https://github.com/HermRetro/hermretro-site) takes the latest stable game at its own release preparation. Publishing this game never deploys the website.
+When explicitly approved, run `npm run release -- --publish`. It also prepares a changed engine and stops for checks in that case. Run the same command again once green. Before it uploads, it builds the export once more and opens it in Chromium. The only uploaded assets are `world-404-web.tar.gz` (the hosted browser game) and `manifest.json` (versions, commits and SHA-256 checksums). Desktop and offline builds remain available locally. The [website](https://github.com/HermRetro/hermretro-site) takes the latest stable game at its own release preparation. Publishing this game never deploys the website.
 
 Game history was extracted from HermRetro/hermatic-engine at `ae5aee2ef6cd22b294f6998369a6b223a22f2cad`.
 
 ## World 4-04
 
-Open `/404.html` or a missing path to play. Travel left into the pines or right toward the Observatory. Follow the rope bridge into the woods or visit the cabin behind you. Eight side routes connect the central trail to the canopy, caves, submerged wharf and sky gardens. A spring-fed waterfall, a tunnel and a forest cave link distant areas.
+Open `/404.html` or a missing path to play. A small visitor stands at Sunset Lake, and the world goes on in every direction from there: along the old road to the west and to the east, up into the trees and the sky, and down under the ground. Nineteen lands lie around the road, each with its own colours, sounds, people, machines and puzzles. Nothing says where to go. Whatever looks as if it could be entered, pulled, carried or sat on probably can be.
 
-Walk with A and D or the on-screen arrows. Hold Space for higher jumps, use S to descend and W to climb. Follow vines into the canopy, ride the counterweighted lifts at the tower and railway, or take the steps at either end of each underground trail. E activates the current action, including entering the cabin, ringing bells and restoring the Observatory. On touchscreens the arrows are on the left, with a ladder button for Up wherever it is of use, and Down, Jump and E on the right. E says what it does here. Off the old road all of them stay in their places, and E is pale while nothing answers it; at an old door or device E takes the place of Down. Hold Down to sit. A finger may slide from Down to an arrow to crawl, to Jump to drop through boards, or to E to lay something down, and from a held E to Jump. In Lantern Hollow, hold S to dive and Space to swim up. M opens the map, Esc pauses and R returns to the last camp. The on-screen buttons support simultaneous touches.
+There is no fighting, and nobody can lose. Water, thorns and the dark only put her back a few steps. No puzzle can be spoiled for good. Some places open only with a tool or with something from another land, so it is worth coming back.
 
-Sixteen mechanisms and discoveries are spread across the mainland and side trails. Cut reeds, bind a skiff and launch it from the little pier. Follow the water in the ruins to bring the lotus terraces back to life. These changes save immediately, while campfires still bank mainland finds.
+| key                    | what it does                                                               |
+| ---------------------- | -------------------------------------------------------------------------- |
+| A and D, or the arrows | walk                                                                       |
+| Space                  | jump, higher when held                                                     |
+| W or up                | climb, go in                                                               |
+| S or down              | sit; with a direction crawl, with Space drop through boards, in water dive |
+| E                      | whatever its button says: take, talk, read, pull, ride                     |
+| R                      | back to the last camp                                                      |
+| M                      | the journal with the map, and with what she has found                      |
+| Esc                    | pause                                                                      |
 
-Board at the jetty by the little pier, east of the opening, to explore twelve more regions. Each has a constellation, a source of salvage and a landmark to restore. The routes can be completed without talking to anyone.
+Touchscreens show buttons for the same keys: the arrows on the left, Down, Jump and E on the right, and a ladder button for Up wherever it is of use. Several can be held at once, and a finger may slide from Down to an arrow, to Jump or to E.
 
-Collect any three cartridges and restore the Observatory to finish. Restore all twelve signals as well to see the star ending, in either order. For 100%, also find all 100 coins, five cartridges, 14 campfires, both bells, the mainland mechanisms, rooms and hidden discoveries. Switching tabs pauses the game.
+What she finds in the lands is saved within a second. On the old road and its side trails a campfire saves what she has collected, and until then a closed tab loses it. Every visit begins at Sunset Lake. Saves stay in the browser or the desktop application and are not shared between them. Older saves keep everything they hold. Start over asks first and then clears the save. Where the browser allows no storage the game still works until the tab is closed. Another tab in front pauses it.
 
-Campfires and voyage milestones save the whole adventure, including mainland discoveries. Every visit starts at Sunset Lake. Use the voyage sign to return to your most recent expedition region. Browser and desktop saves are separate. Leaving before another save loses only discoveries made since that save. During a visit, R returns to the last checkpoint without saving. Confirming New game clears the save. If browser storage is unavailable, checkpoints still work for the current visit.
-
-Older saves retain collected items and earned constellations. Legacy signals without a constellation return their materials. Retired deliveries and errands no longer count, so the exploration percentage can change.
-
-Vite builds `404.html` as the game entry point. The dev and preview servers return it with status 404 for missing page requests. The page includes a static landscape and home link if JavaScript is unavailable.
+The first picture needs only a small part of the game. Each land, each region of the voyage and the larger parts of the old road are downloads of their own and arrive before she gets there.
 
 ### The voyage
 
-From Sunset Lake, walk right along the shore to the teal sign by the little pier. Press E or tap **Voyage**. The first crossing starts at the Forgotten Coast. The signs at the two ends of each region lead around a loop. The teal sign returns to Sunset Lake.
-
-Find the local material, earn the constellation and repair the signal to change the landscape and open an outward shortcut. Rest at a sheltered stop to switch between morning and night. The last signal guides Pip home.
-
-There are twelve optional constellations. Eight use three puzzle stations each. The others involve hauling nets at buoys, whistling at railway signals and catching fireflies on the swing and glider. Steer with A and D, use S to brake or dive, and press E to dismount at a bank. Jump to release the swing, hold jump for lift on the glider, or swim up from the seabed. M shows signals and stars. R returns to the mainland checkpoint.
-
-Entering a region, gathering, restoring signals, operating puzzles, collecting ride markers and resting save progress. The browser and desktop share the hand-painted routes, artwork, mechanics and score in `src/frontier/`.
+From Sunset Lake, walk right along the shore to the teal sign by the little pier and press E. Twelve more regions lie in a loop beyond the water, and the teal sign in each of them leads home. The browser and the desktop share their routes, artwork, mechanics and score in `src/frontier/`.
 
 ### Living world
 
-The clock starts at 17:30 when play begins. A day takes 30 minutes of active play. A map, pause or hidden tab stops the simulation. The moon and sun button jumps to 23:30 or sunset, then time continues. Weather fronts move east, turning to snow at altitude. The current time, forecast and animal positions are local to this visit.
-
-Seven optional entrances respond to the time, weather or a celestial event. Entering one keeps it open even after conditions change. Climb to its upper floor to awaken a shrine. The map marks discovered entrances with a star, which brightens when the shrine is awake. These discoveries use the same save points and contribute to 100% exploration.
+The clock starts at 17:30 when play begins, and a day takes 30 minutes of active play. The journal, a pause or a hidden tab stops it. The moon and sun button jumps to 23:30 or to sunset, and time goes on from there. Weather fronts move east, and high up their rain is snow. Some entrances wait for an hour, for a weather or for something in the sky.
 
 The fixed-step loop updates nearby wildlife at 30 Hz and distant habitats at 1 Hz. `src/nature/` owns the clock, forecast sampling, habitats, sky, weather and optional rooms. Use `forecastAt` for location-specific conditions so a door, its artwork and the weather use the same front. Run `node --test "tests/nature/*.test.mjs"` to exercise the cycles and play through each optional route.
 

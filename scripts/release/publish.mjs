@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { testParts } from '../../tools/test-part.mjs'
 
 const run = (command, ...args) => execFileSync(command, args, { encoding: 'utf8' }).trim()
 const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
@@ -28,15 +29,17 @@ export function checkCandidate(api, sha, jobs) {
   const run = workflow_runs[0]
   if (run?.head_sha !== sha || run.conclusion !== 'success')
     throw Error('Wait for successful checks on main at ' + sha)
-  const results = api('actions/runs/' + run.id + '/jobs').jobs
+  const results = api('actions/runs/' + run.id + '/jobs?per_page=100').jobs
   for (const name of jobs) {
     if (!results.some((job) => job.name === name && job.conclusion === 'success'))
       throw Error(name + ' did not pass at ' + sha)
   }
 }
 
-export const platformJobs = ['ubuntu-latest', 'macos-latest'].flatMap((os) =>
-  ['test', 'desktop'].map((job) => job + ' (' + os + ')'),
+// The names of the jobs in .github/workflows/checks.yml.
+const systems = ['ubuntu-latest', 'macos-latest']
+export const platformJobs = [...Object.keys(testParts()), 'desktop'].flatMap((part) =>
+  (part.startsWith('walks') ? systems.slice(0, 1) : systems).map((os) => part + ' (' + os + ')'),
 )
 
 export function release({ repo, title, jobs, prepare, build }) {
@@ -69,7 +72,9 @@ export function release({ repo, title, jobs, prepare, build }) {
   if (!values.publish) return
 
   checkCandidate(api, revision, jobs)
-  execFileSync('npm', ['test'], { stdio: 'inherit' })
+  // Every test has passed on GitHub at this very commit. Here is built what is going to be uploaded, and played.
+  execFileSync('npm', ['run', 'build'], { stdio: 'inherit' })
+  execFileSync('node', ['tools/test-part.mjs', 'pages'], { stdio: 'inherit' })
   const out = mkdtempSync(join(tmpdir(), repo + '-release-'))
   try {
     const { assets, notes } = build(out, version, revision)

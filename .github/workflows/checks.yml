@@ -7,12 +7,27 @@ on:
 permissions:
   contents: read
 jobs:
+  # Which test file belongs to which part: node tools/test-part.mjs
   test:
+    name: ${{ matrix.part }} (${{ matrix.os }})
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        part: [pages, rooms-1, rooms-2, rooms-3]
+        # Whole walks through a land come out the same on every system, and they are long.
+        include:
+          - { os: ubuntu-latest, part: walks-1 }
+          - { os: ubuntu-latest, part: walks-2 }
+          - { os: ubuntu-latest, part: walks-3 }
+          - { os: ubuntu-latest, part: walks-4 }
+          - { os: ubuntu-latest, part: walks-5 }
+          - { os: ubuntu-latest, part: walks-6 }
+          - { os: ubuntu-latest, part: walks-7 }
+          - { os: ubuntu-latest, part: walks-8 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # The longest walks are one file each and take half an hour or more by themselves.
+    timeout-minutes: ${{ startsWith(matrix.part, 'walks') && 120 || 45 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,8 +35,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx --no-install playwright-core install --with-deps chromium --only-shell
-      - run: npm test
+      - if: matrix.part == 'pages'
+        run: npx --no-install playwright-core install --with-deps chromium --only-shell
+      - if: matrix.part == 'pages'
+        run: npm run build
+      - run: node tools/test-part.mjs ${{ matrix.part }}
+        env:
+          # A walk may take only so many seconds of work. These computers get three times as many.
+          SLOWNESS: 3
 
   desktop:
     strategy:
