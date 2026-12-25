@@ -48,10 +48,11 @@ export function readable({ id, title, look, leaves }) {
 }
 
 // Whoever does not see the picture is told what stands beside her, once each time she comes. What is
-// only there on the other page is not beside her.
+// only there on the other page is not beside her, and what has no text (null) is passed over.
 export function mention(it, w, text) {
   const { hero } = w
   const beside =
+    !!text &&
     w.here(it) &&
     Math.abs(hero.x - it.x) < near + it.w / 2 &&
     hero.y > it.y - it.h - 30 &&

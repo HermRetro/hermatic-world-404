@@ -81,6 +81,15 @@ test('A room of nothing but sky over a roof is none she ought to get into', () =
   assert.deepEqual(rooms(sill)[0], ['never gets into room 0,0'])
 })
 
+test('What answers from afar over a ledge does not take her up there', () => {
+  const ledge = Array.from({ length: 6 }, (_, n) => [24, n + 12, '#'.repeat(15)])
+  const kind = { reach: 240, prompt: () => 'Tap', use: () => 'use' }
+  const thing = { kind, w: 16, h: 16, free: true }
+  const { land, reached, had } = explore(one(map(...ledge, [30, 5, 'k']), { k: thing }))
+  assert.equal(had.length, 1)
+  assert.equal(reached[11 * land.sheet.cols + 30], 0)
+})
+
 test('What moves where no leap of hers comes to is no reason to try them all again', () => {
   // Wind that does nothing counts her steps while a raft glides to and fro under the roof.
   const stepsWith = (sway) => {
