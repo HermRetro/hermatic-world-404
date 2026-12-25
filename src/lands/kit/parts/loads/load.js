@@ -38,11 +38,11 @@ function touching(it, h, deep = 0) {
 }
 const middle = (it, h) => touching(it, h, Math.max(0.01, sunk(it)))
 
-/** Whether it was put where it is, instead of being left behind: on a thing, or afloat. */
+/** Whether it was put where it is, instead of being left behind: on a thing that stays (no pail of a chain), or afloat. */
 function put(it) {
   let on = it.under
   while (carries(on) && on.kind.shapes) on = on.under
-  return carries(on) || (!!it.wet && it.kind.floats)
+  return (carries(on) && !on.kind.passes) || (!!it.wet && it.kind.floats)
 }
 
 // It is where it was put, and where that went meanwhile.

@@ -58,6 +58,8 @@ const boxAt = ({ x, y }) => ({
 })
 
 const pailKind = {
+  // It only takes along what falls into it: no place to leave something.
+  passes: true,
   layer: 1,
   box: boxAt,
   paint(it, b, w, t) {
