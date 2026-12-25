@@ -144,11 +144,11 @@ export const squares = {
   'deadair-1': {
     from: 'night',
     work: 'soot',
-    lies: ['deadair', 4736, -1948],
+    lies: ['deadair', 4760, -1948],
     home: ['deadair', 5120, -2012],
   },
   // colour bars
-  'deadair-2': { from: 'window', lies: ['deadair', 4832, -2940], home: ['harbour', 3976, -1292] },
+  'deadair-2': { from: 'window', lies: ['deadair', 4952, -2956], home: ['harbour', 3976, -1292] },
   // black teeth on white
   'blank-1': { from: 'blank', lies: ['blank', 536, -1180], home: ['blank', 888, -1308] },
   // the corner of a frame with a lamp's bracket
