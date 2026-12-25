@@ -7,7 +7,10 @@
 const waits = [500, 2000]
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** Everything the page itself has loaded, and what is here or on its way since. */
+/**
+ * Everything the page itself has loaded, and what is here or on its way since.
+ * @type {Map<string, Promise<unknown>>}
+ */
 const files = new Map(
   [...document.querySelectorAll('link')].map(({ href }) => [href, Promise.resolve()]),
 )
