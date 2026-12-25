@@ -1,6 +1,7 @@
 import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { ledges, floorAt, regions, camps } from '../trails/atlas.js'
 import { floors, chamber } from '../trails/regions/lantern-hollow.js'
+import { fires } from './fires.js'
 import { lands, landNamed } from './places.js'
 import { size, wide, tall, solid, ledge, water, climb, thorn, hidden } from './kit/tiles.js'
 
@@ -168,10 +169,8 @@ export function worldMap(g, cv, look) {
     dot(rest ? '#fff3bb' : '#ffcc87', X(x) - 1, Y(y) - 7, 2, 4)
   }
   for (const p of camps) if (g.fires.has(p.id)) fire(p.fire.x, p.fire.y, p === g.checkpoint)
-  for (const land of w.lands.values())
-    for (const it of land.things) {
-      if (it.kind.mark === 'fire' && w.kept(it)) fire(it.x, it.y, w.rest?.x === it.x)
-    }
+  for (const { land, name, x, y } of fires)
+    if (land !== 'road' && w.found.has(name)) fire(x, y, w.rest?.x === x && w.rest.land === land)
 
   const { x, y } = g.room ? { x: g.room.outside, y: g.room.altitude } : g.hero
   for (let j = 0; j < 7; j++) dot('#ffffff', X(x) - 6 + j, Y(y) - 13 + j, 13 - 2 * j, 1)

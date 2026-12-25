@@ -10,11 +10,11 @@ let game
 const scene = document.querySelector('#scene')
 
 window.studio = {
-  open({ land, x, y, hour = 19.4, found = [], gear = [], width, height }) {
+  open({ land, x, y, hour = 19.4, weather = 'auto', found = [], gear = [], width, height }) {
     game = newGame()
     game.started = true
     game.world.reduced = false
-    setTime(game.world, { hour })
+    setTime(game.world, { hour, weather })
     const w = lands().wake(game, { found: [...found, ...gear.map((one) => 'gear:' + one)] })
     if (!w.lands.has(land)) w.raise(bench?.id === land ? bench : landPack(land).default)
     lands().visit(game, { land, x, y })

@@ -19,6 +19,8 @@ const milestones = new Set(['repair', 'gather', 'join', 'chime'])
 // Whatever is found in the lands stays found, wherever she rests next.
 const keepsakes = new Set(['secret', 'found', 'gear', 'square', 'mend'])
 export function recordEvent(g, event, storage) {
+  // Not everything a land keeps announces itself with an event.
+  if (g.wild && !keepsakes.has(event) && lands().unwritten(g.wild)) saveProgress(g, storage, 'country')
   if (!event) return
   if (g.errandChanged) {
     g.errandChanged = false
@@ -68,6 +70,14 @@ export function saveProgress(g, storage, only = '') {
     // Checkpoints still work for this visit if storage is blocked or full.
     return false
   }
+}
+
+/**
+ * Writes down what the lands know when the page goes out of sight: a browser may never bring it back.
+ * Where she is does not matter, every visit starts at the shore.
+ */
+export function saveUnseen(g, storage) {
+  if (g.started && g.wild) saveProgress(g, storage, 'country')
 }
 
 export function loadProgress(storage) {

@@ -3,7 +3,6 @@ import { clamp, lerp } from '@hermretro/hermatic-engine/core/math'
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { fits, footingAt, sense, shiftX, shiftY, stature } from '../body.js'
 import { hands } from '../../stance.js'
-import { regionAt } from '../../../trails/atlas.js'
 import { air, colOf, rowOf } from '../tiles.js'
 
 // A black umbrella with stars on it. Open it slows her fall and gives the wind
@@ -186,7 +185,7 @@ export function umbrella(w) {
   // Rain only falls where there is sky over her.
   function rain(h) {
     if (open < 1 || afloat(h) || w.reduced || w.ticks % 6) return
-    if (!(w.sky?.zones[regionAt(h.x)].rain > 0.3)) return
+    if (!(w.sky.at(h.x).rain > 0.3)) return
     if (w.plane.bitsAt(colOf(h.x), rowOf(top(h))) & air)
       splash(h.x + ((w.ticks * 7) % 34) - 17, top(h) + 8)
   }
