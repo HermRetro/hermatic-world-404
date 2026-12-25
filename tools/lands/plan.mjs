@@ -220,6 +220,8 @@ function landSquares(p, def, X, Y, s) {
   for (let r = 0; r < sheet.rows; r++)
     for (let c = 0; c < sheet.cols; c++) {
       const i = r * sheet.cols + c
+      // Whoever lies below answers for it: another land or the old road.
+      if (sheet.owner[i] < 0 || sheet.stuff[i] === nothing) continue
       const b = sheet.bits[i]
       const color =
         b & solid

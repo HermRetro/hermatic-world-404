@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
+import { door } from '../../src/lands/kit/parts/gates/door.js'
+import { hatch } from '../../src/lands/kit/parts/gates/hatch.js'
 import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
@@ -458,6 +460,9 @@ test('Every land and the whole world can be drawn', () => {
   const plan = planOf(bench, { scale: 4 })
   assert.deepEqual([plan.width, plan.height], [2 * 160 + 28, 160 + 28])
   assert.ok(worldPlan(written, { scale: 1 }).width > 500)
+  // Squares that leave the answer to whoever lies below have no colour of their own.
+  const pierced = { ...land([{ at: [0, 0], map: map([0, 0, '*'.repeat(40)]) }]), id: 'burrows' }
+  assert.ok(worldPlan([{ def: pierced }], { scale: 1 }).width > 500)
 })
 
 // ---- where she can go
@@ -540,6 +545,26 @@ test('A stop of the moles is no hindrance to finding out where she can get', () 
     things: [at(12, 17, moleStop({ stop: 'marsh' }))],
   })
   assert.deepEqual(names(explore(halt)), [])
+})
+
+test('With a tool she stays on a trapdoor however far away she set out', () => {
+  const floor = [10, 11, 12, 13].map((row) => [1, row, '#'.repeat(29) + '....' + '#'.repeat(5)])
+  const def = land([{ at: [0, 0], map: map(...floor) }], {
+    look,
+    things: [at(31, 10, hatch({ when: 'never', wide: 4 }))],
+  })
+  const [x, y] = def.at
+  for (const gear of [[], ['cable']]) {
+    const { nodes } = explore(def, { from: [x + 40, y + 160], gear })
+    assert.ok(
+      nodes.some((node) => node.x > x + 35 * 16),
+      'over it',
+    )
+    assert.deepEqual(
+      nodes.filter((node) => node.y > y + 176),
+      [],
+    )
+  }
 })
 
 // Two halves of a room with a wall between them, and something in it that may open.
@@ -651,6 +676,21 @@ test('She walks over ground that bends, and a chain of pails takes her up', () =
   assert.deepEqual(been([at(6, 11, back), pails].flat()), [1, 1])
 })
 
+test('A door that is barred on its other side stays shut for whoever comes creeping', () => {
+  const low = [15, 14, 13].map((row) => [0, row, '#'.repeat(20)])
+  const wall = Array.from({ length: 13 }, (_, row) => [19, row, '#'])
+  const def = land([{ at: [0, 0], map: map(...wall, ...low) }], {
+    look,
+    things: [at(19, 17, door({ side: 'right', tall: 2 }))],
+  })
+  const far = (col) => {
+    const { nodes } = explore(def, { from: [80000 + col * 16 + 8, 6404 + 18 * 16 - 2] })
+    return nodes.map((node) => Math.floor((node.x - 80000) / 16))
+  }
+  assert.ok(Math.max(...far(17)) < 20)
+  assert.ok(Math.min(...far(24)) < 18)
+})
+
 test('A floor that is gone between two tries of a leap ends them, not the search', () => {
   const rows = Array.from({ length: 20 }, (_, r) =>
     [...'.'.repeat(40)]
@@ -675,6 +715,40 @@ test('She swims on under a roof that leaves her just enough water', () => {
     (c) => ![15, 16, 17].some((r) => reached[r * 40 + c]),
   )
   assert.deepEqual(dry, [])
+})
+
+test('A floor that is hers alone carries her in explore.mjs as it does in the game', () => {
+  const chasm = [18, 19].map((row) => [6, row, '.'.repeat(28)])
+  // Only there where she is: whoever asks from outside never sees it.
+  const kind = {
+    floorAt: { kind: 'boards', hers: true },
+    floor: (it, x, w) => (w.hero && Math.abs(x - w.hero.x) < 12 ? it.y : null),
+  }
+  const above = (def) => {
+    const { reached, land } = explore(def, { from: [80000 + 40, 6404 + 18 * 16 - 2] })
+    return reached[17 * land.sheet.cols + 26]
+  }
+  assert.equal(above(one(map(...chasm))), 0)
+  assert.equal(above(one(map(...chasm, [20, 17, 'a']), { a: { kind, w: 480, h: 8 } })), 1)
+})
+
+test('She swims up from the bottom of a well', () => {
+  const well = map(...Array.from({ length: 13 }, (_, n) => [10, n + 5, '~~'])).split('\n')
+  for (let r = 3; r < 18; r++) well[r] = '#'.repeat(10) + well[r].slice(10, 12) + '#'.repeat(28)
+  const { reached } = explore(land([{ at: [0, 0], map: well.join('\n') }]), {
+    from: [80000 + 11 * 16 + 8, 6404 + 18 * 16],
+  })
+  const dry = Array.from({ length: 13 }, (_, n) => n + 5).filter((r) => !reached[r * 40 + 11])
+  assert.deepEqual(dry, [])
+})
+
+test('She climbs a rope that ends a square over the floor of a shaft', () => {
+  const shaft = map([10, 16, 'r']).split('\n')
+  for (let r = 3; r < 18; r++) shaft[r] = '#'.repeat(10) + shaft[r].slice(10, 12) + '#'.repeat(28)
+  const rope = { rope: (it) => [it.x, it.y - 208, it.y], paint() {} }
+  const things = { r: { kind: rope, id: 'vine', dx: 8, free: true } }
+  const { nodes } = explore(one(shaft.join('\n'), things), { from: [80000 + 11 * 16, 6404 + 18 * 16] })
+  assert.ok(Math.min(...nodes.map((node) => node.y)) < 6404 + 6 * 16)
 })
 
 test('The random player finds a thing that breaks when it is used, and plays the same way again', () => {
