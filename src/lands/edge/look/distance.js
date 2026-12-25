@@ -49,6 +49,49 @@ function arches({ d }, { x, y, wide, air }, deep) {
   d(air.lit, x, y - 2, wide, 2)
 }
 
+/** A pond that has come along, level to its rim. What runs over goes on falling: see `spill`. */
+function pond({ d }, { x, y, wide, air }) {
+  d(air.shade, x + 13, y - 1, wide - 14, 6)
+  d('#c2c4de', x + 14, y - 1, wide - 16, 4)
+  for (let n = 0; n < 9; n++) d(air.lit, x + 18 + speck(n, wide, 4) * (wide - 48), y + (n % 3), 12, 1)
+  for (let n = 0; n < 7; n++)
+    d(air.shade, x + 9 + n * 2 + 3 * speck(n, 3, 5), y - 6 - 6 * speck(n, 1, 5), 1, 13)
+}
+
+/** The thread of water at its right end, torn into drops further down. */
+function spill({ d }, x, y, air, t) {
+  for (let v = 0; v < 250; v += 3) {
+    const thin = v / 250
+    if (speck(Math.floor((v - t * 74) / 3), 2, 6) < thin) continue
+    d(
+      v % 9 ? '#fffaf0' : '#c2c4de',
+      x + R(2 * S(v * 0.02 + t * 0.6) + 3 * Math.sqrt(thin)),
+      y + v,
+      thin < 0.6 ? 2 : 1,
+      3,
+    )
+  }
+}
+
+/** The frame of a swing; its seat moves, see `sway`. */
+function frame({ d, line }, { x, y, wide, air }) {
+  const middle = x + wide / 2
+  for (const side of [-19, 19]) {
+    line(air.shade, middle + side, y - 32, middle + side - 6, y)
+    line(air.shade, middle + side, y - 32, middle + side + 6, y)
+  }
+  d(air.shade, middle - 21, y - 34, 43, 2)
+}
+
+/** Nobody is on it, and it has not come to rest. */
+function sway({ line, d }, x, y, air, t) {
+  const turn = 0.5 * S(t * 1.5)
+  const [u, v] = [x + 23 * S(turn), y - 32 + 23 * Math.cos(turn)]
+  line(air.shade, x - 4, y - 32, u - 4, v)
+  line(air.shade, x + 4, y - 32, u + 4, v)
+  d(air.shade, u - 6, v, 13, 2)
+}
+
 /** Dots from where it hung to where it is now, the way everything here goes: down and to one side. */
 export function trail({ d }, from, to, tone) {
   const long = Math.hypot(to[0] - from[0], to[1] - from[1])
@@ -60,7 +103,7 @@ export function trail({ d }, from, to, tone) {
 
 /**
  * A sky full of them. `list` holds `[x, y, wide, deep, what]`: what is '' for a meadow, 'road' for one with a
- * piece of road on it, 'arch' for a piece of the viaduct. `home` how far up and to the side their dots begin.
+ * piece of road on it, 'arch' for a piece of the viaduct, 'pond' and 'swing' for two that still move. `home` how far up and to the side their dots begin.
  */
 export function leavers({
   air,
@@ -87,12 +130,22 @@ export function leavers({
         if (what === 'arch') arches(b, one, deep)
         else piece(b, one)
         if (what === 'road') road(b, one)
+        if (what === 'pond') pond(b, one)
+        if (what === 'swing') frame(b, one)
         if (what === 'tree') {
           b.d(air.shade, x + wide * 0.6, y - 26, 2, 26)
           b.disk(air.shade, x + wide * 0.6, y - 30, 9, 7)
           b.disk(air.body, x + wide * 0.6 - 2, y - 32, 7, 5)
         }
         yield
+      }
+    },
+    live(b, { t, foot, left, right }) {
+      for (const [x, y, wide, , what] of list) {
+        if (what !== 'pond' && what !== 'swing') continue
+        for (let u = Math.floor((left - x - wide) / period) * period + x; u < right; u += period)
+          if (what === 'pond') spill(b, u + wide - 3, y + foot + 1, air, t)
+          else sway(b, u + wide / 2, y + foot, air, t)
       }
     },
   }

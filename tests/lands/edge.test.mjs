@@ -141,6 +141,25 @@ test('With no tool she gets everywhere from the road, and out again', () => {
   )
 })
 
+test('From the old road she runs in over the hillocks without a jump, as far as the Horn', () => {
+  const { h, run } = stand(1, 34)
+  run('right', 900, () => h.x > place(56, 0).x)
+  assert.ok(h.x > place(56, 0).x && h.y === place(0, 34).y, 'she is at ' + squareOf(h))
+})
+
+test('A bell lifts the town that lies in the White, and it settles again', () => {
+  const { land, run, thing, h } = stand(94, 88)
+  const town = land.state.behind.far.find((it) => it.act.name === 'landed')
+  h.x = thing('shelf-bell').x
+  run('', 60)
+  assert.ok(town.lifts.every((one) => one === 0))
+  run('use', 2)
+  run('', 540)
+  assert.ok(town.lifts.every((one) => one === 1))
+  run('', 720)
+  assert.ok(town.lifts.every((one) => one === 0))
+})
+
 // ---- the ground that leaves
 
 const resting = (it) => ['lies', 'gone', 'heeds'].includes(it.mode)

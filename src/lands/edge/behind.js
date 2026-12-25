@@ -3,6 +3,7 @@ import { fog } from '../kit/behind/index.js'
 import { drift, speck } from '../kit/paint/raster.js'
 import { cliffs, leavers, sheet } from './look/distance.js'
 import { household } from './look/household.js'
+import { landed } from './look/landed.js'
 import { isNight, paintEvening } from './look/evening.js'
 
 const far = {
@@ -31,6 +32,8 @@ const east = { left: 9680 + 1700, top: -1180, right: 13520, bottom: 420 }
 // Gone before she comes to the end of the road: from there on nothing lies below.
 const west = { left: 9680, top: -1180, right: 9680 + 1000, bottom: 420 }
 
+const below = { left: 9680 + 41 * 16, top: -1180 + 640, right: 13520, bottom: 520 }
+
 export const layers = [
   { name: 'paper', depth: 0.93, y: -430, rooms: [east], art: sheet({ x: 560 }) },
   {
@@ -43,12 +46,12 @@ export const layers = [
       list: [
         [40, -150, 150, 46, 'road'],
         [250, -20, 90, 34, ''],
-        [390, 70, 210, 60, 'arch'],
+        [390, 70, 210, 60, 'pond'],
         [560, -210, 60, 24, ''],
         [690, -60, 170, 58, 'tree'],
         [900, 130, 80, 30, ''],
         [980, -130, 230, 70, 'road'],
-        [1260, 20, 110, 40, 'arch'],
+        [1260, 20, 110, 40, 'swing'],
         [1390, -230, 70, 26, 'tree'],
         [160, 190, 130, 44, ''],
         [760, 260, 190, 60, 'road'],
@@ -76,7 +79,7 @@ export const layers = [
       home: [-130, -170],
       list: [
         [120, -190, 130, 60, 'road'],
-        [470, 40, 220, 84, 'arch'],
+        [470, 118, 220, 84, 'arch'],
         [840, -90, 90, 44, 'tree'],
         [1130, 150, 260, 96, 'road'],
         [1500, -150, 180, 74, ''],
@@ -87,6 +90,8 @@ export const layers = [
       ],
     }),
   },
+  // Where all of it comes down. From the road there is nothing to be seen below: one has to come down as well.
+  { name: 'landed', depth: 0.68, y: 420 },
   {
     name: 'household',
     depth: 0.52,
@@ -106,6 +111,8 @@ export const layers = [
   },
   { name: 'cliffs', depth: 0.4, y: -560, rooms: [west], art: cliffs({ air: near, seed: 9 }) },
 ]
+
+export const actors = [{ on: 'landed', ...landed({ x: 9680 + 160 * 16 }), rooms: [below] }]
 
 // The old road paints its woods all the way behind this land. Here they are taken out down to the sky, and
 // at the border they are let in again in patches, so that one country goes over into the other.

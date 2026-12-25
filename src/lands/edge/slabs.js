@@ -40,6 +40,6 @@ export const slabs = [
   bell('island-bell', 152, 45),
   at(126, 61, slab({ id: 'fold', wide: 3, drift: 0 })),
 
-  bell('shelf-bell', 95, 88),
+  bell('shelf-bell', 89, 88),
   bell('step-bell', 230, 51),
 ]

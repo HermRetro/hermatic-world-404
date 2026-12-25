@@ -139,16 +139,20 @@ export function frames({ dark, face, light, rim }) {
   return Object.assign(pass, { along: 1, across: 1 })
 }
 
-/** The first steps out of the wood are still in its colours. */
+/** The first steps out of the wood are still in its colours: first its dark earth itself, then only its dusk. */
 export function dusk(b, s, k, { land }) {
   if (s.col - land.col0 > 13 || !(s.flags & k.solid)) return
   for (let u = 0; u < 16; u += 2) {
     const x = s.x - 8 + u
     const part = 1 - (x - land.left) / 224
+    // The earth of the old road reaches in below the paving, in tongues that get thinner.
+    const earth = Math.max(0, 1 - (x - land.left) / 104)
     for (let v = 0; v < 16; v += 2) {
       const y = s.y + v
-      if (part * 1.3 > speck(x >> 1, y >> 1, 77) * 0.5 + drift(x * 0.03, y * 0.05, 78) * 0.6 + 0.15)
-        b.d('#3a3656b8', x, y, 2, 2)
+      const torn = speck(x >> 1, y >> 1, 77) * 0.5 + drift(x * 0.03, y * 0.05, 78) * 0.6
+      const under = Math.max(0, Math.min(1, (y - land.top - 34 * 16 - 10) / 30))
+      if (earth * 1.25 * under > torn * 0.8 + 0.05) b.d('#0f1430', x, y, 2, 2)
+      else if (part * 1.3 > torn + 0.15) b.d('#3a3656b8', x, y, 2, 2)
     }
   }
 }

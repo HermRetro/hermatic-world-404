@@ -1,12 +1,12 @@
 import { backdrop } from '../kit/behind/index.js'
-import { layers, ownCountry } from './behind.js'
+import { actors, layers, ownCountry } from './behind.js'
 import { far, keepStones } from './far.js'
 import { look } from './look/index.js'
 import { passages } from './passages.js'
 import { rooms } from './rooms/index.js'
 import { slabs } from './slabs.js'
 
-const behind = backdrop({ layers })
+const behind = backdrop({ layers, actors })
 
 // Where the land stops. Some of the ground stays and some of it leaves, and past the last of it there is a
 // white evening that goes on for ever.

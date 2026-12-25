@@ -1,4 +1,5 @@
 import { fittings, growth } from '../../kit/paint/fittings.js'
+import { bones, taken } from './bones.js'
 import { buried } from './buried.js'
 import { materials } from './chalk.js'
 import { arches, dusk, faces, frames, meadow, mouths, roots, sunk, treads } from './edges.js'
@@ -21,7 +22,7 @@ const edges = growth({
   stones: 0,
 })
 const jambs = frames({ dark: '#524d6d', face: '#7c5a68', light: '#c9a08f', rim: '#ead0b4' })
-const inGround = buried({ pale: '#a294aa', dark: '#5c5273' })
+const inGround = buried({ pale: '#a294aa', dark: '#5c5273', free: taken })
 const inWalls = buried({
   pale: '#6f6589',
   dark: '#322c49',
@@ -30,7 +31,7 @@ const inWalls = buried({
   free: (s) => !bare(s),
 })
 const lived = [outlines, clocks, guestRoom, nests]
-const passes = [mouths, inWalls, inGround, ...lived, faces, edges, treads(wood), sunk, dusk]
+const passes = [mouths, inWalls, inGround, bones, ...lived, faces, edges, treads(wood), sunk, dusk]
 
 export const look = {
   materials,
