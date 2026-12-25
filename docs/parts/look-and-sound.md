@@ -45,19 +45,19 @@ What follows from it:
 
 What `<land>/look.js` exports and the land names as `look`.
 
-| key                         | default |                                                                                                                             |
-| --------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `materials`                 | needed  | `{ 1: …, 2: … }` up to 6. One that is missing looks like 1                                                                  |
-| `back`                      | needed  | the wall behind `.`                                                                                                         |
-| `backs`                     | none    | walls by name, for rooms with `back: 'name'`                                                                                |
-| `passes`                    | `[]`    | what is painted into the ground, in this order                                                                              |
-| `backdrop`, `front`, `life` | none    | `(ctx, scene) => void`, every frame                                                                                         |
-| `beyond`                    | none    | `{ left, top, right, bottom }`: the backdrop goes on so many pixels past the land, or the woods of the old road begin there |
-| `air`                       | `true`  | `false`: no beams, mist and motes of the old road's woods                                                                   |
-| `reach`                     | 32      | how many pixels deep the light on edges goes into the rock, so that covers hide all of it                                   |
-| `pages`                     | none    | `{ night: { materials, back, backs, passes } }`, only what differs                                                          |
-| `water`                     | blue    | see [water](water-light-sky.md#still-water)                                                                                 |
-| `wave`, `screen`            | none    | see [strange](strange.md#effects-on-the-picture)                                                                            |
+| key                         | default |                                                                                                                                                                                        |
+| --------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `materials`                 | needed  | `{ 1: …, 2: … }` up to 6. One that is missing looks like 1                                                                                                                             |
+| `back`                      | needed  | the wall behind `.`                                                                                                                                                                    |
+| `backs`                     | none    | walls by name, for rooms with `back: 'name'`                                                                                                                                           |
+| `passes`                    | `[]`    | what is painted into the ground, in this order                                                                                                                                         |
+| `backdrop`, `front`, `life` | none    | `(ctx, scene) => void`, every frame                                                                                                                                                    |
+| `beyond`                    | none    | `{ left, top, right, bottom }`: the backdrop goes on so many pixels past the land, or the woods of the old road begin there. With `rock: true` it is the rock of its edge that goes on |
+| `air`                       | `true`  | `false`: no beams, mist and motes of the old road's woods                                                                                                                              |
+| `reach`                     | 32      | how many pixels deep the light on edges goes into the rock, so that covers hide all of it                                                                                              |
+| `pages`                     | none    | `{ night: { materials, back, backs, passes } }`, only what differs                                                                                                                     |
+| `water`                     | blue    | see [water](water-light-sky.md#still-water)                                                                                                                                            |
+| `wave`, `screen`            | none    | see [strange](strange.md#effects-on-the-picture)                                                                                                                                       |
 
 Signs in the map and their material: `#` 1, `=` 2, `%` 3, `&` 4, `@` 5, `+` 6. 1, 4 and 5 are natural and roll, 2, 3 and 6 keep their corners. That is a matter of the sign, not of the paint: `masonry` on `#` gives rolling bricks.
 
