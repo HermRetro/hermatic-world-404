@@ -183,6 +183,7 @@ function wake(it, w) {
     it.dart = 1
     return
   }
+  w.noise('slither', it.x, it.y - 20, { duration: 0.48, volume: 0.7 })
   kept.asleep = false
   it.dart = 1
   w.puff({

@@ -187,6 +187,10 @@ const kind = {
       eel: eel ? (eel === 'against' ? it.long * (1 - part) : it.long * part) : null,
     }
     const head = placeOn(it, Math.min(at, whole))
+    if (it.flow.eel !== null && at < whole) {
+      const { x, y } = placeOn(it, it.flow.eel)
+      w.hold('water', { id: it.id + '-eel', pitch: -7, gain: 0.38, x, y, range: 300 })
+    }
     if (at < whole) w.hold('water', { id: it.id, gain: 0.5, x: head.x, y: head.y, range: 520 })
     if (it.falls && at > it.long) {
       const { x, y } = placeOn(it, it.long)

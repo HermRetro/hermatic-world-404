@@ -1,6 +1,6 @@
 import { at } from '../kit/place.js'
 import { source } from '../sound/source.js'
-import { named } from './parts/house.js'
+import { markOf, named } from './parts/house.js'
 import { held, pulse } from './parts/pulse.js'
 
 // What is heard here besides what she wakes herself: every part of the house has its own air, and the music has
@@ -56,7 +56,7 @@ export const airs = {
   pumps: {
     breath: [190, 1.2, 0.028],
     hum: [36, 0.02],
-    small: [['pump', 6.3, 0.22], ['iron', 9.7, 0.35], ['steam', 23, 0.3], ['behind:pour', 13, 0.7]],
+    small: [['iron', 9.7, 0.35], ['steam', 23, 0.3], ['behind:pour', 13, 0.7]],
     music: 0.8,
   },
   linen: { breath: [240, 1.2, 0.014], small: [['cloth', 13, 0.35], ['drip', 9.1, 0.4], ['behind:pump', 7.4, 0.6]], music: 0.7 }, // prettier-ignore
@@ -106,6 +106,9 @@ export function music(w, land) {
   // Who sits down here no longer hears any music, and finds that the pails keep its time.
   if (within(col, row, rain))
     return { mix: { lead: 0.6 * calm, second: 0.4, floor: 0.6, beat: 0.5, run: 0 }, room: 'near' }
+  // Leave the four pipes clear until the last stop answers.
+  if (within(col, row, hall) && named(land, 'organ')?.round)
+    return { mix: { lead: 0, second: 0, floor: 0.2 * n, beat: 0, run: 0 }, room: 'hall' }
   if (within(col, row, hall))
     return {
       mix: { lead: calm * (0.35 + 0.65 * n), second: 0.5 + 0.5 * n, floor: n, beat: 0.8 * n * n, run: Math.max(0, n - 0.6) + 0.4 * done }, // prettier-ignore
@@ -127,8 +130,13 @@ const resonant = {
     const away = Math.max(0, it.land.left + 82 * 16 - h.x, h.x - it.land.left - 158 * 16)
     const near = Math.max(0, 1 - away / 500)
     const rod = named(it.land, 'rod')
-    if (near > 0 && held(rod) < 0.5)
-      w.hold('organ', { id: it.id, pitch: tones[it.land.kept.n], gain: 0.07 * near })
+    if (near > 0 && held(rod) < 0.5) {
+      // Follow the water itself, even while the mark is still on its way.
+      const mark = Math.max(0, Math.min(3, markOf(it.land, 'n')))
+      const low = Math.floor(mark)
+      const pitch = tones[low] + (tones[Math.ceil(mark)] - tones[low]) * (mark - low)
+      w.hold('organ', { id: it.id, pitch, gain: 0.1 * near })
+    }
     const runs = pulse(it.land, w, 0.3)
     if (runs > 0.02) w.hold('hum', { id: it.id + '-runs', pitch: -10 + 5 * runs, gain: 0.2 * runs })
   },

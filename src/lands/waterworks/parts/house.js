@@ -73,7 +73,9 @@ const kind = {
     if (age > it.knocks * 0.55 && it.knocks < 5) {
       it.knocks++
       const h = w.hero
-      w.noise('muffled', h.x + (it.knocks % 2 ? 210 : -170), h.y - 90, { soft: it.knocks > 2 })
+      w.noise('muffled', h.x + (it.knocks % 2 ? 210 : -170), h.y - 90, {
+        soft: !!busy.eel || it.knocks > 2,
+      })
     }
     if (age < busy.late + running) return
     it.last = busy
