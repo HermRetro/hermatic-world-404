@@ -239,6 +239,28 @@ test('it follows her far from its own land', () => {
   assert.ok(!w.awake.some((one) => one.art === 'clockwork-1'), 'the others sleep')
 })
 
+test('it steps on what can leave only for as long as that says it is firm', () => {
+  const [x, y] = [left + 320, floorOf(1) - 16]
+  const kind = { paint() {}, box: () => ({ left: x - 80, right: x + 80, top: y, bottom: y + 16 }) }
+  const block = { kind, id: 'block', x, y: y + 16, w: 160, h: 16 }
+  const place = open(
+    { ...bench, things: [...bench.things, block] },
+    { x: x - 40, y, found: ['square:marsh-2', 'with:marsh-2'] },
+  )
+  const { run, thing, w, h } = place
+  run('right', 60)
+  run('', 120)
+  const it = w.awake.find((one) => one.art === 'marsh-2' && one.mode === 'follow')
+  const gap = () => Math.round(h.x - it.x)
+  assert.ok(gap() > 60, 'it waits where there was ground last: ' + gap())
+  thing('block').firm = true
+  run('', 120)
+  assert.ok(gap() < 45 && Math.abs(it.y - y) < 2, 'it comes up to her: ' + gap())
+  thing('block').firm = false
+  run('', 120)
+  assert.ok(gap() > 60, 'and goes back: ' + gap())
+})
+
 test('the tune about home calls it from farther off', () => {
   const { thing, run, w, h } = at(0, 1, 330)
   const it = thing('marsh-2')
