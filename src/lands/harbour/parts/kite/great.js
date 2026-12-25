@@ -42,6 +42,7 @@ const kiteKind = {
   unsaid(it) {
     it.wants = false
   },
+  told: (it, { act, turned }) => (act === 'where' && turned ? 'folded' : null),
   step(it, w, dt) {
     it.windy = w.on(it.land, windmill)
     const goal = it.wants && it.windy ? 1 : 0

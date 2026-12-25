@@ -266,3 +266,119 @@ test('a line that ends at the winch only rings its bell, and the kite coming dow
   hold('right+jump', 4)
   assert.ok(floor(h) > 14 && end.at !== 'hand')
 })
+
+/** Takes the line at whose foot she stands and hoists these words with keys. */
+function hoist({ thing, run, w, h }, mast, text) {
+  const line = thing('line-' + mast)
+  assert.ok(w.target(h)?.it === line, `she reaches the line of ${mast}, not ${w.target(h)?.it.id}`)
+  const press = (key) => {
+    run(key, 3)
+    run('', 4)
+  }
+  press('use')
+  const said = text.split(' ')
+  for (let n = 0; n < 4; n++) {
+    const { clip } = line.hand
+    for (let turns = 0; (line.clips[clip] ?? '') !== (said[clip] ?? ''); turns++) {
+      assert.ok(turns < 18, `${said[clip]} is on the board`)
+      press('right')
+    }
+    press('down')
+  }
+  press('up')
+}
+
+test('a square of weather in its frame is a word, and the word is the weather everywhere', () => {
+  const game = harbour([212, 12], [], { found: ['sky:rain', 'sky:snow'] })
+  const { w, h, land, hold, thing, again } = game
+  assert.ok(land.kept.weather === '' && w.target(h)?.it === thing('frame-rain'))
+  hold('use', 0.05)
+  hold('right', 1, () => col(h) === 213)
+  hold('', 0.2)
+  assert.ok(w.target(h)?.it === thing('frame-snow'))
+  hold('use', 0.05)
+  hold('right', 1, () => col(h) === 214)
+  hold('', 0.2)
+  assert.ok(w.target(h)?.it !== thing('frame-wind'), 'there is no wind in her pocket')
+  hold('right', 2, () => h.x > x(217))
+  hold('', 0.3)
+  hoist(game, 'crown', 'rain come')
+  hold('', 4)
+  assert.ok(land.kept.weather === 'rain' && w.on(land, 'weather'))
+  hold('', 20)
+  assert.ok(w.weather() === 'rain')
+  // It hangs there as well after loading, and can be taken down.
+  const later = again([217, 12])
+  later.hold('', 5)
+  assert.ok(later.land.kept.weather === 'rain' && later.thing('line-crown').up)
+  hoist(later, 'crown', 'snow come')
+  later.hold('', 4)
+  assert.ok(later.land.kept.weather === 'snow', 'the newer one wins')
+  hoist(later, 'crown', 'snow not come')
+  later.hold('', 4)
+  assert.ok(later.land.kept.weather === '')
+  hoist(later, 'crown', 'rain come')
+  later.hold('', 4)
+  later.hold('use', 0.05)
+  later.hold('', 1)
+  assert.ok(later.land.kept.weather === '', 'taken down it is over')
+})
+
+test('what has no flag is called by what it is not, and takes her once round the harbour', () => {
+  const game = harbour([217, 12])
+  const { w, h, land, hold, thing, again } = game
+  const it = thing('swimmer')
+  // One thing alone does not bring it.
+  hoist(game, 'crown', 'kettle come')
+  hold('', 5)
+  assert.ok(it.phase === 'away')
+  hoist(game, 'crown', 'not kettle come')
+  hold('', 3)
+  assert.ok(it.phase === 'comes')
+  hold('', 17)
+  assert.ok(it.phase === 'rests' && w.on(land, 'gathered'))
+  hold('left', 6, () => col(h) === 201)
+  assert.ok(floor(h) === 12 && h.ground, 'she walks onto its back')
+  // Taken down now, it stays as long as she is on it.
+  thing('swimmer').kind.unsaid(it)
+  hold('', 8)
+  assert.ok(it.phase === 'rests')
+  hold('left', 3, () => col(h) === 197)
+  hold('', 0.2)
+  assert.ok(w.target(h)?.it === thing('window-chair'))
+  hold('use', 0.05)
+  assert.ok(it.phase === 'rides' && h.ride && w.on(land, 'whale'))
+  const been = new Set()
+  hold('', 90, () => {
+    been.add(col(h) >> 4)
+    return it.phase === 'rests'
+  })
+  assert.ok(it.phase === 'rests' && been.size > 10, 'round the whole harbour')
+  hold('', 0.2)
+  assert.ok(!h.ride && col(h) === 199 && floor(h) === 12 && h.ground)
+  hold('left', 6)
+  assert.ok(col(h) < 186)
+  hold('', 14)
+  assert.ok(it.phase === 'away', 'it goes when she has')
+  const later = again([217, 12])
+  assert.ok(later.w.on(later.land, 'whale'))
+  hoist(later, 'crown', 'not she come')
+  later.hold('', 14)
+  assert.ok(later.thing('swimmer').phase === 'rests' && later.thing('gathering').began === null)
+})
+
+test('she can get off it on the way, and it goes home alone', () => {
+  const { w, h, hold, thing, say, land } = harbour([204, 12])
+  w.set(land, 'gathered', true, true)
+  const it = thing('swimmer')
+  say(it, { thing: 'she', except: true, act: 'come' })
+  hold('', 11)
+  hold('left', 4, () => col(h) === 197)
+  hold('', 0.2)
+  hold('use', 0.05)
+  hold('', 24)
+  hold('jump', 0.05)
+  hold('', 6)
+  assert.ok(!h.ride && h.ground, 'she stands somewhere')
+  assert.ok(hold('', 60, () => it.phase === 'rests'))
+})

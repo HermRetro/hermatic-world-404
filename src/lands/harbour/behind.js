@@ -2,6 +2,7 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../art/brush.js'
 import { backdrop } from '../kit/behind/index.js'
 import { hours } from './hours.js'
+import { farSwimmer } from './parts/swimmer/swimmer.js'
 import { banks, heap, milk, streaks } from './look/clouds.js'
 
 // A sea of clouds to the end of the world, and rocks in it that are tied to each other as these are. Every layer
@@ -114,6 +115,7 @@ export const beyond = { left: 660, right: 660, top: 340, bottom: 24 }
 export function ownSky(ctx, scene) {
   ctx.clearRect(scene.ox, scene.oy, scene.W, scene.H)
   behind.paint(ctx, scene)
+  farSwimmer(ctx, scene, brush(ctx))
 }
 
 // ---- in front: the clouds that the feet of the rocks stand in

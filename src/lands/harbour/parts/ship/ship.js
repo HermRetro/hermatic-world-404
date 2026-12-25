@@ -156,6 +156,12 @@ const shipKind = {
   unsaid(it) {
     it.order = null
   },
+  // What the crew has to say about it, by the names in `prints.crew`.
+  told(it, { act, turned }) {
+    if (act === 'come') return 'laugh'
+    if (act === 'where') return turned ? 'porthole' : 'chairs'
+    return act === 'up' && !turned && it.strain > 0 ? 'ropes' : null
+  },
 }
 
 function tied(it, b, left, y, t) {

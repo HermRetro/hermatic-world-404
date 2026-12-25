@@ -3,6 +3,7 @@ import { lights } from './lights.js'
 import { signs } from './masts.js'
 import { look } from './look/index.js'
 import { passages } from './passages.js'
+import { swimmersWhite } from './parts/swimmer/swimmer.js'
 import { puzzles1 } from './puzzles/first.js'
 import { puzzles2 } from './puzzles/second.js'
 import { rooms } from './rooms/index.js'
@@ -15,6 +16,8 @@ export default {
   // Roofs and the dome of the glass house are pitched, so they are smoothed like rock.
   natural: new Set([1, 4, 5, 6]),
   rooms,
+  // The weather that was asked for from the Crown and is up everywhere.
+  fresh: { weather: '' },
   look: {
     ...look,
     beyond,
@@ -22,6 +25,7 @@ export default {
     front(ctx, scene) {
       behind.front(ctx, scene)
       feet(ctx, scene)
+      swimmersWhite(ctx, scene)
     },
   },
   things: [passages, lights, signs, puzzles1, puzzles2],
