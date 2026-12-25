@@ -52,6 +52,7 @@ const doorway = still(120, 80, (b) => {
 })
 const door = landmark('samehill', {
   id: 'bark-door',
+  mend: (it, w) => w.noise('door', middle, foot - 28, { size: 2 }),
   x: middle,
   y: foot,
   w: 130,

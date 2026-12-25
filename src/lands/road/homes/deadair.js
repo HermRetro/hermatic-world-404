@@ -21,6 +21,9 @@ const flowers = fires
   .map(({ x, n }) =>
     landmark('deadair', {
       id: 'moonflowers-' + n,
+      mend(it, w) {
+        if (Math.abs(w.hero.x - x) < 200) w.noise('chime', x, it.y - 10, { note: -5, volume: 0.48 })
+      },
       x,
       y: ground(x),
       w: 130,

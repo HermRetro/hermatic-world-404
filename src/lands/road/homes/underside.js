@@ -99,6 +99,7 @@ const wave = (j, t) =>
   Math.max(-1, Math.min(1, R(0.85 * Math.sin(j * 0.55 + t * 1.7) + 0.5 * Math.sin(j * 0.2 - t))))
 
 const grotto = landmark('underside', {
+  mend: (it, w) => w.noise('bubble', middle, surface, { size: 1.5 }),
   x: middle,
   y: surface + tall,
   w: wide,
@@ -115,6 +116,8 @@ const grotto = landmark('underside', {
       h.ground && Math.abs(h.vx) < 4 && h.x > left && h.x < right && Math.abs(h.y - walk(h.x)) < 8
     it.stood = looks ? it.stood + dt : 0
     const goal = it.stood > 3 ? 34 + 14 * Math.sin((it.stood - 3) * 0.9) : 0
+    if (it.at !== null && it.stood > 3 && it.stood - dt <= 3)
+      w.noise('plip', h.x + 16, surface, { note: -2, volume: 0.5 })
     it.walks += Math.max(-46 * dt, Math.min(30 * dt, goal - it.walks))
   },
   broken: {

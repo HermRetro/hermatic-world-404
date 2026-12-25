@@ -41,6 +41,7 @@ function turned({ d }, angle) {
 }
 
 const dome = landmark('unfinished', {
+  mend: (it, w) => w.noise('paper', middle, rim, { size: 2 }),
   x: middle,
   y: foot,
   w: 180,

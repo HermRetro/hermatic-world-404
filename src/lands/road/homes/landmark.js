@@ -23,7 +23,7 @@ export const ground = (x, trail = '') => R(floorAt(x, trail))
  */
 export function landmark(
   land,
-  { id, x, y, w, h, broken = {}, whole = {}, start, step, layer = -3, ...more },
+  { id, x, y, w, h, broken = {}, whole = {}, start, step, mend, layer = -3, ...more },
 ) {
   const signal = homeOf(land)
   const kind = {
@@ -34,7 +34,10 @@ export function landmark(
       start?.(it, world)
     },
     step(it, world, dt) {
-      if (it.at === null && world.on(it.land, signal)) it.at = world.time
+      if (it.at === null && world.on(it.land, signal)) {
+        it.at = world.time
+        mend?.(it, world)
+      }
       step?.(it, world, dt)
     },
   }

@@ -75,7 +75,7 @@ const armchair = {
   prompt: () => prompts.poke,
   use(it, w) {
     it.poked = w.time
-    w.noise('splash', it.x, it.y - 10, { gain: 0.4 })
+    w.noise('splash', it.x, it.y - 10, { volume: 0.4 })
     w.puff({
       x: it.x,
       y: it.y - 12,

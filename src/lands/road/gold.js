@@ -136,7 +136,9 @@ const kind = {
     nature.kind.start(it, w)
   },
   step(it, w, dt) {
+    const leaning = it.leans !== null
     nature.kind.step(it, w, dt)
+    if (!leaning && it.leans !== null) w.noise('muffled', it.x, it.y, { volume: 0.45 })
     if (w.carried === it) it.leans = null
   },
   // Before the boulders of the old road, or it would be lost behind the first of them.

@@ -15,13 +15,14 @@ const [left, right, top] = [1888, 1968, 137]
 export const warm = 1852
 
 const mill = landmark('thumbnail', {
+  mend: (it, w) => w.noise('gears', it.x, foot - 60, { size: 1.6 }),
   x: 1928,
   y: foot,
   w: 170,
   h: 180,
   step(it, w) {
     if (it.at === null || w.ticks % 180) return
-    w.noise('stone', it.x, foot - 20, { soft: true })
+    w.noise('creak', it.x, foot - 20, { size: 1.5, volume: 0.43 })
     if (!w.reduced)
       w.puff({
         x: 1903,

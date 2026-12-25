@@ -10,6 +10,7 @@ import { signs } from '../texts.js'
 import { afloat, filled, moving } from '../vehicles/barrel.js'
 import { lift } from '../vehicles/shaft.js'
 import { afterwards, birds, ground, landmark, homeOf } from './landmark.js'
+import { planks, sounds } from '../bridge.js'
 import { water } from './water.js'
 
 // The lake. Something has fallen out of its floor, and the light from below shines up through the water. Nell has tied
@@ -132,6 +133,16 @@ const hole = {
 // ---- the lake as it was meant
 
 const lake = landmark('overflow', {
+  mend(it, w) {
+    it.nextPlank = 0
+    w.noise('water', middle, skin, { size: 1.6 })
+  },
+  step(it, w) {
+    if (it.nextPlank < planks.length && w.time - it.at >= 0.35 + it.nextPlank * 0.19) {
+      sounds(w, planks[it.nextPlank], { by: it })
+      it.nextPlank++
+    }
+  },
   x: middle,
   y: bed,
   w: 180,

@@ -22,6 +22,11 @@ const [quay, wheel] = [3052, 3600]
 const level = (x) => ground(x) + 4
 
 const arch = landmark('seam', {
+  mend: (it, w) => w.noise('pour', spout, channel.top, { size: 1.6 }),
+  step(it, w) {
+    if (it.at === null) return
+    w.hold('water', { id: it.name, x: spout, y: it.y - 44, range: 380, gain: 0.25, pitch: 0 })
+  },
   x: 2990,
   y: ground(2990),
   w: 700,

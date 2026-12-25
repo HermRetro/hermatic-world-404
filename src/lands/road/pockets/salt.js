@@ -16,7 +16,7 @@ const crust = {
   sign: { x: 0, y: -12 },
   prompt: () => prompts.tap,
   use(it, w) {
-    w.noise('glass', it.x, it.y - 20, { gain: 0.5 })
+    w.noise('glass', it.x, it.y - 20, { volume: 0.5 })
     w.puff({
       x: it.x,
       y: it.y - 26,

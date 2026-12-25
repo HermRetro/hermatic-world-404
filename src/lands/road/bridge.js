@@ -139,6 +139,13 @@ const spans = {
     if (it.stood && !h.ground && h.vy < -120 && plankAt(h.x) >= 0) answer(it, w, h)
     it.stood = stands
     it.on = on
+    // Nell crosses the planks slowly, stopping at each knot.
+    it.nell ??= it.land.things.find((one) => one.name === 'nell')
+    const nell = it.nell
+    const board = nell && !nell.away && Math.abs(nell.y - floorAt(nell.x)) < 8 ? plankAt(nell.x) : -1
+    if (board >= 0 && nell.walking && board !== it.board && board !== on)
+      sounds(w, nell.x, { loud: 0.6, by: nell })
+    it.board = board
     swim(it, w)
   },
   paint(it, { d }, w) {

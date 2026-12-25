@@ -35,7 +35,7 @@ export const lid = lift({
     const since = w.time % 20
     const lifts = idle && since < 1.4 && !w.reduced
     it.dy = lifts ? -4 * Math.abs(Math.sin(since * 6.7)) * (1 - since / 1.4) : 0
-    if (lifts && w.ticks % 40 === 0) w.noise('steam', it.x, it.y, { gain: 0.3 })
+    if (lifts && w.ticks % 40 === 0) w.noise('steam', it.x, it.y, { volume: 0.3 })
     if (!w.reduced && it.v > 30 && it.way < 0 && w.ticks % 6 === 0)
       w.puff({ x: it.x, y: it.y, wide: 18, count: 1, vy: 90, spread: 30, gravity: 200, colors: wet })
   },

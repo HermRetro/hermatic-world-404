@@ -27,7 +27,8 @@ const cascade = landmark('still', {
   h: foot - deck + 60,
   step(it, w) {
     if (it.at === null || w.ticks % 90) return
-    w.noise('pour', middle, foot, { soft: true, range: 320 })
+    // Leave the first two seconds to the click of the square.
+    if (w.time - it.at >= 2) w.noise('pour', middle, foot, { soft: true, range: 320 })
     if (!w.reduced)
       for (const [left, right] of falls) {
         const x = (left + right) / 2

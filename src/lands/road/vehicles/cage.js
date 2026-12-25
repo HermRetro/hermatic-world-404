@@ -43,8 +43,9 @@ const rings = { up: 1, down: 2 }
 /** Rings the bell in the cage: once, twice or three times. */
 function signal(it, w, times) {
   it.rung = w.time
-  w.noise('bell', it.x, it.y - 50, { times, gain: 0.6 })
-  w.call('bell', it.x, it.y - 50, it, 260)
+  it.bells = times - 1
+  it.nextBell = w.time + 0.36
+  w.call('bell', it.x, it.y - 50, it, 260, { note: -3 })
 }
 
 export const cage = lift({
@@ -62,6 +63,11 @@ export const cage = lift({
     signal(it, w, it.way < 0 ? rings.up : rings.down)
   },
   aboard(it, w, h, input) {
+    if (it.bells && w.time >= it.nextBell) {
+      w.noise('bell', it.x, it.y - 50, { note: -3, volume: 0.72 })
+      it.bells--
+      it.nextBell += 0.36
+    }
     const { trip } = it
     if (input.use) {
       trip.stopAt = it.halts[0]
