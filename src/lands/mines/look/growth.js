@@ -104,7 +104,7 @@ Object.assign(boards, { along: leaning.along, across: leaning.across })
 export const passes = [
   // The window of the cabin has a frame.
   torn({ edge: '#0a0e20', straight: (s) => s.col >= 315 + 150 }),
-  seams({ over: (a, z) => a > 3 && z === 1, edge: null }),
+  seams({ over: (a, z) => a > 3 && z === 1, edge: null, most: 15 }),
   trestle,
   props,
   boards,
