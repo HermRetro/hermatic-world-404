@@ -12,7 +12,14 @@ const kind = {
   box: (it) => ({ left: it.x - 20, right: it.x + 20, top: it.y, bottom: it.y + size }),
   push(it, w, h) {
     // On a rope both hands are over her head, and the bar takes it out of them.
-    if (!h.hold || h.hold.kind === 'seat' || Math.abs(h.x - it.x) > 32 || h.y < it.y - 4 || h.y - 40 > it.y + size) return
+    if (
+      !h.hold ||
+      h.hold.kind === 'seat' ||
+      Math.abs(h.x - it.x) > 32 ||
+      h.y < it.y - 4 ||
+      h.y - 40 > it.y + size
+    )
+      return
     h.hold = null
     h.grip = 0.5
     it.rung = 1
