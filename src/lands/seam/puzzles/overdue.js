@@ -17,7 +17,17 @@ export const overdue = (papers) => [
   ),
   at(90, 27, owl({ id: 'owl', dx: 4 })),
   at(85, 33, pipeOf({ id: 'pipe', dx: 4 })),
-  at(85, 37, libraryCard({ id: 'library-card', dx: 4, fall: 62, out: (w) => w.found.has('seam/owl') })),
+  at(
+    85,
+    37,
+    libraryCard({
+      id: 'library-card',
+      dx: 4,
+      sets: 'card',
+      fall: 62,
+      out: (w) => w.found.has('seam/owl'),
+    }),
+  ),
   // What every book does in the sea, for whoever looks it up.
   at(
     80,

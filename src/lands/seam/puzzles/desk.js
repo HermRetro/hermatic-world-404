@@ -35,7 +35,7 @@ export const desk = [
   at(50, 34, weight({ id: 'paperweight', dx: -8, dy: -tall, free: true })),
   at(53, 34, tank()),
   at(54, 34, deskCat({ dx: 14, dy: -tall - 1, sinks })),
-  ball(),
+  ball({ sets: 'castle' }),
   giant(),
   whale({ id: 'great-whale', sets: 'whale' }),
   whale({ id: 'other-whale', sets: 'whale-two', first: false }),

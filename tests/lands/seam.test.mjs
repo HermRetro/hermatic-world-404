@@ -12,7 +12,10 @@ const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 
 /** The land with its line at a column and some of its signals on. */
 function seam(col, row, { line = 96, on = [], kept = {}, ...more } = {}) {
-  const world = open({ ...def, fresh: { ...def.fresh, at: line, ...kept } }, { ...at(col, row), ...more })
+  const world = open(
+    { ...def, fresh: { ...def.fresh, at: line, ...kept } },
+    { ...at(col, row), ...more },
+  )
   for (const name of on) world.w.set(world.land, name, true, true)
   return { ...world, lineOf: () => (world.land.state.line - def.at[0]) / 16 }
 }
@@ -24,13 +27,9 @@ function afloat(col, row, options) {
   return world
 }
 
-// Until the puzzles are there, these signals have nobody who sets them.
-const later = ['hearth', 'castle', 'whale', 'rim', 'between']
-
-test('Its maps have no faults but the signals its puzzles will set', () => {
+test('Its maps have no faults', () => {
   const faults = check(def).filter((one) => one.grave)
-  const left = faults.filter((one) => !later.some((name) => one.text.includes(`signal ${name},`)))
-  assert.deepEqual(left.map(sentence), [])
+  assert.deepEqual(faults.map(sentence), [])
 })
 
 test('A tap at the crank moves the line by one square, and holding it runs to the pin', () => {

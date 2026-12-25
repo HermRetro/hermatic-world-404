@@ -96,7 +96,7 @@ function falls(it, w, dt) {
     it.part -= 1
     if (over && !roof.broken && it.y >= top) {
       smash(w, roof)
-      w.set(it.land, 'castle', true, true)
+      w.set(it.land, it.sets, true, true)
       it.speed = 40
       strike(it, w, 0.5)
       it.air = { t: 0, x: it.x, y: it.y + 60 }
@@ -276,4 +276,13 @@ function limb(it, b) {
   for (const u of [-16, -1, 14]) d(ink, it.x + u, tip - 12, 1, 12)
 }
 
-export const ball = () => ({ kind, id: 'ball', x: 0, y: 0, w: 2 * radius, h: 2 * radius, free: true })
+export const ball = (options) => ({
+  kind,
+  id: 'ball',
+  x: 0,
+  y: 0,
+  w: 2 * radius,
+  h: 2 * radius,
+  free: true,
+  ...options,
+})

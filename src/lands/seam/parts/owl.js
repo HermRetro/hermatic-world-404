@@ -175,18 +175,18 @@ const slip = {
     it.at = it.out(w) ? 1 : null
   },
   step(it, w, dt) {
-    if (!it.out(w) || w.on(it.land, 'card')) return
+    if (!it.out(w) || w.on(it.land, it.sets)) return
     it.at ??= 0
     it.at = Math.min(1, it.at + dt / 1.9)
     it.y = it.homeY - (1 - it.at) * it.fall
     if (it.at === 1 && w.touching(it, w.hero, 6) && !w.hero.ride) {
-      w.set(it.land, 'card', true, true)
+      w.set(it.land, it.sets, true, true)
       w.event = 'found'
       w.say('LIBRARY CARD', w.hero, { murmur: true })
     }
   },
   paint(it, b, w, t) {
-    if (it.at === null || w.on(it.land, 'card')) return
+    if (it.at === null || w.on(it.land, it.sets)) return
     const sway = it.at < 1 && !w.reduced ? R(9 * Math.sin(it.at * 15) * (1 - it.at)) : 0
     const x = R(it.x) + sway
     const y = R(it.y) - (it.at === 1 && !w.reduced ? R(1 + Math.sin(t * 2)) : 0)
