@@ -129,7 +129,7 @@ function gaze(it, age) {
 function show(it, w, age) {
   if (age < lit) w.hold('drone', { id: it.id, pitch: Math.min(12, age), gain: 0.3 + 0.03 * age, x: it.x, y: it.y, range: 1600 }) // prettier-ignore
   else if (age > lit + hush && age < turns)
-    w.hold('chain', { id: it.id, pitch: -8 + (age - lit - hush), gain: 0.6, x: it.x, y: it.y, range: 1600 })
+    w.hold('rolling', { id: it.id, pitch: -8 + (age - lit - hush), gain: 0.6, x: it.x, y: it.y, range: 1600 })
   else if (age >= turns) w.hold('organ', { id: it.id, pitch: 0, gain: 0.5 * Math.min(1, whole - age), x: it.x, y: it.y, range: 1600 }) // prettier-ignore
 }
 

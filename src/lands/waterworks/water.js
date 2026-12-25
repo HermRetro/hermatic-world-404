@@ -10,7 +10,7 @@ const now = (w, land, vessel) => {
 }
 const level = (vessel) => (w, land) => now(w, land, vessel)
 const deeper = (row) => (w, land) => Math.max(row, now(w, land, 'w'))
-const pace = running
+const period = running
 
 const old = { skin: '#8fd8c0', glint: '#3f8f86', shallow: '#1c5a62', deep: '#0b1f2c' }
 
@@ -23,7 +23,7 @@ export const water = [
     id: 'baths',
     parts: [[46, 13, 70, 19]],
     level: level('b'),
-    pace,
+    period,
     marks: rows.b.slice(1),
     era: 'now',
   }),
@@ -38,7 +38,7 @@ export const water = [
       [158, 48, 158, 51],
     ],
     level: level('n'),
-    pace,
+    period,
     marks: rows.n.slice(1),
     era: 'now',
   }),
@@ -49,7 +49,7 @@ export const water = [
       [60, 56, 70, 59],
     ],
     level: level('t'),
-    pace,
+    period,
     tone: old,
   }),
   // Ren's room is as wet as the Well, but not the inside of his bell.
@@ -65,16 +65,16 @@ export const water = [
       [146, 68, 154, 73],
     ],
     level: level('w'),
-    pace,
+    period,
     marks: rows.w.slice(1),
   }),
-  vessel({ id: 'bell', parts: [[149, 67, 151, 67]], level: deeper(67), pace, wave: 0.4 }),
+  vessel({ id: 'bell', parts: [[149, 67, 151, 67]], level: deeper(67), period, wave: 0.4 }),
   // Never empty, never full, and it pushes.
   vessel({
     id: 'eye',
     parts: [[136, 74, 141, 79]],
     level: deeper(74),
-    pace,
+    period,
     flow: (w) => [0, heavy(w) ? 0 : -lift],
   }),
 ]
