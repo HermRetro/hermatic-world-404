@@ -478,3 +478,22 @@ test('The curator says something to whoever stands before his booth with nothing
   for (let n = 0; n < 4 && !said.length; n++) press(game, 200)
   assert.ok(said.length, 'E at ' + col(game.h) + ' is ' + game.w.target(game.h)?.it.id)
 })
+
+test('Secret 20: a door of chalk is one as soon as somebody has ink for it, and stays one', () => {
+  const none = at(17, 54, { found: ['on:burrows/bar'] })
+  none.run('', 30)
+  press(none, 400)
+  assert.ok(!none.w.on(none.land, 'whitedoor'), 'chalk alone is not a door')
+  const game = at(17, 54, { found: ['on:burrows/bar', 'item:ink'] })
+  game.run('', 30)
+  press(game, 600)
+  assert.ok(game.w.on(game.land, 'whitedoor'))
+  reload(game, 17, 54)
+  assert.ok(game.w.on(game.land, 'whitedoor') && game.land.state.chute)
+})
+
+test('Secret 15: on the stair that is not there any more somebody sits, only in the glass', () => {
+  const game = at(141, 72)
+  const girl = game.land.things.find((it) => String(it.name).startsWith('girl:'))
+  assert.ok(girl && game.w.here(girl, true) && !game.w.here(girl, false))
+})
