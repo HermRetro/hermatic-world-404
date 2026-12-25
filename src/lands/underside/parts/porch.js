@@ -1,11 +1,23 @@
 import { ink } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
+import { write } from '../../kit/text/write.js'
 import { size } from '../../kit/tiles.js'
+import { prints } from '../texts.js'
 
 // A front door in the underside of a floor. Seen from below, by whoever stands on her head there, it is a
 // porch with a step, a fanlight and a lamp; seen from above it is boards with a rug on them.
 const R = Math.round
 const wood = ['#1f1230', '#41234b', '#7a3357', '#b34a5f', '#ffb29a']
+
+// Whoever reads it stands on her head.
+function mat(b, x, y) {
+  const { ctx } = b
+  ctx.save()
+  ctx.translate(0, 2 * y + 5)
+  ctx.scale(1, -1)
+  write(b, prints.mat, x, y, { font: 'small', align: 'center', color: '#fff3bb' })
+  ctx.restore()
+}
 
 const kind = {
   always: true,
@@ -56,6 +68,11 @@ const kind = {
       b.d(wood[2], left + it.w - 5, top + 4, 5, it.h - 6)
       b.d(wood[3], left + it.w - 5, top + 4, 1, it.h - 6)
     }
+    // One mat, one word. From this side it is WOW, and from his it would be the other one.
+    b.d(ink, left + 11, foot - 2, 26, 9)
+    b.d('#1b6670', left + 12, foot - 1, 24, 7)
+    b.d('#a0e3c8', left + 12, foot + 5, 24, 1)
+    if (it.open < 0.5) mat(b, left + 24, foot)
     // The lamp beside it burns upwards, which is to say away from its own floor.
     const x = left - 5
     b.d(ink, x - 1, foot, 3, 9)
