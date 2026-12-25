@@ -159,7 +159,7 @@ window.studio = {
     const w = game.wild
     w.dark = 0
     w.hero ??= game.hero
-    w.awake = land.things.filter((it) => !it.gone)
+    w.wakeOnly(land.things.filter((it) => !it.gone))
     for (let y = top; y < bottom; y += 320)
       for (let x = left; x < right; x += 640) {
         ctx.clearRect(0, 0, 640, 320)
