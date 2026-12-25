@@ -220,7 +220,8 @@ export function walker(
     }
     settle()
   }
-  const spotOf = (h) => colOf(h.x) * 65536 + rowOf(h.turned ? h.y : h.y - 1)
+  const spotOf = (h) =>
+    colOf(h.swimming ? h.x : Math.round(h.x)) * 65536 + rowOf(h.turned ? h.y : h.y - 1)
   const place = (h) => ({ x: h.x, y: h.y, low: h.low, ground: h.ground, turned: h.turned })
   // How far from the middle of its square a place is.
   const offset = (p) => Math.abs(p.x - leftOf(colOf(p.x)) - size / 2)
