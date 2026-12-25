@@ -1,7 +1,7 @@
 import { ink } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
-import { looks, deck, bar, casing, sweep, roofOver, toward } from '../machinery.js'
-import { slab } from './shared.js'
+import { looks, deck, bar, casing, sweep, toward } from '../machinery.js'
+import { heldBy, slab, tell } from './shared.js'
 
 const C = Math.cos
 const R = Math.round
@@ -10,7 +10,7 @@ const S = Math.sin
 const pendulumKind = {
   layer: -1,
   start(it, w) {
-    it.roof = roofOver(w, it.homeX, it.homeY + 4) ?? it.homeY
+    it.rise = it.homeY - heldBy(it, w)
     it.rate = Math.sqrt(330 / it.long)
     it.turns = it.phase * 2 * Math.PI
     it.part = w.meets(it) ? 1 : 0
@@ -21,12 +21,15 @@ const pendulumKind = {
     it.part = toward(it.part, w.meets(it) ? 1 : 0, dt * 0.35)
     const before = Math.sign(C(it.turns))
     it.turns += it.rate * dt
-    if (it.part > 0.2 && Math.sign(C(it.turns)) !== before)
-      w.noise('creak', it.homeX, it.roof, { soft: true })
+    if (it.part > 0.2 && Math.sign(C(it.turns)) !== before) {
+      w.noise('creak', it.homeX, roofOf(it), { soft: true })
+      tell(it, w, 'comes')
+    }
     sweep(w, it, ...bobAt(it))
   },
   paint(it, b) {
-    const { homeX, roof, style, w: wide } = it
+    const { homeX, style, w: wide } = it
+    const roof = roofOf(it)
     const [x, top] = [R(it.x), R(it.y) - it.h]
     casing(b, homeX - 13, roof - 5, 27, 12, 'iron')
     for (const side of [-1, 1]) {
@@ -39,9 +42,11 @@ const pendulumKind = {
     deck(wide, style)(b.ctx, x - wide / 2, top)
   },
 }
+// Built into something that moves, its roof moves too.
+const roofOf = (it) => it.homeY - it.rise
 function bobAt(it) {
   const a = it.wideness * it.part * S(it.turns)
-  return [it.homeX + it.long * S(a), it.roof + it.long * C(a) + it.h]
+  return [it.homeX + it.long * S(a), roofOf(it) + it.long * C(a) + it.h]
 }
 
 /**
@@ -53,6 +58,7 @@ function bobAt(it) {
  * - `swing` how far to each side, in squares
  * - `phase` where it begins, in swings from 0 to 1
  * - `when` the signals it waits for
+ * - `calls` the name of a sound it calls each time it turns round, like the tick of a clock
  * - `style` 'wood', 'iron', 'stone', 'brass'
  *
  * @param {any} [options]

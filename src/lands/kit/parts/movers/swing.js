@@ -1,7 +1,9 @@
 import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { shiftX, shiftY } from '../../body.js'
-import { looks, bar, roofOver } from '../machinery.js'
+import { looks, bar } from '../machinery.js'
+import { bob } from './bob.js'
+import { heldBy } from './shared.js'
 
 const C = Math.cos
 const S = Math.sin
@@ -50,7 +52,9 @@ function turn(it, dt, drag) {
     it.v *= 0.2
   }
 }
-const knotAt = (it) => [it.homeX + it.long * S(it.a), it.roof + it.long * C(it.a)]
+// Built into something that moves, its roof moves too.
+const roofOf = (it) => it.homeY - it.rise
+const knotAt = (it) => [it.homeX + it.long * S(it.a), roofOf(it) + it.long * C(it.a)]
 
 const swingKind = {
   layer: 1,
@@ -58,7 +62,7 @@ const swingKind = {
   both: true,
   prompt: (it) => (it.rider ? null : 'Hold'),
   start(it, w) {
-    it.roof = roofOver(w, it.homeX, it.homeY + 4) ?? it.homeY
+    it.rise = it.homeY - heldBy(it, w)
     it.a = it.v = 0
     it.rider = false
     ;[it.x, it.y] = knotAt(it)
@@ -82,11 +86,12 @@ const swingKind = {
     ;[it.x, it.y] = knotAt(it)
     if (it.rider && Math.sign(it.v) !== it.way) {
       it.way = Math.sign(it.v)
-      w.noise('creak', it.homeX, it.roof, { soft: true })
+      w.noise('creak', it.homeX, roofOf(it), { soft: true })
     }
   },
   paint(it, b) {
-    const { homeX, roof, long, a, style } = it
+    const { homeX, long, a, style } = it
+    const roof = roofOf(it)
     const c = looks[style]
     b.d(ink, homeX - 8, roof - 4, 17, 10)
     b.d(looks.iron.base, homeX - 7, roof - 3, 15, 8)
@@ -136,8 +141,11 @@ function take(it, w, h) {
  * - `long` squares from the roof to the knot; leave three below it for her
  * - `style` 'wood', 'iron', 'stone', 'brass'; hemp or chain
  *
+ * With `wide` or a `map` it is a floor to stand on instead: see `bob`.
+ *
  * @param {any} [options]
  */
 export function swing({ long = 5, style = 'wood', ...more } = {}) {
+  if (more.wide || more.map) return bob({ long, style, ...more })
   return { kind: swingKind, long: long * size, style, w: 14, h: 14, hang: true, ...more }
 }

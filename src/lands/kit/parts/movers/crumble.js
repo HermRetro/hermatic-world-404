@@ -6,6 +6,17 @@ import { slab } from './shared.js'
 const R = Math.round
 const S = Math.sin
 
+function give(it, w) {
+  if (it.state !== 'whole') return
+  it.state = 'loose'
+  it.age = 0
+  w.call('creak', it.x, it.y, it, 120)
+}
+// It bears whoever walks, and no jump.
+function hit(it, w, speed) {
+  if (speed >= it.force) give(it, w)
+}
+
 const crumbleKind = {
   returns: true,
   start(it, w) {
@@ -14,14 +25,18 @@ const crumbleKind = {
     it.shake = 0
     it.ends = [-1, 1].map((side) => holds(it, w, side))
   },
+  hear(it, w, { name, by }) {
+    if (it.by !== 'landed' || name !== 'thud' || by?.what === undefined) return
+    if (Math.abs(by.x - it.x) < (it.w + by.w) / 2 && Math.abs(by.y - it.y + it.h) < 3)
+      hit(it, w, by.speed)
+  },
   box: (it) => (it.state === 'gone' ? null : slab(it, it.style !== 'stone')),
   step(it, w, dt) {
     it.age += dt
     if (it.state === 'whole') {
-      if (!w.load(it)) return
-      it.state = 'loose'
-      it.age = 0
-      w.call('creak', it.x, it.y, it, 120)
+      const h = w.hero
+      if (it.by === 'landed' && h.ground === it && h.landing > 0.07) hit(it, w, h.impact)
+      else if (it.by !== 'landed' && w.load(it)) give(it, w)
     } else if (it.state === 'loose') {
       if (R(it.age * 9) !== R((it.age - dt) * 9))
         w.puff({ x: it.x, y: it.y - 4, vy: 10, wide: it.w / 2, count: 2, gravity: 190, life: 0.5 })
@@ -105,12 +120,33 @@ function support(b, { how, x, side, to }, top) {
  * ends find a wall, a post or a rope by themselves.
  *
  * - `wide` squares
+ * - `by` 'load', or 'landed': it bears whoever walks over it and breaks when somebody or something lands on it
+ * - `force` with 'landed': how hard, in pixels a second; 200 is a small jump
  * - `after` seconds until they fall
  * - `back` seconds until they are back, 0 for never
  * - `style` 'wood', 'iron', 'stone', 'brass'; stone cannot be jumped through from below
  *
  * @param {any} [options]
  */
-export function crumble({ wide = 3, after = 0.6, back = 4, style = 'wood', ...more } = {}) {
-  return { kind: crumbleKind, after, back, style, h: size, free: true, ...more, ...span(wide, more) }
+export function crumble({
+  wide = 3,
+  by = 'load',
+  force = 200,
+  after = by === 'landed' ? 0.12 : 0.6,
+  back = 4,
+  style = 'wood',
+  ...more
+} = {}) {
+  return {
+    kind: crumbleKind,
+    by,
+    force,
+    after,
+    back,
+    style,
+    h: size,
+    free: true,
+    ...more,
+    ...span(wide, more),
+  }
 }

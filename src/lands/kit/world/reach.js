@@ -3,6 +3,7 @@
 const near = { x: 900, y: 620 }
 // So many steps it waits for her in a land, and so many beside the old trails, where she may be long away.
 const patience = { land: 240, road: 180 * 120 }
+const none = []
 
 const gapTo = (it, h) => {
   const x = Math.max(0, Math.abs(it.x - h.x) - it.w / 2)
@@ -54,6 +55,15 @@ export function reach(w) {
       else if (!within(it.land, h)) stir(it, h)
   }
 
+  /** The solid boxes of a thing, as long as it is here at all. */
+  w.boxesOf = (it) => {
+    const side = it.kind.box && w.sideOf(it)
+    const box = side && it.kind.box(it, w)
+    if (!box) return none
+    const era = side === 'both' ? undefined : side
+    return [box].flat().map((one) => ({ ...one, thing: it, era }))
+  }
+
   /** Collects everything that can carry or stop her and may move. */
   w.gather = () => {
     w.boxes.length = 0
@@ -61,15 +71,12 @@ export function reach(w) {
     w.ropes.length = 0
     for (const it of w.awake) {
       if (it === w.carried) continue
-      const { floor, rope, box: boxOf } = it.kind
-      const side = (floor || rope || boxOf) && w.sideOf(it)
-      if (!side) continue
-      if (floor) w.floors.push(it)
-      if (rope) w.ropes.push(it)
-      const box = boxOf?.(it, w)
-      if (!box) continue
-      const era = side === 'both' ? undefined : side
-      for (const one of [box].flat()) w.boxes.push({ ...one, thing: it, era })
+      const { floor, rope } = it.kind
+      if ((floor || rope) && w.sideOf(it)) {
+        if (floor) w.floors.push(it)
+        if (rope) w.ropes.push(it)
+      }
+      w.boxes.push(...w.boxesOf(it))
     }
   }
 

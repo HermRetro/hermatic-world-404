@@ -140,7 +140,9 @@ function fling(it, w, body, part) {
   it.flat = it.give
   it.flatV = 0
   w.call('pop', it.x, it.y - it.h, it, 180)
+  if (it.note !== undefined) w.play(it, it.note, { name: it.voice })
   w.puff({ x: it.x, y: it.y - it.h, wide: it.w / 3, vy: -30, count: 7, colors: springs[it.style].dust })
+  it.then?.(w, it, body)
 }
 
 /**
@@ -149,10 +151,13 @@ function fling(it, w, body, part) {
  *
  * - `power` squares it throws her above itself
  * - `style` 'mushroom', 'drum', 'mattress', 'coil'
+ * - `note` it sounds this step of the scale as well, 0 and up; `voice` says with what: 'bell' or another
+ *   name `w.play` knows, and whoever listens for that name hears it
+ * - `then(w, it, body)` what happens when it has thrown somebody
  *
  * @param {any} [options]
  */
-export function spring({ power = 6, style = 'mushroom', ...more } = {}) {
+export function spring({ power = 6, style = 'mushroom', voice = 'bell', ...more } = {}) {
   const { tall, wide, give } = springs[style]
-  return { kind: springKind, power, style, give, w: wide, h: tall, ...more }
+  return { kind: springKind, power, style, voice, give, w: wide, h: tall, ...more }
 }
