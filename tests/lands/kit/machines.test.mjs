@@ -53,6 +53,20 @@ test('A lever opens a gate, slowly and then with a stop, and the way is free', (
   assert.ok(colOf(h) > 13)
 })
 
+test('What she carries through an opening goes through an open gate in it as well', () => {
+  for (const name of ['crate', 'stone']) {
+    const game = start(8)
+    const { h, w, run } = game
+    w.set(game.land, 'wood', true)
+    put(game, name, 9)
+    run('', 120)
+    run('use')
+    assert.ok(w.carried?.name.endsWith(name))
+    run('right', 120)
+    assert.ok(colOf(h) > 13.4 && w.carried, name)
+  }
+})
+
 test('A falling gate never squeezes her and lands behind her', () => {
   const game = start(8)
   const { h, w, run, thing } = game
