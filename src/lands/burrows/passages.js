@@ -27,8 +27,6 @@ const below = landNamed('overflow').built
 
 const lifts = [
   at(127, 14, bucket({ from: { trail: 'Root Hollow', x: -1240 }, to: { x: x(127), y: y(15) } })),
-  // Four lumps of earth in the other one, and hers goes up.
-  at(137, 35, bucket({ to: [0, -8], side: -1, when: 'earth' })),
   at(124, 35, moleStop({ stop: 'burrows', side: 1 })),
   // The balloon does not fit down the shaft, its basket does.
   at(21, 14, flagpole({ stop: 'burrows', set: [-5, 0], rope: true, tall: 8 })),

@@ -59,9 +59,8 @@ const lamps = [
   at(116, 55, candle()),
   // The Mole Works
   at(130, 26, jar(80, 84)),
-  at(141, 27, candle()),
-  at(151, 27, candle()),
-  at(143, 25, jar(70, 116)),
+  at(152, 27, candle()),
+  at(143, 23, jar(70, 148)),
   at(122, 35, candle()),
   // The Museum
   at(38, 40, jar(80, 20)),
@@ -133,7 +132,7 @@ const windows = [
 
 const words = [
   at(80, 42, sign({ text: signs.taproot, look: 'panel', stuff: 'wood', up: 84 })),
-  at(149, 35, sign({ text: signs.moleWorks, look: 'panel', stuff: 'wood', font: 'small', up: 52 })),
+  at(145, 35, sign({ text: signs.moleWorks, look: 'panel', stuff: 'wood', font: 'small', up: 52 })),
   at(155, 35, sign({ text: signs.waterworks, look: 'panel', stuff: 'wood', font: 'small', up: 38 })),
   at(139, 91, sign({ text: signs.drop, points: -1 })),
 ]

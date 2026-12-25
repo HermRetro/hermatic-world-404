@@ -171,3 +171,52 @@ test('What is left of the bean hangs into the Hall, and she climbs from the ledg
   game.run('right', 60)
   assert.ok(row(game.h) <= 15.05 && col(game.h) > 112, col(game.h) + ',' + row(game.h))
 })
+
+test('The belt turned round fills the other tub, and she goes up with the foreman and his lunch', () => {
+  const game = at(138, 36)
+  const tub = game.thing('lunch')
+  const foreman = game.thing('foreman')
+  // As it runs in the beginning nothing ever comes of it.
+  game.run('', 1500)
+  assert.ok(!game.w.on(game.land, 'earth') && tub.s === 0)
+  game.run('right', 60, () => col(game.h) > 140.8)
+  game.run('use', 2)
+  game.run('left', 200, () => col(game.h) < 136.6)
+  game.run('use', 2)
+  game.run('', 60)
+  assert.ok(game.h.ground === tub, 'beside him')
+  assert.ok(game.run('', 1500, () => game.w.on(game.land, 'earth')))
+  assert.ok(
+    game.run('', 900, () => tub.s > tub.line.length - 1 && !game.h.ride),
+    'up',
+  )
+  assert.ok(Math.abs(row(foreman) - 27.7) < 0.6, 'and he as well ' + row(foreman))
+  // Over the other shaft onto the gallery, along the belt that runs against her, to the rope and up.
+  assert.ok(row(game.h) < 27.1 && col(game.h) > 139, col(game.h) + ',' + row(game.h))
+  game.run('right', 400, () => col(game.h) > 146.2)
+  game.run('jump+up', 40)
+  game.run('up', 900, () => row(game.h) < 18.5)
+  // The bar of the hatch is within reach from the rope, and the fire is above it.
+  assert.ok(game.h.hold && row(game.h) < 19, col(game.h) + ',' + row(game.h))
+})
+
+test('Left standing, the tub goes up without her and comes down when she pulls', () => {
+  const game = at(138, 36)
+  const tub = game.thing('lunch')
+  game.run('right', 60, () => col(game.h) > 140.8)
+  game.run('use', 2)
+  game.run('left', 20)
+  assert.ok(game.run('', 2500, () => tub.s > tub.line.length - 1))
+  game.run('left', 200, () => col(game.h) < 136.6)
+  game.run('use', 2)
+  assert.ok(
+    game.run('', 600, () => tub.s < 1),
+    'down again',
+  )
+  game.run('', 30)
+  game.run('use', 2)
+  assert.ok(
+    game.run('', 900, () => tub.s > tub.line.length - 1 && !game.h.ride),
+    'and up with her',
+  )
+})

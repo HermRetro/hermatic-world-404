@@ -209,7 +209,7 @@ const kind = {
   fill(it, w) {
     if (!letterOf(it) || grown(it)) return
     keep(it, letterOf(it).toUpperCase())
-    w.noise('grow', it.x, it.y)
+    w.noise('leaf', it.x, it.y)
     sprout(it, w, false)
   },
   rope: (it) => (it.len > 1.5 ? [it.vineX, crown(it), it.y] : null),
