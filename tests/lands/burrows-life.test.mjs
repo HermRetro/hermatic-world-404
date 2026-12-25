@@ -5,6 +5,7 @@ import { crate } from '../../src/lands/kit/parts/loads/crate.js'
 import { trifles } from '../../src/lands/burrows/trifles.js'
 import { people } from '../../src/lands/burrows/texts.js'
 import { at, col, go, hop, reload, row, walk, x, y } from '../helpers/burrows.mjs'
+import { open } from '../helpers/land.mjs'
 
 // Everybody who lives in the burrows, and everything there is to find beside the puzzles.
 const has = ({ w }, name) => w.found.has(name) || w.kept({ id: name })
@@ -520,4 +521,20 @@ test('Whom he has looked at, for her all jars glow warmer when she sits down', (
     game.run('', 200)
     assert.equal(jar.warm, 0)
   }
+})
+
+test('Down the shaft from the marsh the rolled up rope unrolls under her, and she can climb back', () => {
+  const { w, h, run } = open('marsh', { x: -3016, y: 132, found: ['on:marsh/lid'] })
+  assert.ok(!w.on(null, 'burrows/rope'))
+  run('', 150)
+  run('down')
+  run('', 60)
+  run('down', 820)
+  assert.ok(w.on(null, 'burrows/rope'))
+  assert.ok(h.ground && Math.round(h.y) === 884, 'on the floor: ' + h.y)
+  run('', 120)
+  run('up', 900)
+  run('up+jump', 60)
+  run('', 60)
+  assert.ok(h.ground && h.y === 132, 'back in the marsh: ' + h.y)
 })

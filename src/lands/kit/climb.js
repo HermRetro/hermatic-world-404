@@ -46,6 +46,16 @@ function carried(w, h) {
   return Math.abs(h.x - x) <= grasp
 }
 
+// A rope may go on where another ends, in the next land too. What her hands have reached knows that she hangs on it.
+function handOver(w, h) {
+  const { hold } = h
+  const y = h.y - sense(h) * palms
+  const x = Math.round(h.x)
+  if (hold.thing ? y >= hold.top && y < hold.bottom : w.plane.rope(x, y, h.old)) return
+  const rope = ropeAt(w, x, y, h.old)
+  if (rope) Object.assign(hold, rope)
+}
+
 /** Both hands busy until she jumps or steps off its end. */
 export function hang(w, h, input, dt) {
   const s = sense(h)
@@ -57,6 +67,7 @@ export function hang(w, h, input, dt) {
   // One that is drawn into the map may be gone when the page turns.
   const hands = h.hold.thing ? [palms, 1] : [palms, chest, 1, -2]
   if (!carried(w, h) || !hands.some(ropeBy)) return letGo()
+  handOver(w, h)
   h.vx = 0
   h.x += clamp(h.hold.x - h.x, -3, 3)
   if (input.jump) {
