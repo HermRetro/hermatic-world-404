@@ -227,9 +227,12 @@ export function oldPage() {
     glass.translate(-x, -y)
     const b = brush(glass)
     const all = company(w, view)
+    // For things that look different in here than they do on the page she stands on.
+    w.inHandheld = true
     for (const it of all) it.kind.paint?.(it, b, w, t)
     for (const it of all) it.kind.over?.(it, b, w, t)
     for (const it of all) it.kind.near?.(it, b, w, t)
+    w.inHandheld = false
     w.bits.paint(b)
     glass.restore()
     grade(glass, x, y, sheet)

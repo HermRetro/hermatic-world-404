@@ -101,7 +101,7 @@ Letters and digits are things from the room's `things`. Their square is open and
 
 ### Pages, and ground that changes
 
-`page` is asked for every column of pixels and every row, so it has to be quick and may read only `land.state`, `land.kept` and `w.time`. A thing with `page: 'night'` is only there where that page shows, one with `era: 'then'` only in the handheld, one with `era: 'now'` only outside it.
+`page` is asked for every column of pixels and every row, so it has to be quick and may read only `land.state`, `land.kept` and `w.time`. A thing with `page: 'night'` is only there where that page shows, one with `era: 'then'` only in the handheld, one with `era: 'now'` only outside it. While things are painted into its window `w.inHandheld` is true, for whatever looks different in there.
 
 - `w.change(land, { channel: 2 }, { if: 'lift' })` changes what `page` reads. Never write such a value yourself while she is there, or somebody ends in rock.
 - `w.plane.put(land, { at: [col, row], map, page, if })` changes squares for good. The land has to keep a value for it and put the squares again in `ground`.
