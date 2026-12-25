@@ -334,12 +334,22 @@ test('Knocking one against the other does it, and setting it down and striking a
   assert.ok(other.run('', 300, () => other.on('canon')))
 })
 
+test('Set down against the stump it knocks on it, also from a step too far away for her to strike', () => {
+  const { h, w, use, run, on } = withTheStone()
+  run('left', 400, () => h.x < at(59, 0).x + 14)
+  run('', 20)
+  use()
+  assert.ok(!w.carried, 'it was laid and not struck')
+  assert.ok(run('', 300, () => on('canon')))
+})
+
 test('Too far apart in time both go out, and the line between them says how close it was', () => {
   const { use, run, on, go, thing } = withTheStone()
   const twin = thing('twin-hall')
-  go(56)
+  go(60)
   run('down+use', 2)
   run('', 70)
+  go(58)
   use()
   run('', 200)
   assert.ok(!on('canon'))

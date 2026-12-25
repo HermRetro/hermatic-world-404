@@ -2,6 +2,7 @@ import { emit } from '../../../lighting/lights.js'
 import { ink } from '../../../art/brush.js'
 import { load } from '../../kit/parts/loads/load.js'
 import { tones } from '../look/stones.js'
+import { knock } from './stone.js'
 import { isBell, sing } from './voices.js'
 
 // A needle that has broken off a large one: light enough to carry, and it still sings. It rings when it is set
@@ -29,6 +30,12 @@ function drawn({ d }, w, h, t) {
   for (const n of [0, 1, 2]) d(t[4], 3 + n * 3, h - 5, 1, 3)
 }
 
+// Whatever it comes to lie against rings with it.
+function laid(it, w) {
+  knock(it, w)
+  sound(it, w)
+}
+
 function sound(it, w, after = null) {
   if (w.time - it.rang < spent) return
   it.rang = w.time
@@ -51,11 +58,11 @@ export const singingStone = (options) => {
       if (w.carried === it) it.held = true
       else if (it.held && !it.vx && !it.vy) {
         it.held = false
-        sound(it, w)
+        laid(it, w)
       }
     },
     hear: (it, w, call) => (call.voice === 'high' || isBell(call)) && sound(it, w, call),
-    onLand: (it, w) => sound(it, w),
+    onLand: laid,
     light: (it) => ({ x: it.x, y: it.y - 9, radius: 34 }),
     ...options,
   })

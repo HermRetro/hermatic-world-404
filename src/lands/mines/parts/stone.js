@@ -62,6 +62,14 @@ function chips(it, w) {
   })
 }
 
+/** A load that sings has come to lie against a stone: they knock together, and the stone rings with it. */
+export function knock(load, w) {
+  for (const it of load.land.things) {
+    if (it.kind !== kind || Math.abs(it.x - load.x) > (it.w + load.w) / 2 + 3) continue
+    if (load.y > it.y - it.h && load.y < it.y + 20 && strike(it, w)) chips(it, w)
+  }
+}
+
 export const kind = {
   layer: -2,
   reach: 14,
