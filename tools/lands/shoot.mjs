@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { build } from 'vite'
-import { chromium } from 'playwright-core'
+import { launch } from '../browser.mjs'
 import { gearIn } from './gear.mjs'
 
 const root = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
@@ -52,7 +52,7 @@ export async function studio({
   })
   const { output } = Array.isArray(result) ? result[0] : result
   const files = new Map(output.map((item) => ['/' + item.fileName, item]))
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const browser = await launch()
   const reducedMotion = calm ? 'reduce' : 'no-preference'
   const page = await browser.newPage({ viewport, reducedMotion, serviceWorkers: 'block' })
   const problems = []
@@ -92,7 +92,19 @@ export async function studio({
     run: (keys, ticks, still = false) =>
       page.evaluate(([k, n, s]) => window.studio.run(k, n, s), [keys, ticks, still]),
     where: () => page.evaluate(() => window.studio.where()),
-    picture: () => page.screenshot(),
+    async picture() {
+      // Safari shows the light over the picture only as it was painted within a frame.
+      await page.evaluate(
+        () =>
+          new Promise((done) =>
+            requestAnimationFrame(() => {
+              window.studio.redraw()
+              requestAnimationFrame(done)
+            }),
+          ),
+      )
+      return page.screenshot()
+    },
     async sheet(land, scale, area) {
       const url = await page.evaluate(([l, s, a]) => window.studio.sheet(l, s, a), [land, scale, area])
       return Buffer.from(url.split(',')[1], 'base64')

@@ -13,7 +13,7 @@ npm test
 npm run dev
 ```
 
-Open [the game](http://localhost:5174/404.html) or [the editor](http://localhost:5174/editor/). To run browser checks on another installed browser, use `BROWSER=firefox node --test tests/page/browser.test.mjs tests/tools/editor.test.mjs` or set `BROWSER=webkit`.
+Open [the game](http://localhost:5174/404.html) or [the editor](http://localhost:5174/editor/). To run the browser checks and tools in another installed browser, set `BROWSER=firefox` or `BROWSER=webkit`, as in `BROWSER=firefox node --test tests/page/browser.test.mjs`.
 
 The verified engine package in `vendor/` keeps ordinary builds independent of private GitHub access. To test an upgrade locally, run `npm run pin-engine` with the GitHub CLI signed in. It takes the latest stable engine release. Test and commit the archive and both package files together.
 

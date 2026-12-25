@@ -14,6 +14,8 @@ The tools stand in `tools/lands`. All of them take the name of a land, or `--ben
 | to play it like a stranger                     | `play/session.mjs`, `play/play.mjs`    | yes             |
 | to be sure that nothing flickers               | `flashes.mjs`                          | yes             |
 
+A browser is Chromium, or the one that `BROWSER` names: `BROWSER=firefox` or `BROWSER=webkit` in front of any of these tools and tests.
+
 ## Is it in order
 
 ```

@@ -1,7 +1,7 @@
 // The map, the shelf, the live region and the keys of the lands, in the real page.
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright-core'
+import { launch } from '../../tools/browser.mjs'
 import { serveBench } from '../helpers/bench-site.mjs'
 import { arrive, holdClock, patience, serve, visit } from '../helpers/site.mjs'
 import bench, { everywhere } from '../lands/benches/interface.js'
@@ -12,7 +12,7 @@ const saved = 'hermretro.world404.camp.v2'
 
 let browser
 before(async () => {
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  browser = await launch()
 })
 after(() => browser?.close())
 
