@@ -15,9 +15,10 @@ import { height, listen, near, shuttered, votes } from './wishes.js'
 // The House Between. Two people both want it, so it hangs in the middle of the sky, and whoever gives a third vote
 // may go along. Its ropes run on a cable, and one can let it down as well, as far as Bell Rock.
 const R = Math.round
+// Its hatches are named one square inside, where nothing of the sky is beside them.
 const map = [
-  '  @@@@h.@@@@  ',
-  '@@@@@@..@@@@@@',
+  '  @@@@..@@@@  ',
+  '@@@@@@h.@@@@@@',
   '=............=',
   '=............=',
   '=............=',
@@ -25,8 +26,8 @@ const map = [
   '=............=',
   '..............',
   '..k...........',
-  '..............',
-  '%%%%%%f.%%%%%%',
+  '......f.......',
+  '%%%%%%..%%%%%%',
 ]
 const [reach, deep] = [18 * size, 13 * size]
 const [pace, slow] = [48, 40]
@@ -242,8 +243,8 @@ export const house = (more) =>
     by: near,
     things: {
       k: room,
-      h: hatch({ id: 'house-roof', when: opens, style: 'wood' }),
-      f: hatch({ id: 'house-flap', when: opens, style: 'wood' }),
+      h: hatch({ id: 'house-roof', dy: -size, when: opens, style: 'wood' }),
+      f: hatch({ id: 'house-flap', dy: size, when: opens, style: 'wood' }),
     },
     ...more,
   })
