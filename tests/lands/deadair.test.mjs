@@ -308,12 +308,12 @@ test('With nothing in her hands she comes to what is open, and to nothing else',
   const found = ways(entrance)
   for (const [name, square] of Object.entries(openly)) assert.ok(found.has(square), name)
   for (const [name, [square]] of Object.entries(guarded)) assert.ok(!found.has(square), name)
-  // What she never touches lies on the deck, by Sol and in the store, or over the sill where the starlings sit,
-  // or in the alcove, and the third flock hangs under the roof of the hall.
+  // Below the sill she misses the high signs, the wardrobe on the old page, the flock and Sol's page.
+  // The seat and chart beside the page are scenery, so the explorer does not count them.
   const { thing } = open('deadair', at(...entrance))
   assert.deepEqual(
     found.never.filter((name) => rowOf(thing(name).homeY) > 28),
-    ['birds-left', 'old-seat', 'page:sol-1', 'star-chart'],
+    ['birds-left', 'deadair-wardrobe', 'if-it-hums', 'only-to-look', 'page:sol-1', 'stand-by'],
   )
   for (const name of ['bell-4', 'set-deck', 'store']) assert.ok(found.never.includes(name), name)
 })
