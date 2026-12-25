@@ -733,6 +733,10 @@ Below `at` (a height in the world; without it the middle of the area) everything
 
 Rows in the wrong order. `band` (16) px, `every` (1.6) s two change places. She cannot read ground in it: walls and pictures only. Calm: one order that stays.
 
+### `rush`
+
+The whole picture runs past sideways like a tape, for the moment in which the place changes. `by` px so far, to the right, and `speed` in px/s: from 480 on it is drawn as streaks. End with `by: 0`, and everything is where it belongs. Calm: do without it and let the picture fade, as `src/lands/road/winding.js` does.
+
 ### `trails`
 
 What moves leaves `count` (3) pictures behind, `every` (0.13) s apart. Fits any room. Calm: one faint copy of her that stands where she was a step ago.
