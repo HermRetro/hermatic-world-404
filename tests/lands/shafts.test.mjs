@@ -113,6 +113,29 @@ test('Through Old Hollow she comes from the marsh into the canopy and down again
   assert.ok(h.ground && h.y > -250, where(world))
 })
 
+test("Down Hare's Door she comes into the burrows, and up it out onto the marsh", () => {
+  const world = open('marsh', { x: -2986, y: 132, found: ['on:marsh/lid'] })
+  const { h, run } = world
+  run('', 30)
+  goTo(world, -3014)
+  run('', 30)
+  // A tap of Down lets her through the boards over it.
+  run('down', 2)
+  run('', 30)
+  const held = run('down', 1500, () => h.y > 700 && onRope(world))
+  assert.ok(held, where(world))
+  run('down', 400, () => h.y > 870)
+  run('', 60)
+  run('jump+down', 1)
+  stand(world, 884)
+  leap(world)
+  // Up to the end of the rope, and out from there with a leap.
+  run('up', 600)
+  assert.ok(onRope(world) && h.y < 170, where(world))
+  run('right+jump', 50)
+  stand(world, 132)
+})
+
 test('By the rungs over the Crown she comes from the harbour to the station and down again', () => {
   const world = open('harbour', { x: 5190, y: -1724 })
   const { h, run } = world

@@ -4,6 +4,10 @@ import { ink } from '../../../art/brush.js'
 
 const endOf = (it) => it.homeY - (it.down ? 0 : it.short * size)
 
+/** She has hold of it, or of the rope of the marsh above, and has come down as far as this one. */
+const hangsOn = (it, h) =>
+  h.hold?.kind === 'rope' && Math.abs(h.x - it.x) < 8 && h.y > it.homeY - it.h && h.y < it.end + 40
+
 const kind = {
   always: true,
   layer: -1,
@@ -13,8 +17,7 @@ const kind = {
   },
   rope: (it) => [it.x, it.homeY - it.h, Math.round(it.end)],
   step(it, w, dt) {
-    const { hold } = w.hero
-    if (hold?.thing === it && !it.down) w.set(it.land, it.sets, true, true)
+    if (!it.down && hangsOn(it, w.hero)) w.set(it.land, it.sets, true, true)
     if (w.on(it.land, it.sets) && !it.down) {
       it.down = true
       w.noise('rope', it.x, it.end)
