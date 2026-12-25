@@ -663,7 +663,9 @@ test('The search ends in time, says so, and names the ways out of the land', () 
   const result = explore({ ...one(map(...open)), at: [3200, -2396] })
   assert.ok(result.ways.length > 0 && !result.ranOut)
   assert.match(tell(result), /out of the land at:/)
-  assert.match(tell(explore(bench, { seconds: 0.01 })), /THE TIME RAN OUT/)
+  assert.match(tell(explore(bench, { seconds: 0.01, partly: true })), /THE TIME RAN OUT/)
+  // A test that asks where she is caught must not hear of places that were only never tried.
+  assert.throws(() => explore(bench, { seconds: 0.01 }), /not enough to go everywhere/)
 })
 
 // ---- somebody who does not know what anything is for

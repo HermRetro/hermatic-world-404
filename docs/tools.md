@@ -60,7 +60,7 @@ node tools/lands/explore.mjs burrows --each --gear all --picture reached.png
 - `--gear` is what she has: `handheld`, `cable`, `umbrella`, `key`, `fork`, `lens`, `ink`, `flag`, or `all`. Try a land with what she must have when she comes, not with everything.
 - `--on` sets signals from the beginning, `--shut` leaves only those: so one sees what lies behind one door.
 - `--each` goes on from a floor of every room she did not get to.
-- `--seconds` is how long the computer may work on it, 100 if nothing is said. A large land takes one to two minutes and less than half a gigabyte. If the time ran out it says so, and then a room that was not reached means nothing: give it more time, or one part of the land with `--from`.
+- `--seconds` is how long the computer may work on it, 200 if nothing is said. A large land takes one to four minutes and less than half a gigabyte. If the time ran out it says so, and then a room that was not reached means nothing: give it more time, or one part of the land with `--from`. In a test `explore()` throws instead, unless it is asked for what it has so far (`partly: true`).
 
 What it does not know it lists at the end, under "not tried": sounds and tunes, light, the hour, the weather, sitting still, throwing, people who go about. Open what waits for those with `--on`. Under "taken for granted" stands what it believed without having seen it. It does not know about time either: a gate that shuts after two seconds counts as open long enough, and is listed so. What it calls unreachable is nearly always so; whether something reachable is also pleasant only playing tells.
 
