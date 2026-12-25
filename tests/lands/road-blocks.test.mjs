@@ -3,7 +3,7 @@ import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { action, newGame } from '../../src/game/index.js'
 import { loadProgress, saveProgress } from '../../src/game/progress.js'
-import { byKey, floorAt, mainTrail } from '../../src/trails/atlas.js'
+import { byKey, coinX, floorAt, ledges, mainTrail } from '../../src/trails/atlas.js'
 import { fires } from '../../src/lands/fires.js'
 import { noticed } from '../../src/lands/notices.js'
 import { allOpen, begin } from '../../src/lands/road/blocks/began.js'
@@ -283,4 +283,96 @@ test('An old save is opened once, and a new game begins with everything shut', (
   assert.deepEqual(opened(), [])
   for (const [key, text] of storage) storage.set(key, text.replace('"road/began"', '"road/other"'))
   assert.deepEqual(opened().sort(), ['brambles', 'rocks', 'toll'])
+})
+
+// ---- round them
+
+// Every way round: up or down at a mouth, along a side trail, and back onto the road beyond. The barrel does
+// not lie under its own mouth.
+const rounds = {
+  rocks: [1375, 1595, 1265],
+  toll: [2145, 3025],
+  curtain: [3575, 4455],
+  thorns: [4675, 5555],
+  snow: [6435, 7205],
+  ice: [7755, 8635],
+  brambles: [-825, -1485],
+  sequoia: [-1595, -2365],
+}
+const ends = [mainTrail[0].x, mainTrail.at(-1).x]
+
+/** Somebody who only walks and rides. She presses E at a mouth and waits until she is set down again. */
+function stroller(found) {
+  const game = road(78, { found })
+  const { g, h, run, to } = game
+  let farthest = 0
+  const before = { x: h.x, y: h.y }
+  const watch = () => {
+    farthest = Math.max(farthest, Math.hypot(h.x - before.x, h.y - before.y))
+    Object.assign(before, { x: h.x, y: h.y })
+    return false
+  }
+  const walk = (x) => {
+    assert.ok(to(x, 600 + Math.abs(x - h.x)), 'stands at ' + h.x + ' on the way to ' + x + ' ' + g.trail)
+  }
+  const ride = () => {
+    const from = g.trail
+    const { x } = h
+    // What is at its other end has to be called first.
+    for (let i = 0; i < 4 && !h.ride && !h.climbing; i++) {
+      run('use', 2)
+      run('', 1500, () => h.ride || h.climbing)
+    }
+    Object.assign(before, { x: h.x, y: h.y })
+    assert.ok(h.ride || h.climbing, 'nothing takes her at ' + x + ' ' + from)
+    run('', 9000, () => (watch(), !h.ride && !h.climbing && h.ground))
+    assert.ok(!h.ride && !h.climbing, 'still under way from ' + x)
+    run('', 60)
+    assert.notEqual(g.trail, from, 'is back where she got on, at ' + x)
+  }
+  /** Round one of them, from whichever side she is on. */
+  const round = (id, way) => {
+    const [near, far, inside = far] = rounds[id]
+    const there = way > 0 === near < far
+    const [a, b] = there ? [near, far] : [far, near]
+    walk(a)
+    ride()
+    walk(there ? inside : near)
+    ride()
+    assert.equal(g.trail, '')
+    assert.ok(Math.abs(h.x - b) < 60, id + ' lets her out at ' + h.x)
+  }
+  return { ...game, walk, round, farthest: () => farthest }
+}
+
+test('With everything shut she walks and rides through the whole road, both ways', () => {
+  const { g, w, walk, round, farthest } = stroller()
+  const east = ids.filter((id) => places[id].far > 0)
+  const west = ids.filter((id) => places[id].far < 0)
+  for (const id of east) round(id, 1)
+  walk(ends[1])
+  for (const id of east.toReversed()) round(id, -1)
+  for (const id of west.toSorted((a, b) => places[b].left - places[a].left)) round(id, -1)
+  walk(ends[0])
+  for (const id of west.toSorted((a, b) => places[a].left - places[b].left)) round(id, 1)
+  walk(78)
+  assert.equal(g.trail, '')
+  assert.deepEqual(
+    ids.filter((id) => w.found.has('road/' + id)),
+    [],
+  )
+  assert.ok(farthest() < 24, 'put down somewhere else, ' + farthest() + ' px away')
+})
+
+test('With everything open she walks through the whole road, both ways, and takes the coins that were shut in', () => {
+  const { g, walk } = stroller(allOpen)
+  walk(ends[1])
+  walk(ends[0])
+  walk(78)
+  const taken = [...g.coins].map((id) => ledges[id])
+  for (const x of [1485, 5445, 6765, 8195, -1155, -1925])
+    assert.ok(
+      taken.some((p) => !p.trail && Math.abs(coinX(p) - x) < 3),
+      'the coin at ' + x,
+    )
 })
