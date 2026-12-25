@@ -37,13 +37,13 @@ const lamps = [
   at(74, 2, jar(60, 20)),
   at(52, 4, candle()),
   at(50, 7, jar(60, 20)),
-  at(73, 7, jar(60, 20)),
-  at(46, 14, candle()),
+  at(75, 7, jar(60, 20)),
+  at(48, 14, candle()),
   at(58, 14, candle()),
   at(77, 11, jar(60, 36)),
   // The Seed Store
   at(3, 26, jar(70, 6)),
-  at(15, 23, jar(70, 52)),
+  at(18, 24, jar(70, 20)),
   at(28, 23, jar(70, 68)),
   at(37, 25, jar(60, 36)),
   // The Great Root

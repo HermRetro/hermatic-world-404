@@ -6,6 +6,7 @@ import { look } from './look.js'
 import { startBreath, stepBreath } from './parts/breath.js'
 import { stirDust } from './parts/dust.js'
 import { passages, whiteDoor } from './passages.js'
+import { puzzles } from './puzzles/index.js'
 import deep from './rooms/deep.js'
 import east from './rooms/east.js'
 import hall from './rooms/hall.js'
@@ -20,7 +21,9 @@ const burrows = {
   // Earth, moss, bark and wool roll. What the moles have built has corners.
   natural: new Set([1, 4, 5, 6]),
   rooms: [...upper, ...hall, ...west, ...east, ...deep].map(withThen),
-  things: [passages, furniture],
+  things: [passages, furniture, puzzles],
+  // Which drawers are out, and whether the small sock hangs beside them.
+  fresh: { drawers: '', sock: false },
   ground(land, w) {
     if (w.on(land, 'giant')) turnOver(land, w)
   },
