@@ -10,14 +10,10 @@ const colOf = (x) => Math.floor((x - def.at[0]) / 16)
 const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 
-// Until the puzzles are there, three signals have nobody who sets them.
-const later = ['map', 'nobody']
-
-test('Its maps have no faults but the signals its puzzles will set', () => {
+test('Its maps have no faults', () => {
   const faults = check(def).filter((one) => one.level === 'error')
-  const left = faults.filter((one) => !later.some((name) => one.text.includes(`signal ${name},`)))
   assert.deepEqual(
-    left.map((one) => one.text),
+    faults.map((one) => one.text),
     [],
   )
 })

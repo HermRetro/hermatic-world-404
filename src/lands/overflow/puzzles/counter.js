@@ -25,7 +25,7 @@ export const counter = [
       dx: 8,
     }),
   ),
-  at(44, 73, doorLamps({ of: 'tally', free: true, dx: -3 })),
+  at(44, 73, doorLamps({ id: 'door-lamps', of: 'tally', free: true, dx: -3 })),
   at(33, 75, vista({ id: 'vista', of: 'tally', dx: 8 })),
   at(33, 75, word({ id: 'word-nobody', text: prints.words.nobodySill, free: true, dx: 56, dy: -2 })),
   at(30, 75, { ...chair(), id: 'nobody-chair' }),

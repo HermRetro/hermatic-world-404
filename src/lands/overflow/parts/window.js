@@ -38,6 +38,8 @@ const pane = {
           top: Math.round(it.y) - 64,
           bottom: Math.round(it.y),
         },
+  // Whatever has come along with her does not stand in front of the catch.
+  first: () => 20,
   // The catch is on the inside.
   prompt: (it, w) => (w.kept(it) ? null : w.hero.x > it.x ? 'Open' : 'Knock'),
   use(it, w) {
