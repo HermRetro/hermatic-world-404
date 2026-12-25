@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/deadair/index.js'
+import { people } from '../../src/lands/deadair/texts.js'
 import { channelOf, slip, tune } from '../../src/lands/deadair/channels.js'
 import { prompts } from '../../src/lands/words.js'
 
@@ -391,6 +392,9 @@ test('10: over the doormat of the Serial walk two, and the second one wipes his 
   run('', 20)
   assert.ok(!mat.ruffle)
   assert.ok(run('', 200, () => mat.ruffle > 0))
+  // Whoever is a floor below reads what the reader says: it does not lie at the upper edge of the picture.
+  assert.equal(w.line?.text, people.reader.wiping)
+  assert.ok(w.hero.y - w.line.it.y + w.line.it.h < 140)
   run('', 400)
   assert.ok(!mat.ruffle, 'only once')
   assert.ok(!w.on(land, 'dot'))
