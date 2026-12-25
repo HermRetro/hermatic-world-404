@@ -23,17 +23,19 @@ function record(w) {
   const gone = last ? Math.hypot(h.x - last.x, h.y - last.y) : 0
   // Taken somewhere else at once: the line starts again where she is.
   if (gone > 160) path.length = 0
+  const now = { steady: steady(h), on: h.ground?.land ? h.ground : null, turned: !!h.turned }
   if (last && gone < 2 && path.length) {
-    last.steady = steady(h)
-    last.turned = !!h.turned
+    Object.assign(last, now)
     return line
   }
-  path.push({ x: h.x, y: h.y, s: (path.at(-1)?.s ?? 0) + gone, steady: steady(h), turned: !!h.turned })
+  path.push({ x: h.x, y: h.y, s: (path.at(-1)?.s ?? 0) + gone, ...now })
   if (path.length > 700) path.splice(0, 200)
   return line
 }
-// Ground that stays where it is. On a lift they would be left hanging.
-const steady = (h) => !!h.ground && !h.ground.land && !h.ride && !h.swimming
+// Ground that stays where it is. On a lift they would be left hanging. A thing that can leave says itself with
+// `firm` for how long it does not.
+const steady = (h) => !!h.ground && !h.ride && !h.swimming
+const holds = (at) => !!at?.steady && (!at.on || !!at.on.firm)
 
 function pointAt(path, s) {
   let a = 0
@@ -49,8 +51,8 @@ function pointAt(path, s) {
 function restOf(path, s) {
   const i = pointAt(path, s)
   for (let n = 0; n < path.length; n++) {
-    if (path[i + n]?.steady) return path[i + n]
-    if (path[i - n]?.steady) return path[i - n]
+    if (holds(path[i + n])) return path[i + n]
+    if (holds(path[i - n])) return path[i - n]
   }
   return null
 }
