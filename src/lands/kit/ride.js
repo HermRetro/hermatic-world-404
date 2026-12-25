@@ -61,7 +61,7 @@ function plan(it, w) {
  *   w: number, h: number, word?: string | Function, call?: string, stance?: string,
  *   seat?: { x?: number, y: number }, deck?: { half: number, up: number },
  *   brisk?: number, pull?: number, sag?: number | Function, bore?: { w: number, h: number, x?: number, open?: boolean } | null,
- *   oneway?: boolean, twin?: boolean, bare?: boolean, up?: string, clings?: boolean, rooted?: boolean, hidden?: boolean, layer?: number,
+ *   oneway?: boolean, lingers?: number, twin?: boolean, bare?: boolean, up?: string, clings?: boolean, rooted?: boolean, hidden?: boolean, layer?: number,
  *   calls?: string | { name: string, every?: number, range?: number },
  *   cable?: number, run?: string | Function, stuck?: Function, stride?: number, toot?: string, ring?: string,
  *   start?: Function, step?: Function, aboard?: Function, pace?: Function, depart?: Function,
@@ -75,7 +75,8 @@ function plan(it, w) {
  * - `bore` how wide and high the way is that it cuts through rock; null when it never does;
  *   with `open` there is no trapdoor in the floor above it; `bare` without timber
  * - `sag` how far the line hangs through in pixels, below 0 it is an arch; may be `(points) => pixels`
- * - `oneway` runs only from the first end to the second; `clings` jumping does not let go
+ * - `oneway` runs only from the first end to the second, and goes back alone after `lingers` seconds (1.5);
+ *   `clings` jumping does not let go
  *   (`up` is the word for climbing it again), `twin` a counterweight runs the other way
  * - `cable` how high above the line its rope runs, for the bells that hang from it
  * - `rooted` nothing moves but her, so it is always at both ends (a pole)
@@ -207,7 +208,7 @@ function step(art, it, w, dt) {
     if (advance(it, dt, hurry, hurry * 3, it.bound)) {
       it.bound = null
       it.hurry = false
-      it.v = 0
+      it.v = it.away = 0
       it.jolt = 0.25
       // Ready to go where there is still some way left.
       if (it.s < 1 || it.s > it.line.length - 1) it.way = it.s < 1 ? 1 : -1
@@ -221,7 +222,7 @@ function step(art, it, w, dt) {
     if (!settle(it, w) && held) board(it, w, w.hero, null)
   } else if (!it.trip) {
     if (it.read !== w.lands.size) replan(art, it, w)
-    if (art.oneway && it.s > 0 && it.away > 1.5 && !art.rooted) summon(it, 0)
+    if (art.oneway && it.s > 0 && it.away > (art.lingers ?? 1.5) && !art.rooted) summon(it, 0)
     else settle(it, w)
   }
   if (art.deck) {
