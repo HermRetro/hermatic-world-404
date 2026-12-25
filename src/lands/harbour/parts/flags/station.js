@@ -1,6 +1,7 @@
 import { crew } from './crew.js'
 import { line } from './line.js'
 import { relay } from './relay.js'
+import { washing } from './washing.js'
 
 /**
  * Everything at the foot of a mast: the line she takes, the crew, and on the other arm of the yard what the keepers
@@ -16,7 +17,11 @@ export function station(
   /** @type {any[]} */
   const here = [line({ mast, way, arm: way * arm, top, ...own })]
   const crate = -way * 66
-  if (people !== null) here.push(crew({ mast, lineX: way * arm, toyX: crate, ...people }))
+  if (people !== null) {
+    const team = crew({ mast, lineX: way * arm, toyX: crate, ...people })
+    here.push(team)
+    if (team.many > 1) here.push(washing({ mast, side: -Math.sign(team.toyX) }))
+  }
   if (talk !== null) here.push(relay({ mast, way: -way, arm: -way * arm, top, crate, ...talk }))
   return here
 }

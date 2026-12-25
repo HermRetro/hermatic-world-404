@@ -1,5 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { pose, sided } from '../../kit/parts/creatures/art.js'
+import { write } from '../../kit/text/write.js'
 
 // The puffins of the crews. Each wears an orange scarf and takes everything literally.
 const colors = { S: '#e17c50', s: '#c5b6b1', F: '#ffcc87', D: '#b5533f' }
@@ -130,6 +131,22 @@ const looks = {
     ],
     8,
   ),
+  // Asleep on its feet, which are under it: the beak in the scarf.
+  sleep: drawing([
+    '...KKKKK....',
+    '..KNNNNNK...',
+    '.KNwwwwNK...',
+    '.KNwwwwwK...',
+    '.KNKKKwoGK..',
+    '.KNwwwoGrrK.',
+    '.KSSSSSKKrK.',
+    'KNDSSSSSKK..',
+    'KNNNKwwwwK..',
+    'KNPNNKwwwwK.',
+    'KNPNNKwwwwK.',
+    '.KNNKwwwwK..',
+    '..KKKKKKKK..',
+  ]),
 }
 
 /**
@@ -138,8 +155,8 @@ const looks = {
  * @param {{ step?: number, hop?: number, dye?: any }} [more]
  */
 export function puffin(b, x, y, dir, mood = 'stand', more = {}) {
-  const { step = 0, hop = 0, dye } = more
-  const lying = mood === 'laugh' || mood === 'flat'
+  const { step = 0, hop = 0, dye, sits = false, vest = false } = more
+  const lying = sits || mood === 'laugh' || mood === 'flat' || mood === 'sleep'
   if (!lying) {
     const d = sided(b, x, y - hop, dir)
     for (const [n, u] of [-2, 1].entries()) {
@@ -150,6 +167,35 @@ export function puffin(b, x, y, dir, mood = 'stand', more = {}) {
     }
   }
   looks[mood](b, x, y - hop - (lying ? 0 : 2), dir, dye)
+  if (vest && !lying && mood !== 'point') waistcoat(b, x, y - hop, dir)
+}
+
+/** The one at the Crown has dressed for it. */
+function waistcoat(b, x, y, dir) {
+  const d = sided(b, x, y, dir)
+  d('#7a3344', 0, -9, 3, 6)
+  d('#b5533f', 0, -9, 1, 6)
+  for (const v of [-8, -5]) d('#ffcc87', 2, v, 1, 1)
+}
+
+/** Asleep, with letters rising from it, and at night in a cap. */
+export function asleep(b, x, y, dir, t, { cap = false, dye = undefined } = {}) {
+  puffin(b, x, y + (Math.sin(t * 1.4) > 0.4 ? 1 : 0), dir, 'sleep', { dye })
+  const d = sided(b, x, y, dir)
+  if (cap) {
+    d(ink, -5, -15, 9, 4)
+    d('#6fa9bd', -4, -14, 7, 2)
+    d(ink, -8, -13, 4, 5)
+    d('#6fa9bd', -7, -12, 2, 2)
+    d('#ead9b4', -7, -10, 2, 2)
+  }
+  for (let n = 0; n < 2; n++) {
+    const k = (t * 0.25 + n / 2) % 1
+    write(b, 'z', x + dir * (6 + k * 7), y - 17 - k * 12, {
+      font: k > 0.5 ? 'plain' : 'small',
+      color: '#a9a3c4',
+    })
+  }
 }
 
 /** What a puffin holds to its eye, looking the way it looks. */

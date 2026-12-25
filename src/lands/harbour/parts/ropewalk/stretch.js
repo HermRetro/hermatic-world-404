@@ -24,7 +24,7 @@ function take(it, w, h) {
   it.end = { x: h.x, y: h.y - 20 }
   it.rings = 0
   // The press that takes it is not the one that lets go.
-  it.fresh = true
+  it.taken = true
   it.phase = 'walk'
   h.low = false
   h.vx = h.vy = 0
@@ -41,8 +41,8 @@ const phases = {
   walk(it, w, h, input, dt) {
     const way = Number(!!input.right) - Number(!!input.left)
     const n = squares(it, h.x)
-    if (input.jump || (input.use && !it.fresh)) return letGo(it, w, h, n)
-    it.fresh = false
+    if (input.jump || (input.use && !it.taken)) return letGo(it, w, h, n)
+    it.taken = false
     if (way) h.dir = way
     // Every square is harder than the one before, and at its end the rope is a wall.
     const pace = way > 0 ? (n < it.long ? brisk - n * 3.4 : 0) : way * brisk

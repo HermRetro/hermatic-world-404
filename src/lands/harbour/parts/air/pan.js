@@ -70,7 +70,7 @@ export function balloonPan({ id, low, high, ...more }) {
         if (on) one.shiver = 1
         one.last = on
       }
-      if (on && one.end < 0 && one.up) done(w, one)
+      if (on && one.end < 0 && one.rise) done(w, one)
     },
     seat: (one, balloonOnIt) => [
       R(one.x) - one.w / 2 + 12 + 14 * Math.max(0, one.tied.indexOf(balloonOnIt)),

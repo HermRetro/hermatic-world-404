@@ -1,6 +1,6 @@
 import { at } from '../../kit/place.js'
 import { label } from '../../kit/parts/notes/label.js'
-import { page } from '../../kit/parts/finds/page.js'
+import { note } from '../../kit/parts/notes/note.js'
 import { cord } from '../../kit/parts/switches/cord.js'
 import { cleat } from '../parts/air/cleat.js'
 import { lightCrate } from '../parts/air/crate.js'
@@ -67,7 +67,7 @@ const string = at(73, 55, cleat({ id: 'string' }))
 
 // 2. Heavier than nothing. A crate and the balloon of the deck are of one weight, and so is she.
 const heavier = [
-  at(74, 49, balloonPan({ id: 'pan', wide: 5, up: 12, low: 'pan-low', high: 'pan-high' })),
+  at(74, 49, balloonPan({ id: 'pan', wide: 5, rise: 12, low: 'pan-low', high: 'pan-high' })),
   at(75, 48, lightCrate({ id: 'pan-crate' })),
   at(77, 34, cord({ sets: 'pan-low', seconds: 5, long: 13 })),
   at(71, 29, cord({ sets: 'pan-high', seconds: 5, long: 6 })),
@@ -90,7 +90,7 @@ const between = house({ id: 'house', corner: [124, 32] })
 const gallery = [
   Array.from({ length: 7 }, (_, n) => at(165 + 3 * n, 30, biscuit({ id: 'biscuit-' + (n + 1) }))),
   at(174, 30, strollers({ id: 'strollers' })),
-  at(160, 30, page({ id: 'page:kit-3' })),
+  at(160, 30, note({ id: 'page:kit-3' })),
 ]
 
 // 7. Everything but. There is no flag for cargo.

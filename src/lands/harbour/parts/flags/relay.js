@@ -156,6 +156,7 @@ function peg(b, x, y, grip) {
 /** `arm` is where the short line hangs, `way` the wind, `crate` where the toys are, all counted from the pole. */
 export const relay = ({ mast, ...more }) => ({
   kind: relayKind,
+  era: 'now',
   id: 'relay-' + mast,
   w: 80,
   h: 40,

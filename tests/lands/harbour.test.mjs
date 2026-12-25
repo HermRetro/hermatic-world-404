@@ -159,7 +159,7 @@ test('With the umbrella she flies from the terrace over the arch to West End, an
   }
   const [col, row] = flight(['umbrella'])
   assert.ok(col < 35 && row <= 40, `${col},${row}`)
-  assert.ok(flight([])[0] > 39, 'she stays on this side of the arch')
+  assert.ok(flight([])[1] > 50, 'she falls to the road below')
 })
 
 test('On the old page she walks over the boats to Bell Rock and back, and over the pontoon without a jump', () => {

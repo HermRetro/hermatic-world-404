@@ -4,6 +4,7 @@ import { backdrop } from '../kit/behind/index.js'
 import { hours } from './hours.js'
 import { farSwimmer } from './parts/swimmer/swimmer.js'
 import { banks, heap, milk, streaks } from './look/clouds.js'
+import { farBridge, farLantern } from './secrets/lantern.js'
 
 // A sea of clouds to the end of the world, and rocks in it that are tied to each other as these are. Every layer
 // is there three times, for the night, for both ends of the day and for the day.
@@ -95,6 +96,8 @@ export const layers = [
     (c) => banks({ c, rows: 2, high: 52, wide: 96, many: 9, rocks: true, holes: [40, 700], seed: 11 }),
     { depth: 0.8, y: row(45) },
   ),
+  ...daily('bridge', mid, farBridge.art, farBridge.place),
+  farLantern.layer,
   ...daily('near', near, (c) => banks({ c, rows: 1, high: 60, wide: 130, many: 8, seed: 17 }), {
     depth: 0.5,
     y: row(66),
@@ -106,7 +109,7 @@ export const layers = [
   })),
 ]
 
-export const behind = backdrop({ layers })
+export const behind = backdrop({ layers, actors: [farLantern.actor] })
 
 // The old road paints its woods behind everything. Up here there is nothing beside the harbour but sky, so they
 // are taken out, and the clouds go on past its ends as far as anybody sees from there.

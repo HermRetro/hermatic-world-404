@@ -1,7 +1,8 @@
 import { toward } from '../../../kit/numbers.js'
 import { startling } from '../../../kit/parts/creatures/being.js'
 import { prints } from '../../texts.js'
-import { puffin, refusal, telescope } from '../../look/puffins.js'
+import { asleep, puffin, refusal, telescope } from '../../look/puffins.js'
+import { atEase, atWork, settled } from './ease.js'
 import { fault, flown, lines, means } from './grammar.js'
 
 // Four puffins at a mast. They read what is hoisted there, stamp and do it, to the letter. What cannot be done or
@@ -151,6 +152,7 @@ const crewKind = {
   layer: 1,
   start(it, w) {
     it.feet = it.seats.map((dx) => ground(w, it.x + dx, it.y))
+    settled(it)
     it.mood = 'idle'
     it.at = -9
     it.entry = undefined
@@ -168,6 +170,8 @@ const crewKind = {
     it.fear = Math.max(0, it.fear - dt)
     consider(it, w)
     next[it.mood]?.(it, w, w.time - it.at)
+    if (it.mood === 'idle' && !it.fear) atEase(it, w, dt, ground)
+    else atWork(it, dt)
     const doubt = it.mood === 'doubt' && w.time - it.at > 0.9
     it.stick = toward(it.stick, sideOf(doubt), dt * 3)
     it.aloft = toward(it.aloft, it.lifted?.(it, w) ?? 0, dt * 0.8)
@@ -193,20 +197,32 @@ const crewKind = {
 }
 
 function one(it, b, w, t, n, age) {
-  const x = R(it.x + it.seats[n])
-  let y = it.feet[n]
+  const bird = it.birds[n]
+  const x = R(bird.x)
+  let y = bird.y
   const h = w.hero
   const inward = Math.sign(it.x + it.lineX - x) || 1
   let dir = Math.abs(h.x - x) < 90 ? Math.sign(h.x - x) || 1 : n % 2 ? -1 : 1
   let mood = 'stand'
-  const more = { step: 0, hop: 0 }
+  const more = { step: 0, hop: 0, sits: false, vest: it.many === 1 }
   const beat = Math.floor(t * 5 + n) % 2
   if (it.aloft > 0) {
     // Nobody said that they were to stay down.
     y -= R(it.aloft * it.lift * 16 + Math.sin(t * 2 + n) * 2)
     mood = 'wings'
   } else if (it.fear > 0) mood = 'flat'
-  else if (it.mood === 'idle') {
+  else if (it.mood === 'idle' && bird.walks) {
+    dir = bird.walks
+    more.step = w.reduced ? 0 : 1 + (Math.floor(x / 5) & 1)
+  } else if (it.mood === 'idle' && bird.sleeps) {
+    return asleep(b, x, y, n % 2 ? -1 : 1, t + n * 1.3, { cap: bird.sleeps > 1, dye: it.dye })
+  } else if (it.mood === 'idle' && bird.beside) {
+    // As close as is polite, and looking where she looks.
+    more.sits = true
+    dir = h.dir
+  } else if (it.mood === 'idle') {
+    // The one at the Crown did it all alone, and is out of breath.
+    if (it.many === 1 && w.time - it.at < 9 && !w.reduced) more.hop = Math.floor(t * 4) % 2
     // Now and then one of them looks about, and what is said on the relay all of them watch.
     const talk = it.land.state.talk?.now
     if (talk) [dir, mood] = [Math.sign(it.x + it.toyX - x) || 1, 'stand']
@@ -243,6 +259,8 @@ function one(it, b, w, t, n, age) {
  */
 export const crew = ({ mast, seats = [-44, -30, 32, 46], ...more }) => ({
   kind: crewKind,
+  // On the old page nobody has come here yet.
+  era: 'now',
   id: 'crew-' + mast,
   mast,
   many: seats.length,

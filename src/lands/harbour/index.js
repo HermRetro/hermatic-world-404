@@ -1,8 +1,11 @@
 import { behind, beyond, feet, ownSky } from './behind.js'
+import { finds } from './finds.js'
+import { furniture } from './furniture/index.js'
 import { lights } from './lights.js'
 import { signs } from './masts.js'
 import { look } from './look/index.js'
 import { passages } from './passages.js'
+import { people } from './people.js'
 import { swimmersWhite } from './parts/swimmer/swimmer.js'
 import { puzzles1 } from './puzzles/first.js'
 import { puzzles2 } from './puzzles/second.js'
@@ -29,7 +32,7 @@ export default {
       swimmersWhite(ctx, scene)
     },
   },
-  things: [passages, lights, signs, puzzles1, puzzles2, heard],
+  things: [passages, lights, furniture, signs, puzzles1, puzzles2, people, finds, heard],
   start: behind.start,
   step(land, w, dt) {
     behind.step(land, w, dt)
