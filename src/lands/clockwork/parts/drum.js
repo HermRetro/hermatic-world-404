@@ -178,6 +178,16 @@ const kind = {
     it.jolt = Math.max(0, it.jolt - dt)
     if (it.riders) {
       it.part = Math.min(1, it.part + dt / takes)
+      // The shell rolls under her until the pawl drops into the next notch.
+      const roll = Math.sin(Math.PI * it.part)
+      w.hold('rolling', {
+        id: it.id,
+        x: it.cx,
+        y: it.cy,
+        pitch: -3 + 4 * roll,
+        gain: 0.55 * roll,
+        range: 420,
+      })
       for (const { holder, ...rider } of it.riders)
         if (holder) [holder.x, holder.y] = carried(it, rider, it.part)
       if (it.part === 1) arrive(it, w)
@@ -246,7 +256,7 @@ const cordKind = {
   use(it, w) {
     it.drum ??= it.land.things.find((one) => one.name === it.turns)
     it.pulled = 0.4
-    w.noise('rope', it.x, it.y)
+    w.noise('grip', it.x, it.y, { material: 'rope', weight: 1.4 })
     // Which way it goes, or not at all, is a matter of the wheels that drive it.
     const way = it.way ? it.way(it.land, w) : 1
     if (!way) w.noise('clack', it.x, it.y)

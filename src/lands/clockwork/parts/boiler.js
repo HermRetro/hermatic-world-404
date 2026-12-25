@@ -181,7 +181,7 @@ const kind = {
     const second = Math.floor(w.time)
     if (age > 3 && second !== it.second) {
       const ear = it.x + (second % 2 ? 38 : -38)
-      w.noise('puff', ear, it.y - 140, { volume: 0.4, range: 300 })
+      if (age - dt > 3) w.noise('puff', ear, it.y - 140, { volume: 0.4, range: 300 })
       w.puff({
         x: ear,
         y: it.y - 146,

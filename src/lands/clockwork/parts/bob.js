@@ -144,6 +144,7 @@ const kind = {
     const side = Math.sign(it.x - before) || it.side
     if (side !== it.side && it.side) {
       w.noise(side > 0 ? 'tick' : 'tock', it.x, it.y, { range: 700 })
+      if (it.inside) w.noise('creak', it.x, it.y - ridge.up, { volume: 0.35, pitch: 0.68 })
       if (side < 0 && it.x - it.homeX > it.far + 30) knocks(it, w)
     }
     it.side = side
@@ -198,6 +199,10 @@ function lives(it, w, dt) {
   // For whoever plays the music: this is the quietest place of the land.
   it.land.state.inBob = it.inside
   if (it.inside) {
+    if (it.kettle === undefined || w.time >= it.kettle) {
+      w.noise('kettle', it.x + stoveAt, it.y, { volume: 0.28, pitch: 0.72 })
+      it.kettle = w.time + 13
+    }
     // Away with her by other means: wound back, or called to another land.
     if (Math.hypot(h.x - it.x, h.y - it.y) > 110) it.inside = false
     else h.x = Math.max(R(it.x) - roomy + 9, Math.min(R(it.x) + roomy - 9, h.x))

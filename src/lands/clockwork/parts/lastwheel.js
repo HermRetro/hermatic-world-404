@@ -133,7 +133,8 @@ const kind = {
     if (second !== it.second) {
       it.second = second
       // The deepest voice of the land. The swing above answers it.
-      if (second % 4 === 0) w.noise('tock', it.x, it.y - up, { pitch: 0.45, volume: 1, range: 640 })
+      if (second % 4 === 0 && (it.until === null || it.turned < it.until))
+        w.noise('tock', it.x, it.y - up, { pitch: 0.45, volume: 1, range: 640 })
       if (it.third) w.noise('creak', it.x + gap[0], it.y + gap[1], { pitch: 0.7, volume: 0.8 })
     }
     if (it.until === null || it.turned < it.until) return

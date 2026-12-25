@@ -4,8 +4,8 @@ import { colOf } from '../kit/tiles.js'
 // The beat is the music here, and whatever somebody has set going again plays along with it.
 //
 // What does the lead follows the gate, the bass the lift. The hour brings the figure that runs when she runs, the warm
-// boiler the pulse of the pipes, and once the two on the musical box have danced there is a second voice. Without the
-// lowest wheel one stroke of the four is missing, and the tune has to do without its floor.
+// boiler the pulse of the pipes, and once the two on the musical box have danced there is a second voice. When the
+// last wheel jams, only the low tock goes missing.
 const levels = {
   lead: ['gate', 0.55, 0.85],
   floor: ['lift', 0.6, 0.9],
@@ -20,9 +20,13 @@ const still = (part, col) => 1 - clamp((col - leaves[part]) / 14, 0, 1)
 
 /** @param {any} w @param {any} land */
 export function music(w, land) {
+  return { ...roomMusic(w, land), tock: w.on(land, 'beat') ? 0 : 1 }
+}
+
+function roomMusic(w, land) {
   const { x, y } = w.hero
   const on = (name) => w.on(land, name)
-  const mix = { beat: on('beat') ? 0.6 : 1 }
+  const mix = { beat: 1 }
   for (const [part, [name, before, after]] of Object.entries(levels))
     mix[part] = on(name) ? after : before
   if (on('heat')) mix.floor += 0.1

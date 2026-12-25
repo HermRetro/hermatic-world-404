@@ -176,7 +176,9 @@ test('Every puzzle that sets something going brings a voice, and the last wheel 
   const loud = start(70, 36, { found: ['gate', 'lift', 'hour', 'ballroom', 'beat'].map((one) => 'on:clockwork/' + one) }) // prettier-ignore
   const [before, after] = [quiet, loud].map(({ w, land }) => music(w, land).mix)
   for (const name of ['lead', 'floor', 'run', 'second']) assert.ok(after[name] > before[name], name)
-  assert.ok(after.beat < before.beat)
+  assert.equal(after.beat, before.beat)
+  assert.equal(music(quiet.w, quiet.land).tock, 1)
+  assert.equal(music(loud.w, loud.land).tock, 0)
 })
 
 test('Everything behind and before the picture can live a minute, also with reduced motion', () => {
