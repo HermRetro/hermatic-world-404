@@ -392,3 +392,91 @@ test('13: she swims across the full bath both ways, and out of it', () => {
   for (let i = 0; i < 8 && !dry(-1, 60)(); i++) run('left+jump', 60, dry(-1, 60))
   assert.ok(col(h) < 60 && row(h) < 73.2, col(h) + ',' + row(h))
 })
+
+/** Takes the stone from the cupboard's door, and stands before the slow root or the tub with it. */
+function fetch(game, to) {
+  walk(game, 128.6)
+  game.run('right', 20)
+  game.run('use', 4)
+  game.run('', 20)
+  assert.equal(game.w.carried?.name, 'doorstop')
+  walk(game, to)
+  game.run('use', 4)
+  game.run('', 10)
+}
+
+test('11: a stone that comes later pulls her up through the rock, and a loose board leads out', () => {
+  const game = at(126, 72, { gear: ['handheld'] })
+  const { h, w, run, thing } = game
+  run('', 60)
+  fetch(game, 121)
+  assert.equal(w.carried, null)
+  walk(game, 128)
+  run('use', 700, () => thing('tub-11').has)
+  assert.ok(h.old && row(h) > 71.8, 'she waits in the cage')
+  run('use', 480, () => thing('tub-11').part === 1)
+  run('use', 20)
+  assert.ok(Math.abs(row(h) - 65) < 0.1, 'up: ' + row(h))
+  run('', 40)
+  assert.ok(!h.old && Math.abs(row(h) - 65) < 0.1, 'and it is a room: ' + row(h))
+  walk(game, 125)
+  assert.ok(!w.found.has('on:burrows/pantry'))
+  run('left', 120)
+  run('', 30)
+  assert.ok(w.found.has('on:burrows/pantry'))
+  run('right', 60, () => row(h) > 66)
+  run('', 200)
+  assert.ok(row(h) > 65.5, 'down: ' + row(h))
+  // From now on one gets in and out.
+  reload(game, 123, 72)
+  run('jump', 30)
+  run('jump+up', 60, () => h.hold)
+  run('up', 700, () => row(h) < 64.6)
+  assert.ok(row(h) < 65, 'back in: ' + row(h))
+})
+
+test('11: by hand the cage is gone at once, and it comes back for whoever takes the stone out', () => {
+  const game = at(126, 72, { gear: ['handheld'] })
+  const { h, w, run, thing } = game
+  run('', 60)
+  fetch(game, 125)
+  const [tub, cage] = [thing('tub-11'), thing('cage')]
+  assert.equal(tub.has?.name, 'doorstop')
+  walk(game, 128)
+  run('use', 500, () => tub.part === 1)
+  run('use', 30)
+  assert.ok(row(cage) < 65.1 && row(h) > 71.9, 'it hangs over her')
+  run('', 30)
+  walk(game, 124)
+  run('use', 4)
+  assert.equal(w.carried?.name, 'doorstop')
+  run('', 400)
+  assert.ok(row(cage) > 71.9)
+  // What weighs too little stays lying in it, and she goes nowhere.
+  assert.equal(tub.has, null)
+})
+
+test('11: whoever lets go half way up is let out at the top, and nobody is left in the rock', () => {
+  const game = at(126, 72, { gear: ['handheld'] })
+  const { h, run, thing } = game
+  run('', 60)
+  fetch(game, 121)
+  walk(game, 128)
+  run('use', 1000, () => row(h) < 67.5)
+  run('', 400)
+  assert.ok(!h.old, 'the window has closed')
+  assert.ok(row(h) < 65.1 || row(h) > 71.9, row(h) + '')
+  // Low in the shaft it is air today, and she only comes down again.
+  const again = at(126, 72, { gear: ['handheld'] })
+  again.run('', 60)
+  fetch(again, 121)
+  walk(again, 128)
+  again.run('use', 1000, () => row(again.h) < 70.5)
+  again.run('', 200)
+  assert.ok(!again.h.old && row(again.h) > 71.9, row(again.h) + '')
+  // Nobody has to leave the stone there: a saved game has it back at the cupboard.
+  reload(again, 126, 72)
+  assert.equal(again.thing('tub-11').has, null)
+  assert.ok(Math.abs(col(again.thing('doorstop')) - 130.5) < 0.1)
+  assert.equal(thing('tub-11').part, 1)
+})

@@ -40,7 +40,6 @@ const flaps = [
   at(154, 38, bolt({ sets: 'flap' })),
   at(52, 76, hatch({ when: 'bell' })),
   at(52, 78, bolt({ sets: 'bell' })),
-  at(122, 65, hatch({ when: 'pantry', style: 'wood' })),
 ]
 
 // The large roots. Two of them run under everything, from his pillow to the beds.
