@@ -1,6 +1,6 @@
 // Her real body, let loose on a land. From any place she can be, `tries` runs, jumps, climbs and swims
 // through walk() and tells `meet` about every square she comes to rest in. explore.mjs decides where from.
-import { fits, footingAt, crouch } from '../../src/lands/kit/body.js'
+import { fits, footingAt, crouch, sense } from '../../src/lands/kit/body.js'
 import { walk } from '../../src/lands/kit/walk.js'
 import {
   solid,
@@ -21,6 +21,8 @@ export const hang = 1
 export const swim = 2
 // Where her hands are on a rope: the square they are in is the one she hangs at.
 export const palms = 18
+// No stroke of hers is as fast as this.
+const plunging = 160
 
 /**
  * The ground of a land counted ahead, so asking whether a stretch of a pixel column is free costs two
@@ -72,12 +74,17 @@ const side = (d, more) => (d ? { left: d < 0, right: d > 0, ...more } : { ...mor
 /**
  * @param {any} w the world, with `boxes` and `awake` set to what is near
  * @param {any} land
- * @param {{ meet: Function, link: Function, brush: Function, tools?: boolean, page?: boolean }} on
+ * @param {{ meet: Function, link: Function, brush: Function, tools?: boolean, page?: boolean, over?: boolean }} on
  *   `meet(kind, h)` for a place she can stay in, answered with its number and whether it was `known`;
  *   `link(number)` for a place she would come to as before; `brush(h)` for every step;
- *   `tools` lets what she carries act, `page` lets her walk through the old page
+ *   `tools` lets what she carries act, `page` lets her walk through the old page, `over` says that something
+ *   here turns her over: then a long fall may go right through water
  */
-export function walker(w, land, { meet: found, link, brush, tools = false, page = false }) {
+export function walker(
+  w,
+  land,
+  { meet: found, link, brush, tools = false, page = false, over: turns = false },
+) {
   const { plane } = w
   const stings = thorny(land)
   const differs = page ? torn(land) : null
@@ -101,11 +108,12 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
       ((h.vx + 1024) >> 4)) *
       128 +
       ((h.vy + 1024) >> 4)) *
-      16 +
+      32 +
     (keys.left ? 1 : 0) +
     (keys.right ? 2 : 0) +
     (tools && keys.held ? 4 : 0) +
-    (h.gliding ? 8 : 0)
+    (h.gliding ? 8 : 0) +
+    (h.turned ? 16 : 0)
   function before(h, keys, look) {
     const state = alike(h, keys)
     const past = falls.get(state)
@@ -145,6 +153,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
       grip: 0,
       dropping: 0,
       trail: [],
+      turned: !!place.turned,
     }
     hurt = false
     w.hero = h
@@ -207,6 +216,8 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
       if (h.swimming) {
         settle()
         meet(swim, h)
+        // Faster than she swims she goes on through and out at the other side.
+        if (turns && Math.abs(h.vy) > plunging) continue
         return
       }
       if (h.hold?.kind === 'rope') {
@@ -222,7 +233,7 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
         }
         aloft = true
         // From `calm` on she holds the same keys until she lands.
-        if (n >= calm && h.vy > 0 && before(h, now, n % 3 === 0)) return
+        if (n >= calm && h.vy * sense(h) > 0 && before(h, now, n % 3 === 0)) return
         continue
       }
       const spot = spotOf(h)
@@ -240,8 +251,8 @@ export function walker(w, land, { meet: found, link, brush, tools = false, page 
     }
     settle()
   }
-  const spotOf = (h) => colOf(h.x) * 65536 + rowOf(h.y - 1)
-  const place = (h) => ({ x: h.x, y: h.y, low: h.low, ground: h.ground })
+  const spotOf = (h) => (colOf(h.x) * 65536 + rowOf(h.turned ? h.y : h.y - 1)) * 2 + (h.turned ? 1 : 0)
+  const place = (h) => ({ x: h.x, y: h.y, low: h.low, ground: h.ground, turned: h.turned })
   // How far from the middle of its square a place is.
   const offset = (p) => Math.abs(p.x - leftOf(colOf(p.x)) - size / 2)
 
@@ -452,17 +463,20 @@ const torn = (land) => {
 
 /**
  * Every square that could hold her, if only she got there: room to stand or to crawl on something, a rope
- * or water. Asked of the ground as it is painted, because natural floors leave their squares.
+ * or water. Asked of the ground as it is painted, because natural floors leave their squares. With `turned`
+ * every square where she could hang by her feet.
  */
-export function goals(w, land) {
+export function goals(w, land, turned = false) {
   const { cols, rows, bits, lean } = land.sheet
   const open = (c, r) => r >= 0 && r < rows && !(bits[r * cols + c] & solid)
   const list = new Uint8Array(cols * rows)
-  const h = { old: false, dropping: 0 }
+  const h = { old: false, dropping: 0, turned }
   const holds = (c, r) => {
     const x = leftOf(land.col0 + c)
     const y = topOf(land.row0 + r)
-    for (let v = y + size; v > y; v--)
+    // Feet stand on the upper edge of what carries them, or hang from its lower edge.
+    const first = turned ? size - 1 : size
+    for (let v = y + first; v > y + first - size; v--)
       for (let u = 0; u < size; u += 2)
         if (footingAt(w, h, x + u, v) && fits(w, h, x + u, v, crouch)) return true
     return false
@@ -470,6 +484,15 @@ export function goals(w, land) {
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
       const i = r * cols + c
+      if (turned) {
+        if (
+          open(c, r) &&
+          !(bits[i] & thorn) &&
+          !(open(c, r - 1) && open(c - 1, r - 1) && open(c + 1, r - 1))
+        )
+          if (holds(c, r)) list[i] = 1
+        continue
+      }
       if (bits[i] & thorn || !(open(c, r) || open(c, r - 1))) continue
       const floor = !open(c, r) || !open(c, r + 1) || lean[i] || lean[i + cols] || bits[i + cols] & ledge
       if (bits[i] & (water | climb) || (floor && holds(c, r))) list[i] = 1

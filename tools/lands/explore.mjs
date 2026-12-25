@@ -15,7 +15,9 @@
 // is ridden, a door is used, in a second world with the real rules; what they change is open from then on.
 // Moving things count as being everywhere along their way, and crates as being there and not there.
 // The report names the rooms she got into, the things she could not reach, and places she cannot leave.
-// It does not know turned gravity, and the old page only as ground to walk on (`--gear handheld`).
+// Where water or anything else in a land turns her over (`two: true`, `overturns: true` on a kind), every
+// square counts twice: once for whoever stands in it and once, behind all others, for whoever hangs there.
+// The old page it knows only as ground to walk on (`--gear handheld`).
 import { parseArgs } from 'node:util'
 import { createWorld } from '../../src/lands/kit/world.js'
 import {
@@ -58,10 +60,14 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
 
   const signals = new Set(on)
   const probe = prober(w, land, gear)
-  const goal = goals(w, land)
-  const reached = new Uint8Array(count)
+  const sides = land.things.some((it) => it.two || it.kind.overturns) ? 2 : 1
+  const states = count * sides
+  const goal = new Uint8Array(states)
+  goal.set(goals(w, land))
+  if (sides > 1) goal.set(goals(w, land, true), count)
+  const reached = new Uint8Array(states)
   const brushed = new Uint8Array(count)
-  const known = new Int32Array(count * 3).fill(-1)
+  const known = new Int32Array(states * 3).fill(-1)
   const nodes = []
   const links = []
   let self = -1
@@ -78,9 +84,10 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   }
   /** Notes a place, new or not, and that there is a way to it from where she set out. */
   function meet(kind, h) {
-    const i = indexAt(h.x, kind === hang ? h.y - palms : h.y - 1)
+    const square = indexAt(h.x, kind === hang ? h.y - palms : h.turned ? h.y : h.y - 1)
     // Out of the land.
-    if (i < 0) return { n: -1, known: true }
+    if (square < 0) return { n: -1, known: true }
+    const i = h.turned && sides > 1 ? square + count : square
     const key = i * 3 + kind
     const old = known[key]
     if (old >= 0) {
@@ -96,8 +103,10 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
       i,
       kind,
       x: Math.round(h.x),
-      y: Math.round(h.y),
+      // Afloat she is between two pixels, and has to stay in the square she was met in.
+      y: kind === swim ? Math.floor(h.y) : Math.round(h.y),
       low: h.low,
+      turned: !!h.turned,
       stage,
       ride: at,
       leapt: false,
@@ -110,7 +119,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   }
   function brush(h) {
     for (const up of [1, 18, 33]) {
-      const i = indexAt(h.x, h.y - up)
+      const i = indexAt(h.x, h.turned ? h.y + up : h.y - up)
       if (i >= 0) brushed[i] = 1
     }
   }
@@ -120,11 +129,12 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     brush,
     tools: gear.length > 0,
     page: gear.includes('handheld'),
+    over: sides > 1,
   })
 
   // The open squares that one leap from a place could possibly pass, nearest first. This is what keeps the
   // search short: nothing is tried from where there is nothing to be had.
-  const passed = new Int32Array(count)
+  const passed = new Int32Array(states)
   let marked = 0
   function envelope(node, far = false) {
     if (far ? node.far : node.envelope) return far ? node.far : node.envelope
@@ -132,20 +142,32 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
       (it) => Math.abs(it.x - node.x) < it.w / 2 + 260 && Math.abs(it.y - node.y) < it.h + 260,
     )
     const { up, across, drift } = far || windy ? blown : bare
-    const c0 = node.i % cols
-    const r0 = Math.floor(node.i / cols)
+    const start = node.i >= count ? 1 : 0
+    // Where she set out, and on the other side where she can first have been turned over.
+    const from = [null, null]
+    from[start] = [node.i % cols, Math.floor((node.i % count) / cols)]
     const list = [node.i]
     const mark = ++marked
     passed[node.i] = mark
     for (const i of list) {
+      const half = i >= count ? 1 : 0
       const c = i % cols
+      const [c0, r0] = from[half]
       for (const next of [c ? i - 1 : -1, c + 1 < cols ? i + 1 : -1, i - cols, i + cols]) {
-        if (next < 0 || next >= count || passed[next] === mark || bits[next] & solid) continue
-        const fallen = Math.floor(next / cols) - r0
+        if (next < half * count || next >= (half + 1) * count) continue
+        if (passed[next] === mark || bits[next % count] & solid) continue
+        const lower = Math.floor((next % count) / cols) - r0
+        const fallen = half ? -lower : lower
         if (fallen < -up || Math.abs((next % cols) - c0) > across + Math.max(0, fallen) * drift) continue
         passed[next] = mark
         list.push(next)
       }
+      if (sides < 2 || !turners[i % count]) continue
+      const other = half ? i - count : i + count
+      if (passed[other] === mark) continue
+      from[1 - half] ??= [c, Math.floor((i % count) / cols)]
+      passed[other] = mark
+      list.push(other)
     }
     return (node[far ? 'far' : 'envelope'] = Int32Array.from(list))
   }
@@ -156,6 +178,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   let pools = []
   let stands = new Map()
   const pushers = land.things.filter((it) => it.kind.push)
+  const turners = new Uint8Array(count)
 
   // Marks every square that boxes or pools cover or touch.
   function cover(marks, boxes, mark = 1) {
@@ -175,6 +198,20 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   function arrange() {
     const seen = probe.settle([...signals])
     pools = seen.pools
+    if (sides > 1) {
+      cover(
+        turners,
+        land.things
+          .filter((it) => it.kind.overturns)
+          .map((it) => ({
+            left: it.x - it.w / 2,
+            right: it.x + it.w / 2,
+            top: it.y - it.h,
+            bottom: it.y,
+          }))
+          .concat(pools.filter((pool) => pool.thing?.two)),
+      )
+    }
     // Some signals follow from others.
     if (!shut) for (const name of seen.on) signals.add(name)
     const solids = land.things
@@ -217,14 +254,19 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   }
   // As far as one stretch of walking can take her, or she would go through a gate at its end.
   const close = (b, at) =>
-    b.left < at.x + 1000 && b.right > at.x - 1000 && b.top < at.y + 900 && b.bottom > at.y - 260
+    b.left < at.x + 1000 &&
+    b.right > at.x - 1000 &&
+    b.top < at.y + 900 &&
+    b.bottom > at.y - (sides > 1 ? 900 : 260)
 
   function enter(one, at) {
     stage = one.n
     legs.take(one.falls)
     w.boxes = one.boxes.filter((b) => close(b, at))
     w.pools = pools
-    w.awake = pushers.filter((it) => Math.abs(it.x - at.x) < 700 && Math.abs(it.y - at.y) < 700)
+    w.awake = pushers.filter(
+      (it) => Math.abs(it.x - at.x) - it.w / 2 < 700 && Math.abs(it.y - at.y) - it.h < 700,
+    )
   }
 
   function expand(n, how, far = false) {
@@ -236,7 +278,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     for (const one of own ? [own, ...stages] : stages) {
       // Only where something near her is different is a picture worth another try.
       let sum = 0
-      for (const i of envelope(node, far)) sum = (Math.imul(sum, 31) + one.varied[i]) | 0
+      for (const i of envelope(node, far)) sum = (Math.imul(sum, 31) + one.varied[i % count]) | 0
       if (seen.has(sum) || (one.n && !sum && one !== own)) continue
       seen.add(sum)
       if (node.ride && one.n !== node.stage) {
@@ -302,10 +344,10 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   // Whatever is still missing gets a second, stubborn look from the places nearest to it.
   // Not for long where it is only a square or two at the end of a floor.
   const patience = 20
-  const stubborn = new Uint8Array(count)
+  const stubborn = new Uint8Array(states)
   function insist() {
     const before = nodes.length
-    for (const patch of patches(land.sheet, (i) => missing(i) && !stubborn[i])) {
+    for (const patch of patches(land.sheet, (i) => missing(i) && !stubborn[i], sides)) {
       for (const i of patch) stubborn[i] = 1
       const inside = new Set(patch)
       const tries = patch.length > 2 || patch.some((i) => goal[i] === 2) ? patience : 4
@@ -339,11 +381,12 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     return false
   }
   // The nearest place she can stand, on one side of it (a door may only open from there) or on any.
-  function beside(it, way, most) {
+  function beside(it, way, most, turned = false) {
     let best = null
     let gap = most
     for (const node of nodes) {
-      if (node.kind !== stand || node.ride || (node.x - it.x) * way < 0) continue
+      if (node.kind !== stand || node.turned !== turned || node.ride || (node.x - it.x) * way < 0)
+        continue
       const away = Math.abs(node.x - it.x) + Math.max(0, it.y - it.h - node.y, node.y - it.y)
       if (away >= gap) continue
       gap = away
@@ -357,6 +400,8 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
       .map((way) => ({ way, at: beside(it, way, far + it.w / 2) }))
       .filter((one) => one.at)
     if (list.length) return list
+    const hanging = beside(it, 0, far + it.w / 2, true)
+    if (hanging) return [{ way: 0, at: hanging }]
     // Only touched in a jump: she takes hold of it up there.
     const at = beside(it, 0, 1200)
     return at ? [{ way: 0, at: { ...at, x: it.x, y: it.y + 30 } }] : []
@@ -395,7 +440,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   function returning(seed) {
     const back = []
     const home = []
-    const squares = new Uint8Array(count)
+    const squares = new Uint8Array(states)
     const there = (i) => squares[i] > 0
     const spread = (list) => {
       for (const n of list) {
@@ -476,11 +521,11 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
     if (land.things.some((it) => it.kind.push && it.when !== undefined))
       cover(marks, pushers.filter((it) => it.when !== undefined).map(around))
     for (const node of nodes) {
-      if (!wanted(node, (i) => marks[i])) continue
+      if (!wanted(node, (i) => marks[i % count])) continue
       node.leapt = node.glided = node.insisted = false
       fresh.push(node.n)
     }
-    for (const i of marks.keys()) if (marks[i]) stubborn[i] = 0
+    for (const i of stubborn.keys()) if (marks[i % count]) stubborn[i] = 0
   }
   // Trying things out has moved them about.
   if (handled.size) arrange()
@@ -513,11 +558,11 @@ const around = (it) => ({
 const beside8 = [-1, 0, 1].flatMap((dr) => [-1, 0, 1].map((dc) => [dc, dr])).filter(([a, b]) => a || b)
 
 /** Squares that lie together, as lists. */
-function patches({ cols, rows }, want) {
+function patches({ cols, rows }, want, sides = 1) {
   const count = cols * rows
-  const seen = new Uint8Array(count)
+  const seen = new Uint8Array(count * sides)
   const list = []
-  for (let first = 0; first < count; first++) {
+  for (let first = 0; first < count * sides; first++) {
     if (seen[first] || !want(first)) continue
     seen[first] = 1
     const patch = [first]
@@ -525,7 +570,8 @@ function patches({ cols, rows }, want) {
       const c = i % cols
       for (const [dc, dr] of beside8) {
         const next = i + dr * cols + dc
-        if (c + dc < 0 || c + dc >= cols || next < 0 || next >= count) continue
+        if (c + dc < 0 || c + dc >= cols || next < 0 || next >= count * sides) continue
+        if (Math.floor(next / count) !== Math.floor(first / count)) continue
         if (seen[next] || !want(next)) continue
         seen[next] = 1
         patch.push(next)
@@ -542,8 +588,8 @@ function roomsOf(def, land, got, goal) {
   return def.rooms.map((room, n) => {
     let all = 0
     let been = 0
-    for (let i = 0; i < owner.length; i++) {
-      if (owner[i] !== n || !goal[i]) continue
+    for (let i = 0; i < goal.length; i++) {
+      if (owner[i % owner.length] !== n || !goal[i]) continue
       all++
       if (got(i)) been++
     }
@@ -572,7 +618,7 @@ function beginning(def, land, plane, from, goal) {
   }
   if (Array.isArray(from)) return drop(...from)
   if (from && /^-?[\d.]+,/.test(from)) return drop(...from.split(',').map(Number))
-  const spots = [...goal.keys()].filter((i) => goal[i] === 1)
+  const spots = [...goal.keys()].filter((i) => goal[i] === 1 && i < cols * rows)
   const place = (i) => drop(leftOf(col0 + (i % cols)) + size / 2, topOf(row0 + Math.floor(i / cols) + 1))
   if (from) {
     const edge = {
@@ -601,6 +647,7 @@ const count = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many)
 /** Where a square of the land is, in the words of read.mjs. */
 function placeOf({ land }, i) {
   const { cols, owner } = land.sheet
+  if (i >= owner.length) return placeOf({ land }, i - owner.length) + ', upside down'
   const c = i % cols
   const r = Math.floor(i / cols)
   const room = land.def.rooms[owner[i]]
@@ -655,7 +702,11 @@ const squares = (list) => count(list.length, 'square')
 function beyond({ land, rooms, goal, reached }) {
   const { owner } = land.sheet
   const seen = new Set([...rooms.keys()].filter((n) => rooms[n].been))
-  return patches(land.sheet, (i) => goal[i] === 1 && !reached[i] && seen.has(owner[i]))
+  return patches(
+    land.sheet,
+    (i) => goal[i] === 1 && !reached[i] && seen.has(owner[i % owner.length]),
+    goal.length / owner.length,
+  )
     .filter((list) => list.length > 2)
     .sort((a, b) => b.length - a.length)
 }

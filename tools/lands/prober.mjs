@@ -49,7 +49,10 @@ export function prober(w, land, gear) {
     w.restore(found)
     for (const name of signals) w.set(land, name, true)
   }
+  // Which way up she comes to the thing she tries.
+  let over = false
   const body = (x, y) => ({
+    turned: over,
     x,
     y,
     vx: 0,
@@ -125,6 +128,7 @@ export function prober(w, land, gear) {
   function handle(it, at, signals) {
     const sets = new Set(wiresOf(it).sets)
     const places = []
+    over = !!at?.turned
     const before = [...poses.values()].reduce((sum, list) => sum + list.length, 0)
     const tries = []
     if (at && it.kind.use && (it.hang || it.mouth)) swings(it, at, signals, places)
@@ -134,6 +138,7 @@ export function prober(w, land, gear) {
         tries.push([(box.left + box.right) / 2, box.top, 'ride'])
     for (const [x, y, how] of tries)
       attempt(it, Math.round(x), Math.round(y), how, signals, sets, places)
+    over = false
     const after = [...poses.values()].reduce((sum, list) => sum + list.length, 0)
     return { sets, places, moved: after > before }
   }
