@@ -63,6 +63,7 @@ function handle(it, w, h, input, dt) {
 
 const lensRings = {
   always: true,
+  stands: true,
   reach: 16,
   layer: -1,
   mark: (it) => (it.glass ? null : 'left'),

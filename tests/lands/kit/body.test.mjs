@@ -612,6 +612,30 @@ test('Glass that turns coarse holds her', () => {
   }
 })
 
+test('Hanging on a rope she pulls what is in reach of her hands, but lifts and winds nothing', () => {
+  const rope = (c, r) => (c === 20 && r > 5 && r < 20 ? '|' : r >= 20 ? '=' : '.')
+  const { h, w, land, run } = lane(rope, {
+    things: [square(20, 9, { ...lever({ id: 'bolt', sets: 'drawn' }), free: true })],
+  })
+  run('up', 120)
+  assert.equal(h.hold?.kind, 'rope')
+  run('', 200, () => !!w.target(h))
+  run('up', 200, () => w.target(h)?.label === 'Pull')
+  run('use')
+  assert.deepEqual([w.on(land, 'drawn'), h.hold?.kind], [true, 'rope'])
+
+  const none = lane(rope, {
+    things: [
+      square(20, 9, { ...keyhole({ id: 'key' }), free: true }),
+      square(20, 13, { ...crate({ id: 'box' }), kind: { ...crate().kind, step: null }, free: true }),
+    ],
+  })
+  for (let n = 0; n < 40; n++) {
+    none.run('up', 5)
+    if (none.h.hold) assert.equal(none.w.target(none.h), null)
+  }
+})
+
 test('Set down where something solid stands, she finds a place beside it', () => {
   const { g, w, h, land, run, x, y } = lane((c, r) => (r >= 20 ? '=' : '.'), {
     things: [piece({ id: 'large', corner: [30, 12], map: Array(8).fill('='.repeat(20)) })],

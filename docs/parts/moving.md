@@ -38,8 +38,9 @@ All paths are below `src/lands/kit/`. `parts/loads/crate.js` means `import { cra
 
 **How she does things**
 
-- E takes the nearest thing within 14 px, else what she holds. Down + E lays down what is on her head, also in front of a lever.
+- E takes the nearest thing within 14 px, and of two in one place the load, else what she holds. Down + E lays down what is on her head, also in front of a lever.
 - With something on her head she still throws levers, buttons, cords and dials. She cannot turn a valve or hold a rope.
+- From a rope she throws levers, buttons, cords and dials within reach, but lifts nothing.
 - Running or in the air, E throws a load. To set it down she stands still.
 - She weighs 1, and what she carries weighs its own. Under an umbrella in strong or warm air she weighs a quarter.
 
