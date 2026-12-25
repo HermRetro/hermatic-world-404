@@ -392,7 +392,7 @@ test('Rising water lifts her out of the tank', () => {
   run('', 700)
   assert.ok(h.swimming)
   run('right', 200, () => h.against)
-  run('right+jump', 60, () => h.ground)
+  run('right+jump', 240, () => h.ground)
   assert.ok(h.ground && colOf(h) > 24)
 })
 

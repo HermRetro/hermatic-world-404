@@ -4,6 +4,7 @@ import test from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { createWorld } from '../../src/lands/kit/world.js'
 import { at } from '../../src/lands/kit/place.js'
+import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { paddles } from '../../src/lands/kit/parts/rides/index.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
@@ -363,6 +364,17 @@ test('The umbrella and the cable carry her over the gap, the handheld opens the 
   assert.deepEqual(names(explore(bench, { gear: ['umbrella'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['cable'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['handheld'] })), ['far'])
+})
+
+test('A shut gate at the end of a long walk stops her', () => {
+  const wall = Array.from({ length: 15 }, (_, row) => [33, row, '#'])
+  const halt = land([{ at: [0, 0], map: map(...wall) }], {
+    look,
+    things: [at(33, 17, gate({ when: 'never' }))],
+  })
+  const result = explore(halt, { from: [80000 + 2 * 16 + 8, 6404 + 18 * 16 - 2] })
+  const furthest = Math.max(...result.nodes.map((node) => node.x))
+  assert.ok(furthest > 80000 + 31 * 16 && furthest < 80000 + 34 * 16)
 })
 
 test('A stop of the moles is no hindrance to finding out where she can get', () => {
