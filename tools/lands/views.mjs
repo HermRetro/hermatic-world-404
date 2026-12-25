@@ -31,18 +31,28 @@ export function counted(
   const wide = right - left
   const tall = bottom - top + 1
   const sum = before ? before.sum.slice() : new Uint16Array(wide * tall)
-  const { cols, rows, bits, lean } = sheet
+  const { cols, rows, bits, lean, names } = sheet
   const full = (c, r) => {
     if (c < 0 || c >= cols || r < 0 || r >= rows) return 1
     const i = r * cols + c
     return lean[i] ? -1 : bits[i] & solid
   }
+  // Where two pages meet the border may run through the middle of a square, so its lines have to be asked.
+  const joined = (a, b) => !names || names[a] === names[b]
   const plain = new Int8Array(cols * rows)
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
       const own = full(c, r)
       const same =
-        own >= 0 && [-1, 0, 1].every((j) => [-1, 0, 1].every((i) => full(c + i, r + j) === own))
+        own >= 0 &&
+        [-1, 0, 1].every((j) =>
+          [-1, 0, 1].every((i) => {
+            const inside = c + i >= 0 && c + i < cols && r + j >= 0 && r + j < rows
+            return (
+              full(c + i, r + j) === own && (!inside || joined((r + j) * cols + c + i, r * cols + c))
+            )
+          }),
+        )
       plain[r * cols + c] = same ? own : -1
     }
   for (let c = 0; c < cols; c++) {
