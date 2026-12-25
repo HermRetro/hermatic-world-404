@@ -265,6 +265,8 @@ export function stances() {
     if (h.swimming && (w || !h.ground)) return postured.afloat(w, h, still)
     if (h.low) return lowly(once, postured.low(w, h, still, last.name), h)
     if (h.sliding && h.ground && Math.abs(h.vx) > 40) return postured.slide(h, still)
+    // On the board of a lift she only stands.
+    if (h.climbing?.access === 'lift') return plain
     if (h.climbing) return postured.climb(w, h, still)
     if (h.gliding && !h.ground) return postured.gliding(still)
     const next = afoot(w, h, still)

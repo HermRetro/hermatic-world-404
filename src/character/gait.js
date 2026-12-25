@@ -138,6 +138,14 @@ export function shoving(stride, ahead = 7) {
   }
 }
 
+/** Dragging along what is tied behind her: she leans away from it, with both hands on its end before her chest. */
+export const hauling = (stride) => ({
+  ...shifted({ ...stride, crownAt: [0, 0], chest: [0, 0] }, -1, 1),
+  crownAt: [-3, 2],
+  face: 'ahead',
+  arms: [arm([12, 25], [15, 22], 'palm'), arm([8, 25], [12, 22])],
+})
+
 /** A slow walk by the way she has gone, in cells: through a door, or with `grade` up a stair or down it. */
 export function pacing(way, grade = 0) {
   // One foot is always down.

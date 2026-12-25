@@ -6,6 +6,7 @@ import { armLength, leaning } from '../../src/character/limbs.js'
 import {
   against,
   braking,
+  hauling,
   pacing,
   shoving,
   striding,
@@ -90,6 +91,7 @@ const onGround = {
   ),
   stop: [braking(10), braking(4), turning, against({ hit: 1 }), against({ push: 2 })],
   shove: steps(12, (u) => shoving(pacing(u * 24))),
+  haul: steps(12, (u) => hauling(pacing(u * 24))),
   door: steps(12, (u) => pacing(u * 24)),
   down: [1, 3, 6].map((dip) => landed(balancing(dip), dip)),
 }

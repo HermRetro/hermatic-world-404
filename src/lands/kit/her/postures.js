@@ -5,6 +5,7 @@ import { hangs } from './hangs.js'
 import { laddering, pull } from '../../../character/climbing.js'
 import { clutching, holding } from '../../../character/holding.js'
 import { reaching, wanting } from '../../../character/handling.js'
+import { hauling, pacing } from '../../../character/gait.js'
 import { aloft, balancing, landed } from '../../../character/leaps.js'
 import { leaning, sunk } from '../../../character/limbs.js'
 import { firm, fits, slopeUnder, stature } from '../body.js'
@@ -177,6 +178,11 @@ export function postures() {
         return { name: 'sit', pose: { ...as.sit(rest(w, h, still)), sway: wind } }
       case 'hold':
         return { name: 'brace', pose: as.brace(breath, wind) }
+      // What she drags is tied to something behind her.
+      case 'haul':
+        return { name: 'haul', pose: hauling(pacing(still ? 0 : h.x * h.dir)) }
+      case 'fall':
+        return { name: 'air', pose: aloft(0.6) }
       case 'lie':
         return { name: 'lie', pose: as.lie(still ? 0 : beat(0.5, 12)) }
       case 'crank': {
