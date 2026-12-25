@@ -1,5 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { lineOf } from '../line.js'
+import { bellies, from as inside } from './bellies.js'
 
 // What the carriages stand on. The wheels rest on the rail and turn with it: it is the rail that moves.
 const size = 16
@@ -29,15 +30,6 @@ function bogie(b, x, floor, phi, still) {
   b.d(ink, x - 12, y - 34, 24, 3)
 }
 
-function chest(b, x, floor, n) {
-  const w = 54 + 14 * (n % 3)
-  b.d(ink, x, floor, w, 19)
-  b.d('#303a63', x + 1, floor, w - 2, 17)
-  b.d('#4d5a86', x + 1, floor + 2, w - 2, 1)
-  b.d('#1d2547', x + (w >> 1), floor + 3, 1, 14)
-  for (const u of [8, w - 12]) b.d('#c57351', x + u, floor + 8, 4, 3)
-}
-
 // Iron steps to climb back up by: each hangs from the frame on two straps.
 const steps = [134, 158, 161, 197, 201]
 
@@ -58,14 +50,7 @@ const kind = {
         if (Math.abs(x - middle) < far) bogie(b, x, floor, phi, w.reduced)
       }
       if (Math.abs(left + 320 - middle) > far + 200) continue
-      // A rod that keeps the frame from sagging, and what hangs between.
-      for (const [from, to] of [
-        [170, 250],
-        [470, 390],
-      ])
-        b.line('#4d5a86', left + from, floor, left + to, floor + 14, 2)
-      if (n !== 3) b.d('#4d5a86', left + 250, floor + 13, 140, 2)
-      if (n !== 3 && n !== 8) chest(b, left + 268, floor, n)
+      bellies[n].flat(ctx, left + inside, floor)
     }
     for (const col of steps) {
       const x = land.left + col * size

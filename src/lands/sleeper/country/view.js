@@ -1,3 +1,5 @@
+import { brush } from '../../../art/brush.js'
+import { drops } from '../parts/rain.js'
 import { nightSky } from './night.js'
 import { country, stills } from './index.js'
 
@@ -38,6 +40,7 @@ const show = (ctx, land, from, to, w, t) => (w.reduced ? stills : country)(ctx, 
 export function backdrop(ctx, { ox, W, land, w, t }) {
   nightSky(ctx, ox, W)
   show(ctx, land, Math.max(ox, land.left), Math.min(ox + W, land.right), w, t)
+  drops(brush(ctx), land, ox, ox + W, t)
 }
 
 const kind = {

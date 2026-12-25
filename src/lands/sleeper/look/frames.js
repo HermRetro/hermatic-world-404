@@ -1,8 +1,19 @@
 import { ink } from '../../../art/brush.js'
-import { colAt, rowAt } from './places.js'
+import { carriageAt, colAt, rowAt } from './places.js'
 
 // Every hole in a wall of the train gets a frame of walnut and brass, with a sill and thin bars between the
 // panes. Where a carriage is open to the gap beside it the wall ends in a post.
+// Lit edge, face, upper edge, sill, light on the sill.
+const walnut = ['#ed965b', '#7c4650', '#d4825f', '#a85c50', '#ffcc87']
+const woods = {
+  cold: ['#f0f6ee', '#7fb6c6', '#f0f6ee', '#a9d3d8', '#ffffff'],
+  dining: ['#ffcc87', '#9f514b', '#ffcc87', '#c57351', '#fff3bb'],
+  sleeping: ['#c9a0a8', '#555073', '#c9a0a8', '#77708c', '#e8dcf0'],
+  works: ['#c9e0b8', '#2f6b5f', '#7fb08a', '#4f8a78', '#e8f0c8'],
+  engine: ['#ffcc87', '#a5643c', '#ffcc87', '#c57351', '#fff3bb'],
+}
+// Odile has painted her shutters herself.
+const house = ['#ffcc87', '#2f6b57', '#7fb08a', '#ed965b', '#fff3bb']
 const thick = 5
 const pane = 4
 
@@ -19,6 +30,8 @@ export function frames(b, s, k) {
   if (!s.is(0, 0, k.air) || row < 17 || row > 33) return
   const { x, y } = s
   const l = x - 8
+  const [lit, face, brow, sill, light] =
+    col > 170 && col < 190 ? house : (woods[carriageAt(col)] ?? walnut)
   const sides = [-1, 1].filter((side) => wall(s, k, side, 0))
   if (!overhead(s, k) || col === 171 || col === 188) {
     // Beside a roof there is nothing to frame.
@@ -41,20 +54,20 @@ export function frames(b, s, k) {
       thick + 2,
       16 + (over ? thick + 1 : 0) + (under ? thick + 1 : 0),
     )
-    b.d('#7c4650', at, y - (over ? thick : 0), thick, 16 + (over ? thick : 0) + (under ? thick : 0))
-    b.d('#ed965b', side < 0 ? at + thick - 1 : at, y, 1, 16)
+    b.d(face, at, y - (over ? thick : 0), thick, 16 + (over ? thick : 0) + (under ? thick : 0))
+    b.d(lit, side < 0 ? at + thick - 1 : at, y, 1, 16)
   }
   if (over) {
     b.d(ink, l, y - thick - 1, 16, thick + 1)
-    b.d('#7c4650', l, y - thick, 16, thick)
-    b.d('#d4825f', l, y - thick, 16, 1)
+    b.d(face, l, y - thick, 16, thick)
+    b.d(brow, l, y - thick, 16, 1)
     b.d(ink, l, y, 16, 2)
   }
   if (under) {
     const [out, on] = [sides.includes(-1) ? 2 : 0, sides.includes(1) ? 2 : 0]
     b.d(ink, l - out, y + 15, 16 + out + on, thick + 3)
-    b.d('#a85c50', l, y + 16, 16, thick)
-    b.d('#ffcc87', l, y + 16, 16, 1)
+    b.d(sill, l, y + 16, 16, thick)
+    b.d(light, l, y + 16, 16, 1)
   }
   // Round corners, in the colour of the frame.
   for (const side of sides)
@@ -65,7 +78,7 @@ export function frames(b, s, k) {
       if (there)
         for (let n = 0; n < 5; n++) {
           const wide = 5 - n
-          b.d('#7c4650', side < 0 ? l : l + 16 - wide, foot ? y + 15 - n : y + n, wide, 1)
+          b.d(face, side < 0 ? l : l + 16 - wide, foot ? y + 15 - n : y + n, wide, 1)
           b.d(ink, side < 0 ? l + wide : l + 15 - wide, foot ? y + 15 - n : y + n, 1, 1)
         }
   let left = 0
@@ -74,7 +87,7 @@ export function frames(b, s, k) {
   while (right < 12 && s.is(right + 1, 0, k.air)) right++
   if (left && left % pane === 0 && right) {
     b.d(ink, l - 2, y, 4, 16)
-    b.d('#7c4650', l - 1, y, 2, 16)
+    b.d(face, l - 1, y, 2, 16)
   }
   // Glass: a short stroke of light here and there.
   if (left % pane === 1 && over) for (let n = 0; n < 8; n++) b.d('#8fa0c0', l + 12 - n, y + 4 + n, 1, 1)

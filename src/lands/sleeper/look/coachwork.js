@@ -109,6 +109,20 @@ function iron(x, y, up, down, across, col, row) {
 // ---- Floors
 
 const wood = ['#ffcc87', '#a85c50', '#7c4650', '#5c344a', '#3a2233'].map((one) => tint(one))
+// Light rim, face, and shade of the iron frame below; where somebody has painted it, it has their colour.
+const frames = paints({
+  van: ['#7a5a78', '#3f3358', '#2b2444'],
+  third: ['#7a5a88', '#403060', '#2c2247'],
+  cold: ['#a9d3d8', '#3f7f97', '#24476b'],
+  mail: ['#a45658', '#5c344a', '#3a2240'],
+  lane: ['#a9b27a', '#5c3f44', '#3a2838'],
+  dining: ['#d4825f', '#5a3040', '#3c2036'],
+  sleeping: ['#7a78a8', '#353262', '#232148'],
+  baggage: ['#a5743c', '#4b3040', '#322034'],
+  works: ['#7fb08a', '#285a58', '#1a3d42'],
+  engine: ['#8993ae', '#303a63', '#1d2547'],
+  gangway: ['#4d5a86', '#303a63', '#1d2547'],
+})
 const frost = ['#f0f6ee', '#a9d3d8', '#7fb6c6', '#2f7f97', '#24476b'].map((one) => tint(one))
 
 export const floors = {
@@ -127,11 +141,12 @@ export const floors = {
           : c[drift(x * 0.08, y, 3) > 0.6 ? 3 : 2]
     // The frame underneath.
     if (up < 11 || down === 0) return ink
-    if (up === 11) return tin[1]
-    if (down < 3) return tin[3]
+    const frame = frames[carriageAt(colAt(x))]
+    if (up === 11) return frame[0]
+    if (down < 3) return frame[2]
     const u = mod(x, 32)
     if (u === 0) return ink
-    return (u === 6 || u === 26) && up === 18 ? tin[0] : tin[u < 3 ? 2 : 3]
+    return (u === 6 || u === 26) && up === 18 ? frame[0] : frame[u < 3 ? 1 : 2]
   },
 }
 

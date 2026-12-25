@@ -397,3 +397,49 @@ test('On the old page the gallery leads through a saloon into the attic', () => 
     for (let row = 31; row < 34; row++) assert.equal(bits(col, row) & solid, 0, `${col},${row}`)
   assert.equal(around, 13 * wide)
 })
+
+// ---- what makes the carriages rooms
+
+test('She can hop on a bench, a table and a bed, and walks past them on the floor', () => {
+  for (const [col, floor, high] of [
+    [46, 34, 17],
+    [223, 34, 31],
+    [260, 28, 21],
+    [384, 32, 24],
+  ]) {
+    const { h, run } = stand(col, floor)
+    const foot = h.y
+    run('jump', 60)
+    run('', 60)
+    assert.equal(foot - h.y, high, 'on what stands at ' + col)
+    const low = stand(col - 2, floor)
+    low.run('right', 40)
+    assert.ok(low.h.y === foot && squareOf(low.h)[0] > col - 1, 'past what stands at ' + col)
+  }
+})
+
+test('Furniture is no way up to what puzzles keep out of reach', () => {
+  // From the highest block of ice to the shelf, and from the counter to the gallery of the Mail Van.
+  for (const [col, floor, over] of [
+    [114, 34, 26],
+    [133, 30, 26],
+  ]) {
+    const { h, run } = stand(col, floor)
+    let highest = h.y
+    for (let n = 0; n < 5; n++)
+      run('jump', 60, () => {
+        highest = Math.min(highest, h.y)
+        return false
+      })
+    assert.ok(highest > top + over * 16, `from ${col} she gets to ${squareOf({ x: h.x, y: highest })}`)
+  }
+})
+
+test('Nothing falls from the sky up here, and the pipes run until somebody turns them off', () => {
+  const { land, w, run } = stand(200, 34)
+  w.sky.setWeather('storm')
+  run('', 300)
+  const { rain, snow } = w.sky.at(left + 3200)
+  assert.deepEqual([rain, snow], [0, 0])
+  assert.equal(land.kept.dry, false)
+})

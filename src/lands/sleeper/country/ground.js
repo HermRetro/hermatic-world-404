@@ -1,14 +1,12 @@
 import { drift } from '../../kit/paint/raster.js'
+import { at, wide } from './size.js'
+import { evening } from './skies.js'
+
+export { at, from, tall, wide } from './size.js'
 
 // What all pieces of the country have in common: a glow over the hills, three ranges, a verge beside the
 // rails and, under them, the painted bank. The far hills leave a piece at one of six heights, bare or wooded,
 // and only where two such edges are the same is there no step in the line.
-export const from = 2
-export const tall = 46 * 16
-export const wide = 640
-/** The height in a drawing of the upper edge of a row of the land. */
-export const at = (row) => (row - from) * 16
-
 /** Left and right edge of every piece: `[height, wooded]`. */
 export const edges = {
   g: [
@@ -76,9 +74,11 @@ const mix = (a, b, u) => {
 }
 
 /** The colours of a piece, out of the colour of its evening. */
-export const tones = (glow, seed) => ({
+export const tones = ([glow, high], seed) => ({
   seed,
   glow,
+  high,
+  dusk: mix('#1c2048', high, 0.45),
   far: mix('#252c55', glow, 0.3),
   rim: mix('#3a3a66', glow, 0.75),
   range: mix('#262a58', glow, 0.24),
@@ -133,17 +133,19 @@ function haze({ d, ctx }, letter, c) {
   // Soft sheets of light, each a little higher and thinner than the one before.
   const before = ctx.globalAlpha
   for (const [n, [row, power]] of [
-    [9.5, 0.09],
-    [12.5, 0.12],
-    [15.5, 0.16],
-    [18.5, 0.2],
+    [3.6, 0.12],
+    [5.6, 0.15],
+    [8, 0.18],
+    [11.5, 0.17],
+    [15, 0.18],
+    [18.5, 0.22],
     [21.5, 0.24],
     [25, 0.28],
   ].entries()) {
     ctx.globalAlpha = power
     for (let x = 0; x < wide; x += 2) {
       const y = at(row) + Math.round(14 * (drift(x * 0.012 + n * 9, letter.charCodeAt(0), 6) - 0.5)) * 2
-      d(c.glow, x, y, 2, at(33) - y)
+      d(n < 4 ? c.high : c.glow, x, y, 2, at(33) - y)
     }
   }
   ctx.globalAlpha = before
@@ -170,6 +172,7 @@ export function bush(b, x, y, r, dark, light) {
 export function base(b, letter, c, { level = 32.6, spruce = false } = {}) {
   const { d } = b
   haze(b, letter, c)
+  evening(b, letter, c)
   range(b, letter, c)
   mist(b, letter, c)
   const [[, a], [, z]] = edges[letter]

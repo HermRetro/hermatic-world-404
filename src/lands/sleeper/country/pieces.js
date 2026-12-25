@@ -366,19 +366,20 @@ function lake({ d }, c) {
     if (drift(x * 0.04, 8, 67) > 0.6) d(c.rim, x, y + 17, 1, 1)
   }
 }
+// The light over the hills, and high up what the night has already made of it.
 const evenings = {
-  h: '#c57351',
-  s: '#7a5a8c',
-  w: '#3f7f7a',
-  p: '#d47a4a',
-  a: '#4a7a9c',
-  t: '#3a4066',
-  o: '#5a8f7a',
-  m: '#8fa8c8',
-  r: '#8c4a7a',
-  c: '#b8505a',
-  g: '#c9a04a',
-  f: '#9a6aa0',
+  h: ['#d4744a', '#8a3a5c'],
+  s: ['#8a62a0', '#4a3a86'],
+  w: ['#3f8a7a', '#1f6a6a'],
+  p: ['#e07a48', '#a03c5a'],
+  a: ['#4a80a8', '#2a5a9a'],
+  t: ['#3a4066', '#2a2c5a'],
+  o: ['#5f9a7e', '#2a6a78'],
+  m: ['#8fa8d0', '#3a5aa8'],
+  r: ['#a04a88', '#5a2a80'],
+  c: ['#cc4a50', '#8a2448'],
+  g: ['#dca440', '#9a5a3c'],
+  f: ['#a868a8', '#7a4a90'],
 }
 
 /** The drawings by letter. The gap has none. */

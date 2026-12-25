@@ -1,6 +1,7 @@
 import { round } from './below/round.js'
 import { backdrop, outside } from './country/view.js'
 import { solids } from './country/solids.js'
+import { furniture } from './furniture/index.js'
 import { fresh, stepLine } from './line.js'
 import { lamps } from './lamps.js'
 import { look } from './look/index.js'
@@ -8,6 +9,7 @@ import { belt } from './parts/belt.js'
 import { gauge } from './parts/gauge.js'
 import { holds } from './parts/holds.js'
 import { portal } from './parts/portal.js'
+import { rain } from './parts/rain.js'
 import { under } from './parts/under.js'
 import { passages } from './passages.js'
 import { rooms } from './rooms/index.js'
@@ -27,11 +29,15 @@ export default {
     belt({ land: at }),
     round(at),
     under(at),
+    rain(at),
     gauge(at),
     portal(at),
     holds,
     lamps,
+    furniture,
     passages,
   ],
+  // Neither snow nor rain gets this far up. What runs down the windows comes from a pipe.
+  sky: () => ({ rain: 0, snow: 0, fog: 0 }),
   step: (land, w, dt) => stepLine(land, dt),
 }
