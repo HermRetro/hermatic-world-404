@@ -11,7 +11,7 @@ const drawn = ({ way, t }) => (way === 1 ? Math.sin((Math.min(3, t) / 3) * Math.
  * A jam jar with a light in it. All of them lean the same way at the same moment, down and to the left, every
  * eight seconds, from the first room on. Nobody says why. Once he has looked at her they glow warmer when she sits.
  */
-export function jam({ radius = 70, cord = 20, ...more } = {}) {
+export function jam({ radius = 70, cord = 20, sound = 'glass-tap', ...more } = {}) {
   const spec = lamp({ look: 'jar', color: 0xff9a51, radius, cord, ...more })
   const { kind } = spec
   return {
@@ -29,8 +29,11 @@ export function jam({ radius = 70, cord = 20, ...more } = {}) {
         kind.step(it, w, dt)
         const breath = breathOf(w)
         const taut = breath?.way === 1 && breath.level >= 0.5
-        if (taut && !it.taut && it.cord && Math.abs(w.hero.x - it.x) < 100)
-          w.noise('glass-tap', it.x, it.y, { pitch: 0.82, volume: 0.24, range: 150 })
+        if (taut && !it.taut && it.hang && it.level > 0.05) {
+          const y = it.y + it.cord + it.h
+          if (Math.hypot(w.hero.x - it.x, w.hero.y - y) < 150)
+            w.noise(sound, it.x, y, { pitch: 0.82, volume: 0.24, range: 150 })
+        }
         it.taut = taut
         it.lean = breath && !w.reduced ? -pull * drawn(breath) : 0
         it.sway += it.lean

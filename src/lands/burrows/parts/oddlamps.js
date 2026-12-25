@@ -29,7 +29,7 @@ const onions = [0, 1, 2].map((n) =>
  * @param {{ cord?: number, radius?: number, sort?: number, [more: string]: any }} [options]
  */
 export function onion({ cord = 24, radius = 52, sort = 0, ...more } = {}) {
-  const spec = jam({ cord, radius, ...more })
+  const spec = jam({ cord, radius, sound: 'rustle', ...more })
   const { kind } = spec
   return {
     ...spec,
