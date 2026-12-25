@@ -698,9 +698,9 @@ import { page } from '../kit/parts/finds/page.js'
 import { journal, paperOf } from '../kit/text/pages.js'
 ```
 
-What can be read is a paper: `leaves`, one after the other, turned with left and right. A leaf is a text or `{ title, text, by, art(pen, w, h), tall: 60, shows }`. `shows` says in a sentence, with a capital and a full stop, what is drawn; `art` without it throws. [What the pen can do](#drawings-on-paper) stands below. A text too long for a phone goes on over the page by itself.
+What can be read is a paper: `leaves`, one after the other, turned with left and right. A leaf is a text or `{ title, text, by, art(pen, w, h), tall: 60, shows }`. `shows` says in a sentence, with a capital and a full stop, what is drawn; `art` without it throws. [What the pen can do](#drawings-on-paper) stands below. A text too long for the view goes on over the page by itself, on a phone sooner than on a wide screen, so nothing may depend on where the page is turned.
 
-`look`: `letter torn postcard map tape ledger child slate night cookery notice blue old`.
+`look`: `letter torn postcard map tape ledger child slate night cookery notice blue old`. A `postcard` has been through the post; `stamp: 'fresh'` on its leaf leaves the postmark away, `stamp: false` the stamp as well.
 
 What she has read is in her book for good, as `page:<id>`. **Something with `leaves` needs an `id`, or it can be read but is never in her book.** `check.mjs` says so.
 

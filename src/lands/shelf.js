@@ -2,6 +2,7 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, peach, cream } from '../art/brush.js'
 import { label } from './kit/paint/oldpage.js'
 import { collected, paperOf, shelf } from './kit/text/pages.js'
+import { stoppedAt } from './kit/text/cut.js'
 import { sheets, unfold } from './kit/text/paper.js'
 import { leaf } from './kit/world/words.js'
 import { callOf, colorOf, markOf, notesOf } from './kit/tunes.js'
@@ -170,7 +171,7 @@ const marks = new WeakMap()
 /** Opens something from the shelf. It lies beside the world, which knows nothing of it and stands still. */
 export function take(w, item) {
   const left = marks.get(w) ?? marks.set(w, new Map()).get(w)
-  const paper = unfold(w, { ...item.paper, leaf: left.get(item.id) ?? 0 })
+  const paper = unfold(w, { ...item.paper, place: left.get(item.id) })
   const open = {
     paper,
     reduced: w.reduced,
@@ -182,8 +183,7 @@ export function take(w, item) {
       return !!open.paper
     },
     away() {
-      // Read to the end, it opens at the beginning again.
-      left.set(item.id, paper.leaf < paper.leaves.length - 1 ? paper.leaf : 0)
+      left.set(item.id, stoppedAt(paper))
     },
   }
   return open

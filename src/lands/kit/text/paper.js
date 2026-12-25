@@ -2,7 +2,8 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink as night, peach, cream } from '../../../art/brush.js'
 import { speck } from '../paint/raster.js'
 import { sketch } from './sketch.js'
-import { measure, sizeOf, wrap, write, whole } from './write.js'
+import { besides, cut, heightOf, margin, stamped, topOf, wideIn } from './cut.js'
+import { measure, wrap, write, whole } from './write.js'
 
 // Something to read, large in the middle of the picture while the world waits.
 // Every kind of paper has its own colour, ink and hand.
@@ -36,13 +37,15 @@ export const sheets = {
     edge: 'worn',
     under: folds(0, 2),
   },
-  // Out of a pocket book: soft pencil, one side torn, a cup stood on it.
+  // Out of a pocket book: soft pencil, one side torn. On some a cup stood where nothing is written.
   torn: {
     tones: ['#e0bf90', '#f6dfb1', '#ab7c5f'],
     inks: ['#573f4c', '#9f514b', '#c79f76'],
     edge: 'torn',
-    under(b, w, h, soft) {
-      const [x, y] = [w - 25, h - 22]
+    under(b, w, h, soft, { text = '' }, free) {
+      const chance = speck(text.length, 8)
+      if (free < 38 || chance < 0.4) return
+      const [x, y] = [24 + Math.round(chance * (w - 50)), h - 22]
       for (let i = 0; i < 90; i++) {
         const a = (i / 90) * Math.PI * 2
         if (i > 12 && i < 24) continue
@@ -57,18 +60,7 @@ export const sheets = {
     edge: 'clean',
     wide: 200,
     low: 96,
-    over(b, w) {
-      // The stamp and what the post office thought of it.
-      const x = w - 24
-      b.d('#fff3d6', x, 6, 17, 20)
-      for (let i = 0; i < 6; i++) b.d('#c39c79', x + i * 3, 5, 1, 1)
-      b.d('#8a4a5e', x + 2, 8, 13, 16)
-      b.d('#e8955f', x + 2, 16, 13, 8)
-      b.disk('#ffcc87', x + 8, 15, 4)
-      b.d('#3a3656', x + 2, 20, 13, 4)
-      for (const v of [10, 14, 18])
-        for (let i = 0; i < 15; i++) b.d('#5d5878', x - 9 + i, v + (i & 2 ? 1 : 0))
-    },
+    post: true,
   },
   map: {
     tones: ['#d9b67c', '#f0d59a', '#8f6049'],
@@ -182,67 +174,46 @@ export const sheets = {
   },
 }
 
-const margin = 13
-// What fits on a phone fits everywhere: leaves are cut for the narrowest view.
-const narrow = 108
-const highest = 232
-
-const heightOf = (leaf, look, width) => {
-  const { font = 'plain', top = 0 } = look
-  const { leading, height } = sizeOf(font)
-  const rows = (text) => wrap(text, width, font).length
-  let tall = top + 2 * margin
-  if (leaf.title) tall += wrap(leaf.title, width - (look.over && !top ? 22 : 0), 'plain').length * 11 + 8
-  if (leaf.art) tall += (leaf.tall ?? 60) + 8
-  if (leaf.text) tall += (rows(leaf.text) - 1) * leading + height
-  if (leaf.by) tall += rows(leaf.by) * leading + 5
-  return tall
-}
-
-// A text too long for one side goes on over the page.
-function parted(leaf, look) {
-  if (!leaf.text || heightOf(leaf, look, narrow) <= highest) return [leaf]
-  const words = leaf.text.split(/(?<=\s)/)
-  let text = ''
-  while (
-    words.length > 1 &&
-    heightOf({ ...leaf, by: '', text: text + words[0] }, look, narrow) <= highest
-  )
-    text += words.shift()
-  // Better to turn the page after a sentence, if one ends near the foot.
-  const stop = Math.max(...['. ', '! ', '? ', '\n'].map((end) => text.lastIndexOf(end)))
-  if (stop > text.length * 0.6) {
-    words.unshift(text.slice(stop + 1))
-    text = text.slice(0, stop + 1)
-  }
-  if (!text) return [leaf]
-  const first = { ...leaf, text: text.trim(), by: undefined }
-  return [first, ...parted({ text: words.join('').trim(), by: leaf.by }, look)]
-}
-
 /**
- * What `w.read` puts in `w.paper`: every leaf ready to be shown. It opens at `leaf`, or at the first. `leaves`
- * may be a function of the world, for a paper on which something changes.
+ * What `w.read` puts in `w.paper`: every leaf ready to be shown. It opens at `place`, see `stoppedAt`, or at
+ * the first. `leaves` may be a function of the world, for a paper on which something changes. Until it lies
+ * open somewhere its leaves are cut for a wide view.
  */
 export function unfold(w, paper) {
-  const look = sheets[paper.look] ?? sheets.letter
-  const { leaves: written = paper } = paper
-  const leaves = [typeof written === 'function' ? written(w) : written]
+  const { leaves = paper, look = 'letter', place = [0, 0] } = paper
+  const written = [typeof leaves === 'function' ? leaves(w) : leaves]
     .flat()
-    .map((leaf) => (typeof leaf === 'string' ? { text: leaf } : { ...leaf }))
-    .flatMap((leaf) => parted(leaf, look))
+    .map((leaf) => (typeof leaf === 'string' ? { text: leaf } : leaf))
   // A key she already holds down does not turn the first leaf.
-  const leaf = Math.min(paper.leaf ?? 0, leaves.length - 1)
-  return { ...paper, look: paper.look ?? 'letter', leaves, leaf, held: true, at: w.time }
+  const open = { ...paper, look, written, place, leaves: [], leaf: 0, laid: 0, held: true, at: w.time }
+  cutFor(open, Infinity)
+  return open
 }
+
+/** Cuts the leaves of an open paper for a view `W` wide, if they are not. What she reads stays open. */
+export const cutFor = (paper, W) => cut(paper, sheets[paper.look], W)
 
 /** How large a leaf becomes in a view. */
 export function spread(leaf, name, W) {
   if (leaf.card) return { w: leaf.card[0], h: leaf.card[1] }
   const look = sheets[name]
-  const wide = Math.min(W - 8, look.wide ?? 172)
+  const wide = wideIn(look, W)
   const tall = Math.max(look.low ?? 132, heightOf(leaf, look, wide - 2 * margin))
   return { w: wide, h: tall }
+}
+
+// The stamp and, unless it is still `fresh`, what the post office thought of it.
+function stamp(b, w, posted) {
+  const x = w - 24
+  b.d('#fff3d6', x, 6, 17, 20)
+  for (let i = 0; i < 6; i++) b.d('#c39c79', x + i * 3, 5, 1, 1)
+  b.d('#8a4a5e', x + 2, 8, 13, 16)
+  b.d('#e8955f', x + 2, 16, 13, 8)
+  b.disk('#ffcc87', x + 8, 15, 4)
+  b.d('#3a3656', x + 2, 20, 13, 4)
+  if (!posted) return
+  for (const v of [10, 14, 18])
+    for (let i = 0; i < 15; i++) b.d('#5d5878', x - 9 + i, v + (i & 2 ? 1 : 0))
 }
 
 // The side of a postcard that is a picture: painted with a brush on white card. Nobody writes on it.
@@ -261,7 +232,7 @@ function printed(b, { art, card: [w, h], tall }) {
 
 function lay(b, leaf, look, w, h) {
   if (leaf.card && leaf.art) return printed(b, leaf)
-  const { tones, inks, font = 'plain', top = 0, rough, thick } = look
+  const { tones, inks, font = 'plain', rough, thick } = look
   const edge = edges[look.edge]
   const ragged = look.edge === 'torn'
   const [face, lit, shade] = tones
@@ -277,20 +248,22 @@ function lay(b, leaf, look, w, h) {
   }
   b.d(shade, 1, h - 1, w - 2)
   b.d(lit, ragged ? 3 : 0, 0, w - (ragged ? 4 : 1))
-  look.under?.(b, w, h, inks[2])
+  const width = w - 2 * margin
+  // How much of its foot the words leave free.
+  const free = h - heightOf(leaf, look, width) + margin
+  look.under?.(b, w, h, inks[2], leaf, free)
   // What was printed reaches no further than the tear.
   if (ragged)
     for (let y = 0; y < h; y++) {
       const from = edge(y, 0)
       if (from > 1) b.ctx.clearRect(0, y, from - 1, 1)
     }
-  look.over?.(b, w, h)
-  const width = w - 2 * margin
+  look.over?.(b, w, h, leaf)
+  if (stamped(leaf, look)) stamp(b, w, leaf.stamp !== 'fresh')
   const left = margin + (ragged ? 2 : 0)
-  // On a card as small as its picture the words begin below the stamp.
-  let y = margin + (leaf.card ? 15 : top)
+  let y = topOf(leaf, look)
   if (leaf.title) {
-    const room = width - (look.over && !top ? 22 : 0)
+    const room = besides(leaf, look, width)
     y += write(b, leaf.title, left, y, { color: inks[1], width: room }) + 3
     b.d(inks[1], left, y, Math.min(room, measure(wrap(leaf.title, room).at(-1)) + 6))
     y += 9
@@ -326,8 +299,11 @@ const turned = new WeakMap()
 export function reading(b, w, { W, H, phone }, t) {
   const { paper } = w
   if (!paper) return
+  cutFor(paper, W)
   const { ctx, d } = b
-  const last = turned.get(paper) ?? { leaf: paper.leaf, way: 0, t }
+  const last = turned.get(paper) ?? { leaf: paper.leaf, cutAt: paper.cutAt, way: 0, t }
+  // Cut for another view it was not she who turned it.
+  if (last.cutAt !== paper.cutAt) Object.assign(last, { leaf: paper.leaf, cutAt: paper.cutAt })
   if (last.leaf !== paper.leaf) {
     last.way = paper.leaf - last.leaf
     last.leaf = paper.leaf
