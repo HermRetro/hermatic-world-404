@@ -6,6 +6,7 @@ import { prompts } from '../../words.js'
 import { cubicle } from '../parts/cubicles.js'
 import { duckRow } from '../parts/ducks.js'
 import { tableForOne } from '../parts/tableforone.js'
+import { only } from '../parts/only.js'
 import { signs } from '../texts.js'
 import { clap, gladly, loose, manners, seaside, speaking, wheeze } from './dry.js'
 import { answered, kettle, music, shell, wish } from './kept.js'
@@ -36,7 +37,7 @@ const baths = [
 
 const landing = [
   at(82, 15, duckRow()),
-  at(91, 15, label({ text: signs.lift, look: 'card', up: 8, when: '!lift', ...wall })),
+  at(91, 15, only(label({ text: signs.lift, look: 'card', up: 8, when: (w, it) => !w.on(it.land, 'lift'), ...wall }))), // prettier-ignore
   at(
     108,
     12,
