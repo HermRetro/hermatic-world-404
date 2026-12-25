@@ -34,7 +34,7 @@ export default [
   // Puzzles 7 to 11. For 8 the mountain has to get past Otis.
   {
     does: 'puzzle 7: the plug sits in the rod while the light stands there, and goes into the tram after it',
-    at: [128, 11],
+    at: [118, 34],
     needs: ['gear:cable', 'ear'],
     gives: ['spark', 'tram'],
   },
@@ -45,7 +45,7 @@ export default [
   },
   {
     does: 'puzzle 10: the chair in the seventh dent, and up the light that stands',
-    at: [103, 5],
+    at: [79, 67],
     gives: ['model'],
   },
   {

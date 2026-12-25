@@ -38,7 +38,7 @@ export function trembling(things) {
     it.kind = {
       ...kind,
       paint(own, b, w, t) {
-        const off = own.land.state.stuck?.it === own && !w.reduced && Math.floor(w.time * 6) % 2
+        const off = own.land.state.stuck?.it === own && !w.reduced && Math.floor(w.time * 5) % 2
         if (off) b.ctx.translate(1, 0)
         kind.paint(own, b, w, t)
         if (off) b.ctx.translate(-1, 0)

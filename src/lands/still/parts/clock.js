@@ -11,7 +11,7 @@ const [ink, brass, light] = ['#2a2440', '#a8664f', '#ffcc87']
 
 /** What a hand shows: the time, or a hair to either side of it while the time is held. */
 export const shown = (land, w) =>
-  land.kept.t + (land.state.stuck && !w.reduced ? (Math.floor(w.time * 6) % 2 ? 0.35 : -0.35) : 0)
+  land.kept.t + (land.state.stuck && !w.reduced ? (Math.floor(w.time * 5) % 2 ? 0.35 : -0.35) : 0)
 
 const kind = {
   layer: -3,
