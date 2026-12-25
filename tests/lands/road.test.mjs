@@ -60,6 +60,13 @@ test('A crate goes along the road on her head, and she stands on it', () => {
   assert.ok(h.y < floorAt(Math.round(h.x)) - 10)
 })
 
+test('The rock beside a land is no old door', () => {
+  const { g, h, run } = road(700)
+  run('', 10)
+  h.ground = { kind: 'ground' }
+  assert.ok(!action(g))
+})
+
 // The cabin's neighbour in the pines, and a crate on her head before it.
 function loadedAt(x, more = {}) {
   const game = road(x - 60, more)
