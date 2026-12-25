@@ -1,9 +1,9 @@
-import { alongOf, behindOf, lift, sound } from '../../kit/behind/stage.js'
+import { alongOf, behindOf, lift } from '../../kit/behind/stage.js'
 import { smooth, toward } from '../../kit/behind/marks.js'
 import { speck } from '../../kit/paint/raster.js'
 import { noisy } from '../look/ghosts.js'
 import { sun } from '../look/far.js'
-import { channel, inColour, onStrip, stood } from './where.js'
+import { channel, heard, lookOf, onStrip, stood } from './where.js'
 
 // Each programme has somebody of its own far back in its picture. They lie on the layer of their programme, so they
 // are there exactly while it is on.
@@ -35,7 +35,7 @@ export const sunEye = {
       const before = it.open
       it.open = toward(it.open, stood(it, w) > 7 ? 1 : 0, dt * (stood(it, w) > 1 ? 0.45 : 1.6))
       Object.assign(it, onStrip(it, w, sun))
-      if (before < 0.5 && it.open >= 0.5) sound(it, w, 'great-breath', { volume: 0.4 })
+      if (before < 0.5 && it.open >= 0.5) heard(it, w, 'great-breath', { volume: 0.4 })
     },
     hold(it, w, dt) {
       this.step(it, w, dt)
@@ -43,8 +43,8 @@ export const sunEye = {
     paint(it, { ctx }, { w }) {
       if (it.open < 0.05) return
       const n = Math.min(3, Math.floor(it.open * 4))
-      const colour = inColour(it, w)
-      eye(ctx, it.x, it.y + 30, { n, colour })
+      const look = lookOf(it, w)
+      eye(ctx, it.x, it.y + 30, { n, look })
       if (n < 2) return
       const u = Math.max(-26, Math.min(26, (alongOf(it, w) * it.layer.rate - it.x) * 0.15))
       const v = Math.max(-5, Math.min(7, ((w.hero.y - lift) * it.layer.rate - it.y) * 0.1))
@@ -52,7 +52,7 @@ export const sunEye = {
       ctx.beginPath()
       ctx.rect(it.x - 56, it.y - (n === 3 ? 24 : 15), 112, n === 3 ? 48 : 30)
       ctx.clip()
-      pupil(ctx, it.x + u, it.y + v + 18, { colour })
+      pupil(ctx, it.x + u, it.y + v + 18, { look })
       ctx.restore()
     },
   },
@@ -138,7 +138,7 @@ export const copy = {
       if (it.turned > 6 && it.close > 90) {
         choose(it, w, it.close - 58)
         it.turned = 0
-        sound(it, w, 'curtain', { volume: 0.5 })
+        heard(it, w, 'curtain', { volume: 0.5 })
       }
       if (w.ticks % 6) return
       it.past.push([poseOf(h), h.dir])
@@ -146,12 +146,12 @@ export const copy = {
     },
     paint(it, b, { w }) {
       if (!it.close) return
-      const colour = inColour(it, w)
+      const look = lookOf(it, w)
       // Their window is lit, but only a little.
       b.d('#5a4555', it.x - 20, it.y - 64, 40, 64)
-      frame(b.ctx, it.x, it.y + 5, { colour })
+      frame(b.ctx, it.x, it.y + 5, { look })
       const up = it.pose === jump ? 8 : 0
-      neighbour(b.ctx, it.x, it.y - up, { n: it.pose, dir: it.dir, colour })
+      neighbour(b.ctx, it.x, it.y - up, { n: it.pose, dir: it.dir, look })
     },
   },
 }
@@ -205,13 +205,13 @@ export const looksDown = {
     step(it, w, dt) {
       const before = it.down
       it.down = toward(it.down, w.hero.sit ? 1 : 0, dt / (w.hero.sit ? 4 : 1.6))
-      if (before < 1 && it.down === 1) sound(it, w, 'great-breath', { volume: 0.7 })
+      if (before < 1 && it.down === 1) heard(it, w, 'great-breath', { volume: 0.7 })
       if (!w.hero.sit && it.down === 0) it.over = true
     },
     paint(it, { ctx }, { w, t }) {
       const breath = w.reduced ? 0 : 3 * S(t * 0.9)
       const y = it.y - (1 - smooth(it.down)) * 380 + breath
-      neck(ctx, it.x, y, { dir: it.side > 0 ? -1 : 1, colour: inColour(it, w) })
+      neck(ctx, it.x, y, { dir: it.side > 0 ? -1 : 1, look: lookOf(it, w) })
     },
   },
 }
@@ -247,7 +247,7 @@ export const lamp = {
       it.x += u * go
       it.y += v * go
       const has = still && gap < 6
-      if (has && it.found === 0) sound(it, w, 'applause', { volume: 0.45 })
+      if (has && it.found === 0) heard(it, w, 'applause', { volume: 0.45 })
       it.found = has ? 1 : stood(it, w) < 0.3 ? 0 : it.found
     },
     hold(it, w) {
@@ -257,7 +257,7 @@ export const lamp = {
       })
     },
     paint(it, { ctx }, { w }) {
-      beam(ctx, it.x, it.y + 66, { colour: inColour(it, w) })
+      beam(ctx, it.x, it.y + 66, { look: lookOf(it, w) })
     },
   },
 }

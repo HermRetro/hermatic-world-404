@@ -1,7 +1,7 @@
 import { behindOf, sound } from '../../kit/behind/stage.js'
 import { living } from '../../kit/screen/effects.js'
 import { noisy } from '../look/ghosts.js'
-import { inColour, names } from './where.js'
+import { lookOf, names } from './where.js'
 
 // On the hour every programme makes room for the clock. Five short tones and a long one, and it is gone.
 const [size, half] = [152, 76]
@@ -45,10 +45,10 @@ export const clock = {
       if (it.age > pips + 3) it.over = true
     },
     paint(it, b, { w }) {
-      const colour = inColour(it, w)
-      face(b.ctx, it.x, it.y + half, { colour })
+      const look = lookOf(it, w)
+      face(b.ctx, it.x, it.y + half, { look })
       const hour = w.hour()
-      const tone = colour ? '#e6e4ea' : living[1]
+      const tone = look === 'colour' ? '#e6e4ea' : living[1]
       hand(b, it.x, it.y, hour / 12, 32, 6, tone)
       hand(b, it.x, it.y, hour % 1, 50, 4, tone)
       // The third hand goes from second to second until it stands at the top.
@@ -59,7 +59,7 @@ export const clock = {
         (Math.min(pips, Math.floor(it.age)) - pips) / 60,
         60,
         2,
-        colour ? '#c57351' : tone,
+        look === 'colour' ? '#c57351' : tone,
       )
     },
   },

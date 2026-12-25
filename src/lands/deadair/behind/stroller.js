@@ -2,7 +2,7 @@ import { groundAt } from '../../kit/behind/stage.js'
 import { toward } from '../../kit/behind/marks.js'
 import { noisy } from '../look/ghosts.js'
 import { xOf } from '../places.js'
-import { inColour, names, stood } from './where.js'
+import { heard, lookOf, names, stood } from './where.js'
 
 // In First Snow somebody is on the way who walks only while she stands. When she goes, they stop and look. When
 // she sits down, they sit down too. They get as far as the stairs, and the next time they have begun again.
@@ -60,11 +60,10 @@ export const stroller = {
       const last = it.pose
       it.pose = w.hero.sit > 0.6 ? sits : walks ? Math.floor(it.walked / 9) % 4 : stands
       it.looks = walks ? 1 : Math.sign(w.hero.x - (it.x + w.hero.x * (1 - it.layer.rate))) || 1
-      if (it.pose === 0 && last === 3)
-        w.noise('behind:footfall', w.hero.x + 120, w.hero.y, { volume: 0.5 })
+      if (it.pose === 0 && last === 3) heard(it, w, 'footfall', { volume: 0.5 })
     },
     paint(it, { ctx }, { w }) {
-      figure(ctx, it.x, groundAt(it, it.x), { n: it.pose, dir: it.looks, colour: inColour(it, w) })
+      figure(ctx, it.x, groundAt(it, it.x), { n: it.pose, dir: it.looks, look: lookOf(it, w) })
     },
   },
 }

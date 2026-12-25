@@ -2,7 +2,7 @@ import { behindOf, frontOf, sound } from '../../kit/behind/stage.js'
 import { smooth } from '../../kit/behind/marks.js'
 import { noisy } from '../look/ghosts.js'
 import { murmurs } from '../texts.js'
-import { inColour, names, stood } from './where.js'
+import { lookOf, names, stood } from './where.js'
 
 // Whoever stands for five seconds is read the weather by somebody as large as the wall. He looks at his sheet, and
 // after the last line he looks up. One step, and he has never been there.
@@ -101,7 +101,7 @@ export const announcer = {
     },
     paint(it, { ctx }, { w }) {
       ctx.globalAlpha *= smooth(it.shown)
-      portrait(ctx, it.x, it.y, { n: it.pose, colour: inColour(it, w) })
+      portrait(ctx, it.x, it.y, { n: it.pose, look: lookOf(it, w) })
     },
   },
 }

@@ -1,9 +1,9 @@
-import { alongOf, behindOf, lift, sound } from '../../kit/behind/stage.js'
+import { alongOf, behindOf, lift } from '../../kit/behind/stage.js'
 import { toward } from '../../kit/behind/marks.js'
 import { speck } from '../../kit/paint/raster.js'
 import { noisy } from '../look/ghosts.js'
 import { xOf, yOf } from '../places.js'
-import { inColour, names } from './where.js'
+import { heard, lookOf, names } from './where.js'
 
 // What stands and drifts round the upper rooms, where the reception comes from.
 const R = Math.round
@@ -47,7 +47,7 @@ const ridge = (name, x, y, rooms) => ({
       it.count++
       it.goal = (it.goal + 0.35 + 0.3 * speck(it.count, 3, 69)) % 1
       it.wait = rests + 14 * speck(it.count, 4, 69)
-      sound(it, w, 'creak', { volume: 0.7 })
+      heard(it, w, 'creak', { volume: 0.7 })
     },
     step(it, w, dt) {
       if ((it.wait -= dt) < 0) this.swing(it, w)
@@ -57,10 +57,10 @@ const ridge = (name, x, y, rooms) => ({
       it.turn = 0.4
     },
     paint(it, { ctx }, { w }) {
-      const colour = inColour(it, w)
+      const look = lookOf(it, w)
       const n = R(4 * Math.abs(S(it.turn * Math.PI)))
       for (const [k, u] of stands.entries())
-        tree(ctx, it.homeX + u, it.homeY + 30 + 46 * speck(k, 1, 69), { n, colour, dir: k % 2 ? -1 : 1 })
+        tree(ctx, it.homeX + u, it.homeY + 30 + 46 * speck(k, 1, 69), { n, look, dir: k % 2 ? -1 : 1 })
     },
   },
 })
@@ -111,7 +111,7 @@ const balloons = {
     hear(it, what, w) {
       if (!loud.has(what) || it.burst) return
       it.burst = 0.01
-      sound(it, w, 'pop', { volume: 0.8 })
+      heard(it, w, 'pop', { volume: 0.8 })
     },
     step(it, w, dt) {
       if (!it.burst) {
@@ -127,9 +127,9 @@ const balloons = {
       it.over = it.burst > 16 || it.y > (w.hero.y - lift) * it.layer.rate + 260
     },
     paint(it, { ctx }, { w }) {
-      const colour = inColour(it, w)
-      if (it.burst > 0.5) umbrella(ctx, it.x, it.y + 40, { colour })
-      else if (!it.burst) balloon(ctx, it.x + 3 * S(it.age * 0.8), it.y + 44, { colour })
+      const look = lookOf(it, w)
+      if (it.burst > 0.5) umbrella(ctx, it.x, it.y + 40, { look })
+      else if (!it.burst) balloon(ctx, it.x + 3 * S(it.age * 0.8), it.y + 44, { look })
     },
   },
 }
@@ -160,16 +160,16 @@ const drying = {
   act: {
     name: 'drying-moons',
     paint(it, b, { w, t }) {
-      const colour = inColour(it, w)
+      const look = lookOf(it, w)
       const tonight = w.sky.day() % 7
       for (const [n, long] of lengths.entries()) {
         const x = it.homeX + (n - 3) * 66
         const sway = 4 * S(t * 0.5 + n)
         for (let y = -90; y < long; y += 6)
-          b.d(colour ? '#55639a' : '#46568a', x + (sway * y) / long, it.homeY + y, 2, 4)
+          b.d(look === 'colour' ? '#55639a' : '#46568a', x + (sway * y) / long, it.homeY + y, 2, 4)
         moon(b.ctx, x + sway, it.homeY + long + 42, {
           n: 6 - Math.min(6, Math.abs(n - tonight) * 2),
-          colour,
+          look,
         })
       }
     },

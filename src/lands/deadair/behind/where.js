@@ -1,12 +1,18 @@
-import { alongOf, lift } from '../../kit/behind/stage.js'
+import { alongOf, lift, sound } from '../../kit/behind/stage.js'
 import { channelOf } from '../channels.js'
 
 // Questions everybody behind the land asks.
 
 /** For how many seconds she has been standing. */
 export const stood = (it, w) => w.time - it.land.state.moved
-export const inColour = (it, w) => w.on(it.land, 'colour')
+/** How a drawing of look/ghosts.js looks just now. */
+export const lookOf = (it, w) => (w.on(it.land, 'colour') ? 'colour' : w.reduced ? 'flat' : 'snow')
 export const channel = (it) => channelOf(it.land.state)
+
+/** Heard from where it seems to be, but only by whoever can see it: on its own programme and in its own rooms. */
+export function heard(it, w, name, more = {}) {
+  if (it.shown > 0 && it.near && (it.layer.shows?.(w) ?? 1) > 0) sound(it, w, name, more)
+}
 
 /** What lies at a point of an endless strip, in the repetition nearest to the middle of the picture. */
 export function onStrip(it, w, [x, y], [wide, high] = [1280, 640]) {

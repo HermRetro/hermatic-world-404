@@ -8,6 +8,19 @@ import { speck } from '../../kit/paint/raster.js'
 const R = Math.round
 const grain = 2
 const most = 9
+// With reduced motion the noise lies still and all that lives in it has one tone. Then the darker part of a drawing is
+// a shade of the air, or there would be no face in it.
+const flat = [
+  '#141a35',
+  '#1d2547',
+  '#2b3560',
+  '#38446f',
+  '#435079',
+  '#46537e',
+  living[1],
+  living[1],
+  living[1],
+]
 const quiet = [
   '#141a35',
   '#1d2547',
@@ -55,14 +68,14 @@ function pencil(sheet, wide, tall) {
 }
 
 /**
- * `noisy(w, h, paint)` returns `show(ctx, x, y, { dir, colour, n })`, which stands the drawing with the middle of its
- * foot at a point. `paint(p, n)` draws pose `n` with `p.d(level, x, y, w, h)`, `p.disk` and `p.line`, looking right. `small` keeps the shape of a small figure.
+ * `noisy(w, h, paint)` returns `show(ctx, x, y, { dir, look, n })`, which stands the drawing with the middle of its
+ * foot at a point. `paint(p, n)` draws pose `n` with `p.d(level, x, y, w, h)`, `p.disk` and `p.line`, looking right. `look` is `snow`, `flat` or `colour`. `small` keeps the shape of a small figure.
  */
 export function noisy(w, h, paint, { seed = 0, tones = quiet, small = false } = {}) {
   const [wide, tall] = [Math.ceil(w / grain), Math.ceil(h / grain)]
   const images = new Map()
   const shade = small ? cutOut : raster
-  function make(n, colour) {
+  function make(n, look) {
     const sheet = new Uint8Array(wide * tall)
     paint(pencil(sheet, wide, tall), n)
     const image = canvas(w, h)
@@ -71,14 +84,16 @@ export function noisy(w, h, paint, { seed = 0, tones = quiet, small = false } = 
       for (let i = 0; i < wide; i++) {
         const level = sheet[j * wide + i]
         if (!level) continue
-        ctx.fillStyle = colour ? tones[level - 1] : living[shade(i, j, 53 + seed) < level / most ? 1 : 0]
+        ctx.fillStyle =
+          (look === 'colour' ? tones : look === 'flat' ? flat : null)?.[level - 1] ??
+          living[shade(i, j, 53 + seed) < level / most ? 1 : 0]
         ctx.fillRect(i * grain, j * grain, grain, grain)
       }
     return image
   }
-  return (ctx, x, y, { dir = 1, colour = false, n = 0 } = {}) => {
-    const key = n * 2 + Number(colour)
-    if (!images.has(key)) images.set(key, make(n, colour))
+  return (ctx, x, y, { dir = 1, look = 'snow', n = 0 } = {}) => {
+    const key = look + n
+    if (!images.has(key)) images.set(key, make(n, look))
     ctx.save()
     ctx.translate(R(x), R(y))
     ctx.scale(dir < 0 ? -1 : 1, 1)
