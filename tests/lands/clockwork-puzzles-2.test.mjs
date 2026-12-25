@@ -10,6 +10,13 @@ const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 const start = (col, row, more) => open('clockwork', { ...at(col, row), ...more })
 
+/** As if she had closed everything and come back. */
+function reload({ w, run }) {
+  const { kept } = JSON.parse(JSON.stringify(w.memories()))
+  w.restore([...w.found], kept)
+  run('', 10)
+}
+
 /** Puts the clock a little before an hour, and lets it strike by itself. */
 function strikes({ w, run }, hour) {
   const before = (hour - 0.02 + 24) % 24
@@ -216,4 +223,88 @@ test('Night Watch: left to themselves they halt anywhere, turn about at the wall
   }
   assert.ok(!w.on(land, 'blind'))
   assert.ok(!thing('watch-train').stuck)
+})
+
+/** A wheel of ice as the tray in the Frost Gallery gives it, on her head. */
+function withIce(world) {
+  const { w, h, run, thing, land } = world
+  w.set(land, 'cold', true)
+  run('', 900, () => thing('tray').hard === 1)
+  run('use', 2)
+  run('', 20)
+  assert.ok(w.carried?.what === 'cog' && w.carried.tone === 'ice', where(h))
+  return w.carried
+}
+
+test('Last Wheel: a wheel of ice swims under the boards, and three stand still', () => {
+  const world = start(22, 56)
+  const { w, h, run, thing, land } = world
+  const wheel = thing('last-wheel')
+  const ice = withIce(world)
+  intoWater(world)
+  assert.ok(run('', 90, () => ice.wet), where(ice))
+  assert.ok(run('', 20 * 120, () => wheel.third), where(ice))
+  assert.ok(run('', 6 * 120, () => w.on(land, 'beat')))
+  assert.ok(w.kept(wheel))
+  // Now there is a way through its spokes, and nothing behind it pushes her back.
+  Object.assign(h, { x: at(83, 0).x, y: at(0, 94).y })
+  assert.ok(run('right', 900, () => colOf(h.x) > 104), where(h))
+  // Loaded again, it still stands.
+  reload(world)
+  Object.assign(h, { x: at(83, 0).x, y: at(0, 94).y })
+  run('', 5)
+  assert.ok(w.on(land, 'beat') && thing('last-wheel').third && thing('last-wheel').turned === 8)
+  assert.ok(run('right', 900, () => colOf(h.x) > 104))
+})
+
+/** From the shaft of the weights she steps off the edge, and lets go in the water. */
+function intoWater({ h, run }) {
+  Object.assign(h, { x: at(37, 0).x, y: at(0, 94).y, vx: 0, vy: 0 })
+  run('', 10)
+  run('right', 12)
+  run('', 40)
+  run('use', 2)
+}
+
+test('Last Wheel: it pushes her back, and gives back whatever else swims or sinks', () => {
+  const world = start(83, 94)
+  const { w, h, run, thing, land } = world
+  const wheel = thing('last-wheel')
+  run('right', 300)
+  assert.ok(colOf(h.x) < 86, where(h))
+  // A good wheel of brass: too heavy for the only place where it would fit.
+  const brass = thing('wheel-k')
+  const crate = land.things.find((one) => one.what === 'crate' && one.weight !== undefined)
+  for (const one of [brass, crate].filter(Boolean)) {
+    Object.assign(h, { x: at(39, 0).x, y: at(0, 96).y })
+    run('', 5)
+    w.begin(one)
+    Object.assign(one, { x: at(60, 0).x, y: at(0, 96).y, vx: 0, vy: 0 })
+    assert.ok(run('', 20 * 120, () => one.y < at(0, 94).y + 2 && one.x > at(50, 0).x), one.what + where(one))
+    run('', 240)
+    assert.ok(!one.wet, one.what + ' ' + where(one))
+  }
+  assert.ok(!wheel.third && !w.on(land, 'beat'))
+})
+
+test('Last Wheel: the wheel of ice lasts from the tray to the water, and on it to its place', () => {
+  const world = start(22, 56)
+  const { h, run, thing } = world
+  const ice = withIce(world)
+  assert.ok(run('right', 400, () => colOf(h.x) >= 31), where(h))
+  for (const row of [59, 62, 73]) {
+    run('', 30)
+    run('down', 20)
+    run('', 300, () => !!h.ground && rowOf(h.y) >= row)
+  }
+  assert.ok(run('left', 900, () => colOf(h.x) <= 27), where(h))
+  run('', 600, () => !!h.ground && rowOf(h.y) > 90)
+  for (let n = 0; n < 4 && colOf(h.x) < 36; n++) {
+    run('right', 400, () => colOf(h.x) >= 28 && colOf(h.x) < 30)
+    run('right+jump', 60)
+    run('right', 60, () => colOf(h.x) >= 36)
+  }
+  intoWater(world)
+  assert.ok(ice.life > 24, ice.life + ' left')
+  assert.ok(run('', 20 * 120, () => thing('last-wheel').third))
 })
