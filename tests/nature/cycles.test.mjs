@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { action, advance, newGame, respawn, step } from '../../src/game/index.js'
+import { onOldTrails } from '../../src/scene/gestures.js'
 import { crystalEast, crystalWest, lakeEast, lakeWest } from '../../src/trails/cave-mouths.js'
 import { floorAt, nearest, regionAt, spawnX, lakeOrigin } from '../../src/trails/atlas.js'
 import { east, hollow } from '../../src/trails/regions/lantern-hollow.js'
@@ -189,8 +190,11 @@ for (const gate of thresholds)
     walk(g, link.x + link.run)
     use(g, 'Climb')
     assert.equal(g.room.floor, link.top)
-    walk(g, device.x)
+    walk(g, device.x + 16)
+    g.hero.dir = 1
     assert.equal(use(g, 'Awaken'), 'unlock')
+    assert.equal(g.hero.dir, -1)
+    assert.equal(onOldTrails(g, g.hero, 'unlock', 0).goal.spot[0], device.x)
     walk(g, link.x)
     use(g, 'Down')
     walk(g, gate.x)

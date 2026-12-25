@@ -121,7 +121,7 @@ export function paintInterior(ctx, view, g, layout, t) {
   }
   const target = fixture(g)
   if (target && !g.hero.climbing) {
-    const height = target.dial === undefined ? 69 : 86
+    const height = target.dial !== undefined ? 86 : place.kind && target.unlock ? 80 : 69
     marker(b, target.x, g.room.floor.y - height, t, true)
   }
   ctx.restore()

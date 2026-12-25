@@ -42,11 +42,14 @@ export function useFixture(g, input) {
     throughDoor(g, p.outside, p.trail === hollow ? east : nearest(p.outside, p.trail), p.altitude)
     return 'leave'
   }
-  if (p.dial !== undefined) {
-    g.dials[p.dial] = (g.dials[p.dial] + 1) % 3
-    if (!combination.every((v, i) => g.dials[i] === v)) return 'turn'
-  }
   if (p.unlock) {
+    // The last turn takes the mechanism out of the list of usable fixtures.
+    room.reach = p.x
+    h.dir = Math.sign(p.x - h.x) || h.dir
+    if (p.dial !== undefined) {
+      g.dials[p.dial] = (g.dials[p.dial] + 1) % 3
+      if (!combination.every((v, i) => g.dials[i] === v)) return 'turn'
+    }
     g.discoveries.add(p.unlock)
     return 'unlock'
   }

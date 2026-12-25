@@ -1,4 +1,3 @@
-import { fixture } from '../interiors/places.js'
 import { nearest } from '../trails/atlas.js'
 import { bellRope } from '../trails/bells.js'
 import { siteAt } from '../trails/districts/play.js'
@@ -36,7 +35,7 @@ function goalOf(g, h, event) {
       return at(site(), 24)
     case 'turn':
     case 'unlock':
-      return at(fixture(g)?.x ?? h.x + 9 * h.dir, 22)
+      return at(g.room.reach, g.room.place.kind ? 34 : 22)
     case 'operate':
       return ahead(20)
     case 'bell': {

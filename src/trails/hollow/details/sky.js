@@ -98,9 +98,12 @@ export function dial(b, place) {
   for (let i = -10; i <= 10; i++)
     d('#b96245', 291 + i, -65 - (10 - Math.abs(i)) * 3, 1, (10 - Math.abs(i)) * 3 + 1)
 }
-export function dialLife(b, t, lit) {
+export function dialLife(b, t, lit, g) {
   const { d, disk, line, ctx } = b
-  const a = lit ? t * 0.57 : Math.PI * 0.84
+  // A whole day around the rim. At noon the sun is at the top and
+  // at midnight the moon is tucked underneath the spindle.
+  const hour = g.world.zones[g.region].hour
+  const a = lit ? ((hour + 6) * Math.PI) / 12 : Math.PI * 0.84
   line(ink, 289, -67, 289 + 51 * C(a), -67 + 51 * S(a), 5)
   line(lit ? cream : peach, 290, -66, 290 + 51 * C(a), -66 + 51 * S(a), 2)
   disk(ink, 291, -65, 9)
@@ -109,7 +112,18 @@ export function dialLife(b, t, lit) {
     for (let j = 0; j < 12; j++) {
       const phase = (j * Math.PI) / 6
       star(b, 291 + 49 * C(phase), -65 + 49 * S(phase), 2)
-      d(cream, 321 + 65 * C(phase), -223 + 65 * S(phase), 3, 3)
+      const r = 66 + 3 * S(t * 1.6 + j * 2)
+      d(cream, 321 + r * C(phase), -223 + r * S(phase), 3, 3)
+    }
+    const u = 291 + 32 * C(a),
+      v = -65 + 32 * S(a)
+    disk(ink, u, v, 8)
+    if (hour >= 6 && hour < 18) {
+      star(b, u, v, 7, peach)
+      disk(cream, u, v, 4)
+    } else {
+      disk('#bceaff', u, v, 6)
+      disk(ink, u + 2, v - 2, 5)
     }
     emit(ctx, 291, -65, 105, 0xff983c)
     emit(ctx, 321, -223, 147, 0xffd878, 1.4)

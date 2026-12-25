@@ -2,6 +2,7 @@ import { exterior } from '../interiors/exteriors.js'
 import { east } from '../trails/regions/lantern-hollow.js'
 import { forecastAt } from './simulation.js'
 import { ink, cream, peach, brush } from '../art/brush.js'
+import { emblem } from './emblems.js'
 import { star } from '../interiors/details.js'
 import { shard, fireflies } from '../interiors/rooms/trail-art.js'
 import { emit } from '../lighting/lights.js'
@@ -71,8 +72,13 @@ export function hiddenDoors(ctx, g, t, ox, oy, W) {
           star(b, x + a, y - h, 1, color)
     }
     const lit = g.discoveries.has(place.id + ':lit')
-    const center = kind === 'tide' ? y + 14 : y - 21
-    if (lit) star(b, x, center, 3, cream)
+    // Tie the moon to the bridge rope. The tarpaulin can cover the reflection.
+    const center = kind === 'tide' ? (lit ? y - 11 : y + 14) : y - 21
+    if (lit && kind === 'tide') {
+      d(peach, x - 2, y - 23, 5, 4)
+      disk(color, x, center, 11)
+    }
+    if (lit) emblem(b, kind, x, center, color, true)
     emit(ctx, x, center, 52, parseInt(color.slice(1), 16), lit ? 1.2 : 0.65)
   }
 }
