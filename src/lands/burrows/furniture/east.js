@@ -189,7 +189,7 @@ const drop = [
   at(128, 88, onion({ cord: 14, sort: 1 })),
   at(156, 91, fallen({ dx: 6, dy: 2 })),
   at(156, 87, onion({ cord: 14, sort: 2 })),
-  at(139, 91, sign({ text: signs.drop, points: -1 })),
+  at(139, 91, sign({ text: signs.drop, points: -1, era: 'now' })),
 ]
 
 export const east = [works, cellar, boots, drop]

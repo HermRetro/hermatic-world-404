@@ -187,7 +187,7 @@ const store = [
   at(18, 24, jar(70, 20)),
   at(28, 23, jar(70, 68)),
   at(37, 25, jar(60, 36)),
-  at(27, 29, sacks({ dx: 6 })),
+  at(29, 29, sacks({ dx: 4 })),
   at(34, 29, sieve({ dx: 0 })),
   at(34, 26, years({ free: true, dy: -8, dx: 4 })),
   at(23, 25, bundles({ free: true, dy: -2, dx: 0 })),
@@ -202,7 +202,7 @@ const museum = [
   candles([5, 47, 'saucer']),
   at(17, 50, hill({ free: true, dy: -2, dx: 0 })),
   at(4, 45, frames({ free: true, dy: 4, dx: 0 })),
-  at(17, 53, settee({ dx: 8 })),
+  at(2, 51, settee({ dx: 0 })),
   at(33, 44, frames({ free: true, dy: 6, dx: 10 })),
 ]
 
