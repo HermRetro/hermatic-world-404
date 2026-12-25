@@ -40,8 +40,16 @@ function streetEnd({ d, disk }) {
   }
 }
 
+function struts({ line }, w, from, to, slant = 6) {
+  for (const edge of [4, w - 5]) {
+    const foot = edge + (edge < w / 2 ? slant : -slant)
+    line(ink, foot, to, edge, from, 4)
+    line(iron[3], foot, to, edge, from, 1)
+  }
+}
+
 function balcony(b, w) {
-  const { d, line } = b
+  const { d } = b
   // Behind the railing the door to a room that is not there any more. Its lamp is on.
   slab(b, 18, 8, 28, 40, dim)
   pane(b, 21, 11, 22, 36, true)
@@ -53,10 +61,7 @@ function balcony(b, w) {
   d(ink, 0, y - 23, w, 4)
   d(iron[2], 1, y - 22, w - 2, 2)
   top(b, y, w)
-  for (const u of [10, w - 11]) {
-    line(ink, u, y + 26, u + (u < 30 ? -6 : 6), y + 10, 4)
-    line(iron[3], u, y + 26, u + (u < 30 ? -6 : 6), y + 10, 1)
-  }
+  struts(b, w, y + 10, y + 26)
   // Geraniums, watered by somebody.
   d(ink, 16, y + 7, 34, 9)
   d(tiles[2], 17, y + 8, 32, 7)
@@ -71,6 +76,7 @@ function balcony(b, w) {
 
 function bay(b, w) {
   const { d } = b
+  struts(b, w, 49, 72)
   top(b, 0, w)
   for (let v = 10; v < 50; v++) {
     d(ink, 2, v, w - 4, 1)
@@ -92,6 +98,7 @@ function bay(b, w) {
 // A gable with its point down: this one fell on its roof.
 function gable(b, w, h) {
   const { d } = b
+  struts(b, w, 10, h - 8, 16)
   for (let v = 10; v < h; v++) {
     const half = Math.round(w / 2 - ((v - 10) / (h - 10)) * (w / 2 - 2))
     d(ink, w / 2 - half - 2, v, 2 * half + 4, 1)
@@ -136,6 +143,7 @@ function wardrobe(b, w, h) {
 function doorstep(b, w) {
   const { d } = b
   const y = 58
+  struts(b, w, y + 10, y + 28)
   slab(b, 15, 4, 34, y - 4, [...stone.slice(0, 2), stone[1], stone[2]])
   slab(b, 20, 10, 24, y - 10, dim)
   for (const v of [15, 35]) slab(b, 24, v, 16, 15, ['', dim[1], dim[1], dim[3]])
@@ -148,6 +156,7 @@ function doorstep(b, w) {
 
 function awning(b, w) {
   const { d } = b
+  struts(b, w, 18, 43)
   d(ink, 0, 0, w, 7)
   d(wood[2], 1, 0, w - 2, 5)
   d('#ffdcae', 1, 0, w - 2, 2)
