@@ -68,7 +68,7 @@ function wax(b, x, y, t) {
 
 /** The knot takes the queen's box, for good, and sets `sets`. */
 export function knot(more) {
-  const spec = rest({ takes: 'queen', keep: true, style: 'niche', ...more })
+  const spec = rest({ takes: 'queen', keep: true, look: 'niche', ...more })
   return {
     ...spec,
     takesQueen: true,

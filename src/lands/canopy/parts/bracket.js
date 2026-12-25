@@ -30,7 +30,7 @@ const kind = {
 }
 
 export const bracket = (options) => ({
-  ...spring({ power: 11, style: 'mushroom', ...options }),
+  ...spring({ power: 11, look: 'mushroom', ...options }),
   kind,
   h: 18,
   w: 38,
