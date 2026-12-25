@@ -10,13 +10,13 @@ import {
   loosen,
   mind,
   remember,
-  shiftX,
   shiftY,
   slopeUnder,
   stature,
   strike,
 } from './body.js'
 import { sense } from './sense.js'
+import { stroll } from './stairs.js'
 import { grab, hang } from './climb.js'
 import { about, standing, steepest } from './floors.js'
 import { lightens } from './world/bearing.js'
@@ -249,6 +249,7 @@ function go(w, h, input, dt) {
     }
   } else if (grab(w, h, input)) {
     spent(h)
+    h.stair = null
     return null
   }
 
@@ -273,12 +274,12 @@ function go(w, h, input, dt) {
   w.forces?.(h, input, dt)
 
   const before = h.x
-  if (!shiftX(w, h, h.vx * dt)) {
+  if (!stroll(w, h, h.vx * dt, wayOf(input))) {
     // Remember what stopped her, so pushing and leaning can be drawn.
     h.against = Math.sign(h.vx)
     h.vx = 0
   } else if (h.x !== before) h.against = 0
-  const support = shiftY(w, h, h.vy * dt)
+  const support = h.stair ? h.ground : shiftY(w, h, h.vy * dt)
   const landed = support && h.vy * s >= 0
   if (landed) {
     h.ground = support

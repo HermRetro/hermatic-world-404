@@ -2,7 +2,7 @@
 
 The lands are places cut from squares, with solid ground in every direction. Where no land has a room, the old road and its side trails lie. All of it shares one plane, one body, one camera, one light and one save.
 
-This is the book of rules: how a land is written, what her body can do, how things work and what everybody agreed on. Read it once completely. Then look in [every ready part](parts.md), one line for each, and go from there to the chapter that explains it. Build nothing before you have looked there. `docs/code.md` says where every file lies. `tests/lands/book.test.mjs` holds this book against the code: her numbers are played with keys, and a hook or a call that is missing here fails.
+This is the book of rules: how a land is written, what her body can do, how things work and what everybody agreed on. Read it once completely. Then look in [every ready part](parts.md), one line for each, and go from there to the chapter that explains it. Build nothing before you have looked there. `docs/code.md` says where every file lies, and [trying things out](tools.md) which tool says whether a land is in order: `node tools/lands/check.mjs <land>` after every change is the least. `tests/lands/book.test.mjs` holds this book against the code: her numbers are played with keys, and a hook or a call that is missing here fails.
 
 ## A land
 
@@ -121,7 +121,7 @@ Three things that surprise everybody once:
 
 ## Her body
 
-`h.x`, `h.y` is the middle of her feet. She is 16 px wide and 34 tall, 20 when she crawls; below the knees she narrows, so slopes carry her. On her knees she does not get up a step of a whole square: a crawl needs level ground in front of it and all the way. All of this was played with keys.
+`h.x`, `h.y` is the middle of her feet. She is 16 px wide and 34 tall, 20 when she crawls; below the knees she narrows, so slopes carry her. On her knees she gets up a step of one square as well, only slower, where the roof before the step lies three squares over the lower ground. All of this was played with keys.
 
 | her numbers                               |          |
 | ----------------------------------------- | -------- |
@@ -161,6 +161,7 @@ She runs at full speed after 8 px and stops within 3. Jump still works 0.08 s af
 
 | limits                                             | works | does not |
 | -------------------------------------------------- | ----- | -------- |
+| a step she walks up, also crawling or with a load  | 1     | 2        |
 | a wall she jumps up, in squares                    | 3     | 4        |
 | the same with a stone on her head                  | 3     | 4        |
 | boards overhead she jumps up through               | 3     | 4        |
@@ -177,7 +178,7 @@ She runs at full speed after 8 px and stops within 3. Jump still works 0.08 s af
 So **a step up is 3 squares, and a wall she must not climb is 4**: her jump rises nearly as far, but no corner helps her over the last pixels.
 
 - **Low places.** She walks through 3 open rows, also with a load on her head. Through 2 rows she crawls with Down held; a stone fits, a crate falls off. Jumping under 3 rows lifts her 14 px, under 4 rows 30, under 5 rows 46.
-- **Ground.** She walks up and down slopes of 45 degrees at full speed, on `/`, `[` and on stairs of `#`. A step of one square in built ground has to be jumped, one of two in natural ground as well. She runs over a hole one square wide and falls through when she stands still on it.
+- **Ground.** She walks up and down slopes of 45 degrees at full speed, on `/`, `[` and on stairs of `#`. A step of one square of the map she walks up and down by herself, one of two has to be jumped; a thing of that height stops her. She runs over a hole one square wide and falls through when she stands still on it.
 - **Down** makes her crawl while she goes and sit when she stands and it is held for 0.2 s. Tapped on boards it drops her through; with Jump at once.
 - **Water.** From two squares deep she swims, her feet 19 px under the skin. Out of it she jumps onto a ledge up to 2 squares above its surface, for more she needs steps, a slope or a rope that reaches into the water. A crate carries her. With a stone she walks on the bottom and cannot come out except by a slope or by dropping it.
 - **Ropes.** She takes one within 8 px of its middle, with Up from the ground if it ends no higher than one square above, else out of a jump. She jumps off it 7 squares wide and 50 px high, and to a rope 12 columns away if she may land 8 rows lower. `|` leaves her hanging at its end, `$` lets her stand on top: let a rope reach two rows over the floor it leads to, or use `$`. Where only two rows are open above, she comes up on her knees. She does not climb with a load.
@@ -259,7 +260,7 @@ All of these may be called from hooks of the rules. **Those marked o only read a
 |     | `w.wanted.add(id)`: loads a land from afar. `w.missing`: those still on their way                                                                                                                                                                                                                                                                               |
 | o   | `w.awake`, `w.lands`, `w.landOf(x, y)`, `w.room(h)`: things near her, lands by name, whose place it is. `w.among.loose` are those near her that lie about, `w.rouse(it)` wakes one far away                                                                                                                                                                     |
 | o   | `w.carried`, `w.lifted`, `w.company`: what is on her head, what she ever lifted, who walks with her                                                                                                                                                                                                                                                             |
-|     | `w.target(h)`: what E would take. `w.operate(it)`: presses E on it                                                                                                                                                                                                                                                                                              |
+|     | `w.target(h)`: what E would take. `w.operate(it)`: presses E on it. `w.handled`: `{ it, x, y }` of the last E, or `{ it, hers: true }` when a gift is in her hand; it moves her arm                                                                                                                                                                             |
 | o   | `w.touching(it, body, margin)`: whether they overlap. `w.covered(it)`: whether a hidden corner still hides it                                                                                                                                                                                                                                                   |
 | o   | `w.boxes`, `w.boxesOf(it)`, `w.floors`, `w.ropes`, `w.pools`, `w.poolsOf(it)`: what the hooks of all things near her answered                                                                                                                                                                                                                                   |
 |     | **moving and ground**                                                                                                                                                                                                                                                                                                                                           |
@@ -299,13 +300,13 @@ Of the tools, parts use `stick.left` seconds, `stick.lit`, `stick.take(seconds)`
 
 ### Her, `h`
 
-`h.x h.y h.vx h.vy h.dir` where she is and goes · `h.ground` the thing under her, `{ kind: 'ground' }` for rock, or null · `h.low` crawls · `h.sit` seconds sitting, `h.settled = true` lets her sit down by herself until she moves · `h.downFor` seconds Down is held · `h.swimming` · `h.gliding` · `h.aloft` carried by air · `h.flung` thrown, keeps its speed · `h.sliding` · `h.looking` and `h.old` through the handheld · `h.recording` · `h.turned` upside down · `h.against` the thing she pushes · `h.impact` speed of the last landing · `h.lastFloor` height she left · `h.leapt` the thing she jumped from · `h.trail` her last places · `h.rewound` `{ at, why }` · `h.carry` how the load lies · `h.coyote`, `h.buffer`, `h.grip`, `h.landing`, `h.dropping` timers · `h.weight()`.
+`h.x h.y h.vx h.vy h.dir` where she is and goes · `h.ground` the thing under her, `{ kind: 'ground' }` for rock, or null · `h.low` crawls · `h.sit` seconds sitting, `h.settled = true` lets her sit down by herself until she moves · `h.downFor` seconds Down is held · `h.swimming` · `h.gliding` · `h.aloft` carried by air · `h.flung` thrown, keeps its speed · `h.sliding` · `h.shows` until when she looks at what she has just got · `h.looking` and `h.old` through the handheld · `h.recording` · `h.turned` upside down · `h.against` the thing she pushes · `h.impact` speed of the last landing · `h.lastFloor` height she left · `h.leapt` the thing she jumped from · `h.trail` her last places · `h.rewound` `{ at, why }` · `h.carry` how the load lies · `h.coyote`, `h.buffer`, `h.grip`, `h.landing`, `h.dropping` timers · `h.weight()`.
 
 Rules may change `h.vx`, `h.vy`, `h.flung`, and take her over:
 
 - `h.ride = { land, step(h, input, dt), stance, safe, prompt(), cover }` moves her completely; whoever set it ends it with null. Use `kit/parts/rides/ride.js` for anything on a line. `h.hold = { kind, step(h, input, dt), stance, weight, turn, prompt() }` while she hangs from something; `prompt` is the word on the button meanwhile.
-- `stance`: `stand`, `sit` (on a seat), `rest` (flat on what carries her), `hang`, `climb`, `glide`, `crank` (with `turn`), `lie`, `hold`. `h.wears = 'cloak' | 'coat' | 'boots'` and `h.holds = 'stick' | 'carry' | 'look' | 'read'` dress her until she leaves the land.
-- `act(h, 'nod' | 'tilt' | 'no' | 'startle')` from `kit/stance.js` is a gesture. `hands(h)` gives places of her hands, in paint only.
+- `stance`: `stand`, `sit` (on a seat), `rest` (flat on what carries her), `slide` (down something steep), `gift` (what she has just got sits on her head), `hang` (from a bar before her chin, 17 px over her feet; with `x` and `y` in `h.hold` from a rope that comes from there), `swing` (on the end of a rope straight above her, which has to reach down to those hands), `climb`, `haul` (what is tied behind her, its end 20 px over her feet), `fall`, `swim`, `glide`, `crank` (with `turn`, or with `hands(h)`: where both her hands are, the near one first), `lie`, `hold`. A kind with `use` says with `grip(it, h)` where her hand goes, as `[x, y]`; without it that is where the thing is nearest. `h.wears = 'cloak' | 'coat' | 'boots'` and `h.holds = 'stick' | 'carry' | 'look' | 'read'` dress her until she leaves the land.
+- `act(h, 'nod' | 'tell' | 'tilt' | 'no' | 'startle')` from `kit/stance.js` is a gesture. `hands(h)` gives places of her hands, in paint only.
 - `input` in `push`, `ride` and `hold`: `left right up down`, `held` (Jump), `holdUse` (E) while pressed; `jump use upTap drop` only in the first step.
 
 ## What everybody agreed on
@@ -344,7 +345,3 @@ export const knob = (options) => ({ kind, ...options })
 ```
 
 **Its test** plays it with keys, `node --test tests/lands/<land>.test.mjs`: that it works, that it still holds after `w.restore`, and that it cannot be spoiled by leaving, by a load or by pressing twice. Compare things with `===` or by name, never with `assert.equal` on a thing, a land or her: printing the difference takes all the memory there is.
-
-## Trying things out
-
-The tools in `tools/lands` say whether a land is in order, draw and print it, find out where she can get and what it looks and sounds like: see [trying things out](tools.md). `node tools/lands/check.mjs <land>` after every change is the least.

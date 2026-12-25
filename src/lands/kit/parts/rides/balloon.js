@@ -101,7 +101,7 @@ export const balloon = ride({
   },
   pace(it, w, h, input) {
     const held = input.up || input.down || input.left || input.right
-    it.trip.stance = held && !sinks(it) ? 'glide' : 'stand'
+    it.trip.stance = held && !sinks(it) ? 'hold' : 'stand'
     return held ? 1 : 0.55
   },
   aboard(it, w, h, input) {

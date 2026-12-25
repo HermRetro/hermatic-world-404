@@ -59,10 +59,13 @@ function plan(it, w) {
  *   start?: Function, step?: Function, aboard?: Function, pace?: Function, depart?: Function,
  *   arrive?: Function, lay?: Function, paint?: Function, near?: Function, light?: Function,
  *   track?: Function, live?: Function, front?: Function, post?: Function, ledge?: Function,
+ *   hands?: Function, turns?: Function,
  * }} art
  * - `reach` how far beside it she may stand to get in, 12 if nothing is said
  * - `word` and `call` what the use button says when it is here and when it is away
  * - `seat` where her feet are in it, `stance` how she holds herself
+ * - `hands(it, h)` where both her hands are on it as `[x, y]`, the near one first, for the stance 'crank';
+ *   without it `turns(it)` how often her oar has gone round
  * - `deck` a floor that crates and others may ride on: half its width, height over the line
  * - `brisk` how fast compared to others, `pull` how much a slope matters
  * - `bore` how wide and high the way is that it cuts through rock; null when it never does;

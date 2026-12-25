@@ -313,16 +313,6 @@ test('Passages and gaps are wide enough for her', () => {
   assert.deepEqual(places(one(map(...floor, ...hole)), 'gap'), [[20, 14, false]])
 })
 
-test('A natural step beside a built floor is a wall that looks like a slope', () => {
-  const step = (low, high) => {
-    const row = high.repeat(20)
-    return places(one(map([1, 18, low.repeat(18)], [19, 17, row], [19, 18, row])), 'step')
-  }
-  assert.deepEqual(step('=', '#'), [[19, 17, false]])
-  assert.deepEqual(step('#', '#'), [])
-  assert.deepEqual(step('=', '='), [])
-})
-
 test('Before thorns there is a safe place to be wound back to', () => {
   assert.deepEqual(places(one(map([18, 17, '^^^'])), 'thorns'), [])
   const all = [1, 17, '^'.repeat(38)]

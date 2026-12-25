@@ -27,6 +27,8 @@ export function give(it, w, gift) {
     lay(it, w, gift, it.x + way * 14, it.y - 16)
     w.event = 'drop'
   }
+  // Her hand goes to whoever gives it, and what she reads from now on is hers.
+  w.handled = { it, hers: true }
   w.puff({ x: it.x, y: it.y - 20, count: 6, colors: ['#fff3bb', '#ffcc87'] })
 }
 
