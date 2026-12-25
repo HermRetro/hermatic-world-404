@@ -1,20 +1,31 @@
+import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { brush } from '../../../art/brush.js'
 import { size } from '../../kit/tiles.js'
 
 const R = Math.round
 const [dark, body, light] = ['#1f2746', '#6b7ba6', '#dfe3da']
 
-const heightAt = (it, u) => it.y + 4 * it.sag * (u / it.w) * (1 - u / it.w)
+const drop = (it, u) => 4 * it.sag * (u / it.w) * (1 - u / it.w)
+
+// It never moves, and it is longer than two screens: drawn once, and then it is one picture.
+function strand(it) {
+  const image = canvas(it.w, R(it.sag) + 6)
+  const b = brush(image.getContext('2d'), 5)
+  for (let u = 0; u < it.w; u += 2) {
+    const y = R(drop(it, u)) + 1
+    b.d(dark, u, y - 1, 2, 5)
+    b.d(body, u, y, 2, 3)
+    if (u % 10 < 5) b.d(light, u, y, 2, 1)
+  }
+  return image
+}
 
 const cableKind = {
   layer: -4,
   paint(it, b) {
     const left = R(it.x - it.w / 2)
-    for (let u = 0; u < it.w; u += 2) {
-      const y = R(heightAt(it, u))
-      b.d(dark, left + u, y - 1, 2, 5)
-      b.d(body, left + u, y, 2, 3)
-      if (u % 10 < 5) b.d(light, left + u, y, 2, 1)
-    }
+    it.strand ??= strand(it)
+    b.ctx.drawImage(it.strand, left, R(it.y) - 1)
     for (const [x, way] of [
       [left, 1],
       [left + it.w, -1],

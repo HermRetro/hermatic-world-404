@@ -1,4 +1,5 @@
-import { ink } from '../../../art/brush.js'
+import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { brush, ink } from '../../../art/brush.js'
 import { chain, spring as settle } from '../../kit/parts/machinery.js'
 import { size } from '../../kit/tiles.js'
 
@@ -6,6 +7,35 @@ import { size } from '../../kit/tiles.js'
 // she is from its middle, and not at all while something bears her up. It only shows, nothing in it can be stood on.
 const R = Math.round
 const most = 26
+
+// The beam lying level, drawn once.
+let level
+function lying({ half }) {
+  level = canvas(2 * half + 1, 14)
+  const b = brush(level.getContext('2d'), 5)
+  for (let u = -half; u <= half; u++) {
+    const thick = 5 + 5 * (1 - Math.abs(u / half))
+    const [x, y] = [u + half, R(7 - thick / 2)]
+    b.d(ink, x, y - 1, 1, thick + 2)
+    b.d('#7a4a3c', x, y, 1, thick)
+    b.d('#c9744c', x, y, 1, thick * 0.4)
+    b.d('#ffcc87', x, y, 1, 1)
+    if (Math.abs(u) % 32 === 0 && u) b.d(ink, x, y + thick * 0.4, 1, thick * 0.6)
+  }
+  return level
+}
+
+// Tilted it is the same beam in pieces, each a pixel lower than the one before.
+function beam(b, { half, tilt }, x, y) {
+  const image = level ?? lying({ half })
+  const lower = (u) => R((tilt * u) / half)
+  for (let from = -half; from <= half;) {
+    let to = from + 1
+    while (to <= half && lower(to) === lower(from)) to++
+    b.ctx.drawImage(image, from + half, 0, to - from, 14, x + from, y - 7 + lower(from), to - from, 14)
+    from = to
+  }
+}
 
 const balanceKind = {
   layer: -6,
@@ -22,16 +52,7 @@ const balanceKind = {
     const [x, y] = [R(it.x), R(it.y)]
     // The chain it hangs from, up to the roof.
     chain(b, x, y - it.up, y - 10)
-    for (let u = -it.half; u <= it.half; u++) {
-      const t = u / it.half
-      const thick = 5 + 5 * (1 - Math.abs(t))
-      const Y = R(y + it.tilt * t - thick / 2)
-      b.d(ink, x + u, Y - 1, 1, thick + 2)
-      b.d('#7a4a3c', x + u, Y, 1, thick)
-      b.d('#c9744c', x + u, Y, 1, thick * 0.4)
-      b.d('#ffcc87', x + u, Y, 1, 1)
-      if (Math.abs(u) % 32 === 0 && u) b.d(ink, x + u, Y + thick * 0.4, 1, thick * 0.6)
-    }
+    beam(b, it, x, y)
     for (const side of [-1, 1]) {
       const X = x + side * (it.half - 6)
       const top = R(y + side * it.tilt)

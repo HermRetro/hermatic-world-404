@@ -1,5 +1,6 @@
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
-import { ink } from '../../../art/brush.js'
+import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { brush, ink } from '../../../art/brush.js'
 import { size } from '../../kit/tiles.js'
 import { spring as settle } from '../../kit/parts/machinery.js'
 
@@ -21,6 +22,35 @@ function dent(it, x) {
   const u = (x - (it.x - it.w / 2)) / it.w
   const near = Math.max(0, 1 - Math.abs(x - it.at) / 46)
   return it.deep * near * near * (3 - 2 * near) * Math.min(1, 6 * Math.min(u, 1 - u))
+}
+
+// The mesh hangs under a thick rope and gets darker downwards. `left` is where it begins, `down` what is added to
+// its height.
+function mesh(it, b, left, down) {
+  const home = R(it.x - it.w / 2)
+  for (let u = 0; u < it.w; u++) {
+    const at = netKind.floor(it, home + u)
+    if (at === null) continue
+    const [x, y] = [left + u, R(at) + down]
+    const n = u % 14
+    b.d('#8a5a4c', x, y + (n < 7 ? 3 + n : 17 - n), 1, 2)
+    b.d('#6d4a4c', x, y + (n < 7 ? 17 - n : 3 + n), 1, 2)
+    if (n % 7 === 0) b.d('#452b3e', x, y + 9, 2, 3)
+    b.d(ink, x, y - 1, 1, 5)
+    b.d(u % 6 < 4 ? '#d48a59' : '#8a5a4c', x, y, 1, 3)
+    if (u % 6 < 3) b.d('#ffcc87', x, y, 1, 1)
+    b.d('#452b3e', x, y + 17, 1, 2)
+  }
+}
+// Room above its left end, for a net that rises to the right.
+const high = 40
+function still(it) {
+  const image = canvas(it.w + 2, high + R(it.sag) + Math.max(0, R(it.rise)) + 24)
+  const { deep } = it
+  it.deep = 0
+  mesh(it, brush(image.getContext('2d'), 5), 0, high - R(it.y))
+  it.deep = deep
+  return image
 }
 
 const netKind = {
@@ -59,21 +89,11 @@ const netKind = {
   paint(it, b) {
     const left = R(it.x - it.w / 2)
     const right = left + it.w
-    // The mesh hangs under a thick rope and gets darker downwards.
-    for (let x = left; x < right; x++) {
-      const y = netKind.floor(it, x)
-      if (y === null) continue
-      const n = (((x - left) % 14) + 14) % 14
-      for (const [v, tone] of [
-        [n < 7 ? 3 + n : 17 - n, '#8a5a4c'],
-        [n < 7 ? 17 - n : 3 + n, '#6d4a4c'],
-      ])
-        b.d(tone, x, R(y) + Number(v), 1, 2)
-      if (n % 7 === 0) b.d('#452b3e', x, R(y) + 9, 2, 3)
-      b.d(ink, x, R(y) - 1, 1, 5)
-      b.d((x - left) % 6 < 4 ? '#d48a59' : '#8a5a4c', x, R(y), 1, 3)
-      if ((x - left) % 6 < 3) b.d('#ffcc87', x, R(y), 1, 1)
-      b.d('#452b3e', x, R(y) + 17, 1, 2)
+    // As long as nobody lies in it, it is always the same picture.
+    if (Math.abs(it.deep) > 0.4) mesh(it, b, left, 0)
+    else {
+      it.still ??= still(it)
+      b.ctx.drawImage(it.still, left, R(it.y) - high)
     }
     if (it.hole)
       for (const [x, way] of [
