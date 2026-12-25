@@ -33,7 +33,8 @@ const kind = {
   start: settle,
   step: settle,
   reach: 32,
-  sign: { y: 26 },
+  // Beside her, for her head is where the ring is.
+  sign: { x: 24, y: 26 },
   // Seen as long as the light of the market comes under it, a little brighter the nearer she is.
   prompt: (it, w) => (w.kept(it) || !under(it, w) ? null : 'Open'),
   use(it, w) {

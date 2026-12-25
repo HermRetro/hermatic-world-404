@@ -85,6 +85,7 @@ test('Given column four he makes room, hands over the slip, and lives by the fir
   assert.equal(w.paper, null)
   const old = thing('otis')
   assert.ok(old.aside && Math.abs(old.x - h.x) > 40)
+  assert.ok(Math.abs(colOf(old.x) - 34.5) < 0.01, 'back on his own chair, at ' + colOf(old.x))
   assert.ok(sitTo(world, 5, 3000), where(world))
   w.restore([...w.found], { still: { t: 30 } })
   assert.equal(w.lands.get('still').state.fireside, true)

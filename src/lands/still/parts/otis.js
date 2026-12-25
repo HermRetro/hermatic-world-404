@@ -127,13 +127,20 @@ function floorUnder(it, w, x) {
   return y < from + 400 ? [x, y, null] : null
 }
 
+const ownChair = (it) => it.land.left + (table.col + 0.5) * 16
+
 function stepsAside(it, w) {
   const { t } = it.land.kept
   const spot = t < falls.from ? [it.x, R(it.y), it.supper] : floorBeside(it, w)
+  // Beside the table he takes his own chair again.
+  const chair = ownChair(it)
+  const seated = spot?.[2] === it.supper && Math.abs(spot[0] - chair) < 40
+  if (seated) spot[0] = chair
   const [x, y, on] = spot ?? [it.x, it.y, null]
   it.aside = { x0: it.x, y0: it.y, x, y, on, dx: x - (on?.x ?? 0), dy: y - (on?.y ?? 0), at: w.time }
   it.aside.lasts = x === it.x ? 0 : 0.5 + Math.max(0, y - it.y) / 170
-  it.dir = Math.sign(w.hero.x - x) || 1
+  it.aside.seated = seated
+  it.dir = seated ? -1 : Math.sign(w.hero.x - x) || 1
 }
 
 /** Where he is now that time no longer minds him: on his way to that floor, or on it wherever it goes. */
@@ -211,12 +218,11 @@ const kind = {
     const { land, supper } = it
     const { fireside } = land.state
     // His chair stays where it stood, on the floor of the supper.
-    const x = land.left + (table.col + 0.5) * 16
-    if (supper) diningChair[1](b.ctx, x + 3, R(supper.y) - 16)
+    if (supper) diningChair[1](b.ctx, ownChair(it) + 3, R(supper.y) - 16)
     if (fireside) return
     const time = land.kept.t
     if (it.aside && it.landed) {
-      const at = it.aside.lasts ? 3 : 14
+      const at = it.aside.seated ? 14 : 3
       return look.show(b.ctx, it.x, it.y, reading(it, w, w.time, at), it.dir)
     }
     if (time < falls.from && !it.aside) return look.show(b.ctx, it.x, it.y, reading(it, w, time, 14), -1)
