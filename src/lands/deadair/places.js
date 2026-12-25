@@ -24,6 +24,8 @@ export const calm = [
   plot('sol', 142, 0, 163, 19),
   plot('lower', 119, 38, 163, 103),
   plot('spot', 88, 21, 120, 38),
+  // Where the land ends the snow does too, so that no straight line lies under it.
+  plot('below', 30, 98, 172, 112),
 ]
 
 const within = (one, x, y, edge = 0) =>

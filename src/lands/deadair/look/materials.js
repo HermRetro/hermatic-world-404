@@ -1,7 +1,7 @@
 import { earth, masonry, plate, timber } from '../../kit/paint/matter.js'
 import { tint } from '../../kit/paint/raster.js'
 import { calmAt, mastWall } from '../places.js'
-import { cards, isobars, layers, seats } from './sunk.js'
+import { backs, cards, isobars, layers, seats } from './sunk.js'
 
 // In the noise ground is light and air is dark, the other way round than everywhere else. Every material is
 // therefore lighter than the cut of the snow, right to its middle, and has an edge that comes out plain.
@@ -55,17 +55,22 @@ const frame = holding(
   ['#535f89', '#5c6991', '#6f7ea8', '#98a6cb', '#cdd6e8'],
 )
 // Under felt and floorboards the same rock is dark and warm.
-const cellar = earth({
-  floor: ['#ffcc87', '#c57351', '#9f514b', '#694459', '#41234b', '#2c1a38'],
-  floorDepths: [1, 3, 6, 11, 18, 28],
-  roof: ['#9f514b', '#694459', '#41234b', '#2a1b38'],
-  roofDepths: [1, 4, 11, 21],
-  side: ['#9f514b', '#694459', '#41234b', '#2a1b38'],
-  sideDepths: [1, 4, 11, 21],
-  deep: '#1c1a30',
-  joint: '#694459',
-  fleck: '#fff3bb',
-})
+const cellar = holding(
+  earth({
+    floor: ['#ffcc87', '#c57351', '#9f514b', '#694459', '#41234b', '#2c1a38'],
+    floorDepths: [1, 3, 6, 11, 18, 28],
+    roof: ['#9f514b', '#694459', '#41234b', '#2a1b38'],
+    roofDepths: [1, 4, 11, 21],
+    side: ['#9f514b', '#694459', '#41234b', '#2a1b38'],
+    sideDepths: [1, 4, 11, 21],
+    deep: '#1c1a30',
+    joint: '#694459',
+    fleck: '#fff3bb',
+  }),
+  backs,
+  ['#141226', '#1c1a30', '#251f38', '#30243d', '#573850'],
+  26,
+)
 const ink = earth({
   floor: ['#a9a2c0', '#3a3656', '#1b1a30'],
   floorDepths: [1, 3, 7],

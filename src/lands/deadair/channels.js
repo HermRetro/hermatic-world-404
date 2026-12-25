@@ -2,8 +2,9 @@ import { programmes } from './rooms/programmed.js'
 
 // Which programme is on. There is one number for the whole land: `knob` is what somebody has turned, from 1 to 4
 // and 5 for the last click, `slip` is 1 while the birds are up and the reception has slipped to the next channel.
-// `shown` is the page that follows from both, and the only thing the ground itself reads.
-export const first = { knob: 1, slip: 0, shown: 'now', turned: -9, moved: -9, foot: null }
+// `shown` is the page that follows from both, and the only thing the ground itself reads. `tuned` is how far the
+// picture behind the programme has come up while she stands, 0 to 1.
+export const first = { knob: 1, slip: 0, shown: 'now', turned: -9, moved: -9, tuned: 0, foot: null }
 /** How long a new picture takes to be written from top to bottom. */
 export const sweep = 0.35
 // A knob is not turned faster than this.
@@ -11,6 +12,9 @@ const slowest = 0.4
 // Nothing solid changes by standing still, only the picture. She counts as moving for so long after a step.
 const lingers = 0.35
 const slow = 20
+// Once the ground has gone, the far picture comes up in its place, slowly, and is let go faster.
+const settles = 0.8
+const [comes, goes] = [1.6, 0.4]
 
 const pageOf = ({ knob, slip }) => (knob === 5 ? 'fifth' : programmes[(knob - 1 + slip) % 4])
 /** The number of the channel that is really seen, for sets and for things that belong to one: 1 to 5. */
@@ -45,7 +49,7 @@ export function slip(land, w, up) {
 const inside = ({ left, top, right, bottom }, { x, y }) =>
   x > left - 32 && x < right + 32 && y > top - 64 && y < bottom + 64
 
-export function step(land, w) {
+export function step(land, w, dt) {
   const { state } = land
   const h = w.hero
   show(land, w)
@@ -56,10 +60,15 @@ export function step(land, w) {
   }
   // Whatever carries her does the walking itself: then she stands.
   if (!h.ride && Math.max(Math.abs(h.vx), Math.abs(h.vy)) > slow) state.moved = w.time
+  const up = developed(land, w) ? dt / comes : -dt / goes
+  state.tuned = Math.max(0, Math.min(1, state.tuned + up))
 }
 
 /** Whether she stands, as the picture sees it. */
 export const stands = (land, w) => w.time - land.state.moved > lingers
+
+/** Whether the ground has quite gone, so that something else can stand in its place. */
+export const developed = (land, w) => !w.reduced && w.time - land.state.moved > settles
 
 /** What a room shows while a programme is on; for `page` of things. */
 export { pageFor }

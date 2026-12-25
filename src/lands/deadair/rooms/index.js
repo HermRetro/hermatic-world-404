@@ -7,8 +7,10 @@ import { snow, standby } from './snow.js'
 const rock = [
   [1, 0],
   [1, 1],
+  [0, 1],
   [0, 2],
   [0, 3],
+  [0, 4],
   [1, 4],
 ].map((at) => ({ at, map: Array(20).fill('#'.repeat(40)) }))
 

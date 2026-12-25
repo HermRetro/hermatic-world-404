@@ -99,6 +99,49 @@ export function doorways(b, s) {
 }
 doorways.along = 2
 
+// Rods from the roof of the hall that carry the gangway of the Quiz, and the lamps under it.
+const gangway = { row: 54, cols: [64, 71, 78, 85, 92, 99] }
+export function rods(b, s) {
+  if (s.y !== yOf(gangway.row) || !gangway.cols.includes(Math.round((s.x - 8 - xOf(0)) / 16))) return
+  let up = 1
+  while (up < 20 && s.open(0, -up)) up++
+  const top = s.y - (up - 1) * 16
+  b.d(ink, s.x - 2, top - 6, 4, s.y - top + 6)
+  b.d('#6f94cf', s.x - 1, top - 6, 2, s.y - top + 6)
+  b.d('#a9c0f2', s.x - 5, s.y - 3, 10, 3)
+  // A lamp hangs halfway to the next rod, with its shade open to the stage.
+  if (s.x > xOf(98)) return
+  const [x, y] = [s.x + 56, s.y + 16]
+  b.d('#6f94cf', x - 1, y, 2, 7)
+  for (let n = 0; n < 12; n++) b.d(n > 9 ? '#fff3bb' : '#4a70b4', x - 5 - n, y + 6 + n, 10 + n * 2, 1)
+}
+rods.along = 20
+rods.across = 6
+
+// The rail over the Moon Store: from the roof, along all of its walls. Whatever is too large to be carried hangs
+// from it, and it rests in a cradle.
+const [railFrom, railTo, railRow] = [83, 117, 16]
+export function rail(b, s) {
+  const col = Math.round((s.x - 8 - xOf(0)) / 16)
+  if (s.y !== yOf(railRow) || col < railFrom || col > railTo) return
+  const y = s.y - 136
+  if (col % 6 === 1) {
+    let up = 9
+    while (up < 16 && s.open(0, -up)) up++
+    const top = s.y - (up - 1) * 16 - 6
+    for (const x of [s.x - 4, s.x + 3]) {
+      b.d(ink, x - 1, top, 3, y - top)
+      b.d('#7d7497', x, top, 1, y - top)
+    }
+  }
+  b.d(ink, s.x - 8, y - 1, 16, 7)
+  b.d('#7d7497', s.x - 8, y, 16, 5)
+  b.d('#d9d3e6', s.x - 8, y, 16, 1)
+  if (col % 2) b.d(ink, s.x, y + 2, 2, 2)
+}
+rail.along = 16
+rail.across = 1
+
 // Two doors lead out of the house of the Serial, `[column, row]` of the lintel, and four squares high.
 const doors = [
   [62, 71],

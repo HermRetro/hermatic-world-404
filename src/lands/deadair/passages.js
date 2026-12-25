@@ -5,6 +5,7 @@ import { hatch } from '../kit/parts/gates/hatch.js'
 import { big } from '../kit/parts/squares/big.js'
 import { lever } from '../kit/parts/switches/lever.js'
 import { bellpull, cage } from './parts/cage.js'
+import { cradle } from './parts/cradle.js'
 import { cover } from './parts/cover.js'
 
 const floors = [16, 28, 36, 56, 72, 96]
@@ -34,5 +35,6 @@ export const passages = [
 
   // The store, and the piece of the moon that goes from there to the shore fire.
   at(120, 15, gate({ id: 'store', when: 'carrier', tall: 4, style: 'iron' })),
-  at(85, 14, big({ art: 'deadair', when: 'rail', free: true })),
+  at(113, 15, cradle({ dx: -8 })),
+  at(85, 14, big({ art: 'deadair', when: 'rail', free: true, clears: 58 })),
 ]

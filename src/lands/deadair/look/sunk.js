@@ -43,6 +43,39 @@ export function layers(x, y) {
   return (v % 13) / 13 < 0.14 ? 0.9 : 0.25 + 0.4 * speck(n, 3, 58)
 }
 
+/** Under the calm rooms: televisions that have been forgotten in the wall, and the cables that still go to them. */
+export function backs(x, y) {
+  const [wide, tall] = [150, 104]
+  const j = Math.floor(y / tall)
+  const moved = x + (j & 1) * 70
+  const i = Math.floor(moved / wide)
+  const u = moved - i * wide - 50 - speck(i, j, 71) * 50
+  const v = y - j * tall - 50 - speck(i, j, 72) * 20
+  const [a, b] = [Math.abs(u), Math.abs(v)]
+  if (speck(i, j, 73) < 0.6) {
+    const large = speck(i, j, 74) < 0.5 ? 0 : 7
+    const [w, h] = [25 + large, 19 + large / 2]
+    if (a < w && b < h) {
+      if (a > w - 2 || b > h - 2) return 0.7
+      // The bulge of the tube, with slots for the heat, and the hole where the cable goes in.
+      if (a < 11 && b < 9) return a > 9 || b > 7 ? 0.7 : a < 2 && b < 2 ? 0.99 : 0.2
+      return b > 5 && (v & 3) === 0 ? 0.2 : 0.45
+    }
+  }
+  // Three bundles of cables, one over the other, each of a few that never quite part.
+  for (let n = 0; n < 3; n++) {
+    const middle = n * 62 + 24 * S(x * 0.012 + n * 2) + 9 * S(x * 0.037 + n)
+    const off = (((y - middle) % 186) + 186) % 186
+    const spread = 5 + 2 * S(x * 0.021 + n * 3)
+    for (let k = 0; k < 3 + n; k++) {
+      const gap = Math.abs(off - 20 - k * spread)
+      if (gap < 1) return k & 1 ? 0.6 : 0.8
+      if (gap < 2) return 0.05
+    }
+  }
+  return 0.3
+}
+
 /** Rows of chairs, seen from behind, as far as the dark goes. */
 export function seats(x, y) {
   const row = Math.floor(y / 14)

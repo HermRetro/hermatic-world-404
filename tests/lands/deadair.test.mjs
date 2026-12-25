@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/deadair/index.js'
-import { channelOf, slip, stands, tune } from '../../src/lands/deadair/channels.js'
+import { behind } from '../../src/lands/deadair/behind.js'
+import { channelOf, developed, slip, stands, tune } from '../../src/lands/deadair/channels.js'
+import { cut } from '../../src/lands/deadair/look/screen.js'
 import { calmAt } from '../../src/lands/deadair/places.js'
 import { check } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
@@ -82,6 +84,34 @@ test('She is seen to stand only after a moment, and where she came down stays to
     heights.every((y) => Math.abs(y - h.y) <= 1),
     heights.join() + ' under ' + h.y,
   )
+})
+
+test('Whoever goes on standing sees the far picture come up, and one step lets it go', () => {
+  const { w, land, run } = open('deadair', at(97, 94))
+  run('right', 40)
+  assert.ok(!developed(land, w))
+  assert.equal(land.state.tuned, 0)
+  run('', 60)
+  assert.ok(stands(land, w) && !developed(land, w), 'the ground goes first')
+  run('', 340)
+  assert.ok(developed(land, w))
+  assert.equal(land.state.tuned, 1)
+  run('left', 60)
+  assert.ok(!developed(land, w))
+  assert.equal(land.state.tuned, 0)
+})
+
+test('Nothing behind a programme is painted so light that the snow would take it for ground', () => {
+  const light = (hex) =>
+    [0.299, 0.587, 0.114].reduce((sum, part, i) => {
+      return sum + (part * parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16)) / 255
+    }, 0)
+  for (const { name, art } of behind.layers) {
+    const inks = new Set([art.over, art.under].filter(Boolean))
+    const d = (ink) => inks.add(ink)
+    for (const _ of art.paint({ d, disk: d, line: d }));
+    for (const ink of inks) assert.ok(light(ink) < cut, name + ' ' + ink)
+  }
 })
 
 test('The hatch holds her until there are two, and then lets her down to the hidden room', () => {

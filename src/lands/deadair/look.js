@@ -1,5 +1,16 @@
 import { emit } from '../../lighting/lights.js'
-import { aerials, boards, doorposts, doorways, grown, stairs, stars } from './look/fixtures.js'
+import {
+  aerials,
+  boards,
+  doorposts,
+  doorways,
+  grown,
+  rail,
+  rods,
+  stairs,
+  stars,
+} from './look/fixtures.js'
+import { develop } from './look/develop.js'
 import { materials } from './look/materials.js'
 import { numeral, step } from './look/numerals.js'
 import { noise } from './look/screen.js'
@@ -11,6 +22,7 @@ const lamps = [4, 22, 40, 64, 84].map((row) => [xOf(140), yOf(row)])
 
 function life(ctx, scene) {
   const { ox, oy, W, H, w } = scene
+  develop(ctx, scene)
   for (const [x, y] of lamps) {
     if (x < ox - 90 || x > ox + W + 90 || y < oy - 90 || y > oy + H + 90) continue
     ctx.fillStyle = '#c57351'
@@ -24,7 +36,7 @@ function life(ctx, scene) {
   numeral(ctx, scene)
 }
 
-const passes = [boards, grown, aerials, doorways]
+const passes = [boards, grown, aerials, doorways, rail]
 
 export const look = {
   materials,
@@ -32,6 +44,7 @@ export const look = {
   passes,
   pages: {
     serial: { back: papered, passes: [stairs, ...passes.slice(1), doorposts] },
+    quiz: { passes: [...passes, rods] },
     fifth: { passes: [stars, ...passes.slice(1)] },
   },
   air: false,

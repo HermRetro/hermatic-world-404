@@ -35,12 +35,13 @@ const long = 2
 export function step(ctx, { w, land }) {
   const { foot } = land.state
   if (!foot || w.on(land, 'colour')) return
-  const left = 1 - (w.time - foot.at) / long
-  if (left <= 0) return
-  // It goes from both ends, a square of four pixels at a time.
-  const half = Math.ceil((foot.heights.length / 2) * Math.min(1, left * 2.5))
+  const left = Math.max(0, 1 - (w.time - foot.at) / long)
+  const still = stands(land, w)
+  // It goes from both ends, a square of four pixels at a time. As much as she stands on stays, so that one sees
+  // she is standing.
+  const half = Math.max(still ? 3 : 0, Math.ceil((foot.heights.length / 2) * Math.min(1, left * 2.5)))
   const middle = foot.heights.length / 2
-  ctx.fillStyle = stands(land, w) ? '#b3c1ea' : '#7f8fbf'
+  ctx.fillStyle = still ? '#b3c1ea' : '#7f8fbf'
   for (const [i, y] of foot.heights.entries())
     if (y !== null && Math.abs(i + 0.5 - middle) < half) ctx.fillRect(foot.x + i * 4, y, 4, 1)
 }

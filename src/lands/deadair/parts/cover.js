@@ -1,4 +1,7 @@
+import { calmAt } from '../places.js'
+
 const rock = '#5c6991'
+const cellar = '#1c1a30'
 const edge = '#fff8e0'
 /** @type {[number, number, string][]} The tones of the rock under a floor, from its upper edge down. */
 const crust = [
@@ -20,7 +23,11 @@ export const cover = ({ cols, rows, shaft, when, ...more }) => ({
       // Wider than the room, because its edge is drawn on the squares around it.
       const [left, wide] = [it.x - it.w / 2 - 18, it.w + 36]
       const floor = it.y - it.h - shaft * 16
-      d(rock, left, floor, wide, it.y - floor + 28)
+      d(rock, left, floor, wide, it.y - floor)
+      // Below its floor the snow frays out into the dark rock, a small square at a time.
+      for (let y = it.y - 4; y < it.y + 28; y += 8)
+        for (let x = left & ~7; x < left + wide; x += 8)
+          d(calmAt(x + 4, y + 4) ? cellar : rock, x, y, 8, 8)
       for (const [from, tall, tone] of crust) d(tone, left, floor + from, wide, tall)
       d(edge, left, floor, wide, 1)
       for (const u of [-33, 0]) d(edge, it.x + u, floor + 1, 1, 9)

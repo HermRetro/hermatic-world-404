@@ -23,11 +23,18 @@ const grains = [
     ground: ['#212f6c', '#5a74bd'],
     edge: '#a9c0f2',
   },
-  { grain: 2, air: ['#0b0f24', '#11172f'], ground: ['#1d2548', '#4a5a88'], edge: '#8d9cc4' },
+  { grain: 2, air: ['#070a1a', '#44527e'], ground: ['#1d2548', '#4a5a88'], edge: '#8d9cc4' },
 ]
 
 const near = ({ ox, oy, W, H }, { x, y, r }) =>
   x + r > ox && x - r < ox + W && y + r > oy && y - r < oy + H
+
+/** Whatever says `clears` makes a circle without snow round its middle: sets, lamps, tones. */
+export const circles = (scene) =>
+  scene.w.awake
+    .filter((it) => it.land === scene.land && it.clears && scene.w.here(it, false))
+    .map((it) => ({ x: it.x, y: it.y - it.h / 2, r: it.clears }))
+    .filter((one) => near(scene, one))
 
 export function noise(scene) {
   const { land, w } = scene
@@ -36,11 +43,6 @@ export function noise(scene) {
   const { hero } = w
   const away = (v) => (Math.abs(v) > 20 ? -Math.sign(v) * drifts : 0)
   const still = stands(land, w)
-  // Whatever says `clears` makes a circle without snow round its middle: sets, lamps, tones.
-  const lamps = w.awake
-    .filter((it) => it.land === land && it.clears && w.here(it, false))
-    .map((it) => ({ x: it.x, y: it.y - it.h / 2, r: it.clears }))
-    .filter((one) => near(scene, one))
   return [
     snow({
       ...grains[channelOf(state) - 1],
@@ -49,9 +51,10 @@ export function noise(scene) {
       shade: 1,
       fray,
       hush: still,
+      stays: state.tuned,
       drift: still ? [0, 0] : [away(hero.vx), away(hero.vy)],
       written: w.reduced ? 1 : Math.min(1, (w.time - state.turned) / sweep),
-      clear: [...calm, ...lamps],
+      clear: [...calm, ...circles(scene)],
     }),
   ]
 }

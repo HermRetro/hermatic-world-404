@@ -28,9 +28,9 @@ export default withBackdrop(
     },
     page: (x, y, w, land) => land.state.shown,
     start: moon,
-    step(land, w) {
+    step(land, w, dt) {
       moon(land, w)
-      step(land, w)
+      step(land, w, dt)
       footprint(land, w)
     },
   },
