@@ -139,6 +139,7 @@ export function fill(it, w, face) {
 const cut = {
   hole: true,
   layer: -4,
+  mark: (it, w) => (it.filled || !w.meets(it) ? null : 'left'),
   start(it, w) {
     it.at = -99
     if (it.art) {

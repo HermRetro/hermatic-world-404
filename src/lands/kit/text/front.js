@@ -13,6 +13,6 @@ export function words(ctx, w, view, t) {
 /** What is being read or said right now as plain text, for whoever does not see the picture. */
 export function spoken(w) {
   if (w.paper) return told(w.paper)
-  if (w.line) return heard(w.line)
+  if (w.line && !w.line.murmur) return heard(w.line)
   return w.beside && w.beside.until > w.time ? w.beside.text : ''
 }

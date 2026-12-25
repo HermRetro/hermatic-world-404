@@ -21,6 +21,7 @@ const locked = (it, w) => !w.meets(it) || !opened(w, entry(it, w))
 
 const kind = {
   net: 'coach',
+  mark: () => 'stop',
   layer: -2,
   reach: 14,
   box: boardsOf,

@@ -141,15 +141,23 @@ export function action(g) {
   return label ?? (g.wild ? lands().prompt(g) : null)
 }
 
-/** Which of Up and Down she has a use for beside E, for whoever plays with fingers. */
+/**
+ * Which of Up and Down she has a use for beside E, for whoever plays with fingers. Off the old road, or with
+ * something in her hands, she may need any key at any moment: that is `all`.
+ */
 export function pads(g) {
   const { hero: h, wild, away, room } = g
-  if (away) return { up: away.zone.id === 'drowned', down: false }
-  if (room) return { up: false, down: false }
-  const busy = !!wild && (wild.gear.full() || wild.gear.has('umbrella') || !!h.hold)
+  if (away) return { up: away.zone.id === 'drowned', down: false, all: false }
+  if (room) return { up: false, down: false, all: false }
+  const all = !!g.land || !!wild?.gear.full() || !!(h.looking || h.hold || h.ride)
+  const climbs = !!(nearbyAccess(h) && h.ground.ascent)
   // At an old door or device E does all that Down could.
-  const door = !g.land && outdoorAction(g, { use: true })
-  return { up: !!g.land || busy || !!(nearbyAccess(h) && h.ground.ascent), down: !!wild && !door }
+  const door = !all && outdoorAction(g, { use: true })
+  return {
+    up: all || climbs || !!wild?.gear.has('umbrella') || !!lands()?.canWait(g),
+    down: !!wild && !door,
+    all,
+  }
 }
 
 // Resolve the prompt and its effect together. Directional controls can still

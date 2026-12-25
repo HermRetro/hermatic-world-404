@@ -133,13 +133,53 @@
       </header>
       <h1 id="message" aria-live="polite">Level not found</h1>
       <div id="area" aria-live="polite"></div>
+      <p id="words" class="unseen" role="status"></p>
 
       <dialog id="journal" aria-labelledby="heading">
         <h2 id="heading"></h2>
-        <div id="location"></div>
-        <canvas id="chart" width="720" height="192" role="img" aria-label="Discovered trails"></canvas>
+        <div id="location" aria-live="polite"></div>
+        <div id="inside">
+          <div id="sheet">
+            <canvas
+              id="chart"
+              width="720"
+              height="192"
+              role="img"
+              aria-label="Discovered trails"
+            ></canvas>
+            <div id="lenses" hidden>
+              <button id="nearer" aria-label="Closer" title="Closer (+)">
+                <svg viewBox="0 0 12 12"><path d="M5 1h2v4h4v2H7v4H5V7H1V5h4z" /></svg>
+              </button>
+              <button id="farther" aria-label="Farther" title="Farther (-)">
+                <svg viewBox="0 0 12 12"><path d="M1 5h10v2H1z" /></svg>
+              </button>
+              <button id="here" aria-label="Where she is" title="Where she is (Home)">
+                <svg viewBox="0 0 12 12"><path d="M1 3h10v2h-1v1H9v1H8v1H7v1H5V8H4V7H3V6H2V5H1z" /></svg>
+              </button>
+            </div>
+          </div>
+          <div id="shelf" role="toolbar" aria-label="Shelf" hidden></div>
+        </div>
         <div id="stats"></div>
         <div id="choices"><button id="resume">Continue</button><button id="again">New game</button></div>
+        <div id="leaves" hidden>
+          <canvas id="paper" aria-hidden="true"></canvas>
+          <p id="told" class="unseen" aria-live="polite"></p>
+          <button id="back" aria-label="Turn back" title="Turn back (A)">
+            <svg viewBox="0 0 12 12"><path d="M8 1v10H7v-1H6V9H5V8H4V7H3V5h1V4h1V3h1V2h1V1z" /></svg>
+          </button>
+          <button id="turn" aria-label="Turn" title="Turn (D)">
+            <svg viewBox="0 0 12 12"><path d="M4 1v10h1v-1h1V9h1V8h1V7h1V5H8V4H7V3H6V2H5V1z" /></svg>
+          </button>
+          <button id="away" aria-label="Put away" title="Put away (Esc)">
+            <svg viewBox="0 0 12 12">
+              <path
+                d="M2 1h2v1h1v1h2V2h1V1h2v2H9v1H8v1H7v2h1v1h1v1h1v2H8v-1H7V9H5v1H4v1H2V9h1V8h1V7h1V5H4V4H3V3H2z"
+              />
+            </svg>
+          </button>
+        </div>
       </dialog>
       <div class="pad climb">
         <button
@@ -175,7 +215,12 @@
           <svg aria-hidden="true" viewBox="0 0 12 12">
             <path d="M5 1h2v2H5v2h7v2H5v2h2v2H5V9H3V7H1V5h2V3h2Z" /></svg
           ><span>S</span></button
-        ><button data-key="jump" aria-label="Space to jump" aria-keyshortcuts="Space" title="Jump (Space)">
+        ><button
+          data-key="jump"
+          aria-label="Space to jump"
+          aria-keyshortcuts="Space"
+          title="Jump (Space)"
+        >
           <svg aria-hidden="true" viewBox="0 0 12 12">
             <path d="M5 1h2v2H5v2h7v2H5v2h2v2H5V9H3V7H1V5h2V3h2Z" /></svg
           ><span>Space</span>

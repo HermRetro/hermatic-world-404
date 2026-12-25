@@ -1,6 +1,6 @@
 import { ink, cream } from '../../../../art/brush.js'
 import { looks } from '../machinery.js'
-import { butterfly, follow, owns, recall } from './hand.js'
+import { butterfly, follow, owns, recall, unsolved } from './hand.js'
 
 const R = Math.round
 const winding = 0.9
@@ -45,6 +45,7 @@ const keyholes = {
   always: true,
   reach: 15,
   layer: 3,
+  mark: (it, w) => unsolved(it, w, 'item:key'),
   start(it, w) {
     recall(it, w)
     it.host = null

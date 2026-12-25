@@ -5,7 +5,6 @@ import { advance, newGame } from '../../../src/game/index.js'
 import { loadProgress, recordEvent, saveProgress, saveUnseen } from '../../../src/game/progress.js'
 import { fires } from '../../../src/lands/fires.js'
 import { pack, unpack } from '../../../src/lands/kit/world/kept.js'
-import { papers, papersOf } from '../../../src/lands/papers.js'
 import { lands as built, landNamed, landsNear, places } from '../../../src/lands/places.js'
 import { sceneGate } from '../../../src/stream/gate.js'
 import { patience } from '../../../src/stream/patience.js'
@@ -334,28 +333,4 @@ test('While the picture waits, a failed land is fetched again by itself', async 
   await settled()
   assert.equal(calls, 4)
   assert.equal(scene.dataset.stream, undefined)
-})
-
-test('Her book can name papers whose land is not here', () => {
-  assert.equal(papers.length, new Set(papers.map((one) => one.id)).size)
-  const last = { nell: 10, cal: 8, kit: 8, crayon: 8, visitors: 10 }
-  for (const [book, count] of Object.entries(last))
-    assert.deepEqual(
-      papers
-        .filter((one) => one.book === book)
-        .map((one) => one.n)
-        .sort((a, b) => a - b),
-      Array.from({ length: count }, (_, i) => i + 1),
-      book,
-    )
-  for (const { land } of papers) assert.ok(landNamed(land))
-  const w = { found: new Set(['gear:cable', 'page:cal-7', 'page:sol-1', 'page:who']) }
-  assert.deepEqual(
-    papersOf(w).map((one) => [one.id, one.land, one.n]),
-    [
-      ['cal-7', 'overflow', 7],
-      ['sol-1', 'deadair', null],
-      ['who', null, null],
-    ],
-  )
 })

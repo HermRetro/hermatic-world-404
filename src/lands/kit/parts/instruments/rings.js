@@ -1,7 +1,7 @@
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
 import { ink, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
-import { follow, inHand, owns, recall, takeOut } from './hand.js'
+import { follow, inHand, owns, recall, takeOut, unsolved } from './hand.js'
 import { singers } from './singers.js'
 
 const R = Math.round
@@ -29,6 +29,7 @@ const ringed = {
   always: true,
   reach: 22,
   layer: -1,
+  mark: (it, w) => unsolved(it, w, 'item:fork'),
   start(it, w) {
     recall(it, w)
     it.open = it.done

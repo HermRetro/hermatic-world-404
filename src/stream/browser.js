@@ -20,8 +20,9 @@ const catalog = {
   highlands: () => import('../frontier/art/highlands.js'),
   rooms: () => import('../interiors/render.js'),
   lands: () => import('./country.js'),
-  burrows: () => import('../lands/burrows/index.js'),
+  satchel: () => import('../lands/satchel.js'),
   books: () => import('../lands/books/index.js'),
+  burrows: () => import('../lands/burrows/index.js'),
 }
 const warmed = patience()
 // What fails in the background is asked for again after a while. A required failure
@@ -52,6 +53,13 @@ export function gather(report) {
   )
 }
 export const requestJournal = () => stream.require(['voyage'])
+/** What her map and her shelf are made of, and the packs named. Hears of each as it arrives. */
+export const requestSatchel = (ids, arrived) =>
+  Promise.allSettled(
+    ['lands', 'satchel', ...ids]
+      .filter((id) => Object.hasOwn(catalog, id) && !pack(id))
+      .map((id) => stream.require([id]).then(arrived)),
+  )
 function approach(id) {
   if (warmed.has(id)) return
   warmed.add(id)

@@ -41,6 +41,9 @@ const pictures = {
 /** Whether she has found one of these: `'item:key'`, `['item:lens', 'thumbnail/lent']`. */
 export const owns = (w, it, names) => [names].flat().some((name) => w.on(it.land, name))
 
+/** Whether her map keeps it: until it is done for good, or as long as she has nothing yet that would help. */
+export const unsolved = (it, w, names) => (it.done || (!it.keep && owns(w, it, names)) ? null : 'left')
+
 /** Takes an instrument out for some seconds: `fork`, `lens` or `ink`. The key is seen in its hole. */
 export function takeOut(it, w, name, seconds = 0.7) {
   it.shows = { name, until: w.time + seconds }

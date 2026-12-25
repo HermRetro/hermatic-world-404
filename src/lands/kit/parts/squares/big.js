@@ -94,6 +94,7 @@ const heavy = {
     return { left: R(it.x) - 40, right: R(it.x) + 40, top: R(it.y) - large, bottom: R(it.y) }
   },
 
+  mark: (it) => (it.trip || it.done ? null : 'left'),
   prompt: (it) => (it.trip || it.done ? null : 'Sit on it'),
   wants: (it, w) => heavy.prompt(it),
   use(it, w, h) {

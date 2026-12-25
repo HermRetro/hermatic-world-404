@@ -93,6 +93,7 @@ const outlined = {
   always: true,
   reach: 34,
   layer: 3,
+  mark: (it) => (it.mouth && !it.real ? 'left' : null),
   start(it, w) {
     it.host = it.shows = it.leak = it.blot = it.turn = null
     it.home = { x: it.homeX, y: it.homeY }

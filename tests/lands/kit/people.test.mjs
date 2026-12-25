@@ -8,6 +8,8 @@ import { looks } from '../../../src/lands/kit/parts/folk/index.js'
 import { poseOf } from '../../../src/lands/kit/parts/folk/attitude.js'
 import { jobs } from '../../../src/lands/kit/parts/folk/jobs.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { spoken } from '../../../src/lands/kit/text/front.js'
+import '../../../src/lands/books/index.js'
 
 const [left, top] = bench.at
 const at = (col, floor = 0, row = 15) => ({
@@ -306,6 +308,25 @@ test('A letter is held out, opened, read and put away, and then it is so everywh
   run('', 5)
   assert.ok(w.kept(thing('letter-fen')))
   assert.equal(w.target(h).label, 'Talk')
+})
+
+test('What hangs on the wall can be read by her too, and what flew away cannot', () => {
+  const paper = (stays) => letterFor({ who: 'fen', stays }).open
+  assert.deepEqual(['pinned', 'open', 'framed', 'plane', 'none'].map(paper), [
+    true,
+    true,
+    true,
+    false,
+    false,
+  ])
+  const game = open(bench, { ...at(5, 1), found: letter('fen') })
+  const { w, thing } = game
+  const place = thing('letter-fen')
+  assert.equal(place.kind.prompt(place, w), null)
+  w.keep(place)
+  assert.equal(place.kind.prompt(place, w), 'Read')
+  assert.equal(place.kind.use(place, w), 'read')
+  assert.match(spoken(w), /freight train/)
 })
 
 test('She goes in the middle of it: the letter is still hers, and the thanks wait', () => {

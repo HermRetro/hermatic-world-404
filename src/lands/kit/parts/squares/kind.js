@@ -72,6 +72,7 @@ export const kind = {
   square: true,
   returns: true,
   reach: 12,
+  mark: (it, w) => (it.trusts || it.mode === 'home' || w.carried === it ? null : 'left'),
   // The key stands above her head, not before her face.
   sign: { y: -22 },
 

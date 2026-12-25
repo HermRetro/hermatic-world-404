@@ -62,6 +62,7 @@ function rim(b, art, x, y) {
 const cut = {
   hole: true,
   layer: -4,
+  mark: (it) => (it.filled ? null : 'left'),
   start: (it, w) => Object.assign(it, { at: -99, filled: w.on(it.land, it.sets) }),
   step(it, w) {
     if (it.filled || !w.on(it.land, it.sets)) return

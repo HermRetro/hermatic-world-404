@@ -38,6 +38,7 @@ function tunnel(it, w) {
 
 const kind = {
   net: 'moles',
+  mark: () => 'stop',
   layer: -2,
   reach: 30,
   sign: { x: 0, y: -14 },

@@ -65,6 +65,7 @@ const lensRings = {
   always: true,
   reach: 16,
   layer: -1,
+  mark: (it) => (it.glass ? null : 'left'),
   start(it, w) {
     it.host = it.shows = null
     it.glass = !!it.keepGlass && w.kept(it)

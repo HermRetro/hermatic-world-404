@@ -30,6 +30,7 @@ function flag(b, x, y, way, w, still) {
 
 const kind = {
   net: 'balloon',
+  mark: () => 'stop',
   layer: -2,
   reach: 12,
   start(it) {

@@ -78,6 +78,7 @@ const lid = sheet(half, 10, (b) => {
 })
 
 const kind = {
+  mark: (it) => (it.open ? null : 'left'),
   start(it, w) {
     it.open = false
     it.held = it.apart = it.apartV = 0

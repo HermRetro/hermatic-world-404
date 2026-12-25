@@ -116,6 +116,7 @@ function rails(b, x, from, to, style) {
 const gateKind = {
   returns: true,
   layer: -1,
+  mark: (it) => (it.open < it.full / 2 ? 'left' : null),
   start(it, w) {
     it.goal = w.meets(it)
     it.open = it.goal ? it.full : 0

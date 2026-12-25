@@ -18,21 +18,29 @@ import {
   coinX,
   coinY,
 } from '../trails/atlas.js'
+import { pack } from '../stream/library.js'
 import { percent, visibleCoin } from '../game/index.js'
 import { $ } from './elements.js'
 import { wandered, worldChart } from './world-chart.js'
 import { pixels } from '@hermretro/hermatic-engine/core/pixels'
 
-export function chart(g) {
+/**
+ * The old road, the voyage or, once she has been further, the map of everywhere. That one may still be on
+ * its way: its place stays empty while anybody is `waiting` for it.
+ */
+export function chart(g, waiting = true) {
   const cv = $('#chart')
-  const wide = !g.away && wandered(g)
+  const here = !!pack('satchel')
+  const wide = !g.away && wandered(g) && (here || waiting)
   cv.classList.toggle('world', wide)
+  if (cv.isConnected) lay(cv, wide, wide && here)
   if (wide) {
-    const place = worldChart(g)
     tally(g)
+    const place = here && worldChart(g)
     if (place) $('#location').textContent = place
     return
   }
+  cv.width = 720
   cv.height = 192
   if (g.away) return chartRoutes(g, cv, $('#stats'), $('#location'))
   const ctx = cv.getContext('2d'),
@@ -138,6 +146,17 @@ export function chart(g) {
     regions[g.region].name + ', ' + g.coins.size + ' coins, ' + g.carts.size + ' cartridges',
   )
   tally(g)
+}
+
+// Only the large map can be moved, and only then it is a stop for the Tab key.
+function lay(cv, wide, drawn) {
+  cv.dataset.drawn = drawn ? 'yes' : ''
+  $('#lenses').hidden = !drawn
+  cv.setAttribute('role', drawn ? 'application' : 'img')
+  cv.setAttribute('aria-label', wide ? 'Map of everywhere she has been' : 'Discovered trails')
+  if (drawn) cv.tabIndex = 0
+  else cv.removeAttribute('tabindex')
+  if (wide && !drawn) cv.width = cv.height = 1
 }
 
 function tally(g) {

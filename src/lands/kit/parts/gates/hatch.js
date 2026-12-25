@@ -31,6 +31,7 @@ const flap = shelf((long, style, side) => {
 
 const hatchKind = {
   returns: true,
+  mark: (it) => (it.open ? null : 'left'),
   start(it, w) {
     it.open = w.meets(it)
     it.drop = it.open ? 1 : 0

@@ -1,4 +1,5 @@
 import { cream, ink, peach } from '../../../../art/brush.js'
+import { paperOf, wantBooks } from '../../text/pages.js'
 import { beatOf } from './beats.js'
 import { stays } from './stays.js'
 import { give, tell } from './talk.js'
@@ -105,7 +106,7 @@ export function inHand(it, b, w) {
   else parcel.shows?.(b, x, y + 3)
 }
 
-// The place where it ends up.
+// The place where it ends up. Whatever lies there open can be read by her as well.
 const place = {
   layer: -1,
   reach: 16,
@@ -113,14 +114,22 @@ const place = {
     it.unsaved = false
   },
   step(it, w) {
+    if (it.open && w.kept(it) && !paperOf(it.needs)) wantBooks(w)
     if (!it.unsaved || w.event) return
     it.unsaved = false
     w.event = 'found'
   },
   // Where nobody takes it there is a sock, a slot or a drawer.
-  prompt: (it, w) => (!it.by && waits(it, w) ? it.asks : null),
+  prompt(it, w) {
+    if (it.open && w.kept(it)) return paperOf(it.needs) ? 'Read' : null
+    return !it.by && waits(it, w) ? it.asks : null
+  },
   wants: (it, w) => place.prompt(it, w),
   use(it, w) {
+    if (w.kept(it)) {
+      w.read(paperOf(it.needs))
+      return 'read'
+    }
     w.noise('paper', it.x, it.y - it.up)
     finish(it, w, it)
     it.unsaved = false
@@ -156,7 +165,8 @@ function parcelOf({ id, by, stays: look, says, ...more }) {
  * - `by` who takes it, by the id of a `person` in this land: usually the same name, a list when either of two
  *   may, `null` when nobody is there and E on the place itself posts it (`asks`, the word for that)
  * - `stays` how it lies there: 'pinned', 'folded', 'open', 'framed', 'plane', 'boat', 'none' or
- *   `(b, x, y, w, t) => …`; `up` how many pixels over the ground
+ *   `(b, x, y, w, t) => …`; `up` how many pixels over the ground. She can read it there, unless it is put
+ *   away, flies or floats; `open` says otherwise
  * - `says` a beat for afterwards, told at once and still new later if she had gone; `mumbles` what is mumbled
  * - `reward` the name of a tool, a name with a colon, a paper or a thing; `then(w, person)`
  * - `wears` what it puts on them, `reads` seconds, `when` a signal before which it is not asked for
@@ -164,6 +174,7 @@ function parcelOf({ id, by, stays: look, says, ...more }) {
  */
 export function letterFor({ who, by = who, stays = 'pinned', asks = 'Post', ...more }) {
   return parcelOf({
+    open: !['none', 'plane', 'boat'].includes(stays),
     id: 'letter-' + who,
     by,
     stays,
