@@ -27,7 +27,8 @@ export function ring(land, w) {
       ? steps.findIndex(([c, r]) => c === col && r === row)
       : -1
   if (n >= 0) {
-    if (stair.on !== n) w.noise('glass-note', h.x, h.y, { note: (steps.length - n) % 10, volume: 0.6 })
+    if (stair.on !== n)
+      w.noise('glass-note', h.x, h.y, { note: ((steps.length - n) % 10) - 5, volume: 0.6 })
     stair.lit.set(n, w.time)
   }
   // In the air she is still on her way from the last one.

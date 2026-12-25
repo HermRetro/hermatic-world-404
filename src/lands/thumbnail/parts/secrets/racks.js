@@ -107,7 +107,7 @@ const kind = {
 
 function strike(it, w) {
   it.struck = w.time
-  w.play(it, it.height - 1, { name: 'glass-note', color: '#99e3ca' })
+  w.play(it, it.height - 6, { name: 'glass-note', color: '#99e3ca' })
 }
 
 function chord(it, w) {
@@ -142,7 +142,7 @@ export const behindTheWall = (options) => ({
       if (it.wait > 0) return
       it.turn = ((it.turn ?? 0) + 1) % 3
       it.wait = it.turn ? 0.5 : 3.2
-      w.noise('glass-note', it.x, it.y - 12, { note: [7, 4, 9][it.turn], volume: 0.5, quiet: true })
+      w.noise('glass-note', it.x, it.y - 12, { note: [2, -1, 4][it.turn], volume: 0.5, quiet: true })
       ring(w, it.land, it.x, it.y - 14, { from: 2, to: 13, lasts: 1.2, color: '#99e3ca' })
     },
   },
