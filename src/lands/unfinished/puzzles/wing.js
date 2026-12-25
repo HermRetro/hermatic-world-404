@@ -12,7 +12,7 @@ import { prints } from '../texts.js'
 export const wing = [
   at(26, 25, hole({ art: 'edge-3' })),
 
-  at(86, 5, chair()),
+  at(86, 5, { ...chair(), id: 'nest-chair' }),
   at(90, 0, cord({ id: 'nest-string', sets: 'blind', seconds: 9, long: 3 })),
   at(
     96,

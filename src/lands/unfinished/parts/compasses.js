@@ -29,7 +29,7 @@ const kind = {
   always: true,
   layer: 0,
   first: () => -30,
-  start(it, w) {
+  start(it) {
     const { homeX: x, homeY: y } = it
     it.feet = [
       [x - wide / 2, y],
@@ -40,15 +40,19 @@ const kind = {
     it.lean = 0
     it.centre = it.usual
     it.x = x
-    const { fills, pots } = it.land.kept
-    const circle = some(it, it.circle)
-    circle.gone =
-      !fills.some((one) => one.startsWith(it.circle + '<')) && !pots.includes('@' + it.circle)
-    it.was = !circle.gone && w.kept(it)
+    it.blank = true
   },
   step(it, w, dt) {
     const circle = some(it, it.circle)
     const moon = some(it, it.moon)
+    if (it.blank) {
+      // Only what had ink, or a pot on it, is remembered.
+      const { fills, pots } = it.land.kept
+      const filled = fills.some((one) => one.startsWith(it.circle + '<'))
+      circle.gone = !filled && !pots.includes('@' + it.circle)
+      it.was = filled && w.kept(it)
+      it.blank = false
+    }
     keepMoon(it, circle, moon)
     if (circle.real && !it.was) done(w, it, { x: it.centre[0], y: it.centre[1] - 24 })
     it.was = circle.real

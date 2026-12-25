@@ -331,6 +331,7 @@ export const unborn = ({ of, dog, ...more }) =>
     lines: sides[0].lines,
     ring: nose,
     reach: 26,
+    last: true,
     becomes: {
       paint(it, b) {
         if (!it.real) show(b, it.x, it.y, { dir: it.dir, legs: 0 })

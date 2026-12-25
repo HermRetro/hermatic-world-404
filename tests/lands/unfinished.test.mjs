@@ -6,6 +6,7 @@ import { lift } from '../../src/lands/unfinished/parts/ink.js'
 import { potsOf } from '../../src/lands/unfinished/parts/pot.js'
 import { check, report } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
+import { load } from '../../tools/lands/read.mjs'
 
 // Columns and rows of the land, as in its plan. A row here is that of a floor.
 const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row })
@@ -47,25 +48,32 @@ function pourHere(game) {
   game.run('', 200)
 }
 
-// Until its puzzles are there, three signals have nobody who sets them: the pin of the great square, and the two
-// lines in pencil that the eraser rubs out.
-const later = ['pin', 'lid', 'foot']
-
-test('Its maps have no faults but the signals its puzzles will set', () => {
-  const left = report(check(def).filter((one) => one.grave)).filter(
-    (text) =>
-      !later.some((name) => text.includes(`signal ${name},`)) &&
-      // In the west lies the Edge, which this test does not know.
-      !/room 0,\d.* open at the left/.test(text),
+test('Its maps have no faults, and whatever waits for a signal gets it', async () => {
+  const { source } = await load('unfinished')
+  const left = report(check(def, { source }).filter((one) => one.grave)).filter(
+    // In the west lies the Edge, which this test does not know.
+    (text) => !/room 0,\d.* open at the left/.test(text),
   )
   assert.deepEqual(left, [])
 })
 
+// What stands behind a drawing and is reached with ink, puzzle by puzzle in the files beside this one.
+const behindInk = [
+  ...['big', 'pin', 'kitchen-steps', 'loft', 'desk', 'version-3', 'string'],
+  ...['bird', 'bird-ride', 'hole-edge-3', 'plane', 'nest-string', 'nest-chair', 'blind'],
+  ...['pot-3', 'draught', 'pot-4', 'flap-cord', 'daylight', '167,47', 'heap', 'odd:unfinished'],
+  ...['mouse', 'jugs', 'folded'],
+]
+const never = ['big', 'loft', 'pot-3', 'pot-4']
+
 test('Without ink she walks from the Edge to the last line and back, and is caught nowhere', () => {
   const { missed, lost } = explore(def, { from: at2(1, 52) })
-  // The plane and the bird are above the cliff, the pots 3 and 4 behind a bookcase and in the cellar, and the
-  // loft is only there once both towers are.
-  assert.deepEqual(names(missed), ['big', 'bird-ride', 'flap-cord', 'loft', 'plane', 'pot-3', 'pot-4'])
+  const list = names(missed)
+  assert.deepEqual(
+    list.filter((name) => !behindInk.includes(name)),
+    [],
+  )
+  for (const name of [...never, 'bird', 'plane']) assert.ok(list.includes(name), name)
   assert.deepEqual(
     lost.map((one) => where(one)),
     [],
@@ -79,8 +87,7 @@ function at2(col, row) {
 test('Who glides in above comes to everything as well, and the plane is there for the way back', () => {
   for (const gear of [[], ['umbrella'], ['cable'], ['handheld'], ['umbrella', 'cable', 'handheld']]) {
     const { missed, lost } = explore(def, { from: at2(10, 34), gear })
-    for (const name of names(missed))
-      assert.ok(['big', 'flap-cord', 'loft', 'pot-3', 'pot-4'].includes(name), gear + ': ' + name)
+    for (const name of names(missed)) assert.ok(behindInk.includes(name), gear + ': ' + name)
     assert.deepEqual(
       lost.map((one) => where(one)),
       [],
@@ -238,7 +245,7 @@ test('On the bird she flies up to the Nest, and a step beside it the ink comes b
 })
 
 test('The roller lets everything go, and what she has found stands on the shelf', () => {
-  const game = start(161, 36, { pots: [2] })
+  const game = start(163, 36, { pots: [2] })
   const { h, w, run, land } = game
   pourHere(game)
   assert.ok(real(game, 'manhole'))
@@ -267,7 +274,7 @@ test('What had ink has it after loading, and nobody falls while it is being reme
   assert.ok(!w.plane.filled(at(164, 37).x, at(164, 37).y, at(164, 37).y + 4), 'the hole is open')
   assert.equal(total(game), 4)
   assert.equal(land.kept.fills.length, 2)
-  Object.assign(h, at(161, 36))
+  Object.assign(h, at(163, 36))
   run('', 10)
   run('use', 1)
   run('', 200)

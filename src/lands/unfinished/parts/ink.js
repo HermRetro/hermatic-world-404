@@ -122,11 +122,15 @@ const kind = {
   ...outlined,
   reach: 40,
   // Where a ride stands on its own ring she gets on, and from a step beside it the ink is taken back.
-  first: (it, w) => (!it.real || !it.along.length ? 0 : Math.abs(w.hero.x - it.x) < 14 ? -60 : 60),
+  // What goes about with her comes after everything that has a place of its own.
+  first: (it, w) => {
+    if (it.last) return -40
+    return !it.real || !it.along.length ? 0 : Math.abs(w.hero.x - it.x) < 14 ? -60 : 60
+  },
   start(it, w) {
     outlined.start(it, w)
     it.cup = { kind: cup, land: it.land, ring: it, has: null }
-    it.fresh = true
+    it.blank = true
     // What was filled is there from the first moment, before anybody can fall through it.
     const { fills } = it.land.kept
     it.real = fills.some((one) => one.startsWith(it.name + '<'))
@@ -171,8 +175,8 @@ const kind = {
     return 'operate'
   },
   step(it, w) {
-    if (it.fresh) {
-      it.fresh = false
+    if (it.blank) {
+      it.blank = false
       recall(it, w)
     }
     // The tape running back has taken the pot off again.
@@ -192,6 +196,7 @@ const kind = {
  * An outline of this land: options as for `outline` of the kit, and
  * - `opens` `{ at: [col, row], hole, whole }` squares that are cut out of the ground while it is real
  * - `along` names of things that are only there while it is real
+ * - `last` it answers only where nothing else does
  * - `not` the outline that cannot be real at the same time, unless the same ink has filled both
  */
 export const inked = ({ along = [], opens = null, not = null, ...more }) => ({

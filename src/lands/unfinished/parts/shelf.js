@@ -36,10 +36,10 @@ function setOut(it, w) {
 const kind = {
   always: true,
   layer: -2,
-  start: (it) => (it.fresh = true),
+  start: (it) => (it.blank = true),
   step(it, w) {
-    if (it.fresh) setOut(it, w)
-    it.fresh = false
+    if (it.blank) setOut(it, w)
+    it.blank = false
     const { hero } = w
     if (Math.abs(hero.x - it.x) < near && Math.abs(hero.y - it.y) < 48) it.land.kept.shelf = it.name
     for (const pot of potsOf(it.land)) {
