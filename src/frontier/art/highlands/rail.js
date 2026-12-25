@@ -1,4 +1,5 @@
 import { ink, plum, violet, rose, peach, cream } from '../../../art/brush.js'
+import { clockHands } from '../../../art/clock.js'
 import { forest, glow, near, pane, path, pennant, shape, smoke, wheel } from './marks.js'
 
 const patina = '#437179',
@@ -253,9 +254,8 @@ function clockHouse(b, x, y, lit) {
     const a = (i * Math.PI) / 6
     d(ink, x + Math.sin(a) * 14 - 1, y - 97 + Math.cos(a) * 14, 2, 2)
   }
-  line(ink, x, y - 96, x - 8, y - 101, 2)
-  if (!lit) line(ink, x, y - 96, x + 5, y - 108)
-  else glow(b, x, y - 96, 31)
+  if (lit) glow(b, x, y - 96, 31)
+  else clockHands(b, x, y - 96, 10 + 4 / 60, { short: 9, long: 13 })
   disk(ink, x, y - 31, 17)
   d(ink, x - 17, y - 31, 35, 32)
   disk(lit ? peach : violet, x, y - 31, 12)
@@ -334,7 +334,10 @@ function live(b, f) {
     const t = f.t
     smoke(b, 1179, 130, t)
     pennant(b, 1121, 59, t)
-    b.line('#ae4145', 1120, 143, 1120 + 13 * Math.sin(t * 0.38), 143 - 13 * Math.cos(t * 0.38))
+    const y = f.ground(1120) - 96
+    clockHands(b, 1120, y, f.hour, { short: 9, long: 13, thin: 1, minute: '#ae4145' })
+    b.disk(ink, 1120, y, 2)
+    b.d(brass, 1119, y - 1, 2, 2)
     const swing = Math.sin(t * 6) * Math.max(0, Math.cos(t))
     b.line(ink, 1120, 107, 1120 + 6 * swing, 110)
     b.d(peach, 1119 + 6 * swing, 110, 3, 2)

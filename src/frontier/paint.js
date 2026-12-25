@@ -174,6 +174,8 @@ export function paintFrontier(ctx, g, layout, t, reduced, paint) {
     W,
     H,
     ground,
+    hour: c.hour,
+    reduced,
     t,
     night: layout.night,
     season: sky.season,
@@ -191,7 +193,7 @@ export function paintFrontier(ctx, g, layout, t, reduced, paint) {
   }
   landscape(ctx, zone, f, paint)
   stations(ctx, g, f, state, boat)
-  paintLeft(brush(ctx), g, f.ox, f.t)
+  paintLeft(brush(ctx), g, f)
   if (id !== 'root' && id !== 'drowned') {
     const frost = id === 'frost'
     const relay = relayAt(zone)

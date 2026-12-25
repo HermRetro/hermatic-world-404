@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { highlands } from '../../src/frontier/art/highlands.js'
+import { valleys } from '../../src/frontier/art/valleys.js'
 import { byId, width } from '../../src/frontier/routes.js'
 
 // Record visible spans in world coordinates so the same detail can be checked
@@ -8,7 +9,8 @@ import { byId, width } from '../../src/frontier/routes.js'
 function study(frame, left, right) {
   const spans = []
   let offset = 0
-  highlands(
+  const paint = frame.id === 'silent' ? valleys : highlands
+  paint(
     {
       save() {},
       restore() {},
@@ -25,6 +27,21 @@ function study(frame, left, right) {
     frame,
   )
   return spans
+}
+
+for (const id of ['rail', 'silent']) {
+  const { name, ground } = byId.get(id)
+  test(name + ' keeps time after repairs, even with motion paused', () => {
+    const frame = { id, ground, W: width, H: 370, ox: 0, t: 0 }
+    const face = (hour, restored, layer) => study({ ...frame, layer, restored, hour }, 1098, 1142)
+    for (const restored of [false, true]) {
+      assert.deepEqual(face(8, restored, 'land'), face(21, restored, 'land'))
+    }
+    assert.deepEqual(face(8, false, 'live'), face(21, false, 'live'))
+    assert.notDeepEqual(face(8, true, 'live'), face(21, true, 'live'))
+    assert.notDeepEqual(face(8, true, 'live'), face(8.5, true, 'live'))
+    assert.deepEqual(face(8, true, 'live'), face(20, true, 'live'))
+  })
 }
 
 for (const id of ['rail', 'frost', 'cloud', 'glass']) {

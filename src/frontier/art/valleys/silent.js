@@ -1,4 +1,5 @@
 import { ink, plum, peach, cream, rose } from '../../../art/brush.js'
+import { clockHands } from '../../../art/clock.js'
 import { halo, foliage } from './detail.js'
 
 const S = Math.sin,
@@ -267,25 +268,19 @@ export function belfry(b, { ground, season, restored }) {
     foliage(b, x, ground(x), 18 + R(b.rnd() * 16), ivy)
   }
   tower(b, ground(1120) - 99, restored, snow)
-  if (!restored) hands(b, 1120, ground(1120) - 99, 0, false)
+  if (!restored) hands(b, 1120, ground(1120) - 99, 0, false, 10 + 6 / 60)
 }
 
-export function chimes(b, { ground, ox, W, t, restored }) {
+export function chimes(b, { ground, ox, W, t, restored, hour }) {
   const x = 1120 - ox,
     y = ground(1120) - 99
   if (x < -62 || x > W + 62) return
-  if (restored) hands(b, x, y, t, true)
+  if (restored) hands(b, x, y, t, true, hour)
 }
-function hands(b, x, y, t, restored) {
+function hands(b, x, y, t, restored, hour) {
   const { d, disk, line } = b,
     seconds = Math.floor(t)
-  for (const [angle, r, w] of [
-    [-2.7 + (t * Math.PI) / 21600, 13, 3],
-    [-0.95 + (seconds * Math.PI) / 1800, 19, 2],
-  ]) {
-    const a = Math.floor(w / 2)
-    line(ink, x - a, y - a, x - a + r * C(angle), y - a + r * S(angle), w)
-  }
+  clockHands(b, x, y, hour, { short: 13, long: 19, weight: 3 })
   const tick = (seconds * Math.PI) / 30
   line('#963246', x, y, x - 22 * S(tick), y + 22 * C(tick))
   disk(ink, x, y, 3)
