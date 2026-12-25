@@ -23,7 +23,7 @@ function cave(tones, shell, reach = 44) {
       const bed = y + 6 * Math.sin(x * 0.011) + 2 * Math.sin(x * 0.05)
       if (mod(bed, 47) < 1 && drift(x * 0.03, y * 0.03, 8) > 0.42) return c[Math.max(0, n - 1)]
       const [i, j] = [Math.floor(x / 19), Math.floor(y / 17)]
-      if (far > 6 && speck(i, j, 31) < 0.16) {
+      if (far > 6 && speck(i, j, 31) < 0.055) {
         // A scallop from above: ribs that spread from one point.
         const [u, v] = [x - i * 19 - 9, y - j * 17 - 4]
         const r = Math.hypot(u, v)
@@ -155,10 +155,26 @@ const places = [
   [112, 79, 118, 82, depth],
 ]
 
+const at = (col, row) => places.find(([a, b, c, d]) => col >= a && col <= c && row >= b && row <= d)?.[4]
+/** @type {{ tone: Function }[]} */
+const built = [lodger, guest]
+const own = [...built, places[2][4]]
+/** Whether there is nothing on the wall here but chalk, so that finds may lie in it. */
+export const bare = ({ col, row }) => {
+  const [c, r] = [col - left, row - top]
+  // The home of the stranger has drawings of its own.
+  return !own.includes(at(c, r)) && !(r > 79 && c < 68)
+}
+
 export const walls = {
   tone(x, y, far) {
-    const [col, row] = [colOf(x) - left, rowOf(y) - top]
-    const place = places.find(([a, b, c, d]) => col >= a && col <= c && row >= b && row <= d)
-    return (place?.[4] ?? upper).tone(x, y, far)
+    const straight = at(colOf(x) - left, rowOf(y) - top)
+    if (built.includes(straight)) return straight.tone(x, y, far)
+    // One chalk goes over into the other along a line that wanders.
+    const dust = speck(x, y, 24) * 14 - 7
+    const u = x + 11 * Math.sin(y * 0.052) + 5 * Math.sin(y * 0.17) + dust
+    const v = y + 9 * Math.sin(x * 0.047) + 4 * Math.sin(x * 0.19) + dust
+    const one = at(colOf(u) - left, rowOf(v) - top)
+    return ((built.includes(one) ? straight : one) ?? upper).tone(x, y, far)
   },
 }

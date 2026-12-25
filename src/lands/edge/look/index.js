@@ -1,7 +1,9 @@
 import { fittings, growth } from '../../kit/paint/fittings.js'
+import { buried } from './buried.js'
 import { materials } from './chalk.js'
-import { arches, dusk, faces, frames, meadow, mouths, roots, treads } from './edges.js'
-import { boarded, walls } from './walls.js'
+import { arches, dusk, faces, frames, meadow, mouths, roots, sunk, treads } from './edges.js'
+import { clocks, guestRoom, nests, outlines } from './lived.js'
+import { boarded, bare, walls } from './walls.js'
 
 const wood = fittings({
   plank: ['#a67a78', '#8f6970', '#7c5a68'],
@@ -16,15 +18,26 @@ const edges = growth({
   spike: ['#524d6d', '#7c7290'],
   spikes: 0,
   roots: 0,
-  stones: 0.03,
+  stones: 0,
 })
 const jambs = frames({ dark: '#524d6d', face: '#7c5a68', light: '#c9a08f', rim: '#ead0b4' })
-const passes = [mouths, faces, edges, treads(wood), dusk]
+const inGround = buried({ pale: '#a294aa', dark: '#5c5273' })
+const inWalls = buried({
+  pale: '#6f6589',
+  dark: '#322c49',
+  often: 0.55,
+  wall: true,
+  free: (s) => !bare(s),
+})
+const lived = [outlines, clocks, guestRoom, nests]
+const passes = [mouths, inWalls, inGround, ...lived, faces, edges, treads(wood), sunk, dusk]
 
 export const look = {
   materials,
   back: walls,
-  water: { skin: '#fff6ea', glint: '#cfbcc2', shallow: '#a998ab', deep: '#7c7290' },
+  // From the tip of the Horn one sees further up than the land goes, and in a fall further down.
+  beyond: { top: 480, bottom: 320 },
+  water: { skin: '#fff6ea', glint: '#cfbcc2', shallow: '#cfbcc2', deep: '#a998ab' },
   passes,
   pages: { then: { passes: [arches, ...passes] } },
 }

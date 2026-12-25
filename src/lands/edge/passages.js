@@ -37,8 +37,8 @@ const crawl = at(31, 45, door({ id: 'lodger-door', side: 'left', tall: 3 }))
 const rides = [
   // Ori's basket: the Shelf, the porch, his terrace.
   at(81, 87, bucket({ id: 'basket', to: [0, -38], halfway: [0, -32] })),
-  // Behind the letterbox, once its wedge is out.
-  at(117, 82, slide({ id: 'chute', when: 'chute', to: [[-8, 6]] })),
+  // Behind the letterbox, once its wedge is out. It lies on the face of the rock.
+  at(117, 82, slide({ id: 'chute', when: 'chute', to: [[-8, 6]], bore: false })),
 ]
 
 export const passages = [fires, stops, lids, crawl, rides]

@@ -4,6 +4,8 @@
 export const terrace = {
   at: [2, 2],
   name: "Ori's Terrace",
+  // The rock beside the shaft is the front of the wall behind it, and the house is a slab like all others.
+  fine: ['island 4,16', 'float 30,10'],
   map: `
 ######::::::::::::::::::::::::::::::::::
 #####:::::::::::::::::::::::::::::::::::
@@ -32,6 +34,8 @@ export const terrace = {
 export const porch = {
   at: [2, 3],
   name: 'The Porch',
+  // The shaft of the basket has rock on its left.
+  fine: ['edge 0,0'],
   map: `
 ....&&###:::::::::::::::::::::::::::::::
 ....&&##::::::::::::::::::::::::::::::::
@@ -60,6 +64,8 @@ export const porch = {
 export const shelf = {
   at: [2, 4],
   name: 'The Shelf',
+  // Below is the White, which winds her back.
+  fine: ['edge 0,18', 'edge 0,19', 'pit 0,19'],
   map: `
 ....::::::::::::::::::::::::::::.......&
 ....::::::::::::::::::::::::::::.......&

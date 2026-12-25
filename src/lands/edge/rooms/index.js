@@ -9,7 +9,12 @@ const [wide, tall] = [6, 5]
 const built = [road, caves, terrace, far, border].flatMap((one) => Object.values(one))
 const air = Array(20).fill(':'.repeat(40))
 const at = (col, row) =>
-  built.find((one) => one.at[0] === col && one.at[1] === row) ?? { at: [col, row], map: air }
+  built.find((one) => one.at[0] === col && one.at[1] === row) ?? {
+    at: [col, row],
+    map: air,
+    // The sky goes on to the right, and below is the White.
+    fine: ['edge 39,0', 'edge 0,19'],
+  }
 
 /** All rooms. Where nothing stands there is a room of open air: without one there would be rock. */
 export const rooms = Array.from({ length: wide * tall }, (_, n) => {

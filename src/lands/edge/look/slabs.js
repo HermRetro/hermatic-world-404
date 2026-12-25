@@ -1,4 +1,5 @@
 import { speck } from '../../kit/paint/raster.js'
+import { glider, pipe, washing } from './terrace.js'
 
 // How ground looks that can leave: a block of chalk for every square, each a little lower than the one before
 // towards the heavy side, and round all of it a dark line. That line is what one learns to look for.
@@ -75,7 +76,7 @@ export function drawSlab(it, b, w) {
   }
 }
 
-/** What the house adds to its ground: the line all the way round, and roots that hang from below. */
+/** What the house adds to its ground: what stands on it, the line all the way round, and roots below. */
 export function drawHouse(it, b, w) {
   const { d } = b
   const left = R(it.x) - it.w / 2
@@ -95,4 +96,8 @@ export function drawHouse(it, b, w) {
   d(line, left, top + 16 - thick, it.w, thick)
   d(line, left, top + 2, thick, 14)
   d(line, left + it.w - thick, top + 2, thick, 14)
+  const sway = w.reduced ? 0 : 1.2 * Math.sin(w.time * 0.9)
+  pipe(b, left + 7.5 * 16, top + 16)
+  washing(b, left + 10, top, 86, sway)
+  glider(b.ctx, left + 18.5 * 16, top + 1)
 }

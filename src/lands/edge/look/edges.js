@@ -1,4 +1,6 @@
 import { drift, speck } from '../../kit/paint/raster.js'
+import { onPaper } from './chalk.js'
+import { framed } from './lived.js'
 
 // What happens at the edges of the ground: grass on it, roots under it, light on its western faces and flutes
 // down its eastern ones, and the torn walls where a cave comes out into the evening.
@@ -9,7 +11,7 @@ const grass = ['#a998ab', '#cfbcc2', '#e6b7a4', '#ffcc87']
 /** Low pale grass that bows to the right. Seen from far away the ground has a bright fringe. */
 export function meadow(b, s) {
   if (s.stuff !== 1 && s.stuff !== 5) return
-  const drawn = s.stuff === 5
+  const drawn = onPaper(s.x, s.y)
   for (let u = s.chance() * 2; u < 16; u += 1.4 + s.chance() * 2.6) {
     const high = 2 + s.chance() ** 2 * 9
     const foot = s.floor(u)
@@ -54,7 +56,7 @@ function grown(s, k, side, v) {
 
 /** The light comes from the west: long flutes of shade down every eastern face, a bright edge on the others. */
 export function faces(b, s, k) {
-  if (!(s.flags & k.solid) || (s.stuff !== 1 && s.stuff !== 5)) return
+  if (!(s.flags & k.solid) || s.stuff !== 1) return
   // Only on what is there: the outline of the rock is ragged, a square is not.
   b.ctx.globalCompositeOperation = 'source-atop'
   for (let v = 0; v < 16; v++) {
@@ -64,7 +66,7 @@ export function faces(b, s, k) {
       const sway = 3 * S(y * 0.045) + 2 * S(y * 0.13)
       for (const wide of [27, 17, 8]) {
         const from = R(s.x + 8 - (wide + sway) * part)
-        b.d(s.stuff === 5 ? '#a998ab28' : '#524d6d28', from, y, s.x + 8 - from)
+        b.d('#524d6d28', from, y, s.x + 8 - from)
       }
       for (const [u, thick] of flutes)
         if (u < 30 * part) b.d('#524d6d38', s.x + 8 - u + R(1.5 * S(y * 0.04 + u)), y, thick)
@@ -87,30 +89,32 @@ const flutes = [
 faces.along = 1
 faces.across = 3
 
-/** Where a cave opens to the sky its back wall does not end in a cut: it is broken off, with a lit rim. */
+/** Where a cave opens to the sky its back wall does not end in a cut: a piece is broken out, with a lit rim. */
 export function mouths(b, s, k) {
-  if (s.flags & (k.solid | k.air)) return
-  const tones = ['#5a5075', '#7c7290', '#cfbcc2']
-  for (const side of [-1, 1]) {
-    if (!s.is(side, 0, k.air)) continue
-    for (let v = 0; v < 16; v += 2) {
-      const y = s.y + v
-      const out = R(6 + 4 * S(y * 0.09 + s.col) + 3 * S(y * 0.31))
-      const x = s.x + side * 8
-      const from = side > 0 ? x : x - out
-      b.d(tones[0], from, y, out, 2)
-      b.d(tones[1], side > 0 ? x + out : x - out - 2, y, 2, 2)
-      b.d(tones[2], side > 0 ? x + out + 2 : x - out - 3, y, 1, 2)
+  if (s.flags & (k.solid | k.air) || framed(s)) return
+  const sides = [-1, 1].map((n) => [s.is(n, 0, k.air), s.is(0, n, k.air)])
+  const corners = [-1, 1].flatMap((dc) =>
+    [-1, 1].filter((dr) => s.is(dc, dr, k.air)).map((dr) => [dc * 8, 8 + dr * 8]),
+  )
+  if (!corners.length && !sides.flat().some(Boolean)) return
+  // How far a spot lies from the open, less what has crumbled there.
+  const past = (u, v) => {
+    const crumbled = 6 + 2.4 * S((s.x + u) * 0.17 + (s.y + v) * 0.11) + 2 * S((s.x + u - s.y - v) * 0.09)
+    let far = 99
+    if (sides[0][0]) far = Math.min(far, u + 8)
+    if (sides[1][0]) far = Math.min(far, 8 - u)
+    if (sides[0][1]) far = Math.min(far, v)
+    if (sides[1][1]) far = Math.min(far, 16 - v)
+    for (const [cu, cv] of corners) far = Math.min(far, Math.hypot(u - cu, v - cv))
+    return far - crumbled
+  }
+  for (let v = 0; v < 16; v++)
+    for (let u = -8; u < 8; u++) {
+      const at = past(u + 0.5, v + 0.5)
+      if (at < 0) b.ctx.clearRect(s.x + u, s.y + v, 1, 1)
+      else if (at < 1) b.d('#cfbcc2', s.x + u, s.y + v)
+      else if (at < 2.6) b.d('#7c7290', s.x + u, s.y + v)
     }
-  }
-  // Upwards it only ends where the ground does; there a slab may lie.
-  if (!s.is(0, 1, k.air)) return
-  for (let u = 0; u < 16; u += 2) {
-    const x = s.x - 8 + u
-    const out = R(5 + 3 * S(x * 0.11 + s.row) + 2 * S(x * 0.37))
-    b.d(tones[0], x, s.y + 16, 2, out)
-    b.d(tones[2], x, s.y + 16 + out, 2, 1)
-  }
 }
 mouths.along = 1
 mouths.across = 1
@@ -145,6 +149,22 @@ export function dusk(b, s, k, { land }) {
       const y = s.y + v
       if (part * 1.3 > speck(x >> 1, y >> 1, 77) * 0.5 + drift(x * 0.03, y * 0.05, 78) * 0.6 + 0.15)
         b.d('#3a3656b8', x, y, 2, 2)
+    }
+  }
+}
+
+/** What stands in the White has no foot. Down there the rock goes over into the light, crumb by crumb. */
+export function sunk(b, s, k, { land }) {
+  const [col, row] = [s.col - land.col0, s.row - land.row0]
+  // The great rock under the Shelf goes further down than the needles.
+  const [from, deep] = col < 120 ? [96, 3] : [91, 7.4]
+  if (row < from || col < 60 || !(s.flags & k.solid)) return
+  for (let v = 0; v < 16; v += 2) {
+    const part = Math.min(1, (col - 59) / 6) * ((row - from + v / 16) / deep)
+    for (let u = 0; u < 16; u += 2) {
+      const [x, y] = [s.x - 8 + u, s.y + v]
+      if (part > speck(x >> 1, y >> 1, 79) * 0.45 + drift(x * 0.04, y * 0.07, 80) * 0.55)
+        b.ctx.clearRect(x, y, 2, 2)
     }
   }
 }

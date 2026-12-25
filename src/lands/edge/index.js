@@ -14,6 +14,8 @@ export default {
   id: 'edge',
   at: [9680, -1180],
   rooms,
+  // The needles go on below the lowest row.
+  sinks: true,
   look: {
     ...look,
     backdrop: (ctx, scene) => ownCountry(ctx, scene, () => behind.paint(ctx, scene)),
