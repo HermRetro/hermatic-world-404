@@ -3,3 +3,4 @@
 // world stand in one list, src/lands/stops/index.js.
 export { flagpole } from './flagpole.js'
 export { moleStop } from './molestop.js'
+export { platform } from './platform.js'

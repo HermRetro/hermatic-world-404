@@ -1,6 +1,6 @@
 import { look } from '../../../src/lands/burrows/look.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
-import { flagpole, moleStop } from '../../../src/lands/kit/parts/travel/index.js'
+import { flagpole, moleStop, platform } from '../../../src/lands/kit/parts/travel/index.js'
 import * as pictures from '../../../src/lands/stops/pictures.js'
 
 // Two lands far apart, and the old road: everything that travels goes from the one to the other.
@@ -31,11 +31,17 @@ function valley(put) {
 const at = (origin, c, r) => [origin[0] + c * 16 + 8, origin[1] + r * 16]
 const here = [36000, 6404]
 const there = [-30000, 3204]
+const half = [32000, 5204]
 
 export const stops = [
   ['balloon', 'home', 'travel', at(here, 20, 18), 'harbour'],
   ['balloon', 'hill', 'abroad', at(there, 20, 18), 'canopy'],
   ['balloon', 'shaft', 'abroad', at(there, 44, 34), 'burrows'],
+  ['coach', 'home', 'travel', at(here, 50, 18), 'rail', true],
+  ['coach', 'middle', 'halfway', at(half, 20, 18), 'veranda', true],
+  ['coach', 'far', 'abroad', at(there, 30, 18), 'edge', 'travel/stops'],
+  ['coach', 'old', 'road', [7790, -693], 'rail', true],
+  ['moles', 'road', 'road', [-985, 184], 'road'],
   ['moles', 'home', 'travel', at(here, 34, 18), 'undercroft'],
   ['moles', 'cave', 'abroad', at(there, 16, 34), 'mines'],
   ['moles', 'wall', 'abroad', at(there, 60, 18), 'clockwork'],
@@ -50,7 +56,40 @@ export const stops = [
   picture: pictures[picture],
 }))
 
-export const legs = []
+export const legs = [
+  {
+    net: 'coach',
+    from: 'home',
+    to: 'middle',
+    points: [
+      [35400, 6300],
+      [33600, 5300],
+    ],
+    speed: 540,
+  },
+  {
+    net: 'coach',
+    from: 'home',
+    to: 'old',
+    points: [
+      [35200, 6200],
+      [9400, -1300],
+      [8500, -900],
+    ],
+    speed: 1400,
+  },
+  {
+    net: 'coach',
+    from: 'middle',
+    to: 'far',
+    points: [
+      [31500, 5000],
+      [-26000, 3000],
+      [-27800, 3300],
+    ],
+    speed: 1400,
+  },
+]
 
 export const abroad = {
   id: 'abroad',
@@ -64,13 +103,29 @@ export const abroad = {
         ['g', 40, 33],
         ['m', 16, 33],
         ['n', 60, 17],
+        ['p', 30, 17],
       ]),
       things: {
+        p: platform({ stop: 'far', side: -1 }),
         m: moleStop({ stop: 'cave', side: -1 }),
         n: moleStop({ stop: 'wall', side: 1 }),
         f: flagpole({ stop: 'hill', set: [4, 0], sets: 'flown' }),
         g: flagpole({ stop: 'shaft', set: [4, 0], rope: true, side: -1 }),
       },
+    },
+  ],
+}
+
+// A stop on the way, where nothing else is.
+export const halfway = {
+  id: 'halfway',
+  at: half,
+  look: { ...look, backdrop: sky(half[1] + 288) },
+  rooms: [
+    {
+      at: [0, 0],
+      map: valley([['p', 20, 17]]),
+      things: { p: platform({ stop: 'middle' }) },
     },
   ],
 }
@@ -86,8 +141,10 @@ export default {
         ['f', 20, 17],
         ['c', 12, 17],
         ['m', 34, 17],
+        ['p', 50, 17],
       ]),
       things: {
+        p: platform({ stop: 'home', side: 1 }),
         m: moleStop({ stop: 'home', side: 1 }),
         f: flagpole({ stop: 'home', set: [4, 0] }),
         c: crate({ id: 'crate' }),
@@ -96,13 +153,23 @@ export default {
   ],
   start(land, w) {
     w.travel = { stops, legs, wanted: new Set() }
+    const road = w.lands.get('road')
+    const beside = (part, x, y) => w.add(road, { ...part, x, y })
+    beside(moleStop({ stop: 'road', side: -1 }), -985, 184)
+    beside(platform({ stop: 'old', side: -1 }), 7790, -693)
   },
-  // The other land arrives a while after somebody has asked for it, as it does over a slow line.
+  // The other lands arrive a while after somebody has asked for them, as they do over a slow line.
   step(land, w, dt) {
-    if (!w.travel.wanted.has('abroad')) return
-    land.state.waited = (land.state.waited ?? 0) + dt
-    if (land.state.waited < (w.travel.slow ?? 0.5)) return
-    w.raise(abroad)
-    w.travel.wanted.delete('abroad')
+    // For pictures: a player who wants no motion, and a line that takes very long.
+    if (w.on(null, 'travel/still')) w.game.world.reduced = true
+    const slow = w.travel.slow ?? (w.on(null, 'travel/slow') ? 12 : 0.5)
+    const late = (land.state.late ??= {})
+    for (const def of [abroad, halfway]) {
+      if (!w.travel.wanted.has(def.id)) continue
+      late[def.id] = (late[def.id] ?? 0) + dt
+      if (late[def.id] < slow) continue
+      w.raise(def)
+      w.travel.wanted.delete(def.id)
+    }
   },
 }

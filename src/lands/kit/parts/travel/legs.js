@@ -41,8 +41,10 @@ export function alongLegs(car, w, h, input, dt) {
     trip.rung = true
     w.call('bell', car.x, car.y - 30, car)
   }
+  // At the signal she may have enough of waiting, and it takes her back.
+  if (trip.waits && input.drop) turnBack(car, w)
   const here = w.lands.has(trip.goal.land)
-  const end = here ? length : Math.max(car.s, length / 2, length - signal)
+  const end = car.way < 0 ? 0 : here ? length : Math.max(car.s, length / 2, length - signal)
   const near = Math.min(car.s, length - car.s) < homely
   const { speed = nearRooms } = trip.legs[trip.next]
   const top = Math.min(speed, near ? nearRooms : openSky)
@@ -62,6 +64,13 @@ export function alongLegs(car, w, h, input, dt) {
   if (place) return arrive(car, w, h, place)
   // Nobody has built a platform there: it lets her off beside the rails.
   getOut(car, w, h)
+}
+
+function turnBack(car, w) {
+  const { trip } = car
+  car.way = -1
+  trip.rung = true
+  trip.goal = stopNamed(w, car.kind.net, trip.legs[trip.next].from)
 }
 
 /** It stops for a moment on the way. She may get out here, or stay in her seat. */

@@ -4,6 +4,7 @@ import { widen } from '../../ride.js'
 import * as art from '../rides/art.js'
 import { brass, iron, wood } from '../rides/art.js'
 import { openAt, track } from '../rides/path.js'
+import { boardsOf, lay, standOn } from './deck.js'
 import { rails } from '../rides/rails.js'
 import { lined } from '../rides/way.js'
 import { foresee } from './burrow.js'
@@ -16,7 +17,8 @@ const R = Math.round
 const seat = 12
 const post = -20
 const lantern = -42
-const buffer = -58
+const buffer = -56
+const [left, right] = [-66, 48]
 const hole = 88
 // So long after the bell the cart can be heard, and so long until it comes.
 const answer = 1.1
@@ -38,7 +40,9 @@ const kind = {
   layer: -2,
   reach: 30,
   sign: { x: 0, y: -14 },
+  box: boardsOf,
   start(it, w) {
+    lay(it, w, left, right)
     for (const part of it.parts ?? []) w.remove(part)
     Object.assign(it, { car: null, known: false, rung: -9, due: null })
     it.points = tunnel(it, w)
@@ -61,7 +65,6 @@ const kind = {
   },
   step(it, w, dt) {
     attend(it, w)
-    if (it.car && w.ticks % 6 === 0) foresee()
     if (it.due === null) return
     if (it.due === answer) w.noise('rumble', it.x + it.side * 200, it.y)
     it.due -= dt
@@ -74,6 +77,7 @@ const kind = {
     const { side } = it
     const [x, y] = [R(it.x), R(it.y)]
     const at = (dx) => x + side * dx
+    if (it.car) foresee()
     portal(b, at(hole), y, side)
     // A bent pole, with the lamp on the side of the platform.
     const pole = at(lantern)
@@ -91,7 +95,8 @@ const kind = {
   near(it, b) {
     const { side } = it
     const [x, y] = [R(it.x), R(it.y)]
-    art.boards(b, x - 48, y + 1, 96, 5)
+    standOn(b, it)
+    art.boards(b, x + (side > 0 ? left : -right), y + 1, right - left, 5)
     for (const u of [-40, -4, 36]) {
       b.d(ink, x + u - 1, y + 6, 6, 5)
       b.d(wood.dark, x + u, y + 6, 4, 4)

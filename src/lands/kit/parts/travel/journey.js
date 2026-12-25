@@ -1,5 +1,6 @@
-import { advance, callOut, leap, mount, settle, stand, standBy } from '../rides/motion.js'
+import { advance, callOut, leap, mount, settle, stand } from '../rides/motion.js'
 import { track } from '../rides/path.js'
+import { wayOut } from './deck.js'
 import { alongLegs, atHalt, startLegs } from './legs.js'
 import { decide, offer } from './choose.js'
 import { learn, placeOf, stopNamed } from './stops.js'
@@ -38,6 +39,7 @@ export function moor(car, w, place, s = 0) {
   }
   car.at = place
   place.car = car
+  if (car.trip) car.trip.land = place.land.id
   lay(car, car.art.way(place, w), s)
 }
 
@@ -150,7 +152,6 @@ const stages = {
       trip.there = placeOf(w, trip.to) ?? trip.from
       trip.ready = spent
       car.heading = art.heading(trip.there)
-      if (trip.there.land.id !== 'road') trip.land = trip.there.land.id
       return
     }
     car.open = Math.max(0, 1 - (spent - trip.ready) / dawn)
@@ -251,11 +252,10 @@ export function arrive(car, w, h, place) {
 }
 
 export function getOut(car, w, h) {
-  const { trip, art } = car
+  const { trip } = car
   h.vx = h.vy = 0
   car.jolt = 0.25
-  const y = car.line.ys[0]
-  const spot = standBy(w, h, car.x, y, art.beside(car.at)) ?? { x: Math.round(car.x), y }
+  const spot = wayOut(car, w, h, car.at)
   Object.assign(go(trip, 'out'), { phase: 'out', x: h.x, y: h.y, spot, stance: 'stand' })
 }
 
@@ -271,6 +271,5 @@ function woundBack(car, w, h) {
   car.veil = car.away = 0
   car.open = 1
   moor(car, w, from)
-  const spot = standBy(w, h, car.x, car.y, car.art.beside(from))
-  stand(w, h, spot ?? { x: Math.round(car.x), y: car.line.ys[0] })
+  stand(w, h, wayOut(car, w, h, from))
 }
