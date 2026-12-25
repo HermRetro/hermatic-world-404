@@ -65,7 +65,8 @@ src/lands/kit/
   ride.js rewind.js    being carried along a line; what happens instead of dying
   bits.js tunes.js     dust, sparks and drops; the tunes by name
   gear/                what her hands can do: carry, stick, handheld, cable, umbrella
-  paint/               ground, walls, water, darkness, leaves, decorations, the old page
+  paint/               ground, walls, water, darkness, leaves, decorations, the old page; patience.js says how
+                       much of a frame goes into pictures that are made once
   behind/              far places that move: layers/ and actors/ behind and before a land
   screen/              effects over the whole picture or a part of it
   text/                letters, papers, speech, sketches in papers

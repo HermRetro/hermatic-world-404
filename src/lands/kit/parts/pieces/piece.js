@@ -3,7 +3,7 @@ import { size, leftOf, topOf } from '../../tiles.js'
 import { toward, chain } from '../machinery.js'
 import { cut, clipped, framed } from './frame.js'
 import { rowsIn, shapeOf } from './shape.js'
-import { show, showFront } from './picture.js'
+import { show } from './picture.js'
 
 const R = Math.round
 // How fast it makes up for what it lost while something was in its way, in pixels a step.
@@ -126,6 +126,8 @@ export const pieceKind = {
   // It goes on when nobody is near.
   always: true,
   layer: -4,
+  // Its near side stands in the dark like the rest of it.
+  shaded: (it) => !!it.front,
   start(it, w) {
     moor(it, w)
     it.late = false
@@ -170,20 +172,22 @@ export const pieceKind = {
           it.back,
           left + (it.slipX ?? 0),
           top + (it.slipY ?? 0),
-          t,
         )
       it.draw?.(it, b, w, t)
     }
     if (it.frame) clipped(b, it.frame, draw)
     else draw()
   },
-  near(it, b, w, t) {
-    if (!it.front) return
+  near(it, b) {
+    if (!it.front || it.open >= 1) return
+    const { ctx } = b
     const [left, top] = cornerOf(it)
-    const draw = () =>
-      showFront(b.ctx, it.front, it.look ?? it.land.look, it.back, left, top, t, 1 - it.open, w.dark)
+    const { globalAlpha } = ctx
+    ctx.globalAlpha = globalAlpha * (1 - it.open)
+    const draw = () => show(ctx, it.front, it.look ?? it.land.look, it.back, left, top)
     if (it.frame) clipped(b, it.frame, draw)
     else draw()
+    ctx.globalAlpha = globalAlpha
   },
 }
 

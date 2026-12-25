@@ -5,6 +5,8 @@ import { open } from '../../helpers/land.mjs'
 import bench from '../benches/behind.js'
 import * as far from '../../../src/lands/kit/behind/index.js'
 import { look } from '../../helpers/look.js'
+import { slow } from '../../helpers/slow.mjs'
+import { begin, patience } from '../../../src/lands/kit/paint/patience.js'
 import { setTime } from '../../../src/nature/simulation.js'
 
 const [left, top] = [48000, 6404]
@@ -376,4 +378,41 @@ test('The limb of a bough is not a post through the rooms above it', () => {
   const brush = { ctx: {}, d: (...stroke) => drawn.push(stroke) }
   act.paint({ x: 0, y: 700, homeX: 0 }, brush, { top: 0, bottom: 360, t: 0 })
   assert.equal(drawn.length, 0)
+})
+
+test('A layer that is not painted yet stops no frame, and comes up once it is there', () => {
+  for (const reduced of [false, true]) {
+    const page = slow({ price: 5 })
+    try {
+      const art = {
+        period: 640,
+        up: 100,
+        down: 0,
+        *paint() {
+          for (let n = 0; n < 40; n++) yield page.spend()
+        },
+      }
+      const behind = far.backdrop({ layers: [{ name: 'on', depth: 0.6, y: floor, art }] })
+      const land = { id: 'x', left, top, right: left + 640, bottom: top + 320, rooms: [], state: {} }
+      behind.start(land, { visits: () => 0 })
+      const w = { time: 1, reduced, hero: { x: left, y: floor } }
+      const scene = { ox: left, oy: top, W: 640, H: 320, t: 0, land, w }
+      const strengths = []
+      for (let n = 0; n < 200; n++) {
+        page.copies.length = 0
+        const start = page.now()
+        w.time += 1 / 60
+        begin()
+        behind.paint(page.screen.getContext(), scene)
+        assert.ok(page.now() - start <= patience.sight + 5, 'a sitting at most over the time it has')
+        strengths.push(page.copies[0].at(-1))
+      }
+      assert.equal(strengths[0], 0)
+      assert.equal(strengths.at(-1), 1)
+      const between = strengths.filter((part) => part > 0 && part < 1)
+      assert.ok(reduced ? between.length === 0 : between.length > 20, `${between.length} on the way`)
+    } finally {
+      page.end()
+    }
+  }
 })

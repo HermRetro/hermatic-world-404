@@ -3,8 +3,10 @@ import test from 'node:test'
 import { landView } from '../../../src/lands/scene.js'
 import { beginLights, emit, shining } from '../../../src/lighting/lights.js'
 import { earth } from '../../../src/lands/kit/paint/matter.js'
+import { patience } from '../../../src/lands/kit/paint/patience.js'
 import { open } from '../../helpers/land.mjs'
 
+patience.sight = Infinity
 const [W, H] = [640, 360]
 const ground = { materials: { 1: earth() }, back: { tone: () => 0 }, passes: [] }
 const map = Array.from({ length: 20 }, (_, r) => (r < 15 ? ':' : '#').repeat(40)).join('\n')

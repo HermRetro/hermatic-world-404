@@ -60,6 +60,7 @@ One square is 16 px. A room is 40 by 20 squares, one screen, or a multiple of it
   then: [{ at: [4, 6], map: `...` }],              // the old page: only what differs, a space changes nothing
   pages: { night: [{ at: [4, 6], map: `...` }] },  // any number of others; no letters on any of them
   back: 'pantry', dark: 0.85, music: ['...'],      // a wall from look.backs, darkness, tunes
+  materials: { 4: earth({}) },                     // other materials for the same signs, only in this room
   fine: ['pit 12,18'],           // what tools/lands/check.mjs complains about and is meant so
 }
 ```

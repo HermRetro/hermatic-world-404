@@ -3,10 +3,12 @@ import { newGame, advance, step } from '../../src/game/index.js'
 import { lands, landPack } from '../../src/stream/rules.js'
 import { pack } from '../../src/stream/library.js'
 import { setTime } from '../../src/nature/simulation.js'
+import { patience } from '../../src/lands/kit/paint/patience.js'
 import { foundOf } from './gear.mjs'
 import bench from 'virtual:bench'
 
-// The workshop page: the real game with a hand on the clock and the camera.
+// The workshop page: the real game with a hand on the clock and the camera. In its pictures everything is finished.
+patience.sight = Infinity
 let game
 const scene = document.querySelector('#scene')
 
@@ -36,6 +38,7 @@ function hollow({ plane }, land, { left, top, right, bottom }) {
 }
 
 window.studio = {
+  patience,
   open(options) {
     const { land, x, y, hour = 19.4, weather = 'auto', found = [], gear = [], on = [] } = options
     const { kept = {}, calm = false, change = null } = options

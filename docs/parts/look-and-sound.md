@@ -25,7 +25,7 @@ Everything shown here stands in `tests/lands/benches/guide-look-and-sound.js`, a
 From the back to the front:
 
 1. `look.backdrop`, only seen through `:` squares
-2. the ground: `look.back`, the rock, all `passes`. Painted once in cells of 256 px and kept
+2. the ground: `look.back`, the rock, all `passes`. Painted once in cells of 256 px and kept. A cell is made in many short sittings, ahead of her; one that is in sight before it is done shows in plain squares of its colours until then
 3. `look.life`
 4. `paint` of all things, by `layer`, low first; 0 if it says nothing
 5. water, then `over` of all things
@@ -66,6 +66,8 @@ Signs in the map and their material: `#` 1, `=` 2, `%` 3, `&` 4, `@` 5, `+` 6. 1
 - `.` beside `:` is a hard edge in steps of 16 px. It needs a frame ([recipe 3](#3-a-window)) or rock between them.
 - A page of the look cannot change `backdrop`, `life`, `front` or `water`. Ask `w.plane.pageAt` in them instead.
 
+- Six are not enough for a large land: a room may name its own for the same signs, `materials: { 4: … }` beside its `map`. They hold for the squares of that room, and what it does not name it takes from the look. A [piece](moving.md#piece) keeps those of the look.
+- The woods of the old road are never seen behind the open air of a land. Where it has no `backdrop` the sky of the world shows.
 ### A complete look
 
 `look.js` of the dye works: warm earth, wet green tiles, wood, moss, salt, copper plates, two walls, washing under the roof, and a second page for the room whose dye has run.
@@ -250,7 +252,7 @@ Spikes, roots and stones on natural rock. Only on materials that are `soft`; sto
 growth({ roots: 0.12, floor: (b, s) => s.chance() < 0.3 && b.tuft(s.x, s.floor(8), 4) })
 ```
 
-If something of your own hangs from the roof as well, take `roots: 0.12` or less.
+Spikes and roots end over her head, 38 px above the floor; where the passage is lower than that they are 6 px stubs. If something of your own hangs from the roof as well, take `roots: 0.12` or less.
 
 ### `torn` and `seams`
 
@@ -291,6 +293,7 @@ The brush `b` (`src/art/brush.js`) has `d(color, x, y, w = 1, h = 1)`, `line(col
 
 ## Things that stand and move
 
+| `matter(dc = 0, dr = 0)`          | the material itself, of this square or a neighbour, with that of its room: `s.matter().soft`                  |
 ### `decor`
 
 `import { decor } from '../kit/paint/decor.js'`

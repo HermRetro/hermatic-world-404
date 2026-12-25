@@ -172,11 +172,10 @@ function again(land, w) {
 ```
 
 - Call it from the `step` of the land, never of a thing.
-- `dx` is a multiple of 16, or it throws. Set `look.repeats` to the period, a multiple of 256, so that ground and wall are painted the same.
+- `dx` is a multiple of 16, or it throws. Set `look.repeats` to the period, a multiple of 256, so that ground and wall are painted the same. Their patterns close: over the last 112 px of a period they go over into the first, patch by patch.
 - False, and nothing moves, while she rides, is wound back, hangs from something that stays, or if there is no room and no ground over there. Ask again in the next step.
 - Loads she carries, squares that follow and sounds come along. A loose crate stays, unless it is named in `also`.
 - She sees half a screen to each side, and more on a wide one: keep a whole stretch that looks the same on both sides of the line, with the same things in it. Three stretches are enough; she is always in the middle one.
-- The wall behind has a straight edge where one period ends and the next begins, because its pattern does not close. Put a pillar, a door frame or an opening there.
 - Levers in all stretches need the same signal, or she sees one change.
 - `w.shifted` is how far she has been moved in all, `land.shifted` in this land: drift and patterns that must not jump add it.
 

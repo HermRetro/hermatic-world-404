@@ -3,8 +3,10 @@ import { marker } from '../interiors/trail.js'
 import { beyond } from '../lighting/air.js'
 import { cover, shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
+import { cell } from './kit/paint/ground.js'
 import { leaves } from './kit/paint/leaves.js'
 import { darkness } from './kit/paint/dark.js'
+import { begin } from './kit/paint/patience.js'
 import { coverOf } from './kit/paint/sealed.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
@@ -69,13 +71,19 @@ export function landView() {
       .sort((a, b) => layer(a) - layer(b))
   }
 
-  function uncover(ctx, land, { ox, oy, W, H }, leaves) {
+  function uncover(ctx, land, view, leaves) {
+    const { ox, oy, W, H } = view
+    const { cols } = land.sheet
+    /** @type {(square: number[], far: number) => boolean} */
+    const inside = ([x, y], far) =>
+      x + size > ox - far && x < ox + W + far && y + size > oy - far && y < oy + H + far
     for (const v of land.veils) {
       if (v.open >= 1) continue
-      const { cols } = land.sheet
-      const squares = coverOf(land, v)
+      const near = coverOf(land, v)
         .map((i) => [leftOf(land.col0 + (i % cols)), topOf(land.row0 + Math.floor(i / cols))])
-        .filter(([x, y]) => x + size > ox && x < ox + W && y + size > oy && y < oy + H)
+        .filter((square) => inside(square, cell))
+      cells.soon(land, leaves, near, true)
+      const squares = near.filter((square) => inside(square, 0))
       if (!squares.length) continue
       ctx.save()
       ctx.beginPath()
@@ -159,7 +167,8 @@ export function landView() {
     /** Everything behind her. */
     paint(ctx, g, view, t) {
       const w = g.wild
-      // After a new game the lands have the same names, but not the ground she has changed.
+      begin()
+      // Nobody comes back to the ground of the game before.
       if (w !== world) cells.clear()
       world = w
       const { ox, oy } = view
@@ -190,7 +199,7 @@ export function landView() {
       ctx.translate(-ox, -oy)
       w.gear.shine(b, t, ctx)
       ctx.restore()
-      cells.tidy()
+      cells.tidy(view)
     },
     /** Everything before her: leaves, glass, words. */
     front(ctx, g, view, t) {
