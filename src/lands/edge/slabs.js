@@ -7,7 +7,7 @@ import { slab } from './parts/slab.js'
 // All ground that leaves, and the bells that call it back. A slab lies in the row of the floor it is part of;
 // its column is its middle one.
 const bell = (id, col, floor, more) =>
-  at(col, floor - 1, chime({ id, form: 'triangle', range: 256, ...more }))
+  at(col, floor - 1, chime({ id, look: 'triangle', range: 256, ...more }))
 
 export const slabs = [
   // Nobody sits on this one. It has no line round it.

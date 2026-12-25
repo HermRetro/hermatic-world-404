@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { page } from '../../kit/parts/finds/page.js'
+import { note } from '../../kit/parts/notes/note.js'
 import { square } from '../../kit/parts/squares/square.js'
 import { bed, candle, sill } from '../parts/guestroom.js'
 
@@ -13,5 +13,5 @@ export const guestroom = [
   at(63, 21, bed({ id: 'bunk', dx: 8, pillow: (w) => !w.found.has('square:edge-4') })),
   at(63, 21, square({ art: 'edge-4', place: (w, it) => under(it.land), roam: 0 })),
   // Pinned beside the window, for the floor is no place to leave a paper.
-  at(66, 19, page({ id: 'page:nell-8', pinned: true })),
+  at(66, 19, note({ id: 'page:nell-8', lies: 'pinned' })),
 ]

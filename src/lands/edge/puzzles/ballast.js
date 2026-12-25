@@ -1,5 +1,5 @@
 import { at } from '../../kit/place.js'
-import { page } from '../../kit/parts/finds/page.js'
+import { note } from '../../kit/parts/notes/note.js'
 import { gliderParts } from '../parts/gliderparts.js'
 import { flap, heap, wedge } from '../parts/letterbox.js'
 
@@ -13,5 +13,5 @@ export const ballast = [
   at(112, 82, flap({ id: 'flap' })),
   at(116, 82, wedge({ id: 'wedge', sets: 'chute', to: hollow })),
   at(109, 88, heap({ dx: 8, when: 'chute' })),
-  at(110, 88, page({ id: 'page:cal-5', when: 'chute' })),
+  at(110, 88, note({ id: 'page:cal-5', when: 'chute' })),
 ]

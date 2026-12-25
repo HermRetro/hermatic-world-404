@@ -1,5 +1,5 @@
 import { at } from '../kit/place.js'
-import { page } from '../kit/parts/finds/page.js'
+import { note } from '../kit/parts/notes/note.js'
 import { hole } from '../kit/parts/squares/hole.js'
 import { square } from '../kit/parts/squares/square.js'
 import { thermal } from '../kit/parts/currents/winds.js'
@@ -44,6 +44,6 @@ const pencil = [
   at(12, 33, drawnButterfly()),
 ]
 
-const papers = [at(90, 33, page({ id: 'page:visitors-2' })), at(147, 62, paperPlane())]
+const papers = [at(90, 33, note({ id: 'page:visitors-2' })), at(147, 62, paperPlane())]
 
 export const finds = [brick, soot, blue, pencil, papers]
