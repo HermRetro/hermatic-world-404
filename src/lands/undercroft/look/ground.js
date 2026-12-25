@@ -86,6 +86,7 @@ function head() {
     '#3f3a5e',
     '#2a2544',
   ])
+  const dark = tint(deep)
   return {
     soft: true,
     deep,
@@ -96,10 +97,13 @@ function head() {
         // Strands, combed back and down.
         const s = y - (x - hairline) * 0.35 + 5 * Math.sin(x * 0.045) + 2 * Math.sin(x * 0.12)
         const n = mod(s, 9)
+        if (near > 54 + n) return dark
         return n < 1.2 ? c[7] : n < 2.6 ? c[near < 16 ? 3 : 4] : c[near < 10 ? 5 : 6]
       }
       const soft = near + 9 * drift(x * 0.03, y * 0.04, 5)
-      return c[soft < 9 ? 2 : soft < 20 ? 3 : soft < 40 ? 4 : 5]
+      // It comes out of the dark: whoever looks at the hill sees only its skin.
+      if (soft > 62) return dark
+      return c[[9, 20, 30, 42, 54].filter((edge) => soft >= edge).length + 2]
     },
   }
 }

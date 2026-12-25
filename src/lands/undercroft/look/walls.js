@@ -279,7 +279,7 @@ const shop = papered({ floor: 'down', storeys: [56], tones: ['#2f2747', '#392f53
  * @type {[number, number, number, number, (x: number, y: number, gap: number) => number][]}
  */
 const places = [
-  [40, 20, 80, 58, slope],
+  [40, 20, 80, 55, slope],
   [0, 23, 39, 40, gate],
   [
     80,
@@ -288,11 +288,11 @@ const places = [
     35,
     fronts([{ x: xOf(88), y: yOf(34), turn: 3, wide: 124, tall: 124, n: 6 }], nearer, earth),
   ],
-  [74, 43, 119, 57, row],
+  [74, 43, 119, 55, row],
   [6, 2, 31, 18, eleven],
   [49, 0, 80, 19, dial],
   [81, 0, 91, 23, steep],
-  [89, 0, 109, 16, three],
+  [89, 3, 109, 16, three],
   [110, 13, 122, 19, four],
   [120, 0, 153, 17, school],
   [88, 22, 113, 37, post],
