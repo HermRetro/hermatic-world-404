@@ -105,6 +105,7 @@ export const snow = kind('snow', {
  *   of it she looks down on a sea
  * - `clear: [{ x, y, r }]` places without fog, or `(w) => [...]`
  * - `edge` how many pixels it takes to begin at the sides of its area, 0 for a wall of it
+ * - `foot` the same at the lower side, for a bank that hangs in the air
  * - `thick` 0 to 1, how much it hides where it is full
  * - `drift` pixels a second. With reduced motion it lies still
  */
@@ -114,6 +115,7 @@ export const fogfield = kind('fog', {
   surface: null,
   clear: [],
   edge: 0,
+  foot: 0,
   thick: 0.96,
   drift: 5,
   tones: ['#52648f', '#6b7fab', '#465680'],
