@@ -698,7 +698,7 @@ import { heightMarks } from '../kit/parts/notes/heights.js'
 import { journal, paperOf } from '../kit/text/pages.js'
 ```
 
-What can be read is a paper: `leaves`, one after the other, turned with left and right. A leaf is a text or `{ title, text, by, art(pen, w, h), tall: 60, shows }`. `shows` says in a sentence, with a capital and a full stop, what is drawn; `art` without it throws. [What the pen can do](#drawings-on-paper) stands below. A text too long for the view goes on over the page by itself, on a phone sooner than on a wide screen, so nothing may depend on where the page is turned.
+What can be read is a paper: `leaves`, one after the other, turned with left and right. A leaf is a text or `{ title, text, by, art(pen, w, h), tall: 60, shows }`. `shows` says in a sentence, with a capital and a full stop, what is drawn; `art` without it throws. [What the pen can do](#drawings-on-paper) stands below. A text too long for the view goes on over the page by itself, on a phone sooner than on a wide screen, so nothing may depend on where the page is turned. `w.read({ leaves, leaf: 3 })` opens it at the fourth of `leaves`, wherever that one has come to lie.
 
 `look`: `letter torn postcard map tape ledger child slate night cookery notice blue old`. A `postcard` has been through the post; `stamp: 'fresh'` on its leaf leaves the postmark away, `stamp: false` the stamp as well.
 

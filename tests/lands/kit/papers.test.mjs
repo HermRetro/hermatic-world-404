@@ -100,3 +100,10 @@ test('Words on a postcard begin beside the stamp or below it, and it need not ha
   assert.deepEqual(inked({ text: long, stamp: 'fresh' }), [false, true, false])
   assert.deepEqual(inked({ text: long, stamp: false }), [true, false, false])
 })
+
+test('A paper opens at the leaf it is told, also where the ones before it take several', () => {
+  const paper = unfold({ time: 0 }, { leaves: [long, 'Second.', 'Third.'], leaf: 1 })
+  assert.equal(paper.leaves[paper.leaf].text, 'Second.')
+  cutFor(paper, 142)
+  assert.equal(paper.leaves[paper.leaf].text, 'Second.')
+})

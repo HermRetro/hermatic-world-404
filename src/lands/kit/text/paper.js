@@ -176,12 +176,12 @@ export const sheets = {
 }
 
 /**
- * What `w.read` puts in `w.paper`: every leaf ready to be shown. It opens at `place`, see `stoppedAt`, or at
- * the first. `leaves` may be a function of the world, for a paper on which something changes. Until it lies
+ * What `w.read` puts in `w.paper`: every leaf ready to be shown. It opens at `leaf`, counted from 0 in
+ * `leaves`, or at `place`, see `stoppedAt`. `leaves` may be a function of the world, for a paper on which something changes. Until it lies
  * open somewhere its leaves are cut for a wide view.
  */
 export function unfold(w, paper) {
-  const { leaves = paper, look = 'letter', place = [0, 0] } = paper
+  const { leaves = paper, look = 'letter', leaf: first = 0, place = [first, 0] } = paper
   const written = [typeof leaves === 'function' ? leaves(w) : leaves]
     .flat()
     .map((leaf) => (typeof leaf === 'string' ? { text: leaf } : leaf))
