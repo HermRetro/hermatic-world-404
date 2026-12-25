@@ -47,7 +47,7 @@ const reaches = {
   ],
   // The platforms of the slip coach.
   sleeper: [
-    [7790, -693],
+    [7898, -686],
     [6232, -1388],
     [11272, 228],
   ],

@@ -1,5 +1,5 @@
 import { left, right } from '../../trails/atlas.js'
-import { moleStop } from '../kit/parts/travel/index.js'
+import { moleStop, platform } from '../kit/parts/travel/index.js'
 import { animals } from './animals.js'
 import { behind, shows } from './behind.js'
 import { blocks } from './blocks/index.js'
@@ -17,6 +17,8 @@ import { shore } from './shore.js'
 
 // The moles have dug on as far as the owl's hill. Whoever rings there once can come and go with their cart.
 const moles = moleStop({ id: 'moles', stop: 'road', x: -985, y: 184, side: -1 })
+// The night train of the Star Rail stops here. The boards lie on the level part of the rail, clear of the lift.
+const train = platform({ id: 'train', stop: 'rail', x: 7898, y: -686 })
 
 // The old trails themselves, with everything that was set beside them.
 export default {
@@ -37,6 +39,7 @@ export default {
     rides,
     pockets,
     moles,
+    train,
     holes,
     folk,
     shows,

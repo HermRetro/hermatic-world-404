@@ -5,15 +5,28 @@ import { at } from '../../src/lands/kit/place.js'
 import { hole } from '../../src/lands/kit/parts/squares/hole.js'
 import { square } from '../../src/lands/kit/parts/squares/square.js'
 import { big } from '../../src/lands/kit/parts/squares/big.js'
+import { stops } from '../../src/lands/stops/index.js'
 import { squares } from '../../src/lands/squares/list.js'
 import { note } from '../../src/lands/kit/parts/notes/note.js'
 import { places } from '../../src/lands/places.js'
 import { blank, load } from '../../tools/lands/read.mjs'
 import { faults, promisesOf } from '../../tools/lands/whole.mjs'
 import { lands } from '../../src/lands/places.js'
+import { landPack } from '../../src/stream/rules.js'
+import { open } from '../helpers/land.mjs'
 
 test('All lands have everything they promised, where they promised it', async () => {
   assert.deepEqual(faults(await Promise.all(lands.map(({ id }) => load(id)))), [])
+})
+
+test('Whatever travels finds its pole, molehill or platform at every stop of the list', () => {
+  const { w } = open('road', { x: 78 })
+  for (const stop of stops) {
+    const land = w.lands.get(stop.land) ?? w.raise(landPack(stop.land).default)
+    const place = land.things.find((it) => it.stop === stop.id && it.kind.net === stop.net)
+    assert.ok(place, `${stop.land} has nothing for the ${stop.net} at ${stop.id}`)
+    assert.ok(Math.hypot(place.x - stop.x, place.y - stop.y) < 160, stop.net + ' ' + stop.id)
+  }
 })
 
 const everybody = [...places.map(({ id }) => id), 'road']

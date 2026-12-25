@@ -8,6 +8,7 @@ import { fires } from '../../src/lands/fires.js'
 import { allOpen } from '../../src/lands/road/blocks/began.js'
 import { wandered } from '../../src/page/world-chart.js'
 import { rides } from '../../src/lands/road/rides.js'
+import { stops } from '../../src/lands/stops/index.js'
 import { lands } from '../../src/stream/rules.js'
 
 // The first and the last place of each, and whether she can leave it on the way.
@@ -482,3 +483,48 @@ test('She rings at the bell of the moles, and their cart takes her away', () => 
   use()
   assert.ok(h.ride)
 })
+
+for (const reduced of [false, true])
+  test(
+    'The night train takes her to the Sleeper and back before it has other stops' +
+      (reduced ? ', without its long way' : ''),
+    () => {
+      // She has set the signal of the rail and goes to where it stops.
+      const { g, h, w, run, to, use, word } = hollow(8000, floorAt(8000, 'Star Rail'))
+      g.world.reduced = reduced
+      const board = () => {
+        use()
+        assert.ok(
+          run('', 200, () => h.ride?.stage === 'choose'),
+          'she sits in it',
+        )
+      }
+      const goes = (id) => {
+        assert.deepEqual(
+          h.ride.row.list.map((one) => one.id),
+          [id],
+        )
+        use()
+        assert.ok(
+          run('', 9000, () => !h.ride),
+          'it arrives at ' + id,
+        )
+        run('', 60)
+        const { x, y } = stops.find((one) => one.net === 'coach' && one.id === id)
+        assert.ok(h.ground && Math.hypot(h.x - x, h.y - y) < 60, `${id}: ${h.x}, ${h.y}`)
+      }
+      to(7898)
+      assert.equal(word(), 'Raise signal')
+      use()
+      assert.ok(run('', 1500, () => word() === 'Get in'))
+      board()
+      goes('veranda')
+      assert.equal(w.on(null, 'sleeper/stops'), false)
+      assert.equal(word(), 'Get in')
+      board()
+      goes('rail')
+      // The lift beside it is still there for whoever wants to go down.
+      to(7755)
+      assert.equal(word(), 'Ride')
+    },
+  )

@@ -36,7 +36,7 @@ export const stops = [
   stop('balloon', 'edge', 'edge', 'harbour/pole-edge', [10808, -988]),
   stop('balloon', 'burrows', 'burrows', 'harbour/pole-burrows', [-3016, 884]),
   // The slip coach
-  stop('coach', 'rail', 'road', 'sleeper/halt-rail', [7790, -693], true),
+  stop('coach', 'rail', 'road', 'sleeper/halt-rail', [7898, -686], true),
   stop('coach', 'veranda', 'sleeper', 'sleeper/halt-veranda', [7024, -1692], true),
   stop('coach', 'harbour', 'harbour', 'sleeper/halt-harbour', [6232, -1388], 'sleeper/stops'),
   stop('coach', 'edge', 'edge', 'sleeper/halt-edge', [11272, 228], 'sleeper/stops'),
