@@ -1,5 +1,5 @@
 import { brush } from '../art/brush.js'
-import { marker } from '../interiors/trail.js'
+import { doorSign, marker } from '../interiors/trail.js'
 import { beyond } from '../lighting/air.js'
 import { cover, shining } from '../lighting/lights.js'
 import { borders } from './borders.js'
@@ -286,7 +286,9 @@ export function landView() {
       ctx.globalAlpha = 1
       heardRings(b, w, view)
       w.gear.glass(b, t, ctx)
-      const target = !w.paper && !w.rewinding && !g.hero.ride && !g.hero.looking && w.target(g.hero)
+      const free = !w.paper && !w.rewinding && !g.hero.ride && !g.hero.looking
+      if (free) doorSign(b, g, t)
+      const target = free && w.target(g.hero)
       // Whoever is speaking has the plate over them; E goes on with it.
       if (target && w.line?.it !== target.it) {
         const { it } = target

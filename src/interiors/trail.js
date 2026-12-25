@@ -45,7 +45,15 @@ export function trailDoors(ctx, g, t, ox, oy, W) {
       }
       glow(b, x, y - 23, 23, true)
     }
-    if (g.trail === gate.trail && !g.hero.climbing)
+    // Where the lands are, doorSign paints the E.
+    if (g.trail === gate.trail && !g.hero.climbing && !(g.wild && nearby === gate))
       marker(b, x, y - 76, t, nearby === gate, !g.started && id === 'cabin')
   }
+}
+
+/** The E at the old door she stands at, over whatever a land has put before that door. */
+export function doorSign(b, g, t) {
+  const gate = entrance(g)
+  if (entrances.includes(gate) && !g.hero.climbing)
+    marker(b, gate.outside, Math.round(gate.altitude) - 76, t, true)
 }
