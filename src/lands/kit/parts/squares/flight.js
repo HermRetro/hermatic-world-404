@@ -66,7 +66,7 @@ export function depart(it, w, h) {
   h.vx = h.vy = h.buffer = h.sit = h.coyote = 0
   it.trip = trip
   w.company.add(it)
-  w.noise('square-wake', it.x, it.y)
+  w.noise('great-lift', it.x, it.y)
   return 'ride'
 }
 
@@ -124,7 +124,7 @@ function fly(it, w, h, input, dt) {
   if (it.s < it.cry) return line.length - it.s < 0.5
   it.cry = it.s + 600
   w.call('square', it.x, middle, it, 320)
-  w.noise('square-pass', it.x, middle, { speed: it.v / it.speed })
+  w.noise('great-slide', it.x, middle, { speed: it.v / it.speed })
   return false
 }
 

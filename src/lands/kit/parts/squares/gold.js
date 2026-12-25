@@ -65,7 +65,7 @@ function tipOff(it, w) {
   it.loose = 0
   it.trusts = false
   act(h, 'startle')
-  sound(w, it, 'tip-off')
+  sound(w, it, 'gold-drop')
   const x = Math.round(h.x) + h.dir * 24
   const ground = groundAt(w, it, x, h.y)
   enter(it, 'flee')
@@ -87,7 +87,7 @@ function weigh(it, w, dt) {
   it.weight = light + 1.7 * Math.min(1, now / steps) ** 2
   // It never lets go of her while she jumps, falls or swims.
   if (now >= steps && h.ground) return tipOff(it, w)
-  if (Math.floor(now) > before && before > steps - 4) sound(w, it, 'gold-heavy')
+  if (Math.floor(now) > before && before > steps - 4) sound(w, it, 'gold-creak')
 }
 
 const shy = {

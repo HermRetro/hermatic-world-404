@@ -164,7 +164,7 @@ function arrive(it, w) {
   if (it.sets) w.set(it.land, it.sets, true, true)
   w.event ??= 'square'
   w.shake = w.reduced ? 0 : 0.25
-  w.noise('square-home', it.x, it.y - 40)
+  w.noise('great-home', it.x, it.y - 40)
   w.call('thud', it.x, it.y, it, 420)
   if (!it.home) it.rise = { up: 0, spent: 0 }
   if (w.reduced) return
@@ -175,7 +175,7 @@ function arrive(it, w) {
 /**
  * One of the eight great squares, five by five, cut out of a landmark of the old road. It floats a hand
  * above its place and an eye in its missing corner follows her. With E she sits down on it and it goes
- * home along its line, behind the furniture of every room, seen by whoever is near (`w.call('square')`).
+ * home along its line, behind the furniture of every room, seen by whoever is near, who hears 'square'.
  * After a second E takes her to the last stretch at once. Once home it stays there: event 'square'.
  *
  *   b: big({ art: 'seam' })
