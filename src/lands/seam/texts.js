@@ -42,9 +42,9 @@ export const people = {
     hem: 'Good. I can reach the sea from the floor in my slippers.',
     // L = 40 and L = 196.
     allWet: 'Well. Now nobody can read at all.',
-    allDry: 'Oh. I had forgotten the periodicals.',
+    allDry: 'Oh. The magazines. I had forgotten those.',
     // At the front desk, before anything goes in the tank.
-    desk: 'The cat is not on the staff. She has opinions.',
+    desk: 'The cat is not on the staff. She stamps things with her feet.',
     feeding: 'One pinch. I have to say which hand or everybody gets too much.',
     // The cat takes the place of the paperweight.
     forms: 'She will sit on a form until you have filled it in. Sometimes longer.',
@@ -79,7 +79,7 @@ export const people = {
     pane: 'I cleaned my side of that glass on Monday.',
     later: [
       'The mouse is still on the first line. He has to walk back along it.',
-      'If you want the atlas, give me a hand. I need nine.',
+      'The atlas takes nine hands. May I borrow one?',
       'Do leave the ribbon in. That eel reads a little every day.',
       'A reader brought in a pressed flower. I found the book a week later.',
     ],
@@ -174,7 +174,7 @@ export const papers = {
   // The far reader's closed book on the hearth chair on the eighth visit.
   chair: {
     title: 'The Reading Room',
-    shows: 'The last picture shows this hall and the reader asleep in this chair.',
+    shows: 'The girl from the far chair sleeps by this fire. Her book lies open on her lap.',
   },
 }
 
