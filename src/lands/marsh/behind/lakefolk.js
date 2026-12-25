@@ -323,7 +323,7 @@ export const lakeFolk = [
     comes: { hour: [20.5, 5], after: 6, chance: 0.33, rest: 240 },
   },
   { act: candles, on: 'banks', id: 'candles', x: X(199), y: 148 },
-  { act: music, on: 'banks', id: 'glass-music', x: X(190), y: 157 },
+  { act: music, on: 'banks', id: 'glass-music', x: X(190), y: 138 },
   {
     act: geese,
     on: 'mist',
