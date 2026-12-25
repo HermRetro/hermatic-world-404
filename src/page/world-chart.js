@@ -53,7 +53,7 @@ function home() {
 
 // A pixel of the map is a pixel of the page, or two on a very large screen.
 function fit(cv) {
-  const unit = cv.clientHeight > 700 ? 2 : 1
+  const unit = cv.clientHeight > 600 ? 2 : 1
   cv.width = Math.round(cv.clientWidth / unit) || cv.width
   cv.height = Math.round(cv.clientHeight / unit) || cv.height
 }
@@ -89,6 +89,8 @@ function fingers(cv) {
       apart = wide
     }
   }
+  // After a flick a browser takes the next tap, on whatever button, for the end of its own scrolling.
+  cv.ontouchstart = (e) => e.preventDefault()
   cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = (e) => void down.delete(e.pointerId)
   let rolled = 0
   cv.onwheel = (e) => {

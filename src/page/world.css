@@ -325,7 +325,7 @@ svg {
   border-color: var(--amber);
 }
 #journal {
-  width: min(91cqw, 95cqh, 800px);
+  width: min(91cqw, 95cqh);
   margin: auto;
   max-height: 92dvh;
   background: #101935f7;
@@ -544,6 +544,24 @@ svg {
 }
 #scene.won #journal h2 {
   color: #ffdc92;
+}
+/* On a very tall screen the letters grow with it, and so does what stands beside them. */
+@media (min-height: 1200px) {
+  #lenses button {
+    width: 48px;
+    height: 48px;
+  }
+  #lenses svg {
+    width: 24px;
+    height: 24px;
+  }
+  #shelf {
+    max-height: 194px;
+  }
+  #shelf canvas {
+    width: 78px;
+    height: 84px;
+  }
 }
 @media (max-height: 480px) {
   #journal {
