@@ -3,6 +3,7 @@ import { behind } from './behind.js'
 import { furniture } from './furniture.js'
 import { look } from './look.js'
 import { startFall, stepFall } from './parts/fall.js'
+import { residents } from './people.js'
 import { passages } from './passages.js'
 import { rooms } from './rooms/index.js'
 import { tower } from './tower/index.js'
@@ -18,7 +19,7 @@ export default withBackdrop(
     at: [7600, 1284],
     rooms,
     look,
-    things: [tower, passages, furniture],
+    things: [tower, residents, passages, furniture],
     fresh: { t: firstVisit },
     start: startFall,
     step: stepFall,
