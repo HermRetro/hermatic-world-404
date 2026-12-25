@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
 import { test, before, after } from 'node:test'
-import { pose } from '../../src/character/poses.js'
 import { figure, picture } from '../../src/character/figure.js'
 import * as as from '../../src/character/stances.js'
-import { armLength } from '../../src/character/limbs.js'
+import { armLength, leaning } from '../../src/character/limbs.js'
 import {
   against,
   braking,
+  pacing,
+  shoving,
   striding,
   strideAt,
   tread,
@@ -16,7 +16,7 @@ import {
 } from '../../src/character/gait.js'
 import { aloft, balancing, landed, pushing } from '../../src/character/leaps.js'
 import { dropping, lifting, tossing, touching } from '../../src/character/acts.js'
-import { climbing, clinging, pull, sliding } from '../../src/character/climbing.js'
+import { climbing, clinging, laddering, pull, sliding } from '../../src/character/climbing.js'
 import { clutching, holding } from '../../src/character/holding.js'
 import { stances, hands, act } from '../../src/lands/kit/stance.js'
 import { outline } from '../../src/lands/kit/parts/instruments/index.js'
@@ -70,6 +70,7 @@ const onGround = {
   lie: steps(12, as.lie),
   sit: [as.sit(), as.sit({ breath: 1, face: 'shut', tap: 1, tilt: -1 }), as.sit({ face: 'up' })],
   record: [as.record(), as.record(1)],
+  sledge: [as.sledge(), as.sledge(3)],
   ride: [as.ride(), as.ride({ grip: true, sway: 3 })],
   brace: [as.brace(), as.brace(1, 3)],
   crank: steps(16, as.crank),
@@ -81,13 +82,15 @@ const onGround = {
     [-6, 30],
     [0, 34],
   ].map((to) => touching(to)),
-  gestures: ['nod', 'tilt', 'no', 'startle', 'turn'].flatMap((name) =>
+  gestures: ['nod', 'tilt', 'no', 'startle', 'turn', 'shake'].flatMap((name) =>
     steps(12, (u) => as.during(as.clipNamed(name), u)),
   ),
   acts: [lifting([-6, 38]), lifting([-6, 38], 2), lifting([2, 20], 0.5), dropping, tossing].flatMap(
     (one) => steps(12, (u) => one.over(as.stand(), u)),
   ),
   stop: [braking(10), braking(4), turning, against({ hit: 1 }), against({ push: 2 })],
+  shove: steps(12, (u) => shoving(pacing(u * 24))),
+  door: steps(12, (u) => pacing(u * 24)),
   down: [1, 3, 6].map((dip) => landed(balancing(dip), dip)),
 }
 const inTheAir = {
@@ -107,15 +110,10 @@ const inTheAir = {
   cling: steps(8, (u) => clinging(u)),
   slide: [sliding(), sliding(1)],
   clutch: ['stick', 'look'].map((hold) => clutching(hold, clinging(0))),
+  ladder: steps(16, laddering),
+  stair: steps(12, (u) => pacing(u * 24, 1)),
+  bar: [-4, 0, 4].map((sway) => as.underBar(sway, 3)),
 }
-
-test('The poses she always had are the same to the pixel', () => {
-  const hash = createHash('sha256')
-  for (const kind of ['climb', 'push', 'step', 'kneel', 'reach', 'duck', 'shake', 'look'])
-    for (const edge of [0, 5, 14, 99])
-      for (let i = 0; i <= 32; i++) hash.update(pose(kind, i / 32, null, edge)?.pixels ?? '-')
-  assert.equal(hash.digest('hex').slice(0, 24), '37f840bb2d92c197a40d8bd0')
-})
 
 test('Every stance is a black and white picture of the usual size, and nothing is cut off', () => {
   for (const [name, poses] of Object.entries({ ...onGround, ...inTheAir }))
@@ -137,6 +135,18 @@ test('Whatever she does on the ground, she touches the line her boots always sto
       assert.equal(rows(picture(figure(one)))[1], 93, name + ' ' + n)
 })
 
+test('On a slope she lies along it: what is ahead comes down with the ground', () => {
+  for (const make of [as.crawl(0.3), as.sit(), as.sledge(2), as.lie()])
+    for (const bank of [-2, -1, 1, 2]) {
+      const pose = leaning(make, bank)
+      const ankle = ({ legs }) => legs[0].path[2][1]
+      const ahead = make.legs[0].path[2][0] < 12
+      assert.equal(Math.sign(ankle(pose) - ankle(make)), ahead ? Math.sign(bank) : -Math.sign(bank))
+      const { pixels } = picture(figure(pose))
+      for (let i = 0; i < 104; i++) assert.ok(!pixels[i] && !pixels[i * 104] && !pixels[i * 104 + 103])
+    }
+})
+
 test('She fits where only she fits when she crawls or lies', () => {
   for (const one of [...onGround.crawl, ...onGround.lie])
     assert.ok(94 - rows(picture(figure(one)))[0] <= 40)
@@ -147,6 +157,7 @@ test('Loops close, and every drawing in them differs from the one before', () =>
     [as.crawl, 16],
     [as.crank, 16],
     [climbing, 16],
+    [laddering, 16],
     [as.tread, 14],
     [as.stroke, 18],
   ]) {

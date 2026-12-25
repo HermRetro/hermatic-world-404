@@ -76,3 +76,31 @@ export const sliding = (shake = 0) => ({
   arms: [reach(25, true), reach(21, false)],
   legs: [boot(31 + shake, false), boot(33, true)],
 })
+
+/**
+ * On a ladder, which she faces. A hand is on each rail and both her boots are on the rungs, one side after the
+ * other. `u` runs once around for `pull` pixels.
+ */
+export function laddering(u) {
+  const dy = R(Math.cos(4 * Math.PI * u))
+  const mid = rope - 1
+  const hand = (v, sign) => {
+    const { row, on } = grip(v, top - 1, pulls)
+    return arm([mid + sign * 2, 24 + dy], [mid + sign * (on ? 7 : 6), R(row)], 'palm')
+  }
+  const step = (v, sign) => {
+    const { row, on } = grip(v, foot - 2, steps)
+    const y = R(row)
+    return leg(
+      [mid + sign * 2, 29 + dy],
+      [mid + sign * (on ? 3 : 4), clamp(y - 2, 29, 32)],
+      [mid + sign * 3, clamp(y, 27, 34)],
+    )
+  }
+  return {
+    crownAt: [1, dy],
+    chest: [1, dy],
+    arms: [hand(u + 0.5, 1), hand(u, -1)],
+    legs: [step(u + 0.23, 1), step(u + 0.73, -1)],
+  }
+}

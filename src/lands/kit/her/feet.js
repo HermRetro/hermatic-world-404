@@ -16,6 +16,8 @@ const leaving = 16
 const turn = 0.066
 const brake = 0.13
 const fast = 120
+// On ground with less hold than this her feet slip.
+const slick = 0.6
 // So long she has to have run before she needs a foot to stop.
 const run = 0.3
 
@@ -30,6 +32,7 @@ export function feet() {
   let wall = { at: 0, hard: false }
   let moving = false
   let running = 0
+  let slipping = 0
 
   // How far her knees still give after she has come down.
   function dipNow(still) {
@@ -56,7 +59,8 @@ export function feet() {
       const ground = !!h.ground
       const speed = Math.abs(h.vx)
       if (ground && !was.ground && !h.swimming) {
-        const dip = clamp(((h.impact ?? 0) - 190) / 45, h.impact > 60 ? 1 : 0, 6)
+        const hard = h.impact ?? Math.abs(was.vy)
+        const dip = clamp((hard - 190) / 45, hard > 60 ? 1 : 0, 6)
         down = { at: clock, dip, time: 0.1 + dip * 0.036 }
       }
       // Jumping again as she comes down she is on the ground between two pictures only.
@@ -72,6 +76,9 @@ export function feet() {
         if (running > run) stopped = { at: clock, x: R(h.x) + h.dir * 10 }
         else down = { at: clock, dip: 1, time: 0.12 }
       }
+      // She slides on although she has let go or wants the other way.
+      const slips = ground && speed > 20 && (speed < Math.abs(was.vx) - 0.1 || h.vx * h.dir < 0)
+      slipping = slips ? slipping + dt : 0
       running = speed > fast && h.dir === was.dir ? running + dt : 0
       if (speed > fast) stopped.at = -1
       const stuck = ground && speed <= 1 && h.against === h.dir
@@ -93,6 +100,7 @@ export function feet() {
         const beat = still ? 1 : 6
         return { name: 'air', pose: aloft(R((v / (v < 0 ? rising : falling)) * beat) / beat) }
       }
+      if (slipping > 0.05 && w && w.grip(h) < slick) return { name: 'slip', pose: slithering(h, still) }
       if (!still && turned >= 0 && clock - turned < turn) return { name: 'turn', pose: turning }
       if (h.against === h.dir && Math.abs(h.vx) <= 1) return { name: 'wall', pose: leaning(still) }
       if (!still && stopped.at >= 0 && clock - stopped.at < brake) {
@@ -109,6 +117,14 @@ export function feet() {
       }
       return dip ? { name: 'down', pose: landed(balancing(dip), dip) } : null
     },
+  }
+
+  // Ice under her: her feet stay where they are on it and her arms look for something to hold on to.
+  function slithering(h, still) {
+    const sway = still ? 0 : R(Math.sin(clock * 9))
+    if (h.vx * h.dir < 0) return shifted(braking(5, 0.4), sway > 0 ? 1 : 0)
+    const pose = landed(balancing(4 + sway), 2)
+    return { ...pose, crownAt: [pose.crownAt[0] + sway, pose.crownAt[1]] }
   }
 
   // She looks up, down again, and tries it once more with her foot.

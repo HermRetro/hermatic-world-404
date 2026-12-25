@@ -2,11 +2,12 @@ import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { ground } from '../../../character/figure.js'
 import * as as from '../../../character/stances.js'
 import { hangs } from './hangs.js'
+import { laddering, pull } from '../../../character/climbing.js'
 import { clutching, holding } from '../../../character/holding.js'
 import { reaching, wanting } from '../../../character/handling.js'
 import { aloft, balancing, landed } from '../../../character/leaps.js'
-import { sunk } from '../../../character/limbs.js'
-import { firm, fits, stature } from '../body.js'
+import { leaning, sunk } from '../../../character/limbs.js'
+import { firm, fits, slopeUnder, stature } from '../body.js'
 import { hop } from '../parts/rides/motion.js'
 import { sense } from '../sense.js'
 import { cellOf } from './cells.js'
@@ -14,6 +15,11 @@ import { cellOf } from './cells.js'
 // How she looks where she is not on her feet: on the ground, in the water, on a rope and on whatever holds or
 // carries her.
 
+// Faster than this she swims up or down, and does not only bob.
+const bobbing = 85
+const plunge = 0.3
+// Her body bends no further along a slope than two cells in four.
+const steepest = 2
 const S = Math.sin
 const R = Math.round
 const arriving = new Set(['stand', 'sit', 'hold', 'crank'])
@@ -36,13 +42,22 @@ export function postures() {
   let stood = null
   let late = 0
   const ropes = hangs()
+  let lean = 0
+  let bank = 0
+  let fell = { at: -1, wet: false }
 
   const breathing = (still) => (still || S(clock * 2.7) < 0.3 ? 0 : 1)
 
-  function follow(h, dt, still) {
+  function follow(w, h, dt, still) {
     clock += dt
     ropes.follow(h, dt)
+    // Ground is made of small steps: how it leans she feels over a few of them.
+    const falls = w && h.ground ? slopeUnder(w, h) * h.dir * 4 : 0
+    lean += (falls - lean) * Math.min(1, dt * 14)
+    if (Math.abs(lean - bank) > 0.7) bank = clamp(R(lean), -steepest, steepest)
     const ahead = h.vx * h.dir
+    if (h.swimming && !fell.wet) fell.at = !still && h.vy * sense(h) > 150 ? clock : -1
+    fell.wet = !!h.swimming
     if (Math.abs(h.vx) > 1) way += Math.abs(h.vx) * dt
     speed = h.vx
     // Her legs trail behind what her hands do, and swing on for a moment.
@@ -74,8 +89,13 @@ export function postures() {
     return { breath, face, tap, tilt: face === 'shut' && breath ? -1 : 0 }
   }
 
+  /** On the ground she lies along it, however it leans. */
   function low(w, h, still, last) {
-    if (h.sliding) return slide(h, still)
+    const next = lowly(w, h, still, last)
+    return next.name === 'dangle' ? next : { ...next, pose: leaning(next.pose, bank) }
+  }
+  function lowly(w, h, still, last) {
+    if (h.sliding) return seated(h, still)
     if (Math.abs(h.vx) > 1) return { name: 'crawl', pose: as.crawl(still ? 0 : cycle(20, 20)) }
     if (!(h.sit > 0.16)) {
       const crawled = last === 'crawl'
@@ -92,10 +112,11 @@ export function postures() {
   }
 
   // On her seat, feet first, down whatever is too steep or too smooth.
-  const slide = (h, still) => {
+  function seated(h, still) {
     const wind = still ? 0 : Math.min(3, R(Math.hypot(h.vx, h.vy) / 110))
-    return { name: 'slide', pose: { ...as.sit({ slip: 0, breath: 0 }), sway: wind } }
+    return { name: 'slide', pose: as.sledge(wind) }
   }
+  const slide = (h, still) => ({ name: 'slide', pose: leaning(seated(h, still).pose, bank) })
 
   // Nothing before her feet: then her legs hang over the edge.
   function atEdge(w, h) {
@@ -118,8 +139,11 @@ export function postures() {
     const depth = surface === null ? 0 : (h.y - surface) * s
     const v = h.vy * s
     const u = still ? 0 : beat(0.9, 14)
-    if (v > 55) return { name: 'dive', pose: as.dive(still ? 0 : beat(1.6, 10)) }
-    if (v < -55 && depth > 34) return { name: 'rise', pose: as.dive(u, true) }
+    // Fallen in she goes under feet first, before she thinks of swimming.
+    if (fell.at >= 0 && clock - fell.at < plunge && v > 0)
+      return { name: 'plunge', pose: { ...aloft(1), rise: 3, face: 'shut' } }
+    if (v > bobbing) return { name: 'dive', pose: as.dive(still ? 0 : beat(1.6, 10)) }
+    if (v < -bobbing && (!w || depth > 34)) return { name: 'rise', pose: as.dive(u, true) }
     if (Math.abs(h.vx) > 24) return { name: 'stroke', pose: as.stroke(still ? 0 : cycle(128, 18)) }
     return { name: 'tread', pose: as.tread(u) }
   }
@@ -130,6 +154,13 @@ export function postures() {
     if (x === undefined) return 0
     const rise = Math.max(8, Math.abs(h.y - sense(h) * ground - y))
     return clamp(R((((x - h.x) * -h.dir) / rise) * 4) / 4, -1.5, 1.5)
+  }
+
+  // On the ropes and vines of the old trails, and on their ladders, which she faces.
+  function climb(w, h, still) {
+    if (!h.ladderStart) return ropes.pose(w, h, still)
+    const [u, turns] = [-h.y / pull, still ? 4 : 32]
+    return { name: 'climb', pose: laddering(Math.floor((u - Math.floor(u)) * turns) / turns) }
   }
 
   // What holds or carries her may say how she does it.
@@ -226,7 +257,7 @@ export function postures() {
     low,
     slide,
     afloat,
-    climb: ropes.climb,
+    climb,
     held,
     aboard,
     gliding,

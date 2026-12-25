@@ -67,3 +67,21 @@ export function sunk(pose, dip) {
     }),
   }
 }
+
+/**
+ * The same pose on ground that leans: `bank` is how many cells it falls towards where she looks for every four.
+ * What is ahead of her comes down and what is behind her goes up, so that all of it lies on the slope.
+ */
+export function leaning(pose, bank) {
+  if (!bank) return pose
+  const drop = (x) => clamp(R(((12 - x) * bank) / 4), -6, 4)
+  const lay = (one) => ({ ...one, path: one.path.map(([x, y]) => [x, y + drop(x)]) })
+  const [x, y] = pose.crownAt
+  return {
+    ...pose,
+    bank,
+    crownAt: [x, y + drop(x + 10)],
+    arms: pose.arms.map(lay),
+    legs: pose.legs.map(lay),
+  }
+}

@@ -12,7 +12,8 @@ src/
   page/                the running page: loop, keyboard and touch, journal, maps, shelf, reader, styles
   native/              display, keys and layers of the desktop player
   game/                one game: rules of a step, saves and how they are joined, what counts as complete
-  character/           the girl: figure, poses, stances, clothes, movement of the old trails
+  character/           the girl: figure, poses, stances, clothes and what she does when nobody asks
+                       anything of her
   scene/               one picture of the game: camera, title, crossings, order of the layers
   lighting/            lamps, mist, reflections and particles over the picture
   nature/              hour, weather, sky, wildlife, the seven hidden doors

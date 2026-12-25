@@ -125,3 +125,27 @@ export const against = ({ hit = 0, face = 'ahead', push = 0 }) => ({
     leg([11, 30], [8, 31], [9, 33]),
   ],
 })
+
+/** Behind something heavy that gives way: her hands lie on it `ahead` cells before her, and her feet walk on. */
+export function shoving(stride, ahead = 7) {
+  const lean = shifted({ ...stride, crownAt: [0, 0], chest: [0, 0] }, 1, 1)
+  const x = 12 - ahead
+  return {
+    ...lean,
+    crownAt: [2, 1 + (stride.crownAt[1] > 0 ? 1 : 0)],
+    face: 'ahead',
+    arms: [arm([13, 25], [x + 2, 28], 'palm', true), arm([10, 25], [x, 24])],
+  }
+}
+
+/** A slow walk by the way she has gone, in cells: through a door, or with `grade` up a stair or down it. */
+export function pacing(way, grade = 0) {
+  // One foot is always down.
+  const half = tread
+  const at = Math.floor(way)
+  const gone = ((at % half) + half) % half
+  const foot = Math.abs(Math.floor(at / half)) % 2
+  const rise = [0, 0]
+  if (gone <= tread) rise[foot] = clamp(R(grade * (tread / 2 - gone)), -4, 4)
+  return striding({ foot, gone, half, vigour: 0, rise })
+}
