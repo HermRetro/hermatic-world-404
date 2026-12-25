@@ -44,6 +44,8 @@ const kind = {
   paint(it, b, w) {
     const y = it.stands?.kind.floor(it.stands, it.x, w)
     if (y !== null && y !== undefined) bench(b.ctx, it.x, R(y) + 1)
+    // It has slid down with the meadow and stands where that let go of it.
+    else if (it.aside) bench(b.ctx, it.x + it.aside[0], it.y + it.aside[1] + 1)
   },
 }
 

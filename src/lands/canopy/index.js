@@ -5,6 +5,7 @@ import { dark } from './dark.js'
 import { furniture } from './furniture.js'
 import { lights } from './lights.js'
 import { look } from './look/index.js'
+import { flight } from './parts/flight.js'
 import { hems } from './parts/hem.js'
 import { hill } from './parts/hill.js'
 import { relay } from './parts/keeps.js'
@@ -26,4 +27,8 @@ const canopy = {
   things: [boughs, hill(), passages, furniture, lights, hems, winds, puzzles],
 }
 
-export default withBackdrop(canopy, { layers })
+// Seen from everywhere over the crowns.
+const top = { left: -4560, top: -2200, right: -4560 + 200 * 16, bottom: -1596 + 20 * 16 }
+const actors = [flight({ id: 'great-flight', on: 'crowns', when: 'flown', rooms: top })]
+
+export default withBackdrop(canopy, { layers, actors })

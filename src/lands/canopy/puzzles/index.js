@@ -2,6 +2,7 @@ import { at } from '../../kit/place.js'
 import { keeper } from '../parts/keeps.js'
 import { boughPuzzles } from './boughs.js'
 import { curtainPuzzle } from './curtain.js'
+import { dawn } from './dawn.js'
 import { bells } from './doorbells.js'
 import { finchesOnly } from './finches-only.js'
 import { hillPuzzle } from './hill.js'
@@ -18,6 +19,7 @@ export const puzzles = [
   bells,
   finchesOnly,
   hillPuzzle,
+  dawn,
 ].flat(3)
 
 /** What the puzzles remember in a save. */
@@ -29,4 +31,8 @@ export const fresh = {
   // What lies on the boughs, and where the queen's box was last at rest.
   loads: '',
   queen: '',
+  // Where the Hill is: 'away', 'seen' once somebody has found the nest without it, or nothing. How many cracks
+  // its egg has.
+  bird: '',
+  egg: 0,
 }

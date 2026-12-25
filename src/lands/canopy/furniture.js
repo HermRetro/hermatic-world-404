@@ -10,7 +10,7 @@ import { signs } from './texts.js'
 export const furniture = [
   // The bench of Ash, turned away from the biggest view there is, and the one on the Hill.
   at(175, 28, seat({ id: 'ash-bench', on: 'bench' })),
-  at(84, 10, seat({ id: 'hill-bench', on: 'hill', era: 'now' })),
+  at(84, 10, seat({ id: 'hill-bench', on: 'hill', aside: [-96, 32], era: 'now' })),
   at(97, 11, sign({ id: 'hill-sign', text: signs.hill })),
   at(177, 54, sign({ id: 'landing-sign', text: signs.landing })),
   // The fire of the market comes out of the Hill.

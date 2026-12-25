@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import canopy from '../../src/lands/canopy/index.js'
+import { hand } from '../../src/lands/kit/parts/loads/holders.js'
 import { open } from '../helpers/land.mjs'
 
 // Puzzles 7 to 12: the Hill, the Curtain, Finches Only, the Round, the seven bells and what the Hill is.
@@ -363,4 +364,136 @@ test('How to Get a Hill Down, wrong: too early, thrown off, called down, bread i
   game.reload()
   run('', 60)
   assert.ok(goat.spot === 0 && thing('loaf') && h.y < y(40))
+})
+
+/** At the lark in the east, with the key from the clockwork. */
+function dawn(more) {
+  const game = enter(182, 9, { found: ['item:key'], ...more })
+  const lies = () => {
+    const hill = game.thing('hill')
+    return hill.kind.floor(hill, x(76), game.w) !== null
+  }
+  return { ...game, lies }
+}
+
+test('The Hill Gets Up: the lark is wound up, she wakes and goes, and later there is a hill again', () => {
+  const game = dawn()
+  const { h, w, run, land, on, lies, thing, place } = game
+  assert.ok(lies())
+  // Somebody has left the bread up there.
+  const bread = thing('loaf')
+  hand(w, bread, x(76), y(10) - 2)
+  run('use')
+  run('', 120 * 12)
+  assert.ok(w.gaze, 'one looks over there')
+  assert.ok(lies() && !on('flown'), 'she has only put out her head')
+  run('', 120 * 12)
+  assert.ok(on('flown') && w.found.has('canopy/flown') && !lies())
+  run('', 120 * 9)
+  assert.ok(!w.gaze, 'and back to her')
+  assert.equal(land.kept.bird, 'away')
+  game.reload()
+  assert.ok(!lies() && land.kept.bird === 'away', 'still away after loading')
+
+  // The nest: down to the egg, which answers with one more, and up again on both sides.
+  place(81.5, 16)
+  run('', 60)
+  assert.equal(game.row(), 16)
+  const egg = thing('egg')
+  const answered = () => {
+    let n = 0
+    let last = egg.hit
+    run('', 480, () => {
+      if (egg.hit !== last) n++
+      last = egg.hit
+      return false
+    })
+    return n
+  }
+  assert.equal(egg.kind.prompt(egg, w), 'Knock')
+  run('use')
+  run('', 20)
+  run('use')
+  assert.equal(answered(), 3)
+  run('left+jump', 60)
+  run('left', 60)
+  assert.ok(game.row() <= 13.1, 'out to the left: ' + game.row())
+  place(90, 15)
+  run('right+jump', 60)
+  run('right', 40)
+  assert.ok(game.row() <= 13.1 && game.col() > 91, 'out to the right')
+
+  // As long as she looks nothing changes. Then there is a hill, and nothing lies under it.
+  run('', 200)
+  assert.ok(!lies())
+  place(182, 9)
+  run('', 60)
+  assert.ok(lies() && land.kept.bird === '')
+  assert.ok(
+    bread.gone || bread.y <= y(10) + 8 || Math.abs(bread.x - bread.homeX) < 4,
+    'the bread is not buried',
+  )
+  assert.ok(on('flown'), 'for good')
+
+  // Once more: now she only looks who it is.
+  run('use')
+  run('', 120 * 13)
+  assert.ok(lies())
+  run('', 120 * 16)
+  assert.ok(lies() && !w.gaze && land.kept.bird === '')
+  assert.ok(h.ground)
+})
+
+test('The Hill Gets Up, played wrong: no key, let go, walked away, left in the middle', () => {
+  const bare = enter(182, 9)
+  bare.run('use')
+  bare.run('', 600)
+  assert.ok(bare.thing('lark').t < 0 && !bare.w.gaze)
+
+  const game = dawn()
+  const { run, thing, on, lies, land, place } = game
+  run('use')
+  run('', 40)
+  run('jump', 60)
+  run('', 240)
+  assert.ok(thing('lark').t < 0, 'let go before the third turn')
+  place(182, 9)
+  run('', 30)
+  run('use')
+  run('', 120 * 14)
+  // The game is left while she looks who has called.
+  game.reload()
+  run('', 600)
+  assert.ok(lies() && !on('flown') && !game.w.gaze)
+  place(182, 9)
+  run('', 30)
+  run('use')
+  run('', 200)
+  // Off she goes, down from the perch, while everybody sings.
+  run('left', 500)
+  run('', 120 * 30)
+  assert.ok(on('flown') && land.kept.bird === 'away')
+})
+
+test('The Hill Gets Up: a crack more after every night at a fire, and after the fourth somebody looks out', () => {
+  const game = dawn({ found: ['item:key', 'canopy/flown'], kept: { bird: 'away' } })
+  const { run, land, place, thing, w } = game
+  w.set(land, 'flown', true, true)
+  const fires = [[183, 55], [98, 36], [10, 5], [183, 55], [98, 36]] // prettier-ignore
+  for (const [n, [c, floor]] of fires.entries()) {
+    place(c, floor)
+    run('', 120 * 45)
+    assert.equal(land.kept.egg, Math.min(4, n + 1), 'night ' + (n + 1))
+  }
+  const egg = thing('egg')
+  place(79, 13)
+  run('', 10)
+  place(82, 16)
+  let out = 0
+  run('', 300, () => ((out = Math.max(out, egg.out)), false))
+  assert.equal(out, 1)
+  run('', 200)
+  assert.equal(egg.out, 0)
+  game.reload()
+  assert.equal(land.kept.egg, 4)
 })

@@ -4,10 +4,11 @@ import { still } from '../../kit/paint/decor.js'
 import { speck } from '../../kit/paint/raster.js'
 import { xOf, yOf } from '../squares.js'
 import { scale } from '../look/ground.js'
+import { lies, slid } from './greatbird.js'
 
 // The half of the Hill that breathes. It looks like a hill and is walked on like one: grass and heather on a long
 // back that rises and sinks by two pixels in five seconds. Under it lies a hollow, shut until the wing comes
-// down (`wing`), and once she has flown (`flown`) there is only the hollow.
+// down (`wing`), and while she is out flying there is only the hollow.
 const R = Math.round
 const [first, last] = [62, 92]
 const back = [
@@ -15,7 +16,7 @@ const back = [
 ] // prettier-ignore
 
 /** How high it lies there at rest, in world pixels. */
-function heightAt(x) {
+export function heightAt(x) {
   const c = (x - xOf(0)) / size
   if (c < first || c > last) return null
   const n = back.findIndex(([at]) => at >= c)
@@ -24,7 +25,6 @@ function heightAt(x) {
   return yOf(y0 + (y1 - y0) * (u * u * (3 - 2 * u) * 0.5 + u * 0.5))
 }
 const breath = (w) => (w.reduced ? 0 : 1 + Math.sin((w.time * 2 * Math.PI) / 5))
-const lies = (it, w) => !w.on(it.land, 'flown')
 // With the wing down the way into the hollow is free.
 const wing = xOf(88)
 const end = (it, w) => (w.on(it.land, 'wing') ? wing : xOf(last))
@@ -126,18 +126,28 @@ const feathers = still(120, 96, (b, w, h) => {
   }
 })
 
+// The meadow comes off her back in one piece and is gone in the grass around it.
+function slides(it, { ctx }, down) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(xOf(first) - 8, yOf(6), wide + 16, ground + 10 - yOf(6))
+  ctx.clip()
+  body(ctx, it.x, yOf(9) + high + R(down * 64))
+  ctx.restore()
+}
+
 const kind = {
   layer: -1,
   floorAt: { kind: 'moss' },
   floor(it, x, w) {
-    if (!lies(it, w)) return null
+    if (!lies(it.land)) return null
     if (end(it, w) === wing && x >= slope.left && x <= slope.right) return slopeAt(x)
     const y = x < end(it, w) ? heightAt(x) : null
     return y === null ? null : y - breath(w)
   },
   // Whole underneath, a little below the line she walks on, so that nobody sinks into a hill.
   box(it, w) {
-    if (!lies(it, w)) return null
+    if (!lies(it.land)) return null
     return columns
       .filter((one) => one.top < ground && one.right <= end(it, w))
       .map((one) => {
@@ -145,8 +155,19 @@ const kind = {
         return { ...one, bottom: over && one.left >= wing ? hollow.bottom : ground }
       })
   },
+  // The chick has heard her.
+  landed(it, w, body, speed) {
+    if (body !== w.hero || speed < 180 || !(it.land.kept.egg >= 4) || w.time - it.peeped < 2) return
+    it.peeped = w.time
+    w.noise('bird', hollow.left + 40, ground, { size: 0.7, volume: 0.6 })
+  },
+  start(it) {
+    it.peeped = -9
+  },
   paint(it, b, w) {
-    if (!lies(it, w)) return
+    const down = slid(it.land, w)
+    if (down > 0 && down < 1) return slides(it, b, down)
+    if (!lies(it.land)) return
     const right = end(it, w)
     b.ctx.save()
     b.ctx.beginPath()
