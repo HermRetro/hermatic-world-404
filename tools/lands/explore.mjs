@@ -52,7 +52,7 @@ export function explore(def, { from, gear = [], on = [], shut = false } = {}) {
   const { cols, rows, bits } = land.sheet
   const { col0, row0 } = land
   const count = cols * rows
-  w.plane.filled = counted(land, w.plane.filled)
+  if (!def.page) w.plane.filled = counted(land, w.plane.filled)
 
   const signals = new Set(on)
   const probe = prober(w, land, gear)

@@ -1,6 +1,5 @@
 // Sets the things of a land going, to see where they end up: gates that open, lifts that travel, levers
 // that change something elsewhere. This runs the real rules of the world, one step after the other.
-import { newGame } from '../../src/game/index.js'
 import { wiresOf } from './specs.mjs'
 
 const dt = 1 / 120
@@ -21,7 +20,6 @@ export function prober(w, land, gear) {
   const found = [...w.found]
   // walker.mjs puts its own in the place of these.
   const { touching, hurt, forces } = w
-  w.sky = newGame().world
   const solids = land.things.filter((it) => it.kind.box)
   // Every way a solid thing has been seen, as lists of boxes. The first is how it is by itself.
   const poses = new Map()

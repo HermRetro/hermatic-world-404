@@ -3,6 +3,7 @@ import { pose } from '../character/poses.js'
 import { figure, picture, ground, middle } from '../character/figure.js'
 import * as as from '../character/stances.js'
 import { firm, fits, sense, stature } from './kit/body.js'
+import { portraits } from './portrait.js'
 
 // How she looks follows from what she does. Nothing here changes the game: it
 // reads her state once for every picture and picks the drawing that belongs to
@@ -84,6 +85,7 @@ export function stances() {
   let spin = 0
   const path = []
   const pictures = new Map()
+  const portrait = portraits()
 
   // Every drawing is made once and kept while it is in use.
   function drawn(what) {
@@ -379,7 +381,7 @@ export function stances() {
     }
     record(h, frame)
     shown.set(h, at)
-    return frame.image ?? drawn(frame.pose)
+    return portrait(h, frame.image ?? drawn(frame.pose), dt, still)
   }
 }
 

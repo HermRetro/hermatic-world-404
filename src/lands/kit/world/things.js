@@ -47,30 +47,34 @@ export function things(w) {
         bottom,
         col0: colOf(left),
         row0: rowOf(top),
-        split: null,
         state: {},
       },
-      { def, look: def.look, sheet, now: null, then: null, things: [], veils: [], kept: null },
+      { def, look: def.look, sheet: null, pages: null, things: [], veils: [], kept: null },
     )
+    // Places that still show their former page because somebody is in the way there, and who that was last.
+    linked(land, { held: new Map(), places: [], caught: [], natural: null, raising: true })
+    if (sheet) linked(land, { sheet: sheet.pages.get('now'), pages: sheet.pages })
     w.lands.set(def.id, land)
     w.recall(land)
     if (sheet) {
       if (leftOf(land.col0) !== left || topOf(land.row0) !== top)
         throw Error(def.id + ' does not lie on the shared grid')
       w.plane.lay(land, (stuff) => (def.natural ?? natural).has(stuff))
+      def.ground?.(land, w)
       land.veils = veilsOf(land, w)
-      plant(land)
+      plant(land, sheet.spots)
     }
     for (const [n, spec] of (def.things ?? []).flat().entries()) land.things.push(free(land, spec, n))
     for (const it of land.things) w.begin(it)
     def.start?.(land, w)
+    land.raising = false
     return land
   }
 
-  function plant(land) {
-    const { def, sheet } = land
+  function plant(land, spots) {
+    const { def } = land
     const counts = new Map()
-    for (const spot of sheet.spots) {
+    for (const spot of spots) {
       const { room, char } = spot
       const listed = room.things?.[char]
       if (listed === undefined)
@@ -98,23 +102,24 @@ export function things(w) {
     }
     linked(it, { land, room: spot.room })
     it.homeX = leftOf(col) + size / 2 + (spec.dx ?? 0)
-    it.homeY = topOf(row + 1) + (spec.dy ?? 0)
-    const old = it.era === 'then'
-    if (it.hang) it.homeY = settle(it.homeX, topOf(row) + (spec.dy ?? 0), -1, old)
-    else if (!it.free) it.homeY = settle(it.homeX, it.homeY, 1, old)
+    settle(it)
     return it
   }
 
-  // Set a thing on the ground as it is painted, not on the corner of a square.
-  function settle(x, y, way, old) {
+  // Set a thing on the ground as it is painted, not on the corner of a square: the ground of its own page.
+  function settle(it) {
+    if (it.row === undefined) return
+    const y = topOf(it.row + (it.hang ? 0 : 1)) + (it.dy ?? 0)
+    it.homeY = y
+    if (it.free && !it.hang) return
+    const filled = (from) =>
+      w.plane.filled(it.homeX, from, from + 1, it.era === 'then', [it.page].flat()[0])
     for (let n = 0; n <= 12; n++) {
       for (const v of [y + n, y - n]) {
-        const inside = way > 0 ? w.plane.filled(x, v, v + 1, old) : w.plane.filled(x, v - 1, v, old)
-        const outside = way > 0 ? w.plane.filled(x, v - 1, v, old) : w.plane.filled(x, v, v + 1, old)
-        if (inside && !outside) return v
+        const [inside, outside] = it.hang ? [v - 1, v] : [v, v - 1]
+        if (filled(inside) && !filled(outside)) return void (it.homeY = v)
       }
     }
-    return y
   }
 
   /** Puts a thing where it belongs, as if nobody had ever touched it. */
@@ -148,18 +153,33 @@ export function things(w) {
     w.carried = null
     w.rewinding = null
     w.line = w.paper = null
+    w.silence()
     for (const land of w.lands.values()) {
       for (const v of land.veils) {
         v.found = w.found.has(v.id)
         v.open = v.found ? 1 : 0
       }
+      land.raising = true
       land.state = {}
       land.things = land.things.filter((it) => !it.fresh)
+      if (land.sheet) afresh(land)
       for (const it of land.things) {
         it.gone = false
         w.begin(it)
       }
       land.def.start?.(land, w)
+      land.raising = false
     }
+  }
+
+  // The ground as it was drawn, and then as it was left.
+  function afresh(land) {
+    land.held.clear()
+    land.places.length = land.caught.length = 0
+    const { ground } = land.def
+    const changed = w.plane.restore(land)
+    ground?.(land, w)
+    if (!changed && !ground) return
+    for (const it of land.things) settle(it)
   }
 }

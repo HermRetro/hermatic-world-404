@@ -1,7 +1,8 @@
 import { fits, sense, crouch, stature } from '../body.js'
-import { shove } from '../boxes.js'
+import { footOf, shove } from '../boxes.js'
 import { hands } from '../../stance.js'
-import { entrust, hand, release } from '../parts/loads/load.js'
+import { entrust, hand, release, steady } from '../parts/loads/holders.js'
+import { split } from '../parts/loads/pile.js'
 
 // One thing at a time, on her headphones. E lifts it, E sets it down before her,
 // E while running throws it, Up with E throws it high, Down with E lays it at her feet.
@@ -14,20 +15,22 @@ export function carry(w) {
   // Where the load was lifted, for when the tape is wound back.
   let from = null
 
-  const crownOf = (h) => {
+  const crownOf = (h, it) => {
     const tall = (h.low ? crouch : stature) - 2
-    return Math.round(h.y) - (sense(h) > 0 ? tall : -tall - w.carried.h)
+    return Math.round(h.y) - (sense(h) > 0 ? tall : -tall - it.h)
   }
 
   // On her hair where there is room, and pressed into it where there is not.
   function follow(h) {
     const it = w.carried
-    const crown = crownOf(h)
+    const crown = crownOf(h, it)
     const x = Math.round(h.x)
+    const s = sense(h)
+    const over = (up) => (s > 0 ? crown - it.h - up - 1 : crown + up)
     let up = 0
-    while (up < 3 && !w.plane.filled(x, crown - it.h - up - 1, crown - it.h - up)) up++
+    while (up < 3 && !w.plane.filled(x, over(up), over(up) + 1)) up++
     it.x = x
-    it.y = crown - up
+    it.y = crown - s * up
   }
 
   function letGo(h) {
@@ -40,21 +43,28 @@ export function carry(w) {
 
   // Slides from her head out to one side and down onto whatever is there.
   function spotAt(h, it, way) {
-    const spot = { w: it.w, h: it.h, x: Math.round(h.x), y: crownOf(h), under: null }
+    const { w: wide, h: tall, turned, era } = it
+    const spot = { w: wide, h: tall, x: Math.round(h.x), y: crownOf(h, it), under: null, turned, era }
     const goal = 9 + it.w / 2
     if (way) shove(w, spot, way * goal, 0)
     const far = Math.abs(spot.x - Math.round(h.x))
-    const { hitY } = shove(w, spot, 0, h.y - spot.y + deepest)
-    const wet = w.levelAt(spot.x, Math.min(spot.y, Math.round(h.y)) - 1) !== null
-    return { x: spot.x, y: wet ? crownOf(h) : spot.y, full: far === goal, held: hitY || wet }
+    const s = sense(spot)
+    // What falls the other way than she does is only let go.
+    if (s !== sense(h)) return { x: spot.x, y: spot.y, full: far === goal, held: true }
+    const { hitY } = shove(w, spot, 0, h.y - footOf(spot) + s * deepest)
+    const lowest = Math[s > 0 ? 'min' : 'max'](footOf(spot), Math.round(h.y))
+    const wet = w.levelAt(spot.x, lowest - s, s) !== null
+    return { x: spot.x, y: wet ? crownOf(h, it) : spot.y, full: far === goal, held: hitY || wet }
   }
 
   function setDown(h, way) {
-    const it = w.carried
+    // Of a pile only the uppermost.
+    const it = split(w.carried)
     const places = way ? [spotAt(h, it, way), spotAt(h, it, -way)] : []
     const spot =
       places.find((one) => one.full && one.held) ?? places.find((one) => one.held) ?? spotAt(h, it, 0)
-    letGo(h)
+    if (it === w.carried) letGo(h)
+    it.loose = 0
     hand(w, it, spot.x, spot.y)
     w.event = 'drop'
   }
@@ -64,12 +74,14 @@ export function carry(w) {
     hand(w, it, it.x, Math.round(it.y))
     const heavy = Math.max(1, (it.weight ?? 1) * 0.8)
     it.vx = high ? h.vx * 0.6 : h.vx + (h.dir * 150) / heavy
-    it.vy = (high ? -470 : -215) / Math.sqrt(heavy) + Math.min(0, h.vy) * 0.4
+    const s = sense(h)
+    it.vy = s * ((high ? -470 : -215) / Math.sqrt(heavy) + Math.min(0, h.vy * s) * 0.4)
     w.event = 'throw'
   }
 
   function putBack(it) {
-    const { x, y, holder } = from
+    const { x, y, holder, turned } = from
+    if (!!it.turned !== turned) w.turn(it, turned)
     if (holder && !holder.has) entrust(w, it, holder)
     else hand(w, it, x, y)
   }
@@ -95,19 +107,11 @@ export function carry(w) {
       }
       if (h.ground === it) h.ground = null
       w.gear.tools.stick.plant(h)
-      from = { ...at, holder: release(w, it) }
+      from = { ...at, turned: !!it.turned, holder: release(w, it) }
       h.carry = true
       follow(h)
-      Object.assign(it, {
-        under: null,
-        vx: 0,
-        vy: 0,
-        leanA: 0,
-        leanB: 0,
-        slipX: 0,
-        slipY: 0,
-        wet: false,
-      })
+      steady(it)
+      it.slipX = it.slipY = 0
       w.event = 'lift'
       return 'lift'
     },
@@ -122,7 +126,7 @@ export function carry(w) {
       const y = Math.round(h.y)
       if (!h.ride && !fits(w, h, x, y) && fits(w, h, x, y, h.low ? crouch : stature)) {
         const it = letGo(h)
-        hand(w, it, x - h.dir * 6, y)
+        hand(w, it, x - h.dir * 6, sense(h) > 0 ? y : y + it.h)
         w.event = 'drop'
       }
       return false

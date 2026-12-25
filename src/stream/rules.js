@@ -2,8 +2,9 @@
 import * as voyage from '../frontier/journey.js'
 import * as country from '../lands/index.js'
 import * as burrows from '../lands/burrows/index.js'
+import * as books from '../lands/books/index.js'
 
-const content = { burrows }
+const content = { burrows, books }
 export const rules = () => voyage
 export const lands = () => country
 export const landPack = (id) => content[id]

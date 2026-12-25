@@ -287,7 +287,7 @@ test('A paper goes into her book for good, a journal keeps its gaps', () => {
   run('jump')
   assert.ok(w.paper === null)
   run('', 200)
-  assert.equal(thing('daybook/fire').kind.prompt(thing('daybook/fire'), w), null)
+  assert.equal(thing(daybook.fire.id).kind.prompt(thing(daybook.fire.id), w), null)
 })
 
 test('A long paper is turned with left and right, and closed with a jump', () => {

@@ -6,6 +6,7 @@ import {
   air,
   veil,
   hidden,
+  nothing,
   ledge,
   climb,
   thorn,
@@ -15,6 +16,7 @@ import {
   leftOf,
   topOf,
 } from '../tiles.js'
+import { lookOf } from './leaves.js'
 import { speck } from './raster.js'
 
 // One painted square of ground, sixteen squares each way. The margin lets
@@ -31,12 +33,6 @@ const side = new Uint8Array(count)
 const coarse = full / 2
 const gap = new Uint8Array(coarse * coarse)
 
-function pageOf(land, old) {
-  return old && land.sheet.then
-    ? { sheet: land.sheet.then, lines: land.then }
-    : { sheet: land.sheet, lines: land.now }
-}
-
 // 0 is open with a wall behind, `sky` is open to the air, otherwise the material.
 // Rock that no room mentions is not this land's to paint: whatever was drawn
 // there before stays.
@@ -45,9 +41,7 @@ const foreign = 254
 const ground = (m) => m > 0 && m < sky
 
 function carve(land, page, x0, y0, cover) {
-  const { sheet, lines } = page
-  const { cols, rows, bits, stuff, lean } = sheet
-  const { owner } = land.sheet
+  const { cols, rows, owner, bits, stuff, lean } = page
   const { materials } = land.look
   const left = x0 - margin
   const top = y0 - margin
@@ -63,7 +57,7 @@ function carve(land, page, x0, y0, cover) {
     for (let c = c0; c < c0 + span; c++) {
       const i = at(c, r)
       const x = leftOf(land.col0 + c) - left
-      if (owner[i] < 0) {
+      if (owner[i] < 0 || stuff[i] === nothing) {
         for (let v = Math.max(0, y); v < Math.min(full, y + size); v++)
           mask.fill(foreign, v * full + Math.max(0, x), v * full + Math.min(full, x + size))
         continue
@@ -71,19 +65,19 @@ function carve(land, page, x0, y0, cover) {
       const own = isSolid(i)
       const matter = own ? stuff[i] || 1 : 0
       const soft = own && (materials[matter] ?? materials[1]).soft
-      const floor = own ? lines.floors.get(i) : undefined
-      const roof = own ? lines.roofs.get(i) : undefined
-      const slope = !own && lean[i] ? lines.floors.get(i) : undefined
-      const mound = own ? undefined : lines.floors.get(at(c, r + 1))
-      const lip = own ? undefined : lines.roofs.get(at(c, r - 1))
+      const floor = own ? page.floors.get(i) : undefined
+      const roof = own ? page.roofs.get(i) : undefined
+      const slope = !own && lean[i] ? page.floors.get(i) : undefined
+      const mound = own ? undefined : page.floors.get(at(c, r + 1))
+      const lip = own ? undefined : page.roofs.get(at(c, r - 1))
       const open = !own && bits[i] & air ? sky : 0
       const west = soft && !isSolid(at(c - 1, r))
       const east = soft && !isSolid(at(c + 1, r))
       // Beside a step the slope has already filled part of the neighbour.
-      const westTo = west ? (lines.floors.get(at(c - 1, r + 1))?.[size - 1] ?? Infinity) : 0
-      const eastTo = east ? (lines.floors.get(at(c + 1, r + 1))?.[0] ?? Infinity) : 0
-      const westFrom = west ? (lines.roofs.get(at(c - 1, r - 1))?.[size - 1] ?? -Infinity) : 0
-      const eastFrom = east ? (lines.roofs.get(at(c + 1, r - 1))?.[0] ?? -Infinity) : 0
+      const westTo = west ? (page.floors.get(at(c - 1, r + 1))?.[size - 1] ?? Infinity) : 0
+      const eastTo = east ? (page.floors.get(at(c + 1, r + 1))?.[0] ?? Infinity) : 0
+      const westFrom = west ? (page.roofs.get(at(c - 1, r - 1))?.[size - 1] ?? -Infinity) : 0
+      const eastFrom = east ? (page.roofs.get(at(c + 1, r - 1))?.[0] ?? -Infinity) : 0
       const cap = soft && !isSolid(at(c, r - 1))
       const foot = soft && !isSolid(at(c, r + 1))
       const base = topOf(land.row0 + r)
@@ -228,8 +222,7 @@ function colour(land, x0, y0, image) {
  * a private source of chance, so a mushroom never moves.
  */
 function spots(b, land, page, x0, y0, draw, scene) {
-  const { sheet, lines } = page
-  const { cols, rows, bits, stuff, owner } = sheet
+  const { cols, rows, bits, stuff, owner } = page
   const { across = 5, along = 6 } = draw
   const c0 = Math.max(0, colOf(x0) - land.col0 - across)
   const c1 = Math.min(cols - 1, colOf(x0 + cell) - land.col0 + across)
@@ -239,7 +232,7 @@ function spots(b, land, page, x0, y0, draw, scene) {
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const i = r * cols + c
-      if (owner[i] < 0) continue
+      if (owner[i] < 0 || stuff[i] === nothing) continue
       const flags = bits[i]
       const col = land.col0 + c
       const row = land.row0 + r
@@ -259,8 +252,8 @@ function spots(b, land, page, x0, y0, draw, scene) {
           return a >= 0 && b >= 0 && a < cols && b < rows && (bits[b * cols + a] & bit) > 0
         },
         // The painted height of the ground here, for each pixel of the square.
-        floor: (u) => lines.floors.get(i)?.[Math.max(0, Math.min(15, Math.round(u)))] ?? topOf(row),
-        roof: (u) => lines.roofs.get(i)?.[Math.max(0, Math.min(15, Math.round(u)))] ?? topOf(row + 1),
+        floor: (u) => page.floors.get(i)?.[Math.max(0, Math.min(15, Math.round(u)))] ?? topOf(row),
+        roof: (u) => page.roofs.get(i)?.[Math.max(0, Math.min(15, Math.round(u)))] ?? topOf(row + 1),
       }
       draw(b, spot, kinds, scene)
     }
@@ -269,9 +262,13 @@ function spots(b, land, page, x0, y0, draw, scene) {
 
 const kinds = { solid, air, ledge, climb, thorn, water, veil, hidden }
 
-/** Paints a cell in a few short sittings, so no frame waits for all of it. */
-export function* sitting(land, x0, y0, { old = false, cover = false } = {}) {
-  const page = pageOf(land, old)
+/**
+ * Paints a cell of a page in a few short sittings, so no frame waits for all of it. It does not matter whether
+ * the page shows anywhere, so pictures of a place can be made from it at any time.
+ */
+export function* sitting(around, x0, y0, { page: name = 'now', old = false, cover = false } = {}) {
+  const land = Object.create(around, { look: { value: lookOf(around, name) } })
+  const page = land.pages.get(name)
   const image = canvas(cell, cell)
   const ctx = image.getContext('2d')
   // Shared memory: carve to colour has to happen in one go.
@@ -288,7 +285,7 @@ export function* sitting(land, x0, y0, { old = false, cover = false } = {}) {
   ctx.clip()
   const b = brush(ctx, 9000 + Math.abs(x0 * 7 + y0 * 13))
   for (const pass of land.look.passes) {
-    spots(b, land, page, x0, y0, pass, { old, cover, land })
+    spots(b, land, page, x0, y0, pass, { old, cover, land, page: name })
     yield
   }
   return image

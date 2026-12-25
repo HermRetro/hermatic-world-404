@@ -1,18 +1,33 @@
 import { ink, cream } from '../../../../art/brush.js'
+import { away } from '../../boxes.js'
+import { floorsAt } from '../../floors.js'
 import { size } from '../../tiles.js'
+import { skins } from '../../world/water.js'
 import { speck } from '../../paint/raster.js'
 import { looks, casing, reveal, floorUnder, roofOver } from '../machinery.js'
 import { drops, wrap } from './shared.js'
 
 const R = Math.round
 
-// Where it ends: on a box, on water or on the ground, whatever comes first.
+// The canopy is this far above her feet, and this is near enough to it to be under it.
+const canopy = 55
+const under = 20
+const shielded = (it, w, h) => !h.turned && w.gear.tools.umbrella.covers(it.x, h.y - under)
+
+// Where it ends: on a box, on water, on her umbrella or on the ground, whatever comes first.
 function landing(it, w) {
   let end = it.ground
+  const top = w.hero.y - canopy
+  if (top > it.mouth && top < end && shielded(it, w, w.hero)) end = top
   for (const box of w.boxes)
     if (box.left < it.x && box.right > it.x && box.top > it.mouth && box.top < end) end = box.top
-  for (const pool of w.pools)
-    if (pool.left < it.x && pool.right > it.x && pool.top > it.mouth && pool.top < end) end = pool.top
+  for (const { y } of floorsAt(w, it.x)) if (y > it.mouth && y < end) end = y
+  for (const pool of w.pools) {
+    if (pool.left >= it.x || pool.right <= it.x || away(pool, false)) continue
+    const ends = skins(pool, it.x)
+    // A spout under water pours nothing anybody could see.
+    if (ends && ends[1] > it.mouth) end = Math.max(it.mouth, Math.min(end, ends[0]))
+  }
   return end
 }
 
@@ -53,10 +68,13 @@ const pourKind = {
       w.noise(on ? 'steam' : 'drip', it.x, it.mouth)
     }
     it.end = landing(it, w)
+    // What it falls on may sink away under it a little at a time, and it goes along.
+    if (it.landed && it.end - it.head < 8) it.head = it.end
     const before = it.head < it.end
     it.fall = Math.min(420, (it.fall ?? 60) + 620 * dt)
     it.head = Math.min(it.end, it.head + it.fall * dt)
     if (!on) it.tail = Math.min(it.end, it.tail + it.fall * dt)
+    it.landed = it.head === it.end
     if (it.tail >= it.head) return
     if (before && it.head === it.end) w.call('splash', it.x, it.end, it, 130)
     if (it.head < it.end) return
@@ -81,11 +99,12 @@ const pourKind = {
   push(it, w, h, input, dt) {
     if (it.tail >= it.head || Math.abs(h.x - it.x) > it.w / 2 + 5) return
     if (h.y < it.tail || h.y - 34 > it.head) return
-    w.gear.tools.stick.douse()
+    const dry = shielded(it, w, h)
+    if (!dry) w.gear.tools.stick.douse()
     // It drums on her head and drags on her wings.
     if (!h.ground && !h.hold && !h.swimming)
       h.vy = Math.max(h.vy, Math.min(540, h.vy + (h.gliding ? 1500 : 420) * dt))
-    if (w.ticks % 10 === 0)
+    if (!dry && w.ticks % 10 === 0)
       w.puff({
         x: h.x,
         y: h.y - 34,
@@ -182,7 +201,7 @@ function spout({ x, w: wide, mouth: y, side, style }, b) {
 
 /**
  * Water falling from a pipe or a cleft onto whatever is below: ground, water or a crate that
- * catches it. It puts out a burning stick and drags on whoever falls through it. Its letter is
+ * catches it, or her open umbrella. It puts out a burning stick and drags on whoever falls through it. Its letter is
  * the square under the roof, or beside the wall it comes out of.
  *
  * - `when` the signals it waits for

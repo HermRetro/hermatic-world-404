@@ -1,5 +1,4 @@
 import { emit } from '../../../lighting/lights.js'
-import { forecastAt } from '../../../nature/simulation.js'
 import { onward, hush, arrived } from '../text/speech.js'
 import { write } from '../text/write.js'
 import { collect, register } from '../text/pages.js'
@@ -260,10 +259,9 @@ function mutter(it, w, gap) {
 }
 
 function weathered(it, w) {
-  if (!w.sky || (w.ticks + it.seed) % 60) return
-  const sky = forecastAt(w.sky, it.x)
-  it.hour = sky.hour
-  it.weather = sky.strength > 0.4 ? sky.weather : 'clear'
+  if ((w.ticks + it.seed) % 60) return
+  it.hour = w.hour()
+  it.weather = w.weather()
 }
 
 // What was handed over once stays handed over, and a gift left behind is there again.

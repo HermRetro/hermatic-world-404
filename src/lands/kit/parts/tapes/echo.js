@@ -46,9 +46,9 @@ export function echo({ delay = 1.4, range = 420, ...rest } = {}) {
   return { kind: echoing, delay, range, w: 34, h: 40, ...rest }
 }
 
-const passed = (it, by) => {
-  for (let one = by; one; one = one.from) if (one === it) return true
-  return false
+function say(it, w, name) {
+  it.said = w.time
+  it.own = w.call(name, it.x, it.y - 24, it, it.range, { after: it.after, shown: true })
 }
 
 const echoing = {
@@ -56,27 +56,25 @@ const echoing = {
   keen: 60,
   start(it) {
     it.last = null
-    it.from = null
+    it.after = null
     it.due = 0
   },
   prompt: () => 'Blow',
   use(it, w) {
-    it.from = null
-    w.call(it.last ?? 'whistle', it.x, it.y - 24, it, it.range)
-    it.said = w.time
+    it.after = null
+    say(it, w, it.last ?? 'whistle')
     return 'operate'
   },
-  hear(it, w, { name, by }) {
-    if (it.due || passed(it, by)) return
-    it.last = name
-    it.from = by?.kind === echoing ? by : null
+  hear(it, w, call) {
+    if (it.due) return
+    it.last = call.name
+    it.after = call
     it.due = w.time + it.delay
   },
   step(it, w) {
     if (!it.due || w.time < it.due) return
     it.due = 0
-    it.said = w.time
-    w.call(it.last, it.x, it.y - 24, it, it.range)
+    say(it, w, it.last)
   },
   paint(it, b, w) {
     conch(b.ctx, it.x, it.y + 1)
@@ -98,7 +96,7 @@ const echoing = {
     const age = w.time - (it.said ?? -9)
     if (age > lengthOf(it.last ?? '') + 1) return
     const color = colorOf(it.last ?? '')
-    if (w.reduced ? age < 0.8 : age < 0.9)
+    if (!it.own?.wave && age < (w.reduced ? 0.8 : 0.9))
       ring(b, it.x + 12, it.y - 20, w.reduced ? 40 : it.range * (age / 0.9), color)
     if (it.last) rising(b, it.last, it.x + 14, it.y - 32, age, w.reduced)
   },

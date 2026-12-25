@@ -1,8 +1,13 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
+import { sense } from './body.js'
+import { gripAt } from './boxes.js'
+import { floorsAt } from './floors.js'
 
 // How anything but her gets about. A body is a thing with `x` in its middle, `y`
 // at its foot, `w` and `h`. Everything here moves whole pixels and only looks at
 // the ground when it does, so a room full of animals costs next to nothing.
+// With `it.turned` it goes about on ceilings: `y` stays its lower edge on the picture, and it stands on
+// the upper one.
 const pull = 900
 const fastest = 420
 const ground = { kind: 'ground' }
@@ -12,25 +17,41 @@ const R = Math.round
 export function footing(w, it, x = it.x, y = it.y) {
   x = R(x)
   y = R(y)
+  if (it.turned) return overhead(w, it, x, y - it.h)
   for (const b of w.boxes) {
     if (b.top === y && b.thing !== it && b.left < x + 2 && b.right > x - 2) return b.thing
   }
+  for (const floor of floorsAt(w, x)) if (floor.y === y && floor.thing !== it) return floor.thing
   return w.plane.filled(x, y, y + 1) || w.plane.boards(x, y) ? ground : null
 }
 
-/** Whether a body has room at a place. Its lower corners are cut away, so slopes never stop it. */
+// The same for whoever stands on a ceiling, its feet at this height.
+function overhead(w, it, x, y) {
+  for (const b of w.boxes) {
+    if (b.bottom !== y || b.ledge || b.left >= x + 2 || b.right <= x - 2) continue
+    if (!w.rests(b.thing, it)) return b.thing
+  }
+  for (const floor of floorsAt(w, x, false, 'under'))
+    if (floor.y === y && floor.thing !== it) return floor.thing
+  return w.plane.filled(x, y - 1, y) ? ground : null
+}
+
+/** Whether a body has room at a place. The corners at its feet are cut away, so slopes never stop it. */
 export function room(w, it, x = it.x, y = it.y) {
   x = R(x)
   y = R(y)
+  const s = sense(it)
   const wide = Math.floor(it.w / 2)
-  const head = y - it.h
+  const [top, bottom] = [y - it.h, y]
   for (const d of [0, -wide, wide - 1, -(wide >> 1), wide >> 1]) {
-    const foot = y - Math.abs(d) - (d ? 2 : 0)
-    if (foot > head && w.plane.filled(x + d, head, foot)) return false
+    const cut = Math.abs(d) + (d ? 2 : 0)
+    const from = s > 0 ? top : top + cut
+    const to = s > 0 ? bottom - cut : bottom
+    if (to > from && w.plane.filled(x + d, from, to)) return false
   }
   for (const b of w.boxes) {
     if (b.ledge || b.thing === it || b.left >= x + wide || b.right <= x - wide) continue
-    if (b.top < y - 3 && b.bottom > head) return false
+    if (b.top < bottom - (s > 0 ? 3 : 0) && b.bottom > top + (s > 0 ? 0 : 3)) return false
   }
   return true
 }
@@ -43,6 +64,7 @@ export const wet = (w, x, y) => w.levelAt(R(x), R(y)) !== null
  * stopped it: 'wall', 'edge' or 'water'. `drop` is how far it dares to step down.
  */
 export function stride(w, it, dx, drop = 4) {
+  const s = sense(it)
   const target = it.x + dx
   const goal = R(target)
   const way = Math.sign(goal - R(it.x))
@@ -51,14 +73,14 @@ export function stride(w, it, dx, drop = 4) {
     const y = R(it.y)
     let foot = null
     for (let n = 0; n <= 3 && foot === null; n++)
-      if (footing(w, it, x, y - n) && room(w, it, x, y - n)) foot = y - n
+      if (footing(w, it, x, y - s * n) && room(w, it, x, y - s * n)) foot = y - s * n
     if (foot === null) {
       if (!room(w, it, x, y)) return 'wall'
       let fall = 1
-      while (fall <= drop && !footing(w, it, x, y + fall)) fall++
+      while (fall <= drop && !footing(w, it, x, y + s * fall)) fall++
       if (fall > drop) return 'edge'
       // Small steps are walked, deeper ones are fallen down.
-      foot = fall <= 4 ? y + fall : y
+      foot = fall <= 4 ? y + s * fall : y
     }
     if (!it.wades && wet(w, x, foot - 4) && !wet(w, it.x, y - 4)) return 'water'
     it.x = x
@@ -68,6 +90,32 @@ export function stride(w, it, dx, drop = 4) {
   return null
 }
 
+// Goes along with a floor that bends under it, as long as that stays near its feet.
+function follow(w, it) {
+  const floor = it.under?.kind?.floor
+  if (!floor) return
+  const y = floor(it.under, R(it.x), w)
+  if (y === null || y === undefined) return
+  const goal = R(y) + (it.turned ? it.h : 0)
+  if (Math.abs(goal - it.y) <= 8 && room(w, it, it.x, goal)) it.y = goal
+}
+
+// On glass everybody slides down, animals too.
+function slip(w, it, dt) {
+  const s = sense(it)
+  const x = R(it.x)
+  const foot = R(s > 0 ? it.y : it.y - it.h)
+  const slide = it.under === ground && gripAt(w, x, foot - s)?.slide
+  if (!slide) return void (it.slid = 0)
+  const depth = (u) => {
+    for (let n = -9; n <= 9; n++) if (footing(w, it, x + u, R(it.y) + s * n)) return n
+    return 0
+  }
+  const way = Math.sign(depth(6) - depth(-6))
+  it.slid = (it.slid ?? 0) + clamp(way * slide - (it.slid ?? 0), -300 * dt, 300 * dt)
+  if (it.slid && stride(w, it, it.slid * dt) === 'wall') it.slid = 0
+}
+
 /**
  * Lets a body stand, or fly and fall with `it.vx` and `it.vy`. True while
  * something carries it; `it.under` says what, so weight and lifts just work.
@@ -75,20 +123,25 @@ export function stride(w, it, dx, drop = 4) {
 export function stand(w, it, dt) {
   it.vx ??= 0
   it.vy ??= 0
-  if (it.vy >= 0 && (it.under = footing(w, it))) {
+  const s = sense(it)
+  if (it.vy * s >= 0) follow(w, it)
+  if (it.vy * s >= 0 && (it.under = footing(w, it))) {
     it.vx = it.vy = 0
+    slip(w, it, dt)
     return true
   }
   it.under = null
-  it.vy = Math.min(wet(w, it.x, it.y - 4) ? 70 : fastest, it.vy + pull * dt)
+  it.vy = s * Math.min(wet(w, it.x, it.y - 4) ? 70 : fastest, it.vy * s + pull * dt)
   const x = it.x + it.vx * dt
   if (R(x) === R(it.x) || room(w, it, x)) it.x = x
   else it.vx = 0
   const y = it.y + it.vy * dt
+  const blocked = (v) =>
+    s > 0 ? w.plane.filled(R(it.x), v - it.h - 1, v - it.h) : w.plane.filled(R(it.x), v, v + 1)
   for (let v = R(it.y), way = Math.sign(R(y) - v); v !== R(y); v += way) {
-    if (way > 0 ? footing(w, it, it.x, v) : w.plane.filled(R(it.x), v - it.h - 1, v - it.h)) {
+    if (way * s > 0 ? footing(w, it, it.x, v) : blocked(v)) {
       it.y = v
-      it.vy = Math.max(0, it.vy)
+      it.vy = s * Math.max(0, it.vy * s)
       return false
     }
   }
@@ -110,20 +163,21 @@ export function bring(w, it, act) {
   return w.glide(it, ...to) ? answer : 'wall'
 }
 
-/** Raises or lowers the back of a body by whole pixels, with whoever is on it. False if there is no room. */
+/** Raises or lowers a body by whole pixels, with whoever is on its back. False if there is no room. */
 export function heave(w, it, up) {
   const { y } = it
-  if (!w.glide(it, it.x, y - up)) return false
+  if (!w.glide(it, it.x, y - up * sense(it))) return false
   it.y = y
   return true
 }
 
 /** Jumps so that it comes down at a place, `over` pixels above the higher end. */
 export function leap(it, x, y, over = 14) {
-  const top = Math.min(it.y, y) - over
-  const rise = Math.sqrt(2 * pull * (it.y - top))
-  const time = rise / pull + Math.sqrt((2 * (y - top)) / pull)
-  it.vy = -rise
+  const s = sense(it)
+  const top = Math.min(it.y * s, y * s) - over
+  const rise = Math.sqrt(2 * pull * (it.y * s - top))
+  const time = rise / pull + Math.sqrt((2 * (y * s - top)) / pull)
+  it.vy = -rise * s
   it.vx = (x - it.x) / time
   it.under = null
 }
@@ -134,10 +188,10 @@ export function leap(it, x, y, over = 14) {
  */
 export function clamber(w, it, dir, high = 20) {
   const x = R(it.x) + dir * (Math.floor(it.w / 2) + 3)
-  const y = R(it.y)
   for (let n = 4; n <= high; n++) {
-    if (!footing(w, it, x, y - n) || !room(w, it, x, y - n) || !room(w, it, it.x, y - n)) continue
-    leap(it, x, y - n, 5)
+    const y = R(it.y) - n * sense(it)
+    if (!footing(w, it, x, y) || !room(w, it, x, y) || !room(w, it, it.x, y)) continue
+    leap(it, x, y, 5)
     return true
   }
   return false

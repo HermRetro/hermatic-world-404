@@ -1,5 +1,3 @@
-import { away } from './boxes.js'
-
 /**
  * Ground that bends, breathes or swings: boughs, backs, strokes of ink. A kind offers it with
  * `floor(it, x, w)`, the height of its surface in one pixel column, or null where there is none.
@@ -11,7 +9,7 @@ import { away } from './boxes.js'
  */
 export function* floorsAt(w, x, old = false, side = 'top') {
   for (const it of w.floors) {
-    if ((it.kind.floorAt?.side ?? 'top') !== side || away(it, old)) continue
+    if ((it.kind.floorAt?.side ?? 'top') !== side || !w.here(it, old)) continue
     if (Math.abs(x - it.x) > it.w / 2) continue
     const y = it.kind.floor(it, x, w)
     if (y !== null && y !== undefined) yield { thing: it, y: Math.round(y) }

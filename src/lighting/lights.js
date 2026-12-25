@@ -14,9 +14,9 @@ export const shining = (ctx) => collectors.get(ctx) ?? []
 export function emit(ctx, x, y, radius, color = warm, power = 1) {
   const lights = collectors.get(ctx)
   if (!lights) return
-  const { e, f } = ctx.getTransform()
-  x = Math.round(x + e)
-  y = Math.round(y + f)
+  const { a = 1, d = 1, e, f } = ctx.getTransform()
+  x = Math.round(x * a + e)
+  y = Math.round(y * d + f)
   if (
     x + radius < 0 ||
     x - radius > ctx.canvas.width ||
