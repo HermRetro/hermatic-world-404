@@ -75,7 +75,7 @@ const kind = {
     }
     it.stir = Math.max(0, it.stir - dt)
   },
-  prompt: (it, w) => 
+  prompt: (it, w) =>
     it.land.state.gift || w.hero.y > it.y + 20 || !isDry(w, it.x, it.y - 4) ? null : 'Slide',
   // Whatever lies or sits beside it comes first.
   first: () => -10,

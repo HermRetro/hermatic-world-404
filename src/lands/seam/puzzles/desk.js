@@ -20,7 +20,7 @@ function sinks(w, land, sunk) {
   const { title, notch, load } = sunk
   if (title === 'weight') return sink(land, w, sunk)
   if (title === 'whales' || title === 'sequel') {
-    whaleComes(land, w, notch, load)
+    whaleComes(land, w, notch, load, title === 'sequel')
     // That one is not a book any more.
     land.state.sunk = null
   }

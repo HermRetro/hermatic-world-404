@@ -11,7 +11,7 @@ export const hearthside = (papers) => [
   at(44, 37, hearth({ id: 'hearth', sets: 'hearth' })),
   at(50, 33, chimney({ id: 'chimney' })),
   at(49, 36, smallHall({ id: 'small-hall', dx: 5 })),
-  ...[59, 62].map((col, n) => at(col, 37, pinkPebble({ id: 'pebble-' + (n + 1), dx: 3 * n }))),
+  ...[59, 66].map((col, n) => at(col, 37, pinkPebble({ id: 'pebble-' + (n + 1), dx: 3 * n }))),
   at(
     43,
     48,

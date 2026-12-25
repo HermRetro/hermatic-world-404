@@ -5,6 +5,7 @@ import { door } from '../kit/parts/gates/door.js'
 import { gate } from '../kit/parts/gates/gate.js'
 import { hatch } from '../kit/parts/gates/hatch.js'
 import { big } from '../kit/parts/squares/big.js'
+import { lastUpright } from './parts/case.js'
 import { cover } from './parts/cover.js'
 import { current } from './parts/current.js'
 import { grating } from './parts/grating.js'
@@ -92,7 +93,7 @@ const gates = [
   // The glass case can be opened by whoever is shut in it.
   at(173, 37, door({ id: 'glass-door', side: 'right', style: 'brass', page: dry })),
   // The case with five gaps turns aside once the thread is whole.
-  at(146, 51, gate({ id: 'case', tall: 4, when: 'between', style: 'wood' })),
+  at(146, 51, lastUpright({ id: 'case', when: 'between' })),
   at(161, 4, gate({ id: 'shell', tall: 3, when: 'rim', style: 'stone' })),
   // Nothing in the castle's world is heavy enough for its roof.
   at(180, 27, cracked({ id: 'castle-roof', w: 5, h: 2, by: 99, page: wet })),
@@ -100,7 +101,8 @@ const gates = [
 
 const wide = 5
 const inSea = (w, it) =>
-  w.on(it.land, 'whale') && w.plane.pageAt(Math.round(it.x), Math.round(it.y) - 40) === wet
+  (w.on(it.land, 'whale') || w.on(it.land, 'whale-two')) &&
+  w.plane.pageAt(Math.round(it.x), Math.round(it.y) - 40) === wet
 
 export const passages = [
   at(102, 55, rotor({ page: wet })),

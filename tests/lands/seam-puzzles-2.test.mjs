@@ -22,6 +22,11 @@ function seam(col, row, options, open = begin) {
     put: (c, r) => Object.assign(h, at(c, r), { vx: 0, vy: 0, ground: null }),
   }
 }
+/** What she has fetched from somewhere, on her head at once. */
+function take({ w }, load) {
+  load.asleep = 0
+  w.gear.tools.carry.lift(load)
+}
 const swimmer = (col, row, options) => seam(col, row, options, afloat)
 
 test('Puzzle 7: she lifts the paperweight, puts it back, and the cat pushes it into the tank', () => {
@@ -116,7 +121,7 @@ test('Puzzle 7: WHALES given to the cat is a whale next door, and the great squa
   const { thing, land, w, wait, on, use, go } = world
   world.run('', 20)
   // The paperweight lies where she wants to put it. She has to take that away first.
-  w.gear.tools.carry.lift(thing('whales'))
+  take(world, thing('whales'))
   world.run('', 10)
   assert.notEqual(w.target(w.hero)?.it.name, 'forms')
   w.gear.tools.carry.lay(w.hero)
@@ -127,7 +132,7 @@ test('Puzzle 7: WHALES given to the cat is a whale next door, and the great squa
   world.run('down+use', 2)
   world.run('', 40)
   assert.equal(w.carried, null)
-  w.gear.tools.carry.lift(thing('whales'))
+  take(world, thing('whales'))
   go(52)
   feed(world, 'whales')
   assert.ok(on('whale'))
@@ -179,7 +184,7 @@ test('Puzzle 8: a pebble dropped into the chimney of the small library breaks th
 test('Puzzle 8: a chimney whose hearth is under water gives the pebble back', () => {
   const world = swimmer(50, 31, { line: 44, on: ['pin1'] })
   const { thing, w, h, run, wait, on, use } = world
-  w.gear.tools.carry.lift(thing('pebble-2'))
+  take(world, thing('pebble-2'))
   run('down', 900, () => h.y > at(0, 33).y - 2)
   assert.ok(
     use('chimney'),
@@ -192,3 +197,135 @@ test('Puzzle 8: a chimney whose hearth is under water gives the pebble back', ()
   assert.ok(!on('hearth') && !actOf(world))
 })
 const actOf = ({ land }) => land.state.hearth.act
+
+/** Puts volumes into the gaps, one after the other, as if she had just come with each. */
+function shelve(world, order) {
+  const { w, run, go, use, thing } = world
+  for (const [n, volume] of order.entries()) {
+    if (!volume) continue
+    const one = thing('volume-' + volume)
+    take(world, one)
+    go(141.5 + n)
+    assert.ok(use('gap-' + (n + 1)), 'gap ' + (n + 1) + ' does not take volume ' + volume)
+    run('', 5)
+    assert.ok(thing('gap-' + (n + 1)).has === one)
+  }
+}
+
+test('Puzzle 9: only one order of the five volumes makes one thread of it, and it can be tried for ever', () => {
+  const world = seam(142, 52, { line: 153, on: ['pin1', 'pin2'] })
+  const { w, h, thing, run, on, go, use, wait, where } = world
+  run('', 10)
+  // By height alone this fits as well.
+  shelve(world, [3, 2, 5, 1, 4])
+  run('', 600)
+  assert.ok(!on('between'))
+  go(149, { most: 20 })
+  assert.ok(h.x < at(146, 0).x, 'she is at ' + where())
+  // She takes the one she faces.
+  go(141.5)
+  run('', 60)
+  go(142.4)
+  run('', 30)
+  assert.ok(use('volume-2'), 'she is at ' + where() + ' and E means ' + w.target(h)?.it.name)
+  run('', 5)
+  assert.equal(w.carried?.volume, 2)
+  w.gear.tools.carry.lay(h)
+  go(144.4)
+  assert.ok(use('volume-1'))
+  run('', 5)
+  go(142.6)
+  assert.ok(use('gap-2'))
+  shelve(world, [0, 0, 0, 2, 0])
+  assert.ok(
+    wait(() => on('between'), 5),
+    'the thread is whole and nothing happens',
+  )
+  run('', 200)
+  // Behind it: a chair, two windows, a ticket.
+  go(151.2)
+  assert.ok(use('sewing'), 'E means ' + w.target(h)?.it.name + ' at ' + where())
+  assert.ok(on('ticket'))
+  go(149.8)
+  run('down', 300)
+  assert.equal(thing('room-between').dim, 1)
+  run('', 200)
+  assert.equal(thing('room-between').dim, 0)
+  const back = world.again(148, 52)
+  back.run('', 30)
+  assert.ok(back.go(142), 'she cannot come out again')
+})
+
+test('Puzzle 9: what stands in the gaps stands there again when the game goes on', () => {
+  const world = seam(142, 52, { line: 153, on: ['pin1', 'pin2'] })
+  shelve(world, [3, 2, 0, 0, 0])
+  const later = world.again()
+  later.run('', 20)
+  assert.equal(later.thing('gap-2').has?.volume, 2)
+  assert.equal(later.thing('gap-1').has?.volume, 3)
+  assert.equal(later.thing('gap-3').has, null)
+  later.go(142.5)
+  assert.ok(later.use('volume-2'))
+  later.run('', 5)
+  assert.equal(later.w.carried?.volume, 2)
+})
+
+test('Puzzle 9: the volumes are the same in the water, and one waits on a shelf that is only there sometimes', () => {
+  const world = swimmer(112, 14, { line: 100, on: ['pin1', 'pin2', 'pin3'] })
+  const { w, h, thing, land, run, put, wait } = world
+  assert.ok(wait(() => w.target(h)?.it.name === 'volume-1' || h.y > at(0, 18).y - 2, 5, 'down'))
+  run('', 3)
+  run('use', 2)
+  assert.equal(w.carried?.volume, 1)
+  run('left', 300)
+  assert.equal(w.carried?.volume, 1)
+  w.gear.tools.carry.lay(h)
+  const four = thing('volume-4')
+  assert.ok(!w.here(four))
+  put(193, 4)
+  run('', 5)
+  assert.ok(leadTo(w, land, at(195, 0).x - 8))
+  assert.ok(w.here(four))
+  put(193, 30)
+  run('', 10)
+  run('use', 2)
+  assert.ok(w.carried === four && four.page === undefined)
+})
+
+test('Puzzle 9: with the ticket a book stays a book, and the owl of the sea gives away what it kept', () => {
+  const world = swimmer(116, 24, { line: 112, on: ['pin1', 'whale'], kept: { swept: true } })
+  const { w, h, thing, land, run, on, use, wait, go, put, where } = world
+  const potatoes = thing('potatoes')
+  take(world, potatoes)
+  run('', 10)
+  assert.equal(w.carried, null, 'without a ticket it swims off')
+  w.set(land, 'ticket', true, true)
+  w.begin(potatoes)
+  take(world, potatoes)
+  run('up+right', 100, () => h.x > at(117, 0).x)
+  assert.ok(w.carried === potatoes && !potatoes.fish)
+  run('down', 500, () => h.y > at(0, 27).y)
+  assert.ok(use('wet-owl'), 'she is at ' + where() + ' and E means ' + w.target(h)?.it.name)
+  const two = thing('sequel')
+  assert.equal(w.carried, null)
+  assert.ok(wait(() => !two.shut, 4))
+  assert.ok(!potatoes.gone)
+  run('down', 500, () => h.y > at(0, 28).y)
+  assert.ok(use('sequel'), 'she is at ' + where() + ' and E means ' + w.target(h)?.it.name)
+  run('', 5)
+  assert.ok(w.carried === two)
+  // Home with it, and to the cat.
+  put(56, 35)
+  run('', 10)
+  w.gear.tools.carry.lay(h)
+  go(50.4)
+  assert.ok(use('paperweight'))
+  run('', 10)
+  go(54.5)
+  w.gear.tools.carry.lay(h)
+  take(world, two)
+  go(52)
+  feed(world, 'sequel')
+  assert.ok(on('whale-two'))
+  assert.ok(wait(() => land.state.whales[1].wetted, 10))
+})

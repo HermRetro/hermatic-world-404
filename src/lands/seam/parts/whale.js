@@ -218,15 +218,15 @@ function arrive(it, w, dt) {
   if (it.since > 0.4 + enters * 1.6) {
     it.wetted = true
     it.arriving = false
-    it.leg = it.first ? 0 : null
+    it.leg = it.land.kept.swept ? null : 0
     w.noise('whale', it.x, it.y, { range: 1500 })
   }
 }
 
-/** Something that goes into the tank as a whale: puzzle 7 ends with it. `notch` is the column it falls in at. */
-export function whaleComes(land, w, notch, at) {
-  const it = land.state.whales.find((one) => !w.on(land, one.sets))
-  if (!it) return
+/** A book that goes into the tank as a whale: puzzle 7 ends with it. `notch` is the column it falls in at. */
+export function whaleComes(land, w, notch, at, second = false) {
+  const it = land.state.whales[second ? 1 : 0]
+  if (w.on(land, it.sets)) return
   Object.assign(it, {
     x: across(notch) + 20,
     y: floorOf(-2),
@@ -262,12 +262,13 @@ const kind = {
     const { land } = it
     if (!w.on(land, it.sets)) return
     if (it.arriving) return arrive(it, w, dt)
-    if (it.first && !land.kept.swept && it.leg === null) {
+    if (!land.kept.swept && it.leg === null) {
       // The game was loaded before it had come to that.
       return sweep(it, w)
     }
     if (it.leg !== null) return dives(it, w, dt)
-    if (it.first) return cruise(it, w, dt)
+    // Volume Two may have come alone.
+    if (it.first || !w.on(land, land.state.whales[0].sets)) return cruise(it, w, dt)
     follow(it, w, dt)
   },
   paint(it, b, w) {
