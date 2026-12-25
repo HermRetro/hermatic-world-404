@@ -10,6 +10,7 @@ import { hands, mouthY } from '../../../src/lands/kit/gear/cable.js'
 import { goat } from '../../../src/lands/kit/parts/creatures/goat.js'
 import { socket } from '../../../src/lands/kit/parts/sockets/socket.js'
 import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
+import { seesaw } from '../../../src/lands/kit/parts/movers/seesaw.js'
 import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
 import { exchange } from '../../../src/lands/kit/parts/sockets/exchange.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
@@ -17,6 +18,7 @@ import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
 import { at } from '../../../src/lands/kit/place.js'
 
 const size = 16
+const R = Math.round
 /** Puts her down in a piece, on a square of its map. */
 function board({ h }, it, col, row) {
   Object.assign(h, { x: it.x - it.w / 2 + col * size + 8, y: it.y - it.h + row * size, vx: 0, vy: 0 })
@@ -601,4 +603,21 @@ test('A piece with things in it needs no room at the upper left corner of its la
   const land = { id: 'far', at: [30000, 6404], look: bench.look, rooms: [{ at: [1, 0], map }], things }
   const game = open(land, { x: 30000 + 45 * size, y: 6404 + 19 * size })
   assert.equal(inside(game).join(' '), '-8,-16 24,-16')
+})
+
+test('The boards of a seesaw go where the piece goes that it is built into', () => {
+  const map = ['..........', '..........', '....s.....', '==========']
+  const game = yard(piece({ id: 'slab', corner: [8, 6], map, things: { s: seesaw({ id: 'plank' }) } }))
+  const { w, h, run, thing } = game
+  const [slab, plank] = [thing('slab'), thing('plank')]
+  const board = () => {
+    const [{ left, top }] = w.boxesOf(plank)
+    return [left - slab.x, top - slab.y].map(R).join()
+  }
+  const before = board()
+  game.shove(slab, 1, 0.5, 100)
+  assert.equal(board(), before)
+  Object.assign(h, { x: plank.x - 40, y: plank.y - 40, vx: 0, vy: 0, ground: null })
+  run('', 40)
+  assert.ok(h.ground === plank, 'and carry her there')
 })
