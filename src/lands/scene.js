@@ -7,7 +7,7 @@ import { hoursKey } from './kit/paint/key.js'
 import { cell } from './kit/paint/ground.js'
 import { alone, clearing, drawn } from './kit/paint/country.js'
 import { fringeOf } from './kit/paint/fringe.js'
-import { leaves } from './kit/paint/leaves.js'
+import { around, leaves } from './kit/paint/leaves.js'
 import { begin } from './kit/paint/patience.js'
 import { darkness } from './kit/paint/dark.js'
 import { shaded } from './kit/paint/shaded.js'
@@ -51,16 +51,6 @@ export function landView() {
   const inView = (land, { ox, oy, W, H }) =>
     land.right > ox && land.left < ox + W && land.bottom > oy && land.top < oy + H
 
-  /**
-   * What of a rectangle is in sight.
-   * @param {number[]} rect
-   */
-  function meeting(rect, { ox, oy, W, H }) {
-    const [x, y, w, h] = rect
-    const [left, top] = [Math.max(x, ox), Math.max(y, oy)]
-    return [left, top, Math.min(x + w, ox + W) - left, Math.min(y + h, oy + H) - top]
-  }
-
   // Things in sight, the farthest back first.
   function near(w, { ox, oy, W, H }) {
     const layer = (it) => it.layer ?? it.kind.layer ?? 0
@@ -102,6 +92,16 @@ export function landView() {
     }
   }
 
+  /**
+   * The part of a rectangle that is in the picture.
+   * @param {number[]} rect
+   */
+  function meeting(rect, { ox, oy, W, H }) {
+    const [x, y, w, h] = rect
+    const [left, top] = [Math.max(x, ox), Math.max(y, oy)]
+    return [left, top, Math.min(x + w, ox + W) - left, Math.min(y + h, oy + H) - top]
+  }
+
   /** The far country of a land in some rectangles, with nothing of the old road's woods left behind it. */
   function farCountry(ctx, land, scene, rects, own = true) {
     const { backdrop, country } = land.look
@@ -130,6 +130,7 @@ export function landView() {
   // whole.
   function outskirts(ctx, land, scene) {
     if (!land.look.beyond) return
+    if (land.look.beyond.rock) return cells.show(ctx, land, around(scene.w, land, scene))
     const { left, top, right, bottom } = beyond(land)
     const rects = [
       [left, top, right - left, land.top - top],
@@ -137,10 +138,7 @@ export function landView() {
       [left, land.top, land.left - left, land.bottom - land.top],
       [land.right, land.top, right - land.right, land.bottom - land.top],
     ]
-    if (!land.look.beyond.rock) return farCountry(ctx, land, scene, rects, false)
-    // Painted a cell at a time, so only what is in sight.
-    const seen = rects.map((rect) => meeting(rect, scene)).filter(([, , w, h]) => w > 0 && h > 0)
-    if (seen.length) cells.show(ctx, land, [{ name: 'now', rects: seen }])
+    farCountry(ctx, land, scene, rects, false)
   }
 
   /** Lamps and glowing plants of the old road shine through nothing that is painted over them. */
