@@ -73,7 +73,7 @@ function wrong({ w, h, land }) {
   if (![h.x, h.y, h.vx, h.vy].every(Number.isFinite)) return 'she is nowhere: ' + [h.x, h.y, h.vx, h.vy]
   const lost = land.things.find((it) => !Number.isFinite(it.x) || !Number.isFinite(it.y))
   if (lost) return lost.name + ' is nowhere: ' + [lost.x, lost.y]
-  const free = h.ride || w.rewinding || w.reeling || h.hold || h.climbing
+  const free = h.ride || w.rewinding || h.hold || h.climbing
   const [x, y] = [Math.round(h.x), Math.round(h.y)]
   // Turned over, the rest of her is below her feet.
   const [from, to] = sense(h) > 0 ? [y - 14, y - 8] : [y + 8, y + 14]

@@ -38,12 +38,12 @@ function hollow({ plane }, land, { left, top, right, bottom }) {
 window.studio = {
   open(options) {
     const { land, x, y, hour = 19.4, weather = 'auto', found = [], gear = [], on = [] } = options
-    const { calm = false, change = null } = options
+    const { kept = {}, calm = false, change = null } = options
     game = newGame()
     game.started = true
     game.world.reduced = calm || matchMedia('(prefers-reduced-motion: reduce)').matches
     setTime(game.world, { hour, weather })
-    const w = lands().wake(game, { found: [...found, ...foundOf(gear)] })
+    const w = lands().wake(game, { found: [...found, ...foundOf(gear)], kept: { [land]: kept } })
     if (!w.lands.has(land)) w.raise(bench?.id === land ? bench : landPack(land).default)
     for (const name of on) w.set(w.lands.get(land), name, true)
     // What the page of the land answers by, before she is there to be in the way.

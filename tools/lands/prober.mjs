@@ -340,7 +340,7 @@ export function prober(w, land, gear, views) {
     turned: !!h.turned,
     ground: h.ground,
   })
-  const stung = () => w.rewinding || w.reeling
+  const stung = () => !!w.rewinding
 
   function letFly(h, d, wait, late, length) {
     let way = d

@@ -9,6 +9,7 @@ import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { moleStop } from '../../src/lands/kit/parts/travel/index.js'
 import { look } from '../helpers/look.js'
 import { stone } from '../../src/lands/kit/parts/loads/stone.js'
+import { spring } from '../../src/lands/kit/parts/movers/spring.js'
 import { lever } from '../../src/lands/kit/parts/switches/lever.js'
 import { plate } from '../../src/lands/kit/parts/switches/plate.js'
 import { crumble } from '../../src/lands/kit/parts/movers/crumble.js'
@@ -125,6 +126,11 @@ test('A signal is set somewhere and waited for somewhere, however deep it is pac
   assert.deepEqual(kinds(one(map([5, 17, 'a..b']), { a: lever, b: bridge })), [])
   assert.deepEqual(places(one(map([5, 17, 'b']), { b: bridge }), 'signal'), [[5, 17, true]])
   assert.deepEqual(places(one(map([5, 17, 'a']), { a: lever }), 'signal'), [[5, 17, false]])
+  // The wall behind a piece is no signal, the way back of a lever is.
+  const back = (more) =>
+    places(one(map([5, 17, 'c']), { c: { kind: lamp, back: 'hall', ...more } }), 'signal')
+  assert.deepEqual(back({ rows: ['==='] }), [])
+  assert.deepEqual(back({}), [[5, 17, true]])
   // Set or waited for in code instead of in a spec.
   const source = `w.on(land, 'gate', () => {})`
   assert.deepEqual(kinds(one(map([5, 17, 'a']), { a: lever }), { source }), [])
@@ -468,6 +474,14 @@ test('She finds the lever, rides the lift and comes to what lies behind the gate
   assert.ok(result.lost.length > 8 && result.lost.every((node) => node.y > cellar))
 })
 
+test('A spring throws her onto what no jump reaches', () => {
+  const ledge = Array.from({ length: 6 }, (_, n) => [24, n + 12, '#'.repeat(15)])
+  const thrown = (sign, things) => explore(one(map(...ledge, [20, 17, sign]), things))
+  const upon = ({ land, reached }) => reached[11 * land.sheet.cols + 30] === 1
+  assert.ok(!upon(thrown('.', {})))
+  assert.ok(upon(thrown('s', { s: spring() })))
+})
+
 test('With the gate shut she stays before it', () => {
   const result = explore(bench, { shut: true })
   assert.deepEqual(result.signals, [])
@@ -476,21 +490,29 @@ test('With the gate shut she stays before it', () => {
   assert.ok(explore(bench, { shut: true, on: ['gate'] }).rooms[1].been > 0)
 })
 
+test('A gate at the far end of a long floor stops her as well', () => {
+  const floor = (sign) => ['#'.repeat(80), ...Array(3).fill('#' + sign.repeat(78) + '#'), '#'.repeat(80)]
+  const map = Array(7)
+    .fill('#'.repeat(80))
+    .concat(floor('.'), Array(8).fill('#'.repeat(80)))
+    .join('\n')
+  const hall = {
+    id: 'hall',
+    at: [52000, 6404],
+    rooms: [{ at: [0, 0], map, things: {} }],
+    things: [at(44, 10, gate({ id: 'far', when: 'never' }))],
+  }
+  for (const gear of [[], ['umbrella']]) {
+    const { reached, land } = explore(hall, { from: [52000 + 6 * 16, 6404 + 11 * 16 - 2], gear })
+    const been = (c) => [9, 10].some((r) => reached[r * land.sheet.cols + c])
+    assert.ok(been(42) && !been(47), gear.join())
+  }
+})
+
 test('The umbrella and the cable carry her over the gap, the handheld opens the closet', () => {
   assert.deepEqual(names(explore(bench, { gear: ['umbrella'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['cable'] })), ['barrel'])
   assert.deepEqual(names(explore(bench, { gear: ['handheld'] })), ['far'])
-})
-
-test('A shut gate at the end of a long walk stops her', () => {
-  const wall = Array.from({ length: 15 }, (_, row) => [33, row, '#'])
-  const halt = land([{ at: [0, 0], map: map(...wall) }], {
-    look,
-    things: [at(33, 17, gate({ when: 'never' }))],
-  })
-  const result = explore(halt, { from: [80000 + 2 * 16 + 8, 6404 + 18 * 16 - 2] })
-  const furthest = Math.max(...result.nodes.map((node) => node.x))
-  assert.ok(furthest > 80000 + 31 * 16 && furthest < 80000 + 34 * 16)
 })
 
 test('A stop of the moles is no hindrance to finding out where she can get', () => {

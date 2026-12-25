@@ -409,7 +409,7 @@ node tools/lands/album.mjs folder burrows --hours 12,23
 node tools/lands/listen.mjs out.png --land burrows --at=-3000,850 --keys "right:240 down:600"
 ```
 
-`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). Keys are held for so many steps, 120 a second: `down:3` is a tap that drops her through boards, `down:90` sits her down, `down+use:2` lays a load at her feet. `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--change` (what `page` answers by), `--size 390x844` (a phone) and `--calm` (reduced motion). `listen.mjs` writes down what a walk sounds like and draws its pitches.
+`shoot.mjs` takes one picture, a strip of them (`--every`) or a whole land small (`--sheet`). Keys are held for so many steps, 120 a second: `down:3` is a tap that drops her through boards, `down:90` sits her down, `down+use:2` lays a load at her feet. `album.mjs` takes every room of a land as she sees it, without the buttons, and lays them out nine to a sheet. Both know `--weather`, `--gear`, `--found`, `--on` (signals), `--kept` (what the land remembers, as JSON), `--change` (what changes in it now), `--size 390x844` (a phone) and `--calm` (reduced motion). `listen.mjs` writes down what a walk sounds like and draws its pitches.
 
 ### In a test
 

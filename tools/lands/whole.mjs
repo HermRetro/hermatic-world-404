@@ -60,6 +60,9 @@ const [cut, wound, heavy] = [hole({}), greatHole({ art: 'seam' }), big({ art: 's
   ({ kind }) => kind,
 )
 
+// A land may give a great square ways of its own and leave the rest to the kit.
+const sails = (kind) => kind === heavy || Object.getPrototypeOf(kind) === heavy
+
 /** The names by which the world knows a thing. */
 export function namesOf(it) {
   const { kind, art, name } = it
@@ -69,7 +72,7 @@ export function namesOf(it) {
     kind.square && art && 'square:' + art,
     kind === cut && art && 'hole:' + art,
     kind === wound && 'great hole:' + art,
-    kind === heavy && art && 'great square:' + art,
+    sails(kind) && art && 'great square:' + art,
     kind.net && it.stop && 'stop:' + kind.net + '/' + it.stop,
     fire && 'fire:' + it.land.id + '-' + fire,
     name === 'tape-' + it.tune && 'tape:' + it.tune,

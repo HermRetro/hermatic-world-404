@@ -236,8 +236,9 @@ function stepTo(w, h, x, y, step) {
     return floor && floor.thing === h.ground && !footingAt(w, h, next, feet) ? undefined : feet
   }
   if (!h.ground && !h.swimming) return fits(w, h, next, y - s) && lifted(h, y - s) ? y - s : undefined
-  for (const u of [1, 2]) if (fits(w, h, next, y - s * u)) return y - s * u
-  return undefined
+  // Two pixels up are one step: halfway there she would hang over it with nothing under her feet.
+  const ups = [y - s, y - 2 * s].filter((feet) => fits(w, h, next, feet))
+  return ups.find((feet) => footingAt(w, h, next, feet)) ?? ups[0]
 }
 
 /** Moves sideways a pixel at a time, following slopes up and down. */
