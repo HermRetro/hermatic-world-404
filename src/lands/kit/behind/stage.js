@@ -10,8 +10,10 @@ import { air, colOf, rowOf, rowsOf, wide, tall } from '../tiles.js'
 // the middle of the picture exactly when the camera is at (x, y).
 const R = Math.round
 
-// She stands a little below the middle of the picture. The rules use this
-// instead of the camera, which only exists where somebody is watching.
+/**
+ * She stands so far below the middle of the picture. The rules use this instead of the camera, which only
+ * exists where somebody is watching; whoever draws an actor of a land needs it as well.
+ */
 export const lift = 44
 
 /**

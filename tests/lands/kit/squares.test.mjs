@@ -245,7 +245,8 @@ test('it steps on what can leave only for as long as that says it is firm', () =
   const block = { kind, id: 'block', x, y: y + 16, w: 160, h: 16 }
   const place = open(
     { ...bench, things: [...bench.things, block] },
-    { x: x - 40, y, found: ['square:marsh-2', 'with:marsh-2'] },
+    // Beside the ground it comes from, not yet upon the block.
+    { x: x - 40, y: y + 16, found: ['square:marsh-2', 'with:marsh-2'] },
   )
   const { run, thing, w, h } = place
   run('right', 60)

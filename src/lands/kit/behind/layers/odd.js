@@ -1,3 +1,4 @@
+import { size } from '../../tiles.js'
 import { speck } from '../../paint/raster.js'
 import { airs } from '../tones.js'
 import { poses, trailing } from '../marks.js'
@@ -5,7 +6,6 @@ import { poses, trailing } from '../marks.js'
 // Backgrounds for places that have come apart.
 const S = Math.sin
 const period = 1280
-const size = 16
 
 /**
  * The bare squares everything is made of, row upon row. `gaps` is how many are missing, `loose` how many

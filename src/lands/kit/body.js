@@ -1,6 +1,7 @@
 import { defaultMovement } from '@hermretro/hermatic-engine/physics/collision'
 import { away } from './boxes.js'
 import { floorsUnder, slopeOf, steepest } from './floors.js'
+import { sense } from './sense.js'
 
 // The same run and jump she has on the old trails, on ground that can be
 // anything. Position is the middle of her feet. Below the knees she narrows to
@@ -11,9 +12,6 @@ export const crouch = 20
 const toes = 5
 const columns = [-8, 7, -6, 5, -4, 3, -2, 1, 0]
 const footing = [0, -1, 2, -3, 4, -5]
-
-// Which way is down for her. Some places have turned over.
-export const sense = (h) => (h.turned ? -1 : 1)
 
 // What she carries on her head needs room too, and its weight slows her down.
 export const laden = (w, own) => own + Math.max(0, (w.carried?.h ?? 0) - 2)

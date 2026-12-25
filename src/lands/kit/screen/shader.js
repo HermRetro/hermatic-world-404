@@ -94,7 +94,7 @@ void main(){
 }`
 
 // Middle and half width of a family of colours, in sixths of the colour circle.
-export const hues = { warm: [0.35, 0.95], green: [2.2, 0.95], blue: [3.7, 0.65], violet: [4.9, 0.65] }
+const hues = { warm: [0.35, 0.95], green: [2.2, 0.95], blue: [3.7, 0.65], violet: [4.9, 0.65] }
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
 
 const settings = {

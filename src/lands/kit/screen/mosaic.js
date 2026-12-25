@@ -1,9 +1,9 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { mod } from '../numbers.js'
 import { size, sill } from '../tiles.js'
 
 // The coarsest blocks there are. All the smaller ones lie on their grid.
 const span = 32
-const mod = (a, n) => ((a % n) + n) % n
 const middle = (a, block) => Math.floor(a / block) * block + block / 2
 
 /**

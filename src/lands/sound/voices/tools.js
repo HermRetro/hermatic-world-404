@@ -84,7 +84,7 @@ export const tools = {
     'girl-bell': () => tune([5, 7], 0.12, 0.2, 0.026, { wave: 'square', cutoff: 1900 }),
     'paper-out': () => [breath(2300, 0.28, 0.034, { to: 3600, band: 1.2 })],
     'map-open': ({ r }) =>
-      row(4, 0.09, () => breath(2100 + r() * 1300, 0.12, 0.034, { band: 1.2 })).concat(
+      row(4, 0.09, () => breath(1600 + r() * 1240, 0.12, 0.034, { band: 1.2 })).concat(
         squeak(300, 340, 0.05, 0.008),
       ),
   },

@@ -59,7 +59,7 @@ export function watch(it, w, h, gap) {
 export function attend(it, w, dt, gap) {
   const h = w.hero
   const level = Math.abs(h.y - it.y) < 70
-  const close = gap < near && level
+  const close = gap < near && level && w.here(it)
   const free = close && !it.sleeping && !w.line && !it.paper
   if (close && !it.close && w.time > it.greeted) {
     it.glance = 1.3
@@ -105,6 +105,8 @@ function chat(it, w) {
 /** Nobody minds being overheard by somebody who sits still. */
 export function mutter(it, w, gap) {
   if (!(it.mutters || it.chats) || w.line || w.paper || gap > 230 || it.clock < it.next) return
+  // Whoever is only there on the old page is heard on the old page.
+  if (!w.here(it)) return
   const quiet = w.quiet >= 1
   it.next = it.clock + (quiet ? 7 : 19) + ((it.seed + it.spoken * 3) % 7)
   if (!it.spoken && !quiet) return void it.spoken++

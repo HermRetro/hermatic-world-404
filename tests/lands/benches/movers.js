@@ -1,6 +1,6 @@
 import { look } from './pieces.js'
 import { ink } from '../../../src/art/brush.js'
-import { bar, deck } from '../../../src/lands/kit/parts/machinery.js'
+import { bar, deck } from '../../../src/lands/kit/parts/movers/machinery.js'
 import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
 import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
 import { loaf } from '../../../src/lands/kit/parts/loads/loaf.js'
@@ -80,7 +80,7 @@ export default {
         s: stone({ id: 'stone' }),
         c: crate({ id: 'crate' }),
         q: pan({ id: 'basket', lift: 3, rise: 8, wait: 0.5, pace: 90, lower: 'down', style: 'iron' }),
-        k: button({ id: 'pull', sets: 'down', hold: 5 }),
+        k: button({ id: 'pull', sets: 'down', seconds: 5 }),
         l: loaf({ id: 'loaf' }),
         w: walker({ id: 'walker', wide: 6, path: [[25, 0]], draw: legs }),
       },

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
 import bench, { daybook } from '../benches/words.js'
-import { person } from '../../../src/lands/kit/parts/people.js'
+import { person } from '../../../src/lands/kit/parts/folk/person.js'
 import { looks } from '../../../src/lands/kit/parts/folk/index.js'
 import { jar } from '../../../src/lands/kit/parts/loads/jar.js'
 import { broken, measure, sizeOf, whole, wrap } from '../../../src/lands/kit/text/write.js'
@@ -125,6 +125,24 @@ test('A line arrives, is finished with E, goes on with E and ends', () => {
   run('', 600)
   assert.ok(w.line === null)
   assert.equal(thing('a').telling, null)
+})
+
+test('Whatever says something is heard with a note that can be played', () => {
+  const said = 'Whatever this is, it has a good deal to say about planks.'
+  for (const [voice, note] of [
+    [-4, -4],
+    [undefined, 0],
+    ['bell', 0],
+    [{ text: said }, 0],
+  ]) {
+    const game = open(alone({ a: { ...jar({ id: 'a' }), voice } }), beside)
+    game.w.say(said, game.thing('a'))
+    game.w.noises.length = 0
+    game.run('', 120)
+    const heard = game.w.noises.filter(({ sound }) => sound === 'talk')
+    assert.ok(heard.length > 1)
+    for (const one of heard) assert.equal(one.note, note)
+  }
 })
 
 test('What is said and read can be told to whoever does not see it', () => {

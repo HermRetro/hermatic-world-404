@@ -25,9 +25,19 @@ export const machines = {
       ...rattle(note, 6, 0.07, 1500, 0.036),
       ...metal(43, 0.7, 0.05).map((one) => ({ ...one, delay: 0.42 })),
     ],
-    lever: () =>
+    button: () => [
+      hit(385, 0.042, 0.067),
+      grit(1800, 0.018, 0.042),
+      hit(204, 0.055, 0.035, { delay: 0.05 }),
+    ],
+    crank: (note) => [...hinge(note, 112, 4, 0.037, 620), ...rattle(note, 3, 0.077, 1120, 0.05)],
+    cord: ({ r }) => [
+      breath(520 + r() * 120, 0.27, 0.062, { to: 1220 }),
+      hit(138, 0.08, 0.06, { delay: 0.116 }),
+    ],
+    lever: (note) =>
       [
-        hinge({ r: () => 0.5 }, 210, 3, 0.022, 1200),
+        hinge(note, 210, 3, 0.022, 1200),
         hit(176, 0.09, 0.075, { wave: 'triangle', delay: 0.14 }),
         grit(1300, 0.03, 0.045, { band: 3, delay: 0.14 }),
       ].flat(),
@@ -63,7 +73,7 @@ export const machines = {
     ],
     engine: () =>
       row(4, 0.16, (i) => [hit(66, 0.11, 0.07 - i * 0.004, { to: 48 }), grit(420, 0.06, 0.03)]),
-    spark: ({ r }) => row(3, 0.03, () => grit(3400 + r() * 1500, 0.018, 0.04, { band: 2.5 })),
+    spark: ({ r }) => row(3, 0.03, () => grit(2150 + r() * 1150, 0.018, 0.04, { band: 2.5 })),
     // A chain of little flames, and two boards meeting.
     fuse: ({ r }) => [
       breath(3800, 0.35, 0.018, { attack: 0.02, to: 2900 }),
@@ -121,6 +131,7 @@ export const machines = {
     door: 2,
     gate: 2.7,
     lever: 2.1,
+    crank: 1.6,
     switch: 2.3,
     plate: 2.1,
     gears: 4.3,
@@ -133,8 +144,8 @@ export const machines = {
     brake: 2,
     horn: 1.5,
     engine: 2,
-    spark: 4.5,
-    fuse: 5,
+    spark: 3,
+    fuse: 3.2,
     open: 1.2,
     close: 2,
     joint: 2,

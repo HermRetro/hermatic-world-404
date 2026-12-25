@@ -15,10 +15,23 @@ function height(pitch) {
   const low = Math.floor(pitch)
   return hz(keyOf(low) + (keyOf(low + 1) - keyOf(low)) * (pitch - low))
 }
-const over = (base, parts, gains, more) =>
-  parts.map((part, i) => ({ hz: base * part, gain: gains[i], ...more }))
 const air = (middle, gain, band = 1) => ({ wave: 'noise', hz: middle, gain, band })
 const ease = (u) => u * u * (3 - 2 * u)
+const clear = (hz) => ease(Math.max(0, Math.min(1, (700 - hz) / 180)))
+
+// Let a rising overtone fade away without taking its oscillator out of the list.
+const over = (base, parts, gains, more) =>
+  parts.map((part, i) => {
+    const hz = base * part
+    const soft = clear(hz)
+    return { hz, gain: gains[i] * soft, ...more }
+  })
+
+// Give the high end of the slide to a lower pipe without changing
+// oscillators while it sounds.
+function rounded(base, gain, second, part, lower, more = undefined) {
+  return over(base, [1, part, lower], [gain, second, gain * (1 - clear(base))], more)
+}
 
 // Eight chords that lead from one into the next. The ninth would be the first again.
 const chords = [
@@ -40,7 +53,7 @@ function chord({ at }) {
     const loud = which === n ? 1 - u : u
     return chords[((which % 8) + 8) % 8].flatMap((key, i) => [
       { wave: 'sawtooth', hz: hz(key) * 1.002, cutoff: 480, gain: 0.02 * loud },
-      { hz: hz(key + 12), gain: [0.012, 0.01, 0.009, 0.008][i] * loud },
+      { hz: hz(i < 2 ? key + 12 : key), gain: [0.012, 0.01, 0.009, 0.008][i] * loud },
     ])
   })
 }
@@ -55,19 +68,19 @@ export const holds = {
   // A low tone that is just there.
   drone: ({ pitch }) => [
     { hz: height(pitch - 10), gain: 0.07 },
-    { wave: 'triangle', hz: height(pitch - 5) * 1.003, cutoff: 420, gain: 0.03 },
+    ...over(height(pitch - 5), [1.003], [0.03], { wave: 'triangle', cutoff: 420 }),
   ],
   // A wire in the wind, or under a load.
-  wire: ({ pitch }) => over(height(pitch - 5), [1, 2.004, 3.01], [0.045, 0.022, 0.01]),
+  wire: ({ pitch }) => over(height(pitch - 5), [1, 2.004, 0.5], [0.045, 0.022, 0.01]),
   // Thinner, for a thread that is held between two fingers.
   thread: ({ pitch }) =>
-    over(height(pitch), [1, 2.01], [0.03, 0.012], { wave: 'triangle', cutoff: 2600 }),
+    rounded(height(pitch - 5), 0.03, 0.012, 2.01, 0.5, { wave: 'triangle', cutoff: 1000 }),
   // A wet finger on the rim of a glass.
-  glass: ({ pitch }) => over(height(pitch + 5), [1, 1.003, 2], [0.028, 0.02, 0.006]),
+  glass: ({ pitch }) => over(height(pitch - 5), [0.5, 1], [0.017, 0.031]),
   // Somebody hums with her mouth shut.
-  hum: ({ pitch }) => over(height(pitch - 5), [1, 2], [0.05, 0.02], { wave: 'triangle', cutoff: 800 }),
-  // A pipe that is blown.
-  organ: ({ pitch }) => over(height(pitch), [1, 2, 3], [0.04, 0.018, 0.009]),
+  hum: ({ pitch }) => rounded(height(pitch - 5), 0.05, 0.02, 2, 0.5, { wave: 'triangle', cutoff: 800 }),
+  // The low pipe takes over as the top stop runs out of breath.
+  organ: ({ pitch }) => rounded(height(pitch), 0.04, 0.018, 2, 0.25),
   // Wheels in a housing: the faster, the higher.
   motor: ({ pitch }) => [
     { wave: 'sawtooth', hz: height(pitch - 15), cutoff: 260, gain: 0.07 },
@@ -83,7 +96,10 @@ export const holds = {
   wind: ({ pitch }) => [air(height(pitch - 2), 0.05, 2), air(height(pitch - 5), 0.03, 1)],
   water: ({ pitch }) => [air(height(pitch + 7), 0.03, 0.7), air(height(pitch - 1), 0.03, 1)],
   sand: ({ pitch }) => [air(height(pitch + 15), 0.02, 0.6), air(height(pitch + 5), 0.014, 1)],
-  radio: ({ pitch }) => [air(height(pitch + 10), 0.02, 0.5), { hz: height(pitch + 5), gain: 0.004 }],
+  radio: ({ pitch }) => [
+    air(height(pitch + 10), 0.02, 0.5),
+    { hz: height(pitch), gain: 0.004 * clear(height(pitch)) },
+  ],
   // Wood under more than it likes.
   strain: ({ pitch }) => [
     { wave: 'sawtooth', hz: height(pitch - 15), cutoff: 380, gain: 0.07 },
