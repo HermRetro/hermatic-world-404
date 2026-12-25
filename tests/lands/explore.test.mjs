@@ -48,10 +48,11 @@ test('A spring throws her onto what no jump reaches', () => {
   assert.ok(upon(thrown('s', { s: spring() })))
 })
 
-test('What answers from afar on a ledge does not take her up there', () => {
+test('What answers from afar over a ledge does not take her up there', () => {
   const ledge = Array.from({ length: 6 }, (_, n) => [24, n + 12, '#'.repeat(15)])
-  const kind = { reach: 130, prompt: () => 'Tap', use: () => 'use' }
-  const { land, reached, had } = explore(one(map(...ledge, [30, 11, 'k']), { k: { kind, w: 16, h: 16 } }))
+  const kind = { reach: 240, prompt: () => 'Tap', use: () => 'use' }
+  const thing = { kind, w: 16, h: 16, free: true }
+  const { land, reached, had } = explore(one(map(...ledge, [30, 5, 'k']), { k: thing }))
   assert.equal(had.length, 1)
   assert.equal(reached[11 * land.sheet.cols + 30], 0)
 })
