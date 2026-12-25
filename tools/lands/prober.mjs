@@ -98,7 +98,9 @@ export function prober(w, land, gear, views, state, tally) {
   }
   // Which way up she comes to the thing she tries.
   let over = false
-  const herself = (x, y) => ({ ...body(x, y), turned: over })
+  // Whether she does it on the old page.
+  let past = false
+  const herself = (x, y) => ({ ...body(x, y), turned: over, old: past, looking: past })
   // Carried by nothing: only there so that the things around her are awake.
   function nobody(x, y) {
     const h = body(x, y)
@@ -190,12 +192,13 @@ export function prober(w, land, gear, views, state, tally) {
     const tries = []
     const near = at && beside(it, at)
     over = !!at?.turned
+    past = !!at?.old
     if (near && it.kind.use && (it.hang || it.mouth)) swings(it, near, signals, told.places)
     if (near && it.kind.use && !loose(it)) tries.push([near.x, near.y, 'use'])
     if (it.kind.touch) tries.push([it.x, it.y, 'touch'])
     if (it.kind.step && !loose(it)) for (const [x, y] of seats(it, signals)) tries.push([x, y, 'ride'])
     for (const [x, y, how] of tries) attempt(it, Math.round(x), Math.round(y), how, signals, told)
-    over = false
+    over = past = false
     // A thing that asks for more than a push of the button is taken to be solved once she can try it, and
     // people to say in the end what they have to say.
     const open = tells(it) || !takes(it)
@@ -376,6 +379,7 @@ export function prober(w, land, gear, views, state, tally) {
     x: Math.round(h.x),
     y: Math.round(h.y),
     turned: !!h.turned,
+    old: !!h.old,
     ground: h.ground,
   })
   const stung = () => !!w.rewinding

@@ -141,6 +141,37 @@ test('She carries what a plate waits for, and says what is only open while she s
   assert.deepEqual([...alone.held.keys()], ['way'])
 })
 
+test('With the handheld a ladder of the old page leads into an attic that is open today', () => {
+  // The floor of the attic is ten squares over hers, and the ladder ends in the air beside it.
+  const rung = (row) => ({ at: [12, row], map: '|' })
+  const then = Array.from({ length: 11 }, (_, n) => rung(6 + n))
+  const attic = map([15, 7, '#'.repeat(12)])
+  const walk = (gear, more) => {
+    const { nodes, lost } = explore(one(attic, {}, more), { gear })
+    const up = nodes.filter(({ x, y }) => x > 80000 + 15 * 16 && y < 6404 + 7 * 16 + 1)
+    return { today: up.some(({ old }) => !old), old: up.some(({ old }) => old), lost: lost.length }
+  }
+  assert.deepEqual(walk([], { then }), { today: false, old: false, lost: 0 })
+  assert.deepEqual(walk(['handheld']), { today: false, old: false, lost: 0 })
+  assert.equal(walk(['handheld'], { then }).today, true)
+})
+
+test('The screen is a way back out of a room that is walled up today', () => {
+  const cell = [...Array(8).keys()].map((n) => [20, 10 + n, '#......#'])
+  const roof = [20, 9, '########']
+  const out = { then: [{ at: [20, 15], map: '.\n.\n.' }] }
+  const from = [80000 + 23 * 16, 6404 + 18 * 16 - 2]
+  const walk = (gear) => explore(one(map(roof, ...cell), {}, out), { gear, from })
+  const outside = ({ nodes }) => nodes.some(({ x, old }) => !old && x < 80000 + 18 * 16)
+  assert.equal(outside(walk([])), false)
+  const seen = walk(['handheld'])
+  assert.equal(outside(seen), true)
+  assert.deepEqual(
+    seen.lost.map(({ x, y }) => [x, y]),
+    [],
+  )
+})
+
 test('A listener has a word beside E and no list of things to say, and hears the console', () => {
   const ear = listener({ id: 'ear', tune: 'ember', look: 'horn', sets: 'way' })
   const things = { g: gate({ id: 'gate', when: 'way', tall: 3 }), e: ear }

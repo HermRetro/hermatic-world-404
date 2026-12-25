@@ -39,11 +39,12 @@ const beside = [-1, 0, 1].flatMap((dr) => [-1, 0, 1].map((dc) => [dc, dr])).filt
 /**
  * @param {any} w
  * @param {any} land
- * @param {{ scene: any, gear?: string[], load?: any, missing: (i: number, turned: boolean) => boolean,
+ * @param {{ scene: any, gear?: string[], load?: any, missing: (i: number, turned: boolean, old: boolean) => boolean,
  *   touched?: (i: number) => boolean, rode?: (it: any) => void, late: () => boolean, far?: ((node: any) => number) | null,
  *   tally: { steps: number } }} on
  *   `scene` holds the pictures of the land and `enter`; `missing(i)` says whether a square is still worth a leap,
- *   `touched(i)` whether it is the middle of a thing; `rode` hears of everything that has carried her;
+ *   there or, with `old`, on the old page; `touched(i)` whether it is the middle of a thing; `rode` hears of
+ *   everything that has carried her;
  *   `late` ends it; `far` lets it go first where that is least; `tally` counts the steps she takes
  */
 export function search(
@@ -59,7 +60,9 @@ export function search(
   const reached = new Uint8Array(count)
   const overhead = new Uint8Array(count)
   const brushed = new Uint8Array(count)
-  const known = new Int32Array(count * 6).fill(-1)
+  // Where she has been on the old page only.
+  const glimpsed = new Uint8Array(count)
+  const known = new Int32Array(count * 12).fill(-1)
   const nodes = []
   const links = []
   // The same without what she only reached from the last pixels of the ground.
@@ -106,7 +109,7 @@ export function search(
       leave(h)
       return { n: -1, known: true }
     }
-    const key = i * 6 + kind + (h.turned ? 3 : 0)
+    const key = i * 12 + kind + (h.turned ? 3 : 0) + (h.old ? 6 : 0)
     if (known[key] >= 0) {
       link(known[key])
       return { n: known[key], known: true }
@@ -114,13 +117,14 @@ export function search(
     if (settled) return { n: -1, known: true }
     const n = nodes.length
     known[key] = n
-    ;(h.turned && kind === stand ? overhead : reached)[i] = 1
+    ;(h.old ? glimpsed : h.turned && kind === stand ? overhead : reached)[i] = 1
     link(n)
     nodes.push({
       n,
       i,
       kind,
       turned: !!h.turned,
+      old: !!h.old,
       // On a rope she has hold of it by the rounded pixel.
       x: kind === swim ? whole(h.x, colOf) : Math.round(h.x),
       y: kind === stand ? Math.round(h.y) : whole(h.y, (y) => rowOf(y - up)),
@@ -136,7 +140,7 @@ export function search(
   // The thing that carries her, and how it was then.
   function held(kind, h) {
     const s = h.turned ? -1 : 1
-    const rope = kind === hang && ropeAt(w, Math.round(h.x), h.y - s * palms)
+    const rope = kind === hang && ropeAt(w, Math.round(h.x), h.y - s * palms, h.old)
     const thing = kind === hang ? rope?.thing : h.ground
     if (!thing?.kind) return { ride: null, seat: null }
     const it = thing.real ?? thing
@@ -309,7 +313,10 @@ export function search(
   const umbrella = gear.includes('umbrella')
   const leap = (at) => legs.leap(at)
   const leapHard = (at) => legs.leap(at, true)
-  const lacks = (node) => (n) => missing(n % count, turnedIn(node, n))
+  const lacks = (node) => {
+    const old = node.old || legs.differs(node)
+    return (n) => missing(n % count, turnedIn(node, n), old)
+  }
   const wanted = (node, want, far = false) => envelope(node, far).some(want)
   // The first in the row, or the one nearest to where it wants to get.
   function next(list) {
@@ -354,7 +361,7 @@ export function search(
     const before = nodes.length
     for (const turned of [false, true]) {
       const done = stubborn[+turned]
-      for (const patch of patches(land.sheet, (i) => missing(i, turned) && !done[i])) {
+      for (const patch of patches(land.sheet, (i) => missing(i, turned, false) && !done[i])) {
         if (late()) break
         for (const i of patch) done[i] = 1
         const inside = new Set(patch)
@@ -366,7 +373,7 @@ export function search(
           if (near >= 0) seats.push({ node, near })
         }
         for (const { node } of seats.sort((a, b) => a.near - b.near).slice(0, tries)) {
-          if (!patch.some((i) => missing(i, turned)) || late()) break
+          if (!patch.some((i) => missing(i, turned, false)) || late()) break
           node.insisted = true
           expand(node.n, leapHard)
         }
@@ -408,6 +415,7 @@ export function search(
     settle: (on) => void (settled = on),
     reached,
     overhead,
+    glimpsed,
     brushed,
     ways,
     legs,
