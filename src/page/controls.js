@@ -13,8 +13,11 @@ const bindings = new Map([
   ['ArrowDown', 'drop'],
 ])
 
-// What means something together with Down.
-const joins = new Set(['left', 'right', 'jump'])
+// What means something together with a held Down, or a held E, which has the handheld before her eyes.
+const joins = {
+  drop: new Set(['left', 'right', 'jump']),
+  use: new Set(['jump']),
+}
 
 export function controls(restart, pause, map) {
   const held = new Map()
@@ -35,20 +38,22 @@ export function controls(restart, pause, map) {
     }
     highlight()
   }
-  // A finger that began on Down may slide on: it keeps Down and adds the key it has reached, so that Down
-  // with a direction crawls and Down with Jump drops. E counts when the finger is lifted over it.
+  // A finger that began on Down or E may slide on: it keeps that key and adds the one it has reached, so that
+  // Down with a direction crawls, Down with Jump drops, and one thumb holds E and presses Jump. From Down, E
+  // counts when the finger is lifted over it.
   const second = (id) => id + '+'
   const reached = ({ clientX, clientY }) => {
     const there = document.elementFromPoint(clientX, clientY)
     return buttons.find((button) => button.contains(there))?.dataset.key
   }
   function slide(e) {
-    if (held.get(e.pointerId) !== 'drop') return
+    const added = joins[held.get(e.pointerId)]
+    if (!added) return
     const key = reached(e)
     const id = second(e.pointerId)
     if (held.get(id) === key) return
     held.delete(id)
-    if (joins.has(key)) press(id, key)
+    if (added.has(key)) press(id, key)
     else highlight()
   }
   function lift(e) {

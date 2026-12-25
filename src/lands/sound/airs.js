@@ -5,6 +5,9 @@
 // [key, level]. `small` lists what is heard now and then: [name, seconds between, level, when],
 // where `when` is 'day', 'night', 'rain' or nothing. A name with `behind:` is far off.
 // `music` is how much of the music is left in such a place, 1 unless it says otherwise.
+//
+// A land may bring one of its own: `sound: { air: loft }` or `air: loft` in a room, written like those here and
+// kept in its own folder. `{ ...airs.den, small: [...] }` changes one that is there.
 
 /**
  * @typedef {{ breath?: number[], hum?: number[], small?: any[][], music?: number }} Air

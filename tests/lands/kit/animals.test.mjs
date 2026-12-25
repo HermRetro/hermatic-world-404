@@ -203,6 +203,9 @@ test('A goat goes its way in sight, sleeps on the chimney and carries on after i
   const pot = thing('pot')
   let far = 0
   let last = [it.x, it.y]
+  const heard = new Set()
+  const { noise } = w
+  w.noise = (name, ...rest) => (heard.add(name), noise(name, ...rest))
   const watch = () => {
     far = Math.max(far, Math.hypot(it.x - last[0], it.y - last[1]))
     last = [it.x, it.y]
@@ -212,6 +215,7 @@ test('A goat goes its way in sight, sleeps on the chimney and carries on after i
   assert.ok(far < 9, 'it never jumps out of sight: ' + far)
   assert.ok(Math.abs(it.x - pot.x) < 6)
   assert.ok(it.under === pot)
+  assert.ok(heard.has('hooves') && !heard.has('land'), 'it comes down on its hooves')
   w.call('bell', it.homeX, it.homeY, null, 900)
   assert.ok(run('', 20 * second, () => it.spot === 0 && it.mood === 'stand'))
   assert.ok(Math.abs(it.x - it.homeX) < 8)

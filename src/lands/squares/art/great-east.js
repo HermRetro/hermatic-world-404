@@ -1,5 +1,5 @@
-import { ink, violet, peach, cream } from '../../../../../art/brush.js'
-import { speck } from '../../../paint/raster.js'
+import { ink, violet, peach, cream } from '../../../art/brush.js'
+import { speck } from '../../kit/paint/raster.js'
 import { evening } from './great-west.js'
 import { print, dots } from './print.js'
 

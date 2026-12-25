@@ -23,6 +23,8 @@ const complain = (id, problem) => {
 
 /** So long she must have been elsewhere before coming back counts as another visit, in seconds. */
 const absence = 180
+/** So long after it could not be written down it is tried again, in seconds. */
+const patience = 10
 
 /**
  * What a land remembers besides names. Its definition says with `fresh` what a new game starts from;
@@ -35,10 +37,14 @@ export function kept(w) {
   // When she was last in each land since the game was loaded.
   const been = new Map()
   let played = 0
-  // How much was found when the world was last written down, and whether anything else is new.
-  let written = { found: 0, at: -Infinity }
+  // What had been found when the world was last written down, and whether anything else is new.
+  let written = new Set()
   let news = false
+  // When somebody last tried to write it down, with what was found by then, until it is known to have worked.
+  let tried = { at: -Infinity, found: written, failed: false }
   const warned = new Set()
+  // What the lands began with that were raised since. Only what has changed from there is news.
+  w.begun = {}
 
   /** Gives a land its values: saved ones where they still make sense, fresh ones everywhere else. */
   w.recall = (land) => {
@@ -47,6 +53,7 @@ export function kept(w) {
     land.kept = structuredClone(fresh)
     for (const name of Object.keys(fresh))
       if (plain(old[name]) && alike(old[name], fresh[name])) land.kept[name] = structuredClone(old[name])
+    w.begun[land.id] = structuredClone(land.kept)
   }
 
   /** Another land's values, for reading only. */
@@ -71,8 +78,10 @@ export function kept(w) {
     saved = table(values)
     visits = {}
     been.clear()
+    w.begun = {}
     news = false
-    written = { found: w.found.size, at: -Infinity }
+    written = new Set(w.found)
+    tried = { at: -Infinity, found: written, failed: false }
     for (const land of w.lands.values()) w.recall(land)
   }
 
@@ -85,7 +94,7 @@ export function kept(w) {
 
   // What does not survive being written down is a mistake of the land, and not worth losing the rest for.
   function memory(land) {
-    const all = {}
+    const all = { ...table(saved[land.id]) }
     for (const [name, value] of Object.entries(land.kept))
       if (plain(value)) all[name] = structuredClone(value)
       else if (!warned.has(land.id + name)) {
@@ -100,19 +109,26 @@ export function kept(w) {
     return all
   }
 
-  /** Everything worth saving, with the lands nobody has raised written back unread. */
+  /** Everything worth saving. What nobody here knows is written back unread: other lands, other names. */
   w.memories = () => {
-    written = { found: w.found.size, at: played }
-    news = false
+    tried = { at: played, found: new Set(w.found), failed: true }
     const all = { ...saved }
     for (const land of w.lands.values()) if (land.def.fresh) all[land.id] = memory(land)
     return { kept: all, visits: { ...visits } }
+  }
+
+  /** The last `memories` have arrived where they are kept. */
+  w.written = () => {
+    written = tried.found
+    tried.failed = news = false
+    w.begun = {}
   }
 
   /** Has the world written down soon. What is found, kept or mended for good does that by itself. */
   w.save = () => {
     news = true
   }
+  const changed = () => w.found.size !== written.size || [...w.found].some((name) => !written.has(name))
   /** Whether something new is waiting to be written down. Asked every step. */
-  w.unwritten = () => (news || w.found.size !== written.found) && played - written.at >= 1
+  w.unwritten = () => played - tried.at >= (tried.failed ? patience : 1) && (news || changed())
 }

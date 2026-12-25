@@ -1,6 +1,10 @@
 // What she notices, what she can read again and what is told to whoever does not see the picture.
 import assert from 'node:assert/strict'
+import { readdirSync } from 'node:fs'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
+import { lineOf, treeOf } from '../../../tools/lands/faults/code.mjs'
 import { open } from '../../helpers/land.mjs'
 import bench, { country } from '../benches/interface.js'
 import { lands } from '../../../src/lands/places.js'
@@ -129,6 +133,15 @@ test('The shelf binds the pages of a book in their order and shows no gaps', () 
   }
 })
 
+test('A name with nothing after the colon leaves no gap on the shelf and does no harm', () => {
+  const { w } = open(bench, at(12))
+  for (const name of ['letter:', 'tape:', 'page:', 'letter:toma']) w.found.add(name)
+  assert.deepEqual(
+    shelved(w).map(({ name }) => name),
+    ['Toma'],
+  )
+})
+
 test('A letter for somebody else stays shut on her shelf, whatever is known of its words', () => {
   const { w } = open(bench, at(12))
   w.found.add('letter:toma')
@@ -195,4 +208,25 @@ test('A sign she passes again and again is told once', () => {
       voice.tell(w, spoken)
     }
   assert.deepEqual(told, ['Mind the step'])
+})
+
+test('Every word of the interface stands in words.js, where the writer finds it', () => {
+  const root = new URL('../../../src/lands/', import.meta.url)
+  const files = readdirSync(new URL('kit/', root), { recursive: true }).map((name) => 'kit/' + name)
+  const scattered = []
+  for (const name of [...files, 'index.js', 'shelf.js', 'satchel.js']) {
+    if (!name.endsWith('.js')) continue
+    const tree = treeOf(fileURLToPath(new URL(name, root)))
+    const look = (node) => {
+      // What only a builder reads, and the names of the old trails.
+      if (ts.isThrowStatement(node) || /^(console\.|Error\()/.test(node.getText(tree).slice(0, 8)))
+        return
+      if (ts.isPropertyAssignment(node) && node.name.getText(tree) === 'trail') return
+      if (ts.isStringLiteralLike(node) && /^ ?[A-Z][a-z’']+( [A-Za-z’',.]+)*[.!?]*$/.test(node.text))
+        scattered.push(name + ':' + lineOf(tree, node) + ' ' + node.text)
+      ts.forEachChild(node, look)
+    }
+    look(tree)
+  }
+  assert.equal(scattered.join('\n'), '')
 })

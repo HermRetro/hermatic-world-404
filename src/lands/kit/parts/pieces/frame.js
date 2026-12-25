@@ -1,5 +1,6 @@
 import { shining } from '../../../../lighting/lights.js'
 import { within } from '../../world/outlines.js'
+import { prompts } from '../../../words.js'
 
 // A window onto something larger: what lies outside of it is neither there nor seen.
 const R = Math.round
@@ -58,7 +59,7 @@ export function framed(kind) {
           : kind[hook](it, b, ...more)
   for (const hook of ['prompt', 'touch', 'light', 'push', 'hear', 'pool'])
     if (kind[hook]) own[hook] = (it, ...more) => (there(it) ? kind[hook](it, ...more) : null)
-  if (kind.use) own.prompt ??= (it) => (there(it) ? 'Use' : null)
+  if (kind.use) own.prompt ??= (it) => (there(it) ? prompts.use : null)
   // Out of sight a load has no floor under it, so it waits.
   if (kind.step)
     own.step = (it, ...more) => ('under' in it && !there(it) ? null : kind.step(it, ...more))

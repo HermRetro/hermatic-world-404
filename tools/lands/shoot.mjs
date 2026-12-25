@@ -1,22 +1,23 @@
 // Pictures of the lands from the real game.
 //
 //   node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:60 right+jump:40 :30"
-//        [--size 1280x720] [--hour 19.4] [--weather rain] [--gear handheld,cable] [--found a,b]
-//        [--on signal] [--kept '{"t":24}'] [--change '{"channel":2}'] [--calm] [--every 20]
+//        [--size 1280x720] [--every 20] [--after 0.5] [--over]
+//        [--hour 19.4] [--weather rain] [--gear handheld,cable] [--found a,b] [--on signal] [--kept '{"t":24}']
+//        [--visits 3] [--change '{"channel":2}'] [--calm] [--bench name]    how the land is, see start.mjs
 //   node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 [--area=x0,y0,x1,y1]
 //
-// `--bench name` takes the land from tests/lands/benches/name.js instead.
-// `--keys` runs held keys for a number of steps (120 a second). With `--every n` a picture is
-// taken every n steps and all of them are laid out on one sheet, three to a row. `--on` sets signals of
-// the land, `--kept` what it remembers from before (`land.kept`), `--change` what changes in it now (as
-// w.change does), both as JSON. `--gear all` gives her everything, `--calm` is reduced motion. album.mjs takes
-// every room of a land at once.
+// `--at` is a place in the world, or the id of a thing she is set down upon: `--at=raft`. With `--over` she begins
+// turned over, with her feet against whatever is above that place. How keys are written stands in keys.mjs.
+// With `--every n` a picture is taken every n steps and all of them are laid out on one sheet, three to a row.
+// The land has lived for half a second before the first picture and the first key, so that its things are there
+// and its lamps burn; `--after` says how many seconds instead. album.mjs takes every room of a land at once.
 import { fileURLToPath } from 'node:url'
 import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { build } from 'vite'
 import { launch } from '../browser.mjs'
-import { gearIn } from './gear.mjs'
+import { keysOf, never } from './keys.mjs'
+import { list, options, startOf } from './start.mjs'
 
 const root = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
 
@@ -55,6 +56,8 @@ export async function studio({
   const browser = await launch()
   const reducedMotion = calm ? 'reduce' : 'no-preference'
   const page = await browser.newPage({ viewport, reducedMotion, serviceWorkers: 'block' })
+  // On a busy computer one picture may take its time.
+  page.setDefaultTimeout(120000)
   const problems = []
   page.on('pageerror', (error) => problems.push(error.stack ?? error.message))
   page.on('console', (message) => {
@@ -76,21 +79,35 @@ export async function studio({
   })
   await page.goto('https://world.test/404.html')
   await page
-    .waitForFunction(() => 'studio' in window, null, { timeout: 15000 })
+    .waitForFunction(() => 'studio' in window, null, { timeout: 60000 })
     .catch(() => {
       throw Error('The studio did not start\n' + problems.join('\n'))
     })
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
   // Only the picture, without the buttons over it.
   if (bare) await page.addStyleTag({ content: '#hud, .pad { visibility: hidden }' })
+  /** Holds keys and answers with whether it is so far as `until` says. */
+  const run = (keys, ticks, still = false, until = null) =>
+    page.evaluate(([k, n, s, u]) => window.studio.run(k, n, s, u), [keys, ticks, still, until])
   return {
     page,
     problems,
     open: (options) => page.evaluate((o) => window.studio.open(o), { calm, ...options }),
     rooms: (land) => page.evaluate((l) => window.studio.rooms(l), land),
     look: (x, y) => page.evaluate(([a, b]) => window.studio.look(a, b), [x, y]),
-    run: (keys, ticks, still = false) =>
-      page.evaluate(([k, n, s]) => window.studio.run(k, n, s), [keys, ticks, still]),
+    steady: () => page.evaluate(() => window.studio.steady()),
+    run,
+    /** Presses keys as keys.mjs reads them. Whenever `every` steps are over, `shot` is called. */
+    async press(text, every = 0, shot = async () => {}) {
+      for (const { keys, ticks, until } of keysOf(text)) {
+        let there = false
+        for (let left = ticks; left > 0 && !there; left -= every || ticks) {
+          there = await run(keys, Math.min(left, every || ticks), left < ticks, until)
+          if (every) await shot()
+        }
+        if (until && !there) throw Error(never(until))
+      }
+    },
     where: () => page.evaluate(() => window.studio.where()),
     async picture() {
       // Safari shows the light over the picture only as it was painted within a frame.
@@ -145,67 +162,37 @@ export async function board(page, shots, across = 3, names = []) {
   return Buffer.from(url.split(',')[1], 'base64')
 }
 
-export const keysOf = (text) =>
-  (text ?? '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part) => {
-      const [names, ticks] = part.split(':')
-      return { keys: names ? names.split('+') : [], ticks: Number(ticks) }
-    })
-
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
+      ...options,
       land: { type: 'string' },
-      bench: { type: 'string', default: '' },
-      at: { type: 'string' },
+      at: { type: 'string', default: '0,0' },
+      over: { type: 'boolean' },
       keys: { type: 'string' },
       size: { type: 'string', default: '1280x720' },
-      hour: { type: 'string', default: '19.4' },
-      weather: { type: 'string', default: 'auto' },
-      gear: { type: 'string', default: '' },
-      found: { type: 'string', default: '' },
-      on: { type: 'string', default: '' },
-      kept: { type: 'string', default: '{}' },
-      change: { type: 'string' },
-      calm: { type: 'boolean' },
       every: { type: 'string' },
+      after: { type: 'string', default: '0.5' },
       sheet: { type: 'string' },
       area: { type: 'string' },
     },
   })
   const [width, height] = values.size.split('x').map(Number)
-  const list = (text) => text.split(',').filter(Boolean)
   const desk = await studio({ viewport: { width, height }, bench: values.bench, calm: values.calm })
   const land = values.land ?? values.bench
   try {
-    const [x, y] = (values.at ?? '0,0').split(',').map(Number)
-    await desk.open({
-      land,
-      x,
-      y,
-      hour: Number(values.hour),
-      weather: values.weather,
-      gear: gearIn(values.gear),
-      found: list(values.found),
-      on: list(values.on),
-      kept: JSON.parse(values.kept),
-      change: values.change && JSON.parse(values.change),
-    })
+    const [x, y] = values.at.split(',').map(Number)
+    const place = values.at.includes(',') ? { x, y } : { upon: values.at }
+    await desk.open({ ...startOf(values, land), ...place, over: values.over })
     let png
     if (values.sheet)
       png = await desk.sheet(land, Number(values.sheet), values.area && list(values.area).map(Number))
     else {
+      await desk.run([], Math.round(Number(values.after) * 120))
       const every = Number(values.every ?? 0)
       const shots = every ? [await desk.picture()] : []
-      for (const { keys, ticks } of keysOf(values.keys)) {
-        for (let left = ticks; left > 0; left -= every || ticks) {
-          await desk.run(keys, Math.min(left, every || ticks), left < ticks)
-          if (every) shots.push(await desk.picture())
-        }
-      }
+      await desk.press(values.keys, every, async () => void shots.push(await desk.picture()))
       png = every ? await desk.board(shots) : await desk.picture()
       console.log(JSON.stringify(await desk.where()))
     }

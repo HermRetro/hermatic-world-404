@@ -6,12 +6,15 @@ import { createMachines } from '../trails/hollow/play.js'
 import { hollowKeys } from '../trails/regions/lantern-hollow.js'
 import { combination, discoveryKeys } from '../interiors/places.js'
 import { byKey, cartridges, ledges } from '../trails/atlas.js'
+import { joined, list, sinceThen, table } from './join.js'
 import { upgradeCamp } from './legacy.js'
 import { newGame } from './index.js'
 
 // Campfires and voyage milestones share a save. Every visit starts on the shore.
 const key = 'hermretro.world404.camp.v2'
 const previousKey = 'hermretro.world404.camp.v1'
+// A save nobody can read is put here before another takes its place.
+const asideKey = key + '.unreadable'
 const cartIds = new Map(cartridges.map((cart, index) => [cart.id, index]))
 const locationKeys = (ids) => Array.from(ids, (id) => ledges[id].key)
 
@@ -20,56 +23,96 @@ const milestones = new Set(['repair', 'gather', 'join', 'chime'])
 const keepsakes = new Set(['secret', 'found', 'gear', 'square', 'mend'])
 export function recordEvent(g, event, storage) {
   // Not everything a land keeps announces itself with an event.
-  if (g.wild && !keepsakes.has(event) && lands().unwritten(g.wild)) saveProgress(g, storage, 'country')
+  if (g.wild && !keepsakes.has(event) && lands().unwritten(g.wild)) write(g, storage, 'country')
   if (!event) return
   if (g.errandChanged) {
     g.errandChanged = false
-    if (!saveProgress(g, storage, 'errands')) {
-      g.notice = 'Progress in memory only'
-      g.duration = 3.6
-    }
-  } else if (keepsakes.has(event)) saveProgress(g, storage, 'country')
+    write(g, storage, 'errands')
+  } else if (keepsakes.has(event)) write(g, storage, 'country')
   else if (event === 'win') {
-    const saved = saveProgress(g, storage)
+    const saved = write(g, storage)
     if (g.away) g.journey.saved = saved
-  } else if (event === 'camp' && !g.away) g.saveAge = saveProgress(g, storage) ? 0 : Infinity
+  } else if (event === 'camp' && !g.away) g.saveAge = write(g, storage) ? 0 : Infinity
   else if (g.away && (event === 'camp' || milestones.has(event))) {
-    g.journey.saved = saveProgress(g, storage)
+    g.journey.saved = write(g, storage)
   }
 }
 
-/** @param {'' | 'errands' | 'country'} only */
+// Saves while she plays. If it does not work she is told once, until it works again.
+function write(g, storage, only) {
+  const saved = saveProgress(g, storage, only)
+  if (!saved && !g.unsaved) {
+    g.notice = 'Progress in memory only'
+    g.duration = 3.6
+  }
+  g.unsaved = !saved
+  return saved
+}
+
+/** What of a game goes into a save. */
+function account(g, only = '') {
+  const country = () => (g.wild ? lands().keep(g.wild) : g.country)
+  if (only === 'errands') return { errands: [...g.errands] }
+  if (only === 'country') return { country: country() }
+  return {
+    errands: [...g.errands],
+    coins: locationKeys(g.coins),
+    carts: Array.from(g.carts, (id) => cartridges[id].id),
+    fires: locationKeys(g.fires),
+    seen: locationKeys(g.seen),
+    discoveries: [...g.discoveries],
+    journey: writeJournal(g),
+    dials: g.dials,
+    bells: g.bells,
+    restored: g.restored,
+    country: country(),
+  }
+}
+
+// For every game what it last found or left in the save, `saved`, and what of that was its own, `mine`.
+const records = new WeakMap()
+const parsed = (text) => {
+  try {
+    const data = JSON.parse(text)
+    return data && data === table(data) ? data : null
+  } catch {
+    return null
+  }
+}
+const roundOf = (data) => (Number.isInteger(data.round) ? data.round : 0)
+
+/**
+ * Puts what is new in this game into the save. Another page may have written there in the meantime: what it
+ * found stays. Says whether it worked.
+ * @param {'' | 'errands' | 'country'} only a part of it; the old trails are only saved at a campfire
+ */
 export function saveProgress(g, storage, only = '') {
   try {
     storage ??= window.localStorage
-    const country = g.wild ? lands().keep(g.wild) : g.country
-    if (only) {
-      // Preserve the mainland camp contract even when a part of it auto-saves.
-      const saved = loadProgress(storage)
-      if (only === 'errands') saved.errands = g.errands
-      g = saved
-    }
-    storage.setItem(
-      key,
-      JSON.stringify({
-        errands: [...g.errands],
-        coins: locationKeys(g.coins),
-        carts: Array.from(g.carts, (id) => cartridges[id].id),
-        fires: locationKeys(g.fires),
-        seen: locationKeys(g.seen),
-        discoveries: [...g.discoveries],
-        journey: writeJournal(g),
-        dials: g.dials,
-        bells: g.bells,
-        restored: g.restored,
-        country: only === 'errands' ? g.country : country,
-      }),
-    )
+    const { saved, mine } = records.get(g) ?? { saved: {}, mine: {} }
+    const text = storage.getItem(key)
+    const stored = text == null ? null : parsed(text)
+    // Somewhere else this game was given up for a new one.
+    if (stored && roundOf(stored) > g.round) return false
+    if (text != null && !stored) putAside(storage, text)
+    const now = account(g, only)
+    const theirs = stored && roundOf(stored) === g.round ? stored : saved
+    const before = g.wild ? sinceThen(mine, lands().begun(g.wild)) : mine
+    const next = joined(theirs, before, now)
+    next.round = g.round
+    storage.setItem(key, JSON.stringify(next))
+    records.set(g, { saved: next, mine: { ...mine, ...now } })
+    if (g.wild && now.country) lands().written(g.wild)
     return true
   } catch {
     // Checkpoints still work for this visit if storage is blocked or full.
     return false
   }
+}
+
+// The longer one is worth more, should there be two.
+function putAside(storage, text) {
+  if ((storage.getItem(asideKey) ?? '').length < text.length) storage.setItem(asideKey, text)
 }
 
 /**
@@ -80,54 +123,65 @@ export function saveUnseen(g, storage) {
   if (g.started && g.wild) saveProgress(g, storage, 'country')
 }
 
-export function loadProgress(storage) {
-  const g = newGame()
+/** What is stored, or what an older game had left. Reading never writes, the next save brings it up to date. */
+function lastSave(storage) {
   try {
     storage ??= window.localStorage
-    // Reading old saves never writes to storage. The next save point upgrades the format.
-    const current = storage.getItem(key)
-    let data
-    if (current == null) {
-      const old = storage.getItem(previousKey)
-      if (old == null) return g
-      data = upgradeCamp(JSON.parse(old))
-    } else data = JSON.parse(current)
-    const locations = (keys) => keys.map((id) => byKey.get(id)).filter(Boolean)
-    const coins = locations(data.coins)
-      .filter((p) => p.coin)
-      .map((p) => p.id)
-    const carts = data.carts.map((id) => cartIds.get(id)).filter(Number.isInteger)
-    const fires = locations(data.fires)
-      .filter((p) => p.camp)
-      .map((p) => p.id)
-    const seen = locations(data.seen).map((p) => p.id)
-    g.errands = restoreErrands(data.errands)
-    g.coins = new Set(coins)
-    g.carts = new Set(carts)
-    g.fires = new Set([...g.fires, ...fires])
-    g.seen = new Set([...g.seen, ...seen])
-    if (Array.isArray(data.discoveries)) {
-      g.discoveries = new Set(
-        data.discoveries.filter((key) => discoveryKeys.has(key) || hollowKeys.has(key)),
-      )
-      if (
-        Array.isArray(data.dials) &&
-        data.dials.length === combination.length &&
-        data.dials.every((v) => Number.isInteger(v) && v >= 0 && v < 3)
-      )
-        g.dials = data.dials
-      g.machines = createMachines(g.discoveries)
-      if (g.discoveries.has('dials')) g.dials = [...combination]
-    }
-    g.bells = data.bells & 3
-    g.restored = data.restored === true && g.carts.size >= 3
-    if (data.journey) readJournal(g, data.journey)
-    if (data.country && typeof data.country === 'object') g.country = data.country
-    g.secret = trueEnding(g)
+    const old = () => parsed(storage.getItem(previousKey))
+    return parsed(storage.getItem(key)) ?? (old() ? upgradeCamp(old()) : null)
   } catch {
-    // Ignore unreadable or malformed saves.
+    return null
   }
+}
+
+export function loadProgress(storage) {
+  const g = newGame()
+  const data = lastSave(storage)
+  if (data) restore(g, data)
+  const mine = account(g)
+  records.set(g, { saved: data ?? joined({}, {}, mine), mine })
   return g
+}
+
+// Every field by itself: a damaged one costs nothing but itself.
+function restore(g, data) {
+  g.round = roundOf(data)
+  if (data.country) g.country = table(data.country)
+  const locations = (keys) =>
+    list(keys)
+      .map((id) => byKey.get(id))
+      .filter(Boolean)
+  const add = (names, places) => places.forEach((p) => names.add(p.id))
+  add(
+    g.coins,
+    locations(data.coins).filter((p) => p.coin),
+  )
+  add(
+    g.fires,
+    locations(data.fires).filter((p) => p.camp),
+  )
+  add(g.seen, locations(data.seen))
+  g.carts = new Set(
+    list(data.carts)
+      .map((id) => cartIds.get(id))
+      .filter(Number.isInteger),
+  )
+  g.errands = restoreErrands(data.errands)
+  g.discoveries = new Set(
+    list(data.discoveries).filter((name) => discoveryKeys.has(name) || hollowKeys.has(name)),
+  )
+  const turned = list(data.dials)
+  if (
+    turned.length === combination.length &&
+    turned.every((v) => Number.isInteger(v) && v >= 0 && v < 3)
+  )
+    g.dials = turned
+  if (g.discoveries.has('dials')) g.dials = [...combination]
+  g.machines = createMachines(g.discoveries)
+  g.bells = data.bells & 3
+  g.restored = data.restored === true && g.carts.size >= 3
+  if (data.journey) readJournal(g, table(data.journey))
+  g.secret = trueEnding(g)
 }
 
 export function clearProgress(storage) {
@@ -138,4 +192,13 @@ export function clearProgress(storage) {
   } catch {
     // New game also works in memory when storage is unavailable.
   }
+}
+
+/** Gives a game up for a new one. Another page that still has the old one open cannot bring it back. */
+export function startOver(g, storage) {
+  const next = newGame()
+  next.round = Math.max(g.round, roundOf(lastSave(storage) ?? {})) + 1
+  clearProgress(storage)
+  saveProgress(next, storage)
+  return next
 }

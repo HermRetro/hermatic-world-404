@@ -22,44 +22,44 @@ function edge(w, x, top) {
   return top
 }
 
+// Where the sky ends in a column by the squares, and the height from which on it is open.
 function land(w, x) {
   const road = Math.round(floorAt(Math.max(left, Math.min(right - 1, x))))
   const col = colOf(x)
   const above = [...w.lands.values()].filter((one) => covers(one, x) && one.top < road)
   // Beyond both ends of the road only the lands have ground.
   const end = x >= left && x < right ? road : -Infinity
-  if (!above.length) return end === road && !sheltered(x) ? { y: road, wet: false } : null
-  let open = false
+  let from = null
+  const place = (y, wet = false) => (from === null ? null : { y, wet, from })
+  const onRoad = () =>
+    end === road && !sheltered(x) ? { y: road, wet: false, from: from ?? -Infinity } : null
+  if (!above.length) return onRoad()
   const first = Math.min(...above.map((one) => rowOf(one.top)))
   const last = Math.max(...above.map((one) => rowOf(one.bottom - 1)))
   for (let row = first; row <= last; row++) {
     const top = topOf(row)
     const inside = w.plane.landAt(x, top + size / 2)
     if (!inside) {
-      if (end === road && top + size > road) return sheltered(x) ? null : { y: road, wet: false }
-      open = true
+      if (end === road && top + size > road) return onRoad()
+      from ??= top
       continue
     }
     const bits = w.plane.bitsAt(col, row)
-    if (bits & solid) return open ? { y: edge(w, x, top), wet: false } : null
-    if (bits & (ledge | water)) return open ? { y: top, wet: !!(bits & water) } : null
-    if (bits & air) open = true
+    if (bits & solid) return place(edge(w, x, top))
+    if (bits & (ledge | water)) return place(top, !!(bits & water))
+    if (bits & air) from ??= top
     // Under a roof or before a wall it stays dry, unless the sky is right above.
-    else if (!open) return null
+    else if (from === null) return null
   }
-  return end === road && !sheltered(x) ? { y: road, wet: false } : null
+  return onRoad()
 }
 
-// A vessel fills squares the map shows as open air. What falls into it ends at its surface.
-function onWater(w, x, place) {
+/** The same with the water of basins and vessels, as high as it stands now. */
+function down(w, x) {
+  const place = land(w, x)
   if (!place) return null
-  let { y, wet } = place
-  for (const pool of w.pools)
-    if (!pool.ball && pool.era !== 'then' && x >= pool.left && x < pool.right && pool.top < y) {
-      y = pool.top
-      wet = true
-    }
-  return { y, wet }
+  const skin = w.skinBetween(x, place.from, place.y)
+  return skin === null ? { y: place.y, wet: place.wet } : { y: skin, wet: true }
 }
 
 /** Remembers for a moment what it found, column by column. */
@@ -77,7 +77,7 @@ export function skyline() {
       const x = Math.floor(u)
       const old = known.get(x)
       if (old && Math.abs(t - old.at) < lasting) return old.place
-      const place = onWater(w, x, land(w, x))
+      const place = down(w, x)
       // Not all of them at once, or one frame in every second would do all the work.
       known.set(x, { place, at: t - (((x % 7) + 7) % 7) * 0.1 })
       return place

@@ -1,5 +1,6 @@
 import { ink } from '../../../../art/brush.js'
 import { looks, sheet, shelf, bar, pilot } from '../machinery.js'
+import { prompts } from '../../../words.js'
 
 const mint = '#86ffdc'
 const R = Math.round
@@ -63,7 +64,7 @@ const valveKind = {
     it.idle = it.pace = 0
   },
   both: true,
-  prompt: (it) => (it.on && it.keep ? null : 'Turn'),
+  prompt: (it) => (it.on && it.keep ? null : prompts.turn),
   use(it, w, h) {
     it.way = it.on ? -1 : 1
     it.idle = it.pace = 0

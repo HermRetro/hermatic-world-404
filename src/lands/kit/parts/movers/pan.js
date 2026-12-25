@@ -1,6 +1,7 @@
 import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { toward, dust } from '../machinery.js'
+import { renamed } from '../../renamed.js'
 import { body, machine, tell } from './shared.js'
 
 const R = Math.round
@@ -41,8 +42,8 @@ const panKind = machine({
     if (goal !== it.goal) it.rested = 0
     it.goal = goal
     it.rested += dt
-    const high = it.homeY - it.up * size
-    const low = it.homeY + it.down * size
+    const high = it.homeY - it.rise * size
+    const low = it.homeY + it.sink * size
     const rest = goal > 0 ? low - it.y : it.y - high
     const hard = it.pace / it.drag
     // It brakes in time, so it arrives slowly.
@@ -67,6 +68,10 @@ const panKind = machine({
     it.end = end
     it.part = low === high ? 0 : (low - it.y) / (low - high)
   },
+  leave(it, w) {
+    it.end = 0
+    for (const name of [it.top, it.bottom]) if (name) w.set(it.land, name, false)
+  },
   over(it, b, w) {
     const lift = liftOf(it, w)
     if (!it.beads || lift < 1 || lift > 12) return
@@ -87,7 +92,7 @@ const panKind = machine({
  * is the middle of its lowest row, where it begins. Returns a list of things.
  *
  * - `lift` what it can lift: she is 1, a stone 2; also `(it, w) => number`, for a balloon that loses its rings
- * - `up`, `down` how far it goes from there, in squares
+ * - `rise`, `sink` how far it goes from there, in squares
  * - `pace` pixels a second
  * - `wait` seconds before it makes up its mind
  * - `drag` seconds until it has its full speed
@@ -102,8 +107,8 @@ const panKind = machine({
  */
 export function pan({
   lift = 2,
-  up = 6,
-  down = 0,
+  rise = 6,
+  sink = 0,
   pace = 60,
   wait = 0,
   drag = 0.4,
@@ -113,5 +118,6 @@ export function pan({
   chains = map ? null : [0, wide - 1],
   ...more
 } = {}) {
-  return body(panKind, { lift, up, down, pace, wait, drag, beads, wide, map, chains, ...more })
+  renamed('pan', more, { up: 'rise', down: 'sink' })
+  return body(panKind, { lift, rise, sink, pace, wait, drag, beads, wide, map, chains, ...more })
 }

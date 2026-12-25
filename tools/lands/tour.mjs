@@ -17,10 +17,10 @@ import { fork } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { landNamed, lands as built } from '../../src/lands/places.js'
-import { everything, foundOf, gears } from './gear.mjs'
+import { everything, foundOf, gears, savedAs, savedIn } from './gear.mjs'
 import { explore } from './explore.mjs'
 import { load, started } from './read.mjs'
-import { cameTo, foreign, gains, savedAs, shortcomings, waysInto, waysOf } from './through.mjs'
+import { cameTo, foreign, gains, shortcomings, waysInto, waysOf } from './through.mjs'
 import { namesOf, promisesOf } from './whole.mjs'
 import { outside } from './world.mjs'
 
@@ -45,7 +45,7 @@ export function visit(loaded, { deeds = [] }, { doors, save, places, seconds }) 
   const signals = [...walked.signals, ...walked.won]
   const rooms = walked.rooms.filter(({ all }) => all)
   return {
-    gained: [...new Set([...gains(walked), ...signals.map((name) => nameIn(def.id, name))])],
+    gained: [...new Set([...gains(walked), ...signals.map((name) => savedIn(def.id, name))])],
     stood: places.filter(([, x, y]) => cameTo(walked, { x, y }, 2)),
     been: rooms.filter(({ been }) => been).length,
     rooms: rooms.length,
@@ -56,7 +56,6 @@ export function visit(loaded, { deeds = [] }, { doors, save, places, seconds }) 
     ],
   }
 }
-const nameIn = (id, name) => savedAs(/[:/]/.test(name) ? name : id + '/' + name)
 
 /**
  * The whole way. `ways` has a list of all ways into each land, `{ from: [land, x, y], needs, x, y }`; `walk(id, on)`
@@ -88,7 +87,7 @@ export async function tour({
       size = save.size
       gain(road.holds)
       for (const { needs = [], gives } of road.deeds)
-        if (needs.every(has)) gain(gives.map((name) => nameIn('road', name)))
+        if (needs.every(has)) gain(gives.map((name) => savedIn('road', name)))
       for (const name of [...save])
         if (name.startsWith('square:') && save.has('hole:' + name.slice(7)))
           gain(['home:' + name.slice(7)])
