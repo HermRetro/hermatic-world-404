@@ -103,14 +103,9 @@ export function music(w, land) {
   const calm = 1 - 0.55 * pulse(land, w)
   if (within(col, row, theTable))
     return { mix: { lead: 0.5 * calm, second: 0, floor: 0.2, beat: 0, run: 0.6 * done }, room: 'far' }
-  if (within(col, row, rain)) {
-    // Who sits still hears that the drops keep time.
-    const sits = Math.min(1, (w.hero.sit ?? 0) / 4)
-    return {
-      mix: { lead: 0.6 * calm, second: 0.4, floor: 0.6, beat: 0.4 + 0.6 * sits, run: sits },
-      room: 'near',
-    }
-  }
+  // Who sits down here no longer hears any music, and finds that the pails keep its time.
+  if (within(col, row, rain))
+    return { mix: { lead: 0.6 * calm, second: 0.4, floor: 0.6, beat: 0.5, run: 0 }, room: 'near' }
   if (within(col, row, hall))
     return {
       mix: { lead: calm * (0.35 + 0.65 * n), second: 0.5 + 0.5 * n, floor: n, beat: 0.8 * n * n, run: Math.max(0, n - 0.6) + 0.4 * done }, // prettier-ignore
