@@ -28,7 +28,8 @@ test('What lies at a small mouth comes out at its other end, both ways', () => {
     ['boot-root', [37, 30], [43, 38], [47, 38]],
     ['cellar-root', [133, 56], [112, 56], [109, 56]],
     ['cellar-root', [113, 56], [134, 56], [137, 56]],
-    ['slow-root', [121, 72], [125, 72], [129, 72]],
+    // Over there a tub hangs under it.
+    ['slow-root', [121, 72], [125, 71], [129, 72]],
   ]
   for (const [name, from, to, stands] of ways) {
     const game = at(...stands)
@@ -436,4 +437,37 @@ test('Left in the middle of it, she has the handheld and stands where she was sa
   assert.ok(!bell.phase && game.w.gear.has('handheld') && !game.h.ride)
   game.run('right', 120)
   assert.ok(col(game.h) > 11)
+})
+
+test('The whole way to him by keys: in at the red mouth, round over the top storey, and the stone goes ahead', () => {
+  const game = at(74, 15)
+  const place = (what) => what + ' ' + col(game.h) + ',' + row(game.h)
+  game.run('', 10)
+  game.run('use', 2)
+  assert.ok(game.run('', 1500, () => !game.h.ride) && near(game.h, 46, 10), place('out at'))
+  game.run('right', 700, () => col(game.h) > 58.5)
+  game.run('right+down', 700, () => col(game.h) > 65.4)
+  game.run('', 10)
+  // Onto the step, and from there through the hole in the floor above.
+  game.run('right+jump', 60, () => col(game.h) > 69.2)
+  game.run('', 60)
+  assert.ok(row(game.h) < 8.1, place('on the step'))
+  game.run('right+jump', 80, () => col(game.h) > 71.6)
+  game.run('', 60)
+  assert.ok(row(game.h) < 5.1, place('on the top storey'))
+  const one = game.thing('row-stone')
+  game.run('right', 60, () => col(game.h) > col(one) - 0.6)
+  game.run('use', 2)
+  game.run('', 20)
+  assert.ok(game.w.carried === one, place('without it'))
+  // Down again, and in at the farther of the two mouths.
+  game.run('left', 200, () => col(game.h) < 70.3)
+  game.run('', 60)
+  game.run('right', 200, () => col(game.h) > 76.9)
+  assert.ok(row(game.h) > 9.9, place('middle storey'))
+  game.run('use', 2)
+  assert.ok(
+    game.run('', 900, () => game.w.on(game.land, 'stout')),
+    'stone at ' + col(one),
+  )
 })
