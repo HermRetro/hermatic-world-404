@@ -42,7 +42,7 @@ const waters = [
       [190, surface, 199, 57],
     ],
     level: surface,
-    pace: 0,
+    period: 0,
     ends: line,
   }),
   // The inside of the castle is dry until its roof breaks.
@@ -60,7 +60,7 @@ const waters = [
       [2, 22, 39, 57],
     ],
     level: 19,
-    pace: 0,
+    period: 0,
     ends: (w, land) => ({ bottom: land.state.low }),
   }),
 ]

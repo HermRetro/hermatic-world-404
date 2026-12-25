@@ -34,7 +34,7 @@ const horn = still(box.w + 12, box.h + 2, ({ d, disk }, w, h) => {
   for (let n = 0; n < 5; n++) d(tones[0], c - 12 + n * 3, h - 22 + n, 1, 14)
 })
 
-const made = listener({ tune: 'amethyst', form: 'shell', sets: 'rim' })
+const made = listener({ tune: 'amethyst', look: 'shell', sets: 'rim' })
 const kind = {
   ...made.kind,
   layer: 1,
