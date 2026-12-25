@@ -51,8 +51,8 @@ const language = [
 
 // What stands in the tower's upper storeys is drawn with them, see look/.
 const inn = [
-  at(31, 53, { ...stump.window({ w: 64, h: 80, cross: 0.5 }), dx: 8 }),
-  at(31, 62, { ...stump.window({ w: 32, h: 64, cross: 0.5, blind: true }), dx: 8 }),
+  at(31, 53, { ...stump.window({ w: 64, h: 80, cross: 0.5 }), dx: 8, free: true }),
+  at(31, 62, { ...stump.window({ w: 32, h: 64, cross: 0.5, blind: true }), dx: 8, free: true }),
   at(30, 55, stump.bedstead(), spring({ style: 'mattress', power: 3 })),
   at(33, 55, stump.nightstand()),
   at(28, 55, { ...stump.slippers(), dx: 4 }),
@@ -98,7 +98,13 @@ const roof = [
   at(106, 4, { ...west.scorched(), dx: 8 }),
 ]
 
-const loft = [at(11, 34, west.cloakroom()), at(6, 44, west.cards()), at(14, 10, west.telescope())]
+const loft = [
+  at(11, 34, west.cloakroom()),
+  at(6, 44, west.cards()),
+  at(14, 10, west.telescope()),
+  // Behind the flap something goes on, once a second. Only who sits still hears it.
+  at(3, 23, source({ sound: 'tick', every: 1, hidden: true, range: 300, volume: 0.6 })),
+]
 
 const porch = [
   at(117, 65, east.reading()),
