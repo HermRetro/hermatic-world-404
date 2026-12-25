@@ -68,11 +68,13 @@ export function balloons(b, x, y, t, hide) {
     const sway = R(2.4 * Math.sin(t * 0.7 + n * 1.9))
     const lift = R(1.5 * Math.sin(t * 0.9 + n * 2.7))
     const [X, foot] = [x + u + sway, y - up + 96 + lift]
+    // The ring at the neck, which the ropes run up to.
+    const neck = foot - 16
     for (const way of [-1, 1]) {
       const [from, to] = [x + u + way * 22, X + way * 5]
-      for (let v = foot - 3; v < y; v += 2) {
+      for (let v = neck; v < y; v += 2) {
         if (v >= hide[0] && v < hide[1]) continue
-        const s = (v - foot) / (y - foot)
+        const s = (v - neck) / (y - neck)
         b.d('#452b3e', R(to + (from - to) * s), v, 2, 2)
         b.d('#d48a59', R(to + (from - to) * s), v, 1, 2)
       }
