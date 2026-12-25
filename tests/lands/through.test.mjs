@@ -6,6 +6,8 @@ import test from 'node:test'
 import { at } from '../../src/lands/kit/place.js'
 import { gate } from '../../src/lands/kit/parts/gates/gate.js'
 import { places } from '../../src/lands/places.js'
+import { load } from '../../tools/lands/read.mjs'
+import { signalsOf } from '../../tools/lands/specs.mjs'
 import { plainly, shortcomings, through, waysOf } from '../../tools/lands/through.mjs'
 
 // Three rooms in a row, no higher than a corridor. A gate closes the second, another one the third. She comes
@@ -73,6 +75,13 @@ test('A great square has one name, that of its signal', () => {
   assert.equal(never([], ['on:road/home-still']), undefined)
 })
 
+/** Every signal a land sets or waits for, as `<land>/<name>`. */
+async function ownSignals(id) {
+  const { def, source } = await load(id)
+  const { sets, waits } = signalsOf(def, source)
+  return new Set([...sets.keys(), ...waits.keys()].filter((name) => name.startsWith(id + '/')))
+}
+
 test('Every line in tests/lands/ways says where she stands, and what is so afterwards', async () => {
   const known = new Set([...places.map(({ id }) => id), 'road'])
   const folder = new URL('./ways/', import.meta.url)
@@ -80,12 +89,18 @@ test('Every line in tests/lands/ways says where she stands, and what is so after
     const id = file.slice(0, -3)
     assert.ok(known.has(id), file + ' belongs to no land')
     const { deeds, enters } = await waysOf(id)
+    const own = id === 'road' ? new Set() : await ownSignals(id)
     for (const { does, at, gives, needs = [] } of deeds) {
       const placed = at?.length === 2 && at.every(Number.isInteger)
-      assert.ok(placed || id === 'road', id + ', ' + does + ': no place')
-      assert.ok(gives?.length, id + ', ' + does + ' leads to nothing')
-      for (const name of [...gives, ...needs])
-        assert.ok(!name.startsWith(id + '/'), id + ', ' + does + ': write ' + name + ' without the land')
+      // One that leaves nothing behind still says that she gets there.
+      assert.ok(placed || (id === 'road' && gives?.length), id + ', ' + does + ': no place')
+      // What she found is kept by the name of its thing, a signal of the land has its short name here. Some have both.
+      const names = [...(gives ?? []), ...needs]
+      for (const name of names)
+        assert.ok(
+          !own.has(name) || names.includes(name.slice(id.length + 1)),
+          id + ', ' + does + ': write ' + name + ' without the land',
+        )
     }
     for (const { enters: name, at } of enters)
       assert.ok(at?.length === 2, id + ', ' + name + ': no place')
