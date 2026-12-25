@@ -512,8 +512,9 @@ test('The bottle in the thin wall, the lantern before the way, and the nook is f
   press()
   const bottle = thing('wicker-bottle')
   assert.ok(w.carried === bottle, w.carried?.name)
-  world.to(156)
-  press('down+use', 40)
+  // Nothing else there answers E while her hands are full. It is set down one square before her.
+  world.to(155)
+  press('use', 40)
   assert.equal(colOf(bottle.x), 156)
   world.to(150)
   const lantern = given(world, 'lantern-2')
