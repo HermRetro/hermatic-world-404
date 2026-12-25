@@ -617,6 +617,8 @@ const loft = {
 
 `breath` is moving air (pitch, narrowness, level), `hum` a held note (key, level), `small` what is heard now and then (voice, seconds between, level, and `'day'`, `'night'` or `'rain'`), `music` how much of the music is left. None of them has to be there.
 
+Where a room has several, write `air: (w, land) => …`, asked every frame, and give back a name or one of a few lists that stay the same: a new list begins its small sounds again.
+
 Birds and crickets keep to their hour by themselves. A room without its own `air` has that of the land, also when it lies outdoors: give it `air: 'open'`.
 
 The last word may also be `'wind'` for an exposed gust. `after: 'behind:steps'` gives the room a visitor heard only after 9–18 seconds of uninterrupted listening. Getting up restarts the wait. Its next visit takes 38–80 seconds. Keep clues on visible things. The air never calls a listener or draws a ring.

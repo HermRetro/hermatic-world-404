@@ -252,7 +252,7 @@ export function band() {
         )
     }
 
-    if (!lone && !thin) notes.push(...drums(place.beat ?? [], within, moving, mix.beat))
+    if (!lone && !thin) notes.push(...drums(place.beat ?? [], within, moving, mix.beat, mood.tock))
     const { run = [] } = place
     if (
       run.length &&
