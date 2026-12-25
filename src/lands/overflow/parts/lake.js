@@ -122,7 +122,7 @@ export const lake = () => {
   })
   // Set down on the cliff it stands behind the way: she goes past it, and rides home when she likes.
   const box = (it) => (lineOf(it)?.phase === 'free' ? null : piece.kind.box(it))
-  return { ...piece, kind: { ...piece.kind, box } }
+  return { ...piece, kind: Object.assign(Object.create(piece.kind), { box }) }
 }
 
 export const dashedLine = () => ({

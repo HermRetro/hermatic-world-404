@@ -12,7 +12,7 @@ import { blank, load } from '../../tools/lands/read.mjs'
 import { faults, promisesOf } from '../../tools/lands/whole.mjs'
 
 // A land is written down here once it is finished. From then on it keeps its word.
-const finished = []
+const finished = ['overflow']
 
 test('Finished lands have everything they promised, where they promised it', async () => {
   assert.deepEqual(faults(await Promise.all(finished.map((id) => load(id)))), [])
