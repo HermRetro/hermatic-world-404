@@ -19,13 +19,15 @@ const row = (h) => (h.y - canopy.at[1]) / 16
 const near = (value, goal, slack, what) =>
   assert.ok(Math.abs(value - goal) <= slack, what + ': ' + value.toFixed(2) + ' instead of ' + goal)
 
-// Every place that wants something first, as the squares she would stand in: left, top, right, bottom. The room behind
-// the Wind Door is not among them: the search trusts her to raise the curtain, see canopy-puzzles-2.test.mjs.
+// Every place that wants something first, as the squares she would stand in: left, top, right, bottom. How the
+// curtain is raised stands in canopy-puzzles-2.test.mjs.
 const shut = {
+  'the room behind the Wind Door': [4, 25, 15, 28],
   'the top of Old Hollow, which is for the wind': [43, 1, 59, 6],
   'the ground the Hill lies on': [62, 11, 80, 13],
   'the hollow under her wing': [80, 12, 90, 15],
-  'the highest nest, by the Great Bough or the wind': [126, 5, 147, 12],
+  // With the string beside it, whose middle is as high as she can tug it.
+  'the highest nest, by the Great Bough or the wind': [126, 4, 147, 12],
   'the balcony and Dawn Perch, by the bench': [159, 7, 187, 24],
   "the finches' cellar": [94, 39, 103, 42],
 }
@@ -74,20 +76,36 @@ test('With nothing she gets from every way in to everything that is not shut on 
     assert.ok(reached[r * 200 + c], name)
 })
 
-test('The cable and the old page open nothing that is shut, the umbrella only what is up in the wind', () => {
+test('The cable opens nothing that is shut, the old page only where the Hill has not sat down yet, the umbrella what is up in the wind', () => {
+  // At noon there was a meadow and no Hill on it. She walks through there, and back again; only the corner of the
+  // hollow where the steps up to the meadow were stays shut, until the wing comes down.
+  const then = ['the ground the Hill lies on']
   const flown = [
     'the balcony and Dawn Perch, by the bench',
     'the highest nest, by the Great Bough or the wind',
   ]
-  const still = Object.keys(shut).filter((name) => !flown.includes(name))
+  const without = (open) => Object.keys(shut).filter((name) => !open.includes(name))
   for (const [gear, names] of [
-    [['handheld', 'cable'], Object.keys(shut)],
-    [['handheld', 'cable', 'umbrella'], still],
+    [['handheld', 'cable'], without(then)],
+    [['handheld', 'cable', 'umbrella'], without([...then, ...flown])],
   ]) {
     const result = search({ from: hoist, gear })
     assert.deepEqual(unreached(result), { names: names.sort(), others: [] }, gear.join())
     assert.deepEqual(places(result.lost), [], gear.join())
   }
+})
+
+test('Whoever puts the screen away in the hollow under the Hill walks out of it again the way she came', () => {
+  const { h, run } = enter(96, 13, { gear: ['handheld'] })
+  run('', 30)
+  run('use', 60)
+  run('use+left', 300)
+  run('', 60)
+  assert.ok(!h.old && row(h) > 15 && col(h) > 81 && col(h) < 91, 'she is under it: ' + [col(h), row(h)])
+  run('use', 60)
+  run('use+right', 300)
+  run('', 60)
+  assert.ok(!h.old && row(h) < 13.5 && col(h) > 92, 'she is out: ' + [col(h), row(h)])
 })
 
 test('Out of every place that wants something first there is a way back', () => {

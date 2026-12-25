@@ -33,6 +33,11 @@ const differs = [
   // Nobody has found the door in the last tree yet, or nobody has made one.
   upright(14, 25, 28, '#'),
   upright(15, 25, 28, '#'),
+  // With the screen in her hands she cannot jump. So that nobody is shut up under the Hill there are steps up to the
+  // meadow, each as high as she walks.
+  lying(88, 15, 3, '&'),
+  lying(89, 14, 2, '&'),
+  lying(90, 13, 1, '&'),
 ]
 
 /** What of a list lies in a room, counted from its own corner. */
