@@ -206,11 +206,11 @@ export function banks({
       const dim = { rim: c.body, lit: c.shade, body: c.shade, shade: c.deep }
       for (let n = 0; n < folds; n++) {
         const x = ((n + 0.3 + 0.4 * b.rnd()) * period) / folds
-        const foot = rows * 34 + 120 + ((n * 67) % 170)
+        const foot = rows * 34 + 28 + ((n * 67) % 190)
         // The farther down, the less there is of them.
         heap(b, x, foot, wide * (0.6 + 0.5 * b.rnd()), 30 + 14 * b.rnd(), {
           ...dim,
-          rim: foot > 250 ? c.shade : c.body,
+          rim: foot > 260 ? c.shade : c.body,
         })
         yield
       }

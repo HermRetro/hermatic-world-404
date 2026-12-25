@@ -27,7 +27,7 @@ const daily = (name, tones, art, place) =>
 
 export const layers = [
   ...daily('streaks', far, (c) => streaks({ c, seed: 3 }), { depth: 0.96, y: row(40), drift: 1 }),
-  ...daily('far', far, (c) => banks({ c, rows: 2, high: 40, wide: 70, many: 12, folds: 7, seed: 5 }), {
+  ...daily('far', far, (c) => banks({ c, rows: 2, high: 40, wide: 70, many: 12, folds: 9, seed: 5 }), {
     depth: 0.92,
     y: row(36),
     drift: 1.5,
@@ -56,7 +56,7 @@ export const layers = [
   ...daily(
     'near',
     near,
-    (c) => banks({ c, rows: 1, high: 60, wide: 130, many: 8, folds: 8, seed: 17 }),
+    (c) => banks({ c, rows: 1, high: 60, wide: 130, many: 8, folds: 11, seed: 17 }),
     {
       depth: 0.5,
       y: row(66),
