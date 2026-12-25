@@ -329,6 +329,17 @@ test('8: A wrong moment gets a cough, and it begins again', () => {
   assert.ok(world.on('stage'))
 })
 
+test('8: The light at the cross she took too early comes on and goes out again', () => {
+  const world = goTo(play(146, 33), 148)
+  const lit = () =>
+    (world.thing('comedy').kind.light(world.thing('comedy'), world.w) ?? []).map(({ x }) => colOf(x))
+  assert.deepEqual(lit(), [])
+  world.more('use:1 :10')
+  assert.deepEqual(lit(), [148])
+  world.more(':120')
+  assert.deepEqual(lit(), [])
+})
+
 test('8: Without the small screen the fifth is missing, and looking the other way is not looking at us', () => {
   const bare = act(play(146, 33), four)
   goTo(bare, 139).more('left:1 :300')
