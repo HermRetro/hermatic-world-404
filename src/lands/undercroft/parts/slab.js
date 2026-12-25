@@ -1,9 +1,19 @@
 import { ink } from '../../../art/brush.js'
-import { size } from '../../kit/tiles.js'
+import { colOf, rowOf, size } from '../../kit/tiles.js'
 
 const R = Math.round
 const thick = 8
 const pace = 34
+
+/** The room under it is covered like any hidden corner. Whoever sees the slab go down sees what it has covered. */
+function uncover(it, w) {
+  const { col0, row0, sheet, veils } = it.land
+  const below = (rowOf(it.homeY) - row0) * sheet.cols + colOf(it.homeX) - col0
+  const veil = veils.find(({ cells }) => cells.has(below))
+  if (!veil || veil.found) return
+  veil.found = true
+  w.found.add(veil.id)
+}
 
 const kind = {
   always: true,
@@ -21,6 +31,7 @@ const kind = {
   }),
   step(it, w, dt) {
     const goal = w.meets(it) ? it.deep * size : 0
+    if (goal) uncover(it, w)
     if (it.sunk >= goal) return
     if (!it.sunk) w.call('creak', it.x, it.y, it, 160)
     const next = Math.min(goal, it.sunk + pace * dt)

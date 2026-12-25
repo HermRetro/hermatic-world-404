@@ -86,6 +86,8 @@ export const tower = [
   // trapdoor is one square wide with the top of the ladder in it, so that whoever comes up can step off to both sides.
   {
     at: [3, 3],
+    // The beams of its floor run on behind the ladder and hold the piece between ladder and hoist.
+    fine: ['island 20,16'],
     name: 'The Inn',
     map: `
 ##########################...###########

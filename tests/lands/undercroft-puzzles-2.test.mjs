@@ -530,3 +530,13 @@ test('14: Whoever stands in his way is waited for and then turned back from, and
   beside.run('', 120)
   assert.ok(!tin(beside).ladder)
 })
+
+test('13: Number 4 is rock to whoever looks from outside, until the slab goes down', () => {
+  const shut = play(114, 10, ':30')
+  const inside = shut.land.things.filter((it) => [111, 114, 117].some((col) => Math.abs(it.x - def.at[0] - 16 * col - 8) < 16) && rowOf(it.y) >= 16 && rowOf(it.y) < 20) // prettier-ignore
+  assert.ok(inside.length > 3)
+  for (const it of inside) assert.ok(shut.w.covered(it), it.id)
+  shut.w.set(shut.land, 'four', true, true)
+  shut.run('', 120)
+  for (const it of inside) assert.ok(!shut.w.covered(it), it.id)
+})
