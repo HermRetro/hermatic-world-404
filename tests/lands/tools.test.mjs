@@ -18,6 +18,7 @@ import { piece } from '../../src/lands/kit/parts/pieces/piece.js'
 import { cart } from '../../src/lands/kit/parts/rides/rails.js'
 import { vessel } from '../../src/lands/kit/parts/water/vessel.js'
 import { spanOf } from '../../src/lands/kit/world/outlines.js'
+import { album } from '../../tools/lands/poses.mjs'
 import { check, report } from '../../tools/lands/check.mjs'
 import { circles } from '../../tools/lands/circles.mjs'
 import { foundOf, gearIn } from '../../tools/lands/gear.mjs'
@@ -750,4 +751,15 @@ test('A plan shows water, blocks and ways of things, and other pages', () => {
   const night = planOf(def, { scale: 4, page: 'night' })
   assert.notEqual(at(drawn, 30, 10), at(night, 30, 10))
   assert.throws(() => planOf(def, { page: 'day' }), /has no page day, only now, night/)
+})
+
+test('A thing that has another number of boxes every time is remembered by a few of them', () => {
+  const it = { id: 'word', x: 0, y: 0, w: 16, h: 16, many: 0, kind: { box: () => [] } }
+  const boxesOf = ({ many }) =>
+    Array.from({ length: many }, (_, n) => ({ left: 32 * n, right: 32 * n + 32, top: 0, bottom: 8 }))
+  const seen = album({ sideOf: () => 'both', boxesOf })
+  for (let n = 0; n < 40; n++) seen.note(Object.assign(it, { many: n }))
+  const list = seen.all.get('word')
+  assert.ok(list.length > 3 && list.length <= 12, list.length + ' poses')
+  assert.ok(Math.max(...list.map((one) => one.boxes.length)) > 20)
 })
