@@ -7,6 +7,7 @@ import {
   loose,
   loosen,
   mind,
+  remember,
   sense,
   shiftX,
   shiftY,
@@ -201,6 +202,7 @@ function go(w, h, input, dt) {
     else hang(w, h, input, dt)
     if (h.hold || h.ground) {
       h.lastFloor = h.y
+      remember(h)
       return h.ground
     }
   } else if (grab(w, h, input)) {
@@ -255,6 +257,7 @@ function go(w, h, input, dt) {
   tread(w, h, Math.abs(h.x - before), landed && !wasGrounded)
   if (h.ground || h.swimming) h.lastFloor = h.y
   else if ((h.y - h.lastFloor) * s > 12) h.lastFloor = h.y - s * 12
+  remember(h)
   return h.ground
 }
 
