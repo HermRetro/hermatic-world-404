@@ -25,7 +25,7 @@ export default [
   { does: 'puzzle 6: two wheels on the lower pins, four pulls', at: [51, 52], gives: ['jack'] },
   {
     does: 'puzzle 7: sitting in the round room until four, eight or twelve strikes',
-    at: [178, 56],
+    at: [170, 52],
     gives: ['cuckoo-up'],
   },
   {
