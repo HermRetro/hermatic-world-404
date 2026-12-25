@@ -67,9 +67,9 @@ const kitchen = new Map(filesIn('').map((file) => [file, given(file)]))
 
 // Files and names that parts are made of. A land has no need of them, or finds them in the text of a chapter.
 const inner = new Set(
-  `behind/director.js behind/stage.js paint/ball.js paint/cells.js paint/country.js paint/dark.js
-  paint/flood.js paint/handset.js paint/key.js paint/leaves.js paint/oldpage.js paint/openings.js
-  paint/patience.js paint/raster.js paint/sealed.js paint/shaded.js paint/squares.js paint/stuffs.js
+  `behind/director.js behind/stage.js paint/ball.js paint/borders.js paint/cells.js paint/country.js paint/dark.js
+  paint/flood.js paint/handset.js paint/hems.js paint/joint.js paint/key.js paint/leaves.js paint/oldpage.js paint/openings.js
+  paint/patience.js paint/raster.js paint/sealed.js paint/shaded.js paint/skies.js paint/squares.js paint/stuffs.js
   paint/upended.js parts/creatures/climb.js parts/creatures/stroller.js parts/creatures/wings.js
   parts/finds/curios.js parts/finds/treasures.js parts/finds/weathers.js parts/fire/flames.js
   parts/instruments/singers.js parts/lamps/looks.js parts/loads/ground.js parts/loads/lent.js
