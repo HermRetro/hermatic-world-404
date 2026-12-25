@@ -50,7 +50,7 @@ function plan(it, w) {
  * the line, `it.trip` her journey or null, `it.jolt` counts down after a knock.
  *
  * @param {{
- *   w: number, h: number, word?: string | Function, call?: string, stance?: string,
+ *   w: number, h: number, reach?: number, word?: string | Function, call?: string, stance?: string,
  *   seat?: { x?: number, y: number }, deck?: { half: number, up: number },
  *   brisk?: number, even?: boolean, pull?: number, sag?: number | Function, bore?: { w: number, h: number, x?: number, open?: boolean, look?: any } | null,
  *   oneway?: boolean, lingers?: number, twin?: boolean, bare?: boolean, up?: string, clings?: boolean, rooted?: boolean, hidden?: boolean, atop?: boolean, layer?: number,
@@ -60,6 +60,7 @@ function plan(it, w) {
  *   arrive?: Function, lay?: Function, paint?: Function, near?: Function, light?: Function,
  *   track?: Function, live?: Function, front?: Function, post?: Function, ledge?: Function,
  * }} art
+ * - `reach` how far beside it she may stand to get in, 12 if nothing is said
  * - `word` and `call` what the use button says when it is here and when it is away
  * - `seat` where her feet are in it, `stance` how she holds herself
  * - `deck` a floor that crates and others may ride on: half its width, height over the line
@@ -98,7 +99,7 @@ function plan(it, w) {
  *   soon as she has set out from there
  * - `sets` a signal that stays on once she has ridden from one end to the other
  * - `into` the name of the land its far end lies in, when that is another one: it stops on the way until
- *   that land has arrived
+ *   that land has arrived, and turns back if it does not come
  * - `bore` false draws no tunnel, `(x, y) => bool` says where there is rock
  * - `brisk` a factor on its speed
  * - `even` it keeps that speed whether she pushes or not; without a key a ride goes at 0.6 of it otherwise
@@ -162,7 +163,11 @@ function start(art, it, w) {
   for (const [which, end] of [...ends, ...it.halts].entries()) {
     const { x, y, s, when = [] } = end
     it.parts.push(
-      w.add(it.land, { kind: stop, x, y, s, when, w: Math.max(28, art.w), h: 40, ride: it, which }),
+      w.add(it.land, {
+        kind: stop,
+        ...{ x, y, s, when, w: Math.max(28, art.w), h: 40, ride: it, which },
+        reach: art.reach,
+      }),
     )
   }
   art.start?.(it, w)

@@ -14,6 +14,9 @@ export const loud = new Set(['thud', 'bell', 'crack', 'roar', 'splash', 'whistle
  * `many` pairs lie in a patch of `w` by `h` pixels around the place, `every` seconds apart. They live
  * in a hollow in a rock; `hollow: false` leaves only the eyes, for a layer that is dark enough by
  * itself.
+ *
+ * @param {{ many?: number, w?: number, h?: number, every?: number, color?: string, air?: any,
+ *   hollow?: boolean, seed?: number, [more: string]: any }} [options]
  */
 export function eyes({
   many = 7,

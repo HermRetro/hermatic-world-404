@@ -117,6 +117,30 @@ const floors = {
       pan: i ? -0.1 : -0.3,
     }))
   },
+  // A pluck and its hollow body, then the same two strings rolled each way.
+  tide(n, root, eighth) {
+    if (!n)
+      return [
+        {
+          hz: hz(root - 12),
+          wave: 'triangle',
+          cutoff: 460,
+          gain: 0.085,
+          attack: 0.024,
+          duration: 4 * eighth,
+        },
+        { hz: hz(root), gain: 0.045, attack: 0.11, duration: 3 * eighth },
+      ]
+    if (n !== 2 && n !== 4) return []
+    return (n === 2 ? [7, 12] : [12, 7]).map((up, i) => ({
+      hz: hz(root + up),
+      gain: i ? 0.018 : 0.032,
+      attack: 0.048,
+      delay: i * 0.22 * eighth,
+      duration: 1.9 * eighth,
+      pan: up === 7 ? -0.3 : 0.3,
+    }))
+  },
   // A whole chord held by many, an octave under where it would be bright.
   strings(n, root, eighth) {
     if (n) return []
@@ -137,10 +161,12 @@ export const floor = (kind, n, root, eighth, loud) =>
   (floors[kind]?.(n, root, eighth) ?? []).map((one) => ({ ...one, gain: one.gain * loud }))
 
 /** The drums of one eighth: `x` strikes, `-` only while she moves. */
-export function drums(beat, n, moving, loud = 1) {
-  return beat.flatMap(([{ pan = n % 2 ? 0.18 : -0.12, ...drum }, signs]) => {
+export function drums(beat, n, moving, loud = 1, low = 1) {
+  return beat.flatMap(([voice, signs]) => {
+    const { pan = n % 2 ? 0.18 : -0.12, ...drum } = voice
+    const level = voice === tock ? low * loud : loud
     const sign = signs[n % signs.length]
-    const strong = loud * (sign === 'x' ? 0.75 + 0.35 * moving : sign === '-' ? moving : 0)
+    const strong = level * (sign === 'x' ? 0.75 + 0.35 * moving : sign === '-' ? moving : 0)
     return strong > 0.08 ? [{ attack: 0.003, ...drum, gain: drum.gain * strong, pan }] : []
   })
 }

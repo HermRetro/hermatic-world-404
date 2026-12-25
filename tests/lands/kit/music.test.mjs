@@ -106,6 +106,9 @@ test('Three lands go in three, two trip over their own bars, and the harbour nev
   assert.deepEqual([...lengths('undercroft', same)].sort(), [4, 6])
   // On the old page the house stands upright and so does its waltz.
   assert.deepEqual([...lengths('undercroft', { ...same, old: true })], [6])
+  const clock = (whole) => lengths('undercroft', { mood: { ...same.mood, whole } })
+  assert.deepEqual([...clock(0.49)].sort(), [4, 6])
+  assert.deepEqual([...clock(0.5)], [6])
   const melody = begun(perform('harbour', {}, 400))
   const long = placeOf(defs.harbour).tune.length * 16 - 8
   assert.ok(melody.filter((n) => n < 60).every((n) => melody.includes(n + long)))
@@ -127,14 +130,36 @@ test('Notes that are not there come back when a land asks for the whole tune', (
 
 test('Turned over, the tune sits low and the bass tinkles high', () => {
   const mean = (notes) => notes.reduce((sum, one) => sum + keyOf(one), 0) / notes.length
-  const upright = perform('underside', { moving: 0 }).flat()
+  const upright = perform('underside', { moving: 0 })
   const turned = perform('underside', { moving: 0, mood: { swap: 1 } }).flat()
-  const slow = (all) => all.filter((one) => one.attack > 0.1 && one.pan === 0.16)
-  assert.ok(slow(upright).length && !slow(turned).length)
+  const melody = lead(upright)
+    .map(([first]) => first)
+    .filter(Boolean)
   const tune = turned.filter((one) => one.pan === 0)
-  const bass = turned.filter((one) => one.pan !== 0)
-  assert.ok(mean(tune) < mean(slow(upright)) - 20)
-  assert.ok(mean(bass) > mean(tune))
+  const bass = turned.filter((one) => one.pan === -0.1)
+  assert.ok(!turned.some((one) => one.pan === 0.16))
+  const octaves = 2 + places.underside.lead.shift / 5
+  assert.ok(octaves >= 1)
+  assert.deepEqual(
+    tune.map((one) => Math.round(keyOf(one))),
+    melody.map((one) => Math.round(keyOf(one)) - 12 * octaves),
+  )
+  assert.ok(mean(bass) > mean(tune) + 11)
+})
+
+test('High notes fall away before the next beat, even in a hall or on a ride', () => {
+  for (const id of ['underside', 'canopy', 'edge', 'overflow', 'thumbnail']) {
+    for (const more of [
+      {},
+      { greeting: true, night: 1, home: 24 },
+      { ride: true, mood: { echo: 0.35, whole: 1 } },
+      { mood: { swap: 1, echo: 0.35 } },
+    ]) {
+      for (const one of perform(id, more).flat())
+        if (pitched(one) && one.hz > 700)
+          assert.ok(one.duration <= 0.5 && one.gain < 0.025, id + JSON.stringify(one))
+    }
+  }
 })
 
 test('A slower piece keeps its bars and falls in with the beat again afterwards', () => {
@@ -405,4 +430,14 @@ test('A square has a little turn when it first follows, another when it goes hom
   hear('square')
   assert.ok(notes.some((one) => one.hz === hz(pitch(0)) && one.delay === 1.21))
   sound.stop()
+})
+
+test('Removing the low tock leaves every other clock stroke where it was', () => {
+  const full = perform('clockwork', {}, 48).flat()
+  const left = perform('clockwork', { mood: { tock: 0 } }, 48).flat()
+  assert.ok(left.length < full.length)
+  assert.deepEqual(
+    left,
+    full.filter((note) => note.hz !== 620),
+  )
 })

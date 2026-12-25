@@ -55,8 +55,15 @@ function cue(sound, g, event, previous) {
       [0, 0.105],
       [12, 0.044],
       [19, 0.023],
-    ])
-      sound.note({ hz: hz(key + partial), gain, duration: partial ? 1.4 : 2.7 })
+    ]) {
+      const pitch = hz(key + partial)
+      const high = pitch > 640
+      sound.note({
+        hz: pitch,
+        gain: high ? gain * 0.22 : gain,
+        duration: high ? 0.16 : partial ? 1.4 : 2.7,
+      })
+    }
   } else if (event === 'repair') {
     for (const note of signal(62, 0.16, 0.085)) sound.note(note)
   } else if (

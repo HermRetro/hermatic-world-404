@@ -39,14 +39,15 @@ import { own, phrases, stretched, waltzed } from './phrases.js'
  * rate      how fast, 1 is the pace of the old trails
  * lead      who plays it, `shift` steps of the scale higher or lower
  * second    who answers: the same tune `late` eighths behind, `soft` as loud, or only `every` so many
- * floor     what carries it: 'bass', 'drone', 'pluck', 'waltz', 'strings' or null
+ * longOctaves  let the quiet upper octaves ring out with the tune
+ * floor     what carries it: 'bass', 'drone', 'pluck', 'waltz', 'tide', 'strings' or null
  * beat      signs for a bar for each drum: `x` strikes, `.` rests, `-` only while she moves
  * run       the figure that joins when she moves, in semitones over the root
  * mix       how loud `lead`, `second`, `floor`, `beat` and `run` are where nobody says anything else
  * gaps      which notes are not there until `whole` brings them back: `{ keep: 4 }` leaves only every
  *           fourth, `{ drop: 4 }` leaves out every fourth, `{ thin: 0.6 }` loses six in ten
  * cut       eighths missing at the end of the tune, so that it never quite arrives
- * limp      eighths missing at the end of every second bar, but not on the old page
+ * limp      eighths missing at the end of every second bar, unless on the old page or playing the whole tune
  * reprise   a shorter conversation, after the first long rest
  * continuous  no extra pauses or changes of players while the land is listening
  * plain     true begins at once, without the opening for whoever comes for the first time
@@ -54,7 +55,7 @@ import { own, phrases, stretched, waltzed } from './phrases.js'
  * steps     what is under her feet, by material 1 to 6 and `boards`
  * wind      how much of the weather's wind gets in where the sky is open
  *
- * @typedef {{ tune: any[], reprise?: any[], bar?: number, continuous?: boolean, rate?: number, lead: any, second?: any, floor?: string,
+ * @typedef {{ tune: any[], reprise?: any[], bar?: number, continuous?: boolean, longOctaves?: boolean, rate?: number, lead: any, second?: any, floor?: string,
  *   beat?: [any, string][], run?: number[], mix?: Record<string, number>, plain?: boolean,
  *   gaps?: { keep?: number, drop?: number, thin?: number }, cut?: number, limp?: number,
  *   air: string | import('./airs.js').Air, steps?: Record<string, string>, wind?: number, water?: number }} Place
@@ -66,6 +67,7 @@ const all = (stuff) => Object.fromEntries([1, 2, 3, 4, 5, 6, 'boards'].map((one)
 export const places = {
   // Low and round, a tune to hum while carrying something. The bass stops now and then to look.
   burrows: {
+    longOctaves: true,
     reprise: [3, null, 0, 1],
     tune: [0, own({ 0: 0, 2: 1, 3: 2, 6: 0, 8: -1, 10: 0, 11: 1, 14: -2 }, 50, 47), 3, null, 6, 7],
     rate: 0.92,
@@ -132,6 +134,7 @@ export const places = {
   },
   // The beat is the music: a high tick on the right, a low tock on the left.
   clockwork: {
+    longOctaves: true,
     reprise: [6, 4, null, 7],
     tune: [
       own({ 0: 0, 1: 2, 2: 3, 3: 2, 4: 4, 5: 2, 6: 3, 7: 2, 8: 1, 9: 2, 10: 3, 11: 2, 12: 0 }, 50, 45),
@@ -158,8 +161,8 @@ export const places = {
     tune: [own({ 0: 3, 1: 4, 2: 5, 4: 4, 6: 3, 8: 5, 9: 6, 11: 4 }, 43, 50), 4, 0, null, 6, 2],
     bar: 6,
     rate: 0.84,
-    lead: { ...flute, shift: 5 },
-    second: { ...harp, shift: 0, late: 2, soft: 0.6 },
+    lead: { ...flute, shift: 0, cutoff: 1250, over: 0.1 },
+    second: { ...harp, shift: -5, late: 2, soft: 0.6 },
     floor: 'waltz',
     beat: [
       [shaker, 'x...x.'],
@@ -186,6 +189,7 @@ export const places = {
   },
   // Work, wind and washing lines: a song to pull ropes to that is always a bar short.
   harbour: {
+    longOctaves: true,
     reprise: [6, 4, 5, 7],
     tune: [own({ 0: 0, 2: 3, 3: 4, 4: 3, 7: 1, 8: 2, 10: 3, 12: 0 }, 50, 45), 5, 6, 4, 7],
     cut: 8,
@@ -206,7 +210,7 @@ export const places = {
     reprise: [null, 7, null, null],
     tune: [own({ 0: 5 }, 43, 43), own({ 8: 3 }, 43, 47), null, own({ 0: 4 }, 47, 47), null, 7, null],
     rate: 0.76,
-    lead: { ...harp, shift: 5, length: 6 },
+    lead: { ...harp, shift: 0, length: 5, cutoff: 1350, over: 0.13 },
     second: null,
     floor: 'strings',
     beat: [],
@@ -243,8 +247,8 @@ export const places = {
     plain: true,
     tune: stretched(phrases[0], 4),
     rate: 0.8,
-    lead: { ...glasses, shift: 5 },
-    second: { ...glasses, shift: 0, late: 6, soft: 0.35 },
+    lead: { ...glasses, shift: 0, cutoff: 1050, over: 0.08 },
+    second: { ...glasses, shift: -5, late: 6, soft: 0.35 },
     floor: null,
     beat: [[knock, '-.....-.']],
     run: [],
@@ -292,16 +296,16 @@ export const places = {
     air: 'halt',
     steps: { 1: 'stone' },
   },
-  // A slow waltz on wet glasses. Turned upside down, the tune and the bass change places.
+  // A breath through a reed, a drop falling back a beat later. Under water they turn over.
   underside: {
     reprise: [2, 0, null, 3],
     plain: true,
     tune: [3, 2, own({ 0: 3, 4: 2, 6: 1, 10: 0 }, 43, 45), 0],
     bar: 6,
     rate: 0.878,
-    lead: { ...glasses, shift: 5, attack: 0.2, length: 5 },
-    second: null,
-    floor: 'waltz',
+    lead: { ...clarinet, shift: 0, attack: 0.14, length: 4.2, over: 0.09 },
+    second: { ...vibraphone, shift: -5, late: 2, soft: 0.38, every: 2, length: 2.2 },
+    floor: 'tide',
     beat: [],
     run: [12, 7, 0],
     mix: { run: 0.6 },
@@ -330,7 +334,7 @@ export const places = {
   thumbnail: {
     plain: true,
     tune: [0, 3, 6, 7],
-    lead: { ...box, shift: 5 },
+    lead: { ...box, shift: 0, cutoff: 1950, over: 0.29, length: 1.9 },
     second: { ...wood, shift: 0, late: 0, soft: 0.7 },
     floor: 'bass',
     beat: [],
@@ -342,6 +346,7 @@ export const places = {
   },
   // One tune in two arrangements at once: a piano with its lid down, and glasses in the water.
   seam: {
+    longOctaves: true,
     continuous: true,
     plain: true,
     tune: [2, 3, null, 0, 7, null],

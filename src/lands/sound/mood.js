@@ -9,7 +9,9 @@ import { tunes } from '../kit/tunes.js'
 //   music: (w) => ({ mix: { lead: 0, second: 1 }, swap: false, rate: 1, shift: 0, tune: null, room: 'hall' })
 //
 //   mix    how loud `lead`, `second`, `floor`, `beat` and `run` are, 0 to 1, or one number for all five
-//   whole  how much is heard of the notes this place leaves out
+//   tock   how much of the low clock stroke remains under the beat
+//   stays  how much of it stays while she sits and her headphones slip, 0 to 1
+//   whole  how much is heard of the notes this place leaves out. At 0.5 the missing beat returns.
 //   swap   tune and bass change places, true or anything between 0 and 1
 //   room   what it is heard through: 'near', 'hall', 'far', 'wall' or 'speaker'
 //   rate   0.5 to 1.25 times as fast, from the next bar
@@ -45,6 +47,8 @@ function tuneOf(tune) {
 export const calm = (place) => ({
   mix: { ...allOf(1), ...place?.mix },
   whole: 0,
+  stays: 0,
+  tock: 1,
   swap: 0,
   rate: 1,
   shift: 0,
@@ -61,13 +65,15 @@ export function moods() {
   return function step(dt, at, w, land, room) {
     const wide = askedOf(land?.def.music, w, land)
     const close = askedOf(room?.music, w, land)
-    const asked = { whole: 0, swap: 0, rate: 1, shift: 0, room: 'near', ...wide, ...close }
+    const asked = { whole: 0, stays: 0, swap: 0, rate: 1, shift: 0, room: 'near', ...wide, ...close }
     const mix = { ...allOf(1), ...at.mix, ...mixOf(wide.mix), ...mixOf(close.mix) }
     // Another place begins with a piece of its own and has nothing to glide from.
     const most = at === place ? dt : 1
     place = at
     for (const part of parts) mood.mix[part] = toward(mood.mix[part], clamp(mix[part], 0, 1), most)
     mood.whole = toward(mood.whole, clamp(asked.whole, 0, 1), most)
+    mood.tock = toward(mood.tock, clamp(asked.tock ?? 1, 0, 1), most)
+    mood.stays = toward(mood.stays, clamp(asked.stays, 0, 1), most)
     mood.swap = toward(mood.swap, clamp(Number(asked.swap), 0, 1), most)
     for (const [name, value] of Object.entries(heardThrough[asked.room] ?? heardThrough.near))
       mood[name] = toward(mood[name], value, most)
