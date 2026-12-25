@@ -83,8 +83,11 @@ test('Every door in a floor lets her down and up again', () => {
 })
 
 test('Number 9 has a bolt on the inside, and so has the shutter of Number 3', () => {
-  const under = play(109, 56, 'jump:40')
-  assert.ok(!under.w.on(under.land, 'back-door'))
+  // Her head comes up to it when she jumps, and still it is bolted.
+  for (const up of [10, 20, 30, 40]) {
+    const under = play(109, 56, `right:4 jump:${up} jump+use:4 jump:20`)
+    assert.ok(!under.w.on(under.land, 'back-door'), String(up))
+  }
   const inside = play(108, 10, 'right:20 use:1 right:60')
   assert.ok(colOf(inside.h.x) < 110, where(inside.h))
   const outside = play(113, 10, 'left:20 use:1 left:80')

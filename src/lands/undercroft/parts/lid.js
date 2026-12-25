@@ -14,7 +14,8 @@ const pushed = (w, it) => {
 const ring = {
   layer: 1,
   reach: 12,
-  prompt: (it, w) => (w.on(it.land, it.sets) ? null : it.word),
+  // Only for whoever stands on the lid: her head is within reach of it when she jumps up from below.
+  prompt: (it, w) => (w.on(it.land, it.sets) || w.hero.y > it.y + 4 ? null : it.word),
   use(it, w) {
     w.set(it.land, it.sets, true, true)
     w.save()
