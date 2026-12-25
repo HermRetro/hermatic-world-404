@@ -26,7 +26,7 @@ export const finds = [
   // One leaf of the tree is square. Its place is the wide drawer of the chest, and out of that come the moths.
   at(72, 33, leaf({ id: 'square-leaf', art: 'unfinished-1', of: 'tree', to: [28, 32] })),
   at(72, 33, square({ art: 'unfinished-1', gone: true })),
-  at(59, 50, stuck({ id: 'stuck-drawer', after: 'home:unfinished-1' })),
+  at(59, 50, stuck({ id: 'stuck-drawer', art: 'unfinished-1' })),
   at(59, 50, hole({ art: 'unfinished-1' })),
   at(59, 49, moths({ id: 'moths', after: 'home:unfinished-1' })),
 
@@ -79,8 +79,8 @@ export const finds = [
 
   // The old page. It was a tidy morning, and there were twelve.
   at(62, 47, { ...twelve }),
-  at(72, 45, calendar({ day: prints.inkRoomCalendar })),
+  at(66, 45, calendar({ day: prints.inkRoomCalendar })),
   at(69, 53, { ...pushed }),
   at(124, 53, { ...unused }),
-  at(91, 49, { ...legged }),
+  at(91, 52, { ...legged }),
 ]

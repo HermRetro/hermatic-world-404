@@ -78,7 +78,7 @@ export const life = [
   at(140, 35, tape({ way: -1 })),
 
   // Dog Room and Rounds.
-  at(87, 53, sticky()),
+  at(111, 52, sticky()),
   at(114, 52, popup({ first: 1 })),
   at(91, 53, fishes({ many: 3, range: 50 })),
   at(118, 53, punch()),

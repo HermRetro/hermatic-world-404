@@ -1,6 +1,7 @@
 import { cream, ink, peach } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { doneWith } from '../look/deeds.js'
+import { rubber } from './eraser.js'
 
 // When everything in the land has ink for good there is nothing left to rub out and nothing to draw again. Then the
 // eraser and the pencil sit down on a bench by the fire, side by side, and are pleased. If anything is taken back they
@@ -54,32 +55,25 @@ const kind = {
   paint(it, b, w, t) {
     const { d } = b
     const [x, y] = [R(it.x), R(it.y)]
-    d(ink, x - 27, y - 12, 54, 5)
-    d('#9f514b', x - 26, y - 11, 52, 3)
-    d(peach, x - 26, y - 11, 52, 1)
-    for (const u of [-22, 17]) {
+    d(ink, x - 31, y - 12, 62, 5)
+    d('#9f514b', x - 30, y - 11, 60, 3)
+    d(peach, x - 30, y - 11, 60, 1)
+    for (const u of [-26, 20]) {
       d(ink, x + u, y - 8, 6, 8)
       d('#6d3945', x + u + 1, y - 8, 4, 8)
     }
     if (!it.sat) return
     const bump = w.time - it.at < 0.5 && !w.reduced ? 2 : 0
     const nod = w.reduced ? 0 : R(Math.sin(t * 1.1) * 0.7 + 0.5)
-    // The eraser, on its worn side and leaning back a little.
-    for (let v = 0; v < 24; v++) {
-      const u = x - 24 + (v >> 3)
-      d(ink, u, y - 35 + v + bump, 32, 1)
-      if (v && v < 23) d(v < 4 ? '#e8a08f' : '#c9747a', u + 1, y - 35 + v + bump, 30, 1)
-      if (v > 5 && v < 23) d(v < 9 ? '#5b92c4' : '#2f649c', u + 9, y - 35 + v + bump, 22, 1)
-      if (v > 11 && v < 17) d(cream, u + 9, y - 35 + v + bump, 22, 1)
-    }
+    b.ctx.drawImage(rubber(), 4, 0, 44, 32, x - 31, y - 44 + bump, 44, 32 - bump)
     // The pencil, half as wide and just as content.
-    d(ink, x + 13, y - 31 + nod, 9, 13)
-    d('#a45658', x + 14, y - 30 + nod, 7, 2)
-    d('#8b8fa8', x + 14, y - 28 + nod, 7, 2)
-    d('#ed965b', x + 14, y - 26 + nod, 7, 8)
-    d('#ffcc87', x + 14, y - 26 + nod, 2, 8)
-    for (const [n, half] of [3, 2, 1].entries()) d(cream, x + 17 - half, y - 18 + n * 2, 2 * half + 1, 2)
-    d(ink, x + 17, y - 13, 1, 2)
+    d(ink, x + 15, y - 31 + nod, 9, 13)
+    d('#a45658', x + 16, y - 30 + nod, 7, 2)
+    d('#8b8fa8', x + 16, y - 28 + nod, 7, 2)
+    d('#ed965b', x + 16, y - 26 + nod, 7, 8)
+    d('#ffcc87', x + 16, y - 26 + nod, 2, 8)
+    for (const [n, half] of [3, 2, 1].entries()) d(cream, x + 19 - half, y - 18 + n * 2, 2 * half + 1, 2)
+    d(ink, x + 19, y - 13, 1, 2)
   },
 }
 export const fireside = (options) => ({ kind, w: 54, h: 30, ...options })

@@ -1,3 +1,5 @@
+import { ink } from '../../../art/brush.js'
+
 // The very last line: it thins out, becomes dots and stops. Whoever stands at its end can put one more dot there. They
 // stay, and nobody will ever know how far it goes.
 const most = 40
@@ -25,8 +27,11 @@ const kind = {
       const u = n / most
       const [a, c] = [x + n * 6, y - R(26 * Math.sin(u * 3.6) + 10 * u)]
       const age = w.time - it.at
-      if (n === dots - 1 && age < 0.6 && !w.reduced) disk(white, a, c, 1 + R(2 * (1 - age / 0.6)))
-      else d(white, a, c, 2, n % 3 ? 1 : 2)
+      const fresh = n === dots - 1 && age < 0.6 && !w.reduced
+      // On the paper a dot is white on blue, and beyond it there is only the evening.
+      d(ink, a - 1, c - 1, 4, 4)
+      if (fresh) disk(white, a + 1, c + 1, 1 + R(2 * (1 - age / 0.6)))
+      else d(white, a, c, 2, 2)
     }
   },
 }

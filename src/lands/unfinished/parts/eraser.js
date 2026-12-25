@@ -42,6 +42,8 @@ function block() {
   return image
 }
 let image = null
+/** What it looks like, for wherever else it sits. */
+export const rubber = () => (image ??= block())
 
 const pencils = (land) => land.things.filter((it) => it.kind.pencil)
 
@@ -161,7 +163,7 @@ const kind = {
     if (!up) rubNear(it, w, 20)
   },
   paint(it, b, w) {
-    image ??= block()
+    const image = rubber()
     const busy = it.scrubbed > 0 && !w.reduced
     const poke = w.time - it.poked
     const flat = poke < 0.3 && !w.reduced ? R(4 * Math.sin((poke / 0.3) * Math.PI)) : 0

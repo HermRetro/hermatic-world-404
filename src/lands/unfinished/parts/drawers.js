@@ -122,22 +122,36 @@ const stuckKind = {
   step(it, w, dt) {
     if (w.found.has(it.after)) it.out = Math.min(1, it.out + dt * 1.6)
   },
-  paint(it, b) {
-    const { d } = b
-    const [x, y] = [R(it.x) - wide / 2, R(it.y) - 19]
-    const out = R(it.out * 9)
-    d(ink, x, y, wide, tall)
-    if (out) {
-      d(dark, x + 1, y + 1, wide - 2, out + 2)
-      // Corners of what has been in there so long.
-      for (const [u, v, n] of corners)
-        for (let i = 0; i < 10; i++) d(n % 4 ? '#a9cdf0' : cream, x + u + i, y + v + (i >> 1), n - i, 1)
-    }
-    if (!out)
-      return (front(b, x, y, wide, tall), grip(b, x + 24, y + 14), grip(b, x + wide - 24, y + 14))
-    front(b, x - 2, y + out, wide + 4, tall - 2)
-    for (const u of [24, wide - 24]) grip(b, x + u, y + 15 + out)
+  // The mouse's room is right behind it, and what hides that lies over everything that hangs on the chest. So it is
+  // painted after that, and with it what is cut into it.
+  near(it, b, w, t) {
+    wideFront(it, b)
+    const gap = it.land.things.find((one) => one.kind.hole && one.art === it.art)
+    gap.kind.paint({ ...gap, y: gap.y + R(it.out * 9) }, b, w, t)
   },
 }
-/** The wide one. `after` the name of the save with which it opens. */
-export const stuck = (options) => ({ kind: stuckKind, w: wide, h: tall, free: true, ...options })
+function wideFront(it, b) {
+  const { d } = b
+  const [x, y] = [R(it.x) - wide / 2, R(it.y) - 19]
+  const out = R(it.out * 9)
+  d(ink, x, y, wide, tall)
+  if (out) {
+    d(dark, x + 1, y + 1, wide - 2, out + 2)
+    // Corners of what has been in there so long.
+    for (const [u, v, n] of corners)
+      for (let i = 0; i < 10; i++) d(n % 4 ? '#a9cdf0' : cream, x + u + i, y + v + (i >> 1), n - i, 1)
+  }
+  if (!out) return (front(b, x, y, wide, tall), grip(b, x + 24, y + 14), grip(b, x + wide - 24, y + 14))
+  front(b, x - 2, y + out, wide + 4, tall - 2)
+  for (const u of [24, wide - 24]) grip(b, x + u, y + 15 + out)
+}
+/** The wide one. `art` which square is missing from it, and with that it opens. */
+export const stuck = ({ art, ...more }) => ({
+  kind: stuckKind,
+  art,
+  after: 'home:' + art,
+  w: wide,
+  h: tall,
+  free: true,
+  ...more,
+})
