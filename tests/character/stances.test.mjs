@@ -133,7 +133,7 @@ test('Whatever she does on the ground, she touches the line her boots always sto
 
 test('On a slope she lies along it: what is ahead comes down with the ground', () => {
   for (const make of [as.crawl(0.3), as.sit(), as.sledge(2), as.lie()])
-    for (const bank of [-4, -2, 2, 4]) {
+    for (const bank of [-2, -1, 1, 2]) {
       const pose = leaning(make, bank)
       const ankle = ({ legs }) => legs[0].path[2][1]
       const ahead = make.legs[0].path[2][0] < 12

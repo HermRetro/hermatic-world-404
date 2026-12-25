@@ -14,6 +14,8 @@ import { sense } from '../sense.js'
 // Faster than this she swims up or down, and does not only bob.
 const bobbing = 85
 const plunge = 0.3
+// Her body bends no further along a slope than two cells in four.
+const steepest = 2
 const S = Math.sin
 const R = Math.round
 
@@ -43,7 +45,7 @@ export function postures() {
     // Ground is made of small steps: how it leans she feels over a few of them.
     const falls = w && h.ground ? slopeUnder(w, h) * h.dir * 4 : 0
     lean += (falls - lean) * Math.min(1, dt * 14)
-    if (Math.abs(lean - bank) > 0.7) bank = clamp(R(lean), -4, 4)
+    if (Math.abs(lean - bank) > 0.7) bank = clamp(R(lean), -steepest, steepest)
     const ahead = h.vx * h.dir
     if (h.swimming && !fell.wet) fell.at = !still && h.vy * sense(h) > 150 ? clock : -1
     fell.wet = !!h.swimming
