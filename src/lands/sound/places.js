@@ -47,7 +47,7 @@ import { own, phrases, stretched, waltzed } from './phrases.js'
  * gaps      which notes are not there until `whole` brings them back: `{ keep: 4 }` leaves only every
  *           fourth, `{ drop: 4 }` leaves out every fourth, `{ thin: 0.6 }` loses six in ten
  * cut       eighths missing at the end of the tune, so that it never quite arrives
- * limp      eighths missing at the end of every second bar, but not on the old page
+ * limp      eighths missing at the end of every second bar, unless on the old page or playing the whole tune
  * reprise   a shorter conversation, after the first long rest
  * continuous  no extra pauses or changes of players while the land is listening
  * plain     true begins at once, without the opening for whoever comes for the first time
