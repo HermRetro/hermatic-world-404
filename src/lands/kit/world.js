@@ -88,6 +88,7 @@ export function createWorld(outside) {
     gaze: null,
     shake: 0,
     event: undefined,
+    handled: null, // what E did last
     reduced: false,
     inHandheld: false,
   }

@@ -20,7 +20,7 @@ import { beneath } from './faults/beneath.mjs'
 import { options, reserved, texts } from './faults/code.mjs'
 import { drawn } from './faults/drawn.mjs'
 import { seams, shared } from './faults/edges.mjs'
-import { brambles, gaps, islands, shelves, squeezes, steps } from './faults/ground.mjs'
+import { brambles, gaps, islands, shelves, squeezes } from './faults/ground.mjs'
 import { basins, pages, pieces } from './faults/shapes.mjs'
 import { survey } from './faults/site.mjs'
 import { airless, unheard } from './faults/sounds.mjs'
@@ -34,7 +34,7 @@ import { signals, whens } from './faults/wires.mjs'
 const basics = ['size', 'sign', 'letter', 'overlap', 'grid']
 const looks = [
   ...[names, pages, pieces, basins, rides],
-  ...[seams, shared, islands, shelves, squeezes, gaps, steps, brambles],
+  ...[seams, shared, islands, shelves, squeezes, gaps, brambles],
   ...[loose, held, buried, crowds, beneath, ajar],
   ...[pockets, pits],
   // These come last, because they wake the land up.

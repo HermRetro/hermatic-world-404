@@ -40,7 +40,12 @@ const grips = [26, 18, 1]
 // So many pixels up the handheld eases her where the ground of the two pages differs a little.
 const ease = 10
 
-const copy = (h) => ({ ...h, hold: h.hold && { ...h.hold }, beneath: undefined })
+const copy = (h) => ({
+  ...h,
+  hold: h.hold && { ...h.hold },
+  stair: h.stair && { ...h.stair },
+  beneath: undefined,
+})
 const none = {}
 const side = (d, more) => (d ? { left: d < 0, right: d > 0, ...more } : { ...more })
 
@@ -220,7 +225,8 @@ export function walker(
         meet(hang, h)
         return
       }
-      if (h.hold) continue
+      // Halfway up a step there is no floor at her height, so nobody can be set down there.
+      if (h.hold || h.stair) continue
       if (!h.ground) {
         if (!aloft) {
           settle()

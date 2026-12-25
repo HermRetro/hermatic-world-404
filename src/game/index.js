@@ -5,6 +5,7 @@ import { sail } from '../stream/crossing.js'
 import { worldState, advanceWorld } from '../nature/simulation.js'
 import { deviceFor, operate, search, createMachines } from '../trails/hollow/play.js'
 import { hollow, chamber, bridge } from '../trails/regions/lantern-hollow.js'
+import { bellRope } from '../trails/bells.js'
 import { moveOnTerrain } from './physics.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import {
@@ -208,6 +209,7 @@ function outdoorAction(g, input) {
       label: 'Ring',
       run() {
         g.bells |= p.bell
+        h.dir = Math.sign(bellRope(p).x - h.x) || h.dir
         announce(g, g.bells === 3 ? 'Bell Tower open' : 'Bells 1/2')
         return 'bell'
       },

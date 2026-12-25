@@ -229,6 +229,17 @@ function ashore(n) {
     return !!h.ground && up() > n * 16 - 2
   })
 }
+const ways = [
+  ['right', null],
+  ['right+down', null],
+  ['right', crate()],
+]
+const step = (n) =>
+  ways.every(([keys, load]) => {
+    const { run, up } = lane((c, r) => (r >= (c >= 30 ? 20 - n : 20) ? '=' : '.'), { col: 27, load })
+    run(keys, 200)
+    return up() === n * 16
+  })
 const under = (keys, gear) => (n) => {
   const game = lane((c, r) => (r >= 20 || (c > 24 && r < 20 - n) ? '=' : '.'), { gear })
   game.run(keys, 300)
@@ -255,6 +266,7 @@ const leap = (rise) => (n) => {
 }
 
 const limits = {
+  'a step she walks up, also crawling or with a load': step,
   'a wall she jumps up, in squares': wall(crate()),
   'the same with a stone on her head': wall(stone()),
   'boards overhead she jumps up through': boards,

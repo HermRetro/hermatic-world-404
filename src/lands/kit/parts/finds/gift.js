@@ -5,6 +5,7 @@ import { emit } from '../../../../lighting/lights.js'
 import { got } from '../../text/gained.js'
 import { speck } from '../../paint/raster.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
+import { hands } from '../../stance.js'
 import { glint } from './moment.js'
 import { prompts } from '../../../words.js'
 
@@ -200,7 +201,7 @@ const keepers = {
 /** One of these, or what somebody has drawn for a place of its own. */
 const holds = (from) => (typeof from === 'string' ? keepers[from] : from)
 
-// She holds it up in both hands, and its colours run out of it.
+// It hops onto her head, and its colours run out of it.
 const pause = 2.3
 const present = {
   layer: 0,
@@ -218,7 +219,8 @@ const present = {
     Object.assign(h, { vx: 0, vy: 0, low: false, sit: 0, buffer: 0 })
     h.ride = {
       land: it.land.id,
-      stance: 'hang',
+      stance: 'gift',
+      from: [it.x, it.y - holds(it.from).up],
       step(hero) {
         hero.vx = hero.vy = 0
         if (w.time - it.given > pause) hero.ride = null
@@ -245,8 +247,7 @@ const present = {
     const age = w.time - it.given
     if (it.given === null || age > pause) return
     const { hero: h } = w
-    const x = R(h.x)
-    const y = R(h.y) - 40
+    const { x, y } = hands(h).load
     const u = w.reduced ? 1 : Math.min(1, age * 3)
     // Long rays that stand still, short ones between them.
     for (let i = 0; i < 12; i++) {
@@ -254,14 +255,16 @@ const present = {
       const from = 19
       const far = from + (i % 2 ? 5 : 11) * u
       const [c, s] = [Math.cos(a), S(a)]
+      // None of them across her face.
+      if (s > 0.1) continue
       b.line(i % 2 ? '#ffcf6d' : cream, x + from * c, y - 12 + from * s, x + far * c, y - 12 + far * s)
     }
-    drawTool(b.ctx, it.gear, x, y + 1 - R(5 * u), clamp((age - 0.8) / 0.8, 0, 1))
+    drawTool(b.ctx, it.gear, x, y, clamp((age - 0.8) / 0.8, 0, 1))
   },
   light: (it) => ({ x: it.x, y: it.y - 24, radius: it.given === null ? 46 : 0.01 }),
 }
 /**
- * The moment she gets a tool: E takes it out of what holds it, she lifts it over her head, its colours run
+ * The moment she gets a tool: E takes it out of what holds it, it hops onto her head, its colours run
  * out of it, and it is hers. Event `gear`.
  *
  *   g: gift({ gear: 'umbrella', from: 'nest' })

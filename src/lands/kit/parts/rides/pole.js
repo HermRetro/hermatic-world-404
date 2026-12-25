@@ -23,7 +23,6 @@ export const pole = ride({
   stride: 26,
   pace: (it) => (it.ty * it.way > 0 ? 1.35 : Math.min(1, 210 / it.fast)),
   aboard(it, w, h) {
-    it.trip.stance = it.ty * it.way > 0 ? 'hang' : 'climb'
     if (it.v > 220 && w.ticks % 12 === 0)
       w.puff({ x: h.x, y: h.y - 30, count: 1, vy: -20, life: 0.3, colors: [peach, cream], glow: true })
   },
