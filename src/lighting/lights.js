@@ -17,6 +17,7 @@ export function cover(ctx, hidden) {
   const left = lights.filter((light) => !hidden(light.x, light.y))
   lights.splice(0, lights.length, ...left)
 }
+/** Lets something shine. `color` is a number, `0xff9a51`, or written as in a drawing, `'#ff9a51'`. */
 export function emit(ctx, x, y, radius, color = warm, power = 1) {
   const lights = collectors.get(ctx)
   if (!lights) return
@@ -30,6 +31,7 @@ export function emit(ctx, x, y, radius, color = warm, power = 1) {
     y - radius > ctx.canvas.height
   )
     return
+  if (typeof color === 'string') color = Number('0x' + color.slice(1))
   lights.push({ x, y, radius, color, power })
 }
 
