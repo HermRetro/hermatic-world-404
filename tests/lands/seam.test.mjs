@@ -18,6 +18,13 @@ function seam(col, row, { line = 96, on = [], ...more } = {}) {
   return { ...world, lineOf: () => (world.land.state.line - def.at[0]) / 16 }
 }
 
+/** The same with her in the water: a land sets her down on the ground, and that may be far below. */
+function afloat(col, row, options) {
+  const world = seam(col, row, options)
+  Object.assign(world.h, at(col, row), { vx: 0, vy: 0, ground: null })
+  return world
+}
+
 // Until the puzzles are there, these signals have nobody who sets them.
 const later = ['card', 'hearth', 'castle', 'whale', 'rim', 'between']
 
@@ -141,6 +148,95 @@ test('She jumps through the lid of the well and falls out of the bottom of the s
   assert.ok(h.ground)
 })
 
+test('What is bolted on the far side stops her, and opens for good from there', () => {
+  for (const [name, side, from, to, line] of [
+    ['fire-door', 'right', 101, 94, 120],
+    ['grate', 'right', 122, 117, 126],
+    ['glass-door', 'right', 176, 171, 196],
+    ['niche', 'right', 29, 24, 96],
+  ]) {
+    const row = { niche: 44, 'glass-door': 38 }[name] ?? 58
+    const outside = seam(to, row, { line })
+    const door = outside.thing(name)
+    outside.run('right', 150)
+    outside.run('use', 1)
+    outside.run('right', 150)
+    // There is no floor before the niche.
+    if (name !== 'niche') assert.ok(outside.h.x < door.x, name + ' lets her in')
+    const inside = seam(from, row, { line })
+    inside.run('left', 90)
+    inside.run('use', 1)
+    inside.run('', 60)
+    inside.run('left', 150)
+    assert.ok(inside.h.x < door.x, name + ' keeps her in: ' + where(inside.h))
+  }
+})
+
+test('She drops through the ash room, and its flap does not open from below', () => {
+  const { run, h } = seam(46, 49, { on: ['hearth'] })
+  run('right', 200, () => h.x >= at(48, 0).x + 8)
+  run('', 160)
+  assert.equal(rowOf(h.y), 58, where(h))
+})
+
+test('The river takes her out of the Narrows, whatever she does against it', () => {
+  const { run, h } = afloat(110, 34, { line: 96 })
+  run('right', 1500)
+  assert.ok(colOf(h.x) < 120, where(h))
+  // Above it the water is calm, as far as the foam.
+  const calm = afloat(138, 28, { line: 96 })
+  const before = calm.h.x
+  calm.run('up+right', 60)
+  assert.ok(calm.h.x > before)
+  calm.run('right', 1500)
+  assert.ok(colOf(calm.h.x) < 150, where(calm.h))
+})
+
+test('From under the Lamp she swims home: down the castle, with the river, out of the sea', () => {
+  const { run, h } = afloat(166, 16, { line: 96 })
+  assert.ok(
+    run('down', 900, () => rowOf(h.y) >= 33),
+    where(h),
+  )
+  for (let n = 0; n < 700 && colOf(h.x) >= 94; n++)
+    run('left' + (rowOf(h.y) > 35 ? '+up' : rowOf(h.y) < 34 ? '+down' : ''), 10)
+  assert.ok(colOf(h.x) < 94, where(h))
+  run('', 60)
+  assert.ok(!h.swimming && h.ground)
+})
+
+test('Out of the sea she kicks off to the western gallery', () => {
+  const { run, h } = afloat(66, 18, { line: 64 })
+  assert.ok(
+    run('left', 200, () => !h.swimming),
+    where(h),
+  )
+  run('left', 6)
+  run('left+jump', 1)
+  // One jump as from solid ground, over the bracket that is there for whoever comes too short.
+  assert.ok(h.vy < -300)
+  run('left+jump', 120, () => h.ground)
+  assert.equal(rowOf(h.y), 18, where(h))
+})
+
+test('Every spool can be reached and used on both sides', () => {
+  for (const [col, row, lines] of [
+    [62, 38, [96, 60]],
+    [56, 58, [96, 50]],
+    [122, 38, [140, 100]],
+    [168, 38, [180, 140]],
+  ])
+    for (const line of lines) {
+      const { run, h, lineOf } = seam(col, row, { line, on: ['pin1', 'pin2', 'pin3'] })
+      run('down', col === 122 ? 5 : 200)
+      run('use', 1)
+      assert.equal(h.hold?.kind, 'spool', col + ' at line ' + line + ': ' + where(h))
+      run('right', 3)
+      run('', 90)
+      assert.equal(lineOf(), line + 1)
+    }
+})
+
 test('The gate over the stair holds her, lets her through with a card and always lifts from below', () => {
   const shut = seam(72, 38, { line: 96 })
   shut.run('', 30)
@@ -152,4 +248,9 @@ test('The gate over the stair holds her, lets her through with a card and always
   free.run('down', 1)
   free.run('', 90)
   assert.ok(rowOf(free.h.y) > 38)
+  const up = seam(74, 41, { line: 96 })
+  up.run('', 20)
+  up.run('jump', 60)
+  up.run('', 60)
+  assert.equal(rowOf(up.h.y), 38, where(up.h))
 })

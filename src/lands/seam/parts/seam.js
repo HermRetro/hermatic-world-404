@@ -2,7 +2,7 @@ import { cream } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { seen } from '../../kit/paint/flood.js'
 import { colOf, leftOf, rowOf, size, topOf } from '../../kit/tiles.js'
-import { hemAt } from './line.js'
+import { dry, hemAt } from './line.js'
 
 // What one sees of both borders: a cream thread, cross stitched every sixteen pixels, with the skin of the
 // water behind it. Through rock only the stitches go on, so that one can follow it from storey to storey.
@@ -10,6 +10,7 @@ const R = Math.round
 const edge = '#b7e3d0'
 const foam = '#5fb3ae'
 const dim = '#8a6a62'
+const kick = 0.15
 
 const open = (w, x, y) => !w.plane.filled(x, y, y + size)
 
@@ -38,7 +39,7 @@ function upright(it, b, w, t) {
   for (let y = top; y < bottom; y += size) {
     const free = open(w, line, y) || open(w, line - 1, y)
     // While it moves the stitches run through the cloth like a zip.
-    const run = land.state.moved && !w.reduced ? R((land.state.line * 0.5) % size) : 0
+    const run = w.ticks - land.state.led < 3 && !w.reduced ? R((land.state.line * 0.5) % size) : 0
     const x = line + bulge(y + 8)
     if (!free) {
       if (rowOf(y) % 2) cross(b, x, y + 8, dim)
@@ -104,6 +105,12 @@ const kind = {
     const { land } = it
     Object.assign(it, { x: (land.left + land.right) / 2, y: land.bottom, w: land.right - land.left })
     it.h = land.bottom - land.top
+  },
+  // Out of the standing water one kicks off as from a wall: for a moment a jump is as good as from the ground.
+  push(it, w, h) {
+    const out = it.swam && !h.swimming && Math.abs(h.x - it.land.state.line) < size
+    if (out && w.plane.pageAt(R(h.x), R(h.y) - 20) === dry) h.coyote = kick
+    it.swam = h.swimming
   },
   over(it, b, w, t) {
     upright(it, b, w, t)

@@ -98,8 +98,10 @@ const gates = [
   at(97, 57, door({ id: 'fire-door', side: 'right', tall: 4, style: 'iron', page: dry })),
   at(120, 57, door({ id: 'grate', side: 'right', tall: 4, style: 'iron' })),
   at(150, 28, gate({ id: 'cage-door', tall: 7, when: inCage, page: dry })),
-  // A chair stands behind this one, and the third of the five volumes that are not from here.
+  // A chair stands behind this one, and one of the five volumes that are not from here.
   at(26, 43, door({ id: 'niche', side: 'right', page: dry })),
+  // The glass case can be opened by whoever is shut in it.
+  at(173, 37, door({ id: 'glass-door', side: 'right', style: 'brass', page: dry })),
   // The case with five gaps turns aside once the thread is whole.
   at(146, 51, gate({ id: 'case', tall: 4, when: 'between', style: 'wood' })),
   at(161, 4, gate({ id: 'shell', tall: 3, when: 'rim', style: 'stone' })),
