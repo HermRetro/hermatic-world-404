@@ -155,7 +155,11 @@ test('From the end of the planks to Blank she comes over West End down to the Ar
 })
 
 test('Once the ship has risen the room under her keel is open, and nobody is shut in there', () => {
-  const result = explore(def, { from: from(...harbour['the Quay']), on: ['untied', 'ship'] })
+  const result = explore(def, {
+    from: from(...harbour['the Quay']),
+    on: ['untied', 'ship'],
+    seconds: 400,
+  })
   assert.deepEqual(comes(result, keel), names(keel))
-  assert.equal(result.lost.length, 0)
+  assert.deepEqual(shutIn(result), [])
 })
