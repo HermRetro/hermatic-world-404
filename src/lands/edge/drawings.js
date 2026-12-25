@@ -1,3 +1,5 @@
+import { cream } from '../kit/text/sketch.js'
+
 // What is drawn beside the papers of texts.js, by the same names.
 export default {
   // Nobody drew this. The cup was full.
@@ -18,7 +20,7 @@ export default {
           }
       })
       // Wet still: it shines, and one drop has set off by itself.
-      pen.use('#fff6dc').arc(x, y, 23, 20, 52).arc(x, y, 23, 100, 112).arc(x, y, 23, 236, 254)
+      pen.use(cream).arc(x, y, 23, 20, 52).arc(x, y, 23, 100, 112).arc(x, y, 23, 236, 254)
       pen
         .use('#a8693f')
         .disk(x - 38, 51, 4, 3)
@@ -31,7 +33,7 @@ export default {
         .disk(x - 38, 51, 3, 2)
         .dot(x - 49, 43, 2)
       pen
-        .use('#fff6dc')
+        .use(cream)
         .dot(x - 39, 50)
         .dot(x - 38, 50)
         .dot(x - 50, 42)
@@ -58,7 +60,7 @@ export default {
       const x = Math.round(width / 2)
       // A plane from above, nose to the left, still showing how it was folded.
       const [nose, tail, y] = [x - 53, x + 50, 42]
-      pen.use('#fff6dc').fill([nose, y, tail, 2, tail - 6, y, tail, 82])
+      pen.use(cream).fill([nose, y, tail, 2, tail - 6, y, tail, 82])
       pen.use('faint').fill([nose, y, tail - 5, y - 8, tail - 6, y, tail - 5, y + 8])
       pen.use('ink').path([nose, y, tail, 2, tail - 6, y, tail, 82, nose, y])
       pen
@@ -93,7 +95,6 @@ export default {
         .line(x + 2, ground - 24, x + 4, ground - 24)
       pen.use('ink')
       for (const v of [0, 1]) {
-        pen.line(x + 4, ground - 18 + v, x + 15, ground - 30 + v)
         pen.line(x - 4, ground - 17 + v, x - 11, ground - 12 + v)
       }
       // The bucket hangs from the other hand.
@@ -103,27 +104,32 @@ export default {
         .use('ink')
         .star(x - 15, ground - 11)
         .dot(x - 10, ground - 10, 1)
-      // One handful.
+      // An arm at full reach, a hand that has just opened, and one handful.
+      const [hand, high] = [x + 12, ground - 28]
+      for (const u of [0, 1, 2]) pen.line(x + 3 + u, ground - 17, hand - 1 + u, high)
+      pen.disk(hand, high, 2, 2)
       const thrown = [
-        [21, 42],
-        [28, 49],
-        [30, 36],
-        [38, 41],
-        [36, 27],
-        [48, 31],
-        [45, 18],
-        [58, 21],
-        [56, 8],
-        [71, 12],
-        [70, 28],
-        [75, 44],
+        [-62, 13],
+        [-36, 12],
+        [-8, 14],
+        [-68, 25],
+        [-47, 24],
+        [-26, 26],
+        [-4, 30],
+        [-60, 40],
+        [-40, 38],
+        [-21, 42],
+        [-52, 53],
+        [-32, 52],
       ]
-      const wide = (width - 32) / 78
-      for (const [n, [u, up]] of thrown.entries()) {
-        const at = x + Math.round(u * wide)
-        pen.use(n % 3 === 1 ? 'second' : 'ink').star(at, up - 1)
-        if (n > 5)
-          pen.use('faint').line(at - 4, up - 2 + (n > 9 ? -4 : 3), at - 9, up - 1 + (n > 9 ? -7 : 6))
+      const wide = Math.min(1.5, (width - 6 - hand) / 58)
+      for (const [n, [angle, far]] of thrown.entries()) {
+        const a = (angle / 180) * Math.PI
+        const at = (r) => [Math.round(hand + Math.cos(a) * r * wide), Math.round(high + Math.sin(a) * r)]
+        if (far > 30) pen.use('faint').line(...at(far - 10), ...at(far - 5))
+        pen.use(n % 3 === 1 ? 'second' : 'ink')
+        if (far < 20) pen.dot(...at(far))
+        else pen.star(...at(far))
       }
     },
   },

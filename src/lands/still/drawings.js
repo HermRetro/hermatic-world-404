@@ -1,5 +1,6 @@
+import { cream } from '../kit/text/sketch.js'
+
 // What is drawn beside the papers of texts.js, by the same names.
-const cream = '#fff6dc'
 
 /** Headphones from the front, `r` wide to either side. */
 function phones(pen, x, y, r) {

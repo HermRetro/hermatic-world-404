@@ -1,5 +1,6 @@
+import { cream } from '../kit/text/sketch.js'
+
 // What is drawn beside the papers of texts.js, by the same names.
-const cream = '#fff6dc'
 const dent = '#cfa982'
 
 export default {

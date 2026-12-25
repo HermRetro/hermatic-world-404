@@ -1,18 +1,10 @@
+import { placed } from '../../kit/text/sketch.js'
+
 // Kit's pencil: quick, smudged, and never far from a price.
 const blue = '#4c6a92'
 // What the pencil leaves when it is held flat.
 const grey = '#b9906c'
 const pale = '#f0d8a8'
-
-/** A list of points round a zero, turned by `turn` degrees, made larger and moved. */
-function placed(points, x, y, turn = 0, large = 1) {
-  const [c, s] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)]
-  return points.flatMap((_, n) => {
-    if (n % 2) return []
-    const [u, v] = [points[n] * large, points[n + 1] * large]
-    return [Math.round(x + u * c - v * s), Math.round(y + u * s + v * c)]
-  })
-}
 
 // An open claw that begins at its wrist and points right.
 const claw = [0, -1, 3, -5, 8, -6, 12, -4, 7, -1, 12, 2, 8, 5, 3, 4, 0, 2]
@@ -211,57 +203,33 @@ export default {
     tall: 78,
     art(pen, width) {
       const mid = width >> 1
-      const both = (points, side) => points.map((v, n) => (n % 2 ? v : mid + side * v))
-      pen.curve([
-        mid - 34,
-        42,
-        mid - 39,
-        26,
-        mid - 35,
-        8,
-        mid - 21,
-        1,
-        mid + 6,
-        3,
-        mid + 24,
-        1,
-        mid + 36,
-        9,
-      ])
-      pen.curve([mid + 36, 9, mid + 39, 26, mid + 34, 42])
-      smudge(pen, mid + 24, 6, 9, 9)
-      for (const side of [-1, 1]) pen.fill(both([10, 9, 24, 7, 22, 13, 12, 13], side))
-      pen.path([mid - 1, 9, mid - 4, 16, mid + 3, 17])
-      pen.fill([mid - 27, 22, mid + 27, 22, mid + 24, 30, mid - 24, 30])
-      // The lip, and the two grooves that are worn into it.
-      pen.curve([
-        mid - 27,
-        30,
-        mid - 28,
-        38,
-        mid - 21,
-        45,
-        mid,
-        47,
-        mid + 21,
-        45,
-        mid + 28,
-        38,
-        mid + 27,
-        30,
-      ])
-      for (const side of [-1, 1]) pen.fill(both([6, 32, 8, 32, 8, 44, 6, 44], side))
-      // A clock that has just counted as far as they do.
-      pen
-        .ring(mid, 64, 13)
-        .dot(mid, 64, 2)
-        .line(mid, 64, mid + 5, 60)
+      pen.from(mid)
+      // A face that the water has left in the rock.
+      pen.curve([-32, 48, -40, 38, -41, 22, -36, 8, -22, 1, 6, 3, 24, 1, 37, 9, 41, 24, 39, 38, 32, 48])
+      smudge(pen, 21, 5, 13, 9)
+      smudge(pen, -39, 28, 8, 9)
       for (const side of [-1, 1]) {
-        pen.fill(both([6, 52, 8, 52, 8, 58, 6, 58], side))
-        pen.path(both([7, 74, 10, 77, 12, 77], side))
+        pen.curve([side * 9, 12, side * 17, 14, side * 25, 11])
+        pen.line(side * 25, 12, side * 9, 13)
       }
-      ticket(pen, 'SOLD', mid + 36, 52, 21).box(mid + 26, 62, 21, 10)
-      pen.words('SOLD', mid + 36, 65, { align: 'center' })
+      pen.path([-2, 9, -6, 18, -2, 20, 4, 19])
+      pen.fill([-26, 27, -14, 24, 0, 26, 14, 24, 26, 27, 23, 34, -23, 34])
+      // The lower lip hangs out over the chin. Two grooves are worn right through its edge.
+      const lip = [-31, 31, -26, 34, 0, 36, 26, 34, 31, 31, 34, 38, 29, 46, 15, 50, 0, 51]
+      lip.push(-15, 50, -29, 46, -34, 38)
+      pen.shape(lip, pale, true)
+      for (const side of [-1, 1]) {
+        const u = side * 7
+        pen.fill([u - 1, 38, u + 1, 38, u + 3, 53, u - 2, 53])
+      }
+      // A clock that has just counted as far as they do.
+      pen.ring(0, 66, 11).dot(0, 66, 2).line(0, 66, 5, 62)
+      for (const side of [-1, 1]) {
+        pen.fill([side * 7 - 1, 55, side * 7 + 2, 55, side * 7 + 2, 61, side * 7 - 1, 61])
+        pen.path([side * 7, 75, side * 10, 77, side * 12, 77])
+      }
+      ticket(pen, 'SOLD', 36, 54, 21).box(26, 64, 21, 10)
+      pen.words('SOLD', 36, 67, { align: 'center' })
     },
   },
   6: {

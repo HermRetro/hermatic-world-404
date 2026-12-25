@@ -1,3 +1,5 @@
+import { mirrored } from '../../kit/text/sketch.js'
+
 // Nell's hand: a carpenter's sketch, dry and exact, with dots where it matters. What is solid is left
 // white or tinted, so that the squares of her ledger do not run through it.
 const bare = '#eef7f4'
@@ -164,27 +166,30 @@ export default {
     art(pen, width, tall) {
       const x = (width >> 1) + 24
       const foot = tall - 2
-      pen.ruler().line(x - 22, tall - 1, x + 22, tall - 1)
+      pen.ruler().line(x - 22, tall - 1, x + 24, tall - 1)
       // Seven ladders, each with a width of its own, and as long as they are up there.
       const joins = [0]
       for (const long of [4, 8, 3, 9, 6, 5, 7]) joins.push(joins.at(-1) + long)
       const at = (n) => foot - Math.round((joins[n] * (foot - 1)) / 42)
-      for (const [n, half] of [9, 7, 10, 8, 10, 7, 8].entries()) {
+      for (let n = 0; n < 7; n++) {
         const [low, high] = [at(n), at(n + 1)]
-        pen.use(bare).fill([x - half, high, x + half, high, x + half, low, x - half, low])
-        pen
-          .use('ink')
-          .line(x - half, low, x - half, high)
-          .line(x + half, low, x + half, high)
-        for (let v = low - 2; v > high + 1; v -= 4) pen.line(x - half, v, x + half, v)
+        const half = n % 2 ? 9 : 12
+        for (let v = low - 3; v > high + 1; v -= 5) pen.line(x - half, v, x + half, v)
+        // The upright poles of each go a little way past the one below.
+        const [from, to] = [Math.min(foot, low + 2), Math.max(0, high - 2)]
+        for (const u of [x - half, x + half - 2]) {
+          pen.use('ink').fill([u - 1, to, u + 4, to, u + 4, from, u - 1, from])
+          pen.use(brass).fill([u, to, u + 3, to, u + 3, from, u, from])
+        }
+        pen.use('ink')
       }
-      for (let n = 1; n < 7; n++) {
-        pen
-          .use('second')
-          .line(x - 11, at(n), x + 11, at(n))
-          .line(x - 11, at(n) - 1, x + 11, at(n) - 1)
-        pen.line(x + 12, at(n) - 1, x + 16, at(n) + 2).line(x + 12, at(n), x + 15, at(n) + 3)
-      }
+      for (let n = 1; n < 7; n++)
+        for (const u of [x - 11, x + 10]) {
+          const v = at(n)
+          pen.use('second').fill([u - 3, v - 2, u + 4, v - 2, u + 4, v + 2, u - 3, v + 2])
+          if (u > x) pen.line(u + 4, v, u + 8, v + 3).line(u + 4, v + 1, u + 6, v + 4)
+        }
+      pen.use('ink')
       // Her thumb, held up at the end of her arm.
       const t = x - 44
       const thumb = [t - 6, 40, t - 7, 26, t - 4, 20, t, 18, t + 4, 20, t + 7, 26, t + 6, 42]
@@ -193,7 +198,7 @@ export default {
       pen.shape([t - 14, 69, t + 12, 69, t + 12, tall - 1, t - 14, tall - 1], 'second')
       pen.path([t - 3, 30, t - 3, 24, t - 1, 22, t + 1, 22, t + 3, 24, t + 3, 30])
       for (const v of [48, 53, 58]) pen.line(t + 3, v, t + 16, v)
-      pen.dotted([t + 6, 17, x - 14, 17], 4)
+      pen.dotted([t + 6, 17, x - 17, 17], 4)
     },
   },
   5: {
@@ -239,17 +244,17 @@ export default {
       pen.ruler()
       pen.shape([0, 0, width - 1, 0, width - 1, 5, 0, 5], bark)
       pen.shape([x - 6, 5, x + 6, 5, x + 6, 10, x - 6, 10], steel)
-      const side = [x + 8, 10, x + 19, 12, x + 25, 18, x + 28, 28, x + 35, 35, x + 47, 39]
-      const other = back(side).map((n, i) => (i % 2 ? n : 2 * x - n))
-      pen.shape([x - 6, 60, x + 6, 60, x + 6, 64, x + 3, 67, x - 3, 67, x - 6, 64], steel)
-      pen.shape([...other, ...side], brass)
-      pen.shape([x - 48, 39, x + 48, 39, x + 52, 60, x - 52, 60], bare)
+      pen.from(x)
+      pen.shape([-5, 58, 5, 58, 5, 63, 2, 67, -2, 67, -5, 63], steel)
+      // Its rim is as high as her brush is wide.
+      pen.shape(mirrored([8, 10, 19, 12, 25, 17, 28, 25, 34, 32, 46, 37, 50, 57, 53, 61]), brass)
+      pen.line(-46, 37, 46, 37).line(-50, 57, 50, 57)
       // Twelve strokes of a brush. There was room for one more, and somebody has tried it in pencil.
       for (let n = 0; n < 12; n++) {
-        const u = x - 44 + n * 7
-        pen.use('ink').fill([u, 43, u + 3, 43, u + 3, 56, u, 56])
+        const u = n * 7 - 44
+        pen.fill([u, 41, u + 4, 41, u + 4, 54, u, 54])
       }
-      pen.use(steel).line(x + 42, 43, x + 41, 55)
+      pen.line(42, 41, 41, 53)
     },
   },
   7: {

@@ -1,3 +1,5 @@
+import { cream } from '../../kit/text/sketch.js'
+
 // A book on a string and whatever pen lay beside it. Everybody who signs it brings a hand of their own.
 const blue = '#3b569c'
 const red = '#b0443f'
@@ -375,7 +377,7 @@ export default {
       // Its nib still touches the end of the line.
       pen.fill([x, y, x + 8, y - 4, x + 10, y + 2, x + 8, y + 3])
       pen
-        .use('#fff6dc')
+        .use(cream)
         .fill([x + 9, y - 5, x + 25, y - 9, x + 26, y, x + 11, y + 3])
         .use(black)
       ruled(pen, [x + 9, y - 5, x + 25, y - 9])

@@ -1,3 +1,5 @@
+import { cream } from '../kit/text/sketch.js'
+
 // What is drawn beside the papers of texts.js, by the same names.
 export default {
   sandwiches: {
@@ -8,7 +10,7 @@ export default {
       pen.glue(0, 0, (b) => {
         b.disk('#ead09c', x, y, 27, 30)
         b.d('#cfa982', 0, fold, width)
-        b.d('#fff6dc', 0, fold + 1, width)
+        b.d(cream, 0, fold + 1, width)
         b.disk('#d9a63d', x, y, 18, 25)
         b.disk('#f3cf5e', x, y, 17, 24)
         // The lines of a thumb go round something a little off its middle.

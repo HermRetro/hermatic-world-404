@@ -1,5 +1,6 @@
 // Drafts by a hand that gave up on most of them. What was thrown away is pencil on cream paper, what was
 // kept lies on the desk in white on blue. Guide lines run on past the thing, dotted.
+import { cream } from '../kit/text/sketch.js'
 import portrait from '../../character/portrait.json' with { type: 'json' }
 
 const guide = '#7fb0de'
@@ -213,7 +214,7 @@ export default {
       pen.water(near + 26, 36, 14).water(far - 26, 44, 14)
       // Only the head is above it, and it has a long way to go.
       pen.use().disk(x, 18, 8, 7)
-      pen.use('#fff6dc').fill([x - 3, 17, x + 7, 17, x + 6, 22, x + 3, 25, x - 1, 25, x - 3, 22])
+      pen.use(cream).fill([x - 3, 17, x + 7, 17, x + 6, 22, x + 3, 25, x - 1, 25, x - 3, 22])
       pen
         .use()
         .dot(x, 20, 1)
@@ -281,7 +282,7 @@ export default {
       pen.words('Somebody angry', m - 5, 13, { font: 'plain', align: 'center' })
       pen.use('second')
       pen.line(m - 51, 17, x - 6, 17).line(m - 51, 18, x - 6, 18)
-      pen.use('#fff6dc').fill([x - 9, 16, x - 3, 10, x + 5, 12, x + 6, 22, x + 1, 30, x - 6, 26])
+      pen.use(cream).fill([x - 9, 16, x - 3, 10, x + 5, 12, x + 6, 22, x + 1, 30, x - 6, 26])
       pen.use('#241c37').fill([x - 6, 17, x - 2, 12, x + 3, 14, x + 4, 21, x, 27, x - 4, 23])
     },
   },
@@ -291,7 +292,7 @@ export default {
       const m = width >> 1
       const fold = 20
       pen.use(crease).line(0, fold, width - 1, fold)
-      pen.use('#fff6dc').line(0, fold + 1, width - 1, fold + 1)
+      pen.use(cream).line(0, fold + 1, width - 1, fold + 1)
       crumpled(pen, width, tall, [0, 0.9, 0.2, 0.5], [0.2, 0.5, 0.05, fold / tall])
       const ladder = (x, foot, h, lean) => {
         for (const u of [0, 13]) pen.line(x + u, foot, x + u + lean, foot - h)
@@ -391,7 +392,7 @@ export default {
       const [x, y] = [m + 13, 26]
       pen.use().disk(x, y, 8, 6)
       pen
-        .use('#fff6dc')
+        .use(cream)
         .disk(x - 2, y - 2, 2)
         .path([x - 7, y + 2, x - 4, y + 4, x, y + 3])
       pen.use().dot(x - 3, y - 2, 1)

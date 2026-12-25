@@ -1,5 +1,6 @@
+import { cream } from '../../kit/text/sketch.js'
+
 // Papers of nobody's book: two slates of Sol's, in chalk, and the back of a letter from the train.
-const paper = '#fff6dc'
 
 /** A star with five points. */
 const shining = (pen, x, y, r) => {
@@ -76,7 +77,7 @@ export default {
         .line(0, 4, width - 1, 4)
       for (let n = 0; n < 12; n++) {
         const u = from + n * wide
-        pen.use(paper).fill([u, 9, u + wide, 9, u + wide, foot, u, foot])
+        pen.use(cream).fill([u, 9, u + wide, 9, u + wide, foot, u, foot])
         pen.use('#bccb9b').fill([u, at(n), u + wide, at(n + 1), u + wide, foot, u, foot])
         pen.use('ink').line(u + (wide >> 1), 5, u + (wide >> 1), 8)
         pen.use('#b79a7d').box(u, 9, wide, foot - 9)

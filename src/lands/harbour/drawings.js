@@ -1,3 +1,5 @@
+import { cream, placed } from '../kit/text/sketch.js'
+
 // What is drawn beside the papers of texts.js, by the same names.
 
 /** A hand balloon with its string. `y` is the middle of the silk. */
@@ -13,7 +15,7 @@ function puffin(pen, x, y, way = 1) {
     .disk(x, y - 6, 3, 5)
     .disk(x, y - 11, 3)
   pen
-    .use('#fff6dc')
+    .use(cream)
     .disk(x + way, y - 5, 1, 3)
     .disk(x + way, y - 12, 1, 1)
   pen.use('ink').dot(x + way, y - 12)
@@ -101,35 +103,30 @@ export default {
   },
   log: {
     look: 'old',
-    tall: 66,
+    tall: 74,
     art(pen, width) {
       const x = Math.round(width / 2)
       const quay = 34
       const step = Math.min(27, Math.floor((width - 18) / 5))
+      const light = '#cfd9a0'
+      pen.use('faint').fill([0, quay, width, quay, width, 74, 0, 74])
       pen.use('ink').fill([0, quay, width, quay, width, quay + 3, 0, quay + 3])
       for (let n = 0; n < 6; n++) {
         const u = x + Math.round((n - 2.5) * step)
-        // The lamp on its post, and the lamp that hangs down into the sea.
-        pen.use('ink').fill([u, 16, u + 1, 16, u + 1, quay, u, quay])
-        pen.disk(u, 11, 5).use('#cfd9a0').disk(u, 11, 4)
-        pen.use('ink')
-        for (const [a, c] of [
-          [-5, -5],
-          [5, -5],
-          [0, -8],
-        ])
-          pen.dot(u + a, 11 + c)
-        for (let v = quay + 5; v < 50; v++) if (v % 3) pen.use('second').dot(u + (v % 6 < 3 ? 0 : 1), v)
-        for (let v = -4; v <= 4; v++) {
-          if (v === -1 || v === 2) continue
-          const half = Math.round(5 * Math.sqrt(1 - (v / 5) ** 2))
-          const slip = v < -1 ? 0 : v < 2 ? 1 : -1
-          const row = [u - half + slip, 55 + v, u + half + 1 + slip, 55 + v]
-          pen
-            .use('second')
-            .dot(row[0] - 1, 55 + v)
-            .dot(row[2], 55 + v)
-          pen.use('#cfd9a0').fill([...row, row[2], 56 + v, row[0], 56 + v])
+        pen.use('ink').fill([u - 1, 15, u + 1, 15, u + 1, quay, u - 1, quay])
+        pen.fill([u - 2, 1, u + 2, 1, u + 7, 6, u + 4, 17, u - 4, 17, u - 7, 6])
+        pen.use(light).fill([u - 4, 7, u + 4, 7, u + 2, 15, u - 2, 15])
+        // The same lamp hangs head down in the sea, and every small wave pushes a slice of it aside.
+        const row = (v, half, tone) => {
+          const slip = [0, 1][Math.floor((v + 1) / 5) % 2]
+          pen.use(tone).dotted([u - half + slip, v, u + half + slip - 1, v], 1)
+        }
+        for (let v = quay + 4; v < 54; v++) if (v % 3) row(v, 1, 'second')
+        for (let v = 0; v < 17; v++) {
+          if (v === 4 || v === 9) continue
+          const half = v < 11 ? 4 + Math.round(v * 0.27) : 7 - (v - 10)
+          row(54 + v, half, 'second')
+          if (v > 1 && v < 10) row(54 + v, half > 5 ? 4 : 3, light)
         }
       }
     },
@@ -226,14 +223,27 @@ export default {
         pen.line(x + side * 7, 49, x + side * 3, 51).line(x + side * 7, 53, x + side * 3, 51)
       pen.fill([x - 4, 56, x + 5, 56, x + 5, 60, x - 4, 60])
       pen.use(slate).dotted([x - 3, 58, x + 4, 58], 1)
-      // The lids, a finger's breadth apart.
+      // The lids lean together like cymbals and have not met yet.
       for (const side of [-1, 1]) {
-        const lid = x + (side > 0 ? 3 : -2)
-        pen.use('second').fill([lid, 1, lid + side * 3, 1, lid + side * 3, 33, lid, 33])
-        const dome = [lid + side * 2, 4, lid + side * 9, 7, lid + side * 12, 13]
-        pen.fill([...dome, lid + side * 12, 21, lid + side * 9, 27, lid + side * 2, 30])
-        pen.fill([lid + side * 12, 16, lid + side * 16, 16, lid + side * 16, 18, lid + side * 12, 18])
-        pen.use('ink').disk(lid + side * 18, 17, 3, 4)
+        const lid = (points) =>
+          placed(
+            points.map((n, i) => (i % 2 ? n : n * side)),
+            x + side * 5,
+            17,
+            side * -8,
+          )
+        const dome = [2, -13, 7, -11, 11, -5, 11, 5, 7, 11, 2, 13]
+        pen
+          .use('second')
+          .fill(lid([0, -17, 3, -17, 3, 17, 0, 17]))
+          .fill(lid(dome))
+        pen.fill(lid([10, -2, 15, -2, 15, 2, 10, 2]))
+        pen
+          .use(slate)
+          .ruler()
+          .path(lid([3, -14, 3, 14]))
+          .ruler(false)
+        pen.use('ink').disk(...lid([17, 0]), 3, 4)
       }
     },
   },

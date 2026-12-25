@@ -30,7 +30,7 @@ export default {
   // Measured by a hatter, from below. It is a large head.
   hatShop: {
     look: 'torn',
-    tall: 64,
+    tall: 72,
     art(pen, width) {
       const x = Math.round(width / 2)
       const half = 44
@@ -62,19 +62,33 @@ export default {
         [2, 38],
       ])
         for (const way of [-1, 0, 1]) pen.dotted([x + u + way * 2, v, x + u + way * 3, v - 3], 1)
-      // The tape goes round in front, both ends hang where they stop.
-      const low = (u) => 46 + Math.round(10 * Math.sqrt(1 - (u / half) ** 2))
-      for (let u = -half; u <= half; u++) {
-        if (u > -4 && u < 13) continue
-        const y = low(u)
-        pen.use('#f6dfb1').line(x + u, y, x + u, y + 6)
-        pen
-          .use('second')
-          .dot(x + u, y)
-          .dot(x + u, y + 7)
-        if (u % 4 === 0) pen.line(x + u, y + 1, x + u, y + (u % 12 ? 2 : 4))
+      // The tape goes round in front. One end hangs, and the other is a hand away from it.
+      const low = (u) => 44 + Math.round(9 * Math.sqrt(1 - (u / half) ** 2))
+      const band = (u, y) => {
+        pen.use('#f6dfb1').line(u, y, u, y + 9)
+        return pen
+          .use('ink')
+          .dot(u, y)
+          .dot(u, y + 10)
       }
-      for (const u of [-half, -4, 13, half]) pen.use('second').line(x + u, low(u), x + u, low(u) + 7)
+      pen.ruler()
+      for (let u = -half; u <= half; u++) {
+        if (u > -7 && u < 14) continue
+        const y = low(u)
+        band(x + u, y)
+        if (u % 4 === 0) pen.line(x + u, y + 1, x + u, y + (u % 12 ? 2 : 3))
+      }
+      for (let i = 0; i < 9; i++) band(x - 6 + i, low(-6) + Math.round(i * i * 0.11))
+      for (const [u, y] of [
+        [-half, low(-half)],
+        [3, low(-6) + 7],
+        [14, low(14)],
+        [half, low(half)],
+      ])
+        pen.use('second').fill([x + u - 1, y, x + u + 1, y, x + u + 1, y + 11, x + u - 1, y + 11])
+      pen.use('second').words('1', x + 18, low(18) + 4)
+      pen.words('2', x + 30, low(31) + 4)
+      pen.words('87', x - 32, low(-28) + 3).words('88', x - 18, low(-14) + 4)
     },
   },
 }

@@ -1,3 +1,5 @@
+import { cream } from '../kit/text/sketch.js'
+
 // What is drawn beside the papers of texts.js, by the same names.
 
 /** `way` is where the toe points. */
@@ -10,7 +12,7 @@ function slipper(pen, x, y, way) {
     .use('ink')
     .line(x - 8, y + 3, x + 8, y + 3)
     .arc(x + way * 4, y - 2, 5, 180, 360, 4)
-  pen.use('#fff6dc').disk(x + way * 4, y - 5, 2)
+  pen.use(cream).disk(x + way * 4, y - 5, 2)
   pen.use('ink').ring(x + way * 4, y - 5, 2)
 }
 
@@ -79,7 +81,7 @@ export default {
           .use('#30546a')
           .line(x - 3, 59 + v, x + 5, 65 + v)
           .line(x + 5, 65 + v, x + 12, 60 + v)
-      pen.use('#fff6dc').fill([x + 12, 50, x + 18, 47, x + 20, 60, x + 13, 63])
+      pen.use(cream).fill([x + 12, 50, x + 18, 47, x + 20, 60, x + 13, 63])
       pen.use('ink').path([x + 11, 50, x + 18, 47, x + 20, 60, x + 13, 63, x + 11, 50])
       pen.line(x + 19, 47, x + 21, 60)
     },

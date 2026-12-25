@@ -1,6 +1,25 @@
 import { speck } from '../paint/raster.js'
 import { write } from './write.js'
 
+/** Paper that is whiter than the leaf it lies on. */
+export const cream = '#fff6dc'
+
+/** The right half of an outline, from top to bottom, and its mirror image on the left of zero. */
+export const mirrored = (points) => [
+  ...points,
+  ...points.flatMap((_, i) => (i % 2 ? [] : [-points.at(-2 - i), points.at(-1 - i)])),
+]
+
+/** A list of points round a zero, turned by `turn` degrees, made larger and moved. */
+export function placed(points, x, y, turn = 0, large = 1) {
+  const [c, s] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)]
+  return points.flatMap((_, n) => {
+    if (n % 2) return []
+    const [u, v] = [points[n] * large, points[n + 1] * large]
+    return [Math.round(x + u * c - v * s), Math.round(y + u * s + v * c)]
+  })
+}
+
 // A hand that draws on paper: never quite straight, and always the same way
 // twice. `tones` are the ink, a second colour and a faint one.
 export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {

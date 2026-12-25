@@ -1,3 +1,5 @@
+import { cream } from '../kit/text/sketch.js'
+
 // What is drawn beside the papers of texts.js, by the same names.
 
 /** A jar with its lid tied down. `x` is its middle, it stands on `y`. */
@@ -23,7 +25,7 @@ export default {
     art(pen, width) {
       const x = Math.round(width / 2)
       const shelf = 50
-      for (const [at, pears] of [[-41], [-17], [7, true]]) {
+      for (const [at, pears] of [[-42], [-20], [2, true]]) {
         jar(pen, x + at, shelf)
         if (pears)
           for (const [u, v] of [
@@ -55,15 +57,18 @@ export default {
       }
       pen
         .use('ink')
-        .line(x - 53, shelf + 2, x + 21, shelf + 2)
-        .line(x - 53, shelf + 5, x + 21, shelf + 5)
-      // The door frame, with a bite of the knife out of its edge.
-      const post = x + 34
-      const nick = 30
-      pen.path([x + 52, 4, post, 4, post, nick - 6]).line(post, nick + 6, post, 61)
-      pen.path([x + 52, 15, post + 11, 15, post + 11, 61]).line(post, 4, post + 11, 15)
-      pen.fill([post, nick - 7, post + 8, nick, post, nick + 7])
-      pen.use('#3f7da0').fill([post - 8, nick, post + 17, nick, post + 17, nick + 2, post - 8, nick + 2])
+        .line(x - 53, shelf + 2, x + 14, shelf + 2)
+        .line(x - 53, shelf + 5, x + 14, shelf + 5)
+      // The way in, and a bite of the knife out of its frame.
+      const post = x + 25
+      const nick = 27
+      pen.use(cream).fill([post, 1, x + 53, 1, x + 53, 61, post, 61])
+      pen.use('faint').fill([post + 8, 8, x + 46, 8, x + 46, 61, post + 8, 61])
+      pen.use('ink').ruler()
+      pen.path([post, 61, post, 1, x + 53, 1, x + 53, 61]).line(x + 20, 61, x + 53, 61)
+      pen.path([post + 8, 61, post + 8, 8, x + 46, 8, x + 46, 61])
+      pen.fill([post, nick - 7, post + 8, nick, post, nick + 9])
+      pen.use('#3f7da0').fill([post - 5, nick, post + 16, nick, post + 16, nick + 2, post - 5, nick + 2])
     },
   },
   // Rather like a hill itself, with a road of candles.
@@ -114,7 +119,7 @@ export default {
         18,
       )
       pen
-        .use('#fff6dc')
+        .use(cream)
         .disk(x, 13, 26, 5)
         .fill([...icing, x + 27, 13])
       pen

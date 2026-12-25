@@ -1,5 +1,6 @@
+import { cream } from '../kit/text/sketch.js'
+
 // What is drawn beside the papers of texts.js, by the same names.
-const cream = '#fff6dc'
 
 // What stands on the pipes: the mark for each room, round a middle.
 const marks = [
@@ -23,7 +24,7 @@ const marks = [
 export default {
   // Printed for a Sunday. All pipes are alike but for what stands on them.
   programme: {
-    tall: 78,
+    tall: 92,
     art(pen, width) {
       const apart = Math.min(32, Math.floor((width - 24) / 3.3))
       const middle = width >> 1
@@ -38,7 +39,16 @@ export default {
       }
       pen.from(middle).use()
       const end = Math.round(apart * 1.5) + 11
-      pen.box(-end, 67, end * 2, 9)
+      pen.box(-end, 67, end * 2, 6)
+      // The keys, so that nobody takes the pipes for plumbing.
+      pen.use(cream).fill([-end, 74, end, 74, end + 3, 90, -end - 3, 90])
+      pen.use().path([-end, 74, end, 74, end + 3, 90, -end - 3, 90, -end, 74])
+      const keys = Math.floor(end / 3)
+      for (let n = 0; n < keys; n++) {
+        const u = Math.round(((n + 0.5) * end * 2) / keys) - end
+        if (n) pen.line(u - 3, 82, u - 3, 90)
+        if (n && n % 7 !== 0 && n % 7 !== 3) pen.fill([u - 4, 75, u - 1, 75, u - 1, 83, u - 4, 83])
+      }
     },
   },
 }

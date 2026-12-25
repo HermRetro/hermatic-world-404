@@ -1,13 +1,9 @@
+import { cream, mirrored, placed } from '../kit/text/sketch.js'
+
 // What is drawn beside the papers of texts.js, by the same names.
-const cream = '#fff6dc'
 const yellow = '#edb64c'
 const green = '#7d9a5d'
 const heart = '#b9c987'
-
-const both = (points) => [
-  ...points,
-  ...points.flatMap((n, i) => (i % 2 ? [] : [-points.at(-2 - i), points.at(-1 - i)])),
-]
 
 function cabbage(pen, x, y, r) {
   pen.use(green).disk(x, y, r, r - 1)
@@ -34,17 +30,21 @@ export default {
       pen.use('faint').fill([-39, 62, 39, 62, 39, 71, -39, 71]).use().box(-39, 62, 78, 9)
       pen.line(-50, 77, 50, 77)
       const half = [3, 22, 10, 26, 14, 33, 12, 40, 9, 44, 11, 49, 17, 55, 18, 63, 14, 70, 4, 72]
-      pen.use('second').fill(both(half))
-      pen.use().curve(both(half)).fill([-2, 6, 2, 6, 2, 34, -2, 34])
+      pen.use('second').fill(mirrored(half))
+      pen.use().curve(mirrored(half)).fill([-2, 6, 2, 6, 2, 34, -2, 34])
       // The scroll with its four pegs.
       pen.ring(0, 4, 3).line(-6, 7, 6, 7).line(-6, 11, 6, 11)
       for (const side of [-1, 1]) pen.curve([side * 7, 51, side * 9, 53, side * 7, 57, side * 9, 59])
       pen.fill([-5, 57, 5, 57, 5, 58, -5, 58])
       for (const x of [-3, -1, 1, 3]) pen.line(x, 34, x, 66)
-      // Half of the ticket is behind the strings.
-      pen.fill([-9, 39, 9, 35, 11, 46, -7, 50])
-      pen.use(cream).fill([-8, 40, 8, 36, 10, 45, -6, 49])
-      pen.use().line(-3, 36, -3, 50).line(-1, 36, -1, 50).line(3, 42, 6, 41)
+      // Its ticket, with a hole in it. One end is behind the strings, the other sticks out.
+      const ticket = (points) => placed(points, 0, 42, -12)
+      pen.use().fill(ticket([-6, -6, 22, -6, 22, 6, -6, 6]))
+      pen.use(yellow).fill(ticket([-5, -5, 21, -5, 21, 5, -5, 5]))
+      pen.use().disk(...ticket([17, 0]), 1)
+      pen.ruler().line(...ticket([6, -2]), ...ticket([12, -2]))
+      pen.line(...ticket([6, 1]), ...ticket([12, 1]))
+      for (const x of [-3, -1, 1, 3]) pen.line(x, 34, x, 54)
     },
   },
 
@@ -87,14 +87,16 @@ export default {
       for (const x of [-49, -20]) pen.use().box(x, 34, 3, 30)
       for (const y of [38, 46, 54]) pen.line(-46, y, -20, y)
       pen.line(-46, 54, -20, 38)
-      const head = [-14, 16, -24, 14, -30, 20, -38, 26, -37, 33, -29, 34, -21, 30, -13, 32]
-      pen
-        .use(cream)
-        .fill(head)
-        .use()
-        .path([...head.slice(0, 16)])
-      pen.fill([-25, 14, -17, 14, -13, 9, -12, 5, -16, 11, -24, 11, -28, 5, -28, 10])
-      pen.dot(-27, 23).dot(-35, 28).fill([-17, 17, -8, 15, -10, 20, -17, 20])
+      // Both horns grow out of the top of her head, and an ear hangs under each.
+      pen.shape([-26, 15, -30, 13, -33, 8, -32, 3, -29, 8, -24, 11], 'faint')
+      pen.shape([-19, 11, -14, 9, -11, 3, -10, 8, -13, 14, -18, 16], 'faint')
+      pen.shape([-15, 17, -9, 15, -5, 18, -9, 22, -15, 21], cream)
+      const head = [
+        -26, 12, -18, 12, -14, 17, -13, 32, -20, 32, -28, 36, -36, 36, -39, 31, -37, 26, -30, 20,
+      ]
+      pen.shape(head, cream)
+      pen.use('faint').fill([-37, 27, -33, 25, -28, 34, -30, 36, -36, 35, -38, 31])
+      pen.use().path([-33, 25, -30, 29, -29, 35]).dot(-35, 29).dot(-26, 20, 2)
     },
   },
 

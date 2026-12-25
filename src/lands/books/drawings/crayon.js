@@ -205,9 +205,15 @@ export default {
       const belly = floor - 16
       // The top of the book is as high as his belly.
       const x = m - 32
-      pen.use('#b5404a').box(x - 14, belly, 28, 14)
-      pen.use().line(x - 12, belly + 5, x + 12, belly + 5)
-      pen.line(x - 12, belly + 9, x + 12, belly + 9)
+      const red = '#b5404a'
+      pen.use(paper).fill([x - 12, belly + 3, x + 14, belly + 3, x + 14, floor - 4, x - 12, floor - 4])
+      pen.use(blue).dotted([x - 8, belly + 6, x + 14, belly + 6], 2)
+      pen.dotted([x - 8, belly + 9, x + 14, belly + 9], 2)
+      // Two boards and a round back, and the pages are a little shorter.
+      pen.use(red).fill([x - 14, belly, x + 18, belly, x + 18, belly + 3, x - 14, belly + 3])
+      pen.fill([x - 14, floor - 4, x + 18, floor - 4, x + 18, floor, x - 14, floor])
+      pen.fill([x - 14, belly, x - 17, belly + 4, x - 17, floor - 4, x - 14, floor, x - 10, floor])
+      pen.fill([x - 14, belly, x - 10, belly, x - 10, floor, x - 14, floor])
       me(pen, x, belly, 4, 2)
       // The dog, in one line and very pleased.
       const u = m + 2

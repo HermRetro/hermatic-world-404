@@ -1,7 +1,10 @@
+import { cream } from '../kit/text/sketch.js'
+
 // What is drawn beside the papers of texts.js, by the same names. Etta draws the way she sews: one
 // even line and nothing twice. Every fish on a card has an outline of its own.
 const paper = '#f3e0bb'
-const cream = '#fff6dc'
+
+const steel = '#a9bcc9'
 
 /** Even stitches along a line through many points. */
 function sew(pen, points, long = 5, gap = 3) {
@@ -31,20 +34,47 @@ export default {
     tall: 62,
     art(pen, width) {
       pen.from(width >> 1)
-      const torn = [0, 3, -2, 1, -3, 2, 4, -1, 1]
-      const edge = (side, off) => torn.flatMap((n, i) => [side * off + n, 4 + i * 6])
+      const torn = [1, 4, 2, 6, 3, -1, 2, -3, -1, 3, 0]
+      const edge = (off) => torn.flatMap((n, i) => [off + n, 3 + i * 5])
       for (const side of [-1, 1]) {
-        const far = side * 46
-        pen.use(cream).fill([far, 4, ...edge(side, 6), far, 52])
-        pen.use('second').fill([...edge(side, 5), ...edge(side, 11).reduceRight(turned, [])])
-        pen.use().fill([...edge(side, 4), ...edge(side, 8).reduceRight(turned, [])])
-        pen.line(far, 4, side * 9, 4).line(far, 52, side * 9, 52)
+        const far = side * 50
+        pen.use('#e2c79d').fill([far, 3, ...edge(side * 2), far, 53])
+        // The writing ran across before it was two.
+        for (const y of [15, 40]) pen.use('#cfa982').line(side * 15, y, side * 43, y)
+        // Brown first, then black, as paper burns.
+        for (const [tone, near, wide] of [
+          ['#d9a878', 2, 7],
+          ['#8a5a4c', 2, 4],
+          ['ink', 1, 2],
+        ])
+          for (let i = 1; i < torn.length; i++)
+            for (let v = 0; v < 5; v++) {
+              const x = Math.round(torn[i - 1] + ((torn[i] - torn[i - 1]) * v) / 5) + side * near
+              const ragged = (i * 3 + v * 5) % 3
+              pen.use(tone).dotted([x, i * 5 + v - 2, x + side * (wide + ragged), i * 5 + v - 2], 1)
+            }
+        pen
+          .use()
+          .ruler()
+          .line(far, 3, side * 6, 3)
+          .line(far, 53, side * 6, 53)
+          .ruler(false)
       }
-      // Twisted thread, in at one hole and out at the other.
-      pen.disk(-22, 32, 3).disk(22, 24, 3).fill([-22, 29, 22, 21, 22, 28, -22, 36])
-      pen.use(cream).fill([-22, 31, 23, 23, 23, 27, -22, 35]).use('second')
-      for (let x = -18; x < 22; x += 6)
-        pen.line(x, 31 - Math.round(x / 5.5), x + 2, 28 - Math.round(x / 5.5))
+      // The paper is drawn together a little round each hole.
+      for (const side of [-1, 1])
+        for (const a of [-0.7, 0, 0.7]) {
+          const [x, y] = [side * 20, 29 - side * 2]
+          const at = (r) => [x + Math.round(Math.cos(a) * r) * side, y + Math.round(Math.sin(a) * r)]
+          pen.use('#a97f5f').line(...at(7), ...at(11))
+        }
+      pen.use().disk(-22, 31, 2, 3).disk(22, 27, 2, 3)
+      for (let x = -21; x <= 21; x++) {
+        const y = 31 - Math.round((x + 21) / 10.5)
+        pen.use().dotted([x, y - 3, x, y + 3], 1)
+        pen.use(cream).dotted([x, y - 2, x, y + 2], 1)
+        // Two strands, turned about each other.
+        if ((x + 21) % 6 < 3) pen.use('#cfa982').dot(x, y + 1 - ((x + 21) % 6))
+      }
     },
   },
 
@@ -165,7 +195,13 @@ export default {
       sew(pen, [...back, 38, 14])
       sew(pen, [...belly, 34, 42])
       sew(pen, [38, 16, 33, 28, 36, 42])
-      pen.line(35, 44, 49, 48).disk(36, 44, 1)
+      // Her needle still hangs on the last stitch.
+      pen
+        .curve([36, 44, 37, 34, 42, 27, 47, 31])
+        .use(steel)
+        .fill([43, 52, 46, 30, 48, 27, 48, 31, 45, 52])
+      pen.use().line(47, 31, 47, 32)
+      pen.use(cream)
       cross(pen, -18, 26)
       for (const y of [22, 29, 36]) cross(pen, 2, y)
     },
