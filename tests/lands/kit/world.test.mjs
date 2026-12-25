@@ -140,6 +140,21 @@ test('What is put over a pool stands in the air, and what stands in it in the wa
   assert.deepEqual(wet, [false, false, false, true, true, true])
 })
 
+test('On ground that no land has named no button does anything, and none throws', () => {
+  const left = 3008
+  const top = Math.floor((floorAt(3300, '') - 264) / 16) * 16 + 4
+  const map = Array.from({ length: 20 }, (_, r) =>
+    r === 8 ? '*'.repeat(8) + '='.repeat(20) + '*'.repeat(12) : '*'.repeat(40),
+  ).join('\n')
+  const def = { id: 'star', at: [left, top], look, rooms: [{ at: [0, 0], map }] }
+  const { g, h, run } = open(def, { x: left + 256, y: top + 112 })
+  run('', 60)
+  assert.deepEqual([g.land, h.ground.kind], [null, 'ground'])
+  assert.equal(action(g), null)
+  for (const key of ['use', 'up', 'down']) run(key, 2)
+  assert.equal(h.x, left + 256)
+})
+
 test('What came while playing and is gone again is forgotten, and no two have the same name', () => {
   const { w, h, land, run } = open(field('tidy'), { x: -3000, y: 900 })
   run('', 30)
@@ -159,3 +174,10 @@ test('What came while playing and is gone again is forgotten, and no two have th
   assert.equal(land.things.includes(b), true)
 })
 
+test('Sent back to the fire she has nothing open in her hands', () => {
+  const { g, w } = open(field('sheet'), { x: -3000, y: 900 })
+  w.read({ leaves: [{ text: 'One.' }] })
+  assert.ok(w.paper)
+  respawn(g)
+  assert.equal(w.paper, null)
+})

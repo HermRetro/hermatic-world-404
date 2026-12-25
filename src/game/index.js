@@ -112,6 +112,8 @@ function arrive(g, p) {
 }
 export function respawn(g) {
   const camp = g.checkpoint
+  // Whatever had her busy is over, the paper she held as well.
+  if (g.wild) g.wild.paper = g.wild.rewinding = null
   if (camp.land) {
     arrive(g, start)
     return lands().visit(g, camp)
@@ -191,8 +193,8 @@ function outdoorAction(g, input) {
   const work = input.use && interact(g)
   if (work) return work
   const p = h.ground
-  // On a crate or a cart she is not at any of these places.
-  if (!p || p.land || Math.abs(h.x - p.x) > 32 || !here(p.x)) return
+  // On a crate or a cart she is not at any of these places, nor on ground of a land that has no name.
+  if (!p || p.door === undefined || Math.abs(h.x - p.x) > 32 || !here(p.x)) return
   if (p === summit && g.carts.size < 3) return check(g, 'Cartridges ' + g.carts.size + '/3')
   if (p.requiresBells && g.bells !== 3) return check(g, 'Bells ' + Number(!!g.bells) + '/2')
   if (p === summit) return { label: g.restored ? 'Finish' : 'Restore', run: () => finish(g) }
