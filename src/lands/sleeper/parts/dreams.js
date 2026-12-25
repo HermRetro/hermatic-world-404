@@ -163,7 +163,7 @@ export const bells = {
     it.answers = 0
     const x = it.land.left + [246, 253, 260, 267, 273][it.which] * size
     const how = ['dig', 'snore', 'sigh', 'handbell', 'creak'][it.which]
-    w.noise(how, x, it.y - 90, { soft: true, n: 3 })
+    w.noise(how, x, it.y - 90, { soft: true, note: 3 })
   },
   paint(b, x, y, u, it) {
     board(b.ctx, x, y)

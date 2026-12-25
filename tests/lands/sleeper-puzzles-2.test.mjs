@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { carriage, music, passing } from '../../src/lands/sleeper/sound.js'
 import { open } from '../helpers/land.mjs'
 import { allMeet, meet } from '../../src/lands/sleeper/fits.js'
 import { around, go, hookOf, leftOf, lineOf, printed, wide } from '../../src/lands/sleeper/line.js'
@@ -664,4 +665,26 @@ test('The lantern taken and the country sent on while they are on the stair: nob
   for (const name of ['bear', 'delve', 'amble', 'burl', 'sheep'])
     assert.ok(world.thing(name).y > top + 24 * 16, name + ' is indoors')
   assert.ok(lineOf(land).speed > 0)
+})
+
+test('The empty hook takes one bar and the repair leaves no gap in the tune', () => {
+  const { w, land, thing } = stand(222, 34)
+  const rail = thing('joins')
+  assert.ok(!carriage.small.some(([name]) => name === 'joint'))
+  passing(rail, w, 'x', true)
+  assert.equal(music(w, land).mix, 0)
+  w.time += w.barLong
+  passing(rail, w, 'x', false)
+  assert.notEqual(music(w, land).mix, 0)
+  lineOf(land).speed = 0
+  passing(rail, w, 'x', false)
+  assert.equal(music(w, land).mix, 0)
+  assert.ok(w.held.has('chord ' + rail.id))
+  lineOf(land).speed = 120
+  w.set(land, 'fits', true)
+  passing(rail, w, 'h', true)
+  passing(rail, w, 'x', true)
+  const healed = music(w, land)
+  assert.notEqual(healed.mix, 0)
+  assert.ok(healed.tune.length && !healed.tune.includes(null))
 })
