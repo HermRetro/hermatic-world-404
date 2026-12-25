@@ -216,7 +216,7 @@ export function landView() {
       // Whoever is speaking has the plate over them; E goes on with it.
       if (target && w.line?.it !== target.it) {
         const { it } = target
-        const { x = 0, y = Math.min(0, it.h - tiny) } = it.kind.sign ?? {}
+        const { x = 0, y = Math.min(0, it.h - tiny) } = it.sign ?? it.kind.sign ?? {}
         marker(b, it.x + x, it.y - it.h - 14 + y, t, true)
       }
       ctx.restore()
