@@ -84,7 +84,6 @@ const crowd = {
   },
   paint(it, b, w, t) {
     if (!w.hero.old || !it.feet) return
-    const y = R(it.y)
     const come = w.kept(it)
     board(b, it, come ? 1 : Math.min(1, Math.max(0, (it.age - turns) / 0.4)))
     bunting(b, it, w.reduced ? 0 : t)

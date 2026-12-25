@@ -42,6 +42,11 @@ const kiteKind = {
   unsaid(it) {
     it.wants = false
   },
+  left(it, w) {
+    it.wants = false
+    it.up = 0
+    it.end.kind.free(it.end, w)
+  },
   told: (it, { act, turned }) => (act === 'where' && turned ? 'folded' : null),
   step(it, w, dt) {
     it.windy = w.on(it.land, windmill)

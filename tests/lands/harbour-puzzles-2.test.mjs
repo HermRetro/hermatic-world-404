@@ -419,3 +419,58 @@ test('SHIP UP and NOT SHIP are not the arrival', () => {
     assert.ok(h.old && thing('waiting').age === 0, text)
   }
 })
+
+test('KITE UP at the Field: its tail carries her onto Lamp Rock, and it comes back alone', () => {
+  const game = harbour([226, 34])
+  const { w, h, hold, thing } = game
+  const kite = thing('field-kite')
+  assert.ok(kite.kind.rope(kite) === null)
+  hoist(game, 'field', 'kite up')
+  assert.ok(
+    hold('', 9, () => kite.up === 1),
+    'the crew sends it up',
+  )
+  hold('right', 3, () => col(h) >= 231)
+  hold('', 0.3)
+  hold('up', 0.2)
+  assert.ok(h.hold?.thing === kite, 'the tail is within reach')
+  assert.ok(
+    hold('', 20, () => kite.far === kite.end),
+    'it goes where the wind goes',
+  )
+  hold('jump', 0.1)
+  hold('', 1)
+  assert.ok(col(h) >= 261 && col(h) <= 268 && floor(h) === 22, 'on Lamp Rock')
+  hold('', 16)
+  assert.ok(kite.far === 0 && kite.up === 1, 'back over its peg, still up')
+  // Down from the rock to the platform and to the meadow again.
+  hold('left', 3)
+  hold('', 2)
+  assert.ok(h.ground && floor(h) >= 32)
+})
+
+test('the kite of the Field lets go of nobody, waits for nobody and stands still on the word', () => {
+  const game = harbour([231, 34])
+  const { h, hold, thing, say } = game
+  const kite = thing('field-kite')
+  assert.ok(say(kite, { act: 'hold' }) === false, 'it lies on the ground')
+  say(kite, { act: 'up' })
+  hold('', 3)
+  hold('up', 0.2)
+  hold('', 4)
+  // Somebody takes the flags down while she hangs there.
+  kite.kind.unsaid(kite)
+  hold('', 2)
+  assert.ok(h.hold?.thing === kite)
+  // Dropped halfway she falls onto the platform, and the kite turns round.
+  hold('jump', 0.1)
+  hold('', 12)
+  assert.ok(h.ground && kite.up === 0 && kite.far === 0)
+  hold('left', 12, () => col(h) <= 231)
+  say(kite, { act: 'up' })
+  hold('', 3)
+  say(kite, { act: 'hold' })
+  hold('up', 0.2)
+  hold('', 3)
+  assert.ok(h.hold?.thing === kite && kite.far === 0, 'held still it takes nobody along')
+})

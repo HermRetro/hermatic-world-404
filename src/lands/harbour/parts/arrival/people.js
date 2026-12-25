@@ -29,6 +29,7 @@ const up = (n, at, wide) => ({
 /** Both arms in the air, for a ship. */
 const cheers = (n, at) => up(n, at, n >> 1 && 1)
 
+/** @param {any} who */
 function visitor({ cut = 'coat', cloth, skin = skins.fair, hair = hairs.black, worn, long = false }) {
   return folk({
     parts: {

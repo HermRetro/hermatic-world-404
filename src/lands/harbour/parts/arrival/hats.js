@@ -1,4 +1,4 @@
-import { cream, ink, peach } from '../../../../art/brush.js'
+import { cream, ink } from '../../../../art/brush.js'
 import { dyes, pattern } from '../../../kit/parts/folk/figure.js'
 import { aged } from './greys.js'
 

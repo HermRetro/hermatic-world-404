@@ -156,6 +156,10 @@ const shipKind = {
   unsaid(it) {
     it.order = null
   },
+  left(it, w) {
+    Object.assign(it, { order: null, rise: free(it, w) ? up : 0, speed: 0, strain: 0 })
+    it.go(...wayOf(it, w))
+  },
   // What the crew has to say about it, by the names in `prints.crew`.
   told(it, { act, turned }) {
     if (act === 'come') return 'laugh'
