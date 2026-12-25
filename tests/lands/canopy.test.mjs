@@ -19,13 +19,13 @@ const row = (h) => (h.y - canopy.at[1]) / 16
 const near = (value, goal, slack, what) =>
   assert.ok(Math.abs(value - goal) <= slack, what + ': ' + value.toFixed(2) + ' instead of ' + goal)
 
-// Every place that wants something first, as the squares she would stand in: left, top, right, bottom.
+// Every place that wants something first, as the squares she would stand in: left, top, right, bottom. The room behind
+// the Wind Door is not among them: the search trusts her to raise the curtain, see canopy-puzzles-2.test.mjs.
 const shut = {
   'the top of Old Hollow, which is for the wind': [43, 1, 59, 6],
   'the ground the Hill lies on': [62, 11, 80, 13],
   'the hollow under her wing': [80, 12, 90, 15],
   'the highest nest, by the Great Bough or the wind': [126, 5, 147, 12],
-  'the room behind the Wind Door': [4, 22, 15, 28],
   'the balcony and Dawn Perch, by the bench': [159, 7, 187, 24],
   "the finches' cellar": [94, 39, 103, 42],
 }

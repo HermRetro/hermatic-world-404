@@ -233,6 +233,14 @@ test('Finches Only: a finch is let in, she is not, until the draught bears her u
   assert.ok(row() > 45, 'and out by the chute: ' + [col(), row()])
 })
 
+test('Finches Only: on the old page there is no flap yet, but floor', () => {
+  const { h, run, col, row } = enter(96, 36, { gear: ['handheld'] })
+  run('use', 200)
+  assert.ok(h.old, 'she stands on the old page')
+  run('use', 200)
+  assert.ok(Math.abs(row() - 36) < 0.2 && col() > 95 && col() < 99, 'still up there: ' + [col(), row()])
+})
+
 test('Finches Only: whatever is laid on the scales is weighed, and who has been let in once is known', () => {
   const game = enter(100, 36, { gear: ['umbrella'] })
   const { run, thing, on, w, land } = game

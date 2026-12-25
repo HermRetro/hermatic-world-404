@@ -27,6 +27,9 @@ const differs = [
   upright(17, 3, 45, ':'),
   lying(17, 5, 1),
   lying(17, street, 1),
+  // The finches have no cellar yet, and nobody cut a flap into the floor of the inn.
+  upright(96, 36, 39, '#'),
+  upright(97, 36, 39, '#'),
   // Nobody has found the door in the last tree yet, or nobody has made one.
   upright(14, 25, 28, '#'),
   upright(15, 25, 28, '#'),
