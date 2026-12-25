@@ -142,7 +142,7 @@ test('Walking along under the needles plays them, and the frog hears that too', 
   run('', 10)
   assert.deepEqual(
     needles.rung.map((at) => at > 0),
-    [true, true, true, true, false, true],
+    [true, true, true, false, true, true],
   )
   assert.ok(run('', 300, () => frog.does === 'fright'))
   assert.ok(w.time > 1)

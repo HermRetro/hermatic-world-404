@@ -4,9 +4,24 @@ import { ride } from '../../kit/ride.js'
 import { surfaceFrom } from '../../kit/parts/rides/path.js'
 import { bell, bellPost, chain, iron, sprite, wheel, wood } from '../../kit/parts/rides/art.js'
 
-// The pit cage between the old trail and the shift. It is iron, older than anybody, and has a bell plate.
+// The pit cage between the old trail and the shift. It is iron, older than anybody, and has a bell plate. One
+// ring is up and two are down, whatever one does with the keys. Three rings are for people: then it stops
+// beside a shelf in its shaft that is not a station, lets her step off, and goes on without her.
 const [wide, tall] = [46, 58]
 const R = Math.round
+const [together, steps] = [5, 120]
+
+function count(it, w, h, input) {
+  if (input.use) it.rings = [...(it.rings ?? []).filter((at) => w.time - at < together), w.time]
+  if (!it.shelf || (it.rings?.length ?? 0) < 3) return
+  const { trip, shelf } = it
+  if (Math.abs(it.y - shelf.y) > 3 || trip.phase !== 'go') return
+  it.rings = []
+  const spot = { ...shelf, halfway: true }
+  Object.assign(trip, { phase: 'out', spent: 0, x: h.x, y: h.y, spot, stance: 'stand' })
+  w.noise('settle', it.x, it.y)
+}
+const rung = (it) => it.rings?.length >= 3
 
 const back = sprite(wide, tall, ({ d, line }) => {
   d(ink, 2, 2, wide - 4, tall - 4)
@@ -37,6 +52,7 @@ const front = sprite(wide, tall, ({ d }) => {
   d('#ffcc87', 1, tall - 5, wide - 2, 1)
 })
 
+/** `shelf` is where she stands after three rings: `{ x, y }` in the world. */
 export const cage = ride({
   w: wide,
   h: tall,
@@ -50,6 +66,9 @@ export const cage = ride({
   bore: { w: 58, h: 66 },
   run: 'chain',
   stride: 34,
+  aboard: count,
+  // Three rings, and it goes slowly until the shelf is there.
+  pace: (it) => (rung(it) && Math.abs(it.y - it.shelf.y) < steps ? 0.3 : 1),
   start(it, w) {
     const { x, y } = it.ends[0]
     const roof = surfaceFrom(w, x, y - 70, 60, -1)

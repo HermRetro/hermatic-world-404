@@ -144,3 +144,26 @@ function answer(it, w) {
 
 /** Stands at the boarded door, which is a gate of its own. Sets `sets` for good once she has knocked right. */
 export const knocking = (options) => ({ kind: boarded, w: 26, h: 48, free: true, ...options })
+
+// On the warm bench, with her back to the door, she hears it from the other side: long, short, long.
+const again = 7
+const indoors = {
+  start(it) {
+    it.next = null
+    it.due = []
+  },
+  step(it, w) {
+    const h = w.hero
+    const sits = h.sit > 1 && Math.abs(h.x - it.x) < it.w / 2 && Math.abs(h.y - it.y) < 6
+    if (!sits) it.next = null
+    else if (it.next === null || w.time > it.next) {
+      it.due = timesFrom(w.time + 0.6)
+      it.next = w.time + again
+    }
+    if (it.due[0] === undefined || w.time < it.due[0]) return
+    it.due.shift()
+    w.call('knock-back', it.door.x, it.door.y, it, 160)
+  },
+}
+/** `door` where the knocking comes from, in the world. */
+export const knockers = (options) => ({ kind: indoors, w: 72, h: 20, free: true, ...options })

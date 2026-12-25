@@ -36,7 +36,7 @@ export const watchmen = (options) => ({
       const posing = w.time < it.until
       it.posed = Math.max(0, Math.min(1, (it.posed ?? 0) + (posing ? dt : -dt) / 0.7))
       if (!posing && w.time > it.halt) it.walked = (it.walked + pace * dt) % (2 * beat)
-      it.five = w.on(it.land, 'cup')
+      it.five = w.on(it.land, 'fifth')
     },
     paint(it, { ctx, d }, s) {
       const posed = it.posed ?? 0

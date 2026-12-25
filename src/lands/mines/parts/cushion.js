@@ -25,8 +25,16 @@ export function lay(stone, w, felt) {
   return 'operate'
 }
 
+// Somebody has laid it there long ago.
+function atHome(it, w) {
+  const stone = it.lies && it.land.things.find((one) => one.name === it.lies)
+  if (stone) entrust(w, it, stone)
+  it.slipX = it.slipY = 0
+}
+
+/** `lies` the id of a stone it is on already. */
 export const cushion = (options) => ({
   soft: true,
-  ...load({ name: 'cushion', w: 22, h: 10, weight: 0.3, paint: draw }),
+  ...load({ name: 'cushion', w: 22, h: 10, weight: 0.3, paint: draw, start: atHome }),
   ...options,
 })

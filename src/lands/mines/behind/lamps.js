@@ -14,7 +14,7 @@ export const lampsAlone = (options) =>
     sits: 'stops',
     path: (u) => 9 * S(u * 11) - 16 * u,
     paint({ d, ctx }, s, it) {
-      const many = s.w.on(null, 'mines/cup') ? 5 : 4
+      const many = s.w.on(null, 'mines/fifth') ? 5 : 4
       for (let n = 0; n < many; n++) {
         const x = [58, 26, -8, -44, -66][n]
         const bob = Math.round(1.6 * S(it.gone * 0.32 + n * 1.9)) + (n === 4 ? 5 : 0)
@@ -66,7 +66,7 @@ export const litTable = (options) => ({
         if (!n) d('#6d3945', u, v + 5, 5, 1)
         s.shine(u + 2, v + 3, 22, '#ffcc87', 0.6)
       }
-      if (!s.w.on(null, 'mines/cup')) return
+      if (!s.w.on(null, 'mines/fifth')) return
       d('#11172f', x + 1, y + 2, 2, 3)
       d('#ffffff', x + 1, y + 3, 1, 1)
     },

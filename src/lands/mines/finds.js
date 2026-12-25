@@ -54,7 +54,7 @@ export const finds = [
   squares,
   underTheSun,
   at(24, 4, page({ id: 'page:kit-5' })),
-  at(149, 11, page({ id: 'page:visitors-3', pinned: true, dx: 22 })),
+  at(149, 11, page({ id: 'page:visitors-3', pinned: true, dx: 14 })),
   at(5, 73, odd({ ...odds.mines, when: bedEmpty })),
   // She sits on the last of the four stones and will not be told that it rings by itself.
   at(97, 43, girlThen({ id: 'girl:mines', does: 'wait', sits: true, face: -1 })),

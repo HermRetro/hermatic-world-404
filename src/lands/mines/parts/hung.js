@@ -8,7 +8,7 @@ import { listening, pushed } from './passing.js'
 // the helmets of a shift that has gone home.
 const R = Math.round
 
-function small(b, x, y, bright) {
+export function small(b, x, y, bright) {
   b.d(ink, x - 1, y, 3, 3)
   b.d(ink, x - 4, y + 2, 9, 11)
   b.d(brass.face, x - 3, y + 3, 7, 2)

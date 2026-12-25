@@ -1,4 +1,5 @@
 import { withBackdrop } from '../kit/behind/index.js'
+import { animals } from './animals.js'
 import { behind } from './behind.js'
 import { finds } from './finds.js'
 import { furniture } from './furniture.js'
@@ -7,8 +8,10 @@ import { passages } from './passages.js'
 import { inside } from './parts/heart.js'
 import { people } from './people.js'
 import { puzzles } from './puzzles/index.js'
+import { secrets } from './secrets.js'
+import { shift } from './shift.js'
 import { music, sound, voices } from './sound.js'
-import { music, sound, voices } from './sound.js'
+import { trifles } from './trifles.js'
 import above from './rooms/above.js'
 import choir from './rooms/choir.js'
 import heart from './rooms/heart.js'
@@ -28,12 +31,12 @@ export default withBackdrop(
     look,
     sound,
     music,
-    things: [passages, furniture, people, puzzles, finds, voices],
+    things: [passages, furniture, people, shift, animals, puzzles, finds, secrets, trifles, voices],
     natural: new Set([1, 4, 5]),
     hears: { speed: 160, wet: 480, rings: 28, deaf },
     steps: true,
     // How the points of the Round lie.
-    fresh: { points: 0, first: '', firstVisit: 0 },
+    fresh: { points: 0, first: '', firstVisit: 0, bumped: 0 },
     ground(land, w) {
       if (w.on(land, 'heart')) open(land, w)
     },
