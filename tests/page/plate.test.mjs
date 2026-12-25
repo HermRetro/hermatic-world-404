@@ -1,12 +1,12 @@
 // The name of a place at the top of the picture comes with her and leaves again.
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright-core'
+import { launch } from '../../tools/browser.mjs'
 import { holdClock, patience, serve, visit } from '../helpers/site.mjs'
 
 let browser
 before(async () => {
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  browser = await launch()
 })
 after(() => browser?.close())
 

@@ -49,6 +49,15 @@ Nothing is saved unless the value is in the land's `fresh` (then it is `land.kep
 
 Surprises: a name nobody has drawn throws at the first look, not at the start. `?` and `,` are read from the plain map only. A strip narrower than a square inside one square may be missing from the picture though she can stand on it. A thing without `page` stays where it is when the ground under it rises, and ends inside rock. Only what falls by itself (she, loads, animals) is lifted.
 
+When the page of a thing goes while something hangs on it:
+
+- A plate and a pan let go, and with them their signal. A lever stays as she left it. What was wound or pressed for some seconds (`button`, `cord`, `keyhole`, `chime`) runs down meanwhile.
+- A load in a niche or whatever else holds it goes and comes with that, and the signal of the niche is off as long.
+- A load on her head stays with her. Carried over the border and set down, it belongs to both sides until it goes home; there it has its page or `era` again.
+- Somebody who speaks stops in the middle. What they were about to give her is still owed, and they begin again when they are back.
+- She falls from a ring, a cable or a rope. A ride that carries her stays until she has got out. If its end has closed meanwhile, it takes her back.
+- A kind of your own says what ends with `leave(it, w)`, and with `runsOn: true` that it goes on.
+
 ### `change`
 
 `w.change(land, values, options)` writes the values `page` reads, and takes care of whoever would end in rock. Never write such a value directly while she is in the land. It answers true once the change holds everywhere, so call it from `step` until it does.
@@ -69,7 +78,7 @@ step(land, w) {
 | `room`  |          | `[cols, rows]` round her that wait, instead of all that would close                                                                                                                                                                                     |
 | `check` | false    | only answers                                                                                                                                                                                                                                            |
 
-`land.caught` lists who was in the way. She may be put on her knees. Whoever is on a ride, and what she carries, is not asked. With reduced motion `lift` is at once.
+`land.caught` lists who was in the way. She may be put on her knees. Whoever is on a ride, and what she carries, is not asked: if there is rock where the ride ends, it turns back. With reduced motion `lift` is at once.
 
 ### `put`
 
@@ -99,14 +108,14 @@ function crack(land, w) {
 then: [{ at: [13, 16], map: '--------------' }],
 ```
 
-It is real for her only: loads stay on the plain page unless they have `era: 'then'`. When she lets go inside rock, the window stays open until she is out. Put no old floor over a place from which she cannot come back; thorns wind her back to the last firm ground of the plain page.
+It is real for her only: loads stay on the plain page unless they have `era: 'then'` or she carries them over. When she lets go inside rock, the window stays open until she is out. Put no old floor over a place from which she cannot come back; thorns wind her back to the last firm ground of the plain page.
 
 ### `veils`
 
 `?` looks solid and lets her in. `,` is open but painted over until she has been in the `?` it touches. All hidden squares that touch, side by side or one above the other, are one veil and open together in a third of a second, with the event `secret`. It is kept for good.
 
 - Three rows high, or two if she has to crawl.
-- A letter among them is hidden too, and its thing is not painted before. A rope or a ladder right beside one of them is hidden with it. Boards and water are not.
+- A letter among them is hidden too, and its thing is not painted before. A rope or a ladder right beside one of them is hidden with it, and so are boards, water and thorns with nothing but hidden squares and rock around them.
 - From outside nothing at all shows that it is there, not even an edge.
 - At least one `?` has to be where she can walk in. A `,` alone is an open place nobody can see into, for her as well.
 - The name in the save is made of the place of the veil. Do not move it once somebody has played.
@@ -144,7 +153,7 @@ She walks up to 1.5 px for each px along; steeper she slides. A floor may sink 3
 
 ### `turn`
 
-`w.turn(it, on)` turns her, a load or an animal over: it falls the other way from then on. Without `on` it takes the other side. What she carries is turned with her. `h.turned` says which way she is; `sense(it)` from `body.js` is 1 or -1.
+`w.turn(it, on)` turns her, a load or an animal over: it falls the other way from then on. Without `on` it takes the other side. What she carries is turned with her. With `{ room: true }` as a third argument she turns only where there is room for her, and the answer is false where there is none; otherwise she is freed from whatever is in her way. `h.turned` says which way she is; `sense(it)` from `body.js` is 1 or -1.
 
 ```js
 use(it, w, h) {
@@ -172,11 +181,10 @@ function again(land, w) {
 ```
 
 - Call it from the `step` of the land, never of a thing.
-- `dx` is a multiple of 16, or it throws. Set `look.repeats` to the period, a multiple of 256, so that ground and wall are painted the same.
+- `dx` is a multiple of 16, or it throws. Set `look.repeats` to the period, a multiple of 256, so that ground and wall are painted the same. Their patterns close: over the last 112 px of a period they go over into the first, patch by patch.
 - False, and nothing moves, while she rides, is wound back, hangs from something that stays, or if there is no room and no ground over there. Ask again in the next step.
 - Loads she carries, squares that follow and sounds come along. A loose crate stays, unless it is named in `also`.
 - She sees half a screen to each side, and more on a wide one: keep a whole stretch that looks the same on both sides of the line, with the same things in it. Three stretches are enough; she is always in the middle one.
-- The wall behind has a straight edge where one period ends and the next begins, because its pattern does not close. Put a pillar, a door frame or an opening there.
 - Levers in all stretches need the same signal, or she sees one change.
 - `w.shifted` is how far she has been moved in all, `land.shifted` in this land: drift and patterns that must not jump add it.
 
@@ -374,18 +382,18 @@ at(124, 15, square({ id: 'moss', from: 'grass', home: 'gap' })),
 at(134, 13, hole({ id: 'gap', keep: 'whole', view: 'stars' })),
 ```
 
-| Option    | Default    |                                                                                                                              |
-| --------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `art`     |            | one of the sixty-four in `parts/squares/list.js`, such as `'marsh-2'`. Gives picture, habits and hole. An unknown one throws |
-| `id`      |            | needed without `art`                                                                                                         |
-| `from`    | `'ground'` | `ground grass brick water sea night snow window fire coin wheat dusk gold blank letter:W`                                    |
-| `home`    |            | the `id` of its hole, `'land/id'` in another land                                                                            |
-| `roam`    | 40         | pixels it potters about; 0: it stays                                                                                         |
-| `place`   |            | `(w, it) => [x, y]` holds it on something that moves until she has it                                                        |
-| `runsOff` |            | `{ way: 1, speed: 230 }`: it only runs that way, faster than she (196 px/s), until it is stopped                             |
-| `tame`    | false      | comes without her sitting                                                                                                    |
-| `trust`   |            | signals or `(w, it) => bool`: until then it never comes                                                                      |
-| `note`    | its own    | 0 to 4                                                                                                                       |
+| Option    | Default    |                                                                                                                                  |
+| --------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `art`     |            | one of the sixty-four in `src/lands/squares/list.js`, such as `'marsh-2'`. Gives picture, habits and hole. An unknown one throws |
+| `id`      |            | needed without `art`                                                                                                             |
+| `from`    | `'ground'` | `ground grass brick water sea night snow window fire coin wheat dusk gold blank letter:W`                                        |
+| `home`    |            | the `id` of its hole, `'land/id'` in another land                                                                                |
+| `roam`    | 40         | pixels it potters about; 0: it stays                                                                                             |
+| `place`   |            | `(w, it) => [x, y]` holds it on something that moves until she has it                                                            |
+| `runsOff` |            | `{ way: 1, speed: 230 }`: it only runs that way, faster than she (196 px/s), until it is stopped                                 |
+| `tame`    | false      | comes without her sitting                                                                                                        |
+| `trust`   |            | signals or `(w, it) => bool`: until then it never comes                                                                          |
+| `note`    | its own    | 0 to 4                                                                                                                           |
 
 Sets `square:<art>` once she has it, `home:<art>` once it is home; both are for the whole world. Without `art` only its hole remembers. With `art` it follows her into other lands and through a saved game (`with:<art>`), without `art` it does neither.
 
@@ -393,7 +401,7 @@ It goes on doing its work: `fire` is hot light, `window` light, `night` dark, `w
 
 To ask: `squareAt(w, x, y, from)` from `square.js` finds one that lies or is carried near a place, `isWithHer(w, art)` and `deliver(w, art)` are in `parts/squares/company.js`.
 
-Each of the sixty-four is in one place only. If you move one, change `parts/squares/list.js` too.
+Each of the sixty-four is in one place only. If you move one, change `src/lands/squares/list.js` too.
 
 ### `hole`
 
@@ -419,7 +427,7 @@ Something that mends waits for `home:<art>` or for the signal of `keep`. The hol
 
 | Option   | Default            |                                                                                   |
 | -------- | ------------------ | --------------------------------------------------------------------------------- |
-| `art`    |                    | one of the eight in `parts/squares/list.js`, by its land. Gives all below         |
+| `art`    |                    | one of the eight in `src/lands/squares/list.js`, by its land. Gives all below     |
 | `to`     | from `art`         | `[[x, y], ...]` the corners of its way, world pixels, its middle                  |
 | `home`   | from `art`         | `{ x, y }` middle of the lower edge of its hole, world pixels                     |
 | `speed`  | 900                | px/s in open sky and rock; past rooms never over 620                              |
@@ -433,7 +441,7 @@ Something that mends waits for `home:<art>` or for the signal of `keep`. The hol
 
 Its `id` is `'big'` unless you give one: two in one land need two. It flies through walls behind the furniture; no path has to be open. End `to` above or beside `home`, with ground below for her. Do not put anything she needs under it.
 
-`greatHole({ art })` (`great-hole.js`), `gold()` and `allHome(w)` (`gold.js`) are made for the old road and stand there already. In a land take `hole({ size: 80, when: '!<sets>' })`, or draw the landmark with the piece missing.
+`greatHole({ art })` (`great-hole.js`), `gold()` and `allHome(w)` (`gold.js`) are made for the old road and stand there already. In a land put a `hole({ id, size: 80 })` where `home` is: the piece closes it. Or draw the landmark with the piece missing.
 
 Example: recipe 13.
 
@@ -596,14 +604,14 @@ at(84, 15, tape({ tune: 'tide' })),
 at(90, 15, listener({ id: 'flower', tune: 'tide', sets: 'bloomed' })),
 ```
 
-| Option  | Default    |                                         |
-| ------- | ---------- | --------------------------------------- |
-| `tune`  |            | a tune, or any sound that is called out |
-| `form`  | `'flower'` | below                                   |
-| `sets`  |            | on once it is open                      |
-| `keep`  | true       | stays open for good, needs an `id`      |
-| `stay`  | 8          | seconds it is open without `keep`       |
-| `faces` | 1          | 1 or -1, for `horn`, `shell`, `cone`    |
+| Option    | Default    |                                         |
+| --------- | ---------- | --------------------------------------- |
+| `tune`    |            | a tune, or any sound that is called out |
+| `look`    | `'flower'` | below                                   |
+| `sets`    |            | on once it is open                      |
+| `keep`    | true       | stays open for good, needs an `id`      |
+| `seconds` | 8          | seconds it is open without `keep`       |
+| `faces`   | 1          | 1 or -1, for `horn`, `shell`, `cone`    |
 
 Sizes in px, all on the ground: `flower` 22 x 44, `face` 44 x 50, `box` 24 x 16, `door` 20 x 48, `horn` 24 x 44, `shell` 28 x 32, `cone` 24 x 48. Only `door` is solid, 56 px high: put it in an opening three rows high. It never shuts on her. Within 260 px of her, or as far as the sound was called.
 
@@ -612,13 +620,13 @@ Sizes in px, all on the ground: `flower` 22 x 44, `face` 44 x 50, `box` 24 x 16,
 `parts/tapes/humming.js`. Something with a sound of its own that she can record. E hushes it for 3 s, which is the way to lose a recording: sit down first, then hold E.
 
 ```js
-at(98, 15, humming({ sound: 'croak', form: 'frog', id: 'frog' })),
+at(98, 15, humming({ sound: 'croak', look: 'frog', id: 'frog' })),
 ```
 
 | Option    | Default    |                                                                                                                              |
 | --------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `sound`   |            | a tune or any word                                                                                                           |
-| `form`    | `'engine'` | `engine` 34 x 32, `hive` 24 x 34 (hangs from the roof: put it in the highest open row), `gramophone` 30 x 40, `frog` 22 x 14 |
+| `look`    | `'engine'` | `engine` 34 x 32, `hive` 24 x 34 (hangs from the roof: put it in the highest open row), `gramophone` 30 x 40, `frog` 22 x 14 |
 | `every`   | 2.4        | seconds                                                                                                                      |
 | `carries` | 0          | px that listeners hear it by themselves; 0: only she does                                                                    |
 | `when`    |            | it runs only while this holds                                                                                                |
@@ -628,17 +636,17 @@ at(98, 15, humming({ sound: 'croak', form: 'frog', id: 'frog' })),
 `parts/tapes/chime.js`. A bell for E, or for whatever she throws at it. Always calls `bell`.
 
 ```js
-at(104, 15, chime({ id: 'bell', note: 2, sets: 'rung', stay: 6 })),
+at(104, 15, chime({ id: 'bell', note: 2, sets: 'rung', seconds: 6 })),
 ```
 
-| Option  | Default  |                                                                   |
-| ------- | -------- | ----------------------------------------------------------------- |
-| `form`  | `'bell'` | `bell` 26 x 44, `gong` 44 x 46, `triangle` 24 x 36, on the ground |
-| `note`  | 0        | 0 to 4                                                            |
-| `range` | 260      | px                                                                |
-| `sets`  |          | on for `stay` seconds                                             |
-| `stay`  | 2        |                                                                   |
-| `heed`  | `[]`     | calls that ring it too, such as `['bell']`                        |
+| Option    | Default  |                                                                   |
+| --------- | -------- | ----------------------------------------------------------------- |
+| `look`    | `'bell'` | `bell` 26 x 44, `gong` 44 x 46, `triangle` 24 x 36, on the ground |
+| `note`    | 0        | 0 to 4                                                            |
+| `range`   | 260      | px                                                                |
+| `sets`    |          | on for so many `seconds`                                          |
+| `seconds` | 2        |                                                                   |
+| `heed`    | `[]`     | calls that ring it too, such as `['bell']`                        |
 
 ### `echo`
 
@@ -656,18 +664,18 @@ at(110, 15, echo({ id: 'shell' })),
 at(116, 15, sings({ id: 'glasses', order: [0, 2, 4], songs: { sung: [4, 2, 0] }, keep: true })),
 ```
 
-| Option  | Default     |                                                                                |
-| ------- | ----------- | ------------------------------------------------------------------------------ |
-| `order` |             | the note of each voice from left to right, 0 to 4. `[]`: others sing, see `to` |
-| `songs` |             | `{ signal: [notes] }`                                                          |
-| `form`  | `'glasses'` | `glasses` 20 px apart, `pipes` 18, `lamps` 24                                  |
-| `gap`   | by form     | px between voices                                                              |
-| `keep`  | false       | the signal is on for good                                                      |
-| `stay`  |             | seconds until it is off                                                        |
-| `to`    |             | a call whose `note` counts, for voices that stand elsewhere                    |
-| `ears`  | 700         | px it hears that call from                                                     |
-| `pause` | 3           | seconds of silence after which it answers                                      |
-| `does`  |             | `(name, it, w)`, name null for a wrong one                                     |
+| Option    | Default     |                                                                                |
+| --------- | ----------- | ------------------------------------------------------------------------------ |
+| `order`   |             | the note of each voice from left to right, 0 to 4. `[]`: others sing, see `to` |
+| `songs`   |             | `{ signal: [notes] }`                                                          |
+| `look`    | `'glasses'` | `glasses` 20 px apart, `pipes` 18, `lamps` 24                                  |
+| `gap`     | by look     | px between voices                                                              |
+| `keep`    | false       | the signal is on for good                                                      |
+| `seconds` |             | seconds until it is off                                                        |
+| `to`      |             | a call whose `note` counts, for voices that stand elsewhere                    |
+| `ears`    | 700         | px it hears that call from                                                     |
+| `pause`   | 3           | seconds of silence after which it answers                                      |
+| `does`    |             | `(name, it, w)`, name null for a wrong one                                     |
 
 Its square is the middle of the row. How many notes were right is counted by `judge(songs, sung)` in the same file, for a part of your own. It answers 0.8 s after as many notes as the song has, and shows with small lights how many were in their place.
 
@@ -697,7 +705,7 @@ Every effect takes `area` (`{ left, top, right, bottom }` or `{ x, y, radius }` 
 
 She is drawn on a sheet of her own and is never touched, except that [late](#late) and [trails](#trails) show her too.
 
-[mosaic](#mosaic), [snow](#snow), [smear](#smear) and [tear](#tear) are large: if they cover more than a quarter of the picture only one of them shows, and the next waits until it has gone. One effect at a time is enough for the eye too. Snow costs about 9 ms a frame without a graphics chip, fog and mosaic about 3.
+[mosaic](#mosaic), [snow](#snow), [smear](#smear) and [tear](#tear) are large: if they cover more than a quarter of the picture only one of them shows, and the next waits until it has gone. One effect at a time is enough for the eye too. `snow`, `tones`, `missing` and `swapped` go through the graphics chip together, so several of them cost little more than one. Without a chip they are rougher, tints and ready-made noise, and take a third of the time; fog and mosaic take about 3 ms.
 
 "Calm" below is reduced motion (`w.reduced`), and `--calm` in `tools/lands/shoot.mjs`.
 
@@ -725,13 +733,17 @@ Below `at` (a height in the world; without it the middle of the area) everything
 
 Rows in the wrong order. `band` (16) px, `every` (1.6) s two change places. She cannot read ground in it: walls and pictures only. Calm: one order that stays.
 
+### `rush`
+
+The whole picture runs past sideways like a tape, for the moment in which the place changes. `by` px so far, to the right, and `speed` in px/s: from 480 on it is drawn as streaks. End with `by: 0`, and everything is where it belongs. Calm: do without it and let the picture fade, as `src/lands/road/winding.js` does.
+
 ### `trails`
 
-What moves leaves `count` (3) pictures behind, `every` (0.13) s apart. Fits any room. Calm: the same; it has no calm version, so leave it out with `w.reduced ? [] : [trails()]`.
+What moves leaves `count` (3) pictures behind, `every` (0.13) s apart. Fits any room. Calm: one faint copy of her that stands where she was a step ago.
 
 ### `late`
 
-This part shows what was there `by` (0.5) s ago, with her in it. For mirrors, windows and screens in a room, not for ground. Calm: the same; it has no calm version.
+This part shows what was there `by` (0.5) s ago, with her in it. For mirrors, windows and screens in a room, not for ground. Calm: it shows what is there now.
 
 ### `elsewhere`
 
@@ -1034,8 +1046,8 @@ const croaked = {
 ########################################
 `,
   things: {
-    f: humming({ sound: 'croak', form: 'frog', id: 'toad' }),
-    d: listener({ id: 'ear', tune: 'croak', form: 'door' }),
+    f: humming({ sound: 'croak', look: 'frog', id: 'toad' }),
+    d: listener({ id: 'ear', tune: 'croak', look: 'door' }),
     s: find({ id: 'whistle', look: 'bell', way: 'take', name: 'a small bell' }),
   },
 }
@@ -1083,7 +1095,7 @@ const chord = {
 ########################################
 `,
   things: {
-    c: sings({ id: 'pipes', form: 'pipes', order: [0, 2, 4], songs: { chord: [4, 0, 2] }, keep: true }),
+    c: sings({ id: 'pipes', look: 'pipes', order: [0, 2, 4], songs: { chord: [4, 0, 2] }, keep: true }),
     g: gate({ id: 'chord-gate', when: 'chord' }),
     s: find({ id: 'thimble', way: 'take', name: 'a thimble' }),
   },
@@ -1121,7 +1133,7 @@ const blurred = {
 
 ### 13. A great square of your own
 
-It flies with her into the window. Once home it closes the hole itself, so the `hole` behind it waits for `'!pane-home'`: without that the hole would still be painted, over the piece. `left` and `top` are the corner of the land in the world.
+It flies with her into the window. The `hole` lies where its `home` is, and the piece closes it. `left` and `top` are the corner of the land in the world.
 
 ```js
 const flown = {
@@ -1140,7 +1152,7 @@ const flown = {
 ########################################
 `,
   things: {
-    h: hole({ id: 'window', size: 80, dy: 32, when: '!pane-home' }),
+    h: hole({ id: 'window', size: 80, dy: 32 }),
     b: big({
       id: 'pane',
       face: (b, w, h) => b.d('#8d5270', 0, 0, w, h),

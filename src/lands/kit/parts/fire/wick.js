@@ -7,7 +7,8 @@ const R = Math.round
 /**
  * A fuse. `path` lists its corners in squares, counted from its own square: `[[0, 0], [6, 0], [6, -4]]`.
  * A flame held anywhere to it runs both ways, `speed` pixels a second. When it comes to the last corner the
- * signal `sets` turns on and whatever stands there catches fire. `keep` leaves it burnt for good.
+ * signal `sets` turns on and whatever stands there catches fire. `keep` leaves it burnt for good;
+ * without it a new one hangs there when she comes back.
  */
 export function wick({ path, sets, speed = 110, keep = false, ...more }) {
   const at = [0]
@@ -34,8 +35,7 @@ export function wick({ path, sets, speed = 110, keep = false, ...more }) {
     ...more,
     kind: {
       layer: -1,
-      always: true,
-      returns: !keep,
+      returns: true,
       bounds: (it) => ({
         left: it.x + Math.min(...xs) - 3,
         right: it.x + Math.max(...xs) + 3,
@@ -47,6 +47,7 @@ export function wick({ path, sets, speed = 110, keep = false, ...more }) {
         it.rang = false
         it.done = w.kept(it)
         if (it.done) [it.from, it.to] = [0, length]
+        else if (sets) w.set(it.land, sets, false)
       },
       cold: (it) => it.from === null,
       kindle(it, w, x, y) {
@@ -75,13 +76,13 @@ export function wick({ path, sets, speed = 110, keep = false, ...more }) {
         if (!it.rang) {
           it.rang = true
           const [dx, dy] = spot(length)
+          if (keep) w.keep(it)
           if (sets) w.set(it.land, sets, true, keep)
           spread(w, it.x + dx, it.y + dy - 6, 14, it)
           w.call('pop', it.x + dx, it.y + dy, it, 160)
         }
         if (it.from > 0) return
         it.done = true
-        if (keep) w.keep(it)
       },
       light: (it) =>
         it.from === null || it.done

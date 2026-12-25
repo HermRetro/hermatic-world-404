@@ -3,8 +3,7 @@ import { speck } from '../../paint/raster.js'
 import { still } from '../../paint/decor.js'
 import { sheets } from '../../text/paper.js'
 import { sketch } from '../../text/sketch.js'
-import { collect, register } from '../../text/pages.js'
-import { sizeOfText, mention, inscribe } from './shared.js'
+import { sizeOfText, mention, inscribe, readable } from './shared.js'
 
 /**
  * A blackboard in chalk, on its easel or, with `stand: false`, on the wall `up` pixels above the floor.
@@ -61,7 +60,6 @@ export function blackboard({
     art(sketch(b, sheets.slate.inks), inner, tall)
     b.ctx.restore()
   })
-  const page = leaves && register({ id: more.id, title: text, look: 'slate', leaves: [leaves].flat() })
   return {
     ...more,
     w: width,
@@ -71,12 +69,7 @@ export function blackboard({
       reach: 4,
       start: (it) => (it.beside = false),
       step: (it, w) => mention(it, w, text),
-      prompt: () => (page ? 'Read' : null),
-      use(it, w) {
-        collect(w, page)
-        w.read(page)
-        return 'read'
-      },
+      ...readable({ id: more.id, title: text, look: 'slate', leaves }),
       paint(it, b, w) {
         draw(b.ctx, it.x, it.y)
         if (text)

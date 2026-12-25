@@ -1,6 +1,7 @@
 import { tones } from '../../paint/oldpage.js'
 import { pose } from '../creatures/art.js'
 import { mention } from '../notes/shared.js'
+import { described } from '../../../words.js'
 
 // She was here before, on the old page, with a handheld of her own. She is drawn the way people were drawn
 // then: the four tones, a round head, a dress like a bell. Light hair in a bow, so nobody takes one for the
@@ -57,7 +58,7 @@ const girl = {
     it.dir = it.face
   },
   step(it, w) {
-    mention(it, w, it.met ? it.says : 'Another girl, looking at something in her hands.')
+    mention(it, w, it.met ? it.says : described.girl)
     if (!w.gear.tools.handheld.sees(it.x, it.y - 14)) {
       // Put away too soon: next time she looks up again from the beginning.
       it.since = null
@@ -227,6 +228,6 @@ export function girlThen({ id, does = 'look', face = 1, sits = false, deep = 0, 
     face,
     sits,
     deep,
-    says: says ?? 'The other girl. She knows you now.',
+    says: says ?? described.girlAgain,
   }
 }

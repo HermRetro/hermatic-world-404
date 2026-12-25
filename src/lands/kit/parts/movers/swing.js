@@ -2,8 +2,8 @@ import { ink, peach } from '../../../../art/brush.js'
 import { size } from '../../tiles.js'
 import { shiftX, shiftY } from '../../body.js'
 import { looks, bar } from '../machinery.js'
-import { bob } from './bob.js'
 import { heldBy } from './shared.js'
+import { prompts } from '../../../words.js'
 
 const C = Math.cos
 const S = Math.sin
@@ -60,7 +60,7 @@ const swingKind = {
   layer: 1,
   reach: 16,
   both: true,
-  prompt: (it) => (it.rider ? null : 'Hold'),
+  prompt: (it) => (it.rider ? null : prompts.hold),
   start(it, w) {
     it.rise = it.homeY - heldBy(it, w)
     it.a = it.v = 0
@@ -141,11 +141,12 @@ function take(it, w, h) {
  * - `long` squares from the roof to the knot; leave three below it for her
  * - `style` 'wood', 'iron', 'stone', 'brass'; hemp or chain
  *
- * With `wide` or a `map` it is a floor to stand on instead: see `bob`.
+ * For a floor to stand on see `bob`.
  *
  * @param {any} [options]
  */
 export function swing({ long = 5, style = 'wood', ...more } = {}) {
-  if (more.wide || more.map) return bob({ long, style, ...more })
+  if (more.wide || more.map)
+    throw Error('A swing is a rope. A floor to stand on is a bob: bob({ wide })')
   return { kind: swingKind, long: long * size, style, w: 14, h: 14, hang: true, ...more }
 }

@@ -203,8 +203,10 @@ test('The great square goes home and stays there', () => {
   assert.ok(run('', seconds(20), () => on(game, 'pane-home')))
   run('', 60)
   const { x, y } = thing('pane')
-  const loaded = again(game, 7).thing('pane')
-  assert.ok(loaded.x === x && loaded.y === y)
+  assert.ok(thing('window').filled, 'its hole is closed')
+  const later = again(game, 7)
+  const loaded = later.thing('pane')
+  assert.ok(loaded.x === x && loaded.y === y && later.thing('window').filled)
 })
 
 test('The fan sinks the fog', () => {

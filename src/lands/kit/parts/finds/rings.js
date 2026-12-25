@@ -39,16 +39,3 @@ const wave = {
 /** One ring that goes out from a place and is gone. */
 export const ring = (w, land, x, y, { from = 5, to = 46, lasts = 0.9, color = peach } = {}) =>
   w.add(land, { kind: wave, x, y, w: 1, h: 1, from, to, lasts, color })
-
-// Low notes low, high notes high, eleven pixels apart, so that a tune is a picture of itself.
-const rung = 11
-/**
- * A note, heard and seen: it calls out `note-1` (low) to `note-5` (high) and shows a small ring at one of
- * five heights over the thing.
- */
-export function note(w, it, height, { range = 260, color = peach } = {}) {
-  if (!(height >= 1 && height <= 5)) throw Error(it.id + ' has no note ' + height + ', only 1 to 5')
-  const y = it.y - it.h - 2 - rung * (height - 1)
-  w.call('note-' + height, it.x, y, it, range)
-  return ring(w, it.land, it.x, y, { from: 2, to: 7, lasts: 0.8, color })
-}

@@ -5,8 +5,8 @@ import { at } from '../../src/lands/kit/place.js'
 import { hole } from '../../src/lands/kit/parts/squares/hole.js'
 import { square } from '../../src/lands/kit/parts/squares/square.js'
 import { big } from '../../src/lands/kit/parts/squares/big.js'
-import { squares } from '../../src/lands/kit/parts/squares/list.js'
-import { page } from '../../src/lands/kit/parts/finds/page.js'
+import { squares } from '../../src/lands/squares/list.js'
+import { note } from '../../src/lands/kit/parts/notes/note.js'
 import { places } from '../../src/lands/places.js'
 import { blank, load } from '../../tools/lands/read.mjs'
 import { faults, promisesOf } from '../../tools/lands/whole.mjs'
@@ -54,23 +54,31 @@ const bed = cell(squares['still-1'].lies)
 
 test('A land hears what it has forgotten, moved or taken from another', () => {
   assert.deepEqual(said([]), ['still has no square:still-1', 'still has no page:cal-8'])
-  const own = [at(...bed, square({ art: 'still-1' })), at(3, 17, page({ id: 'page:cal-8' }))]
+  const own = [at(...bed, square({ art: 'still-1' })), at(3, 17, note({ id: 'page:cal-8' }))]
   assert.deepEqual(said(own), [])
   const away = said([at(3, 17, square({ art: 'still-1' })), own[1]])
   assert.equal(away.length, 1)
   assert.match(away[0], /^still has square:still-1 at -?\d+,-?\d+, but the list says /)
-  assert.deepEqual(said([...own, at(5, 17, page({ id: 'page:cal-8' }))]), [
+  assert.deepEqual(said([...own, at(5, 17, note({ id: 'page:cal-8' }))]), [
     'still has page:cal-8 2 times',
   ])
   const stray = faults([still([at(9, 17, hole({ art: 'marsh-1' }))])])
   assert.ok(stray.includes('still has hole:marsh-1, which belongs to marsh'))
 })
 
+test('What lies in one of two homes, and never in both, is there once', () => {
+  const lies = ([col, row], when) => at(col, row, note({ id: 'page:cal-8', when }))
+  const twice = (...things) => said(things).filter((line) => /times/.test(line))
+  assert.deepEqual(twice(lies([3, 17], '!moved'), lies([5, 17], 'moved')), [])
+  assert.equal(twice(lies([3, 17], 'here'), lies([5, 17], 'moved')).length, 1)
+  assert.equal(twice(lies([3, 17], '!moved'), lies([5, 17], 'moved'), lies([7, 17], 'moved')).length, 1)
+})
+
 test('A great square that a land has given ways of its own is still that one', () => {
   const ride = big({ art: 'still' })
   const missing = (things) =>
-    faults([still([at(3, 17, ...things)])]).filter((line) => /great/.test(line))
-  assert.deepEqual(missing([]), ['still has no great square:still'])
+    faults([still([at(3, 17, ...things)])]).filter((line) => /road.home/.test(line))
+  assert.deepEqual(missing([]), ['still has no road/home-still'])
   assert.deepEqual(missing([ride]), [])
   assert.deepEqual(
     missing([{ ...ride, kind: Object.assign(Object.create(ride.kind), { box: () => null }) }]),

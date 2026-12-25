@@ -32,8 +32,8 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
     const long = Math.max(Math.abs(X - x), Math.abs(Y - y), 1)
     const flat = Math.abs(X - x) > Math.abs(Y - y)
     for (let i = 0; i <= long; i++) {
-      // Crayon skips on the paper, ink does not.
-      if (thick > 1 && speck(i, salt, 5) < 0.12) continue
+      // Crayon skips on the paper, ink does not. A short stroke would fall into dots.
+      if (thick > 1 && long > 12 && speck(i, salt, 5) < 0.12) continue
       const stray = Math.round((speck(Math.floor(i / 7), salt) - 0.5) * 2 * shake)
       const u = i / long
       dab(x + (X - x) * u + (flat ? 0 : stray), y + (Y - y) * u + (flat ? stray : 0))
@@ -158,8 +158,9 @@ export function sketch(b, tones, { rough = 0.7, thick = 1 } = {}) {
     arrow(x, y, X, Y) {
       line(x, y, X, Y)
       const a = Math.atan2(Y - y, X - x)
+      const long = 3 + 2 * thick
       for (const turn of [2.5, -2.5])
-        line(X, Y, Math.round(X + Math.cos(a + turn) * 5), Math.round(Y + Math.sin(a + turn) * 5))
+        line(X, Y, Math.round(X + Math.cos(a + turn) * long), Math.round(Y + Math.sin(a + turn) * long))
       return pen
     },
     words(text, x, y, options = {}) {

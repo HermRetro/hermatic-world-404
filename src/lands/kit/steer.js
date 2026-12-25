@@ -1,6 +1,6 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { sense } from './body.js'
-import { gripAt } from './boxes.js'
+import { away, gripAt } from './boxes.js'
 import { floorsAt } from './floors.js'
 
 // How anything but her gets about. A body is a thing with `x` in its middle, `y`
@@ -12,6 +12,8 @@ const pull = 900
 const fastest = 420
 const ground = { kind: 'ground' }
 const R = Math.round
+// Whoever is only on the old page has the ground of that page.
+const old = (it) => it.era === 'then'
 
 /** What would carry a body with its foot at this height: a thing, the ground, or null. */
 export function footing(w, it, x = it.x, y = it.y) {
@@ -19,38 +21,47 @@ export function footing(w, it, x = it.x, y = it.y) {
   y = R(y)
   if (it.turned) return overhead(w, it, x, y - it.h)
   for (const b of w.boxes) {
-    if (b.top === y && b.thing !== it && b.left < x + 2 && b.right > x - 2) return b.thing
+    if (b.top === y && b.thing !== it && b.left < x + 2 && b.right > x - 2 && !away(b, old(it)))
+      return b.thing
   }
-  for (const floor of floorsAt(w, x)) if (floor.y === y && floor.thing !== it) return floor.thing
-  return w.plane.filled(x, y, y + 1) || w.plane.boards(x, y) ? ground : null
+  for (const floor of floorsAt(w, x, old(it)))
+    if (floor.y === y && floor.thing !== it) return floor.thing
+  return w.plane.filled(x, y, y + 1, old(it)) || w.plane.boards(x, y, old(it)) ? ground : null
 }
 
 // The same for whoever stands on a ceiling, its feet at this height.
 function overhead(w, it, x, y) {
   for (const b of w.boxes) {
-    if (b.bottom !== y || b.ledge || b.left >= x + 2 || b.right <= x - 2) continue
+    if (b.bottom !== y || b.ledge || b.left >= x + 2 || b.right <= x - 2 || away(b, old(it))) continue
     if (!w.rests(b.thing, it)) return b.thing
   }
-  for (const floor of floorsAt(w, x, false, 'under'))
+  for (const floor of floorsAt(w, x, old(it), 'under'))
     if (floor.y === y && floor.thing !== it) return floor.thing
-  return w.plane.filled(x, y - 1, y) ? ground : null
+  return w.plane.filled(x, y - 1, y, old(it)) ? ground : null
 }
 
-/** Whether a body has room at a place. The corners at its feet are cut away, so slopes never stop it. */
+/**
+ * Whether a body has room at a place. The corners at its feet are cut away, so slopes never stop it. A kind
+ * with `stoops` needs no more height than that, however tall it is drawn, and one that `sidesteps` goes past
+ * whatever can be lifted.
+ */
 export function room(w, it, x = it.x, y = it.y) {
   x = R(x)
   y = R(y)
   const s = sense(it)
   const wide = Math.floor(it.w / 2)
-  const [top, bottom] = [y - it.h, y]
+  const { stoops = it.h, sidesteps = false } = it.kind ?? {}
+  const tall = Math.min(it.h, stoops)
+  const [top, bottom] = s > 0 ? [y - tall, y] : [y - it.h, y - it.h + tall]
   for (const d of [0, -wide, wide - 1, -(wide >> 1), wide >> 1]) {
     const cut = Math.abs(d) + (d ? 2 : 0)
     const from = s > 0 ? top : top + cut
     const to = s > 0 ? bottom - cut : bottom
-    if (to > from && w.plane.filled(x + d, from, to)) return false
+    if (to > from && w.plane.filled(x + d, from, to, old(it))) return false
   }
   for (const b of w.boxes) {
     if (b.ledge || b.thing === it || b.left >= x + wide || b.right <= x - wide) continue
+    if (away(b, old(it)) || (sidesteps && b.thing.weight !== undefined)) continue
     if (b.top < bottom - (s > 0 ? 3 : 0) && b.bottom > top + (s > 0 ? 0 : 3)) return false
   }
   return true
@@ -137,7 +148,9 @@ export function stand(w, it, dt) {
   else it.vx = 0
   const y = it.y + it.vy * dt
   const blocked = (v) =>
-    s > 0 ? w.plane.filled(R(it.x), v - it.h - 1, v - it.h) : w.plane.filled(R(it.x), v, v + 1)
+    s > 0
+      ? w.plane.filled(R(it.x), v - it.h - 1, v - it.h, old(it))
+      : w.plane.filled(R(it.x), v, v + 1, old(it))
   for (let v = R(it.y), way = Math.sign(R(y) - v); v !== R(y); v += way) {
     if (way * s > 0 ? footing(w, it, it.x, v) : blocked(v)) {
       it.y = v

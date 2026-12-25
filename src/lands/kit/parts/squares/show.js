@@ -25,7 +25,7 @@ function placeOf(it, w) {
 function buried(it, ctx, x, y, w) {
   const deep = R(it.depth) - (peeks(it, w) ? 4 : 0)
   const high = Math.max(2, side + 1 - deep)
-  const image = viewOf(it.face, 0, 0)
+  const image = viewOf(it.face, it.picture, 0, 0)
   ctx.drawImage(image, 0, span / 2 - 9, span, high, x - span / 2, y - high, span, high)
 }
 
@@ -55,7 +55,7 @@ function lying(it, ctx, x, y, w) {
   const { turn, tip, dx, dy } = tipOf(it, w)
   const flat = it.mode === 'faint' ? 1 : 0
   const half = span / 2
-  ctx.drawImage(viewOf(it.face, turn, tip), R(x + dx) - half, R(y - dy) - half + flat)
+  ctx.drawImage(viewOf(it.face, it.picture, turn, tip), R(x + dx) - half, R(y - dy) - half + flat)
   if (tip) return
   // The light catches its upper edge wherever it lies.
   ctx.fillStyle = rose

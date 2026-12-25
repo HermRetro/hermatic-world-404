@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
+import { prompts } from '../../../words.js'
 
 // What the voices of a choir look like. A low note is long, full or low down, so
 // that one sees which is which before she touches it. `lit` while it sounds.
@@ -54,7 +55,7 @@ function lamp(b, x, y, note, { lit, up }) {
 }
 
 export const choirs = {
-  glasses: { gap: 20, h: 26, says: 'Tap', sound: 'glass-note', paint: glass },
-  pipes: { gap: 18, h: 48, says: 'Press', sound: 'organ', paint: pipe },
-  lamps: { gap: 24, h: 48, says: 'Touch', sound: 'chime', paint: lamp },
+  glasses: { gap: 20, h: 26, says: prompts.tap, sound: 'glass-note', paint: glass },
+  pipes: { gap: 18, h: 48, says: prompts.press, sound: 'organ', paint: pipe },
+  lamps: { gap: 24, h: 48, says: prompts.touch, sound: 'chime', paint: lamp },
 }

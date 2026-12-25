@@ -2,11 +2,14 @@ import { fits, sense } from '../body.js'
 import { act, hands } from '../../stance.js'
 import { cartridges, callOf, colorOf, eighth, lengthOf } from '../tunes.js'
 import { oldPage, screen, casing, handset, button, ring, rising, label } from '../paint/oldpage.js'
+import { prompts } from '../../words.js'
 
 // A small grey games console. Held to her face it shows this place before the
 // page was deleted, and as long as it does, that is the place she is in. A
 // short tap plays the cartridge that is in it. Sitting down, it listens.
 const tap = 0.2
+// Something small has answered E. Whoever goes on holding it wants to look.
+const insists = 0.3
 const raise = 0.1
 const unfold = 0.12
 const carries = 260
@@ -232,7 +235,12 @@ export function handheld(w) {
       if (playing) listenTo(h)
       if (!mode) {
         open = w.reduced ? 0 : Math.max(0, open - dt / unfold)
-        return false
+        if (!input.holdUse || input.use) w.passed = null
+        else if (w.passed && w.time - w.passed.at > insists) {
+          w.passed = null
+          if (this.use(h)) held = tap
+        }
+        return !!mode
       }
       if (h.ride) {
         this.drop(h)
@@ -263,7 +271,7 @@ export function handheld(w) {
       since = w.time
       return true
     },
-    prompt: (h) => (owned() ? (h.sit > 0.4 ? 'Record' : 'Look') : null),
+    prompt: (h) => (owned() ? (h.sit > 0.4 ? prompts.record : prompts.look) : null),
     after(h, input, dt) {
       if (h.looking) h.buffer = 0
       const way = Math.abs(h.vx) > 20 ? h.dir * 14 : 0

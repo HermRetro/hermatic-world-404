@@ -2,6 +2,7 @@ import { speck } from '../../paint/raster.js'
 import { airs } from '../tones.js'
 import { poses, smooth, stamp, toward } from '../marks.js'
 import { behindOf } from '../stage.js'
+import { renamed } from '../../renamed.js'
 
 const C = Math.cos
 const S = Math.sin
@@ -24,17 +25,18 @@ const swarms = {
 /**
  * A shoal or a flock that turns like one thing. Something loud drives it apart for a moment; when she
  * sits still and there is a `hint`, it gathers in front of that place. `kind` is `'fish'`, `'birds'` or
- * `'moths'`, `many` how many, `span` how far it roams to each side and up, `pace` 1 for an even speed.
+ * `'moths'`, `many` how many, `span` how far it roams to each side and up, `brisk` a factor on the usual speed.
  */
 export function flock({
   kind = 'fish',
   many = 54,
   span = [190, 44],
-  pace = 1,
+  brisk = 1,
   air = airs.deep.near,
   light = '#a5d8d4',
   ...rest
 } = {}) {
+  renamed('far.flock', rest, { pace: 'brisk' })
   const shapes = swarms[kind]
   const show = poses(
     12,
@@ -91,7 +93,7 @@ export function flock({
       step(it, w, dt) {
         this.lean(it, w, dt)
         it.scare = Math.max(0, it.scare - dt * 0.4)
-        it.swum += dt * 0.42 * pace * (1 + 1.6 * it.scare)
+        it.swum += dt * 0.42 * brisk * (1 + 1.6 * it.scare)
       },
       paint(it, { ctx }, s) {
         const g = smooth(it.gather)

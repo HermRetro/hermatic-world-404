@@ -5,8 +5,9 @@ import { brass, iron, wood } from '../rides/art.js'
 import { footAt } from '../rides/path.js'
 import { size } from '../../tiles.js'
 import { carKind } from './car.js'
-import { hangRow } from './choose.js'
+import { showRow } from './choose.js'
 import { cloud, wisps } from './cloud.js'
+import { prompts } from '../../../words.js'
 
 const R = Math.round
 
@@ -72,7 +73,7 @@ function ropes(b, x, y, top, half) {
 
 export const balloon = carKind({
   net: 'balloon',
-  word: 'Climb in',
+  word: prompts.climbIn,
   w: 30,
   h: 52,
   stance: 'stand',
@@ -84,7 +85,7 @@ export const balloon = carKind({
   fade: { from: 170, to: 330 },
   least: 2.5,
   nowhere: -1,
-  row: 122,
+  row: 56,
   run: 'flare',
   stride: 130,
   way(place, w) {
@@ -149,6 +150,6 @@ export const balloon = carKind({
     b.d('#a9a2c0', x + 15, y - 14, 3, 4)
     b.d(rose, x - 12, y - 1, 25, 1)
     wisps(b, x, y, car.veil, w.reduced ? 0 : car.roll, w.hour())
-    if (car.trip?.stage === 'choose') hangRow(b, car.trip.row, w, x, y - balloon.art.row)
+    if (car.trip?.stage === 'choose') showRow(b, car.trip.row, w, x, y - balloon.art.row)
   },
 })
