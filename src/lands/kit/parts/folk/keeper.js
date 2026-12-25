@@ -1,4 +1,5 @@
-import { folk, pattern } from './figure.js'
+import { folk } from './folk.js'
+import { pattern } from './figure.js'
 import { tones } from '../../paint/oldpage.js'
 
 // She swept here before. On the old page she still does, in the four colours it

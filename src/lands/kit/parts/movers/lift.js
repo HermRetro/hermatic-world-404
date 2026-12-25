@@ -107,6 +107,13 @@ const liftKind = {
     it.answered = [false, false]
   },
   box: (it) => slab(it),
+  // Somebody of the land stands at one of its ends and wants to have it there. `y` is their floor.
+  summon(it, w, y) {
+    if (it.wait !== undefined || it.when !== undefined || it.along !== it.goal || w.load(it)) return
+    const far = (at) => Math.abs(it.homeY - it.h + pointAt(it, at)[1] - y)
+    const goal = far(0) < far(it.length) ? 0 : it.length
+    if (goal !== it.goal) send(it, w, goal, 0.3)
+  },
   step(it, w, dt) {
     const load = w.load(it)
     if (load > it.last) it.dipV = 34

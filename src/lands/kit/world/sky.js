@@ -7,7 +7,7 @@ import {
   turnTo,
   worldState,
 } from '../../../nature/simulation.js'
-import { nameOf } from '../../../nature/air.js'
+import { nameOf, seenHour } from '../../../nature/air.js'
 import { dayLength, weatherTypes } from '../../../nature/climate.js'
 
 const hourLong = dayLength / 24
@@ -97,7 +97,7 @@ export function sky(w) {
   // So many seconds longer everything outside stands still.
   w.stopped = 0
 
-  w.hour = () => w.sky.at().hour
+  w.hour = () => seenHour(here().air, hourOf(nature))
   w.weather = () => nameOf(w.sky.at(), here().air)
 
   function place(indoors = false) {

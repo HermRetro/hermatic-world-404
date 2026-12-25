@@ -1,5 +1,6 @@
 import { ink, cream } from '../../../../art/brush.js'
-import { folk, pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
+import { folk } from './folk.js'
+import { pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
 
 const shirt = pattern(-6, -14, [
   '...KKKKKKK...',
@@ -81,6 +82,26 @@ export const netboy = folk({
   pace: 4,
   tall: 32,
   voice: 7,
+  parts: {
+    body: shirt,
+    face,
+    sleeve,
+    skin: skins.pale,
+    legs: {
+      y: -7,
+      wide: 3,
+      cloth: [skins.pale.F, skins.pale.f],
+      boot: ['#a45658', '#603449'],
+      toe: 2,
+    },
+    lap: ['#98544e', '#603449'],
+    hip: -7,
+    reach: 0.85,
+    shoulders: [
+      [-4, -11],
+      [3, -11],
+    ],
+  },
   draw(b, p) {
     const [x, y] = p.act === 'work' ? swing[p.n] : [-16, -32]
     const down = x > 10

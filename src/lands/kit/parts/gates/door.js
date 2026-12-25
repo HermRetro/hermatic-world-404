@@ -108,7 +108,16 @@ const doorKind = {
     it.swingV = it.rattle = 0
     it.fold = -it.away
     it.held = it.opens = false
+    it.guest = null
     silence(it)
+  },
+  // Somebody of the land goes through, and it falls shut behind them.
+  admit(it, w, who) {
+    if (!it.shut || !w.meets(it)) return
+    it.shut = it.closing = false
+    it.fold = who.x < it.x ? 1 : -1
+    it.guest = who
+    w.call('creak', it.x, it.y - 20, it, 120)
   },
   box: (it) => (it.shut ? { left: it.x - 5, top: it.y - it.h, right: it.x + 5, bottom: it.y } : null),
   prompt: word,
@@ -143,6 +152,10 @@ const doorKind = {
     if (it.opens && !it.answers.length) {
       it.opens = false
       if (it.shut) open(it, w)
+    }
+    if (it.guest && Math.abs(it.guest.x - it.x) > 26 && !inTheWay(w, it)) {
+      it.guest = null
+      it.shut = it.closing = !w.kept(it)
     }
     const before = it.swing
     spring(it, 'swing', it.shut ? 0 : 1, dt, 90, 13)

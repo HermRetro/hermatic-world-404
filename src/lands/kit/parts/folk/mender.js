@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
-import { folk, pattern, head, legs, arm, skins, hairs } from './figure.js'
+import { folk } from './folk.js'
+import { pattern, head, legs, arm, skins, hairs } from './figure.js'
 
 const jacket = pattern(
   -8,
@@ -59,6 +60,19 @@ export const mender = folk({
   pace: 4,
   tall: 36,
   voice: 1,
+  parts: {
+    body: jacket,
+    face,
+    over: coil,
+    sleeve,
+    skin: skins.umber,
+    legs: { y: -8, cloth: ['#30546a', '#22243f'] },
+    hip: -8,
+    shoulders: [
+      [-5, -15],
+      [4, -15],
+    ],
+  },
   draw(b, p) {
     const busy = p.act === 'work'
     legs(b, p, { y: -8, cloth: ['#30546a', '#22243f'] })

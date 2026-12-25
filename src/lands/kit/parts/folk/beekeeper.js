@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
-import { folk, pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
+import { folk } from './folk.js'
+import { pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
 
 const smock = pattern(-9, -21, [
   '....KKKKKKKKKKK....',
@@ -73,12 +74,26 @@ function smoker(b, x, y, squeeze) {
 
 const pumping = (p) => p.act === 'work' && p.n < 6
 
-export const beekeeper = folk({
+/** @type {any} */
+const working = {
   size: [84, 68],
   steps: 10,
   pace: 4,
   tall: 40,
   voice: -1,
+  parts: {
+    body: smock,
+    face,
+    sleeve,
+    skin: skins.umber,
+    cuff: peach,
+    legs: { cloth: [dyes.s, dyes.g], wide: 5, boot: ['#4a9392', '#30546a'] },
+    lap: [cream, dyes.s],
+    shoulders: [
+      [-6, -17],
+      [4, -17],
+    ],
+  },
   draw(b, p) {
     legs(b, p, { cloth: [dyes.s, dyes.g], wide: 5, boot: ['#4a9392', '#30546a'] })
     if (p.act !== 'ask') arm(b, [-6, -17], [-9, -12], [-6, -8], sleeve, skins.umber, peach)
@@ -112,6 +127,44 @@ export const beekeeper = folk({
       d(peach, x, y)
       d('#efa855', x + 1, y)
       d(cream, x, y - 1 - (Math.floor(t * 9 + i) % 2 && !w.reduced ? 1 : 0), 2, 1)
+    }
+  },
+}
+export const beekeeper = folk(working)
+
+// Hob has put a chimney on his: a hat that is lit keeps the ones off that did not read the sign.
+const chimney = pattern(-3, -19, [
+  '.KKKKKK.',
+  'KgsssgVK',
+  'KKKKKKKK',
+  '.KgsgVK.',
+  '.KgsgVK.',
+  '.KgsgVK.',
+  '.KgsgVK.',
+  '.KoGooK.',
+  '.KKKKKK.',
+])
+const lit = (b, p) => {
+  chimney(b, p.turn ? 1 : 0, -26 + (p.gaze < 0 ? 1 : p.gaze > 0 ? -1 : 0))
+  face(b, p)
+}
+export const hob = folk({
+  ...working,
+  tall: 48,
+  draw(b, p) {
+    chimney(b, 0, -26 + (p.gaze < 0 ? 1 : p.gaze > 0 ? -1 : 0))
+    working.draw(b, p)
+  },
+  parts: { ...working.parts, face: lit, chin: -19 },
+  live(b, p, t, w) {
+    working.live(b, p, t, w)
+    if (p.act === 'lie') return
+    const low = p.seat === undefined ? 0 : 9 - p.seat
+    for (let i = 0; i < 4; i++) {
+      const u = w.reduced ? i / 4 : (t * 0.3 + i / 4) % 1
+      const size = u < 0.3 ? 2 : u < 0.75 ? 4 : 3
+      const x = 1 - u * 13 + Math.sin(u * 6 + i) * 2
+      b.d(u < 0.5 ? '#c5b6b1' : '#857d96', x, -46 - u * 18 + low, size, size)
     }
   },
 })
