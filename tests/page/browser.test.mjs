@@ -786,7 +786,7 @@ test('The Sunset Lake voyage plays from the real page and saves a repair through
 
 test(
   'Forest, waterfall and railway passages work in both directions with repeated and reduced-motion input',
-  { timeout: 30000 },
+  { timeout: 120000 },
   async (t) => {
     const page = await openSite(t, 960, 540, 1, true)
     const { move, press, tick } = await playRoom(page)

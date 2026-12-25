@@ -556,7 +556,7 @@ at(
 | `onReal`  |                  | `(it, w)`                                                                                                                                          |
 | `dries`   | 8                | seconds until a blot is gone                                                                                                                       |
 
-It cannot be a wall. For rock that comes from ink, use `sets` and [put](#put). `pour(it, w)` and `drain(it, w)` do the same without her. A shelf 40 px up can be reached with a jump from the floor (63 px), 64 px cannot.
+It cannot be a wall. For rock that comes from ink, use `sets` and [put](#put). `pour(it, w)` and `drain(it, w)` do the same without her. If ink comes from something else than the bottle, spread `outlined` into a kind of its own with another `prompt` and `use`. A shelf 40 px up can be reached with a jump from the floor (63 px), 64 px cannot.
 
 ## The handheld, tapes and tunes
 
