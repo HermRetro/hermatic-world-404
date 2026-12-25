@@ -6,6 +6,8 @@ export default [
   { does: 'Both at Once', at: [58, 55], gives: ['canon'] },
   // The lamp that goes dark at the ring of the needle, brought to Una.
   { does: 'One Too Many', at: [60, 13], gives: ['item:fork'] },
+  // Her own bell turns the points behind her, and the next trip goes up to the ledge of the night watch.
+  { enters: 'Behind You, the cart to the Night Watch', at: [142, 13], needs: ['slab'] },
   // One leap at the dip, and over its back to the empty bed.
   { does: 'Out of Bed', at: [26, 74], gives: ['hatch'] },
   // Four stones on the trestle, struck as the ring of the first goes by, so that all reach the heart together.
