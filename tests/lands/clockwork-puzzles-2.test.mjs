@@ -94,3 +94,64 @@ test('Thirteen: after the twelfth stroke she adds one, and too early or too late
   run('', 75 * 120)
   assert.ok(!w.on(land, 'evening') && w.on(land, 'thirteen'))
 })
+
+// Which two of its ways the round room leaves open: a square just inside its rim.
+const doors = { up: [180, 43], right: [186, 49], down: [180, 56], left: [173, 49] }
+const openAt = ({ w }) =>
+  Object.entries(doors)
+    .filter(([, [col, row]]) => !w.plane.filled(at(col).x, at(0, row).y + 2, at(0, row).y + 13))
+    .map(([name]) => name)
+    .join(' ')
+
+test('Hours: the round room is open where its plates say, and at eight the shop leads to the Fourth Room', () => {
+  const world = start(187, 36)
+  const { w, h, run, thing } = world
+  const drum = thing('cuckoo')
+  const ways = ['up right', 'right down', 'down left', 'up left']
+  strikes(world, 7)
+  run('', 900)
+  assert.equal(openAt(world), ways[3])
+  // Too early: over the closed trap she only stands.
+  assert.ok(run('left', 200, () => colOf(h.x) === 180))
+  run('', 60)
+  assert.equal(rowOf(h.y), 36)
+  // She waits for the hour on it and is let down with the room.
+  strikes(world, 8)
+  assert.ok(run('', 700, () => rowOf(h.y) > 45))
+  run('', 200)
+  assert.equal(openAt(world), ways[0])
+  assert.ok(climbOut(world), where(h))
+  assert.equal(rowOf(h.y), 52)
+  assert.ok(drum.quarter === 0)
+  for (const hour of [9, 10, 11]) {
+    strikes(world, hour)
+    run('', 300)
+    assert.equal(openAt(world), ways[hour % 4])
+  }
+})
+
+/** Out of the round room to the right, over whatever stands in the way there. */
+function climbOut({ h, run }) {
+  for (let n = 0; n < 12 && colOf(h.x) < 187; n++) {
+    run('right', 40)
+    run('right+jump', 50)
+    run('right', 40, () => !!h.ground)
+  }
+  run('', 60)
+  return colOf(h.x) >= 187
+}
+
+test('Hours: who sits inside from three to four is carried round and walks out at four', () => {
+  const world = start(170, 52)
+  const { h, run, thing } = world
+  strikes(world, 15)
+  run('', 300)
+  run('right', 300, () => colOf(h.x) >= 176)
+  const drum = thing('cuckoo')
+  assert.ok(Math.abs(h.x - drum.cx) < 100, where(h))
+  strikes(world, 16)
+  assert.ok(thing('bird').silent && thing('bird').out > 0)
+  run('', 400)
+  assert.ok(drum.quarter === 0 && !h.ride)
+  assert.ok(climbOut(world), where(h))
+})
