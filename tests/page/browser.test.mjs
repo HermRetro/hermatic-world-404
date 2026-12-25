@@ -1,7 +1,7 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright-core'
-import { arrive, holdClock, revisit, serve, visit } from '../helpers/site.mjs'
+import { arrive, holdClock, patience, revisit, serve, visit } from '../helpers/site.mjs'
 
 let browser
 before(async () => {
@@ -25,7 +25,7 @@ async function openSite(t, width, height, dpr = 1, controlTime = false, touch = 
     await page.close()
     assert.deepEqual(errors, [])
   })
-  page.setDefaultTimeout(3500)
+  page.setDefaultTimeout(patience)
   if (controlTime) await holdClock(page)
   await page.goto('https://site.test/')
   await page.evaluate(() => document.fonts.ready)

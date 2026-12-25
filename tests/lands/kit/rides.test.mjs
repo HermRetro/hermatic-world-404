@@ -473,3 +473,17 @@ test('It ends on an old trail, and the old feet take over cleanly', () => {
   run('', 30)
   assert.ok(g.land === 'cellar' && h.ground && h.y > 960, `${g.land} ${h.y}`)
 })
+
+test('The rope and the posts of a ride are there only while the page of the ride is', () => {
+  const zip = bench.rooms[0].things[Object.keys(things).find((sign) => things[sign].id === 'zip')]
+  const { w, land, run } = open(bench, at(2, 13))
+  const it = w.add(land, { ...zip, id: 'paged', page: 'elsewhere', ...at(20, 13) })
+  run('', 2)
+  assert.ok(it.parts.length > 1)
+  assert.deepEqual(
+    [it, ...it.parts].map((one) => w.here(one)),
+    Array(it.parts.length + 1).fill(false),
+  )
+  it.page = null
+  assert.ok(it.parts.every((one) => w.here(one)))
+})

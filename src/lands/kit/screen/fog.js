@@ -94,21 +94,30 @@ export function fogs() {
     }
   }
 
-  // Where it ends at a side, it ends in patches.
-  function fray(ctx, { left, right }, reach, { ox, oy, W, H }) {
-    for (const [from, way] of [
-      [left, 1],
-      [right, -1],
-    ])
-      for (let n = 0; n * size < reach; n++) {
-        const x = R(way > 0 ? from + n * size : from - (n + 1) * size) - ox
-        if (x + size <= 0 || x >= W) continue
-        for (let y = -mod(oy, size); y < H; y += size) {
-          const gone = 1 - (n * size) / reach + 0.5 * (speck(n, Math.floor((y + oy) / size), 9) - 0.5)
-          ctx.globalAlpha = Math.max(0, Math.min(1, R(gone * 4) / 4))
-          ctx.fillRect(x, y, size, size)
-        }
+  // Where it ends it ends in steps, and every step is a wandering line of long flat pieces, thinner and
+  // thinner towards the outside.
+  function fray(ctx, { left, right, bottom }, reach, foot, { ox, oy, W, H }) {
+    for (let n = 0; n < rings; n++) {
+      ctx.globalAlpha = 1 / (rings - n)
+      const share = (rings - n) / (rings + 0.5)
+      for (let y = -mod(oy, 4); reach && y < H; y += 4) {
+        const row = (y + oy) / 4
+        const wander = (salt) =>
+          0.2 * S(row * 0.31 + n * 1.7 + salt) +
+          0.13 * S(row * 0.83 + n + salt) +
+          0.12 * speck(row, n, 9 + salt)
+        const a = R(left - ox + reach * Math.max(0, share + wander(0)))
+        const b = R(right - ox - reach * Math.max(0, share + wander(2)))
+        if (a > 0) ctx.fillRect(0, y, a, 4)
+        if (b < W) ctx.fillRect(b, y, W - b, 4)
       }
+      for (let x = -mod(ox, 8); foot && x < W; x += 8) {
+        const col = (x + ox) / 8
+        const wander = 0.2 * S(col * 0.19 + n * 1.3) + 0.12 * S(col * 0.53 + n)
+        const from = R((bottom - foot * Math.max(0, share + wander)) / 2) * 2 - oy
+        if (from < H) ctx.fillRect(x, from, 8, H - from)
+      }
+    }
   }
 
   /** The sheet for one frame, as large as the picture. */
@@ -155,7 +164,7 @@ export function fogs() {
     const clear = typeof one.clear === 'function' ? one.clear(w) : one.clear
     for (const { x, y, r } of clear) open(ctx, x - ox, y - oy, r, r + 2 * size)
     if (top) skim(ctx, top, view, t)
-    if (one.edge && 'left' in one.area) fray(ctx, one.area, one.edge, view)
+    if ((one.edge || one.foot) && 'left' in one.area) fray(ctx, one.area, one.edge, one.foot, view)
     ctx.globalAlpha = 1 - one.thick * level
     ctx.fillRect(0, 0, width, height)
     ctx.globalAlpha = 1
