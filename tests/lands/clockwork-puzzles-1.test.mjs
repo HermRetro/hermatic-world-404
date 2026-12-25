@@ -467,3 +467,48 @@ test('Puzzle 3: nobody catches the drummer, but left unwound he sits down and gi
   reload()
   assert.ok(w.on(land, 'item:key') && he.sat === 1)
 })
+
+test('However she hangs, drops, carries off and saves the wheels, there is one of each and it can be had', () => {
+  for (const seed of [1, 3]) {
+    let state = seed * 7919
+    const pick = (list) => list[(state = (state * 48271) % 2147483647) % list.length]
+    const world = start(45, 36)
+    const { w, h, run, thing, land, reload } = world
+    const pins = land.things.filter((one) => one.name.startsWith('pin-') || /^(bow|low)-/.test(one.name))
+    const wheels = land.things.filter((one) => one.name.startsWith('wheel-') && one.what === 'cog')
+    const beside = (it) => Object.assign(h, { x: it.x, y: it.y + 8, vx: 0, vy: 0, ground: null })
+    const acts = {
+      pin: () => (beside(pick(pins)), run('', 30), run('use', 1), run('', 10)),
+      wheel: () => (beside(pick(wheels)), run('', 8), run('use', 1), run('', 10)),
+      walk: () => run(pick(['left', 'right', 'left+jump', 'right+jump']), 60),
+      drop: () => (run('down+use', 2), run('', 20)),
+      sit: () => run('down', 60),
+      away: () => (Object.assign(h, at(212, 95), { vx: 0, vy: 0, ground: null }), run('', 260)),
+      save: () => reload(),
+    }
+    const done = []
+    for (let n = 0; n < 160; n++) {
+      const act = pick(['pin', 'pin', 'pin', 'wheel', 'wheel', 'walk', 'drop', 'sit', 'away', 'save'])
+      done.push(act)
+      acts[act]()
+      const said = seed + ': ' + done.slice(-6).join(' ')
+      for (const one of wheels) {
+        const on = pins.filter((it) => it.has === one)
+        assert.ok(on.length < 2, one.name + ' hangs twice, ' + said)
+        assert.ok(!(on.length && w.carried === one), one.name + ' hangs and is carried, ' + said)
+      }
+    }
+    // She lets go of everything and goes, and comes back: each hangs on a pin or lies where it belongs.
+    if (w.carried) acts.drop()
+    acts.away()
+    acts.away()
+    // What the save knows on a pin hangs there as soon as she comes near.
+    for (const it of pins) (beside(it), run('', 30))
+    for (const one of wheels) {
+      assert.ok(!one.gone && land.things.includes(one), one.name + ' is gone, ' + seed)
+      const there = pins.some((it) => it.has === one) || Math.abs(one.x - one.homeX) < 40
+      const placed = !!one.placed || w.awake.includes(one)
+      assert.ok(there || placed, one.name + ' lies at ' + where(one) + ', ' + seed)
+    }
+  }
+})
