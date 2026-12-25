@@ -30,7 +30,9 @@ export default [
   { does: 'secret 19: wind up the animals over the beds and open the wall where the sixth shadow sits down', at: [89, 71], needs: ['item:key'], gives: ['burrows/mobile'] }, // prettier-ignore
   { does: 'secret 20: a door that is only drawn wants ink', at: [17, 53], needs: ['bar', 'item:ink'], gives: ['whitedoor'] }, // prettier-ignore
   { does: 'secret 21: sit on the empty plinth for five seconds', at: [20, 53], needs: ['bar'], gives: ['burrows/plinth'] }, // prettier-ignore
-  { does: 'secret 22: over the shaft with the umbrella while he breathes out, and sit down on the chair there', at: [155, 69], needs: ['gear:umbrella'], gives: ['burrows/chair'] }, // prettier-ignore
+  { does: 'secret 22: over the shaft with the umbrella while he breathes out, and sit down on the chair there', at: [137, 66], needs: ['gear:umbrella'], gives: ['burrows/chair'] }, // prettier-ignore
   { does: 'secret 24: sit beside the molehill on the shelf', at: [124, 9], gives: ['burrows/molehill'] }, // prettier-ignore
   { does: 'the song: sit with the nurse for six seconds without a word', at: [91, 71], gives: ['tape:lullaby'] }, // prettier-ignore
+  { does: 'Room Two opens for six odd things', at: [12, 47], needs: ['bar', 'odd:marsh', 'odd:mines', 'odd:canopy', 'odd:road', 'odd:still', 'odd:seam'], gives: ['six'] }, // prettier-ignore
+  { does: 'the Window Room opens for twelve', at: [8, 53], needs: ['bar', 'odd:marsh', 'odd:mines', 'odd:canopy', 'odd:road', 'odd:still', 'odd:seam', 'odd:edge', 'odd:blank', 'odd:overflow', 'odd:sleeper', 'odd:harbour', 'odd:samehill'], gives: ['twelve'] }, // prettier-ignore
 ]

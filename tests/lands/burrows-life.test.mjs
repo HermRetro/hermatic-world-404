@@ -264,6 +264,17 @@ test('Secret 21: whoever sits on the empty plinth is looked at, and dusted', () 
   assert.ok(said.flat().join().length, 'he says something')
 })
 
+test('Secret 22: his breath carries her umbrella over the shaft, and not while he draws', () => {
+  const over = (gear, moment) => {
+    const game = at(138, 66, { gear })
+    const { breath } = game.land.state
+    game.run('', 1200, () => Math.abs(breath.t - moment) < 0.02)
+    return game.run('right+jump', 700, () => col(game.h) > 152 && row(game.h) < 70.3)
+  }
+  assert.ok([3, 3.4, 4.2].every((moment) => over(['umbrella'], moment)))
+  assert.ok(!over([], 3.4), 'without it she falls')
+})
+
 test('Secret 22: from the chair over there the whole shaft is seen to breathe', () => {
   const game = at(155, 70)
   assert.ok(!has(game, 'burrows/chair'))

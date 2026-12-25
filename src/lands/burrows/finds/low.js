@@ -31,8 +31,8 @@ const ward = [
   at(83, 70, tissue({ id: 'tissue', of: 'mobile', dx: 4 })),
 ]
 
-/** Only while he breathes out does it carry anybody. */
-const warm = (w) => breathOf(w)?.way === -1
+/** Not while he draws, only from then on does it carry anybody. */
+const warm = (w) => breathOf(w)?.way !== 1
 
 const bootRoom = [
   // Secret 15, on the stair that is not there any more.
@@ -51,7 +51,8 @@ const bootRoom = [
   ),
   at(131, 70, footprints({ marks: Array.from({ length: 13 }, (_, n) => [n * 9 + 4, 12 - 9 * n]) })),
   // Secret 22. Whoever sits over there has the whole shaft before her, and sees it breathe.
-  at(141, 78, thermal({ w: 176, h: 190, rise: 96, source: 'none', when: warm, free: true })),
+  // The column reaches under the low rock before the ledge and is as high as the gap there, so she slides through.
+  at(142, 78, thermal({ w: 320, h: 170, rise: 96, source: 'none', when: warm, free: true })),
   at(
     155,
     69,
