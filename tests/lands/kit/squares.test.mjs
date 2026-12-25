@@ -68,17 +68,19 @@ test('there are eight great ones, and each fills its hole but for one corner', (
   }
 })
 
+// Where they lie, as agreed: the middle of each.
+const lies = {
+  overflow: [-1896, 3100],
+  samehill: [-11704, 212],
+  thumbnail: [-8088, -772],
+  seam: [6616, 3772],
+  underside: [2304, 2788],
+  still: [8200, 1390],
+  unfinished: [15592, -1068],
+  deadair: [4480, -3324],
+}
+
 test('every way home ends in its hole, and none is much longer than nine seconds', () => {
-  const lies = {
-    overflow: [-1896, 3100],
-    samehill: [-11704, 212],
-    thumbnail: [-8088, -772],
-    seam: [6616, 3772],
-    underside: [2304, 2788],
-    still: [8200, 1390],
-    unfinished: [15592, -1068],
-    deadair: [4480, -3324],
-  }
   for (const [art, [x, y]] of Object.entries(lies)) {
     const it = { ...big({ art }), x, y: y + 40 }
     const line = lineOf(it, null)
@@ -86,6 +88,29 @@ test('every way home ends in its hole, and none is much longer than nine seconds
     const end = line.at(line.length)
     if (home) assert.ok(Math.abs(end.x - home.x) < 1 && Math.abs(end.y - home.y + 40) < 1, art)
     assert.ok(line.length / speed < 9.5, art + ' ' + line.length / speed)
+  }
+})
+
+test('each of the eight flies its real way over the old road and sets her down on the ground', () => {
+  for (const [art, [x, y]] of Object.entries(lies)) {
+    const { w, h, run } = open('road', { x: 300, y: 200 })
+    const it = w.add(w.lands.get('road'), { ...big({ art }), x, y: y + 50 })
+    run('', 2)
+    Object.assign(h, { x: x - 45, y: y + 40, vy: 0 })
+    it.kind.use(it, w, h)
+    let ticks = 0
+    assert.ok(
+      run('', 1500, () => (ticks++, it.done)),
+      art + ' arrives',
+    )
+    assert.ok(ticks / 120 < 11, art + ' takes ' + ticks / 120)
+    assert.ok(
+      run('', 400, () => !h.ride),
+      art,
+    )
+    run('', 60)
+    assert.ok(h.ground && Math.abs(h.x - it.x) < 140, art + ' sets her down at ' + h.x + ',' + h.y)
+    assert.ok(w.found.has('road/home-' + art) || w.on(w.lands.get('road'), 'road/home-' + art), art)
   }
 })
 

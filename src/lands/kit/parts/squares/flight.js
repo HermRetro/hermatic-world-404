@@ -7,7 +7,7 @@ import { footAt, surfaceFrom, track } from '../rides/path.js'
 const R = Math.round
 const half = 40
 const amongRooms = 620
-const push = 1500
+const push = 2400
 const brake = 1300
 /** From here she sees the end of the way, and here it waits when the land below has not arrived. */
 export const lastBit = 600

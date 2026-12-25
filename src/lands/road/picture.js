@@ -1,7 +1,8 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, rose, peach, cream } from '../../art/brush.js'
 import { gridOf } from '../kit/parts/squares/faces.js'
-import { paintLarge, paintSmall, large, small } from './painting.js'
+import { paintLarge, large } from './painting.js'
+import { paintSmall, small } from './painting-small.js'
 
 // The picture in the cabin. It is made of all sixty-four loose squares: one that is home has its part
 // painted, one she has only had is a chalk line, and of the rest there is nothing but wall.

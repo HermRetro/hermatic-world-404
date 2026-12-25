@@ -1,14 +1,12 @@
 import { peach, cream } from '../../art/brush.js'
 import { speck } from '../kit/paint/raster.js'
+import { people, person } from './painting-people.js'
 
 // This shore in the evening, as somebody saw it who sat at the fire: the lake, the bridge, the cabin with
 // its lamp lit, and on the bank everybody who is met on the way, with a gap in the middle as wide as a girl.
 const R = Math.round
 const S = Math.sin
 export const large = 192
-export const small = 48
-
-// ---- the large one ----
 
 const sky = [
   '#23244b',
@@ -303,99 +301,6 @@ function bank({ d }) {
   }
 }
 
-// Seen from the fire: backs, mostly, and the light on them. `x` is the middle, `tall` from foot to hair.
-const people = [
-  { x: 9, y: 166, tall: 27, coat: '#5d6fa4', hair: '#fce2bb', hat: 'wide' },
-  { x: 19, y: 172, tall: 21, coat: '#a5524f', hair: '#a5524f', hat: 'lamp' },
-  { x: 28, y: 165, tall: 29, coat: '#3f5a6b', hair: '#52405e', has: 'pole' },
-  { x: 37, y: 173, tall: 23, coat: '#c9a45a', hair: '#fce2bb', hat: 'veil' },
-  { x: 47, y: 167, tall: 25, coat: '#704a78', hair: '#dc7145' },
-  { x: 55, y: 175, tall: 17, coat: '#d2854d', hair: '#f3bd6b', has: 'net' },
-  { x: 63, y: 168, tall: 28, coat: '#2f6b6a', hair: '#fce2bb', hat: 'high' },
-  { x: 73, y: 173, tall: 24, coat: '#8a4a5a', hair: '#52405e', hat: 'scarf' },
-  { x: 82, y: 167, tall: 22, coat: '#6b7a4a', hair: '#f3bd6b' },
-  { x: 111, y: 168, tall: 26, coat: '#b5604a', hair: '#fce2bb', hat: 'cap' },
-  { x: 120, y: 174, tall: 20, coat: '#4a5a8a', hair: '#dc7145', hat: 'post', has: 'bag' },
-  { x: 129, y: 167, tall: 30, coat: '#5b4a68', hair: '#52405e' },
-  { x: 138, y: 173, tall: 24, coat: '#2f7f97', hair: '#a5524f', hat: 'round' },
-  { x: 146, y: 173, tall: 24, coat: '#a8664e', hair: '#ac8a8a' },
-  { x: 156, y: 166, tall: 27, coat: '#e0a85a', hair: '#52405e', hat: 'wide' },
-  { x: 165, y: 172, tall: 22, coat: '#7b4a62', hair: '#f3bd6b', hat: 'scarf' },
-  { x: 174, y: 167, tall: 28, coat: '#46618a', hair: '#fce2bb', has: 'pole' },
-  { x: 184, y: 173, tall: 23, coat: '#a45658', hair: '#863d49', hat: 'round' },
-]
-
-function hatOf({ d }, hat, x, top) {
-  if (hat === 'wide') {
-    d('#8a5a3c', x - 5, top + 1, 11, 1)
-    d('#c08a50', x - 2, top - 1, 5, 2)
-  } else if (hat === 'lamp') {
-    d('#c9a45a', x - 3, top - 1, 7, 3)
-    d(cream, x + 3, top, 2, 2)
-  } else if (hat === 'veil') {
-    d('#e6cf9a', x - 5, top, 11, 1)
-    d('#e6cf9a', x - 3, top - 1, 7, 1)
-    d('#cbb086', x - 4, top + 1, 9, 6)
-  } else if (hat === 'high') {
-    d('#23244b', x - 4, top + 1, 9, 1)
-    d('#33375f', x - 2, top - 4, 5, 5)
-    d('#c0705a', x - 2, top, 5, 1)
-  } else if (hat === 'cap') {
-    d('#6b7a4a', x - 3, top - 1, 7, 3)
-    d('#8f9a5a', x - 3, top - 1, 5, 1)
-  } else if (hat === 'post') {
-    d('#33375f', x - 3, top - 1, 7, 3)
-    d(peach, x - 3, top + 1, 7, 1)
-  } else if (hat === 'round') {
-    d('#d8a06a', x - 3, top - 1, 7, 2)
-    d('#d8a06a', x - 2, top - 2, 5, 1)
-  }
-}
-
-function person(b, one) {
-  const { d, line } = b
-  const { x, y, tall, coat, hair, hat, has } = one
-  const top = y - tall
-  const neck = top + 7
-  const low = y - 5
-  // A dark edge first, so that nobody is lost in his neighbour.
-  d('#2b2140', x - 4, top + 1, 9, 7)
-  d('#2b2140', x - 5, neck, 11, low - neck + 1)
-  d('#2b2140', x - 4, low, 9, 6)
-  // Long shadows run away from the fire.
-  d('#4b3350', x - 4, y, 9, 1)
-  d(coat, x - 4, neck + 1, 9, low - neck - 1)
-  d(coat, x - 3, neck, 7, 1)
-  d('#2b2140', x, low - 4, 1, 4)
-  d('#33284c', x - 3, low, 3, 5)
-  d('#33284c', x + 1, low, 3, 5)
-  // The side towards the fire is warm.
-  const side = x < 96 ? 1 : -1
-  d('#ffb870', x + 4 * side, neck + 1, 1, low - neck - 1)
-  d(coat, x + 3 * side, neck + 1, 1, low - neck - 1)
-  d(hair, x - 3, top + 1, 7, 6)
-  d(hair, x - 2, top, 5, 1)
-  d('#ffd9a0', x + 3 * side, top + 2, 1, 4)
-  hatOf(b, hat, x, top)
-  if (hat === 'scarf') {
-    d('#dc7145', x - 4, neck - 1, 9, 2)
-    d('#dc7145', x - 3 * side, neck + 1, 2, 7)
-  }
-  if (has === 'pole') line('#c08a50', x - 6 * side, y, x - 6 * side, top - 6)
-  if (has === 'net') {
-    line('#c08a50', x + 6 * side, y - 1, x + 6 * side, top - 6)
-    d('#e6cf9a', x + 6 * side - 2, top - 10, 5, 1)
-    d('#e6cf9a', x + 6 * side - 2, top - 10, 1, 5)
-    d('#e6cf9a', x + 6 * side + 2, top - 10, 1, 5)
-  }
-  if (has === 'bag') {
-    line('#6d3945', x - 3, neck + 1, x + 4, low - 5)
-    d('#6d3945', x + 2, low - 6, 6, 6)
-    d('#a8664e', x + 2, low - 6, 6, 2)
-    d(cream, x + 4, low - 8, 3, 2)
-  }
-}
-
 function fire({ d, disk }) {
   for (const [r, tone] of /** @type {[number, string][]} */ ([
     [27.4, '#d9803f'],
@@ -435,109 +340,4 @@ export function paintLarge(b) {
   bank(b)
   for (const one of [...people].sort((a, z) => a.y - z.y)) person(b, one)
   fire(b)
-}
-
-// ---- the small one ----
-
-/** The same as it hangs on the wall, 48 by 48: not made smaller but painted again. */
-export function paintSmall({ d }) {
-  for (const [i, tone] of [
-    '#23244b',
-    '#30305c',
-    '#4a3b69',
-    '#6d4a70',
-    '#965a72',
-    '#bd6c6c',
-    '#e58f64',
-    '#ffc27a',
-  ].entries())
-    d(tone, 0, i * 3, 48, 48)
-  for (const [x, y] of [
-    [4, 2],
-    [15, 1],
-    [25, 3],
-    [34, 1],
-    [19, 7],
-    [30, 6],
-    [11, 6],
-  ])
-    d(cream, x, y)
-  d(cream, 40, 2, 2, 4)
-  d(cream, 39, 3, 1, 2)
-  d('#c97a78', 14, 11, 12, 1)
-  d('#7d5278', 16, 10, 9, 1)
-  d('#ec9c74', 28, 14, 10, 1)
-  d('#ffbc80', 8, 16, 9, 1)
-  // Hills, the sun, the lake.
-  d('#fff3bb', 23, 21, 5, 3)
-  d('#ffdc94', 24, 20, 3, 1)
-  for (let x = 0; x < 48; x++) {
-    const y = 22 - R(2.4 * Math.exp(-(((x - 17) / 6) ** 2)) + Math.exp(-(((x - 33) / 4) ** 2)))
-    d(Math.abs(x - 25) < 3 ? '#bd6c6c' : '#7a4f70', x, Math.abs(x - 25) < 3 ? 23 : y, 1, 4)
-  }
-  d('#4a3b60', 17, 17, 1, 3)
-  d('#4a3b60', 16, 17, 3, 1)
-  d('#4a3b60', 31, 18, 1, 3)
-  d(peach, 31, 18)
-  for (const [i, tone] of ['#dd8564', '#b0686e', '#6d4a74', '#3d3d6b', '#28335f'].entries())
-    d(tone, 0, 24 + i * 2, 48, 24)
-  for (let y = 24; y < 36; y++)
-    if (y % 2 === 0 || y < 27) d(y < 29 ? '#ffdc94' : '#f3a765', 24 - (y % 3), y, 3, 1)
-  // Pines, and the cabin with its lamp.
-  for (const [x, top, foot, wide] of [
-    [1, 9, 36, 3],
-    [5, 15, 35, 3],
-    [9, 22, 35, 2],
-    [47, 14, 30, 2],
-    [34, 21, 31, 2],
-  ])
-    for (let y = top; y < foot; y++) {
-      const half = R(((y - top) / (foot - top)) * wide + ((y - top) % 3) * 0.4)
-      d('#2a2546', x - half, y, 2 * half + 1, 1)
-    }
-  d('#2c2a4a', 32, 30, 16, 8)
-  d('#8a5a5c', 34, 30, 14, 1)
-  d('#5d3a4c', 37, 22, 10, 8)
-  for (let j = 0; j < 5; j++) d(j ? '#7b4350' : '#c0705a', 40 - j, 17 + j, 4 + 2 * j, 1)
-  d('#8b4f50', 44, 15, 2, 4)
-  for (const [x, y] of [
-    [45, 13],
-    [44, 12],
-    [44, 10],
-    [45, 9],
-    [44, 7],
-  ])
-    d('#8b6684', x, y, 1, 1)
-  d('#ffb45c', 38, 24, 3, 3)
-  d('#ffe2a0', 38, 24, 2, 2)
-  d('#ffb45c', 44, 24, 2, 3)
-  d('#dc7145', 42, 25, 1, 5)
-  // The bridge.
-  for (let x = 7; x < 36; x++) {
-    const y = 30 + R(S(((x - 7) / 28) * Math.PI))
-    d('#3a2a45', x, y, 1, 1)
-    d('#dc8a5c', x, y - 1, 1, 1)
-    if (x % 5 === 2) d('#3a2a45', x, y - 3, 1, 6)
-    if (x % 10 === 2) d('#ffe2a0', x, y - 4, 1, 1)
-  }
-  // The bank, and everybody on it.
-  for (let x = 0; x < 48; x++) {
-    const near = Math.abs(x - 24)
-    d('#6a4050', x, 36, 1, 12)
-    d(near < 15 ? '#bf7161' : '#8a5060', x, 36, 1, 1)
-    d('#96553f', x, 42 + (near >> 3), 1, 6)
-    d('#c9743f', x, 45 + (near >> 3), 1, 6)
-  }
-  for (const [i, { x, tall, coat, hair }] of people.entries()) {
-    const u = R(x / 4.2) + (x > 96 ? 1 : 0)
-    const foot = 42 + (i % 2)
-    const high = R(tall / 4.6)
-    d('#2b2140', u, foot, 1, 1)
-    d(coat, u, foot - high + 1, 1, high - 1)
-    d(hair, u, foot - high, 1, 1)
-  }
-  d('#f0a04c', 21, 46, 7, 2)
-  d('#e5653f', 23, 43, 3, 4)
-  d('#ffb45c', 23, 44, 2, 3)
-  d('#fff3bb', 24, 45, 1, 2)
 }
