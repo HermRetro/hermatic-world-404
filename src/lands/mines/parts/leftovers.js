@@ -107,7 +107,10 @@ export const barrow = piece(56, 30, (b) => {
   const { d, line } = b
   line(ink, 2, 11, 40, 19, 5)
   line(wood.face, 2, 11, 40, 19, 3)
-  for (const x of [15, 19]) line(ink, x, 17, x - 3, 29, 3)
+  for (const x of [15, 19]) {
+    line(ink, x, 17, x - 3, 29, 4)
+    line(wood.light, x, 17, x - 3, 28, 2)
+  }
   for (let n = 0; n < 5; n++) lump(b, 17 + n * 6, 10 + (n % 2), 4 + (n % 3), n === 3 ? rose : violet)
   for (let n = 0; n < 12; n++) {
     d(ink, 12 + n, 8 + n, 32 - n * 1.2, 1)

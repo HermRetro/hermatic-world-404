@@ -109,7 +109,7 @@ const kind = {
         y: it.y,
         w: 16,
         h: 20,
-        keen: 30,
+        keen: 62,
         free: true,
       }),
     )

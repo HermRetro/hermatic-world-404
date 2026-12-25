@@ -71,13 +71,35 @@ function roof(b, s, k) {
   }
 }
 
-const boards = fittings({
+const timber = {
   plank: ['#8a4650', '#6d3945', '#472a3c'],
   rim: '#ffcc87',
   cord: '#a9a2c0',
   prop: ['#472a3c', '#9f514b'],
-  arms: 4,
-})
+}
+// Short boards lean on the wall beside them with one long strut, if there is still wall where its foot comes to
+// stand. Where it breaks off before that they hang on ropes or stand on a post.
+const arms = 4
+const [leaning, slung] = [fittings({ ...timber, arms }), fittings(timber)]
+const foot = (long) => Math.floor((6 + long * 7) / 16)
+function leans(s, k) {
+  const end = (way) => {
+    let n = 0
+    while (n <= arms && s.is(way * (n + 1), 0, k.ledge)) n++
+    return n
+  }
+  const [left, right] = [end(-1), end(1)]
+  const long = left + right + 1
+  if (long > arms) return false
+  return [-left - 1, right + 1].every((u) => s.open(u, 0) || !s.open(u, foot(long)))
+}
+// Where the wall ends right under them they are let into it, for a bracket would end in the air.
+const letIn = (s, k) =>
+  Object.assign(Object.create(s), {
+    is: (u, v, bit) => s.is(u, v, bit) || (bit === k.ledge && !v && !s.open(u, 0) && s.open(u, 1)),
+  })
+const boards = (b, s, k) => (leans(s, k) ? leaning(b, s, k) : slung(b, letIn(s, k), k))
+Object.assign(boards, { along: leaning.along, across: leaning.across })
 
 export const passes = [
   // The window of the cabin has a frame.

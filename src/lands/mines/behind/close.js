@@ -8,26 +8,27 @@ const S = Math.sin
 const [dark, edge, rim] = ['#060916', '#1c2040', '#3f4068']
 
 // Two chains with a hook, and a chain that only goes by. They belong to the hoist somebody once used here.
-const tackle = once(26, 190, ({ d, disk }) => {
-  for (let y = 0; y < 138; y += 9) {
+const links = 40 * 9
+const tackle = once(26, links + 52, ({ d, disk }) => {
+  for (let y = 0; y < links; y += 9) {
     d(dark, 10, y, 6, 7)
     d(edge, 12, y + 2, 2, 3)
     d(dark, 12, y + 7, 2, 2)
     d(rim, 10, y + 1, 1, 4)
   }
-  disk(dark, 13, 142, 9)
-  disk(edge, 13, 142, 5)
-  disk(dark, 13, 142, 3)
+  disk(dark, 13, links + 4, 9)
+  disk(edge, 13, links + 4, 5)
+  disk(dark, 13, links + 4, 3)
   for (let n = 0; n < 40; n++) {
     const a = -1.5 + n * 0.1
-    const [x, y] = [13 + 9 * Math.cos(a), 166 + 11 * S(a)]
+    const [x, y] = [13 + 9 * Math.cos(a), links + 28 + 11 * S(a)]
     d(dark, x - 2, y - 2, 5, 5)
     if (n < 22) d(rim, x - 2, y - 2)
   }
-  d(dark, 11, 148, 5, 9)
+  d(dark, 11, links + 10, 5, 9)
 })
-/** Hangs before the hall, always there, `x` in the world. It answers what sounds by swinging. */
-export const hook = ({ long = 0, ...options }) => ({
+/** Hangs before the hall, always there, its tip at `x` and `y` in the world. It answers what sounds by swinging. */
+export const hook = (options) => ({
   act: {
     name: 'hook',
     start: (it) => (it.swung = -9),
@@ -39,10 +40,11 @@ export const hook = ({ long = 0, ...options }) => ({
       const more = past < 4 ? S(past * 3) * 5 * (1 - past / 4) : 0
       const sway = s.w.reduced ? 0 : S(s.t * 0.6 + it.homeX) * 1.5 + more
       const image = tackle()
-      // It hangs from somewhere over the picture, and its hook never comes down to where she is.
-      const top = s.top - 108 + long
-      for (let y = 0; y < 190; y += 10)
-        ctx.drawImage(image, 0, y, 26, 10, R(it.x - 13 + (sway * y) / 190), top + y, 26, 10)
+      // Its chain goes up out of the picture from wherever one sees it, and from the lower hall one does not.
+      const long = image.height
+      const top = R(it.y) - long
+      for (let y = 0; y < long; y += 10)
+        ctx.drawImage(image, 0, y, 26, 10, R(it.x - 13 + (sway * y) / long), top + y, 26, 10)
     },
   },
   ...options,

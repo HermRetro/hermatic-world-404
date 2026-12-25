@@ -8,7 +8,8 @@ import { along, later, slowing, spin } from './ways.js'
 // The adit, the two balconies and the Points.
 export const middle = [
   // The West Adit
-  at(9, 35, blackboard({ id: 'slate', text: signs.oldMouth, width: 84, dx: 4 })),
+  // Beside the face, not before it.
+  at(12, 35, blackboard({ id: 'slate', text: signs.oldMouth, width: 118, dx: 6 })),
   at(
     18,
     35,

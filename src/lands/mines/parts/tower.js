@@ -16,15 +16,13 @@ export const tower = ({ tall, ...more }) => ({
     layer: -5,
     paint(b, w, h) {
       for (const x of [11, w - 11]) beam(b, x, 0, h, 9, wood)
-      // Struts to the outside, so that the middle stays free.
+      // Bands of iron where two timbers meet.
       for (let y = 40; y < h - 30; y += 96)
-        for (const [x, way] of [
-          [11, 1],
-          [w - 11, -1],
-        ]) {
-          b.line(ink, x + way * 3, y + 24, x + way * 24, y, 6)
-          b.line(wood.face, x + way * 3, y + 24, x + way * 24, y, 4)
-          b.line(wood.light, x + way * 3, y + 23, x + way * 24, y - 1, 1)
+        for (const x of [11, w - 11]) {
+          b.d(ink, x - 6, y, 13, 7)
+          b.d('#3a3656', x - 5, y + 1, 11, 5)
+          b.d('#605878', x - 5, y + 1, 11, 1)
+          for (const u of [-3, 3]) b.d('#a9a2c0', x + u, y + 3)
         }
       for (const y of [h - 14]) {
         b.d(ink, 0, y, w, 9)

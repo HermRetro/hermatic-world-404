@@ -97,14 +97,17 @@ const pipes = (x, y, gap) => {
 }
 
 // How high the water has stood, one line under the other, each with its crust.
+const [surface, shore] = [1284 + 46 * 16, 5040 + 151 * 16]
 const tides = (x, y, gap) => {
   const line = y + 5 * drift(x * 0.013, 3, 36) + 2 * drift(x * 0.09, 5, 37)
   const n = Math.floor(line / 17)
   const v = line - n * 17
   const long = drift(x * 0.02, n * 9, 38)
   if (gap < 4 || v > 3 || long < 0.34) return null
-  if (v < 1) return long > 0.6 ? '#4d8f96' : '#2f5f73'
-  return speck(x, n, 39) < 0.35 ? '#27465f' : null
+  // Over the water its marks have dried.
+  const dry = y < surface || x > shore
+  if (v < 1) return dry ? '#4a3d4e' : long > 0.6 ? '#4d8f96' : '#2f5f73'
+  return speck(x, n, 39) < 0.35 ? (dry ? '#372f45' : '#27465f') : null
 }
 
 // Stone that has run down in curtains, fold behind fold.

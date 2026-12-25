@@ -119,12 +119,12 @@ export const materials = {
   // Felt moss, as thick as a mattress. No ring has ever got into it.
   5: earth({
     floor: ['#9cc4a4', '#6f9a86', '#4b776a', '#35605a', '#28494a', '#1f3a3a'],
-    floorDepths: [3, 8, 15, 24, 35, 48],
+    floorDepths: [3, 8, 15, 22, 30, 38],
     roof: ['#4b776a', '#2f5550', '#1f3a3a', '#16282f'],
     roofDepths: [5, 13, 24, 38],
     side: ['#6f9a86', '#35605a', '#1f3a3a', '#16282f'],
     sideDepths: [4, 12, 24, 38],
-    deep: '#101c28',
+    deep,
     joint: '#28494a',
     every: 6,
     fleck: '#d5f2dc',

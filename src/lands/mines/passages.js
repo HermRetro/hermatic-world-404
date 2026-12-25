@@ -70,12 +70,17 @@ const sung = [
   ),
   at(67, 17, leaf({ id: 'leaf-hoist-17', side: -1, wide: 3 })),
   // Over the shoulders of the heart to the east balcony.
-  at(96, 41, leaf({ id: 'leaf-heart-41', side: 1 })),
-  at(96, 38, leaf({ id: 'leaf-heart-38', side: 1 })),
-  at(98, 34, leaf({ id: 'leaf-heart-34', side: 1 })),
-  at(100, 30, leaf({ id: 'leaf-heart-30', side: 1 })),
-  at(106, 30, leaf({ id: 'leaf-heart-31', side: -1 })),
-  at(108, 34, leaf({ id: 'leaf-heart-35', side: -1 })),
+  // They grow out of its faces, so they are painted before it. Only the lowest stays behind the stone.
+  ...[
+    [96, 41, 1, -4],
+    [96, 38, 1],
+    [98, 34, 1],
+    [100, 30, 1],
+    [106, 30, -1],
+    [108, 34, -1],
+  ].map(([col, row, side, layer = -2]) =>
+    at(col, row, leaf({ id: `leaf-heart-${col}-${row}`, side, layer })),
+  ),
   // Down through its root.
   at(104, 47, leaf({ id: 'leaf-root-47', side: 1, buried: true })),
   at(104, 50, leaf({ id: 'leaf-root-50', side: 0, hangs: 14 })),

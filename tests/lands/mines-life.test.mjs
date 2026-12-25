@@ -14,7 +14,7 @@ test('The square under the needles comes to whoever sits, and rolls into its pla
   until(game, () => has(game, 'home:mines-1'), 12, 'down')
   assert.ok(has(game, 'square:mines-1'))
   assert.ok(has(game, 'home:mines-1'))
-  assert.equal(game.thing('hole:mines-1')?.filled ?? 'mines-1', 'mines-1')
+  assert.equal(game.thing('hole-mines-1').filled, 'mines-1')
 })
 
 test('The square of the Deaf Room wants a longer rest than others and lights the lamp over the hall', () => {

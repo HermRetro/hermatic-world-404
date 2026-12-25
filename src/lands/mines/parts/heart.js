@@ -67,6 +67,9 @@ function hollow(b, open) {
       for (let k = -high; k < high; k++)
         d(tone, u(98), v(43) - 8 + k + n, R(deep * Math.sqrt(1 - (k / high) ** 2)), 1)
     }
+    // The floor of the hollow, which carries her as far as it goes in.
+    d('#41306e', u(98), v(44), 4 * size, 4)
+    d('#b58bdc', u(98), v(44), 4 * size, 1)
     return
   }
   // Inside, every face throws the light on to the next one: warm where she sits, violet down in the root.

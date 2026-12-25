@@ -150,8 +150,8 @@ export const behind = {
     }),
   ],
   front: [
-    hook({ x: spot(52, 0).x, rooms: open }),
-    hook({ x: spot(94, 0).x, long: -26, rooms: open }),
+    hook({ ...spot(52, 22), rooms: hall.slice(1, 3) }),
+    hook({ ...spot(94, 21), rooms: hall.slice(1, 3) }),
     caveCricket({ id: 'cricket', depth: -0.5 }),
   ],
 }
