@@ -399,3 +399,32 @@ test('The rooms of the creatures lead into each other', () => {
     assert.ok('#='.includes(a[floor + 1][39]) && '#='.includes(b[floor + 1][0]), 'level at ' + n)
   }
 })
+
+test('She can walk, swim and climb from the goat to the cave of the bats, and back', () => {
+  const { h, run } = open(home, { x: home.at[0] + 640 * 2 - 100, y: home.at[1] + 288 })
+  const over = (keys, there) => {
+    for (let n = 0; n < 120 && !there(); n++) run(n % 2 ? keys : keys + '+jump', 30, there)
+    return there()
+  }
+  assert.ok(
+    over('right', () => h.x > home.at[0] + 640 * 3 + 120 && !!h.ground),
+    'there: ' + h.x,
+  )
+  assert.ok(
+    over('left', () => h.x < home.at[0] + 640 * 2 - 120 && !!h.ground),
+    'and back: ' + h.x,
+  )
+})
+
+test('With reduced motion a flock still comes, sits and leaves', () => {
+  const { w, run, thing } = den(flat('#...................f..................#'), {
+    f: flock({ id: 'birds', goal: [0, 0], n: 5, near: 500 }),
+  })
+  w.reduced = true
+  run('', 10 * second)
+  const birds = thing('birds')
+  assert.equal(seated(birds), 5)
+  w.call('thud', birds.x, birds.y, null)
+  run('', second)
+  assert.equal(seated(birds), 0)
+})

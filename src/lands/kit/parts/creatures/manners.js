@@ -97,7 +97,8 @@ export const blinks = (it, t, every) => it.awe <= 0 && (it.dreams || blinking(it
 
 /**
  * Lets every animal within `range` of a place fall silent and look there for some seconds: call it just
- * before something very large passes behind the picture. `w.call('hush', x, y)` does the same with a ring.
+ * before something very large passes behind the picture. It is for ears only
+ * and makes no sound of its own.
  */
 export function hush(w, { x, y, range = 900, seconds = 6 }) {
   for (const it of w.awake)
