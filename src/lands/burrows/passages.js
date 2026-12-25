@@ -65,8 +65,6 @@ const roots = [
 ]
 
 const shut = [
-  // The stout rabbit has got stuck here.
-  at(38, 14, stopper({ when: 'stout', wide: 2, tall: 2, look: 'fur' })),
   at(4, 14, stopper({ when: 'fogdoor', look: 'stone' })),
   at(4, 31, stopper({ when: 'sock', look: 'boards' })),
   at(35, 43, gate({ when: 'bar', style: 'wood' })),

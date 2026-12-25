@@ -220,3 +220,65 @@ test('Left standing, the tub goes up without her and comes down when she pulls',
     'and up with her',
   )
 })
+
+/** As after loading: everything begins anew with what has been kept. */
+const again = ({ w, land }) => w.restore([...w.found], { burrows: structuredClone(land.kept) })
+
+const stoutOut = (game) => {
+  const who = game.thing('stout')
+  assert.ok(game.w.on(game.land, 'stout'), 'free')
+  assert.ok(col(who) > 41, 'thrown to ' + col(who))
+  // He goes to live in the daylight, and she can walk after him.
+  assert.ok(
+    game.run('', 4000, () => col(who) < 34.5),
+    'he is at ' + col(who),
+  )
+  for (const one of game.land.things) if (one.what === 'stone' && row(one) > 14) one.gone = true
+  game.run('left', 200, () => col(game.h) < 41)
+  game.run('left+down', 900, () => col(game.h) < 33)
+  assert.ok(col(game.h) < 34, 'she is at ' + col(game.h))
+}
+
+test('Pushed he stays where he is, fed he gets no thinner, and a stone out of the light sets him free', () => {
+  const game = at(48, 15)
+  const he = game.land.things.find((it) => it.who === 'stout')
+  game.run('left', 400)
+  assert.ok(col(game.h) > 39.5 && !game.w.on(game.land, 'stout'), 'pushed to ' + col(game.h))
+  game.run('right', 120)
+  // Through the mouth that leads down to the street comes nothing that would move him.
+  const bread = put(game, loaf(), 72, 10)
+  assert.ok(
+    game.run('', 1500, () => he.fat === 1),
+    'eats it',
+  )
+  const first = put(game, stone(), 72, 10)
+  game.run('', 700)
+  assert.ok(!first.gone && !game.w.on(game.land, 'stout'))
+  assert.ok(!game.land.things.includes(bread) || !bread.gone)
+  // Light things out of the other one do not either.
+  const lamp = put(game, seed({ sort: 'bean' }), 77, 10)
+  game.run('', 900)
+  assert.ok(lamp && !game.w.on(game.land, 'stout'))
+  put(game, stone(), 77, 10)
+  assert.ok(
+    game.run('', 900, () => game.w.on(game.land, 'stout')),
+    'pops',
+  )
+  game.run('', 120)
+  stoutOut(game)
+})
+
+test('Whoever comes from the light finds the soles of his feet', () => {
+  const game = at(35, 15)
+  game.run('right', 100)
+  game.run('use', 2)
+  const who = game.thing('stout')
+  assert.ok(game.run('', 400, () => game.w.on(game.land, 'stout') && col(who) > 42))
+  game.run('', 60)
+  game.run('right+down', 900, () => col(game.h) > 42)
+  assert.ok(col(game.h) > 42, 'through')
+  // Set out anew he is where he lives now, and the way is open.
+  again(game)
+  game.run('', 60)
+  assert.ok(col(who) < 36 && !game.w.boxes.some((it) => it.thing.who === 'stout'))
+})
