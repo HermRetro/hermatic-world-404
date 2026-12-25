@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { plot } from '../../kit/parts/loads/pictures.js'
-import { upended } from '../../kit/parts/loads/side.js'
+import { upended } from '../../kit/paint/upended.js'
 import { size } from '../../kit/tiles.js'
 
 // Two ducks on one pond, one on either side of it. They quack in turns, and each believes it hears itself. Whoever

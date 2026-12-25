@@ -1,6 +1,7 @@
 import { cream } from '../../../art/brush.js'
-import { sense, stature } from '../../kit/body.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { sense } from '../../kit/sense.js'
+import { stature } from '../../kit/body.js'
+import { ring } from '../../kit/ring.js'
 import { holderOf, load } from '../../kit/parts/loads/load.js'
 import { somersault } from '../../kit/parts/water/sides.js'
 

@@ -1,7 +1,7 @@
 import { size } from '../../kit/tiles.js'
 import { pose } from '../../kit/parts/creatures/art.js'
 import { hasty, startling } from '../../kit/parts/creatures/being.js'
-import { upended } from '../../kit/parts/loads/side.js'
+import { upended } from '../../kit/paint/upended.js'
 
 // Small birds that sit on whatever is the ground, on a ceiling with their heads down. Frightened they fall out of
 // their row, fly a round, and land again one after the other, as if that were the usual way to land.

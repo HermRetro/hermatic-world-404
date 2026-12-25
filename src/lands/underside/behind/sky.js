@@ -1,5 +1,6 @@
 import { speck } from '../../kit/paint/raster.js'
-import { smooth, toward } from '../../kit/behind/marks.js'
+import { smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { alongOf, behindOf, seen, sound } from '../../kit/behind/stage.js'
 import { size } from '../../kit/tiles.js'
 import { covered, homes } from '../look/peaks.js'

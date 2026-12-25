@@ -1,5 +1,5 @@
 import { still } from '../../kit/paint/decor.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { penOf } from '../look/pair.js'
 
 // Small things that answer E and are good for nothing else. Every one of them is drawn from its foot upwards and

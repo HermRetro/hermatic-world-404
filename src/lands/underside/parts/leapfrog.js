@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { upended } from '../../kit/parts/loads/side.js'
+import { upended } from '../../kit/paint/upended.js'
 import { plot } from '../../kit/parts/loads/pictures.js'
 import { size } from '../../kit/tiles.js'
 

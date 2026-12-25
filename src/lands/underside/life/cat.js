@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { size } from '../../kit/tiles.js'
-import { upended } from '../../kit/parts/loads/side.js'
+import { upended } from '../../kit/paint/upended.js'
 
 // The cat takes no notice of any of this. It goes along the floor, up the wall and along the ceiling at one and the
 // same pace, and lies down on whichever clock it likes. Water does not turn it over. It only looks.

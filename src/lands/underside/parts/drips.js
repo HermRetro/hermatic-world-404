@@ -1,5 +1,5 @@
 import { cream } from '../../../art/brush.js'
-import { sense } from '../../kit/body.js'
+import { sense } from '../../kit/sense.js'
 
 // Whoever comes out of the shower drips for a while, and what drips off her falls the way she would.
 const long = 2

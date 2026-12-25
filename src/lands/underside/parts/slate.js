@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
 import { collect, drawn, has, register } from '../../kit/text/pages.js'
-import { upended } from '../../kit/parts/loads/side.js'
+import { upended } from '../../kit/paint/upended.js'
 import { beckon } from '../../kit/parts/notes/shared.js'
 import drawings from '../drawings.js'
 import { papers } from '../texts.js'

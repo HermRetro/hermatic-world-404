@@ -1,6 +1,7 @@
 import { cream } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
-import { heightOf, sense } from '../../kit/body.js'
+import { heightOf } from '../../kit/body.js'
+import { sense } from '../../kit/sense.js'
 import { middleOf } from '../../kit/parts/water/sides.js'
 import { holds } from '../../kit/world/water.js'
 import { whole } from './whole.js'

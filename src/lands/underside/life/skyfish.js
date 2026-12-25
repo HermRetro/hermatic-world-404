@@ -1,6 +1,6 @@
 import { size } from '../../kit/tiles.js'
 import { pose } from '../../kit/parts/creatures/art.js'
-import { upended } from '../../kit/parts/loads/side.js'
+import { upended } from '../../kit/paint/upended.js'
 
 // Fish swim in the air of this land as in water, half of them the one way up and half the other. They have a place
 // where they go round, part for whoever falls through them, go along with her for a while, and circle whoever sits.

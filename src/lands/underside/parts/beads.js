@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { sense } from '../../kit/body.js'
+import { sense } from '../../kit/sense.js'
 
 // What hung there before there was a waterfall: a doorway with strings of beads in it, for a draught that came
 // from the lake. On the old page water is only water, and this is not even water.

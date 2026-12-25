@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { size } from '../../kit/tiles.js'
 import { plot } from '../../kit/parts/loads/pictures.js'
-import { upended } from '../../kit/parts/loads/side.js'
+import { upended } from '../../kit/paint/upended.js'
 import { brass, cream, glass, rose } from './tones.js'
 
 // Four crabs with towels, who know how the shower works. In on its right half they fall up to the ceiling, there

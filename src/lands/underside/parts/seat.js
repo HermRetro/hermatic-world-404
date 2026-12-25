@@ -1,4 +1,4 @@
-import { sense } from '../../kit/body.js'
+import { sense } from '../../kit/sense.js'
 import { standing, stood } from './trinket.js'
 
 // Benches and chairs one can sit on, on either side of a room. Any key but E lets her get up again.

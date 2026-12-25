@@ -1,6 +1,6 @@
 import { tones } from '../../kit/paint/oldpage.js'
 import { pose } from '../../kit/parts/creatures/art.js'
-import { upended } from '../../kit/parts/loads/side.js'
+import { upended } from '../../kit/paint/upended.js'
 import { trinket } from '../parts/trinket.js'
 import { talks } from '../texts.js'
 

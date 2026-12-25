@@ -1,4 +1,4 @@
-import { letterFor, person } from '../kit/parts/people.js'
+import { letterFor, person } from '../kit/parts/folk/person.js'
 import { murmurs, people } from './texts.js'
 
 // Ren is on his shelf looking for a door until somebody rings it. Then he stands in the middle of the Swing for a

@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { trinket } from '../parts/trinket.js'
 import { there } from './plughole.js'
 import { brass, cream, glass, plum } from './tones.js'

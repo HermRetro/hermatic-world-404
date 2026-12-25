@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import { peachAt } from '../waters.js'
 
 // The Long Dive: from the Eye at the bottom of the waterworks straight down through the rock. Where the two

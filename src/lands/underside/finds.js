@@ -1,7 +1,7 @@
 import { at } from '../kit/place.js'
 import { girlThen } from '../kit/parts/finds/girl.js'
 import { note } from '../kit/parts/notes/note.js'
-import { upended } from '../kit/parts/loads/side.js'
+import { upended } from '../kit/paint/upended.js'
 import { mug, mugRing } from './parts/mug.js'
 import { shoes } from './life/bathers.js'
 

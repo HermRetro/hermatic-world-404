@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { looks } from '../../kit/parts/folk/index.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { size } from '../../kit/tiles.js'
 
 // The leaf of a door opens under one who stands on it and over one who hangs from it. Both fall, each their own

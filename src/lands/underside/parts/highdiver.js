@@ -1,7 +1,7 @@
 import { ink } from '../../../art/brush.js'
 import { plot } from '../../kit/parts/loads/pictures.js'
-import { upended } from '../../kit/parts/loads/side.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { upended } from '../../kit/paint/upended.js'
+import { ring } from '../../kit/ring.js'
 import { size } from '../../kit/tiles.js'
 import { duckTones, floating } from './ducks.js'
 

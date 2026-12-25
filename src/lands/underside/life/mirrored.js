@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { size } from '../../kit/tiles.js'
-import { upended } from '../../kit/parts/loads/side.js'
+import { upended } from '../../kit/paint/upended.js'
 import { cream, rose } from './tones.js'
 
 // In the great lake every fish has another one, on the other side of the middle line. They come to the line from

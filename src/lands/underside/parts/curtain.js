@@ -1,6 +1,6 @@
 import { emit } from '../../../lighting/lights.js'
 import { cream } from '../../../art/brush.js'
-import { sense } from '../../kit/body.js'
+import { sense } from '../../kit/sense.js'
 import { somersault } from '../../kit/parts/water/sides.js'
 
 // Falling water is a sheet that stands on its edge. Whoever crosses its middle, from left to right or from

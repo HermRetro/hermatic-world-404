@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { size } from '../../kit/tiles.js'
 
 // The bell of a front door that lies in a ceiling. Its post stands on the side one hangs on, so it points down
