@@ -14,8 +14,8 @@ export const ridge = (h, land) => h.y <= land.top + 320 && Math.floor((h.x - lan
 export function music(w, land) {
   const fits = w.on(land, 'fits')
   const tune = fits ? through : null
-  if (ridge(w.hero, land) || standing(land) || (!fits && w.time < land.state.restUntil))
-    return { mix: 0, tune }
+  if (ridge(w.hero, land)) return { mix: 0, wind: 0, tune }
+  if (standing(land) || (!fits && w.time < land.state.restUntil)) return { mix: 0, tune }
   const third = Math.floor((w.hero.x - land.left) / 640) === 1
   const tunnel = land.state.passing === 't'
   const roof = w.hero.y <= land.top + 320
