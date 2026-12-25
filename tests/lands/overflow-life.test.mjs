@@ -293,3 +293,26 @@ test('every room has at least three things that answer E', () => {
     assert.ok((answers.get(place.join()) ?? 0) >= 3, name + ' has ' + answers.get(place.join()))
   }
 })
+
+test('The counter carries past the cup, chair and door and each lands on one note', () => {
+  const world = falling({ kept: { ...def.fresh, counts: true }, found: ['home:overflow-1'] })
+  const { w, h, run, land, thing } = world
+  const heard = []
+  const noise = w.noise
+  w.noise = (sound, x, y, more) => {
+    if (sound === 'glass-note' && more.note === 0) assert.equal(x, thing('fallen-cup').x)
+    if (sound === 'glass-note' || sound === 'clack') heard.push({ sound, x, ...more })
+    noise(sound, x, y, more)
+  }
+  assert.ok(run('', secs(20), () => h.ground))
+  assert.equal(land.state.arriving, true)
+  goTo(world, at(90, 0).x)
+  assert.ok(run('', secs(18), () => !land.state.arriving))
+  const glass = heard.filter(({ sound }) => sound === 'glass-note')
+  assert.deepEqual(
+    glass.map(({ note }) => note),
+    [0, 3, 2],
+  )
+  assert.ok(heard.some(({ sound, range }) => sound === 'clack' && range > 2600))
+  assert.ok(glass.every(({ range }) => range < 400))
+})

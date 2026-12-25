@@ -144,7 +144,11 @@ const phases = {
       it.felt++
       it.lit = Math.max(it.lit, it.felt)
       it.wait = w.reduced ? 0.02 : feeling
-      w.noise('glass-note', middle(it, it.felt - 1), comb(it), { note: it.felt - 1, volume: 0.5 })
+      w.noise('glass-note', middle(it, it.felt - 1), comb(it), {
+        note: it.felt - 1,
+        pitch: 0.125,
+        volume: 0.5,
+      })
       return
     }
     if (it.felt === slots) {
