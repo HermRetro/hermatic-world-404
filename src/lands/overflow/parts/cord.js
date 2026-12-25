@@ -42,16 +42,19 @@ const kind = {
     b.d(high, x - 3, y - 6, 6, 1)
     const long = R(reach(it, w))
     if (!long) {
-      b.disk(ink, x - it.side * 12, y - 6, 8, 6)
-      for (const [v, r] of [
-        [-3, 7],
-        [-6, 6],
-        [-9, 4],
-      ]) {
-        b.d(low, x - it.side * 12 - r, y + v, 2 * r, 2)
-        b.d(body, x - it.side * 12 - r, y + v, 2 * r - 2, 1)
+      // Coil upon coil, and its end already over the edge.
+      const pile = x - it.side * 9
+      for (const [n, r] of [9, 9, 8, 6].entries()) {
+        const top = y - 4 * (n + 1)
+        b.d(ink, pile - r - 1, top - 1, 2 * r + 2, 5)
+        b.d(low, pile - r, top, 2 * r, 3)
+        b.d(body, pile - r, top, 2 * r - 1, 2)
+        for (let u = 1 - r; u < r - 1; u += 4) b.d(high, pile + u, top, 2, 1)
       }
-      b.line(body, x, y - 4, x - it.side * 6, y - 3, 1)
+      b.d(ink, x + it.side * 9 - 2, y - 5, 4, 14)
+      b.d(body, x + it.side * 9 - 1, y - 5, 2, 13)
+      b.d(low, x + it.side * 9 - 2, y + 7, 4, 2)
+      b.line(body, x - it.side * 2, y - 5, x + it.side * 9, y - 5, 2)
       return
     }
     b.d(ink, Math.min(x, over) - 1, y - 6, 17, 4)
