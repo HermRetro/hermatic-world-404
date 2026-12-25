@@ -3,7 +3,7 @@ import { hit, grit, breath, tone, metal, row, click, hinge, keyOf, hz } from './
 
 export const page = {
   voices: {
-    static: () => row(5, 0.05, (i) => breath(2100 + ((i * 700) % 1500), 0.045, 0.026, { band: 0.6 })),
+    static: () => row(5, 0.05, (i) => breath(1630 + ((i * 530) % 1100), 0.066, 0.021, { band: 0.6 })),
     glitch: ({ r }) =>
       row(4, 0.052, () => ({
         wave: 'square',

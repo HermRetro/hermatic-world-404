@@ -7,6 +7,8 @@ const S = Math.sin
 /**
  * A branch close to our eyes. Its limb comes down out of the picture above and bends off at `x`, `y`.
  * `way` is the side it reaches to. It breathes a little in the air.
+ *
+ * @param {{ way?: number, long?: number, [more: string]: any }} [options]
  */
 export function bough({ way = 1, long = 190, ...rest } = {}) {
   const own = once(long + 60, 150, (b) => {

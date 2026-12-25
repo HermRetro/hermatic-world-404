@@ -74,9 +74,10 @@ export function staging(land, views) {
     const n = views.list.indexOf(view)
     if (n > 0) {
       const [first] = views.list
-      for (let i = 0; i < count; i++)
-        if (view.now.names[i] !== first.now.names[i] || view.now.bits[i] !== first.now.bits[i])
-          varied[i] += 64 * n
+      const other = (side, i) =>
+        view[side] &&
+        (view[side].names[i] !== first[side].names[i] || view[side].bits[i] !== first[side].bits[i])
+      for (let i = 0; i < count; i++) if (other('now', i) || other('then', i)) varied[i] += 64 * n
     }
     return { ...one, varied }
   }

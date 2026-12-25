@@ -1,6 +1,6 @@
 // Every word of the interface: what stands on the use button, what is told to whoever cannot see the picture,
-// and the headings of the journal. The writer goes over them here. What people say and what is written in the
-// lands stands in the `texts.js` of each land and in `books/`.
+// and the headings of the journal. The writer goes over them here. Spoken lines and signs in the
+// lands are in the `texts.js` of each land and in `books/`.
 
 /** What E does, by the name the kit has for it. Short: it stands on a button under a thumb. */
 export const prompts = {
@@ -71,8 +71,8 @@ export const prompts = {
   climbOn: 'Climb on',
   crawlIn: 'Crawl in',
   lieDown: 'Lie down', // on a leaf
-  sitOn: 'Sit on',
-  sitOnIt: 'Sit on it', // a great square
+  sitOn: 'Sit down',
+  sitOnIt: 'Sit down', // a great square
   slide: 'Slide',
   row: 'Row',
   grab: 'Grab',
@@ -84,53 +84,57 @@ export const prompts = {
   getOut: 'Get out',
   go: 'Go', // to the stop she has chosen
   straightThere: 'Straight there', // past the rest of the way
-  raiseFlag: 'Raise the flag',
-  raiseSignal: 'Raise the signal',
+  raiseFlag: 'Raise flag',
+  raiseSignal: 'Raise signal',
 }
 
 /** What is told to whoever does not see it. */
 export const described = {
   side: (n, many) => 'Side ' + n + ' of ' + many + '.',
   drawing: (shows) => 'A drawing. ' + shows,
-  lampFar: (left) => 'Far away somebody lifts a lamp, to the ' + (left ? 'left' : 'right') + '.',
+  lampFar: (left) => 'In the distance, someone lifts a lamp on the ' + (left ? 'left' : 'right') + '.',
   cup: 'An empty cup.',
   warmCup: 'A cup, still warm.',
   tableForTwo: 'A table for two. Two cups, both warm. One chair is still empty.',
   tableLeft: 'A cup, still warm. A chair pushed back. Nobody there.',
-  tableKept: 'A place that has been laid for somebody, a cup and a chair.',
+  tableKept: 'A cup and a chair. One place set.',
   tableCard: (name) => ' The card says ' + name + '.',
-  girl: 'Another girl, looking at something in her hands.',
-  girlAgain: 'The other girl. She knows you now.',
-  heights: (from, to) => 'Pencil marks on the door post, from ' + from + ' to ' + to + '.',
-  heightNow: (last) => ' The last one, ' + last + ', is fresh, and as tall as you are.',
+  girl: 'Another girl looks down at her hands.',
+  girlAgain: 'The other girl recognises her.',
+  heights: (from, to) => 'Pencil marks on the doorpost, from ' + from + ' to ' + to + '.',
+  heightNow: (last) => ' The last one, ' + last + ', is fresh. It reaches the top of her head.',
   envelope: (name) => 'A sealed envelope for ' + name + '.',
-  tape: (name) => 'A tape, ' + name + '.',
+  tape: (name) => 'A tape marked ' + tapeName(name) + '.',
   // What she has just got or handed over. `things` are the words of `held`, or what is written over a find.
+  letters: (names) =>
+    'She has letters for ' + names.slice(0, -1).join(', ') + ' and ' + names.at(-1) + '.',
   gets: (things) => {
     const last = things.at(-1)
     const others = things.slice(0, -1).join(', ')
     return 'She has ' + (others ? others + ' and ' : '') + last + '.'
   },
   one: (look) => (/^[aeiou]/.test(look) ? 'an ' : 'a ') + look, // a find without a name of its own
-  letterGiven: (who) => who + ' has the letter.',
-  thingGiven: (what, who) => (who ? who + ' has ' : 'She has given away ') + (what || 'it') + '.',
-  squareHome: 'The square is in its place.',
+  letterGiven: (who) => who + (who === addressed.calwyn ? ' have' : ' has') + ' the letter.',
+  thingGiven: (what, who) => (who ? who + ' has ' : 'She gave away ') + (what || 'it') + '.',
+  squareHome: 'The square is back in place.',
   stop: (name, n, many) => name + ', ' + n + ' of ' + many + '.', // where a ride could go
-  noStop: 'No other stop is known yet.',
+  noStop: 'She knows only this stop.',
 }
 
 /** What a name in the save is called when she gets it, by what stands before its colon. */
 export const held = {
   gear: (name) => tools[name] ?? 'the ' + name,
-  tape: (name) => 'a tape, ' + name,
+  tape: (name) => 'a tape marked ' + tapeName(name),
   letter: (name) => 'a letter for ' + name,
-  sky: (name) => 'a square of ' + name,
+  sky: (name) => 'a square of ' + (name === 'stars' ? 'falling stars' : name),
   odd: () => 'something odd',
   square: () => 'a loose square',
   item: (name) => 'the ' + name,
 }
+const tapeName = (name) => (name === 'Nightwatch' ? 'Night Watch' : name)
 const tools = {
-  handheld: 'the handheld. Press E to play, hold E to look',
+  'burrows/fenlamp': "Fen's lamp",
+  handheld: 'the handheld. Press E to play. Hold E to look',
   cable: 'the cable. Press E at a socket or a ring',
   umbrella: 'the umbrella. Hold Up to open it',
 }
@@ -148,11 +152,11 @@ export const unsaid = {
 export const journalWords = {
   paused: 'Paused',
   map: 'World map',
-  won: 'Level found!',
-  wonAll: 'All stars found!',
-  confirm: 'Reset adventure?',
+  won: 'Trail restored',
+  wonAll: 'All stars found',
+  confirm: 'Start over and erase this save?',
   goOn: 'Continue',
   cancel: 'Cancel',
-  again: 'New game',
-  reset: 'Reset',
+  again: 'Start over',
+  reset: 'Erase save',
 }

@@ -537,7 +537,7 @@ export default far.withBackdrop(land, {
 | `drift`, `rise` | `0`        | pixels a second to the side, or `(w, t) => pixels` gone so far; how much it follows her up and down                                                                                        |
 | `sways(w, t)`   | none       | pixels up and down                                                                                                                                                                         |
 
-Everything of an actor's place is in **world pixels** (`x`, `y`, `hint`, `to`, `from`), as if it stood in the land. Four full layers in a room are the most a phone should paint. `backdrop(plan)` gives the same as `{ start, step, paint, front }` for a land that calls them itself.
+Everything of an actor's place is in **world pixels** (`x`, `y`, `hint`, `to`, `from`), as if it stood in the land. Four full layers in a room are the most a phone should paint. `backdrop(plan)` gives the same as `{ start, step, paint, front }` for a land that calls them itself. So on a far layer it moves with that layer: at `depth: 0.8` a column more to the right is only 3 px more in the picture.
 
 ### Layers
 
@@ -962,7 +962,8 @@ A ride carries her along a line through the space in between. It waits where it 
 | `held`           | none            | a signal: until then it stays at its first end and does not come when she rings; on for good once she has set out from there                                                             |
 | `sets`           | none            | once she has ridden from one end to the other, kept                                                                                                                                      |
 | `into`           | none            | the land its other end lies in                                                                                                                                                           |
-| `bore`           | `true`          | `false` draws no tunnel                                                                                                                                                                  |
+| `bore`           | `true`          | the tunnel goes through whatever it crosses, houses as well; `false` draws none                                                                                                          |
+| `trestles`       | 58 or 66        | pixels between what holds the rails of a `cart` or the trough of a `slide` or `flume` up in the open; `false` for none, where the land shows what does it                                |
 | `brisk`, `calls` | `1`, the ride's |                                                                                                                                                                                          |
 
 Without a key a ride goes at 0.6 of its speed: holding the way makes it faster, the other way turns it round, Jump lets go in the open. In rock it draws its own tunnel, so nobody has to dig one in the map. Both ends need floor and three open rows. Never past a [bolted](moving.md) gate: a ride ignores gates. `summon(it, 0)` or `(it, 1)` sends an empty one to an end. For a vehicle of your own see `ride` in `kit/parts/rides/ride.js`. With `even: true`, there or in the options of one ride, it keeps its full speed whether she pushes or not.

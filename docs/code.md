@@ -93,6 +93,7 @@ src/lands/kit/
     lamps/             lamps and windows
     fire/              fires, braziers, whatever burns
     finds/             what is found or mended, and `done` for the end of a puzzle
+    places/            a place that is something by itself: to sit, to arrive at, to listen, where it drips
     squares/           loose squares, their holes and the great ones
     oddities/          signs that something is wrong with the world
     creatures/         animals; being.js is where a new one begins
@@ -154,6 +155,7 @@ Rules that keep it that way:
 | `rides`                                                                                        | boats, balloons, rails, slides and zip lines inside a land                            |
 | `travel`                                                                                       | journeys from one land to another                                                     |
 | `water`                                                                                        | every water, a room for each                                                          |
+| `places`                                                                                       | ropes let down, hatches by hand, seats, places to reach, voices behind a wall, drips  |
 | `keepsakes`                                                                                    | what stays done: doors, gates, bells and notes that a save knows                      |
 | `instruments`                                                                                  | keyholes, tuning, beams and boxes to look into                                        |
 | `squares`                                                                                      | the loose squares of the world, on shelves and in yards                               |

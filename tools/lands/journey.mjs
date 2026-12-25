@@ -41,7 +41,7 @@ export function report(result, source = '') {
 
   for (const at of starts) lines.push('starts at ' + placed(at.x, at.y - 1))
   if (signals.length) lines.push('signals set: ' + signals.join(', '))
-  const alive = rooms.filter((one) => one.all)
+  const alive = rooms.filter((one) => one.all && !one.sky)
   const been = alive.filter((one) => one.been)
   lines.push(
     'reached ' +

@@ -46,6 +46,8 @@ const leaf = poses(
 
 /**
  * A gust carries a handful of large dark leaves across the picture. `way` is 1 or -1, `many` how many.
+ *
+ * @param {{ way?: number, many?: number, [more: string]: any }} [options]
  */
 export function leaves({ way = -1, many = 13, ...rest } = {}) {
   const lasts = 7

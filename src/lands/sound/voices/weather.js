@@ -24,7 +24,7 @@ export const weather = {
         grit(1500 + r() * 2300, 0.018 + r() * 0.02, 0.03 * r() + 0.014, { band: 2 }),
       ),
     flare: () => [breath(480, 0.55, 0.06, { to: 1300, attack: 0.09 }), breath(2600, 0.35, 0.02)],
-    fizzle: () => [breath(4200, 0.5, 0.034, { attack: 0.02, to: 2000 }), hit(300, 0.1, 0.02)],
+    fizzle: () => [breath(3100, 0.5, 0.03, { attack: 0.02, to: 2000 }), hit(300, 0.1, 0.02)],
     wind: ({ long = 2.2, r }) => [
       breath(420 + r() * 260, long, 0.05, { to: 330 + r() * 200, attack: long / 2, band: 1.6 }),
     ],
@@ -72,7 +72,7 @@ export const weather = {
     },
     // Falling water on stretched cloth.
     canopy: ({ r }) =>
-      row(11, 0.08, () => [
+      row(6, 0.147, () => [
         grit(1100 + r() * 1300, 0.03, 0.016 + r() * 0.018, { band: 1.5, delay: r() * 0.05 }),
         hit(210 + r() * 90, 0.035, 0.012, { delay: r() * 0.05 }),
       ]),
@@ -93,7 +93,7 @@ export const weather = {
       { hz: hz(keyOf(n + 5)), to: hz(keyOf(n + 7)), duration: 0.09, gain: 0.05, attack: 0.003 },
     ],
     rain: ({ r }) =>
-      row(8, 0.05, () => grit(2600 + r() * 2200, 0.025, 0.014 + r() * 0.016, { band: 1.6 })),
+      row(5, 0.073, () => grit(2100 + r() * 1500, 0.025, 0.014 + r() * 0.016, { band: 1.6 })),
     sand: () => [breath(2900, 0.9, 0.022, { band: 0.6 }), breath(1300, 0.7, 0.014)],
   },
   loud: {
@@ -102,7 +102,7 @@ export const weather = {
     pour: 1.2,
     bubble: 2.3,
     swim: 1.7,
-    fire: 4.2,
+    fire: 3,
     flare: 0.8,
     fizzle: 1.8,
     gust: 0.7,

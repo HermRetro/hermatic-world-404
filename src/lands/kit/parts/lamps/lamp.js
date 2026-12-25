@@ -2,6 +2,7 @@ import { warm } from '@hermretro/hermatic-engine/rendering/batch'
 import { ink, violet, rose } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { flame } from '../fire/flames.js'
+import { windAt } from '../currents/winds.js'
 import { looks, shown } from './looks.js'
 
 // Lamps, and small living lights. Every one is drawn twice, lit and out, and
@@ -29,7 +30,7 @@ const lampY = (it) => it.y + (it.hang ? it.cord + looks[it.look].h : 0)
  * - `when` the signal it waits for; without one it always shines
  * - `radius`, `color` (a number such as 0xff9a51) if its own do not suit
  * - `hang` hangs it from the roof on a cord `cord` px long. Paper lanterns, bulbs and lanterns do so by
- *   themselves; they swing when she bumps into them
+ *   themselves; they swing when she bumps into them and lean with whatever wind blows there
  * - `mood` 'shy' dims when she comes near, 'bold' wakes when she does, 'calm' shines while she sits still
  * - `faulty` stutters now and then, like a bad contact
  * - `left` turns an arrow sign round
@@ -62,7 +63,7 @@ export function lamp({
     kind: {
       layer: own.hangs || hang ? 1 : -1,
       start(it, w) {
-        it.sway = it.speed = 0
+        it.sway = it.speed = it.air = 0
         it.level = w.meets(it) && !moods[mood] ? 1 : 0
       },
       step(it, w, dt) {
@@ -115,13 +116,15 @@ export function lamp({
   }
 }
 
-// A lamp on a cord is a slow pendulum. Whoever bumps it sets it going.
+// A lamp on a cord is a slow pendulum. Whoever bumps it sets it going, and the wind leans on it.
 function swing(it, w, h, dt) {
   const y = lampY(it)
   const near = Math.abs(lampX(it) - h.x) < it.w / 2 + 8 && h.y > y - it.h && h.y - 36 < y
   if (near && Math.abs(it.speed) < 30) it.speed += h.vx * 0.3 + (h.vy < 0 ? h.dir * 24 : 0)
-  if (w.reduced) return (it.sway = 0)
-  it.speed += -it.sway * (900 / (it.cord + 20)) * dt - it.speed * 0.9 * dt
+  if (w.ticks % 12 === 0) it.air = windAt(w, lampX(it), y - it.h / 2) / 200
+  const lean = it.air * cordOf(it) * 0.3
+  if (w.reduced) return (it.sway = lean)
+  it.speed += (lean - it.sway) * (900 / (it.cord + 20)) * dt - it.speed * 0.9 * dt
   it.sway += it.speed * dt
   const most = cordOf(it) * 0.5
   if (Math.abs(it.sway) > most) {

@@ -89,7 +89,9 @@ function belongings(land) {
     // What sits on something that moves is nowhere in particular.
     for (const name of namesOf(it))
       note(name, { when: it.when, ...(!it.place && { x: it.homeX, y: it.homeY }) })
-  for (const it of land.state.behind?.far ?? []) if (/^lantern:/.test(it.name)) note(it.name, it.from)
+  // The same lantern can be looked at from several places. The first one is where the world counts it.
+  for (const it of land.state.behind?.far ?? [])
+    if (/^lantern:/.test(it.name) && !has.has(it.name)) note(it.name, it.from)
   return has
 }
 
