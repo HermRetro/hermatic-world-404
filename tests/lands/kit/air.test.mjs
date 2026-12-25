@@ -15,6 +15,8 @@ function painted(look, ox = -10000) {
 test('A land may have air of its own, and then the beams and motes of the old road stay out of it', () => {
   assert.ok(painted({}) > 100)
   assert.equal(painted({ air: false }), 0)
+  // What its look paints past its end belongs to it.
+  assert.equal(painted({ air: false, beyond: { right: 2000 } }, -8000), 0)
   // Beside the land everything is as it was.
   assert.equal(painted({ air: false }, -7000), painted({}, -7000))
 })
