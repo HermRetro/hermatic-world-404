@@ -129,6 +129,15 @@ test('The shelf binds the pages of a book in their order and shows no gaps', () 
   }
 })
 
+test('A name with nothing after the colon leaves no gap on the shelf and does no harm', () => {
+  const { w } = open(bench, at(12))
+  for (const name of ['letter:', 'tape:', 'page:', 'letter:toma']) w.found.add(name)
+  assert.deepEqual(
+    shelved(w).map(({ name }) => name),
+    ['Toma'],
+  )
+})
+
 test('A letter for somebody else stays shut on her shelf, whatever is known of its words', () => {
   const { w } = open(bench, at(12))
   w.found.add('letter:toma')

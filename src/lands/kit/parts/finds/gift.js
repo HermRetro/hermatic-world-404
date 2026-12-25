@@ -2,6 +2,7 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { gold } from '@hermretro/hermatic-engine/rendering/batch'
 import { brush, ink, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
+import { got } from '../../text/gained.js'
 import { speck } from '../../paint/raster.js'
 import { clamp } from './treasures.js'
 import { glint } from './moment.js'
@@ -208,6 +209,7 @@ const present = {
   use(it, w, h) {
     it.given = w.time
     w.gear.give(it.gear)
+    got(w, 'gear:' + it.gear)
     if (it.sets) w.set(it.land, it.sets, true, true)
     Object.assign(h, { vx: 0, vy: 0, low: false, sit: 0, buffer: 0 })
     h.ride = {

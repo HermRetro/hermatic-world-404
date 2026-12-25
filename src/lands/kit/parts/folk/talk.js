@@ -1,4 +1,5 @@
 import { onward, hush, arrived } from '../../text/speech.js'
+import { got } from '../../text/gained.js'
 import { collect } from '../../text/pages.js'
 import { choose, fits, fresh, is, wordsOf } from './beats.js'
 
@@ -25,8 +26,9 @@ export function tell(it, w, beat) {
 /** Hands her something: the name of a tool or of a thing of the world, a paper, or a thing to carry. */
 export function give(it, w, gift) {
   if (typeof gift === 'string') {
-    if (gift.includes(':')) w.found.add(gift)
-    else w.gear.give(gift)
+    const name = gift.includes(':') ? gift : 'gear:' + gift
+    w.found.add(name)
+    got(w, name)
     w.event = 'gear'
   } else if (gift.leaves) {
     collect(w, gift)

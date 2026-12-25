@@ -278,6 +278,8 @@ All of these may be called from hooks of the rules. **Those marked o only read a
 |     | `w.gear.give('cable')`: a tool for good. `w.gear.tools.carry.lift(it)`: a load on her head                                                                                             |
 | o   | `w.travel`: all `stops` and the `legs` between them, for `parts/travel/`. `w.game` is only for journeys between places                                                                 |
 
+Finds, gifts, tapes, letters handed over and squares that come home say through `w.beside` what she has now. A thing of your own does it with `got(w, 'item:key')` or `aloud(w, text)` from `kit/text/gained.js`.
+
 Of the tools, parts use `stick.left` seconds, `stick.lit`, `stick.take(seconds)`, `stick.douse()`, `handheld.sees(x, y)`, `handheld.drop(h)`, `cable.offer(it, h)`, `cable.plug(it, h)`, `cable.far(it)` the socket at the other end, `cable.hanging`, `cable.strain(it)` lets go when pulled too far, `cable.drop(h)`, `umbrella.covers(x, y)`, `umbrella.fill()` lets warm air open it.
 
 ### Her, `h`

@@ -1,6 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, peach, cream } from '../art/brush.js'
 import { label } from './kit/paint/oldpage.js'
+import { addressee } from './kit/text/gained.js'
 import { collected, paperOf, shelf } from './kit/text/pages.js'
 import { sheets, unfold } from './kit/text/paper.js'
 import { leaf } from './kit/world/words.js'
@@ -17,7 +18,7 @@ const covers = {
 }
 export const icon = { w: 26, h: 28 }
 
-const capital = (text) => text[0].toUpperCase() + text.slice(1)
+const capital = (text) => text.slice(0, 1).toUpperCase() + text.slice(1)
 const leavesOf = (paper, w) => {
   const { leaves = paper } = paper
   return [typeof leaves === 'function' ? leaves(w) : leaves].flat()
@@ -52,14 +53,12 @@ const notes = (w) =>
     .filter((paper) => !paper.of && paper.id.startsWith('page:'))
     .map((paper) => ({ id: paper.id, sort: 'note', name: titleOf(paper, w), paper }))
 
-const addressed = { calwyn: 'Cal and Wyn', arrow: 'The Arrow' }
-
 // They are not for her: only the outside can be looked at.
 function letters(w) {
   return [...w.found].flatMap((key) => {
     const [sort, who] = key.split(':')
-    if (sort !== 'letter' || w.found.has('sent:' + who)) return []
-    const name = addressed[who] ?? capital(who)
+    if (sort !== 'letter' || !who || w.found.has('sent:' + who)) return []
+    const name = addressee(who)
     const front = { tall: 78, shows: 'A sealed envelope for ' + name + '.', art: envelope(name) }
     return { id: key, sort: 'letter', name, paper: { id: key, look: 'letter', leaves: [front] } }
   })

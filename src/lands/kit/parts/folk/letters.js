@@ -1,4 +1,5 @@
 import { cream, ink, peach } from '../../../../art/brush.js'
+import { addressee, aloud, called } from '../../text/gained.js'
 import { paperOf, wantBooks } from '../../text/pages.js'
 import { beatOf } from './beats.js'
 import { stays } from './stays.js'
@@ -50,11 +51,18 @@ export function handling({ parcel, t, brief }) {
   return t < takes + opens + parcel.reads ? 'reads' : 'puts'
 }
 
+function handed({ paper, needs, by }) {
+  if (paper) return addressee(needs.slice('letter:'.length)) + ' has the letter.'
+  const what = called(needs) || 'it'
+  return by ? addressee(by[0]) + ' has ' + what + '.' : 'She has given away ' + what + '.'
+}
+
 // The game is saved with an event. Should this step have one already, the place itself brings it next.
 function finish(it, w, parcel) {
   w.keep(parcel)
   w.set(it.land, parcel.gives, true, true)
   parcel.unsaved = true
+  aloud(w, handed(parcel))
   w.noise('found', it.x, it.y - 20)
   const [x, y] = [parcel.x, parcel.y - parcel.up]
   w.puff({ x, y, count: 8, vy: -26, gravity: 30, colors: [cream, peach] })
