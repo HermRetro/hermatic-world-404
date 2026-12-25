@@ -52,9 +52,9 @@ const hare = [
   // Secret 13. It is all drunk up at the foot of the stone, where nobody has ever looked for a kettle.
   at(4, 14, fog({ id: 'fog', sets: 'fogdoor', shaft: x(16) })),
   at(1, 14, fogKettle({ dx: 6 })),
-  at(2, 14, { ...chair(), id: 'minders-chair', dx: 6 }),
+  at(2, 14, { ...chair(), id: 'minders-chair', dx: -4 }),
   at(2, 12, minder({ dx: 2 })),
-  at(3, 14, skySquare({ sky: 'fog', dx: 2, when: 'fogdoor' })),
+  at(3, 14, skySquare({ sky: 'fog', dx: 8, when: 'fogdoor' })),
 ]
 
 export const upper = [moleEnd, rafters, hare]

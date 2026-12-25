@@ -14,7 +14,7 @@ const sitsBeside = (w, it) =>
 
 const nurseSays = [
   // For whoever has been quiet long enough to have heard it to the end.
-  { say: nurse.lullaby, found: '!tape:lullaby', hail: true, test: sitsBeside, gives: 'tape:lullaby' },
+  { say: nurse.lullaby, found: '!tape:lullaby', hail: 'now', test: sitsBeside, gives: 'tape:lullaby' },
   { say: nurse.first, first: true },
   { say: nurse.giant, when: 'giant' },
   { say: nurse.sneeze, when: 'sneeze', test: (w, it) => !w.on(it.land, 'giant') },
@@ -32,12 +32,13 @@ const nurseSays = [
 
 const shade = (w, it) => (it.land.state.lampShade ?? 0) > 0.15
 const covered = (w, it) => (it.land.things.find((one) => one.name === 'lamp')?.rug ?? 0) > 0.9
+const talked = (w, it) => it.talks >= 2
 const sent = (w) => w.found.has('sent:fen')
 
 const fenSays = [
   // Kept by its place in this list, so it stays the first.
-  { say: fen.spore, again: 2, once: true, gives: seed({ sort: 'cap' }) },
-  { say: fen.bedtime, hour: [22.8, 23], hail: true },
+  { say: fen.spore, test: talked, once: true, gives: seed({ sort: 'cap', still: true }) },
+  { say: fen.bedtime, hour: [22.8, 23], hail: 'now' },
   { say: fen.first, first: true },
   { say: fen.caps, when: 'moths' },
   { say: fen.shyCap, carrying: 'shycap' },

@@ -27,7 +27,7 @@ const crack = [
 const ward = [
   // Secret 19.
   at(87, 67, mobile({ id: 'mobile', when: 'mobile-runs', cord: 34, fall: 50, dx: 8 })),
-  at(89, 71, keyhole({ id: 'mobile-key', sets: 'mobile-runs', seconds: 26, dx: 6 })),
+  at(89, 71, keyhole({ id: 'mobile-key', sets: 'mobile-runs', seconds: 26, dx: -6 })),
   at(83, 70, tissue({ id: 'tissue', of: 'mobile', dx: 4 })),
 ]
 

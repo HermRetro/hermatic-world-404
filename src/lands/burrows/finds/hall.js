@@ -21,7 +21,11 @@ const store = [
 const bridge = [
   // Secret 9. Nell mends this bridge, and the bridge keeps something for her.
   at(62, 29, belt()),
-  at(62, 29, note({ id: 'page:nell-1', lies: 'leaning', dx: 14, when: (w, it) => !!it.land.state.belt })),
+  at(
+    62,
+    29,
+    note({ id: 'page:nell-1', lies: 'leaning', dx: 14, when: (w, it) => !!it.land.state.belt }),
+  ),
   // For the cable: up to somebody's nest, and from there one sees who it is that knocks back.
   at(62, 22, ring({ id: 'nest-ring' })),
   at(63, 22, nest({ dx: 2 })),

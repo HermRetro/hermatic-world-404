@@ -17,4 +17,20 @@ export default [
   { does: 'puzzle 13: on the floating tub to the shelf, and sit still there', at: [66, 67], needs: ['waterworks/main'], gives: ['square:burrows-2'] }, // prettier-ignore
   { does: 'puzzle 14: the band on his foot in the drawers, with the heel at the bottom', at: [9, 31], needs: ['giant'], gives: ['sock'] }, // prettier-ignore
   { does: 'secret 16: the seed from behind the wall on the foot of the great root', at: [80, 55], needs: ['sock'], gives: ['bloom'] }, // prettier-ignore
+  { does: 'secret 3: ring the bell, so that the bats leave, and sit down where they were', at: [103, 8], gives: ['square:burrows-3'] }, // prettier-ignore
+  { does: 'secret 6: from the upper beam left into the crown of the great root, and through the glasses there', at: [87, 8], gives: ['burrows/perch'] }, // prettier-ignore
+  { does: 'secret 7: E in the lift, just as it goes softly past the matchbox', at: [127, 14], gives: ['burrows/matchbox'] }, // prettier-ignore
+  { does: 'secret 8: sit down on the chair behind the moths', at: [118, 48], needs: ['moths'], gives: ['burrows/crack'] }, // prettier-ignore
+  { does: 'secret 9: sit in the middle of the bridge until the belt lets go', at: [62, 29], gives: ['page:nell-1'] }, // prettier-ignore
+  { does: 'secret 11: on his chest, down as he breathes out and up as he breathes in, three breaths long', at: [41, 89], gives: ['burrows/eye'] }, // prettier-ignore
+  { does: 'secret 12: sit in his open hand for three seconds', at: [88, 91], needs: ['giant'], gives: ['burrows/palm', 'square:burrows-4'] }, // prettier-ignore
+  { does: 'secret 13: stand at the round stone in fog, or lay down the square from the sleeper there', at: [4, 14], gives: ['fogdoor', 'sky:fog'] }, // prettier-ignore
+  { does: 'secret 14: give the mended bed anything at all', at: [25, 29], needs: ['home:canopy-3'] }, // prettier-ignore
+  { does: 'secret 18: into the root on which he lay', at: [74, 69], needs: ['giant'], gives: ['burrows/flat'] }, // prettier-ignore
+  { does: 'secret 19: wind up the animals over the beds and open the wall where the sixth shadow sits down', at: [89, 71], needs: ['item:key'], gives: ['burrows/mobile'] }, // prettier-ignore
+  { does: 'secret 20: a door that is only drawn wants ink', at: [17, 53], needs: ['bar', 'item:ink'], gives: ['whitedoor'] }, // prettier-ignore
+  { does: 'secret 21: sit on the empty plinth for five seconds', at: [20, 53], needs: ['bar'], gives: ['burrows/plinth'] }, // prettier-ignore
+  { does: 'secret 22: over the shaft with the umbrella while he breathes out, and sit down on the chair there', at: [155, 69], needs: ['gear:umbrella'], gives: ['burrows/chair'] }, // prettier-ignore
+  { does: 'secret 24: sit beside the molehill on the shelf', at: [124, 9], gives: ['burrows/molehill'] }, // prettier-ignore
+  { does: 'the song: sit with the nurse for six seconds without a word', at: [91, 71], gives: ['tape:lullaby'] }, // prettier-ignore
 ]

@@ -60,7 +60,7 @@ const other = (it, end) => it.mouths[1 - end.which]
 
 /** Whether this mouth would take something now. Grey ones take only what is light, and only as he breathes in. */
 function takes(it, w, one) {
-  if (it.inside || it.vine || !w.meets(it) || !fits(one)) return false
+  if (it.inside || it.vine || one.still || !w.meets(it) || !fits(one)) return false
   if (!it.grey) return true
   return one.weight <= breeze && breathOf(w)?.way === 1
 }
@@ -214,6 +214,8 @@ const kind = {
   },
   step(it, w, dt) {
     if (it.inside) move(it, w, dt)
+    // What somebody gave her lies `still` until she has had it in her hands.
+    if (w.carried?.still) w.carried.still = false
     const { last } = it
     if (last && (last.one.gone || !before(last.end, last.one))) it.last = null
     if (it.inside || w.ticks % 3) return

@@ -12,8 +12,8 @@ const inside = (w) => w.hero.ground?.name === 'lunch' || w.hero.ride?.ride?.name
 const goes = (w, it) => it.land.things.find((one) => one.name === 'lunch')?.trip != null
 
 const says = [
-  { say: foreman.rise, hail: true, once: true, when: 'earth', test: goes },
-  { say: foreman.bucket, hail: true, once: true, when: '!earth', test: inside },
+  { say: foreman.rise, hail: 'now', once: true, when: 'earth', test: goes },
+  { say: foreman.bucket, hail: 'now', once: true, when: '!earth', test: inside },
   { say: foreman.first, first: true },
   { say: foreman.stone, carrying: 'stone' },
   { say: foreman.hatch, when: 'hatch', once: true },

@@ -8,7 +8,7 @@ const kind = {
   start: (it) => (it.at = null),
   step(it, w) {
     const h = w.hero
-    if (it.at !== null || Math.abs(h.x - it.x) > 60 || Math.abs(h.y - it.y) > 20 || h.sit < patience)
+    if (it.at !== null || Math.abs(h.x - it.x) > 60 || Math.abs(h.y - it.y) > 20 || !(h.sit >= patience))
       return
     it.at = w.time
     it.land.state.belt = true
