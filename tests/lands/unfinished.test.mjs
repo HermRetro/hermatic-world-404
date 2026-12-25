@@ -207,6 +207,23 @@ test('A pot thrown at the ring of the rope pours itself, and the rope is there',
   assert.equal(total(game), 4)
 })
 
+test('On the bird she flies up to the Nest, and a step beside it the ink comes back', () => {
+  const found = [...bottle, 'home:edge-3']
+  const { h, run, ...game } = start(27, 31, { found })
+  pourHere({ run })
+  assert.ok(real(game, 'bird'))
+  run('use', 1)
+  assert.ok(h.ride)
+  assert.ok(run('', 3000, () => !h.ride))
+  run('', 60)
+  assert.equal(rowOf(h.y), 6, where(h))
+  Object.assign(h, at(29, 31))
+  run('', 1500)
+  run('use', 1)
+  run('', 60)
+  assert.ok(!real(game, 'bird'))
+})
+
 test('The roller lets everything go, and what she has found stands on the shelf', () => {
   const game = start(161, 36, { pots: [2] })
   const { h, w, run, land } = game

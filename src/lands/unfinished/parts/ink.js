@@ -122,6 +122,8 @@ function recall(it, w) {
 const kind = {
   ...outlined,
   reach: 40,
+  // Where a ride stands on its own ring she gets on, and from a step beside it the ink is taken back.
+  first: (it, w) => (!it.real || !it.along.length ? 0 : Math.abs(w.hero.x - it.x) < 14 ? -60 : 60),
   start(it, w) {
     outlined.start(it, w)
     it.cup = { kind: cup, land: it.land, ring: it, has: null }
