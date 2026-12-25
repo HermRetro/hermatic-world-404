@@ -12,9 +12,11 @@ const R = Math.round
 const [west, east] = [171.2, 189]
 // Whoever has a hand on the chain of a lamp is not to be trusted.
 const wary = 8 * size
-const speeds = { graze: 26, shy: 48, flee: 62 }
+const speeds = { graze: 26, shy: 48, flee: 62, sneak: 30 }
 const apart = 21
 const crouches = 14
+// So long it waits for her to turn round once more before it is home.
+const patience = 25
 
 const xOf = (col) => corner[0] + col * size
 const sharp = (w, x, y) => w.plane.pageAt(x, y) === 'now'
@@ -121,14 +123,46 @@ function graze(it, w, dt) {
   if (x !== it.x && !w.glide(it, x, it.y)) it.to = it.x
 }
 
-// Set down somewhere in the dark. It sits there and is offended, until nobody looks.
+// Set down somewhere in the dark. It sits there and is offended. Whenever she turns her back it makes off for
+// home a little, and stands as if it had never moved when she looks again. Once she is far away it is home.
 function sulk(it, w, dt) {
   const h = w.hero
-  const seen = (it.x - h.x) * h.dir > 0 && Math.abs(it.x - h.x) < 420 && Math.abs(it.y - h.y) < 260
+  const far = Math.abs(it.x - h.x) > 420 || Math.abs(it.y - h.y) > 260
+  const seen = !far && (it.x - h.x) * h.dir > 0
   it.alone = seen ? 0 : it.alone + dt
   it.goes = false
-  if (it.alone < 2.5 || h.ground === it) return
-  settle(it)
+  if (h.ground === it) return
+  if (it.alone > (far ? 2.5 : patience)) return settle(it)
+  if (it.alone > 0.6 && !far) sneak(it, w, dt)
+}
+
+/** The highest ground under all its width, up to one block above or below its feet. */
+function stepAt(w, x, y) {
+  const tops = [-size + 2, 0, size - 2].map((u) => {
+    for (let v = y - block - 2; v <= y + block + 2; v += 2)
+      if (w.plane.filled(R(x + u), v, v + 1)) return v
+    return Infinity
+  })
+  const top = Math.min(...tops)
+  return Math.abs(top - y) <= block ? top : null
+}
+
+function sneak(it, w, dt) {
+  const way = Math.sign(it.homeX - it.x)
+  const next = it.to + way * speeds.sneak * dt
+  const foot = stepAt(w, next + way * 4, it.y)
+  // It gets over a step of one block and no more, and it does not go into light.
+  if (foot === null || sharp(w, next + way * (size + 2), it.y - 8)) return
+  it.dir = way
+  it.goes = true
+  if (foot !== it.y) {
+    if (w.ticks % 4 === 0) w.glide(it, it.x, it.y + Math.sign(foot - it.y) * 4)
+    return
+  }
+  it.to = next
+  it.gait += speeds.sneak * dt
+  const x = R(it.to / 4) * 4
+  if (x !== it.x && !w.glide(it, x, it.y)) it.to = it.x
 }
 
 function settle(it) {
@@ -183,7 +217,9 @@ const kind = {
     }
     if (out) {
       const home = w.plane.landAt(out.x, out.y - 6) === it.land
-      const dark = home && w.carried !== out && !holderOf(out) && !sharp(w, out.x, out.y - 6)
+      // In the air nothing turns into a block: it would hang there.
+      const lies = groundAt(w, out.x, out.y, 6) !== null
+      const dark = home && lies && w.carried !== out && !holderOf(out) && !sharp(w, out.x, out.y - 6)
       it.shade = dark ? it.shade + dt : 0
       if (it.shade > 0.5) hide(it, w)
       return

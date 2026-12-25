@@ -127,7 +127,7 @@ export const moths = {
     art: 'moth',
     n: many,
     goal: wanted,
-    keep: 'calm',
+    keep: () => true,
     rest: 'coat',
     spread: 2.3,
     each: 0.03,

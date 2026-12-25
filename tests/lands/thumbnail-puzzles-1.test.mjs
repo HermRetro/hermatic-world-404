@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mothsOn, ringMoths } from '../../src/lands/thumbnail/parts/moths.js'
+import { release } from '../../src/lands/kit/parts/loads/load.js'
 import { open } from '../helpers/land.mjs'
 
 // The first six puzzles, played with keys: as they are meant, and in the ways somebody gets them wrong.
@@ -271,9 +272,18 @@ test('4: Set down in the dark the kettle is a block again and goes home when nob
   press('down+use', 90)
   assert.ok(!w.carried && !kettle.out && kettle.mode !== 'graze', kettle.mode + ' ' + where(kettle))
   assert.ok(h.ground)
-  to(150)
-  run('left', 200)
-  run('', 500)
+  // She looks away: it sneaks off, up a step as well. She looks round: it stands there as if nothing had happened.
+  const { x } = kettle
+  run('left', 40)
+  run('', 400)
+  assert.ok(kettle.x > x + 20 && kettle.mode === 'sulk', where(kettle) + ' ' + where(h))
+  run('right', 4)
+  const there = kettle.x
+  run('', 240)
+  assert.equal(kettle.x, there)
+  // A lantern brought after it makes it a kettle again. Without one it is home in the end.
+  run('left', 4)
+  run('', 3600)
   assert.equal(kettle.mode, 'graze')
   assert.ok(kettle.x > at(170, 0).x)
 })
@@ -469,4 +479,68 @@ test('6: Pulled twice in a hurry the lamp burns bare all the same', () => {
   assert.ok(lamp.lit)
   run('', 1200)
   assert.ok(!lamp.cover && mothsOn(land) === thing('lantern-2'))
+})
+
+test('4: Over the cliff, through the little door and the porch: the kettle gets home on her head', () => {
+  const world = stand(172, 33)
+  const { h, w, land, run, thing, to, press } = world
+  // The lantern still stands where she set it down on the way in.
+  const { lamp: lantern } = thing('lantern-1-hook')
+  release(w, lantern)
+  Object.assign(lantern, at(191, 51))
+  const { out } = caught(world)
+  over(world, colOf(out.x) - 1)
+  press()
+  assert.ok(w.carried === out, 'holds ' + w.carried?.name)
+  over(world, 189)
+  // The lamp has brought a board along, and the board ends over the jetty.
+  run('right', 140, () => h.vy > 60)
+  run('', 200)
+  assert.ok(rowOf(h.y) >= 50, 'she fell to ' + where(h))
+  assert.ok(w.carried === out)
+  assert.ok(to(184, 'down'), 'crawls as far as ' + where(h))
+  assert.ok(w.carried === out, 'still has it')
+  run('', 30)
+  assert.ok(to(163), where(h))
+  assert.ok(to(143), where(h))
+  assert.ok(w.carried === out && out.what === 'kettle')
+  press()
+  run('', 500)
+  assert.ok(w.on(land, 'kettle') && !w.carried)
+})
+
+test('2: Whoever stands in the wall when the light comes keeps it open, and walks out to either side', () => {
+  for (const goal of [125, 131]) {
+    const { h, w, run, thing, to, pull, rock } = stand(136, 56)
+    const lamp = thing('lamp-c')
+    pull('lamp-c')
+    assert.ok(to(128))
+    lamp.kind.use(lamp, w)
+    run('', 300)
+    assert.ok(lamp.lit && !rock(128, 54) && colOf(h.x) === 128)
+    assert.ok(to(goal), where(h))
+    run('', 60)
+    assert.ok(rock(128, 54) && rock(128, 55))
+    assert.equal(where(h), goal + ',56')
+  }
+})
+
+test('4: Dropped off the end of the land the kettle is home again', () => {
+  const world = stand(172, 33)
+  const { h, w, run } = world
+  const kettle = caught(world)
+  // Beside the last stack, where there is no ground any more.
+  Object.assign(h, at(236, 48))
+  Object.assign(kettle.out, at(239, 47))
+  let lowest = 0
+  run('', 1200, () => {
+    const { out } = kettle
+    if (out) lowest = Math.max(lowest, rowOf(out.y))
+    return false
+  })
+  assert.ok(lowest > 60, 'fell to ' + lowest)
+  assert.ok(!w.carried && !kettle.away)
+  assert.ok(kettle.mode === 'graze' || kettle.out, kettle.mode + where(kettle))
+  const it = kettle.out ?? kettle
+  assert.ok(it.x > at(170, 0).x && it.x < at(190, 0).x && rowOf(it.y) <= 33, where(it))
 })
