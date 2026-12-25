@@ -2,7 +2,7 @@ import { odds } from '../odds.js'
 import { at } from '../kit/place.js'
 import { girlThen } from '../kit/parts/finds/girl.js'
 import { odd } from '../kit/parts/finds/odd.js'
-import { page } from '../kit/parts/finds/page.js'
+import { note } from '../kit/parts/notes/note.js'
 import { hole } from '../kit/parts/squares/hole.js'
 import { square } from '../kit/parts/squares/square.js'
 import { long } from './parts/old-one.js'
@@ -46,15 +46,15 @@ const bedEmpty = (w) => {
 // The shelf under the lamp, and what the lamp shows of the way up to it.
 const underTheSun = [
   at(55, 39, noLadder({ id: 'no-ladder', tall: 13, when: 'home:mines-2' })),
-  at(50, 27, page({ id: 'page:nell-10' })),
+  at(50, 27, note({ id: 'page:nell-10', lies: 'leaning' })),
   at(53, 27, chord({ id: 'chord', from: { x: 5040 + 104 * 16, y: 1284 + 36 * 16 } })),
 ]
 
 export const finds = [
   squares,
   underTheSun,
-  at(24, 4, page({ id: 'page:kit-5' })),
-  at(149, 11, page({ id: 'page:visitors-3', pinned: true, dx: 14 })),
+  at(24, 4, note({ id: 'page:kit-5', lies: 'leaning' })),
+  at(149, 13, note({ id: 'page:visitors-3', lies: 'pinned', dx: 14 })),
   at(5, 73, odd({ ...odds.mines, when: bedEmpty })),
   // She sits on the last of the four stones and will not be told that it rings by itself.
   at(97, 43, girlThen({ id: 'girl:mines', does: 'wait', sits: true, face: -1 })),

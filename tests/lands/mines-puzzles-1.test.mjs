@@ -475,7 +475,9 @@ test('Set down, thrown away or left behind the beetle is back at the beam', () =
 })
 
 test('She keeps it: after loading it is on the desk, and the fork can still be asked for', () => {
-  const { w, run, use, thing, go } = lampRoom({ found: ['mines/una/has/lamp-beetle'] })
+  const { w, run, use, thing, go } = lampRoom({
+    found: ['mines/una/has/lamp-beetle', 'rest:mines/una/has/lamp-beetle=mines:lamp-beetle'],
+  })
   assert.ok(!thing('lamp-beetle'))
   const una = thing('una')
   assert.ok(thing('forty-one').kind.there(thing('forty-one'), w))

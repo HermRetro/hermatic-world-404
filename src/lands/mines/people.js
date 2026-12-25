@@ -31,7 +31,6 @@ export const people = [
       face: -1,
       route: round,
       says: [
-        // Kept in this place: what has been handed over is known by its number in the list.
         { has: tagged, found: '!item:fork', say: una.beetle, gives: 'item:fork' },
         { first: true, say: una.first },
         { found: '!item:fork', say: una.again },
@@ -44,7 +43,7 @@ export const people = [
         { hour: [5, 8], say: una.dawn },
         { weather: 'rain', say: una.rain },
         { carrying: 'singing-stone', say: una.singingStone },
-        // New ones only ever come after the others.
+        // What the teller has added.
         { carrying: 'hand-bell', say: una.bell, sets: 'belled', keep: false },
         { when: 'belled', test: (w) => !w.carried, say: una.bellDown },
         { carrying: 'cushion', say: una.cushion },

@@ -37,7 +37,7 @@ const rides = [
       into: 'seam',
       // As long as nobody lies on it.
       when: 'hatch',
-      speed: 1.75,
+      brisk: 1.75,
       to: [
         { x: 5200, y: 2600 },
         { x: 6736, y: 2850 },
