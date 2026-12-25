@@ -830,7 +830,7 @@ at(70, 73, note({ id: 'page:nell-1', lies: 'pinned' })),
 
 ### `journal`
 
-`journal(id, { title, look, pages: { first: 'Text.' } })` gives papers by name, to be laid down with `note(log.first)`. Their ids are `<journal>-<name>`. In her book they are bound together as soon as she has one. Call it once, outside the land.
+`journal(id, { title, look, pages: { first: 'Text.' } })` gives papers by name, to be laid down with `note(log.first)`. Their ids are `<journal>-<name>`. In her book they are bound together as soon as she has one. Call it once, outside the land. A page that somebody goes on writing on is `(w) => leaves`.
 
 `paperOf(id)` is a paper by its id, `has(w, id)` whether she has read it, `collected(w)` all of them.
 
