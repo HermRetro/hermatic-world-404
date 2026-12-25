@@ -3,6 +3,7 @@ import { ink, violet, rose, peach, cream } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { speck } from '../../paint/raster.js'
 import { drawSquare } from './faces.js'
+import { squares } from './list.js'
 
 const R = Math.round
 const side = 16
@@ -112,10 +113,12 @@ export function outlook(b, view, x, y, w, h = w, shift = 0, t = 0) {
 /** How far the picture behind a hole at `x` has moved, seen from where she stands. */
 export const parallax = (w, x, n = side) => Math.max(-n / 3, Math.min(n / 3, R((x - w.hero.x) / 24)))
 
-export function fill(it, w, from) {
-  it.filled = from
+/** Closes a hole with what has just leapt into it. `face` is its picture. */
+export function fill(it, w, face) {
+  it.filled = face
   it.at = w.time
-  if (from) w.found.add('fits:' + it.id + ':' + from)
+  // The sixty-four are known by name, see list.js. Of any other the picture has to be remembered.
+  if (!it.art) w.found.add('fits:' + it.id + ':' + face)
   if (it.keep) w.set(it.land, it.keep, true, true)
   w.call('square', it.x, it.y - it.size / 2, it, 200)
   if (w.reduced) return
@@ -133,15 +136,29 @@ export function fill(it, w, from) {
   })
 }
 
-export const cut = {
+const cut = {
+  hole: true,
   layer: -4,
   start(it, w) {
+    it.at = -99
+    if (it.art) {
+      it.filled = w.found.has('home:' + it.art) ? it.art : null
+      return
+    }
     const prefix = 'fits:' + it.id + ':'
     const own = [...w.found].find((one) => one.startsWith(prefix))
     it.filled = own ? own.slice(prefix.length) : null
-    it.at = -99
+  },
+  step(it, w) {
+    if (it.place) [it.x, it.y] = it.place(w, it)
+  },
+  box(it) {
+    if (!it.solid || !it.filled) return null
+    const [left, bottom] = [R(it.x) - it.size / 2, R(it.y)]
+    return { left, right: left + it.size, top: bottom - it.size, bottom }
   },
   paint(it, b, w, t) {
+    if (!it.filled && !w.meets(it)) return
     const { ctx } = b
     const n = it.size
     const x = R(it.x) - n / 2
@@ -198,17 +215,19 @@ export function seam(it, b, w, x, y, n) {
  * else behind it. It lies exactly on its square of the grid, so put its letter where the square
  * should be, or beside it and move it with `dx` and `dy` (16 is one square).
  *
- * - `id` what its square calls `home`
+ *   h: hole({ art: 'marsh-2' })                     takes that one of the sixty-four and no other
+ *   h: hole({ id: 'gap-3', keep: 'mended' })        takes the square whose `home` is 'gap-3'
+ *
+ * What it mends waits for `home:<art>`, or for the signal of `keep`.
+ *
  * - `keep` a signal that is set for good once the square is back, to open or start something
+ * - `when` signals it waits for: until then there is no hole
+ * - `place(w, it) => [x, y]` holds it on something that moves: the middle of its lower edge
+ * - `solid` once filled it can be stood on
  * - `view` dusk, stars, sea, snow, page, room or eye
- * - `size` in pixels, 16; a big square needs 80
+ * - `size` in pixels, 16
  */
-export const hole = ({ size = side, view = 'dusk', ...own }) => ({
-  kind: cut,
-  free: true,
-  w: size,
-  h: size,
-  size,
-  view,
-  ...own,
-})
+export const hole = ({ size = side, view = 'dusk', art = null, ...own }) => {
+  if (art && !squares[art]) throw Error('There is no square ' + art + ' in squares/list.js')
+  return { kind: cut, free: true, w: size, h: size, size, view, art, id: art && 'hole-' + art, ...own }
+}

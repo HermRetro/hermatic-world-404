@@ -11,6 +11,9 @@ const gapTo = (it, h) => {
 
 /** What is near her, and what of it answers. */
 export function reach(w) {
+  // What keeps her company is awake wherever she goes, however far its own land lies.
+  w.company = new Set()
+
   /** Wakes what is near and lets the rest sleep. */
   w.waken = (h) => {
     w.awake.length = 0
@@ -34,6 +37,10 @@ export function reach(w) {
         const pool = it.kind.pool?.(it, w)
         if (pool) w.pools.push(it.era ? { ...pool, era: it.era } : pool)
       }
+    }
+    for (const it of w.company) {
+      it.asleep = 0
+      if (!it.gone && !w.awake.includes(it)) w.awake.push(it)
     }
   }
 

@@ -3,6 +3,8 @@ import { regionAt } from '../trails/atlas.js'
 import { landsNear } from './places.js'
 import road from './road/index.js'
 import { outdoors } from './road/ground.js'
+import { rejoin } from './kit/parts/squares/company.js'
+import { square } from './kit/parts/squares/square.js'
 
 export { landSound } from './sound/index.js'
 
@@ -20,6 +22,7 @@ export function wake(g, saved) {
   w.seen = new Set(names(saved?.seen))
   w.rest = saved?.rest ?? null
   w.raise(road)
+  rejoin(w, square)
   return w
 }
 

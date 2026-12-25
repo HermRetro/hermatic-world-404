@@ -55,6 +55,52 @@ export const works = {
       }
     },
   },
+  // Soot takes the light, and gives nothing back.
+  soot: {
+    under(it, b, w, t, x, y) {
+      const { ctx } = b
+      for (const [r, alpha] of [
+        [30, 0.22],
+        [20, 0.35],
+      ]) {
+        ctx.globalAlpha = alpha
+        b.disk('#0a0f1c', x, y - 8, r)
+      }
+      ctx.globalAlpha = 1
+    },
+  },
+  // Wherever it lies, there is a bank of fog as high as itself.
+  fog: {
+    under(it, b, w, t, x, y) {
+      const { ctx } = b
+      for (const [n, [u, v, r, h]] of [
+        [-13, -7, 22, 8],
+        [12, -5, 24, 7],
+        [0, -12, 20, 10],
+        [2, -4, 34, 5],
+      ].entries()) {
+        ctx.globalAlpha = 0.24
+        b.disk(n % 2 ? '#93a4b0' : '#b4c2c6', x + u + R(3 * Math.sin(t * 0.5 + n * 2)), y + v, r, h)
+      }
+      ctx.globalAlpha = 1
+    },
+  },
+  // Snow of the kind that falls when nobody sends anything. It still heaps.
+  static: {
+    under(it, b, w, t, x, y) {
+      if (it.move || it.mode === 'follow' || it.depth) return
+      b.d('#7b7c84', x - 13, y - 2, 26, 2)
+      b.d('#d8d8d8', x - 11, y - 3, 22, 2)
+      for (let i = 0; i < 6; i++) b.d('#55565e', x - 10 + R(speck(i, 1, 89) * 20), y - 2, 2, 1)
+    },
+    over(it, b, w, t, x, y) {
+      if (it.move || it.mode === 'follow' || it.depth) return
+      // It crackles, but no faster than an eye likes.
+      const beat = Math.floor(t * 2.5)
+      for (let i = 0; i < 7; i++)
+        b.d(i % 2 ? '#f0f0ee' : '#1f2028', x - 7 + R(speck(i, beat, 90) * 13), y - 15 + i, 2, 1)
+    },
+  },
   // Its flakes never leave the square; what falls out of it stays below in a heap.
   snow: {
     under(it, b, w, t, x, y) {

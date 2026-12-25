@@ -25,7 +25,8 @@ const touching = (it, h) =>
 const holders = (it) => (it.land.state.holders ??= new Map())
 export const holderOf = (it) => holders(it).get(it)
 
-function rehome(it, land) {
+/** Moves it into another land's list of things; `it.native` stays the first one. */
+export function rehome(it, land) {
   if (!land || land === it.land) return
   it.native ??= it.land
   it.land.things = it.land.things.filter((one) => one !== it)
