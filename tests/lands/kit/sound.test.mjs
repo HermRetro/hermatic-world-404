@@ -175,6 +175,19 @@ test('Sitting still takes the headphones off: music fades, hidden sounds come up
   assert.ok(mix().music > loud * 0.9)
 })
 
+test('What is hidden keeps quiet until she listens, wherever it stands', () => {
+  // 29 places in a row, because how long it waits comes from its place.
+  for (let dx = 0; dx < 29; dx++) {
+    const { w, h, run, thing } = open(bench, { x: 16600, y: 6660 })
+    const it = Object.assign(thing('b'), { homeX: 16592 + dx, homeY: 6660 })
+    const heard = []
+    w.noise = (name) => void heard.push(name)
+    it.x = h.x
+    run('', 240)
+    assert.ok(!heard.includes('knock'), 'silent while she stands, moved by ' + dx)
+  }
+})
+
 test('Few sounds begin at once and the same one wears off', (t) => {
   const { w, h, live, once, notes } = listening(t)
   live('', 60)
