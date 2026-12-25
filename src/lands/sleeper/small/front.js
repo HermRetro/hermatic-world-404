@@ -327,5 +327,5 @@ export const engine = [
   at(384, 28, life.moths({ goal: 'lamp' })),
   at(368, 33, life.mouse({ nest: -60, range: 30 })),
   at(363, 19, life.pigeon({ range: 30 })),
-  at(386, 15, life.pigeon({ range: 14, dye: { h: '#e8dcf0', H: '#c9a0a8' } })),
+  at(386, 16, life.pigeon({ range: 14, dye: { h: '#e8dcf0', H: '#c9a0a8' } })),
 ]
