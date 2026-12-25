@@ -1,6 +1,7 @@
 import { at } from '../kit/place.js'
 import { campfire } from '../kit/parts/fire/campfire.js'
 import { lamp } from '../kit/parts/lamps/lamp.js'
+import { skid } from './parts/glass.js'
 import { hungLantern } from './parts/lantern-hook.js'
 import { pullLamp } from './parts/pull-lamp.js'
 import { viewFrame } from './parts/view-frame.js'
@@ -39,4 +40,7 @@ export const furniture = [
   // Out there it is too windy for moths.
   at(198, 50, hungLantern({ id: 'lantern-1', windy: true })),
   at(104, 71, hungLantern({ id: 'lantern-2' })),
+
+  // The glass between lawn and terrace, and that below the summit.
+  at(68, 42, skid),
 ]

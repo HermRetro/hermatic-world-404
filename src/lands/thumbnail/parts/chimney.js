@@ -24,6 +24,7 @@ for (let row = rows[0]; row <= rows[1]; row++)
 const way = { up: 3.6, thinks: 1.5, down: 2.6 }
 
 function jam(it, w) {
+  it.land.state.jammed = true
   w.call('thud', it.x, it.y - 80, it, 700)
   w.noise('scrape', it.x, it.y - 80)
   if (w.reduced) return

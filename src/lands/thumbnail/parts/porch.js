@@ -6,6 +6,7 @@ import { load } from '../../kit/parts/loads/load.js'
 // Luz's boots in a row on a rack, and one that stands beside it. They are far too small for a hat, and anything
 // is large enough to stand in a wall that wants to come back.
 const R = Math.round
+/** @type {[string, string, string][]} */
 const leathers = [
   ['#5a3540', '#8a4d45', '#c98446'],
   ['#2f3f63', '#4b6591', '#8da0c0'],

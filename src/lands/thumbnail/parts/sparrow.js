@@ -124,12 +124,12 @@ const acts = {
     it.notch = step
     it.foot = step % 2
     it.head = 0
-    if (age > 2.4) ends(it, w)
+    if (age > 2.4) ends(it)
   },
   down(it, w, age) {
     it.head = 0
     it.foot = age < 0.5 ? Math.floor(age * 12) % 2 : 0
-    if (age > 0.9) ends(it, w)
+    if (age > 0.9) ends(it)
   },
   // Along the shelf and back again.
   hops(it, w, age) {
@@ -161,7 +161,7 @@ const acts = {
     }
     it.notch = n
     if (n <= notes.length) return
-    ends(it, w)
+    ends(it)
     it.head = 2
     done(w, it, { y: it.y - high - 8 })
     it.tell?.(it, w, 'sings')

@@ -4,6 +4,7 @@ import { open } from '../helpers/land.mjs'
 import { release } from '../../src/lands/kit/parts/loads/load.js'
 import { ropeway } from '../../src/lands/kit/parts/rides/ropeway.js'
 import { mothsOn } from '../../src/lands/thumbnail/parts/moths.js'
+import { people } from '../../src/lands/thumbnail/texts.js'
 
 const [left, top] = [-9680, -1916]
 const at = (col, row) => ({ x: left + 16 * col + 8, y: top + 16 * row })
@@ -593,7 +594,6 @@ test('In its coat of moths the lantern comes up the glass, and at the bell it bu
   run('right', 60, () => colOf(h.x) >= 104)
   run('', 20)
   assert.equal(rowOf(h.y), 22, where(h))
-  console.log('up after', w.time)
   world.to(109)
   press()
   assert.ok(thing('cradle').has === lantern)
@@ -610,4 +610,84 @@ test('In its coat of moths the lantern comes up the glass, and at the bell it bu
   // They stay at home, so there is all the time she wants.
   run('', 3000)
   assert.ok(w.on(land, 'flue'))
+})
+
+test('Without the coat the glass throws her off, and the hook has the lantern back', () => {
+  const world = stand(56, 54)
+  const { h, w, run, thing, press } = world
+  const lantern = given(world, 'lantern-2')
+  let highest = h.y
+  for (let n = 0; n < 40; n++) {
+    run('right+jump', 36)
+    run('right', 14)
+    highest = Math.min(highest, h.y)
+  }
+  assert.ok(rowOf(highest) > 46, 'row ' + rowOf(highest))
+  // Thrown away on the glass, it slides down as well. Whoever goes on without it finds it on its hook.
+  press()
+  run('', 200)
+  assert.ok(!w.carried)
+  const hall = reopened(world, 104, 72)
+  assert.ok(hall.w.target(hall.h)?.it === hall.thing('lantern-2'))
+  assert.ok(lantern && thing('lantern-2-hook'))
+})
+
+test('With lamp A forgotten the bell still gives her time, and they come back when it is over', () => {
+  const found = ['on:thumbnail/lent', 'on:thumbnail/summit-ring']
+  const world = stand(109, 22, { found })
+  const { h, w, run, thing, land, press } = world
+  const lantern = given(world, 'lantern-2')
+  press()
+  if (!thing('summit-ring').glass) press()
+  assert.ok(thing('cradle').has === lantern && thing('summit-ring').glass)
+  // The lamp in the gallery is out, and all forty of them come up the chimney to the only light there is.
+  w.operate(thing('lamp-a'))
+  assert.ok(run('', 3000, () => mothsOn(land) === lantern && lantern.cover > 0.9))
+  world.to(104)
+  press()
+  run('', 400)
+  assert.ok(!w.on(land, 'flue'))
+
+  // Saved like this and found again like this.
+  const later = reopened(world, 107, 22)
+  assert.ok(later.thing('cradle').has === later.thing('lantern-2'))
+  if (!later.thing('arm').turn) {
+    later.to(104)
+    later.press()
+    later.run('', 400)
+  }
+  assert.ok(!later.w.on(later.land, 'flue'))
+  later.to(107)
+  later.press()
+  const since = later.w.time
+  assert.ok(later.run('', 1200, () => later.w.on(later.land, 'flue')))
+  assert.ok(later.run('', 4000, () => !later.w.on(later.land, 'flue')))
+  assert.ok(later.w.time - since > 15, 'only ' + (later.w.time - since))
+  // Once more, and this time she goes at once.
+  later.press()
+  assert.ok(later.run('', 1200, () => later.w.on(later.land, 'flue')))
+  later.run('left', 300, () => colOf(later.h.x) <= 100)
+  later.run('', 300)
+  later.press()
+  assert.ok(later.h.ride, where(later.h))
+  assert.ok(later.run('', 3000, () => !later.h.ride))
+  assert.ok(later.w.on(later.land, 'road/home-thumbnail'))
+  assert.ok(h)
+})
+
+test('Luz has seen the splinters, and the chimney, and what is gone', () => {
+  const world = stand(102, 70, { found: ['thumbnail/luz/met', 'on:thumbnail/lent', 'on:thumbnail/bridge'] })
+  const { w, h, run, press, thing } = world
+  press()
+  run('', 1400, () => !h.ride)
+  Object.assign(h, at(141, 55), { vx: 0, vy: 0, ground: null })
+  run('', 60)
+  const said = []
+  for (let n = 0; n < 12; n++) {
+    world.to(colOf(thing('luz').x))
+    press()
+    said.push(w.line?.text)
+    run('', 500)
+  }
+  assert.ok(said.includes(people.luz.jam), said.join(' | '))
 })

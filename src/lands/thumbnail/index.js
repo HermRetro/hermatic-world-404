@@ -5,7 +5,7 @@ import { block, corner, down } from './lattice.js'
 import { look } from './look.js'
 import { shine } from './parts/bridge.js'
 import { begin, page, settle, step } from './parts/focus.js'
-import { gripOf, skid } from './parts/glass.js'
+import { gripOf } from './parts/glass.js'
 import { ring } from './parts/stair.js'
 import { passages } from './passages.js'
 import { luz } from './people.js'
@@ -42,7 +42,6 @@ export default withBackdrop(
     },
     step(land, w) {
       step(land, w)
-      skid(land, w)
       ring(land, w)
       catchHer(land, w)
     },
