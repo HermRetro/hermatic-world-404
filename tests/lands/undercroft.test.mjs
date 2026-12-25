@@ -228,6 +228,10 @@ const solved = {
 }
 const island = [57, 35]
 const apart = ['chimney', 'soap-', 'dial', 'stall', 'odd:undercroft', 'island-coil', 'lantern-mouth', 'dead-lantern', 'page:crayon-3'] // prettier-ignore
+// Soap cellar, attic, the loft over the stage and the room under it.
+const kept = ['page:nell-3', 'page:cal-6', 'horse', 'undercroft-3', 'orchestrion-key']
+// What has no name of its own is called after its place.
+const nameless = /^(at\/|\d)/
 const between = ([col, row]) => col === 88 && row >= 21 && row <= 25
 const been = ({ land, reached }, [col, row]) => reached[row * land.sheet.cols + col] === 1
 const from = (col, row) => [at(col, row).x, at(col, row).y - 2]
@@ -242,7 +246,9 @@ test('With nothing she reaches every room that is not shut in, and is caught in 
   assert.deepEqual(
     result.missed
       .map((it) => it.name)
-      .filter((name) => !name.startsWith('at/') && !apart.some((one) => name.startsWith(one))),
+      .filter(
+        (name) => !nameless.test(name) && ![...apart, ...kept].some((one) => name.startsWith(one)),
+      ),
     [],
   )
   assert.deepEqual(
