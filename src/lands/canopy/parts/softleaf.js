@@ -34,7 +34,8 @@ const kind = {
       it.age = 0
       // Whoever comes from high up is taken softly, with a sound like a page.
       w.noise('rustle', it.x, it.y, { volume: 0.9 })
-      w.noise('rope', it.x, it.y, { volume: 0.4 })
+      // The twigs on opposite walls answer in thirds.
+      w.noise('bough', it.x, it.y, { volume: 0.4, pitch: it.from < 0 ? 1 : 1.25 })
       w.puff({ x: it.x, y: it.y, vy: -30, spread: 50, count: 6, life: 1, gravity: 80, size: 2, colors: ['#8fae62', '#e4dc92'] }) // prettier-ignore
     } else if (it.state === 'sinks') {
       const u = Math.min(1, it.age / sinks)

@@ -1,6 +1,7 @@
 import { windAt } from '../kit/parts/currents/winds.js'
 import { at } from '../kit/place.js'
 import { source } from '../sound/source.js'
+import { airs } from '../sound/airs.js'
 import { gustIn } from './parts/wind.js'
 import { yOf } from './squares.js'
 
@@ -11,17 +12,18 @@ const voice = {
   start: (it) => (it.air = it.gust = 0),
   step(it, w) {
     const h = w.hero
-    if (!h) return
+    if (!h || w.landOf(h.x, h.y - 8) !== it.land) return
     if (w.ticks % 6 === 0) {
       it.air = Math.abs(windAt(w, h.x, h.y - 16)) / 240
       it.lanes ??= it.land.things.filter((one) => one.parts && one.dir)
-      it.gust = it.lanes.reduce((most, one) => Math.max(most, gustIn(one, h.x)), 0)
+      const lane = it.lanes.find((one) => one.kind.wind?.(one, h.x, h.y - 16))
+      it.gust = lane ? gustIn(lane, h.x) : 0
     }
     if (it.air < 0.1) return
     const high = h.y < yOf(16)
     w.hold('wind', {
       id: it.id,
-      pitch: (high ? 9 : 0) + 4 * it.gust,
+      pitch: (high ? 4 : 0) + 4 * it.gust,
       gain: Math.min(0.75, 0.22 + 0.25 * it.air + 0.25 * it.gust),
     })
   },
@@ -36,8 +38,42 @@ export const sounds = [
   hears(101, 51, { sound: 'tock', every: 2, range: 260 }),
   hears(194, 34, { sound: 'fire', every: 1.9, range: 220 }),
   hears(74, 69, { sound: 'steam', every: 9, range: 260 }),
-  hears(130, 34, { sound: 'bee', every: 2.4, when: '!bees' }),
-  // The two boughs that carry the Street give in thirds.
-  hears(64, 38, { sound: 'bough', every: 11, note: 0, range: 420 }),
-  hears(166, 38, { sound: 'bough', every: 13, note: 2, range: 420 }),
+  hears(16, 51, { sound: 'tick', every: 3.8, volume: 0.26, range: 180 }),
 ].flat()
+
+// The inn and Ash's kitchen are behind bark. The shaft drips between landings.
+const inn = {
+  breath: [240, 1.3, 0.022],
+  small: [
+    ['spoon', 5.2, 0.38],
+    ['porcelain', 9, 0.3],
+    ['behind:talk', 12, 0.75],
+  ],
+}
+const shaft = {
+  breath: [190, 1, 0.028],
+  small: [
+    ['drip', 4.1, 0.5],
+    ['wood', 17, 0.32],
+  ],
+}
+const rooms = {
+  '0,1': airs.den,
+  '2,1': inn,
+  '4,1': airs.parlour,
+  '2,2': shaft,
+}
+export const voiced = (room) => ({ ...room, air: rooms[room.at.join()] ?? room.air })
+
+export function music(w, land) {
+  const { x, y, gliding } = w.hero
+  const col = Math.floor((x - land.left) / 640)
+  const row = Math.floor((y - land.top - 8) / 320)
+  if (gliding) {
+    const joined = land.state.flyingFinches ?? 0
+    return { mix: { lead: 1, second: joined / 8, floor: 0, beat: 0, run: 0 } }
+  }
+  if (row === 3) return { room: col === 2 ? 'speaker' : 'far' }
+  if ((col === 0 && row === 1) || (col === 1 && row === 2)) return { room: 'wall' }
+  return {}
+}

@@ -179,9 +179,16 @@ const spoons = airy(
   {
     // In a gust they touch.
     lives(it, w) {
-      if (w.ticks % 40 || Math.abs(it.air) < 0.93) return
+      const wind = Math.abs(it.air)
+      if (wind < 0.85) it.touching = false
+      if (wind < 0.93 || it.touching) return
+      it.touching = true
       it.last = ((it.last ?? 0) * 7 + 3) % 11
-      w.noise('spoon', it.x, it.y - it.up, { note: it.last % 5, volume: 0.35, range: 260 })
+      w.noise('spoon', it.x, it.y - it.up, {
+        pitch: 0.8 + (it.last % 5) * 0.05,
+        volume: 0.35,
+        range: 260,
+      })
     },
   },
 )

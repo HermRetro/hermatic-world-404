@@ -108,7 +108,10 @@ const modes = {
     const before = it.blown
     it.blown = Math.max(0, Math.min(patience, it.blown + (air > windy ? hard : -2) * dt))
     it.gust = Math.sign(airAt(w, it.x, it.y)) * (it.blown / patience)
-    if (before < 0.3 && it.blown >= 0.3) w.noise('bees', it.x, it.y)
+    if (before < 0.3 && it.blown >= 0.3) {
+      w.noise('bee', it.x, it.y, { volume: 0.75 })
+      it.buzz = it.clock + 3
+    }
     if (it.blown >= patience && far < 110) return fetch(it, w)
     if (atHome(box) && box.under && w.carried !== box && far < 24) {
       it.mode = 'home'
@@ -164,6 +167,11 @@ const swarmKind = {
   hum: () => 'bees',
   step(it, w, dt) {
     it.clock += dt
+    if (it.clock >= (it.buzz ?? 1.2) && !it.blown) {
+      const resting = it.mode === 'home' || it.inside
+      w.noise('bee', it.x, it.y, { volume: resting ? 0.36 : 0.55, range: 260 })
+      it.buzz = it.clock + (resting ? 5.4 : 2.8)
+    }
     if (!settled(it, w)) return modes[it.mode](it, w, dt)
     // In their new home they stream in at the knot, and then only a few are out at a time.
     it.knot ??= it.land.things.find((one) => one.takesQueen)

@@ -145,11 +145,6 @@ const kind = {
       }
       shut(it, stop, dt)
     }
-    const h = w.hero
-    if (!h) return
-    const force = it.still ? 1 : Math.abs(blows(it, h.x, h.y - 16)) / it.strong
-    if (force > 1 && !it.heard) w.noise('wind', h.x - it.dir * 90, h.y - 30, { seconds: 2 })
-    it.heard = force > 0.95
   },
   push(it, w, h, input, dt) {
     const now = blows(it, h.x, h.y - 14)

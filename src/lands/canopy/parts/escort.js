@@ -90,6 +90,7 @@ const kind = {
     it.stood = still(h) ? it.stood + dt : 0
     if (it.round > 0) it.round = Math.max(0, it.round - dt)
     invite(it, w, h)
+    it.land.state.flyingFinches = it.joined.length
     // Where they could sit, looked for once each time she stands still.
     if (it.stood > 0.1 && !it.beside.length)
       it.beside = seats
@@ -128,8 +129,8 @@ function invite(it, w, h) {
     it.joined.push(n)
     // Every one of them has a note, and together they are a tune.
     const note = it.joined.length - 1
-    w.call('chime', it.at[n].x, it.at[n].y, it, 200, { note })
-    w.noise('bird', it.at[n].x, it.at[n].y)
+    w.call('chime', it.at[n].x, it.at[n].y, it, 200, { note, sound: 'pluck', pitch: 0.5 })
+    w.noise('bird', it.at[n].x, it.at[n].y, { volume: 0.35 })
     w.puff({ x: it.at[n].x, y: it.at[n].y, vy: -20, spread: 40, count: 6, life: 0.8, gravity: 20, size: 2, colors: [cream, peach] }) // prettier-ignore
     if (it.joined.length < it.homes.length) continue
     // The ring is closed, wherever she began it.

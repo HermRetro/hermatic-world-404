@@ -77,7 +77,7 @@ function send(it, w, body, goal) {
 function snap(it, w, all, goal) {
   for (const [body, , u] of all) if (u >= 0.5) send(it, w, body, goal)
   const rise = it.sunk - goal
-  w.call('creak', it.x, it.y, it, 200)
+  w.call('creak', it.x, it.y, it, 200, { sound: 'bough', pitch: 1.25 })
   w.shake = Math.max(w.shake, 0.04 * rise)
   // Leaves come off its crown.
   const tip = it.x + (it.dir * it.w) / 2
@@ -135,7 +135,7 @@ const kind = {
       it.sunk = Math.max(goal, it.sunk - (quick / size) * dt)
       it.quick = it.sunk > goal
     } else it.sunk += Math.max(-slow * dt, Math.min(slow * dt, goal - it.sunk))
-    bend(it, w, all, dt)
+    bend(it, w, m, dt)
     const low = it.sunk >= 3.5
     if (low !== !!it.low) w.set(it.land, it.name + '-low', (it.low = low))
   },
@@ -170,10 +170,15 @@ const kind = {
 }
 
 // What one hears and sees of it: it creaks while it gives way, and its crown leans with the wind.
-function bend(it, w, all, dt) {
-  const deep = Math.floor(it.sunk / 1.5)
-  if (deep > (it.deep ?? 0) && all.length) w.call('creak', it.x + (it.dir * it.w) / 3, it.y, it, 120)
-  it.deep = deep
+function bend(it, w, m, dt) {
+  // One creak as the load takes up the slack, lower under a heavier load.
+  if (m > (it.borneWeight ?? 0) + 0.14 && it.sunk > 0 && w.time >= (it.nextCreak ?? 0)) {
+    const pitch = (it.dir > 0 ? 1.25 : 1) / (1 + 0.14 * m)
+    w.call('creak', it.x + (it.dir * it.w) / 3, it.y + it.sunk * 7, it, 240, { sound: 'bough', pitch })
+    it.nextCreak = w.time + 0.75
+    it.borneWeight = m
+  }
+  it.borneWeight = Math.min(it.borneWeight ?? 0, m)
   if (!it.crown) return
   const tip = it.x + (it.dir * it.w) / 2
   const air = windAt(w, tip - it.dir * 60, it.homeY + it.sunk * size) / 70

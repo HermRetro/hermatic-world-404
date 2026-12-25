@@ -14,7 +14,7 @@ import { passages } from './passages.js'
 import { people } from './people.js'
 import { fresh, puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
-import { sounds } from './sound.js'
+import { music, sounds, voiced } from './sound.js'
 import { winds } from './winds.js'
 
 const canopy = {
@@ -22,7 +22,8 @@ const canopy = {
   at: [-4560, -1596],
   // Bark, moss, leaves and needles roll. Boards and the nest keep their edges.
   natural: new Set([1, 4, 5, 6]),
-  rooms,
+  rooms: rooms.map(voiced),
+  music,
   look,
   dark,
   fresh,
