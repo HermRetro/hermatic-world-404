@@ -1,5 +1,5 @@
 import { ink, cream, peach } from '../../../../art/brush.js'
-import { greats, squares } from '../../../kit/parts/squares/list.js'
+import { greats, squares } from '../../../squares/list.js'
 import { places } from '../../../places.js'
 
 // The smallest room has the whole world on its wall, two dots a screen: every land a little field of its own
