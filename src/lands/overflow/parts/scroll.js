@@ -111,7 +111,9 @@ const bar = {
     it.hill = it.land.things.find((one) => one.name === it.moves)
     it.frame = it.hill.frame
     it.s = Math.max(0, Math.min(it.track, (it.land.kept.thumb ?? 0) * size))
-    it.rising = it.sinking = it.weighed = false
+    it.rising = it.weighed = false
+    // Saved on its way it stands between two squares, and goes on to the end of its notch.
+    it.sinking = it.s % size !== 0
     it.away = it.pace = it.jammed = it.held = 0
     it.ruffled = 0
     w.place(places(it, it.s))
@@ -133,7 +135,8 @@ const bar = {
       w.puff({ x: it.x, y: it.nest, wide: 20, count: 5, spread: 24, colors: ['#c9a08a'] })
     it.ruffled = over ? 1 : 0
     const at = Math.round((it.s / size) * 100) / 100
-    if (!it.pace && it.land.kept.thumb !== at) it.land.kept.thumb = at
+    // Also on its way: she may be saved standing where the hill has just been.
+    it.land.kept.thumb = at
   },
   light: (it) => ({ x: it.x, y: it.y - it.h, radius: 60 }),
   paint(it, b, w) {

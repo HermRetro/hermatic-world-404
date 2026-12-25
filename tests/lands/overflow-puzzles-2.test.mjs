@@ -269,6 +269,31 @@ test('7: with the crate for a weight the bar goes to its end, and from the arrow
   assert.ok(run('', 1500, () => bar.s < 20 * 16))
 })
 
+test('7: saved while the hill is on its way, the hill is where she has seen it', () => {
+  const world = start(207, 56, { kept: { thumb: 20 } })
+  const { run, thing, land } = world
+  goTo(world, thing('arrow-below').x)
+  run('use', 2)
+  const bar = thing('bar')
+  assert.ok(run('', 900, () => bar.s < 12.5 * 16 && bar.s % 16 > 4))
+  const later = again(world, 207, 56)
+  const other = later.thing('bar')
+  assert.ok(Math.abs(land.kept.thumb * 16 - bar.s) < 1 && Math.abs(other.s - bar.s) < 32)
+  later.run('', 120)
+  assert.equal(other.s % 32, 0, 'and it ends on a notch')
+})
+
+test('7: whoever is loaded in the Reading Room gets out again', () => {
+  const world = start(203, 41, { kept: { thumb: 21 } })
+  const { h, run, thing } = world
+  run('', 1500)
+  assert.equal(thing('bar').s, 21 * 16)
+  assert.ok(
+    run('right+down', 900, () => colOf(h.x) > 209),
+    where(h),
+  )
+})
+
 // ---- 8, Taken along
 
 test('8: taken up to the hanging step she lets down the rope, and it is a way up for good', () => {
