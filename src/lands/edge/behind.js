@@ -28,7 +28,8 @@ const near = {
 }
 
 const east = { left: 9680 + 1700, top: -1180, right: 13520, bottom: 420 }
-const west = { left: 9680, top: -1180, right: 9680 + 1330, bottom: 420 }
+// Gone before she comes to the end of the road: from there on nothing lies below.
+const west = { left: 9680, top: -1180, right: 9680 + 1000, bottom: 420 }
 
 export const layers = [
   { name: 'paper', depth: 0.93, y: -430, rooms: [east], art: sheet({ x: 560 }) },
@@ -90,7 +91,7 @@ export const layers = [
     name: 'household',
     depth: 0.52,
     y: -860,
-    // Hers to look at on the long flight; everywhere else they are out of the picture.
+    // High up, for her to look at on the long flight.
     art: household({
       period: 2400,
       list: [
