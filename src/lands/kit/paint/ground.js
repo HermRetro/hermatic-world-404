@@ -17,6 +17,7 @@ import {
   topOf,
 } from '../tiles.js'
 import { lookOf } from './leaves.js'
+import { sealed } from './sealed.js'
 import { speck } from './raster.js'
 
 // One painted square of ground, sixteen squares each way. The margin lets
@@ -53,7 +54,7 @@ const alike = (land, c) => {
   return repeats ? c % (repeats / size) : c
 }
 
-function carve(land, page, x0, y0, cover) {
+function carve(land, page, x0, y0) {
   const { cols, rows, owner, bits, stuff, lean } = page
   const { materials } = land.look
   const left = x0 - margin
@@ -63,7 +64,7 @@ function carve(land, page, x0, y0, cover) {
   const span = Math.ceil(full / size) + 1
   // Past its own edge a land carries on as it was, so doorways stay open.
   const at = (c, r) => Math.max(0, Math.min(rows - 1, r)) * cols + Math.max(0, Math.min(cols - 1, c))
-  const isSolid = (i) => (bits[i] & solid) > 0 || (cover && (bits[i] & (veil | hidden)) > 0)
+  const isSolid = (i) => (bits[i] & solid) > 0
   mask.fill(1)
   for (let r = r0; r < r0 + span; r++) {
     const y = topOf(land.row0 + r) - top
@@ -285,11 +286,12 @@ const kinds = { solid, air, ledge, climb, thorn, water, veil, hidden }
  */
 export function* sitting(around, x0, y0, { page: name = 'now', old = false, cover = false } = {}) {
   const land = Object.create(around, { look: { value: lookOf(around, name) } })
-  const page = land.pages.get(name)
+  const drawn = land.pages.get(name)
+  const page = cover ? sealed(land, drawn) : drawn
   const image = canvas(cell, cell)
   const ctx = image.getContext('2d')
   // Shared memory: carve to colour has to happen in one go.
-  carve(land, page, x0, y0, cover)
+  carve(land, page, x0, y0)
   measure()
   clearance()
   const data = ctx.createImageData(cell, cell)

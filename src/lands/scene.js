@@ -4,6 +4,7 @@ import { shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
 import { leaves } from './kit/paint/leaves.js'
 import { darkness } from './kit/paint/dark.js'
+import { overlaid } from './kit/paint/sealed.js'
 import { waters } from './kit/paint/water.js'
 import { words } from './kit/text/front.js'
 import { screens } from './kit/screen/index.js'
@@ -60,7 +61,7 @@ export function landView() {
       if (v.open >= 1) continue
       const { cols } = land.sheet
       const squares = []
-      for (const i of v.cells) {
+      for (const i of overlaid(land, v)) {
         const x = leftOf(land.col0 + (i % cols))
         const y = topOf(land.row0 + Math.floor(i / cols))
         if (x + size > ox && x < ox + W && y + size > oy && y < oy + H) squares.push([x, y])
