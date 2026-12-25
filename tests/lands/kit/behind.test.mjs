@@ -334,6 +334,22 @@ test('Printing somebody behind the world does not print the world', () => {
   for (const it of game.land.state.behind.far) assert.ok(inspect(it).length < 6000, it.name)
 })
 
+test('A layer that shows itself in part shows whoever is in it in part, and when it is away nobody', () => {
+  const drawn = []
+  let much = 1
+  const ctx = { save() {}, restore() {}, translate() {}, globalAlpha: 1 }
+  const spec = visitor('sun', undefined, {}, { paint: () => drawn.push(ctx.globalAlpha) })
+  const layers = [{ name: 'on', depth: 0.6, y: floor, shows: () => much }]
+  const { w, land, run } = den({
+    layers,
+    actors: [{ ...spec, on: 'on', act: { ...spec.act, step() {} } }],
+  })
+  run('', 5)
+  const scene = { ox: left, oy: top, W: 600, H: 320, t: 1, w, land }
+  for (much of [1, 0.25, 0]) land.def.look.backdrop(ctx, scene)
+  assert.deepEqual(drawn, [1, 0.25])
+})
+
 test('A name that is not there is said clearly', () => {
   assert.throws(() => den({ actors: [far.sleeper({ on: 'nowhere' })] }), /no layer nowhere/)
   assert.throws(() => den({ actors: [far.train({ rooms: 'nowhere' })] }), /no room nowhere/)

@@ -668,7 +668,7 @@ export const postcards = {
 }
 
 export const loose = {
-  // Dead Air, black paper at the old seat on channel 5. Moving shapes and Dot.
+  // Dead Air, black paper in the alcove at X 25 on channel 5. Moving shapes and Dot.
   'sol-1': {
     title: 'Field notes',
     text:

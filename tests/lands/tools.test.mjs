@@ -138,6 +138,18 @@ test('Openings lead on into the next room or land', () => {
     [39, 15, true],
   ])
   assert.ok(kinds(pair(15, 13)).includes('edge'))
+  // A floor that begins with the room below is a floor and no opening.
+  const [over, under] = [blank({ down: 0 }), map()]
+  assert.deepEqual(
+    places(
+      land([
+        { at: [0, 0], map: over.join('\n') },
+        { at: [0, 1], map: under },
+      ]),
+      'edge',
+    ).filter(([, row]) => row === 19),
+    [],
+  )
   // Nothing at all beyond it: she would fall out of the land.
   assert.deepEqual(places(one(map([20, 18, '.'], [20, 19, '.'])), 'edge'), [[20, 19, true]])
   // The next land.
@@ -155,6 +167,14 @@ test('Ground does not hang in the air', () => {
   assert.deepEqual(places(one(map(...block)), 'island'), [[15, 9, true]])
   const rope = [1, 2, 3, 4, 5, 6, 7, 8].map((row) => [16, row, '|'])
   assert.deepEqual(places(one(map(...block, ...rope)), 'island'), [])
+  // In the sky it may go down into the clouds.
+  const rows = Array.from({ length: 20 }, (_, n) =>
+    n < 15 ? ':'.repeat(40) : ':'.repeat(12) + '#'.repeat(20) + ':'.repeat(8),
+  )
+  const rock = { at: [0, 0], map: rows.join('\n') }
+  const high = [1840, -1916]
+  assert.deepEqual(places({ ...land([rock]), at: high }, 'island'), [[12, 15, true]])
+  assert.deepEqual(places({ ...land([rock]), at: high, sinks: true }, 'island'), [])
 })
 
 test('Boards need something to hang from or to stand on', () => {
