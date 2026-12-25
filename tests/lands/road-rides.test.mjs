@@ -295,6 +295,22 @@ for (const reduced of [false, true])
     },
   )
 
+test('Whoever goes back to her fire while she winds on leaves nothing of the tape over the picture', () => {
+  for (const reduced of [false, true])
+    for (const ticks of [30, 84, 140]) {
+      const { g, w, run } = rested(3825, reduced)
+      const films = () => w.lands.get('road').things.filter((it) => it.kind.screen && it.speed > 0)
+      run('down', 90)
+      run('down+use', 2)
+      run('', ticks)
+      assert.equal(films().length, 1)
+      respawn(g)
+      run('right', 60)
+      assert.ok(!g.hero.ride && g.hero.ground)
+      assert.equal(films().length, 0)
+    }
+})
+
 test('The last fire is in the save, on the road as well as in a land', () => {
   const { g } = rested(752)
   const place = storage()

@@ -238,7 +238,7 @@ const kind = {
     if (it.phase) {
       if (it.phase === 'away') leave(it, w, dt)
       else if (w.hero.ride?.land !== it.land.id)
-        return void Object.assign(it, { phase: null, high: hangs, s: 0, ajar: 0 })
+        return void Object.assign(it, { phase: null, high: hangs, s: 0, ajar: 0, veil: 0 })
       return gather(it, w)
     }
     unfold(it, w, dt, 18)

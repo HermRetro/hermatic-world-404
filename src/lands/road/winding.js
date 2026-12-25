@@ -16,6 +16,10 @@ const same = (a, b) => a?.land === b?.land && a?.x === b?.x
 // The picture itself. It lies over wherever she is and goes when the tape stands still.
 const film = {
   always: true,
+  // However the journey ended: whoever goes back to her fire in the middle of it takes the tape out as well.
+  step(it, w) {
+    if (w.hero.ride !== it.trip) w.remove(it)
+  },
   screen: (it, w) => (w.reduced ? [] : [rush({ by: it.by, speed: it.speed })]),
   over(it, b, w) {
     if (!w.reduced) return
@@ -43,6 +47,7 @@ export function wind(w, h, to, arrived = () => {}) {
     const land = w.lands.get(place.land)
     reel = w.add(land, { kind: film, x: h.x, y: h.y + high / 2, w: wide, h: high, by: 0, speed: 0 })
     const trip = { land: place.land, stance: 'rest', safe: true, phase: 'go', cover: 0, step }
+    reel.trip = trip
     mount(h, trip)
   }
 
