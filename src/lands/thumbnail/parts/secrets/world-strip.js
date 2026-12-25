@@ -101,12 +101,13 @@ const kind = {
   },
   near(it, b, w) {
     if (!it.near) return
-    // Even the ends of the world fit in her hands. Keep the little squares large on a narrow screen.
-    const { left, right } = seen(b)
-    const width = Math.min(2 * wide, right - left - 18)
+    // Leave room for the name of the land above the map and the key below it.
+    const { left, right, top, bottom } = seen(b)
+    const y = R(w.hero.y) - 80
+    const room = Math.max(high, y - top - Math.ceil((bottom - top) * 0.22))
+    const width = Math.min(2 * wide, right - left - 18, Math.floor((room * wide) / high))
     const n = width / wide
     const x = clamp(R(w.hero.x - width / 2), left + 9, right - width - 9)
-    const y = R(w.hero.y) - 82
     picture(b, w, x, y - R(n * high), n, 2)
     const middle = x + (width >> 1)
     b.d(ink, middle - 40, y + 2, 80, 12)

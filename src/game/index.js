@@ -203,10 +203,9 @@ function outdoorAction(g, input) {
   const p = h.ground
   // On a crate, a cart or the rock of a land she is not at any of these places.
   if (!p || p.land || p.x === undefined || Math.abs(h.x - p.x) > 32 || !here(p.x)) return
-  if (p === summit && g.carts.size < 3) return check(g, 'Cartridges ' + g.carts.size + '/3')
-  if (p.requiresBells && g.bells !== 3)
-    return { ...check(g, 'Bells ' + Number(!!g.bells) + '/2'), tower: p }
-  if (p === summit && !g.restored) return { label: 'Restore', run: () => restore(g) }
+  if (p === summit && g.carts.size < 3) return check(g, p, 'Cartridges ' + g.carts.size + '/3')
+  if (p.requiresBells && g.bells !== 3) return check(g, p, 'Bells ' + Number(!!g.bells) + '/2')
+  if (p === summit && !g.restored) return { tower: p, label: 'Restore', run: () => restore(g) }
   if (p.bell && !(g.bells & p.bell))
     return {
       rope: bellRope(p),
@@ -235,8 +234,9 @@ function emptyHanded(g, choice) {
   }
 }
 
-function check(g, message) {
+function check(g, tower, message) {
   return {
+    tower,
     label: 'Check',
     run() {
       announce(g, message)
