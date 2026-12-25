@@ -42,7 +42,7 @@ export function recordEvent(g, event, storage) {
 function write(g, storage, only) {
   const saved = saveProgress(g, storage, only)
   if (!saved && !g.unsaved) {
-    g.notice = 'Progress in memory only'
+    g.notice = 'Could not save. Keep this tab open.'
     g.duration = 3.6
   }
   g.unsaved = !saved
