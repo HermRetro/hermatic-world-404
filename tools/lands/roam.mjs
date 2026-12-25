@@ -91,12 +91,15 @@ function roomsOf(world, land) {
 }
 
 /** What must never happen, whatever she does. */
-function wrong({ w, h, land }) {
+export function wrong({ w, h, land }) {
   if (![h.x, h.y, h.vx, h.vy].every(Number.isFinite)) return 'she is nowhere: ' + [h.x, h.y, h.vx, h.vy]
   const lost = land.things.find((it) => !Number.isFinite(it.x) || !Number.isFinite(it.y))
   if (lost) return lost.name + ' is nowhere: ' + [lost.x, lost.y]
   const free = h.ride || w.rewinding || w.reeling || h.hold || h.climbing
-  if (!free && w.plane.filled(Math.round(h.x), Math.round(h.y) - 14, Math.round(h.y) - 8)) return 'rock'
+  // Turned over, her body is below her feet.
+  const [from, to] = h.turned ? [8, 14] : [-14, -8]
+  if (!free && w.plane.filled(Math.round(h.x), Math.round(h.y) + from, Math.round(h.y) + to))
+    return 'rock'
   return ''
 }
 

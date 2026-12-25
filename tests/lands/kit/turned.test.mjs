@@ -3,11 +3,13 @@ import test from 'node:test'
 import { at } from '../../../src/lands/kit/place.js'
 import { somersault } from '../../../src/lands/kit/parts/water/sides.js'
 import { vessel } from '../../../src/lands/kit/parts/water/vessel.js'
+import { open } from '../../helpers/land.mjs'
 import { look } from '../../helpers/look.js'
 import { explore } from '../../../tools/lands/explore.mjs'
 import { blank } from '../../../tools/lands/read.mjs'
+import { wrong } from '../../../tools/lands/roam.mjs'
 
-// How the explorer finds its way where water, or anything else, turns her over.
+// How the tools find their way where water, or anything else, turns her over.
 
 // Two halls above each other with four rows of rock between them, and water in a hole through it.
 function halls(...things) {
@@ -69,4 +71,15 @@ test('Where nothing turns her over every square counts once', () => {
   const result = explore(halls(), { from })
   assert.equal(result.goal.length, 800)
   assert.ok(result.nodes.every((node) => !node.turned))
+})
+
+test('Whoever hangs from a ceiling is not taken for being inside of the rock', () => {
+  const [x, y] = [80000 + 12 * 16, 6404 + 11 * 16]
+  const game = open(halls(), { x, y: y + 60 })
+  Object.assign(game.h, { x, y, vy: 0, turned: true, ground: null })
+  game.run('', 10)
+  assert.ok(game.h.turned && game.h.ground)
+  assert.equal(wrong(game), '')
+  game.h.y -= 24
+  assert.equal(wrong(game), 'rock')
 })
