@@ -194,7 +194,9 @@ const bag = {
     if (it.fall < late + Math.sqrt(it.high / 450)) return
     it.fall = 9
     w.call('thud', it.x, it.y, it, 260)
-    w.shake = 0.15
+    // Felt on the stage and in the seats, not a street further on.
+    if (!w.reduced && Math.hypot(w.hero.x - it.x, w.hero.y - it.y) < 260)
+      w.shake = Math.max(w.shake, 0.15)
     w.puff({
       x: it.x,
       y: it.y - 2,

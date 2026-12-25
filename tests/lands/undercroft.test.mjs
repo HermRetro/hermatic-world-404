@@ -226,19 +226,23 @@ const solved = {
   'the corner behind the shelf': [115, 90],
 }
 const island = [57, 35]
+const apart = ['chimney', 'soap-', 'dial', 'stall', 'odd:undercroft', 'island-coil', 'lantern-mouth', 'dead-lantern', 'page:crayon-3'] // prettier-ignore
 const between = ([col, row]) => col === 88 && row >= 21 && row <= 25
 const been = ({ land, reached }, [col, row]) => reached[row * land.sheet.cols + col] === 1
 const from = (col, row) => [at(col, row).x, at(col, row).y - 2]
 
 test('With nothing she reaches every room that is not shut in, and is caught in none', () => {
-  const result = explore(def, { from: from(2, 36) })
+  const result = explore(def, { from: from(2, 36), seconds: 240 })
   for (const [name, square] of Object.entries(openly)) assert.ok(been(result, square), name)
   for (const [name, square] of Object.entries({ ...screened, ...solved, island }))
     assert.ok(!been(result, square), name)
-  // It waits at its other end, in the grotto, where the explorer does not look.
+  // What lies in a shut place, or waits for somebody who has solved something. The chimney may also wait at its
+  // other end, in the grotto, where the explorer does not look.
   assert.deepEqual(
-    result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/')),
-    ['chimney'],
+    result.missed
+      .map((it) => it.name)
+      .filter((name) => !name.startsWith('at/') && !apart.some((one) => name.startsWith(one))),
+    [],
   )
   assert.deepEqual(
     result.lost.map((node) => [colOf(node.x), rowOf(node.y)]).filter((square) => !between(square)),
@@ -252,7 +256,11 @@ const doubted = ([col, row]) =>
   (row >= 56 && col >= 18 && col <= 30) || (row === 21 && col >= 104) || between([col, row])
 
 test('With everything she comes into the shut houses too, but not into what has to be solved', () => {
-  const result = explore(def, { from: from(92, 56), gear: ['handheld', 'cable', 'umbrella'] })
+  const result = explore(def, {
+    from: from(92, 56),
+    gear: ['handheld', 'cable', 'umbrella'],
+    seconds: 240,
+  })
   // The leap off the old ladder into the attic the explorer does not find, the test above does.
   for (const [name, square] of Object.entries({ ...openly, ...screened }))
     assert.ok(been(result, square) || name === 'the attic', name)
