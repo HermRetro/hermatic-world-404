@@ -54,11 +54,13 @@ const nets = [
   at(137, 71, net({ id: 'eastnet', era: 'now', long: 19, sag: 3 })),
 ]
 
-// Three lids: over the Bilge, over the room of the bell, and the one in the head of the needle.
+// Four lids: over the Bilge, over the room of the bell, the one in the head of the needle, and the one in the floor
+// of the dock. As long as the ship lies on that one nobody falls past her on the old page and is shut in below.
 const lids = [
   at(178, 40, hatch({ id: 'cargo', wide: 3, when: 'hatch' })),
   at(130, 56, hatch({ id: 'bell-lid', wide: 2, when: 'bellrock' })),
   at(205, 12, hatch({ id: 'lid', wide: 2, when: 'lid', style: 'iron' })),
+  at(257, 59, hatch({ id: 'dock-lid', wide: 3, when: 'ship' })),
 ]
 
 const east = [
