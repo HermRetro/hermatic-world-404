@@ -1,7 +1,7 @@
 import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
-import { toward } from '../../kit/parts/machinery.js'
-import { act } from '../../stance.js'
+import { toward } from '../../kit/numbers.js'
+import { act } from '../../kit/stance.js'
 import { ink, wood } from '../look/tones.js'
 import { dry } from './line.js'
 

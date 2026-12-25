@@ -1,6 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
-import { hull, once, rippled, smooth, toward } from '../../kit/behind/marks.js'
+import { hull, once, rippled, smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { alongOf, behindOf, seen, sound } from '../../kit/behind/stage.js'
 import { across, floorOf, isDry } from '../parts/sides.js'
 

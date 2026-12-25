@@ -1,6 +1,6 @@
 import { ink } from '../../../art/brush.js'
 import { shiftY } from '../../kit/body.js'
-import { chain } from '../../kit/parts/machinery.js'
+import { chain } from '../../kit/parts/movers/machinery.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { size } from '../../kit/tiles.js'
 import { hangTo, hemAt } from './line.js'

@@ -1,5 +1,5 @@
 import { ink } from '../../../art/brush.js'
-import { span } from '../../kit/parts/machinery.js'
+import { span } from '../../kit/parts/movers/machinery.js'
 import { size } from '../../kit/tiles.js'
 
 // The gate over the stair to the Low Stacks. It lies on the boards of the uppermost step and keeps her from

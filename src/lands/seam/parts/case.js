@@ -2,7 +2,7 @@ import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { rest } from '../../kit/parts/loads/rest.js'
-import { toward } from '../../kit/parts/machinery.js'
+import { toward } from '../../kit/numbers.js'
 import { ink } from '../look/tones.js'
 import { cloth, joins, spine, threads } from './volume.js'
 

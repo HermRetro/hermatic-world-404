@@ -1,5 +1,5 @@
 import { shiftX, shiftY } from '../../kit/body.js'
-import { act } from '../../stance.js'
+import { act } from '../../kit/stance.js'
 import { wet } from './line.js'
 import { across, floorOf, surface } from './sides.js'
 

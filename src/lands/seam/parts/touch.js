@@ -1,5 +1,5 @@
-import { act } from '../../stance.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { act } from '../../kit/stance.js'
+import { ring } from '../../kit/ring.js'
 import { size } from '../../kit/tiles.js'
 import { dry, wet } from './line.js'
 import { isWet, onSide } from './sides.js'
