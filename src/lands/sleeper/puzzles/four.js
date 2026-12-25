@@ -8,7 +8,7 @@ import { four, rack } from '../parts/four.js'
 // nobody on board.
 const mine = (one) => one.what === 'case' && loose(one.land) === 'n'
 
-const shelf = rest({ id: 'rack', takes: mine, sets: 'racked', keep: true, back: true, style: 'shelf' })
+const shelf = rest({ id: 'rack', takes: mine, sets: 'racked', keep: true, back: true, look: 'shelf' })
 
 export const compartment = [
   at(
@@ -18,7 +18,7 @@ export const compartment = [
       id: 'cone',
       tune: 'homeward',
       sets: 'four',
-      form: 'cone',
+      look: 'cone',
       faces: -1,
       free: true,
       dy: -18,

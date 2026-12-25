@@ -23,7 +23,7 @@ const light = {
 
 export const nap = [
   at(190, 33, lantern({ id: 'porch-lantern' })),
-  at(27, 27, rest({ id: 'desk-hook', takes: 'lantern', sets: 'hung', style: 'hook', dy: -36 })),
+  at(27, 27, rest({ id: 'desk-hook', takes: 'lantern', sets: 'hung', look: 'hook', dy: -36 })),
   at(
     24,
     22,
