@@ -115,7 +115,7 @@ const phases = {
   // Three rings run over the water before she moves.
   warn(it, w) {
     const state = it.land.state
-    if (!it.rung && Math.abs(w.hero.x - it.mid) < 420 && !(w.time < state.footDown + 14)) {
+    if (!it.rung && Math.abs(w.hero.x - it.mid) < 420 && w.time >= (state.footDown ?? -14) + 14) {
       state.footDown = w.time + 1.4 + it.lasts
       state.beforeStep = state.footDown - (w.barLong || 4)
     }

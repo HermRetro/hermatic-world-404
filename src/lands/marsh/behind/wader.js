@@ -103,7 +103,7 @@ const act = {
     const wants = w.quiet >= 1 && Math.abs(place) < 170 && it.stood < 18
     if (wants) it.stood += dt
     it.speed = toward(it.speed, wants || it.bow > 0 ? 0 : 1, dt * 0.6)
-    if (wants && !it.speed && !it.bow) sound(it, w, 'lapping', { pitch: 0.7, volume: 0.6 })
+    if (wants && !it.speed && !it.bow) sound(it, w, 'lapping', { volume: 0.6 })
     it.bow = toward(it.bow, wants && it.speed === 0 ? 1 : 0, dt * 0.3)
     const before = it.gone
     it.gone += 27 * it.speed * dt
