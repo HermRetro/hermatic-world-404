@@ -10,11 +10,14 @@ export const stones = ['stone-1', 'stone-2']
 
 /** In water that has its bottom in the middle a stone lies on neither side. It takes the side of whoever lifts it. */
 function sunken(one) {
-  const { use } = one.kind
+  const { box, use } = one.kind
+  const wet = (it, w) => w.levelAt(it.x, it.y - it.h / 2) !== null
   const kind = {
     ...one.kind,
+    // One of them lies right under the hatch. Whoever comes down there is not held up by it.
+    box: (it, w) => (wet(it, w) ? null : box(it, w)),
     use(it, w) {
-      if (!w.carried && w.levelAt(it.x, it.y - it.h / 2) !== null) w.turn(it, w.hero.turned)
+      if (!w.carried && wet(it, w)) w.turn(it, w.hero.turned)
       return use(it, w)
     },
   }

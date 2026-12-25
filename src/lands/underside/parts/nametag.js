@@ -7,7 +7,7 @@ const kind = {
   reach: 8,
   prompt: () => 'Read',
   use(it, w) {
-    w.say(it.says, it)
+    w.say(it.words, it)
     return 'read'
   },
   paint(it, b) {

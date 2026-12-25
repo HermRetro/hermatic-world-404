@@ -16,7 +16,7 @@ export const garden = [
   at(99, 13, beads({ id: 'beads', wide: 4, tall: 5, dx: 8, dy: 0 })),
   leaves({ land, from: 107, to: 109, top: 1, bottom: 9.5 }),
   pots.map((col, n) =>
-    nametag({ land, id: 'name-' + n, col, row: 0, says: labels.pots[n], arrow: n === pots.length - 1 }),
+    nametag({ land, id: 'name-' + n, col, row: 0, words: labels.pots[n], arrow: n === pots.length - 1 }),
   ),
 
   // The slates of Ren: at the end of the Plughole, beside his door, and in the garden he waters from below.
