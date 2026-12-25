@@ -2,6 +2,8 @@ export const gulf = [
   // Nothing but sky, for the house.
   {
     at: [3, 1],
+    // Two struts carry the gantry.
+    fine: ['boards 28,2'],
     name: 'The Gulf',
     map: `
 ::::::::::::::::::::::::::::::::::::::::
@@ -29,6 +31,8 @@ export const gulf = [
   // A flat rock with a room in it.
   {
     at: [3, 2],
+    // The room in the rock has walls behind it that hold both its sides.
+    fine: ['island 6,16', 'island 12,16'],
     name: 'Bell Rock',
     map: `
 ::::::::::::::::::::::::::::::::::::....

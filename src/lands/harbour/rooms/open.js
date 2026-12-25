@@ -27,6 +27,8 @@ export const open = [
   },
   {
     at: [1, 0],
+    // Timber stands under this rock.
+    fine: ['island 39,18'],
     map: `
 ::::::::::::::::::::::::::::::::::::::::
 ::::::::::::::::::::::::::::::::::::::::

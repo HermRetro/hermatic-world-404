@@ -2,6 +2,8 @@ export const west = [
   // A fence across the way, broken scaffolding, a knoll with a mast, and the arch to the Row.
   {
     at: [0, 1],
+    // The hill is the roof of the Rope Walk and lies on its posts.
+    fine: ['island 18,13'],
     name: 'West End',
     map: `
 :::::::::::::::::::::::::::::::::::::::&
@@ -30,6 +32,8 @@ export const west = [
   // over the pan; the shelf on the right leads into the Loft.
   {
     at: [1, 1],
+    // The ledge grows out of the rock behind it.
+    fine: ['island 25,17'],
     name: 'Puffin Row',
     map: `
 &::::::::::::::::::::::::::::::::::::&&#
@@ -85,6 +89,8 @@ export const west = [
   // the ledge, the pan and the crawl to the Lee.
   {
     at: [1, 2],
+    // Two struts carry the jetty.
+    fine: ['boards 22,16'],
     name: 'Arrivals',
     map: `
 ###################::::::#######.....###

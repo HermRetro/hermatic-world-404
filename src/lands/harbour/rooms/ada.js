@@ -2,6 +2,8 @@ export const ada = [
   // Two rooms above one another, and a gantry over the gulf.
   {
     at: [2, 0],
+    // The posts of the loft carry the tower, two struts the gantry.
+    fine: ['island 5,18', 'boards 32,18'],
     name: "Ada's Tower",
     map: `
 ::::::::::::::::::::::::::::::::::::::::
@@ -30,6 +32,8 @@ export const ada = [
   // terrace, and the Drawer outside.
   {
     at: [2, 1],
+    // Built into the wall of the loft.
+    fine: ['island 18,19'],
     name: 'The Flag Loft',
     map: `
 ##......################::::::::::::::::
@@ -58,6 +62,8 @@ export const ada = [
   // ledge.
   {
     at: [2, 2],
+    // The corner is part of the rock behind it.
+    fine: ['island 14,7'],
     name: 'The Lee',
     map: `
 ##############....%%%...::::::::::::::::

@@ -14,8 +14,8 @@ const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 const later = ['planks', 'hatch', 'bellrock', 'lid']
 
 test('Its maps have no faults but the signals its puzzles will set', () => {
-  const faults = check(def).filter((one) => one.level === 'error')
-  const left = faults
+  const left = check(def)
+    .filter((one) => one.grave)
     .map((one) => one.text)
     .filter((text) => !later.some((name) => text.includes(`signal ${name},`)))
   assert.deepEqual(left, [])

@@ -2,6 +2,8 @@ export const ship = [
   // Boards from the meadow to the end of the line, and Lamp Rock over them.
   {
     at: [6, 1],
+    // A pillar and three trestles stand in the dock.
+    fine: ['island 22,2', 'boards 28,13'],
     name: 'Platform',
     map: `
 ::::::::::::::::::::::::::::::::::::::::
