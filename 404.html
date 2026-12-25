@@ -127,14 +127,14 @@
         <button id="pause" aria-label="Pause" title="Pause (Esc)">
           <svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z" /></svg>
         </button>
-        <button id="reset" aria-label="Return to checkpoint" title="Return to checkpoint (R)">
+        <button id="reset" aria-label="Last checkpoint" title="Last checkpoint (R)">
           <svg viewBox="0 0 16 16">
             <path
               d="M6 1h6v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2v-2h2v1h1v1h1v1h5v-1h1v-1h1V5h-1V4h-1V3H6v1H5v1h3v2H1V0h2v3h1V2h2Z"
             />
           </svg>
         </button>
-        <button id="night" aria-label="Switch to moonlight" title="Moonlight">
+        <button id="night" aria-label="Moonlight" title="Moonlight">
           <svg id="moon" viewBox="0 0 16 16">
             <path
               d="M6 0h4v2H8v2H7v4h1v1h1v1h2v1h3V9h2v3h-1v1h-1v1h-2v1H5v-1H3v-1H2v-2H1V9H0V5h1V3h2V2h1V1h2Z"
@@ -177,7 +177,9 @@
           <div id="shelf" role="toolbar" aria-label="Shelf" hidden></div>
         </div>
         <div id="stats"></div>
-        <div id="choices"><button id="resume">Continue</button><button id="again">New game</button></div>
+        <div id="choices">
+          <button id="resume">Continue</button><button id="again">Start over</button>
+        </div>
         <div id="leaves" hidden>
           <canvas id="paper" aria-hidden="true"></canvas>
           <p id="told" class="unseen" aria-live="polite"></p>

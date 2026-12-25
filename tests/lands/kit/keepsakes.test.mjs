@@ -289,7 +289,7 @@ test('The last mark is at her height, and one stroke is added when she stands ag
   assert.ok(post.drawn === null)
   run('', 120)
   assert.ok(post.drawn !== null)
-  assert.ok(w.beside.text.length > 10 && post.says.includes('as tall as you'))
+  assert.ok(w.beside.text.length > 10 && post.says.includes('top of her head'))
   reload(game)
   assert.ok(post.drawn !== null)
   assert.ok(thing('cubby').drawn === null)

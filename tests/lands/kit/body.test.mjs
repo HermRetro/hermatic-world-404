@@ -738,3 +738,12 @@ test('Shut in on all sides she looks for a gap only now and then, and is out soo
     w.plane.filled = filled
   }
 })
+
+test('On her knees she does not get up a step of one square', () => {
+  const { h, run, up } = lane((c, r) => (r >= 20 - (c > 24) ? '=' : '.'))
+  run('down+right', 200)
+  assert.ok(h.low && up() === 0)
+  run('right+jump', 20)
+  run('right', 90, () => !!h.ground)
+  assert.equal(up(), 16, 'on her feet she jumps onto it')
+})

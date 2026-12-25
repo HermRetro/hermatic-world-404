@@ -175,6 +175,29 @@ test('Sitting still takes the headphones off: music fades, hidden sounds come up
   assert.ok(mix().music > loud * 0.9)
 })
 
+test('What is hidden keeps quiet until she listens, wherever it stands', () => {
+  // 29 places in a row, because how long it waits comes from its place.
+  for (let dx = 0; dx < 29; dx++) {
+    const { w, h, run, thing } = open(bench, { x: 16600, y: 6660 })
+    const it = Object.assign(thing('b'), { homeX: 16592 + dx, homeY: 6660 })
+    const heard = []
+    w.noise = (name) => void heard.push(name)
+    it.x = h.x
+    run('', 240)
+    assert.ok(!heard.includes('knock'), 'silent while she stands, moved by ' + dx)
+  }
+})
+
+test('Where a place says that its music stays, it does while she sits', (t) => {
+  const def = { ...bench, music: () => ({ stays: 1 }) }
+  const { w, live, mix } = listening(t, { def })
+  live('', 600)
+  const loud = mix().music
+  live('down', 480)
+  assert.equal(w.quiet, 1)
+  assert.ok(Math.abs(mix().music - loud) < loud * 0.02, mix().music + ' of ' + loud)
+})
+
 test('Few sounds begin at once and the same one wears off', (t) => {
   const { w, h, live, once, notes } = listening(t)
   live('', 60)
@@ -236,8 +259,25 @@ test('The old trails and the lands hand the music over on one clock', (t) => {
   for (let i = 0; i < 480; i++) sound.update(trail, step)
   assert.ok(!messages.some((one) => one.type === 'stop'))
   assert.ok(Math.min(...notes('music').map((one) => one.scoreAt)) >= clock)
-  assert.ok(Math.abs(mix().music - 0.52 * 0.76) < 0.001)
+  assert.ok(Math.abs(mix().music - 0.76) < 0.001)
   messages.length = 0
   live('', 600)
   assert.ok(notes('music').length && !messages.some((one) => one.type === 'stop'))
+})
+
+test('Her headphones work on the road even with nothing calling out', (t) => {
+  const { g, w, sound, mix } = listening(t)
+  const road = newGame()
+  road.started = true
+  road.wild = g.wild
+  const advance = (quiet, ticks) => {
+    w.quiet = quiet
+    for (let i = 0; i < ticks; i++) sound.update(road, step)
+    return mix().music
+  }
+  const before = advance(0, 60)
+  const middle = advance(1, 36)
+  assert.ok(middle < before && middle > before * 0.3)
+  assert.ok(advance(1, 120) < before * 0.02)
+  assert.ok(advance(0, 120) > before * 0.99)
 })

@@ -215,7 +215,15 @@ const busy = {
  * - `says` what is told to whoever cannot see her
  * @param {{ id: string, [more: string]: any }} options
  */
-export function girlThen({ id, does = 'look', face = 1, sits = false, deep = 0, says, ...own }) {
+export function girlThen({
+  id,
+  does = 'look',
+  face = 1,
+  sits = false,
+  deep = 0,
+  says = described.girlAgain,
+  ...own
+}) {
   if (!busy[does]) throw Error(id + ' cannot ' + does + ', only ' + Object.keys(busy).join(', '))
   return {
     kind: girl,
@@ -228,6 +236,6 @@ export function girlThen({ id, does = 'look', face = 1, sits = false, deep = 0, 
     face,
     sits,
     deep,
-    says: says ?? described.girlAgain,
+    says,
   }
 }
