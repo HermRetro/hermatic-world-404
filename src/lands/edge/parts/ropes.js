@@ -43,29 +43,45 @@ function loop(b, { x, y, w }) {
   d(tone.face, x - w / 2 + 2, y + 16, w - 4, 1)
 }
 
+/** What hangs in a rope, and the corners it runs over from one end to the other, all in pixels. */
+function laid(it, w) {
+  const { left, top } = it.land
+  const spot = ([col, row]) => [left + col * 16, top + row * 16]
+  const stones = it.stones(w, it.land).map(([col, row, wide]) => ({
+    x: left + (col + wide / 2) * 16,
+    y: top + row * 16,
+    w: wide * 16,
+  }))
+  const ends = [it.from, it.to].map(spot)
+  const corners = [
+    [ends[0][0], ends[0][1] - over],
+    ...stones.flatMap((s) => [
+      [s.x - s.w / 2 + 3, s.y - over],
+      [s.x + s.w / 2 - 3, s.y - over],
+    ]),
+    [ends[1][0], ends[1][1] - over],
+  ]
+  return { ends, stones, corners }
+}
+const sagging = (n, long) => (n % 2 ? long * (long > 80 ? 0.12 : 0.1) : 2)
+
+/** How high a rope runs at some place between its ends, for somebody who walks on it. */
+export function ropeAt(it, w, x) {
+  const { corners } = laid(it, w)
+  const n = corners.findIndex(([u], k) => k > 0 && u >= x)
+  if (n < 0) return corners.at(-1)[1]
+  const [[x0, y0], [x1, y1]] = [corners[n - 1], corners[n]]
+  const long = Math.max(1, x1 - x0)
+  const u = Math.max(0, (x - x0) / long)
+  return R(y0 + (y1 - y0) * u + 4 * sagging(n, long) * u * (1 - u))
+}
+
 const kind = {
   layer: -3,
   paint(it, b, w) {
-    const { left, top } = it.land
-    const spot = ([col, row]) => [left + col * 16, top + row * 16]
-    const stones = it.stones(w, it.land).map(([col, row, wide]) => ({
-      x: left + (col + wide / 2) * 16,
-      y: top + row * 16,
-      w: wide * 16,
-    }))
-    const ends = [it.from, it.to].map(spot)
-    const line = [
-      [ends[0][0], ends[0][1] - over],
-      ...stones.flatMap((s) => [
-        [s.x - s.w / 2 + 3, s.y - over],
-        [s.x + s.w / 2 - 3, s.y - over],
-      ]),
-      [ends[1][0], ends[1][1] - over],
-    ]
-    for (let n = 1; n < line.length; n++) {
-      const long = line[n][0] - line[n - 1][0]
-      strand(b, line[n - 1], line[n], n % 2 ? long * (long > 80 ? 0.12 : 0.1) : 2)
-    }
+    const { ends, stones, corners: line } = laid(it, w)
+    for (let n = 1; n < line.length; n++)
+      strand(b, line[n - 1], line[n], sagging(n, line[n][0] - line[n - 1][0]))
     for (const stone of stones) loop(b, stone)
     for (const [x, y] of ends) peg(b, x, y)
   },

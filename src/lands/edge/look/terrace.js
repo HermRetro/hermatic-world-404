@@ -5,10 +5,8 @@ const R = Math.round
 const S = Math.sin
 const ink = '#2b2b48'
 
-/**
- * Half of it is wing and half of it is bed sheet. The middle of its trestles stands at (60, 54).
- */
-export const glider = still(120, 54, (b) => {
+/** What the glider stands on while it is not finished, which it never is. */
+export const trestles = still(120, 54, (b) => {
   const { d } = b
   for (const x of [34, 82]) {
     for (const way of [-1, 1]) {
@@ -18,6 +16,11 @@ export const glider = still(120, 54, (b) => {
     d(ink, x - 8, 36, 18, 5)
     d('#c9a08f', x - 7, 37, 16, 2)
   }
+})
+
+/** Half of it is wing and half of it is bed sheet. On its trestles they stand in the same place, (60, 54). */
+export const glider = still(120, 54, (b) => {
+  const { d } = b
   // The boat one sits in, planed shorter again and again.
   for (let x = 14; x < 106; x++) {
     const part = (x - 14) / 92
@@ -98,3 +101,16 @@ export function washing(b, x, y, wide, sway) {
   cloth(56, 6, 11, '#cfbcc2', '#a998ab')
   cloth(66, 14, 16, '#b4c4ea', '#94a6d0')
 }
+
+/** The bench at the outer end, for whoever wants to see the evening. */
+export const bench = still(34, 16, (b) => {
+  const { d } = b
+  for (const x of [5, 26]) {
+    d(ink, x - 1, 5, 5, 11)
+    d('#7c5a68', x, 6, 3, 10)
+  }
+  d(ink, 0, 3, 34, 5)
+  d('#a67a78', 1, 4, 32, 3)
+  d('#ead0b4', 1, 4, 32, 1)
+  for (const x of [9, 20, 29]) d('#7c5a68', x, 5, 2, 1)
+})

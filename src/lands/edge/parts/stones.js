@@ -13,12 +13,20 @@ export const places = [
   [137, 45, 2],
   [141, 45, 2],
 ]
-// So many hang there before anybody has helped him.
+// So many hang there before anybody has helped him, and so many he finds by himself, one between two visits.
 const first = 3
+const own = 3
+export const needed = places.length - first
 
-/** The stones that hang: three, one for each in `land.kept.stones`, and all of them once `bridge` is on. */
-export const hung = (w, land) =>
-  w.on(land, 'bridge') ? places : places.slice(-Math.min(places.length, first + (land.kept.stones ?? 0)))
+/** How many he has got since: his own, and those she has laid down for him, a letter each in `land.kept.hung`. */
+export const helped = (w, land) =>
+  Math.min(needed, Math.max(0, Math.min(own, w.visits(land.id) - 1)) + land.kept.hung.length)
+
+/** The stones that hang, and all of them once `bridge` is on. What he still has in his hands does not. */
+export function hung(w, land) {
+  if (w.on(land, 'bridge')) return places
+  return places.slice(places.length - first - helped(w, land) + (land.state.inHand ?? 0))
+}
 
 /** Puts the squares of all hanging stones into the ground. Ask again whenever one more hangs. */
 export const layStones = (land, w) =>

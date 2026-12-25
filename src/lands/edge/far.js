@@ -8,12 +8,14 @@ import { white } from './parts/white.js'
 /** @type {[number, number]} */
 const corner = [9680, -1180]
 
+// Two squares of stone and two of air: the lamps of the old road, and those below, stand over the air.
 const walk = [
-  [176, 46, 3],
-  [181, 47, 3],
-  [186, 47, 3],
-  [191, 48, 3],
-  [196, 48, 3],
+  [177, 46, 2],
+  [181, 47, 2],
+  [185, 47, 2],
+  [189, 48, 2],
+  [193, 48, 2],
+  [197, 49, 2],
   [201, 49, 2],
 ]
 

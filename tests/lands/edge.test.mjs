@@ -113,7 +113,9 @@ const later = {
   '5,3': 'the flanks of the needle and of the last step',
 }
 /** The guest room: only a stone through its slot brings its floor down. The explorer does not throw. */
-const thrown = ['guest']
+const thrown = ['guest', 'candle', 'bunk', 'edge-4', 'page:nell-8']
+/** What waits on the Landing. */
+const flownTo = ['strip', 'landing-cup']
 // What opens from below and stays open; the explorer does not push with her head. Tested by itself further down.
 const pushed = ['hatch', 'keys']
 
@@ -133,7 +135,10 @@ test('With no tool she gets everywhere from the road, and out again', () => {
     lost.filter(([, row]) => row < 97),
     [],
   )
-  assert.deepEqual([...new Set(result.missed.map((it) => it.name))], thrown)
+  assert.deepEqual(
+    [...new Set(result.missed.map((it) => it.name))].sort(),
+    [...thrown, ...flownTo].sort(),
+  )
   const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
   assert.deepEqual(
     never.filter((name) => !later[name]),
@@ -192,6 +197,7 @@ const ends = {
   ],
   horn: [
     [72, 12, 82, 16, 'back against the Horn, two steps below its top'],
+    [72, 21, 80, 24, 'a step in the face of the Horn, with the road below it'],
     [64, 32, 97, 34, 'the road, or the tunnel through the Horn'],
     [84, 48, 124, 50, "the terrace, or Ori's own ground"],
     [97, 40, 124, 46, 'the roof of the hut'],
@@ -297,11 +303,12 @@ test("Ori's house stays as long as the pin is in, and then it reaches the needle
   assert.equal(it.mode, 'home')
   assert.ok(h.ground)
   const flown = open('edge', place(20, 34))
-  flown.w.set(flown.land, 'pin', true)
+  flown.w.set(flown.land, 'pin', true, true)
   flown.run('', 2)
   const house = flown.thing('house')
   Object.assign(flown.h, { x: house.x + house.w / 2 - 24, y: house.y - 16, vx: 0, vy: 0 })
-  flown.run('', 5400, () => resting(house))
+  // It leaves for whoever sits down out there.
+  flown.run('down', 5400, () => resting(house))
   assert.equal(house.mode, 'lies')
   assert.equal(Math.round(house.y), Math.round(place(0, 61).y))
 })
@@ -332,7 +339,7 @@ test('The stones of the bridge hang from the far end, three at first, and all of
   const at = (land, col, row) => land.pages.get('now').bits[row * cols + col] & solid
   const { land, w, run } = stand(20, 34)
   assert.ok(at(land, 141, 45) && at(land, 133, 45) && !at(land, 129, 45) && !at(land, 100, 35))
-  land.kept.stones = 2
+  land.kept.hung = 'hk'
   run('', 5)
   assert.ok(at(land, 125, 44) && !at(land, 121, 43))
   w.set(land, 'bridge', true, true)
@@ -343,10 +350,13 @@ test('The stones of the bridge hang from the far end, three at first, and all of
 test('She can walk over the finished bridge and on to the last step', () => {
   const { h, w, land, run, thing } = stand(94, 34)
   w.set(land, 'bridge', true, true)
-  run('', 10)
+  // The stone that lay in her way on the island hangs in it.
+  land.kept.hung = 'i'
+  run('', 40)
   // Over the island, the stones behind its kerb, and through the eye.
   run('right', 1)
   leap({ h, w, run, thing }, 170, 7)
+  leap({ h, w, run, thing }, 204, 7)
   leap({ h, w, run, thing }, 236, 16)
   assert.ok(h.x > place(235, 0).x, 'she is at ' + squareOf(h))
 })
