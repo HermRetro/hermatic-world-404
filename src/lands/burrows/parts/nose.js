@@ -16,6 +16,13 @@ const tickles = (one) => one.what !== undefined && one.weight <= light && !one.g
 const found = (it, w) =>
   w.awake.find((one) => tickles(one) && one !== w.carried && one.x > it.x - before && one.x < it.x + behind && one.y > it.y - it.h && one.y < it.y + 6) // prettier-ignore
 
+/** Whoever stands before it is blown back a few steps, up on his beard. */
+function gust({ nostril }, w) {
+  const h = w.hero
+  if (h.ride || h.hold || Math.hypot(h.x - nostril.x, h.y - nostril.y) > 110) return
+  Object.assign(h, { vx: 190, vy: -210, dir: -1, ground: null, flung: true })
+}
+
 const kind = {
   layer: 3,
   start(it) {
@@ -23,8 +30,11 @@ const kind = {
     it.t = -1
     it.one = null
     it.sniffed = 0
+    // How far his face is screwed up, from 0 to 1.
+    it.screwed = 0
   },
   step(it, w, dt) {
+    it.screwed = it.t < 0 ? Math.max(0, it.screwed - dt * 2) : Math.min(1, it.t / (tries * each))
     if (!w.meets(it) || w.kept(it)) return
     if (it.t < 0) {
       const one = found(it, w)
@@ -66,6 +76,8 @@ const kind = {
     w.call('sneeze', it.nostril.x, it.nostril.y, it, 900)
     w.puff({ ...it.nostril, vx: 60, vy: -150, spread: 120, count: 26, life: 1.1, colors: ['#eef6e6', '#fff3bb', '#d08a5c'] }) // prettier-ignore
     if (!w.reduced) w.shake = 0.35
+    for (const n of [1, 2, 3]) ring(w, it.land, it.nostril.x, it.nostril.y, { from: 10 * n, to: 70 * n, lasts: 0.5 + 0.3 * n }) // prettier-ignore
+    gust(it, w)
     sneezeAll(it.land, w)
     done(w, it, it.nostril)
   },

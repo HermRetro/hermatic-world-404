@@ -27,13 +27,14 @@ function brush(b, x, y, half, long, lean) {
 
 const parts = {
   /** The eye that is towards her, shut, its brow, the wing of his nose, and a smile that is mostly beard. */
-  face(it, b, level) {
+  face(it, b, level, screwed) {
     const { x, y } = it
-    const lift = R(level * 1.4)
+    const lift = R(level * 1.4 + 5 * screwed)
     // The lid, as large as she is, in the hollow beside his nose.
     const [ex, ey] = [x - 38, y + 40]
-    b.disk(fold, ex, ey, 23, 14)
-    b.disk(skin, ex, ey - 1, 22, 13)
+    const tight = R(3 * screwed)
+    b.disk(fold, ex, ey, 23, 14 - tight)
+    b.disk(skin, ex, ey - 1, 22, 13 - tight)
     b.disk(warm, ex - 1, ey - 3, 19, 9)
     b.disk(light, ex - 5, ey - 7, 9, 3)
     crease(b, deep, ex, ey + 2, 22, 4, (v) => 8 * (1 - v * v))
@@ -41,8 +42,8 @@ const parts = {
       const [u, w] = [ex + v * 21, ey + 5 + 8 * (1 - v * v)]
       b.line(deep, u, w, u + v * 5 - 1, w + 7, 2)
     }
-    crease(b, fold, ex, ey + 25, 15, 2, (v) => 4 * (1 - v * v))
-    brush(b, ex - 2, ey - 22, 19, 10, -1)
+    crease(b, fold, ex, ey + 25 - 2 * tight, 15, 2 + tight, (v) => 4 * (1 - v * v))
+    brush(b, ex - 2, ey - 22 + 2 * tight, 19, 10, -1)
     // The tip of his nose is round, whatever the ground under her feet has to be.
     b.disk('#b0624e', x + 20, y - 44, 18, 19)
     b.disk(warm, x + 17, y - 48, 16, 17)
@@ -117,7 +118,9 @@ const kind = {
   paint(it, b, w) {
     if (!w.meets(it)) return
     if (it.part === 'nape') return nape(it, b, w)
-    parts[it.part]({ x: R(it.x), y: R(it.y) }, b, w.reduced ? 0 : (breathOf(w)?.level ?? 0))
+    if (it.part === 'face') it.nose ??= it.land.things.find((one) => one.name === 'nose')
+    // With something at his nose the whole of his face draws together.
+    parts[it.part]({ x: R(it.x), y: R(it.y) }, b, w.reduced ? 0 : (breathOf(w)?.level ?? 0), it.nose?.screwed ?? 0) // prettier-ignore
   },
 }
 
