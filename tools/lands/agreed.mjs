@@ -149,7 +149,7 @@ export const rides = [
   ride('the Bough Hoist', ['road', -1980, -302], ['canopy', -1808, -716], both),
   ride('the basket', ['road', 2805, -405], ['harbour', 2888, -1020], both),
   ride('the slip coach', ['road', 7790, -693], ['sleeper', 7024, -1692], both),
-  ride('the paper ride', ['blank', -1256, -1276], ['road', 70, 238], { back: ['blank/flown'] }),
+  ride('the paper ride', ['blank', -1256, -1276], ['road', 70, 238], { back: ['blank/sailed'] }),
   ride('the boards of The Drop', ['burrows', -1056, 2116], ['overflow', -1056, 2580]),
   ride('the TOP post', ['overflow', -960, 3460], ['burrows', -960, 2116]),
   ride('the plughole', ['waterworks', 1040, 2148], ['overflow', -848, 2580], {
