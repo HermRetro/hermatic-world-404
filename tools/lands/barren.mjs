@@ -11,7 +11,7 @@
 //
 // What only moves or sounds in the picture counts half and is said apart: `4.0 s, 2.0 of them beside something that
 // only moves or sounds` weighs as much as 3 s with nothing. Then it names what looks like a thing and has no
-// answer: drawn, at hand from the floor, and E does nothing with it.
+// answer: drawn, at hand from the floor, and E does nothing with it nor with anything that lies on it.
 //
 // It knows only things. What `look` paints into the ground, the far pictures and what other lands reach over the
 // border are not among them. The ways are reckoned by squares (footways.mjs): whether a leap is made or a ride
@@ -52,7 +52,7 @@ export function barren(
   const { cols, rows, owner } = land.sheet
   const count = cols * rows
   const views = viewer(w, land)
-  const probe = prober(w, land, gear, views, { kept, change })
+  const probe = prober(w, land, gear, views, { kept, change }, { steps: 0 })
   probe.settle(on)
   const leaf = views.list.at.now
 
@@ -217,6 +217,13 @@ export function barren(
     })
     .filter(({ all }) => all > 0)
 
+  // A bed is answered for by the pillow on it.
+  const words = known.filter(({ why, covered }) => why === 'answers E' && !covered)
+  const spoken = ({ box }) =>
+    words.some(({ it }) => {
+      const y = it.y - it.h / 2
+      return it.x > box.left && it.x < box.right && y > box.top && y < box.bottom
+    })
   const mute = known.filter(
     ({ it, much, box, covered }) =>
       much !== null &&
@@ -237,7 +244,7 @@ export function barren(
     near,
     floors,
     known,
-    mute: mute.filter((one) => beside.has(one)),
+    mute: mute.filter((one) => beside.has(one) && !spoken(one)),
   }
 }
 

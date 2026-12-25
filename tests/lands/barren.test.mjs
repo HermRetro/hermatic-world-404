@@ -43,6 +43,8 @@ test('What only moves counts half, what only stands there not at all, and both h
     still.mute.map(({ it }) => it.name),
     ['table'],
   )
+  // The bell that stands on it answers for it.
+  assert.deepEqual(barren(hall(at(20, 17, table, bell('bell')))).mute, [])
   assert.match(tell(still), /no answer to E:\n.*only stands there: table \(20,17\) 24 by 16 px/)
 })
 
