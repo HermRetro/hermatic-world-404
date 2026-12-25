@@ -315,7 +315,7 @@ Rules may change `h.vx`, `h.vy`, `h.flung`, and take her over:
 - Nothing that exists only in a browser in rules, and no canvas made while a file loads: the desktop player and the tests run the same files.
 - Paint changes nothing: no `w.set`, no call, no sound, no dust, no field of a thing. Whole pixels, `fillRect` and `drawImage`; no gradients, blur, rotation or canvas text. What never changes is drawn once with `still` or `decor` from `kit/paint/decor.js`.
 - Nothing floats without a support that can be seen. Stairs, steps, doors and cave mouths before ladders.
-- She never dies and is never locked in. If rock closes round her all the same, she ducks, slips into a gap within 40 px, or is wound back to the last place that is open. That is for accidents: every place has a way out without a tool she may not have, and every puzzle can be begun again.
+- She never dies and is never locked in. If rock closes round her all the same, she ducks, slips into a gap within 40 px (160 where she comes in, and only after the first step of the land), or is wound back to the last place that is open. So a test that sets her into rock finds her somewhere else. That is for accidents: every place has a way out without a tool she may not have, and every puzzle can be begun again.
 - Nothing hangs on colour alone or on hearing alone. Nothing flashes more than three times a second. Everything works and can be understood with `w.reduced`. The words page, game, glitch, lost and deleted are never to be read in the world.
 - One thing costs at most 0.1 ms a step. Look around in `w.awake` every twelfth step, not in each (`beat(it, w)` in `creatures/being.js`).
 

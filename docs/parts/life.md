@@ -23,7 +23,7 @@ import { folk } from '../kit/parts/folk/folk.js'
 
 ### `person`
 
-Somebody who stands where their square is, does their work, talks when she presses E, and may have a whole day of their own. 16 px wide, as tall as their look (28 to 46 px); needs a floor and three open rows. She can walk through them. Reach 22 px.
+Somebody who stands where their square is, does their work, talks when she presses E, and may have a whole day of their own. 16 px wide, as tall as their look (28 to 46 px); stands on a floor with three open rows over it, and gets through two on the way. She can walk through them. Reach 22 px.
 
 | option                   | default                        | meaning                                                                                                                                                                                 |
 | ------------------------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,7 +53,7 @@ at(8, 35, person({ id: 'toma', look: 'toma', says: ['Text one.', ['Text two.', '
 - **Keeps** `<land>/<id>/met`, `/has/<load>`, `/thanked/<load>` once the answer to it was heard, and `/gave/<gift>`: the name she got, or the `id` of the thing or paper (a thing without one is known by what it is). So beats may change places. Two things under one name throw: give each an `id`.
 - **Owes** the answer to what it took until that was heard to the end, also after loading: it begins again by itself when she comes near, or with E. `sets`, `gives` and `then` come then.
 - **Wakes** from `thud crack roar bell whistle pop` for 14 s, from E for 20 s.
-- **`at`**: `[{ when: 'gate', hour: [22, 6], to: [12, 0], face: -1, act: 'sit' }]`. The first entry that holds counts, `to` in squares from the letter, with any of `act job seat on holds up`. They walk there at 34 px/s; a door that is shut they open. Where the way is longer than 150 px, more than 40 px up or down, or blocked, they are moved while nobody sees it.
+- **`at`**: `[{ when: 'gate', hour: [22, 6], to: [12, 0], face: -1, act: 'sit' }]`. The first entry that holds counts, `to` in squares from the letter, with any of `act job seat on holds up`. They walk there at 34 px/s, through whatever is two rows high and past what she left lying; a wall stops them, a door that is shut they open. Where the way is longer than 150 px, more than 40 px up or down, or blocked, they are moved while nobody sees it.
 - **Cannot**: swim, jump, open anything but doors, follow her, be pushed or hurt. No bed is drawn for `lie`: put something under them. Do not lead a route through a bolted `door` that is a puzzle, they open it from either side.
 
 #### Beats
