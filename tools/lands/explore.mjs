@@ -80,6 +80,7 @@ export function explore(
   const scene = {
     stages: [],
     soaked: new Uint8Array(count),
+    turns: new Uint8Array(count),
     shut: (i) => !airy[i],
     enter: stages.enter,
     strayed: stages.strayed,
@@ -132,8 +133,8 @@ export function explore(
     const seen = probe.settle([...signals])
     // Some signals follow from others.
     if (!shut) for (const name of seen.on) signals.add(name)
-    const { stages: list, marks, soaked } = stages.arrange(seen)
-    Object.assign(scene, { stages: list, soaked })
+    const { stages: list, marks, soaked, turns } = stages.arrange(seen)
+    Object.assign(scene, { stages: list, soaked, turns })
     const before = asked.size
     survey()
     for (const it of land.things)

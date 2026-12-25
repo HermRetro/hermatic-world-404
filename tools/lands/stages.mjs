@@ -107,7 +107,8 @@ export function staging(land, views) {
 
   /**
    * The pictures for everything that has been seen so far: `{ stages, marks, soaked }`, where `marks` are the
-   * squares around whatever is new and `soaked` those that a pool has covered.
+   * squares around whatever is new, `soaked` those that a pool has covered and `turns` those where something
+   * turns her over: water with two sides, or a kind that says `overturns`.
    */
   function arrange({ poses, view }) {
     const solids = land.things.filter(bodily).map((it) => {
@@ -131,7 +132,13 @@ export function staging(land, views) {
     for (const [n, one] of stages.entries()) one.n = n
     const soaked = new Uint8Array(count)
     for (const { list } of solids) for (const { pools } of list) cover(soaked, pools)
-    return { stages, marks: changes(solids), soaked }
+    const turns = new Uint8Array(count)
+    for (const it of land.things) {
+      const box = { left: it.x - it.w / 2, right: it.x + it.w / 2, top: it.y - it.h, bottom: it.y }
+      if (it.kind.overturns) cover(turns, [box])
+      if (it.two) for (const { pools } of poses.get(it.id) ?? []) cover(turns, pools)
+    }
+    return { stages, marks: changes(solids), soaked, turns }
   }
 
   const close = (b, at) =>
