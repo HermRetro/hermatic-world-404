@@ -14,6 +14,7 @@ import {
   strokes,
 } from '../../src/lands/blank/parts/line/strokes.js'
 import { frames } from '../../src/lands/blank/look/frames.js'
+import { pane, windows } from '../../src/lands/blank/look/places.js'
 import { gap } from '../../src/lands/blank/look/torn.js'
 import { air } from '../../src/lands/kit/tiles.js'
 
@@ -362,4 +363,56 @@ test('She walks over the whole roof of the House, from one end to the other', ()
     passed.push(Math.round(row()))
   }
   assert.deepEqual(passed, [48, 47, 46, 47, 48, 49])
+})
+
+test('The ground leaves room for a net of lines that passes every window behind without a gap', () => {
+  const world = stand(123.8, 53)
+  const { w, to, row, has } = world
+  // The one long line she walks with her own feet: from the barrel, close over the hill, to the last window.
+  assert.ok(to('right', 158))
+  assert.equal(row(), 53)
+  assert.ok(has(level, 53, 125, 157))
+
+  const run = (from, end, at) =>
+    Array.from({ length: end - from + 1 }, (_, n) => [from + n, at(from + n)])
+  const net = [
+    [level, run(100, 139, () => 37)],
+    [level, run(100, 169, () => 36)],
+    [level, run(100, 169, () => 18)],
+    [level, run(125, 157, () => 53)],
+    [rising, run(118, 142, (c) => 163 - c)],
+    [falling, run(100, 117, (c) => c - 72)],
+    // Where the Hat stood the slope goes on down to the planks, which are ground on both sides.
+    [falling, run(134, 169, (c) => c - 130)],
+    [level, run(166, 169, () => 40)],
+    [rising, run(153, 165, (c) => 205 - c)],
+    // Over the Picture leads what she draws there, from its right edge at row 4 to its left at row 12.
+    [level, run(100, 105, () => 12)],
+  ].flatMap(([kind, cells]) => cells.map(([c, r]) => ({ c, r, kind })))
+  for (const { c, r } of net)
+    assert.ok(!w.plane.filled(left + c * 16 + 8, top + r * 16 + 2, top + r * 16 + 14), c + ',' + r)
+
+  const ends = ({ c, r, kind }) =>
+    kind === level
+      ? [c + ',' + r, c + 1 + ',' + r]
+      : kind === rising
+        ? [c + ',' + (r + 1), c + 1 + ',' + r]
+        : [c + ',' + r, c + 1 + ',' + (r + 1)]
+  const joined = new Set(['100,37'])
+  for (let before = 0; before < joined.size;) {
+    before = joined.size
+    if (joined.has('134,4')) joined.add('106,12')
+    for (const one of net)
+      if (ends(one).some((end) => joined.has(end))) for (const end of ends(one)) joined.add(end)
+  }
+  for (const one of net) assert.ok(joined.has(ends(one)[0]), 'cut off: ' + ends(one)[0])
+  // She is a little more than two squares tall. Only Dead Air's window hangs behind the Picture itself.
+  const missed = Object.entries(windows).filter(
+    ([, [col, line]]) =>
+      !net.some(({ c, r }) => c >= col && c < col + pane.wide && r > line && r - 2 < line + pane.tall),
+  )
+  assert.deepEqual(
+    missed.map(([name]) => name),
+    ['deadair'],
+  )
 })

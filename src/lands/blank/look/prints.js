@@ -23,7 +23,7 @@ function fibre(b, s, c, r) {
 
 // The edge of everything: one upright line, and beyond it how thick a sheet is.
 function edge(b, s, c, r) {
-  if (c !== sheet.left - 1 || r < 1 || r > 55) return
+  if (c !== sheet.left - 1 || r < 1 || r >= sheet.rows - 1) return
   const x = s.x + 8
   b.d('#d3cdc2', x - 11, s.y, 3, 16)
   b.d('#b9b4b0', x - 8, s.y, 5, 16)
@@ -208,6 +208,23 @@ function peg(b, s, c, r) {
   b.d('#5b5b66', s.x - 6, y + 19, 12, 1)
 }
 
+// Each rod reaches past the sheet a little and ends in a turned knob.
+function knob(b, s, c, r) {
+  const way = c === opposite(sheet.right - 1) ? -1 : c === sheet.right - 1 ? 1 : 0
+  if (!way || (r !== 0 && r !== sheet.rows - 1)) return
+  const side = (tone, from, y, long, tall) =>
+    b.d(tone, way > 0 ? s.x + 8 + from : s.x - 8 - from - long, s.y + y, long, tall)
+  side('#1b1430', 0, 3, 4, 10)
+  side('#6d3945', 0, 4, 4, 8)
+  side('#1b1430', 4, 0, 8, 16)
+  side('#1b1430', 12, 3, 2, 10)
+  side('#6d3945', 4, 1, 7, 14)
+  side('#472a3c', 4, 10, 7, 5)
+  side('#6d3945', 11, 4, 2, 6)
+  side('#8a4a50', 4, 1, 7, 3)
+  side('#d48a59', 5, 2, 4, 1)
+}
+
 const today = [wardrobe, pressed, window, corners, home, barrel, printing]
 
 function prints(b, spot, kinds, scene) {
@@ -218,6 +235,7 @@ function prints(b, spot, kinds, scene) {
   else for (const one of today) one(b, spot, c, r)
   edge(b, spot, c, r)
   peg(b, spot, c, r)
+  knob(b, spot, c, r)
   flowers(b, spot, c, r)
 }
 prints.across = 14
