@@ -7,7 +7,7 @@ import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
 import { socket } from '../../../src/lands/kit/parts/sockets/socket.js'
 import { piece, spotOf, runClock, setClock } from '../../../src/lands/kit/parts/pieces/index.js'
 
-const look = {
+export const look = {
   ...burrows,
   backs: {
     works: backing({ tones: ['#1d1730', '#271d38', '#312340', '#3c2a47'] }),

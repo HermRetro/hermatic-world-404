@@ -12,6 +12,9 @@ export function moving(w) {
   w.load = (it) => {
     let sum = w.hero?.ground === it ? w.burden() : 0
     for (const other of w.awake) if (other.under === it) sum += (other.weight ?? 1) + w.load(other)
+    // Far from her everything sleeps, and still weighs as much.
+    for (const other of it.freight ?? [])
+      if (other.under && !w.awake.includes(other) && w.rests(other.under, it)) sum += other.weight ?? 1
     return sum
   }
 

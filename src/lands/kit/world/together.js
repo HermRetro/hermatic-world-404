@@ -195,7 +195,7 @@ export function together(w) {
       if (!way && !near) continue
       const up = near && it.vy >= 0 && lifted(list, spanOf(it), way ?? nowhere, 1, it.w / 2, true)
       if (up) {
-        aside(move, it, 0, -up.by)
+        aside(move, it, 0, up.top - it.y)
         move.taken.push([it, it.under])
         it.under = up.thing
       }

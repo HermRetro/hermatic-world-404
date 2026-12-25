@@ -111,7 +111,18 @@ function hung(it, b, w, left, top) {
   }
 }
 
-const kind = {
+// What lies on it or in it, so that it weighs as much and comes along when nobody is near.
+function mind(it, w) {
+  for (const one of w.awake) {
+    if (one.what === undefined) continue
+    if (one !== w.carried && (w.rests(one.under, it) || (!one.under && within(it, one.x, one.y - 2))))
+      it.freight.add(one)
+    else it.freight.delete(one)
+  }
+}
+
+/** What every piece does. A machine with a body made by `piece` takes it over and adds its own. */
+export const pieceKind = {
   // It goes on when nobody is near.
   always: true,
   layer: -4,
@@ -141,6 +152,7 @@ const kind = {
     it.carrying = on
   },
   step(it, w, dt) {
+    mind(it, w)
     if (it.path && !it.driven) it.go(...it.path(it, w))
     if (!it.front) return
     const h = w.hero
@@ -150,15 +162,16 @@ const kind = {
     const [left, top] = cornerOf(it)
     const draw = () => {
       if (it.chains) hung(it, b, w, left, top)
-      show(
-        b.ctx,
-        it.shape,
-        it.look ?? it.land.look,
-        it.back,
-        left + (it.slipX ?? 0),
-        top + (it.slipY ?? 0),
-        t,
-      )
+      if (!it.bare)
+        show(
+          b.ctx,
+          it.shape,
+          it.look ?? it.land.look,
+          it.back,
+          left + (it.slipX ?? 0),
+          top + (it.slipY ?? 0),
+          t,
+        )
       it.draw?.(it, b, w, t)
     }
     if (it.frame) clipped(b, it.frame, draw)
@@ -225,7 +238,7 @@ function passengers(rows, things, tickets, more) {
  * - `front` a second map of the same size drawn before her; it fades while she is inside
  * - `chains` columns of its map at which it hangs from the rock above
  * - `back` a wall from `look.backs`, `look` other materials altogether
- * - `draw(it, b, w, t)` paints more over it
+ * - `draw(it, b, w, t)` paints more over it, or with `bare` all there is to see
  *
  * @param {any} options
  */
@@ -240,7 +253,7 @@ export function piece({ map, things = {}, front, window, blocked = 'stop', ...mo
   // With a corner it needs no letter, and stands in the list of the land's things.
   const place = x === undefined && corner ? { x: 0, y: 0 } : x === undefined ? {} : { x, y }
   const it = {
-    kind,
+    kind: pieceKind,
     blocked,
     rows,
     before,

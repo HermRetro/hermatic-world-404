@@ -17,7 +17,7 @@ import {
   spring as settle,
   toward,
 } from '../machinery.js'
-import { slab } from './shared.js'
+import { slab, tell } from './shared.js'
 
 const R = Math.round
 
@@ -56,6 +56,7 @@ function send(it, w, goal, pause) {
   it.goal = goal
   it.pause = pause
   w.noise('switch', it.x, it.y - it.h)
+  tell(it, w, 'leaves')
 }
 
 function decide(it, w, dt) {
@@ -66,6 +67,7 @@ function decide(it, w, dt) {
     if (it.along === it.goal && (it.rested += dt) >= it.wait) {
       it.rested = 0
       it.goal = it.goal ? 0 : it.length
+      tell(it, w, 'leaves')
     }
     return true
   }
@@ -147,6 +149,7 @@ const liftKind = {
     }
     it.dipV = way * Math.sign(y - pointAt(it, it.goal ? 0 : it.length)[1] || 1) * 22
     w.noise('clank', it.x, it.y)
+    tell(it, w, 'comes')
     dust(w, it.x, it.y, it.w / 2, 5)
   },
   paint(it, b) {
@@ -317,6 +320,7 @@ function rail(it, b) {
  * - `speed` pixels a second, at most 110
  * - `wait` seconds at each end
  * - `style` 'wood', 'iron', 'stone', 'brass'
+ * - `calls` the name of a sound it calls when it sets off and arrives, or `{ leaves, comes }`
  * - `on` 'ropes', 'screw', 'rail'; what carries it; ropes and screws only go straight up and down
  *
  * @param {any} options
