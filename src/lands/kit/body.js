@@ -137,8 +137,9 @@ function lifted(h, y) {
   return true
 }
 
-// Whether the ground her toes have come upon at this height ends where she has been.
+// Whether the ground her toes have come upon at this height ends where she has been. In the water any does.
 function holds(w, h, x, y) {
+  if (h.swimming) return true
   const s = sense(h)
   const filled = (d, v) => w.plane.filled(x + d, s > 0 ? v : v - 1, s > 0 ? v + 1 : v, h.old)
   const under = footing.filter((d) => filled(d, y))
