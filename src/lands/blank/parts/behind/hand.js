@@ -19,9 +19,12 @@ const whole = 2 ** small.length - 1
 const isDone = (land, n) => ((land.kept.drawn >> n) & 1) === 1
 
 function nearest(land, h) {
+  // Not across the hump in the line while that stands up and shows her something.
+  const doodle = land.things.find((other) => other.name === 'doodle' && other.form)
   let [best, gap] = [null, Infinity]
   places.forEach(({ x, y }, n) => {
     const [u, v] = [Math.abs(x - h.x), Math.abs(y - h.y)]
+    if (doodle && Math.abs(x - doodle.x) < 60 && Math.abs(y - doodle.y) < 40) return
     if (isDone(land, n) || u > near.x || v > near.y || u + v >= gap) return
     ;[best, gap] = [n, u + v]
   })

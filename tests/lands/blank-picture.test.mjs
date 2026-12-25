@@ -47,7 +47,7 @@ test('With reduced motion the loose squares and the hand still do what they do',
   const at = stand(172, 40, { calm: true })
   at.seconds(16)
   assert.equal(at.state.scraps.whole, 1)
-  const white = stand(160, 40, { calm: true })
+  const white = stand(108, 55, { calm: true })
   white.seconds(30)
   assert.ok(white.land.kept.drawn > 0)
 })
@@ -67,7 +67,7 @@ test('The sky comes together while she keeps still on the planks, and falls apar
 })
 
 test('A hand draws one small thing beside her, waits when she goes on, and what is finished stays', () => {
-  const world = stand(160, 40)
+  const world = stand(108, 55)
   const { land, state, run, seconds, heard } = world
   seconds(11)
   const at = state.hand.at
@@ -80,10 +80,10 @@ test('A hand draws one small thing beside her, waits when she goes on, and what 
   const far = state.hand.far[at]
   seconds(5)
   assert.equal(state.hand.far[at], far)
-  world.h.x = place(160, 40).x
+  world.h.x = place(108, 55).x
   seconds(30)
   assert.equal(land.kept.drawn, 1 << at)
-  const again = open('blank', { ...place(160, 40), kept: saved(world) })
+  const again = open('blank', { ...place(108, 55), kept: saved(world) })
   assert.equal(again.land.kept.drawn, 1 << at)
   assert.equal(small.length, 7)
 })
