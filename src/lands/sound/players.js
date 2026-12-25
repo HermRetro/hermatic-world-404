@@ -161,10 +161,12 @@ export const floor = (kind, n, root, eighth, loud) =>
   (floors[kind]?.(n, root, eighth) ?? []).map((one) => ({ ...one, gain: one.gain * loud }))
 
 /** The drums of one eighth: `x` strikes, `-` only while she moves. */
-export function drums(beat, n, moving, loud = 1) {
-  return beat.flatMap(([{ pan = n % 2 ? 0.18 : -0.12, ...drum }, signs]) => {
+export function drums(beat, n, moving, loud = 1, low = 1) {
+  return beat.flatMap(([voice, signs]) => {
+    const { pan = n % 2 ? 0.18 : -0.12, ...drum } = voice
+    const level = voice === tock ? low * loud : loud
     const sign = signs[n % signs.length]
-    const strong = loud * (sign === 'x' ? 0.75 + 0.35 * moving : sign === '-' ? moving : 0)
+    const strong = level * (sign === 'x' ? 0.75 + 0.35 * moving : sign === '-' ? moving : 0)
     return strong > 0.08 ? [{ attack: 0.003, ...drum, gain: drum.gain * strong, pan }] : []
   })
 }
