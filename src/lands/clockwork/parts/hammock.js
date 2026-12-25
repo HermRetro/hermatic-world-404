@@ -6,12 +6,12 @@ const R = Math.round
 const ink = '#17101c'
 const half = 26
 
-const stand = still(76, 44, ({ d, line }) => {
+const stand = still(76, 92, ({ d, line }) => {
   for (const [x, way] of [[6, 1], [67, -1]]) {
-    d(ink, x - 1, 6, 5, 38)
-    d('#9f514b', x, 6, 3, 38)
-    d('#ed965b', x, 6, 1, 38)
-    line(ink, x + 1, 30, x + 1 + way * 9, 42, 3)
+    d(ink, x - 1, 6, 5, 86)
+    d('#9f514b', x, 6, 3, 86)
+    d('#ed965b', x, 6, 1, 86)
+    line(ink, x + 1, 78, x + 1 + way * 9, 90, 3)
     d('#605878', x - 1, 10, 5, 3)
   }
 }) // prettier-ignore
@@ -40,7 +40,8 @@ const kind = {
   },
   paint(it, b, w) {
     const [x, y] = [R(it.x), R(it.y)]
-    stand(b.ctx, x, y)
+    // It hangs three squares over the floor on which its posts stand.
+    stand(b.ctx, x, y + 48)
     const lazy = it.on && w.hero.sit > 0.6 && !w.reduced ? R(1.5 * Math.sin(w.time * Math.PI)) : 0
     const deep = it.sag + 14
     for (let u = -half; u <= half; u++) {
