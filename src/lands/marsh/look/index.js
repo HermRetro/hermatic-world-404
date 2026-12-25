@@ -14,6 +14,8 @@ export const look = {
   back: walls,
   water: { skin: '#a9cfc4', glint: '#3a6a70', shallow: '#1d3d4a', deep: '#0e1530' },
   life: haresLight,
+  // Its turf and its peat crumble into the earth of the wood, where the old road begins.
+  fringe: [{ at: [360, 28], size: [5, 32], frays: 'right' }],
   passes: [
     reeds,
     ...supports,
