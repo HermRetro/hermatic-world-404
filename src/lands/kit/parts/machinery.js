@@ -335,10 +335,14 @@ export function carryLoad(w, it, dx) {
   }
 }
 
-/** The first time something moves out of her sight, the camera takes a look. */
+/**
+ * The first time something moves out of her sight, the camera takes a look, if it is no farther than the
+ * camera can travel there and back.
+ */
 export function reveal(w, it, x = it.x, y = it.y - it.h / 2) {
   const h = w.hero
   if (it.shown || !h || (Math.abs(x - h.x) < 290 && Math.abs(y - h.y) < 150)) return
+  if (Math.hypot(x - h.x, y - h.y) > 1600) return
   it.shown = true
   w.glance(x, y)
 }
