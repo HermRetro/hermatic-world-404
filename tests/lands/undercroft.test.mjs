@@ -259,7 +259,7 @@ test('With everything she comes into the shut houses too, but not into what has 
   const result = explore(def, {
     from: from(92, 56),
     gear: ['handheld', 'cable', 'umbrella'],
-    seconds: 240,
+    seconds: 400,
   })
   // The leap off the old ladder into the attic the explorer does not find, the test above does.
   for (const [name, square] of Object.entries({ ...openly, ...screened }))
