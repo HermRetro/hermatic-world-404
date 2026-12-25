@@ -1,6 +1,6 @@
 import { cream, ink } from '../../../art/brush.js'
 import { limb } from '../../kit/behind/marks.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 import { drawing } from './drawn.js'
 
 // The large bird: lines on the paper, and once it has ink a ride. The same drawing serves for both.

@@ -1,5 +1,5 @@
 import { cream, ink } from '../../../art/brush.js'
-import { ride } from '../../kit/ride.js'
+import { ride } from '../../kit/parts/rides/ride.js'
 
 // A sheet folded once, twice and out along the middle. It asks for nothing and always flies: it is the way home
 // for whoever came in from above. A new sheet lies there as soon as it has gone.

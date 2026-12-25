@@ -1,5 +1,6 @@
 import { ink } from '../../../art/brush.js'
-import { poses, toward } from '../../kit/behind/marks.js'
+import { poses } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { seen } from '../../kit/behind/stage.js'
 import { dimmed } from '../parts/lamp-behind.js'
 import { coloured } from './country.js'

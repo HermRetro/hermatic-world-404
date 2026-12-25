@@ -1,5 +1,6 @@
 import { ink } from '../../../art/brush.js'
-import { poses, smooth, toward } from '../../kit/behind/marks.js'
+import { poses, smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { sound } from '../../kit/behind/stage.js'
 
 // A great sheet on two strings. Whatever is loud lets it roll up, and what it hung in front of is somewhere else: night,

@@ -1,4 +1,4 @@
-import { person } from '../kit/parts/people.js'
+import { person } from '../kit/parts/folk/person.js'
 import { people } from './texts.js'
 
 // Who lives here. Maybe is only somebody for as long as there is ink: the drawing on the bench is an outline of

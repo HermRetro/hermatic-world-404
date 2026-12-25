@@ -1,5 +1,6 @@
 import { ink } from '../../../art/brush.js'
-import { smooth, toward } from '../../kit/behind/marks.js'
+import { smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { alongOf, sound } from '../../kit/behind/stage.js'
 
 // Another pair of compasses, as tall as a church, goes by far off. It walks by turning: one point stands, the other goes

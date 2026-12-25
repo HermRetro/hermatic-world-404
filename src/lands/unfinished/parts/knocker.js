@@ -1,4 +1,4 @@
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 
 // A door that is only drawn. She knocks and nothing is to be heard, for it is paper. A moment later somebody knocks back
 // from the other side, just as politely and just as quietly.

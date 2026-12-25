@@ -1,4 +1,5 @@
-import { smooth, toward } from '../../kit/behind/marks.js'
+import { smooth } from '../../kit/behind/marks.js'
+import { toward } from '../../kit/numbers.js'
 import { behindOf } from '../../kit/behind/stage.js'
 import { speck } from '../../kit/paint/raster.js'
 

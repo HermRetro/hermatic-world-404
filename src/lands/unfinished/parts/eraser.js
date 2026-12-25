@@ -1,7 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, cream, ink } from '../../../art/brush.js'
-import { ring } from '../../kit/parts/finds/rings.js'
-import { slide } from '../../kit/parts/machinery.js'
+import { ring } from '../../kit/ring.js'
+import { slide } from '../../kit/parts/movers/machinery.js'
 import { rub } from './pencil.js'
 import { beside, ends, hop, roundAt, spot, usual } from './round.js'
 

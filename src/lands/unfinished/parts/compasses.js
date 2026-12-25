@@ -2,7 +2,7 @@ import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { cream, ink, peach } from '../../../art/brush.js'
 import { limb } from '../../kit/parts/creatures/art.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { ring } from '../../kit/parts/finds/rings.js'
+import { ring } from '../../kit/ring.js'
 import { isPot } from './pot.js'
 
 // A pair of compasses as high as a door, on two points, slow and careful like a heron. It has gone round everything
