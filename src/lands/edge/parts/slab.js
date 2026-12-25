@@ -23,6 +23,9 @@ const bears = 8
 // How far a landed slab slides to lie on the grid.
 const snap = 8
 
+// Under an open umbrella it comes down more slowly and gets as much further.
+const sail = 0.58
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const onIt = (it, w) => w.rests(w.hero?.ground, it)
 
@@ -81,11 +84,13 @@ function gather(it, w) {
   return any > 0
 }
 
+const sails = (it, w) => it.minds && onIt(it, w) && w.gear.tools.umbrella.open > 0.5
+
 function fly(it, w, dt) {
   const to = leaning(it, w) ?? 0
   it.lean = toward(it.lean, to, dt / it.turn)
   const x = it.x + it.drift * it.lean * dt
-  const y = it.y + it.sink * dt
+  const y = it.y + it.sink * (sails(it, w) ? sail : 1) * dt
   if (w.glide(it, x, y)) return note(it)
   // Rock at its side only stops the sideways part.
   if (w.glide(it, it.x, y)) {

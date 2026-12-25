@@ -79,6 +79,18 @@ export function pipe({ d }, x, y) {
   d('#a67a78', x - 7, y + 41, 14, 2)
 }
 
+/** Where the ground of the house lies on something: out at its left side, and then down as before. */
+export function elbow({ d }, x, y) {
+  d(ink, x - 30, y + 4, 30, 10)
+  d('#7c7290', x - 29, y + 5, 29, 8)
+  d('#a998ab', x - 29, y + 5, 29, 2)
+  d(ink, x - 29, y + 12, 10, 24)
+  d('#7c7290', x - 28, y + 12, 8, 23)
+  d('#a998ab', x - 28, y + 12, 2, 23)
+  d(ink, x - 6, y + 3, 4, 12)
+  d('#a67a78', x - 5, y + 4, 2, 10)
+}
+
 /** A line from the wall of the hut to a post: a sheet with a piece out of it, and socks. */
 export function washing(b, x, y, wide, sway) {
   const { d } = b

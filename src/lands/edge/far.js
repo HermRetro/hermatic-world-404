@@ -1,4 +1,5 @@
 import { at } from '../kit/place.js'
+import { crumbs } from './parts/crumbs.js'
 import { holder } from './parts/holder.js'
 import { rope } from './parts/ropes.js'
 import { hung, layStones } from './parts/stones.js'
@@ -24,6 +25,7 @@ export const far = [
   at(175, 61, holder({})),
   rope({ id: 'bridge', at: corner, from: [96.6, 34], to: [150, 45], stones: hung }),
   rope({ id: 'walk', at: corner, from: [172.4, 45], to: [204, 49], stones: () => walk }),
+  at(160, 45, crumbs({ id: 'crumbs', stones: (w, land) => [...hung(w, land), ...walk] })),
   rope({ id: 'last-walk', at: corner, from: [215, 49], to: [220.5, 52], stones: () => [[217, 51, 2]] }),
 ]
 

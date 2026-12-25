@@ -98,6 +98,8 @@ function wrap(parts) {
       }
       base.step(one, w, dt)
       if (one.mode === 'home') one.taken = 0
+      // Whoever walks behind her comes in with her while it stands.
+      one.firm = one.mode === 'home' || one.stays
       if (!one.stays && onNeedle(one)) onward(one, w, dt)
     },
     hear(one, w, call) {

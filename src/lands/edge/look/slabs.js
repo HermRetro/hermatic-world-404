@@ -1,5 +1,5 @@
 import { speck } from '../../kit/paint/raster.js'
-import { bench, pipe, trestles, washing } from './terrace.js'
+import { bench, elbow, pipe, trestles, washing } from './terrace.js'
 
 // How ground looks that can leave: a block of chalk for every square, each a little lower than the one before
 // towards the heavy side, and round all of it a dark line. That line is what one learns to look for.
@@ -76,6 +76,12 @@ export function drawSlab(it, b, w) {
   }
 }
 
+/** The lower end of the stovepipe, the middle of its lower edge. */
+export const pipeEnd = (it) => {
+  const [left, top] = [it.x - it.w / 2, it.y - 16]
+  return it.stays ? [left - 24, top + 48] : [left + 7.5 * 16, top + 64]
+}
+
 /** What the house adds to its ground: what stands on it, the line all the way round, and roots below. */
 export function drawHouse(it, b, w) {
   const { d } = b
@@ -97,7 +103,9 @@ export function drawHouse(it, b, w) {
   d(line, left, top + 2, thick, 14)
   d(line, left + it.w - thick, top + 2, thick, 14)
   const sway = w.reduced ? 0 : 1.2 * Math.sin(w.time * 0.9)
-  pipe(b, left + 7.5 * 16, top + 16)
+  // On the needle it has no room below, and comes out at the side.
+  if (it.stays) elbow(b, left, top)
+  else pipe(b, left + 7.5 * 16, top + 16)
   washing(b, left + 10, top, 86, sway)
   trestles(b.ctx, left + 18.5 * 16, top + 1)
   // Under the island there is no room for a bench. It was only a bench.

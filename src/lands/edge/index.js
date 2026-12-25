@@ -1,5 +1,7 @@
 import { backdrop } from '../kit/behind/index.js'
 import { actors, layers, ownCountry } from './behind.js'
+import { finds } from './finds.js'
+import { life } from './life/index.js'
 import { far, keepStones } from './far.js'
 import { darkOf, nightfall, ownSky } from './look/evening.js'
 import { look } from './look/index.js'
@@ -32,9 +34,10 @@ export default {
       swimBefore(ctx, scene)
     },
   },
-  things: [far, slabs, passages, puzzles, people],
-  // Which of her stones hang in the bridge, a letter each.
-  fresh: { hung: '' },
+  things: [far, slabs, passages, puzzles, people, finds, life],
+  // Which of her stones hang in the bridge, a letter each; how many have come over it to sit at the end of the
+  // road, and on which of her visits the last of them came.
+  fresh: { hung: '', guests: 0, came: 0 },
   // It is always evening here, until somebody lets the stars down.
   sky: ownSky,
   dark: darkOf,

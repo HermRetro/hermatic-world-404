@@ -43,6 +43,19 @@ const noon = [
   '#fcf4e9',
   '#fffbf3',
 ]
+// One tone deeper: what somebody sees who has sat down on the last chair and stayed.
+const dusk = [
+  '#8c7596',
+  '#a4839f',
+  '#ba93a8',
+  '#cba1ae',
+  '#d9b0b6',
+  '#e3bdbf',
+  '#ebc9c6',
+  '#f0d4cd',
+  '#f4dfd6',
+  '#f8e9de',
+]
 // What night adds to everything is one sheet of blue over the picture, so its own tones are lighter than they
 // will be seen.
 const night = [
@@ -123,11 +136,32 @@ function byDay(hour) {
   return between(noon, evening, smooth((hour - 13) / 4.5))
 }
 
-function stars({ d }, { ox, oy, W, H, t, w }, foot, share) {
+// Under the island there are no stars, for as long as somebody lies there: a hole in them, as broad as a village
+// and pointed at both ends. It is far off, so it moves with a part of what she moves.
+const [lying, follows] = [{ x: 175, y: 64, w: 480, h: 74 }, 0.24]
+function holderIn({ ox, oy, W, H, land, w }) {
+  if (w.on(land, 'free')) return null
+  const [cx, cy] = [ox + W / 2, oy + H / 2]
+  const x = cx + (land.left + lying.x * 16 - cx) * follows
+  const y = cy + (land.top + lying.y * 16 - cy) * follows
+  const [wide, high] = [lying.w * follows * 1.4, lying.h * follows * 2]
+  return {
+    hides: (u, v) => Math.abs(u - x) < wide && Math.abs(v - y) < high * (1 - ((u - x) / wide) ** 2),
+    lamps: [-32, -16, 0, 16, 32].map((u) => [R(x + u + 8), R(y - high * 0.6)]),
+  }
+}
+
+function stars(b, scene, foot, share) {
+  const { d } = b
+  const { ox, oy, W, H, t, w } = scene
+  const holder = holderIn(scene)
+  const hides = holder?.hides
+  // Its five lights stay where they are.
+  if (holder) for (const [x, y] of holder.lamps) d('#fff3bb', x, y)
   for (let n = 0; n < 130 * share; n++) {
     const x = (((speck(n, 1, 71) * 1400 - ox * 0.03) % 1400) + 1400) % 1400
     const y = speck(n, 2, 71) ** 1.5 * (foot + 60)
-    if (x > W || y > H) continue
+    if (x > W || y > H || (hides && hides(ox + x, oy + y))) continue
     const wink = !w.reduced && n % 5 === 0 && S(t * 1.3 + n) > 0.6
     d(wink ? '#a8b0d8' : '#ffffff', ox + R(x), oy + R(y), n % 11 === 0 ? 2 : 1, n % 23 === 0 ? 2 : 1)
   }
@@ -159,7 +193,9 @@ function falling({ d }, { ox, oy, W, w, t }, foot) {
 export function paintEvening(b, scene) {
   const { ox, oy, W, H, w, land } = scene
   const dark = nightOf(land)
-  const tones = between(byDay(w.sky.clock()), night, dark)
+  const light = byDay(w.sky.clock())
+  const deeper = land.state.deeper ?? 0
+  const tones = between(deeper ? between(light, dusk, deeper) : light, night, dark)
   const { d } = b
   const shift = R((middle - (oy + H / 2)) * rate)
   const line = (n) => R(H / 2 + shift + steps[n])

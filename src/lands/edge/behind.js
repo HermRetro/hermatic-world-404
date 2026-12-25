@@ -1,6 +1,7 @@
 import { brush } from '../../art/brush.js'
 import { fog } from '../kit/behind/index.js'
 import { drift, speck } from '../kit/paint/raster.js'
+import { beacon } from './look/beacon.js'
 import { cliffs, leavers, sheet } from './look/distance.js'
 import { household } from './look/household.js'
 import { landed } from './look/landed.js'
@@ -36,6 +37,8 @@ const below = { left: 9680 + 41 * 16, top: -1180 + 640, right: 13520, bottom: 52
 
 export const layers = [
   { name: 'paper', depth: 0.93, y: -430, rooms: [east], art: sheet({ x: 560 }) },
+  // One more piece, with somebody on it, for whoever sits at the end of the road.
+  { name: 'beacon', depth: 0.8, y: -780, rooms: ["The Road's End"] },
   {
     name: 'far',
     depth: 0.84,
@@ -112,7 +115,15 @@ export const layers = [
   { name: 'cliffs', depth: 0.4, y: -560, rooms: [west], art: cliffs({ air: near, seed: 9 }) },
 ]
 
-export const actors = [{ on: 'landed', ...landed({ x: 9680 + 160 * 16 }), rooms: [below] }]
+export const actors = [
+  { on: 'landed', ...landed({ x: 9680 + 160 * 16 }), rooms: [below] },
+  beacon({
+    on: 'beacon',
+    id: 'lantern:edge',
+    from: { x: 11128, y: -636 },
+    hint: { x: 9680 + 184 * 16, y: -1180 + 61 * 16 },
+  }),
+]
 
 // The old road paints its woods all the way behind this land. Here they are taken out down to the sky, and
 // at the border they are let in again in patches, so that one country goes over into the other.

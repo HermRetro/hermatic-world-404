@@ -37,8 +37,10 @@ const kind = {
     // Down again from a hop, or just come: up they go.
     if (on && !it.stood) scare(it, w)
     it.stood = on
-    it.calm = on && flies ? it.calm + dt : 0
-    if (!flies) scare(it, w)
+    // Nobody sits down beside something that flaps.
+    const calm = on && flies && w.gear.tools.umbrella.open < 0.1
+    it.calm = calm ? it.calm + dt : 0
+    if (!flies || !it.calm) scare(it, w)
     if (on) {
       const off = h.x - host.x
       // Where she is not. While somebody sits there already they stay on their side.
