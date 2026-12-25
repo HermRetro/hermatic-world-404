@@ -14,9 +14,10 @@ uniform sampler2D picture;
 uniform int kind;
 uniform ivec2 origin;
 uniform ivec2 moved;
-uniform float knobs[6];
-uniform vec3 inks[8];
-uniform vec3 circles[8];
+uniform float knobs[11];
+uniform vec3 inks[9];
+uniform vec3 circles[12];
+uniform vec4 plots[8];
 out vec4 pixel;
 const int dots[16]=int[](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
 
@@ -34,21 +35,43 @@ vec3 toned(vec3 c,ivec2 world){
   return inks[clamp(int(floor(level+.5)),0,count-1)];
 }
 bool is(vec3 c,vec3 key){vec3 d=abs(c-key);return max(d.r,max(d.g,d.b))<.006;}
-// The noise of the air belongs to the glass, the noise of the ground to the ground, and what lives brings
-// its own. Knobs: cut, still, hush, grain across and down.
-vec3 snowed(vec3 c,ivec2 at,ivec2 world){
+// Places without snow. The edge of a plot is frayed, a small square at a time.
+bool cleared(ivec2 world){
   vec2 square=vec2(world&~7)+4.;
-  for(int i=0;i<8&&circles[i].z>0.;i++)if(distance(square,circles[i].xy)<circles[i].z)return c;
+  for(int i=0;i<12&&circles[i].z>0.;i++)if(distance(square,circles[i].xy)<circles[i].z)return true;
+  float fray=knobs[6]*speck((world>>3)+313);
+  for(int i=0;i<8&&plots[i].z>plots[i].x;i++)
+    if(square.x>plots[i].x+fray&&square.x<plots[i].z-fray&&square.y>plots[i].y+fray&&square.y<plots[i].w-fray)return true;
+  return false;
+}
+ivec2 grained(ivec2 p,ivec2 grain){
+  int row=int(floor(float(p.y)/float(grain.y)));
+  if(knobs[9]>0.&&(row&1)==1)p.x+=grain.x/2;
+  return ivec2(int(floor(float(p.x)/float(grain.x))),row);
+}
+// The noise of the air belongs to the glass, the noise of the ground to the ground, and what lives brings
+// its own. How light the picture was says how much of the noise is light. Knobs: cut, still, hush, grain
+// across and down, shade, fray, line that is being written, height of the picture, bond, bright.
+vec3 snowed(vec3 c,ivec2 at,ivec2 world){
+  if(cleared(world))return c;
   bool still=knobs[1]>0.;
   if(is(c,inks[6]))return still?inks[5]:inks[4];
   if(is(c,inks[7]))return inks[5];
   ivec2 grain=ivec2(knobs[3],knobs[4]);
-  ivec2 own=ivec2(floor(vec2(world)/vec2(grain)));
-  bool ground=light(c)>knobs[0];
-  if(ground&&still)return mix(inks[3],inks[5],.35);
-  if(ground&&speck(own+977)>=knobs[2])return speck(own)<.5?inks[2]:inks[3];
-  if(still)return mix(inks[0],inks[1],speck((at+moved)/grain)<.5?0.:.35);
-  return speck(ivec2(floor(vec2(at+moved)/vec2(grain))))<.5?inks[0]:inks[1];
+  ivec2 own=grained(world,grain),drifting=grained(at+moved,grain);
+  float lit=light(c),shade=knobs[5],hush=knobs[2],below=float(at.y)-knobs[7]*knobs[8];
+  bool ground=lit>knobs[0];
+  if(below>0.){ground=false;shade=0.;}
+  else if(below>-14.&&knobs[7]<1.&&!still)return speck(drifting)<.5?inks[1]:inks[8];
+  if(ground&&(still||speck(own+977)>=hush)){
+    if(lit>=knobs[10])return inks[8];
+    float share=.5+shade*(clamp((lit-knobs[0])/(knobs[10]-knobs[0]),0.,1.)-.5);
+    if(still)return mix(inks[2],inks[3],shade>0.?floor(share*4.)/3.:.35);
+    return speck(own)<1.-share?inks[2]:inks[3];
+  }
+  float share=ground?.5:.5+shade*(1.-hush)*(clamp(lit/knobs[0],0.,1.)-.5);
+  if(still)return mix(inks[0],inks[1],shade>0.?floor(share*4.)/4.:speck(drifting)<.5?0.:.35);
+  return speck(drifting)<1.-share?inks[0]:inks[1];
 }
 vec3 without(vec3 c){
   float high=max(c.r,max(c.g,c.b)),low=min(c.r,min(c.g,c.b)),span=high-low;
@@ -75,12 +98,23 @@ const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 25
 
 const settings = {
   tones: ({ inks, dots, lift }) => ({ kind: 0, knobs: [inks.length, dots, lift], inks }),
-  snow: ({ cut, grain, air, ground, life, tones, clear }, { hush, moved }, reduced) => ({
+  snow: (one, { hush, moved }, reduced, height) => ({
     kind: 1,
-    knobs: [cut, Number(reduced), hush, ...[grain, grain].flat().slice(0, 2)],
-    inks: [...air, ...ground, ...life, ...tones],
+    knobs: [
+      one.cut,
+      Number(reduced),
+      hush,
+      ...[one.grain, one.grain].flat().slice(0, 2),
+      one.shade,
+      one.fray,
+      one.written,
+      height,
+      Number(one.bond),
+      one.bright,
+    ],
+    inks: [...one.air, ...one.ground, ...one.life, ...one.tones, one.edge],
     moved,
-    circles: clear,
+    clear: one.clear,
   }),
   missing: ({ hue }) => ({ kind: 2, knobs: hues[hue] }),
   swapped: ({ order }) => ({ kind: 3, knobs: [...order].map((one) => 'rgb'.indexOf(one)) }),
@@ -109,7 +143,7 @@ function build(node) {
   for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
     gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
   const at = Object.fromEntries(
-    ['kind', 'origin', 'moved', 'knobs', 'inks', 'circles'].map((name) => [
+    ['kind', 'origin', 'moved', 'knobs', 'inks', 'circles', 'plots'].map((name) => [
       name,
       gl.getUniformLocation(program, name),
     ]),
@@ -117,13 +151,13 @@ function build(node) {
   return { gl, at }
 }
 
-// All eight are always handed over, so that none is left from the time before.
-const eight = (circles) =>
-  Array.from({ length: 8 }, (_, i) => circles[i] ?? { x: 0, y: 0, r: 0 }).flatMap(({ x, y, r }) => [
-    x,
-    y - 4,
-    r,
-  ])
+// All of them are always handed over, so that none is left from the time before. Rows of squares begin four
+// pixels above the zero of the world.
+const none = { x: 0, y: 0, r: 0, left: 0, top: 0, right: 0, bottom: 0 }
+const full = (list, n, of) => Array.from({ length: n }, (_, i) => list[i] ?? none).flatMap(of)
+const round = (list) => full(list, 12, ({ x, y, r }) => [x, y - 4, r])
+const square = (list) =>
+  full(list, 8, ({ left, top, right, bottom }) => [left, top - 4, right, bottom - 4])
 
 /**
  * `(picture, effect, view, snow, reduced, box) => canvas`, painted only inside the box, or null without
@@ -148,14 +182,23 @@ export function shader() {
       node.height = height
       gl.viewport(0, 0, width, height)
     }
-    const { kind, knobs, inks = [], moved = [0, 0], circles } = settings[one.kind](one, come, reduced)
+    const {
+      kind,
+      knobs,
+      inks = [],
+      moved = [0, 0],
+      clear,
+    } = settings[one.kind](one, come, reduced, height)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture)
     gl.uniform1i(at.kind, kind)
     gl.uniform2i(at.origin, ox, oy - 4)
     gl.uniform2i(at.moved, ...moved)
     gl.uniform1fv(at.knobs, knobs)
     if (inks.length) gl.uniform3fv(at.inks, inks.flatMap(rgb))
-    if (circles) gl.uniform3fv(at.circles, eight(circles))
+    if (clear) {
+      gl.uniform3fv(at.circles, round(clear.filter((place) => 'r' in place)))
+      gl.uniform4fv(at.plots, square(clear.filter((place) => 'left' in place)))
+    }
     gl.scissor(box.x, height - box.y - box.h, box.w, box.h)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     return node

@@ -30,16 +30,18 @@ export function signals(w) {
   /**
    * Whether a thing is there for somebody who looks at today or, with `old`, through the handheld. One with
    * `era: 'then'` is only on the old page, one with `era: 'now'` only outside it, and one with `page`, a name
-   * or several, only while its own place shows such a page.
+   * or several, only while its own place shows such a page. The rope and the posts of a ride are there with it.
    */
-  w.here = (it, old = !!w.hero?.old) => {
+  w.here = (part, old = !!w.hero?.old) => {
+    const it = part.ride ?? part
     if (it.era && (it.era === 'then') !== old) return false
     return !it.page || [it.page].flat().includes(w.plane.showing(it.land, it.x, it.y - 4, old))
   }
 
   /** On which side of the handheld a thing is: `now`, `then`, `both`, or null where it is not there at all. */
   w.sideOf = (it) => {
-    if (!it.page) return it.era ?? 'both'
+    const { page, era } = it.ride ?? it
+    if (!page) return era ?? 'both'
     const now = w.here(it, false)
     return w.here(it, true) ? (now ? 'both' : 'then') : now ? 'now' : null
   }
