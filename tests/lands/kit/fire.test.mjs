@@ -159,3 +159,15 @@ test('A fuse and a brazier are new when she comes back, unless they are kept', (
   assert.equal(land.things[0].from, null)
   assert.equal(land.things[1].done, true)
 })
+
+test('A mirror leaves out what has no reflection, also when it lies behind everything else', () => {
+  const { land, run } = enter([
+    mirror({ id: 'glass', from: 20, to: 27, y: 10 }),
+    ...[-6, 0, 4].map((layer) => at(23, 5, { kind: {}, layer, twin: false, free: true })),
+  ])
+  run('', 2)
+  const [glass, ...hidden] = land.things
+  for (const it of hidden)
+    assert.ok(it.layer > glass.kind.layer, `painted before the picture: ${it.layer}`)
+  assert.ok(hidden[0].layer < hidden[1].layer && hidden[1].layer < hidden[2].layer)
+})

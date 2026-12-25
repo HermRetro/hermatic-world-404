@@ -625,6 +625,24 @@ const beyond = [32, 17]
 /** Whether she got to the other half. */
 const across = ({ land, reached }) => reached[beyond[1] * land.sheet.cols + beyond[0]] === 1
 
+test('A trapdoor that waits for what its own handle sets is opened', () => {
+  const flaps = hatch({ when: 'own', wide: 4 })
+  const floor = [14, 15].map((row) => [1, row, '#'.repeat(20) + '....' + '#'.repeat(14)])
+  const def = land([{ at: [0, 0], map: map(...floor) }], {
+    look,
+    things: [
+      at(22, 14, {
+        ...flaps,
+        sets: 'own',
+        kind: { ...flaps.kind, use: (it, w) => (w.set(it.land, 'own', true, true), 'operate') },
+      }),
+    ],
+  })
+  const [x, y] = def.at
+  const result = explore(def, { from: [x + 40, y + 14 * 16 - 2] })
+  assert.deepEqual(result.signals, ['own'])
+})
+
 test('She goes through where a page has turned, and hears of pages that never show', () => {
   const pages = {
     ajar: [{ at: [24, 14], map: ['..', '..', '..', '..'] }],

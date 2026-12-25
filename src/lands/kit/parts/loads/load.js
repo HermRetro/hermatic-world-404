@@ -52,11 +52,11 @@ function rub(it, w, dt) {
 }
 const middle = (it, h) => touching(it, h, Math.max(0.01, sunk(it)))
 
-/** Whether it was put where it is, instead of being left behind: on a thing, or afloat. */
+/** Whether it was put where it is, instead of being left behind: on a thing that stays (no pail of a chain), or afloat. */
 function put(it) {
   let on = it.under
   while (carries(on) && on.kind.shapes) on = on.under
-  return carries(on) || (!!it.wet && it.kind.floats)
+  return (carries(on) && !on.kind.passes) || (!!it.wet && it.kind.floats)
 }
 
 // It is where it was put, and where that went meanwhile.
@@ -163,8 +163,9 @@ export function load({
       const { spilled } = it
       if (spilled && !spilled.gone && inUse(spilled, world)) return
       goHome(it, world)
-      if (lent(world, it)) return void (it.gone = true)
-      if (stacks > 1 && !rejoin(world, it)) restack(world, it)
+      // Put away for good somewhere else, it is not here, but as it should be when it is brought there.
+      it.gone = lent(world, it)
+      if (!it.gone && stacks > 1 && !rejoin(world, it)) restack(world, it)
       more.start?.(it, world)
     },
     step(it, world, dt) {
