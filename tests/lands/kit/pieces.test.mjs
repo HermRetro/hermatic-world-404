@@ -14,6 +14,8 @@ import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
 import { lift } from '../../../src/lands/kit/parts/movers/lift.js'
 import { exchange } from '../../../src/lands/kit/parts/sockets/exchange.js'
 import { lever } from '../../../src/lands/kit/parts/switches/lever.js'
+import { clipped } from '../../../src/lands/kit/parts/pieces/frame.js'
+import { beginLights, emit } from '../../../src/lighting/lights.js'
 import { piece } from '../../../src/lands/kit/parts/pieces/index.js'
 import { square } from '../../../src/lands/kit/parts/squares/square.js'
 
@@ -614,4 +616,29 @@ test('What stands in the map of a piece stands there too when the piece is set d
   const deckAt = set.thing('deck')
   assert.ok(set.shove(deckAt, 0, -1, 20) > 10)
   assert.deepEqual(placeIn(deckAt, set.thing('lever')), [-24, -16])
+})
+
+test('A lamp behind a window shines only as long as it can be seen in it', () => {
+  const lights = []
+  const ctx = {
+    canvas: { width: 400, height: 400 },
+    getTransform: () => ({ e: -1000, f: -500 }),
+    ...Object.fromEntries(
+      ['save', 'restore', 'beginPath', 'rect', 'clip'].map((name) => [name, () => {}]),
+    ),
+  }
+  beginLights(ctx, lights)
+  emit(ctx, 1010, 510, 30)
+  clipped({ ctx }, [1100, 600, 1200, 700], () => {
+    emit(ctx, 1150, 650, 30)
+    emit(ctx, 1150, 720, 30)
+    emit(ctx, 1090, 650, 30)
+  })
+  assert.deepEqual(
+    lights.map(({ x, y }) => [x, y]),
+    [
+      [10, 10],
+      [150, 150],
+    ],
+  )
 })
