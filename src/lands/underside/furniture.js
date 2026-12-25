@@ -34,7 +34,7 @@ export const furniture = [
   // Two chairs, for two who would sit head to head, and the light in the cave that one sees from below.
   twoChairs(land),
   cave(land),
-  at(12, 19, lamp({ look: 'paper', hang: true, cord: 8 })),
+  at(12, 19, lamp({ id: 'cave-lamp', look: 'paper', hang: true, cord: 8 })),
 
   // What lies in the middle of the lake, what grows over the falls, and what stands on the sand.
   lost(land),

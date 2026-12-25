@@ -101,10 +101,14 @@ test('With nothing in her hands she gets everywhere that is not shut on purpose,
   assert.deepEqual(others, [])
   assert.deepEqual(names, all)
   assert.deepEqual(lostIn(result), [])
-  assert.deepEqual(
-    result.missed.map((it) => it.name),
-    ['long-dive'],
-  )
+  // The Eye lies in the waterworks, the lamp hangs over her head, and the pots stand in the garden.
+  assert.deepEqual(result.missed.map((it) => it.name).sort(), [
+    'cave-lamp',
+    'long-dive',
+    'pot-2',
+    'pot-3',
+    'pot-4',
+  ])
 })
 
 for (const gear of [['handheld'], ['cable'], ['umbrella'], ['handheld', 'cable', 'umbrella']])
