@@ -26,6 +26,9 @@ test('A long uninterrupted sit brings one distant visitor, never a clue or a loo
   assert.equal(calls.length, 1)
   assert.equal(calls[0].bus, 'ambience')
   assert.ok(calls[0].tones.every((tone) => tone.cutoff <= 700))
+  visit(1)
+  assert.equal(visit(8, { quiet: 1 }).length, 0)
+  assert.equal(visit(11, { quiet: 1 }).length, 1)
   assert.equal(room('hush')(60, { quiet: 1 }).length, 0)
 })
 

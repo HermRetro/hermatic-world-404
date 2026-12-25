@@ -316,7 +316,7 @@ export function landSound({ sound, context }) {
 }
 
 const marked = (noises, h) =>
-  noises.some((one) => one.material && acts.has(one.sound) && Math.abs(one.x - h.x) < 24)
+  noises.some((one) => one.material && acts.has(one.sound) && Math.hypot(one.x - h.x, one.y - h.y) < 24)
 
 function roomOf(land, h) {
   if (!land?.sheet) return null

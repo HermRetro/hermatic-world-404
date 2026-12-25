@@ -25,5 +25,12 @@ test('The opening, the road and a cave leave room above a clear walking level', 
       assert.ok(sat.level < start.level && db(sat.level) > -48, 'slipped to ' + db(sat.level))
     }
   }
+  // Give each sole a second of its own at full strength, before stride gain.
+  const floors = (await ear.names()).filter((name) => name.startsWith('step '))
+  const walk = await ear.voices(floors, { gap: 1 })
+  for (const [i, name] of floors.entries()) {
+    const peak = db(measure([walk.left, walk.right], i * walk.rate, (i + 1) * walk.rate).peak)
+    assert.ok(peak > -23 && peak < -9, name + ' peaked at ' + peak)
+  }
   assert.deepEqual(ear.problems, [])
 })

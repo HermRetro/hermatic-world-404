@@ -128,7 +128,11 @@ export function airAround(out, r) {
     // Let the small sounds leave space for one another. The train, the
     // clock and any beat a land has written keep their own time.
     space -= dt
-    sitting = around.quiet > 0.96 ? sitting + dt : 0
+    if (around.quiet > 0.96) sitting += dt
+    else if (sitting) {
+      sitting = 0
+      untilVisitor = 9 + 9 * r()
+    }
     if (air.after && sitting >= untilVisitor && space <= 0) {
       little([air.after, 0, 0.67], around)
       untilVisitor = sitting + 38 + 42 * r()

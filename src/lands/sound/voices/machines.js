@@ -131,6 +131,7 @@ export const machines = {
     door: 2,
     gate: 2.7,
     lever: 2.1,
+    crank: 1.6,
     switch: 2.3,
     plate: 2.1,
     gears: 4.3,

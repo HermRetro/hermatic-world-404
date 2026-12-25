@@ -113,4 +113,10 @@ test('An explicit contact reaches the output once without becoming a call', asyn
     1,
   )
   assert.equal(w.rings.length, 0)
+  // A foot on the floor above her cannot take the place of her grip.
+  messages.length = 0
+  h.hold = { kind: 'rope' }
+  w.noise('step', h.x, h.y - 64, { material: 'metal' })
+  sound.update(g, 1 / 60)
+  assert.ok(messages.some((one) => one.bus === 'effects' && one.hz >= 124 && one.hz <= 156))
 })
