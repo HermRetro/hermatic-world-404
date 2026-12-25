@@ -1,5 +1,6 @@
 import { at } from '../../kit/place.js'
 import { chimney } from '../parts/chimney.js'
+import { sight } from '../fold.js'
 
 // Smoke comes out of the grass beside the bench, and a little of it out of the wall over the round door. Whoever
 // stops the one hole gets all of it out of the other, and the door with it.
@@ -20,7 +21,8 @@ const seam = {
       const open = w.on(it.land, 'door')
       if (open && it.shut) {
         it.at = w.time
-        w.glance(it.x, it.y, 1.6)
+        // On the way into the last hill it opens as well, and there nobody shall see that anything has changed.
+        if (Math.abs(w.hero.x - it.x) < sight) w.glance(it.x, it.y, 1.6)
       }
       it.shut = !open
       if (w.time - it.at > 1.8 || w.ticks % 9) return

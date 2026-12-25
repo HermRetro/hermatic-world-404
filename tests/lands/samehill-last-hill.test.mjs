@@ -173,6 +173,19 @@ test('VIII: what she has put right is still right when somebody has come, and is
   assert.ok(w.on(land, 'kept'))
 })
 
+test('VIII: on the way into it the picture stays with her, although the round door opens', () => {
+  const world = hill(7, 104, 28, { kept: { answered: true, sips: 3 } })
+  const { w, land, run } = world
+  assert.ok(!w.on(land, 'door'))
+  let away = false
+  run('left', seconds(2), () => {
+    away ||= !!w.gaze
+    return false
+  })
+  assert.equal(land.kept.hill, 8)
+  assert.ok(w.on(land, 'door') && !away)
+})
+
 /** What she who comes has in her hand while she sits on the bench, from the moment she sits down. */
 function held(world) {
   const guest = world.thing('newcomer')
