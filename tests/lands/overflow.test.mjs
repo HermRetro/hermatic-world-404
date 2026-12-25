@@ -150,9 +150,10 @@ test('Nobody walks up the ramp by standing on it: it carries her into the dip', 
 })
 
 test('Under the hanging stairs and through the hollow of the hall she can simply walk, both ways', () => {
+  // As far as the foot of the hillside. That one is climbed, see puzzle 7.
   for (const [from, to, keys] of [
-    [123, 226, 'right'],
-    [226, 123, 'left'],
+    [123, 213, 'right'],
+    [213, 123, 'left'],
   ]) {
     const { h, run } = open('overflow', at(from, 56))
     assert.ok(
