@@ -182,6 +182,21 @@ test('Sent back to the fire she has nothing open in her hands', () => {
   assert.equal(w.paper, null)
 })
 
+test('The camera comes back as soon as she sets off anew, not while she holds the key she already held', () => {
+  const { w, run } = open(field('shed'), { x: -3000, y: 900 })
+  run('right', 10)
+  w.glance(-2500, 880, 1)
+  run('right', 60)
+  assert.ok(w.gaze)
+  run('', 10)
+  assert.ok(w.gaze)
+  run('left', 2)
+  assert.equal(w.gaze, null)
+  w.glance(-2500, 880, 0.5)
+  run('', 70)
+  assert.equal(w.gaze, null)
+})
+
 test('What the camera looks at far away is awake as long as it does', () => {
   const { w, land, run } = open(field('shed'), { x: -3000, y: 900 })
   const far = w.add(land, { kind: {}, x: -1400, y: 900 })

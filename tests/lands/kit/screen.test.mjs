@@ -151,13 +151,18 @@ test('Effects that need every pixel go to the graphics card together and come ba
   const page = slow()
   try {
     const counts = {}
+    let plots
     const gl = new Proxy(
       {},
       {
         get: (_, name) =>
           /^[A-Z]/.test(name)
             ? name
-            : (...call) => ((counts[name] = (counts[name] ?? 0) + 1), call.length),
+            : (...call) => {
+                counts[name] = (counts[name] ?? 0) + 1
+                if (name === 'uniform4fv') plots = call[1]
+                return call.length
+              },
       },
     )
     const make = globalThis.document.createElement
@@ -174,6 +179,11 @@ test('Effects that need every pixel go to the graphics card together and come ba
     const both = shown(page, [snow(), fogfield(), fourTones()])
     assert.ok(both.length >= 3)
     assert.equal(counts.texImage2D, 3)
+    // All sixteen plots without snow get there.
+    const clear = Array.from({ length: 16 }, (_, n) => ({ left: n, top: 4, right: n + 9, bottom: 13 }))
+    shown(page, [snow({ clear })])
+    assert.equal(plots.length, 16 * 4)
+    assert.deepEqual(plots.slice(-4), [15, 0, 24, 9])
   } finally {
     page.end()
   }

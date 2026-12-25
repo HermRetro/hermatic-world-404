@@ -195,7 +195,7 @@ test('She is told once when nothing can be saved, and it is saved as soon as the
   storage.full = true
   w.found.add('gear:cable')
   recordEvent(g, 'gear', storage)
-  assert.equal(g.notice, 'Progress in memory only')
+  assert.equal(g.notice, 'Could not save. Keep this tab open.')
   assert.ok(g.duration > 0)
   storage.tries = 0
   g.notice = ''
@@ -210,7 +210,7 @@ test('She is told once when nothing can be saved, and it is saved as soon as the
   assert.equal(storage.tries, 0)
   storage.full = true
   recordEvent(g, 'gear', storage)
-  assert.equal(g.notice, 'Progress in memory only', 'and again the next time')
+  assert.equal(g.notice, 'Could not save. Keep this tab open.', 'and again the next time')
 })
 
 test('A name that takes the place of another is news as well', () => {
@@ -257,7 +257,7 @@ test('A new game stays new, whatever another tab still has of the old one', () =
   assert.equal(next.coins.size, 0)
   b.w.found.add('gear:umbrella')
   recordEvent(b.g, 'gear', storage)
-  assert.equal(b.g.notice, 'Progress in memory only')
+  assert.equal(b.g.notice, 'Could not save. Keep this tab open.')
   const { g, w } = page(storage)
   assert.equal(w.found.has('gear:cable') || w.found.has('gear:umbrella'), false)
   assert.equal(g.round, 1)
