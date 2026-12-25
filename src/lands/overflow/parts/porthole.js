@@ -66,12 +66,62 @@ function drawn() {
   return made
 }
 
+// Out there somebody goes for a walk on what is the ground for him.
+const [every, stops, lifts] = [47, 4, 1.1]
+const pace = 9
+
 const pane = {
   layer: 1,
+  start: (it) => ((it.walk = -8), (it.stood = 0)),
+  step(it, w, dt) {
+    if (w.reduced) return void ((it.walk = 0), (it.stood = Math.floor(w.time / 12) % 2 ? 2 : 0))
+    // In the middle he stops and takes his helmet off to whoever looks in, for as long as they sit there.
+    const seated = w.quiet >= 1 && Math.abs(w.hero.x - it.x) < 220 && Math.abs(w.hero.y - it.y) < 170
+    if (it.walk >= 0 && it.stood < stops) {
+      it.stood = seated ? Math.min(it.stood + dt, stops / 2) : it.stood + dt
+      return
+    }
+    it.walk += dt * pace
+    if (it.walk > r + 14 && it.stood) {
+      it.stood = 0
+      it.walk = -r - 14 - every * pace * 0.6
+    }
+  },
   paint(it, b) {
     image ??= drawn()
     b.ctx.drawImage(image, Math.round(it.x - size / 2), Math.round(it.y - size / 2))
+    diver(it, b)
   },
+}
+
+/** He is upside down and sees no reason to think so. */
+function diver(it, b) {
+  const x = Math.round(it.x + it.walk)
+  const inside = (u, v, wide, high, tone) => {
+    // Only what is behind the glass.
+    for (let j = v; j < v + high; j++) {
+      const half = Math.floor(Math.sqrt(Math.max(0, (r - 1) ** 2 - (j - it.y) ** 2)))
+      const [from, to] = [Math.max(u, it.x - half), Math.min(u + wide, it.x + half)]
+      if (to > from) b.d(tone, from, j, to - from, 1)
+    }
+  }
+  const top = Math.round(it.y) - r + 10
+  const swing = it.stood > 0 && it.stood < stops ? 0 : Math.floor(it.walk / 4) % 2
+  inside(x - 4 + swing, top, 3, 7, '#c9a08a')
+  inside(x + 2 - swing, top, 3, 7, '#c9a08a')
+  inside(x - 5, top, 4, 2, '#605878')
+  inside(x + 2, top, 4, 2, '#605878')
+  inside(x - 5, top + 6, 11, 11, '#c9a08a')
+  inside(x - 5, top + 6, 2, 11, '#ffcc87')
+  inside(x + 5, top + 8, 3, 6, '#605878')
+  const off = Math.round(7 * Math.max(0, Math.min(1, it.stood / lifts, (stops - it.stood) / lifts)))
+  if (off > 2) {
+    inside(x - 2, top + 17, 5, 5, '#f0b48e')
+    inside(x - 2, top + 20, 5, 2, '#3a2c4c')
+  }
+  inside(x - 5, top + 17 + off, 11, 8, '#d49a5f')
+  inside(x - 5, top + 17 + off, 11, 1, '#ffcc87')
+  inside(x - 3, top + 19 + off, 7, 4, '#8fd4e0')
 }
 
 /** Its place is the middle of the pane. */

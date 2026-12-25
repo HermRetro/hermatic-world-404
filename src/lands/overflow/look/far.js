@@ -51,8 +51,19 @@ export function heaps({ tones, high, things, tall, seed = 0, down = 420, long: p
     seed,
   )
   const inks = [tones.body, tones.shade, tones.rim]
+  const spots = things.flatMap((one, n) => {
+    if (!one) return []
+    const [name, large, turn = 0] = one
+    const x = R(((n + 0.5) * period) / things.length + 26 * S(n * 5 + seed))
+    const size = R(tall * large)
+    // What lies over is sunk deeper, or a corner of it would hang in the air.
+    const deep = 0.36 - 0.12 * Math.abs(S(turn * 2 * Math.PI))
+    return [{ name, x, y: R(line(x) - size * deep), size, turn }]
+  })
   return {
     period,
+    /** Where the large things in it stand, for whoever has something to do with one of them. */
+    spots,
     seed,
     up: high + tall * 1.6 + 40,
     down,
@@ -60,14 +71,8 @@ export function heaps({ tones, high, things, tall, seed = 0, down = 420, long: p
     under: tones.shade,
     ground: line,
     *paint(b) {
-      for (const [n, one] of things.entries()) {
-        if (!one) continue
-        const [name, large, turn = 0] = one
-        const x = R(((n + 0.5) * period) / things.length + 26 * S(n * 5 + seed))
-        const size = R(tall * large)
-        // What lies over is sunk deeper, or a corner of it would hang in the air.
-        const deep = 0.36 - 0.12 * Math.abs(S(turn * 2 * Math.PI))
-        thing(b, name, { x, y: R(line(x) - size * deep), size, turn, tones: inks })
+      for (const { name, ...spot } of spots) {
+        thing(b, name, { ...spot, tones: inks })
         yield
       }
       for (let x = 0; x < period; x++) {
@@ -88,24 +93,51 @@ export function heaps({ tones, high, things, tall, seed = 0, down = 420, long: p
   }
 }
 
-/**
- * Small things on their way down, for as long as anybody can think. Give the layer a `rise`. They are
- * far apart: one is meant to notice them one at a time.
- */
-export function falling({ things, tones, long: period = 1280, high = 960 }) {
+// Pieces of a sea that stand about on the ground of the cellar: from the left, width, height.
+const blocks = [
+  [60, 104, 74],
+  [222, 78, 196],
+  [410, 156, 104],
+  [596, 66, 60],
+  [742, 104, 138],
+  [1090, 112, 176],
+]
+const round = 1240
+
+/** Other cubes of sea, a long way off, as sharp at their edges as the near one. `cubes` says where they are. */
+export function seas({ tones: { ground, rim, water, deep, skin } }) {
+  const line = rolling(
+    round,
+    [
+      [2, 6],
+      [5, 4],
+    ],
+    2,
+  )
+  const cubes = blocks.map(([x, wide, high]) => ({ x, wide, high, foot: R(line(x + wide / 2)) + 5 }))
   return {
-    period,
-    endless: true,
-    up: high,
-    down: 0,
+    period: round,
+    cubes,
+    up: 230,
+    down: 260,
     over: null,
-    under: null,
-    ground: () => 0,
-    paint(b) {
-      for (const [n, [name, size, turn]] of things.entries()) {
-        const x = (n * period * 0.382 + 90) % period
-        const y = -60 - ((n + 0.3) * (high - 120)) / things.length
-        thing(b, name, { x, y, size, turn, tones: tones[n % tones.length] })
+    under: ground,
+    ground: line,
+    *paint(b) {
+      for (const { x, wide, high, foot } of cubes) {
+        b.d(water, x, foot - high, wide, high)
+        b.d(deep, x, foot - R(high * 0.55), wide, R(high * 0.55))
+        for (let u = 0; u < wide; u += 4)
+          if ((u / 4) % 3) b.d(water, x + u, foot - R(high * 0.55), 2, 2 + ((u * 5) % 7))
+        b.d(skin, x, foot - high, wide, 1)
+        b.d(skin, x, foot - high, 1, high)
+        b.d(skin, x + wide - 1, foot - high, 1, high)
+        yield
+      }
+      for (let x = 0; x < round; x++) {
+        const y = R(line(x))
+        b.d(ground, x, y, 1, 260 - y)
+        b.d(rim, x, y)
       }
     },
   }
