@@ -1,3 +1,4 @@
+import { beyond } from '../../../lighting/air.js'
 import { floorAt, left as west, right as east } from '../../../trails/atlas.js'
 import { drift } from './raster.js'
 import { nothing, colOf, rowOf, leftOf, topOf } from '../tiles.js'
@@ -15,17 +16,21 @@ const roadAt = (x) => floorAt(Math.max(west, Math.min(east - 1, x)))
  * How far each end of a land lets the old road in: not at all where another land lies next to it, nor below the
  * ground of the road, where it has no country but only rock.
  */
-function openEnds(w, land, { x, y }) {
-  const { left, top, right, bottom } = land
-  const beyond = land.look.beyond ?? {}
-  const open = (side, u, v) =>
-    beyond[side] || w.plane.landAt(u, v) || v >= roadAt(u) ? 0 : /** @type {number} */ (borders[side])
-  return {
+function borderOf(w, land, x, y) {
+  const extra = land.look.beyond
+  const { left, top, right, bottom } = extra && !extra.rock ? beyond(land) : land
+  const open = (side, u, v) => {
+    // Neighbours paint over an extended backdrop. One crossing its top must not close the whole side.
+    const closed = extra?.[side] ? extra.rock : w.plane.landAt(u, v)
+    return closed || v >= roadAt(u) ? 0 : borders[side]
+  }
+  const ends = {
     left: open('left', left - 8, y),
     right: open('right', right + 8, y),
     top: open('top', x, top - 8),
     bottom: open('bottom', x, bottom + 8),
   }
+  return { left, top, right, bottom, ends }
 }
 
 const next = (n) => (Math.floor(n / piece) + 1) * piece
@@ -37,8 +42,7 @@ const next = (n) => (Math.floor(n / piece) + 1) * piece
 export function clearing(ctx, w, land, rect) {
   const [x0, y0, wide, tall] = rect
   const [x1, y1] = [x0 + wide, y0 + tall]
-  const { left, top, right, bottom } = land
-  const ends = openEnds(w, land, { x: x0 + wide / 2, y: Math.max(y0, top) })
+  const { left, top, right, bottom, ends } = borderOf(w, land, x0 + wide / 2, y0)
   const roads = [roadAt(left), roadAt(right)]
   // Behind the borders nothing is left of it.
   const [a, b] = [Math.max(x0, left + ends.left), Math.min(x1, right - ends.right)]
@@ -122,9 +126,9 @@ export function alone(w, view) {
   const { ox, oy, W, H } = view
   const land = w.plane.landAt(ox + W / 2, oy + H / 2)
   if (!land?.sheet || land.look.country) return null
-  const ends = openEnds(w, land, { x: ox + W / 2, y: Math.max(oy, land.top) })
-  if (ox < land.left + ends.left || ox + W > land.right - ends.right) return null
-  if (oy < land.top + ends.top || oy + H > land.bottom - ends.bottom) return null
+  const { left, top, right, bottom, ends } = borderOf(w, land, ox + W / 2, oy)
+  if (ox < left + ends.left || ox + W > right - ends.right) return null
+  if (oy < top + ends.top || oy + H > bottom - ends.bottom) return null
   const [all, ...more] = drawn(land, [ox, oy, W, H])
   return !more.length && all?.[2] === W && all[3] === H ? land : null
 }

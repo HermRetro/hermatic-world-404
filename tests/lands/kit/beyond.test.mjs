@@ -18,7 +18,7 @@ const map = Array.from({ length: 20 }, (_, r) => (r < 15 ? ':' : '#').repeat(40)
  * Paints a land with a backdrop, she standing at its left end, and tells what shone and where it was cut.
  * The picture may lie `right` and `down` from there.
  */
-function painted(look, { right = 0, down = 0, rows = map, high = over } = {}) {
+function painted(look, { right = 0, down = 0, rows = map, high = over, neighbour = null } = {}) {
   let clip = []
   const calls = []
   const copies = []
@@ -48,6 +48,7 @@ function painted(look, { right = 0, down = 0, rows = map, high = over } = {}) {
       rooms: [0, 1].map((n) => ({ at: [n, 0], map: rows })),
     }
     const { g } = open(own, { x: 48040, y: high + 15 * 16 })
+    if (neighbour) g.wild.raise(neighbour)
     const view = { ox: 47720 + right, oy: high - 54 + down, W, H }
     beginLights(ctx, [])
     // One of the old road's lamps beside the land and one behind it.
@@ -124,6 +125,17 @@ test('A backdrop may go on past the end of its land, and hides what stands there
   const { calls, lamps } = painted({ beyond: { left: 640 } })
   assert.equal(share(calls, past), 1)
   assert.deepEqual(lamps, [])
+})
+
+test('The woods return in patches at the outer edge of an extended backdrop', () => {
+  // Another land meets the first two rows, with open sky below it.
+  const neighbour = { id: 'hill', at: [46720, over - 288], look: ground, rooms: [{ at: [0, 0], map }] }
+  const { calls, cleared } = painted({ beyond: { left: 640 } }, { right: -400, neighbour })
+  const edge = [47360, over + 56, 328, 160]
+  const between = share(calls, edge)
+  assert.ok(between > 0.05 && between < 0.95, `${between} of the border`)
+  assert.equal(share(cleared, edge), between)
+  assert.equal(share(calls, [47700, over + 56, 200, 160]), 1)
 })
 
 test('With `rock` it is the rock of its edge that goes on, as far as the picture and no farther', () => {
