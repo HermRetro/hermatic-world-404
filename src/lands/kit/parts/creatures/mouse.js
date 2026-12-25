@@ -38,7 +38,8 @@ const crouch = [
   '.KVgggggggggssK.',
   '..KRRKVVVVKRRK..',
 ]
-const poses = [run, reach, sit, nibble, crouch].map((rows) => pose(rows, { foot: 8 }))
+// Two for running, sitting, washing or eating, and ducking.
+export const poses = [run, reach, sit, nibble, crouch].map((rows) => pose(rows, { foot: 8 }))
 const shut = pose(redraw(sit, 3, '.....KKggggKKK..'), { foot: 8 })
 
 const kind = animal('mouse', {
