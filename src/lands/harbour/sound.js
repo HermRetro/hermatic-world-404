@@ -32,7 +32,7 @@ const ropes = [
   [170, 39, -1],
   [218, 11, 4],
   [226, 33, 2],
-  [236, 51, 0],
+  [236, 51, -4],
 ]
 export const heard = [
   ...ropes.flatMap(([col, row, root]) =>
