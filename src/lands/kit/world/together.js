@@ -1,6 +1,7 @@
 import { fits, sense, shiftX, shiftY } from '../body.js'
 import { aboard, free, isLoad } from './aboard.js'
-import { apart, herSpan, over, rock, spanOf } from './outlines.js'
+import { apart, herSpan, over, rock, spanOf, within } from './outlines.js'
+import { cut } from '../parts/pieces/frame.js'
 
 // Things that move together: all of them take the step, or none does. What rests on them, hangs in
 // them or lies in them comes along, and nobody and nothing is ever pressed against anything.
@@ -16,6 +17,13 @@ const stride = 2
 // round again.
 const leap = 96
 const nowhere = [0, 0]
+
+// What belongs to a piece behind a window is only there as far as it can be seen, like the piece itself.
+function shown(it) {
+  const { aboard: piece } = it
+  const span = spanOf(it)
+  return piece?.frame && within(piece, it.x, it.y - 2) ? cut(span, piece.frame) : span
+}
 
 /** Adds `w.could` and `w.place`, and answers what `w.glide` does for several things at once. */
 export function together(w) {
@@ -177,7 +185,8 @@ export function together(w) {
 
   // What a load runs into where it is now, if it did not do so before the move.
   function clash(all, it, way) {
-    const span = spanOf(it)
+    const span = shown(it)
+    if (!span) return null
     const old = it.era === 'then'
     for (let x = span.left; ; x = Math.min(x + 6, span.right - 1)) {
       if (w.plane.filled(x, span.top, span.bottom, old)) return 'rock'

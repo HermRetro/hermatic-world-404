@@ -78,11 +78,9 @@ export function search(
   const link = (n) => {
     if (self >= 0 && n >= 0) links[self].add(n)
   }
-  const feet = (h) => (h.turned ? h.y : h.y - 1)
-  // Whole pixels. Rounded up, a place in the water could lie in the square she has just come from, and she would
-  // never get any further.
-  const whole = (kind, v, square) =>
-    kind === swim && square(Math.round(v)) > square(v) ? Math.floor(v) : Math.round(v)
+  // Whole pixels. Rounded up, a place in the water or on a rope could lie in the square she has just come from,
+  // and she would never get any further.
+  const whole = (v, square) => (square(Math.round(v)) > square(v) ? Math.floor(v) : Math.round(v))
 
   // A leap into the open sky over the land comes down again.
   function leave(h) {
@@ -93,9 +91,10 @@ export function search(
 
   /** Notes a place, new or not, and that there is a way to it from where she set out. */
   function meet(kind, h) {
-    const s = h.turned ? -1 : 1
+    // Her hands say in which square she hangs, her feet everywhere else.
+    const up = kind === hang ? (h.turned ? -palms : palms) : h.turned ? 0 : 1
     // The body stands on whole pixels, so its square is the one that the rounded place lies in.
-    const i = indexAt(kind === swim ? h.x : Math.round(h.x), kind === hang ? h.y - s * palms : feet(h))
+    const i = indexAt(kind === swim ? h.x : Math.round(h.x), h.y - up)
     if (i < 0) {
       leave(h)
       return { n: -1, known: true }
@@ -114,8 +113,9 @@ export function search(
       i,
       kind,
       turned: !!h.turned,
-      x: whole(kind, h.x, colOf),
-      y: whole(kind, h.y, (y) => rowOf(h.turned ? y : y - 1)),
+      // On a rope she has hold of it by the rounded pixel.
+      x: kind === swim ? whole(h.x, colOf) : Math.round(h.x),
+      y: kind === stand ? Math.round(h.y) : whole(h.y, (y) => rowOf(y - up)),
       low: h.low,
       ...held(kind, h),
     })
