@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/clockwork/index.js'
+import { small } from '../../src/lands/clockwork/parts/small.js'
 
 // What there is to find in the clock, who lives there, and what answers. Columns and rows of the land, as in its
 // plan; a row here is that of a floor.
@@ -327,4 +328,50 @@ test('lying on the warm boiler makes it purr', () => {
   assert.equal(rowOf(h.y), 67)
   run('down', 300)
   assert.ok(thing('boiler').purrs)
+})
+
+test('whatever only wants to be touched answers with a movement, a sound or both, and does not get lost', (t) => {
+  // Drawings that are made once want a canvas; here it only has to take what is painted on it.
+  const none = new Proxy({}, { get: () => () => {}, set: () => true })
+  const original = globalThis.OffscreenCanvas
+  globalThis.OffscreenCanvas = /** @type {any} */ (
+    class {
+      getContext = () => none
+    }
+  )
+  t.after(() => (globalThis.OffscreenCanvas = original))
+  const { w, land, run } = start(20, 36)
+  run('', 5)
+  const { kind } = small({})
+  const little = land.things.filter((it) => it.kind === kind && it.word && it.era !== 'then')
+  assert.ok(little.length > 40, little.length + ' of them')
+  // Notes down what is drawn, and where.
+  const drawing = (it) => {
+    const said = []
+    const note = (...what) => said.push(what.join())
+    const ctx = new Proxy({}, { get: () => note, set: () => true })
+    const b = { ctx, d: note, disk: note, line: note }
+    it.kind.paint(it, b, w, 0)
+    return said.join('|')
+  }
+  for (const it of little) {
+    kind.start(it, w)
+    const from = it.x
+    const heard = []
+    const { noise, play } = w
+    w.noise = (name) => heard.push(name)
+    w.play = (...what) => heard.push(what[1])
+    const seen = new Set()
+    assert.equal(kind.use(it, w, w.hero), 'operate')
+    const began = w.time
+    for (let n = 1; n < 120; n++) {
+      w.time = began + n / 15
+      kind.step(it, w, 1 / 15)
+      if (it.draw) seen.add(drawing(it))
+    }
+    w.time = began
+    Object.assign(w, { noise, play })
+    assert.ok(heard.length || seen.size > 1, it.name + ' answers')
+    assert.ok(Math.abs(it.x - from) <= 60, it.name + ' is still there')
+  }
 })
