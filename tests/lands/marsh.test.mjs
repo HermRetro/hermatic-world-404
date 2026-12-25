@@ -4,6 +4,7 @@ import { open } from '../helpers/land.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { load } from '../../tools/lands/read.mjs'
 import { faults } from '../../tools/lands/whole.mjs'
+import ways from './ways/marsh.js'
 import { climb, ledge, solid, veil, water } from '../../src/lands/kit/tiles.js'
 
 const marsh = await load('marsh')
@@ -53,7 +54,7 @@ for (const [from, gear] of [
   ['right', ['handheld', 'cable', 'umbrella']],
 ])
   test(`From the ${from} with ${gear.length ? 'every' : 'no'} tool she gets everywhere, and out again`, () => {
-    const result = explore(marsh.def, { from, gear })
+    const result = explore(marsh.def, { from, gear, deeds: ways })
     assert.equal(result.lost.length, 0)
     assert.deepEqual(strange(result), [])
     const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
