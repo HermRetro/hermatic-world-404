@@ -29,7 +29,7 @@ export const papers = {
   // Reading Room, by the moon frame after road/home-deadair
   moon: {
     title: 'On the way down',
-    text: 'It is only falling if you are in a hurry. I had time to finish my chapter.',
+    text: 'Finished my chapter on the way down. Still waiting for my slippers.',
     shows: 'A woman reading in an armchair. Her slippers are coming down a little way above her.',
   },
 }
