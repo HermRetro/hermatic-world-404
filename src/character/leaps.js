@@ -59,7 +59,7 @@ export function pushing(risen) {
 /** Down again: her knees give by `dip` and her hands come out to her sides. */
 export function landed(pose, dip) {
   if (dip <= 0) return pose
-  const low = sunk(pose, Math.min(dip, 6))
+  const low = sunk(pose, Math.min(dip, 5))
   low.crownAt = [
     low.crownAt[0] - (dip > 2 ? 1 : 0),
     low.crownAt[1] + (dip > 3 ? 1 : 0) + (dip > 5 ? 1 : 0),

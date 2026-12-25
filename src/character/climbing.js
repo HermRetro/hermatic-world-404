@@ -5,7 +5,9 @@ import { arm, clamp, leg, mix, R } from './limbs.js'
 /** So far she comes while each hand holds on once. */
 export const pull = 32
 const rope = 12
-const beside = 7
+// Her body leans a little away from it, so that her hands are seen on it, and her head farther.
+const beside = 6
+const back = 9
 
 // One hand holds and comes down past her while the other goes up again.
 const gripAt = (u) => {
@@ -22,10 +24,10 @@ export function climbing(u) {
   const shoulder = 24 + surge
   const reach = ({ row, on }, from, behind) => {
     const y = clamp(R(row), shoulder - 6, shoulder + 5)
-    return arm([Math.max(from, rope + 1), shoulder], [rope + (on ? 0 : 1), y], 'palm', behind)
+    return arm([from, shoulder], [rope + (on ? 0 : 1), y], 'palm', behind)
   }
   return {
-    crownAt: [beside + R(tuck * 0.6), surge],
+    crownAt: [back, surge],
     chest: [beside, surge],
     face: 'up',
     arms: [reach(far, 16, true), reach(near, 14, false)],
