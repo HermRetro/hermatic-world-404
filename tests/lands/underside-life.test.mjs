@@ -129,6 +129,19 @@ test('The swimmer needs a key; wound up she takes the ducks through, and they st
   assert.ok(later.land.things.find((it) => it.skins && it.met !== undefined).met)
 })
 
+test('On her knees she gets through the low place behind the ground, both ways', () => {
+  const game = at(55, 5)
+  assert.ok(
+    game.run('right+down', 600, () => game.h.x > x(66)),
+    'stopped at ' + (game.h.x - left) / 16,
+  )
+  game.run('', 60)
+  assert.ok(
+    game.run('left+down', 600, () => game.h.x < x(56)),
+    'stopped at ' + (game.h.x - left) / 16,
+  )
+})
+
 test('Ren gets his mug back, and it is not in the pond any more', () => {
   const game = at(51, 5)
   const { h, w } = game
@@ -277,7 +290,7 @@ const touches = {
     ['plant', 32, 14],
   ],
   'The Hanging Wood': [
-    ['cave-stones', 54, 5],
+    ['cave-stones', 61, 5],
     ['pebbles', 75, 5],
     ['chair-below', 69, 5],
     ['pine-58.5', 59, 13, true],
