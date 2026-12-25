@@ -53,6 +53,15 @@ function well({ d, line }, w, h) {
 
 // ---- Number 9
 
+/**
+ * Under the window is where she jumps for the old balcony, and in the air E has to mean her screen. So whatever
+ * answers here does it only while she stands.
+ */
+const fromTheGround = (thing) => ({
+  ...thing,
+  kind: { ...thing.kind, prompt: (it, w) => (w.hero.ground ? thing.kind.prompt(it, w) : null) },
+})
+
 function kitchen({ d, line }, w, h) {
   // A dresser with plates, a table, a stove with something on it.
   slab({ d }, 2, h - 30, 38, 28, wood)
@@ -177,7 +186,7 @@ export const lane = [
   }),
   // The lane
   piece(83, 84, 49, 96, well, today),
-  at(97, 53, window({ who: null, w: 26, h: 30, dx: 8, free: true, era: 'now' })),
+  at(97, 53, fromTheGround(window({ who: null, w: 26, h: 30, dx: 8, free: true, era: 'now' }))),
   piece(106, 116, 50, 80, kitchen, today),
   // The lamp shop
   piece(126, 132, 56, 164, shelves(164, [20, 68, 116, 164], [20, 116]), { out: 2 }),
