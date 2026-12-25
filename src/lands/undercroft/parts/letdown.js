@@ -11,7 +11,7 @@ const kind = {
     it.down = w.meets(it)
     it.end = it.down ? it.homeY : it.homeY - it.h + short
   },
-  rope: (it) => (it.down ? [it.x, it.homeY - it.h, Math.round(it.end)] : null),
+  rope: (it) => (it.down ? [it.x, it.homeY - it.h - (it.over ?? 0), Math.round(it.end)] : null),
   step(it, w, dt) {
     if (!it.down) {
       if (!w.meets(it)) return
@@ -38,7 +38,8 @@ const kind = {
 
 /**
  * A rope that hangs rolled up under its hook until its signals are on; then it falls, and stays. Its square is
- * where it ends, `long` squares below the hook.
- * @param {{ long: number, when: any, id?: string, dx?: number }} options
+ * where it ends, `long` squares below the hook. `over` lets her climb on so many pixels past the hook, where that
+ * is tied to the edge of the floor she wants to get onto.
+ * @param {{ long: number, when: any, over?: number, id?: string, dx?: number }} options
  */
 export const letdown = ({ long, ...more }) => ({ kind, w: 6, h: long * size, free: true, ...more })

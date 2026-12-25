@@ -391,3 +391,35 @@ test('9: Two dry ones do no more than one, and saving in the middle loses nothin
   bring(later, 103, 'wet-1')
   assert.ok(later.more(':300').on('lift'))
 })
+
+// ---- 11. The back stairs
+
+test('11: E while she rises puts her on the balcony, eight times in ten, also with reduced motion', () => {
+  for (const reduced of [false, true]) {
+    let hits = 0
+    for (let late = 1; late <= 23; late += 2.4) {
+      const world = play(98, 56, '', screen)
+      world.w.reduced = reduced
+      world.more('jump:' + Math.round(late) + ' use+jump:120')
+      if (world.h.old && rowOf(world.h.y) === 53) hits++
+    }
+    assert.ok(hits >= 8, hits + ' of 10')
+  }
+})
+
+test('11: Up the old stair into the kitchen, down by the back door, and up again by the cloth', () => {
+  const world = play(98, 56, 'jump:4 use+jump:100', screen)
+  assert.equal(where(world.h), '98,53 then')
+  // Letting go there costs a fall of three squares, no more.
+  world.more(':90')
+  assert.equal(where(world.h), '98,56')
+  world.more('jump:4 use+jump:100 use+right:220 :60')
+  assert.equal(rowOf(world.h.y), 50, where(world.h))
+  assert.ok(!world.h.old && world.on('kitchen'))
+  goTo(world, 109).more('use:1 :160')
+  assert.ok(world.on('back-door'))
+  assert.equal(rowOf(world.h.y), 56, where(world.h))
+  const later = again(world, 110, 56)
+  later.more('jump+up:30 up:160 jump+right:40 :60')
+  assert.equal(rowOf(later.h.y), 50, where(later.h))
+})

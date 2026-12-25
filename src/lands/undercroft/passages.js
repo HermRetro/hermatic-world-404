@@ -54,7 +54,7 @@ const lids = [
   at(89, 22, lid({ sets: 'front-door', wide: 3, below: true })),
   // Only somebody in the kitchen gets at its bolt; then the cloth hangs there for good.
   at(109, 50, lid({ sets: 'back-door' })),
-  at(109, 53, letdown({ id: 'cloth', long: 4, dx: 8, when: 'back-door' })),
+  at(109, 53, letdown({ id: 'cloth', long: 4, over: 32, dx: 8, when: 'back-door' })),
   at(139, 76, lid({ sets: 'trapdoor', wide: 3, below: true })),
 ]
 

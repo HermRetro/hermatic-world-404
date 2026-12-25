@@ -73,7 +73,7 @@ const gap = {
     const { has } = it
     const open = w.meets(it)
     // How high the weight wants to be: nearly nothing for a dry book, and that not for long.
-    const goal = open || has?.what === 'wet-book' ? 1 : has && it.held < tries * 0.6 ? 0.16 : 0
+    const goal = open || has?.what === 'wet-book' ? 1 : has && it.held < tries * 0.7 ? 0.32 : 0
     const before = it.up
     it.up += Math.sign(goal - it.up) * Math.min(Math.abs(goal - it.up), dt * (goal === 1 ? 0.8 : 0.35))
     if (R(before * 12) !== R(it.up * 12)) w.noise('chain', it.x + hangs, it.y - 40, { soft: true })

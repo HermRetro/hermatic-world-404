@@ -1,9 +1,9 @@
 import { at } from '../../kit/place.js'
-import { done } from '../../kit/parts/finds/done.js'
 import { lamp } from '../../kit/parts/lamps/lamp.js'
 import { heightMarks } from '../../kit/parts/notes/heights.js'
 import { decor } from '../../kit/paint/decor.js'
 import { ink } from '../furniture/piece.js'
+import { arrival } from '../parts/arrival.js'
 import { trapFloor } from '../parts/trapfloor.js'
 
 // 10. Left is down. A child has written down which floors of the cupboard hold, when it still stood on its feet.
@@ -59,13 +59,6 @@ function belongings({ d, line }, w, h) {
   for (const u of [-3, 28]) line(colors[3], x + u, y - 2, x + u + (u < 0 ? -2 : 2), y + 20, 2)
 }
 
-// Somebody has found the way in, and the light in the jam jar comes on and stays.
-const visitors = {
-  touch: (it, w, h) => {
-    if (h.ground) done(w, it)
-  },
-}
-
 export const cupboard = [
   holding.map(([col, row]) => at(col, row, trapFloor({ holds: true, dy: -16 }))),
   falling.map(([col, row]) => at(col, row, trapFloor({ dy: -16 }))),
@@ -73,7 +66,8 @@ export const cupboard = [
   // The den. The marks begin where she moved in and stop at nine.
   at(95, 65, { kind: decor({ w: 80, h: 48, paint: belongings }), w: 80, h: 48, dx: 8, free: true }),
   at(98, 65, { kind: decor({ w: 34, h: 12, paint: cushion }), w: 34, h: 12, free: true }),
-  at(97, 65, { kind: visitors, id: 'den', sets: 'den', w: 40, h: 40, free: true, era: 'now' }),
+  // Whoever has found the way in has light there from then on.
+  at(97, 65, arrival({ id: 'den', sets: 'den' })),
   at(96, 63, lamp({ look: 'jar', cord: 5, radius: 60, when: 'den', era: 'now' })),
   at(94, 65, heightMarks({ id: 'wardrobe-marks', from: 6, to: 9 })),
 ]

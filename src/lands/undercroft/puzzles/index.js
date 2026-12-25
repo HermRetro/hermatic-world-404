@@ -1,3 +1,4 @@
+import { backstairs } from './backstairs.js'
 import { below } from './below.js'
 import { cupboard } from './cupboard.js'
 import { hours } from './hour.js'
@@ -20,7 +21,7 @@ export const puzzles = [
   stall,
   round,
   lantern,
- 
+  backstairs,
   cupboard,
   shelf,
   theatre,
