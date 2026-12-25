@@ -209,6 +209,8 @@ export function prober(w, land, gear, views) {
     set(signals)
     const it = again(what)
     const h = body(x, y)
+    // Where she could only have crept she lies down, or she would be pushed out, past a barred door even.
+    h.low = !fits(w, h, x, y)
     const watch = nearTo(h)
     const known = new Set([...signalsOn(), ...always])
     for (let n = 0; n < 6; n++) step(h, idle)
