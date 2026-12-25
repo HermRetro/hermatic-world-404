@@ -9,16 +9,16 @@ import { cols, rows } from './way.js'
 
 // The top storey: arches at both ends, the frame of the bell on the left with two beams to climb, and a hole in
 // the roof and another in the floor where something five by five has gone through. She stands on its row 11.
-const map = [
+export const belfryRows = [
   '=========:::::==========',
   '==....................==',
   '==....................==',
   '==.......r............==',
   '==....................==',
-  '==...----.............==',
-  '........................',
-  '........................',
-  '.....----...............',
+  '==...----.:.:.........==',
+  '..........:.:...........',
+  '..........:.:...........',
+  '.....----.:.:...........',
   '........................',
   '...b..............k.....',
   '=========:::::--------==',
@@ -39,7 +39,7 @@ export const belfry = piece({
   id: 'belfry',
   corner: [26, 13],
   back: 'belfry',
-  map,
+  map: belfryRows,
   things: { r: rafter, b: bell(), k: [crank(), carillon()] },
   draw: chimes,
   ...falls(cols, rows),

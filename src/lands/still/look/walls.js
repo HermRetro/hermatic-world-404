@@ -72,11 +72,11 @@ export function overgrown(wall, rock) {
 const first = 4 + 4 * 16
 
 /** Pale plaster with a dado of boards, at the top of the tower. */
-export function plastered() {
+export function plastered(top = first) {
   const [face, dark, board, gapped, rail] = inks(['#7a5f62', '#6d5359', '#5a4350', '#463344', '#9b7a6c'])
   return {
     tone(x, y, gap) {
-      const v = y - first
+      const v = y - top
       if (v > 8 * 16) {
         if (v < 8 * 16 + 3) return rail
         return mod(x, 11) === 0 || gap < 3 ? gapped : board
@@ -116,11 +116,11 @@ export function papered(tones = plum, top = first, high = 6.5 * 16) {
 }
 
 /** A board with hooks and the outlines of tools that are not there. */
-export function pegged() {
+export function pegged(top = first) {
   const [face, dark, hole, shape, frame] = inks(['#6b5558', '#5e4a52', '#43344a', '#7b6460', '#3a2c40'])
   return {
     tone(x, y, gap) {
-      const v = y - first
+      const v = y - top
       if (gap < 4) return frame
       if (v > 7 * 16) return mod(x, 40) < 2 || mod(v, 24) < 2 ? frame : dark
       if (mod(x, 8) === 4 && mod(v, 8) === 4) return hole

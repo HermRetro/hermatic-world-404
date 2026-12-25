@@ -7,13 +7,13 @@ import { falls } from './times.js'
 
 // The middle storey, cut open like a doll's house. Its door on the left leads to the footbridge while the
 // tower stands. When the workshop below is gone it sinks onto the stump and stays there with its lamps lit.
-const map = [
+export const supperRows = [
   '=========:::::........==',
   '==................----==',
-  '==....................==',
-  '==.....c..............==',
-  '==............--------==',
-  '......................==',
+  '==........:::.........==',
+  '==.....c..:::.........==',
+  '==........:::.--------==',
+  '..........:::.........==',
   '......................==',
   '..................----==',
   '.....s................==',
@@ -24,7 +24,7 @@ export const supper = piece({
   id: 'supper',
   corner: [26, 26],
   back: 'supper',
-  map,
+  map: supperRows,
   things: { c: clock({ lift: 0 }), s: [guests(), sixth()] },
   draw: table,
   ...falls(

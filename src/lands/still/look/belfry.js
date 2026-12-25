@@ -3,6 +3,7 @@ import { emit } from '../../../lighting/lights.js'
 import { broken } from '../tower/times.js'
 import { glowing, shown } from '../parts/clock.js'
 import { dial } from './dial.js'
+import { ringers } from './ringers.js'
 import { cornice, lamp, torn } from './storey.js'
 
 // The top of the tower: eaves, the great dial seen from behind with its works, and below, as long as it is on
@@ -14,6 +15,7 @@ const [ink, iron, brass, light] = ['#2a2440', '#5a3142', '#a8664f', '#ffcc87']
 export function chimes(it, b, w) {
   const [x, y] = [R(it.x) - it.w / 2, R(it.y) - it.h]
   const { t } = it.land.kept
+  ringers(b, x, y, t, w.reduced)
   cornice(b, x, y, it.w)
   works(b, x + 17.5 * 16, y + 5.5 * 16, shown(it.land, w))
   glowing(b, it.land, w, x + 17.5 * 16, y + 5.5 * 16, 34, true)

@@ -1,3 +1,4 @@
+import { workroom } from '../look/workshop.js'
 import { clock } from '../parts/clock.js'
 import { timed } from '../parts/timed.js'
 import { broken } from './times.js'
@@ -6,25 +7,28 @@ import { broken } from './times.js'
 // and gone after it.
 const slab = (id, corner, until, map = ['=====']) => timed({ id, corner, until, map })
 
+export const workshopRows = [
+  '==............-------   ',
+  '==...................   ',
+  '==.c.................   ',
+  '==...............----   ',
+  '==...................   ',
+  '==...................   ',
+  '==............-------   ',
+  '==...................   ',
+  '==...................   ',
+  '==============-------===',
+]
+
 /** The storey between the supper and the stump. Its east wall are the nine stones. */
 const workshop = timed({
   id: 'workshop',
   corner: [26, 36],
   until: broken.workshop,
   back: 'workshop',
+  draw: workroom,
   things: { c: clock({ lift: 0 }) },
-  map: [
-    '==............-------   ',
-    '==...................   ',
-    '==.c.................   ',
-    '==...............----   ',
-    '==...................   ',
-    '==...................   ',
-    '==............-------   ',
-    '==...................   ',
-    '==...................   ',
-    '==============-------===',
-  ],
+  map: workshopRows,
 })
 
 /** The wine door. It fell shut half a second before the beginning, and opens only from inside, for good. */
