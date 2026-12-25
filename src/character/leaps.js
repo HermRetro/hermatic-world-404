@@ -8,13 +8,13 @@ const up = {
   chest: [0, 0],
   tilt: -1,
   arms: [arm([12, 24], [17, 27], 'palm', true), arm([8, 24], [3, 21])],
-  legs: [leg([11, 29], [13, 31], [15, 33], 'toe'), leg([8, 29], [4, 30], [5, 32])],
+  legs: [leg([11, 29], [13, 32], [15, 35], 'down'), leg([8, 29], [3, 29], [4, 31])],
 }
 const top = {
   crownAt: [-1, 0],
   chest: [0, 0],
   arms: [arm([12, 24], [18, 24], 'palm', true), arm([8, 24], [2, 24])],
-  legs: [leg([11, 29], [13, 31], [16, 31], 'back'), leg([8, 29], [4, 30], [5, 32])],
+  legs: [leg([11, 29], [13, 31], [16, 30], 'back'), leg([8, 29], [4, 30], [5, 32])],
 }
 const down = {
   trunk: 'full',
@@ -42,7 +42,7 @@ export function pushing(risen) {
     },
     low,
   )
-  const reach = Math.min(4, R(risen))
+  const reach = Math.min(3, R(risen))
   return {
     ...pose,
     legs: pose.legs.map((one) => {
@@ -59,8 +59,11 @@ export function pushing(risen) {
 /** Down again: her knees give by `dip` and her hands come out to her sides. */
 export function landed(pose, dip) {
   if (dip <= 0) return pose
-  const low = sunk(pose, Math.min(dip, 5))
-  low.crownAt = [low.crownAt[0] - (dip > 2 ? 1 : 0), low.crownAt[1] + (dip > 3 ? 1 : 0)]
+  const low = sunk(pose, Math.min(dip, 6))
+  low.crownAt = [
+    low.crownAt[0] - (dip > 2 ? 1 : 0),
+    low.crownAt[1] + (dip > 3 ? 1 : 0) + (dip > 5 ? 1 : 0),
+  ]
   return low
 }
 /** The arms of somebody who has just come down. */

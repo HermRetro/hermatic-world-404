@@ -1,7 +1,7 @@
 import { size } from '../../tiles.js'
 import { aloud } from '../../text/gained.js'
 import { speck } from '../../paint/raster.js'
-import { rehome } from '../loads/holders.js'
+import { arrive, rehome } from '../loads/holders.js'
 import { lent } from '../loads/lent.js'
 import { tumble } from '../loads/tumble.js'
 import { shining } from './faces.js'
@@ -124,9 +124,7 @@ export const kind = {
     const holder = it.land.state.holders?.get(it)
     if (holder) return restHeld(it, w, holder)
     it.loose += dt
-    const ease = Math.max(0, 1 - dt * 16)
-    it.slipX *= ease
-    it.slipY *= ease
+    arrive(it, dt)
     work(it, w)
     if (it.mode === 'leap') return leap(it, w, dt)
     if (it.trusts && !it.loner && w.ticks % 6 === 0) {

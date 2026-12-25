@@ -16,17 +16,20 @@ const leaving = 16
 const turn = 0.066
 const brake = 0.13
 const fast = 120
+// So long she has to have run before she needs a foot to stop.
+const run = 0.3
 
 export function feet() {
   const way = steps()
   let clock = 0
-  let was = { ground: true, dir: 0, vx: 0, y: 0, against: false }
+  let was = { ground: true, dir: 0, vx: 0, vy: 0, y: 0, against: false }
   let leapt = null
   let down = { at: -1, dip: 0, time: 1 }
   let turned = -1
   let stopped = { at: -1, x: 0 }
   let wall = { at: 0, hard: false }
   let moving = false
+  let running = 0
 
   // How far her knees still give after she has come down.
   function dipNow(still) {
@@ -37,7 +40,7 @@ export function feet() {
 
   return {
     clear(h) {
-      was = { ground: !!h.ground, dir: h.dir, vx: h.vx, y: h.y, against: false }
+      was = { ground: !!h.ground, dir: h.dir, vx: h.vx, vy: h.vy, y: h.y, against: false }
       leapt = null
       down.at = turned = stopped.at = -1
       moving = false
@@ -53,17 +56,23 @@ export function feet() {
       const ground = !!h.ground
       const speed = Math.abs(h.vx)
       if (ground && !was.ground && !h.swimming) {
-        const dip = clamp((h.impact ?? 0) / 95 - 0.6, 0, 6)
+        const dip = clamp(((h.impact ?? 0) - 190) / 45, h.impact > 60 ? 1 : 0, 6)
         down = { at: clock, dip, time: 0.1 + dip * 0.036 }
       }
-      if (!ground && was.ground) leapt = h.vy * s < -150 ? { y: was.y } : null
+      // Jumping again as she comes down she is on the ground between two pictures only.
+      const again = was.vy * s > 0 && h.vy * s < -250
+      if (!ground && (was.ground || again))
+        leapt = h.vy * s < -150 ? { y: was.ground ? was.y : h.y + 4 * s } : null
       if (ground && h.dir !== was.dir && was.dir) {
         turned = clock
         way.rest(h)
       }
       const stops = ground && was.ground && !h.against && h.dir === was.dir && !(h.swimming || h.low)
-      if (stops && Math.abs(was.vx) > fast && speed < fast)
-        stopped = { at: clock, x: R(h.x) + h.dir * 10 }
+      if (stops && Math.abs(was.vx) > fast && speed < fast) {
+        if (running > run) stopped = { at: clock, x: R(h.x) + h.dir * 10 }
+        else down = { at: clock, dip: 1, time: 0.12 }
+      }
+      running = speed > fast && h.dir === was.dir ? running + dt : 0
       if (speed > fast) stopped.at = -1
       const stuck = ground && speed <= 1 && h.against === h.dir
       if (stuck && !was.against) wall = { at: clock, hard: Math.abs(was.vx) > fast }
@@ -71,7 +80,7 @@ export function feet() {
       if (goes) way.go(h, dt, still)
       else if (moving) way.rest(h)
       moving = goes
-      was = { ground, dir: h.dir, vx: h.vx, y: h.y, against: stuck }
+      was = { ground, dir: h.dir, vx: h.vx, vy: h.vy, y: h.y, against: stuck }
     },
     /** The pose, or null where she only stands. */
     pose(w, h, { still, heavy }) {
@@ -88,7 +97,10 @@ export function feet() {
       if (h.against === h.dir && Math.abs(h.vx) <= 1) return { name: 'wall', pose: leaning(still) }
       if (!still && stopped.at >= 0 && clock - stopped.at < brake) {
         const ahead = clamp((stopped.x - R(h.x)) * h.dir, 2, 10)
-        return { name: 'brake', pose: landed(braking(ahead), Math.min(dip, 3)) }
+        return {
+          name: 'brake',
+          pose: landed(braking(ahead, (clock - stopped.at) / brake), Math.min(dip, 3)),
+        }
       }
       if (moving) {
         const now = way.now(w, h)

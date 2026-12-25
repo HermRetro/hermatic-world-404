@@ -2,7 +2,7 @@ import { fits, crouch, stature } from '../body.js'
 import { sense } from '../sense.js'
 import { footOf, shove } from '../boxes.js'
 import { hands } from '../stance.js'
-import { entrust, hand, release, replant, steady, uproot } from '../parts/loads/holders.js'
+import { entrust, hand, release, replant, slideOff, steady, uproot } from '../parts/loads/holders.js'
 import { split } from '../parts/loads/pile.js'
 import { prompts } from '../../words.js'
 
@@ -79,6 +79,7 @@ export function carry(w) {
     if (it === w.carried) letGo(h)
     it.loose = 0
     hand(w, it, spot.x, spot.y)
+    if (!w.reduced) slideOff(it, h.dir)
     w.event = 'drop'
   }
 

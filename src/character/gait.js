@@ -90,9 +90,12 @@ export function striding({ foot, gone, half, vigour, heavy = 0, rise = [0, 0] })
   return lean
 }
 
-/** Out of a run she stops: one foot is set `ahead` cells before her and holds, her body leans back over it. */
-export const braking = (ahead) => ({
-  crownAt: [2, 1],
+/**
+ * Out of a run she stops: one foot is set `ahead` cells before her and holds. Her body leans back over it and
+ * comes after, `u` from 0 to 1.
+ */
+export const braking = (ahead, u = 0) => ({
+  crownAt: [u < 0.6 ? 2 : 0, u < 0.6 ? 1 : 2],
   chest: [1, 1],
   hem: -1,
   arms: [swung([13, 25], -0.9, true), swung([9, 25], 1.2)],

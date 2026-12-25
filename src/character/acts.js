@@ -51,20 +51,18 @@ function laid(pose, { nod, dip, tilt, near, far, arms, face }) {
   }
 }
 
-const lift = (deep, heavy) => [
-  [
-    0,
-    { nod: [-3, 2 * deep], dip: 4 * deep, tilt: -1, near: [-6, 4], far: [-6, 5], arms: 1, face: 'down' },
-  ],
-  [
-    0.2,
-    { nod: [-3, 3 * deep], dip: 5 * deep, tilt: -1, near: [-6, 3], far: [-6, 4], arms: 1, face: 'down' },
-  ],
-  [0.42, { nod: [-1, -1], dip: 1 + deep, near: [-5, 0], far: [-5, 0], arms: 1, face: 'up' }],
-  [0.6, { nod: [0, 0], dip: 1, near: [-4, 4], far: [4, 4], arms: 1, face: 'up' }],
-  [0.74, { nod: [0, 1], dip: 2 + heavy, near: [-5, 4], far: [5, 4], arms: 1, face: 'shut' }],
-  [1, {}],
-]
+// She is at it already in the picture in which it is hers, and up again under it.
+const lift = (deep, heavy) => {
+  const down = { tilt: -1, near: [-6, 4], far: [-6, 5], arms: 1, face: 'down' }
+  return [
+    [0, { ...down, nod: [-2, deep], dip: 3 * deep }],
+    [0.16, { ...down, nod: [-3, 3 * deep], dip: 5 * deep }],
+    [0.42, { nod: [-1, -1], dip: 1 + deep, near: [-5, 0], far: [-5, 0], arms: 1, face: 'up' }],
+    [0.6, { dip: 1, near: [-4, 4], far: [4, 4], arms: 1, face: 'up' }],
+    [0.74, { nod: [0, 1], dip: 2 + heavy, near: [-5, 4], far: [5, 4], arms: 1, face: 'shut' }],
+    [1, {}],
+  ]
+}
 const drop = [
   [0, { nod: [-2, 1], dip: 1, tilt: -2, near: [4, 4], far: [5, 4], arms: 1, face: 'down' }],
   [0.35, { nod: [-3, 2], dip: 3, tilt: -2, near: [5, 3], far: [6, 3], arms: 1, face: 'down' }],
@@ -102,10 +100,9 @@ export function lifting(from, weight = 1) {
       // Caught out of the air it is over her already.
       const before = from[1] < 4 ? from[0] : Math.min(from[0], -8)
       const over = q < 0.5 ? mix(from[0], before, q * 2) : mix(before, on[0], (q - 0.5) * 2)
+      const top = Math.min(on[1] - 5, from[1])
       const high =
-        q < 0.6
-          ? mix(from[1], Math.min(-5, from[1]), 1 - (1 - q / 0.6) ** 2)
-          : mix(Math.min(-5, from[1]), on[1], ((q - 0.6) / 0.4) ** 2)
+        q < 0.6 ? mix(from[1], top, 1 - (1 - q / 0.6) ** 2) : mix(top, on[1], ((q - 0.6) / 0.4) ** 2)
       return { ...now, load: [R(over), R(u < start ? from[1] - (u > start / 2 ? 1 : 0) : high)] }
     },
   }
@@ -117,8 +114,8 @@ export function touching(to) {
   const deep = R(clamp((y - 27) / 2, 0, 5))
   const toes = y < 17 ? 1 : 0
   const far = R(clamp(4 - x, 0, 10))
-  const lean = Math.min(5, R(far * 0.55))
-  const chest = [-R(lean * 0.6), deep - toes]
+  const lean = Math.min(7, R(far * 0.55))
+  const chest = [-R(lean * 0.7), deep - toes]
   const shoulder = [Math.max(x + 1, 8 + chest[0]), 24 + chest[1]]
   const step = lean > 1 ? Math.min(5, lean) : 0
   return {
@@ -131,15 +128,10 @@ export function touching(to) {
       leg(
         [11 + chest[0], 29 + chest[1]],
         [12, 31 + (deep > 1 ? 1 : 0)],
-        [13, 33 - toes],
+        [13, 33],
         toes ? 'toe' : 'flat',
       ),
-      leg(
-        [8 + chest[0], 29 + chest[1]],
-        [R(7 - step), 31 + (deep > 1 ? 1 : 0)],
-        [8 - step, 33 - toes],
-        'flat',
-      ),
+      leg([8 + chest[0], 29 + chest[1]], [R(7 - step), 31 + (deep > 1 ? 1 : 0)], [8 - step, 33], 'flat'),
     ],
   }
 }

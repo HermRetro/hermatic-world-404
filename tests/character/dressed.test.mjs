@@ -2,7 +2,12 @@ import assert from 'node:assert/strict'
 import { test, before, after } from 'node:test'
 import { figure, picture } from '../../src/character/figure.js'
 import { garments } from '../../src/character/wardrobe.js'
-import { climbing, dressed, leaning } from '../../src/character/dressed.js'
+import { dressed } from '../../src/character/dressed.js'
+import { between } from '../../src/character/between.js'
+import { climbing } from '../../src/character/climbing.js'
+import { against, striding } from '../../src/character/gait.js'
+import { aloft } from '../../src/character/leaps.js'
+import { lifting } from '../../src/character/acts.js'
 import * as as from '../../src/character/stances.js'
 import { stances } from '../../src/lands/kit/stance.js'
 import { open } from '../helpers/land.mjs'
@@ -29,22 +34,19 @@ after(() => (globalThis.OffscreenCanvas = original))
 const turns = (count, make) => Array.from({ length: count }, (_, i) => make(i / count))
 const onFeet = {
   stand: [as.stand(), as.stand(1)],
-  walk: turns(12, (u) => as.walking('', u)),
-  climb: turns(12, climbing),
-  lean: turns(12, leaning),
-  carry: [as.holding('carry'), ...turns(12, (u) => as.walking('carry', u))],
+  walk: turns(14, (u) => striding({ foot: 0, gone: Math.round(u * 14), half: 14, vigour: 0 })),
+  lean: [against({})],
   sit: [as.sit(), as.record()],
   crawl: turns(16, as.crawl),
   lie: turns(12, as.lie),
 }
 const inTheAir = {
-  move: ['', 'carry'].flatMap((hold) => [
-    ...Array.from({ length: 8 }, (_, n) => as.moving(hold, 'run', n)),
-    ...['up', 'top', 'fall', 'land'].map((kind) => as.moving(hold, kind)),
-  ]),
+  run: turns(11, (u) => striding({ foot: 1, gone: Math.round(u * 44), half: 44, vigour: 1 })),
+  jump: [-1, 0, 1].map(aloft),
+  climb: turns(12, climbing),
   hang: [as.hang(), as.pump(0.5), as.dangle(), as.glide()],
   swim: [...turns(14, as.tread), ...turns(18, as.stroke), ...turns(10, as.dive)],
-  lift: turns(12, (u) => as.during(as.clipNamed('lift'), u)),
+  lift: turns(12, (u) => lifting([-6, 38]).over(as.stand(), u)),
 }
 
 test('Every garment fits every pose: nothing is cut off, and on her feet she stands on her line', () => {
@@ -97,8 +99,8 @@ test('In lead boots she runs, jumps and dives, and every step between two poses 
       const pose = dressed(one, 'boots')
       assert.equal(pose.arms.length, 2, name + ' ' + n)
       for (const k of [0.3, 0.7]) {
-        assert.ok(figure(as.between(pose, as.stand(), k)), name + ' ' + n)
-        assert.ok(figure(as.between(as.stand(), pose, k)), name + ' ' + n)
+        assert.ok(figure(between(pose, as.stand(), k)), name + ' ' + n)
+        assert.ok(figure(between(as.stand(), pose, k)), name + ' ' + n)
       }
     }
 })

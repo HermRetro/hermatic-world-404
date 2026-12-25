@@ -23,18 +23,16 @@ export const stand = (breath = 0, face = 'open') => ({
 
 // ---- low ----
 
-/** On hands and knees. `u` runs once around for two steps. */
+/** On hands and knees. `u` runs once around for two steps, which are twenty cells of the way. */
 export function crawl(u) {
-  // A knee stays down for a little more than half of the way.
+  // A knee is down for half of the way and stays where it is.
   const step = (v) => {
     const w = ((v % 1) + 1) % 1
-    return w < 0.56
-      ? [1 - (2 * w) / 0.56, 0]
-      : [-1 + (2 * (w - 0.56)) / 0.44, S(((w - 0.56) / 0.44) * Math.PI)]
+    return w < 0.5 ? [1 - 4 * w, 0] : [-1 + 4 * (w - 0.5), S((w - 0.5) * turn)]
   }
   const knee = (v) => {
     const [x, lift] = step(v)
-    return [R(24 - 3 * x), R(34 - 2 * lift)]
+    return [R(22 - 5 * x), R(34 - 2 * lift)]
   }
   const shin = (v) => {
     const [x, y] = knee(v)
@@ -42,7 +40,7 @@ export function crawl(u) {
   }
   const reach = (v, middle, far) => {
     const [x, lift] = step(v)
-    return [R(middle - far * x), R(35 - 2 * lift)]
+    return [R(middle - far * x), R(33 - 2 * lift)]
   }
   const press = S(2 * turn * u) > 0.2 ? 1 : 0
   const sway = R(S(turn * u))
@@ -52,10 +50,10 @@ export function crawl(u) {
     crownAt: [-2, 15],
     low: 4 - press,
     sway,
-    arms: [arm([14, 30], reach(u + 0.5, -2, 4), 'palm', true), arm([20, 29], reach(u, 19, 3), 'palm')],
+    arms: [arm([6, 31], reach(u + 0.5, 1, 5), 'palm', true), arm([18, 30], reach(u, 18, 5), 'palm')],
     legs: [
-      leg([25, 30], knee(u), shin(u), 'back'),
-      leg([25, 29], knee(u + 0.5), shin(u + 0.5), 'back', true),
+      leg([24, 30], knee(u), shin(u), 'back'),
+      leg([24, 29], knee(u + 0.5), shin(u + 0.5), 'back', true),
     ],
   }
 }
@@ -65,7 +63,7 @@ export const duck = () => ({
   chest: [0, 8],
   crownAt: [0, 14],
   low: 2,
-  arms: [arm([15, 32], [20, 35], 'palm', true), arm([8, 32], [-1, 35], 'palm', true)],
+  arms: [arm([15, 32], [20, 33], 'palm', true), arm([8, 32], [-1, 33], 'palm', true)],
   legs: [leg([12, 32], [15, 32], [14, 33]), leg([8, 32], [5, 32], [6, 33])],
 })
 
@@ -77,7 +75,7 @@ export const lie = (u = 0, face = 'open', slip = 0) => ({
   low: 3,
   face,
   slip,
-  arms: [arm([12, 33], [-3, 35], 'palm', true), arm([15, 33], [4, 35], 'palm')],
+  arms: [arm([12, 33], [-3, 33], 'palm', true), arm([15, 33], [4, 33], 'palm')],
   legs: [
     leg([22, 34], [28, 34], [31, 34 - 5 * Math.max(0, S(turn * u))], 'back'),
     leg([22, 34], [28, 34], [31, 34 - 5 * Math.max(0, -S(turn * u))], 'back'),
@@ -95,7 +93,7 @@ export const sit = ({ breath = 0, face = 'open', slip = 1, tap = 0, tilt = 0 } =
   face,
   slip,
   tilt,
-  arms: [arm([15, 29], [22, 35], 'palm', true), lap(0, 0)],
+  arms: [arm([15, 29], [22, 33], 'palm', true), lap(0, 0)],
   legs: [leg([9, 33], [4, 33], [-2 - tap, 33], 'ahead'), leg([9, 34], [4, 34], [1, 34], 'ahead', true)],
 })
 
@@ -112,7 +110,7 @@ export const dangle = ({ breath = 0, face = 'open', slip = 1, swing = 0 } = {}) 
   chest: [3, 8],
   face,
   slip,
-  arms: [arm([15, 29], [22, 35], 'palm', true), lap(0, 0)],
+  arms: [arm([15, 29], [22, 33], 'palm', true), lap(0, 0)],
   legs: [
     leg([9, 34], [4, 34], [4 + swing, 36], 'down', true),
     leg([9, 34], [0, 34], [0 - swing, 36], 'down', true),
