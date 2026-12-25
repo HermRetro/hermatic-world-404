@@ -10,7 +10,7 @@ import { preview } from '../trails/design.js'
 import { hollow, chamber } from '../trails/regions/lantern-hollow.js'
 import { roomName } from '../interiors/visit.js'
 import { $, all, motion } from './elements.js'
-import { newGame, advance, action, respawn, step, nearbyAccess } from '../game/index.js'
+import { newGame, advance, action, pads, respawn, step } from '../game/index.js'
 import { regions, totalCoins } from '../trails/atlas.js'
 import { landNamed } from '../lands/places.js'
 import { controls } from './controls.js'
@@ -167,9 +167,9 @@ function update() {
   scene.classList.toggle('expedition', !!game.away || use === 'Voyage')
   button.hidden = !use
   if (use && button.textContent !== use) button.textContent = use
-  $('.climb').hidden = game.away
-    ? game.away.zone.id !== 'drowned'
-    : !!game.room || !nearbyAccess(h) || !h.ground?.ascent
+  const { up, down } = pads(game)
+  $('.climb').hidden = !up
+  scene.classList.toggle('stoops', down)
   const night = $('#night')
   const title = scene.classList.contains('night') ? 'Sunset' : 'Moonlight'
   if (night.title !== title) {

@@ -33,7 +33,7 @@ const seesawKind = {
     }
     const ridden = h.ground === it
     if (ridden) {
-      weigh(h, 1 + (w.carried?.weight ?? 0))
+      weigh(h, h.weight())
       if (!it.ridden) it.blow += armOf(it, h) * h.impact
     }
     it.ridden = ridden

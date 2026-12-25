@@ -92,6 +92,7 @@ export function carry(w) {
 
     /** Puts a thing on her head, whether it stood somewhere or came flying. */
     lift(it) {
+      if (w.carried) return 'locked'
       const h = w.hero
       const at = { x: it.x, y: it.y }
       const boxes = w.boxes
@@ -109,11 +110,17 @@ export function carry(w) {
       w.gear.tools.stick.plant(h)
       from = { ...at, turned: !!it.turned, holder: release(w, it) }
       h.carry = true
+      w.lifted.add(it)
       follow(h)
       steady(it)
       it.slipX = it.slipY = 0
       w.event = 'lift'
       return 'lift'
+    },
+
+    /** Sets it down where she is, before she goes where it cannot come along. */
+    lay(h) {
+      if (w.carried) setDown(h, 0)
     },
 
     press(h, input) {
@@ -142,8 +149,11 @@ export function carry(w) {
       return true
     },
 
+    full: () => !!w.carried,
+
     prompt(h) {
       if (!w.carried || h.ride) return null
+      if (h.downFor > 0) return 'Set down'
       return !h.swimming && (Math.abs(h.vx) > running || !h.ground) ? 'Throw' : 'Set down'
     },
 
@@ -151,8 +161,10 @@ export function carry(w) {
     forces(h, input, dt) {
       const it = w.carried
       if (!it || !h.swimming) return
-      if (it.kind.floats) h.vy -= sense(h) * 900 * Math.min(1, it.weight) * dt * (h.vy > 0 ? 1 : 0)
-      else if (it.weight > 1) h.vy = Math.min(150, h.vy + sense(h) * 1250 * dt)
+      const s = sense(it)
+      const diving = h.vy * s
+      if (it.kind.floats) h.vy -= s * 900 * Math.min(1, it.weight) * dt * (diving > 0 ? 1 : 0)
+      else if (it.weight > 1) h.vy = s * Math.min(150, diving + 1250 * dt)
     },
 
     after(h) {

@@ -2,6 +2,7 @@ import { clamp, ease } from '@hermretro/hermatic-engine/core/math'
 import { pose } from '../character/poses.js'
 import { figure, picture, ground, middle } from '../character/figure.js'
 import * as as from '../character/stances.js'
+import { climbing, dressed, leaning } from '../character/dressed.js'
 import { firm, fits, sense, stature } from './kit/body.js'
 import { portraits } from './portrait.js'
 
@@ -103,6 +104,7 @@ export function stances() {
 
   function carrying(w, h) {
     if (w?.carried) return 'carry'
+    if (h.holds) return h.holds
     if (h.looking) return 'look'
     if (w?.paper) return 'read'
     if (w?.gear.tools.stick.lit) return 'stick'
@@ -135,6 +137,7 @@ export function stances() {
   }
 
   function low(w, h, still) {
+    if (h.sliding) return down(h, still)
     if (Math.abs(h.vx) > 1) return { name: 'crawl', pose: as.crawl(still ? 0 : cycle(34, 16)) }
     if (!(h.sit > 0.16)) {
       const under = !fits(w, h, R(h.x), R(h.y), stature)
@@ -149,6 +152,12 @@ export function stances() {
     if (atEdge(w, h))
       return { name: 'dangle', pose: as.dangle({ ...idle, swing: still ? 0 : R(1.6 * S(clock * 2.4)) }) }
     return { name: 'sit', pose: as.sit(idle) }
+  }
+
+  // On her seat, feet first, down whatever is too steep or too smooth.
+  const down = (h, still) => {
+    const wind = still ? 0 : Math.min(3, R(Math.hypot(h.vx, h.vy) / 110))
+    return { name: 'slide', pose: { ...as.sit({ slip: 0, breath: 0 }), sway: wind } }
   }
 
   // Nothing before her feet: then her legs hang over the edge.
@@ -270,6 +279,7 @@ export function stances() {
     if (h.hold) return held(w, h, still)
     if (h.swimming) return afloat(w, h, still)
     if (h.low) return low(w, h, still)
+    if (h.sliding && h.ground && Math.abs(h.vx) > 40) return down(h, still)
     if (h.climbing) return { ...plain, at: onRails }
     const hold = carrying(w, h)
     const moving = Math.abs(h.vx) > 6 || !h.ground
@@ -297,6 +307,21 @@ export function stances() {
     const breath = still || S(clock * 2.7) < 0.3 ? 0 : 1
     const blink = !still && hold !== 'read' && clock % 3.7 > 3.56
     return { name: 'holding', pose: as.holding(hold, breath, blink ? 'shut' : undefined) }
+  }
+
+  // Under a cloak or a coat her finished pictures give way to a pose of the same kind.
+  function clothed(next, h, { time, still }) {
+    if (!h.wears) return next
+    const pose = next.pose ?? poseLike(next.name, h, time, still)
+    return { ...next, pose: dressed(pose, h.wears) }
+  }
+  const twelfth = (u) => Math.floor((u - Math.floor(u)) * 12) / 12
+  function poseLike(name, h, time, still) {
+    if (h.climbing || name === 'climb') return climbing(twelfth(-(h.hold?.travel ?? h.y) / 72))
+    if (name === 'push') return leaning(still ? 0.4 : twelfth(clock * 2))
+    if (Math.abs(h.vx) > 1 || !h.ground || h.landing > 0.001) return as.moving('', ...gait(h, time))
+    const breath = still || S(clock * 2.7) < 0.3 ? 0 : 1
+    return as.stand(breath, !still && clock % 3.7 > 3.56 ? 'shut' : 'open')
   }
 
   // From the drawing she was in to the one she should be in.
@@ -370,7 +395,7 @@ export function stances() {
       return frame.image ?? drawn(frame.pose)
     }
     follow(h, dt, still)
-    const next = pass(choose(g, h, base, event, now), still)
+    const next = pass(clothed(choose(g, h, base, event, now), h, now), still)
     shape = next.pose ?? null
     const at = next.pose ? placesOf(next.pose) : next.at
     const frame = {

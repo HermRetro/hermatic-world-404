@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../../helpers/land.mjs'
+import { crate } from '../../../src/lands/kit/parts/loads/crate.js'
+import { stone } from '../../../src/lands/kit/parts/loads/stone.js'
+import { swing } from '../../../src/lands/kit/parts/movers/swing.js'
+import { gust } from '../../../src/lands/kit/parts/winds.js'
+import body from '../benches/body.js'
 import ground from '../benches/ground.js'
 
 const left = ground.at[0]
@@ -71,4 +76,463 @@ test('Sitting still makes the world forget her', () => {
   run('', 60)
   assert.equal(w.quiet, 0)
   assert.equal(h.low, false)
+})
+
+const spot = (col, row) => ({ x: body.at[0] + col * 16, y: body.at[1] + row * 16 })
+
+// The bench with her in the air at a place.
+function drop(col, row) {
+  const game = open(body, spot(col, 16))
+  Object.assign(game.h, { ...spot(col, row), ground: null, vy: 0 })
+  return game
+}
+
+// Plays on and tells how often she lost the floor and how far she was from it at most.
+function follow(game, it, keys, ticks, until) {
+  const { w, h, run } = game
+  let [air, off] = [0, 0]
+  run(keys, ticks, () => {
+    if (h.ground !== it) air++
+    else off = Math.max(off, Math.abs(h.y - it.kind.floor(it, Math.round(h.x), w)))
+    return until?.()
+  })
+  return { air, off }
+}
+
+test('She walks out to the end of a bough while it bends under her', () => {
+  const game = drop(4, 8)
+  const { h, run, thing } = game
+  const bough = thing('bough')
+  run('', 60)
+  assert.ok(h.ground === bough)
+  const { air, off } = follow(game, bough, 'right', 300, () => h.x > spot(21.5, 0).x)
+  assert.equal(air, 0)
+  assert.ok(off <= 1, String(off))
+  assert.ok(bough.sunk > 20, String(bough.sunk))
+})
+
+test('A bough at full bend springs back and takes her along, or lets her go where it is faster', () => {
+  const game = drop(4, 8)
+  const { h, run, thing } = game
+  const bough = thing('bough')
+  run('right', 300, () => h.x > spot(21, 0).x)
+  bough.extra = 2
+  run('', 120)
+  assert.equal(bough.sunk, 96)
+  assert.ok(h.ground === bough)
+  bough.extra = 0
+  let through = 0
+  run('', 120, () => {
+    const gap = bough.kind.floor(bough, Math.round(h.x)) - h.y
+    if (gap < -1) through++
+    return false
+  })
+  assert.equal(through, 0)
+  assert.ok(h.ground === bough)
+})
+
+for (const [keys, id] of [
+  ['right', 'level'],
+  ['right+up', 'up'],
+  ['right+down', 'down'],
+]) {
+  test('Where five strokes cross, ' + keys + ' takes her along ' + id, () => {
+    const { h, run, thing } = drop(47.6, 10)
+    h.ground = thing('level')
+    run('', 20)
+    assert.ok(h.ground === thing('level'), h.ground?.name)
+    run('right', 60, () => h.x > spot(49.5, 0).x - 14)
+    run(keys, 90, () => h.x > spot(49.5, 0).x + 30)
+    assert.ok(h.ground === thing(id), h.ground?.name)
+  })
+}
+
+test('Every stroke keeps her past the crossing when she only walks on', () => {
+  for (const id of ['up', 'down', 'half', 'fall']) {
+    const game = drop(43, 15)
+    const { h, run, thing } = game
+    const stroke = thing(id)
+    const x = spot(49.5, 0).x - 30
+    Object.assign(h, { x, y: Math.round(stroke.kind.floor(stroke, x)), ground: stroke, vy: 0 })
+    run('', 3)
+    assert.ok(h.ground === stroke, id + ' ' + h.ground?.name)
+    const { air, off } = follow(game, stroke, 'right', 90, () => h.x > x + 60)
+    assert.equal(air, 0, id)
+    assert.ok(off <= 1, id + ' ' + off)
+  }
+})
+
+test('A breathing belly carries her while she sits on it', () => {
+  const game = drop(71.5, 11)
+  const { h, run, thing } = game
+  const belly = thing('belly')
+  run('', 60)
+  assert.ok(h.ground === belly)
+  const { air, off } = follow(game, belly, 'down', 1100)
+  assert.equal(air, 0)
+  assert.ok(off <= 1, String(off))
+  assert.ok(h.low && h.sit > 5)
+})
+
+test('A leaf turns over with her on its underside', () => {
+  const { h, run, thing } = drop(90.5, 11)
+  const leaf = thing('leaf')
+  h.turned = true
+  run('', 90)
+  assert.ok(h.ground === leaf, String(h.y - leaf.y))
+  run('right', 20)
+  assert.ok(h.ground === leaf)
+  leaf.going = true
+  run('', 160)
+  assert.equal(h.turned, false)
+  assert.ok(h.ground === leaf)
+  leaf.going = true
+  run('', 160)
+  assert.equal(h.turned, true)
+  assert.ok(h.ground === leaf)
+})
+
+test('A tap of Down lets her fall through a belly', () => {
+  const { h, run, thing } = drop(71.5, 11)
+  const belly = thing('belly')
+  run('', 60)
+  run('down', 6)
+  run('', 2)
+  assert.ok(h.ground !== belly)
+  run('', 60)
+  assert.equal(h.ground.kind, 'ground')
+})
+
+test('Too steep a floor carries her down, and she cannot walk up it', () => {
+  const { h, run } = drop(100.5, 8)
+  run('', 60)
+  assert.equal(h.sliding, true)
+  const y = h.y
+  run('', 90)
+  assert.ok(h.y > y + 40, String(h.y - y))
+  run('', 60)
+  assert.equal(h.sliding, false)
+  const low = h.y
+  run('left', 160)
+  assert.ok(h.y > low - 40, String(low - h.y))
+})
+
+test('Glass carries her off its slope without a key', () => {
+  const { h, run } = drop(166, 6)
+  run('', 40)
+  let still = 0
+  run('', 40, () => {
+    if (!h.ground || !h.sliding) still++
+    return false
+  })
+  assert.equal(still, 0)
+  run('', 80)
+  assert.ok(h.x > spot(175, 0).x, String((h.x - body.at[0]) / 16))
+})
+
+test('A stroke with a slip carries her while she holds Down', () => {
+  const { h, run, thing } = drop(47, 10)
+  const stroke = thing('up')
+  Object.assign(h, { x: stroke.x + 30, ground: stroke })
+  h.y = Math.round(stroke.kind.floor(stroke, h.x))
+  run('', 20)
+  assert.equal(h.sliding, false)
+  const { x } = h
+  run('down', 30)
+  assert.equal(h.sliding, true)
+  assert.ok(h.x < x - 20, String(h.x - x))
+})
+
+test('Boards: a tap lets her through, holding sits, a direction crawls, Down and Jump at once', () => {
+  const fresh = () => {
+    const game = drop(116, 11)
+    game.run('', 30)
+    assert.equal(game.h.ground.kind, 'boards')
+    return game
+  }
+  let { h, run } = fresh()
+  run('down', 10)
+  assert.ok(h.ground)
+  run('', 2)
+  assert.equal(h.ground, null)
+  ;({ h, run } = fresh())
+  run('down', 60)
+  assert.ok(h.ground && h.sit > 0.2)
+  run('', 10)
+  assert.ok(h.ground, 'stands up again on the boards')
+  run('down', 4)
+  run('down+right', 30)
+  assert.ok(h.ground && h.low && h.vx > 0, 'crawls')
+  run('', 4)
+  assert.ok(h.ground)
+  ;({ h, run } = fresh())
+  run('down', 2)
+  run('down+jump', 2)
+  assert.equal(h.ground, null)
+  assert.ok(h.vy > 0)
+})
+
+test('Two joined blocks are told once of a landing and once of a knock', () => {
+  const { h, run, thing } = drop(125.5, 8)
+  const block = thing('block')
+  h.x = block.x
+  run('', 60)
+  assert.ok(h.ground === block)
+  run('', 60)
+  assert.equal(block.landings.length, 1)
+  Object.assign(h, { x: block.x, y: spot(0, 15.5).y, ground: null, vy: -300 })
+  run('jump', 40)
+  assert.equal(block.knocks.length, 1)
+  assert.ok(block.knocks[0] > 100)
+})
+
+test('Her feet are heard where a land listens, and not when she crawls', () => {
+  const heard = []
+  const { w, run } = drop(120, 16)
+  const { call } = w
+  w.call = (name, ...more) => (heard.push(name), call(name, ...more))
+  run('', 60)
+  assert.deepEqual(heard, [])
+  run('right', 120)
+  const steps = heard.filter((name) => name === 'step').length
+  assert.ok(steps >= 3 && steps <= 5, String(steps))
+  heard.length = 0
+  run('down+left', 120)
+  assert.deepEqual(heard, [])
+  run('', 10)
+  run('right+jump', 100)
+  assert.equal(heard.filter((name) => name === 'land').length, 1)
+})
+
+test('A vine that begins to grow where she stands can be climbed, and takes her with it', () => {
+  const { h, run, thing } = drop(131.5, 15)
+  const vine = thing('vine')
+  h.x = vine.x
+  run('', 20)
+  run('up', 10)
+  assert.equal(h.hold ?? null, null)
+  vine.grows = true
+  run('', 100)
+  run('up', 60)
+  assert.equal(h.hold?.thing === vine, true)
+  assert.ok(h.y < vine.y - 40)
+  const { y } = h
+  vine.walks = true
+  const { x } = h
+  run('', 120)
+  assert.ok(Math.abs(h.x - x - 30) <= 2, String(h.x - x))
+  assert.ok(Math.abs(h.y - y) <= 1)
+  run('up', 200)
+  assert.ok(h.y >= vine.y - vine.long - 2)
+  run('right+jump', 5)
+  assert.equal(h.hold, null)
+})
+
+test('A jump from below carries her up through a floor and onto it', () => {
+  const { h, run } = drop(49.5, 13)
+  h.vy = -300
+  run('jump', 80, () => h.ground)
+  assert.ok(h.ground?.kind.floor, h.ground?.name)
+})
+
+// The bench's right half with a load on her head, standing at a thing.
+function loadedAt(id, more = 0, load = crate()) {
+  const game = drop(110, 16)
+  const { h, w, run, thing } = game
+  const it = thing(id)
+  const box = w.add(game.land, { ...load, x: h.x + 16, y: h.y })
+  run('', 20)
+  run('use', 2)
+  assert.ok(w.carried === box)
+  Object.assign(h, { x: it.x + more, dir: 1 })
+  run('', 10)
+  return { ...game, box, it }
+}
+
+test('A lever answers with a load on her head, and Down with E lays the load down', () => {
+  const { w, land, run, box } = loadedAt('lever')
+  assert.equal(w.target(w.hero).label, 'Pull')
+  run('use', 4)
+  assert.ok(w.carried === box)
+  assert.equal(w.on(land, 'pulled'), true)
+  run('down+use', 4)
+  assert.equal(w.carried, null)
+  assert.equal(w.on(land, 'pulled'), true)
+})
+
+test('A niche that takes the load comes before the lever beside it', () => {
+  const { w, land, run, thing, box, it } = loadedAt('niche', -20)
+  const lever = thing('lever')
+  lever.homeX = lever.x = it.x - 20
+  assert.ok(w.target(w.hero).it === it)
+  run('use', 4)
+  assert.ok(it.has === box)
+  assert.equal(w.on(land, 'pulled'), false)
+})
+
+test('With a load on her head she lifts nothing more and takes no rope that needs both hands', () => {
+  const { w, h, land, run, box } = loadedAt('crate', -14, stone())
+  assert.equal(w.target(h)?.it.name, undefined)
+  assert.equal(w.gear.tools.carry.lift(land.things.find((it) => it.name === 'other')), 'locked')
+  w.add(land, { ...swing({ long: 60 }), x: h.x, y: h.y - 100 })
+  run('', 4)
+  assert.equal(w.target(h)?.it.name, undefined)
+  assert.ok(w.carried === box)
+})
+
+test('A burning stick can be planted right beside a crate', () => {
+  for (const gap of [14, 17, 20]) {
+    const { w, h, land, run } = drop(110, 16)
+    const box = w.add(land, { ...crate(), x: h.x + gap, y: spot(0, 16).y })
+    run('', 20)
+    w.gear.tools.stick.take(12)
+    run('', 2)
+    assert.equal(w.target(h).label, 'Lift')
+    run('down+use', 1)
+    assert.equal(w.gear.tools.stick.lit, false)
+    assert.equal(w.carried, null)
+    run('', 60)
+    const flame = w.awake.find((it) => it.left > 0)
+    assert.ok(flame.x + 2 <= box.x - box.w / 2, gap + ': ' + (box.x - flame.x))
+    assert.ok(Math.abs(flame.y - box.y) <= 1)
+  }
+})
+
+test('E at a lever never opens the handheld, however long it is held', () => {
+  const { w, h, land, run, thing } = drop(134, 16)
+  w.gear.give('handheld')
+  h.x = thing('lever').x
+  run('', 10)
+  run('use', 90)
+  assert.equal(w.on(land, 'pulled'), true)
+  assert.ok(!h.looking)
+  // Still held where nothing is in reach: she has to let go of it once.
+  h.x -= 120
+  for (let n = 0; n < 60; n++) run('', 0)
+  assert.ok(!h.looking)
+  run('', 2)
+  run('use', 60)
+  assert.equal(h.looking, true)
+})
+
+test('She weighs one, more with a load, and little under a canopy in moving air', () => {
+  const { w, h, land, run } = drop(110, 16)
+  run('', 10)
+  assert.equal(h.weight(), 1)
+  w.add(land, { ...stone(), x: h.x + 14, y: h.y })
+  run('', 10)
+  run('use', 4)
+  assert.equal(h.weight(), 1 + w.carried.weight)
+  w.carried.turned = true
+  assert.equal(h.weight(), 0)
+  w.carried.turned = false
+  run('down+use', 4)
+  run('', 10)
+  w.gear.give('umbrella')
+  run('up', 60)
+  assert.equal(h.weight(), 1)
+  w.add(land, { ...gust({ w: 300, h: 200, speed: 120 }), x: h.x, y: h.y })
+  run('up', 200)
+  assert.equal(h.weight(), 0.25)
+  assert.deepEqual(Object.keys(h).includes('weight'), false)
+})
+
+test('A thing that hangs her from itself says how much of her it bears', () => {
+  const { h, run } = drop(110, 14)
+  run('', 2)
+  h.hold = { kind: 'balloon', weight: 0, step: () => {} }
+  assert.equal(h.weight(), 0)
+})
+
+test('She is wound back onto a stroke that promises to stay, and not onto a bough', () => {
+  for (const [id, back] of [
+    ['level', true],
+    ['bough', false],
+  ]) {
+    const { w, h, run, thing } = drop(4, 15)
+    const it = thing(id)
+    run('', 60)
+    Object.assign(h, { x: it.x - 20, y: it.kind.floor(it, it.x - 20) - 2, ground: null, vy: 0 })
+    run('', 60)
+    assert.ok(h.ground === it)
+    run('right', 30)
+    Object.assign(h, { x: h.x + 60, y: h.y - 60, ground: null })
+    run('', 4)
+    w.hurt(h)
+    run('', 200)
+    assert.equal(h.ground === it, back, id)
+  }
+})
+
+test('What a land puts on her comes off at its border', () => {
+  const { g, h, run } = drop(110, 16)
+  h.wears = 'coat'
+  h.holds = 'stick'
+  run('right', 60)
+  assert.equal(h.wears, 'coat')
+  h.y = body.at[1] - 200
+  run('', 2)
+  assert.equal(g.land, null)
+  assert.equal(h.wears, null)
+  assert.equal(h.holds, null)
+})
+
+// A plain board that moves up or down by so much in every step.
+const slab = (more) => ({
+  kind: {
+    floor: (it) => it.y,
+    step: (it) => (it.y = Math.max(it.top, Math.min(it.end, it.y + it.pace))),
+  },
+  w: 64,
+  h: 8,
+  free: true,
+  ...more,
+})
+
+test('She stays on a floor that sinks three pixels a step, and falls after one that sinks five', () => {
+  for (const [pace, stays] of [
+    [3, true],
+    [5, false],
+  ]) {
+    const { w, h, land, run } = drop(110, 6)
+    const it = w.add(land, slab({ x: h.x, y: h.y, top: 0, end: h.y + 120, pace: 0 }))
+    run('', 10)
+    assert.ok(h.ground === it)
+    it.pace = pace
+    let air = 0
+    run('', 24, () => {
+      if (h.ground !== it) air++
+      return false
+    })
+    assert.equal(air === 0, stays, 'at ' + pace)
+  }
+})
+
+test('A floor that rises into a roof goes on without her', () => {
+  const { w, h, land, run } = drop(110, 6)
+  const it = w.add(land, slab({ x: h.x, y: h.y, top: spot(0, 2).y + 10, end: h.y, pace: 0 }))
+  run('', 10)
+  it.pace = -3
+  run('', 60)
+  assert.ok(h.ground !== it)
+  assert.ok(h.y - 34 >= spot(0, 2).y)
+  run('', 200)
+  assert.equal(h.ground.kind, 'ground')
+})
+
+test('Glass that turns coarse holds her', () => {
+  const { h, land, run } = drop(166, 6)
+  run('', 40)
+  assert.ok(h.sliding)
+  const { grip } = land.def
+  land.def.grip = () => 1
+  try {
+    run('', 20)
+    const { x } = h
+    run('', 40)
+    assert.equal(h.sliding, false)
+    assert.equal(h.x, x)
+  } finally {
+    land.def.grip = grip
+  }
 })

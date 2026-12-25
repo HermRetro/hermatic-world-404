@@ -13,6 +13,8 @@ import { umbrella } from './umbrella.js'
  * use(h)                E with nothing in reach; true when it did something
  * forces(h, input, dt)  changes her speed before she moves
  * after(h, input, dt)   once she has moved
+ * weight(h)             how much of her own weight it leaves her, from 0 to 1
+ * full()                whether something is in her hands that Down and E would lay down
  * prompt(h)             what the use button says when nothing else is in reach
  * paint(b, t, ctx)      in the world, behind her
  * front(b, t, ctx)      in the world, before her
@@ -39,6 +41,8 @@ export function createGear(w) {
     give: (name) => w.found.add('gear:' + name),
     press: (h, input, dt) => !!first('press', h, input, dt),
     use: (h) => !!first('use', h),
+    weight: (h) => Math.min(1, ...tools.map((tool) => tool.weight?.(h) ?? 1)),
+    full: () => !!first('full'),
     prompt: (h) => first('prompt', h),
     forces: (h, input, dt) => every('forces', h, input, dt),
     after: (h, input, dt) => every('after', h, input, dt),
