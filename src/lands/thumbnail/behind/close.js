@@ -1,5 +1,4 @@
 import { alongOf, seen, sound } from '../../kit/behind/stage.js'
-import { still } from '../../kit/paint/decor.js'
 
 // Between her and whoever looks on. What is so near is too large for its dots: it has hardly any.
 
@@ -47,27 +46,3 @@ const act = {
 
 /** Somebody walks past so close that only the legs are in the picture. */
 export const strideBy = (options) => ({ act, depth: -0.3, way: 1, ...options })
-
-const corner = still(74, 74, ({ d }) => {
-  for (let v = 0; v < 74; v++) {
-    const from = 73 - v
-    d('#b8a888', from, v, 74 - from, 1)
-    d('#fff3bb', from + 1, v, 72 - from, 1)
-    if (v > 14) d('#e9dfc4', from + 12, v, Math.max(0, 60 - from), 1)
-  }
-  // The slit the picture is pushed into, and glue that came out.
-  for (let n = 0; n < 50; n++) d('#c9b58a', 68 - n, 22 + n, 2, 1)
-  d('#fffdf2', 60, 66, 5, 3)
-})
-
-/** The corner that holds the picture of the summit, until all of the stamps are compared. */
-export const mount = (options) => ({
-  act: {
-    name: 'mount',
-    paint(it, b, s) {
-      if (!s.w.on(it.land, 'stamps')) corner(b.ctx, it.x, it.y)
-    },
-  },
-  depth: -0.06,
-  ...options,
-})

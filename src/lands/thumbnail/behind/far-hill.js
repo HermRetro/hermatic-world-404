@@ -143,9 +143,17 @@ const act = {
     const sits = it.set > 0 && it.place
     if (sits)
       for (const [n, [c, up, sign]] of it.place.with.entries())
-        if (n < it.set) dotted(b, s, land, { at: [col + c, line - up + 1], size, rows: [sign], inks })
+        if (n < it.set)
+          dotted(b, s, land, { at: [col + c, line - up + 1], size, rows: [sign], inks, whole: true })
     const up = it.pose === 'leap' ? 1 : it.pose === 'sit' && sits ? it.place.up : 0
-    dotted(b, s, land, { at: [col, line - up], size, rows: poses[it.pose], inks, flip: it.dir < 0 })
+    dotted(b, s, land, {
+      at: [col, line - up],
+      size,
+      rows: poses[it.pose],
+      inks,
+      flip: it.dir < 0,
+      whole: true,
+    })
     seenIn(s, land, { left: it.x - 28, right: it.x + 28, top: foot - 62, bottom: foot + 2 }, () => {
       scarecrow(b.ctx, it.x, foot + 2)
       b.d(edge, it.x - 9, foot - 56, 9, 1)

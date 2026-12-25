@@ -10,7 +10,7 @@ const thins = 13
 // Most of the hill is rock and rooms on every page, and what lies behind that is never painted. Rock ends in
 // a ragged edge, so whatever has a square of air beside it counts as open.
 const skies = new WeakMap()
-function open(col, row, { def }) {
+export function open(col, row, { def }) {
   if (col < 0 || row < 0 || col >= across || row >= down) return true
   if (!skies.has(def)) {
     const air = new Set()

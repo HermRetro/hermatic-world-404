@@ -1,4 +1,4 @@
-import { mount, strideBy } from './behind/close.js'
+import { strideBy } from './behind/close.js'
 import { farHill } from './behind/far-hill.js'
 import { four } from './behind/four.js'
 import { thumbs } from './behind/frame.js'
@@ -60,7 +60,6 @@ export const behind = {
     farBench({ on: 'near', x: -3188 / rate.near }),
   ],
   front: [
-    mount({ x: x(113), y: y(33) }),
     strideBy({ comes: { rooms: ['The Bottom of the Hall', 'The Jetty'], after: 9, chance: 0.35, rest: 260 } }), // prettier-ignore
   ],
   silence: 40,
