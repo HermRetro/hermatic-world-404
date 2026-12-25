@@ -74,6 +74,38 @@ const whitewash = toy({
   },
 })
 
+// A gate that turns for whoever has a ticket, and for everybody else too.
+const turnstile = toy({
+  id: 'turnstile',
+  w: 16,
+  h: 24,
+  word: prompts.turn,
+  lasts: 1.6,
+  busy: 0.4,
+  does: (it, w, h) => {
+    it.way = Math.sign(it.x - h.x) || 1
+    it.next = 0
+  },
+  lives(it, w) {
+    if (!(it.next < 3) || w.time - it.at < [0, 0.2, 0.49][it.next]) return
+    const n = it.next++
+    w.play(it, n, { name: 'clank', sound: 'brass', up: 20, over: n * 6 })
+  },
+  paint(b, x, y, u, it) {
+    box(b, x - 5, y - 26, 11, 26, ['#605878', '#a9a2c0', '#3a3656'])
+    b.d('#ffcc87', x - 2, y - 22, 5, 2)
+    const turn = (1 - (1 - u) ** 3) * (u ? 1 : 0) * 2 * Math.PI * (it.way ?? 1)
+    for (const n of [0, 1, 2]) {
+      const a = turn + (n * 2 * Math.PI) / 3 + 0.5
+      const [p, q] = [x + 15 * Math.cos(a), y - 14 + 4 * Math.sin(a)]
+      b.line(ink, x, y - 15, p, q, 4)
+      b.line(Math.sin(a) > 0 ? '#e4f0f5' : '#7d7497', x, y - 14, p, q, 2)
+    }
+    b.disk(ink, x, y - 15, 3)
+    b.disk('#ffcc87', x, y - 15, 1)
+  },
+})
+
 // ---- the cellar
 
 // A mop. It falls over and gets up again. It is not proud of it.
@@ -179,6 +211,10 @@ const plug = toy({
     w.noise('chain', it.x, it.y - 8)
   },
   lives(it, w) {
+    // The sea feels it: its surface sinks a little and comes back.
+    const u = (w.time - it.at) / it.lasts
+    const sea = it.land.things.find((one) => one.name === 'sea')
+    sea.sinks = u < 1 ? 9 * out(part(u, 0.12, 0.95)) : 0
     if (it.spoke !== false || w.time - it.at < 0.8) return
     it.spoke = true
     w.noise('suck', it.x, it.y)
@@ -241,6 +277,6 @@ const side = toy({
 })
 
 export const booking = [at(71, 66, service), at(37, 66, whitewash)]
-export const cellar = [at(64, 75, mop), at(50, 75, till)]
+export const cellar = [at(64, 75, mop), at(50, 75, till), at(67, 75, turnstile)]
 export const nobodys = [at(28, 74, hat)]
 export const seaside = [at(91, 73, side), at(114, 74, plug)]

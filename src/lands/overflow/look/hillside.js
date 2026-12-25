@@ -119,6 +119,7 @@ export const hillside = {
       rim: '#fff3d6',
       cord: '#c9a08a',
       prop: ['#694c5c', '#b48f86'],
+      arms: 3,
     }),
     within,
     growth({ spikes: 0, roots: 0, stones: 0.05, floor: tuft, roof: roots }),

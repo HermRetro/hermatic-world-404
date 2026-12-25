@@ -1,5 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
+import { teeth } from '../parts/address.js'
 
 // A page as tall as a tower that goes by itself, upwards, line after line. One line stays where it is and is
 // lit. Nobody can read it, but one sees how high its letters are and where it leaves a gap.
@@ -8,9 +9,8 @@ const [wide, tall, loop] = [212, 600, 540]
 const pace = 6
 const [paper, fold, text, blue] = ['#5a578c', '#4a497d', '#8279a8', '#6f86c8']
 
-// Heights of the letters of the line: low, tall, a gap, and a low one with a dot over it.
-const line = 'lltltl.i.tlll'
-const letter = 13
+// Every letter of the line is as wide as the others.
+const letter = 12
 
 let sheet = null
 function drawn() {
@@ -49,13 +49,13 @@ function drawn() {
 function lit({ d }, x, y) {
   d('#7d7199', x + 8, y - 5, wide - 16, 26)
   d('#a995ae', x + 8, y - 5, wide - 16, 1)
-  for (const [n, sign] of [...line].entries()) {
+  for (const [n, height] of teeth.entries()) {
     const u = x + 20 + n * letter
-    if (sign === '.') continue
-    if (sign === 't') d('#f0cfae', u, y - 2, 4, 9)
+    if (height === 'gap') continue
+    if (height === 'tall') d('#f0cfae', u, y - 2, 4, 9)
     d('#f0cfae', u, y + 7, 10, 10)
     d('#7d7199', u + 4, y + 11, 3, 6)
-    if (sign === 'i') d('#f0cfae', u + 3, y, 4, 4)
+    if (height === 'dot') d('#f0cfae', u + 3, y, 4, 4)
   }
 }
 

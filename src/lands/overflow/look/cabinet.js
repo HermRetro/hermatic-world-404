@@ -176,19 +176,26 @@ export function crumb({ d }, w, h) {
   d('#9f514b', w - 3, h - 3, 2, 1)
 }
 
-/** A grey sock on its side, its mouth to the left, its foot up at the right. There is a hole in its heel. */
+/** A striped sock on its side, its mouth to the left, its foot up at the right. There is a hole in its heel. */
 export function sock({ d }) {
-  d(ink, 0, 3, 13, 8)
-  d(ink, 9, 0, 7, 11)
-  d('#a9a2c0', 1, 4, 12, 6)
-  d('#a9a2c0', 10, 1, 5, 9)
-  d('#c9c8dc', 1, 4, 11, 1)
-  d('#c9c8dc', 10, 1, 4, 1)
-  d('#bf5b4e', 1, 4, 2, 6)
-  d('#fff3d6', 3, 4, 1, 6)
-  d('#bf5b4e', 13, 1, 2, 3)
-  d(ink, 10, 7, 4, 3)
-  d('#605878', 9, 6, 1, 3)
+  const [red, light, shade] = ['#c8504a', '#ff8a66', '#8a3a48']
+  d(ink, 0, 5, 18, 10)
+  d(ink, 12, 0, 10, 15)
+  d(ink, 18, 1, 5, 7)
+  // The stripes go round its leg and round its foot.
+  for (let u = 1; u < 16; u++) {
+    const pale = u < 4 || u % 6 > 2
+    d(pale ? '#fff3d6' : red, u, 6, 1, 8)
+    d(pale ? '#ffffff' : light, u, 6, 1, 1)
+    d(pale ? '#c9a08a' : shade, u, 12, 1, 2)
+  }
+  for (let v = 1; v < 12; v++) d(v % 5 > 2 ? '#fff3d6' : red, 13, v, 7, 1)
+  // Toe and heel are darned in another colour.
+  d('#4f8a80', 13, 1, 9, 3)
+  d('#8fc09a', 14, 1, 7, 1)
+  d('#4f8a80', 19, 2, 3, 5)
+  d('#4f8a80', 14, 10, 6, 4)
+  d(ink, 15, 10, 4, 3)
 }
 
 /** Strips of a letter in the hole. `x`, `y` is the middle of its foot. */

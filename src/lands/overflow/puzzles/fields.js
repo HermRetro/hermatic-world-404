@@ -19,7 +19,7 @@ export const fields = [
 // The words that lie about for her to read. `is` and `all` stand on the boxes, `moon` and `nobody` where the
 // second maker's puzzles are.
 export const wordsAbout = [
-  at(89, 53, word({ dx: 8, id: 'word-home', text: words.bench, old: true, scattered: true })),
+  at(89, 53, word({ dx: 8, id: 'word-home', text: words.bench, old: true, scattered: true, h: 17 })),
   at(
     30,
     35,

@@ -4,6 +4,8 @@ import { ride } from '../../kit/parts/rides/ride.js'
 // one does when it goes on for longer than expected. Below she is let go with the speed the shelves of
 // the Fall were reckoned with.
 const letGo = 120
+// The dug way reaches so far into the open, or its end would be drawn as a floor across the hole.
+const over = 16
 const calm = 2.6
 const drift = 90
 
@@ -22,23 +24,22 @@ function plunge(it, w, h) {
     step(own, input, dt) {
       // Wound back or put elsewhere, she is on her own feet again.
       if (own.rewound !== rewound) return void (own.ride = null)
-      const way = Number(!!input.right) - Number(!!input.left)
-      if (way) own.dir = way
-      own.vx = way * drift
+      const side = Number(!!input.right) - Number(!!input.left)
+      if (side) own.dir = side
+      own.vx = side * drift
       own.vy += (letGo - own.vy) * Math.min(1, calm * dt)
       own.x = Math.max(left, Math.min(right, own.x + own.vx * dt))
       own.y += own.vy * dt
       own.lastFloor = own.y - 12
       own.trail.length = 0
-      if (own.y < to.y + 36) return
+      if (own.y < to.y + 36 - over) return
       own.ride = null
       own.vy = letGo
     },
   }
 }
 
-/** The way through the rock. Whoever comes falling into its upper end is taken; it takes nobody up. */
-export const fall = ride({
+const way = ride({
   w: 96,
   h: 16,
   rooted: true,
@@ -53,3 +54,6 @@ export const fall = ride({
     if (h.y > y - 24 && h.y < y + 24) plunge(it, w, h)
   },
 })
+
+/** The way through the rock. Whoever comes falling into its upper end is taken; it takes nobody up. */
+export const fall = ({ to, ...more }) => way({ ...more, to: { x: to.x, y: to.y + over } })

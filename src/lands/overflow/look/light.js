@@ -12,6 +12,9 @@ const bands = [
 const pale = '#f7ead8'
 const [from, to] = [90, 108]
 const least = 26
+// The Three in the floor of the heap stops it like the ground on both sides, and what falls past it when it is
+// open the sea below swallows.
+const lid = { from: 92, to: 94, row: 56 }
 // The weave repeats after so many rows.
 const thread = 48
 const seam = 11
@@ -35,6 +38,7 @@ function weave() {
 }
 
 const footOf = ({ cols, rows, bits }, col) => {
+  if (col >= lid.from && col <= lid.to) return lid.row
   let row = least
   while (row < rows && !(bits[row * cols + col] & solid)) row++
   return row

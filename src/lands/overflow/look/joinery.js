@@ -1,4 +1,7 @@
+import { drift, speck } from '../../kit/paint/raster.js'
 import { chain } from '../../kit/parts/rides/art.js'
+
+const css = (n) => `rgb(${n & 255},${(n >> 8) & 255},${(n >> 16) & 255})`
 
 // Whatever was built here hangs from something, stands in a frame or is tied to a bar.
 const ink = '#0e1530'
@@ -71,20 +74,30 @@ export function jambs() {
   return pass
 }
 
-/** The holes in the roof of the land: the wall of the rock above goes over into open air, thread by thread. */
-export function mouths() {
+/** The holes in the roof of the land: the wall of the rock above frays out into the open air over some rows. */
+export function mouths(wall) {
+  const long = 7 * 16
   function pass(b, s, k, { land }) {
     if (s.row !== land.row0 || !(s.flags & k.air)) return
-    for (let u = -8; u < 8; u += 2) {
-      const x = s.x + u
-      const long = 9 + Math.round(4 * Math.sin(x * 0.11) + 3 * Math.sin(x * 0.37))
-      b.d('#2b3868', x, s.y - 2, 2, long)
-      b.d('#222d58', x, s.y - 2 + long, 2, 7)
-      for (let n = 0; n < 5; n++) if ((x / 2 + n) % 2) b.d('#222d58', x, s.y + long + 6 + n * 3, 2, 1)
+    const sides = [-1, 1].map((way) => {
+      let n = 1
+      while (n < 5 && s.open(way * n, 0)) n++
+      return s.x + way * (n * 16 - 8)
+    })
+    for (let v = 0; v < long; v += 2) {
+      // Scraps of it hang down farther here and there.
+      const gone = v / long
+      for (let u = -8; u < 8; u += 2) {
+        const [x, y] = [s.x + u, s.y + v]
+        const thread = drift(x * 0.06, y * 0.02, 33) * 0.7 + speck(x >> 1, y >> 1, 34) * 0.3
+        if (thread < gone * 1.1 - 0.06) continue
+        const gap = Math.min(x - sides[0], sides[1] - x)
+        b.d(css(wall.tone(x, y, gap * 1.5)), x, y, 2, 2)
+      }
     }
   }
-  pass.along = 2
-  pass.across = 1
+  pass.along = 8
+  pass.across = 5
   return pass
 }
 

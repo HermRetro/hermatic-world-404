@@ -12,7 +12,9 @@ const block = {
   paintsWater: true,
   pool: (it) => ({ left: it.x - it.w / 2, right: it.x + it.w / 2, top: it.y - it.h + 3, bottom: it.y }),
   over(it, b, w, t) {
-    const { left, right, top, bottom } = block.pool(it)
+    const { left, right, bottom, ...pool } = block.pool(it)
+    // Whoever pulls at the plug sees it sink for a moment.
+    const top = pool.top + R(it.sinks ?? 0)
     const { ctx } = b
     const long = right - left
     ctx.save()

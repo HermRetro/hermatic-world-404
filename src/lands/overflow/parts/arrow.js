@@ -9,8 +9,8 @@ const at = (col, row) => ({ x: -2640 + col * square, y: 2564 + row * square })
 const speed = 128
 const shaking = 0.8
 const turning = 1.3
-// So far it keeps from anybody who stands.
-const shy = 64
+// So far its tip keeps from anybody who stands, and so far all of it where it comes down.
+const [shy, clear] = [64, 40]
 // What hangs from it hangs so far below its tip.
 const [aside, below] = [-10, 32]
 // So far over a place where something large stands already it stops.
@@ -70,11 +70,18 @@ function routeTo(from, n) {
 
 const middle = (h) => ({ x: h.x, y: h.y - 20 })
 const farFrom = (h, x, y) => Math.hypot(middle(h).x - x, middle(h).y - y)
+/** How far she is from any part of it. It lies to the right of its tip and below it. */
+const besides = (h, x, y) => {
+  const { x: u, y: v } = middle(h)
+  return farFrom(h, Math.max(x, Math.min(x + broad, u)), Math.max(y, Math.min(y + high, v)))
+}
 
-// Whoever stands is not to be run down. Who sits is not in its way, nor who stands on what it carries.
+// Whoever stands is not to be run down, nor hidden where it comes to rest. Who sits is not in its way, nor who
+// stands on what it carries.
 function shies(it, w, x, y) {
   const h = w.hero
   if (!h.ground || h.sit > 0.2 || h.ground.rests) return false
+  if (x === it.x && y > it.y && besides(h, x, y) < clear) return true
   const far = farFrom(h, x, y)
   return far < shy && far < farFrom(h, it.x, it.y)
 }
@@ -177,7 +184,7 @@ const kind = {
   fast: true,
   start(it) {
     const { x, y } = places[it.land.kept.crumb] ?? places[1]
-    Object.assign(it, { x, y, held: null, has: null, route: null, goal: null, crawl: 0 })
+    Object.assign(it, { x, y, held: null, has: null, route: null, goal: null, crawl: 0, thin: 0 })
     Object.assign(it, { doze: null, dozed: 0, sag: 0, solid: false, sways: -99 })
     it.no = it.turned = it.pressed = -99
   },
@@ -192,6 +199,8 @@ const kind = {
     // So with something that got away from it.
     if (it.held && isLoad(it.held) && it.held !== it.has) it.held = null
     if (!w.reduced) it.crawl += dt * 14
+    const behind = !isHer(it, w) && besides(w.hero, it.x, it.y) < 12
+    it.thin = Math.max(0, Math.min(1, it.thin + (behind ? 4 : -4) * dt))
   },
 
   /** Goes on towards a saucer for one step. True when it is there. */
@@ -285,9 +294,12 @@ const kind = {
     const press = w.time - it.pressed < 0.16 ? 3 : 0
     const u = (w.time - it.turned) / turning
     const bob = it.route?.length || it.doze || w.reduced ? 0 : Math.sin(w.time * 0.9) * 1.6
+    // Where she has walked behind it one sees her through it.
+    b.ctx.globalAlpha = 1 - 0.6 * it.thin
     drawPointer(b, it.x + press + sway(it, w), it.y + press + bob, {
       turn: u < 1 && !w.reduced ? u : 0,
     })
+    b.ctx.globalAlpha = 1
   },
 }
 

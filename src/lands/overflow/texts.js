@@ -20,11 +20,6 @@ export const signs = {
   siteMap: 'Site Map',
 }
 
-export const labels = {
-  // odd:overflow, the brass ampersand
-  odd: ['PRETZEL, OLD. DO NOT LICK', 'Means that there is more.'],
-}
-
 export const papers = {
   // Reading Room, by the moon frame after road/home-deadair
   moon: {

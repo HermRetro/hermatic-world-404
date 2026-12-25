@@ -186,7 +186,7 @@ export const street = (more) => ({
     },
     paint(it, b, s) {
       const [x, y] = [R(it.x), R(it.top + it.fell)]
-      const image = picture(s.w.visits('undercroft') > 0)
+      const image = picture(s.w.found.has('on:undercroft/fallen-house'))
       b.ctx.drawImage(image, x, y)
       washing(b, x + 141, y + 84, 36, s.t)
       washing(b, x + 311, y + 62, 36, s.t + 1)

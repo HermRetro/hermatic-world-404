@@ -108,6 +108,14 @@ const backs = {
       if (n < 12) b.d('#c4d3e4', from - 1 - n, y - high - 3 + n, 1, high + 9 - 2 * n)
     }
   },
+  // The plate under a frame that says what belongs there.
+  plate(b, x, y, wideness) {
+    const [left, w] = [x - wideness / 2 - 4, wideness + 8]
+    b.d('#0e1530', left - 1, y - 12, w + 2, 18)
+    b.d('#dfe6ee', left, y - 11, w, 16)
+    b.d('#ffffff', left, y - 11, w, 1)
+    b.d('#a9bfd6', left, y + 4, w, 1)
+  },
   // A picture that has never arrived: its frame, a torn corner, and the name of what should be there.
   picture(b, x, y, wideness) {
     const [left, top, w, h] = [x - wideness / 2 - 24, y - 25, wideness + 34, 42]
@@ -170,7 +178,7 @@ const kind = {
  * - `old` somebody has read it before her: violet from the beginning
  * - `scattered` as large as the letters of the heap, each lying where the ground has stopped it
  * - `over` it stands on something that answers E itself
- * - `on` 'post' or 'picture', what it is written on, if the land has not drawn that
+ * - `on` 'post', 'picture' or 'plate', what it is written on, if the land has not drawn that
  *
  * @param {{ text: string, id: string, old?: boolean, scattered?: boolean, over?: boolean, on?: string,
  *   [more: string]: any }} options

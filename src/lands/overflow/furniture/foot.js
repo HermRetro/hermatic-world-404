@@ -163,7 +163,7 @@ export const foot = [
   at(54, 62, { ...clock, free: true, dx: 0 }),
   at(72, 66, { ...queue, dx: 8 }),
   at(42, 66, { ...steps, dx: -2 }),
-  at(73, 63, { ...shutter, free: true, dy: 4 }),
+  at(66, 63, { ...shutter, free: true, dy: 16 }),
   at(58, 75, { ...spares, dx: 0 }),
   at(52, 75, tools),
   at(49, 60, lamp({ look: 'lantern', cord: 30 })),

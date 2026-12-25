@@ -1,4 +1,5 @@
 import { earth, masonry, timber } from '../kit/paint/matter.js'
+import { seams } from '../kit/paint/edges.js'
 import { fittings, growth } from '../kit/paint/fittings.js'
 import { rowOf } from '../kit/tiles.js'
 import { brass } from './look/brass.js'
@@ -89,8 +90,10 @@ export const look = {
   passes: [
     buried(),
     jambs(),
-    mouths(),
+    mouths(print()),
     anchors(),
+    // The heap lies over the edge of the stone it has fallen on.
+    seams({ over: (a, z) => a === 4 && z === 1, edge: '#2b2a4d', most: 15 }),
     fittings({
       plank: ['#a58a97', '#7a6480', '#4d4060'],
       rim: '#fff3d6',

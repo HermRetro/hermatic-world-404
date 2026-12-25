@@ -102,8 +102,8 @@ const line = {
 const lineOf = (piece) => piece.land.things.find((one) => one.kind === line)
 
 /** The piece as the Arrow finds it. Its place in the list is the one it rides home from. */
-export const lake = () =>
-  big({
+export const lake = () => {
+  const piece = big({
     art: 'overflow',
     when: 'free',
     rests: [1, 2, 3],
@@ -120,6 +120,10 @@ export const lake = () =>
       w.set(it.land, 'free', true, true)
     },
   })
+  // Set down on the cliff it stands behind the way: she goes past it, and rides home when she likes.
+  const box = (it) => (lineOf(it)?.phase === 'free' ? null : piece.kind.box(it))
+  return { ...piece, kind: { ...piece.kind, box } }
+}
 
 export const dashedLine = () => ({
   kind: line,

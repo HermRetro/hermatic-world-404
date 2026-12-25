@@ -49,7 +49,8 @@ function fallen(it, b, w, t) {
   ctx.restore()
 }
 
-function paddles(it, b) {
+// Without water the paddles hang folded along the chain, and nobody takes them for steps.
+function paddles(it, b, wet) {
   const { x, foot, head } = drops(it)
   const { f } = b.ctx.getTransform()
   const [from, to] = [Math.max(head, -f - 8), Math.min(foot + 6, b.ctx.canvas.height - f + 8)]
@@ -58,6 +59,12 @@ function paddles(it, b) {
   const run = R(it.turned ?? 0) % apart
   for (let v = foot - (((foot - from) / apart + 1) | 0) * apart - run; v < to; v += apart) {
     if (v < from) continue
+    if (!wet) {
+      b.d(ink, x + 1, v - 1, 6, 17)
+      b.d('#5d4c6c', x + 2, v, 4, 15)
+      b.d('#7a6480', x + 2, v, 1, 15)
+      continue
+    }
     b.d(ink, x - 11, v - 1, 23, 6)
     b.d('#a58a97', x - 10, v, 21, 3)
     b.d('#fff3d6', x - 10, v, 21, 1)
@@ -87,6 +94,6 @@ export const drain = ride({
   },
   live(it, b, w, t) {
     if (w.meets(it)) fallen(it, b, w, t)
-    paddles(it, b)
+    paddles(it, b, w.meets(it))
   },
 })

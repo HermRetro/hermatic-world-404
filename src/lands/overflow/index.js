@@ -11,6 +11,13 @@ import { music, sound } from './sound.js'
 import { small } from './small/index.js'
 import { prints } from './texts.js'
 
+// Two rooms are covered until their door opens: its signal, and a square of the room.
+/** @type {[string, number, number][]} */
+const shut = [
+  ['map', 30, 25],
+  ['nobody', 30, 75],
+]
+
 // A valley under the ground where everything arrives that has fallen anywhere. Each thing still does the
 // one thing it was made for, to whatever happens to be next to it.
 export default withBackdrop(
@@ -34,6 +41,14 @@ export default withBackdrop(
       gold: false,
       // The saucer whose place the Window stands at.
       window: 6,
+    },
+    step(land, w) {
+      for (const [signal, col, row] of shut) {
+        const cover = land.veils.find((one) => one.cells.has(row * land.sheet.cols + col))
+        if (cover.found || !w.on(land, signal)) continue
+        cover.found = true
+        w.found.add(cover.id)
+      }
     },
     // Polished by what comes down it all day: nothing holds on the ramp, unless paper lies on it.
     grip: (x, y, w) =>

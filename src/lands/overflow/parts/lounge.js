@@ -15,6 +15,7 @@ const kind = {
     let still = 0
     h.ground = h.hold = null
     h.vx = h.vy = 0
+    if (it.faces) h.dir = it.faces
     w.noise(it.creaks, x, y)
     h.ride = {
       land: it.land.id,
@@ -44,6 +45,7 @@ const kind = {
 
 /**
  * - `seat` where her feet are in it, `[pixels to the side, pixels up]`, `stance` 'lie' or 'sit', `word`
+ * - `faces` 1 or -1, the side she looks to when she sits down
  * - `creaks` the sound of sitting down, `rests(it, w, seconds, dt)` every step she stays
  */
 export const lounge = ({ creaks = 'cushion', stance = 'sit', ...more }) => ({

@@ -2,7 +2,7 @@ import { at } from '../../kit/place.js'
 import { toy } from '../../kit/parts/toy.js'
 import { lounge } from '../parts/lounge.js'
 import { prompts } from '../../words.js'
-import { box, ink, out, part, R, wobble } from './paints.js'
+import { ink, out, part, R, wobble } from './paints.js'
 
 // What answers on the hillside. All of it rides along with the hill, so its place is a letter of the hill's map
 // and not a square of the land.
@@ -38,6 +38,45 @@ export const pumping = toy({
     b.d('#5fb7c6', x - 17 - wide, y - 1, 2 * wide + 3, 1)
     for (const side of [-1, 1])
       b.d('#dff7f4', x - 16 + side * (4 + ((u * 40) % 7)), y - 3 - ((u * 30) % 5), 1, 1)
+  },
+})
+
+// Up in the hollow lives somebody who does not expect anybody. Poked, it is a ball, and then it looks again.
+export const hedgehog = toy({
+  id: 'hollow-hedgehog',
+  w: 22,
+  h: 18,
+  word: prompts.poke,
+  lasts: 3.2,
+  busy: 0.8,
+  does: (it, w) => void w.noise('squeak', it.x, it.y - 8),
+  paint(b, x, y, u, it, t) {
+    const ball = u > 0 && u < 0.62
+    const peeks = u >= 0.62 && u < 0.8
+    const breath = R(0.5 + 0.5 * Math.sin(t * 2.2))
+    // Its bed of leaves.
+    for (let n = 0; n < 9; n++) b.d(n % 3 ? '#8a6a4e' : '#c9a08a', x - 14 + n * 3, y - 2 - (n % 2), 4, 2)
+    const [wide, high] = ball ? [7, 7] : [9, 6 + breath]
+    b.disk(ink, x, y - high, wide + 1, high + 1)
+    b.disk('#6d5a62', x, y - high, wide, high)
+    for (let n = 0; n < 13; n++) {
+      const a = Math.PI * (1.02 + (n / 12) * (ball ? 0.96 : 0.76))
+      const [c, s] = [Math.cos(a), Math.sin(a)]
+      const from = 0.45 + (n % 2) * 0.25
+      b.line(
+        '#d9c0a8',
+        x + wide * from * c,
+        y - high + high * from * s,
+        x + (wide + 2) * c,
+        y - high + (high + 2) * s,
+        1,
+      )
+    }
+    if (ball) return
+    const far = peeks ? 0 : 3
+    b.disk('#e4c7a8', x + 6 + far, y - 4, 4, 3)
+    b.d(ink, x + 9 + far, y - 4, 2, 2)
+    if (peeks || !(R(t * 2) % 9 === 0)) b.d(ink, x + 5 + far, y - 6, 1, peeks ? 2 : 1)
   },
 })
 
@@ -172,39 +211,12 @@ export const kettle = toy({
 
 // ---- under the hill
 
-// A gate that turns for whoever has a ticket, and for everybody else too.
-const turnstile = toy({
-  id: 'turnstile',
-  w: 16,
-  h: 24,
-  word: prompts.turn,
-  lasts: 1.6,
-  busy: 0.4,
-  does: (it, w, h) => {
-    it.way = Math.sign(it.x - h.x) || 1
-    for (const n of [0, 1, 2]) w.play(it, n, { name: 'clank', up: 20, over: n * 6 })
-  },
-  paint(b, x, y, u, it) {
-    box(b, x - 5, y - 26, 11, 26, ['#605878', '#a9a2c0', '#3a3656'])
-    b.d('#ffcc87', x - 2, y - 22, 5, 2)
-    const turn = (1 - (1 - u) ** 3) * (u ? 1 : 0) * 2 * Math.PI * (it.way ?? 1)
-    for (const n of [0, 1, 2]) {
-      const a = turn + (n * 2 * Math.PI) / 3 + 0.5
-      const [p, q] = [x + 15 * Math.cos(a), y - 14 + 4 * Math.sin(a)]
-      b.line(ink, x, y - 15, p, q, 4)
-      b.line(Math.sin(a) > 0 ? '#e4f0f5' : '#7d7497', x, y - 14, p, q, 2)
-    }
-    b.disk(ink, x, y - 15, 3)
-    b.disk('#ffcc87', x, y - 15, 1)
-  },
-})
-
 // The armchair opposite the frame. Whoever reads there now turns a page every few seconds.
 const reading = lounge({
   id: 'armchair',
   w: 30,
-  dx: -4,
-  seat: [0, 12],
+  seat: [0, 11],
+  faces: 1,
   word: prompts.sitOn,
   rests(it, w, still) {
     const leaf = Math.floor(still / 7)
@@ -229,4 +241,4 @@ const pane = toy({
   },
 })
 
-export const underTheHill = [at(203, 55, turnstile), at(203, 40, reading), at(235, 46, pane)]
+export const underTheHill = [at(202, 40, reading), at(235, 46, pane)]

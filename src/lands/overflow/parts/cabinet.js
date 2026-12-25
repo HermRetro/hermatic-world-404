@@ -147,7 +147,7 @@ export function shelves({ x, y }) {
       return { kind: saucer, id: 'saucer-' + n, n: +n, w: 16, h: 8, free: true, x: px, y: py }
     }),
     { ...thing('crumb', 8, 7, look.crumb), x: u + 18, y: v, free: true },
-    { ...thing('sock', 16, 11, look.sock, stuffed), x: u - 34, y: v, free: true },
+    { ...thing('sock', 23, 15, look.sock, stuffed), x: u - 34, y: v, free: true },
   ]
 }
 const thing = (name, w, h, paint, live) => load({ name, w, h, weight: 0.1, paint, live, id: name })

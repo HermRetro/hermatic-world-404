@@ -228,16 +228,18 @@ export const field = ({ long, ...more }) => ({
   ...span(long, more),
 })
 
+const raised = 34
 const post = {
   layer: -3,
   paint(it, b, w) {
     const text = wordOf(it.land)
     const long = text.length * 9 + 12
-    const [x, y] = [R(it.x), R(it.y)]
+    // Over her head, so that she can read it where she stands.
+    const [x, y] = [R(it.x), R(it.y) - raised]
     const left = x - (long >> 1)
-    b.d(ink, x - 2, y - 14, 5, 14)
-    b.d('#605878', x - 1, y - 14, 3, 14)
-    b.d('#a9a2c0', x - 1, y - 14, 1, 14)
+    b.d(ink, x - 2, y - 14, 5, 14 + raised)
+    b.d('#605878', x - 1, y - 14, 3, 14 + raised)
+    b.d('#a9a2c0', x - 1, y - 14, 1, 14 + raised)
     b.d(ink, left - 1, y - 37, long + 2, 25)
     b.d('#a9bfd6', left, y - 36, long, 23)
     b.d('#e4f0f5', left + 1, y - 35, long - 2, 20)
@@ -247,4 +249,4 @@ const post = {
   },
 }
 /** The little box at the edge of a gap that shows the word she would get. */
-export const box = (more = {}) => ({ kind: post, w: 30, h: 33, ...more })
+export const box = (more = {}) => ({ kind: post, w: 30, h: 33 + raised, ...more })

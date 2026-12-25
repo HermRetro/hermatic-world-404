@@ -116,6 +116,7 @@ const bar = {
     it.sinking = it.s % size !== 0
     it.away = it.pace = it.jammed = it.held = 0
     it.ruffled = 0
+    it.asked = -9
     w.place(places(it, it.s))
   },
   box(it) {
@@ -147,16 +148,38 @@ const bar = {
   },
 }
 
+// A bird once built on a peg at the right side of the track. The bar brushes past what sticks out.
+function nest(b, x, y) {
+  b.line(ink, x, y + 13, x - 16, y + 4, 4)
+  b.line('#8a5c5f', x, y + 13, x - 16, y + 4, 2)
+  b.d(ink, x - 19, y + 1, 19, 5)
+  b.d('#8a5c5f', x - 18, y + 2, 18, 3)
+  b.d('#b48f86', x - 18, y + 2, 18, 1)
+  b.disk('#e4f0f5', x - 11, y - 8, 3)
+  b.disk('#c4d3e4', x - 5, y - 7, 3)
+  // A bowl of straw, wider at its rim.
+  for (let n = 0; n < 8; n++) b.d(ink, x - 20 + (n >> 1), y - 7 + n, 20 - (n >> 1), 2)
+  for (let n = 0; n < 8; n++)
+    for (let u = n >> 1; u < 17; u += 4)
+      b.d(['#9f7f6d', '#c9a08a', '#7a5a4c'][(u + n * 2) % 3], x - 18 + u, y - 6 + n, 3, 1)
+  for (const [u, v] of [
+    [-27, -3],
+    [-25, 6],
+    [-23, -9],
+  ])
+    b.line('#c9a08a', x - 14, y - 2, x + u, y + v, 1)
+}
+
 // The track it runs in, worn bright on both sides, with straw where a bird once had a nest.
 const track = {
   layer: -5,
   start(it) {
     it.bar = it.land.things.find((one) => one.name === it.of)
   },
-  paint(it, b) {
+  paint(it, b, w) {
     const { x, h: long } = it
     const top = it.y - long
-    const { nest } = it.bar
+    const { nest: straw } = it.bar
     b.d(ink, x - 24, top, 48, long)
     b.d('#1a1c38', x - 22, top, 44, long)
     b.d('#242644', x - 4, top, 8, long)
@@ -166,17 +189,15 @@ const track = {
       b.d('#3a3656', x - 21, v, 7, 1)
       b.d('#3a3656', x + 14, v, 7, 1)
     }
-    for (let n = 0; n < 13; n++) {
-      const u = x - 20 + ((n * 17) % 34)
-      b.line(
-        n % 3 ? '#9f7f6d' : '#c9a08a',
-        u,
-        nest - (n % 4),
-        u + 9 - (n % 3) * 7,
-        nest - 4 + (n % 5),
-        1,
-      )
-    }
+    // The bar is at the top already: a light runs up to it.
+    const u = (w.time - it.bar.asked) / 0.9
+    if (u >= 0 && u < 1)
+      for (let v = top + long - notch; v > top; v -= notch) {
+        const far = Math.abs((top + long - v) / long - u)
+        if (!w.reduced && far > 0.12) continue
+        for (let n = 0; n < 6; n++) b.d('#fff3bb', x - 1 - n, v + n, 2 * n + 2, 2)
+      }
+    nest(b, x + 22, straw)
   },
 }
 /** The track of the bar `of`, `tall` squares high. */
@@ -227,8 +248,10 @@ const arrow = {
   prompt: () => 'Press',
   use(it, w) {
     it.press = 1
-    if (it.bar.s <= 0) w.call('knock', it.x, it.y - 24, it, 100)
-    else it.bar.rising = true
+    if (it.bar.s <= 0) {
+      w.call('knock', it.x, it.y - 24, it, 100)
+      it.bar.asked = w.time
+    } else it.bar.rising = true
     return 'operate'
   },
   step(it, w, dt) {
