@@ -262,6 +262,8 @@ const kind = {
     const { land } = it
     if (!w.on(land, it.sets)) return
     if (it.arriving) return arrive(it, w, dt)
+    // Somebody has taken hold of its fin: see `spout.js`.
+    if (it.ridden) return
     if (!land.kept.swept && it.leg === null) {
       // The game was loaded before it had come to that.
       return sweep(it, w)

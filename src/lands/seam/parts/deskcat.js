@@ -114,6 +114,11 @@ const fishing = {
 
 function idle(it, w, dt, forms) {
   if (it.act === 'watch' && spent(it) < 2.4) return void look(it, holeOf(it.land.state.tank))
+  // Somebody rang next door. She listens until it is certain that it was nobody.
+  if (it.land.state.bell > 0) {
+    it.mood = 'sit'
+    return void look(it, it.land.state.line)
+  }
   // Paper is best. If something else lies on it, the warm lid.
   const goal = forms.has ? it.land.state.tank.x + 30 : forms.x - 60
   if (!walk(it, goal, dt)) return void (it.mood = 'sit')

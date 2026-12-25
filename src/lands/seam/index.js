@@ -8,12 +8,14 @@ import { second } from './puzzles/second.js'
 import { boards } from './parts/outcast.js'
 import { swept } from './parts/cover.js'
 import { first } from './puzzles/first.js'
+import { gulls } from './parts/gulls.js'
 import { fresh, keep, lay, otherSide, sideAt } from './parts/line.js'
 import { hall } from './rooms/hall.js'
 import { east } from './rooms/east.js'
 import { returns } from './rooms/returns.js'
 import { stacks } from './rooms/stacks.js'
 import { people } from './texts.js'
+import { secrets } from './secrets.js'
 import { touch } from './touch.js'
 
 // A library, and the sea that stands on its front desk. One upright line divides them through all storeys, and
@@ -30,7 +32,7 @@ export default {
   look: { ...look, backdrop: behind.paint, front: behind.front },
   // What is said here is said by Etta.
   texts: people.etta,
-  things: [passages, lights, first, second, folk, finds, touch],
+  things: [passages, lights, first, second, gulls, folk, finds, secrets, touch],
   ground(land, w) {
     lay(land)
     if (land.kept.swept) swept(land, w)

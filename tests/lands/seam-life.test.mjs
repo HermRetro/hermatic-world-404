@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { at, colOf, rowOf, seam } from '../helpers/seam.mjs'
+import { afloat, at, colOf, rowOf, seam } from '../helpers/seam.mjs'
 
 // Who lives in the Seam and what there is to find in it, played with keys.
 const toysOf = (land) => land.things.filter((it) => it.foot && (it.shore || it.sea))
@@ -194,4 +194,76 @@ test('Exactly at the line in the hall the handheld shows somebody who reads abou
   s.run('use', 200)
   assert.ok(s.h.old)
   assert.ok(s.w.found.has('girl:seam'))
+})
+
+test('Ringing at the small library: whoever opens looks out for a minute, and Etta knows about it', () => {
+  const s = seam(58.3, 38, { line: 50, on: ['pin1', 'pin2'] })
+  s.run('', 30)
+  assert.ok(s.use('doorstep'), s.where() + ' ' + s.w.target(s.h)?.it.name + s.w.line?.text)
+  assert.ok(s.land.state.bell > 55)
+  assert.ok(s.land.state.catfish, 'the cat has become one')
+  s.run('', 60 * 120 + 60)
+  assert.equal(s.land.state.bell, 0)
+  assert.equal(s.w.line ?? null, null)
+})
+
+test('The cat is a catfish as long as her place is under water, and a cat again afterwards', () => {
+  const s = seam(70, 38, { line: 66, on: ['pin1', 'pin2'] })
+  s.run('', 30)
+  assert.ok(!s.land.state.catfish)
+  const wet = seam(62, 38, { line: 52, on: ['pin1', 'pin2'] })
+  wet.run('', 30)
+  assert.ok(wet.land.state.catfish)
+  wet.land.kept.at = 60
+  wet.w.change(wet.land, { line: wet.land.left + 60 * 16 }, { if: 'lift' })
+  wet.run('', 30)
+  assert.ok(!wet.land.state.catfish && wet.land.state.catBack)
+})
+
+test('The two rolling shelves do not part for whoever leans on them, but for whoever sits down', () => {
+  const s = seam(82, 58, { line: 96 })
+  const shelves = s.thing('rolling')
+  s.run('', 30)
+  assert.ok(s.use('rolling'))
+  s.run('', 200)
+  assert.equal(shelves.part, 0)
+  sitUntil(s, () => shelves.part === 1, 600)
+  assert.equal(shelves.part, 1)
+  assert.ok(s.w.found.has('seam/shelfmouse'))
+  s.go(92)
+  s.run('', 200)
+  assert.equal(shelves.part, 0, 'they shut behind her')
+})
+
+test('On the fin of the whale she goes down along the gravel and up on its breath, and never gets stuck', () => {
+  const s = afloat(100, 15, { line: 70, on: ['whale', 'pin1', 'pin2'], kept: { swept: true } })
+  const [whale] = s.land.state.whales
+  s.run('', 5)
+  let rides = 0
+  const notes = []
+  for (let from = 0; from < 5; from++) {
+    s.run('', 700)
+    const fin = s.thing('spout')
+    Object.assign(s.h, { x: fin.x, y: fin.y + 8, vx: 0, vy: 0, hold: null })
+    s.run('', 2)
+    if (!s.use('spout')) {
+      notes.push('no fin ' + whale.place + s.where() + s.h.swimming)
+      continue
+    }
+    let deepest = 0
+    let highest = 99
+    s.run('', 2400, () => {
+      const row = rowOf(s.h.y)
+      deepest = Math.max(deepest, row)
+      highest = Math.min(highest, row)
+      return !s.h.hold
+    })
+    assert.ok(!s.h.hold, 'let go of again')
+    assert.ok(!whale.ridden)
+    notes.push(highest.toFixed(1) + '-' + deepest.toFixed(1) + '@' + s.where())
+    if (highest < 6.2 && deepest > 15) rides++
+    s.run('', 60)
+    assert.ok(s.h.swimming, 'back in the sea')
+  }
+  assert.ok(rides >= 3, 'rides that went all the way: ' + rides + ' ' + notes.join(' '))
 })
