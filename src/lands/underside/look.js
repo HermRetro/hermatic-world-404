@@ -17,6 +17,8 @@ export const peach = { skin: '#fff3bb', glint: '#ffcc87', shallow: '#dd8160', de
 const under = (line, above, below) => ({
   tone: (x, y, gap) => (y < line ? above : below).tone(x, y, gap),
 })
+// The hills and the sand are one ground: the line between them wanders.
+const hill = (tones) => ({ ...rippled(tones), mingles: true })
 const dome = backing({ tones: ['#20203e', '#33294a', '#4d3553', '#6b4559'], reach: 60 })
 const shower = tileWall({
   tones: ['#13303c', '#173a46', '#1c4853', '#23585f'],
@@ -28,7 +30,7 @@ const shower = tileWall({
 
 export const look = {
   materials: {
-    1: rippled({
+    1: hill({
       floor: ['#a0e3c8', '#53b9a4', '#2a8f8d', '#1b6670', '#12424f', '#0f3441'],
       roof: ['#fff3bb', '#a0e3c8', '#53b9a4', '#2a8f8d', '#1b6670', '#12424f'],
       side: ['#53b9a4', '#2a8f8d', '#1b6670', '#12424f'],
@@ -55,7 +57,7 @@ export const look = {
       deep: '#1f1230',
     }),
     // Sand, by the water and over it.
-    4: rippled({
+    4: hill({
       floor: ['#fff3bb', '#ffcc87', '#dd9a70', '#a9645f', '#6b3d55', '#472c49'],
       roof: ['#ffcc87', '#dd9a70', '#a9645f', '#6b3d55', '#472c49'],
       side: ['#ffcc87', '#dd9a70', '#a9645f', '#6b3d55'],
@@ -109,6 +111,12 @@ export const look = {
     }),
     mouths(corner),
     growing(corner),
+  ],
+  // Below lies nothing but rock, and above it is the rock the well has been let into. At the sides are neighbours.
+  beyond: { left: 0, top: 0, right: 0, bottom: 360, rock: true },
+  fringe: [
+    { at: [0, -20], size: [80, 20] },
+    { at: [160, 0], size: [40, 20], frays: 'right' },
   ],
   air: false,
   water: { skin: '#9fd8d8', glint: '#4f8fa8', shallow: '#1a2c56', deep: '#0b1128' },

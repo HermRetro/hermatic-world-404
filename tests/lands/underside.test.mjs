@@ -72,19 +72,19 @@ const shutTurned = {
   'the underside of the pier': [87, 46, 94, 46],
 }
 const within = ([l, t, r, b], c, line) => c >= l && c <= r && line >= t && line <= b
-function unreached({ goal, reached, brushed }) {
+function unreached({ goal, reached, over, overhead, brushed }) {
   const names = new Set()
   const others = []
-  for (let i = 0; i < goal.length; i++) {
-    const turned = i >= cols * rows
-    const square = i % (cols * rows)
-    if (!goal[i] || reached[i] || brushed[square]) continue
-    const [c, r] = [square % cols, Math.floor(square / cols)]
-    const list = turned ? shutTurned : shut
-    const name = Object.keys(list).find((one) => within(list[one], c, r))
-    if (name) names.add(name)
-    // In the night water nobody hangs from anything, and a single square is the end of a floor.
-    else if (!(turned && r > 50)) others.push([c, r, turned])
+  for (const turned of [false, true]) {
+    const [wanted, got, list] = turned ? [over, overhead, shutTurned] : [goal, reached, shut]
+    for (let i = 0; i < wanted.length; i++) {
+      if (!wanted[i] || got[i] || brushed[i]) continue
+      const [c, r] = [i % cols, Math.floor(i / cols)]
+      const name = Object.keys(list).find((one) => within(list[one], c, r))
+      if (name) names.add(name)
+      // In the night water nobody hangs from anything, and a single square is the end of a floor.
+      else if (!(turned && r > 50)) others.push([c, r, turned])
+    }
   }
   const lone = ([c, r, t]) =>
     others.filter(([a, b, s]) => s === t && Math.abs(a - c) < 2 && Math.abs(b - r) < 2).length < 3
