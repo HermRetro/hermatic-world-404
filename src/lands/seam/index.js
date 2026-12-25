@@ -1,8 +1,11 @@
 import { behind } from './behind.js'
+import { finds } from './finds.js'
 import { lights } from './lights.js'
 import { look } from './look.js'
 import { passages } from './passages.js'
+import { folk } from './people.js'
 import { second } from './puzzles/second.js'
+import { boards } from './parts/outcast.js'
 import { swept } from './parts/cover.js'
 import { first } from './puzzles/first.js'
 import { fresh, keep, lay, otherSide, sideAt } from './parts/line.js'
@@ -10,6 +13,8 @@ import { hall } from './rooms/hall.js'
 import { east } from './rooms/east.js'
 import { returns } from './rooms/returns.js'
 import { stacks } from './rooms/stacks.js'
+import { people } from './texts.js'
+import { touch } from './touch.js'
 
 // A library, and the sea that stands on its front desk. One upright line divides them through all storeys, and
 // she can take hold of it and walk off with it. What stands west of the line is the page `now`, what stands
@@ -23,10 +28,13 @@ export default {
   page: sideAt,
   behind: otherSide,
   look: { ...look, backdrop: behind.paint, front: behind.front },
-  things: [passages, lights, first, second],
+  // What is said here is said by Etta.
+  texts: people.etta,
+  things: [passages, lights, first, second, folk, finds, touch],
   ground(land, w) {
     lay(land)
     if (land.kept.swept) swept(land, w)
+    if (w.on(land, 'home:seam-1')) boards(w, land)
   },
   start: behind.start,
   step(land, w, dt) {
