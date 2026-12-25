@@ -63,7 +63,8 @@ function carve(land, page, x0, y0, cover) {
   const span = Math.ceil(full / size) + 1
   // Past its own edge a land carries on as it was, so doorways stay open.
   const at = (c, r) => Math.max(0, Math.min(rows - 1, r)) * cols + Math.max(0, Math.min(cols - 1, c))
-  const isSolid = (i) => (bits[i] & solid) > 0 || (cover && (bits[i] & (veil | hidden)) > 0)
+  const under = (i) => cover && (bits[i] & (veil | hidden)) > 0
+  const isSolid = (i) => (bits[i] & solid) > 0 || under(i)
   mask.fill(1)
   for (let r = r0; r < r0 + span; r++) {
     const y = topOf(land.row0 + r) - top
@@ -79,8 +80,9 @@ function carve(land, page, x0, y0, cover) {
       const own = isSolid(i)
       const matter = own ? stuff[i] || 1 : 0
       const soft = own && (materials[matter] ?? materials[1]).soft
-      const floor = own ? page.floors.get(i) : undefined
-      const roof = own ? page.roofs.get(i) : undefined
+      // Towards a covered place the rock goes on, so there it has neither floor nor roof.
+      const floor = own && !under(at(c, r - 1)) ? page.floors.get(i) : undefined
+      const roof = own && !under(at(c, r + 1)) ? page.roofs.get(i) : undefined
       const slope = !own && lean[i] ? page.floors.get(i) : undefined
       const mound = own ? undefined : page.floors.get(at(c, r + 1))
       const lip = own ? undefined : page.roofs.get(at(c, r - 1))
@@ -245,12 +247,14 @@ function spots(b, land, page, x0, y0, draw, scene) {
   const c1 = Math.min(cols - 1, colOf(x0 + cell) - land.col0 + across)
   const r0 = Math.max(0, rowOf(y0) - land.row0 - along)
   const r1 = Math.min(rows - 1, rowOf(y0 + cell) - land.row0 + along)
-  const full = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (bits[r * cols + c] & solid) > 0
+  // Under its cover a hidden place is rock like all the rest, and nothing grows in it.
+  const flagsOf = (i) => (scene.cover && bits[i] & (veil | hidden) ? solid : bits[i])
+  const full = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (flagsOf(r * cols + c) & solid) > 0
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const i = r * cols + c
       if (owner[i] < 0 || stuff[i] === nothing) continue
-      const flags = bits[i]
+      const flags = flagsOf(i)
       const col = land.col0 + c
       const row = land.row0 + r
       let n = 0
@@ -260,13 +264,13 @@ function spots(b, land, page, x0, y0, draw, scene) {
         col,
         row,
         flags,
-        stuff: stuff[i],
+        stuff: stuff[i] || Number((flags & solid) > 0),
         chance: () => speck(land.col0 + alike(land, c), row, 31 + n++),
         open: (dc, dr) => !full(c + dc, r + dr),
         is: (dc, dr, bit) => {
           const a = c + dc
           const b = r + dr
-          return a >= 0 && b >= 0 && a < cols && b < rows && (bits[b * cols + a] & bit) > 0
+          return a >= 0 && b >= 0 && a < cols && b < rows && (flagsOf(b * cols + a) & bit) > 0
         },
         // The painted height of the ground here, for each pixel of the square.
         floor: (u) => page.floors.get(i)?.[Math.max(0, Math.min(15, Math.round(u)))] ?? topOf(row),
