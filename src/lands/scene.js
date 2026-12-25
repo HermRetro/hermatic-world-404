@@ -4,6 +4,7 @@ import { beyond } from '../lighting/air.js'
 import { cover, shining } from '../lighting/lights.js'
 import { painted } from './kit/paint/cells.js'
 import { cell } from './kit/paint/ground.js'
+import { alone, clearing, drawn } from './kit/paint/country.js'
 import { leaves } from './kit/paint/leaves.js'
 import { darkness } from './kit/paint/dark.js'
 import { begin } from './kit/paint/patience.js'
@@ -95,48 +96,57 @@ export function landView() {
     }
   }
 
+  /** The far country of a land in some rectangles, with nothing of the old road's woods left behind it. */
+  function farCountry(ctx, land, scene, rects, own = true) {
+    const { backdrop, country } = land.look
+    if (!backdrop && country) return
+    const seen = rects.map((rect) => meeting(rect, scene)).filter(([, , w, h]) => w > 0 && h > 0)
+    if (!seen.length) return
+    const only = (parts, paint) => {
+      ctx.save()
+      ctx.beginPath()
+      for (const part of parts)
+        if (country) ctx.rect(...part)
+        else clearing(ctx, scene.w, land, part)
+      ctx.clip()
+      paint()
+      ctx.restore()
+    }
+    if (!country)
+      only(own ? seen.flatMap((rect) => drawn(land, rect)) : seen, () =>
+        ctx.clearRect(scene.ox, scene.oy, scene.W, scene.H),
+      )
+    if (backdrop) only(seen, () => backdrop(ctx, scene))
+  }
+
   // The backdrop may go on past the land, so that whoever stands at its end does not see the woods of the old
   // road beside it; with `rock` it is the land's own rock that goes on. Neighbours are painted afterwards and stay
   // whole.
   function outskirts(ctx, land, scene) {
-    if (!land.look.beyond || !(land.look.backdrop || land.look.beyond.rock)) return
+    if (!land.look.beyond) return
     const { left, top, right, bottom } = beyond(land)
     const rects = [
       [left, top, right - left, land.top - top],
       [left, land.bottom, right - left, bottom - land.bottom],
       [left, land.top, land.left - left, land.bottom - land.top],
       [land.right, land.top, right - land.right, land.bottom - land.top],
-    ].filter(
-      ([x, y, w, h]) =>
-        w > 0 && h > 0 && inView({ left: x, top: y, right: x + w, bottom: y + h }, scene),
-    )
-    if (!rects.length) return
-    if (land.look.beyond.rock) {
-      // Painted a cell at a time, so only what is in sight.
-      const seen = rects.map((rect) => meeting(rect, scene))
-      return cells.show(ctx, land, [{ name: 'now', rects: seen }])
-    }
-    within(ctx, rects)
-    land.look.backdrop(ctx, scene)
-    ctx.restore()
+    ]
+    if (!land.look.beyond.rock) return farCountry(ctx, land, scene, rects, false)
+    // Painted a cell at a time, so only what is in sight.
+    const seen = rects.map((rect) => meeting(rect, scene)).filter(([, , w, h]) => w > 0 && h > 0)
+    if (seen.length) cells.show(ctx, land, [{ name: 'now', rects: seen }])
   }
 
   /** Lamps and glowing plants of the old road shine through nothing that is painted over them. */
   function smother(ctx, lands, { ox, oy }) {
-    const covering = lands.filter((land) => land.look.backdrop).map(beyond)
+    const covering = lands.filter(({ look }) => look.backdrop || !look.country).map(beyond)
     if (covering.length) cover(ctx, (x, y) => covering.some((b) => holds(b, x + ox, y + oy)))
   }
 
   function ground(ctx, land, scene) {
-    const { look } = land
-    if (look.backdrop && outdoors(land, scene.leaves)) {
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(land.left, land.top, land.right - land.left, land.bottom - land.top)
-      ctx.clip()
-      look.backdrop(ctx, scene)
-      ctx.restore()
-    }
+    const { look, left, top, right, bottom } = land
+    if (outdoors(land, scene.leaves))
+      farCountry(ctx, land, scene, [[left, top, right - left, bottom - top]])
     cells.show(ctx, land, scene.leaves)
     cells.expect(land, scene.leaves, scene)
     look.life?.(ctx, scene)
@@ -164,6 +174,14 @@ export function landView() {
   }
 
   return {
+    /**
+     * How much of what lies behind the lands is to be seen: `road` whether anything of the old road is, `sky`
+     * whether the sky is.
+     */
+    past({ wild: w }, view) {
+      const land = alone(w, view)
+      return { road: !land, sky: !land || outdoors(land, leaves(w, land, view)) }
+    },
     /** Everything behind her. */
     paint(ctx, g, view, t) {
       const w = g.wild

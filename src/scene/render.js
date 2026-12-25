@@ -219,7 +219,10 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   // Where she was moved to a place that looks the same, the sky has not moved.
   const slid = g.wild?.shifted ?? 0
   const sky = skyFor(forecastAt(g.world, ox + W / 2), reduced && !layout.map)
-  shiftSky(0, t, ox - slid - opening(W), sky)
+  // Inside a land there may be nothing to see of the road, or not even of the sky.
+  if (g.wild) country ??= pack('lands').landView()
+  const seen = g.wild ? country.past(g, { ox, oy, W, H }) : { road: true, sky: true }
+  if (seen.sky) shiftSky(0, t, ox - slid - opening(W), sky)
   const offset = Math.round((opening(W) - view.x) * 1.55 + (spawnX - h.x) * 1.44)
   const atBridge = !g.trail && !h.climbing && Math.abs(offset) < W
   scene.classList.toggle('at-bridge', atBridge && Math.abs(offset) < W * 0.52)
@@ -238,16 +241,17 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
     } else ctx.drawImage($('#F canvas'), 0, -oy)
     ctx.restore()
   }
-  background(ctx, g, t, ox, oy, W, H)
-  lakeDepths(ctx, g, t, ox, oy, W, H)
-  handOver('ground', ctx)
-  decorations(ctx, ox, oy, W, H, t)
-  trailDoors(ctx, g, t, ox, oy, W)
-  landing(ctx, ox, oy, floorAt, t)
-  if (g.wild) {
-    country ??= pack('lands').landView()
-    country.paint(ctx, g, { ox, oy, W, H }, t)
+  if (seen.road) {
+    background(ctx, g, t, ox, oy, W, H)
+    lakeDepths(ctx, g, t, ox, oy, W, H)
   }
+  handOver('ground', ctx)
+  if (seen.road) {
+    decorations(ctx, ox, oy, W, H, t)
+    trailDoors(ctx, g, t, ox, oy, W)
+    landing(ctx, ox, oy, floorAt, t)
+  }
+  if (g.wild) country.paint(ctx, g, { ox, oy, W, H }, t)
   const platforms = []
   for (const s of sceneryLocations(ox - 188, ox + W + 188)) {
     if (visibleCoin(g, s)) {
