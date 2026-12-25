@@ -12,6 +12,7 @@ const size = { w: 26, h: 34 }
 const spout = { x: 5, up: 25 }
 const runs = 1.7
 const drips = 1.6
+const dropAt = (it, t) => t * 0.55 + it.homeX * 0.013
 
 const drawing = (turned) =>
   still(size.w, size.h, ({ d }) => {
@@ -70,6 +71,17 @@ const kind = {
     it.open += ((it.on > 0 ? 1 : 0) - it.open) * Math.min(1, dt * 9)
     if (it.on)
       w.hold('water', { id: it.id, gain: 0.5 * it.open, pitch: 4, x: it.x, y: it.y, range: 260 })
+    // Of the two drops that land together, hear the one on her side of the room.
+    if (
+      it.open <= 0.05 &&
+      !!it.turned === !!w.hero.turned &&
+      Math.floor(dropAt(it, w.time)) !== Math.floor(dropAt(it, w.time - dt))
+    )
+      w.noise('plip', it.x + spout.x, it.turned ? it.y - size.h : it.y, {
+        note: it.turned ? -2 : -5,
+        volume: 0.36,
+        range: 230,
+      })
     if (w.ticks % 12) return
     const one = under(it, w)
     it.caught = one && !one.full ? it.caught + (it.on ? 0.5 : 0.1) : 0
@@ -90,7 +102,7 @@ const kind = {
       return
     }
     // One drop at a time, towards the floor it stands on.
-    const u = w.reduced ? 0.12 : (t * 0.55 + it.homeX * 0.013) % 1
+    const u = w.reduced ? 0.12 : dropAt(it, t) % 1
     const fallen = u < 0.4 ? 0 : 20 * ((u - 0.4) / 0.6) ** 2
     put(u < 0.3 ? '#ffb07a' : cream, 0, 21 - R(fallen), 1, 2)
   },

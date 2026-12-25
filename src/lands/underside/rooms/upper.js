@@ -52,6 +52,7 @@ export const upper = [
   {
     at: [1, 0],
     name: 'The Hanging Wood',
+    air: { breath: [250, 1.5, 0.024], small: [['behind:bough', 18, 0.35]] },
     fine: ['island'],
     back: 'cave',
     map: `

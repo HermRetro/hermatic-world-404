@@ -15,7 +15,12 @@ const kind = {
     if (inside && it.side !== null && !!h.turned !== it.side) it.left = long
     it.side = !!h.turned
     if (it.left <= 0) return
+    // Two drops leave her coat after the splash, towards whichever floor now bears her.
+    const before = it.left
     it.left -= dt
+    for (const left of [1.45, 0.55])
+      if (before > left && it.left <= left)
+        w.noise('plip', h.x, h.y, { note: h.turned ? -2 : -5, volume: left * 0.3 })
     if (w.ticks % (w.reduced ? 48 : 14)) return
     const s = sense(h)
     w.puff({

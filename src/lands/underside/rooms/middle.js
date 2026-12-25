@@ -103,7 +103,7 @@ export const middle = [
   {
     at: [3, 1],
     name: 'The Showers',
-    air: 'cistern',
+    air: 'pipes',
     fine: ['island'],
     back: 'shower',
     map: `

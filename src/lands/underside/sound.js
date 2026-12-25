@@ -1,8 +1,8 @@
 import { at } from '../kit/place.js'
 import { source } from '../sound/source.js'
 
-// A slow waltz on wet glasses. While she is turned over the tune lies where the bass was and the bass tinkles over
-// it. For as long as she is held by the middle of a water, or falls far, the band has nothing under its feet either.
+// A clarinet over plucked bass, with a low vibraphone answering. They trade places when she turns.
+// For as long as she is held by the middle of a water, or falls far, the band has nothing under its feet either.
 export const sound = {
   like: 'underside',
   air: 'below',
@@ -16,9 +16,9 @@ export const music = (w, land) => {
   const h = w.hero
   const [col, row] = [(h.x - land.left) / 16, (h.y - land.top) / 16]
   const swap = h.turned ? 1 : 0
-  // Two chairs, and somebody who is not there. One hears the glasses through the rock.
-  if (col > 64 && col < 71 && row < 5.5) return { swap, room: 'wall', mix: quiet }
   if (land.state.falling) return { swap, mix: 0 }
+  // Two chairs, and somebody who is not there. The reed comes through the rock.
+  if (col > 64 && col < 71 && row < 5.5) return { swap, room: 'wall', mix: quiet }
   if (land.state.breath) return { swap, room: 'wall', mix: held }
   if (h.swimming) return { swap, room: 'far' }
   // Tiles from floor to floor.
@@ -49,7 +49,6 @@ export const heard = [
   // Wires of the far line, and the pipes behind the showers.
   here(73, 30, 'wires', 23, { volume: 0.3, range: 700 }),
   here(133, 31, 'iron', 21, { volume: 0.4 }),
-  here(127, 5, 'drip', 4.3, { volume: 0.7 }),
   // A bath that was full of people, for half a second at a time.
   here(141, 10, 'behind:giggle', 27, { volume: 0.8, range: 520 }),
   here(133, 13, 'behind:splash', 41, { volume: 0.8, range: 520 }),
