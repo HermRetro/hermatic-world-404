@@ -44,7 +44,10 @@ const gap = 14
 /** All leaves of these papers side by side, as large as they lie open in a view `view` wide. */
 export function sheet(papers, { view = 570, across = 4, look = '' } = {}) {
   const leaves = papers.flatMap(([name, paper]) => {
-    const open = unfold(/** @type {any} */ ({ time: 0 }), look ? { ...paper, look } : paper)
+    const open = unfold(
+      /** @type {any} */ ({ time: 0, found: new Set() }),
+      look ? { ...paper, look } : paper,
+    )
     return open.leaves.map((leaf, n) => ({ name: n ? '' : name, ...drawing(leaf, open.look, view) }))
   })
   const rows = []
