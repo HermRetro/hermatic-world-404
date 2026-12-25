@@ -1,5 +1,6 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { browserName, launch } from '../../tools/browser.mjs'
 import { allOpen } from '../../src/lands/road/blocks/began.js'
 import { arrive, holdClock, patience, revisit, serve, visit } from '../helpers/site.mjs'
@@ -187,6 +188,31 @@ test('Revisiting the starting camp saves the cabin discovery, while pausing and 
   await revisit(page)
   assert.deepEqual((await campSave(page)).discoveries, saved.discoveries)
   assert.deepEqual((await campSave(page)).seen, saved.seen)
+})
+
+test('An old full purse stays in the save when she draws on the new map', async (t) => {
+  const page = await openSite(t, 320, 568, 1, true, true)
+  const archive = new URL('../game/saves/0.0.5.json', import.meta.url)
+  const { save } = JSON.parse(readFileSync(archive, 'utf8'))['all there was to find']
+  await page.evaluate(
+    (save) => localStorage.setItem('hermretro.world404.camp.v2', JSON.stringify(save)),
+    save,
+  )
+  await visit(page)
+  await page.locator('#map').tap()
+  await page.locator('#location small').filter({ hasText: 'Trail & voyage 100%' }).waitFor()
+  assert.equal(await page.locator('#stats').textContent(), '5/5 cartridges · 14/14 fires')
+  assert.doesNotMatch(await page.locator('#journal').innerText(), /coins?/i)
+  await page.locator('#field').tap()
+  await page.locator('#sketch').tap()
+  await page.locator('#field-action').tap()
+  const stored = await campSave(page)
+  assert.ok(stored.notes.entries[0].sketch)
+  for (const [field, value] of Object.entries(save)) assert.deepEqual(stored[field], value, field)
+  await revisit(page)
+  await page.locator('#map').tap()
+  await page.locator('#field').tap()
+  await page.locator('#drawing').waitFor()
 })
 
 test('The hidden game starts and opens the map without canvas readback', async (t) => {
