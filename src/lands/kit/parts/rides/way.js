@@ -2,6 +2,9 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush, ink, peach } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { earth, backing } from '../../paint/matter.js'
+import { seeming } from '../../paint/borders.js'
+import { fringeOf, goingOn } from '../../paint/fringe.js'
+import { wallPast } from '../../paint/leaves.js'
 import { speck } from '../../paint/raster.js'
 import { openAt, surfaceFrom } from './path.js'
 import { curio, frame, lamp, trapdoor, standing, wood } from './art.js'
@@ -247,6 +250,11 @@ function dig(ctx, it, w, size, holes, doors, from, to, x0, y0) {
   const image = ctx.createImageData(cell, cell)
   const out = new Uint32Array(image.data.buffer)
   const { look } = it.land
+  // Between two lands it is dug through whatever rock goes on there, and into its own where that has crumbled away.
+  const pieces = [...w.lands.values()]
+    .filter((land) => land.sheet)
+    .sort((a, b) => Number(a === it.land) - Number(b === it.land))
+    .flatMap((land) => fringeOf(land).map((piece) => [land, piece]))
   // Not where a trapdoor closes it already.
   const hinged = (px, py) =>
     doors.some((one) => Math.abs(px - one.x - size.x) <= size.w / 2 + 2 && Math.abs(py - one.y) < 12)
@@ -259,14 +267,24 @@ function dig(ctx, it, w, size, holes, doors, from, to, x0, y0) {
       if (!inside && Math.min(above[i], below[i], beside[i]) > reach) continue
       // Over the way the floor keeps its own grass and stones.
       if (!inside && above[i] < 12 && kindOf[i - (above[i] + 1) * wide] === open) continue
-      const deep = inside && !hinged(wx, wy) ? boardAt(i) : -1
+      const within = w.plane.landAt(wx, wy)
+      // Nor where the floor of a land has a hole at its very bottom: there she falls through.
+      const hole = !within && w.plane.landAt(wx, wy - planks.length)
+      const deep = inside && !hole && !hinged(wx, wy) ? boardAt(i) : -1
       if (deep >= 0) {
         out[y * cell + x] = wx % 13 ? planks[deep] : planks.at(-1)
         continue
       }
-      const here = size.look ?? w.plane.landAt(wx, wy)?.look ?? look
+      const past = !size.look && !within ? goingOn(pieces, wx, wy) : null
+      const near = size.look ? null : (within ?? past)
+      const like = near && seeming(near, wx, wy)
+      const here = size.look ?? like?.look ?? look
       out[y * cell + x] = inside
-        ? (here?.back ?? clay).tone(wx, wy, Math.min(above[i], below[i], beside[i]) * 1.5)
+        ? ((past && past === like ? wallPast(past, wx, wy) : null) ?? here?.back ?? clay).tone(
+            wx,
+            wy,
+            Math.min(above[i], below[i], beside[i]) * 1.5,
+          )
         : natural(here).tone(wx, wy, above[i], below[i], beside[i])
     }
   ctx.putImageData(image, 0, 0)

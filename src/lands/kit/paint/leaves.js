@@ -1,6 +1,6 @@
 import { beyond } from '../../../lighting/air.js'
 import { ripple } from '../ground.js'
-import { colOf, rowOf, leftOf, topOf } from '../tiles.js'
+import { air, colOf, rowOf, leftOf, solid, topOf } from '../tiles.js'
 import { fringeOf } from './fringe.js'
 
 // Which page of a land is painted where, and which painted cells a changed square concerns.
@@ -114,6 +114,15 @@ function shown(w, land, { ox, oy, W, H }, old) {
     }
   }
   return [...pages].map(([name, rects]) => ({ name, rects }))
+}
+
+/** The wall behind a place past the edge of a land, or null where the land ended in rock or open air. */
+export function wallPast({ look, def, sheet, col0, row0 }, x, y) {
+  const { bits, owner, cols, rows } = sheet
+  const c = Math.max(0, Math.min(cols - 1, colOf(x) - col0))
+  const r = Math.max(0, Math.min(rows - 1, rowOf(y) - row0))
+  const i = r * cols + c
+  return bits[i] & (solid | air) ? null : (look.backs?.[def.rooms[owner[i]]?.back] ?? look.back)
 }
 
 const looks = new WeakMap()

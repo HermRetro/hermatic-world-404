@@ -1,3 +1,4 @@
+import { fringeOf } from './fringe.js'
 import { drift, speck } from './raster.js'
 
 // Where one land touches another. The squares end at a straight line, the pictures do not: near it every pixel asks
@@ -32,6 +33,13 @@ function touching(first, second, upright) {
   return [{ first, second, upright, line, from, to }]
 }
 
+/** The same where only a piece of rock that goes on past `second` lies below `first`. Nobody sees a sky there. */
+const joined = (first, second) =>
+  fringeOf(second)
+    .filter(({ joins }) => joins === first.id)
+    .flatMap((piece) => touching(first, piece, false))
+    .map((one) => ({ ...one, second, sky: 0 }))
+
 /**
  * Finds out who touches whom among the lands that are raised, and only when that has changed since the last time.
  * `manners` says by their names what is special about two of them.
@@ -45,9 +53,17 @@ export function neighbours() {
     // The same borders stay the same, or their ground would be painted again.
     const old = all.flatMap(bordersOf)
     const before = (one) =>
-      old.find((b) => b.first === one.first && b.second === one.second && b.upright === one.upright)
+      old.find(
+        (b) =>
+          b.first === one.first &&
+          b.second === one.second &&
+          b.upright === one.upright &&
+          b.line === one.line,
+      )
     const found = all
-      .flatMap((a) => all.flatMap((b) => [...touching(a, b, true), ...touching(a, b, false)]))
+      .flatMap((a) =>
+        all.flatMap((b) => [...touching(a, b, true), ...touching(a, b, false), ...joined(a, b)]),
+      )
       .map((one) => before(one) ?? { ...usual, ...manners[one.first.id + ' ' + one.second.id], ...one })
     for (const land of all) {
       const own = found.filter(({ first, second }) => first === land || second === land)
@@ -101,4 +117,13 @@ export function reaching(land, left, top, right, bottom, reach = (one) => one.wi
     const [a, b, c, d] = one.upright ? [left, right, top, bottom] : [top, bottom, left, right]
     return a < one.line + far && b > one.line - far && c < one.to && d > one.from
   })
+}
+
+/** The land that a place of `land` looks like: near a border that may be the one next to it. */
+export function seeming(land, x, y) {
+  const next = reaching(land, x, y, x + 1, y + 1).find((one) => {
+    const own = one.first === land
+    return placeOf(one, x, y)[0] < 0 === own && second(one, x, y) === own
+  })
+  return next ? across(next, land) : land
 }

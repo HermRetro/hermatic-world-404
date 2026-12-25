@@ -107,5 +107,10 @@ export const look = {
     heaped(),
   ],
   life: shaft,
+  // Over it lies the earth of the burrows, which crumbles away into this rock, and that of the works.
+  fringe: [
+    { at: [0, -10], size: [120, 10], frays: 'left top' },
+    { at: [116, -20], size: [124, 20], frays: 'left right', joins: 'waterworks' },
+  ],
   water: { skin: '#a5f3ee', glint: '#5fb7c6', shallow: '#2f7f97', deep: '#1b3a63' },
 }

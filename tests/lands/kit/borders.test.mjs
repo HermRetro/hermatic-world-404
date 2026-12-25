@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { neighbours, bordersOf, second } from '../../../src/lands/kit/paint/borders.js'
+import { neighbours, bordersOf, second, seeming } from '../../../src/lands/kit/paint/borders.js'
 import { painted } from '../../../src/lands/kit/paint/cells.js'
 import { cell, sitting } from '../../../src/lands/kit/paint/ground.js'
 import { hems } from '../../../src/lands/kit/paint/hems.js'
@@ -122,6 +122,34 @@ test('Both lands answer the same about a place, and their skies too', () => {
     assert.equal(second(border, line - 1, y0), false)
     assert.equal(second(border, line, y0), true)
   })
+})
+
+test('A piece of rock that goes up to another land goes over into it, and one that says nothing does not', () => {
+  const page = slow({ price: 0 })
+  try {
+    const piece = { at: [0, -10], size: [40, 10] }
+    for (const joins of [undefined, 'left']) {
+      const { w, land } = open(def('left', x0), { x: x0 + 100, y: y0 + 14 * 16 })
+      const below = def('right', x0)
+      below.at = [x0, y0 + 480]
+      below.look = { ...below.look, fringe: [{ ...piece, joins }] }
+      const under = w.raise(below)
+      neighbours()([land, under])
+      assert.equal(bordersOf(land).length, joins ? 1 : 0)
+      if (!joins) continue
+      const [border] = bordersOf(land)
+      assert.deepEqual([border.line, border.sky], [y0 + 320, 0])
+      const like = new Set()
+      for (let x = x0 + 60; x < x0 + 580; x += 3)
+        for (const y of [y0 + 310, y0 + 330])
+          like.add((y < border.line) + ' ' + seeming(y < border.line ? land : under, x, y).id)
+      assert.equal(like.size, 4, 'both reach into both')
+      const pixels = finished(under, x0 + 256, y0 + 256)
+      assert.ok(pixels.includes(tones.left.rock) && pixels.includes(tones.right.rock))
+    }
+  } finally {
+    page.end()
+  }
 })
 
 test('A sheet that is torn off has one edge from top to bottom', () => {
