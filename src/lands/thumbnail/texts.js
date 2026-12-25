@@ -32,7 +32,7 @@ export const people = {
     // To the kettle as it goes back on the stove.
     kettleBack: 'There you are. You smell of grass.',
     // Tea, thumbnail/lent, only if she does not yet own item:lens.
-    lend: 'Take a lens. Best keep it on the hill or it gets homesick.',
+    lend: "Take a lens. I've ground this one for the hill. Leave it here when you go.",
     // Tea if the sparrow already sang.
     alreadyOwnsLens: "Pass me your lens. I'll give it a polish while that boils.",
     // Later, with the kettle on the trivet.
@@ -72,7 +72,7 @@ export const people = {
     // Wound again while he is hopping, only ticking.
     ticking: 'I used to get that too. All feet and no tune.',
     // Four notes. Luz takes off both pairs. Give item:lens even if there was no loan.
-    sparrowSings: 'The lens. Take it out of the hill. Go on.',
+    sparrowSings: "Take the lens with you this time. It's yours.",
     // On a return with item:lens.
     birdHome: "Hear that tap? I've had to move my bead to the other ear.",
     // letter:luz. She hands the sheet back and retreats to the kiln to read it.
