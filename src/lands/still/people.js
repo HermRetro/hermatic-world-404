@@ -1,12 +1,15 @@
 import { at } from '../kit/place.js'
 import { still } from '../kit/paint/decor.js'
 import { person } from '../kit/parts/people.js'
+import { cat } from './parts/cat.js'
 import { otis } from './parts/otis.js'
 import { otis as look } from './look/otis.js'
 import { steward } from './papers.js'
 import { people } from './texts.js'
 
 const lines = people.otis
+// When the cat has come in by the Porch and lies before the fire.
+const catLies = 36
 
 // The armchair by the fire of the Porch. It has been waiting there for somebody.
 const armchair = still(44, 44, ({ d }) => {
@@ -48,6 +51,8 @@ export const residents = [
         { line: 'slip', gives: steward, found: '!' + steward.id },
         { line: 'fire', first: true },
         { line: 'post', test: carriesPost },
+        { line: 'cat', test: (w) => w.lands.get('still').kept.t > catLies },
+        { line: 'cup', when: 'cup' },
         { line: 'wine', when: 'cellar' },
         { line: 'mountain', when: 'road/home-still' },
         { line: 'chair', when: 'chair' },
@@ -55,8 +60,10 @@ export const residents = [
         { line: 'tram', when: 'tram' },
         ...lines.later,
       ],
+      mutters: [{ line: 'night', quiet: true }],
     }),
   ),
+  cat(),
 ]
 
 function carriesPost(w) {

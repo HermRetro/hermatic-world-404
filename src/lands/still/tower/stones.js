@@ -1,4 +1,5 @@
 import { broken } from './times.js'
+import { lifted, peeps } from '../parts/mole.js'
 import { stone } from '../parts/stone.js'
 
 // The east wall of the workshop is nine stones, one on the other. When the workshop flies apart they go out
@@ -15,10 +16,19 @@ export const lasts = (j) => 9.5 + 1.4 * j
 /** Column and row of its upper left corner at a time. */
 export function stoneAt(j, t) {
   const end = start + lasts(j)
+  // The fifth is somebody's lid.
   const top = 44 - j
-  return [47 + (6 + 4 * j) * ease(part(t, start, end)), top + (66 - top) * part(t, start + level, end)]
+  const raised = j === 4 ? lifted(t) : 0
+  return [
+    47 + (6 + 4 * j) * ease(part(t, start, end)),
+    top + (66 - top) * part(t, start + level, end) - raised,
+  ]
 }
 
 export const stones = Array.from({ length: 9 }, (_, j) =>
-  stone({ id: 'stone-' + j, at: (t) => stoneAt(j, t), span: [start, start + lasts(j)] }),
+  stone({
+    id: 'stone-' + j,
+    at: (t) => stoneAt(j, t),
+    span: [start, j === 4 ? peeps.to : start + lasts(j)],
+  }),
 )

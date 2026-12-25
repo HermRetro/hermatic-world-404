@@ -1,10 +1,12 @@
 import { withBackdrop } from '../kit/behind/index.js'
 import { behind } from './behind.js'
+import { finds } from './finds.js'
 import { furniture } from './furniture.js'
 import { look } from './look.js'
 import { never } from './parts/bell.js'
 import { startFall, stepFall } from './parts/fall.js'
 import { putBack } from './parts/hers.js'
+import { standing } from './parts/then.js'
 import { atItsTime } from './parts/tram.js'
 import { residents } from './people.js'
 import { passages } from './passages.js'
@@ -26,7 +28,7 @@ export default withBackdrop(
     look,
     // It has no tune of its own. What there is of music is one slow chord that belongs to T, see parts/score.js.
     sound: { like: 'still', steps: { 1: 'stone', 2: 'stone', 3: 'wood', 6: 'stone' } },
-    things: [tower, residents, passages, furniture, first, second],
+    things: [tower, residents, passages, furniture, first, second, finds, standing()],
     // T, the turns on the Regulator's spring, where what is hers lies, and when she last rang the bell.
     fresh: { t: firstVisit, turns: 0, hers: '', rung: never },
     start(land, w) {

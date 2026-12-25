@@ -28,6 +28,8 @@ export function startFall(land, w) {
   state.stuck = null
   // Whoever turns the clock by hand writes here how fast, in seconds of T a second, and writes it every step.
   state.hand = 0
+  // And whoever is where time leaves her alone writes that, every step as well.
+  state.alone = false
   setClock(w, state.pieces, kept.t)
   for (const it of state.breaks) it.away = !there(it, w, kept.t)
 }
@@ -37,6 +39,7 @@ export function stepFall(land, w, dt) {
   const { state, kept } = land
   const pace = paceOf(land, w)
   state.hand = 0
+  state.alone = false
   state.goes = 0
   if (!pace) return
   // Once it has gone past the beginning it is free to go anywhere from there up.
@@ -54,6 +57,7 @@ function paceOf(land, w) {
   const h = w.hero
   if (w.stopped || w.landOf(h.x, h.y - 8) !== land) return 0
   if (land.state.hand) return land.state.hand
+  if (land.state.alone) return 0
   if (h.ride) return h.ride.walks ?? 0
   if (h.sit > settled) return -windingBack(land, w, h)
   return Math.min(1, Math.hypot(h.vx, h.vy) / running)

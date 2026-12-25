@@ -28,6 +28,12 @@ const colAt = (col) => 7600 + 16 * col
 const rowAt = (row) => 1288 + 16 * row
 
 const cavern = cave()
+// Through the handheld the storeys stand where they stood, one over the other.
+const storeys = [
+  [36, pegged(rowAt(36))],
+  [26, papered(undefined, rowAt(26))],
+  [13, plastered(rowAt(13))],
+]
 const walls = {
   tower: blockwork(),
   vault: vaulted(
@@ -55,6 +61,13 @@ function stump(x, y) {
 const tiles = tiled(cavern, rowAt(11))
 const parlour = papered(pale, rowAt(61), 46)
 const porch = (x, y) => (x > colAt(142) && y > rowAt(60) ? parlour : walls.rock)
+
+function standing(x, y) {
+  const inside = x > colAt(26) && x < colAt(50) && y < rowAt(46)
+  return (
+    (inside && storeys.find(([row]) => y >= rowAt(row))?.[1]) || (y < rowAt(46) ? cavern : stump(x, y))
+  )
+}
 
 const rock = strata(
   earth({
@@ -115,6 +128,7 @@ export const look = {
     }),
   },
   back: cavern,
+  pages: { then: { back: around(standing) } },
   backs: {
     stump: around(stump),
     stop: around((x) => (x > colAt(124.5) && x < colAt(136) ? tiles : cavern)),
