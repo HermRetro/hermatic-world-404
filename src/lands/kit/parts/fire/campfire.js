@@ -21,7 +21,8 @@ const tick = still(16, 12, (b) => {
  *     f: campfire({ n: 2 })     // the second fire of this land in `lands/fires.js`
  *
  * It is called `fire:<land>-<n>` in the save. With `cold: true` it stays unlit until somebody brings a
- * flame. Sitting beside it and holding Up lets the hours go by.
+ * flame. With `when` there is no fire, nor its wood, before that signal is on. Sitting beside it and
+ * holding Up lets the hours go by.
  * @param {{ n?: number, id?: string, cold?: boolean, [more: string]: any }} options
  */
 export function campfire({ n, id = 'fire-' + n, cold = false, ...more }) {
@@ -32,6 +33,7 @@ export function campfire({ n, id = 'fire-' + n, cold = false, ...more }) {
     w.found.add(nameOf(it))
     w.event = 'camp'
   }
+  const burns = (it, w) => it.lit && w.meets(it)
   const light = (it, w) => {
     it.lit = true
     w.call('pop', it.x, it.y - 8, it, 120)
@@ -48,7 +50,7 @@ export function campfire({ n, id = 'fire-' + n, cold = false, ...more }) {
       layer: 1,
       reach: 16,
       always: true,
-      mark: (it) => (it.lit ? 'fire' : null),
+      mark: (it, w) => (burns(it, w) ? 'fire' : null),
       start(it, w) {
         it.lit = w.found.has(nameOf(it))
         it.at = -9
@@ -56,10 +58,11 @@ export function campfire({ n, id = 'fire-' + n, cold = false, ...more }) {
       },
       step(it, w) {
         if (!it.feet) it.feet = [-8, -4, 0, 4, 8].map((dx) => drop(w, it, dx))
-        if (!it.lit) return
+        if (!burns(it, w)) return
         if (w.ticks % 20 === 0) spread(w, it.x, it.y - 10, 5, it)
       },
       touch(it, w, h) {
+        if (!w.meets(it)) return
         if (!it.lit) {
           if (!cold && h.ground) light(it, w)
           return
@@ -67,22 +70,23 @@ export function campfire({ n, id = 'fire-' + n, cold = false, ...more }) {
         const here = w.rest?.x === it.x && w.rest.y === it.y && w.rest.land === it.land.id
         if ((!here && h.ground) || (h.sit > 0.5 && w.time - it.at > 6)) rest(it, w)
       },
-      rests: (it) => it.lit,
-      cold: (it) => !it.lit,
+      rests: burns,
+      cold: (it, w) => !it.lit && w.meets(it),
       kindle(it, w) {
-        if (it.lit) return false
+        if (it.lit || !w.meets(it)) return false
         light(it, w)
         return true
       },
-      prompt: (it, w) => (it.lit && w.gear.tools.stick.left < 9 ? 'Take fire' : null),
-      wants: (it, w, load) => (it.lit && load.kind.kindle && !load.lit ? 'Light' : null),
+      prompt: (it, w) => (burns(it, w) && w.gear.tools.stick.left < 9 ? 'Take fire' : null),
+      wants: (it, w, load) => (burns(it, w) && load.kind.kindle && !load.lit ? 'Light' : null),
       use(it, w) {
         if (w.carried) w.carried.kind.kindle(w.carried, w, it.x, it.y)
         else w.gear.tools.stick.take()
         return 'light'
       },
-      light: (it) => (it.lit ? { x: it.x, y: it.y - 11, radius: 84, hot: true } : null),
+      light: (it, w) => (burns(it, w) ? { x: it.x, y: it.y - 11, radius: 84, hot: true } : null),
       paint(it, b, w, t) {
+        if (!w.meets(it)) return
         const x = R(it.x)
         const y = R(it.y)
         const age = w.time - it.at

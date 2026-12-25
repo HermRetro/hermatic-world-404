@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { contours } from '../../../src/lands/kit/ground.js'
 import { closes } from '../../../src/lands/kit/plane.js'
-import { guise } from '../../../src/lands/kit/paint/ground.js'
 import { leaves, outdated } from '../../../src/lands/kit/paint/leaves.js'
+import { sealed } from '../../../src/lands/kit/paint/sealed.js'
 import { turned, sheetOf, rewrite, rowsOf } from '../../../src/lands/kit/tiles.js'
 import { open } from '../../helpers/land.mjs'
 import bench, { coarse } from '../benches/pages.js'
@@ -146,6 +146,8 @@ test('A hidden corner pretends to be the rock around it', () => {
   map[12] = map[12].slice(0, 10) + '?,,,' + map[12].slice(14)
   map[3] = map[3].slice(0, 10) + '?,,,' + map[3].slice(14)
   const sheet = sheetOf([{ at: [0, 0], map }], 'bench')
-  assert.equal(guise(sheet, 12 * 40 + 12), 5)
-  assert.equal(guise(sheet, 3 * 40 + 12), 1)
+  const page = { ...sheet, changed: [], floors: new Map(), roofs: new Map() }
+  const { stuff } = sealed({ row0: 0, natural: () => true }, page)
+  assert.equal(stuff[12 * 40 + 12], 5)
+  assert.equal(stuff[3 * 40 + 12], 1)
 })

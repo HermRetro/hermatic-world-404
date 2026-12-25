@@ -9,7 +9,7 @@
 // firm   true if it never moves or goes away, so that she may be wound back to it
 // others true for one that holds loads and animals but never her, because something else decides for her
 //
-// `borne(it, x, w)` beside it tells tools/lands/explore.mjs the height of what sinks under her alone.
+// `borne(it, x, w)` beside it is for tools/lands/explore.mjs: how high what sinks is where she stands on it alone.
 
 /** The steepest ground she can walk on, in pixels down for every pixel along. */
 export const steepest = 1.5

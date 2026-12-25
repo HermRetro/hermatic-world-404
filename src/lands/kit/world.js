@@ -105,7 +105,7 @@ export function createWorld(outside) {
   }
 
   w.hurt = (h, why = 'thorn') => {
-    if (w.rewinding || w.reeling || h.ride?.safe) return
+    if (w.rewinding || h.ride?.safe) return
     rewind(w, h, why)
   }
   w.danger = (h) => {

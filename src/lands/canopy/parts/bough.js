@@ -51,9 +51,11 @@ const kind = {
     const u = along(it, x)
     return u < 0 || u > 1 ? null : it.homeY + sag(it, u)
   },
+  // How low it is with her where she stands, whatever else lies on it already.
   borne(it, x) {
     const u = along(it, x)
-    return u < 0 || u > 1 ? null : it.homeY + Math.min(it.most, it.give * lever(u)) * size * u * u
+    if (u < 0 || u > 1) return null
+    return it.homeY + Math.max(it.sunk, Math.min(it.most, it.give * lever(u))) * size * u * u
   },
   start(it) {
     // `extra` is what weighs on its tip without being a load: birds, a goat, bees.
