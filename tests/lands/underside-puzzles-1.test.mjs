@@ -283,7 +283,7 @@ test('5.4 He stands in the Swing for a minute at least, and lives at the fire on
   Object.assign(h, { turned: false, x: left + 16 * 28, y: top + 16 * 33, vy: 0, ground: null })
   run('', 30)
   run('use', 2)
-  assert.match(w.line?.text ?? '', /middle of something/)
+  assert.match(w.line?.text ?? '', /going past/)
   run('', 120 * 62)
   assert.equal(land.state.ren, 'swing', 'as long as she is there')
   Object.assign(h, { x: left + 16 * 110, y: top + 16 * 14, vy: 0 })
