@@ -66,11 +66,19 @@ test('A land hears what it has forgotten, moved or taken from another', () => {
   assert.ok(stray.includes('still has hole:marsh-1, which belongs to marsh'))
 })
 
+test('What lies in one of two homes, and never in both, is there once', () => {
+  const lies = ([col, row], when) => at(col, row, note({ id: 'page:cal-8', when }))
+  const twice = (...things) => said(things).filter((line) => /times/.test(line))
+  assert.deepEqual(twice(lies([3, 17], '!moved'), lies([5, 17], 'moved')), [])
+  assert.equal(twice(lies([3, 17], 'here'), lies([5, 17], 'moved')).length, 1)
+  assert.equal(twice(lies([3, 17], '!moved'), lies([5, 17], 'moved'), lies([7, 17], 'moved')).length, 1)
+})
+
 test('A great square that a land has given ways of its own is still that one', () => {
   const ride = big({ art: 'still' })
   const missing = (things) =>
-    faults([still([at(3, 17, ...things)])]).filter((line) => /great/.test(line))
-  assert.deepEqual(missing([]), ['still has no great square:still'])
+    faults([still([at(3, 17, ...things)])]).filter((line) => /road.home/.test(line))
+  assert.deepEqual(missing([]), ['still has no road/home-still'])
   assert.deepEqual(missing([ride]), [])
   assert.deepEqual(
     missing([{ ...ride, kind: Object.assign(Object.create(ride.kind), { box: () => null }) }]),

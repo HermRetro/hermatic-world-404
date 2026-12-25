@@ -407,6 +407,7 @@ test('The other girl waves once, only on the old page, and only if she is given 
   const girl = thing('girl:three')
   run('', 300)
   assert.ok(!girl.met, 'nobody is there today')
+  assert.ok(!/Another girl/.test(w.beside?.text ?? ''), 'and nobody is told of her')
   run('use', 70)
   run('', 60)
   assert.ok(!has(game, 'girl:three'), 'put away too soon')
