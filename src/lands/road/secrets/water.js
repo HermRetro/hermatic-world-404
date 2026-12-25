@@ -4,6 +4,7 @@ import { ink, peach, cream } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { socket } from '../../kit/parts/sockets/socket.js'
+import { homeOf } from '../homes/landmark.js'
 import { at, eased, near, stands } from './watch.js'
 
 // 23 and 26: what is under the water of the cave lake, and in the ice of the high railway.
