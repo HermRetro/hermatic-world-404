@@ -1,5 +1,5 @@
 import { backing } from '../../kit/paint/matter.js'
-import { speck, tint } from '../../kit/paint/raster.js'
+import { drift, speck, tint } from '../../kit/paint/raster.js'
 import { colAt, lime, px, py, rowAt } from './places.js'
 import { windowAt } from './window.js'
 
@@ -24,6 +24,25 @@ const wet = wall(
     return mod(u, 53) < 1 && speck(Math.floor(u / 53), y >> 6, 5) < 0.4 ? 3 : -1
   },
   { reach: 40 },
+)
+
+// The last of the burrows: three squares of brown earth, and then somebody has laid tiles.
+const earthen = wall(['#1c1730', '#271d38', '#35253f', '#472f45'], () => -1, { reach: 40 })
+
+// The Well is round. Its rings of stone bend away from the eye, and its stones are narrower at the sides.
+const [middle, half] = [px(178), 19 * 16]
+const ringed = wall(
+  ['#0f1f33', '#142a40', '#1a364b', '#234657'],
+  (x, y, gap) => {
+    const u = Math.max(-0.98, Math.min(0.98, (x - middle) / half))
+    const v = y - py(64) + (y - py(64)) * u * u * 0.35
+    const row = Math.floor(v / 24)
+    const turn = Math.asin(u) * 190 + mod(row, 2) * 28
+    if (mod(v, 24) < 1 || mod(turn, 56) < 1.2) return 4
+    return gap > 5 && mod(v, 24) < 2 && speck(Math.floor(turn / 56), row, 4) < 0.5 ? 3 : -1
+  },
+  { grain: 0.8, reach: 44 },
+  ['#0b1728'],
 )
 
 const foam = ['#cfeadb', '#5fb7a2', '#2f7f7a']
@@ -64,6 +83,15 @@ function arcaded(wall, { from, bay, half, spring }, colours) {
   }
 }
 const waves = tiled(bottle, py(7) + 4, '#0b2430')
+// In the cave behind the way in most of them have come off again, one by one.
+const [bare, whole] = [px(12), px(39)]
+function shed(x, y, gap) {
+  const [u, v] = [Math.floor(x / 16), Math.floor((y - 4) / 16)]
+  const kept = (16 * u - bare) / (whole - bare)
+  const n = drift(u * 0.21, v * 0.27, 31) * 0.8 + speck(u, v, 32) * 0.2
+  if (n > kept * 0.95 || y > py(16)) return wet(x, y, gap)
+  return waves(x, y, gap)
+}
 const baths = arcaded(waves, { from: 47, bay: 144, half: 52, spring: 12 }, [
   '#2f7f7a',
   '#0d2833',
@@ -71,6 +99,8 @@ const baths = arcaded(waves, { from: 47, bay: 144, half: 52, spring: 12 }, [
 ])
 const changing = tiled(bottle, py(31) + 4, '#0b2430')
 const plain = tiled(['#0f2734', '#13303e', '#183b49', '#1e4754'], 0, '#0b1f2c')
+// Before the way out stands dusty lilac light.
+const lilac = tiled(['#231f3c', '#2c2748', '#38315a', '#463e6a'], 0, '#191631')
 // The Tank: the same tiles after years under water.
 // What light there is comes down in slanting bands through the floor of glass.
 const under = tiled(['#0b1f2c', '#0e2934', '#12343c', '#173f45'], lime.tank + 40, '#091824')
@@ -80,7 +110,40 @@ const arches = arcaded(under, { from: 9, bay: 176, half: 60, spring: 47 }, [
   '#081724',
   '#06131f',
 ])
+// Something has gone round in here for so long that its side has polished a path into the green, and it has
+// leaned on the wall now and then, with four fingers.
+const polished = ['#30766f', '#479488', '#225c5c'].map((one) => tint(one))
+const path = (x) => py(49.5) + 44 * Math.sin((x - px(9)) * 0.0135) + 9 * Math.sin(x * 0.041)
+const hands = [
+  [px(16.5), py(45.5), -1],
+  [px(28), py(53.5), 1],
+  [px(31), py(42), 1],
+  [px(43.5), py(43.5), -1],
+  [px(48.5), py(54), 1],
+]
+/** What her great neighbour has left on the tiles: 1 polished, 2 the rim of it, 0 nothing. */
+function rubbed(x, y) {
+  for (const [hx, hy, way] of hands) {
+    const [u, v] = [(x - hx) * way, y - hy]
+    if (Math.abs(u) > 26 || Math.abs(v) > 26) continue
+    if (u * u + v * v * 1.3 < 90) return 1
+    for (let n = 0; n < 4; n++) {
+      const a = -2.5 + n * 0.62
+      const along = u * Math.cos(a) + v * Math.sin(a)
+      const off = Math.abs(u * Math.sin(a) - v * Math.cos(a))
+      if (along > 6 && along < 19 && off < 2.2) return 1
+      if (Math.hypot(u - 20 * Math.cos(a), v - 20 * Math.sin(a)) < 3.6) return 1
+    }
+  }
+  const v = Math.abs(y - path(x))
+  const wide = 15 + 4 * drift(x * 0.05, 3, 8)
+  if (v > wide) return 0
+  return v > wide - 5 && speck(x >> 1, y >> 1, 6) < 0.5 ? 0 : v > wide - 7 ? 2 : 1
+}
 function drowned(x, y, gap) {
+  const rub = y > py(40) ? rubbed(x, y) : 0
+  if (rub && mod(y - 4, 16) !== 15 && mod(x, 16) !== 15)
+    return polished[rub === 2 ? 2 : mod(y - 4, 16) < 2 ? 1 : 0]
   const v = y - py(37)
   const u = mod(x - v * 0.55, 176)
   const reach = 230 + 60 * Math.sin(Math.floor((x - v * 0.55) / 176) * 2.3)
@@ -123,6 +186,12 @@ const blocks = (tones, seam) =>
   )
 const dry = blocks(['#1b2a40', '#22344b', '#2a3f57', '#334b63'], '#131f33')
 const mossy = blocks(['#10273a', '#153344', '#1a404e', '#224f5a'], '#0c1c2c')
+// Low vaults from pillar to pillar.
+const vaulted = arcaded(mossy, { from: 95.5, bay: 176, half: 66, spring: 68 }, [
+  '#2f6167',
+  '#0d1f30',
+  '#0a1828',
+])
 const lined = wall(['#f3f7e2', '#c9d9cc', '#93b3ab', '#93b3ab'], () => -1, { grain: 1 })
 
 // Plates riveted to one another, brown as an old kettle.
@@ -143,7 +212,9 @@ const seabed = wall(['#0d1f38', '#112a45', '#163752', '#1c4660'], () => -1, { gr
 
 // Which wall is where: first column and row, last column and row. The first that holds a square wins.
 const places = [
-  [0, 0, 37, 19, wet],
+  [0, 0, 2, 19, earthen],
+  [3, 0, 37, 15, shed],
+  [3, 0, 37, 19, wet],
   [38, 0, 81, 20, baths],
   [82, 0, 121, 20, dry],
   [82, 18, 91, 25, dry],
@@ -153,7 +224,7 @@ const places = [
   [184, 36, 191, 44, wet],
   [0, 20, 40, 36, plates],
   [41, 20, 87, 36, changing],
-  [158, 24, 199, 36, plain],
+  [158, 24, 199, 36, lilac],
   [158, 38, 166, 45, dry],
   [158, 45, 199, 57, plates],
   [60, 53, 82, 60, mossy],
@@ -161,9 +232,9 @@ const places = [
   [60, 37, 91, 53, mossy],
   [0, 61, 41, 73, plain],
   [42, 60, 81, 75, mossy],
-  [82, 60, 121, 78, mossy],
+  [82, 60, 121, 78, vaulted],
   [122, 60, 160, 79, seabed],
-  [160, 57, 199, 75, wet],
+  [160, 57, 199, 75, ringed],
 ]
 const kinds = new Map()
 function wallAt(col, row) {

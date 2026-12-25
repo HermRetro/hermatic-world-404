@@ -3,6 +3,7 @@ import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/waterworks/index.js'
 import { turn } from '../../src/lands/waterworks/waters.js'
+import { stands, weed } from '../../src/lands/waterworks/parts/weed.js'
 import { check } from '../../tools/lands/check.mjs'
 
 // Columns and rows of the land, as in its plan. A row here is that of a floor.
@@ -12,7 +13,7 @@ const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 
 // Until the puzzles are there, nobody sets these.
-const later = ['pumped', 'chute', 'lift', 'drain', 'cup']
+const later = ['pumped', 'chute', 'lift', 'drain', 'cup', 'main']
 // Here the lands lie that are not drawn yet: burrows twice, undercroft, underside.
 const beyond = ['0,12', '0,68', '199,32', '136,79']
 
@@ -138,4 +139,22 @@ test('Out of the water she gets to the ledge over it at every mark of the Nave',
     run('', 60)
     assert.ok(h.ground && rowOf(h.y) === ledge, `${n} ${keys}: ${where(h)}`)
   }
+})
+
+test('The weed in the Nave stays under the water, and the great wheel waits for its signal', () => {
+  const world = put({ b: 2, n: 0, w: 1 }, at(120, 60))
+  const plant = weed({ tall: 8 })
+  Object.assign(plant, at(118, 60))
+  assert.equal(stands(plant, world.w), 6)
+  Object.assign(world.land.kept, turn(world.land.kept, 'plug'))
+  world.run('', 600)
+  const tall = stands(plant, world.w)
+  assert.ok(tall > 60 && tall < 7 * 16, tall)
+  const wheel = world.land.things.find((it) => it.hub)
+  Object.assign(world.h, at(136, 60))
+  world.run('', 60)
+  assert.equal(wheel.turned, 0)
+  world.w.set(world.land, 'main', true)
+  world.run('', 60)
+  assert.ok(wheel.turned > 0)
 })

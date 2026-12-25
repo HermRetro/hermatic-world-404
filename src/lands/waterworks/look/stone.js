@@ -145,6 +145,9 @@ export function chains() {
     [102, 19, 24],
     [105, 19, 24],
     [107, 19, 24],
+    [131, 26, 27],
+    [138, 23, 27],
+    [145, 24, 27],
   ]
   function pass(b, s) {
     const col = colAt(s.x)
