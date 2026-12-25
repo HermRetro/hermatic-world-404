@@ -426,7 +426,7 @@ For several dials give each its own `sets` and join them with `all`. Without `ke
 
 ### `order`
 
-`parts/switches/logic.js`. Waits for signals in the right order. A row of lamps on the wall shows how many are right. A wrong one puts them all out and turns the signals off again, so the switches go back.
+`parts/switches/logic.js`. Waits for signals in the right order. A row of lamps on the wall shows how many are right. A wrong one puts them all out and turns the signals off again, so the switches go back, those with `keep` too. After loading it counts the kept ones at the head of the list, and she goes on from there.
 
 | option  | default  | meaning                                    |
 | ------- | -------- | ------------------------------------------ |
@@ -524,6 +524,7 @@ It needs solid squares right above the opening, or she jumps over it. Three squa
 | `when`    |          | a signal without which it is locked                                           |
 | `keep`    | true     | stays open; with `false` she can shut it again                                |
 | `tall`    | 3        | squares                                                                       |
+| `loose`   | false    | hangs aslant by one hinge and gives way when she walks or crawls against it   |
 | `style`   | `'wood'` |                                                                               |
 | `replies` |          | `'answers'` three knocks with three, or `'opens'` to them and to nothing else |
 | `code`    | 3        | another number of knocks                                                      |
@@ -533,7 +534,7 @@ It needs solid squares right above the opening, or she jumps over it. Three squa
 at(20, 16, door({ id: 'way-home', side: 'right' }))
 ```
 
-With a `side` it is the way back from a place she has reached the hard way. E at a locked door knocks at it, Down + E knocks at any.
+With a `side` it is the way back from a place she has reached the hard way. E at a locked door knocks at it, Down + E knocks at any. Where she is on her knees because there is no room to stand, E opens it as it does everywhere: a crawl may end at a door with `tall: 2`.
 
 `gate` or `door`? A door is opened by her, where it stands. A gate is opened by something else.
 
