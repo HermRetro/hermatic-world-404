@@ -101,9 +101,8 @@ function drawn(map) {
 function sheetFor(it, w) {
   const land = it.of ? w.lands.get(it.of) : it.land
   if (!land?.sheet) return it.map ? drawn(it.map) : null
-  if (it.page === 'now') return land.sheet
-  if (it.page) return land.pages?.get(it.page) ?? land.sheet.then ?? land.sheet
-  return (w.oldWorld && land.sheet.then) || land.sheet
+  const page = it.page ?? (w.oldWorld ? 'then' : 'now')
+  return land.pages?.get(page) ?? (page === 'now' ? null : land.sheet.then) ?? land.sheet
 }
 
 /** What one square, or a few that share a pixel, look like from far away. */
