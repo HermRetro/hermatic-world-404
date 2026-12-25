@@ -3,7 +3,7 @@
 export const people = {
   // At the bench on Mott's Landing. Min answers only on paper.
   mott: {
-    first: 'Mind the beat. It minds you.',
+    first: "Mind the beat. You're half a step out.",
     again: 'I know that step. Two to the tick.',
     // Counting the strokes on his fingers.
     onTheHour: 'Forty clocks. One opinion.',
@@ -17,7 +17,7 @@ export const people = {
     // Before sent:mott, on his way to the tube.
     stopped: 'Min stopped his. All of them! On purpose!',
     // With the long reply about the two hats on the spike.
-    counted: 'He wrote back. Eleven words. I counted.',
+    counted: 'Min used a whole sheet for "No". Ruled, too.',
     withCog: 'Suits you. Which way do you turn?',
     withIceCog: 'Sixteen teeth. Fifteen, if you keep it near the fire.',
     withJack: 'Ask him where my teaspoon is.',
@@ -176,7 +176,7 @@ export const prints = {
   suitcase: 'Locked. It hums.',
   parlourCat: 'It turns over. Once.',
   // Puzzle 3, the offer on the plate when the drummer sits. The drummer never speaks.
-  key: 'Take the key',
+  key: 'Take key',
   // Backs of the eight soldiers. Turn the last 5 round.
   soldierNumbers: ['1', '2', '3', '4', '5', '6', '7', '5'],
   // Shop before, including the hour of thirteen. Paste a slip beneath each price.
