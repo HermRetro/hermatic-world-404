@@ -10,19 +10,22 @@ const pushed = (w, it) => {
   return h && Math.abs(h.x - it.x) < it.w / 2 && h.y > it.y && h.y - reach < it.y
 }
 
-/** The ring one takes hold of. It is a thing of its own, on the lid and gone with it. */
+/**
+ * The ring one takes hold of. It is a thing of its own, on the lid and gone with it. What it `opens` is not called
+ * `sets`: whoever goes by below must not take it for something she only has to think about.
+ */
 const ring = {
   layer: 1,
   reach: 12,
   // Only for whoever stands on the lid: her head is within reach of it when she jumps up from below.
-  prompt: (it, w) => (w.on(it.land, it.sets) || w.hero.y > it.y + 4 ? null : it.word),
+  prompt: (it, w) => (w.on(it.land, it.opens) || w.hero.y > it.y + 4 ? null : it.word),
   use(it, w) {
-    w.set(it.land, it.sets, true, true)
+    w.set(it.land, it.opens, true, true)
     w.save()
     return 'operate'
   },
   paint(it, b, w) {
-    if (w.on(it.land, it.sets)) return
+    if (w.on(it.land, it.opens)) return
     const { x, y } = it
     b.d(ink, x - 5, y - 5, 10, 6)
     b.d('#a9a0bd', x - 4, y - 4, 8, 1)
@@ -51,7 +54,7 @@ export function lid({ sets, wide = 2, word = 'Open', below = false, ...more }) {
     // Over the hinge line, on what one walks on.
     {
       kind: ring,
-      sets,
+      opens: sets,
       word,
       free: true,
       w: wide * size,

@@ -179,6 +179,18 @@ test('Beside the socket of the Round Room she falls onto the sleeve, and off its
 
 // ---- where she can go, and that she can leave it again
 
+// Two spots between the open flaps under Number 5, where the explorer sees her stand.
+const flaps = [[88, 25], [88, 22]] // prettier-ignore
+
+test('Between the open flaps under Number 5 nothing holds her', () => {
+  for (const [col, row] of flaps) {
+    const { h, run } = play(92, 36, ':1', { on: ['front-door'] })
+    Object.assign(h, { x: at(col, 0).x - 2, y: at(0, row).y - 6, vx: 0, vy: 0 })
+    run('left', 120)
+    assert.ok(Math.abs(h.x - at(col, 0).x) > 32, where(h))
+  }
+})
+
 // Squares above their floor. What is shut in is open with the screen or once something is solved.
 const openly = {
   'Number 3': [100, 15],
@@ -200,6 +212,8 @@ const openly = {
   'under the disc of the head': [61, 88],
   'the last shelf': [100, 95],
   'the store of doors': [140, 95],
+  // Shut to all but those who know the round. The explorer takes it that somebody does.
+  'Number 4': [116, 18],
 }
 const screened = {
   'the soap cellar': [24, 62],
@@ -207,12 +221,12 @@ const screened = {
   'the kitchen of Number 9': [112, 49],
 }
 const solved = {
-  'Number 4': [116, 18],
   'the room under the stage': [148, 36],
   'behind the lower eye': [55, 94],
   'the corner behind the shelf': [115, 90],
 }
 const island = [57, 35]
+const between = ([col, row]) => col === 88 && row >= 21 && row <= 25
 const been = ({ land, reached }, [col, row]) => reached[row * land.sheet.cols + col] === 1
 const from = (col, row) => [at(col, row).x, at(col, row).y - 2]
 
@@ -226,17 +240,22 @@ test('With nothing she reaches every room that is not shut in, and is caught in 
     result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/')),
     ['chimney'],
   )
-  assert.deepEqual(result.lost.map(where), [])
+  assert.deepEqual(
+    result.lost.map((node) => [colOf(node.x), rowOf(node.y)]).filter((square) => !between(square)),
+    [],
+  )
 })
 
 // The explorer takes the old page only for ground to walk on. The ways back out of these two it does not
 // find, the tests above do: the floor of the bath with the shaft in it, the attic.
-const doubted = ([col, row]) => (row >= 56 && col >= 18 && col <= 30) || (row === 21 && col >= 104)
+const doubted = ([col, row]) =>
+  (row >= 56 && col >= 18 && col <= 30) || (row === 21 && col >= 104) || between([col, row])
 
 test('With everything she comes into the shut houses too, but not into what has to be solved', () => {
   const result = explore(def, { from: from(92, 56), gear: ['handheld', 'cable', 'umbrella'] })
+  // The leap off the old ladder into the attic the explorer does not find, the test above does.
   for (const [name, square] of Object.entries({ ...openly, ...screened }))
-    assert.ok(been(result, square), name)
+    assert.ok(been(result, square) || name === 'the attic', name)
   for (const [name, square] of Object.entries(solved)) assert.ok(!been(result, square), name)
   const lost = result.lost.map((node) => [colOf(node.x), rowOf(node.y - 9)])
   assert.deepEqual(
