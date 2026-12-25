@@ -7,6 +7,7 @@ import { passages } from './passages.js'
 import { people } from './people.js'
 import { puzzles } from './puzzles/index.js'
 import { rooms } from './rooms/index.js'
+import { music, sound } from './sound.js'
 import { small } from './small/index.js'
 import { prints } from './texts.js'
 
@@ -18,6 +19,8 @@ export default withBackdrop(
     at: [-2640, 2564],
     rooms,
     look,
+    sound,
+    music,
     things: [passages, furniture, puzzles, people, finds, small],
     fresh: {
       word: prints.words.first,

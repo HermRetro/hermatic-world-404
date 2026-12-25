@@ -1,7 +1,10 @@
+import { airs } from '../sound.js'
+
 export const fall = [
   // The roof of the valley, over the Address, with the slot its comb goes up into.
   {
     at: [1, 0],
+    ...airs.falling,
     map: `
 ########################################
 ########################################
@@ -29,6 +32,7 @@ export const fall = [
   // right with a board to it.
   {
     at: [2, 0],
+    ...airs.falling,
     name: 'The Fall',
     map: `
 ################::::::#::::####:::######
@@ -56,6 +60,7 @@ export const fall = [
   // A room over the roof of the valley. Its only door is the hole with the rope.
   {
     at: [3, 0],
+    ...airs.six,
     name: 'The First Six',
     back: 'six',
     map: `

@@ -1,8 +1,11 @@
+import { airs } from '../sound.js'
+
 export const margin = [
   // Half a bedroom and a long wall, open to the valley on the right. Over it the Site Map behind
   // its blue door.
   {
     at: [0, 1],
+    ...airs.bed,
     fine: ['island'],
     name: 'The Margin',
     back: 'margin',
@@ -32,6 +35,7 @@ export const margin = [
   // The shaft under the hatch, with a rope in it.
   {
     at: [0, 2],
+    ...airs.shaft,
     map: `
 ##################################.|.=##
 ##################################.|..##

@@ -1,8 +1,11 @@
+import { airs } from '../sound.js'
+
 export const fields = [
   // Two gaps to be written shut and a hanging step between them. The roof is low over the second, and only
   // above its last three squares there is room to jump.
   {
     at: [4, 1],
+    ...airs.fields,
     fine: ['island'],
     name: 'The Fields',
     map: `
@@ -37,6 +40,7 @@ export const fields = [
   // hollow of the floor. The alcove is behind whoever climbs the boxes.
   {
     at: [4, 2],
+    ...airs.post,
     name: 'Nothing Is Wrong',
     back: 'hall',
     map: `
@@ -66,6 +70,7 @@ export const fields = [
   // Reading Room.
   {
     at: [5, 1],
+    ...airs.hill,
     name: 'The Long Bar',
     map: `
 ########################################
@@ -93,6 +98,7 @@ export const fields = [
   // The foot of the hillside and the low door.
   {
     at: [5, 2],
+    ...airs.hill,
     map: `
 =.......:::::::::::::::::::::::::::==###
 ========:::::::::::::::::::::::::::==###

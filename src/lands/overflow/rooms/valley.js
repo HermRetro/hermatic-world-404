@@ -1,3 +1,5 @@
+import { airs } from '../sound.js'
+
 export const valley = [
   // Over the cliff: the bank before the blue door, a gap for twenty-eight squares of letters,
   // the hanging step.
@@ -85,6 +87,7 @@ export const valley = [
   // the 1, a pocket under the noughts.
   {
     at: [1, 2],
+    ...airs.cliff,
     name: 'The Cliff',
     map: `
 @@@@@@@@@@@@@@@:::::::::::::::::::::::::
@@ -142,6 +145,7 @@ export const valley = [
   // they went down to is not here.
   {
     at: [3, 2],
+    ...airs.tunnel,
     map: `
 ::::::::::::::::::######################
 ::::::::::::::::########################

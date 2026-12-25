@@ -23,7 +23,7 @@ const order = [
 // Nobody takes anything out of the air. It has long arms, but they are for holding on.
 const air = { fast: true, seat: (it) => [it.x, it.y] }
 
-const named = (it, id) => it.land.things.find((one) => one.id === id)
+const named = (it, id) => it.land.things.find((one) => one.name === id)
 const inTheHole = (it, h) => !!h.ride && Math.abs(h.x - it.x) < 60 && h.y < it.land.top + 60 && h.vy > 60
 const settled = (it, w) => w.on(it.land, 'landed')
 

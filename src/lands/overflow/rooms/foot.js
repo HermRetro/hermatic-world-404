@@ -1,7 +1,10 @@
+import { airs } from '../sound.js'
+
 export const foot = [
   // Behind the door with six lamps.
   {
     at: [0, 3],
+    ...airs.nobody,
     name: "Nobody's Room",
     back: 'counter',
     map: `
@@ -30,6 +33,7 @@ export const foot = [
   // Eighteen squares for six slabs, and the cellar the noughts lead to.
   {
     at: [1, 3],
+    ...airs.counter,
     name: 'The Counter',
     back: 'counter',
     map: `
@@ -59,6 +63,7 @@ export const foot = [
   // down.
   {
     at: [2, 3],
+    ...airs.sea,
     name: 'The Standing Sea',
     map: `
 #####&&&&::::!:::::&&&:::::::##:::######
