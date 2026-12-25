@@ -60,12 +60,16 @@ export function attend(it, w, dt, gap) {
   const h = w.hero
   const level = Math.abs(h.y - it.y) < 70
   const close = gap < near && level
+  const free = close && !it.sleeping && !w.line && !it.paper
   if (close && !it.close && w.time > it.greeted) {
     it.glance = 1.3
-    const free = !it.sleeping && !w.line && !it.paper
     // Whoever still owes her an answer does not wait to be asked.
     const hail = free && (owing(it, w) ?? choose(it, w, (beat) => beat.hail))
     if (hail && fresh(it, hail)) tell(it, w, hail)
+  } else if (free && w.ticks % 30 === 0) {
+    // Something may also come to be so while she is there.
+    const now = choose(it, w, (beat) => beat.hail === 'now')
+    if (now && fresh(it, now)) tell(it, w, now)
   }
   if (close) it.greeted = w.time + 9
   it.close = close
