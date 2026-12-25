@@ -10,7 +10,7 @@ export const people = {
     // At the cut reeds, dawn.
     dawn: 'Cut them long. You can always have a shorter boat.',
     // Binding hulls until noon.
-    morning: 'Reeds remember bending. Planks sulk.',
+    morning: 'Wet reeds keep the bend. Planks spring back.',
     // Sitting in a new hull in the afternoon.
     afternoon: ['She floats!', 'I say that every time. Every time.'],
     // The candle boat goes out at 20 h.
@@ -48,7 +48,7 @@ export const people = {
     // The bell is hanging but has no clapper yet.
     noTongue: 'Sounds like a boot coming off.',
     // marsh/bell, after the first full ring.
-    bell: 'There. Now the fog has to say please.',
+    bell: 'That carries. Clear to the last mooring.',
     // marsh/wheel, seen turning by day.
     wheel: 'Eight little boats. All tied to the same wheel.',
     // While her reflection is on the hook in the Cloakroom.
@@ -99,7 +99,7 @@ export const people = {
     firefly: 'Is it showing?',
     rain: 'A drop went down my collar.',
     // Six extra frogs have arrived to Tide.
-    tide: 'Do come in. Mind the edge.',
+    tide: 'Do come in. Mind my cuffs.',
     later: ['Your boot, madam.', 'I can go a little higher.', 'My other cuff is quite dry.'],
   },
   // Second pad with a singer. Middle attends to the other two.
@@ -196,7 +196,7 @@ export const signs = {
   // Gold frame at c101. Swap the halves of every letter, upper half one square to the right.
   sixthMirror: 'NOBODY IN PARTICULAR',
   // Ghost train, one painted board per spring in ride order.
-  ghosts: ['BOO', 'BOO, AS ABOVE', 'MIND THE STEP', 'THE ONE BEHIND ME\nIS WORSE', 'HELLO'],
+  ghosts: ['BOO', 'BOO, AS ABOVE', 'MIND MY SHEET', 'THE ONE BEHIND ME\nIS WORSE', 'HELLO'],
   ticketCabin: 'ONE TURN.\nNO REFUNDS.\nNO HURRY.',
   // Through the handheld, at the head of the queue at c174.
   needle: 'THE NEEDLE\nOPENING TUESDAY',
