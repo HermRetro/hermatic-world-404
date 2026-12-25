@@ -35,7 +35,8 @@ function levelOf(it, w) {
     return topOf(it.land.row0 + row) + 3
   }
   it.lake ??= it.land.things.find((one) => one.name === it.water)
-  return R(it.lake.level)
+  // A basin has a depth instead of a level, and none at all while it is dry.
+  return R(it.lake.level ?? w.poolsOf(it.lake)[0]?.top ?? it.lake.y)
 }
 
 // What is not to be seen as it is waits until the picture has been taken.
@@ -225,7 +226,7 @@ function lay(it, b, w, t) {
  * Still water that shows what is above it. It lies on water that is there already, from the map or a vessel.
  *
  * - `from`, `to` its first and last column
- * - `y` the row of the surface, a function `(w, land)` of it, or the id of a vessel to follow
+ * - `y` the row of the surface, a function `(w, land)` of it, or the id of a vessel or basin to follow
  * - `twin(w, land)` whether she has a reflection herself
  * - `shows(it, w)` what the water shows of a thing: true as it is, false nothing, or a painter
  *   `(it, b, w, t)` that is only seen in the water. Without it every thing says so itself, with `twin`
