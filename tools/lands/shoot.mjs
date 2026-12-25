@@ -2,18 +2,21 @@
 //
 //   node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:60 right+jump:40 :30"
 //        [--size 1280x720] [--hour 19.4] [--weather rain] [--gear handheld,cable] [--found a,b]
-//        [--on signal] [--kept '{"t":24}'] [--calm] [--every 20]
+//        [--on signal] [--kept '{"t":24}'] [--change '{"channel":2}'] [--calm] [--every 20]
 //   node tools/lands/shoot.mjs out.png --land burrows --sheet 0.5 [--area=x0,y0,x1,y1]
 //
 // `--bench name` takes the land from tests/lands/benches/name.js instead.
 // `--keys` runs held keys for a number of steps (120 a second). With `--every n` a picture is
 // taken every n steps and all of them are laid out on one sheet, three to a row. `--on` sets signals of
-// the land, `--kept` what it remembers (`land.kept`) as JSON, `--calm` is reduced motion. album.mjs takes every room of a land at once.
+// the land, `--kept` what it remembers from before (`land.kept`), `--change` what changes in it now (as
+// w.change does), both as JSON. `--gear all` gives her everything, `--calm` is reduced motion. album.mjs takes
+// every room of a land at once.
 import { fileURLToPath } from 'node:url'
 import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { build } from 'vite'
 import { chromium } from 'playwright-core'
+import { gearIn } from './gear.mjs'
 
 const root = (name) => fileURLToPath(new URL('../../' + name, import.meta.url))
 
@@ -94,38 +97,40 @@ export async function studio({
       const url = await page.evaluate(([l, s, a]) => window.studio.sheet(l, s, a), [land, scale, area])
       return Buffer.from(url.split(',')[1], 'base64')
     },
-    // Several pictures on one page, in reading order, with their names if there are any.
-    async board(shots, across = 3, names = []) {
-      const urls = shots.map((shot) => 'data:image/png;base64,' + shot.toString('base64'))
-      const url = await page.evaluate(
-        async ([list, n, titles]) => {
-          const images = await Promise.all(
-            list.map(async (src) => createImageBitmap(await (await fetch(src)).blob())),
-          )
-          const w = Math.round(images[0].width / 2)
-          const h = Math.round(images[0].height / 2)
-          const sheet = document.createElement('canvas')
-          sheet.width = n * w
-          sheet.height = Math.ceil(images.length / n) * h
-          const ctx = sheet.getContext('2d')
-          ctx.font = '14px monospace'
-          for (const [i, image] of images.entries()) {
-            const [x, y] = [(i % n) * w, Math.floor(i / n) * h]
-            ctx.drawImage(image, x, y, w - 2, h - 2)
-            if (!titles[i]) continue
-            ctx.fillStyle = '#000'
-            ctx.fillRect(x, y, 10 + ctx.measureText(titles[i]).width, 19)
-            ctx.fillStyle = '#fff'
-            ctx.fillText(titles[i], x + 5, y + 14)
-          }
-          return sheet.toDataURL('image/png')
-        },
-        [urls, across, names],
-      )
-      return Buffer.from(url.split(',')[1], 'base64')
-    },
+    board: (shots, across, names) => board(page, shots, across, names),
     close: () => browser.close(),
   }
+}
+
+/** Several pictures on one, in reading order, with their names if there are any. Any page can lay them out. */
+export async function board(page, shots, across = 3, names = []) {
+  const urls = shots.map((shot) => 'data:image/png;base64,' + shot.toString('base64'))
+  const url = await page.evaluate(
+    async ([list, n, titles]) => {
+      const images = await Promise.all(
+        list.map(async (src) => createImageBitmap(await (await fetch(src)).blob())),
+      )
+      const w = Math.round(images[0].width / 2)
+      const h = Math.round(images[0].height / 2)
+      const sheet = document.createElement('canvas')
+      sheet.width = n * w
+      sheet.height = Math.ceil(images.length / n) * h
+      const ctx = sheet.getContext('2d')
+      ctx.font = '14px monospace'
+      for (const [i, image] of images.entries()) {
+        const [x, y] = [(i % n) * w, Math.floor(i / n) * h]
+        ctx.drawImage(image, x, y, w - 2, h - 2)
+        if (!titles[i]) continue
+        ctx.fillStyle = '#000'
+        ctx.fillRect(x, y, 10 + ctx.measureText(titles[i]).width, 19)
+        ctx.fillStyle = '#fff'
+        ctx.fillText(titles[i], x + 5, y + 14)
+      }
+      return sheet.toDataURL('image/png')
+    },
+    [urls, across, names],
+  )
+  return Buffer.from(url.split(',')[1], 'base64')
 }
 
 export const keysOf = (text) =>
@@ -152,6 +157,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       found: { type: 'string', default: '' },
       on: { type: 'string', default: '' },
       kept: { type: 'string', default: '{}' },
+      change: { type: 'string' },
       calm: { type: 'boolean' },
       every: { type: 'string' },
       sheet: { type: 'string' },
@@ -170,10 +176,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       y,
       hour: Number(values.hour),
       weather: values.weather,
-      gear: list(values.gear),
+      gear: gearIn(values.gear),
       found: list(values.found),
       on: list(values.on),
       kept: JSON.parse(values.kept),
+      change: values.change && JSON.parse(values.change),
     })
     let png
     if (values.sheet)
