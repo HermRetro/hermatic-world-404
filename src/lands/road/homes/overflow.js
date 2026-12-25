@@ -1,6 +1,6 @@
 import { lakebed } from '../../../trails/regions/lantern-hollow.js'
 import { emit } from '../../../lighting/lights.js'
-import { ink, peach, cream } from '../../../art/brush.js'
+import { ink, peach } from '../../../art/brush.js'
 import { write } from '../../kit/text/write.js'
 import { greatHole } from '../../kit/parts/squares/great-hole.js'
 import * as art from '../../kit/parts/rides/art.js'
@@ -49,30 +49,30 @@ const canvas = {
   },
   paint(it, b, w) {
     const { left, right, top, bottom } = cloth
-    const u = it.off === null ? 0 : Math.min(1, it.off / pulled)
-    const at = R(left + (w.reduced ? R(u) : u * u * (3 - 2 * u)) * (east + 4 - left))
+    const at = edge(it, w)
     const wide = Math.min(right - left, east + 6 - at)
-    if (u < 1) {
+    const tied = it.off === null || it.off < pulled
+    if (tied) {
+      // Only its upper hand of cloth is seen. Below that it is a darker place in the water with a fold or two.
       for (let x = 0; x < wide; x += 2) {
         const fold = Math.sin(x * 0.21) + Math.sin(x * 0.083 + 2)
-        const tone = fold > 0.9 ? '#746b84' : fold > -0.5 ? '#5d566f' : '#48425a'
         const sag = R(3 * Math.sin((x / (right - left)) * Math.PI))
-        b.d(tone, at + x, top + sag, 2, bottom - top - sag)
-        b.d('#aba1b4', at + x, top + sag, 2, 1)
-        b.d(ink, at + x, bottom, 2, 1)
+        b.d('#22294a', at + x, top + sag, 2, bottom - top - sag)
+        b.d(fold > 0.9 ? '#46486a' : fold > -0.5 ? '#3a3d5e' : '#303452', at + x, top + sag, 2, 11)
+        b.d('#6d6d8c', at + x, top + sag, 2, 1)
+        if (fold > 1.2) b.d('#2b3154', at + x, top + sag + 11, 2, 26)
       }
-      // Two patches, and her stitches along the edge.
-      b.d('#4f6b74', at + 22, top + 24, Math.max(0, Math.min(16, wide - 22)), 13)
-      if (wide > 78) b.d('#7a4a55', at + 66, top + 40, 12, 12)
-      for (let x = 4; x < wide - 4; x += 9) b.d('#c8434f', at + x, top + 6, 4, 1)
+      for (let x = 4; x < wide - 4; x += 9) b.d('#94404f', at + x, top + 6, 4, 1)
       for (const x of [2, 32, 64, 94]) if (x < wide + 2) float(b, at + x, top + 4 + bob(w, x))
-    }
-    // The rope to the lamp post, and what has been pulled in.
-    const end = at + wide
-    if (u < 1) art.cord(b, end, top + 4, 340, 246, 3 * (1 - u))
-    else roll(b, 334, 252)
-    if (!w.on(it.land, 'home-overflow')) board(it, b)
+      art.cord(b, at + wide, top + 4, 340, 246, 3)
+    } else roll(b, 334, 252)
+    if (!w.on(it.land, 'home-overflow')) board(b)
   },
+}
+/** How far to the right the left edge of the cloth has been pulled. */
+function edge(it, w) {
+  const u = it.off === null ? 0 : Math.min(1, it.off / pulled)
+  return R(cloth.left + (w.reduced ? R(u) : u * u * (3 - 2 * u)) * (east + 4 - cloth.left))
 }
 const bob = (w, n) => (w.reduced ? 0 : R(Math.sin(w.time * 1.3 + n) * 0.8))
 
@@ -91,16 +91,15 @@ function roll(b, x, y) {
   b.d('#8a7f96', x - 4, y + 1, 2, 32)
   for (const v of [6, 24]) b.d('#c8434f', x - 6, y + v, 13, 2)
 }
-// Her board hangs on the rope of the bridge.
-function board(it, b) {
-  const [x, y] = [it.x, it.y - 28]
-  for (const u of [-14, 14]) b.d('#d48a59', x + u, y - 5, 1, 6)
-  b.d(ink, x - 21, y - 1, 43, 21)
-  b.d(wood.dark, x - 20, y, 41, 19)
-  b.d(wood.face, x - 20, y, 41, 17)
-  b.d(wood.light, x - 20, y, 41, 1)
+// Her board is nailed low to the lamp post at the end of the bridge.
+function board(b) {
+  const [x, y] = [340, ground(340) - 21]
+  b.d(ink, x - 20, y - 1, 41, 20)
+  b.d(wood.dark, x - 19, y, 39, 18)
+  b.d(wood.deep, x - 19, y + 9, 39, 1)
+  b.d(wood.face, x - 19, y, 39, 1)
   for (const [n, line] of signs.canvas.split('\n').entries())
-    write(b, line, x, y + 3 + n * 8, { font: 'small', align: 'center', color: cream })
+    write(b, line, x, y + 2 + n * 8, { font: 'small', align: 'center', color: '#e0b48c' })
 }
 
 // Of the hole only what lies in the water is seen: the bridge hangs before it.
@@ -111,9 +110,12 @@ const hole = {
     ...plain.kind,
     paint(it, b, w, t) {
       const { ctx } = b
+      const cover = it.land.things.find((one) => one.kind === canvas)
+      const seen = it.filled ? 110 : edge(cover, w) - 200
+      if (seen < 2) return
       ctx.save()
       ctx.beginPath()
-      ctx.rect(200, skin - 1, 110, 80)
+      ctx.rect(200, skin - 1, Math.min(110, seen), 80)
       ctx.clip()
       plain.kind.paint(it, b, w, t)
       ctx.restore()

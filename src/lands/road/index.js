@@ -28,7 +28,8 @@ export default {
   // And how often she has taken the hedgehog's seat.
   // And how many of its notes the goat has eaten.
   // What the letterbox has swallowed and what lies in the nest, the roofs of the goat, and the stones that burn.
-  fresh: { arrow: -1, seat: 0, goat: 0, posted: [], nest: '', roofs: 0, stones: 0, moon: 0 },
+  // And which parts of the picture in the cabin she has seen painted, by their numbers.
+  fresh: { arrow: -1, seat: 0, goat: 0, posted: [], nest: '', roofs: 0, stones: 0, moon: 0, hung: [] },
   things: [
     machinery,
     hearths,

@@ -380,9 +380,10 @@ export function advance(g, input) {
   }
   if (g.land) return lands().explore(g, input, step)
   if (g.room) {
-    if (g.room.scope !== null) return panScope(g, input, step)
+    if (g.room.scope !== null) return panScope(g, input, step) ?? lands()?.looking(g, step)
     if (input.use || input.upTap || input.drop) {
       const event = useFixture(g, input)
+      if (event === 'scope') lands()?.lookAt(g)
       if (event) return event
     }
     move(g, input)

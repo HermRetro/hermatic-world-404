@@ -51,7 +51,7 @@ export function useFixture(g, input) {
     return 'unlock'
   }
   h.vx = h.buffer = 0
-  room.scope = { x: 0, target: 0, dir: 0 }
+  room.scope = { x: 0, target: 0, dir: 0, look: p.look }
   return 'scope'
 }
 
@@ -76,19 +76,30 @@ export const landmarks = {
 const wide = [...sights, ...Object.values(landmarks)]
 /** What the telescope reaches: more as soon as the piece of its dome is home. */
 export const sightsOf = (g) => (g.wild?.on(null, 'road/home-unfinished') ? wide : sights)
+/** Against its western stop it slips a notch. The third time it has gone all the way round. */
+function pushed(g, scope, dir) {
+  const stops = dir < 0 && scope.x < 1 && scope.target === 0
+  scope.past = stops ? (scope.past ?? 0) + 1 : 0
+  if (!stops) return
+  scope.slip = 0.4
+  if (scope.past >= 3) g.wild?.found.add('road/head')
+}
 export function panScope(g, input, dt) {
   if (input.use || input.drop || input.upTap) {
     g.room.scope = null
     return 'back'
   }
-  const dir = Number(!!input.right) - Number(!!input.left)
   const scope = g.room.scope
+  if (scope.look) return
+  const dir = Number(!!input.right) - Number(!!input.left)
   const end = (sightsOf(g).length - 1) * spacing
   // A tap selects a full view. A hold pans freely past it, then settles at the closest sight.
   if (dir && dir !== scope.dir) {
+    pushed(g, scope, dir)
     scope.target = clamp(scope.target + dir * spacing, 0, end)
   }
   scope.dir = dir
+  scope.slip = Math.max(0, (scope.slip ?? 0) - dt)
   if (dir) {
     scope.x = clamp(scope.x + dir * 145 * dt, 0, end)
     if ((scope.x - scope.target) * dir > spacing / 2) scope.target += dir * spacing
@@ -98,5 +109,7 @@ export function panScope(g, input, dt) {
   }
 }
 export function roomName(room) {
-  return room.scope === null ? room.floor.name : wide[Math.round(room.scope.x / spacing)]
+  return room.scope === null || room.scope.look
+    ? room.floor.name
+    : wide[Math.round(room.scope.x / spacing)]
 }
