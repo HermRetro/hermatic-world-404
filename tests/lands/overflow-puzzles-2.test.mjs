@@ -82,6 +82,8 @@ test('6: she stays inside while it flies back, and nothing in it is lost', () =>
   const world = start(46, 34, { kept: { crumb: 3, sock: 6, window: 3 } })
   const { h, run, land, thing } = world
   const house = thing('window')
+  // Set down in its floor she needs a moment to come out on top of it.
+  run('', 30)
   assert.equal(rowOf(h.y), 35, where(h))
   assert.ok(run('', 4000, () => land.kept.window === 6))
   assert.ok(!h.rewound)
