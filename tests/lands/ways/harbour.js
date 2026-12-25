@@ -2,8 +2,8 @@ export default [
   // The first half of the puzzles, 1 to 8.
   { enters: 'puzzle 1: over the ledge with the string of the balloon in her hands', at: [77, 49] },
   { enters: 'puzzle 2: up to the Row on the pan that weighs what she weighs', at: [70, 36] },
-  { enters: 'puzzle 3: let go after thirty squares, and up the shaft to the West End', at: [14, 36] },
-  { does: 'puzzle 3: the same', at: [14, 36], gives: ['flung'] },
+  { enters: 'puzzle 3: let go after thirty squares, and up the shaft to the West End', at: [14, 35] },
+  { does: 'puzzle 3: the same', at: [14, 35], gives: ['flung'] },
   { does: 'puzzle 4: SHE, and nothing else', at: [67, 36], gives: ['answered'] },
   { enters: 'puzzle 4: SHE UP at the Row, on the plank to the shelf', at: [68, 26] },
   { enters: 'puzzle 4: SHE UP at the Field, and a step to the Crown', at: [221, 11] },

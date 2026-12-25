@@ -28,7 +28,11 @@ const boxesOf = (it) => {
   }))
 }
 const within = (it, h) => Math.abs(h.x - it.x) < wide / 2 + 10 && h.y > it.y - rise && h.y < it.y + 20
-const cleared = (it) => it.homeY - it.y > 3 * size
+// Whether there is room to stand over the lid.
+const cleared = ({ land }) => {
+  const it = land.things.find((one) => one.kind === pileKind)
+  return !!it && it.homeY - it.y > 3 * size
+}
 
 const pileKind = {
   layer: 1,
@@ -120,15 +124,14 @@ const ringKind = {
   layer: 0,
   reach: 14,
   // Under the pile there is nothing to be had.
-  prompt: (it, w) => (it.pulled || !cleared(it.pile) ? null : 'Pull'),
+  prompt: (it, w) => (it.pulled || !cleared(it) ? null : 'Pull'),
   start(it, w) {
-    it.pile = it.land.things.find((one) => one.kind === pileKind)
     it.pulled = w.kept(it)
   },
   use(it, w) {
-    if (it.pulled || !cleared(it.pile)) return null
+    if (it.pulled || !cleared(it)) return null
     it.pulled = true
-    w.keep(it.pile)
+    w.keep(it.land.things.find((one) => one.kind === pileKind))
     done(w, it, { x: it.x, y: it.y })
     w.noise('chain', it.x, it.y)
     return 'operate'
