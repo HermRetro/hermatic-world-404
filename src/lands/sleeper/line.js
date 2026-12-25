@@ -31,11 +31,20 @@ export const nameOf = {
 }
 
 /**
- * What the save keeps: the order, whether the rain is off, which case is with whom (`parts/case.js`), and how
- * many birds she has painted into the evening (`parts/wet.js`).
+ * What the save keeps: the order, whether the rain is off, which case is with whom (`parts/case.js`), how many
+ * birds she has painted into the evening (`parts/wet.js`), in which column the walking suitcase has sat down
+ * (`parts/suitcase.js`) and how often she has jumped over the rail of the sheep (`parts/counting.js`).
  * `phi`, how far the country has gone, is not kept.
  */
-export const fresh = { order: printed, dry: false, express: false, cases: 'wdbcn', birds: 0 }
+export const fresh = {
+  order: printed,
+  dry: false,
+  express: false,
+  cases: 'wdbcn',
+  birds: 0,
+  caseAt: 58,
+  jumps: 0,
+}
 
 /** How fast it goes by, by the lever in the cab. */
 export const paceOf = (land) => (land.kept.express ? 2 : 1) * usual
