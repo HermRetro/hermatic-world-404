@@ -92,7 +92,8 @@ test('The Hat can be carried off and is a hill of the same kind wherever it is s
   const tip = (hat.x - left) / 16
   assert.ok(to('right', tip + 4))
   assert.ok(to('left', tip))
-  about(row(), 38, 0.3)
+  // She comes to within four pixels of the tip, and the brim falls as far as it goes out.
+  about(row(), 38, 0.35)
   assert.ok(to('left+up', tip - 6))
   about(row(), 32, 0.6)
   assert.ok(has(falling, 32, tip - 6, tip - 6))

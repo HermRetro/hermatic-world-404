@@ -1,6 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
-import portrait from './portrait.json' with { type: 'json' }
+import { bust } from './bust.js'
 import { cells, stamp, trace, K, W } from './cells.js'
+import { stampDrawn } from './movement.js'
 import { garment } from './wardrobe.js'
 
 // Everything here is counted in the two-pixel grid of the portrait: her head
@@ -11,7 +12,6 @@ export const middle = 12
 const side = 52
 const left = 14
 const top = 9
-const bust = cells(portrait.filter((_, y) => y % 2 === 0).map((row) => row.replace(/(.)./g, '$1')))
 
 /** @typedef {[number, number]} Point */
 
@@ -298,7 +298,6 @@ function flow(rows, sway, rise) {
 
 /** Her head from the portrait with another face, or with its hair moved. */
 function head({ face = 'open', slip = 0, tilt = 0, sway = 0, rise = 0, low = 0 }) {
-  if (face === 'front') return facing
   const key = [face, slip, tilt, sway, rise, low].join()
   if (heads.has(key)) return heads.get(key)
   let rows = bust.slice(0, 23).map((row) => row.slice())
@@ -330,35 +329,25 @@ function head({ face = 'open', slip = 0, tilt = 0, sway = 0, rise = 0, low = 0 }
   return rows
 }
 
-// Her head from the front, for the one drawing between looking left and looking right. This is half of it.
-const facing = [
-  '............',
-  '..........KK',
-  '.......KKKWW',
-  '.....KKKWWWK',
-  '....KKWWWKKK',
-  '...KKWWKKKKK',
-  '...KWWKKKWKK',
-  '..KKWKKWWKKK',
-  '..KWWKKKKKKK',
-  '..KWWKKKKKKK',
-  '.KWWWWKKKKKK',
-  '.KWKKWKKWWWW',
-  '.KWKKWKWKKWW',
-  '.KWKKWKWKKWW',
-  '.KWKKWKWKKWW',
-  '.KWWWWKWWWWW',
-  '.KKKKKKWWWWK',
-  '.KKWKKKKWWWW',
-  'KKKWKKKKKWWW',
-  'KKKKKKKKKKKK',
-  'KKWKKKKKKKKK',
-  '.KKKK.KKKKKK',
-  '',
-].map((half) => [...room, ...cells([half + [...half].reverse().join('')])[0], ...room])
-
 // A sheet of paper, seen from behind her hands.
 const paper = cells(['KKKKKKKK', 'KWWWWWWK', 'KWKKKWWK', 'KWWWWWWK', 'KWKKKKWK', 'KWWWWWWK', 'KKKKKKKK'])
+
+// A drawing that is whole already: only what she wears on her feet goes over it.
+function finished(sheet, { drawn, legs }, { boot }) {
+  layer(sheet, (put) => stampDrawn(put, drawn))
+  if (boot) for (const leg of legs) layer(sheet, (put) => boot(put, leg.boot, leg.path.at(-1)))
+}
+
+// Her body under her head, from its parts.
+function built(sheet, pose, worn) {
+  const { arms, legs, trunk = 'up', chest = [0, 0], hem, bank } = pose
+  for (const arm of arms) if (arm.behind) layer(sheet, (put) => sleeve(put, arm, worn.sleeve))
+  const [back, front] = [false, true].map((before) => legs.filter((leg) => !!leg.before === before))
+  if (back.length === 2 && !worn.boot && paired(...back)) layer(sheet, (put) => limbs(put, back))
+  else for (const leg of back) layer(sheet, (put) => limbs(put, [leg], worn.boot))
+  layer(sheet, (put) => skirt(put, trunk, chest, hem, bank))
+  for (const leg of front) layer(sheet, (put) => limbs(put, [leg], worn.boot))
+}
 
 /**
  * Draws one pose from its parts, the farthest first, and returns its cells.
@@ -366,16 +355,13 @@ const paper = cells(['KKKKKKKK', 'KWWWWWWK', 'KWKKKWWK', 'KWWWWWWK', 'KWKKKKWK',
  */
 export function figure(pose) {
   const sheet = new Uint8Array(side * side)
-  const { arms, legs, trunk = 'up', chest = [0, 0], crownAt = [0, 0], sheetAt } = pose
+  const { arms, crownAt = [0, 0], sheetAt } = pose
   const worn = garment(pose.wears)
-  for (const arm of arms) if (arm.behind) layer(sheet, (put) => sleeve(put, arm, worn.sleeve))
-  const [back, front] = [false, true].map((before) => legs.filter((leg) => !!leg.before === before))
-  if (back.length === 2 && !worn.boot && paired(...back)) layer(sheet, (put) => limbs(put, back))
-  else for (const leg of back) layer(sheet, (put) => limbs(put, [leg], worn.boot))
-  layer(sheet, (put) => skirt(put, trunk, chest, pose.hem, pose.bank))
-  for (const leg of front) layer(sheet, (put) => limbs(put, [leg], worn.boot))
+  if (pose.drawn) finished(sheet, pose, worn)
+  else built(sheet, pose, worn)
   if (worn.body) layer(sheet, (put) => worn.body(put, pose))
-  layer(sheet, (put) => stamp(put, head(pose), crownAt[0] - pad, crownAt[1]))
+  if (!pose.drawn || worn.body || pose.face)
+    layer(sheet, (put) => stamp(put, head(pose), crownAt[0] - pad, crownAt[1]))
   if (pose.slip)
     layer(sheet, (put) =>
       stamp(put, slipped, crownAt[0] + 2, crownAt[1] + 18 + 2 * pose.slip - (pose.low ?? 0)),

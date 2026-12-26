@@ -662,10 +662,11 @@ test('lifted it grows heavy, tips off after eight steps and rolls away', () => {
   const light = it.weight
   run('right', 60)
   assert.ok(it.weight > light)
-  // Over the crate that lies there. It never tips off while she is in the air.
+  // To and fro over the crate that lies there. It never tips off while she is in the air.
   let walked = it.borne
   const gone = () => ((walked = Math.max(walked, it.borne)), w.carried !== it)
-  for (let i = 0; i < 40 && !gone(); i++) run(i % 2 ? 'right' : 'right+jump', 40, gone)
+  for (let i = 0; i < 40 && !gone(); i++)
+    run((i % 4 < 2 ? 'right' : 'left') + (i % 2 ? '' : '+jump'), 40, gone)
   assert.ok(gone() && walked > 7.8 * 44 && walked < 8 * 44 + 90, 'after ' + walked)
   const there = it.x
   run('', 200)

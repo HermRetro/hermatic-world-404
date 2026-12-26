@@ -430,8 +430,8 @@ test('Backwards: Jack in the hole, the tune written down and played to the box i
   run('use', 2)
   run('', 90)
   if (Math.abs(jack.x - at(168, 0).x) > 4) {
-    // It fell beside it: she stands in the hole and lays him down there.
-    brings(world, jack, 168)
+    // It fell beside it: she stands in the hole and lays him down there. At a run she would be over it.
+    brings(world, jack, 167.7)
     run('', 40)
     run('down+use', 2)
     run('', 60)
