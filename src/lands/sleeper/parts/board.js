@@ -91,7 +91,7 @@ const kind = {
   layer: -1,
   reach: 2,
   start(it) {
-    Object.assign(it, { held: null, away: 0, due: null, drop: null, shone: null, hook: null })
+    Object.assign(it, { held: null, due: null, drop: null, shone: null, hook: null })
     it.flights = new Map()
     it.sign = { x: 0, y: -62 }
   },
@@ -106,9 +106,9 @@ const kind = {
       w.noise('tick', hookX(it, hook), slatY(it))
     }
     if (it.held) {
-      it.away = it.hook === null ? it.away + dt : 0
+      it.held.away = it.hook === null ? it.held.away + dt : 0
       h.holds = 'carry'
-      if (it.away > patience || w.carried || w.rewinding || h.hold || h.ride) putBack(it, w)
+      if (it.held.away > patience || w.carried || w.rewinding || h.hold || h.ride) putBack(it, w)
     }
     if (it.due !== null && w.time > it.due) {
       it.due = null
@@ -129,9 +129,8 @@ const kind = {
       hang(it, w, it.hook)
       return 'drop'
     }
-    it.away = 0
     it.flights.delete(it.hook)
-    holds(it, w, { hook: it.hook, letter: orderOf(it.land)[it.hook] })
+    holds(it, w, { hook: it.hook, letter: orderOf(it.land)[it.hook], away: 0 })
     w.noise('tick', hookX(it, it.hook), slatY(it))
     return 'lift'
   },
