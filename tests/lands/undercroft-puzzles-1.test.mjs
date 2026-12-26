@@ -30,7 +30,7 @@ const again = ({ w }, col, row, options = {}) => play(col, row, '', { found: [..
 // ---- 7. The stall
 
 // Through the hole in the old floor to the left, and there it is thrown on the run.
-const supper = 'right:8 use:1 :10 left:50 left+use:4 :80'
+const supper = 'right:8 use:1 :10 left:40 left+use:4 :80'
 
 test('7: A crate that is thrown into the mouth of the bell calls the street to supper, and back', () => {
   const world = play(23, 73, supper)
@@ -62,7 +62,8 @@ test('7: Knuckles, and a crate that is only set down, are not enough', () => {
 
 test('7: A crate that fell down the shaft lies in its place again when she is back', () => {
   const world = play(23, 73, 'right:8 use:1 :10')
-  world.run('left', 400, () => world.h.y > at(0, 75).y)
+  // At a run she is over it. She has to stop there.
+  world.run('left', 400, () => world.h.x < at(9, 0).x)
   world.more(':200 use:1 :100')
   const crate = world.thing('tower-crate')
   assert.ok(!world.w.carried && rowOf(crate.y) > 85, where(crate))

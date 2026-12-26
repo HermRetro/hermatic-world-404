@@ -5,17 +5,16 @@ import * as as from '../../src/character/stances.js'
 import { armLength, leaning } from '../../src/character/limbs.js'
 import {
   against,
-  braking,
   hauling,
   pacing,
   shoving,
+  skidding,
   striding,
-  strideAt,
   tread,
-  turning,
-  vigourAt,
 } from '../../src/character/gait.js'
-import { aloft, balancing, landed, pushing } from '../../src/character/leaps.js'
+import { aloft, balancing, landed } from '../../src/character/leaps.js'
+import { landing, leaping, running, strides } from '../../src/character/movement.js'
+import originals from '../../src/character/movement.json' with { type: 'json' }
 import { dropping, lifting, tossing, touching } from '../../src/character/acts.js'
 import { climbing, clinging, laddering, pull, sliding } from '../../src/character/climbing.js'
 import { clutching, holding } from '../../src/character/holding.js'
@@ -56,14 +55,6 @@ const rows = ({ pixels }) => [
 const steps = (count, make) => Array.from({ length: count }, (_, i) => make(i / count))
 const same = (a, b) => Buffer.compare(a.pixels ?? a, b.pixels ?? b) === 0
 
-const walks = (speed, count) =>
-  [0, 1].flatMap((foot) =>
-    steps(count, (u) => {
-      const half = strideAt(speed)
-      return striding({ foot, gone: Math.floor(u * half), half, vigour: vigourAt(speed) })
-    }),
-  )
-
 const onGround = {
   stand: [as.stand(), as.stand(1)],
   duck: [as.duck()],
@@ -75,7 +66,9 @@ const onGround = {
   ride: [as.ride(), as.ride({ grip: true, sway: 3 })],
   brace: [as.brace(), as.brace(1, 3)],
   crank: steps(16, as.crank),
-  walk: walks(60, 14),
+  walk: [0, 1].flatMap((foot) =>
+    steps(14, (u) => striding({ foot, gone: Math.floor(u * 14), half: 14 })),
+  ),
   hold: ['stick', 'umbrella', 'look', 'read'].map((hold) => holding(hold, as.stand())),
   reach: [
     [-10, 14],
@@ -89,7 +82,7 @@ const onGround = {
   acts: [lifting([-6, 38]), lifting([-6, 38], 2), lifting([2, 20], 0.5), dropping, tossing].flatMap(
     (one) => steps(12, (u) => one.over(as.stand(), u)),
   ),
-  stop: [braking(10), braking(4), turning, against({ hit: 1 }), against({ push: 2 })],
+  stop: [skidding, against({ hit: 1 }), against({ push: 2 })],
   shove: steps(12, (u) => shoving(pacing(u * 24))),
   likeness: steps(8, (u) => as.walking('', u)).concat(as.holding('umbrella')),
   haul: steps(12, (u) => hauling(pacing(u * 24))),
@@ -106,10 +99,9 @@ const inTheAir = {
   stroke: steps(18, as.stroke),
   dive: steps(10, as.dive),
   rise: steps(14, (u) => as.dive(u, true)),
-  run: walks(196, 22),
-  jump: [-1, -0.5, 0, 0.5, 1].map(aloft),
-  push: [2, 7, 12].map(pushing),
-  running: steps(8, (u) => as.moving('', 'run', u * 8)),
+  run: steps(strides, (u) => running(u * strides)),
+  jump: [leaping(-300), leaping(0), leaping(300), leaping(300, 1), landing],
+  thrown: [-1, -0.5, 0, 0.5, 1].map(aloft),
   flying: ['up', 'top', 'fall'].map((kind) => as.moving('', kind)),
   climb: steps(16, (u) => climbing(u)),
   cling: steps(8, (u) => clinging(u)),
@@ -213,17 +205,41 @@ test('Standing still she is the girl she always was', () => {
   assert.ok(her.film('', 200).at(-1) === her.base)
 })
 
-test('A foot that is down stays where it is, at any speed', () => {
-  for (const speed of [20, 98, 150, 196]) {
-    const half = strideAt(speed)
+test('She runs in the eight drawings she always had, fourteen in a second, whatever she carries', () => {
+  const run = steps(strides, (u) => Buffer.from(picture(figure(running(u * strides))).pixels))
+  assert.equal(run.length, 8)
+  for (const carried of [null, { weight: 2 }]) {
+    const her = watch({ x: 60700, y: 6676 })
+    if (carried) her.w.carried = { ...her.thing('crate'), ...carried }
+    her.film('', 60)
+    const shown = her.film('right', 120).map(({ pixels }) => run.findIndex((one) => same(one, pixels)))
+    assert.ok(!shown.includes(-1), 'something else than her run: ' + shown)
+    const changes = shown.filter((one, i) => i && one !== shown[i - 1]).length
+    assert.ok(Math.abs(changes - 14) <= 1, changes + ' drawings in a second')
+    for (const [i, one] of shown.entries())
+      if (i && one !== shown[i - 1]) assert.equal(one, (shown[i - 1] + 1) % 8)
+  }
+})
+
+test('Below her head the original drawings are what is shown', () => {
+  for (const [n, rows] of originals.run.entries()) {
+    const sheet = figure(running(n))
+    for (let j = 26; j < rows.length; j++)
+      for (const [i, sign] of [...rows[j]].reverse().entries())
+        if (sign !== '.')
+          assert.equal(sheet[(j + 7) * 52 + i + 9], sign === 'K' ? 1 : 2, n + ': ' + i + ', ' + j)
+  }
+})
+
+test('A foot that is down stays where it is', () => {
+  for (const half of [12, 14])
     for (const foot of [0, 1])
       for (let gone = 0; gone <= tread; gone++) {
-        const { legs } = striding({ foot, gone, half, vigour: vigourAt(speed) })
+        const { legs } = striding({ foot, gone, half })
         const [x, y] = legs[1 - foot].path[2]
-        assert.equal(x - gone, 3, 'at ' + speed)
+        assert.equal(x - gone, 3)
         assert.equal(y, 33)
       }
-  }
 })
 
 test('On a rope a hand that holds stays where it is, and always a hand or a boot holds', () => {

@@ -86,8 +86,11 @@ export function carry(w) {
   function toss(h, high) {
     const it = letGo(h)
     hand(w, it, it.x, Math.round(it.y))
-    const heavy = Math.max(1, (it.weight ?? 1) * 0.8)
-    it.vx = high ? h.vx * 0.6 : h.vx + (h.dir * 150) / heavy
+    const weight = it.weight ?? 1
+    const heavy = Math.max(1, weight * 0.8)
+    // The heavier it is, the less it takes along of her run.
+    const run = h.vx * Math.max(0.5, 1 - 0.12 * weight)
+    it.vx = high ? run * 0.6 : run + (h.dir * 150) / heavy
     const s = sense(h)
     it.vy = s * ((high ? -470 : -215) / Math.sqrt(heavy) + Math.min(0, h.vy * s) * 0.4)
     w.event = 'throw'

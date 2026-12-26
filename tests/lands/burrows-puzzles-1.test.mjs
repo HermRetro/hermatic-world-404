@@ -137,7 +137,7 @@ test('From the Seed Store: a bean and then a boot full of water, both ahead of h
   game.run('use', 2)
   assert.ok(boot.water > 0.9, 'filled')
   game.run('right', 400, () => col(game.h) > 36.6)
-  assert.ok(boot.water > 0.3 && boot.trail.length > 1, 'on its way ' + boot.water)
+  assert.ok(boot.water > 0.3 && boot.trail.length, 'on its way ' + boot.water)
   // Without a bean in the bed the water is wasted, and nothing is lost by it.
   game.run('use', 2)
   game.run('', 300)

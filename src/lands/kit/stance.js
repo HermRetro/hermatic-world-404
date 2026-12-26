@@ -74,18 +74,17 @@ const outOf = { seat: 0.2, duck: 0.12, crawl: 0.14, lie: 0.22, sit: 0.26, dangle
 const usual = 0.12
 // How soon she is on her feet again out of them, and which of her drawings answer at once.
 const nimble = {
-  run: 0.05,
-  air: 0.06,
-  brake: 0.03,
+  run: 0,
+  air: 0,
+  down: 0,
   wall: 0.06,
-  down: 0.03,
   plain: 0.08,
   stand: 0.08,
   climb: 0.07,
   cling: 0.1,
   slip: 0.09,
 }
-const brisk = new Set(['push', 'turn', 'touch', 'act', 'crank'])
+const brisk = new Set(['touch', 'act', 'crank'])
 // From one height to another in one picture: where she comes from is already there.
 const sudden = { seat: settling }
 
@@ -221,8 +220,7 @@ export function stances() {
 
   // On her own feet, with whatever is in her hands or on her head.
   function afoot(w, h, still) {
-    const heavy = w?.carried && w.carried.weight >= 1.5 ? 1 : 0
-    const next = walks.pose(w, h, { still, heavy })
+    const next = walks.pose(w, h, still)
     const hold = busy(w, h)
     if (!next && !hold && !w?.carried && !h.wears && !loose.sway && !loose.hem && !loose.rise)
       return plain
@@ -286,22 +284,7 @@ export function stances() {
   }
 
   // What comes after her: hair, skirt and load.
-  const free = new Set([
-    'run',
-    'air',
-    'push',
-    'brake',
-    'turn',
-    'down',
-    'stand',
-    'wall',
-    'shove',
-    'act',
-    'climb',
-    'cling',
-    'slip',
-    'touch',
-  ])
+  const free = new Set(['stand', 'wall', 'shove', 'act', 'climb', 'cling', 'slip', 'touch'])
   function after(next, still) {
     if (still || !next.pose || !free.has(next.name)) return next
     const { sway, rise, hem } = loose
@@ -357,12 +340,6 @@ export function stances() {
     const calm = !w || !h.ground || h.ride || h.hold || h.against
     const air = calm ? 0 : windAt(w, h.x, h.y - 26)
     const strong = Math.abs(air)
-    // She leans into a wind that blows in her face, and against one that pushes her on.
-    if (strong >= 90 && next.name === 'run') {
-      const far = air * h.dir < 0 ? -2 : 1
-      const [x, y] = next.pose.crownAt
-      return { ...next, pose: { ...next.pose, crownAt: [x + far, y + (far < 0 ? 1 : 0)] } }
-    }
     if (strong < 90 || (next.name !== 'sit' && next.name !== 'stand' && next.name !== 'plain'))
       return next
     const wave = now.still || S(clock * 6) < 0.2 ? 0 : 1
@@ -379,7 +356,7 @@ export function stances() {
   }
 
   function follow(w, h, dt, still) {
-    walks.watch(h, dt, still)
+    walks.watch(h, dt)
     if (!still) loose.step(h, sense(h), w?.carried?.weight ?? 0, dt)
     postured.follow(w, h, dt, still)
   }
@@ -433,8 +410,8 @@ export function stances() {
 }
 
 // Of what the lands know about her nothing holds indoors and on the far shores.
-function bare({ x, y, vx, vy, dir, ground, climbing, ladderStart, swimming, wears, act }) {
-  return { x, y, vx, vy, dir, ground, climbing, ladderStart, swimming, wears, act }
+function bare({ x, y, vx, vy, dir, ground, landing, climbing, ladderStart, swimming, wears, act }) {
+  return { x, y, vx, vy, dir, ground, landing, climbing, ladderStart, swimming, wears, act }
 }
 
 const placesOf = (pose, loose) => {

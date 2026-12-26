@@ -1,7 +1,7 @@
 import { between } from './between.js'
 import { arm, clamp, leg, shifted, sunk, R } from './limbs.js'
 
-// Off the ground, through the air and down again.
+// Thrown through the air on something that carries her, and knees that give. Her own jump is in movement.js.
 
 const up = {
   crownAt: [-1, 0],
@@ -28,33 +28,6 @@ const down = {
 /** In the air: -1 as fast as she jumps up, 0 at the top, 1 as fast down again. */
 export const aloft = (v) =>
   v < 0 ? between(up, top, clamp(1 + v, 0, 1)) : between(top, down, clamp(v, 0, 1))
-
-/** The push: she has risen by so many cells, and her feet are still on the ground she leaves. */
-export function pushing(risen) {
-  const legs = [leg([11, 29], [13, 31], [12, 33]), leg([8, 29], [6, 31], [8, 33])]
-  const low = R(clamp(8 - risen * 0.7, 0, 6))
-  const pose = sunk(
-    {
-      crownAt: [-1, 0],
-      chest: [0, 0],
-      arms: [arm([12, 24], [17, 28], 'palm', true), arm([9, 24], [low > 2 ? 14 : 4, low > 2 ? 29 : 22])],
-      legs,
-    },
-    low,
-  )
-  const reach = Math.min(3, R(risen))
-  return {
-    ...pose,
-    legs: pose.legs.map((one) => {
-      const [hip, knee, [x, y]] = one.path
-      return {
-        ...one,
-        boot: risen > 6 ? 'down' : 'flat',
-        path: [hip, [knee[0], knee[1] + R(reach / 2)], [x, y + reach]],
-      }
-    }),
-  }
-}
 
 /** Down again: her knees give by `dip` and her hands come out to her sides. */
 export function landed(pose, dip) {

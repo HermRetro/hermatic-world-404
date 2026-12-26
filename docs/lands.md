@@ -126,8 +126,8 @@ Three things that surprise everybody once:
 | her numbers                               |          |
 | ----------------------------------------- | -------- |
 | run                                       | 196 px/s |
-| run with a crate on her head              | 172 px/s |
-| run with a stone on her head              | 149 px/s |
+| run with a crate on her head              | 196 px/s |
+| run with a stone on her head              | 196 px/s |
 | crawl, with or without a load             | 70 px/s  |
 | walk while she looks through the handheld | 98 px/s  |
 | wade, one square deep                     | 137 px/s |
@@ -149,15 +149,15 @@ She runs at full speed after 8 px and stops within 3. Jump still works 0.08 s af
 
 **Gaps**, in squares between two edges. Each cell says easy / hard / last: she may press Jump anywhere in 36 px of her way or more, in 16 px or more, in a few pixels only. A way everybody has to take is easy, a secret may be hard, nothing is built on the last.
 
-| the far side is | empty hands  | a crate      | a stone   |
-| --------------- | ------------ | ------------ | --------- |
-| 3 up            | 6 / 7 / 7    | 5 / 6 / 7    | 3 / 4 / 4 |
-| 2 up            | 7 / 8 / 8    | 6 / 7 / 7    | 4 / 5 / 5 |
-| 1 up            | 7 / 9 / 9    | 6 / 7 / 8    | 4 / 5 / 6 |
-| level           | 8 / 9 / 10   | 7 / 8 / 9    | 5 / 6 / 7 |
-| 2 down          | 9 / 10 / 11  | 8 / 9 / 9    | 6 / 7 / 7 |
-| 4 down          | 10 / 11 / 12 | 8 / 10 / 10  | 6 / 7 / 8 |
-| 8 down          | 11 / 12 / 13 | 10 / 11 / 12 | 7 / 9 / 9 |
+| the far side is | empty hands  | a crate      | a stone      |
+| --------------- | ------------ | ------------ | ------------ |
+| 3 up            | 6 / 7 / 7    | 6 / 7 / 7    | 4 / 5 / 6    |
+| 2 up            | 7 / 8 / 8    | 7 / 8 / 8    | 6 / 7 / 7    |
+| 1 up            | 7 / 9 / 9    | 7 / 9 / 9    | 6 / 8 / 8    |
+| level           | 8 / 9 / 10   | 8 / 9 / 10   | 7 / 8 / 9    |
+| 2 down          | 9 / 10 / 11  | 9 / 10 / 11  | 8 / 9 / 10   |
+| 4 down          | 10 / 11 / 12 | 10 / 11 / 12 | 9 / 10 / 11  |
+| 8 down          | 11 / 12 / 13 | 11 / 12 / 13 | 11 / 12 / 12 |
 
 | limits                                             | works | does not |
 | -------------------------------------------------- | ----- | -------- |
