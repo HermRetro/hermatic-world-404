@@ -3,6 +3,7 @@ import { visited } from './charted.js'
 import { reads } from './shelf.js'
 
 export { worldMap, placeAt, herPlace } from './map.js'
+export { pins, closestPin } from './pins.js'
 export { afresh } from './charted.js'
 export { shelved, pictureOf, take } from './shelf.js'
 export { reading, told } from './kit/text/paper.js'

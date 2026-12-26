@@ -43,7 +43,7 @@ export const twinY = (it) => foot(it) - 6 - depth(it) * (foot(it) - top(it) - 84
  * which hangs on the side `hook` of it, 1 or -1.
  * @param {any} own
  */
-export const lift = ({ soil, step, bore, post, landing, ...more }) =>
+export const lift = ({ soil, step, bore, post, landing, paint, near, ...more }) =>
   ride({
     w: 32,
     h: 44,
@@ -66,6 +66,13 @@ export const lift = ({ soil, step, bore, post, landing, ...more }) =>
       caller(b, end, w, it.hook ?? 1, 23)
       landing?.(b, end, it, w, t)
     },
+    // On foot she passes in front of the whole vehicle. Only a passenger
+    // stands behind its rim, between boarding and stepping back out.
+    paint(it, b, w, t) {
+      paint(it, b, w, t)
+      if (it.trip?.phase !== 'go') near?.(it, b, w, t)
+    },
+    near: near && ((it, b, w, t) => it.trip?.phase === 'go' && near(it, b, w, t)),
     ...more,
   })
 

@@ -1,4 +1,3 @@
-import { fixture } from '../interiors/places.js'
 import { nearest } from '../trails/atlas.js'
 import { bellRope } from '../trails/bells.js'
 import { siteAt } from '../trails/districts/play.js'
@@ -14,15 +13,14 @@ import { brace, underBar } from '../character/stances.js'
 const low = 0.55
 const quick = 0.26
 // In a run she catches these with one hand and does not stop for them.
-const caught = new Set(['coin', 'cart', 'relic'])
+const caught = new Set(['cart', 'relic'])
 
 /** The place in the world her hand goes to, and for how long. */
 function goalOf(g, h, event) {
   const ahead = (y, time = quick) => ({ spot: [h.x + 9 * h.dir, h.y - y], time })
   const at = (x, y, time = quick) => ({ spot: [x, h.y - y], time })
-  const site = () => siteAt(g)?.x ?? h.x + 9 * h.dir
+  const site = () => g.away?.reach ?? siteAt(g)?.x ?? h.x + 9 * h.dir
   switch (event) {
-    case 'coin':
     case 'cart':
     case 'relic':
       return ahead(18)
@@ -36,7 +34,7 @@ function goalOf(g, h, event) {
       return at(site(), 24)
     case 'turn':
     case 'unlock':
-      return at(fixture(g)?.x ?? h.x + 9 * h.dir, 22)
+      return at(g.room.reach, g.room.place.kind ? 34 : 22)
     case 'operate':
       return ahead(20)
     case 'bell': {

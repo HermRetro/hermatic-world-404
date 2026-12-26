@@ -2,7 +2,7 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { setTimeout } from 'node:timers/promises'
-import { launch } from '../../tools/browser.mjs'
+import { browserName, launch } from '../../tools/browser.mjs'
 import { serveBench } from '../helpers/bench-site.mjs'
 import { arrive, holdClock, patience, serve, visit } from '../helpers/site.mjs'
 import bench, { everywhere } from '../lands/benches/interface.js'
@@ -23,7 +23,7 @@ async function enter(t, options = {}) {
   const page = await browser.newPage({
     viewport: { width, height },
     hasTouch: touch,
-    isMobile: touch,
+    isMobile: touch && browserName !== 'firefox',
     reducedMotion: options.still ? 'reduce' : 'no-preference',
   })
   page.setDefaultTimeout(patience)
@@ -185,7 +185,7 @@ test('Everything in the journal has its place on every screen, also with a full 
       .evaluateAll((all) => all.map((el) => el.getAttribute('aria-label') ?? el.textContent.trim()))
     assert.ok(names.every(Boolean))
     // No count and no share of anything new.
-    assert.equal(await page.locator('#stats').textContent(), '0/100 coins · 0/5 cartridges · 1/14 fires')
+    assert.equal(await page.locator('#stats').textContent(), '0/5 cartridges · 1/14 fires')
   }
 })
 
@@ -329,14 +329,14 @@ test('A page that is put out of sight has saved what she found, and nothing else
   await run(5)
   assert.equal(await page.evaluate((key) => localStorage.getItem(key), saved), null)
   await page.evaluate(() => {
-    window.bench.game.coins.add(1)
+    window.bench.game.carts.add(1)
     Object.defineProperty(document, 'hidden', { value: true, configurable: true })
     document.dispatchEvent(new Event('visibilitychange'))
   })
   const data = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), saved)
   assert.ok(data.country.found.includes('page:nell-1'))
   assert.ok(data.country.seen.includes('interface:0,0'))
-  assert.deepEqual(data.coins, [], 'the old road is only saved at a fire')
+  assert.deepEqual(data.carts, [], 'the old road is only saved at a fire')
 })
 
 test('In the export the map and the shelf arrive when the journal opens, and a save is read then', async (t) => {

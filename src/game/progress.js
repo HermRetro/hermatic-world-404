@@ -8,6 +8,7 @@ import { combination, discoveryKeys } from '../interiors/places.js'
 import { byKey, cartridges, ledges } from '../trails/atlas.js'
 import { joined, list, sinceThen, table } from './join.js'
 import { upgradeCamp } from './legacy.js'
+import { notesOf } from './notes.js'
 import { newGame } from './index.js'
 
 // Campfires and voyage milestones share a save. Every visit starts on the shore.
@@ -41,7 +42,7 @@ export function recordEvent(g, event, storage) {
 
 // Saves while she plays. If it does not work she is told once, until it works again, and at every campfire.
 // What did not get into the save before goes there with the next thing that does.
-/** @param {'' | 'errands' | 'country'} only */
+/** @param {'' | 'errands' | 'country' | 'notes'} only */
 function write(g, storage, only = '', atFire = false) {
   const saved = saveProgress(g, storage, g.unsaved ? '' : only)
   if (saved) g.warning = 0
@@ -59,14 +60,18 @@ export function noticeSeen(g, dt) {
   g.warning = Math.max(0, g.warning - dt)
 }
 
+/** A pin goes in immediately, even while the clock is stopped in the journal. */
+export const saveNotes = (g, storage) => write(g, storage, 'notes')
+
 /** What of a game goes into a save. */
 function account(g, only = '') {
   const country = () => (g.wild ? lands().keep(g.wild) : g.country)
+  if (only === 'notes') return { notes: g.notes }
   if (only === 'errands') return { errands: [...g.errands] }
   if (only === 'country') return { country: country() }
   return {
+    notes: g.notes,
     errands: [...g.errands],
-    coins: locationKeys(g.coins),
     carts: Array.from(g.carts, (id) => cartridges[id].id),
     fires: locationKeys(g.fires),
     seen: locationKeys(g.seen),
@@ -94,7 +99,7 @@ const roundOf = (data) => (Number.isInteger(data.round) ? data.round : 0)
 /**
  * Puts what is new in this game into the save. Another page may have written there in the meantime: what it
  * found stays. Says whether it worked.
- * @param {'' | 'errands' | 'country'} only a part of it; the old trails are only saved at a campfire
+ * @param {'' | 'errands' | 'country' | 'notes'} only a part of it; the old trails are only saved at a campfire
  */
 export function saveProgress(g, storage, only = '') {
   try {
@@ -156,16 +161,13 @@ export function loadProgress(storage) {
 // Every field by itself: a damaged one costs nothing but itself.
 function restore(g, data) {
   g.round = roundOf(data)
+  g.notes = notesOf(data.notes)
   if (data.country) g.country = table(data.country)
   const locations = (keys) =>
     list(keys)
       .map((id) => byKey.get(id))
       .filter(Boolean)
   const add = (names, places) => places.forEach((p) => names.add(p.id))
-  add(
-    g.coins,
-    locations(data.coins).filter((p) => p.coin),
-  )
   add(
     g.fires,
     locations(data.fires).filter((p) => p.camp),

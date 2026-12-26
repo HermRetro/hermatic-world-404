@@ -48,4 +48,5 @@ export function chartRoutes(g, cv, stats, location) {
   stats.textContent = signals + '/12 signals · ' + stars + '/12 stars'
   location.textContent = g.away.zone.name + (signals === routes.length ? ' · Pip is home' : '')
   cv.setAttribute('aria-label', location.textContent + ', ' + stats.textContent)
+  return nodes
 }

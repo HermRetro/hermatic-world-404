@@ -142,6 +142,7 @@ const string = toy({
   id: 'sky-string',
   w: 14,
   h: 200,
+  sign: { rise: 59 },
   reach: 12,
   word: prompts.tug,
   lasts: 3.2,
@@ -159,7 +160,8 @@ const string = toy({
   },
   paint(b, x, y, u, it, t) {
     block(b, x - 3, y - 7, 6, 7, wood)
-    const high = Math.min(300, y - it.land.top)
+    // The sky goes on above the last row of the map, even when she looks up.
+    const high = it.h * 2
     // First her tug goes up, and after a while one comes down.
     const up = u && u < 0.4 ? (u / 0.4) * high : -99
     const down = u > 0.54 ? (1 - (u - 0.54) / 0.46) * high : -99
@@ -169,6 +171,10 @@ const string = toy({
       const out = (it.air ?? 0) * 46 * k * k + S(t * 1.3 + k * 5) * 2 * k + jolt * 5
       b.d(jolt > 0.2 ? '#fff3bb' : '#e6d3bd', x + out, y - 7 - v, 1, 2)
     }
+    const hand = y - 17 + (u ? R(3 * S(u * Math.PI * 4) * (1 - u)) : 0)
+    block(b, x - 8, hand - 2, 17, 5, red)
+    for (const end of [-8, 8]) block(b, x + end - 1, hand - 3, 3, 7, brass)
+    b.d('#fff3bb', x - 1, hand - 3, 3, 7)
   },
 })
 

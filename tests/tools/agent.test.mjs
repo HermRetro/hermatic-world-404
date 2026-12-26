@@ -63,15 +63,16 @@ const route = [{ ticks: 190, right: true }, { ticks: 10 }, { ticks: 260, down: t
 
 test('Playtest follows real inputs through the roots and isolates draft changes', async () => {
   const api = tools()
-  const { document, coins, revision } = api.world404_inspect()
-  document.points['main:4'] = { coin: true }
+  const { document, revision } = api.world404_inspect()
+  document.points['main:2'] = { camp: true }
   const run = await api.world404_playtest({ document, route })
-  assert.equal(run.totalCoins, coins + 1)
+  assert.equal(run.final.camp, 'main:2')
+  assert.ok(!('totalCoins' in run) && !('coins' in run.final))
   assert.equal(run.checkpoints[2].action, 'Down')
   assert.equal(run.final.trail, 'Lantern Hollow')
   assert.equal(run.final.tick, 460)
   assert.ok(run.events.some(({ tick, event }) => tick === 201 && event === 'climb'))
-  assert.equal((await api.world404_playtest({})).totalCoins, coins)
+  assert.equal((await api.world404_playtest({ route })).final.camp, 'main:0')
   assert.equal(api.world404_inspect().revision, revision)
   await assert.rejects(api.world404_playtest({ route: [{ ticks: 43200 }, { ticks: 1 }] }), /43200/)
 })
@@ -106,7 +107,7 @@ test('Read-only agents can find the jetty, inspect connections and verify a cros
 test('District queries locate the next errand and its prerequisite on the edited terrain', () => {
   const api = tools()
   const { document } = api.world404_inspect()
-  const { errands } = api.world404_query({ document, x: 1220, radius: 1 })
+  const { errands } = api.world404_query({ document, x: 1070, radius: 1 })
   assert.equal(errands.length, 1)
   assert.equal(errands[0].id, 'lake-skiff')
   assert.equal(errands[0].requires, 'lake-reeds')

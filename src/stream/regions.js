@@ -18,7 +18,7 @@ export const province = (id) =>
 
 export const districts = [
   { id: 'west', start: -2640, end: -610 },
-  { id: 'lake', start: 1016, end: 2256 },
+  { id: 'lake', start: 1004, end: 2256 },
   { id: 'east', start: 2256, end: 6160 },
   { id: 'north', start: 6160, end: 9681 },
 ]

@@ -35,7 +35,7 @@ function housed(dx, up, thing) {
 export const touch = [
   // West End
   stand(36, 36, small.windmill()),
-  stand(24, 32, small.boots()),
+  stand(14, 35, small.boots()),
   stand(30, 35, small.wetPail()),
   // Puffin Row
   stand(50, 32, small.boots()),
@@ -66,7 +66,7 @@ export const touch = [
   stand(134, 71, small.crabPail(), 11),
   stand(136, 71, small.barrel()),
   // Bram's Tower
-  stand(171, 21, small.wetPail()),
+  stand(183, 21, small.wetPail()),
   stand(176, 21, small.boots()),
   // The Scales
   stand(197, 39, small.boots(), 2),
@@ -86,7 +86,7 @@ export const touch = [
   // The Quay
   stand(212, 52, small.buoy()),
   stand(204, 55, small.crabPail(), 4),
-  stand(231, 51, small.wetPail()),
+  stand(232, 51, small.wetPail(), 2),
   // Platform and Lamp Rock
   stand(268, 22, small.windmill()),
   stand(265, 32, small.barrel(), 8),

@@ -1,4 +1,5 @@
 import { cream, ink, peach, red, rose } from '../../../art/brush.js'
+import { flash } from '../../signal.js'
 import { brass, cable, dark, foundation, glow, rim, spark, timber, shape } from './details.js'
 import { headlands, outcrop, sea, shimmer } from './quay.js'
 
@@ -244,9 +245,7 @@ export function beacon(b, f) {
   const x = 1120 - ox,
     y = f.ground(1120) - 151
   if (!f.restored || x < -340 || x > W + 340) return
-  // The keepers' signal repeats twice short, once long.
-  const phase = t % 5
-  if ((phase > 0.33 && phase < 0.68) || (phase > 1.01 && phase < 1.36) || phase > 3.39) return
+  if (!flash(t)) return
   const side = S(t * 0.67 - 1.6)
   const span = R(Math.abs(side) * 335)
   for (let i = 0; i < span; i += 4) {

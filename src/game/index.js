@@ -21,10 +21,6 @@ import {
   nearbyLocations,
   spawnX,
   spawnY,
-  coinX,
-  coinY,
-  cabinCoin,
-  poolCoin,
   poolX,
 } from '../trails/atlas.js'
 
@@ -53,7 +49,6 @@ export function newGame() {
   return {
     hero: spawn(start),
     world: worldState(),
-    coins: new Set(),
     carts: new Set(),
     fires: new Set([start.id]),
     seen: new Set(
@@ -69,6 +64,7 @@ export function newGame() {
     wild: null,
     // What a save knows about the lands, until they are there to read it.
     country: undefined,
+    notes: { entries: [], threads: [] },
     logbook: undefined,
     sailing: false,
     machines: createMachines(),
@@ -146,9 +142,13 @@ const answered = { use: false, drop: false, upTap: false }
 export function action(g) {
   if (g.away) return rules().prompt(g)
   if (g.room) return fixture(g)?.label ?? null
-  const button = { use: true, down: g.hero.downFor > 0 }
-  const label = g.land ? null : outdoorAction(g, button)?.label
-  return label ?? (g.wild ? lands().prompt(g) : null)
+  const choice = roadAction(g)
+  return choice ? choice.label : g.wild ? lands().prompt(g) : null
+}
+
+// The key over the scenery and the touch button follow the same choice as Use.
+export function roadAction(g) {
+  if (!g.land) return outdoorAction(g, { use: true, down: g.hero.downFor > 0 })
 }
 
 /**
@@ -183,7 +183,7 @@ function outdoorAction(g, input) {
   // Through the rope bridge her own feet take her, once the lands are there: a tap drops, holding sits.
   const own = only && g.wild && device?.id === bridge.id
   if (device && !own && !(full && device.goal) && here(device.x ?? h.x))
-    return { label: device.label, run: () => operate(g, device) }
+    return { device, label: device.label, run: () => operate(g, device) }
   const passage = g.trail !== hollow && nearbyAccess(h)
   const shaft = full && passage?.kind === 'ladder' ? null : passage
   const along = shaft && (h.ground === shaft.top ? input.drop : input.upTap || input.up)
@@ -193,7 +193,8 @@ function outdoorAction(g, input) {
   const boat = input.use && sail(g)
   if (boat) return emptyHanded(g, boat)
   const gate = entrance(g)
-  if (gate && here(gate.outside)) return emptyHanded(g, { label: 'Enter', run: () => enter(g, gate) })
+  if (gate && here(gate.outside))
+    return emptyHanded(g, { gate, label: 'Enter', run: () => enter(g, gate) })
   if (g.trail === hollow) return
   if (shaft && input.use && shaft.kind !== 'tunnel') return climbing(h, shaft)
 
@@ -202,11 +203,12 @@ function outdoorAction(g, input) {
   const p = h.ground
   // On a crate, a cart or the rock of a land she is not at any of these places.
   if (!p || p.land || p.x === undefined || Math.abs(h.x - p.x) > 32 || !here(p.x)) return
-  if (p === summit && g.carts.size < 3) return check(g, 'Cartridges ' + g.carts.size + '/3')
-  if (p.requiresBells && g.bells !== 3) return check(g, 'Bells ' + Number(!!g.bells) + '/2')
-  if (p === summit) return { label: g.restored ? 'Finish' : 'Restore', run: () => finish(g) }
+  if (p === summit && g.carts.size < 3) return check(g, p, 'Cartridges ' + g.carts.size + '/3')
+  if (p.requiresBells && g.bells !== 3) return check(g, p, 'Bells ' + Number(!!g.bells) + '/2')
+  if (p === summit && !g.restored) return { tower: p, label: 'Restore', run: () => restore(g) }
   if (p.bell && !(g.bells & p.bell))
     return {
+      rope: bellRope(p),
       label: 'Ring',
       run() {
         g.bells |= p.bell
@@ -222,18 +224,19 @@ function outdoorAction(g, input) {
 const board = (g, place) => lands()?.boarding(g, place)
 
 // Houses and boats have no room for what she carries on her head: it waits outside.
-function emptyHanded(g, { label, run }) {
+function emptyHanded(g, choice) {
   return {
-    label,
+    ...choice,
     run() {
       g.wild?.gear.tools.carry.lay(g.hero)
-      return run()
+      return choice.run()
     },
   }
 }
 
-function check(g, message) {
+function check(g, tower, message) {
   return {
+    tower,
     label: 'Check',
     run() {
       announce(g, message)
@@ -242,18 +245,18 @@ function check(g, message) {
   }
 }
 
-function finish(g) {
+// Keep the old save and sound event. Nothing stops the clock or takes her feet away.
+function restore(g) {
   g.restored = true
   g.secret = trueEnding(g)
-  g.phase = 'won'
-  g.hero.vx = g.hero.landing = 0
-  g.hero.dir = -1
+  g.wild?.glance(summit.x - 86, summit.y - 65, 1.6)
   return 'win'
 }
 
 export { speed } from '@hermretro/hermatic-engine/physics/collision'
 
 const climbing = (h, shaft) => ({
+  lift: shaft.kind === 'lift' ? shaft.x : null,
   label: shaft.kind === 'lift' ? 'Ride' : null,
   run: () => climb(h, shaft),
 })
@@ -297,11 +300,6 @@ function move(g, input) {
   }
   moveOnTerrain(g, input, step)
 }
-export function visibleCoin(g, item) {
-  return (
-    item.coin && !g.coins.has(item.id) && item !== cabinCoin && (item !== poolCoin || g.quiet >= 1.25)
-  )
-}
 function atFire(camp, trail, x) {
   // The original lakeside clearing includes the 404 spawn beside the fire.
   return (
@@ -319,16 +317,6 @@ function discover(g) {
     const dx = Math.abs(h.x - item.x),
       dy = Math.abs(h.y - item.y)
     if (dx < 125 && dy < 130) g.seen.add(item.id)
-    if (visibleCoin(g, item)) {
-      const inReach =
-        item === poolCoin
-          ? still && g.quiet >= 2.1
-          : Math.abs(h.x - coinX(item)) < 21 && Math.abs(h.y - coinY(item) + 15) < 43
-      if (inReach) {
-        g.coins.add(item.id)
-        event = 'coin'
-      }
-    }
     if (
       dx < 21 &&
       dy < 36 &&
@@ -360,7 +348,6 @@ export const present = (g) => {
   if (!g.wild && !g.room && !g.away) lands()?.awaken(g, landPack)
 }
 export function advance(g, input) {
-  if (g.phase === 'won') return
   if (g.sailing) return sail(g).run()
   // Resolve before the world clock can change a conditional entrance.
   const requested = input.use || input.drop || input.upTap || input.up
@@ -378,7 +365,6 @@ export function advance(g, input) {
     const event = rules().exploreFrontier(g, input)
     if (event === 'repair' && trueEnding(g)) {
       g.secret = true
-      g.phase = 'won'
       return 'win'
     }
     return event

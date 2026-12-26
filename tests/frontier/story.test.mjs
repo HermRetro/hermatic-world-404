@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createTales } from '../../src/frontier/story.js'
+import { flash } from '../../src/frontier/signal.js'
 import { journey, journal, journeyComplete, journeyCounts } from '../../src/frontier/journey.js'
 import { markers, routes } from '../../src/frontier/routes.js'
 import { salvage } from '../../src/frontier/story/salvage.js'
@@ -47,6 +48,22 @@ test('Every repair needs its own part and its own star, in either order', () => 
       assert.equal(tales.label(id, 'repair'), '')
       for (const other of ids) if (other !== id) assert.deepEqual(tales.state(other), fresh)
     }
+  }
+})
+
+test('Pip echoes two short flashes and a long one in the gap between calls', () => {
+  const samples = [0.15, 0.45, 0.8, 1.1, 1.45, 1.75, 2.1, 2.35]
+  const pulses = [true, false, true, false, true, true, true, false]
+  for (const start of [0, 5, 15]) {
+    assert.deepEqual(
+      samples.map((t) => flash(t + start)),
+      pulses,
+    )
+    assert.deepEqual(
+      samples.map((t) => flash(t + start + 2.5, true)),
+      pulses,
+    )
+    assert.ok(samples.every((t) => !flash(t + start, true) && !flash(t + start + 2.5)))
   }
 })
 

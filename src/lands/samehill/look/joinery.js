@@ -1,3 +1,4 @@
+import { grip, ropeEnd } from '../../../art/joinery.js'
 import { fittings } from '../../kit/paint/fittings.js'
 import { wood } from './colours.js'
 
@@ -15,16 +16,13 @@ const plain = fittings({
 })
 
 // The rope beside the lip is tied to a stake up there.
-function knotted(b, s) {
+function knotted(b, s, k) {
   const { x, y } = s
   b.d(ink, x - 2, y, 4, 16)
   b.d('#a98a94', x - 1, y, 2, 16)
   for (let v = 1; v < 16; v += 4) b.d(wood[2], x - 1 + ((v >> 2) % 2), y + v, 1, 2)
-  if (s.row % 2) {
-    b.d(ink, x - 3, y + 4, 6, 6)
-    b.d('#a98a94', x - 2, y + 5, 4, 4)
-    b.d('#d8c3b4', x - 2, y + 5, 3, 1)
-  }
+  if (!s.is(0, 1, k.climb) && s.open(0, 1)) ropeEnd(b.d, x, y + 16)
+  else if (s.row % 2) grip(b.d, x, y + 4)
   if (squareOf(s)[1] !== 30) return
   b.d(ink, x + 14, y - 13, 6, 18)
   b.d(wood[3], x + 15, y - 12, 4, 16)

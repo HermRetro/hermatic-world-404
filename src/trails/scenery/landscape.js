@@ -1,7 +1,5 @@
 import { pack } from '../../stream/library.js'
 import { settlements } from '../districts/paint.js'
-import { signals } from '../districts/play.js'
-import { marker } from '../../interiors/trail.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import {
   branches,
@@ -17,6 +15,8 @@ import {
 import { brush, ink, plum, violet, peach, rose } from '../../art/brush.js'
 import { paintPiers } from './aqueduct.js'
 import { lake } from './lake.js'
+import { approach } from './clearings.js'
+import { meadow } from './grass.js'
 import { crystalWest, crystalEast, crystalDepth, crystalRoof, spike } from '../cave-mouths.js'
 import { wildlife } from './wildlife.js'
 import { ahead, goOn } from '../../lands/kit/paint/patience.js'
@@ -88,6 +88,7 @@ function* arch(ctx, edge) {
 
 // Paint in world space. Adjacent chunks draw the same overhanging silhouettes.
 function* hillside(a) {
+  const grass = meadow()
   const top = Math.min(...[0, 110, 220, 330, 440].map((i) => floorAt(a + i))) - 398
   const layer = canvas(span, 990),
     ctx = layer.getContext('2d')
@@ -147,7 +148,7 @@ function* hillside(a) {
     d(snow ? '#7798be' : cave ? '#478994' : rose, x, y, 1, 3 + rnd() * 2)
     d(color, x, y, 1, 1 + rnd())
     if (rnd() < 0.25) d(color, x, y - 1)
-    if (!snow && !cave && rnd() < 0.095) tuft(x, y)
+    if (!snow && !cave && rnd() < 0.095 && !approach(x)) tuft(x, y, 7, grass.plant)
     if (rnd() < 0.022) rock(x, y + 33, 7 + rnd() * 9, 6 + rnd() * 9)
   }
   for (let x = a - 110; x <= a + span + 110; x += 110) {
@@ -155,12 +156,13 @@ function* hillside(a) {
       const snow = x > 0
       for (let j = 0; j < 4; j++) {
         const ax = x + j * 27
+        if (approach(ax) || (j === 2 && S(x) < 0.4)) continue
         yield
         pine(ax, floorAt(ax) + 2, 62 + Math.abs(S(ax * 19)) * 115, ink, snow ? '#91a8c6' : '#454569')
       }
     }
   }
-  return { layer, top }
+  return { layer, top, grass }
 }
 // How far to both sides of the picture its country is painted before anybody sees it.
 const margin = span
@@ -269,6 +271,7 @@ export function landscape() {
       const { a } = it
       const { layer, top } = it.image
       ctx.drawImage(layer, a - x, top - y)
+      it.image.grass.paint(ctx, g, x, y, W)
       // Deep shafts can carry the camera below the cached hillside.
       const bottom = Math.max(0, top - y + layer.height)
       if (bottom < H) {
@@ -287,7 +290,6 @@ export function landscape() {
     ctx.save()
     ctx.translate(-x, -y)
     wildlife(ctx, g, t, x, y, W, H)
-    signals(g, brush(ctx), x, x + W, y, y + H, t, marker)
     ctx.restore()
   }
   return { soon, paint }

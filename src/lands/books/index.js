@@ -3,6 +3,7 @@ import * as drawings from './drawings/index.js'
 import { listened } from './drawings/visitors.js'
 import { board, boardSize, card, front, order } from './postcards/index.js'
 import * as texts from './texts.js'
+import { oppositeBank } from './postcards/opposite.js'
 
 // All papers that belong to the world and not to one land: the five books, loose notes and the letters.
 // Nothing imports this file but `stream/`, which fetches it when the first page is near. The words stand in
@@ -36,9 +37,18 @@ for (const [id, look] of Object.entries(papers)) register({ id, look, leaves: [l
 for (const [who, letter] of Object.entries(texts.letters))
   register({ id: 'letter:' + who, look: 'letter', leaves: [letter] })
 
-// What Pim pins up for every letter that has arrived: a picture, and on its back one sentence. Once he has
-// read his own letter there is somebody in the window of Nell's card.
 const size = [card.w + 16, card.h + 16]
+register({
+  id: 'page:lower-ebb',
+  title: texts.lowerEbb.title,
+  look: 'postcard',
+  leaves: [
+    { card: size, tall: card.h, shows: texts.lowerEbb.front, art: oppositeBank },
+    { card: size, text: texts.lowerEbb.back },
+  ],
+})
+// What Pim pins up for every letter that has arrived. Once he has read his
+// own letter there is somebody in the window of Nell's card.
 const picture = (who, more) => ({
   card: size,
   tall: card.h,

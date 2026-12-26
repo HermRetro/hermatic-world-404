@@ -2,15 +2,16 @@ import { percent, complete } from '../../src/game/completion.js'
 import { sites } from '../../src/trails/districts/play.js'
 import { discoveryKeys } from '../../src/interiors/places.js'
 import { hollowKeys } from '../../src/trails/regions/lantern-hollow.js'
-import { camps, cartridges, ledges, summit } from '../../src/trails/atlas.js'
+import { camps, cartridges, summit } from '../../src/trails/atlas.js'
 import { journeyCounts, journeyComplete } from '../../src/frontier/journey.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { advance, action, respawn, newGame } from '../../src/game/index.js'
 import { saveProgress, loadProgress, recordEvent } from '../../src/game/progress.js'
-import { routes } from '../../src/frontier/routes.js'
+import { markers, routes } from '../../src/frontier/routes.js'
 import { crossing } from '../../src/frontier/travel.js'
-import { guide } from '../../tools/agent/frontier.mjs'
+import { guide, study } from '../../tools/agent/frontier.mjs'
+import { onOldTrails } from '../../src/scene/gestures.js'
 
 function stopAt(g, x) {
   const h = g.away.hero
@@ -52,6 +53,21 @@ function stop(g, kind, index = undefined) {
   assert.ok(site, g.away.zone.id + ' ' + kind)
   stopAt(g, site.x)
 }
+
+test('Her hand follows a part even when picking it up has already cleared its prompt', () => {
+  for (const zone of routes) {
+    for (const dir of [-1, 1]) {
+      const g = newGame()
+      const x = markers(zone).find((s) => s.kind === 'gather').x
+      study(g, { id: zone.id, x: x - dir * 14 })
+      const h = g.away.hero
+      h.dir = -dir
+      use(g, 'gather')
+      assert.equal(h.dir, dir, zone.id)
+      assert.equal(onOldTrails(g, h, 'gather', 0).goal.spot[0], x, zone.id)
+    }
+  }
+})
 
 function rideTrial(g, zone) {
   stop(g, 'board')
@@ -116,6 +132,7 @@ test('Walk the whole expedition, restore the twelve sites, then witness Pip retu
       const event = advance(other, { use: true })
       assert.equal(event, 'win')
       assert.equal(other.secret, true)
+      assert.equal(other.phase, 'playing')
       recordEvent(other, event, storage)
       assert.equal(loadProgress(storage).secret, true)
       assert.equal(advance(other, { use: true }), undefined)
@@ -151,7 +168,6 @@ test('Walk the whole expedition, restore the twelve sites, then witness Pip retu
   assert.equal(advance(g, { use: true }), 'win')
   assert.equal(g.secret, true)
   assert.equal(complete(g), false)
-  g.coins = new Set(ledges.filter((p) => p.coin).map((p) => p.id))
   g.fires = new Set(camps.map((p) => p.id))
   g.carts = new Set(cartridges.keys())
   g.errands = new Set(sites.map((p) => p.id))
@@ -160,7 +176,7 @@ test('Walk the whole expedition, restore the twelve sites, then witness Pip retu
   assert.equal(percent(g), 100)
   assert.ok(saveProgress(g, storage))
   assert.equal(complete(loadProgress(storage)), true)
-  for (const group of [g.coins, g.fires, g.carts, g.errands, g.discoveries]) {
+  for (const group of [g.fires, g.carts, g.errands, g.discoveries]) {
     const first = group.values().next().value
     group.delete(first)
     assert.equal(complete(g), false, first)
@@ -197,7 +213,7 @@ test('Travel does not corrupt existing saves or allow crossing open water on foo
   saveProgress(g, { getItem: () => null, setItem: (_, value) => (data = JSON.parse(value)) })
   data.journey = { tales: { id: 'bad' }, seen: ['absent'], last: 'bad', puzzles: false }
   const fresh = loadProgress({ getItem: () => JSON.stringify(data) })
-  assert.deepEqual(fresh.coins, g.coins)
+  assert.deepEqual(fresh.fires, g.fires)
   assert.equal(fresh.journey.last, 'coast')
   assert.equal(fresh.journey.seen.size, 0)
 })

@@ -20,11 +20,13 @@ function plank({ d }, x, y, w) {
 export function reeds(b, f, x, y) {
   const { d, line, disk } = b
   if (f.layer === 'land') {
-    // The reeds root in the shallows. Leave the shaft to the right clear.
-    disk('#1e4057', x - 9, y - 3, 40, 5)
-    for (let i = 0; i < 12; i++)
-      d(i % 3 ? teal : foam, x - 45 + 6 * i, y - 2 - ((i * 7) % 5), 6 + (i % 4))
-    for (let i = -8; i <= 3; i++) {
+    // One clump on the bank, just beyond the widest opening view.
+    disk('#1e4057', x + 6, y - 4, 18, 4)
+    for (let i = 0; i < 6; i++) {
+      const u = x - 12 + 6 * i
+      d(i % 3 ? teal : foam, u, f.ground(u) - 3 - ((i * 7) % 5), 6 + (i % 4))
+    }
+    for (let i = -1; i <= 3; i++) {
       const u = x + i * 5,
         v = f.ground(u)
       for (let j = -1; j <= 1; j++) {
@@ -38,15 +40,14 @@ export function reeds(b, f, x, y) {
     return
   }
   const cut = f.done('lake-reeds')
-  for (let i = -3; i <= 1; i++) {
+  for (let i = 0; i <= 2; i++) {
     const u = x + i * 9,
       v = f.ground(u) - 4
-    const short = cut && i >= -1
     const a = u + R(3 * S(f.t * 1.6 + i) + i),
-      h = short ? 9 : 30 + R(5 * S(12 * i))
+      h = cut ? 9 : 30 + R(5 * S(12 * i))
     line(ink, u - 1, v, a - 1, v - h, 3)
     line('#91b991', u, v, a, v - h)
-    if (short) d(peach, a - 1, v - h, 3, 2)
+    if (cut) d(peach, a - 1, v - h, 3, 2)
     else {
       d(ink, a - 3, v - h - 8, 6, 12)
       d(rose, a - 2, v - h - 7, 4, 10)
@@ -56,7 +57,7 @@ export function reeds(b, f, x, y) {
     }
   }
   if (cut) {
-    const u = x + R(13 * S(f.t * 1.2)),
+    const u = x + 6 + R(10 * S(f.t * 1.2)),
       v = y - 37 + R(3 * S(f.t * 3))
     const h = R(2 * S(f.t * 15))
     disk(foam, u - 3, v - 2, 4, 2 + h * 0.5)
@@ -112,21 +113,26 @@ export function pier(b, f, x, y) {
   const { d, post, line } = b
   if (f.layer === 'land') {
     for (const side of [-1, 1]) {
-      const u = x + side * 19
-      post(u, y + 3, 39)
-      line(wood, u, y - 19, u - side * 15, y - 3, 3)
-      line(rose, u, y - 19, u - side * 15, y - 3)
-      for (let i = 0; i < 3; i++) d(peach, u - 3, y - 32 + 3 * i, 8)
-      d(f.night ? cream : foam, u - 1, y - 39, 4, 3)
+      const u = x + side * 12
+      post(u, y + 1, 22)
+      line(wood, u, y - 12, x, y, 3)
+      line(rose, u, y - 12, x, y)
+      for (let i = 0; i < 2; i++) d(peach, u - 3, y - 19 + 3 * i, 7)
     }
-    plank(b, x - 25, y - 24, 51)
-    plank(b, x - 23, y - 13, 47)
+    plank(b, x - 16, y - 12, 33)
     return
   }
   if (!f.done('lake-launch')) return
-  // Stay between the spill from the eastern spring and the mine shaft.
-  const u = x - 6 + R(16 * Math.cos(f.t * 0.55)),
-    v = 316 + R(S(f.t * 3))
+  // A matching pennant stays on the pier while the skiff sails out.
+  post(x + 12, y - 21, 19)
+  for (let i = 0; i < 12; i++) {
+    const top = y - 40 + R(S(f.t * 4 + i * 0.5))
+    d(i < 3 ? cream : red, x + 12 - i, top, 1, 7 - (i >> 1))
+    d(peach, x + 12 - i, top)
+  }
+  const away = Math.min(1, f.age('lake-launch') / 2)
+  const u = x + R((6 + 13 * Math.cos(f.t * 0.55)) * away),
+    v = 316 + R(S(f.t * 3)) + R(31 * (1 - away) ** 2)
   const dir = S(f.t * 0.55) > 0 ? 1 : -1
   for (let i = 0; i < 5; i++) {
     const a = (f.t * 1.1 + i * 0.2) % 1

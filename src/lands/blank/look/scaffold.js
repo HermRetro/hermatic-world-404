@@ -1,3 +1,4 @@
+import { shoe } from '../../../art/joinery.js'
 // What stands in front of the sky on both sides of the sheet: planks one board wide on poles, stages, and
 // the sill the letters stand on. Wood, because somebody had to put the sky up.
 const outline = '#1b1430'
@@ -68,5 +69,7 @@ export function scaffold(b, s, k) {
   if (s.chance() < 0.6) b.d(outline, x - 6 + Math.floor(s.chance() * 11), y + 1, 1, 6)
   if (left) b.d(outline, x - 8, y, 1, 7)
   if (right) b.d(outline, x + 7, y, 1, 7)
+  if (left && s.open(-1, 0)) shoe(b.d, x, y, -1, rim)
+  if (right && s.open(1, 0)) shoe(b.d, x, y, 1, rim)
 }
 scaffold.along = longest

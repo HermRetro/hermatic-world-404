@@ -10,7 +10,6 @@ window.drawFrame = (options) => {
   scene.hidden = false
   document.querySelector('#fallback').hidden = true
   scene.classList.toggle('playing', game.started)
-  document.querySelector('#counter').textContent = game.coins.size + '/' + report.totalCoins
   resize(game, true)
   paint(game, 0, null)
   document.querySelector('#message').hidden = !scene.classList.contains('at-bridge')

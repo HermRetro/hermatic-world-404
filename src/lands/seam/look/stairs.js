@@ -1,3 +1,4 @@
+import { shoe } from '../../../art/joinery.js'
 import { colOf, rowOf } from '../place.js'
 import { iron } from './passes.js'
 import { ink } from './tones.js'
@@ -64,7 +65,10 @@ export function treads(list, { tones, rim }) {
     b.d(rim, x, y, 16, 1)
     if (s.chance() < 0.4) b.d(ink, x + 4 + Math.round(s.chance() * 8), y + 2, 1, 3)
     for (const side of [-1, 1])
-      if (!s.is(side, 0, k.ledge) && s.open(side, 0)) b.d(ink, side < 0 ? x : x + 15, y - 1, 1, 8)
+      if (!s.is(side, 0, k.ledge) && s.open(side, 0)) {
+        b.d(ink, side < 0 ? x : x + 15, y - 1, 1, 8)
+        shoe(b.d, s.x, y, side, rim)
+      }
   }
   pass.along = 2
   pass.across = 1

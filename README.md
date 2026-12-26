@@ -64,12 +64,20 @@ There is no fighting, and nobody can lose. Water, thorns and the dark only put h
 | S or down              | sit; with a direction crawl, with Space drop through boards, in water dive |
 | E                      | whatever its button says: take, talk, read, pull, ride                     |
 | R                      | back to the last camp                                                      |
-| M                      | the journal with the map, and with what she has found                      |
+| M                      | the journal, map, field notes and what she has found                       |
 | Esc                    | pause                                                                      |
 
 Touchscreens show buttons for the same keys: the arrows on the left, Down, Jump and E on the right, and a ladder button for Up wherever it is of use. Several can be held at once, and a finger may slide from Down to an arrow, to Jump or to E.
 
-What she finds in the lands is saved within a second. On the old road and its side trails a campfire saves what she has collected, and until then a closed tab loses it. Every visit begins at Sunset Lake. Saves stay in the browser or the desktop application and are not shared between them. Older saves keep everything they hold. Start over asks first and then clears the save. Where the browser allows no storage the game still works until the tab is closed. Another tab in front pauses it.
+What she finds in the lands is saved within a second. On the old road and its side trails a campfire saves her discoveries. Every visit begins at Sunset Lake. Saves stay in the browser or the desktop application and are not shared between them. Older saves keep everything they hold. Start over asks first and then clears the save. Where the browser allows no storage the game still works until the tab is closed. Another tab in front pauses it.
+
+### Field notes
+
+Press M and choose **Field notes**. Each page starts with the place, time and weather. Sketch with a finger or mouse, or hold Space and move with the arrows. On the desktop player choose **Sketch** and press Enter when the drawing is done. You can write an observation and attach a page you have found.
+
+**Pin note** saves the page immediately. Use **Move pin** to mark another spot. To link two notes, choose **Thread**, turn to the other note and choose **Tie thread**. Follow the same steps to cut it. In the browser you can also tap a pin on the map to open its note.
+
+The percentage in the journal covers the old trail and the voyage. You can keep exploring after restoring the Observatory.
 
 The first picture needs only a small part of the game. Each land, each region of the voyage and the larger parts of the old road are downloads of their own and arrive before she gets there.
 
@@ -98,7 +106,7 @@ Run `npm run dev` and open `/editor/` on the Vite development server. Only the c
 - Pick a location, a trail or a spot on the overview. Drag empty space to pan, use the wheel or zoom buttons to scale, and toggle the grid, geometry or moonlight. On narrow screens, the two panel buttons open Locations and Inspector.
 - Drag a round terrain point to reshape a slope. Square points follow the hand-painted shore, bridge joins or fixed puzzle floors. Select an object, vine or machine to adjust its position. Terrain mode also outlines the cavern collision boxes.
 - Choose Trail, set Above or Below and select two unused main path points. The inspector edits the new trail’s name, rise and artwork. Passage links a main point to an interior point of a side trail. Select either endpoint to jump to the other end. Deleting an added trail removes its dependent objects and passages in the same undo step.
-- Place scenery on a nearby path. Wildlife and campfires use the main trail. Coins and campfires snap to discovery points. Play from here starts on the selected path. Start sets a temporary marker for Play. Each playtest runs the game with a private in-memory save.
+- Place scenery on a nearby path. Wildlife and campfires use the main trail. Campfires snap to discovery points. Play from here starts on the selected path. Start sets a temporary marker for Play. Each playtest runs the game with a private in-memory save.
 - Use Ctrl/Cmd Z to undo, Ctrl/Cmd Shift Z to redo, Delete to remove a selected prop, G for grid, H for geometry and P to play. A browser draft survives reloads on the same origin. Import validates a JSON copy before replacing the draft.
 
 On localhost, Save validates and replaces only `src/trails/design.json`. If the file has changed elsewhere, export the draft before reloading. On a network address, Save copy downloads the map. Import that file into the localhost editor and save, or run `npm run apply-world -- /path/to/design.json` from this repository. Review the diff, play the edited routes and run `npm test` before committing. The editor never pushes changes.
@@ -108,7 +116,7 @@ On localhost, Save validates and replaces only `src/trails/design.json`. If the 
 Keep World 4-04 on the missing-page response. The homepage and sitemap omit it. The build needs no separate game route.
 
 - Edit a region in `src/trails/regions/`. Register new regions west to east in `index.js`. Each profile row spans 440 world pixels with four elevation samples. Column `i` is centered at `110 * i + 55`. Regions must join without gaps. The original lake has a hand-drawn floor curve in `sunset-lake.js`.
-- Give each side trail a permanent lowercase ID, a display name, two unused main-trail columns (`from`, `to`), a signed `rise` and one elevation offset per interior column. Negative rises lead up. The optional `style` can reuse an existing trail's artwork, such as `pine-crown`. A pair of `stops` sets the discovery points along each vertical route. Regional definitions can set `access` for each end to `tunnel`, `lift`, `vine`, `rope` or `ladder`. Use `tunnel` for steps cut down to an underground trail. The coin of the old climb then waits beside the lower arch. Keep `ladder` for places where a real one would stand. Passage destinations use a trail ID and a world column. Leave the trail out to bore through a hill to another main column, and set `mouths` to choose the art at each end.
+- Give each side trail a permanent lowercase ID, a display name, two unused main-trail columns (`from`, `to`), a signed `rise` and one elevation offset per interior column. Negative rises lead up. The optional `style` can reuse an existing trail's artwork, such as `pine-crown`. A pair of `stops` sets the discovery points along each vertical route. Regional definitions can set `access` for each end to `tunnel`, `lift`, `vine`, `rope` or `ladder`. Use `tunnel` for steps cut down to an underground trail. Keep `ladder` for places where a real one would stand. Passage destinations use a trail ID and a world column. Leave the trail out to bore through a hill to another main column, and set `mouths` to choose the art at each end.
 - Preserve existing main-trail column numbers, trail IDs and point order. Save keys use main columns, offsets from the start of a side trail, and shaft side and stop numbers. Runtime array indices may change. The original save order is frozen in `src/game/legacy.js`. Loading is read-only until the next save point.
 - `src/trails/build-atlas.js` checks links, geometry and collectibles. Hermatic’s `core/stream` module indexes locations by strip and caches nearby scenery. Keep rendering in world coordinates so returning to a trail lines up with its neighbors.
 - For stacked paths, see `src/trails/regions/lantern-hollow.js`. Define slopes, boxes, water and connections in world coordinates. Give each persistent discovery a permanent ID. Rebuild latched mechanisms from those IDs when loading a campfire save. Motion restarts on each visit.

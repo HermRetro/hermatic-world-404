@@ -2,7 +2,8 @@ import { tide, tideLife, spring, springLife } from '../trails/hollow/details/wat
 import { glade, gladeLife, den, denLife } from '../trails/hollow/details/woodland.js'
 import { dial, dialLife, prism, prismLife, orbit, orbitLife } from '../trails/hollow/details/sky.js'
 import { rim } from '../trails/hollow/details/craft.js'
-import { ink, cream, peach, rose } from '../art/brush.js'
+import { ink, peach, rose } from '../art/brush.js'
+import { emblem } from './emblems.js'
 import { star } from '../interiors/details.js'
 import { emit } from '../lighting/lights.js'
 
@@ -53,7 +54,7 @@ export function sanctuaryLife(b, g, t) {
   const lit = g.discoveries.has(unlock)
   rooms[kind][1](b, t, lit, g)
   const rgb = parseInt(color.slice(1), 16)
-  star(b, x, y, lit ? 9 : 5, lit ? cream : color)
+  emblem(b, kind, x, y, color, lit)
   emit(b.ctx, x, y, lit ? 106 : 51, rgb, lit ? 1.7 : 0.81)
   if (lit) {
     b.d(color, x - 2, y + 21, 5, 18)

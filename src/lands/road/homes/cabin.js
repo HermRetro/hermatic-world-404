@@ -6,6 +6,7 @@ import { small } from '../painting-small.js'
 import { large } from '../painting.js'
 import { share } from './gaze.js'
 import { collection, corkboard } from './corkboard.js'
+import { keepsakes } from './keepsakes.js'
 
 // The two things on the walls of the cabin that know what she has done: over the door the picture of sixty-four
 // squares, and in the cellar a board of cork with whatever has come by post. E looks at either from near by.
@@ -19,6 +20,7 @@ export function cabinWalls(b, g, t) {
   const w = g.wild
   const lit = paintFrame(b, wall.x, wall.y, w.found, small)
   paintPicture(b, wall.x, wall.y, w.found)
+  keepsakes(b, g, wall.x, wall.y, small)
   if (lit) flicker(b, wall.x + small / 2, wall.y - 6, t, 40)
   if (g.discoveries.has('bookcase')) corkboard(b, cork.x, cork.y, w)
 }
@@ -42,6 +44,7 @@ export function nearView(b, g, { W, H }, t) {
   const lit = paintFrame(b, 0, 0, w.found, own)
   paintPicture(b, 0, 0, w.found, { size: own, fresh })
   ctx.restore()
+  keepsakes(b, g, x, y, size)
   if (lit) flicker(b, R(W / 2), y - 16, t, 110)
 }
 

@@ -45,6 +45,32 @@ function painted(it, w) {
   return all
 }
 
+test('Taken down from the wall, both ends of the map fit on even the narrowest phone', () => {
+  const { w, h, thing, run } = stand(178, 40, { found: ['on:thumbnail/stamps'] })
+  run('', 40)
+  run('use')
+  const strip = thing('world-strip')
+  for (const [width, height] of [
+    [142, 370],
+    [185, 370],
+    [320, 320],
+    [640, 320],
+  ]) {
+    const left = h.x - Math.floor(width / 2) + 16
+    const top = h.y - Math.round(height * 0.64)
+    const ctx = { canvas: { width, height }, getTransform: () => ({ e: -left, f: -top }) }
+    const edges = []
+    const d = (_, x, y, wide = 1, tall = 1) => {
+      edges.push(x - left, x - left + wide)
+      assert.ok(y - top > height * 0.2, 'below the place name')
+      assert.ok(y + tall < h.y - 61, 'above the key')
+    }
+    strip.kind.near(strip, { ctx, d }, w)
+    assert.ok(Math.min(...edges) > 0 && Math.max(...edges) < width)
+    assert.ok(Math.max(...edges) - Math.min(...edges) > Math.min(width - 20, strip.w * 1.35))
+  }
+})
+
 test('Wherever the sky is seen in light or in the dark, the distance is painted', () => {
   const game = stand(212, 52)
   for (const map of [fine, coarse])

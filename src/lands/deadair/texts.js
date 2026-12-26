@@ -4,6 +4,7 @@ export const people = {
   // At the receivers, beyond the deck.
   sol: {
     first: 'Sit. It is almost a voice.',
+    flowers: 'They turn towards the radio. I tried moving it.',
     // She sits and Sol takes the headphones off.
     sitting: 'Oh. It was coming through yours.',
     headphones: 'Yours too? What do you get?',

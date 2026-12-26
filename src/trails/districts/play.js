@@ -50,6 +50,7 @@ export function interact(g) {
   const completed = g.errands.has(site.id)
   const blocked = site.requires && !g.errands.has(site.requires)
   return {
+    site,
     label: completed ? 'Look' : blocked ? 'Inspect' : site.label,
     run() {
       g.notice = completed ? site.after : blocked ? site.hint : site.notice
@@ -62,15 +63,4 @@ export function interact(g) {
       return site.kind
     },
   }
-}
-
-// The artwork leads the player to a discovery. Only show a control once
-// they can act, and leave completed sites quiet when they walk past.
-export function signals(g, b, left, right, top, bottom, t, marker) {
-  if (!g.started) return
-  const site = siteAt(g)
-  if (!site || g.errands.has(site.id)) return
-  const x = site.x,
-    y = floorAt(x, g.trail) - 54
-  if (x >= left - 12 && x <= right + 12 && y >= top - 16 && y <= bottom + 16) marker(b, x, y, t, true)
 }

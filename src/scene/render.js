@@ -17,17 +17,8 @@ import { $, motion } from '../page/elements.js'
 import { idleFrame, idleUpdate } from '../character/girl.js'
 import { stances } from '../lands/kit/stance.js'
 import { sunset, shiftSky } from './sunset.js'
-import {
-  floorAt,
-  camps,
-  sceneryLocations,
-  coinX,
-  coinY,
-  spawnX,
-  regionAt,
-  span,
-} from '../trails/atlas.js'
-import { visibleCoin } from '../game/index.js'
+import { floorAt, camps, sceneryLocations, spawnX, regionAt, span } from '../trails/atlas.js'
+import { roadAction } from '../game/index.js'
 import { title as figures } from './title.js'
 import { buttonsOver } from './buttons.js'
 import { layoutFor } from './layout.js'
@@ -303,12 +294,8 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   }
   if (g.wild) country.paint(ctx, g, { ox, oy, W, H }, t)
   const trip = exit ?? passing(h.ride)
-  const platforms = []
+  let flag
   for (const s of sceneryLocations(ox - 188, ox + W + 188)) {
-    if (visibleCoin(g, s)) {
-      const cx = X(coinX(s))
-      if (cx > -14 && cx < W + 14) platforms.push({ coin: cx, y: Y(coinY(s)), flag: null })
-    }
     if (
       s.shaft ||
       X(s.x) < -188 ||
@@ -319,8 +306,7 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
       continue
     const p = { source: s, x: X(s.x), left: X(s.left), w: s.right - s.left, y: Y(s.y) }
     objects(ctx, p, g, t, !reduced, trip)
-    if (s.flag)
-      platforms.push({ flag: X(s.right - 22), y: Y(floorAt(s.right - 22, s.trail)), coin: null })
+    if (s.flag) flag = { x: X(s.right - 22), y: Y(floorAt(s.right - 22, s.trail)) }
   }
   for (const camp of camps) {
     const { x, y } = camp.fire
@@ -329,18 +315,17 @@ function paintOutside(g, view, t, event, reduced, visible = true, exit = null) {
   }
   if (g.wild) country.atop(ctx, g, { ox, oy, W, H }, t)
   handOver('things', ctx)
-  if ((event === 'coin' || event === 'cart' || event === 'relic') && !reduced)
-    spark = { x: h.x, y: h.y - 25, at: time }
+  if ((event === 'cart' || event === 'relic') && !reduced) spark = { x: h.x, y: h.y - 25, at: time }
   const burst = spark ? { x: X(spark.x), y: Y(spark.y) } : null
   const since = spark ? time - spark.at : 0
   const sees = (u, v) => g.wild?.starry(u + ox, v + oy) ?? true
-  effects(ctx, layout, platforms, t, burst, since, g.phase === 'won', { x, y }, sees)
+  effects(ctx, layout, flag, t, burst, since, g.restored, sees)
   if (visible) air(ctx, t, { x, y }, reduced, still)
   handOver('life', ctx)
   rejoin(ctx, 'title', 'ground', 'things', 'life')
   optics.finish(g, layout, ox, oy, t, reduced, visible ? { x, y } : null, frame)
   const buttons = () => buttonsOver(scene, layout)
-  if (g.wild && visible) country.front(optics.overlay, g, { ox, oy, W, H, buttons }, t)
+  if (g.wild && visible) country.front(optics.overlay, g, { ox, oy, W, H, buttons }, t, roadAction(g))
   return { x, y }
 }
 function prepareHero(g, h, dt, moving, event, t, exit) {

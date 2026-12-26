@@ -1,4 +1,5 @@
 import { ink, plum, rose, peach, cream } from '../../../art/brush.js'
+import { updraft } from '../../travel.js'
 import { cable, glow, near, path, pennant, shape, wheel } from './marks.js'
 
 const timber = '#743e50',
@@ -361,7 +362,33 @@ function land(b, f) {
   airship(b, restored, ground)
 }
 
+// Seed heads lift off the two islands and drift up the glider's stretch
+// of warm air. The bent stems still point the way in a paused picture.
+function seeds({ d }, f) {
+  const { left, right } = updraft
+  for (let i = 0; i < 9; i++) {
+    const centre = left + ((i + 0.5) * (right - left)) / 9
+    if (!near(f, centre, 23)) continue
+    const rise = (f.t * (0.19 + (i % 3) * 0.023) + i * 0.618) % 1
+    const start = Math.min(f.ground(centre) - 15, 205 - 6 * i)
+    const y = start - rise * (start - 80 + 4 * i)
+    const a = 7 * rise + 2 * i
+    const x = centre + Math.sin(a) * 13
+    const color = rise < 0.08 || rise > 0.9 ? '#e6fffa6b' : '#e6ffface'
+    for (let j = 0; j < 10; j++) {
+      const u = centre + Math.sin(a - j * 0.075) * 13
+      d(j < 5 ? '#d5fff566' : '#d5fff52e', u, y + j + 4)
+    }
+    d(color, x, y, 1, 4)
+    d(color, x - 3, y - 2, 2)
+    d(color, x + 2, y - 2, 2)
+    d(color, x - 1, y - 1, 3)
+    d('#ffe0a3', x, y + 3, 2, 2)
+  }
+}
+
 function live(b, f) {
+  seeds(b, f)
   const { d } = b
   const { x, y, width, level } = spring
   if (near(f, x)) {

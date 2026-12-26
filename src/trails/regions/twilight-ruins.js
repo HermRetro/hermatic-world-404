@@ -15,7 +15,6 @@ export default {
   ],
   hearths: { 'main:24': 2708, 'main:32': 3825 },
   camps: [16, 24, 32],
-  extraCoins: [31],
   trails: [
     {
       id: 'bell-tower',

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { action, advance, newGame, respawn, step } from '../../src/game/index.js'
+import { onOldTrails } from '../../src/scene/gestures.js'
 import { crystalEast, crystalWest, lakeEast, lakeWest } from '../../src/trails/cave-mouths.js'
 import { floorAt, nearest, regionAt, spawnX, lakeOrigin } from '../../src/trails/atlas.js'
 import { east, hollow } from '../../src/trails/regions/lantern-hollow.js'
@@ -12,7 +13,7 @@ import { loadProgress, saveProgress } from '../../src/game/progress.js'
 import { weather } from '../../src/nature/weather.js'
 import { Batch, stride } from '@hermretro/hermatic-engine/rendering/batch'
 
-test('The clock starts when play does, cycles in 30 minutes, and stops on victory', () => {
+test('The clock starts when play does, cycles in 30 minutes, and keeps going after restoration', () => {
   const g = newGame()
   advance(g, {})
   assert.equal(g.world.ticks, 0)
@@ -25,11 +26,11 @@ test('The clock starts when play does, cycles in 30 minutes, and stops on victor
   advance(g, {})
   assert.equal(g.world.zones[1].hour, sunsetHour)
   assert.equal(g.world.zones[1].day, 1)
-  g.phase = 'won'
+  g.restored = true
   advance(g, {})
-  assert.equal(g.world.ticks, 216000)
+  assert.equal(g.world.ticks, 216001)
   respawn(g)
-  assert.equal(g.world.ticks, 216000)
+  assert.equal(g.world.ticks, 216001)
 })
 
 test('Fronts cross zones, accumulate snow and wet ground and reveal every phenomenon naturally', () => {
@@ -189,8 +190,11 @@ for (const gate of thresholds)
     walk(g, link.x + link.run)
     use(g, 'Climb')
     assert.equal(g.room.floor, link.top)
-    walk(g, device.x)
+    walk(g, device.x + 16)
+    g.hero.dir = 1
     assert.equal(use(g, 'Awaken'), 'unlock')
+    assert.equal(g.hero.dir, -1)
+    assert.equal(onOldTrails(g, g.hero, 'unlock', 0).goal.spot[0], device.x)
     walk(g, link.x)
     use(g, 'Down')
     walk(g, gate.x)
@@ -199,7 +203,7 @@ for (const gate of thresholds)
     assert.equal(g.hero.y, place.trail === hollow ? east.surface(outside) : floorAt(outside))
     assert.equal(g.trail, place.trail)
     assert.equal(action(g), 'Enter')
-    assert.equal(g.coins.size, 0)
+    assert.equal(g.carts.size, 0)
     assert.equal(g.fires.size, 1)
     let data
     const store = {

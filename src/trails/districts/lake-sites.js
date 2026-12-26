@@ -2,7 +2,7 @@
 export const sites = [
   {
     id: 'lake-reeds',
-    x: 1070,
+    x: 1016,
     kind: 'gather',
     label: 'Cut reeds',
     notice: 'A bundle of hollow reeds.',
@@ -10,7 +10,7 @@ export const sites = [
   },
   {
     id: 'lake-skiff',
-    x: 1220,
+    x: 1070,
     kind: 'repair',
     label: 'Bind reeds',
     requires: 'lake-reeds',
@@ -20,7 +20,7 @@ export const sites = [
   },
   {
     id: 'lake-launch',
-    x: 1324,
+    x: 1220,
     kind: 'repair',
     label: 'Set sail',
     requires: 'lake-skiff',

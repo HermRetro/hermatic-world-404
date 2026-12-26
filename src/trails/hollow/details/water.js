@@ -150,6 +150,20 @@ export function tideLife(b, t, lit) {
   }
 }
 
+// Gratings sit flush with the walkable surface. The upper one feeds the
+// wheel, and two more take the overflow straight into the cistern.
+function drain({ d }, x, y) {
+  d(ink, x - 15, y, 31, 16)
+  d(rose, x - 14, y + 1, 29, 12)
+  d(peach, x - 14, y, 29, 2)
+  for (let i = -2; i <= 2; i++) {
+    d(ink, x + i * 5 - 2, y + 3, 4, 9)
+    d('#287279', x + i * 5 - 1, y + 3, 2, 6)
+  }
+  d('#853f48', x - 11, y + 13, 23, 3)
+  d(peach, x - 10, y + 13, 19)
+}
+
 export function spring(b, { floors: [low, high] }) {
   const { d, disk, rnd, hanging } = b
   d('#101c32', -180, -400, 1040, 430)
@@ -209,7 +223,23 @@ export function spring(b, { floors: [low, high] }) {
   }
   flywheel(b, 263, -66, 55)
   for (const floor of [low, high]) tiles(b, floor, ['#293551', '#457080', '#94dec6'])
+  drain(b, 307, high.y)
+  drain(b, 18, low.y)
+  drain(b, 320, low.y)
 }
+
+function spill({ d }, x, top, bottom, t) {
+  const h = bottom - top
+  d('#238797', x - 6, top, 13, h)
+  d('#65cfc2', x - 5, top, 3, h)
+  d('#46b9b1', x, top, 4, h)
+  for (let i = -2; i <= 2; i++) {
+    const dy = (t * 118 + (i + 2) * 13) % h
+    d('#b6ffde', x + i * 2, top + dy, 1, Math.min(5, h - dy))
+    d('#9ce8d7', x + i * 4 - 2, bottom - Math.abs(S(t * 6 + i)) * 3, 5, 2)
+  }
+}
+
 export function springLife(b, t, lit) {
   const { d, ctx } = b
   ripples(b, t, '#59b6b0')
@@ -222,6 +252,21 @@ export function springLife(b, t, lit) {
     }
     if (lit) emit(ctx, x, end - 2, 64, 0x67ffe9)
   }
-  paddles(b, 263, -66, 55, lit ? t * 0.84 : 0, lit ? '#85ffce' : rose)
-  if (lit) emit(ctx, 263, -66, 78, 0x6ce5cb)
+  spill(b, 18, 16, 21, t)
+  const angle = lit ? t * 0.84 : 0
+  if (lit) {
+    spill(b, 303, -128, -92, t)
+    spill(b, 320, 16, 21, t)
+    // Each passing bucket pours out on the descending side of the wheel.
+    for (let i = 0; i < 7; i++) {
+      const p = ((angle * 4) / Math.PI + i / 7) % 1
+      d(i % 2 ? '#6ed7cb' : '#b6ffde', 306 + p * 15, -47 + p * p * 42, 2, 2 + p * 3)
+    }
+    emit(ctx, 263, -66, 78, 0x6ce5cb)
+  } else {
+    d(ink, 295, -129, 25, 4)
+    d(rose, 296, -128, 23, 2)
+    d('#83c4b2', 302, -125 + ((t * 31) % 26), 2, 4)
+  }
+  paddles(b, 263, -66, 55, angle, lit ? '#85ffce' : rose)
 }

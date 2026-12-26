@@ -26,6 +26,7 @@ function hand(b, x, y, size, fingers, tone, wide = 1) {
 const kind = {
   layer: -3,
   reach: 10,
+  sign: { rise: 72 },
   start(it, w) {
     it.times = nights.filter((n) => w.on(it.land, 'knock-' + n)).length
     // What has happened since she was here last.

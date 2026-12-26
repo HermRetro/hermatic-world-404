@@ -21,7 +21,7 @@ function native(t) {
 test('Only a gesture starts audio and pause stays silent until another gesture', (t) => {
   const { sound, messages, notes } = native(t)
   const g = newGame()
-  sound.update(g, 0, 'coin')
+  sound.update(g, 0, 'cart')
   sound.stop()
   assert.deepEqual(messages, [])
   sound.resume()
@@ -39,7 +39,7 @@ test('Only a gesture starts audio and pause stays silent until another gesture',
   assert.equal(messages.at(-1).type, 'stop')
   assert.equal(messages.filter((m) => m.type === 'stop').length, 1)
   sound.resume()
-  sound.update(g, 0, 'coin')
+  sound.update(g, 0, 'cart')
   assert.ok(notes('effects').length)
   assert.equal(notes('music').at(-1).scoreAt, 0)
 })

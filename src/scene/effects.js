@@ -1,12 +1,10 @@
 import { pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { coinsArt } from './coins.js'
 const r = Math.round,
   S = Math.sin
-function finishFlag(G, px, platforms, phone, t, lit) {
-  const p = platforms.find((p) => p.flag != null)
+function summitFlag(G, px, p, phone, t, lit) {
   if (!p) return
-  const x = p.flag,
+  const x = p.x,
     y = p.y - (phone ? 49 : 40)
   px('#12162d', x - 1, y, 4, p.y - y)
   px('#f9d395', x, y, 1, p.y - y)
@@ -25,14 +23,14 @@ function finishFlag(G, px, platforms, phone, t, lit) {
 }
 
 // `open(x, y)` says whether the sky shows at a place in the picture.
-export function effects(G, layout, platforms, fx, spark, age, won, hero, open = (_x, _y) => true) {
+export function effects(G, layout, flag, fx, spark, age, restored, open = (_x, _y) => true) {
   const { W, H, phone, night } = layout
   const px = pixels(G)
   function fleck(x, y, c) {
     px(c, x - 1, y, 3)
     px(c, x, y - 2, 1, 5)
   }
-  finishFlag(G, px, platforms, phone, fx, won)
+  summitFlag(G, px, flag, phone, fx, restored)
   if (night) {
     for (let i = 0; i < 56; i++) {
       const x = (i * 61 + 67) % W,
@@ -54,14 +52,6 @@ export function effects(G, layout, platforms, fx, spark, age, won, hero, open = 
       }
     G.globalAlpha = 1
   }
-  for (const [i, p] of platforms.entries()) {
-    if (p.coin == null) continue
-    const x = p.coin,
-      y = p.y - (phone ? 24 : 27) + r(2 * S(fx * 2.5 + i * 1.4))
-    const frame = Math.max(0, Math.floor((fx * 7 + i * 1.6) % 12) - 8)
-    G.drawImage(coinsArt[frame], x - 6, y - 8)
-    if (S(fx * 3 + i * 3) > 0.7) fleck(x + 8, y - 6, '#fff6c2')
-  }
   if (spark && age < 0.65) {
     G.globalAlpha = 1 - age / 0.65
     for (let i = 0; i < 12; i++) {
@@ -75,24 +65,5 @@ export function effects(G, layout, platforms, fx, spark, age, won, hero, open = 
       )
     }
     G.globalAlpha = 1
-  }
-  if (won) {
-    const x = r(hero.x) - 9,
-      y = r(hero.y) - (phone ? 59 : 69) + r(2 * S(fx * 3))
-    px('#37213d', x, y, 18, 21)
-    px('#fff5a9', x + 1, y + 1, 16, 18)
-    px('#efaa44', x + 2, y + 2, 14, 17)
-    px('#a46036', x + 3, y + 6, 12, 10)
-    px('#ffea86', x + 4, y + 7, 10, 8)
-    px('#f79b3f', x + 6, y + 9, 6, 4)
-    px('#593241', x + 2, y + 2, 14, 3)
-    px('#ffdf79', x + 4, y + 2, 10, 2)
-    px('#fff4b5', x + 4, y + 3, 10)
-    px('#975238', x + 1, y + 18, 16)
-    for (let k = 0; k < 5; k++) px('#ffcf61', x + 4 + 2 * k, y + 18, 1, 2)
-    px('#fffecc', x + 8, y + 8, 2, 6)
-    px('#fffecc', x + 6, y + 10, 6, 2)
-    px('#422337', x + 15, y, 3, 2)
-    fleck(x + 20, y + 2, '#fffacb')
   }
 }

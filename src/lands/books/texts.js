@@ -1,5 +1,11 @@
 // Papers that travel. The numbers belong to the books, in any order of finding.
 
+export const lowerEbb = {
+  title: 'Lower Ebb',
+  front: 'A girl with headphones on the far bank, seen from beneath a row of umbrellas.',
+  back: "We weren't sure you were real either.",
+}
+
 export const nell = {
   // Burrows, Hall bridge, among the ropes. Puzzle 4, the far end of the root.
   1: {

@@ -10,6 +10,7 @@ export const berth = (zone, x) => clamp(x, limits(zone).left, limits(zone).right
 const water = { top: 145 }
 const bounds = { left: 14, right: 1426 }
 export const anchor = { anchorX: 720, anchorY: 93, length: 173 }
+export const updraft = { left: 530, right: 935 }
 export const crossing = (zone) => zone.ride === 'boat' || zone.ride === 'train'
 
 export function onFoot(zone, x, dir = 1) {
@@ -101,7 +102,7 @@ export function move(a, input, ticks) {
     surfaceY: 233 + Math.sin(ticks / 63) * 1.8,
     windX: 0,
     pitch: input.held || input.up ? 1 : 0,
-    windY: h.x > 530 && h.x < 935 ? -124 : 0,
+    windY: h.x > updraft.left && h.x < updraft.right ? -124 : 0,
   }
   if (ride === 'glider' && input.down) {
     controls.brake = 0

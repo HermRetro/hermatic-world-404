@@ -11,10 +11,12 @@ import {
   saveUnseen,
   startOver,
 } from '../../src/game/progress.js'
+import { camps, start } from '../../src/trails/atlas.js'
 import { lands } from '../../src/stream/rules.js'
 import bench from '../lands/benches/sky.js'
 
 const key = 'hermretro.world404.camp.v2'
+const [west, east] = camps.filter((camp) => camp !== start)
 const second = 120
 const unsaved = 'Could not save. Keep this tab open.'
 
@@ -56,7 +58,7 @@ function rich(change = (data) => data) {
   const { g, w, land } = page(storage)
   w.found.add('gear:cable').add('home:marsh-1')
   land.kept.flag = 'rain'
-  g.coins.add(1)
+  g.fires.add(west.id)
   g.carts.add(0).add(1).add(2)
   g.discoveries.add('cellar')
   g.restored = true
@@ -101,17 +103,17 @@ test('What she gave away in one tab does not come back out of the other', () => 
 test('Campfires of two tabs add up, and visits are counted once', () => {
   const storage = store()
   const [a, b] = [page(storage), page(storage)]
-  a.g.coins.add(1)
+  a.g.fires.add(west.id)
   a.g.bells = 1
   a.w.recount({ sky: 2, road: 1 })
   assert.ok(saveProgress(a.g, storage))
-  b.g.coins.add(2)
+  b.g.fires.add(east.id)
   b.g.bells = 2
   b.w.recount({ sky: 1, road: 1 })
   assert.ok(saveProgress(b.g, storage))
   assert.ok(saveProgress(b.g, storage))
   const g = loadProgress(storage)
-  assert.deepEqual([g.coins.size, g.bells], [2, 3])
+  assert.deepEqual([g.fires.size, g.bells], [3, 3])
   assert.equal(storage.data().country.visits.sky, 3)
 })
 
@@ -151,7 +153,7 @@ test('One damaged field costs nothing but itself', () => {
         assert.ok(w.found.has('gear:cable'), what)
         assert.equal(land.kept.flag, 'rain', what)
       }
-      if (field !== 'coins') assert.ok(g.coins.has(1), what)
+      if (field !== 'fires') assert.ok(g.fires.has(west.id), what)
       if (field !== 'carts') assert.equal(g.carts.size, 3, what)
       assert.ok(g.fires.size > 0 && g.seen.size > 0, what)
       saveUnseen(g, storage)
@@ -187,7 +189,7 @@ test('A save that is broken while she plays is written anew with all she has', (
     w.found.add('gear:umbrella')
     recordEvent(g, 'gear', storage)
     assert.ok(storage.has('gear:cable') && storage.has('gear:umbrella'))
-    assert.equal(loadProgress(storage).coins.has(1), true)
+    assert.equal(loadProgress(storage).fires.has(west.id), true)
   }
 })
 
@@ -237,7 +239,7 @@ test('What a campfire could not save is saved with the next thing that can be', 
   const { g, w, play } = page(storage)
   play(1)
   storage.full = true
-  g.coins.add(1)
+  g.carts.add(1)
   g.notice = 'Checkpoint'
   g.duration = 1.7
   for (const time of ['first', 'second']) {
@@ -248,14 +250,14 @@ test('What a campfire could not save is saved with the next thing that can be', 
   storage.full = false
   w.found.add('gear:cable')
   recordEvent(g, 'gear', storage)
-  assert.ok(storage.has('gear:cable') && loadProgress(storage).coins.has(1))
+  assert.ok(storage.has('gear:cable') && loadProgress(storage).carts.has(1))
   // Nothing new has to happen for it either.
   storage.full = true
-  g.coins.add(2)
+  g.carts.add(2)
   recordEvent(g, 'camp', storage)
   storage.full = false
   play(11)
-  assert.ok(loadProgress(storage).coins.has(2))
+  assert.ok(loadProgress(storage).carts.has(2))
   recordEvent(g, 'camp', storage)
   assert.notEqual(noticeOf(g), unsaved)
 })
@@ -278,7 +280,7 @@ test('An older page leaves alone what a newer one has written', () => {
       country.letters = { toma: 1 }
       country.kept = { later: { n: 1 }, sky: { flag: 'rain', beats: [4, 4], floods: 5 } }
       data.discoveries.push('a-new-place')
-      return { ...data, coins: [...data.coins, 'new:1'], weather: [1] }
+      return { ...data, coins: ['new:1'], weather: [1] }
     }),
   )
   const { g, land, play } = page(storage)
@@ -301,7 +303,7 @@ test('A new game stays new, whatever another tab still has of the old one', () =
   const storage = store(rich())
   const [a, b] = [page(storage), page(storage)]
   const next = startOver(a.g, storage)
-  assert.equal(next.coins.size, 0)
+  assert.equal(next.carts.size, 0)
   b.w.found.add('gear:umbrella')
   recordEvent(b.g, 'gear', storage)
   assert.equal(noticeOf(b.g), unsaved)

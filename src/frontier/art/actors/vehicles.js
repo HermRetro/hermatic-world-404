@@ -97,7 +97,7 @@ const chimney = pattern(30, -42, [
   '.KKKKKKKKKKKK.',
 ])
 
-function train(b, t) {
+function train(b, t, distance = 0) {
   const { d, disk, line } = b
   for (let i = 0; i < 6; i++) {
     const p = (i / 6 + t * 0.56) % 1
@@ -168,18 +168,23 @@ function train(b, t) {
     disk(rose, x, y, r - 1)
     disk(dyes.B, x, y, r - 2)
     for (let i = -1; i < 3; i++) {
-      const dx = R(Math.cos((i * Math.PI) / 4) * (r - 2)),
-        dy = R(S((i * Math.PI) / 4) * (r - 2))
+      const angle = distance / r + (i * Math.PI) / 4
+      const dx = R(Math.cos(angle) * (r - 2)),
+        dy = R(S(angle) * (r - 2))
       line(red, x - dx, y - dy, x + dx, y + dy)
     }
     disk(ink, x, y, 3)
     disk(dyes.G, x, y, 2)
     d(cream, x - 1, y - 1, 2)
   }
-  d(ink, -26, 2, 56, 4)
-  d(dyes.g, -25, 3, 54, 2)
-  d(dyes.s, -24, 3, 52)
-  for (const x of [-24, -7, 10, 27]) d(plum, x, 3, 2, 2)
+  // The four driving wheels share the same crank angle. The smaller lead
+  // wheel runs free, and the coupling rod stays still when she brakes.
+  const u = -R(3 * S(distance / 8))
+  const v = 1 + R(3 * Math.cos(distance / 8))
+  d(ink, u - 26, v - 2, 56, 4)
+  d(dyes.g, u - 25, v - 1, 54, 2)
+  d(dyes.s, u - 24, v - 1, 52)
+  for (const x of [-24, -7, 10, 27]) d(plum, x + u, v - 1, 2, 2)
 }
 
 function grip({ d }, y) {

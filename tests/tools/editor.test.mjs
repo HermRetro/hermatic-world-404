@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { build, createServer } from 'vite'
 import { launch } from '../../tools/browser.mjs'
-import { addLink, addTrail, base, compile, removeTrail } from '../../editor/model.js'
+import { addLink, addTrail, base, compile, compileDraft, removeTrail } from '../../editor/model.js'
 import { editorServer } from '../../tools/editor.mjs'
 import { localRequest, writeMap } from '@hermretro/hermatic-engine/editor/server'
 import saved from '../../src/trails/design.json' with { type: 'json' }
@@ -26,7 +26,7 @@ test('The project map compiles and an empty overlay preserves every existing dis
   compile(saved)
   const map = compile(blank())
   assert.deepEqual(map.ledges, base.ledges)
-  assert.equal(map.totalCoins, 100)
+  assert.ok(!('totalCoins' in map))
   assert.equal(map.camps.length, 14)
 })
 test('New trails, scenery and paired passages survive a JSON round trip and delete together', () => {
@@ -44,7 +44,7 @@ test('New trails, scenery and paired passages survive a JSON round trip and dele
   assert.equal(map.ledges[node.door].key, 'main:7')
   assert.equal(map.byKey.get('main:7').door, node.id)
   assert.equal(map.floorAt(node.x, 'Moon Walk'), -93)
-  assert.equal(map.totalCoins, 102)
+  assert.ok(map.paths.get('Moon Walk').every((p) => !('coin' in p)))
   removeTrail(doc, id)
   assert.deepEqual(doc, blank())
 })
@@ -104,17 +104,30 @@ test('A doorway on a side trail keeps passages off its own point and leaves the 
   assert.equal(map.ledges[map.byKey.get('main:37').door].key, 'crystal-deep:3')
 })
 
-test('Terrain, crates, vines and collectibles enforce the authored boundaries', () => {
+test('A draft from before the change keeps its ground and fires, even under an old coin', () => {
+  const doc = blank()
+  doc.points['main:-10'] = { y: 172, camp: true, coin: false }
+  doc.points['main:6'] = { coin: true }
+  const map = compileDraft(doc)
+  assert.deepEqual(doc.points, { 'main:-10': { y: 172, camp: true } })
+  assert.equal(map.byKey.get('main:-10').y, 172)
+  assert.ok(map.byKey.get('main:-10').camp)
+  assert.ok(!('coin' in map.byKey.get('main:6')))
+  for (const p of [{ coin: 'yes' }, { coin: true, y: -5000 }, { coin: false, bad: true }])
+    assert.throws(() => compileDraft({ ...doc, points: { 'main:-10': p } }))
+})
+
+test('Terrain, crates, vines and fires enforce the authored boundaries', () => {
   const doc = blank()
   doc.vines.ivy = 265
   doc.machines.plate = -518
   doc.cavern['312'] = 443
-  doc.points['main:-10'] = { y: 172, camp: true, coin: false }
+  doc.points['main:-10'] = { y: 172, camp: true }
   const map = compile(doc)
   assert.equal(map.vines.find((v) => v.id === 'ivy').top, map.surfaces.get('hollow:east').surface(265))
   assert.equal(map.machines.plate, -518)
   assert.equal(map.camps.length, 15)
-  assert.equal(map.totalCoins, 99)
+  assert.equal(map.byKey.get('main:-10').camp, true)
   for (const fields of [
     { version: 9 },
     { points: { 'main:0': { camp: false } } },
@@ -256,7 +269,8 @@ test('Draft authoring, isolated playtest and phone layout use the real game', as
   await game.locator('#avatar').waitFor({ state: 'visible' })
   assert.equal(await game.locator('.optics:visible').count(), 1)
   assert.equal(await game.locator('#area').textContent(), 'New Canopy')
-  assert.match(await game.locator('#counter').textContent(), /\/102$/)
+  assert.equal(await game.locator('#counter').count(), 0)
+  assert.equal(await page.locator('[data-tool="coin"]').count(), 0)
   await game.locator('#pause').click()
   await game.locator('#again').click()
   await game.locator('#again').click()
@@ -298,6 +312,9 @@ test('Draft authoring, isolated playtest and phone layout use the real game', as
   await upload({ version: 0 })
   await page.locator('#error').waitFor()
   assert.deepEqual(await draft(), doc)
+  await upload({ ...doc, points: { 'main:-10': { y: 172, coin: true } } })
+  await page.waitForFunction(() => document.querySelector('#file').files.length === 0)
+  assert.deepEqual(await draft(), { ...doc, points: { 'main:-10': { y: 172 } } })
   await upload(blank())
   await page.waitForFunction(() => document.querySelector('#file').files.length === 0)
   assert.equal(await draft(), undefined)
@@ -321,7 +338,7 @@ test('Regional cycles and habitat placements validate without changing old map f
   const doc = blank()
   doc.climate = { 'sunset-lake': { weather: 'rain', event: 'swarm' } }
   doc.props = [{ id: 'prop-red', kind: 'fox', path: 'main', x: 200, size: 19 }]
-  assert.equal(compile(doc).totalCoins, 100)
+  assert.equal(compile(doc).camps.length, 14)
   assert.throws(() => compile({ ...doc, climate: { ocean: doc.climate['sunset-lake'] } }))
   doc.climate['sunset-lake'].weather = 'invalid'
   assert.throws(() => compile(doc), /Invalid regional cycle/)

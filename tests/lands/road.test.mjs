@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { action } from '../../src/game/index.js'
+import { keys } from '../helpers/keys.mjs'
+import { slow } from '../helpers/slow.mjs'
+import { setTime } from '../../src/nature/simulation.js'
 import { branches, floorAt, mainTrail, shafts } from '../../src/trails/atlas.js'
 import { basin, lift, pool } from '../../src/trails/regions/lantern-hollow.js'
 import { landPack, lands } from '../../src/stream/rules.js'
@@ -15,6 +18,39 @@ import { crate } from '../../src/lands/kit/parts/loads/crate.js'
 const road = (x, more = {}) =>
   open('road', { x, y: floorAt(x, more.trail) - 6, found: allOpen, ...more })
 const tower = shafts.find((s) => s.kind === 'lift' && s.top.trail === 'Bell Tower')
+
+test('At a crowded stop only the thing that answers Use wears the key', () => {
+  const page = slow({ price: 0 })
+  try {
+    for (const [x, label, at] of [
+      [-1540, 'Read tracks', -1540],
+      [-1340, 'Enter', -1340],
+      [-1328, 'Untie', -1290],
+      [1016, 'Cut reeds', 1016],
+      [1070, 'Inspect', 1070],
+      [1220, 'Inspect', 1220],
+      [1272, 'Voyage', 1272],
+      [1342, 'Down', 1375],
+      [2145, 'Ride', 2145],
+      [3538, 'Down', 3575],
+      [7755, 'Ride', 7755],
+      [8416, 'Lift', 8416],
+      [8468, 'Inspect', 8468],
+    ]) {
+      const { g, run } = road(x, { found: [] })
+      setTime(g.world, { hour: 23, weather: 'clear' })
+      run('', 10)
+      assert.equal(action(g), label, String(x))
+      assert.deepEqual(
+        keys(page, g).map(([u]) => u),
+        [at],
+        String(x),
+      )
+    }
+  } finally {
+    page.end()
+  }
+})
 
 test('On every slope of the road the ground carries her under the middle of her feet', () => {
   for (const [from, way] of [

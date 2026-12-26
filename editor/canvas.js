@@ -73,7 +73,7 @@ export function hit(nodes, p, tool) {
   let best = null,
     distance = (['trail', 'link'].includes(tool) ? 22 : 16) / view.zoom
   for (const node of nodes) {
-    if (['trail', 'link', 'coin', 'camp'].includes(tool) && node.type !== 'point') continue
+    if (['trail', 'link', 'camp'].includes(tool) && node.type !== 'point') continue
     if (tool === 'terrain' && !['bank', 'point'].includes(node.type)) continue
     let y = node.y
     if (node.type === 'machine' && node.key === 'boards') y = Math.max(390, Math.min(473, p.y))
@@ -231,8 +231,7 @@ export function draw(state) {
   for (const n of nodes) {
     const on = selected === n.id || first === n.id,
       hot = n === target
-    if (!view.lines && !shape && !on && !hot && !['trail', 'link', 'camp', 'coin'].includes(tool))
-      continue
+    if (!view.lines && !shape && !on && !hot && !['trail', 'link', 'camp'].includes(tool)) continue
     const u = X(n.x),
       v = Y(n.y)
     if (u < -15 || u > w + 15 || v < -15 || v > h + 15) continue

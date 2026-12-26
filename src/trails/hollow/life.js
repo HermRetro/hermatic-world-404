@@ -2,9 +2,7 @@ import { machinery } from './details/works.js'
 import { cistern, mistwayLife } from './details/reef.js'
 import { brush, ink, rose, peach, cream } from '../../art/brush.js'
 import { glow, star, lamp } from '../../interiors/details.js'
-import { marker } from '../../interiors/trail.js'
-import { connection, mechanism } from './play.js'
-import { vines, crates, boards, east, lamp as beacon, relic, hollow } from '../regions/lantern-hollow.js'
+import { vines, crates, boards, east, lamp as beacon, relic } from '../regions/lantern-hollow.js'
 import { vine } from '../../scene/rigging.js'
 import { stone, roof } from './stone.js'
 
@@ -36,9 +34,8 @@ function crate(b, actor, state, locked) {
     d(ink, state.x - 2, y + 13, 5, 5)
   }
 }
-function vinesAndFalls(b, g, t, left, right, top, bottom) {
+function vinesAndFalls(b, t, left, right, top, bottom) {
   const { d, disk } = b
-  const target = connection(g)
   for (const v of vines) {
     const { x, top: a, bottom: z } = v
     if (x < left - 42 || x > right + 42 || a.y > bottom + 42 || z.y < top) continue
@@ -52,11 +49,6 @@ function vinesAndFalls(b, g, t, left, right, top, bottom) {
       }
     }
     vine(d, x, a.y, z.y - 5)
-    for (const point of [a, z]) {
-      if (g.trail !== point.trail || g.hero.climbing) continue
-      const near = target?.id === v.id
-      if (g.started || near) marker(b, x, point.y - (near ? 62 : 22), t, near)
-    }
   }
 }
 function barrier(b) {
@@ -125,7 +117,7 @@ export function underLake() {
         b.disk('#88ffdc', u, v, 4, 3)
         if (u % 2 === 0) glow(b, u, v, 18, true)
       }
-    vinesAndFalls(b, g, t, x, x + W, y, y + H)
+    vinesAndFalls(b, t, x, x + W, y, y + H)
     if (g.discoveries.has(relic.id)) {
       for (let x of [-627, -303, ...vines.map((v) => v.x)]) {
         const y = roof(x) + 22
@@ -134,13 +126,6 @@ export function underLake() {
         b.disk('#65dccf', x, y, 6)
         star(b, x, y, 3)
       }
-    }
-    if (g.trail === hollow) {
-      const p = mechanism(g)
-      if (p) marker(b, g.hero.x, g.hero.y - 60, t, true)
-      if (!g.discoveries.has(beacon.id) && p?.id !== beacon.id) marker(b, -627, 387, t, false)
-      if (!g.discoveries.has(boards.id) && p?.id !== boards.id)
-        marker(b, (boards.left + boards.right) / 2, 378, t, false)
     }
     ctx.restore()
   }

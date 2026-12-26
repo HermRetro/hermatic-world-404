@@ -32,7 +32,7 @@ test('No autoplay, continuous movement, and no dropping through solid banks', ()
   assert.equal(game.hero.ground, start)
   run(game, 36, { right: true })
   assert.ok(game.hero.x > initialX)
-  assert.equal(game.coins.size, 0)
+  assert.ok(!('coins' in game))
 })
 test('Jump height follows the hold, with no second jump in the air', () => {
   const short = newGame(),
@@ -47,24 +47,24 @@ test('Jump height follows the hold, with no second jump in the air', () => {
 
 test('The path follows the bridge, turns on the next step, and stops cleanly', () => {
   const g = newGame()
-  run(g, 108, { right: true })
+  const events = run(g, 108, { right: true })
   assert.equal(g.hero.vx, 196)
   assert.equal(g.hero.y, floorAt(g.hero.x))
   assert.ok(g.hero.y > 239)
-  assert.equal(g.coins.size, 1)
+  assert.ok(!events.includes('coin'))
   run(g, 1, { left: true })
   assert.ok(g.hero.vx < 0)
   run(g, 6)
   assert.equal(g.hero.vx, 0)
 })
-test('A quiet visit wakes the pool, and a jump does not collect the hidden coin', () => {
+test('A quiet visit still wakes the pool without awarding a pickup', () => {
   const g = newGame()
   run(g, 674, { right: true })
   run(g, 25, { jump: true })
   assert.ok(g.quiet === 0)
-  run(g, 340)
+  const events = run(g, 340)
   assert.ok(g.quiet > 2)
-  assert.ok(g.coins.has(start.id + 2))
+  assert.ok(!events.includes('coin'))
 })
 test('The opening trail is safe in either direction even during a buffered jump', () => {
   const g = newGame()

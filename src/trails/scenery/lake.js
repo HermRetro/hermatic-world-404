@@ -1,6 +1,8 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { ramp, lakeFloor as ground, lakeOrigin } from '../atlas.js'
 import { brush, ink, plum, violet, rose, red, peach, cream } from '../../art/brush.js'
+import { approach } from './clearings.js'
+import { meadow } from './grass.js'
 import { lakeLife } from './lake-life.js'
 import { lakebed } from '../regions/lantern-hollow.js'
 import { lakeWest, lakeEast, springs } from '../cave-mouths.js'
@@ -11,6 +13,7 @@ const R = Math.round,
 const west = 48,
   east = 2477
 export function lake() {
+  const roots = meadow(lakeOrigin)
   const lanterns = [],
     grass = [],
     flowers = [],
@@ -48,19 +51,18 @@ export function lake() {
     }
     for (const x of [382, 397, 547, 553]) hanging(x, ground(x) + 6, 9 + rnd() * 15)
   }
-  function sign(x, y, left = false) {
+  function sign(x, y) {
     post(x, y, 24)
     for (let row = 0; row < 11; row++) {
       let q = 5 - abs(row - 5)
-      let a = x - 12 - (left ? q : 0)
+      let a = x - 12
       d(ink, a - 1, y - 25 + row, 27 + q, 2)
       d(row === 0 ? peach : row === 10 ? red : '#884b50', a, y - 25 + row, 25 + q)
     }
-    let k = left ? -1 : 1
     d(cream, x - 5, y - 20, 11)
     for (let i = 0; i < 4; i++) {
-      d(cream, x + k * (5 - i), y - 20 + i, 2)
-      d(cream, x + k * (5 - i), y - 20 - i, 2)
+      d(cream, x + 5 - i, y - 20 + i, 2)
+      d(cream, x + 5 - i, y - 20 - i, 2)
     }
   }
 
@@ -241,6 +243,8 @@ export function lake() {
       pine(a, y, between(127, 202), ink, '#383352')
     }
     for (let a = 1000; a < 1870; a += 11) {
+      // The boatyard is kept clear. The banks have little colonies of fungi.
+      if ((a > 1200 && a < 1630) || S(a / 44) < -0.3) continue
       let y = ground(a)
       rock(a, y + 2, between(5, 17), between(6, 18))
       if (rnd() > 0.55) {
@@ -267,7 +271,7 @@ export function lake() {
         ramp(x, 1795, 1870) * (1 - ramp(x, 1890, 2040)),
         ramp(x, 2290, 2410),
       )
-    if (f > 0) pine(x, ground(x) + 4, between(65, 203) * f, ink, '#393453')
+    if (f > 0 && !approach(x + lakeOrigin)) pine(x, ground(x) + 4, between(65, 203) * f, ink, '#393453')
   }
   cabin()
   mill()
@@ -290,8 +294,8 @@ export function lake() {
     d(c ? '#77698a' : rose, x, y + 1, 1, 2)
     d(c ? '#a6c6c9' : peach, x, y, 1, 1 + Number(rnd() > 0.6))
     if (rnd() > 0.83) d(c ? '#77698a' : rose, x, y + 2, 1, 2)
-    if (!c && x > west + 5 && rnd() > 0.87 && abs(x - 122) > 16) {
-      tuft(x, y, 4)
+    if (!c && x > west + 5 && rnd() > 0.87 && !approach(x + lakeOrigin)) {
+      tuft(x, y, 4, roots.plant)
       grass.push([x, y, between(4, 10)])
       if (rnd() > 0.75) flowers.push([x, y, between(7, 12)])
     }
@@ -300,15 +304,15 @@ export function lake() {
     228, 240, 247, 265, 274, 340, 348, 579, 583, 590, 626, 642, 752, 892, 924, 1900, 1930, 2011, 2034,
     2221, 2231,
   ]) {
+    if (approach(x + lakeOrigin)) continue
     let y = ground(x)
-    tuft(x, y)
+    tuft(x, y, 7, roots.plant)
     for (let i = 0; i < 3; i++) flowers.push([x + i * 4, y, between(6, 12)])
   }
   lookout()
   bridge()
   sign(355, ground(355))
   sign(690, ground(690))
-  sign(2300, ground(2300), true)
   function lookout() {
     let a = 2440,
       b = ground(a)
@@ -331,6 +335,7 @@ export function lake() {
     if (dx > W || dx + east < 0) return
     ctx.drawImage(trail, west, 0, east - west, 510, dx + west, -y, east - west, 510)
     ctx.save()
+    roots.paint(ctx, g, x, y, W)
     ctx.translate(dx, -y)
     animate(ctx, g, t, -dx, W)
     ctx.restore()

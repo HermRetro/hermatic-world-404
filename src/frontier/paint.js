@@ -3,12 +3,14 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { paintClimate } from '@hermretro/hermatic-engine/rendering/climate'
 import { createClimate } from '@hermretro/hermatic-engine/ecology'
-import { brush, cream, peach, ink } from '../art/brush.js'
-import { relayAt, width } from './routes.js'
+import { brush, cream, peach, ink, pointer } from '../art/brush.js'
+import { neighbor, relayAt, width } from './routes.js'
 import { nearestSite } from './journey.js'
+import { flash } from './signal.js'
 import { wildlife, transport } from './art/actors.js'
 import { edge, lamp, waymark, bench } from './art/ground.js'
-import { anchor } from './travel.js'
+import { ferry, platform } from './landing.js'
+import { anchor, berth } from './travel.js'
 import { boarding, wake } from './art/actors/boarding.js'
 import { paintLeft } from '../lands/road/keepsakes.js'
 
@@ -23,7 +25,7 @@ function landscape(ctx, zone, f, paint) {
     const c = page.getContext('2d')
     c.clearRect(0, 0, width, f.H)
     paint(c, { ...f, ox: 0, W: width, layer, t: 0 })
-    if (layer === 'land') edge(c, zone, f.H, f.night)
+    if (layer === 'land') edge(c, zone, f.H)
   }
   if (!pages) {
     if (panoramas.size >= 2) {
@@ -44,10 +46,7 @@ function landscape(ctx, zone, f, paint) {
   if (f.home && f.id !== 'root' && f.id !== 'drowned') {
     const { t, W, ox } = f
     const { disk, d } = brush(ctx)
-    // Pip answers the restored stations with two short pulses and a long
-    // one. Keep the same faint glint in reduced motion.
-    const beat = t % 4
-    const lit = beat < 0.24 || (beat >= 0.46 && beat < 0.7) || (beat >= 0.95 && beat < 1.75)
+    const lit = flash(t, true)
     const x = Math.round(W * 0.68 - ox * 0.016)
     const y = 74 + Math.round(2 * Math.sin(t * 1.2))
     const r = lit ? 5 : 2
@@ -79,11 +78,14 @@ function stations(ctx, g, f, state, boat) {
     if (x < -96 || x > W + 96) continue
     switch (site.kind) {
       case 'west':
-      case 'east':
-        waymark(b, x, y, site.kind === 'west' ? -1 : 1)
+      case 'east': {
+        const dir = site.kind === 'west' ? -1 : 1
+        const { id } = neighbor(zone, dir)
+        waymark(b, x, y, dir, g.journey.seen.has(id), g.journey.tales.state(id).restored)
         break
+      }
       case 'home':
-        lamp(b, x, y, true, t, f.id === 'drowned')
+        ferry(b, x, (u) => ground(site.x + u), t, f.id)
         break
       case 'rest':
         if (zone.id === 'drowned') {
@@ -121,17 +123,27 @@ function stations(ctx, g, f, state, boat) {
         break
       case 'board':
         if (zone.ride === 'glider') {
+          platform(b, x, (u) => ground(site.x + u))
           for (const offset of [-13, 13]) {
             const foot = ground(site.x + offset)
             b.post(x + offset, foot, foot - y + 21)
+            d(peach, x + offset - 3, y - 21, 7, 2)
           }
-          d(ink, x - 19, y - 18, 39, 4)
-          d(peach, x - 18, y - 18, 37)
         }
         if (zone.ride === 'boat') {
-          const end = site.x < 720 ? 415 : 1010
-          d(ink, Math.min(site.x, end) - ox - 3, y, Math.abs(site.x - end) + 7, 5)
-          d(peach, Math.min(site.x, end) - ox - 3, y, Math.abs(site.x - end) + 7)
+          const side = site.x < 720 ? 1 : -1
+          const end = x + side * 19
+          // The piles end in the water. A brace runs back into the bank.
+          b.post(end, y + 15, 24)
+          line(ink, x, y + 2, end, y + 14, 4)
+          line('#925053', x, y + 2, end, y + 14, 2)
+          platform(b, x + side * 6, () => y)
+          d(peach, end - 3, y - 8, 7, 2)
+          d('#8bbdcc', end - 6, y + 16, 14)
+        }
+        if (zone.ride === 'train') {
+          const side = site.x < 720 ? -1 : 1
+          platform(b, x + side * 15, (u) => ground(site.x + side * 15 + u))
         }
         if (boat || ride) break
         if (zone.ride === 'train' && Math.sign(site.x - width / 2) !== Math.sign(hero.x - width / 2))
@@ -144,15 +156,35 @@ function stations(ctx, g, f, state, boat) {
   if (boat) {
     transport(ctx, 'boat', boat.boatX - ox, boat.boatY, boat.dir, t)
     wake(b, ox, boat)
-  } else if (ride) transport(ctx, ride, hero.x - ox, hero.y, hero.dir, t)
+  } else if (ride) {
+    const start = berth(zone, hero.dir > 0 ? 0 : width)
+    const distance = f.reduced ? 0 : (hero.x - start) * hero.dir
+    transport(ctx, ride, hero.x - ox, hero.y, hero.dir, t, distance)
+  }
   wildlife(ctx, f, hero)
   g.journey.puzzles.paint(ctx, f)
+}
+
+// Leave the bell score, gauges and clock hands legible at every setting,
+// including the highest possible stack of ice.
+const clearance = {
+  shore: 119,
+  drowned: 130,
+  amber: 99,
+  frost: 106,
+  glass: 111,
+  root: 110,
+  silent: 98,
+  basin: 130,
+}
+
+function pointToSite(ctx, g, { id, ox, ground, t }, boat) {
+  const { ride, hero } = g.away
   const site = !ride && !boat?.stepping && nearestSite(g)
-  if (site) {
-    const x = site.x - ox,
-      y = Math.min(hero.y, ground(site.x)) - 56 + Math.sin(t * 4) * 2
-    for (let i = 0; i < 4; i++) d(cream, x - 3 + i, y + i, 7 - i * 2)
-  }
+  if (!site) return
+  const rise = site.kind === 'puzzle' ? clearance[id] : 65
+  const y = Math.min(hero.y - 55, ground(site.x) - rise)
+  pointer(brush(ctx), site.x - ox, y + Math.sin(t * 4) * 2)
 }
 export function paintFrontier(ctx, g, layout, t, reduced, paint) {
   const { zone, hero } = g.away,
@@ -173,6 +205,8 @@ export function paintFrontier(ctx, g, layout, t, reduced, paint) {
     W,
     H,
     ground,
+    hour: c.hour,
+    reduced,
     t,
     night: layout.night,
     season: sky.season,
@@ -190,7 +224,7 @@ export function paintFrontier(ctx, g, layout, t, reduced, paint) {
   }
   landscape(ctx, zone, f, paint)
   stations(ctx, g, f, state, boat)
-  paintLeft(brush(ctx), g, f.ox, f.t)
+  paintLeft(brush(ctx), g, f)
   if (id !== 'root' && id !== 'drowned') {
     const frost = id === 'frost'
     const relay = relayAt(zone)
@@ -218,6 +252,7 @@ export function paintFrontier(ctx, g, layout, t, reduced, paint) {
       },
     )
   }
+  pointToSite(ctx, g, f, boat)
   ctx.restore()
   return { x: Math.round(feet.x) - ox + pad, y: Math.round(feet.y) }
 }

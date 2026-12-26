@@ -3,11 +3,13 @@ import test from 'node:test'
 import { open } from '../helpers/land.mjs'
 import { action, newGame } from '../../src/game/index.js'
 import { loadProgress, saveProgress } from '../../src/game/progress.js'
-import { byKey, coinX, floorAt, ledges, mainTrail } from '../../src/trails/atlas.js'
+import { byKey, floorAt, mainTrail } from '../../src/trails/atlas.js'
 import { fires } from '../../src/lands/fires.js'
 import { noticed } from '../../src/lands/notices.js'
 import { allOpen, begin } from '../../src/lands/road/blocks/began.js'
 import { places, rides } from '../../src/lands/road/blocks/places.js'
+import { thread } from '../../src/lands/road/blocks/thread.js'
+import { entrances } from '../../src/interiors/places.js'
 import { lands } from '../../src/stream/rules.js'
 
 const ids = Object.keys(places)
@@ -33,6 +35,31 @@ function road(x, more = {}) {
   }
   return { ...game, it, to, use }
 }
+
+test('The thread continues along the ground at every doorway on a detour', () => {
+  const crossed = []
+  for (const id of ids) {
+    const [a, b] = places[id].round
+    for (const { outside: x, trail } of entrances) {
+      if (trail || x <= Math.min(a, b) || x >= Math.max(a, b)) continue
+      const cord = thread(id)
+      const sill = new Set()
+      cord.kind.atop(
+        { ...cord, wound: 0 },
+        {
+          d(_, u, v) {
+            if (Math.abs(u - x) > 14) return
+            assert.ok(v >= Math.round(floorAt(u)), id + ' blocks the door at ' + x)
+            sill.add(u)
+          },
+        },
+      )
+      assert.equal(sill.size, 29)
+      crossed.push(x)
+    }
+  }
+  assert.deepEqual(crossed, [-1855, -1100, 5060])
+})
 
 // Which side one can open it from: east of the lake it is the east, west of it the west.
 const farSide = ({ far }) => (far > 0 ? 1 : -1)
@@ -178,8 +205,14 @@ test('A wrong answer costs nothing', () => {
   assert.equal(ice.it('ice').since, null)
 
   const saw = road(places.sequoia.right + 16)
-  saw.use(60)
+  assert.equal(action(saw.g), 'Pull')
+  saw.use(5)
+  assert.ok(saw.it('sequoia').rings > 0)
   assert.equal(saw.it('sequoia').since, null)
+  saw.to(-1855)
+  assert.equal(action(saw.g), 'Enter')
+  saw.use()
+  assert.equal(saw.g.room.place.id, 'pines')
 
   const rocks = road(places.rocks.right + 40)
   rocks.to(places.rocks.right + 8)
@@ -375,15 +408,10 @@ test('With everything shut she walks and rides through the whole road, both ways
   assert.ok(farthest() < 24, 'put down somewhere else, ' + farthest() + ' px away')
 })
 
-test('With everything open she walks through the whole road, both ways, and takes the coins that were shut in', () => {
+test('With everything open she walks the whole road both ways, including formerly blocked stretches', () => {
   const { g, walk } = stroller(allOpen)
   walk(ends[1])
   walk(ends[0])
   walk(78)
-  const taken = [...g.coins].map((id) => ledges[id])
-  for (const x of [1485, 5445, 6765, 8195, -1155, -1925])
-    assert.ok(
-      taken.some((p) => !p.trail && Math.abs(coinX(p) - x) < 3),
-      'the coin at ' + x,
-    )
+  for (const p of mainTrail) assert.ok(g.seen.has(p.id), p.key)
 })

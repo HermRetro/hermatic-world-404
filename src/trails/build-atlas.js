@@ -1,5 +1,5 @@
 import { column, span, heightOn, nearestOn } from '@hermretro/hermatic-engine/core/geometry'
-import { lakeFloor, lakeOrigin, lakeStart, lakeEnd, relocated } from './regions/sunset-lake.js'
+import { lakeFloor, lakeOrigin, lakeStart, lakeEnd } from './regions/sunset-lake.js'
 
 export const cartridges = [
   { id: 'evergreen', name: 'Evergreen', color: '#6affb7' },
@@ -30,13 +30,12 @@ function buildMainTrail(regions, left, sectionRegions, place) {
     for (const row of region.profile) {
       requireMap(row.length === 4 && row.every(Number.isFinite), 'Invalid elevations in ' + region.id)
       sectionRegions.push(index)
-      for (const [offset, height] of row.entries()) {
+      for (const height of row) {
         const col = left / column + trunk.size
         const x = (col + 0.5) * column
         const y = x >= lakeStart && x <= lakeEnd ? lakeFloor(x - lakeOrigin) : height
         const p = place('main:' + col, col, y, {
           camp: region.camps.includes(col),
-          coin: offset === 1 || offset === 2 || region.extraCoins.includes(col),
           flag: region.summit === col,
         })
         if (p.flag) {
@@ -54,13 +53,7 @@ function buildMainTrail(regions, left, sectionRegions, place) {
         trunk.set(col, p)
       }
     }
-    for (const col of [
-      ...region.camps,
-      ...region.extraCoins,
-      ...region.bells,
-      region.spawn,
-      region.summit,
-    ]) {
+    for (const col of [...region.camps, ...region.bells, region.spawn, region.summit]) {
       if (col === undefined) continue
       requireMap(trunk.get(col)?.region === index, 'Invalid column ' + col + ' in ' + region.id)
     }
@@ -120,7 +113,7 @@ function buildBranches(trails, trunk, paths, place) {
         if (i === middle && item >= 0) {
           p.cart = item
           p.requiresBells = !!trail.requiresBells
-        } else if (i <= from + 2 || i >= to - 2) p.coin = true
+        }
         continue
       }
       const main = trunk.get(i)
@@ -147,7 +140,6 @@ function buildBranches(trails, trunk, paths, place) {
           shaft: true,
           trail: name,
           style,
-          coin: j === 1 && side === 0,
         })
       }
     }
@@ -200,7 +192,6 @@ export function buildAtlas(regions, points = {}) {
       region: regionAt(x),
       shaft: false,
       flag: false,
-      coin: false,
       cart: -1,
       requiresBells: false,
       camp: false,
@@ -232,7 +223,6 @@ export function buildAtlas(regions, points = {}) {
   for (const [key, change] of Object.entries(points)) {
     const p = byKey.get(key)
     requireMap(p, 'Unknown point ' + key)
-    p.coin = change.coin ?? p.coin
     p.camp = change.camp ?? p.camp
   }
 
@@ -243,21 +233,11 @@ export function buildAtlas(regions, points = {}) {
     const x = regions[p.region].hearths?.[p.key] ?? p.x
     p.fire = { x, y: floorAt(x, p.trail) }
   }
-  const coinPositions = new Map()
-  for (const [col, x] of relocated) coinPositions.set(trunk.get(col), x)
-  // Steps pass the stops of the old climb. Its coin waits just beyond the arch.
-  for (const { kind, x, bottom } of shafts) {
-    if (kind !== 'tunnel') continue
-    const coin = ledges.find((p) => p.shaft && p.coin && p.x === x && p.trail === bottom.trail)
-    if (coin) coinPositions.set(coin, x + column / 2)
-  }
-  const coinX = (p) => coinPositions.get(p) ?? p.x
   const nearest = (x, trail = '') => nearestOn(paths.get(trail), x)
   function floorAt(x, trail = '') {
     if (!trail && x >= lakeStart && x <= lakeEnd) return lakeFloor(x - lakeOrigin)
     return heightOn(paths.get(trail), x)
   }
-  const coinY = (p) => (p.shaft && !coinPositions.has(p) ? p.y : floorAt(coinX(p), p.trail))
   return {
     left,
     right,
@@ -271,14 +251,8 @@ export function buildAtlas(regions, points = {}) {
     bells,
     start,
     summit,
-    totalCoins: ledges.filter((p) => p.coin).length,
     camps,
-    coinX,
-    coinY,
     nearest,
     floorAt,
-    cabinCoin: trunk.get(3),
-    poolCoin: trunk.get(2),
-    bridgeCoin: trunk.get(1),
   }
 }

@@ -1,6 +1,7 @@
+import { landNamed } from '../lands/places.js'
 import { east, hollow } from '../trails/regions/lantern-hollow.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { cabinCoin, nearest, regionAt } from '../trails/atlas.js'
+import { nearest, regionAt } from '../trails/atlas.js'
 import { combination, fixture } from './places.js'
 
 function throughDoor(g, x, ground, y = ground.y) {
@@ -14,7 +15,6 @@ export function enter(g, gate) {
   const { place, floor, x, outside, altitude } = gate
   g.room = { place, outside, altitude, floor, scope: null, slope: 0 }
   g.discoveries.add(floor.id)
-  if (place.id === 'cabin') g.coins.add(cabinCoin.id)
   throughDoor(g, x, floor)
   return place.id
 }
@@ -42,16 +42,21 @@ export function useFixture(g, input) {
     throughDoor(g, p.outside, p.trail === hollow ? east : nearest(p.outside, p.trail), p.altitude)
     return 'leave'
   }
-  if (p.dial !== undefined) {
-    g.dials[p.dial] = (g.dials[p.dial] + 1) % 3
-    if (!combination.every((v, i) => g.dials[i] === v)) return 'turn'
-  }
   if (p.unlock) {
+    // The last turn takes the mechanism out of the list of usable fixtures.
+    room.reach = p.x
+    h.dir = Math.sign(p.x - h.x) || h.dir
+    if (p.dial !== undefined) {
+      g.dials[p.dial] = (g.dials[p.dial] + 1) % 3
+      if (!combination.every((v, i) => g.dials[i] === v)) return 'turn'
+    }
     g.discoveries.add(p.unlock)
     return 'unlock'
   }
   h.vx = h.buffer = 0
-  room.scope = { x: 0, target: 0, dir: 0, look: p.look }
+  const names = sightsOf(g)
+  const x = !p.look && g.restored ? (names.length - distant.length) * spacing : 0
+  room.scope = { x, target: x, dir: 0, look: p.look, names }
   return 'scope'
 }
 
@@ -74,8 +79,16 @@ export const landmarks = {
   deadair: 'Moonlight',
 }
 const wide = [...sights, ...Object.values(landmarks)]
-/** What the telescope reaches: more as soon as the piece of its dome is home. */
-export const sightsOf = (g) => (g.wild?.on(null, 'road/home-unfinished') ? wide : sights)
+// The old dome and the three cartridges each give the glass a different reach.
+export const distant = ['marsh', 'harbour', 'deadair']
+const far = distant.map((id) => landNamed(id).name)
+const beyond = [...sights, ...far]
+const all = [...wide, ...far]
+export function sightsOf(g) {
+  const turns = g.wild?.on(null, 'road/home-unfinished')
+  if (g.restored) return turns ? all : beyond
+  return turns ? wide : sights
+}
 /** Against its western stop it slips a notch. The third time it has gone all the way round. */
 function pushed(g, scope, dir) {
   const stops = dir < 0 && scope.x < 1 && scope.target === 0
@@ -111,5 +124,5 @@ export function panScope(g, input, dt) {
 export function roomName(room) {
   return room.scope === null || room.scope.look
     ? room.floor.name
-    : wide[Math.round(room.scope.x / spacing)]
+    : (room.scope.names ?? wide)[Math.round(room.scope.x / spacing)]
 }

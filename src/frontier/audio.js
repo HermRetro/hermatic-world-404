@@ -14,7 +14,6 @@ const spring = ledges.find((site) => site.door !== null && passageKind(site) ===
 const bridgeX = lakeOrigin + 473
 const climate = createClimate(404, { seasonDays: 1 })
 const phrases = {
-  coin: [81, 86],
   cart: [74, 78, 81, 86],
   relic: [71, 78, 83, 86],
   unlock: [62, 69, 78],

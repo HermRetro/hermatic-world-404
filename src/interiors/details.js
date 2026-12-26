@@ -27,6 +27,24 @@ export function star({ d }, x, y, size = 3, color = cream) {
   d(color, x, y - size - 1, 1, 2 * size + 3)
   if (size >= 3) d(color, x - 1, y - 1, 3, 3)
 }
+// Light under a door falls across the worn middle of the step. The two
+// end stones sit on the local slope, on either side of the level sill.
+export function threshold({ d, ctx }, x, y, ground = (_dx) => y) {
+  for (const side of [-1, 1]) {
+    const u = side * 18
+    const v = ground(u)
+    d(ink, x + u - 5, v - 2, 11, 5)
+    d('#915d58', x + u - 4, v - 1, 9, 3)
+    d('#d99770', x + u - 4, v - 1, 8)
+  }
+  d(ink, x - 14, y - 3, 29, 6)
+  d('#a75c50', x - 13, y - 2, 27, 4)
+  d(peach, x - 12, y - 2, 25, 2)
+  d(cream, x - 9, y - 2, 19)
+  d('#ffae4f28', x - 10, y - 6, 21, 4)
+  emit(ctx, x, y - 4, 28, warm, 0.84)
+}
+
 export function arch({ d, disk }, x, y, stone = false) {
   function frame(r, c) {
     disk(c, x, y - 39, r)

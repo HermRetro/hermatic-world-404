@@ -5,7 +5,8 @@ import { action } from '../../src/game/index.js'
 import { embark, exploreFrontier, journey } from '../../src/frontier/journey.js'
 import { floorAt } from '../../src/trails/atlas.js'
 import { setTime } from '../../src/nature/simulation.js'
-import { left } from '../../src/lands/road/keepsakes.js'
+import { left, paintLeft } from '../../src/lands/road/keepsakes.js'
+import { brush } from '../../src/art/brush.js'
 import { asleep } from '../../src/lands/road/oddities.js'
 import { people } from '../../src/lands/road/texts.js'
 
@@ -33,7 +34,7 @@ test('Nell goes round the road once a day, on the ground, whatever is shut', () 
     [4, null],
     [10, -1300],
     [12.9, 1880],
-    [14.5, 3410],
+    [14.5, 3460],
     [17.4, null],
   ]) {
     on(hour)
@@ -79,17 +80,47 @@ test('For every eight squares that are home there is one fewer asleep on the hea
   )
 })
 
-test('Six keepsakes lie on the old ring, and are hers when she comes by', () => {
+test('Six keepsakes come away from their perches when she walks by', () => {
   for (const [zone, { item, x }] of Object.entries(left)) {
     const { g, w } = road(500)
     g.journey = journey({ seen: [zone], last: zone })
     embark(g)
     assert.equal(g.away.zone.id, zone)
-    const { hero } = g.away
+    const {
+      hero,
+      sites,
+      zone: { ground },
+    } = g.away
+    const view = { id: zone, ground, ox: x - 32, W: 64, t: 1 }
+    const picture = () => {
+      const spans = []
+      paintLeft(
+        brush({
+          fillRect(u, v, w, h) {
+            spans.push([u, v, w, h, this.fillStyle])
+          },
+        }),
+        g,
+        view,
+      )
+      return spans
+    }
+    const before = picture()
+    assert.ok(
+      sites.every((site) => Math.abs(site.x - x) > 27),
+      item + ' has room of its own',
+    )
     hero.x = x + 40
     hero.y = g.away.zone.ground(hero.x)
     for (let n = 0; n < 200 && !w.found.has(item); n++) exploreFrontier(g, { left: true })
     assert.ok(w.found.has(item), item)
+    const after = picture()
+    assert.ok(after.length && after.length < before.length, item)
+    const top = Math.min(...after.map(([, y]) => y))
+    assert.ok(top <= ground(x) - 10 && top >= ground(x) - 18, item + ' above grass and within reach')
+    assert.deepEqual(before.slice(0, after.length), after, 'the perch stays where it was')
+    const bottom = Math.max(...before.slice(after.length).map(([, y, , h]) => y + h))
+    assert.ok(bottom >= top && bottom <= top + 2, item + ' rests on it')
   }
 })
 

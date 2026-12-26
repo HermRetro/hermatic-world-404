@@ -9,6 +9,12 @@ export const ink = '#11172f',
 const R = Math.round,
   S = Math.sin,
   abs = Math.abs
+
+export function pointer({ d }, x, y, color = cream) {
+  for (let i = 0; i < 5; i++) d(ink, x - 6 + i, y + i - 2, 13 - i * 2, 5)
+  for (let i = 0; i < 5; i++) d(color, x - 4 + i, y + i, 9 - i * 2)
+}
+
 export function brush(ctx, seed = 12354) {
   const d = pixels(ctx)
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -44,14 +50,13 @@ export function brush(ctx, seed = 12354) {
       if (j <= 1) d(p[3], x - a + 1, y - h + j, 1.6 * a)
     }
   }
-  function tuft(x, y, n = 7) {
-    for (let j = 0; j < n; j++) {
-      let a = R(x + between(-5, 5)),
-        h = R(between(1, 5))
-      d(red, a, y - h, 1, h)
-      d(peach, a, y - h)
-      if (h > 2) d(peach, a + 1, y - h - 1)
-    }
+  function blade(a, y, h) {
+    d(red, a, y - h, 1, h)
+    d(peach, a, y - h)
+    if (h > 2) d(peach, a + 1, y - h - 1)
+  }
+  function tuft(x, y, n = 7, plant = blade) {
+    for (let j = 0; j < n; j++) plant(R(x + between(-5, 5)), y, R(between(1, 5)))
   }
   function hanging(x, y, n) {
     for (let j = 0; j < n; j++) {

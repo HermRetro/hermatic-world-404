@@ -544,3 +544,21 @@ for (const reduced of [false, true])
       assert.equal(word(), 'Ride')
     },
   )
+
+test('Only a passenger is behind the rim of a lift', async () => {
+  const { lift } = await import('../../src/lands/road/vehicles/shaft.js')
+  const layers = []
+  const ride = lift({
+    soil: 'teal',
+    paint: () => layers.push('inside'),
+    near: () => layers.push('rim'),
+  })({})
+  for (const phase of [null, 'in', 'go', 'out']) {
+    layers.length = 0
+    ride.trip = phase && { phase }
+    ride.kind.atop(ride, {}, {}, 0)
+    layers.push('hero')
+    ride.kind.near(ride, {}, {}, 0)
+    assert.deepEqual(layers, phase === 'go' ? ['inside', 'hero', 'rim'] : ['inside', 'rim', 'hero'])
+  }
+})

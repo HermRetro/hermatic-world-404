@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
+import { hopTo } from '../helpers/marsh.mjs'
 
 const [left, top] = [-8400, -316]
 const place = (col, row) => ({ x: left + col * 16 + 8, y: top + row * 16 })
@@ -176,23 +177,6 @@ test('Small, Small, Big brings rain, and the other two songs fog and clear weath
   order(world, ['small', 'small', 'big'], 420)
   assert.equal(w.weather(), 'clear')
 })
-
-/** From where she stands to the pad or the stump of one of them, by jumps, and E as soon as he is in reach. */
-function hopTo(world, name) {
-  const { h, w, run, thing, where } = world
-  const to = thing(name)
-  const near = () => w.target(h)?.it === to
-  for (let n = 0; n < 8 && !near(); n++) {
-    const way = to.x < h.x ? 'left' : 'right'
-    const edges = way === 'left' ? [312.3, 306.3] : [301.2, 308.2]
-    const past = (col) => (way === 'left' ? colOf(h.x) < col : colOf(h.x) > col)
-    const edge = edges.find((col) => !past(col))
-    if (edge !== undefined) run(way, 60, () => past(edge) || near())
-    if (!near()) run(way + '+jump', 90, () => near() || (!!h.ground && h.vy >= 0))
-  }
-  assert.ok(near(), `at ${name}, she is at ${where()}`)
-  run('use', 1)
-}
 
 test('Every song can be played by jumping from frog to frog in time', () => {
   const songs = [
