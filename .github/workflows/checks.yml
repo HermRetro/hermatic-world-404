@@ -51,7 +51,14 @@ jobs:
           cache: npm
       - run: npm ci
       - if: matrix.part == 'pages'
-        run: npx --no-install playwright-core install --with-deps chromium --only-shell
+        # The hosted Linux image normally has all the libraries. Check before installing
+        # Playwright's full set of system packages and fonts from the Ubuntu mirrors.
+        run: &chromium |
+          npx --no-install playwright-core install chromium --only-shell
+          if [ "$RUNNER_OS" = Linux ]; then
+            node --input-type=module -e 'import { launch } from "./tools/browser.mjs"; await (await launch()).close()' ||
+              npx --no-install playwright-core install-deps chromium
+          fi
       - if: matrix.part == 'pages'
         run: npm run build
       - run: node tools/ci.mjs test
@@ -108,7 +115,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx --no-install playwright-core install --with-deps chromium --only-shell
+      - run: *chromium
       - id: rust
         run: echo "version=${ImageOS}-$(rustc -vV | shasum -a 256 | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       # Only the pinned engine is compiled by Rust. Always export and replay this checkout's game.
@@ -120,9 +127,10 @@ jobs:
             node_modules/@hermretro/hermatic-engine/target/release/hermatic-player-fast
             node_modules/@hermretro/hermatic-engine/target/release/hermatic-player-fast.licenses.txt
             node_modules/@hermretro/hermatic-engine/target/wasm32-unknown-unknown/release/hermatic_traverse.wasm
-      # Playwright's --with-deps above already updated the package lists.
       - if: runner.os == 'Linux' && steps.engine.outputs.cache-hit != 'true'
-        run: sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev
       - if: steps.engine.outputs.cache-hit != 'true'
         run: |
           rustup target add wasm32-unknown-unknown

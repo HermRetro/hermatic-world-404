@@ -271,6 +271,7 @@
   "tests/page/journeys.test.mjs": 26,
   "tests/page/opening.test.mjs": 42,
   "tests/page/plate.test.mjs": 13,
+  "tests/page/rides.test.mjs": 180,
   "tests/page/streaming.test.mjs": 43,
   "tests/page/trails.test.mjs": 174,
   "tests/scene/camera.test.mjs": 1,
