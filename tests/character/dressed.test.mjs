@@ -6,7 +6,7 @@ import { dressed } from '../../src/character/dressed.js'
 import { between } from '../../src/character/between.js'
 import { climbing, laddering } from '../../src/character/climbing.js'
 import { against, striding } from '../../src/character/gait.js'
-import { aloft } from '../../src/character/leaps.js'
+import { leaping, running } from '../../src/character/movement.js'
 import { lifting } from '../../src/character/acts.js'
 import * as as from '../../src/character/stances.js'
 import { stances } from '../../src/lands/kit/stance.js'
@@ -34,15 +34,15 @@ after(() => (globalThis.OffscreenCanvas = original))
 const turns = (count, make) => Array.from({ length: count }, (_, i) => make(i / count))
 const onFeet = {
   stand: [as.stand(), as.stand(1)],
-  walk: turns(14, (u) => striding({ foot: 0, gone: Math.round(u * 14), half: 14, vigour: 0 })),
+  walk: turns(14, (u) => striding({ foot: 0, gone: Math.round(u * 14), half: 14 })),
   lean: [against({})],
   sit: [as.sit(), as.record()],
   crawl: turns(16, as.crawl),
   lie: turns(12, as.lie),
 }
 const inTheAir = {
-  run: turns(11, (u) => striding({ foot: 1, gone: Math.round(u * 44), half: 44, vigour: 1 })),
-  jump: [-1, 0, 1].map(aloft),
+  run: turns(8, (u) => running(u * 8)),
+  jump: [-300, 0, 300].map((v) => leaping(v)),
   climb: [...turns(12, climbing), ...turns(12, laddering)],
   hang: [as.hang(), as.pump(0.5), as.dangle(), as.glide()],
   swim: [...turns(14, as.tread), ...turns(18, as.stroke), ...turns(10, as.dive)],

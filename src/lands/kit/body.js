@@ -13,7 +13,7 @@ const toes = 5
 const columns = [-8, 7, -6, 5, -4, 3, -2, 1, 0]
 const footing = [0, -1, 2, -3, 4, -5]
 
-// What she carries on her head needs room too, and its weight slows her down.
+// What she carries on her head needs room too.
 export const laden = (w, own) => own + Math.max(0, (w.carried?.h ?? 0) - 2)
 export const heightOf = (w, h) => laden(w, h.low ? crouch : stature)
 const reachAt = (d) => (d < 0 ? -d - 1 : d)
