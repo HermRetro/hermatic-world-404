@@ -1,17 +1,12 @@
 // Exercise the actual exported game rather than an SDK fixture.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir, tmpdir } from 'node:os'
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { checkExport } from './check-export.mjs'
 
-const manifest = JSON.parse(readFileSync('dist/manifest.json', 'utf8'))
-assert.equal(manifest.platform, process.platform)
-for (const path of Object.keys(manifest.files)) {
-  const output = readFileSync(join('dist', path))
-  for (const local of [homedir(), resolve('.')])
-    assert.equal(output.includes(local), false, 'private build path in ' + path)
-}
+const manifest = checkExport('native')
 const route = []
 const hold = (frames, keys = 0) => route.push({ frames, keys })
 const use = () => hold(1, 32)

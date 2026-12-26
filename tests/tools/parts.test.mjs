@@ -36,12 +36,7 @@ test('The heaviest files are dealt first, each to the part with the least to do'
   )
 })
 
-test('Walks shared through a helper still run as walks', () => {
-  for (const name of ['marsh-tools', 'sleeper', 'canopy-page', 'mines-ways-back', 'waterworks-ways'])
-    assert.equal(kindOf('tests/lands/' + name + '.test.mjs'), 'walks', name)
-})
-
-test('A job can start as many long walks as it has workers, with the rest on the first free one', () => {
+test('A job starts as many files as it has workers, with the rest on the first free one', () => {
   const files = [3, 8, 2, 7, 6, 10].map((seconds) => ({ path: String(seconds), seconds }))
   assert.deepEqual(
     share(files, 2, 2).map(({ files }) => files),

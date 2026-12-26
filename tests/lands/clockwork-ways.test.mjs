@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import def from '../../src/lands/clockwork/index.js'
 import { open } from '../helpers/land.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
@@ -68,7 +69,7 @@ const standing = (parlour, hour) => ({
  * comes down behind the table and jumps out over that, and outside she has the corridor before her.
  */
 const doorstep = ['52,52', '54,52']
-function leavesTheDoorstep() {
+test('She can leave either side of the parlour door even when it is shut', () => {
   const [x, y] = [at(54, 52).x - 5, at(54, 52).y]
   const door = open('clockwork', { x, y, kept: { parlour: 2 } })
   door.run('left+jump', 30)
@@ -82,7 +83,7 @@ function leavesTheDoorstep() {
   const outside = open('clockwork', { ...at(52, 52), kept: { parlour: 1 } })
   outside.run('left', 60)
   assert.ok(colOf(outside.h.x) < 50, where(outside.h))
-}
+})
 /**
  * The right end of the corner left of the table is free only while the table does not stand on end, and the search
  * finds no step from there once it does. Played in every quarter, also with a load: "From the low corner left of the
@@ -92,33 +93,38 @@ const corner = '55,55'
 const lostBut = (result, ...played) =>
   result.lost.map(where).filter((square) => !played.includes(square))
 
-test('With nothing she reaches everything that is open, and at XII the Fourth Room as well', () => {
+playtest('With nothing she reaches everything that is open, and at XII the Fourth Room as well', () => {
   const result = explore(standing(1, 12.1), { from: from(3, 36), seconds, on: ['cuckoo-up'] })
   for (const [name, square] of Object.entries({ ...openly, ...byTheHour }))
     assert.ok(been(result, square), name)
   for (const [name, square] of Object.entries(guarded)) assert.ok(!been(result, square), name)
-  leavesTheDoorstep()
   assert.deepEqual(lostBut(result, ...doorstep, corner), [])
 })
 
-test('With every tool she comes nowhere she should not be, and gets out of everywhere', () => {
+const sill = [141, 67]
+const hole = [
+  [58, 43, 14],
+  [59, 43, 9],
+]
+
+playtest('With every tool she comes nowhere she should not be, and gets out of everywhere', () => {
   const gear = ['umbrella', 'cable', 'handheld']
   const result = explore(standing(0, 12.1), { from: from(3, 36), seconds, gear })
   for (const [name, square] of Object.entries(openly)) assert.ok(been(result, square), name)
   // The search takes for granted that she solves what she can knock at, and so it may enter the Green Room.
   for (const [name, square] of Object.entries(guarded))
     assert.ok(!been(result, square) || (name === 'the Green Room' && result.granted.has('four')), name)
+  const played = [sill, ...hole].map(([col, row]) => col + ',' + row)
+  assert.deepEqual(lostBut(result, ...played), [])
+})
+
+test('She falls from the sill and can climb out on either side of the hole', () => {
   // On her way past she touches the sill of the hollow, too narrow to stand on: she falls on to the floor.
-  const sill = [141, 67]
   const { h, run } = open('clockwork', { x: at(...sill).x + 4, y: at(...sill).y + 2 })
   run('', 120)
   assert.equal(rowOf(h.y), 76)
   // Where the round room closes the hole over it she stands in there, on either square left of the ladder, and
   // that leads out.
-  const hole = [
-    [58, 43, 14],
-    [59, 43, 9],
-  ]
   for (const [col, row, ticks] of hole) {
     const shut = open('clockwork', { ...at(col, row), y: at(col, row).y - 1, kept: { parlour: 1 } })
     shut.run('', 60)
@@ -127,17 +133,17 @@ test('With every tool she comes nowhere she should not be, and gets out of every
     shut.run('up', 160)
     assert.equal(rowOf(shut.h.y), 36)
   }
-  const played = [sill, ...hole].map(([col, row]) => col + ',' + row)
-  assert.deepEqual(lostBut(result, ...played), [])
 })
 
-test('Whoever comes in from below can leave again, and behind the last wheel the chain leads down', () => {
-  const low = explore(standing(1, 12.1), { from: from(33, 94), seconds })
-  assert.ok(been(low, openly['the moles']) && been(low, openly['the boards over the water']))
-  leavesTheDoorstep()
-  assert.deepEqual(lostBut(low, ...doorstep, corner), [])
-  const still = explore(def, { from: from(216, 94), seconds })
-  assert.ok(been(still, guarded['the Long Quiet']) && been(still, guarded['the chain to the still']))
-  assert.ok(!been(still, openly['the boards over the water']))
-  assert.deepEqual(still.lost.map(where), [])
-})
+playtest(
+  'Whoever comes in from below can leave again, and behind the last wheel the chain leads down',
+  () => {
+    const low = explore(standing(1, 12.1), { from: from(33, 94), seconds })
+    assert.ok(been(low, openly['the moles']) && been(low, openly['the boards over the water']))
+    assert.deepEqual(lostBut(low, ...doorstep, corner), [])
+    const still = explore(def, { from: from(216, 94), seconds })
+    assert.ok(been(still, guarded['the Long Quiet']) && been(still, guarded['the chain to the still']))
+    assert.ok(!been(still, openly['the boards over the water']))
+    assert.deepEqual(still.lost.map(where), [])
+  },
+)

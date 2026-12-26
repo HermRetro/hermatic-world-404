@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import { open } from '../helpers/land.mjs'
 import { check } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
@@ -69,21 +70,24 @@ const squareOf = ({ x, y }) => [Math.floor((x - left) / 16), Math.floor((y - top
 const tools = ['handheld', 'cable', 'umbrella']
 
 for (const gear of [[], ...tools.map((name) => [name]), tools])
-  test(`With ${gear.join(' and ') || 'no tool'} she gets everywhere on the ground, and out again`, () => {
-    const result = explore(hill.def, { from: 'right', gear })
-    assert.equal(result.lost.length, 0)
-    // What is only painted over the whole hill has no place of its own.
-    const missed = result.missed
-      .filter((it) => it.x || it.y)
-      .map((it) => [it.name, String(squareOf(it))])
-    assert.deepEqual(
-      missed.filter(([, square]) => !(square in beyond)),
-      [],
-    )
-    assert.ok(result.signals.includes('hatch'))
-  })
+  playtest(
+    `With ${gear.join(' and ') || 'no tool'} she gets everywhere on the ground, and out again`,
+    () => {
+      const result = explore(hill.def, { from: 'right', gear })
+      assert.equal(result.lost.length, 0)
+      // What is only painted over the whole hill has no place of its own.
+      const missed = result.missed
+        .filter((it) => it.x || it.y)
+        .map((it) => [it.name, String(squareOf(it))])
+      assert.deepEqual(
+        missed.filter(([, square]) => !(square in beyond)),
+        [],
+      )
+      assert.ok(result.signals.includes('hatch'))
+    },
+  )
 
-test('From the lookout she gets back to the marsh as well', () => {
+playtest('From the lookout she gets back to the marsh as well', () => {
   const from = Object.values(place(5, 24))
   assert.equal(explore(hill.def, { from }).lost.length, 0)
 })
@@ -196,6 +200,9 @@ test('The tree is a way up from the third hill on, and stands on the other side 
       assert.ok(at('tall', col, row) && !at('now', col, row), `${col},${row}`)
       assert.ok(at('turned', 280 - col, row), `mirrored ${col},${row}`)
     }
+})
+
+playtest('From the right on the third hill she reaches the Crown and can leave it again', () => {
   const result = explore({ ...hill.def, fresh: { hill: 3, answered: false } }, { from: 'right' })
   assert.equal(result.lost.length, 0)
   assert.ok(result.rooms.find(({ room }) => room.name === 'The Crown').been > 0)

@@ -5,11 +5,13 @@ import { join } from 'node:path'
 import { run } from 'node:test'
 import { spec } from 'node:test/reporters'
 
-// Seconds per file when GitHub has no measurements yet.
+// Cold-start seconds. Mixed files have a separate estimate for the full local run.
 const weights = JSON.parse(readFileSync(new URL('test-weights.json', import.meta.url), 'utf8'))
 const kinds = {
   pages: { parts: 1, usual: 20 },
-  rooms: { parts: 4, usual: 5 },
+  // At four workers per Linux runner, thirteen jobs reach the duration of the
+  // longest room file. More jobs would add setup time without finishing sooner.
+  rooms: { parts: 4, hosted: 13, usual: 5 },
   walks: { parts: 8, usual: 300 },
 }
 const lands = globSync('src/lands/*/index.js').map((path) => path.split(/[\\/]/).at(-2))
@@ -61,14 +63,20 @@ export function share(files, count, workers = 1) {
   return parts
 }
 
-export function testParts(files = testFiles(), kind = kindOf, { times = {}, workers = 4 } = {}) {
+export function testParts(
+  files = testFiles(),
+  kind = kindOf,
+  { times = {}, workers = 4, ci = false } = {},
+) {
   const parts = {}
   const groups = Map.groupBy(files, (path) => kind(path))
-  for (const [name, { parts: count, usual }] of Object.entries(kinds)) {
-    const own = (groups.get(name) ?? []).map((path) => ({
-      path,
-      seconds: times[path] ?? weights[path] ?? usual,
-    }))
+  for (const [name, { parts: total, hosted, usual }] of Object.entries(kinds)) {
+    const count = ci ? (hosted ?? total) : total
+    const own = (groups.get(name) ?? []).map((path) => {
+      const weight = weights[path]
+      const estimate = typeof weight === 'number' ? weight : weight?.[ci ? 'ci' : 'local']
+      return { path, seconds: times[path] ?? estimate ?? usual }
+    })
     share(own, count, workers).forEach(
       (part, n) => (parts[count > 1 ? `${name}-${n + 1}` : name] = part),
     )

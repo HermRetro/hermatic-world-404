@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import { mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -61,7 +62,7 @@ test('World adapter validates before replacement, checks revisions and refuses l
 
 const route = [{ ticks: 190, right: true }, { ticks: 10 }, { ticks: 260, down: true }]
 
-test('Playtest follows real inputs through the roots and isolates draft changes', async () => {
+playtest('Playtest follows real inputs through the roots and isolates draft changes', async () => {
   const api = tools()
   const { document, revision } = api.world404_inspect()
   document.points['main:2'] = { camp: true }
@@ -77,7 +78,7 @@ test('Playtest follows real inputs through the roots and isolates draft changes'
   await assert.rejects(api.world404_playtest({ route: [{ ticks: 43200 }, { ticks: 1 }] }), /43200/)
 })
 
-test('Capture renders a phone PNG from a playtest in memory', async () => {
+playtest('Capture renders a phone PNG from a playtest in memory', async () => {
   const { png } = await tools().world404_capture({ route, phone: true, hour: 23 })
   const data = Buffer.from(png, 'base64')
   assert.equal(data.toString('hex', 0, 8), '89504e470d0a1a0a')
@@ -85,10 +86,17 @@ test('Capture renders a phone PNG from a playtest in memory', async () => {
   assert.equal(data.readUInt32BE(20), 844)
 })
 
-test('Read-only agents can find the jetty, inspect connections and verify a crossing', async () => {
+test('Read-only agents can inspect connections and render a landscape', async () => {
   const api = tools()
-  const { entrance, regions } = api.world404_routes()
+  const { regions } = api.world404_routes()
   assert.equal(regions.length, 12)
+  const { png } = await api.world404_landscape_capture({ id: 'rail', x: 720, hour: 21, restored: true })
+  assert.equal(Buffer.from(png, 'base64').readUInt32BE(16), 1280)
+})
+
+playtest('Read-only agents can find the jetty, inspect connections and verify a crossing', async () => {
+  const api = tools()
+  const { entrance } = api.world404_routes()
   const route = [
     ...entrance,
     { ticks: 205, right: true },
@@ -100,8 +108,6 @@ test('Read-only agents can find the jetty, inspect connections and verify a cros
   assert.equal(final.region, 'coast')
   assert.equal(final.ride, null)
   assert.equal(final.x, 1036)
-  const { png } = await api.world404_landscape_capture({ id: 'rail', x: 720, hour: 21, restored: true })
-  assert.equal(Buffer.from(png, 'base64').readUInt32BE(16), 1280)
 })
 
 test('District queries locate the next errand and its prerequisite on the edited terrain', () => {

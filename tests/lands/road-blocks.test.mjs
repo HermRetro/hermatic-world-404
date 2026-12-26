@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import { open } from '../helpers/land.mjs'
 import { action, newGame } from '../../src/game/index.js'
 import { loadProgress, saveProgress } from '../../src/game/progress.js'
@@ -389,7 +390,7 @@ function stroller(found) {
   return { ...game, walk, round, farthest: () => farthest }
 }
 
-test('With everything shut she walks and rides through the whole road, both ways', () => {
+playtest('With everything shut she walks and rides through the whole road, both ways', () => {
   const { g, w, walk, round, farthest } = stroller()
   const east = ids.filter((id) => places[id].far > 0)
   const west = ids.filter((id) => places[id].far < 0)
@@ -408,10 +409,13 @@ test('With everything shut she walks and rides through the whole road, both ways
   assert.ok(farthest() < 24, 'put down somewhere else, ' + farthest() + ' px away')
 })
 
-test('With everything open she walks the whole road both ways, including formerly blocked stretches', () => {
-  const { g, walk } = stroller(allOpen)
-  walk(ends[1])
-  walk(ends[0])
-  walk(78)
-  for (const p of mainTrail) assert.ok(g.seen.has(p.id), p.key)
-})
+playtest(
+  'With everything open she walks the whole road both ways, including formerly blocked stretches',
+  () => {
+    const { g, walk } = stroller(allOpen)
+    walk(ends[1])
+    walk(ends[0])
+    walk(78)
+    for (const p of mainTrail) assert.ok(g.seen.has(p.id), p.key)
+  },
+)

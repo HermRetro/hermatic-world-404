@@ -28,8 +28,8 @@ jobs:
       - uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/game-times.json
-          key: game-times-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: game-times-v1-
+          key: game-times-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: game-times-v2-
       - id: schedule
         run: node tools/ci.mjs plan
         env:
@@ -42,7 +42,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ startsWith(matrix.part, 'walks') && 120 || 45 }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -53,7 +53,7 @@ jobs:
       - if: matrix.part == 'pages'
         # The hosted Linux image normally has all the libraries. Check before installing
         # Playwright's full set of system packages and fonts from the Ubuntu mirrors.
-        run: &chromium |
+        run: |
           npx --no-install playwright-core install chromium --only-shell
           if [ "$RUNNER_OS" = Linux ]; then
             node --input-type=module -e 'import { launch } from "./tools/browser.mjs"; await (await launch()).close()' ||
@@ -65,8 +65,6 @@ jobs:
         env:
           ASSIGNMENT: ${{ toJSON(matrix) }}
           NODE_COMPILE_CACHE: ${{ runner.temp }}/node-cache
-          # Keep the same CPU budget for a walk on a busy runner.
-          SLOWNESS: 3
       - if: needs.plan.outputs.full == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -99,7 +97,7 @@ jobs:
       - uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/game-times.json
-          key: game-times-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: game-times-v2-${{ github.run_id }}-${{ github.run_attempt }}
 
   desktop:
     strategy:
@@ -115,10 +113,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: *chromium
       - id: rust
         run: echo "version=${ImageOS}-$(rustc -vV | shasum -a 256 | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-      # Only the pinned engine is compiled by Rust. Always export and replay this checkout's game.
+      # Cache the pinned player and WASM module. Always package the game from this checkout.
       - uses: actions/cache@v6
         id: engine
         with:
@@ -136,8 +133,8 @@ jobs:
           rustup target add wasm32-unknown-unknown
           node node_modules/@hermretro/hermatic-engine/tools/native/build.mjs wasm
           node node_modules/@hermretro/hermatic-engine/tools/native/build.mjs fast
-      - run: npm run build:portable && npm run check:web -- portable
-      - run: npm run build:pwa && npm run check:web -- pwa
-      - run: npm run build:webview && npm run check:web -- webview
-      - run: node tools/export-web.mjs web --wasm && npm run check:web -- wasm
-      - run: node tools/export-native.mjs && node tools/check-native.mjs
+      - run: npm run build:portable && node tools/check-export.mjs portable
+      - run: npm run build:pwa && node tools/check-export.mjs pwa
+      - run: npm run build:webview && node tools/check-export.mjs webview
+      - run: node tools/export-web.mjs web --wasm && node tools/check-export.mjs wasm
+      - run: node tools/export-native.mjs && node tools/check-export.mjs native

@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { browserName } from '../../tools/browser.mjs'
@@ -56,102 +57,108 @@ test('World 4-04 keeps progress through map, focus and viewport changes until Ne
   assert.equal(await page.locator('#scene.playing').count(), 0)
 })
 
-test('World 4-04 returns to Sunset Lake with only campfire discoveries on reload and Back', async (t) => {
-  const page = await openSite(t, 390, 844, 1, true)
-  await openRoad(page)
-  const scene = page.locator('#scene')
-  await visit(page)
-  const start = await page.locator('#avatar').boundingBox()
-  async function checkStart() {
-    assert.equal(await scene.getAttribute('data-region'), 'Sunset Lake')
-    assert.equal(await scene.getAttribute('data-phase'), 'playing')
-    assert.equal(await page.locator('#scene.playing').count(), 0)
-    assert.deepEqual(await page.locator('#avatar').boundingBox(), start)
-    assert.deepEqual((await campSave(page)).fires, saved)
-    assert.ok(await page.locator('#journal').isHidden())
-  }
-  async function walk() {
+playtest(
+  'World 4-04 returns to Sunset Lake with only campfire discoveries on reload and Back',
+  async (t) => {
+    const page = await openSite(t, 390, 844, 1, true)
+    await openRoad(page)
+    const scene = page.locator('#scene')
+    await visit(page)
+    const start = await page.locator('#avatar').boundingBox()
+    async function checkStart() {
+      assert.equal(await scene.getAttribute('data-region'), 'Sunset Lake')
+      assert.equal(await scene.getAttribute('data-phase'), 'playing')
+      assert.equal(await page.locator('#scene.playing').count(), 0)
+      assert.deepEqual(await page.locator('#avatar').boundingBox(), start)
+      assert.deepEqual((await campSave(page)).fires, saved)
+      assert.ok(await page.locator('#journal').isHidden())
+    }
+    async function walk() {
+      await page.evaluate(() => window.advance())
+      await page.keyboard.down('d')
+      await page.evaluate(async () => {
+        for (let i = 0; i < 36; i++) await window.advance(250)
+      })
+      assert.equal(await scene.getAttribute('data-region'), 'Twilight Ruins')
+      const atFire = await campSave(page)
+      // The starting fire is always lit, including in a save that omits it.
+      assert.equal(new Set([...atFire.fires, 'main:0']).size, 3)
+      await page.evaluate(async () => {
+        for (let i = 0; i < 4; i++) await window.advance(250)
+      })
+      await page.keyboard.up('d')
+      const past = await campSave(page)
+      assert.deepEqual(
+        past.seen,
+        atFire.seen,
+        'what she walked past stays out of the save until the next fire',
+      )
+      return atFire.fires
+    }
+    const saved = await walk()
+    await revisit(page)
+    await checkStart()
+    await walk()
+    await page.locator('#home').click()
+    await page.waitForURL('https://site.test/')
+    await page.goBack()
+    await arrive(page)
+    await checkStart()
+    // Browser automation may disable the back/forward cache. Exercise its event explicitly.
+    await walk()
+    await page.keyboard.press('m')
+    await page.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
+    )
+    await checkStart()
+    await page.keyboard.press('m')
+    assert.match(await page.locator('#stats').textContent(), /3\/14 fires/)
+    await page.locator('#again').click()
+    await page.locator('#resume').click()
+    await revisit(page)
+    await checkStart()
+    await page.keyboard.press('m')
+    await page.locator('#again').click()
+    await page.locator('#again').click()
+    await revisit(page)
+    assert.deepEqual((await campSave(page)).fires, ['main:0'])
+  },
+)
+
+playtest(
+  'Revisiting the starting camp saves the cabin discovery, while pausing and respawning do not',
+  async (t) => {
+    const page = await openSite(t, 1280, 800, 1, true)
+    await visit(page)
     await page.evaluate(() => window.advance())
-    await page.keyboard.down('d')
-    await page.evaluate(async () => {
-      for (let i = 0; i < 36; i++) await window.advance(250)
-    })
-    assert.equal(await scene.getAttribute('data-region'), 'Twilight Ruins')
-    const atFire = await campSave(page)
-    // The starting fire is always lit, including in a save that omits it.
-    assert.equal(new Set([...atFire.fires, 'main:0']).size, 3)
+    await reachCabin(page)
+    await page.keyboard.press('e')
+    await page.evaluate(() => window.advance())
+    assert.equal(await page.locator('[data-key=use]').textContent(), 'Leave')
+    await page.keyboard.press('m')
+    await page.keyboard.press('Escape')
+    assert.equal(await page.evaluate(() => localStorage.length), 0)
     await page.evaluate(async () => {
       for (let i = 0; i < 4; i++) await window.advance(250)
     })
+    await page.keyboard.press('e')
+    await page.evaluate(() => window.advance())
+    await page.keyboard.down('d')
+    await page.evaluate(async () => {
+      for (let i = 0; i < 37; i++) await window.advance()
+    })
     await page.keyboard.up('d')
-    const past = await campSave(page)
-    assert.deepEqual(
-      past.seen,
-      atFire.seen,
-      'what she walked past stays out of the save until the next fire',
-    )
-    return atFire.fires
-  }
-  const saved = await walk()
-  await revisit(page)
-  await checkStart()
-  await walk()
-  await page.locator('#home').click()
-  await page.waitForURL('https://site.test/')
-  await page.goBack()
-  await arrive(page)
-  await checkStart()
-  // Browser automation may disable the back/forward cache. Exercise its event explicitly.
-  await walk()
-  await page.keyboard.press('m')
-  await page.evaluate(() =>
-    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
-  )
-  await checkStart()
-  await page.keyboard.press('m')
-  assert.match(await page.locator('#stats').textContent(), /3\/14 fires/)
-  await page.locator('#again').click()
-  await page.locator('#resume').click()
-  await revisit(page)
-  await checkStart()
-  await page.keyboard.press('m')
-  await page.locator('#again').click()
-  await page.locator('#again').click()
-  await revisit(page)
-  assert.deepEqual((await campSave(page)).fires, ['main:0'])
-})
-
-test('Revisiting the starting camp saves the cabin discovery, while pausing and respawning do not', async (t) => {
-  const page = await openSite(t, 1280, 800, 1, true)
-  await visit(page)
-  await page.evaluate(() => window.advance())
-  await reachCabin(page)
-  await page.keyboard.press('e')
-  await page.evaluate(() => window.advance())
-  assert.equal(await page.locator('[data-key=use]').textContent(), 'Leave')
-  await page.keyboard.press('m')
-  await page.keyboard.press('Escape')
-  assert.equal(await page.evaluate(() => localStorage.length), 0)
-  await page.evaluate(async () => {
-    for (let i = 0; i < 4; i++) await window.advance(250)
-  })
-  await page.keyboard.press('e')
-  await page.evaluate(() => window.advance())
-  await page.keyboard.down('d')
-  await page.evaluate(async () => {
-    for (let i = 0; i < 37; i++) await window.advance()
-  })
-  await page.keyboard.up('d')
-  const saved = await campSave(page)
-  assert.ok(saved.discoveries.includes('cabin'))
-  assert.ok(!('coins' in saved))
-  await page.keyboard.press('r')
-  await page.evaluate(() => window.advance(250))
-  await page.evaluate(() => window.advance(250))
-  await revisit(page)
-  assert.deepEqual((await campSave(page)).discoveries, saved.discoveries)
-  assert.deepEqual((await campSave(page)).seen, saved.seen)
-})
+    const saved = await campSave(page)
+    assert.ok(saved.discoveries.includes('cabin'))
+    assert.ok(!('coins' in saved))
+    await page.keyboard.press('r')
+    await page.evaluate(() => window.advance(250))
+    await page.evaluate(() => window.advance(250))
+    await revisit(page)
+    assert.deepEqual((await campSave(page)).discoveries, saved.discoveries)
+    assert.deepEqual((await campSave(page)).seen, saved.seen)
+  },
+)
 
 test('An old full purse stays in the save when she draws on the new map', async (t) => {
   const page = await openSite(t, 320, 568, 1, true, true)
@@ -194,64 +201,67 @@ test('The hidden game starts and opens the map without canvas readback', async (
   assert.ok(await page.locator('#journal').isVisible())
 })
 
-test('Campfire confirmation rises and expires, stays still with reduced motion and requires a save', async (t) => {
-  const page = await openSite(t, 390, 844, 2, true, true)
-  const sample = (ms) =>
-    page.evaluate(async (ms) => {
-      await window.advance(ms)
-      const canvas = document.querySelector('#game')
-      const { width, height } = canvas
-      const { data } = canvas.getContext('2d').getImageData(0, 0, width, height)
-      // Read the checkmark and the bright core of the flare from the rendered pixels.
-      let checkY = null,
-        flare = false
-      for (let i = 0; i < data.length; i += 4) {
-        if (data[i] !== 255 || data[i + 3] !== 255) continue
-        if (data[i + 1] === 218 && data[i + 2] === 86) checkY = Math.floor(i / (4 * width))
-        if (data[i + 1] === 248 && data[i + 2] === 188) flare = true
-      }
-      return { checkY, flare }
-    }, ms)
-  const { camps, spawnX } = await import('../../src/trails/atlas.js')
-  const { speed } = await import('../../src/game/index.js')
-  const travel = ((camps.find((p) => p.fire.x > spawnX).fire.x - spawnX) / speed) * 1000
-  const arrive = async () => {
-    await page.keyboard.down('d')
-    await page.evaluate(async (ms) => {
-      for (; ms > 250; ms -= 250) await window.advance(250)
-      await window.advance(ms)
-    }, travel)
-    await page.keyboard.up('d')
-    return sample(200)
-  }
-  const idle = { checkY: null, flare: false }
-  await visit(page)
-  assert.deepEqual(await sample(50), idle)
-  const lit = await arrive()
-  assert.ok(lit.flare && lit.checkY !== null)
-  await sample(250)
-  const rising = await sample(250)
-  assert.ok(!rising.flare && rising.checkY !== null && rising.checkY < lit.checkY)
-  await sample(250)
-  assert.deepEqual(await sample(250), idle)
-
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await revisit(page)
-  assert.deepEqual(await sample(50), idle)
-  const still = await arrive()
-  assert.ok(!still.flare && still.checkY !== null)
-  assert.deepEqual(await sample(250), still)
-
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await revisit(page)
-  await page.evaluate(() => {
-    Storage.prototype.setItem = () => {
-      throw new DOMException('Full', 'QuotaExceededError')
+playtest(
+  'Campfire confirmation rises and expires, stays still with reduced motion and requires a save',
+  async (t) => {
+    const page = await openSite(t, 390, 844, 2, true, true)
+    const sample = (ms) =>
+      page.evaluate(async (ms) => {
+        await window.advance(ms)
+        const canvas = document.querySelector('#game')
+        const { width, height } = canvas
+        const { data } = canvas.getContext('2d').getImageData(0, 0, width, height)
+        // Read the checkmark and the bright core of the flare from the rendered pixels.
+        let checkY = null,
+          flare = false
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i] !== 255 || data[i + 3] !== 255) continue
+          if (data[i + 1] === 218 && data[i + 2] === 86) checkY = Math.floor(i / (4 * width))
+          if (data[i + 1] === 248 && data[i + 2] === 188) flare = true
+        }
+        return { checkY, flare }
+      }, ms)
+    const { camps, spawnX } = await import('../../src/trails/atlas.js')
+    const { speed } = await import('../../src/game/index.js')
+    const travel = ((camps.find((p) => p.fire.x > spawnX).fire.x - spawnX) / speed) * 1000
+    const arrive = async () => {
+      await page.keyboard.down('d')
+      await page.evaluate(async (ms) => {
+        for (; ms > 250; ms -= 250) await window.advance(250)
+        await window.advance(ms)
+      }, travel)
+      await page.keyboard.up('d')
+      return sample(200)
     }
-    window.advance()
-  })
-  assert.deepEqual(await arrive(), idle)
-})
+    const idle = { checkY: null, flare: false }
+    await visit(page)
+    assert.deepEqual(await sample(50), idle)
+    const lit = await arrive()
+    assert.ok(lit.flare && lit.checkY !== null)
+    await sample(250)
+    const rising = await sample(250)
+    assert.ok(!rising.flare && rising.checkY !== null && rising.checkY < lit.checkY)
+    await sample(250)
+    assert.deepEqual(await sample(250), idle)
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await revisit(page)
+    assert.deepEqual(await sample(50), idle)
+    const still = await arrive()
+    assert.ok(!still.flare && still.checkY !== null)
+    assert.deepEqual(await sample(250), still)
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await revisit(page)
+    await page.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException('Full', 'QuotaExceededError')
+      }
+      window.advance()
+    })
+    assert.deepEqual(await arrive(), idle)
+  },
+)
 
 // Two kinds of storage that take nothing, for as long as `window.blocked` says so.
 const blockedStorages = {
@@ -273,49 +283,53 @@ const blockedStorages = {
   },
 }
 for (const [kind, block] of Object.entries(blockedStorages))
-  test(`With ${kind} storage a new game says so on the way to the second fire, and saves once it can`, async (t) => {
-    const page = await openSite(t, 960, 540, 1, true)
-    await page.addInitScript(block)
-    await visit(page)
-    await page.evaluate(() => {
-      window.blocked = true
-      window.signs = []
-    })
-    // Notes for how many frames each sign was to be read.
-    const pass = (frames) =>
-      page.evaluate(async (frames) => {
-        for (let i = 0; i < frames; i++) {
-          await window.advance(50)
-          const words = document.querySelector('#area').textContent
-          const last = window.signs.at(-1)
-          if (last?.words === words) last.frames++
-          else window.signs.push({ words, frames: 1 })
-        }
-      }, frames)
-    const walk = async (key, frames) => {
-      await page.keyboard.down(key)
-      await pass(frames)
-      await page.keyboard.up(key)
-      await pass(3)
-    }
-    const signs = () => page.evaluate(() => window.signs.splice(0))
-    const warnings = (all) => all.filter(({ words }) => words === 'Could not save. Keep this tab open.')
-    // To the bridge and back to the fire on the shore, where the opening still has the picture.
-    await walk('d', 14)
-    await walk('a', 19)
-    await pass(100)
-    assert.deepEqual(warnings(await signs()), [])
-    await walk('d', 79)
-    await pass(80)
-    const seen = await signs()
-    assert.ok(warnings(seen)[0]?.frames >= 70, JSON.stringify(seen))
-    assert.ok(!seen.some(({ words }) => words === 'Checkpoint'), JSON.stringify(seen))
+  playtest(
+    `With ${kind} storage a new game says so on the way to the second fire, and saves once it can`,
+    async (t) => {
+      const page = await openSite(t, 960, 540, 1, true)
+      await page.addInitScript(block)
+      await visit(page)
+      await page.evaluate(() => {
+        window.blocked = true
+        window.signs = []
+      })
+      // Notes for how many frames each sign was to be read.
+      const pass = (frames) =>
+        page.evaluate(async (frames) => {
+          for (let i = 0; i < frames; i++) {
+            await window.advance(50)
+            const words = document.querySelector('#area').textContent
+            const last = window.signs.at(-1)
+            if (last?.words === words) last.frames++
+            else window.signs.push({ words, frames: 1 })
+          }
+        }, frames)
+      const walk = async (key, frames) => {
+        await page.keyboard.down(key)
+        await pass(frames)
+        await page.keyboard.up(key)
+        await pass(3)
+      }
+      const signs = () => page.evaluate(() => window.signs.splice(0))
+      const warnings = (all) =>
+        all.filter(({ words }) => words === 'Could not save. Keep this tab open.')
+      // To the bridge and back to the fire on the shore, where the opening still has the picture.
+      await walk('d', 14)
+      await walk('a', 19)
+      await pass(100)
+      assert.deepEqual(warnings(await signs()), [])
+      await walk('d', 79)
+      await pass(80)
+      const seen = await signs()
+      assert.ok(warnings(seen)[0]?.frames >= 70, JSON.stringify(seen))
+      assert.ok(!seen.some(({ words }) => words === 'Checkpoint'), JSON.stringify(seen))
 
-    await page.evaluate(() => (window.blocked = false))
-    await pass(240)
-    await revisit(page)
-    assert.ok((await campSave(page)).fires.includes('main:8'))
-  })
+      await page.evaluate(() => (window.blocked = false))
+      await pass(240)
+      await revisit(page)
+      assert.ok((await campSave(page)).fires.includes('main:8'))
+    },
+  )
 
 test('World 4-04 can run and jump with two independent touches', async (t) => {
   if (browserName !== 'chromium') return t.skip('Multi-touch injection uses Chromium CDP')
@@ -346,9 +360,10 @@ test('World 4-04 can run and jump with two independent touches', async (t) => {
   await page.keyboard.press('r')
   assert.notDeepEqual(await page.locator('#avatar').boundingBox(), crossing)
   assert.equal(await page.locator('#scene.playing').count(), 1)
+  await controlsFit(page)
 })
 
-test('A new arrival can take the bucket at the rockfall on a narrow touch screen', async (t) => {
+playtest('A new arrival can take the bucket at the rockfall on a narrow touch screen', async (t) => {
   const page = await openSite(t, 320, 568, 1, true, true)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await visit(page)
@@ -374,7 +389,7 @@ test('A new arrival can take the bucket at the rockfall on a narrow touch screen
   assert.equal(notes.entries[0].place, 'Sunken Wharf')
 })
 
-test('World 4-04 ignores scenery clicks and E only interacts in range', async (t) => {
+async function enterCabin(t) {
   const page = await openSite(t, 1280, 800, 1, true)
   await visit(page)
   await page.evaluate(() => window.advance())
@@ -390,26 +405,42 @@ test('World 4-04 ignores scenery clicks and E only interacts in range', async (t
   await page.keyboard.press('e')
   await page.evaluate(() => window.advance())
   assert.equal(await page.locator('[data-key=use]').textContent(), 'Leave')
-  await page.evaluate(async () => {
-    for (let i = 0; i < 4; i++) await window.advance(250)
-  })
-  await page.keyboard.press('e')
-  await page.evaluate(() => window.advance())
-  // From the door, head back across the bridge.
-  await page.keyboard.down('d')
-  await page.evaluate(async () => {
-    for (let i = 0; i < 36; i++) await window.advance()
-  })
-  await page.keyboard.up('d')
-  await page.keyboard.press('m')
-  await page.locator('#field').click()
-  await page.locator('#field-action').click()
-  const { notes, discoveries } = await campSave(page)
-  const [{ x }] = notes.entries
-  assert.ok(x >= 157 && x <= 345, 'standing on the bridge at ' + x)
-  assert.ok(discoveries.includes('cabin'))
-  await page.locator('#field-back').click()
-  await page.locator('#resume').click()
+  return page
+}
+
+test('World 4-04 ignores scenery clicks and E only interacts in range', async (t) => {
+  await enterCabin(t)
+})
+
+playtest(
+  'The cabin discovery and a bridge note survive the walk back and viewport changes',
+  async (t) => {
+    const page = await enterCabin(t)
+    await page.evaluate(async () => {
+      for (let i = 0; i < 4; i++) await window.advance(250)
+    })
+    await page.keyboard.press('e')
+    await page.evaluate(() => window.advance())
+    // From the door, head back across the bridge.
+    await page.keyboard.down('d')
+    await page.evaluate(async () => {
+      for (let i = 0; i < 36; i++) await window.advance()
+    })
+    await page.keyboard.up('d')
+    await page.keyboard.press('m')
+    await page.locator('#field').click()
+    await page.locator('#field-action').click()
+    const { notes, discoveries } = await campSave(page)
+    const [{ x }] = notes.entries
+    assert.ok(x >= 157 && x <= 345, 'standing on the bridge at ' + x)
+    assert.ok(discoveries.includes('cabin'))
+    await page.locator('#field-back').click()
+    await page.locator('#resume').click()
+    await controlsFit(page)
+  },
+)
+
+async function controlsFit(page) {
   for (const [width, height] of [
     [390, 844],
     [568, 320],
@@ -434,7 +465,8 @@ test('World 4-04 ignores scenery clicks and E only interacts in range', async (t
           )
     }
   }
-})
+}
+
 test('Touch actions come beside the down arrow and jump, which stay, and scenery taps do nothing', async (t) => {
   const page = await openSite(t, 390, 844, 2, true, true)
   await visit(page)

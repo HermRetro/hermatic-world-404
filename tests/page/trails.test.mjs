@@ -1,9 +1,10 @@
 import { test } from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import assert from 'node:assert/strict'
 import { revisit, visit } from '../helpers/site.mjs'
 import { openSite, openRoad, reachCabin, playRoom } from '../helpers/game-page.mjs'
 
-test('Touch interior controls open the bookcase, descend and return without a save', async (t) => {
+playtest('Touch interior controls open the bookcase, descend and return without a save', async (t) => {
   const page = await openSite(t, 320, 568, 2, true, true)
   const { tick, move } = await playRoom(page)
   const tap = async (label, ms = 50) => {
@@ -26,7 +27,7 @@ test('Touch interior controls open the bookcase, descend and return without a sa
   assert.equal(await page.locator('#area').textContent(), 'Sunset Lake')
 })
 
-test('All interiors render from the trail and the telescope pans, pauses and closes', async (t) => {
+playtest('All interiors render from the trail and the telescope pans, pauses and closes', async (t) => {
   const page = await openSite(t, 1280, 720, 1, true)
   await openRoad(page)
   const { move, press, tick } = await playRoom(page)
@@ -71,78 +72,88 @@ test('All interiors render from the trail and the telescope pans, pauses and clo
   assert.equal(await area.textContent(), 'Observatory')
 })
 
-test('Lantern Hollow streams between the lake, waterfall and wharf without a warp or early save', async (t) => {
-  const page = await openSite(t, 1280, 720, 1, true)
-  const { move, press, tick } = await playRoom(page)
-  const area = page.locator('#area')
-  await move(308)
-  await press('s', 1800)
-  assert.equal(await area.textContent(), 'Lantern Hollow')
-  await move(350)
-  await press()
-  await move(128)
-  await press('s', 1800)
-  assert.equal(await area.textContent(), 'Sunken Wharf')
-  await press('w', 1800)
-  await move(321)
-  await press('w', 1400)
-  assert.equal(await area.textContent(), 'Sunset Lake')
-  assert.equal(await page.evaluate(() => localStorage.length), 0)
-  const { byKey } = await import('../../src/trails/atlas.js')
-  const { vines } = await import('../../src/trails/regions/lantern-hollow.js')
-  await move(byKey.get('main:8').fire.x - vines.find((v) => v.id === 'hollow:falls').x)
-  await tick(100)
-  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('hermretro.world404.camp.v2')))
-  for (const id of ['roots', 'boards', 'well', 'falls'])
-    assert.ok(state.discoveries.includes('hollow:' + id))
-  await revisit(page)
-  await tick()
-  assert.equal(await page.locator('#scene').getAttribute('data-region'), 'Sunset Lake')
-  await move(308)
-  await press('s', 1800)
-  await move(439)
-  await press('e', 1800)
-  assert.equal(await area.textContent(), 'Sunken Wharf')
-})
+playtest(
+  'Lantern Hollow streams between the lake, waterfall and wharf without a warp or early save',
+  async (t) => {
+    const page = await openSite(t, 1280, 720, 1, true)
+    const { move, press, tick } = await playRoom(page)
+    const area = page.locator('#area')
+    await move(308)
+    await press('s', 1800)
+    assert.equal(await area.textContent(), 'Lantern Hollow')
+    await move(350)
+    await press()
+    await move(128)
+    await press('s', 1800)
+    assert.equal(await area.textContent(), 'Sunken Wharf')
+    await press('w', 1800)
+    await move(321)
+    await press('w', 1400)
+    assert.equal(await area.textContent(), 'Sunset Lake')
+    assert.equal(await page.evaluate(() => localStorage.length), 0)
+    const { byKey } = await import('../../src/trails/atlas.js')
+    const { vines } = await import('../../src/trails/regions/lantern-hollow.js')
+    await move(byKey.get('main:8').fire.x - vines.find((v) => v.id === 'hollow:falls').x)
+    await tick(100)
+    const state = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('hermretro.world404.camp.v2')),
+    )
+    for (const id of ['roots', 'boards', 'well', 'falls'])
+      assert.ok(state.discoveries.includes('hollow:' + id))
+    await revisit(page)
+    await tick()
+    assert.equal(await page.locator('#scene').getAttribute('data-region'), 'Sunset Lake')
+    await move(308)
+    await press('s', 1800)
+    await move(439)
+    await press('e', 1800)
+    assert.equal(await area.textContent(), 'Sunken Wharf')
+  },
+)
 
-test('Lantern Hollow touch controls survive rotation, a dive, a map visit and a reset', async (t) => {
-  const page = await openSite(t, 390, 844, 2, true, true)
-  const { tick, move } = await playRoom(page)
-  await move(308)
-  const tap = async (label) => {
-    await page.getByRole('button', { name: label, exact: true }).tap()
-    await tick(1900)
-  }
-  await tap('Down')
-  await move(-147)
-  await tap('Down')
-  const area = page.locator('#area')
-  assert.equal(await area.textContent(), 'The Blue Cistern')
-  await page.setViewportSize({ width: 568, height: 320 })
-  await page.evaluate(() => window.dispatchEvent(new Event('resize')))
-  await move(-172)
-  const dive = await page.locator('[data-key=drop]').boundingBox()
-  await page.mouse.move(dive.x + dive.width / 2, dive.y + dive.height / 2)
-  await page.mouse.down()
-  await tick(1150)
-  await move(-215)
-  await page.mouse.up()
-  await page.keyboard.press('m')
-  assert.match(await page.locator('#location').textContent(), /The Blue Cistern/)
-  await page.keyboard.press('Escape')
-  await tick()
-  await page.keyboard.press('r')
-  assert.equal(await page.evaluate(() => localStorage.length), 0)
-  assert.equal(await page.locator('#scene').getAttribute('data-region'), 'Sunset Lake')
-  assert.ok(await page.locator('#avatar').isVisible())
-  await tick()
-  await move(105)
-  await move(-128)
-  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('hermretro.world404.camp.v2')))
-  assert.ok(state.discoveries.includes('hollow:pearl'))
-})
+playtest(
+  'Lantern Hollow touch controls survive rotation, a dive, a map visit and a reset',
+  async (t) => {
+    const page = await openSite(t, 390, 844, 2, true, true)
+    const { tick, move } = await playRoom(page)
+    await move(308)
+    const tap = async (label) => {
+      await page.getByRole('button', { name: label, exact: true }).tap()
+      await tick(1900)
+    }
+    await tap('Down')
+    await move(-147)
+    await tap('Down')
+    const area = page.locator('#area')
+    assert.equal(await area.textContent(), 'The Blue Cistern')
+    await page.setViewportSize({ width: 568, height: 320 })
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')))
+    await move(-172)
+    const dive = await page.locator('[data-key=drop]').boundingBox()
+    await page.mouse.move(dive.x + dive.width / 2, dive.y + dive.height / 2)
+    await page.mouse.down()
+    await tick(1150)
+    await move(-215)
+    await page.mouse.up()
+    await page.keyboard.press('m')
+    assert.match(await page.locator('#location').textContent(), /The Blue Cistern/)
+    await page.keyboard.press('Escape')
+    await tick()
+    await page.keyboard.press('r')
+    assert.equal(await page.evaluate(() => localStorage.length), 0)
+    assert.equal(await page.locator('#scene').getAttribute('data-region'), 'Sunset Lake')
+    assert.ok(await page.locator('#avatar').isVisible())
+    await tick()
+    await move(105)
+    await move(-128)
+    const state = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('hermretro.world404.camp.v2')),
+    )
+    assert.ok(state.discoveries.includes('hollow:pearl'))
+  },
+)
 
-test('Canvas renderer keeps water moving, cellar lights hidden and the ladder clear', async (t) => {
+async function canvas(t) {
   const page = await openSite(t, 960, 320, 1, true)
   await openRoad(page)
   await page.addInitScript(() => {
@@ -166,6 +177,15 @@ test('Canvas renderer keeps water moving, cellar lights hidden and the ladder cl
   assert.ok(water > 0)
   await tick(500)
   assert.notEqual(await pixels(435, 258, 143, 45), water)
+  return { page, move, press, tick, pixels }
+}
+
+test('The canvas fallback draws moving water at the lake', async (t) => {
+  await canvas(t)
+})
+
+playtest('Canvas renderer keeps water moving, cellar lights hidden and the ladder clear', async (t) => {
+  const { page, move, press, tick, pixels } = await canvas(t)
   await move(-178)
   await press('e', 800)
   assert.equal(await page.locator('#area').textContent(), 'Keeper’s Cabin')
@@ -254,7 +274,7 @@ test('WebGL2 renderer draws the lake and recovers from context loss without rest
   assert.equal(await avatar.evaluate((el) => el.width), 104)
 })
 
-test('Moonstep Pool on touch keeps its exit at sunset and only persists at a camp', async (t) => {
+playtest('Moonstep Pool on touch keeps its exit at sunset and only persists at a camp', async (t) => {
   const page = await openSite(t, 390, 844, 2, true, true)
   const { move, tick } = await playRoom(page)
   const tap = async (id) => {
@@ -283,74 +303,77 @@ test('Moonstep Pool on touch keeps its exit at sunset and only persists at a cam
   assert.equal(await page.locator(use).textContent(), 'Enter')
 })
 
-test('The Sunset Lake voyage plays from the real page and saves a repair through reload', async (t) => {
-  const page = await openSite(t, 960, 540, 1, true)
-  await visit(page)
-  const scene = page.locator('#scene')
-  const button = page.locator('[data-key="use"]')
-  async function frames(n = 1) {
-    await page.evaluate(async (n) => {
-      for (let i = 0; i < n; i++) await window.advance()
-    }, n)
-  }
-  async function move(key, n) {
-    await page.keyboard.down(key)
-    await frames(n)
-    await page.keyboard.up(key)
-    await frames(1)
-  }
-  async function use(label) {
-    assert.equal(await button.textContent(), label)
-    assert.ok(await button.isVisible())
-    await page.keyboard.press('e')
-    await frames()
-  }
-  await frames()
-  await move('d', 122)
-  await use('Voyage')
-  assert.equal(await scene.getAttribute('data-region'), 'Forgotten Coast')
-  await move('d', 21)
-  await use('Take wick')
-  await move('d', 10)
-  await use('Set sail')
-  await page.keyboard.down('d')
-  let marks = 0
-  for (let i = 0; i < 85; i++) {
-    await frames()
-    if ((await button.isVisible()) && (await button.textContent()) === 'Haul net') {
-      await use('Haul net')
-      marks++
+playtest(
+  'The Sunset Lake voyage plays from the real page and saves a repair through reload',
+  async (t) => {
+    const page = await openSite(t, 960, 540, 1, true)
+    await visit(page)
+    const scene = page.locator('#scene')
+    const button = page.locator('[data-key="use"]')
+    async function frames(n = 1) {
+      await page.evaluate(async (n) => {
+        for (let i = 0; i < n; i++) await window.advance()
+      }, n)
     }
-  }
-  await page.keyboard.up('d')
-  assert.equal(marks, 3)
-  await use('Dismount')
-  await move('d', 8)
-  await use('Light lamp')
-  await page.keyboard.press('m')
-  assert.match(await page.locator('#stats').textContent(), /1\/12 signals/)
-  await revisit(page)
-  await frames()
-  // Opening the journal before walking must validate the unloaded voyage
-  // rather than briefly reporting a mainland-only completion percentage.
-  const { loadProgress } = await import('../../src/game/progress.js')
-  const { percent } = await import('../../src/game/index.js')
-  const saved = await page.evaluate(() => localStorage.getItem('hermretro.world404.camp.v2'))
-  const expected = percent(loadProgress({ getItem: () => saved }))
-  await page.keyboard.press('m')
-  await page
-    .locator('#location')
-    .filter({ hasText: expected + '%' })
-    .waitFor()
-  await page.keyboard.press('m')
-  await frames()
-  await move('d', 122)
-  await use('Voyage')
-  await move('d', 21)
-  assert.ok(await button.isHidden())
-  await page.keyboard.press('m')
-  assert.match(await page.locator('#stats').textContent(), /1\/12 signals/)
-  await page.keyboard.press('m')
-  await page.keyboard.press('r')
-  assert.equal(await scene.getAttribute('data-region'), 'Sunset Lake')
-})
+    async function move(key, n) {
+      await page.keyboard.down(key)
+      await frames(n)
+      await page.keyboard.up(key)
+      await frames(1)
+    }
+    async function use(label) {
+      assert.equal(await button.textContent(), label)
+      assert.ok(await button.isVisible())
+      await page.keyboard.press('e')
+      await frames()
+    }
+    await frames()
+    await move('d', 122)
+    await use('Voyage')
+    assert.equal(await scene.getAttribute('data-region'), 'Forgotten Coast')
+    await move('d', 21)
+    await use('Take wick')
+    await move('d', 10)
+    await use('Set sail')
+    await page.keyboard.down('d')
+    let marks = 0
+    for (let i = 0; i < 85; i++) {
+      await frames()
+      if ((await button.isVisible()) && (await button.textContent()) === 'Haul net') {
+        await use('Haul net')
+        marks++
+      }
+    }
+    await page.keyboard.up('d')
+    assert.equal(marks, 3)
+    await use('Dismount')
+    await move('d', 8)
+    await use('Light lamp')
+    await page.keyboard.press('m')
+    assert.match(await page.locator('#stats').textContent(), /1\/12 signals/)
+    await revisit(page)
+    await frames()
+    // Opening the journal before walking must validate the unloaded voyage
+    // rather than briefly reporting a mainland-only completion percentage.
+    const { loadProgress } = await import('../../src/game/progress.js')
+    const { percent } = await import('../../src/game/index.js')
+    const saved = await page.evaluate(() => localStorage.getItem('hermretro.world404.camp.v2'))
+    const expected = percent(loadProgress({ getItem: () => saved }))
+    await page.keyboard.press('m')
+    await page
+      .locator('#location')
+      .filter({ hasText: expected + '%' })
+      .waitFor()
+    await page.keyboard.press('m')
+    await frames()
+    await move('d', 122)
+    await use('Voyage')
+    await move('d', 21)
+    assert.ok(await button.isHidden())
+    await page.keyboard.press('m')
+    assert.match(await page.locator('#stats').textContent(), /1\/12 signals/)
+    await page.keyboard.press('m')
+    await page.keyboard.press('r')
+    assert.equal(await scene.getAttribute('data-region'), 'Sunset Lake')
+  },
+)

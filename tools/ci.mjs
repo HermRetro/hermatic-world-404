@@ -6,6 +6,23 @@ import { join } from 'node:path'
 import { check, kindOf, testFiles, testParts } from './test-part.mjs'
 
 const workers = { 'ubuntu-latest': 4, 'macos-latest': 3 }
+const journeys = new Set([
+  'tests/frontier/browser.test.mjs',
+  'tests/page/dropped.test.mjs',
+  'tests/page/journeys.test.mjs',
+  'tests/page/rides.test.mjs',
+  'tests/tools/play.test.mjs',
+])
+
+// A whole walk stays local. When only some tests walk the land, those use
+// playtest() and the other cases in the file run in the ordinary rooms job.
+export function checkKind(path) {
+  if (journeys.has(path)) return 'local'
+  const kind = kindOf(path)
+  if (kind !== 'walks') return kind
+  return readFileSync(path, 'utf8').includes('../helpers/playtest.mjs') ? 'rooms' : 'local'
+}
+
 const browserOnly = new Set([
   'src/page/world.css',
   'src/page/field-notes.css',
@@ -30,7 +47,7 @@ export function gameInputs(tree, pages) {
 }
 
 function revision(files) {
-  const pages = new Set(files.filter((path) => kindOf(path) === 'pages'))
+  const pages = new Set(files.filter((path) => checkKind(path) === 'pages'))
   return {
     tree: git('rev-parse', 'HEAD^{tree}').trim(),
     inputs: gameInputs(git('ls-tree', '-r', '-z', 'HEAD'), pages),
@@ -38,7 +55,6 @@ function revision(files) {
 }
 
 const valid = (n) => Number.isFinite(n) && n > 0 && n < 24 * 3600
-const onSystem = (os, kind) => kind !== 'walks' || os === 'ubuntu-latest'
 
 // Even a full set of durations is only evidence for the exact game inputs it was collected on.
 export function canReuse(profile, current, files, sameRepoPR) {
@@ -49,11 +65,8 @@ export function canReuse(profile, current, files, sameRepoPR) {
     profile.inputs !== current.inputs
   )
     return false
-  return Object.keys(workers).every((os) =>
-    files.every((path) => {
-      const kind = kindOf(path)
-      return kind === 'pages' || !onSystem(os, kind) || valid(profile.times?.[os]?.[path])
-    }),
+  return files.every(
+    (path) => checkKind(path) !== 'rooms' || valid(profile.times?.['ubuntu-latest']?.[path]),
   )
 }
 
@@ -82,13 +95,15 @@ export function schedule(files, profile, pagesOnly = false, changed = [], latest
   const touched = pageTests(changed)
   const priority = (path) => (recent.has(path) ? 2 : touched.has(path) ? 1 : 0)
   const include = []
+  const { pages = [], rooms = [] } = Object.groupBy(files, checkKind)
   for (const [os, cores] of Object.entries(workers)) {
     const times = Object.fromEntries(
       Object.entries(profile?.times?.[os] ?? {}).filter(([, n]) => valid(n)),
     )
-    const parts = testParts(files, kindOf, { workers: cores, times })
+    const assigned = !pagesOnly && os === 'ubuntu-latest' ? [...pages, ...rooms] : pages
+    const parts = testParts(assigned, checkKind, { workers: cores, times, ci: true })
     for (const [part, group] of Object.entries(parts)) {
-      if (!onSystem(os, part.split('-')[0]) || (pagesOnly && part !== 'pages')) continue
+      if (!group.files.length) continue
       if (part === 'pages') group.files.sort((a, b) => priority(b) - priority(a))
       include.push({ os, part, files: group.files })
     }
@@ -96,8 +111,7 @@ export function schedule(files, profile, pagesOnly = false, changed = [], latest
   return { include }
 }
 
-// The browser can fail while the rooms and walks are green. In that case keep the game
-// measurements so a fix to that browser test alone doesn't have to repeat all the walks.
+// Keep passing room timings even when a browser job needs a fix.
 export function collect(matrix, read) {
   const times = {}
   for (const { os, part, files } of matrix.include) {
@@ -145,7 +159,7 @@ if (import.meta.main) {
         pr ? diff('HEAD^2^1', 'HEAD^2') : [],
       )
       console.log(
-        pagesOnly ? 'Only browser inputs changed since the game passed.' : 'Running the full suite.',
+        pagesOnly ? 'Only browser inputs changed since the rooms passed.' : 'Running all CI checks.',
       )
       for (const { os, part, files } of matrix.include) console.log(os, part, files.length, files[0])
       // Matrix fields stay scalar. Pass the file list as data, never as shell arguments.
@@ -165,9 +179,12 @@ if (import.meta.main) {
       if (
         !Array.isArray(assigned) ||
         new Set(assigned).size !== assigned.length ||
-        !assigned.every((path) => files.includes(path) && kindOf(path) === part.split('-')[0])
+        !Object.hasOwn(workers, os) ||
+        !(part === 'pages' || (os === 'ubuntu-latest' && /^rooms-\d+$/.test(part))) ||
+        !assigned.every((path) => files.includes(path) && checkKind(path) === part.split('-')[0])
       )
         throw Error('Unexpected test assignment for ' + part)
+      env.WORLD_404_CHECKS = '1'
       await check(assigned, join(env.RUNNER_TEMP, os + '-' + part + '.json'))
       break
     }

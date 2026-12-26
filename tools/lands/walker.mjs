@@ -48,13 +48,6 @@ const copy = (h) => ({
 })
 const none = {}
 const side = (d, more) => (d ? { left: d < 0, right: d > 0, ...more } : { ...more })
-// The controls are read only. Millions of steps use just these nine combinations.
-const jumping = [-1, 0, 1].map((d) => [
-  side(d, { jump: false, held: false }),
-  side(d, { jump: false, held: true }),
-  side(d, { jump: true, held: true }),
-])
-const jumpKeys = (d, press, held) => jumping[d + 1][press ? 2 : held ? 1 : 0]
 
 /**
  * @param {any} w the world, with `boxes` and `awake` set to what is near
@@ -127,7 +120,7 @@ export function walker(
     // Slow as she sinks, she may well meet her own last step.
     else if (look && Math.floor(past / 256) < logs.length - 1) {
       const { met, squares } = logs[Math.floor(past / 256)]
-      for (let i = past % 256; i < met.length; i++) link(met[i])
+      for (const n of met.slice(past % 256)) link(n)
       for (const square of squares) pass(square)
       return true
     }
@@ -311,7 +304,7 @@ export function walker(
     ...[20, 40, 60].map((turn) => (d) => (n) => (n < turn ? d : -d)),
   ]
   const leap = (h, steer, held, calm = 40) =>
-    follow(h, (n) => jumpKeys(steer(n), n === 0, n < held), { calm })
+    follow(h, (n) => side(steer(n), { jump: n === 0, held: n < held }), { calm })
   // Held longer, Jump would open the umbrella.
   const full = tools ? 44 : 200
   // The umbrella opens at the top of a jump when she presses again.
@@ -320,7 +313,7 @@ export function walker(
     const keys = (n, now) => {
       const press = n > 0 && !open && now.vy * sense(now) > 0
       open ||= press
-      return jumpKeys(steer(n), n === 0 || press, true)
+      return side(steer(n), { jump: n === 0 || press, held: true })
     }
     follow(h, keys, { calm: 60 })
   }
@@ -362,7 +355,7 @@ export function walker(
       const goal = air ?? (left.size ? null : into)
       const off = goal && goal.x - now.x - now.vx * 0.2
       const way = goal ? (Math.abs(off) > 6 ? Math.sign(off) : 0) : d
-      return jumpKeys(way, n === 0 || press, true)
+      return side(way, { jump: n === 0 || press, held: true })
     }
     follow(h, keys, { calm: Infinity })
     return highest
@@ -454,7 +447,7 @@ export function walker(
       for (let n = 0; n < 40 && h.swimming; n++) if (!step(h, none)) return
       if (!h.swimming) return
       let left = false
-      const keys = (n) => jumpKeys(d, n === 0, true)
+      const keys = (n) => side(d, { jump: n === 0, held: true })
       for (let n = 0; n < 60 && !left; n++) {
         if (!step(h, keys(n))) break
         left = !h.swimming
@@ -507,7 +500,7 @@ export function walker(
           up = true
           turn(now, true)
         }
-        return jumpKeys(d, n === 0, true)
+        return side(d, { jump: n === 0, held: true })
       }
       follow(h, keys, { calm: Infinity })
     }

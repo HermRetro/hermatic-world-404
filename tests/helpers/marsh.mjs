@@ -1,4 +1,24 @@
 import assert from 'node:assert/strict'
+import { open } from './land.mjs'
+
+const [left, top] = [-8400, -316]
+export const place = (col, row) => ({ x: left + col * 16 + 8, y: top + row * 16 })
+export const colOf = (x) => (x - left) / 16
+export const rowOf = (y) => (y - top) / 16
+
+/** She stands on the floor of a row, the land has settled, and the sky is as asked. */
+export function stand(col, row, { sky = 'clear', hour = null, ...more } = {}) {
+  const world = open('marsh', { ...place(col, row), ...more })
+  const { h, w, run } = world
+  w.sky.setWeather(sky, 9999)
+  if (hour !== null) w.sky.setHour(hour)
+  run('', 20)
+  Object.assign(h, place(col, row), { vx: 0, vy: 0 })
+  run('', 460)
+  world.where = () => `${colOf(h.x).toFixed(1)}, ${rowOf(h.y).toFixed(1)}`
+  world.dry = () => !h.swimming && !!h.ground && rowOf(h.y) < 30
+  return world
+}
 
 /** From where she stands to the pad or the stump of one of them, by jumps, and E as soon as he is in reach. */
 export function hopTo(world, name) {

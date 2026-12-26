@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/deadair/index.js'
 import { behind } from '../../src/lands/deadair/behind.js'
@@ -348,7 +349,7 @@ test('On her way home on the piece of the moon she sees the mountain and the sky
   assert.ok(snow.clear.some((one) => one.name === 'sky'))
 })
 
-test('With nothing in her hands she comes to what is open, and to nothing else', () => {
+playtest('With nothing in her hands she comes to what is open, and to nothing else', () => {
   const found = ways(entrance)
   for (const [name, square] of Object.entries(openly)) assert.ok(found.has(square), name)
   for (const [name, [square]] of Object.entries(guarded)) assert.ok(!found.has(square), name)
@@ -362,17 +363,20 @@ test('With nothing in her hands she comes to what is open, and to nothing else',
   for (const name of ['bell-4', 'set-deck', 'store']) assert.ok(found.never.includes(name), name)
 })
 
-test('On the Quiz the gangway ends at a wall: from the ledge no channel leads over to the balcony', () => {
-  const { x, y } = at(51, 60)
-  for (const n of [0, 2, 3]) {
-    const { reached, land } = explore(showing(n), { from: [x, y - 2], gear: ['umbrella'] })
-    const seen = ([c, r]) =>
-      reached[r * land.sheet.cols + c - land.col0 + Math.floor(def.at[0] / 16)] === 1
-    assert.ok(seen([52, 59]), programmes[n])
-    if (n === 3) assert.ok(seen([98, 53]), 'the end of the gangway')
-    assert.ok(!seen(openly['the balcony']), programmes[n])
-  }
-})
+playtest(
+  'On the Quiz the gangway ends at a wall: from the ledge no channel leads over to the balcony',
+  () => {
+    const { x, y } = at(51, 60)
+    for (const n of [0, 2, 3]) {
+      const { reached, land } = explore(showing(n), { from: [x, y - 2], gear: ['umbrella'] })
+      const seen = ([c, r]) =>
+        reached[r * land.sheet.cols + c - land.col0 + Math.floor(def.at[0] / 16)] === 1
+      assert.ok(seen([52, 59]), programmes[n])
+      if (n === 3) assert.ok(seen([98, 53]), 'the end of the gangway')
+      assert.ok(!seen(openly['the balcony']), programmes[n])
+    }
+  },
+)
 
 /** What she sees of the sets and of the way out from one place, on one channel. */
 function released(col, row, n, on = []) {
@@ -394,13 +398,13 @@ const corners = [
   ['the alcove', [50, 50], [0, 4]],
   ['cloud nine', [97, 46], [0]],
 ]
-test('In no corner and on no channel is she caught', () => {
+playtest('In no corner and on no channel is she caught', () => {
   for (const [name, [col, row], channels] of corners)
     for (const n of channels) assert.ok(released(col, row, n), `${name}, ${programmes[n]}`)
   assert.ok(released(99, 98, 0, ['two']), 'the hidden room')
 })
 
-test('With all her tools a signal still keeps shut what it keeps shut', () => {
+playtest('With all her tools a signal still keeps shut what it keeps shut', () => {
   const { reached, land } = explore(showing(0), { from: Object.values(at(124, 16)), gear: all })
   const left = land.col0 - Math.floor(def.at[0] / 16)
   const [c, r] = guarded['the store'][0]
