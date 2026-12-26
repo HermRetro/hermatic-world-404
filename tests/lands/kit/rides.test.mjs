@@ -205,6 +205,17 @@ test('A line stands on as many trestles as it is told to, or on none', () => {
   assert.equal(many({ trestles: false }), 0)
 })
 
+test('She can whistle while steering the balloon past its halfway stop', () => {
+  const { h, it, run } = beside('balloon')
+  const halt = it.halts[0]
+  run('use', 1)
+  assert.ok(run('right', 1200, () => Math.abs(it.s - halt.s) < 30))
+  assert.ok(it.fire > 0)
+  run('right+use', 1)
+  assert.ok(run('right', 1800, () => !h.ride))
+  assert.ok(gap(h, it.ends[1]) < 90)
+})
+
 test('Halfway is somewhere to get off and to get on again', () => {
   const world = beside('balloon')
   const { h, w, it, run } = world

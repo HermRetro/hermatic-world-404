@@ -84,6 +84,20 @@ test('Whoever walks off with a slat finds it on its hook again', () => {
   }
 })
 
+test('The bell still resets the timetable after a slat goes back by itself', () => {
+  const world = board()
+  exchange(world, 3, 12)
+  walk(world, hookX(10))
+  tap(world)
+  assert.ok(world.thing('board').held)
+  walk(world, left + 347 * 16)
+  world.run('', 90)
+  assert.equal(world.thing('board').held, null)
+  assert.notEqual(world.land.kept.order, printed)
+  tap(world)
+  assert.equal(world.land.kept.order, printed)
+})
+
 test('An empty hook gives nothing and takes one; the bell hangs everything back', () => {
   const world = board()
   const { land, run } = world

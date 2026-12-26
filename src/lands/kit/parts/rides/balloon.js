@@ -105,10 +105,10 @@ export const balloon = ride({
     return held ? 1 : 0.55
   },
   aboard(it, w, h, input) {
-    it.held = (input.up || input.down || input.left || input.right) && !sinks(it)
+    it.trip.heating = (input.up || input.down || input.left || input.right) && !sinks(it)
   },
   step(it, w, dt) {
-    const hot = it.trip ? it.held : it.bound !== null && !sinks(it)
+    const hot = it.trip ? it.trip.heating : it.bound !== null && !sinks(it)
     it.fire = Math.max(0, Math.min(1, it.fire + (hot ? 5 : -3) * dt))
     it.dx = w.reduced ? 0 : 3 * Math.sin(w.time * 0.9 + it.homeX) * Math.min(1, it.v / 60)
     // The hole in the bag.
