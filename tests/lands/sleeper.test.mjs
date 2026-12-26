@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import { open } from '../helpers/land.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { load } from '../../tools/lands/read.mjs'
@@ -103,28 +104,37 @@ const reasonOf = ([col, row]) =>
   })
 
 for (const gear of [[], ['handheld', 'cable', 'umbrella']])
-  test(`From the veranda with ${gear.join(', ') || 'nothing'} she gets into every carriage and out again`, () => {
-    const result = explore(sleeper.def, { from: Object.values(place(4, 34)).join(), gear, seconds: 600 })
-    const never = result.rooms.filter(({ all, been }) => all && !been).map(({ room }) => String(room.at))
-    assert.deepEqual(never, [])
-    const things = result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/'))
-    assert.deepEqual(
-      things.filter((name) => !country.includes(name) && !inIce.includes(name)),
-      [],
-    )
-    const ground = unreached(result)
-    assert.deepEqual(
-      ground.filter((square) => !reasonOf(square)),
-      [],
-    )
-    const why = new Set(ground.map(reasonOf))
-    assert.deepEqual([...why].sort(), Object.keys(later).sort())
-    const lost = result.lost.filter(onTrain).map((it) => String(squareOf(it)))
-    assert.deepEqual(
-      lost.filter((square) => !sills.includes(square)),
-      [],
-    )
-  })
+  playtest(
+    `From the veranda with ${gear.join(', ') || 'nothing'} she gets into every carriage and out again`,
+    () => {
+      const result = explore(sleeper.def, {
+        from: Object.values(place(4, 34)).join(),
+        gear,
+        seconds: 600,
+      })
+      const never = result.rooms
+        .filter(({ all, been }) => all && !been)
+        .map(({ room }) => String(room.at))
+      assert.deepEqual(never, [])
+      const things = result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/'))
+      assert.deepEqual(
+        things.filter((name) => !country.includes(name) && !inIce.includes(name)),
+        [],
+      )
+      const ground = unreached(result)
+      assert.deepEqual(
+        ground.filter((square) => !reasonOf(square)),
+        [],
+      )
+      const why = new Set(ground.map(reasonOf))
+      assert.deepEqual([...why].sort(), Object.keys(later).sort())
+      const lost = result.lost.filter(onTrain).map((it) => String(squareOf(it)))
+      assert.deepEqual(
+        lost.filter((square) => !sills.includes(square)),
+        [],
+      )
+    },
+  )
 
 test('Whoever stands before a door that opens from the other side can walk away from it', () => {
   for (const [col, wall] of [

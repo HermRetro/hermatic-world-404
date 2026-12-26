@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import assert from 'node:assert/strict'
 import { sites, siteAt, restoreErrands, ageOf } from '../../src/trails/districts/play.js'
 import { action, advance, newGame, respawn, roadAction } from '../../src/game/index.js'
@@ -49,64 +50,67 @@ test('Sparse discoveries are accessible without conversations, overlap or cycles
   }
 })
 
-test('Follow all four mainland chains and climb to each branch mechanism on foot with autosaves', () => {
-  const g = openRoad(),
-    local = memory()
-  function step(input) {
-    const event = advance(g, input)
-    recordEvent(g, event, local)
-    return event
-  }
-  function walk(x) {
-    const input = g.hero.x < x ? { right: true } : { left: true }
-    for (let i = 0; i < 8500 && Math.abs(g.hero.x - x) > 4; i++) step(input)
-    for (let i = 0; i < 7; i++) step({})
-    assert.ok(Math.abs(g.hero.x - x) < 6, 'Cannot reach ' + x + ' from ' + g.hero.x)
-  }
-  function climb(shaft) {
-    walk(shaft.x)
-    const down = g.hero.ground === shaft.top
-    cross(g, step, down ? { drop: true } : { upTap: true })
-    assert.equal(g.hero.ground, down ? shaft.bottom : shaft.top)
-  }
-  for (const trail of new Set(sites.map((site) => site.trail))) {
-    const shaft = trail && shafts.find((s) => s.top.trail === trail || s.bottom.trail === trail)
-    if (trail) climb(shaft)
-    assert.equal(g.trail, trail ?? '')
-    const jobs = sites.filter((site) => site.trail === trail)
-    // First try the devices in reverse order. The upstream reservoir,
-    // lens and counterweight must all be earned before their outputs.
-    for (const blocked of jobs.filter((s) => s.requires).reverse()) {
-      walk(blocked.x)
-      assert.equal(action(g), 'Inspect', blocked.id)
-      assert.equal(step({ use: true }), 'locked')
-      assert.equal(g.notice, blocked.hint)
-      assert.equal(g.errands.has(blocked.id), false)
-      assert.equal(loadProgress(local).errands.has(blocked.id), false)
+playtest(
+  'Follow all four mainland chains and climb to each branch mechanism on foot with autosaves',
+  () => {
+    const g = openRoad(),
+      local = memory()
+    function step(input) {
+      const event = advance(g, input)
+      recordEvent(g, event, local)
+      return event
     }
-    while (jobs.length) {
-      const i = jobs.findIndex((s) => !s.requires || g.errands.has(s.requires))
-      assert.ok(i >= 0)
-      const [site] = jobs.splice(i, 1)
-      walk(site.x)
-      assert.equal(siteAt(g), site)
-      assert.equal(action(g), site.label, site.id)
-      assert.equal(step({ use: true }), site.kind, site.id)
-      assert.equal(g.notice, site.notice)
-      assert.ok(loadProgress(local).errands.has(site.id))
-      assert.equal(ageOf(g, site.id), 0)
-      assert.equal(ageOf(loadProgress(local), site.id), Infinity)
-      assert.equal(action(g), 'Look')
-      assert.equal(step({ use: true }), 'look')
-      assert.equal(g.errandChanged, false)
-      assert.equal(g.notice, site.after)
+    function walk(x) {
+      const input = g.hero.x < x ? { right: true } : { left: true }
+      for (let i = 0; i < 8500 && Math.abs(g.hero.x - x) > 4; i++) step(input)
+      for (let i = 0; i < 7; i++) step({})
+      assert.ok(Math.abs(g.hero.x - x) < 6, 'Cannot reach ' + x + ' from ' + g.hero.x)
     }
-    if (trail) climb(shaft)
-  }
-  respawn(g)
-  assert.equal(g.errands.size, sites.length)
-  assert.deepEqual(loadProgress(local).errands, g.errands)
-})
+    function climb(shaft) {
+      walk(shaft.x)
+      const down = g.hero.ground === shaft.top
+      cross(g, step, down ? { drop: true } : { upTap: true })
+      assert.equal(g.hero.ground, down ? shaft.bottom : shaft.top)
+    }
+    for (const trail of new Set(sites.map((site) => site.trail))) {
+      const shaft = trail && shafts.find((s) => s.top.trail === trail || s.bottom.trail === trail)
+      if (trail) climb(shaft)
+      assert.equal(g.trail, trail ?? '')
+      const jobs = sites.filter((site) => site.trail === trail)
+      // First try the devices in reverse order. The upstream reservoir,
+      // lens and counterweight must all be earned before their outputs.
+      for (const blocked of jobs.filter((s) => s.requires).reverse()) {
+        walk(blocked.x)
+        assert.equal(action(g), 'Inspect', blocked.id)
+        assert.equal(step({ use: true }), 'locked')
+        assert.equal(g.notice, blocked.hint)
+        assert.equal(g.errands.has(blocked.id), false)
+        assert.equal(loadProgress(local).errands.has(blocked.id), false)
+      }
+      while (jobs.length) {
+        const i = jobs.findIndex((s) => !s.requires || g.errands.has(s.requires))
+        assert.ok(i >= 0)
+        const [site] = jobs.splice(i, 1)
+        walk(site.x)
+        assert.equal(siteAt(g), site)
+        assert.equal(action(g), site.label, site.id)
+        assert.equal(step({ use: true }), site.kind, site.id)
+        assert.equal(g.notice, site.notice)
+        assert.ok(loadProgress(local).errands.has(site.id))
+        assert.equal(ageOf(g, site.id), 0)
+        assert.equal(ageOf(loadProgress(local), site.id), Infinity)
+        assert.equal(action(g), 'Look')
+        assert.equal(step({ use: true }), 'look')
+        assert.equal(g.errandChanged, false)
+        assert.equal(g.notice, site.after)
+      }
+      if (trail) climb(shaft)
+    }
+    respawn(g)
+    assert.equal(g.errands.size, sites.length)
+    assert.deepEqual(loadProgress(local).errands, g.errands)
+  },
+)
 
 test('A discovery autosave preserves the last saved cartridges and drops unknown entries', () => {
   const g = newGame(),

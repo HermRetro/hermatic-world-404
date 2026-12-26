@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import canopy from '../../src/lands/canopy/index.js'
 import { explore } from '../../tools/lands/explore.mjs'
 import { open } from '../helpers/land.mjs'
@@ -65,35 +66,41 @@ const places = (lost) =>
 
 const hoist = from(172, 55)
 
-test('With nothing she gets from every way in to everything that is not shut on purpose, and back', () => {
-  const { reached, lost, ...result } = search({ from: hoist })
-  const { names, others } = unreached({ reached, ...result })
-  assert.deepEqual(others, [])
-  assert.deepEqual(names, Object.keys(shut).sort())
-  // She finds back to the hoist from everywhere, so whoever begins at another way in gets as far.
-  assert.deepEqual(places(lost), [])
-  for (const [name, [c, r]] of Object.entries({ ropeway: [3, 4], shaft: [51, 74], pole: [114, 11] }))
-    assert.ok(reached[r * 200 + c], name)
-})
+playtest(
+  'With nothing she gets from every way in to everything that is not shut on purpose, and back',
+  () => {
+    const { reached, lost, ...result } = search({ from: hoist })
+    const { names, others } = unreached({ reached, ...result })
+    assert.deepEqual(others, [])
+    assert.deepEqual(names, Object.keys(shut).sort())
+    // She finds back to the hoist from everywhere, so whoever begins at another way in gets as far.
+    assert.deepEqual(places(lost), [])
+    for (const [name, [c, r]] of Object.entries({ ropeway: [3, 4], shaft: [51, 74], pole: [114, 11] }))
+      assert.ok(reached[r * 200 + c], name)
+  },
+)
 
-test('The cable opens nothing that is shut, the old page only where the Hill has not sat down yet, the umbrella what is up in the wind', () => {
-  // At noon there was a meadow and no Hill on it. She walks through there, and back again; only the corner of the
-  // hollow where the steps up to the meadow were stays shut, until the wing comes down.
-  const then = ['the ground the Hill lies on']
-  const flown = [
-    'the balcony and Dawn Perch, by the bench',
-    'the highest nest, by the Great Bough or the wind',
-  ]
-  const without = (open) => Object.keys(shut).filter((name) => !open.includes(name))
-  for (const [gear, names] of [
-    [['handheld', 'cable'], without(then)],
-    [['handheld', 'cable', 'umbrella'], without([...then, ...flown])],
-  ]) {
-    const result = search({ from: hoist, gear })
-    assert.deepEqual(unreached(result), { names: names.sort(), others: [] }, gear.join())
-    assert.deepEqual(places(result.lost), [], gear.join())
-  }
-})
+playtest(
+  'The cable opens nothing that is shut, the old page only where the Hill has not sat down yet, the umbrella what is up in the wind',
+  () => {
+    // At noon there was a meadow and no Hill on it. She walks through there, and back again; only the corner of the
+    // hollow where the steps up to the meadow were stays shut, until the wing comes down.
+    const then = ['the ground the Hill lies on']
+    const flown = [
+      'the balcony and Dawn Perch, by the bench',
+      'the highest nest, by the Great Bough or the wind',
+    ]
+    const without = (open) => Object.keys(shut).filter((name) => !open.includes(name))
+    for (const [gear, names] of [
+      [['handheld', 'cable'], without(then)],
+      [['handheld', 'cable', 'umbrella'], without([...then, ...flown])],
+    ]) {
+      const result = search({ from: hoist, gear })
+      assert.deepEqual(unreached(result), { names: names.sort(), others: [] }, gear.join())
+      assert.deepEqual(places(result.lost), [], gear.join())
+    }
+  },
+)
 
 test('Whoever puts the screen away in the hollow under the Hill walks out of it again the way she came', () => {
   const { h, run } = enter(96, 13, { gear: ['handheld'] })
@@ -108,7 +115,7 @@ test('Whoever puts the screen away in the hollow under the Hill walks out of it 
   assert.ok(!h.old && row(h) < 13.5 && col(h) > 92, 'she is out: ' + [col(h), row(h)])
 })
 
-test('Out of every place that wants something first there is a way back', () => {
+playtest('Out of every place that wants something first there is a way back', () => {
   const inside = {
     nest: [133, 9],
     balcony: [168, 25],

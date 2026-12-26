@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import underside from '../../src/lands/underside/index.js'
 import { check } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
@@ -89,26 +90,29 @@ const all = [...Object.keys(shut), ...Object.keys(shutTurned)].sort()
 // There is so much to try here that she needs longer. Stopped too early she has not found the way out everywhere.
 const seconds = 900
 
-test('With nothing in her hands she gets everywhere that is not shut on purpose, and home again', () => {
-  const result = explore(underside, { from: [x(19), y(3)], seconds })
-  const { names, others } = unreached(result)
-  assert.deepEqual(others, [])
-  assert.deepEqual(names, all)
-  assert.deepEqual(lostIn(result), [])
-  // The Eye is in the waterworks. She misses three garden labels, the birds on the high post
-  // and the ticket on its shelf.
-  assert.deepEqual(result.missed.map((it) => it.name).sort(), [
-    'long-dive',
-    'name-1',
-    'name-3',
-    'name-4',
-    'perchers-108',
-    'ticket',
-  ])
-})
+playtest(
+  'With nothing in her hands she gets everywhere that is not shut on purpose, and home again',
+  () => {
+    const result = explore(underside, { from: [x(19), y(3)], seconds })
+    const { names, others } = unreached(result)
+    assert.deepEqual(others, [])
+    assert.deepEqual(names, all)
+    assert.deepEqual(lostIn(result), [])
+    // The Eye is in the waterworks. She misses three garden labels, the birds on the high post
+    // and the ticket on its shelf.
+    assert.deepEqual(result.missed.map((it) => it.name).sort(), [
+      'long-dive',
+      'name-1',
+      'name-3',
+      'name-4',
+      'perchers-108',
+      'ticket',
+    ])
+  },
+)
 
 for (const gear of [['handheld'], ['cable'], ['umbrella'], ['handheld', 'cable', 'umbrella']])
-  test('Whoever comes in through the well is caught nowhere with ' + gear.join(', '), () => {
+  playtest('Whoever comes in through the well is caught nowhere with ' + gear.join(', '), () => {
     const result = explore(underside, { gear, from: [x(19), y(3)], seconds })
     assert.deepEqual(lostIn(result), [])
     assert.deepEqual(unreached(result).others, [])

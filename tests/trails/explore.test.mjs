@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import { cross as carry, openRoad } from '../helpers/open-road.mjs'
 import { saveProgress, loadProgress, clearProgress } from '../../src/game/progress.js'
 import { prints } from '../../src/lands/road/texts.js'
 import { newGame, advance, respawn, percent, action } from '../../src/game/index.js'
 import { ledges, shafts, mainTrail, camps, start, summit, cabinX } from '../../src/trails/atlas.js'
 
-test('The entire world and both ends of every side trail are connected on foot', () => {
+playtest('The entire world and both ends of every side trail are connected on foot', () => {
   // With everything shut it is walked through in tests/lands/road-blocks.test.mjs.
   const g = openRoad()
   function walk(x) {

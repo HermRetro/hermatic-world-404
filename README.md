@@ -38,7 +38,15 @@ Vite builds `404.html` as the game's entry point. The dev and preview servers re
 
 Deploy the complete export together. Serve the missing-page entry at any depth and keep the assets at their exported root paths. Retain the previous fingerprinted assets during updates if possible so open tabs can finish their journeys. If a download fails, retry with E or the action button. A second failure offers a reload from the last save.
 
-`npm test` runs every test there is, and the walks through whole lands take most of the time. The checks on GitHub divide the same files into parts that run beside each other: `node tools/test-part.mjs` lists them, and `node tools/test-part.mjs rooms-1` runs one. The part `pages` needs a finished build and Chromium. A new test file finds its part by itself. If a very long one is added, write its seconds into `tools/test-weights.json`.
+### Checks and playtesting
+
+GitHub runs short room and movement tests, game rules, saves and tooling once on Linux. Linux and macOS both type-check and build the web game, exercise the UI and rendering, and verify the portable, PWA, WebView, WebAssembly and native packages. Package checks inspect the finished files, entry points and checksums. The Rust cache holds only the pinned engine's player, licenses and WebAssembly module.
+
+Full-land walks, browser journeys and input replays stay local. `npm test` builds the game and runs the complete test suite. For one group, list the choices with `node tools/test-part.mjs`, then run one such as `node tools/test-part.mjs walks-1`. The `pages` group requires a finished build and Chromium. Use `npm run test:native` for the desktop replay or `npm run check:web -- portable` after building that edition.
+
+In a file that mixes short checks with a long journey, register the journey with `playtest` from `tests/helpers/playtest.mjs` and keep the short checks under `test`. The CI runner alone skips those playtests. Put dedicated browser journeys in the list in `tools/ci.mjs`. The coverage test in `tests/tools/ci.test.mjs` tracks every file that stays entirely local.
+
+GitHub assigns the longest files first using measured times from each platform and `tools/test-weights.json` for a cold start. Changed browser tests get priority. Every push to `main` runs all automatic checks. A same-repository pull request that changes only existing page styles, browser helpers or browser tests can reuse passing room results when all other Git inputs match. Missing results, new or removed files, changed game inputs and forks require a full run. The UI and export checks always run.
 
 Run `npm run measure:web` against the finished export for startup bytes, gzip estimates and Chromium frame timings. Use `npm run measure:web -- dist .hermatic/measure previous-opening.png` to save the report and check the opening against a reference captured with the same browser and display settings.
 

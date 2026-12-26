@@ -3,7 +3,8 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { testParts } from '../../tools/test-part.mjs'
+import { schedule } from '../../tools/ci.mjs'
+import { testFiles } from '../../tools/test-part.mjs'
 
 const run = (command, ...args) => execFileSync(command, args, { encoding: 'utf8' }).trim()
 const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
@@ -38,9 +39,10 @@ export function checkCandidate(api, sha, jobs) {
 
 // The names of the jobs in .github/workflows/checks.yml.
 const systems = ['ubuntu-latest', 'macos-latest']
-export const platformJobs = [...Object.keys(testParts()), 'desktop'].flatMap((part) =>
-  (part.startsWith('walks') ? systems.slice(0, 1) : systems).map((os) => part + ' (' + os + ')'),
-)
+export const platformJobs = [
+  ...schedule(testFiles()).include.map(({ part, os }) => part + ' (' + os + ')'),
+  ...systems.map((os) => 'desktop (' + os + ')'),
+]
 
 export function release({ repo, title, jobs, prepare, build }) {
   const { values } = parseArgs({
@@ -72,7 +74,7 @@ export function release({ repo, title, jobs, prepare, build }) {
   if (!values.publish) return
 
   checkCandidate(api, revision, jobs)
-  // Every test has passed on GitHub at this very commit. Here is built what is going to be uploaded, and played.
+  // The automated checks passed at this commit. Run browser journeys on the local release build.
   execFileSync('npm', ['run', 'build'], { stdio: 'inherit' })
   execFileSync('node', ['tools/test-part.mjs', 'pages'], { stdio: 'inherit' })
   const out = mkdtempSync(join(tmpdir(), repo + '-release-'))

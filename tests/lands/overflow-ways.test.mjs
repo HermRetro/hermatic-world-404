@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/overflow/index.js'
 import { explore } from '../../tools/lands/explore.mjs'
@@ -81,27 +82,35 @@ function backFromShelf(gear) {
   return landing
 }
 
-for (const gear of [[], ['cable', 'handheld'], ['umbrella', 'cable', 'handheld']])
-  test(`With ${gear.join(', ') || 'nothing'} she reaches what is open and can leave it again`, () => {
-    const result = explore(def, { from: from(openly['the Heap']), gear, seconds: 420 })
-    assert.ok(!result.ranOut)
-    for (const [name, square] of Object.entries(openly)) assert.ok(been(result, square), name)
-    for (const [name, square] of Object.entries(guarded))
-      assert.equal(been(result, square), gear.includes('umbrella') && flown.includes(name), name)
-    const names = result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/'))
-    assert.deepEqual(
-      names.filter((name) => !missed.includes(name)),
-      [],
-    )
-    // Beside the rope of the First Six the search notes places it passed and tried nothing from. That one is
-    // played with keys, see "8: whoever is carried past the rope".
-    const lost = result.lost.filter((node) => result.links[node.n].size)
-    const landing = backFromShelf(gear)
-    for (const node of lost) {
-      assert.ok(!node.old && !node.turned && node.kind === stand)
-      assert.equal(where(node), landing)
-    }
+for (const gear of [[], ['cable', 'handheld'], ['umbrella', 'cable', 'handheld']]) {
+  test(`With ${gear.join(', ') || 'nothing'} she can walk back from the shelf grate`, () => {
+    backFromShelf(gear)
   })
+
+  playtest(
+    `With ${gear.join(', ') || 'nothing'} she reaches what is open and can leave it again`,
+    () => {
+      const result = explore(def, { from: from(openly['the Heap']), gear, seconds: 420 })
+      assert.ok(!result.ranOut)
+      for (const [name, square] of Object.entries(openly)) assert.ok(been(result, square), name)
+      for (const [name, square] of Object.entries(guarded))
+        assert.equal(been(result, square), gear.includes('umbrella') && flown.includes(name), name)
+      const names = result.missed.map((it) => it.name).filter((name) => !name.startsWith('at/'))
+      assert.deepEqual(
+        names.filter((name) => !missed.includes(name)),
+        [],
+      )
+      // Beside the rope of the First Six the search notes places it passed and tried nothing from. That one is
+      // played with keys, see "8: whoever is carried past the rope".
+      const lost = result.lost.filter((node) => result.links[node.n].size)
+      const landing = backFromShelf(gear)
+      for (const node of lost) {
+        assert.ok(!node.old && !node.turned && node.kind === stand)
+        assert.equal(where(node), landing)
+      }
+    },
+  )
+}
 
 /** Every place that ways already found lead to from one square. */
 function onward({ nodes, links, land }, [col, row]) {
@@ -119,7 +128,7 @@ function onward({ nodes, links, land }, [col, row]) {
 
 const nobody = "Nobody's Room"
 
-test('From every place that a puzzle or a ride leads to there is a way down to the button', () => {
+playtest('From every place that a puzzle or a ride leads to there is a way down to the button', () => {
   // The roof of the house is no ground to begin on.
   const others = Object.entries(guarded).filter(([name]) => name !== nobody && !name.includes('Window'))
   const also = others.map(([, square]) => from(square))
@@ -134,7 +143,7 @@ test('From every place that a puzzle or a ride leads to there is a way down to t
   }
 })
 
-test("Out of Nobody's Room she gets to the button and to the counter", () => {
+playtest("Out of Nobody's Room she gets to the button and to the counter", () => {
   const result = explore(def, { from: from(guarded[nobody]), on: ['nobody'] })
   assert.ok(been(result, button) && been(result, openly['the counter']))
 })

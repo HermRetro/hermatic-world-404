@@ -35,3 +35,14 @@ test('The heaviest files are dealt first, each to the part with the least to do'
     ],
   )
 })
+
+test('A job starts as many files as it has workers, with the rest on the first free one', () => {
+  const files = [3, 8, 2, 7, 6, 10].map((seconds) => ({ path: String(seconds), seconds }))
+  assert.deepEqual(
+    share(files, 2, 2).map(({ files }) => files),
+    [
+      ['10', '7', '2'],
+      ['8', '6', '3'],
+    ],
+  )
+})

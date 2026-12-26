@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import burrows from '../../src/lands/burrows/index.js'
 import { check } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
@@ -54,15 +55,18 @@ const fallen = (lost) => lost.map(({ i }) => i).filter((i) => Math.floor(i / 160
 // She has a good deal to try here. If the time ran out, a room that was not reached would mean nothing.
 const seconds = 900
 
-test('With nothing in her hands she gets everywhere that is not shut on purpose, and out again', () => {
-  const result = explore(burrows, { seconds })
-  const { names, others } = unreached(result)
-  assert.deepEqual(others, [])
-  assert.deepEqual(names.sort(), Object.keys(shut).sort())
-  assert.deepEqual(fallen(result.lost), [])
-})
+playtest(
+  'With nothing in her hands she gets everywhere that is not shut on purpose, and out again',
+  () => {
+    const result = explore(burrows, { seconds })
+    const { names, others } = unreached(result)
+    assert.deepEqual(others, [])
+    assert.deepEqual(names.sort(), Object.keys(shut).sort())
+    assert.deepEqual(fallen(result.lost), [])
+  },
+)
 
-test('Whichever way she comes in, she is never caught', () => {
+playtest('Whichever way she comes in, she is never caught', () => {
   // The other doors lie on her ways from the fire: the test before this one began or passed there.
   const doors = { crack: [158, 92], hare: [16, 14] }
   for (const [name, [c, floor]] of Object.entries(doors)) {
@@ -77,7 +81,7 @@ const solved = [
   'sneeze', 'rope', 'whitedoor', 'pantry',
 ] // prettier-ignore
 
-test('With every puzzle solved only what needs water, a tool, the glass or the caps is left', () => {
+playtest('With every puzzle solved only what needs water, a tool, the glass or the caps is left', () => {
   const result = explore(burrows, { on: solved, seconds })
   const { names, others } = unreached(result)
   assert.deepEqual(others, [])
@@ -98,7 +102,7 @@ test('With every puzzle solved only what needs water, a tool, the glass or the c
   assert.deepEqual(caught, [])
 })
 
-test('No tool gets her past anything that is shut, or into a trap', () => {
+playtest('No tool gets her past anything that is shut, or into a trap', () => {
   for (const gear of [['umbrella'], ['cable']]) {
     const result = explore(burrows, { gear, seconds })
     assert.deepEqual(unreached(result).others, [])

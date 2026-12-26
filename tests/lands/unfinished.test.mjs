@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/unfinished/index.js'
 import { lift } from '../../src/lands/unfinished/parts/ink.js'
@@ -72,7 +73,7 @@ const behindInk = [
 const patience = 900
 const never = ['big', 'loft', 'pot-3', 'pot-4']
 
-test('Without ink she walks from the Edge to the last line and back, and is caught nowhere', () => {
+playtest('Without ink she walks from the Edge to the last line and back, and is caught nowhere', () => {
   const { missed, lost } = explore(def, { from: at2(1, 52), seconds: patience })
   const list = names(missed)
   assert.deepEqual(
@@ -90,21 +91,24 @@ function at2(col, row) {
   return [x, y]
 }
 
-test('Who glides in above comes to everything as well, and the plane is there for the way back', () => {
-  for (const gear of [[], ['umbrella'], ['cable'], ['handheld'], ['umbrella', 'cable', 'handheld']]) {
-    const { missed, lost } = explore(def, { from: at2(10, 34), gear, seconds: patience })
-    assert.deepEqual(
-      names(missed).filter((name) => !behindInk.includes(name)),
-      [],
-      String(gear),
-    )
-    assert.deepEqual(
-      lost.map((one) => where(one)),
-      [],
-      String(gear),
-    )
-  }
-})
+playtest(
+  'Who glides in above comes to everything as well, and the plane is there for the way back',
+  () => {
+    for (const gear of [[], ['umbrella'], ['cable'], ['handheld'], ['umbrella', 'cable', 'handheld']]) {
+      const { missed, lost } = explore(def, { from: at2(10, 34), gear, seconds: patience })
+      assert.deepEqual(
+        names(missed).filter((name) => !behindInk.includes(name)),
+        [],
+        String(gear),
+      )
+      assert.deepEqual(
+        lost.map((one) => where(one)),
+        [],
+        String(gear),
+      )
+    }
+  },
+)
 
 // What is real, and from where she goes on her way home to the roller.
 const states = [
@@ -118,7 +122,7 @@ const states = [
   ['cliff and tree', ['stair<stair', 'tree<tree'], [50, 26]],
   ['the ruler', ['tower-b<tower-b', 'kitchen-steps<kitchen-steps'], [126, 8]],
 ]
-test('Whatever has ink, she comes back to the roller from wherever that led her', () => {
+playtest('Whatever has ink, she comes back to the roller from wherever that led her', () => {
   for (const [name, fills, [col, row]] of states) {
     const { lost, reached } = explore(
       { ...def, fresh: { ...def.fresh, fills } },

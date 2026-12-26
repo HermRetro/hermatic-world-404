@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import { open } from '../helpers/land.mjs'
 import { prompts } from '../../src/lands/words.js'
 import def from '../../src/lands/still/index.js'
@@ -296,7 +297,7 @@ const roomsFrom = (t, x, y) => {
 // These rooms of the solid side lie behind the time or the ear.
 const above = ['The Lip', 'Under the Hole', 'Before the Lip', 'The Stop']
 
-test('At the end she gets from the Porch to everything below the Lip, and back', () => {
+playtest('At the end she gets from the Porch to everything below the Lip, and back', () => {
   const { found, been, missed } = roomsFrom(40, 9560, 2340)
   for (const { room, all } of found.rooms)
     assert.equal(been.has(room.name), all > 0 && !above.includes(room.name), room.name)

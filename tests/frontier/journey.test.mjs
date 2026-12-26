@@ -5,6 +5,7 @@ import { hollowKeys } from '../../src/trails/regions/lantern-hollow.js'
 import { camps, cartridges, summit } from '../../src/trails/atlas.js'
 import { journeyCounts, journeyComplete } from '../../src/frontier/journey.js'
 import { test } from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import assert from 'node:assert/strict'
 import { advance, action, respawn, newGame } from '../../src/game/index.js'
 import { saveProgress, loadProgress, recordEvent } from '../../src/game/progress.js'
@@ -88,7 +89,7 @@ function rideTrial(g, zone) {
   assert.equal(g.away.hero.ground, zone.terrain)
 }
 
-test('Walk the whole expedition, restore the twelve sites, then witness Pip return once', () => {
+playtest('Walk the whole expedition, restore the twelve sites, then witness Pip return once', () => {
   const g = embark()
   const memory = new Map()
   const storage = { getItem: (key) => memory.get(key), setItem: (k, v) => memory.set(k, v) }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playtest } from '../helpers/playtest.mjs'
 import { open } from '../helpers/land.mjs'
 import { hill } from './thumbnail-hill.mjs'
 import { check } from '../../tools/lands/check.mjs'
@@ -174,7 +175,7 @@ const lostOf = (result, ...fine) =>
 for (const gear of [[], ['handheld'], ['cable'], ['umbrella'], all]) {
   const tools = gear.length === 3 ? 'every tool' : (gear[0] ?? 'no tool')
 
-  test(`With ${tools}: from the basket only the lantern leads into the hill`, () => {
+  playtest(`With ${tools}: from the basket only the lantern leads into the hill`, () => {
     const bare = explore(hill(), { from: from(230, 52), gear })
     const upper = bare.nodes.filter((node) => rowOf(node.y) < 44 || node.x < at(185, 0).x)
     assert.deepEqual(upper.filter((node) => !below(node)).map(where), [])
@@ -192,21 +193,24 @@ for (const gear of [[], ['handheld'], ['cable'], ['umbrella'], all]) {
     assert.ok(!lit.nodes.some((node) => rowOf(node.y) > 63 && !below(node)), 'the rope ends')
   })
 
-  test(`With ${tools}: with lamp C off the house leads all round the hill and back to the jetty`, () => {
-    const result = explore(hill({ out: ['lamp-c'] }), { from: from(133, 56), gear })
-    // The nook, the smallest room and the cellar wait for light, the great square for the chimney.
-    for (const room of ['1,1', '1,2', '2,1', '2,2', '2,3', '3,1', '3,2', '4,1', '4,2', '5,2'])
-      assert.ok(roomsOf(result).includes(room), room)
-    // The cliff is a way down only. From the jetty the lantern leads on.
-    assert.deepEqual(
-      lostOf(result, jetty, below, inside, (node) => colOf(node.x) < 42),
-      [],
-    )
-    assert.ok(!result.nodes.some((node) => colOf(node.x) > 129 && rowOf(node.y) > 63 && !below(node)))
-  })
+  playtest(
+    `With ${tools}: with lamp C off the house leads all round the hill and back to the jetty`,
+    () => {
+      const result = explore(hill({ out: ['lamp-c'] }), { from: from(133, 56), gear })
+      // The nook, the smallest room and the cellar wait for light, the great square for the chimney.
+      for (const room of ['1,1', '1,2', '2,1', '2,2', '2,3', '3,1', '3,2', '4,1', '4,2', '5,2'])
+        assert.ok(roomsOf(result).includes(room), room)
+      // The cliff is a way down only. From the jetty the lantern leads on.
+      assert.deepEqual(
+        lostOf(result, jetty, below, inside, (node) => colOf(node.x) < 42),
+        [],
+      )
+      assert.ok(!result.nodes.some((node) => colOf(node.x) > 129 && rowOf(node.y) > 63 && !below(node)))
+    },
+  )
 }
 
-test('From every floor she can start on she gets round the hill', () => {
+playtest('From every floor she can start on she gets round the hill', () => {
   for (const [name, start] of [
     ['the lawn', [45, 54]],
     ['the summit', [104, 22]],
@@ -220,7 +224,7 @@ test('From every floor she can start on she gets round the hill', () => {
   }
 })
 
-test('Out of the cellar there are three ways, and each wants light', () => {
+playtest('Out of the cellar there are three ways, and each wants light', () => {
   const dark = explore(hill(), { from: from(150, 70) })
   assert.ok(!dark.nodes.some((node) => colOf(node.x) < 128 || rowOf(node.y) < 64))
   // The lamp with its chain stands on this side of the door.
@@ -243,7 +247,7 @@ test('Out of the cellar there are three ways, and each wants light', () => {
   assert.ok(nook.nodes.some((node) => where(node) === '150,70'))
 })
 
-test('Lamp A without its coat and a lantern on the pier open the shaft to the gallery', () => {
+playtest('Lamp A without its coat and a lantern on the pier open the shaft to the gallery', () => {
   const lights = { lamps: [[105, 42, 149]], lanterns: [[110, 56]] }
   const up = explore(hill(lights), { from: from(108, 56) })
   assert.ok(up.nodes.some((node) => where(node) === '105,42'))
