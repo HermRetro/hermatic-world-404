@@ -77,12 +77,12 @@ export function search(
   const later = []
   const last = []
 
-  const indexAt = (x, y) => {
-    const c = colOf(x) - col0
+  const inColumn = (c, y) => {
     const r = rowOf(y) - row0
     if (c < 0 || c >= cols || r < 0 || r >= rows) return -1
     return owner[r * cols + c] < 0 ? -1 : r * cols + c
   }
+  const indexAt = (x, y) => inColumn(colOf(x) - col0, y)
   const link = (n) => {
     if (self < 0 || n < 0) return
     links[self].add(n)
@@ -177,12 +177,14 @@ export function search(
   function brush(h) {
     tally.steps++
     const s = h.turned ? -1 : 1
-    for (const up of [1, 18, 33]) {
-      const i = indexAt(h.x, h.y - s * up)
-      if (i >= 0) brushed[i] = 1
-      else if (up === 18) leave(h)
-    }
-    const feet = indexAt(h.x, h.y - s)
+    const c = colOf(h.x) - col0
+    const feet = inColumn(c, h.y - s)
+    const middle = inColumn(c, h.y - s * 18)
+    const head = inColumn(c, h.y - s * 33)
+    if (feet >= 0) brushed[feet] = 1
+    if (middle >= 0) brushed[middle] = 1
+    else leave(h)
+    if (head >= 0) brushed[head] = 1
     return feet < 0 ? -1 : h.turned ? feet + count : feet
   }
   const legs = walker(w, land, {
@@ -336,7 +338,14 @@ export function search(
   function next(list) {
     if (!gap) return list.shift()
     let best = 0
-    for (let n = 1; n < list.length; n++) if (gap(nodes[list[n]]) < gap(nodes[list[best]])) best = n
+    let least = gap(nodes[list[0]])
+    for (let n = 1; n < list.length; n++) {
+      const distance = gap(nodes[list[n]])
+      if (distance < least) {
+        best = n
+        least = distance
+      }
+    }
     return list.splice(best, 1)[0]
   }
 
@@ -375,18 +384,34 @@ export function search(
     const before = nodes.length
     for (const turned of [false, true]) {
       const done = stubborn[+turned]
-      for (const patch of patches(land.sheet, (i) => missing(i, turned, false) && !done[i])) {
+      const left = patches(land.sheet, (i) => missing(i, turned, false) && !done[i])
+      if (!left.length) continue
+      // A leap can reach several patches. Read its squares just once, noting the first in each
+      // patch. A try can find new places to leap from, even for the very next patch.
+      const at = new Array(count)
+      const seats = left.map((patch) => {
+        const list = []
+        for (const i of patch) at[i] = list
+        return list
+      })
+      let read = 0
+      for (const [p, patch] of left.entries()) {
         if (late()) break
         for (const i of patch) done[i] = 1
-        const inside = new Set(patch)
         const tries = patch.length > 2 || patch.some((i) => touched?.(i)) ? patience : 4
-        const seats = []
-        for (const node of nodes) {
-          const within = (n) => inside.has(n % count) && turnedIn(node, n) === turned
-          const near = !node.insisted ? envelope(node).findIndex(within) : -1
-          if (near >= 0) seats.push({ node, near })
+        for (; read < nodes.length; read++) {
+          const node = nodes[read]
+          if (node.insisted) continue
+          const squares = envelope(node)
+          for (let near = 0; near < squares.length; near++) {
+            const n = squares[near]
+            const list = at[n % count]
+            if (list && list.at(-1)?.node !== node && turnedIn(node, n) === turned)
+              list.push({ node, near })
+          }
         }
-        for (const { node } of seats.sort((a, b) => a.near - b.near).slice(0, tries)) {
+        const nearest = seats[p].filter(({ node }) => !node.insisted).sort((a, b) => a.near - b.near)
+        for (const { node } of nearest.slice(0, tries)) {
           if (!patch.some((i) => missing(i, turned, false)) || late()) break
           node.insisted = true
           expand(node.n, leapHard)

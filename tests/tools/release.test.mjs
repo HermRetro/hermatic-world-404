@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { schedule } from '../../tools/ci.mjs'
+import { testFiles } from '../../tools/test-part.mjs'
 import { nextVersion, checkCandidate, platformJobs } from '../../scripts/release/publish.mjs'
 
 test('Release tags advance numerically and never reuse a version', () => {
@@ -26,16 +28,13 @@ test('Publication needs every requested job from the exact main push', () => {
 
 test('Publication waits for exactly the jobs of the workflow', () => {
   const workflow = readFileSync('.github/workflows/checks.yml', 'utf8')
-  const listed = (key) =>
-    [...workflow.matchAll(RegExp(`^ +${key}: \\[(.+)\\]$`, 'gm'))].map(([, names]) => names.split(', '))
-  const [[both], systems] = [listed('part'), listed('os')]
-  assert.deepEqual(systems, [
-    ['ubuntu-latest', 'macos-latest'],
-    ['ubuntu-latest', 'macos-latest'],
-  ])
-  const jobs = [...both, 'desktop'].flatMap((part) => systems[0].map((os) => `${part} (${os})`))
-  for (const [, os, part] of workflow.matchAll(/^ +- \{ os: ([\w-]+), part: ([\w-]+) \}$/gm))
-    jobs.push(`${part} (${os})`)
+  assert.match(workflow, /matrix: \$\{\{ fromJSON\(needs.plan.outputs.matrix\) \}\}/)
+  assert.ok(workflow.includes('name: ${{ matrix.part }} (${{ matrix.os }})'))
+  const desktop = workflow.split('\n  desktop:')[1]
+  const systems = /os: \[(.+)\]/.exec(desktop)[1].split(', ')
+  assert.deepEqual(systems, ['ubuntu-latest', 'macos-latest'])
+  const jobs = schedule(testFiles()).include.map(({ part, os }) => part + ' (' + os + ')')
+  for (const os of systems) jobs.push('desktop (' + os + ')')
   assert.deepEqual(platformJobs.toSorted(), jobs.sort())
 })
 

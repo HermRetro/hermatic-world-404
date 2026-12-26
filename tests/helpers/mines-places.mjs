@@ -25,15 +25,18 @@ export const openly = {
   // The search takes it that she knocks as the mouth does.
   'the nook': [6, 29],
 }
-export const guarded = {
+export const upper = {
   'the Lamp Room': [60, 14, 'leaves, from a middle stone'],
   'the shaft, east': [103, 16, 'leaves, and the rubble'],
   'the Points': [141, 36, 'the cart, behind the rubble'],
   'the east balcony': [117, 36, 'the cart, or the heart'],
+}
+export const lower = {
   'the Drowned Level': [122, 46, 'the cart'],
   'the Canon': [20, 56, 'the twin stone in the hall'],
   'the bell rope': [157, 74, 'the ledger'],
 }
+export const guarded = { ...upper, ...lower }
 // The other branch of the cart, which hangs on what is kept, a chain that is not built yet, and the last cup.
 export const nobody = {
   'the Night Watch': [140, 14],

@@ -1,85 +1,115 @@
-// Runs one part of all the tests, as the jobs on GitHub share them: node tools/test-part.mjs rooms-2
-// Without a name it lists what belongs to which part. `npm test` runs everything at once.
-import { spawnSync } from 'node:child_process'
-import { existsSync, globSync, readFileSync } from 'node:fs'
+// node tools/test-part.mjs lists the parts. Give it a name to run one. npm test runs everything.
+import { globSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { join } from 'node:path'
+import { run } from 'node:test'
+import { spec } from 'node:test/reporters'
 
-// Seconds of processor each long file took. It only decides who goes with whom, so it may be out of date.
+// Seconds per file when GitHub has no measurements yet.
 const weights = JSON.parse(readFileSync(new URL('test-weights.json', import.meta.url), 'utf8'))
-// Pages need the finished build and a browser. Walks go through whole lands with nothing but the rules of the
-// game: no picture, no sound, no browser. One system is enough for them. Everything else is a room, a thing or a
-// tool, and runs on both.
 const kinds = {
   pages: { parts: 1, usual: 20 },
-  rooms: { parts: 3, usual: 5 },
+  rooms: { parts: 4, usual: 5 },
   walks: { parts: 8, usual: 300 },
 }
 const lands = globSync('src/lands/*/index.js').map((path) => path.split(/[\\/]/).at(-2))
 const ofLand = RegExp(`^tests/lands/(${lands.join('|')})(-.+)?\\.test\\.mjs$`)
 const walk = /tools\/lands\/(explore|through)\.mjs/
-const page = /'playwright-core'|\bdist\//
-const imports = /(?:from|import)\s*\(?\s*'(\.[^']+\.m?js)'/g
+const page = /['"]playwright-core['"]|\bdist\//
+const imports = /(?:from|import)\s*\(?\s*['"](\.[^'"]+\.m?js)['"]/g
 
 export const testFiles = () =>
   globSync('tests/**/*.test.mjs')
     .map((path) => path.replaceAll('\\', '/'))
     .sort()
 
-// Most tests get their browser from a tool, and that from another one. The game itself never asks for one.
-const known = new Map()
-function opensPage(path, source) {
-  // Some tests hold an import as a text, which leads nowhere.
-  if (path.startsWith('src/') || (!source && !existsSync(path))) return false
-  if (known.has(path)) return known.get(path)
-  known.set(path, false)
-  source ??= readFileSync(path, 'utf8')
-  const needs =
-    page.test(source) || [...source.matchAll(imports)].some(([, to]) => opensPage(join(path, '..', to)))
-  known.set(path, needs)
-  return needs
+// A test may get its browser or its explorer through a helper. Some tests hold an import
+// as text, which leads nowhere. The game itself never asks for either one.
+function uses(pattern) {
+  const known = new Map()
+  function visit(path, source) {
+    if (known.has(path)) return known.get(path)
+    if (path.startsWith('src/') || (source === undefined && !existsSync(path))) return false
+    known.set(path, false)
+    source ??= readFileSync(path, 'utf8')
+    const needs =
+      pattern.test(source) ||
+      [...source.matchAll(imports)].some(([, to]) => visit(join(path, '..', to).replaceAll('\\', '/')))
+    known.set(path, needs)
+    return needs
+  }
+  return visit
 }
 
-export function kindOf(path, source = readFileSync(path, 'utf8')) {
-  if (ofLand.test(path) && walk.test(source)) return 'walks'
+const opensPage = uses(page)
+const explores = uses(walk)
+export function kindOf(path, source) {
+  if (ofLand.test(path) && explores(path, source)) return 'walks'
   return opensPage(path, source) ? 'pages' : 'rooms'
 }
 
-/** The heaviest file first, each to the part that has least to do. */
-export function share(files, count) {
+/** Deal to the worker that will be free first, spreading equal workers across the jobs. */
+export function share(files, count, workers = 1) {
   const parts = Array.from({ length: count }, () => ({ seconds: 0, files: [] }))
+  const slots = Array.from({ length: count * workers }, (_, i) => ({ part: parts[i % count], end: 0 }))
   for (const file of files.toSorted((a, b) => b.seconds - a.seconds)) {
-    const part = parts.reduce((least, one) => (one.seconds < least.seconds ? one : least))
-    part.seconds += file.seconds
-    part.files.push(file.path)
+    const slot = slots.reduce((first, one) => (one.end < first.end ? one : first))
+    slot.end += file.seconds
+    slot.part.seconds += file.seconds
+    slot.part.files.push(file.path)
   }
   return parts
 }
 
-/** Every part by its name: `{ seconds, files }`. */
-export function testParts(files = testFiles(), kind = kindOf) {
+export function testParts(files = testFiles(), kind = kindOf, { times = {}, workers = 4 } = {}) {
   const parts = {}
+  const groups = Map.groupBy(files, (path) => kind(path))
   for (const [name, { parts: count, usual }] of Object.entries(kinds)) {
-    const own = files
-      .filter((path) => kind(path) === name)
-      .map((path) => ({ path, seconds: weights[path] ?? usual }))
-    share(own, count).forEach((part, n) => (parts[count > 1 ? `${name}-${n + 1}` : name] = part))
+    const own = (groups.get(name) ?? []).map((path) => ({
+      path,
+      seconds: times[path] ?? weights[path] ?? usual,
+    }))
+    share(own, count, workers).forEach(
+      (part, n) => (parts[count > 1 ? `${name}-${n + 1}` : name] = part),
+    )
+    groups.delete(name)
   }
+  if (groups.size) throw Error('Unassigned tests: ' + [...groups.values()].flat().join(', '))
   return parts
+}
+
+// The CLI sorts its file arguments by name. run() starts them in the order we give it.
+// A file's complete event includes starting the process and loading the game, even for short tests.
+export async function check(files, report) {
+  if (!files.length) throw Error('Empty test list')
+  const times = {}
+  const stream = run({ files, concurrency: availableParallelism() })
+  stream.on('test:complete', ({ name, details }) => {
+    if (!files.includes(name)) return
+    times[name] = details.duration_ms / 1000
+    console.log(`${details.passed ? 'Completed' : 'Failed'} ${name} (${times[name].toFixed(1)} s)`)
+  })
+  stream.on('test:summary', ({ success }) => {
+    if (!success) process.exitCode = 1
+  })
+  for await (const line of stream.compose(spec)) process.stdout.write(line)
+  if (process.exitCode) return
+  if (report) {
+    if (Object.keys(times).length !== files.length) throw Error('Missing file timings')
+    writeFileSync(report, JSON.stringify(times))
+  }
 }
 
 if (import.meta.main) {
   const parts = testParts()
   const name = process.argv[2]
-  if (!name)
+  if (!name) {
     for (const [name, { seconds, files }] of Object.entries(parts))
       console.log(
         `${name}: ${files.length} files, about ${Math.round(seconds)} s\n  ${files.join('\n  ')}`,
       )
-  else if (!parts[name]) throw Error('No part ' + name + ', only ' + Object.keys(parts).join(', '))
-  // Without a file node would run every test there is.
-  else if (parts[name].files.length) {
-    const args = ['--test', '--test-concurrency=' + availableParallelism(), ...parts[name].files]
-    process.exitCode = spawnSync(process.execPath, args, { stdio: 'inherit' }).status ?? 1
+  } else {
+    if (!parts[name]) throw Error('No part ' + name + ', only ' + Object.keys(parts).join(', '))
+    await check(parts[name].files)
   }
 }

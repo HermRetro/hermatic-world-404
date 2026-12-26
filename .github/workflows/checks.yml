@@ -6,31 +6,46 @@ on:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: game-checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  # Which test file belongs to which part: node tools/test-part.mjs
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.schedule.outputs.matrix }}
+      full: ${{ steps.schedule.outputs.full }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/game-times.json
+          key: game-times-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: game-times-v1-
+      - id: schedule
+        run: node tools/ci.mjs plan
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+
   test:
+    needs: plan
     name: ${{ matrix.part }} (${{ matrix.os }})
     strategy:
       fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-        part: [pages, rooms-1, rooms-2, rooms-3]
-        # Whole walks through a land come out the same on every system, and they are long.
-        include:
-          - { os: ubuntu-latest, part: walks-1 }
-          - { os: ubuntu-latest, part: walks-2 }
-          - { os: ubuntu-latest, part: walks-3 }
-          - { os: ubuntu-latest, part: walks-4 }
-          - { os: ubuntu-latest, part: walks-5 }
-          - { os: ubuntu-latest, part: walks-6 }
-          - { os: ubuntu-latest, part: walks-7 }
-          - { os: ubuntu-latest, part: walks-8 }
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
-    # The longest walks are one file each and take half an hour or more by themselves.
     timeout-minutes: ${{ startsWith(matrix.part, 'walks') && 120 || 45 }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -39,30 +54,82 @@ jobs:
         run: npx --no-install playwright-core install --with-deps chromium --only-shell
       - if: matrix.part == 'pages'
         run: npm run build
-      - run: node tools/test-part.mjs ${{ matrix.part }}
+      - run: node tools/ci.mjs test
         env:
-          # A walk may take only so many seconds of work. These computers get three times as many.
+          ASSIGNMENT: ${{ toJSON(matrix) }}
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-cache
+          # Keep the same CPU budget for a walk on a busy runner.
           SLOWNESS: 3
+      - if: needs.plan.outputs.full == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: times-${{ matrix.os }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/${{ matrix.os }}-${{ matrix.part }}.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  record:
+    needs: [plan, test]
+    # A browser failure can still leave a complete set of passing game tests.
+    if: ${{ !cancelled() && needs.plan.outputs.full == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: times-*
+          path: ${{ runner.temp }}/times
+          merge-multiple: true
+      - run: node tools/ci.mjs record
+        env:
+          SCHEDULE: ${{ needs.plan.outputs.matrix }}
+      - uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/game-times.json
+          key: game-times-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
   desktop:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
-      - run: rustup target add wasm32-unknown-unknown
       - run: npm ci
       - run: npx --no-install playwright-core install --with-deps chromium --only-shell
+      - id: rust
+        run: echo "version=${ImageOS}-$(rustc -vV | shasum -a 256 | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      # Only the pinned engine is compiled by Rust. Always export and replay this checkout's game.
+      - uses: actions/cache@v6
+        id: engine
+        with:
+          key: player-fast-wasm-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.rust.outputs.version }}-${{ hashFiles('vendor/hermatic-engine-*.tgz') }}
+          path: |
+            node_modules/@hermretro/hermatic-engine/target/release/hermatic-player-fast
+            node_modules/@hermretro/hermatic-engine/target/release/hermatic-player-fast.licenses.txt
+            node_modules/@hermretro/hermatic-engine/target/wasm32-unknown-unknown/release/hermatic_traverse.wasm
+      # Playwright's --with-deps above already updated the package lists.
+      - if: runner.os == 'Linux' && steps.engine.outputs.cache-hit != 'true'
+        run: sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev
+      - if: steps.engine.outputs.cache-hit != 'true'
+        run: |
+          rustup target add wasm32-unknown-unknown
+          node node_modules/@hermretro/hermatic-engine/tools/native/build.mjs wasm
+          node node_modules/@hermretro/hermatic-engine/tools/native/build.mjs fast
       - run: npm run build:portable && npm run check:web -- portable
       - run: npm run build:pwa && npm run check:web -- pwa
       - run: npm run build:webview && npm run check:web -- webview
-      - run: npm run build:wasm && npm run check:web -- wasm
-      - run: npm run test:native
+      - run: node tools/export-web.mjs web --wasm && npm run check:web -- wasm
+      - run: node tools/export-native.mjs && node tools/check-native.mjs

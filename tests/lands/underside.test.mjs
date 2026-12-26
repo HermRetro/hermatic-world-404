@@ -7,13 +7,18 @@ import { load } from '../../tools/lands/read.mjs'
 import { open } from '../helpers/land.mjs'
 import { look } from '../helpers/look.js'
 import { solid } from '../../src/lands/kit/tiles.js'
-
-const [left, top] = underside.at
-const [cols, rows] = [160, 60]
-const x = (col) => left + 16 * col + 8
-const y = (row) => top + 16 * row
-const col = (h) => (h.x - left) / 16
-const row = (h) => (h.y - top) / 16
+import {
+  cols,
+  rows,
+  x,
+  y,
+  col,
+  row,
+  unreached,
+  lostIn,
+  all,
+  seconds,
+} from '../helpers/underside-walk.mjs'
 
 /** Her in the middle of a column with her feet at the upper edge of a row; `turned` she hangs from there. */
 function at(c, r, { turned = false, ...more } = {}) {
@@ -46,49 +51,6 @@ test('Nothing is open at the edge of the land but the well', () => {
 
 // ---- the ways
 
-// Places nobody gets to with nothing in her hands, as the squares she would stand in: left, top, right, bottom.
-// explore.mjs also walks through the false rock before the fire nobody lit: it does not know a wall that is only
-// there for whoever flies. That she stays out is tried with real keys below.
-const shut = {
-  "Ren's shelf and the hill beside it, for whoever comes with a splash": [2, 9, 37, 17],
-  'the floor of the garden, for the same': [103, 0, 118, 4],
-  "the ticket's shelf and its niche, for whoever is light": [118, 22, 126, 28],
-}
-const shutTurned = {
-  'behind the great square': [66, 9, 72, 12],
-  'the garden': [103, 0, 118, 5],
-  "the roof of the lake's dome": [96, 14, 118, 24],
-  'the underside of the pier': [87, 46, 94, 46],
-}
-const within = ([l, t, r, b], c, line) => c >= l && c <= r && line >= t && line <= b
-function unreached({ goal, reached, over, overhead, brushed }) {
-  const names = new Set()
-  const others = []
-  for (const turned of [false, true]) {
-    const [wanted, got, list] = turned ? [over, overhead, shutTurned] : [goal, reached, shut]
-    for (let i = 0; i < wanted.length; i++) {
-      if (!wanted[i] || got[i] || brushed[i]) continue
-      const [c, r] = [i % cols, Math.floor(i / cols)]
-      const name = Object.keys(list).find((one) => within(list[one], c, r))
-      if (name) names.add(name)
-      // In the night water nobody hangs from anything, and a single square is the end of a floor.
-      else if (!(turned && r > 50)) others.push([c, r, turned])
-    }
-  }
-  const lone = ([c, r, t]) =>
-    others.filter(([a, b, s]) => s === t && Math.abs(a - c) < 2 && Math.abs(b - r) < 2).length < 3
-  return {
-    names: [...names].sort(),
-    others: others.filter((one) => !lone(one)).map(([c, r, t]) => c + ',' + r + (t ? ' turned' : '')),
-  }
-}
-const lostIn = ({ lost }) =>
-  lost.map(({ i, turned }) => (i % cols) + ',' + Math.floor(i / cols) + (turned ? ' turned' : ''))
-const all = [...Object.keys(shut), ...Object.keys(shutTurned)].sort()
-
-// There is so much to try here that she needs longer. Stopped too early she has not found the way out everywhere.
-const seconds = 900
-
 test('With nothing in her hands she gets everywhere that is not shut on purpose, and home again', () => {
   const result = explore(underside, { from: [x(19), y(3)], seconds })
   const { names, others } = unreached(result)
@@ -106,13 +68,6 @@ test('With nothing in her hands she gets everywhere that is not shut on purpose,
     'ticket',
   ])
 })
-
-for (const gear of [['handheld'], ['cable'], ['umbrella'], ['handheld', 'cable', 'umbrella']])
-  test('Whoever comes in through the well is caught nowhere with ' + gear.join(', '), () => {
-    const result = explore(underside, { gear, from: [x(19), y(3)], seconds })
-    assert.deepEqual(lostIn(result), [])
-    assert.deepEqual(unreached(result).others, [])
-  })
 
 // ---- with real keys
 

@@ -7,12 +7,8 @@ import { potsOf } from '../../src/lands/unfinished/parts/pot.js'
 import { check, report } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { load } from '../../tools/lands/read.mjs'
+import { at, colOf, rowOf, where, at2, patience } from '../helpers/unfinished-walk.mjs'
 
-// Columns and rows of the land, as in its plan. A row here is that of a floor.
-const at = (col, row) => ({ x: def.at[0] + 16 * col + 8, y: def.at[1] + 16 * row })
-const colOf = (x) => Math.floor((x - def.at[0]) / 16)
-const rowOf = (y) => Math.round((y - def.at[1]) / 16)
-const where = (h) => colOf(h.x) + ',' + rowOf(h.y)
 // What is only written or drawn on a wall need not be reached, nor what has no name and only says where it stands: a mug,
 // a lamp under the ceiling, something small to touch. Nothing can wait for it.
 const picture = ({ kind, name }) =>
@@ -68,8 +64,6 @@ const behindInk = [
   // Up under the batten and on the great sheet, where she comes over the cliff or by gliding.
   ...['dolls-high', 'moths', 'litter', 'pinwheel', 'mobile-birds', 'mobile-fish'],
 ]
-// On a full computer it takes long, and whoever is stopped on the way seems to be lost.
-const patience = 900
 const never = ['big', 'loft', 'pot-3', 'pot-4']
 
 test('Without ink she walks from the Edge to the last line and back, and is caught nowhere', () => {
@@ -85,10 +79,6 @@ test('Without ink she walks from the Edge to the last line and back, and is caug
     [],
   )
 })
-function at2(col, row) {
-  const { x, y } = at(col, row)
-  return [x, y]
-}
 
 test('Who glides in above comes to everything as well, and the plane is there for the way back', () => {
   for (const gear of [[], ['umbrella'], ['cable'], ['handheld'], ['umbrella', 'cable', 'handheld']]) {
@@ -103,33 +93,6 @@ test('Who glides in above comes to everything as well, and the plane is there fo
       [],
       String(gear),
     )
-  }
-})
-
-// What is real, and from where she goes on her way home to the roller.
-const states = [
-  ['a tower and the zip', ['tower-a<tower-a'], [105, 18]],
-  ['the other tower', ['tower-b<tower-b'], [116, 13]],
-  ['both towers and the loft', ['tower-a<tower-a', 'tower-b<tower-a'], [111, 17]],
-  ['the bookcase', ['bookcase<bookcase'], [110, 46]],
-  ['the cellar', ['manhole<manhole'], [168, 48]],
-  ['the nest', ['cupboard<cupboard', 'hatch<cupboard'], [130, 57]],
-  ['the house', ['house<house'], [194, 24]],
-  ['cliff and tree', ['stair<stair', 'tree<tree'], [50, 26]],
-  ['the ruler', ['tower-b<tower-b', 'kitchen-steps<kitchen-steps'], [126, 8]],
-]
-test('Whatever has ink, she comes back to the roller from wherever that led her', () => {
-  for (const [name, fills, [col, row]] of states) {
-    const { lost, reached } = explore(
-      { ...def, fresh: { ...def.fresh, fills } },
-      { from: at2(col, row), seconds: patience },
-    )
-    assert.deepEqual(
-      lost.map((one) => where(one)),
-      [],
-      name,
-    )
-    assert.ok(reached[53 * 240 + 43], name + ': the roller')
   }
 })
 

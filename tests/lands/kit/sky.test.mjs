@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { advance, newGame } from '../../../src/game/index.js'
-import { forecastAt, setTime } from '../../../src/nature/simulation.js'
+import { advanceWorld, forecastAt, setTime } from '../../../src/nature/simulation.js'
 import { lands } from '../../../src/stream/rules.js'
 import { open } from '../../helpers/land.mjs'
 import bench, { bank, drain } from '../benches/sky.js'
@@ -14,14 +14,28 @@ const at = (col, more = {}) => open(bench, { x: x(col), y: ground - 40, ...more 
 const put = ({ g, land }, col) => lands().visit(g, { land: land.id, x: x(col), y: ground - 40 })
 const apart = (a, b) => Math.abs(((a - b + 36) % 24) - 12)
 
-test('Every start is half past five and clear, and a day takes half an hour', () => {
+test('She starts at half past five in clear weather and hears the hour on the road', () => {
   const { w, g } = open('road', { x: 41, y: 200 })
   assert.ok(apart(w.hour(), 17.5) < 0.01)
   assert.equal(w.weather(), 'clear')
+  w.sky.setHour(17.99)
+  const heard = []
+  for (let i = 0; i < second; i++) {
+    advance(g, {})
+    if (w.sky.struck !== null) heard.push(w.sky.struck)
+  }
+  assert.deepEqual(heard, [18])
+  assert.ok(apart(w.hour(), 17.99 + 24 / 1800) < 0.0001)
+})
+
+test('A whole day of weather and all twenty-four hours pass in half an hour', () => {
+  const { w, g } = open('road', { x: 41, y: 200 })
   const heard = []
   const kinds = new Set()
+  // Keep the same ticks and the same order as advance(), without moving everything on the road.
   for (let i = 0; i < 1800 * second; i++) {
-    advance(g, {})
+    advanceWorld(g)
+    w.sky.step(1 / second)
     if (w.sky.struck !== null) heard.push(w.sky.struck)
     if (i % 600 === 0) kinds.add(w.weather())
   }

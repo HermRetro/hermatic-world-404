@@ -4,55 +4,8 @@ import burrows from '../../src/lands/burrows/index.js'
 import { check } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { open } from '../helpers/land.mjs'
-
-const x = (col) => burrows.at[0] + 16 * col + 8
-const y = (floor) => burrows.at[1] + 16 * floor
-const at = (col, floor, more = {}) => open('burrows', { x: x(col), y: y(floor) - 2, ...more })
-const col = (h) => (h.x - burrows.at[0]) / 16
-const row = (h) => (h.y - burrows.at[1]) / 16
-
-// Every place that somebody has to open first, as the squares she would stand in: left, top, right, bottom.
-const shut = {
-  "Hare's Door, behind the stout rabbit or up the chute": [1, 10, 39, 14],
-  'the shaft and the gallery under Mole End, behind the bar of the hatch or up with the foreman': [
-    135, 16, 152, 27,
-  ],
-  'the deep store, behind the drawers': [1, 30, 4, 31],
-  'the museum, behind the bar': [1, 43, 35, 53],
-  'the back rooms and the archive': [2, 65, 37, 69],
-  'the larder, behind the root gate': [42, 66, 54, 67],
-  'the shelf over the basin, until there is water': [64, 67, 69, 67],
-  'the room behind the moths': [116, 48, 121, 48],
-  'the ledge to the flap, up the shy caps': [151, 37, 158, 44],
-  'the pantry, behind a wall today': [121, 63, 130, 64],
-  'the chair over the shaft, for the umbrella': [151, 69, 157, 69],
-  'the squashed root': [4, 74, 9, 75],
-  'the laundry crack': [159, 91, 159, 91],
-}
-// The ends of his chest lie on the rock there, and she stands on him.
-const under = ['35,89', '43,89']
-const within = ([l, t, r, b], c, line) => c >= l && c <= r && line >= t && line <= b
-/** Which of the shut places nobody got to, and what else was not reached. */
-function unreached({ goal, reached, brushed }) {
-  const names = new Set()
-  const others = []
-  for (let i = 0; i < goal.length; i++) {
-    const [c, r] = [i % 160, Math.floor(i / 160)]
-    // The last row is the fall under the boards: there the land below has her already.
-    if (!goal[i] || reached[i] || brushed[i] || r === 99) continue
-    const name = Object.keys(shut).find((one) => within(shut[one], c, r))
-    if (name) names.add(name)
-    else if (!under.includes(c + ',' + r)) others.push(c + ',' + r)
-  }
-  return { names: [...names], others }
-}
-// Under the boards of the drop begins the land below. Where the tub hangs once it is up there is nothing without
-// it, and she stands on the floor of the works again.
-const tub = 27 * 160 + 135
-const fallen = (lost) => lost.map(({ i }) => i).filter((i) => Math.floor(i / 160) < 92 && i !== tub)
-
-// She has a good deal to try here. If the time ran out, a room that was not reached would mean nothing.
-const seconds = 900
+import { at, x, y, col, row } from '../helpers/burrows.mjs'
+import { shut, within, unreached, fallen, seconds } from '../helpers/burrows-walk.mjs'
 
 test('With nothing in her hands she gets everywhere that is not shut on purpose, and out again', () => {
   const result = explore(burrows, { seconds })
@@ -60,15 +13,6 @@ test('With nothing in her hands she gets everywhere that is not shut on purpose,
   assert.deepEqual(others, [])
   assert.deepEqual(names.sort(), Object.keys(shut).sort())
   assert.deepEqual(fallen(result.lost), [])
-})
-
-test('Whichever way she comes in, she is never caught', () => {
-  // The other doors lie on her ways from the fire: the test before this one began or passed there.
-  const doors = { crack: [158, 92], hare: [16, 14] }
-  for (const [name, [c, floor]] of Object.entries(doors)) {
-    const { lost } = explore(burrows, { from: [x(c), y(floor) - 8], seconds })
-    assert.deepEqual(fallen(lost), [], name)
-  }
 })
 
 // Everything but the water and the two things that need a tool or a hand from the old page.
@@ -96,17 +40,6 @@ test('With every puzzle solved only what needs water, a tool, the glass or the c
     (i) => !hollows.some((one) => within(one, i % 160, Math.floor(i / 160))),
   )
   assert.deepEqual(caught, [])
-})
-
-test('No tool gets her past anything that is shut, or into a trap', () => {
-  for (const gear of [['umbrella'], ['cable']]) {
-    const result = explore(burrows, { gear, seconds })
-    assert.deepEqual(unreached(result).others, [])
-    assert.deepEqual(fallen(result.lost), [])
-    const { names } = unreached(result)
-    assert.ok(names.includes('the museum, behind the bar'))
-    assert.ok(names.includes('the deep store, behind the drawers'))
-  }
 })
 
 test('Where the tub hangs when it is up she falls back to the floor of the works, and walks away', () => {
