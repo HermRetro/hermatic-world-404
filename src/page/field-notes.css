@@ -18,6 +18,7 @@
 }
 #journal.noting:not(.reading) {
   width: min(94cqw, 148cqh, 1120px);
+  max-width: none;
   height: min(91cqh, 734px);
   padding: clamp(8px, 2cqh, 18px);
   background: #101730;
@@ -36,6 +37,7 @@
   --paper: #ffe7b4;
   --ink: #30273c;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
   min-height: 0;

@@ -156,7 +156,10 @@ test('A full book written on one stone still leaves every pin within reach', asy
     y: 225,
   }))
   const { page, use } = await start(t, true, { entries })
+  // With a wide system font, changing from 80 / 80 to 1 / 80 used to resize the map.
+  await page.addStyleTag({ content: '#notebook { font-family: "DejaVu Sans", monospace }' })
   await use('#field')
+  assert.ok(await page.locator('#journal').evaluate((book) => book.scrollWidth <= book.clientWidth))
   const points = await pinHeads(page)
   assert.equal(points.length, pages)
   assert.ok(points.every((pin) => pin.reachable))
@@ -164,6 +167,7 @@ test('A full book written on one stone still leaves every pin within reach', asy
   for (const i of [0, 31, 1, pages - 1]) {
     await page.touchscreen.tap(points[i].x, points[i].y)
     assert.equal(await page.locator('#observation').textContent(), entries[i].words)
+    assert.deepEqual(await pinHeads(page), points)
   }
 })
 
