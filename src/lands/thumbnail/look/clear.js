@@ -2,6 +2,7 @@ import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
 import { drift, plain, speck, tint } from '../../kit/paint/raster.js'
 import { cloudTall, clouds, cloudWide, discAt, drifting, footOf, lineOf, treeAt } from './scene.js'
+import { mapViews } from '../../kit/map-view.js'
 import { pieceOf, side } from './pieces.js'
 import { airAt, mix } from './tones.js'
 
@@ -328,12 +329,14 @@ export function clear(s, rows, hour, layer, fine = 1, sail = 0) {
     const [u, v] = spot.split(',').map(Number)
     ctx.drawImage(pieceOf(name, u, v, at, tone, fine), u * side, v * side)
   }
-  spare = 1
+  // A paused map has no later frames to finish recoloring the drawings.
+  const still = import.meta.env?.DEV && mapViews.has(s.w)
+  spare = still ? Infinity : 1
   if (layer === 'sky') {
     for (const [n, cloud] of clouds.entries())
       drifting(cloud, s.t, s.left, s.right, (x) =>
         ctx.drawImage(
-          kept(n, at, () => cloudOf(cloud.puff, air)),
+          kept(n, still ? hour : at, () => cloudOf(cloud.puff, air)),
           x,
           foot - cloud.up,
         ),

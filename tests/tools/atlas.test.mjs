@@ -276,14 +276,29 @@ playtest(
   async (t) => {
     const desk = await model.open()
     t.after(() => desk.close())
-    const shot = async (item, draft) =>
+    const shot = async (item, draft, hour = 12) =>
       desk.page.evaluate(
-        async ([frame, draft]) => {
-          const canvas = await window.studio.draw(frame, 12, draft)
+        async ([frame, draft, hour]) => {
+          const canvas = await window.studio.draw(frame, hour, draft)
           return [canvas.width, canvas.height, canvas.toDataURL()]
         },
-        [model.frame(item), draft],
+        [model.frame(item), draft, hour],
       )
+    // The hill has two versions of the house. A paused jump must not reuse
+    // the paint of a nearer or more distant building from the last frame.
+    const jetty = find('thumbnail/5,0')
+    const first = (await shot(jetty))[2]
+    for (let col = 0; col < 5; col++) await shot(find('thumbnail/' + col + ',0'))
+    assert.ok((await shot(jetty))[2] === first, 'Jetty colors depend on camera order')
+    // Clouds can change color within one twenty-minute backdrop interval.
+    const clouds = find('thumbnail/5,2')
+    await shot(clouds, undefined, 20.78)
+    const dusk = (await shot(clouds, undefined, 20.6))[2]
+    await shot(clouds)
+    assert.ok(
+      (await shot(clouds, undefined, 20.6))[2] === dusk,
+      'Cloud colors depend on the previous hour',
+    )
     const room = find('waterworks/4,2')
     const commit = (draft) => desk.page.evaluate((data) => window.studio.commit(data), draft)
     const point = find('main:2')
