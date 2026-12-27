@@ -33,6 +33,24 @@ if (area) {
     x: ground.left ?? 0,
     y: ground.top ?? 0,
   })
+  test('Picked terrain uses the complete collision contour and each climbing line has its own space', () => {
+    for (const site of routes.districts.values()) {
+      const floor = area.objects.find((o) => o.id === 'walk/' + site.id + '/floor')
+      assert.deepEqual(floor.hitLine, site.floor.points)
+      assert.deepEqual(floor.profile, site.heights.slice(1, -1))
+      assert.equal(floor.scope, 'walk/' + site.id)
+    }
+    for (const route of routes.ascents ?? []) {
+      const id = 'walk/' + route.bottom.site.id + '/climb'
+      const line = area.objects.find((o) => o.id === id + '/line')
+      assert.equal(line.scope, id)
+      assert.deepEqual(line.hitLine, [
+        [route.bottom.x, route.bottom.y],
+        [route.bottom.x, route.cap.top],
+      ])
+    }
+  })
+
   test('Every road and climbing surface round-trips through JSON with its object identity', () => {
     const { names } = references(routes)
     for (const path of routes.roads)

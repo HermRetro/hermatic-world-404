@@ -13,7 +13,11 @@ function patchAt(item, pixel, view) {
   }
   if (item.kind === 'point' && pixel) return { y }
   const site = routes?.districts.get(view.frame.walk)
-  if (site?.heights && item.id === view.id && !item.id.includes('/trail-')) {
+  if (
+    site?.heights &&
+    (item.kind === 'terrain' || item.id === view.id) &&
+    !item.id.includes('/trail-')
+  ) {
     const i = Math.max(1, Math.min(site.heights.length - 2, Math.round((x - site.left) / 160)))
     const delta = pixel ? y - site.floor.surface(x) : 0
     return { heights: [[i, Math.round(site.heights[i] + delta)]] }

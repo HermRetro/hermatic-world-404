@@ -7,7 +7,15 @@ import { climbViews, platforms } from './walk-views.mjs'
 
 // The fast Studio layout and both Atlas indexes must preserve the camera
 // space, even when the path below shares the same world coordinates.
-export const walkFrame = ({ walk, ascent, x, y, group }) => ({ walk, ascent, x, y, group })
+export const walkFrame = ({ walk, ascent, x, y, group }) => ({
+  walk,
+  ascent,
+  x,
+  y,
+  group,
+  width: 640,
+  height: 320,
+})
 
 // The walking map has its own coordinate space. Rows can overlap in both
 // axes, so the district is always part of the address.
@@ -62,7 +70,22 @@ export async function walkArea({ root, track }) {
       }
     }
     const name = 'Walk ' + site.name
-    centers.push(view('', name, site.floor, (site.left + site.right) / 2))
+    const home = view('', name, site.floor, (site.left + site.right) / 2)
+    centers.push(home)
+    // Keep collision vertices as data so a pixel near either end still
+    // resolves to the district's editable floor.
+    objects.push({
+      ...base,
+      id: id + '/floor',
+      kind: 'terrain',
+      name: site.name + ' floor',
+      links: [id],
+      hitLine: site.floor.points,
+      origin: home.origin,
+      profile: home.profile,
+      x: home.x,
+      y: home.y + 64,
+    })
     edges.push(
       view('/west', name + ' west', site.floor, site.left + 320),
       view('/east', name + ' east', site.floor, site.right - 320),

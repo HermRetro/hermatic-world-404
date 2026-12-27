@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { trackSources, walkPoint, inspectWalk, testWalk } from './walking-atlas.mjs'
 import { lands } from '../../src/lands/places.js'
-import { leftOf, topOf, tall, wide } from '../../src/lands/kit/tiles.js'
+import { leftOf, topOf, tall, wide, size } from '../../src/lands/kit/tiles.js'
 import { loadAll, plansOf } from '../lands/read.mjs'
 import { open } from '../lands/world.mjs'
 import { wiresOf } from '../lands/specs.mjs'
@@ -39,6 +39,7 @@ function country(loaded) {
           y: top + 160,
           bounds: { left, top, right: left + 640, bottom: top + 320 },
           hasGrid: true,
+          tile: [size, size],
           plan,
           dx,
           dy,
@@ -126,6 +127,7 @@ export async function atlas(host) {
     frame(item) {
       if (item.walk) return walkFrame(item)
       const { group, x, y, zone, place, floor, panorama, local } = item
+      if (!zone && !floor) return { group, x, y, width: 640, height: 320 }
       return { group, x, y, zone, place, floor, panorama, local }
     },
     point(area, item, x, y) {

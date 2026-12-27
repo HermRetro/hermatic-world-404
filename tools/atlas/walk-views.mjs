@@ -14,6 +14,7 @@ export function platforms(site, base) {
       kind,
       name,
       links: ['walk/' + site.id],
+      hitLine: surface.points,
       ...middle(surface),
     })
   for (const [i, shelf] of (site.shelves ?? []).entries())
@@ -37,6 +38,19 @@ export function climbViews(routes, source) {
     const base = { walk: bottom.site.id, ascent: route.name, scope: id, source }
     const address = (stop) => 'walk/' + stop.site.id + '/stop-' + (stop.site.stops.indexOf(stop) + 1)
     const links = [address(bottom), address(top)]
+    objects.push({
+      ...base,
+      id: id + '/line',
+      kind: 'climb',
+      name: route.name + ' line',
+      x: bottom.x,
+      y: Math.round((bottom.y + route.cap.top) / 2),
+      links,
+      hitLine: [
+        [bottom.x, bottom.y],
+        [bottom.x, route.cap.top],
+      ],
+    })
     const view = (suffix, caption, x, y) => {
       x = Math.round(x)
       y = Math.round(y)
@@ -68,6 +82,7 @@ export function climbViews(routes, source) {
         ...base,
         ...middle(surface),
         kind: 'perch',
+        hitLine: surface.points,
         links: [id, ...(surface === lookout.resting ? [id + '/lookout'] : [])],
         id: id + '/ledge-' + (j + 1),
         name: route.name + ' ledge ' + (j + 1),
