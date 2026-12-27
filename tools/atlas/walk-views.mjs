@@ -63,7 +63,7 @@ export function platforms(site, base, ceilingSource) {
 
 // A climb connects two roads whose world coordinates overlap. Give the
 // shaft its own camera space, expressed in the lower road's coordinates.
-export function climbViews(routes, source) {
+export function climbViews(routes, origin) {
   const views = [],
     objects = []
   if (!routes.ascents?.length) return { views, objects }
@@ -71,22 +71,24 @@ export function climbViews(routes, source) {
   for (const [i, route] of routes.ascents.entries()) {
     const id = ascentId(route)
     const { bottom, top, lookout } = route
+    const source = origin('ascent', route.name)
     const base = { walk: bottom.site.id, ascent: route.name, scope: id, source }
     const address = (stop) => 'walk/' + stop.site.id + '/stop-' + (stop.site.stops.indexOf(stop) + 1)
     const links = [address(bottom), address(top)]
-    objects.push({
-      ...base,
-      id: id + '/line',
-      kind: 'climb',
-      name: route.name + ' line',
-      x: bottom.x,
-      y: Math.round((bottom.y + route.cap.top) / 2),
-      links,
-      hitLine: [
-        [bottom.x, bottom.y],
-        [bottom.x, route.cap.top],
-      ],
-    })
+    if (route.line)
+      objects.push({
+        ...base,
+        id: id + '/line',
+        kind: 'climb',
+        name: route.name + ' line',
+        x: bottom.x,
+        y: Math.round((bottom.y + route.cap.top) / 2),
+        links,
+        hitLine: [
+          [bottom.x, bottom.y],
+          [bottom.x, route.cap.top],
+        ],
+      })
     const view = (suffix, caption, x, y) => {
       x = Math.round(x)
       y = Math.round(y)
@@ -113,6 +115,16 @@ export function climbViews(routes, source) {
       )
     const point = middle(lookout)
     view('/lookout', 'lookout', point.x, point.y)
+    if (!route.line)
+      objects.push({
+        ...base,
+        ...point,
+        id: id + '/overlook',
+        name: route.name + ' overlook',
+        kind: 'lookout',
+        hitLine: lookout.points,
+        links: [id, id + '/lookout'],
+      })
     for (const [j, surface] of route.ledges.entries())
       objects.push({
         ...base,

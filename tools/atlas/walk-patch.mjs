@@ -1,29 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseAst } from 'vite'
-
-function profiles(code) {
-  const table = new Map()
-  for (const statement of parseAst(code).body) {
-    const road = statement.expression
-    if (road?.callee?.name !== 'road') continue
-    for (const district of road.arguments.slice(2)) {
-      if (district.callee?.name !== 'district') continue
-      const [id, , profile] = district.arguments
-      if (id?.type !== 'Literal' || typeof id.value !== 'string' || profile?.type !== 'ArrayExpression')
-        continue
-      // Restrict replacements to literal lists or literal pairs. Never
-      // overwrite a calculated coordinate, a spread or a shared constant.
-      const integer = (node) => node && /^-?\d+$/.test(code.slice(node.start, node.end))
-      const pair = (node) =>
-        node?.type === 'ArrayExpression' && node.elements.length === 2 && node.elements.every(integer)
-      if (!profile.elements.length || !(profile.elements.every(integer) || profile.elements.every(pair)))
-        continue
-      table.set(id.value, profile)
-    }
-  }
-  return table
-}
+import { profiles } from './walk-source.mjs'
 
 // In a preview iframe the original route constructor still computes passes,
 // contour slopes, decks, stops and the renderer's geometry. The shipping

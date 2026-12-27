@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url'
 import { checkpoint, references, restore } from '../../tools/atlas/walk-state.mjs'
 import { walkSession } from '../../tools/atlas/walk-session.mjs'
 import { walkArea, walkFrame } from '../../tools/atlas/walk.mjs'
-import { testWalk } from '../../tools/atlas/walking-atlas.mjs'
+import { inspectWalk, testWalk } from '../../tools/atlas/walking-atlas.mjs'
+import { origins } from '../../tools/atlas/walk-source.mjs'
 import { controlPoints, heightAt, terrainProfile } from '../../tools/atlas/walk-profile.mjs'
 import { changeWalk } from '../../tools/atlas/walk-patch.mjs'
 
@@ -57,6 +58,27 @@ test('A returning cable handle refers to its route without embedding the distric
   assert.equal(restore(routes, saved).reel, undefined)
 })
 
+test('Multiline route names point to their declarations, including duplicates on other roads', () => {
+  const source = 'src/explore/routes.js'
+  const origin = origins(
+    [
+      'road(-1, 2, district("bay", "Bay", [2,3]))',
+      '// walk("bay", "Pier", 7)',
+      'walk("river", "Pier", 5)',
+      'walk(',
+      '  "bay",',
+      '  "Pier", 10)',
+      'ascent("haul", "Cliff")',
+    ].join('\n'),
+    source,
+  )
+  assert.equal(origin('district', 'bay'), source + ':1')
+  assert.equal(origin('walk', 'river', 'Pier'), source + ':3')
+  assert.equal(origin('walk', 'bay', 'Pier'), source + ':4')
+  assert.equal(origin('ascent', 'Cliff'), source + ':7')
+  assert.equal(origin('walk', 'bay', 'Grove'), source)
+})
+
 test('Editing a height preserves irregular distances, seam elevations and the original spacing', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'walking-profile-'))
   const src = join(dir, 'src')
@@ -82,6 +104,12 @@ test('Editing a height preserves irregular distances, seam elevations and the or
     floor: { surface: () => -290 },
   }
   const target = { walk: 'cape', ...terrainProfile(site) }
+  assert.deepEqual(target.adjusted, [
+    [1, -290],
+    [2, -290],
+  ])
+  assert.deepEqual(heightAt(site, -329, -292), { heights: [[1, -307]] })
+  assert.ok(inspectWalk({ objects: [] }, target).some((line) => line.includes('1:-290 2:-290')))
   const edit = (heights) => changeWalk(host, target, { heights })
   writeFileSync(path, curved)
   const draft = edit([
@@ -138,7 +166,7 @@ if (area) {
     x: ground.left ?? 0,
     y: ground.top ?? 0,
   })
-  test('Picked terrain uses the complete collision contour and each climbing line has its own space', () => {
+  test('Picked terrain follows collision contours and only marks real climbing lines', () => {
     for (const site of routes.districts.values()) {
       const floor = area.objects.find((o) => o.id === 'walk/' + site.id + '/floor')
       assert.deepEqual(floor.hitLine, site.floor.points)
@@ -151,7 +179,11 @@ if (area) {
         if (!i || i === points.length - 1) continue
         const x = site.left + offset
         const y = site.floor.surface(x)
-        if (site.profile) assert.equal(y, height)
+        if (site.profile) {
+          assert.deepEqual(floor.knots[i], [offset, height])
+          const actual = floor.adjusted?.find(([index]) => index === i)?.[1] ?? height
+          assert.equal(actual, Math.round(y * 100) / 100)
+        }
         assert.deepEqual(heightAt(site, x, y - 2), { heights: [[i, height - 2]] })
       }
       assert.equal(floor.scope, 'walk/' + site.id)
@@ -159,6 +191,20 @@ if (area) {
     for (const route of routes.ascents ?? []) {
       const id = 'walk/' + route.bottom.site.id + '/climb'
       const line = area.objects.find((o) => o.id === id + '/line')
+      if (!route.line) {
+        assert.equal(line, undefined)
+        const overlook = area.objects.find((o) => o.id === id + '/overlook')
+        assert.deepEqual(overlook.hitLine, route.lookout.points)
+        assert.ok(walkSession(routes, walk, overlook, overlook).game.hero.ground === route.lookout)
+        for (const [index, ledge] of route.ledges.entries()) {
+          const item = area.objects.find((o) => o.id === id + '/ledge-' + (index + 1))
+          assert.equal(item.scope, id)
+          assert.deepEqual(item.hitLine, ledge.points)
+          const session = walkSession(routes, walk, item, item)
+          assert.ok(session.game.hero.ground === ledge, item.id)
+        }
+        continue
+      }
       assert.equal(line.scope, id)
       assert.deepEqual(line.hitLine, [
         [route.bottom.x, route.bottom.y],
@@ -191,7 +237,8 @@ if (area) {
       for (const ground of path.geometry) assert.ok(names.has(ground), ground.id)
     const session = walk.wander()
     for (const route of routes.ascents ?? []) {
-      for (const ground of [...route.geometry, route.line]) assert.ok(names.has(ground), ground.id)
+      for (const ground of route.geometry) assert.ok(names.has(ground), ground.id)
+      if (route.line) assert.ok(names.has(route.line))
     }
     for (const ground of names.keys()) {
       if (!ground.site) continue
@@ -238,26 +285,61 @@ if (area) {
     }
   })
 
-  test('Rise, descend and resume on every climbing line, including stops in midair', () => {
-    for (const route of routes.ascents ?? []) {
-      for (const up of [true, false]) {
-        const start = up ? route.bottom : route.top
-        const session = walkSession(routes, walk, start, { walk: start.site.id })
-        assert.equal(walk.contact(session.game)?.climb?.name, route.name)
-        const hold = () => session.step({ up, down: !up })
-        for (let i = 0; i < 200; i++) hold()
-        assert.equal(session.game.climb?.name, route.name)
-        const saved = copy(session.save())
-        for (let i = 0; i < 90; i++) hold()
-        session.load(saved)
-        for (let i = 0; i < 60; i++) session.step({})
-        assert.equal(session.location().y, saved.hero.y)
-        for (let i = 0; i < 2500 && session.game.climb; i++) hold()
-        assert.equal(session.game.climb, null)
-        assert.equal(session.game.site.id, start.to.site.id)
+  const ascents = routes.ascents ?? []
+  const lines = ascents.filter((route) => route.line)
+  if (lines.length)
+    test('Rise, descend and resume on every climbing line, including stops in midair', () => {
+      for (const route of lines) {
+        for (const up of [true, false]) {
+          const start = up ? route.bottom : route.top
+          const session = walkSession(routes, walk, start, { walk: start.site.id })
+          assert.equal(walk.contact(session.game)?.climb?.name, route.name)
+          const hold = () => session.step({ up, down: !up })
+          for (let i = 0; i < 200; i++) hold()
+          assert.equal(session.game.climb?.name, route.name)
+          const saved = copy(session.save())
+          for (let i = 0; i < 90; i++) hold()
+          session.load(saved)
+          for (let i = 0; i < 60; i++) session.step({})
+          assert.equal(session.location().y, saved.hero.y)
+          for (let i = 0; i < 2500 && session.game.climb; i++) hold()
+          assert.equal(session.game.climb, null)
+          assert.equal(session.game.site.id, start.to.site.id)
+        }
       }
-    }
-  })
+    })
+
+  for (const route of ascents.filter((r) => !r.line)) {
+    test(route.name + ' jumps, restores in midair and drops back to the lower road', () => {
+      const { bottom, top, ledges, cap } = route
+      const session = walkSession(routes, walk, bottom, { walk: bottom.site.id })
+      assert.equal(session.prompt().text, 'Space · ' + bottom.name)
+      for (const target of [...ledges, cap]) {
+        const x = target === cap || target.wide ? bottom.x : (target.left + target.right) / 2
+        for (let t = 0; t < 120; t++) {
+          const delta = x - session.game.hero.x
+          session.step({ jump: !t, held: true, right: delta > 3, left: delta < -3 })
+          if (t === 20) {
+            const state = copy(session.save())
+            assert.equal(state.hero.ground, null)
+            session.load(state)
+            assert.deepEqual(copy(session.save()), state)
+          }
+          if (session.game.hero.ground) break
+        }
+        assert.ok(session.game.hero.ground === (target === cap ? top.ground : target), target.rest)
+        if (target.wide) assert.equal(session.prompt().text, 'S · ' + route.name)
+      }
+      assert.equal(session.location().at, 'walk/' + top.site.id)
+      assert.equal(session.prompt().text, 'S · ' + top.name)
+      session.step({ down: true })
+      assert.ok(session.game.climb === route)
+      for (let t = 0; t < 2000 && session.game.climb; t++)
+        session.step({ down: !!session.game.hero.ground })
+      assert.equal(session.location().at, 'walk/' + bottom.site.id)
+      assert.ok(session.game.hero.ground === bottom.ground)
+    })
+  }
 
   if (walk.onCeiling)
     test('Ceiling cameras start on the inverted path and resume a fall back to the ceiling', async () => {

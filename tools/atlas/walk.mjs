@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { origins } from './walk-source.mjs'
 import { terrainProfile } from './walk-profile.mjs'
 import { ascentId } from './walk-session.mjs'
 import { climbViews, platforms } from './walk-views.mjs'
@@ -48,13 +49,7 @@ export async function walkArea({ root, track }) {
   url.searchParams.set('atlas', createHash('sha256').update(code).digest('hex'))
   const routes = await import(url)
   const { districts } = routes
-  const lines = code.split('\n')
-  function origin(call, id, trail) {
-    const at = lines.findIndex(
-      (line) => line.includes(call + "('" + id + "'") && (!trail || line.includes("'" + trail + "'")),
-    )
-    return at < 0 ? source : source + ':' + (at + 1)
-  }
+  const origin = origins(code, source)
 
   const centers = [],
     edges = [],
@@ -135,7 +130,7 @@ export async function walkArea({ root, track }) {
       })
     }
   }
-  const climbs = climbViews(routes, source)
+  const climbs = climbViews(routes, origin)
   return {
     id: 'walk',
     name: 'Walk',

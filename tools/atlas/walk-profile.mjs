@@ -12,10 +12,21 @@ export function controlPoints(site) {
 export function terrainProfile(site) {
   const points = controlPoints(site)
   if (!points || points.length < 3) return
+  // Station landings can flatten the constructed surface after the author
+  // supplies the heights. Keep source values intact for edits and undo.
+  const adjusted = []
+  if (site.profile) {
+    for (let i = 1; i < points.length - 1; i++) {
+      const [x, y] = points[i]
+      const floor = Math.round(site.floor.surface(site.left + x) * 100) / 100
+      if (floor !== y) adjusted.push([i, floor])
+    }
+  }
   return {
     origin: site.left,
     profile: points.slice(1, -1).map(([, y]) => y),
     ...(site.profile && { knots: points }),
+    ...(adjusted.length && { adjusted }),
   }
 }
 

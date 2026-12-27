@@ -17,14 +17,14 @@ export function ascentAt(routes, frame) {
 function findClimb(route, camera) {
   const { x, y } = camera
   const site = route.bottom.site
-  if (Math.abs(x - route.bottom.x) <= 24)
+  if (route.line && Math.abs(x - route.bottom.x) <= 24)
     return {
       site,
       x,
       y: limit(route.cap.top + 1, y, route.bottom.y - 1),
       ground: route.line,
     }
-  // Off the line, choose a real ledge on the same face of the climb.
+  // In a jumping route even the center of the shaft needs a real foothold.
   let best,
     distance = Infinity
   for (const ground of [...route.ledges, route.lookout]) {
@@ -117,6 +117,10 @@ export function walkSession(routes, walking, camera, frame, settings = {}, trave
       return { at, x: game.hero.x, y: game.hero.y }
     },
     prompt() {
+      if (walking.prompt) {
+        const cue = walking.prompt(game)
+        return { text: cue ? cue.key + ' · ' + cue.name : '' }
+      }
       const stop = walking.contact(game)
       return { text: stop ? 'E · ' + stop.name : '' }
     },

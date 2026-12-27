@@ -53,6 +53,8 @@ export function inspectWalk(area, item) {
         entries +
         ' · patch {heights:[[index,value]]}',
     )
+    if (item.adjusted)
+      lines.push('Built floor differs at index:y ' + item.adjusted.map((p) => p.join(':')).join(' '))
   }
 
   if (item.kind) lines.push(item.kind)
