@@ -1,7 +1,8 @@
 import { join } from 'node:path'
 import { readdirSync } from 'node:fs'
 import { walkArea } from './walk.mjs'
-import { changeWalk, walkPreview } from './walk-patch.mjs'
+import { changeWalk } from './walk-patch.mjs'
+import { camera } from './offline.mjs'
 
 export function trackSources(host) {
   if (host.watch) {
@@ -53,16 +54,7 @@ export async function walkingAtlas(host, revision = 0) {
       !!save ||
       (mode !== 'find' &&
         [at].flat().every((id) => ids.has(id) || id?.startsWith(area.sheet.ref + '/'))),
-    async open() {
-      const { studio } = await import('../lands/shoot.mjs')
-      return studio({
-        entry: '../tools/atlas/walk-only.mjs',
-        preview: true,
-        plugins: [walkPreview],
-        viewport: { width: 640, height: 320 },
-        bare: true,
-      })
-    },
+    open: () => camera(host, 'walk'),
     frame: ({ walk, x, y, group }) => ({ walk, x, y, group }),
     point: (_, item, x, y) => walkPoint(host.ProjectError, item, x, y),
     inspect: (item) => inspectWalk(area, item),

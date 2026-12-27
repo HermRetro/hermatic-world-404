@@ -61,6 +61,11 @@ export async function studio({
   const { output } = Array.isArray(result) ? result[0] : result
   const files = new Map(output.map((item) => ['/' + item.fileName, item]))
   if (assetsOnly) return files
+  return openDesk(files, { viewport, calm, bare })
+}
+
+// Atlas can build these files in a separate process and discard the bundler.
+export async function openDesk(files, { viewport, calm, bare }) {
   const browser = await launch()
   const reducedMotion = calm ? 'reduce' : 'no-preference'
   const page = await browser.newPage({ viewport, reducedMotion, serviceWorkers: 'block' })

@@ -224,6 +224,12 @@ export async function studioFiles() {
   return result
 }
 
+// Run by the engine in a short-lived build process for an offline camera.
+export async function atlasFiles(profile) {
+  const { files } = await import('./atlas/offline.mjs')
+  return files(profile)
+}
+
 // The library only loads the visual index for Atlas requests.
 export async function createAtlas(host) {
   const { at, mode } = host.request ?? {}

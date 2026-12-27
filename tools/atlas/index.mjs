@@ -5,7 +5,8 @@ import { leftOf, topOf, tall, wide } from '../../src/lands/kit/tiles.js'
 import { loadAll, plansOf } from '../lands/read.mjs'
 import { open } from '../lands/world.mjs'
 import { wiresOf } from '../lands/specs.mjs'
-import { changeWalk, walkPreview } from './walk-patch.mjs'
+import { changeWalk } from './walk-patch.mjs'
+import { camera } from './offline.mjs'
 import { walkArea } from './walk.mjs'
 import { otherAreas } from './areas.mjs'
 import { overview } from './overview.mjs'
@@ -105,16 +106,7 @@ export async function atlas(host) {
     sharedPlane: true,
     groups,
     overview: () => overview(regions, other),
-    async open() {
-      const { studio } = await import('../lands/shoot.mjs')
-      return studio({
-        entry: '../tools/atlas/camera.mjs',
-        preview: true,
-        plugins: [walkPreview],
-        viewport: { width: 640, height: 320 },
-        bare: true,
-      })
-    },
+    open: () => camera(host, 'all'),
     frame: ({ group, x, y, zone, place, floor, panorama, local, walk }) => ({
       group,
       x,
