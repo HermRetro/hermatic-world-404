@@ -44,6 +44,8 @@ When present, the moving platforms, ramps and solid crests use the same geometry
 
 Outdoor positions are world pixels. For local coordinates give `at` a floor or voyage ID such as `inside/attic` or `voyage/coast`. Those cameras respect the room edges and voyage horizon. Objects without a fixed position return their source. Use the playtest tools below to check what the player can reach.
 
+For a free camera pick, repeat the same `at`, `mode:"center"`, `x`, `y` and zoom with `px` relative to the returned crop. A local voyage view is 640 pixels wide before zoom. The full voyage panorama is 1,440 pixels wide. Picks account for the dock where a crossing begins.
+
 On versions with climbs, jump to `walk/whispering-pines/climb` or `walk/whispering-pines/climb/lookout`. On a route with individual ledges, try `run {"check":{"at":"walk/whispering-pines/stop-2","steps":"jump held 80","expect":{"at":"walk/whispering-pines/climb"}}}` to reach the first one. To drop back, start at `walk/whispering-pines/climb/ledge-1` and use `down 80`. Release Down and tap again for each drop. Only older routes with a `/line` object let you hold Up to climb.
 
 For a human playtest, press F during play and save the note, then use `run {"replay":"ID"}` on the same checkout. Add `"check":{"steps":"right 40"}` to continue from the recording. Replays use current code and keep player saves untouched. The same commands support the older road, rooms, interiors and voyages. For example, use `run {"check":{"at":"Pump House","items":["lens"],"steps":"right 40","expect":{"at":"waterworks/4,2"}}}`. The older game reconstructs a route from its start and checks the recorded movement and progress. The walking game restores a direct checkpoint.

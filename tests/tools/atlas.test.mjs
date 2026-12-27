@@ -43,6 +43,37 @@ test('Studio centers each interior and voyage without changing the normal camera
     }
 })
 
+test('Free cameras use the painted room, crossing and walking bounds for pixel picks', () => {
+  const attic = find('inside/attic')
+  const { bounds } = model.point(group('inside'), attic, 230, -146)
+  assert.equal(bounds.left, attic.bounds.left)
+  assert.equal(bounds.top, -306)
+  for (const area of [group('inside'), group('voyage')])
+    for (const item of area.objects) {
+      const { left, right, top, bottom } = item.bounds
+      assert.deepEqual([right - left, bottom - top], [640, 320])
+      assert.ok(left <= item.x && item.x < right && top <= item.y && item.y < bottom, item.id)
+    }
+  const coast = find('voyage/coast')
+  for (const [x, left] of [
+    [80, 0],
+    [412, 124],
+    [729, 409],
+    [1355, 800],
+  ]) {
+    const point = model.point(group('voyage'), coast, x, 175)
+    assert.deepEqual(point.bounds, { left, right: left + 640, top: 0, bottom: 320 })
+  }
+  assert.equal(coast.bounds.right, 1440)
+  if (group('walk')) {
+    const start = find('walk/sunset-lake')
+    const target = model.point(group('walk'), start, start.x + 10, start.y - 7)
+    assert.equal(target.bounds, undefined)
+    const { x, y, width, height } = model.frame(target)
+    assert.deepEqual([x, y, width, height], [start.x + 10, start.y - 7, 640, 320])
+  }
+})
+
 test('A renderer-free atlas keeps all target positions and reconstructs old-road outcomes', async () => {
   const light = await createAtlas({ root, ProjectError: Error, testing: true })
   const positions = ({ groups }) =>
@@ -273,6 +304,20 @@ playtest(
       const [width, height, png] = await shot(find(id))
       assert.deepEqual([width, height], [id === 'voyage/coast' ? 1440 : 640, 320])
       assert.ok(png.length > 5000)
+    }
+    for (const [id, x, y] of [
+      ['inside/attic', 160, -125],
+      ['voyage/coast', 412, 175],
+    ]) {
+      const item = find(id)
+      const point = model.point(group(item.group), item, x, y)
+      const { left, top } = point.bounds
+      const actual = await desk.page.evaluate(async (frame) => {
+        const { canvas, center } = await window.studio.explore(frame, 12)
+        return { center, png: canvas.toDataURL() }
+      }, model.frame(point))
+      assert.deepEqual(actual.center, { x: left + 320, y: top + 160 })
+      assert.equal(actual.png, (await shot(point))[2])
     }
     // Each camera must return a final, stationary image. A still view has
     // no crossfade from the last room or player reflected in its water.

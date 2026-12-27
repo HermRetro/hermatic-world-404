@@ -8,8 +8,9 @@ import { wiresOf } from '../lands/specs.mjs'
 import { changeWalk } from './walk-patch.mjs'
 import { camera } from './offline.mjs'
 import { localFrame } from './local-frame.mjs'
+import { roomAnchor } from './local-camera.mjs'
 import { walkArea, walkFrame } from './walk.mjs'
-import { otherAreas } from './areas.mjs'
+import { otherAreas, roomBounds, voyageBounds } from './areas.mjs'
 import { overview } from './overview.mjs'
 import { sources } from './sources.mjs'
 import { changePoint } from './point.mjs'
@@ -145,12 +146,14 @@ export async function atlas(host) {
       if (area.id === 'inside') {
         if (!item.floor) throw new ProjectError('Choose an interior floor by name or ID')
         if (Math.abs(x) > 2000 || Math.abs(y) > 2000) throw new ProjectError('Outside the interior')
-        return { ...item, id: 'inside/' + item.floor + '@' + x + ',' + y, x, y, local: true }
+        const bounds = roomBounds(item.place, x, roomAnchor(y))
+        return { ...item, id: 'inside/' + item.floor + '@' + x + ',' + y, x, y, local: true, bounds }
       }
       if (area.id === 'voyage') {
         if (!item.zone || x < 0 || x > 1440)
           throw new ProjectError('Choose a voyage region and x in 0–1440')
-        return { ...item, id: 'voyage/' + item.zone + '@' + x, x, y, panorama: false }
+        const bounds = voyageBounds(item.zone, x)
+        return { ...item, id: 'voyage/' + item.zone + '@' + x, x, y, panorama: false, bounds }
       }
       if (Math.abs(x) > 20000 || Math.abs(y) > 8000) throw new ProjectError('Outside World 4-04')
       const room = area.views.find((v) => v.bounds && contains(v.bounds, x, y))

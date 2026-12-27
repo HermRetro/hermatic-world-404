@@ -59,7 +59,7 @@ export function connect() {
       const { x, y, hour } = camera
       const frame = localFrame(view.frame, x, y)
       if (frame.walk) return walkScene(frame, hour, time)
-      return roads.open().then((bridge) => bridge.draw(frame, hour))
+      return roads.open().then((bridge) => bridge.explore(frame, hour))
     },
     async start(camera, view, settings) {
       if (view.frame.walk) return startWalk(camera, view.frame, settings)

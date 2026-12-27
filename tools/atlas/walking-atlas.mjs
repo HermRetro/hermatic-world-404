@@ -32,7 +32,9 @@ export function trackSources(host) {
 export function walkPoint(ProjectError, item, x, y) {
   if (!item.walk || Math.abs(x - item.x) > 1920 || Math.abs(y) > 3000)
     throw new ProjectError('Choose a nearby walking district, e.g. walk/sunset-lake')
-  return { ...item, id: item.scope + '@' + x + ',' + y, x, y }
+  // The old sheet bounds describe the named view. A free pick is
+  // projected through walkFrame at the new center instead.
+  return { ...item, bounds: undefined, id: item.scope + '@' + x + ',' + y, x, y }
 }
 export function inspectWalk(area, item) {
   const lines = []

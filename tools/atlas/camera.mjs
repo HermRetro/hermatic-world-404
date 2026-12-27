@@ -16,6 +16,7 @@ import { sanctuaries } from '../../src/nature/secrets.js'
 import { paint, paintMap, paintRoomMap, resize } from '../../src/scene/render.js'
 import { width as seaWidth } from '../../src/frontier/routes.js'
 import { study } from '../agent/frontier.mjs'
+import { roomAnchor, roomCenter, voyageCenter } from './local-camera.mjs'
 import { districtProfile } from './walk-profile.mjs'
 import { walkScene, routes } from './walk-scene.mjs'
 import { variant } from './variant.mjs'
@@ -80,7 +81,7 @@ function outside({ group, x, y }, hour, draft) {
   mapReady = true
 }
 
-function draw(frame, hour, draft) {
+function draw(frame, hour, draft, studio = false) {
   if (frame.walk) return walkScene(frame, hour)
   // The first paint chooses the lighting backend for the page. Always use
   // the editor's software lighting, even when the first jump is indoors.
@@ -91,16 +92,19 @@ function draw(frame, hour, draft) {
     scene.style.width = width + 'px'
     ctx.imageSmoothingEnabled = false
   }
+  let center
   if (frame.floor || frame.zone) {
     const game = begin(hour)
-    if (frame.zone) study(game, { id: frame.zone, x: frame.x })
-    else {
+    if (frame.zone) {
+      study(game, { id: frame.zone, x: frame.x })
+      if (studio) center = voyageCenter(game.away.hero.x)
+    } else {
       const place = [...places, ...sanctuaries].find((p) => p.id === frame.place)
       const floor = place.floors.find((f) => f.id === frame.floor)
       for (const link of place.links) if (link.needs) game.discoveries.add(link.needs)
       enter(game, { ...place.doors[0], place, floor, x: frame.x })
-      // The native room camera anchors a walking character at 69% height.
-      if (frame.local) game.hero.lastFloor = frame.y + (0.69 - 0.5) * image.height
+      if (frame.local) game.hero.lastFloor = roomAnchor(frame.y)
+      if (studio) center = roomCenter(place, game.hero.x, game.hero.lastFloor)
     }
     if (frame.floor) paintRoomMap(game)
     else {
@@ -112,11 +116,12 @@ function draw(frame, hour, draft) {
   ctx.fillRect(0, 0, width, 320)
   for (const layer of scene.querySelectorAll('#F canvas, #game, canvas.optics, canvas.foreground'))
     if (!layer.hidden && layer.width && layer.height) ctx.drawImage(layer, 0, 0, width, 320)
-  return image
+  return center ? { canvas: image, center } : image
 }
 
 window.studio = revisions({
   draw,
+  explore: (frame, hour) => draw(frame, hour, undefined, true),
   profile: (id) => districtProfile(routes.districts.get(id)),
   design,
   commit(change) {

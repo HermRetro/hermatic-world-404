@@ -13,9 +13,10 @@ import { canShape } from '../../editor/model.js'
 import { sites } from '../../src/trails/districts/play.js'
 import { marks, objects as fixtures, vines } from '../../src/trails/regions/lantern-hollow.js'
 import { places } from '../../src/interiors/places.js'
-import { followRoom } from '../../src/interiors/render.js'
+import { localBounds, roomCenter, voyageCenter } from './local-camera.mjs'
 import { sanctuaries } from '../../src/nature/secrets.js'
 import { markers, routes, width } from '../../src/frontier/routes.js'
+import { studyStart } from '../agent/frontier.mjs'
 import between from '../../src/lands/between/index.js'
 import { outside } from '../lands/world.mjs'
 import { plansOf } from '../lands/read.mjs'
@@ -158,10 +159,24 @@ function pathsAndHollows() {
   return { id: 'paths', name: 'Trails & hollows', views, objects, source }
 }
 
+const buildings = [...places, ...sanctuaries]
+
+// Keep pixel queries in the same coordinate system as the paused painter.
+// A room camera stops at the building's edges and a voyage keeps its horizon.
+export function roomBounds(id, x, lastFloor) {
+  const place = buildings.find((p) => p.id === id)
+  return localBounds(roomCenter(place, x, lastFloor))
+}
+
+export function voyageBounds(id, x) {
+  const { hero } = studyStart(id, x)
+  return localBounds(voyageCenter(hero.x))
+}
+
 function indoors() {
   const views = [],
     objects = []
-  for (const place of [...places, ...sanctuaries]) {
+  for (const place of buildings) {
     const source = place.kind ? 'src/nature/secrets.js' : 'src/interiors/places.js'
     for (const [i, part] of [...place.devices, ...place.doors].entries()) {
       const { floor, x, label, needs, unlock, outside } = part
@@ -174,6 +189,7 @@ function indoors() {
         kind: outside === undefined ? 'device' : 'exit',
         x,
         y: floor.y,
+        bounds: roomBounds(place.id, x, floor.y),
         source,
         requires: needs,
         unlock,
@@ -181,14 +197,7 @@ function indoors() {
       })
     }
     for (const floor of place.floors) {
-      // Reuse the game's camera rules for local coordinates. Floors in
-      // unrelated buildings can share the very same x,y.
       const x = Math.round((floor.left + floor.right) / 2)
-      const view = { x: 0, y: 0 }
-      const hero = { x, vx: 0, lastFloor: floor.y }
-      followRoom(view, { hero, room: { place }, warp: 1 }, 0, { W: 640, H: 320 }, true)
-      const left = Math.round(view.x),
-        top = Math.round(view.y)
       const links = place.links
         .filter((l) => l.top === floor || l.bottom === floor)
         .map((l) => 'inside/' + (l.top === floor ? l.bottom.id : l.top.id))
@@ -201,7 +210,7 @@ function indoors() {
         floor: floor.id,
         x,
         y: floor.y,
-        bounds: { left, top, right: left + 640, bottom: top + 320 },
+        bounds: roomBounds(place.id, x, floor.y),
         links,
         source,
       })
@@ -232,6 +241,7 @@ function voyage() {
       kind,
       x,
       y: zone.ground(x),
+      bounds: voyageBounds(zone.id, x),
       source,
     })),
   )
