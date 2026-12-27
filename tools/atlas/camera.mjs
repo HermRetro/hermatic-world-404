@@ -16,6 +16,7 @@ import { sanctuaries } from '../../src/nature/secrets.js'
 import { paint, paintMap, paintRoomMap, resize } from '../../src/scene/render.js'
 import { width as seaWidth } from '../../src/frontier/routes.js'
 import { study } from '../agent/frontier.mjs'
+import { districtProfile } from './walk-profile.mjs'
 import { walkScene, routes } from './walk-scene.mjs'
 import { variant } from './variant.mjs'
 
@@ -116,7 +117,7 @@ function draw(frame, hour, draft) {
 
 window.studio = revisions({
   draw,
-  profile: (id) => routes.districts.get(id).heights.slice(1, -1),
+  profile: (id) => districtProfile(routes.districts.get(id)),
   design,
   commit(change) {
     current = null

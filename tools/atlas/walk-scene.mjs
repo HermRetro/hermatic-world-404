@@ -2,9 +2,10 @@ import { ascentAt } from './walk-session.mjs'
 import { layoutFor } from '../../src/scene/layout.js'
 
 // Vite also builds the camera on checkouts that predate the walking map.
-const modules = import.meta.glob('../../src/explore/{routes,walk,view}.js', { eager: true })
+const modules = import.meta.glob('../../src/explore/{routes,walk,view,traversal}.js', { eager: true })
 export const routes = modules['../../src/explore/routes.js']
 export const walking = modules['../../src/explore/walk.js']
+export const traversal = modules['../../src/explore/traversal.js']
 
 export function renderer() {
   const { landscape } = modules['../../src/explore/view.js']
@@ -27,6 +28,7 @@ export function walkScene(frame, hour, time = 0) {
   camera.climb = ascentAt(routes, frame) ?? null
   camera.reduced = !time
   camera.time = time / walking.rate
+  camera.rotation = camera.time
   camera.night = hour >= 18 || hour < 6
   // The native camera raises its anchor during a climb. Measure it in the
   // renderer itself to center the requested world pixel through transitions.

@@ -1,3 +1,4 @@
+import { heroSize } from '@hermretro/hermatic-engine/physics/collision'
 import { checkpoint, restore } from './walk-state.mjs'
 
 const limit = (min, x, max) => Math.max(min, Math.min(x, max))
@@ -48,10 +49,21 @@ function findRoad(routes, camera, frame, approach) {
     ...site.walks.flatMap((deck) => deck.ramps),
     ...(site.shelves ?? []),
     ...(site.steps ?? []).flatMap((flight) => flight.steps),
+    ...(site.obstacles ?? []).flatMap((ridge) => ridge.pieces),
   ]
-  const candidates = surfaces.filter((w) => x >= w.left && x <= w.right)
+  const candidates = surfaces.filter((w) => {
+    const margin = w.solid ? heroSize.half - 0.001 : 0
+    return x >= w.left - margin && x <= w.right + margin
+  })
   const distance = (w) => Math.abs(w.surface(x) - camera.y)
-  const ground = candidates.reduce((a, b) => (distance(a) <= distance(b) ? a : b), site.floor)
+  // Keep the full boot clear of solid crests, including at a seam. A
+  // lower gallery remains selectable beneath the bottom of the wall.
+  let ground = candidates.reduce((a, b) => (distance(a) <= distance(b) ? a : b), site.floor)
+  for (const w of candidates) {
+    if (!w.solid) continue
+    const y = ground.surface(x)
+    if (w.surface(x) < y && y - heroSize.height < w.bottom) ground = w
+  }
   const on = ground.below ? limit(ground.left + 12, x, ground.right - 12) : x
   return { site, ground, x: on, y: ground.surface(on) }
 }
@@ -71,7 +83,7 @@ function position(game, routes, camera, frame, mode) {
   game.night = camera.hour >= 18 || camera.hour < 6
 }
 
-export function walkSession(routes, walking, camera, frame, settings = {}) {
+export function walkSession(routes, walking, camera, frame, settings = {}, traversal) {
   let game = walking.wander()
   game.started = true
   game.reduced = !!settings.reduced
@@ -95,7 +107,7 @@ export function walkSession(routes, walking, camera, frame, settings = {}) {
     },
     save: () => checkpoint(routes, game, prior),
     load(value) {
-      game = restore(routes, value)
+      game = restore(routes, value, traversal)
       prior = { ...value.prior }
     },
     location() {

@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { terrainProfile } from './walk-profile.mjs'
 import { ascentId } from './walk-session.mjs'
 import { climbViews, platforms } from './walk-views.mjs'
 
@@ -62,15 +63,14 @@ export async function walkArea({ root, track }) {
   for (const site of districts.values()) {
     const id = 'walk/' + site.id
     const base = { walk: site.id, scope: id, source: origin('district', site.id) }
+    const terrain = terrainProfile(site)
     const affected = terrainViews(site, routes)
     function view(suffix, name, ground, x) {
       const y = Math.round(ground.surface(x)) - 64
       return {
         ...base,
         id: id + suffix,
-        ...(ground === site.floor && site.heights
-          ? { origin: site.left, profile: site.heights.slice(1, -1), affected }
-          : {}),
+        ...(ground === site.floor && terrain && { ...terrain, affected }),
         name,
         caption: name.replace(/^Walk /, ''),
         layout: [
@@ -98,8 +98,7 @@ export async function walkArea({ root, track }) {
       name: site.name + ' floor',
       links: [id],
       hitLine: site.floor.points,
-      origin: home.origin,
-      profile: home.profile,
+      ...terrain,
       affected,
       x: home.x,
       y: home.y + 64,

@@ -7,9 +7,10 @@ function middle(surface) {
 
 export function platforms(site, base) {
   const items = []
-  const add = (surface, id, kind, name) =>
+  const add = (surface, id, kind, name, source = base.source) =>
     items.push({
       ...base,
+      source,
       id: 'walk/' + site.id + '/' + id,
       kind,
       name,
@@ -22,6 +23,37 @@ export function platforms(site, base) {
   for (const [i, flight] of (site.steps ?? []).entries())
     for (const [j, step] of flight.steps.entries())
       add(step, 'stairs-' + (i + 1) + '-' + (j + 1), 'step', flight.deck.trail + ' step ' + (j + 1))
+  for (const [i, ridge] of (site.obstacles ?? []).entries())
+    for (const [j, piece] of ridge.pieces.entries()) {
+      add(
+        piece,
+        'ridge-' + (i + 1) + '-' + (j + 1),
+        piece.id,
+        site.name + ' ' + piece.material + ' ' + piece.id,
+        'src/explore/obstacles.js',
+      )
+    }
+
+  const home = 'walk/' + site.id
+  const place = (kind, name, x, y, links = [home]) =>
+    items.push({
+      ...base,
+      source: 'src/explore/traversal.js',
+      id: home + '/' + kind,
+      kind,
+      name,
+      x: Math.round(x),
+      y: Math.round(y),
+      links,
+    })
+  if (site.spring)
+    place('spring', site.spring.kind + ' spring', site.spring.x, site.floor.surface(site.spring.x))
+  if (site.wheel) place('wheel', site.name + ' wheel', site.wheel.x, site.floor.surface(site.wheel.x))
+  if (site.cable) {
+    const { name, x, y, to } = site.cable
+    place('cable', name, x, y, [home + '/landing', home])
+    place('landing', name + ' landing', to.x, to.y, [home + '/cable', home])
+  }
   return items
 }
 

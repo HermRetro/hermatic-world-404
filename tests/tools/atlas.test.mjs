@@ -294,7 +294,15 @@ playtest(
       assert.equal(change.retain(model.frame(room)), true)
       assert.equal(preview.retain(model.frame(start)), true)
       assert.deepEqual(change.reverse.patch, { heights: [[6, start.profile[5]]] })
-      assert.ok(change.source.after.includes(',-30,') || change.source.after.includes(', -30,'))
+      const applied = change.draft.walk.heights[5]
+      assert.deepEqual(applied, start.knots ? [start.knots[6][0], -30] : -30)
+      const compact = (s) => s.replace(/\s/g, '').replaceAll(',]', ']')
+      const expected = compact(change.source.before).replace(
+        JSON.stringify(start.knots ? start.knots.slice(1) : start.profile),
+        JSON.stringify(change.draft.walk.heights),
+      )
+      assert.notEqual(expected, compact(change.source.before))
+      assert.ok(compact(change.source.after) === expected)
       assert.equal(change.source.before, readFileSync(change.source.path, 'utf8'))
       assert.notEqual((await shot(start, change.draft))[2], png)
       assert.equal((await shot(start))[2], png)

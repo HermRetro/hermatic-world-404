@@ -38,7 +38,7 @@ export function revisions(base) {
       await loaded
       const studio = page.contentWindow.studio
       if (map && studio?.design !== map) throw Error('The editor frame did not load its draft map')
-      if (walk && String(studio.profile(walk.site)) !== String(walk.heights))
+      if (walk && JSON.stringify(studio.profile(walk.site)) !== JSON.stringify(walk.heights))
         throw Error('The walking profile did not load')
       for (const edit of lands) studio.commit(edit)
       const image = await studio.draw(frame, hour)

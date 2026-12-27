@@ -1,4 +1,4 @@
-import { routes, walking, renderer } from './walk-scene.mjs'
+import { routes, walking, renderer, traversal } from './walk-scene.mjs'
 import { walkSession } from './walk-session.mjs'
 import { playtestSound } from './sound.mjs'
 
@@ -8,7 +8,7 @@ const connectSound = playtestSound(audio['../../src/explore/sound.js'])
 
 export function startWalk(camera, frame, settings) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const session = walkSession(routes, walking, camera, frame, { ...settings, reduced })
+  const session = walkSession(routes, walking, camera, frame, { ...settings, reduced }, traversal)
   const view = renderer()
   const sound = connectSound(settings.sound)
   let event,

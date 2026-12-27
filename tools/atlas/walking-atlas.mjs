@@ -13,7 +13,10 @@ export async function testWalk(item, camera, settings) {
     import('../../src/explore/routes.js'),
     import('../../src/explore/walk.js'),
   ])
-  return walkSession(routes, walking, camera, item, settings)
+  const traversal = [...routes.districts.values()].some((site) => site.wheel)
+    ? await import('../../src/explore/traversal.js')
+    : undefined
+  return walkSession(routes, walking, camera, item, settings, traversal)
 }
 
 export function trackSources(host) {
@@ -33,14 +36,24 @@ export function walkPoint(ProjectError, item, x, y) {
 }
 export function inspectWalk(area, item) {
   const lines = []
-  if (item.profile)
+  if (item.profile) {
+    const entries = item.knots
+      ? 'local x:y ' +
+        item.knots
+          .slice(1, -1)
+          .map((p) => p.join(':'))
+          .join(' ')
+      : 'every 160px ' + item.profile
     lines.push(
       'Terrain from x=' +
         item.origin +
-        ' every 160px · heights 1–11: ' +
-        item.profile +
+        ' · heights 1–' +
+        item.profile.length +
+        ' · ' +
+        entries +
         ' · patch {heights:[[index,value]]}',
     )
+  }
 
   if (item.kind) lines.push(item.kind)
   if (item.links?.length) lines.push('→ ' + item.links.join(' '))

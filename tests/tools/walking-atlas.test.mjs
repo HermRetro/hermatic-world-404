@@ -1,9 +1,22 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  existsSync,
+  unlinkSync,
+  rmdirSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkpoint, references, restore } from '../../tools/atlas/walk-state.mjs'
 import { walkSession } from '../../tools/atlas/walk-session.mjs'
 import { walkArea, walkFrame } from '../../tools/atlas/walk.mjs'
+import { testWalk } from '../../tools/atlas/walking-atlas.mjs'
+import { controlPoints, heightAt, terrainProfile } from '../../tools/atlas/walk-profile.mjs'
 import { changeWalk } from '../../tools/atlas/walk-patch.mjs'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
@@ -24,9 +37,80 @@ test('The walking bridge works as an optional layer over the old road', async ()
     for (const id of entry.links ?? []) assert.ok(ids.has(id), id)
 })
 
+test('Editing a height preserves irregular distances, seam elevations and the original spacing', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'walking-profile-'))
+  const src = join(dir, 'src')
+  const folder = join(src, 'explore')
+  const path = join(folder, 'routes.js')
+  mkdirSync(folder, { recursive: true })
+  t.after(() => {
+    if (existsSync(path)) unlinkSync(path)
+    rmdirSync(folder)
+    rmdirSync(src)
+    rmdirSync(dir)
+  })
+  const curved = 'road(0, 1, -290, district("cape", "Cape", [[131,-305], [290, -317], [460,-302],]))'
+  const level = 'road(1, 1, district("cape", "Cape", [12, 7, -2]))'
+  const host = { root: dir, ProjectError: Error }
+  const site = {
+    left: -460,
+    profile: [
+      [131, -305],
+      [290, -317],
+      [460, -302],
+    ],
+    floor: { surface: () => -290 },
+  }
+  const target = { walk: 'cape', ...terrainProfile(site) }
+  const edit = (heights) => changeWalk(host, target, { heights })
+  writeFileSync(path, curved)
+  const draft = edit([
+    [2, -309],
+    [1, -312],
+  ])
+  const revised = curved.replace('-317', '-309').replace('-305', '-312')
+  assert.equal(draft.source.after, revised)
+  assert.deepEqual(draft.draft.walk.heights, [
+    [131, -312],
+    [290, -309],
+    [460, -302],
+  ])
+  assert.deepEqual(draft.reverse.before, [
+    [2, 290, -317],
+    [1, 131, -305],
+  ])
+  assert.deepEqual(draft.reverse.after, [
+    [2, 290, -309],
+    [1, 131, -312],
+  ])
+  assert.equal(readFileSync(path, 'utf8'), curved)
+  assert.throws(() => edit([[3, -306]]), /interior/)
+  assert.throws(() => edit([[1, 5]]), /grade/)
+  writeFileSync(path, revised)
+  const result = changeWalk(
+    host,
+    { ...target, profile: [-312, -309], knots: [[0, -290], ...draft.draft.walk.heights] },
+    draft.reverse.patch,
+  )
+  assert.equal(result.source.after, curved)
+  writeFileSync(path, curved.replace('131', '135'))
+  assert.throws(() => edit([[2, -320]]), /changed/)
+  writeFileSync(path, curved.replace('-305', '-300 - 5'))
+  assert.throws(() => edit([[2, -320]]), /literal/)
+  writeFileSync(path, level)
+  const legacy = { walk: 'cape', ...terrainProfile({ left: 130, heights: [0, 12, 7, -2, 0] }) }
+  const change = changeWalk(host, legacy, { heights: [[2, -12]] })
+  assert.equal(change.source.after, level.replace(' 7', ' -12'))
+  assert.deepEqual(change.draft.walk.heights, [12, -12, -2])
+  assert.deepEqual(change.reverse.before, [[2, 7]])
+})
+
 if (area) {
   const routes = await import('../../src/explore/routes.js')
   const walk = await import('../../src/explore/walk.js')
+  const traversal = [...routes.districts.values()].some((s) => s.wheel)
+    ? await import('../../src/explore/traversal.js')
+    : undefined
   const copy = (v) => JSON.parse(JSON.stringify(v))
   const body = (ground) => ({
     ...walk.wander().hero,
@@ -38,7 +122,18 @@ if (area) {
     for (const site of routes.districts.values()) {
       const floor = area.objects.find((o) => o.id === 'walk/' + site.id + '/floor')
       assert.deepEqual(floor.hitLine, site.floor.points)
-      assert.deepEqual(floor.profile, site.heights.slice(1, -1))
+      assert.deepEqual(
+        floor.profile,
+        site.profile ? site.profile.slice(0, -1).map(([, y]) => y) : site.heights.slice(1, -1),
+      )
+      const points = controlPoints(site)
+      for (const [i, [offset, height]] of points.entries()) {
+        if (!i || i === points.length - 1) continue
+        const x = site.left + offset
+        const y = site.floor.surface(x)
+        if (site.profile) assert.equal(y, height)
+        assert.deepEqual(heightAt(site, x, y - 2), { heights: [[i, height - 2]] })
+      }
       assert.equal(floor.scope, 'walk/' + site.id)
     }
     for (const route of routes.ascents ?? []) {
@@ -105,7 +200,7 @@ if (area) {
 
   test('Every camera starts, jumps, records, reloads and reproduces the exact next 240 ticks', () => {
     for (const spot of area.views) {
-      const session = walkSession(routes, walk, spot, spot)
+      const session = walkSession(routes, walk, spot, spot, {}, traversal)
       if (spot.ascent) {
         assert.equal(session.game.climb?.name, spot.ascent)
         assert.ok(session.location().at.startsWith(spot.scope))
@@ -143,4 +238,86 @@ if (area) {
       }
     }
   })
+
+  if (traversal)
+    test('Cables, wheel rides, springs and obstacle starts survive a Studio rewind', async () => {
+      const at = async (site, kind, reduced = false) => {
+        const item = area.objects.find((o) => o.id === 'walk/' + site.id + '/' + kind)
+        assert.ok(item, site.id + ' ' + kind)
+        return testWalk(item, item, { reduced })
+      }
+      const ticks = (session, n, input = {}) => {
+        for (let i = 0; i < n; i++) session.step(input)
+      }
+      const replay = (session) => {
+        const frame = copy(session.save())
+        assert.ok(JSON.stringify(frame).length < 2000)
+        ticks(session, 80)
+        const expected = copy(session.save())
+        session.load(frame)
+        ticks(session, 80)
+        assert.deepEqual(copy(session.save()), expected)
+        session.load(frame)
+      }
+      for (const site of routes.districts.values()) {
+        for (const [i, ridge] of site.obstacles.entries())
+          for (const [j, piece] of ridge.pieces.entries()) {
+            const id = 'ridge-' + (i + 1) + '-' + (j + 1)
+            const session = await at(site, id)
+            assert.ok(session.game.hero.ground === piece, site.id + ' ' + id)
+            assert.deepEqual(
+              area.objects.find((o) => o.id === 'walk/' + site.id + '/' + id).hitLine,
+              piece.points,
+            )
+            if (piece.solid) {
+              const under = walkSession(
+                routes,
+                walk,
+                { x: session.game.hero.x, y: site.floor.surface(session.game.hero.x) },
+                { walk: site.id },
+              )
+              assert.ok(under.game.hero.ground === piece, site.id + ' ' + id)
+            }
+          }
+        if (site.cable) {
+          const session = await at(site, 'cable')
+          assert.ok(walk.contact(session.game) === site.cable)
+          session.step({ use: true })
+          ticks(session, 47)
+          replay(session)
+          assert.ok(session.game.cable.line === site.cable)
+          ticks(session, walk.rate * 7)
+          assert.ok(session.game.hero.ground === site.cable.to.ground)
+        }
+        if (site.spring) {
+          const session = await at(site, 'spring')
+          session.step({ jump: true, held: true })
+          ticks(session, 18, { held: true })
+          replay(session)
+          assert.ok(session.game.bounce.pad === site.spring)
+        }
+        if (site.wheel)
+          for (const reduced of [false, true]) {
+            const session = await at(site, 'wheel', reduced)
+            const hero = session.game.hero
+            for (let n = 0; n < 6 && hero.ground === site.floor; n++) {
+              session.step({ jump: true, held: true })
+              for (let j = 0; j < walk.rate * 2 && !hero.ground; j++) session.step({ held: true })
+              if (hero.ground === site.floor) ticks(session, 23)
+            }
+            assert.equal(hero.ground.id, 'bucket', site.id)
+            ticks(session, 45)
+            const { index } = hero.ground
+            replay(session)
+            assert.equal(session.game.hero.ground.index, index)
+            session.step({ jump: true, held: true })
+            replay(session)
+            walk.returnToPath(session.game)
+            assert.equal(session.game.hero.ground.id, 'bucket')
+            const changed = copy(session.save())
+            changed.hero.ground.index = 7
+            assert.throws(() => session.load(changed), /platform/)
+          }
+      }
+    })
 }

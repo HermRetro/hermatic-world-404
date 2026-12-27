@@ -15,6 +15,10 @@ export function references(routes) {
   for (const site of routes.districts.values()) {
     const key = site.id + '/'
     add(site.floor, key + 'floor')
+    add(site.cable, key + 'cable')
+    add(site.spring, key + 'spring')
+    for (const ridge of site.obstacles ?? [])
+      for (const piece of ridge.pieces) add(piece, key + 'ridge/' + piece.left + '/' + piece.right)
     for (const walk of site.walks) {
       add(walk, key + walk.trail)
       for (const [i, ramp] of walk.ramps.entries()) add(ramp, key + walk.trail + '/' + i)
@@ -43,9 +47,27 @@ function lookup(map, key) {
   return map.get(key)
 }
 
-function body(value, map) {
-  const result = { ...value, ground: lookup(map, value.ground) }
-  if (value.takeoff) result.takeoff = lookup(map, value.takeoff)
+// A moving tray is recreated every tick. The hero and the last safe
+// landing can be on different trays at different phases of the same wheel.
+function encodeBody(value, names) {
+  const foot = value.ground
+  const ground = foot?.id === 'bucket' ? { site: foot.site.id, index: foot.index } : lookup(names, foot)
+  const result = { ...value, ground }
+  if (value.takeoff) result.takeoff = lookup(names, value.takeoff)
+  return result
+}
+
+function decodeBody(value, routes, rotation, traversal) {
+  const { objects } = references(routes)
+  const foot = value.ground
+  let ground
+  if (foot && typeof foot === 'object') {
+    const site = lookup(routes.districts, foot.site)
+    ground = traversal?.restoreBucket(site, { foot: 'bucket', index: foot.index, rotation }, value.x)
+    if (!ground) throw Error('The platform beneath this recording has changed')
+  } else ground = lookup(objects, foot)
+  const result = { ...value, ground }
+  if (value.takeoff) result.takeoff = lookup(objects, value.takeoff)
   return result
 }
 
@@ -55,8 +77,10 @@ export function checkpoint(routes, game, prior) {
   return {
     ...rest,
     site: site.id,
-    hero: body(hero, names),
-    checkpoint: body(checkpoint, names),
+    hero: encodeBody(hero, names),
+    checkpoint: encodeBody(checkpoint, names),
+    ...(game.cable && { cable: { ...game.cable, line: lookup(names, game.cable.line) } }),
+    ...(game.bounce && { bounce: { ...game.bounce, pad: lookup(names, game.bounce.pad) } }),
     seen: [...seen],
     trip: trip && { ...trip, from: [trip.from.site.id, trip.from.site.stops.indexOf(trip.from)] },
     climb: lookup(names, climb),
@@ -65,7 +89,7 @@ export function checkpoint(routes, game, prior) {
   }
 }
 
-export function restore(routes, state) {
+export function restore(routes, state, traversal) {
   const { objects } = references(routes)
   const { site, hero, checkpoint, seen, trip, climb, landing, prior, ...rest } = state
   const from = trip && routes.districts.get(trip.from[0])?.stops[trip.from[1]]
@@ -73,8 +97,10 @@ export function restore(routes, state) {
   return {
     ...rest,
     site: lookup(routes.districts, site),
-    hero: body(hero, objects),
-    checkpoint: body(checkpoint, objects),
+    hero: decodeBody(hero, routes, state.rotation, traversal),
+    checkpoint: decodeBody(checkpoint, routes, checkpoint.rotation, traversal),
+    ...(state.cable && { cable: { ...state.cable, line: lookup(objects, state.cable.line) } }),
+    ...(state.bounce && { bounce: { ...state.bounce, pad: lookup(objects, state.bounce.pad) } }),
     seen: new Set(seen),
     trip: trip && { ...trip, from },
     climb: lookup(objects, climb) ?? null,
