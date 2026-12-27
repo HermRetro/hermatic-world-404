@@ -306,6 +306,7 @@ export function screens() {
     const w = g.wild
     let jobs = []
     const collect = (owner, wanted, usual) => {
+      if (import.meta.env?.DEV && w.mapView) owners.delete(owner)
       for (const state of ease(owner, wanted, usual, w.time)) {
         const box = visible(state.one.area, view)
         if (!box) continue

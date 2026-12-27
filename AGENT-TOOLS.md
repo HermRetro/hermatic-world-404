@@ -56,6 +56,8 @@ For a road point, use `mode:"info"` to see editable fields. For example, `{"at":
 
 From the engine checkout, `npm run library -- atlas world-404 --prepare` builds an optional local cache under `.hermatic/`. Run it after a large set of edits for fast jumps in future sessions. Use `node tools/cli/main.mjs library atlas world-404 --session` for JSON lines. An image request needs a new output path, for example `{"at":"Pump House","out":"/tmp/pump.png"}`.
 
+With the compact engine host, keep a single agent session. Use `run {"survey":"waterworks"}` before a change and `run {"survey":"waterworks","since":"STAMP","show":true}` after saving it. Only changed views come back. With a prepared world, use `"survey":true` to compare all default cameras. A terrain save rechecks every camera that loads the affected land, including views across borders. A walking profile change leaves the old road alone. If the comparison exceeds its live limit, prepare the world again or use a smaller survey. Playtest the changed route separately.
+
 ## Inspect and test a draft
 
 1. Call `world404_inspect` with `{}` to obtain the current `document`, its `revision`, and a summary of paths, camps, regions and scenery.

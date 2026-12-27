@@ -2,7 +2,9 @@ import { revisions } from './preview.mjs'
 // An offline, paused session. No input replay, live player, UI, or save data.
 import { newGame } from '../../src/game/index.js'
 import { lands, landPack } from '../../src/stream/rules.js'
-import { landsNear } from '../../src/lands/places.js'
+import { neighborhood } from './neighborhood.mjs'
+import { landView } from '../../src/lands/scene.js'
+import { work, unfinished } from '../../src/lands/thumbnail/look/pieces.js'
 import { patience } from '../../src/lands/kit/paint/patience.js'
 import { setTime } from '../../src/nature/simulation.js'
 import { design } from '../../src/trails/design.js'
@@ -10,7 +12,7 @@ import { regionAt, spawnX, spawnY } from '../../src/trails/atlas.js'
 import { places } from '../../src/interiors/places.js'
 import { enter } from '../../src/interiors/visit.js'
 import { sanctuaries } from '../../src/nature/secrets.js'
-import { paint, paintMap, resize } from '../../src/scene/render.js'
+import { paint, paintMap, paintRoomMap, resize } from '../../src/scene/render.js'
 import { width as seaWidth } from '../../src/frontier/routes.js'
 import { study } from '../agent/frontier.mjs'
 import { walkScene, routes } from './walk-scene.mjs'
@@ -39,20 +41,23 @@ function begin(hour) {
   return game
 }
 
-function outside({ group, x, y }, hour, draft) {
-  if (!current || current.hour !== hour || draft) {
-    current = { hour, game: begin(hour) }
-  }
-  const { game } = current
-  const w = game.wild
-  // Include neighbours within the ground painter’s 64px border even when a
-  // room ends exactly on a seam.
-  for (const { id } of landsNear(x, y, 320 + 64, 160 + 64)) {
-    if (w.lands.has(id)) continue
+function landscape(hour, near, draft) {
+  const game = begin(hour)
+  for (const { id } of near) {
     const def = committed.get(id) ?? landPack(id).default
-    w.raise(draft && id === group ? variant(def, draft) : def)
+    game.wild.raise(draft?.group === id ? variant(def, draft) : def)
   }
-  if (draft) current = null
+  game.wild.mapView = landView()
+  return game
+}
+
+function outside({ group, x, y }, hour, draft) {
+  const near = neighborhood({ group, x, y })
+  const key = near.map((land) => land.id).join(',')
+  if (!draft && (current?.hour !== hour || current.key !== key))
+    current = { hour, key, game: landscape(hour, near) }
+  const game = draft ? landscape(hour, near, draft) : current.game
+  const w = game.wild
   game.region = regionAt(x)
   game.trail = 'editor'
   game.land = w.lands.has(group) && group !== 'road' ? group : null
@@ -64,6 +69,12 @@ function outside({ group, x, y }, hour, draft) {
   w.gather()
   w.kindle()
   paintMap(game, x - 320, y - 160, 640, 320, { hour })
+  // This backdrop normally refines a few columns on each live frame.
+  // A paused camera needs the same finished view on every visit.
+  if (unfinished()) {
+    while (unfinished()) work()
+    paintMap(game, x - 320, y - 160, 640, 320, { hour })
+  }
   mapReady = true
 }
 
@@ -79,7 +90,6 @@ function draw(frame, hour, draft) {
     ctx.imageSmoothingEnabled = false
   }
   if (frame.floor || frame.zone) {
-    current = null
     const game = begin(hour)
     if (frame.zone) study(game, { id: frame.zone, x: frame.x })
     else {
@@ -90,8 +100,11 @@ function draw(frame, hour, draft) {
       // The native room camera anchors a walking character at 69% height.
       if (frame.local) game.hero.lastFloor = frame.y + (0.69 - 0.5) * image.height
     }
-    resize(game, true)
-    paint(game, 0, null)
+    if (frame.floor) paintRoomMap(game)
+    else {
+      resize(game, true)
+      paint(game, 0, null)
+    }
   } else outside(frame, hour, draft)
   ctx.fillStyle = '#111939'
   ctx.fillRect(0, 0, width, 320)

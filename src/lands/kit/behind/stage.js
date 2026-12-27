@@ -104,7 +104,8 @@ function blend(layers, x, y, w) {
   const passed = w.time - (own[0].seenAt ?? -9)
   own[0].seenAt = w.time
   const goal = (layer) => gap(layer.areas, x, y) <= nearest
-  if (passed < 0 || passed > 1) {
+  // Paused map cameras jump between rooms without advancing the clock.
+  if (passed < 0 || passed > 1 || (import.meta.env?.DEV && w.mapView)) {
     for (const layer of own) layer.alpha = goal(layer) ? 1 : 0
     return
   }

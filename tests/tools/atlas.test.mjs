@@ -253,6 +253,35 @@ playtest(
       assert.deepEqual([width, height], [id === 'voyage/coast' ? 1440 : 640, 320])
       assert.ok(png.length > 5000)
     }
+    // Each camera must return a final, stationary image. A still view has
+    // no crossfade from the last room or player reflected in its water.
+    const seam = find('undercroft/2,4')
+    const exact = (await shot(seam))[2]
+    const identical = { group: seam.group, index: seam.plan.order, map: seam.plan.room.map }
+    await shot(find('undercroft/1,4'), identical)
+    assert.ok((await shot(seam))[2] === exact, 'A draft changed the border of an unchanged map')
+    const circuit = [
+      'overflow/2,1',
+      'overflow/0,3',
+      'edge/0,0',
+      'edge/2,3',
+      'samehill/2,1',
+      'samehill/3,1',
+      'samehill/4,0',
+      'thumbnail/0,0',
+      'thumbnail/2,3',
+      'inside/lake',
+      'voyage/coast',
+    ]
+    const still = new Map()
+    for (const id of circuit) still.set(id, (await shot(find(id)))[2])
+    for (const id of circuit.toReversed())
+      assert.ok((await shot(find(id)))[2] === still.get(id), 'Camera depends on visit order at ' + id)
+    assert.ok((await shot(room))[2] === before[2])
+    assert.equal(preview.retain(model.frame(room)), false)
+    assert.equal(preview.retain(model.frame(find('undercroft/0,0'))), false)
+    assert.equal(preview.retain(model.frame(find('inside/attic'))), true)
+    assert.equal(preview.retain(model.frame(find('thumbnail/2,3'))), true)
     const walking = group('walk')
     if (walking) {
       const start = find('walk/sunset-lake')
@@ -261,6 +290,9 @@ playtest(
       assert.deepEqual([width, height], [640, 320])
       assert.ok(png.length > 5000)
       const change = model.edit(start, { heights: [[6, -30]] })
+      assert.equal(change.retain(model.frame(start)), false)
+      assert.equal(change.retain(model.frame(room)), true)
+      assert.equal(preview.retain(model.frame(start)), true)
       assert.deepEqual(change.reverse.patch, { heights: [[6, start.profile[5]]] })
       assert.ok(change.source.after.includes(',-30,') || change.source.after.includes(', -30,'))
       assert.equal(change.source.before, readFileSync(change.source.path, 'utf8'))

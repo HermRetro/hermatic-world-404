@@ -67,6 +67,8 @@ export function reach(w) {
   // How long a whole land has been out of reach. Its things have slept as long.
   const apart = new Map()
   function near(land, h) {
+    // A paused map jumps between places without spending steps away from a load.
+    if (import.meta.env?.DEV && w.mapView) return within(land, h)
     if (!within(land, h)) return void apart.set(land, (apart.get(land) ?? 0) + 1)
     const long = apart.get(land)
     if (!long) return true
@@ -111,7 +113,7 @@ export function reach(w) {
     if (it.gone) return
     const close = around(it, h, awake) || (w.gaze && around(it, w.gaze, shown))
     if (!close && !it.kind.always && w.carried !== it) {
-      it.asleep++
+      if (!import.meta.env?.DEV || !w.mapView) it.asleep++
       return
     }
     comeHome(it)

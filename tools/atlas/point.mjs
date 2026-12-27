@@ -39,6 +39,7 @@ export function changePoint({ root, ProjectError }, item, patch) {
   return {
     revision,
     draft: { document },
+    retain: (frame) => !!frame.walk,
     reverse: { patch: before, before, after: fields() },
     save: () => store.replace({ document, revision }),
     refresh: (accept) => {
