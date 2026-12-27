@@ -145,6 +145,32 @@ test('Editing a height preserves irregular distances, seam elevations and the or
   assert.throws(() => edit([[2, -320]]), /changed/)
   writeFileSync(path, curved.replace('-305', '-300 - 5'))
   assert.throws(() => edit([[2, -320]]), /literal/)
+  const quay = 'road(0, 1, 0, district("cape", "Cape", [[90,0],[120,35],[240,10],[390,0]]))'
+  const bank = (profile) => ({
+    walk: 'cape',
+    ...terrainProfile({ ...site, profile, floor: { surface: () => 0 } }),
+  })
+  const steep = bank([
+    [90, 0],
+    [120, 35],
+    [240, 10],
+    [390, 0],
+  ])
+  writeFileSync(path, quay)
+  assert.throws(() => changeWalk(host, steep, { heights: [[2, 36]] }), /steep span/)
+  assert.throws(() => changeWalk(host, steep, { heights: [[1, 15]] }), /steep span/)
+  const shift = changeWalk(host, steep, {
+    heights: [
+      [1, 4],
+      [2, 39],
+      [3, 12],
+    ],
+  })
+  writeFileSync(path, shift.source.after)
+  assert.equal(changeWalk(host, bank(shift.draft.walk.heights), shift.reverse.patch).source.after, quay)
+  writeFileSync(path, quay)
+  const local = changeWalk(host, steep, { heights: [[3, 12]] })
+  assert.equal(local.source.after, quay.replace('240,10', '240,12'))
   writeFileSync(path, level)
   const legacy = { walk: 'cape', ...terrainProfile({ left: 130, heights: [0, 12, 7, -2, 0] }) }
   const change = changeWalk(host, legacy, { heights: [[2, -12]] })
@@ -424,7 +450,11 @@ if (area) {
           const session = await at(site, 'cable')
           assert.ok(walk.contact(session.game) === site.cable)
           session.step({ use: true })
-          ticks(session, 47)
+          // The handle first lifts its passenger at the post. Release
+          // during travel, once the empty runner has a distance to reel in.
+          const start = site.cable.x
+          for (let i = 0; i < walk.rate * 2 && session.game.hero.x < start + 12; i++) session.step({})
+          assert.ok(session.game.hero.x >= start + 12, site.id + ' cable never left its post')
           replay(session)
           assert.ok(session.game.cable.line === site.cable)
           if (traversal.runner) {

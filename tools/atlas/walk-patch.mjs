@@ -52,7 +52,14 @@ function sourceValues(item, heights, ProjectError) {
   for (let i = 1; i < points.length; i++) {
     const [x, y] = points[i]
     const [left, prior] = points[i - 1]
-    if (Math.abs(y - prior) > (x - left) * 0.75)
+    const rise = y - prior
+    const original = item.knots[i][1] - item.knots[i - 1][1]
+    const limit = (x - left) * 0.75
+    // Hand-authored steep spans may move together. Preserve their signed
+    // grade so the inverse edit obeys exactly the same rules as the draft.
+    if (Math.abs(original) > limit && rise !== original)
+      throw new ProjectError('Move both ends of the steep span together at ' + left + '–' + x)
+    if (Math.abs(original) <= limit && Math.abs(rise) > limit)
       throw new ProjectError('Keep the grade between control points within 3:4')
   }
   return points.slice(1)
