@@ -1,3 +1,4 @@
+import { roadPreview } from './preview.mjs'
 // An offline, paused session. No input replay, live player, UI, or save data.
 import { newGame } from '../../src/game/index.js'
 import { lands, landPack } from '../../src/stream/rules.js'
@@ -12,7 +13,7 @@ import { sanctuaries } from '../../src/nature/secrets.js'
 import { paint, paintMap, resize } from '../../src/scene/render.js'
 import { width as seaWidth } from '../../src/frontier/routes.js'
 import { study } from '../agent/frontier.mjs'
-import { walkScene } from './walk-scene.mjs'
+import { walkScene, routes } from './walk-scene.mjs'
 import { variant } from './variant.mjs'
 
 patience.sight = Infinity
@@ -66,34 +67,10 @@ function outside({ group, x, y }, hour, draft) {
   mapReady = true
 }
 
-// The road map is read when its modules are initialized. Run the same
-// already-built page in a fresh editor frame for a design.json candidate.
-async function roadPreview(frame, hour, documentMap) {
-  const page = document.createElement('iframe')
-  page.width = '640'
-  page.height = '320'
-  page.worldPreview = { document: documentMap }
-  const loaded = new Promise((resolve, reject) => {
-    page.onload = resolve
-    page.onerror = reject
-  })
-  page.src = location.href
-  document.body.append(page)
-  try {
-    await loaded
-    const studio = page.contentWindow.studio
-    if (studio?.design !== documentMap) throw Error('The editor frame did not load its draft map')
-    const result = studio.draw(frame, hour)
-    ctx.drawImage(result, 0, 0)
-    return image
-  } finally {
-    page.remove()
-  }
-}
-
 function draw(frame, hour, draft) {
+  if (draft?.walk) return roadPreview(image, frame, hour, undefined, draft.walk)
   if (frame.walk) return walkScene(frame, hour)
-  if (draft?.document) return roadPreview(frame, hour, draft.document)
+  if (draft?.document) return roadPreview(image, frame, hour, draft.document)
   // The first paint chooses the lighting backend for the page. Always use
   // the editor's software lighting, even when the first jump is indoors.
   if (!mapReady && (frame.floor || frame.zone)) outside({ group: 'road', x: spawnX, y: spawnY }, hour)
@@ -127,6 +104,7 @@ function draw(frame, hour, draft) {
 
 window.studio = {
   draw,
+  profile: (id) => routes.districts.get(id).heights.slice(1, -1),
   design,
   commit(change) {
     current = null

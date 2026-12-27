@@ -4,12 +4,14 @@ import { pathToFileURL } from 'node:url'
 
 // The walking map has its own coordinate space. Rows can overlap in both
 // axes, so the district is always part of the address.
-export async function walkArea({ root, track }) {
+export async function walkArea({ root, track }, revision = 0) {
   const source = 'src/explore/routes.js'
   const file = join(root, source)
   if (!existsSync(file)) return
   track?.(file)
-  const { districts } = await import(pathToFileURL(file))
+  const url = pathToFileURL(file)
+  if (revision) url.searchParams.set('atlas', String(revision))
+  const { districts } = await import(url)
   const lines = readFileSync(file, 'utf8').split('\n')
   function origin(call, id, trail) {
     const at = lines.findIndex(
@@ -30,7 +32,19 @@ export async function walkArea({ root, track }) {
       return {
         ...base,
         id: id + suffix,
+        ...(ground === site.floor && site.heights
+          ? { origin: site.left, profile: site.heights.slice(1, -1) }
+          : {}),
         name,
+        caption: name.replace(/^Walk /, ''),
+        layout: [
+          x,
+          site.path.row * 1550 +
+            (ground === site.floor
+              ? 0
+              : (ground.below ? 1 : -1) * (site.walks.indexOf(ground) + 1) * 350),
+        ],
+        label: !suffix ? site.name : ground.trail,
         x,
         y,
         bounds: { left: x - 320, right: x + 320, top: y - 160, bottom: y + 160 },

@@ -203,6 +203,21 @@ playtest(
       const [width, height, png] = await shot(start)
       assert.deepEqual([width, height], [640, 320])
       assert.ok(png.length > 5000)
+      const change = model.edit(start, { heights: [[6, -30]] })
+      assert.ok(change.source.after.includes(',-30,') || change.source.after.includes(', -30,'))
+      assert.equal(change.source.before, readFileSync(change.source.path, 'utf8'))
+      assert.notEqual((await shot(start, change.draft))[2], png)
+      assert.equal((await shot(start))[2], png)
+      for (const heights of [
+        [[6, -1000]],
+        [
+          [1, 2],
+          [1, 1],
+        ],
+        [[0, 1]],
+        [[3, '4']],
+      ])
+        assert.throws(() => model.edit(start, { heights }))
       const shifted = model.point(walking, start, start.x + 100, start.y)
       assert.notEqual((await shot(shifted))[2], png)
     }

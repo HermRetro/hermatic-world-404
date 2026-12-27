@@ -31,6 +31,8 @@ export async function studio({
   bare = false,
   entry = '../tools/lands/studio.mjs',
   preview = false,
+  assetsOnly = false,
+  plugins = [],
 } = {}) {
   const result = await build({
     root: root(''),
@@ -40,6 +42,7 @@ export async function studio({
     define: preview ? { 'import.meta.env.DEV': 'true' } : undefined,
     logLevel: 'silent',
     plugins: [
+      ...plugins,
       {
         name: 'lands-studio',
         enforce: 'pre',
@@ -57,6 +60,7 @@ export async function studio({
   })
   const { output } = Array.isArray(result) ? result[0] : result
   const files = new Map(output.map((item) => ['/' + item.fileName, item]))
+  if (assetsOnly) return files
   const browser = await launch()
   const reducedMotion = calm ? 'reduce' : 'no-preference'
   const page = await browser.newPage({ viewport, reducedMotion, serviceWorkers: 'block' })

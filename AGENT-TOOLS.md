@@ -16,6 +16,10 @@ The adapter path is relative to the selected project. Capture and the browser te
 Chromium. Install it from this checkout with `npx --no-install playwright-core install chromium --only-shell`
 or use the existing `CHROMIUM_PATH` setting.
 
+## Send a playtest
+
+From the engine checkout, `npm run library -- studio world-404 --at walk/sunset-lake` returns a local browser link. Send the URL to the player. On a checkout without the walking map, target `spawn` or a room ID. The walking map loads first. Use the Atlas menu for the old road, interiors and voyages. Play from here, stop with Escape to explore that spot, pan and zoom, or press F during play to mark an issue. Playtests leave the journal and authored spawn alone. The walking map uses local checkpoints for rewind. Rewinding the older road replays the inputs from the start of the test and can be slower on long runs.
+
 ## Inspect with Atlas
 
 With an Atlas-capable engine, start with `atlas`. Add `"name":"world-404"` to every library call. Omit the name on the single-project host above.
@@ -34,7 +38,7 @@ With an Atlas-capable engine, start with `atlas`. Add `"name":"world-404"` to ev
 
 The numbered sheets include all authored land screens, the old road, trails, hollows, interiors and voyage panoramas. Use the IDs returned by the current sheet. The camera renders a paused development scene without a player save. For a fast jump to an object or coordinate, `px` gives the target inside the returned image. Use `zoom:2` for a close-up. Repeat with the last stamp in `since` to skip unchanged views.
 
-On checkouts with the new walking map, use `{"at":"walk"}` for the district sheet and `{"at":"walk/sunset-lake"}` to jump straight in. The main views come first, followed by the edges and each side trail. Choose a district when supplying coordinates. Use `mode:"info"` at a stop to find its destination. Walking routes are edited in source.
+On checkouts with the new walking map, use `{"at":"walk"}` for the district sheet and `{"at":"walk/sunset-lake"}` to jump straight in. The main views come first, followed by the edges and each side trail. Choose a district when supplying coordinates. Use `mode:"info"` at a stop to find its destination. Read a district's `mode:"info"` profile before previewing, for example `{"at":"walk/sunset-lake","patch":{"heights":[[6,8]]}}`. Each step is 160 pixels across. The height values are offsets from the pass between districts, indexed from 1 to 11. Shared ends, entrances and side trails remain in source. Recheck both directions and boarding after a grade change.
 
 Outdoor positions are world pixels. For local coordinates give `at` a floor or voyage ID such as `inside/attic` or `voyage/coast`. Those cameras respect the room edges and voyage horizon. Objects without a fixed position return their source. Use the playtest tools below to check what the player can reach.
 

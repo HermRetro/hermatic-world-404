@@ -1,10 +1,11 @@
-import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { trackSources, walkPoint, inspectWalk } from './walking-atlas.mjs'
 import { lands } from '../../src/lands/places.js'
 import { leftOf, topOf, tall, wide } from '../../src/lands/kit/tiles.js'
 import { loadAll, plansOf } from '../lands/read.mjs'
 import { open } from '../lands/world.mjs'
 import { wiresOf } from '../lands/specs.mjs'
+import { changeWalk, walkPreview } from './walk-patch.mjs'
 import { walkArea } from './walk.mjs'
 import { otherAreas } from './areas.mjs'
 import { overview } from './overview.mjs'
@@ -84,14 +85,7 @@ export async function atlas(host) {
   const { ProjectError } = host
   // The browser uses art and scene modules outside Node's import graph.
   host.track?.(join(host.root, 'src/trails/design.json'))
-  if (host.watch) {
-    for (const dir of ['src', 'assets', 'tools/atlas']) {
-      const root = join(host.root, dir)
-      for (const file of readdirSync(root, { recursive: true, withFileTypes: true }))
-        if (file.isFile()) host.watch(join(file.parentPath, file.name))
-    }
-    host.watch(join(host.root, '404.html'))
-  }
+  trackSources(host)
   const regions = (await loadAll()).map(country)
   for (const area of regions)
     for (const view of area.views) if (view.literal) host.track?.(view.literal.file.file)
@@ -107,6 +101,7 @@ export async function atlas(host) {
   }
   return {
     title: 'World 4-04',
+    start: walking?.sample?.id ?? 'spawn',
     sharedPlane: true,
     groups,
     overview: () => overview(regions, other),
@@ -115,6 +110,7 @@ export async function atlas(host) {
       return studio({
         entry: '../tools/atlas/camera.mjs',
         preview: true,
+        plugins: [walkPreview],
         viewport: { width: 640, height: 320 },
         bare: true,
       })
@@ -131,11 +127,7 @@ export async function atlas(host) {
       walk,
     }),
     point(area, item, x, y) {
-      if (area.id === 'walk') {
-        if (!item.walk || Math.abs(x - item.x) > 1920 || Math.abs(y) > 3000)
-          throw new ProjectError('Choose a nearby walking district, e.g. walk/sunset-lake')
-        return { ...item, id: item.scope + '@' + x + ',' + y, x, y }
-      }
+      if (area.id === 'walk') return walkPoint(ProjectError, item, x, y)
       if (area.id === 'inside') {
         if (!item.floor) throw new ProjectError('Choose an interior floor by name or ID')
         if (Math.abs(x) > 2000 || Math.abs(y) > 2000) throw new ProjectError('Outside the interior')
@@ -167,6 +159,7 @@ export async function atlas(host) {
         const direction = (v) => (v.y < here.y ? '↑' : v.y > here.y ? '↓' : v.x < here.x ? '←' : '→')
         if (near.length) lines.push(near.map((v) => direction(v) + v.id).join(' '))
       }
+      if (item.walk) return inspectWalk(areaOf(item), item)
       if (item.kind) lines.push(item.kind)
       if (item.placement) {
         const [col, row] = item.placement.square
@@ -225,7 +218,7 @@ export async function atlas(host) {
     },
     edit(item, patch) {
       const area = areaOf(item)
-      if (area.id === 'walk') throw new ProjectError('Edit the walking route in ' + item.source)
+      if (area.id === 'walk') return changeWalk(host, item, patch)
       if (area.id === 'road' && item.kind === 'point') return changePoint(host, item, patch)
       const change = Object.hasOwn(patch, 'by')
         ? moveObject(host, area, item, patch)
