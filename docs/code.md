@@ -123,6 +123,7 @@ docs/                  lands.md the rules for a land, tools.md how to try it out
 editor/                the map editor of the old trails (development only)
 tools/                 builds, exports and checks
   agent/               the adapter for agents
+  atlas/               fast world views, source locations and previews of map edits
   lands/               pictures, checks and plans of lands; agreed.mjs is what they promised each other
     faults/            what check.mjs looks for, one file for each kind of fault
   play/                the finished page held open, for somebody who plays it by hand

@@ -16,6 +16,36 @@ The adapter path is relative to the selected project. Capture and the browser te
 Chromium. Install it from this checkout with `npx --no-install playwright-core install chromium --only-shell`
 or use the existing `CHROMIUM_PATH` setting.
 
+## Inspect with Atlas
+
+With an Atlas-capable engine, start with `atlas`. Add `"name":"world-404"` to every library call. Omit the name on the single-project host above.
+
+| Task                                       | Arguments                                                      |
+| ------------------------------------------ | -------------------------------------------------------------- |
+| Map the world                              | `{}`                                                           |
+| See one sample per area                    | `{"mode":"scan"}`                                              |
+| See the Waterworks sheet                   | `{"at":"waterworks"}`                                          |
+| Jump to a room or a numbered cell          | `{"at":"Pump House"}` or `{"at":"v7173840/15"}`                |
+| Find objects by name or kind               | `{"at":"pump","mode":"find"}`                                  |
+| Read coordinates, placement and nearby IDs | `{"at":"waterworks/pump","mode":"info"}`                       |
+| Jump to the screen containing a point      | `{"x":2163,"y":1768}`                                          |
+| Center the camera exactly outdoors         | `{"mode":"center","x":2163,"y":1768}`                          |
+| Compare a few places                       | `{"at":["Rabbit Row","main:2","inside/attic","voyage/coast"]}` |
+
+The numbered sheets include all authored land screens, the old road, trails, hollows, interiors and voyage panoramas. Use the IDs returned by the current sheet. The camera renders a paused development scene without a player save. For a fast jump to an object or coordinate, `px` gives the target inside the returned image. Use `zoom:2` for a close-up. Repeat with the last stamp in `since` to skip unchanged views.
+
+On checkouts with the new walking map, use `{"at":"walk"}` for the district sheet and `{"at":"walk/sunset-lake"}` to jump straight in. The main views come first, followed by the edges and each side trail. Choose a district when supplying coordinates. Use `mode:"info"` at a stop to find its destination. Walking routes are edited in source.
+
+Outdoor positions are world pixels. For local coordinates give `at` a floor or voyage ID such as `inside/attic` or `voyage/coast`. Those cameras respect the room edges and voyage horizon. Objects without a fixed position return their source. Use the playtest tools below to check what the player can reach.
+
+For a terrain change, ask for `{"at":"Pump House","mode":"grid"}` first. Each screen uses zero-based columns 0–39 and rows 0–19. A tile is 16 pixels. On a writable server, preview `atlas_edit` with `{"at":"Pump House","patch":{"tiles":[[11,10,"###"]]}}`. Each triple writes a horizontal run. The preview shows before on the left and after on the right. To apply the change, call `atlas_edit` with `{"save":"<code>"}` and the game name if needed. Generated rooms, object markers and scripts require source edits. Atlas includes the best available source location. Check routes after changing collision.
+
+For objects with `move` in their `mode:"info"` response, use a relative tile offset. Preview `{"at":"waterworks/pot-pump","patch":{"by":[1,0]}}` to move the pot one tile right. Positive y goes down. The destination must be an empty `.` or `:` on the same screen. Only unique, named placements with explicit coordinates support this edit. The source jump leads to the placement when available. Check wiring and playtest any affected puzzles.
+
+For a road point, use `mode:"info"` to see editable fields. For example, `{"at":"main:2","patch":{"camp":true}}` previews adding a campfire through the editor compiler. The full editor workflow below remains available for larger changes.
+
+From the engine checkout, `npm run library -- atlas world-404 --prepare` builds an optional local cache under `.hermatic/`. Run it after a large set of edits for fast jumps in future sessions. Use `node tools/cli/main.mjs library atlas world-404 --session` for JSON lines. An image request needs a new output path, for example `{"at":"Pump House","out":"/tmp/pump.png"}`.
+
 ## Inspect and test a draft
 
 1. Call `world404_inspect` with `{}` to obtain the current `document`, its `revision`, and a summary of paths, camps, regions and scenery.

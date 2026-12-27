@@ -1,0 +1,211 @@
+import assert from 'node:assert/strict'
+import { test, before } from 'node:test'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createAtlas } from '../../tools/agent.mjs'
+import { sources } from '../../tools/atlas/sources.mjs'
+import { changeTiles } from '../../tools/atlas/tiles.mjs'
+import { lands } from '../../src/lands/places.js'
+import { rowsOf } from '../../src/lands/kit/tiles.js'
+import { plansOf } from '../../tools/lands/read.mjs'
+import { playtest } from '../helpers/playtest.mjs'
+
+const root = fileURLToPath(new URL('../..', import.meta.url))
+let model
+before(async () => {
+  model = await createAtlas({ root, ProjectError: Error })
+  for (const area of model.groups)
+    for (const point of [...area.views, ...(area.objects ?? [])]) point.group = area.id
+})
+const group = (id) => model.groups.find((area) => area.id === id)
+const find = (id) =>
+  model.groups.flatMap((a) => [...a.views, ...(a.objects ?? [])]).find((item) => item.id === id)
+
+test('Atlas covers every authored screen, road, trail, interior and voyage with unique usable targets', () => {
+  const ids = new Set()
+  const lines = new Map()
+  for (const area of model.groups) {
+    assert.ok(area.views.length > 0)
+    for (const item of [area, ...area.views, ...(area.objects ?? [])]) {
+      assert.ok(!ids.has(item.id), item.id)
+      ids.add(item.id)
+      if (item === area) continue
+      assert.ok(Number.isFinite(item.x) && Number.isFinite(item.y), item.id)
+      const [path, line] = item.source.split(':')
+      assert.ok(path.startsWith('src/'), item.id)
+      if (!lines.has(path)) lines.set(path, readFileSync(join(root, path), 'utf8').split('\n').length)
+      if (line) assert.ok(Number(line) >= 1 && Number(line) <= lines.get(path), item.source)
+    }
+  }
+  for (const { id } of lands) {
+    const area = group(id)
+    const cells = plansOf(area.def).reduce((total, p) => total + (p.cols * p.rows) / 800, 0)
+    assert.equal(area.views.length, cells, id)
+  }
+  const pump = find('waterworks/4,2')
+  assert.equal(pump.name, 'Pump House')
+  assert.deepEqual([pump.x, pump.y], [2160, 1764])
+  assert.match(pump.source, /waterworks\/rooms\/water.js:\d+$/)
+  assert.match(model.grid(pump), /\b19 \+#########/)
+  assert.match(model.inspect(pump).join('\n'), /waterworks\/pump\b/)
+  const pipe = find('waterworks/pipe-pump')
+  assert.notDeepEqual([pipe.x, pipe.y], [0, 0])
+  assert.ok(find('waterworks/house').unplaced)
+  assert.ok(find('main:2').roomId)
+  assert.equal(find('inside/attic').scope, 'cabin')
+  assert.equal(find('voyage/coast').bounds.right, 1440)
+  assert.ok(model.point(group('inside'), find('inside/attic'), 230, -146).local)
+  assert.equal(model.point(group('waterworks'), pump, 2160, 1764).source, pump.source)
+  for (const id of ['spawn', 'main:2', 'hollow:roots', 'inside/attic', 'voyage/coast'])
+    assert.ok(ids.has(id))
+  assert.ok(model.overview().subarray(1, 4).equals(Buffer.from('PNG')))
+})
+
+test('Every editable screen maps a one-tile preview back to exactly one cell of its room', () => {
+  for (const area of model.groups) {
+    for (const view of area.views) {
+      if (!view.hasGrid) continue
+      const patch = (x, y, mark) => model.edit(view, { tiles: [[x, y, mark]] })
+      if (!view.literal) {
+        assert.throws(() => patch(0, 0, '#'), /literal grid/)
+        continue
+      }
+      const { plan, dx, dy } = view
+      const rows = plan.map.slice(dy, dy + 20).map((row) => row.slice(dx, dx + 40))
+      const cell = rows.join('').search(/[.#=+~:-]/)
+      if (cell < 0) continue
+      const x = cell % 40,
+        y = Math.floor(cell / 40)
+      const next = rows[y][x] === '#' ? '.' : '#'
+      const { draft } = patch(x, y, next)
+      const expected = plan.map.slice()
+      const line = expected[dy + y]
+      expected[dy + y] = line.slice(0, dx + x) + next + line.slice(dx + x + 1)
+      assert.equal(draft.index, plan.order, view.id)
+      assert.deepEqual(rowsOf(draft.map), expected, view.id)
+    }
+  }
+})
+
+test('A tile draft touches one unambiguous map, including repeated rooms and multi-screen offsets', (t) => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'atlas-tiles-'))
+  const folder = join(dir, 'src/lands/test')
+  mkdirSync(folder, { recursive: true })
+  const path = join(folder, 'rooms.js')
+  t.after(() => {
+    assert.deepEqual(readdirSync(folder), ['rooms.js'])
+    rmSync(dir, { recursive: true })
+  })
+  const map = '\n' + '  ' + ('A' + '.'.repeat(79) + '\n  ').repeat(20)
+  const def = {
+    id: 'test',
+    at: [0, 4],
+    rooms: [
+      { at: [0, 0], map },
+      { at: [2, 0], map },
+    ],
+  }
+  const code =
+    'export const rooms = [' +
+    def.rooms.map((r) => '{ at: [' + r.at + '], map: `' + map + '` }').join(',\n') +
+    ']'
+  writeFileSync(path, code)
+  const loaded = { def, files: [{ name: 'rooms.js', file: path, code }] }
+  const plan = plansOf(def)[1]
+  const target = { ...sources(loaded).room(plan), plan, dx: 40, dy: 0 }
+  const patch = (tiles, item = target) =>
+    changeTiles({ root: dir, ProjectError: Error }, { def, id: def.id, loaded }, item, { tiles })
+  for (const tiles of [
+    [[0, 0, '`']],
+    [[39, 0, '##']],
+    [[1, 1, 'g']],
+    [[-1, 0, '#']],
+    [[0, 20, '#']],
+    [[0, 0, '$' + '{']],
+  ])
+    assert.throws(() => patch(tiles), /columns/)
+  assert.throws(() => patch([[0, 0, '.']], { ...target, dx: 0 }), /marker/)
+  const change = patch([[1, 1, '##']])
+  assert.equal(readFileSync(path, 'utf8'), code)
+  const expected = code.lastIndexOf(map) + map.indexOf('A') + 83 + 41
+  assert.deepEqual(change.source, {
+    path,
+    before: code,
+    after: code.slice(0, expected) + '##' + code.slice(expected + 2),
+  })
+})
+
+test('Only literal named placements move, within their own screen and onto unoccupied terrain', () => {
+  const pot = find('waterworks/pot-pump')
+  const change = model.edit(pot, { by: [1, 0] })
+  assert.equal(change.view, find('waterworks/4,2'))
+  assert.deepEqual(change.draft.move.to, [165, 51])
+  assert.match(pot.source, /waterworks\/puzzles\/upstream.js:/)
+  assert.equal(change.source.after, change.source.before.replace('at(164, 51', 'at(165, 51'))
+  assert.match(model.inspect(pot).join('\n'), /move/)
+  const pump = find('waterworks/pump')
+  assert.match(pump.source, /waterworks\/puzzles\/works.js:/)
+  assert.match(pump.definition, /waterworks\/parts\/stroke.js:/)
+  assert.throws(() => model.edit(pump, { by: [1, 0] }), /unique/)
+  for (const by of [
+    [0, 0],
+    [45, 0],
+    [1.1, 0],
+    ['x', 0],
+  ])
+    assert.throws(() => model.edit(pot, { by }))
+  assert.throws(() => model.edit(find('waterworks/jar-of-pump'), { by: [-1, 0] }), /empty/)
+})
+
+playtest(
+  'The offline camera visits all scene families and paints isolated terrain and road previews',
+  async (t) => {
+    const desk = await model.open()
+    t.after(() => desk.close())
+    const shot = async (item, draft) =>
+      desk.page.evaluate(
+        async ([frame, draft]) => {
+          const canvas = await window.studio.draw(frame, 12, draft)
+          return [canvas.width, canvas.height, canvas.toDataURL()]
+        },
+        [model.frame(item), draft],
+      )
+    const room = find('waterworks/4,2')
+    const point = find('main:2')
+    const before = await shot(room)
+    const move = model.edit(find('waterworks/pot-pump'), { by: [1, 0] })
+    assert.notEqual((await shot(move.view, move.draft))[2], before[2])
+    const preview = model.edit(room, { tiles: [[11, 10, '###']] })
+    assert.notEqual((await shot(room, preview.draft))[2], before[2])
+    const road = await shot(point)
+    const camp = model.edit(point, { camp: true })
+    assert.notEqual((await shot(point, camp.draft))[2], road[2])
+    assert.throws(() => model.edit(find('main:0'), { camp: false }), /Reserved camp/)
+    for (const id of ['hollow:roots', 'inside/attic', 'voyage/coast']) {
+      const [width, height, png] = await shot(find(id))
+      assert.deepEqual([width, height], [id === 'voyage/coast' ? 1440 : 640, 320])
+      assert.ok(png.length > 5000)
+    }
+    const walking = group('walk')
+    if (walking) {
+      const start = find('walk/sunset-lake')
+      for (const point of walking.objects) for (const to of point.links) assert.ok(find(to), to)
+      const [width, height, png] = await shot(start)
+      assert.deepEqual([width, height], [640, 320])
+      assert.ok(png.length > 5000)
+      const shifted = model.point(walking, start, start.x + 100, start.y)
+      assert.notEqual((await shot(shifted))[2], png)
+    }
+    assert.deepEqual(desk.problems, [])
+  },
+)

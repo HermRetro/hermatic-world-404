@@ -29,12 +29,15 @@ export async function studio({
   bench = '',
   calm = false,
   bare = false,
+  entry = '../tools/lands/studio.mjs',
+  preview = false,
 } = {}) {
   const result = await build({
     root: root(''),
     configFile: false,
     publicDir: false,
     envDir: false,
+    define: preview ? { 'import.meta.env.DEV': 'true' } : undefined,
     logLevel: 'silent',
     plugins: [
       {
@@ -46,7 +49,7 @@ export async function studio({
         load(id) {
           if (id === empty) return 'export default null'
 
-          if (id === root('src/main.js')) return "import '../tools/lands/studio.mjs'"
+          if (id === root('src/main.js')) return 'import ' + JSON.stringify(entry)
         },
       },
     ],

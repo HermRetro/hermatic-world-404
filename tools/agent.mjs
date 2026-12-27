@@ -190,3 +190,9 @@ export function register(tool, { z, readOnly }) {
     (args) => run(args, true),
   )
 }
+
+// The library only loads the visual index for Atlas requests.
+export async function createAtlas(host) {
+  const { atlas } = await import('./atlas/index.mjs')
+  return atlas(host)
+}
