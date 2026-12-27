@@ -64,7 +64,9 @@ function findRoad(routes, camera, frame, approach) {
     const y = ground.surface(x)
     if (w.surface(x) < y && y - heroSize.height < w.bottom) ground = w
   }
-  const on = ground.below ? limit(ground.left + 12, x, ground.right - 12) : x
+  let on = x
+  if (ground === site.ceiling?.deck) on = limit(site.ceiling.left, x, site.ceiling.right)
+  else if (ground.below) on = limit(ground.left + 12, x, ground.right - 12)
   return { site, ground, x: on, y: ground.surface(on) }
 }
 

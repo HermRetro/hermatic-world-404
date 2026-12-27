@@ -66,7 +66,8 @@ export async function walkArea({ root, track }) {
     const terrain = terrainProfile(site)
     const affected = terrainViews(site, routes)
     function view(suffix, name, ground, x) {
-      const y = Math.round(ground.surface(x)) - 64
+      // Frame the playable side of the path, including upside-down trails.
+      const y = Math.round(ground.surface(x)) + (ground.inverted ? 64 : -64)
       return {
         ...base,
         id: id + suffix,
@@ -117,7 +118,8 @@ export async function walkArea({ root, track }) {
         trails.push(spot)
       }
     }
-    objects.push(...platforms(site, base))
+    const ceiling = site.ceiling?.deck
+    objects.push(...platforms(site, base, ceiling && origin('walk', site.id, ceiling.trail)))
     for (const [i, stop] of site.stops.entries()) {
       const { name, kind, x, y, to } = stop
       const links = to ? ['walk/' + to.site.id + '/stop-' + (to.site.stops.indexOf(to) + 1)] : []

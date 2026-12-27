@@ -5,7 +5,7 @@ function middle(surface) {
   return { x, y: Math.round(surface.surface(x)) }
 }
 
-export function platforms(site, base) {
+export function platforms(site, base, ceilingSource) {
   const items = []
   const add = (surface, id, kind, name, source = base.source) =>
     items.push({
@@ -18,6 +18,10 @@ export function platforms(site, base) {
       hitLine: surface.points,
       ...middle(surface),
     })
+  if (site.ceiling) {
+    const { deck } = site.ceiling
+    add(deck, 'ceiling', 'ceiling', deck.trail, ceilingSource)
+  }
   for (const [i, shelf] of (site.shelves ?? []).entries())
     add(shelf, 'shelf-' + (i + 1), 'shelf', site.name + ' ledge ' + (i + 1))
   for (const [i, flight] of (site.steps ?? []).entries())

@@ -51,7 +51,10 @@ function lookup(map, key) {
 // landing can be on different trays at different phases of the same wheel.
 function encodeBody(value, names) {
   const foot = value.ground
-  const ground = foot?.id === 'bucket' ? { site: foot.site.id, index: foot.index } : lookup(names, foot)
+  const ground =
+    foot?.id === 'bucket'
+      ? { site: foot.site.id, index: foot.index, time: foot.time }
+      : lookup(names, foot)
   const result = { ...value, ground }
   if (value.takeoff) result.takeoff = lookup(names, value.takeoff)
   return result
@@ -63,7 +66,10 @@ function decodeBody(value, routes, rotation, traversal) {
   let ground
   if (foot && typeof foot === 'object') {
     const site = lookup(routes.districts, foot.site)
-    ground = traversal?.restoreBucket(site, { foot: 'bucket', index: foot.index, rotation }, value.x)
+    // Older games kept the phase on the owning checkpoint. Newer ones
+    // retain the takeoff tray itself while the wheel continues turning.
+    const saved = { foot: 'bucket', index: foot.index, rotation: foot.time ?? rotation }
+    ground = traversal?.restoreBucket(site, saved, value.x)
     if (!ground) throw Error('The platform beneath this recording has changed')
   } else ground = lookup(objects, foot)
   const result = { ...value, ground }

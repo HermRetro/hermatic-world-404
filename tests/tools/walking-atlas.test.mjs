@@ -239,6 +239,45 @@ if (area) {
     }
   })
 
+  if (walk.onCeiling)
+    test('Ceiling cameras start on the inverted path and resume a fall back to the ceiling', async () => {
+      for (const site of routes.districts.values()) {
+        if (!site.ceiling) continue
+        const { deck, left, right } = site.ceiling
+        const id = 'walk/' + site.id
+        const item = area.objects.find((o) => o.id === id + '/ceiling')
+        assert.deepEqual(item.hitLine, deck.points)
+        const prefix = id + '/trail-' + (site.walks.indexOf(deck) + 1) + '-'
+        const views = area.views.filter((v) => v.id.startsWith(prefix))
+        assert.ok(views.length)
+        for (const spot of views) {
+          assert.ok(spot.y > deck.surface(spot.x))
+          const session = await testWalk(spot, spot, {})
+          assert.ok(session.game.hero.ground === deck)
+          const y = session.game.hero.y
+          session.step({ jump: true, held: true })
+          for (let i = 0; i < 12; i++) session.step({ held: true })
+          assert.ok(session.game.hero.y > y)
+          const state = copy(session.save())
+          const land = () => {
+            for (let i = 0; i < walk.rate; i++) session.step({})
+            assert.ok(session.game.hero.ground === deck)
+            return copy(session.save())
+          }
+          const expected = land()
+          session.load(state)
+          assert.deepEqual(land(), expected)
+        }
+        for (const [x, boundary] of [
+          [deck.left, left],
+          [deck.right, right],
+        ]) {
+          const session = await testWalk(item, { x, y: deck.surface(x) }, {})
+          assert.equal(session.game.hero.x, boundary)
+        }
+      }
+    })
+
   if (traversal)
     test('Cables, wheel rides, springs and obstacle starts survive a Studio rewind', async () => {
       const at = async (site, kind, reduced = false) => {
@@ -311,9 +350,25 @@ if (area) {
             replay(session)
             assert.equal(session.game.hero.ground.index, index)
             session.step({ jump: true, held: true })
+            const { time } = session.game.checkpoint.ground
+            if (time !== undefined) assert.equal(time, session.game.rotation)
+            ticks(session, 14, { held: true })
+            if (time !== undefined && !reduced) {
+              const state = copy(session.save())
+              assert.equal(state.checkpoint.ground.time, time)
+              assert.ok(state.rotation > time)
+              // Earlier games stored the phase on the checkpoint.
+              const earlier = copy(state)
+              earlier.checkpoint.rotation = time
+              delete earlier.checkpoint.ground.time
+              session.load(earlier)
+              assert.equal(session.game.checkpoint.ground.time, time)
+              session.load(state)
+            }
             replay(session)
             walk.returnToPath(session.game)
             assert.equal(session.game.hero.ground.id, 'bucket')
+            if (time !== undefined) assert.equal(session.game.hero.ground.time, time)
             const changed = copy(session.save())
             changed.hero.ground.index = 7
             assert.throws(() => session.load(changed), /platform/)
