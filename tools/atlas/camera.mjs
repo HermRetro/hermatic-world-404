@@ -1,3 +1,4 @@
+import { mapViews } from '../../src/lands/kit/map-view.js'
 import { revisions } from './preview.mjs'
 // An offline, paused session. No input replay, live player, UI, or save data.
 import { newGame } from '../../src/game/index.js'
@@ -47,7 +48,7 @@ function landscape(hour, near, draft) {
     const def = committed.get(id) ?? landPack(id).default
     game.wild.raise(draft?.group === id ? variant(def, draft) : def)
   }
-  game.wild.mapView = landView()
+  mapViews.set(game.wild, landView())
   return game
 }
 

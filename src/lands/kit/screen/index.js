@@ -1,3 +1,4 @@
+import { mapViews } from '../map-view.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { $ } from '../../../page/elements.js'
 import { brush } from '../../../art/brush.js'
@@ -306,7 +307,7 @@ export function screens() {
     const w = g.wild
     let jobs = []
     const collect = (owner, wanted, usual) => {
-      if (import.meta.env?.DEV && w.mapView) owners.delete(owner)
+      if (import.meta.env?.DEV && mapViews.has(w)) owners.delete(owner)
       for (const state of ease(owner, wanted, usual, w.time)) {
         const box = visible(state.one.area, view)
         if (!box) continue

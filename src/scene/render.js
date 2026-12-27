@@ -1,3 +1,4 @@
+import { mapViews } from '../lands/kit/map-view.js'
 import { crossings, passing } from './crossing.js'
 import { onOldTrails } from './gestures.js'
 import { threshold, veil } from './threshold.js'
@@ -237,7 +238,8 @@ export function paintRoomMap(game) {
 export function paintMap(g, ox, oy, W, H, settings) {
   // A draft and the unchanged map can alternate on the same canvas. Each
   // needs its own ground cache and seams, even at the same coordinates.
-  if (g.wild?.mapView) country = g.wild.mapView
+  const view = mapViews.get(g.wild)
+  if (view) country = view
   setTime(g.world, settings)
   g.region = regionAt(ox + W / 2)
   const night = g.world.zones[g.region].night > 0.5

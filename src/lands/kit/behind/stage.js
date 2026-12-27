@@ -1,3 +1,4 @@
+import { mapViews } from '../map-view.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
@@ -105,7 +106,7 @@ function blend(layers, x, y, w) {
   own[0].seenAt = w.time
   const goal = (layer) => gap(layer.areas, x, y) <= nearest
   // Paused map cameras jump between rooms without advancing the clock.
-  if (passed < 0 || passed > 1 || (import.meta.env?.DEV && w.mapView)) {
+  if (passed < 0 || passed > 1 || (import.meta.env?.DEV && mapViews.has(w))) {
     for (const layer of own) layer.alpha = goal(layer) ? 1 : 0
     return
   }

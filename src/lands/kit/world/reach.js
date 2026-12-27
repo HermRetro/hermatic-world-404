@@ -1,3 +1,4 @@
+import { mapViews } from '../map-view.js'
 import { crouch, stature } from '../body.js'
 
 // What is awake: everything within about a screen and a half of her. The rest
@@ -68,7 +69,7 @@ export function reach(w) {
   const apart = new Map()
   function near(land, h) {
     // A paused map jumps between places without spending steps away from a load.
-    if (import.meta.env?.DEV && w.mapView) return within(land, h)
+    if (import.meta.env?.DEV && mapViews.has(w)) return within(land, h)
     if (!within(land, h)) return void apart.set(land, (apart.get(land) ?? 0) + 1)
     const long = apart.get(land)
     if (!long) return true
@@ -113,7 +114,7 @@ export function reach(w) {
     if (it.gone) return
     const close = around(it, h, awake) || (w.gaze && around(it, w.gaze, shown))
     if (!close && !it.kind.always && w.carried !== it) {
-      if (!import.meta.env?.DEV || !w.mapView) it.asleep++
+      if (!import.meta.env?.DEV || !mapViews.has(w)) it.asleep++
       return
     }
     comeHome(it)
