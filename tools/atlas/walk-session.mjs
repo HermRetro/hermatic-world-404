@@ -84,9 +84,14 @@ export function walkSession(routes, walking, camera, frame, settings = {}) {
     },
     climbs: () => true,
     step(input) {
-      walking.step(game, { ...input, upTap: input.up && !prior.up, drop: input.down && !prior.down })
+      const event = walking.step(game, {
+        ...input,
+        upTap: input.up && !prior.up,
+        drop: input.down && !prior.down,
+      })
       prior.up = !!input.up
       prior.down = !!input.down
+      return event
     },
     save: () => checkpoint(routes, game, prior),
     load(value) {

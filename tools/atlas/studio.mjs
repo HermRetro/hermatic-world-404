@@ -54,6 +54,7 @@ export function connect() {
   const roads = roadBridge()
   return {
     size: [640, 320],
+    ownsAudio: true,
     patchAt,
     canPlay: () => true,
     pan(c, view) {

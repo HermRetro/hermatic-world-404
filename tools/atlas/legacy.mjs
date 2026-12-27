@@ -1,6 +1,10 @@
 import './camera.mjs'
 import { paint, resize, facing, upright } from '../../src/scene/render.js'
 import { roadSession } from './road-session.mjs'
+import { soundtrack } from '../../src/frontier/audio.js'
+import { playtestSound } from './sound.mjs'
+
+const connectSound = playtestSound(soundtrack)
 
 function composite() {
   const image = document.createElement('canvas')
@@ -29,11 +33,14 @@ function composite() {
 window.studio.play = (frame, camera, settings) => {
   const session = roadSession(frame, camera, settings)
   const image = composite()
+  const sound = connectSound(settings.sound)
   resize(session.game, true)
   return {
     rate: session.rate,
     climbs: session.climbs,
     hasTools: session.hasTools,
+    pause: sound?.pause,
+    dispose: sound?.dispose,
     step: session.step,
     save: session.save,
     load(state) {
@@ -41,7 +48,9 @@ window.studio.play = (frame, camera, settings) => {
       resize(session.game, true)
     },
     draw(dt) {
-      paint(session.game, dt, session.takeEvent())
+      const event = session.takeEvent()
+      paint(session.game, dt, event)
+      sound?.update(session.game, dt, event)
       return image()
     },
     location: session.location,
