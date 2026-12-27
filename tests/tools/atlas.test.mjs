@@ -87,7 +87,8 @@ test('Every editable screen maps a one-tile preview back to exactly one cell of 
       const x = cell % 40,
         y = Math.floor(cell / 40)
       const next = rows[y][x] === '#' ? '.' : '#'
-      const { draft } = patch(x, y, next)
+      const { draft, reverse } = patch(x, y, next)
+      assert.deepEqual(reverse.patch, { tiles: [[x, y, rows[y][x]]] })
       const expected = plan.map.slice()
       const line = expected[dy + y]
       expected[dy + y] = line.slice(0, dx + x) + next + line.slice(dx + x + 1)
@@ -136,6 +137,26 @@ test('A tile draft touches one unambiguous map, including repeated rooms and mul
     assert.throws(() => patch(tiles), /columns/)
   assert.throws(() => patch([[0, 0, '.']], { ...target, dx: 0 }), /marker/)
   const change = patch([[1, 1, '##']])
+  const layered = patch([
+    [1, 1, '##'],
+    [2, 1, '+#'],
+  ])
+  assert.deepEqual(layered.reverse.patch, {
+    tiles: [
+      [2, 1, '#.'],
+      [1, 1, '..'],
+    ],
+  })
+  assert.deepEqual(layered.reverse.before, [
+    [41, '.'],
+    [42, '.'],
+    [43, '.'],
+  ])
+  assert.deepEqual(layered.reverse.after, [
+    [41, '#'],
+    [42, '+'],
+    [43, '#'],
+  ])
   assert.equal(readFileSync(path, 'utf8'), code)
   const expected = code.lastIndexOf(map) + map.indexOf('A') + 83 + 41
   assert.deepEqual(change.source, {
@@ -148,6 +169,7 @@ test('A tile draft touches one unambiguous map, including repeated rooms and mul
 test('Only literal named placements move, within their own screen and onto unoccupied terrain', () => {
   const pot = find('waterworks/pot-pump')
   const change = model.edit(pot, { by: [1, 0] })
+  assert.deepEqual(change.reverse, { patch: { by: [-1, 0] }, before: [164, 51], after: [165, 51] })
   assert.equal(change.view, find('waterworks/4,2'))
   assert.deepEqual(change.draft.move.to, [165, 51])
   assert.match(pot.source, /waterworks\/puzzles\/upstream.js:/)
@@ -181,15 +203,20 @@ playtest(
         [model.frame(item), draft],
       )
     const room = find('waterworks/4,2')
+    const commit = (draft) => desk.page.evaluate((data) => window.studio.commit(data), draft)
     const point = find('main:2')
     const before = await shot(room)
     const move = model.edit(find('waterworks/pot-pump'), { by: [1, 0] })
-    assert.notEqual((await shot(move.view, move.draft))[2], before[2])
+    const moved = (await shot(move.view, move.draft))[2]
+    assert.notEqual(moved, before[2])
     const preview = model.edit(room, { tiles: [[11, 10, '###']] })
     assert.notEqual((await shot(room, preview.draft))[2], before[2])
     const road = await shot(point)
     const camp = model.edit(point, { camp: true })
-    assert.notEqual((await shot(point, camp.draft))[2], road[2])
+    assert.deepEqual(camp.reverse.patch, { camp: null })
+    const lit = (await shot(point, camp.draft))[2]
+    assert.notEqual(lit, road[2])
+    assert.equal((await shot(point))[2], road[2])
     assert.throws(() => model.edit(find('main:0'), { camp: false }), /Reserved camp/)
     for (const id of ['hollow:roots', 'inside/attic', 'voyage/coast']) {
       const [width, height, png] = await shot(find(id))
@@ -204,6 +231,7 @@ playtest(
       assert.deepEqual([width, height], [640, 320])
       assert.ok(png.length > 5000)
       const change = model.edit(start, { heights: [[6, -30]] })
+      assert.deepEqual(change.reverse.patch, { heights: [[6, start.profile[5]]] })
       assert.ok(change.source.after.includes(',-30,') || change.source.after.includes(', -30,'))
       assert.equal(change.source.before, readFileSync(change.source.path, 'utf8'))
       assert.notEqual((await shot(start, change.draft))[2], png)
@@ -221,6 +249,22 @@ playtest(
       const shifted = model.point(walking, start, start.x + 100, start.y)
       assert.notEqual((await shot(shifted))[2], png)
     }
+    // Promote only camera revisions in this test. No source files are written.
+    await commit(move.draft)
+    await shot(point, camp.draft)
+    await commit(camp.draft)
+    assert.ok((await shot(point))[2] === lit)
+    assert.ok((await shot(room))[2] === moved)
+    if (walking) {
+      const home = find('walk/sunset-lake')
+      const { draft } = model.edit(home, { heights: [[6, -30]] })
+      const raised = (await shot(home, draft))[2]
+      await commit(draft)
+      assert.ok((await shot(home))[2] === raised)
+      assert.ok((await shot(point))[2] === lit)
+      assert.ok((await shot(room))[2] === moved)
+    }
+    assert.equal(await desk.page.locator('iframe').count(), 1)
     assert.deepEqual(desk.problems, [])
   },
 )

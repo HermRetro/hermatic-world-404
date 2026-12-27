@@ -92,6 +92,7 @@ export async function atlas(host) {
     for (const view of area.views) if (view.literal) host.track?.(view.literal.file.file)
   const other = otherAreas()
   const walking = await walkArea(host)
+  let profiles = 0
   if (walking) other.push(walking)
   const groups = [...regions, ...other]
   const areaOf = (item) => groups.find((a) => a.id === item.group)
@@ -210,8 +211,32 @@ export async function atlas(host) {
     },
     edit(item, patch) {
       const area = areaOf(item)
-      if (area.id === 'walk') return changeWalk(host, item, patch)
-      if (area.id === 'road' && item.kind === 'point') return changePoint(host, item, patch)
+      if (area.id === 'walk') {
+        const change = changeWalk(host, item, patch)
+        if (profiles < 12)
+          change.refresh = async (accept) => {
+            profiles++
+            accept(change.source.path, change.source.after)
+            const i = other.indexOf(area)
+            groups[regions.length + i] = other[i] = await walkArea(host)
+            return this
+          }
+        return change
+      }
+      if (area.id === 'road' && item.kind === 'point') {
+        const change = changePoint(host, item, patch)
+        return {
+          ...change,
+          refresh: async (accept) => {
+            const updated = await change.refresh(accept)
+            for (const next of updated) {
+              const i = other.findIndex((g) => g.id === next.id)
+              groups[regions.length + i] = other[i] = next
+            }
+            return this
+          },
+        }
+      }
       const change = Object.hasOwn(patch, 'by')
         ? moveObject(host, area, item, patch)
         : changeTiles(host, area, item, patch)

@@ -1,33 +1,74 @@
-// The road map is read when its modules are initialized. Run the same
-// already-built page in a fresh editor frame for a design.json candidate.
-export async function roadPreview(image, frame, hour, documentMap, walk, overlays = {}, keep) {
+// Road documents and walking profiles are read during module initialization.
+// Render a new revision in a frame of the already bundled page. The most recent
+// approved frame becomes the live camera without rebuilding the game.
+function loadPage(design, profiles) {
   const page = document.createElement('iframe')
   page.width = '640'
   page.height = '320'
-  if (walk) page.walkPreview = { ...overlays, [walk.site]: walk.heights }
-  else page.worldPreview = { document: documentMap }
+  if (design) page.worldPreview = { document: design }
+  if (Object.keys(profiles).length) page.walkPreview = profiles
   const loaded = new Promise((resolve, reject) => {
     page.onload = resolve
     page.onerror = reject
   })
   page.src = location.href
   document.body.append(page)
-  let retained = false
-  try {
-    await loaded
-    const studio = page.contentWindow.studio
-    if (!walk && studio?.design !== documentMap)
-      throw Error('The editor frame did not load its draft map')
-    if (walk && String(studio.profile(walk.site)) !== String(walk.heights))
-      throw Error('The walking profile did not load')
-    const result = studio.draw(frame, hour)
-    image.getContext('2d').drawImage(result, 0, 0)
-    if (keep) {
-      keep(page)
-      retained = true
+  return { page, loaded }
+}
+
+export function revisions(base) {
+  let active, next, design
+  const profiles = {}
+  // Land edits are small validated operations. Reapply them when switching
+  // frames so changing a road can never roll back a neighboring land.
+  const lands = []
+  function forget() {
+    next?.page.remove()
+    next = undefined
+  }
+  const current = () => active?.contentWindow.studio ?? base
+
+  async function preview(frame, hour, draft) {
+    forget()
+    const { walk } = draft
+    const map = draft.document ?? design
+    const rows = walk ? { ...profiles, [walk.site]: walk.heights } : profiles
+    const { page, loaded } = loadPage(map, rows)
+    try {
+      await loaded
+      const studio = page.contentWindow.studio
+      if (map && studio?.design !== map) throw Error('The editor frame did not load its draft map')
+      if (walk && String(studio.profile(walk.site)) !== String(walk.heights))
+        throw Error('The walking profile did not load')
+      for (const edit of lands) studio.commit(edit)
+      const image = await studio.draw(frame, hour)
+      next = { page, key: JSON.stringify(draft) }
+      return image
+    } finally {
+      if (next?.page !== page) page.remove()
     }
-    return image
-  } finally {
-    if (!retained) page.remove()
+  }
+
+  return {
+    ...base,
+    draw(frame, hour, draft) {
+      if (draft?.walk || draft?.document) return preview(frame, hour, draft)
+      return current().draw(frame, hour, draft)
+    },
+    commit(change) {
+      if (change.walk || change.document) {
+        if (next?.key !== JSON.stringify(change)) throw Error('Reload the saved revision')
+        active?.remove()
+        active = next.page
+        next = undefined
+        if (change.walk) profiles[change.walk.site] = change.walk.heights
+        if (change.document) design = change.document
+      } else {
+        forget()
+        if (lands.length >= 128) throw Error('Refresh the land definitions')
+        current().commit(change)
+        lands.push(change)
+      }
+    },
   }
 }

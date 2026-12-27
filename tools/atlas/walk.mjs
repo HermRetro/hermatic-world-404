@@ -1,18 +1,22 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 // The walking map has its own coordinate space. Rows can overlap in both
 // axes, so the district is always part of the address.
-export async function walkArea({ root, track }, revision = 0) {
+export async function walkArea({ root, track }) {
   const source = 'src/explore/routes.js'
   const file = join(root, source)
   if (!existsSync(file)) return
   track?.(file)
   const url = pathToFileURL(file)
-  if (revision) url.searchParams.set('atlas', String(revision))
+  // Expanding a walking-only index must not reuse the initial route module
+  // if a profile was saved before the user asked for the complete world.
+  const code = readFileSync(file, 'utf8')
+  url.searchParams.set('atlas', createHash('sha256').update(code).digest('hex'))
   const { districts } = await import(url)
-  const lines = readFileSync(file, 'utf8').split('\n')
+  const lines = code.split('\n')
   function origin(call, id, trail) {
     const at = lines.findIndex(
       (line) => line.includes(call + "('" + id + "'") && (!trail || line.includes("'" + trail + "'")),

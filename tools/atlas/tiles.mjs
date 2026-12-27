@@ -22,6 +22,8 @@ export function changeTiles(host, area, item, patch) {
   if (file.code.slice(offset, offset + original.length) !== original)
     throw new ProjectError('Grid source changed')
   const lines = original.split('\n')
+  const undo = []
+  const cells = new Map()
   for (const row of patch.tiles) {
     if (!Array.isArray(row) || row.length !== 3) throw new ProjectError('Expected [column,row,"signs"]')
     const [x, y, text] = row
@@ -41,6 +43,11 @@ export function changeTiles(host, area, item, patch) {
     const old = line.slice(start, start + text.length)
     if (old.length !== text.length || !terrain(old))
       throw new ProjectError('Cannot replace a marker or escape')
+    undo.push([x, y, old])
+    for (let i = 0; i < text.length; i++) {
+      const cell = y * wide + x + i
+      cells.set(cell, [cells.get(cell)?.[0] ?? old[i], text[i]])
+    }
     lines[n] = line.slice(0, start) + text + line.slice(start + text.length)
   }
   const map = lines.join('\n')
@@ -49,5 +56,12 @@ export function changeTiles(host, area, item, patch) {
   const def = variant(area.def, draft)
   sheetOf(def.rooms, area.id)
   const code = file.code.slice(0, offset) + map + file.code.slice(offset + original.length)
-  return landEdit(host, area, file, code, def, draft)
+  // Invert overlapping strokes in reverse order, but compare the original
+  // and final terrain only once per cell. Other areas remain independent.
+  const order = [...cells.keys()].sort((a, b) => a - b)
+  const state = (side) => order.map((i) => [i, cells.get(i)[side]])
+  return {
+    ...landEdit(host, area, file, code, def, draft),
+    reverse: { patch: { tiles: undo.reverse() }, before: state(0), after: state(1) },
+  }
 }

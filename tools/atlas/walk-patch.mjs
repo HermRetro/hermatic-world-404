@@ -74,5 +74,11 @@ export function changeWalk({ root, ProjectError }, item, patch) {
   }
   if (before === after) throw new ProjectError('The profile is unchanged')
   parseAst(after)
-  return { source: { path, before, after }, draft: { walk: { site: item.walk, heights } } }
+  const affected = (profile) => [...updates.keys()].map((n) => [n, profile[n - 1]])
+  const prior = affected(item.profile)
+  return {
+    source: { path, before, after },
+    draft: { walk: { site: item.walk, heights } },
+    reverse: { patch: { heights: prior }, before: prior, after: affected(heights) },
+  }
 }

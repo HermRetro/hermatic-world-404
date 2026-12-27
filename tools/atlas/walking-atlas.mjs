@@ -43,7 +43,7 @@ export function inspectWalk(area, item) {
 }
 
 export async function walkingAtlas(host, revision = 0) {
-  const area = await walkArea(host, revision)
+  const area = await walkArea(host)
   if (!area) return
   if (!revision) trackSources(host)
   const ids = new Set([area.id, ...area.views.map((v) => v.id), ...area.objects.map((p) => p.id)])

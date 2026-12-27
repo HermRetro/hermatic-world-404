@@ -1,4 +1,4 @@
-import { roadPreview } from './preview.mjs'
+import { revisions } from './preview.mjs'
 // An offline, paused session. No input replay, live player, UI, or save data.
 import { newGame } from '../../src/game/index.js'
 import { lands, landPack } from '../../src/stream/rules.js'
@@ -68,9 +68,7 @@ function outside({ group, x, y }, hour, draft) {
 }
 
 function draw(frame, hour, draft) {
-  if (draft?.walk) return roadPreview(image, frame, hour, undefined, draft.walk)
   if (frame.walk) return walkScene(frame, hour)
-  if (draft?.document) return roadPreview(image, frame, hour, draft.document)
   // The first paint chooses the lighting backend for the page. Always use
   // the editor's software lighting, even when the first jump is indoors.
   if (!mapReady && (frame.floor || frame.zone)) outside({ group: 'road', x: spawnX, y: spawnY }, hour)
@@ -102,7 +100,7 @@ function draw(frame, hour, draft) {
   return image
 }
 
-window.studio = {
+window.studio = revisions({
   draw,
   profile: (id) => routes.districts.get(id).heights.slice(1, -1),
   design,
@@ -111,4 +109,4 @@ window.studio = {
     const { group } = change
     committed.set(group, variant(committed.get(group) ?? landPack(group).default, change))
   },
-}
+})

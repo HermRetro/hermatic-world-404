@@ -46,5 +46,9 @@ export function moveObject(host, area, item, patch) {
       throw new ProjectError('Placement changed. Preview again.', 'CONFLICT')
     code = code.slice(0, start) + to[i] + code.slice(end)
   }
-  return { ...landEdit(host, area, file, code, def, draft), view }
+  return {
+    ...landEdit(host, area, file, code, def, draft),
+    view,
+    reverse: { patch: { by: by.map((n) => -n || 0) }, before: from, after: to },
+  }
 }

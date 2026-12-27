@@ -1,6 +1,24 @@
 import { walkScene, routes } from './walk-scene.mjs'
 import { startWalk } from './walking.mjs'
 
+// Suggest a patch using this game's own units. A pick on the walking
+// map moves the nearest control point by the distance to the ground.
+function patchAt(item, pixel, view) {
+  const { x, y } = pixel ?? item
+  if (item.hasGrid && item.bounds) {
+    const col = Math.floor((x - item.bounds.left) / 16)
+    const row = Math.floor((y - item.bounds.top) / 16)
+    if (col >= 0 && col < 40 && row >= 0 && row < 20) return { tiles: [[col, row, '#']] }
+  }
+  if (item.kind === 'point' && pixel) return { y }
+  const site = routes?.districts.get(view.frame.walk)
+  if (site?.heights && item.id === view.id && !item.id.includes('/trail-')) {
+    const i = Math.max(1, Math.min(site.heights.length - 2, Math.round((x - site.left) / 160)))
+    const delta = pixel ? y - site.floor.surface(x) : 0
+    return { heights: [[i, Math.round(site.heights[i] + delta)]] }
+  }
+}
+
 // Load the older road renderer and its separate DOM only on first use.
 // No game page or local save slot is opened by the walking map.
 function roadBridge() {
@@ -31,6 +49,7 @@ export function connect() {
   const roads = roadBridge()
   return {
     size: [640, 320],
+    patchAt,
     canPlay: () => true,
     pan(c, view) {
       if (!view.frame.walk) return
