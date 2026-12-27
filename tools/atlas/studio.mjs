@@ -1,6 +1,8 @@
 import { walkScene, routes } from './walk-scene.mjs'
 import { heightAt } from './walk-profile.mjs'
 import { startWalk } from './walking.mjs'
+import { localFrame } from './local-frame.mjs'
+import { cameraPage } from './camera-page.mjs'
 
 // Suggest a patch using this game's own units. A pick on the walking
 // map moves the nearest control point by the distance to the ground.
@@ -25,12 +27,7 @@ function roadBridge() {
   let page, ready
   function open() {
     if (ready) return ready
-    page = document.createElement('iframe')
-    page.width = 640
-    page.height = 320
-    page.tabIndex = -1
-    page.setAttribute('aria-hidden', 'true')
-    page.style.cssText = 'position:fixed;left:-3000px;top:0;visibility:hidden;pointer-events:none'
+    page = cameraPage()
     ready = new Promise((resolve, reject) => {
       page.onload = () => {
         const bridge = page.contentWindow.studio
@@ -60,7 +57,7 @@ export function connect() {
     },
     explore(camera, view, time) {
       const { x, y, hour } = camera
-      const frame = { ...view.frame, x, y, local: true, panorama: false }
+      const frame = localFrame(view.frame, x, y)
       if (frame.walk) return walkScene(frame, hour, time)
       return roads.open().then((bridge) => bridge.draw(frame, hour))
     },

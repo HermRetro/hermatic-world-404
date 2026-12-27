@@ -31,6 +31,18 @@ const group = (id) => model.groups.find((area) => area.id === id)
 const find = (id) =>
   model.groups.flatMap((a) => [...a.views, ...(a.objects ?? [])]).find((item) => item.id === id)
 
+test('Studio centers each interior and voyage without changing the normal camera', () => {
+  for (const area of model.groups)
+    for (const item of area.views) {
+      const frame = model.frame(item)
+      const local = model.studioFrame(item)
+      if (area.id === 'inside' || area.id === 'voyage') {
+        assert.deepEqual(local, { ...frame, local: true, panorama: false })
+        assert.deepEqual(model.frame(item), frame)
+      } else assert.equal(local, undefined)
+    }
+})
+
 test('A renderer-free atlas keeps all target positions and reconstructs old-road outcomes', async () => {
   const light = await createAtlas({ root, ProjectError: Error, testing: true })
   const positions = ({ groups }) =>
@@ -354,6 +366,11 @@ playtest(
       assert.ok((await shot(room))[2] === moved)
     }
     assert.equal(await desk.page.locator('iframe').count(), 1)
+    const size = await desk.page.locator('iframe').evaluate((camera) => {
+      const { innerWidth, innerHeight } = camera.contentWindow
+      return [innerWidth, innerHeight]
+    })
+    assert.deepEqual(size, [640, 320])
     assert.deepEqual(desk.problems, [])
   },
 )

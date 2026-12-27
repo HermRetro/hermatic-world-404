@@ -7,6 +7,7 @@ import { open } from '../lands/world.mjs'
 import { wiresOf } from '../lands/specs.mjs'
 import { changeWalk } from './walk-patch.mjs'
 import { camera } from './offline.mjs'
+import { localFrame } from './local-frame.mjs'
 import { walkArea, walkFrame } from './walk.mjs'
 import { otherAreas } from './areas.mjs'
 import { overview } from './overview.mjs'
@@ -135,6 +136,9 @@ export async function atlas(host) {
       const { group, x, y, zone, place, floor, panorama, local } = item
       if (!zone && !floor) return { group, x, y, width: 640, height: 320 }
       return { group, x, y, zone, place, floor, panorama, local }
+    },
+    studioFrame(item) {
+      if (item.floor || item.zone) return localFrame(this.frame(item))
     },
     point(area, item, x, y) {
       if (area.id === 'walk') return walkPoint(ProjectError, item, x, y)

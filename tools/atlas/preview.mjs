@@ -1,10 +1,10 @@
+import { cameraPage } from './camera-page.mjs'
+
 // Road documents and walking profiles are read during module initialization.
 // Render a new revision in a frame of the already bundled page. The most recent
 // approved frame becomes the live camera without rebuilding the game.
 function loadPage(design, profiles) {
-  const page = document.createElement('iframe')
-  page.width = '640'
-  page.height = '320'
+  const page = cameraPage()
   if (design) page.worldPreview = { document: design }
   if (Object.keys(profiles).length) page.walkPreview = profiles
   const loaded = new Promise((resolve, reject) => {
