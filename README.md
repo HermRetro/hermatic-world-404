@@ -2,6 +2,10 @@
 
 A hidden exploration game for HermRetro’s missing pages. The game owns its art, map, simulation, saves, visual editor integration and tests. [Hermatic Engine](https://github.com/HermRetro/hermatic-engine) provides the runtime, shared editor tools, desktop player and web exporter.
 
+## Design standards
+
+Read the [standing rules](MEMORY.md) and [design guide](docs/design-philosophy.md) before changing what a player sees or does. They cover visual hierarchy, exploration, puzzle feedback, tools and how to review a change in play. [Agent instructions](AGENTS.md) apply to both implementation and review.
+
 ## Development
 
 Develop on macOS or Linux with Node.js 22.18 or newer and npm. See [agent tools](AGENT-TOOLS.md) for the opt-in MCP adapter. [Where things are](docs/code.md) maps the code, and [the lands](docs/lands.md) explains how to build places from squares.
