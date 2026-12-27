@@ -79,7 +79,8 @@ export function changeWalk({ root, ProjectError }, item, patch) {
   return {
     source: { path, before, after },
     draft: { walk: { site: item.walk, heights } },
-    retain: (frame) => !frame.walk,
+    onlyGroup: 'walk',
+    retain: (frame) => !frame.walk || item.affected?.has(frame.walk) === false,
     reverse: { patch: { heights: prior }, before: prior, after: affected(heights) },
   }
 }

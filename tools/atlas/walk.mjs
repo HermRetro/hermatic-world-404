@@ -17,6 +17,22 @@ export const walkFrame = ({ walk, ascent, x, y, group }) => ({
   height: 320,
 })
 
+// A stationary camera sees its own platforms and terrain at the seams.
+// Transport paints only the local berth. A climb paints both roads, so
+// include both ends and any shaft looking out onto an affected upper road.
+function terrainViews(site, routes) {
+  const affected = new Set()
+  function include(center) {
+    for (const other of center.path.sites)
+      if (other.right >= center.left && other.left <= center.right) affected.add(other.id)
+  }
+  include(site)
+  for (const stop of site.stops) if (stop.climb) include(stop.to.site)
+  for (const { top, bottom } of routes.ascents ?? [])
+    if (affected.has(top.site.id)) affected.add(bottom.site.id)
+  return affected
+}
+
 // The walking map has its own coordinate space. Rows can overlap in both
 // axes, so the district is always part of the address.
 export async function walkArea({ root, track }) {
@@ -46,13 +62,14 @@ export async function walkArea({ root, track }) {
   for (const site of districts.values()) {
     const id = 'walk/' + site.id
     const base = { walk: site.id, scope: id, source: origin('district', site.id) }
+    const affected = terrainViews(site, routes)
     function view(suffix, name, ground, x) {
       const y = Math.round(ground.surface(x)) - 64
       return {
         ...base,
         id: id + suffix,
         ...(ground === site.floor && site.heights
-          ? { origin: site.left, profile: site.heights.slice(1, -1) }
+          ? { origin: site.left, profile: site.heights.slice(1, -1), affected }
           : {}),
         name,
         caption: name.replace(/^Walk /, ''),
@@ -83,6 +100,7 @@ export async function walkArea({ root, track }) {
       hitLine: site.floor.points,
       origin: home.origin,
       profile: home.profile,
+      affected,
       x: home.x,
       y: home.y + 64,
     })

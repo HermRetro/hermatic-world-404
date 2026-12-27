@@ -3,7 +3,8 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { checkpoint, references, restore } from '../../tools/atlas/walk-state.mjs'
 import { walkSession } from '../../tools/atlas/walk-session.mjs'
-import { walkArea } from '../../tools/atlas/walk.mjs'
+import { walkArea, walkFrame } from '../../tools/atlas/walk.mjs'
+import { changeWalk } from '../../tools/atlas/walk-patch.mjs'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const area = await walkArea({ root })
@@ -48,6 +49,24 @@ if (area) {
         [route.bottom.x, route.bottom.y],
         [route.bottom.x, route.cap.top],
       ])
+    }
+  })
+
+  test('Terrain invalidation follows road seams and both ends of every climb', () => {
+    for (const site of routes.districts.values()) {
+      const item = area.views.find((view) => view.id === 'walk/' + site.id)
+      const [first, next] = item.profile
+      const height = first + (first > 0 || (first === 0 && next < 0) ? -1 : 1)
+      const edit = changeWalk({ root, ProjectError: Error }, item, { heights: [[1, height]] })
+      const affected = new Set([site.id])
+      for (const other of site.path.sites)
+        if (other.left === site.right || other.right === site.left) affected.add(other.id)
+      for (const stop of site.stops) if (stop.climb) affected.add(stop.to.site.id)
+      assert.equal(edit.onlyGroup, 'walk')
+      assert.ok(edit.retain({ group: 'inside' }))
+      assert.ok(area.views.some((view) => edit.retain(walkFrame(view))))
+      for (const view of area.views)
+        if (affected.has(view.walk)) assert.equal(edit.retain(walkFrame(view)), false, view.id)
     }
   })
 
