@@ -77,6 +77,16 @@ function decodeBody(value, routes, rotation, traversal) {
   return result
 }
 
+// The handle keeps a reference to the same cable while rolling back
+// after a dismount. Keep both phases independent of the route graph.
+function motionRefs({ cable, reel, bounce }, table) {
+  return {
+    ...(cable && { cable: { ...cable, line: lookup(table, cable.line) } }),
+    ...(reel && { reel: { ...reel, line: lookup(table, reel.line) } }),
+    ...(bounce && { bounce: { ...bounce, pad: lookup(table, bounce.pad) } }),
+  }
+}
+
 export function checkpoint(routes, game, prior) {
   const { names } = references(routes)
   const { site, hero, checkpoint, seen, trip, storage, climb, landing, ...rest } = game
@@ -85,8 +95,7 @@ export function checkpoint(routes, game, prior) {
     site: site.id,
     hero: encodeBody(hero, names),
     checkpoint: encodeBody(checkpoint, names),
-    ...(game.cable && { cable: { ...game.cable, line: lookup(names, game.cable.line) } }),
-    ...(game.bounce && { bounce: { ...game.bounce, pad: lookup(names, game.bounce.pad) } }),
+    ...motionRefs(game, names),
     seen: [...seen],
     trip: trip && { ...trip, from: [trip.from.site.id, trip.from.site.stops.indexOf(trip.from)] },
     climb: lookup(names, climb),
@@ -105,8 +114,7 @@ export function restore(routes, state, traversal) {
     site: lookup(routes.districts, site),
     hero: decodeBody(hero, routes, state.rotation, traversal),
     checkpoint: decodeBody(checkpoint, routes, checkpoint.rotation, traversal),
-    ...(state.cable && { cable: { ...state.cable, line: lookup(objects, state.cable.line) } }),
-    ...(state.bounce && { bounce: { ...state.bounce, pad: lookup(objects, state.bounce.pad) } }),
+    ...motionRefs(state, objects),
     seen: new Set(seen),
     trip: trip && { ...trip, from },
     climb: lookup(objects, climb) ?? null,

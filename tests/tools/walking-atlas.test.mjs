@@ -37,6 +37,26 @@ test('The walking bridge works as an optional layer over the old road', async ()
     for (const id of entry.links ?? []) assert.ok(ids.has(id), id)
 })
 
+test('A returning cable handle refers to its route without embedding the district', () => {
+  const site = { id: 'post', floor: {}, stops: [], walks: [] }
+  site.cable = { site }
+  const routes = { districts: new Map([[site.id, site]]) }
+  const game = {
+    site,
+    hero: { ground: null },
+    checkpoint: { ground: site.floor },
+    seen: new Set([site.id]),
+    reel: { line: site.cable, x: 87, y: 19, at: 5, duration: 0.4 },
+  }
+  const saved = JSON.parse(JSON.stringify(checkpoint(routes, game, {})))
+  assert.equal(saved.reel.line, 'post/cable')
+  assert.deepEqual(restore(routes, saved).reel, game.reel)
+  saved.reel.line = 'gone/cable'
+  assert.throws(() => restore(routes, saved), /changed/)
+  delete saved.reel
+  assert.equal(restore(routes, saved).reel, undefined)
+})
+
 test('Editing a height preserves irregular distances, seam elevations and the original spacing', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'walking-profile-'))
   const src = join(dir, 'src')
@@ -325,8 +345,20 @@ if (area) {
           ticks(session, 47)
           replay(session)
           assert.ok(session.game.cable.line === site.cable)
+          if (traversal.runner) {
+            const riding = copy(session.save())
+            session.step({ jump: true })
+            ticks(session, 5)
+            const handle = traversal.runner(session.game, site.cable)
+            assert.notEqual(handle.x, site.cable.x)
+            replay(session)
+            assert.ok(session.game.reel.line === site.cable)
+            assert.deepEqual(traversal.runner(session.game, site.cable), handle)
+            session.load(riding)
+          }
           ticks(session, walk.rate * 7)
           assert.ok(session.game.hero.ground === site.cable.to.ground)
+          replay(session)
         }
         if (site.spring) {
           const session = await at(site, 'spring')
