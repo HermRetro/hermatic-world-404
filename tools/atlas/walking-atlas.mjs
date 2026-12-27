@@ -3,6 +3,7 @@ import { readdirSync } from 'node:fs'
 import { walkArea, walkFrame } from './walk.mjs'
 import { changeWalk } from './walk-patch.mjs'
 import { walkSession } from './walk-session.mjs'
+import { camera } from './offline.mjs'
 
 // These game modules are optional on checkouts predating the walking map.
 // Only a headless test needs them. Never attach storage to a Studio test.
@@ -14,7 +15,6 @@ export async function testWalk(item, camera, settings) {
   ])
   return walkSession(routes, walking, camera, item, settings)
 }
-import { camera } from './offline.mjs'
 
 export function trackSources(host) {
   if (host.watch) {

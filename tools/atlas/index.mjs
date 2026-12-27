@@ -22,10 +22,10 @@ function country(loaded) {
   const { def } = loaded
   const { id } = def
   const bounds = lands.find((place) => place.id === id)
-  const source = sources(loaded)
+  const source = loaded.files && sources(loaded)
   const views = []
   for (const plan of plansOf(def)) {
-    const origin = source.room(plan)
+    const origin = source?.room(plan)
     for (let dy = 0; dy < plan.rows; dy += tall)
       for (let dx = 0; dx < plan.cols; dx += wide) {
         const left = leftOf(plan.col + dx),
@@ -55,7 +55,7 @@ function country(loaded) {
     x: Math.round(it.x ?? it.homeX),
     y: Math.round(it.y ?? it.homeY),
     unplaced: (!it.x && !it.y && !contains(bounds, 0, 0)) || undefined,
-    ...source.thing(it),
+    ...source?.thing(it),
     thing: it,
   }))
   for (const object of objects) {
@@ -82,12 +82,22 @@ function country(loaded) {
   }
 }
 
+// The simulation needs the same targets but no source ASTs, room text,
+// file ranges or tile edits. Read the game's already imported definitions.
+async function simulationRegions() {
+  const { landPack } = await import('../../src/stream/rules.js')
+  return lands.flatMap(({ id }) => {
+    const def = landPack(id)?.default
+    return def ? [country({ def })] : []
+  })
+}
+
 export async function atlas(host) {
   const { ProjectError } = host
   // The browser uses art and scene modules outside Node's import graph.
   host.track?.(join(host.root, 'src/trails/design.json'))
-  trackSources(host)
-  const regions = (await loadAll()).map(country)
+  if (!host.testing) trackSources(host)
+  const regions = host.testing ? await simulationRegions() : (await loadAll()).map(country)
   for (const area of regions)
     for (const view of area.views) if (view.literal) host.track?.(view.literal.file.file)
   const other = otherAreas()
@@ -103,7 +113,11 @@ export async function atlas(host) {
   }
   return {
     title: 'World 4-04',
-    session: testWalk,
+    async session(item, camera, settings) {
+      if (item.walk) return testWalk(item, camera, settings)
+      const { roadSession } = await import('./road-session.mjs')
+      return roadSession(item, camera, settings)
+    },
     start: walking?.sample?.id ?? 'spawn',
     sharedPlane: true,
     groups,

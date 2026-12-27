@@ -31,6 +31,36 @@ const group = (id) => model.groups.find((area) => area.id === id)
 const find = (id) =>
   model.groups.flatMap((a) => [...a.views, ...(a.objects ?? [])]).find((item) => item.id === id)
 
+test('A renderer-free atlas keeps all target positions and reconstructs old-road outcomes', async () => {
+  const light = await createAtlas({ root, ProjectError: Error, testing: true })
+  const positions = ({ groups }) =>
+    groups.flatMap((g) => [
+      g.id,
+      ...[...g.views, ...(g.objects ?? [])].map(({ id, x, y, scope }) => [id, x, y, scope]),
+    ])
+  assert.deepEqual(positions(light), positions(model))
+  for (const id of ['spawn', 'waterworks/4,2', 'inside/attic', 'voyage/coast']) {
+    const item = find(id)
+    const start = { at: id, x: item.x, y: item.y, hour: 12 }
+    const settings = { items: ['lens'], flags: [], mode: 'here' }
+    const session = await light.session(item, start, settings)
+    const first = session.save()
+    assert.ok(first.result.found.includes('item:lens'), id)
+    for (let i = 0; i < 56; i++) session.step({ right: i < 40, jump: i === 2, held: i < 24 })
+    const snap = JSON.parse(JSON.stringify(session.save()))
+    const location = session.location()
+    assert.ok(Number.isFinite(location.x) && Number.isFinite(location.y))
+    session.load(first)
+    assert.deepEqual(session.save(), first)
+    session.load(snap)
+    assert.deepEqual(session.location(), location)
+    assert.deepEqual(session.save(), snap)
+    for (const runs of [[0, 1], [1], [1, -1], [1, 999999], [432001, 0], [1.5, 0]])
+      assert.throws(() => session.load({ runs }), /Invalid route/)
+    assert.deepEqual(session.save(), snap)
+  }
+})
+
 test('Atlas covers every authored screen, road, trail, interior and voyage with unique usable targets', () => {
   const ids = new Set()
   const lines = new Map()
