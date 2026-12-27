@@ -4,6 +4,7 @@ import { startWalk } from './walking.mjs'
 // Suggest a patch using this game's own units. A pick on the walking
 // map moves the nearest control point by the distance to the ground.
 function patchAt(item, pixel, view) {
+  if (view.frame.ascent) return
   const { x, y } = pixel ?? item
   if (item.hasGrid && item.bounds) {
     const col = Math.floor((x - item.bounds.left) / 16)
@@ -52,7 +53,7 @@ export function connect() {
     patchAt,
     canPlay: () => true,
     pan(c, view) {
-      if (!view.frame.walk) return
+      if (!view.frame.walk || view.frame.ascent) return
       const { path } = routes.districts.get(view.frame.walk)
       const site = routes.districtAt(path, c.x)
       if (site.id !== view.frame.walk) return 'walk/' + site.id

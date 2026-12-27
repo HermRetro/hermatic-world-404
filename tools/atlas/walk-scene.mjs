@@ -1,3 +1,4 @@
+import { ascentAt } from './walk-session.mjs'
 import { layoutFor } from '../../src/scene/layout.js'
 
 // Vite also builds the camera on checkouts that predate the walking map.
@@ -15,18 +16,36 @@ export function renderer() {
 }
 
 let scene, camera
-export function walkScene({ walk, x, y }, hour, time = 0) {
+export function walkScene(frame, hour, time = 0) {
+  const { walk, x, y } = frame
   if (!scene) {
     scene = renderer()
     camera = walking.wander()
     camera.started = true
   }
   camera.site = routes.districts.get(walk)
+  camera.climb = ascentAt(routes, frame) ?? null
   camera.reduced = !time
-  camera.warp++
   camera.time = time / walking.rate
   camera.night = hour >= 18 || hour < 6
-  Object.assign(camera.hero, { x, y: y + 64, lastFloor: y + 64, ground: camera.site.floor })
-  scene.paint(camera, 0, () => {})
+  // The native camera raises its anchor during a climb. Measure it in the
+  // renderer itself to center the requested world pixel through transitions.
+  let offset = camera.climb ? 16 : 64
+  for (let i = 0; i < 6; i++) {
+    camera.warp++
+    const target = y + offset
+    Object.assign(camera.hero, {
+      x,
+      y: target,
+      lastFloor: target,
+      ground: camera.climb?.line ?? camera.site.floor,
+    })
+    let shift
+    scene.paint(camera, 0, (_, point) => {
+      shift = point.y - 160
+    })
+    if (!camera.climb || shift === offset) break
+    offset = shift
+  }
   return scene.image
 }

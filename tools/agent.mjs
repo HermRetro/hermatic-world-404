@@ -195,7 +195,7 @@ export function register(tool, { z, readOnly }) {
 export const studioEntry = new URL('./atlas/studio.mjs', import.meta.url)
 // The walking game can open before indexing the separate older world.
 export async function studioAtlas({ root }) {
-  const { walkArea } = await import('./atlas/walk.mjs')
+  const { walkArea, walkFrame } = await import('./atlas/walk.mjs')
   const area = await walkArea({ root })
   if (!area) return
   return {
@@ -203,7 +203,7 @@ export async function studioAtlas({ root }) {
     start: area.sample.id,
     groups: [area],
     more: 'Load old road, interiors & voyages',
-    frame: ({ walk, x, y, group }) => ({ walk, x, y, group }),
+    frame: walkFrame,
   }
 }
 export async function studioFiles() {

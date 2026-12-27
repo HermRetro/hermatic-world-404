@@ -1,0 +1,77 @@
+import { ascentId } from './walk-session.mjs'
+
+function middle(surface) {
+  const x = Math.round((surface.left + surface.right) / 2)
+  return { x, y: Math.round(surface.surface(x)) }
+}
+
+export function platforms(site, base) {
+  const items = []
+  const add = (surface, id, kind, name) =>
+    items.push({
+      ...base,
+      id: 'walk/' + site.id + '/' + id,
+      kind,
+      name,
+      links: ['walk/' + site.id],
+      ...middle(surface),
+    })
+  for (const [i, shelf] of (site.shelves ?? []).entries())
+    add(shelf, 'shelf-' + (i + 1), 'shelf', site.name + ' ledge ' + (i + 1))
+  for (const [i, flight] of (site.steps ?? []).entries())
+    for (const [j, step] of flight.steps.entries())
+      add(step, 'stairs-' + (i + 1) + '-' + (j + 1), 'step', flight.deck.trail + ' step ' + (j + 1))
+  return items
+}
+
+// A climb connects two roads whose world coordinates overlap. Give the
+// shaft its own camera space, expressed in the lower road's coordinates.
+export function climbViews(routes, source) {
+  const views = [],
+    objects = []
+  if (!routes.ascents?.length) return { views, objects }
+  const right = Math.max(...routes.roads.map((r) => r.right))
+  for (const [i, route] of routes.ascents.entries()) {
+    const id = ascentId(route)
+    const { bottom, top, lookout } = route
+    const base = { walk: bottom.site.id, ascent: route.name, scope: id, source }
+    const address = (stop) => 'walk/' + stop.site.id + '/stop-' + (stop.site.stops.indexOf(stop) + 1)
+    const links = [address(bottom), address(top)]
+    const view = (suffix, caption, x, y) => {
+      x = Math.round(x)
+      y = Math.round(y)
+      views.push({
+        ...base,
+        id: id + suffix,
+        name: route.name + ' ' + caption,
+        caption: route.name + ' ' + caption,
+        label: route.name,
+        x,
+        y,
+        links,
+        layout: [right + 1100 + i * 1420 + x - bottom.x, y - bottom.y],
+        bounds: { left: x - 320, right: x + 320, top: y - 160, bottom: y + 160 },
+      })
+    }
+    const count = Math.ceil(route.height / 320)
+    for (let j = 0; j < count; j++)
+      view(
+        j ? '/' + (j + 1) : '',
+        j + 1 + '/' + count,
+        bottom.x,
+        bottom.y - (route.height * (j + 0.5)) / count,
+      )
+    const point = middle(lookout)
+    view('/lookout', 'lookout', point.x, point.y)
+    for (const [j, surface] of route.ledges.entries())
+      objects.push({
+        ...base,
+        ...middle(surface),
+        kind: 'perch',
+        links: [id, ...(surface === lookout.resting ? [id + '/lookout'] : [])],
+        id: id + '/ledge-' + (j + 1),
+        name: route.name + ' ledge ' + (j + 1),
+      })
+  }
+  return { views, objects }
+}

@@ -1,7 +1,19 @@
 import { join } from 'node:path'
 import { readdirSync } from 'node:fs'
-import { walkArea } from './walk.mjs'
+import { walkArea, walkFrame } from './walk.mjs'
 import { changeWalk } from './walk-patch.mjs'
+import { walkSession } from './walk-session.mjs'
+
+// These game modules are optional on checkouts predating the walking map.
+// Only a headless test needs them. Never attach storage to a Studio test.
+export async function testWalk(item, camera, settings) {
+  if (!item.walk) return
+  const [routes, walking] = await Promise.all([
+    import('../../src/explore/routes.js'),
+    import('../../src/explore/walk.js'),
+  ])
+  return walkSession(routes, walking, camera, item, settings)
+}
 import { camera } from './offline.mjs'
 
 export function trackSources(host) {
@@ -35,7 +47,10 @@ export function inspectWalk(area, item) {
   const dist = (p) => Math.hypot(p.x - item.x, p.y - item.y)
   const near = area.objects.filter(
     (p) =>
-      p !== item && p.walk === item.walk && Math.abs(item.x - p.x) < 320 && Math.abs(item.y - p.y) < 160,
+      p !== item &&
+      p.scope === item.scope &&
+      Math.abs(item.x - p.x) < 320 &&
+      Math.abs(item.y - p.y) < 160,
   )
   for (const p of near.sort((a, b) => dist(a) - dist(b)))
     lines.push(p.id + ' ' + p.kind + ' ' + p.x + ',' + p.y)
@@ -49,13 +64,14 @@ export async function walkingAtlas(host, revision = 0) {
   const ids = new Set([area.id, ...area.views.map((v) => v.id), ...area.objects.map((p) => p.id)])
   return {
     title: 'World 4-04',
+    session: testWalk,
     groups: [area],
     handles: ({ at, mode, save }) =>
       !!save ||
       (mode !== 'find' &&
         [at].flat().every((id) => ids.has(id) || id?.startsWith(area.sheet.ref + '/'))),
     open: () => camera(host, 'walk'),
-    frame: ({ walk, x, y, group }) => ({ walk, x, y, group }),
+    frame: walkFrame,
     point: (_, item, x, y) => walkPoint(host.ProjectError, item, x, y),
     inspect: (item) => inspectWalk(area, item),
     edit(item, patch) {

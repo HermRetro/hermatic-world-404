@@ -2,6 +2,12 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { ascentId } from './walk-session.mjs'
+import { climbViews, platforms } from './walk-views.mjs'
+
+// The fast Studio layout and both Atlas indexes must preserve the camera
+// space, even when the path below shares the same world coordinates.
+export const walkFrame = ({ walk, ascent, x, y, group }) => ({ walk, ascent, x, y, group })
 
 // The walking map has its own coordinate space. Rows can overlap in both
 // axes, so the district is always part of the address.
@@ -15,7 +21,8 @@ export async function walkArea({ root, track }) {
   // if a profile was saved before the user asked for the complete world.
   const code = readFileSync(file, 'utf8')
   url.searchParams.set('atlas', createHash('sha256').update(code).digest('hex'))
-  const { districts } = await import(url)
+  const routes = await import(url)
+  const { districts } = routes
   const lines = code.split('\n')
   function origin(call, id, trail) {
     const at = lines.findIndex(
@@ -70,8 +77,11 @@ export async function walkArea({ root, track }) {
         trails.push(spot)
       }
     }
+    objects.push(...platforms(site, base))
     for (const [i, stop] of site.stops.entries()) {
       const { name, kind, x, y, to } = stop
+      const links = to ? ['walk/' + to.site.id + '/stop-' + (to.site.stops.indexOf(to) + 1)] : []
+      if (stop.climb) links.push(ascentId(stop.climb))
       objects.push({
         ...base,
         id: id + '/stop-' + (i + 1),
@@ -79,15 +89,16 @@ export async function walkArea({ root, track }) {
         kind,
         x: Math.round(x),
         y: Math.round(y),
-        links: to ? ['walk/' + to.site.id + '/stop-' + (to.site.stops.indexOf(to) + 1)] : [],
+        links,
       })
     }
   }
+  const climbs = climbViews(routes, source)
   return {
     id: 'walk',
     name: 'Walk',
-    views: [...centers, ...edges, ...trails],
-    objects,
+    views: [...centers, ...edges, ...trails, ...climbs.views],
+    objects: [...objects, ...climbs.objects],
     sample: centers.find((v) => v.walk === 'sunset-lake') ?? centers[0],
     source,
   }

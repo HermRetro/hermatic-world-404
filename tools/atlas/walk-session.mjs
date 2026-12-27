@@ -1,0 +1,105 @@
+import { checkpoint, restore } from './walk-state.mjs'
+
+const limit = (min, x, max) => Math.max(min, Math.min(x, max))
+
+export function ascentId(route) {
+  return 'walk/' + route.bottom.site.id + '/climb'
+}
+
+export function ascentAt(routes, frame) {
+  if (!frame.ascent) return
+  const route = routes.ascents.find((r) => r.name === frame.ascent && r.bottom.site.id === frame.walk)
+  if (!route) throw Error('Unknown climb')
+  return route
+}
+
+function findClimb(route, camera) {
+  const { x, y } = camera
+  const site = route.bottom.site
+  if (Math.abs(x - route.bottom.x) <= 24)
+    return {
+      site,
+      x,
+      y: limit(route.cap.top + 1, y, route.bottom.y - 1),
+      ground: route.line,
+    }
+  // Off the line, choose a real ledge on the same face of the climb.
+  let best,
+    distance = Infinity
+  for (const ground of [...route.ledges, route.lookout]) {
+    const u = limit(ground.left + 4, x, ground.right - 4)
+    const v = ground.surface(u)
+    const d = Math.hypot(x - u, y - v)
+    if (d < distance) {
+      best = { site, ground, x: u, y: v }
+      distance = d
+    }
+  }
+  return best
+}
+
+function findRoad(routes, camera, frame, approach) {
+  const { path } = routes.districts.get(frame.walk)
+  const x = limit(path.left + 62, camera.x - (approach ? 100 : 0), path.right - 62)
+  const site = routes.districtAt(path, x)
+  const surfaces = [
+    site.floor,
+    ...site.walks,
+    ...site.walks.flatMap((deck) => deck.ramps),
+    ...(site.shelves ?? []),
+    ...(site.steps ?? []).flatMap((flight) => flight.steps),
+  ]
+  const candidates = surfaces.filter((w) => x >= w.left && x <= w.right)
+  const distance = (w) => Math.abs(w.surface(x) - camera.y)
+  const ground = candidates.reduce((a, b) => (distance(a) <= distance(b) ? a : b), site.floor)
+  const on = ground.below ? limit(ground.left + 12, x, ground.right - 12) : x
+  return { site, ground, x: on, y: ground.surface(on) }
+}
+
+function position(game, routes, camera, frame, mode) {
+  if (mode === 'beginning') return
+  const route = ascentAt(routes, frame)
+  const { site, ground, x, y } = route
+    ? findClimb(route, camera)
+    : findRoad(routes, camera, frame, mode === 'approach')
+  Object.assign(game.hero, { x, y, lastFloor: y, ground })
+  game.checkpoint = { ground, x, y }
+  game.site = site
+  game.seen = new Set([site.id])
+  game.trail = ground.trail ?? ''
+  game.climb = route ?? null
+  game.night = camera.hour >= 18 || camera.hour < 6
+}
+
+export function walkSession(routes, walking, camera, frame, settings = {}) {
+  let game = walking.wander()
+  game.started = true
+  game.reduced = !!settings.reduced
+  position(game, routes, camera, frame, settings.mode)
+  let prior = {}
+  return {
+    rate: walking.rate,
+    get game() {
+      return game
+    },
+    climbs: () => true,
+    step(input) {
+      walking.step(game, { ...input, upTap: input.up && !prior.up, drop: input.down && !prior.down })
+      prior.up = !!input.up
+      prior.down = !!input.down
+    },
+    save: () => checkpoint(routes, game, prior),
+    load(value) {
+      game = restore(routes, value)
+      prior = { ...value.prior }
+    },
+    location() {
+      const at = game.climb ? ascentId(game.climb) : 'walk/' + game.site.id
+      return { at, x: game.hero.x, y: game.hero.y }
+    },
+    prompt() {
+      const stop = walking.contact(game)
+      return { text: stop ? 'E · ' + stop.name : '' }
+    },
+  }
+}

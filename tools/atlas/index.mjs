@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { trackSources, walkPoint, inspectWalk } from './walking-atlas.mjs'
+import { trackSources, walkPoint, inspectWalk, testWalk } from './walking-atlas.mjs'
 import { lands } from '../../src/lands/places.js'
 import { leftOf, topOf, tall, wide } from '../../src/lands/kit/tiles.js'
 import { loadAll, plansOf } from '../lands/read.mjs'
@@ -7,7 +7,7 @@ import { open } from '../lands/world.mjs'
 import { wiresOf } from '../lands/specs.mjs'
 import { changeWalk } from './walk-patch.mjs'
 import { camera } from './offline.mjs'
-import { walkArea } from './walk.mjs'
+import { walkArea, walkFrame } from './walk.mjs'
 import { otherAreas } from './areas.mjs'
 import { overview } from './overview.mjs'
 import { sources } from './sources.mjs'
@@ -103,22 +103,17 @@ export async function atlas(host) {
   }
   return {
     title: 'World 4-04',
+    session: testWalk,
     start: walking?.sample?.id ?? 'spawn',
     sharedPlane: true,
     groups,
     overview: () => overview(regions, other),
     open: () => camera(host, 'all'),
-    frame: ({ group, x, y, zone, place, floor, panorama, local, walk }) => ({
-      group,
-      x,
-      y,
-      zone,
-      place,
-      floor,
-      panorama,
-      local,
-      walk,
-    }),
+    frame(item) {
+      if (item.walk) return walkFrame(item)
+      const { group, x, y, zone, place, floor, panorama, local } = item
+      return { group, x, y, zone, place, floor, panorama, local }
+    },
     point(area, item, x, y) {
       if (area.id === 'walk') return walkPoint(ProjectError, item, x, y)
       if (area.id === 'inside') {

@@ -248,6 +248,16 @@ playtest(
         assert.throws(() => model.edit(start, { heights }))
       const shifted = model.point(walking, start, start.x + 100, start.y)
       assert.notEqual((await shot(shifted))[2], png)
+      const shafts = walking.views.filter((v) => v.ascent)
+      const photos = new Set()
+      for (const spot of shafts) {
+        const [w, h, image] = await shot(spot)
+        assert.deepEqual([w, h], [640, 320])
+        assert.ok(image.length > 5000)
+        photos.add(image)
+      }
+      assert.equal(photos.size, shafts.length)
+      assert.ok((await shot(start))[2] === png)
     }
     // Promote only camera revisions in this test. No source files are written.
     await commit(move.draft)
