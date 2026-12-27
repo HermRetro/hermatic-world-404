@@ -39,8 +39,8 @@ function terrainViews(site, routes) {
 export async function walkArea({ root, track }) {
   const source = 'src/explore/routes.js'
   const file = join(root, source)
-  if (!existsSync(file)) return
   track?.(file)
+  if (!existsSync(file)) return
   const url = pathToFileURL(file)
   // Expanding a walking-only index must not reuse the initial route module
   // if a profile was saved before the user asked for the complete world.

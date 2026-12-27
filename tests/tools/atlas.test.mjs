@@ -61,6 +61,15 @@ test('A renderer-free atlas keeps all target positions and reconstructs old-road
   }
 })
 
+test('Only private walking sources allow a refresh to skip the old road', async () => {
+  const imageArea = await model.imageInputs()
+  const id = group('walk')?.id
+  assert.equal(imageArea('src/explore/routes.js'), id)
+  assert.equal(imageArea('src/explore/scenery/near/woodland.js'), id)
+  for (const path of ['src/scene/layout.js', 'tools/atlas/index.mjs', 'src/explored.js', '404.html'])
+    assert.equal(imageArea(path), undefined)
+})
+
 test('Atlas covers every authored screen, road, trail, interior and voyage with unique usable targets', () => {
   const ids = new Set()
   const lines = new Map()

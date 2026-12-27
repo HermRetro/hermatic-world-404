@@ -122,6 +122,12 @@ export async function atlas(host) {
     start: walking?.sample?.id ?? 'spawn',
     sharedPlane: true,
     groups,
+    async imageInputs() {
+      // Register the offline desk and its imports before deciding which
+      // pictures can be reused. Live text queries keep the small index.
+      await import('../lands/shoot.mjs')
+      return (file) => (walking && file.startsWith('src/explore/') ? walking.id : undefined)
+    },
     overview: () => overview(regions, other),
     open: () => camera(host, 'all'),
     frame(item) {
