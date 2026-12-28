@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createAtlas } from '../../tools/agent.mjs'
+import { profiles } from '../../tools/atlas/walk-source.mjs'
 import { sources } from '../../tools/atlas/sources.mjs'
 import { changeTiles } from '../../tools/atlas/tiles.mjs'
 import { lands } from '../../src/lands/places.js'
@@ -377,16 +378,17 @@ playtest(
       assert.deepEqual(change.reverse.patch, { heights: [[6, start.profile[5]]] })
       const applied = change.draft.walk.heights[5]
       assert.deepEqual(applied, start.knots ? [start.knots[6][0], -30] : -30)
-      const compact = (s) => s.replace(/\s/g, '').replaceAll(',]', ']')
-      const expected = compact(change.source.before).replace(
-        JSON.stringify(start.knots ? start.knots.slice(1) : start.profile),
-        JSON.stringify(change.draft.walk.heights),
-      )
-      assert.notEqual(expected, compact(change.source.before))
-      assert.ok(compact(change.source.after) === expected)
-      assert.equal(change.source.before, readFileSync(change.source.path, 'utf8'))
-      assert.notEqual((await shot(start, change.draft))[2], png)
-      assert.equal((await shot(start))[2], png)
+      // The author can annotate a long profile between any two points.
+      // Exactly one height token changes. Preserve comments and spacing.
+      const { before, after, path } = change.source
+      const control = profiles(before).get(start.walk).elements[5]
+      const token = start.knots ? control.elements[1] : control
+      assert.equal(Number(before.slice(token.start, token.end)), start.profile[5])
+      assert.equal(after, before.slice(0, token.start) + '-30' + before.slice(token.end))
+      assert.equal(before, readFileSync(path, 'utf8'))
+      const original = (await shot(change.view))[2]
+      assert.notEqual((await shot(change.view, change.draft))[2], original)
+      assert.equal((await shot(change.view))[2], original)
       for (const heights of [
         [[6, -1000]],
         [
@@ -418,10 +420,10 @@ playtest(
     assert.ok((await shot(room))[2] === moved)
     if (walking) {
       const home = find('walk/sunset-lake')
-      const { draft } = model.edit(home, { heights: [[6, -30]] })
-      const raised = (await shot(home, draft))[2]
+      const { draft, view } = model.edit(home, { heights: [[6, -30]] })
+      const raised = (await shot(view, draft))[2]
       await commit(draft)
-      assert.ok((await shot(home))[2] === raised)
+      assert.ok((await shot(view))[2] === raised)
       assert.ok((await shot(point))[2] === lit)
       assert.ok((await shot(room))[2] === moved)
     }

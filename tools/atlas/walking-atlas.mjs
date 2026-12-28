@@ -30,7 +30,9 @@ export function trackSources(host) {
   }
 }
 export function walkPoint(ProjectError, item, x, y) {
-  if (!item.walk || Math.abs(x - item.x) > 1920 || Math.abs(y) > 3000)
+  const length = item.knots?.at(-1)[0] ?? ((item.profile?.length ?? 0) + 1) * 160
+  const inside = item.profile && x >= item.origin && x <= item.origin + length
+  if (!item.walk || (!inside && Math.abs(x - item.x) > 1920) || Math.abs(y) > 3000)
     throw new ProjectError('Choose a nearby walking district, e.g. walk/sunset-lake')
   // The old sheet bounds describe the named view. A free pick is
   // projected through walkFrame at the new center instead.
@@ -39,24 +41,35 @@ export function walkPoint(ProjectError, item, x, y) {
 export function inspectWalk(area, item) {
   const lines = []
   if (item.profile) {
+    const total = item.profile.length
+    // Local detail stays short even when a district spans many screens.
+    const offset = item.x - item.origin
+    const at = (i) => item.knots?.[i][0] ?? i * 160
+    let nearest = 1
+    for (let i = 2; i <= total; i++)
+      if (Math.abs(at(i) - offset) < Math.abs(at(nearest) - offset)) nearest = i
+    const start = Math.max(1, Math.min(nearest - 7, total - 15))
+    const end = Math.min(start + 15, total)
+    const range = start + '–' + end + (total > 16 ? ' of ' + total + ' (move x,y for more)' : '')
     const entries = item.knots
       ? 'local x:y ' +
         item.knots
-          .slice(1, -1)
+          .slice(start, end + 1)
           .map((p) => p.join(':'))
           .join(' ')
-      : 'every 160px ' + item.profile
+      : 'every 160px ' + item.profile.slice(start - 1, end)
     lines.push(
       'Terrain from x=' +
         item.origin +
-        ' · heights 1–' +
-        item.profile.length +
+        ' · heights ' +
+        range +
         ' · ' +
         entries +
         ' · patch {heights:[[index,value]]}',
     )
-    if (item.adjusted)
-      lines.push('Built floor differs at index:y ' + item.adjusted.map((p) => p.join(':')).join(' '))
+    const adjusted = item.adjusted?.filter(([i]) => i >= start && i <= end)
+    if (adjusted?.length)
+      lines.push('Built floor differs at index:y ' + adjusted.map((p) => p.join(':')).join(' '))
   }
 
   if (item.kind) lines.push(item.kind)

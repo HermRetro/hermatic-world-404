@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { origins } from './walk-source.mjs'
+import { floorCameras } from './walk-cameras.mjs'
 import { terrainProfile } from './walk-profile.mjs'
 import { ascentId } from './walk-session.mjs'
 import { climbViews, platforms } from './walk-views.mjs'
@@ -53,6 +54,7 @@ export async function walkArea({ root, track }) {
 
   const centers = [],
     edges = [],
+    banks = [],
     trails = [],
     objects = []
   for (const site of districts.values()) {
@@ -60,9 +62,9 @@ export async function walkArea({ root, track }) {
     const base = { walk: site.id, scope: id, source: origin('district', site.id) }
     const terrain = terrainProfile(site)
     const affected = terrainViews(site, routes)
-    function view(suffix, name, ground, x) {
+    function view(suffix, name, ground, x, center) {
       // Frame the playable side of the path, including upside-down trails.
-      const y = Math.round(ground.surface(x)) + (ground.inverted ? 64 : -64)
+      const y = center ?? Math.round(ground.surface(x)) + (ground.inverted ? 64 : -64)
       return {
         ...base,
         id: id + suffix,
@@ -83,8 +85,13 @@ export async function walkArea({ root, track }) {
       }
     }
     const name = 'Walk ' + site.name
-    const home = view('', name, site.floor, (site.left + site.right) / 2)
-    centers.push(home)
+    for (const { x, y, key } of floorCameras(site)) {
+      const suffix = key ? '/' + key : ''
+      const label = key ? name + ' ' + key.replace('bank-', 'bank ') : name
+      const frames = !key ? centers : key.startsWith('bank-') ? banks : edges
+      frames.push(view(suffix, label, site.floor, x, y))
+    }
+    const middle = (site.left + site.right) / 2
     // Keep collision vertices as data so a pixel near either end still
     // resolves to the district's editable floor.
     objects.push({
@@ -96,13 +103,9 @@ export async function walkArea({ root, track }) {
       hitLine: site.floor.points,
       ...terrain,
       affected,
-      x: home.x,
-      y: home.y + 64,
+      x: middle,
+      y: Math.round(site.floor.surface(middle)),
     })
-    edges.push(
-      view('/west', name + ' west', site.floor, site.left + 320),
-      view('/east', name + ' east', site.floor, site.right - 320),
-    )
     for (const [i, path] of site.walks.entries()) {
       const length = path.right - path.left
       const frames = Math.ceil(length / 640)
@@ -134,7 +137,7 @@ export async function walkArea({ root, track }) {
   return {
     id: 'walk',
     name: 'Walk',
-    views: [...centers, ...edges, ...trails, ...climbs.views],
+    views: [...centers, ...edges, ...trails, ...climbs.views, ...banks],
     objects: [...objects, ...climbs.objects],
     sample: centers.find((v) => v.walk === 'sunset-lake') ?? centers[0],
     source,

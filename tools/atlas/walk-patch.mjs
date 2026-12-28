@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseAst } from 'vite'
+import { previewPoint } from './walk-cameras.mjs'
 import { profiles } from './walk-source.mjs'
 
 // In a preview iframe the original route constructor still computes passes,
@@ -101,6 +102,7 @@ export function changeWalk({ root, ProjectError }, item, patch) {
     prior.map(([n]) => (item.knots ? [n, item.knots[n][0], profile[n - 1]] : [n, profile[n - 1]]))
   return {
     source: { path, before, after },
+    view: previewPoint(item, updates),
     draft: { walk: { site: item.walk, heights: values } },
     onlyGroup: 'walk',
     retain: (frame) => !frame.walk || item.affected?.has(frame.walk) === false,
