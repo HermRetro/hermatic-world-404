@@ -16,6 +16,18 @@ The adapter path is relative to the selected project. Capture and the browser te
 Chromium. Install it from this checkout with `npx --no-install playwright-core install chromium --only-shell`
 or use the existing `CHROMIUM_PATH` setting.
 
+## Compact session
+
+From the engine checkout, start `npm run --silent agent -- --library ../Hermatic --name world-404 --session` once. Send just the JSON lines you need. Choose unused image filenames.
+
+```jsonl
+{"op":"look","input":{"mode":"scan"},"out":"areas.png"}
+{"op":"look","input":{"at":"waterworks/4,2"},"out":"room.png"}
+{"op":"run","input":{"check":{"at":"waterworks/4,2","steps":"right 40"}}}
+```
+
+Use `look` for the Atlas arguments below. Add `since` with the returned stamp to skip unchanged pictures. Use `edit` for a patch, review the preview, then send `{"op":"edit","input":{"save":"CODE"}}` once in the same session. Use `find bridge` for game-specific tools.
+
 ## Send a playtest
 
 From the engine checkout, `npm run library -- studio world-404 --at walk/sunset-lake` returns a local browser link. Send the URL to the player. On a checkout without the walking map, target `spawn` or a room ID. The walking map loads first. Use the Atlas menu for the old road, interiors and voyages. Play from here, stop with Escape to explore that spot, pan and zoom, or press F during play to mark an issue. Playtests leave the journal and authored spawn alone. The walking map uses local checkpoints for rewind. Rewinding the older road replays the inputs from the start of the test and can be slower on long runs.
@@ -38,7 +50,7 @@ With an Atlas-capable engine, start with `atlas`. Add `"name":"world-404"` to ev
 
 The numbered sheets include all authored land screens, the old road, trails, hollows, interiors and voyage panoramas. Use the IDs returned by the current sheet. The camera renders a paused development scene without a player save. For a fast jump to an object or coordinate, `px` gives the target inside the returned image. Use `zoom:2` for a close-up. Repeat with the last stamp in `since` to skip unchanged views.
 
-On checkouts with the new walking map, use `{"at":"walk"}` for the district sheet and `{"at":"walk/sunset-lake"}` to jump straight in. The main views come first, followed by the edges and each side trail. Choose a district when supplying coordinates. Use `mode:"info"` at a stop to find its destination. Ask for the district's `mode:"info"` profile before previewing a change such as `{"at":"walk/sunset-lake","patch":{"heights":[[6,-30]]}}`. Number the listed points from one. In a profile with local `x:y` pairs, add the shown origin to x to get world x. The change replaces y in world pixels, positive down. If a station levels a point, the separate built floor line gives its index and actual height. Edits still change the input profile. Older profiles give offsets from the grade between passes, at 160 pixel intervals. Shared endpoints, spacing, entrances and side trails stay in source. Recheck both directions, obstacle clearance and boarding after a grade change.
+On checkouts with the new walking map, use `{"at":"walk"}` for the district sheet and `{"at":"walk/sunset-lake"}` to jump straight in. The main views come first, followed by the edges, side trails and climbs. Long roads and steep slopes have extra bank views. Choose a district when supplying coordinates. Use `mode:"info"` at a stop to find its destination. Ask for the district's `mode:"info"` profile before previewing a change such as `{"at":"walk/sunset-lake","patch":{"heights":[[6,-30]]}}`. Use the index at the start of the returned range. For example, the first pair in `heights 17–32` is point 17. For a different stretch, pass world `x` and `y` with `mode:"info"`. A preview can move to the first changed point when it falls outside the current camera. In a profile with local `x:y` pairs, add the shown origin to x to get world x. The change replaces y in world pixels, positive down. If a station levels a point, the separate built floor line gives its index and actual height. Edits still change the input profile. Older profiles give offsets from the grade between passes, at 160 pixel intervals. Shared endpoints, spacing, entrances and side trails stay in source. Recheck both directions, obstacle clearance and boarding after a grade change.
 
 When present, the moving platforms, ramps and solid crests use the same geometry as the game. Try `walk/harbour/cable`, `walk/marsh/spring` or `walk/clockwork/wheel`. The wheel starts on the road beneath it. Use real jump inputs to board. A feedback mark can resume on a cable, on a moving tray or in the air. On builds with inverted gravity, jump to `walk/underside/ceiling` to test the ceiling itself. The trail cameras frame the playable side.
 
@@ -48,7 +60,7 @@ For a free camera pick, repeat the same `at`, `mode:"center"`, `x`, `y` and zoom
 
 On versions with climbs, jump to `walk/whispering-pines/climb` or `walk/whispering-pines/climb/lookout`. On a route with individual ledges, try `run {"check":{"at":"walk/whispering-pines/stop-2","steps":"jump held 80","expect":{"at":"walk/whispering-pines/climb"}}}` to reach the first one. To drop back, start at `walk/whispering-pines/climb/ledge-1` and use `down 80`. Release Down and tap again for each drop. Only older routes with a `/line` object let you hold Up to climb.
 
-For a human playtest, press F during play and save the note, then use `run {"replay":"ID"}` on the same checkout. Add `"check":{"steps":"right 40"}` to continue from the recording. Replays use current code and keep player saves untouched. The same commands support the older road, rooms, interiors and voyages. For example, use `run {"check":{"at":"Pump House","items":["lens"],"steps":"right 40","expect":{"at":"waterworks/4,2"}}}`. The older game reconstructs a route from its start and checks the recorded movement and progress. The walking game restores a direct checkpoint.
+During a human playtest, press F and save the note. Use `run {"feedback":true}` for the list and `run {"feedback":"ID","attachment":"image"}` for the exact screenshot. Use `run {"replay":"ID"}` on the same checkout to verify state. Adding `show:true` renders a fresh frame. Camera easing and animated overlays may differ. Add `"check":{"steps":"right 40"}` to continue from the recording. Replays use current code and keep player saves untouched. The same commands support the older road, rooms, interiors and voyages. For example, use `run {"check":{"at":"Pump House","items":["lens"],"steps":"right 40","expect":{"at":"waterworks/4,2"}}}`. The older game reconstructs a route from its start and checks the recorded movement and progress. The walking game restores a direct checkpoint.
 
 A saved Atlas change returns `undo=ID` on engines with selective history. Use `atlas` with `{"mode":"history"}`, then `atlas_edit` with `{"undo":"ID"}` to preview reversing a tile stroke, placement, road point or district profile. Check the image and send the new save code. This preserves unrelated changes and refuses changed targets. Studio offers **Preview undo** in History.
 
