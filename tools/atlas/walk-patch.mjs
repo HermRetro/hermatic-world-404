@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { parseAst } from 'vite'
+import { reachFile } from './walk-imports.mjs'
+import { reachProfiles, sourcePart } from './walk-parts.mjs'
 import { previewPoint } from './walk-cameras.mjs'
 import { profiles } from './walk-source.mjs'
 
@@ -10,35 +9,21 @@ import { profiles } from './walk-source.mjs'
 export const walkPreview = {
   name: 'walking-profile-preview',
   transform(code, id) {
-    if (!id.endsWith('/src/explore/routes.js')) return
-    for (const [site, node] of [...profiles(code)].reverse()) {
+    const leaf = /\/src\/explore\/reaches\/([^/]+)$/.exec(id)
+    const reach = leaf && reachFile(leaf[1])
+    if (!reach && !id.endsWith('/src/explore/routes.js')) return
+    const rows = reach ? reachProfiles(code) : profiles(code)
+    for (const [site, node] of [...rows].reverse()) {
+      const key = reach ? 'reach/' + site : site
       const probe = 'globalThis.frameElement?.walkPreview'
       const original = code.slice(node.start, node.end)
-      const value = '(' + probe + '?.[' + JSON.stringify(site) + ']??' + original + ')'
+      // The constructor appends terrain. Keep the Studio draft pristine
+      // when another revision renders this same district.
+      const value = '(' + probe + '?.[' + JSON.stringify(key) + ']?.slice()??' + original + ')'
       code = code.slice(0, node.start) + value + code.slice(node.end)
     }
     return code
   },
-}
-
-// Profiles with varying spacing include the shared eastern endpoint in
-// source. Only replace the height token of each interior point. Include
-// distances in the undo guard so a shifted control point is never reused.
-function bindings(code, profile, item, ProjectError) {
-  const points = item.knots?.slice(1)
-  const expected = points ?? item.profile
-  if (!profile || profile.elements.length !== expected.length)
-    throw new ProjectError('Only literal district profiles can be edited')
-  const number = (node) => Number(code.slice(node.start, node.end))
-  const targets = profile.elements.map((node, i) => {
-    const pair = node.elements
-    const unchanged = points
-      ? pair && pair.every((v, j) => number(v) === points[i][j])
-      : !pair && number(node) === expected[i]
-    if (!unchanged) throw new ProjectError('The walking profile has changed')
-    return pair ? pair[1] : node
-  })
-  return targets.slice(0, item.profile.length)
 }
 
 function sourceValues(item, heights, ProjectError) {
@@ -49,7 +34,8 @@ function sourceValues(item, heights, ProjectError) {
     return heights
   }
   // Apply the same maximum average grade (120 per 160 px) to unequal spans.
-  const points = item.knots.map(([x, y], i) => [x, heights[i - 1] ?? y])
+  // Verify the assembled contour before converting back to the author's units.
+  const points = item.knots.slice(0, heights.length + 2).map(([x, y], i) => [x, heights[i - 1] ?? y])
   for (let i = 1; i < points.length; i++) {
     const [x, y] = points[i]
     const [left, prior] = points[i - 1]
@@ -74,9 +60,8 @@ export function changeWalk({ root, ProjectError }, item, patch) {
     !patch.heights.length
   )
     throw new ProjectError('Choose a district and pass heights:[[index,value],…] using its info profile')
-  const path = join(root, 'src/explore/routes.js')
-  const before = readFileSync(path, 'utf8')
-  const targets = bindings(before, profiles(before).get(item.walk), item, ProjectError)
+  // Index both sources in the same coordinates as the collision contour.
+  if (item.parts) item = { ...item, profile: item.knots.slice(1, -1).map(([, y]) => y) }
   const heights = item.profile.slice()
   const updates = new Map()
   for (const pair of patch.heights) {
@@ -89,21 +74,19 @@ export function changeWalk({ root, ProjectError }, item, patch) {
     updates.set(n, y)
     heights[n - 1] = y
   }
-  const values = sourceValues(item, heights, ProjectError)
-  let after = before
-  for (const [n, y] of [...updates].sort(([a], [b]) => b - a)) {
-    const value = targets[n - 1]
-    after = after.slice(0, value.start) + y + after.slice(value.end)
-  }
-  if (before === after) throw new ProjectError('The profile is unchanged')
-  parseAst(after)
+  const { source, offset } = sourcePart({ root, ProjectError }, item, updates)
+  let values = sourceValues(item, heights, ProjectError)
+  if (offset) {
+    const [x, y] = item.knots[offset]
+    values = values.slice(offset, item.parts.end).map(([u, v]) => [u - x, v - y])
+  } else if (item.parts) values = values.slice(0, item.parts.base)
   const prior = [...updates.keys()].map((n) => [n, item.profile[n - 1]])
   const guard = (profile) =>
     prior.map(([n]) => (item.knots ? [n, item.knots[n][0], profile[n - 1]] : [n, profile[n - 1]]))
   return {
-    source: { path, before, after },
+    source,
     view: previewPoint(item, updates),
-    draft: { walk: { site: item.walk, heights: values } },
+    draft: { walk: { site: item.walk, heights: values, ...(offset && { reach: true }) } },
     onlyGroup: 'walk',
     retain: (frame) => !frame.walk || item.affected?.has(frame.walk) === false,
     reverse: { patch: { heights: prior }, before: guard(item.profile), after: guard(heights) },

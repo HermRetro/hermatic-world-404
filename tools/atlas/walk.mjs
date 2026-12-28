@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { createHash } from 'node:crypto'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { importRoutes, reachInputs } from './walk-imports.mjs'
+import { surveyParts } from './walk-parts.mjs'
 import { origins } from './walk-source.mjs'
 import { floorCameras } from './walk-cameras.mjs'
 import { terrainProfile } from './walk-profile.mjs'
@@ -38,21 +38,20 @@ function terrainViews(site, routes) {
 
 // The walking map has its own coordinate space. Rows can overlap in both
 // axes, so the district is always part of the address.
-export async function walkArea({ root, track }) {
+export async function walkArea({ root, track }, history) {
   const source = 'src/explore/routes.js'
   const file = join(root, source)
   // A guarded undo rewrites the module with a new inode. Its bytes
   // determine the route graph and the import key below.
   track?.(file, { content: true })
   if (!existsSync(file)) return
-  const url = pathToFileURL(file)
-  // Expanding a walking-only index must not reuse the initial route module
-  // if a profile was saved before the user asked for the complete world.
   const code = readFileSync(file, 'utf8')
-  url.searchParams.set('atlas', createHash('sha256').update(code).digest('hex'))
-  const routes = await import(url)
+  const extensions = reachInputs({ root, track })
+  const { routes, files } = await importRoutes(file, code, extensions)
+  history?.record(file, code, extensions)
   const { districts } = routes
   const origin = origins(code, source)
+  const parts = surveyParts({ files }, code, districts, history?.declarations)
 
   const centers = [],
     edges = [],
@@ -63,6 +62,8 @@ export async function walkArea({ root, track }) {
     const id = 'walk/' + site.id
     const base = { walk: site.id, scope: id, source: origin('district', site.id) }
     const terrain = terrainProfile(site)
+    const split = parts(site)
+    if (split && terrain) terrain.parts = split
     const affected = terrainViews(site, routes)
     function view(suffix, name, ground, x, center) {
       // Frame the playable side of the path, including upside-down trails.

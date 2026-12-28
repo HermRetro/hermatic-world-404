@@ -9,6 +9,7 @@ import { changeWalk } from './walk-patch.mjs'
 import { camera } from './offline.mjs'
 import { localFrame } from './local-frame.mjs'
 import { roomAnchor } from './local-camera.mjs'
+import { routeHistory } from './walk-imports.mjs'
 import { walkArea, walkFrame } from './walk.mjs'
 import { otherAreas, roomBounds, voyageBounds } from './areas.mjs'
 import { overview } from './overview.mjs'
@@ -104,8 +105,8 @@ export async function atlas(host) {
   for (const area of regions)
     for (const view of area.views) if (view.literal) host.track?.(view.literal.file.file)
   const other = otherAreas()
-  const walking = await walkArea(host)
-  let profiles = 0
+  const history = routeHistory(host)
+  const walking = await walkArea(host, history)
   if (walking) other.push(walking)
   const groups = [...regions, ...other]
   const areaOf = (item) => groups.find((a) => a.id === item.group)
@@ -237,12 +238,11 @@ export async function atlas(host) {
       const area = areaOf(item)
       if (area.id === 'walk') {
         const change = changeWalk(host, item, patch)
-        if (profiles < 12)
+        if (history.allows(change.source))
           change.refresh = async (accept) => {
-            profiles++
             accept(change.source.path, change.source.after)
             const i = other.indexOf(area)
-            groups[regions.length + i] = other[i] = await walkArea(host)
+            groups[regions.length + i] = other[i] = await walkArea(host, history)
             return this
           }
         return change

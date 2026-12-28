@@ -122,7 +122,7 @@ function draw(frame, hour, draft, studio = false) {
 window.studio = revisions({
   draw,
   explore: (frame, hour) => draw(frame, hour, undefined, true),
-  profile: (id) => districtProfile(routes.districts.get(id)),
+  profile: (id, reach) => districtProfile(routes.districts.get(id), reach),
   design,
   commit(change) {
     current = null

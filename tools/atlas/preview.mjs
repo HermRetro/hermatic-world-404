@@ -16,6 +16,8 @@ function loadPage(design, profiles) {
   return { page, loaded }
 }
 
+const profileKey = (walk) => (walk.reach ? 'reach/' + walk.site : walk.site)
+
 export function revisions(base) {
   let active, next, design
   const profiles = {}
@@ -32,13 +34,13 @@ export function revisions(base) {
     forget()
     const { walk } = draft
     const map = draft.document ?? design
-    const rows = walk ? { ...profiles, [walk.site]: walk.heights } : profiles
+    const rows = walk ? { ...profiles, [profileKey(walk)]: walk.heights } : profiles
     const { page, loaded } = loadPage(map, rows)
     try {
       await loaded
       const studio = page.contentWindow.studio
       if (map && studio?.design !== map) throw Error('The editor frame did not load its draft map')
-      if (walk && JSON.stringify(studio.profile(walk.site)) !== JSON.stringify(walk.heights))
+      if (walk && JSON.stringify(studio.profile(walk.site, walk.reach)) !== JSON.stringify(walk.heights))
         throw Error('The walking profile did not load')
       for (const edit of lands) studio.commit(edit)
       const image = await studio.draw(frame, hour)
@@ -61,7 +63,7 @@ export function revisions(base) {
         active?.remove()
         active = next.page
         next = undefined
-        if (change.walk) profiles[change.walk.site] = change.walk.heights
+        if (change.walk) profiles[profileKey(change.walk)] = change.walk.heights
         if (change.document) design = change.document
       } else {
         forget()

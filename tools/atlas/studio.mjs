@@ -1,5 +1,5 @@
 import { walkScene, routes } from './walk-scene.mjs'
-import { heightAt } from './walk-profile.mjs'
+import { terrainPick } from './walk-profile.mjs'
 import { startWalk } from './walking.mjs'
 import { localFrame } from './local-frame.mjs'
 import { cameraPage } from './camera-page.mjs'
@@ -17,7 +17,7 @@ function patchAt(item, pixel, view) {
   if (item.kind === 'point' && pixel) return { y }
   const site = routes?.districts.get(view.frame.walk)
   if (site && (item.kind === 'terrain' || item.id === view.id) && !item.id.includes('/trail-')) {
-    return heightAt(site, x, pixel?.y)
+    return terrainPick(site, x, pixel?.y)
   }
 }
 

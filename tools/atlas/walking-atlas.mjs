@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { readdirSync } from 'node:fs'
+import { routeHistory } from './walk-imports.mjs'
 import { walkArea, walkFrame } from './walk.mjs'
 import { changeWalk } from './walk-patch.mjs'
 import { walkSession } from './walk-session.mjs'
@@ -41,7 +42,7 @@ export function walkPoint(ProjectError, item, x, y) {
 export function inspectWalk(area, item) {
   const lines = []
   if (item.profile) {
-    const total = item.profile.length
+    const total = item.parts ? item.knots.length - 2 : item.profile.length
     // Local detail stays short even when a district spans many screens.
     const offset = item.x - item.origin
     const at = (i) => item.knots?.[i][0] ?? i * 160
@@ -67,6 +68,14 @@ export function inspectWalk(area, item) {
         entries +
         ' · patch {heights:[[index,value]]}',
     )
+    if (item.parts) {
+      const { base, end: limit, source } = item.parts
+      const ranges = []
+      if (base > 1 && start < base) ranges.push('1–' + (base - 1) + ' road')
+      if (source && limit > base + 1 && start < limit && base < end)
+        ranges.push(base + 1 + '–' + (limit - 1) + ' ' + source)
+      lines.push(ranges.length ? 'Editable ' + ranges.join(' · ') : 'Source only')
+    }
     const adjusted = item.adjusted?.filter(([i]) => i >= start && i <= end)
     if (adjusted?.length)
       lines.push('Built floor differs at index:y ' + adjusted.map((p) => p.join(':')).join(' '))
@@ -87,10 +96,11 @@ export function inspectWalk(area, item) {
   return lines
 }
 
-export async function walkingAtlas(host, revision = 0) {
-  const area = await walkArea(host)
+export async function walkingAtlas(host, prior) {
+  const history = prior ?? routeHistory(host)
+  const area = await walkArea(host, history)
   if (!area) return
-  if (!revision) trackSources(host)
+  if (!prior) trackSources(host)
   const ids = new Set([area.id, ...area.views.map((v) => v.id), ...area.objects.map((p) => p.id)])
   return {
     title: 'World 4-04',
@@ -106,12 +116,10 @@ export async function walkingAtlas(host, revision = 0) {
     inspect: (item) => inspectWalk(area, item),
     edit(item, patch) {
       const change = changeWalk(host, item, patch)
-      // Node holds imported modules until the owning Atlas worker closes.
-      // Periodically rebuild rather than retaining unbounded route graphs.
-      if (revision < 12)
+      if (history.allows(change.source))
         change.refresh = (accept) => {
           accept(change.source.path, change.source.after)
-          return walkingAtlas(host, revision + 1)
+          return walkingAtlas(host, history)
         }
       return change
     },

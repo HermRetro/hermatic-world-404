@@ -18,6 +18,18 @@ export function platforms(site, base, ceilingSource) {
       hitLine: surface.points,
       ...middle(surface),
     })
+  for (const hall of site.buildings ?? []) {
+    // The ground floor is already the road or a separately indexed walk.
+    for (const [index, floor] of hall.floors.entries())
+      if (index)
+        add(
+          floor,
+          'hall/' + hall.id + '/' + index,
+          'platform',
+          hall.name + ' ledge ' + index,
+          'src/explore/inside/rooms.js',
+        )
+  }
   if (site.ceiling) {
     const { deck } = site.ceiling
     add(deck, 'ceiling', 'ceiling', deck.trail, ceilingSource)
