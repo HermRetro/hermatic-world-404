@@ -21,7 +21,12 @@ import { controlPoints, heightAt, terrainProfile } from '../../tools/atlas/walk-
 import { changeWalk } from '../../tools/atlas/walk-patch.mjs'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
-const area = await walkArea({ root })
+const tracked = new Map()
+const area = await walkArea({ root, track: (file, options) => tracked.set(file, options) })
+
+test('The walking profile opts into exact content checks even before the first route exists', () => {
+  assert.deepEqual(tracked.get(join(root, 'src/explore/routes.js')), { content: true })
+})
 
 test('The walking bridge works as an optional layer over the old road', async () => {
   const { studioAtlas } = await import('../../tools/agent.mjs')

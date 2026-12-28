@@ -41,7 +41,9 @@ function terrainViews(site, routes) {
 export async function walkArea({ root, track }) {
   const source = 'src/explore/routes.js'
   const file = join(root, source)
-  track?.(file)
+  // A guarded undo rewrites the module with a new inode. Its bytes
+  // determine the route graph and the import key below.
+  track?.(file, { content: true })
   if (!existsSync(file)) return
   const url = pathToFileURL(file)
   // Expanding a walking-only index must not reuse the initial route module
