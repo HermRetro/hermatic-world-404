@@ -661,7 +661,6 @@ svg {
 #scene.making > .foreground {
   opacity: 0;
 }
-#scene.making.lit > .optics,
 #scene.making.lit > .foreground {
   opacity: 1;
   transition: opacity 0.9s;

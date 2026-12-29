@@ -2,9 +2,10 @@ import { $, motion } from '../page/elements.js'
 import { layoutFor } from '../scene/layout.js'
 import { build } from './build.js'
 import { draft } from './draft.js'
+import { drawingTime, duration } from './time.js'
 
 // No frame may stand for more than this, however long the browser was busy.
-const longest = 0.25
+const longest = 250
 // Whoever has been here before knows how it goes. Whoever presses a key is in a hurry.
 const again = 1.7,
   hurried = 4.5
@@ -20,9 +21,11 @@ export function opening() {
   const ctx = $('#game').getContext('2d')
   const avatar = $('#avatar').getContext('2d')
   const calm = motion.matches
+  const hold = calm ? 0.85 : 1.7
   let layout, sheet, work, game, last
-  let t = 0,
-    b = 0,
+  let elapsedMs = 0,
+    waiting = 0,
+    progress = 0,
     pace = 1,
     share = 0.12,
     over = false
@@ -35,47 +38,56 @@ export function opening() {
     ctx.imageSmoothingEnabled = false
     sheet = draft(layout, calm)
     if (game) prepare()
+    paint()
   }
   function prepare() {
     const picture = game.picture()
+    // Keep the lamps and reflections with the drawing. WebKit can discard the
+    // hidden WebGL canvas before the light reaches the shore.
+    const lights = $('.optics:not([hidden])')
+    if (lights) picture.sheets.life.getContext('2d').drawImage(lights, 0, 0)
     work = build(picture.sheets, { ...picture, draft: sheet, calm })
-    if (b) sheet.settle(work.floor, work.from)
     avatar.clearRect(0, 0, avatar.canvas.width, avatar.canvas.height)
   }
   function paint() {
-    const { width, height } = ctx.canvas
-    ctx.clearRect(0, 0, width, height)
-    if (b) {
-      work.paint(ctx, b, t)
-      work.girl(avatar, b)
-      if (b > work.light) scene.classList.add('lit')
+    const elapsed = elapsedMs / 1000
+    const t = drawingTime(elapsed)
+    if (!work || elapsed < hold) {
+      sheet.paper(ctx, t, progress, waiting, work?.floor)
+      sheet.title(ctx, t)
       return
     }
-    sheet.paper(ctx, t)
-    sheet.ring(ctx, t)
-    sheet.sketches(ctx)
-    sheet.land(ctx, () => true)
-    sheet.title(ctx, t)
+    const age = work.still ? elapsed - hold : t
+    work.paint(ctx, avatar, age, progress, waiting)
+    if (age >= work.light) scene.classList.add('lit')
   }
-  function finish() {
+  function stop() {
     over = true
     window.removeEventListener('keydown', hurry, true)
     window.removeEventListener('pointerdown', hurry, true)
     window.removeEventListener('resize', measure)
     scene.classList.remove('making', 'lit')
+  }
+  function finish() {
+    stop()
     scene.classList.add('made')
     setTimeout(() => scene.classList.remove('made'), 600)
     game.play()
   }
   function frame(ms) {
     if (over) return
-    const dt = Math.min(longest, Math.max(0, ms - (last ?? ms)) / 1000) * pace
+    const dt = Math.min(longest, Math.max(0, ms - (last ?? ms))) * pace
     last = ms
-    t += dt
-    sheet.step(t, dt, share)
-    if (work && !b && sheet.closed && t > sheet.landed) sheet.settle(work.floor, work.from)
-    if (sheet.settled) b += dt
-    if (work && b > work.end) return finish()
+    progress = Math.min(share, progress + dt / 400)
+    elapsedMs += dt
+    // Leave the last part of the dial for the actual landscape. A slow download
+    // can lengthen the sketch, but never eats into the reveal.
+    if (!work && elapsedMs > hold * 1000) {
+      waiting += (elapsedMs - hold * 1000) / 1000
+      elapsedMs = hold * 1000
+    }
+    const end = work?.still ? hold + 1.9 : duration
+    if (work && elapsedMs >= end * 1000) return finish()
     paint()
     requestAnimationFrame(frame)
   }
@@ -103,11 +115,11 @@ export function opening() {
       share = 1
       game = arrived
       prepare()
+      paint()
     },
     /** Without the game the page is what every missing page is. */
     abandon() {
-      over = true
-      scene.classList.remove('making')
+      stop()
       scene.hidden = true
       $('#fallback').hidden = false
     },
