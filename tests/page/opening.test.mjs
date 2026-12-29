@@ -39,6 +39,12 @@ async function open(t, { width = 1280, height = 720, reducedMotion = 'no-prefere
   return { page, errors, run, making, release: gate.resolve }
 }
 
+// WebKit waits for the held game scripts before firing load. The opening can already draw.
+async function startDrawing(page) {
+  await page.goto(address, { waitUntil: 'domcontentloaded' })
+  await page.locator('#scene.making').waitFor()
+}
+
 /** How many pixels of the picture have the light of the stones on them. */
 const stones = (page) =>
   page.locator('#game').evaluate((el) => {
@@ -51,7 +57,7 @@ const stones = (page) =>
 
 test('While the game is on its way the page says what it is, leads home and draws', async (t) => {
   const { page, errors, run, making } = await open(t, { held: true })
-  await page.goto(address)
+  await startDrawing(page)
   assert.equal(await page.title(), 'Page not found – HermRetro')
   assert.ok(await page.locator('#fallback').isHidden())
   assert.ok(await page.getByRole('heading', { name: 'Level not found' }).isVisible())
@@ -67,9 +73,10 @@ test('While the game is on its way the page says what it is, leads home and draw
   assert.notEqual(await look(), first)
   await run(400)
   assert.ok(await making())
+  // Leaving the page cancels the held import, which some browsers report as an error.
+  assert.deepEqual(errors, [])
   await page.getByRole('link', { name: 'HermRetro home' }).click()
   await page.waitForURL('https://site.test/')
-  assert.deepEqual(errors, [])
 })
 
 test('Sunburst lights the sky from the sun out and gives her control at eight seconds', async (t) => {
@@ -110,7 +117,7 @@ test('Sunburst lights the sky from the sun out and gives her control at eight se
 
 test('Nothing answers before the world is finished, and then she walks', async (t) => {
   const { page, errors, run, making, release } = await open(t, { held: true })
-  await page.goto(address)
+  await startDrawing(page)
   await run(20)
   for (const key of ['m', 'Escape', 'r', 'e']) await page.keyboard.press(key)
   release(true)
@@ -181,7 +188,7 @@ test('The last picture of the opening is the first of the game', async (t) => {
 
 test('With reduced motion the stones and the land stand still from the beginning', async (t) => {
   const { page, errors, run, release } = await open(t, { held: true, reducedMotion: 'reduce' })
-  await page.goto(address)
+  await startDrawing(page)
   await run(1)
   const standing = await stones(page)
   assert.ok(standing > 300)
@@ -230,7 +237,7 @@ test('Where no script can run the plain page is there at once', async (t) => {
 
 test('Without the game the page is what every missing page is', async (t) => {
   const { page, run, release } = await open(t, { held: true })
-  await page.goto(address)
+  await startDrawing(page)
   await run(10)
   release(false)
   await page.locator('#fallback').waitFor()
@@ -264,7 +271,7 @@ test('Whoever knows the way or presses a key waits less', async (t) => {
 
 test('The window may change its shape at any moment', async (t) => {
   const { page, errors, run, making, release } = await open(t, { held: true })
-  await page.goto(address)
+  await startDrawing(page)
   await run(30)
   const turn = async (width, height) => {
     await page.setViewportSize({ width, height })

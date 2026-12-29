@@ -42,6 +42,10 @@ export function opening() {
   }
   function prepare() {
     const picture = game.picture()
+    // Keep the lamps and reflections with the drawing. WebKit can discard the
+    // hidden WebGL canvas before the light reaches the shore.
+    const lights = $('.optics:not([hidden])')
+    if (lights) picture.sheets.life.getContext('2d').drawImage(lights, 0, 0)
     work = build(picture.sheets, { ...picture, draft: sheet, calm })
     avatar.clearRect(0, 0, avatar.canvas.width, avatar.canvas.height)
   }
